@@ -53,12 +53,26 @@ function parseViewedStatuses(value: unknown): ZukanViewedStatuses | null {
   return statuses;
 }
 
+function isWritableViewedStatuses(
+  value: unknown,
+): value is ZukanViewedStatuses {
+  if (!isRecordObject(value)) {
+    return false;
+  }
+  return Object.entries(value).every(
+    ([difficulty, section]) =>
+      parseDifficultyLevel(difficulty) !== undefined &&
+      isRecordObject(section) &&
+      Object.values(section).every(isZukanViewedStatus),
+  );
+}
+
 function readStoredGames(
   storage: PlayRecordStorage,
 ): Record<string, unknown> | null {
   try {
     const stored = storage.getItem(ZUKAN_LAST_VIEWED_STORAGE_KEY);
-    const parsed: unknown = stored ? JSON.parse(stored) : {};
+    const parsed: unknown = stored === null ? {} : JSON.parse(stored);
     return isRecordObject(parsed) ? parsed : null;
   } catch {
     return null;
@@ -89,8 +103,15 @@ export function writeZukanLastViewed(
   if (!storage) {
     return;
   }
-  const games = readStoredGames(storage) ?? {};
-  const game = { ...readStoredGame(games, gameId), ...statuses };
+  const games = readStoredGames(storage);
+  if (games === null) {
+    return;
+  }
+  const previousGame = Object.hasOwn(games, gameId) ? games[gameId] : {};
+  if (!isWritableViewedStatuses(previousGame)) {
+    return;
+  }
+  const game = { ...previousGame, ...statuses };
   // 保存できなくても図鑑を見るのを妨げないよう、失敗は無視する。
   try {
     storage.setItem(

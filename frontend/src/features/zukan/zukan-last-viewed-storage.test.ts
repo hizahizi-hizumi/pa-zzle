@@ -166,11 +166,11 @@ describe("writeZukanLastViewed", () => {
       storage = createMemoryStorage({ [STORAGE_KEY]: "{" });
     });
 
-    test("今の状態で保存し直すこと", () => {
+    test("元の保存値を上書きしないこと", () => {
       writeZukanLastViewed("nanpure", nanpureLevels, storage);
-      const saved = readZukanLastViewed("nanpure", storage);
+      const persisted = storage.getItem(STORAGE_KEY);
 
-      expect(saved).toEqual(nanpureLevels);
+      expect(persisted).toBe("{");
     });
   });
 
@@ -188,6 +188,67 @@ describe("writeZukanLastViewed", () => {
       const act = () => writeZukanLastViewed("nanpure", nanpureLevels, storage);
 
       expect(act).not.toThrow();
+    });
+  });
+
+  const unreadableGames = [
+    ["難易度の一覧ではない値", []],
+    ["問題の一覧ではない難易度の値", { "1": ["a"] }],
+    ["読めない問題の状態", { "1": { a: "unknown" } }],
+  ] as const;
+
+  describe.each(unreadableGames)("そのゲームの保存値が%sの場合", (_, game) => {
+    const stored = JSON.stringify({ nanpure: game });
+    let storage: PlayRecordStorage;
+
+    beforeEach(() => {
+      storage = createMemoryStorage({ [STORAGE_KEY]: stored });
+    });
+
+    test("元の保存値を上書きしないこと", () => {
+      writeZukanLastViewed("nanpure", nanpureLevels, storage);
+      const persisted = storage.getItem(STORAGE_KEY);
+
+      expect(persisted).toBe(stored);
+    });
+  });
+
+  describe("ほかのゲームの状態が壊れている場合", () => {
+    let storage: PlayRecordStorage;
+
+    beforeEach(() => {
+      storage = createMemoryStorage({
+        [STORAGE_KEY]: JSON.stringify({
+          "water-sort": waterSortLevels,
+          nanpure: [],
+        }),
+      });
+    });
+
+    test("壊れた値を残したまま、そのゲームの状態を保存すること", () => {
+      writeZukanLastViewed("water-sort", { "3": { e: "great" } }, storage);
+      const persisted = JSON.parse(storage.getItem(STORAGE_KEY) ?? "null");
+
+      expect(persisted).toEqual({
+        "water-sort": { ...waterSortLevels, "3": { e: "great" } },
+        nanpure: [],
+      });
+    });
+  });
+
+  describe("保存した状態を読み出せない場合", () => {
+    const setItem = vi.fn();
+    const storage: PlayRecordStorage = {
+      getItem() {
+        throw new DOMException("denied", "SecurityError");
+      },
+      setItem,
+    };
+
+    test("書き込まないこと", () => {
+      writeZukanLastViewed("nanpure", nanpureLevels, storage);
+
+      expect(setItem).not.toHaveBeenCalled();
     });
   });
 });
