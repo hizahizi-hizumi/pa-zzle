@@ -4,6 +4,7 @@ import type {
   GameCatalogEntry,
   RecordProblemPlayDestination,
 } from "@/app/game-integration/game-catalog-entry";
+import { hakoiriMusumeCatalogEntry } from "@/app/game-integration/hakoiri-musume/hakoiri-musume-catalog-entry";
 import { hitofudePuzzleCatalogEntry } from "@/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry";
 import { iceFloorMazeCatalogEntry } from "@/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry";
 import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-catalog-entry";
@@ -31,6 +32,7 @@ export const gameCatalog = [
   hitofudePuzzleCatalogEntry,
   iceFloorMazeCatalogEntry,
   tsumeShogiCatalogEntry,
+  hakoiriMusumeCatalogEntry,
   bridgesCatalogEntry,
   solitaireCatalogEntry,
   fukumenzanCatalogEntry,
