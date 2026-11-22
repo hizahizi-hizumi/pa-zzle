@@ -14,6 +14,7 @@ import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
+import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
