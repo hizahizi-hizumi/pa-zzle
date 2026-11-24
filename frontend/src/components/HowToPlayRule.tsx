@@ -17,7 +17,7 @@ type HowToPlayRuleProps = {
   /** 例を `HowToPlayExample` で、できる形、できない形の順に渡す。 */
   examples: ReactNode;
   arrangement?: HowToPlayExampleArrangement;
-  /** 文の見出しの段。まとまりの見出しの下に置くときは 4 にする。 */
+  /** 文の見出しの段。まとまりの見出しの下に置くときは 4 にする。文字の大きさと太さは段によらない。 */
   headingLevel?: 3 | 4;
   /** 元に戻すボタンを置くか。押せない図だけを並べるときは `false` にする。 */
   resettable?: boolean;

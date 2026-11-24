@@ -24,9 +24,10 @@ type HowToPlayMenuOperationsProps = {
 /**
  * メニューの面の中の、項目のアイコンと文の2列。面の内側の左右の余白（`p-1`）の分だけアイコンの列を狭め、間を広げて、
  * アイコンの中央と文の書き出しを、面の外の操作の行（`howToPlayOperationColumnsClassName`）にそろえる。
+ * 文の右には、面の内側の余白と合わせて 16px を空け、文の行末を面の縁に寄せない。
  */
 const menuItemColumnsClassName =
-  "grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-5";
+  "grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-5 pr-3";
 
 /**
  * プレイ中の「…」メニューから使う操作の一覧。本番の「…」ボタンと、その下に開くメニューの面1枚を、
