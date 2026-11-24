@@ -11,6 +11,7 @@ import {
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
+import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
@@ -104,6 +105,7 @@ describe("PuzzleSelectionView", () => {
     [TSUME_SHOGI_DISPLAY_NAME, "/puzzles/tsume-shogi"],
     [BRIDGES_DISPLAY_NAME, "/puzzles/bridges"],
     [SOLITAIRE_DISPLAY_NAME, "/puzzles/solitaire"],
+    [FUKUMENZAN_DISPLAY_NAME, "/puzzles/fukumenzan"],
   ] as const;
 
   describe("タイトルを閉じた後の場合", () => {
