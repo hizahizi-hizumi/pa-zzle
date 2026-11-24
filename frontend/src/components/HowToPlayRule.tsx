@@ -19,10 +19,12 @@ type HowToPlayRuleProps = {
   arrangement?: HowToPlayExampleArrangement;
   /** 文の見出しの段。まとまりの見出しの下に置くときは 4 にする。 */
   headingLevel?: 3 | 4;
+  /** 元に戻すボタンを置くか。押せない図だけを並べるときは `false` にする。 */
+  resettable?: boolean;
 };
 
 /**
- * 遊び方のルールや操作の例1つ。一文の下に、触れる例を背景差だけの面の中に並べる。
+ * 遊び方のルールや操作の例1つ。一文の下に、触れる例か押せない図を背景差だけの面の中に並べる。
  * 一文は、ルールのタブでもまとまりの見出しの下でも同じ強さ（情報のまとまりを示す段）にし、帯の名前とまとまりの見出しより一段退かせて、
  * 例の盤面より文字が主役に見えないようにする。言い足す文は、一文より一段弱い本文の文字で、一文のすぐ下に置く。
  */
@@ -32,6 +34,7 @@ export function HowToPlayRule({
   examples,
   arrangement = "side-by-side",
   headingLevel = 3,
+  resettable = true,
 }: HowToPlayRuleProps) {
   const Heading = headingLevel === 3 ? "h3" : "h4";
   return (
@@ -46,7 +49,7 @@ export function HowToPlayRule({
           </p>
         )}
       </div>
-      <HowToPlayExamplePanel arrangement={arrangement} resettable>
+      <HowToPlayExamplePanel arrangement={arrangement} resettable={resettable}>
         {examples}
       </HowToPlayExamplePanel>
     </section>
