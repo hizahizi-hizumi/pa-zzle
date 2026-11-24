@@ -83,7 +83,7 @@ export function HowToPlayMenuOperations({
               </span>
               <span className="sr-only">：</span>
               <span className="block text-supporting">
-                <HowToPlayPhrases text={text} />
+                <HowToPlayPhrases text={text} avoidShortLastLine />
               </span>
               {note ? (
                 <span className="mt-1 block text-muted-foreground text-supporting">
