@@ -257,7 +257,7 @@ export function FukumenzanHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="文字の種類が/多いほど/式が/長いほど/長く/なります。/レベル4・5は/数字を/仮に/置いて/確かめる/時間も/入ります。"
+            text="文字の種類が/多いほど/式が/長いほど/長く/なります。/レベル4・5は/数字を/仮に/置いて/確かめる/時間も/加わります。"
           />
           <HowToPlayScoreRow
             measure="操作の回数"
