@@ -39,7 +39,9 @@ export function HowToPlayMenuOperations({
   operations,
 }: HowToPlayMenuOperationsProps) {
   return (
-    <li className="flex flex-col gap-2">
+    // 「…」の行と面の中の最初の項目の名前の間を、面の内側の余白（`p-1`）と項目の上の余白（`py-2`）を含めて、欄の行どうしの間
+    // （`space-y-4`）と同じにする。
+    <li className="flex flex-col gap-1">
       <div className={cn("items-center", howToPlayOperationColumnsClassName)}>
         {/* ボタンの上下の余白を行に数えず、文の1行の高さを行の高さにして、前の行と面の中の項目との間を項目どうしの間とそろえる。 */}
         <span aria-hidden="true" inert className="-my-2 flex">
@@ -51,8 +53,8 @@ export function HowToPlayMenuOperations({
           <HowToPlayPhrases text="画面の右上の「…」を/押すと/ここに並ぶ項目を/選べます。" />
         </p>
       </div>
-      {/* 面を列の幅いっぱいに広げると本番の小さなメニューに見えないので、スマホの幅の列と同じ幅までにする。 */}
-      <DropdownMenuStaticSurface className="max-w-sm">
+      {/* 面は列の左にそろえ、幅は項目の文の長さに合わせる。本番のメニューと同じく中身の幅の面になり、右に余りを残さない。 */}
+      <DropdownMenuStaticSurface className="w-fit max-w-full">
         {operations.map(({ item, text, note }) => (
           <div
             key={item.label}
