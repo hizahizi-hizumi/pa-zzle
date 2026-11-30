@@ -147,7 +147,7 @@ export function MagicSquarePlay({
           interactionDisabled={!playing}
           rejection={rejection.value}
           onEnterValue={onEnterValue}
-          // 待ったは確かめずに数を外して置き直しに数えるので、右端に置き、数の札との間にメモの切り替えを挟む。
+          // 待ったは確認なしで直前の操作を取り消し、外れた置いた数は置き直しに数えるので、右端に置き、数の札との間にメモの切り替えを挟む。
           trailingActions={[
             <MagicSquareMemoToggle
               key="memo"
