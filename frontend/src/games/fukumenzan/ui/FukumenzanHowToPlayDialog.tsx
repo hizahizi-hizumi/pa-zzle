@@ -1,3 +1,5 @@
+import { Undo2 } from "lucide-react";
+
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
   type HowToPlayMenuOperation,
@@ -8,8 +10,8 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
+import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import {
@@ -19,9 +21,11 @@ import {
 import { EquationFigure } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/EquationFigure";
 import {
   candidateCountFigure,
+  carryTwoRuleExample,
   crossedCardPlaceOperationExample,
   crossOperationExample,
   crossShownOperationExample,
+  differentLetterRuleExample,
   type FukumenzanHowToPlayExample,
   leadingZeroRuleExamples,
   miscalculationLineRuleExample,
@@ -69,8 +73,8 @@ function renderPairRule(
       ground={panelGround}
       examples={
         <>
-          <TouchableExample example={allowed} pair="allowed" />
-          <TouchableExample example={disallowed} pair="disallowed" />
+          <TouchableExample example={allowed} />
+          <TouchableExample example={disallowed} />
         </>
       }
     />
@@ -146,19 +150,27 @@ export function FukumenzanHowToPlayDialog({
       rules={
         <>
           {renderSingleRule(
-            "同じ文字には/同じ数字を/入れます。/札は/0〜9が/1枚ずつしか/ないので/違う文字には/違う数字が/入ります。",
+            "同じ文字には/同じ数字を/入れます。",
             sameLetterRuleExample,
+          )}
+          {renderSingleRule(
+            "札は/0〜9が/1枚ずつしか/ないので/違う文字には/違う数字が/入ります。",
+            differentLetterRuleExample,
           )}
           {renderPairRule(
             "2桁以上の数は/いちばん左に/1〜9のどれかを/入れます。",
             leadingZeroRuleExamples,
           )}
           {renderPairRule(
-            "どの桁も/上の数字と/右の桁からの繰り上がりを/足した数の一の位が/答えの数字に/なるように/します。/3つの数の足し算では/繰り上がりが/2に/なることも/あります。",
+            "どの桁も/上の数字と/右の桁からの繰り上がりを/足した数の一の位が/答えの数字に/なるように/します。/答えより左の桁へは/繰り上がりません。",
             sumRuleExamples,
           )}
           {renderSingleRule(
-            "足し算が/合わない桁には/答えの下に/赤い線が/出ます。/線は/一の位から/すき間なく/埋まっている桁にだけ/出ます。",
+            "3つの数の足し算では/繰り上がりが/2に/なることも/あります。",
+            carryTwoRuleExample,
+          )}
+          {renderSingleRule(
+            "足し算が/合わない桁には/答えの下に/赤い線が/出ます。/線は一の位から/すき間なく/埋まっている桁にだけ/出ます。",
             miscalculationLineRuleExample,
           )}
         </>
@@ -167,7 +179,7 @@ export function FukumenzanHowToPlayDialog({
         <>
           <HowToPlaySection title="札の入れ方">
             {renderOperation(
-              "札を/文字へ/運ぶと/同じ文字の所に/まとめて/入ります。/札を/押してから/文字を/押しても/入ります。",
+              "札と/文字を/どちらの順で/押しても/札が/入ります。/札を/文字へ/運んでも/入ります。",
               placeOperationExample,
             )}
             {renderOperation(
@@ -175,7 +187,7 @@ export function FukumenzanHowToPlayDialog({
               replaceOperationExample,
             )}
             {renderOperation(
-              "文字に入った札も/別の文字へ/運べます。",
+              "札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/運んでも/移ります。",
               moveOperationExample,
             )}
             {renderOperation(
@@ -185,7 +197,7 @@ export function FukumenzanHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection title="×の付け方">
             {renderOperation(
-              "その文字に/入らないと/思う札に/×を/付けられます。/文字を/押してから/札を/押すと/×が/付いて/もう一度/押すと/外れます。",
+              "「メモ」を/オンに/すると/文字と札を/押して/その文字に/入らないと/思う札に/×を/付けられます。/もう一度/押すと/外れます。",
               crossOperationExample,
             )}
             {renderOperation(
@@ -213,7 +225,7 @@ export function FukumenzanHowToPlayDialog({
               />
             </li>
             {renderOperation(
-              "×は/メモなので/×を/付けた札も/文字へ/運べば/入ります。",
+              "「メモ」が/オフなら/×を/付けた札も/文字に/入ります。",
               crossedCardPlaceOperationExample,
             )}
           </HowToPlaySection>
@@ -221,8 +233,12 @@ export function FukumenzanHowToPlayDialog({
             <HowToPlayOperationRow
               visual={
                 // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
-                <span aria-hidden="true" inert className="flex">
-                  <UndoButton disabled={false} onUndo={ignoreFigureEvent} />
+                <span aria-hidden="true" inert className="flex w-20">
+                  <PlayActionButton
+                    icon={<Undo2 />}
+                    label={undo}
+                    onClick={ignoreFigureEvent}
+                  />
                 </span>
               }
               text={`「${undo}」を/押すと/最後に/動かした札か/付け外しした×が/元に/戻ります。`}
@@ -244,8 +260,8 @@ export function FukumenzanHowToPlayDialog({
             text="文字の種類が/多いほど/式が/長いほど/長く/なります。"
           />
           <HowToPlayScoreRow
-            measure={`「${undo}」・「${restart}」と/札の入れ直し・×の付け外し`}
-            text="何回/しても/点は/下がりません。"
+            measure="操作の回数"
+            text={`「${undo}」と/「${restart}」と/札の入れ直しと/×の付け外しは/何回/しても/点は/下がりません。`}
           />
         </HowToPlaySection>
       ))}

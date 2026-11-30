@@ -263,6 +263,37 @@ describe("useFukumenzanPlay", () => {
     });
   });
 
+  describe("メモの切り替え", () => {
+    test("オフで始め、切り替えるたびにオンとオフを入れ替えること", () => {
+      const before = hook.current.notesMode;
+      act(() => {
+        hook.current.toggleNotesMode();
+      });
+      const on = hook.current.notesMode;
+      act(() => {
+        hook.current.toggleNotesMode();
+      });
+
+      expect([before, on, hook.current.notesMode]).toEqual([
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    test("盤面を戻すと、オフに戻すこと", () => {
+      act(() => {
+        hook.current.toggleNotesMode();
+        hook.current.placeDigit(0, 9);
+      });
+      act(() => {
+        hook.current.restart();
+      });
+
+      expect(hook.current.notesMode).toBe(false);
+    });
+  });
+
   describe("札を入れて盤面を戻した場合", () => {
     beforeEach(() => {
       act(() => {

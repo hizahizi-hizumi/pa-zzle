@@ -1,5 +1,7 @@
+import { Pencil, Undo2 } from "lucide-react";
+
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import { UndoButton } from "@/components/UndoButton";
+import { PlayActionButton } from "@/components/PlayActionButton";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
@@ -18,6 +20,7 @@ import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanE
 import { useFukumenzanInput } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
+import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type {
@@ -41,9 +44,11 @@ type FukumenzanPlayProps = GamePlayScreenProps<
     undoCount: number;
     crossUndoNotice: FukumenzanCrossUndoNotice | null;
     operation: FukumenzanOperation | null;
+    notesMode: boolean;
     onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
     onReturnDigit: (letter: number) => void;
     onToggleCross: (letter: number, digit: FukumenzanDigit) => void;
+    onToggleNotesMode: () => void;
   };
 
 export function FukumenzanPlay({
@@ -60,11 +65,13 @@ export function FukumenzanPlay({
   undoCount,
   crossUndoNotice,
   operation,
+  notesMode,
   canUndo,
   canRestart,
   onPlaceDigit,
   onReturnDigit,
   onToggleCross,
+  onToggleNotesMode,
   onUndo,
   onRestart,
   onReplay,
@@ -83,6 +90,7 @@ export function FukumenzanPlay({
     puzzleState,
     crossUndoNotice,
     interactionDisabled,
+    notesMode,
     onPlaceDigit,
     onReturnDigit,
     onToggleCross,
@@ -144,6 +152,22 @@ export function FukumenzanPlay({
         />
       </main>
       <footer className="mx-auto grid w-full max-w-sm shrink-0 gap-2 px-3 pb-2 sm:max-w-3xl">
+        {/* 待ったとメモの切り替えは、ナンプレの入力の段と同じボタンで、札の並びの上に置く。 */}
+        <div className="grid grid-cols-2">
+          <PlayActionButton
+            icon={<Undo2 />}
+            label={PLAY_OPERATION_LABELS.undo}
+            onClick={onUndo}
+            disabled={interactionDisabled || !canUndo}
+          />
+          <PlayActionButton
+            icon={<Pencil />}
+            label={FUKUMENZAN_INPUT_LABELS.notes}
+            active={notesMode}
+            onClick={onToggleNotesMode}
+            disabled={interactionDisabled}
+          />
+        </div>
         <FukumenzanCardRow
           puzzleState={puzzleState}
           selection={input.selection}
@@ -152,9 +176,6 @@ export function FukumenzanPlay({
           getCardHandlers={input.getCardHandlers}
           getEmptySlotHandlers={input.getEmptySlotHandlers}
         />
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
       </footer>
       {input.drag && <FukumenzanDraggedCard drag={input.drag} />}
     </GamePlayFrame>

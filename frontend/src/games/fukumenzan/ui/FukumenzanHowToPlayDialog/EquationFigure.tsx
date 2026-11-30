@@ -14,16 +14,15 @@ import {
   howToPlayProblem,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import {
-  candidateFigureClassName,
-  exampleCardRowClassName,
-  exampleEquationStyle,
-  exampleUnitStyle,
+  candidateFigureStyle,
+  exampleFigureClassName,
+  getExampleEquationStyle,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
 import {
   getStaticLetterHandlers,
   ignoreFigureEvent,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
-import { exampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
+import { getExampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 
 type EquationFigureProps = {
   figure: Pick<FukumenzanHowToPlayExample, "placed" | "crossed">;
@@ -46,7 +45,7 @@ export function EquationFigure({
   const puzzleState = createExamplePuzzleState(figure);
   const selection = {
     kind: "letter",
-    letter: getExampleLetterIndex(selectedLetter),
+    letter: getExampleLetterIndex(howToPlayProblem, selectedLetter),
   } as const;
 
   return (
@@ -54,13 +53,13 @@ export function EquationFigure({
       role="img"
       aria-label={label}
       inert
-      className={candidateFigureClassName}
-      style={exampleUnitStyle}
+      className={exampleFigureClassName}
+      style={candidateFigureStyle}
     >
       <div
-        {...exampleEquationAttributes}
+        {...getExampleEquationAttributes(howToPlayProblem)}
         className="[container-type:size]"
-        style={exampleEquationStyle}
+        style={getExampleEquationStyle(howToPlayProblem)}
       >
         <FukumenzanEquationBoard
           problem={howToPlayProblem}
@@ -82,17 +81,15 @@ export function EquationFigure({
           onClearAnimationComplete={ignoreFigureEvent}
         />
       </div>
-      <div className={exampleCardRowClassName}>
-        <FukumenzanCardRow
-          puzzleState={puzzleState}
-          selection={selection}
-          drag={null}
-          interactionDisabled
-          getCardHandlers={getStaticLetterHandlers}
-          getEmptySlotHandlers={getStaticLetterHandlers}
-          layout="example"
-        />
-      </div>
+      <FukumenzanCardRow
+        puzzleState={puzzleState}
+        selection={selection}
+        drag={null}
+        interactionDisabled
+        getCardHandlers={getStaticLetterHandlers}
+        getEmptySlotHandlers={getStaticLetterHandlers}
+        layout="example"
+      />
     </div>
   );
 }

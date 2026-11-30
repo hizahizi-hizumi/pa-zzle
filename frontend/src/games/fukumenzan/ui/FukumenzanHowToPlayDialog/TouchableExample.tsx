@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
@@ -11,11 +12,15 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
+import { PlayActionButton } from "@/components/PlayActionButton";
 import {
   type FukumenzanOperation,
   getFukumenzanCrossOperationType,
 } from "@/games/fukumenzan/play/use-fukumenzan-play";
-import { listFukumenzanLetters } from "@/games/fukumenzan/puzzle/equation";
+import {
+  type FukumenzanEquation,
+  listFukumenzanLetters,
+} from "@/games/fukumenzan/puzzle/equation";
 import {
   isFukumenzanSolved,
   listFukumenzanLeadingZeroLetters,
@@ -41,6 +46,7 @@ import {
   createExamplePuzzleState,
   describeOtherRuleMark,
   describeRuleReason,
+  type FukumenzanExampleInput,
   findExampleHint,
   findExampleStep,
   getExampleLetterIndex,
@@ -48,23 +54,24 @@ import {
   judgeExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-board";
 import {
-  exampleCardRows,
   type FukumenzanExampleVerdict,
   type FukumenzanHowToPlayExample,
-  howToPlayProblem,
+  getExampleProblem,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import {
-  exampleCardRowClassName,
-  exampleEquationStyle,
+  cardlessExampleClassName,
   exampleFigureClassName,
-  exampleUnitStyle,
-  pairedExampleClassNames,
+  exampleFigureStyle,
+  getExampleEquationStyle,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
-import { exampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
+import {
+  getExampleEquationAttributes,
+  gridNudgeClassName,
+  gridNudgeTargetAttributes,
+} from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
+import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import { cn } from "@/lib/utils";
-
-const letters = listFukumenzanLetters(howToPlayProblem);
 
 /** 判定の言葉。 */
 const verdictLabels = {
@@ -76,6 +83,9 @@ const verdictLabels = {
 const letterHint = (
   <HowToPlayPressHint frame="edge" outline="square" pointer="inside-corner" />
 );
+
+/** メモの切り替えの手がかり。枠はボタンの内側に引き、指はアイコンと名前を避けて角に置く。 */
+const notesHint = <HowToPlayPressHint frame="inside" pointer="inside-corner" />;
 
 /** 札の手がかり。枠は札の内側に引き、札の縁取りにかけない。 */
 function renderCardHint(pointer: HowToPlayPressHintPointer) {
@@ -103,23 +113,24 @@ function getCardHintPointer(
 /** 例の下の言葉。判定のある例は判定とわけを、判定の無い例は打ち終えた手で起きたことを出す。 */
 function renderCaption(
   example: FukumenzanHowToPlayExample,
+  problem: FukumenzanEquation,
   puzzleState: FukumenzanPuzzleState,
-  selection: FukumenzanSelection,
+  input: FukumenzanExampleInput,
 ) {
   if (example.verdict !== undefined) {
     return (
       <HowToPlayVerdict
-        verdict={judgeExample(example.verdict, puzzleState)}
+        verdict={judgeExample(example.verdict, puzzleState, problem)}
         labels={verdictLabels[example.verdict]}
-        reason={describeOtherRuleMark(example.verdict, puzzleState)}
-        ruleReason={describeRuleReason(example.verdict, puzzleState)}
+        reason={describeOtherRuleMark(example.verdict, puzzleState, problem)}
+        ruleReason={describeRuleReason(example.verdict, puzzleState, problem)}
       />
     );
   }
   if (example.outcomes === undefined) {
     return undefined;
   }
-  const step = findExampleStep(example, puzzleState, selection);
+  const step = findExampleStep(example, puzzleState, input);
   return (
     <HowToPlayCaptionLayers
       layers={example.outcomes.flatMap((outcome, index) =>
@@ -133,30 +144,30 @@ function renderCaption(
 
 type TouchableExampleProps = {
   example: FukumenzanHowToPlayExample;
-  /** できる形とできない形の対のどちらとして並べるか。対でなければ渡さない。 */
-  pair?: keyof typeof pairedExampleClassNames;
 };
 
 /**
- * 触れる例。本番の式と札の列の部品で、本番と同じに、札を文字へ運ぶ・札を押してから文字を押すと札が入り、
- * 文字を押してから札を押すと × を付け外しし、札の入った文字を押してから空いた場所を押すと札が列へ戻る。
- * 札の列は、例が使う札の段だけを見せる。先頭の0と計算違いの知らせは本番と同じ関数で出し直す。
- * 足し算が成り立つと本番のクリア演出を返し、それからは受け付けない。
+ * 触れる例。本番の式と札の列の部品と本番の入力で、札と文字をどちらの順で押しても札が入り、札を運んでも入る。
+ * 札の入った文字を押してから別の文字を押すと札が移り、空いた場所を押すと札が列へ戻る。メモの切り替えを置いた例では、
+ * オンの間に文字と札を押すと × を付け外しする。札の列は、例の手に要る札と戻りうる札だけを見せる。
+ * 先頭の0と計算違いの知らせは本番と同じ関数で出し直す。足し算が成り立つと本番のクリア演出を返し、それからは受け付けない。
  * 押す所の手がかりは、触る前の姿から例の手を順に打っていく途中でだけ付ける。判定の無い例は、打ち終えた手で起きたことを下に出す。
  * 音は本番と同じフックで鳴らす。
  * 盤面が触る前と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
  */
-export function TouchableExample({ example, pair }: TouchableExampleProps) {
+export function TouchableExample({ example }: TouchableExampleProps) {
+  const problem = getExampleProblem(example);
   const [puzzleState, setPuzzleState] = useState(() =>
     createExamplePuzzleState(example),
   );
   // 盤面は、運んだ札を離すと選びを解く知らせと札を入れる手を続けて送る。次の手を今の姿へ当てるため、姿を同時に持つ。
   const puzzleStateRef = useRef(puzzleState);
+  const [notesMode, setNotesMode] = useState(false);
   const [clearAnimationDone, setClearAnimationDone] = useState(false);
   const [operation, setOperation] = useState<FukumenzanOperation | null>(null);
   const reportChange = useReportHowToPlayExampleChange();
   const scopeRef = useRef<HTMLDivElement>(null);
-  const solved = isFukumenzanSolved(howToPlayProblem, puzzleState);
+  const solved = isFukumenzanSolved(problem, puzzleState);
 
   function apply(
     next: FukumenzanPuzzleState,
@@ -168,13 +179,20 @@ export function TouchableExample({ example, pair }: TouchableExampleProps) {
     puzzleStateRef.current = next;
     setPuzzleState(next);
     setOperation((current) => ({ id: (current?.id ?? 0) + 1, type }));
-    reportChange(isExampleChanged(example, next));
+    reportChange(notesMode || isExampleChanged(example, next));
+  }
+
+  function toggleNotesMode() {
+    const next = !notesMode;
+    setNotesMode(next);
+    reportChange(next || isExampleChanged(example, puzzleStateRef.current));
   }
 
   const input = useFukumenzanInput({
     puzzleState,
     crossUndoNotice: null,
     interactionDisabled: solved,
+    notesMode,
     onPlaceDigit(letter: number, digit: FukumenzanDigit) {
       apply(
         placeFukumenzanDigit(puzzleStateRef.current, letter, digit),
@@ -195,43 +213,51 @@ export function TouchableExample({ example, pair }: TouchableExampleProps) {
   useFukumenzanSoundEffects(
     operation,
     !solved ? "playing" : clearing ? "clearing" : "result",
-    howToPlayProblem.result.length,
+    problem.result.length,
   );
 
   const completeClearAnimation = useCallback(() => {
     setClearAnimationDone(true);
   }, []);
 
+  const exampleInput: FukumenzanExampleInput = {
+    selection: input.selection,
+    drag: input.drag,
+    notesMode,
+  };
   const hint = solved
     ? null
-    : findExampleHint(example, puzzleState, input.selection, input.drag);
+    : findExampleHint(example, puzzleState, exampleInput);
+  const showsCards = example.shownDigits.length > 0;
 
   return (
     <HowToPlayExample
       figure={
         <div
           ref={scopeRef}
+          {...gridNudgeTargetAttributes}
           className={cn(
             exampleFigureClassName,
-            pair && pairedExampleClassNames[pair],
+            gridNudgeClassName,
+            !showsCards && cardlessExampleClassName,
           )}
-          style={exampleUnitStyle}
+          style={exampleFigureStyle}
         >
           <div
-            {...exampleEquationAttributes}
+            {...getExampleEquationAttributes(problem)}
             className="[container-type:size]"
-            style={exampleEquationStyle}
+            style={getExampleEquationStyle(problem)}
           >
             <FukumenzanEquationBoard
-              problem={howToPlayProblem}
-              letters={letters}
+              problem={problem}
+              letters={listFukumenzanLetters(problem)}
               puzzleState={puzzleState}
               leadingZeroLetters={listFukumenzanLeadingZeroLetters(
-                howToPlayProblem,
+                problem,
                 puzzleState,
               )}
               miscalculatedColumns={listFukumenzanMiscalculatedColumns(
-                howToPlayProblem,
+                problem,
                 puzzleState,
               )}
               selection={input.selection}
@@ -243,7 +269,7 @@ export function TouchableExample({ example, pair }: TouchableExampleProps) {
               hint={
                 hint?.kind === "letter"
                   ? {
-                      letter: getExampleLetterIndex(hint.letter),
+                      letter: getExampleLetterIndex(problem, hint.letter),
                       content: letterHint,
                     }
                   : null
@@ -251,7 +277,23 @@ export function TouchableExample({ example, pair }: TouchableExampleProps) {
               scrollLock="placed-letters"
             />
           </div>
-          <div className={exampleCardRowClassName}>
+          {example.notesToggle ? (
+            // 本番の入力の段と同じメモの切り替え。本番と同じく、式の幅を2つに分けた右の欄で、札の並びの上に置く。
+            <div
+              className="grid grid-cols-2 *:col-start-2"
+              style={{ width: getExampleEquationStyle(problem).width }}
+            >
+              <PlayActionButton
+                icon={<Pencil />}
+                label={FUKUMENZAN_INPUT_LABELS.notes}
+                active={notesMode}
+                disabled={solved}
+                overlay={hint?.kind === "notes" ? notesHint : undefined}
+                onClick={toggleNotesMode}
+              />
+            </div>
+          ) : null}
+          {showsCards ? (
             <FukumenzanCardRow
               puzzleState={puzzleState}
               selection={input.selection}
@@ -273,17 +315,17 @@ export function TouchableExample({ example, pair }: TouchableExampleProps) {
                     }
                   : null
               }
-              shownDigits={exampleCardRows[example.cardRow]}
+              shownDigits={example.shownDigits}
               scrollLock="cards"
               layout="example"
             />
-          </div>
+          ) : null}
           {input.drag && (
             <FukumenzanDraggedCard drag={input.drag} size="compact" />
           )}
         </div>
       }
-      caption={renderCaption(example, puzzleState, input.selection)}
+      caption={renderCaption(example, problem, puzzleState, exampleInput)}
     />
   );
 }

@@ -15,8 +15,8 @@ import type {
 } from "@/games/fukumenzan/puzzle/state";
 
 /**
- * 押して選んでいるもの。札を選んでから文字を押すと札を入れ、文字を選んでから札を押すとその文字の札に × を付け外しする。
- * 札の入った文字を選んでから列の空いた所を押すと、札を列へ戻す。
+ * 押して選んでいるもの。札と文字をどちらの順で押しても、札をその文字に入れる。メモの切り替えがオンの間は、入れる代わりに
+ * その文字のその札に × を付け外しする。札の入った文字を選んでから別の文字を押すと札をその文字へ移し、列の空いた所を押すと札を列へ戻す。
  */
 export type FukumenzanSelection =
   | { kind: "letter"; letter: number }
@@ -94,6 +94,8 @@ type FukumenzanInputOptions = {
   puzzleState: FukumenzanPuzzleState;
   crossUndoNotice: FukumenzanCrossUndoNotice | null;
   interactionDisabled: boolean;
+  /** メモの切り替え。オンの間は、文字と札を押すと × を付け外しする。運ぶ操作はオンの間も札を入れる。 */
+  notesMode: boolean;
   onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
   onReturnDigit: (letter: number) => void;
   onToggleCross: (letter: number, digit: FukumenzanDigit) => void;
@@ -112,6 +114,7 @@ export function useFukumenzanInput({
   puzzleState,
   crossUndoNotice,
   interactionDisabled,
+  notesMode,
   onPlaceDigit,
   onReturnDigit,
   onToggleCross,
@@ -252,15 +255,29 @@ export function useFukumenzanInput({
     return getHandlers(
       () => {
         if (selection?.kind === "card") {
+          if (notesMode) {
+            // 付け外しした × を札の上で見せるよう、押した文字を選ぶ。
+            onToggleCross(letter, selection.digit);
+            setSelection({ kind: "letter", letter });
+            return;
+          }
           onPlaceDigit(letter, selection.digit);
           setSelection(null);
           return;
         }
-        setSelection(
-          selection?.kind === "letter" && selection.letter === letter
-            ? null
-            : { kind: "letter", letter },
-        );
+        if (selection?.kind === "letter") {
+          if (selection.letter === letter) {
+            setSelection(null);
+            return;
+          }
+          const moving = puzzleState.placedDigits[selection.letter] ?? null;
+          if (!notesMode && moving !== null) {
+            onPlaceDigit(letter, moving);
+            setSelection(null);
+            return;
+          }
+        }
+        setSelection({ kind: "letter", letter });
       },
       placed === null ? null : { digit: placed, fromLetter: letter },
     );
@@ -270,7 +287,12 @@ export function useFukumenzanInput({
     return getHandlers(
       () => {
         if (selection?.kind === "letter") {
-          onToggleCross(selection.letter, digit);
+          if (notesMode) {
+            onToggleCross(selection.letter, digit);
+            return;
+          }
+          onPlaceDigit(selection.letter, digit);
+          setSelection(null);
           return;
         }
         setSelection(
