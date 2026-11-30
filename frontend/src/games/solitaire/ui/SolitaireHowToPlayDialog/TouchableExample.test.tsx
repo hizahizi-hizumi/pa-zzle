@@ -17,6 +17,14 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+  REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
+}));
 
 /** 札を動かした要素を記録する。 */
 const animated: HTMLElement[] = [];
@@ -42,6 +50,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.mocked(playSound).mockClear();
   Reflect.deleteProperty(HTMLElement.prototype, "animate");
   vi.unstubAllGlobals();
 });
@@ -70,6 +79,15 @@ function readHintedPiles(): (string | null)[] {
   return [...document.querySelectorAll("[data-hinted-pile]")].map((hint) =>
     hint.getAttribute("data-hinted-pile"),
   );
+}
+
+/** 鳴らした音の名前。本番と同じフックで鳴らすので、本番と同じ音のファイルの名前になる。 */
+function listPlayedSounds(): (string | undefined)[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(
+      ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
+    );
 }
 
 function getResetButton(): HTMLElement {
@@ -113,6 +131,7 @@ describe("列に重ねる例の場合", () => {
     expect(animated.length).toBeGreaterThan(0);
     expect(readHintedPiles()).toEqual([]);
     expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
+    expect(listPlayedSounds()).toEqual(["placement-rejected"]);
   });
 
   test("置ける列を押すと、札を移して置いた列に置けたと添え、元に戻すボタンを使えるようにすること", () => {
@@ -121,6 +140,7 @@ describe("列に重ねる例の場合", () => {
     expect(getPile(/^列2、/).getAttribute("aria-label")).toBe("列2、♠8 ♥7");
     expect(screen.getByText("列2: 置けた")).toBeTruthy();
     expect(animated.length).toBeGreaterThan(0);
+    expect(listPlayedSounds()).toEqual(["card-placed"]);
     expect(getResetButton().hasAttribute("disabled")).toBe(false);
   });
 });

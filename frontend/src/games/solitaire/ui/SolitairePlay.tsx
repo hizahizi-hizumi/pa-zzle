@@ -20,6 +20,7 @@ import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResu
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitairePlay/SolitaireStuckNotice";
+import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 
 type SolitairePlayProps = GamePlayScreenProps<
   SolitaireDifficulty,
@@ -61,6 +62,7 @@ export function SolitairePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: SolitairePlayProps) {
+  useSolitaireSoundEffects(operation, progress, selectedSource);
   return (
     <GamePlayFrame
       progress={progress}

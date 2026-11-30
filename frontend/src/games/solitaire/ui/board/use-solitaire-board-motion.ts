@@ -7,6 +7,14 @@ import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
 import type { SolitaireState } from "@/games/solitaire/puzzle/state";
 import type { SolitaireBoardGeometry } from "@/games/solitaire/ui/board/board-geometry";
 import {
+  SOLITAIRE_BUMP_CONTACT_OFFSET,
+  SOLITAIRE_BUMP_DURATION_MS,
+  SOLITAIRE_CARD_MOVE_DURATION_MS,
+  SOLITAIRE_CLEAR_GLOW_DURATION_MS,
+  SOLITAIRE_CLEAR_GLOW_STAGGER_MS,
+  SOLITAIRE_CLEAR_HOLD_MS,
+} from "@/games/solitaire/ui/board/board-motion-timing";
+import {
   getSolitaireBump,
   listSolitaireMoveTravels,
   type SolitaireCardMotionKey,
@@ -18,13 +26,8 @@ import {
   type RejectionShakeTiming,
 } from "@/lib/motion";
 
-/** 札が置き元から置き先へ移る動き。 */
-const cardMoveDurationMs = 200;
 const cardMoveEasing = "cubic-bezier(0.2, 0.7, 0.3, 1)";
 
-/** 置けない山へ札を向けて戻す動き。`bumpContactOffset` は、札がいちばん進む時点（動きの長さに対する割合）。 */
-const bumpDurationMs = 320;
-const bumpContactOffset = 0.4;
 /** 置けない山が、当たった向きへ押される幅（px）。 */
 const bumpTargetNudgePx = 3;
 
@@ -41,15 +44,12 @@ const invalidPileShakeTiming: RejectionShakeTiming = {
   easing: "ease-out",
 };
 
-/** クリアしたとき、最後の札が組札に着いてから、組札をマークの順に1つずつ照らす。 */
+/** クリアしたとき、組札を照らす形。 */
 const clearGlowKeyframes: Keyframe[] = [
   { transform: "scale(1)", filter: "brightness(1)" },
   { transform: "scale(1.08)", filter: "brightness(1.2)" },
   { transform: "scale(1)", filter: "brightness(1)" },
 ];
-const clearGlowDurationMs = 360;
-const clearGlowStaggerMs = 140;
-const clearHoldMs = 400;
 
 /** 動いている札を、ほかの山の札より手前に描く。 */
 const travelingZIndex = 1;
@@ -123,7 +123,7 @@ export function useSolitaireBoardMotion({
       const bumpKeyframes: Keyframe[] = [
         { transform: "translate(0, 0)", zIndex: travelingZIndex },
         {
-          offset: bumpContactOffset,
+          offset: SOLITAIRE_BUMP_CONTACT_OFFSET,
           transform: contact,
           zIndex: travelingZIndex,
           easing: "ease-in-out",
@@ -136,7 +136,7 @@ export function useSolitaireBoardMotion({
           getSelectionFrameElement(),
         ].flatMap((element) =>
           animateElement(element, bumpKeyframes, {
-            duration: bumpDurationMs,
+            duration: SOLITAIRE_BUMP_DURATION_MS,
             easing: "ease-out",
           }),
         ),
@@ -144,11 +144,14 @@ export function useSolitaireBoardMotion({
           getPileElement(current.pile),
           [
             { transform: "translate(0, 0)" },
-            { offset: bumpContactOffset, transform: "translate(0, 0)" },
-            { offset: bumpContactOffset + 0.15, transform: nudge },
+            {
+              offset: SOLITAIRE_BUMP_CONTACT_OFFSET,
+              transform: "translate(0, 0)",
+            },
+            { offset: SOLITAIRE_BUMP_CONTACT_OFFSET + 0.15, transform: nudge },
             { transform: "translate(0, 0)" },
           ],
-          { duration: bumpDurationMs, easing: "ease-out" },
+          { duration: SOLITAIRE_BUMP_DURATION_MS, easing: "ease-out" },
         ),
       ];
     }
@@ -179,7 +182,7 @@ export function useSolitaireBoardMotion({
           },
           { transform: "translate(0, 0)", zIndex: travelingZIndex },
         ],
-        { duration: cardMoveDurationMs, easing: cardMoveEasing },
+        { duration: SOLITAIRE_CARD_MOVE_DURATION_MS, easing: cardMoveEasing },
       ),
     );
   });
@@ -209,8 +212,10 @@ export function useSolitaireBoardMotion({
         getPileElement({ pile: "foundation", suit }),
         clearGlowKeyframes,
         {
-          duration: clearGlowDurationMs,
-          delay: cardMoveDurationMs + index * clearGlowStaggerMs,
+          duration: SOLITAIRE_CLEAR_GLOW_DURATION_MS,
+          delay:
+            SOLITAIRE_CARD_MOVE_DURATION_MS +
+            index * SOLITAIRE_CLEAR_GLOW_STAGGER_MS,
           easing: "ease-out",
         },
       ),
@@ -222,9 +227,9 @@ export function useSolitaireBoardMotion({
     }
     return playAnimations({
       animate: animateClearGlow,
-      completion: { type: "after-animations", holdMs: clearHoldMs },
-      reducedMotionHoldMs: clearHoldMs,
-      unanimatedHoldMs: clearHoldMs,
+      completion: { type: "after-animations", holdMs: SOLITAIRE_CLEAR_HOLD_MS },
+      reducedMotionHoldMs: SOLITAIRE_CLEAR_HOLD_MS,
+      unanimatedHoldMs: SOLITAIRE_CLEAR_HOLD_MS,
       onFinished: finishClearAnimation,
     });
   }, [clearingOperationId]);
