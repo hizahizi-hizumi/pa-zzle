@@ -1,9 +1,7 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
 import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
-import {
-  FigureCardSizeScope,
-  FigureCardWidth,
-} from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
+import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
+import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
 import {
   retractionFlowLayout,
   retractionFlows,
