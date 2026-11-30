@@ -34,6 +34,11 @@ type MagicSquareNumberPadProps = {
   onEnterValue: (value: number) => void;
   /** 最後の数の後ろに空く枠へ、右端に寄せて順に置く操作。 */
   trailingActions?: readonly ReactNode[];
+  /**
+   * プレイ画面だけが渡す。横に余裕のある広い画面（`lg` 以上の横長）で、盤面の横に置く縦長の並びにする。
+   * 渡さなければ、どの画面でも盤面の下に置く並びにする。
+   */
+  besideBoardOnWideScreen?: boolean;
   rejection?: MagicSquareValueRejection | null;
   /** チュートリアルだけが渡す。渡さなければ本番と同じに描く。 */
   cue?: MagicSquareValueCue | null;
@@ -58,6 +63,19 @@ const columnCountBySize: Readonly<Record<number, number>> = {
   5: 7,
   6: 8,
 };
+
+/**
+ * 盤面の横に置くときの、盤面の一辺ごとの列の数。盤面の高さに沿う縦長の並びにし、どれも盤面と同じ列の数にしない
+ * （同じにすると2つ目の盤面に見える）。最後の行に、待ったとメモの切り替えが入る枠が余る。
+ */
+const besideColumnCountBySize: Readonly<Record<number, number>> = {
+  4: 3,
+  5: 4,
+  6: 4,
+};
+
+/** 盤面の横に置くときの、数の札の幅。札の高さより少し広くし、待ったとメモの切り替えの丸いボタン（48px）が枠に収まる幅にする。 */
+const BESIDE_VALUE_WIDTH = "3.5rem";
 
 /** 最後の数の後ろに空く枠の数。最後の行が数で埋まるときは、次の行の全部の枠。 */
 function getTrailingSlotCount(valueCount: number, columnCount: number): number {
@@ -107,6 +125,7 @@ export function MagicSquareNumberPad({
   interactionDisabled,
   onEnterValue,
   trailingActions = [],
+  besideBoardOnWideScreen = false,
   rejection = null,
   cue = null,
   renderValueOverlay,
@@ -119,6 +138,13 @@ export function MagicSquareNumberPad({
   const trailingSlotCount = getTrailingSlotCount(
     valueStates.length,
     columnCount,
+  );
+  const besideColumnCount = besideBoardOnWideScreen
+    ? (besideColumnCountBySize[size] ?? columnCount)
+    : columnCount;
+  const besideTrailingSlotCount = getTrailingSlotCount(
+    valueStates.length,
+    besideColumnCount,
   );
   const rowCount =
     Math.ceil(valueStates.length / columnCount) +
@@ -143,10 +169,21 @@ export function MagicSquareNumberPad({
     <div
       role="group"
       aria-label="盤面の下に並んだ数"
-      className="grid touch-manipulation select-none items-center gap-1 font-sans [-webkit-touch-callout:none]"
-      style={{
-        gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
-      }}
+      className={cn(
+        "grid touch-manipulation select-none items-center gap-1 font-sans [-webkit-touch-callout:none]",
+        "[--pad-columns:var(--pad-columns-below)] [--pad-trailing:var(--pad-trailing-below)] [grid-template-columns:repeat(var(--pad-columns),minmax(0,1fr))]",
+        besideBoardOnWideScreen &&
+          "lg:landscape:w-(--pad-width-beside) lg:landscape:[--pad-columns:var(--pad-columns-beside)] lg:landscape:[--pad-trailing:var(--pad-trailing-beside)]",
+      )}
+      style={
+        {
+          "--pad-columns-below": columnCount,
+          "--pad-trailing-below": trailingSlotCount,
+          "--pad-columns-beside": besideColumnCount,
+          "--pad-trailing-beside": besideTrailingSlotCount,
+          "--pad-width-beside": `calc(${besideColumnCount} * ${BESIDE_VALUE_WIDTH} + ${besideColumnCount - 1} * 0.25rem)`,
+        } as CSSProperties
+      }
     >
       {valueStates.map((state, index) => {
         const value = index + 1;
@@ -169,6 +206,7 @@ export function MagicSquareNumberPad({
               "relative flex h-11 items-center justify-center rounded-md tabular-nums leading-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               memoInput ? "text-base font-medium" : "text-lg font-semibold",
               compactOnShortScreen && shortScreenCompactValueClassName,
+              besideBoardOnWideScreen && "lg:landscape:h-12",
             )}
             style={{
               color: memoInput
@@ -200,7 +238,7 @@ export function MagicSquareNumberPad({
         // 数の札と押し間違えないようにする。
         <div
           className="flex items-center justify-end gap-1"
-          style={{ gridColumn: `span ${trailingSlotCount}` }}
+          style={{ gridColumn: "span var(--pad-trailing)" }}
         >
           {trailingActions.map((action, slot) => (
             <div
@@ -208,7 +246,8 @@ export function MagicSquareNumberPad({
               key={slot}
               className="flex min-w-12 items-center justify-center"
               style={{
-                flexBasis: `calc((100% - ${trailingSlotCount - 1} * 0.25rem) / ${trailingSlotCount})`,
+                flexBasis:
+                  "calc((100% - (var(--pad-trailing) - 1) * 0.25rem) / var(--pad-trailing))",
               }}
             >
               {action}

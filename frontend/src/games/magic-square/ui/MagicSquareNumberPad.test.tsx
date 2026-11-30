@@ -99,8 +99,36 @@ describe("MagicSquareNumberPad の列", () => {
 
     const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
 
-    expect(pad.style.gridTemplateColumns).toBe(
-      `repeat(${columnCount}, minmax(0, 1fr))`,
+    expect(pad.style.getPropertyValue("--pad-columns-below")).toBe(
+      String(columnCount),
     );
   });
+
+  test.each([
+    [4, 3],
+    [5, 4],
+    [6, 4],
+  ])(
+    "盤面の横に置くときは、一辺 %i の盤面の数を %i 列に並べること",
+    (size, columnCount) => {
+      render(
+        <MagicSquareNumberPad
+          size={size}
+          valueStates={Array.from(
+            { length: size * size },
+            (): MagicSquareValueState => "available",
+          )}
+          interactionDisabled={false}
+          onEnterValue={vi.fn()}
+          besideBoardOnWideScreen
+        />,
+      );
+
+      const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
+
+      expect(pad.style.getPropertyValue("--pad-columns-beside")).toBe(
+        String(columnCount),
+      );
+    },
+  );
 });
