@@ -171,6 +171,29 @@ describe("FukumenzanPlay", () => {
     });
   });
 
+  describe.each([
+    ["オフ", false],
+    ["オン", true],
+  ])("文字を選んだまま、メモが%sで完成演出に入った場合", (_, notesMode) => {
+    beforeEach(() => {
+      renderPlay({
+        progress: "clearing",
+        result,
+        notesMode,
+        initialSelection: { kind: "letter", letter: 2 },
+      });
+    });
+
+    test("数字キーを押しても、札を入れる操作も × の操作も通知しないこと", () => {
+      fireEvent.keyDown(document.body, { key: "5" });
+
+      expect([
+        callbacks.onPlaceDigit.mock.calls,
+        callbacks.onToggleCross.mock.calls,
+      ]).toEqual([[], []]);
+    });
+  });
+
   describe("式の欄の大きさ", () => {
     test("式の行の数だけ下限のマスを並べる高さを持たせ、収まらないときはプレイの中身を縦に送れること", () => {
       // 足す数2つと答えの3行で、3 × 1.5rem に罫線と余白の 3rem を足す。
@@ -327,41 +350,64 @@ describe("FukumenzanPlay", () => {
   });
 
   describe("キーボードで操作した場合", () => {
-    test("文字を選んで数字キーを押すと、その札を文字に入れること", () => {
-      renderPlay({});
-      pressLetter("K");
-      fireEvent.keyDown(document.body, { key: "8" });
-
-      expect(callbacks.onPlaceDigit.mock.calls).toEqual([[2, 8]]);
-    });
-
-    test("メモがオンなら、数字キーでその文字に × を付け外しすること", () => {
-      renderPlay({ notesMode: true });
-      pressLetter("K");
-      fireEvent.keyDown(document.body, { key: "3" });
-
-      expect([
-        callbacks.onToggleCross.mock.calls,
-        callbacks.onPlaceDigit.mock.calls,
-      ]).toEqual([[[2, 3]], []]);
-    });
-
-    test("ほかの文字に入っている札の数字キーは、押さなかったことにすること", () => {
-      renderPlay({
-        puzzleState: {
-          ...emptyState,
-          placedDigits: [8, null, null, null, null],
-        },
+    describe("文字を選んでいる場合", () => {
+      beforeEach(() => {
+        renderPlay({});
+        pressLetter("K");
       });
-      pressLetter("K");
-      fireEvent.keyDown(document.body, { key: "8" });
 
-      expect(callbacks.onPlaceDigit.mock.calls).toEqual([]);
+      test("数字キーを押すと、その札を文字に入れること", () => {
+        fireEvent.keyDown(document.body, { key: "8" });
+
+        expect(callbacks.onPlaceDigit.mock.calls).toEqual([[2, 8]]);
+      });
+
+      test("Escape を押すと、選びを外すこと", () => {
+        fireEvent.keyDown(document.body, { key: "Escape" });
+        const pressed = getEquation().queryAllByRole("button", {
+          pressed: true,
+        });
+
+        expect(pressed).toEqual([]);
+      });
     });
 
-    test.each(["Backspace", "Delete"])(
-      "札の入った文字を選んで %s を押すと、札を列へ戻すこと",
-      (key) => {
+    describe("メモがオンで文字を選んでいる場合", () => {
+      beforeEach(() => {
+        renderPlay({ notesMode: true });
+        pressLetter("K");
+      });
+
+      test("数字キーを押すと、札を入れずにその文字に × を付け外しすること", () => {
+        fireEvent.keyDown(document.body, { key: "3" });
+
+        expect([
+          callbacks.onToggleCross.mock.calls,
+          callbacks.onPlaceDigit.mock.calls,
+        ]).toEqual([[[2, 3]], []]);
+      });
+    });
+
+    describe("ほかの文字に入っている札がある場合", () => {
+      beforeEach(() => {
+        renderPlay({
+          puzzleState: {
+            ...emptyState,
+            placedDigits: [8, null, null, null, null],
+          },
+        });
+        pressLetter("K");
+      });
+
+      test("その札の数字キーは、押さなかったことにすること", () => {
+        fireEvent.keyDown(document.body, { key: "8" });
+
+        expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("札の入った文字を選んでいる場合", () => {
+      beforeEach(() => {
         renderPlay({
           puzzleState: {
             ...emptyState,
@@ -369,20 +415,35 @@ describe("FukumenzanPlay", () => {
           },
         });
         pressLetter("K に 8");
-        fireEvent.keyDown(document.body, { key });
+      });
 
-        expect(callbacks.onReturnDigit.mock.calls).toEqual([[2]]);
-      },
-    );
+      test.each(["Backspace", "Delete"])(
+        "%s を押すと、札を列へ戻すこと",
+        (key) => {
+          fireEvent.keyDown(document.body, { key });
 
-    test("Escape を押すと、選びを外すこと", () => {
-      renderPlay({});
-      pressLetter("K");
-      fireEvent.keyDown(document.body, { key: "Escape" });
-
-      expect(getEquation().queryAllByRole("button", { pressed: true })).toEqual(
-        [],
+          expect(callbacks.onReturnDigit.mock.calls).toEqual([[2]]);
+        },
       );
+
+      describe("見出しのメニューを開いている場合", () => {
+        beforeEach(() => {
+          fireEvent.pointerDown(
+            screen.getByRole("button", { name: "その他の操作" }),
+          );
+        });
+
+        test("メニューで押した数字キーと Backspace を、盤面へ流さないこと", () => {
+          const menu = screen.getByRole("menu");
+          fireEvent.keyDown(menu, { key: "3" });
+          fireEvent.keyDown(menu, { key: "Backspace" });
+
+          expect([
+            callbacks.onPlaceDigit.mock.calls,
+            callbacks.onReturnDigit.mock.calls,
+          ]).toEqual([[], []]);
+        });
+      });
     });
   });
 
