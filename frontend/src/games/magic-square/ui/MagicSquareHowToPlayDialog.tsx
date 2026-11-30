@@ -22,8 +22,6 @@ import { MAGIC_SQUARE_MEMO_CAPACITY } from "@/games/magic-square/puzzle/rules";
 import {
   MAGIC_SQUARE_CORRECTION_PENALTY,
   MAGIC_SQUARE_SCORE_MAXIMUMS,
-  MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS,
-  MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS,
   MAGIC_SQUARE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/magic-square/score";
 import { CorrectionCountExamples } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples";
@@ -59,8 +57,6 @@ type MagicSquareHowToPlayDialogProps = {
 const game = { name: MAGIC_SQUARE_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
-
-const SECOND_MS = 1_000;
 
 function ignoreFigurePress(): void {}
 
@@ -112,12 +108,12 @@ const scoreLeads = {
 /** 点ごとに、数えるものを結果画面の採点基準と同じ呼び名で並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、盤面を読み始める時間に、空いたマスごとの時間を足す。足していく時間を先に言い、元の時間を後ろに置いて、
-    // どの語も前の語と組に読まれないようにする。
+    // score.ts の基準時間は、読み始めの時間に、盤面のマス・空きマス・組を突き合わせた所・3マスの組を読んだ所・絞り直した回数ごとの
+    // 時間を足す。結果画面の式の項（盤面・空き・組の突き合わせ・3マスの組・絞り直し）を、式の注記と同じ言い方で並べる。
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text={`空いたマス/1つにつき/${MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS / SECOND_MS}秒ずつ/${MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS / SECOND_MS}秒に/足します。`}
+        text="盤面のマス・/空いたマスが/多い問題ほど/長くなります。/列の足してちょうどの組を/交わる列と/突き合わせて/決める所・/3マス空いた列の/組まで/読む所・/候補を絞り直す回数が/あると/その分/長くなります。"
       />
     );
   }

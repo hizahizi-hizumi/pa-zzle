@@ -153,7 +153,13 @@ describe("MagicSquarePlayView", () => {
           gameId: "magic-square",
           payload: {
             difficulty: "1",
-            workload: { emptyCellCount: 8 },
+            workload: {
+              cellCount: 16,
+              emptyCellCount: 8,
+              stuckPlaceCount: 0,
+              tier3PlaceCount: 0,
+              stuckSweepTotal: 0,
+            },
             performance: { correctionCount: 0, undoCount: 0, restartCount: 0 },
           },
         });

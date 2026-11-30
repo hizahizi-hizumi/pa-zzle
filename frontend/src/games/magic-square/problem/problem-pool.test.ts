@@ -5,6 +5,7 @@ import {
 } from "@/games/magic-square/difficulty";
 import {
   countMagicSquareSeedEmptyLines,
+  isMagicSquareSolveWorkload,
   summarizeMagicSquareSeed,
 } from "@/games/magic-square/problem/problem";
 import {
@@ -45,17 +46,18 @@ describe("listMagicSquarePoolEntries", () => {
 });
 
 describe("restoreMagicSquarePoolEntry", () => {
-  test("どの問題も復元でき、作業の量に空きマスの数と問題集の読みの量を添えること", () => {
+  test("どの問題も復元でき、作業の量に盤面から数えた量と問題集の読みの量を持たせること", () => {
     const mismatched = entries.filter(({ entry }) => {
-      const { problem, workload, readingWorkload } =
-        restoreMagicSquarePoolEntry(entry);
+      const { problem, workload } = restoreMagicSquarePoolEntry(entry);
       const [, stuckPlaceCount, tier3PlaceCount, stuckSweepTotal] = entry;
       return (
+        !isMagicSquareSolveWorkload(workload) ||
+        workload.cellCount !== problem.givens.cells.length ||
         workload.emptyCellCount !==
           problem.givens.cells.filter((cell) => cell === null).length ||
-        readingWorkload.stuckPlaceCount !== stuckPlaceCount ||
-        readingWorkload.tier3PlaceCount !== tier3PlaceCount ||
-        readingWorkload.stuckSweepTotal !== stuckSweepTotal
+        workload.stuckPlaceCount !== stuckPlaceCount ||
+        workload.tier3PlaceCount !== tier3PlaceCount ||
+        workload.stuckSweepTotal !== stuckSweepTotal
       );
     });
 

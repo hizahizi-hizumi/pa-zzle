@@ -18,11 +18,17 @@ const problemIdentity = toMagicSquarePoolIdentity(
   listMagicSquarePoolEntries("1")[0]!,
 );
 
-// 基準時間は 20 + 8×10 = 100秒。
-const workload = { emptyCellCount: 8 };
+// 基準時間は 10 + 16×1.5 + 8×4 = 66秒。
+const workload = {
+  cellCount: 16,
+  emptyCellCount: 8,
+  stuckPlaceCount: 0,
+  tier3PlaceCount: 0,
+  stuckSweepTotal: 0,
+};
 
 const performance = {
-  elapsedMs: 120_000,
+  elapsedMs: 79_200,
   correctionCount: 2,
   undoCount: 1,
   restartCount: 0,
@@ -33,7 +39,7 @@ const record = createMagicSquarePlayRecord({
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 121_000,
+  completedAt: 80_200,
   result: performance,
 });
 
@@ -41,17 +47,26 @@ function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
 }
 
+/** 作業の量に空きマスの数だけを持つ、前の版の作業の量。 */
+const workloadBeforeV4 = { emptyCellCount: 8 };
+
+/** 作業の量に空きマスの数だけを持ち、置き直しを今と同じ数え方で保存した版 3 の記録。 */
+const thirdVersionRecord = {
+  ...withPayload({ workload: workloadBeforeV4 }),
+  payloadVersion: 3,
+};
+
 /** 置き直しを、今と違う数え方で `correctionCount` として保存した版 2 の記録。 */
-const secondVersionRecord = { ...record, payloadVersion: 2 };
+const secondVersionRecord = { ...thirdVersionRecord, payloadVersion: 2 };
 
 /** 置き直しを `withdrawalCount` として、今と違う数え方で保存した版 1 の記録。 */
 const firstVersionRecord = {
-  ...record,
+  ...thirdVersionRecord,
   payloadVersion: 1,
   payload: {
-    ...record.payload,
+    ...thirdVersionRecord.payload,
     performance: {
-      elapsedMs: 120_000,
+      elapsedMs: 79_200,
       withdrawalCount: 2,
       undoCount: 1,
       restartCount: 0,
@@ -77,7 +92,7 @@ describe("getMagicSquarePlayRecordScore", () => {
   test("保存した事実から現在のプレイ評価を導出すること", () => {
     const score = getMagicSquarePlayRecordScore(record);
 
-    // 速さは 70 × (1 − 20/100) = 56点、正確さは 30 − 2×3 = 24点。
+    // 速さは 70 × (1 − 13.2/66) = 56点、正確さは 30 − 2×3 = 24点。
     expect(score).toBe(80);
   });
 });
@@ -86,7 +101,7 @@ describe("getMagicSquarePlayRecordTimeDelta", () => {
   test("保存した作業の量から基準時間との差を導出すること", () => {
     const timeDeltaMs = getMagicSquarePlayRecordTimeDelta(record);
 
-    expect(timeDeltaMs).toBe(20_000);
+    expect(timeDeltaMs).toBe(13_200);
   });
 });
 
@@ -95,6 +110,7 @@ describe("isMagicSquarePlayRecord", () => {
     ["作成した記録", record],
     ["版 1 の記録", firstVersionRecord],
     ["版 2 の記録", secondVersionRecord],
+    ["版 3 の記録", thirdVersionRecord],
     [
       "生成器の版が今と違う記録",
       withPayload({
@@ -109,9 +125,13 @@ describe("isMagicSquarePlayRecord", () => {
 
   const invalidCases = [
     ["別のゲームの記録", { ...record, gameId: "nanpure" }],
-    ["未知の payload の版", { ...record, payloadVersion: 4 }],
+    ["未知の payload の版", { ...record, payloadVersion: 5 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
     ["作業の量の無い記録", withPayload({ workload: undefined })],
+    [
+      "作業の量に空きマスの数だけを持つ今の版の記録",
+      withPayload({ workload: workloadBeforeV4 }),
+    ],
     [
       "置き直しの回数が負の記録",
       withPayload({ performance: { ...performance, correctionCount: -1 } }),
@@ -161,7 +181,7 @@ describe("restoreMagicSquareRecordedResult", () => {
       difficulty: "1",
       problemIdentity,
       score: 80,
-      timeDeltaMs: 20_000,
+      timeDeltaMs: 13_200,
       correctionCount: 2,
     });
   });
@@ -179,6 +199,7 @@ describe("restoreMagicSquareRecordedResult", () => {
     ["生成器の版が今と違う記録", otherVersionRecord],
     ["版 1 の記録", firstVersionRecord],
     ["版 2 の記録", secondVersionRecord],
+    ["版 3 の記録", thirdVersionRecord],
   ] as const)("%sからは作り直さないこと", (_, value) => {
     const restored = restoreMagicSquareRecordedResult(value);
 
@@ -189,7 +210,7 @@ describe("restoreMagicSquareRecordedResult", () => {
 describe("magicSquarePlayRecordDefinition", () => {
   const cases = [
     ["play-score", 80],
-    ["time-delta-ms", 20_000],
+    ["time-delta-ms", 13_200],
     ["correction-count", 2],
   ] as const;
 
@@ -209,21 +230,19 @@ describe("magicSquarePlayRecordDefinition", () => {
   test.each([
     ["版 1", firstVersionRecord],
     ["版 2", secondVersionRecord],
-  ] as const)(
-    "%sの記録は、時間の差だけを指標にし、評価点と置き直しには使わないこと",
-    (_, value) => {
-      const values = ["play-score", "time-delta-ms", "correction-count"].map(
-        (metricId) =>
-          getPlayRecordMetricValue(
-            value,
-            magicSquarePlayRecordDefinition,
-            metricId,
-          ),
-      );
+    ["版 3", thirdVersionRecord],
+  ] as const)("%sの記録は、どの指標にも使わないこと", (_, value) => {
+    const values = ["play-score", "time-delta-ms", "correction-count"].map(
+      (metricId) =>
+        getPlayRecordMetricValue(
+          value,
+          magicSquarePlayRecordDefinition,
+          metricId,
+        ),
+    );
 
-      expect(values).toEqual([null, 20_000, null]);
-    },
-  );
+    expect(values).toEqual([null, null, null]);
+  });
 
   test("難易度ごとに自己ベストを比べること", () => {
     const key = magicSquarePlayRecordDefinition.getComparisonKey(record);
@@ -235,6 +254,6 @@ describe("magicSquarePlayRecordDefinition", () => {
     const performanceOfClear =
       magicSquarePlayRecordDefinition.getClearPerformance(record);
 
-    expect(performanceOfClear).toEqual({ elapsedMs: 120_000 });
+    expect(performanceOfClear).toEqual({ elapsedMs: 79_200 });
   });
 });

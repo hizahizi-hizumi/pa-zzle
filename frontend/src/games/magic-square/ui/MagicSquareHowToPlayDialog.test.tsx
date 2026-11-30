@@ -15,8 +15,6 @@ import { MAGIC_SQUARE_MEMO_CAPACITY } from "@/games/magic-square/puzzle/rules";
 import {
   MAGIC_SQUARE_CORRECTION_PENALTY,
   MAGIC_SQUARE_SCORE_MAXIMUMS,
-  MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS,
-  MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS,
 } from "@/games/magic-square/score";
 import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import { MAGIC_SQUARE_EXAMPLE_SIZE } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board";
@@ -129,13 +127,13 @@ describe("MagicSquareHowToPlayDialog", () => {
       expect(deduction).toBeTruthy();
     });
 
-    test("採点のタブで、基準時間の決まり方を score.ts の式と同じ値で言うこと", () => {
+    test("採点のタブで、基準時間を長くする作業の量を、結果画面の式の項と同じ並びで言うこと", () => {
       const panel = openTab("採点");
 
       const [row] = within(panel).getAllByRole("listitem");
 
       expect(row?.textContent).toBe(
-        `基準時間空いたマス1つにつき${MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS / 1000}秒ずつ${MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS / 1000}秒に足します。`,
+        "基準時間盤面のマス・空いたマスが多い問題ほど長くなります。列の足してちょうどの組を交わる列と突き合わせて決める所・3マス空いた列の組まで読む所・候補を絞り直す回数があるとその分長くなります。",
       );
     });
 

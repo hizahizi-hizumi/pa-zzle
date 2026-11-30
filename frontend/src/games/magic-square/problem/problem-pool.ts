@@ -19,8 +19,7 @@ import {
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 /**
- * 問題集の1問。問題の identity の `seed`（記法は `MagicSquareProblemIdentity`）と、基準の読むモデルで読んだ作業の量。
- * 作業の量は基準時間の材料で、プレイ時に読むモデルを動かさずに済むよう、問題集に持たせる。
+ * 問題集の1問。問題の identity の `seed`（記法は `MagicSquareProblemIdentity`）と、読みの量（`MagicSquareReadingWorkload`）。
  */
 export type MagicSquareProblemPoolEntry = readonly [
   seed: string,
@@ -29,21 +28,8 @@ export type MagicSquareProblemPoolEntry = readonly [
   stuckSweepTotal: number,
 ];
 
-/**
- * 基準の読むモデルで読んだ作業の量。
- * - `stuckPlaceCount`: 1マス空きの列などで置けず、組を交わる列と突き合わせた所の数。
- * - `tier3PlaceCount`: そのうち、3マス空いた列の組を読んだ所の数。
- * - `stuckSweepTotal`: 組を突き合わせた所の巡（候補を絞り直した回数 + 1）の合計。
- */
-export type MagicSquareReadingWorkload = {
-  stuckPlaceCount: number;
-  tier3PlaceCount: number;
-  stuckSweepTotal: number;
-};
-
 export type MagicSquarePooledProblem = MagicSquareIdentifiedProblem & {
   workload: MagicSquareSolveWorkload;
-  readingWorkload: MagicSquareReadingWorkload;
 };
 
 type MagicSquareProblemPool = {
@@ -81,8 +67,11 @@ export function restoreMagicSquarePoolEntry(
   const [, stuckPlaceCount, tier3PlaceCount, stuckSweepTotal] = entry;
   return {
     ...identified,
-    workload: createMagicSquareSolveWorkload(identified.problem),
-    readingWorkload: { stuckPlaceCount, tier3PlaceCount, stuckSweepTotal },
+    workload: createMagicSquareSolveWorkload(identified.problem, {
+      stuckPlaceCount,
+      tier3PlaceCount,
+      stuckSweepTotal,
+    }),
   };
 }
 

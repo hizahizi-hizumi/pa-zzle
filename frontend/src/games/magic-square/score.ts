@@ -19,10 +19,18 @@ export const MAGIC_SQUARE_SCORE_MAXIMUMS = {
 /** 置き直し1回の減点。正確さは置き直し10回で0点になる。 */
 export const MAGIC_SQUARE_CORRECTION_PENALTY = 3;
 
-/** 基準時間の、盤面と合計を読み始めるまでの時間。 */
-export const MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS = 20_000;
-/** 基準時間の、空きマス1つごとに入る数を確かめて置く時間。 */
-export const MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS = 10_000;
+/** 基準時間の、盤面を開いて左上の合計を読むまでの時間。 */
+export const MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS = 10_000;
+/** 基準時間の、盤面のマス1つごとの、置いてある数と列の端の合計を見渡して1マス空きの列を探す時間。 */
+export const MAGIC_SQUARE_SPEED_PER_CELL_MS = 1_500;
+/** 基準時間の、空きマス1つごとの、入る数を引き算で求め、残っているかを確かめて置く時間。 */
+export const MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS = 4_000;
+/** 基準時間の、組を突き合わせた所1つごとの、空いた列の足してちょうどの組を挙げ、交わる列の組と突き合わせる時間。 */
+export const MAGIC_SQUARE_SPEED_PER_STUCK_PLACE_MS = 20_000;
+/** 基準時間の、3マス空いた列の組を読んだ所1つごとに足す時間。 */
+export const MAGIC_SQUARE_SPEED_PER_TIER3_PLACE_MS = 30_000;
+/** 基準時間の、組を突き合わせた所で候補を絞り直した1回ごとの時間。 */
+export const MAGIC_SQUARE_SPEED_PER_REWORK_SWEEP_MS = 10_000;
 /** 速さが0点になる時間の、基準時間に対する倍率。 */
 export const MAGIC_SQUARE_SPEED_ZERO_SCORE_RATIO = 2;
 
@@ -39,12 +47,27 @@ type MagicSquarePlayScoreInput = MagicSquareTimeDeltaInput & {
   correctionCount: number;
 };
 
-export function calculateMagicSquareSpeedFullScoreMs({
-  emptyCellCount,
+/** 組を突き合わせた所で候補を絞り直した回数。巡は所ごとに、絞り直した回数に1を足した数。 */
+export function countMagicSquareReworkSweeps({
+  stuckPlaceCount,
+  stuckSweepTotal,
 }: MagicSquareSolveWorkload): number {
+  return Math.max(0, stuckSweepTotal - stuckPlaceCount);
+}
+
+export function calculateMagicSquareSpeedFullScoreMs(
+  workload: MagicSquareSolveWorkload,
+): number {
+  const { cellCount, emptyCellCount, stuckPlaceCount, tier3PlaceCount } =
+    workload;
   return (
     MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS +
-    Math.max(0, emptyCellCount) * MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS
+    cellCount * MAGIC_SQUARE_SPEED_PER_CELL_MS +
+    emptyCellCount * MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS +
+    stuckPlaceCount * MAGIC_SQUARE_SPEED_PER_STUCK_PLACE_MS +
+    tier3PlaceCount * MAGIC_SQUARE_SPEED_PER_TIER3_PLACE_MS +
+    countMagicSquareReworkSweeps(workload) *
+      MAGIC_SQUARE_SPEED_PER_REWORK_SWEEP_MS
   );
 }
 
