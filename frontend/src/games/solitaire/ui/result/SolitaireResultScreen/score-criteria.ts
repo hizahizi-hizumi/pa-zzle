@@ -37,6 +37,9 @@ export function getSolitaireScoreCriteria(
       describeSpeedScoreCriterion({
         maximum: SOLITAIRE_SCORE_MAXIMUMS.speed,
         rule: result.speedRule,
+        notes: [
+          "基準時間は、どの配り方にも要る組札への52手と山札の24枚に、この配り方で組札へ運ぶほかに打つ手の多さを足して決まる。",
+        ],
       }),
     ),
   ];

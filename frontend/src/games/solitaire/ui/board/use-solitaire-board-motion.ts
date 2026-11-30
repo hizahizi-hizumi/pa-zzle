@@ -24,6 +24,7 @@ import {
   playRejectionShake,
   prefersReducedMotion,
   type RejectionShakeTiming,
+  waitForAnimations,
 } from "@/lib/motion";
 
 const cardMoveEasing = "cubic-bezier(0.2, 0.7, 0.3, 1)";
@@ -65,6 +66,8 @@ type SolitaireBoardMotionOptions = {
   getPileElement: (pile: SolitairePile) => HTMLElement | undefined;
   /** 置き元に選んだ札を囲む枠。札と一緒に向けて戻す。 */
   getSelectionFrameElement: () => HTMLElement | undefined;
+  /** 札が動き始めたら `true`、動き終えたら `false` で知らせる。 */
+  onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
 };
 
@@ -92,8 +95,14 @@ export function useSolitaireBoardMotion({
   getCardElement,
   getPileElement,
   getSelectionFrameElement,
+  onCardMotionActivityChange,
   onClearAnimationComplete,
 }: SolitaireBoardMotionOptions) {
+  const changeCardMotionActivity = useEffectEvent(
+    function changeCardMotionActivity(active: boolean) {
+      onCardMotionActivityChange?.(active);
+    },
+  );
   const playOperationMotion = useEffectEvent(function playOperationMotion(
     current: SolitaireOperation,
   ): Animation[] {
@@ -192,10 +201,19 @@ export function useSolitaireBoardMotion({
       return;
     }
     const animations = playOperationMotion(operation);
+    if (animations.length === 0) {
+      return;
+    }
+    changeCardMotionActivity(true);
+    const stopWaiting = waitForAnimations(animations, () =>
+      changeCardMotionActivity(false),
+    );
     return () => {
+      stopWaiting();
       for (const animation of animations) {
         animation.finish();
       }
+      changeCardMotionActivity(false);
     };
   }, [operation]);
 

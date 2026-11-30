@@ -20,7 +20,7 @@ type SolitaireResultScreenProps = GamePlayResultScreenProps<
   SolitaireResult
 >;
 
-/** 主な成績は、打った運びを取り消さなかったことと速さ。打った手の数は点に使わないので、内訳にだけ出す。 */
+/** 主な成績は、打った運びを取り消さなかったことと速さ。内訳には、取り消した手が生じる待った・盤面を戻すの回数を添える。 */
 export function SolitaireResultScreen({
   difficulty,
   result,
@@ -47,7 +47,6 @@ export function SolitaireResultScreen({
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, SOLITAIRE_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
-        createCountMetric("打った手", result.moveCount, "手"),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
       ]}

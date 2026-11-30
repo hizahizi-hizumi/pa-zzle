@@ -144,6 +144,8 @@ export type SolitairePlay = GamePlay<
     operation: SolitaireOperation | null;
     /** どの手順でも今より多くの札を組札に置けないことを知らせる、プレイ中だけ `true`。 */
     isStuck: boolean;
+    /** 直前に打った手で、`isStuck` になったか。 */
+    becameStuckByLastMove: boolean;
     selectPile: (pile: SolitairePile) => void;
   };
 
@@ -338,6 +340,11 @@ export function useSolitairePlay(
   const { puzzleState } = session;
   const isStuck =
     session.status === "playing" && findProgress(puzzleState) === "unreachable";
+  const { operation } = play;
+  const becameStuckByLastMove =
+    isStuck &&
+    operation?.type === "moved" &&
+    findProgress(operation.stateBefore) !== "unreachable";
   const result = useMemo(() => {
     const sessionResult = getSolitaireSessionResult(session);
     return sessionResult
@@ -359,8 +366,9 @@ export function useSolitairePlay(
     moveCount: session.moveCount,
     retractedMoveCount: session.retractedMoveCount,
     selectedSource: play.selectedSource,
-    operation: play.operation,
+    operation,
     isStuck,
+    becameStuckByLastMove,
     canUndo: canUndoSolitaireSession(session),
     canRestart: canRestartSolitaireSession(session),
     selectPile,

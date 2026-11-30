@@ -14,10 +14,16 @@ import {
   listSolitairePoolEntries,
   restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
+import { applySolitaireMove } from "@/games/solitaire/puzzle/rules";
 import { createSolitaireInitialState } from "@/games/solitaire/puzzle/state";
 import { SolitairePlay } from "@/games/solitaire/ui/SolitairePlay";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  Reflect.deleteProperty(window, "ResizeObserver");
+  vi.unstubAllGlobals();
+});
 
 /** 結果画面は記録へのリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
@@ -64,6 +70,7 @@ function createProps(overrides: Partial<SolitairePlayProps> = {}) {
     selectedSource: null,
     operation: null,
     isStuck: false,
+    becameStuckByLastMove: false,
     onSelectPile: vi.fn(),
     canUndo: true,
     onUndo: vi.fn(),
@@ -161,6 +168,93 @@ describe("SolitairePlay", () => {
     });
   });
 
+  describe("山札をめくる札が動いている間に、どの手順でも組札を増やせなくなった場合", () => {
+    const before = createSolitaireInitialState(problem.columns, problem.stock);
+    const draw = { kind: "draw" } as const;
+    const moved = {
+      state: applySolitaireMove(before, draw)!,
+      operation: {
+        id: 1,
+        type: "moved",
+        move: draw,
+        stateBefore: before,
+        isClearingMove: false,
+      },
+      isStuck: true,
+    } as const;
+
+    beforeEach(() => {
+      // 盤面を 320×900px と測らせ、札の動きを終わらせずにおく。
+      window.ResizeObserver = vi.fn(function ResizeObserver(
+        callback: ResizeObserverCallback,
+      ) {
+        return {
+          observe() {
+            callback(
+              [
+                {
+                  contentRect: { width: 320, height: 900 },
+                } as ResizeObserverEntry,
+              ],
+              this as unknown as ResizeObserver,
+            );
+          },
+          unobserve() {},
+          disconnect() {},
+        };
+      }) as unknown as typeof ResizeObserver;
+      Object.defineProperty(HTMLElement.prototype, "animate", {
+        configurable: true,
+        value: () =>
+          ({
+            finished: new Promise<void>(() => undefined),
+            finish() {},
+            cancel() {},
+          }) as unknown as Animation,
+      });
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: false })),
+      );
+    });
+
+    function renderMove(becameStuckByLastMove: boolean) {
+      const props = createProps({ progress: "playing", result: null });
+      const { rerender } = render(<SolitairePlay {...props} />);
+      rerender(
+        <SolitairePlay
+          {...props}
+          {...moved}
+          becameStuckByLastMove={becameStuckByLastMove}
+        />,
+      );
+    }
+
+    describe("その手で知らせ始める場合", () => {
+      beforeEach(() => {
+        renderMove(true);
+      });
+
+      test("札が着くまで知らせを出さないこと", () => {
+        const notice = screen.queryByRole("status");
+
+        expect(notice).toBeNull();
+      });
+    });
+
+    describe("前の手から知らせている場合", () => {
+      beforeEach(() => {
+        renderMove(false);
+      });
+
+      test("知らせを出したままにすること", () => {
+        const notice = screen.getByRole("status");
+
+        expect(notice.textContent).toBe("組札へ運べない");
+      });
+    });
+  });
+
   describe("完成演出中の場合", () => {
     let props: SolitairePlayProps;
 
@@ -236,7 +330,7 @@ describe("SolitairePlay", () => {
         fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
       });
 
-      test("安定性・速さの点と、打った手・待った・盤面を戻すの回数を内訳に表示すること", () => {
+      test("安定性・速さの点と、待った・盤面を戻すの回数を内訳に表示し、打った手の数は表示しないこと", () => {
         const items = screen
           .getAllByRole("term")
           .map(
@@ -248,10 +342,12 @@ describe("SolitairePlay", () => {
             "安定性 48 / 60",
             "速さ 40 / 40",
             "基準時間 03:42",
-            "打った手 130手",
             "待った 2回",
             "盤面を戻す 1回",
           ]),
+        );
+        expect(items).not.toEqual(
+          expect.arrayContaining([expect.stringMatching(/^打った手/)]),
         );
       });
     });

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { ComponentProps } from "react";
 
 import { _private as cardPrivate } from "@/games/solitaire/puzzle/card";
@@ -35,15 +41,17 @@ function installBoardSize() {
   }) as unknown as typeof ResizeObserver;
 }
 
-/** 要素ごとに、`animate` に渡した最初の形を記録する。 */
-function installAnimations() {
+/** 要素ごとに、`animate` に渡した最初の形を記録する。動きは `finished` で終わる。渡さなければ終わらない。 */
+function installAnimations(
+  finished: Promise<void> = new Promise<void>(() => undefined),
+) {
   const animated: { element: HTMLElement; keyframes: Keyframe[] }[] = [];
   Object.defineProperty(HTMLElement.prototype, "animate", {
     configurable: true,
     value(this: HTMLElement, keyframes: Keyframe[]) {
       animated.push({ element: this, keyframes });
       return {
-        finished: new Promise<void>(() => undefined),
+        finished,
         finish() {},
         cancel() {},
       } as unknown as Animation;
@@ -151,10 +159,12 @@ describe("SolitaireBoard", () => {
       ],
     };
     let animated: ReturnType<typeof installAnimations>;
+    let onCardMotionActivityChange: (active: boolean) => void;
 
     beforeEach(() => {
       installBoardSize();
       animated = installAnimations();
+      onCardMotionActivityChange = vi.fn();
     });
 
     const operation = {
@@ -178,6 +188,7 @@ describe("SolitaireBoard", () => {
           {...createProps()}
           state={after}
           operation={operation}
+          onCardMotionActivityChange={onCardMotionActivityChange}
         />,
       );
     }
@@ -196,6 +207,23 @@ describe("SolitaireBoard", () => {
           "translate(-44px, 0px)",
         ]);
       });
+
+      test("札が動いている間は、動いていることを知らせ続けること", () => {
+        expect(onCardMotionActivityChange).toHaveBeenLastCalledWith(true);
+      });
+    });
+
+    describe("札が置き先に着いた場合", () => {
+      beforeEach(async () => {
+        stubReducedMotion(false);
+        installAnimations(Promise.resolve());
+        renderMove();
+        await act(() => Promise.resolve());
+      });
+
+      test("動き終えたことを知らせること", () => {
+        expect(onCardMotionActivityChange).toHaveBeenLastCalledWith(false);
+      });
     });
 
     describe("動きを減らす設定の場合", () => {
@@ -204,8 +232,9 @@ describe("SolitaireBoard", () => {
         renderMove();
       });
 
-      test("札を動かさないこと", () => {
+      test("札を動かさず、動いていると知らせないこと", () => {
         expect(animated).toEqual([]);
+        expect(onCardMotionActivityChange).not.toHaveBeenCalled();
       });
     });
   });

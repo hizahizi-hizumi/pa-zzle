@@ -420,4 +420,41 @@ describe("useSolitairePlay", () => {
       expect(isStuck).toBe(true);
     });
   });
+
+  describe("組札を増やせなくなる手を打った場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      ({ result } = renderPlay(
+        restoreSolitairePoolEntry(listSolitairePoolEntries("1")[0]!),
+      ));
+      selectPiles(result, [{ pile: "stock" }]);
+      progressOverride.value = "unreachable";
+      selectPiles(result, [{ pile: "waste" }, anyFoundation]);
+    });
+
+    test("知らせを出し、直前の手で知らせ始めたと返すこと", () => {
+      const { isStuck, becameStuckByLastMove } = result.current;
+
+      expect({ isStuck, becameStuckByLastMove }).toEqual({
+        isStuck: true,
+        becameStuckByLastMove: true,
+      });
+    });
+
+    describe("続けて手を打った場合", () => {
+      beforeEach(() => {
+        selectPiles(result, [{ pile: "stock" }]);
+      });
+
+      test("知らせを出したまま、直前の手で知らせ始めたとは返さないこと", () => {
+        const { isStuck, becameStuckByLastMove } = result.current;
+
+        expect({ isStuck, becameStuckByLastMove }).toEqual({
+          isStuck: true,
+          becameStuckByLastMove: false,
+        });
+      });
+    });
+  });
 });
