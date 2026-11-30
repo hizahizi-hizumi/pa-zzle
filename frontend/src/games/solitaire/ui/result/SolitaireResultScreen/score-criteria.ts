@@ -28,7 +28,7 @@ export function getSolitaireScoreCriteria(
           },
         ],
         [
-          `取り消した手は、${formatOperationName("undo")}で戻した手と、${formatOperationName("restart")}でなくなった手。山札をめくる手と捨て札を山札へ戻す手は数えない。`,
+          `取り消した手は、${formatOperationName("undo")}で取り消した手と、${formatOperationName("restart")}でなくなった手。山札を押した手は数えない。`,
         ],
       ),
     ),
