@@ -34,6 +34,7 @@ import {
   getMagicSquareLineSumArea,
   getMagicSquareRegionBands,
   getMagicSquareSlabArea,
+  getMagicSquareSumBandRatio,
   getMagicSquareWholeRegion,
   isMagicSquareCellInRegion,
   isMagicSquareLineSumInRegion,
@@ -41,7 +42,6 @@ import {
   MAGIC_SQUARE_CELL_SIZE_PROPERTY,
   MAGIC_SQUARE_MAGIC_SUM_AREA,
   MAGIC_SQUARE_SLAB_RIM_RATIO,
-  MAGIC_SQUARE_SUM_BAND_RATIO,
   type MagicSquareBoardRegion,
   scaleByMagicSquareCell,
 } from "@/games/magic-square/ui/board/board-layout";
@@ -120,6 +120,8 @@ const CELL_FONT_RATIO = 0.42;
 const SUM_FONT_RATIO = 0.34;
 const MAGIC_SUM_LABEL_FONT_RATIO = 0.22;
 const MAGIC_SUM_LABEL_MIN_FONT_PX = 10;
+/** 選んだ列の合計の下に敷く地の、枠からの退き。 */
+const SELECTED_SUM_INSET_RATIO = 0.1;
 /** 斜めの合計を、刻みの線の分だけ角の外へ寄せる幅。 */
 const DIAGONAL_SUM_OFFSET_RATIO = 0.07;
 
@@ -205,6 +207,51 @@ function getCellFaceStyle(
   }
 }
 
+/** 合計を置く枠のうち、盤の面に接する辺。 */
+type MagicSquareSlabSides = { top: boolean; right: boolean; left: boolean };
+
+const magicSumSlabSides: MagicSquareSlabSides = {
+  top: false,
+  right: true,
+  left: false,
+};
+
+function getLineSumSlabSides(line: MagicSquareLine): MagicSquareSlabSides {
+  switch (line.kind) {
+    case "row":
+      return { top: false, right: false, left: true };
+    case "column":
+      return { top: true, right: false, left: false };
+    case "diagonal":
+      return line.from === "top-left"
+        ? { top: true, right: false, left: true }
+        : { top: true, right: true, left: false };
+  }
+}
+
+/**
+ * 合計を置く枠の内側の余白。盤の縁は帯へ張り出すので、盤の面に接する辺にはその分の余白を取り、
+ * 合計の字を帯のうち盤の縁から外の所の中央に置く。
+ */
+function getSumAreaPadding({ top, right, left }: MagicSquareSlabSides): string {
+  const rim = scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO);
+  return [top ? rim : "0", right ? rim : "0", "0", left ? rim : "0"].join(" ");
+}
+
+/** 選んだ列の合計の下に敷く地の、枠からの退き。盤の面に接する辺では、盤の縁が張り出す分も退き、地を盤の縁に付けない。 */
+function getSelectedSumInset({
+  top,
+  right,
+  left,
+}: MagicSquareSlabSides): string {
+  function inset(onSlab: boolean): string {
+    return scaleByMagicSquareCell(
+      SELECTED_SUM_INSET_RATIO + (onSlab ? MAGIC_SQUARE_SLAB_RIM_RATIO : 0),
+    );
+  }
+  return [inset(top), inset(right), inset(false), inset(left)].join(" ");
+}
+
 /** 斜めの合計と、その下に敷く選んだ列の色を寄せる向き。どちらも盤の角から離れる向きで、下へは同じ幅だけ寄せる。 */
 function getDiagonalSumOffset(from: "top-left" | "top-right"): string {
   const horizontal =
@@ -255,6 +302,7 @@ export function MagicSquareBoard({
   const region = regionProp ?? getMagicSquareWholeRegion(size);
   const bands = getMagicSquareRegionBands(size, region);
   const units = getMagicSquareFrameUnits(size, region);
+  const bandRatio = getMagicSquareSumBandRatio(size);
   const spotlighting = spotlightLines.length > 0;
   function isSpotlit(line: MagicSquareLine) {
     return spotlightLines.some((spotlightLine) =>
@@ -316,15 +364,15 @@ export function MagicSquareBoard({
     height: scaleByMagicSquareCell(units.rows),
     paddingTop: scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
     gridTemplateColumns: [
-      bands.left ? `${MAGIC_SQUARE_SUM_BAND_RATIO}fr` : null,
+      bands.left ? `${bandRatio}fr` : null,
       `repeat(${region.columnCount}, 1fr)`,
-      bands.right ? `${MAGIC_SQUARE_SUM_BAND_RATIO}fr` : null,
+      bands.right ? `${bandRatio}fr` : null,
     ]
       .filter((track) => track !== null)
       .join(" "),
     gridTemplateRows: [
       `repeat(${region.rowCount}, 1fr)`,
-      bands.bottom ? `${MAGIC_SQUARE_SUM_BAND_RATIO}fr` : null,
+      bands.bottom ? `${bandRatio}fr` : null,
     ]
       .filter((track) => track !== null)
       .join(" "),
@@ -346,6 +394,7 @@ export function MagicSquareBoard({
             style={{
               gridRow: MAGIC_SQUARE_MAGIC_SUM_AREA.row,
               gridColumn: MAGIC_SQUARE_MAGIC_SUM_AREA.column,
+              padding: getSumAreaPadding(magicSumSlabSides),
             }}
           >
             <TutorialSpotlight active={spotlighting} className="inset-0" />
@@ -521,6 +570,7 @@ export function MagicSquareBoard({
           );
           const spotlit = isSpotlit(line);
           const diagonalFrom = line.kind === "diagonal" ? line.from : null;
+          const slabSides = getLineSumSlabSides(line);
           const sumOffset =
             diagonalFrom === null
               ? undefined
@@ -529,7 +579,11 @@ export function MagicSquareBoard({
             <div
               key={getLineKey(line)}
               className="relative flex items-center justify-center"
-              style={{ gridRow: area.row, gridColumn: area.column }}
+              style={{
+                gridRow: area.row,
+                gridColumn: area.column,
+                padding: getSumAreaPadding(slabSides),
+              }}
             >
               {/* 列の端の合計は、合計を置く枠ごと抜く。 */}
               <TutorialSpotlight active={spotlit} className="inset-0" />
@@ -538,7 +592,7 @@ export function MagicSquareBoard({
                   aria-hidden="true"
                   className="pointer-events-none absolute"
                   style={{
-                    inset: scaleByMagicSquareCell(0.1),
+                    inset: getSelectedSumInset(slabSides),
                     translate: sumOffset,
                     borderRadius: scaleByMagicSquareCell(CELL_RADIUS_RATIO),
                     backgroundColor: magicSquareTone.selectedLine,

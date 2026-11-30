@@ -1,11 +1,17 @@
-import type { MagicSquareLine } from "@/games/magic-square/puzzle/board";
+import {
+  getMagicSquareMagicSum,
+  type MagicSquareLine,
+} from "@/games/magic-square/puzzle/board";
 
 /**
  * 盤の格子。マスの右に行の合計、下に縦の列の合計を置く帯を取り、斜めの合計は帯の角に置く。
  * 左上から右下への斜めは右下の角、右上から左下への斜めは左下の角で、どちらも斜めを盤の外へ延ばした先に当たる。
- * そろえる合計は、左の帯の上の角に置く。帯の幅はマス1つの幅に対する比で、6×6 の 3桁の合計（111）が入る。
+ * そろえる合計は、左の帯の上の角に置く。帯の幅はマス1つの幅に対する比で、合計が2桁の盤面では 0.8 にする。
+ * 合計が3桁の盤面（6×6 の 111）では、320px の幅でも3桁の合計と盤の縁の間を 4px 以上空けられるよう 1 にする。
  */
-export const MAGIC_SQUARE_SUM_BAND_RATIO = 0.8;
+export function getMagicSquareSumBandRatio(size: number): number {
+  return getMagicSquareMagicSum(size) >= 100 ? 1 : 0.8;
+}
 
 /**
  * マスの一辺に対する、くぼみ・札とマスの境の余白。隣り合うマスの間の溝はこの2倍になる。
@@ -63,13 +69,14 @@ export function getMagicSquareFrameUnits(
   rows: number;
 } {
   const bands = getMagicSquareRegionBands(size, region);
+  const bandRatio = getMagicSquareSumBandRatio(size);
   return {
     columns:
       region.columnCount +
-      MAGIC_SQUARE_SUM_BAND_RATIO * (Number(bands.left) + Number(bands.right)),
+      bandRatio * (Number(bands.left) + Number(bands.right)),
     rows:
       region.rowCount +
-      (bands.bottom ? MAGIC_SQUARE_SUM_BAND_RATIO : 0) +
+      (bands.bottom ? bandRatio : 0) +
       MAGIC_SQUARE_SLAB_RIM_RATIO,
   };
 }
