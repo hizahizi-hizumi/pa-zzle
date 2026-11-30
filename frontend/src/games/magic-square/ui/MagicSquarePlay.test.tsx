@@ -139,7 +139,20 @@ describe("MagicSquarePlay", () => {
       expect(callbacks.onEnterValue).toHaveBeenCalledWith(11);
     });
 
-    test("数の欄の最後の数の後ろの待ったで、待ったを知らせること", () => {
+    test("数の欄の最後の数の後ろに、メモ・待ったの順にボタンを置くこと", () => {
+      const names = within(
+        screen.getByRole("group", { name: "盤面の下に並んだ数" }),
+      )
+        .getAllByRole("button")
+        .slice(-3)
+        .map(
+          (button) => button.getAttribute("aria-label") ?? button.textContent,
+        );
+
+      expect(names).toEqual(["16", "メモ", "待った"]);
+    });
+
+    test("数の欄の待ったで、待ったを知らせること", () => {
       fireEvent.click(
         within(
           screen.getByRole("group", { name: "盤面の下に並んだ数" }),
@@ -149,7 +162,7 @@ describe("MagicSquarePlay", () => {
       expect(callbacks.onUndo).toHaveBeenCalledTimes(1);
     });
 
-    test("待ったの後ろのメモで、入れ方の切り替えを知らせること", () => {
+    test("数の欄のメモで、入れ方の切り替えを知らせること", () => {
       fireEvent.click(
         within(
           screen.getByRole("group", { name: "盤面の下に並んだ数" }),

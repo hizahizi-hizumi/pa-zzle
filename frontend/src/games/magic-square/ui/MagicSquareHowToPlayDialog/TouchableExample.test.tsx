@@ -435,14 +435,14 @@ describe("メモの操作の例を描いてマスを選んだ場合", () => {
     ]);
   });
 
-  test("本番と同じく、盤面の下に並んだ数の後ろに待った・メモの順にボタンを置くこと", () => {
+  test("本番と同じく、盤面の下に並んだ数の後ろにメモ・待ったの順にボタンを置くこと", () => {
     const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
     const names = within(pad)
       .getAllByRole("button")
       .slice(-2)
       .map((button) => button.getAttribute("aria-label"));
 
-    expect(names).toEqual(["待った", "メモ"]);
+    expect(names).toEqual(["メモ", "待った"]);
   });
 
   test("まだ盤面を変えていないので、待ったを押せなくすること", () => {

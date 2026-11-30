@@ -29,11 +29,11 @@ describe("MagicSquareNumberPad", () => {
         interactionDisabled={false}
         onEnterValue={onEnterValue}
         trailingActions={[
-          <button key="undo" type="button">
-            待った
-          </button>,
           <button key="memo" type="button">
             メモ
+          </button>,
+          <button key="undo" type="button">
+            待った
           </button>,
         ]}
       />,
@@ -49,8 +49,8 @@ describe("MagicSquareNumberPad", () => {
 
     expect(labels).toEqual([
       ...Array.from({ length: 16 }, (_, index) => String(index + 1)),
-      "待った",
       "メモ",
+      "待った",
     ]);
   });
 
