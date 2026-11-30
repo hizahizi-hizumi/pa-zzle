@@ -559,7 +559,7 @@ describe("describeCarrySum", () => {
     [
       "F に 1",
       placeFukumenzanDigit(initial, F, 1),
-      "十の位は 1+8+8+2=19 で合い、解けた",
+      "十の位も 1+8+8+2=19 で合って解けた",
     ],
     [
       "F に 2",
