@@ -135,6 +135,24 @@ describe("isMagicSquarePlayRecord", () => {
       withPayload({ workload: workloadBeforeV4 }),
     ],
     [
+      "空きマスの数が問題と合わない作業の量の記録",
+      withPayload({ workload: { ...workload, emptyCellCount: 9 } }),
+    ],
+    [
+      "盤面のマスの数が問題と合わない作業の量の記録",
+      withPayload({ workload: { ...workload, cellCount: 25 } }),
+    ],
+    [
+      "空きマスの数が問題と合わない版 3 の記録",
+      {
+        ...thirdVersionRecord,
+        payload: {
+          ...thirdVersionRecord.payload,
+          workload: { emptyCellCount: 9 },
+        },
+      },
+    ],
+    [
       "置き直しの回数が負の記録",
       withPayload({ performance: { ...performance, correctionCount: -1 } }),
     ],
