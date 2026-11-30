@@ -84,27 +84,27 @@ export function findSolitairePoolEntryByProblemId(
 
 /**
  * 配った列の28枚を見れば分かる、問題の特徴。どちらも列ごとに数えて足し、同じ札は1回だけ数える。
- * - `cardsAboveAce`: 列の一番奥の A より上（手前）にある札の数。列に A が無ければ 0。
- * - `cardsBelowKing`: 列の一番手前の K より下（奥）にある札の数。列に K が無ければ 0。
+ * - `cardsInFrontOfAce`: 列の一番奥の A より手前にある札の数。列に A が無ければ 0。
+ * - `cardsBehindKing`: 列の一番手前の K より奥にある札の数。列に K が無ければ 0。
  */
 export type SolitaireProblemFeatures = {
-  cardsAboveAce: number;
-  cardsBelowKing: number;
+  cardsInFrontOfAce: number;
+  cardsBehindKing: number;
 };
 
 function measureSolitaireProblemFeatures({
   columns,
 }: SolitaireProblem): SolitaireProblemFeatures {
-  let cardsAboveAce = 0;
-  let cardsBelowKing = 0;
+  let cardsInFrontOfAce = 0;
+  let cardsBehindKing = 0;
   for (const column of columns) {
     const ranks = column.map(getSolitaireCardRank);
     const deepestAce = ranks.indexOf(1);
     const topKing = ranks.lastIndexOf(SOLITAIRE_KING_RANK);
-    cardsAboveAce += deepestAce < 0 ? 0 : column.length - 1 - deepestAce;
-    cardsBelowKing += Math.max(topKing, 0);
+    cardsInFrontOfAce += deepestAce < 0 ? 0 : column.length - 1 - deepestAce;
+    cardsBehindKing += Math.max(topKing, 0);
   }
-  return { cardsAboveAce, cardsBelowKing };
+  return { cardsInFrontOfAce, cardsBehindKing };
 }
 
 export function findSolitairePoolProblemFeatures(
@@ -119,15 +119,15 @@ export function findSolitairePoolProblemFeatures(
 
 export const solitaireProblemFeatureAxes = [
   {
-    id: "cards-above-ace",
-    getValue({ cardsAboveAce }) {
-      return createCountFeatureValue(cardsAboveAce);
+    id: "cards-in-front-of-ace",
+    getValue({ cardsInFrontOfAce }) {
+      return createCountFeatureValue(cardsInFrontOfAce);
     },
   },
   {
-    id: "cards-below-king",
-    getValue({ cardsBelowKing }) {
-      return createCountFeatureValue(cardsBelowKing);
+    id: "cards-behind-king",
+    getValue({ cardsBehindKing }) {
+      return createCountFeatureValue(cardsBehindKing);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<SolitaireProblemFeatures>[];

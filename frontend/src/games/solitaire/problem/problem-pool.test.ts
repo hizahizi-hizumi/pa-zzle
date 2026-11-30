@@ -153,8 +153,8 @@ describe("findSolitairePoolProblemFeatures", () => {
 });
 
 describe("measureSolitaireProblemFeatures", () => {
-  // 列4 は A が2枚あり、一番奥の A より上に3枚。列5 は K が2枚あり、一番手前の K より下に3枚。
-  // 列6 は A より上に2枚。列7 は一番奥が A、一番手前が K で、A より上と K より下にどちらも6枚。
+  // 列4 は A が2枚あり、一番奥の A より手前に3枚。列5 は K が2枚あり、一番手前の K より奥に3枚。
+  // 列6 は A より手前に2枚。列7 は一番奥が A、一番手前が K で、A より手前と K より奥にどちらも6枚。
   const problem = {
     columns: [
       parseCards("2S"),
@@ -168,12 +168,12 @@ describe("measureSolitaireProblemFeatures", () => {
     stock: [],
   };
 
-  test("列ごとに、一番奥の A より上の札と、一番手前の K より下の札を数えて足すこと", () => {
+  test("列ごとに、一番奥の A より手前の札と、一番手前の K より奥の札を数えて足すこと", () => {
     const features = measureSolitaireProblemFeatures(problem);
 
     expect(features).toEqual({
-      cardsAboveAce: 3 + 2 + 6,
-      cardsBelowKing: 3 + 6,
+      cardsInFrontOfAce: 3 + 2 + 6,
+      cardsBehindKing: 3 + 6,
     });
   });
 
@@ -183,8 +183,8 @@ describe("measureSolitaireProblemFeatures", () => {
         seed,
         { columns: columns.map(parseCards), stock: [] },
         {
-          cardsAboveAce: features.card_above_ace,
-          cardsBelowKing: features.card_below_king,
+          cardsInFrontOfAce: features.card_above_ace,
+          cardsBehindKing: features.card_below_king,
         },
       ] as const,
   );
