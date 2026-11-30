@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ソリティア（PZL-013）問題供給の観点の調査コード。
+"""ソリティア（PZL-016）問題供給の観点の調査コード。
 
 難易度の観点の調査コード solitaire_difficulty.py（版7。features_v7 → classify_v7、ルールは組札への自動送りなし）を
 import して使う。特徴と分類の定義は変えない。

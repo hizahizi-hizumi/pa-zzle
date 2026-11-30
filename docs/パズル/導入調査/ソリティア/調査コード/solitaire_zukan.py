@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ソリティア（PZL-013）図鑑と問題の特徴の観点の調査コード。
+"""ソリティア（PZL-016）図鑑と問題の特徴の観点の調査コード。
 
 問い: 始めたときの盤面で分かる特徴（GAME-009「問題の特徴」）のうち、遊ぶ人が次の1問を選ぶ切り口になるもの。
 案ごとに3つを測る。
@@ -346,7 +346,7 @@ def write_expected(cache, out, deals=20000):
                       "features": {kk: CANDIDATES[kk][1](tab) for kk in ADOPTED}})
         seen.add(s)
     data = {
-        "description": "ソリティア（PZL-013）図鑑の問題の特徴。columns は列ごとに一番奥から一番上へ、stock は次にめくる札から。"
+        "description": "ソリティア（PZL-016）図鑑の問題の特徴。columns は列ごとに一番奥から一番上へ、stock は次にめくる札から。"
                        "札は <数><マーク>（A・J・Q・K、S♠ H♥ D♦ C♣）。",
         "features": {
             "card_above_ace": "A の上の札: 列ごとに、一番奥の A より上にある札の数を足したもの（同じ札は1回）。列に A が無ければ 0",
