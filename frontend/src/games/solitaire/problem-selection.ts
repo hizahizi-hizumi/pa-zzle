@@ -8,7 +8,7 @@ import {
   type SolitairePooledProblem,
 } from "@/games/solitaire/problem/problem-pool";
 
-/** 問題集の項目は配った札そのものなので、プレイ時には生成・難易度分析を走らせない。 */
+/** 問題集の項目は候補番号で、そこから配り直せるので、プレイ時には難易度分析を走らせない。 */
 export function selectSolitaireProblemForDifficulty(
   difficulty: SolitaireDifficulty,
   seed: ProblemSeed,

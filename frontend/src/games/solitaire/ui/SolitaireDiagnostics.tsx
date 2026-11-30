@@ -8,7 +8,7 @@ type SolitaireDiagnosticsProps = {
   onClose: () => void;
 };
 
-/** どの問題も同じ規模で生成条件を持たないので、条件の欄は「なし」にする。配った札は seed から読める。 */
+/** どの問題も同じ規模で生成条件を持たないので、条件の欄は「なし」にする。配った札は seed（候補番号）から配り直せる。 */
 export function SolitaireDiagnostics({
   snapshot,
   onClose,

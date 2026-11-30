@@ -1,6 +1,7 @@
 import {
-  _private,
   assertSolitaireProblem,
+  createSolitaireProblemIdentity,
+  dealSolitaireProblem,
   isCurrentSolitaireProblemIdentity,
   isSolitaireRecordedProblemIdentity,
   restoreSolitaireProblem,
@@ -8,70 +9,87 @@ import {
   type SolitaireProblem,
 } from "@/games/solitaire/problem/problem";
 
-const { decodeSolitaireProblem, createSolitaireProblemIdentity } = _private;
-
-// 調査コード solitaire_difficulty.py の deal(3)。
+// 候補番号 0 の配り方。問題集の項目はこの配り方を前提にするので、配り方が変わったら生成器の版を上げる。
 const problem: SolitaireProblem = {
   columns: [
-    [13],
-    [28, 3],
-    [19, 29, 26],
-    [51, 22, 36, 10],
-    [32, 6, 11, 17, 33],
-    [48, 24, 31, 1, 18, 5],
-    [2, 21, 44, 47, 43, 41, 27],
+    [46],
+    [8, 6],
+    [37, 18, 48],
+    [50, 4, 22, 12],
+    [31, 21, 38, 16, 26],
+    [7, 19, 1, 24, 17, 2],
+    [49, 47, 41, 14, 51, 28, 20],
   ],
   stock: [
-    42, 20, 7, 9, 25, 49, 39, 12, 14, 35, 16, 45, 0, 46, 4, 50, 40, 30, 38, 23,
-    8, 34, 37, 15,
+    32, 13, 3, 23, 42, 11, 35, 30, 45, 39, 40, 36, 33, 15, 9, 10, 5, 29, 27, 34,
+    43, 0, 44, 25,
   ],
 };
-const seed = "NcDTdazWkKgGLRhwYfBSFCVsvrpbqUHJZxnMOjQtAuEyoemXIilP";
+
+describe("dealSolitaireProblem", () => {
+  test("候補番号の文字列を種に52枚を並べ、左の列から1〜7枚、残りを山札に配ること", () => {
+    const dealt = dealSolitaireProblem("0");
+
+    expect(dealt).toEqual(problem);
+  });
+
+  test("別の候補番号では別の配り方になること", () => {
+    const dealt = dealSolitaireProblem("1");
+
+    expect(dealt).not.toEqual(problem);
+  });
+});
 
 describe("createSolitaireProblemIdentity", () => {
-  test("列を左から各列の奥から手前へ、続けて山札を最初にめくる札から、札ごとに1文字で並べた seed にすること", () => {
-    const identity = createSolitaireProblemIdentity(problem);
+  test("候補番号をそのまま seed にすること", () => {
+    const identity = createSolitaireProblemIdentity("42");
 
     expect(identity).toEqual({
       generatorVersion: SOLITAIRE_GENERATOR_VERSION,
-      seed,
+      seed: "42",
       conditions: {},
     });
+  });
+
+  const invalidSeeds = [
+    ["数でない", "abc"],
+    ["先頭に 0 が付く", "042"],
+    ["負の数", "-1"],
+    ["空", ""],
+  ] as const;
+
+  test.each(invalidSeeds)("%s seed を拒否すること", (_, seed) => {
+    const act = () => createSolitaireProblemIdentity(seed);
+
+    expect(act).toThrow(RangeError);
   });
 });
 
 describe("restoreSolitaireProblem", () => {
-  const identity = createSolitaireProblemIdentity(problem);
+  const identity = createSolitaireProblemIdentity("0");
 
-  test("identity から同じ配り方を復号すること", () => {
+  test("identity の候補番号から同じ配り方を配り直すこと", () => {
     const restored = restoreSolitaireProblem(identity);
 
     expect(restored).toEqual({ problem, identity });
   });
 
-  describe("読めない seed の場合", () => {
-    const invalidIdentity = { ...identity, seed: "A".repeat(52) };
-
-    test("拒否すること", () => {
-      const act = () => restoreSolitaireProblem(invalidIdentity);
-
-      expect(act).toThrow(RangeError);
-    });
-  });
-});
-
-describe("decodeSolitaireProblem", () => {
-  const cases = [
-    ["51文字", seed.slice(1)],
-    ["同じ札が2回ある", `A${seed.slice(1).replace("A", "B")}`],
-    ["札にない字がある", `${seed.slice(0, -1)}!`],
+  const invalidIdentities = [
+    ["候補番号でない seed", { ...identity, seed: "abc" }, RangeError],
+    ["別の版", { ...identity, generatorVersion: "1" }, Error],
   ] as const;
 
-  test.each(cases)("%sの seed は null になること", (_, invalidSeed) => {
-    const decoded = decodeSolitaireProblem(invalidSeed);
+  test.each(invalidIdentities)(
+    "%sの identity を拒否すること",
+    (_, invalidIdentity, error) => {
+      const act = () =>
+        restoreSolitaireProblem(
+          invalidIdentity as Parameters<typeof restoreSolitaireProblem>[0],
+        );
 
-    expect(decoded).toBeNull();
-  });
+      expect(act).toThrow(error);
+    },
+  );
 });
 
 describe("assertSolitaireProblem", () => {
@@ -93,7 +111,7 @@ describe("assertSolitaireProblem", () => {
     ],
     [
       "同じ札を2回配る",
-      { columns: problem.columns, stock: [13, ...problem.stock.slice(1)] },
+      { columns: problem.columns, stock: [46, ...problem.stock.slice(1)] },
     ],
     [
       "札でない番号を配る",
@@ -106,16 +124,22 @@ describe("assertSolitaireProblem", () => {
 
     expect(act).toThrow(RangeError);
   });
+
+  test("候補番号から配った問題は受け付けること", () => {
+    const act = () => assertSolitaireProblem(dealSolitaireProblem("12345"));
+
+    expect(act).not.toThrow();
+  });
 });
 
 describe("isCurrentSolitaireProblemIdentity", () => {
-  const identity = createSolitaireProblemIdentity(problem);
+  const identity = createSolitaireProblemIdentity("0");
   const cases = [
     ["今の版の identity", identity, true],
-    ["別の版", { ...identity, generatorVersion: "0" }, false],
-    ["読めない seed", { ...identity, seed: "abc" }, false],
+    ["別の版", { ...identity, generatorVersion: "1" }, false],
+    ["候補番号でない seed", { ...identity, seed: "abc" }, false],
     ["生成条件を持つ", { ...identity, conditions: { level: 1 } }, false],
-    ["オブジェクトでない", seed, false],
+    ["オブジェクトでない", "0", false],
   ] as const;
 
   test.each(cases)("%sなら %s を返すこと", (_, value, expected) => {
@@ -126,16 +150,20 @@ describe("isCurrentSolitaireProblemIdentity", () => {
 });
 
 describe("isSolitaireRecordedProblemIdentity", () => {
-  const identity = createSolitaireProblemIdentity(problem);
+  const identity = createSolitaireProblemIdentity("0");
   const cases = [
     ["今の版の identity", identity, true],
     [
       "別の版で seed が文字列",
-      { generatorVersion: "0", seed: "1", conditions: {} },
+      {
+        generatorVersion: "1",
+        seed: "NcDTdazWkKgGLRhwYfBSFCVsvrpbqUHJZxnMOjQtAuEyoemXIilP",
+        conditions: {},
+      },
       true,
     ],
-    ["今の版で読めない seed", { ...identity, seed: "abc" }, false],
-    ["生成条件が無い", { generatorVersion: "0", seed: "1" }, false],
+    ["今の版で候補番号でない seed", { ...identity, seed: "abc" }, false],
+    ["生成条件が無い", { generatorVersion: "1", seed: "1" }, false],
   ] as const;
 
   test.each(cases)("%sなら %s を返すこと", (_, value, expected) => {

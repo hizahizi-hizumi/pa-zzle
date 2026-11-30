@@ -54,12 +54,12 @@ describe("parseSolitaireDiagnosticSnapshot", () => {
       },
     ],
     [
-      "52枚を配っていない seed",
+      "候補番号でない seed",
       {
         ...snapshot,
         problemIdentity: {
           ...snapshot.problemIdentity,
-          seed: snapshot.problemIdentity.seed.slice(1),
+          seed: `${snapshot.problemIdentity.seed}a`,
         },
       },
     ],

@@ -1,4 +1,5 @@
 import { difficultyLevels } from "@/games/difficulty";
+import { SOLITAIRE_GENERATOR_VERSION } from "@/games/solitaire/problem/problem";
 import {
   _private,
   findSolitairePoolEntryByProblemId,
@@ -7,6 +8,8 @@ import {
   listSolitairePoolProblemIds,
   restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
+import problemPoolJson from "@/games/solitaire/problem/problem-pool.json";
+import featureReference from "@/games/solitaire/problem/research-feature-reference.json";
 import { _private as cardPrivate } from "@/games/solitaire/puzzle/card";
 
 const { parseSolitaireCard } = cardPrivate;
@@ -19,7 +22,33 @@ function parseCards(text: string) {
   return text.split(" ").map((card) => parseSolitaireCard(card)!);
 }
 
-describe("listSolitairePoolEntries", () => {
+describe("同梱の問題集", () => {
+  test("今の生成器の版で作った問題集であること", () => {
+    expect(problemPoolJson.generatorVersion).toBe(SOLITAIRE_GENERATOR_VERSION);
+  });
+
+  test.each(difficulties)(
+    "レベル %s の問題が500問あり、候補番号の小さい順に並ぶこと",
+    (difficulty) => {
+      const entries = listSolitairePoolEntries(difficulty);
+
+      expect(entries).toHaveLength(500);
+      expect(
+        entries.every(
+          (entry, index) => index === 0 || entries[index - 1]! < entry,
+        ),
+      ).toBe(true);
+    },
+  );
+
+  test("1つの候補番号が2つのレベルに入らないこと", () => {
+    const entries = difficulties.flatMap(listSolitairePoolEntries);
+
+    const unique = new Set(entries);
+
+    expect(unique.size).toBe(entries.length);
+  });
+
   test.each(difficulties)(
     "レベル %s の問題がどれも、列に1〜7枚と山札24枚で52枚を1回ずつ配った問題として復元できること",
     (difficulty) => {
@@ -29,7 +58,6 @@ describe("listSolitairePoolEntries", () => {
         (entry) => restoreSolitairePoolEntry(entry).problem,
       );
 
-      expect(problems.length).toBeGreaterThan(0);
       for (const { columns, stock } of problems) {
         const cards = [...columns.flat(), ...stock];
         expect(columns.map((column) => column.length)).toEqual([
@@ -80,25 +108,17 @@ describe("findSolitairePoolEntryByProblemId", () => {
 });
 
 describe("findSolitairePoolProblemFeatures", () => {
-  // 導入調査の図鑑の資料の期待値（`solitaire_zukan.expected.json`）。
-  const cases = [
-    ["1", { cardsAboveAce: 0, cardsBelowKing: 0 }],
-    ["2", { cardsAboveAce: 0, cardsBelowKing: 7 }],
-    ["3", { cardsAboveAce: 0, cardsBelowKing: 5 }],
-    ["4", { cardsAboveAce: 3, cardsBelowKing: 0 }],
-    ["5", { cardsAboveAce: 2, cardsBelowKing: 0 }],
-  ] as const;
-
-  test.each(cases)(
-    "レベル %s の先頭の問題の特徴を、配った列から数えること",
-    (difficulty, expected) => {
-      const [problemId] = listSolitairePoolProblemIds(difficulty);
-
-      const features = findSolitairePoolProblemFeatures(difficulty, problemId!);
-
-      expect(features).toEqual(expected);
-    },
+  const [problemId] = listSolitairePoolProblemIds("3");
+  const [entry] = listSolitairePoolEntries("3");
+  const expected = measureSolitaireProblemFeatures(
+    restoreSolitairePoolEntry(entry!).problem,
   );
+
+  test("問題集の1問の特徴を、その候補番号から配り直した列から数えること", () => {
+    const features = findSolitairePoolProblemFeatures("3", problemId!);
+
+    expect(features).toEqual(expected);
+  });
 
   test("問題集に無い問題 ID には null を返すこと", () => {
     const features = findSolitairePoolProblemFeatures("1", "0000000000");
@@ -131,4 +151,25 @@ describe("measureSolitaireProblemFeatures", () => {
       cardsBelowKing: 3 + 6,
     });
   });
+
+  const cases = featureReference.cases.map(
+    ({ seed, columns, features }) =>
+      [
+        seed,
+        { columns: columns.map(parseCards), stock: [] },
+        {
+          cardsAboveAce: features.card_above_ace,
+          cardsBelowKing: features.card_below_king,
+        },
+      ] as const,
+  );
+
+  test.each(cases)(
+    "導入調査の図鑑の資料の配り方 %s の列から、調査コードと同じ特徴を数えること",
+    (_, dealt, expected) => {
+      const features = measureSolitaireProblemFeatures(dealt);
+
+      expect(features).toEqual(expected);
+    },
+  );
 });
