@@ -6,7 +6,15 @@ import {
   interruptPourAnimationsForBottle,
 } from "@/games/water-sort/ui/board/pour/pour-animation";
 
-const rect = { left: 0, top: 0, width: 40, height: 120 };
+const rect = { left: 100, top: 300, width: 40, height: 111 };
+const placement = {
+  sourceRect: rect,
+  sourceLiftY: 0,
+  sourceTiltDeg: 0,
+  sourceHeldClampSide: "right" as const,
+  destinationRect: { ...rect, left: 160 },
+  bounds: { top: 0, left: 0, right: 390 },
+};
 
 function pouredOperation(
   id: number,
@@ -43,9 +51,8 @@ function animation(
         index === destinationBottleIndex ? [0] : [],
       ),
     ),
-    rect,
-    0,
-    rect,
+    placement,
+    [],
   );
   if (!result) {
     throw new Error("注水表示を作成できませんでした");
@@ -77,7 +84,7 @@ describe("addPourAnimation", () => {
 });
 
 describe("interruptPourAnimationsForBottle", () => {
-  test("操作対象のボトルが関与する注水だけを終了すること", () => {
+  test("操作対象の試験管が関与する注水だけを終了すること", () => {
     const animations = [
       animation(1, 0, 2),
       animation(2, 1, 3),
