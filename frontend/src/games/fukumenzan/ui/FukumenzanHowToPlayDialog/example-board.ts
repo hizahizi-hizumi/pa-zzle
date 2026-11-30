@@ -1,3 +1,4 @@
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 import {
   getFukumenzanEquationStructure,
@@ -14,10 +15,7 @@ import {
   returnFukumenzanDigit,
   toggleFukumenzanCross,
 } from "@/games/fukumenzan/puzzle/transitions";
-import type {
-  FukumenzanCardDrag,
-  FukumenzanSelection,
-} from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
+import type { FukumenzanCardDrag } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
   type FukumenzanExampleMove,
   type FukumenzanExampleTarget,

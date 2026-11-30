@@ -22,6 +22,7 @@ import {
   type FukumenzanDigit,
   type FukumenzanPuzzleState,
   findFukumenzanCrossChangedLetter,
+  fukumenzanDigits,
 } from "@/games/fukumenzan/puzzle/state";
 import {
   calculateFukumenzanPlayScore,
@@ -58,6 +59,7 @@ import {
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
 export type FukumenzanResult = FukumenzanSessionResult & {
   workload: FukumenzanWorkload;
@@ -67,10 +69,13 @@ export type FukumenzanResult = FukumenzanSessionResult & {
 };
 
 /**
- * 待ったで × の付け外しを戻した文字。盤面がその文字を選び、戻った × を見せる。
- * `id` は待ったごとに変わり、同じ文字が続いても別の待ったとして見分けられるようにする。
+ * 押して選んでいる文字か札。札と文字をどちらの順で押しても、札をその文字に入れる。進行中の挑戦と一緒に残し、遊び方の画面へ
+ * 移ってから戻っても、選んだまま続けられるようにする。
  */
-export type FukumenzanCrossUndoNotice = { id: number; letter: number };
+export type FukumenzanSelection =
+  | { kind: "card"; digit: FukumenzanDigit }
+  | { kind: "letter"; letter: number }
+  | null;
 
 /** 効果音を鳴らす盤面操作の知らせ。盤面が変わった操作だけを、操作ごとに変わる `id` で知らせる。 */
 export type FukumenzanOperation = {
@@ -105,16 +110,16 @@ export type FukumenzanPlay = GamePlay<
     /** 一の位から数えた位。 */
     miscalculatedColumns: readonly number[];
     undoCount: number;
-    /** 最後の待ったが × を戻さなかったときと、盤面を戻した後は `null`。 */
-    crossUndoNotice: FukumenzanCrossUndoNotice | null;
     /** 最後に盤面を変えた札・× の操作。待った・盤面を戻すでは変わらない。 */
     operation: FukumenzanOperation | null;
     /** メモの切り替え。オンの間は、文字と札を押すと × を付け外しする。 */
     notesMode: boolean;
+    selection: FukumenzanSelection;
     placeDigit: (letter: number, digit: FukumenzanDigit) => void;
     returnDigit: (letter: number) => void;
     toggleCross: (letter: number, digit: FukumenzanDigit) => void;
     toggleNotesMode: () => void;
+    setSelection: (selection: FukumenzanSelection) => void;
   };
 
 type FukumenzanPlayState = {
@@ -122,9 +127,9 @@ type FukumenzanPlayState = {
   workload: FukumenzanWorkload;
   session: FukumenzanSession;
   progress: GameProgress;
-  crossUndoNotice: FukumenzanCrossUndoNotice | null;
   operation: FukumenzanOperation | null;
   notesMode: boolean;
+  selection: FukumenzanSelection;
 };
 
 function createPlayState(
@@ -136,10 +141,31 @@ function createPlayState(
     workload,
     session: createFukumenzanSession(problem, startedAt),
     progress: "playing",
-    crossUndoNotice: null,
     operation: null,
     notesMode: false,
+    selection: null,
   };
+}
+
+/** 戻した挑戦の選びを、今の問題の文字と札に当てはまるときだけ使う。 */
+function readRestoredSelection(
+  value: unknown,
+  letterCount: number,
+): FukumenzanSelection {
+  if (!isRecordObject(value)) {
+    return null;
+  }
+  if (
+    value.kind === "letter" &&
+    isNonNegativeInteger(value.letter) &&
+    value.letter < letterCount
+  ) {
+    return { kind: "letter", letter: value.letter };
+  }
+  const digit = fukumenzanDigits.find((candidate) => candidate === value.digit);
+  return value.kind === "card" && digit !== undefined
+    ? { kind: "card", digit }
+    : null;
 }
 
 /** プレイ中の結果と、記録から作り直す結果で共用する。 */
@@ -187,8 +213,9 @@ export function useFukumenzanPlay(
   avoidedProblemId?: ProblemId,
   playProblemId?: ProblemId,
 ): FukumenzanPlay {
-  // 待ったと操作の知らせはその操作のときだけ盤面と音が受けるので、戻したプレイには持ち込まない。
+  // 操作の知らせはその操作のときだけ音が受けるので、戻したプレイには持ち込まない。
   // 作業の量は問題とレベルから決まるので、保存した値を使わず数え直す。
+  // 選びは遊び方の画面へ移って戻っても続けられるよう持ち込むが、今の問題の文字と札に当てはまるときだけ使う。
   const [play, setPlay] = useState<FukumenzanPlayState>(() => {
     const restored = restorePlayState("fukumenzan", playProblemId, () =>
       createPlayState(
@@ -202,7 +229,10 @@ export function useFukumenzanPlay(
         restored.session.problem,
         getFukumenzanPoolSplitCount(difficulty),
       ),
-      crossUndoNotice: null,
+      selection: readRestoredSelection(
+        restored.selection,
+        listFukumenzanLetters(restored.session.problem).length,
+      ),
       operation: null,
     };
   });
@@ -267,10 +297,9 @@ export function useFukumenzanPlay(
     );
   }, []);
 
-  const nextUndoId = useRef(0);
-
+  // メモがオンなら、待ったで × を戻した文字を選び、札の上で戻った × を見せる。メモがオフで選ぶと、続けて押した札が
+  // その文字に入ってしまうので選ばない（戻ったことは文字の右上の × の数で見える）。
   const undo = useCallback(() => {
-    const id = nextUndoId.current++;
     setPlay((current) => {
       const next = applyPlaySession(
         current,
@@ -283,10 +312,9 @@ export function useFukumenzanPlay(
         current.session.puzzleState,
         next.session.puzzleState,
       );
-      return {
-        ...next,
-        crossUndoNotice: letter === null ? null : { id, letter },
-      };
+      return letter !== null && current.notesMode
+        ? { ...next, selection: { kind: "letter", letter } }
+        : next;
     });
   }, []);
 
@@ -298,7 +326,7 @@ export function useFukumenzanPlay(
       );
       return next === current
         ? current
-        : { ...next, crossUndoNotice: null, notesMode: false };
+        : { ...next, notesMode: false, selection: null };
     });
   }, []);
 
@@ -309,13 +337,19 @@ export function useFukumenzanPlay(
         current,
         createFukumenzanSession(current.session.problem, startedAt),
       ),
-      crossUndoNotice: null,
       notesMode: false,
+      selection: null,
     }));
   }, []);
 
   const toggleNotesMode = useCallback(() => {
     setPlay((current) => ({ ...current, notesMode: !current.notesMode }));
+  }, []);
+
+  const setSelection = useCallback((selection: FukumenzanSelection) => {
+    setPlay((current) =>
+      current.selection === selection ? current : { ...current, selection },
+    );
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -364,15 +398,16 @@ export function useFukumenzanPlay(
     leadingZeroLetters,
     miscalculatedColumns,
     undoCount: session.undoCount,
-    crossUndoNotice: play.crossUndoNotice,
     operation: play.operation,
     notesMode: play.notesMode,
+    selection: play.selection,
     canUndo: canUndoFukumenzanSession(session),
     canRestart: canRestartFukumenzanSession(session),
     placeDigit,
     returnDigit,
     toggleCross,
     toggleNotesMode,
+    setSelection,
     undo,
     restart,
     replay,

@@ -99,7 +99,33 @@ describe("useFukumenzanPlay", () => {
     });
   });
 
-  describe("× を付けて待ったをした場合", () => {
+  describe("メモをオンにして × を付けて待ったをした場合", () => {
+    beforeEach(() => {
+      act(() => {
+        hook.current.toggleNotesMode();
+        hook.current.toggleCross(0, 1);
+      });
+      act(() => {
+        hook.current.undo();
+      });
+    });
+
+    test("× を外し、待ったを数え、× を戻した文字を選ぶこと", () => {
+      const { puzzleState, undoCount, selection } = hook.current;
+
+      expect({
+        crossed: puzzleState.crossedDigits[0],
+        undoCount,
+        selection,
+      }).toEqual({
+        crossed: [],
+        undoCount: 1,
+        selection: { kind: "letter", letter: 0 },
+      });
+    });
+  });
+
+  describe("メモがオフのまま × を付けて待ったをした場合", () => {
     beforeEach(() => {
       act(() => {
         hook.current.toggleCross(0, 1);
@@ -109,20 +135,20 @@ describe("useFukumenzanPlay", () => {
       });
     });
 
-    test("× を外し、待ったを数え、× を戻した文字を知らせること", () => {
-      const { puzzleState, undoCount, crossUndoNotice } = hook.current;
+    test("× を外し、続けて押した札が入らないよう文字を選ばないこと", () => {
+      const { puzzleState, selection } = hook.current;
 
-      expect({
-        crossed: puzzleState.crossedDigits[0],
-        undoCount,
-        letter: crossUndoNotice?.letter,
-      }).toEqual({ crossed: [], undoCount: 1, letter: 0 });
+      expect({ crossed: puzzleState.crossedDigits[0], selection }).toEqual({
+        crossed: [],
+        selection: null,
+      });
     });
   });
 
-  describe("札を入れて待ったをした場合", () => {
+  describe("メモをオンにして札を入れて待ったをした場合", () => {
     beforeEach(() => {
       act(() => {
+        hook.current.toggleNotesMode();
         hook.current.placeDigit(0, 9);
       });
       act(() => {
@@ -130,10 +156,8 @@ describe("useFukumenzanPlay", () => {
       });
     });
 
-    test("× を戻した文字を知らせないこと", () => {
-      const { crossUndoNotice } = hook.current;
-
-      expect(crossUndoNotice).toBeNull();
+    test("文字を選ばないこと", () => {
+      expect(hook.current.selection).toBeNull();
     });
   });
 
@@ -281,16 +305,21 @@ describe("useFukumenzanPlay", () => {
       ]);
     });
 
-    test("盤面を戻すと、オフに戻すこと", () => {
+    test("盤面を戻すと、オフに戻し、選びを外すこと", () => {
       act(() => {
         hook.current.toggleNotesMode();
         hook.current.placeDigit(0, 9);
+        hook.current.setSelection({ kind: "letter", letter: 1 });
       });
       act(() => {
         hook.current.restart();
       });
+      const { notesMode, selection } = hook.current;
 
-      expect(hook.current.notesMode).toBe(false);
+      expect({ notesMode, selection }).toEqual({
+        notesMode: false,
+        selection: null,
+      });
     });
   });
 
@@ -372,7 +401,7 @@ describe("seed で問題を選んで始めた場合", () => {
   });
 });
 
-describe("× を戻した知らせを持たずに保存した進行中のプレイを開き直した場合", () => {
+describe("文字を選んだまま、進行中のプレイを開き直した場合", () => {
   let hook: HookResult;
 
   beforeEach(() => {
@@ -381,23 +410,48 @@ describe("× を戻した知らせを持たずに保存した進行中のプレ�
     );
     act(() => {
       saved.result.current.placeDigit(0, 9);
+      saved.result.current.setSelection({ kind: "letter", letter: 2 });
     });
     saved.unmount();
-    const key = "pa-zzle.active-play.v1.fukumenzan";
-    const stored = JSON.parse(window.sessionStorage.getItem(key)!);
-    delete stored.state.crossUndoNotice;
-    window.sessionStorage.setItem(key, JSON.stringify(stored));
     hook = renderHook(() =>
       useFukumenzanPlay("1", pooled, undefined, problemId),
     ).result;
   });
 
-  test("入れた札を戻し、知らせは持たないこと", () => {
-    const { puzzleState, crossUndoNotice } = hook.current;
+  test("入れた札と、選んでいた文字を戻すこと", () => {
+    const { puzzleState, selection } = hook.current;
 
-    expect({ placed: puzzleState.placedDigits[0], crossUndoNotice }).toEqual({
+    expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
       placed: 9,
-      crossUndoNotice: null,
+      selection: { kind: "letter", letter: 2 },
+    });
+  });
+});
+
+describe("保存した選びが今の問題の文字と札に当てはまらない場合", () => {
+  test.each([
+    ["選びを持たない", undefined],
+    ["式に無い文字", { kind: "letter", letter: 5 }],
+    ["札に無い数字", { kind: "card", digit: 10 }],
+  ])("%sなら、入れた札を戻し、何も選ばずに開き直すこと", (_, stored) => {
+    const saved = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    );
+    act(() => {
+      saved.result.current.placeDigit(0, 9);
+    });
+    saved.unmount();
+    const key = "pa-zzle.active-play.v1.fukumenzan";
+    const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
+    storedPlay.state.selection = stored;
+    window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
+    const { puzzleState, selection } = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    ).result.current;
+
+    expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
+      placed: 9,
+      selection: null,
     });
   });
 });

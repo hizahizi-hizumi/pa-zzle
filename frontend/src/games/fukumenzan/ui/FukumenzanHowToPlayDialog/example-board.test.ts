@@ -1,3 +1,4 @@
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   isFukumenzanSolved,
   listFukumenzanLeadingZeroLetters,
@@ -9,7 +10,6 @@ import {
   returnFukumenzanDigit,
   toggleFukumenzanCross,
 } from "@/games/fukumenzan/puzzle/transitions";
-import type { FukumenzanSelection } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
   createExamplePuzzleState,
   describeCarrySum,

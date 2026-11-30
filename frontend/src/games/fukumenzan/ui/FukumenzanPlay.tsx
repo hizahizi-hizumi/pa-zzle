@@ -6,9 +6,9 @@ import { PlayActionButton } from "@/components/PlayActionButton";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
-  FukumenzanCrossUndoNotice,
   FukumenzanOperation,
   FukumenzanResult,
+  FukumenzanSelection,
 } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type {
@@ -46,9 +46,10 @@ type FukumenzanPlayProps = GamePlayScreenProps<
     leadingZeroLetters: readonly number[];
     miscalculatedColumns: readonly number[];
     undoCount: number;
-    crossUndoNotice: FukumenzanCrossUndoNotice | null;
     operation: FukumenzanOperation | null;
     notesMode: boolean;
+    selection: FukumenzanSelection;
+    onSelectionChange: (selection: FukumenzanSelection) => void;
     onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
     onReturnDigit: (letter: number) => void;
     onToggleCross: (letter: number, digit: FukumenzanDigit) => void;
@@ -67,9 +68,10 @@ export function FukumenzanPlay({
   leadingZeroLetters,
   miscalculatedColumns,
   undoCount,
-  crossUndoNotice,
   operation,
   notesMode,
+  selection,
+  onSelectionChange,
   canUndo,
   canRestart,
   onPlaceDigit,
@@ -94,9 +96,10 @@ export function FukumenzanPlay({
   const playBodyRef = useRef<HTMLDivElement>(null);
   const input = useFukumenzanInput({
     puzzleState,
-    crossUndoNotice,
     interactionDisabled,
     notesMode,
+    selection,
+    onSelectionChange,
     onPlaceDigit,
     onReturnDigit,
     onToggleCross,
