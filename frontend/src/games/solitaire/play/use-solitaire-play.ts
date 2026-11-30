@@ -10,6 +10,7 @@ import {
   useSessionElapsedMs,
 } from "@/games/play";
 import {
+  type PlayStateCodec,
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
@@ -57,6 +58,7 @@ import {
   type SolitaireSessionResult,
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
+import { isRecordObject } from "@/lib/type-guards";
 
 /**
  * 直前の、山を押した操作の知らせ。`id` は押すたびに変わり、同じ山を続けて押しても別の操作として見分けられる。
@@ -152,6 +154,18 @@ type SolitairePlayState = {
   progress: GameProgress;
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
+};
+
+/**
+ * 直前の操作の知らせは、押した時の動きと音を1回だけ出すためのものなので、保存しない。読み戻した盤面で、前の操作の動きを
+ * もう一度出したり、読み戻した後に押した操作を前の操作と取り違えたりしないようにする。
+ */
+const solitairePlayStateCodec: PlayStateCodec<SolitairePlayState> = {
+  serialize: ({ operation: _operation, ...state }) => state,
+  deserialize: (value) =>
+    isRecordObject(value)
+      ? ({ ...value, operation: null } as SolitairePlayState)
+      : null,
 };
 
 function createPlayState(
@@ -256,15 +270,20 @@ export function useSolitairePlay(
   playProblemId?: ProblemId,
 ): SolitairePlay {
   const [play, setPlay] = useState<SolitairePlayState>(() =>
-    restorePlayState("solitaire", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "solitaire",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      solitairePlayStateCodec,
     ),
   );
   useEffect(
-    () => savePlayState("solitaire", playProblemId, play),
+    () =>
+      savePlayState("solitaire", playProblemId, play, solitairePlayStateCodec),
     [playProblemId, play],
   );
   const { session, problemIdentity, workload } = play;
