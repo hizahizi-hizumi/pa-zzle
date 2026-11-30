@@ -211,6 +211,28 @@ describe("MagicSquarePlay", () => {
       expect(texts.every((text) => text !== null)).toBe(true);
     });
 
+    test("採点内訳に、速さ・正確さの点と基準時間・待った・盤面を戻すの回数を並べ、問題の作業の量は並べないこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
+      const items = screen
+        .getAllByRole("term")
+        .map((term) => `${term.textContent} ${term.nextSibling?.textContent}`);
+
+      expect([
+        items.filter((item) =>
+          [
+            "速さ 56 / 70",
+            "正確さ 24 / 30",
+            "基準時間 01:06",
+            "待った 1回",
+            "盤面を戻す 0回",
+          ].includes(item),
+        ).length,
+        items.filter((item) =>
+          /^(空きマス|盤面|組の突き合わせ|3マスの組|絞り直し) /.test(item),
+        ),
+      ]).toEqual([5, []]);
+    });
+
     test("採点内訳を開くと、置き直しの減点と数え方を書くこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
       const criteria = screen.getByText(/置き直し1回につき/);

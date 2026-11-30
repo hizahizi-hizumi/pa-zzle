@@ -43,10 +43,11 @@ export function MagicSquareResultScreen({
         ),
       ]}
       recordFeedback={recordFeedback}
+      // 内訳はこのプレイの点と操作の回数、基準時間だけにする。問題の作業の量（盤面・空き・読みの量）は、成績と並べると
+      // 自分の成績と読み違えられるので、採点基準の基準時間の式の中で、この問題の値として示す。
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, MAGIC_SQUARE_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
-        createCountMetric("空きマス", result.workload.emptyCellCount, "マス"),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
       ]}
