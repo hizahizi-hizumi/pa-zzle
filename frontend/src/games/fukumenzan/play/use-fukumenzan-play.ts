@@ -106,9 +106,12 @@ export type FukumenzanPlay = GamePlay<
     crossUndoNotice: FukumenzanCrossUndoNotice | null;
     /** 最後に盤面を変えた札・× の操作。待った・盤面を戻すでは変わらない。 */
     operation: FukumenzanOperation | null;
+    /** メモの切り替え。オンの間は、文字と札を押すと × を付け外しする。 */
+    notesMode: boolean;
     placeDigit: (letter: number, digit: FukumenzanDigit) => void;
     returnDigit: (letter: number) => void;
     toggleCross: (letter: number, digit: FukumenzanDigit) => void;
+    toggleNotesMode: () => void;
   };
 
 type FukumenzanPlayState = {
@@ -118,6 +121,7 @@ type FukumenzanPlayState = {
   progress: GameProgress;
   crossUndoNotice: FukumenzanCrossUndoNotice | null;
   operation: FukumenzanOperation | null;
+  notesMode: boolean;
 };
 
 function createPlayState(
@@ -131,6 +135,7 @@ function createPlayState(
     progress: "playing",
     crossUndoNotice: null,
     operation: null,
+    notesMode: false,
   };
 }
 
@@ -280,7 +285,9 @@ export function useFukumenzanPlay(
         current,
         restartFukumenzanSession(current.session),
       );
-      return next === current ? current : { ...next, crossUndoNotice: null };
+      return next === current
+        ? current
+        : { ...next, crossUndoNotice: null, notesMode: false };
     });
   }, []);
 
@@ -292,7 +299,12 @@ export function useFukumenzanPlay(
         createFukumenzanSession(current.session.problem, startedAt),
       ),
       crossUndoNotice: null,
+      notesMode: false,
     }));
+  }, []);
+
+  const toggleNotesMode = useCallback(() => {
+    setPlay((current) => ({ ...current, notesMode: !current.notesMode }));
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -343,11 +355,13 @@ export function useFukumenzanPlay(
     undoCount: session.undoCount,
     crossUndoNotice: play.crossUndoNotice,
     operation: play.operation,
+    notesMode: play.notesMode,
     canUndo: canUndoFukumenzanSession(session),
     canRestart: canRestartFukumenzanSession(session),
     placeDigit,
     returnDigit,
     toggleCross,
+    toggleNotesMode,
     undo,
     restart,
     replay,

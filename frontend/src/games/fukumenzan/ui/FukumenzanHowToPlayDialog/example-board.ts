@@ -1,3 +1,4 @@
+import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 import {
   getFukumenzanEquationStructure,
   listFukumenzanLetters,
@@ -21,13 +22,15 @@ import {
   type FukumenzanExampleTarget,
   type FukumenzanExampleVerdict,
   type FukumenzanHowToPlayExample,
+  getExampleProblem,
   howToPlayProblem,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 
-const letters = listFukumenzanLetters(howToPlayProblem);
-
-export function getExampleLetterIndex(letter: string): number {
-  const index = letters.indexOf(letter);
+export function getExampleLetterIndex(
+  problem: FukumenzanEquation,
+  letter: string,
+): number {
+  const index = listFukumenzanLetters(problem).indexOf(letter);
   if (index < 0) {
     throw new RangeError(`Fukumenzan example letter is missing: ${letter}`);
   }
@@ -35,8 +38,9 @@ export function getExampleLetterIndex(letter: string): number {
 }
 
 export function createExamplePuzzleState(
-  example: Pick<FukumenzanHowToPlayExample, "placed" | "crossed">,
+  example: Pick<FukumenzanHowToPlayExample, "problem" | "placed" | "crossed">,
 ): FukumenzanPuzzleState {
+  const letters = listFukumenzanLetters(getExampleProblem(example));
   return {
     placedDigits: letters.map((letter) => example.placed[letter] ?? null),
     crossedDigits: letters.map((letter) => example.crossed?.[letter] ?? []),
@@ -64,27 +68,46 @@ export function isExampleChanged(
   return !isSameState(createExamplePuzzleState(example), state);
 }
 
+/** 例の今の入力の姿。盤面のほかに、選んでいる物・運んでいる札・メモの切り替え。 */
+export type FukumenzanExampleInput = {
+  selection: FukumenzanSelection;
+  drag: FukumenzanCardDrag | null;
+  notesMode: boolean;
+};
+
 function isSelected(
+  problem: FukumenzanEquation,
   target: FukumenzanExampleTarget,
   selection: FukumenzanSelection,
 ): boolean {
+  if (target.kind === "notes") {
+    return false;
+  }
   return target.kind === "letter"
     ? selection?.kind === "letter" &&
-        selection.letter === getExampleLetterIndex(target.letter)
+        selection.letter === getExampleLetterIndex(problem, target.letter)
     : selection?.kind === "card" && selection.digit === target.digit;
 }
 
 function isDragged(
+  problem: FukumenzanEquation,
   target: FukumenzanExampleTarget,
   drag: FukumenzanCardDrag,
 ): boolean {
+  if (target.kind === "notes") {
+    return false;
+  }
   return target.kind === "letter"
-    ? drag.fromLetter === getExampleLetterIndex(target.letter)
+    ? drag.fromLetter === getExampleLetterIndex(problem, target.letter)
     : drag.fromLetter === null && drag.digit === target.digit;
 }
 
-/** 手を打った後の盤面。本番の入力が同じ手で呼ぶ遷移で求める。選ぶ・選ぶのをやめる手は盤面を変えない。 */
+/**
+ * 手を打った後の盤面。本番の入力が同じ手で呼ぶ遷移で求める。選ぶ・選ぶのをやめる・メモを押す手は盤面を変えない。
+ * 文字から札への手は、文字に入っている札なら元の所へ戻し、ほかの札ならその札を文字に入れる。
+ */
 function applyExampleMove(
+  problem: FukumenzanEquation,
   state: FukumenzanPuzzleState,
   move: FukumenzanExampleMove,
 ): FukumenzanPuzzleState {
@@ -92,6 +115,11 @@ function applyExampleMove(
     return state;
   }
   const { from, to } = move;
+  if (from.kind === "notes" || to.kind === "notes") {
+    throw new RangeError(
+      "Fukumenzan notes toggle has no move to another target",
+    );
+  }
   if (move.gesture === "toggle") {
     if (from.kind !== "letter" || to.kind !== "card") {
       throw new RangeError(
@@ -100,49 +128,62 @@ function applyExampleMove(
     }
     return toggleFukumenzanCross(
       state,
-      getExampleLetterIndex(from.letter),
+      getExampleLetterIndex(problem, from.letter),
       to.digit,
     );
   }
-  if (to.kind === "card") {
-    if (from.kind !== "letter") {
-      throw new RangeError("Fukumenzan return move starts from a letter");
-    }
-    return returnFukumenzanDigit(state, getExampleLetterIndex(from.letter));
+  if (from.kind === "letter" && to.kind === "card") {
+    const letter = getExampleLetterIndex(problem, from.letter);
+    return state.placedDigits[letter] === to.digit
+      ? returnFukumenzanDigit(state, letter)
+      : placeFukumenzanDigit(state, letter, to.digit);
+  }
+  if (to.kind !== "letter") {
+    throw new RangeError("Fukumenzan card move goes to a letter");
   }
   const digit =
     from.kind === "card"
       ? from.digit
-      : state.placedDigits[getExampleLetterIndex(from.letter)];
+      : state.placedDigits[getExampleLetterIndex(problem, from.letter)];
   if (digit === null || digit === undefined) {
     throw new RangeError(
       "Fukumenzan example moves a card from an empty letter",
     );
   }
-  return placeFukumenzanDigit(state, getExampleLetterIndex(to.letter), digit);
+  return placeFukumenzanDigit(
+    state,
+    getExampleLetterIndex(problem, to.letter),
+    digit,
+  );
 }
 
 /**
- * 例が見せる手をどこまで打ったか。盤面が手を打っていった途中の形のどれかで、その手の前に選ぶ手があれば選んだままのときの、
- * 打ち終えた手の数。手の道から外れていれば `null`。
+ * 例が見せる手をどこまで打ったか。盤面が手を打っていった途中の形のどれかで、その手の前の手が選ぶ手なら選んだまま、
+ * メモを押す手ならメモがオンのままのときの、打ち終えた手の数。手の道から外れていれば `null`。
  * 選ぶのをやめる手の後は、選ぶ前と同じ姿なので、最初の手の前に数える。
  */
 export function findExampleStep(
   example: FukumenzanHowToPlayExample,
   state: FukumenzanPuzzleState,
-  selection: FukumenzanSelection,
+  {
+    selection,
+    notesMode,
+  }: Pick<FukumenzanExampleInput, "selection" | "notesMode">,
 ): number | null {
+  const problem = getExampleProblem(example);
   const { moves } = example;
   const states = [createExamplePuzzleState(example)];
   for (const move of moves) {
-    states.push(applyExampleMove(states[states.length - 1]!, move));
+    states.push(applyExampleMove(problem, states[states.length - 1]!, move));
   }
   for (let step = moves.length; step >= 0; step -= 1) {
     const previous = moves[step - 1];
     if (
       isSameState(states[step]!, state) &&
       previous?.gesture !== "deselect" &&
-      (previous?.gesture !== "select" || isSelected(previous.from, selection))
+      (previous?.gesture !== "select" ||
+        isSelected(problem, previous.from, selection)) &&
+      (previous?.gesture !== "press" || notesMode)
     ) {
       return step;
     }
@@ -151,37 +192,47 @@ export function findExampleStep(
 }
 
 /**
- * 1つの手の、次に押す所。運ぶ手は運び始めたときだけ落とし先へ進め、押して選んだだけなら運び始める所を示したままにする。
- * 押すか運ぶ手は、押して選んでも運び始めても2つ目へ進める。
+ * 1つの手の、次に押す所。押すか運ぶ手は、1つ目を押して選んでも運び始めても2つ目へ進める。札を文字へ入れる手は、
+ * 文字を先に押して選んでも札を示す。運んでいる間は、運んでいる札の元の所の手がかりを消して落とし先を示す。
  * 手を始める所は、何も選んでいないか、前の手で選んだ物を選んだままのときに示す。
  */
 function findMoveHint(
+  problem: FukumenzanEquation,
   move: FukumenzanExampleMove,
   heldSelection: FukumenzanExampleTarget | null,
-  selection: FukumenzanSelection,
-  drag: FukumenzanCardDrag | null,
+  { selection, drag, notesMode }: FukumenzanExampleInput,
 ): FukumenzanExampleTarget | null {
   if (!("to" in move)) {
+    if (move.gesture === "press") {
+      return notesMode || drag !== null ? null : move.from;
+    }
     return move.gesture === "select"
       ? selection === null && drag === null
         ? move.from
         : null
-      : drag === null && isSelected(move.from, selection)
+      : drag === null && isSelected(problem, move.from, selection)
         ? move.from
         : null;
   }
   if (drag !== null) {
-    return (move.gesture === "drag" || move.gesture === "tap-or-drag") &&
-      isDragged(move.from, drag)
+    return move.gesture === "tap-or-drag" && isDragged(problem, move.from, drag)
       ? move.to
       : null;
   }
-  if (isSelected(move.from, selection)) {
-    return move.gesture === "drag" ? move.from : move.to;
+  if (isSelected(problem, move.from, selection)) {
+    return move.to;
+  }
+  // 札と文字は、文字を先に押しても札が入るので、文字を選んだら札を示す。
+  if (
+    move.gesture === "tap-or-drag" &&
+    move.from.kind === "card" &&
+    isSelected(problem, move.to, selection)
+  ) {
+    return move.from;
   }
   const idle =
     selection === null ||
-    (heldSelection !== null && isSelected(heldSelection, selection));
+    (heldSelection !== null && isSelected(problem, heldSelection, selection));
   return idle ? move.from : null;
 }
 
@@ -192,25 +243,25 @@ function findMoveHint(
 export function findExampleHint(
   example: FukumenzanHowToPlayExample,
   state: FukumenzanPuzzleState,
-  selection: FukumenzanSelection,
-  drag: FukumenzanCardDrag | null,
+  input: FukumenzanExampleInput,
 ): FukumenzanExampleTarget | null {
+  const problem = getExampleProblem(example);
   const { moves } = example;
-  const step = findExampleStep(example, state, selection);
+  const step = findExampleStep(example, state, input);
   if (step === null || step === moves.length) {
     const last = moves.at(-1);
     return last?.gesture === "toggle" &&
-      drag === null &&
-      isSelected(last.from, selection)
+      input.drag === null &&
+      isSelected(problem, last.from, input.selection)
       ? last.to
       : null;
   }
   const previous = moves[step - 1];
   return findMoveHint(
+    problem,
     moves[step]!,
     previous?.gesture === "select" ? previous.from : null,
-    selection,
-    drag,
+    input,
   );
 }
 
@@ -231,18 +282,18 @@ const SUM_JUDGED_COLUMN_COUNT = 2;
 export function judgeExample(
   verdict: FukumenzanExampleVerdict,
   state: FukumenzanPuzzleState,
+  problem: FukumenzanEquation = howToPlayProblem,
 ): FukumenzanExampleJudgement {
-  const { leadingLetters, columns } =
-    getFukumenzanEquationStructure(howToPlayProblem);
+  const { leadingLetters, columns } = getFukumenzanEquationStructure(problem);
   if (verdict === "leading-zero") {
-    if (listFukumenzanLeadingZeroLetters(howToPlayProblem, state).length > 0) {
+    if (listFukumenzanLeadingZeroLetters(problem, state).length > 0) {
       return "disallowed";
     }
     return leadingLetters.every((letter) => state.placedDigits[letter] !== null)
       ? "allowed"
       : "incomplete";
   }
-  if (listFukumenzanMiscalculatedColumns(howToPlayProblem, state).length > 0) {
+  if (listFukumenzanMiscalculatedColumns(problem, state).length > 0) {
     return "disallowed";
   }
   return columns
@@ -260,14 +311,14 @@ export function judgeExample(
 export function describeOtherRuleMark(
   verdict: FukumenzanExampleVerdict,
   state: FukumenzanPuzzleState,
+  problem: FukumenzanEquation = howToPlayProblem,
 ): string | undefined {
   if (verdict === "leading-zero") {
-    return listFukumenzanMiscalculatedColumns(howToPlayProblem, state).length >
-      0
+    return listFukumenzanMiscalculatedColumns(problem, state).length > 0
       ? "足し算の合わない桁に赤い線が出ています"
       : undefined;
   }
-  return listFukumenzanLeadingZeroLetters(howToPlayProblem, state).length > 0
+  return listFukumenzanLeadingZeroLetters(problem, state).length > 0
     ? "いちばん左の0が赤くなっています"
     : undefined;
 }
@@ -277,18 +328,21 @@ const placeNames = ["一", "十", "百", "千", "万"] as const;
 
 /**
  * 例が教えるルールで ✕ になったわけ。✕ が「入れられない」と読まれないよう、どこがルールに合わないかを言う。✕ でなければ `undefined`。
- * 足し算は、本番が線を引く桁のうち一の位にいちばん近い桁を言う。
+ * 足し算は、本番が線を引いた桁を左から全部言う。
  */
 export function describeRuleReason(
   verdict: FukumenzanExampleVerdict,
   state: FukumenzanPuzzleState,
+  problem: FukumenzanEquation = howToPlayProblem,
 ): string | undefined {
-  if (judgeExample(verdict, state) !== "disallowed") {
+  if (judgeExample(verdict, state, problem) !== "disallowed") {
     return undefined;
   }
   if (verdict === "leading-zero") {
     return "いちばん左が0";
   }
-  const [place] = listFukumenzanMiscalculatedColumns(howToPlayProblem, state);
-  return `${placeNames[place!]}の位が合わない`;
+  const places = listFukumenzanMiscalculatedColumns(problem, state)
+    .toReversed()
+    .map((place) => placeNames[place]);
+  return `${places.join("・")}の位が合わない`;
 }

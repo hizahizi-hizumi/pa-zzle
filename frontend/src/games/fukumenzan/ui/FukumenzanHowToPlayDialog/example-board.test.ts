@@ -9,10 +9,12 @@ import {
   returnFukumenzanDigit,
   toggleFukumenzanCross,
 } from "@/games/fukumenzan/puzzle/transitions";
+import type { FukumenzanSelection } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
   createExamplePuzzleState,
   describeOtherRuleMark,
   describeRuleReason,
+  type FukumenzanExampleInput,
   findExampleHint,
   findExampleStep,
   getExampleLetterIndex,
@@ -20,35 +22,85 @@ import {
   judgeExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-board";
 import {
+  carryTwoProblem,
+  carryTwoRuleExample,
   crossedCardPlaceOperationExample,
   crossOperationExample,
   crossShownOperationExample,
+  differentLetterRuleExample,
+  type FukumenzanHowToPlayExample,
   goalSteps,
   howToPlayProblem,
   leadingZeroRuleExamples,
   miscalculationLineRuleExample,
   moveOperationExample,
   placeOperationExample,
+  replaceOperationExample,
   returnOperationExample,
   sameLetterRuleExample,
   sumRuleExamples,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 
-const D = getExampleLetterIndex("D");
-const U = getExampleLetterIndex("U");
-const R = getExampleLetterIndex("R");
-const M = getExampleLetterIndex("M");
-const E = getExampleLetterIndex("E");
+const D = getExampleLetterIndex(howToPlayProblem, "D");
+const U = getExampleLetterIndex(howToPlayProblem, "U");
+const R = getExampleLetterIndex(howToPlayProblem, "R");
+const M = getExampleLetterIndex(howToPlayProblem, "M");
+const E = getExampleLetterIndex(howToPlayProblem, "E");
 
-function dragFrom(digit: FukumenzanDigit, fromLetter: number | null) {
-  return { digit, fromLetter, x: 0, y: 0, overLetter: null };
+const touchableExamples: Readonly<Record<string, FukumenzanHowToPlayExample>> =
+  {
+    sameLetterRuleExample,
+    differentLetterRuleExample,
+    leadingZeroAllowed: leadingZeroRuleExamples[0],
+    leadingZeroDisallowed: leadingZeroRuleExamples[1],
+    sumAllowed: sumRuleExamples[0],
+    sumDisallowed: sumRuleExamples[1],
+    carryTwoRuleExample,
+    miscalculationLineRuleExample,
+    placeOperationExample,
+    replaceOperationExample,
+    moveOperationExample,
+    crossOperationExample,
+    crossShownOperationExample,
+    crossedCardPlaceOperationExample,
+    returnOperationExample,
+  };
+
+function idle(
+  selection: FukumenzanSelection = null,
+  notesMode = false,
+): FukumenzanExampleInput {
+  return { selection, drag: null, notesMode };
+}
+
+function dragging(
+  digit: FukumenzanDigit,
+  fromLetter: number | null,
+): FukumenzanExampleInput {
+  return {
+    selection: null,
+    drag: { digit, fromLetter, x: 0, y: 0, overLetter: null },
+    notesMode: false,
+  };
+}
+
+function selectLetter(letter: number): FukumenzanSelection {
+  return { kind: "letter", letter };
+}
+
+function selectCard(digit: FukumenzanDigit): FukumenzanSelection {
+  return { kind: "card", digit };
 }
 
 describe("遊び方の式", () => {
   test("ゴールの盤面の手順を打ち終えると本番の判定で解けていること", () => {
     const solved = goalSteps.reduce(
       (state, { letter, digit }) =>
-        placeFukumenzanDigit(state, getExampleLetterIndex(letter), digit),
+        placeFukumenzanDigit(
+          state,
+          getExampleLetterIndex(howToPlayProblem, letter),
+          digit,
+        ),
       createExamplePuzzleState({ placed: {} }),
     );
 
@@ -56,124 +108,152 @@ describe("遊び方の式", () => {
   });
 });
 
+describe("例で見せる札", () => {
+  test.each(Object.entries(touchableExamples))(
+    "%s は、例の手に要る札と、最初から文字に入っていて戻りうる札を見せること",
+    (_, example) => {
+      const moveDigits = example.moves.flatMap((move) =>
+        [move.from, "to" in move ? move.to : null].flatMap((target) =>
+          target?.kind === "card" ? [target.digit] : [],
+        ),
+      );
+      const placedDigits =
+        example.moves.length === 0 ? [] : Object.values(example.placed);
+
+      expect(example.shownDigits).toEqual(
+        expect.arrayContaining([...moveDigits, ...placedDigits]),
+      );
+    },
+  );
+
+  test("札を入れ替える例で、文字から押し出されて戻る札を見せること", () => {
+    const replaced = placeFukumenzanDigit(
+      createExamplePuzzleState(replaceOperationExample),
+      D,
+      8,
+    );
+    const returned = [5, 6, 7, 8, 9].filter(
+      (digit) => !replaced.placedDigits.includes(digit as FukumenzanDigit),
+    );
+
+    expect(replaceOperationExample.shownDigits).toEqual(
+      expect.arrayContaining(returned),
+    );
+  });
+});
+
 describe("findExampleHint", () => {
-  describe("押してから押す手の場合", () => {
+  describe("札を入れる手の場合", () => {
     const initial = createExamplePuzzleState(placeOperationExample);
 
     test("触る前は札を示すこと", () => {
-      expect(
-        findExampleHint(placeOperationExample, initial, null, null),
-      ).toEqual({ kind: "card", digit: 8 });
+      expect(findExampleHint(placeOperationExample, initial, idle())).toEqual({
+        kind: "card",
+        digit: 8,
+      });
     });
 
     test("札を選ぶと文字を示すこと", () => {
       expect(
-        findExampleHint(
-          placeOperationExample,
-          initial,
-          { kind: "card", digit: 8 },
-          null,
-        ),
+        findExampleHint(placeOperationExample, initial, idle(selectCard(8))),
       ).toEqual({ kind: "letter", letter: "D" });
     });
 
     test("ほかの札を選ぶと手がかりを消すこと", () => {
       expect(
-        findExampleHint(
-          placeOperationExample,
-          initial,
-          { kind: "card", digit: 5 },
-          null,
-        ),
+        findExampleHint(placeOperationExample, initial, idle(selectCard(5))),
       ).toBeNull();
     });
 
-    test("札を入れると手がかりを消すこと", () => {
+    test("D を先に押して選ぶと、入れる札の 8 を示すこと", () => {
+      expect(
+        findExampleHint(placeOperationExample, initial, idle(selectLetter(D))),
+      ).toEqual({ kind: "card", digit: 8 });
+    });
+
+    test("ほかの文字を選ぶと手がかりを消すこと", () => {
+      expect(
+        findExampleHint(placeOperationExample, initial, idle(selectLetter(E))),
+      ).toBeNull();
+    });
+
+    test("文字を押して札を押す順で入れても手がかりを消すこと", () => {
       expect(
         findExampleHint(
           placeOperationExample,
           placeFukumenzanDigit(initial, D, 8),
-          null,
-          null,
+          idle(),
         ),
       ).toBeNull();
     });
-  });
 
-  describe("押すか運ぶ手の場合", () => {
-    const initial = createExamplePuzzleState(placeOperationExample);
-
-    test("札を運び始めても落とし先の文字を示すこと", () => {
+    test("札を運び始めると、元の札の手がかりを消して落とし先の文字を示すこと", () => {
       expect(
-        findExampleHint(
-          placeOperationExample,
-          initial,
-          null,
-          dragFrom(8, null),
-        ),
+        findExampleHint(placeOperationExample, initial, dragging(8, null)),
       ).toEqual({ kind: "letter", letter: "D" });
     });
 
     test("ほかの札を運ぶと手がかりを消すこと", () => {
       expect(
+        findExampleHint(placeOperationExample, initial, dragging(5, null)),
+      ).toBeNull();
+    });
+  });
+
+  describe("札を入れ替える手の場合", () => {
+    const initial = createExamplePuzzleState(replaceOperationExample);
+
+    test("8 を運んでいる間は 8 の手がかりを消して落とし先の D を示すこと", () => {
+      expect([
+        findExampleHint(replaceOperationExample, initial, idle()),
+        findExampleHint(replaceOperationExample, initial, dragging(8, null)),
+      ]).toEqual([
+        { kind: "card", digit: 8 },
+        { kind: "letter", letter: "D" },
+      ]);
+    });
+  });
+
+  describe("文字から文字へ移す手の場合", () => {
+    const initial = createExamplePuzzleState(moveOperationExample);
+
+    test("触る前は U を示し、U を押して選ぶと移す先の D を示すこと", () => {
+      expect([
+        findExampleHint(moveOperationExample, initial, idle()),
+        findExampleHint(moveOperationExample, initial, idle(selectLetter(U))),
+      ]).toEqual([
+        { kind: "letter", letter: "U" },
+        { kind: "letter", letter: "D" },
+      ]);
+    });
+
+    test("U から運び始めても移す先の D を示すこと", () => {
+      expect(
+        findExampleHint(moveOperationExample, initial, dragging(8, U)),
+      ).toEqual({ kind: "letter", letter: "D" });
+    });
+
+    test("移し終えると手がかりを消すこと", () => {
+      expect(
         findExampleHint(
-          placeOperationExample,
-          initial,
-          null,
-          dragFrom(5, null),
+          moveOperationExample,
+          placeFukumenzanDigit(initial, D, 8),
+          idle(),
         ),
       ).toBeNull();
     });
   });
 
-  describe("2つの手を順に打つ例（同じ文字のルール）の場合", () => {
-    const initial = createExamplePuzzleState(sameLetterRuleExample);
-    const placed = placeFukumenzanDigit(initial, D, 8);
-    const moved = placeFukumenzanDigit(placed, E, 8);
-
-    test("触る前は1つ目の手の札を示すこと", () => {
-      expect(
-        findExampleHint(sameLetterRuleExample, initial, null, null),
-      ).toEqual({ kind: "card", digit: 8 });
-    });
-
-    test("1つ目の手を打つと2つ目の手の運び始める D を示すこと", () => {
-      expect(
-        findExampleHint(sameLetterRuleExample, placed, null, null),
-      ).toEqual({ kind: "letter", letter: "D" });
-    });
-
-    test("D を押して選んだだけなら D を示したままにすること", () => {
-      expect(
-        findExampleHint(
-          sameLetterRuleExample,
-          placed,
-          { kind: "letter", letter: D },
-          null,
-        ),
-      ).toEqual({ kind: "letter", letter: "D" });
-    });
-
-    test("D から運び始めると落とし先の E を示すこと", () => {
-      expect(
-        findExampleHint(sameLetterRuleExample, placed, null, dragFrom(8, D)),
-      ).toEqual({ kind: "letter", letter: "E" });
-    });
-
-    test("2つの手を打ち終えると手がかりを消すこと", () => {
-      expect(
-        findExampleHint(sameLetterRuleExample, moved, null, null),
-      ).toBeNull();
-    });
+  describe("違う文字のルールの例の場合", () => {
+    const initial = createExamplePuzzleState(differentLetterRuleExample);
+    const moved = placeFukumenzanDigit(initial, E, 8);
 
     test("打ち終えた手の数を数え、手の道から外れたら数えないこと", () => {
-      const offPath = placeFukumenzanDigit(initial, D, 9);
-
       expect(
-        [initial, placed, moved, offPath].map((state) =>
-          findExampleStep(sameLetterRuleExample, state, null),
+        [initial, moved, placeFukumenzanDigit(initial, E, 9)].map((state) =>
+          findExampleStep(differentLetterRuleExample, state, idle()),
         ),
-      ).toEqual([0, 1, 2, null]);
+      ).toEqual([0, 1, null]);
     });
   });
 
@@ -182,12 +262,11 @@ describe("findExampleHint", () => {
 
     test("触る前は U を示し、U を選ぶと2つ目の手としてもう一度 U を示すこと", () => {
       expect([
-        findExampleHint(crossShownOperationExample, initial, null, null),
+        findExampleHint(crossShownOperationExample, initial, idle()),
         findExampleHint(
           crossShownOperationExample,
           initial,
-          { kind: "letter", letter: U },
-          null,
+          idle(selectLetter(U)),
         ),
       ]).toEqual([
         { kind: "letter", letter: "U" },
@@ -197,11 +276,12 @@ describe("findExampleHint", () => {
 
     test("U を選んでいる間を1つ目の手を打った後と数えること", () => {
       expect([
-        findExampleStep(crossShownOperationExample, initial, null),
-        findExampleStep(crossShownOperationExample, initial, {
-          kind: "letter",
-          letter: U,
-        }),
+        findExampleStep(crossShownOperationExample, initial, idle()),
+        findExampleStep(
+          crossShownOperationExample,
+          initial,
+          idle(selectLetter(U)),
+        ),
       ]).toEqual([0, 1]);
     });
 
@@ -210,105 +290,89 @@ describe("findExampleHint", () => {
         findExampleHint(
           crossShownOperationExample,
           initial,
-          { kind: "letter", letter: D },
-          null,
+          idle(selectLetter(D)),
         ),
       ).toBeNull();
     });
   });
 
-  describe("選んでから運ぶ例（× を付けた札を入れる）の場合", () => {
-    const initial = createExamplePuzzleState(crossedCardPlaceOperationExample);
-    const selectedU = { kind: "letter", letter: U } as const;
+  describe("メモをオンにして × を付け外しする例の場合", () => {
+    const initial = createExamplePuzzleState(crossOperationExample);
+    const crossed = toggleFukumenzanCross(initial, U, 5);
 
-    test("触る前は U を示し、U を選ぶと × の付いた 8 を示すこと", () => {
+    test("触る前はメモの切り替えを示し、オンにすると U を示すこと", () => {
       expect([
-        findExampleHint(crossedCardPlaceOperationExample, initial, null, null),
-        findExampleHint(
-          crossedCardPlaceOperationExample,
-          initial,
-          selectedU,
-          null,
-        ),
-      ]).toEqual([
-        { kind: "letter", letter: "U" },
-        { kind: "card", digit: 8 },
-      ]);
+        findExampleHint(crossOperationExample, initial, idle()),
+        findExampleHint(crossOperationExample, initial, idle(null, true)),
+      ]).toEqual([{ kind: "notes" }, { kind: "letter", letter: "U" }]);
     });
 
-    test("8 を運び始めると U を示し、入れたら手がかりを消すこと", () => {
+    test("メモがオンのまま U を選ぶと 5 を示し、× を付けた後も選んでいる間は示し続けること", () => {
       expect([
         findExampleHint(
-          crossedCardPlaceOperationExample,
+          crossOperationExample,
           initial,
-          selectedU,
-          dragFrom(8, null),
+          idle(selectLetter(U), true),
         ),
-        findExampleHint(
-          crossedCardPlaceOperationExample,
-          placeFukumenzanDigit(initial, U, 8),
-          selectedU,
-          null,
-        ),
-      ]).toEqual([{ kind: "letter", letter: "U" }, null]);
-    });
-  });
-
-  test("文字から運ぶ手では運び始めた文字の札で落とし先を示すこと", () => {
-    expect(
-      findExampleHint(
-        moveOperationExample,
-        createExamplePuzzleState(moveOperationExample),
-        null,
-        dragFrom(8, U),
-      ),
-    ).toEqual({ kind: "letter", letter: "D" });
-  });
-
-  test("列へ戻す手では文字を選ぶと空いた場所の札を示すこと", () => {
-    expect(
-      findExampleHint(
-        returnOperationExample,
-        createExamplePuzzleState(returnOperationExample),
-        { kind: "letter", letter: D },
-        null,
-      ),
-    ).toEqual({ kind: "card", digit: 8 });
-  });
-
-  test("列へ戻す手では D から運び始めても空いた場所の札を示すこと", () => {
-    expect(
-      findExampleHint(
-        returnOperationExample,
-        createExamplePuzzleState(returnOperationExample),
-        null,
-        dragFrom(8, D),
-      ),
-    ).toEqual({ kind: "card", digit: 8 });
-  });
-
-  describe("付け外しの手の場合", () => {
-    const crossed = toggleFukumenzanCross(
-      createExamplePuzzleState(crossOperationExample),
-      U,
-      5,
-    );
-
-    test("× を付けた後も文字を選んでいる間は札を示し続けること", () => {
-      expect(
         findExampleHint(
           crossOperationExample,
           crossed,
-          { kind: "letter", letter: U },
-          null,
+          idle(selectLetter(U), true),
         ),
-      ).toEqual({ kind: "card", digit: 5 });
+      ]).toEqual([
+        { kind: "card", digit: 5 },
+        { kind: "card", digit: 5 },
+      ]);
+    });
+
+    test("メモがオフのまま U を選んでも、札でなくメモの切り替えを示すこと", () => {
+      expect(
+        findExampleHint(crossOperationExample, initial, idle(selectLetter(U))),
+      ).toEqual({ kind: "notes" });
     });
 
     test("× を付けて選びを解くと手がかりを消すこと", () => {
       expect(
-        findExampleHint(crossOperationExample, crossed, null, null),
+        findExampleHint(crossOperationExample, crossed, idle(null, true)),
       ).toBeNull();
+    });
+  });
+
+  describe("× を付けた札を入れる例の場合", () => {
+    const initial = createExamplePuzzleState(crossedCardPlaceOperationExample);
+
+    test("触る前は U を示し、U を選ぶと × の付いた 8 を示し、入れたら手がかりを消すこと", () => {
+      expect([
+        findExampleHint(crossedCardPlaceOperationExample, initial, idle()),
+        findExampleHint(
+          crossedCardPlaceOperationExample,
+          initial,
+          idle(selectLetter(U)),
+        ),
+        findExampleHint(
+          crossedCardPlaceOperationExample,
+          placeFukumenzanDigit(initial, U, 8),
+          idle(),
+        ),
+      ]).toEqual([
+        { kind: "letter", letter: "U" },
+        { kind: "card", digit: 8 },
+        null,
+      ]);
+    });
+  });
+
+  describe("列へ戻す手の場合", () => {
+    const initial = createExamplePuzzleState(returnOperationExample);
+
+    test("D を選ぶと空いた場所の札を示し、D から運び始めても示すこと", () => {
+      expect([
+        findExampleHint(returnOperationExample, initial, idle(selectLetter(D))),
+        findExampleHint(returnOperationExample, initial, dragging(8, D)),
+      ]).toEqual([
+        { kind: "card", digit: 8 },
+        { kind: "card", digit: 8 },
+      ]);
     });
   });
 
@@ -316,7 +380,7 @@ describe("findExampleHint", () => {
     const example = leadingZeroRuleExamples[1];
 
     expect(
-      findExampleHint(example, createExamplePuzzleState(example), null, null),
+      findExampleHint(example, createExamplePuzzleState(example), idle()),
     ).toBeNull();
   });
 });
@@ -426,10 +490,23 @@ describe("describeRuleReason", () => {
     ).toBe("いちばん左が0");
   });
 
-  test("足し算のルールで合わないと判定したら、線が出たいちばん右の桁を言うこと", () => {
+  test("足し算のルールで合わないと判定したら、線が出た桁を言うこと", () => {
     expect(
       describeRuleReason("sum", createExamplePuzzleState(sumRuleExamples[1])),
     ).toBe("十の位が合わない");
+  });
+
+  test("線が2つの桁に出たら、線の出た桁を左から全部言うこと", () => {
+    const state = placeFukumenzanDigit(
+      createExamplePuzzleState(sumRuleExamples[0]),
+      M,
+      7,
+    );
+
+    expect(listFukumenzanMiscalculatedColumns(howToPlayProblem, state)).toEqual(
+      [2, 3],
+    );
+    expect(describeRuleReason("sum", state)).toBe("千・百の位が合わない");
   });
 
   test("できると判定した形には何も返さないこと", () => {
@@ -458,6 +535,35 @@ describe("線の例", () => {
         placeFukumenzanDigit(initial, U, 0),
       ),
     ).toEqual([1]);
+  });
+});
+
+describe("繰り上がりが2になる例", () => {
+  const initial = createExamplePuzzleState(carryTwoRuleExample);
+  const F = getExampleLetterIndex(carryTwoProblem, "F");
+
+  test("触る前は一の位が合い、線が出ないこと", () => {
+    expect(
+      listFukumenzanMiscalculatedColumns(carryTwoProblem, initial),
+    ).toEqual([]);
+  });
+
+  test("手がかりの手（F に 1）を打つと、十の位が2の繰り上がりで合って解けること", () => {
+    const state = placeFukumenzanDigit(initial, F, 1);
+
+    expect(listFukumenzanMiscalculatedColumns(carryTwoProblem, state)).toEqual(
+      [],
+    );
+    expect(isFukumenzanSolved(carryTwoProblem, state)).toBe(true);
+  });
+
+  test("F に 1 でない札を入れると、本番が線を引くこと", () => {
+    expect(
+      listFukumenzanMiscalculatedColumns(
+        carryTwoProblem,
+        placeFukumenzanDigit(initial, F, 2),
+      ).length,
+    ).toBeGreaterThan(0);
   });
 });
 

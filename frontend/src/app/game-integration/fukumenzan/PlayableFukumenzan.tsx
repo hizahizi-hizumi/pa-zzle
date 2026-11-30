@@ -78,11 +78,13 @@ export function PlayableFukumenzan({
         undoCount={play.undoCount}
         crossUndoNotice={play.crossUndoNotice}
         operation={play.operation}
+        notesMode={play.notesMode}
         canUndo={play.canUndo}
         canRestart={play.canRestart}
         onPlaceDigit={play.placeDigit}
         onReturnDigit={play.returnDigit}
         onToggleCross={play.toggleCross}
+        onToggleNotesMode={play.toggleNotesMode}
         onUndo={play.undo}
         onRestart={play.restart}
       />

@@ -24,7 +24,7 @@ type FukumenzanCardRowProps = {
   getEmptySlotHandlers: () => FukumenzanInputHandlers;
   /** 遊び方の例で、札かその札の空いた場所に重ねる、押す所の手がかり。 */
   hint?: { digit: FukumenzanDigit; content: ReactNode } | null;
-  /** 遊び方の例で見せる、列の片方の段の5枚。渡さなければ10枚を並べる。 */
+  /** 遊び方の例で見せる札。渡さなければ10枚を並べる。 */
   shownDigits?: readonly FukumenzanDigit[];
   /**
    * 指のスクロールを止める所。渡さなければ札と空いた場所の全部で止める。
@@ -34,7 +34,7 @@ type FukumenzanCardRowProps = {
   /**
    * 札の段の組み方。
    * - `fit`: 画面の幅で決める（スマホの幅では2段、広い画面では1段）。
-   * - `example`: 遊び方の例と図。式のマス（`--fukumenzan-example-unit`）に対する札の大きさと縦横の比を、本番のプレイ画面と同じにする。
+   * - `example`: 遊び方の例と図。札の大きさと間は例の根が CSS 変数で渡し、見せる札を中央にそろえて並べる。
    */
   layout?: "fit" | "example";
 };
@@ -70,27 +70,23 @@ export function FukumenzanCardRow({
       aria-label="札"
       {...fukumenzanDropTargetAttributes.cardRow}
       className={cn(
-        "grid grid-cols-5",
+        "grid",
         layout === "fit"
           ? [
-              "auto-rows-[3.25rem] gap-1.5",
+              "auto-rows-[3.25rem] grid-cols-5 gap-1.5",
               // 1段に10枚だと 320px の幅で札が約26px と押しにくいので、狭い画面では2段にして札の幅を指の大きさに近づける。
               shownDigits.length > 5 &&
                 "sm:auto-rows-[4.5rem] sm:grid-cols-10 sm:gap-2",
             ]
-          : [
-              // スマホの幅の本番は、札の列と式がどちらも画面の幅に広がり、札の幅がマスの約0.94倍になる。札の高さは本番の 52px を、
-              // 本番より小さく描く例の式に合わせて縮めた 46px にし、44px を下回らないようにする。
-              "auto-rows-[2.875rem] gap-1",
-              // 広い画面の本番は、札の幅がマスの約0.7倍で、縦が横の15/14倍になる。札は 44px を下回らないようにする。
-              "sm:[--fukumenzan-example-card:max(2.75rem,var(--fukumenzan-example-unit)*0.7)]",
-              "sm:auto-rows-[calc(var(--fukumenzan-example-card)*15/14)] sm:grid-cols-[repeat(var(--fukumenzan-card-columns),var(--fukumenzan-example-card))] sm:justify-center sm:gap-[calc(var(--fukumenzan-example-unit)/12)]",
-            ],
+          : // 札の大きさと間は、遊び方の例の根（`--fukumenzan-example-card-*`）が決める。
+            "grid-cols-[repeat(var(--fukumenzan-card-columns),var(--fukumenzan-example-card-width))] auto-rows-(--fukumenzan-example-card-height) justify-center gap-(--fukumenzan-example-card-gap) sm:grid-cols-[repeat(var(--fukumenzan-card-columns-wide),var(--fukumenzan-example-card-width))]",
       )}
       style={
         layout === "example"
           ? ({
-              "--fukumenzan-card-columns": shownDigits.length > 5 ? 10 : 5,
+              // スマホの幅では本番と同じく1段に5枚まで、広い画面では本番と同じく1段に並べる。
+              "--fukumenzan-card-columns": Math.min(shownDigits.length, 5),
+              "--fukumenzan-card-columns-wide": shownDigits.length,
             } as CSSProperties)
           : undefined
       }

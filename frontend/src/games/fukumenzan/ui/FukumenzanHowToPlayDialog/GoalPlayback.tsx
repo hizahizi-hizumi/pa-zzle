@@ -17,9 +17,10 @@ import {
   goalSteps,
   howToPlayProblem,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
+import { GOAL_GROUND_PADDING_PX } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
 import { GoalGround } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/GoalGround";
 import { getStaticLetterHandlers } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
-import { exampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
+import { getExampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /** 始まりの式を見せておく間。式の文字と並びを読み取れる長さにする。 */
@@ -27,9 +28,6 @@ const GOAL_START_HOLD_MS = 800;
 
 /** 札を1文字ずつ入れる間。入った札の数字を読んでから次の文字へ移る長さにする。 */
 const GOAL_STEP_INTERVAL_MS = 450;
-
-/** 盤面の下に敷く紙（`GoalGround`）の、内側の余白の両側の合計（px）。 */
-const GOAL_GROUND_PADDING_PX = 16;
 
 const letters = listFukumenzanLetters(howToPlayProblem);
 const columnCount = howToPlayProblem.result.length + 1;
@@ -47,7 +45,9 @@ function getStateAfter(stepCount: number): FukumenzanPuzzleState {
 
 /**
  * 式のマスの一辺。置き場所の幅と、高さ（広い画面で渡される）から見せ直すボタンの段と遊び方の層が盤面の下に置くボタンの段を除いた高さの、
- * 小さい方に合わせる。マスはスマホの幅では 4rem まで、広い画面では例のマス（3.375rem）の約1.1倍の 3.75rem までにし、例と同じ物に見せる。
+ * 小さい方に合わせる。スマホの幅では遊び方の層が渡す盤面の幅の上限（iPhone 13 で 280px、マスは約53px）と 4rem までにし、
+ * 例のマスはこのマスを超えない（`figure-size.ts`）。広い画面では 3.75rem までにし、右の列の例のマス（約55px）の約1.1倍にして、
+ * 例と同じ物に見せる。
  */
 const goalTileStyle = {
   "--fukumenzan-goal-tile": `min((min(100cqw, var(--how-to-play-goal-board-max, 100cqw)) - ${GOAL_GROUND_PADDING_PX}px) / ${columnCount}, (100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX + GOAL_GROUND_PADDING_PX}px - var(--how-to-play-goal-below, 0px) - 1rem) / ${rowCount}, var(--fukumenzan-goal-tile-max))`,
@@ -133,7 +133,7 @@ export function GoalPlayback() {
         board={
           <GoalGround>
             <div
-              {...exampleEquationAttributes}
+              {...getExampleEquationAttributes(howToPlayProblem)}
               role="img"
               aria-label="ゴールの式"
               inert

@@ -51,6 +51,7 @@ describe("FukumenzanPlay", () => {
     onPlaceDigit: vi.fn(),
     onReturnDigit: vi.fn(),
     onToggleCross: vi.fn(),
+    onToggleNotesMode: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),
@@ -74,6 +75,7 @@ describe("FukumenzanPlay", () => {
     undoCount: performance.undoCount,
     crossUndoNotice: null,
     operation: null,
+    notesMode: false,
     canUndo: true,
     canRestart: true,
     ...callbacks,
@@ -89,6 +91,39 @@ describe("FukumenzanPlay", () => {
 
   function getCardRow() {
     return within(screen.getByRole("group", { name: "札" }));
+  }
+
+  function pressLetter(name: string) {
+    fireEvent.click(getEquation().getAllByRole("button", { name })[0]!);
+  }
+
+  function pressCard(name: string) {
+    fireEvent.click(getCardRow().getByRole("button", { name }));
+  }
+
+  /** 指で運んで、指の下の文字の上で離す。 */
+  function dragByTouch(source: HTMLElement, target: HTMLElement) {
+    document.elementFromPoint = vi.fn((x: number, y: number) =>
+      x === 100 && y === 200 ? target : null,
+    );
+    fireEvent.pointerDown(source, {
+      ...touch,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 500,
+    });
+    fireEvent.pointerMove(source, {
+      ...touch,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 300,
+    });
+    fireEvent.pointerUp(source, {
+      ...touch,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 200,
+    });
   }
 
   beforeEach(() => {
@@ -136,35 +171,49 @@ describe("FukumenzanPlay", () => {
 
     describe("札を運んで指を離した場合", () => {
       beforeEach(() => {
-        const card = getCardRow().getByRole("button", { name: "8 の札" });
-        const target = getEquation().getByRole("button", { name: "Y" });
         // 指の下の文字だけを落とし先として返す。描いた札の下（指より上）には文字が無い。
-        document.elementFromPoint = vi.fn((x: number, y: number) =>
-          x === 100 && y === 200 ? target : null,
+        dragByTouch(
+          getCardRow().getByRole("button", { name: "8 の札" }),
+          getEquation().getByRole("button", { name: "Y" }),
         );
-        fireEvent.pointerDown(card, {
-          ...touch,
-          pointerId: 1,
-          clientX: 100,
-          clientY: 500,
-        });
-        fireEvent.pointerMove(card, {
-          ...touch,
-          pointerId: 1,
-          clientX: 100,
-          clientY: 300,
-        });
-        fireEvent.pointerUp(card, {
-          ...touch,
-          pointerId: 1,
-          clientX: 100,
-          clientY: 200,
-        });
       });
 
       test("指の下の文字に札を入れる操作を通知すること", () => {
         expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(1, 8);
       });
+    });
+
+    test("札を押してから文字を押すと、その文字に札を入れること", () => {
+      pressCard("8 の札");
+      pressLetter("K");
+
+      expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(2, 8);
+    });
+
+    test("文字を押してから札を押しても、その文字に札を入れ、× は付けないこと", () => {
+      pressLetter("K");
+      pressCard("8 の札");
+
+      expect([
+        callbacks.onPlaceDigit.mock.calls,
+        callbacks.onToggleCross.mock.calls,
+      ]).toEqual([[[2, 8]], []]);
+    });
+
+    test("待ったとメモの切り替えを、本番のナンプレと同じ入力の段のボタンで出し、メモはオフで始めること", () => {
+      const notes = screen.getByRole("button", { name: "メモ" });
+
+      expect([
+        screen.getByRole<HTMLButtonElement>("button", { name: "待った" })
+          .disabled,
+        notes.getAttribute("aria-pressed"),
+      ]).toEqual([false, null]);
+    });
+
+    test("メモを押すと、切り替えを通知すること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "メモ" }));
+
+      expect(callbacks.onToggleNotesMode).toHaveBeenCalledTimes(1);
     });
 
     describe("札を運ぶ途中で2本目の指を離した場合", () => {
@@ -208,6 +257,91 @@ describe("FukumenzanPlay", () => {
         expect(draggedCards).toHaveLength(2);
         expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe("札の入った文字を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({
+        puzzleState: {
+          ...emptyState,
+          placedDigits: [8, null, null, null, null],
+        },
+      });
+      pressLetter("B に 8");
+    });
+
+    test("別の文字を押すと、札をその文字へ移すこと", () => {
+      pressLetter("Y");
+
+      expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(1, 8);
+    });
+
+    test("札の並びの空いた所を押すと、札を元の所へ戻すこと", () => {
+      fireEvent.click(
+        getCardRow().getByRole("button", { name: "8 の札の場所" }),
+      );
+
+      expect(callbacks.onReturnDigit).toHaveBeenCalledWith(0);
+    });
+
+    test("別の札を押すと、その札に入れ替えること", () => {
+      pressCard("3 の札");
+
+      expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(0, 3);
+    });
+  });
+
+  describe("メモの切り替えがオンの場合", () => {
+    beforeEach(() => {
+      renderPlay({ notesMode: true });
+    });
+
+    test("メモのボタンを押した状態で見せること", () => {
+      expect(
+        screen
+          .getByRole("button", { name: "メモ" })
+          .getAttribute("aria-pressed"),
+      ).toBe("true");
+    });
+
+    test("文字を押してから札を押すと、× を付け外しし、札は入れないこと", () => {
+      pressLetter("K");
+      pressCard("8 の札");
+      pressCard("3 の札");
+
+      expect([
+        callbacks.onToggleCross.mock.calls,
+        callbacks.onPlaceDigit.mock.calls,
+      ]).toEqual([
+        [
+          [2, 8],
+          [2, 3],
+        ],
+        [],
+      ]);
+    });
+
+    test("札を押してから文字を押すと、× を付け外しし、その文字を選ぶこと", () => {
+      pressCard("8 の札");
+      pressLetter("K");
+
+      expect([
+        callbacks.onToggleCross.mock.calls,
+        callbacks.onPlaceDigit.mock.calls,
+        getEquation()
+          .getAllByRole("button", { pressed: true })
+          .map((tile) => tile.getAttribute("aria-label")),
+      ]).toEqual([[[2, 8]], [], ["K", "K", "K", "K"]]);
+    });
+
+    test("札を文字へ運ぶと、札を入れること", () => {
+      dragByTouch(
+        getCardRow().getByRole("button", { name: "8 の札" }),
+        getEquation().getByRole("button", { name: "Y" }),
+      );
+
+      expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(1, 8);
     });
   });
 
