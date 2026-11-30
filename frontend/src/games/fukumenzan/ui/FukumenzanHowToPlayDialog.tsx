@@ -12,8 +12,10 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { difficultyLevels } from "@/games/difficulty";
 import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
+import { getFukumenzanPoolSplitCount } from "@/games/fukumenzan/problem/problem-pool";
 import {
   FUKUMENZAN_SCORE_MAXIMUMS,
   FUKUMENZAN_SPEED_ZERO_SCORE_RATIO,
@@ -55,6 +57,11 @@ type FukumenzanHowToPlayDialogProps = {
 const game = { name: FUKUMENZAN_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
+
+/** 基準時間に、数字を仮に置いて確かめる時間が加わるレベル。 */
+const splitLevels = difficultyLevels
+  .map(({ id }) => id)
+  .filter((id) => getFukumenzanPoolSplitCount(id) > 0);
 
 /** 例と図を並べる面に敷く地。式のマスは地を透かして描くので、面そのものを本番と同じ方眼の紙にする。 */
 const panelGround = <PanelGround />;
@@ -257,7 +264,7 @@ export function FukumenzanHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="文字の種類が/多いほど/式が/長いほど/長く/なります。/レベル4・5は/数字を/仮に/置いて/確かめる/時間も/加わります。"
+            text={`文字の種類が/多いほど/式が/長いほど/長く/なります。/レベル${splitLevels.join("・")}は/数字を/仮に/置いて/確かめる/時間も/加わります。`}
           />
           <HowToPlayScoreRow
             measure="操作の回数"
