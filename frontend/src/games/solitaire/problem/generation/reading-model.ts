@@ -129,8 +129,17 @@ export class ReadingSolver {
     foundations0: ReadingFoundations,
     pool0: CardSet,
   ): AutoResult {
-    const tab = [...tab0];
-    const foundations = [...foundations0];
+    // 送る札が無い局面が多いので、送る札が出るまで配列を写さない。
+    let tab = tab0 as number[][];
+    let foundations = foundations0 as number[];
+    let copied = false;
+    const copy = () => {
+      if (!copied) {
+        tab = [...tab0] as number[][];
+        foundations = [...foundations0];
+        copied = true;
+      }
+    };
     let pool = pool0;
     const log: ReadingMove[] = [];
     const { eager } = this.options;
@@ -147,6 +156,7 @@ export class ReadingSolver {
           foundations[SUIT[card]!] === RANK[card]! - 1 &&
           (eager || isSafeToFoundation(card, foundations))
         ) {
+          copy();
           foundations[SUIT[card]!]! += 1;
           tab[column] = cards.slice(0, -1);
           moved = true;
@@ -162,6 +172,7 @@ export class ReadingSolver {
           hasCard(pool, card) &&
           (eager || isSafeToFoundation(card, foundations))
         ) {
+          copy();
           foundations[suit]! += 1;
           pool = removeCard(pool, card);
           moved = true;
