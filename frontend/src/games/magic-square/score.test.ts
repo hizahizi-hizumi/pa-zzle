@@ -49,7 +49,7 @@ describe("countMagicSquareReworkSweeps", () => {
 });
 
 describe("calculateMagicSquareSpeedFullScoreMs", () => {
-  test("読みの無い問題は、読み始めの時間に、盤面のマスと空きマスごとの時間を足すこと", () => {
+  test("読みの無い問題は、盤面把握の時間に、盤面のマスと空きマスごとの時間を足すこと", () => {
     const fullScore = calculateMagicSquareSpeedFullScoreMs(workload);
 
     expect(fullScore).toBe(fullScoreMs);

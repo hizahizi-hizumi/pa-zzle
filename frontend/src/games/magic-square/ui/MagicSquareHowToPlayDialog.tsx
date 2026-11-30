@@ -108,7 +108,7 @@ const scoreLeads = {
 /** 点ごとに、数えるものを結果画面の採点基準と同じ呼び名で並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、読み始めの時間に、盤面のマス・空きマス・組を突き合わせた所・3マスの組を読んだ所・絞り直した回数ごとの
+    // score.ts の基準時間は、盤面把握の時間に、盤面のマス・空きマス・組を突き合わせた所・3マスの組を読んだ所・絞り直した回数ごとの
     // 時間を足す。結果画面の式の項（盤面・空き・組の突き合わせ・3マスの組・絞り直し）を、式の注記と同じ言い方で並べる。
     return (
       <HowToPlayScoreRow

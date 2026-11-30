@@ -27,7 +27,7 @@ function listSpeedFormula(workload: MagicSquareWorkload): SpeedFormulaTerm[] {
   const reworkSweepCount = countMagicSquareReworkSweeps(workload);
   return [
     {
-      label: "読み始め",
+      label: "盤面把握",
       durationMs: MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS,
     },
     {
