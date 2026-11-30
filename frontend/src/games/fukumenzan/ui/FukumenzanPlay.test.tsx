@@ -385,22 +385,25 @@ describe("FukumenzanPlay", () => {
   });
 
   describe("待ったで × を戻した知らせを受けた場合", () => {
-    beforeEach(() => {
-      const crossed: FukumenzanPuzzleState = {
-        ...emptyState,
-        crossedDigits: [[], [], [2], [], []],
-      };
-      const { rerender } = renderPlay({ puzzleState: crossed });
+    const crossed: FukumenzanPuzzleState = {
+      ...emptyState,
+      crossedDigits: [[], [], [2], [], []],
+    };
+
+    function receiveCrossUndo(notesMode: boolean) {
+      const { rerender } = renderPlay({ puzzleState: crossed, notesMode });
       rerender(
         <FukumenzanPlay
           {...baseProps}
           puzzleState={crossed}
+          notesMode={notesMode}
           crossUndoNotice={{ id: 1, letter: 2 }}
         />,
       );
-    });
+    }
 
-    test("その文字を選び、札の上に戻った × を見せること", () => {
+    test("メモがオンなら、その文字を選び、札の上に戻った × を見せること", () => {
+      receiveCrossUndo(true);
       const selectedTiles = getEquation()
         .getAllByRole("button", { pressed: true })
         .map((tile) => tile.getAttribute("aria-label"));
@@ -415,6 +418,15 @@ describe("FukumenzanPlay", () => {
         "K（候補 9）",
       ]);
       expect(crossedCard).not.toBeNull();
+    });
+
+    test("メモがオフなら文字を選ばず、続けて札を押してもその文字に入れないこと", () => {
+      receiveCrossUndo(false);
+      const pressed = getEquation().queryAllByRole("button", { pressed: true });
+      pressCard("5 の札");
+
+      expect(pressed).toEqual([]);
+      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
     });
   });
 });
