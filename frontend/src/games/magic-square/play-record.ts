@@ -16,6 +16,7 @@ import {
   type MagicSquareProblemIdentity,
   type MagicSquareRecordedProblemIdentity,
   type MagicSquareSolveWorkload,
+  summarizeMagicSquareSeed,
 } from "@/games/magic-square/problem/problem";
 import {
   calculateMagicSquarePlayScore,
@@ -139,10 +140,29 @@ function copyPerformance({
 function isMagicSquareRecordedWorkload(
   value: unknown,
   payloadVersion: number,
-): boolean {
+): value is MagicSquareWorkloadBeforeV4 | MagicSquareSolveWorkload {
   return payloadVersion === MAGIC_SQUARE_PLAY_RECORD_PAYLOAD_VERSION
     ? isMagicSquareSolveWorkload(value)
     : isRecordObject(value) && isNonNegativeInteger(value.emptyCellCount);
+}
+
+/**
+ * 今の生成器で読める identity なら、作業の量の盤面のマスの数と空きマスの数が、`seed` の盤面と合うか。
+ * 今の生成器で読めない identity の記録は、作業の量の形だけで読む。
+ */
+function isWorkloadOfRecordedIdentity(
+  workload: MagicSquareWorkloadBeforeV4 | MagicSquareSolveWorkload,
+  identity: MagicSquareRecordedProblemIdentity,
+): boolean {
+  if (!isCurrentMagicSquareProblemIdentity(identity)) {
+    return true;
+  }
+  const { size, givenCount } = summarizeMagicSquareSeed(identity.seed);
+  const cellCount = size * size;
+  return (
+    workload.emptyCellCount === cellCount - givenCount &&
+    (!("cellCount" in workload) || workload.cellCount === cellCount)
+  );
 }
 
 function copyWorkload({
@@ -178,6 +198,7 @@ export function isMagicSquarePlayRecord(
     parseDifficultyLevel(difficulty) !== undefined &&
     isMagicSquareRecordedProblemIdentity(problemIdentity) &&
     isMagicSquareRecordedWorkload(workload, record.payloadVersion) &&
+    isWorkloadOfRecordedIdentity(workload, problemIdentity) &&
     isMagicSquarePerformance(performance, record.payloadVersion)
   );
 }
