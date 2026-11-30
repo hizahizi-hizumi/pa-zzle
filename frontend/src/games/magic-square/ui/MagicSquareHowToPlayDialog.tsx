@@ -8,7 +8,6 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
-import { HowToPlayValueTable } from "@/components/HowToPlayValueTable";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/magic-square/assets/pictogram.svg?raw";
@@ -41,6 +40,7 @@ import {
   usedValueRuleExample,
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback";
+import { OtherBoardSizesTable } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable";
 import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample";
 import {
   PLAY_OPERATION_LABELS,
@@ -201,7 +201,7 @@ export function MagicSquareHowToPlayDialog({
             />
             <HowToPlaySection title={otherBoardSizesTitle}>
               <li>
-                <HowToPlayValueTable
+                <OtherBoardSizesTable
                   columns={otherBoardSizesColumns}
                   rows={otherBoardSizesRows}
                 />

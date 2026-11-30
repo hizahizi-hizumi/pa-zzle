@@ -14,6 +14,14 @@ export const MAGIC_SQUARE_SUM_BAND_RATIO = 0.8;
 export const MAGIC_SQUARE_CELL_INSET_RATIO = 0.05;
 export const MAGIC_SQUARE_SLAB_RIM_RATIO = MAGIC_SQUARE_CELL_INSET_RATIO;
 
+/** 盤の枠に持たせる、マス1つの幅の CSS カスタムプロパティ。盤の中の長さは、この幅に対する比で決める。 */
+export const MAGIC_SQUARE_CELL_SIZE_PROPERTY = "--magic-square-cell";
+
+/** マス1つの幅に比を掛けた長さ。`MAGIC_SQUARE_CELL_SIZE_PROPERTY` を持つ盤の枠の中で使う。 */
+export function scaleByMagicSquareCell(ratio: number): string {
+  return `calc(var(${MAGIC_SQUARE_CELL_SIZE_PROPERTY}) * ${ratio})`;
+}
+
 /** 盤面のうち描くマスの範囲。行と列は0始まり。遊び方の例が、盤面の一部だけを描くのに使う。 */
 export type MagicSquareBoardRegion = {
   row: number;

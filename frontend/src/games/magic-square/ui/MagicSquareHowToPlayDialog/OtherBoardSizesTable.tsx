@@ -1,6 +1,6 @@
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 
-type HowToPlayValueTableProps = {
+type OtherBoardSizesTableProps = {
   /** 列の見出し。1つ目は行の見出しの列の名前にする。 */
   columns: readonly string[];
   /** 行ごとの値。1つ目は行の見出し（盤面の大きさなど）にし、列の見出しと同じ数だけ並べる。 */
@@ -8,14 +8,14 @@ type HowToPlayValueTableProps = {
 };
 
 /**
- * 見比べる値の小さな表（盤面の大きさごとの数の範囲と合計など）。文の中に値を続けず、行ごとに同じ列で値を見比べられるようにする。
+ * 遊び方の例の 4×4 のほかの盤面の大きさごとに、置く数の範囲とそろえる合計を見比べる表。文の中に値を続けず、行ごとに同じ列で値を見比べられるようにする。
  * 列の見出しは補足の段で淡く、行の見出しは項目の名前と同じ太字の本文、値は本文にし、数字の幅をそろえる。
  * 列は同じ幅に分け、行の間は細い線で分ける。
  */
-export function HowToPlayValueTable({
+export function OtherBoardSizesTable({
   columns,
   rows,
-}: HowToPlayValueTableProps) {
+}: OtherBoardSizesTableProps) {
   return (
     <table className="w-full table-fixed border-collapse text-left">
       <thead>

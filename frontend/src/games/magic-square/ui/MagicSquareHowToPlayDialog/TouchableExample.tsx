@@ -37,6 +37,7 @@ import {
   magicSquareCellHintPlacement,
   magicSquareControlHintPlacement,
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/press-hint-placement";
+import { CornerVerdictMark } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark";
 import { useTouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example";
 import { MagicSquareMemoToggle } from "@/games/magic-square/ui/MagicSquareMemoToggle";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
@@ -102,20 +103,6 @@ function listRegionCellIndexes(region: MagicSquareBoardRegion): number[] {
       ]),
     ),
   ).flat();
-}
-
-function CornerVerdictMark({
-  verdict,
-  style,
-}: {
-  verdict: HowToPlayVerdictMarkKind;
-  style: CSSProperties;
-}) {
-  return (
-    <span className="absolute" style={style}>
-      <HowToPlayVerdictMark verdict={verdict} placement="board-tag" />
-    </span>
-  );
 }
 
 /** 盤面の下に並んだ数の状態ごとの印。置ける数に ✓、盤面にある数（くぼみ）に ✕。選んだマスの数（押すと外す札）には付けない。 */
