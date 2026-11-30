@@ -249,8 +249,7 @@ export function ShuttleParkingTutorial({
           <div className="mx-auto flex size-full max-w-md flex-col">
             <ShuttleParkingScene
               problem={shuttleParkingTutorialProblem}
-              // 盤面の下の欄は上に pt-2 の余白を持つので、詰みの知らせをそこまで重ねてよい。
-              lotNoticeOverhang="0.5rem"
+              lotNoticeSpace="tutorial"
               state={showsGoal ? goalBoard.state : progress.boardState.state}
               operation={showsGoal ? null : operation}
               interactionDisabled={showsGoal || !solving || guidedExitShowing}

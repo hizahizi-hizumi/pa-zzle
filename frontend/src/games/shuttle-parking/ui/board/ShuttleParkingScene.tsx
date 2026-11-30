@@ -27,10 +27,13 @@ type ShuttleParkingSceneProps = {
    */
   renderLotNotice?: () => ReactNode;
   /**
-   * 知らせの置き場が、盤面の入れ物の下端より下へはみ出してよい長さ。盤面の下にある、何も置かれない余白の高さを渡す。
-   * 知らせが入れ物に収まらない画面では、この分だけ下の余白に重ねて置く。
+   * 盤面の下にある、何も置かれない余白の種類。知らせが盤面の入れ物に収まらない画面では、この余白まで重ねて置く。
+   * - `play`: プレイ画面。盤面を包む `main` の下の余白（`pb-4`）。
+   * - `tutorial`: チュートリアル。盤面の下の欄（`TutorialStageScreen` の footer）の上の余白（`pt-2`）。
+   * - `none`: 下に余白が無い。
+   * 包む側の余白を変えたら、`lotNoticeOverhangs` の長さも合わせる。
    */
-  lotNoticeOverhang?: string;
+  lotNoticeSpace?: keyof typeof lotNoticeOverhangs;
   /** 車の上に重ねる物（チュートリアルの印・遊び方の押す所の手がかり）。本番では渡さない。 */
   renderCarOverlay?: (carId: ShuttleParkingCarId) => ReactNode;
   clearing?: boolean;
@@ -44,9 +47,16 @@ function ignoreClearAnimationComplete() {}
 /** 駐車場の下の知らせ（詰みの知らせ）の1行の高さ。知らせはこの高さに収める。 */
 const LOT_NOTICE_HEIGHT = "2.25rem";
 
+/** 盤面の下の余白の種類ごとに、知らせが盤面の入れ物より下へはみ出してよい長さ（包む側の余白の高さ）。 */
+const lotNoticeOverhangs = {
+  play: "1rem",
+  tutorial: "0.5rem",
+  none: "0rem",
+} as const;
+
 /**
  * 残りの高さいっぱいに広げた駐車場の一辺。知らせを置き場の下端にそろえても車のマスに重ならないよう、
- * 下の帯（半マス）と、盤面の下の余白（`lotNoticeOverhang`）に知らせが収まる大きさまでにする。
+ * 下の帯（半マス）と、盤面の下の余白（`lotNoticeSpace`）に知らせが収まる大きさまでにする。
  */
 function getFilledLotSide(size: number, overhang: string): string {
   const spanCells = size + SHUTTLE_PARKING_ROAD_BAND_CELLS * 2;
@@ -67,13 +77,14 @@ export function ShuttleParkingScene({
   onExitCar,
   leadingAction,
   renderLotNotice,
-  lotNoticeOverhang = "0rem",
+  lotNoticeSpace = "none",
   renderCarOverlay,
   clearing = false,
   onClearAnimationComplete = ignoreClearAnimationComplete,
   layout = "fill",
 }: ShuttleParkingSceneProps) {
   const lotRef = useRef<HTMLDivElement>(null);
+  const lotNoticeOverhang = lotNoticeOverhangs[lotNoticeSpace];
   const lotSide = getFilledLotSide(problem.lot.size, lotNoticeOverhang);
   const { frame } = useShuttleParkingExitPlayback(
     operation?.type === "exited"

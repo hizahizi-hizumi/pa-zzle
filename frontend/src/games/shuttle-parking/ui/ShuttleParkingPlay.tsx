@@ -130,8 +130,7 @@ export function ShuttleParkingPlay({
         className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col overflow-hidden px-4 pt-2 pb-4"
       >
         <ShuttleParkingScene
-          // 下の余白（pb-4）には何も置かないので、詰みの知らせを重ねてよい。
-          lotNoticeOverhang="1rem"
+          lotNoticeSpace="play"
           problem={problem}
           state={state}
           operation={operation}
