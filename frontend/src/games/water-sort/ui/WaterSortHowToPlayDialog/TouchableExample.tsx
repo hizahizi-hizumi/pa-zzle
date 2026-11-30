@@ -102,7 +102,7 @@ const rejectionNames = {
   "different-color": "色違い",
 } as const satisfies Record<WaterSortRejection, string>;
 
-/** ボトルの真下の答えの言葉。 */
+/** 試験管の真下の答えの言葉。 */
 const destinationLabels = {
   allowed: "注げる",
   disallowed: "注げない",
@@ -184,7 +184,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
             answers={listDestinationAnswers(board)}
             labels={destinationLabels}
             reasons={pourRejectionNames}
-            getUnitName={(position) => `ボトル ${position}`}
+            getUnitName={(position) => `試験管 ${position}`}
             width={getBottleRowWidth(board.bottles.length)}
             columnGap={getBottleRowGap(board.bottles.length)}
           />

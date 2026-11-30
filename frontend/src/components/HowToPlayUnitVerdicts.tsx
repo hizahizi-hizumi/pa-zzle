@@ -7,7 +7,7 @@ import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { cn } from "@/lib/utils";
 
 /**
- * 1つの単位（ボトル・列など）の真下に付ける答え。
+ * 1つの単位（試験管・列など）の真下に付ける答え。
  * - `allowed` / `disallowed`: 選んでいる間の、選んでいる物からその単位へ手を打てるか。`reason` は打てないわけ（`reasons` の1つ）。
  * - `done`: 打った後の、試した手で打った先の単位。今の盤面の答えではなく、試した手の結果。
  */
@@ -27,7 +27,7 @@ type HowToPlayUnitVerdictsProps = {
   labels: HowToPlayUnitVerdictLabels;
   /** ✕ のわけとして出しうる言葉のすべて。単位の幅に収まる短い言葉にする。 */
   reasons: readonly string[];
-  /** 読み上げで単位を呼ぶ名前（「ボトル 1」「列1」など）。`position` は左から1始まり。 */
+  /** 読み上げで単位を呼ぶ名前（「試験管 1」「列1」など）。`position` は左から1始まり。 */
   getUnitName: (position: number) => string;
   /** 並びの幅（CSS の長さ）と単位の間（CSS の長さ）。例の盤面の単位の並びにそろえる。 */
   width: string;
