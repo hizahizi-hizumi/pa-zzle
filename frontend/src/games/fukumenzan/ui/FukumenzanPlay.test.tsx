@@ -152,6 +152,20 @@ describe("FukumenzanPlay", () => {
     });
   });
 
+  describe("式の欄の大きさ", () => {
+    test("式の行の数だけ下限のマスを並べる高さを持たせ、収まらないときはプレイの中身を縦に送れること", () => {
+      // 足す数2つと答えの3行で、3 × 1.5rem に罫線と余白の 3rem を足す。
+      renderPlay({});
+      const main = screen.getByRole("main");
+
+      expect([
+        main.style.minHeight,
+        main.parentElement?.classList.contains("overflow-y-auto"),
+        main.parentElement?.contains(screen.getByRole("group", { name: "札" })),
+      ]).toEqual(["calc(7.5rem)", true, true]);
+    });
+  });
+
   describe("プレイ中の場合", () => {
     beforeEach(() => {
       renderPlay({});
