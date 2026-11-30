@@ -1,6 +1,8 @@
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
-  emptyColumnExamples,
+  emptyColumnExample,
+  foundationOrderExamples,
+  foundationPressExample,
   foundationReturnExamples,
   moveOperationExample,
   runAmountExamples,
@@ -8,6 +10,7 @@ import {
   stackDestinationExample,
   stockDrawExample,
   stockRecycleExample,
+  stockWhileSelectedExample,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import {
   createSolitaireExampleBoard,
@@ -17,6 +20,7 @@ import {
   hasExampleBoardChanged,
   hasPlayedExampleTrial,
   judgeSolitaireExampleColumns,
+  judgeSolitaireExampleSources,
   pressSolitaireExamplePile,
   type SolitaireExampleBoard,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
@@ -42,6 +46,18 @@ const spadeFoundation = {
   pile: "foundation",
   suit: "spades",
 } as const satisfies SolitairePile;
+const heartFoundation = {
+  pile: "foundation",
+  suit: "hearts",
+} as const satisfies SolitairePile;
+
+/** 例と、その例で `piles` を押した姿。`test.each` に渡す。 */
+function pressCase(
+  example: SolitaireHowToPlayExample,
+  piles: readonly SolitairePile[],
+): { example: SolitaireHowToPlayExample; board: SolitaireExampleBoard } {
+  return { example, board: pressAll(example, piles) };
+}
 
 describe("pressSolitaireExamplePile", () => {
   const board = createSolitaireExampleBoard(stackDestinationExample);
@@ -72,166 +88,198 @@ describe("pressSolitaireExamplePile", () => {
 
 describe("hasExampleBoardChanged", () => {
   const cases = [
-    ["置ける列へ置いた", stackDestinationExample, [column(1)], true],
+    ["置ける列へ置いた", pressCase(stackDestinationExample, [column(1)]), true],
     [
       "最初から選んでいる置き元を選ぶのをやめた",
-      stackDestinationExample,
-      [column(0)],
+      pressCase(stackDestinationExample, [column(0)]),
       false,
     ],
-    ["置けない列を押して弾かれた", stackDestinationExample, [column(2)], false],
+    [
+      "置けない列を押して弾かれた",
+      pressCase(stackDestinationExample, [column(2)]),
+      false,
+    ],
     [
       "選ぶのをやめてから例が見せる手と別の札を選んだ",
-      stackDestinationExample,
-      [column(0), column(3)],
+      pressCase(stackDestinationExample, [column(0), column(3)]),
       true,
     ],
     [
       "例が見せる手のとおりに置き元を選んだ",
-      moveOperationExample,
-      [column(0)],
+      pressCase(moveOperationExample, [column(0)]),
       false,
     ],
   ] as const;
 
-  test.each(cases)("%s姿は %s を返すこと", (_, example, piles, expected) => {
-    const changed = hasExampleBoardChanged(pressAll(example, piles), example);
+  test.each(cases)(
+    "%s姿は %s を返すこと",
+    (_, { example, board }, expected) => {
+      const changed = hasExampleBoardChanged(board, example);
 
-    expect(changed).toBe(expected);
-  });
+      expect(changed).toBe(expected);
+    },
+  );
 });
 
 describe("getSolitaireExampleHintPile", () => {
-  const drawPath = [
-    ["最初の姿", [], stock],
-    ["山札をめくった後", [stock], waste],
-    ["捨て札を選んだ後", [stock, waste], null],
-  ] as const;
-  const movePath = [
-    ["最初の姿", [], column(0)],
-    ["札を選んだ後", [column(0)], column(1)],
-    ["札を置いた後", [column(0), column(1)], column(1)],
+  const paths = [
+    ["山札の例の最初の姿", pressCase(stockDrawExample, []), stock],
+    ["山札の例の山札をめくった後", pressCase(stockDrawExample, [stock]), waste],
     [
-      "置いた札をもう一度選んだ後",
-      [column(0), column(1), column(1)],
+      "山札の例の捨て札を選んだ後",
+      pressCase(stockDrawExample, [stock, waste]),
+      null,
+    ],
+    ["動かし方の例の最初の姿", pressCase(moveOperationExample, []), column(0)],
+    [
+      "動かし方の例の札を選んだ後",
+      pressCase(moveOperationExample, [column(0)]),
       column(1),
     ],
-    ["選ぶのをやめた後", [column(0), column(1), column(1), column(1)], null],
+    [
+      "動かし方の例の札を置いた後",
+      pressCase(moveOperationExample, [column(0), column(1)]),
+      column(0),
+    ],
+    [
+      "動かし方の例の残った札を選んだ後",
+      pressCase(moveOperationExample, [column(0), column(1), column(0)]),
+      column(0),
+    ],
+    [
+      "動かし方の例の選ぶのをやめた後",
+      pressCase(moveOperationExample, [
+        column(0),
+        column(1),
+        column(0),
+        column(0),
+      ]),
+      null,
+    ],
+    ["山札に戻す例の最初の姿", pressCase(stockRecycleExample, []), stock],
+    [
+      "山札に戻す例の捨て札を山札に戻した後",
+      pressCase(stockRecycleExample, [stock]),
+      stock,
+    ],
+    [
+      "山札に戻す例の2枚めくった後",
+      pressCase(stockRecycleExample, [stock, stock, stock]),
+      stock,
+    ],
+    [
+      "山札に戻す例の3枚めくって最初の盤面に戻った後",
+      pressCase(stockRecycleExample, [stock, stock, stock, stock]),
+      stock,
+    ],
+    [
+      "選んでいる間に山札を押す例の最初の姿",
+      pressCase(stockWhileSelectedExample, []),
+      stock,
+    ],
+    [
+      "選んでいる間に山札を押す例の山札を押した後",
+      pressCase(stockWhileSelectedExample, [stock]),
+      null,
+    ],
+    [
+      "組札の押し方の例の最初の姿",
+      pressCase(foundationPressExample, []),
+      column(0),
+    ],
+    [
+      "組札の押し方の例の並びを選んだ後",
+      pressCase(foundationPressExample, [column(0)]),
+      spadeFoundation,
+    ],
+    [
+      "組札の押し方の例の組札へ運んだ後",
+      pressCase(foundationPressExample, [column(0), spadeFoundation]),
+      null,
+    ],
+    ["空いた列の例の最初の姿", pressCase(emptyColumnExample, []), column(1)],
+    [
+      "空いた列の例の並びを選んだ後",
+      pressCase(emptyColumnExample, [column(1)]),
+      column(3),
+    ],
+    [
+      "置けない山を押した後",
+      pressCase(stackDestinationExample, [column(3)]),
+      null,
+    ],
+    [
+      "最初から選んでいる置き元を選ぶのをやめた後",
+      pressCase(runAmountExamples[0], [column(0)]),
+      column(0),
+    ],
+    [
+      "弾かれてから選び直した後",
+      pressCase(stackDestinationExample, [column(3), column(0), column(0)]),
+      column(1),
+    ],
+    [
+      "例が見せる手から外れた札を選んだ後",
+      pressCase(stackDestinationExample, [column(0), column(3)]),
+      null,
+    ],
   ] as const;
-  const recyclePath = [
-    ["最初の姿", [], stock],
-    ["捨て札を山札に戻した後", [stock], stock],
-    ["1枚めくった後", [stock, stock], stock],
-    ["2枚めくって最初の盤面に戻った後", [stock, stock, stock], stock],
-  ] as const;
 
-  test.each(drawPath)(
-    "山札の例の%sは、例が見せる手の次に押す山に付けること",
-    (_, piles, expected) => {
-      const hint = getSolitaireExampleHintPile(
-        pressAll(stockDrawExample, piles),
-        stockDrawExample,
-      );
+  test.each(paths)(
+    "%sは、例が見せる手の次に押す山に付けるか、付けないこと",
+    (_, { example, board }, expected) => {
+      const hint = getSolitaireExampleHintPile(board, example);
 
       expect(hint).toEqual(expected);
     },
   );
-
-  test.each(movePath)(
-    "動かし方の例の%sは、置く手と選ぶのをやめる手を順に付けること",
-    (_, piles, expected) => {
-      const hint = getSolitaireExampleHintPile(
-        pressAll(moveOperationExample, piles),
-        moveOperationExample,
-      );
-
-      expect(hint).toEqual(expected);
-    },
-  );
-
-  test.each(recyclePath)(
-    "山札に戻す例の%sは、山札に付け続けること",
-    (_, piles, expected) => {
-      const hint = getSolitaireExampleHintPile(
-        pressAll(stockRecycleExample, piles),
-        stockRecycleExample,
-      );
-
-      expect(hint).toEqual(expected);
-    },
-  );
-
-  test("置けない山を押した後は付けないこと", () => {
-    const hint = getSolitaireExampleHintPile(
-      pressAll(stackDestinationExample, [column(3)]),
-      stackDestinationExample,
-    );
-
-    expect(hint).toBeNull();
-  });
-
-  test("最初から選んでいる置き元を選ぶのをやめると、置き元に付け直すこと", () => {
-    const selectedExample = emptyColumnExamples[0];
-
-    const hint = getSolitaireExampleHintPile(
-      pressAll(selectedExample, [column(0)]),
-      selectedExample,
-    );
-
-    expect(hint).toEqual(column(0));
-  });
-
-  test("選び直すと、弾かれた後でもまた置き先に付けること", () => {
-    const hint = getSolitaireExampleHintPile(
-      pressAll(stackDestinationExample, [column(3), column(0), column(0)]),
-      stackDestinationExample,
-    );
-
-    expect(hint).toEqual(column(1));
-  });
-
-  test("例が見せる手から外れた札を選ぶと付けないこと", () => {
-    const hint = getSolitaireExampleHintPile(
-      pressAll(stackDestinationExample, [column(0), column(3)]),
-      stackDestinationExample,
-    );
-
-    expect(hint).toBeNull();
-  });
 });
 
 describe("hasPlayedExampleTrial", () => {
   const [returnExample] = foundationReturnExamples;
+  const [carryExample] = foundationOrderExamples;
   const [, partialRun] = runAmountExamples;
   const cases = [
-    ["例が見せる手を打った", returnExample, [column(0)], true],
+    ["例が見せる手を打った", pressCase(returnExample, [column(0)]), true],
+    [
+      "例が見せる手を打ってから、置いた列を選んだ",
+      pressCase(returnExample, [column(0), column(0)]),
+      true,
+    ],
+    [
+      "例が見せる手を打ってから、運んだ札を選んで空いた列へ置こうとして弾かれた",
+      pressCase(carryExample, [heartFoundation, heartFoundation, column(0)]),
+      true,
+    ],
     [
       "例が見せる手を打ってから、札を元の組札へ運び直した",
-      returnExample,
-      [column(0), column(0), spadeFoundation],
+      pressCase(returnExample, [column(0), column(0), spadeFoundation]),
       false,
     ],
     [
       "並びを置いてから元の列へ戻した",
-      partialRun,
-      [column(1), column(1), column(0)],
+      pressCase(partialRun, [column(1), column(1), column(0)]),
       false,
     ],
-    ["まだ選んでいる", returnExample, [], false],
+    ["まだ選んでいる", pressCase(returnExample, []), false],
   ] as const;
 
-  test.each(cases)("%s姿は %s を返すこと", (_, example, piles, expected) => {
-    const played = hasPlayedExampleTrial(pressAll(example, piles), example);
+  test.each(cases)(
+    "%s姿は %s を返すこと",
+    (_, { example, board }, expected) => {
+      const played = hasPlayedExampleTrial(board, example);
 
-    expect(played).toBe(expected);
-  });
+      expect(played).toBe(expected);
+    },
+  );
 });
 
 describe("findExampleTrialRejection", () => {
   const cases = [
-    ["空いた列へ Q から始まる並びを置く手", emptyColumnExamples[1], "not-king"],
+    ["組札へ数の飛ぶ ♥5 を運ぶ手", foundationOrderExamples[1], "rank"],
+    ["組札へ次の ♥4 を運ぶ手", foundationOrderExamples[0], null],
     ["組札の ♠5 を ♣6 へ置く手", foundationReturnExamples[1], "same-color"],
-    ["置ける手", foundationReturnExamples[0], null],
+    ["組札の ♠5 を ♥6 へ置く手", foundationReturnExamples[0], null],
   ] as const;
 
   test.each(cases)("%sは %s を返すこと", (_, example, expected) => {
@@ -245,29 +293,37 @@ describe("findExampleTrialRejection", () => {
 });
 
 describe("findExamplePlacedColumn", () => {
-  test("置いた後は置いた列を返し、元の盤面に戻した後は返さないこと", () => {
-    const [returnExample] = foundationReturnExamples;
+  const [returnExample] = foundationReturnExamples;
+  const cases = [
+    ["置いた", pressCase(returnExample, [column(0)]), 0],
+    [
+      "置いてから元の盤面に戻した",
+      pressCase(returnExample, [column(0), column(0), spadeFoundation]),
+      null,
+    ],
+  ] as const;
 
-    const placed = findExamplePlacedColumn(
-      pressAll(returnExample, [column(0)]),
-      returnExample,
-    );
-    const returned = findExamplePlacedColumn(
-      pressAll(returnExample, [column(0), column(0), spadeFoundation]),
-      returnExample,
-    );
+  test.each(cases)(
+    "%s姿は %s を返すこと",
+    (_, { example, board }, expected) => {
+      const placed = findExamplePlacedColumn(board, example);
 
-    expect(placed).toBe(0);
-    expect(returned).toBeNull();
-  });
+      expect(placed).toBe(expected);
+    },
+  );
 });
 
 describe("judgeSolitaireExampleColumns", () => {
+  const { columns } = stackDestinationExample.layout;
+  const initialBoard = createSolitaireExampleBoard(stackDestinationExample);
+  const runSelectedBoard = pressAll(stackDestinationExample, [
+    column(1),
+    column(1),
+  ]);
+  const deselectedBoard = pressAll(stackDestinationExample, [column(0)]);
+
   test("列に重ねる例の最初の姿は、♠8 に置けて ♦8 は同じ色・♣9 は数違いで置けないこと", () => {
-    const verdicts = judgeSolitaireExampleColumns(
-      createSolitaireExampleBoard(stackDestinationExample),
-      stackDestinationExample.layout.columns,
-    );
+    const verdicts = judgeSolitaireExampleColumns(initialBoard, columns);
 
     expect(verdicts).toEqual([
       null,
@@ -278,10 +334,7 @@ describe("judgeSolitaireExampleColumns", () => {
   });
 
   test("2枚の並びを選ぶと、並びのうち数の合う札で比べ、♦8 にも ♣9 にも同じ色のわけを返し、空いた列には K でないわけを返すこと", () => {
-    const verdicts = judgeSolitaireExampleColumns(
-      pressAll(stackDestinationExample, [column(1), column(1)]),
-      stackDestinationExample.layout.columns,
-    );
+    const verdicts = judgeSolitaireExampleColumns(runSelectedBoard, columns);
 
     expect(verdicts).toEqual([
       { allowed: false, rejection: "not-king" },
@@ -292,11 +345,26 @@ describe("judgeSolitaireExampleColumns", () => {
   });
 
   test("置き元を選んでいなければ答えを返さないこと", () => {
-    const verdicts = judgeSolitaireExampleColumns(
-      pressAll(stackDestinationExample, [column(0)]),
-      stackDestinationExample.layout.columns,
-    );
+    const verdicts = judgeSolitaireExampleColumns(deselectedBoard, columns);
 
     expect(verdicts).toBeNull();
+  });
+});
+
+describe("judgeSolitaireExampleSources", () => {
+  const initialBoard = createSolitaireExampleBoard(emptyColumnExample);
+
+  test("空いた列の例の最初の姿は、奥に札のある K の並びだけを動かせ、いちばん奥の K と K の無い並びは動かせないこと", () => {
+    const verdicts = judgeSolitaireExampleSources(
+      initialBoard,
+      emptyColumnExample,
+    );
+
+    expect(verdicts).toEqual([
+      { allowed: false, rejection: "bottom-king" },
+      { allowed: true },
+      { allowed: false, rejection: "not-king" },
+      null,
+    ]);
   });
 });

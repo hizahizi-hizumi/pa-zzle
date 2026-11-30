@@ -1,3 +1,4 @@
+import type { SolitaireCard } from "@/games/solitaire/puzzle/card";
 import {
   isSameSolitairePile,
   type SolitairePile,
@@ -6,6 +7,7 @@ import {
 } from "@/games/solitaire/puzzle/pile-selection";
 import {
   applySolitaireMove,
+  canPlaceSolitaireCardOnFoundation,
   findSolitaireColumnRejection,
   type SolitaireColumnRejection,
   type SolitaireDestination,
@@ -184,14 +186,44 @@ export function findExampleTrialTransfer(
     : null;
 }
 
-/** 今の盤面で例が見せる手を打てないわけ。置き先が列のときだけ求め、打てるか置き先が列でなければ `null`。 */
+/** 置き元から組札へ運ぶ札。列はいちばん手前、捨て札はいちばん上の札。組札から組札へは運ばないので、組札と空の山は `undefined`。 */
+function getSourceTop(
+  state: SolitaireState,
+  source: SolitaireSource,
+): SolitaireCard | undefined {
+  switch (source.pile) {
+    case "column":
+      return state.columns[source.columnIndex]?.at(-1);
+    case "waste":
+      return state.waste.at(-1);
+    case "foundation":
+      return undefined;
+  }
+}
+
+/**
+ * 今の盤面で例が見せる手を打てないわけ。置き先が列なら列へ置けないわけを、置き先が組札なら、運ぶ札が組札の次の数でないときに
+ * `rank`（数違い）を返す。打てるときと、わけを言えないとき（置き元に札が無い・組札から組札へ運ぶ・置き先が列と組札のどちらでもない）は `null`。
+ */
 export function findExampleTrialRejection(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
 ): SolitaireColumnRejection | null {
   const { source, destination } = getExampleTrial(example);
-  return destination.pile === "column"
-    ? findSolitaireColumnRejection(board.state, source, destination.columnIndex)
+  if (destination.pile === "column") {
+    return findSolitaireColumnRejection(
+      board.state,
+      source,
+      destination.columnIndex,
+    );
+  }
+  if (destination.pile !== "foundation") {
+    return null;
+  }
+  const card = getSourceTop(board.state, source);
+  return card !== undefined &&
+    !canPlaceSolitaireCardOnFoundation(board.state.foundations, card)
+    ? "rank"
     : null;
 }
 
@@ -205,19 +237,15 @@ function isSameDestination(
 }
 
 /**
- * 最後に打った手が、例が見せる手（置き元から置き先へ）か。選んでいる間と、受け付けずに弾いた後は、試した手は打った手ではない。
- * 別の手を打った後（打った札を元の所へ戻した後など）も、試した手は打った手ではない。
+ * 最後に打った手が、例が見せる手（置き元から置き先へ）か。打った後に別の山を選んだり弾かれたりしても、試した手の結果は変わらないので、
+ * 別の手を打つ（打った札を元の所へ戻すなど）までは打った手とみなす。
  */
 export function hasPlayedExampleTrial(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
 ): boolean {
   const { lastMove } = board;
-  if (
-    board.selectedSource !== null ||
-    board.rejectedPile !== null ||
-    lastMove?.kind !== "transfer"
-  ) {
+  if (lastMove?.kind !== "transfer") {
     return false;
   }
   const { source, destination } = getExampleTrial(example);
@@ -280,6 +308,45 @@ export function judgeSolitaireExampleColumns(
         state,
         selectedSource,
         columnIndex,
+      ),
+    };
+  });
+}
+
+/**
+ * 今の盤面で、例が見せる手の置き先の列へ、各列の札を動かせるか。本番でその列を選んで置き先を押したときに手を打つかで決め、
+ * 動かせない列には本番の判定から置けないわけを添える。札の無い列と置き先の列自身は `null`。
+ */
+export function judgeSolitaireExampleSources(
+  board: SolitaireExampleBoard,
+  example: SolitaireHowToPlayExample,
+): (
+  | { allowed: true }
+  | { allowed: false; rejection: SolitaireColumnRejection | null }
+  | null
+)[] {
+  const { destination } = getExampleTrial(example);
+  if (destination.pile !== "column") {
+    throw new Error("置き元ごとに比べる例の置き先は列にします。");
+  }
+  const { state } = board;
+  return example.layout.columns.map((columnIndex) => {
+    const source = { pile: "column", columnIndex } as const;
+    if (
+      columnIndex === destination.columnIndex ||
+      (state.columns[columnIndex]?.length ?? 0) === 0
+    ) {
+      return null;
+    }
+    if (selectSolitairePile(state, source, destination).type === "move") {
+      return { allowed: true };
+    }
+    return {
+      allowed: false,
+      rejection: findSolitaireColumnRejection(
+        state,
+        source,
+        destination.columnIndex,
       ),
     };
   });

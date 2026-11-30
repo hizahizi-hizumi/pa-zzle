@@ -29,3 +29,8 @@ export function formatSolitaireRank(card: SolitaireCard): string {
 export function formatSolitaireCardName(card: SolitaireCard): string {
   return `${solitaireSuitSymbols[getSolitaireCardSuit(card)]}${formatSolitaireRank(card)}`;
 }
+
+/** 遊び方の言葉で札を指す書き方（`10♥`・`A♠`）。札の隅と同じく、数を先に書く。 */
+export function formatSolitaireCardFace(card: SolitaireCard): string {
+  return `${formatSolitaireRank(card)}${solitaireSuitSymbols[getSolitaireCardSuit(card)]}`;
+}

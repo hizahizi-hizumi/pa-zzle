@@ -88,42 +88,69 @@ describe("GoalPlayback", () => {
       expect(getReplayButton().disabled).toBe(true);
     });
 
-    test("1枚ずつ運び、最後の札を運ぶと組札がどれも K になること", () => {
+    test("始まりの盤面を見せた後、1枚目を組札へ運ぶこと", () => {
       advance(GOAL_START_HOLD_MS);
-      const afterFirst = readFoundations();
 
-      advance(lastMoveAtMs - GOAL_START_HOLD_MS);
-
-      expect(afterFirst).toEqual([
+      expect(readFoundations()).toEqual([
         "♠の組札、♠J",
         "♥の組札、♥Q",
         "♦の組札、♦J",
         "♣の組札、♣J",
       ]);
-      expect(readFoundations()).toEqual(goalFoundations);
     });
 
-    test("クリアの動きを終えると、見せ直すボタンを使えるようにし、押すと始まりの盤面に戻すこと", () => {
+    test("最後の札を運ぶと、組札がどれも K になること", () => {
       advance(lastMoveAtMs);
-      advance(5_000);
-
-      fireEvent.click(getReplayButton());
-
-      expect(readFoundations()).toEqual(startFoundations);
-      expect(querySkipTarget()).not.toBeNull();
-    });
-
-    test("途中で盤面を押すと、運び終えた姿へ飛ばすこと", () => {
-      advance(GOAL_START_HOLD_MS);
-
-      fireEvent.click(querySkipTarget()!);
 
       expect(readFoundations()).toEqual(goalFoundations);
-      expect(getReplayButton().disabled).toBe(false);
+    });
+
+    describe("運んでいる途中の場合", () => {
+      beforeEach(() => {
+        advance(GOAL_START_HOLD_MS);
+      });
+
+      test("盤面を押すと、運び終えた姿へ飛ばすこと", () => {
+        fireEvent.click(querySkipTarget()!);
+
+        expect(readFoundations()).toEqual(goalFoundations);
+        expect(getReplayButton().disabled).toBe(false);
+      });
+
+      test("動く札の重なりを盤面の中に閉じ、飛ばす面を盤面より後に描いて、動いている札の上でも押せるようにすること", () => {
+        const board = screen.getByRole("img", { name: "ゴールの盤面" });
+        const skipTarget = querySkipTarget()!;
+
+        const isolatedLayer = board.querySelector(":scope > .isolate");
+        const order = board.compareDocumentPosition(skipTarget);
+
+        expect(isolatedLayer).not.toBeNull();
+        expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+    });
+
+    describe("運び終えてクリアの動きを終えた場合", () => {
+      beforeEach(() => {
+        advance(lastMoveAtMs);
+        advance(5_000);
+      });
+
+      test("見せ直すボタンを使えるようにすること", () => {
+        const disabled = getReplayButton().disabled;
+
+        expect(disabled).toBe(false);
+      });
+
+      test("見せ直すボタンを押すと、始まりの盤面に戻して、また飛ばせるようにすること", () => {
+        fireEvent.click(getReplayButton());
+
+        expect(readFoundations()).toEqual(startFoundations);
+        expect(querySkipTarget()).not.toBeNull();
+      });
     });
   });
 
-  describe("運び終えてクリアの動きを終えた場合", () => {
+  describe("札が移る動きを流して運び終えた場合", () => {
     const keyframes: Keyframe[][] = [];
 
     beforeEach(async () => {
@@ -178,10 +205,10 @@ describe("GoalPlayback", () => {
   });
 
   describe("getMoveOperation", () => {
+    const steps = goalFigure.moves.map((_, index) => index + 1);
+
     test("最後の手だけをクリアの手として知らせること", () => {
-      const operations = goalFigure.moves.map((_, index) =>
-        getMoveOperation(index + 1, 0),
-      );
+      const operations = steps.map((step) => getMoveOperation(step, 0));
 
       expect(
         operations.map((operation) =>

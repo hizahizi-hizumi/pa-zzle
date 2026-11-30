@@ -130,48 +130,41 @@ export const runAmountExamples = [
 ];
 
 /**
- * 空いた列へ置ける並び。K から始まる並びは置け、Q から始まる並びは置けない。
- * 並びの奥に ♣3 を置くのは、いちばん奥が K の列を丸ごと空いた列へ動かす手は、列を入れ替えるだけで打てないため。
+ * 空いた列へ動かせる並び。右端の空いた列へ、左の3つの列を1つずつ比べる。動かせない2つの列は、わけの言葉が
+ * 隣り合って続けて読めないよう、動かせる列を挟んで両端に置く。
+ * - 列1: いちばん奥にある ♦K から始まる列。丸ごと空いた列へ動かす手は、列を入れ替えるだけなので打てない。
+ * - 列2: 奥に ♣3 のある ♥K から始まる並び。動かせる。
+ * - 列3: K の無い ♥Q から始まる並び。
+ * 列2 の並びを動かした後に打てる手は無く、どの列も3枚より長くならない。
  */
-export const emptyColumnExamples = [
-  {
-    state: createExampleState({
-      columns: [
-        [
-          card("clubs", 3),
-          card("hearts", SOLITAIRE_KING_RANK),
-          card("spades", 12),
-        ],
-        [],
+export const emptyColumnExample = {
+  state: createExampleState({
+    columns: [
+      [card("diamonds", SOLITAIRE_KING_RANK), card("clubs", 12)],
+      [
+        card("clubs", 3),
+        card("hearts", SOLITAIRE_KING_RANK),
+        card("spades", 12),
       ],
-    }),
-    layout: columnsOnly(2),
-    columnCardCapacity: 3,
-    selectedSource: column(0),
-    presses: [column(1)],
-  },
-  {
-    state: createExampleState({
-      columns: [[card("clubs", 3), card("hearts", 12), card("spades", 11)], []],
-    }),
-    layout: columnsOnly(2),
-    columnCardCapacity: 3,
-    selectedSource: column(0),
-    presses: [column(1)],
-  },
-] as const satisfies readonly [
-  SolitaireHowToPlayExample,
-  SolitaireHowToPlayExample,
-];
+      [card("diamonds", 5), card("hearts", 12), card("clubs", 11)],
+      [],
+    ],
+  }),
+  layout: columnsOnly(4),
+  columnCardCapacity: 3,
+  presses: [column(1), column(3)],
+} as const satisfies SolitaireHowToPlayExample;
 
 /**
- * 組札の例の盤面。本番の組札の段と同じく ♠・♥ の組札を並べ、札の無い組札にはマークの透かしを見せて、上の段が組札だと読めるようにする。
- * 列は ♠ の組札の下に置く。
+ * 組札の例の盤面。本番と同じく組札を右上に置き、列を左下に置く。例が使うマークの組札だけを並べる。ほかのマークの組札を並べると、
+ * 押しても札のマークの組札へ運ばれて「運べた」と出て、例が教えるマークごとの順と食い違って見えるため。
  */
-const foundationLayout: SolitaireBoardLayout = {
-  topRow: [foundation("spades"), foundation("hearts")],
-  columns: [0],
-};
+function createFoundationLayout(suit: SolitaireSuit): SolitaireBoardLayout {
+  return {
+    topRow: [null, foundation(suit)],
+    columns: [0],
+  };
+}
 
 /** 組札へ運べる札。♥ の組札が 3 まで積まれていて、次の ♥4 は運べ、数の飛ぶ ♥5 は運べない。 */
 export const foundationOrderExamples = [
@@ -180,7 +173,7 @@ export const foundationOrderExamples = [
       columns: [[card("hearts", 4)]],
       foundations: { hearts: 3 },
     }),
-    layout: foundationLayout,
+    layout: createFoundationLayout("hearts"),
     columnCardCapacity: 1,
     selectedSource: column(0),
     presses: [foundation("hearts")],
@@ -190,7 +183,7 @@ export const foundationOrderExamples = [
       columns: [[card("hearts", 5)]],
       foundations: { hearts: 3 },
     }),
-    layout: foundationLayout,
+    layout: createFoundationLayout("hearts"),
     columnCardCapacity: 1,
     selectedSource: column(0),
     presses: [foundation("hearts")],
@@ -207,7 +200,7 @@ export const foundationReturnExamples = [
       columns: [[card("hearts", 6)]],
       foundations: { spades: 5 },
     }),
-    layout: foundationLayout,
+    layout: createFoundationLayout("spades"),
     columnCardCapacity: 2,
     selectedSource: foundation("spades"),
     presses: [column(0)],
@@ -217,7 +210,7 @@ export const foundationReturnExamples = [
       columns: [[card("clubs", 6)]],
       foundations: { spades: 5 },
     }),
-    layout: foundationLayout,
+    layout: createFoundationLayout("spades"),
     columnCardCapacity: 2,
     selectedSource: foundation("spades"),
     presses: [column(0)],
@@ -248,21 +241,21 @@ export const stockDrawExample = {
 } as const satisfies SolitaireHowToPlayExample;
 
 /**
- * 空の山札を押して捨て札を山札へ戻し、同じ順でもう一周めくる。2枚めくり終えると最初の盤面に戻り、手がかりも最初から付け直すので、
- * 何周でもめくれることを続けて見せられる。
+ * 空の山札を押して捨て札を山札へ戻し、同じ順でもう一周めくる。捨て札の ♣5・♠8・♥2 は、戻した後も ♣5・♠8・♥2 の順にめくれる。
+ * 3枚めくり終えると最初の盤面に戻り、手がかりも最初から付け直すので、何周でも同じ順でめくれることを続けて見せられる。
  */
 export const stockRecycleExample = {
   state: createExampleState({
-    waste: [card("clubs", 5), card("spades", 8)],
+    waste: [card("clubs", 5), card("spades", 8), card("hearts", 2)],
   }),
   layout: { topRow: [stock, waste], columns: [] },
   columnCardCapacity: 0,
-  presses: [stock, stock, stock],
+  presses: [stock, stock, stock, stock],
 } as const satisfies SolitaireHowToPlayExample;
 
 /**
- * 動かし方。左の列の ♥8 を選んで右の列の ♠9 へ置き、置いた ♥8 をもう一度選んでから、もう一度押して選ぶのをやめる。
- * ♥8 の下の ♣4 とは並びにならないので、押した札と動く札が同じ1枚になる。
+ * 動かし方。左の列の ♥8 を選んで右の列の ♠9 へ置き、残った ♣4 を選んでから、もう一度押して選ぶのをやめる。
+ * ♥8 の下の ♣4 とは並びにならないので、押した札と動く札が同じ1枚になる。選び直す手も、並びにならない1枚の ♣4 で見せる。
  */
 export const moveOperationExample = {
   state: createExampleState({
@@ -270,7 +263,7 @@ export const moveOperationExample = {
   }),
   layout: columnsOnly(2),
   columnCardCapacity: 2,
-  presses: [column(0), column(1), column(1), column(1)],
+  presses: [column(0), column(1), column(0), column(0)],
 } as const satisfies SolitaireHowToPlayExample;
 
 /** 札を選んでいる間に山札を押す。列の ♥8 を選んでおき、山札を押すと、選ぶのをやめて ♠2 をめくる。 */
@@ -285,17 +278,19 @@ export const stockWhileSelectedExample = {
   presses: [stock],
 } as const satisfies SolitaireHowToPlayExample;
 
-/** 組札の押し方。♥3 を、♥ の組札でなく左端の ♠ の組札を押して置いても、♥ の組札へ置かれる。 */
+/**
+ * 組札の押し方。列の ♣4・♥3 の並びを選び、♥ の組札でなく左端の ♠ の組札を押しても、いちばん手前の ♥3 だけが ♥ の組札へ運ばれる。
+ */
 export const foundationPressExample = {
   state: createExampleState({
-    columns: [[card("hearts", 3)]],
+    columns: [[card("clubs", 4), card("hearts", 3)]],
     foundations: { hearts: 2 },
   }),
   layout: {
     topRow: solitaireSuits.map(foundation),
     columns: [0],
   },
-  columnCardCapacity: 1,
+  columnCardCapacity: 2,
   presses: [column(0), foundation("spades")],
 } as const satisfies SolitaireHowToPlayExample;
 

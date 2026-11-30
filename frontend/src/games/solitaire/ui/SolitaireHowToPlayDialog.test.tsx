@@ -22,6 +22,18 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
+/** 文節に分けて描いた文のうち、`text` を含む文の要素。文節ごとの要素ではなく、文をまとめた要素を返す。 */
+function getSentences(container: HTMLElement, text: string): HTMLElement[] {
+  return within(container).getAllByText(
+    (_, element) =>
+      element !== null &&
+      (element.textContent ?? "").includes(text) &&
+      [...element.children].every(
+        (child) => !(child.textContent ?? "").includes(text),
+      ),
+  );
+}
+
 /** 図の下に見えている言葉。入れ替える言葉の層のうち、見せている層だけを読む。 */
 function readShownCaptions(panel: HTMLElement): string[] {
   return [
@@ -50,53 +62,105 @@ describe("SolitaireHowToPlayDialog", () => {
     expect(goal).toBeTruthy();
   });
 
-  test("ルールの例の言葉を、本番の判定から求めて添えること", () => {
-    const rules = openTab("ルール");
-
-    const captions = readShownCaptions(rules);
-
-    expect(captions).toEqual([
-      "・同じ色",
-      "・数違い",
-      "置ける、置けない",
-      "♠9から\n3枚が動く",
-      "♥8から\n2枚が動く",
-      "置ける",
-      "置けない",
-      "運べる",
-      "運べない",
-      "置ける",
-      "置けない",
-    ]);
-  });
-
-  test("操作のメニューに、盤面を戻すと別の問題だけを載せ、リセットを載せないこと", () => {
-    const operations = openTab("操作");
-
-    const items = ["盤面を戻す", "別の問題", "リセット"].map(
-      (name) => within(operations).queryByText(name) !== null,
+  test("入口の文で、配ったときの列の札と山札の枚数を言うこと", () => {
+    const [description] = getSentences(getDialog(), "パズルです。").map(
+      (sentence) => sentence.textContent,
     );
 
-    expect(items).toEqual([true, true, false]);
+    expect(description).toContain(
+      "7つの列には左から1枚〜7枚の札がすべて表を向いて並んでいます。",
+    );
+    expect(description).toContain("残りの24枚は山札に重ねてあります。");
   });
 
-  test("操作に、状態の知らせを、プレイ画面と同じ言葉の見出しで載せること", () => {
-    const operations = openTab("操作");
+  describe("ルールのタブを開いた場合", () => {
+    let rules: HTMLElement;
 
-    const heading = within(operations).getByRole("heading", {
-      name: "組札へ運べない",
+    beforeEach(() => {
+      rules = openTab("ルール");
     });
 
-    expect(heading).toBeTruthy();
+    test("ルールの例の言葉を、本番の判定から求めて添えること", () => {
+      const captions = readShownCaptions(rules);
+
+      expect(captions).toEqual([
+        "・同じ色",
+        "・数違い",
+        "置ける、置けない",
+        "9♠から\n3枚が動く",
+        "8♥から\n2枚が動く",
+        "・奥のK",
+        "・Kでない",
+        "置ける、置けない",
+        "運べる",
+        "運べない",
+        "置ける",
+        "置けない",
+      ]);
+    });
+
+    test("例外と言い足しは、一文の見出しに入れず、見出しの下の文で言うこと", () => {
+      const headings = within(rules)
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent);
+
+      const notes = getSentences(
+        rules,
+        "列のいちばん奥にあるKは空いた列へ動かせません。",
+      ).map((note) => note.tagName);
+
+      expect(headings).toContain("空いた列にはKから置けます。");
+      expect(notes).toEqual(["P"]);
+    });
   });
 
-  test("採点に、安定性60点と速さ40点を載せること", () => {
-    const scoring = openTab("採点");
+  describe("操作のタブを開いた場合", () => {
+    let operations: HTMLElement;
 
-    const headings = within(scoring)
-      .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.textContent);
+    beforeEach(() => {
+      operations = openTab("操作");
+    });
 
-    expect(headings).toEqual(["安定性 60点", "速さ 40点"]);
+    test("メニューに、盤面を戻すと別の問題だけを載せ、リセットを載せないこと", () => {
+      const items = ["盤面を戻す", "別の問題", "リセット"].map(
+        (name) => within(operations).queryByText(name) !== null,
+      );
+
+      expect(items).toEqual([true, true, false]);
+    });
+
+    test("状態の知らせを、プレイ画面と同じ言葉の見出しで載せること", () => {
+      const heading = within(operations).getByRole("heading", {
+        name: "組札へ運べない",
+      });
+
+      expect(heading).toBeTruthy();
+    });
+  });
+
+  describe("採点のタブを開いた場合", () => {
+    let scoring: HTMLElement;
+
+    beforeEach(() => {
+      scoring = openTab("採点");
+    });
+
+    test("安定性60点と速さ40点を載せること", () => {
+      const headings = within(scoring)
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent);
+
+      expect(headings).toEqual(["安定性 60点", "速さ 40点"]);
+    });
+
+    test("安定性が0点になる取り消した手の数を言うこと", () => {
+      const leads = getSentences(scoring, "満点から下がります。").map(
+        (lead) => lead.textContent,
+      );
+
+      expect(leads).toEqual([
+        "1手取り消すごとに満点から下がります。30手取り消すと0点です。",
+      ]);
+    });
   });
 });

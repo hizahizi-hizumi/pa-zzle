@@ -1,4 +1,7 @@
-import { selectSolitairePile } from "@/games/solitaire/puzzle/pile-selection";
+import {
+  type SolitairePile,
+  selectSolitairePile,
+} from "@/games/solitaire/puzzle/pile-selection";
 import { applySolitaireMove } from "@/games/solitaire/puzzle/rules";
 import {
   isSameSolitaireState,
@@ -11,7 +14,7 @@ import {
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
 import {
-  emptyColumnExamples,
+  emptyColumnExample,
   foundationOrderExamples,
   foundationPressExample,
   foundationReturnExamples,
@@ -45,6 +48,54 @@ function listPressResults(example: SolitaireHowToPlayExample): string[] {
     board = next;
     return selection.type;
   });
+}
+
+/** 例の盤面に並べた山。例で押せるのはこの山だけ。 */
+function listLayoutPiles(example: SolitaireHowToPlayExample): SolitairePile[] {
+  return [
+    ...example.layout.topRow.filter((pile) => pile !== null),
+    ...example.layout.columns.map(
+      (columnIndex): SolitairePile => ({ pile: "column", columnIndex }),
+    ),
+  ];
+}
+
+/** 例の盤面に並べた山を本番の押し方でどう押しても届く盤面のうち、いちばん長い列の枚数。 */
+function findLongestReachableColumn(
+  example: SolitaireHowToPlayExample,
+): number {
+  const piles = listLayoutPiles(example);
+  const seen = new Set<string>();
+  const queue: SolitaireState[] = [example.state];
+  let longest = 0;
+  for (let state = queue.shift(); state; state = queue.shift()) {
+    const key = JSON.stringify(state);
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    longest = Math.max(longest, ...state.columns.map(({ length }) => length));
+    for (const source of [null, ...piles]) {
+      const selected =
+        source === null ? null : selectSolitairePile(state, null, source);
+      const selectedSource =
+        selected?.type === "source-selected" ? selected.source : null;
+      if (source !== null && selectedSource === null) {
+        continue;
+      }
+      for (const pile of piles) {
+        const selection = selectSolitairePile(state, selectedSource, pile);
+        const next =
+          selection.type === "move"
+            ? applySolitaireMove(state, selection.move)
+            : null;
+        if (next) {
+          queue.push(next);
+        }
+      }
+    }
+  }
+  return longest;
 }
 
 /** 例が見せる手を打てるかを、本番の判定で求める。 */
@@ -124,7 +175,6 @@ describe("ルールの例の場合", () => {
     (columnIndex) => ({ pile: "column", columnIndex }) as const,
   );
   const verdictPairs = [
-    ["空いた列", emptyColumnExamples],
     ["組札の順", foundationOrderExamples],
     ["組札から列へ置く", foundationReturnExamples],
   ] as const;
@@ -134,8 +184,9 @@ describe("ルールの例の場合", () => {
     [
       "捨て札を山札へ戻して何周もめくる",
       stockRecycleExample,
-      ["move", "move", "move"],
+      ["move", "move", "move", "move"],
     ],
+    ["空いた列へ動かす", emptyColumnExample, ["source-selected", "move"]],
     [
       "動かし方",
       moveOperationExample,
@@ -144,6 +195,49 @@ describe("ルールの例の場合", () => {
     ["選んでいる間に山札を押す", stockWhileSelectedExample, ["move"]],
     ["組札の押し方", foundationPressExample, ["source-selected", "move"]],
   ] as const;
+
+  const touchableExamples = [
+    ["列に重ねる", stackDestinationExample],
+    ["並びの3枚が動く", runAmountExamples[0]],
+    ["並びの2枚が動く", runAmountExamples[1]],
+    ["空いた列", emptyColumnExample],
+    ["組札へ運べる", foundationOrderExamples[0]],
+    ["組札へ運べない", foundationOrderExamples[1]],
+    ["組札から列へ置ける", foundationReturnExamples[0]],
+    ["組札から列へ置けない", foundationReturnExamples[1]],
+    ["山札をめくる", stockDrawExample],
+    ["捨て札を山札へ戻す", stockRecycleExample],
+    ["動かし方", moveOperationExample],
+    ["選んでいる間に山札を押す", stockWhileSelectedExample],
+    ["組札の押し方", foundationPressExample],
+  ] as const;
+
+  test.each(touchableExamples)(
+    "%sの例は、どう押しても列が列に取る高さより長くならないこと",
+    (_, example) => {
+      const longest = findLongestReachableColumn(example);
+
+      expect(longest).toBeLessThanOrEqual(example.columnCardCapacity);
+    },
+  );
+
+  test("空いた列の例は、奥に札のある K の並びだけを空いた列へ動かせること", () => {
+    const results = emptyColumnExample.layout.columns.map(
+      (columnIndex) =>
+        selectSolitairePile(
+          emptyColumnExample.state,
+          { pile: "column", columnIndex },
+          { pile: "column", columnIndex: 3 },
+        ).type,
+    );
+
+    expect(results).toEqual([
+      "invalid",
+      "move",
+      "invalid",
+      "source-deselected",
+    ]);
+  });
 
   test("列に重ねる例の置き元からは、♠8 の列にだけ置けること", () => {
     const results = stackDestinations.map(
@@ -186,7 +280,7 @@ describe("ルールの例の場合", () => {
     },
   );
 
-  test("組札の押し方の例は、♠ の組札を押しても ♥ の組札へ運ばれること", () => {
+  test("組札の押し方の例は、並びを選んで ♠ の組札を押しても、いちばん手前の ♥3 だけが ♥ の組札へ運ばれること", () => {
     const board = foundationPressExample.presses.reduce(
       (current, pile) =>
         pressSolitaireExamplePile(current, pile, foundationPressExample).board,
@@ -199,6 +293,7 @@ describe("ルールの例の場合", () => {
       diamonds: 0,
       clubs: 0,
     });
+    expect(board.state.columns[0]).toHaveLength(1);
   });
 
   test("選んでいる間に山札を押す例は、めくって選ぶのをやめること", () => {
@@ -238,9 +333,9 @@ describe("取り消した手の流れの場合", () => {
     },
   );
 
-  test("どの流れも同じ始まりの盤面から始まること", () => {
-    const starts = retractionFlows.map(({ frames }) => frames[0]!.state);
+  const starts = retractionFlows.map(({ frames }) => frames[0]!.state);
 
+  test("どの流れも同じ始まりの盤面から始まること", () => {
     const sameStarts = starts.map((state) =>
       isSameSolitaireState(state, starts[0]!),
     );
