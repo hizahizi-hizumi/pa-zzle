@@ -124,15 +124,78 @@ export function countFoundationCards(foundations: readonly number[]): number {
   return foundations[0]! + foundations[1]! + foundations[2]! + foundations[3]!;
 }
 
-/** 列の札を1文字ずつにした文字列。文字の順は札の番号の順なので、文字列の大小は札の並びの大小と同じ。 */
+/** 札ごとの1文字（札の番号 + 65 の字）。 */
+const CARD_CHARACTERS = Array.from({ length: 52 }, (_, card) =>
+  String.fromCharCode(card + 65),
+);
+
+/**
+ * 列の札を1文字ずつにした文字列。文字の順は札の番号の順なので、文字列の大小は札の並びの大小と同じ。
+ * 読むモデルと素朴な解き方の網は局面ごとに鍵を作るので、配列を作らずに文字を足していく。
+ */
 export function encodeCards(column: readonly SolitaireCard[]): string {
-  return String.fromCharCode(...column.map((card) => card + 65));
+  let code = "";
+  for (let index = 0; index < column.length; index += 1) {
+    code += CARD_CHARACTERS[column[index]!]!;
+  }
+  return code;
 }
 
-/** 列を並べ替えて同じになる局面を同じとみなす鍵。列の並びと組札で決まる（山札の中身は列と組札から決まる）。 */
+/** 列 `left` が列 `right` より前に並ぶか。札の番号を奥から順に比べ、短い方が先に尽きれば前（`encodeCards` の文字列の大小と同じ）。 */
+function isColumnBefore(
+  left: readonly number[],
+  right: readonly number[],
+): boolean {
+  const length = Math.min(left.length, right.length);
+  for (let index = 0; index < length; index += 1) {
+    if (left[index] !== right[index]) {
+      return left[index]! < right[index]!;
+    }
+  }
+  return left.length < right.length;
+}
+
+/** 鍵の字を並べる場所（52枚・列の区切り6つ・組札4つ）。 */
+const keyCodes = new Uint16Array(52 + 6 + 4);
+
+/** 列の区切りの字。札の字（65〜116）と重ならない。 */
+const COLUMN_SEPARATOR_CODE = 124;
+
+/**
+ * 列を並べ替えて同じになる局面を同じとみなす鍵。列の並びと組札で決まる（山札の中身は列と組札から決まる）。
+ * 列を札の並びの小さい順に並べて札を1字ずつ区切りの字でつなぎ、組札の枚数を1字ずつ足す。
+ * 読むモデルは局面ごとに鍵を作るので、列ごとの文字列を作らずに1つの文字列にする。
+ */
 export function createColumnsKey(
   tab: readonly (readonly number[])[],
   foundations: readonly number[],
 ): string {
-  return `${tab.map(encodeCards).sort().join("|")}/${foundations.join(",")}`;
+  const order: (readonly number[])[] = [];
+  for (const column of tab) {
+    let index = order.length - 1;
+    while (index >= 0 && isColumnBefore(column, order[index]!)) {
+      order[index + 1] = order[index]!;
+      index -= 1;
+    }
+    order[index + 1] = column;
+  }
+  let length = 0;
+  order.forEach((column, columnIndex) => {
+    if (columnIndex > 0) {
+      keyCodes[length] = COLUMN_SEPARATOR_CODE;
+      length += 1;
+    }
+    for (const card of column) {
+      keyCodes[length] = card + 65;
+      length += 1;
+    }
+  });
+  for (let suit = 0; suit < 4; suit += 1) {
+    keyCodes[length] = foundations[suit]! + 65;
+    length += 1;
+  }
+  return String.fromCharCode.apply(
+    null,
+    keyCodes.subarray(0, length) as unknown as number[],
+  );
 }
