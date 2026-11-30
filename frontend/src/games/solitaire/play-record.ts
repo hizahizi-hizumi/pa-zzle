@@ -33,7 +33,7 @@ import {
 } from "@/lib/type-guards";
 
 const SOLITAIRE_GAME_ID = "solitaire";
-const SOLITAIRE_PLAY_RECORD_PAYLOAD_VERSION = 2;
+const SOLITAIRE_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
 type SolitairePlayPerformance = SolitaireSessionResult;
 
