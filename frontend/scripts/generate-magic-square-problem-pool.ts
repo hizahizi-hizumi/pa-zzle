@@ -624,6 +624,7 @@ function formatPool(
   return [
     "{",
     `  "generatorVersion": ${JSON.stringify(MAGIC_SQUARE_GENERATOR_VERSION)},`,
+    `  "difficultyModelVersion": ${JSON.stringify(MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION)},`,
     '  "levels": {',
     ...levelLines,
     "  }",

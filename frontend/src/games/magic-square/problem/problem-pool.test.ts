@@ -1,5 +1,8 @@
 import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
-import { magicSquareLevelBoardSizes } from "@/games/magic-square/difficulty";
+import {
+  MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION,
+  magicSquareLevelBoardSizes,
+} from "@/games/magic-square/difficulty";
 import {
   countMagicSquareSeedEmptyLines,
   summarizeMagicSquareSeed,
@@ -9,16 +12,27 @@ import {
   findMagicSquarePoolProblemFeatures,
   listMagicSquarePoolEntries,
   listMagicSquarePoolProblemIds,
+  _private as problemPoolPrivate,
   restoreMagicSquarePoolEntry,
   toMagicSquarePoolIdentity,
 } from "@/games/magic-square/problem/problem-pool";
 import { createProblemId } from "@/games/problem-id";
+
+const { getMagicSquareProblemPoolDifficultyModelVersion } = problemPoolPrivate;
 
 const levels = difficultyLevels.map(({ id }) => id);
 
 const entries = levels.flatMap((level) =>
   listMagicSquarePoolEntries(level).map((entry) => ({ level, entry })),
 );
+
+describe("問題集", () => {
+  test("今の難易度の判定モデルで分類した問題集であること", () => {
+    const modelVersion = getMagicSquareProblemPoolDifficultyModelVersion();
+
+    expect(modelVersion).toBe(MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION);
+  });
+});
 
 describe("listMagicSquarePoolEntries", () => {
   test("どのレベルにも500問を返すこと", () => {
