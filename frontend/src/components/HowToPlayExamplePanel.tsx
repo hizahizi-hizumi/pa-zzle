@@ -3,6 +3,7 @@ import {
   createContext,
   Fragment,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useId,
@@ -32,7 +33,7 @@ type HowToPlayExamplePanelProps = {
   resettable?: boolean;
   /**
    * 面に敷く地。渡すと、背景差の色の代わりに、面いっぱいにこの地を敷く。本番の盤面が地の上に描かれるゲームが、例の盤面を
-   * 地の箱で囲まずに、面そのものを盤面の地にするときに渡す。
+   * 地の箱で囲まずに、面そのものを盤面の地にするときに渡す。地は `useHowToPlayExamplePanelElement` で面の要素を受け取れる。
    */
   ground?: ReactNode;
 };
@@ -262,6 +263,18 @@ export function useReportHowToPlayExampleChange(): (changed: boolean) => void {
   return (changed) => report?.(exampleId, changed);
 }
 
+const PanelElementContext = createContext<RefObject<HTMLElement | null> | null>(
+  null,
+);
+
+/**
+ * 地（`ground`）として敷いた部品が、敷かれた面の要素を受け取る。地が面の中の例の位置に合わせて描くときに使う。
+ * 面の外では `null`。
+ */
+export function useHowToPlayExamplePanelElement(): RefObject<HTMLElement | null> | null {
+  return useContext(PanelElementContext);
+}
+
 /**
  * 例を並べる、背景差だけの面。面はどこでも置き場所の幅いっぱいにそろえ、図は面の中で中央に置く。
  * 図が面の内側の幅に合わせて大きさを決められるよう、余白の内側をコンテナにする。
@@ -282,6 +295,7 @@ export function HowToPlayExamplePanel({
   >(() => new Set());
   const [resetButtonPosition, setResetButtonPosition] =
     useState<ResetButtonPosition>(initialResetButtonPosition);
+  const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const examplesRef = useRef<HTMLDivElement>(null);
 
@@ -362,6 +376,7 @@ export function HowToPlayExamplePanel({
   const placement = placementClassNames[resetButtonPosition.placement];
   return (
     <div
+      ref={panelRef}
       data-reset-button-placement={
         resettable ? resetButtonPosition.placement : undefined
       }
@@ -383,7 +398,7 @@ export function HowToPlayExamplePanel({
           aria-hidden="true"
           className="absolute inset-0 -z-10 overflow-hidden rounded-lg"
         >
-          {ground}
+          <PanelElementContext value={panelRef}>{ground}</PanelElementContext>
         </div>
       )}
       <div ref={contentRef} className="@container">
