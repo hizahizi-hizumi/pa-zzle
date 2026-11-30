@@ -5,6 +5,7 @@ import {
   SHUTTLE_PARKING_OPENINGS,
 } from "@/games/shuttle-parking/problem/generator";
 import { assertShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
+import { listShuttleParkingCarExitSides } from "@/games/shuttle-parking/puzzle/lot";
 
 const conditions = [
   { size: 8, opening: "adjacent2" },
@@ -36,6 +37,20 @@ describe("generateShuttleParkingCandidate", () => {
             SHUTTLE_PARKING_OPENINGS[condition.opening],
           );
           expect(problem.lot.cars).toHaveLength(SHUTTLE_PARKING_CAR_COUNT);
+        }
+      });
+
+      test("開いた辺ごとに、その辺へ向かう車を1台以上置くこと", () => {
+        for (const problem of candidates) {
+          const usedSides = new Set(
+            problem.lot.cars.flatMap((car) =>
+              listShuttleParkingCarExitSides(problem.lot, car),
+            ),
+          );
+
+          expect([...usedSides].sort()).toEqual(
+            [...problem.lot.openSides].sort(),
+          );
         }
       });
 

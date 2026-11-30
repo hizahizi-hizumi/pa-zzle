@@ -19,7 +19,7 @@ import {
 } from "@/games/shuttle-parking/puzzle/lot";
 
 /**
- * 生成条件（D-03）。車12台、駐車場は 8×8、出口は上だけか上と右、定員は2と3を半々に引く、
+ * 生成条件（D-03）。車12台、駐車場は 8×8、出口は上だけか上と右（開いた辺にはそれへ向かう車を1台以上置く）、定員は2と3を半々に引く、
  * 色は3色を1/3・4色を2/3で引き、どの色も台数をそろえる。待機枠は解ける最小の数（2〜4。範囲の外は捨てる）。レベルでは絞らない。
  */
 export const SHUTTLE_PARKING_CAR_COUNT = 12;
@@ -118,7 +118,10 @@ function listExitable(
   );
 }
 
-/** 置く時点で出口へ出られる車だけを、1台ずつ置く。置けなくなったら `null`。 */
+/**
+ * 置く時点で出口へ出られる車だけを、1台ずつ置く。置けなくなったら `null`。
+ * 開いた辺のどれかへ向かう車が1台も無い盤面も `null`（使われない出口を盤面に描かず、図鑑の「出口」を見た目と合わせる）。
+ */
 function placeCars(
   lot: Omit<ShuttleParkingLot, "cars">,
   candidates: readonly Placement[],
@@ -150,7 +153,15 @@ function placeCars(
     }
     placed.push(pickProblemValue(options, random));
   }
-  return placed;
+  const usesEveryOpenSide = lot.openSides.every((side) =>
+    placed.some((placement) =>
+      listShuttleParkingCarExitSides(
+        { ...lot, cars: [] },
+        { ...placement, color: "a" },
+      ).includes(side),
+    ),
+  );
+  return usesEveryOpenSide ? placed : null;
 }
 
 function assignColors(
