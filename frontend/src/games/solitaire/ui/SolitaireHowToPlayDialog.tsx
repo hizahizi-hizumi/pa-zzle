@@ -153,7 +153,7 @@ const stabilityZeroScoreMoveCount = Math.ceil(
 /** 点ごとの決まり方。安定性は満点から取り消した手1手ごとに引き、速さは基準時間を超えた分だけ下がる（score.ts）。 */
 const scoreLeads = {
   stability: `満点から/1手/取り消すごとに/引きます。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
-  speed: `問題ごとの/基準時間以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
+  speed: `問題ごとの基準時間/以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
 } as const satisfies Record<keyof typeof SOLITAIRE_SCORE_MAXIMUMS, string>;
 
 /** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。操作の名前は括ったまま1つのかたまりで折り返す。 */
@@ -191,7 +191,7 @@ export function SolitaireHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="札を/マークごとに/AからKまで/右上の/組札に/積み上げる/パズルです。/札は/下に並ぶ/7つの列と/左上の/山札に/配ってあります。"
+      description="札を/マークごとに/AからKまで/右上の組札に/積み上げる/パズルです。/札は/下に並ぶ/7つの列と/左上の山札に/配ってあります。"
       goal={<GoalPlayback />}
       onClose={onClose}
       rules={
@@ -232,7 +232,7 @@ export function SolitaireHowToPlayDialog({
           )}
           {renderSingleRule(
             {
-              text: "山札を/押すと/1枚めくれて/右隣の/捨て札に/重なります。",
+              text: "山札を/押すと/1枚めくれて/右隣の捨て札に/重なります。",
             },
             stockDrawExample,
             { kind: "events" },
@@ -314,7 +314,7 @@ export function SolitaireHowToPlayDialog({
           {/* 見出しは、プレイ画面の知らせの言葉にそろえる。 */}
           <HowToPlaySection
             title={SOLITAIRE_STUCK_NOTICE_LABEL}
-            lead={`どう動かしても/組札へ/運べないと/分かると/盤面の下に/この知らせが/出ます。/「${undo}」で/取り消せば/続けられます。`}
+            lead={`どう動かしても/もう/組札へ/運べないと/分かったら/盤面の下に/この知らせが/出ます。/「${undo}」で/何手か/取り消すか/「${restart}」で/配ったときに/戻すと/続けられます。`}
           >
             {/* 知らせの図は押せないので、触れる例の面に置かず、待ったのボタンの図と同じく地の上に置いて見分けられるようにする。 */}
             <li>

@@ -94,7 +94,6 @@ describe("SolitaireHowToPlayDialog", () => {
         "運べない",
         "置ける",
         "置けない",
-        "8♠を選んだ",
       ]);
     });
 

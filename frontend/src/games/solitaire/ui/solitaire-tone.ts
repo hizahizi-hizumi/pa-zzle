@@ -31,8 +31,4 @@ export const solitaireToneClassNames = {
     "bg-[#0f3a22]/12 text-[#0f3a22]/45 dark:bg-white/5 dark:text-white/35",
   emptySlotEdge:
     "shadow-[inset_0_0_0_1px_rgb(15_58_34/0.3)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]",
-  /** 遊び方の例で、選んだ並びのうち動く札を示す帯。押す所の手がかりの破線と同じ無彩の色にし、選んだ札の縁の色と見分ける。 */
-  movingRun: "bg-black/70 dark:bg-white/90",
-  /** 遊び方の例で、列のうち動かない札に重ねる卓の色の覆い。動く札より退かせて、どこから動くかを見分けさせる。 */
-  restingCards: "bg-[#8fbf9f]/65 dark:bg-[#183a29]/65",
 } as const;

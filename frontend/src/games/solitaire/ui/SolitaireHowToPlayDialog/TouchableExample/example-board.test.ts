@@ -135,8 +135,12 @@ describe("getSolitaireExampleHintPile", () => {
   const paths = [
     ["山札の例の最初の姿", pressCase(stockDrawExample, []), stock],
     ["山札の例の山札をめくった後", pressCase(stockDrawExample, [stock]), null],
-    ["捨て札の例の最初の姿", pressCase(wasteTopExample, []), column(0)],
-    ["捨て札の例の列へ置いた後", pressCase(wasteTopExample, [column(0)]), null],
+    ["捨て札の例の最初の姿", pressCase(wasteTopExample, []), waste],
+    [
+      "捨て札の例の列へ置いた後",
+      pressCase(wasteTopExample, [waste, column(0)]),
+      null,
+    ],
     ["動かし方の例の最初の姿", pressCase(moveOperationExample, []), column(0)],
     [
       "動かし方の例の札を選んだ後（選ぶのをやめる所）",
@@ -332,6 +336,11 @@ describe("findExamplePlacedColumn", () => {
   const [returnExample] = foundationReturnExamples;
   const cases = [
     ["置いた", pressCase(returnExample, [column(0)]), 0],
+    [
+      "置いた後に何も選ばずに空いた列を押して弾かれた",
+      pressCase(stackDestinationExample, [column(2), column(0)]),
+      2,
+    ],
     [
       "置いてから元の盤面に戻した",
       pressCase(returnExample, [column(0), column(0), spadeFoundation]),

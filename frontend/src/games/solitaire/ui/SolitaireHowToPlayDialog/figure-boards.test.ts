@@ -187,7 +187,11 @@ describe("ルールの例の場合", () => {
   const pressPaths = [
     ["列に重ねる", stackDestinationExample, ["move"]],
     ["山札をめくる", stockDrawExample, ["move"]],
-    ["捨て札のいちばん上を動かす", wasteTopExample, ["move"]],
+    [
+      "捨て札のいちばん上を動かす",
+      wasteTopExample,
+      ["source-selected", "move"],
+    ],
     [
       "捨て札を山札へ戻して何周もめくる",
       stockRecycleExample,
