@@ -162,11 +162,11 @@ export function FukumenzanHowToPlayDialog({
             leadingZeroRuleExamples,
           )}
           {renderPairRule(
-            "どの桁も/上の数字と/右の桁からの繰り上がりを/足した数の一の位が/答えの数字に/なるように/します。/答えより左の桁へは/繰り上がりません。",
+            "どの桁も/上の数字と/右の桁からの繰り上がりを/足した数の一の位が/答えの数字に/なるように/します。/いちばん左の桁からは/繰り上がりません。",
             sumRuleExamples,
           )}
           {renderSingleRule(
-            "3つの数の足し算では/繰り上がりが/2に/なることも/あります。",
+            "3つの数の足し算では/2繰り上がることも/あります。",
             carryTwoRuleExample,
           )}
           {renderSingleRule(
@@ -179,7 +179,7 @@ export function FukumenzanHowToPlayDialog({
         <>
           <HowToPlaySection title="札の入れ方">
             {renderOperation(
-              "札と/文字を/どちらの順で/押しても/札が/入ります。/札を/文字へ/運んでも/入ります。",
+              "札と文字の/どちらを/先に/押しても/札が/入ります。/札を/文字へ/運んでも/入ります。",
               placeOperationExample,
             )}
             {renderOperation(
@@ -187,7 +187,7 @@ export function FukumenzanHowToPlayDialog({
               replaceOperationExample,
             )}
             {renderOperation(
-              "札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/運んでも/移ります。",
+              "札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/札を/別の文字へ/運んでも/移ります。",
               moveOperationExample,
             )}
             {renderOperation(
@@ -197,17 +197,17 @@ export function FukumenzanHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection title="×の付け方">
             {renderOperation(
-              "「メモ」を/オンに/すると/文字と札を/押して/その文字に/入らないと/思う札に/×を/付けられます。/もう一度/押すと/外れます。",
+              "「メモ」を/オンにして/文字と/札を/押すと/その文字に/入らないと/思う札に/×を/付けられます。/同じ札を/もう一度/押すと/外れます。",
               crossOperationExample,
             )}
             {renderOperation(
-              "×は/付けた文字を/選んでいる間だけ/札に/出ます。/同じ文字を/もう一度/押すか/何もない所を/押すと/選ぶ前に/戻ります。",
+              "×は/文字ごとに/付くので/その文字を/選んでいる間だけ/札に/出ます。/同じ文字を/もう一度/押すか/何もない所を/押すと/選ぶ前に/戻ります。",
               crossShownOperationExample,
             )}
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空の文字に/×を/付けると/右上の点線の丸に/10から/その文字に付けた×の数を/引いた数が/出ます。/ほかの文字に/札が/入っても/この数は/減りません。"
+                text="空の文字に/×を/付けると/文字の右上の点線の丸に/10から/その文字に付けた×の数を/引いた数が/出ます。/ほかの文字に/札が/入っても/この数は/減りません。"
                 arrangement="stacked"
                 resettable={false}
                 ground={panelGround}
@@ -242,7 +242,7 @@ export function FukumenzanHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」を/押すと/最後に/動かした札か/付け外しした×が/元に/戻ります。`}
-              note={`時間は/止まりません。/「${undo}」の回数が/増えます。/「${restart}」を/使うと/それより前の手には/戻れません。`}
+              note={`時間は/止まりません。/「${undo}」の回数が/増えます。/「${restart}」を/選ぶと/それより前の手には/戻れません。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -261,7 +261,7 @@ export function FukumenzanHowToPlayDialog({
           />
           <HowToPlayScoreRow
             measure="操作の回数"
-            text={`「${undo}」と/「${restart}」と/札の入れ直しと/×の付け外しは/何回/しても/点は/下がりません。`}
+            text={`「${undo}」・「${restart}」・/札の入れ直し・×の付け外しは/何回/しても/点は/下がりません。`}
           />
         </HowToPlaySection>
       ))}
