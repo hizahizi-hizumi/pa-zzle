@@ -13,7 +13,9 @@ import {
 import {
   _private,
   applySolitaireMove,
+  findSolitaireColumnRejection,
   findSolitaireTransfer,
+  type SolitaireColumnRejection,
   type SolitaireDestination,
   type SolitaireMove,
   type SolitaireSource,
@@ -66,6 +68,91 @@ function column(columnIndex: number): SolitaireSource & SolitaireDestination {
 
 const waste: SolitaireSource = { pile: "waste" };
 const toFoundation: SolitaireDestination = { pile: "foundation" };
+
+describe("findSolitaireColumnRejection", () => {
+  const foundationSpades: SolitaireSource = {
+    pile: "foundation",
+    suit: "spades",
+  };
+  const cases: readonly (readonly [
+    string,
+    SolitaireColumnRejection | null,
+    SolitaireState,
+    SolitaireSource,
+    number,
+  ])[] = [
+    [
+      "並びのうち数の合う札の色が同じ列へ",
+      "same-color",
+      createState({ columns: ["8S 7H", "8D"] }),
+      column(0),
+      1,
+    ],
+    [
+      "並びの奥の札だけ数が合い、色が同じ列へ",
+      "same-color",
+      createState({ columns: ["8S 7H", "9C"] }),
+      column(0),
+      1,
+    ],
+    [
+      "並びのどの札も数の合わない列へ",
+      "rank",
+      createState({ columns: ["8S 7H", "10D"] }),
+      column(0),
+      1,
+    ],
+    [
+      "組札のいちばん上の札を、数は合うが色が同じ列へ",
+      "same-color",
+      createState({ columns: ["6C"], foundations: { spades: 5 } }),
+      foundationSpades,
+      0,
+    ],
+    [
+      "K の無い並びを空いた列へ",
+      "not-king",
+      createState({ columns: ["3D QS JH"] }),
+      column(0),
+      1,
+    ],
+    [
+      "いちばん奥の K から始まる列を空いた列へ",
+      "bottom-king",
+      createState({ columns: ["KS QH"] }),
+      column(0),
+      1,
+    ],
+    [
+      "置ける列へ",
+      null,
+      createState({ columns: ["8S 7H", "8C"] }),
+      column(0),
+      1,
+    ],
+    ["同じ列へ", null, createState({ columns: ["8S 7H"] }), column(0), 0],
+    [
+      "札の無い置き元から",
+      null,
+      createState({ columns: ["", "9H"] }),
+      column(0),
+      1,
+    ],
+  ];
+
+  test.each(cases)(
+    "%sは %s を返すこと",
+    (_, expected, state, source, columnIndex) => {
+      const rejection = findSolitaireColumnRejection(
+        state,
+        source,
+        columnIndex,
+      );
+
+      expect(rejection).toBe(expected);
+    },
+  );
+});
 
 describe("findSolitaireTransfer", () => {
   const cases: readonly (readonly [
