@@ -19,7 +19,7 @@ export function getFukumenzanScoreCriteria(
         rule: result.speedRule,
         notes: [
           "基準時間は、この問題の文字の種類と、式に書かれた文字の数で決まる。",
-          `${formatOperationName("undo")}・${formatOperationName("restart")}・札の入れ直し・× の数では減点しない。`,
+          `${formatOperationName("undo")}・${formatOperationName("restart")}・札の入れ直し・×の付け外しでは減点しない。`,
         ],
       }),
     ),
