@@ -1,6 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import { useFukumenzanPlay } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import {
+  type FukumenzanSelection,
+  useFukumenzanPlay,
+} from "@/games/fukumenzan/play/use-fukumenzan-play";
 import { createFukumenzanProblemIdentity } from "@/games/fukumenzan/problem/problem";
 import {
   type FukumenzanPooledProblem,
@@ -359,6 +362,7 @@ describe("useFukumenzanPlay", () => {
         .mockReturnValueOnce(findSeedSelecting(otherProblemId));
       act(() => {
         hook.current.placeDigit(0, 9);
+        hook.current.setSelection({ kind: "letter", letter: 1 });
       });
       act(() => {
         hook.current.startNewProblem();
@@ -372,6 +376,10 @@ describe("useFukumenzanPlay", () => {
         problemId: createProblemId(problemIdentity),
         empty: puzzleState.placedDigits.every((digit) => digit === null),
       }).toEqual({ problemId: otherProblemId, empty: true });
+    });
+
+    test("前の問題での選びを外すこと", () => {
+      expect(hook.current.selection).toBeNull();
     });
   });
 });
@@ -401,57 +409,74 @@ describe("seed で問題を選んで始めた場合", () => {
   });
 });
 
-describe("文字を選んだまま、進行中のプレイを開き直した場合", () => {
-  let hook: HookResult;
+describe("選んだまま、進行中のプレイを開き直した場合", () => {
+  const cases: [string, FukumenzanSelection][] = [
+    ["文字", { kind: "letter", letter: 2 }],
+    ["列の札", { kind: "card", digit: 3 }],
+  ];
 
-  beforeEach(() => {
-    const saved = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    );
-    act(() => {
-      saved.result.current.placeDigit(0, 9);
-      saved.result.current.setSelection({ kind: "letter", letter: 2 });
+  describe.each(cases)("選んでいたのが%sなら", (_, chosen) => {
+    let hook: HookResult;
+
+    beforeEach(() => {
+      const saved = renderHook(() =>
+        useFukumenzanPlay("1", pooled, undefined, problemId),
+      );
+      act(() => {
+        saved.result.current.placeDigit(0, 9);
+        saved.result.current.setSelection(chosen);
+      });
+      saved.unmount();
+      hook = renderHook(() =>
+        useFukumenzanPlay("1", pooled, undefined, problemId),
+      ).result;
     });
-    saved.unmount();
-    hook = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    ).result;
-  });
 
-  test("入れた札と、選んでいた文字を戻すこと", () => {
-    const { puzzleState, selection } = hook.current;
+    test("入れた札と、選んでいたものを戻すこと", () => {
+      const { puzzleState, selection } = hook.current;
 
-    expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
-      placed: 9,
-      selection: { kind: "letter", letter: 2 },
+      expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
+        placed: 9,
+        selection: chosen,
+      });
     });
   });
 });
 
 describe("保存した選びが今の問題の文字と札に当てはまらない場合", () => {
-  test.each([
+  const cases: [string, unknown][] = [
     ["選びを持たない", undefined],
     ["式に無い文字", { kind: "letter", letter: 5 }],
     ["札に無い数字", { kind: "card", digit: 10 }],
-  ])("%sなら、入れた札を戻し、何も選ばずに開き直すこと", (_, stored) => {
-    const saved = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    );
-    act(() => {
-      saved.result.current.placeDigit(0, 9);
-    });
-    saved.unmount();
-    const key = "pa-zzle.active-play.v1.fukumenzan";
-    const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
-    storedPlay.state.selection = stored;
-    window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
-    const { puzzleState, selection } = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    ).result.current;
+  ];
 
-    expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
-      placed: 9,
-      selection: null,
+  describe.each(cases)("%sなら", (_, stored) => {
+    let hook: HookResult;
+
+    beforeEach(() => {
+      const saved = renderHook(() =>
+        useFukumenzanPlay("1", pooled, undefined, problemId),
+      );
+      act(() => {
+        saved.result.current.placeDigit(0, 9);
+      });
+      saved.unmount();
+      const key = "pa-zzle.active-play.v1.fukumenzan";
+      const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
+      storedPlay.state.selection = stored;
+      window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
+      hook = renderHook(() =>
+        useFukumenzanPlay("1", pooled, undefined, problemId),
+      ).result;
+    });
+
+    test("入れた札を戻し、何も選ばずに開き直すこと", () => {
+      const { puzzleState, selection } = hook.current;
+
+      expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
+        placed: 9,
+        selection: null,
+      });
     });
   });
 });

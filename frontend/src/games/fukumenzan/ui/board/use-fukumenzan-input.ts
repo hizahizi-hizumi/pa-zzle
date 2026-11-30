@@ -9,9 +9,10 @@ import {
 
 import { useTouchTap } from "@/components/touch-tap";
 import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
-import type {
-  FukumenzanDigit,
-  FukumenzanPuzzleState,
+import {
+  type FukumenzanDigit,
+  type FukumenzanPuzzleState,
+  fukumenzanDigits,
 } from "@/games/fukumenzan/puzzle/state";
 
 /** 運んでいる札。`x`・`y` は運んでいる札を描く中心の、画面上の位置。 */
@@ -90,6 +91,52 @@ function findDropTarget(
     : null;
 }
 
+/** 選びを読み、札を入れる・戻す・× を付け外しする手。札を押したときと、キーボードの操作とで共用する。 */
+type SelectionActions = {
+  selection: FukumenzanSelection;
+  notesMode: boolean;
+  puzzleState: FukumenzanPuzzleState;
+  setSelection: (selection: FukumenzanSelection) => void;
+  onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
+  onReturnDigit: (letter: number) => void;
+  onToggleCross: (letter: number, digit: FukumenzanDigit) => void;
+};
+
+/** 列の札を押す。文字を選んでいればその文字に入れ（メモがオンなら × を付け外しし）、選んでいなければ札を選ぶ。 */
+function pressCard(actions: SelectionActions, digit: FukumenzanDigit) {
+  const { selection, notesMode, setSelection } = actions;
+  if (selection?.kind === "letter") {
+    if (notesMode) {
+      actions.onToggleCross(selection.letter, digit);
+      return;
+    }
+    actions.onPlaceDigit(selection.letter, digit);
+    setSelection(null);
+    return;
+  }
+  setSelection(
+    selection?.kind === "card" && selection.digit === digit
+      ? null
+      : { kind: "card", digit },
+  );
+}
+
+/** 選んだ文字に札が入っていれば、その札を列へ戻す。列の空いた所を押したときと、Backspace・Delete で使う。 */
+function returnSelectedDigit({
+  selection,
+  puzzleState,
+  setSelection,
+  onReturnDigit,
+}: SelectionActions) {
+  if (
+    selection?.kind === "letter" &&
+    puzzleState.placedDigits[selection.letter] !== null
+  ) {
+    onReturnDigit(selection.letter);
+  }
+  setSelection(null);
+}
+
 type FukumenzanInputOptions = {
   puzzleState: FukumenzanPuzzleState;
   interactionDisabled: boolean;
@@ -109,19 +156,22 @@ type FukumenzanInputOptions = {
    */
   dropScopeRef?: RefObject<HTMLElement | null>;
   /**
-   * 押すと選びを外す範囲。渡すと、この外（プレイ画面の見出しやメニュー）を押しても選びを保ち、メニューから遊び方を
-   * 開いて戻っても続けて札を押せる。渡さなければ、式と札の列とメモの切り替えの外のどこを押しても外す。
+   * 押すと選びを外す範囲。渡すと、この中で式と札の列とメモの切り替えの外を押したときだけ外し、この外（プレイ画面の見出しや
+   * メニュー）を押しても選びを保つ。渡さなければ、式と札の列とメモの切り替えの外のどこを押しても外す。
    */
   releaseAreaRef?: RefObject<HTMLElement | null>;
   /**
-   * キーボードで受ける範囲。渡すと、この中かページ全体に向いたキーを受ける。数字キーは札を押したのと同じに扱い、
-   * Backspace・Delete は選んだ文字の札を列へ戻し、Escape は選びを外す。メニューやダイアログでのキーは受けない。
+   * キーボードで受ける範囲。渡すと、この中かページ全体に向いたキーを、盤面を触れる間だけ受ける。数字キーは列の札を押したのと
+   * 同じに扱い（ほかの文字に入っていて列に無い札の数字は受けない）、Backspace・Delete は選んだ文字の札を列へ戻して選びを外し、
+   * Escape は選びを外す。メニューやダイアログでのキー、修飾キー付きのキー、押し続けて繰り返したキーは受けない。
+   * 渡さなければキーボードでは受けない。
    */
   keyboardAreaRef?: RefObject<HTMLElement | null>;
 };
 
 /**
- * 式の文字・列の札・列の空いた所への、押す操作と札を運ぶ操作。選んでいる間に式と札の列とメモの切り替えの外を押すと、選びを外す。
+ * 式の文字・列の札・列の空いた所への、押す操作と札を運ぶ操作と、キーボードの操作。選んでいる間に式と札の列とメモの切り替えの外を
+ * 押すと、選びを外す（`releaseAreaRef` を渡したときは、その範囲の中で押したときだけ）。
  * 押す操作は、隣の札を続けて素早く押しても押した札で受けるよう `useTouchTap` で受ける。
  * 札は押したまま動かすと運べる。運んだ後に同じ押し方から届く click は捨てる。
  */
@@ -146,7 +196,8 @@ export function useFukumenzanInput({
   const shownSelection = interactionDisabled ? null : selection;
   const selecting = selection !== null;
 
-  // 式と札の列の外（例では、その例の式と札の列の外）を押したら、選びを外す。
+  // 式と札の列とメモの切り替えの外（例では、その例の式と札の列の外）を押したら、選びを外す。`releaseAreaRef` を
+  // 渡したときは、その範囲の外を押しても外さない。
   useEffect(() => {
     if (!selecting) {
       return;
@@ -298,66 +349,42 @@ export function useFukumenzanInput({
     );
   }
 
-  function pressCard(digit: FukumenzanDigit) {
-    if (selection?.kind === "letter") {
-      if (notesMode) {
-        onToggleCross(selection.letter, digit);
-        return;
-      }
-      onPlaceDigit(selection.letter, digit);
-      setSelection(null);
-      return;
-    }
-    setSelection(
-      selection?.kind === "card" && selection.digit === digit
-        ? null
-        : { kind: "card", digit },
-    );
-  }
+  const actions: SelectionActions = {
+    selection,
+    notesMode,
+    puzzleState,
+    setSelection,
+    onPlaceDigit,
+    onReturnDigit,
+    onToggleCross,
+  };
 
   function getCardHandlers(digit: FukumenzanDigit): FukumenzanInputHandlers {
-    return getHandlers(() => pressCard(digit), { digit, fromLetter: null });
-  }
-
-  /** 選んだ文字に札が入っていれば、その札を列へ戻す。列の空いた所を押したときと、Backspace・Delete で使う。 */
-  function returnSelectedDigit() {
-    if (
-      selection?.kind === "letter" &&
-      puzzleState.placedDigits[selection.letter] !== null
-    ) {
-      onReturnDigit(selection.letter);
-    }
-    setSelection(null);
+    return getHandlers(() => pressCard(actions, digit), {
+      digit,
+      fromLetter: null,
+    });
   }
 
   /** 列の空いた所。札の入った文字を選んでいれば、その札を列へ戻す。 */
   function getEmptySlotHandlers(): FukumenzanInputHandlers {
-    return getHandlers(returnSelectedDigit, null);
+    return getHandlers(() => returnSelectedDigit(actions), null);
   }
 
-  const keyHandlerRef = useRef<(event: KeyboardEvent) => void>(() => {});
-  keyHandlerRef.current = (event) => {
-    if (interactionDisabled) return;
-    if (/^[0-9]$/.test(event.key)) {
-      const digit = Number(event.key) as FukumenzanDigit;
-      // 列に無い札（ほかの文字に入っている札）は押せないので、キーでも押さなかったことにする。
-      if (puzzleState.placedDigits.includes(digit)) return;
-      event.preventDefault();
-      pressCard(digit);
-      return;
-    }
-    if (event.key === "Backspace" || event.key === "Delete") {
-      event.preventDefault();
-      returnSelectedDigit();
-      return;
-    }
-    if (event.key === "Escape") {
-      setSelection(null);
-    }
-  };
-
+  // キーは盤面のどこにフォーカスがあっても効かせる。クリックでボタンへフォーカスが移らないブラウザや、開いた直後のように
+  // フォーカスが body にある場合も受けるため、window で受ける。
   useEffect(() => {
-    if (keyboardAreaRef === undefined) return;
+    if (keyboardAreaRef === undefined || interactionDisabled) return;
+    const keyActions: SelectionActions = {
+      selection,
+      notesMode,
+      puzzleState,
+      setSelection,
+      onPlaceDigit,
+      onReturnDigit,
+      onToggleCross,
+    };
+
     function handleKeyDown(event: KeyboardEvent) {
       // メニューやダイアログはプレイ画面の外へ描かれる。そこでのキーは盤面へ流さない。
       const { target } = event;
@@ -375,11 +402,38 @@ export function useFukumenzanInput({
       ) {
         return;
       }
-      keyHandlerRef.current(event);
+
+      if (event.key === "Escape") {
+        setSelection(null);
+        return;
+      }
+      if (event.key === "Backspace" || event.key === "Delete") {
+        event.preventDefault();
+        returnSelectedDigit(keyActions);
+        return;
+      }
+      const digit = fukumenzanDigits.find((value) => `${value}` === event.key);
+      // 列に無い札（ほかの文字に入っている札）は押せないので、キーでも押さなかったことにする。
+      if (digit === undefined || puzzleState.placedDigits.includes(digit)) {
+        return;
+      }
+      event.preventDefault();
+      pressCard(keyActions, digit);
     }
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keyboardAreaRef]);
+  }, [
+    keyboardAreaRef,
+    interactionDisabled,
+    selection,
+    notesMode,
+    puzzleState,
+    setSelection,
+    onPlaceDigit,
+    onReturnDigit,
+    onToggleCross,
+  ]);
 
   return {
     selection: shownSelection,
