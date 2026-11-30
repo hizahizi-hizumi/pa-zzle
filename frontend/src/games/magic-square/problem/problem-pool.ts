@@ -48,6 +48,7 @@ export type MagicSquarePooledProblem = MagicSquareIdentifiedProblem & {
 
 type MagicSquareProblemPool = {
   generatorVersion: typeof MAGIC_SQUARE_GENERATOR_VERSION;
+  difficultyModelVersion: string;
   levels: Record<MagicSquareDifficulty, readonly MagicSquareProblemPoolEntry[]>;
 };
 
@@ -160,3 +161,9 @@ export const magicSquareProblemFeatureAxes = [
 
 export type MagicSquareProblemFeatureAxisId =
   (typeof magicSquareProblemFeatureAxes)[number]["id"];
+
+function getMagicSquareProblemPoolDifficultyModelVersion(): string {
+  return problemPool.difficultyModelVersion;
+}
+
+export const _private = { getMagicSquareProblemPoolDifficultyModelVersion };
