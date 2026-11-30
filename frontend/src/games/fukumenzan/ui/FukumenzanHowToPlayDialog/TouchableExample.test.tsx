@@ -369,7 +369,7 @@ describe("TouchableExample", () => {
       ]).toEqual([6, "一の位は 8+9+8=25 で2繰り上がる", "1 の札"]);
     });
 
-    test("F に 1 を入れると、十の位が合うと言い、本番のクリアの演出と音を出すこと", () => {
+    test("F に 1 を入れると、十の位が合って解けたと言い、本番のクリアの演出と音を出すこと", () => {
       pressCard("1 の札");
       fireEvent.click(getLetter("F"));
 
@@ -377,7 +377,14 @@ describe("TouchableExample", () => {
         readVerdict(),
         animate.mock.calls.length > 0,
         vi.mocked(playLayeredSound).mock.calls.length,
-      ]).toEqual(["十の位は 1+8+8+2=19 で合う", true, 1]);
+      ]).toEqual(["十の位は 1+8+8+2=19 で合い、解けた", true, 1]);
+    });
+
+    test("F に違う札を入れても、その十の位の足し算と合わないことを言うこと", () => {
+      pressCard("2 の札");
+      fireEvent.click(getLetter("F"));
+
+      expect(readVerdict()).toBe("十の位は 2+8+8+2=20 で合わない");
     });
   });
 
@@ -435,6 +442,25 @@ describe("TouchableExample", () => {
         document.querySelectorAll("[data-how-to-play-press-hint]").length,
         readHintTarget(),
       ]).toEqual([1, "D に 6"]);
+    });
+
+    test("8 を落とし先の D の上まで運ぶと、D の輪郭が示すので手がかりを重ねないこと", () => {
+      const card = getCardRow().getByRole("button", { name: "8 の札" });
+      document.elementFromPoint = vi.fn(() => getLetter("D に 6"));
+      fireEvent.pointerDown(card, {
+        ...touch,
+        pointerId: 1,
+        clientX: 100,
+        clientY: 500,
+      });
+      fireEvent.pointerMove(card, {
+        ...touch,
+        pointerId: 1,
+        clientX: 100,
+        clientY: 200,
+      });
+
+      expect(readHintTarget()).toBeNull();
     });
 
     test("8 を D に入れると、前の 6 が札の並びへ戻ること", () => {
@@ -545,6 +571,19 @@ describe("TouchableExample", () => {
         getCardRow().queryByRole("button", { name: "5 の札（×）" }),
         getEquation().queryAllByRole("button", { name: "U に 5" }).length,
       ]).toEqual([true, null, 0]);
+    });
+
+    test("メモがオンなら、5 の札を先に押すと U に手がかりを移し、U を押すと × が付くこと", () => {
+      fireEvent.click(getNotesToggle());
+      pressCard("5 の札");
+      const hinted = readHintTarget();
+      fireEvent.click(getLetter("U"));
+
+      expect([
+        hinted,
+        getCardRow().queryByRole("button", { name: "5 の札（×）" }) !== null,
+        readHintTarget(),
+      ]).toEqual(["U", true, "5 の札（×）"]);
     });
 
     test("メモがオフなら、U を押してから 5 の札を押すと × を付けずに入ること", () => {

@@ -44,6 +44,7 @@ import {
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
   createExamplePuzzleState,
+  describeCarrySum,
   describeOtherRuleMark,
   describeRuleReason,
   type FukumenzanExampleInput,
@@ -79,9 +80,16 @@ const verdictLabels = {
   sum: { allowed: "合う", disallowed: "合わない" },
 } as const satisfies Record<FukumenzanExampleVerdict, HowToPlayVerdictLabels>;
 
-/** 文字の手がかり。枠は文字のマスの縁に引き、右上の肩の × の数の丸と、マスの中の札の面にかけない。 */
+/**
+ * 文字の手がかり。枠はマスの外に、マスと同じ角の丸い形で引き、マスの角から少し外へ出る × の数の丸と、マスの中の札の面と、
+ * 選んだ文字の輪郭にかけない。
+ */
 const letterHint = (
-  <HowToPlayPressHint frame="edge" outline="square" pointer="inside-corner" />
+  <HowToPlayPressHint
+    frame="outside"
+    outline="rounded"
+    pointer="inside-corner"
+  />
 );
 
 /** メモの切り替えの手がかり。枠はボタンの内側に引き、指はアイコンと名前を避けて角に置く。 */
@@ -94,7 +102,7 @@ function renderCardHint(pointer: HowToPlayPressHintPointer) {
 
 /**
  * 札の手がかりの指。空いた場所は中央に置く。× を描いた札は、角へ伸びる × の線を避けて下の縁に置く。
- * ほかの札は、数字を避けて角に置く。
+ * ほかの札は、札いっぱいの数字に触れないよう、角に半分を外へ出して置く。
  */
 function getCardHintPointer(
   puzzleState: FukumenzanPuzzleState,
@@ -107,7 +115,7 @@ function getCardHintPointer(
   return selection?.kind === "letter" &&
     puzzleState.crossedDigits[selection.letter]?.includes(digit)
     ? "bottom-edge"
-    : "inside-corner";
+    : "outside-corner";
 }
 
 /** 例の下の言葉。判定のある例は判定とわけを、判定の無い例は打ち終えた手で起きたことを出す。 */
@@ -124,6 +132,14 @@ function renderCaption(
         labels={verdictLabels[example.verdict]}
         reason={describeOtherRuleMark(example.verdict, puzzleState, problem)}
         ruleReason={describeRuleReason(example.verdict, puzzleState, problem)}
+      />
+    );
+  }
+  if (example.carrySum) {
+    const sum = describeCarrySum(puzzleState, problem);
+    return (
+      <HowToPlayCaptionLayers
+        layers={[{ id: "sum", shown: sum !== undefined, content: sum }]}
       />
     );
   }
@@ -151,7 +167,8 @@ type TouchableExampleProps = {
  * 札の入った文字を押してから別の文字を押すと札が移り、空いた場所を押すと札が列へ戻る。メモの切り替えを置いた例では、
  * オンの間に文字と札を押すと × を付け外しする。札の列は、例の手に要る札と戻りうる札だけを見せる。
  * 先頭の0と計算違いの知らせは本番と同じ関数で出し直す。足し算が成り立つと本番のクリア演出を返し、それからは受け付けない。
- * 押す所の手がかりは、触る前の姿から例の手を順に打っていく途中でだけ付ける。判定の無い例は、打ち終えた手で起きたことを下に出す。
+ * 押す所の手がかりは、触る前の姿から例の手を順に打っていく途中でだけ付ける。判定の無い例は、打ち終えた手で起きたことか、
+ * 今の盤面の桁の足し算を下に出す。
  * 音は本番と同じフックで鳴らす。
  * 盤面が触る前と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
  */
@@ -267,7 +284,10 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               getLetterHandlers={input.getLetterHandlers}
               onClearAnimationComplete={completeClearAnimation}
               hint={
-                hint?.kind === "letter"
+                // 運んだ札が落とし先の文字に重なっている間は、文字の輪郭が落とし先を示すので、手がかりを重ねない。
+                hint?.kind === "letter" &&
+                input.drag?.overLetter !==
+                  getExampleLetterIndex(problem, hint.letter)
                   ? {
                       letter: getExampleLetterIndex(problem, hint.letter),
                       content: letterHint,

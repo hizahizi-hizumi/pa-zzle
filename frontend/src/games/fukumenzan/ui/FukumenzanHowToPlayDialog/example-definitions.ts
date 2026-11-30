@@ -59,6 +59,8 @@ export type FukumenzanHowToPlayExample = {
   verdict?: FukumenzanExampleVerdict;
   /** 判定の代わりに例の下に出す、手を打ち終えた数ごとの起きたこと。`null` の所では何も出さない。 */
   outcomes?: readonly (string | null)[];
+  /** 判定の代わりに、どの手を打っても今の盤面の桁の足し算を例の下に出す（`describeCarrySum`）。 */
+  carrySum?: boolean;
 };
 
 const highCards = [5, 6, 7, 8, 9] as const satisfies FukumenzanDigit[];
@@ -134,12 +136,14 @@ export const leadingZeroRuleExamples = [
 
 /**
  * 足し算のルールの、一の位と十の位が合う形と、十の位が合わない形。合う形は 198 + 882 の下2桁で、R に 7 を入れる手を示す。
- * R の 9 が元の所へ戻るので、札に 9 を入れる。できない形は、その手を打った後の形で、札の並びを描かない。
+ * R の 9 が元の所へ戻るので、札に 9 を入れる。空いた M に入れる札 1 も見せ、なぜ M に入れられないかで迷わせない
+ * （M に 1 を入れると解ける）。M を最初から埋めると、合う形は解けた盤面になり触れなくなる。
+ * できない形は、その手を打った後の形で、札の並びを描かない。
  */
 export const sumRuleExamples = [
   {
     placed: { D: 8, E: 2, U: 0, R: 9 },
-    shownDigits: [0, 2, 7, 8, 9],
+    shownDigits: [0, 1, 2, 7, 8, 9],
     moves: [{ gesture: "tap-or-drag", from: card(7), to: letter("R") }],
     verdict: "sum",
   },
@@ -151,13 +155,16 @@ export const sumRuleExamples = [
   },
 ] as const satisfies readonly FukumenzanHowToPlayExample[];
 
-/** 3つの数の足し算で、一の位の和 25 から十の位へ2繰り上がる。F に 1 を入れると十の位が 1 + 8 + 8 + 2 = 19 で合い、解ける。 */
+/**
+ * 3つの数の足し算で、一の位の和 25 から十の位へ2繰り上がる。F に 1 を入れると十の位が 1 + 8 + 8 + 2 = 19 で合い、解ける。
+ * 違う札を入れても、その十の位の足し算を例の下に出す。
+ */
 export const carryTwoRuleExample: FukumenzanHowToPlayExample = {
   problem: carryTwoProblem,
   placed: { J: 8, A: 9, N: 5 },
   shownDigits: [1, 2, 5, 8, 9],
   moves: [{ gesture: "tap-or-drag", from: card(1), to: letter("F") }],
-  outcomes: ["一の位は 8+9+8=25 で2繰り上がる", "十の位は 1+8+8+2=19 で合う"],
+  carrySum: true,
 };
 
 /** 十の位は合わないが一の位の U が空いていて線が出ない形。U に 0 を入れると一の位から続けて埋まり、十の位に線が出る。 */

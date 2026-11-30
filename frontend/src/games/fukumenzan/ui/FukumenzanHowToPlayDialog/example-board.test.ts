@@ -12,6 +12,7 @@ import {
 import type { FukumenzanSelection } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
   createExamplePuzzleState,
+  describeCarrySum,
   describeOtherRuleMark,
   describeRuleReason,
   type FukumenzanExampleInput,
@@ -325,6 +326,16 @@ describe("findExampleHint", () => {
       ]);
     });
 
+    test("メモがオンのまま 5 を先に選ぶと U を示すこと", () => {
+      expect(
+        findExampleHint(
+          crossOperationExample,
+          initial,
+          idle(selectCard(5), true),
+        ),
+      ).toEqual({ kind: "letter", letter: "U" });
+    });
+
     test("メモがオフのまま U を選んでも、札でなくメモの切り替えを示すこと", () => {
       expect(
         findExampleHint(crossOperationExample, initial, idle(selectLetter(U))),
@@ -535,6 +546,34 @@ describe("線の例", () => {
         placeFukumenzanDigit(initial, U, 0),
       ),
     ).toEqual([1]);
+  });
+});
+
+describe("describeCarrySum", () => {
+  const initial = createExamplePuzzleState(carryTwoRuleExample);
+  const F = getExampleLetterIndex(carryTwoProblem, "F");
+  const J = getExampleLetterIndex(carryTwoProblem, "J");
+
+  test.each([
+    ["触る前", initial, "一の位は 8+9+8=25 で2繰り上がる"],
+    [
+      "F に 1",
+      placeFukumenzanDigit(initial, F, 1),
+      "十の位は 1+8+8+2=19 で合い、解けた",
+    ],
+    [
+      "F に 2",
+      placeFukumenzanDigit(initial, F, 2),
+      "十の位は 2+8+8+2=20 で合わない",
+    ],
+  ] as const)("%s の盤面では、その桁の足し算を言うこと", (_, state, text) => {
+    expect(describeCarrySum(state, carryTwoProblem)).toBe(text);
+  });
+
+  test("一の位が空けば何も言わないこと", () => {
+    expect(
+      describeCarrySum(returnFukumenzanDigit(initial, J), carryTwoProblem),
+    ).toBeUndefined();
   });
 });
 
