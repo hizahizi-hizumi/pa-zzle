@@ -42,6 +42,7 @@ import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/Go
 import { PanelGround } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/PanelGround";
 import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
+import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -57,6 +58,7 @@ type FukumenzanHowToPlayDialogProps = {
 const game = { name: FUKUMENZAN_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
+const { notes } = FUKUMENZAN_INPUT_LABELS;
 
 /** 基準時間に、数字を仮に置いて確かめる時間が加わるレベル。 */
 const splitLevels = difficultyLevels
@@ -119,11 +121,11 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `札と×を/全部外して/「メモ」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
+    text: `札と×を/全部外して/「${notes}」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの別の問題に/替えます。/「メモ」は/オフで/始まります。",
+    text: `同じレベルの別の問題に/替えます。/「${notes}」は/オフで/始まります。`,
   },
 ];
 
@@ -194,7 +196,7 @@ export function FukumenzanHowToPlayDialog({
               replaceOperationExample,
             )}
             {renderOperation(
-              "「メモ」が/オフなら/札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/札を/別の文字へ/運ぶと/「メモ」が/オンでも/移ります。",
+              `「${notes}」が/オフなら/札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/札を/別の文字へ/運ぶと/「${notes}」が/オンでも/移ります。`,
               moveOperationExample,
             )}
             {renderOperation(
@@ -204,7 +206,7 @@ export function FukumenzanHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection title="×の付け方">
             {renderOperation(
-              "「メモ」を/オンにして/文字と/札を/押すと/その文字に/入らないと/思う札に/×を/付けられます。/同じ札を/もう一度/押すと/外れます。",
+              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入らないと/思う札に/×を/付けられます。/同じ札を/もう一度/押すと/外れます。`,
               crossOperationExample,
             )}
             {renderOperation(
@@ -232,7 +234,7 @@ export function FukumenzanHowToPlayDialog({
               />
             </li>
             {renderOperation(
-              "「メモ」が/オフなら/×を/付けた札も/文字に/入ります。",
+              `「${notes}」が/オフなら/×を/付けた札も/文字に/入ります。`,
               crossedCardPlaceOperationExample,
             )}
           </HowToPlaySection>
