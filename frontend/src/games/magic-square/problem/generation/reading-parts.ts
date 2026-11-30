@@ -135,7 +135,7 @@ function describeOptions(options: MagicSquareReadOverrides): string {
 
 function listIndexCombinations(count: number, size: number): number[][] {
   const combinations: number[][] = [];
-  const grow = (start: number, chosen: number[]) => {
+  function grow(start: number, chosen: number[]) {
     if (chosen.length === size) {
       combinations.push(chosen);
       return;
@@ -143,7 +143,7 @@ function listIndexCombinations(count: number, size: number): number[][] {
     for (let index = start; index < count; index += 1) {
       grow(index + 1, [...chosen, index]);
     }
-  };
+  }
   grow(0, []);
   return combinations;
 }

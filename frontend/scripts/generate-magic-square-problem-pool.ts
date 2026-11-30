@@ -98,25 +98,29 @@ type LevelPlan = {
   conditions: readonly MagicSquareCandidateConditions[];
 };
 
-const addBack = (
+function addBack(
   size: MagicSquareBoardSize,
   maxTier: number,
   count: number,
-): MagicSquareCandidateConditions => ({
-  size,
-  maxTier,
-  finish: { kind: "add-back", count },
-});
+): MagicSquareCandidateConditions {
+  return {
+    size,
+    maxTier,
+    finish: { kind: "add-back", count },
+  };
+}
 
-const polish = (
+function polish(
   size: MagicSquareBoardSize,
   maxTier: number,
   target: "4" | "5",
-): MagicSquareCandidateConditions => ({
-  size,
-  maxTier,
-  finish: { kind: "polish", target },
-});
+): MagicSquareCandidateConditions {
+  return {
+    size,
+    maxTier,
+    finish: { kind: "polish", target },
+  };
+}
 
 /**
  * レベルごとの盤面の内訳と、巡回する生成条件。2つの盤面を許すレベルは半分ずつ。生成条件は、難易度の調査でそのレベルに
@@ -361,8 +365,9 @@ class CandidateCache {
 
 type Job = { conditions: MagicSquareCandidateConditions; index: number };
 
-const jobIdOf = ({ conditions, index }: Job) =>
-  formatMagicSquareCandidateId(conditions, index);
+function jobIdOf({ conditions, index }: Job) {
+  return formatMagicSquareCandidateId(conditions, index);
+}
 
 /**
  * 磨く候補は1つ 0.2〜0.5 秒かかるので子プロセスで作る。戻す候補は数ミリ秒で、子プロセスを立ち上げる時間
@@ -476,13 +481,17 @@ async function assemblePool(
     const nextIndex = new Map(conditionIds.map((id) => [id, 0]));
     const counts = new Map<MagicSquareBoardSize, number>();
     let pointer = 0;
-    const isActive = (conditions: MagicSquareCandidateConditions) =>
-      (counts.get(conditions.size) ?? 0) < (quota.get(conditions.size) ?? 0);
-    const activeIds = () =>
-      plan.conditions
+    function isActive(conditions: MagicSquareCandidateConditions) {
+      return (
+        (counts.get(conditions.size) ?? 0) < (quota.get(conditions.size) ?? 0)
+      );
+    }
+    function activeIds() {
+      return plan.conditions
         .filter(isActive)
         .map(formatMagicSquareCandidateConditions)
         .join(",");
+    }
     while (plan.conditions.some(isActive)) {
       // 今の巡回で次に調べる候補を先読みする。
       const lookahead: Job[] = [];
@@ -640,8 +649,11 @@ function quantiles(values: readonly number[]): string {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  const at = (ratio: number) =>
-    sorted[Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))]!;
+  function at(ratio: number) {
+    return sorted[
+      Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
+    ]!;
+  }
   return `${at(0.1)} / ${at(0.5)} / ${at(0.9)}`;
 }
 
@@ -650,11 +662,12 @@ function formatSeconds(milliseconds: readonly number[]): string {
     return "-";
   }
   const sorted = [...milliseconds].sort((left, right) => left - right);
-  const at = (ratio: number) =>
-    (
+  function at(ratio: number) {
+    return (
       sorted[Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))]! /
       1000
     ).toFixed(2);
+  }
   return `${at(0.5)} / ${at(0.95)}`;
 }
 
@@ -741,8 +754,9 @@ function printStatistics(
       if (problems.length === 0) {
         continue;
       }
-      const values = (read: (problem: AcceptedProblem) => number) =>
-        quantiles(problems.map(read));
+      function values(read: (problem: AcceptedProblem) => number) {
+        return quantiles(problems.map(read));
+      }
       console.log(
         `| ${level} | ${size} | ${problems.length} | ${values(({ record }) => record.givens.filter((value) => value === 0).length)} | ${values(({ record }) => record.givens.filter(Boolean).length)} | ${values(({ reading }) => reading.firstSweeps)} | ${values(({ reading }) => reading.tier2SweepsMax)} | ${values(({ reading }) => reading.tier3PlaceCount)} | ${values(({ reading }) => reading.stuckPlaceCount)} | ${values(({ reading }) => reading.reworkedPlaceCount)} | ${values(({ reading }) => reading.stuckSweepTotal)} |`,
       );
@@ -966,6 +980,18 @@ function verifyPoolRules(
   return problems;
 }
 
+/** 問題集から1問を選んで復元する時間の平均（ms）。難易度を順に替えて 1,000 回選んで測る。 */
+function measureSelectionMs(): number {
+  const started = performance.now();
+  for (let index = 0; index < 1000; index += 1) {
+    selectMagicSquareProblemForDifficulty(
+      difficultyLevels[index % 5]!.id,
+      `timing-${index}`,
+    );
+  }
+  return (performance.now() - started) / 1000;
+}
+
 async function verifyPool(): Promise<void> {
   const jobCount = readPositiveInteger("jobs", defaultJobCount);
   const startedAt = performance.now();
@@ -992,16 +1018,7 @@ async function verifyPool(): Promise<void> {
     console.error(problem);
   }
   const json = readFileSync(defaultOutputPath);
-  const selectionMs = (() => {
-    const started = performance.now();
-    for (let index = 0; index < 1000; index += 1) {
-      selectMagicSquareProblemForDifficulty(
-        difficultyLevels[index % 5]!.id,
-        `timing-${index}`,
-      );
-    }
-    return (performance.now() - started) / 1000;
-  })();
+  const selectionMs = measureSelectionMs();
   console.log(
     [
       `${verifications.length} 問を確かめた（子プロセス ${jobCount}、壁時計 ${((performance.now() - startedAt) / 1000).toFixed(0)} 秒、1問 p50 / p95 ${formatSeconds(verifications.map(({ milliseconds }) => milliseconds))} 秒）`,

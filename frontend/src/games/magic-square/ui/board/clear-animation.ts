@@ -46,12 +46,25 @@ type ClearStage = {
 };
 
 const clearStages: readonly ClearStage[] = [
-  { layer: "first", getSweepPosition: (_, column) => column, lineKind: "row" },
-  { layer: "second", getSweepPosition: (row) => row, lineKind: "column" },
   {
     layer: "first",
-    getSweepPosition: (row, column, size) =>
-      row === column || row + column === size - 1 ? row : null,
+    getSweepPosition(_, column) {
+      return column;
+    },
+    lineKind: "row",
+  },
+  {
+    layer: "second",
+    getSweepPosition(row) {
+      return row;
+    },
+    lineKind: "column",
+  },
+  {
+    layer: "first",
+    getSweepPosition(row, column, size) {
+      return row === column || row + column === size - 1 ? row : null;
+    },
     lineKind: "diagonal",
   },
 ];

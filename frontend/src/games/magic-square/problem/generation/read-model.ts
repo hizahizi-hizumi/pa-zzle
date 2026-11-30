@@ -294,7 +294,7 @@ function enumerateLine(
   const orderedSupport: number[] = Array(emptyCount).fill(0);
   const chosen: number[] = Array(emptyCount).fill(0);
   let nodes = 0;
-  const search = (index: number, remaining: number, used: ValueMask) => {
+  function search(index: number, remaining: number, used: ValueMask) {
     nodes += 1;
     if (nodes > cap) {
       throw new ReadCapReached();
@@ -344,7 +344,7 @@ function enumerateLine(
       chosen[index] = value;
       search(index + 1, left, uniteMasks(used, maskOfValue(value)));
     }
-  };
+  }
   search(0, rest, 0);
   order.forEach((index, position) => {
     support[index] = orderedSupport[position]!;
@@ -438,7 +438,7 @@ function enumerateEquations(
   let required = fullMask(maxValue);
   let count = 0;
   let nodes = 0;
-  const search = (position: number, used: ValueMask) => {
+  function search(position: number, used: ValueMask) {
     nodes += 1;
     if (nodes > cap) {
       throw new ReadCapReached();
@@ -503,7 +503,7 @@ function enumerateEquations(
         search(position + 1, uniteMasks(used, maskOfValue(value)));
       }
     }
-  };
+  }
   search(0, 0);
   return { support, required: count ? required : 0, setCount: sets.size };
 }
@@ -598,7 +598,7 @@ function listConnectedSubsets(
   size: number,
 ): number[][] {
   const found = new Map<string, number[]>();
-  const grow = (current: number[]) => {
+  function grow(current: number[]) {
     if (current.length === size) {
       const sorted = [...current].sort((left, right) => left - right);
       found.set(sorted.join(","), sorted);
@@ -616,7 +616,7 @@ function listConnectedSubsets(
         grow([...current, next]);
       }
     }
-  };
+  }
   for (const member of members) {
     grow([member]);
   }
@@ -645,14 +645,14 @@ function listChainUnits(
     ({ empties }) => empties.length === 2,
   );
   const parent = pairs.map((_, index) => index);
-  const find = (index: number): number => {
+  function find(index: number): number {
     let current = index;
     while (parent[current] !== current) {
       parent[current] = parent[parent[current]!]!;
       current = parent[current]!;
     }
     return current;
-  };
+  }
   for (let left = 0; left < pairs.length; left += 1) {
     for (let right = left + 1; right < pairs.length; right += 1) {
       if (sharesCell(pairs[left]!.empties, pairs[right]!.empties)) {
@@ -724,11 +724,11 @@ function extendUnit(
   steps: number,
 ): number {
   const original = new Set(cells);
-  const accepts = (
+  function accepts(
     state: LineState,
     base: ReadonlySet<number>,
     allowPair: boolean,
-  ): boolean => {
+  ): boolean {
     const { lineIndex, empties } = state;
     if (
       used.has(lineIndex) ||
@@ -745,14 +745,14 @@ function extendUnit(
       return allowPair && !empties.some((cell) => original.has(cell));
     }
     return true;
-  };
-  const add = (state: LineState) => {
+  }
+  function add(state: LineState) {
     used.add(state.lineIndex);
     equations.push(lineEquation(state));
     for (const cell of state.empties) {
       cells.add(cell);
     }
-  };
+  }
   let added = 0;
   if (steps === 0) {
     let grew = true;
@@ -995,7 +995,7 @@ export function readMagicSquare(
   let cappedReads = 0;
 
   /** メモの上限: 候補が上限より多いマスは書けないので、全部の数に戻る。 */
-  const filterMemo = (masks: ValueMask[], empties: readonly number[]) => {
+  function filterMemo(masks: ValueMask[], empties: readonly number[]) {
     const limit = options.memoMax;
     if (limit === null) {
       return masks;
@@ -1008,10 +1008,10 @@ export function readMagicSquare(
       }
     }
     return filtered;
-  };
+  }
 
   /** 列の上下限: 空き e の列の各マスは、残り − 残っている数の大きい e−1 個の和以上、残り − 小さい e−1 個の和以下。 */
-  const applyBounds = (masks: ValueMask[], tier: number) => {
+  function applyBounds(masks: ValueMask[], tier: number) {
     if (!options.bounds || tier < options.boundsTier) {
       return;
     }
@@ -1033,14 +1033,14 @@ export function readMagicSquare(
         masks[cell] = intersectMasks(masks[cell]!, mask);
       }
     }
-  };
+  }
 
   /** メモの上下限: 空き3以上の列の各マスを、ほかのマスのメモの最大の和・最小の和から絞る。 */
-  const applyMemoRange = (
+  function applyMemoRange(
     masks: ValueMask[],
     source: readonly ValueMask[],
     tier: number,
-  ) => {
+  ) {
     if (!options.mrange || tier < options.mrange) {
       return;
     }
@@ -1072,34 +1072,39 @@ export function readMagicSquare(
         );
       }
     }
-  };
+  }
 
   /** 組が1通りの空き2の列か。メモではなく、残っている数だけで見る。 */
-  const isPairShortcut = (unit: ReadUnit): boolean =>
-    enumerateLine(
-      [unused, unused],
-      unit.equations[0]!.sum,
-      maxValue,
-      options.enumCap,
-    ).setCount === 1;
+  function isPairShortcut(unit: ReadUnit): boolean {
+    return (
+      enumerateLine(
+        [unused, unused],
+        unit.equations[0]!.sum,
+        maxValue,
+        options.enumCap,
+      ).setCount === 1
+    );
+  }
 
-  const sameCandidates = (
+  function sameCandidates(
     left: readonly ValueMask[],
     right: readonly ValueMask[],
     empties: readonly number[],
-  ) => empties.every((cell) => left[cell] === right[cell]);
+  ) {
+    return empties.every((cell) => left[cell] === right[cell]);
+  }
 
   /**
    * 段 `tier` 以下の単位を、置けるか動かなくなるまで巡ごとに読む。`plain` なら、組が少ない単位を低い段で読む近道を読まない。
    */
-  const runTier = (
+  function runTier(
     tier: number,
     start: readonly ValueMask[],
     units: readonly ReadUnit[],
     empties: readonly number[],
     maxSweeps: number,
     plain: boolean,
-  ): TierRun => {
+  ): TierRun {
     let current = [...start];
     let sweeps = 0;
     let lockChanged = false;
@@ -1275,15 +1280,16 @@ export function readMagicSquare(
       }
       let pendingChanged = false;
       if (lockNextEphemeral) {
-        const keyOf = (
+        function keyOf(
           list: readonly { inside: ReadonlySet<number>; required: ValueMask }[],
-        ) =>
-          new Set(
+        ) {
+          return new Set(
             list.map(
               ({ inside, required }) =>
                 `${[...inside].sort((left, right) => left - right).join(",")}|${required}`,
             ),
           );
+        }
         const before = keyOf(pending);
         pending = lockLater.splice(0);
         const after = keyOf(pending);
@@ -1329,19 +1335,19 @@ export function readMagicSquare(
         };
       }
     }
-  };
+  }
 
   /**
    * 段 `tier` を読む。近道を持つ読み方は、まず近道なしで読み、置けなければ近道も使う。近道で初めて置けた所は、使った単位の段
    * （`tier` + 1）と数え、その所の巡は、段 `tier` + 1 を近道なしで読んだときの巡を超えない（近道は読みを軽くするだけで、深くしない）。
    */
-  const tryTier = (
+  function tryTier(
     tier: number,
     start: readonly ValueMask[],
     units: readonly ReadUnit[],
     empties: readonly number[],
     maxSweeps = 0,
-  ): { tier: number; run: TierRun } => {
+  ): { tier: number; run: TierRun } {
     if (!hasShortcut(options) || tier >= 3) {
       return {
         tier,
@@ -1367,7 +1373,7 @@ export function readMagicSquare(
       };
     }
     return { tier: tier + 1, run: shortcutRun };
-  };
+  }
 
   try {
     for (;;) {
