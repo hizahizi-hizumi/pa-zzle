@@ -77,6 +77,7 @@ afterEach(() => {
   cleanup();
   progressOverride.value = null;
   vi.mocked(createProblemSeed).mockReset();
+  window.sessionStorage.clear();
 });
 
 type HookResult = ReturnType<typeof useSolitairePlay>;
@@ -364,6 +365,41 @@ describe("useSolitairePlay", () => {
           ),
           moveCount: 0,
         });
+      });
+    });
+  });
+
+  describe("置けない所を押した後に、再読み込みで同じ問題へ戻った場合", () => {
+    const problemId = createProblemId(pooled.identity);
+    let before: HookResult;
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      const first = renderHook(() =>
+        useSolitairePlay("1", pooled, undefined, problemId),
+      );
+      selectPiles(first.result, [
+        { pile: "stock" },
+        { pile: "waste" },
+        anyFoundation,
+        column(2),
+        column(3),
+      ]);
+      before = first.result.current;
+      first.unmount();
+      ({ result } = renderHook(() =>
+        useSolitairePlay("1", pooled, undefined, problemId),
+      ));
+    });
+
+    test("盤面と選んだ置き元を引き継ぎ、直前の操作の知らせは引き継がないこと", () => {
+      const { state, moveCount, selectedSource, operation } = result.current;
+
+      expect({ state, moveCount, selectedSource, operation }).toEqual({
+        state: before.state,
+        moveCount: before.moveCount,
+        selectedSource: column(2),
+        operation: null,
       });
     });
   });
