@@ -6,6 +6,7 @@ import {
 } from "@/games/magic-square/play/use-magic-square-play";
 import { restoreMagicSquarePoolEntry } from "@/games/magic-square/problem/problem-pool";
 import { selectMagicSquareProblemForDifficulty } from "@/games/magic-square/problem-selection";
+import { MAGIC_SQUARE_MEMO_CAPACITY } from "@/games/magic-square/puzzle/rules";
 import { calculateMagicSquareSpeedScoreRule } from "@/games/magic-square/score";
 import {
   createMagicSquareSession,
@@ -228,6 +229,28 @@ describe("useMagicSquarePlay", () => {
           result.current.inputMode,
           result.current.board.cells[0],
         ]).toEqual(["value", 9]);
+      });
+
+      test("1マスに書ける数まで書いたマスに新しい数を押すと、そのマスの不成立の知らせを返し、メモを変えないこと", () => {
+        const otherValues = [7, 11, 13, 14].slice(
+          0,
+          MAGIC_SQUARE_MEMO_CAPACITY - 1,
+        );
+        for (const value of otherValues) {
+          act(() => result.current.enterValue(value));
+        }
+        const fullMemo = result.current.board.memos[0];
+        act(() => result.current.enterValue(8));
+
+        expect([
+          fullMemo?.length,
+          result.current.operation,
+          result.current.board.memos[0],
+        ]).toMatchObject([
+          MAGIC_SQUARE_MEMO_CAPACITY,
+          { type: "rejected", cellIndex: 0, value: 8 },
+          fullMemo,
+        ]);
       });
     });
 
