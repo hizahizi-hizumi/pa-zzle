@@ -40,6 +40,7 @@ import { FukumenzanDraggedCard } from "@/games/fukumenzan/ui/board/FukumenzanDra
 import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard";
 import {
   type FukumenzanSelection,
+  fukumenzanSelectionKeeperAttributes,
   useFukumenzanInput,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
@@ -315,6 +316,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
             <div
               className="grid grid-cols-2 *:col-start-2"
               style={{ width: getExampleEquationStyle(problem).width }}
+              {...fukumenzanSelectionKeeperAttributes}
             >
               <PlayActionButton
                 icon={<Pencil />}

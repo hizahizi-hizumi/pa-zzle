@@ -61,6 +61,15 @@ const TOUCH_DRAG_LIFT_PX = 56;
 
 const LETTER_ATTRIBUTE = "data-fukumenzan-letter";
 const CARD_ROW_ATTRIBUTE = "data-fukumenzan-card-row";
+const SELECTION_KEEPER_ATTRIBUTE = "data-fukumenzan-keeps-selection";
+
+/**
+ * 押しても選びを外さない所。メモの切り替えに付け、選んだ文字のまま切り替えて、続けて押した札をその文字に入れるか
+ * × にするかを選べるようにする。
+ */
+export const fukumenzanSelectionKeeperAttributes = {
+  [SELECTION_KEEPER_ATTRIBUTE]: "",
+} as const;
 
 export const fukumenzanDropTargetAttributes = {
   letter(letter: number) {
@@ -106,7 +115,7 @@ type FukumenzanInputOptions = {
 };
 
 /**
- * 式の文字・列の札・列の空いた所への、押す操作と札を運ぶ操作。選んでいる間に式と札の列の外を押すと、選びを外す。
+ * 式の文字・列の札・列の空いた所への、押す操作と札を運ぶ操作。選んでいる間に式と札の列とメモの切り替えの外を押すと、選びを外す。
  * 押す操作は、隣の札を続けて素早く押しても押した札で受けるよう `useTouchTap` で受ける。
  * 札は押したまま動かすと運べる。運んだ後に同じ押し方から届く click は捨てる。
  */
@@ -150,7 +159,7 @@ export function useFukumenzanInput({
       const pressed =
         event.target instanceof Element
           ? event.target.closest(
-              `[${LETTER_ATTRIBUTE}], [${CARD_ROW_ATTRIBUTE}]`,
+              `[${LETTER_ATTRIBUTE}], [${CARD_ROW_ATTRIBUTE}], [${SELECTION_KEEPER_ATTRIBUTE}]`,
             )
           : null;
       const scope = dropScopeRef?.current ?? null;
