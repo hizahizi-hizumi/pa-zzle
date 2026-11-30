@@ -150,12 +150,12 @@ export const replaceOperationExample: MagicSquareHowToPlayExample = {
 
 /**
  * 空いたマスを選び、メモに切り替えて数を書き、同じ数をもう一度押して消してから、数を置く入れ方に戻す。
- * 鉛筆のボタンは、本番と同じく待ったの後ろに置く。メモが4つ書いてあるマスに5つ目を押したときだけ、例の下にわけを出す。
+ * 鉛筆のボタンは、本番と同じく待ったの前に置く。メモが4つ書いてあるマスに5つ目を押したときだけ、例の下にわけを出す。
  */
 export const memoOperationExample: MagicSquareHowToPlayExample = {
   boards: [onFirstRow("+14 +4 . .")],
   arrangement: "stacked",
-  controls: ["undo", "memo"],
+  controls: ["memo", "undo"],
   hints: [
     cellAt(0, [0, 2]),
     { kind: "memo" },

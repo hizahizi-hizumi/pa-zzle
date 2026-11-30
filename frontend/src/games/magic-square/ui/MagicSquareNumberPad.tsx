@@ -32,7 +32,7 @@ type MagicSquareNumberPadProps = {
   memoInput?: boolean;
   interactionDisabled: boolean;
   onEnterValue: (value: number) => void;
-  /** 最後の数のすぐ後ろの枠から順に置く操作。 */
+  /** 最後の数の後ろに空く枠へ、右端に寄せて順に置く操作。 */
   trailingActions?: readonly ReactNode[];
   rejection?: MagicSquareValueRejection | null;
   /** チュートリアルだけが渡す。渡さなければ本番と同じに描く。 */
@@ -196,9 +196,10 @@ export function MagicSquareNumberPad({
       })}
       {trailingActions.length > 0 && (
         // 待ったの丸いボタンは 48px で、狭い画面では1枠の幅より大きい。最後の数の後ろの空いた枠をまとめて取り、
-        // 操作ごとに1枠の幅か 48px の大きい方を割り当てて、丸い形を保つ。
+        // 操作ごとに1枠の幅か 48px の大きい方を割り当てて、丸い形を保つ。右端へ寄せ、最後の数との間に空いた枠を残して、
+        // 数の札と押し間違えないようにする。
         <div
-          className="flex items-center gap-1"
+          className="flex items-center justify-end gap-1"
           style={{ gridColumn: `span ${trailingSlotCount}` }}
         >
           {trailingActions.map((action, slot) => (
