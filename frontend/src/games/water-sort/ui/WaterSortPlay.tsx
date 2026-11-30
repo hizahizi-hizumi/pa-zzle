@@ -21,7 +21,6 @@ import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-s
 import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
 import { WaterSortTutorial } from "@/games/water-sort/ui/WaterSortTutorial";
-import { cn } from "@/lib/utils";
 
 type WaterSortPlayProps = GamePlayScreenProps<
   WaterSortDifficulty,
@@ -74,7 +73,7 @@ export function WaterSortPlay({
       progress={progress}
       result={result}
       title={WATER_SORT_DISPLAY_NAME}
-      background={<WaterSortGround />}
+      background={<WaterSortGround bottom="cabinet" />}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },
@@ -112,7 +111,7 @@ export function WaterSortPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 sm:px-6">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-6">
         <WaterSortBoard
           state={state}
           sourceBottleIndex={sourceBottleIndex}

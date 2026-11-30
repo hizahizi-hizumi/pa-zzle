@@ -12,6 +12,7 @@ import {
   getBottleRowGap,
   getBottleRowWidth,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
+import { FigureGround } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/FigureGround";
 import { cn } from "@/lib/utils";
 
 type HowToPlayBoardProps = {
@@ -38,7 +39,7 @@ function ignoreBottleSelection() {}
  * ボトルの間は、本番のプレイ画面と同じ、ボトルの幅に対する比にする。
  * 注ぐボトルは注ぎ先の口の上へ移って傾き、注ぎ先の上へボトルの幅の約2倍まで届く。
  * ゴールの盤面は、その高さを盤面の上に取り、一文に重ならないようにする。
- * 例は、動きの無いときに上が空かないよう、選んだボトルの持ち上げ（本番の盤面と同じ 14px）だけを盤面の上に取り、面の上の余白をその上の余白にする。
+ * 例は、動きの無いときに上が空かないよう、選んだ試験管の持ち上げ（本番の盤面と同じ量）だけを盤面の上に取り、面の上の余白をその上の余白にする。
  * 注ぐ間の傾いたボトルは面の上へはみ出して描き、遊び方の送る領域が帯の下で切る。周りの並びは動かさない。
  */
 export function HowToPlayBoard({
@@ -75,6 +76,7 @@ export function HowToPlayBoard({
         } as CSSProperties
       }
     >
+      <FigureGround />
       <WaterSortBoard
         state={bottles}
         sourceBottleIndex={sourceBottleIndex}
@@ -84,6 +86,8 @@ export function HowToPlayBoard({
         onClearAnimationComplete={onClearAnimationComplete}
         layout="single-row"
         spacing="howToPlay"
+        stand="none"
+        clearFinaleSkippableByTouch={false}
       />
       {hintedBottleIndex === null ? null : (
         <span
