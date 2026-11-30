@@ -13,7 +13,7 @@ async function flushFrames(milliseconds: number) {
 }
 
 function isMarkedAsEntered(square: HTMLElement): boolean {
-  return square.hasAttribute("data-zukan-play-entry-dive");
+  return square.hasAttribute("data-zukan-play-entry-emerge");
 }
 
 function stubRect(element: Element, rect: Partial<DOMRect>) {

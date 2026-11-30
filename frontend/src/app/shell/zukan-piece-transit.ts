@@ -4,7 +4,10 @@ import {
   getZukanPiecePath,
   ZUKAN_PIECE_VIEW_BOX,
 } from "@/features/zukan/ui/zukan-piece-shape";
-import { getZukanSolvedPiecePath } from "@/features/zukan/ui/zukan-play-piece";
+import {
+  findZukanPlayPiecePath,
+  getZukanSolvedPiecePath,
+} from "@/features/zukan/ui/zukan-play-piece";
 import { alignZukanResultPieceToFront } from "@/features/zukan/ui/zukan-result-piece-pose";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import type { ScreenTransitionCarrier } from "@/lib/screen-transition";
@@ -474,9 +477,18 @@ async function landPieceInFrame(): Promise<void> {
 /** 次のプレイへ進む前に、結果のピースを、真下の「問題選択」のアイコンへ降ろしてしまう。 */
 async function stowPiece(): Promise<void> {
   const collection = document.querySelector(RESULT_COLLECTION_SELECTOR);
-  const piece = collection === null ? null : await liftAlignedResultPiece();
-  if (collection === null || piece === null) return;
+  const style = document.documentElement.style;
+  if (collection === null) {
+    style.setProperty("--screen-piece-entering", "0");
+    clearScreenPiece();
+    return;
+  }
   const target = collection.querySelector(":scope > svg") ?? collection;
+  // 次に解く画面は、結果のピースをしまった所から、ピースになって出てくる。形は、次の画面になってから `shapeEmergingPlayPiece` が渡し直す。
+  style.setProperty("--screen-piece-entering", "1");
+  pointScreenPieceAt(target, getZukanSolvedPiecePath(undefined));
+  const piece = await liftAlignedResultPiece();
+  if (piece === null) return;
   const { left, top, width, height } = target.getBoundingClientRect();
   const dx = left + width / 2 - piece.centerX;
   const dy = top + height / 2 - piece.centerY;
@@ -505,18 +517,23 @@ function pieceMask(piecePath: string): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-/**
- * 結果が開いたら、解き終えた画面を、結果のピースの形と位置へ絞る動き（screen-transitions.css の `settle`）に、
- * ピースの形・位置・大きさを渡す。
- */
-function pointSettleAtResultPiece(): void {
-  const emblem = document.querySelector<HTMLElement>(RESULT_EMBLEM_SELECTOR);
-  const style = document.documentElement.style;
-  if (emblem === null) {
-    style.removeProperty("--screen-piece-mask");
-    return;
+const SCREEN_PIECE_PROPERTIES = [
+  "--screen-piece-mask",
+  "--screen-piece-dx",
+  "--screen-piece-dy",
+  "--screen-piece-scale",
+] as const;
+
+function clearScreenPiece(): void {
+  for (const property of SCREEN_PIECE_PROPERTIES) {
+    document.documentElement.style.removeProperty(property);
   }
-  const { left, top, width, height } = emblem.getBoundingClientRect();
+}
+
+/** ピースの形になった画面（screen-transitions.css の `settle`・`enter-piece`・`open`）に、ピースの形と、その画面が収まる先・出てくる元の位置・大きさを渡す。 */
+function pointScreenPieceAt(piece: Element, piecePath: string): void {
+  const style = document.documentElement.style;
+  const { left, top, width, height } = piece.getBoundingClientRect();
   style.setProperty(
     "--screen-piece-dx",
     `${left + width / 2 - window.innerWidth / 2}px`,
@@ -525,18 +542,26 @@ function pointSettleAtResultPiece(): void {
     "--screen-piece-dy",
     `${top + height / 2 - window.innerHeight / 2}px`,
   );
-  // ピースになった画面は、短い辺を1辺とする。それを、結果に添えたピースの大きさまで小さくする。
+  // ピースの形になった画面は、短い辺を1辺とする。それを、渡されたピースの大きさまで小さくする。
   style.setProperty(
     "--screen-piece-scale",
     String(width / Math.min(window.innerWidth, window.innerHeight)),
   );
-  style.setProperty(
-    "--screen-piece-mask",
-    pieceMask(
-      getZukanSolvedPiecePath(
-        emblem.querySelector<SVGElement>(RESULT_PIECE_SELECTOR)?.dataset
-          .sheetProblemId,
-      ),
+  style.setProperty("--screen-piece-mask", pieceMask(piecePath));
+}
+
+/** 結果が開いたら、解き終えた画面を、結果のピースの形と位置へ絞る。結果にピースが無ければ、前に渡した形と位置を残さない。 */
+function pointSettleAtResultPiece(): void {
+  const emblem = document.querySelector<HTMLElement>(RESULT_EMBLEM_SELECTOR);
+  if (emblem === null) {
+    clearScreenPiece();
+    return;
+  }
+  pointScreenPieceAt(
+    emblem,
+    getZukanSolvedPiecePath(
+      emblem.querySelector<SVGElement>(RESULT_PIECE_SELECTOR)?.dataset
+        .sheetProblemId,
     ),
   );
 }
@@ -575,39 +600,41 @@ export const zukanPieceHomeCarrier: ScreenTransitionCarrier = {
   skip: skipCarrying,
 };
 
-/** 結果から次のプレイへ進む行き来。結果のピースを「問題選択」へしまってから進む。 */
+/** 次に解く画面になるピースを、その問題のピースの形にする。解き終えたときに結果へ添えるピースと同じ形になる。 */
+function shapeEmergingPlayPiece(): void {
+  const style = document.documentElement.style;
+  if (style.getPropertyValue("--screen-piece-entering") !== "1") return;
+  const problemId = window.location.pathname.split("/").at(-1);
+  style.setProperty(
+    "--screen-piece-mask",
+    pieceMask(getZukanSolvedPiecePath(problemId)),
+  );
+}
+
+/** 結果から次のプレイへ進む行き来。結果のピースを「問題選択」へしまい、そこから次に解く画面がピースになって広がる。 */
 export const zukanPieceStowCarrier: ScreenTransitionCarrier = {
   before: stowPiece,
+  after: shapeEmergingPlayPiece,
   skip: skipCarrying,
 };
 
-const PLAY_ENTRY_PIECE_SELECTOR = "[data-zukan-play-entry-dive]";
-/** ピースへ寄り切ったときに、ピースが画面を覆う余裕。画面の長い辺に対する比。 */
-const PIECE_DIVE_COVER = 1.3;
+const PLAY_ENTRY_PIECE_SELECTOR = "[data-zukan-play-entry-emerge]";
 
 /**
- * ゲームのホームからプレイへ入る行き来。台紙の入るピースへ寄っていき、ピースが画面を覆った所でプレイになる動き（screen-transitions.css の `enter-piece`）に、
- * ピースの位置と、寄り切る倍率を渡す。
- * 入るピースの印が無ければ、動かさずに入る。
+ * ゲームのホームからプレイへ入る行き来。台紙の入るピースが解く画面になって広がる。
+ * 入るピースの印か、覚えた輪郭が無ければ、動かさずに入る。
  */
 export const zukanPieceEnterCarrier: ScreenTransitionCarrier = {
   before() {
     const piece = document.querySelector(PLAY_ENTRY_PIECE_SELECTOR);
+    const piecePath = findZukanPlayPiecePath();
     const style = document.documentElement.style;
-    if (piece === null) {
+    if (piece === null || piecePath === null) {
       style.setProperty("--screen-piece-entering", "0");
+      clearScreenPiece();
       return;
     }
-    const { left, top, width, height } = piece.getBoundingClientRect();
     style.setProperty("--screen-piece-entering", "1");
-    style.setProperty("--screen-piece-x", `${left + width / 2}px`);
-    style.setProperty("--screen-piece-y", `${top + height / 2}px`);
-    style.setProperty(
-      "--screen-piece-zoom",
-      String(
-        (Math.max(window.innerWidth, window.innerHeight) * PIECE_DIVE_COVER) /
-          width,
-      ),
-    );
+    pointScreenPieceAt(piece, piecePath);
   },
 };

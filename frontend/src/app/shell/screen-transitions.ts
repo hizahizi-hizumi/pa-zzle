@@ -13,10 +13,9 @@ import "@/app/shell/screen-transitions.css";
 const FRAME_SELECTOR = "[data-screen-frame]";
 const CONTENT_SELECTOR = "[data-screen-content]";
 
-// 開く動きは遷移元の額から、収まる動きは遷移先の額へ動かすので、額の位置を測る時機が種類で違う。
+// 寄る動きは遷移元の額から、収まる動きは遷移先の額へ動かすので、額の位置を測る時機が種類で違う。
 const MEASURES_FRAME_BEFORE: ReadonlySet<ScreenTransitionKind> = new Set([
   "enter-game",
-  "open",
 ]);
 // 遷移元の画面を手前に置いたまま額を閉じる種類。運ぶものが遷移元の表示の上を横切らないよう、運ばない表示は額が動く前に引く。
 // 額を開く種類は、遷移先の画面が遷移元を覆っていくので、引くのを待たずに動き出す。

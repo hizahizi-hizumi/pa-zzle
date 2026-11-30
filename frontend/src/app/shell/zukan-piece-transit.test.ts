@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  zukanPieceEnterCarrier,
   zukanPieceReturnCarrier,
   zukanPieceSettleCarrier,
   zukanPieceStowCarrier,
 } from "@/app/shell/zukan-piece-transit";
+import { rememberZukanPlayPiece } from "@/features/zukan/ui/zukan-play-piece";
 import { registerZukanResultPieceFrontAligner } from "@/features/zukan/ui/zukan-result-piece-pose";
 
 const RESULT_HTML = `
@@ -66,10 +68,90 @@ describe("zukanPieceSettleCarrier", () => {
         "--screen-piece-mask",
         'url("data:,")',
       );
+      document.documentElement.style.setProperty("--screen-piece-scale", "0.1");
     });
 
-    test("前の結果で渡したピースの形を残さないこと", () => {
+    test("前に渡したピースの形を残さないこと", () => {
       zukanPieceSettleCarrier.after?.();
+      const mask = document.documentElement.style.getPropertyValue(
+        "--screen-piece-mask",
+      );
+
+      expect(mask).toBe("");
+    });
+
+    test("前に渡したピースの大きさを残さないこと", () => {
+      zukanPieceSettleCarrier.after?.();
+      const scale = document.documentElement.style.getPropertyValue(
+        "--screen-piece-scale",
+      );
+
+      expect(scale).toBe("");
+    });
+  });
+});
+
+describe("zukanPieceEnterCarrier", () => {
+  describe("台紙に入るピースの印がある場合", () => {
+    beforeEach(() => {
+      document.body.innerHTML =
+        '<button data-zukan-play-entry-emerge=""></button>';
+      const piece = document.querySelector("button") as HTMLElement;
+      piece.getBoundingClientRect = () => new DOMRect(100, 200, 40, 40);
+      vi.stubGlobal("innerWidth", 400);
+      vi.stubGlobal("innerHeight", 800);
+      rememberZukanPlayPiece("problem-1", "M0,0 Z");
+    });
+
+    test("画面になって広がるピースの形を渡すこと", () => {
+      zukanPieceEnterCarrier.before?.();
+      const mask = document.documentElement.style.getPropertyValue(
+        "--screen-piece-mask",
+      );
+
+      expect(mask.startsWith('url("data:image/svg+xml,')).toBe(true);
+    });
+
+    test("持ち上がる元として、台紙のピースの位置と大きさを渡すこと", () => {
+      zukanPieceEnterCarrier.before?.();
+      const style = document.documentElement.style;
+
+      expect([
+        style.getPropertyValue("--screen-piece-dx"),
+        style.getPropertyValue("--screen-piece-dy"),
+        style.getPropertyValue("--screen-piece-scale"),
+      ]).toEqual(["-80px", "-180px", "0.1"]);
+    });
+
+    test("入る動きを見せること", () => {
+      zukanPieceEnterCarrier.before?.();
+      const entering = document.documentElement.style.getPropertyValue(
+        "--screen-piece-entering",
+      );
+
+      expect(entering).toBe("1");
+    });
+  });
+
+  describe("台紙に入るピースの印が無い場合", () => {
+    beforeEach(() => {
+      document.documentElement.style.setProperty(
+        "--screen-piece-mask",
+        'url("data:,")',
+      );
+    });
+
+    test("動かさずに入ること", () => {
+      zukanPieceEnterCarrier.before?.();
+      const entering = document.documentElement.style.getPropertyValue(
+        "--screen-piece-entering",
+      );
+
+      expect(entering).toBe("0");
+    });
+
+    test("前に渡したピースの形を残さないこと", () => {
+      zukanPieceEnterCarrier.before?.();
       const mask = document.documentElement.style.getPropertyValue(
         "--screen-piece-mask",
       );
@@ -281,5 +363,46 @@ describe("zukanPieceStowCarrier", () => {
     expect(keyframes?.at(-1)?.transform).toBe(
       "translate(110px, 210px) scale(0.3)",
     );
+  });
+
+  test("次に解く画面がピースになって出てくる元として、「問題選択」のアイコンの位置と大きさを渡すこと", async () => {
+    vi.stubGlobal("innerWidth", 400);
+    vi.stubGlobal("innerHeight", 800);
+
+    await zukanPieceStowCarrier.before?.();
+    const style = document.documentElement.style;
+
+    expect([
+      style.getPropertyValue("--screen-piece-dx"),
+      style.getPropertyValue("--screen-piece-dy"),
+      style.getPropertyValue("--screen-piece-scale"),
+    ]).toEqual(["-90px", "-190px", "0.05"]);
+  });
+
+  test("次の画面になったら、解く画面になるピースの形を渡すこと", async () => {
+    await zukanPieceStowCarrier.before?.();
+    document.documentElement.style.removeProperty("--screen-piece-mask");
+
+    zukanPieceStowCarrier.after?.();
+    const mask = document.documentElement.style.getPropertyValue(
+      "--screen-piece-mask",
+    );
+
+    expect(mask.startsWith('url("data:image/svg+xml,')).toBe(true);
+  });
+
+  describe("結果に「問題選択」が無い場合", () => {
+    beforeEach(() => {
+      document.body.innerHTML = RESULT_HTML;
+    });
+
+    test("動かさずに次のプレイへ進むこと", async () => {
+      await zukanPieceStowCarrier.before?.();
+      const entering = document.documentElement.style.getPropertyValue(
+        "--screen-piece-entering",
+      );
+
+      expect(entering).toBe("0");
+    });
   });
 });
