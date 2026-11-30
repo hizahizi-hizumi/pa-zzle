@@ -28,7 +28,8 @@ type ShuttleParkingLotProps = {
 };
 
 /** 駐車場の外周に、出口の道路か壁を描く半マスの帯を取る。 */
-const roadBandCells = 0.5;
+export const SHUTTLE_PARKING_ROAD_BAND_CELLS = 0.5;
+const roadBandCells = SHUTTLE_PARKING_ROAD_BAND_CELLS;
 
 function toPercent(cells: number, size: number): string {
   return `${((cells / (size + roadBandCells * 2)) * 100).toFixed(4)}%`;

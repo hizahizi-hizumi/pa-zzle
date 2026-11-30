@@ -4,7 +4,10 @@ import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/prob
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
 import type { ShuttleParkingState } from "@/games/shuttle-parking/puzzle/rules";
 import { ShuttleParkingBays } from "@/games/shuttle-parking/ui/board/ShuttleParkingBays";
-import { ShuttleParkingLot } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
+import {
+  SHUTTLE_PARKING_ROAD_BAND_CELLS,
+  ShuttleParkingLot,
+} from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
 import { ShuttleParkingQueue } from "@/games/shuttle-parking/ui/board/ShuttleParkingQueue";
 import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
 import { useShuttleParkingExitPlayback } from "@/games/shuttle-parking/ui/board/use-exit-playback";
@@ -33,6 +36,22 @@ type ShuttleParkingSceneProps = {
 
 function ignoreClearAnimationComplete() {}
 
+/** 駐車場の下の知らせ（詰みの知らせ）の1行の高さ。知らせはこの高さに収める。 */
+const LOT_NOTICE_HEIGHT = "2.25rem";
+/** 知らせの置き場が、駐車場の入れ物の下端より下へはみ出してよい長さ（画面の下の余白）。 */
+const LOT_NOTICE_OVERHANG = "1rem";
+
+/**
+ * 残りの高さいっぱいに広げた駐車場の一辺。知らせを置き場の下端にそろえても車のマスに重ならないよう、
+ * 下の帯（半マス）と画面の下の余白に知らせが収まる大きさまでにする。
+ */
+function getFilledLotSide(size: number): string {
+  const spanCells = size + SHUTTLE_PARKING_ROAD_BAND_CELLS * 2;
+  const cellsEndRatio =
+    (spanCells - SHUTTLE_PARKING_ROAD_BAND_CELLS) / spanCells;
+  return `min(100cqw, 100cqh, (100cqh + ${LOT_NOTICE_OVERHANG} - ${LOT_NOTICE_HEIGHT}) / ${cellsEndRatio.toFixed(6)})`;
+}
+
 /**
  * 上から乗客の列・待機枠の行・駐車場を積んだ、盤面の全体。
  * 出庫の動きは、駐車場は今の状態ですぐ次の車を押せるようにし、列と待機枠は時刻どおりに1つずつ進める。
@@ -51,6 +70,7 @@ export function ShuttleParkingScene({
   layout = "fill",
 }: ShuttleParkingSceneProps) {
   const lotRef = useRef<HTMLDivElement>(null);
+  const lotSide = getFilledLotSide(problem.lot.size);
   const { frame } = useShuttleParkingExitPlayback(
     operation?.type === "exited"
       ? {
@@ -71,7 +91,7 @@ export function ShuttleParkingScene({
     <div
       ref={lotRef}
       className="relative"
-      style={layout === "fill" ? { width: "min(100cqw, 100cqh)" } : undefined}
+      style={layout === "fill" ? { width: lotSide } : undefined}
     >
       <ShuttleParkingLot
         lot={problem.lot}
@@ -88,7 +108,7 @@ export function ShuttleParkingScene({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
+        "flex flex-col gap-2",
         layout === "fill" && "min-h-0 flex-1",
       )}
     >
@@ -118,8 +138,11 @@ export function ShuttleParkingScene({
             // 駐車場の下端から画面の下の余白までを置き場にする。収まれば駐車場のすぐ下（mb-auto）に、
             // 収まらなければ置き場の下端にそろえて上へはみ出し、駐車場の下端に重なる（justify-end）。
             <div
-              className="pointer-events-none absolute inset-x-0 -bottom-4 flex flex-col items-center justify-end"
-              style={{ top: "calc(min(100cqw, 100cqh) + 0.5rem)" }}
+              className="pointer-events-none absolute inset-x-0 flex flex-col items-center justify-end"
+              style={{
+                top: `calc(${lotSide} + 0.5rem)`,
+                bottom: `calc(-1 * ${LOT_NOTICE_OVERHANG})`,
+              }}
             >
               <div className="pointer-events-auto mb-auto max-w-full">
                 {notice}
