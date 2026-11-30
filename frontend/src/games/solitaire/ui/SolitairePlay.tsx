@@ -18,7 +18,7 @@ import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResultScreen";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
-import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitairePlay/SolitaireStuckNotice";
+import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 

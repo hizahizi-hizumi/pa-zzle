@@ -27,10 +27,8 @@ import {
   formatSolitaireCardFace,
   solitaireSuitSymbols,
 } from "@/games/solitaire/ui/card-text";
-import {
-  FigureCardSizeScope,
-  FigureCardWidth,
-} from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
+import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
+import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
 import type { SolitaireHowToPlayExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import { HowToPlayBoard } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard";
 import {

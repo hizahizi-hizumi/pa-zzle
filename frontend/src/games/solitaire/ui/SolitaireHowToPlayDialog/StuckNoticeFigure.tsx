@@ -1,5 +1,5 @@
 import { UndoButton } from "@/components/UndoButton";
-import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitairePlay/SolitaireStuckNotice";
+import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
 import { solitaireToneClassNames } from "@/games/solitaire/ui/solitaire-tone";
 import { cn } from "@/lib/utils";
 
