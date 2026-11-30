@@ -14,12 +14,14 @@ export type HowToPlayPressHintFrame = "inside" | "edge" | "outside";
 /**
  * 破線の枠の形。押す物の形に沿わせる。
  * - `square`: 角の立った四角（マス・ボタン）。
+ * - `slightly-rounded`: 角を単位の 0.1 倍の半径で丸めた四角（トランプの札）。
  * - `rounded`: 角を丸めた四角（角の丸いマス・駒・車）。
  * - `round`: 丸（島・丸い印）。細長い物では両端を丸めた形。
  * - `round-bottom`: 上が四角く底の丸い形（ボトル）。
  */
 export type HowToPlayPressHintOutline =
   | "square"
+  | "slightly-rounded"
   | "rounded"
   | "round"
   | "round-bottom";
@@ -106,6 +108,7 @@ const frameInsets = {
 
 const outlineRadii = {
   square: "2px",
+  "slightly-rounded": "calc(var(--how-to-play-hint-unit) * 0.1)",
   rounded: "22%",
   round: "9999px",
   "round-bottom": "0 0 9999px 9999px",
@@ -166,19 +169,25 @@ const groundClassNames = {
   theme: {
     frame: "border-muted-foreground",
     pointer: "fill-background text-muted-foreground",
+    pointerBacking: "fill-background text-background",
   },
   light: {
     frame: "border-black/70",
     pointer: "fill-white text-black/80",
+    pointerBacking: "fill-white text-white",
   },
   dark: {
     frame: "border-white/90",
     pointer: "fill-white text-black/80",
+    pointerBacking: "fill-white text-white",
   },
 } as const satisfies Record<
   HowToPlayPressHintGround,
-  { frame: string; pointer: string }
+  { frame: string; pointer: string; pointerBacking: string }
 >;
+
+/** 指の形の下に敷く、塗りと同じ色の太い線の太さ。指の輪郭の線の間に下の地が抜けて見えないよう、指の内側を埋める。 */
+const POINTER_BACKING_STROKE_WIDTH = 5;
 
 const gestureIcons = {
   press: Pointer,
@@ -190,7 +199,7 @@ const gestureIcons = {
  * 押す物の要素（`position: relative` にする）の中に置き、押す物いっぱいに重ねる。押しは下の物へ通し、読み上げない。
  * 枠と指の大きさは単位（マス・ボトルなど、例の中で押す物1つ）に比べて決める。単位は、置き場所の祖先が
  * `--how-to-play-unit` で渡し、渡さなければ押す物の短い辺を単位にする。指は単位の 0.3〜0.4 倍にし、14〜20px に収める。
- * 指は地の色で塗った形にし、どの地の上でも読めるようにする。縁の外に出した指が隣の物の下に隠れないよう、押す物の並びの中で前に出す。
+ * 指は地の色で塗った形にし、輪郭の線の間も同じ色で埋めて、どの地の上でも読めるようにする。縁の外に出した指が隣の物の下に隠れないよう、押す物の並びの中で前に出す。
  */
 export function HowToPlayPressHint({
   frame = "inside",
@@ -211,6 +220,14 @@ export function HowToPlayPressHint({
           "--how-to-play-hint-pointer": `clamp(${POINTER_MIN_PX}px, calc(var(--how-to-play-hint-unit) * ${pointerRatios[pointer]}), ${POINTER_MAX_PX}px)`,
         }),
   } as CSSProperties;
+  const pointerStyle =
+    pointer === "none"
+      ? undefined
+      : {
+          width: pointerSize,
+          height: pointerSize,
+          ...getPointerPlacement(pointer, corner),
+        };
   return (
     <span
       aria-hidden="true"
@@ -232,20 +249,28 @@ export function HowToPlayPressHint({
           </span>
         )}
         {pointer === "none" ? null : (
-          <Icon
-            data-how-to-play-press-hint-pointer={pointer}
-            className={cn(
-              "absolute",
-              tones.pointer,
-              hoverPreview !== undefined &&
-                "pointer-fine:group-[:hover>&]/how-to-play-press-hint:opacity-0",
-            )}
-            style={{
-              width: pointerSize,
-              height: pointerSize,
-              ...getPointerPlacement(pointer, corner),
-            }}
-          />
+          <>
+            <Icon
+              className={cn(
+                "absolute",
+                tones.pointerBacking,
+                hoverPreview !== undefined &&
+                  "pointer-fine:group-[:hover>&]/how-to-play-press-hint:opacity-0",
+              )}
+              strokeWidth={POINTER_BACKING_STROKE_WIDTH}
+              style={pointerStyle}
+            />
+            <Icon
+              data-how-to-play-press-hint-pointer={pointer}
+              className={cn(
+                "absolute",
+                tones.pointer,
+                hoverPreview !== undefined &&
+                  "pointer-fine:group-[:hover>&]/how-to-play-press-hint:opacity-0",
+              )}
+              style={pointerStyle}
+            />
+          </>
         )}
       </span>
     </span>
