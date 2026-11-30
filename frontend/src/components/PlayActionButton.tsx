@@ -12,6 +12,9 @@ type PlayActionButtonProps = {
   onClick: () => void;
 };
 
+/**
+ * プレイ画面の入力の段の、アイコンと名前を縦に並べたボタン。`active` は切り替えのボタンのオンの姿で、押した状態として読み上げる。
+ */
 export function PlayActionButton({
   icon,
   label,
