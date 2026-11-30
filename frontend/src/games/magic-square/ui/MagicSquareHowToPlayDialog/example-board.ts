@@ -13,6 +13,7 @@ import {
   enterMagicSquareSessionValue,
   type MagicSquareSession,
   selectMagicSquareSessionCell,
+  startMagicSquareSessionFromCurrentBoard,
   toggleMagicSquareSessionMemo,
 } from "@/games/magic-square/session/session";
 import type { MagicSquareBoardRegion } from "@/games/magic-square/ui/board/board-layout";
@@ -100,8 +101,7 @@ function createGivens(cells: readonly ParsedExampleCell[]): MagicSquareBoard {
 
 /**
  * 例の盤面の、本番と同じプレイの状態。最初から置いてある数を問題にし、置いた数とメモは本番の session の操作で書き込む。
- * 書き込んだ後の盤面を例の始まりにするので、待ったで戻せる盤面操作と、置き直しの回数と変えている途中のマスの記録は持たない。
- * 経過時間は使わない。どのマスも選んでいない姿にする。
+ * 書き込んだ後の盤面を、まだ何も操作していないプレイとして例の始まりにする。経過時間は使わない。
  */
 export function createMagicSquareExampleSession({
   rows,
@@ -133,13 +133,7 @@ export function createMagicSquareExampleSession({
       ),
     placed,
   );
-  return {
-    ...written,
-    selectedCellIndex: null,
-    history: [],
-    correctionCount: 0,
-    editingCell: null,
-  };
+  return startMagicSquareSessionFromCurrentBoard(written);
 }
 
 /** 盤面の行と列（0始まり）のマスの番号。 */

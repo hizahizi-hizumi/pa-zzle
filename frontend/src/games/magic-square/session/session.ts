@@ -324,6 +324,24 @@ export function restartMagicSquareSession(
   };
 }
 
+/**
+ * 盤面は今の姿のまま、待ったで戻れる盤面・置き直し・変えているマス・待ったと盤面を戻すの回数を始めからにし、マスの選びを外す。
+ * 置いた数やメモを書き込んだ盤面を、まだ何も操作していないプレイとして始めるときに使う。
+ */
+export function startMagicSquareSessionFromCurrentBoard(
+  session: MagicSquareSession,
+): MagicSquareSession {
+  return {
+    ...session,
+    selectedCellIndex: null,
+    history: [],
+    correctionCount: 0,
+    editingCell: null,
+    undoCount: 0,
+    restartCount: 0,
+  };
+}
+
 export function canUndoMagicSquareSession(
   session: MagicSquareSession,
 ): boolean {

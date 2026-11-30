@@ -13,6 +13,7 @@ import {
   type MagicSquareSession,
   restartMagicSquareSession,
   selectMagicSquareSessionCell,
+  startMagicSquareSessionFromCurrentBoard,
   toggleMagicSquareSessionMemo,
   undoMagicSquareSession,
 } from "@/games/magic-square/session/session";
@@ -492,6 +493,56 @@ describe("restartMagicSquareSession", () => {
       restartCount: 1,
       canUndo: false,
     });
+  });
+});
+
+describe("startMagicSquareSessionFromCurrentBoard", () => {
+  const operated = play([
+    { select: topLeft },
+    9,
+    14,
+    { select: topRight },
+    11,
+    "undo",
+    "restart",
+    { select: secondRowRight },
+    "memo:16",
+    { select: secondRowLeft },
+    9,
+  ]);
+  const reselected = selectMagicSquareSessionCell(
+    startMagicSquareSessionFromCurrentBoard(operated),
+    secondRowLeft,
+  );
+
+  test("盤面とメモを今の姿のまま残すこと", () => {
+    const session = startMagicSquareSessionFromCurrentBoard(operated);
+
+    expect(session.puzzleState).toBe(operated.puzzleState);
+  });
+
+  test("待ったで戻れる盤面・置き直し・待ったと盤面を戻すの回数を始めからにし、マスの選びを外すこと", () => {
+    const session = startMagicSquareSessionFromCurrentBoard(operated);
+
+    expect({
+      selectedCellIndex: session.selectedCellIndex,
+      canUndo: canUndoMagicSquareSession(session),
+      correctionCount: getMagicSquareSessionCorrectionCount(session),
+      undoCount: session.undoCount,
+      restartCount: session.restartCount,
+    }).toEqual({
+      selectedCellIndex: null,
+      canUndo: false,
+      correctionCount: 0,
+      undoCount: 0,
+      restartCount: 0,
+    });
+  });
+
+  test("始める前に置いた数を、その後に同じマスで直すと置き直しに数えること", () => {
+    const session = enterMagicSquareSessionValue(reselected, 8, startedAt);
+
+    expect(getMagicSquareSessionCorrectionCount(session)).toBe(1);
   });
 });
 
