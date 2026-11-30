@@ -153,7 +153,7 @@ export function FukumenzanPlay({
       </main>
       <footer className="mx-auto grid w-full max-w-sm shrink-0 gap-2 px-3 pb-2 sm:max-w-3xl">
         {/* 待ったとメモの切り替えは、ナンプレの入力の段と同じボタンで、札の並びの上に置く。 */}
-        <div className="grid grid-cols-2">
+        <div className="mx-auto grid w-full max-w-sm grid-cols-2">
           <PlayActionButton
             icon={<Undo2 />}
             label={PLAY_OPERATION_LABELS.undo}
