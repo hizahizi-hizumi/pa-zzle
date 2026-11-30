@@ -33,6 +33,7 @@ type HowToPlayOverlayProps = {
   /**
    * 一文と組にして見せる、解き終えた盤面。置き場所をコンテナにし、広い画面では高さも渡す。
    * 盤面は、置き場所の幅と、高さから `--how-to-play-goal-below`（盤面の下にこの層が置くボタンの段の高さ）を除いた高さの、小さい方に合わせる。
+   * 1列のときは `--how-to-play-goal-board-max` で盤面の縦横の大きさの上限も渡す。上限はタブの中身にも届く。
    */
   goal: ReactNode;
   /** ルールのタブの中身。ルールを1つずつ `HowToPlayRule` で並べる。 */
@@ -157,8 +158,6 @@ export function HowToPlayOverlay({
       <div
         className={cn(
           "@container lg:min-h-0 lg:flex-1 lg:[container-type:size]",
-          // 1列のときは、開いた画面に最初のルールの見出しがのぞくよう、盤面の縦横の大きさの上限を渡す。小さい画面でも幅の7割より小さくしない。
-          "max-lg:[--how-to-play-goal-board-max:max(calc(100svh-24rem),70vw)]",
           onOpenTutorial && "[--how-to-play-goal-below:--spacing(14)]",
         )}
       >
@@ -214,9 +213,11 @@ export function HowToPlayOverlay({
               onValueChange={handleTabChange}
               className="min-h-0 w-full flex-1 gap-0"
             >
+              {/* 1列のときは、開いた画面に最初のルールの見出しがのぞくよう、ゴールの盤面の縦横の大きさの上限を渡す。小さい画面でも幅の7割より小さくしない。 */}
+              {/* 上限はタブの中身にも渡し、例の盤面をゴールの盤面より大きくしないときに使えるようにする。 */}
               <div
                 ref={scrollerRef}
-                className="relative mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 content-start scroll-pt-11 overflow-x-hidden overflow-y-auto [clip-path:inset(0)] lg:grid-cols-[minmax(0,1fr)_--spacing(160)] lg:grid-rows-[auto_minmax(0,1fr)] lg:content-stretch lg:gap-x-12 lg:overflow-hidden lg:px-8"
+                className="relative mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 max-lg:[--how-to-play-goal-board-max:max(calc(100svh-24rem),70vw)] content-start scroll-pt-11 overflow-x-hidden overflow-y-auto [clip-path:inset(0)] lg:grid-cols-[minmax(0,1fr)_--spacing(160)] lg:grid-rows-[auto_minmax(0,1fr)] lg:content-stretch lg:gap-x-12 lg:overflow-hidden lg:px-8"
               >
                 {/* 左の列の一文の上端を、右の最初のルールの一文の上端にそろえるため、タブの列の高さを決めておく。 */}
                 {/* タブを列の下端に寄せ、選んだタブの下線（2px）の下端を区切り線（1px）の下端にそろえて、区切り線に重ねる。 */}
