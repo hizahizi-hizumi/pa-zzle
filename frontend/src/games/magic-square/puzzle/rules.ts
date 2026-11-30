@@ -324,7 +324,7 @@ export function isMagicSquareLineViolation(
   return status === "unmatched" || status === "overreached";
 }
 
-/** 列の端の数の見え方。一致は緑、違反（`isMagicSquareLineViolation`）は赤、どちらでもなければ色を付けない。 */
+/** 列の状態の区分。一致、違反（`isMagicSquareLineViolation`）、どちらでもない、の3つ。 */
 function getLineVerdict(
   status: MagicSquareLineStatus,
 ): "matched" | "violation" | "none" {
