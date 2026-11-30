@@ -28,22 +28,29 @@ function parseCards(text: string) {
 }
 
 describe("同梱の問題集", () => {
+  const dealtShape = {
+    columnLengths: [1, 2, 3, 4, 5, 6, 7],
+    stockLength: 24,
+    distinctCardCount: 52,
+  };
+
   test("今の生成器の版で作った問題集であること", () => {
-    expect(problemPoolJson.generatorVersion).toBe(SOLITAIRE_GENERATOR_VERSION);
+    const { generatorVersion } = problemPoolJson;
+
+    expect(generatorVersion).toBe(SOLITAIRE_GENERATOR_VERSION);
   });
 
   test.each(difficulties)(
     "レベル %s の問題が500問あり、候補番号の小さい順に並ぶこと",
     (difficulty) => {
-      const entries = listSolitairePoolEntries(difficulty);
+      const candidates = listSolitairePoolEntries(difficulty).map(
+        ([candidate]) => candidate,
+      );
 
-      expect(entries).toHaveLength(500);
-      expect(
-        entries.every(
-          ([candidate], index) =>
-            index === 0 || entries[index - 1]![0] < candidate,
-        ),
-      ).toBe(true);
+      expect(candidates).toHaveLength(500);
+      expect(candidates).toEqual(
+        [...new Set(candidates)].sort((left, right) => left - right),
+      );
     },
   );
 
@@ -57,21 +64,24 @@ describe("同梱の問題集", () => {
     expect(unique.size).toBe(candidates.length);
   });
 
-  test("レベル1〜5 の先頭の問題の作業の量が、解き筋を見つけ直して数えた量と同じであること", () => {
+  describe("レベル1〜5 の先頭の問題", () => {
     const entries = difficulties.map(
       (difficulty) => listSolitairePoolEntries(difficulty)[0]!,
     );
-
-    const measured = entries.map(([candidate]) => {
-      const solution = findSolitaireSolution(
-        dealSolitaireProblem(String(candidate)),
-      );
-      return solution && measureSolitaireSolutionWorkload(solution);
-    });
-
-    expect(measured).toEqual(
-      entries.map((entry) => restoreSolitairePoolEntry(entry).workload),
+    const expected = entries.map(
+      (entry) => restoreSolitairePoolEntry(entry).workload,
     );
+
+    test("作業の量が、解き筋を見つけ直して数えた量と同じであること", () => {
+      const measured = entries.map(([candidate]) => {
+        const solution = findSolitaireSolution(
+          dealSolitaireProblem(String(candidate)),
+        );
+        return solution && measureSolitaireSolutionWorkload(solution);
+      });
+
+      expect(measured).toEqual(expected);
+    });
   });
 
   test.each(difficulties)(
@@ -79,18 +89,16 @@ describe("同梱の問題集", () => {
     (difficulty) => {
       const entries = listSolitairePoolEntries(difficulty);
 
-      const problems = entries.map(
-        (entry) => restoreSolitairePoolEntry(entry).problem,
-      );
+      const shapes = entries.map((entry) => {
+        const { columns, stock } = restoreSolitairePoolEntry(entry).problem;
+        return {
+          columnLengths: columns.map((column) => column.length),
+          stockLength: stock.length,
+          distinctCardCount: new Set([...columns.flat(), ...stock]).size,
+        };
+      });
 
-      for (const { columns, stock } of problems) {
-        const cards = [...columns.flat(), ...stock];
-        expect(columns.map((column) => column.length)).toEqual([
-          1, 2, 3, 4, 5, 6, 7,
-        ]);
-        expect(stock).toHaveLength(24);
-        expect(new Set(cards).size).toBe(52);
-      }
+      expect(shapes).toEqual(entries.map(() => dealtShape));
     },
   );
 });

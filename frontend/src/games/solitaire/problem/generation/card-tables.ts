@@ -9,11 +9,7 @@ import {
   solitaireSuits,
 } from "@/games/solitaire/puzzle/card";
 
-/**
- * 難易度の分析で使う札の表と、札の集まり。分析は1問に数十万の局面を調べるので、札ごとの性質を前もって表にしておく。
- * 札の集まりは、札 c を 2^c の位に置いた 52 桁の2進数を、そのまま数（倍精度で 2^53 まで正確）で持つ。
- */
-
+// 分析は1問に数十万の局面を調べるので、札ごとの性質を前もって表にしておく。
 const cards = Array.from({ length: SOLITAIRE_CARD_COUNT }, (_, card) => card);
 
 export const RANK: readonly number[] = cards.map(getSolitaireCardRank);
@@ -60,6 +56,7 @@ export const COMPLETE_FOUNDATION_COUNT = SOLITAIRE_CARD_COUNT;
 
 const POWERS: readonly number[] = cards.map((card) => 2 ** card);
 
+/** 札の集まり。札 c を 2^c の位に置いた 52 桁の2進数を、そのまま数（倍精度で 2^53 まで正確）で持つ。 */
 export type CardSet = number;
 
 export function hasCard(set: CardSet, card: number): boolean {

@@ -1,30 +1,40 @@
-import type {
-  DifficultyAssessment,
-  DifficultyLevel,
-  NoAssessmentDetail,
+import {
+  type DifficultyAssessment,
+  type DifficultyLevel,
+  isInNumericRange,
+  type NoAssessmentDetail,
+  type NumericRange,
 } from "@/games/difficulty";
 import type {
   SolitaireDifficultyAnalysis,
   SolitaireNaturalTier,
+  SolitaireTrapDepths,
 } from "@/games/solitaire/problem/difficulty-analysis";
-import type { SolitaireTrapDepths } from "@/games/solitaire/problem/generation/trap-analysis";
 
 export type SolitaireDifficulty = DifficultyLevel;
 
+const solitaireTrapBands = [1, 2, 3] as const;
+
+export type SolitaireTrapBand = (typeof solitaireTrapBands)[number];
+
 /**
- * 罠の後の進み G の段。1: G が `SOLITAIRE_TRAP_SHORT` 以下（組札が2枚以下進むと行き詰まり得る）、
- * 2: `SOLITAIRE_TRAP_LONG` 以下（3〜6枚隠れる）、3: それより長い（7枚以上隠れる）。境目は L2〜L5 の件数がおおよそ揃う所に置いた。
+ * 罠の後の進み G の段ごとの範囲。1: 組札が2枚以下進むと行き詰まり得る、2: 3〜6枚隠れる、3: 7枚以上隠れる。
+ * 境目は L2〜L5 の件数がおおよそ揃う所に置いた。
  */
-export const SOLITAIRE_TRAP_SHORT = 2;
-export const SOLITAIRE_TRAP_LONG = 6;
+export const solitaireTrapBandRanges = {
+  1: { minimum: 0, maximum: 2 },
+  2: { minimum: 3, maximum: 6 },
+  3: { minimum: 7, maximum: Number.POSITIVE_INFINITY },
+} as const satisfies Record<SolitaireTrapBand, NumericRange>;
 
-export type SolitaireTrapBand = 1 | 2 | 3;
-
-export function getSolitaireTrapBand(depth: number): SolitaireTrapBand {
-  if (depth <= SOLITAIRE_TRAP_SHORT) {
-    return 1;
+function getSolitaireTrapBand(depth: number): SolitaireTrapBand {
+  const band = solitaireTrapBands.find((candidate) =>
+    isInNumericRange(depth, solitaireTrapBandRanges[candidate]),
+  );
+  if (band === undefined) {
+    throw new RangeError(`Solitaire trap depth is out of range: ${depth}`);
   }
-  return depth <= SOLITAIRE_TRAP_LONG ? 2 : 3;
+  return band;
 }
 
 /**
@@ -163,3 +173,5 @@ export function assessSolitaireDifficulty(
     ? { status: "out-of-range", reason: "unlisted-combination" }
     : { status: "classified", difficulty: level[0] };
 }
+
+export const _private = { getSolitaireTrapBand };
