@@ -1,9 +1,10 @@
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
-  emptyColumnExample,
+  emptyColumnExamples,
   foundationOrderExamples,
   foundationPressExample,
   foundationReturnExamples,
+  foundationRunExample,
   moveOperationExample,
   runAmountExamples,
   type SolitaireHowToPlayExample,
@@ -11,6 +12,7 @@ import {
   stockDrawExample,
   stockRecycleExample,
   stockWhileSelectedExample,
+  wasteTopExample,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import {
   createSolitaireExampleBoard,
@@ -20,7 +22,6 @@ import {
   hasExampleBoardChanged,
   hasPlayedExampleTrial,
   judgeSolitaireExampleColumns,
-  judgeSolitaireExampleSources,
   pressSolitaireExamplePile,
   type SolitaireExampleBoard,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
@@ -62,33 +63,42 @@ function pressCase(
 describe("pressSolitaireExamplePile", () => {
   const board = createSolitaireExampleBoard(stackDestinationExample);
 
-  test("置き元を選んでいて置けない列を押すと、本番と同じく受け付けず、選びを残して押した列を覚えること", () => {
+  test("置き元を選んでいて置けない列を押すと、本番と同じく受け付けず、選びと受け付けた押し方を残して押した列を覚えること", () => {
     const { board: next, selection } = pressSolitaireExamplePile(
-      board,
-      column(2),
-      stackDestinationExample,
-    );
-
-    expect(selection.type).toBe("invalid");
-    expect(next.selectedSource).toEqual(column(0));
-    expect(next.rejectedPile).toEqual(column(2));
-  });
-
-  test("置ける列を押すと、手を打って選びを解き、打った手を残すこと", () => {
-    const { board: next } = pressSolitaireExamplePile(
       board,
       column(1),
       stackDestinationExample,
     );
 
+    expect(selection.type).toBe("invalid");
+    expect(next.selectedSource).toEqual(column(0));
+    expect(next.lastAccepted).toBeNull();
+    expect(next.rejectedPile).toEqual(column(1));
+  });
+
+  test("置ける列を押すと、手を打って選びを解き、打った手を残すこと", () => {
+    const { board: next } = pressSolitaireExamplePile(
+      board,
+      column(2),
+      stackDestinationExample,
+    );
+
     expect(next.selectedSource).toBeNull();
+    expect(next.lastAccepted).toBe("moved");
     expect(next.lastMove).toMatchObject({ kind: "transfer", cardCount: 1 });
+  });
+
+  test("捨て札を選んでから選ぶのをやめると、めくった手を残したまま、受け付けた押し方を選ぶのをやめたにすること", () => {
+    const next = pressAll(stockDrawExample, [stock, waste, waste]);
+
+    expect(next.lastMove).toEqual({ kind: "draw" });
+    expect(next.lastAccepted).toBe("deselected");
   });
 });
 
 describe("hasExampleBoardChanged", () => {
   const cases = [
-    ["置ける列へ置いた", pressCase(stackDestinationExample, [column(1)]), true],
+    ["置ける列へ置いた", pressCase(stackDestinationExample, [column(2)]), true],
     [
       "最初から選んでいる置き元を選ぶのをやめた",
       pressCase(stackDestinationExample, [column(0)]),
@@ -96,7 +106,7 @@ describe("hasExampleBoardChanged", () => {
     ],
     [
       "置けない列を押して弾かれた",
-      pressCase(stackDestinationExample, [column(2)]),
+      pressCase(stackDestinationExample, [column(1)]),
       false,
     ],
     [
@@ -124,35 +134,32 @@ describe("hasExampleBoardChanged", () => {
 describe("getSolitaireExampleHintPile", () => {
   const paths = [
     ["山札の例の最初の姿", pressCase(stockDrawExample, []), stock],
-    ["山札の例の山札をめくった後", pressCase(stockDrawExample, [stock]), waste],
-    [
-      "山札の例の捨て札を選んだ後",
-      pressCase(stockDrawExample, [stock, waste]),
-      null,
-    ],
+    ["山札の例の山札をめくった後", pressCase(stockDrawExample, [stock]), null],
+    ["捨て札の例の最初の姿", pressCase(wasteTopExample, []), column(0)],
+    ["捨て札の例の列へ置いた後", pressCase(wasteTopExample, [column(0)]), null],
     ["動かし方の例の最初の姿", pressCase(moveOperationExample, []), column(0)],
     [
-      "動かし方の例の札を選んだ後",
+      "動かし方の例の札を選んだ後（選ぶのをやめる所）",
       pressCase(moveOperationExample, [column(0)]),
+      column(0),
+    ],
+    [
+      "動かし方の例の選ぶのをやめた後（選び直す所）",
+      pressCase(moveOperationExample, [column(0), column(0)]),
+      column(0),
+    ],
+    [
+      "動かし方の例のもう一度選んだ後",
+      pressCase(moveOperationExample, [column(0), column(0), column(0)]),
       column(1),
     ],
     [
       "動かし方の例の札を置いた後",
-      pressCase(moveOperationExample, [column(0), column(1)]),
-      column(0),
-    ],
-    [
-      "動かし方の例の残った札を選んだ後",
-      pressCase(moveOperationExample, [column(0), column(1), column(0)]),
-      column(0),
-    ],
-    [
-      "動かし方の例の選ぶのをやめた後",
       pressCase(moveOperationExample, [
         column(0),
+        column(0),
+        column(0),
         column(1),
-        column(0),
-        column(0),
       ]),
       null,
     ],
@@ -178,8 +185,13 @@ describe("getSolitaireExampleHintPile", () => {
       stock,
     ],
     [
-      "選んでいる間に山札を押す例の山札を押した後",
+      "選んでいる間に山札を押す例の山札を押した後（もう一度選ぶ所）",
       pressCase(stockWhileSelectedExample, [stock]),
+      column(0),
+    ],
+    [
+      "選んでいる間に山札を押す例のもう一度選んだ後",
+      pressCase(stockWhileSelectedExample, [stock, column(0)]),
       null,
     ],
     [
@@ -188,7 +200,7 @@ describe("getSolitaireExampleHintPile", () => {
       column(0),
     ],
     [
-      "組札の押し方の例の並びを選んだ後",
+      "組札の押し方の例の札を選んだ後",
       pressCase(foundationPressExample, [column(0)]),
       spadeFoundation,
     ],
@@ -197,16 +209,35 @@ describe("getSolitaireExampleHintPile", () => {
       pressCase(foundationPressExample, [column(0), spadeFoundation]),
       null,
     ],
-    ["空いた列の例の最初の姿", pressCase(emptyColumnExample, []), column(1)],
     [
-      "空いた列の例の並びを選んだ後",
-      pressCase(emptyColumnExample, [column(1)]),
-      column(3),
+      "並びを組札へ運ぶ例の並びを選んだ後",
+      pressCase(foundationRunExample, [column(0)]),
+      heartFoundation,
     ],
     [
-      "置けない山を押した後",
-      pressCase(stackDestinationExample, [column(3)]),
+      "空いた列に置ける例の最初の姿",
+      pressCase(emptyColumnExamples[0], []),
+      column(1),
+    ],
+    [
+      "空いた列に置ける例の置いた後",
+      pressCase(emptyColumnExamples[0], [column(1)]),
       null,
+    ],
+    [
+      "空いた列に置けない例の最初の姿",
+      pressCase(emptyColumnExamples[1], []),
+      null,
+    ],
+    [
+      "組札へ運べない例の最初の姿",
+      pressCase(foundationOrderExamples[1], []),
+      null,
+    ],
+    [
+      "置けない山を押した後（選びが残るので、手がかりも残す）",
+      pressCase(stackDestinationExample, [column(1)]),
+      column(2),
     ],
     [
       "最初から選んでいる置き元を選ぶのをやめた後",
@@ -215,8 +246,8 @@ describe("getSolitaireExampleHintPile", () => {
     ],
     [
       "弾かれてから選び直した後",
-      pressCase(stackDestinationExample, [column(3), column(0), column(0)]),
-      column(1),
+      pressCase(stackDestinationExample, [column(1), column(0), column(0)]),
+      column(2),
     ],
     [
       "例が見せる手から外れた札を選んだ後",
@@ -276,8 +307,13 @@ describe("hasPlayedExampleTrial", () => {
 
 describe("findExampleTrialRejection", () => {
   const cases = [
-    ["組札へ数の飛ぶ ♥5 を運ぶ手", foundationOrderExamples[1], "rank"],
-    ["組札へ次の ♥4 を運ぶ手", foundationOrderExamples[0], null],
+    ["空の ♥ の組札へ ♥2 を運ぶ手", foundationOrderExamples[1], "rank"],
+    ["空の ♥ の組札へ ♥A を運ぶ手", foundationOrderExamples[0], null],
+    [
+      "いちばん奥の ♦K から始まる列を空いた列へ置く手",
+      emptyColumnExamples[1],
+      "bottom-king",
+    ],
     ["組札の ♠5 を ♣6 へ置く手", foundationReturnExamples[1], "same-color"],
     ["組札の ♠5 を ♥6 へ置く手", foundationReturnExamples[0], null],
   ] as const;
@@ -317,29 +353,29 @@ describe("judgeSolitaireExampleColumns", () => {
   const { columns } = stackDestinationExample.layout;
   const initialBoard = createSolitaireExampleBoard(stackDestinationExample);
   const runSelectedBoard = pressAll(stackDestinationExample, [
-    column(1),
-    column(1),
+    column(2),
+    column(2),
   ]);
   const deselectedBoard = pressAll(stackDestinationExample, [column(0)]);
 
-  test("列に重ねる例の最初の姿は、♠8 に置けて ♦8 は同じ色・♣9 は数違いで置けないこと", () => {
+  test("列に重ねる例の最初の姿は、いちばん手前の札で比べ、♠8 に置けて ♦8 は同じ色・♣9 は数違いで置けないこと", () => {
     const verdicts = judgeSolitaireExampleColumns(initialBoard, columns);
 
     expect(verdicts).toEqual([
       null,
-      { allowed: true },
       { allowed: false, rejection: "same-color" },
+      { allowed: true },
       { allowed: false, rejection: "rank" },
     ]);
   });
 
-  test("2枚の並びを選ぶと、並びのうち数の合う札で比べ、♦8 にも ♣9 にも同じ色のわけを返し、空いた列には K でないわけを返すこと", () => {
+  test("2枚の並びを選ぶと、並びのうち数の合う札で比べ、♦8 にも ♣9 にも同じ色のわけを返し、空いた列には K 以外のわけを返すこと", () => {
     const verdicts = judgeSolitaireExampleColumns(runSelectedBoard, columns);
 
     expect(verdicts).toEqual([
       { allowed: false, rejection: "not-king" },
-      null,
       { allowed: false, rejection: "same-color" },
+      null,
       { allowed: false, rejection: "same-color" },
     ]);
   });
@@ -348,23 +384,5 @@ describe("judgeSolitaireExampleColumns", () => {
     const verdicts = judgeSolitaireExampleColumns(deselectedBoard, columns);
 
     expect(verdicts).toBeNull();
-  });
-});
-
-describe("judgeSolitaireExampleSources", () => {
-  const initialBoard = createSolitaireExampleBoard(emptyColumnExample);
-
-  test("空いた列の例の最初の姿は、奥に札のある K の並びだけを動かせ、いちばん奥の K と K の無い並びは動かせないこと", () => {
-    const verdicts = judgeSolitaireExampleSources(
-      initialBoard,
-      emptyColumnExample,
-    );
-
-    expect(verdicts).toEqual([
-      { allowed: false, rejection: "bottom-king" },
-      { allowed: true },
-      { allowed: false, rejection: "not-king" },
-      null,
-    ]);
   });
 });

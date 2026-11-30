@@ -26,7 +26,9 @@ import {
   type SolitaireFoundationProgress,
 } from "@/games/solitaire/puzzle/foundation-progress";
 import {
+  getSolitaireSelectedSourceAfterPress,
   type SolitairePile,
+  type SolitairePileSelection,
   selectSolitairePile,
 } from "@/games/solitaire/puzzle/pile-selection";
 import type {
@@ -76,6 +78,27 @@ export type SolitaireOperation =
       stateBefore: SolitaireState;
       isClearingMove: boolean;
     };
+
+/**
+ * 山を押して盤面が受け付けたことから、直前の操作の知らせを作る。`stateBefore` は押す前の盤面、`isClearingMove` は打った手で
+ * クリアしたか。
+ */
+export function createSolitaireOperation(
+  id: number,
+  selection: SolitairePileSelection,
+  stateBefore: SolitaireState,
+  isClearingMove: boolean,
+): SolitaireOperation {
+  return selection.type === "move"
+    ? {
+        id,
+        type: "moved",
+        move: selection.move,
+        stateBefore,
+        isClearingMove,
+      }
+    : { id, ...selection };
+}
 
 export type SolitaireResult = SolitaireSessionResult & {
   workload: SolitaireSolveWorkload;
@@ -171,40 +194,23 @@ function selectPileInPlay(
     current.selectedSource,
     pile,
   );
-  switch (selection.type) {
-    case "source-selected":
-      return {
-        ...current,
-        selectedSource: selection.source,
-        operation: { id: operationId, ...selection },
-      };
-    case "source-deselected":
-      return {
-        ...current,
-        selectedSource: null,
-        operation: { id: operationId, ...selection },
-      };
-    case "invalid":
-      return { ...current, operation: { id: operationId, ...selection } };
-    case "move": {
-      const nextSession = applySolitaireSessionMove(
-        session,
-        selection.move,
-        selectedAt,
-      );
-      return {
-        ...applyPlaySession(current, nextSession),
-        selectedSource: null,
-        operation: {
-          id: operationId,
-          type: "moved",
-          move: selection.move,
-          stateBefore: session.puzzleState,
-          isClearingMove: nextSession.status === "cleared",
-        },
-      };
-    }
-  }
+  const nextSession =
+    selection.type === "move"
+      ? applySolitaireSessionMove(session, selection.move, selectedAt)
+      : session;
+  return {
+    ...applyPlaySession(current, nextSession),
+    selectedSource: getSolitaireSelectedSourceAfterPress(
+      current.selectedSource,
+      selection,
+    ),
+    operation: createSolitaireOperation(
+      operationId,
+      selection,
+      session.puzzleState,
+      nextSession.status === "cleared",
+    ),
+  };
 }
 
 /** 待った・盤面を戻すで戻った後の状態。選んでいた置き元と直前の操作の知らせを消す。 */

@@ -11,23 +11,21 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
 import {
   PLAY_OPERATION_LABELS,
-  PLAY_OPERATION_PHRASES,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
 import pictogramSvg from "@/games/solitaire/assets/pictogram.svg?raw";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
-import { SOLITAIRE_CARD_COUNT } from "@/games/solitaire/puzzle/card";
-import { SOLITAIRE_COLUMN_COUNT } from "@/games/solitaire/puzzle/state";
 import {
   SOLITAIRE_RETRACTED_MOVE_PENALTY,
   SOLITAIRE_SCORE_MAXIMUMS,
   SOLITAIRE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/solitaire/score";
 import {
-  emptyColumnExample,
+  emptyColumnExamples,
   foundationOrderExamples,
   foundationPressExample,
   foundationReturnExamples,
+  foundationRunExample,
   moveOperationExample,
   runAmountExamples,
   type SolitaireHowToPlayExample,
@@ -35,6 +33,7 @@ import {
   stockDrawExample,
   stockRecycleExample,
   stockWhileSelectedExample,
+  wasteTopExample,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/GoalPlayback";
 import { RetractionFlows } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/RetractionFlows";
@@ -53,7 +52,7 @@ type SolitaireHowToPlayDialogProps = {
 
 const game = { name: SOLITAIRE_DISPLAY_NAME, pictogramSvg };
 
-const { undo } = PLAY_OPERATION_LABELS;
+const { undo, restart } = PLAY_OPERATION_LABELS;
 
 /**
  * 組札から列へ置けるかの判定の言葉。置いた後は、試した手の結果として「置けた」と言う。置けないわけ（同じ色）は列に重ねるルールの
@@ -72,6 +71,14 @@ const carryCaption = {
   labels: { allowed: "運べる", disallowed: "運べない" },
   movedLabels: { allowed: "運べた", disallowed: "運べない" },
   teaches: ["rank"],
+} as const satisfies TouchableExampleCaption;
+
+/** 空いた列へ置けるかの判定の言葉。置けないわけのうち、例が教えるのは言い足しの奥の K。 */
+const emptyColumnCaption = {
+  kind: "verdict",
+  labels: { allowed: "置ける", disallowed: "置けない" },
+  movedLabels: { allowed: "置けた", disallowed: "置けない" },
+  teaches: ["bottom-king"],
 } as const satisfies TouchableExampleCaption;
 
 /** 対の2つの例を、左と右の別の盤面として並べるルール。 */
@@ -97,27 +104,40 @@ function renderPairRule(
   );
 }
 
+/** 1つの盤面の例を、一文の下に置くルール。 */
+function renderSingleRule(
+  { text, note }: { text: string; note?: string },
+  example: SolitaireHowToPlayExample,
+  caption?: TouchableExampleCaption,
+  headingLevel?: 4,
+) {
+  return (
+    <HowToPlayRule
+      headingLevel={headingLevel}
+      text={text}
+      note={note}
+      arrangement="stacked"
+      examples={<TouchableExample example={example} caption={caption} />}
+    />
+  );
+}
+
 function ignoreFigurePress() {}
 
 /**
- * 2つの違い（時間と回数を残して配り直すか、問題を変えて数え直すか）を言う。プレイ中のメニューにリセットは置かないので、
- * 時間と回数を数え直すのは別の問題だけになる。
+ * やり直しの操作ごとに、時間と取り消した手の数がどうなるかを言う。盤面を戻すはどちらも0に戻らず、別の問題はどちらも0になる。
+ * プレイ中のメニューにリセットは置かないので、0に戻るのは別の問題だけになる。
  */
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `配ったときの盤面に/戻します。/時間と/「${undo}」の回数は/そのままです。`,
+    text: `配ったときの盤面に/戻します。/時間と/${SOLITAIRE_RETRACTED_MOVE_LABEL}の数は/0に/戻りません。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: `同じレベルのほかの問題に/変えます。/時間と/「${undo}」の回数は/0から/数え直します。`,
+    text: `同じレベルのほかの問題に/変えます。/時間と/${SOLITAIRE_RETRACTED_MOVE_LABEL}の数は/0に/なります。`,
   },
 ];
-
-/** 配ったときに列に並べる札（左から1枚〜7枚）と、残りの山札の枚数。 */
-const dealtColumnCardCount =
-  (SOLITAIRE_COLUMN_COUNT * (SOLITAIRE_COLUMN_COUNT + 1)) / 2;
-const dealtStockCardCount = SOLITAIRE_CARD_COUNT - dealtColumnCardCount;
 
 /** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(SOLITAIRE_SCORE_MAXIMUMS) as [
@@ -132,11 +152,11 @@ const stabilityZeroScoreMoveCount = Math.ceil(
 
 /** 点ごとの決まり方。安定性は満点から取り消した手1手ごとに引き、速さは基準時間を超えた分だけ下がる（score.ts）。 */
 const scoreLeads = {
-  stability: `1手/取り消すごとに/満点から/下がります。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
+  stability: `満点から/1手/取り消すごとに/引きます。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
   speed: `問題ごとの/基準時間以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
 } as const satisfies Record<keyof typeof SOLITAIRE_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。 */
+/** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。操作の名前は括ったまま1つのかたまりで折り返す。 */
 function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
   switch (item) {
     case "stability":
@@ -144,7 +164,7 @@ function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
         <HowToPlayScoreRow
           measure={SOLITAIRE_RETRACTED_MOVE_LABEL}
           deduction={`1手 −${SOLITAIRE_RETRACTED_MOVE_PENALTY}点`}
-          text={`「${PLAY_OPERATION_PHRASES.undo}」で/取り消した手と/「${PLAY_OPERATION_PHRASES.restart}」で/なくなった手を/数えます。/山札を/押した手は/数えません。`}
+          text={`「${undo}」で/取り消した手と/「${restart}」で/なくなった手を/数えます。/山札を/押した手は/取り消しても/数えません。`}
           figure={<RetractionFlows />}
         />
       );
@@ -171,42 +191,37 @@ export function SolitaireHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description={`札を/マークごとに/AからKまで/組札に/積み上げる/パズルです。/${SOLITAIRE_COLUMN_COUNT}つの列には/左から/1枚〜${SOLITAIRE_COLUMN_COUNT}枚の札が/すべて/表を向いて/並んでいます。/残りの${dealtStockCardCount}枚は/山札に/重ねてあります。`}
+      description="札を/マークごとに/AからKまで/右上の/組札に/積み上げる/パズルです。/札は/下に並ぶ/7つの列と/左上の/山札に/配ってあります。"
       goal={<GoalPlayback />}
       onClose={onClose}
       rules={
         <>
-          <HowToPlayRule
-            text="列のいちばん手前の札には/数が/1つ小さくて/色の違う札を/置けます。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={stackDestinationExample}
-                caption={{ kind: "columns" }}
-              />
-            }
-          />
+          {renderSingleRule(
+            {
+              text: "列のいちばん手前の札には/数が/1つ小さくて/色が違う札を/置けます。",
+            },
+            stackDestinationExample,
+            { kind: "columns" },
+          )}
           {renderPairRule(
             {
-              text: "数が/1つずつ/小さくなって/色が/交互に/続く並びは/まとめて/動かせます。",
-              note: "置ける札から/手前までが/動きます。",
+              text: "数が/1つずつ/小さくなって/色が/交互に/変わる並びは/まとめて/動かせます。",
+              note: "置く所に/合う札から/いちばん手前までが/動きます。",
             },
             runAmountExamples,
             { kind: "amount" },
           )}
-          <HowToPlayRule
-            text="空いた列には/Kから/置けます。"
-            note="列のいちばん奥にある/Kは/空いた列へ/動かせません。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={emptyColumnExample}
-                caption={{ kind: "sources" }}
-              />
-            }
-          />
+          {/* 奥の K は、K から置ける決まりの例外なので、同じ項目の対の ✕ で見せる。 */}
           {renderPairRule(
-            { text: "札は/マークごとに/Aから/順に/組札へ/運べます。" },
+            {
+              text: "空いた列には/Kから/置けます。",
+              note: "列のいちばん奥にある/Kは/空いた列に/置けません。",
+            },
+            emptyColumnExamples,
+            emptyColumnCaption,
+          )}
+          {renderPairRule(
+            { text: "マークごとに/Aから/順に/組札へ/運べます。" },
             foundationOrderExamples,
             carryCaption,
           )}
@@ -215,61 +230,72 @@ export function SolitaireHowToPlayDialog({
             foundationReturnExamples,
             returnCaption,
           )}
-          <HowToPlayRule
-            text="山札を/押すと/1枚めくれて/捨て札に/重なります。"
-            note="捨て札は/いちばん上の札だけ/動かせます。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={stockDrawExample}
-                caption={{ kind: "events" }}
-              />
-            }
-          />
-          <HowToPlayRule
-            text="空になった/山札を/押すと/捨て札が/山札に/戻ります。"
-            note="何周でも/同じ順で/めくれます。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={stockRecycleExample}
-                caption={{ kind: "events" }}
-              />
-            }
-          />
+          {renderSingleRule(
+            {
+              text: "山札を/押すと/1枚めくれて/右隣の/捨て札に/重なります。",
+            },
+            stockDrawExample,
+            { kind: "events" },
+          )}
+          {renderSingleRule(
+            { text: "捨て札は/いちばん上の札だけ/動かせます。" },
+            wasteTopExample,
+            { kind: "events" },
+          )}
+          {renderSingleRule(
+            {
+              text: "空になった/山札を/押すと/捨て札が/戻ります。",
+              note: "何周しても/札は/同じ順に/出てきます。",
+            },
+            stockRecycleExample,
+            { kind: "events" },
+          )}
         </>
       }
       operations={
         <>
           <HowToPlaySection title="動かし方">
             <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text="動かす札を/押して選んでから/置く所を/押します。"
-                note="選び直すときは/選んだ札を/もう一度/押します。"
-                arrangement="stacked"
-                examples={<TouchableExample example={moveOperationExample} />}
-              />
+              {renderSingleRule(
+                {
+                  text: "動かす札を/押して選んでから/置く所を/押します。",
+                  note: "選ぶのを/やめるときは/選んだ札を/もう一度/押します。",
+                },
+                moveOperationExample,
+                undefined,
+                4,
+              )}
             </li>
             <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text="札を/選んでいても/山札を/押せます。"
-                note="そのあと/動かす札を/選び直します。"
-                arrangement="stacked"
-                examples={
-                  <TouchableExample example={stockWhileSelectedExample} />
-                }
-              />
+              {renderSingleRule(
+                {
+                  text: "札を/選んでいても/山札を/押せます。",
+                  note: "押した後は/動かす札を/もう一度/選びます。",
+                },
+                stockWhileSelectedExample,
+                undefined,
+                4,
+              )}
             </li>
             <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text="4つの組札のどれを押しても/同じマークの組札へ/運べます。"
-                note="並びを/選んでいても/組札へは/いちばん手前の1枚だけを/運びます。"
-                arrangement="stacked"
-                examples={<TouchableExample example={foundationPressExample} />}
-              />
+              {renderSingleRule(
+                {
+                  text: "選んだ札は/どの組札を/押しても/同じマークの組札へ/運べます。",
+                },
+                foundationPressExample,
+                undefined,
+                4,
+              )}
+            </li>
+            <li>
+              {renderSingleRule(
+                {
+                  text: "並びを/選んでいても/組札へは/いちばん手前の1枚だけが/運ばれます。",
+                },
+                foundationRunExample,
+                undefined,
+                4,
+              )}
             </li>
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
@@ -280,21 +306,19 @@ export function SolitaireHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/最後の1手を/取り消します。/山札を/押した手も/取り消せます。`}
-              note={`「${undo}」の回数が/1つ/増えます。/時間は/戻りません。`}
+              text={`「${undo}」で/最後の1手を/取り消します。/山札を/押したのも/取り消せます。`}
+              note="時間は/戻りません。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
           {/* 見出しは、プレイ画面の知らせの言葉にそろえる。 */}
-          <HowToPlaySection title={SOLITAIRE_STUCK_NOTICE_LABEL}>
+          <HowToPlaySection
+            title={SOLITAIRE_STUCK_NOTICE_LABEL}
+            lead={`どう動かしても/組札へ/運べないと/分かると/盤面の下に/この知らせが/出ます。/「${undo}」で/取り消せば/続けられます。`}
+          >
+            {/* 知らせの図は押せないので、触れる例の面に置かず、待ったのボタンの図と同じく地の上に置いて見分けられるようにする。 */}
             <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text="どう動かしても/組札へ/運べなくなると/この知らせが/出ます。"
-                note={`「${undo}」で/取り消せば/続けられます。`}
-                arrangement="stacked"
-                examples={<StuckNoticeFigure />}
-              />
+              <StuckNoticeFigure />
             </li>
           </HowToPlaySection>
         </>

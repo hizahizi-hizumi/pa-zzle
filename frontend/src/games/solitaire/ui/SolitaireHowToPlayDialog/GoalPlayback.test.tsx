@@ -12,6 +12,7 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/GoalPlayback";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -19,14 +20,19 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
   prefersReducedMotion: vi.fn(() => false),
 }));
 
-const { GOAL_START_HOLD_MS, GOAL_MOVE_INTERVAL_MS, getMoveOperation } =
-  _private;
+vi.mock("@/lib/audio/sound-effects", () => ({
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+  REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
+}));
+
+const { GOAL_START_HOLD_MS, getMoveDelayMs, getMoveOperation } = _private;
 
 const moveCount = goalFigure.moves.length;
 
 /** 最後の札を動かし始めるまで。 */
-const lastMoveAtMs =
-  GOAL_START_HOLD_MS + (moveCount - 1) * GOAL_MOVE_INTERVAL_MS;
+const lastMoveAtMs = getMoveDelayMs(moveCount);
 
 /** 盤面に描かれた組札。本番の盤面部品で描くので、本番と同じ読み上げ名を持つ。 */
 function readFoundations(): (string | null)[] {
@@ -36,10 +42,10 @@ function readFoundations(): (string | null)[] {
 }
 
 const startFoundations = [
-  "♠の組札、♠J",
-  "♥の組札、♥J",
-  "♦の組札、♦J",
-  "♣の組札、♣J",
+  "♠の組札、なし",
+  "♥の組札、なし",
+  "♦の組札、なし",
+  "♣の組札、なし",
 ];
 const goalFoundations = [
   "♠の組札、♠K",
@@ -73,6 +79,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.mocked(playSound).mockClear();
 });
 
 describe("GoalPlayback", () => {
@@ -88,15 +95,29 @@ describe("GoalPlayback", () => {
       expect(getReplayButton().disabled).toBe(true);
     });
 
-    test("始まりの盤面を見せた後、1枚目を組札へ運ぶこと", () => {
+    test("始まりの盤面を見せた後、1枚目の ♠A を組札へ運ぶこと", () => {
       advance(GOAL_START_HOLD_MS);
 
       expect(readFoundations()).toEqual([
-        "♠の組札、♠J",
-        "♥の組札、♥Q",
-        "♦の組札、♦J",
-        "♣の組札、♣J",
+        "♠の組札、♠A",
+        "♥の組札、なし",
+        "♦の組札、なし",
+        "♣の組札、なし",
       ]);
+    });
+
+    test("手と手の間を、終盤ほど短くすること", () => {
+      const intervals = [2, moveCount].map(
+        (step) => getMoveDelayMs(step) - getMoveDelayMs(step - 1),
+      );
+
+      expect(intervals[1]).toBeLessThan(intervals[0]!);
+    });
+
+    test("最後の札を運び終えるまでに、音を鳴らさないこと", () => {
+      advance(lastMoveAtMs + 5_000);
+
+      expect(vi.mocked(playSound)).not.toHaveBeenCalled();
     });
 
     test("最後の札を運ぶと、組札がどれも K になること", () => {
@@ -117,15 +138,13 @@ describe("GoalPlayback", () => {
         expect(getReplayButton().disabled).toBe(false);
       });
 
-      test("動く札の重なりを盤面の中に閉じ、飛ばす面を盤面より後に描いて、動いている札の上でも押せるようにすること", () => {
+      test("飛ばす所を盤面の全体に重ね、盤面の大きさと同じ所を押せるようにすること", () => {
         const board = screen.getByRole("img", { name: "ゴールの盤面" });
         const skipTarget = querySkipTarget()!;
 
-        const isolatedLayer = board.querySelector(":scope > .isolate");
-        const order = board.compareDocumentPosition(skipTarget);
+        const sharesBoardArea = skipTarget.parentElement?.contains(board);
 
-        expect(isolatedLayer).not.toBeNull();
-        expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(sharesBoardArea).toBe(true);
       });
     });
 
@@ -169,7 +188,7 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
       advance(GOAL_START_HOLD_MS);
       for (let step = 2; step <= moveCount; step += 1) {
-        advance(GOAL_MOVE_INTERVAL_MS);
+        advance(getMoveDelayMs(step) - getMoveDelayMs(step - 1));
       }
       await act(async () => {
         await vi.advanceTimersByTimeAsync(5_000);

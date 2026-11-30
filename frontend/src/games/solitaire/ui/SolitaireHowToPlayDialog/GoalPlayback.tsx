@@ -12,14 +12,17 @@ import { goalFigure } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure
 import { HowToPlayBoard } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。組札がどれも J まで積まれ、残りが列に並んでいることを読み取れる長さにする。 */
+/** 始まりの盤面を見せておく間。配ったときの列と山札の形を読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 900;
 
 /**
- * 1手ずつ運び始める間。前の札が組札に着いてから次の札を動かし、動く札を1枚ずつにする。
- * 札が移る動き（200ms）に、どの列からどの組札へ運んだかを目で追える間を足す。
+ * 手と手の間。52枚を運ぶ76手を、ほかのゲームのゴールの盤面と同じく数秒で見せるため、終盤ほど速く流す。
+ * 最初の手は、札が移る動き（200ms）に、列や捨て札からどの組札へ運んだかを目で追える間を足した長さにし、手ごとに
+ * `GOAL_MOVE_INTERVAL_DECAY` を掛けて縮め、`GOAL_MOVE_INTERVAL_MIN_MS` で止める。終盤は前の札が組札に着く前に次の札が動き出す。
  */
-const GOAL_MOVE_INTERVAL_MS = 360;
+const GOAL_MOVE_INTERVAL_START_MS = 360;
+const GOAL_MOVE_INTERVAL_DECAY = 0.85;
+const GOAL_MOVE_INTERVAL_MIN_MS = 50;
 
 /** 始まりの盤面から1手ずつ運んだ盤面。最後がゴールの盤面。 */
 const goalStates: readonly SolitaireState[] = listGoalStates();
@@ -34,6 +37,18 @@ function listGoalStates(): SolitaireState[] {
 }
 
 const moveCount = goalFigure.moves.length;
+
+/** 始まりから `step` 手目（1始まり）を打つまでの時間。 */
+function getMoveDelayMs(step: number): number {
+  let delay = GOAL_START_HOLD_MS;
+  for (let previous = 1; previous < step; previous += 1) {
+    delay += Math.max(
+      GOAL_MOVE_INTERVAL_MIN_MS,
+      GOAL_MOVE_INTERVAL_START_MS * GOAL_MOVE_INTERVAL_DECAY ** (previous - 1),
+    );
+  }
+  return delay;
+}
 
 /** 盤面を `step` 手目まで運んだ姿にする、本番の盤面への操作の知らせ。0手目は知らせない。 */
 function getMoveOperation(
@@ -56,7 +71,7 @@ function getMoveOperation(
 }
 
 /**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から本番と同じ札が移る動きで1枚ずつ組札へ運び、最後の手で本番のクリアの動き
+ * 入口のゴールの盤面。開いたときに1回、配ったときの盤面から本番と同じ札が移る動きで1枚ずつ組札へ運び、最後の手で本番のクリアの動き
  * （組札を順に照らす）を返す。音は鳴らさない。
  * 運んでいる途中に盤面を押すと、残りを飛ばして、運び終えた最後の姿をすぐ見せる。運び終えた後は、見せ直すボタンを出す。
  * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
@@ -93,7 +108,7 @@ export function GoalPlayback() {
                 step: next,
                 operation: getMoveOperation(next, playCount),
               }),
-            GOAL_START_HOLD_MS + (next - 1) * GOAL_MOVE_INTERVAL_MS,
+            getMoveDelayMs(next),
           ),
         );
       }
@@ -117,7 +132,7 @@ export function GoalPlayback() {
   return (
     <FigureCardSizeScope size="goal">
       <FigureCardWidth>
-        {(cardWidth) => (
+        {(cardWidth, areaWidth) => (
           <HowToPlayGoalFrame
             board={
               <div role="img" aria-label="ゴールの盤面">
@@ -128,6 +143,7 @@ export function GoalPlayback() {
                   columnCardCapacity={goalFigure.columnCardCapacity}
                   selectedSource={null}
                   operation={shown.operation}
+                  groundWidth={areaWidth}
                   onClearAnimationComplete={finishClearing}
                 />
               </div>
@@ -146,7 +162,7 @@ export function GoalPlayback() {
 
 export const _private = {
   GOAL_START_HOLD_MS,
-  GOAL_MOVE_INTERVAL_MS,
+  getMoveDelayMs,
   getMoveOperation,
   goalStates,
 };

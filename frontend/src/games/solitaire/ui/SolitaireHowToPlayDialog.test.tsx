@@ -62,15 +62,14 @@ describe("SolitaireHowToPlayDialog", () => {
     expect(goal).toBeTruthy();
   });
 
-  test("入口の文で、配ったときの列の札と山札の枚数を言うこと", () => {
+  test("入口の文で、組札・列・山札の呼び名を本番の盤面の場所と結びつけること", () => {
     const [description] = getSentences(getDialog(), "パズルです。").map(
       (sentence) => sentence.textContent,
     );
 
-    expect(description).toContain(
-      "7つの列には左から1枚〜7枚の札がすべて表を向いて並んでいます。",
+    expect(description).toBe(
+      "札をマークごとにAからKまで右上の組札に積み上げるパズルです。札は下に並ぶ7つの列と左上の山札に配ってあります。",
     );
-    expect(description).toContain("残りの24枚は山札に重ねてあります。");
   });
 
   describe("ルールのタブを開いた場合", () => {
@@ -89,13 +88,13 @@ describe("SolitaireHowToPlayDialog", () => {
         "置ける、置けない",
         "9♠から\n3枚が動く",
         "8♥から\n2枚が動く",
-        "・奥のK",
-        "・Kでない",
-        "置ける、置けない",
+        "置ける",
+        "置けない",
         "運べる",
         "運べない",
         "置ける",
         "置けない",
+        "8♠を選んだ",
       ]);
     });
 
@@ -106,7 +105,7 @@ describe("SolitaireHowToPlayDialog", () => {
 
       const notes = getSentences(
         rules,
-        "列のいちばん奥にあるKは空いた列へ動かせません。",
+        "列のいちばん奥にあるKは空いた列に置けません。",
       ).map((note) => note.tagName);
 
       expect(headings).toContain("空いた列にはKから置けます。");
@@ -129,12 +128,30 @@ describe("SolitaireHowToPlayDialog", () => {
       expect(items).toEqual([true, true, false]);
     });
 
-    test("状態の知らせを、プレイ画面と同じ言葉の見出しで載せること", () => {
+    test("状態の知らせを、プレイ画面と同じ言葉の見出しで載せ、知らせの図を触れる例の面の外に置くこと", () => {
       const heading = within(operations).getByRole("heading", {
         name: "組札へ運べない",
       });
+      const section = heading.closest("section") ?? heading.parentElement!;
 
-      expect(heading).toBeTruthy();
+      const figure = within(section).getByRole("img", {
+        name: "盤面の下に出る知らせ",
+      });
+      const resetButtons = within(section).queryAllByRole("button", {
+        name: "例を元に戻す",
+      });
+
+      expect(figure).toBeTruthy();
+      expect(resetButtons).toEqual([]);
+    });
+
+    test("やり直しで、時間と取り消した手の数が盤面を戻すでは0に戻らず、別の問題では0になると言うこと", () => {
+      const sentences = [
+        "時間と取り消した手の数は0に戻りません。",
+        "時間と取り消した手の数は0になります。",
+      ].map((text) => getSentences(operations, text).length);
+
+      expect(sentences).toEqual([1, 1]);
     });
   });
 
@@ -153,14 +170,22 @@ describe("SolitaireHowToPlayDialog", () => {
       expect(headings).toEqual(["安定性 60点", "速さ 40点"]);
     });
 
-    test("安定性が0点になる取り消した手の数を言うこと", () => {
-      const leads = getSentences(scoring, "満点から下がります。").map(
+    test("満点から1手ごとに引くことと、安定性が0点になる取り消した手の数を言うこと", () => {
+      const leads = getSentences(scoring, "取り消すごとに引きます。").map(
         (lead) => lead.textContent,
       );
 
       expect(leads).toEqual([
-        "1手取り消すごとに満点から下がります。20手取り消すと0点です。",
+        "満点から1手取り消すごとに引きます。20手取り消すと0点です。",
       ]);
+    });
+
+    test("数えるものの文で、括った操作の名前を1つのかたまりで折り返すこと", () => {
+      const phrases = ["「待った」で", "「盤面を戻す」で"].map(
+        (phrase) => within(scoring).queryAllByText(phrase).length,
+      );
+
+      expect(phrases).toEqual([1, 1]);
     });
   });
 });

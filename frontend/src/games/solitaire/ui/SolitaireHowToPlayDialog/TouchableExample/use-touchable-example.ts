@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
-import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
+import {
+  createSolitaireOperation,
+  type SolitaireOperation,
+} from "@/games/solitaire/play/use-solitaire-play";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import type { SolitaireHowToPlayExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import {
@@ -46,17 +49,7 @@ export function useTouchableExample(
     );
     operationIdRef.current += 1;
     const id = operationIdRef.current;
-    setOperation(
-      selection.type === "move"
-        ? {
-            id,
-            type: "moved",
-            move: selection.move,
-            stateBefore: board.state,
-            isClearingMove: false,
-          }
-        : { id, ...selection },
-    );
+    setOperation(createSolitaireOperation(id, selection, board.state, false));
     setBoard(next);
     reportChange(hasExampleBoardChanged(next, example));
   }

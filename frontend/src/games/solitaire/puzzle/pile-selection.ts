@@ -100,3 +100,22 @@ export function selectSolitairePile(
     ? { type: "move", move: transfer }
     : { type: "invalid", pile };
 }
+
+/**
+ * 山を押して盤面が受け付けた後に選んでいる置き元。置き元を選ぶとその山を、選ぶのをやめるか手を打つと `null` を返す。
+ * 受け付けない山を押したときは、前の選びのままにし、正しい置き先を押し直せばそのまま手を打てるようにする。
+ */
+export function getSolitaireSelectedSourceAfterPress(
+  selectedSource: SolitaireSource | null,
+  selection: SolitairePileSelection,
+): SolitaireSource | null {
+  switch (selection.type) {
+    case "source-selected":
+      return selection.source;
+    case "source-deselected":
+    case "move":
+      return null;
+    case "invalid":
+      return selectedSource;
+  }
+}

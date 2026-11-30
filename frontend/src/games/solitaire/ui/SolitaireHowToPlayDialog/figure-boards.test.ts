@@ -4,8 +4,10 @@ import {
 } from "@/games/solitaire/puzzle/pile-selection";
 import { applySolitaireMove } from "@/games/solitaire/puzzle/rules";
 import {
+  countSolitaireFoundationCards,
   isSameSolitaireState,
   isSolitaireCleared,
+  SOLITAIRE_COLUMN_COUNT,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 import {
@@ -14,10 +16,11 @@ import {
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
 import {
-  emptyColumnExample,
+  emptyColumnExamples,
   foundationOrderExamples,
   foundationPressExample,
   foundationReturnExamples,
+  foundationRunExample,
   goalFigure,
   moveOperationExample,
   retractionFlows,
@@ -29,9 +32,11 @@ import {
   stockDrawExample,
   stockRecycleExample,
   stockWhileSelectedExample,
+  wasteTopExample,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import {
   createSolitaireExampleBoard,
+  findExampleTrialRejection,
   findExampleTrialTransfer,
   pressSolitaireExamplePile,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
@@ -175,41 +180,51 @@ describe("ルールの例の場合", () => {
     (columnIndex) => ({ pile: "column", columnIndex }) as const,
   );
   const verdictPairs = [
+    ["空いた列", emptyColumnExamples],
     ["組札の順", foundationOrderExamples],
     ["組札から列へ置く", foundationReturnExamples],
   ] as const;
   const pressPaths = [
     ["列に重ねる", stackDestinationExample, ["move"]],
-    ["山札をめくって使う", stockDrawExample, ["move", "source-selected"]],
+    ["山札をめくる", stockDrawExample, ["move"]],
+    ["捨て札のいちばん上を動かす", wasteTopExample, ["move"]],
     [
       "捨て札を山札へ戻して何周もめくる",
       stockRecycleExample,
       ["move", "move", "move", "move"],
     ],
-    ["空いた列へ動かす", emptyColumnExample, ["source-selected", "move"]],
+    ["空いた列へ置く", emptyColumnExamples[0], ["move"]],
     [
       "動かし方",
       moveOperationExample,
-      ["source-selected", "move", "source-selected", "source-deselected"],
+      ["source-selected", "source-deselected", "source-selected", "move"],
     ],
-    ["選んでいる間に山札を押す", stockWhileSelectedExample, ["move"]],
+    [
+      "選んでいる間に山札を押す",
+      stockWhileSelectedExample,
+      ["move", "source-selected"],
+    ],
     ["組札の押し方", foundationPressExample, ["source-selected", "move"]],
+    ["並びを組札へ運ぶ", foundationRunExample, ["source-selected", "move"]],
   ] as const;
 
   const touchableExamples = [
     ["列に重ねる", stackDestinationExample],
     ["並びの3枚が動く", runAmountExamples[0]],
     ["並びの2枚が動く", runAmountExamples[1]],
-    ["空いた列", emptyColumnExample],
+    ["空いた列に置ける", emptyColumnExamples[0]],
+    ["空いた列に置けない", emptyColumnExamples[1]],
     ["組札へ運べる", foundationOrderExamples[0]],
     ["組札へ運べない", foundationOrderExamples[1]],
     ["組札から列へ置ける", foundationReturnExamples[0]],
     ["組札から列へ置けない", foundationReturnExamples[1]],
     ["山札をめくる", stockDrawExample],
+    ["捨て札のいちばん上を動かす", wasteTopExample],
     ["捨て札を山札へ戻す", stockRecycleExample],
     ["動かし方", moveOperationExample],
     ["選んでいる間に山札を押す", stockWhileSelectedExample],
     ["組札の押し方", foundationPressExample],
+    ["並びを組札へ運ぶ", foundationRunExample],
   ] as const;
 
   test.each(touchableExamples)(
@@ -221,22 +236,12 @@ describe("ルールの例の場合", () => {
     },
   );
 
-  test("空いた列の例は、奥に札のある K の並びだけを空いた列へ動かせること", () => {
-    const results = emptyColumnExample.layout.columns.map(
-      (columnIndex) =>
-        selectSolitairePile(
-          emptyColumnExample.state,
-          { pile: "column", columnIndex },
-          { pile: "column", columnIndex: 3 },
-        ).type,
+  test("空いた列の対は、奥に札のある K の並びは置けて、いちばん奥の K から始まる列は置けないわけになること", () => {
+    const rejections = emptyColumnExamples.map((example) =>
+      findExampleTrialRejection(createSolitaireExampleBoard(example), example),
     );
 
-    expect(results).toEqual([
-      "invalid",
-      "move",
-      "invalid",
-      "source-deselected",
-    ]);
+    expect(rejections).toEqual([null, "bottom-king"]);
   });
 
   test("列に重ねる例の置き元からは、♠8 の列にだけ置けること", () => {
@@ -249,7 +254,7 @@ describe("ルールの例の場合", () => {
         ).type,
     );
 
-    expect(results).toEqual(["move", "invalid", "invalid"]);
+    expect(results).toEqual(["invalid", "move", "invalid"]);
   });
 
   test("並びの例は、置く所によって動く枚数が3枚と2枚になること", () => {
@@ -280,7 +285,7 @@ describe("ルールの例の場合", () => {
     },
   );
 
-  test("組札の押し方の例は、並びを選んで ♠ の組札を押しても、いちばん手前の ♥3 だけが ♥ の組札へ運ばれること", () => {
+  test("組札の押し方の例は、♥3 を選んで ♠ の組札を押しても、♥ の組札へ運ばれること", () => {
     const board = foundationPressExample.presses.reduce(
       (current, pile) =>
         pressSolitaireExamplePile(current, pile, foundationPressExample).board,
@@ -293,7 +298,28 @@ describe("ルールの例の場合", () => {
       diamonds: 0,
       clubs: 0,
     });
+  });
+
+  test("並びを組札へ運ぶ例は、♣4・♥3 の並びを選んで組札を押すと、いちばん手前の ♥3 だけが運ばれること", () => {
+    const board = foundationRunExample.presses.reduce(
+      (current, pile) =>
+        pressSolitaireExamplePile(current, pile, foundationRunExample).board,
+      createSolitaireExampleBoard(foundationRunExample),
+    );
+
+    expect(board.state.foundations.hearts).toBe(3);
     expect(board.state.columns[0]).toHaveLength(1);
+  });
+
+  test("捨て札のいちばん上を動かす例は、上の ♠8 を列へ置くと、下の ♣5 が捨て札のいちばん上に出ること", () => {
+    const board = wasteTopExample.presses.reduce(
+      (current, pile) =>
+        pressSolitaireExamplePile(current, pile, wasteTopExample).board,
+      createSolitaireExampleBoard(wasteTopExample),
+    );
+
+    expect(board.state.columns[0]).toHaveLength(2);
+    expect(board.state.waste).toEqual([wasteTopExample.state.waste[0]]);
   });
 
   test("選んでいる間に山札を押す例は、めくって選ぶのをやめること", () => {
@@ -309,12 +335,33 @@ describe("ルールの例の場合", () => {
 });
 
 describe("ゴールの盤面の場合", () => {
-  test("始まりの盤面から本番の手で運び切ると、最後の手でクリアの盤面になること", () => {
+  test("始まりの盤面は、配ったときの形（7つの列に1枚から7枚・山札24枚・組札は空）で、52枚を1回ずつ配ること", () => {
+    const { columns, stock, waste } = goalFigure.start;
+    const cards = [...columns.flat(), ...stock, ...waste];
+
+    expect(columns.map(({ length }) => length)).toEqual(
+      Array.from({ length: SOLITAIRE_COLUMN_COUNT }, (_, index) => index + 1),
+    );
+    expect(stock).toHaveLength(24);
+    expect(waste).toHaveLength(0);
+    expect(countSolitaireFoundationCards(goalFigure.start.foundations)).toBe(0);
+    expect(new Set(cards).size).toBe(52);
+  });
+
+  test("始まりの盤面から本番の手で全手を打ち直すと、最後の手でクリアの盤面になること", () => {
     const states = playGoalMoves();
 
     expect(states.every((state) => state !== null)).toBe(true);
     expect(isSolitaireCleared(states.at(-1)!)).toBe(true);
     expect(isSolitaireCleared(states.at(-2)!)).toBe(false);
+  });
+
+  test("列の高さは、いちばん長い列（7枚）が入る高さにすること", () => {
+    const longest = Math.max(
+      ...goalFigure.start.columns.map(({ length }) => length),
+    );
+
+    expect(goalFigure.columnCardCapacity).toBe(longest);
   });
 });
 

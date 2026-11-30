@@ -11,15 +11,16 @@ import {
   SOLITAIRE_CARD_ASPECT_RATIO,
   SOLITAIRE_CARD_OFFSET_RATIO,
 } from "@/games/solitaire/ui/board/board-geometry";
+import { goalFigure } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 
 /**
  * 遊び方の図の札の幅の決め方。
  * - `example`: ルールと操作の例。スマートフォンでは本番の札（幅 390px の画面で約 50px）と同じ物に見える大きさにし、
  *   PC では盤面を大きく見せる。
  * - `goal`: 入口のゴールの盤面。本番と同じ並び（上の段と7つの列）を置き場所に合わせる。幅は7つの山と間（6 × 4px）と
- *   卓の地の縁（2 × 8px）が置き場所の幅に、高さは上の段と列（札2枚を重ねた高さ）と間（8px）と縁（2 × 8px）が、
- *   置き場所の高さから見せ直すボタンの段を除いた高さと、層が渡す盤面の大きさの上限に収まる大きさにする。
- *   横に長い盤面なので、上限は高さにだけ当てる。
+ *   卓の地の縁（2 × 8px）が置き場所の幅に、高さは上の段と列（配ったときのいちばん長い7枚を重ねた高さ）と間（8px）と
+ *   縁（2 × 8px）が、置き場所の高さから見せ直すボタンの段を除いた高さと、層が渡す盤面の大きさの上限に収まる大きさにする。
+ *   上限は高さにだけ当てる。高さで札が小さくなっても、卓の地は置き場所の幅いっぱいに広げ、左右の端を文にそろえる。
  * - `flowFrame`: 採点の流れの図のコマ。2つの山の姿2つと矢印1つが面に収まる大きさにし、例の札より大きくしない。
  *   矢印の名前は3文字までの行なので矢印の列に 2.625rem、姿と矢印の間（2 × 8px）と、コマの中の山の間（2 × 4px）と、
  *   詰めた卓の地の縁（4 × 4px）で 40px を取る。
@@ -29,9 +30,10 @@ export type SolitaireFigureCardSize = "example" | "goal" | "flowFrame";
 const exampleCardWidth =
   "[--solitaire-example-card:--spacing(11)] lg:[--solitaire-example-card:--spacing(18)]";
 
-/** ゴールの盤面の高さの、札の幅に対する比。上の段の札と、札2枚を重ねた列。 */
+/** ゴールの盤面の高さの、札の幅に対する比。上の段の札と、いちばん長い列。 */
 const goalHeightRatio =
-  SOLITAIRE_CARD_ASPECT_RATIO * (2 + SOLITAIRE_CARD_OFFSET_RATIO);
+  SOLITAIRE_CARD_ASPECT_RATIO *
+  (2 + (goalFigure.columnCardCapacity - 1) * SOLITAIRE_CARD_OFFSET_RATIO);
 
 const figureCardWidths = {
   example: "var(--solitaire-example-card)",
@@ -64,8 +66,11 @@ export function FigureCardSizeScope({
 const FALLBACK_CARD_WIDTH_PX = 44;
 
 type FigureCardWidthProps = {
-  /** 測った札の幅（px）で図を描く。 */
-  children: (cardWidth: number) => ReactNode;
+  /**
+   * 測った札の幅（px）と、置き場所のコンテナの幅（px。測れないときは `null`）で図を描く。コンテナの幅は、盤面の卓の地を
+   * 置き場所いっぱいに広げ、文の左右の端にそろえるのに使う。
+   */
+  children: (cardWidth: number, areaWidth: number | null) => ReactNode;
 };
 
 /**
@@ -75,25 +80,31 @@ type FigureCardWidthProps = {
  */
 export function FigureCardWidth({ children }: FigureCardWidthProps) {
   const probeRef = useRef<HTMLSpanElement>(null);
+  const areaProbeRef = useRef<HTMLSpanElement>(null);
   const [cardWidth, setCardWidth] = useState(FALLBACK_CARD_WIDTH_PX);
+  const [areaWidth, setAreaWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const probe = probeRef.current;
-    if (probe === null) {
+    const areaProbe = areaProbeRef.current;
+    if (probe === null || areaProbe === null) {
       return;
     }
-    function measure(element: HTMLElement) {
-      const width = Math.floor(element.getBoundingClientRect().width);
+    function measure() {
+      const width = Math.floor(probe!.getBoundingClientRect().width);
       if (width > 0) {
         setCardWidth(width);
       }
+      const area = areaProbe!.getBoundingClientRect().width;
+      setAreaWidth(area > 0 ? area : null);
     }
-    measure(probe);
+    measure();
     if (typeof ResizeObserver === "undefined") {
       return;
     }
-    const observer = new ResizeObserver(() => measure(probe));
+    const observer = new ResizeObserver(measure);
     observer.observe(probe);
+    observer.observe(areaProbe);
     return () => observer.disconnect();
   }, []);
 
@@ -104,7 +115,12 @@ export function FigureCardWidth({ children }: FigureCardWidthProps) {
         aria-hidden="true"
         className="pointer-events-none invisible absolute h-0 w-(--solitaire-figure-card)"
       />
-      {children(cardWidth)}
+      <span
+        ref={areaProbeRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute h-0 w-[100cqw]"
+      />
+      {children(cardWidth, areaWidth)}
     </>
   );
 }
