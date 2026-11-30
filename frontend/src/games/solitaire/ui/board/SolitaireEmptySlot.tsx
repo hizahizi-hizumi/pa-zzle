@@ -23,7 +23,7 @@ export function SolitaireEmptySlot({
     <span
       aria-hidden="true"
       className={cn(
-        "flex items-center justify-center font-sans leading-none",
+        "flex items-center justify-center",
         solitaireToneClassNames.emptySlot,
         edge && solitaireToneClassNames.emptySlotEdge,
       )}
@@ -31,7 +31,6 @@ export function SolitaireEmptySlot({
         width,
         height: width * SOLITAIRE_CARD_ASPECT_RATIO,
         borderRadius: width * 0.1,
-        fontSize: width * 0.5,
       }}
     >
       {children}
