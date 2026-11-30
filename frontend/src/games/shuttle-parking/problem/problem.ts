@@ -43,10 +43,10 @@ export type ShuttleParkingIdentifiedProblem = {
   identity: ShuttleParkingProblemIdentity;
 };
 
-// 確かめた範囲（車8台・6×6〜7×7・待機枠2〜4）を含み、説明の例に使う小さな駐車場も受け付ける範囲。
+// 確かめた範囲（車12台・8×8・待機枠2〜4）を含み、説明の例に使う小さな駐車場も受け付ける範囲。
 const minimumLotSize = 4;
-const maximumLotSize = 7;
-const maximumCarCount = 8;
+const maximumLotSize = 8;
+const maximumCarCount = 12;
 const maximumBayCount = 4;
 const sideCodes = {
   top: "t",

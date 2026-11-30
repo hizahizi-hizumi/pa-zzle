@@ -7,10 +7,8 @@ import {
 import { assertShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 
 const conditions = [
-  { size: 6, opening: "adjacent2" },
-  { size: 6, opening: "one" },
-  { size: 7, opening: "adjacent2" },
-  { size: 7, opening: "one" },
+  { size: 8, opening: "adjacent2" },
+  { size: 8, opening: "one" },
 ] as const;
 
 describe("generateShuttleParkingCandidate", () => {

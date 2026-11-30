@@ -19,19 +19,18 @@ import {
 } from "@/games/shuttle-parking/puzzle/lot";
 
 /**
- * 生成条件（D-03）。車8台、駐車場は 6×6 か 7×7、出口は上だけか上と右、定員は2と3を半々に引く、
- * 色は3色か4色か2台ずつの組。待機枠は解ける最小の数（2〜4。範囲の外は捨てる）。レベルでは絞らない。
+ * 生成条件（D-03）。車12台、駐車場は 8×8、出口は上だけか上と右、定員は2と3を半々に引く、
+ * 色は3色を1/3・4色を2/3で引き、どの色も台数をそろえる。待機枠は解ける最小の数（2〜4。範囲の外は捨てる）。レベルでは絞らない。
  */
-export const SHUTTLE_PARKING_CAR_COUNT = 8;
-export const SHUTTLE_PARKING_LOT_SIZES = [6, 7] as const;
+export const SHUTTLE_PARKING_CAR_COUNT = 12;
+export const SHUTTLE_PARKING_LOT_SIZES = [8] as const;
 export const SHUTTLE_PARKING_OPENINGS = {
   adjacent2: ["top", "right"],
   one: ["top"],
 } as const satisfies Record<string, readonly ShuttleParkingSide[]>;
 export type ShuttleParkingOpening = keyof typeof SHUTTLE_PARKING_OPENINGS;
-export const SHUTTLE_PARKING_COLOR_SCHEMES = ["3", "4", "pairs"] as const;
-export type ShuttleParkingColorScheme =
-  (typeof SHUTTLE_PARKING_COLOR_SCHEMES)[number];
+/** 色の数の引き方。3色を1/3、4色を2/3で引く。 */
+export const SHUTTLE_PARKING_COLOR_COUNTS = [3, 4, 4] as const;
 
 const LONG_CAR_SHARE = 0.5;
 /** すでに出せる車のどれかを塞ぐ位置を選ぶ確率。逆順が必ず出せる順になるよう、置く時点で出られる車だけを置く。 */
@@ -155,15 +154,13 @@ function placeCars(
 }
 
 function assignColors(
-  scheme: ShuttleParkingColorScheme,
+  colorCount: (typeof SHUTTLE_PARKING_COLOR_COUNTS)[number],
   random: ProblemRandom,
 ): ShuttleParkingCar["color"][] {
-  const count =
-    scheme === "pairs" ? SHUTTLE_PARKING_CAR_COUNT / 2 : Number(scheme);
   return shuffleProblemValues(
     Array.from(
       { length: SHUTTLE_PARKING_CAR_COUNT },
-      (_, index) => SHUTTLE_PARKING_COLORS[index % count]!,
+      (_, index) => SHUTTLE_PARKING_COLORS[index % colorCount]!,
     ),
     random,
   );
@@ -171,7 +168,7 @@ function assignColors(
 
 /**
  * 1つの seed から、生成条件どおりの候補を1つ作る。待機枠は解ける最小の数にし、それが範囲の外なら `null`。
- * 「色」の組（3色・4色・2台ずつ）は seed から引く。
+ * 色の数は seed から引く。
  */
 export function generateShuttleParkingCandidate(
   conditions: ShuttleParkingGenerationConditions,
@@ -189,7 +186,7 @@ export function generateShuttleParkingCandidate(
   }
   if (!placements) return null;
   const colors = assignColors(
-    pickProblemValue(SHUTTLE_PARKING_COLOR_SCHEMES, random),
+    pickProblemValue(SHUTTLE_PARKING_COLOR_COUNTS, random),
     random,
   );
   const cars = placements.map((placement, index) => ({

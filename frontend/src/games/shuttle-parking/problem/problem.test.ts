@@ -120,23 +120,23 @@ describe("assertShuttleParkingProblem", () => {
   test.each([
     [
       "確かめた範囲より大きい駐車場",
-      { ...problem, lot: { ...problem.lot, size: 8 } },
+      { ...problem, lot: { ...problem.lot, size: 9 } },
     ],
     ["待機枠が5つ以上", { ...problem, bayCount: 5 }],
     [
-      "車が9台以上",
+      "車が13台以上",
       {
         lot: {
-          size: 7,
+          size: 8,
           openSides: ["top"],
-          cars: Array.from({ length: 9 }, (_, index) => ({
+          cars: Array.from({ length: 13 }, (_, index) => ({
             ...car,
-            row: index < 7 ? 0 : 4,
-            column: index % 7,
+            row: index < 8 ? 0 : 4,
+            column: index % 8,
             capacity: 2 as const,
           })),
         },
-        passengers: Array.from({ length: 18 }, () => "b" as const),
+        passengers: Array.from({ length: 26 }, () => "b" as const),
         bayCount: 3,
       },
     ],

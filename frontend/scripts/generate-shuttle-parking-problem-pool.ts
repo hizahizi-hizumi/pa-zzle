@@ -37,7 +37,10 @@ import {
   measureShuttleParkingWeightBounds,
   ShuttleParkingReader,
 } from "@/games/shuttle-parking/problem/generation/readers";
-import { AnalysisGame } from "@/games/shuttle-parking/problem/generation/state-game";
+import {
+  AnalysisGame,
+  iterateBits,
+} from "@/games/shuttle-parking/problem/generation/state-game";
 import {
   generateShuttleParkingCandidate,
   SHUTTLE_PARKING_LOT_SIZES,
@@ -69,8 +72,8 @@ function formatUsage(): string {
 Options:
   --per-level <n>      各レベルの問題数 (default: 500)
   --cache <dir>        候補の分析結果の置き場所 (default: ${defaultCacheDirectory})
-  --limit <n>          1つの組で分析する候補の上限 (default: 400000)
-  --batch <n>          1つのワーカーに渡す候補の数 (default: 500)
+  --limit <n>          1つの組で分析する候補の上限 (default: 1000000)
+  --batch <n>          1つのワーカーに渡す候補の数 (default: 2000)
   --jobs <n>           並列ワーカー数 (default: 4)
   --seconds <n>        この秒数を過ぎたら、渡したバッチを終えて止める（続きは流し直す） (default: 無制限)
   --pool <file>        書く・読む問題集のファイル (default: src/games/shuttle-parking/problem/problem-pool.json)
@@ -270,8 +273,10 @@ function runWorker(args: readonly string[]): void {
   }
 }
 
+/** 1つのワーカーに候補を分析させ、結果を保存し、読み込んだ保存分にも足す。 */
 async function runBatch(
   directory: string,
+  cache: Map<number, Map<number, CandidateResult>>,
   comboIndex: number,
   first: number,
   count: number,
@@ -292,6 +297,12 @@ async function runBatch(
     throw new Error(`Worker failed for ${comboLabel(combos[comboIndex]!)}`);
   }
   appendFileSync(cacheFile(directory, comboIndex), output);
+  const results = cache.get(comboIndex)!;
+  for (const line of output.split("\n")) {
+    if (!line) continue;
+    const result = JSON.parse(line) as CandidateResult;
+    results.set(result.index, result);
+  }
 }
 
 type Selection = {
@@ -409,8 +420,8 @@ function isPoolSatisfied(selection: Selection, perLevel: number): boolean {
 async function generate(): Promise<void> {
   const perLevel = readPositiveInteger("per-level", 500);
   const directory = readOption("cache") ?? defaultCacheDirectory;
-  const limit = readPositiveInteger("limit", 400_000);
-  const batch = readPositiveInteger("batch", 500);
+  const limit = readPositiveInteger("limit", 1_000_000);
+  const batch = readPositiveInteger("batch", 2_000);
   const jobs = readPositiveInteger("jobs", 4);
   const seconds = readOption("seconds");
   const deadline =
@@ -419,8 +430,9 @@ async function generate(): Promise<void> {
       : performance.now() + Number(seconds) * 1000;
   mkdirSync(directory, { recursive: true });
 
+  // 保存分は最初に1回だけ読み、以降はワーカーの結果を足していく（保存分が大きくなっても待ちが増えない）。
+  const cache = readCache(directory);
   for (;;) {
-    const cache = readCache(directory);
     const selection = select(cache, perLevel);
     const allCombosSatisfied = combos.every((_, comboIndex) =>
       isComboSatisfied(selection, comboIndex, perLevel),
@@ -457,6 +469,7 @@ async function generate(): Promise<void> {
       const round = Math.floor(job / pending.length);
       return runBatch(
         directory,
+        cache,
         target.comboIndex,
         target.next + round * batch,
         batch,
@@ -544,6 +557,7 @@ function printStats(): void {
 }
 
 function formatPercentiles(values: readonly number[]): string {
+  if (values.length === 0) return "-";
   const sorted = [...values].sort((first, second) => first - second);
   const at = (share: number) =>
     sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]!;
@@ -561,6 +575,30 @@ type PoolRow = {
 };
 
 const LOOK_AHEAD_MOVES = 4;
+
+/**
+ * 最初の盤面で、出られない車が出られるまでに順に取り除く車の段の数の最大（塞ぎの連鎖の深さ）。
+ * 車ごとに、進路ごとの「塞ぐ車の段の最大 + 1」の最小を取る（進路が2本あれば浅い方）。
+ */
+function measureBlockingDepth(game: AnalysisGame): number {
+  const depths = new Map<number, number>();
+  const depthOf = (carId: number): number => {
+    const known = depths.get(carId);
+    if (known !== undefined) return known;
+    // 問題集の問題は、どの車も出口へ向かう進路が1本で、全員を送り出せるので、塞ぎは輪にならない。
+    const depth = Math.min(
+      ...game.sides[carId]!.map((ray) =>
+        Math.max(
+          0,
+          ...[...iterateBits(ray)].map((other) => depthOf(other) + 1),
+        ),
+      ),
+    );
+    depths.set(carId, depth);
+    return depth;
+  };
+  return Math.max(...[...iterateBits(game.full)].map(depthOf));
+}
 
 /** 隣のレベルで、上のレベルの問題が下のレベルの問題より「難しい側」に出る確率（同点は半分）。 */
 function printLevelOrder(rows: readonly PoolRow[]): void {
@@ -641,6 +679,7 @@ function printPoolStats(): void {
             features.decisions.best.minimum[0]!,
           "判断の回数（重さ5以上・記録だけ）":
             features.decisions.best.minimum[1]!,
+          "塞ぎの段（記録だけ）": measureBlockingDepth(game),
           列の人数: problem.passengers.length,
           初めに出せる車: game.geometricMoves(game.full).length,
         },
@@ -693,12 +732,16 @@ function printPoolStats(): void {
   console.log(
     `レベルをまたいで車を7台以上共有する組（除かない）: ${crossLevelPairs}`,
   );
-  for (const size of SHUTTLE_PARKING_LOT_SIZES) {
+  for (const combo of combos) {
+    const openSides = SHUTTLE_PARKING_OPENINGS[combo.opening];
+    const inCombo = (row: PoolRow) =>
+      row.problem.lot.size === combo.size &&
+      row.problem.lot.openSides.length === openSides.length;
     console.log(
-      `${size}×${size} の重さ: ${difficultyLevels
+      `${comboLabel(combo)} の重さ: ${difficultyLevels
         .map(
           ({ id }) =>
-            `Lv${id} ${formatPercentiles(rows.filter((row) => row.level === id && row.problem.lot.size === size).map((row) => row.values.重さ!))}`,
+            `Lv${id} ${formatPercentiles(rows.filter((row) => row.level === id && inCombo(row)).map((row) => row.values.重さ!))}`,
         )
         .join(" | ")}`,
     );

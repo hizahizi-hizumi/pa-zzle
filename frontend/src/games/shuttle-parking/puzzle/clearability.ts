@@ -8,10 +8,10 @@ import {
 } from "@/games/shuttle-parking/puzzle/rules";
 
 /**
- * 1問でたどる状態の数の上限。車8台・6×6〜7×7・待機枠2〜4の無作為な11,396問と調査コードの問題例77問では、最も多い問題で2,550だった。
- * 問題集の全問が上限の中に収まることを、生成スクリプトの `--verify` と問題集のテストで確かめるので、プレイ中の判定は上限の中で終わる。
+ * 1問でたどる状態の数の上限。車12台・8×8 の問題集の全2,500問では、最も多い問題で26,116だった。
+ * 問題集の全問が上限の中に収まることを、生成スクリプトの `--verify` で確かめるので、プレイ中の判定は上限の中で終わる。
  */
-export const SHUTTLE_PARKING_STATE_LIMIT = 10_000;
+export const SHUTTLE_PARKING_STATE_LIMIT = 50_000;
 
 /** 同じ盤面の状態に同じ文字列を返す。乗った数は残りの車と待機枠の座席から決まるので含めない。 */
 export function createShuttleParkingStateKey(
