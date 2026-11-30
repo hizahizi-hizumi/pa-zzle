@@ -307,6 +307,66 @@ describe("FukumenzanPlay", () => {
     });
   });
 
+  describe("キーボードで操作した場合", () => {
+    test("文字を選んで数字キーを押すと、その札を文字に入れること", () => {
+      renderPlay({});
+      pressLetter("K");
+      fireEvent.keyDown(document.body, { key: "8" });
+
+      expect(callbacks.onPlaceDigit.mock.calls).toEqual([[2, 8]]);
+    });
+
+    test("メモがオンなら、数字キーでその文字に × を付け外しすること", () => {
+      renderPlay({ notesMode: true });
+      pressLetter("K");
+      fireEvent.keyDown(document.body, { key: "3" });
+
+      expect([
+        callbacks.onToggleCross.mock.calls,
+        callbacks.onPlaceDigit.mock.calls,
+      ]).toEqual([[[2, 3]], []]);
+    });
+
+    test("ほかの文字に入っている札の数字キーは、押さなかったことにすること", () => {
+      renderPlay({
+        puzzleState: {
+          ...emptyState,
+          placedDigits: [8, null, null, null, null],
+        },
+      });
+      pressLetter("K");
+      fireEvent.keyDown(document.body, { key: "8" });
+
+      expect(callbacks.onPlaceDigit.mock.calls).toEqual([]);
+    });
+
+    test.each(["Backspace", "Delete"])(
+      "札の入った文字を選んで %s を押すと、札を列へ戻すこと",
+      (key) => {
+        renderPlay({
+          puzzleState: {
+            ...emptyState,
+            placedDigits: [null, null, 8, null, null],
+          },
+        });
+        pressLetter("K に 8");
+        fireEvent.keyDown(document.body, { key });
+
+        expect(callbacks.onReturnDigit.mock.calls).toEqual([[2]]);
+      },
+    );
+
+    test("Escape を押すと、選びを外すこと", () => {
+      renderPlay({});
+      pressLetter("K");
+      fireEvent.keyDown(document.body, { key: "Escape" });
+
+      expect(getEquation().queryAllByRole("button", { pressed: true })).toEqual(
+        [],
+      );
+    });
+  });
+
   describe("文字を選んでメモの切り替えを押した場合", () => {
     function pressNotesToggle() {
       const notes = screen.getByRole("button", { name: "メモ" });
@@ -414,8 +474,8 @@ describe("FukumenzanPlay", () => {
       fireEvent.click(getEquation().getAllByRole("button", { name: "K" })[0]!);
     });
 
-    test("式と札の列の外を押すと、選びを外すこと", () => {
-      fireEvent.pointerDown(document.body);
+    test("プレイの中身で式と札の列の外を押すと、選びを外すこと", () => {
+      fireEvent.pointerDown(screen.getByRole("main"));
 
       expect(getEquation().queryAllByRole("button", { pressed: true })).toEqual(
         [],
@@ -439,6 +499,24 @@ describe("FukumenzanPlay", () => {
         ["0px", "3px"],
         ["3px", "3px"],
       ]);
+    });
+
+    test("見出しのメニューを押しても、選びを保ち、続けて押した札をその文字に入れること", () => {
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+      );
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+      pressCard("8 の札");
+
+      expect(callbacks.onPlaceDigit.mock.calls).toEqual([[2, 8]]);
+    });
+
+    test("遊び方などプレイ画面の外に描かれた所を押しても、選びを保つこと", () => {
+      fireEvent.pointerDown(document.body);
+
+      expect(
+        getEquation().getAllByRole("button", { pressed: true }).length,
+      ).toBeGreaterThan(0);
     });
 
     test("札の列を押しても、選びを外さないこと", () => {
