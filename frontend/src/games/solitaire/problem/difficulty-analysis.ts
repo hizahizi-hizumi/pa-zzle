@@ -20,27 +20,23 @@ import {
 } from "@/games/solitaire/problem/generation/trap-analysis";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
-/**
- * ソリティアの難易度の特徴（段 T と、罠の後の進み G）を求める。定義は導入調査の難易度の資料
- * （`docs/パズル/導入調査/ソリティア/ソリティア難易度.md` の版7）で、値は調査コードの期待値と一致させてある。
- * 分類（レベルへの当てはめ）は `difficulty.ts` が持つ。
- */
+export type { SolitaireTrapDepths } from "@/games/solitaire/problem/generation/trap-analysis";
 
 /** 素朴な手の4つの変種。段1・段3 は「すべての道筋」についての約束なので、4つのどれでも同じ段のときだけ使う。 */
-export const solitaireNaturalVariants = {
+const solitaireNaturalVariants = {
   full: { empty: true, partialToFoundation: true },
   noEmpty: { empty: false, partialToFoundation: true },
   noPartial: { empty: true, partialToFoundation: false },
   basic: { empty: false, partialToFoundation: false },
 } as const satisfies Record<string, NaturalMoveVariant>;
 
-export type SolitaireNaturalVariant = keyof typeof solitaireNaturalVariants;
+type SolitaireNaturalVariant = keyof typeof solitaireNaturalVariants;
 
-/** 段 T。1 = どの道筋も勝ち、2 = 勝ちと詰みの両方、3 = どの道筋も詰み。網が大きすぎてたどり切れなければ `null`。 */
+/** 段 T。1 = どの道筋も勝ち、2 = 勝ちと詰みの両方、3 = どの道筋も詰み。 */
 export type SolitaireNaturalTier = 1 | 2 | 3;
 
 /**
- * 素朴な解き方の分析。
+ * 素朴な解き方の分析。網が大きすぎてたどり切れない段は `null`。
  * - `tiers`: 変種ごとの段 T。
  * - `safeTier`: 安全な組札送りがある局面ではそれだけを打つ網での段（素朴な手すべてで）。
  */
@@ -51,8 +47,8 @@ export type SolitaireNaturalAnalysis = {
 };
 
 /** 読むモデルの1回の問い合わせと、1問の合計の局面数の上限（調査で決めた値。打ち切りは1回だけ流す）。 */
-export const SOLITAIRE_ORACLE_QUERY_LIMIT = 40_000;
-export const SOLITAIRE_ORACLE_BUDGET = 2_000_000;
+const SOLITAIRE_ORACLE_QUERY_LIMIT = 40_000;
+const SOLITAIRE_ORACLE_BUDGET = 2_000_000;
 
 /**
  * 解けるかを確かめる解法器の手の範囲と上限。調査コードの `survey` と同じく狭い手の範囲から順に解き、
@@ -175,13 +171,12 @@ export type SolitaireTrapAnalysis = {
 /** 解けると確かめた配り方の、段2・段3 の網に札を付け、罠の後の進みを求める。 */
 export function analyzeSolitaireTraps(
   natural: SolitaireNaturalAnalysis,
-  limits: { queryLimit: number; budget: number } = {
-    queryLimit: SOLITAIRE_ORACLE_QUERY_LIMIT,
-    budget: SOLITAIRE_ORACLE_BUDGET,
-  },
 ): SolitaireTrapAnalysis {
   const { graph } = natural;
-  const oracle = new ReadingOracle(limits.queryLimit, limits.budget);
+  const oracle = new ReadingOracle(
+    SOLITAIRE_ORACLE_QUERY_LIMIT,
+    SOLITAIRE_ORACLE_BUDGET,
+  );
   const labels = labelNaturalGraph(graph, orderNaturalGraph(graph), oracle);
   const all = measureTrapDepths(graph, labels);
   const safe =
@@ -232,7 +227,10 @@ export function needsSolitaireTrapAnalysis(
   );
 }
 
-/** 1問を最初から分析する。 */
+/**
+ * 1問の難易度の特徴（段 T と、罠の後の進み G）を最初から求める。定義は導入調査の難易度の資料
+ * （`docs/パズル/導入調査/ソリティア/ソリティア難易度.md` の版7）で、値は調査コードの期待値と一致させてある。
+ */
 export function analyzeSolitaireDifficulty(
   problem: SolitaireProblem,
 ): SolitaireDifficultyAnalysis {

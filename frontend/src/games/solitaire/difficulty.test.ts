@@ -1,6 +1,6 @@
 import {
+  _private,
   assessSolitaireDifficulty,
-  getSolitaireTrapBand,
   type SolitaireDifficultyAssessment,
 } from "@/games/solitaire/difficulty";
 import type {
@@ -8,8 +8,8 @@ import type {
   SolitaireNaturalAnalysis,
   SolitaireNaturalTier,
   SolitaireTrapAnalysis,
+  SolitaireTrapDepths,
 } from "@/games/solitaire/problem/difficulty-analysis";
-import type { SolitaireTrapDepths } from "@/games/solitaire/problem/generation/trap-analysis";
 
 type Tiers = SolitaireNaturalAnalysis["tiers"];
 
@@ -63,6 +63,8 @@ function analyzed(
 const tier1: Tiers = { full: 1, noEmpty: 1, noPartial: 1, basic: 1 };
 const tier2: Tiers = { full: 2, noEmpty: 3, noPartial: 2, basic: 3 };
 const tier3: Tiers = { full: 3, noEmpty: 3, noPartial: 3, basic: 3 };
+
+const { getSolitaireTrapBand } = _private;
 
 describe("getSolitaireTrapBand", () => {
   const cases = [

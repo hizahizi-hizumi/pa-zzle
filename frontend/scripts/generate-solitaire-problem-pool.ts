@@ -4,13 +4,13 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { difficultyLevels } from "@/games/difficulty";
+import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
 import {
   assessSolitaireDifficulty,
-  getSolitaireTrapBand,
   type SolitaireDifficulty,
   type SolitaireDifficultyAssessment,
   solitaireLevelCriteria,
+  solitaireTrapBandRanges,
 } from "@/games/solitaire/difficulty";
 import {
   analyzeSolitaireDifficulty,
@@ -509,7 +509,9 @@ function describeWork(
     for (const [label, count] of counts) {
       const values = items.map(({ work }) => count(work));
       const sameBand = values.filter(
-        (value) => band !== null && getSolitaireTrapBand(value) === band,
+        (value) =>
+          band !== null &&
+          isInNumericRange(value, solitaireTrapBandRanges[band]),
       ).length;
       lines.push(
         `    ${label}: ${describeDistribution(values)}、レベルと同じ段 ${formatShare(sameBand, values.length)}`,
