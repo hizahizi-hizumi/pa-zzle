@@ -26,6 +26,11 @@ type ShuttleParkingSceneProps = {
    * 空きに収まらない画面（横長・狭い縦長）では駐車場の下端に重ねる。
    */
   renderLotNotice?: () => ReactNode;
+  /**
+   * 知らせの置き場が、盤面の入れ物の下端より下へはみ出してよい長さ。盤面の下にある、何も置かれない余白の高さを渡す。
+   * 知らせが入れ物に収まらない画面では、この分だけ下の余白に重ねて置く。
+   */
+  lotNoticeOverhang?: string;
   /** 車の上に重ねる物（チュートリアルの印・遊び方の押す所の手がかり）。本番では渡さない。 */
   renderCarOverlay?: (carId: ShuttleParkingCarId) => ReactNode;
   clearing?: boolean;
@@ -38,18 +43,16 @@ function ignoreClearAnimationComplete() {}
 
 /** 駐車場の下の知らせ（詰みの知らせ）の1行の高さ。知らせはこの高さに収める。 */
 const LOT_NOTICE_HEIGHT = "2.25rem";
-/** 知らせの置き場が、駐車場の入れ物の下端より下へはみ出してよい長さ（画面の下の余白）。 */
-const LOT_NOTICE_OVERHANG = "1rem";
 
 /**
  * 残りの高さいっぱいに広げた駐車場の一辺。知らせを置き場の下端にそろえても車のマスに重ならないよう、
- * 下の帯（半マス）と画面の下の余白に知らせが収まる大きさまでにする。
+ * 下の帯（半マス）と、盤面の下の余白（`lotNoticeOverhang`）に知らせが収まる大きさまでにする。
  */
-function getFilledLotSide(size: number): string {
+function getFilledLotSide(size: number, overhang: string): string {
   const spanCells = size + SHUTTLE_PARKING_ROAD_BAND_CELLS * 2;
   const cellsEndRatio =
     (spanCells - SHUTTLE_PARKING_ROAD_BAND_CELLS) / spanCells;
-  return `min(100cqw, 100cqh, (100cqh + ${LOT_NOTICE_OVERHANG} - ${LOT_NOTICE_HEIGHT}) / ${cellsEndRatio.toFixed(6)})`;
+  return `min(100cqw, 100cqh, (100cqh + ${overhang} - ${LOT_NOTICE_HEIGHT}) / ${cellsEndRatio.toFixed(6)})`;
 }
 
 /**
@@ -64,13 +67,14 @@ export function ShuttleParkingScene({
   onExitCar,
   leadingAction,
   renderLotNotice,
+  lotNoticeOverhang = "0rem",
   renderCarOverlay,
   clearing = false,
   onClearAnimationComplete = ignoreClearAnimationComplete,
   layout = "fill",
 }: ShuttleParkingSceneProps) {
   const lotRef = useRef<HTMLDivElement>(null);
-  const lotSide = getFilledLotSide(problem.lot.size);
+  const lotSide = getFilledLotSide(problem.lot.size, lotNoticeOverhang);
   const { frame } = useShuttleParkingExitPlayback(
     operation?.type === "exited"
       ? {
@@ -141,7 +145,7 @@ export function ShuttleParkingScene({
               className="pointer-events-none absolute inset-x-0 flex flex-col items-center justify-end"
               style={{
                 top: `calc(${lotSide} + 0.5rem)`,
-                bottom: `calc(-1 * ${LOT_NOTICE_OVERHANG})`,
+                bottom: `calc(-1 * ${lotNoticeOverhang})`,
               }}
             >
               <div className="pointer-events-auto mb-auto max-w-full">

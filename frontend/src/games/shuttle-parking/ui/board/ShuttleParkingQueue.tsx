@@ -26,7 +26,7 @@ export function ShuttleParkingQueue({
               .map((color) => shuttleParkingColorNames[color])
               .join(" ")}`
       }
-      className="flex flex-wrap justify-center gap-x-0.5 gap-y-0.5"
+      className="flex flex-wrap justify-start gap-x-0.5 gap-y-0.5"
     >
       {passengers.map((color, index) => (
         <li
