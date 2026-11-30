@@ -39,6 +39,12 @@ function analyzeValidProblem(
   return analysis;
 }
 
+/** 調査コードの期待値と、同じ問題を解析した結果。 */
+const analyzedCases = reference.cases.map(
+  (entry) =>
+    [entry.id, entry, analyzeValidProblem(entry.size, entry.givens)] as const,
+);
+
 function toLevelNumber(level: string | null): number | null {
   return level === null ? null : Number(level);
 }
@@ -97,43 +103,43 @@ describe("magicSquareLevelReadings", () => {
 describe("classifyMagicSquareReading", () => {
   const ladderCases = [
     [
-      "段1だけで解ければレベル1",
+      "段1だけで解ける読みをレベル1にすること",
       { entryCellCount: 3, firstTier: 1, tierMax: 1, tier2SweepsMax: 0 },
       { level: "1" },
     ],
     [
-      "入口があり、深い所が無ければレベル2",
+      "入口があって深い所の無い読みをレベル2にすること",
       { entryCellCount: 2, firstTier: 1 },
       { level: "2" },
     ],
-    ["入口が無く、深い所が無ければレベル3", {}, { level: "3" }],
+    ["入口も深い所も無い読みをレベル3にすること", {}, { level: "3" }],
     [
-      "入口が無く、途中に段2で3巡の所があればレベル4",
+      "入口が無く、途中に段2で3巡の所がある読みをレベル4にすること",
       { tier2SweepsMax: 3, stuckSweepsMax: 3 },
       { level: "4" },
     ],
     [
-      "入口が無く、最初の所が段3ならレベル5",
+      "入口が無く、最初の所が段3の読みをレベル5にすること",
       { firstTier: 3, tierMax: 3, tier3PlaceCount: 1, tier3SweepsMax: 1 },
       { level: "5" },
     ],
     [
-      "入口があって深い所もあればどのレベルにも当たらない",
+      "入口があって深い所もある読みを、どのレベルにも当てないこと",
       { entryCellCount: 1, firstTier: 1, tierMax: 3, tier3PlaceCount: 1 },
       { level: null, reason: "unlisted-combination" },
     ],
     [
-      "段4が要れば long-line",
+      "段4が要る読みを long-line にすること",
       { tierMax: 4 },
       { level: null, reason: "long-line" },
     ],
     [
-      "巡が上限を超えれば too-deep",
+      "巡が上限を超える読みを too-deep にすること",
       { tier2SweepsMax: 5, stuckSweepsMax: 5 },
       { level: null, reason: "too-deep" },
     ],
     [
-      "読み切れなければ requires-trial",
+      "読み切れない読みを requires-trial にすること",
       { status: "stuck" },
       { level: null, reason: "requires-trial" },
     ],
@@ -164,31 +170,32 @@ describe("classifyMagicSquareReading", () => {
   });
 });
 
-describe("hasMagicSquareDeepPlace・isMagicSquareFirstPlaceDeep", () => {
-  test.each(cases)(
-    "%s の深い所と最初の所が深いかが調査コードと同じこと",
-    (_, entry) => {
-      const { reading } = analyzeValidProblem(
-        entry.size,
-        entry.givens,
-      ).features;
+describe("hasMagicSquareDeepPlace", () => {
+  test.each(analyzedCases)(
+    "%s に深い所があるかが調査コードと同じこと",
+    (_, entry, analysis) => {
+      const deep = hasMagicSquareDeepPlace(analysis.features.reading);
 
-      expect({
-        deep: Number(hasMagicSquareDeepPlace(reading)),
-        firstDeep: Number(isMagicSquareFirstPlaceDeep(reading)),
-      }).toEqual({
-        deep: findFeatureValue(entry, "is_vdeep"),
-        firstDeep: findFeatureValue(entry, "first_vdeep"),
-      });
+      expect(Number(deep)).toBe(findFeatureValue(entry, "is_vdeep"));
+    },
+  );
+});
+
+describe("isMagicSquareFirstPlaceDeep", () => {
+  test.each(analyzedCases)(
+    "%s の最初の所が深いかが調査コードと同じこと",
+    (_, entry, analysis) => {
+      const firstDeep = isMagicSquareFirstPlaceDeep(analysis.features.reading);
+
+      expect(Number(firstDeep)).toBe(findFeatureValue(entry, "first_vdeep"));
     },
   );
 });
 
 describe("classifyMagicSquareReadingOnBoard", () => {
-  test.each(cases)(
+  test.each(analyzedCases)(
     "%s の基準のレベルと作るときの帯と仮想の列を足したレベルが調査コードと同じこと",
-    (_, entry) => {
-      const { features } = analyzeValidProblem(entry.size, entry.givens);
+    (_, entry, { features }) => {
       const { level } = classifyMagicSquareReadingOnBoard(
         features.reading,
         () => features.virtualReading,
@@ -257,26 +264,28 @@ describe("classifyMagicSquareReadingOnBoard", () => {
 describe("findMagicSquareDisagreeingReading", () => {
   // 部品の全部で一致し、組み合わせの途中で違うレベルになる候補のうち、確かめる組み合わせが少ないもの。
   const MAXIMUM_CHECKED_COMBINATIONS = 500;
-  const disagreeingCases = cases.filter(
-    ([, entry]) =>
-      entry.combinations !== null &&
-      entry.combinations.firstDisagreeing !== null &&
-      entry.combinations.checked <= MAXIMUM_CHECKED_COMBINATIONS,
-  );
-
-  test.each(disagreeingCases)(
-    "%s で基準と違うレベルになる最初の組み合わせが調査コードと同じこと",
-    (_, entry) => {
-      const analysis = analyzeValidProblem(entry.size, entry.givens);
+  const disagreeingCases = analyzedCases
+    .filter(
+      ([, entry]) =>
+        entry.combinations !== null &&
+        entry.combinations.firstDisagreeing !== null &&
+        entry.combinations.checked <= MAXIMUM_CHECKED_COMBINATIONS,
+    )
+    .map(([id, entry, analysis]) => {
       const { level } = classifyMagicSquareReadingOnBoard(
         analysis.features.reading,
         () => analysis.features.virtualReading,
         { sweepLimit: MAGIC_SQUARE_SWEEP_LIMIT, boardSize: null },
       );
       if (level === null) {
-        throw new Error(`Unexpected unleveled problem: ${entry.id}`);
+        throw new Error(`Unexpected unleveled problem: ${id}`);
       }
+      return [id, entry, analysis, level] as const;
+    });
 
+  test.each(disagreeingCases)(
+    "%s で基準と違うレベルになる最初の組み合わせが調査コードと同じこと",
+    (_, entry, analysis, level) => {
       const readingId = findMagicSquareDisagreeingReading(analysis, level);
 
       expect(readingId).toBe(entry.combinations?.firstDisagreeing);
@@ -288,7 +297,7 @@ describe("assessMagicSquareDifficulty", () => {
   // 部品の組み合わせを全部確かめる前に決まる候補と、組み合わせの全部で一致する候補のうち読むのが軽いもの。
   // ほかの範囲内の候補は scripts/analyze-magic-square-difficulty.ts の reference で確かめる。
   const lightClassifiedIds = new Set(["ms4-T1-k0-1", "ms5-T2-k1-13"]);
-  const assessedCases = cases.filter(
+  const assessedCases = analyzedCases.filter(
     ([, entry]) =>
       entry.combinations === null ||
       (entry.combinations.firstDisagreeing !== null &&
@@ -298,9 +307,7 @@ describe("assessMagicSquareDifficulty", () => {
 
   test.each(assessedCases)(
     "%s のレベルと範囲外の理由が調査コードと同じこと",
-    (_, entry) => {
-      const analysis = analyzeMagicSquareDifficulty(entry.size, entry.givens);
-
+    (_, entry, analysis) => {
       const assessment = assessMagicSquareDifficulty(analysis);
 
       expect({
