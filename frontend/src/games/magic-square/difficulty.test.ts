@@ -7,6 +7,7 @@ import {
   isInMagicSquareLevelBand,
   isMagicSquareFirstPlaceDeep,
   MAGIC_SQUARE_SWEEP_LIMIT,
+  magicSquareLevelReadings,
 } from "@/games/magic-square/difficulty";
 import {
   analyzeMagicSquareDifficulty,
@@ -71,6 +72,27 @@ const baseFeatures: MagicSquareReadingFeatures = {
   combinationCountMedian: 2,
   combinationCountMax: 3,
 };
+
+describe("magicSquareLevelReadings", () => {
+  test("どの2つのレベルの条件も重ならないこと", () => {
+    const readings = Object.entries(magicSquareLevelReadings);
+    const overlappingPairs = readings.flatMap(([id, reading], index) =>
+      readings
+        .slice(index + 1)
+        .filter(
+          ([, other]) =>
+            reading.tierMax.minimum <= other.tierMax.maximum &&
+            other.tierMax.minimum <= reading.tierMax.maximum &&
+            reading.entry === other.entry &&
+            reading.deepPlace === other.deepPlace &&
+            reading.firstPlaceDeep === other.firstPlaceDeep,
+        )
+        .map(([otherId]) => `${id}/${otherId}`),
+    );
+
+    expect(overlappingPairs).toEqual([]);
+  });
+});
 
 describe("classifyMagicSquareReading", () => {
   const ladderCases = [
