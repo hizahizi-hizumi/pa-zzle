@@ -18,8 +18,8 @@ type HowToPlayRuleProps = {
 
 /**
  * 遊び方のルールや操作の例1つ。一文の下に、触れる例を背景差だけの面の中に並べる。
- * 一文がルールの見出しを兼ねるときは、本文の大きさの太字にし、帯の名前とまとまりの見出しより一段退かせる。
- * まとまりの見出しの下では、普通の太さの本文にする。
+ * 一文は、ルールのタブでもまとまりの見出しの下でも同じ強さ（情報のまとまりを示す段）にし、帯の名前とまとまりの見出しより一段退かせて、
+ * 例の盤面より文字が主役に見えないようにする。
  */
 export function HowToPlayRule({
   text,
@@ -30,11 +30,7 @@ export function HowToPlayRule({
   const Heading = headingLevel === 3 ? "h3" : "h4";
   return (
     <section className="space-y-3">
-      <Heading
-        className={
-          headingLevel === 3 ? "text-section-title" : "font-semibold text-body"
-        }
-      >
+      <Heading className="text-heading">
         <HowToPlayPhrases text={text} />
       </Heading>
       <HowToPlayExamplePanel arrangement={arrangement} resettable>
