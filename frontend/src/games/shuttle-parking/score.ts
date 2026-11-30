@@ -9,7 +9,7 @@ import {
   sumPlayScore,
 } from "@/games/score";
 
-export const SHUTTLE_PARKING_SCORE_MODEL_VERSION = "3";
+export const SHUTTLE_PARKING_SCORE_MODEL_VERSION = "4";
 
 export const SHUTTLE_PARKING_SCORE_MAXIMUMS = {
   accuracy: 60,
@@ -30,8 +30,8 @@ export const SHUTTLE_PARKING_SPEED_PER_CAR_MS = 2_000;
 export const SHUTTLE_PARKING_SPEED_PER_PASSENGER_MS = 500;
 /** 罠を避けるために先まで読む1人あたりの時間。レベルを決める罠の重さ（何人先に結果が出るか）に掛ける。 */
 export const SHUTTLE_PARKING_SPEED_PER_TRAP_WEIGHT_MS = 2_000;
-/** 読む人数の項に数える重さの上限。最も重い問題でも、この項が基準時間の半分を超えないようにする。 */
-export const SHUTTLE_PARKING_SPEED_TRAP_WEIGHT_LIMIT = 14;
+/** 読む人数の項に数える重さの上限。最も重い問題でも、この項が基準時間の半分を超えないようにする（車12台・列24人で49%）。 */
+export const SHUTTLE_PARKING_SPEED_TRAP_WEIGHT_LIMIT = 20;
 /** 速さが0点になる時間の、基準時間に対する倍率。 */
 export const SHUTTLE_PARKING_SPEED_ZERO_SCORE_RATIO = 2;
 
