@@ -15,7 +15,7 @@ export const fukumenzanProblemFeatureAxisDisplays = {
     valueFormat: { kind: "count", unit: "種類" },
   },
   "same-letter-column-count": {
-    label: "同じ文字の桁",
+    label: "縦に同じ文字がある桁",
     valueFormat: { kind: "count", unit: "か所" },
   },
 } as const satisfies Record<
