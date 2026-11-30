@@ -97,9 +97,7 @@ export function findFukumenzanPoolEntryByProblemId(
 }
 
 /** identity に一致する問題集の1問とそのレベルを探す。生成器の版が違う identity・問題集に無い identity には `null` を返す。 */
-export function findFukumenzanPoolEntry(
-  identity: FukumenzanProblemIdentity,
-): {
+export function findFukumenzanPoolEntry(identity: FukumenzanProblemIdentity): {
   difficulty: FukumenzanDifficulty;
   entry: FukumenzanProblemPoolEntry;
 } | null {

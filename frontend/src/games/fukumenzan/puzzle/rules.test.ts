@@ -62,8 +62,9 @@ function readNumber(word: string, assignment: Assignment): number {
  */
 function judgeNaively(equation: FukumenzanEquation, assignment: Assignment) {
   const words = [...equation.addends, equation.result];
-  const isPlaced = (letter: string) =>
-    (assignment.get(letter) ?? null) !== null;
+  function isPlaced(letter: string): boolean {
+    return (assignment.get(letter) ?? null) !== null;
+  }
   const resultLength = equation.result.length;
 
   let filledPlaces = 0;

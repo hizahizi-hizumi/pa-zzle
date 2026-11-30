@@ -137,7 +137,7 @@ export function useEquationGrid(
         : new ResizeObserver(() => {
             measure();
           });
-    const measure = () => {
+    function measure() {
       const equations = Array.from(
         scope.querySelectorAll<HTMLElement>(`[${EQUATION_ATTRIBUTE}]`),
       );
@@ -171,7 +171,7 @@ export function useEquationGrid(
       for (const equation of equations) {
         resizes?.observe(equation);
       }
-    };
+    }
     measure();
     resizes?.observe(ground);
     resizes?.observe(scope);
