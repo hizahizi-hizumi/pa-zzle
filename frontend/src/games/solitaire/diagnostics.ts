@@ -26,7 +26,7 @@ const solitaireDiagnosticFormat: InternalDiagnosticFormat<SolitaireDiagnosticSna
     isProblemIdentity: isCurrentSolitaireProblemIdentity,
   };
 
-/** 配った札は identity の seed から復号できるので、共通の項目だけを写す。 */
+/** 配った札は identity の seed（候補番号）から配り直せるので、共通の項目だけを写す。 */
 export function createSolitaireDiagnosticSnapshot(input: {
   difficulty: SolitaireDifficulty;
   problemIdentity: SolitaireProblemIdentity;

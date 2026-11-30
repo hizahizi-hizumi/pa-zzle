@@ -53,7 +53,7 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
   createProblemSeed: vi.fn(),
 }));
 
-/** 各レベルの問題集は1問なので、seed で選ぶ場合は、`otherSeed` だけレベル2 の問題を選ぶ問題集にする。 */
+/** seed で選ぶ場合は、`otherSeed` ならレベル2 の先頭、それ以外はレベル1 の先頭の問題を選ぶ。選び方そのものは `problem-selection` のテストが確かめる。 */
 const { initialSeed, otherSeed } = vi.hoisted(() => ({
   initialSeed: "use-solitaire-play-a",
   otherSeed: "use-solitaire-play-b",
@@ -155,7 +155,7 @@ function selectPiles(
 }
 
 describe("useSolitairePlay", () => {
-  // L1 の配り方の列4 は K♣ 10♥ J♦ J♠、列3 は 7♥ 4♦ A♦。
+  // レベル1 の先頭の配り方の列3 は K♣ 6♣ K♦、列4 は 4♥ 5♠ 2♥ 5♦ で、山札の最初の札は A♣。
   describe("始めた盤面の場合", () => {
     let result: { current: HookResult };
 
@@ -206,11 +206,15 @@ describe("useSolitairePlay", () => {
     });
 
     test("置き元から組札を押すと札を組札へ置き、選んだ置き元を消すこと", () => {
-      selectPiles(result, [column(2), anyFoundation]);
+      selectPiles(result, [
+        { pile: "stock" },
+        { pile: "waste" },
+        anyFoundation,
+      ]);
 
-      expect(result.current.state.foundations.diamonds).toBe(1);
+      expect(result.current.state.foundations.clubs).toBe(1);
       expect(result.current.selectedSource).toBeNull();
-      expect(result.current.moveCount).toBe(1);
+      expect(result.current.moveCount).toBe(2);
       expect(result.current.operation).toMatchObject({
         type: "moved",
         isClearingMove: false,
@@ -232,14 +236,19 @@ describe("useSolitairePlay", () => {
     beforeEach(() => {
       ({ result } = renderPlay());
       initialState = result.current.state;
-      selectPiles(result, [column(2), anyFoundation, { pile: "stock" }]);
+      selectPiles(result, [
+        { pile: "stock" },
+        { pile: "waste" },
+        anyFoundation,
+        { pile: "stock" },
+      ]);
     });
 
     test("待ったで直前の手を1つ戻し、待ったの回数を数えること", () => {
       act(() => result.current.undo());
 
       expect(result.current.state.waste).toHaveLength(0);
-      expect(result.current.state.foundations.diamonds).toBe(1);
+      expect(result.current.state.foundations.clubs).toBe(1);
       expect(result.current.undoCount).toBe(1);
     });
 
@@ -326,7 +335,7 @@ describe("useSolitairePlay", () => {
 
     describe("別の問題を始めた場合", () => {
       beforeEach(() => {
-        selectPiles(result, [column(2), anyFoundation]);
+        selectPiles(result, [{ pile: "stock" }]);
         act(() => result.current.startNewProblem());
       });
 

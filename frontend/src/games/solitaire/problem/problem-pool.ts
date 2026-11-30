@@ -5,45 +5,38 @@ import {
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
 import {
+  createSolitaireProblemIdentity,
   restoreSolitaireProblem,
-  SOLITAIRE_GENERATOR_VERSION,
+  type SOLITAIRE_GENERATOR_VERSION,
   type SolitaireIdentifiedProblem,
   type SolitaireProblem,
   type SolitaireProblemIdentity,
 } from "@/games/solitaire/problem/problem";
+import problemPoolJson from "@/games/solitaire/problem/problem-pool.json";
 import {
   getSolitaireCardRank,
   SOLITAIRE_KING_RANK,
 } from "@/games/solitaire/puzzle/card";
 
-/** 1問の項目。配った札の符号（identity の `seed`）なので、問題を復元するのに生成器を走らせない。 */
-export type SolitaireProblemPoolEntry = string;
-
 /**
- * 各レベルの問題。並びは問題集の並び。
- * 導入調査の難易度の資料（`docs/パズル/導入調査/ソリティア/ソリティア難易度.md` §7）の各レベルの代表の配り方で、
- * 上から調査コード `solitaire_difficulty.py` の deal(3)・deal(170)・deal(354)・deal(315)・deal(352)。
+ * 事前生成した問題集の1問。候補番号（identity の `seed` を数にしたもの）で、配り方は候補番号から配り直せるので、
+ * 問題を復元するのに分析を走らせない。各レベルの並びは候補番号の順（`scripts/generate-solitaire-problem-pool.ts`）。
  */
-const problemPool: Readonly<
-  Record<SolitaireDifficulty, readonly SolitaireProblemPoolEntry[]>
-> = {
-  "1": ["NcDTdazWkKgGLRhwYfBSFCVsvrpbqUHJZxnMOjQtAuEyoemXIilP"],
-  "2": ["GkjiCoEDrMsBJILRqXeZVmScdKObauntzhpfTgYANHxQvPFwUlWy"],
-  "3": ["frRCEUydBDYspgVxQIhXnzPwLWZHlctkeajSKibmuOTvAJoGqFMN"],
-  "4": ["ZHEwtceIWSRbuiKvOPjLfChTnUxrYdmNMkqBgGoyQJFDplXAVzsa"],
-  "5": ["AbWTCjZdrPYhngGXtFoOxUQfkyVDBucamLKspHziNweMlIRqEvJS"],
+export type SolitaireProblemPoolEntry = number;
+
+export type SolitaireProblemPool = {
+  generatorVersion: typeof SOLITAIRE_GENERATOR_VERSION;
+  levels: Record<SolitaireDifficulty, readonly SolitaireProblemPoolEntry[]>;
 };
+
+const problemPool = problemPoolJson as SolitaireProblemPool;
 
 export type SolitairePooledProblem = SolitaireIdentifiedProblem;
 
 export function decodeSolitairePoolEntry(
   entry: SolitaireProblemPoolEntry,
 ): SolitaireProblemIdentity {
-  return {
-    generatorVersion: SOLITAIRE_GENERATOR_VERSION,
-    seed: entry,
-    conditions: {},
-  };
+  return createSolitaireProblemIdentity(String(entry));
 }
 
 export function restoreSolitairePoolEntry(
@@ -55,10 +48,13 @@ export function restoreSolitairePoolEntry(
 export function listSolitairePoolEntries(
   difficulty: SolitaireDifficulty,
 ): readonly SolitaireProblemPoolEntry[] {
-  return problemPool[difficulty];
+  return problemPool.levels[difficulty];
 }
 
-const poolIndex = createProblemPoolIndex(problemPool, decodeSolitairePoolEntry);
+const poolIndex = createProblemPoolIndex(
+  problemPool.levels,
+  decodeSolitairePoolEntry,
+);
 
 /** 問題集の並び順で返す。 */
 export function listSolitairePoolProblemIds(

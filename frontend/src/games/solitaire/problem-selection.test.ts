@@ -18,7 +18,7 @@ describe("selectSolitaireProblemForDifficulty", () => {
 
       expect(second).toEqual(first);
       expect(listSolitairePoolEntries(difficulty)).toContain(
-        first.identity.seed,
+        Number(first.identity.seed),
       );
     },
   );

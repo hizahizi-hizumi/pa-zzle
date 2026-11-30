@@ -8,8 +8,8 @@ const snapshot: SolitaireDiagnosticSnapshot = {
   game: "solitaire",
   difficulty: "2",
   problemIdentity: {
-    generatorVersion: "1",
-    seed: "GkjiCoEDrMsBJILRqXeZVmScdKObauntzhpfTgYANHxQvPFwUlWy",
+    generatorVersion: "2",
+    seed: "1086",
     conditions: {},
   },
   buildRevision: "abcdef1234567890",
@@ -22,7 +22,7 @@ describe("SolitaireDiagnostics", () => {
     render(<SolitaireDiagnostics snapshot={snapshot} onClose={vi.fn()} />);
   });
 
-  test("難易度と配った札の seed を共通ダイアログへ表示すること", () => {
+  test("難易度と候補番号の seed を共通ダイアログへ表示すること", () => {
     expect(screen.getByText("レベル 2")).toBeTruthy();
     expect(screen.getByText(snapshot.problemIdentity.seed)).toBeTruthy();
   });

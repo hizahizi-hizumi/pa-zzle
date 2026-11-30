@@ -2,7 +2,11 @@ import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
 } from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  createProblemSeededRandom,
+  type ProblemSeed,
+  shuffleProblemValues,
+} from "@/games/problem-seed";
 import {
   isSolitaireCard,
   SOLITAIRE_CARD_COUNT,
@@ -27,15 +31,13 @@ export const SOLITAIRE_STOCK_CARD_COUNT =
   SOLITAIRE_CARD_COUNT -
   (SOLITAIRE_COLUMN_COUNT * (SOLITAIRE_COLUMN_COUNT + 1)) / 2;
 
-/** 配った札の符号（`seed`）の意味が変わり、同じ identity から別の配り方ができるようになったら上げる。 */
-export const SOLITAIRE_GENERATOR_VERSION = "1";
+/** 候補番号（`seed`）から配る仕方が変わり、同じ identity から別の配り方ができるようになったら上げる。 */
+export const SOLITAIRE_GENERATOR_VERSION = "2";
 
 /** どの問題も同じ規模（52枚・7列）なので、生成条件を持たない。 */
 export type SolitaireGenerationConditions = Readonly<Record<string, never>>;
 
-/**
- * 同じ問題を再現するための情報。`seed` は乱数の種ではなく、配った札の符号（`createSolitaireProblemIdentity`）。
- */
+/** 同じ問題を再現するための情報。`seed` は候補番号（0 以上の整数を10進で書いた文字列）。 */
 export type SolitaireProblemIdentity = {
   generatorVersion: typeof SOLITAIRE_GENERATOR_VERSION;
   seed: ProblemSeed;
@@ -77,47 +79,41 @@ export function assertSolitaireProblem(problem: SolitaireProblem): void {
   }
 }
 
-/** 札1枚を1文字にする。札の番号の順に `A`〜`Z`、`a`〜`z`。 */
-const cardCodeAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+function isSolitaireCandidateSeed(seed: string): boolean {
+  return /^(0|[1-9][0-9]*)$/.test(seed) && Number.isSafeInteger(Number(seed));
+}
 
-/** 符号から配った札を読む。札の数・重なり・字が正しくなければ `null`。 */
-function decodeSolitaireProblem(seed: string): SolitaireProblem | null {
-  if (seed.length !== SOLITAIRE_CARD_COUNT) {
-    return null;
-  }
-  const cards = Array.from(seed, (character) =>
-    cardCodeAlphabet.indexOf(character),
-  );
-  if (cards.some((card) => card < 0) || new Set(cards).size !== cards.length) {
-    return null;
-  }
-  const columns = Array.from({ length: SOLITAIRE_COLUMN_COUNT }, (_, index) =>
-    cards.slice((index * (index + 1)) / 2, ((index + 1) * (index + 2)) / 2),
+/**
+ * 候補番号から配る。52枚を候補番号の文字列を種にした乱数で並べ、左から i 番目（0始まり）の列に i + 1 枚、残りを山札にする
+ * （並べた後ろの24枚の先頭が、最初にめくる札）。
+ */
+export function dealSolitaireProblem(seed: string): SolitaireProblem {
+  const cards = shuffleProblemValues(
+    Array.from({ length: SOLITAIRE_CARD_COUNT }, (_, card) => card),
+    createProblemSeededRandom(seed),
   );
   return {
-    columns,
+    columns: Array.from({ length: SOLITAIRE_COLUMN_COUNT }, (_, index) =>
+      cards.slice((index * (index + 1)) / 2, ((index + 1) * (index + 2)) / 2),
+    ),
     stock: cards.slice(SOLITAIRE_CARD_COUNT - SOLITAIRE_STOCK_CARD_COUNT),
   };
 }
 
-/**
- * 問題から identity を作る。`seed` は、列を左から順に各列の一番奥から手前へ、続けて山札を最初にめくる札から並べ、
- * 札を1文字ずつ（`cardCodeAlphabet`）にした52文字。
- */
-function createSolitaireProblemIdentity(
-  problem: SolitaireProblem,
+export function createSolitaireProblemIdentity(
+  seed: string,
 ): SolitaireProblemIdentity {
-  assertSolitaireProblem(problem);
+  if (!isSolitaireCandidateSeed(seed)) {
+    throw new RangeError(`Invalid solitaire problem seed: ${seed}`);
+  }
   return {
     generatorVersion: SOLITAIRE_GENERATOR_VERSION,
-    seed: listDealtCards(problem)
-      .map((card) => cardCodeAlphabet[card])
-      .join(""),
+    seed,
     conditions: {},
   };
 }
 
-/** identity の `seed` から問題を復号する。 */
+/** identity の `seed`（候補番号）から問題を配り直す。 */
 export function restoreSolitaireProblem(
   identity: SolitaireProblemIdentity,
 ): SolitaireIdentifiedProblem {
@@ -126,11 +122,10 @@ export function restoreSolitaireProblem(
       `Unsupported solitaire generator version: ${identity.generatorVersion}`,
     );
   }
-  const problem = decodeSolitaireProblem(identity.seed);
-  if (!problem) {
+  if (!isSolitaireCandidateSeed(identity.seed)) {
     throw new RangeError(`Invalid solitaire problem seed: ${identity.seed}`);
   }
-  return { problem, identity };
+  return { problem: dealSolitaireProblem(identity.seed), identity };
 }
 
 /** 記録・診断など外部から読み戻した値が、復元できる識別情報かを確かめる。 */
@@ -143,7 +138,7 @@ export function isCurrentSolitaireProblemIdentity(
     Object.keys(value.conditions).length === 0 &&
     value.generatorVersion === SOLITAIRE_GENERATOR_VERSION &&
     typeof value.seed === "string" &&
-    decodeSolitaireProblem(value.seed) !== null
+    isSolitaireCandidateSeed(value.seed)
   );
 }
 
@@ -155,8 +150,3 @@ export function isSolitaireRecordedProblemIdentity(
     isProblemIdentity: isCurrentSolitaireProblemIdentity,
   });
 }
-
-export const _private = {
-  createSolitaireProblemIdentity,
-  decodeSolitaireProblem,
-};
