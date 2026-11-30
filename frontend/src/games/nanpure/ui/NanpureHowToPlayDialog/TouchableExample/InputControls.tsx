@@ -1,6 +1,6 @@
 import { Eraser, Pencil } from "lucide-react";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-
+import { PlayActionButton } from "@/components/PlayActionButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import type { NanpureExampleInputAvailability } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import type { NanpureExamplePress } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-hint";
@@ -8,7 +8,6 @@ import type { NanpureExampleControl } from "@/games/nanpure/ui/NanpureHowToPlayD
 import { nanpurePressHintPlacement } from "@/games/nanpure/ui/NanpureHowToPlayDialog/press-hint-placement";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
-import { PlayActionButton } from "@/games/nanpure/ui/play/PlayActionButton";
 
 type InputControlsProps = {
   controls: readonly NanpureExampleControl[];
