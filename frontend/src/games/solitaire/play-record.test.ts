@@ -1,4 +1,5 @@
 import type { PlayRecord } from "@/features/records/play-record";
+import { createSolitaireResult } from "@/games/solitaire/play/use-solitaire-play";
 import {
   _private,
   createSolitairePlayRecord,
@@ -6,7 +7,6 @@ import {
   restoreSolitaireRecordedResult,
   solitairePlayRecordDefinition,
 } from "@/games/solitaire/play-record";
-import { createSolitaireResult } from "@/games/solitaire/play/use-solitaire-play";
 import {
   decodeSolitairePoolEntry,
   listSolitairePoolEntries,
