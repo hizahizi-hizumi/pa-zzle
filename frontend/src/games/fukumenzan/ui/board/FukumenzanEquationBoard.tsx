@@ -173,7 +173,7 @@ export function FukumenzanEquationBoard({
         {placed === null ? (
           <span
             className={cn(
-              "font-sans font-semibold leading-none [font-size:62cqh]",
+              "font-sans font-semibold leading-none [font-size:58cqh]",
               fukumenzanToneClassNames.ink,
             )}
           >
@@ -191,7 +191,8 @@ export function FukumenzanEquationBoard({
             aria-hidden="true"
             className={cn(
               // 入れた札は文字のマス全体を札の面にするので、メモは右上の肩に小さく、札の実線の縁と違う点線で書き、数字の札と見分ける。
-              "absolute top-[2%] right-[2%] flex size-[40%] items-center justify-center rounded-full border border-dashed font-sans leading-none [font-size:26cqh]",
+              // 丸はマスの角から少し外へ出し、M や W のような幅の広い文字の肩にも重ねない。
+              "absolute -top-[5%] -right-[5%] flex size-[36%] items-center justify-center rounded-full border border-dashed font-sans leading-none [font-size:24cqh]",
               fukumenzanToneClassNames.candidateCount,
             )}
           >
