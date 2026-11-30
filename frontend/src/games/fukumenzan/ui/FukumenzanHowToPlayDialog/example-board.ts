@@ -4,6 +4,7 @@ import {
   listFukumenzanLetters,
 } from "@/games/fukumenzan/puzzle/equation";
 import {
+  isFukumenzanSolved,
   listFukumenzanLeadingZeroLetters,
   listFukumenzanMiscalculatedColumns,
 } from "@/games/fukumenzan/puzzle/rules";
@@ -191,9 +192,17 @@ export function findExampleStep(
   return null;
 }
 
+/** 札と文字の間の手か。文字から文字・札から札の手、メモの切り替えを押す手は含めない。 */
+function isLetterCardPair(
+  move: FukumenzanExampleMove & { to: FukumenzanExampleTarget },
+): boolean {
+  const kinds = [move.from.kind, move.to.kind];
+  return kinds.includes("letter") && kinds.includes("card");
+}
+
 /**
- * 1つの手の、次に押す所。押すか運ぶ手は、1つ目を押して選んでも運び始めても2つ目へ進める。札を文字へ入れる手は、
- * 文字を先に押して選んでも札を示す。運んでいる間は、運んでいる札の元の所の手がかりを消して落とし先を示す。
+ * 1つの手の、次に押す所。押すか運ぶ手は、1つ目を押して選んでも運び始めても2つ目へ進める。札と文字の間の手は、
+ * 2つ目を先に押して選んでも1つ目を示す。運んでいる間は、運んでいる札の元の所の手がかりを消して落とし先を示す。
  * 手を始める所は、何も選んでいないか、前の手で選んだ物を選んだままのときに示す。
  */
 function findMoveHint(
@@ -222,12 +231,8 @@ function findMoveHint(
   if (isSelected(problem, move.from, selection)) {
     return move.to;
   }
-  // 札と文字は、文字を先に押しても札が入るので、文字を選んだら札を示す。
-  if (
-    move.gesture === "tap-or-drag" &&
-    move.from.kind === "card" &&
-    isSelected(problem, move.to, selection)
-  ) {
+  // 札と文字の間の手は、どちらを先に押しても同じ手になるので、2つ目を先に選んだら1つ目を示す。
+  if (isLetterCardPair(move) && isSelected(problem, move.to, selection)) {
     return move.from;
   }
   const idle =
@@ -345,4 +350,54 @@ export function describeRuleReason(
     .toReversed()
     .map((place) => placeNames[place]);
   return `${places.join("・")}の位が合わない`;
+}
+
+/** 桁の足し算の項と和。足す数の文字のどれかが空なら `null`。 */
+function sumColumn(
+  problem: FukumenzanEquation,
+  state: FukumenzanPuzzleState,
+  place: number,
+  carry: number,
+): { terms: number[]; total: number } | null {
+  const column = getFukumenzanEquationStructure(problem).columns[place];
+  const digits = (column?.addendLetters ?? []).map(
+    (letter) => state.placedDigits[letter] ?? null,
+  );
+  if (digits.length === 0 || digits.some((digit) => digit === null)) {
+    return null;
+  }
+  const terms = [...(digits as number[]), ...(carry > 0 ? [carry] : [])];
+  return { terms, total: terms.reduce((sum, term) => sum + term, 0) };
+}
+
+/**
+ * 繰り上がりが2になる例の下の言葉。どの手を打っても、その盤面の一の位と十の位の足し算を言う。
+ * 十の位が埋まれば十の位の足し算と、合うか（解けたらそのこと）を、まだなら一の位の足し算と繰り上がりを言う。
+ * 一の位も埋まっていなければ `undefined`。
+ */
+export function describeCarrySum(
+  state: FukumenzanPuzzleState,
+  problem: FukumenzanEquation,
+): string | undefined {
+  const ones = sumColumn(problem, state, 0, 0);
+  if (ones === null) {
+    return undefined;
+  }
+  const miscalculated = listFukumenzanMiscalculatedColumns(problem, state);
+  const carry = Math.floor(ones.total / 10);
+  const tens = sumColumn(problem, state, 1, carry);
+  if (tens === null) {
+    const outcome = miscalculated.includes(0)
+      ? "合わない"
+      : carry > 0
+        ? `${carry}繰り上がる`
+        : "合う";
+    return `一の位は ${ones.terms.join("+")}=${ones.total} で${outcome}`;
+  }
+  const outcome = miscalculated.includes(1)
+    ? "合わない"
+    : isFukumenzanSolved(problem, state)
+      ? "合い、解けた"
+      : "合う";
+  return `十の位は ${tens.terms.join("+")}=${tens.total} で${outcome}`;
 }

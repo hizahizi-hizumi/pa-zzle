@@ -192,7 +192,7 @@ export function FukumenzanEquationBoard({
             className={cn(
               // 入れた札は文字のマス全体を札の面にするので、メモは右上の肩に小さく、札の実線の縁と違う点線で書き、数字の札と見分ける。
               // 丸はマスの角から少し外へ出し、M や W のような幅の広い文字の肩にも重ねない。
-              "absolute -top-[5%] -right-[5%] flex size-[36%] items-center justify-center rounded-full border border-dashed font-sans leading-none [font-size:24cqh]",
+              "absolute -top-[3%] -right-[3%] flex size-[34%] items-center justify-center rounded-full border border-dashed font-sans leading-none [font-size:24cqh]",
               fukumenzanToneClassNames.candidateCount,
             )}
           >
