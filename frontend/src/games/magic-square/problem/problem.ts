@@ -1,6 +1,8 @@
 import {
   assertMagicSquareBoard,
+  getMagicSquareLineCellIndices,
   isMagicSquareValue,
+  listMagicSquareLines,
   type MagicSquareBoard,
   type MagicSquareCell,
 } from "@/games/magic-square/puzzle/board";
@@ -118,6 +120,17 @@ export function summarizeMagicSquareSeed(seed: string): {
     givenCount: notations.filter((notation) => notation !== emptyCellNotation)
       .length,
   };
+}
+
+/** `seed` の記法だけから数える、マスが全部空いている列（縦・横・斜め）の本数。数の範囲・重なりは確かめない。 */
+export function countMagicSquareSeedEmptyLines(seed: string): number {
+  const notations = seed.split(cellSeparator);
+  const size = Math.sqrt(notations.length);
+  return listMagicSquareLines(size).filter((line) =>
+    getMagicSquareLineCellIndices(size, line).every(
+      (cellIndex) => notations[cellIndex] === emptyCellNotation,
+    ),
+  ).length;
 }
 
 /** 符号化と置いてある数（範囲と重なり）が正しくなければ `null`。空きの有無と列の違反は確かめない。 */

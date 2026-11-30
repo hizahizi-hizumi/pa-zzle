@@ -1,6 +1,7 @@
 import {
   _private,
   assertMagicSquareProblem,
+  countMagicSquareSeedEmptyLines,
   createMagicSquareSolveWorkload,
   isCurrentMagicSquareProblemIdentity,
   isMagicSquareRecordedProblemIdentity,
@@ -140,6 +141,32 @@ describe("summarizeMagicSquareSeed", () => {
 
     expect(summary).toEqual({ size: 4, givenCount: 8 });
   });
+});
+
+describe("countMagicSquareSeedEmptyLines", () => {
+  const cases = [
+    ["どの列にも数がある盤面", seed, 0],
+    ["1行目と1列目が空いた盤面", "0.0.0.0.0.2.7.16.0.13.12.1.0.15.10.6", 2],
+    [
+      "左上からの斜めだけが空いた盤面",
+      "0.4.5.11.9.0.7.16.8.13.0.1.3.15.10.0",
+      1,
+    ],
+    [
+      "5×5 で真ん中の行・真ん中の縦の列・左上からの斜めが空いた盤面",
+      "0.1.0.2.3.4.0.0.5.6.0.0.0.0.0.7.8.0.0.9.10.11.0.12.0",
+      3,
+    ],
+  ] as const;
+
+  test.each(cases)(
+    "%sで、マスが全部空いている列の本数を数えること",
+    (_, value, expected) => {
+      const count = countMagicSquareSeedEmptyLines(value);
+
+      expect(count).toBe(expected);
+    },
+  );
 });
 
 describe("isMagicSquareRecordedProblemIdentity", () => {
