@@ -89,7 +89,7 @@ function isFukumenzanPerformance(
 }
 
 /**
- * 記録の作業の量を、記録のレベルと遊んだ問題に照らす。場合分けの回数はレベルの問題集の回数で、版1の記録はこれで補う。
+ * 記録の作業の量を読む。版2は保存した場合分けの回数をそのまま使い、版1は記録のレベルの問題集の回数で補う。
  * 文字の数は、今の生成器の identity のときだけ式から数え直して照らす。
  */
 function readRecordedWorkload(
@@ -101,12 +101,11 @@ function readRecordedWorkload(
   if (!isRecordObject(workload)) {
     return null;
   }
-  const splitCount = getFukumenzanPoolSplitCount(difficulty);
   const recorded =
     payloadVersion === FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS
-      ? { ...workload, splitCount }
+      ? { ...workload, splitCount: getFukumenzanPoolSplitCount(difficulty) }
       : workload;
-  if (!isFukumenzanWorkload(recorded) || recorded.splitCount !== splitCount) {
+  if (!isFukumenzanWorkload(recorded)) {
     return null;
   }
   if (!isCurrentFukumenzanProblemIdentity(problemIdentity)) {
@@ -114,7 +113,7 @@ function readRecordedWorkload(
   }
   const measured = measureFukumenzanWorkload(
     parseFukumenzanEquation(problemIdentity.seed)!,
-    splitCount,
+    recorded.splitCount,
   );
   return measured.letterCount === recorded.letterCount &&
     measured.letterCellCount === recorded.letterCellCount

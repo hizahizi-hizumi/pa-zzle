@@ -113,8 +113,21 @@ describe("getFukumenzanPlayRecordTimeDelta", () => {
     expect(timeDeltaMs).toBe(expectedTimeDeltaMs);
   });
 
+  describe("版2で、今のレベルの問題集と違う場合分けの回数を保存した記録の場合", () => {
+    test("保存した場合分けの回数で基準時間を求めること", () => {
+      // 保存した場合分け1回で、基準時間は 125 + 30 = 155秒。
+      const timeDeltaMs = getFukumenzanPlayRecordTimeDelta(
+        withPayload({
+          workload: { letterCount: 5, letterCellCount: 10, splitCount: 1 },
+        }),
+      );
+
+      expect(timeDeltaMs).toBe(150_000 - 155_000);
+    });
+  });
+
   describe("版1の記録の場合", () => {
-    test("場合分けの回数を記録のレベルから補うこと", () => {
+    test("場合分けの回数を記録のレベルの問題集から補うこと", () => {
       // レベル5は場合分け2回で、基準時間は 125 + 2×30 = 185秒。
       const timeDeltaMs = getFukumenzanPlayRecordTimeDelta(
         createVersion1Record("5"),
@@ -137,6 +150,12 @@ describe("isFukumenzanPlayRecord", () => {
       withPayload({ performance: { ...performance, undoCount: 20 } }),
     ],
     ["作業の量に場合分けの回数が無い版1の記録", createVersion1Record("1")],
+    [
+      "今のレベルの問題集と違う場合分けの回数を保存した版2の記録",
+      withPayload({
+        workload: { letterCount: 5, letterCellCount: 10, splitCount: 1 },
+      }),
+    ],
     [
       "生成器の版が今と違い、文字の数を式と照らせない記録",
       withPayload({
@@ -163,12 +182,6 @@ describe("isFukumenzanPlayRecord", () => {
     [
       "版2で場合分けの回数が無い作業の量",
       withPayload({ workload: { letterCount: 5, letterCellCount: 10 } }),
-    ],
-    [
-      "レベルと合わない場合分けの回数",
-      withPayload({
-        workload: { letterCount: 5, letterCellCount: 10, splitCount: 1 },
-      }),
     ],
     [
       "式と合わない文字の数",
