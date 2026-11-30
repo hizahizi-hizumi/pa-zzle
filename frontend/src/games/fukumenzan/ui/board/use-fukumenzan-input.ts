@@ -112,6 +112,16 @@ type FukumenzanInputOptions = {
    * 落とし先を探す範囲。渡さなければ画面全体から探す。同じ式を並べる遊び方の例が、ほかの例の文字へ札を落とさないよう渡す。
    */
   dropScopeRef?: RefObject<HTMLElement | null>;
+  /**
+   * 押すと選びを外す範囲。渡すと、この外（プレイ画面の見出しやメニュー、遊び方の画面）を押しても選びを保ち、遊び方を
+   * 見てから戻っても続けて札を押せる。渡さなければ、式と札の列とメモの切り替えの外のどこを押しても外す。
+   */
+  releaseAreaRef?: RefObject<HTMLElement | null>;
+  /**
+   * キーボードで受ける範囲。渡すと、この中かページ全体に向いたキーを受ける。数字キーは札を押したのと同じに扱い、
+   * Backspace・Delete は選んだ文字の札を列へ戻し、Escape は選びを外す。メニューやダイアログでのキーは受けない。
+   */
+  keyboardAreaRef?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -128,6 +138,8 @@ export function useFukumenzanInput({
   onReturnDigit,
   onToggleCross,
   dropScopeRef,
+  releaseAreaRef,
+  keyboardAreaRef,
 }: FukumenzanInputOptions) {
   const { getTapHandlers } = useTouchTap();
   const [selection, setSelection] = useState<FukumenzanSelection>(null);
@@ -166,13 +178,20 @@ export function useFukumenzanInput({
       if (pressed !== null && (scope === null || scope.contains(pressed))) {
         return;
       }
+      const releaseArea = releaseAreaRef?.current ?? null;
+      if (
+        releaseArea !== null &&
+        !(event.target instanceof Node && releaseArea.contains(event.target))
+      ) {
+        return;
+      }
       setSelection(null);
     }
     document.addEventListener("pointerdown", releaseOnOutsidePress, true);
     return () => {
       document.removeEventListener("pointerdown", releaseOnOutsidePress, true);
     };
-  }, [selecting, dropScopeRef]);
+  }, [selecting, dropScopeRef, releaseAreaRef]);
 
   function drop(pending: PendingDrag, x: number, y: number) {
     const target = findDropTarget(x, y, dropScopeRef?.current ?? null);
@@ -295,40 +314,88 @@ export function useFukumenzanInput({
     );
   }
 
-  function getCardHandlers(digit: FukumenzanDigit): FukumenzanInputHandlers {
-    return getHandlers(
-      () => {
-        if (selection?.kind === "letter") {
-          if (notesMode) {
-            onToggleCross(selection.letter, digit);
-            return;
-          }
-          onPlaceDigit(selection.letter, digit);
-          setSelection(null);
-          return;
-        }
-        setSelection(
-          selection?.kind === "card" && selection.digit === digit
-            ? null
-            : { kind: "card", digit },
-        );
-      },
-      { digit, fromLetter: null },
+  function pressCard(digit: FukumenzanDigit) {
+    if (selection?.kind === "letter") {
+      if (notesMode) {
+        onToggleCross(selection.letter, digit);
+        return;
+      }
+      onPlaceDigit(selection.letter, digit);
+      setSelection(null);
+      return;
+    }
+    setSelection(
+      selection?.kind === "card" && selection.digit === digit
+        ? null
+        : { kind: "card", digit },
     );
+  }
+
+  function getCardHandlers(digit: FukumenzanDigit): FukumenzanInputHandlers {
+    return getHandlers(() => pressCard(digit), { digit, fromLetter: null });
+  }
+
+  /** 選んだ文字に札が入っていれば、その札を列へ戻す。列の空いた所を押したときと、Backspace・Delete で使う。 */
+  function returnSelectedDigit() {
+    if (
+      selection?.kind === "letter" &&
+      puzzleState.placedDigits[selection.letter] !== null
+    ) {
+      onReturnDigit(selection.letter);
+    }
+    setSelection(null);
   }
 
   /** 列の空いた所。札の入った文字を選んでいれば、その札を列へ戻す。 */
   function getEmptySlotHandlers(): FukumenzanInputHandlers {
-    return getHandlers(() => {
-      if (
-        selection?.kind === "letter" &&
-        puzzleState.placedDigits[selection.letter] !== null
-      ) {
-        onReturnDigit(selection.letter);
-      }
-      setSelection(null);
-    }, null);
+    return getHandlers(returnSelectedDigit, null);
   }
+
+  const keyHandlerRef = useRef<(event: KeyboardEvent) => void>(() => {});
+  keyHandlerRef.current = (event) => {
+    if (interactionDisabled) return;
+    if (/^[0-9]$/.test(event.key)) {
+      const digit = Number(event.key) as FukumenzanDigit;
+      // 列に無い札（ほかの文字に入っている札）は押せないので、キーでも押さなかったことにする。
+      if (puzzleState.placedDigits.includes(digit)) return;
+      event.preventDefault();
+      pressCard(digit);
+      return;
+    }
+    if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      returnSelectedDigit();
+      return;
+    }
+    if (event.key === "Escape") {
+      setSelection(null);
+    }
+  };
+
+  useEffect(() => {
+    if (keyboardAreaRef === undefined) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      // メニューやダイアログはプレイ画面の外へ描かれる。そこでのキーは盤面へ流さない。
+      const { target } = event;
+      const targetsArea =
+        target === document.body ||
+        (target instanceof Node &&
+          (keyboardAreaRef?.current?.contains(target) ?? false));
+      if (
+        !targetsArea ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+      keyHandlerRef.current(event);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [keyboardAreaRef]);
 
   return {
     selection: shownSelection,

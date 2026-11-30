@@ -1,4 +1,5 @@
 import { Pencil, Undo2 } from "lucide-react";
+import { useRef } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { PlayActionButton } from "@/components/PlayActionButton";
@@ -89,6 +90,8 @@ export function FukumenzanPlay({
 }: FukumenzanPlayProps) {
   const interactionDisabled = progress !== "playing";
   useFukumenzanSoundEffects(operation, progress, problem.result.length);
+  const playAreaRef = useRef<HTMLElement>(null);
+  const playBodyRef = useRef<HTMLDivElement>(null);
   const input = useFukumenzanInput({
     puzzleState,
     crossUndoNotice,
@@ -97,10 +100,13 @@ export function FukumenzanPlay({
     onPlaceDigit,
     onReturnDigit,
     onToggleCross,
+    releaseAreaRef: playBodyRef,
+    keyboardAreaRef: playAreaRef,
   });
 
   return (
     <GamePlayFrame
+      ref={playAreaRef}
       progress={progress}
       result={result}
       title={FUKUMENZAN_DISPLAY_NAME}
@@ -139,7 +145,10 @@ export function FukumenzanPlay({
       )}
     >
       {/* 拡大した画面のように式と入力の段が一画面に収まらないときは、式を潰さずにプレイの中身を縦に送る。 */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div
+        ref={playBodyRef}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+      >
         {/* 式は画面端から始まるタッチ（ブラウザの戻る操作）と重ならないよう、左右に余白を取る。 */}
         <main
           className="flex flex-1 items-center justify-center px-4 py-4 [container-type:size]"
