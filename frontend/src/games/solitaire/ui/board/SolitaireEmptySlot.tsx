@@ -9,12 +9,15 @@ type SolitaireEmptySlotProps = {
   width: number;
   /** 跡の中央に描く印（組札のマーク・山札を戻す印）。 */
   children?: ReactNode;
+  /** 細い縁を描くか。遊び方で押す所の手がかりの破線を跡の縁に重ねるときは描かず、線を二重にしない。 */
+  edge?: boolean;
 };
 
 /** 札の無い山の跡。 */
 export function SolitaireEmptySlot({
   width,
   children,
+  edge = true,
 }: SolitaireEmptySlotProps) {
   return (
     <span
@@ -22,6 +25,7 @@ export function SolitaireEmptySlot({
       className={cn(
         "flex items-center justify-center font-sans leading-none",
         solitaireToneClassNames.emptySlot,
+        edge && solitaireToneClassNames.emptySlotEdge,
       )}
       style={{
         width,

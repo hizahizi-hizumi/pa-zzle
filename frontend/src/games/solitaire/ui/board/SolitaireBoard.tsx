@@ -62,6 +62,8 @@ type SolitaireBoardProps = {
   fixedSize?: SolitaireFixedBoardSize;
   /** 盤面の山に重ねて描く物（遊び方の押す所の手がかりなど）。盤面の寸法から、置く所を求められる。 */
   renderOverlay?: (geometry: SolitaireBoardGeometry) => ReactNode;
+  /** 札が無いときに跡の縁を描かない山。遊び方で、押す所の手がかりの破線を跡の縁に重ねる山。 */
+  edgelessPile?: SolitairePile | null;
 };
 
 function getPileKey(pile: SolitairePile): string {
@@ -135,9 +137,12 @@ export function SolitaireBoard({
   onClearAnimationComplete,
   fixedSize,
   renderOverlay,
+  edgelessPile = null,
 }: SolitaireBoardProps) {
   const { ref: boardRef, size } = useBoardSize(fixedSize === undefined);
   const pileRefs = useRef(new Map<string, HTMLButtonElement>());
+  const isEdgeless = (pile: SolitairePile) =>
+    edgelessPile !== null && isSameSolitairePile(edgelessPile, pile);
   const cardElements = useRef(new Map<SolitaireCardMotionKey, HTMLElement>());
   const selectionFrameRef = useRef<HTMLSpanElement>(null);
   const { getTapHandlers } = useTouchTap();
@@ -236,7 +241,7 @@ export function SolitaireBoard({
                 <SolitaireCardBack width={cardWidth} />
               </span>
             ) : (
-              <SolitaireEmptySlot width={cardWidth}>
+              <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)}>
                 {state.waste.length > 0 ? (
                   <RotateCcw
                     style={{
@@ -267,7 +272,7 @@ export function SolitaireBoard({
             style={style}
           >
             {top === null ? (
-              <SolitaireEmptySlot width={cardWidth}>
+              <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)}>
                 {pile.pile === "foundation"
                   ? solitaireSuitSymbols[pile.suit]
                   : null}
@@ -311,7 +316,7 @@ export function SolitaireBoard({
       >
         {column.length === 0 ? (
           <span className="absolute top-0 left-0">
-            <SolitaireEmptySlot width={cardWidth} />
+            <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)} />
           </span>
         ) : (
           column.map((card, cardIndex) => (

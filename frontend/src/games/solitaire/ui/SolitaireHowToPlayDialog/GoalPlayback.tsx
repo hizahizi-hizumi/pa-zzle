@@ -63,17 +63,20 @@ function getMoveOperation(
  */
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
-  const [step, setStep] = useState(0);
+  // 見せている手と、その手の知らせ。知らせは手を進めたときに1回だけ作り、描き直しても同じ知らせを渡して、済んだ手の動きを流し直さない。
+  const [shown, setShown] = useState<{
+    step: number;
+    operation: SolitaireOperation | null;
+  }>({ step: 0, operation: null });
   const [skipped, setSkipped] = useState(false);
   const [settled, setSettled] = useState(false);
   const skipToGoal = useCallback(() => {
-    setStep(moveCount);
+    setShown({ step: moveCount, operation: null });
     setSkipped(true);
     setSettled(true);
   }, []);
 
   // 運んでいく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled || skipped) {
       return;
@@ -85,7 +88,11 @@ export function GoalPlayback() {
       for (let next = 1; next <= moveCount; next += 1) {
         timers.push(
           window.setTimeout(
-            () => setStep(next),
+            () =>
+              setShown({
+                step: next,
+                operation: getMoveOperation(next, playCount),
+              }),
             GOAL_START_HOLD_MS + (next - 1) * GOAL_MOVE_INTERVAL_MS,
           ),
         );
@@ -101,7 +108,7 @@ export function GoalPlayback() {
   const finishClearing = useCallback(() => setSettled(true), []);
 
   function replay() {
-    setStep(0);
+    setShown({ step: 0, operation: null });
     setSkipped(false);
     setSettled(false);
     setPlayCount((count) => count + 1);
@@ -115,12 +122,12 @@ export function GoalPlayback() {
             board={
               <div role="img" aria-label="ゴールの盤面">
                 <HowToPlayBoard
-                  state={goalStates[step] ?? goalFigure.start}
+                  state={goalStates[shown.step] ?? goalFigure.start}
                   layout={goalFigure.layout}
                   cardWidth={cardWidth}
                   columnCardCapacity={goalFigure.columnCardCapacity}
                   selectedSource={null}
-                  operation={skipped ? null : getMoveOperation(step, playCount)}
+                  operation={shown.operation}
                   onClearAnimationComplete={finishClearing}
                 />
               </div>

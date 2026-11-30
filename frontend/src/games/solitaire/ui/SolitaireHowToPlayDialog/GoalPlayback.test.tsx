@@ -123,6 +123,46 @@ describe("GoalPlayback", () => {
     });
   });
 
+  describe("運び終えてクリアの動きを終えた場合", () => {
+    const keyframes: Keyframe[][] = [];
+
+    beforeEach(async () => {
+      keyframes.length = 0;
+      Object.defineProperty(HTMLElement.prototype, "animate", {
+        configurable: true,
+        value(frames: Keyframe[]) {
+          keyframes.push(frames);
+          return {
+            finished: Promise.resolve(),
+            finish() {},
+            cancel() {},
+          } as unknown as Animation;
+        },
+      });
+      render(<GoalPlayback />);
+      advance(GOAL_START_HOLD_MS);
+      for (let step = 2; step <= moveCount; step += 1) {
+        advance(GOAL_MOVE_INTERVAL_MS);
+      }
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    });
+
+    test("札を組札へ運ぶ動きを手の数だけ流し、見せ直すボタンを出した後に流し直さないこと", () => {
+      const moves = keyframes.filter(([first]) =>
+        /^translate\(-?[\d.]+px/.test(String(first?.transform)),
+      );
+
+      expect(getReplayButton().disabled).toBe(false);
+      expect(moves).toHaveLength(moveCount);
+    });
+  });
+
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
