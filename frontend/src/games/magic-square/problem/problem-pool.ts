@@ -1,5 +1,6 @@
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import {
+  countMagicSquareSeedEmptyLines,
   createMagicSquareSolveWorkload,
   isMagicSquareBoardSize,
   type MAGIC_SQUARE_GENERATOR_VERSION,
@@ -110,10 +111,14 @@ export function findMagicSquarePoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。 */
+/**
+ * 始めたときの盤面を見れば分かる、問題の特徴。
+ * - `emptyLineCount`: マスが全部空いている列（縦・横・斜め）の本数。
+ */
 export type MagicSquareProblemFeatures = {
   size: number;
   givenCount: number;
+  emptyLineCount: number;
 };
 
 /** 図鑑の絞り込みでレベルの全問について求めるので、問題を復元せず問題集の項目から数える。 */
@@ -122,7 +127,14 @@ export function findMagicSquarePoolProblemFeatures(
   problemId: string,
 ): MagicSquareProblemFeatures | null {
   const entry = findMagicSquarePoolEntryByProblemId(difficulty, problemId);
-  return entry === null ? null : summarizeMagicSquareSeed(entry[0]);
+  if (entry === null) {
+    return null;
+  }
+  const [seed] = entry;
+  return {
+    ...summarizeMagicSquareSeed(seed),
+    emptyLineCount: countMagicSquareSeedEmptyLines(seed),
+  };
 }
 
 export const magicSquareProblemFeatureAxes = [
@@ -136,6 +148,12 @@ export const magicSquareProblemFeatureAxes = [
     id: "given-count",
     getValue({ givenCount }) {
       return createCountFeatureValue(givenCount);
+    },
+  },
+  {
+    id: "empty-line-count",
+    getValue({ emptyLineCount }) {
+      return createCountFeatureValue(emptyLineCount);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<MagicSquareProblemFeatures>[];

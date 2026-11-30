@@ -1,6 +1,10 @@
 import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
 import { magicSquareLevelBoardSizes } from "@/games/magic-square/difficulty";
 import {
+  countMagicSquareSeedEmptyLines,
+  summarizeMagicSquareSeed,
+} from "@/games/magic-square/problem/problem";
+import {
   findMagicSquarePoolEntryByProblemId,
   findMagicSquarePoolProblemFeatures,
   listMagicSquarePoolEntries,
@@ -100,12 +104,12 @@ describe("findMagicSquarePoolProblemFeatures", () => {
 
   const [seed] = listMagicSquarePoolEntries("1")[0]!;
 
-  test("盤面の一辺と最初から置いてある数の個数を返すこと", () => {
+  test("盤面の一辺・最初から置いてある数の個数・マスが全部空いている列の本数を、問題集の項目の seed から返すこと", () => {
     const features = findMagicSquarePoolProblemFeatures("1", problemId!);
 
     expect(features).toEqual({
-      size: 4,
-      givenCount: seed.split(".").filter((value) => value !== "0").length,
+      ...summarizeMagicSquareSeed(seed),
+      emptyLineCount: countMagicSquareSeedEmptyLines(seed),
     });
   });
 
