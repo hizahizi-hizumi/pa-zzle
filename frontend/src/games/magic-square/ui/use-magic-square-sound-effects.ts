@@ -6,6 +6,7 @@ import memoErasedSoundUrl from "@/games/magic-square/assets/sounds/memo-erased.f
 import memoWrittenSoundUrl from "@/games/magic-square/assets/sounds/memo-written.flac";
 import placedSoundUrl from "@/games/magic-square/assets/sounds/placed.flac";
 import rejectedSoundUrl from "@/games/magic-square/assets/sounds/rejected.flac";
+import removedSoundUrl from "@/games/magic-square/assets/sounds/removed.flac";
 import type { MagicSquareOperation } from "@/games/magic-square/play/use-magic-square-play";
 import {
   MAGIC_SQUARE_CLEAR_FINISH_DELAY_MS,
@@ -28,6 +29,8 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 
 const placedSound = defineSoundEffect(placedSoundUrl);
+
+const removedSound = defineSoundEffect(removedSoundUrl);
 
 const rejectedSound = defineSoundEffect(rejectedSoundUrl);
 
@@ -58,6 +61,7 @@ const clearedSoundLayers: readonly SoundLayer[] = [
 
 const magicSquareSounds: readonly SoundEffect[] = [
   placedSound,
+  removedSound,
   rejectedSound,
   memoWrittenSound,
   memoErasedSound,
@@ -65,11 +69,13 @@ const magicSquareSounds: readonly SoundEffect[] = [
   clearedFinishSound,
 ];
 
-/** 数を外す操作は、数の欄（手持ち）へ戻す操作なので鳴らさない。 */
 function playOperationSound(operation: MagicSquareOperation) {
   switch (operation.type) {
     case "placed":
       playSound(placedSound, { variation: REPEATED_SOUND_VARIATION });
+      return;
+    case "removed":
+      playSound(removedSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "memo-written":
       playSound(memoWrittenSound, { variation: REPEATED_SOUND_VARIATION });
@@ -82,8 +88,6 @@ function playOperationSound(operation: MagicSquareOperation) {
       if (!prefersReducedMotion()) {
         playSound(rejectedSound);
       }
-      return;
-    case "removed":
       return;
   }
 }
