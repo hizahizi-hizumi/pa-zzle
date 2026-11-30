@@ -452,7 +452,8 @@ export function MagicSquareBoard({
               <div
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号そのものが識別になる
                 key={cellIndex}
-                className="relative"
+                // キーボードの焦点の輪郭はマスの外へ出るので、焦点のあるマスを隣のマスより手前に描く。
+                className="relative has-[:focus-visible]:z-10"
                 style={{
                   padding: scaleByMagicSquareCell(
                     MAGIC_SQUARE_CELL_INSET_RATIO,
@@ -476,7 +477,7 @@ export function MagicSquareBoard({
                   aria-label={describeCell(row, column, cell, memo)}
                   aria-pressed={selected}
                   data-given={given || undefined}
-                  className="relative flex size-full items-center justify-center outline-none"
+                  className="group relative flex size-full items-center justify-center outline-none"
                   style={{
                     ...getCellFaceStyle(faceKind, onSelectedLine),
                     borderRadius: scaleByMagicSquareCell(CELL_RADIUS_RATIO),
@@ -491,6 +492,11 @@ export function MagicSquareBoard({
                     }
                   })}
                 >
+                  {/* キーボードの焦点は、ほかの押す物と同じく縁から間を空けた輪郭で示す。選んだ縁はマスの内側に描くので、選んだマスでも重ならない。 */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 hidden rounded-[inherit] outline-2 outline-offset-2 outline-ring group-focus-visible:block"
+                  />
                   {/* 光は数の字の下に敷き、字を薄めない。 */}
                   {(["first", "second"] as const).map((layer) => (
                     <span
