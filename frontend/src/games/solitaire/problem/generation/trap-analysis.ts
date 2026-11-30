@@ -338,33 +338,45 @@ export function measureTrapDepths(
 
 /**
  * 確かな致命の手の後の作業量（検査 A5 で、G が作業量の言い換えになっていないかを見るためのもの。分類には使わない）。
- * - `depth`: 確かな致命の手の G の最大（規則の1手で区切る。鎖からの下限は含めない）。
- * - `moves`: G が `depth` の確かな致命の手の、その手を含めて詰むまでに打つ素朴な手の数。組札が G だけ進んで詰む続け方のうち
- *   最も短いもので数え、めくりは数えない。G が `depth` の手が複数あれば最大。
- * - `chosenDepth`: 強制手（置ける手が1つだけの局面の手）と安全な組札送りで置いた札を数えずに求めた G の、確かな致命の手の中の最大。
+ * どれも、G が最大の確かな致命の手（規則の1手で区切る。鎖からの下限は含めない。同じ G なら詰むまでの手が多い方）の、
+ * G を与える続け方（組札が G だけ進んで詰む続け方のうち手の最も少ないもの）の上で数える。
+ * - `depth`: その手の G。
+ * - `moves`: その手を含めて詰むまでに打つ素朴な手の数。めくりは数えない。
+ * - `forcedPlacements`: 組札へ置いた札のうち、強制手（違う局面へ進む手が1つだけの局面の手）で置いた札の数。
+ * - `safePlacements`: 組札へ置いた札のうち、安全な組札送りで置いた札の数。
+ * - `chosenPlacements`: 組札へ置いた札のうち、強制手でも安全な組札送りでもない手で置いた札の数。
  * 確かな致命の手が無ければ `null`。
  */
 export type SolitaireTrapWork = {
   depth: number;
   moves: number;
-  chosenDepth: number;
+  forcedPlacements: number;
+  safePlacements: number;
+  chosenPlacements: number;
 };
 
-function isPlacement(edge: NaturalEdge): boolean {
-  return (
+type TrapPath = Omit<SolitaireTrapWork, "depth"> & { low: number };
+
+/** 手を1つ打った続け方。組札へ置く手なら、その札を数え方ごとに足す。 */
+function extendTrapPath(
+  edge: NaturalEdge,
+  node: NaturalNode,
+  path: TrapPath,
+): TrapPath {
+  const placement =
     edge.move.type === "TF" ||
     edge.move.type === "WF" ||
-    edge.move.type === "PF"
-  );
-}
-
-/** 強制手でも安全な組札送りでもない手で、組札へ札を置く手か。 */
-function isChosenPlacement(edge: NaturalEdge, node: NaturalNode): boolean {
-  return (
-    isPlacement(edge) &&
-    node.edges.length >= 2 &&
-    !isSafeFoundationMove(edge.move, node.state)
-  );
+    edge.move.type === "PF";
+  const forced = node.edges.length < 2;
+  const safe = isSafeFoundationMove(edge.move, node.state);
+  return {
+    low: path.low,
+    moves: path.moves + 1,
+    forcedPlacements: path.forcedPlacements + (placement && forced ? 1 : 0),
+    safePlacements: path.safePlacements + (placement && safe ? 1 : 0),
+    chosenPlacements:
+      path.chosenPlacements + (placement && !forced && !safe ? 1 : 0),
+  };
 }
 
 export function measureTrapWork(
@@ -373,44 +385,37 @@ export function measureTrapWork(
 ): SolitaireTrapWork | null {
   const { nodes } = graph;
   const order = orderNaturalGraph(graph);
-  const ends = new Map<
-    string,
-    { low: number; moves: number; chosen: number }
-  >();
-  const endOf = (child: NaturalChild) => {
+  const paths = new Map<string, TrapPath>();
+  const pathOf = (child: NaturalChild): TrapPath => {
     if (child.kind === "node") {
-      return ends.get(child.key)!;
+      return paths.get(child.key)!;
     }
-    return child.kind === "win"
-      ? {
-          low: COMPLETE_FOUNDATION_COUNT,
-          moves: 0,
-          chosen: Number.POSITIVE_INFINITY,
-        }
-      : {
-          low: countFoundationCards(child.state.foundations),
-          moves: 0,
-          chosen: 0,
-        };
+    return {
+      low:
+        child.kind === "win"
+          ? COMPLETE_FOUNDATION_COUNT
+          : countFoundationCards(child.state.foundations),
+      moves: 0,
+      forcedPlacements: 0,
+      safePlacements: 0,
+      chosenPlacements: 0,
+    };
   };
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const key = order[index]!;
     const node = nodes.get(key)!;
-    let low = Number.POSITIVE_INFINITY;
-    let moves = Number.POSITIVE_INFINITY;
-    let chosen = Number.POSITIVE_INFINITY;
+    let best: TrapPath | null = null;
     for (const edge of node.edges) {
-      const end = endOf(edge.child);
-      if (end.low < low || (end.low === low && end.moves + 1 < moves)) {
-        low = end.low;
-        moves = end.moves + 1;
+      const path = extendTrapPath(edge, node, pathOf(edge.child));
+      if (
+        best === null ||
+        path.low < best.low ||
+        (path.low === best.low && path.moves < best.moves)
+      ) {
+        best = path;
       }
-      chosen = Math.min(
-        chosen,
-        end.chosen + (isChosenPlacement(edge, node) ? 1 : 0),
-      );
     }
-    ends.set(key, { low, moves, chosen });
+    paths.set(key, best!);
   }
   let work: SolitaireTrapWork | null = null;
   for (const key of order) {
@@ -431,18 +436,15 @@ export function measureTrapWork(
       if (childLabel !== false) {
         continue;
       }
-      const end = endOf(child);
-      const depth = end.low - start;
-      const moves = end.moves + 1;
-      const chosenDepth = end.chosen + (isChosenPlacement(edge, node) ? 1 : 0);
-      if (work === null) {
-        work = { depth, moves, chosenDepth };
-        continue;
+      const { low, ...path } = extendTrapPath(edge, node, pathOf(child));
+      const depth = low - start;
+      if (
+        work === null ||
+        depth > work.depth ||
+        (depth === work.depth && path.moves > work.moves)
+      ) {
+        work = { depth, ...path };
       }
-      if (depth > work.depth || (depth === work.depth && moves > work.moves)) {
-        work = { ...work, depth, moves };
-      }
-      work.chosenDepth = Math.max(work.chosenDepth, chosenDepth);
     }
   }
   return work;
