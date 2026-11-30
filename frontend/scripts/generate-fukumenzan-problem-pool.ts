@@ -10,6 +10,7 @@ import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
   assessFukumenzanDifficulty,
   classifyFukumenzanProblem,
+  countFukumenzanLevelSplits,
   type FukumenzanDifficulty,
   type FukumenzanDifficultyAssessment,
   fukumenzanAnalysisScope,
@@ -70,8 +71,8 @@ Options:
   --jobs <n>       候補を調べる・問題を確かめる子プロセスの数。採る問題と確かめる結果は数に依らない (default: ${defaultJobCount})
   --cache-dir <d>  調べた候補の結果を <d> に書き足し、あれば読んで続きから作る（判定のコードを変えたら消す）
   --verify         生成せず、同梱の問題集の全問を式から解き直して一意解を確かめ、分析・分類し直してレベルの一致を確かめ、
-                   同じ問題・近い問題・例の式との重なり・文字の数の配分・並び・JSON の大きさ・選択時間と、分布・素朴な
-                   解き方の結果を出す`;
+                   同じ問題・近い問題・例の式との重なり・文字の数の配分・並び・レベルごとの場合分けの回数（JSON を
+                   今の書き出しと比べる）を確かめ、JSON の大きさ・選択時間と、分布・素朴な解き方の結果を出す`;
 
 const outputPath = new URL(
   "../src/games/fukumenzan/problem/problem-pool.json",
@@ -600,7 +601,10 @@ function formatPoolJson(
         `    "${id}": [\n${levels[id].map((entry) => `      ${JSON.stringify(entry)}`).join(",\n")}\n    ]`,
     )
     .join(",\n");
-  return `{\n  "generatorVersion": ${JSON.stringify(FUKUMENZAN_GENERATOR_VERSION)},\n  "levels": {\n${body}\n  }\n}\n`;
+  const splitCounts = difficultyLevels
+    .map(({ id }) => `"${id}": ${countFukumenzanLevelSplits(id)}`)
+    .join(", ");
+  return `{\n  "generatorVersion": ${JSON.stringify(FUKUMENZAN_GENERATOR_VERSION)},\n  "splitCounts": { ${splitCounts} },\n  "levels": {\n${body}\n  }\n}\n`;
 }
 
 function listGuideExampleKeys(): Set<string> {
@@ -847,7 +851,9 @@ async function runVerify(): Promise<void> {
       }
     }
     const features = problems.map(measureFukumenzanProblemFeatures);
-    const workloads = problems.map(measureFukumenzanWorkload);
+    const workloads = problems.map((problem) =>
+      measureFukumenzanWorkload(problem, countFukumenzanLevelSplits(id)),
+    );
     const letterCounts = countValues(
       features.map(({ letterCount }) => letterCount),
     );
@@ -926,11 +932,12 @@ async function runVerify(): Promise<void> {
     difficultyLevels.map(({ id }) => [id, listFukumenzanPoolEntries(id)]),
   ) as Record<FukumenzanDifficulty, readonly string[]>;
   const json = formatPoolJson(levels);
+  const jsonMismatch = readFileSync(outputPath, "utf8") === json ? 0 : 1;
   console.log(
     `\n全 ${targets.length} 問を ${((performance.now() - started) / 1000).toFixed(1)} 秒で確かめた（${jobCount} 並列）`,
   );
   console.log(
-    `解き直し・分類の不一致 ${failures.length}・同じ問題 ${duplicateCount}・近い問題 ${nearCount}・例の式と同じ問題 ${guideOverlapCount}・配分の外れ ${allocationViolationCount}・並びの外れ ${orderViolationCount}`,
+    `解き直し・分類の不一致 ${failures.length}・同じ問題 ${duplicateCount}・近い問題 ${nearCount}・例の式と同じ問題 ${guideOverlapCount}・配分の外れ ${allocationViolationCount}・並びの外れ ${orderViolationCount}・書き出しの形と場合分けの回数の外れ ${jsonMismatch}`,
   );
   console.log(
     `問題集の大きさ ${(Buffer.byteLength(json) / 1024).toFixed(1)} KiB（gzip ${(gzipSync(json).length / 1024).toFixed(1)} KiB）・選択 ${measureSelection()}`,
@@ -941,7 +948,8 @@ async function runVerify(): Promise<void> {
     nearCount > 0 ||
     guideOverlapCount > 0 ||
     allocationViolationCount > 0 ||
-    orderViolationCount > 0
+    orderViolationCount > 0 ||
+    jsonMismatch > 0
   ) {
     for (const failure of failures.slice(0, 20)) {
       console.error(

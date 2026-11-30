@@ -4,10 +4,7 @@ import {
 } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import {
-  countFukumenzanLevelSplits,
-  type FukumenzanDifficulty,
-} from "@/games/fukumenzan/difficulty";
+import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import {
   createFukumenzanResult,
   type FukumenzanResult,
@@ -19,6 +16,7 @@ import {
   isFukumenzanRecordedProblemIdentity,
   parseFukumenzanEquation,
 } from "@/games/fukumenzan/problem/problem";
+import { getFukumenzanPoolSplitCount } from "@/games/fukumenzan/problem/problem-pool";
 import {
   type FukumenzanWorkload,
   isFukumenzanWorkload,
@@ -37,7 +35,7 @@ import {
 
 const FUKUMENZAN_GAME_ID = "fukumenzan";
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 2;
-/** 作業の量に場合分けの回数を持たない版。読むときは、記録のレベルの場合分けの回数で補う。 */
+/** 作業の量に場合分けの回数を持たない版。読むときは、記録のレベルの問題集の場合分けの回数で補う。 */
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS = 1;
 
 type FukumenzanPlayRecordPayload<Workload> = {
@@ -91,7 +89,7 @@ function isFukumenzanPerformance(
 }
 
 /**
- * 記録の作業の量を、記録のレベルと遊んだ問題に照らす。場合分けの回数はレベルの回数で、版1の記録はこれで補う。
+ * 記録の作業の量を、記録のレベルと遊んだ問題に照らす。場合分けの回数はレベルの問題集の回数で、版1の記録はこれで補う。
  * 文字の数は、今の生成器の identity のときだけ式から数え直して照らす。
  */
 function readRecordedWorkload(
@@ -103,7 +101,7 @@ function readRecordedWorkload(
   if (!isRecordObject(workload)) {
     return null;
   }
-  const splitCount = countFukumenzanLevelSplits(difficulty);
+  const splitCount = getFukumenzanPoolSplitCount(difficulty);
   const recorded =
     payloadVersion === FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS
       ? { ...workload, splitCount }
@@ -155,7 +153,7 @@ export function isFukumenzanPlayRecord(
   );
 }
 
-/** 版1の記録は、作業の量にレベルの場合分けの回数を補って返す。 */
+/** 版1の記録は、作業の量に記録のレベルの問題集の場合分けの回数を補って返す。 */
 function getRecordedWorkload({
   payloadVersion,
   payload,
