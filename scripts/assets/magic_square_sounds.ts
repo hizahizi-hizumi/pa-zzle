@@ -113,6 +113,8 @@ const C4 = 261.63;
 
 /**
  * - `placed`: 札がくぼみに当たる乾いた接触（高い帯域の雑音）、くぼみの底に収まる低い鳴り、札そのものの短い鳴り。
+ * - `removed`: 札をくぼみから持ち上げる、縁をこする柔らかい立ち上がりと、置く音と同じ札の鳴り。くぼみの底の低い鳴りは無く、
+ *   置く音より小さく短い。
  * - `rejected`: 札が入らずに当たって止まる、低く鈍い打撃。札の鳴りを抑え、責めない短さにする。
  * - `memo-written`・`memo-erased`: 石に細く書く・こすって消す音。置く音より小さく短い。
  * - クリアの3段は、どの向きも同じ高さ（G5）を上に保ち、下に E5・C5 を重ねて厚くする。仕上げは C の長三和音で開く。
@@ -164,6 +166,34 @@ const soundDefinitions: readonly SoundDefinition[] = [
     rms50Db: -36.8,
     floorDb: -40,
     fadeMs: 12,
+  },
+  {
+    name: "removed",
+    lengthMs: 60,
+    layers: [
+      {
+        kind: "noise",
+        filter: "bandpass",
+        frequency: 2_400,
+        q: 1,
+        gainDb: 0,
+        attackMs: 5,
+        decayMs: 8,
+        startMs: 0,
+        seed: 15,
+      },
+      {
+        kind: "partials",
+        frequency: 1_480,
+        ratios: [1, 2.31, 3.86],
+        gainsDb: [-6, -13, -20],
+        decaysMs: [14, 7, 4],
+        startMs: 2,
+      },
+    ],
+    rms50Db: -39.5,
+    floorDb: -36,
+    fadeMs: 10,
   },
   {
     name: "rejected",

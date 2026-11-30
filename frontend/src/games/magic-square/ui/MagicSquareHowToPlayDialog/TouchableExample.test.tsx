@@ -587,9 +587,12 @@ describe("置き換えの例で、手がかりどおりに置き換えてから�
     fireEvent.click(getValue(11));
   });
 
-  test("数を外して空きにし、外すときは本番と同じく音を鳴らさないこと", () => {
+  test("数を外して空きにし、外すときは本番と同じく外す音を鳴らすこと", () => {
     expect(getCell(0, 1, 4).getAttribute("aria-label")).toBe("1行4列 空き");
-    expect(readPlayedSounds()).toEqual([expect.stringContaining("placed")]);
+    expect(readPlayedSounds()).toEqual([
+      expect.stringContaining("placed"),
+      expect.stringContaining("removed"),
+    ]);
   });
 });
 
