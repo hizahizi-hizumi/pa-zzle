@@ -159,7 +159,7 @@ describe("SolitaireHowToPlayDialog", () => {
       );
 
       expect(leads).toEqual([
-        "1手取り消すごとに満点から下がります。30手取り消すと0点です。",
+        "1手取り消すごとに満点から下がります。20手取り消すと0点です。",
       ]);
     });
   });

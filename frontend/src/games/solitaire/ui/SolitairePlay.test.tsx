@@ -26,18 +26,22 @@ function render(ui: ReactElement) {
 
 type SolitairePlayProps = ComponentProps<typeof SolitairePlay>;
 
-const { problem } = restoreSolitairePoolEntry(
+const { problem, workload } = restoreSolitairePoolEntry(
   listSolitairePoolEntries("1")[0]!,
 );
 
-// 基準時間6分より速く、取り消した手4手。安定性 60 − 8 = 52点、速さ40点。
-const result = createSolitaireResult({
-  elapsedMs: 287_000,
-  moveCount: 130,
-  undoCount: 2,
-  restartCount: 1,
-  retractedMoveCount: 4,
-});
+// 組札へ運ぶほかの手が11手の配り方の基準時間 15 + 52 × 2 + 24 × 2 + 11 × 5 = 222秒より速く、取り消した手4手。
+// 安定性 60 − 12 = 48点、速さ40点。
+const result = createSolitaireResult(
+  {
+    elapsedMs: 210_000,
+    moveCount: 130,
+    undoCount: 2,
+    restartCount: 1,
+    retractedMoveCount: 4,
+  },
+  workload,
+);
 
 const firstColumnName = /^列1、/;
 
@@ -56,7 +60,7 @@ function createProps(overrides: Partial<SolitairePlayProps> = {}) {
     result,
     recordFeedback: { kind: "none" },
     state: createSolitaireInitialState(problem.columns, problem.stock),
-    undoCount: result.undoCount,
+    retractedMoveCount: result.retractedMoveCount,
     selectedSource: null,
     operation: null,
     isStuck: false,
@@ -87,18 +91,18 @@ describe("SolitairePlay", () => {
       render(<SolitairePlay {...props} />);
     });
 
-    test("見出しに時間と待ったの回数を出すこと", () => {
+    test("見出しに時間と、採点に数える取り消した手の数を出すこと", () => {
       const header = screen.getByRole("heading", {
         name: SOLITAIRE_DISPLAY_NAME,
       }).parentElement!;
 
       const metrics = within(header)
-        .getAllByText(/^(時間|待った)$/)
+        .getAllByText(/^(時間|取り消した手)$/)
         .map(
           (label) => `${label.textContent} ${label.nextSibling?.textContent}`,
         );
 
-      expect(metrics).toEqual(["時間 04:47", "待った 2"]);
+      expect(metrics).toEqual(["時間 03:30", "取り消した手 4"]);
     });
 
     test("知らせを出さないこと", () => {
@@ -193,7 +197,7 @@ describe("SolitairePlay", () => {
 
       expect(screen.getByText(SOLITAIRE_DISPLAY_NAME)).toBeTruthy();
       expect(screen.getByText("レベル 1")).toBeTruthy();
-      expect(score.getByText("92点（100点満点）")).toBeTruthy();
+      expect(score.getByText("88点（100点満点）")).toBeTruthy();
     });
 
     test("時間と基準時間との差・取り消した手を主な成績として表示すること", () => {
@@ -203,7 +207,7 @@ describe("SolitairePlay", () => {
         .map((definition) => definition.textContent);
 
       expect(terms).toEqual(["時間", "取り消した手"]);
-      expect(definitions).toEqual(["04:47", "基準差 -01:13", "4手"]);
+      expect(definitions).toEqual(["03:30", "基準差 -00:12", "4手"]);
     });
 
     test("盤面を表示しないこと", () => {
@@ -241,9 +245,9 @@ describe("SolitairePlay", () => {
 
         expect(items).toEqual(
           expect.arrayContaining([
-            "安定性 52 / 60",
+            "安定性 48 / 60",
             "速さ 40 / 40",
-            "基準時間 06:00",
+            "基準時間 03:42",
             "打った手 130手",
             "待った 2回",
             "盤面を戻す 1回",

@@ -17,9 +17,9 @@ describe("selectSolitaireProblemForDifficulty", () => {
       const second = selectSolitaireProblemForDifficulty(difficulty, "seed-a");
 
       expect(second).toEqual(first);
-      expect(listSolitairePoolEntries(difficulty)).toContain(
-        Number(first.identity.seed),
-      );
+      expect(
+        listSolitairePoolEntries(difficulty).map(([candidate]) => candidate),
+      ).toContain(Number(first.identity.seed));
     },
   );
 });

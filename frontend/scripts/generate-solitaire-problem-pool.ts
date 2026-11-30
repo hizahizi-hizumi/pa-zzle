@@ -23,6 +23,7 @@ import {
 } from "@/games/solitaire/problem/difficulty-analysis";
 import type { ReadingMove } from "@/games/solitaire/problem/generation/reading-model";
 import { replaySolitaireSolution } from "@/games/solitaire/problem/generation/solution-replay";
+import { measureSolitaireSolutionWorkload } from "@/games/solitaire/problem/generation/solution-workload";
 import {
   measureTrapWork,
   type SolitaireTrapDepths,
@@ -43,6 +44,7 @@ function formatUsage(): string {
 
 候補番号 0, 1, 2, … の順に配り、段 T（素朴な解き方の網）を求める。段 T で分類が決まらない候補だけ、解けるかを確かめ、
 読むモデルで罠を調べて分類する。各レベルに分類された候補を候補番号の順に先頭から採る。採る問題はワーカー数に依存しない。
+採った問題ごとに解き筋を見つけ直し、速さの基準時間に使う作業の量（組札へ運ぶ52手のほかに打つ手の数）を数えて問題集に持つ。
 候補ごとの結果は --cache の JSONL に1行ずつ足す。在れば読み、まだ無い候補から続ける。
 段 T が2の候補はレベル2・3、段 T が3の候補はレベル4・5 にしか入らないので、その2つのレベルが番号の小さい候補で埋まった後は、
 その段の候補の罠を調べない（採る問題は変わらない）。
@@ -56,7 +58,7 @@ Options:
   --stats                候補を流さず、キャッシュの統計だけを出す
   --refresh-work         作業量（検査 A5）を前の数え方で数えた候補を分析し直し、キャッシュに足す（分類は変わらない）
   --verify               問題集を書かず、今の問題集の全問を最初から分析し直してレベルを確かめ、解き筋を見つけ直して
-                         遊ぶ画面の規則で1手ずつ打ち直す。件数・候補番号の順・重複も確かめる
+                         遊ぶ画面の規則で1手ずつ打ち直し、作業の量を数え直す。件数・候補番号の順・重複も確かめる
   --level <id>           --verify で、このレベルの問題だけを分析し直す（件数・順・重複は全レベルで確かめる）`;
 }
 
@@ -704,11 +706,24 @@ function countByRecords(
   );
 }
 
-function formatPoolJson(levels: Record<SolitaireDifficulty, number[]>): string {
+/** 採った問題の解き筋を見つけ、作業の量を数えて問題集の1問にする。 */
+function createPoolEntry(candidate: number): SolitaireProblemPoolEntry {
+  const solution = findSolitaireSolution(
+    dealSolitaireProblem(String(candidate)),
+  );
+  if (solution === null) {
+    throw new Error(`候補 ${candidate} の解き筋が見つからない`);
+  }
+  return [candidate, measureSolitaireSolutionWorkload(solution).extraMoveCount];
+}
+
+function formatPoolJson(
+  levels: Record<SolitaireDifficulty, readonly SolitaireProblemPoolEntry[]>,
+): string {
   const lines = levelIds.map(
     (id, levelIndex) =>
       `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${entry}`)
+        .map((entry) => `      ${JSON.stringify(entry)}`)
         .join(",\n")}\n    ]${levelIndex < levelIds.length - 1 ? "," : ""}`,
   );
   return `{\n  "generatorVersion": ${JSON.stringify(SOLITAIRE_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
@@ -786,7 +801,10 @@ async function runGenerate(): Promise<void> {
     );
     return;
   }
-  writeFileSync(outputPath, formatPoolJson(pool));
+  const entries = Object.fromEntries(
+    levelIds.map((id) => [id, pool[id].map(createPoolEntry)]),
+  ) as Record<SolitaireDifficulty, SolitaireProblemPoolEntry[]>;
+  writeFileSync(outputPath, formatPoolJson(entries));
   console.log(`問題集を書いた: ${Bun.fileURLToPath(outputPath)}`);
 }
 
@@ -837,8 +855,11 @@ function runVerifyWorker(args: readonly string[]): void {
     const solution = findSolitaireSolution(problem);
     const replayed =
       solution !== null && replaySolitaireSolution(problem, solution);
+    const extraMoveCount =
+      solution && measureSolitaireSolutionWorkload(solution).extraMoveCount;
     const ok =
       replayed &&
+      extraMoveCount === entry[1] &&
       assessment.status === "classified" &&
       assessment.difficulty === difficulty;
     const moveKinds = [...new Set(solution?.map(describeSolutionMove))];
@@ -849,6 +870,7 @@ function runVerifyWorker(args: readonly string[]): void {
         entry,
         ok,
         replayed,
+        extraMoveCount,
         assessment,
         moveKinds,
         solutionLength,
@@ -863,28 +885,29 @@ function checkPoolEntries(
   perLevel: number,
 ): string[] {
   const failures: string[] = [];
-  const seen = new Map<SolitaireProblemPoolEntry, SolitaireDifficulty>();
-  const deals = new Map<string, SolitaireProblemPoolEntry>();
+  const seen = new Map<number, SolitaireDifficulty>();
+  const deals = new Map<string, number>();
   for (const id of levelIds) {
     const entries = pool.levels[id];
     if (entries.length !== perLevel) {
       failures.push(`L${id}: ${entries.length}問（${perLevel}問のはず）`);
     }
     entries.forEach((entry, index) => {
-      if (index > 0 && entries[index - 1]! >= entry) {
-        failures.push(`L${id}: 候補 ${entry} が番号の順に並んでいない`);
+      const [candidate] = entry;
+      if (index > 0 && entries[index - 1]![0] >= candidate) {
+        failures.push(`L${id}: 候補 ${candidate} が番号の順に並んでいない`);
       }
-      const other = seen.get(entry);
+      const other = seen.get(candidate);
       if (other !== undefined) {
-        failures.push(`候補 ${entry} が L${other} と L${id} の両方にある`);
+        failures.push(`候補 ${candidate} が L${other} と L${id} の両方にある`);
       }
-      seen.set(entry, id);
+      seen.set(candidate, id);
       const deal = JSON.stringify(restoreSolitairePoolEntry(entry).problem);
       const same = deals.get(deal);
       if (same !== undefined) {
-        failures.push(`候補 ${same} と ${entry} が同じ配り方`);
+        failures.push(`候補 ${same} と ${candidate} が同じ配り方`);
       }
-      deals.set(deal, entry);
+      deals.set(deal, candidate);
     });
   }
   return failures;
@@ -919,6 +942,7 @@ async function runVerify(): Promise<void> {
   let total = 0;
   const moveKindCounts = new Map<SolitaireDifficulty, Map<string, number>>();
   const solutionLengths = new Map<SolitaireDifficulty, number[]>();
+  const extraMoveCounts = new Map<SolitaireDifficulty, number[]>();
   await Promise.all(
     Array.from({ length: jobs }, async () => {
       for (let chunk = chunks.shift(); chunk; chunk = chunks.shift()) {
@@ -943,6 +967,7 @@ async function runVerify(): Promise<void> {
             entry: SolitaireProblemPoolEntry;
             ok: boolean;
             replayed: boolean;
+            extraMoveCount: number | null;
             assessment: SolitaireDifficultyAssessment;
             moveKinds: string[];
             solutionLength: number | null;
@@ -954,6 +979,10 @@ async function runVerify(): Promise<void> {
             counts.set(kind, (counts.get(kind) ?? 0) + 1);
           }
           moveKindCounts.set(chunk[0], counts);
+          extraMoveCounts.set(chunk[0], [
+            ...(extraMoveCounts.get(chunk[0]) ?? []),
+            result.entry[1],
+          ]);
           if (result.solutionLength !== null) {
             solutionLengths.set(chunk[0], [
               ...(solutionLengths.get(chunk[0]) ?? []),
@@ -962,7 +991,7 @@ async function runVerify(): Promise<void> {
           }
           if (!result.ok) {
             failures.push(
-              `L${chunk[0]} 候補 ${result.entry}: 解き筋の打ち直し ${result.replayed ? "通った" : "通らない"}、${JSON.stringify(result.assessment)}`,
+              `L${chunk[0]} 候補 ${result.entry[0]}: 解き筋の打ち直し ${result.replayed ? "通った" : "通らない"}、作業の量 ${result.extraMoveCount}（問題集は ${result.entry[1]}）、${JSON.stringify(result.assessment)}`,
             );
           }
         }
@@ -993,6 +1022,11 @@ async function runVerify(): Promise<void> {
       ...verifiedLevels.map(
         (id) =>
           `  L${id}: ${describeDistribution(solutionLengths.get(id) ?? [])}`,
+      ),
+      "作業の量（組札へ運ぶ52手のほかに打つ手の数。速さの基準時間に使う）:",
+      ...verifiedLevels.map(
+        (id) =>
+          `  L${id}: ${describeDistribution(extraMoveCounts.get(id) ?? [])}`,
       ),
       `${verifiedLevels.map((id) => `L${id}`).join("・")} の ${total}問を検証（${((performance.now() - startedAt) / 1000).toFixed(1)}s, jobs=${jobs}）: 不合格 ${failures.length}`,
     ].join("\n"),

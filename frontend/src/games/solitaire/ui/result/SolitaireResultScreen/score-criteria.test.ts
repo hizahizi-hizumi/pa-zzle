@@ -1,28 +1,32 @@
 import { createSolitaireResult } from "@/games/solitaire/play/use-solitaire-play";
 import { getSolitaireScoreCriteria } from "@/games/solitaire/ui/result/SolitaireResultScreen/score-criteria";
 
-const result = createSolitaireResult({
-  elapsedMs: 414_000,
-  moveCount: 150,
-  undoCount: 5,
-  restartCount: 1,
-  retractedMoveCount: 3,
-});
+// 組札へ運ぶほかの手が20手の配り方は、基準時間が 15 + 52 × 2 + 24 × 2 + 20 × 5 = 267秒で、その3倍で速さが0点になる。
+const result = createSolitaireResult(
+  {
+    elapsedMs: 400_500,
+    moveCount: 150,
+    undoCount: 5,
+    restartCount: 1,
+    retractedMoveCount: 3,
+  },
+  { extraMoveCount: 20 },
+);
 
 describe("getSolitaireScoreCriteria", () => {
-  test("安定性は取り消した手1手ごとの減点で、速さは基準時間からの直線で説明すること", () => {
+  test("安定性は取り消した手1手ごとの減点で、速さは配り方の基準時間からの直線で説明すること", () => {
     const criteria = getSolitaireScoreCriteria(result);
 
     expect(criteria).toEqual([
       {
         label: "安定性",
         description:
-          "60点から、取り消した手1手につき2点を減らす。取り消した手は、「待った」で取り消した手と、「盤面を戻す」でなくなった手。山札を押した手は数えない。",
+          "60点から、取り消した手1手につき3点を減らす。取り消した手は、「待った」で取り消した手と、「盤面を戻す」でなくなった手。山札を押した手は数えない。",
       },
       {
         label: "速さ",
         description:
-          "基準時間06:00以内で40点、12:00以上で0点、その間は時間に応じて減らす。",
+          "基準時間04:27以内で40点、13:21以上で0点、その間は時間に応じて減らす。",
       },
     ]);
   });

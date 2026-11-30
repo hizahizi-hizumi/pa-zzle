@@ -19,6 +19,7 @@ import {
   isSolitaireCleared,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
+import { calculateSolitaireSpeedFullScoreMs } from "@/games/solitaire/score";
 
 const { listSolitaireMoves } = rulesPrivate;
 
@@ -244,19 +245,21 @@ describe("useSolitairePlay", () => {
       ]);
     });
 
-    test("待ったで直前の手を1つ戻し、待ったの回数を数えること", () => {
+    test("待ったで直前の手を1つ戻し、山札を押した手は取り消した手に数えないこと", () => {
       act(() => result.current.undo());
 
       expect(result.current.state.waste).toHaveLength(0);
       expect(result.current.state.foundations.clubs).toBe(1);
-      expect(result.current.undoCount).toBe(1);
+      expect(result.current.session.undoCount).toBe(1);
+      expect(result.current.retractedMoveCount).toBe(0);
     });
 
-    test("盤面を戻すと配った直後の盤面に戻ること", () => {
+    test("盤面を戻すと配った直後の盤面に戻り、なくなった組札へ運ぶ手を取り消した手に数えること", () => {
       act(() => result.current.restart());
 
       expect(result.current.state).toEqual(initialState);
       expect(result.current.canRestart).toBe(false);
+      expect(result.current.retractedMoveCount).toBe(1);
     });
   });
 
@@ -279,6 +282,17 @@ describe("useSolitairePlay", () => {
       expect(playResult).toMatchObject({
         retractedMoveCount: 0,
         score: { breakdown: { stability: 60 } },
+      });
+    });
+
+    test("問題集の作業の量から、その配り方の基準時間で結果を作ること", () => {
+      const { result: playResult } = result.current;
+
+      expect(playResult).toMatchObject({
+        workload: pooled.workload,
+        speedRule: {
+          fullScoreMs: calculateSolitaireSpeedFullScoreMs(pooled.workload),
+        },
       });
     });
 

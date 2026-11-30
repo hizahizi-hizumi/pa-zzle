@@ -6,18 +6,19 @@ import {
 } from "@/games/solitaire/problem/problem-pool";
 import { solitairePlayRecordDisplay } from "@/games/solitaire/ui/play-record-display";
 
-// 基準時間6分を54秒超え、取り消した手3手。速さ34点・安定性54点。
+// 組札へ運ぶほかの手が20手の配り方の基準時間267秒を133.5秒超え、取り消した手3手。速さ30点・安定性51点。
 const record = createSolitairePlayRecord({
   difficulty: "2",
   problemIdentity: decodeSolitairePoolEntry(listSolitairePoolEntries("2")[0]!),
   startedAt: 1_000,
-  completedAt: 415_000,
+  completedAt: 401_500,
   result: {
-    elapsedMs: 414_000,
+    elapsedMs: 400_500,
     moveCount: 150,
     undoCount: 5,
     restartCount: 1,
     retractedMoveCount: 3,
+    workload: { extraMoveCount: 20 },
   },
 });
 
@@ -40,8 +41,8 @@ describe("solitairePlayRecordDisplay", () => {
     const score = getFormattedMetric("play-score");
     const timeDelta = getFormattedMetric("time-delta-ms");
 
-    expect(score).toBe("88点");
-    expect(timeDelta).toBe("+00:54");
+    expect(score).toBe("81点");
+    expect(timeDelta).toBe("+02:13");
   });
 
   const comparisonLabelCases = [
