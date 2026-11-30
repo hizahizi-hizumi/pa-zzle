@@ -233,7 +233,7 @@ export function FukumenzanHowToPlayDialog({
             <HowToPlayOperationRow
               visual={
                 // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
-                <span aria-hidden="true" inert className="flex w-20">
+                <span aria-hidden="true" inert className="flex">
                   <PlayActionButton
                     icon={<Undo2 />}
                     label={undo}
