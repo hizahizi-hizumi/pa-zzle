@@ -32,6 +32,7 @@ import {
   type MagicSquarePoolCandidate,
   type MagicSquarePoolDecision,
 } from "@/games/magic-square/problem/generation/pool-rules";
+import { readMagicSquare } from "@/games/magic-square/problem/generation/read-model";
 import {
   countMagicSquareSolutions,
   type MagicSquareGrid,
@@ -794,7 +795,10 @@ type EntryVerification = {
   milliseconds: number;
 };
 
-/** 1問を identity から作り直し、答えを数え直し、分析・分類し直す。生成の途中結果と候補の記録は使わない。 */
+/**
+ * 1問を identity から作り直し、答えを数え直し、基準の読みで読み直し、分析・分類し直す。生成の途中結果と候補の記録は使わない。
+ * 基準の読みは、単位の読みを打ち切らずに解き切り、読んだ盤面が答えと同じであること。
+ */
 function verifyEntry(
   difficulty: MagicSquareDifficulty,
   entry: MagicSquareProblemPoolEntry,
@@ -811,6 +815,18 @@ function verifyEntry(
   });
   if (search.count !== 1 || search.capped) {
     problems.push(`answers ${search.count}${search.capped ? " (capped)" : ""}`);
+  }
+  const reading = readMagicSquare(size, givens);
+  if (reading.cappedReads > 0) {
+    problems.push(`capped reads ${reading.cappedReads}`);
+  }
+  const [solution] = search.solutions;
+  if (
+    reading.status !== "solved" ||
+    solution === undefined ||
+    reading.grid?.some((value, cellIndex) => value !== solution[cellIndex])
+  ) {
+    problems.push(`reading ${reading.status} does not match the answer`);
   }
   const analysis = analyzeMagicSquareDifficulty(size, givens);
   const assessment = assessMagicSquareDifficulty(analysis);
@@ -832,7 +848,7 @@ function verifyEntry(
     difficulty,
     seed: entry[0],
     problems,
-    solution: [...(search.solutions[0] ?? [])],
+    solution: [...(solution ?? [])],
     milliseconds: performance.now() - started,
   };
 }
