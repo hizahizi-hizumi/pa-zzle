@@ -13,7 +13,9 @@ export type ProblemFeatureCountUnit =
   | "か所"
   | "種類"
   | "手"
-  | "枚";
+  | "枚"
+  | "人"
+  | "辺";
 
 export type ProblemFeatureAxisDisplay = {
   label: string;
