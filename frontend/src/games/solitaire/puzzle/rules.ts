@@ -165,6 +165,67 @@ export function findSolitaireTransfer(
     : { kind: "transfer", source, destination, cardCount };
 }
 
+/**
+ * 列へ置けないわけ。置き元の山から列へ打てる手が無いとき（`findSolitaireTransfer`）、どの条件で外れたかを言う。
+ * - `not-king`: 空いた列へ、K でない札を置こうとした（列から動かすなら、動かせる並びに K が無い）。
+ * - `bottom-king`: 空いた列へ、いちばん奥の K から始まる列を丸ごと動かそうとした。
+ * - `same-color`: 置き先のいちばん手前の札より数が1つ小さい札はあるが、色が同じ。
+ * - `rank`: 置き先のいちばん手前の札より数が1つ小さい札が無い。
+ * 列から動かすときは、動かせる並びのうち置き先に数の合う札（並びの中で高々1枚）で比べる。
+ */
+export type SolitaireColumnRejection =
+  | "not-king"
+  | "bottom-king"
+  | "same-color"
+  | "rank";
+
+/** 置き元から列へ重ねる候補の札。列は動かせる並びの札、捨て札と組札はいちばん上の札。 */
+function listSolitaireSourceCandidates(
+  state: SolitaireState,
+  source: SolitaireSource,
+): SolitaireCard[] {
+  if (source.pile !== "column") {
+    const card = getSolitaireSourceTop(state, source);
+    return card === null ? [] : [card];
+  }
+  const column = state.columns[source.columnIndex] ?? [];
+  return column.slice(findSolitaireRunStart(column));
+}
+
+/**
+ * 置き元の山から列 `columnIndex` へ置けないわけ。置ける・置き元に札が無い・置き元と置き先が同じ列のときは `null`。
+ */
+export function findSolitaireColumnRejection(
+  state: SolitaireState,
+  source: SolitaireSource,
+  columnIndex: number,
+): SolitaireColumnRejection | null {
+  if (
+    (source.pile === "column" && source.columnIndex === columnIndex) ||
+    findSolitaireTransfer(state, source, { pile: "column", columnIndex }) !==
+      null
+  ) {
+    return null;
+  }
+  const candidates = listSolitaireSourceCandidates(state, source);
+  if (candidates.length === 0) {
+    return null;
+  }
+  const base = state.columns[columnIndex]?.at(-1);
+  if (base === undefined) {
+    return candidates.some(
+      (card) => getSolitaireCardRank(card) === SOLITAIRE_KING_RANK,
+    )
+      ? "bottom-king"
+      : "not-king";
+  }
+  return candidates.some(
+    (card) => getSolitaireCardRank(card) + 1 === getSolitaireCardRank(base),
+  )
+    ? "same-color"
+    : "rank";
+}
+
 export function getSolitaireStockTurn(
   state: SolitaireState,
 ): SolitaireStockTurn | null {
