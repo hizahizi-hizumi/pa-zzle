@@ -67,7 +67,7 @@ export function assertMagicSquareBoard(board: MagicSquareBoard): void {
 }
 
 /**
- * 固定問題やテストで盤面を読みやすく書くための記法。1行を、空白で区切った数と空きマスの `.` で書く。
+ * チュートリアルの盤面やテストで盤面を読みやすく書くための記法。1行を、空白で区切った数と空きマスの `.` で書く。
  * 例: `["16 . . 13", ". 10 11 .", "9 . . 12", ". 15 14 1"]`
  */
 export function parseMagicSquareBoard(
