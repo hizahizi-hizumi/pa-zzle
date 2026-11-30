@@ -17,7 +17,10 @@ import type {
 import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow";
 import { FukumenzanDraggedCard } from "@/games/fukumenzan/ui/board/FukumenzanDraggedCard";
 import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard";
-import { useFukumenzanInput } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
+import {
+  fukumenzanSelectionKeeperAttributes,
+  useFukumenzanInput,
+} from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
@@ -160,13 +163,15 @@ export function FukumenzanPlay({
             onClick={onUndo}
             disabled={interactionDisabled || !canUndo}
           />
-          <PlayActionButton
-            icon={<Pencil />}
-            label={FUKUMENZAN_INPUT_LABELS.notes}
-            active={notesMode}
-            onClick={onToggleNotesMode}
-            disabled={interactionDisabled}
-          />
+          <div className="grid" {...fukumenzanSelectionKeeperAttributes}>
+            <PlayActionButton
+              icon={<Pencil />}
+              label={FUKUMENZAN_INPUT_LABELS.notes}
+              active={notesMode}
+              onClick={onToggleNotesMode}
+              disabled={interactionDisabled}
+            />
+          </div>
         </div>
         <FukumenzanCardRow
           puzzleState={puzzleState}

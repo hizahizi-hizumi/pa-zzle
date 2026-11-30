@@ -293,6 +293,40 @@ describe("FukumenzanPlay", () => {
     });
   });
 
+  describe("文字を選んでメモの切り替えを押した場合", () => {
+    function pressNotesToggle() {
+      const notes = screen.getByRole("button", { name: "メモ" });
+      fireEvent.pointerDown(notes);
+      fireEvent.click(notes);
+    }
+
+    test("メモをオフにしたら、選びを保ち、続けて押した札をその文字に入れること", () => {
+      const { rerender } = renderPlay({ notesMode: true });
+      pressLetter("K");
+      pressNotesToggle();
+      rerender(<FukumenzanPlay {...baseProps} notesMode={false} />);
+      pressCard("8 の札");
+
+      expect([
+        callbacks.onToggleNotesMode.mock.calls.length,
+        callbacks.onPlaceDigit.mock.calls,
+      ]).toEqual([1, [[2, 8]]]);
+    });
+
+    test("メモをオンにしたら、選びを保ち、続けて押した札でその文字に × を付けること", () => {
+      const { rerender } = renderPlay({ notesMode: false });
+      pressLetter("K");
+      pressNotesToggle();
+      rerender(<FukumenzanPlay {...baseProps} notesMode />);
+      pressCard("8 の札");
+
+      expect([
+        callbacks.onToggleCross.mock.calls,
+        callbacks.onPlaceDigit.mock.calls,
+      ]).toEqual([[[2, 8]], []]);
+    });
+  });
+
   describe("メモの切り替えがオンの場合", () => {
     beforeEach(() => {
       renderPlay({ notesMode: true });
