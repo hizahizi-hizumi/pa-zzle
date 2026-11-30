@@ -49,6 +49,19 @@ function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
 }
 
+/** 作業の量に場合分けの回数を持たない、版1の記録。 */
+function createVersion1Record(difficulty: string) {
+  return {
+    ...record,
+    payloadVersion: 1,
+    payload: {
+      ...record.payload,
+      difficulty,
+      workload: { letterCount: 5, letterCellCount: 10 },
+    },
+  };
+}
+
 describe("createFukumenzanPlayRecord", () => {
   test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
     const { id, gameId, payloadVersion, payload } = record;
@@ -56,7 +69,7 @@ describe("createFukumenzanPlayRecord", () => {
     expect({ id, gameId, payloadVersion }).toEqual({
       id: "fukumenzan:1000:127000:BYK+KTK=TKHH",
       gameId: "fukumenzan",
-      payloadVersion: 1,
+      payloadVersion: 2,
     });
     expect(payload).toEqual({
       difficulty: "1",
@@ -99,6 +112,17 @@ describe("getFukumenzanPlayRecordTimeDelta", () => {
 
     expect(timeDeltaMs).toBe(expectedTimeDeltaMs);
   });
+
+  describe("版1の記録の場合", () => {
+    test("場合分けの回数を記録のレベルから補うこと", () => {
+      // レベル5は場合分け2回で、基準時間は 125 + 2×30 = 185秒。
+      const timeDeltaMs = getFukumenzanPlayRecordTimeDelta(
+        createVersion1Record("5"),
+      );
+
+      expect(timeDeltaMs).toBe(150_000 - 185_000);
+    });
+  });
 });
 
 describe("isFukumenzanPlayRecord", () => {
@@ -112,11 +136,19 @@ describe("isFukumenzanPlayRecord", () => {
       "待ったの回数が盤面操作の回数と同じ記録",
       withPayload({ performance: { ...performance, undoCount: 20 } }),
     ],
+    ["作業の量に場合分けの回数が無い版1の記録", createVersion1Record("1")],
+    [
+      "生成器の版が今と違い、文字の数を式と照らせない記録",
+      withPayload({
+        problemIdentity: olderProblemIdentity,
+        workload: { letterCount: 6, letterCellCount: 12, splitCount: 0 },
+      }),
+    ],
   ] as const;
 
   const invalidCases = [
     ["別のゲームの記録", { ...record, gameId: "bridges" }],
-    ["未知の payload の版", { ...record, payloadVersion: 2 }],
+    ["未知の payload の版", { ...record, payloadVersion: 3 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
     [
       "式と合わない条件の identity",
@@ -128,6 +160,28 @@ describe("isFukumenzanPlayRecord", () => {
       }),
     ],
     ["作業の量が無い記録", withPayload({ workload: undefined })],
+    [
+      "版2で場合分けの回数が無い作業の量",
+      withPayload({ workload: { letterCount: 5, letterCellCount: 10 } }),
+    ],
+    [
+      "レベルと合わない場合分けの回数",
+      withPayload({
+        workload: { letterCount: 5, letterCellCount: 10, splitCount: 1 },
+      }),
+    ],
+    [
+      "式と合わない文字の数",
+      withPayload({
+        workload: { letterCount: 6, letterCellCount: 10, splitCount: 0 },
+      }),
+    ],
+    [
+      "式と合わない式の文字の数",
+      withPayload({
+        workload: { letterCount: 5, letterCellCount: 11, splitCount: 0 },
+      }),
+    ],
     [
       "文字の種類が式の文字の数より多い作業の量",
       withPayload({
@@ -230,6 +284,16 @@ describe("restoreFukumenzanRecordedResult", () => {
       const recorded = restoreFukumenzanRecordedResult(recordWithExtra);
 
       expect(recorded?.result).not.toHaveProperty("guessedCount");
+    });
+  });
+
+  describe("版1の記録の場合", () => {
+    test("今の版の記録ではないので、結果を作らないこと", () => {
+      const recorded = restoreFukumenzanRecordedResult(
+        createVersion1Record("1"),
+      );
+
+      expect(recorded).toBeNull();
     });
   });
 

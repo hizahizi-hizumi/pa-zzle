@@ -4,7 +4,10 @@ import {
 } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
+import {
+  countFukumenzanLevelSplits,
+  type FukumenzanDifficulty,
+} from "@/games/fukumenzan/difficulty";
 import {
   createFukumenzanResult,
   type FukumenzanResult,
@@ -14,10 +17,12 @@ import {
   type FukumenzanRecordedProblemIdentity,
   isCurrentFukumenzanProblemIdentity,
   isFukumenzanRecordedProblemIdentity,
+  parseFukumenzanEquation,
 } from "@/games/fukumenzan/problem/problem";
 import {
   type FukumenzanWorkload,
   isFukumenzanWorkload,
+  measureFukumenzanWorkload,
 } from "@/games/fukumenzan/problem/workload";
 import {
   calculateFukumenzanPlayScore,
@@ -31,22 +36,33 @@ import {
 } from "@/lib/type-guards";
 
 const FUKUMENZAN_GAME_ID = "fukumenzan";
-const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 1;
+const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 2;
+/** 作業の量に場合分けの回数を持たない版。読むときは、記録のレベルの場合分けの回数で補う。 */
+const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS = 1;
 
-type FukumenzanPlayRecordPayload = {
+type FukumenzanPlayRecordPayload<Workload> = {
   difficulty: FukumenzanDifficulty;
   /** 再プレイで問題集から同じ問題を引くのに使う。 */
   problemIdentity: FukumenzanRecordedProblemIdentity;
-  workload: FukumenzanWorkload;
+  workload: Workload;
   /** 待った・盤面を戻した回数と、札・× の操作の回数は評価に使わないが、評価規則を見直すときの材料として残す。 */
   performance: FukumenzanSessionResult;
 };
 
+type FukumenzanWorkloadWithoutSplits = Omit<FukumenzanWorkload, "splitCount">;
+
 export type FukumenzanPlayRecord = PlayRecord & {
   gameId: typeof FUKUMENZAN_GAME_ID;
-  payloadVersion: typeof FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION;
-  payload: FukumenzanPlayRecordPayload;
-};
+} & (
+    | {
+        payloadVersion: typeof FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION;
+        payload: FukumenzanPlayRecordPayload<FukumenzanWorkload>;
+      }
+    | {
+        payloadVersion: typeof FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS;
+        payload: FukumenzanPlayRecordPayload<FukumenzanWorkloadWithoutSplits>;
+      }
+  );
 
 type CreateFukumenzanPlayRecordInput = {
   difficulty: FukumenzanDifficulty;
@@ -74,24 +90,83 @@ function isFukumenzanPerformance(
   );
 }
 
+/**
+ * 記録の作業の量を、記録のレベルと遊んだ問題に照らす。場合分けの回数はレベルの回数で、版1の記録はこれで補う。
+ * 文字の数は、今の生成器の identity のときだけ式から数え直して照らす。
+ */
+function readRecordedWorkload(
+  payloadVersion: number,
+  difficulty: FukumenzanDifficulty,
+  problemIdentity: FukumenzanRecordedProblemIdentity,
+  workload: unknown,
+): FukumenzanWorkload | null {
+  if (!isRecordObject(workload)) {
+    return null;
+  }
+  const splitCount = countFukumenzanLevelSplits(difficulty);
+  const recorded =
+    payloadVersion === FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS
+      ? { ...workload, splitCount }
+      : workload;
+  if (!isFukumenzanWorkload(recorded) || recorded.splitCount !== splitCount) {
+    return null;
+  }
+  if (!isCurrentFukumenzanProblemIdentity(problemIdentity)) {
+    return recorded;
+  }
+  const measured = measureFukumenzanWorkload(
+    parseFukumenzanEquation(problemIdentity.seed)!,
+    splitCount,
+  );
+  return measured.letterCount === recorded.letterCount &&
+    measured.letterCellCount === recorded.letterCellCount
+    ? recorded
+    : null;
+}
+
 export function isFukumenzanPlayRecord(
   record: PlayRecord,
 ): record is FukumenzanPlayRecord {
   if (
     record.gameId !== FUKUMENZAN_GAME_ID ||
-    record.payloadVersion !== FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION ||
+    (record.payloadVersion !== FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION &&
+      record.payloadVersion !==
+        FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS) ||
     !isRecordObject(record.payload)
   ) {
     return false;
   }
 
   const { difficulty, problemIdentity, workload, performance } = record.payload;
+  const level =
+    typeof difficulty === "string"
+      ? parseDifficultyLevel(difficulty)
+      : undefined;
   return (
-    typeof difficulty === "string" &&
-    parseDifficultyLevel(difficulty) !== undefined &&
+    level !== undefined &&
     isFukumenzanRecordedProblemIdentity(problemIdentity) &&
-    isFukumenzanWorkload(workload) &&
+    readRecordedWorkload(
+      record.payloadVersion,
+      level,
+      problemIdentity,
+      workload,
+    ) !== null &&
     isFukumenzanPerformance(performance)
+  );
+}
+
+/** 版1の記録は、作業の量にレベルの場合分けの回数を補って返す。 */
+function getRecordedWorkload({
+  payloadVersion,
+  payload,
+}: FukumenzanPlayRecord): FukumenzanWorkload {
+  return copyWorkload(
+    readRecordedWorkload(
+      payloadVersion,
+      payload.difficulty,
+      payload.problemIdentity,
+      payload.workload,
+    )!,
   );
 }
 
@@ -134,18 +209,19 @@ export function restoreFukumenzanRecordedResult(
 ): FukumenzanRecordedResult | null {
   if (
     !isFukumenzanPlayRecord(record) ||
+    record.payloadVersion !== FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION ||
     !isCurrentFukumenzanProblemIdentity(record.payload.problemIdentity)
   ) {
     return null;
   }
 
-  const { difficulty, problemIdentity, workload, performance } = record.payload;
+  const { difficulty, problemIdentity, performance } = record.payload;
   return {
     difficulty,
     problemIdentity,
     result: createFukumenzanResult(
       copyPerformance(performance),
-      copyWorkload(workload),
+      getRecordedWorkload(record),
     ),
   };
 }
@@ -190,10 +266,9 @@ export function getFukumenzanPlayRecordScore(
     return null;
   }
 
-  const { workload, performance } = record.payload;
   return calculateFukumenzanPlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
+    elapsedMs: record.payload.performance.elapsedMs,
+    workload: getRecordedWorkload(record),
   }).total;
 }
 
@@ -204,10 +279,9 @@ export function getFukumenzanPlayRecordTimeDelta(
     return null;
   }
 
-  const { workload, performance } = record.payload;
   return calculateFukumenzanTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
+    elapsedMs: record.payload.performance.elapsedMs,
+    workload: getRecordedWorkload(record),
   });
 }
 
