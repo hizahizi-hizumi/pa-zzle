@@ -13,36 +13,47 @@ import {
   type SolitaireProblemIdentity,
 } from "@/games/solitaire/problem/problem";
 import problemPoolJson from "@/games/solitaire/problem/problem-pool.json";
+import type { SolitaireSolveWorkload } from "@/games/solitaire/problem/workload";
 import {
   getSolitaireCardRank,
   SOLITAIRE_KING_RANK,
 } from "@/games/solitaire/puzzle/card";
 
 /**
- * 事前生成した問題集の1問。候補番号（identity の `seed` を数にしたもの）で、配り方は候補番号から配り直せるので、
- * 問題を復元するのに分析を走らせない。各レベルの並びは候補番号の順（`scripts/generate-solitaire-problem-pool.ts`）。
+ * 事前生成した問題集の1問。候補番号（identity の `seed` を数にしたもの）と、作業の量の `extraMoveCount` の組。
+ * 配り方は候補番号から配り直せるので、問題を復元するのに分析を走らせない。作業の量は解き筋を探さないと求まらないので、
+ * 生成のときに数えて持つ。各レベルの並びは候補番号の順（`scripts/generate-solitaire-problem-pool.ts`）。
  */
-export type SolitaireProblemPoolEntry = number;
+export type SolitaireProblemPoolEntry = readonly [
+  candidate: number,
+  extraMoveCount: number,
+];
 
 export type SolitaireProblemPool = {
   generatorVersion: typeof SOLITAIRE_GENERATOR_VERSION;
   levels: Record<SolitaireDifficulty, readonly SolitaireProblemPoolEntry[]>;
 };
 
-const problemPool = problemPoolJson as SolitaireProblemPool;
+const problemPool = problemPoolJson as unknown as SolitaireProblemPool;
 
-export type SolitairePooledProblem = SolitaireIdentifiedProblem;
+export type SolitairePooledProblem = SolitaireIdentifiedProblem & {
+  workload: SolitaireSolveWorkload;
+};
 
-export function decodeSolitairePoolEntry(
-  entry: SolitaireProblemPoolEntry,
-): SolitaireProblemIdentity {
-  return createSolitaireProblemIdentity(String(entry));
+export function decodeSolitairePoolEntry([
+  candidate,
+]: SolitaireProblemPoolEntry): SolitaireProblemIdentity {
+  return createSolitaireProblemIdentity(String(candidate));
 }
 
 export function restoreSolitairePoolEntry(
   entry: SolitaireProblemPoolEntry,
 ): SolitairePooledProblem {
-  return restoreSolitaireProblem(decodeSolitairePoolEntry(entry));
+  const [, extraMoveCount] = entry;
+  return {
+    ...restoreSolitaireProblem(decodeSolitairePoolEntry(entry)),
+    workload: { extraMoveCount },
+  };
 }
 
 export function listSolitairePoolEntries(

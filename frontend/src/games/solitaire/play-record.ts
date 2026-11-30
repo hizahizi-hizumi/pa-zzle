@@ -15,6 +15,10 @@ import {
   type SolitaireProblemIdentity,
   type SolitaireRecordedProblemIdentity,
 } from "@/games/solitaire/problem/problem";
+import {
+  isSolitaireSolveWorkload,
+  type SolitaireSolveWorkload,
+} from "@/games/solitaire/problem/workload";
 import { SOLITAIRE_CARD_COUNT } from "@/games/solitaire/puzzle/card";
 import {
   calculateSolitairePlayScore,
@@ -29,17 +33,20 @@ import {
 } from "@/lib/type-guards";
 
 const SOLITAIRE_GAME_ID = "solitaire";
-const SOLITAIRE_PLAY_RECORD_PAYLOAD_VERSION = 1;
+const SOLITAIRE_PLAY_RECORD_PAYLOAD_VERSION = 2;
 
 type SolitairePlayPerformance = SolitaireSessionResult;
 
 /**
  * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
+ * - `workload`: 遊んだ配り方の作業の量。速さの基準時間を求めるのに使う。問題集を作り直して作業の量の数え方が変わっても、
+ *   記録したプレイの基準時間が変わらないように、問題集から引かずに記録に持つ。
  * - `performance`: そのプレイで起きた事実。評価点・評価段階・基準との差は保存せず、現在の評価規則で導出する。
  */
 type SolitairePlayRecordPayload = {
   difficulty: SolitaireDifficulty;
   problemIdentity: SolitaireRecordedProblemIdentity;
+  workload: SolitaireSolveWorkload;
   performance: SolitairePlayPerformance;
 };
 
@@ -54,7 +61,7 @@ type CreateSolitairePlayRecordInput = {
   problemIdentity: SolitaireProblemIdentity;
   startedAt: number;
   completedAt: number;
-  result: SolitairePlayPerformance;
+  result: SolitairePlayPerformance & { workload: SolitaireSolveWorkload };
 };
 
 /** 待ったは打った1手を取り消すので、打った手の数を超えない。クリアには組札へ送る52手が要る。 */
@@ -85,11 +92,12 @@ export function isSolitairePlayRecord(
     return false;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return (
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isSolitaireRecordedProblemIdentity(problemIdentity) &&
+    isSolitaireSolveWorkload(workload) &&
     isSolitairePerformance(performance)
   );
 }
@@ -103,6 +111,12 @@ function copyPerformance({
   retractedMoveCount,
 }: SolitairePlayPerformance): SolitairePlayPerformance {
   return { elapsedMs, moveCount, undoCount, restartCount, retractedMoveCount };
+}
+
+function copyWorkload({
+  extraMoveCount,
+}: SolitaireSolveWorkload): SolitaireSolveWorkload {
+  return { extraMoveCount };
 }
 
 export function createSolitairePlayRecord({
@@ -129,6 +143,7 @@ export function createSolitairePlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
+      workload: copyWorkload(result.workload),
       performance: copyPerformance(result),
     },
   };
@@ -151,24 +166,38 @@ export function restoreSolitaireRecordedResult(
     return null;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return {
     difficulty,
     problemIdentity,
-    result: createSolitaireResult(copyPerformance(performance)),
+    result: createSolitaireResult(
+      copyPerformance(performance),
+      copyWorkload(workload),
+    ),
   };
 }
 
 function getSolitairePlayRecordScore(record: PlayRecord): number | null {
-  return isSolitairePlayRecord(record)
-    ? calculateSolitairePlayScore(record.payload.performance).total
-    : null;
+  if (!isSolitairePlayRecord(record)) {
+    return null;
+  }
+  const { workload, performance } = record.payload;
+  return calculateSolitairePlayScore({
+    elapsedMs: performance.elapsedMs,
+    workload,
+    retractedMoveCount: performance.retractedMoveCount,
+  }).total;
 }
 
 function getSolitairePlayRecordTimeDelta(record: PlayRecord): number | null {
-  return isSolitairePlayRecord(record)
-    ? calculateSolitaireTimeDeltaMs(record.payload.performance.elapsedMs)
-    : null;
+  if (!isSolitairePlayRecord(record)) {
+    return null;
+  }
+  const { workload, performance } = record.payload;
+  return calculateSolitaireTimeDeltaMs({
+    elapsedMs: performance.elapsedMs,
+    workload,
+  });
 }
 
 export type SolitairePlayRecordMetricId = "play-score" | "time-delta-ms";

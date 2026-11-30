@@ -51,7 +51,7 @@ export function PlayableSolitaire({
       <SolitairePlay
         {...screenProps}
         state={play.state}
-        undoCount={play.undoCount}
+        retractedMoveCount={play.retractedMoveCount}
         selectedSource={play.selectedSource}
         operation={play.operation}
         isStuck={play.isStuck}

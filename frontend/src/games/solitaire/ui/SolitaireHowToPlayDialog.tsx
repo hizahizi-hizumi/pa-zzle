@@ -21,7 +21,6 @@ import { SOLITAIRE_COLUMN_COUNT } from "@/games/solitaire/puzzle/state";
 import {
   SOLITAIRE_RETRACTED_MOVE_PENALTY,
   SOLITAIRE_SCORE_MAXIMUMS,
-  SOLITAIRE_SPEED_FULL_SCORE_MS,
   SOLITAIRE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/solitaire/score";
 import {
@@ -126,8 +125,6 @@ const scoreItems = Object.entries(SOLITAIRE_SCORE_MAXIMUMS) as [
   number,
 ][];
 
-const speedFullScoreMinutes = SOLITAIRE_SPEED_FULL_SCORE_MS / 60_000;
-
 /** 安定性が0点になる、取り消した手の数。安定性は0点より下がらない（score.ts）。 */
 const stabilityZeroScoreMoveCount = Math.ceil(
   SOLITAIRE_SCORE_MAXIMUMS.stability / SOLITAIRE_RETRACTED_MOVE_PENALTY,
@@ -136,7 +133,7 @@ const stabilityZeroScoreMoveCount = Math.ceil(
 /** 点ごとの決まり方。安定性は満点から取り消した手1手ごとに引き、速さは基準時間を超えた分だけ下がる（score.ts）。 */
 const scoreLeads = {
   stability: `1手/取り消すごとに/満点から/下がります。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
-  speed: `基準時間/以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
+  speed: `問題ごとの/基準時間以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
 } as const satisfies Record<keyof typeof SOLITAIRE_SCORE_MAXIMUMS, string>;
 
 /** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。 */
@@ -153,10 +150,10 @@ function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
       );
     case "speed":
       return (
+        // score.ts の基準時間は、どの配り方も同じ操作（52枚を組札へ運ぶ・山札の24枚を取り出す）の時間に、解き筋で組札へ運ぶほかに打つ手の数に応じた時間を足す。
         <HowToPlayScoreRow
           measure="基準時間"
-          deduction={`${speedFullScoreMinutes}分`}
-          text="どの問題も/同じです。"
+          text="札を/組札へ/運ぶほかに/動かす手が/多い問題ほど/長くなります。"
         />
       );
   }

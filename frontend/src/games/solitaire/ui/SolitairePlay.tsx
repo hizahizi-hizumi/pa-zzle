@@ -5,7 +5,6 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
-import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import type {
@@ -20,6 +19,7 @@ import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResu
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitairePlay/SolitaireStuckNotice";
+import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 
 type SolitairePlayProps = GamePlayScreenProps<
@@ -29,7 +29,7 @@ type SolitairePlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps &
   UndoableGamePlayScreenProps & {
     state: SolitaireState;
-    undoCount: number;
+    retractedMoveCount: number;
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
     isStuck: boolean;
@@ -43,7 +43,7 @@ export function SolitairePlay({
   result,
   recordFeedback,
   state,
-  undoCount,
+  retractedMoveCount,
   selectedSource,
   operation,
   isStuck,
@@ -71,7 +71,11 @@ export function SolitairePlay({
       background={<SolitaireGround />}
       metrics={[
         { type: "elapsed-time", elapsedMs },
-        { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },
+        {
+          type: "count",
+          label: SOLITAIRE_RETRACTED_MOVE_LABEL,
+          count: retractedMoveCount,
+        },
       ]}
       canRestart={canRestart}
       onRestart={onRestart}

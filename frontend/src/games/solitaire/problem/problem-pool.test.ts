@@ -1,5 +1,10 @@
 import { difficultyLevels } from "@/games/difficulty";
-import { SOLITAIRE_GENERATOR_VERSION } from "@/games/solitaire/problem/problem";
+import { findSolitaireSolution } from "@/games/solitaire/problem/difficulty-analysis";
+import { measureSolitaireSolutionWorkload } from "@/games/solitaire/problem/generation/solution-workload";
+import {
+  dealSolitaireProblem,
+  SOLITAIRE_GENERATOR_VERSION,
+} from "@/games/solitaire/problem/problem";
 import {
   _private,
   findSolitairePoolEntryByProblemId,
@@ -35,18 +40,38 @@ describe("同梱の問題集", () => {
       expect(entries).toHaveLength(500);
       expect(
         entries.every(
-          (entry, index) => index === 0 || entries[index - 1]! < entry,
+          ([candidate], index) =>
+            index === 0 || entries[index - 1]![0] < candidate,
         ),
       ).toBe(true);
     },
   );
 
   test("1つの候補番号が2つのレベルに入らないこと", () => {
-    const entries = difficulties.flatMap(listSolitairePoolEntries);
+    const candidates = difficulties
+      .flatMap(listSolitairePoolEntries)
+      .map(([candidate]) => candidate);
 
-    const unique = new Set(entries);
+    const unique = new Set(candidates);
 
-    expect(unique.size).toBe(entries.length);
+    expect(unique.size).toBe(candidates.length);
+  });
+
+  test("レベル1〜5 の先頭の問題の作業の量が、解き筋を見つけ直して数えた量と同じであること", () => {
+    const entries = difficulties.map(
+      (difficulty) => listSolitairePoolEntries(difficulty)[0]!,
+    );
+
+    const measured = entries.map(([candidate]) => {
+      const solution = findSolitaireSolution(
+        dealSolitaireProblem(String(candidate)),
+      );
+      return solution && measureSolitaireSolutionWorkload(solution);
+    });
+
+    expect(measured).toEqual(
+      entries.map((entry) => restoreSolitairePoolEntry(entry).workload),
+    );
   });
 
   test.each(difficulties)(

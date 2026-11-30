@@ -19,6 +19,7 @@ import type { SpeedScoreRule } from "@/games/score";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
 import type { SolitaireProblemIdentity } from "@/games/solitaire/problem/problem";
 import type { SolitairePooledProblem } from "@/games/solitaire/problem/problem-pool";
+import type { SolitaireSolveWorkload } from "@/games/solitaire/problem/workload";
 import { selectSolitaireProblemForDifficulty } from "@/games/solitaire/problem-selection";
 import {
   findSolitaireFoundationProgress,
@@ -77,6 +78,7 @@ export type SolitaireOperation =
     };
 
 export type SolitaireResult = SolitaireSessionResult & {
+  workload: SolitaireSolveWorkload;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: SolitairePlayScore;
@@ -84,12 +86,19 @@ export type SolitaireResult = SolitaireSessionResult & {
 
 export function createSolitaireResult(
   sessionResult: SolitaireSessionResult,
+  workload: SolitaireSolveWorkload,
 ): SolitaireResult {
+  const { elapsedMs, retractedMoveCount } = sessionResult;
   return {
     ...sessionResult,
-    speedRule: calculateSolitaireSpeedScoreRule(),
-    timeDeltaMs: calculateSolitaireTimeDeltaMs(sessionResult.elapsedMs),
-    score: calculateSolitairePlayScore(sessionResult),
+    workload,
+    speedRule: calculateSolitaireSpeedScoreRule(workload),
+    timeDeltaMs: calculateSolitaireTimeDeltaMs({ elapsedMs, workload }),
+    score: calculateSolitairePlayScore({
+      elapsedMs,
+      workload,
+      retractedMoveCount,
+    }),
   };
 }
 
@@ -103,7 +112,8 @@ export type SolitairePlay = GamePlay<
   UndoableGamePlay & {
     state: SolitaireState;
     moveCount: number;
-    undoCount: number;
+    /** 採点に数える、取り消した手の数（`SolitaireSession.retractedMoveCount`）。 */
+    retractedMoveCount: number;
     /** 選んでいる置き元の山。選んでいなければ `null`。 */
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
@@ -115,18 +125,20 @@ export type SolitairePlay = GamePlay<
 type SolitairePlayState = {
   session: SolitaireSession;
   problemIdentity: SolitaireProblemIdentity;
+  workload: SolitaireSolveWorkload;
   progress: GameProgress;
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
 };
 
 function createPlayState(
-  { problem, identity }: SolitairePooledProblem,
+  { problem, identity, workload }: SolitairePooledProblem,
   startedAt: number,
 ): SolitairePlayState {
   return {
     session: createSolitaireSession(problem, startedAt),
     problemIdentity: identity,
+    workload,
     progress: "playing",
     selectedSource: null,
     operation: null,
@@ -249,7 +261,7 @@ export function useSolitairePlay(
     () => savePlayState("solitaire", playProblemId, play),
     [playProblemId, play],
   );
-  const { session, problemIdentity } = play;
+  const { session, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
   const nextOperationId = useRef(0);
 
@@ -303,8 +315,10 @@ export function useSolitairePlay(
     session.status === "playing" && findProgress(puzzleState) === "unreachable";
   const result = useMemo(() => {
     const sessionResult = getSolitaireSessionResult(session);
-    return sessionResult ? createSolitaireResult(sessionResult) : null;
-  }, [session]);
+    return sessionResult
+      ? createSolitaireResult(sessionResult, workload)
+      : null;
+  }, [session, workload]);
 
   return {
     difficulty,
@@ -318,7 +332,7 @@ export function useSolitairePlay(
     result,
     state: puzzleState,
     moveCount: session.moveCount,
-    undoCount: session.undoCount,
+    retractedMoveCount: session.retractedMoveCount,
     selectedSource: play.selectedSource,
     operation: play.operation,
     isStuck,

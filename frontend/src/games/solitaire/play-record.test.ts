@@ -17,20 +17,28 @@ const { getSolitairePlayRecordScore, getSolitairePlayRecordTimeDelta } =
 const problemIdentity = decodeSolitairePoolEntry(
   listSolitairePoolEntries("2")[0]!,
 );
-// 基準時間6分を54秒超えたので速さは 40 × (1 − 54 ÷ 360) = 34点。取り消した手3手で安定性は 60 − 6 = 54点。
+// 問題集の作業の量（組札へ運ぶほかの手20手）とは別の値を記録に持たせ、記録の値で基準時間を求めることを確かめる。
+// 組札へ運ぶほかの手が30手の基準時間は 15 + 52 × 2 + 24 × 2 + 30 × 5 = 317秒で、0点の時間はその3倍の951秒。
+// 158.5秒超えたので速さは 40 × (1 − 158.5 ÷ 634) = 30点。取り消した手3手で安定性は 60 − 9 = 51点。
+const workload = { extraMoveCount: 30 };
 const record = createSolitairePlayRecord({
   difficulty: "2",
   problemIdentity,
   startedAt: 1_000,
-  completedAt: 415_000,
+  completedAt: 476_500,
   result: {
-    elapsedMs: 414_000,
+    elapsedMs: 475_500,
     moveCount: 150,
     undoCount: 5,
     restartCount: 1,
     retractedMoveCount: 3,
+    workload,
   },
 });
+
+function withWorkload(value: unknown): PlayRecord {
+  return { ...record, payload: { ...record.payload, workload: value } };
+}
 
 function withPerformance(performance: Record<string, unknown>): PlayRecord {
   return {
@@ -42,13 +50,14 @@ function withPerformance(performance: Record<string, unknown>): PlayRecord {
   };
 }
 
-test("評価値を保存せず評価元の事実だけを保存用記録へ写すこと", () => {
-  const performance = record.payload.performance;
+test("評価値を保存せず、評価元の事実と配り方の作業の量だけを保存用記録へ写すこと", () => {
+  const { performance } = record.payload;
 
-  expect(record.id).toBe(`solitaire:1000:415000:${problemIdentity.seed}`);
-  expect(record.payloadVersion).toBe(1);
+  expect(record.id).toBe(`solitaire:1000:476500:${problemIdentity.seed}`);
+  expect(record.payloadVersion).toBe(2);
+  expect(record.payload.workload).toEqual(workload);
   expect(performance).toEqual({
-    elapsedMs: 414_000,
+    elapsedMs: 475_500,
     moveCount: 150,
     undoCount: 5,
     restartCount: 1,
@@ -60,8 +69,8 @@ test("保存した事実から現在のプレイ評価と基準時間との差�
   const score = getSolitairePlayRecordScore(record);
   const timeDelta = getSolitairePlayRecordTimeDelta(record);
 
-  expect(score).toBe(88);
-  expect(timeDelta).toBe(54_000);
+  expect(score).toBe(81);
+  expect(timeDelta).toBe(158_500);
 });
 
 test("難易度を自己ベストの比較単位として扱うこと", () => {
@@ -73,7 +82,7 @@ test("難易度を自己ベストの比較単位として扱うこと", () => {
 test("クリアの成績として経過時間を読むこと", () => {
   const performance = solitairePlayRecordDefinition.getClearPerformance(record);
 
-  expect(performance).toEqual({ elapsedMs: 414_000 });
+  expect(performance).toEqual({ elapsedMs: 475_500 });
 });
 
 describe("isSolitairePlayRecord", () => {
@@ -85,7 +94,7 @@ describe("isSolitairePlayRecord", () => {
 
   const invalidRecords: [string, PlayRecord][] = [
     ["別のゲーム", { ...record, gameId: "water-sort" }],
-    ["未知の payload 版", { ...record, payloadVersion: 2 }],
+    ["作業の量を持たない前の payload 版", { ...record, payloadVersion: 1 }],
     [
       "未知の難易度",
       { ...record, payload: { ...record.payload, difficulty: "6" } },
@@ -98,6 +107,8 @@ describe("isSolitairePlayRecord", () => {
     ],
     ["取り消した手の欠落", withPerformance({ retractedMoveCount: undefined })],
     ["負の経過時間", withPerformance({ elapsedMs: -1 })],
+    ["作業の量の欠落", withWorkload(undefined)],
+    ["負の作業の量", withWorkload({ extraMoveCount: -1 })],
   ];
 
   test.each(invalidRecords)(
@@ -121,14 +132,15 @@ describe("restoreSolitaireRecordedResult", () => {
         difficulty: "2",
         problemIdentity,
         result: {
-          elapsedMs: 414_000,
+          elapsedMs: 475_500,
           moveCount: 150,
           undoCount: 5,
           restartCount: 1,
           retractedMoveCount: 3,
-          speedRule: { fullScoreMs: 360_000, zeroScoreMs: 720_000 },
-          timeDeltaMs: 54_000,
-          score: { total: 88, breakdown: { stability: 54, speed: 34 } },
+          workload,
+          speedRule: { fullScoreMs: 317_000, zeroScoreMs: 951_000 },
+          timeDeltaMs: 158_500,
+          score: { total: 81, breakdown: { stability: 51, speed: 30 } },
         },
       });
     });
@@ -160,7 +172,7 @@ describe("restoreSolitaireRecordedResult", () => {
       const recorded = restoreSolitaireRecordedResult(otherGeneratorRecord);
 
       expect(recognized).toBe(true);
-      expect(score).toBe(88);
+      expect(score).toBe(81);
       expect(recorded).toBeNull();
     });
   });
