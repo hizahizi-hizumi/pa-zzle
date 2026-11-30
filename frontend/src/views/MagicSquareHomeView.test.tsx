@@ -87,11 +87,9 @@ describe("MagicSquareHomeView", () => {
 
   test("遊び方からチュートリアルを開けること", async () => {
     openMenuItem("遊び方");
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "チュートリアルで遊んで覚える",
-      }),
-    );
+    // 遊び方は触れる例の多い大きな画面で、役割と名前で探すと1回の照合が重い。開いてからも描き替えのたびに照合し直すので、
+    // 負荷の高いときに待つ上限を照合だけで使い切らないよう、文字で探す。
+    fireEvent.click(await screen.findByText("チュートリアルで遊んで覚える"));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(
