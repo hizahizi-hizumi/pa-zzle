@@ -135,16 +135,16 @@ export function useEquationGrid(
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(() => {
-            measure();
+            measure(ground, scope);
           });
-    function measure() {
+    function measure(groundElement: HTMLElement, scopeElement: HTMLElement) {
       const equations = Array.from(
-        scope.querySelectorAll<HTMLElement>(`[${EQUATION_ATTRIBUTE}]`),
+        scopeElement.querySelectorAll<HTMLElement>(`[${EQUATION_ATTRIBUTE}]`),
       );
       const targets = equations.map((equation) =>
         equation.closest<HTMLElement>(`[${NUDGE_TARGET_ATTRIBUTE}]`),
       );
-      const groundBox = ground.getBoundingClientRect();
+      const groundBox = groundElement.getBoundingClientRect();
       const layout = layoutEquationGrid(
         groundBox,
         equations.map((equation, index) =>
@@ -172,13 +172,15 @@ export function useEquationGrid(
         resizes?.observe(equation);
       }
     }
-    measure();
+    measure(ground, scope);
     resizes?.observe(ground);
     resizes?.observe(scope);
     const rebuilds =
       typeof MutationObserver === "undefined"
         ? null
-        : new MutationObserver(measure);
+        : new MutationObserver(() => {
+            measure(ground, scope);
+          });
     rebuilds?.observe(scope, { childList: true, subtree: true });
     return () => {
       resizes?.disconnect();
