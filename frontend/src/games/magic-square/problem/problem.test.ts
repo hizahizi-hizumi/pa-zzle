@@ -3,6 +3,7 @@ import {
   assertMagicSquareProblem,
   countMagicSquareSeedEmptyLines,
   createMagicSquareSolveWorkload,
+  encodeMagicSquareSeed,
   isCurrentMagicSquareProblemIdentity,
   isMagicSquareRecordedProblemIdentity,
   isMagicSquareSolveWorkload,
@@ -14,12 +15,17 @@ import {
 } from "@/games/magic-square/problem/problem";
 import { parseMagicSquareBoard } from "@/games/magic-square/puzzle/board";
 
-const { createMagicSquareProblemIdentity, decodeMagicSquareProblem } = _private;
+const { decodeMagicSquareProblem } = _private;
 
 const problem: MagicSquareProblem = {
   givens: parseMagicSquareBoard([". 4 5 .", ". 2 . .", ". . 12 1", "3 . 10 6"]),
 };
 const seed = "0.4.5.0.0.2.0.0.0.0.12.1.3.0.10.6";
+const identity: MagicSquareProblemIdentity = {
+  generatorVersion: MAGIC_SQUARE_GENERATOR_VERSION,
+  seed,
+  conditions: { size: 4 },
+};
 
 describe("assertMagicSquareProblem", () => {
   test("最初から置いてある数で違反の無い問題を受け付けること", () => {
@@ -49,20 +55,15 @@ describe("assertMagicSquareProblem", () => {
   });
 });
 
-describe("createMagicSquareProblemIdentity", () => {
+describe("encodeMagicSquareSeed", () => {
   test("最初から置いてある数を行優先で . でつなぎ、空きを 0 にした seed を作ること", () => {
-    const identity = createMagicSquareProblemIdentity(problem);
+    const encoded = encodeMagicSquareSeed(problem.givens.cells);
 
-    expect(identity).toEqual({
-      generatorVersion: MAGIC_SQUARE_GENERATOR_VERSION,
-      seed,
-      conditions: { size: 4 },
-    });
+    expect(encoded).toBe(seed);
   });
 });
 
 describe("restoreMagicSquareProblem", () => {
-  const identity = createMagicSquareProblemIdentity(problem);
   const otherVersionIdentity = {
     ...identity,
     generatorVersion: "0",
@@ -105,7 +106,6 @@ describe("decodeMagicSquareProblem", () => {
 });
 
 describe("isCurrentMagicSquareProblemIdentity", () => {
-  const identity = createMagicSquareProblemIdentity(problem);
   const cases = [
     ["今の版で復号できる identity", identity, true],
     ["今と違う版の identity", { ...identity, generatorVersion: "0" }, false],
@@ -170,7 +170,6 @@ describe("countMagicSquareSeedEmptyLines", () => {
 });
 
 describe("isMagicSquareRecordedProblemIdentity", () => {
-  const identity = createMagicSquareProblemIdentity(problem);
   const cases = [
     ["今の版の identity", identity, true],
     [

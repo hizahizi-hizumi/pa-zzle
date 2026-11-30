@@ -42,6 +42,7 @@ import {
   measureMagicSquareNearDistance,
 } from "@/games/magic-square/problem/generation/symmetry";
 import {
+  encodeMagicSquareSeed,
   MAGIC_SQUARE_GENERATOR_VERSION,
   type MagicSquareBoardSize,
 } from "@/games/magic-square/problem/problem";
@@ -601,7 +602,7 @@ function toPoolEntry(
   reading: MagicSquareReadingFeatures,
 ): MagicSquareProblemPoolEntry {
   return [
-    givens.join("."),
+    encodeMagicSquareSeed(givens.map((value) => (value === 0 ? null : value))),
     reading.stuckPlaceCount,
     reading.tier3PlaceCount,
     reading.stuckSweepTotal,

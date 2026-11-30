@@ -115,7 +115,10 @@ const emptyCellNotation = "0";
 const cellSeparator = ".";
 const cellNotationPattern = /^(0|[1-9][0-9]*)$/;
 
-function encodeGivens(cells: readonly MagicSquareCell[]): string {
+/** 最初から置いてある数を行優先で `.` でつなぎ、空きを `0` にした `seed`。問題集の項目と identity は、この記法で問題を持つ。 */
+export function encodeMagicSquareSeed(
+  cells: readonly MagicSquareCell[],
+): string {
   return cells.map((cell) => cell ?? emptyCellNotation).join(cellSeparator);
 }
 
@@ -167,20 +170,6 @@ function decodeMagicSquareProblem(
     values.every((value) => isMagicSquareValue(size, value)) &&
     new Set(values).size === values.length;
   return valid ? { givens: { size, cells } } : null;
-}
-
-function createMagicSquareProblemIdentity(
-  problem: MagicSquareProblem,
-): MagicSquareProblemIdentity {
-  const { size, cells } = problem.givens;
-  if (!isMagicSquareBoardSize(size)) {
-    throw new RangeError(`Unsupported magic square board size: ${size}`);
-  }
-  return {
-    generatorVersion: MAGIC_SQUARE_GENERATOR_VERSION,
-    seed: encodeGivens(cells),
-    conditions: { size },
-  };
 }
 
 /** identity の `seed` から問題を復号する。生成器は走らせない。 */
@@ -280,6 +269,5 @@ export function isMagicSquareSolveWorkload(
 }
 
 export const _private = {
-  createMagicSquareProblemIdentity,
   decodeMagicSquareProblem,
 };
