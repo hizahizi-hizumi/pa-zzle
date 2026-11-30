@@ -53,8 +53,8 @@ export function HowToPlayMenuOperations({
           <HowToPlayPhrases text="画面の右上の「…」を/押すと/ここに並ぶ項目を/選べます。" />
         </p>
       </div>
-      {/* 面は列の左にそろえ、幅は項目の文の長さに合わせる。本番のメニューと同じく中身の幅の面になり、右に余りを残さない。 */}
-      <DropdownMenuStaticSurface className="w-fit max-w-full">
+      {/* 面は列の幅いっぱいにし、右端をほかの面とそろえる。 */}
+      <DropdownMenuStaticSurface>
         {operations.map(({ item, text, note }) => (
           <div
             key={item.label}
