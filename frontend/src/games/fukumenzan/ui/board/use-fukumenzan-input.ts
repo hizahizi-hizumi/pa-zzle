@@ -126,10 +126,13 @@ export function useFukumenzanInput({
     crossUndoNotice?.id ?? null,
   );
 
-  // 待ったで × を戻した文字を選び、札の上で戻った × を見せる。
+  // メモがオンなら、待ったで × を戻した文字を選び、札の上で戻った × を見せる。メモがオフで選ぶと、続けて押した札が
+  // その文字に入ってしまうので選ばない（戻ったことは文字の右上の × の数で見える）。
   if (crossUndoNotice !== null && crossUndoNotice.id !== shownCrossUndoId) {
     setShownCrossUndoId(crossUndoNotice.id);
-    setSelection({ kind: "letter", letter: crossUndoNotice.letter });
+    if (notesMode) {
+      setSelection({ kind: "letter", letter: crossUndoNotice.letter });
+    }
   }
   const [drag, setDrag] = useState<FukumenzanCardDrag | null>(null);
   const pendingRef = useRef<PendingDrag | null>(null);
