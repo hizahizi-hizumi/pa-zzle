@@ -117,8 +117,9 @@ function copyPerformance({
 function copyWorkload({
   letterCount,
   letterCellCount,
+  splitCount,
 }: FukumenzanWorkload): FukumenzanWorkload {
-  return { letterCount, letterCellCount };
+  return { letterCount, letterCellCount, splitCount };
 }
 
 export type FukumenzanRecordedResult = {

@@ -40,6 +40,21 @@ export const fukumenzanLevelCombinations = {
   "5": { scale: "3l", stage: "B2", letterCount: { minimum: 7, maximum: 9 } },
 } as const satisfies Record<FukumenzanDifficulty, FukumenzanLevelCombination>;
 
+const readingStageSplitCounts = {
+  E1: 0,
+  E2: 0,
+  H1: 0,
+  B1: 1,
+  B2: 2,
+} as const satisfies Record<FukumenzanReadingStage, number>;
+
+/** そのレベルの問題を、約束した読み手が解くのに要る場合分けの回数。問題集の問題はどれもこの回数で解ける。 */
+export function countFukumenzanLevelSplits(
+  difficulty: FukumenzanDifficulty,
+): number {
+  return readingStageSplitCounts[fukumenzanLevelCombinations[difficulty].stage];
+}
+
 const columnWeightStages: ReadonlySet<FukumenzanReadingStage> = new Set([
   "E1",
   "E2",

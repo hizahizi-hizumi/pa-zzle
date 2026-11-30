@@ -43,6 +43,7 @@ const performance: FukumenzanSessionResult = {
 const result = createFukumenzanResult(performance, {
   letterCount: 5,
   letterCellCount: 10,
+  splitCount: 0,
 });
 const touch = { pointerType: "touch", button: 0, isPrimary: true };
 

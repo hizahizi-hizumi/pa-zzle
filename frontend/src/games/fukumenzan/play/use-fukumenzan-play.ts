@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
+import {
+  countFukumenzanLevelSplits,
+  type FukumenzanDifficulty,
+} from "@/games/fukumenzan/difficulty";
 import type {
   FukumenzanProblem,
   FukumenzanProblemIdentity,
@@ -126,11 +129,15 @@ type FukumenzanPlayState = {
 
 function createPlayState(
   { problem, identity }: FukumenzanPooledProblem,
+  difficulty: FukumenzanDifficulty,
   startedAt: number,
 ): FukumenzanPlayState {
   return {
     problemIdentity: identity,
-    workload: measureFukumenzanWorkload(problem),
+    workload: measureFukumenzanWorkload(
+      problem,
+      countFukumenzanLevelSplits(difficulty),
+    ),
     session: createFukumenzanSession(problem, startedAt),
     progress: "playing",
     crossUndoNotice: null,
@@ -189,6 +196,7 @@ export function useFukumenzanPlay(
     ...restorePlayState("fukumenzan", playProblemId, () =>
       createPlayState(
         initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+        difficulty,
         Date.now(),
       ),
     ),
@@ -311,6 +319,7 @@ export function useFukumenzanPlay(
     setPlay(
       createPlayState(
         selectProblem(difficulty, createProblemId(problemIdentity)),
+        difficulty,
         Date.now(),
       ),
     );
