@@ -374,6 +374,25 @@ describe("FukumenzanPlay", () => {
       );
     });
 
+    test("縦に続く同じ文字のマスは、間の辺を描かずに1つの輪郭で囲むこと", () => {
+      // BYK と KTK の一の位の K は縦に続き、答えの K は罫線をはさむので続かない。
+      const frames = getEquation()
+        .getAllByRole("button", { pressed: true })
+        .map((tile) => {
+          const { style } = tile.querySelector<HTMLElement>(
+            "span[style*='border-top-width']",
+          )!;
+          return [style.borderTopWidth, style.borderBottomWidth];
+        });
+
+      expect(frames).toEqual([
+        ["3px", "0px"],
+        ["3px", "3px"],
+        ["0px", "3px"],
+        ["3px", "3px"],
+      ]);
+    });
+
     test("札の列を押しても、選びを外さないこと", () => {
       fireEvent.pointerDown(
         getCardRow().getByRole("button", { name: "2 の札" }),

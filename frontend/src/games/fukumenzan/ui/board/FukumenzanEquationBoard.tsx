@@ -117,13 +117,28 @@ export function FukumenzanEquationBoard({
     drag?.overLetter ??
     (selection?.kind === "letter" ? selection.letter : null);
 
+  const highlightedCells = new Set(
+    highlightedLetter === null
+      ? []
+      : listLetterCells(addends, result, columnCount)
+          .filter(
+            ({ letterText }) =>
+              letters.indexOf(letterText) === highlightedLetter,
+          )
+          .map(({ row, column }) => cellKey(row, column)),
+  );
+
   function renderTile(
     letterText: string,
     key: string,
-    style: CSSProperties,
+    cell: { row: number; column: number },
     resultPlace: number | null,
     leading: boolean,
   ) {
+    const style: CSSProperties = {
+      gridRow: cell.row + 1,
+      gridColumn: cell.column + 1,
+    };
     const letter = letters.indexOf(letterText);
     const placed = puzzleState.placedDigits[letter] ?? null;
     const handlers = getLetterHandlers(letter);
@@ -164,8 +179,6 @@ export function FukumenzanEquationBoard({
             ? "touch-manipulation"
             : "touch-none",
           "rounded-[18%] outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-solid",
-          fukumenzanToneClassNames.selection,
-          highlightedLetter === letter && "outline-3 outline-solid",
         )}
         style={style}
         {...handlers}
@@ -199,6 +212,9 @@ export function FukumenzanEquationBoard({
             {candidateCount}
           </span>
         )}
+        {highlightedLetter === letter && (
+          <SelectionFrame cell={cell} highlightedCells={highlightedCells} />
+        )}
         {hinted && hint.content}
         {underlined && (
           <span
@@ -218,7 +234,7 @@ export function FukumenzanEquationBoard({
       renderTile(
         letterText,
         `${row}-${index}`,
-        { gridRow: row + 1, gridColumn: columnCount - word.length + index + 1 },
+        { row, column: columnCount - word.length + index },
         resultRow ? word.length - 1 - index : null,
         index === 0 && word.length > 1,
       ),
@@ -255,5 +271,90 @@ export function FukumenzanEquationBoard({
       />
       {renderWord(result, addends.length + 1, true)}
     </div>
+  );
+}
+
+function cellKey(row: number, column: number): string {
+  return `${row}:${column}`;
+}
+
+/** 式の文字のマスを、格子の行と列で並べる。答えの行は罫線の行の次なので、最後の足す数の行と隣り合わない。 */
+function listLetterCells(
+  addends: readonly string[],
+  result: string,
+  columnCount: number,
+): { letterText: string; row: number; column: number }[] {
+  return [...addends, result].flatMap((word, wordIndex) => {
+    const row = wordIndex === addends.length ? wordIndex + 1 : wordIndex;
+    return [...word].map((letterText, index) => ({
+      letterText,
+      row,
+      column: columnCount - word.length + index,
+    }));
+  });
+}
+
+const FRAME_WIDTH = "3px";
+const FRAME_RADIUS = "18%";
+
+/**
+ * 選んでいる文字のマスの輪郭。上下左右に同じ文字のマスが続く辺は描かず、続くマスをまとめて1つの輪郭で囲む。
+ * 角は両側の辺を描くときだけ丸め、2方向に続くのに斜めが続かない内側の角は、輪郭の幅の正方形で埋めてつなぐ。
+ */
+function SelectionFrame({
+  cell: { row, column },
+  highlightedCells,
+}: {
+  cell: { row: number; column: number };
+  highlightedCells: ReadonlySet<string>;
+}) {
+  function continues(rowOffset: number, columnOffset: number): boolean {
+    return highlightedCells.has(
+      cellKey(row + rowOffset, column + columnOffset),
+    );
+  }
+  const top = !continues(-1, 0);
+  const bottom = !continues(1, 0);
+  const left = !continues(0, -1);
+  const right = !continues(0, 1);
+  const innerCorners = [
+    { at: "top-0 left-0", shown: !top && !left && !continues(-1, -1) },
+    { at: "top-0 right-0", shown: !top && !right && !continues(-1, 1) },
+    { at: "bottom-0 left-0", shown: !bottom && !left && !continues(1, -1) },
+    { at: "bottom-0 right-0", shown: !bottom && !right && !continues(1, 1) },
+  ];
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 border-solid",
+          fukumenzanToneClassNames.selectionFrame,
+        )}
+        style={{
+          borderTopWidth: top ? FRAME_WIDTH : 0,
+          borderBottomWidth: bottom ? FRAME_WIDTH : 0,
+          borderLeftWidth: left ? FRAME_WIDTH : 0,
+          borderRightWidth: right ? FRAME_WIDTH : 0,
+          borderTopLeftRadius: top && left ? FRAME_RADIUS : 0,
+          borderTopRightRadius: top && right ? FRAME_RADIUS : 0,
+          borderBottomLeftRadius: bottom && left ? FRAME_RADIUS : 0,
+          borderBottomRightRadius: bottom && right ? FRAME_RADIUS : 0,
+        }}
+      />
+      {innerCorners
+        .filter(({ shown }) => shown)
+        .map(({ at }) => (
+          <span
+            key={at}
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute size-[3px]",
+              at,
+              fukumenzanToneClassNames.selectionFill,
+            )}
+          />
+        ))}
+    </>
   );
 }

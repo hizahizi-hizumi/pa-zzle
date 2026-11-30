@@ -15,6 +15,8 @@ export const fukumenzanToneClassNames = {
     "bg-[#fffdf7] border-[#b4aa8f] text-[#24221d] dark:bg-[#3a3e46] dark:border-[#646a75] dark:text-[#f3efe5]",
   cardSlot: "border-[#c9c0a8] dark:border-[#3f444c]",
   selection: "outline-[#2f6fb3] dark:outline-[#86b8ee]",
+  selectionFrame: "border-[#2f6fb3] dark:border-[#86b8ee]",
+  selectionFill: "bg-[#2f6fb3] dark:bg-[#86b8ee]",
   notice: "text-[#c22f3a] dark:text-[#ff8080]",
   noticeFill: "bg-[#c22f3a]/15 dark:bg-[#ff8080]/20",
   noticeLine: "bg-[#c22f3a] dark:bg-[#ff8080]",
