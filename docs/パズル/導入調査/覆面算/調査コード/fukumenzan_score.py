@@ -133,9 +133,11 @@ class Prop:
 
     def initial(self):
         dom = {L: set(range(1 if L in self.lead else 0, 10)) for L in self.letters}
-        R = len(self.cols)
-        car = [set([0])] + [set(range(0, len(self.cols[i - 1][0]))) if self.cols[i - 1][0] else {0} for i in range(1, R)] + [set([0])]
-        # 繰り上がりの上限: 足す数の個数-1（max carry for k addends is k-1）
+        # 繰り上がりの上限は、その桁の足す数と下の桁からの繰り上がりから求める（足す数の桁が揃わない式でも成り立つ）。
+        car = [{0}]
+        for add, _ in self.cols:
+            car.append(set(range(0, (9 * len(add) + max(car[-1])) // 10 + 1)))
+        car[-1] = {0}
         return dom, car
 
     def propagate(self, dom, car):
