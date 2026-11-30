@@ -377,7 +377,7 @@ describe("TouchableExample", () => {
         readVerdict(),
         animate.mock.calls.length > 0,
         vi.mocked(playLayeredSound).mock.calls.length,
-      ]).toEqual(["十の位は 1+8+8+2=19 で合い、解けた", true, 1]);
+      ]).toEqual(["十の位も 1+8+8+2=19 で合って解けた", true, 1]);
     });
 
     test("F に違う札を入れても、その十の位の足し算と合わないことを言うこと", () => {

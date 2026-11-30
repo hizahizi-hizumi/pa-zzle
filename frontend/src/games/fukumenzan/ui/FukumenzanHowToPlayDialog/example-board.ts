@@ -394,10 +394,11 @@ export function describeCarrySum(
         : "合う";
     return `一の位は ${ones.terms.join("+")}=${ones.total} で${outcome}`;
   }
-  const outcome = miscalculated.includes(1)
-    ? "合わない"
-    : isFukumenzanSolved(problem, state)
-      ? "合い、解けた"
-      : "合う";
-  return `十の位は ${tens.terms.join("+")}=${tens.total} で${outcome}`;
+  const terms = `${tens.terms.join("+")}=${tens.total}`;
+  if (miscalculated.includes(1)) {
+    return `十の位は ${terms} で合わない`;
+  }
+  return isFukumenzanSolved(problem, state)
+    ? `十の位も ${terms} で合って解けた`
+    : `十の位は ${terms} で合う`;
 }

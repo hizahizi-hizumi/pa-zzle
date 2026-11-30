@@ -112,11 +112,11 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `札と×を/全部外して/最初の式に戻します。/「メモ」は/オフに/戻ります。/時間と/「${undo}」の回数は/そのまま続きます。`,
+    text: `札と×を/全部外して/「メモ」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの別の問題に/変えます。/「メモ」は/オフに/戻ります。",
+    text: "同じレベルの別の問題に/替えます。/「メモ」は/オフで/始まります。",
   },
 ];
 
@@ -187,7 +187,7 @@ export function FukumenzanHowToPlayDialog({
               replaceOperationExample,
             )}
             {renderOperation(
-              "「メモ」が/オフなら/札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/札を/別の文字へ/運んでも/移ります。",
+              "「メモ」が/オフなら/札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/札を/別の文字へ/運ぶと/「メモ」が/オンでも/移ります。",
               moveOperationExample,
             )}
             {renderOperation(
