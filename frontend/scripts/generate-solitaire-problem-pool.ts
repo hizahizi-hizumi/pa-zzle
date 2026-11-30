@@ -585,7 +585,13 @@ function describeLevelFeatures(
         ),
       ],
     ] as const;
-    lines.push(`  L${id}: ${items.length}問`);
+    // 分類は、安全な札をすぐ送る網の段が全体の段と同じときだけ、その網の G の段を比べる。段が違う問題は G を比べずに分類する。
+    const safeTierDiffers = items.filter(
+      ({ tiers, safeTier }) => safeTier !== tiers.full,
+    ).length;
+    lines.push(
+      `  L${id}: ${items.length}問（安全な札をすぐ送る網の段が全体の段と違う問題 ${safeTierDiffers}）`,
+    );
     for (const [label, values] of features) {
       if (values.length > 0) {
         lines.push(`    ${label}: ${describeDistribution(values)}`);
