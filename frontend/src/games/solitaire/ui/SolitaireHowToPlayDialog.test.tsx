@@ -56,15 +56,17 @@ describe("SolitaireHowToPlayDialog", () => {
     const captions = readShownCaptions(rules);
 
     expect(captions).toEqual([
+      "・同じ色",
+      "・数違い",
       "置ける、置けない",
-      "3枚が動く",
-      "2枚が動く",
+      "♠9から\n3枚が動く",
+      "♥8から\n2枚が動く",
       "置ける",
       "置けない",
+      "運べる",
+      "運べない",
       "置ける",
       "置けない",
-      "戻せる",
-      "戻せない",
     ]);
   });
 

@@ -39,7 +39,11 @@ export function useTouchableExample(
   useSolitaireSoundEffects(operation, "playing", board.selectedSource);
 
   function press(pile: SolitairePile): void {
-    const { board: next, selection } = pressSolitaireExamplePile(board, pile);
+    const { board: next, selection } = pressSolitaireExamplePile(
+      board,
+      pile,
+      example,
+    );
     operationIdRef.current += 1;
     const id = operationIdRef.current;
     setOperation(

@@ -25,11 +25,11 @@ import {
   stackDestinationExample,
   stockDrawExample,
   stockRecycleExample,
+  stockWhileSelectedExample,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import {
-  canPlayExampleTrial,
-  countExampleTrialCards,
   createSolitaireExampleBoard,
+  findExampleTrialTransfer,
   pressSolitaireExamplePile,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 
@@ -37,7 +37,11 @@ import {
 function listPressResults(example: SolitaireHowToPlayExample): string[] {
   let board = createSolitaireExampleBoard(example);
   return example.presses.map((pile) => {
-    const { board: next, selection } = pressSolitaireExamplePile(board, pile);
+    const { board: next, selection } = pressSolitaireExamplePile(
+      board,
+      pile,
+      example,
+    );
     board = next;
     return selection.type;
   });
@@ -45,7 +49,10 @@ function listPressResults(example: SolitaireHowToPlayExample): string[] {
 
 /** 例が見せる手を打てるかを、本番の判定で求める。 */
 function judgeTrial(example: SolitaireHowToPlayExample): boolean {
-  return canPlayExampleTrial(createSolitaireExampleBoard(example), example);
+  return (
+    findExampleTrialTransfer(createSolitaireExampleBoard(example), example) !==
+    null
+  );
 }
 
 /** 流れの図の盤面から始めたセッション。本番のセッションの数え方で、取り消した手を数える。 */
@@ -67,15 +74,12 @@ function createSessionAt(state: SolitaireState): SolitaireSession {
   };
 }
 
-/** 流れの1つの矢印の操作を、本番のセッションで行う。動かす手は、コマで選んでいる置き元から列へ置く。 */
+/** 流れの矢印の操作を、本番のセッションで行う。動かす手は、コマで選んでいる置き元から列へ置く。 */
 function playFlowStep(
   session: SolitaireSession,
-  step: SolitaireRetractionFlow["steps"][number],
+  step: SolitaireRetractionFlow["step"],
   frame: SolitaireHowToPlayFrame,
 ): SolitaireSession {
-  if (step === "undo") {
-    return undoSolitaireSession(session);
-  }
   const selection =
     step === "draw"
       ? selectSolitairePile(session.puzzleState, null, { pile: "stock" })
@@ -88,17 +92,21 @@ function playFlowStep(
     : session;
 }
 
-/** 流れを始まりのコマから本番のセッションで進め、各矢印の後に次のコマの盤面になったかと、数えた取り消した手を返す。 */
+/**
+ * 流れを始まりのコマから本番のセッションで進め、矢印の手の後に2つ目のコマの盤面になったか、待ったの後に始まりのコマの盤面に
+ * 戻ったかと、数えた取り消した手を返す。
+ */
 function playRetractionFlow(flow: SolitaireRetractionFlow) {
-  let session = createSessionAt(flow.frames[0]!.state);
-  const reachedFrames = flow.steps.map((step, index) => {
-    session = playFlowStep(session, step, flow.frames[index]!);
-    return isSameSolitaireState(
-      session.puzzleState,
-      flow.frames[index + 1]!.state,
-    );
-  });
-  return { reachedFrames, retractedMoveCount: session.retractedMoveCount };
+  const [start, after] = flow.frames;
+  const played = playFlowStep(createSessionAt(start.state), flow.step, start);
+  const undone = undoSolitaireSession(played);
+  return {
+    reachedFrames: [
+      isSameSolitaireState(played.puzzleState, after.state),
+      isSameSolitaireState(undone.puzzleState, start.state),
+    ],
+    retractedMoveCount: undone.retractedMoveCount,
+  };
 }
 
 /** 始まりの盤面から、ゴールの盤面の手を本番の遷移で順に打った盤面。打てない手があれば `null`。 */
@@ -118,17 +126,22 @@ describe("ルールの例の場合", () => {
   const verdictPairs = [
     ["空いた列", emptyColumnExamples],
     ["組札の順", foundationOrderExamples],
-    ["組札から列へ戻す", foundationReturnExamples],
+    ["組札から列へ置く", foundationReturnExamples],
   ] as const;
   const pressPaths = [
     ["列に重ねる", stackDestinationExample, ["move"]],
+    ["山札をめくって使う", stockDrawExample, ["move", "source-selected"]],
     [
-      "山札をめくって使う",
-      stockDrawExample,
-      ["move", "source-selected", "move"],
+      "捨て札を山札へ戻して何周もめくる",
+      stockRecycleExample,
+      ["move", "move", "move"],
     ],
-    ["捨て札を山札へ戻す", stockRecycleExample, ["move"]],
-    ["動かし方", moveOperationExample, ["source-selected", "move"]],
+    [
+      "動かし方",
+      moveOperationExample,
+      ["source-selected", "move", "source-selected", "source-deselected"],
+    ],
+    ["選んでいる間に山札を押す", stockWhileSelectedExample, ["move"]],
     ["組札の押し方", foundationPressExample, ["source-selected", "move"]],
   ] as const;
 
@@ -145,9 +158,11 @@ describe("ルールの例の場合", () => {
     expect(results).toEqual(["move", "invalid", "invalid"]);
   });
 
-  test("並びの例は、置く先によって動く枚数が3枚と2枚になること", () => {
-    const counts = runAmountExamples.map((example) =>
-      countExampleTrialCards(createSolitaireExampleBoard(example), example),
+  test("並びの例は、置く所によって動く枚数が3枚と2枚になること", () => {
+    const counts = runAmountExamples.map(
+      (example) =>
+        findExampleTrialTransfer(createSolitaireExampleBoard(example), example)
+          ?.cardCount,
     );
 
     expect(counts).toEqual([3, 2]);
@@ -171,9 +186,10 @@ describe("ルールの例の場合", () => {
     },
   );
 
-  test("組札の押し方の例は、♠ の組札を押しても ♥ の組札へ置かれること", () => {
+  test("組札の押し方の例は、♠ の組札を押しても ♥ の組札へ運ばれること", () => {
     const board = foundationPressExample.presses.reduce(
-      (current, pile) => pressSolitaireExamplePile(current, pile).board,
+      (current, pile) =>
+        pressSolitaireExamplePile(current, pile, foundationPressExample).board,
       createSolitaireExampleBoard(foundationPressExample),
     );
 
@@ -183,6 +199,17 @@ describe("ルールの例の場合", () => {
       diamonds: 0,
       clubs: 0,
     });
+  });
+
+  test("選んでいる間に山札を押す例は、めくって選ぶのをやめること", () => {
+    const board = pressSolitaireExamplePile(
+      createSolitaireExampleBoard(stockWhileSelectedExample),
+      { pile: "stock" },
+      stockWhileSelectedExample,
+    ).board;
+
+    expect(board.selectedSource).toBeNull();
+    expect(board.state.waste).toHaveLength(1);
   });
 });
 
@@ -206,7 +233,7 @@ describe("取り消した手の流れの場合", () => {
     (_, flow) => {
       const { reachedFrames, retractedMoveCount } = playRetractionFlow(flow);
 
-      expect(reachedFrames).toEqual(flow.steps.map(() => true));
+      expect(reachedFrames).toEqual([true, true]);
       expect(retractedMoveCount).toBe(flow.retractedMoveCount);
     },
   );

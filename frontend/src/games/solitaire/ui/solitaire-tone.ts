@@ -26,7 +26,9 @@ export function getSolitaireSuitColor(suit: SolitaireSuit): string {
 export const solitaireToneClassNames = {
   /** 盤の周囲の地。札を広げるフェルトの卓。 */
   ground: "bg-[#8fbf9f] dark:bg-[#183a29]",
-  /** 札の無い山の跡。卓を少し沈めた面と細い縁で、紙の札と見分ける。 */
+  /** 札の無い山の跡。卓を少し沈めた面と細い縁（`emptySlotEdge`）で、紙の札と見分ける。 */
   emptySlot:
-    "bg-[#0f3a22]/12 text-[#0f3a22]/45 shadow-[inset_0_0_0_1px_rgb(15_58_34/0.3)] dark:bg-white/5 dark:text-white/35 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]",
+    "bg-[#0f3a22]/12 text-[#0f3a22]/45 dark:bg-white/5 dark:text-white/35",
+  emptySlotEdge:
+    "shadow-[inset_0_0_0_1px_rgb(15_58_34/0.3)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]",
 } as const;
