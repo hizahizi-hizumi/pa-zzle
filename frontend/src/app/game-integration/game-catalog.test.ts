@@ -24,9 +24,6 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   buildRevision: null,
 }));
 
-// 魔方陣は実装途中で、プレイ画面と記録をつないだ段でゲームカタログへ載せる。
-const gamesNotInCatalogYet = ["magic-square"];
-
 describe("gameCatalog", () => {
   // Vite は `new URL(..., import.meta.url)` を配信用の URL へ書き換え、jsdom では http の URL になるので、ファイルのパスから求める。
   const gamesDirectory = path.resolve(
@@ -36,7 +33,6 @@ describe("gameCatalog", () => {
   const concreteGames = readdirSync(gamesDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .filter((name) => !gamesNotInCatalogYet.includes(name))
     .sort();
 
   test("src/games の全ゲームを1つずつ持つこと", () => {
@@ -166,6 +162,15 @@ describe("problemFeatureFilter", () => {
         ["手数", ["3", "5"]],
         ["持駒", ["0", "1", "2"]],
         ["盤上の駒", ["3", "4", "5", "6", "7", "8", "9"]],
+      ],
+    ],
+    [
+      "magic-square",
+      "3",
+      [
+        ["盤面", ["5x5", "6x6"]],
+        ["最初の数", ["9", "10-11", "12-13", "17", "18-19", "20-21"]],
+        ["空きだけの列", ["0", "1", "2", "3"]],
       ],
     ],
   ] as const;
