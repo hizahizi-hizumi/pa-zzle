@@ -1,6 +1,8 @@
 import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/problem/generation/state-game";
 import {
   generateShuttleParkingCandidate,
+  generateShuttleParkingCandidateResult,
+  listShuttleParkingGenerationMismatches,
   SHUTTLE_PARKING_CAR_COUNT,
   SHUTTLE_PARKING_OPENINGS,
 } from "@/games/shuttle-parking/problem/generator";
@@ -68,4 +70,69 @@ describe("generateShuttleParkingCandidate", () => {
       });
     },
   );
+});
+
+describe("generateShuttleParkingCandidateResult", () => {
+  test("作れた候補は generateShuttleParkingCandidate と同じ問題になること", () => {
+    const condition = { size: 8, opening: "adjacent2" } as const;
+    const results = Array.from({ length: 30 }, (_, index) =>
+      generateShuttleParkingCandidateResult(condition, `result:${index}`),
+    );
+
+    results.forEach((result, index) => {
+      expect(result.status === "generated" ? result.problem : null).toEqual(
+        generateShuttleParkingCandidate(condition, `result:${index}`),
+      );
+    });
+  });
+});
+
+describe("listShuttleParkingGenerationMismatches", () => {
+  const generated = generateShuttleParkingCandidate(
+    { size: 8, opening: "adjacent2" },
+    "mismatch:0",
+  )!;
+
+  test("生成した候補には生成条件の外のわけが無いこと", () => {
+    expect(listShuttleParkingGenerationMismatches(generated)).toEqual([]);
+  });
+
+  test.each([
+    [
+      "車の台数が違う",
+      {
+        ...generated,
+        lot: { ...generated.lot, cars: generated.lot.cars.slice(1) },
+      },
+    ],
+    [
+      "生成しない出口の辺",
+      { ...generated, lot: { ...generated.lot, openSides: ["left"] } },
+    ],
+    [
+      "解ける最小でない待機枠",
+      { ...generated, bayCount: generated.bayCount + 1 },
+    ],
+  ] as const)("%s問題を生成条件の外とすること", (_, problem) => {
+    expect(
+      listShuttleParkingGenerationMismatches(problem as typeof generated),
+    ).not.toEqual([]);
+  });
+
+  test("向かう車の無い出口を持つ問題を生成条件の外とすること", () => {
+    const verticalOnly = {
+      ...generated,
+      lot: {
+        ...generated.lot,
+        cars: generated.lot.cars.map((car) => ({
+          ...car,
+          orientation: "vertical" as const,
+        })),
+      },
+    };
+
+    expect(listShuttleParkingGenerationMismatches(verticalOnly)).toContain(
+      "向かう車の無い出口",
+    );
+  });
 });

@@ -43,7 +43,8 @@ import {
   iterateBits,
 } from "@/games/shuttle-parking/problem/generation/state-game";
 import {
-  generateShuttleParkingCandidate,
+  generateShuttleParkingCandidateResult,
+  listShuttleParkingGenerationMismatches,
   SHUTTLE_PARKING_LOT_SIZES,
   SHUTTLE_PARKING_OPENINGS,
   type ShuttleParkingGenerationConditions,
@@ -160,23 +161,24 @@ function summarize(
 }
 
 function analyzeCandidate(comboIndex: number, index: number): CandidateResult {
-  const problem = generateShuttleParkingCandidate(
+  const generated = generateShuttleParkingCandidateResult(
     combos[comboIndex]!,
     candidateSeed(comboIndex, index),
   );
-  if (!problem) {
+  if (generated.status !== "generated") {
     return {
       combo: comboIndex,
       index,
       entry: null,
       level: null,
-      reason: "bayCountOutOfRange",
+      reason: generated.status,
       researchLevel: null,
       trivial: false,
       keys: null,
       features: null,
     };
   }
+  const { problem } = generated;
   // 先頭に合わせる人の重さだけで評価できないと分かる候補（半分ほど）は、残りの特徴を測らない。調査の判定でも同じ理由になる。
   const headFirstReason = findShuttleParkingHeadFirstUnsupportedReason(
     measureShuttleParkingHeadFirstWeights(problem),
@@ -245,21 +247,37 @@ function readPositiveInteger(name: string, fallback: number): number {
   return parsed;
 }
 
+/** 生成器と、生成器が値として読み込むファイル（型だけの import は除く）を、import をたどって集める。 */
+function listGeneratorSources(): string[] {
+  const sourceRoot = new URL("../src/", import.meta.url).pathname;
+  const found = new Set<string>();
+  const pending = [
+    path.join(sourceRoot, "games/shuttle-parking/problem/generator.ts"),
+  ];
+  while (pending.length > 0) {
+    const file = pending.pop()!;
+    if (found.has(file)) continue;
+    found.add(file);
+    for (const [, specifier] of readFileSync(file, "utf8").matchAll(
+      /^import (?!type )[^;]*?from "@\/([^"]+)";/gms,
+    )) {
+      pending.push(path.join(sourceRoot, `${specifier}.ts`));
+    }
+  }
+  return [...found].sort();
+}
+
 /**
- * 保存した分析結果を見分ける名前。生成器の版・判定モデルの版と、生成器のコード（生成条件の定数と作り方）の指紋を含め、
- * 条件を変えて流し直したときに、前の条件の候補を使わない。
+ * 保存した分析結果を見分ける名前。生成器の版・判定モデルの版と、生成器と生成器が読み込むコード（生成条件の定数と作り方）の
+ * 指紋を含め、条件を変えて流し直したときに、前の条件の候補を使わない。
  */
 const cacheKey = [
   `g${SHUTTLE_PARKING_GENERATOR_VERSION}`,
   `m${SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION}`,
-  createHash("sha256")
-    .update(
-      readFileSync(
-        new URL(
-          "../src/games/shuttle-parking/problem/generator.ts",
-          import.meta.url,
-        ),
-      ),
+  listGeneratorSources()
+    .reduce(
+      (hash, file) => hash.update(readFileSync(file)),
+      createHash("sha256"),
     )
     .digest("hex")
     .slice(0, 12),
@@ -834,6 +852,9 @@ async function verify(): Promise<void> {
       }
       if (isShuttleParkingTrivial(problem))
         failures.push(`${label}: どう出しても勝つ`);
+      for (const mismatch of listShuttleParkingGenerationMismatches(problem)) {
+        failures.push(`${label}: 生成条件の外（${mismatch}）`);
+      }
       try {
         countShuttleParkingStates(problem);
       } catch {

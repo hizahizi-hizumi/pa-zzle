@@ -153,15 +153,22 @@ function placeCars(
     }
     placed.push(pickProblemValue(options, random));
   }
-  const usesEveryOpenSide = lot.openSides.every((side) =>
-    placed.some((placement) =>
+  return usesEveryOpenSide(lot, placed) ? placed : null;
+}
+
+/** 開いた辺のどれにも、その辺へ向かう車が1台以上あるか。 */
+function usesEveryOpenSide(
+  lot: Omit<ShuttleParkingLot, "cars">,
+  placements: readonly Placement[],
+): boolean {
+  return lot.openSides.every((side) =>
+    placements.some((placement) =>
       listShuttleParkingCarExitSides(
         { ...lot, cars: [] },
         { ...placement, color: "a" },
       ).includes(side),
     ),
   );
-  return usesEveryOpenSide ? placed : null;
 }
 
 function assignColors(
@@ -178,6 +185,15 @@ function assignColors(
 }
 
 /**
+ * 候補を作った結果。作れなかったわけは2つ。
+ * - `boardNotBuilt`: 置き直しの上限まで、全部の車を置けて開いた辺のどれにも向かう車がある盤面を作れなかった。
+ * - `bayCountOutOfRange`: 解ける最小の待機枠が範囲（2〜4）の外。
+ */
+export type ShuttleParkingCandidateResult =
+  | { status: "generated"; problem: ShuttleParkingProblem }
+  | { status: "boardNotBuilt" | "bayCountOutOfRange" };
+
+/**
  * 1つの seed から、生成条件どおりの候補を1つ作る。待機枠は解ける最小の数にし、それが範囲の外なら `null`。
  * 色の数は seed から引く。
  */
@@ -185,6 +201,15 @@ export function generateShuttleParkingCandidate(
   conditions: ShuttleParkingGenerationConditions,
   seed: ProblemSeed,
 ): ShuttleParkingProblem | null {
+  const result = generateShuttleParkingCandidateResult(conditions, seed);
+  return result.status === "generated" ? result.problem : null;
+}
+
+/** `generateShuttleParkingCandidate` と同じ候補を作り、作れなかったときはわけを返す。 */
+export function generateShuttleParkingCandidateResult(
+  conditions: ShuttleParkingGenerationConditions,
+  seed: ProblemSeed,
+): ShuttleParkingCandidateResult {
   const random = createProblemSeededRandom(seed);
   const lot = {
     size: conditions.size,
@@ -195,7 +220,7 @@ export function generateShuttleParkingCandidate(
   for (let attempt = 0; attempt < BOARD_ATTEMPTS && !placements; attempt += 1) {
     placements = placeCars(lot, candidates, random);
   }
-  if (!placements) return null;
+  if (!placements) return { status: "boardNotBuilt" };
   const colors = assignColors(
     pickProblemValue(SHUTTLE_PARKING_COLOR_COUNTS, random),
     random,
@@ -215,6 +240,37 @@ export function generateShuttleParkingCandidate(
   return bayCount !== null &&
     MINIMUM_BAY_COUNT <= bayCount &&
     bayCount <= MAXIMUM_BAY_COUNT
-    ? { ...problem, bayCount }
-    : null;
+    ? { status: "generated", problem: { ...problem, bayCount } }
+    : { status: "bayCountOutOfRange" };
+}
+
+/**
+ * 問題が今の生成条件の外にあるわけ（無ければ空）。問題集の確かめ（`--verify`）で、
+ * 生成条件を変えた後に前の条件の問題が残っていないかを見る。
+ */
+export function listShuttleParkingGenerationMismatches(
+  problem: ShuttleParkingProblem,
+): string[] {
+  const { lot } = problem;
+  const openSides = [...lot.openSides].sort().join(",");
+  const minimumBayCount = findShuttleParkingMinimumBays(problem);
+  return [
+    ...(SHUTTLE_PARKING_LOT_SIZES.some((size) => size === lot.size)
+      ? []
+      : [`駐車場の大きさ ${lot.size}`]),
+    ...(lot.cars.length === SHUTTLE_PARKING_CAR_COUNT
+      ? []
+      : [`車の台数 ${lot.cars.length}`]),
+    ...(Object.values(SHUTTLE_PARKING_OPENINGS).some(
+      (sides) => [...sides].sort().join(",") === openSides,
+    )
+      ? []
+      : [`出口の辺 ${openSides}`]),
+    ...(usesEveryOpenSide(lot, lot.cars) ? [] : ["向かう車の無い出口"]),
+    ...(minimumBayCount === problem.bayCount &&
+    MINIMUM_BAY_COUNT <= problem.bayCount &&
+    problem.bayCount <= MAXIMUM_BAY_COUNT
+      ? []
+      : [`待機枠 ${problem.bayCount}（解ける最小 ${minimumBayCount}）`]),
+  ];
 }
