@@ -8,20 +8,11 @@ import {
 } from "react";
 
 import { useTouchTap } from "@/components/touch-tap";
-import type { FukumenzanCrossUndoNotice } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type {
   FukumenzanDigit,
   FukumenzanPuzzleState,
 } from "@/games/fukumenzan/puzzle/state";
-
-/**
- * 押して選んでいるもの。札と文字をどちらの順で押しても、札をその文字に入れる。メモの切り替えがオンの間は、入れる代わりに
- * その文字のその札に × を付け外しする。札の入った文字を選んでから別の文字を押すと札をその文字へ移し、列の空いた所を押すと札を列へ戻す。
- */
-export type FukumenzanSelection =
-  | { kind: "letter"; letter: number }
-  | { kind: "card"; digit: FukumenzanDigit }
-  | null;
 
 /** 運んでいる札。`x`・`y` は運んでいる札を描く中心の、画面上の位置。 */
 export type FukumenzanCardDrag = {
@@ -101,10 +92,15 @@ function findDropTarget(
 
 type FukumenzanInputOptions = {
   puzzleState: FukumenzanPuzzleState;
-  crossUndoNotice: FukumenzanCrossUndoNotice | null;
   interactionDisabled: boolean;
   /** メモの切り替え。オンの間は、文字と札を押すと × を付け外しする。運ぶ操作はオンの間も札を入れる。 */
   notesMode: boolean;
+  /**
+   * 押して選んでいる文字か札。札と文字をどちらの順で押しても、札をその文字に入れる。メモの切り替えがオンの間は、入れる代わりに
+   * その文字のその札に × を付け外しする。札の入った文字を選んでから別の文字を押すと札をその文字へ移し、列の空いた所を押すと札を列へ戻す。
+   */
+  selection: FukumenzanSelection;
+  onSelectionChange: (selection: FukumenzanSelection) => void;
   onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
   onReturnDigit: (letter: number) => void;
   onToggleCross: (letter: number, digit: FukumenzanDigit) => void;
@@ -113,8 +109,8 @@ type FukumenzanInputOptions = {
    */
   dropScopeRef?: RefObject<HTMLElement | null>;
   /**
-   * 押すと選びを外す範囲。渡すと、この外（プレイ画面の見出しやメニュー、遊び方の画面）を押しても選びを保ち、遊び方を
-   * 見てから戻っても続けて札を押せる。渡さなければ、式と札の列とメモの切り替えの外のどこを押しても外す。
+   * 押すと選びを外す範囲。渡すと、この外（プレイ画面の見出しやメニュー）を押しても選びを保ち、メニューから遊び方を
+   * 開いて戻っても続けて札を押せる。渡さなければ、式と札の列とメモの切り替えの外のどこを押しても外す。
    */
   releaseAreaRef?: RefObject<HTMLElement | null>;
   /**
@@ -131,9 +127,10 @@ type FukumenzanInputOptions = {
  */
 export function useFukumenzanInput({
   puzzleState,
-  crossUndoNotice,
   interactionDisabled,
   notesMode,
+  selection,
+  onSelectionChange: setSelection,
   onPlaceDigit,
   onReturnDigit,
   onToggleCross,
@@ -142,19 +139,6 @@ export function useFukumenzanInput({
   keyboardAreaRef,
 }: FukumenzanInputOptions) {
   const { getTapHandlers } = useTouchTap();
-  const [selection, setSelection] = useState<FukumenzanSelection>(null);
-  const [shownCrossUndoId, setShownCrossUndoId] = useState(
-    crossUndoNotice?.id ?? null,
-  );
-
-  // メモがオンなら、待ったで × を戻した文字を選び、札の上で戻った × を見せる。メモがオフで選ぶと、続けて押した札が
-  // その文字に入ってしまうので選ばない（戻ったことは文字の右上の × の数で見える）。
-  if (crossUndoNotice !== null && crossUndoNotice.id !== shownCrossUndoId) {
-    setShownCrossUndoId(crossUndoNotice.id);
-    if (notesMode) {
-      setSelection({ kind: "letter", letter: crossUndoNotice.letter });
-    }
-  }
   const [drag, setDrag] = useState<FukumenzanCardDrag | null>(null);
   const pendingRef = useRef<PendingDrag | null>(null);
   const draggedRef = useRef(false);
@@ -191,7 +175,7 @@ export function useFukumenzanInput({
     return () => {
       document.removeEventListener("pointerdown", releaseOnOutsidePress, true);
     };
-  }, [selecting, dropScopeRef, releaseAreaRef]);
+  }, [selecting, dropScopeRef, releaseAreaRef, setSelection]);
 
   function drop(pending: PendingDrag, x: number, y: number) {
     const target = findDropTarget(x, y, dropScopeRef?.current ?? null);

@@ -13,6 +13,7 @@ import {
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
 import { PlayActionButton } from "@/components/PlayActionButton";
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   type FukumenzanOperation,
   getFukumenzanCrossOperationType,
@@ -39,7 +40,6 @@ import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow
 import { FukumenzanDraggedCard } from "@/games/fukumenzan/ui/board/FukumenzanDraggedCard";
 import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard";
 import {
-  type FukumenzanSelection,
   fukumenzanSelectionKeeperAttributes,
   useFukumenzanInput,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
@@ -189,6 +189,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
   // 盤面は、運んだ札を離すと選びを解く知らせと札を入れる手を続けて送る。次の手を今の姿へ当てるため、姿を同時に持つ。
   const puzzleStateRef = useRef(puzzleState);
   const [notesMode, setNotesMode] = useState(false);
+  const [selection, setSelection] = useState<FukumenzanSelection>(null);
   const [clearAnimationDone, setClearAnimationDone] = useState(false);
   const [operation, setOperation] = useState<FukumenzanOperation | null>(null);
   const reportChange = useReportHowToPlayExampleChange();
@@ -216,9 +217,10 @@ export function TouchableExample({ example }: TouchableExampleProps) {
 
   const input = useFukumenzanInput({
     puzzleState,
-    crossUndoNotice: null,
     interactionDisabled: solved,
     notesMode,
+    selection,
+    onSelectionChange: setSelection,
     onPlaceDigit(letter: number, digit: FukumenzanDigit) {
       apply(
         placeFukumenzanDigit(puzzleStateRef.current, letter, digit),

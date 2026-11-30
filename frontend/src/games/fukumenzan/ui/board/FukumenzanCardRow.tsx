@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   type FukumenzanDigit,
   type FukumenzanPuzzleState,
@@ -9,7 +10,6 @@ import { FukumenzanCardFace } from "@/games/fukumenzan/ui/board/FukumenzanCardFa
 import {
   type FukumenzanCardDrag,
   type FukumenzanInputHandlers,
-  type FukumenzanSelection,
   fukumenzanDropTargetAttributes,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";

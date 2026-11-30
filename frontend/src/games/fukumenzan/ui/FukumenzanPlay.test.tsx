@@ -5,11 +5,14 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import type { ComponentProps, ReactElement } from "react";
+import { type ComponentProps, type ReactElement, useState } from "react";
 import { MemoryRouter } from "react-router";
 
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
-import { createFukumenzanResult } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import {
+  createFukumenzanResult,
+  type FukumenzanSelection,
+} from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
 import type { FukumenzanSessionResult } from "@/games/fukumenzan/session/session";
@@ -47,6 +50,23 @@ const result = createFukumenzanResult(performance, {
 });
 const touch = { pointerType: "touch", button: 0, isPrimary: true };
 
+type PlayProps = Omit<
+  ComponentProps<typeof FukumenzanPlay>,
+  "selection" | "onSelectionChange"
+> & { initialSelection?: FukumenzanSelection };
+
+/** 選びは本番と同じく、プレイの状態として画面の外で持って渡す。 */
+function PlayWithSelection({ initialSelection = null, ...props }: PlayProps) {
+  const [selection, setSelection] = useState(initialSelection);
+  return (
+    <FukumenzanPlay
+      {...props}
+      selection={selection}
+      onSelectionChange={setSelection}
+    />
+  );
+}
+
 describe("FukumenzanPlay", () => {
   const callbacks = {
     onPlaceDigit: vi.fn(),
@@ -62,7 +82,7 @@ describe("FukumenzanPlay", () => {
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
   };
-  const baseProps: ComponentProps<typeof FukumenzanPlay> = {
+  const baseProps: PlayProps = {
     difficulty: "1",
     progress: "playing",
     elapsedMs: performance.elapsedMs,
@@ -74,7 +94,6 @@ describe("FukumenzanPlay", () => {
     leadingZeroLetters: [],
     miscalculatedColumns: [],
     undoCount: performance.undoCount,
-    crossUndoNotice: null,
     operation: null,
     notesMode: false,
     canUndo: true,
@@ -82,8 +101,8 @@ describe("FukumenzanPlay", () => {
     ...callbacks,
   };
 
-  function renderPlay(props: Partial<ComponentProps<typeof FukumenzanPlay>>) {
-    return render(<FukumenzanPlay {...baseProps} {...props} />);
+  function renderPlay(props: Partial<PlayProps>) {
+    return render(<PlayWithSelection {...baseProps} {...props} />);
   }
 
   function getEquation() {
@@ -378,7 +397,7 @@ describe("FukumenzanPlay", () => {
       const { rerender } = renderPlay({ notesMode: true });
       pressLetter("K");
       pressNotesToggle();
-      rerender(<FukumenzanPlay {...baseProps} notesMode={false} />);
+      rerender(<PlayWithSelection {...baseProps} notesMode={false} />);
       pressCard("8 の札");
 
       expect([
@@ -391,7 +410,7 @@ describe("FukumenzanPlay", () => {
       const { rerender } = renderPlay({ notesMode: false });
       pressLetter("K");
       pressNotesToggle();
-      rerender(<FukumenzanPlay {...baseProps} notesMode />);
+      rerender(<PlayWithSelection {...baseProps} notesMode />);
       pressCard("8 の札");
 
       expect([
@@ -530,26 +549,13 @@ describe("FukumenzanPlay", () => {
     });
   });
 
-  describe("待ったで × を戻した知らせを受けた場合", () => {
-    const crossed: FukumenzanPuzzleState = {
-      ...emptyState,
-      crossedDigits: [[], [], [2], [], []],
-    };
-
-    function receiveCrossUndo(notesMode: boolean) {
-      const { rerender } = renderPlay({ puzzleState: crossed, notesMode });
-      rerender(
-        <FukumenzanPlay
-          {...baseProps}
-          puzzleState={crossed}
-          notesMode={notesMode}
-          crossUndoNotice={{ id: 1, letter: 2 }}
-        />,
-      );
-    }
-
-    test("メモがオンなら、その文字を選び、札の上に戻った × を見せること", () => {
-      receiveCrossUndo(true);
+  describe("× の付いた文字を選んだ状態を受けた場合", () => {
+    test("その文字を選び、札の上に付いた × を見せること", () => {
+      renderPlay({
+        puzzleState: { ...emptyState, crossedDigits: [[], [], [2], [], []] },
+        notesMode: true,
+        initialSelection: { kind: "letter", letter: 2 },
+      });
       const selectedTiles = getEquation()
         .getAllByRole("button", { pressed: true })
         .map((tile) => tile.getAttribute("aria-label"));
@@ -564,15 +570,6 @@ describe("FukumenzanPlay", () => {
         "K（候補 9）",
       ]);
       expect(crossedCard).not.toBeNull();
-    });
-
-    test("メモがオフなら文字を選ばず、続けて札を押してもその文字に入れないこと", () => {
-      receiveCrossUndo(false);
-      const pressed = getEquation().queryAllByRole("button", { pressed: true });
-      pressCard("5 の札");
-
-      expect(pressed).toEqual([]);
-      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
     });
   });
 });

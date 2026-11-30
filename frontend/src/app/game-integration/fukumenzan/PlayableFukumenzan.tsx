@@ -76,9 +76,10 @@ export function PlayableFukumenzan({
         leadingZeroLetters={play.leadingZeroLetters}
         miscalculatedColumns={play.miscalculatedColumns}
         undoCount={play.undoCount}
-        crossUndoNotice={play.crossUndoNotice}
         operation={play.operation}
         notesMode={play.notesMode}
+        selection={play.selection}
+        onSelectionChange={play.setSelection}
         canUndo={play.canUndo}
         canRestart={play.canRestart}
         onPlaceDigit={play.placeDigit}
