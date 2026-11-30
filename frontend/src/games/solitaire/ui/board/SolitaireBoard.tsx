@@ -29,6 +29,7 @@ import {
 import { SolitaireCardBack } from "@/games/solitaire/ui/board/SolitaireCardBack";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
 import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireEmptySlot";
+import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
 import {
   getSolitaireColumnSelectionFrame,
   getSolitaireSelectionFrameStyle,
@@ -273,9 +274,9 @@ export function SolitaireBoard({
           >
             {top === null ? (
               <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)}>
-                {pile.pile === "foundation"
-                  ? solitaireSuitSymbols[pile.suit]
-                  : null}
+                {pile.pile === "foundation" ? (
+                  <SolitaireSuitMark suit={pile.suit} size={cardWidth * 0.42} />
+                ) : null}
               </SolitaireEmptySlot>
             ) : (
               <span

@@ -3,10 +3,8 @@ import {
   type SolitaireCard,
 } from "@/games/solitaire/puzzle/card";
 import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
-import {
-  formatSolitaireRank,
-  solitaireSuitSymbols,
-} from "@/games/solitaire/ui/card-text";
+import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
+import { formatSolitaireRank } from "@/games/solitaire/ui/card-text";
 import {
   getSolitaireSuitColor,
   solitaireTone,
@@ -24,7 +22,6 @@ type SolitaireCardFaceProps = {
  */
 export function SolitaireCardFace({ card, width }: SolitaireCardFaceProps) {
   const suit = getSolitaireCardSuit(card);
-  const symbol = solitaireSuitSymbols[suit];
   return (
     <span
       aria-hidden="true"
@@ -39,25 +36,25 @@ export function SolitaireCardFace({ card, width }: SolitaireCardFaceProps) {
       }}
     >
       <span
-        className="absolute whitespace-nowrap tracking-tight"
+        className="absolute flex items-center whitespace-nowrap tracking-tight"
         style={{
           left: width * 0.08,
           top: width * 0.06,
+          gap: width * 0.02,
           fontSize: width * 0.3,
         }}
       >
         {formatSolitaireRank(card)}
-        {symbol}
+        <SolitaireSuitMark suit={suit} size={width * 0.22} />
       </span>
       <span
-        className="absolute"
+        className="absolute flex"
         style={{
           right: width * 0.1,
           bottom: width * 0.1,
-          fontSize: width * 0.55,
         }}
       >
-        {symbol}
+        <SolitaireSuitMark suit={suit} size={width * 0.42} />
       </span>
     </span>
   );
