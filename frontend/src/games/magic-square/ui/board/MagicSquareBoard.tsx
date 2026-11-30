@@ -25,7 +25,6 @@ import {
 import {
   isMagicSquareGivenCell,
   isMagicSquareLineViolation,
-  MAGIC_SQUARE_MEMO_CAPACITY,
   type MagicSquareLineEvaluation,
   type MagicSquareLineStatus,
 } from "@/games/magic-square/puzzle/rules";
@@ -39,16 +38,20 @@ import {
   isMagicSquareCellInRegion,
   isMagicSquareLineSumInRegion,
   MAGIC_SQUARE_CELL_INSET_RATIO,
+  MAGIC_SQUARE_CELL_SIZE_PROPERTY,
   MAGIC_SQUARE_MAGIC_SUM_AREA,
   MAGIC_SQUARE_SLAB_RIM_RATIO,
   MAGIC_SQUARE_SUM_BAND_RATIO,
   type MagicSquareBoardRegion,
+  scaleByMagicSquareCell,
 } from "@/games/magic-square/ui/board/board-layout";
 import {
   animateMagicSquareClear,
   MAGIC_SQUARE_CLEAR_HOLD_MS,
   MAGIC_SQUARE_CLEAR_STILL_HOLD_MS,
 } from "@/games/magic-square/ui/board/clear-animation";
+import { CellMemo } from "@/games/magic-square/ui/board/MagicSquareBoard/CellMemo";
+import { DiagonalMark } from "@/games/magic-square/ui/board/MagicSquareBoard/DiagonalMark";
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playAnimations, playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -114,7 +117,6 @@ const CELL_RADIUS_RATIO = 0.12;
 /** 選んだマスの縁の太さ。チュートリアルの印は、この内側に置く。 */
 const SELECTION_OUTLINE_WIDTH_PX = 3;
 const CELL_FONT_RATIO = 0.42;
-const MEMO_FONT_RATIO = 0.26;
 const SUM_FONT_RATIO = 0.34;
 const MAGIC_SUM_LABEL_FONT_RATIO = 0.22;
 const MAGIC_SUM_LABEL_MIN_FONT_PX = 10;
@@ -176,10 +178,6 @@ function getLineKey(line: MagicSquareLine): string {
     : `${line.kind}-${line.index}`;
 }
 
-function scaleByCell(ratio: number): string {
-  return `calc(var(--magic-square-cell) * ${ratio})`;
-}
-
 /**
  * マスの面。空きはくぼみ、置いた数はくぼみに収めた札、最初から置いてある数は盤の面に刻んだ字で、面を持たない。
  * 選んだマスを通る列では、面にも列の薄い色を重ねる。
@@ -194,61 +192,17 @@ function getCellFaceStyle(
       return {
         backgroundColor: magicSquareTone.recess,
         backgroundImage: lineImage,
-        boxShadow: `inset 0 ${scaleByCell(0.05)} ${scaleByCell(0.08)} rgba(43,39,34,0.32), inset 0 -1px 0 rgba(255,255,255,0.3)`,
+        boxShadow: `inset 0 ${scaleByMagicSquareCell(0.05)} ${scaleByMagicSquareCell(0.08)} rgba(43,39,34,0.32), inset 0 -1px 0 rgba(255,255,255,0.3)`,
       };
     case "placed":
       return {
         backgroundColor: magicSquareTone.tablet,
         backgroundImage: lineImage,
-        boxShadow: `inset 0 -${scaleByCell(0.05)} 0 rgba(43,39,34,0.14), 0 ${scaleByCell(0.03)} ${scaleByCell(0.05)} rgba(43,39,34,0.38)`,
+        boxShadow: `inset 0 -${scaleByMagicSquareCell(0.05)} 0 rgba(43,39,34,0.14), 0 ${scaleByMagicSquareCell(0.03)} ${scaleByMagicSquareCell(0.05)} rgba(43,39,34,0.38)`,
       };
     case "given":
       return {};
   }
-}
-
-function CellMemo({ memo }: { memo: MagicSquareMemo }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="relative grid size-full grid-cols-2 grid-rows-2 place-items-center font-medium tabular-nums leading-none"
-      style={{
-        color: magicSquareTone.memoInk,
-        fontSize: scaleByCell(MEMO_FONT_RATIO),
-        padding: scaleByCell(0.03),
-      }}
-    >
-      {Array.from({ length: MAGIC_SQUARE_MEMO_CAPACITY }, (_, slot) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: メモの枠は位置そのものが識別になる
-        <span key={slot}>{memo[slot] ?? ""}</span>
-      ))}
-    </span>
-  );
-}
-
-/** 斜めの合計の角に、盤の角から合計へ向かって刻む短い線。斜めの列の続きに見せ、縦の列の合計と見分ける。 */
-function DiagonalMark({ from }: { from: "top-left" | "top-right" }) {
-  const [startX, endX] = from === "top-left" ? [0.1, 0.3] : [0.9, 0.7];
-  return (
-    <svg
-      aria-hidden="true"
-      data-diagonal-mark=""
-      className="pointer-events-none absolute inset-0 size-full overflow-visible"
-      viewBox="0 0 1 1"
-      preserveAspectRatio="none"
-    >
-      <line
-        x1={startX}
-        y1={0.1}
-        x2={endX}
-        y2={0.3}
-        stroke={magicSquareTone.magicSumLabel}
-        strokeWidth={2}
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
 }
 
 /** 斜めの合計と、その下に敷く選んだ列の色を寄せる向き。どちらも盤の角から離れる向きで、下へは同じ幅だけ寄せる。 */
@@ -257,7 +211,7 @@ function getDiagonalSumOffset(from: "top-left" | "top-right"): string {
     from === "top-left"
       ? DIAGONAL_SUM_OFFSET_RATIO
       : -DIAGONAL_SUM_OFFSET_RATIO;
-  return `${scaleByCell(horizontal)} ${scaleByCell(DIAGONAL_SUM_OFFSET_RATIO)}`;
+  return `${scaleByMagicSquareCell(horizontal)} ${scaleByMagicSquareCell(DIAGONAL_SUM_OFFSET_RATIO)}`;
 }
 
 function describeCell(
@@ -356,10 +310,10 @@ export function MagicSquareBoard({
   }, [clearing, onClearAnimationComplete, size]);
 
   const frameStyle = {
-    "--magic-square-cell": `min(calc(100cqw / ${units.columns}), calc(100cqh / ${units.rows}))`,
-    width: scaleByCell(units.columns),
-    height: scaleByCell(units.rows),
-    paddingTop: scaleByCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
+    [MAGIC_SQUARE_CELL_SIZE_PROPERTY]: `min(calc(100cqw / ${units.columns}), calc(100cqh / ${units.rows}))`,
+    width: scaleByMagicSquareCell(units.columns),
+    height: scaleByMagicSquareCell(units.rows),
+    paddingTop: scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
     gridTemplateColumns: [
       bands.left ? `${MAGIC_SQUARE_SUM_BAND_RATIO}fr` : null,
       `repeat(${region.columnCount}, 1fr)`,
@@ -399,7 +353,7 @@ export function MagicSquareBoard({
               aria-hidden="true"
               style={{
                 color: magicSquareTone.magicSumLabel,
-                fontSize: `max(${MAGIC_SUM_LABEL_MIN_FONT_PX}px, ${scaleByCell(MAGIC_SUM_LABEL_FONT_RATIO)})`,
+                fontSize: `max(${MAGIC_SUM_LABEL_MIN_FONT_PX}px, ${scaleByMagicSquareCell(MAGIC_SUM_LABEL_FONT_RATIO)})`,
               }}
             >
               合計
@@ -410,8 +364,8 @@ export function MagicSquareBoard({
               className="font-bold tabular-nums"
               style={{
                 color: magicSquareTone.givenInk,
-                fontSize: scaleByCell(SUM_FONT_RATIO),
-                marginTop: scaleByCell(0.06),
+                fontSize: scaleByMagicSquareCell(SUM_FONT_RATIO),
+                marginTop: scaleByMagicSquareCell(0.06),
               }}
             >
               {magicSum}
@@ -425,9 +379,9 @@ export function MagicSquareBoard({
             gridColumn: slabArea.column,
             gridTemplateColumns: `repeat(${region.columnCount}, 1fr)`,
             gridTemplateRows: `repeat(${region.rowCount}, 1fr)`,
-            margin: scaleByCell(-MAGIC_SQUARE_SLAB_RIM_RATIO),
-            padding: scaleByCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
-            borderRadius: scaleByCell(SLAB_RADIUS_RATIO),
+            margin: scaleByMagicSquareCell(-MAGIC_SQUARE_SLAB_RIM_RATIO),
+            padding: scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
+            borderRadius: scaleByMagicSquareCell(SLAB_RADIUS_RATIO),
             backgroundColor: magicSquareTone.slab,
             boxShadow:
               "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(43,39,34,0.12), 0 1px 3px rgba(43,39,34,0.22)",
@@ -450,7 +404,9 @@ export function MagicSquareBoard({
                 key={cellIndex}
                 className="relative"
                 style={{
-                  padding: scaleByCell(MAGIC_SQUARE_CELL_INSET_RATIO),
+                  padding: scaleByMagicSquareCell(
+                    MAGIC_SQUARE_CELL_INSET_RATIO,
+                  ),
                   backgroundImage: onSelectedLine
                     ? selectedLineImage
                     : undefined,
@@ -473,7 +429,7 @@ export function MagicSquareBoard({
                   className="relative flex size-full items-center justify-center outline-none"
                   style={{
                     ...getCellFaceStyle(faceKind, onSelectedLine),
-                    borderRadius: scaleByCell(CELL_RADIUS_RATIO),
+                    borderRadius: scaleByMagicSquareCell(CELL_RADIUS_RATIO),
                     outline: selected
                       ? `${SELECTION_OUTLINE_WIDTH_PX}px solid ${magicSquareTone.selection}`
                       : undefined,
@@ -507,7 +463,7 @@ export function MagicSquareBoard({
                         color: given
                           ? magicSquareTone.givenInk
                           : magicSquareTone.placedInk,
-                        fontSize: scaleByCell(CELL_FONT_RATIO),
+                        fontSize: scaleByMagicSquareCell(CELL_FONT_RATIO),
                         textShadow: given
                           ? "0 1px 0 rgba(255,255,255,0.4)"
                           : undefined,
@@ -581,9 +537,9 @@ export function MagicSquareBoard({
                   aria-hidden="true"
                   className="pointer-events-none absolute"
                   style={{
-                    inset: scaleByCell(0.1),
+                    inset: scaleByMagicSquareCell(0.1),
                     translate: sumOffset,
-                    borderRadius: scaleByCell(CELL_RADIUS_RATIO),
+                    borderRadius: scaleByMagicSquareCell(CELL_RADIUS_RATIO),
                     backgroundColor: magicSquareTone.selectedLine,
                   }}
                 />
@@ -602,7 +558,7 @@ export function MagicSquareBoard({
                 )}
                 style={{
                   color: lineSumColors[status],
-                  fontSize: scaleByCell(SUM_FONT_RATIO),
+                  fontSize: scaleByMagicSquareCell(SUM_FONT_RATIO),
                   translate: sumOffset,
                 }}
               >
