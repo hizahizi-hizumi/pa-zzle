@@ -56,6 +56,43 @@ const ROUNDS_PER_BATCH = 100;
 const NAIVE_TRIAL_COUNT = 3;
 const NAIVE_PLACEMENT_LIMIT = 2000;
 
+/**
+ * 場合分けを約束するレベルでは、素朴な解き方（知らせを見て試し置きし、戻す）が当てた回数のすべてで、文字の数のこの倍以内に
+ * 置き切れる問題を採らない。場合分けを読まずに押し切れる問題が、場合分けのレベルに混ざらないようにする。
+ */
+const NAIVE_GUARDED_LEVELS: ReadonlySet<FukumenzanDifficulty> = new Set([
+  "4",
+  "5",
+]);
+const NAIVE_PUSH_THROUGH_MULTIPLE = 20;
+
+type NaiveTrial = {
+  solved: boolean;
+  placementCount: number;
+  backtrackCount: number;
+};
+
+/** 問題の式から決まる seed で素朴な解き方を当てる。生成と `--verify` で同じ結果になる。 */
+function tryNaively(problem: FukumenzanProblem, entry: string): NaiveTrial[] {
+  return Array.from({ length: NAIVE_TRIAL_COUNT }, (_, trial) =>
+    tryFukumenzanNaively(
+      problem,
+      createProblemSeededRandom(`fukumenzan-naive:${entry}#${trial}`),
+      NAIVE_PLACEMENT_LIMIT,
+    ),
+  );
+}
+
+function isPushedThroughNaively(
+  trials: readonly NaiveTrial[],
+  letterCount: number,
+): boolean {
+  return trials.every(
+    ({ solved, placementCount }) =>
+      solved && placementCount <= NAIVE_PUSH_THROUGH_MULTIPLE * letterCount,
+  );
+}
+
 const usage = `Usage: bun run generate:fukumenzan-pool -- [options]
 
 規模ごとに、生成条件（足す数の桁の並び × 文字の数）を巡回して、決定的な seed の候補を番号順に生成（一意解まで作り直す）・
@@ -72,7 +109,8 @@ Options:
   --cache-dir <d>  調べた候補の結果を <d> に書き足し、あれば読んで続きから作る（判定のコードを変えたら消す）
   --verify         生成せず、同梱の問題集の全問を式から解き直して一意解を確かめ、分析・分類し直してレベルの一致を確かめ、
                    同じ問題・近い問題・例の式との重なり・文字の数の配分・並び・レベルごとの場合分けの回数（JSON を
-                   今の書き出しと比べる）を確かめ、JSON の大きさ・選択時間と、分布・素朴な解き方の結果を出す`;
+                   今の書き出しと比べる）・場合分けのレベルで素朴な解き方に押し切られる問題が無いことを確かめ、
+                   JSON の大きさ・選択時間と、分布・素朴な解き方の結果を出す`;
 
 const outputPath = new URL(
   "../src/games/fukumenzan/problem/problem-pool.json",
@@ -347,6 +385,7 @@ type FamilyStatistics = {
   milliseconds: number[];
   duplicateCount: number;
   nearSkipCount: number;
+  naiveSkipCount: number;
   seconds: number;
 };
 
@@ -426,6 +465,7 @@ async function selectFamily(
     milliseconds: [],
     duplicateCount: 0,
     nearSkipCount: 0,
+    naiveSkipCount: 0,
     seconds: 0,
   };
   const candidateIndices = family.groups.map(() => 0);
@@ -516,6 +556,16 @@ async function selectFamily(
         continue;
       }
       const problem = decodeFukumenzanPoolProblem(record.equation);
+      if (
+        NAIVE_GUARDED_LEVELS.has(level) &&
+        isPushedThroughNaively(
+          tryNaively(problem, record.equation),
+          spec.letterCount,
+        )
+      ) {
+        statistics.naiveSkipCount += 1;
+        continue;
+      }
       const sameKey = getFukumenzanSameProblemKey(problem);
       if (takenKeys.has(sameKey)) {
         statistics.duplicateCount += 1;
@@ -629,7 +679,7 @@ function printFamilyStatistics(
   );
   console.log(`- 結果: ${formatCounts(statistics.outcomes)}`);
   console.log(
-    `- 同じ問題で飛ばした ${statistics.duplicateCount}・近い問題で飛ばした ${statistics.nearSkipCount}`,
+    `- 同じ問題で飛ばした ${statistics.duplicateCount}・近い問題で飛ばした ${statistics.nearSkipCount}・素朴な解き方に押し切られて飛ばした ${statistics.naiveSkipCount}`,
   );
   console.log(
     "| 組 | 候補 | " +
@@ -707,7 +757,7 @@ type VerifiedEntry = {
   reason: string | null;
   readingClass: string | null;
   openingLetterCount: number;
-  naive: { solved: boolean; placementCount: number; backtrackCount: number }[];
+  naive: NaiveTrial[];
 };
 
 function verifyEntry(
@@ -746,13 +796,7 @@ function verifyEntry(
         ? assessment.features.readingClass
         : null,
     openingLetterCount: countFukumenzanOpeningLetters(problem),
-    naive: Array.from({ length: NAIVE_TRIAL_COUNT }, (_, trial) =>
-      tryFukumenzanNaively(
-        problem,
-        createProblemSeededRandom(`fukumenzan-naive:${entry}#${trial}`),
-        NAIVE_PLACEMENT_LIMIT,
-      ),
-    ),
+    naive: tryNaively(problem, entry),
   };
 }
 
@@ -827,6 +871,7 @@ async function runVerify(): Promise<void> {
   let guideOverlapCount = 0;
   let allocationViolationCount = 0;
   let orderViolationCount = 0;
+  let naivePushThroughCount = 0;
   const perLevel = listFukumenzanPoolEntries("1").length;
   console.log("\n## 分布（最小 / 10 / 50 / 90 / 最大）");
   for (const { id } of difficultyLevels) {
@@ -910,11 +955,11 @@ async function runVerify(): Promise<void> {
       return `${((placementsPerLetter.filter((value) => value <= multiple).length / Math.max(1, trials.length)) * 100).toFixed(0)}%`;
     }
     const alwaysWithin20 = results.filter(({ naive }, index) =>
-      naive.every(
-        ({ solved, placementCount }) =>
-          solved && placementCount <= 20 * features[index]!.letterCount,
-      ),
+      isPushedThroughNaively(naive, features[index]!.letterCount),
     ).length;
+    if (NAIVE_GUARDED_LEVELS.has(id)) {
+      naivePushThroughCount += alwaysWithin20;
+    }
     console.log(
       [
         `L${id}: ${entries.length}問`,
@@ -937,7 +982,7 @@ async function runVerify(): Promise<void> {
     `\n全 ${targets.length} 問を ${((performance.now() - started) / 1000).toFixed(1)} 秒で確かめた（${jobCount} 並列）`,
   );
   console.log(
-    `解き直し・分類の不一致 ${failures.length}・同じ問題 ${duplicateCount}・近い問題 ${nearCount}・例の式と同じ問題 ${guideOverlapCount}・配分の外れ ${allocationViolationCount}・並びの外れ ${orderViolationCount}・書き出しの形と場合分けの回数の外れ ${jsonMismatch}`,
+    `解き直し・分類の不一致 ${failures.length}・同じ問題 ${duplicateCount}・近い問題 ${nearCount}・例の式と同じ問題 ${guideOverlapCount}・配分の外れ ${allocationViolationCount}・並びの外れ ${orderViolationCount}・書き出しの形と場合分けの回数の外れ ${jsonMismatch}・素朴な解き方に押し切られる場合分けのレベルの問題 ${naivePushThroughCount}`,
   );
   console.log(
     `問題集の大きさ ${(Buffer.byteLength(json) / 1024).toFixed(1)} KiB（gzip ${(gzipSync(json).length / 1024).toFixed(1)} KiB）・選択 ${measureSelection()}`,
@@ -949,7 +994,8 @@ async function runVerify(): Promise<void> {
     guideOverlapCount > 0 ||
     allocationViolationCount > 0 ||
     orderViolationCount > 0 ||
-    jsonMismatch > 0
+    jsonMismatch > 0 ||
+    naivePushThroughCount > 0
   ) {
     for (const failure of failures.slice(0, 20)) {
       console.error(
