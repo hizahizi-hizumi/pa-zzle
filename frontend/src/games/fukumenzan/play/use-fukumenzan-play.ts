@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  countFukumenzanLevelSplits,
-  type FukumenzanDifficulty,
-} from "@/games/fukumenzan/difficulty";
+import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import type {
   FukumenzanProblem,
   FukumenzanProblemIdentity,
 } from "@/games/fukumenzan/problem/problem";
-import type { FukumenzanPooledProblem } from "@/games/fukumenzan/problem/problem-pool";
+import {
+  type FukumenzanPooledProblem,
+  getFukumenzanPoolSplitCount,
+} from "@/games/fukumenzan/problem/problem-pool";
 import {
   type FukumenzanWorkload,
   measureFukumenzanWorkload,
@@ -128,16 +128,12 @@ type FukumenzanPlayState = {
 };
 
 function createPlayState(
-  { problem, identity }: FukumenzanPooledProblem,
-  difficulty: FukumenzanDifficulty,
+  { problem, identity, workload }: FukumenzanPooledProblem,
   startedAt: number,
 ): FukumenzanPlayState {
   return {
     problemIdentity: identity,
-    workload: measureFukumenzanWorkload(
-      problem,
-      countFukumenzanLevelSplits(difficulty),
-    ),
+    workload,
     session: createFukumenzanSession(problem, startedAt),
     progress: "playing",
     crossUndoNotice: null,
@@ -197,7 +193,6 @@ export function useFukumenzanPlay(
     const restored = restorePlayState("fukumenzan", playProblemId, () =>
       createPlayState(
         initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        difficulty,
         Date.now(),
       ),
     );
@@ -205,7 +200,7 @@ export function useFukumenzanPlay(
       ...restored,
       workload: measureFukumenzanWorkload(
         restored.session.problem,
-        countFukumenzanLevelSplits(difficulty),
+        getFukumenzanPoolSplitCount(difficulty),
       ),
       crossUndoNotice: null,
       operation: null,
@@ -327,7 +322,6 @@ export function useFukumenzanPlay(
     setPlay(
       createPlayState(
         selectProblem(difficulty, createProblemId(problemIdentity)),
-        difficulty,
         Date.now(),
       ),
     );

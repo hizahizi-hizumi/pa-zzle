@@ -1,4 +1,5 @@
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
+import { countFukumenzanLevelSplits } from "@/games/fukumenzan/difficulty";
 import researchCases from "@/games/fukumenzan/problem/generation/research-difficulty-cases.json";
 import { fukumenzanGuideExampleProblems } from "@/games/fukumenzan/problem/guide-examples";
 import {
@@ -11,9 +12,11 @@ import {
   findFukumenzanPoolEntry,
   findFukumenzanPoolEntryByProblemId,
   findFukumenzanPoolProblemFeatures,
+  getFukumenzanPoolSplitCount,
   listFukumenzanPoolEntries,
   listFukumenzanPoolProblemIds,
   measureFukumenzanProblemFeatures,
+  toFukumenzanPooledProblem,
 } from "@/games/fukumenzan/problem/problem-pool";
 import {
   type FukumenzanEquation,
@@ -170,7 +173,7 @@ describe("findFukumenzanPoolEntryByProblemId", () => {
 });
 
 describe("findFukumenzanPoolEntry", () => {
-  const [, entry] = entries[0]!;
+  const entry = listFukumenzanPoolEntries("5")[0]!;
   const identity = createFukumenzanProblemIdentity(
     decodeFukumenzanPoolProblem(entry),
   );
@@ -179,16 +182,39 @@ describe("findFukumenzanPoolEntry", () => {
     result: "EF",
   });
 
-  test("identity の式の問題を引けること", () => {
+  test("identity の式の問題とそのレベルを引けること", () => {
     const found = findFukumenzanPoolEntry(identity);
 
-    expect(found).toBe(entry);
+    expect(found).toEqual({ difficulty: "5", entry });
   });
 
   test("問題集に無い identity には null を返すこと", () => {
     const found = findFukumenzanPoolEntry(unknownIdentity);
 
     expect(found).toBeNull();
+  });
+});
+
+describe("getFukumenzanPoolSplitCount", () => {
+  test.each(levels)(
+    "レベル %s の場合分けの回数が、レベルの読みの段の回数と同じであること",
+    (difficulty) => {
+      const splitCount = getFukumenzanPoolSplitCount(difficulty);
+
+      expect(splitCount).toBe(countFukumenzanLevelSplits(difficulty));
+    },
+  );
+});
+
+describe("toFukumenzanPooledProblem", () => {
+  test("作業の量に、問題の文字の数とレベルの場合分けの回数を持つこと", () => {
+    const pooled = toFukumenzanPooledProblem("4", "MBM+DFM=MMLB");
+
+    expect(pooled.workload).toEqual({
+      letterCount: 5,
+      letterCellCount: 10,
+      splitCount: 1,
+    });
   });
 });
 

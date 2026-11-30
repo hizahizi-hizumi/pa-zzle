@@ -22,17 +22,19 @@ export function selectFukumenzanProblemForDifficulty(
     seed,
     `level ${difficulty} Fukumenzan`,
   );
-  return toFukumenzanPooledProblem(entry);
+  return toFukumenzanPooledProblem(difficulty, entry);
 }
 
 /** 問題集に無い identity（生成器の版が今と違う記録など）は復元できないので `null` を返す。 */
 export function restoreFukumenzanProblem(
   identity: FukumenzanRecordedProblemIdentity,
 ): FukumenzanPooledProblem | null {
-  const entry = isCurrentFukumenzanProblemIdentity(identity)
+  const found = isCurrentFukumenzanProblemIdentity(identity)
     ? findFukumenzanPoolEntry(identity)
     : null;
-  return entry ? toFukumenzanPooledProblem(entry) : null;
+  return found
+    ? toFukumenzanPooledProblem(found.difficulty, found.entry)
+    : null;
 }
 
 export function selectFukumenzanProblemById(
@@ -40,7 +42,7 @@ export function selectFukumenzanProblemById(
   problemId: string,
 ): FukumenzanPooledProblem | null {
   const entry = findFukumenzanPoolEntryByProblemId(difficulty, problemId);
-  return entry ? toFukumenzanPooledProblem(entry) : null;
+  return entry ? toFukumenzanPooledProblem(difficulty, entry) : null;
 }
 
 export function canSelectFukumenzanProblemById(
