@@ -253,18 +253,19 @@ export const stockDrawExample = {
 } as const satisfies SolitaireHowToPlayExample;
 
 /**
- * 捨て札のいちばん上の札を動かす。捨て札は ♣5 の上に ♠8 が重なっていて、選べるのは上の ♠8 だけ。ルールのほかの例と同じく
- * 捨て札を選んでおき、♠8 を列の ♦9 へ置くと、下の ♣5 が捨て札のいちばん上に出る。
+ * 捨て札のいちばん上の札を動かす。本番と同じく上の段に山札と捨て札を並べ、捨て札の位置で捨て札だと読ませる。捨て札は ♣5 の上に
+ * ♠8 が重なっていて、選べるのは上の ♠8 だけ。捨て札を選んで ♠8 を列の ♦9 へ置くと、下の ♣5 が捨て札のいちばん上に出る。
+ * 最初は選ばずにおき、まだ何もしていない盤面に起きたことの言葉を出さない。
  */
 export const wasteTopExample = {
   state: createExampleState({
     columns: [[card("diamonds", 9)]],
+    stock: [card("hearts", 2)],
     waste: [card("clubs", 5), card("spades", 8)],
   }),
-  layout: { topRow: [waste], columns: [0] },
+  layout: stockLayout,
   columnCardCapacity: 2,
-  selectedSource: waste,
-  presses: [column(0)],
+  presses: [waste, column(0)],
 } as const satisfies SolitaireHowToPlayExample;
 
 /**

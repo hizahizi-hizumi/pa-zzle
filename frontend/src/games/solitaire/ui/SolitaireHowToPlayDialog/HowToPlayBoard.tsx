@@ -12,6 +12,7 @@ import {
   type SolitaireBoardLayout,
 } from "@/games/solitaire/ui/board/board-geometry";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
+import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
 import { solitaireToneClassNames } from "@/games/solitaire/ui/solitaire-tone";
 import { cn } from "@/lib/utils";
 
@@ -28,17 +29,19 @@ type HowToPlayBoardProps = {
   hintedPile?: SolitairePile | null;
   /** 押せない図で、次の操作で押した山。押す所の手がかりと見分けられるよう、山のいちばん上の札を無彩の枠で囲む。 */
   pressedPile?: SolitairePile;
-  /**
-   * 列の手前から `cardCount` 枚の、動く札。本番の選んだ枠は動かせる並び全体を囲むので、そのうち置く所で決まる動く札だけを、
-   * 列の左の卓の地に引いた帯で示し、その列の動かない札を卓の色の覆いで退かせる。動く札を示す例では、動く札が無い間も `null` を渡し、
-   * 帯のための卓の地の幅を取ったままにする。
-   */
-  movingRun?: { columnIndex: number; cardCount: number } | null;
+  /** 渡すと、置き元の列の手前から `cardCount` 枚が、置き先の列に動いた後の姿を、薄く重ねて先に見せる。 */
+  landingPreview?: SolitaireLandingPreview | null;
   /** 卓の地の、盤面の周りの幅。採点の流れの図のコマは、狭い面に3つ並べるので詰める。 */
   groundPadding?: "regular" | "compact";
   /** 渡すと、卓の地をこの幅（px）に広げ、盤面を真ん中に置く。盤面より狭い幅は無視する。 */
   groundWidth?: number | null;
   onClearAnimationComplete?: () => void;
+};
+
+export type SolitaireLandingPreview = {
+  sourceColumnIndex: number;
+  destinationColumnIndex: number;
+  cardCount: number;
 };
 
 /** 卓の地の、盤面の周りの幅（px）。図の札の幅を置き場所から決めるときに、この幅を除く。 */
@@ -50,71 +53,48 @@ const HOW_TO_PLAY_GROUND_PADDING_PX = {
 function ignorePileSelection() {}
 
 /**
- * 動く札の帯の、列の左端からの間と太さ（px）。札の外に 3px で描く選んだ枠から離して引き、帯のぶん列の左の卓の地を
- * `MOVING_RUN_GROUND_LEFT_PX` に広げる。
+ * 置き元の列の手前から動く札を、置き先の列に動いた後の位置へ薄く描く。本番の選んだ枠は動かせる並び全体を囲むので、
+ * そのうち置く所で決まる動く札を、選んだ枠とは別の物（動いた後の姿の予告）として見せる。
+ * 薄い札の下に卓の地を敷き、置き先の札が透けて二重に見えないようにする。
  */
-const MOVING_RUN_BAND = { gap: 5, width: 4 } as const;
-const MOVING_RUN_GROUND_LEFT_PX = 12;
-
-/**
- * 列の手前から動く札の、いちばん奥の動く札の上端からいちばん手前の札の下端までに、列の左に沿わせて引く帯と、
- * その列の動かない札の見えている所に重ねる覆い。
- */
-function renderMovingRun(
+function renderLandingPreview(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,
-  { columnIndex, cardCount }: { columnIndex: number; cardCount: number },
+  {
+    sourceColumnIndex,
+    destinationColumnIndex,
+    cardCount,
+  }: SolitaireLandingPreview,
 ) {
-  const length = state.columns[columnIndex]?.length ?? 0;
-  if (cardCount === 0 || cardCount > length) {
+  const source = state.columns[sourceColumnIndex] ?? [];
+  const destinationLength = state.columns[destinationColumnIndex]?.length ?? 0;
+  if (cardCount === 0 || cardCount > source.length) {
     return null;
   }
-  const bottom = getSolitaireColumnCardPosition(geometry, columnIndex, 0);
-  const first = getSolitaireColumnCardPosition(
-    geometry,
-    columnIndex,
-    length - cardCount,
-  );
-  const last = getSolitaireColumnCardPosition(
-    geometry,
-    columnIndex,
-    length - 1,
-  );
   return (
-    <>
-      {first.top > bottom.top ? (
-        <span
-          data-resting-cards={length - cardCount}
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute",
-            solitaireToneClassNames.restingCards,
-          )}
-          style={{
-            left: bottom.left,
-            top: bottom.top,
-            width: geometry.cardWidth,
-            height: first.top - bottom.top,
-            borderTopLeftRadius: geometry.cardWidth * 0.1,
-            borderTopRightRadius: geometry.cardWidth * 0.1,
-          }}
-        />
-      ) : null}
-      <span
-        data-moving-run={cardCount}
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute rounded-full",
-          solitaireToneClassNames.movingRun,
-        )}
-        style={{
-          left: first.left - MOVING_RUN_BAND.gap - MOVING_RUN_BAND.width,
-          top: first.top,
-          width: MOVING_RUN_BAND.width,
-          height: last.top - first.top + geometry.cardHeight,
-        }}
-      />
-    </>
+    <span data-landing-preview={cardCount} aria-hidden="true">
+      {source.slice(source.length - cardCount).map((card, index) => {
+        const { left, top } = getSolitaireColumnCardPosition(
+          geometry,
+          destinationColumnIndex,
+          destinationLength + index,
+        );
+        return (
+          <span
+            key={card}
+            className={cn(
+              "pointer-events-none absolute",
+              solitaireToneClassNames.ground,
+            )}
+            style={{ left, top, borderRadius: geometry.cardWidth * 0.1 }}
+          >
+            <span className="block opacity-50">
+              <SolitaireCardFace card={card} width={geometry.cardWidth} />
+            </span>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -192,7 +172,7 @@ export function HowToPlayBoard({
   onSelectPile,
   hintedPile = null,
   pressedPile,
-  movingRun,
+  landingPreview = null,
   groundPadding = "regular",
   groundWidth = null,
   onClearAnimationComplete,
@@ -207,8 +187,6 @@ export function HowToPlayBoard({
       style={{
         width: groundWidth ?? undefined,
         padding: HOW_TO_PLAY_GROUND_PADDING_PX[groundPadding],
-        paddingLeft:
-          movingRun === undefined ? undefined : MOVING_RUN_GROUND_LEFT_PX,
       }}
     >
       <SolitaireBoard
@@ -222,7 +200,9 @@ export function HowToPlayBoard({
         edgelessPile={hintedPile}
         renderOverlay={(geometry) => (
           <>
-            {movingRun ? renderMovingRun(geometry, state, movingRun) : null}
+            {landingPreview === null
+              ? null
+              : renderLandingPreview(geometry, state, landingPreview)}
             {renderPileMark(geometry, state, hintedPile, pressedPile)}
           </>
         )}

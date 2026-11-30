@@ -216,6 +216,14 @@ function isRejectedExample(example: SolitaireHowToPlayExample): boolean {
   );
 }
 
+/** 例が見せる手の置き元を、今選んでいるか。 */
+export function isSelectingExampleTrialSource(
+  board: SolitaireExampleBoard,
+  example: SolitaireHowToPlayExample,
+): boolean {
+  return isSameSource(board.selectedSource, getExampleTrial(example).source);
+}
+
 /** 今の盤面で例が見せる手（置き元から置き先へ）を打つときの手。本番で置き元を選んで置き先を押したときに打つ手で、打てなければ `null`。 */
 export function findExampleTrialTransfer(
   board: SolitaireExampleBoard,
@@ -278,7 +286,8 @@ export function hasPlayedExampleTrial(
 }
 
 /**
- * 最後に打った手で札を置いた列。選んでいる間・弾いた後・最初の盤面に戻った後は `null`。
+ * 最後に打った手で札を置いた列。選んでいる間と最初の盤面に戻った後は `null`。何も選ばずに札の無い山を押して弾かれても、
+ * 盤面は変わらないので、置いた列のまま返す（対の例の `hasPlayedExampleTrial` と同じく、試した手の結果を残す）。
  * 列ごとの答えでは、置いた列に試した手の結果を付ける。
  */
 export function findExamplePlacedColumn(
@@ -288,7 +297,6 @@ export function findExamplePlacedColumn(
   const { lastMove } = board;
   if (
     board.selectedSource !== null ||
-    board.rejectedPile !== null ||
     lastMove?.kind !== "transfer" ||
     lastMove.destination.pile !== "column" ||
     isSameSolitaireState(board.state, example.state)
