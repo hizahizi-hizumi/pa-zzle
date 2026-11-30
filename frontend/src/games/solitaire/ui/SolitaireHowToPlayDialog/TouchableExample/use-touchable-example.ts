@@ -10,6 +10,7 @@ import {
   pressSolitaireExamplePile,
   type SolitaireExampleBoard,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
+import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 
 type SolitaireTouchableExample = {
   board: SolitaireExampleBoard;
@@ -20,6 +21,8 @@ type SolitaireTouchableExample = {
 
 /**
  * 触れる例の状態。本番のプレイと同じく、押した山を選び、手を打ち、受け付けない山には当てて戻すか揺らす。
+ * 音は本番と同じフックで鳴らすので、動きを減らす設定では本番と同じく置けない音を鳴らさない。
+ * 例は解き終える盤面ではないので、クリアの音は鳴らさない。
  * `example` は最初の描画のときだけ読み、変わっても例を作り直さない。
  * 押すたびに、盤面が最初と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
  */
@@ -32,6 +35,8 @@ export function useTouchableExample(
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
+
+  useSolitaireSoundEffects(operation, "playing", board.selectedSource);
 
   function press(pile: SolitairePile): void {
     const { board: next, selection } = pressSolitaireExamplePile(board, pile);
