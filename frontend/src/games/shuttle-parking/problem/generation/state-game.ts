@@ -236,30 +236,16 @@ export class AnalysisGame {
 }
 
 /**
- * 解ける最小の待機枠の数。待機枠の数を見ずに出していき、どこかの順で待つ車の数の最大を最も小さくする。全部出せないなら `null`。
+ * 解ける最小の待機枠の数。待機枠の数を見ずに出していき、どこかの順で待つ車の数の最大を最も小さくした値 + 1 と同じ。
+ * 待機枠を増やして出せなくなる車は無いので、1つから順に増やし、全員を送り出せる最初の数を返す。
+ * 待機枠が台数あれば待機枠で止まることは無いので、それでも全部出せないなら `null`。
  */
 export function findShuttleParkingMinimumBays(
   puzzle: ShuttleParkingPuzzle,
 ): number | null {
-  const stuck = puzzle.lot.cars.length + 1;
-  const probe = new AnalysisGame(puzzle, stuck);
-  const cache = new Map<string, number>();
-  const peak = (state: AnalysisState): number => {
-    if (state.mask === 0) return 0;
-    const key = createAnalysisStateKey(state);
-    const cached = cache.get(key);
-    if (cached !== undefined) return cached;
-    let best = stuck;
-    for (const carId of probe.geometricMoves(state.mask)) {
-      const child = probe.step(state, carId);
-      best = Math.min(
-        best,
-        Math.max(child.mask ? probe.waiting(child) : 0, peak(child)),
-      );
-    }
-    cache.set(key, best);
-    return best;
-  };
-  const value = peak(probe.start);
-  return value >= stuck ? null : value + 1;
+  for (let bays = 1; bays <= Math.max(1, puzzle.lot.cars.length); bays += 1) {
+    const game = new AnalysisGame(puzzle, bays);
+    if (game.wins(game.start)) return bays;
+  }
+  return null;
 }

@@ -10,6 +10,7 @@ import path from "node:path";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessShuttleParkingDifficulty,
+  findShuttleParkingHeadFirstUnsupportedReason,
   SHUTTLE_PARKING_ANALYSIS_LEVEL_WEIGHTS,
   SHUTTLE_PARKING_CLASSIFICATION_RULES,
   SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION,
@@ -17,6 +18,7 @@ import {
 } from "@/games/shuttle-parking/difficulty";
 import {
   analyzeShuttleParkingDifficulty,
+  measureShuttleParkingHeadFirstWeights,
   type ShuttleParkingDifficultyAnalysis,
 } from "@/games/shuttle-parking/problem/difficulty-analysis";
 import {
@@ -105,7 +107,7 @@ function candidateSeed(comboIndex: number, index: number): string {
 
 /**
  * 候補1つの分析結果。`entry` は問題の符号（範囲の外の候補は `null`）。`level` は今の判定、`researchLevel` は調査コードと同じ決まり（規則8つ、進め方を広げた確かめなし）での判定。
- * `trivial` はどう出しても必ず勝つか。
+ * `trivial` はどう出しても必ず勝つか。`features` は、先頭に合わせる人の重さだけで評価できないと分かった候補では測らないので `null`。
  */
 type CandidateResult = {
   combo: number;
@@ -164,6 +166,23 @@ function analyzeCandidate(comboIndex: number, index: number): CandidateResult {
       entry: null,
       level: null,
       reason: "bayCountOutOfRange",
+      researchLevel: null,
+      trivial: false,
+      keys: null,
+      features: null,
+    };
+  }
+  // 先頭に合わせる人の重さだけで評価できないと分かる候補（半分ほど）は、残りの特徴を測らない。調査の判定でも同じ理由になる。
+  const headFirstReason = findShuttleParkingHeadFirstUnsupportedReason(
+    measureShuttleParkingHeadFirstWeights(problem),
+  );
+  if (headFirstReason) {
+    return {
+      combo: comboIndex,
+      index,
+      entry: createShuttleParkingProblemSeed(problem),
+      level: null,
+      reason: headFirstReason,
       researchLevel: null,
       trivial: false,
       keys: null,

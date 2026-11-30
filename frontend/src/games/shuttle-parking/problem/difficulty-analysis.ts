@@ -84,6 +84,23 @@ function measureRules(
   ) as Record<ShuttleParkingNaiveRule, number>;
 }
 
+/** 先頭に合わせる人の重さ（深さの2つの取り方）だけを測る。問題集の生成で、残りの特徴を測るかを先に決めるのに使う。 */
+export function measureShuttleParkingHeadFirstWeights(
+  problem: ShuttleParkingProblem,
+): ShuttleParkingDifficultyFeatures["headFirst"] {
+  const game = new AnalysisGame(problem);
+  return {
+    best: measureShuttleParkingWeightBounds(
+      new ShuttleParkingReader(game, "best"),
+      SHUTTLE_PARKING_HEAD_FIRST_WIDEN,
+    ),
+    continuation: measureShuttleParkingWeightBounds(
+      new ShuttleParkingReader(game, "continuation"),
+      SHUTTLE_PARKING_HEAD_FIRST_WIDEN,
+    ),
+  };
+}
+
 export function analyzeShuttleParkingDifficulty(
   problem: ShuttleParkingProblem,
   {

@@ -7,6 +7,7 @@ import {
 import type {
   ShuttleParkingAnalysisLevelWeights,
   ShuttleParkingDifficultyAnalysis,
+  ShuttleParkingDifficultyFeatures,
 } from "@/games/shuttle-parking/problem/difficulty-analysis";
 import type { ShuttleParkingNaiveRule } from "@/games/shuttle-parking/problem/generation/naive-rules";
 import type { ShuttleParkingWeightBounds } from "@/games/shuttle-parking/problem/generation/readers";
@@ -127,6 +128,26 @@ function isPathIndependent({ minimum, maximum }: ShuttleParkingWeightBounds) {
   );
 }
 
+/**
+ * 先頭に合わせる人の重さだけで決まる、評価できないわけ（判定の順の 2・3）。ほかの特徴を測る前に分かるので、
+ * 問題集の生成はこれに当たる候補の残りの特徴を測らない。
+ */
+export function findShuttleParkingHeadFirstUnsupportedReason({
+  best,
+  continuation,
+}: ShuttleParkingDifficultyFeatures["headFirst"]):
+  | "pathDependent"
+  | "depthDefinitionsDisagree"
+  | null {
+  if (!isPathIndependent(best) || !isPathIndependent(continuation)) {
+    return "pathDependent";
+  }
+  return getShuttleParkingWeightLevel(continuation.minimum) ===
+    getShuttleParkingWeightLevel(best.minimum)
+    ? null
+    : "depthDefinitionsDisagree";
+}
+
 export function assessShuttleParkingDifficulty(
   analysis: ShuttleParkingDifficultyAnalysis,
   {
@@ -147,14 +168,13 @@ export function assessShuttleParkingDifficulty(
   if (!isInNumericRange(features.bayCount, SHUTTLE_PARKING_BAY_COUNT_RANGE)) {
     return { status: "out-of-range", reason: "bayCountOutOfRange" };
   }
-  const { best, continuation } = features.headFirst;
-  if (!isPathIndependent(best) || !isPathIndependent(continuation)) {
-    return { status: "unsupported", reason: "pathDependent" };
+  const headFirstReason = findShuttleParkingHeadFirstUnsupportedReason(
+    features.headFirst,
+  );
+  if (headFirstReason) {
+    return { status: "unsupported", reason: headFirstReason };
   }
-  const level = getShuttleParkingWeightLevel(best.minimum);
-  if (getShuttleParkingWeightLevel(continuation.minimum) !== level) {
-    return { status: "unsupported", reason: "depthDefinitionsDisagree" };
-  }
+  const level = getShuttleParkingWeightLevel(features.headFirst.best.minimum);
   const windowLevel = getShuttleParkingWeightLevel(features.window.minimum);
   if (windowLevel !== level && !(level === "1" && windowLevel === "2")) {
     return { status: "unsupported", reason: "playStylesDisagree" };
