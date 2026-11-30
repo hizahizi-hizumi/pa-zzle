@@ -1,4 +1,5 @@
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
+import { createMagicSquareResult } from "@/games/magic-square/play/use-magic-square-play";
 import {
   _private,
   createMagicSquarePlayRecord,
@@ -8,6 +9,7 @@ import {
 } from "@/games/magic-square/play-record";
 import {
   listMagicSquarePoolEntries,
+  restoreMagicSquarePoolEntry,
   toMagicSquarePoolIdentity,
 } from "@/games/magic-square/problem/problem-pool";
 
@@ -204,6 +206,40 @@ describe("restoreMagicSquareRecordedResult", () => {
     const restored = restoreMagicSquareRecordedResult(value);
 
     expect(restored).toBeNull();
+  });
+});
+
+describe("結果画面と記録の比較値", () => {
+  /** 組を突き合わせて読む所のある、L4 の問題集の問題。 */
+  const readingProblem = restoreMagicSquarePoolEntry(
+    listMagicSquarePoolEntries("4")[0]!,
+  );
+  const readingWorkload = readingProblem.workload;
+  const readingPerformance = { ...performance, elapsedMs: 300_000 };
+  const readingRecord = createMagicSquarePlayRecord({
+    difficulty: "4",
+    problemIdentity: readingProblem.identity,
+    workload: readingWorkload,
+    startedAt: 1_000,
+    completedAt: 301_000,
+    result: readingPerformance,
+  });
+
+  test("読みの量のある問題でも、クリア直後の結果・記録の指標・記録から作り直した結果で、評価点と基準時間との差が同じこと", () => {
+    const played = createMagicSquareResult(readingPerformance, readingWorkload);
+    const restored = restoreMagicSquareRecordedResult(readingRecord)?.result;
+    const metrics = ["play-score", "time-delta-ms"].map((metricId) =>
+      getPlayRecordMetricValue(
+        readingRecord,
+        magicSquarePlayRecordDefinition,
+        metricId,
+      ),
+    );
+
+    expect([[restored?.score.total, restored?.timeDeltaMs], metrics]).toEqual([
+      [played.score.total, played.timeDeltaMs],
+      [played.score.total, played.timeDeltaMs],
+    ]);
   });
 });
 
