@@ -41,15 +41,21 @@ const board: MagicSquareState = {
   memos: cells.cells.map((_, cellIndex) => (cellIndex === 3 ? [9, 11] : [])),
 };
 
-/** 基準時間 01:40（20秒 + 8 × 10秒）の問題を 02:00 で、置き直し2回で解いた結果。 */
+/** 基準時間 01:06（10秒 + 16 × 1.5秒 + 8 × 4秒）の問題を 01:19.2 で、置き直し2回で解いた結果。 */
 const result: MagicSquareResult = {
-  elapsedMs: 120_000,
+  elapsedMs: 79_200,
   correctionCount: 2,
   undoCount: 1,
   restartCount: 0,
-  workload: { emptyCellCount: 8 },
-  speedRule: { fullScoreMs: 100_000, zeroScoreMs: 200_000 },
-  timeDeltaMs: 20_000,
+  workload: {
+    cellCount: 16,
+    emptyCellCount: 8,
+    stuckPlaceCount: 0,
+    tier3PlaceCount: 0,
+    stuckSweepTotal: 0,
+  },
+  speedRule: { fullScoreMs: 66_000, zeroScoreMs: 132_000 },
+  timeDeltaMs: 13_200,
   score: { total: 80, breakdown: { speed: 56, accuracy: 24 } },
 };
 

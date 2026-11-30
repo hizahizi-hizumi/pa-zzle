@@ -190,19 +190,48 @@ describe("isMagicSquareRecordedProblemIdentity", () => {
 });
 
 describe("createMagicSquareSolveWorkload", () => {
-  test("空きマスの数を数えること", () => {
-    const workload = createMagicSquareSolveWorkload(problem);
+  test("盤面のマスと空きマスを数え、読みの量を添えること", () => {
+    const workload = createMagicSquareSolveWorkload(problem, {
+      stuckPlaceCount: 2,
+      tier3PlaceCount: 1,
+      stuckSweepTotal: 3,
+    });
 
-    expect(workload).toEqual({ emptyCellCount: 8 });
+    expect(workload).toEqual({
+      cellCount: 16,
+      emptyCellCount: 8,
+      stuckPlaceCount: 2,
+      tier3PlaceCount: 1,
+      stuckSweepTotal: 3,
+    });
   });
 });
 
 describe("isMagicSquareSolveWorkload", () => {
+  const workload = {
+    cellCount: 25,
+    emptyCellCount: 15,
+    stuckPlaceCount: 3,
+    tier3PlaceCount: 1,
+    stuckSweepTotal: 4,
+  };
   const cases = [
-    [{ emptyCellCount: 8 }, true],
-    [{ emptyCellCount: -1 }, false],
-    [{ emptyCellCount: 1.5 }, false],
-    [{}, false],
+    [workload, true],
+    [
+      {
+        ...workload,
+        stuckPlaceCount: 0,
+        tier3PlaceCount: 0,
+        stuckSweepTotal: 0,
+      },
+      true,
+    ],
+    [{ ...workload, emptyCellCount: -1 }, false],
+    [{ ...workload, stuckSweepTotal: 1.5 }, false],
+    [{ ...workload, emptyCellCount: 26 }, false],
+    [{ ...workload, tier3PlaceCount: 4 }, false],
+    [{ ...workload, stuckSweepTotal: 2 }, false],
+    [{ emptyCellCount: 8 }, false],
   ] as const;
 
   test.each(cases)("%o を作業の量かで分けること", (value, expected) => {

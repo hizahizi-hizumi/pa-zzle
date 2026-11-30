@@ -274,8 +274,8 @@ describe("useMagicSquarePlay", () => {
           progress: "clearing",
           status: "cleared",
           correctionCount: 0,
-          speedRule: calculateMagicSquareSpeedScoreRule({ emptyCellCount: 8 }),
-          workload: { emptyCellCount: 8 },
+          speedRule: calculateMagicSquareSpeedScoreRule(initial.workload),
+          workload: initial.workload,
         });
       });
 

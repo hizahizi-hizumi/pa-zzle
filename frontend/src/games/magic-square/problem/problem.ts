@@ -93,8 +93,21 @@ export type MagicSquareIdentifiedProblem = {
   identity: MagicSquareProblemIdentity;
 };
 
-/** 速さの基準時間に使う、問題の作業の量。 */
-export type MagicSquareSolveWorkload = {
+/**
+ * 基準の読むモデルで読んだ読みの量。読むモデルはプレイ時に動かさないので、問題集の各問が持つ。
+ * - `stuckPlaceCount`: 1マス空きの列では置けず、空いた列の組を交わる列と突き合わせて決めた所の数。
+ * - `tier3PlaceCount`: そのうち、3マス空いた列の組を読んだ所の数。
+ * - `stuckSweepTotal`: 組を突き合わせた所の巡（候補を絞り直した回数 + 1）の合計。
+ */
+export type MagicSquareReadingWorkload = {
+  stuckPlaceCount: number;
+  tier3PlaceCount: number;
+  stuckSweepTotal: number;
+};
+
+/** 速さの基準時間に使う、問題の作業の量。盤面から数える量（マスと空きマスの数）と、読みの量。難易度の判定には使わない。 */
+export type MagicSquareSolveWorkload = MagicSquareReadingWorkload & {
+  cellCount: number;
   emptyCellCount: number;
 };
 
@@ -224,17 +237,46 @@ export function isMagicSquareRecordedProblemIdentity(
 }
 
 export function createMagicSquareSolveWorkload(
-  problem: MagicSquareProblem,
+  { givens: { cells } }: MagicSquareProblem,
+  {
+    stuckPlaceCount,
+    tier3PlaceCount,
+    stuckSweepTotal,
+  }: MagicSquareReadingWorkload,
 ): MagicSquareSolveWorkload {
   return {
-    emptyCellCount: problem.givens.cells.filter((cell) => cell === null).length,
+    cellCount: cells.length,
+    emptyCellCount: cells.filter((cell) => cell === null).length,
+    stuckPlaceCount,
+    tier3PlaceCount,
+    stuckSweepTotal,
   };
 }
 
+/** 段3の所は組を突き合わせた所のうちの数で、組を突き合わせた所はどれも1巡以上なので、その大小も確かめる。 */
 export function isMagicSquareSolveWorkload(
   value: unknown,
 ): value is MagicSquareSolveWorkload {
-  return isRecordObject(value) && isNonNegativeInteger(value.emptyCellCount);
+  if (!isRecordObject(value)) {
+    return false;
+  }
+  const {
+    cellCount,
+    emptyCellCount,
+    stuckPlaceCount,
+    tier3PlaceCount,
+    stuckSweepTotal,
+  } = value;
+  return (
+    isNonNegativeInteger(cellCount) &&
+    isNonNegativeInteger(emptyCellCount) &&
+    isNonNegativeInteger(stuckPlaceCount) &&
+    isNonNegativeInteger(tier3PlaceCount) &&
+    isNonNegativeInteger(stuckSweepTotal) &&
+    emptyCellCount <= cellCount &&
+    tier3PlaceCount <= stuckPlaceCount &&
+    stuckPlaceCount <= stuckSweepTotal
+  );
 }
 
 export const _private = {

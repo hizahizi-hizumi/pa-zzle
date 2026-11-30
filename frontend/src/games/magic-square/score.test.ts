@@ -3,23 +3,69 @@ import {
   calculateMagicSquareSpeedFullScoreMs,
   calculateMagicSquareSpeedScoreRule,
   calculateMagicSquareTimeDeltaMs,
+  countMagicSquareReworkSweeps,
   MAGIC_SQUARE_CORRECTION_PENALTY,
   MAGIC_SQUARE_SCORE_MAXIMUMS,
   MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS,
+  MAGIC_SQUARE_SPEED_PER_CELL_MS,
   MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS,
+  MAGIC_SQUARE_SPEED_PER_REWORK_SWEEP_MS,
+  MAGIC_SQUARE_SPEED_PER_STUCK_PLACE_MS,
+  MAGIC_SQUARE_SPEED_PER_TIER3_PLACE_MS,
   MAGIC_SQUARE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/magic-square/score";
 
-const workload = { emptyCellCount: 8 };
+/** 4×4 の空き8マスで、1マス空きの列をたどるだけで解ける問題の作業の量。 */
+const workload = {
+  cellCount: 16,
+  emptyCellCount: 8,
+  stuckPlaceCount: 0,
+  tier3PlaceCount: 0,
+  stuckSweepTotal: 0,
+};
 const fullScoreMs =
   MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS +
+  16 * MAGIC_SQUARE_SPEED_PER_CELL_MS +
   8 * MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS;
 
+/** 5×5 の空き15マスで、組を3か所で突き合わせ、そのうち1か所で3マスの組を読み、1回絞り直す問題の作業の量。 */
+const readingWorkload = {
+  cellCount: 25,
+  emptyCellCount: 15,
+  stuckPlaceCount: 3,
+  tier3PlaceCount: 1,
+  stuckSweepTotal: 4,
+};
+
+describe("countMagicSquareReworkSweeps", () => {
+  test("巡の合計から、組を突き合わせた所ごとの1巡目を除いた回数を返すこと", () => {
+    const counts = [
+      countMagicSquareReworkSweeps(workload),
+      countMagicSquareReworkSweeps(readingWorkload),
+    ];
+
+    expect(counts).toEqual([0, 1]);
+  });
+});
+
 describe("calculateMagicSquareSpeedFullScoreMs", () => {
-  test("読み始めの時間に、空きマスごとの時間を足すこと", () => {
+  test("読みの無い問題は、読み始めの時間に、盤面のマスと空きマスごとの時間を足すこと", () => {
     const fullScore = calculateMagicSquareSpeedFullScoreMs(workload);
 
     expect(fullScore).toBe(fullScoreMs);
+  });
+
+  test("組を突き合わせた所・3マスの組を読んだ所・絞り直した回数ごとの時間を足すこと", () => {
+    const fullScore = calculateMagicSquareSpeedFullScoreMs(readingWorkload);
+
+    expect(fullScore).toBe(
+      MAGIC_SQUARE_SPEED_INITIAL_RECOGNITION_MS +
+        25 * MAGIC_SQUARE_SPEED_PER_CELL_MS +
+        15 * MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS +
+        3 * MAGIC_SQUARE_SPEED_PER_STUCK_PLACE_MS +
+        MAGIC_SQUARE_SPEED_PER_TIER3_PLACE_MS +
+        MAGIC_SQUARE_SPEED_PER_REWORK_SWEEP_MS,
+    );
   });
 });
 
