@@ -15,12 +15,12 @@ const problemIdentity = createFukumenzanProblemIdentity({
   result: "TKHH",
 });
 
-// 基準時間は 20 + 5×15 + 10×1 = 105秒、0点は 315秒。
-const workload = { letterCount: 5, letterCellCount: 10 };
+// 基準時間は 20 + 5×(10 + 12×0.75) + 10×1 = 125秒、0点は 375秒。
+const workload = { letterCount: 5, letterCellCount: 10, splitCount: 0 };
 
-// 速さは 100 × (1 − 21秒 / 210秒) = 90点。
+// 速さは 100 × (1 − 25秒 / 250秒) = 90点。
 const performance = {
-  elapsedMs: 126_000,
+  elapsedMs: 150_000,
   undoCount: 2,
   restartCount: 1,
   placeCount: 7,
@@ -28,7 +28,7 @@ const performance = {
   crossToggleCount: 12,
 };
 const expectedScore = 90;
-const expectedTimeDeltaMs = 21_000;
+const expectedTimeDeltaMs = 25_000;
 
 const record = createFukumenzanPlayRecord({
   difficulty: "1",
@@ -130,7 +130,9 @@ describe("isFukumenzanPlayRecord", () => {
     ["作業の量が無い記録", withPayload({ workload: undefined })],
     [
       "文字の種類が式の文字の数より多い作業の量",
-      withPayload({ workload: { letterCount: 11, letterCellCount: 10 } }),
+      withPayload({
+        workload: { letterCount: 11, letterCellCount: 10, splitCount: 0 },
+      }),
     ],
     [
       "負の経過時間",
@@ -211,7 +213,7 @@ describe("restoreFukumenzanRecordedResult", () => {
         result: {
           ...performance,
           workload,
-          speedRule: { fullScoreMs: 105_000, zeroScoreMs: 315_000 },
+          speedRule: { fullScoreMs: 125_000, zeroScoreMs: 375_000 },
           timeDeltaMs: expectedTimeDeltaMs,
           score: { total: expectedScore, breakdown: { speed: expectedScore } },
         },

@@ -18,7 +18,7 @@ export function getFukumenzanScoreCriteria(
         maximum: FUKUMENZAN_SCORE_MAXIMUMS.speed,
         rule: result.speedRule,
         notes: [
-          "基準時間は、この問題の文字の種類と、式に書かれた文字の数で決まる。",
+          "基準時間は、この問題の文字の種類と、式に書かれた文字の数で決まる。レベル4は1回、レベル5は2回、数字を仮に置いて確かめる時間も入る。",
           `${formatOperationName("undo")}・${formatOperationName("restart")}・札の入れ直し・×の付け外しでは減点しない。`,
         ],
       }),

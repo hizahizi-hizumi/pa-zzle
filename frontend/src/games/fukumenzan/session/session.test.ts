@@ -241,6 +241,26 @@ describe("getFukumenzanSessionResult", () => {
     });
   });
 
+  test("待った・盤面を戻すの後も、開始からの経過時間とそれまでの操作の回数を積み上げること", () => {
+    const tried = placeDigits(createFukumenzanSession(problem, startedAt), [
+      [0, 1],
+      [1, 2],
+    ]);
+    const restarted = restartFukumenzanSession(undoFukumenzanSession(tried));
+    const solved = placeDigits(restarted, solvingPlacements, 91_000);
+
+    const result = getFukumenzanSessionResult(solved);
+
+    expect(result).toEqual({
+      elapsedMs: 90_000,
+      undoCount: 1,
+      restartCount: 1,
+      placeCount: 7,
+      returnCount: 0,
+      crossToggleCount: 0,
+    });
+  });
+
   test("プレイ中は null を返すこと", () => {
     const result = getFukumenzanSessionResult(playing);
 

@@ -293,7 +293,7 @@ describe("FukumenzanPlayView", () => {
             payload: {
               difficulty: "1",
               problemIdentity: identity,
-              workload: { letterCount: 5, letterCellCount: 10 },
+              workload: { letterCount: 5, letterCellCount: 10, splitCount: 0 },
               performance: {
                 undoCount: 0,
                 restartCount: 0,

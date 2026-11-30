@@ -2,6 +2,7 @@ import { difficultyLevels } from "@/games/difficulty";
 import {
   assessFukumenzanDifficulty,
   classifyFukumenzanProblem,
+  countFukumenzanLevelSplits,
   fukumenzanAnalysisScope,
   fukumenzanLevelCombinations,
 } from "@/games/fukumenzan/difficulty";
@@ -38,6 +39,16 @@ describe("assessFukumenzanDifficulty", () => {
     const assessment = assessFukumenzanDifficulty({ status: "invalid" });
 
     expect(assessment).toEqual({ status: "invalid" });
+  });
+});
+
+describe("countFukumenzanLevelSplits", () => {
+  test("場合分けの段のレベル4に1回、レベル5に2回を返し、ほかのレベルは0回にすること", () => {
+    const splits = difficultyLevels.map(({ id }) =>
+      countFukumenzanLevelSplits(id),
+    );
+
+    expect(splits).toEqual([0, 0, 0, 1, 2]);
   });
 });
 

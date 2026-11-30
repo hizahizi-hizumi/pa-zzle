@@ -215,7 +215,7 @@ describe("useFukumenzanPlay", () => {
         expect(progress).toBe("clearing");
         expect(result).toMatchObject({
           placeCount: 5,
-          workload: { letterCount: 5, letterCellCount: 10 },
+          workload: { letterCount: 5, letterCellCount: 10, splitCount: 0 },
           score: { total: 100 },
         });
       });
