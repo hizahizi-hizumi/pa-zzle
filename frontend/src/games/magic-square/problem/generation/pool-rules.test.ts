@@ -44,10 +44,7 @@ describe("例の魔方陣", () => {
       keys: listMagicSquareExampleSolutionKeys(),
     }).toEqual({
       squares: reference.examples.squares,
-      keys: [
-        reference.examples.solution_keys["4"],
-        reference.examples.solution_keys["5"],
-      ],
+      keys: [reference.examples.solution_keys["4"]],
     });
   });
 
