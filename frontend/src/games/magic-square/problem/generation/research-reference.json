@@ -1,5 +1,5 @@
 {
-  "about": "魔方陣の問題集の土台（解法器・答えの魔方陣・同型と近さ・例の魔方陣の除外）の移植の期待値。group_sizes から examples までは magic_square_supply.expected.json の写し（cases の level は版4の分類なので除いた。examples は、遊び方とチュートリアルが答えを見せる 4×4 だけを残した）。solver は magic_square_difficulty.py の count_solutions で数えた値。",
+  "about": "魔方陣の問題集の土台（解法器・答えの魔方陣・同型と近さ・例の魔方陣の除外）の移植の期待値。group_sizes から examples までは magic_square_supply.expected.json の写し（cases の level と reason は難易度の分類なので除いた）。solver は magic_square_difficulty.py の count_solutions で数えた値。作り方は docs/パズル/導入調査/魔方陣/調査コード/magic_square_pool_reference.py。",
   "group_sizes": {
     "4": 32,
     "5": 32,
