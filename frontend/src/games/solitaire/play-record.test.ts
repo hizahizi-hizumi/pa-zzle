@@ -6,6 +6,7 @@ import {
   restoreSolitaireRecordedResult,
   solitairePlayRecordDefinition,
 } from "@/games/solitaire/play-record";
+import { createSolitaireResult } from "@/games/solitaire/play/use-solitaire-play";
 import {
   decodeSolitairePoolEntry,
   listSolitairePoolEntries,
@@ -54,7 +55,7 @@ test("評価値を保存せず、評価元の事実と配り方の作業の量�
   const { performance } = record.payload;
 
   expect(record.id).toBe(`solitaire:1000:476500:${problemIdentity.seed}`);
-  expect(record.payloadVersion).toBe(2);
+  expect(record.payloadVersion).toBe(1);
   expect(record.payload.workload).toEqual(workload);
   expect(performance).toEqual({
     elapsedMs: 475_500,
@@ -94,7 +95,7 @@ describe("isSolitairePlayRecord", () => {
 
   const invalidRecords: [string, PlayRecord][] = [
     ["別のゲーム", { ...record, gameId: "water-sort" }],
-    ["作業の量を持たない前の payload 版", { ...record, payloadVersion: 1 }],
+    ["未知の payload 版", { ...record, payloadVersion: 2 }],
     [
       "未知の難易度",
       { ...record, payload: { ...record.payload, difficulty: "6" } },
@@ -124,6 +125,40 @@ describe("isSolitairePlayRecord", () => {
 });
 
 describe("restoreSolitaireRecordedResult", () => {
+  describe("クリアしたときの結果から記録を作った場合", () => {
+    const clearedResult = createSolitaireResult(
+      {
+        elapsedMs: 201_250,
+        moveCount: 97,
+        undoCount: 4,
+        restartCount: 1,
+        retractedMoveCount: 9,
+      },
+      { extraMoveCount: 17 },
+    );
+    const clearedRecord = createSolitairePlayRecord({
+      difficulty: "2",
+      problemIdentity,
+      startedAt: 1_000,
+      completedAt: 202_250,
+      result: clearedResult,
+    });
+
+    test("記録から作り直した結果が、クリアしたときの結果と同じこと", () => {
+      const recorded = restoreSolitaireRecordedResult(clearedRecord);
+
+      expect(recorded?.result).toEqual(clearedResult);
+    });
+
+    test("記録から求めた点と基準時間との差が、クリアしたときの結果と同じこと", () => {
+      const score = getSolitairePlayRecordScore(clearedRecord);
+      const timeDelta = getSolitairePlayRecordTimeDelta(clearedRecord);
+
+      expect(score).toBe(clearedResult.score.total);
+      expect(timeDelta).toBe(clearedResult.timeDeltaMs);
+    });
+  });
+
   describe("今の版の記録の場合", () => {
     test("記録の成績から結果を作り直すこと", () => {
       const recorded = restoreSolitaireRecordedResult(record);
