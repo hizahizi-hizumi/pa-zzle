@@ -5,6 +5,7 @@ import {
 } from "@/games/magic-square/difficulty";
 import {
   countMagicSquareSeedEmptyLines,
+  encodeMagicSquareSeed,
   isMagicSquareSolveWorkload,
   summarizeMagicSquareSeed,
 } from "@/games/magic-square/problem/problem";
@@ -62,6 +63,17 @@ describe("restoreMagicSquarePoolEntry", () => {
     });
 
     expect(mismatched).toEqual([]);
+  });
+});
+
+describe("encodeMagicSquareSeed", () => {
+  test("問題集のどの項目も、復元した問題を符号化し直すと項目の seed と同じ文字列になること", () => {
+    const changed = entries.filter(({ entry }) => {
+      const { problem } = restoreMagicSquarePoolEntry(entry);
+      return encodeMagicSquareSeed(problem.givens.cells) !== entry[0];
+    });
+
+    expect(changed).toEqual([]);
   });
 });
 
