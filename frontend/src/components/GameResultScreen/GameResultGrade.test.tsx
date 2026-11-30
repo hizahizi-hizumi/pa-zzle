@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import { GameResultGrade } from "@/components/GameResultScreen/GameResultGrade";
 import { getGameResultLevel } from "@/games/result";
@@ -58,5 +58,43 @@ describe("GameResultGrade の動きを減らす設定", () => {
 
     expect(score).toBeTruthy();
     expect(screen.queryByText("0")).toBeNull();
+  });
+});
+
+describe("GameResultGrade の演出を始めるまで待つ場合", () => {
+  let frames: FrameRequestCallback[];
+  let rerender: ReturnType<typeof render>["rerender"];
+
+  function runFrames(...times: number[]) {
+    for (const time of times) {
+      const callbacks = frames;
+      frames = [];
+      act(() => {
+        for (const callback of callbacks) callback(time);
+      });
+    }
+  }
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    ({ rerender } = render(<GameResultGrade {...grade} waitsToReveal />));
+  });
+
+  test("待つ間は数え上げず、0 のまま置くこと", () => {
+    runFrames(0, 5000);
+
+    expect(screen.getByText("0")).toBeTruthy();
+  });
+
+  test("待ち終えると、最終得点まで数え上げること", () => {
+    rerender(<GameResultGrade {...grade} waitsToReveal={false} />);
+    runFrames(0, 5000);
+
+    expect(screen.getByText("91")).toBeTruthy();
   });
 });

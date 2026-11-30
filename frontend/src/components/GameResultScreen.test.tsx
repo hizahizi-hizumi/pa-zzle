@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,6 +11,10 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { _private as appDecisionSound } from "@/components/app-decision-sound";
 import { GameResultScreen } from "@/components/GameResultScreen";
 import { playSound } from "@/lib/audio/sound-effects";
+import {
+  runScreenTransition,
+  _private as screenTransitionPrivate,
+} from "@/lib/screen-transition";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
@@ -211,6 +216,86 @@ describe("GameResultScreen のパズル選択", () => {
 
     expect(screen.getByText("パズル選択画面")).toBeTruthy();
     expect(playSound).not.toHaveBeenCalled();
+  });
+});
+
+describe("GameResultScreen の入りの演出", () => {
+  function waitingReveal(): Element | null {
+    return screen
+      .getByRole("region", { name: "プレイ結果" })
+      .querySelector("[data-waits-to-reveal]");
+  }
+
+  describe("画面の行き来が無い場合", () => {
+    beforeEach(() => {
+      render(
+        <MemoryRouter>
+          <GameResultScreen {...createProps()} />
+        </MemoryRouter>,
+      );
+    });
+
+    test("すぐ始めること", () => {
+      const waiting = waitingReveal();
+
+      expect(waiting).toBeNull();
+    });
+  });
+
+  describe("画面の行き来の途中で開いた場合", () => {
+    let finishTransition: () => void;
+
+    beforeEach(async () => {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: false })),
+      );
+      const finished = new Promise<void>((resolve) => {
+        finishTransition = resolve;
+      });
+      Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        value: (update: () => Promise<void>) => {
+          const updateCallbackDone = update();
+          return {
+            ready: updateCallbackDone,
+            finished,
+            updateCallbackDone,
+            skipTransition: vi.fn(),
+          };
+        },
+      });
+      await runScreenTransition("settle", () => {
+        render(
+          <MemoryRouter>
+            <GameResultScreen {...createProps()} />
+          </MemoryRouter>,
+        );
+      });
+    });
+
+    afterEach(() => {
+      finishTransition();
+      Reflect.deleteProperty(document, "startViewTransition");
+      vi.unstubAllGlobals();
+      screenTransitionPrivate.resetForTest();
+    });
+
+    test("行き来の間は、始まりの姿で止めておくこと", () => {
+      const waiting = waitingReveal();
+
+      expect(waiting).not.toBeNull();
+    });
+
+    test("行き来が終わると始めること", async () => {
+      await act(async () => {
+        finishTransition();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      const waiting = waitingReveal();
+
+      expect(waiting).toBeNull();
+    });
   });
 });
 
