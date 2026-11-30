@@ -204,13 +204,13 @@ describe("listFukumenzanPoolProblemIds", () => {
 
 describe("measureFukumenzanProblemFeatures", () => {
   test.each([
-    // 一の位 V N T T・十の位 N F T V・百の位 N U N F・千の位 N。同じ文字の桁は一の位と百の位。
+    // 一の位 V N T T・十の位 N F T V・百の位 N U N F・千の位 N。縦に同じ文字がある桁は一の位と百の位。
     ["NNV+UFN+NTT=NFVT", { letterCount: 5, sameLetterColumnCount: 2 }],
     // 一の位 C B T C・十の位 K K K B・百の位 B W W E・千の位 B A W C・万の位 K E A・十万の位 A。
     ["KBBKC+EAWKB+WWKT=AACEBC", { letterCount: 7, sameLetterColumnCount: 3 }],
     // 一の位 K K H・十の位 Y T H・百の位 B K K・千の位 T。
     ["BYK+KTK=TKHH", { letterCount: 5, sameLetterColumnCount: 2 }],
-  ])("%s の文字の種類と同じ文字の桁を数えること", (entry, expected) => {
+  ])("%s の文字の種類と縦に同じ文字がある桁を数えること", (entry, expected) => {
     const features = measureFukumenzanProblemFeatures(
       decodeFukumenzanPoolProblem(entry),
     );
