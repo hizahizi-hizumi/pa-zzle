@@ -21,6 +21,8 @@ export type ZukanPieceScene = {
   render(turn: number): void;
   /** 描く大きさ（CSS の px）と、画素の細かさ。 */
   resize(sizePx: number, pixelRatio: number): void;
+  /** それまでに描いた姿を、GPU が描き終えたら解決する。 */
+  drawn(): Promise<void>;
   dispose(): void;
 };
 
@@ -130,7 +132,8 @@ function readCssColor(color: string): Vector3 {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
-  const context = canvas.getContext("2d");
+  // 既定の画布は GPU に置かれ、そこから読み出す間は主スレッドが止まるので、読み出し用の画布にする。
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (context === null) return new Vector3(0.5, 0.5, 0.5);
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
@@ -184,6 +187,38 @@ function createGeometry(path: string) {
   const geometry = toCreasedNormals(extruded, CREASE_ANGLE_RAD);
   extruded.dispose();
   return geometry;
+}
+
+/**
+ * それまでに送った描画を GPU が終えたら解決する。終わりを問えない WebGL 1 では、次の描画の機会に解決する。
+ * 待つ間も主スレッドを止めないよう、終わったかを描画の機会ごとに問う。
+ */
+function gpuDrawn(
+  gl: WebGLRenderingContext | WebGL2RenderingContext,
+): Promise<void> {
+  const fence =
+    typeof WebGL2RenderingContext !== "undefined" &&
+    gl instanceof WebGL2RenderingContext
+      ? { gl, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) }
+      : null;
+  gl.flush();
+  return new Promise((resolve) => {
+    function poll() {
+      if (fence?.sync) {
+        const { gl: gl2, sync } = fence;
+        if (
+          !gl2.isContextLost() &&
+          gl2.getSyncParameter(sync, gl2.SYNC_STATUS) !== gl2.SIGNALED
+        ) {
+          requestAnimationFrame(poll);
+          return;
+        }
+        gl2.deleteSync(sync);
+      }
+      resolve();
+    }
+    requestAnimationFrame(poll);
+  });
 }
 
 /**
@@ -259,6 +294,9 @@ export function createZukanPieceScene(
     resize(sizePx, pixelRatio) {
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(sizePx, sizePx, false);
+    },
+    drawn() {
+      return gpuDrawn(renderer.getContext());
     },
     dispose() {
       geometry.dispose();

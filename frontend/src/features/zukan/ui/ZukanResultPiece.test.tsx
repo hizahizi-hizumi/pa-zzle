@@ -2,10 +2,15 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ZukanResultPiece } from "@/features/zukan/ui/ZukanResultPiece";
 import { alignZukanResultPieceToFront } from "@/features/zukan/ui/zukan-result-piece-pose";
+import {
+  runScreenTransition,
+  _private as screenTransitionPrivate,
+} from "@/lib/screen-transition";
 
 const scene = {
   render: vi.fn(),
   resize: vi.fn(),
+  drawn: vi.fn(() => Promise.resolve()),
   dispose: vi.fn(),
 };
 const createZukanPieceScene = vi.fn<() => typeof scene | null>();
@@ -144,6 +149,91 @@ describe("ZukanResultPiece", () => {
         expect(model()?.style.visibility).toBe("hidden");
         expect(alignZukanResultPieceToFront()).toBeNull();
       });
+    });
+  });
+
+  describe("GPU が最初の姿を描き終えていない場合", () => {
+    let finishDrawing: () => void;
+
+    beforeEach(async () => {
+      stubReducedMotion(false);
+      vi.stubGlobal("WebGLRenderingContext", class {});
+      createZukanPieceScene.mockReturnValue(scene);
+      scene.drawn.mockReturnValueOnce(
+        new Promise<void>((resolve) => {
+          finishDrawing = resolve;
+        }),
+      );
+      render(<ZukanResultPiece sheetPlace={null} />);
+      await settle();
+    });
+
+    afterEach(() => {
+      finishDrawing();
+    });
+
+    test("描き終えるまで、平面のピースを見せておくこと", () => {
+      expect(createZukanPieceScene).toHaveBeenCalledOnce();
+      expect(flatPiece()?.style.visibility).toBe("");
+      expect(model()?.style.visibility).toBe("hidden");
+    });
+
+    test("描き終えると、立体に替えること", async () => {
+      finishDrawing();
+      await settle();
+
+      expect(model()?.style.visibility).toBe("visible");
+      expect(flatPiece()?.style.visibility).toBe("hidden");
+    });
+  });
+
+  describe("画面の行き来の動きの途中で開いた場合", () => {
+    let finishTransition: () => void;
+
+    beforeEach(async () => {
+      stubReducedMotion(false);
+      vi.stubGlobal("WebGLRenderingContext", class {});
+      createZukanPieceScene.mockReturnValue(scene);
+      const finished = new Promise<void>((resolve) => {
+        finishTransition = resolve;
+      });
+      Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        value: (update: () => Promise<void>) => {
+          const updateCallbackDone = update();
+          return {
+            ready: updateCallbackDone,
+            finished,
+            updateCallbackDone,
+            skipTransition: vi.fn(),
+          };
+        },
+      });
+      await runScreenTransition("settle", () => {
+        render(<ZukanResultPiece sheetPlace={null} />);
+      });
+      await settle();
+    });
+
+    afterEach(() => {
+      finishTransition();
+      Reflect.deleteProperty(document, "startViewTransition");
+      screenTransitionPrivate.resetForTest();
+    });
+
+    test("動きの間は立体を作らず、平面のピースを見せること", () => {
+      expect(createZukanPieceScene).not.toHaveBeenCalled();
+      expect(flatPiece()?.style.visibility).toBe("");
+      expect(model()).toBeNull();
+    });
+
+    test("動きが終わると、立体を作って立体に替えること", async () => {
+      finishTransition();
+      await settle();
+
+      expect(createZukanPieceScene).toHaveBeenCalledOnce();
+      expect(model()?.style.visibility).toBe("visible");
+      expect(flatPiece()?.style.visibility).toBe("hidden");
     });
   });
 

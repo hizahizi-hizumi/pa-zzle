@@ -253,36 +253,49 @@ export function useZukanPieceModel(
       canvas.remove();
     }
 
-    void import("@/features/zukan/ui/zukan-piece-scene").then(
-      ({ createZukanPieceScene }) => {
-        if (disposed) return;
-        scene = createZukanPieceScene(canvas, {
-          path,
-          faceColor: getComputedStyle(flat).color,
+    function buildModel({
+      createZukanPieceScene,
+    }: typeof import("@/features/zukan/ui/zukan-piece-scene")) {
+      if (disposed || body === null || flat === null) return;
+      scene = createZukanPieceScene(canvas, {
+        path,
+        faceColor: getComputedStyle(flat).color,
+      });
+      if (scene === null) return;
+      body.append(canvas);
+      resize();
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(body);
+      }
+      if (typeof IntersectionObserver !== "undefined") {
+        intersectionObserver = new IntersectionObserver(([entry]) => {
+          isOnScreen = entry?.isIntersecting ?? true;
+          if (isOnScreen) schedule();
+          else halt();
         });
-        if (scene === null) return;
-        body.append(canvas);
-        resize();
-        if (typeof ResizeObserver !== "undefined") {
-          resizeObserver = new ResizeObserver(resize);
-          resizeObserver.observe(body);
-        }
-        if (typeof IntersectionObserver !== "undefined") {
-          intersectionObserver = new IntersectionObserver(([entry]) => {
-            isOnScreen = entry?.isIntersecting ?? true;
-            if (isOnScreen) schedule();
-            else halt();
-          });
-          intersectionObserver.observe(body);
-        }
-        document.addEventListener("visibilitychange", handleVisibilityChange);
-        cancelAfterTransition = afterScreenTransition(() => {
-          void animationsSettled(flat).then(showModel);
-        });
-      },
-      // 読み込めなければ、平面のピースのまま見せる。
-      () => {},
-    );
+        intersectionObserver.observe(body);
+      }
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      // GPU が初めて描き終えるまでは、描いた姿が画面に出ず、回し始めた立体が止まってから跳ぶ。描き終えてから立体に替える。
+      void scene.drawn().then(showModel);
+    }
+
+    // WebGL の文脈を作って最初に描くまでは主スレッドを止め、その間は画面の行き来も結果の演出も進まない。
+    // 動くものが無くなってから読み込んで作り、それまでは同じ姿の平面のピースを見せておく。
+    cancelAfterTransition = afterScreenTransition(() => {
+      void animationsSettled(flat)
+        .then(() =>
+          disposed ? null : import("@/features/zukan/ui/zukan-piece-scene"),
+        )
+        .then(
+          (module) => {
+            if (module !== null) buildModel(module);
+          },
+          // 読み込めなければ、平面のピースのまま見せる。
+          () => {},
+        );
+    });
 
     return teardown;
   }, [path, reducedMotion, bodyRef, flatRef, shadowRef]);
