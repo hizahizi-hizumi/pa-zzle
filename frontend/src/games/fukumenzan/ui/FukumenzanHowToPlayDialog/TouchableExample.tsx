@@ -81,15 +81,23 @@ const verdictLabels = {
 } as const satisfies Record<FukumenzanExampleVerdict, HowToPlayVerdictLabels>;
 
 /**
- * 文字の手がかり。枠はマスの外に、マスと同じ角の丸い形で引き、マスの角から少し外へ出る × の数の丸と、マスの中の札の面と、
- * 選んだ文字の輪郭にかけない。
+ * 空の文字の手がかり。枠はマスの外に、マスと同じ角の丸い形で引き、マスの角から少し外へ出る × の数の丸と、
+ * 選んだ文字の輪郭にかけない。指は、マスの中央の文字を避けて角に置く。
  */
-const letterHint = (
+const emptyLetterHint = (
   <HowToPlayPressHint
     frame="outside"
     outline="rounded"
     pointer="inside-corner"
   />
+);
+
+/**
+ * 札の入った文字の手がかり。札の面はマスいっぱいに広がり、指をマスのどの角に置いても、札の数字・札の縁・隣の文字の札・
+ * 線・札の並びのどれかにかかるので、指を置かず枠だけにする。
+ */
+const placedLetterHint = (
+  <HowToPlayPressHint frame="outside" outline="rounded" pointer="none" />
 );
 
 /** メモの切り替えの手がかり。枠はボタンの内側に引き、指はアイコンと名前を避けて角に置く。 */
@@ -290,7 +298,12 @@ export function TouchableExample({ example }: TouchableExampleProps) {
                   getExampleLetterIndex(problem, hint.letter)
                   ? {
                       letter: getExampleLetterIndex(problem, hint.letter),
-                      content: letterHint,
+                      content:
+                        puzzleState.placedDigits[
+                          getExampleLetterIndex(problem, hint.letter)
+                        ] === null
+                          ? emptyLetterHint
+                          : placedLetterHint,
                     }
                   : null
               }
