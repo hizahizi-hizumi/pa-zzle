@@ -106,7 +106,7 @@ export function findShuttleParkingPoolEntryByProblemId(
 
 /**
  * 始めたときの盤面を見れば分かる、問題の特徴。駐車場の大きさと台数はどの問題も同じなので持たない。
- * 乗客の人数は3人乗りの台数と同じ量で、色の数は待機枠の数とほぼ重なるので、どちらも持たない。
+ * 3人乗りの台数は乗客の人数と同じ量を表し、色の数は待機枠の数とほぼ重なるので、どちらも持たない。
  */
 export type ShuttleParkingProblemFeatures = {
   exitSideCount: number;

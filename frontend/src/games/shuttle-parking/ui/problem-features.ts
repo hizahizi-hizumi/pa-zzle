@@ -18,7 +18,7 @@ export const shuttleParkingProblemFeatureAxisDisplays = {
     label: "待機枠",
     valueFormat: { kind: "count", unit: "か所" },
   },
-  // 25〜35人の11通りは選択肢が多いので、2人ごとにまとめる。
+  // 列の人数は車12台の定員の合計で24〜36人になり、1人ごとでは選択肢が多いので、2人ごとにまとめる。
   "passenger-count": {
     label: "乗客",
     valueFormat: { kind: "count", unit: "人", rangeWidth: 2 },

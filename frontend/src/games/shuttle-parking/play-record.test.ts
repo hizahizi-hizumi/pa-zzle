@@ -12,21 +12,29 @@ import {
 import {
   decodeShuttleParkingPoolEntry,
   listShuttleParkingPoolEntries,
+  restoreShuttleParkingPoolEntry,
 } from "@/games/shuttle-parking/problem/problem-pool";
 import { calculateShuttleParkingPlayScore } from "@/games/shuttle-parking/score";
 
-const problemIdentity = decodeShuttleParkingPoolEntry(
-  listShuttleParkingPoolEntries("3")[0]!,
-);
+const poolEntry = listShuttleParkingPoolEntries("3")[0]!;
+const problemIdentity = decodeShuttleParkingPoolEntry(poolEntry);
+const { problem, trapWeight } = restoreShuttleParkingPoolEntry(poolEntry);
+// 記録の問題の事実は、記録した問題（問題集のレベル3の1問目）のもの。
+const speedReference = {
+  carCount: problem.lot.cars.length,
+  passengerCount: problem.passengers.length,
+  trapWeight,
+};
 const record = createShuttleParkingPlayRecord({
   difficulty: "3",
   problemIdentity,
-  speedReference: { carCount: 8, passengerCount: 21, trapWeight: 6 },
+  speedReference,
   startedAt: 1_000,
   completedAt: 81_000,
   result: {
     elapsedMs: 80_000,
-    exitCount: 11,
+    // 全員を送り出すには12台を出す。罠に入って待ったで戻した3台の分だけ多い。
+    exitCount: 15,
     blockedExitCount: 2,
     trapCount: 1,
     undoCount: 3,
@@ -43,8 +51,8 @@ describe("createShuttleParkingPlayRecord", () => {
         difficulty: "3",
         difficultyModelVersion: SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION,
         problemIdentity,
-        problemFacts: { carCount: 8, passengerCount: 21, trapWeight: 6 },
-        performance: { trapCount: 1, exitCount: 11 },
+        problemFacts: speedReference,
+        performance: { trapCount: 1, exitCount: 15 },
       },
     });
     expect(isShuttleParkingPlayRecord(record)).toBe(true);
@@ -61,7 +69,7 @@ describe("isShuttleParkingPlayRecord", () => {
         ...record,
         payload: {
           ...record.payload,
-          performance: { ...record.payload.performance, exitCount: 7 },
+          performance: { ...record.payload.performance, exitCount: 11 },
         },
       },
     ],
@@ -79,7 +87,10 @@ describe("isShuttleParkingPlayRecord", () => {
         ...record,
         payload: {
           ...record.payload,
-          problemFacts: { carCount: 8, passengerCount: 21 },
+          problemFacts: {
+            carCount: speedReference.carCount,
+            passengerCount: speedReference.passengerCount,
+          },
         },
       },
     ],
@@ -92,7 +103,7 @@ describe("isShuttleParkingPlayRecord", () => {
     ],
     [
       "別の採点の版",
-      { ...record, payload: { ...record.payload, scoreModelVersion: "1" } },
+      { ...record, payload: { ...record.payload, scoreModelVersion: "3" } },
     ],
   ];
 
@@ -110,7 +121,7 @@ describe("restoreShuttleParkingRecordedResult", () => {
     expect(restored).toMatchObject({
       difficulty: "3",
       problemIdentity,
-      result: { trapCount: 1, speedReference: { carCount: 8 } },
+      result: { trapCount: 1, speedReference: { carCount: 12 } },
     });
     expect(restored?.result.score.total).toBe(
       getShuttleParkingPlayRecordScore(record),
@@ -122,7 +133,7 @@ describe("restoreShuttleParkingRecordedResult", () => {
 
     expect(restored?.result.score).toEqual(
       calculateShuttleParkingPlayScore({
-        speedReference: { carCount: 8, passengerCount: 21, trapWeight: 6 },
+        speedReference,
         elapsedMs: 80_000,
         trapCount: 1,
       }),

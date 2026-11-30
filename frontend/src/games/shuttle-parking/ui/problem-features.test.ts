@@ -5,13 +5,13 @@ describe("formatShuttleParkingProblemFeatures", () => {
     const features = formatShuttleParkingProblemFeatures({
       exitSideCount: 2,
       bayCount: 3,
-      passengerCount: 20,
+      passengerCount: 30,
     });
 
     expect(features).toEqual([
       { label: "出口", value: "2辺" },
       { label: "待機枠", value: "3か所" },
-      { label: "乗客", value: "20人" },
+      { label: "乗客", value: "30人" },
     ]);
   });
 });

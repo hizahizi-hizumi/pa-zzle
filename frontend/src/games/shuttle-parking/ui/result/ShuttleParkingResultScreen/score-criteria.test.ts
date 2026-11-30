@@ -2,18 +2,18 @@ import type { ShuttleParkingResult } from "@/games/shuttle-parking/play/use-shut
 import { getShuttleParkingScoreCriteria } from "@/games/shuttle-parking/ui/result/ShuttleParkingResultScreen/score-criteria";
 
 describe("getShuttleParkingScoreCriteria", () => {
-  // 車8台・乗客21人・罠の結果が6人先に出る問題。基準時間は 5秒 + 16秒 + 10.5秒 + 12秒 = 43.5秒。
+  // 車12台・乗客31人・罠の結果が6人先に出る問題。基準時間は 5秒 + 24秒 + 15.5秒 + 12秒 = 56.5秒を切り上げて57秒。
   const result: ShuttleParkingResult = {
     elapsedMs: 60_000,
-    exitCount: 9,
+    exitCount: 13,
     blockedExitCount: 0,
     trapCount: 1,
     undoCount: 1,
     restartCount: 0,
-    speedReference: { carCount: 8, passengerCount: 21, trapWeight: 6 },
-    speedRule: { fullScoreMs: 43_500, zeroScoreMs: 87_000 },
-    timeDeltaMs: 16_500,
-    score: { total: 65, breakdown: { accuracy: 40, speed: 25 } },
+    speedReference: { carCount: 12, passengerCount: 31, trapWeight: 6 },
+    speedRule: { fullScoreMs: 57_000, zeroScoreMs: 114_000 },
+    timeDeltaMs: 3_000,
+    score: { total: 78, breakdown: { accuracy: 40, speed: 38 } },
   };
 
   test("正確さの基準に、全員を送り出せなくなる車を出した回数の減点を示すこと", () => {
@@ -28,8 +28,19 @@ describe("getShuttleParkingScoreCriteria", () => {
     const [, speed] = getShuttleParkingScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面把握5秒 + 車8台 × 2秒 + 乗客21人 × 0.5秒 + 先読み6人 × 2秒。",
+      "基準時間は盤面把握5秒 + 車12台 × 2秒 + 乗客31人 × 0.5秒 + 先読み6人 × 2秒。",
     );
+    expect(speed?.description).toContain("合計は秒に切り上げる。");
+  });
+
+  test("先読みの人数は上限までを数え、その注記を示すこと", () => {
+    const [, speed] = getShuttleParkingScoreCriteria({
+      ...result,
+      speedReference: { ...result.speedReference, trapWeight: 25 },
+    });
+
+    expect(speed?.description).toContain("先読み20人 × 2秒");
+    expect(speed?.description).toContain("先読みは20人までを数える。");
   });
 
   test("罠の無い問題では、先読みの項を出さないこと", () => {
