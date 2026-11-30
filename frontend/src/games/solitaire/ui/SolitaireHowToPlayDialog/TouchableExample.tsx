@@ -12,10 +12,14 @@ import {
 import type { SolitaireCard } from "@/games/solitaire/puzzle/card";
 import type { SolitaireColumnRejection } from "@/games/solitaire/puzzle/rules";
 import {
+  findSolitaireRunStart,
+  getSolitaireFoundationTop,
+} from "@/games/solitaire/puzzle/state";
+import {
   getSolitaireFixedBoardGeometry,
   getSolitaireSlotLeft,
 } from "@/games/solitaire/ui/board/board-geometry";
-import { formatSolitaireCardName } from "@/games/solitaire/ui/card-text";
+import { formatSolitaireCardFace } from "@/games/solitaire/ui/card-text";
 import {
   FigureCardSizeScope,
   FigureCardWidth,
@@ -30,6 +34,7 @@ import {
   hasExampleBoardStayed,
   hasPlayedExampleTrial,
   judgeSolitaireExampleColumns,
+  judgeSolitaireExampleSources,
   type SolitaireExampleBoard,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 import { useTouchableExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/use-touchable-example";
@@ -37,14 +42,17 @@ import { useTouchableExample } from "@/games/solitaire/ui/SolitaireHowToPlayDial
 /**
  * 図の下に添える言葉。
  * - `columns`: 各列の真下に、今選んでいる札をその列へ置けるかの答え（✓ / ✕）と、✕ には置けないわけ。置いた後は置いた列に「置けた」。
+ * - `sources`: 各列の真下に、その列の札を例が見せる手の置き先の列へ動かせるかの答え（✓ / ✕）と、✕ には置けないわけ。
+ *   置いた後は置いた列に「置けた」。
  * - `verdict`: 例が見せる手を打てるかの判定。打った後は、試した手の結果として `movedLabels` の言葉にする。
- *   置き先が列で打てないときは、置けないわけを添える。`teaches` は例が教えるルールそのもののわけで、ほかのわけは別のルールで
- *   弾かれたわけとして添える。
- * - `amount`: 例が見せる手で、どの札から何枚が動くか。動かした後は、動いた札と枚数にする。
- * - `events`: 最後に起きたこと（めくれた・山札に戻った・選んだ・置けた）。
+ *   打てないときは、打てないわけ（列へ置けないわけ・組札への数違い）を添える。`teaches` は例が教えるルールそのもののわけで、
+ *   ほかのわけは別のルールで弾かれたわけとして添える。
+ * - `amount`: 例が見せる手で、どの札から何枚が動くか。動かす前は、動く札を盤面にも帯で示す。動かした後は、動いた札と枚数にする。
+ * - `events`: 最後に起きたこと（めくれた札・山札に戻った・選んだ札・置けた札）。
  */
 export type TouchableExampleCaption =
   | { kind: "columns" }
+  | { kind: "sources" }
   | {
       kind: "verdict";
       labels: HowToPlayVerdictLabels;
@@ -61,7 +69,7 @@ type TouchableExampleProps = {
   caption?: TouchableExampleCaption;
 };
 
-/** 列へ置けないわけの言葉。どれも札1枚の幅に収まる短い言葉にする。 */
+/** 列へ置けないわけと、組札へ運べないわけ（`rank`）の言葉。どれも札1枚の幅に収まる短い言葉にする。 */
 const columnRejectionNames = {
   "not-king": "Kでない",
   "bottom-king": "奥のK",
@@ -75,6 +83,26 @@ const columnLabels = {
   done: "置けた",
 } as const satisfies HowToPlayUnitVerdictLabels;
 
+function toUnitAnswer(
+  verdict:
+    | { allowed: true }
+    | { allowed: false; rejection: SolitaireColumnRejection | null }
+    | null,
+): HowToPlayUnitAnswer | null {
+  if (verdict === null) {
+    return null;
+  }
+  return verdict.allowed
+    ? { result: "allowed" }
+    : {
+        result: "disallowed",
+        reason:
+          verdict.rejection === null
+            ? null
+            : columnRejectionNames[verdict.rejection],
+      };
+}
+
 function listColumnAnswers(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -87,26 +115,56 @@ function listColumnAnswers(
     );
   }
   const verdicts = judgeSolitaireExampleColumns(board, columnIndexes);
-  return columnIndexes.map((_, index) => {
-    const verdict = verdicts?.[index] ?? null;
-    if (verdict === null) {
-      return null;
-    }
-    return verdict.allowed
-      ? { result: "allowed" }
-      : {
-          result: "disallowed",
-          reason:
-            verdict.rejection === null
-              ? null
-              : columnRejectionNames[verdict.rejection],
-        };
-  });
+  return columnIndexes.map((_, index) =>
+    toUnitAnswer(verdicts?.[index] ?? null),
+  );
+}
+
+/** 置き元ごとの答え。試した手を打った後は、選び直しても、置いた列に「置けた」を付けたままにする。 */
+function listSourceAnswers(
+  board: SolitaireExampleBoard,
+  example: SolitaireHowToPlayExample,
+): (HowToPlayUnitAnswer | null)[] {
+  const { lastMove } = board;
+  if (
+    hasPlayedExampleTrial(board, example) &&
+    lastMove?.kind === "transfer" &&
+    lastMove.destination.pile === "column"
+  ) {
+    const placedColumn = lastMove.destination.columnIndex;
+    return example.layout.columns.map((columnIndex) =>
+      columnIndex === placedColumn ? { result: "done" } : null,
+    );
+  }
+  return judgeSolitaireExampleSources(board, example).map(toUnitAnswer);
+}
+
+/** 札と、そこから手前までの枚数。1枚なら札だけを言う。 */
+function describeCards(card: SolitaireCard, cardCount: number): string {
+  const face = formatSolitaireCardFace(card);
+  return cardCount === 1 ? face : `${face}から${cardCount}枚`;
 }
 
 /** 動く札と枚数。2つの例を狭い面でも横に並べられるよう、札と枚数で行を分ける。 */
 function describeRun(card: SolitaireCard, cardCount: number): string {
-  return `${formatSolitaireCardName(card)}から\n${cardCount}枚`;
+  return `${formatSolitaireCardFace(card)}から\n${cardCount}枚`;
+}
+
+/** 例が見せる手でこれから動く札。打てないときと、打った後は `null`。 */
+function findMovingRun(
+  board: SolitaireExampleBoard,
+  example: SolitaireHowToPlayExample,
+): { columnIndex: number; cardCount: number } | null {
+  if (hasPlayedExampleTrial(board, example)) {
+    return null;
+  }
+  const transfer = findExampleTrialTransfer(board, example);
+  return transfer === null || transfer.source.pile !== "column"
+    ? null
+    : {
+        columnIndex: transfer.source.columnIndex,
+        cardCount: transfer.cardCount,
+      };
 }
 
 /** 動く札と枚数の言葉。動かした後は、動いた札と枚数にする。 */
@@ -126,15 +184,16 @@ function describeAmount(
       ? ""
       : `${describeRun(card, lastMove.cardCount)}が動いた`;
   }
-  const transfer = findExampleTrialTransfer(board, example);
-  if (transfer === null || transfer.source.pile !== "column") {
-    return "動かせない";
-  }
-  const column = state.columns[transfer.source.columnIndex] ?? [];
-  const card = column[column.length - transfer.cardCount];
-  return card === undefined
+  const movingRun = findMovingRun(board, example);
+  const column =
+    movingRun === null ? [] : (state.columns[movingRun.columnIndex] ?? []);
+  const card =
+    movingRun === null
+      ? undefined
+      : column[column.length - movingRun.cardCount];
+  return movingRun === null || card === undefined
     ? "動かせない"
-    : `${describeRun(card, transfer.cardCount)}が動く`;
+    : `${describeRun(card, movingRun.cardCount)}が動く`;
 }
 
 /** 動く札と枚数の言葉として出しうるもの。例の盤面の列の札から動く並びの、動く前と動いた後の両方。 */
@@ -150,6 +209,36 @@ function listAmountTexts(example: SolitaireHowToPlayExample): string[] {
   ];
 }
 
+/** 選んでいる置き元の札。列は動かせる並びのいちばん奥の札と、そこから手前までの枚数。札が無ければ `null`。 */
+function findSelectedCards(
+  board: SolitaireExampleBoard,
+): { card: SolitaireCard; cardCount: number } | null {
+  const { selectedSource, state } = board;
+  switch (selectedSource?.pile) {
+    case "column": {
+      const column = state.columns[selectedSource.columnIndex] ?? [];
+      const start = findSolitaireRunStart(column);
+      const card = column[start];
+      return card === undefined
+        ? null
+        : { card, cardCount: column.length - start };
+    }
+    case "waste": {
+      const card = state.waste.at(-1);
+      return card === undefined ? null : { card, cardCount: 1 };
+    }
+    case "foundation": {
+      const card = getSolitaireFoundationTop(
+        state.foundations,
+        selectedSource.suit,
+      );
+      return card === null ? null : { card, cardCount: 1 };
+    }
+    case undefined:
+      return null;
+  }
+}
+
 /** 最後に起きたことの言葉。最初の形と、受け付けなかった押し方の後は空にする。 */
 function describeEvent(
   board: SolitaireExampleBoard,
@@ -160,17 +249,18 @@ function describeEvent(
     return "";
   }
   if (selectedSource !== null) {
-    const card =
-      selectedSource.pile === "waste"
-        ? state.waste.at(-1)
-        : selectedSource.pile === "column"
-          ? state.columns[selectedSource.columnIndex]?.at(-1)
-          : undefined;
-    return card === undefined ? "" : `${formatSolitaireCardName(card)}を選んだ`;
+    const selected = findSelectedCards(board);
+    return selected === null
+      ? ""
+      : `${describeCards(selected.card, selected.cardCount)}を選んだ`;
   }
   switch (lastMove?.kind) {
-    case "draw":
-      return "1枚めくれた";
+    case "draw": {
+      const card = state.waste.at(-1);
+      return card === undefined
+        ? ""
+        : `${formatSolitaireCardFace(card)}がめくれた`;
+    }
     case "recycle":
       return "山札に戻った";
     case "transfer": {
@@ -181,23 +271,29 @@ function describeEvent(
       const card = column?.[column.length - lastMove.cardCount];
       return card === undefined
         ? ""
-        : `${formatSolitaireCardName(card)}を置けた`;
+        : `${describeCards(card, lastMove.cardCount)}を置けた`;
     }
     default:
       return "";
   }
 }
 
-/** 起きたことの言葉として出しうるもの。例の盤面の札ごとの選んだ・置けたと、めくれた・山札に戻った。 */
+/**
+ * 起きたことの言葉として出しうるもの。例の盤面の札ごとのめくれた・選んだ・置けたと、山札に戻った。
+ * 選んだ・置けたは、札を重ねてできる並びも含めて、例の札の数までの枚数で作る。
+ */
 function listEventTexts(example: SolitaireHowToPlayExample): string[] {
   const { columns, stock, waste } = example.state;
   const cards = [...columns.flat(), ...stock, ...waste];
+  const cardCounts = cards.map((_, index) => index + 1);
   return [
-    "1枚めくれた",
     "山札に戻った",
     ...cards.flatMap((card) => [
-      `${formatSolitaireCardName(card)}を選んだ`,
-      `${formatSolitaireCardName(card)}を置けた`,
+      `${formatSolitaireCardFace(card)}がめくれた`,
+      ...cardCounts.flatMap((cardCount) => [
+        `${describeCards(card, cardCount)}を選んだ`,
+        `${describeCards(card, cardCount)}を置けた`,
+      ]),
     ]),
   ];
 }
@@ -230,7 +326,8 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
       return undefined;
     }
     switch (caption.kind) {
-      case "columns": {
+      case "columns":
+      case "sources": {
         const geometry = getSolitaireFixedBoardGeometry({
           layout: example.layout,
           cardWidth,
@@ -240,7 +337,11 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
         const columnGap = getSolitaireSlotLeft(geometry, 1) - cardWidth;
         return (
           <HowToPlayUnitVerdicts
-            answers={listColumnAnswers(board, example)}
+            answers={
+              caption.kind === "columns"
+                ? listColumnAnswers(board, example)
+                : listSourceAnswers(board, example)
+            }
             labels={columnLabels}
             reasons={Object.values(columnRejectionNames)}
             getUnitName={(position) => `列${position}`}
@@ -297,6 +398,11 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
                 operation={operation}
                 onSelectPile={press}
                 hintedPile={getSolitaireExampleHintPile(board, example)}
+                movingRun={
+                  caption?.kind === "amount"
+                    ? findMovingRun(board, example)
+                    : null
+                }
               />
             }
             caption={renderCaption(cardWidth)}
