@@ -152,8 +152,21 @@ describe("FukumenzanPlayView", () => {
       expect(slot).not.toBeNull();
     });
 
-    describe("文字を押して選んでから札を押した場合", () => {
+    test("文字を押して選んでから札を押すと、× を付けずに札が入ること", () => {
+      tapLetter("D");
+      tapCard(0);
+
+      const crossed = getCardRow().queryByRole("button", {
+        name: "0 の札（×）",
+      });
+
+      expect(crossed).toBeNull();
+      expect(readTiles("D")).toEqual(["0"]);
+    });
+
+    describe("メモをオンにして文字を押してから札を押した場合", () => {
       beforeEach(() => {
+        fireEvent.click(screen.getByRole("button", { name: "メモ" }));
         tapLetter("D");
         tapCard(0);
       });
