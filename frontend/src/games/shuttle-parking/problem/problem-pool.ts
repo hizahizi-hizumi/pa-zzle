@@ -1,5 +1,4 @@
 import {
-  createBoardSizeFeatureValue,
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
@@ -105,14 +104,17 @@ export function findShuttleParkingPoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。乗客の人数は3人乗りの台数と同じ量なので、台数は持たない。 */
+/**
+ * 始めたときの盤面を見れば分かる、問題の特徴。駐車場の大きさと台数はどの問題も同じなので持たない。
+ * 乗客の人数は3人乗りの台数と同じ量で、色の数は待機枠の数とほぼ重なるので、どちらも持たない。
+ */
 export type ShuttleParkingProblemFeatures = {
-  lotSize: number;
+  exitSideCount: number;
   bayCount: number;
   passengerCount: number;
 };
 
-const featurePattern = /^([0-9])[trbl]+([0-9])-[^-]+-([a-d]+)$/;
+const featurePattern = /^[0-9]([trbl]+)([0-9])-[^-]+-([a-d]+)$/;
 
 /** 問題の符号から直接読む。図鑑は1レベル500問をまとめて読むので、問題を復元しない。 */
 export function findShuttleParkingPoolProblemFeatures(
@@ -124,9 +126,9 @@ export function findShuttleParkingPoolProblemFeatures(
   if (!matched) {
     return null;
   }
-  const [, lotSize = "", bayCount = "", passengers = ""] = matched;
+  const [, sides = "", bayCount = "", passengers = ""] = matched;
   return {
-    lotSize: Number(lotSize),
+    exitSideCount: sides.length,
     bayCount: Number(bayCount),
     passengerCount: passengers.length,
   };
@@ -134,9 +136,9 @@ export function findShuttleParkingPoolProblemFeatures(
 
 export const shuttleParkingProblemFeatureAxes = [
   {
-    id: "lot-size",
-    getValue({ lotSize }) {
-      return createBoardSizeFeatureValue(lotSize, lotSize);
+    id: "exit-sides",
+    getValue({ exitSideCount }) {
+      return createCountFeatureValue(exitSideCount);
     },
   },
   {

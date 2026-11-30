@@ -10,15 +10,15 @@ import {
 } from "@/games/shuttle-parking/problem/problem-pool";
 
 export const shuttleParkingProblemFeatureAxisDisplays = {
-  "lot-size": {
-    label: "駐車場",
-    valueFormat: { kind: "square-board-size" },
+  "exit-sides": {
+    label: "出口",
+    valueFormat: { kind: "count", unit: "辺" },
   },
   "bay-count": {
     label: "待機枠",
     valueFormat: { kind: "count", unit: "か所" },
   },
-  // 16〜24人の9通りは選択肢が多いので、2人ごとにまとめる。
+  // 25〜35人の11通りは選択肢が多いので、2人ごとにまとめる。
   "passenger-count": {
     label: "乗客",
     valueFormat: { kind: "count", unit: "人", rangeWidth: 2 },
