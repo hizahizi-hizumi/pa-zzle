@@ -226,6 +226,22 @@ export function findSolitaireColumnRejection(
     : "rank";
 }
 
+/**
+ * 置き元の山から組札へ運べないわけ。運ぶ札が札のマークの組札の次の数でないときに `rank`（数違い）を返す。
+ * 運べる・置き元に札が無い・組札から組札へ運ぼうとしたときは `null`。
+ */
+export function findSolitaireFoundationRejection(
+  state: SolitaireState,
+  source: SolitaireSource,
+): "rank" | null {
+  const card = getSolitaireSourceTop(state, source);
+  return card !== null &&
+    source.pile !== "foundation" &&
+    !canPlaceSolitaireCardOnFoundation(state.foundations, card)
+    ? "rank"
+    : null;
+}
+
 export function getSolitaireStockTurn(
   state: SolitaireState,
 ): SolitaireStockTurn | null {

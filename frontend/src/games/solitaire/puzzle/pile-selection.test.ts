@@ -1,7 +1,9 @@
 import { _private as cardPrivate } from "@/games/solitaire/puzzle/card";
 import {
+  getSolitaireSelectedSourceAfterPress,
   isSameSolitairePile,
   type SolitairePile,
+  type SolitairePileSelection,
   selectSolitairePile,
 } from "@/games/solitaire/puzzle/pile-selection";
 import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
@@ -171,5 +173,38 @@ describe("isSameSolitairePile", () => {
     const same = isSameSolitairePile(left, right);
 
     expect(same).toBe(expected);
+  });
+});
+
+describe("getSolitaireSelectedSourceAfterPress", () => {
+  const selected: SolitaireSource = { pile: "column", columnIndex: 0 };
+  const other: SolitaireSource = { pile: "waste" };
+  const cases: readonly (readonly [
+    string,
+    SolitairePileSelection,
+    SolitaireSource | null,
+  ])[] = [
+    [
+      "置き元を選ぶと押した山",
+      { type: "source-selected", source: other },
+      other,
+    ],
+    [
+      "選ぶのをやめると選ばない",
+      { type: "source-deselected", source: selected },
+      null,
+    ],
+    ["手を打つと選ばない", { type: "move", move: { kind: "draw" } }, null],
+    [
+      "受け付けないと前の選びのまま",
+      { type: "invalid", pile: { pile: "column", columnIndex: 2 } },
+      selected,
+    ],
+  ];
+
+  test.each(cases)("%sにすること", (_, selection, expected) => {
+    const next = getSolitaireSelectedSourceAfterPress(selected, selection);
+
+    expect(next).toEqual(expected);
   });
 });

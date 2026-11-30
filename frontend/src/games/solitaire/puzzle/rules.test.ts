@@ -14,6 +14,7 @@ import {
   _private,
   applySolitaireMove,
   findSolitaireColumnRejection,
+  findSolitaireFoundationRejection,
   findSolitaireTransfer,
   type SolitaireColumnRejection,
   type SolitaireDestination,
@@ -68,6 +69,46 @@ function column(columnIndex: number): SolitaireSource & SolitaireDestination {
 
 const waste: SolitaireSource = { pile: "waste" };
 const toFoundation: SolitaireDestination = { pile: "foundation" };
+
+describe("findSolitaireFoundationRejection", () => {
+  const foundationHearts: SolitaireSource = {
+    pile: "foundation",
+    suit: "hearts",
+  };
+  const cases = [
+    [
+      "次の数でない札を組札へ",
+      "rank",
+      createState({ columns: ["3H"] }),
+      column(0),
+    ],
+    [
+      "次の数の札を組札へ",
+      null,
+      createState({ columns: ["3H"], foundations: { hearts: 2 } }),
+      column(0),
+    ],
+    [
+      "捨て札の次の数でない札を組札へ",
+      "rank",
+      createState({ waste: "5S" }),
+      waste,
+    ],
+    ["札の無い列から", null, createState({}), column(0)],
+    [
+      "組札から組札へ",
+      null,
+      createState({ foundations: { hearts: 3 } }),
+      foundationHearts,
+    ],
+  ] as const;
+
+  test.each(cases)("%sは %s を返すこと", (_, expected, state, source) => {
+    const rejection = findSolitaireFoundationRejection(state, source);
+
+    expect(rejection).toBe(expected);
+  });
+});
 
 describe("findSolitaireColumnRejection", () => {
   const foundationSpades: SolitaireSource = {

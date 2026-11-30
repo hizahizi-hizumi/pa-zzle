@@ -30,11 +30,14 @@ type HowToPlayBoardProps = {
   pressedPile?: SolitairePile;
   /**
    * 列の手前から `cardCount` 枚の、動く札。本番の選んだ枠は動かせる並び全体を囲むので、そのうち置く所で決まる動く札だけを、
-   * 列の左の卓の地に引いた帯で示す。
+   * 列の左の卓の地に引いた帯で示し、その列の動かない札を卓の色の覆いで退かせる。動く札を示す例では、動く札が無い間も `null` を渡し、
+   * 帯のための卓の地の幅を取ったままにする。
    */
   movingRun?: { columnIndex: number; cardCount: number } | null;
   /** 卓の地の、盤面の周りの幅。採点の流れの図のコマは、狭い面に3つ並べるので詰める。 */
   groundPadding?: "regular" | "compact";
+  /** 渡すと、卓の地をこの幅（px）に広げ、盤面を真ん中に置く。盤面より狭い幅は無視する。 */
+  groundWidth?: number | null;
   onClearAnimationComplete?: () => void;
 };
 
@@ -46,11 +49,18 @@ const HOW_TO_PLAY_GROUND_PADDING_PX = {
 
 function ignorePileSelection() {}
 
-/** 動く札の帯の、列の左端からの間と太さ（px）。列の左の卓の地（8px）の中に、札の外に描く選んだ枠から離して引く。 */
-const MOVING_RUN_BAND = { gap: 5, width: 2 } as const;
+/**
+ * 動く札の帯の、列の左端からの間と太さ（px）。札の外に 3px で描く選んだ枠から離して引き、帯のぶん列の左の卓の地を
+ * `MOVING_RUN_GROUND_LEFT_PX` に広げる。
+ */
+const MOVING_RUN_BAND = { gap: 5, width: 4 } as const;
+const MOVING_RUN_GROUND_LEFT_PX = 12;
 
-/** 列の手前から動く札の、いちばん奥の動く札の上端からいちばん手前の札の下端までに、列の左に沿わせて引く帯。 */
-function renderMovingRunBand(
+/**
+ * 列の手前から動く札の、いちばん奥の動く札の上端からいちばん手前の札の下端までに、列の左に沿わせて引く帯と、
+ * その列の動かない札の見えている所に重ねる覆い。
+ */
+function renderMovingRun(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,
   { columnIndex, cardCount }: { columnIndex: number; cardCount: number },
@@ -59,6 +69,7 @@ function renderMovingRunBand(
   if (cardCount === 0 || cardCount > length) {
     return null;
   }
+  const bottom = getSolitaireColumnCardPosition(geometry, columnIndex, 0);
   const first = getSolitaireColumnCardPosition(
     geometry,
     columnIndex,
@@ -70,20 +81,40 @@ function renderMovingRunBand(
     length - 1,
   );
   return (
-    <span
-      data-moving-run={cardCount}
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute rounded-full",
-        solitaireToneClassNames.movingRun,
-      )}
-      style={{
-        left: first.left - MOVING_RUN_BAND.gap - MOVING_RUN_BAND.width,
-        top: first.top,
-        width: MOVING_RUN_BAND.width,
-        height: last.top - first.top + geometry.cardHeight,
-      }}
-    />
+    <>
+      {first.top > bottom.top ? (
+        <span
+          data-resting-cards={length - cardCount}
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute",
+            solitaireToneClassNames.restingCards,
+          )}
+          style={{
+            left: bottom.left,
+            top: bottom.top,
+            width: geometry.cardWidth,
+            height: first.top - bottom.top,
+            borderTopLeftRadius: geometry.cardWidth * 0.1,
+            borderTopRightRadius: geometry.cardWidth * 0.1,
+          }}
+        />
+      ) : null}
+      <span
+        data-moving-run={cardCount}
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute rounded-full",
+          solitaireToneClassNames.movingRun,
+        )}
+        style={{
+          left: first.left - MOVING_RUN_BAND.gap - MOVING_RUN_BAND.width,
+          top: first.top,
+          width: MOVING_RUN_BAND.width,
+          height: last.top - first.top + geometry.cardHeight,
+        }}
+      />
+    </>
   );
 }
 
@@ -123,6 +154,9 @@ function renderPileMark(
   return (
     <span
       data-hinted-pile={hintedPile.pile}
+      data-hinted-column={
+        hintedPile.pile === "column" ? hintedPile.columnIndex + 1 : undefined
+      }
       className="pointer-events-none absolute"
       style={
         {
@@ -158,14 +192,24 @@ export function HowToPlayBoard({
   onSelectPile,
   hintedPile = null,
   pressedPile,
-  movingRun = null,
+  movingRun,
   groundPadding = "regular",
+  groundWidth = null,
   onClearAnimationComplete,
 }: HowToPlayBoardProps) {
   return (
     <div
-      className={cn("isolate w-fit rounded-md", solitaireToneClassNames.ground)}
-      style={{ padding: HOW_TO_PLAY_GROUND_PADDING_PX[groundPadding] }}
+      className={cn(
+        "isolate flex min-w-fit justify-center rounded-md",
+        groundWidth === null && "w-fit",
+        solitaireToneClassNames.ground,
+      )}
+      style={{
+        width: groundWidth ?? undefined,
+        padding: HOW_TO_PLAY_GROUND_PADDING_PX[groundPadding],
+        paddingLeft:
+          movingRun === undefined ? undefined : MOVING_RUN_GROUND_LEFT_PX,
+      }}
     >
       <SolitaireBoard
         state={state}
@@ -178,9 +222,7 @@ export function HowToPlayBoard({
         edgelessPile={hintedPile}
         renderOverlay={(geometry) => (
           <>
-            {movingRun === null
-              ? null
-              : renderMovingRunBand(geometry, state, movingRun)}
+            {movingRun ? renderMovingRun(geometry, state, movingRun) : null}
             {renderPileMark(geometry, state, hintedPile, pressedPile)}
           </>
         )}

@@ -1,22 +1,32 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
-  emptyColumnExample,
+  emptyColumnExamples,
   foundationOrderExamples,
   foundationPressExample,
   foundationReturnExamples,
+  foundationRunExample,
   moveOperationExample,
   runAmountExamples,
+  type SolitaireHowToPlayExample,
   stackDestinationExample,
   stockDrawExample,
   stockRecycleExample,
   stockWhileSelectedExample,
+  wasteTopExample,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 import {
+  _private,
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample";
+import {
+  createSolitaireExampleBoard,
+  pressSolitaireExamplePile,
+  type SolitaireExampleBoard,
+} from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
@@ -62,6 +72,13 @@ const placeCaption = {
   teaches: [],
 } as const satisfies TouchableExampleCaption;
 
+const emptyColumnCaption = {
+  kind: "verdict",
+  labels: { allowed: "置ける", disallowed: "置けない" },
+  movedLabels: { allowed: "置けた", disallowed: "置けない" },
+  teaches: ["bottom-king"],
+} as const satisfies TouchableExampleCaption;
+
 const carryCaption = {
   kind: "verdict",
   labels: { allowed: "運べる", disallowed: "運べない" },
@@ -98,6 +115,20 @@ function readHintedPiles(): (string | null)[] {
 function readMovingRuns(): (string | null)[] {
   return [...document.querySelectorAll("[data-moving-run]")].map((band) =>
     band.getAttribute("data-moving-run"),
+  );
+}
+
+/** 手がかりを付けた列の番号（左から1始まり）。 */
+function readHintedColumns(): (string | null)[] {
+  return [...document.querySelectorAll("[data-hinted-column]")].map((hint) =>
+    hint.getAttribute("data-hinted-column"),
+  );
+}
+
+/** 盤面に重ねた、動かない札の覆いが示す枚数。 */
+function readRestingCards(): (string | null)[] {
+  return [...document.querySelectorAll("[data-resting-cards]")].map((veil) =>
+    veil.getAttribute("data-resting-cards"),
   );
 }
 
@@ -152,11 +183,11 @@ describe("列に重ねる例の場合", () => {
     );
   });
 
-  test("押す前から、列ごとに置けるかと置けないわけを添えること", () => {
+  test("押す前から、いちばん手前の札で比べた列ごとの置けるかと置けないわけを添えること", () => {
     const answers = readColumnAnswers();
     const reasons = readShownColumnReasons();
 
-    expect(answers).toEqual(["列2: 置ける", "列3: 置けない", "列4: 置けない"]);
+    expect(answers).toEqual(["列2: 置けない", "列3: 置ける", "列4: 置けない"]);
     expect(reasons).toEqual(["・同じ色", "・数違い"]);
   });
 
@@ -166,24 +197,25 @@ describe("列に重ねる例の場合", () => {
     expect(hinted).toEqual(["column"]);
   });
 
-  test("置けない列を押すと、選んだ札を当てて戻し、答えとわけを残し、手がかりを消し、元に戻すボタンは使えないままにすること", () => {
-    fireEvent.click(getPile(/^列3、/));
+  test("置けない列を押すと、選んだ札を当てて戻し、答えとわけと手がかりを残し、元に戻すボタンは使えないままにすること", () => {
+    fireEvent.click(getPile(/^列2、/));
 
     expect(animated.length).toBeGreaterThan(0);
     expect(readShownColumnReasons()).toEqual(["・同じ色", "・数違い"]);
-    expect(readHintedPiles()).toEqual([]);
+    expect(readHintedPiles()).toEqual(["column"]);
     expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
     expect(listPlayedSounds()).toEqual(["placement-rejected"]);
     expect(isResetEnabled()).toBe(false);
   });
 
-  test("置ける列を押すと、札を移して置いた列に置けたと添え、元に戻すボタンを使えるようにすること", () => {
-    fireEvent.click(getPile(/^列2、/));
+  test("置ける列を押すと、札を移して置いた列に置けたと添え、手がかりを消し、元に戻すボタンを使えるようにすること", () => {
+    fireEvent.click(getPile(/^列3、/));
 
-    expect(getPile(/^列2、/).getAttribute("aria-label")).toBe("列2、♠8 ♥7");
-    expect(screen.getByText("列2: 置けた")).toBeTruthy();
+    expect(getPile(/^列3、/).getAttribute("aria-label")).toBe("列3、♦Q ♠8 ♥7");
+    expect(screen.getByText("列3: 置けた")).toBeTruthy();
     expect(animated.length).toBeGreaterThan(0);
     expect(listPlayedSounds()).toEqual(["card-placed"]);
+    expect(readHintedPiles()).toEqual([]);
     expect(isResetEnabled()).toBe(true);
   });
 
@@ -196,14 +228,14 @@ describe("列に重ねる例の場合", () => {
 
   describe("置いた後の場合", () => {
     beforeEach(() => {
-      fireEvent.click(getPile(/^列2、/));
+      fireEvent.click(getPile(/^列3、/));
     });
 
     test("2枚の並びを選ぶと、並びのうち数の合う札で比べたわけに替えること", () => {
-      fireEvent.click(getPile(/^列2、/));
+      fireEvent.click(getPile(/^列3、/));
 
       expect(readShownColumnReasons()).toEqual([
-        "・Kでない",
+        "・K以外",
         "・同じ色",
         "・同じ色",
       ]);
@@ -226,78 +258,62 @@ describe("列に重ねる例の場合", () => {
   });
 });
 
-describe("空いた列の例の場合", () => {
+describe("空いた列の対の場合", () => {
   beforeEach(() => {
     render(
       <HowToPlayExamplePanel resettable>
         <TouchableExample
-          example={emptyColumnExample}
-          caption={{ kind: "sources" }}
+          example={emptyColumnExamples[0]}
+          caption={emptyColumnCaption}
+        />
+        <TouchableExample
+          example={emptyColumnExamples[1]}
+          caption={emptyColumnCaption}
         />
       </HowToPlayExamplePanel>,
     );
   });
 
-  test("押す前から、列ごとに空いた列へ動かせるかと動かせないわけを添えること", () => {
-    const answers = readColumnAnswers();
-    const reasons = readShownColumnReasons();
+  test("押す前は、K から始まる並びは置けて、いちばん奥の K から始まる列は置けないわけを添えること", () => {
+    const captions = readShownCaptions();
+    const reasons = readVerdictReasons();
 
-    expect(answers).toEqual(["列1: 置けない", "列2: 置ける", "列3: 置けない"]);
-    expect(reasons).toEqual(["・奥のK", "・Kでない"]);
+    expect(captions).toEqual(["置ける", "置けない"]);
+    expect(reasons).toEqual(["・奥のK"]);
   });
 
-  test("何も選ばずに空いた列を押すと、本番と同じく列を揺らし、置けない音を鳴らすこと", () => {
-    fireEvent.click(getPile(/^列4、空/));
+  test("置ける例の空いた列にだけ手がかりを付け、置けない例には付けないこと", () => {
+    const hinted = readHintedPiles();
 
-    expect(animated).toContain(getPile(/^列4、空/));
+    expect(hinted).toEqual(["column"]);
+  });
+
+  test("置ける例の空いた列を押すと、並びを動かして置けたと言い、並びの音を重ね、手がかりを消すこと", () => {
+    fireEvent.click(getPairPile(/^列2、空/, 0));
+
+    expect(getPairPile(/^列2、/, 0).getAttribute("aria-label")).toBe(
+      "列2、♥K ♠Q",
+    );
+    expect(readShownCaptions()).toEqual(["置けた", "置けない"]);
+    expect(listPlayedSounds()).toEqual(["cards-slid", "card-placed"]);
+    expect(readHintedPiles()).toEqual([]);
+  });
+
+  test("置けない例の空いた列を押すと、当てて戻し、置けない音を鳴らし、判定とわけを残すこと", () => {
+    fireEvent.click(getPairPile(/^列2、空/, 1));
+
+    expect(animated.length).toBeGreaterThan(0);
     expect(listPlayedSounds()).toEqual(["placement-rejected"]);
+    expect(readShownCaptions()).toEqual(["置ける", "置けない"]);
+    expect(readVerdictReasons()).toEqual(["・奥のK"]);
   });
 
-  describe("いちばん奥に K のある列を選んだ場合", () => {
-    beforeEach(() => {
-      fireEvent.click(getPile(/^列1、/));
-    });
+  test("選ぶのをやめてから空いた列を押すと、本番と同じく列を揺らし、置けない音を鳴らすこと", () => {
+    fireEvent.click(getPairPile(/^列1、/, 0));
+    fireEvent.click(getPairPile(/^列2、空/, 0));
 
-    test("空いた列を押すと、当てて戻し、置けない音を鳴らし、答えとわけを残すこと", () => {
-      fireEvent.click(getPile(/^列4、空/));
-
-      expect(animated.length).toBeGreaterThan(0);
-      expect(listPlayedSounds()).toEqual(["placement-rejected"]);
-      expect(readColumnAnswers()).toEqual([
-        "列1: 置けない",
-        "列2: 置ける",
-        "列3: 置けない",
-      ]);
-      expect(readShownColumnReasons()).toEqual(["・奥のK", "・Kでない"]);
-    });
-  });
-
-  describe("K から始まる並びを選んだ場合", () => {
-    beforeEach(() => {
-      fireEvent.click(getPile(/^列2、/));
-    });
-
-    test("空いた列を押すと、並びを動かして置いた列に置けたと添え、並びの音を重ね、手がかりを消すこと", () => {
-      fireEvent.click(getPile(/^列4、空/));
-
-      expect(getPile(/^列4、/).getAttribute("aria-label")).toBe("列4、♥K ♠Q");
-      expect(readColumnAnswers()).toEqual(["列4: 置けた"]);
-      expect(listPlayedSounds()).toEqual(["cards-slid", "card-placed"]);
-      expect(readHintedPiles()).toEqual([]);
-    });
-  });
-
-  describe("並びを空いた列へ動かした場合", () => {
-    beforeEach(() => {
-      fireEvent.click(getPile(/^列2、/));
-      fireEvent.click(getPile(/^列4、空/));
-    });
-
-    test("別の列を選んでも、置いた列の置けたを残すこと", () => {
-      fireEvent.click(getPile(/^列1、/));
-
-      expect(readColumnAnswers()).toEqual(["列4: 置けた"]);
-    });
+    expect(animated).toContain(getPairPile(/^列2、空/, 0));
+    expect(listPlayedSounds()).toEqual(["placement-rejected"]);
   });
 });
 
@@ -325,12 +341,22 @@ describe("組札の順の対の場合", () => {
     expect(reasons).toEqual(["・数違い"]);
   });
 
-  test("例が使う組札だけを並べること", () => {
+  test("例が使う空の組札だけを並べ、本番と同じくマークの跡を見せること", () => {
     const foundations = screen
       .getAllByRole("button", { name: /の組札、/ })
       .map((pile) => pile.getAttribute("aria-label"));
+    const marks = [...document.querySelectorAll("[data-suit-mark]")]
+      .filter((mark) => mark.closest("[aria-label^='♥の組札']") !== null)
+      .map((mark) => mark.getAttribute("data-suit-mark"));
 
-    expect(foundations).toEqual(["♥の組札、♥3", "♥の組札、♥3"]);
+    expect(foundations).toEqual(["♥の組札、なし", "♥の組札、なし"]);
+    expect(marks).toEqual(["hearts", "hearts"]);
+  });
+
+  test("運べる例の組札にだけ手がかりを付けること", () => {
+    const hinted = readHintedPiles();
+
+    expect(hinted).toEqual(["foundation"]);
   });
 
   test("運べる手を運ぶと運べたと言い、組札へ運ぶ音を鳴らすこと", () => {
@@ -340,7 +366,7 @@ describe("組札の順の対の場合", () => {
     expect(listPlayedSounds()).toEqual(["card-founded-1"]);
   });
 
-  test("運べない手を運ぼうとすると、当てて戻し、置けない音を鳴らし、判定とわけを残し、その例の手がかりを消すこと", () => {
+  test("運べない手を運ぼうとすると、当てて戻し、置けない音を鳴らし、判定とわけを残すこと", () => {
     fireEvent.click(getPairPile(/^♥の組札、/, 1));
 
     expect(animated.length).toBeGreaterThan(0);
@@ -379,10 +405,21 @@ describe("組札から列へ置く対の場合", () => {
     );
   });
 
-  test("置けない手には、別のルールで弾かれたわけとして同じ色を添えること", () => {
+  test("置けない手には、別のルールで弾かれたわけとして同じ色を添え、置ける例にだけ手がかりを付けること", () => {
     const reasons = readVerdictReasons();
+    const hinted = readHintedPiles();
 
     expect(reasons).toEqual(["・同じ色"]);
+    expect(hinted).toEqual(["column"]);
+  });
+
+  test("置けない例の列を押すと、選んだ札を当てて戻し、置けない音を鳴らし、判定とわけを残すこと", () => {
+    fireEvent.click(getPile(/^列1、♣6/));
+
+    expect(animated.length).toBeGreaterThan(0);
+    expect(listPlayedSounds()).toEqual(["placement-rejected"]);
+    expect(readShownCaptions()).toEqual(["置ける", "置けない"]);
+    expect(readVerdictReasons()).toEqual(["・同じ色"]);
   });
 
   describe("置いた後の場合", () => {
@@ -427,15 +464,23 @@ describe("並びの対の場合", () => {
     );
   });
 
-  test("押す前は、置く所で変わる、どの札から何枚が動くかを言葉と帯で示すこと", () => {
+  test("押す前は、置く所で変わる、どの札から何枚が動くかを言葉と帯で示し、動かない札を覆いで退かせること", () => {
     const captions = readShownCaptions();
     const bands = readMovingRuns();
+    const resting = readRestingCards();
 
     expect(captions).toEqual(["9♠から\n3枚が動く", "8♥から\n2枚が動く"]);
     expect(bands).toEqual(["3", "2"]);
+    expect(resting).toEqual(["1"]);
   });
 
-  test("動かすと、動いた札と枚数を添え、動かした例の帯を消すこと", () => {
+  test("どちらの例も、置く所の列に手がかりを付けること", () => {
+    const hinted = readHintedPiles();
+
+    expect(hinted).toEqual(["column", "column"]);
+  });
+
+  test("動かすと、動いた札と枚数を添え、動かした例の帯と覆いと手がかりを消すこと", () => {
     fireEvent.click(getPile(/^列2、♣9/));
 
     expect(readShownCaptions()).toEqual([
@@ -443,6 +488,8 @@ describe("並びの対の場合", () => {
       "8♥から\n2枚が動いた",
     ]);
     expect(readMovingRuns()).toEqual(["3"]);
+    expect(readRestingCards()).toEqual([]);
+    expect(readHintedPiles()).toEqual(["column"]);
   });
 
   describe("動かした並びを選んだ場合", () => {
@@ -475,60 +522,104 @@ describe("山札をめくる例の場合", () => {
     );
   });
 
-  test("押す前は何も添えないこと", () => {
+  test("押す前は何も添えず、山札に手がかりを付けること", () => {
     const captions = readShownCaptions();
+    const hinted = readHintedPiles();
 
     expect(captions).toEqual([]);
+    expect(hinted).toEqual(["stock"]);
   });
 
-  test("山札を押すと、めくれた札を言い、めくる音を鳴らし、捨て札に手がかりを移すこと", () => {
+  test("山札を押すと、めくれた札を言い、めくる音を鳴らし、手がかりを消すこと", () => {
     fireEvent.click(getPile(/^山札、/));
 
     expect(readShownCaptions()).toEqual(["8♠がめくれた"]);
+    expect(getPile(/^捨て札、/).getAttribute("aria-label")).toBe("捨て札、♠8");
     expect(listPlayedSounds()).toEqual(["card-drawn"]);
-    expect(readHintedPiles()).toEqual(["waste"]);
+    expect(readHintedPiles()).toEqual([]);
   });
 
-  describe("めくった後の場合", () => {
-    beforeEach(() => {
-      fireEvent.click(getPile(/^山札、/));
-      vi.mocked(playSound).mockClear();
-    });
-
-    test("捨て札を押すと、音を鳴らさずにいちばん上の札を選んだと言い、手がかりを消すこと", () => {
-      fireEvent.click(getPile(/^捨て札、/));
-
-      expect(readShownCaptions()).toEqual(["8♠を選んだ"]);
-      expect(listPlayedSounds()).toEqual([]);
-      expect(readHintedPiles()).toEqual([]);
-    });
-  });
-
-  describe("捨て札を選んだ場合", () => {
+  describe("めくった後に捨て札を選んだ場合", () => {
     beforeEach(() => {
       fireEvent.click(getPile(/^山札、/));
       fireEvent.click(getPile(/^捨て札、/));
-      vi.mocked(playSound).mockClear();
     });
 
-    test("列へ置くと、置けた札を言い、置く音を鳴らすこと", () => {
-      fireEvent.click(getPile(/^列1、/));
+    test("選んだ札を言うこと", () => {
+      const captions = readShownCaptions();
 
-      expect(readShownCaptions()).toEqual(["8♠を置けた"]);
-      expect(listPlayedSounds()).toEqual(["card-placed"]);
+      expect(captions).toEqual(["8♠を選んだ"]);
     });
+
+    test("もう一度押して選ぶのをやめると、めくれた札の言葉に戻さず、何も添えないこと", () => {
+      fireEvent.click(getPile(/^捨て札、/));
+
+      expect(readShownCaptions()).toEqual([]);
+    });
+  });
+});
+
+describe("捨て札のいちばん上を動かす例の場合", () => {
+  beforeEach(() => {
+    render(
+      <HowToPlayExamplePanel resettable>
+        <TouchableExample
+          example={wasteTopExample}
+          caption={{ kind: "events" }}
+        />
+      </HowToPlayExamplePanel>,
+    );
+  });
+
+  test("最初は捨て札を選んだまま、選んだいちばん上の札を言い、列に手がかりを付けること", () => {
+    const pressed = getPile(/^捨て札、/).getAttribute("aria-pressed");
+    const captions = readShownCaptions();
+    const hinted = readHintedPiles();
+
+    expect(pressed).toBe("true");
+    expect(captions).toEqual(["8♠を選んだ"]);
+    expect(hinted).toEqual(["column"]);
+  });
+
+  test("選ぶのをやめると何も添えず、もう一度捨て札を押すと、音を鳴らさずに最初の姿に戻り、手がかりを列に付け直すこと", () => {
+    fireEvent.click(getPile(/^捨て札、/));
+    const deselected = readShownCaptions();
+    fireEvent.click(getPile(/^捨て札、/));
+
+    expect(deselected).toEqual([]);
+    expect(getPile(/^捨て札、/).getAttribute("aria-pressed")).toBe("true");
+    expect(readShownCaptions()).toEqual(["8♠を選んだ"]);
+    expect(listPlayedSounds()).toEqual([]);
+    expect(readHintedPiles()).toEqual(["column"]);
   });
 
   describe("捨て札の札を列へ置いた場合", () => {
     beforeEach(() => {
-      fireEvent.click(getPile(/^山札、/));
-      fireEvent.click(getPile(/^捨て札、/));
       fireEvent.click(getPile(/^列1、/));
+    });
+
+    test("置けた札を言い、置く音を鳴らし、下の札を捨て札のいちばん上に出し、手がかりを消すこと", () => {
+      const captions = readShownCaptions();
+
+      expect(captions).toEqual(["8♠を置けた"]);
+      expect(listPlayedSounds()).toEqual(["card-placed"]);
+      expect(getPile(/^捨て札、/).getAttribute("aria-label")).toBe(
+        "捨て札、♣5",
+      );
+      expect(readHintedPiles()).toEqual([]);
     });
 
     test("置いた列を選ぶと、選んだ並びのいちばん奥の札と枚数を言うこと", () => {
       fireEvent.click(getPile(/^列1、/));
 
+      expect(readShownCaptions()).toEqual(["9♦から2枚を選んだ"]);
+    });
+
+    test("置いた列を選んでから捨て札を押して弾かれても、選びと選んだ札の言葉を残すこと", () => {
+      fireEvent.click(getPile(/^列1、/));
+      fireEvent.click(getPile(/^捨て札、/));
+
+      expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
       expect(readShownCaptions()).toEqual(["9♦から2枚を選んだ"]);
     });
   });
@@ -595,50 +686,52 @@ describe("動かし方の例の場合", () => {
     );
   });
 
-  test("置き元を選ぶと、手がかりを置き先へ移し、元に戻すボタンは使えないままにすること", () => {
+  test("置き元を選ぶと、選ぶのをやめる手の手がかりを選んだ札に付け、元に戻すボタンは使えないままにすること", () => {
     fireEvent.click(getPile(/^列1、/));
 
     expect(readHintedPiles()).toEqual(["column"]);
+    expect(readHintedColumns()).toEqual(["1"]);
     expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
     expect(isResetEnabled()).toBe(false);
   });
 
-  describe("置いた後の場合", () => {
+  test("もう一度押すと、音を鳴らさずに選ぶのをやめ、もう一度選ぶ手の手がかりを付けること", () => {
+    fireEvent.click(getPile(/^列1、/));
+    vi.mocked(playSound).mockClear();
+    fireEvent.click(getPile(/^列1、/));
+
+    expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("false");
+    expect(listPlayedSounds()).toEqual([]);
+    expect(readHintedColumns()).toEqual(["1"]);
+  });
+
+  describe("選ぶのをやめてからもう一度選んだ場合", () => {
     beforeEach(() => {
       fireEvent.click(getPile(/^列1、/));
-      fireEvent.click(getPile(/^列2、/));
-    });
-
-    test("残った札を選ぶと、置いた並びは選ばずに残った1枚を選び、手がかりを残すこと", () => {
       fireEvent.click(getPile(/^列1、/));
-
-      expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
-      expect(getPile(/^列2、/).getAttribute("aria-pressed")).toBe("false");
-      expect(readHintedPiles()).toEqual(["column"]);
+      fireEvent.click(getPile(/^列1、/));
     });
 
-    test("元に戻すと、最初の盤面と手がかりに戻すこと", () => {
+    test("置き先の列に手がかりを移すこと", () => {
+      const hinted = readHintedColumns();
+
+      expect(hinted).toEqual(["2"]);
+    });
+
+    test("置くと、例が見せる手を打ち終えたので手がかりを消し、元に戻すボタンを使えるようにすること", () => {
+      fireEvent.click(getPile(/^列2、/));
+
+      expect(getPile(/^列2、/).getAttribute("aria-label")).toBe("列2、♠9 ♥8");
+      expect(readHintedPiles()).toEqual([]);
+      expect(isResetEnabled()).toBe(true);
+    });
+
+    test("置いた後に元に戻すと、最初の盤面と手がかりに戻すこと", () => {
+      fireEvent.click(getPile(/^列2、/));
       fireEvent.click(getResetButton());
 
       expect(getPile(/^列1、/).getAttribute("aria-label")).toBe("列1、♣4 ♥8");
       expect(readHintedPiles()).toEqual(["column"]);
-    });
-  });
-
-  describe("置いた後に残った札を選んだ場合", () => {
-    beforeEach(() => {
-      fireEvent.click(getPile(/^列1、/));
-      fireEvent.click(getPile(/^列2、/));
-      fireEvent.click(getPile(/^列1、/));
-      vi.mocked(playSound).mockClear();
-    });
-
-    test("もう一度押すと、音を鳴らさずに選ぶのをやめ、手がかりを消すこと", () => {
-      fireEvent.click(getPile(/^列1、/));
-
-      expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("false");
-      expect(listPlayedSounds()).toEqual([]);
-      expect(readHintedPiles()).toEqual([]);
     });
   });
 });
@@ -660,14 +753,22 @@ describe("選んでいる間に山札を押す例の場合", () => {
     expect(hinted).toEqual(["stock"]);
   });
 
-  test("山札を押すと、選ぶのをやめてめくり、めくる音を鳴らし、手がかりを消し、元に戻すボタンを使えるようにすること", () => {
+  test("山札を押すと、選ぶのをやめてめくり、めくる音を鳴らし、もう一度選ぶ札に手がかりを移し、元に戻すボタンを使えるようにすること", () => {
     fireEvent.click(getPile(/^山札、/));
 
     expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("false");
     expect(getPile(/^捨て札、/).getAttribute("aria-label")).toBe("捨て札、♠2");
     expect(listPlayedSounds()).toEqual(["card-drawn"]);
-    expect(readHintedPiles()).toEqual([]);
+    expect(readHintedPiles()).toEqual(["column"]);
     expect(isResetEnabled()).toBe(true);
+  });
+
+  test("めくった後に札をもう一度選ぶと、手がかりを消すこと", () => {
+    fireEvent.click(getPile(/^山札、/));
+    fireEvent.click(getPile(/^列1、/));
+
+    expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
+    expect(readHintedPiles()).toEqual([]);
   });
 });
 
@@ -686,7 +787,7 @@ describe("組札の押し方の例の場合", () => {
     expect(hinted).toEqual(["column"]);
   });
 
-  describe("並びを選んだ場合", () => {
+  describe("札を選んだ場合", () => {
     beforeEach(() => {
       fireEvent.click(getPile(/^列1、/));
     });
@@ -697,17 +798,40 @@ describe("組札の押し方の例の場合", () => {
       expect(hinted).toEqual(["foundation"]);
     });
 
-    test("♠ の組札を押すと、いちばん手前の札だけを同じマークの組札へ運び、運ぶ音を鳴らし、手がかりを消し、元に戻すボタンを使えるようにすること", () => {
+    test("♠ の組札を押すと、札のマークの組札へ運び、運ぶ音を鳴らし、手がかりを消し、元に戻すボタンを使えるようにすること", () => {
       fireEvent.click(getPile(/^♠の組札、/));
 
       expect(getPile(/^♥の組札、/).getAttribute("aria-label")).toBe(
         "♥の組札、♥3",
       );
-      expect(getPile(/^列1、/).getAttribute("aria-label")).toBe("列1、♣4");
+      expect(getPile(/^♠の組札、/).getAttribute("aria-label")).toBe(
+        "♠の組札、なし",
+      );
       expect(listPlayedSounds()).toEqual(["card-founded-1"]);
       expect(readHintedPiles()).toEqual([]);
       expect(isResetEnabled()).toBe(true);
     });
+  });
+});
+
+describe("並びを組札へ運ぶ例の場合", () => {
+  beforeEach(() => {
+    render(
+      <HowToPlayExamplePanel resettable>
+        <TouchableExample example={foundationRunExample} />
+      </HowToPlayExamplePanel>,
+    );
+    fireEvent.click(getPile(/^列1、/));
+  });
+
+  test("並びを選んで組札を押すと、いちばん手前の札だけを運び、残りを列に残すこと", () => {
+    fireEvent.click(getPile(/^♥の組札、/));
+
+    expect(getPile(/^♥の組札、/).getAttribute("aria-label")).toBe(
+      "♥の組札、♥3",
+    );
+    expect(getPile(/^列1、/).getAttribute("aria-label")).toBe("列1、♣4");
+    expect(readHintedPiles()).toEqual([]);
   });
 });
 
@@ -728,9 +852,75 @@ describe("動きを減らす設定の場合", () => {
   });
 
   test("置けない列を押しても、当てて戻す動きと置けない音を出さないこと", () => {
-    fireEvent.click(getPile(/^列3、/));
+    fireEvent.click(getPile(/^列2、/));
 
     expect(animated).toEqual([]);
     expect(listPlayedSounds()).toEqual([]);
   });
+});
+
+/** 例の盤面に並べた山。 */
+function listLayoutPiles(example: SolitaireHowToPlayExample): SolitairePile[] {
+  return [
+    ...example.layout.topRow.filter((pile) => pile !== null),
+    ...example.layout.columns.map(
+      (columnIndex): SolitairePile => ({ pile: "column", columnIndex }),
+    ),
+  ];
+}
+
+/** 例の最初の姿から、並べた山をどう押しても届く姿のすべて。 */
+function listReachableBoards(
+  example: SolitaireHowToPlayExample,
+): SolitaireExampleBoard[] {
+  const piles = listLayoutPiles(example);
+  const seen = new Map<string, SolitaireExampleBoard>();
+  const queue = [createSolitaireExampleBoard(example)];
+  for (let board = queue.shift(); board; board = queue.shift()) {
+    const key = JSON.stringify(board);
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.set(key, board);
+    for (const pile of piles) {
+      queue.push(pressSolitaireExamplePile(board, pile, example).board);
+    }
+  }
+  return [...seen.values()];
+}
+
+describe("入れ替える言葉の層", () => {
+  const { describeAmount, describeEvent, listAmountTexts, listEventTexts } =
+    _private;
+  const eventExamples = [
+    ["山札をめくる", stockDrawExample],
+    ["捨て札のいちばん上を動かす", wasteTopExample],
+    ["捨て札を山札へ戻す", stockRecycleExample],
+  ] as const;
+
+  test.each(eventExamples)(
+    "%sの例で、どう押しても届く姿の起きたことの言葉を、すべて層に持つこと",
+    (_, example) => {
+      const layers = new Set([...listEventTexts(example), ""]);
+
+      const missing = listReachableBoards(example)
+        .map((board) => describeEvent(board, example))
+        .filter((text) => !layers.has(text));
+
+      expect(missing).toEqual([]);
+    },
+  );
+
+  test.each(runAmountExamples.map((example, index) => [index + 1, example]))(
+    "並びの例%iで、どう押しても届く姿の動く札と枚数の言葉を、すべて層に持つこと",
+    (_, example) => {
+      const layers = new Set(listAmountTexts(example));
+
+      const missing = listReachableBoards(example)
+        .map((board) => describeAmount(board, example))
+        .filter((text) => !layers.has(text));
+
+      expect(missing).toEqual([]);
+    },
+  );
 });

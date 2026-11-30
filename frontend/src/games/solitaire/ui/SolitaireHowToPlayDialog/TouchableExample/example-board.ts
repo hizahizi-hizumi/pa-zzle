@@ -1,5 +1,5 @@
-import type { SolitaireCard } from "@/games/solitaire/puzzle/card";
 import {
+  getSolitaireSelectedSourceAfterPress,
   isSameSolitairePile,
   type SolitairePile,
   type SolitairePileSelection,
@@ -7,8 +7,8 @@ import {
 } from "@/games/solitaire/puzzle/pile-selection";
 import {
   applySolitaireMove,
-  canPlaceSolitaireCardOnFoundation,
   findSolitaireColumnRejection,
+  findSolitaireFoundationRejection,
   type SolitaireColumnRejection,
   type SolitaireDestination,
   type SolitaireMove,
@@ -25,6 +25,7 @@ import type { SolitaireHowToPlayExample } from "@/games/solitaire/ui/SolitaireHo
  * 触れる例の今の姿。
  * - `selectedSource`: 選んでいる置き元。
  * - `lastMove`: 最後に打った手（山札を押した手を含む）。
+ * - `lastAccepted`: 盤面が最後に受け付けた押し方。選んだ・選ぶのをやめた・手を打ったのどれかで、受け付けない押し方では変えない。
  * - `rejectedPile`: 最後に押して受け付けなかった山。盤面が変わるか、選び直す・選ぶのをやめるまで残す。
  * - `hintStep`: 例が見せる手（`presses`）のうち、次に押す山の番号。見せる手から外れたら `null`。
  */
@@ -32,6 +33,7 @@ export type SolitaireExampleBoard = {
   state: SolitaireState;
   selectedSource: SolitaireSource | null;
   lastMove: SolitaireMove | null;
+  lastAccepted: "selected" | "deselected" | "moved" | null;
   rejectedPile: SolitairePile | null;
   hintStep: number | null;
 };
@@ -43,6 +45,7 @@ export function createSolitaireExampleBoard(
     state: example.state,
     selectedSource: example.selectedSource ?? null,
     lastMove: null,
+    lastAccepted: null,
     rejectedPile: null,
     hintStep: 0,
   };
@@ -76,37 +79,45 @@ export function hasExampleBoardStayed(
   return board.lastMove === null && isInitialForm(board, example);
 }
 
-/** 押した山で盤面がどう変わるか。手がかりの進みは除く。 */
+const acceptedPresses = {
+  "source-selected": "selected",
+  "source-deselected": "deselected",
+  move: "moved",
+} as const satisfies Record<
+  Exclude<SolitairePileSelection["type"], "invalid">,
+  SolitaireExampleBoard["lastAccepted"]
+>;
+
+/** 押した山で盤面がどう変わるか。選びは本番と同じ遷移（`getSolitaireSelectedSourceAfterPress`）で求める。手がかりの進みは除く。 */
 function applyPress(
   board: SolitaireExampleBoard,
   selection: SolitairePileSelection,
   pile: SolitairePile,
 ): Omit<SolitaireExampleBoard, "hintStep"> {
-  switch (selection.type) {
-    case "source-selected":
-      return {
-        ...board,
-        selectedSource: selection.source,
-        rejectedPile: null,
-      };
-    case "source-deselected":
-      return { ...board, selectedSource: null, rejectedPile: null };
-    case "invalid":
-      return { ...board, rejectedPile: pile };
-    case "move":
-      return {
-        state: applySolitaireMove(board.state, selection.move) ?? board.state,
-        selectedSource: null,
-        lastMove: selection.move,
-        rejectedPile: null,
-      };
+  const selectedSource = getSolitaireSelectedSourceAfterPress(
+    board.selectedSource,
+    selection,
+  );
+  if (selection.type === "invalid") {
+    return { ...board, selectedSource, rejectedPile: pile };
   }
+  const moved = selection.type === "move";
+  return {
+    state: moved
+      ? (applySolitaireMove(board.state, selection.move) ?? board.state)
+      : board.state,
+    selectedSource,
+    lastMove: moved ? selection.move : board.lastMove,
+    lastAccepted: acceptedPresses[selection.type],
+    rejectedPile: null,
+  };
 }
 
 /**
  * 山を押す。本番のプレイと同じく、置き元を選び、選ぶのをやめ、手を打ち、受け付けない押し方は盤面も選びも変えない。
- * 例が見せる手のとおりに押したら、手がかりを次の山へ進め、外れたら手がかりを消す。最初の形に戻れば、手がかりを最初から付け直す。
- * 盤面が受け付けたことも返し、本番と同じ動きと音に使う。
+ * 例が見せる手のとおりに押したら、手がかりを次の山へ進め、外れたら手がかりを消す。見せる手の途中で最初の形に戻る手（選ぶのを
+ * やめる手）は、見せる手のとおりなら進める。見せる手を押し終えたときと、外れたときに最初の形に戻れば、手がかりを最初から付け直す。受け付けない押し方では手がかりを進めも消しもしない。選びが残るので、手がかりの山を押し直せば
+ * そのまま見せる手を続けられるため。盤面が受け付けたことも返し、本番と同じ動きと音に使う。
  */
 export function pressSolitaireExamplePile(
   board: SolitaireExampleBoard,
@@ -124,24 +135,29 @@ export function pressSolitaireExamplePile(
   }
   const expected =
     board.hintStep === null ? undefined : example.presses[board.hintStep];
-  const hintStep = isInitialForm(next, example)
-    ? 0
-    : expected !== undefined && isSameSolitairePile(expected, pile)
-      ? board.hintStep! + 1
-      : null;
+  const followed =
+    expected !== undefined && isSameSolitairePile(expected, pile);
+  const nextStep = followed ? board.hintStep! + 1 : null;
+  const hintStep =
+    nextStep !== null && nextStep < example.presses.length
+      ? nextStep
+      : isInitialForm(next, example)
+        ? 0
+        : nextStep;
   return { board: { ...next, hintStep }, selection };
 }
 
 /**
  * 押す所の手がかりを付ける山。例が見せる手を押していく途中なら、次に押す山に付ける。押し終えた後と、見せる手から外れた後は付けない。
- * 受け付けない山を押した後は、盤面が変わるか選び直すまで付けない。手がかりが残ると、弾かれた山と別の所を指したまま、
- * 押せば通るように読めるため。最初から選んでおく例で、最初の盤面のまま選ぶのをやめたときは、置き元を選び直す所に付ける。
+ * 受け付けない山を押した後も、選びが残るので付けたままにする。最初から選んでおく例で、最初の盤面のまま選ぶのをやめたときは、
+ * 置き元を選び直す所に付ける。最初の盤面で見せる手を打てない例（✕ の例）には付けない。✓ の例と同じ誘い方に見え、押せば通るように
+ * 読めるため。
  */
 export function getSolitaireExampleHintPile(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
 ): SolitairePile | null {
-  if (board.rejectedPile !== null) {
+  if (isRejectedExample(example)) {
     return null;
   }
   if (
@@ -156,22 +172,48 @@ export function getSolitaireExampleHintPile(
     : (example.presses[board.hintStep] ?? null);
 }
 
-/** 例が見せる手の置き元と置き先。最初から選んでいる置き元か最初に押す山から、最後に押す山へ動かす。 */
+/**
+ * 例が見せる、札を動かす手の置き元と置き先。最初から選んでいる置き元か最初に押す山を置き元にし、その後に押す山のうち、山札でも置き元でも
+ * ない最初の山を置き先にする（選ぶのをやめてから選び直す手は飛ばす）。札を動かす手を見せない例は `null`。
+ */
+function findExampleTrial(example: SolitaireHowToPlayExample): {
+  source: SolitaireSource;
+  destination: SolitairePile;
+} | null {
+  const [first, ...rest] = example.presses;
+  const source = example.selectedSource ?? first;
+  if (source === undefined || source.pile === "stock") {
+    return null;
+  }
+  const destination = (example.selectedSource ? example.presses : rest).find(
+    (pile) => pile.pile !== "stock" && !isSameSolitairePile(pile, source),
+  );
+  return destination === undefined ? null : { source, destination };
+}
+
+/** 判定を添える例が見せる手。添える例は、札を動かす手を見せる例にする。 */
 function getExampleTrial(example: SolitaireHowToPlayExample): {
   source: SolitaireSource;
   destination: SolitairePile;
 } {
-  const [first, ...rest] = example.presses;
-  const source = example.selectedSource ?? first;
-  const destination = rest.at(-1) ?? first;
-  if (
-    source === undefined ||
-    destination === undefined ||
-    source.pile === "stock"
-  ) {
+  const trial = findExampleTrial(example);
+  if (trial === null) {
     throw new Error("例が見せる手に、置き元と置き先がありません。");
   }
-  return { source, destination };
+  return trial;
+}
+
+/**
+ * 最初の盤面で例が見せる手を打てない例（できる形とできない形の対の、できない形）か。札を動かす手を見せない例（山札をめくるだけの例など）は
+ * 打てない例に数えない。
+ */
+function isRejectedExample(example: SolitaireHowToPlayExample): boolean {
+  const trial = findExampleTrial(example);
+  return (
+    trial !== null &&
+    selectSolitairePile(example.state, trial.source, trial.destination).type !==
+      "move"
+  );
 }
 
 /** 今の盤面で例が見せる手（置き元から置き先へ）を打つときの手。本番で置き元を選んで置き先を押したときに打つ手で、打てなければ `null`。 */
@@ -184,21 +226,6 @@ export function findExampleTrialTransfer(
   return selection.type === "move" && selection.move.kind === "transfer"
     ? selection.move
     : null;
-}
-
-/** 置き元から組札へ運ぶ札。列はいちばん手前、捨て札はいちばん上の札。組札から組札へは運ばないので、組札と空の山は `undefined`。 */
-function getSourceTop(
-  state: SolitaireState,
-  source: SolitaireSource,
-): SolitaireCard | undefined {
-  switch (source.pile) {
-    case "column":
-      return state.columns[source.columnIndex]?.at(-1);
-    case "waste":
-      return state.waste.at(-1);
-    case "foundation":
-      return undefined;
-  }
 }
 
 /**
@@ -217,13 +244,8 @@ export function findExampleTrialRejection(
       destination.columnIndex,
     );
   }
-  if (destination.pile !== "foundation") {
-    return null;
-  }
-  const card = getSourceTop(board.state, source);
-  return card !== undefined &&
-    !canPlaceSolitaireCardOnFoundation(board.state.foundations, card)
-    ? "rank"
+  return destination.pile === "foundation"
+    ? findSolitaireFoundationRejection(board.state, source)
     : null;
 }
 
@@ -308,45 +330,6 @@ export function judgeSolitaireExampleColumns(
         state,
         selectedSource,
         columnIndex,
-      ),
-    };
-  });
-}
-
-/**
- * 今の盤面で、例が見せる手の置き先の列へ、各列の札を動かせるか。本番でその列を選んで置き先を押したときに手を打つかで決め、
- * 動かせない列には本番の判定から置けないわけを添える。札の無い列と置き先の列自身は `null`。
- */
-export function judgeSolitaireExampleSources(
-  board: SolitaireExampleBoard,
-  example: SolitaireHowToPlayExample,
-): (
-  | { allowed: true }
-  | { allowed: false; rejection: SolitaireColumnRejection | null }
-  | null
-)[] {
-  const { destination } = getExampleTrial(example);
-  if (destination.pile !== "column") {
-    throw new Error("置き元ごとに比べる例の置き先は列にします。");
-  }
-  const { state } = board;
-  return example.layout.columns.map((columnIndex) => {
-    const source = { pile: "column", columnIndex } as const;
-    if (
-      columnIndex === destination.columnIndex ||
-      (state.columns[columnIndex]?.length ?? 0) === 0
-    ) {
-      return null;
-    }
-    if (selectSolitairePile(state, source, destination).type === "move") {
-      return { allowed: true };
-    }
-    return {
-      allowed: false,
-      rejection: findSolitaireColumnRejection(
-        state,
-        source,
-        destination.columnIndex,
       ),
     };
   });
