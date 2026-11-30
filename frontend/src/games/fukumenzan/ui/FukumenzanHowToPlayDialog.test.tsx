@@ -88,4 +88,14 @@ describe("FukumenzanHowToPlayDialog", () => {
       expect(isInert(undo)).toBe(true);
     });
   });
+
+  describe("採点のタブの場合", () => {
+    test("基準時間に確かめる時間が加わるレベルを、場合分けのあるレベルとして示すこと", () => {
+      const panel = openTab("採点");
+
+      expect(panel.textContent?.replace(/\s/g, "")).toContain(
+        "レベル4・5は数字を仮に置いて確かめる時間も加わります。",
+      );
+    });
+  });
 });
