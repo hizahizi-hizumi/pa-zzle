@@ -401,3 +401,37 @@ describe("× を戻した知らせを持たずに保存した進行中のプレ�
     });
   });
 });
+
+describe("作業の量に場合分けの回数を持たずに保存した進行中のプレイを開き直した場合", () => {
+  let hook: HookResult;
+
+  beforeEach(() => {
+    const saved = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    );
+    act(() => {
+      saved.result.current.placeDigit(0, solution[0]);
+    });
+    saved.unmount();
+    const key = "pa-zzle.active-play.v1.fukumenzan";
+    const stored = JSON.parse(window.sessionStorage.getItem(key)!);
+    delete stored.state.workload.splitCount;
+    window.sessionStorage.setItem(key, JSON.stringify(stored));
+    hook = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    ).result;
+  });
+
+  test("問題とレベルから作業の量を数え直し、解いた結果の点を出すこと", () => {
+    solution.slice(1).forEach((digit, index) => {
+      act(() => {
+        hook.current.placeDigit(index + 1, digit);
+      });
+    });
+
+    expect(hook.current.result).toMatchObject({
+      workload: { letterCount: 5, letterCellCount: 10, splitCount: 0 },
+      score: { total: 100 },
+    });
+  });
+});

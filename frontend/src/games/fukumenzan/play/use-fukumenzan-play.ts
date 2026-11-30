@@ -192,17 +192,25 @@ export function useFukumenzanPlay(
   playProblemId?: ProblemId,
 ): FukumenzanPlay {
   // 待ったと操作の知らせはその操作のときだけ盤面と音が受けるので、戻したプレイには持ち込まない。
-  const [play, setPlay] = useState<FukumenzanPlayState>(() => ({
-    ...restorePlayState("fukumenzan", playProblemId, () =>
+  // 作業の量は問題とレベルから決まるので、保存した値を使わず数え直す。
+  const [play, setPlay] = useState<FukumenzanPlayState>(() => {
+    const restored = restorePlayState("fukumenzan", playProblemId, () =>
       createPlayState(
         initialProblem ?? selectProblem(difficulty, avoidedProblemId),
         difficulty,
         Date.now(),
       ),
-    ),
-    crossUndoNotice: null,
-    operation: null,
-  }));
+    );
+    return {
+      ...restored,
+      workload: measureFukumenzanWorkload(
+        restored.session.problem,
+        countFukumenzanLevelSplits(difficulty),
+      ),
+      crossUndoNotice: null,
+      operation: null,
+    };
+  });
   useEffect(
     () => savePlayState("fukumenzan", playProblemId, play),
     [playProblemId, play],
