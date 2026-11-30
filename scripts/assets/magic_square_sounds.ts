@@ -372,8 +372,10 @@ async function renderInPage({
 }): Promise<number[]> {
   const length = Math.ceil((definition.lengthMs / 1000) * sampleRate);
   const context = new OfflineAudioContext(1, length, sampleRate);
-  const toGain = (db: number) => 10 ** (db / 20);
-  const random = (seed: number) => {
+  function toGain(db: number) {
+    return 10 ** (db / 20);
+  }
+  function random(seed: number) {
     let state = seed >>> 0;
     return () => {
       state = (state + 0x6d2b79f5) >>> 0;
@@ -381,7 +383,7 @@ async function renderInPage({
       value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
       return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
     };
-  };
+  }
   for (const layer of definition.layers) {
     const start = layer.startMs / 1000;
     if (layer.kind === "partials") {

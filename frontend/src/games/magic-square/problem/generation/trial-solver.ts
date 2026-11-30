@@ -80,12 +80,14 @@ export function traceMagicSquareTrialSolve({
   let trialCount = 0;
   let undoCount = 0;
 
-  const lineSum = (cells: readonly number[]) =>
-    cells.reduce((sum, cell) => sum + grid[cell]!, 0);
-  const emptyCount = (cells: readonly number[]) =>
-    cells.filter((cell) => !grid[cell]).length;
+  function lineSum(cells: readonly number[]) {
+    return cells.reduce((sum, cell) => sum + grid[cell]!, 0);
+  }
+  function emptyCount(cells: readonly number[]) {
+    return cells.filter((cell) => !grid[cell]).length;
+  }
 
-  const showsViolation = (cell: number): boolean => {
+  function showsViolation(cell: number): boolean {
     if (display === "none") {
       return false;
     }
@@ -95,16 +97,16 @@ export function traceMagicSquareTrialSolve({
         ? sum !== magicSum
         : display === "remain" && sum >= magicSum;
     });
-  };
+  }
 
-  const place = (cell: number, value: number) => {
+  function place(cell: number, value: number) {
     grid[cell] = value;
     used.add(value);
     moveCount += 1;
-  };
+  }
 
   /** 空きが1マスの列を埋め続ける。矛盾したら `ok` が偽。 */
-  const fillForced = (): { placed: number[]; ok: boolean } => {
+  function fillForced(): { placed: number[]; ok: boolean } {
     const placed: number[] = [];
     for (;;) {
       const line = lines.find((cells) => emptyCount(cells) === 1);
@@ -122,23 +124,24 @@ export function traceMagicSquareTrialSolve({
         return { placed, ok: false };
       }
     }
-  };
+  }
 
-  const undo = (cells: readonly number[]) => {
+  function undo(cells: readonly number[]) {
     for (const cell of cells) {
       used.delete(grid[cell]!);
       grid[cell] = 0;
     }
-  };
+  }
 
-  const remainingValues = () =>
-    Array.from({ length: maxValue }, (_, index) => index + 1).filter(
+  function remainingValues() {
+    return Array.from({ length: maxValue }, (_, index) => index + 1).filter(
       (value) => !used.has(value),
     );
+  }
 
   /** 慣れた試し置きで、`cell` に `value` を試してよいか。 */
-  const fitsPairs = (cell: number, value: number) =>
-    linesOfCell[cell]!.every((cells) => {
+  function fitsPairs(cell: number, value: number) {
+    return linesOfCell[cell]!.every((cells) => {
       const sum = lineSum(cells);
       if (emptyCount(cells) === 2) {
         const partner = magicSum - sum - value;
@@ -151,8 +154,9 @@ export function traceMagicSquareTrialSolve({
       }
       return sum + value < magicSum;
     });
+  }
 
-  const chooseFrame = (): TrialFrame => {
+  function chooseFrame(): TrialFrame {
     let fewest = Number.POSITIVE_INFINITY;
     let candidates: number[][] = [];
     for (const cells of lines) {
@@ -181,20 +185,26 @@ export function traceMagicSquareTrialSolve({
       next: 0,
       placed: [],
     };
-  };
+  }
 
-  const isFilled = () => grid.every(Boolean);
-  const isMagic = () => lines.every((cells) => lineSum(cells) === magicSum);
-  const trace = (
+  function isFilled() {
+    return grid.every(Boolean);
+  }
+  function isMagic() {
+    return lines.every((cells) => lineSum(cells) === magicSum);
+  }
+  function trace(
     solved: boolean,
     stopReason: MagicSquareTrialSolveTrace["stopReason"],
-  ): MagicSquareTrialSolveTrace => ({
-    solved,
-    moveCount,
-    trialCount,
-    undoCount,
-    stopReason,
-  });
+  ): MagicSquareTrialSolveTrace {
+    return {
+      solved,
+      moveCount,
+      trialCount,
+      undoCount,
+      stopReason,
+    };
+  }
 
   if (!fillForced().ok) {
     return trace(false, "bad-givens");

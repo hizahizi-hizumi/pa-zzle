@@ -168,8 +168,9 @@ function runTiming(): void {
             : assessment.status;
       outcomes.set(outcome, (outcomes.get(outcome) ?? 0) + 1);
     }
-    const seconds = (values: readonly number[]) =>
-      `${(quantile(values, 0.5) / 1000).toFixed(2)}/${(quantile(values, 0.95) / 1000).toFixed(2)}`;
+    function seconds(values: readonly number[]) {
+      return `${(quantile(values, 0.5) / 1000).toFixed(2)}/${(quantile(values, 0.95) / 1000).toFixed(2)}`;
+    }
     const total = generateMs.map((value, index) => value + assessMs[index]!);
     const mean = total.reduce((sum, value) => sum + value, 0) / count / 1000;
     console.log(
@@ -279,8 +280,11 @@ function measurePoolProblem(
 }
 
 /** 慣れた試し置き（違反の表示あり）の3回の戻した回数の中央値。 */
-const pairUndoMedian = (problem: PoolProblem) =>
-  median(problem.trials["remain-pair"].map(([, undoCount]) => undoCount));
+function pairUndoMedian(problem: PoolProblem) {
+  return median(
+    problem.trials["remain-pair"].map(([, undoCount]) => undoCount),
+  );
+}
 
 const representativeKeys = [
   (problem: PoolProblem) => problem.emptyCount,
@@ -302,13 +306,14 @@ function pickRepresentative(problems: readonly PoolProblem[]): PoolProblem {
       width: Math.max(1, quantile(values, 0.9) - quantile(values, 0.1)),
     };
   });
-  const distance = (problem: PoolProblem) =>
-    representativeKeys.reduce(
+  function distance(problem: PoolProblem) {
+    return representativeKeys.reduce(
       (sum, key, index) =>
         sum +
         Math.abs(key(problem) - scales[index]!.center) / scales[index]!.width,
       0,
     );
+  }
   return [...problems].sort(
     (left, right) => distance(left) - distance(right),
   )[0]!;
@@ -368,10 +373,12 @@ function runPool(): void {
       const pairRuns = group.flatMap(
         (problem) => problem.trials["remain-pair"],
       );
-      const rate = (
+      function rate(
         runs: readonly [boolean, number, number][],
         predicate: (run: [boolean, number, number]) => boolean,
-      ) => (runs.filter(predicate).length / runs.length).toFixed(2);
+      ) {
+        return (runs.filter(predicate).length / runs.length).toFixed(2);
+      }
       console.log(
         `| ${level} | ${size === 0 ? "全" : `${size}×${size}`} | ${formatQuantiles(group.map(pairUndoMedian))} | ${rate(pairRuns, ([solved, undoCount]) => solved && undoCount === 0)} | ${formatQuantiles(
           group.flatMap((problem) =>
@@ -408,8 +415,9 @@ function runPool(): void {
       if (group.length === 0) {
         continue;
       }
-      const values = (read: (problem: PoolProblem) => number) =>
-        formatQuantiles(group.map(read));
+      function values(read: (problem: PoolProblem) => number) {
+        return formatQuantiles(group.map(read));
+      }
       console.log(
         `| ${level} | ${size}×${size} | ${group.length} | ${values(({ emptyCount }) => emptyCount)} | ${values(({ givenCount }) => givenCount)} | ${values(({ reading }) => reading.entryCellCount)} | ${values(({ reading }) => reading.firstSweeps)} | ${values(({ reading }) => reading.tier2SweepsMax)} | ${values(({ reading }) => reading.tier3PlaceCount)} | ${values(({ reading }) => reading.stuckPlaceCount)} | ${values(({ reading }) => reading.reworkedPlaceCount)} | ${values(({ reading }) => reading.stuckSweepTotal)} | ${values(({ reading }) => reading.lockPlaceCount)} |`,
       );
@@ -426,8 +434,9 @@ function runPool(): void {
   );
   for (const { id: level } of difficultyLevels) {
     const group = problems.filter((problem) => problem.level === level);
-    const share = (predicate: (problem: PoolProblem) => boolean) =>
-      `${Math.round((group.filter(predicate).length / group.length) * 100)}%`;
+    function share(predicate: (problem: PoolProblem) => boolean) {
+      return `${Math.round((group.filter(predicate).length / group.length) * 100)}%`;
+    }
     const fingerprints = new Map<string, number>();
     for (const { fingerprint } of group) {
       fingerprints.set(fingerprint, (fingerprints.get(fingerprint) ?? 0) + 1);

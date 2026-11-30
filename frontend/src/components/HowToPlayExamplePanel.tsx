@@ -292,9 +292,11 @@ function findResetButtonPosition(
     return { placement: corner, spaceBelowPx: 0, belowBoard: false };
   }
   const buttonLeft = content.right - RESET_BUTTON_SIZE_PX;
-  const inColumn = (margin: number) => (box: Box) =>
-    box.right > box.left &&
-    (exampleCount > 1 || box.right > buttonLeft - margin);
+  function inColumn(margin: number) {
+    return (box: Box) =>
+      box.right > box.left &&
+      (exampleCount > 1 || box.right > buttonLeft - margin);
+  }
   const captionSpace = Math.max(
     ...examples.captions
       .filter(inColumn(RESET_BUTTON_CLEARANCE_PX))
@@ -462,16 +464,20 @@ function measureResetButtonLayout(
     if (figureBox === undefined) {
       return null;
     }
-    const findSpot = (keepsTouchClearance: boolean) =>
-      findResetButtonSpot(
+    function findSpot(box: Box, keepsTouchClearance: boolean) {
+      return findResetButtonSpot(
         contentBox,
-        figureBox,
+        box,
         caption === null ? null : caption.getBoundingClientRect(),
         boardBottoms.length === 0 ? null : Math.max(...boardBottoms),
         exampleBoxes,
         keepsTouchClearance,
       );
-    return findSpot(true) ?? (figures.length > 1 ? findSpot(false) : null);
+    }
+    return (
+      findSpot(figureBox, true) ??
+      (figures.length > 1 ? findSpot(figureBox, false) : null)
+    );
   });
   if (spots.length > 0 && spots.every((spot) => spot !== null)) {
     return {

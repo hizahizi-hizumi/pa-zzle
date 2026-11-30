@@ -756,8 +756,12 @@ export const magicSquareTutorial: Tutorial<
       detail: `遊んでいた盤面も同じルールです\n${otherBoardSizeNames}の合計は「遊び方」で見られます`,
     },
   },
-  start: () => createBoardState(givens.cells),
-  goal: () => createBoardState(solution.cells),
+  start() {
+    return createBoardState(givens.cells);
+  },
+  goal() {
+    return createBoardState(solution.cells);
+  },
   perform(situation, state, action) {
     return action.type === "select"
       ? selectCell(situation, state, action.cellIndex)

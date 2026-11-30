@@ -279,7 +279,9 @@ export function countMagicSquareSolutions(
     capped: false,
     solutions: [],
   };
-  const stopped = () => result.count >= limit || result.capped;
+  function stopped() {
+    return result.count >= limit || result.capped;
+  }
 
   const allowed = createAllowedValues(geometry);
   const candidateValues = new Int32Array(geometry.cellCount);

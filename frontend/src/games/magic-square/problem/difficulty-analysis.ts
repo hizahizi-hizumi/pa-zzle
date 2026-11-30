@@ -136,8 +136,9 @@ export function isMagicSquareTier1Minimal(
   size: number,
   givens: MagicSquareGrid,
 ): boolean {
-  const solvesByTier1 = (grid: MagicSquareGrid) =>
-    readMagicSquare(size, grid, { maxTier: 1 }).status === "solved";
+  function solvesByTier1(grid: MagicSquareGrid) {
+    return readMagicSquare(size, grid, { maxTier: 1 }).status === "solved";
+  }
   if (!solvesByTier1(givens)) {
     return false;
   }
@@ -225,8 +226,9 @@ export function analyzeMagicSquareDifficulty(
         yield {
           id,
           features: measureMagicSquareReading(size, givens, options),
-          measureVirtual: () =>
-            measureMagicSquareVirtualReading(size, givens, options),
+          measureVirtual() {
+            return measureMagicSquareVirtualReading(size, givens, options);
+          },
         };
       }
     },

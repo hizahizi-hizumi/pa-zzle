@@ -256,10 +256,11 @@ export function MagicSquareBoard({
   const bands = getMagicSquareRegionBands(size, region);
   const units = getMagicSquareFrameUnits(size, region);
   const spotlighting = spotlightLines.length > 0;
-  const isSpotlit = (line: MagicSquareLine) =>
-    spotlightLines.some((spotlightLine) =>
+  function isSpotlit(line: MagicSquareLine) {
+    return spotlightLines.some((spotlightLine) =>
       isSameMagicSquareLine(spotlightLine, line),
     );
+  }
   // 覆いの下に列の薄い色が残ると、暗い覆いと混ざって濁り、どの列を抜いたのか読みにくくなる。
   const selectedLines = (
     selectedCellIndex === null
