@@ -512,6 +512,17 @@ describe("TouchableExample", () => {
       expect([before, readHintTarget()]).toEqual(["D に 8", "8 の札の場所"]);
     });
 
+    test("札の入った D の手がかりは枠だけにし、札の数字に指をかけないこと", () => {
+      const hint = getLetter("D に 8").querySelector(
+        "[data-how-to-play-press-hint]",
+      );
+
+      expect([
+        hint !== null,
+        hint?.querySelector("[data-how-to-play-press-hint-pointer]") ?? null,
+      ]).toEqual([true, null]);
+    });
+
     test("D を押してから空いた場所を押すと、札が並びへ戻ること", () => {
       fireEvent.click(getLetter("D に 8"));
       fireEvent.click(
