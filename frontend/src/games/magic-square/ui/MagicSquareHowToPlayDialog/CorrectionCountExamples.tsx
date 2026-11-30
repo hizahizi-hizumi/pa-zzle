@@ -1,7 +1,7 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
 import {
   getMagicSquareFrameUnits,
-  MAGIC_SQUARE_SUM_BAND_RATIO,
+  getMagicSquareSumBandRatio,
 } from "@/games/magic-square/ui/board/board-layout";
 import {
   ExampleBoard,
@@ -76,7 +76,7 @@ export function CorrectionCountExamples({
           />
         </span>
       )}
-      arrowCenterFromFrameBottom={`calc(${cell} * ${MAGIC_SQUARE_SUM_BAND_RATIO + 0.5})`}
+      arrowCenterFromFrameBottom={`calc(${cell} * ${getMagicSquareSumBandRatio(MAGIC_SQUARE_EXAMPLE_SIZE) + 0.5})`}
       figures={examples.map(({ figure, flow }) => ({
         frames: figure.frames.map((session) => ({
           session,
