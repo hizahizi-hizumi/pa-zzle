@@ -6,7 +6,8 @@
   うまく場合分け（P2e）、片っ端から試す（P2）、読んだ後で当てる（P3c）、当てずっぽう（P3b）。
 - 時間: 考える時間（基準の読み手を k 倍）＋操作の時間（押す1回 0.75秒、運ぶ・戻す1回 1.5秒）。
   当てずっぽうは考えずに式を見る 20秒だけ。
-- 採点案: 今の score.ts（速さだけ）、新しい基準時間の速さだけ、D-14 の正確さ（許す数を場合分けで変える／変えない）。
+- 採点案: 前の基準時間の速さだけ（式を見る20秒・文字1つあたり15秒・式の文字1つあたり1秒）、新しい基準時間の速さだけ、
+  D-14 の正確さ（許す数を場合分けで変える／変えない）。
 
 使い方: python3 -I fukumenzan_score_compare.py <problem-pool.json> <レベルごとの問題数>
 結果は標準出力の Markdown。
@@ -135,7 +136,7 @@ def strategies(f, k):
 def plan_a(f, t, wrong):  # 速さだけ（基準時間は新しい式）
     return speed(100, t, base_new(f))
 
-def plan_a_old(f, t, wrong):  # 今の score.ts
+def plan_a_old(f, t, wrong):  # 前の基準時間
     return speed(100, t, base_old(f))
 
 def make_plan_b(acc_max, allow_base, allow_per_split, per_wrong):
@@ -146,7 +147,7 @@ def make_plan_b(acc_max, allow_base, allow_per_split, per_wrong):
     return plan
 
 plans = {
-    "A0 今（速さだけ・今の基準時間）": plan_a_old,
+    "A0 速さだけ（前の基準時間）": plan_a_old,
     "A 速さだけ（新しい基準時間）": plan_a,
     "B D-14（正確さ10: 許す数 2＋2×場合分け、超えた1つごとに1点）": make_plan_b(10, 2, 2, 1),
     "B' 許す数をレベルで変えない（正確さ10: 許す数 2、超えた1つごとに2点）": make_plan_b(10, 2, 0, 2),
@@ -169,10 +170,19 @@ for k in (1.0, 1.3):
                     if s in o: xs.append(plan(f, *o[s]))
                 row.append(f"{st.median(xs):g} [{sorted(xs)[len(xs)//10]:g}]" if xs else "-")
             print(f"| {s} | " + " | ".join(row) + " |")
+print("\n## 解と違う数字（中央値）")
+print("| 解き方 | L1 | L2 | L3 | L4 | L5 |")
+print("|---|---|---|---|---|---|")
+for s_name, key in (("うまく場合分け", "p2e"), ("片っ端から試す", "p2"), ("読んだ後で当てる", "p3c"), ("当てずっぽう", "p3b")):
+    row = []
+    for L in range(1, 6):
+        xs = [f[key]["wrong"] for f in facts if f["level"] == L and f[key]]
+        row.append(f"{st.median(xs):g}" if xs else "-")
+    print(f"| {s_name} | " + " | ".join(row) + " |")
 print("\n## 基準時間（秒、中央値）")
 for L in range(1, 6):
     r = [f for f in facts if f["level"] == L]
-    print(L, "今", st.median(base_old(f) for f in r), "新", st.median(base_new(f) for f in r))
+    print(L, "前", st.median(base_old(f) for f in r), "新", st.median(base_new(f) for f in r))
 
 # 1回の場合分けを盤面でしたときの評価段階
 p2 = [f["p2"] for f in facts if f["level"] >= 4 and f["p2"]["trials"] > 0]
