@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import { GamePictogram } from "@/components/GamePictogram";
+import { HowToPlayTabContent } from "@/components/HowToPlayOverlay/HowToPlayTabContent";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 import { HowToPlayTutorialButton } from "@/components/HowToPlayTutorialButton";
 import {
@@ -16,7 +17,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 /** 遊び方の見出しにする、ゲームの名前とピクトグラム。 */
@@ -69,9 +70,6 @@ function isHowToPlayTab(value: string): value is HowToPlayTab {
 const hiddenPaneMaxLgClassName =
   "max-lg:invisible max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:h-0 max-lg:overflow-hidden";
 
-const tabContentClassName =
-  "@container isolate data-[state=inactive]:invisible data-[state=inactive]:absolute data-[state=inactive]:inset-x-0 data-[state=inactive]:top-0 data-[state=inactive]:h-0 data-[state=inactive]:overflow-hidden px-4 pt-6 pb-12 lg:col-start-2 lg:row-start-2 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto lg:px-0 lg:pt-8 lg:[clip-path:inset(0)]";
-
 /**
  * 遊び方の全画面の層。チュートリアルと同じく、上の帯にピクトグラムと名前、閉じるを置く。
  * 帯の下に「ルール」「操作」「採点」のタブを置き、タブを切り替えても帯とタブは動かさず、中身だけを送る。
@@ -79,6 +77,7 @@ const tabContentClassName =
  * 広い画面では、何をするパズルかとゴールの盤面を左の列に留め、右の列（読みやすい幅に絞る）でタブを読む。
  * 狭い画面では1列にし、それらをルールのタブの先頭に置く。どちらの画面でも1つだけ描き、置き場所を格子で替える。
  * 狭い画面では、タブの列を上に留めたまま中身全体を1つの領域で送り、タブを替えたら先頭から見せる。
+ * 広い画面では、右の列のタブの中身だけを送り、下に続きがある間は下端を薄める。
  * チュートリアルのあるゲームでは、帯ではなくゴールの盤面の下に、チュートリアルを始めるボタンを置く。
  * 1列のときは、盤面とボタンの列を本文の幅いっぱいにして盤面を中央に置き、ボタンを本文の幅いっぱいにする。
  * 2列のときは、列を盤面の幅にして、ボタンを盤面と同じ幅にする。
@@ -239,28 +238,16 @@ export function HowToPlayOverlay({
                 >
                   {purpose}
                 </div>
-                <TabsContent
-                  value="rules"
-                  forceMount
-                  className={tabContentClassName}
-                >
+                <HowToPlayTabContent value="rules">
                   <div className="space-y-12">{rules}</div>
-                </TabsContent>
+                </HowToPlayTabContent>
                 {/* 操作と採点は見出しを付けたまとまりで並べるので、まとまりどうしの間を、まとまりの中の項目の間より大きく空ける。 */}
-                <TabsContent
-                  value="operations"
-                  forceMount
-                  className={tabContentClassName}
-                >
+                <HowToPlayTabContent value="operations">
                   <div className="space-y-16">{operations}</div>
-                </TabsContent>
-                <TabsContent
-                  value="scoring"
-                  forceMount
-                  className={tabContentClassName}
-                >
+                </HowToPlayTabContent>
+                <HowToPlayTabContent value="scoring">
                   <div className="space-y-16">{scoring}</div>
-                </TabsContent>
+                </HowToPlayTabContent>
               </div>
             </Tabs>
           </div>
