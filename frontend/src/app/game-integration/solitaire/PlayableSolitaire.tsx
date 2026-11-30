@@ -55,6 +55,7 @@ export function PlayableSolitaire({
         selectedSource={play.selectedSource}
         operation={play.operation}
         isStuck={play.isStuck}
+        becameStuckByLastMove={play.becameStuckByLastMove}
         onSelectPile={play.selectPile}
         canUndo={play.canUndo}
         onUndo={play.undo}

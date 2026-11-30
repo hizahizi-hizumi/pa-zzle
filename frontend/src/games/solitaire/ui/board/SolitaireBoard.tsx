@@ -1,4 +1,3 @@
-import { RotateCcw } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { useTouchTap } from "@/components/touch-tap";
@@ -29,6 +28,7 @@ import {
 import { SolitaireCardBack } from "@/games/solitaire/ui/board/SolitaireCardBack";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
 import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireEmptySlot";
+import { SolitaireStockRecycleMark } from "@/games/solitaire/ui/board/SolitaireStockRecycleMark";
 import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
 import {
   getSolitaireColumnSelectionFrame,
@@ -58,6 +58,8 @@ type SolitaireBoardProps = {
   operation: SolitaireOperation | null;
   interactionDisabled: boolean;
   onSelectPile: (pile: SolitairePile) => void;
+  /** 札が動き始めたら `true`、動き終えたら `false` で知らせる。 */
+  onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
   /** 渡すと、盤面の大きさを測らず、その山だけをその大きさの札で描く。渡さなければ、プレイ画面と同じく測った大きさに全部の山を収める。 */
   fixedSize?: SolitaireFixedBoardSize;
@@ -135,6 +137,7 @@ export function SolitaireBoard({
   operation,
   interactionDisabled,
   onSelectPile,
+  onCardMotionActivityChange,
   onClearAnimationComplete,
   fixedSize,
   renderOverlay,
@@ -169,6 +172,7 @@ export function SolitaireBoard({
     getCardElement: (key) => cardElements.current.get(key),
     getPileElement: (pile) => pileRefs.current.get(getPileKey(pile)),
     getSelectionFrameElement: () => selectionFrameRef.current ?? undefined,
+    onCardMotionActivityChange,
     onClearAnimationComplete,
   });
 
@@ -244,12 +248,7 @@ export function SolitaireBoard({
             ) : (
               <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)}>
                 {state.waste.length > 0 ? (
-                  <RotateCcw
-                    style={{
-                      width: cardWidth * 0.45,
-                      height: cardWidth * 0.45,
-                    }}
-                  />
+                  <SolitaireStockRecycleMark size={cardWidth * 0.6} />
                 ) : null}
               </SolitaireEmptySlot>
             )}

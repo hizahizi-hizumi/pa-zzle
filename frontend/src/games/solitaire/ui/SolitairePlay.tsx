@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -19,6 +21,7 @@ import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResu
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
+import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 
@@ -33,6 +36,7 @@ type SolitairePlayProps = GamePlayScreenProps<
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
     isStuck: boolean;
+    becameStuckByLastMove: boolean;
     onSelectPile: (pile: SolitairePile) => void;
   };
 
@@ -47,6 +51,7 @@ export function SolitairePlay({
   selectedSource,
   operation,
   isStuck,
+  becameStuckByLastMove,
   onSelectPile,
   canUndo,
   onUndo,
@@ -62,7 +67,10 @@ export function SolitairePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: SolitairePlayProps) {
+  const [cardsMoving, setCardsMoving] = useState(false);
   useSolitaireSoundEffects(operation, progress, selectedSource);
+  // 知らせ始める手では、札が置き先に着いてから知らせる。知らせた後の手では知らせを出したままにする。
+  const showStuckNotice = isStuck && !(cardsMoving && becameStuckByLastMove);
   return (
     <GamePlayFrame
       progress={progress}
@@ -75,6 +83,8 @@ export function SolitairePlay({
           type: "count",
           label: SOLITAIRE_RETRACTED_MOVE_LABEL,
           count: retractedMoveCount,
+          // 盤面を戻すと戻していない手がまとめて加わり、100手に届くので、3桁の幅を取っておく。
+          reservedDigits: 3,
         },
       ]}
       canRestart={canRestart}
@@ -109,15 +119,14 @@ export function SolitairePlay({
           operation={operation}
           interactionDisabled={progress !== "playing"}
           onSelectPile={onSelectPile}
+          onCardMotionActivityChange={setCardsMoving}
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      {/* 待ったの丸は知らせの有無に関わらず帯の中央に置き、知らせはその左に出す。 */}
-      <footer className="grid h-16 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 pb-2">
-        <div className="flex justify-end">
-          {isStuck && <SolitaireStuckNotice />}
-        </div>
-        <UndoButton disabled={!canUndo} onUndo={onUndo} />
+      <footer className="shrink-0 px-2 pb-2">
+        <SolitaireUndoBar notice={showStuckNotice && <SolitaireStuckNotice />}>
+          <UndoButton disabled={!canUndo} onUndo={onUndo} />
+        </SolitaireUndoBar>
       </footer>
     </GamePlayFrame>
   );

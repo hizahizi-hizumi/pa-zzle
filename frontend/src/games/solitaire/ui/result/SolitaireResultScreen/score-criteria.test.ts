@@ -14,7 +14,7 @@ const result = createSolitaireResult(
 );
 
 describe("getSolitaireScoreCriteria", () => {
-  test("安定性は取り消した手1手ごとの減点で、速さは配り方の基準時間からの直線で説明すること", () => {
+  test("安定性は取り消した手1手ごとの減点で、速さは配り方の基準時間からの直線と基準時間の決まり方で説明すること", () => {
     const criteria = getSolitaireScoreCriteria(result);
 
     expect(criteria).toEqual([
@@ -26,7 +26,7 @@ describe("getSolitaireScoreCriteria", () => {
       {
         label: "速さ",
         description:
-          "基準時間04:27以内で40点、13:21以上で0点、その間は時間に応じて減らす。",
+          "基準時間04:27以内で40点、13:21以上で0点、その間は時間に応じて減らす。基準時間は、どの配り方にも要る組札への52手と山札の24枚に、この配り方で組札へ運ぶほかに打つ手の多さを足して決まる。",
       },
     ]);
   });
