@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   appendFileSync,
   existsSync,
@@ -64,7 +65,8 @@ import { countShuttleParkingStates } from "@/games/shuttle-parking/puzzle/cleara
 function formatUsage(): string {
   return `Usage: bun run generate:shuttle-parking-pool -- [options]
 
-生成条件（駐車場の大きさ × 出口の辺）の4組ごとに候補を番号順に作って分析し、結果を候補ごとに保存する（--cache）。
+生成条件（駐車場の大きさ × 出口の辺）の組ごとに候補を番号順に作って分析し、結果を候補ごとに保存する（--cache）。
+保存のファイル名には生成器の版・判定モデルの版・生成器のコードの指紋を含め、生成条件を変えたら別の保存から作り直す。
 保存した候補から、各組の中では候補番号の順に、分類され、どう出しても必ず勝つ問題でなく、見た目のキー・解き味のキーが
 採った問題と重ならず、同じレベルの採った問題と（回転・反転して）車を7台以上共有しない問題を採る。各レベルでは組を巡回して並べる。
 採る問題は保存の順やワーカー数に依存しない。止めても、同じ --cache で流し直せば続きから作る。
@@ -243,8 +245,31 @@ function readPositiveInteger(name: string, fallback: number): number {
   return parsed;
 }
 
+/**
+ * 保存した分析結果を見分ける名前。生成器の版・判定モデルの版と、生成器のコード（生成条件の定数と作り方）の指紋を含め、
+ * 条件を変えて流し直したときに、前の条件の候補を使わない。
+ */
+const cacheKey = [
+  `g${SHUTTLE_PARKING_GENERATOR_VERSION}`,
+  `m${SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION}`,
+  createHash("sha256")
+    .update(
+      readFileSync(
+        new URL(
+          "../src/games/shuttle-parking/problem/generator.ts",
+          import.meta.url,
+        ),
+      ),
+    )
+    .digest("hex")
+    .slice(0, 12),
+].join("-");
+
 function cacheFile(directory: string, comboIndex: number): string {
-  return path.join(directory, `${comboLabel(combos[comboIndex]!)}.jsonl`);
+  return path.join(
+    directory,
+    `${cacheKey}-${comboLabel(combos[comboIndex]!)}.jsonl`,
+  );
 }
 
 function readCache(
