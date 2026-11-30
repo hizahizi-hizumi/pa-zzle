@@ -284,11 +284,13 @@ const pairUndoMedian = (problem: PoolProblem) =>
 
 const representativeKeys = [
   (problem: PoolProblem) => problem.emptyCount,
+  (problem: PoolProblem) => problem.reading.entryCellCount,
   (problem: PoolProblem) => problem.reading.firstSweeps,
   (problem: PoolProblem) => problem.reading.tier2SweepsMax,
   (problem: PoolProblem) => problem.reading.tier3PlaceCount,
   (problem: PoolProblem) => problem.reading.stuckPlaceCount,
   (problem: PoolProblem) => problem.reading.reworkedPlaceCount,
+  pairUndoMedian,
 ];
 
 /** 特徴ごとの中央値からの離れ（10〜90 パーセンタイルの幅で割る）の和が最も小さい問題。 */
