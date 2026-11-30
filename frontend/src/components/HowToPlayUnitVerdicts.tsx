@@ -4,6 +4,7 @@ import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
 import type { HowToPlayVerdictLabels } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { cn } from "@/lib/utils";
 
 /**
  * 1つの単位（ボトル・列など）の真下に付ける答え。
@@ -31,6 +32,13 @@ type HowToPlayUnitVerdictsProps = {
   /** 並びの幅（CSS の長さ）と単位の間（CSS の長さ）。例の盤面の単位の並びにそろえる。 */
   width: string;
   columnGap: string;
+  /**
+   * 3つの段の強さ。
+   * - `even`: 記号・わけ・凡例を同じ強さで並べる。
+   * - `marks`: 記号を主にし、わけと凡例を一段小さく淡く添える。単位が狭くわけが隣のわけと近づく盤面や、記号の段と盤面の間が
+   *   空く盤面で、どの単位の答えかを記号で先に読ませる。
+   */
+  emphasis?: "even" | "marks";
 };
 
 /**
@@ -49,7 +57,10 @@ export function HowToPlayUnitVerdicts({
   getUnitName,
   width,
   columnGap,
+  emphasis = "even",
 }: HowToPlayUnitVerdictsProps) {
+  const supportingClassName =
+    emphasis === "marks" ? "text-meta text-muted-foreground" : undefined;
   const columns: CSSProperties = {
     width,
     gridTemplateColumns: `repeat(${answers.length}, minmax(0, 1fr))`,
@@ -88,7 +99,12 @@ export function HowToPlayUnitVerdicts({
             )}
             {/* 言葉は単位の幅より長いことがあるので、列の幅を変えずに、列の中央から左右へはみ出して置く。 */}
             <span className="relative w-full">
-              <span className="absolute top-0 left-1/2 flex -translate-x-1/2 whitespace-nowrap">
+              <span
+                className={cn(
+                  "absolute top-0 left-1/2 flex -translate-x-1/2 whitespace-nowrap",
+                  supportingClassName,
+                )}
+              >
                 <HowToPlayCaptionLayers
                   layers={[
                     ...reasons.map((reason) => ({
@@ -124,7 +140,12 @@ export function HowToPlayUnitVerdicts({
         aria-hidden="true"
         className="relative col-span-full row-start-2 h-lh"
       >
-        <span className="absolute top-0 left-1/2 flex -translate-x-1/2 whitespace-nowrap">
+        <span
+          className={cn(
+            "absolute top-0 left-1/2 flex -translate-x-1/2 whitespace-nowrap",
+            supportingClassName,
+          )}
+        >
           <HowToPlayMarkLegend labels={legendLabels} shownMarks={shownMarks} />
         </span>
       </span>
