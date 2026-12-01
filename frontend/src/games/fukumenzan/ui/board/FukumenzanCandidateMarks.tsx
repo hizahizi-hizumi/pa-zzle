@@ -13,48 +13,51 @@ type FukumenzanCandidateMarksProps = {
 const CANDIDATES_PER_ROW = 5;
 
 /**
- * 文字のマスに鉛筆で書いた候補。書いた数字を小さい順に詰めて並べ、5つを超えたら2段に分ける。
- * 文字の位置と大きさは変えず、マスの内側に薄く敷いた地の上に書いて文字を淡く沈め、隣のマスの候補と続けて読めないよう、
- * マスごとの地のまとまりで区切る。字の大きさは候補の数によらずそろえる。
+ * 文字のマスに鉛筆で書いた候補。文字の下に空けた帯に、書いた数字を小さい順に詰めて並べ、5つを超えたら2段に分ける。
+ * 候補のあるマスにだけ淡い地を敷き、どの文字の候補かをマスごとのまとまりで示す。文字は地の上に通常の濃さのまま書き、
+ * 候補より強く読めるようにする。2段のときは字を少し小さくして帯に収める。
  */
 export function FukumenzanCandidateMarks({
   candidates,
   usedDigits,
 }: FukumenzanCandidateMarksProps) {
-  const firstRowLength =
-    candidates.length > CANDIDATES_PER_ROW
-      ? Math.ceil(candidates.length / 2)
-      : candidates.length;
+  const twoRows = candidates.length > CANDIDATES_PER_ROW;
+  const firstRowLength = twoRows
+    ? Math.ceil(candidates.length / 2)
+    : candidates.length;
   const rows = [
     candidates.slice(0, firstRowLength),
     candidates.slice(firstRowLength),
   ].filter((row) => row.length > 0);
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-[5%] flex flex-col items-center justify-center rounded-[16%]",
-        fukumenzanToneClassNames.candidateFill,
-      )}
-    >
-      {rows.map((row) => (
-        <span key={row.join()} className="flex justify-center">
-          {row.map((digit) => (
-            <span
-              key={digit}
-              data-fukumenzan-candidate={digit}
-              className={cn(
-                "font-sans font-medium tabular-nums leading-[1.05] [font-size:30cqh]",
-                fukumenzanToneClassNames.candidate,
-                usedDigits.includes(digit) &&
-                  "line-through opacity-45 [text-decoration-thickness:0.1em]",
-              )}
-            >
-              {digit}
-            </span>
-          ))}
-        </span>
-      ))}
+    <span aria-hidden="true" className="pointer-events-none">
+      <span
+        className={cn(
+          "absolute inset-[4%] rounded-[16%]",
+          fukumenzanToneClassNames.candidateFill,
+        )}
+      />
+      <span className="absolute inset-x-[5%] bottom-[5%] flex h-[42%] flex-col items-center justify-center">
+        {rows.map((row) => (
+          <span key={row.join()} className="flex justify-center">
+            {row.map((digit) => (
+              <span
+                key={digit}
+                data-fukumenzan-candidate={digit}
+                className={cn(
+                  "font-sans font-medium tabular-nums leading-none",
+                  twoRows ? "[font-size:24cqh]" : "[font-size:30cqh]",
+                  fukumenzanToneClassNames.candidate,
+                  usedDigits.includes(digit) &&
+                    "line-through opacity-45 [text-decoration-thickness:0.1em]",
+                )}
+              >
+                {digit}
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

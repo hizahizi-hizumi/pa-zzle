@@ -50,7 +50,8 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 700;
 /**
  * 筆算の形の式。足す数を右をそろえて上から並べ、最後の足す数の左に + を書き、線を引いて答えを書く。
  * 文字のマスは、空なら文字を、札を入れたら札の面だけを描く。同じ文字のマスは全部同じ札になる。
- * 空の文字に候補を書いていれば、その文字の全部のマスに候補を書き、選んでいないときもメモを残す。
+ * 空の文字は、候補の有無によらず、マスの上寄りの同じ位置と大きさで文字を書く。候補を書いていれば、その文字の全部のマスの
+ * 下の帯に候補を書き、選んでいないときもメモを残す。
  * 選んでいる文字と、運んでいる札の下にある文字は、その文字の全部のマスを輪郭で示す。
  * 先頭の0は先頭のマスの札を赤く、計算違いの桁は答えのマスの下に赤い線を引く。
  */
@@ -181,7 +182,8 @@ export function FukumenzanEquationBoard({
         {placed === null ? (
           <span
             className={cn(
-              "font-sans font-semibold leading-none [font-size:58cqh]",
+              // 候補の有無によらず、文字はマスの上寄りの同じ位置と大きさで書き、下に候補を書く帯を空けておく。
+              "absolute inset-x-0 top-[4%] z-[1] flex h-[50%] items-center justify-center font-sans font-semibold leading-none [font-size:42cqh]",
               fukumenzanToneClassNames.ink,
             )}
           >
@@ -244,8 +246,9 @@ export function FukumenzanEquationBoard({
       {addends.flatMap((addend, row) => renderWord(addend, row, false))}
       <span
         aria-hidden="true"
+        // + は、空の文字と同じくマスの上寄りに書き、文字の行にそろえる。
         className={cn(
-          "flex items-center justify-center font-sans font-semibold leading-none text-[calc(var(--fukumenzan-tile)*0.6)]",
+          "flex items-start justify-center font-sans font-semibold leading-none text-[calc(var(--fukumenzan-tile)*0.6)]",
           fukumenzanToneClassNames.ink,
         )}
         style={{ gridRow: addends.length, gridColumn: 1 }}
