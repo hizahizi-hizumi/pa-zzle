@@ -3,6 +3,8 @@ import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { BridgesHowToPlayDialog } from "@/games/bridges/ui/BridgesHowToPlayDialog";
 import { BridgesTutorial } from "@/games/bridges/ui/BridgesTutorial";
+import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
+import { FukumenzanTutorial } from "@/games/fukumenzan/ui/FukumenzanTutorial";
 import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog";
 import { HitofudePuzzleTutorial } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial";
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
@@ -33,6 +35,10 @@ type GuideComponents = {
 
 const guides: Record<string, GuideComponents> = {
   bridges: { HowToPlay: BridgesHowToPlayDialog, Tutorial: BridgesTutorial },
+  fukumenzan: {
+    HowToPlay: FukumenzanHowToPlayDialog,
+    Tutorial: FukumenzanTutorial,
+  },
   "hitofude-puzzle": {
     HowToPlay: HitofudePuzzleHowToPlayDialog,
     Tutorial: HitofudePuzzleTutorial,
