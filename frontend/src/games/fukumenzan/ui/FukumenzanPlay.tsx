@@ -122,7 +122,7 @@ export function FukumenzanPlay({
       ]}
       canRestart={canRestart}
       onRestart={onRestart}
-      // onReplay は渡さない。やり直しは待ったと盤面を戻すにし、点に入る事実を数え直すリセットはプレイ中に出さない。
+      // onReplay は渡さない。やり直しは待ったと盤面を戻すにし、一押しで経過時間を数え直せるリセットはプレイ中に出さない。
       onStartNewProblem={onStartNewProblem}
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
