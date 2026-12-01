@@ -343,7 +343,10 @@ describe("手を離した後", () => {
       kind: "candidates",
       letter: letterOf("A"),
       reasonPlaces: [1, 2],
-      message: { headline: "Aは4か9です\n百の位を見て決めます", detail: null },
+      message: {
+        headline: "Aに入るのは4か9です\n百の位を見てどちらかに決めます",
+        detail: null,
+      },
     });
   });
 
@@ -383,7 +386,7 @@ describe("手を離した後", () => {
     expect(progress.violated).toBe(true);
     expect(message).toEqual({
       headline: "百の位の足し算が合いません",
-      detail: "Eの札を入れ直します",
+      detail: "Eに別の札を入れます",
     });
   });
 
@@ -474,7 +477,7 @@ describe("手への応え", () => {
 
     expect(progress.violated).toBe(false);
     expect(message).toEqual({
-      headline: "5では千の位の足し算が合いません",
+      headline: "Mが5だと\n千の位の足し算が合いません",
       detail: "Mに別の札を入れます",
     });
   });
@@ -492,7 +495,7 @@ describe("手への応え", () => {
       progress.boardState,
     );
 
-    expect(message?.headline).toBe("9では十の位の足し算が合いません");
+    expect(message?.headline).toBe("Yが9だと\n十の位の足し算が合いません");
   });
 
   describe("候補を書く手順", () => {
@@ -522,7 +525,7 @@ describe("手への応え", () => {
       );
 
       expect(progress.stepIndex).toBe(stepIndex);
-      expect(message?.detail).toBe("Yに入りうる数字はあと1つです");
+      expect(message?.detail).toBe("Yに入るかもしれない数字はあと1つです");
     });
 
     test("入らない数字を書くと、入らないことと消し方を言い、書かせる候補だけになるまで進まないこと", () => {
@@ -545,7 +548,7 @@ describe("手への応え", () => {
       expect(progress.stepIndex).toBe(stepIndex);
       expect(message).toEqual({
         headline: "7はYに入りません",
-        detail: "同じ札をもう一度押すと消せます",
+        detail: "7の札をもう一度押すと\n書いた7を消せます",
       });
     });
 
@@ -600,6 +603,6 @@ describe("getFukumenzanTutorialCueTarget", () => {
     );
 
     expect(target).toEqual({ kind: "notes" });
-    expect(message?.detail).toBe("メモをオフにしてYに入れます");
+    expect(message?.detail).toBe("メモをオフにしてYに札を入れます");
   });
 });

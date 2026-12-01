@@ -387,6 +387,10 @@ function findCandidateReading(
   return null;
 }
 
+/** 桁の足し算のルール。示す手順の一言と、解き終えたときの振り返りで同じ文を使う。 */
+const sumRuleLabel =
+  "全ての桁で上の数字と繰り上がりを足すと\nその一の位が答えの数字になります";
+
 const T = letterOf("T");
 const U = letterOf("U");
 const M = letterOf("M");
@@ -402,8 +406,9 @@ const steps: readonly FukumenzanTutorialStep[] = [
     notesMode: false,
     introducedRuleId: "same",
     message: {
-      headline: "Tを押してから下の札の1を押します",
-      detail: "答えが1桁長いので\n左はしには繰り上がりの1が入ります",
+      headline: "Tを押してから下の1の札を押すと\n全てのTに1が入ります",
+      detail:
+        "答えは上の数より1桁長いので\n答えの左はしには繰り上がりの1が入ります",
     },
   },
   {
@@ -415,9 +420,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
     notesMode: false,
     introducedRuleId: "sum",
     message: {
-      headline:
-        "どの桁も上の数字と繰り上がりを足した\n一の位が答えの数字になります",
-      detail: "一の位のUに入る数字を入れます",
+      headline: sumRuleLabel,
+      detail: "一の位のUに札を入れます",
     },
   },
   {
@@ -429,8 +433,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
     notesMode: false,
     introducedRuleId: "different",
     message: {
-      headline: "札は1枚ずつなので\n違う文字には違う数字が入ります",
-      detail: "千の位のMに入る数字を入れます",
+      headline: "0〜9の札は1枚ずつしかないので\n違う文字には違う数字が入ります",
+      detail: "千の位のMに札を入れます",
     },
   },
   {
@@ -443,8 +447,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
     introducedRuleId: null,
     message: {
       headline:
-        "メモをオンにして文字と札を押すと\n入りうる数字を候補に書けます",
-      detail: "Yに入りうる数字を全部書きます",
+        "メモをオンにして文字と札を押すと\nその文字に入るかもしれない数字を小さく書けます",
+      detail: "千の位を見て\nYに入るかもしれない数字を全部書きます",
     },
   },
   {
@@ -456,8 +460,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
     notesMode: false,
     introducedRuleId: null,
     message: {
-      headline: "Yは8か9です\n十の位を見て決めます",
-      detail: "Yを押して札を入れます",
+      headline: "Yに入るのは8か9です\n十の位を見てどちらかに決めます",
+      detail: "Yを押して決めた数字の札を入れます",
     },
   },
 ];
@@ -592,8 +596,8 @@ function describeViolation(
       step !== null
         ? `${nameLetter(step.letter)}に別の札を入れます`
         : state.lastMove === null
-          ? "札を入れ直します"
-          : `${nameLetter(state.lastMove.letter)}の札を入れ直します`,
+          ? null
+          : `${nameLetter(state.lastMove.letter)}に別の札を入れます`,
   };
 }
 
@@ -617,7 +621,7 @@ export function describeFukumenzanTutorialMistake(
       ? null
       : {
           headline: `${wrong}は${letterText}に入りません`,
-          detail: "同じ札をもう一度押すと消せます",
+          detail: `${wrong}の札をもう一度押すと\n書いた${wrong}を消せます`,
         };
   }
   const digit = puzzleState.placedDigits[step.letter];
@@ -643,7 +647,7 @@ export function describeFukumenzanTutorialMistake(
     headline:
       place === undefined
         ? `${letterText}に${digit}は入りません`
-        : `${digit}では${namePlace(place)}の足し算が合いません`,
+        : `${letterText}が${digit}だと\n${namePlace(place)}の足し算が合いません`,
     detail: `${letterText}に別の札を入れます`,
   };
 }
@@ -666,7 +670,7 @@ export function describeFukumenzanTutorialStep(
       ? null
       : {
           ...step.message,
-          detail: `メモをオフにして${nameLetter(step.letter)}に入れます`,
+          detail: `メモをオフにして${nameLetter(step.letter)}に札を入れます`,
         };
   }
   if (!notesMode) {
@@ -679,7 +683,7 @@ export function describeFukumenzanTutorialStep(
     ? null
     : {
         ...step.message,
-        detail: `${nameLetter(step.letter)}に入りうる数字はあと${step.candidateDigits.length - written}つです`,
+        detail: `${nameLetter(step.letter)}に入るかもしれない数字はあと${step.candidateDigits.length - written}つです`,
       };
 }
 
@@ -738,8 +742,8 @@ export function findFukumenzanTutorialHint(
       kind: "wrong-digit",
       letter: wrongLetter,
       message: {
-        headline: `${nameLetter(wrongLetter)}に入れた札が違います`,
-        detail: "札を入れ直します",
+        headline: `${nameLetter(wrongLetter)}に入れた札は答えと違います`,
+        detail: `${nameLetter(wrongLetter)}に別の札を入れます`,
       },
     };
   }
@@ -753,7 +757,7 @@ export function findFukumenzanTutorialHint(
       letter: decided.letter,
       reasonPlaces: [decided.place],
       message: {
-        headline: `${namePlace(decided.place)}から${nameLetter(decided.letter)}が決まります`,
+        headline: `${namePlace(decided.place)}を見て${nameLetter(decided.letter)}を決めます`,
         detail: null,
       },
     };
@@ -767,7 +771,7 @@ export function findFukumenzanTutorialHint(
     letter: reading.letter,
     reasonPlaces: [reading.candidatePlace, reading.place],
     message: {
-      headline: `${nameLetter(reading.letter)}は${reading.candidates.join("か")}です\n${namePlace(reading.place)}を見て決めます`,
+      headline: `${nameLetter(reading.letter)}に入るのは${reading.candidates.join("か")}です\n${namePlace(reading.place)}を見て${reading.candidates.length === 2 ? "どちらか" : "どれか"}に決めます`,
       detail: null,
     },
   };
@@ -796,28 +800,25 @@ export const fukumenzanTutorial: Tutorial<
   FukumenzanTutorialAction
 > = {
   intro: {
-    purpose: "文字に0〜9の数字を入れて\n足し算を正しい式にするパズルです",
-    goalCaption: "同じ文字には同じ数字の札が入ります",
+    purpose: "文字に0〜9の数字を入れて\n正しい足し算の式にするパズルです",
+    goalCaption: "同じ文字には同じ数字が入ります",
   },
   rules: [
     { id: "same", label: "同じ文字には同じ数字が入ります" },
-    {
-      id: "sum",
-      label:
-        "どの桁も上の数字と繰り上がりを足した\n一の位が答えの数字になります",
-    },
+    { id: "sum", label: sumRuleLabel },
     { id: "different", label: "違う文字には違う数字が入ります" },
   ],
   steps,
-  freePlay: { headline: "残りの文字も埋めてみましょう", detail: null },
+  freePlay: { headline: "残りの文字にも札を入れてみましょう", detail: null },
   completion: {
     home: {
       headline: "完成です",
-      detail: "左はしの0などほかのルールは\n遊び方にあります",
+      detail: "数の左はしに0が入らないことなど\nほかのルールは遊び方にあります",
     },
     play: {
       headline: "完成です",
-      detail: "プレイ中の式と同じルールです\n左はしの0などは遊び方にあります",
+      detail:
+        "遊んでいた問題と同じルールです\n数の左はしに0が入らないことなどは遊び方にあります",
     },
   },
   start: () =>
