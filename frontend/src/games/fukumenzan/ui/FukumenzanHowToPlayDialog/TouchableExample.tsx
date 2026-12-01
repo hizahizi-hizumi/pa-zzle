@@ -102,8 +102,13 @@ const placedLetterHint = (
   <HowToPlayPressHint frame="outside" outline="rounded" pointer="none" />
 );
 
-/** メモの切り替えの手がかり。枠はボタンの内側に引き、指はアイコンと名前を避けて角に置く。 */
-const notesHint = <HowToPlayPressHint frame="inside" pointer="inside-corner" />;
+/**
+ * メモの切り替えの手がかり。オンの姿もボタンの縁を点線で囲むので、枠はボタンの外に引いてオンの姿と紛れないようにする。
+ * 指はアイコンと名前を避けて角に置く。
+ */
+const notesHint = (
+  <HowToPlayPressHint frame="outside" pointer="inside-corner" />
+);
 
 /** 札の手がかり。枠は札の内側に引き、札の縁取りにかけない。 */
 function renderCardHint(pointer: HowToPlayPressHintPointer) {
