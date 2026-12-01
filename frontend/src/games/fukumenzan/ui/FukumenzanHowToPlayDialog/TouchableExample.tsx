@@ -16,7 +16,7 @@ import { PlayActionButton } from "@/components/PlayActionButton";
 import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   type FukumenzanOperation,
-  getFukumenzanCrossOperationType,
+  getFukumenzanCandidateOperationType,
 } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   type FukumenzanEquation,
@@ -34,7 +34,7 @@ import type {
 import {
   placeFukumenzanDigit,
   returnFukumenzanDigit,
-  toggleFukumenzanCross,
+  toggleFukumenzanCandidate,
 } from "@/games/fukumenzan/puzzle/transitions";
 import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow";
 import { FukumenzanDraggedCard } from "@/games/fukumenzan/ui/board/FukumenzanDraggedCard";
@@ -111,21 +111,13 @@ function renderCardHint(pointer: HowToPlayPressHintPointer) {
 }
 
 /**
- * 札の手がかりの指。空いた場所は中央に置く。× を描いた札は、角へ伸びる × の線を避けて下の縁に置く。
- * ほかの札は、札いっぱいの数字に触れないよう、角に半分を外へ出して置く。
+ * 札の手がかりの指。空いた場所は中央に置く。ほかの札は、札いっぱいの数字に触れないよう、角に半分を外へ出して置く。
  */
 function getCardHintPointer(
   puzzleState: FukumenzanPuzzleState,
-  selection: FukumenzanSelection,
   digit: FukumenzanDigit,
 ): HowToPlayPressHintPointer {
-  if (puzzleState.placedDigits.includes(digit)) {
-    return "center";
-  }
-  return selection?.kind === "letter" &&
-    puzzleState.crossedDigits[selection.letter]?.includes(digit)
-    ? "bottom-edge"
-    : "outside-corner";
+  return puzzleState.placedDigits.includes(digit) ? "center" : "outside-corner";
 }
 
 /** 例の下の言葉。判定のある例は判定とわけを、判定の無い例は打ち終えた手で起きたことを出す。 */
@@ -174,8 +166,8 @@ type TouchableExampleProps = {
 
 /**
  * 触れる例。本番の式と札の列の部品と本番の入力で、札と文字をどちらの順で押しても札が入り、札を運んでも入る。
- * 札の入った文字を押してから別の文字を押すと札が移り、空いた場所を押すと札が列へ戻る。メモの切り替えを置いた例では、
- * オンの間に文字と札を押すと × を付け外しする。札の列は、例の手に要る札と戻りうる札だけを見せる。
+ * 札の入った文字から別の文字へ運ぶと札が移り、札の入った文字を押してから空いた場所を押すと札が列へ戻る。メモの切り替えを
+ * 置いた例では、オンの間に文字と札を押すと候補を書くか消す。札の列は、例の手に要る札と戻りうる札だけを見せる。
  * 先頭の0と計算違いの知らせは本番と同じ関数で出し直す。足し算が成り立つと本番のクリア演出を返し、それからは受け付けない。
  * 押す所の手がかりは、触る前の姿から例の手を順に打っていく途中でだけ付ける。判定の無い例は、打ち終えた手で起きたことか、
  * 今の盤面の桁の足し算を下に出す。
@@ -231,9 +223,13 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     onReturnDigit(letter: number) {
       apply(returnFukumenzanDigit(puzzleStateRef.current, letter), "returned");
     },
-    onToggleCross(letter: number, digit: FukumenzanDigit) {
-      const next = toggleFukumenzanCross(puzzleStateRef.current, letter, digit);
-      apply(next, getFukumenzanCrossOperationType(next, letter, digit));
+    onToggleCandidate(letter: number, digit: FukumenzanDigit) {
+      const next = toggleFukumenzanCandidate(
+        puzzleStateRef.current,
+        letter,
+        digit,
+      );
+      apply(next, getFukumenzanCandidateOperationType(next, letter, digit));
     },
     dropScopeRef: scopeRef,
   });
@@ -338,6 +334,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               selection={input.selection}
               drag={input.drag}
               interactionDisabled={solved}
+              notesMode={notesMode}
               getCardHandlers={input.getCardHandlers}
               getEmptySlotHandlers={input.getEmptySlotHandlers}
               hint={
@@ -345,11 +342,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
                   ? {
                       digit: hint.digit,
                       content: renderCardHint(
-                        getCardHintPointer(
-                          puzzleState,
-                          input.selection,
-                          hint.digit,
-                        ),
+                        getCardHintPointer(puzzleState, hint.digit),
                       ),
                     }
                   : null

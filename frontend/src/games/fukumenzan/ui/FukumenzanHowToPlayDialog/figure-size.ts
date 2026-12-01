@@ -37,10 +37,7 @@ export const exampleFigureClassName = `grid justify-items-center gap-3 ${unitCla
 
 export const exampleFigureStyle = unitStyle;
 
-/**
- * × の数の図の根。右上の丸の小さな数と、× を付けた札の数字を読めるよう、面が広ければマスを本番の大きさに近い 4.5rem にする。
- * 4.5rem は、0〜9 の札を本番の広い画面と同じく1段に並べても、面の内側に収まる大きさ。
- */
+/** 候補の図の根。マスに書いた小さな候補を読めるよう、面が広ければマスを本番の大きさに近い 4.5rem にする。 */
 export const candidateFigureStyle = {
   ...unitStyle,
   "--fukumenzan-example-wide-unit": "4.5rem",

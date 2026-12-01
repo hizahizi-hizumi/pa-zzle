@@ -44,7 +44,7 @@ function createState(
   const letters = listFukumenzanLetters(equation);
   return {
     placedDigits: letters.map((letter) => assignment.get(letter) ?? null),
-    crossedDigits: letters.map(() => []),
+    candidateDigits: letters.map(() => []),
   };
 }
 

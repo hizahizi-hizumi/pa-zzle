@@ -2,10 +2,10 @@ import { createFukumenzanPlayAttemptProgress } from "@/games/fukumenzan/play-att
 import {
   createFukumenzanSession,
   placeFukumenzanSessionDigit,
-  toggleFukumenzanSessionCross,
+  toggleFukumenzanSessionCandidate,
 } from "@/games/fukumenzan/session/session";
 
-const placed = toggleFukumenzanSessionCross(
+const placed = toggleFukumenzanSessionCandidate(
   placeFukumenzanSessionDigit(
     placeFukumenzanSessionDigit(
       createFukumenzanSession(
@@ -36,6 +36,6 @@ test("離れた時点までの実測値と、札を入れていた文字と式�
     restartCount: 1,
     placeCount: 2,
     returnCount: 2,
-    crossToggleCount: 1,
+    noteToggleCount: 1,
   });
 });

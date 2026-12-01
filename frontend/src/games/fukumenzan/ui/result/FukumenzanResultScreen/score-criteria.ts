@@ -30,7 +30,7 @@ export function getFukumenzanScoreCriteria(
         rule: result.speedRule,
         notes: [
           describeBaseTime(result.workload),
-          `${formatOperationName("undo")}・${formatOperationName("restart")}・札の入れ直し・×の付け外しでは減点しない。`,
+          `${formatOperationName("undo")}・${formatOperationName("restart")}・札の入れ直し・候補の書き消しでは減点しない。`,
         ],
       }),
     ),

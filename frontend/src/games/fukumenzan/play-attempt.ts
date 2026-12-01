@@ -19,6 +19,6 @@ export function createFukumenzanPlayAttemptProgress(
     restartCount: session.restartCount,
     placeCount: session.placeCount,
     returnCount: session.returnCount,
-    crossToggleCount: session.crossToggleCount,
+    noteToggleCount: session.noteToggleCount,
   } satisfies PlayAttemptProgress;
 }

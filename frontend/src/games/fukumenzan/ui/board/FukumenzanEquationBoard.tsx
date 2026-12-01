@@ -8,10 +8,8 @@ import {
 
 import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
-import {
-  type FukumenzanPuzzleState,
-  fukumenzanDigits,
-} from "@/games/fukumenzan/puzzle/state";
+import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
+import { FukumenzanCandidateMarks } from "@/games/fukumenzan/ui/board/FukumenzanCandidateMarks";
 import { FukumenzanCardFace } from "@/games/fukumenzan/ui/board/FukumenzanCardFace";
 import {
   type FukumenzanCardDrag,
@@ -52,7 +50,7 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 700;
 /**
  * 筆算の形の式。足す数を右をそろえて上から並べ、最後の足す数の左に + を書き、線を引いて答えを書く。
  * 文字のマスは、空なら文字を、札を入れたら札の面だけを描く。同じ文字のマスは全部同じ札になる。
- * 空の文字に × を付けていれば、マスの右上に残りの候補の数を点線の丸で囲んで小さく書き、選んでいないときもメモの跡を残す。
+ * 空の文字に候補を書いていれば、その文字の全部のマスに候補を書き、選んでいないときもメモを残す。
  * 選んでいる文字と、運んでいる札の下にある文字は、その文字の全部のマスを輪郭で示す。
  * 先頭の0は先頭のマスの札を赤く、計算違いの桁は答えのマスの下に赤い線を引く。
  */
@@ -144,11 +142,8 @@ export function FukumenzanEquationBoard({
     const handlers = getLetterHandlers(letter);
     const underlined =
       resultPlace !== null && miscalculatedColumns.includes(resultPlace);
-    const crossedCount = puzzleState.crossedDigits[letter]?.length ?? 0;
-    const candidateCount =
-      placed === null && crossedCount > 0
-        ? fukumenzanDigits.length - crossedCount
-        : null;
+    const candidates =
+      placed === null ? (puzzleState.candidateDigits[letter] ?? []) : [];
     const hinted = !hintShown && hint?.letter === letter;
     hintShown ||= hinted;
     return (
@@ -167,8 +162,8 @@ export function FukumenzanEquationBoard({
         aria-label={
           placed !== null
             ? `${letterText} に ${placed}`
-            : candidateCount !== null
-              ? `${letterText}（候補 ${candidateCount}）`
+            : candidates.length > 0
+              ? `${letterText}（候補 ${candidates.join(" ")}）`
               : letterText
         }
         aria-pressed={highlightedLetter === letter}
@@ -202,20 +197,11 @@ export function FukumenzanEquationBoard({
         {highlightedLetter === letter && (
           <SelectionFrame cell={cell} highlightedCells={highlightedCells} />
         )}
-        {candidateCount !== null && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              // 入れた札は文字のマス全体を札の面にするので、メモは右上の肩に小さく、札の実線の縁と違う点線で書き、数字の札と見分ける。
-              // 丸はマスの角から少し外へ出し、M や W のような幅の広い文字の肩にも重ねない。
-              // 選んだ文字の輪郭の角に乗るので、紙の地を敷いて輪郭の上に描き、輪郭の線が丸の中を通らないようにする。
-              "absolute -top-[3%] -right-[3%] flex size-[34%] items-center justify-center rounded-full border border-dashed font-sans leading-none [font-size:24cqh]",
-              fukumenzanToneClassNames.paper,
-              fukumenzanToneClassNames.candidateCount,
-            )}
-          >
-            {candidateCount}
-          </span>
+        {candidates.length > 0 && (
+          <FukumenzanCandidateMarks
+            candidates={candidates}
+            usedDigits={puzzleState.placedDigits}
+          />
         )}
         {hinted && hint.content}
         {underlined && (

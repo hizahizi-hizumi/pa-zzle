@@ -8,7 +8,7 @@ import type { FukumenzanDigit } from "@/games/fukumenzan/puzzle/state";
 import {
   placeFukumenzanDigit,
   returnFukumenzanDigit,
-  toggleFukumenzanCross,
+  toggleFukumenzanCandidate,
 } from "@/games/fukumenzan/puzzle/transitions";
 import {
   createExamplePuzzleState,
@@ -23,11 +23,9 @@ import {
   judgeExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-board";
 import {
+  candidateOperationExample,
   carryTwoProblem,
   carryTwoRuleExample,
-  crossedCardPlaceOperationExample,
-  crossOperationExample,
-  crossShownOperationExample,
   differentLetterRuleExample,
   type FukumenzanHowToPlayExample,
   goalSteps,
@@ -40,6 +38,7 @@ import {
   returnOperationExample,
   sameLetterRuleExample,
   sumRuleExamples,
+  usedCandidateOperationExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 
 const D = getExampleLetterIndex(howToPlayProblem, "D");
@@ -61,9 +60,8 @@ const touchableExamples: Readonly<Record<string, FukumenzanHowToPlayExample>> =
     placeOperationExample,
     replaceOperationExample,
     moveOperationExample,
-    crossOperationExample,
-    crossShownOperationExample,
-    crossedCardPlaceOperationExample,
+    candidateOperationExample,
+    usedCandidateOperationExample,
     returnOperationExample,
   };
 
@@ -218,13 +216,13 @@ describe("findExampleHint", () => {
   describe("文字から文字へ移す手の場合", () => {
     const initial = createExamplePuzzleState(moveOperationExample);
 
-    test("触る前は U を示し、U を押して選ぶと移す先の D を示すこと", () => {
+    test("触る前は U を示し、U を押して選んでも、押すだけでは移らないので U を示し続けること", () => {
       expect([
         findExampleHint(moveOperationExample, initial, idle()),
         findExampleHint(moveOperationExample, initial, idle(selectLetter(U))),
       ]).toEqual([
         { kind: "letter", letter: "U" },
-        { kind: "letter", letter: "D" },
+        { kind: "letter", letter: "U" },
       ]);
     });
 
@@ -258,66 +256,27 @@ describe("findExampleHint", () => {
     });
   });
 
-  describe("選んでから選ぶのをやめる例の場合", () => {
-    const initial = createExamplePuzzleState(crossShownOperationExample);
-
-    test("触る前は U を示し、U を選ぶと2つ目の手としてもう一度 U を示すこと", () => {
-      expect([
-        findExampleHint(crossShownOperationExample, initial, idle()),
-        findExampleHint(
-          crossShownOperationExample,
-          initial,
-          idle(selectLetter(U)),
-        ),
-      ]).toEqual([
-        { kind: "letter", letter: "U" },
-        { kind: "letter", letter: "U" },
-      ]);
-    });
-
-    test("U を選んでいる間を1つ目の手を打った後と数えること", () => {
-      expect([
-        findExampleStep(crossShownOperationExample, initial, idle()),
-        findExampleStep(
-          crossShownOperationExample,
-          initial,
-          idle(selectLetter(U)),
-        ),
-      ]).toEqual([0, 1]);
-    });
-
-    test("ほかの文字を選んだら手がかりを消すこと", () => {
-      expect(
-        findExampleHint(
-          crossShownOperationExample,
-          initial,
-          idle(selectLetter(D)),
-        ),
-      ).toBeNull();
-    });
-  });
-
-  describe("メモをオンにして × を付け外しする例の場合", () => {
-    const initial = createExamplePuzzleState(crossOperationExample);
-    const crossed = toggleFukumenzanCross(initial, U, 5);
+  describe("メモをオンにして候補を書く・消す例の場合", () => {
+    const initial = createExamplePuzzleState(candidateOperationExample);
+    const written = toggleFukumenzanCandidate(initial, U, 5);
 
     test("触る前はメモの切り替えを示し、オンにすると U を示すこと", () => {
       expect([
-        findExampleHint(crossOperationExample, initial, idle()),
-        findExampleHint(crossOperationExample, initial, idle(null, true)),
+        findExampleHint(candidateOperationExample, initial, idle()),
+        findExampleHint(candidateOperationExample, initial, idle(null, true)),
       ]).toEqual([{ kind: "notes" }, { kind: "letter", letter: "U" }]);
     });
 
-    test("メモがオンのまま U を選ぶと 5 を示し、× を付けた後も選んでいる間は示し続けること", () => {
+    test("メモがオンのまま U を選ぶと 5 を示し、候補を書いた後も選んでいる間は示し続けること", () => {
       expect([
         findExampleHint(
-          crossOperationExample,
+          candidateOperationExample,
           initial,
           idle(selectLetter(U), true),
         ),
         findExampleHint(
-          crossOperationExample,
-          crossed,
+          candidateOperationExample,
+          written,
           idle(selectLetter(U), true),
         ),
       ]).toEqual([
@@ -329,7 +288,7 @@ describe("findExampleHint", () => {
     test("メモがオンのまま 5 を先に選ぶと U を示すこと", () => {
       expect(
         findExampleHint(
-          crossOperationExample,
+          candidateOperationExample,
           initial,
           idle(selectCard(5), true),
         ),
@@ -338,37 +297,42 @@ describe("findExampleHint", () => {
 
     test("メモがオフのまま U を選んでも、札でなくメモの切り替えを示すこと", () => {
       expect(
-        findExampleHint(crossOperationExample, initial, idle(selectLetter(U))),
+        findExampleHint(
+          candidateOperationExample,
+          initial,
+          idle(selectLetter(U)),
+        ),
       ).toEqual({ kind: "notes" });
     });
 
-    test("× を付けて選びを解くと手がかりを消すこと", () => {
+    test("候補を書いて選びを解くと手がかりを消すこと", () => {
       expect(
-        findExampleHint(crossOperationExample, crossed, idle(null, true)),
+        findExampleHint(candidateOperationExample, written, idle(null, true)),
       ).toBeNull();
     });
   });
 
-  describe("× を付けた札を入れる例の場合", () => {
-    const initial = createExamplePuzzleState(crossedCardPlaceOperationExample);
+  describe("ほかの文字に入っている数字の候補を消す例の場合", () => {
+    const initial = createExamplePuzzleState(usedCandidateOperationExample);
+    const erased = toggleFukumenzanCandidate(initial, U, 8);
 
-    test("触る前は U を示し、U を選ぶと × の付いた 8 を示し、入れたら手がかりを消すこと", () => {
+    test("メモをオンにして U を選ぶと、D に入っている 8 の点線の枠を示し、消した後も選んでいる間は示し続けること", () => {
       expect([
-        findExampleHint(crossedCardPlaceOperationExample, initial, idle()),
+        findExampleHint(usedCandidateOperationExample, initial, idle()),
         findExampleHint(
-          crossedCardPlaceOperationExample,
+          usedCandidateOperationExample,
           initial,
-          idle(selectLetter(U)),
+          idle(selectLetter(U), true),
         ),
         findExampleHint(
-          crossedCardPlaceOperationExample,
-          placeFukumenzanDigit(initial, U, 8),
-          idle(),
+          usedCandidateOperationExample,
+          erased,
+          idle(selectLetter(U), true),
         ),
       ]).toEqual([
-        { kind: "letter", letter: "U" },
+        { kind: "notes" },
         { kind: "card", digit: 8 },
-        null,
+        { kind: "card", digit: 8 },
       ]);
     });
   });

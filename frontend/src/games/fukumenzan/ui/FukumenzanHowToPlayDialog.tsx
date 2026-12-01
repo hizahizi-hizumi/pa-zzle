@@ -22,11 +22,9 @@ import {
 } from "@/games/fukumenzan/score";
 import { EquationFigure } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/EquationFigure";
 import {
-  candidateCountFigure,
+  candidateFigure,
+  candidateOperationExample,
   carryTwoRuleExample,
-  crossedCardPlaceOperationExample,
-  crossOperationExample,
-  crossShownOperationExample,
   differentLetterRuleExample,
   type FukumenzanHowToPlayExample,
   leadingZeroRuleExamples,
@@ -37,6 +35,7 @@ import {
   returnOperationExample,
   sameLetterRuleExample,
   sumRuleExamples,
+  usedCandidateOperationExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/GoalPlayback";
 import { PanelGround } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/PanelGround";
@@ -122,7 +121,7 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `札と×を/全部外して/「${notes}」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
+    text: `札を/全部外し/候補も/全部消して/「${notes}」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -197,7 +196,7 @@ export function FukumenzanHowToPlayDialog({
               replaceOperationExample,
             )}
             {renderOperation(
-              `「${notes}」が/オフなら/札の入った文字を/押してから/別の文字を/押すと/札が/移ります。/札を/別の文字へ/運ぶと/「${notes}」が/オンでも/移ります。`,
+              `札の入った文字から/別の文字へ/札を/運ぶと/札が/移ります。/「${notes}」が/オンでも/移ります。/押すだけでは/移らず、/押した文字が/選ばれます。`,
               moveOperationExample,
             )}
             {renderOperation(
@@ -205,19 +204,15 @@ export function FukumenzanHowToPlayDialog({
               returnOperationExample,
             )}
           </HowToPlaySection>
-          <HowToPlaySection title="×の付け方">
+          <HowToPlaySection title="メモの書き方">
             {renderOperation(
-              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入らないと/思う札に/×を/付けられます。/同じ札を/もう一度/押すと/外れます。`,
-              crossOperationExample,
-            )}
-            {renderOperation(
-              "×は/文字ごとに/付くので/その文字を/選んでいる間だけ/札に/出ます。/同じ文字を/もう一度/押すか/何もない所を/押すと/選ぶ前に/戻ります。",
-              crossShownOperationExample,
+              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入りうる数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札が/鉛筆で/書く数字に/変わります。`,
+              candidateOperationExample,
             )}
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空の文字に/×を/付けると/文字の右上の点線の丸に/10から/その文字に付けた×の数を/引いた数が/出ます。/ほかの文字に/札が/入っても/この数は/減りません。"
+                text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/打ち消して/描かれます。/文字に/札を/入れると/候補は/札の下に/隠れます。`}
                 arrangement="stacked"
                 resettable={false}
                 ground={panelGround}
@@ -225,9 +220,8 @@ export function FukumenzanHowToPlayDialog({
                   <HowToPlayExample
                     figure={
                       <EquationFigure
-                        figure={candidateCountFigure}
-                        selectedLetter="U"
-                        label="D に 8 を入れ U を選んで 2〜7 と 9 に × を付けた式。U の右上に 3"
+                        figure={candidateFigure}
+                        label="D に 8 を入れ U に 0 と 2 と 8 の候補を書いた式。U の2つの場所に候補が出て 8 は打ち消してある"
                       />
                     }
                   />
@@ -235,8 +229,8 @@ export function FukumenzanHowToPlayDialog({
               />
             </li>
             {renderOperation(
-              `「${notes}」が/オフなら/×を/付けた札も/文字に/入ります。`,
-              crossedCardPlaceOperationExample,
+              `「${notes}」が/オンなら/ほかの文字に/入っている数字も/点線の枠を/押して/書いたり/消したり/できます。`,
+              usedCandidateOperationExample,
             )}
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
@@ -252,7 +246,7 @@ export function FukumenzanHowToPlayDialog({
                   />
                 </span>
               }
-              text={`「${undo}」を/押すと/最後に/動かした札か/付け外しした×が/元に/戻ります。`}
+              text={`「${undo}」を/押すと/最後に/動かした札か/書いたり/消したりした/候補が/元に/戻ります。`}
               note={`時間は/止まりません。/「${undo}」の回数が/増えます。/「${restart}」を/選ぶと/それより前の手には/戻れません。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
@@ -272,7 +266,7 @@ export function FukumenzanHowToPlayDialog({
           />
           <HowToPlayScoreRow
             measure="操作の回数"
-            text={`「${undo}」・「${restart}」・/札の入れ直し・×の付け外しは/何回/しても/点は/下がりません。`}
+            text={`「${undo}」・「${restart}」・/札の入れ直し・候補の書き消しは/何回/しても/点は/下がりません。`}
           />
         </HowToPlaySection>
       ))}

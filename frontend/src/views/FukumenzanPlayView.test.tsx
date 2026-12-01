@@ -101,7 +101,7 @@ function tapLetter(letter: string): void {
 function tapCard(digit: number): void {
   fireEvent.click(
     getCardRow().getByRole("button", {
-      name: new RegExp(`^${digit} の札(（×）)?$`),
+      name: new RegExp(`^${digit} の札(（候補に書いた）)?$`),
     }),
   );
 }
@@ -152,15 +152,10 @@ describe("FukumenzanPlayView", () => {
       expect(slot).not.toBeNull();
     });
 
-    test("文字を押して選んでから札を押すと、× を付けずに札が入ること", () => {
+    test("文字を押して選んでから札を押すと、候補を書かずに札が入ること", () => {
       tapLetter("D");
       tapCard(0);
 
-      const crossed = getCardRow().queryByRole("button", {
-        name: "0 の札（×）",
-      });
-
-      expect(crossed).toBeNull();
       expect(readTiles("D")).toEqual(["0"]);
     });
 
@@ -171,13 +166,13 @@ describe("FukumenzanPlayView", () => {
         tapCard(0);
       });
 
-      test("札に × を付け、文字には入れないこと", () => {
-        const crossed = getCardRow().queryByRole("button", {
-          name: "0 の札（×）",
+      test("文字に候補を書き、札は入れないこと", () => {
+        const written = getCardRow().queryByRole("button", {
+          name: "0 の札（候補に書いた）",
         });
 
-        expect(crossed).not.toBeNull();
-        expect(readTiles("D")).toEqual(["D9"]);
+        expect(written).not.toBeNull();
+        expect(readTiles("D")).toEqual(["D0"]);
       });
 
       describe("もう一度札を押した場合", () => {
@@ -185,12 +180,10 @@ describe("FukumenzanPlayView", () => {
           tapCard(0);
         });
 
-        test("× を外すこと", () => {
-          const uncrossed = getCardRow().queryByRole("button", {
-            name: "0 の札",
-          });
+        test("候補を消すこと", () => {
+          const tiles = readTiles("D");
 
-          expect(uncrossed).not.toBeNull();
+          expect(tiles).toEqual(["D"]);
         });
       });
     });
@@ -299,7 +292,7 @@ describe("FukumenzanPlayView", () => {
                 restartCount: 0,
                 placeCount: 5,
                 returnCount: 0,
-                crossToggleCount: 0,
+                noteToggleCount: 0,
               },
             },
           });

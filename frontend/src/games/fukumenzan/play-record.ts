@@ -34,17 +34,28 @@ import {
 } from "@/lib/type-guards";
 
 const FUKUMENZAN_GAME_ID = "fukumenzan";
-const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 2;
-/** 作業の量に場合分けの回数を持たない版。読むときは、記録のレベルの問題集の場合分けの回数で補う。 */
+/** メモが文字に候補を書く形の版。`performance.noteToggleCount` は候補を書いた回数と消した回数の合計。 */
+const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 3;
+/**
+ * メモが × を付ける形の版。`performance.crossToggleCount` は × を付け外しした回数で、読むときはメモの付け外しの回数
+ * （`noteToggleCount`）として読む。
+ */
+const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITH_CROSSES = 2;
+/** 版2より前で、作業の量に場合分けの回数を持たない版。読むときは、記録のレベルの問題集の場合分けの回数で補う。 */
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS = 1;
 
-type FukumenzanPlayRecordPayload<Workload> = {
+type FukumenzanCrossPerformance = Omit<
+  FukumenzanSessionResult,
+  "noteToggleCount"
+> & { crossToggleCount: number };
+
+type FukumenzanPlayRecordPayload<Workload, Performance> = {
   difficulty: FukumenzanDifficulty;
   /** 再プレイで問題集から同じ問題を引くのに使う。 */
   problemIdentity: FukumenzanRecordedProblemIdentity;
   workload: Workload;
-  /** 待った・盤面を戻した回数と、札・× の操作の回数は評価に使わないが、評価規則を見直すときの材料として残す。 */
-  performance: FukumenzanSessionResult;
+  /** 待った・盤面を戻した回数と、札・メモの操作の回数は評価に使わないが、評価規則を見直すときの材料として残す。 */
+  performance: Performance;
 };
 
 type FukumenzanWorkloadWithoutSplits = Omit<FukumenzanWorkload, "splitCount">;
@@ -54,11 +65,24 @@ export type FukumenzanPlayRecord = PlayRecord & {
 } & (
     | {
         payloadVersion: typeof FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION;
-        payload: FukumenzanPlayRecordPayload<FukumenzanWorkload>;
+        payload: FukumenzanPlayRecordPayload<
+          FukumenzanWorkload,
+          FukumenzanSessionResult
+        >;
+      }
+    | {
+        payloadVersion: typeof FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITH_CROSSES;
+        payload: FukumenzanPlayRecordPayload<
+          FukumenzanWorkload,
+          FukumenzanCrossPerformance
+        >;
       }
     | {
         payloadVersion: typeof FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS;
-        payload: FukumenzanPlayRecordPayload<FukumenzanWorkloadWithoutSplits>;
+        payload: FukumenzanPlayRecordPayload<
+          FukumenzanWorkloadWithoutSplits,
+          FukumenzanCrossPerformance
+        >;
       }
   );
 
@@ -71,21 +95,38 @@ type CreateFukumenzanPlayRecordInput = {
   result: FukumenzanSessionResult;
 };
 
-/** 待ったは盤面操作1回ぶんを取り消すので、札と × の操作の回数の合計を超えない。 */
-function isFukumenzanPerformance(
+/**
+ * 記録の成績を読む。版3はメモの付け外しの回数を `noteToggleCount` で、それより前の版は × の付け外しの回数を
+ * `crossToggleCount` で持つ。待ったは盤面操作1回ぶんを取り消すので、札とメモの操作の回数の合計を超えない。
+ */
+function readRecordedPerformance(
+  payloadVersion: number,
   value: unknown,
-): value is FukumenzanSessionResult {
-  return (
-    isRecordObject(value) &&
-    isNonNegativeFiniteNumber(value.elapsedMs) &&
-    isNonNegativeInteger(value.undoCount) &&
-    isNonNegativeInteger(value.restartCount) &&
-    isNonNegativeInteger(value.placeCount) &&
-    isNonNegativeInteger(value.returnCount) &&
-    isNonNegativeInteger(value.crossToggleCount) &&
-    value.undoCount <=
-      value.placeCount + value.returnCount + value.crossToggleCount
-  );
+): FukumenzanSessionResult | null {
+  if (!isRecordObject(value)) {
+    return null;
+  }
+  const noteToggleCount =
+    payloadVersion === FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION
+      ? value.noteToggleCount
+      : value.crossToggleCount;
+  const { elapsedMs, undoCount, restartCount, placeCount, returnCount } = value;
+  return isNonNegativeFiniteNumber(elapsedMs) &&
+    isNonNegativeInteger(undoCount) &&
+    isNonNegativeInteger(restartCount) &&
+    isNonNegativeInteger(placeCount) &&
+    isNonNegativeInteger(returnCount) &&
+    isNonNegativeInteger(noteToggleCount) &&
+    undoCount <= placeCount + returnCount + noteToggleCount
+    ? {
+        elapsedMs,
+        undoCount,
+        restartCount,
+        placeCount,
+        returnCount,
+        noteToggleCount,
+      }
+    : null;
 }
 
 /**
@@ -128,6 +169,8 @@ export function isFukumenzanPlayRecord(
     record.gameId !== FUKUMENZAN_GAME_ID ||
     (record.payloadVersion !== FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION &&
       record.payloadVersion !==
+        FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITH_CROSSES &&
+      record.payloadVersion !==
         FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS) ||
     !isRecordObject(record.payload)
   ) {
@@ -148,7 +191,7 @@ export function isFukumenzanPlayRecord(
       problemIdentity,
       workload,
     ) !== null &&
-    isFukumenzanPerformance(performance)
+    readRecordedPerformance(record.payloadVersion, performance) !== null
   );
 }
 
@@ -167,14 +210,21 @@ function getRecordedWorkload({
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
+/** 版によらず、記録の成績を今の形で返す。 */
+function getRecordedPerformance({
+  payloadVersion,
+  payload,
+}: FukumenzanPlayRecord): FukumenzanSessionResult {
+  return readRecordedPerformance(payloadVersion, payload.performance)!;
+}
+
 function copyPerformance({
   elapsedMs,
   undoCount,
   restartCount,
   placeCount,
   returnCount,
-  crossToggleCount,
+  noteToggleCount,
 }: FukumenzanSessionResult): FukumenzanSessionResult {
   return {
     elapsedMs,
@@ -182,7 +232,7 @@ function copyPerformance({
     restartCount,
     placeCount,
     returnCount,
-    crossToggleCount,
+    noteToggleCount,
   };
 }
 
@@ -200,24 +250,28 @@ export type FukumenzanRecordedResult = {
   result: FukumenzanResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。 */
+/**
+ * 作業の量に場合分けの回数を持つ版（版2・版3）の記録で、今の生成器の問題のときだけ作れる。版2の × の付け外しの回数は、
+ * メモの付け外しの回数として結果に入れる。
+ */
 export function restoreFukumenzanRecordedResult(
   record: PlayRecord,
 ): FukumenzanRecordedResult | null {
   if (
     !isFukumenzanPlayRecord(record) ||
-    record.payloadVersion !== FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION ||
+    record.payloadVersion ===
+      FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS ||
     !isCurrentFukumenzanProblemIdentity(record.payload.problemIdentity)
   ) {
     return null;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity } = record.payload;
   return {
     difficulty,
     problemIdentity,
     result: createFukumenzanResult(
-      copyPerformance(performance),
+      getRecordedPerformance(record),
       getRecordedWorkload(record),
     ),
   };

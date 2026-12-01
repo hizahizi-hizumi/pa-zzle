@@ -20,8 +20,10 @@ type FukumenzanCardRowProps = {
   selection: FukumenzanSelection;
   drag: FukumenzanCardDrag | null;
   interactionDisabled: boolean;
+  /** メモの切り替え。オンの間は、札を鉛筆で書く数字として描き、空いた所にも入っている数字を淡く書いて押せるようにする。 */
+  notesMode: boolean;
   getCardHandlers: (digit: FukumenzanDigit) => FukumenzanInputHandlers;
-  getEmptySlotHandlers: () => FukumenzanInputHandlers;
+  getEmptySlotHandlers: (digit: FukumenzanDigit) => FukumenzanInputHandlers;
   /** 遊び方の例で、札かその札の空いた場所に重ねる、押す所の手がかり。 */
   hint?: { digit: FukumenzanDigit; content: ReactNode } | null;
   /** 遊び方の例で見せる札。渡さなければ10枚を並べる。 */
@@ -45,7 +47,9 @@ const slotClassName =
 /**
  * 0〜9 の札を、数字の順に決まった場所へ並べる。スマホの幅では 0〜4 と 5〜9 の2段、広い画面では1段にする。
  * 文字に入れた札は列から抜け、その場所は空いた枠になる。
- * 文字を選んでいる間は、その文字に × を付けた札に × を描く。
+ * メモがオンの間は、札を厚紙の面でなく、点線の縁の中に細い字で書いた鉛筆の数字として描き、押すと候補を書くと分かるようにする。
+ * 文字を選んでいれば、その文字に書いた候補の数字に盤面の候補と同じ地を敷く。ほかの文字に入っている数字は、空いた所に淡く
+ * 打ち消して書き、押して候補を書くか消せるようにする。
  */
 export function FukumenzanCardRow({
   puzzleState,
@@ -58,10 +62,11 @@ export function FukumenzanCardRow({
   shownDigits = fukumenzanDigits,
   scrollLock = "all-slots",
   layout = "fit",
+  notesMode,
 }: FukumenzanCardRowProps) {
-  const crossedDigits =
-    selection?.kind === "letter"
-      ? (puzzleState.crossedDigits[selection.letter] ?? [])
+  const writtenDigits =
+    notesMode && selection?.kind === "letter"
+      ? (puzzleState.candidateDigits[selection.letter] ?? [])
       : [];
 
   return (
@@ -93,12 +98,17 @@ export function FukumenzanCardRow({
     >
       {shownDigits.map((digit) => {
         const hintContent = hint?.digit === digit ? hint.content : null;
+        const written = writtenDigits.includes(digit);
         if (puzzleState.placedDigits.includes(digit)) {
           return (
             <button
               key={digit}
               type="button"
-              aria-label={`${digit} の札の場所`}
+              aria-label={
+                written
+                  ? `${digit} の札の場所（候補に書いた）`
+                  : `${digit} の札の場所`
+              }
               aria-disabled={interactionDisabled}
               className={cn(
                 slotClassName,
@@ -107,20 +117,26 @@ export function FukumenzanCardRow({
                 fukumenzanToneClassNames.cardSlot,
                 scrollLock === "cards" ? "touch-manipulation" : "touch-none",
               )}
-              {...getEmptySlotHandlers()}
+              {...getEmptySlotHandlers(digit)}
             >
+              {notesMode && (
+                <PencilDigit digit={digit} written={written} used />
+              )}
               {hintContent}
             </button>
           );
         }
-        const crossed = crossedDigits.includes(digit);
         const selected =
           selection?.kind === "card" && selection.digit === digit;
+        const lifted =
+          drag !== null && drag.fromLetter === null && drag.digit === digit;
         return (
           <button
             key={digit}
             type="button"
-            aria-label={crossed ? `${digit} の札（×）` : `${digit} の札`}
+            aria-label={
+              written ? `${digit} の札（候補に書いた）` : `${digit} の札`
+            }
             aria-pressed={selected}
             aria-disabled={interactionDisabled}
             className={cn(
@@ -131,19 +147,48 @@ export function FukumenzanCardRow({
             )}
             {...getCardHandlers(digit)}
           >
-            <FukumenzanCardFace
-              digit={digit}
-              crossed={crossed}
-              lifted={
-                drag !== null &&
-                drag.fromLetter === null &&
-                drag.digit === digit
-              }
-            />
+            {notesMode ? (
+              <PencilDigit digit={digit} written={written} lifted={lifted} />
+            ) : (
+              <FukumenzanCardFace digit={digit} lifted={lifted} />
+            )}
             {hintContent}
           </button>
         );
       })}
     </div>
+  );
+}
+
+type PencilDigitProps = {
+  digit: FukumenzanDigit;
+  /** 選んだ文字に候補として書いてある数字。盤面の候補と同じ地を敷く。 */
+  written: boolean;
+  /** ほかの文字に入っている数字。空いた所に淡く打ち消して書く。 */
+  used?: boolean;
+  lifted?: boolean;
+};
+
+/** メモの間の札。厚紙の面の代わりに、点線の縁の中に盤面の候補と同じ細い字で書いた、鉛筆の数字。 */
+function PencilDigit({
+  digit,
+  written,
+  used = false,
+  lifted = false,
+}: PencilDigitProps) {
+  return (
+    <span
+      className={cn(
+        "flex size-full items-center justify-center rounded-[14%] font-sans font-medium leading-none tabular-nums [font-size:min(52cqh,70cqw)]",
+        fukumenzanToneClassNames.pencilCard,
+        written && fukumenzanToneClassNames.candidateFill,
+        used
+          ? "line-through opacity-45 [text-decoration-thickness:0.08em]"
+          : "border border-dashed",
+        lifted && "opacity-35",
+      )}
+    >
+      {digit}
+    </span>
   );
 }

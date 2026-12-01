@@ -84,7 +84,7 @@ export function PlayableFukumenzan({
         canRestart={play.canRestart}
         onPlaceDigit={play.placeDigit}
         onReturnDigit={play.returnDigit}
-        onToggleCross={play.toggleCross}
+        onToggleCandidate={play.toggleCandidate}
         onToggleNotesMode={play.toggleNotesMode}
         onUndo={play.undo}
         onRestart={play.restart}

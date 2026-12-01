@@ -61,17 +61,17 @@ describe("useFukumenzanSoundEffects", () => {
     test("操作の知らせごとに、その種類の音を一度だけ鳴らすこと", () => {
       rerender({ operation: { id: 1, type: "placed" }, progress: "playing" });
       rerender({ operation: { id: 1, type: "placed" }, progress: "playing" });
-      rerender({ operation: { id: 2, type: "crossed" }, progress: "playing" });
+      rerender({ operation: { id: 2, type: "written" }, progress: "playing" });
       rerender({
-        operation: { id: 3, type: "uncrossed" },
+        operation: { id: 3, type: "erased" },
         progress: "playing",
       });
       rerender({ operation: { id: 4, type: "returned" }, progress: "playing" });
 
       expect(listPlayedSounds()).toEqual([
         "placed",
-        "crossed",
-        "uncrossed",
+        "written",
+        "erased",
         "returned",
       ]);
     });

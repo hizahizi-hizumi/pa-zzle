@@ -45,7 +45,7 @@ function countSolutions(equation: FukumenzanEquation, limit: number): number {
     ),
   ];
   const placed: (FukumenzanDigit | null)[] = letters.map(() => null);
-  const crossedDigits = letters.map(() => []);
+  const candidateDigits = letters.map(() => []);
   let count = 0;
 
   function columnsAgree(): boolean {
@@ -73,7 +73,7 @@ function countSolutions(equation: FukumenzanEquation, limit: number): number {
     if (depth === order.length) {
       const state: FukumenzanPuzzleState = {
         placedDigits: [...placed],
-        crossedDigits,
+        candidateDigits,
       };
       if (isFukumenzanSolved(equation, state)) count += 1;
       return;

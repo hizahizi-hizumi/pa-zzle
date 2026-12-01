@@ -8,7 +8,7 @@ import {
 import {
   placeFukumenzanDigit,
   returnFukumenzanDigit,
-  toggleFukumenzanCross,
+  toggleFukumenzanCandidate,
 } from "@/games/fukumenzan/puzzle/transitions";
 import {
   createProblemSeededRandom,
@@ -88,28 +88,57 @@ describe("returnFukumenzanDigit", () => {
   });
 });
 
-describe("toggleFukumenzanCross", () => {
-  const crossed: FukumenzanPuzzleState = {
+describe("toggleFukumenzanCandidate", () => {
+  const written: FukumenzanPuzzleState = {
     ...initial,
-    crossedDigits: [[], [], [0, 7], [], []],
+    candidateDigits: [[], [], [0, 7], [], []],
   };
 
-  test("× の無い札に × を付け、小さい順に並べること", () => {
-    const state = toggleFukumenzanCross(crossed, 2, 3);
+  test("書いていない数字を候補に書き、小さい順に並べること", () => {
+    const state = toggleFukumenzanCandidate(written, 2, 3);
 
-    expect(state.crossedDigits[2]).toEqual([0, 3, 7]);
+    expect(state.candidateDigits[2]).toEqual([0, 3, 7]);
   });
 
-  test("× の付いた札から × を外すこと", () => {
-    const state = toggleFukumenzanCross(crossed, 2, 7);
+  test("書いてある候補を消すこと", () => {
+    const state = toggleFukumenzanCandidate(written, 2, 7);
 
-    expect(state.crossedDigits[2]).toEqual([0]);
+    expect(state.candidateDigits[2]).toEqual([0]);
   });
 
-  test("ほかの文字の × を変えないこと", () => {
-    const state = toggleFukumenzanCross(crossed, 0, 3);
+  test("ほかの文字の候補を変えないこと", () => {
+    const state = toggleFukumenzanCandidate(written, 0, 3);
 
-    expect(state.crossedDigits).toEqual([[3], [], [0, 7], [], []]);
+    expect(state.candidateDigits).toEqual([[3], [], [0, 7], [], []]);
+  });
+
+  describe("ほかの文字に入っている数字の場合", () => {
+    const usedElsewhere: FukumenzanPuzzleState = {
+      ...written,
+      placedDigits: [3, null, null, null, null],
+    };
+
+    test("候補に書けること", () => {
+      const state = toggleFukumenzanCandidate(usedElsewhere, 2, 3);
+
+      expect(state.candidateDigits[2]).toEqual([0, 3, 7]);
+    });
+  });
+
+  describe("札の入った文字の場合", () => {
+    const placedLetter: FukumenzanPuzzleState = {
+      ...written,
+      placedDigits: [null, null, 8, null, null],
+    };
+
+    test("札の面で隠れる候補を書きも消しもせず、同じ状態を返すこと", () => {
+      const states = [3, 7].map((digit) =>
+        toggleFukumenzanCandidate(placedLetter, 2, digit as FukumenzanDigit),
+      );
+
+      expect(states).toEqual([placedLetter, placedLetter]);
+      expect(states[0]).toBe(placedLetter);
+    });
   });
 });
 
@@ -134,7 +163,7 @@ describe("無作為な操作の列", () => {
           ? placeFukumenzanDigit(state, letter, digit)
           : kind < 0.7
             ? returnFukumenzanDigit(state, letter)
-            : toggleFukumenzanCross(state, letter, digit);
+            : toggleFukumenzanCandidate(state, letter, digit);
       const placed = state.placedDigits.filter(
         (placedDigit) => placedDigit !== null,
       );

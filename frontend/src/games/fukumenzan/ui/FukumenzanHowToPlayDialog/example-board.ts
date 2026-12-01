@@ -13,7 +13,7 @@ import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
 import {
   placeFukumenzanDigit,
   returnFukumenzanDigit,
-  toggleFukumenzanCross,
+  toggleFukumenzanCandidate,
 } from "@/games/fukumenzan/puzzle/transitions";
 import type { FukumenzanCardDrag } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import {
@@ -37,12 +37,17 @@ export function getExampleLetterIndex(
 }
 
 export function createExamplePuzzleState(
-  example: Pick<FukumenzanHowToPlayExample, "problem" | "placed" | "crossed">,
+  example: Pick<
+    FukumenzanHowToPlayExample,
+    "problem" | "placed" | "candidates"
+  >,
 ): FukumenzanPuzzleState {
   const letters = listFukumenzanLetters(getExampleProblem(example));
   return {
     placedDigits: letters.map((letter) => example.placed[letter] ?? null),
-    crossedDigits: letters.map((letter) => example.crossed?.[letter] ?? []),
+    candidateDigits: letters.map(
+      (letter) => example.candidates?.[letter] ?? [],
+    ),
   };
 }
 
@@ -54,8 +59,9 @@ function isSameState(
     left.placedDigits.every(
       (digit, letter) => digit === right.placedDigits[letter],
     ) &&
-    left.crossedDigits.every(
-      (digits, letter) => digits.join() === right.crossedDigits[letter]?.join(),
+    left.candidateDigits.every(
+      (digits, letter) =>
+        digits.join() === right.candidateDigits[letter]?.join(),
     )
   );
 }
@@ -125,7 +131,7 @@ function applyExampleMove(
         "Fukumenzan toggle move goes from a letter to a card",
       );
     }
-    return toggleFukumenzanCross(
+    return toggleFukumenzanCandidate(
       state,
       getExampleLetterIndex(problem, from.letter),
       to.digit,
@@ -157,9 +163,8 @@ function applyExampleMove(
 }
 
 /**
- * 例が見せる手をどこまで打ったか。盤面が手を打っていった途中の形のどれかで、その手の前の手が選ぶ手なら選んだまま、
- * メモを押す手ならメモがオンのままのときの、打ち終えた手の数。手の道から外れていれば `null`。
- * 選ぶのをやめる手の後は、選ぶ前と同じ姿なので、最初の手の前に数える。
+ * 例が見せる手をどこまで打ったか。盤面が手を打っていった途中の形のどれかで、その手の前の手がメモを押す手ならメモがオンの
+ * ままのときの、打ち終えた手の数。手の道から外れていれば `null`。
  */
 export function findExampleStep(
   example: FukumenzanHowToPlayExample,
@@ -179,9 +184,6 @@ export function findExampleStep(
     const previous = moves[step - 1];
     if (
       isSameState(states[step]!, state) &&
-      previous?.gesture !== "deselect" &&
-      (previous?.gesture !== "select" ||
-        isSelected(problem, previous.from, selection)) &&
       (previous?.gesture !== "press" || notesMode)
     ) {
       return step;
@@ -199,32 +201,27 @@ function isLetterCardPair(
 }
 
 /**
- * 1つの手の、次に押す所。押すか運ぶ手は、1つ目を押して選んでも運び始めても2つ目へ進める。札と文字の間の手は、
- * 2つ目を先に押して選んでも1つ目を示す。運んでいる間は、運んでいる札の元の所の手がかりを消して落とし先を示す。
- * 手を始める所は、何も選んでいないか、前の手で選んだ物を選んだままのときに示す。
+ * 1つの手の、次に押す所。押すか運ぶ手は、1つ目を押して選んでも運び始めても2つ目へ進める。運ぶだけの手は、運び始めたときだけ
+ * 進める。札と文字の間の手は、2つ目を先に押して選んでも1つ目を示す。運んでいる間は、運んでいる札の元の所の手がかりを消して
+ * 落とし先を示す。手を始める所は、何も選んでいないときに示す。
  */
 function findMoveHint(
   problem: FukumenzanEquation,
   move: FukumenzanExampleMove,
-  heldSelection: FukumenzanExampleTarget | null,
   { selection, drag, notesMode }: FukumenzanExampleInput,
 ): FukumenzanExampleTarget | null {
   if (!("to" in move)) {
-    if (move.gesture === "press") {
-      return notesMode || drag !== null ? null : move.from;
-    }
-    return move.gesture === "select"
-      ? selection === null && drag === null
-        ? move.from
-        : null
-      : drag === null && isSelected(problem, move.from, selection)
-        ? move.from
-        : null;
+    return notesMode || drag !== null ? null : move.from;
   }
   if (drag !== null) {
-    return move.gesture === "tap-or-drag" && isDragged(problem, move.from, drag)
+    return (move.gesture === "tap-or-drag" || move.gesture === "drag") &&
+      isDragged(problem, move.from, drag)
       ? move.to
       : null;
+  }
+  // 運ぶだけの手は、押して選んでも手にならないので、運び始めるまで1つ目を示す。
+  if (move.gesture === "drag") {
+    return move.from;
   }
   if (isSelected(problem, move.from, selection)) {
     return move.to;
@@ -233,10 +230,7 @@ function findMoveHint(
   if (isLetterCardPair(move) && isSelected(problem, move.to, selection)) {
     return move.from;
   }
-  const idle =
-    selection === null ||
-    (heldSelection !== null && isSelected(problem, heldSelection, selection));
-  return idle ? move.from : null;
+  return selection === null ? move.from : null;
 }
 
 /**
@@ -259,13 +253,7 @@ export function findExampleHint(
       ? last.to
       : null;
   }
-  const previous = moves[step - 1];
-  return findMoveHint(
-    problem,
-    moves[step]!,
-    previous?.gesture === "select" ? previous.from : null,
-    input,
-  );
+  return findMoveHint(problem, moves[step]!, input);
 }
 
 /** 判定。埋まるまで決まらない間は `incomplete`。 */

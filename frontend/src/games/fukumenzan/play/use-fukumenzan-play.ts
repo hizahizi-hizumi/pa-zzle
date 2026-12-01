@@ -21,7 +21,6 @@ import {
 import {
   type FukumenzanDigit,
   type FukumenzanPuzzleState,
-  findFukumenzanCrossChangedLetter,
   fukumenzanDigits,
 } from "@/games/fukumenzan/puzzle/state";
 import {
@@ -39,7 +38,7 @@ import {
   placeFukumenzanSessionDigit,
   restartFukumenzanSession,
   returnFukumenzanSessionDigit,
-  toggleFukumenzanSessionCross,
+  toggleFukumenzanSessionCandidate,
   undoFukumenzanSession,
 } from "@/games/fukumenzan/session/session";
 import {
@@ -80,18 +79,18 @@ export type FukumenzanSelection =
 /** 効果音を鳴らす盤面操作の知らせ。盤面が変わった操作だけを、操作ごとに変わる `id` で知らせる。 */
 export type FukumenzanOperation = {
   id: number;
-  type: "placed" | "crossed" | "uncrossed" | "returned";
+  type: "placed" | "written" | "erased" | "returned";
 };
 
-/** × を付け外しした後の盤面から、付けたか外したかを決める。 */
-export function getFukumenzanCrossOperationType(
+/** 候補を書くか消した後の盤面から、書いたか消したかを決める。 */
+export function getFukumenzanCandidateOperationType(
   puzzleState: FukumenzanPuzzleState,
   letter: number,
   digit: FukumenzanDigit,
-): "crossed" | "uncrossed" {
-  return puzzleState.crossedDigits[letter]?.includes(digit)
-    ? "crossed"
-    : "uncrossed";
+): "written" | "erased" {
+  return puzzleState.candidateDigits[letter]?.includes(digit)
+    ? "written"
+    : "erased";
 }
 
 export type FukumenzanPlay = GamePlay<
@@ -110,14 +109,14 @@ export type FukumenzanPlay = GamePlay<
     /** 一の位から数えた位。 */
     miscalculatedColumns: readonly number[];
     undoCount: number;
-    /** 最後に盤面を変えた札・× の操作。待った・盤面を戻すでは変わらない。 */
+    /** 最後に盤面を変えた札・候補の操作。待った・盤面を戻すでは変わらない。 */
     operation: FukumenzanOperation | null;
-    /** メモの切り替え。オンの間は、文字と札を押すと × を付け外しする。 */
+    /** メモの切り替え。オンの間は、文字と札を押すと、その文字に候補を書くか消す。 */
     notesMode: boolean;
     selection: FukumenzanSelection;
     placeDigit: (letter: number, digit: FukumenzanDigit) => void;
     returnDigit: (letter: number) => void;
-    toggleCross: (letter: number, digit: FukumenzanDigit) => void;
+    toggleCandidate: (letter: number, digit: FukumenzanDigit) => void;
     toggleNotesMode: () => void;
     setSelection: (selection: FukumenzanSelection) => void;
   };
@@ -168,6 +167,37 @@ function readRestoredSelection(
     : null;
 }
 
+function readRestoredPuzzleState(
+  puzzleState: FukumenzanPuzzleState,
+): FukumenzanPuzzleState {
+  return Array.isArray(puzzleState.candidateDigits)
+    ? puzzleState
+    : {
+        placedDigits: puzzleState.placedDigits,
+        candidateDigits: puzzleState.placedDigits.map(() => []),
+      };
+}
+
+function readRestoredSession(session: FukumenzanSession): FukumenzanSession {
+  if (Array.isArray(session.puzzleState.candidateDigits)) {
+    return session;
+  }
+  const {
+    crossToggleCount,
+    ...current
+  }: FukumenzanSession & {
+    crossToggleCount?: unknown;
+  } = session;
+  return {
+    ...current,
+    puzzleState: readRestoredPuzzleState(session.puzzleState),
+    history: session.history.map(readRestoredPuzzleState),
+    noteToggleCount: isNonNegativeInteger(crossToggleCount)
+      ? crossToggleCount
+      : 0,
+  };
+}
+
 /** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createFukumenzanResult(
   sessionResult: FukumenzanSessionResult,
@@ -216,6 +246,7 @@ export function useFukumenzanPlay(
   // 操作の知らせはその操作のときだけ音が受けるので、戻したプレイには持ち込まない。
   // 作業の量は問題とレベルから決まるので、保存した値を使わず数え直す。
   // 選びは遊び方の画面へ移って戻っても続けられるよう持ち込むが、今の問題の文字と札に当てはまるときだけ使う。
+  // × を付けるメモの形で保存したプレイは、× を候補に読み替えられない（意味が逆）ので、メモを空にして札だけを戻す。
   const [play, setPlay] = useState<FukumenzanPlayState>(() => {
     const restored = restorePlayState("fukumenzan", playProblemId, () =>
       createPlayState(
@@ -225,6 +256,7 @@ export function useFukumenzanPlay(
     );
     return {
       ...restored,
+      session: readRestoredSession(restored.session),
       workload: measureFukumenzanWorkload(
         restored.session.problem,
         getFukumenzanPoolSplitCount(difficulty),
@@ -280,42 +312,34 @@ export function useFukumenzanPlay(
     );
   }, []);
 
-  const toggleCross = useCallback((letter: number, digit: FukumenzanDigit) => {
-    const id = nextOperationId.current++;
-    setPlay((current) =>
-      withOperation(
-        current,
-        applyPlaySession(
+  const toggleCandidate = useCallback(
+    (letter: number, digit: FukumenzanDigit) => {
+      const id = nextOperationId.current++;
+      setPlay((current) =>
+        withOperation(
           current,
-          toggleFukumenzanSessionCross(current.session, letter, digit),
+          applyPlaySession(
+            current,
+            toggleFukumenzanSessionCandidate(current.session, letter, digit),
+          ),
+          (puzzleState) => ({
+            id,
+            type: getFukumenzanCandidateOperationType(
+              puzzleState,
+              letter,
+              digit,
+            ),
+          }),
         ),
-        (puzzleState) => ({
-          id,
-          type: getFukumenzanCrossOperationType(puzzleState, letter, digit),
-        }),
-      ),
-    );
-  }, []);
+      );
+    },
+    [],
+  );
 
-  // メモがオンなら、待ったで × を戻した文字を選び、札の上で戻った × を見せる。メモがオフで選ぶと、続けて押した札が
-  // その文字に入ってしまうので選ばない（戻ったことは文字の右上の × の数で見える）。
   const undo = useCallback(() => {
-    setPlay((current) => {
-      const next = applyPlaySession(
-        current,
-        undoFukumenzanSession(current.session),
-      );
-      if (next === current) {
-        return current;
-      }
-      const letter = findFukumenzanCrossChangedLetter(
-        current.session.puzzleState,
-        next.session.puzzleState,
-      );
-      return letter !== null && current.notesMode
-        ? { ...next, selection: { kind: "letter", letter } }
-        : next;
-    });
+    setPlay((current) =>
+      applyPlaySession(current, undoFukumenzanSession(current.session)),
+    );
   }, []);
 
   const restart = useCallback(() => {
@@ -405,7 +429,7 @@ export function useFukumenzanPlay(
     canRestart: canRestartFukumenzanSession(session),
     placeDigit,
     returnDigit,
-    toggleCross,
+    toggleCandidate,
     toggleNotesMode,
     setSelection,
     undo,

@@ -2,10 +2,10 @@ import clearedChordSoundUrl from "@/games/fukumenzan/assets/sounds/cleared-chord
 import clearedStep1SoundUrl from "@/games/fukumenzan/assets/sounds/cleared-step-1.flac";
 import clearedStep2SoundUrl from "@/games/fukumenzan/assets/sounds/cleared-step-2.flac";
 import clearedStep3SoundUrl from "@/games/fukumenzan/assets/sounds/cleared-step-3.flac";
-import crossedSoundUrl from "@/games/fukumenzan/assets/sounds/crossed.flac";
+import erasedSoundUrl from "@/games/fukumenzan/assets/sounds/erased.flac";
 import placedSoundUrl from "@/games/fukumenzan/assets/sounds/placed.flac";
 import returnedSoundUrl from "@/games/fukumenzan/assets/sounds/returned.flac";
-import uncrossedSoundUrl from "@/games/fukumenzan/assets/sounds/uncrossed.flac";
+import writtenSoundUrl from "@/games/fukumenzan/assets/sounds/written.flac";
 import type { FukumenzanOperation } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   CLEAR_HOP_MS,
@@ -28,8 +28,8 @@ import {
 
 const operationSounds = {
   placed: defineSoundEffect(placedSoundUrl),
-  crossed: defineSoundEffect(crossedSoundUrl),
-  uncrossed: defineSoundEffect(uncrossedSoundUrl),
+  written: defineSoundEffect(writtenSoundUrl),
+  erased: defineSoundEffect(erasedSoundUrl),
   returned: defineSoundEffect(returnedSoundUrl),
 } as const satisfies Record<FukumenzanOperation["type"], SoundEffect>;
 
@@ -76,7 +76,7 @@ function playOperationSound(operation: FukumenzanOperation): void {
 }
 
 /**
- * プレイ画面と遊び方の例で、札を入れる・× を付け外す・札を元の所へ戻す音と、クリアの音を鳴らす。
+ * プレイ画面と遊び方の例で、札を入れる・候補を書く・消す・札を元の所へ戻す音と、クリアの音を鳴らす。
  * 動きを減らす設定では、完成した式をそのまま見せる間に和音だけを鳴らす。
  * 音は `scripts/assets/fukumenzan_sounds.ts` で合成する。
  */

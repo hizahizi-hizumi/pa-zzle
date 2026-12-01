@@ -12,7 +12,7 @@ import {
 import {
   placeFukumenzanDigit,
   returnFukumenzanDigit,
-  toggleFukumenzanCross,
+  toggleFukumenzanCandidate,
 } from "@/games/fukumenzan/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
@@ -27,8 +27,8 @@ export type FukumenzanSession = GameSession<
   placeCount: number;
   /** 文字の札を列へ戻した回数。 */
   returnCount: number;
-  /** × を付け外しした回数。 */
-  crossToggleCount: number;
+  /** メモ（文字の候補）を書いた回数と消した回数の合計。 */
+  noteToggleCount: number;
   /** 待ったで戻せる、各盤面操作の前の状態。古い順。 */
   history: readonly FukumenzanPuzzleState[];
 };
@@ -39,7 +39,7 @@ export type FukumenzanSessionResult = {
   restartCount: number;
   placeCount: number;
   returnCount: number;
-  crossToggleCount: number;
+  noteToggleCount: number;
 };
 
 export function createFukumenzanSession(
@@ -58,7 +58,7 @@ export function createFukumenzanSession(
     restartCount: 0,
     placeCount: 0,
     returnCount: 0,
-    crossToggleCount: 0,
+    noteToggleCount: 0,
     history: [],
   };
 }
@@ -68,7 +68,7 @@ function applyOperation(
   session: FukumenzanSession,
   puzzleState: FukumenzanPuzzleState,
   counted: Partial<
-    Pick<FukumenzanSession, "placeCount" | "returnCount" | "crossToggleCount">
+    Pick<FukumenzanSession, "placeCount" | "returnCount" | "noteToggleCount">
   >,
 ): FukumenzanSession {
   if (puzzleState === session.puzzleState) {
@@ -118,7 +118,7 @@ export function returnFukumenzanSessionDigit(
   );
 }
 
-export function toggleFukumenzanSessionCross(
+export function toggleFukumenzanSessionCandidate(
   session: FukumenzanSession,
   letter: number,
   digit: FukumenzanDigit,
@@ -129,8 +129,8 @@ export function toggleFukumenzanSessionCross(
 
   return applyOperation(
     session,
-    toggleFukumenzanCross(session.puzzleState, letter, digit),
-    { crossToggleCount: session.crossToggleCount + 1 },
+    toggleFukumenzanCandidate(session.puzzleState, letter, digit),
+    { noteToggleCount: session.noteToggleCount + 1 },
   );
 }
 
@@ -154,7 +154,7 @@ export function canUndoFukumenzanSession(session: FukumenzanSession): boolean {
   return session.status === "playing" && session.history.length > 0;
 }
 
-/** 札を全部列へ戻し、× も全部消す。 */
+/** 札を全部列へ戻し、候補も全部消す。 */
 export function restartFukumenzanSession(
   session: FukumenzanSession,
 ): FukumenzanSession {
@@ -193,6 +193,6 @@ export function getFukumenzanSessionResult(
     restartCount: session.restartCount,
     placeCount: session.placeCount,
     returnCount: session.returnCount,
-    crossToggleCount: session.crossToggleCount,
+    noteToggleCount: session.noteToggleCount,
   };
 }
