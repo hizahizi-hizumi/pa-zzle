@@ -378,7 +378,13 @@ describe("judgeExample", () => {
       expect(judgeExample("leading-zero", initial)).toBe("allowed");
     });
 
-    test("できる形の例で手がかりの手（D に 0）を打つと、本番の知らせと同じくできないと判定すること", () => {
+    test("できる形の例で手がかりの手（D に 9）を打っても、できると判定すること", () => {
+      const state = placeFukumenzanDigit(initial, D, 9);
+
+      expect(judgeExample("leading-zero", state)).toBe("allowed");
+    });
+
+    test("できる形の例で D に 0 を入れると、本番の知らせと同じくできないと判定すること", () => {
       const state = placeFukumenzanDigit(initial, D, 0);
 
       expect(listFukumenzanLeadingZeroLetters(howToPlayProblem, state)).toEqual(
@@ -393,7 +399,7 @@ describe("judgeExample", () => {
       ).toBe("incomplete");
     });
 
-    test("できない形の例は、できる形の例で手がかりの手を打った後と同じ形であること", () => {
+    test("できない形の例は、できる形の例の D に 0 を入れた形であること", () => {
       expect(createExamplePuzzleState(disallowed)).toEqual(
         placeFukumenzanDigit(initial, D, 0),
       );
@@ -444,7 +450,7 @@ describe("judgeExample", () => {
     const sum = createExamplePuzzleState(sumRuleExamples[0]);
     const states = [
       leadingZero,
-      placeFukumenzanDigit(leadingZero, D, 0),
+      placeFukumenzanDigit(leadingZero, D, 9),
       sum,
       placeFukumenzanDigit(sum, R, 7),
     ];

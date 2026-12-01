@@ -675,11 +675,18 @@ describe("TouchableExample", () => {
       renderExample(leadingZeroRuleExamples[0]);
     });
 
-    test("触る前はできると言い、0 を入れる手の 0 の札に手がかりを付けること", () => {
-      expect([readVerdict(), readHintTarget()]).toEqual(["できる", "0 の札"]);
+    test("触る前はできると言い、D に入れ替える 9 の札に手がかりを付けること", () => {
+      expect([readVerdict(), readHintTarget()]).toEqual(["できる", "9 の札"]);
     });
 
-    test("手がかりのとおり D に 0 を入れると、D の札を本番と同じ赤で描き、できないとわけを言うこと", () => {
+    test("手がかりのとおり D に 9 を入れると、できるままであること", () => {
+      pressCard("9 の札");
+      fireEvent.click(getLetter("D に 8"));
+
+      expect(readVerdict()).toBe("できる");
+    });
+
+    test("D に 0 を入れると、D の札を本番と同じ赤で描き、できないとわけを言うこと", () => {
       pressCard("0 の札");
       fireEvent.click(getLetter("D に 8"));
 
