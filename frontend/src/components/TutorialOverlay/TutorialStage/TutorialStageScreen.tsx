@@ -408,7 +408,8 @@ export function TutorialStageScreen({
                     style={{ animationDelay: `${index * RECAP_STAGGER_MS}ms` }}
                   >
                     <Check aria-hidden="true" className="size-4 shrink-0" />
-                    <span className="[overflow-wrap:anywhere] [word-break:keep-all]">
+                    {/* 一言と同じく、ルールの文の `\n` の所で改行する。 */}
+                    <span className="whitespace-pre-line [overflow-wrap:anywhere] [word-break:keep-all]">
                       <PhrasedText text={rule} />
                     </span>
                   </li>
