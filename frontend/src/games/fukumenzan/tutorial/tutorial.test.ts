@@ -218,13 +218,15 @@ describe("手を引く間", () => {
       }).map(({ letter }) => letter);
     }
 
-    test("同じ文字に同じ数字が入ることを使えば決まり、使わなければ決まらないこと", () => {
+    test("教えたルールを全部使えば決まること", () => {
       expect(listDecided({})).toContain(sumLetter);
-      expect(listDecided({ sameLetter: false })).not.toContain(sumLetter);
     });
 
-    test("桁の足し算を使わなければ決まらないこと", () => {
-      expect(listDecided({ sum: false })).not.toContain(sumLetter);
+    test.each([
+      ["同じ文字に同じ数字が入ること", { sameLetter: false }],
+      ["桁の足し算", { sum: false }],
+    ])("%sを使わなければ決まらないこと", (_, reading) => {
+      expect(listDecided(reading)).not.toContain(sumLetter);
     });
   });
 

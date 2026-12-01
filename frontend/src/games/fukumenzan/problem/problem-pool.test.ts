@@ -125,7 +125,7 @@ describe("listFukumenzanPoolEntries", () => {
   });
 });
 
-describe("遊び方の例の式", () => {
+describe("遊び方とチュートリアルの例の式", () => {
   const exampleKeys = Object.values(fukumenzanGuideExampleProblems).map(
     getFukumenzanSameProblemKey,
   );
