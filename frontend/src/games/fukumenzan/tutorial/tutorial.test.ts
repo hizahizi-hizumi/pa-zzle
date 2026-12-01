@@ -10,6 +10,7 @@ import {
 } from "@/games/fukumenzan/puzzle/state";
 import {
   _private,
+  describeFukumenzanTutorialIgnoredPress,
   describeFukumenzanTutorialMistake,
   describeFukumenzanTutorialStep,
   FUKUMENZAN_TUTORIAL_LETTERS,
@@ -20,7 +21,9 @@ import {
   findFukumenzanTutorialHint,
   fukumenzanTutorial,
   getFukumenzanTutorialCueTarget,
+  getFukumenzanTutorialMiscalculatedColumns,
   getFukumenzanTutorialProgressRatio,
+  getFukumenzanTutorialViolationLetters,
 } from "@/games/fukumenzan/tutorial/tutorial";
 import {
   finishTutorialIntro,
@@ -199,6 +202,40 @@ describe("手を引く間", () => {
     expect(decidedLetters).not.toContain(steps[stepIndex]!.letter);
   });
 
+  describe("足し算を示す手順の札", () => {
+    const sumIndex = steps.findIndex((step) => step.introducedRuleId === "sum");
+    const sumStep = steps[sumIndex]!;
+    const operationLetter = steps[0]!.letter;
+    const { placedDigits } = playSteps(sumIndex).boardState.puzzleState;
+    const { columns } = getFukumenzanEquationStructure(
+      FUKUMENZAN_TUTORIAL_PROBLEM,
+    );
+    const unusedDigits = fukumenzanDigits.filter(
+      (digit) => !placedDigits.includes(digit),
+    );
+
+    test("同じ文字に同じ数字が入ることを使わなければ決まらないこと", () => {
+      // 決め手の桁に2つ並ぶ、札の入れ方を教えた文字の片方を、札の入っていない別の文字とみなして足す。
+      const { addendLetters } = columns[sumStep.reasonPlaces[0]!]!;
+      const sameLetterCount = addendLetters.filter(
+        (letter) => letter === operationLetter,
+      ).length;
+      const results = new Set(
+        unusedDigits.map(
+          (digit) => (placedDigits[operationLetter]! + digit) % 10,
+        ),
+      );
+
+      expect(sameLetterCount).toBe(2);
+      expect(results.size).toBeGreaterThan(1);
+    });
+
+    test("桁の足し算を使わなければ、使っていない札のどれでもよく決まらないこと", () => {
+      expect(placedDigits[sumStep.letter]).toBeNull();
+      expect(unusedDigits.length).toBeGreaterThan(1);
+    });
+  });
+
   describe("候補を書く手順と、その候補から決める最後の手順", () => {
     const candidatesIndex = steps.findIndex(
       (step) => step.kind === "candidates",
@@ -364,19 +401,34 @@ describe("手を離した後", () => {
     expect(hint?.letter).toBe(letterOf("A"));
   });
 
-  test("桁の足し算が合わなくなると、その桁と最後に札を入れた文字を言うこと", () => {
-    const progress = [
-      { letter: letterOf("A"), digit: 9 },
-      { letter: letterOf("E"), digit: 7 },
-    ].reduce(
-      (current, { letter, digit }) =>
+  /** 手を離した後に、札を順に入れた進み。 */
+  function placeAfterSteps(
+    moves: readonly (readonly [string, number])[],
+  ): Progress {
+    return moves.reduce(
+      (current, [letterText, digit]) =>
         perform(current, {
           type: "place",
-          letter,
+          letter: letterOf(letterText),
           digit: digit as FukumenzanDigit,
         }),
       afterSteps,
     );
+  }
+
+  function getViolationLetterTexts(progress: Progress): string[] {
+    const situation = getTutorialSituation(fukumenzanTutorial, progress);
+    return getFukumenzanTutorialViolationLetters(
+      situation,
+      progress.boardState,
+    ).map((letter) => FUKUMENZAN_TUTORIAL_LETTERS[letter]!);
+  }
+
+  test("桁の足し算が合わなくなると、その桁と、印の付いた文字を見直すことを言うこと", () => {
+    const progress = placeAfterSteps([
+      ["A", 9],
+      ["E", 7],
+    ]);
 
     const message = getTutorialMessage(fukumenzanTutorial, progress, {
       entry: "home",
@@ -386,8 +438,72 @@ describe("手を離した後", () => {
     expect(progress.violated).toBe(true);
     expect(message).toEqual({
       headline: "百の位の足し算が合いません",
-      detail: "Eに別の札を入れます",
+      detail: "印の付いた文字に入れた札を見直します",
     });
+  });
+
+  test("合っている文字を最後に動かしても、その文字だけを責めず、合わない桁で札を入れた文字に印を付けること", () => {
+    const progress = placeAfterSteps([
+      ["A", 9],
+      ["E", 7],
+      ["A", 4],
+    ]);
+
+    expect(progress.violated).toBe(true);
+    expect(getViolationLetterTexts(progress)).toEqual(["A", "E"]);
+  });
+
+  test("印は、合わない桁の中の文字にだけ付け、手順で入れたままの文字には付けないこと", () => {
+    // 十の位の A＋A＝14 が Y の 8 と合わない。十の位の Y は手順で入れたまま。
+    const progress = placeAfterSteps([["A", 7]]);
+    const situation = getTutorialSituation(fukumenzanTutorial, progress);
+    const places = getFukumenzanTutorialMiscalculatedColumns(
+      situation,
+      progress.boardState,
+    );
+
+    expect(places).toEqual([1]);
+    expect(getViolationLetterTexts(progress)).toEqual(["A"]);
+  });
+
+  test("足し算が合わない桁が2つあるときは、どちらの桁も言うこと", () => {
+    const progress = placeAfterSteps([
+      ["A", 7],
+      ["E", 6],
+    ]);
+
+    const message = getTutorialMessage(fukumenzanTutorial, progress, {
+      entry: "home",
+      violationSettled: true,
+    });
+
+    expect(message.headline).toBe("十の位と百の位の足し算が合いません");
+    expect(getViolationLetterTexts(progress)).toEqual(["A", "E"]);
+  });
+
+  test("違反の間も、ヒントで答えと違う札の入った文字を示せること", () => {
+    const progress = placeAfterSteps([
+      ["A", 9],
+      ["E", 7],
+    ]);
+    const situation = getTutorialSituation(fukumenzanTutorial, progress);
+
+    const hint = findFukumenzanTutorialHint(situation, progress.boardState);
+
+    expect(hint?.kind).toBe("wrong-digit");
+  });
+
+  test("手を離した後は、答えと違う札を入れても入れなくても進み具合が変わらないこと", () => {
+    const wrong = placeAfterSteps([["A", 9]]);
+    const right = placeAfterSteps([["A", 4]]);
+
+    expect([
+      getFukumenzanTutorialProgressRatio(wrong.stepIndex),
+      getFukumenzanTutorialProgressRatio(right.stepIndex),
+    ]).toEqual([
+      getFukumenzanTutorialProgressRatio(afterSteps.stepIndex),
+      getFukumenzanTutorialProgressRatio(afterSteps.stepIndex),
+    ]);
   });
 
   test("残りを入れ終えると解けること", () => {
@@ -402,7 +518,6 @@ describe("手を離した後", () => {
     );
 
     expect(solved.phase).toBe("solved");
-    expect(getFukumenzanTutorialProgressRatio(solved.boardState)).toBe(1);
   });
 });
 
@@ -557,6 +672,45 @@ describe("手への応え", () => {
 
       expect(progress.stepIndex).toBe(stepIndex + 1);
       expect(progress.boardState.lastMove?.fitsStep).toBe(true);
+    });
+  });
+});
+
+describe("describeFukumenzanTutorialIgnoredPress", () => {
+  test("候補を書く手順でメモをオンにせずに札を入れようとすると、先にメモで書くことを言うこと", () => {
+    const stepIndex = steps.findIndex((step) => step.kind === "candidates");
+    const progress = playSteps(stepIndex);
+    const situation = getTutorialSituation(fukumenzanTutorial, progress);
+
+    const message = describeFukumenzanTutorialIgnoredPress(
+      situation,
+      progress.boardState,
+      { kind: "place", letter: steps[stepIndex]!.letter },
+    );
+
+    expect(message).toEqual({
+      headline:
+        "札を入れる前にメモをオンにして\nYに入るかもしれない数字を書きます",
+      detail: null,
+    });
+  });
+
+  test("手順の文字を選んでほかの文字に入っている札の空いた所を押すと、その札がどこにあるかを言うこと", () => {
+    const stepIndex = steps.findIndex(
+      (step) => step.introducedRuleId === "different",
+    );
+    const progress = playSteps(stepIndex);
+    const situation = getTutorialSituation(fukumenzanTutorial, progress);
+
+    const message = describeFukumenzanTutorialIgnoredPress(
+      situation,
+      progress.boardState,
+      { kind: "used-slot", letter: letterOf("M"), digit: 1 },
+    );
+
+    expect(message).toEqual({
+      headline: "1の札はもうTに入っています",
+      detail: "Mに別の札を入れます",
     });
   });
 });

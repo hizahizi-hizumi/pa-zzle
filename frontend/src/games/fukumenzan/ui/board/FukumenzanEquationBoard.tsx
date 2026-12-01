@@ -42,12 +42,13 @@ type FukumenzanEquationBoardProps = {
   scrollLock?: "all-letters" | "placed-letters";
   /**
    * チュートリアルの印・合図・覆いから抜く所。文字のマスごとに呼び、返した物をマスの中に描く。
-   * `place` は一の位を0として数えた桁、`last` はその文字の最後のマス（上の行から読んだ順）か。
+   * `place` は一の位を0として数えた桁、`last` はその文字の最後のマス（上の行から読んだ順）か、`result` は答えの行のマスか。
    */
   renderTileCue?: (tile: {
     letter: number;
     place: number;
     last: boolean;
+    result: boolean;
   }) => ReactNode;
   /** 覆いから抜く所を示している間 `true`。式を覆う範囲にする。 */
   spotlighting?: boolean;
@@ -235,6 +236,7 @@ export function FukumenzanEquationBoard({
           place,
           last:
             lastCellOfLetter.get(letterText) === cellKey(cell.row, cell.column),
+          result: resultPlace !== null,
         })}
         {underlined && (
           <span
