@@ -477,7 +477,7 @@ export function FukumenzanTutorial({
           >
             <PlayActionButton
               icon={<Pencil />}
-              tone={fukumenzanToneClassNames.playAction}
+              tone={fukumenzanToneClassNames.notesToggle}
               label={FUKUMENZAN_INPUT_LABELS.notes}
               active={notesMode}
               onClick={handleToggleNotesMode}
