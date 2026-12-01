@@ -50,6 +50,11 @@ type FukumenzanEquationBoardProps = {
     last: boolean;
     result: boolean;
   }) => ReactNode;
+  /**
+   * チュートリアルの印でマスごとに囲む文字。選んでいる間も輪郭を続くマスでまとめず、マスごとの角丸で描いて印の内側に
+   * 収める。
+   */
+  framedLetters?: readonly number[];
   /** 覆いから抜く所を示している間 `true`。式を覆う範囲にする。 */
   spotlighting?: boolean;
 };
@@ -83,6 +88,7 @@ export function FukumenzanEquationBoard({
   hint = null,
   scrollLock = "all-letters",
   renderTileCue,
+  framedLetters = [],
   spotlighting = false,
 }: FukumenzanEquationBoardProps) {
   const { addends, result } = problem;
@@ -146,6 +152,10 @@ export function FukumenzanEquationBoard({
           )
           .map(({ row, column }) => cellKey(row, column)),
   );
+  const connectedFrameCells =
+    highlightedLetter !== null && framedLetters.includes(highlightedLetter)
+      ? new Set<string>()
+      : highlightedCells;
 
   function renderTile(
     letterText: string,
@@ -222,7 +232,7 @@ export function FukumenzanEquationBoard({
           />
         )}
         {highlightedLetter === letter && (
-          <SelectionFrame cell={cell} highlightedCells={highlightedCells} />
+          <SelectionFrame cell={cell} highlightedCells={connectedFrameCells} />
         )}
         {candidates.length > 0 && (
           <FukumenzanCandidateMarks
@@ -242,9 +252,10 @@ export function FukumenzanEquationBoard({
           <span
             aria-hidden="true"
             className={cn(
-              "absolute inset-x-[10%] -bottom-[4%] h-[8%] rounded-full",
+              "absolute inset-x-[10%] h-[8%] rounded-full",
               fukumenzanToneClassNames.noticeLine,
             )}
+            style={{ bottom: `-${NOTICE_LINE_OVERHANG_PERCENT}%` }}
           />
         )}
       </button>
@@ -268,8 +279,7 @@ export function FukumenzanEquationBoard({
     <div
       role="group"
       aria-label="式"
-      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
-      className="grid"
+      className="relative grid"
       style={{
         // 罫線の行は細いので、マスの大きさは文字の行の数と + の列を含めた桁の数で決める。
         ["--fukumenzan-tile" as string]: `min(calc(100cqw / ${columnCount}), calc((100cqh - 1rem) / ${rowCount}), 6rem)`,
@@ -294,6 +304,17 @@ export function FukumenzanEquationBoard({
         style={{ gridRow: addends.length + 1, gridColumn: "1 / -1" }}
       />
       {renderWord(result, addends.length + 1, true)}
+      {spotlighting && (
+        // 計算違いの赤い線は答えのマスの下へはみ出すので、覆いから抜く範囲もその分だけ下へ広げる。
+        <span
+          aria-hidden="true"
+          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+          className="pointer-events-none absolute inset-x-0 top-0"
+          style={{
+            bottom: `calc(var(--fukumenzan-tile) * -${NOTICE_LINE_OVERHANG_PERCENT} / 100)`,
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -317,6 +338,9 @@ function listLetterCells(
     }));
   });
 }
+
+/** 計算違いの赤い線が、答えのマスの下へはみ出す長さ。マスの高さに対する百分率。 */
+const NOTICE_LINE_OVERHANG_PERCENT = 4;
 
 const FRAME_WIDTH = "3px";
 const FRAME_RADIUS = "18%";

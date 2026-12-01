@@ -462,6 +462,7 @@ export function FukumenzanTutorial({
                   getLetterHandlers={input.getLetterHandlers}
                   onClearAnimationComplete={handleClearAnimationComplete}
                   renderTileCue={showsGoal ? undefined : renderTileCue}
+                  framedLetters={showsGoal ? [] : markedLetters}
                   spotlighting={!showsGoal && spotlighting}
                 />
               </div>
