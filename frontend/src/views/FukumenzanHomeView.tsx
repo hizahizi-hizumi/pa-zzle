@@ -3,6 +3,7 @@ import { useGameHome } from "@/app/game-home/game-home";
 import { fukumenzanCatalogEntry } from "@/app/game-integration/fukumenzan/fukumenzan-catalog-entry";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
+import { FukumenzanTutorial } from "@/games/fukumenzan/ui/FukumenzanTutorial";
 
 export function FukumenzanHomeView() {
   const { screenProps } = useGameHome(fukumenzanCatalogEntry);
@@ -16,6 +17,13 @@ export function FukumenzanHomeView() {
           open={open}
           onClose={onClose}
           onOpenTutorial={onOpenTutorial}
+        />
+      )}
+      renderTutorial={({ open, onClose, playStart }) => (
+        <FukumenzanTutorial
+          open={open}
+          playStart={playStart}
+          onClose={onClose}
         />
       )}
     />

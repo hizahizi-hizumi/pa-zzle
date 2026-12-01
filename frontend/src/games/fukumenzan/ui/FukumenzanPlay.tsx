@@ -24,6 +24,7 @@ import {
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
+import { FukumenzanTutorial } from "@/games/fukumenzan/ui/FukumenzanTutorial";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
@@ -135,6 +136,9 @@ export function FukumenzanPlay({
           onClose={onClose}
           onOpenTutorial={onOpenTutorial}
         />
+      )}
+      renderTutorial={({ open, onClose }) => (
+        <FukumenzanTutorial open={open} onClose={onClose} />
       )}
       renderResultScreen={(clearedResult) => (
         <FukumenzanResultScreen

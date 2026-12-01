@@ -192,8 +192,7 @@ frontend/src/games/
 - 2つ以上のゲームが使う遊び方の並べ方と見せ方は、`frontend/src/components/` の `HowToPlay` で始まる共通の部品と `how-to-play-` で始まるモジュールに置く。
 - 共通の部品に足す props は任意で受け取る。
 - ゲームのホームへは `views/<Game>HomeView.tsx` から `GameHomeScreen` の `renderHowToPlayDialog` で、プレイ画面へは `ui/<Game>Play.tsx` から `GamePlayFrame` の `renderHowToPlayDialog` で渡す。
-- 遊び方を開く画面（`views/GameHowToView.tsx`）へは、`app/game-integration/game-guide.tsx` に `<Game>HowToPlayDialog` を登録して渡す。
-- チュートリアルを提供するゲームは、チュートリアルを開く画面（`views/GameTutorialView.tsx`）へ渡す `<Game>Tutorial` も `game-guide.tsx` に登録する。
+- 遊び方とチュートリアルを開く画面（`views/GameHowToView.tsx`・`views/GameTutorialView.tsx`）へは、`app/game-integration/game-guide.tsx` に `<Game>HowToPlayDialog` と `<Game>Tutorial` を登録して渡す。
 
 ## 依存方向
 
