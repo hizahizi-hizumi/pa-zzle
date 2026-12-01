@@ -153,19 +153,17 @@ export function FukumenzanTutorial({
   const { boardState } = progress;
   const playing = progress.phase === "playing";
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 手順を終えた手の後は、入れた文字と決め手を少し見せてから次の印を出す。
+  // 手順を終えた手の後は、入れた文字と決め手を少し見せてから、次の手順か手を離した後の一言に替える。
   const cueDelayMs =
-    playing && guiding && boardState.lastMove?.fitsStep
-      ? NEXT_STEP_CUE_DELAY_MS
-      : 0;
+    playing && boardState.lastMove?.fitsStep ? NEXT_STEP_CUE_DELAY_MS : 0;
   const cueShown =
     cueDelayMs === 0 || idleProgress === progress || recallId !== null;
   const heldStep =
-    playing && guiding && !cueShown
+    playing && !cueShown
       ? (fukumenzanTutorial.steps[progress.stepIndex - 1] ?? null)
       : null;
   // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
-  const hintRequestable = playing && !guiding;
+  const hintRequestable = playing && !guiding && heldStep === null;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findFukumenzanTutorialHint(situation, boardState)
@@ -192,14 +190,14 @@ export function FukumenzanTutorial({
         ? [hint.letter]
         : violationLetters;
   // 指は、次に押す文字を選ぶまでだけ出す。選んだ後と、入れた札が合わない間は、札の選びや赤い線を隠さないよう輪郭だけにする。
-  const pointedLetter =
-    hint?.letter ??
-    (cuedLetter !== null &&
-    selectedLetter !== cuedLetter &&
-    !progress.violated &&
-    mistake === null
-      ? cuedLetter
-      : null);
+  // 手がかりも、足し算が合わない間は赤い線を隠さないよう輪郭だけにする。
+  const pointedLetter = progress.violated
+    ? null
+    : (hint?.letter ??
+      (cuedLetter !== null && selectedLetter !== cuedLetter && mistake === null
+        ? cuedLetter
+        : null));
+  const stepPointer = cuedLetter !== null ? (step?.pointer ?? null) : null;
   const spotlitPlaces = !playing
     ? []
     : heldStep !== null
@@ -252,14 +250,17 @@ export function FukumenzanTutorial({
   function perform(action: FukumenzanTutorialAction): void {
     const next = performTutorialAction(fukumenzanTutorial, progress, action);
     // 手を引いている間に印の無い手を打たれたら、盤面も選びも変えず、印の線を短く濃くして目を向けさせ、要るときは一言を添える。
+    // 札を運んだ手は、入力が先に選びを外しているので、打つ前の選びに戻す。
     if (next === progress) {
       recallCue();
       keepSelection();
+      setSelection(selection);
       if (action.type === "place") {
         notify(
           describeFukumenzanTutorialIgnoredPress(situation, boardState, {
             kind: "place",
             letter: action.letter,
+            digit: action.digit,
           }),
         );
       }
@@ -271,9 +272,16 @@ export function FukumenzanTutorial({
     setOperation(
       createOperation(nextOperationIdRef.current++, action, next.boardState),
     );
-    // 手順を終えたら選びを外し、次の印へ目を向けさせる。候補を書く間は、続けて書けるよう選んだままにする。
+    // 手順を終えたら選びを外し、次の印へ目を向けさせる。
     if (next.stepIndex !== progress.stepIndex || next.phase !== "playing") {
       setSelection(null);
+      return;
+    }
+    // 手順の文字に答えと違う札を入れたときと、候補を書いたときは、その文字を選んだままにする。次に押した札で入れ替わり、
+    // 書いた候補はもう一度押すと消える。
+    if (guiding && action.letter === step?.letter && action.type !== "return") {
+      keepSelection();
+      setSelection({ kind: "letter", letter: action.letter });
     }
   }
 
@@ -310,6 +318,7 @@ export function FukumenzanTutorial({
       return;
     }
     setRecall(null);
+    setNotice(null);
     setNotesMode((current) => !current);
   }
 
@@ -390,10 +399,13 @@ export function FukumenzanTutorial({
         {/* 指は文字の最後（いちばん下）のマスにだけ添え、ほかのマスは輪郭だけにする。 */}
         {/* 答えの行のマスでは、マスの中の候補と決め手の桁を隠さないよう、下の何も無い所から指す。 */}
         {marked &&
-          (last && pointedLetter === letter ? (
+          (pointedLetter === letter &&
+          (stepPointer === null ? last : stepPointer.place === place) ? (
             <TutorialCue
               kind="pointer"
-              placement={result ? "below" : "center"}
+              placement={
+                stepPointer?.placement ?? (result ? "below" : "center")
+              }
               recallId={recallId}
             />
           ) : (
