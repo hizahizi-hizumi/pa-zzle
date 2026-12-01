@@ -106,14 +106,16 @@ export const differentLetterRuleExample: FukumenzanHowToPlayExample = {
 };
 
 /**
- * 先頭の0のルールの、できる形とできない形。できる形は先頭の M と D に 1 と 8 を入れた形で、D に 0 を入れる手を示す。
- * D の 8 が元の所へ戻るので、札に 8 を入れる。できない形は、その手を打った後の形で、札の並びを描かない。
+ * 先頭の0のルールの、できる形とできない形。できる形は先頭の M と D に 1 と 8 を入れた形で、D に 1〜9 の札（9）を入れ替える
+ * 手を示し、入れ替えてもできるままであることを見せる。手がかりで 0 を示すと、できる形に 0 を入れてよいと読まれるため。
+ * D の 8 が元の所へ戻るので、札に 8 を入れる。0 の札も並べ、D に入れるとできない形になることを触って確かめられるようにする。
+ * できない形は、できる形の D に 0 を入れた形で、札の並びを描かない。
  */
 export const leadingZeroRuleExamples = [
   {
     placed: { M: 1, D: 8 },
     shownDigits: [0, 1, 2, 8, 9],
-    moves: [{ gesture: "tap-or-drag", from: card(0), to: letter("D") }],
+    moves: [{ gesture: "tap-or-drag", from: card(9), to: letter("D") }],
     verdict: "leading-zero",
   },
   {
