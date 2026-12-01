@@ -101,8 +101,6 @@ const structure = getFukumenzanEquationStructure(FUKUMENZAN_TUTORIAL_PROBLEM);
 
 export const FUKUMENZAN_TUTORIAL_LETTERS = structure.letters;
 
-export const FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT = structure.letters.length;
-
 const solutionByLetter: Readonly<Record<string, FukumenzanDigit>> = {
   Y: 8,
   A: 4,
@@ -434,7 +432,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
     introducedRuleId: "different",
     message: {
       headline: "0〜9の札は1枚ずつしかないので\n違う文字には違う数字が入ります",
-      detail: "千の位のMに札を入れます",
+      detail:
+        "千の位の上の数字と繰り上がりを足すと\n10か11なのでMに入るのは0か1です",
     },
   },
   {
@@ -465,6 +464,19 @@ const steps: readonly FukumenzanTutorialStep[] = [
     },
   },
 ];
+
+/**
+ * 入口から完成までの段の数。手を引く手順ごとに1段、手を離した後の残りを1段とする。
+ * 本番は入れた札の正誤を途中で示さないので、答えと同じ札の数では数えない。
+ */
+export const FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
+
+/** 手を引く手順で札を入れた文字。手を離した後の違反で、直す所の印から外す。 */
+const steppedLetters: ReadonlySet<number> = new Set(
+  steps
+    .filter((step) => step.kind !== "candidates")
+    .map(({ letter }) => letter),
+);
 
 function hasSameDigits(
   left: readonly FukumenzanDigit[],
@@ -585,20 +597,49 @@ function describeViolation(
   situation: FukumenzanTutorialSituation,
   state: FukumenzanTutorialBoardState,
 ): TutorialMessage {
-  const [place] = getFukumenzanTutorialMiscalculatedColumns(situation, state);
+  const places = getFukumenzanTutorialMiscalculatedColumns(situation, state);
   const { step } = situation;
   return {
     headline:
-      place === undefined
+      places.length === 0
         ? "足し算が合わない桁があります"
-        : `${namePlace(place)}の足し算が合いません`,
+        : `${places.map(namePlace).join("と")}の足し算が合いません`,
     detail:
       step !== null
         ? `${nameLetter(step.letter)}に別の札を入れます`
-        : state.lastMove === null
-          ? null
-          : `${nameLetter(state.lastMove.letter)}に別の札を入れます`,
+        : "印の付いた文字に入れた札を見直します",
   };
+}
+
+/**
+ * 足し算が合わない桁の中で、直す所として印を付ける文字。手を引く間は手順の文字だけ。手を離した後は、合わない桁にある、
+ * 遊ぶ人が札を入れた文字の全部で、手順で入れたままの文字は除く。最後に動かした文字だけを責めると、合っている文字を直させてしまうため。
+ */
+export function getFukumenzanTutorialViolationLetters(
+  situation: FukumenzanTutorialSituation,
+  state: FukumenzanTutorialBoardState,
+): readonly number[] {
+  const places = getFukumenzanTutorialMiscalculatedColumns(situation, state);
+  if (places.length === 0) {
+    return [];
+  }
+  const { step } = situation;
+  if (step !== null) {
+    return [step.letter];
+  }
+  const letters = places.flatMap((place) => {
+    const { addendLetters, resultLetter } = structure.columns[place]!;
+    return [...addendLetters, resultLetter];
+  });
+  return [...new Set(letters)]
+    .filter((letter) => {
+      const digit = state.puzzleState.placedDigits[letter];
+      return (
+        digit !== null &&
+        !(steppedLetters.has(letter) && digit === solution[letter])
+      );
+    })
+    .sort((left, right) => left - right);
 }
 
 /**
@@ -710,6 +751,38 @@ export function getFukumenzanTutorialCueTarget(
   return { kind: "letter", letter: step.letter };
 }
 
+/**
+ * 手を引いている間に、盤面を変えずに終わった手への一言。言い替えなければ `null`（印を濃くし直すだけにする）。
+ * - `place`: 文字に札を入れようとした。候補を書く手順で、メモをオンにせずに入れようとしたときに言う。
+ * - `used-slot`: 文字を選んでから、ほかの文字に入っている札の空いた所を押した。
+ */
+export function describeFukumenzanTutorialIgnoredPress(
+  { step }: FukumenzanTutorialSituation,
+  { puzzleState }: FukumenzanTutorialBoardState,
+  press:
+    | { kind: "place"; letter: number }
+    | { kind: "used-slot"; letter: number; digit: FukumenzanDigit },
+): TutorialMessage | null {
+  if (step === null || press.letter !== step.letter) {
+    return null;
+  }
+  if (press.kind === "place") {
+    return step.kind === "candidates"
+      ? {
+          headline: `札を入れる前にメモをオンにして\n${nameLetter(step.letter)}に入るかもしれない数字を書きます`,
+          detail: null,
+        }
+      : null;
+  }
+  const holder = puzzleState.placedDigits.indexOf(press.digit);
+  return holder < 0 || step.kind !== "placement"
+    ? null
+    : {
+        headline: `${press.digit}の札はもう${nameLetter(holder)}に入っています`,
+        detail: `${nameLetter(step.letter)}に別の札を入れます`,
+      };
+}
+
 /** 手を引いている間に押せる文字。手順の文字だけで、ほかの文字を押したら印を濃くし直す。 */
 export function isFukumenzanTutorialLetterSelectable(
   { step }: FukumenzanTutorialSituation,
@@ -777,14 +850,14 @@ export function findFukumenzanTutorialHint(
   };
 }
 
-/** 入口から完成までの進み具合。答えと同じ札の入った文字の割合。 */
-export function getFukumenzanTutorialProgressRatio({
-  puzzleState,
-}: FukumenzanTutorialBoardState): number {
-  const fitted = puzzleState.placedDigits.filter(
-    (digit, letter) => digit === solution[letter],
-  ).length;
-  return fitted / FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT;
+/**
+ * 入口から完成までの進み具合。手を引く間は終えた手順の数で進め、手を離した後は解けるまで進めない。
+ * 解けたときは、出す側が満たす。
+ */
+export function getFukumenzanTutorialProgressRatio(stepIndex: number): number {
+  return (
+    Math.min(stepIndex, steps.length) / FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT
+  );
 }
 
 function createBoardState(

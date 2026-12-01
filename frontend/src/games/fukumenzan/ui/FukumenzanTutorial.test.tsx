@@ -134,6 +134,76 @@ describe("ゲームのホームから開いた場合", () => {
     expect(recall).toBe(true);
   });
 
+  test("T を選んで1でない札を押しても、T の選びを保ったまま1の札の印を濃くし直すこと", () => {
+    pressLetter("T");
+    pressCard(5);
+
+    const selected = getLetterTiles("T")[0]!.getAttribute("aria-pressed");
+    const card = within(
+      within(getScreen()).getByRole("group", { name: "札" }),
+    ).getByRole("button", { name: "1 の札" });
+
+    expect(selected).toBe("true");
+    expect(card.querySelector('[data-tutorial-cue="recall"]')).not.toBeNull();
+  });
+
+  test("札を自分で選ぶ手順では、印の文字を選ぶと指を消して輪郭だけを残すこと", () => {
+    pressLetter("T");
+    pressCard(1);
+    advanceTime(nextCueMs);
+    pressLetter("U");
+
+    const marked = getLetterTiles("U")[0]!.querySelector(
+      '[data-tutorial-cue="mark"]',
+    );
+
+    expect(getPointedLetters()).toEqual([]);
+    expect(marked).not.toBeNull();
+  });
+
+  test("M を選んでほかの文字に入っている札の空いた所を押すと、選びを保ってその札の在りかを言うこと", () => {
+    pressLetter("T");
+    pressCard(1);
+    advanceTime(nextCueMs);
+    pressLetter("U");
+    pressCard(2);
+    advanceTime(nextCueMs);
+    pressLetter("M");
+    fireEvent.click(
+      within(within(getScreen()).getByRole("group", { name: "札" })).getByRole(
+        "button",
+        { name: /^1 の札の場所/ },
+      ),
+    );
+
+    const selected = getLetterTiles("M")[0]!.getAttribute("aria-pressed");
+
+    expect(selected).toBe("true");
+    expect(queryShownText("1の札はもうTに入っています")).not.toBeNull();
+  });
+
+  test("候補を書く手順でメモをオンにせずに札を入れようとすると、選びを保ってメモで書くことを言うこと", () => {
+    pressLetter("T");
+    pressCard(1);
+    advanceTime(nextCueMs);
+    pressLetter("U");
+    pressCard(2);
+    advanceTime(nextCueMs);
+    pressLetter("M");
+    pressCard(0);
+    advanceTime(nextCueMs);
+    pressLetter("Y");
+    pressCard(8);
+
+    const selected = getLetterTiles("Y")[0]!.getAttribute("aria-pressed");
+    const notice = queryShownText(
+      "札を入れる前にメモをオンにして\nYに入るかもしれない数字を書きます",
+    );
+
+    expect(selected).toBe("true");
+    expect(notice).not.toBeNull();
+  });
+
   test("候補を書く手順の前は、メモを切り替えないこと", () => {
     pressNotes();
 

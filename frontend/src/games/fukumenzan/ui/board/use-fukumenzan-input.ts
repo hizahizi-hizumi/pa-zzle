@@ -100,6 +100,7 @@ type SelectionActions = {
   onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
   onReturnDigit: (letter: number) => void;
   onToggleCandidate: (letter: number, digit: FukumenzanDigit) => void;
+  onPressUsedSlot?: (letter: number, digit: FukumenzanDigit) => void;
 };
 
 /**
@@ -138,6 +139,15 @@ function pressEmptySlot(actions: SelectionActions, digit: FukumenzanDigit) {
     actions.onToggleCandidate(selection.letter, digit);
     return;
   }
+  if (
+    actions.onPressUsedSlot &&
+    !notesMode &&
+    selection?.kind === "letter" &&
+    puzzleState.placedDigits[selection.letter] === null
+  ) {
+    actions.onPressUsedSlot(selection.letter, digit);
+    return;
+  }
   returnSelectedDigit(actions);
 }
 
@@ -171,6 +181,11 @@ type FukumenzanInputOptions = {
   onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
   onReturnDigit: (letter: number) => void;
   onToggleCandidate: (letter: number, digit: FukumenzanDigit) => void;
+  /**
+   * メモがオフで空の文字を選んでいるときに、ほかの文字に入っている札の空いた所を押した。渡すと選びを外さずにこれを呼び、
+   * 渡さなければ選びを外す（チュートリアルが、何も起きなかった手に一言を返すのに使う）。
+   */
+  onPressUsedSlot?: (letter: number, digit: FukumenzanDigit) => void;
   /**
    * 落とし先を探す範囲。渡さなければ画面全体から探す。同じ式を並べる遊び方の例が、ほかの例の文字へ札を落とさないよう渡す。
    */
@@ -206,6 +221,7 @@ export function useFukumenzanInput({
   onPlaceDigit,
   onReturnDigit,
   onToggleCandidate,
+  onPressUsedSlot,
   dropScopeRef,
   releaseAreaRef,
   keyboardAreaRef,
@@ -370,6 +386,7 @@ export function useFukumenzanInput({
     onPlaceDigit,
     onReturnDigit,
     onToggleCandidate,
+    onPressUsedSlot,
   };
 
   function getCardHandlers(digit: FukumenzanDigit): FukumenzanInputHandlers {

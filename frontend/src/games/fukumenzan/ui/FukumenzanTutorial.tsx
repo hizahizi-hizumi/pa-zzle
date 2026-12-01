@@ -21,6 +21,7 @@ import {
 import type { FukumenzanDigit } from "@/games/fukumenzan/puzzle/state";
 import {
   canToggleFukumenzanTutorialNotes,
+  describeFukumenzanTutorialIgnoredPress,
   describeFukumenzanTutorialMistake,
   describeFukumenzanTutorialStep,
   FUKUMENZAN_TUTORIAL_LETTERS,
@@ -34,6 +35,7 @@ import {
   getFukumenzanTutorialCueTarget,
   getFukumenzanTutorialMiscalculatedColumns,
   getFukumenzanTutorialProgressRatio,
+  getFukumenzanTutorialViolationLetters,
   isFukumenzanTutorialLetterSelectable,
 } from "@/games/fukumenzan/tutorial/tutorial";
 import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow";
@@ -56,6 +58,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
@@ -77,6 +80,12 @@ type FukumenzanTutorialProgress = TutorialProgress<
  */
 type FukumenzanTutorialRecall = {
   id: number;
+  progress: FukumenzanTutorialProgress;
+};
+
+/** 手を引いている間に、盤面を変えずに終わった手への一言。同じ進みの間だけ出す。 */
+type FukumenzanTutorialNotice = {
+  message: TutorialMessage;
   progress: FukumenzanTutorialProgress;
 };
 
@@ -130,6 +139,9 @@ export function FukumenzanTutorial({
   const [idleProgress, setIdleProgress] =
     useState<FukumenzanTutorialProgress | null>(null);
   const [recall, setRecall] = useState<FukumenzanTutorialRecall | null>(null);
+  const [notice, setNotice] = useState<FukumenzanTutorialNotice | null>(null);
+  // 盤面を変えずに終わった手の直後に、入力が選びを外そうとしても、遊ぶ人の選びを保つ。
+  const keepsSelectionRef = useRef(false);
   // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const [operation, setOperation] = useState<FukumenzanOperation | null>(null);
   const nextOperationIdRef = useRef(1);
@@ -153,7 +165,7 @@ export function FukumenzanTutorial({
       ? (fukumenzanTutorial.steps[progress.stepIndex - 1] ?? null)
       : null;
   // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
-  const hintRequestable = playing && !guiding && !progress.violated;
+  const hintRequestable = playing && !guiding;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findFukumenzanTutorialHint(situation, boardState)
@@ -163,15 +175,31 @@ export function FukumenzanTutorial({
     playing && cueShown
       ? getFukumenzanTutorialCueTarget(situation, { notesMode, selectedLetter })
       : null;
-  // 手を離した後に足し算が合わなくなったら、直す所として最後に札を動かした文字に印を付ける。
-  const fixLetter =
-    playing && !guiding && progress.violated
-      ? (boardState.lastMove?.letter ?? null)
-      : null;
-  const markedLetter =
-    cueTarget?.kind === "letter"
-      ? cueTarget.letter
-      : (hint?.letter ?? fixLetter);
+  const shownNotice = notice?.progress === progress ? notice.message : null;
+  const mistake = playing
+    ? describeFukumenzanTutorialMistake(situation, boardState)
+    : null;
+  // 手を離した後に足し算が合わなくなったら、合わない桁の中で遊ぶ人が札を入れた文字の全部に、直す所の印を付ける。
+  const violationLetters =
+    playing && !guiding && progress.violated && hint === null
+      ? getFukumenzanTutorialViolationLetters(situation, boardState)
+      : [];
+  const cuedLetter = cueTarget?.kind === "letter" ? cueTarget.letter : null;
+  const markedLetters =
+    cuedLetter !== null
+      ? [cuedLetter]
+      : hint !== null
+        ? [hint.letter]
+        : violationLetters;
+  // 指は、次に押す文字を選ぶまでだけ出す。選んだ後と、入れた札が合わない間は、札の選びや赤い線を隠さないよう輪郭だけにする。
+  const pointedLetter =
+    hint?.letter ??
+    (cuedLetter !== null &&
+    selectedLetter !== cuedLetter &&
+    !progress.violated &&
+    mistake === null
+      ? cuedLetter
+      : null);
   const spotlitPlaces = !playing
     ? []
     : heldStep !== null
@@ -210,13 +238,34 @@ export function FukumenzanTutorial({
     }
   }
 
+  function keepSelection(): void {
+    keepsSelectionRef.current = true;
+    queueMicrotask(() => {
+      keepsSelectionRef.current = false;
+    });
+  }
+
+  function notify(message: TutorialMessage | null): void {
+    setNotice(message === null ? null : { message, progress });
+  }
+
   function perform(action: FukumenzanTutorialAction): void {
     const next = performTutorialAction(fukumenzanTutorial, progress, action);
-    // 手を引いている間に印の無い手を打たれたら、盤面は変えず、印の線を短く濃くして目を向けさせる。
+    // 手を引いている間に印の無い手を打たれたら、盤面も選びも変えず、印の線を短く濃くして目を向けさせ、要るときは一言を添える。
     if (next === progress) {
       recallCue();
+      keepSelection();
+      if (action.type === "place") {
+        notify(
+          describeFukumenzanTutorialIgnoredPress(situation, boardState, {
+            kind: "place",
+            letter: action.letter,
+          }),
+        );
+      }
       return;
     }
+    setNotice(null);
     setRecall(null);
     setProgress(next);
     setOperation(
@@ -228,7 +277,22 @@ export function FukumenzanTutorial({
     }
   }
 
+  function handlePressUsedSlot(letter: number, digit: FukumenzanDigit): void {
+    recallCue();
+    notify(
+      describeFukumenzanTutorialIgnoredPress(situation, boardState, {
+        kind: "used-slot",
+        letter,
+        digit,
+      }),
+    );
+  }
+
   function handleSelectionChange(nextSelection: FukumenzanSelection): void {
+    if (nextSelection === null && keepsSelectionRef.current) {
+      keepsSelectionRef.current = false;
+      return;
+    }
     // 手を引いている間に印の無い文字を押されたら、赤は使わず、印の線を短く濃くして目を向けさせる。
     if (
       nextSelection?.kind === "letter" &&
@@ -259,6 +323,7 @@ export function FukumenzanTutorial({
     onReturnDigit: (letter) => perform({ type: "return", letter }),
     onToggleCandidate: (letter, digit) =>
       perform({ type: "candidate", letter, digit }),
+    onPressUsedSlot: guiding ? handlePressUsedSlot : undefined,
     releaseAreaRef: playBodyRef,
   });
 
@@ -274,6 +339,7 @@ export function FukumenzanTutorial({
     setIdleProgress(null);
     setHintRequestedProgress(null);
     setRecall(null);
+    setNotice(null);
     setOperation(null);
     setSelection(null);
     setNotesMode(false);
@@ -307,22 +373,29 @@ export function FukumenzanTutorial({
     letter,
     place,
     last,
+    result,
   }: {
     letter: number;
     place: number;
     last: boolean;
+    result: boolean;
   }) {
-    const marked = markedLetter === letter;
+    const marked = markedLetters.includes(letter);
     return (
       <>
         <TutorialSpotlight
           active={spotlighting && (marked || spotlitPlaces.includes(place))}
           className="inset-[6%] rounded-[14%]"
         />
-        {/* 指は、ほかの文字を隠さないよう文字の最後（いちばん下）のマスにだけ添え、ほかのマスは輪郭だけにする。 */}
+        {/* 指は文字の最後（いちばん下）のマスにだけ添え、ほかのマスは輪郭だけにする。 */}
+        {/* 答えの行のマスでは、マスの中の候補と決め手の桁を隠さないよう、下の何も無い所から指す。 */}
         {marked &&
-          (last ? (
-            renderPointer()
+          (last && pointedLetter === letter ? (
+            <TutorialCue
+              kind="pointer"
+              placement={result ? "below" : "center"}
+              recallId={recallId}
+            />
           ) : (
             <TutorialCue kind="mark" recallId={recallId} />
           ))}
@@ -445,9 +518,8 @@ export function FukumenzanTutorial({
       message={
         // 手順を終えた手の決め手を残して見せる間は、一言も終えた手順のままにし、次の印と一緒に替える。
         heldStep?.message ??
-        (playing && !progress.violated
-          ? describeFukumenzanTutorialMistake(situation, boardState)
-          : null) ??
+        shownNotice ??
+        (progress.violated ? null : mistake) ??
         hint?.message ??
         (progress.violated
           ? null
@@ -462,7 +534,7 @@ export function FukumenzanTutorial({
       progress={
         progress.phase === "solved" || progress.phase === "completed"
           ? 1
-          : getFukumenzanTutorialProgressRatio(boardState)
+          : getFukumenzanTutorialProgressRatio(progress.stepIndex)
       }
       progressStepCount={FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
