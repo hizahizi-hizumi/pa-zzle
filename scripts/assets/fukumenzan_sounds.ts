@@ -1,11 +1,11 @@
 /**
- * 覆面算の効果音を合成して書き出す。題材は、方眼の紙に厚紙の札を置き、鉛筆で × を付け、消しゴムで消す筆算。
+ * 覆面算の効果音を合成して書き出す。題材は、方眼の紙に厚紙の札を置き、鉛筆で候補の数字を書き、消しゴムで消す筆算。
  *
  * 書き出し先は frontend/src/games/fukumenzan/assets/sounds/ の次の8つ。
  *
  * - placed.flac: 札を文字に置く、厚紙が紙に当たる軽い音。
- * - crossed.flac: 札に × を付ける、鉛筆の短い2画。
- * - uncrossed.flac: × を外す、消しゴムの柔らかい擦れ。
+ * - written.flac: 文字に候補の数字を書く、鉛筆の短い2画。
+ * - erased.flac: 候補を消す、消しゴムの柔らかい擦れ。
  * - returned.flac: 札を列へ戻す、厚紙が紙の上を滑って止まる音。
  * - cleared-step-1〜3.flac: 答えの桁が一の位から跳ねていく段ごとの、鉛筆の小さな印と澄んだ音。段ごとに音を上げる。
  * - cleared-chord.flac: 最後の桁が跳ねたときの、ド・ミ・ソ・ドの澄んだ和音。
@@ -54,9 +54,9 @@ const finishes = {
   // ナンプレの数字・タクズのタイル・マインスイーパーの旗が -37 前後。
   placed: { seconds: 0.065, rms50Db: -37.0 },
   // いちばん回数の多い操作。ナンプレのメモ（-44.6）と数字（-37.0）の間。
-  crossed: { seconds: 0.06, rms50Db: -42.0 },
+  written: { seconds: 0.06, rms50Db: -42.0 },
   // 外す向き。ナンプレのメモを消す音（-43.9）にそろえる。
-  uncrossed: { seconds: 0.055, rms50Db: -43.5 },
+  erased: { seconds: 0.055, rms50Db: -43.5 },
   // 外す向き。タクズの空に戻す音（-38.6）・マインスイーパーの旗を外す音（-39.3）にそろえる。
   returned: { seconds: 0.07, rms50Db: -39.5 },
   // ナンプレ・タクズのクリアの段の音が -35 前後。
@@ -268,7 +268,7 @@ async function renderInBrowser({
         overtones: [0.25],
       });
     },
-    crossed(context) {
+    written(context) {
       for (const [index, start] of [0, 0.026].entries()) {
         scratch(context, {
           start,
@@ -282,7 +282,7 @@ async function renderInBrowser({
         });
       }
     },
-    uncrossed(context) {
+    erased(context) {
       scratch(context, {
         start: 0,
         attack: 0.012,

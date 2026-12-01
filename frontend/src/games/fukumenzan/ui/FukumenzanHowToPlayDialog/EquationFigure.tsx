@@ -3,12 +3,8 @@ import {
   listFukumenzanLeadingZeroLetters,
   listFukumenzanMiscalculatedColumns,
 } from "@/games/fukumenzan/puzzle/rules";
-import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow";
 import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard";
-import {
-  createExamplePuzzleState,
-  getExampleLetterIndex,
-} from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-board";
+import { createExamplePuzzleState } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-board";
 import {
   type FukumenzanHowToPlayExample,
   howToPlayProblem,
@@ -25,28 +21,18 @@ import {
 import { getExampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 
 type EquationFigureProps = {
-  figure: Pick<FukumenzanHowToPlayExample, "placed" | "crossed">;
+  figure: Pick<FukumenzanHowToPlayExample, "placed" | "candidates">;
   label: string;
-  /** 本番の選んだ姿で示す文字。その文字に付けた × を、式の下の 0〜9 の札の並びに描く。 */
-  selectedLetter: string;
 };
 
 const letters = listFukumenzanLetters(howToPlayProblem);
 
 /**
- * 押せない図にする、本番の盤面部品で描いた式と札の並び。文字を選んだ本番の姿で、選んだ文字の × を札に描く。
+ * 押せない図にする、本番の盤面部品で描いた式。何も選んでいない本番の姿で、書いた候補を見せる。
  * 先頭の0と計算違いの知らせは本番と同じ関数で求める。
  */
-export function EquationFigure({
-  figure,
-  label,
-  selectedLetter,
-}: EquationFigureProps) {
+export function EquationFigure({ figure, label }: EquationFigureProps) {
   const puzzleState = createExamplePuzzleState(figure);
-  const selection = {
-    kind: "letter",
-    letter: getExampleLetterIndex(howToPlayProblem, selectedLetter),
-  } as const;
 
   return (
     <div
@@ -73,7 +59,7 @@ export function EquationFigure({
             howToPlayProblem,
             puzzleState,
           )}
-          selection={selection}
+          selection={null}
           drag={null}
           clearing={false}
           interactionDisabled
@@ -81,15 +67,6 @@ export function EquationFigure({
           onClearAnimationComplete={ignoreFigureEvent}
         />
       </div>
-      <FukumenzanCardRow
-        puzzleState={puzzleState}
-        selection={selection}
-        drag={null}
-        interactionDisabled
-        getCardHandlers={getStaticLetterHandlers}
-        getEmptySlotHandlers={getStaticLetterHandlers}
-        layout="example"
-      />
     </div>
   );
 }

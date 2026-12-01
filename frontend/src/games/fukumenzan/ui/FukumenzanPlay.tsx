@@ -53,7 +53,7 @@ type FukumenzanPlayProps = GamePlayScreenProps<
     onSelectionChange: (selection: FukumenzanSelection) => void;
     onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
     onReturnDigit: (letter: number) => void;
-    onToggleCross: (letter: number, digit: FukumenzanDigit) => void;
+    onToggleCandidate: (letter: number, digit: FukumenzanDigit) => void;
     onToggleNotesMode: () => void;
   };
 
@@ -77,7 +77,7 @@ export function FukumenzanPlay({
   canRestart,
   onPlaceDigit,
   onReturnDigit,
-  onToggleCross,
+  onToggleCandidate,
   onToggleNotesMode,
   onUndo,
   onRestart,
@@ -103,7 +103,7 @@ export function FukumenzanPlay({
     onSelectionChange,
     onPlaceDigit,
     onReturnDigit,
-    onToggleCross,
+    onToggleCandidate,
     releaseAreaRef: playBodyRef,
     keyboardAreaRef: playAreaRef,
   });
@@ -198,6 +198,7 @@ export function FukumenzanPlay({
             selection={input.selection}
             drag={input.drag}
             interactionDisabled={interactionDisabled}
+            notesMode={notesMode}
             getCardHandlers={input.getCardHandlers}
             getEmptySlotHandlers={input.getEmptySlotHandlers}
           />

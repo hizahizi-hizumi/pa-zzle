@@ -25,7 +25,7 @@ const performance = {
   restartCount: 1,
   placeCount: 7,
   returnCount: 1,
-  crossToggleCount: 12,
+  noteToggleCount: 12,
 };
 const expectedScore = 90;
 const expectedTimeDeltaMs = 25_000;
@@ -49,6 +49,20 @@ function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
 }
 
+/** メモが × を付ける形で、成績に × の付け外しの回数を持つ記録の成績。 */
+const { noteToggleCount, ...performanceBeforeCandidates } = performance;
+const crossPerformance = {
+  ...performanceBeforeCandidates,
+  crossToggleCount: noteToggleCount,
+};
+
+/** メモが × を付ける形の、版2の記録。 */
+const version2Record = {
+  ...record,
+  payloadVersion: 2,
+  payload: { ...record.payload, performance: crossPerformance },
+};
+
 /** 作業の量に場合分けの回数を持たない、版1の記録。 */
 function createVersion1Record(difficulty: string) {
   return {
@@ -58,6 +72,7 @@ function createVersion1Record(difficulty: string) {
       ...record.payload,
       difficulty,
       workload: { letterCount: 5, letterCellCount: 10 },
+      performance: crossPerformance,
     },
   };
 }
@@ -69,7 +84,7 @@ describe("createFukumenzanPlayRecord", () => {
     expect({ id, gameId, payloadVersion }).toEqual({
       id: "fukumenzan:1000:127000:BYK+KTK=TKHH",
       gameId: "fukumenzan",
-      payloadVersion: 2,
+      payloadVersion: 3,
     });
     expect(payload).toEqual({
       difficulty: "1",
@@ -113,7 +128,7 @@ describe("getFukumenzanPlayRecordTimeDelta", () => {
     expect(timeDeltaMs).toBe(expectedTimeDeltaMs);
   });
 
-  describe("版2で、今のレベルの問題集と違う場合分けの回数を保存した記録の場合", () => {
+  describe("今のレベルの問題集と違う場合分けの回数を保存した記録の場合", () => {
     test("保存した場合分けの回数で基準時間を求めること", () => {
       // 保存した場合分け1回で、基準時間は 125 + 30 = 155秒。
       const timeDeltaMs = getFukumenzanPlayRecordTimeDelta(
@@ -150,8 +165,9 @@ describe("isFukumenzanPlayRecord", () => {
       withPayload({ performance: { ...performance, undoCount: 20 } }),
     ],
     ["作業の量に場合分けの回数が無い版1の記録", createVersion1Record("1")],
+    ["メモが × を付ける形の版2の記録", version2Record],
     [
-      "今のレベルの問題集と違う場合分けの回数を保存した版2の記録",
+      "今のレベルの問題集と違う場合分けの回数を保存した記録",
       withPayload({
         workload: { letterCount: 5, letterCellCount: 10, splitCount: 1 },
       }),
@@ -167,7 +183,7 @@ describe("isFukumenzanPlayRecord", () => {
 
   const invalidCases = [
     ["別のゲームの記録", { ...record, gameId: "bridges" }],
-    ["未知の payload の版", { ...record, payloadVersion: 3 }],
+    ["未知の payload の版", { ...record, payloadVersion: 4 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
     [
       "式と合わない条件の identity",
@@ -180,7 +196,7 @@ describe("isFukumenzanPlayRecord", () => {
     ],
     ["作業の量が無い記録", withPayload({ workload: undefined })],
     [
-      "版2で場合分けの回数が無い作業の量",
+      "版3で場合分けの回数が無い作業の量",
       withPayload({ workload: { letterCount: 5, letterCellCount: 10 } }),
     ],
     [
@@ -210,10 +226,18 @@ describe("isFukumenzanPlayRecord", () => {
       withPayload({ performance: { ...performance, undoCount: 21 } }),
     ],
     [
-      "× の回数が無い記録",
+      "メモの回数が無い記録",
       withPayload({
-        performance: { ...performance, crossToggleCount: undefined },
+        performance: { ...performance, noteToggleCount: undefined },
       }),
+    ],
+    [
+      "版3で × の回数だけを持つ記録",
+      withPayload({ performance: crossPerformance }),
+    ],
+    [
+      "版2で × の回数が無い記録",
+      { ...version2Record, payload: { ...record.payload, performance } },
     ],
   ] as const;
 
@@ -300,8 +324,20 @@ describe("restoreFukumenzanRecordedResult", () => {
     });
   });
 
+  describe("メモが × を付ける形の版2の記録の場合", () => {
+    test("× の付け外しの回数をメモの付け外しの回数として、結果を作り直すこと", () => {
+      const recorded = restoreFukumenzanRecordedResult(version2Record);
+
+      expect(recorded?.result).toMatchObject({
+        ...performance,
+        score: { total: expectedScore },
+      });
+      expect(recorded?.result).not.toHaveProperty("crossToggleCount");
+    });
+  });
+
   describe("版1の記録の場合", () => {
-    test("今の版の記録ではないので、結果を作らないこと", () => {
+    test("場合分けの回数を持たないので、結果を作らないこと", () => {
       const recorded = restoreFukumenzanRecordedResult(
         createVersion1Record("1"),
       );

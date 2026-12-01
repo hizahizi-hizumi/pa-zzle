@@ -22,20 +22,18 @@ export type FukumenzanExampleTarget =
 /**
  * 例が見せる1手の、押す所の順。
  * - `tap-or-drag`: 1つ目を押してから2つ目を押すか、1つ目から2つ目へ運ぶ。押して選んでも、運び始めても2つ目を示す。
- * - `tap`: 1つ目を押してから2つ目を押す。1つ目が運べない物（空の文字）の手に使う。
+ * - `drag`: 1つ目から2つ目へ運ぶ。押して選んでも手にならないので、運び始めたときだけ2つ目を示す。
  * - `toggle`: 1つ目を押してから2つ目を押す。2つ目は押すたびに付け外しするので、1つ目を選んでいる間は2つ目を示し続ける。
- * - `select`: 1つ目を押して選ぶ。
- * - `deselect`: 選んでいる1つ目をもう一度押して、選ぶのをやめる。
  * - `press`: メモの切り替えを押してオンにする。
  */
 export type FukumenzanExampleMove =
   | {
-      gesture: "tap-or-drag" | "tap" | "toggle";
+      gesture: "tap-or-drag" | "drag" | "toggle";
       from: FukumenzanExampleTarget;
       to: FukumenzanExampleTarget;
     }
   | {
-      gesture: "select" | "deselect" | "press";
+      gesture: "press";
       from: FukumenzanExampleTarget;
     };
 
@@ -46,7 +44,7 @@ export type FukumenzanHowToPlayExample = {
   /** 例の式。渡さなければ `howToPlayProblem`。 */
   problem?: FukumenzanProblem;
   placed: FukumenzanLetterDigits;
-  crossed?: Readonly<Partial<Record<string, readonly FukumenzanDigit[]>>>;
+  candidates?: Readonly<Partial<Record<string, readonly FukumenzanDigit[]>>>;
   /**
    * 例で見せる札。例の手に要る札と、例の手で元の所へ戻りうる札（最初から文字に入っている札）を必ず入れる。
    * 空なら札の並びを描かない（できない形の例）。
@@ -64,14 +62,6 @@ export type FukumenzanHowToPlayExample = {
 };
 
 const highCards = [5, 6, 7, 8, 9] as const satisfies FukumenzanDigit[];
-const allCards = [
-  0,
-  1,
-  2,
-  3,
-  4,
-  ...highCards,
-] as const satisfies FukumenzanDigit[];
 
 function letter(text: string): FukumenzanExampleTarget {
   return { kind: "letter", letter: text };
@@ -107,11 +97,11 @@ export const sameLetterRuleExample: FukumenzanHowToPlayExample = {
   outcomes: [null, "4つの D に 8 が入る"],
 };
 
-/** D の 8 を E へ移すと D が空く。同じ札は2つの文字に入らない。 */
+/** D の 8 を E へ運ぶと D が空く。同じ札は2つの文字に入らない。 */
 export const differentLetterRuleExample: FukumenzanHowToPlayExample = {
   placed: { D: 8 },
   shownDigits: highCards,
-  moves: [{ gesture: "tap-or-drag", from: letter("D"), to: letter("E") }],
+  moves: [{ gesture: "drag", from: letter("D"), to: letter("E") }],
   outcomes: [null, "8 が E へ移り D が空く"],
 };
 
@@ -189,15 +179,15 @@ export const replaceOperationExample: FukumenzanHowToPlayExample = {
   moves: [{ gesture: "tap-or-drag", from: card(8), to: letter("D") }],
 };
 
-/** 札の入った文字を押してから別の文字を押すか、別の文字へ運んで、札を移す。 */
+/** 札の入った文字から別の文字へ運んで、札を移す。押すだけでは移らない。 */
 export const moveOperationExample: FukumenzanHowToPlayExample = {
   placed: { U: 8 },
   shownDigits: highCards,
-  moves: [{ gesture: "tap-or-drag", from: letter("U"), to: letter("D") }],
+  moves: [{ gesture: "drag", from: letter("U"), to: letter("D") }],
 };
 
-/** メモをオンにしてから、文字を押して札を押し、× を付け外しする。 */
-export const crossOperationExample: FukumenzanHowToPlayExample = {
+/** メモをオンにしてから、文字を押して札を押し、候補を書く・消す。 */
+export const candidateOperationExample: FukumenzanHowToPlayExample = {
   placed: {},
   shownDigits: highCards,
   notesToggle: true,
@@ -207,23 +197,19 @@ export const crossOperationExample: FukumenzanHowToPlayExample = {
   ],
 };
 
-/** × を付けた U を押して選ぶと札に × が出て、U をもう一度押すと選ぶのをやめて × が消える。 */
-export const crossShownOperationExample: FukumenzanHowToPlayExample = {
-  placed: {},
-  crossed: { U: [5, 6, 7] },
-  shownDigits: allCards,
+/**
+ * D に 8 を入れ、U に 2 と 8 の候補を書いた形。メモをオンにして U を選ぶと、D に入っている 8 の点線の枠も押せて、
+ * U の 8 の候補を消せる。
+ */
+export const usedCandidateOperationExample: FukumenzanHowToPlayExample = {
+  placed: { D: 8 },
+  candidates: { U: [2, 8] },
+  shownDigits: [0, 1, 2, 8, 9],
+  notesToggle: true,
   moves: [
-    { gesture: "select", from: letter("U") },
-    { gesture: "deselect", from: letter("U") },
+    { gesture: "press", from: { kind: "notes" } },
+    { gesture: "toggle", from: letter("U"), to: card(8) },
   ],
-};
-
-/** メモがオフなら、U に × を付けた 8 も、U を押してから 8 を押すと入る。 */
-export const crossedCardPlaceOperationExample: FukumenzanHowToPlayExample = {
-  placed: {},
-  crossed: { U: [8] },
-  shownDigits: highCards,
-  moves: [{ gesture: "tap", from: letter("U"), to: card(8) }],
 };
 
 /** 札の入った文字を押してから列の空いた場所を押すか、札の並びへ運んで、札を列へ戻す。 */
@@ -234,10 +220,10 @@ export const returnOperationExample: FukumenzanHowToPlayExample = {
 };
 
 /**
- * × の跡の図。D に 8 を入れ、U を選んで 2〜7 と 9 に × を付けた式。U の右上の丸は、× の付いていない 0・1・8 の3。
- * D に入った 8 も、U に × を付けていないので数に入る。
+ * 候補の図。D に 8 を入れ、U に 0・2・8 の候補を書いた式。U の2つの場所に同じ候補が出て、D に入っている 8 の候補は
+ * 淡く打ち消して描く。
  */
-export const candidateCountFigure = {
+export const candidateFigure = {
   placed: { D: 8 },
-  crossed: { U: [2, 3, 4, 5, 6, 7, 9] },
-} as const satisfies Pick<FukumenzanHowToPlayExample, "placed" | "crossed">;
+  candidates: { U: [0, 2, 8] },
+} as const satisfies Pick<FukumenzanHowToPlayExample, "placed" | "candidates">;

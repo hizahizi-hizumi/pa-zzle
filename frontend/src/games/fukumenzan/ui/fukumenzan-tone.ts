@@ -3,8 +3,9 @@
  * - 地は方眼のある紙。式の文字と罫線は鉛筆の黒鉛の色で書く。
  * - 札は紙より明るい厚紙の面に濃い数字を刷る。式の文字に入れた札も、列にある札と同じ面と数字にする。
  * - 選んでいる文字と札は、青鉛筆の色の輪郭で示す。
- * - 知らせ（先頭の0・計算違い）は赤鉛筆の色にする。× と残りの候補の数はメモなので、知らせと紛れない黒鉛の色で書く。
- *   × は札の数字の後ろに、数字より淡い黒鉛の色で書き、数字を潰さない。
+ * - 知らせ（先頭の0・計算違い）は赤鉛筆の色にする。メモ（文字の候補）は、知らせと紛れない黒鉛の色で、刷った札の数字より
+ *   細く書く。候補は紙に薄く敷いた地の上に書き、どの文字のマスの候補かを地のまとまりで示す。メモの間の札も、同じ細い字と
+ *   点線の縁で、鉛筆で書く数字として描く。
  * - 入力の段のボタン（待った・メモの切り替え）は黒鉛の色で書く。メモの切り替えのオンは、黒鉛で塗りつぶして紙の色で
  *   抜き、色でなく明暗の反転でオフと見分ける。青鉛筆は選び、赤鉛筆は知らせに使うので、オンの姿には使わない。
  */
@@ -22,13 +23,14 @@ export const fukumenzanToneClassNames = {
   notice: "text-[#c22f3a] dark:text-[#ff8080]",
   noticeFill: "bg-[#c22f3a]/15 dark:bg-[#ff8080]/20",
   noticeLine: "bg-[#c22f3a] dark:bg-[#ff8080]",
-  cross: "stroke-[#8c8677] dark:stroke-[#8f8b80]",
+  candidate: "text-[#3b3933] dark:text-[#d9d4c7]",
+  candidateFill: "bg-[#ddd5c1]/85 dark:bg-[#2e3238]/90",
+  pencilCard:
+    "border-[#8c8677] text-[#3b3933] dark:border-[#8f8b80] dark:text-[#d9d4c7]",
   playAction: {
     active:
       "bg-[#3b3933] text-[#f3efe4] focus-visible:bg-[#24221d] dark:bg-[#d9d4c7] dark:text-[#202328] dark:focus-visible:bg-[#f3efe5]",
     inactive:
       "text-[#5d5a51] hover:bg-[#ddd5c1]/60 hover:text-[#3b3933] focus-visible:bg-[#ddd5c1] focus-visible:text-[#3b3933] dark:text-[#bdb8ab] dark:hover:bg-[#2e3238] dark:hover:text-[#d9d4c7] dark:focus-visible:bg-[#2e3238] dark:focus-visible:text-[#d9d4c7]",
   },
-  candidateCount:
-    "border-[#8c8677] text-[#5d5a51] dark:border-[#8f8b80] dark:text-[#bdb8ab]",
 } as const;

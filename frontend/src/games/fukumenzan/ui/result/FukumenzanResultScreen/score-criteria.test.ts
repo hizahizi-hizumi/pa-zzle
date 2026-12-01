@@ -10,7 +10,7 @@ const performance = {
   restartCount: 0,
   placeCount: 7,
   returnCount: 0,
-  crossToggleCount: 0,
+  noteToggleCount: 0,
 };
 
 function createResult(splitCount: number): FukumenzanResult {

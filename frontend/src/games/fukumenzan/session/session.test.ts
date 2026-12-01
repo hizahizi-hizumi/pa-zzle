@@ -9,7 +9,7 @@ import {
   placeFukumenzanSessionDigit,
   restartFukumenzanSession,
   returnFukumenzanSessionDigit,
-  toggleFukumenzanSessionCross,
+  toggleFukumenzanSessionCandidate,
   undoFukumenzanSession,
 } from "@/games/fukumenzan/session/session";
 
@@ -42,13 +42,13 @@ describe("createFukumenzanSession", () => {
       status: "playing",
       puzzleState: {
         placedDigits: [null, null, null, null, null],
-        crossedDigits: [[], [], [], [], []],
+        candidateDigits: [[], [], [], [], []],
       },
       startedAt,
       clearedAt: null,
       placeCount: 0,
       returnCount: 0,
-      crossToggleCount: 0,
+      noteToggleCount: 0,
     });
   });
 
@@ -131,15 +131,25 @@ describe("returnFukumenzanSessionDigit", () => {
   });
 });
 
-describe("toggleFukumenzanSessionCross", () => {
+describe("toggleFukumenzanSessionCandidate", () => {
   const session = createFukumenzanSession(problem, startedAt);
 
-  test("× を付けて数え、待ったで戻せるようにすること", () => {
-    const crossed = toggleFukumenzanSessionCross(session, 0, 0);
+  test("候補を書いてメモの回数に数え、待ったで戻せるようにすること", () => {
+    const written = toggleFukumenzanSessionCandidate(session, 0, 0);
 
-    expect(crossed.puzzleState.crossedDigits[0]).toEqual([0]);
-    expect(crossed.crossToggleCount).toBe(1);
-    expect(canUndoFukumenzanSession(crossed)).toBe(true);
+    expect(written.puzzleState.candidateDigits[0]).toEqual([0]);
+    expect(written.noteToggleCount).toBe(1);
+    expect(canUndoFukumenzanSession(written)).toBe(true);
+  });
+
+  describe("札の入った文字の場合", () => {
+    const placed = placeDigits(session, [[0, 9]]);
+
+    test("候補を書かず、回数も履歴も増やさないこと", () => {
+      const next = toggleFukumenzanSessionCandidate(placed, 0, 3);
+
+      expect(next).toBe(placed);
+    });
   });
 });
 
@@ -175,13 +185,13 @@ describe("undoFukumenzanSession", () => {
 });
 
 describe("restartFukumenzanSession", () => {
-  const session = toggleFukumenzanSessionCross(
+  const session = toggleFukumenzanSessionCandidate(
     placeDigits(createFukumenzanSession(problem, startedAt), [[0, 9]]),
     1,
     3,
   );
 
-  test("札と × を全部消して待ったの履歴を消し、盤面を戻した回数を数えること", () => {
+  test("札と候補を全部消して待ったの履歴を消し、盤面を戻した回数を数えること", () => {
     const restarted = restartFukumenzanSession(session);
 
     expect(restarted.puzzleState).toEqual(
@@ -192,15 +202,15 @@ describe("restartFukumenzanSession", () => {
     expect(canRestartFukumenzanSession(restarted)).toBe(false);
   });
 
-  describe("× だけを付けた場合", () => {
-    const crossedOnly = toggleFukumenzanSessionCross(
+  describe("候補だけを書いた場合", () => {
+    const writtenOnly = toggleFukumenzanSessionCandidate(
       createFukumenzanSession(problem, startedAt),
       0,
       0,
     );
 
     test("盤面を戻せること", () => {
-      const canRestart = canRestartFukumenzanSession(crossedOnly);
+      const canRestart = canRestartFukumenzanSession(writtenOnly);
 
       expect(canRestart).toBe(true);
     });
@@ -237,7 +247,7 @@ describe("getFukumenzanSessionResult", () => {
       restartCount: 0,
       placeCount: 6,
       returnCount: 1,
-      crossToggleCount: 0,
+      noteToggleCount: 0,
     });
   });
 
@@ -257,7 +267,7 @@ describe("getFukumenzanSessionResult", () => {
       restartCount: 1,
       placeCount: 7,
       returnCount: 0,
-      crossToggleCount: 0,
+      noteToggleCount: 0,
     });
   });
 

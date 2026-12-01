@@ -42,19 +42,25 @@ export function returnFukumenzanDigit(
   return { ...state, placedDigits: state.placedDigits.with(letter, null) };
 }
 
-/** 文字について、札の × を付け外しする。 */
-export function toggleFukumenzanCross(
+/**
+ * 空の文字に、数字の候補を書くか、書いてあれば消す。札の入った文字は札の面で候補が隠れるので、書きも消しもせず同じ状態を返す。
+ * ほかの文字に入っている数字も書ける（使った数字の候補は盤面が淡く描き、消すまで残る）。
+ */
+export function toggleFukumenzanCandidate(
   state: FukumenzanPuzzleState,
   letter: number,
   digit: FukumenzanDigit,
 ): FukumenzanPuzzleState {
   assertLetter(state, letter);
-  const crossed = state.crossedDigits[letter]!;
-  const toggled = crossed.includes(digit)
-    ? crossed.filter((crossedDigit) => crossedDigit !== digit)
-    : [...crossed, digit].sort((left, right) => left - right);
+  if (state.placedDigits[letter] !== null) {
+    return state;
+  }
+  const candidates = state.candidateDigits[letter]!;
+  const toggled = candidates.includes(digit)
+    ? candidates.filter((candidate) => candidate !== digit)
+    : [...candidates, digit].sort((left, right) => left - right);
   return {
     ...state,
-    crossedDigits: state.crossedDigits.with(letter, toggled),
+    candidateDigits: state.candidateDigits.with(letter, toggled),
   };
 }

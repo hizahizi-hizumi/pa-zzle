@@ -62,21 +62,20 @@ describe("FukumenzanHowToPlayDialog", () => {
   });
 
   describe("操作のタブの場合", () => {
-    test("× の数の図は押せず、U を選んだ姿で、× の付いていない札の数を U の右上に出すこと", () => {
+    test("候補の図は押せず、U の全部の場所に候補を書き、D に入っている 8 の候補を打ち消して描くこと", () => {
       const figure = within(openTab("操作")).getByRole("img", {
-        name: /^D に 8 を入れ U を選んで/,
+        name: /^D に 8 を入れ U に/,
       });
-      const crossedCards = within(figure)
-        .getAllByRole("button")
-        .filter((button) =>
-          button.getAttribute("aria-label")?.endsWith("（×）"),
-        );
+      const tiles = within(figure).getAllByRole("button", {
+        name: "U（候補 0 2 8）",
+      });
+      const struck = tiles[0]!.querySelector('[data-fukumenzan-candidate="8"]');
 
       expect([
         isInert(figure),
-        crossedCards.length,
-        within(figure).getAllByRole("button", { name: "U（候補 3）" }).length,
-      ]).toEqual([true, 7, 2]);
+        tiles.length,
+        struck?.classList.contains("line-through"),
+      ]).toEqual([true, 2, true]);
     });
 
     test("待ったのボタンの図は押せないこと", () => {

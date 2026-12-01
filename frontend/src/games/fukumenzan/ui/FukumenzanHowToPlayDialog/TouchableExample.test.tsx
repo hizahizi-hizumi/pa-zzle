@@ -9,10 +9,8 @@ import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
+  candidateOperationExample,
   carryTwoRuleExample,
-  crossedCardPlaceOperationExample,
-  crossOperationExample,
-  crossShownOperationExample,
   differentLetterRuleExample,
   type FukumenzanHowToPlayExample,
   leadingZeroRuleExamples,
@@ -23,6 +21,7 @@ import {
   returnOperationExample,
   sameLetterRuleExample,
   sumRuleExamples,
+  usedCandidateOperationExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
@@ -239,9 +238,8 @@ describe("TouchableExample", () => {
 
       expect([
         getEquation().getAllByRole("button", { name: "D に 8" }).length,
-        getCardRow().queryByRole("button", { name: "8 の札（×）" }),
         readHintTarget(),
-      ]).toEqual([4, null, null]);
+      ]).toEqual([4, null]);
     });
 
     test("メモの切り替えを置かない例では切り替えを描かないこと", () => {
@@ -328,16 +326,15 @@ describe("TouchableExample", () => {
       renderExample(differentLetterRuleExample);
     });
 
-    test("触る前は D に手がかりを付け、D を押すと移す先の E に移すこと", () => {
+    test("触る前は D に手がかりを付け、D を押しても運ぶまで D に付けたままにすること", () => {
       const before = readHintTarget();
       fireEvent.click(getLetter("D に 8"));
 
-      expect([before, readHintTarget()]).toEqual(["D に 8", "E"]);
+      expect([before, readHintTarget()]).toEqual(["D に 8", "D に 8"]);
     });
 
-    test("D を押してから E を押すと、8 が E へ移り D が空いたと言い、手がかりを消すこと", () => {
-      fireEvent.click(getLetter("D に 8"));
-      fireEvent.click(getLetter("E"));
+    test("D の 8 を E へ運ぶと、8 が E へ移り D が空いたと言い、手がかりを消すこと", () => {
+      dragByTouch(getLetter("D に 8"), getLetter("E"));
 
       expect([
         getEquation().getAllByRole("button", { name: "D" }).length,
@@ -345,14 +342,6 @@ describe("TouchableExample", () => {
         readVerdict(),
         readHintTarget(),
       ]).toEqual([4, 1, "8 が E へ移り D が空く", null]);
-    });
-
-    test("D の 8 を E へ運んでも、8 が E へ移ること", () => {
-      dragByTouch(getLetter("D に 8"), getLetter("E"));
-
-      expect(
-        getEquation().getAllByRole("button", { name: "E に 8" }),
-      ).toHaveLength(1);
     });
   });
 
@@ -378,6 +367,36 @@ describe("TouchableExample", () => {
         animate.mock.calls.length > 0,
         vi.mocked(playLayeredSound).mock.calls.length,
       ]).toEqual(["十の位も 1+8+8+2=19 で合って解けた", true, 1]);
+    });
+
+    describe("F に 1 を入れて解いた場合", () => {
+      beforeEach(() => {
+        pressCard("1 の札");
+        fireEvent.click(getLetter("F"));
+      });
+
+      test("それからは札を押しても受け付けないこと", () => {
+        const sounds = listPlayedSounds().length;
+        fireEvent.click(getLetter("F に 1"));
+        fireEvent.click(
+          getCardRow().getByRole("button", { name: "1 の札の場所" }),
+        );
+
+        expect([
+          getEquation().getAllByRole("button", { name: "F に 1" }).length,
+          listPlayedSounds().length,
+        ]).toEqual([2, sounds]);
+      });
+
+      test("元に戻すと、また札を受け付けること", () => {
+        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
+        pressCard("2 の札");
+        fireEvent.click(getLetter("F"));
+
+        expect(
+          getEquation().getAllByRole("button", { name: "F に 2" }),
+        ).toHaveLength(2);
+      });
     });
 
     test("F に違う札を入れても、その十の位の足し算と合わないことを言うこと", () => {
@@ -479,24 +498,26 @@ describe("TouchableExample", () => {
       renderExample(moveOperationExample);
     });
 
-    test("U を押してから D を押すと、札が D へ移り、元の文字が空になること", () => {
+    test("U を押してから D を押しても札は移らず、D を選ぶこと", () => {
       fireEvent.click(getLetter("U に 8"));
       fireEvent.click(getLetter("D"));
+
+      expect([
+        getEquation().getAllByRole("button", { name: "U に 8" }).length,
+        getEquation()
+          .getAllByRole("button", { pressed: true })
+          .map((tile) => tile.getAttribute("aria-label")),
+      ]).toEqual([2, ["D", "D", "D", "D"]]);
+    });
+
+    test("U の札を D へ運ぶと、札が D へ移り、元の文字が空になって手がかりを消すこと", () => {
+      dragByTouch(getLetter("U に 8"), getLetter("D"));
 
       expect([
         getEquation().getAllByRole("button", { name: "D に 8" }).length,
         getEquation().getAllByRole("button", { name: "U" }).length,
         readHintTarget(),
       ]).toEqual([4, 2, null]);
-    });
-
-    test("U の札を D へ運んでも、札が D へ移ること", () => {
-      dragByTouch(getLetter("U に 8"), getLetter("D"));
-
-      expect([
-        getEquation().getAllByRole("button", { name: "D に 8" }).length,
-        getEquation().getAllByRole("button", { name: "U" }).length,
-      ]).toEqual([4, 2]);
     });
   });
 
@@ -547,9 +568,9 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("× を付け外しする例の場合", () => {
+  describe("候補を書く・消す例の場合", () => {
     beforeEach(() => {
-      renderExample(crossOperationExample);
+      renderExample(candidateOperationExample);
     });
 
     test("触る前は、オフのメモの切り替えに手がかりを付けること", () => {
@@ -559,32 +580,33 @@ describe("TouchableExample", () => {
       ]).toEqual([null, "メモ"]);
     });
 
-    test("メモをオンにすると、押した状態にして U に手がかりを移すこと", () => {
+    test("メモをオンにすると、押した状態にして U に手がかりを移し、札を鉛筆の数字で描くこと", () => {
       fireEvent.click(getNotesToggle());
 
       expect([
         getNotesToggle().getAttribute("aria-pressed"),
         readHintTarget(),
-      ]).toEqual(["true", "U"]);
+        hasClassTokens(getFigures()[0]!, "border-dashed font-medium"),
+      ]).toEqual(["true", "U", true]);
     });
 
-    test("メモがオンなら、U を押してから 5 の札を押すと × が付き、もう一度押すと外れること", () => {
+    test("メモがオンなら、U を押してから 5 の札を押すと U の全部の場所に候補が出て、もう一度押すと消えること", () => {
       fireEvent.click(getNotesToggle());
       fireEvent.click(getLetter("U"));
       pressCard("5 の札");
-      const crossed = getCardRow().queryByRole("button", {
-        name: "5 の札（×）",
-      });
-      fireEvent.click(crossed!);
+      const written = getEquation().queryAllByRole("button", {
+        name: "U（候補 5）",
+      }).length;
+      pressCard("5 の札（候補に書いた）");
 
       expect([
-        crossed !== null,
-        getCardRow().queryByRole("button", { name: "5 の札（×）" }),
+        written,
+        getEquation().queryAllByRole("button", { name: "U（候補 5）" }).length,
         getEquation().queryAllByRole("button", { name: "U に 5" }).length,
-      ]).toEqual([true, null, 0]);
+      ]).toEqual([2, 0, 0]);
     });
 
-    test("メモがオンなら、5 の札を先に押すと U に手がかりを移し、U を押すと × が付くこと", () => {
+    test("メモがオンなら、5 の札を先に押すと U に手がかりを移し、U を押すと候補を書くこと", () => {
       fireEvent.click(getNotesToggle());
       pressCard("5 の札");
       const hinted = readHintTarget();
@@ -592,19 +614,17 @@ describe("TouchableExample", () => {
 
       expect([
         hinted,
-        getCardRow().queryByRole("button", { name: "5 の札（×）" }) !== null,
-        readHintTarget(),
-      ]).toEqual(["U", true, "5 の札（×）"]);
+        getEquation().queryAllByRole("button", { name: "U（候補 5）" }).length,
+      ]).toEqual(["U", 2]);
     });
 
-    test("メモがオフなら、U を押してから 5 の札を押すと × を付けずに入ること", () => {
+    test("メモがオフなら、U を押してから 5 の札を押すと候補を書かずに入ること", () => {
       fireEvent.click(getLetter("U"));
       pressCard("5 の札");
 
-      expect([
-        getEquation().getAllByRole("button", { name: "U に 5" }).length,
-        getCardRow().queryByRole("button", { name: "5 の札（×）" }),
-      ]).toEqual([2, null]);
+      expect(
+        getEquation().getAllByRole("button", { name: "U に 5" }),
+      ).toHaveLength(2);
     });
 
     test("メモをオンにしただけで、元に戻すボタンを押せること", () => {
@@ -614,130 +634,39 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("× を付けた文字を選ぶ例の場合", () => {
+  describe("ほかの文字に入っている数字の候補を消す例の場合", () => {
     beforeEach(() => {
-      renderExample(crossShownOperationExample);
+      renderExample(usedCandidateOperationExample);
     });
 
-    test("0〜9 の札を全部見せ、U に手がかりを付けること", () => {
-      expect([listCardNames().length, readHintTarget()]).toEqual([
-        10,
-        "U（候補 7）",
-      ]);
-    });
-
-    test("U を押すと × を付けた札に × を出し、2つ目の手としてもう一度 U に手がかりを付けること", () => {
-      fireEvent.click(getLetter("U（候補 7）"));
+    test("U の全部の場所に 2 と 8 の候補を書き、D に入っている 8 を淡く打ち消して描くこと", () => {
+      const struck = getLetter("U（候補 2 8）").querySelector(
+        '[data-fukumenzan-candidate="8"]',
+      );
 
       expect([
-        listCardNames().filter((name) => name?.endsWith("（×）")),
-        readHintTarget(),
-      ]).toEqual([
-        ["5 の札（×）", "6 の札（×）", "7 の札（×）"],
-        "U（候補 7）",
-      ]);
+        getEquation().getAllByRole("button", { name: "U（候補 2 8）" }).length,
+        struck?.classList.contains("line-through"),
+      ]).toEqual([2, true]);
     });
 
-    test("U をもう一度押すと、選ぶのをやめて × を消すこと", () => {
-      fireEvent.click(getLetter("U（候補 7）"));
-      fireEvent.click(getLetter("U（候補 7）"));
-
-      expect(listCardNames().filter((name) => name?.endsWith("（×）"))).toEqual(
-        [],
-      );
-    });
-
-    test("U を選んで式と札の外を押すと、選ぶのをやめて × を消すこと", () => {
-      fireEvent.click(getLetter("U（候補 7）"));
-      fireEvent.pointerDown(document.body);
-
-      expect(listCardNames().filter((name) => name?.endsWith("（×）"))).toEqual(
-        [],
-      );
-    });
-
-    describe("札を入れて式を解いた場合", () => {
+    describe("メモをオンにして U を選んだ場合", () => {
       beforeEach(() => {
-        for (const [digit, letter] of [
-          ["1", "M"],
-          ["9", "R"],
-          ["8", "D"],
-          ["2", "E"],
-          ["0", "U（候補 7）"],
-        ] as const) {
-          pressCard(`${digit} の札`);
-          fireEvent.click(getLetter(letter));
-        }
+        fireEvent.click(getNotesToggle());
+        fireEvent.click(getLetter("U（候補 2 8）"));
       });
 
-      test("本番と同じく答えの桁を跳ねさせ、クリアの音を鳴らすこと", () => {
-        expect([
-          animate.mock.calls.length > 0,
-          vi.mocked(playLayeredSound).mock.calls.length,
-        ]).toEqual([true, 1]);
+      test("D に入っている 8 の点線の枠に手がかりを付けること", () => {
+        expect(readHintTarget()).toBe("8 の札の場所（候補に書いた）");
       });
 
-      test("それからは札を押しても受け付けないこと", () => {
-        const sounds = listPlayedSounds().length;
-        fireEvent.click(getLetter("M に 1"));
-        fireEvent.click(
-          getCardRow().getByRole("button", { name: "1 の札の場所" }),
-        );
-
-        expect([
-          getEquation().getAllByRole("button", { name: "M に 1" }).length,
-          listPlayedSounds().length,
-        ]).toEqual([2, sounds]);
-      });
-
-      test("元に戻すと、また札を受け付けること", () => {
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-        pressCard("1 の札");
-        fireEvent.click(getLetter("M"));
+      test("8 の点線の枠を押すと、U の 8 の候補を消すこと", () => {
+        pressCard("8 の札の場所（候補に書いた）");
 
         expect(
-          getEquation().getAllByRole("button", { name: "M に 1" }),
+          getEquation().getAllByRole("button", { name: "U（候補 2）" }),
         ).toHaveLength(2);
       });
-    });
-  });
-
-  describe("× を付けた札を入れる例の場合", () => {
-    beforeEach(() => {
-      renderExample(crossedCardPlaceOperationExample);
-    });
-
-    test("触る前は U に、U を選ぶと × の付いた 8 の札に手がかりを付けること", () => {
-      const before = readHintTarget();
-      fireEvent.click(getLetter("U（候補 9）"));
-
-      expect([before, readHintTarget()]).toEqual([
-        "U（候補 9）",
-        "8 の札（×）",
-      ]);
-    });
-
-    test("U を押してから × の付いた 8 を押すと入り、手がかりを消すこと", () => {
-      fireEvent.click(getLetter("U（候補 9）"));
-      pressCard("8 の札（×）");
-
-      expect([
-        getEquation().getAllByRole("button", { name: "U に 8" }).length,
-        readHintTarget(),
-      ]).toEqual([2, null]);
-    });
-
-    test("U を選んだまま × の付いた 8 を U へ運ぶと入り、手がかりを消すこと", () => {
-      fireEvent.click(getLetter("U（候補 9）"));
-      dragByTouch(
-        getCardRow().getByRole("button", { name: "8 の札（×）" }),
-        getLetter("U（候補 9）"),
-      );
-
-      expect([
-        getEquation().getAllByRole("button", { name: "U に 8" }).length,
-        readHintTarget(),
-      ]).toEqual([2, null]);
     });
   });
 
@@ -853,14 +782,14 @@ describe("TouchableExample", () => {
   });
 
   describe("音", () => {
-    test("× を付けると付ける音を、外すと外す音を鳴らすこと", () => {
-      renderExample(crossOperationExample);
+    test("候補を書くと書く音を、消すと消す音を鳴らすこと", () => {
+      renderExample(candidateOperationExample);
       fireEvent.click(getNotesToggle());
       fireEvent.click(getLetter("U"));
       pressCard("5 の札");
-      pressCard("5 の札（×）");
+      pressCard("5 の札（候補に書いた）");
 
-      expect(listPlayedSounds()).toEqual(["crossed", "uncrossed"]);
+      expect(listPlayedSounds()).toEqual(["written", "erased"]);
     });
 
     test("札を列へ戻すと戻す音を鳴らすこと", () => {
@@ -880,9 +809,8 @@ describe("TouchableExample", () => {
       入れ替える: replaceOperationExample,
       移す: moveOperationExample,
       戻す: returnOperationExample,
-      "× を付ける": crossOperationExample,
-      "× を出す": crossShownOperationExample,
-      "× の札を入れる": crossedCardPlaceOperationExample,
+      候補を書く: candidateOperationExample,
+      使った数字の候補: usedCandidateOperationExample,
       線: miscalculationLineRuleExample,
       繰り上がり2: carryTwoRuleExample,
       先頭の0: leadingZeroRuleExamples[0],
@@ -909,12 +837,11 @@ describe("TouchableExample", () => {
       ["先頭の0のできない形", leadingZeroRuleExamples[1], "D に 0", "E"],
       ["足し算のできない形", sumRuleExamples[1], "R に 7", "M"],
     ] as const)(
-      "%s の例は札の並びを描かず、触る前は押せず、札を空いた文字へ移すと押せること",
+      "%s の例は札の並びを描かず、触る前は押せず、札を空いた文字へ運ぶと押せること",
       (_, example, filled, empty) => {
         renderExample(example);
         const before = isResetShown();
-        fireEvent.click(getLetter(filled));
-        fireEvent.click(getLetter(empty));
+        dragByTouch(getLetter(filled), getLetter(empty));
 
         expect([
           within(getFigures()[0]!).queryByRole("group", { name: "札" }),

@@ -5,7 +5,7 @@ import {
 } from "@/games/fukumenzan/score";
 
 // 基準時間は 20 + 5×(10 + 12×0.75) + 10×1 = 125秒、0点は3倍の 375秒。
-// 文字ごとの 12×0.75 秒は、× を全部書く人が押す時間。
+// 文字ごとの 12×0.75 秒は、候補を書いて絞る人が押す時間。
 const workload = { letterCount: 5, letterCellCount: 10, splitCount: 0 };
 
 describe("calculateFukumenzanSpeedScoreRule", () => {

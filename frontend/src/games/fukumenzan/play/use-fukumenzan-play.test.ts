@@ -102,84 +102,46 @@ describe("useFukumenzanPlay", () => {
     });
   });
 
-  describe("メモをオンにして × を付けて待ったをした場合", () => {
+  describe("メモをオンにして文字を選び、候補を書いて待ったをした場合", () => {
     beforeEach(() => {
       act(() => {
         hook.current.toggleNotesMode();
-        hook.current.toggleCross(0, 1);
+        hook.current.setSelection({ kind: "letter", letter: 1 });
+        hook.current.toggleCandidate(0, 1);
       });
       act(() => {
         hook.current.undo();
       });
     });
 
-    test("× を外し、待ったを数え、× を戻した文字を選ぶこと", () => {
+    test("候補を消し、待ったを数え、選びはそのままにすること", () => {
       const { puzzleState, undoCount, selection } = hook.current;
 
       expect({
-        crossed: puzzleState.crossedDigits[0],
+        candidates: puzzleState.candidateDigits[0],
         undoCount,
         selection,
       }).toEqual({
-        crossed: [],
+        candidates: [],
         undoCount: 1,
-        selection: { kind: "letter", letter: 0 },
+        selection: { kind: "letter", letter: 1 },
       });
     });
   });
 
-  describe("メモがオフのまま × を付けて待ったをした場合", () => {
-    beforeEach(() => {
+  describe("候補を書いて消した場合", () => {
+    test("書いたときと消したときで、別の知らせを返すこと", () => {
       act(() => {
-        hook.current.toggleCross(0, 1);
+        hook.current.toggleCandidate(0, 1);
       });
+      const written = hook.current.operation;
       act(() => {
-        hook.current.undo();
+        hook.current.toggleCandidate(0, 1);
       });
-    });
+      const erased = hook.current.operation;
 
-    test("× を外し、続けて押した札が入らないよう文字を選ばないこと", () => {
-      const { puzzleState, selection } = hook.current;
-
-      expect({ crossed: puzzleState.crossedDigits[0], selection }).toEqual({
-        crossed: [],
-        selection: null,
-      });
-    });
-  });
-
-  describe("メモをオンにして札を入れて待ったをした場合", () => {
-    beforeEach(() => {
-      act(() => {
-        hook.current.toggleNotesMode();
-        hook.current.placeDigit(0, 9);
-      });
-      act(() => {
-        hook.current.undo();
-      });
-    });
-
-    test("文字を選ばないこと", () => {
-      expect(hook.current.selection).toBeNull();
-    });
-  });
-
-  describe("× を付けて外した場合", () => {
-    test("付けたときと外したときで、別の知らせを返すこと", () => {
-      act(() => {
-        hook.current.toggleCross(0, 1);
-      });
-      const crossed = hook.current.operation;
-      act(() => {
-        hook.current.toggleCross(0, 1);
-      });
-      const uncrossed = hook.current.operation;
-
-      expect([crossed?.type, uncrossed?.type]).toEqual([
-        "crossed",
-        "uncrossed",
-      ]);
-      expect(uncrossed?.id).not.toBe(crossed?.id);
+      expect([written?.type, erased?.type]).toEqual(["written", "erased"]);
+      expect(erased?.id).not.toBe(written?.id);
     });
   });
 
@@ -477,6 +439,69 @@ describe("保存した選びが今の問題の文字と札に当てはまらな�
         placed: 9,
         selection: null,
       });
+    });
+  });
+});
+
+describe("メモが × を付ける形で保存した進行中のプレイを開き直した場合", () => {
+  let hook: HookResult;
+
+  beforeEach(() => {
+    const saved = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    );
+    act(() => {
+      saved.result.current.placeDigit(0, 9);
+    });
+    act(() => {
+      saved.result.current.toggleCandidate(1, 3);
+    });
+    saved.unmount();
+    const key = "pa-zzle.active-play.v1.fukumenzan";
+    const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
+    const { session } = storedPlay.state;
+    const toCrosses = ({
+      placedDigits,
+      candidateDigits,
+    }: {
+      placedDigits: unknown[];
+      candidateDigits: unknown[];
+    }) => ({ placedDigits, crossedDigits: candidateDigits });
+    session.puzzleState = toCrosses(session.puzzleState);
+    session.history = session.history.map(toCrosses);
+    session.crossToggleCount = session.noteToggleCount;
+    delete session.noteToggleCount;
+    window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
+    hook = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    ).result;
+  });
+
+  test("入れた札と操作の回数を戻し、× は候補に読み替えずに消すこと", () => {
+    const { puzzleState, session } = hook.current;
+
+    expect({
+      placed: puzzleState.placedDigits[0],
+      candidates: puzzleState.candidateDigits,
+      noteToggleCount: session.noteToggleCount,
+    }).toEqual({
+      placed: 9,
+      candidates: [[], [], [], [], []],
+      noteToggleCount: 1,
+    });
+  });
+
+  test("待ったで、メモを空にした前の盤面へ戻れること", () => {
+    act(() => {
+      hook.current.undo();
+    });
+    act(() => {
+      hook.current.undo();
+    });
+
+    expect(hook.current.puzzleState).toEqual({
+      placedDigits: [null, null, null, null, null],
+      candidateDigits: [[], [], [], [], []],
     });
   });
 });
