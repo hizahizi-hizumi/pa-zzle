@@ -324,26 +324,13 @@ describe("restoreFukumenzanRecordedResult", () => {
     });
   });
 
-  describe("メモが × を付ける形の版2の記録の場合", () => {
-    test("× の付け外しの回数をメモの付け外しの回数として、結果を作り直すこと", () => {
-      const recorded = restoreFukumenzanRecordedResult(version2Record);
+  test.each([
+    ["メモが × を付ける形の版2", version2Record],
+    ["場合分けの回数を持たない版1", createVersion1Record("1")],
+  ])("%sの記録からは、結果を作らないこと", (_, pastVersionRecord) => {
+    const recorded = restoreFukumenzanRecordedResult(pastVersionRecord);
 
-      expect(recorded?.result).toMatchObject({
-        ...performance,
-        score: { total: expectedScore },
-      });
-      expect(recorded?.result).not.toHaveProperty("crossToggleCount");
-    });
-  });
-
-  describe("版1の記録の場合", () => {
-    test("場合分けの回数を持たないので、結果を作らないこと", () => {
-      const recorded = restoreFukumenzanRecordedResult(
-        createVersion1Record("1"),
-      );
-
-      expect(recorded).toBeNull();
-    });
+    expect(recorded).toBeNull();
   });
 
   describe("生成器の版が今と違う記録の場合", () => {
