@@ -71,6 +71,7 @@ import {
   gridNudgeClassName,
   gridNudgeTargetAttributes,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
+import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import { cn } from "@/lib/utils";
@@ -322,6 +323,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
             >
               <PlayActionButton
                 icon={<Pencil />}
+                tone={fukumenzanToneClassNames.playAction}
                 label={FUKUMENZAN_INPUT_LABELS.notes}
                 active={notesMode}
                 disabled={solved}

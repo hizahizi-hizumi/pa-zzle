@@ -5,6 +5,8 @@
  * - 選んでいる文字と札は、青鉛筆の色の輪郭で示す。
  * - 知らせ（先頭の0・計算違い）は赤鉛筆の色にする。× と残りの候補の数はメモなので、知らせと紛れない黒鉛の色で書く。
  *   × は札の数字の後ろに、数字より淡い黒鉛の色で書き、数字を潰さない。
+ * - 入力の段のボタン（待った・メモの切り替え）は黒鉛の色で書く。メモの切り替えのオンは、黒鉛で塗りつぶして紙の色で
+ *   抜き、色でなく明暗の反転でオフと見分ける。青鉛筆は選び、赤鉛筆は知らせに使うので、オンの姿には使わない。
  */
 export const fukumenzanToneClassNames = {
   paper: "bg-[#f3efe4] dark:bg-[#202328]",
@@ -21,6 +23,12 @@ export const fukumenzanToneClassNames = {
   noticeFill: "bg-[#c22f3a]/15 dark:bg-[#ff8080]/20",
   noticeLine: "bg-[#c22f3a] dark:bg-[#ff8080]",
   cross: "stroke-[#8c8677] dark:stroke-[#8f8b80]",
+  playAction: {
+    active:
+      "bg-[#3b3933] text-[#f3efe4] focus-visible:bg-[#24221d] dark:bg-[#d9d4c7] dark:text-[#202328] dark:focus-visible:bg-[#f3efe5]",
+    inactive:
+      "text-[#5d5a51] hover:bg-[#ddd5c1]/60 hover:text-[#3b3933] focus-visible:bg-[#ddd5c1] focus-visible:text-[#3b3933] dark:text-[#bdb8ab] dark:hover:bg-[#2e3238] dark:hover:text-[#d9d4c7] dark:focus-visible:bg-[#2e3238] dark:focus-visible:text-[#d9d4c7]",
+  },
   candidateCount:
     "border-[#8c8677] text-[#5d5a51] dark:border-[#8f8b80] dark:text-[#bdb8ab]",
 } as const;

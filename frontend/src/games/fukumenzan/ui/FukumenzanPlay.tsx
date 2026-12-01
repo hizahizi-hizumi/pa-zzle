@@ -24,6 +24,7 @@ import {
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
+import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
@@ -172,10 +173,11 @@ export function FukumenzanPlay({
           />
         </main>
         <footer className="mx-auto grid w-full max-w-sm shrink-0 gap-2 px-3 pb-2 sm:max-w-3xl">
-          {/* 待ったとメモの切り替えは、ナンプレの入力の段と同じボタンで、札の並びの上に置く。 */}
+          {/* 待ったとメモの切り替えは、札の並びの上に置く。 */}
           <div className="mx-auto grid w-full max-w-sm grid-cols-2">
             <PlayActionButton
               icon={<Undo2 />}
+              tone={fukumenzanToneClassNames.playAction}
               label={PLAY_OPERATION_LABELS.undo}
               onClick={onUndo}
               disabled={interactionDisabled || !canUndo}
@@ -183,6 +185,7 @@ export function FukumenzanPlay({
             <div className="grid" {...fukumenzanSelectionKeeperAttributes}>
               <PlayActionButton
                 icon={<Pencil />}
+                tone={fukumenzanToneClassNames.playAction}
                 label={FUKUMENZAN_INPUT_LABELS.notes}
                 active={notesMode}
                 onClick={onToggleNotesMode}
