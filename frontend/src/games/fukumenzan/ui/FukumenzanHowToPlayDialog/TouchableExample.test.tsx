@@ -639,14 +639,14 @@ describe("TouchableExample", () => {
       renderExample(usedCandidateOperationExample);
     });
 
-    test("U の全部の場所に 2 と 8 の候補を書き、D に入っている 8 を淡く打ち消して描くこと", () => {
+    test("U の全部の場所に 2 と 8 の候補を書き、D に入っている 8 を淡く描くこと", () => {
       const struck = getLetter("U（候補 2 8）").querySelector(
         '[data-fukumenzan-candidate="8"]',
       );
 
       expect([
         getEquation().getAllByRole("button", { name: "U（候補 2 8）" }).length,
-        struck?.classList.contains("line-through"),
+        struck?.hasAttribute("data-fukumenzan-used"),
       ]).toEqual([2, true]);
     });
 

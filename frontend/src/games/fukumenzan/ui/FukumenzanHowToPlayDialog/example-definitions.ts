@@ -221,7 +221,7 @@ export const returnOperationExample: FukumenzanHowToPlayExample = {
 
 /**
  * 候補の図。D に 8 を入れ、U に 0・2・8 の候補を書いた式。U の2つの場所に同じ候補が出て、D に入っている 8 の候補は
- * 淡く打ち消して描く。
+ * 淡く描く。
  */
 export const candidateFigure = {
   placed: { D: 8 },

@@ -62,7 +62,7 @@ describe("FukumenzanHowToPlayDialog", () => {
   });
 
   describe("操作のタブの場合", () => {
-    test("候補の図は押せず、U の全部の場所に候補を書き、D に入っている 8 の候補を打ち消して描くこと", () => {
+    test("候補の図は押せず、U の全部の場所に候補を書き、D に入っている 8 の候補を淡く描くこと", () => {
       const figure = within(openTab("操作")).getByRole("img", {
         name: /^D に 8 を入れ U に/,
       });
@@ -74,7 +74,7 @@ describe("FukumenzanHowToPlayDialog", () => {
       expect([
         isInert(figure),
         tiles.length,
-        struck?.classList.contains("line-through"),
+        struck?.hasAttribute("data-fukumenzan-used"),
       ]).toEqual([true, 2, true]);
     });
 
