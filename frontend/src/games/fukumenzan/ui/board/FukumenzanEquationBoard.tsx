@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
@@ -39,6 +40,17 @@ type FukumenzanEquationBoardProps = {
    * `placed-letters` は札を運び出せる札の入った文字だけで止め、押すだけの空の文字では止めない（遊び方の例）。
    */
   scrollLock?: "all-letters" | "placed-letters";
+  /**
+   * チュートリアルの印・合図・覆いから抜く所。文字のマスごとに呼び、返した物をマスの中に描く。
+   * `place` は一の位を0として数えた桁、`last` はその文字の最後のマス（上の行から読んだ順）か。
+   */
+  renderTileCue?: (tile: {
+    letter: number;
+    place: number;
+    last: boolean;
+  }) => ReactNode;
+  /** 覆いから抜く所を示している間 `true`。式を覆う範囲にする。 */
+  spotlighting?: boolean;
 };
 
 /** 答えの桁を、一の位から順に1つずつ跳ねさせる間隔と長さ。筆算を右から確かめ終える手つき。 */
@@ -69,6 +81,8 @@ export function FukumenzanEquationBoard({
   onClearAnimationComplete,
   hint = null,
   scrollLock = "all-letters",
+  renderTileCue,
+  spotlighting = false,
 }: FukumenzanEquationBoardProps) {
   const { addends, result } = problem;
   const columnCount = result.length + 1;
@@ -112,6 +126,11 @@ export function FukumenzanEquationBoard({
   }, [clearing, result.length]);
 
   let hintShown = false;
+  const lastCellOfLetter = new Map(
+    listLetterCells(addends, result, columnCount).map(
+      ({ letterText, row, column }) => [letterText, cellKey(row, column)],
+    ),
+  );
   const highlightedLetter =
     drag?.overLetter ??
     (selection?.kind === "letter" ? selection.letter : null);
@@ -131,6 +150,7 @@ export function FukumenzanEquationBoard({
     letterText: string,
     key: string,
     cell: { row: number; column: number },
+    place: number,
     resultPlace: number | null,
     leading: boolean,
   ) {
@@ -210,6 +230,12 @@ export function FukumenzanEquationBoard({
           />
         )}
         {hinted && hint.content}
+        {renderTileCue?.({
+          letter,
+          place,
+          last:
+            lastCellOfLetter.get(letterText) === cellKey(cell.row, cell.column),
+        })}
         {underlined && (
           <span
             aria-hidden="true"
@@ -229,6 +255,7 @@ export function FukumenzanEquationBoard({
         letterText,
         `${row}-${index}`,
         { row, column: columnCount - word.length + index },
+        word.length - 1 - index,
         resultRow ? word.length - 1 - index : null,
         index === 0 && word.length > 1,
       ),
@@ -239,6 +266,7 @@ export function FukumenzanEquationBoard({
     <div
       role="group"
       aria-label="式"
+      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className="grid"
       style={{
         // 罫線の行は細いので、マスの大きさは文字の行の数と + の列を含めた桁の数で決める。

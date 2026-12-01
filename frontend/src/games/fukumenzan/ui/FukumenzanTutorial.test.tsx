@@ -1,0 +1,220 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { fukumenzanTutorial } from "@/games/fukumenzan/tutorial/tutorial";
+import { FukumenzanTutorial } from "@/games/fukumenzan/ui/FukumenzanTutorial";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  playLayeredSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+  REPEATED_SOUND_VARIATION: {},
+}));
+
+const { steps, freePlay, completion } = fukumenzanTutorial;
+
+/** 手順を終えた手の後、次の印と一言に替わるまでより長い間。 */
+const nextCueMs = 1_000;
+
+const playStart: TutorialPlayStart = { difficulty: "1", onStart: vi.fn() };
+const onClose = vi.fn();
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  vi.useRealTimers();
+});
+
+/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
+function queryShownText(text: string): HTMLElement | null {
+  return within(getScreen()).queryByText(text.replaceAll("\n", " "));
+}
+
+function getScreen(): HTMLElement {
+  return screen.getByRole("dialog", { name: "覆面算" });
+}
+
+function getLetterTiles(letterText: string): HTMLElement[] {
+  return within(
+    within(getScreen()).getByRole("group", { name: "式" }),
+  ).getAllByRole("button", { name: new RegExp(`^${letterText}($| |（)`) });
+}
+
+function pressLetter(letterText: string): void {
+  fireEvent.click(getLetterTiles(letterText)[0]!);
+}
+
+function pressCard(digit: number): void {
+  fireEvent.click(
+    within(within(getScreen()).getByRole("group", { name: "札" })).getByRole(
+      "button",
+      { name: new RegExp(`^${digit} の札`) },
+    ),
+  );
+}
+
+function pressNotes(): void {
+  fireEvent.click(within(getScreen()).getByRole("button", { name: "メモ" }));
+}
+
+function advanceTime(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+/** 指の印が付いている文字。 */
+function getPointedLetters(): string[] {
+  return within(within(getScreen()).getByRole("group", { name: "式" }))
+    .getAllByRole("button")
+    .filter((tile) => tile.querySelector('[data-tutorial-cue="pointer"]'))
+    .map((tile) => tile.getAttribute("aria-label") ?? "");
+}
+
+function playGuidedSteps(): void {
+  pressLetter("T");
+  pressCard(1);
+  advanceTime(nextCueMs);
+  pressLetter("U");
+  pressCard(2);
+  advanceTime(nextCueMs);
+  pressLetter("M");
+  pressCard(0);
+  advanceTime(nextCueMs);
+  pressNotes();
+  pressLetter("Y");
+  pressCard(8);
+  pressCard(9);
+  advanceTime(nextCueMs);
+  pressNotes();
+  pressLetter("Y");
+  pressCard(8);
+  advanceTime(nextCueMs);
+}
+
+describe("ゲームのホームから開いた場合", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    render(
+      <FukumenzanTutorial
+        open={true}
+        playStart={playStart}
+        onClose={onClose}
+      />,
+    );
+    fireEvent.click(
+      within(getScreen()).getByRole("button", { name: "はじめる" }),
+    );
+  });
+
+  test("最初の手順の一言を出し、入れる文字に指の印を付けること", () => {
+    const headline = queryShownText(steps[0]!.message.headline);
+
+    expect(headline).not.toBeNull();
+    expect(getPointedLetters()).toEqual(["T"]);
+  });
+
+  test("印の無い文字を押しても選ばず、印を濃くし直すこと", () => {
+    pressLetter("U");
+
+    const selected = getLetterTiles("U")[0]!.getAttribute("aria-pressed");
+    const recall = getLetterTiles("T").some((tile) =>
+      tile.querySelector('[data-tutorial-cue="recall"]'),
+    );
+
+    expect(selected).toBe("false");
+    expect(recall).toBe(true);
+  });
+
+  test("候補を書く手順の前は、メモを切り替えないこと", () => {
+    pressNotes();
+
+    const notes = within(getScreen()).getByRole("button", { name: "メモ" });
+
+    expect(notes.getAttribute("aria-pressed")).toBeNull();
+  });
+
+  test("札を入れると、決め手を見せる間は一言を保ち、その後に次の手順へ替えること", () => {
+    pressLetter("T");
+    pressCard(1);
+    const heldHeadline = queryShownText(steps[0]!.message.headline);
+    advanceTime(nextCueMs);
+    const nextHeadline = queryShownText(steps[1]!.message.headline);
+
+    expect(getLetterTiles("T").map((tile) => tile.ariaLabel)).toEqual(
+      Array(4).fill("T に 1"),
+    );
+    expect(heldHeadline).not.toBeNull();
+    expect(nextHeadline).not.toBeNull();
+    expect(getPointedLetters()).toEqual(["U"]);
+  });
+
+  test("候補を書く手順では、メモの切り替えに指の印を付けること", () => {
+    pressLetter("T");
+    pressCard(1);
+    advanceTime(nextCueMs);
+    pressLetter("U");
+    pressCard(2);
+    advanceTime(nextCueMs);
+    pressLetter("M");
+    pressCard(0);
+    advanceTime(nextCueMs);
+
+    const notes = within(getScreen()).getByRole("button", { name: "メモ" });
+
+    expect(notes.querySelector('[data-tutorial-cue="pointer"]')).not.toBeNull();
+    expect(getPointedLetters()).toEqual([]);
+  });
+
+  describe("手順を終えた場合", () => {
+    beforeEach(() => {
+      playGuidedSteps();
+    });
+
+    test("残りを解かせる一言を出し、ヒントを出せること", () => {
+      const headline = queryShownText(freePlay.headline);
+      const hintButton = within(getScreen()).queryByRole("button", {
+        name: "ヒント",
+      });
+
+      expect(headline).not.toBeNull();
+      expect(hintButton).not.toBeNull();
+      expect(getPointedLetters()).toEqual([]);
+    });
+
+    test("ヒントを押すと、候補を書いて決める文字に印を付けること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+
+      const headline = queryShownText("Aは4か9です\n百の位を見て決めます");
+
+      expect(headline).not.toBeNull();
+      expect(getPointedLetters()).toEqual(["A"]);
+    });
+
+    test("残りを入れると、完成を伝えてゲームのホームで開いているレベルを始められること", () => {
+      pressLetter("A");
+      pressCard(4);
+      pressLetter("E");
+      pressCard(6);
+      advanceTime(nextCueMs);
+
+      const detail = queryShownText(completion.home.detail ?? "");
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "レベル 1を遊ぶ" }),
+      );
+
+      expect(detail).not.toBeNull();
+      expect(playStart.onStart).toHaveBeenCalledOnce();
+    });
+  });
+});
