@@ -181,7 +181,6 @@ export function FukumenzanPlay({
           <div className="mx-auto grid w-full max-w-sm grid-cols-2">
             <PlayActionButton
               icon={<Undo2 />}
-              tone={fukumenzanToneClassNames.playAction}
               label={PLAY_OPERATION_LABELS.undo}
               onClick={onUndo}
               disabled={interactionDisabled || !canUndo}
@@ -189,7 +188,7 @@ export function FukumenzanPlay({
             <div className="grid" {...fukumenzanSelectionKeeperAttributes}>
               <PlayActionButton
                 icon={<Pencil />}
-                tone={fukumenzanToneClassNames.playAction}
+                tone={fukumenzanToneClassNames.notesToggle}
                 label={FUKUMENZAN_INPUT_LABELS.notes}
                 active={notesMode}
                 onClick={onToggleNotesMode}

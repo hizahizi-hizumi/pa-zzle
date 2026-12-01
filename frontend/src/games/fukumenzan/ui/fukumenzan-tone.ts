@@ -6,9 +6,9 @@
  * - 知らせ（先頭の0・計算違い）は赤鉛筆の色にする。メモ（文字の候補）は、知らせと紛れない黒鉛の色で、刷った札の数字より
  *   細く小さく、文字の下に書く。候補のある文字のマスにだけ罫線の色の淡い地を敷き、どの文字の候補かを地のまとまりで示す。
  *   メモの間の札も、同じ細い字と点線の縁で、鉛筆で書く数字として描く。
- * - 入力の段のボタン（待った・メモの切り替え）は黒鉛の色で書く。メモの切り替えのオンは、メモの間の札と同じ黒鉛の点線の
- *   縁で囲み、罫線の色の地を敷く。色でなく縁と地の有無でオフと見分け、盤面より目立たせない。青鉛筆は選び、赤鉛筆は知らせに
- *   使うので、オンの姿には使わない。
+ * - メモの切り替えは黒鉛の色で書く。オンは、メモの間の札と同じ黒鉛の点線の縁で囲み、罫線の色の地を敷く。色でなく縁と地の
+ *   有無でオフと見分け、盤面より目立たせない。青鉛筆は選び、赤鉛筆は知らせに使うので、オンの姿には使わない。押したその時に
+ *   オンとオフが入れ替わって見えるよう、色を移り変わらせない。待ったは全ゲームで同じアプリの物なので、既定の色のままにする。
  */
 export const fukumenzanToneClassNames = {
   paper: "bg-[#f3efe4] dark:bg-[#202328]",
@@ -28,10 +28,10 @@ export const fukumenzanToneClassNames = {
   candidateFill: "bg-[#ddd5c1]/85 dark:bg-[#2e3238]/90",
   pencilCard:
     "border-[#8c8677] text-[#3b3933] dark:border-[#8f8b80] dark:text-[#d9d4c7]",
-  playAction: {
+  notesToggle: {
     active:
-      "border border-dashed border-[#5d5a51] bg-[#ddd5c1]/70 text-[#3b3933] focus-visible:bg-[#ddd5c1] dark:border-[#bdb8ab] dark:bg-[#2e3238] dark:text-[#d9d4c7]",
+      "transition-none border border-dashed border-[#5d5a51] bg-[#ddd5c1]/70 text-[#3b3933] focus-visible:bg-[#ddd5c1] dark:border-[#bdb8ab] dark:bg-[#2e3238] dark:text-[#d9d4c7]",
     inactive:
-      "border border-transparent text-[#5d5a51] hover:bg-[#ddd5c1]/40 hover:text-[#3b3933] focus-visible:bg-[#ddd5c1]/60 focus-visible:text-[#3b3933] dark:text-[#bdb8ab] dark:hover:bg-[#2e3238]/60 dark:hover:text-[#d9d4c7] dark:focus-visible:bg-[#2e3238] dark:focus-visible:text-[#d9d4c7]",
+      "transition-none border border-transparent text-[#5d5a51] hover:bg-[#ddd5c1]/40 hover:text-[#3b3933] focus-visible:bg-[#ddd5c1]/60 focus-visible:text-[#3b3933] dark:text-[#bdb8ab] dark:hover:bg-[#2e3238]/60 dark:hover:text-[#d9d4c7] dark:focus-visible:bg-[#2e3238] dark:focus-visible:text-[#d9d4c7]",
   },
 } as const;
