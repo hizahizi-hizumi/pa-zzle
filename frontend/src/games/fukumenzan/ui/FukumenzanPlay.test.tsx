@@ -265,7 +265,7 @@ describe("FukumenzanPlay", () => {
       ]).toEqual([[[2, 8]], []]);
     });
 
-    test("待ったとメモの切り替えを、本番のナンプレと同じ入力の段のボタンで出し、メモはオフで始めること", () => {
+    test("待ったとメモの切り替えを入力の段のボタンで出し、メモはオフで始めること", () => {
       const notes = screen.getByRole("button", { name: "メモ" });
 
       expect([

@@ -118,10 +118,6 @@ function playGuidedSteps(): void {
   playSteps(stepPresses.length);
 }
 
-function getNoteToggle(): HTMLElement {
-  return within(getScreen()).getByRole("button", { name: "メモ" });
-}
-
 describe("ゲームのホームから開いた場合", () => {
   beforeEach(() => {
     vi.useFakeTimers();
