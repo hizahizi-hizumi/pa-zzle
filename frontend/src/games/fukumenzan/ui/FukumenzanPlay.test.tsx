@@ -620,15 +620,18 @@ describe("FukumenzanPlay", () => {
       expect(struck).toEqual(["7"]);
     });
 
-    test("文字の字の大きさと位置は、候補の無い文字と同じにすること", () => {
+    test("候補のある文字は上寄りに小さく書き、候補の無い文字はマスの中央に元の大きさで書くこと", () => {
       const [written] = getEquation().getAllByRole("button", {
         name: "K（候補 0 2 4 5 7 8）",
       });
       const [plain] = getEquation().getAllByRole("button", { name: "B" });
 
-      expect(written!.firstElementChild?.className).toBe(
-        plain!.firstElementChild?.className,
-      );
+      expect([
+        written!.firstElementChild?.classList.contains("[font-size:42cqh]"),
+        written!.firstElementChild?.classList.contains("top-[4%]"),
+        plain!.firstElementChild?.classList.contains("[font-size:58cqh]"),
+        plain!.firstElementChild?.classList.contains("absolute"),
+      ]).toEqual([true, true, true, false]);
     });
   });
 
