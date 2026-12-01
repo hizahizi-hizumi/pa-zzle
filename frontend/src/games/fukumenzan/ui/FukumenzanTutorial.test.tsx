@@ -195,7 +195,9 @@ describe("ゲームのホームから開いた場合", () => {
         within(getScreen()).getByRole("button", { name: "ヒント" }),
       );
 
-      const headline = queryShownText("Aは4か9です\n百の位を見て決めます");
+      const headline = queryShownText(
+        "Aに入るのは4か9です\n百の位を見てどちらかに決めます",
+      );
 
       expect(headline).not.toBeNull();
       expect(getPointedLetters()).toEqual(["A"]);

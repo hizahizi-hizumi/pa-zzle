@@ -206,7 +206,7 @@ export function FukumenzanHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection title="メモの書き方">
             {renderOperation(
-              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入りうる数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札が/鉛筆で/書く数字に/変わります。`,
+              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札が/鉛筆で/書く数字に/変わります。`,
               candidateOperationExample,
             )}
             <li>
