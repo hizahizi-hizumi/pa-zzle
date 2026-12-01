@@ -663,7 +663,7 @@ function describeViolation(
     detail:
       step !== null
         ? `${nameLetter(step.letter)}に別の札を入れます`
-        : "印の付いた文字に入れた札を見直します",
+        : "枠で囲まれた文字に入れた札を見直します",
   };
 }
 

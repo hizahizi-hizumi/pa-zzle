@@ -430,7 +430,7 @@ describe("手を離した後", () => {
     expect(progress.violated).toBe(true);
     expect(message).toEqual({
       headline: "百の位の足し算が合いません",
-      detail: "印の付いた文字に入れた札を見直します",
+      detail: "枠で囲まれた文字に入れた札を見直します",
     });
   });
 
