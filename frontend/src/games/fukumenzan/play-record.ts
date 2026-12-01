@@ -130,7 +130,7 @@ function readRecordedPerformance(
 }
 
 /**
- * 記録の作業の量を読む。版2は保存した場合分けの回数をそのまま使い、版1は記録のレベルの問題集の回数で補う。
+ * 記録の作業の量を読む。版2・版3は保存した場合分けの回数をそのまま使い、版1は記録のレベルの問題集の回数で補う。
  * 文字の数は、今の生成器の identity のときだけ式から数え直して照らす。
  */
 function readRecordedWorkload(
@@ -250,17 +250,13 @@ export type FukumenzanRecordedResult = {
   result: FukumenzanResult;
 };
 
-/**
- * 作業の量に場合分けの回数を持つ版（版2・版3）の記録で、今の生成器の問題のときだけ作れる。版2の × の付け外しの回数は、
- * メモの付け外しの回数として結果に入れる。
- */
+/** 今の版の記録で、今の生成器の問題のときだけ作れる。 */
 export function restoreFukumenzanRecordedResult(
   record: PlayRecord,
 ): FukumenzanRecordedResult | null {
   if (
     !isFukumenzanPlayRecord(record) ||
-    record.payloadVersion ===
-      FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS ||
+    record.payloadVersion !== FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION ||
     !isCurrentFukumenzanProblemIdentity(record.payload.problemIdentity)
   ) {
     return null;
