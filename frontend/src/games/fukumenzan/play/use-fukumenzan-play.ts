@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
+import {
+  type FukumenzanOperation,
+  type FukumenzanPlayState,
+  type FukumenzanSelection,
+  fukumenzanPlayStateCodec,
+} from "@/games/fukumenzan/play/fukumenzan-play-state";
 import type {
   FukumenzanProblem,
   FukumenzanProblemIdentity,
@@ -18,10 +24,9 @@ import {
   listFukumenzanLeadingZeroLetters,
   listFukumenzanMiscalculatedColumns,
 } from "@/games/fukumenzan/puzzle/rules";
-import {
-  type FukumenzanDigit,
-  type FukumenzanPuzzleState,
-  fukumenzanDigits,
+import type {
+  FukumenzanDigit,
+  FukumenzanPuzzleState,
 } from "@/games/fukumenzan/puzzle/state";
 import {
   calculateFukumenzanPlayScore,
@@ -45,7 +50,6 @@ import {
   applyPlaySession,
   completePlayClearAnimation,
   type GamePlay,
-  type GameProgress,
   type RestartableGamePlay,
   startPlaySession,
   type UndoableGamePlay,
@@ -58,28 +62,12 @@ import {
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
-import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
 export type FukumenzanResult = FukumenzanSessionResult & {
   workload: FukumenzanWorkload;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: FukumenzanPlayScore;
-};
-
-/**
- * 押して選んでいる文字か札。札と文字をどちらの順で押しても、札をその文字に入れる。進行中の挑戦と一緒に残し、遊び方の画面へ
- * 移ってから戻っても、選んだまま続けられるようにする。
- */
-export type FukumenzanSelection =
-  | { kind: "card"; digit: FukumenzanDigit }
-  | { kind: "letter"; letter: number }
-  | null;
-
-/** 効果音を鳴らす盤面操作の知らせ。盤面が変わった操作だけを、操作ごとに変わる `id` で知らせる。 */
-export type FukumenzanOperation = {
-  id: number;
-  type: "placed" | "written" | "erased" | "returned";
 };
 
 /** 候補を書くか消した後の盤面から、書いたか消したかを決める。 */
@@ -121,16 +109,6 @@ export type FukumenzanPlay = GamePlay<
     setSelection: (selection: FukumenzanSelection) => void;
   };
 
-type FukumenzanPlayState = {
-  problemIdentity: FukumenzanProblemIdentity;
-  workload: FukumenzanWorkload;
-  session: FukumenzanSession;
-  progress: GameProgress;
-  operation: FukumenzanOperation | null;
-  notesMode: boolean;
-  selection: FukumenzanSelection;
-};
-
 function createPlayState(
   { problem, identity, workload }: FukumenzanPooledProblem,
   startedAt: number,
@@ -143,58 +121,6 @@ function createPlayState(
     operation: null,
     notesMode: false,
     selection: null,
-  };
-}
-
-/** 戻した挑戦の選びを、今の問題の文字と札に当てはまるときだけ使う。 */
-function readRestoredSelection(
-  value: unknown,
-  letterCount: number,
-): FukumenzanSelection {
-  if (!isRecordObject(value)) {
-    return null;
-  }
-  if (
-    value.kind === "letter" &&
-    isNonNegativeInteger(value.letter) &&
-    value.letter < letterCount
-  ) {
-    return { kind: "letter", letter: value.letter };
-  }
-  const digit = fukumenzanDigits.find((candidate) => candidate === value.digit);
-  return value.kind === "card" && digit !== undefined
-    ? { kind: "card", digit }
-    : null;
-}
-
-function readRestoredPuzzleState(
-  puzzleState: FukumenzanPuzzleState,
-): FukumenzanPuzzleState {
-  return Array.isArray(puzzleState.candidateDigits)
-    ? puzzleState
-    : {
-        placedDigits: puzzleState.placedDigits,
-        candidateDigits: puzzleState.placedDigits.map(() => []),
-      };
-}
-
-function readRestoredSession(session: FukumenzanSession): FukumenzanSession {
-  if (Array.isArray(session.puzzleState.candidateDigits)) {
-    return session;
-  }
-  const {
-    crossToggleCount,
-    ...current
-  }: FukumenzanSession & {
-    crossToggleCount?: unknown;
-  } = session;
-  return {
-    ...current,
-    puzzleState: readRestoredPuzzleState(session.puzzleState),
-    history: session.history.map(readRestoredPuzzleState),
-    noteToggleCount: isNonNegativeInteger(crossToggleCount)
-      ? crossToggleCount
-      : 0,
   };
 }
 
@@ -243,33 +169,34 @@ export function useFukumenzanPlay(
   avoidedProblemId?: ProblemId,
   playProblemId?: ProblemId,
 ): FukumenzanPlay {
-  // 操作の知らせはその操作のときだけ音が受けるので、戻したプレイには持ち込まない。
-  // 作業の量は問題とレベルから決まるので、保存した値を使わず数え直す。
-  // 選びは遊び方の画面へ移って戻っても続けられるよう持ち込むが、今の問題の文字と札に当てはまるときだけ使う。
-  // × を付けるメモの形で保存したプレイは、× を候補に読み替えられない（意味が逆）ので、メモを空にして札だけを戻す。
+  // 作業の量は、挑戦を始めたときも戻したときも、問題とレベルから数え直す。
   const [play, setPlay] = useState<FukumenzanPlayState>(() => {
-    const restored = restorePlayState("fukumenzan", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    const restored = restorePlayState(
+      "fukumenzan",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      fukumenzanPlayStateCodec,
     );
     return {
       ...restored,
-      session: readRestoredSession(restored.session),
       workload: measureFukumenzanWorkload(
         restored.session.problem,
         getFukumenzanPoolSplitCount(difficulty),
       ),
-      selection: readRestoredSelection(
-        restored.selection,
-        listFukumenzanLetters(restored.session.problem).length,
-      ),
-      operation: null,
     };
   });
   useEffect(
-    () => savePlayState("fukumenzan", playProblemId, play),
+    () =>
+      savePlayState(
+        "fukumenzan",
+        playProblemId,
+        play,
+        fukumenzanPlayStateCodec,
+      ),
     [playProblemId, play],
   );
   const { session, progress, problemIdentity, workload } = play;

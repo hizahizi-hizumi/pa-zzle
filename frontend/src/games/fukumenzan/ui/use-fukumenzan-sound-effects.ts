@@ -6,7 +6,7 @@ import erasedSoundUrl from "@/games/fukumenzan/assets/sounds/erased.flac";
 import placedSoundUrl from "@/games/fukumenzan/assets/sounds/placed.flac";
 import returnedSoundUrl from "@/games/fukumenzan/assets/sounds/returned.flac";
 import writtenSoundUrl from "@/games/fukumenzan/assets/sounds/written.flac";
-import type { FukumenzanOperation } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type { FukumenzanOperation } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import {
   CLEAR_HOP_MS,
   CLEAR_STEP_MS,

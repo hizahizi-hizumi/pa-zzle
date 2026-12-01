@@ -1,9 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import {
-  type FukumenzanSelection,
-  useFukumenzanPlay,
-} from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/fukumenzan-play-state";
+import { useFukumenzanPlay } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import { createFukumenzanProblemIdentity } from "@/games/fukumenzan/problem/problem";
 import {
   type FukumenzanPooledProblem,
@@ -440,6 +438,37 @@ describe("保存した選びが今の問題の文字と札に当てはまらな�
         selection: null,
       });
     });
+  });
+});
+
+describe("盤面の欠けた進行中のプレイを開き直した場合", () => {
+  let hook: HookResult;
+
+  beforeEach(() => {
+    const saved = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    );
+    act(() => {
+      saved.result.current.placeDigit(0, 9);
+    });
+    saved.unmount();
+    const key = "pa-zzle.active-play.v1.fukumenzan";
+    const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
+    delete storedPlay.state.session.puzzleState;
+    window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
+    hook = renderHook(() =>
+      useFukumenzanPlay("1", pooled, undefined, problemId),
+    ).result;
+  });
+
+  test("保存した値を使わず、空の盤面で始めること", () => {
+    expect(hook.current.puzzleState.placedDigits).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 });
 

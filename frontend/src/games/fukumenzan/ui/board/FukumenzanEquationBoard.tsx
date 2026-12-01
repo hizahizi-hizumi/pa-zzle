@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
-import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
 import { FukumenzanCandidateMarks } from "@/games/fukumenzan/ui/board/FukumenzanCandidateMarks";

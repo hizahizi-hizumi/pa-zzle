@@ -7,9 +7,9 @@ import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
   FukumenzanOperation,
-  FukumenzanResult,
   FukumenzanSelection,
-} from "@/games/fukumenzan/play/use-fukumenzan-play";
+} from "@/games/fukumenzan/play/fukumenzan-play-state";
+import type { FukumenzanResult } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type {
   FukumenzanDigit,
