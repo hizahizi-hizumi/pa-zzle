@@ -609,15 +609,20 @@ describe("FukumenzanPlay", () => {
       expect(rows).toEqual(["024", "578"]);
     });
 
-    test("ほかの文字に入っている数字の候補を、淡く打ち消して描くこと", () => {
+    test("ほかの文字に入っている数字の候補だけを、打ち消し線を引かずに淡く描くこと", () => {
       const [tile] = getEquation().getAllByRole("button", {
         name: "K（候補 0 2 4 5 7 8）",
       });
-      const struck = [...tile!.querySelectorAll("[data-fukumenzan-candidate]")]
-        .filter((mark) => mark.classList.contains("line-through"))
+      const marks = [...tile!.querySelectorAll("[data-fukumenzan-candidate]")];
+      const used = marks
+        .filter((mark) => mark.hasAttribute("data-fukumenzan-used"))
         .map((mark) => mark.textContent);
+      const struck = marks.filter((mark) =>
+        mark.classList.contains("line-through"),
+      );
 
-      expect(struck).toEqual(["7"]);
+      expect(used).toEqual(["7"]);
+      expect(struck).toEqual([]);
     });
 
     test("候補のある文字は上寄りに小さく書き、候補の無い文字はマスの中央に元の大きさで書くこと", () => {
@@ -635,6 +640,42 @@ describe("FukumenzanPlay", () => {
     });
   });
 
+  describe("メモがオンで、札の入った文字を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({
+        notesMode: true,
+        puzzleState: {
+          ...emptyState,
+          placedDigits: [8, null, null, null, null],
+        },
+      });
+    });
+
+    test("候補を書けないので、列の札を押せない姿にし、押しても何もしないこと", () => {
+      pressLetter("B に 8");
+      const card = getCardRow().getByRole("button", { name: "3 の札" });
+      fireEvent.click(card);
+
+      expect([
+        card.getAttribute("aria-disabled"),
+        card.firstElementChild?.classList.contains("opacity-35"),
+        callbacks.onToggleCandidate.mock.calls,
+        callbacks.onPlaceDigit.mock.calls,
+      ]).toEqual(["true", true, [], []]);
+    });
+
+    test("空の文字に選びを移すと、列の札をまた押せる姿に戻すこと", () => {
+      pressLetter("B に 8");
+      pressLetter("K");
+      const card = getCardRow().getByRole("button", { name: "3 の札" });
+
+      expect([
+        card.getAttribute("aria-disabled"),
+        card.firstElementChild?.classList.contains("opacity-35"),
+      ]).toEqual(["false", false]);
+    });
+  });
+
   describe("メモがオンで、ほかの文字に入っている数字がある場合", () => {
     beforeEach(() => {
       renderPlay({
@@ -648,15 +689,15 @@ describe("FukumenzanPlay", () => {
       pressLetter("K（候補 8）");
     });
 
-    test("空いた所に淡く打ち消した数字を書き、押すと選んだ文字のその数字の候補を消すこと", () => {
+    test("空いた所に淡く数字を書き、押すと選んだ文字のその数字の候補を消すこと", () => {
       const slot = getCardRow().getByRole("button", {
         name: "8 の札の場所（候補に書いた）",
       });
-      const struck = slot.querySelector(".line-through")?.textContent;
+      const shown = slot.querySelector(".opacity-30")?.textContent;
       fireEvent.click(slot);
 
       expect([
-        struck,
+        shown,
         callbacks.onToggleCandidate.mock.calls,
         callbacks.onReturnDigit.mock.calls,
       ]).toEqual(["8", [[2, 8]], []]);

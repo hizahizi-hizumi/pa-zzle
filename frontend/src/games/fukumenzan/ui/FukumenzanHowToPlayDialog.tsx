@@ -212,7 +212,7 @@ export function FukumenzanHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/打ち消して/描かれます。/文字に/札を/入れると/候補は/札の下に/隠れます。`}
+                text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/描かれます。/文字に/札を/入れると/候補は/札の下に/隠れます。`}
                 arrangement="stacked"
                 resettable={false}
                 ground={panelGround}
@@ -221,7 +221,7 @@ export function FukumenzanHowToPlayDialog({
                     figure={
                       <EquationFigure
                         figure={candidateFigure}
-                        label="D に 8 を入れ U に 0 と 2 と 8 の候補を書いた式。U の2つの場所に候補が出て 8 は打ち消してある"
+                        label="D に 8 を入れ U に 0 と 2 と 8 の候補を書いた式。U の2つの場所に候補が出て 8 は淡く描いてある"
                       />
                     }
                   />

@@ -49,7 +49,8 @@ const slotClassName =
  * 文字に入れた札は列から抜け、その場所は空いた枠になる。
  * メモがオンの間は、札を厚紙の面でなく、点線の縁の中に細い字で書いた鉛筆の数字として描き、押すと候補を書くと分かるようにする。
  * 文字を選んでいれば、その文字に書いた候補の数字に盤面の候補と同じ地を敷く。ほかの文字に入っている数字は、空いた所に淡く
- * 打ち消して書き、押して候補を書くか消せるようにする。
+ * 書き、押して候補を書くか消せるようにする。札の入った文字を選んでいる間は候補を書けないので、鉛筆の札を淡くして押せない
+ * 姿にする（押しても何もしない）。
  */
 export function FukumenzanCardRow({
   puzzleState,
@@ -68,6 +69,10 @@ export function FukumenzanCardRow({
     notesMode && selection?.kind === "letter"
       ? (puzzleState.candidateDigits[selection.letter] ?? [])
       : [];
+  const writingBlocked =
+    notesMode &&
+    selection?.kind === "letter" &&
+    puzzleState.placedDigits[selection.letter] !== null;
 
   return (
     <div
@@ -138,7 +143,7 @@ export function FukumenzanCardRow({
               written ? `${digit} の札（候補に書いた）` : `${digit} の札`
             }
             aria-pressed={selected}
-            aria-disabled={interactionDisabled}
+            aria-disabled={interactionDisabled || writingBlocked}
             className={cn(
               slotClassName,
               "touch-none",
@@ -148,7 +153,12 @@ export function FukumenzanCardRow({
             {...getCardHandlers(digit)}
           >
             {notesMode ? (
-              <PencilDigit digit={digit} written={written} lifted={lifted} />
+              <PencilDigit
+                digit={digit}
+                written={written}
+                lifted={lifted}
+                blocked={writingBlocked}
+              />
             ) : (
               <FukumenzanCardFace digit={digit} lifted={lifted} />
             )}
@@ -164,9 +174,11 @@ type PencilDigitProps = {
   digit: FukumenzanDigit;
   /** 選んだ文字に候補として書いてある数字。盤面の候補と同じ地を敷く。 */
   written: boolean;
-  /** ほかの文字に入っている数字。空いた所に淡く打ち消して書く。 */
+  /** ほかの文字に入っている数字。空いた所に淡く書く。 */
   used?: boolean;
   lifted?: boolean;
+  /** 札の入った文字を選んでいて、候補を書けない。縁ごと淡くする。 */
+  blocked?: boolean;
 };
 
 /** メモの間の札。厚紙の面の代わりに、点線の縁の中に盤面の候補と同じ細い字で書いた、鉛筆の数字。 */
@@ -175,6 +187,7 @@ function PencilDigit({
   written,
   used = false,
   lifted = false,
+  blocked = false,
 }: PencilDigitProps) {
   return (
     <span
@@ -182,10 +195,8 @@ function PencilDigit({
         "flex size-full items-center justify-center rounded-[14%] font-sans font-medium leading-none tabular-nums [font-size:min(52cqh,70cqw)]",
         fukumenzanToneClassNames.pencilCard,
         written && fukumenzanToneClassNames.candidateFill,
-        used
-          ? "line-through opacity-45 [text-decoration-thickness:0.08em]"
-          : "border border-dashed",
-        lifted && "opacity-35",
+        used ? "opacity-30" : "border border-dashed",
+        (lifted || blocked) && "opacity-35",
       )}
     >
       {digit}

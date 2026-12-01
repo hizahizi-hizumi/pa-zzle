@@ -5,7 +5,9 @@ import { cn } from "@/lib/utils";
 type FukumenzanCandidateMarksProps = {
   /** 書いた候補。小さい順。 */
   candidates: readonly FukumenzanDigit[];
-  /** ほかの文字に入っている数字。その候補は、もう使えないと分かるよう淡く打ち消して描く。 */
+  /**
+   * ほかの文字に入っている数字。その候補は、もう使えないと分かるよう淡く描く。打ち消し線は 0 を θ に見せるので引かない。
+   */
   usedDigits: readonly (FukumenzanDigit | null)[];
 };
 
@@ -44,12 +46,12 @@ export function FukumenzanCandidateMarks({
               <span
                 key={digit}
                 data-fukumenzan-candidate={digit}
+                data-fukumenzan-used={usedDigits.includes(digit) || undefined}
                 className={cn(
                   "font-sans font-medium tabular-nums leading-none",
                   twoRows ? "[font-size:24cqh]" : "[font-size:30cqh]",
                   fukumenzanToneClassNames.candidate,
-                  usedDigits.includes(digit) &&
-                    "line-through opacity-45 [text-decoration-thickness:0.1em]",
+                  usedDigits.includes(digit) && "opacity-30",
                 )}
               >
                 {digit}
