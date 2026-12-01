@@ -42,6 +42,7 @@ import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/Go
 import { PanelGround } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/PanelGround";
 import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
+import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -245,6 +246,7 @@ export function FukumenzanHowToPlayDialog({
                 <span aria-hidden="true" inert className="flex">
                   <PlayActionButton
                     icon={<Undo2 />}
+                    tone={fukumenzanToneClassNames.playAction}
                     label={undo}
                     onClick={ignoreFigureEvent}
                   />
