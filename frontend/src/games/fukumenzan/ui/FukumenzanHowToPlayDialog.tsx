@@ -228,7 +228,7 @@ export function FukumenzanHowToPlayDialog({
               />
             </li>
             {renderOperation(
-              `「${notes}」が/オンなら/ほかの文字に/入っている数字も/点線の枠を/押して/書いたり/消したり/できます。`,
+              `「${notes}」が/オンなら/ほかの文字に/入っている数字も/淡い数字の枠を/押して/書いたり/消したり/できます。`,
               usedCandidateOperationExample,
             )}
           </HowToPlaySection>
