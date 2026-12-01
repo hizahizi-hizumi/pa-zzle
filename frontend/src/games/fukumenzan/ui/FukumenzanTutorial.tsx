@@ -13,11 +13,11 @@ import {
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
-import {
-  type FukumenzanOperation,
-  type FukumenzanSelection,
-  getFukumenzanCandidateOperationType,
-} from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type {
+  FukumenzanOperation,
+  FukumenzanSelection,
+} from "@/games/fukumenzan/play/fukumenzan-play-state";
+import { getFukumenzanCandidateOperationType } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import type { FukumenzanDigit } from "@/games/fukumenzan/puzzle/state";
 import {
   canToggleFukumenzanTutorialNotes,

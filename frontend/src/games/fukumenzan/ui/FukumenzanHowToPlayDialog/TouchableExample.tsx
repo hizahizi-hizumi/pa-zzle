@@ -13,11 +13,11 @@ import {
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
 import { PlayActionButton } from "@/components/PlayActionButton";
-import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
-import {
-  type FukumenzanOperation,
-  getFukumenzanCandidateOperationType,
-} from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type {
+  FukumenzanOperation,
+  FukumenzanSelection,
+} from "@/games/fukumenzan/play/fukumenzan-play-state";
+import { getFukumenzanCandidateOperationType } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import {
   type FukumenzanEquation,
   listFukumenzanLetters,

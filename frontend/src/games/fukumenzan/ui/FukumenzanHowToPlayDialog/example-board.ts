@@ -1,4 +1,4 @@
-import type { FukumenzanSelection } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type { FukumenzanSelection } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 import {
   getFukumenzanEquationStructure,

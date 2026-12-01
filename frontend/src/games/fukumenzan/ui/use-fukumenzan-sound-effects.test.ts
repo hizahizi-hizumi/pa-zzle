@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 
-import type { FukumenzanOperation } from "@/games/fukumenzan/play/use-fukumenzan-play";
+import type { FukumenzanOperation } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
