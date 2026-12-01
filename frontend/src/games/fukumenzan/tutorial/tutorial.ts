@@ -39,6 +39,7 @@ export type FukumenzanTutorialAction =
  * - `reasonPlaces`: その手を決める桁（決め手）。一の位を0として数える。
  * - `cuedDigit`: 札の入れ方を教える手順で入れさせる札。
  * - `notesMode`: この手順で札を押すときのメモの切り替え。違う向きのときは、切り替えに印を付ける。
+ * - `pointer`: 文字に添える指の置き場所（その文字のマスの桁と、マスのどこから指すか）。`null` なら画面が決める。
  */
 export type FukumenzanTutorialStep = TutorialStep<FukumenzanTutorialRuleId> & {
   kind: "operation" | "placement" | "candidates";
@@ -47,6 +48,7 @@ export type FukumenzanTutorialStep = TutorialStep<FukumenzanTutorialRuleId> & {
   cuedDigit: FukumenzanDigit | null;
   candidateDigits: readonly FukumenzanDigit[];
   notesMode: boolean;
+  pointer: { place: number; placement: "center" | "below" } | null;
 };
 
 /**
@@ -152,8 +154,18 @@ type FukumenzanTutorialKnowledge = {
   carries: readonly number[];
 };
 
-/** `different` は「違う文字には違う数字が入る」を使って読むか。使わない読みは、手順で初めて使うルールを確かめるのに使う。 */
-type FukumenzanTutorialReading = { different: boolean };
+/**
+ * 読むときに使うルール。使わない読みは、手順で示すルールがその手の決め手になることを確かめるのに使う。
+ * - `different`: 違う文字には違う数字が入る。
+ * - `sameLetter`: 同じ文字には同じ数字が入る。使わない読みは、1つの桁に同じ文字が2つ以上あるとき、2つ目からを何も分からない
+ *   別の数字として読む。既定は使う。
+ * - `sum`: 桁の足し算。使わない読みは、桁から何も絞らない。既定は使う。
+ */
+type FukumenzanTutorialReading = {
+  different: boolean;
+  sameLetter?: boolean;
+  sum?: boolean;
+};
 
 type FukumenzanColumnReading = {
   letters: ReadonlyMap<number, number>;
@@ -196,24 +208,50 @@ function createKnowledge(
 function readColumn(
   knowledge: FukumenzanTutorialKnowledge,
   place: number,
-  { different }: FukumenzanTutorialReading,
+  { different, sameLetter = true, sum = true }: FukumenzanTutorialReading,
 ): FukumenzanColumnReading | null {
   const { addendLetters, resultLetter } = structure.columns[place]!;
   const letters = [...new Set([...addendLetters, resultLetter])];
+  if (!sum) {
+    return {
+      letters: new Map(
+        letters.map((letter) => [letter, knowledge.letters[letter]!]),
+      ),
+      carryIn: knowledge.carries[place]!,
+      carryOut: knowledge.carries[place + 1]!,
+    };
+  }
+  // 桁の項。`null` は、同じ文字に同じ数字が入ることを使わない読みで、2つ目からの同じ文字を何も分からない数字として読む項。
+  const seenLetters = new Set<number>();
+  const terms = [...addendLetters, resultLetter].map((letter) => {
+    const independent = !sameLetter && seenLetters.has(letter);
+    seenLetters.add(letter);
+    return independent ? null : letter;
+  });
+  const addendTerms = terms.slice(0, -1);
+  const resultTerm = terms.at(-1)!;
+  const freeTermIndices = terms.flatMap((term, index) =>
+    term === null ? [index] : [],
+  );
   const values = new Map<number, number>();
+  const freeValues = new Map<number, number>();
   const found = new Map(letters.map((letter) => [letter, 0]));
   let carryIn = 0;
   let carryOut = 0;
 
+  function readTerm(term: number | null, index: number): number {
+    return term === null ? freeValues.get(index)! : values.get(term)!;
+  }
+
   function collect(): void {
     for (const carry of listMaskDigits(knowledge.carries[place]!)) {
-      const total = addendLetters.reduce(
-        (sum, letter) => sum + values.get(letter)!,
+      const total = addendTerms.reduce<number>(
+        (partial, term, index) => partial + readTerm(term, index),
         carry,
       );
       const outgoing = Math.floor(total / 10);
       if (
-        total % 10 !== values.get(resultLetter) ||
+        total % 10 !== readTerm(resultTerm, terms.length - 1) ||
         !((knowledge.carries[place + 1]! >> outgoing) & 1)
       ) {
         continue;
@@ -226,9 +264,20 @@ function readColumn(
     }
   }
 
+  function assignFree(index: number): void {
+    if (index === freeTermIndices.length) {
+      collect();
+      return;
+    }
+    for (const digit of fukumenzanDigits) {
+      freeValues.set(freeTermIndices[index]!, digit);
+      assignFree(index + 1);
+    }
+  }
+
   function assign(index: number): void {
     if (index === letters.length) {
-      collect();
+      assignFree(0);
       return;
     }
     const letter = letters[index]!;
@@ -402,6 +451,7 @@ const steps: readonly FukumenzanTutorialStep[] = [
     cuedDigit: 1,
     candidateDigits: [],
     notesMode: false,
+    pointer: null,
     introducedRuleId: "same",
     message: {
       headline: "Tを押してから下の1の札を押すと\n全てのTに1が入ります",
@@ -416,6 +466,7 @@ const steps: readonly FukumenzanTutorialStep[] = [
     cuedDigit: null,
     candidateDigits: [],
     notesMode: false,
+    pointer: null,
     introducedRuleId: "sum",
     message: {
       headline: sumRuleLabel,
@@ -429,6 +480,7 @@ const steps: readonly FukumenzanTutorialStep[] = [
     cuedDigit: null,
     candidateDigits: [],
     notesMode: false,
+    pointer: null,
     introducedRuleId: "different",
     message: {
       headline: "0〜9の札は1枚ずつしかないので\n違う文字には違う数字が入ります",
@@ -443,6 +495,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
     cuedDigit: null,
     candidateDigits: [8, 9],
     notesMode: true,
+    // 答えの行の Y の下はメモの切り替えなので、百の位の Y の下（決め手でない E）から指し、候補の帯と決め手の桁を隠さない。
+    pointer: { place: 2, placement: "below" },
     introducedRuleId: null,
     message: {
       headline:
@@ -457,10 +511,12 @@ const steps: readonly FukumenzanTutorialStep[] = [
     cuedDigit: null,
     candidateDigits: [],
     notesMode: false,
+    pointer: { place: 2, placement: "below" },
     introducedRuleId: null,
     message: {
       headline: "Yに入るのは8か9です\n十の位を見てどちらかに決めます",
-      detail: "Yを押して決めた数字の札を入れます",
+      detail:
+        "十の位は繰り上がりが無くAを2つ足すだけなので\nYに入るのは偶数です",
     },
   },
 ];
@@ -753,26 +809,27 @@ export function getFukumenzanTutorialCueTarget(
 
 /**
  * 手を引いている間に、盤面を変えずに終わった手への一言。言い替えなければ `null`（印を濃くし直すだけにする）。
- * - `place`: 文字に札を入れようとした。候補を書く手順で、メモをオンにせずに入れようとしたときに言う。
+ * - `place`: 文字に札を入れようとした。候補を書く手順で、メモをオンにせずに入れようとしたときと、札を入れる手順で、ほかの文字に
+ *   入っている札を運び込もうとしたときに言う。
  * - `used-slot`: 文字を選んでから、ほかの文字に入っている札の空いた所を押した。
  */
 export function describeFukumenzanTutorialIgnoredPress(
   { step }: FukumenzanTutorialSituation,
   { puzzleState }: FukumenzanTutorialBoardState,
-  press:
-    | { kind: "place"; letter: number }
-    | { kind: "used-slot"; letter: number; digit: FukumenzanDigit },
+  press: {
+    kind: "place" | "used-slot";
+    letter: number;
+    digit: FukumenzanDigit;
+  },
 ): TutorialMessage | null {
   if (step === null || press.letter !== step.letter) {
     return null;
   }
-  if (press.kind === "place") {
-    return step.kind === "candidates"
-      ? {
-          headline: `札を入れる前にメモをオンにして\n${nameLetter(step.letter)}に入るかもしれない数字を書きます`,
-          detail: null,
-        }
-      : null;
+  if (press.kind === "place" && step.kind === "candidates") {
+    return {
+      headline: `札を入れる前にメモをオンにして\n${nameLetter(step.letter)}に入るかもしれない数字を書きます`,
+      detail: null,
+    };
   }
   const holder = puzzleState.placedDigits.indexOf(press.digit);
   return holder < 0 || step.kind !== "placement"

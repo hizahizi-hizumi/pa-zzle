@@ -79,25 +79,47 @@ function getPointedLetters(): string[] {
     .map((tile) => tile.getAttribute("aria-label") ?? "");
 }
 
+/** 手順ごとの、手順どおりの押し方。最後の手順は、終えた後に待たない。 */
+const stepPresses: readonly (() => void)[] = [
+  () => {
+    pressLetter("T");
+    pressCard(1);
+  },
+  () => {
+    pressLetter("U");
+    pressCard(2);
+  },
+  () => {
+    pressLetter("M");
+    pressCard(0);
+  },
+  () => {
+    pressNotes();
+    pressLetter("Y");
+    pressCard(8);
+    pressCard(9);
+  },
+  () => {
+    pressNotes();
+    pressLetter("Y");
+    pressCard(8);
+  },
+];
+
+/** 最初から `count` 個の手順を終え、次の手順の印が出るまで待つ。 */
+function playSteps(count: number): void {
+  for (const press of stepPresses.slice(0, count)) {
+    press();
+    advanceTime(nextCueMs);
+  }
+}
+
 function playGuidedSteps(): void {
-  pressLetter("T");
-  pressCard(1);
-  advanceTime(nextCueMs);
-  pressLetter("U");
-  pressCard(2);
-  advanceTime(nextCueMs);
-  pressLetter("M");
-  pressCard(0);
-  advanceTime(nextCueMs);
-  pressNotes();
-  pressLetter("Y");
-  pressCard(8);
-  pressCard(9);
-  advanceTime(nextCueMs);
-  pressNotes();
-  pressLetter("Y");
-  pressCard(8);
-  advanceTime(nextCueMs);
+  playSteps(stepPresses.length);
+}
+
+function getNoteToggle(): HTMLElement {
+  return within(getScreen()).getByRole("button", { name: "メモ" });
 }
 
 describe("ゲームのホームから開いた場合", () => {
@@ -244,9 +266,95 @@ describe("ゲームのホームから開いた場合", () => {
     expect(getPointedLetters()).toEqual([]);
   });
 
+  test("最後の手順を終えた手も、決め手を見せる間は一言を保ってから手を離すこと", () => {
+    playSteps(stepPresses.length - 1);
+    stepPresses.at(-1)!();
+    const held = queryShownText(steps.at(-1)!.message.headline);
+    const freePlayBeforeDelay = queryShownText(freePlay.headline);
+    advanceTime(nextCueMs);
+
+    expect(held).not.toBeNull();
+    expect(freePlayBeforeDelay).toBeNull();
+    expect(queryShownText(freePlay.headline)).not.toBeNull();
+  });
+
+  test("メモをオンにせずに札を入れようとした一言は、メモをオンにすると消えること", () => {
+    playSteps(3);
+    pressLetter("Y");
+    pressCard(8);
+    pressNotes();
+
+    const notice = queryShownText(
+      "札を入れる前にメモをオンにして\nYに入るかもしれない数字を書きます",
+    );
+    const headline = queryShownText(steps[3]!.message.headline);
+
+    expect(notice).toBeNull();
+    expect(headline).not.toBeNull();
+  });
+
+  test("手順の文字に答えと違う札を入れても、その文字を選んだままにし、次に押した札で入れ替えること", () => {
+    playSteps(2);
+    pressLetter("M");
+    pressCard(3);
+    const selected = getLetterTiles("M")[0]!.getAttribute("aria-pressed");
+    pressCard(0);
+    advanceTime(nextCueMs);
+
+    expect(selected).toBe("true");
+    expect(queryShownText(steps[3]!.message.headline)).not.toBeNull();
+  });
+
+  test.each([
+    [
+      "文字を先に押した",
+      () => {
+        pressLetter("Y");
+        pressCard(7);
+      },
+    ],
+    [
+      "札を先に押した",
+      () => {
+        pressCard(7);
+        pressLetter("Y");
+      },
+    ],
+  ] as const)(
+    "%s流れで入らない候補を書いても、同じ札をもう一度押すと消せること",
+    (_, writeSeven) => {
+      playSteps(3);
+      pressNotes();
+      writeSeven();
+      const written = getLetterTiles("Y")[0]!.getAttribute("aria-label");
+      pressCard(7);
+
+      expect(written).toBe("Y（候補 7）");
+      expect(getLetterTiles("Y")[0]!.getAttribute("aria-label")).toBe("Y");
+    },
+  );
+
   describe("手順を終えた場合", () => {
     beforeEach(() => {
       playGuidedSteps();
+    });
+
+    test("足し算が合わない間にヒントを押しても、指を出さず輪郭だけにすること", () => {
+      pressLetter("A");
+      pressCard(9);
+      pressLetter("E");
+      pressCard(7);
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+
+      // 手がかりは、答えと違う札の入った A を示す。
+      const marked = getLetterTiles("A")[0]!.querySelector(
+        '[data-tutorial-cue="mark"]',
+      );
+
+      expect(getPointedLetters()).toEqual([]);
+      expect(marked).not.toBeNull();
     });
 
     test("残りを解かせる一言を出し、ヒントを出せること", () => {

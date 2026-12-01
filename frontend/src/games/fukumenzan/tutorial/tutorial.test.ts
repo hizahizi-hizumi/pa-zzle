@@ -204,35 +204,27 @@ describe("手を引く間", () => {
 
   describe("足し算を示す手順の札", () => {
     const sumIndex = steps.findIndex((step) => step.introducedRuleId === "sum");
-    const sumStep = steps[sumIndex]!;
-    const operationLetter = steps[0]!.letter;
+    const sumLetter = steps[sumIndex]!.letter;
     const { placedDigits } = playSteps(sumIndex).boardState.puzzleState;
-    const { columns } = getFukumenzanEquationStructure(
-      FUKUMENZAN_TUTORIAL_PROBLEM,
-    );
-    const unusedDigits = fukumenzanDigits.filter(
-      (digit) => !placedDigits.includes(digit),
-    );
 
-    test("同じ文字に同じ数字が入ることを使わなければ決まらないこと", () => {
-      // 決め手の桁に2つ並ぶ、札の入れ方を教えた文字の片方を、札の入っていない別の文字とみなして足す。
-      const { addendLetters } = columns[sumStep.reasonPlaces[0]!]!;
-      const sameLetterCount = addendLetters.filter(
-        (letter) => letter === operationLetter,
-      ).length;
-      const results = new Set(
-        unusedDigits.map(
-          (digit) => (placedDigits[operationLetter]! + digit) % 10,
-        ),
-      );
+    function listDecided(reading: {
+      sameLetter?: boolean;
+      sum?: boolean;
+    }): number[] {
+      const knowledge = createKnowledge(placedDigits, { different: false });
+      return findDecidedLetters(knowledge, {
+        different: false,
+        ...reading,
+      }).map(({ letter }) => letter);
+    }
 
-      expect(sameLetterCount).toBe(2);
-      expect(results.size).toBeGreaterThan(1);
+    test("同じ文字に同じ数字が入ることを使えば決まり、使わなければ決まらないこと", () => {
+      expect(listDecided({})).toContain(sumLetter);
+      expect(listDecided({ sameLetter: false })).not.toContain(sumLetter);
     });
 
-    test("桁の足し算を使わなければ、使っていない札のどれでもよく決まらないこと", () => {
-      expect(placedDigits[sumStep.letter]).toBeNull();
-      expect(unusedDigits.length).toBeGreaterThan(1);
+    test("桁の足し算を使わなければ決まらないこと", () => {
+      expect(listDecided({ sum: false })).not.toContain(sumLetter);
     });
   });
 
@@ -685,13 +677,32 @@ describe("describeFukumenzanTutorialIgnoredPress", () => {
     const message = describeFukumenzanTutorialIgnoredPress(
       situation,
       progress.boardState,
-      { kind: "place", letter: steps[stepIndex]!.letter },
+      { kind: "place", letter: steps[stepIndex]!.letter, digit: 8 },
     );
 
     expect(message).toEqual({
       headline:
         "札を入れる前にメモをオンにして\nYに入るかもしれない数字を書きます",
       detail: null,
+    });
+  });
+
+  test("札を入れる手順で、ほかの文字に入っている札を運び込もうとすると、その札がどこにあるかを言うこと", () => {
+    const stepIndex = steps.findIndex(
+      (step) => step.introducedRuleId === "sum",
+    );
+    const progress = playSteps(stepIndex);
+    const situation = getTutorialSituation(fukumenzanTutorial, progress);
+
+    const message = describeFukumenzanTutorialIgnoredPress(
+      situation,
+      progress.boardState,
+      { kind: "place", letter: letterOf("U"), digit: 1 },
+    );
+
+    expect(message).toEqual({
+      headline: "1の札はもうTに入っています",
+      detail: "Uに別の札を入れます",
     });
   });
 
