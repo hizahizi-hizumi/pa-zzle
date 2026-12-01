@@ -61,6 +61,7 @@ frontend/src/games/
 - `problem-selection.ts`: 開始条件に合う問題を問題供給元と難易度方針から選ぶ。
 - `play-record.ts`: ゲーム固有の完了事実を共通記録機能へ接続する。今の版の記録から結果画面に出す内容を作り直す `restore<Game>RecordedResult` も置き、結果の計算は `play/` の `create<Game>Result` をプレイ中と共用する。
 - `play-attempt.ts`: 完了せずに離れたプレイの進み具合として記録する実測値を、`session/` から選ぶ。
+- `tutorial/`: チュートリアル。全ゲームが持つ（`docs/プロダクト/ゲーム/GAME-010-チュートリアル.md`）。
 
 これらを省略するのは、そのパズルの仕様上、当該体験を持たないと説明できる場合に限る。
 
@@ -78,7 +79,6 @@ frontend/src/games/
 - `problem/generation/`: 問題生成・検証の内部でだけ使う解探索、手筋解析などを置く。通常プレイから直接参照しない。
 - `diagnostics.ts`: ゲーム固有の内部診断を提供する場合に置く。`games/diagnostics.ts` の `InternalDiagnosticFormat` を定義し、snapshot の作成と読み戻しは共通の `createInternalDiagnosticSnapshot` / `parseInternalDiagnosticSnapshot` を使う。公開するのは `<Game>DiagnosticSnapshot` と `create<Game>DiagnosticSnapshot` だけで、読み戻しと問題の復元はテスト用に `_private` で公開する。
 - `assets/`: ゲーム固有の静的資産がある場合に置く。
-- `tutorial/`: チュートリアル。全ゲームが持つ（`docs/プロダクト/ゲーム/GAME-010-チュートリアル.md`）。
 
 ## 問題契約
 
