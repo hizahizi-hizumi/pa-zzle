@@ -903,13 +903,13 @@ describe("solitaireTutorial", () => {
   });
 
   describe("空いた列のルールを伝える手順", () => {
-    test("列のいちばん奥にあるKは空いた列に置けないことを、補足で言うこと", () => {
+    test("列のいちばん奥にあるKは、もう空いた列に置いてあるのと同じだと、補足で言うこと", () => {
       const kingStep = solitaireTutorial.steps.find(
         (step) => step.introducedRuleId === "king",
       )!;
 
       expect(kingStep.message.detail).toBe(
-        "列のいちばん奥にあるKは空いた列に置けません",
+        "列のいちばん奥にあるKは\n空いた列に置いてあるのと同じです",
       );
     });
   });
