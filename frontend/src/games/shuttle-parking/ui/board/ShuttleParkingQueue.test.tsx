@@ -31,4 +31,23 @@ describe("ShuttleParkingQueue", () => {
 
     expect(listRunCounts(container)).toEqual(["3"]);
   });
+
+  test("2桁の人数だけを暗い札に載せ、1桁の人数と見分けられるようにすること", () => {
+    const { container } = render(
+      <ShuttleParkingQueue
+        passengers={[
+          ...Array.from({ length: 9 }, () => "a" as const),
+          ...Array.from({ length: 10 }, () => "b" as const),
+        ]}
+        boardedCount={0}
+      />,
+    );
+
+    const twoDigit = [
+      ...container.querySelectorAll("[data-run-count][data-two-digit]"),
+    ].map((element) => element.textContent);
+
+    expect(listRunCounts(container)).toEqual(["9", "10"]);
+    expect(twoDigit).toEqual(["10"]);
+  });
 });

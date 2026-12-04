@@ -22,7 +22,8 @@ function renderCapacityMark(
 
 describe("ShuttleParkingCarBody", () => {
   test.each([
-    [3, null],
+    [2, "2"],
+    [3, "3"],
     [4, "4"],
     [5, "5"],
   ] as const)(

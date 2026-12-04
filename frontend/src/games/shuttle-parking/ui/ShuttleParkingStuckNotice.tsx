@@ -6,8 +6,8 @@ import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 /** 詰んだときの知らせの言葉。遊び方の見出しも、この言葉にそろえる。 */
 export const STUCK_NOTICE_LABEL = "出せる車がありません";
 
-/** 罠に入る前の盤面まで戻すボタンの名前。 */
-export const REWIND_BEFORE_TRAP_LABEL = "罠に入る前まで戻す";
+/** 罠に入る前の盤面まで戻すボタンの名前。知らせを1行に収めるよう短くする。 */
+export const REWIND_BEFORE_TRAP_LABEL = "罠の前へ";
 
 /** 盤面を戻すボタンは、メニューの「盤面を戻す」と同じアイコンにする。 */
 const RestartIcon = playMenuOperationItems.restart.icon;
@@ -34,6 +34,7 @@ export function ShuttleParkingStuckNotice({
   onRewindBeforeTrap,
   onRestart,
 }: ShuttleParkingStuckNoticeProps) {
+  const showsRewind = canRewindBeforeTrap && onRewindBeforeTrap !== undefined;
   return (
     <div
       role="status"
@@ -51,7 +52,7 @@ export function ShuttleParkingStuckNotice({
         >
           <Undo2 />
         </Button>
-        {canRewindBeforeTrap && onRewindBeforeTrap ? (
+        {showsRewind ? (
           <Button
             type="button"
             variant="secondary"
@@ -59,13 +60,18 @@ export function ShuttleParkingStuckNotice({
             onClick={onRewindBeforeTrap}
           >
             <Rewind />
-            {REWIND_BEFORE_TRAP_LABEL}
+            <span className="max-[24rem]:sr-only">
+              {REWIND_BEFORE_TRAP_LABEL}
+            </span>
           </Button>
         ) : null}
         <Button type="button" variant="secondary" size="sm" onClick={onRestart}>
           <RestartIcon />
-          {/* 1行に収まらない狭い画面では、メニューと同じアイコンだけを見せる。遊び方の見本も同じ姿になる。 */}
-          <span className="max-[24rem]:sr-only">
+          {/*
+            1行に収まらないときは、メニューと同じアイコンだけを見せる（狭い画面と、罠の前へ戻すボタンを並べるとき）。
+            遊び方の見本も同じ姿になる。
+          */}
+          <span className={showsRewind ? "sr-only" : "max-[24rem]:sr-only"}>
             {PLAY_OPERATION_LABELS.restart}
           </span>
         </Button>

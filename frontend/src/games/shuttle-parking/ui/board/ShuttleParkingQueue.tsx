@@ -20,6 +20,8 @@ type PassengerRun = {
 const SLOT_REM = 0.5;
 /** この人数以上残っている塊には、人数を数字で出す。数字の無い帯は1人と読める。 */
 const COUNTED_RUN_LENGTH = 2;
+/** 2桁の人数は暗い札に載せ、1桁の数字（9 など）と桁の数で読み違えないようにする。 */
+const TWO_DIGIT_RUN_LENGTH = 10;
 
 function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
   const runs: PassengerRun[] = [];
@@ -93,14 +95,26 @@ export function ShuttleParkingQueue({
               })}
               {remaining >= COUNTED_RUN_LENGTH ? (
                 <span
-                  data-run-count={remaining}
-                  className="absolute inset-y-0 flex items-center justify-center font-bold text-[11px] text-white leading-none [text-shadow:0_0_2px_rgb(0_0_0/0.9),0_0_1px_rgb(0_0_0)]"
+                  className="absolute inset-y-0 flex items-center justify-center"
                   style={{
                     left: toRem(boardedInRun),
                     width: toRem(remaining),
                   }}
                 >
-                  {remaining}
+                  <span
+                    data-run-count={remaining}
+                    data-two-digit={
+                      remaining >= TWO_DIGIT_RUN_LENGTH ? "" : undefined
+                    }
+                    className={cn(
+                      "font-bold text-[11px] text-white leading-none",
+                      remaining >= TWO_DIGIT_RUN_LENGTH
+                        ? "rounded-[3px] bg-black/70 px-[2px] py-px"
+                        : "[text-shadow:0_0_2px_rgb(0_0_0/0.9),0_0_1px_rgb(0_0_0)]",
+                    )}
+                  >
+                    {remaining}
+                  </span>
                 </span>
               ) : null}
             </span>
