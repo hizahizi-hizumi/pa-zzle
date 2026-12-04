@@ -377,7 +377,7 @@ describe("solitaireTutorial", () => {
       expect(unearned).toEqual([]);
     });
 
-    test("教えるルールのうち読み以外のそれぞれが、どれかの手順の手の決め手になること", () => {
+    test("教えるルールのそれぞれが、どれかの手順の手の決め手になること", () => {
       const used = new Set(
         solitaireTutorial.steps.flatMap((step, index) =>
           step.move === null
@@ -390,10 +390,7 @@ describe("solitaireTutorial", () => {
       );
 
       expect([...used].sort()).toEqual(
-        solitaireTutorial.rules
-          .map((rule) => rule.id)
-          .filter((id) => id !== "reading")
-          .sort(),
+        solitaireTutorial.rules.map((rule) => rule.id).sort(),
       );
     });
 
@@ -581,7 +578,30 @@ describe("solitaireTutorial", () => {
       expect(reading.boardState.state.stock.length).toBeGreaterThan(0);
     });
 
-    test("動かせる札があるうちに山札を押すと、めくらずに盤面を変えず、動かせる札が無くなってから山札をめくると言うこと", () => {
+    test("読み（動かせる札を先に動かし、無くなったら山札をめくる）が、伝えたルールで打てる手のうち札を動かす手に決めること", () => {
+      // 伝えたルールだけでは、山札をめくる手も、組札へ運ぶか列に置く手も打てる。
+      const state = reading.boardState.state;
+      const allowedByRules = listForwardMoves(state).filter((move) =>
+        listSolitaireTutorialMoveRules(state, move).every((rule) =>
+          reading.earnedRuleIds.includes(rule),
+        ),
+      );
+
+      const afterDraw = tap(reading, { pile: "stock" });
+
+      expect(allowedByRules).toContainEqual({ kind: "draw" });
+      expect(allowedByRules.some((move) => move.kind === "transfer")).toBe(
+        true,
+      );
+      expect(afterDraw).toBe(reading);
+      expect(
+        listHandOffs(reading).every(
+          (progress) => progress.stepIndex === solitaireTutorial.steps.length,
+        ),
+      ).toBe(true);
+    });
+
+    test("動かせる札があるうちに山札を押すと、めくらずに盤面を変えず、山札をめくる前に動かせる札を動かすよう勧めること", () => {
       const after = tap(reading, { pile: "stock" });
 
       const message = describeSolitaireTutorialOffStep(
@@ -592,7 +612,7 @@ describe("solitaireTutorial", () => {
 
       expect(after).toBe(reading);
       expect(message.headline).toBe(
-        "動かせる札が無くなってから\n山札をめくります",
+        "山札をめくる前に\n動かせる札を動かしてみましょう",
       );
     });
 
