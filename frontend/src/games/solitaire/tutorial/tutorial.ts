@@ -293,22 +293,21 @@ const startFoundationCardCount = countSolitaireFoundationCards(
   startState.foundations,
 );
 
-/** 札を組札へ運ばずに終える、印のある手順か。進み具合は、この手順を終えたときと、札を組札へ運んだときに1つずつ進む。 */
-function isStepWithoutCarry(step: SolitaireTutorialStep): boolean {
-  return (
-    step.move !== null &&
-    !(
-      step.move.kind === "transfer" &&
-      step.move.destination.pile === "foundation"
-    )
-  );
-}
+/** 読みの手順を始めるときの組札の札の数。印のある手順のうち、組札へ運ぶ手順の分だけ始めの盤面より多い。 */
+const readingStartFoundationCardCount =
+  startFoundationCardCount +
+  steps.filter(
+    (step) =>
+      step.move?.kind === "transfer" &&
+      step.move.destination.pile === "foundation",
+  ).length;
 
-/** 入口から完成までの段。札を組札へ運ばずに終える手順と、組札へ運ぶ札の数を合わせる。 */
+/**
+ * 入口から完成までの段。どの手順も1つと、読みの手順を始めてから組札へ運ぶ札を、1枚目を除いて1枚ずつ数える。
+ * 1枚目を除くのは、読みの手順を組札へ運んで終えたときに、その札と手順で2つ進まないようにするため。
+ */
 export const SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT =
-  steps.filter(isStepWithoutCarry).length +
-  SOLITAIRE_CARD_COUNT -
-  startFoundationCardCount;
+  steps.length + SOLITAIRE_CARD_COUNT - readingStartFoundationCardCount - 1;
 
 /** 組札から戻す手は、レベル1を進めるのに要らないので伝えず、遊び方に任せる。 */
 function isReturnFromFoundation(move: SolitaireMove): boolean {
@@ -777,18 +776,21 @@ export function describeSolitaireTutorialOffStep(
 }
 
 /**
- * 札を組札へ運ばずに終えた手順と、組札へ運んだ札の数で進む。1手で進むのは1つまでにする。
- * 札を組札へ運んで終える手順は、運んだ札で進む。組札から戻しても下げず、戻した札をもう一度運んでも進めない。
+ * 終えた手順と、読みの手順を始めてから組札へ運んだ札の数で進む。1手で進むのは1つまでにする。
+ * 読みの手順は、組札へ運んで終えても列に置いて終えても1つ進む。読みの手順を始めてから組札へ運んだ1枚目は、組札へ運んで終えたときは
+ * 読みの手順の1つに、列に置いて終えたときは手を離した後に運んだ1枚目として、進めずに数える。
+ * 組札から戻しても下げず、戻した札をもう一度運んでも進めない。
  */
 export function getSolitaireTutorialProgressRatio(
   stepIndex: number,
   { mostFoundationCardCount }: SolitaireTutorialBoardState,
 ): number {
-  const finishedSteps = steps.slice(0, stepIndex).filter(isStepWithoutCarry);
+  const carriedAfterReadingStart = Math.max(
+    0,
+    mostFoundationCardCount - readingStartFoundationCardCount - 1,
+  );
   return (
-    (finishedSteps.length +
-      mostFoundationCardCount -
-      startFoundationCardCount) /
+    (stepIndex + carriedAfterReadingStart) /
     SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT
   );
 }
