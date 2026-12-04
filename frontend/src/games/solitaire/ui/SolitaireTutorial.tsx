@@ -175,6 +175,9 @@ export function SolitaireTutorial({
   // 一言と進み具合が実際の動きより先に替わらないよう、札が着いてから替える。
   const [progressBeforeMove, setProgressBeforeMove] =
     useState<SolitaireTutorialProgress | null>(null);
+  // 手を打ってから、その手の札が動き始めるまでの間か。盤面は、前の操作の動き（移した札や、当てて戻した札）の後始末でも
+  // 動き終えたと知らせるので、打った手の札が動き始める前に届いた知らせでは、留めた一言と進み具合を戻さない。
+  const awaitingCardMotionRef = useRef(false);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<SolitaireTutorialProgress | null>(null);
   // 手を引いている間に、手順に無い山を押したときの進行。押したときは、今の手順で何をするかの一言で返す。
@@ -232,7 +235,9 @@ export function SolitaireTutorial({
 
   const handleCardMotionActivityChange = useCallback((active: boolean) => {
     setCardsMoving(active);
-    if (!active) {
+    if (active) {
+      awaitingCardMotionRef.current = false;
+    } else if (!awaitingCardMotionRef.current) {
       setProgressBeforeMove(null);
     }
   }, []);
@@ -258,11 +263,13 @@ export function SolitaireTutorial({
     if (moved && canAnimateCards()) {
       // 打った手は、それまでのルールに合わない手を直した手なので、動かす間に前の違反の一言を残さない。
       setProgressBeforeMove((held) => held ?? { ...progress, violated: false });
+      awaitingCardMotionRef.current = true;
     }
     setOperation(createOperation(next, nextOperationIdRef.current++));
   }
 
   function reset(): void {
+    awaitingCardMotionRef.current = false;
     setHintRequestedProgress(null);
     setOffStepProgress(null);
     setProgressBeforeMove(null);

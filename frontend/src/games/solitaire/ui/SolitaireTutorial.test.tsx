@@ -336,6 +336,119 @@ describe("SolitaireTutorial", () => {
     });
   });
 
+  describe("札を動かして見せる環境の場合", () => {
+    // 動きは、押すたびに `finishCardMotions` で終えるまで終わらない。
+    let unfinished: (() => void)[];
+
+    async function finishCardMotions(): Promise<void> {
+      await act(async () => {
+        for (const finish of unfinished.splice(0)) {
+          finish();
+        }
+        for (let turn = 0; turn < 5; turn += 1) {
+          await Promise.resolve();
+        }
+      });
+    }
+
+    function getHeadline(): string {
+      return getScreen().querySelector("[aria-live]")?.textContent ?? "";
+    }
+
+    beforeEach(async () => {
+      unfinished = [];
+      window.ResizeObserver = vi.fn(function ResizeObserver(
+        callback: ResizeObserverCallback,
+      ) {
+        return {
+          observe() {
+            callback(
+              [
+                {
+                  contentRect: { width: 390, height: 560 },
+                } as ResizeObserverEntry,
+              ],
+              this as unknown as ResizeObserver,
+            );
+          },
+          unobserve() {},
+          disconnect() {},
+        };
+      }) as unknown as typeof ResizeObserver;
+      Object.defineProperty(HTMLElement.prototype, "animate", {
+        configurable: true,
+        value() {
+          let finish = () => {};
+          const finished = new Promise<void>((resolve) => {
+            finish = resolve;
+          });
+          unfinished.push(finish);
+          return { finished, finish, cancel() {} } as unknown as Animation;
+        },
+      });
+      render(
+        <SolitaireTutorial
+          open={true}
+          playStart={playStart}
+          onClose={onClose}
+        />,
+      );
+      pressStart();
+      await finishCardMotions();
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+      Reflect.deleteProperty(window, "ResizeObserver");
+    });
+
+    describe("山札を戻す手順で、山札を押した場合", () => {
+      let progressBefore: string | null;
+
+      beforeEach(async () => {
+        for (let press = 0; press < 8; press += 1) {
+          tapMark();
+          await finishCardMotions();
+        }
+        progressBefore = getProgressValue();
+        fireEvent.click(getPile(/^山札、/));
+      });
+
+      test("札が動いている間は、山札を戻す手順の一言と進み具合を留めること", () => {
+        const headline = getHeadline();
+
+        expect(headline).toContain(steps[4]!.message.headline);
+        expect(getProgressValue()).toBe(progressBefore);
+      });
+
+      test("札が動き終えたら、次の手順の一言にすること", async () => {
+        await finishCardMotions();
+
+        expect(getHeadline()).toContain(steps[5]!.message.headline);
+      });
+    });
+
+    describe("列に重ねる手順で、重ねられない列を押してから印の列を押した場合", () => {
+      beforeEach(async () => {
+        tapMark();
+        await finishCardMotions();
+        tapMark();
+        await finishCardMotions();
+        // Q♥ を選び、列2 の J♥ に当ててから、印の K♣ を押す。
+        tapMark();
+        fireEvent.click(getColumn(2));
+        await finishCardMotions();
+        tapMark();
+      });
+
+      test("札が動いている間は、列に重ねる手順の一言を留めること", () => {
+        const headline = getHeadline();
+
+        expect(headline).toContain(steps[1]!.message.headline);
+      });
+    });
+  });
+
   describe("プレイ中に開いて解き終えた場合", () => {
     beforeEach(() => {
       render(<SolitaireTutorial open={true} onClose={onClose} />);
