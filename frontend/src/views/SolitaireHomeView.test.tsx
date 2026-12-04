@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitaire-catalog-entry";
@@ -44,6 +50,10 @@ describe("SolitaireHomeView", () => {
         { path: "/puzzles/solitaire", element: <SolitaireHomeView /> },
         { path: "/puzzles/:game/how-to", element: <GameHowToView /> },
         {
+          path: "/puzzles/solitaire/tutorial",
+          element: <p>チュートリアルの画面</p>,
+        },
+        {
           path: "/puzzles/solitaire/play/:problemId",
           element: <p>プレイ画面</p>,
         },
@@ -65,15 +75,27 @@ describe("SolitaireHomeView", () => {
     expect(cards).toHaveLength(difficultyLevels.length);
   });
 
-  test("見出しのメニューから遊び方を開き、チュートリアルを始める操作を出さないこと", async () => {
+  test("見出しのメニューから遊び方を開けること", async () => {
     openHowToPlay();
 
     await screen.findByRole("dialog", { name: "ソリティアの遊び方" });
 
     expect(router.state.location.pathname).toBe("/puzzles/solitaire/how-to");
-    expect(
-      screen.queryByRole("button", { name: "チュートリアルで遊んで覚える" }),
-    ).toBeNull();
+  });
+
+  test("遊び方からチュートリアルを開けること", async () => {
+    openHowToPlay();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "チュートリアルで遊んで覚える",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        "/puzzles/solitaire/tutorial",
+      ),
+    );
   });
 
   test("レベルを選んでランダムに遊ぶを押すと、そのレベルのプレイ画面へ進むこと", () => {

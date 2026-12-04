@@ -21,6 +21,7 @@ import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResu
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
+import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
@@ -97,8 +98,15 @@ export function SolitairePlay({
       onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose }) => (
-        <SolitaireHowToPlayDialog open={open} onClose={onClose} />
+      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
+        <SolitaireHowToPlayDialog
+          open={open}
+          onClose={onClose}
+          onOpenTutorial={onOpenTutorial}
+        />
+      )}
+      renderTutorial={({ open, onClose }) => (
+        <SolitaireTutorial open={open} onClose={onClose} />
       )}
       renderResultScreen={(clearedResult) => (
         <SolitaireResultScreen
