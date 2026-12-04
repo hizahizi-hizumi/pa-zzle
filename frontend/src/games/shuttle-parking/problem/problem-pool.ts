@@ -8,6 +8,7 @@ import type {
   ShuttleParkingDifficulty,
 } from "@/games/shuttle-parking/difficulty";
 import {
+  readShuttleParkingSeedLotSize,
   restoreShuttleParkingProblem,
   SHUTTLE_PARKING_GENERATOR_VERSION,
   type ShuttleParkingIdentifiedProblem,
@@ -46,8 +47,6 @@ export function getShuttleParkingPoolDifficultyModelVersion(): string {
   return problemPool.difficultyModelVersion;
 }
 
-const lotSizePattern = /^([0-9])/;
-
 /** 問題の符号から、今の生成器の問題の identity を作る。 */
 export function createShuttleParkingSeedIdentity(
   seed: string,
@@ -55,7 +54,7 @@ export function createShuttleParkingSeedIdentity(
   return {
     generatorVersion: SHUTTLE_PARKING_GENERATOR_VERSION,
     seed,
-    conditions: { size: Number(lotSizePattern.exec(seed)?.[1]) },
+    conditions: { size: readShuttleParkingSeedLotSize(seed) },
   };
 }
 
@@ -114,7 +113,7 @@ export type ShuttleParkingProblemFeatures = {
   passengerCount: number;
 };
 
-const featurePattern = /^[0-9]([trbl]+)([0-9])-[^-]+-([a-d]+)$/;
+const featurePattern = /^[0-9a-c]([trbl]+)([0-9])-[^-]+-([a-f]+)$/;
 
 /** 問題の符号から直接読む。図鑑は1レベル500問をまとめて読むので、問題を復元しない。 */
 export function findShuttleParkingPoolProblemFeatures(

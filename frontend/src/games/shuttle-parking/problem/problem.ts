@@ -43,10 +43,10 @@ export type ShuttleParkingIdentifiedProblem = {
   identity: ShuttleParkingProblemIdentity;
 };
 
-// 確かめた範囲（車12台・8×8・待機枠2〜4）を含み、説明の例に使う小さな駐車場も受け付ける範囲。
+// 問題集の範囲（車12台・8×8・待機枠2〜4と、車30〜40台・11×11・待機枠4の試作）を含み、説明の例に使う小さな駐車場も受け付ける範囲。
 const minimumLotSize = 4;
-const maximumLotSize = 8;
-const maximumCarCount = 12;
+const maximumLotSize = 12;
+const maximumCarCount = 40;
 const maximumBayCount = 4;
 const sideCodes = {
   top: "t",
@@ -55,10 +55,25 @@ const sideCodes = {
   left: "l",
 } as const satisfies Record<ShuttleParkingSide, string>;
 const orientationCodes = { horizontal: "h", vertical: "v" } as const;
-const carPattern = /^([0-8])([0-8])([hv])([23])([a-d])$/;
+/** 駐車場の辺の長さと、車の行・列は36進の1文字（0〜9、a〜b）で書く。9以下は10進と同じ文字になる。 */
+const coordinateRadix = 36;
+const carPattern = /^([0-9ab])([0-9ab])([hv])([234])([a-f])$/;
 const seedPattern =
-  /^([4-9])([trbl]+)([1-9])-((?:[0-8][0-8][hv][23][a-d])+)-([a-d]+)$/;
+  /^([4-9a-c])([trbl]+)([1-9])-((?:[0-9ab][0-9ab][hv][234][a-f])+)-([a-f]+)$/;
 const carCodeLength = 5;
+
+function encodeCoordinate(value: number): string {
+  return value.toString(coordinateRadix);
+}
+
+function decodeCoordinate(code: string): number {
+  return Number.parseInt(code, coordinateRadix);
+}
+
+/** `seed` の先頭の1文字が表す駐車場の辺の長さ。 */
+export function readShuttleParkingSeedLotSize(seed: string): number {
+  return decodeCoordinate(seed.slice(0, 1));
+}
 
 function isLotSize(value: unknown): value is number {
   return (
@@ -88,7 +103,7 @@ export function assertShuttleParkingProblem(
 }
 
 function encodeCar(car: ShuttleParkingCar): string {
-  return `${car.row}${car.column}${orientationCodes[car.orientation]}${car.capacity}${car.color}`;
+  return `${encodeCoordinate(car.row)}${encodeCoordinate(car.column)}${orientationCodes[car.orientation]}${car.capacity}${car.color}`;
 }
 
 function decodeCar(code: string): ShuttleParkingCar | null {
@@ -96,8 +111,8 @@ function decodeCar(code: string): ShuttleParkingCar | null {
   if (!matched) return null;
   const [, row = "", column = "", orientation, capacity, color = ""] = matched;
   return {
-    row: Number(row),
-    column: Number(column),
+    row: decodeCoordinate(row),
+    column: decodeCoordinate(column),
     orientation: orientation === "h" ? "horizontal" : "vertical",
     capacity: Number(capacity) as ShuttleParkingCapacity,
     color: color as ShuttleParkingColor,
@@ -106,7 +121,7 @@ function decodeCar(code: string): ShuttleParkingCar | null {
 
 /**
  * `seed` から問題を復号する。書き方が違うときと、駐車場・乗客・座席が合わないときは `null`。
- * 書き方: `<駐車場の辺の長さ><開いた辺（t・r・b・l の順）><待機枠の数>-<車>-<乗客の列>`。
+ * 書き方: `<駐車場の辺の長さ><開いた辺（t・r・b・l の順）><待機枠の数>-<車>-<乗客の列>`。辺の長さと行・列は36進の1文字。
  * 車は1台を「行・列・向き（h・v）・定員・色」の5文字で並べ、乗客は先頭から色を並べる。
  * 例: 6×6 で上と右が開き、待機枠3つ、車2台の問題 `6tr3-00h2a20v3b-abbab`。
  */
@@ -133,7 +148,7 @@ function decodeShuttleParkingProblem(
 
   const problem: ShuttleParkingProblem = {
     lot: {
-      size: Number(size),
+      size: decodeCoordinate(size),
       openSides,
       cars: decodedCars.filter((car) => car !== null),
     },
@@ -157,7 +172,7 @@ export function createShuttleParkingProblemSeed(
   )
     .map((side) => sideCodes[side])
     .join("");
-  return `${lot.size}${sides}${bayCount}-${lot.cars.map(encodeCar).join("")}-${passengers.join("")}`;
+  return `${encodeCoordinate(lot.size)}${sides}${bayCount}-${lot.cars.map(encodeCar).join("")}-${passengers.join("")}`;
 }
 
 export function createShuttleParkingProblemIdentity(
