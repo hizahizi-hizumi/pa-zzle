@@ -38,8 +38,21 @@ function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: "ソリティア" });
 }
 
-function queryShownText(text: string): HTMLElement | null {
-  return within(getScreen()).queryByText(toShownText(text));
+function readText(element: Element): string {
+  return (element.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** 文を画面に出している要素。札のマークは描いた形と読み上げの字に分けて描くので、要素の中の文字を合わせて読む。 */
+function queryShownText(text: string): Element | null {
+  const shown = toShownText(text);
+  return (
+    within(getScreen()).queryAllByText(
+      (_, element) =>
+        element !== null &&
+        readText(element) === shown &&
+        ![...element.children].some((child) => readText(child) === shown),
+    )[0] ?? null
+  );
 }
 
 function getPile(name: RegExp): HTMLElement {
@@ -192,6 +205,20 @@ describe("SolitaireTutorial", () => {
 
       expect(readMark()).toBe("foundation");
       expect(headline).not.toBeNull();
+    });
+
+    test("一言の中の札のマークを本番の札と同じ形で描き、読み上げには字のマークを残すこと", () => {
+      fireEvent.click(getColumn(1));
+
+      const message = queryShownText(steps[0]!.destinationMessage!.headline)!;
+      const visible = message.cloneNode(true) as Element;
+      for (const hidden of visible.querySelectorAll(".sr-only")) {
+        hidden.remove();
+      }
+
+      expect(message.querySelector('[data-suit-mark="spades"]')).not.toBeNull();
+      expect(visible.textContent).not.toContain("♠");
+      expect(message.textContent).toContain("Q♠");
     });
 
     test("印の札を選んだ後に印の無い列を押すと、選んだまま、組札を押す一言で返すこと", () => {

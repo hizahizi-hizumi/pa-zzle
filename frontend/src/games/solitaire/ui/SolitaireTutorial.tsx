@@ -34,6 +34,7 @@ import {
   type SolitaireBoardGeometry,
 } from "@/games/solitaire/ui/board/board-geometry";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
+import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
@@ -401,6 +402,7 @@ export function SolitaireTutorial({
       renderHowToPlayDialog={(control) => (
         <SolitaireHowToPlayDialog {...control} />
       )}
+      renderPhrase={(phrase) => <SolitaireCardText text={phrase} />}
       onRequestHint={
         solving && !guiding && !requestedHintShown ? handleRequestHint : null
       }
