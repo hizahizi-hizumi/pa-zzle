@@ -274,7 +274,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "動かせる札を探して\n組札へ運ぶか列に置きます",
-      detail: "山札は動かせる札が無くなってからめくると\n詰まりにくくなります",
+      detail: "動かせる札が無くなってから山札をめくると\n詰まりにくくなります",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -648,13 +648,13 @@ function performSolitaireTutorialAction(
 function describeRejection(rejection: SolitaireTutorialRejection): string {
   if (rejection.kind === "foundation") {
     const suit = suitSymbols[getSolitaireCardSuit(rejection.card)];
-    return `${nameCard(rejection.card)}は組札へ運べません\n${suit}の組札へは次に${nameCard(rejection.next)}を運びます`;
+    return `${nameCard(rejection.card)}は${suit}の組札へ運べません\n次に運べるのは${nameCard(rejection.next)}です`;
   }
   const { cards, base } = rejection;
   const start = nameCard(cards[0]!);
   switch (rejection.rejection) {
     case "not-king":
-      return `${nameMovedCards(cards, cards.length)}は空いた列に置けません\nKか、Kから始まる並びだけ置けます`;
+      return `${nameMovedCards(cards, cards.length)}は空いた列に置けません\nKかKから始まる並びだけ置けます`;
     case "bottom-king":
       return `列のいちばん奥にある${start}は\n空いた列に置けません`;
     case "same-color":
@@ -686,7 +686,8 @@ function nameCard(card: SolitaireCard): string {
 
 /**
  * 動かす札の呼び方。1枚は札、2枚は「Q♣とJ♥の並び」、3枚以上は「K♣からJ♠までの並び」。
- * 選んだ札（`selectedCount` 枚）の一部だけを動かすときは「だけ」を付け、選んだ並びのまま動かそうとしないようにする。
+ * 選んだ札（`selectedCount` 枚）の一部だけを動かすときは「だけ」を付け（「Q♣とJ♥だけ」「K♣からJ♠までだけ」）、選んだ並びのまま
+ * 動かそうとしないようにする。名指した札が一緒に動くことは札の名前で分かるので、「並び」は言わない。
  */
 function nameMovedCards(
   cards: readonly SolitaireCard[],
@@ -694,14 +695,16 @@ function nameMovedCards(
 ): string {
   const first = nameCard(cards[0]!);
   const last = nameCard(cards.at(-1)!);
-  const only = cards.length < selectedCount ? "だけ" : "";
+  const only = cards.length < selectedCount;
   switch (cards.length) {
     case 1:
-      return `${first}${only}`;
+      return only ? `${first}だけ` : first;
     case 2:
-      return `${first}と${last}の並び${only}`;
+      return only ? `${first}と${last}だけ` : `${first}と${last}の並び`;
     default:
-      return `${first}から${last}までの並び${only}`;
+      return only
+        ? `${first}から${last}までだけ`
+        : `${first}から${last}までの並び`;
   }
 }
 
@@ -829,7 +832,7 @@ export function describeSolitaireTutorialStep(
 
 /** 読みの手順で、動かせる札があるうちに山札を押したときの一言。本番の決まりではないので、この盤面の進め方として勧める。 */
 const readingDrawMessage: TutorialMessage = {
-  headline: "山札をめくる前に\n動かせる札を動かしてみましょう",
+  headline: "山札をめくる前に\n動かせる札を探してみましょう",
   detail: "動かせる札が無くなってからめくると詰まりにくくなります",
 };
 

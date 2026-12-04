@@ -652,7 +652,7 @@ describe("solitaireTutorial", () => {
       ).toBe(true);
     });
 
-    test("動かせる札があるうちに山札を押すと、めくらずに盤面を変えず、山札をめくる前に動かせる札を動かすよう勧めること", () => {
+    test("動かせる札があるうちに山札を押すと、めくらずに盤面を変えず、山札をめくる前に動かせる札を探すよう勧めること", () => {
       const after = tap(reading, { pile: "stock" });
 
       const message = describeSolitaireTutorialOffStep(
@@ -663,7 +663,7 @@ describe("solitaireTutorial", () => {
 
       expect(after).toBe(reading);
       expect(message.headline).toBe(
-        "山札をめくる前に\n動かせる札を動かしてみましょう",
+        "山札をめくる前に\n動かせる札を探してみましょう",
       );
     });
 
@@ -815,14 +815,14 @@ describe("solitaireTutorial", () => {
         "空いた列",
         column(2),
         column(5),
-        "Q♦は空いた列に置けません\nKか、Kから始まる並びだけ置けます",
+        "Q♦は空いた列に置けません\nKかKから始まる並びだけ置けます",
       ],
       // 読みの手順で、K♥・Q♣・J♥ の列1 を♥の組札へ運ぼうとする。いちばん手前の J♥ は、組札の8の次の9♥でない。
       [
         "組札",
         column(0),
         { pile: "foundation", suit: "hearts" } as const,
-        "J♥は組札へ運べません\n♥の組札へは次に9♥を運びます",
+        "J♥は♥の組札へ運べません\n次に運べるのは9♥です",
       ],
     ] as const)(
       "%sのルールに当たったときは、動かそうとした札と置き先を今の盤面の札で言うこと",
@@ -891,12 +891,12 @@ describe("solitaireTutorial", () => {
         });
       });
 
-      test("並びの一部を列の札に重ねるときは、その並びに「だけ」を付けること", () => {
+      test("並びの一部を列の札に重ねるときは、動かす2枚に「だけ」を付けること", () => {
         // 手を離した後に、K♥・Q♣・J♥ の列1 を空いた列へ動かそうとする。Q♣・J♥ だけなら K♦ に重ねられる。
         const after = tap(tap(handOff(), column(0)), column(5));
 
         expect(readViolation(after).detail).toBe(
-          "Q♣とJ♥の並びだけをK♦の上に置きます",
+          "Q♣とJ♥だけをK♦の上に置きます",
         );
       });
 
@@ -920,7 +920,7 @@ describe("solitaireTutorial", () => {
         // K♣・Q♥ の列4 を列3 の Q♦ に置こうとする。Q♥ だけなら K♠ に重ねられる。
         ["K♣・Q♥ を Q♦ の上へ", 3, 2, "Q♥だけをK♠の上に置きます"],
         // K♥・Q♣・J♥ の列1 を空いた列へ動かそうとする。Q♣・J♥ だけなら K♦ に重ねられる。
-        ["K♥・Q♣・J♥ を空いた列へ", 0, 5, "Q♣とJ♥の並びだけをK♦の上に置きます"],
+        ["K♥・Q♣・J♥ を空いた列へ", 0, 5, "Q♣とJ♥だけをK♦の上に置きます"],
       ] as const)(
         "読みの手順（%s）でも、並びの一部を列の札に重ねる直し方を言うこと",
         (_, sourceIndex, destinationIndex, detail) => {
@@ -946,11 +946,7 @@ describe("solitaireTutorial", () => {
       );
 
       expect(whole).toEqual(["K♣", "K♣とQ♥の並び", "K♣からJ♠までの並び"]);
-      expect(part).toEqual([
-        "K♣だけ",
-        "K♣とQ♥の並びだけ",
-        "K♣からJ♠までの並びだけ",
-      ]);
+      expect(part).toEqual(["K♣だけ", "K♣とQ♥だけ", "K♣からJ♠までだけ"]);
     });
   });
 
