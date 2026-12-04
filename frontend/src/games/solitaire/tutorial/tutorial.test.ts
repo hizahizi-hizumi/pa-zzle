@@ -1002,10 +1002,14 @@ describe("solitaireTutorial", () => {
     const step = 1 / SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT;
 
     /**
-     * 印の山を押し、読みの手順で列3 の Q♦ を組札へ運び、手を離した後は手がかりの山を押して解き終えるまでの、押すごとの進み具合。
-     * `withReturn` なら、手を離した後に組札から列へ戻せる盤面で、1回だけ戻す。
+     * 印の山を押し、読みの手順で `endReading` の手を打ち、手を離した後は手がかりの山を押して解き終えるまでの、押すごとの進み具合と、
+     * 読みの手順を終えた手での進み。`withReturn` なら、手を離した後に組札から列へ戻せる盤面で、1回だけ戻す。
      */
-    function listRatios(withReturn: boolean) {
+    function listRatios(
+      withReturn: boolean,
+      endReading: (reading: Progress) => Progress = handOffFrom,
+    ) {
+      let readingRise = 0;
       let progress = startGuiding();
       let returned = false;
       const ratios = [ratio(progress)];
@@ -1021,7 +1025,9 @@ describe("solitaireTutorial", () => {
         if (step?.move) {
           progress = tapMark(progress);
         } else if (step) {
-          progress = handOffFrom(progress);
+          const before = ratio(progress);
+          progress = endReading(progress);
+          readingRise = ratio(progress) - before;
         } else if (
           withReturn &&
           !returned &&
@@ -1044,7 +1050,7 @@ describe("solitaireTutorial", () => {
         }
         ratios.push(ratio(progress));
       }
-      return { ratios, returned, phase: progress.phase };
+      return { ratios, returned, readingRise, phase: progress.phase };
     }
 
     function ratio(progress: Progress): number {
@@ -1054,19 +1060,30 @@ describe("solitaireTutorial", () => {
       );
     }
 
-    test("始めは0で、1手で1つまで進み、解き終えると1にすること", () => {
-      const { ratios, phase } = listRatios(false);
-      const rises = ratios
-        .slice(1)
-        .map((value, index) => value - ratios[index]!);
+    test.each([
+      ["組札へ運んで", handOffFrom],
+      // 列3 の Q♦ を列2 の K♠ の上に置く。
+      [
+        "列に置いて",
+        (reading: Progress) => tap(tap(reading, column(2)), column(1)),
+      ],
+    ] as const)(
+      "読みの手順を%s終えても、始めは0で、読みの手順を終えた手で1つ進み、1手で1つまで進み、解き終えると1にすること",
+      (_, endReading) => {
+        const { ratios, readingRise, phase } = listRatios(false, endReading);
+        const rises = ratios
+          .slice(1)
+          .map((value, index) => value - ratios[index]!);
 
-      expect(phase).toBe("solved");
-      expect(ratios[0]).toBe(0);
-      expect(ratios.at(-1)).toBeCloseTo(1);
-      expect(rises.every((rise) => rise > -1e-9 && rise < step + 1e-9)).toBe(
-        true,
-      );
-    });
+        expect(phase).toBe("solved");
+        expect(ratios[0]).toBe(0);
+        expect(readingRise).toBeCloseTo(step);
+        expect(ratios.at(-1)).toBeCloseTo(1);
+        expect(rises.every((rise) => rise > -1e-9 && rise < step + 1e-9)).toBe(
+          true,
+        );
+      },
+    );
 
     test("組札から列へ戻しても下げず、0から1の間に収めること", () => {
       const { ratios, returned, phase } = listRatios(true);
