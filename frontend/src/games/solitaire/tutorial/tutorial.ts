@@ -163,8 +163,8 @@ function transfer(
  * - 山札: 山札をめくって K♦ を出す。山札が空になる。
  * - 捨て札: 捨て札のいちばん上の K♦ を、いちばん左の空いた列（列5）に置く。
  * - 山札を戻す: 空の山札を押して、捨て札の 9♥・10♥ を山札へ戻す。
- * - 読み: 印を付けずに、K♠・Q♦ を組札へ運ぶか、Q♦ を K♠ の上に置く手を自分で選ばせる。動かせる札があるので、山札はめくらせない。
- *   Q♥ を K♠ の上に、Q♣・J♥ を K♦ の上に置く手は、並びの途中から動かす手で、手順で伝えていないので受け付けない。
+ * - 読み: 印を付けずに、K♠・Q♦ を組札へ運ぶか、Q♦・Q♥ を K♠ の上に、Q♣・J♥ を K♦ の上に置く手を自分で選ばせる。
+ *   動かせる札があるので、山札はめくらせない。
  * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
  */
 const steps: readonly SolitaireTutorialStep[] = [
@@ -361,9 +361,8 @@ export function listSolitaireTutorialMoveRules(
 
 /**
  * 手順で伝えた手か。組札へ運ぶ手、並びを丸ごと列へ動かす手（K から始まる並びを空いた列へ、を含む）、捨て札のいちばん上を動かす手。
- * 並びの途中から動かす手は伝えておらず、同じ札を2つの列の間で行き来させ続けられるので入れない。組札から戻す手も入れない。
- * レベル1の「置いていく」（PZL-016 の段階設計）で打つ手に合わせる。「置いていく」は、下に出た札を組札へ運ぶときは並びの途中から動かすが、
- * 読みを始める盤面にはその所が無い。
+ * 読みの手順で山札をめくらせない「動かせる札がある」を、この手で決める。並びの途中から動かす手は、同じ札を2つの列の間で
+ * 行き来させ続けられ、入れるとめくれる時が来なくなるので入れない。組札から戻す手も入れない。
  */
 function isTaughtTransfer(
   state: SolitaireState,
@@ -387,10 +386,10 @@ function isTaughtTransfer(
   }
 }
 
-/** 読みの手順で受け付ける手か。伝えた手で札を動かす手と、伝えた手で動かせる札が無いときに山札を押す手。 */
+/** 読みの手順で受け付ける手か。組札から戻す手を除いて札を動かす手と、伝えた手で動かせる札が無いときに山札を押す手。 */
 function isReadingMove(state: SolitaireState, move: SolitaireMove): boolean {
   return move.kind === "transfer"
-    ? isTaughtTransfer(state, move)
+    ? !isReturnFromFoundation(move)
     : !listSolitaireMoves(state).some((candidate) =>
         isTaughtTransfer(state, candidate),
       );
@@ -549,8 +548,8 @@ function performMarkedStep(
 
 /**
  * 印を付けない読みの手順と、手を離した後。本番と同じく山を選び、置き、選ぶのをやめる。置けない置き先は、選んだまま返してルールに合わない手とする。
- * 読みの手順では、伝えた手で組札へ運ぶか列に置くと、手順を終える。並びの途中から動かす手、動かせる札があるうちに山札を押す手、
- * 組札の札を選ぶ手は、手順に無い手として受け流す。動かせる札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
+ * 読みの手順では、組札へ運ぶか列に置くと、手順を終える。動かせる札があるうちに山札を押す手と、組札の札を選ぶ手は、
+ * 手順に無い手として受け流す。動かせる札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
  * 手を離した後は、本番と同じくどの手も受け付ける。札の無い山を押したときも、本番と同じく盤面が応えるよう、押したことを残す。
  */
 function performUnmarked(
@@ -692,7 +691,7 @@ function listMovedCards(
 
 /**
  * 選んでいる置き元から打てる、直し方として言う手。手を引いている手順の置き元なら、その手順の手にする。
- * ほかは、組札へ運ぶ手、列の札に重ねる手、空いた列に置く手の順に探す。読みの手順では、伝えた手から探す。どこにも置けなければ `null`。
+ * ほかは、組札へ運ぶ手、列の札に重ねる手、空いた列に置く手の順に探す。どこにも置けなければ `null`。
  */
 function findRepairMove(
   step: SolitaireTutorialStep | null,
@@ -705,12 +704,9 @@ function findRepairMove(
   ) {
     return step.move;
   }
-  const reading = step !== null && step.move === null;
   const moves = listSolitaireMoves(state).filter(
     (move): move is SolitaireTransfer =>
-      move.kind === "transfer" &&
-      isSameSolitairePile(move.source, source) &&
-      (!reading || isTaughtTransfer(state, move)),
+      move.kind === "transfer" && isSameSolitairePile(move.source, source),
   );
   const isOntoCard = (move: SolitaireTransfer) =>
     move.destination.pile === "column" &&
