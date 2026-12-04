@@ -56,6 +56,26 @@ export type SolitaireTutorialRuleId =
   | "waste"
   | "recycle";
 
+/**
+ * 手を打つのに、ルールのほかに要る操作。どれも、選んで囲んだ札の一部だけか、組札の札を動かす。
+ * - `front-card`: 並びを選んで組札を押すと、並びのいちばん手前の札だけを運ぶ。手を離した後に初めて要るので、手を離すときに伝える。
+ * - `part-of-run`: 並びを選んで列を押すと、並びのうち置き先に重ねられる札から手前だけを動かす。レベル1を進めるのに要らないので、遊び方に任せる。
+ * - `return`: 組札の札を列へ戻す。レベル1を進めるのに要らないので、遊び方に任せる。
+ */
+export type SolitaireTutorialOperationId =
+  | "front-card"
+  | "part-of-run"
+  | "return";
+
+/** 手を打つのに要るルールと操作。 */
+export type SolitaireTutorialRequirement =
+  | SolitaireTutorialRuleId
+  | SolitaireTutorialOperationId;
+
+/** 手を離すときに伝える操作。 */
+export const SOLITAIRE_TUTORIAL_HAND_OFF_OPERATION_IDS: readonly SolitaireTutorialOperationId[] =
+  ["front-card"];
+
 export type SolitaireTutorialAction = { pile: SolitairePile };
 
 /**
@@ -164,6 +184,8 @@ function transfer(
  *   レベル1を進める読み（動かせる札を先に動かし、動かせる札が無くなったら山札をめくる）を使わせる。伝えたルールでは山札もめくれるが、
  *   動かせる札があるので、読みで札を動かす手に決まる。読みは本番の決まりではなく進め方なので、ルールの並び（振り返り）には入れない。
  * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
+ * J♥ は、どの順に進めても2枚以上の並びのいちばん手前から組札へ運ぶので、並びを選んで組札を押すと手前の札だけを運ぶことを、
+ * 手を離すときに伝える。手を引く間には、並びのいちばん手前の札を組札へ運べる盤面が無い。
  */
 const steps: readonly SolitaireTutorialStep[] = [
   {
@@ -334,11 +356,29 @@ function isStepPress(
   );
 }
 
-/** 手を打つのに要るルール。山札を押す手は、めくるなら山札の、戻すなら山札を戻すルールだけで打てる。捨て札から動かす手には、捨て札のルールも要る。 */
-export function listSolitaireTutorialMoveRules(
+/** 札を動かす手に、ルールのほかに要る操作。選んで囲む札をそのまま動かす手なら `null`。 */
+function findTransferOperation(
+  state: SolitaireState,
+  move: SolitaireTransfer,
+): SolitaireTutorialOperationId | null {
+  if (move.source.pile !== "column") {
+    return move.source.pile === "foundation" ? "return" : null;
+  }
+  const cards = state.columns[move.source.columnIndex] ?? [];
+  if (move.cardCount === cards.length - findSolitaireRunStart(cards)) {
+    return null;
+  }
+  return move.destination.pile === "foundation" ? "front-card" : "part-of-run";
+}
+
+/**
+ * 手を打つのに要るルールと操作。山札を押す手は、めくるなら山札の、戻すなら山札を戻すルールだけで打てる。
+ * 捨て札から動かす手には、捨て札のルールも要る。選んで囲む札の一部だけを動かす手と組札から戻す手には、その操作も要る。
+ */
+export function listSolitaireTutorialMoveRequirements(
   state: SolitaireState,
   move: SolitaireMove,
-): SolitaireTutorialRuleId[] {
+): SolitaireTutorialRequirement[] {
   if (move.kind === "draw") {
     return ["stock"];
   }
@@ -346,42 +386,33 @@ export function listSolitaireTutorialMoveRules(
     return ["recycle"];
   }
   const source = move.source.pile === "waste" ? (["waste"] as const) : [];
+  const operation = findTransferOperation(state, move);
+  const operations = operation === null ? [] : [operation];
   if (move.destination.pile === "foundation") {
-    return [...source, "foundation"];
+    return [...source, "foundation", ...operations];
   }
   const destination = state.columns[move.destination.columnIndex] ?? [];
   return [
     ...source,
     destination.length === 0 ? "king" : "stack",
     ...(move.cardCount > 1 ? (["run"] as const) : []),
+    ...operations,
   ];
 }
 
 /**
- * 手順で伝えた手か。組札へ運ぶ手、並びを丸ごと列へ動かす手（K から始まる並びを空いた列へ、を含む）、捨て札のいちばん上を動かす手。
- * 読みの手順で山札をめくらせない「動かせる札がある」を、この手で決める。並びの途中から動かす手は、同じ札を2つの列の間で
- * 行き来させ続けられ、入れるとめくれる時が来なくなるので入れない。組札から戻す手も入れない。
+ * 手順で伝えた手か。選んで囲む札をそのまま動かす手で、組札へ運ぶ手、並びを丸ごと列へ動かす手（K から始まる並びを空いた列へ、を含む）、
+ * 捨て札のいちばん上を動かす手。読みの手順で山札をめくらせない「動かせる札がある」を、この手で決める。
+ * 並びの途中から動かす手は、同じ札を2つの列の間で行き来させ続けられ、入れるとめくれる時が来なくなるので入れない。
+ * 並びのいちばん手前の札だけを組札へ運ぶ手は、手を離すときに伝えるので入れない。組札から戻す手も入れない。
  */
 function isTaughtTransfer(
   state: SolitaireState,
   move: SolitaireMove,
 ): move is SolitaireTransfer {
-  if (move.kind !== "transfer") {
-    return false;
-  }
-  switch (move.source.pile) {
-    case "foundation":
-      return false;
-    case "waste":
-      return true;
-    case "column": {
-      const cards = state.columns[move.source.columnIndex] ?? [];
-      return (
-        move.destination.pile === "foundation" ||
-        move.cardCount === cards.length - findSolitaireRunStart(cards)
-      );
-    }
-  }
+  return (
+    move.kind === "transfer" && findTransferOperation(state, move) === null
+  );
 }
 
 /** 読みの手順で受け付ける手か。組札から戻す手を除いて札を動かす手と、伝えた手で動かせる札が無いときに山札を押す手。 */
@@ -1119,6 +1150,9 @@ function getSolitaireTutorialGoal(): SolitaireTutorialBoardState {
   };
 }
 
+/** 遊び方の説明に任せたルールの在りか。 */
+const howToPlayNotice = "ほかのルールは「遊び方」で見られます";
+
 export const solitaireTutorial: Tutorial<
   SolitaireTutorialRuleId,
   SolitaireTutorialStep,
@@ -1145,19 +1179,21 @@ export const solitaireTutorial: Tutorial<
     { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
   ],
   steps,
-  // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、手を離すときにその在りかを伝える。
+  // 手を離した後の盤面は、並びのいちばん手前の札（J♥ など）を組札へ運ばないと解き終えられないので、手を離すときにその操作を伝える。
   freePlay: {
     headline: "残りの札も\n組札へ運んでみましょう",
-    detail: "ほかのルールは\n「遊び方」で見られます",
+    detail:
+      "並びを選択して組札をタップすると\nいちばん手前の1枚だけが運ばれます",
   },
+  // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、本番へつなぐときにその在りかを伝える。
   completion: {
     home: {
       headline: "完成です",
-      detail: "全てのレベルが同じルールです",
+      detail: `全てのレベルが同じルールです\n${howToPlayNotice}`,
     },
     play: {
       headline: "完成です",
-      detail: "プレイ中の盤面と同じルールです",
+      detail: `プレイ中の盤面と同じルールです\n${howToPlayNotice}`,
     },
   },
   start: startSolitaireTutorial,

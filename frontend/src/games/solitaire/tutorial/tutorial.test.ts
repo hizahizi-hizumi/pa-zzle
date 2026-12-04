@@ -27,9 +27,11 @@ import {
   getSolitaireTutorialProgressRatio,
   getSolitaireTutorialStepMark,
   isSolitaireTutorialHintKept,
-  listSolitaireTutorialMoveRules,
+  listSolitaireTutorialMoveRequirements,
+  SOLITAIRE_TUTORIAL_HAND_OFF_OPERATION_IDS,
   SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT,
   type SolitaireTutorialBoardState,
+  type SolitaireTutorialRequirement,
   type SolitaireTutorialRuleId,
   solitaireTutorial,
 } from "@/games/solitaire/tutorial/tutorial";
@@ -129,6 +131,21 @@ function listForwardMoves(state: SolitaireState): SolitaireMove[] {
   );
 }
 
+/** `taught` のルールと操作だけで打てる手。 */
+function listMovesTaughtBy(
+  taught: readonly SolitaireTutorialRequirement[],
+): (state: SolitaireState) => SolitaireMove[] {
+  return (state) =>
+    listSolitaireMoves(state).filter((move) =>
+      listSolitaireTutorialMoveRequirements(state, move).every((requirement) =>
+        taught.includes(requirement),
+      ),
+    );
+}
+
+const ruleIds: readonly SolitaireTutorialRequirement[] =
+  solitaireTutorial.rules.map((rule) => rule.id);
+
 function listForwardTransfers(state: SolitaireState): SolitaireMove[] {
   return listForwardMoves(state).filter((move) => move.kind === "transfer");
 }
@@ -143,15 +160,18 @@ function createStateKey(state: SolitaireState): string {
   ]);
 }
 
-/** 組札から戻す手を除いて、`start` から届く盤面と、盤面ごとに1手で届く盤面。 */
-function exploreForward(start: SolitaireState) {
+/** `listMoves` の手（決めなければ、組札から戻す手を除いた手）で `start` から届く盤面と、盤面ごとに1手で届く盤面。 */
+function exploreForward(
+  start: SolitaireState,
+  listMoves: (state: SolitaireState) => SolitaireMove[] = listForwardMoves,
+) {
   const states = new Map([[createStateKey(start), start]]);
   const nextKeys = new Map<string, string[]>();
   const queue = [start];
   while (queue.length > 0) {
     const state = queue.pop()!;
     const keys: string[] = [];
-    for (const move of listForwardMoves(state)) {
+    for (const move of listMoves(state)) {
       const next = applySolitaireMove(state, move)!;
       const key = createStateKey(next);
       keys.push(key);
@@ -165,9 +185,12 @@ function exploreForward(start: SolitaireState) {
   return { states, nextKeys };
 }
 
-/** 組札から戻す手を除いて `start` から届く盤面のうち、そこから解き終えた盤面へ届かない盤面。 */
-function listStuckStates(start: SolitaireState): SolitaireState[] {
-  const { states, nextKeys } = exploreForward(start);
+/** `listMoves` の手（決めなければ、組札から戻す手を除いた手）で `start` から届く盤面のうち、そこから解き終えた盤面へ届かない盤面。 */
+function listStuckStates(
+  start: SolitaireState,
+  listMoves?: (state: SolitaireState) => SolitaireMove[],
+): SolitaireState[] {
+  const { states, nextKeys } = exploreForward(start, listMoves);
   const previousKeys = new Map<string, string[]>();
   for (const [key, keys] of nextKeys) {
     for (const next of keys) {
@@ -419,13 +442,29 @@ describe("solitaireTutorial", () => {
           return [];
         }
         const before = states[index]!;
-        return listSolitaireTutorialMoveRules(
+        const earned: readonly SolitaireTutorialRequirement[] =
+          before.earnedRuleIds;
+        return listSolitaireTutorialMoveRequirements(
           before.boardState.state,
           step.move,
-        ).filter((ruleId) => !before.earnedRuleIds.includes(ruleId));
+        ).filter((requirement) => !earned.includes(requirement));
       });
 
       expect(unearned).toEqual([]);
+    });
+
+    test("手を引く間と読みの手順の盤面には、並びのいちばん手前の札だけを組札へ運ぶ手が無いこと", () => {
+      // 手を離すときに伝える操作なので、それより前には打てる盤面を作らない。
+      const early = states.flatMap((progress) => {
+        const state = progress.boardState.state;
+        return listSolitaireMoves(state).filter((move) =>
+          listSolitaireTutorialMoveRequirements(state, move).includes(
+            "front-card",
+          ),
+        );
+      });
+
+      expect(early).toEqual([]);
     });
 
     test("教えるルールのそれぞれが、どれかの手順の手の決め手になること", () => {
@@ -433,7 +472,7 @@ describe("solitaireTutorial", () => {
         solitaireTutorial.steps.flatMap((step, index) =>
           step.move === null
             ? []
-            : listSolitaireTutorialMoveRules(
+            : listSolitaireTutorialMoveRequirements(
                 states[index]!.boardState.state,
                 step.move,
               ),
@@ -632,11 +671,7 @@ describe("solitaireTutorial", () => {
     test("読み（動かせる札を先に動かし、無くなったら山札をめくる）が、伝えたルールで打てる手のうち札を動かす手に決めること", () => {
       // 伝えたルールだけでは、山札をめくる手も、組札へ運ぶか列に置く手も打てる。
       const state = reading.boardState.state;
-      const allowedByRules = listForwardMoves(state).filter((move) =>
-        listSolitaireTutorialMoveRules(state, move).every((rule) =>
-          reading.earnedRuleIds.includes(rule),
-        ),
-      );
+      const allowedByRules = listMovesTaughtBy(reading.earnedRuleIds)(state);
 
       const afterDraw = tap(reading, { pile: "stock" });
 
@@ -967,6 +1002,58 @@ describe("solitaireTutorial", () => {
       const stuck = listStuckStates(reading.boardState.state);
 
       expect(stuck).toEqual([]);
+    });
+
+    test("伝えたルールと、手を離すときに伝える操作だけでどう進めても、解き終えた盤面へ届くこと", () => {
+      // 並びの途中から列へ動かす手と、組札から戻す手は、遊び方に任せるので使わない。
+      const listTaughtMoves = listMovesTaughtBy([
+        ...ruleIds,
+        ...SOLITAIRE_TUTORIAL_HAND_OFF_OPERATION_IDS,
+      ]);
+
+      const stuck = handOffStates.flatMap((state) =>
+        listStuckStates(state, listTaughtMoves),
+      );
+
+      expect(stuck).toEqual([]);
+    });
+
+    test("伝えたルールだけでは、並びのいちばん手前の札を組札へ運べず、どう進めても解き終えられないこと", () => {
+      const listRuleMoves = listMovesTaughtBy(ruleIds);
+
+      const cleared = handOffStates.filter((state) =>
+        [...exploreForward(state, listRuleMoves).states.values()].some(
+          isSolitaireCleared,
+        ),
+      );
+
+      expect(SOLITAIRE_TUTORIAL_HAND_OFF_OPERATION_IDS).toEqual(["front-card"]);
+      expect(cleared).toEqual([]);
+    });
+
+    test("手を離すときの一言で、並びを選んで組札を押すと、いちばん手前の札だけを運ぶと伝え、そのとおりに運ぶこと", () => {
+      // 山札の 9♥・10♥ をめくって組札へ運び、K♥・Q♣・J♥ の列1 を選んで ♥ の組札を押す。
+      const hearts = [1, 2].reduce(
+        (progress) =>
+          tap(tap(tap(progress, { pile: "stock" }), { pile: "waste" }), {
+            pile: "foundation",
+            suit: "hearts",
+          }),
+        handOff(),
+      );
+      const selected = tap(hearts, column(0));
+
+      const after = tap(selected, { pile: "foundation", suit: "hearts" });
+
+      expect(solitaireTutorial.freePlay.detail).toBe(
+        "並びを選択して組札をタップすると\nいちばん手前の1枚だけが運ばれます",
+      );
+      expect(selected.boardState.selectedSource).toEqual(column(0));
+      expect(after.boardState.state.columns[0]).toEqual([
+        card("hearts", 13),
+        card("clubs", 12),
+      ]);
+      expect(after.boardState.state.foundations.hearts).toBe(11);
     });
 
     /**
