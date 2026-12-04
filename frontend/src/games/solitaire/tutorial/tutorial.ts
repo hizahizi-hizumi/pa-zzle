@@ -944,31 +944,84 @@ export function getSolitaireTutorialStepMark(
   return getMoveMark(board.state, board.selectedSource, step.move);
 }
 
-/** 組札から戻す手を除いた、今の盤面から解き終えるまでの最短の手数。解けなければ `null`。 */
-function countShortestMovesToClear(start: SolitaireState): number | null {
-  const seen = new Set([JSON.stringify(start)]);
-  let frontier: SolitaireState[] = [start];
-  for (let moveCount = 0; frontier.length > 0; moveCount += 1) {
-    if (frontier.some(isSolitaireCleared)) {
-      return moveCount;
-    }
-    const next: SolitaireState[] = [];
-    for (const state of frontier) {
+/** 組札に無い札の数。1手で組札へ運べる札は1枚までなので、解き終えるまでの手数はこれより少なくならない。 */
+function countLooseCards(state: SolitaireState): number {
+  return (
+    state.columns.reduce((count, cards) => count + cards.length, 0) +
+    state.stock.length +
+    state.waste.length
+  );
+}
+
+/**
+ * 組札から戻す手を除いて、`start` から解き終えるまでの最短の手順の、最初の手と手数。最初の手は `canStartWith` の手に限る。
+ * 解き終えた盤面なら最初の手は `null`。解けなければ `null`。
+ * 手数と組札に無い札の数の和が小さい盤面から順に調べる（A*）。組札に無い札の数は1手で1つまでしか減らないので、
+ * 最初に解き終えた盤面に着いた手順が最短になる。手を離した後の盤面では、組札の札を列へ全部戻していても、調べる盤面がわずかで済む。
+ */
+function findShortestClear(
+  start: SolitaireState,
+  canStartWith: (move: SolitaireMove) => boolean,
+): { move: SolitaireMove | null; moveCount: number } | null {
+  type Entry = {
+    state: SolitaireState;
+    key: string;
+    moveCount: number;
+    firstMove: SolitaireMove | null;
+  };
+  const buckets: Entry[][] = [];
+  const fewestMoveCounts = new Map<string, number>();
+  const push = (entry: Entry) => {
+    const estimate = entry.moveCount + countLooseCards(entry.state);
+    (buckets[estimate] ??= []).push(entry);
+    fewestMoveCounts.set(entry.key, entry.moveCount);
+  };
+  push({
+    state: start,
+    key: JSON.stringify(start),
+    moveCount: 0,
+    firstMove: null,
+  });
+  for (let estimate = 0; estimate < buckets.length; estimate += 1) {
+    const bucket = buckets[estimate] ?? [];
+    for (let index = 0; index < bucket.length; index += 1) {
+      const { state, key, moveCount, firstMove } = bucket[index]!;
+      if (fewestMoveCounts.get(key)! < moveCount) {
+        continue;
+      }
+      if (isSolitaireCleared(state)) {
+        return { move: firstMove, moveCount };
+      }
       for (const move of listSolitaireMoves(state)) {
-        if (isReturnFromFoundation(move)) {
+        if (
+          isReturnFromFoundation(move) ||
+          (moveCount === 0 && !canStartWith(move))
+        ) {
           continue;
         }
         const after = applySolitaireMove(state, move);
-        const key = JSON.stringify(after);
-        if (after && !seen.has(key)) {
-          seen.add(key);
-          next.push(after);
+        if (after === null) {
+          continue;
         }
+        const afterKey = JSON.stringify(after);
+        if ((fewestMoveCounts.get(afterKey) ?? Infinity) <= moveCount + 1) {
+          continue;
+        }
+        push({
+          state: after,
+          key: afterKey,
+          moveCount: moveCount + 1,
+          firstMove: firstMove ?? move,
+        });
       }
     }
-    frontier = next;
   }
   return null;
+}
+
+/** 組札から戻す手を除いた、今の盤面から解き終えるまでの最短の手数。解けなければ `null`。 */
+function countShortestMovesToClear(start: SolitaireState): number | null {
+  return findShortestClear(start, () => true)?.moveCount ?? null;
 }
 
 /** 解き終えるまでの手数がいちばん少なくなる手。選んでいる置き元があれば、その置き元から打つ手に限る。 */
@@ -976,23 +1029,15 @@ function findShortestMove(
   state: SolitaireState,
   selectedSource: SolitaireSource | null,
 ): SolitaireMove | null {
-  let best: { move: SolitaireMove; remaining: number } | null = null;
-  for (const move of listSolitaireMoves(state)) {
-    if (
-      isReturnFromFoundation(move) ||
-      (selectedSource !== null &&
-        (move.kind !== "transfer" ||
-          !isSameSolitairePile(move.source, selectedSource)))
-    ) {
-      continue;
-    }
-    const after = applySolitaireMove(state, move);
-    const remaining = after ? countShortestMovesToClear(after) : null;
-    if (remaining !== null && (best === null || remaining < best.remaining)) {
-      best = { move, remaining };
-    }
-  }
-  return best?.move ?? null;
+  return (
+    findShortestClear(
+      state,
+      (move) =>
+        selectedSource === null ||
+        (move.kind === "transfer" &&
+          isSameSolitairePile(move.source, selectedSource)),
+    )?.move ?? null
+  );
 }
 
 /**

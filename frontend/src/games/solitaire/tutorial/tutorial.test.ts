@@ -13,6 +13,7 @@ import {
   type SolitaireMove,
 } from "@/games/solitaire/puzzle/rules";
 import {
+  countSolitaireFoundationCards,
   findSolitaireRunStart,
   isSolitaireCleared,
   type SolitaireState,
@@ -246,6 +247,56 @@ function listHandOffs(reading: Progress): Progress[] {
   return listForwardTransfers(reading.boardState.state).map((move) =>
     listMovePresses(reading.boardState.state, move).reduce(tap, reading),
   );
+}
+
+/** 組札から戻す手を除いて、`start` から解き終えるまでの最短の手数を、近い盤面から全部たどって数える。解けなければ `null`。 */
+function countShortestMovesByBreadthFirst(
+  start: SolitaireState,
+): number | null {
+  const seen = new Set([createStateKey(start)]);
+  let frontier = [start];
+  for (let moveCount = 0; frontier.length > 0; moveCount += 1) {
+    if (frontier.some(isSolitaireCleared)) {
+      return moveCount;
+    }
+    const next: SolitaireState[] = [];
+    for (const state of frontier) {
+      for (const move of listForwardMoves(state)) {
+        const after = applySolitaireMove(state, move)!;
+        const key = createStateKey(after);
+        if (!seen.has(key)) {
+          seen.add(key);
+          next.push(after);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
+/** 手がかりの印を押し続けた進行。手がかりは、それで手を打つか、手がかりの置き元と違う札を選ぶまで同じ手を示す。 */
+function followHints(start: Progress, pressLimit: number): Progress {
+  let progress = start;
+  let shown: SolitaireMove | null = null;
+  for (
+    let press = 0;
+    press < pressLimit && progress.phase === "playing";
+    press += 1
+  ) {
+    shown ??= findSolitaireTutorialHint(progress.boardState)!;
+    const next = tap(
+      progress,
+      getSolitaireTutorialHintMark(progress.boardState, shown).pile,
+    );
+    if (
+      !isSolitaireTutorialHintKept(shown, progress.boardState, next.boardState)
+    ) {
+      shown = null;
+    }
+    progress = next;
+  }
+  return progress;
 }
 
 /** 組札に無い札のうち数のいちばん小さい札から、組札へ運んでいく。運べる札が出るまでは山札を押す。 */
@@ -1097,30 +1148,60 @@ describe("solitaireTutorial", () => {
     });
 
     test("手がかりの印を押し続けると、解き終えること", () => {
-      let progress = free;
-      let shown: SolitaireMove | null = null;
-      for (
-        let press = 0;
-        press < 60 && progress.phase === "playing";
-        press += 1
-      ) {
-        shown ??= findSolitaireTutorialHint(progress.boardState)!;
-        const next = tap(
-          progress,
-          getSolitaireTutorialHintMark(progress.boardState, shown).pile,
-        );
-        if (
-          !isSolitaireTutorialHintKept(
-            shown,
-            progress.boardState,
-            next.boardState,
-          )
-        ) {
-          shown = null;
-        }
-        progress = next;
-      }
+      const progress = followHints(free, 60);
 
+      expect(progress.phase).toBe("solved");
+    });
+
+    test("手がかりの手は、解き終えるまでの手数がいちばん少なくなる手であること", () => {
+      // 手を離したどの盤面と、そこから組札から戻す手を含めて近い盤面で確かめる。
+      const reading = progressThroughMarkedSteps(markedStepCount);
+      const states = sampleStatesWithReturns(
+        listHandOffs(reading).map((progress) => progress.boardState.state),
+        40,
+      ).slice(0, 40);
+
+      const longer = states.filter((state) => {
+        const move = findSolitaireTutorialHint({
+          ...free.boardState,
+          state,
+          selectedSource: null,
+        })!;
+        return (
+          1 +
+            countShortestMovesByBreadthFirst(
+              applySolitaireMove(state, move)!,
+            )! !==
+          countShortestMovesByBreadthFirst(state)
+        );
+      });
+
+      expect(longer).toEqual([]);
+    });
+
+    test("組札の札を全部列へ戻した盤面でも、手がかりの印を押し続けると解き終えること", () => {
+      // 手を離した盤面から、組札から戻せるときは半分の割合で戻す手を選んでたどり、組札の札がいちばん少ない盤面を選ぶ。
+      const reading = progressThroughMarkedSteps(markedStepCount);
+      const [deepest] = sampleStatesWithReturns(
+        listHandOffs(reading).map((progress) => progress.boardState.state),
+        0,
+      ).sort(
+        (left, right) =>
+          countSolitaireFoundationCards(left.foundations) -
+          countSolitaireFoundationCards(right.foundations),
+      );
+      const start: Progress = {
+        ...free,
+        boardState: {
+          ...free.boardState,
+          state: deepest!,
+          selectedSource: null,
+        },
+      };
+
+      const progress = followHints(start, 400);
+
+      expect(countSolitaireFoundationCards(deepest!.foundations)).toBe(0);
       expect(progress.phase).toBe("solved");
     });
   });
