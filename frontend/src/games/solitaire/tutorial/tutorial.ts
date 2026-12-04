@@ -948,18 +948,19 @@ export const solitaireTutorial: Tutorial<
     { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
   ],
   steps,
+  // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、手を離すときにその在りかを伝える。
   freePlay: {
     headline: "残りの札も\n組札へ運んでみましょう",
-    detail: null,
+    detail: "ほかのルールは\n「遊び方」で見られます",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "ほかのルールは\n「遊び方」で見られます",
+      detail: "全てのレベルが同じルールです",
     },
     play: {
       headline: "完成です",
-      detail: "ほかのルールは\n「遊び方」で見られます",
+      detail: "プレイ中の盤面と同じルールです",
     },
   },
   start: startSolitaireTutorial,
