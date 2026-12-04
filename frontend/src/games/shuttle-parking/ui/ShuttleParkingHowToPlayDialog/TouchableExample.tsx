@@ -41,7 +41,7 @@ const triedLabels: HowToPlayVerdictLabels = {
 const blockReasons = {
   "path-blocked": "前に車がある",
   "bays-full": "待機枠が埋まっている",
-  "no-seat": "乗れない車で最後の枠が埋まる",
+  "dead-end": "出したらすぐ詰む",
 } as const;
 
 function renderCaption(

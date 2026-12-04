@@ -250,7 +250,7 @@ export const boardOrderExample = {
   hintCarId: 2,
 } as const satisfies ShuttleParkingHowToPlayExample;
 
-/** 待機枠2つのうち1つに黄の車が待っていて、先頭は赤。青の車は最後の枠を埋めて誰も乗れないので出せず、赤の車は出せる。 */
+/** 待機枠2つのうち1つに黄の車が待っていて、先頭は赤。青の車は最後の枠を埋めて誰も乗れず、すぐ詰むので出せない。赤の車は出せる。 */
 export const baysRuleExample = {
   puzzle: {
     lot: {

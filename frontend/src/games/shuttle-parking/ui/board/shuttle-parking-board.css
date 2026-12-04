@@ -42,7 +42,7 @@
   animation: shuttle-parking-board 160ms ease-out;
 }
 
-@keyframes shuttle-parking-no-seat-notice {
+@keyframes shuttle-parking-dead-end-notice {
   0%,
   80% {
     opacity: 1;
@@ -53,8 +53,8 @@
   }
 }
 
-.shuttle-parking-no-seat-notice {
-  animation: shuttle-parking-no-seat-notice 1600ms linear forwards;
+.shuttle-parking-dead-end-notice {
+  animation: shuttle-parking-dead-end-notice 1600ms linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

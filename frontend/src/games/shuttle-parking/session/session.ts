@@ -33,7 +33,8 @@ export type ShuttleParkingSession = GameSession<
   /**
    * 全員を送り出せる状態から、送り出せない状態へ移した出庫（罠）の数。出した時点で数えるので、詰む前に待ったで戻しても減らない。
    * 待った・盤面を戻すで戻して、同じ盤面から同じ車をもう一度出したときは数え直さない（詰んだ原因を確かめ直す試行錯誤を、
-   * 読みの失敗として重ねて数えない）。判定が状態の上限を超えた出庫は数えない。
+   * 読みの失敗として重ねて数えない）。出した直後に本番の出し方で出せる車が無くなる出庫は、押した瞬間に詰むのが見える手なので
+   * 数えない。判定が状態の上限を超えた出庫は数えない。
    */
   trapCount: number;
   /** 数えた罠の、出す前の盤面と出した車の鍵。 */
@@ -45,15 +46,15 @@ export type ShuttleParkingSession = GameSession<
 };
 
 /**
- * 出せなかったわけ。駐車場と待機枠のルールで出せない（`ShuttleParkingExitBlock`）ほかに、`no-seat` は、出すと最後の
- * 待機枠が先頭の乗客の乗れない車で埋まり、その場で詰む手。押した瞬間に詰むのが見える手なので、読みの失敗として罠に
- * 数えず、押し間違いで詰まないよう出させない。
+ * 出せなかったわけ。駐車場と待機枠のルールで出せない（`ShuttleParkingExitBlock`）ほかに、`dead-end` は、出すとすぐ詰む手。
+ * 出した後に、どの車を出しても待機枠が全部埋まって先頭の乗客が乗れない（または出せる車が無い）。押した瞬間に詰むのが
+ * 見える手なので、読みの失敗として罠に数えず、押し間違いで詰まないよう出させない。
  */
 export type ShuttleParkingSessionBlock =
   | ShuttleParkingExitBlock
-  | { reason: "no-seat" };
+  | { reason: "dead-end" };
 
-/** 本番の出し方の結果。駐車場と待機枠のルールに、`no-seat` で出させない手を足したもの。 */
+/** 本番の出し方の結果。駐車場と待機枠のルールに、`dead-end` で出させない手を足したもの。 */
 export type ShuttleParkingSessionExit =
   | Exclude<ShuttleParkingExit, { outcome: "blocked" }>
   | ({ outcome: "blocked" } & ShuttleParkingSessionBlock);
@@ -128,8 +129,31 @@ function isEnteringTrap(
   );
 }
 
+/** クリアしたか、まだ待機枠が空いている。 */
+function isOpenAfterExit(
+  puzzle: ShuttleParkingPuzzle,
+  state: ShuttleParkingState,
+): boolean {
+  return (
+    isShuttleParkingCleared(puzzle, state) ||
+    state.waitingCars.length < puzzle.bayCount
+  );
+}
+
+/** 出しても待機枠が全部は埋まらない（またはクリアする）車が、ルール上出せる車の中にある。 */
+function hasExitKeepingBayOpen(
+  puzzle: ShuttleParkingPuzzle,
+  state: ShuttleParkingState,
+): boolean {
+  return listShuttleParkingExitableCarIds(puzzle, state).some((carId) => {
+    const exit = exitShuttleParkingCar(puzzle, state, carId);
+    return exit.outcome === "exited" && isOpenAfterExit(puzzle, exit.state);
+  });
+}
+
 /**
- * 本番と同じく車を出す。出すと最後の待機枠が埋まって先頭の乗客が乗れないとき（その場で詰むとき）は、`no-seat` で出させない。
+ * 本番と同じく車を出す。出した後にクリアしておらず、どの車を出しても待機枠が全部埋まって先頭の乗客が乗れないとき
+ * （出したらすぐ詰むとき）は、`dead-end` で出させない。出すと最後の待機枠が乗れない車で埋まる手も、これに入る。
  * 本番のほか、遊び方の例とチュートリアルも、この出し方で本番と同じ反応にそろえる。
  */
 export function exitShuttleParkingSessionCar(
@@ -141,9 +165,9 @@ export function exitShuttleParkingSessionCar(
   if (
     exit.outcome === "exited" &&
     !isShuttleParkingCleared(puzzle, exit.state) &&
-    exit.state.waitingCars.length >= puzzle.bayCount
+    !hasExitKeepingBayOpen(puzzle, exit.state)
   ) {
-    return { outcome: "blocked", reason: "no-seat" };
+    return { outcome: "blocked", reason: "dead-end" };
   }
   return exit;
 }
@@ -228,6 +252,7 @@ export function attemptShuttleParkingSessionExit(
       const trapKey = createTrapKey(session.puzzleState, carId);
       const enteredNewTrap =
         !session.trapKeys.includes(trapKey) &&
+        !isShuttleParkingSessionStateStuck(session.problem, exit.state) &&
         isEnteringTrap(session.problem, session.puzzleState, exit.state);
       const cleared = isShuttleParkingCleared(session.problem, exit.state);
       return {
@@ -269,12 +294,12 @@ export function undoShuttleParkingSession(
 }
 
 /**
- * 罠に入る前の盤面。今の盤面から履歴をさかのぼり、全員を送り出せる最も新しい盤面と、そこまでに戻す手数を返す。
- * 今の盤面が送り出せるとき、判定が上限を超えたとき、戻し先が無いときは `null`。
+ * 罠に入る前の盤面。今の盤面から履歴をさかのぼり、全員を送り出せる最も新しい盤面の位置と、その盤面から出した車（罠の車）を
+ * 返す。今の盤面が送り出せるとき、判定が上限を超えたとき、戻し先が無いときは `null`。
  */
 export function findShuttleParkingTrapRewind(
   session: ShuttleParkingSession,
-): { index: number; steps: number } | null {
+): { index: number; trapCarId: ShuttleParkingCarId } | null {
   if (session.status !== "playing") return null;
   if (judgeClearable(session.problem, session.puzzleState) !== false) {
     return null;
@@ -282,12 +307,21 @@ export function findShuttleParkingTrapRewind(
   for (let index = session.history.length - 1; index >= 0; index -= 1) {
     const clearable = judgeClearable(session.problem, session.history[index]!);
     if (clearable === null) return null;
-    if (clearable) return { index, steps: session.history.length - index };
+    if (clearable) {
+      const next = session.history[index + 1] ?? session.puzzleState;
+      const trapCarId = session.history[index]!.parkedCarIds.find(
+        (carId) => !next.parkedCarIds.includes(carId),
+      )!;
+      return { index, trapCarId };
+    }
   }
   return null;
 }
 
-/** 罠に入る前の盤面まで、待ったを続けて押したのと同じように戻す。罠の回数は、出した時点で数えてあるので変えない。 */
+/**
+ * 罠に入る前の盤面まで、一度に戻す。何台戻しても待った1回と数える（1回の操作なので）。罠の回数は、出した時点で
+ * 数えてあるので変えない。
+ */
 export function rewindShuttleParkingSessionBeforeTrap(
   session: ShuttleParkingSession,
 ): ShuttleParkingSession {
@@ -297,7 +331,7 @@ export function rewindShuttleParkingSessionBeforeTrap(
     ...session,
     puzzleState: session.history[rewind.index]!,
     history: session.history.slice(0, rewind.index),
-    undoCount: session.undoCount + rewind.steps,
+    undoCount: session.undoCount + 1,
   };
 }
 

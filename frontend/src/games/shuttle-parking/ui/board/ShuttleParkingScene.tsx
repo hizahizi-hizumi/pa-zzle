@@ -141,8 +141,8 @@ export function ShuttleParkingScene({
             ? operation.id
             : null
         }
-        noSeatNoticeKey={
-          operation?.type === "blocked" && operation.reason === "no-seat"
+        deadEndNoticeKey={
+          operation?.type === "blocked" && operation.reason === "dead-end"
             ? operation.id
             : null
         }

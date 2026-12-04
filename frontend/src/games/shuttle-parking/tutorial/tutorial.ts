@@ -29,7 +29,7 @@ import type {
 /**
  * - `board`: 乗客は列の先頭から順に、同じ色の待っている車へ1人ずつ乗り、席が埋まった車は出発する。
  * - `path`: 前に車があると出られない。
- * - `bays`: 最後の待機枠には先頭の乗客が乗れる車しか出せないので、先頭の乗客が乗れる車を出す。
+ * - `bays`: 出したらすぐ詰む車は出せない。最後の待機枠を先頭の乗客が乗れない車で埋めるとすぐ詰むので、先頭の乗客が乗れる車を出す。
  * - `sameColor`: 同じ色の車が2台待っていれば、先に入った車から乗る。手順は足さず、解き終えたときの振り返りでだけ見せる
  *   （上のレベルでは、どちらの車に乗るかを読んで出す順を決める）。
  */
@@ -100,7 +100,7 @@ export type ShuttleParkingTutorialSituation = TutorialSituation<
  * ```
  *
  * 車5（黄）を出すと先頭の黄2人が乗って出発し、塞がれていた車2が出られる。車2を出すと黄が1人乗って待つ。
- * 次の先頭は赤なので、ここで車0（赤）を出すと続けられ、黄の車3・4は最後の待機枠を埋めて誰も乗れないので出せない。
+ * 次の先頭は赤なので、ここで車0（赤）を出すと続けられ、黄の車3・4は最後の待機枠を埋めて誰も乗れず、すぐ詰むので出せない。
  * 車0を出した後は先頭が黄になり、青の車1はまた出せない。先頭に合わせて黄・青・黄の順に出すと全員を送り出せる。
  */
 export const shuttleParkingTutorialProblem: ShuttleParkingProblem = {
@@ -143,7 +143,7 @@ const steps: readonly ShuttleParkingTutorialStep[] = [
   {
     message: {
       headline: "待機枠は2台までです\n先頭の乗客が乗れる車を選んで出します",
-      detail: "最後の枠には乗れない車を出せません",
+      detail: "出したらすぐ詰む車は出せません",
     },
     introducedRuleId: "bays",
     carId: null,
@@ -264,7 +264,7 @@ const freePlay: TutorialMessage = {
 const blockedHeadlines = {
   "path-blocked": "前に車があるので\nこの車はまだ出られません",
   "bays-full": "待機枠が埋まっているので\n次の車を出せません",
-  "no-seat": "先頭の乗客が乗れないので\n最後の枠には出せません",
+  "dead-end": "出したらすぐ詰むので\nこの車は出せません",
 } as const satisfies Record<ShuttleParkingSessionBlock["reason"], string>;
 
 function describeViolation(
@@ -295,7 +295,7 @@ export const shuttleParkingTutorial = {
   rules: [
     { id: "board", label: "乗客は列の先頭から順に同じ色の車に乗る" },
     { id: "path", label: "前に車があると出られない" },
-    { id: "bays", label: "最後の待機枠には乗れる車しか出せない" },
+    { id: "bays", label: "出したらすぐ詰む車は出せない" },
     { id: "sameColor", label: "同じ色が2台なら先に入った車から乗る" },
   ],
   steps,

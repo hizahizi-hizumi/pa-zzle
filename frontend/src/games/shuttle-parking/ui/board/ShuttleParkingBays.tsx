@@ -27,14 +27,14 @@ type ShuttleParkingBaysProps = {
   /** 待機枠が埋まっていて出せなかった操作ごとに変わる値。変わるたびに待機枠を揺らす。 */
   fullNoticeKey?: number | null;
   /**
-   * 入れると最後の枠が埋まって先頭の乗客が乗れず、出せなかった操作ごとに変わる値。変わるたびに、空いている最後の枠に
-   * 短い言葉を出す（前をふさぐ車を光らせるのと同じく、出せないわけを押した所の近くで見せる）。
+   * 出したらすぐ詰むので出せなかった操作ごとに変わる値。変わるたびに、次に入るはずだった空き枠に短い言葉を出す
+   * （前をふさぐ車を光らせるのと同じく、出せないわけを押した所の近くで見せる）。
    */
-  noSeatNoticeKey?: number | null;
+  deadEndNoticeKey?: number | null;
 };
 
-/** 最後の枠に入れられないわけの言葉。 */
-export const NO_SEAT_NOTICE_LABEL = "入れると詰み";
+/** 出したらすぐ詰むので枠に入れられないわけの言葉。 */
+export const DEAD_END_NOTICE_LABEL = "入れると詰み";
 
 function describeWaitingCar(
   car: ShuttleParkingCar,
@@ -61,7 +61,7 @@ export function ShuttleParkingBays({
   departingCarId = null,
   leadingAction,
   fullNoticeKey = null,
-  noSeatNoticeKey = null,
+  deadEndNoticeKey = null,
 }: ShuttleParkingBaysProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const carElements = useRef(new Map<ShuttleParkingCarId, HTMLElement>());
@@ -132,18 +132,22 @@ export function ShuttleParkingBays({
           className="absolute inset-0 grid gap-1.5"
           style={columns}
         >
-          {noSeatNoticeKey !== null && waitingCars.length < bayCount ? (
+          {deadEndNoticeKey !== null && waitingCars.length < bayCount ? (
             <li
-              key={`no-seat-${noSeatNoticeKey}`}
+              key={`dead-end-${deadEndNoticeKey}`}
               role="status"
-              aria-label="先頭の乗客が乗れないので、最後の枠に入れると詰みます"
-              className="shuttle-parking-no-seat-notice flex items-center justify-center rounded-md bg-foreground/85 px-1 text-center font-bold text-[11px] text-background leading-tight"
+              aria-label="この車を枠に入れると、すぐ詰みます"
+              // 枠より言葉が長い幅でも1行に収め、はみ出す分は隣の枠に重ねる（短く出て消える知らせなので、隣を隠すのは一瞬）。
+              // 右端の枠では、画面の外へはみ出さないよう左へ伸ばす。
+              className="shuttle-parking-dead-end-notice z-10 flex w-max min-w-full items-center justify-center whitespace-nowrap rounded-md bg-foreground/85 px-1.5 font-bold text-[11px] text-background"
               style={{
                 gridRowStart: 1,
                 gridColumnStart: waitingCars.length + 1,
+                justifySelf:
+                  waitingCars.length + 1 === bayCount ? "end" : "center",
               }}
             >
-              {NO_SEAT_NOTICE_LABEL}
+              {DEAD_END_NOTICE_LABEL}
             </li>
           ) : null}
           {waitingCars.map(({ carId, seatedCount }) => (

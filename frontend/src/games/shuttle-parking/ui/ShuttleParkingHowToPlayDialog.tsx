@@ -84,7 +84,7 @@ function renderScoreRows(item: keyof typeof SHUTTLE_PARKING_SCORE_MAXIMUMS) {
           <HowToPlayScoreRow
             measure="罠"
             deduction={`1回 −${SHUTTLE_PARKING_TRAP_PENALTY}点`}
-            text={`まだ全員を/送り出せる盤面で/送り出せなくなる車を/出した回数です。/出した時点で/数えます。/「${undo}」や/「${restart}」で/戻しても/減りません。/戻して/同じ盤面から/同じ車を/また出しても/増えません。/詰んだ後に/出した車は/数えません。`}
+            text={`まだ全員を/送り出せる盤面で/送り出せなくなる車を/出した回数です。/出した時点で/数えます。/「${undo}」や/「${restart}」で/戻しても/減りません。/戻して/同じ盤面から/同じ車を/また出しても/増えません。/出した直後に/詰みに/なった車と、/詰んだ後に/出した車は/数えません。`}
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
@@ -143,7 +143,7 @@ export function ShuttleParkingHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="最後の/待機枠には/先頭の乗客が/乗れる車しか/出せません。/出せる車が/無くなると/詰みです。"
+            text="出したら/すぐ詰む車は/出せません。/最後の/待機枠を/先頭の乗客が/乗れない車で/埋める車も/これに/入ります。/出せる車が/無くなると/詰みです。"
             arrangement="stacked"
             examples={
               <TouchableExample example={baysRuleExample} caption="exit" />
@@ -184,7 +184,7 @@ export function ShuttleParkingHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`どの車も/出せなくなると/駐車場の下に/出ます。/原因は/何台か前の/出し方の/こともあります。/「${REWIND_BEFORE_TRAP_LABEL}」で/罠の車を/出す前の/盤面まで/一度に/戻せます。`}
+                text={`どの車も/出せなくなると/駐車場の下に/出ます。/原因は/何台か前の/出し方の/こともあります。/「${REWIND_BEFORE_TRAP_LABEL}」で/罠の車を/出す前の/盤面まで/一度に/戻します。/何台/戻しても/「${undo}」/1回と/数えます。`}
                 arrangement="stacked"
                 examples={
                   <span aria-hidden="true" inert className="flex">

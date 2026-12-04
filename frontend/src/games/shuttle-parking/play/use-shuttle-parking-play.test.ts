@@ -14,20 +14,26 @@ afterEach(() => {
 
 type HookResult = ReturnType<typeof useShuttleParkingPlay>;
 
-// 4×4・上だけが開いている。青の車0が赤の車1を塞ぐ。待機枠は2つ。先に黄の車2を出すと、車0を待たせる枠が無くなり詰む。
+// 4×4・上だけが開いている。待機枠は2つ。車4・2・5・3・0・1の順に出すと全員を送り出せる。
+// 先に車0を出すと罠に入り、続けて車4・2と出すと詰む。車4を待たせているときの車1は、最後の枠を乗れない車で埋めるので出せない。
 const problem = {
   lot: {
     size: 4,
     openSides: ["top"],
     cars: [
-      { row: 0, column: 0, orientation: "vertical", capacity: 2, color: "b" },
-      { row: 2, column: 0, orientation: "vertical", capacity: 2, color: "a" },
+      { row: 0, column: 0, orientation: "vertical", capacity: 2, color: "c" },
+      { row: 0, column: 1, orientation: "vertical", capacity: 2, color: "a" },
       { row: 0, column: 2, orientation: "vertical", capacity: 2, color: "c" },
+      { row: 2, column: 2, orientation: "vertical", capacity: 2, color: "b" },
+      { row: 0, column: 3, orientation: "vertical", capacity: 2, color: "a" },
+      { row: 2, column: 3, orientation: "vertical", capacity: 2, color: "d" },
     ],
   },
-  passengers: ["a", "a", "b", "b", "c", "c"],
+  passengers: ["c", "c", "d", "d", "b", "b", "a", "a", "c", "c", "a", "a"],
   bayCount: 2,
 } as const satisfies ShuttleParkingIdentifiedProblem["problem"];
+const allCarIds = [0, 1, 2, 3, 4, 5];
+const solution = [4, 2, 5, 3, 0, 1];
 const given: ShuttleParkingPooledProblem = {
   problem,
   identity: createShuttleParkingProblemIdentity(problem),
@@ -62,25 +68,26 @@ describe("useShuttleParkingPlay", () => {
     });
 
     test("進路を塞がれた車を押すと、盤面を変えずに出られなかったことを知らせること", () => {
-      act(() => result.current.exitCar(1));
+      act(() => result.current.exitCar(3));
 
       expect(result.current.operation).toMatchObject({
         type: "blocked",
-        carId: 1,
+        carId: 3,
         reason: "path-blocked",
       });
-      expect(result.current.state.parkedCarIds).toEqual([0, 1, 2]);
+      expect(result.current.state.parkedCarIds).toEqual(allCarIds);
     });
 
     test("車を出すと、乗車と出発を時刻順に並べた知らせを返すこと", () => {
-      act(() => result.current.exitCar(0));
-      act(() => result.current.exitCar(1));
+      for (const carId of solution.slice(0, 4)) {
+        act(() => result.current.exitCar(carId));
+      }
 
       const { operation } = result.current;
 
       expect(operation).toMatchObject({
         type: "exited",
-        carId: 1,
+        carId: 3,
         side: "top",
       });
       expect(
@@ -90,35 +97,37 @@ describe("useShuttleParkingPlay", () => {
             departingCarId,
           ]),
       ).toEqual([
-        [0, null],
-        [0, null],
-        [1, null],
-        [2, null],
-        [2, 1],
-        [2, null],
-        [3, null],
         [4, null],
-        [4, 0],
         [4, null],
+        [5, null],
+        [6, null],
+        [6, 3],
+        [6, null],
+        [7, null],
+        [8, null],
+        [8, 4],
+        [8, null],
       ]);
       expect(result.current.canUndo).toBe(true);
     });
 
-    test("先頭の乗客が乗れない車で最後の待機枠を埋める車を押すと、盤面を変えずに知らせること", () => {
-      act(() => result.current.exitCar(2));
-      act(() => result.current.exitCar(0));
+    test("出したらすぐ詰む車を押すと、盤面を変えずに知らせること", () => {
+      act(() => result.current.exitCar(4));
+      act(() => result.current.exitCar(1));
 
       expect(result.current.operation).toMatchObject({
         type: "blocked",
-        carId: 0,
-        reason: "no-seat",
+        carId: 1,
+        reason: "dead-end",
       });
-      expect(result.current.state.parkedCarIds).toEqual([0, 1]);
+      expect(result.current.state.parkedCarIds).toEqual([0, 1, 2, 3, 5]);
     });
 
     describe("罠に入り、出せる車が無くなった場合", () => {
       beforeEach(() => {
-        act(() => result.current.exitCar(2));
+        for (const carId of [0, 4, 2]) {
+          act(() => result.current.exitCar(carId));
+        }
       });
 
       test("詰みと、罠に入る前まで戻せることを返すこと", () => {
@@ -126,10 +135,10 @@ describe("useShuttleParkingPlay", () => {
         expect(result.current.canRewindBeforeTrap).toBe(true);
       });
 
-      test("罠に入る前まで戻すと、詰みを解き、戻した手を待ったとして数えること", () => {
+      test("罠に入る前まで戻すと、詰みを解き、何台戻しても待った1回と数えること", () => {
         act(() => result.current.rewindBeforeTrap());
 
-        expect(result.current.state.parkedCarIds).toEqual([0, 1, 2]);
+        expect(result.current.state.parkedCarIds).toEqual(allCarIds);
         expect(result.current.isStuck).toBe(false);
         expect(result.current.session).toMatchObject({
           undoCount: 1,
@@ -140,9 +149,9 @@ describe("useShuttleParkingPlay", () => {
 
     describe("全員を送り出した場合", () => {
       beforeEach(() => {
-        act(() => result.current.exitCar(2));
+        act(() => result.current.exitCar(0));
         act(() => result.current.undo());
-        for (const carId of [0, 1, 2]) {
+        for (const carId of solution) {
           act(() => result.current.exitCar(carId));
         }
       });
@@ -151,11 +160,11 @@ describe("useShuttleParkingPlay", () => {
         expect(result.current.status).toBe("cleared");
         expect(result.current.progress).toBe("clearing");
         expect(result.current.result).toMatchObject({
-          exitCount: 4,
+          exitCount: 7,
           trapCount: 1,
           trapMoveNumbers: [1],
           undoCount: 1,
-          speedReference: { carCount: 3, passengerCount: 6, trapWeight: 2 },
+          speedReference: { carCount: 6, passengerCount: 12, trapWeight: 2 },
         });
       });
 
@@ -167,10 +176,10 @@ describe("useShuttleParkingPlay", () => {
     });
 
     test("盤面を戻すと最初の盤面に戻し、回数を数えること", () => {
-      act(() => result.current.exitCar(0));
+      act(() => result.current.exitCar(4));
       act(() => result.current.restart());
 
-      expect(result.current.state.parkedCarIds).toEqual([0, 1, 2]);
+      expect(result.current.state.parkedCarIds).toEqual(allCarIds);
       expect(result.current.session.restartCount).toBe(1);
       expect(result.current.operation).toBeNull();
     });

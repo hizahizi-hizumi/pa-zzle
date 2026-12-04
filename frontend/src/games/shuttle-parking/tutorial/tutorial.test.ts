@@ -145,13 +145,13 @@ describe("読みの手順", () => {
     expect(bad.length).toBeGreaterThan(0);
   });
 
-  test("先頭の乗客が乗れない車は、盤面を変えずに最後の枠には出せないと返すこと", () => {
+  test("先頭の乗客が乗れない車で最後の枠を埋める車は、盤面を変えずに、すぐ詰むので出せないと返すこと", () => {
     const blocked = tap(reading, [bad[0]!]);
 
     expect(blocked.boardState.state).toBe(state);
     expect(blocked.violated).toBe(true);
     expect(blocked.stepIndex).toBe(2);
-    expect(message(blocked)).toContain("最後の枠には出せません");
+    expect(message(blocked)).toContain("すぐ詰むので");
   });
 
   test("先頭の乗客が乗れる車を出すと手を離し、2台以上が残ること", () => {

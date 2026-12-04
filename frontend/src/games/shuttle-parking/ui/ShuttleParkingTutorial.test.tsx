@@ -96,11 +96,9 @@ describe("ShuttleParkingTutorial", () => {
         press(4);
       });
 
-      test("車を駐車場に残し、最後の枠には出せない一言を出すこと", () => {
+      test("車を駐車場に残し、すぐ詰むので出せない一言を出すこと", () => {
         expect(getCar(4)).toBeTruthy();
-        expect(
-          within(getScreen()).getByText(/最後の枠には出せません/),
-        ).toBeTruthy();
+        expect(within(getScreen()).getByText(/すぐ詰むので/)).toBeTruthy();
       });
     });
 
