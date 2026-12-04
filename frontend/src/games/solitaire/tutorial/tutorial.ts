@@ -313,13 +313,18 @@ export function listSolitaireTutorialMoveRules(
   ];
 }
 
-/** 置けない山を押したわけに当たるルール。 */
+/**
+ * 置けない山を押したわけに当たるルール。K から始まる列を丸ごと空いた列へ動かしても盤面は変わらないだけで、伝えるルールには当たらない。
+ */
 const columnRejectionRules = {
   "not-king": "king",
-  "bottom-king": "king",
+  "bottom-king": null,
   "same-color": "stack",
   rank: "stack",
-} as const satisfies Record<SolitaireColumnRejection, SolitaireTutorialRuleId>;
+} as const satisfies Record<
+  SolitaireColumnRejection,
+  SolitaireTutorialRuleId | null
+>;
 
 type SolitaireTutorialRejection =
   | { kind: "foundation" }
@@ -352,7 +357,7 @@ function findRejection(
 
 function getRejectionRule(
   rejection: SolitaireTutorialRejection,
-): SolitaireTutorialRuleId {
+): SolitaireTutorialRuleId | null {
   return rejection.kind === "foundation"
     ? "foundation"
     : columnRejectionRules[rejection.rejection];
@@ -417,7 +422,7 @@ function violate(
 /**
  * 印を付けた手順では、印の置き元を選び、印の置き先へ置く手だけを受け付ける。選んだ置き元をもう一度押すと、本番と同じく選ぶのをやめる。
  * 伝えたルールに合わない置き先を押したときは、本番と同じく選んだまま返し、ルールに合わない手とする。
- * まだ伝えていないルールに合わない置き先と、ほかの山は、盤面を変えずに受け流す。
+ * まだ伝えていないルールに合わない置き先と、伝えるルールに当たらない置けない置き先と、ほかの山は、盤面を変えずに受け流す。
  */
 function performMarkedStep(
   step: SolitaireTutorialStep & { move: SolitaireMove },
@@ -448,8 +453,8 @@ function performMarkedStep(
         : ignore(board);
     case "invalid": {
       const rejection = findRejection(board.state, board.selectedSource, pile);
-      return rejection !== null &&
-        earnedRuleIds.includes(getRejectionRule(rejection))
+      const rule = rejection === null ? null : getRejectionRule(rejection);
+      return rule !== null && earnedRuleIds.includes(rule)
         ? violate(board, pile, selection)
         : ignore(board);
     }
@@ -528,8 +533,8 @@ const columnRejectionMessages = {
     detail: null,
   },
   "bottom-king": {
-    headline: "Kから始まる列は丸ごと\n空いた列へ動かせません",
-    detail: null,
+    headline: "Kから始まる列を丸ごと動かしても\n盤面は変わりません",
+    detail: "ほかの列か捨て札の札を動かします",
   },
   "same-color": {
     headline: "同じ色の札には置けません",

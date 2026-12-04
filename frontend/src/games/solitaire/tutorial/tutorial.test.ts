@@ -334,6 +334,27 @@ describe("solitaireTutorial", () => {
     });
   });
 
+  describe("読みの手順で、Kから始まる列を丸ごと空いた列へ動かそうとした場合", () => {
+    const reading = progressThroughMarkedSteps(markedStepCount);
+    // 列2 は K♠ だけになっている。
+    const selected = tap(reading, column(1));
+    const after = tap(selected, column(5));
+
+    test("選んだまま盤面を変えず、動かしても盤面が変わらないことと、ほかに動かす札を言うこと", () => {
+      const message = getTutorialMessage(solitaireTutorial, after, {
+        entry: "home",
+        violationSettled: true,
+      });
+
+      expect(after.boardState.state).toBe(selected.boardState.state);
+      expect(after.boardState.selectedSource).toEqual(column(1));
+      expect(message).toEqual({
+        headline: "Kから始まる列を丸ごと動かしても\n盤面は変わりません",
+        detail: "ほかの列か捨て札の札を動かします",
+      });
+    });
+  });
+
   describe("手を離した後", () => {
     const reading =
       progressThroughMarkedSteps(markedStepCount).boardState.state;
