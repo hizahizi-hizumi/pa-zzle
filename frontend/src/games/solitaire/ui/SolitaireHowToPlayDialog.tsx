@@ -125,8 +125,8 @@ function renderSingleRule(
 function ignoreFigurePress() {}
 
 /**
- * やり直しの操作ごとに、時間と取り消した手の数がどうなるかを言う。盤面を戻すはどちらも0に戻らず、別の問題はどちらも0になる。
- * プレイ中のメニューにリセットは置かないので、0に戻るのは別の問題だけになる。
+ * やり直しの操作ごとに、何をするかと、時間と取り消した手の数がどうなるかを言う。盤面を戻すは同じプレイの続きなのでどちらも0に戻らず、
+ * リセットは新しいプレイなのでどちらも0になる。別の問題も新しいプレイだが、同じ注記を繰り返さないよう、リセットの文だけで言う。
  */
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
@@ -134,8 +134,12 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
     text: `配ったときの盤面に/戻します。/時間と/${SOLITAIRE_RETRACTED_MOVE_LABEL}の数は/0に/戻りません。`,
   },
   {
+    item: playMenuOperationItems.replay,
+    text: `同じ問題を/最初から/やり直します。/時間と/${SOLITAIRE_RETRACTED_MOVE_LABEL}の数は/0に/なります。`,
+  },
+  {
     item: playMenuOperationItems.startNewProblem,
-    text: `同じレベルのほかの問題に/変えます。/時間と/${SOLITAIRE_RETRACTED_MOVE_LABEL}の数は/0に/なります。`,
+    text: "同じレベルのほかの問題に/変えます。",
   },
 ];
 
