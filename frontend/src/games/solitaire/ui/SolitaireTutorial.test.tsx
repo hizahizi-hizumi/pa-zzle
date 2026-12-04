@@ -427,21 +427,25 @@ describe("SolitaireTutorial", () => {
           });
         });
 
-        test("完成と、全てのレベルが同じルールで、残りのルールは遊び方で見られると伝え、覚えたルールを並べ、ゲームのホームで開いているレベルを始められること", () => {
+        test("完成と、全てのレベルが同じルールで、残りのルールは遊び方で見られると伝え、覚えたルールを並べること", () => {
           const headline = queryShownText(completion.home.headline);
           const detail = queryShownText(completion.home.detail!);
           const recap = within(getScreen())
             .getByRole("list", { name: "覚えたルール" })
             .querySelectorAll("li").length;
+
+          expect(headline).not.toBeNull();
+          expect(detail).not.toBeNull();
+          expect(recap).toBe(solitaireTutorial.rules.length);
+        });
+
+        test("遊ぶボタンを押すと、ゲームのホームで開いているレベルを始めること", () => {
           fireEvent.click(
             within(getScreen()).getByRole("button", {
               name: "レベル 2を遊ぶ",
             }),
           );
 
-          expect(headline).not.toBeNull();
-          expect(detail).not.toBeNull();
-          expect(recap).toBe(solitaireTutorial.rules.length);
           expect(playStart.onStart).toHaveBeenCalledOnce();
         });
 
@@ -617,13 +621,17 @@ describe("SolitaireTutorial", () => {
       });
     });
 
-    test("プレイ中の盤面と同じルールで、残りのルールは遊び方で見られると伝え、プレイに戻れること", () => {
+    test("プレイ中の盤面と同じルールで、残りのルールは遊び方で見られると伝えること", () => {
       const detail = queryShownText(completion.play.detail!);
+
+      expect(detail).not.toBeNull();
+    });
+
+    test("プレイに戻るを押すと、チュートリアルを閉じること", () => {
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "プレイに戻る" }),
       );
 
-      expect(detail).not.toBeNull();
       expect(onClose).toHaveBeenCalledOnce();
     });
   });
