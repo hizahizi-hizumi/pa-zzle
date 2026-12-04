@@ -15,6 +15,7 @@ import { readPlayRecords } from "@/features/records/storage";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import { useSolitairePlay } from "@/games/solitaire/play/use-solitaire-play";
 import { selectSolitaireProblemById } from "@/games/solitaire/problem-selection";
+import { solitaireSuitSymbols } from "@/games/solitaire/puzzle/card-text";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
   applySolitaireMove,
@@ -27,7 +28,6 @@ import {
   isSolitaireCleared,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
-import { solitaireSuitSymbols } from "@/games/solitaire/ui/card-text";
 import { PlayResultView } from "@/views/PlayResultView";
 import { SolitairePlayView } from "@/views/SolitairePlayView";
 

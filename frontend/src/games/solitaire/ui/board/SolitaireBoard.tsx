@@ -3,6 +3,10 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTouchTap } from "@/components/touch-tap";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
 import {
+  formatSolitaireCardName,
+  solitaireSuitSymbols,
+} from "@/games/solitaire/puzzle/card-text";
+import {
   isSameSolitairePile,
   type SolitairePile,
 } from "@/games/solitaire/puzzle/pile-selection";
@@ -35,10 +39,6 @@ import {
   getSolitaireSelectionFrameStyle,
 } from "@/games/solitaire/ui/board/selection-frame";
 import { useSolitaireBoardMotion } from "@/games/solitaire/ui/board/use-solitaire-board-motion";
-import {
-  formatSolitaireCardName,
-  solitaireSuitSymbols,
-} from "@/games/solitaire/ui/card-text";
 
 /**
  * 決まった大きさの札で描く盤面（遊び方の例など）の大きさ。

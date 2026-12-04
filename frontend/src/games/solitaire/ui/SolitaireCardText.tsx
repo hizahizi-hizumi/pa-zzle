@@ -1,6 +1,6 @@
 import type { SolitaireSuit } from "@/games/solitaire/puzzle/card";
+import { solitaireSuitSymbols } from "@/games/solitaire/puzzle/card-text";
 import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
-import { solitaireSuitSymbols } from "@/games/solitaire/ui/card-text";
 
 const suitsBySymbol = new Map<string, SolitaireSuit>(
   Object.entries(solitaireSuitSymbols).map(([suit, symbol]) => [
