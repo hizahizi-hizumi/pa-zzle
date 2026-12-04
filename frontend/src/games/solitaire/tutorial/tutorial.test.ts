@@ -21,9 +21,11 @@ import {
   _private,
   describeSolitaireTutorialOffStep,
   describeSolitaireTutorialStep,
-  findSolitaireTutorialHintMark,
+  findSolitaireTutorialHint,
+  getSolitaireTutorialHintMark,
   getSolitaireTutorialProgressRatio,
   getSolitaireTutorialStepMark,
+  isSolitaireTutorialHintKept,
   listSolitaireTutorialMoveRules,
   SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT,
   type SolitaireTutorialBoardState,
@@ -757,16 +759,108 @@ describe("solitaireTutorial", () => {
     });
   });
 
-  describe("手を離した後に、手がかりの山を押し続けた場合", () => {
-    test("解き終えること", () => {
-      let progress = handOff();
+  describe("手を離した後の手がかり", () => {
+    const free = handOff();
+    const hint = findSolitaireTutorialHint(free.boardState)!;
+    const sourceMark = getSolitaireTutorialHintMark(free.boardState, hint);
+    // 手がかりの置き元でない、札のある列。
+    const otherColumn = free.boardState.state.columns.findIndex(
+      (cards, columnIndex) =>
+        cards.length > 0 &&
+        !(
+          sourceMark.pile.pile === "column" &&
+          sourceMark.pile.columnIndex === columnIndex
+        ),
+    );
+
+    test("置き元を選ぶ前は置き元に印を付け、選ぶと置き先に印を移すこと", () => {
+      const selected = tap(free, sourceMark.pile);
+
+      const destinationMark = getSolitaireTutorialHintMark(
+        selected.boardState,
+        hint,
+      );
+
+      expect(sourceMark.pile).toEqual(
+        hint.kind === "transfer" ? hint.source : null,
+      );
+      expect(
+        isSolitaireTutorialHintKept(hint, free.boardState, selected.boardState),
+      ).toBe(true);
+      expect(destinationMark.pile).not.toEqual(sourceMark.pile);
+    });
+
+    test("置き先を押して手を打つと、手がかりを消すこと", () => {
+      const selected = tap(free, sourceMark.pile);
+      const placed = tap(
+        selected,
+        getSolitaireTutorialHintMark(selected.boardState, hint).pile,
+      );
+
+      expect(placed.boardState.state).not.toBe(selected.boardState.state);
+      expect(
+        isSolitaireTutorialHintKept(
+          hint,
+          selected.boardState,
+          placed.boardState,
+        ),
+      ).toBe(false);
+    });
+
+    test("選んだ置き元をもう一度押して選ぶのをやめたときは、手がかりを残すこと", () => {
+      const selected = tap(free, sourceMark.pile);
+      const deselected = tap(selected, sourceMark.pile);
+
+      expect(deselected.boardState.selectedSource).toBeNull();
+      expect(
+        isSolitaireTutorialHintKept(
+          hint,
+          selected.boardState,
+          deselected.boardState,
+        ),
+      ).toBe(true);
+    });
+
+    test("手がかりの置き元と違う札を選ぶと、手がかりを消すこと", () => {
+      const other = tap(free, column(otherColumn));
+
+      expect(other.boardState.selectedSource).toEqual(column(otherColumn));
+      expect(
+        isSolitaireTutorialHintKept(hint, free.boardState, other.boardState),
+      ).toBe(false);
+    });
+
+    test("ほかの札を選んでいるときは、選んでいる札に印を付けて、選ぶのをやめさせること", () => {
+      const other = tap(free, column(otherColumn));
+
+      const mark = getSolitaireTutorialHintMark(other.boardState, hint);
+
+      expect(mark.pile).toEqual(column(otherColumn));
+    });
+
+    test("手がかりの印を押し続けると、解き終えること", () => {
+      let progress = free;
+      let shown: SolitaireMove | null = null;
       for (
         let press = 0;
-        press < 40 && progress.phase === "playing";
+        press < 60 && progress.phase === "playing";
         press += 1
       ) {
-        const mark = findSolitaireTutorialHintMark(progress.boardState)!;
-        progress = tap(progress, mark.pile);
+        shown ??= findSolitaireTutorialHint(progress.boardState)!;
+        const next = tap(
+          progress,
+          getSolitaireTutorialHintMark(progress.boardState, shown).pile,
+        );
+        if (
+          !isSolitaireTutorialHintKept(
+            shown,
+            progress.boardState,
+            next.boardState,
+          )
+        ) {
+          shown = null;
+        }
+        progress = next;
       }
 
       expect(progress.phase).toBe("solved");
@@ -811,7 +905,10 @@ describe("solitaireTutorial", () => {
         } else {
           progress = tap(
             progress,
-            findSolitaireTutorialHintMark(progress.boardState)!.pile,
+            getSolitaireTutorialHintMark(
+              progress.boardState,
+              findSolitaireTutorialHint(progress.boardState)!,
+            ).pile,
           );
         }
         ratios.push(ratio(progress));

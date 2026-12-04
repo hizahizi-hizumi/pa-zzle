@@ -15,13 +15,16 @@ import {
   type SolitaireOperation,
 } from "@/games/solitaire/play/use-solitaire-play";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
+import type { SolitaireMove } from "@/games/solitaire/puzzle/rules";
 import type { SolitaireState } from "@/games/solitaire/puzzle/state";
 import {
   describeSolitaireTutorialOffStep,
   describeSolitaireTutorialStep,
-  findSolitaireTutorialHintMark,
+  findSolitaireTutorialHint,
+  getSolitaireTutorialHintMark,
   getSolitaireTutorialProgressRatio,
   getSolitaireTutorialStepMark,
+  isSolitaireTutorialHintKept,
   SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT,
   type SolitaireTutorialBoardState,
   type SolitaireTutorialMark,
@@ -179,8 +182,11 @@ export function SolitaireTutorial({
   // 手を打ってから、その手の札が動き始めるまでの間か。盤面は、前の操作の動き（移した札や、当てて戻した札）の後始末でも
   // 動き終えたと知らせるので、打った手の札が動き始める前に届いた知らせでは、留めた一言と進み具合を戻さない。
   const awaitingCardMotionRef = useRef(false);
-  const [hintRequestedProgress, setHintRequestedProgress] =
-    useState<SolitaireTutorialProgress | null>(null);
+  // 手を離した後に「ヒント」で示している手と、示したときの進行。手を打つか、ほかの札を選ぶまで示しておく。
+  const [hint, setHint] = useState<{
+    move: SolitaireMove;
+    requestedProgress: SolitaireTutorialProgress;
+  } | null>(null);
   // 手を引いている間に、手順に無い山を押したときの進行。押したときは、今の手順で何をするかの一言で返す。
   const [offStepProgress, setOffStepProgress] =
     useState<SolitaireTutorialProgress | null>(null);
@@ -195,7 +201,7 @@ export function SolitaireTutorial({
   const guiding = situation.step !== null;
   const { boardState } = progress;
   const solving = progress.phase === "playing";
-  const requestedHintShown = !guiding && hintRequestedProgress === progress;
+  const hintShown = !guiding && hint !== null;
   const recallId = recall?.progress === progress ? recall.id : null;
   const offStepShown = guiding && offStepProgress === progress;
   const shownProgress = progressBeforeMove ?? progress;
@@ -208,16 +214,16 @@ export function SolitaireTutorial({
       ? null
       : guiding
         ? getSolitaireTutorialStepMark(situation, boardState)
-        : requestedHintShown
-          ? findSolitaireTutorialHintMark(boardState)
+        : hint !== null
+          ? getSolitaireTutorialHintMark(boardState, hint.move)
           : null;
 
-  // ルールに合わない手のわけの一言を出しているか。印の線を濃くし直したときと、手を離した後に「ヒント」で印を出したときは、
+  // ルールに合わない手のわけの一言を出しているか。印の線を濃くし直したときと、違反の後に「ヒント」で印を出したときは、
   // 違反の一言を下げて、手順の一言か、残りを運ぶ一言に戻す。
   const violationShown =
     progress.violated &&
     recallId === null &&
-    !(requestedHintShown && mark !== null);
+    !(hint?.requestedProgress === progress && mark !== null);
 
   useSolitaireSoundEffects(
     operation,
@@ -227,7 +233,8 @@ export function SolitaireTutorial({
 
   // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   function handleRequestHint(): void {
-    setHintRequestedProgress(progress);
+    const move = findSolitaireTutorialHint(boardState);
+    setHint(move === null ? null : { move, requestedProgress: progress });
   }
 
   const handleClearAnimationComplete = useCallback(() => {
@@ -260,6 +267,12 @@ export function SolitaireTutorial({
       return;
     }
     setProgress(next);
+    if (
+      hint !== null &&
+      !isSolitaireTutorialHintKept(hint.move, boardState, next.boardState)
+    ) {
+      setHint(null);
+    }
     const moved = next.boardState.lastPress?.selection.type === "move";
     if (moved && canAnimateCards()) {
       // 打った手は、それまでのルールに合わない手を直した手なので、動かす間に前の違反の一言を残さない。
@@ -271,7 +284,7 @@ export function SolitaireTutorial({
 
   function reset(): void {
     awaitingCardMotionRef.current = false;
-    setHintRequestedProgress(null);
+    setHint(null);
     setOffStepProgress(null);
     setProgressBeforeMove(null);
     setRecall(null);
@@ -404,7 +417,7 @@ export function SolitaireTutorial({
       )}
       renderPhrase={(phrase) => <SolitaireCardText text={phrase} />}
       onRequestHint={
-        solving && !guiding && !requestedHintShown ? handleRequestHint : null
+        solving && !guiding && !hintShown ? handleRequestHint : null
       }
       onClose={handleClose}
     />

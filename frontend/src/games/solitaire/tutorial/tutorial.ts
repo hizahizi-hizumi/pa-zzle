@@ -848,23 +848,62 @@ function findShortestMove(
 }
 
 /**
- * 手を離した後の手がかりの印。解き終えるまでの手数がいちばん少なくなる手の、置き元か置き先に付ける。
- * 選んでいる置き元から打てる手が無ければ、選んだ置き元に付け、押して選ぶのをやめられるようにする。
+ * 手を離した後に「ヒント」で示す手。解き終えるまでの手数がいちばん少なくなる手にする。
+ * 選んでいる置き元があれば、その置き元から打つ手を先に探し、無ければ盤面全体から探す。解き終えた盤面なら `null`。
  */
-export function findSolitaireTutorialHintMark({
+export function findSolitaireTutorialHint({
   state,
   selectedSource,
-}: SolitaireTutorialBoardState): SolitaireTutorialMark | null {
-  const move = findShortestMove(state, selectedSource);
-  if (move !== null) {
-    return getMoveMark(state, selectedSource, move);
+}: SolitaireTutorialBoardState): SolitaireMove | null {
+  return (
+    (selectedSource === null
+      ? null
+      : findShortestMove(state, selectedSource)) ??
+    findShortestMove(state, null)
+  );
+}
+
+/**
+ * 手がかりの印。手を引く間と同じく、置き元を選ぶ前は置き元に、選んだ後は置き先に付ける。
+ * 手がかりの手と違う置き元を選んでいれば、その置き元に付け、押して選ぶのをやめられるようにする。
+ */
+export function getSolitaireTutorialHintMark(
+  { state, selectedSource }: SolitaireTutorialBoardState,
+  hint: SolitaireMove,
+): SolitaireTutorialMark {
+  if (
+    hint.kind === "transfer" &&
+    selectedSource !== null &&
+    !isSameSolitairePile(selectedSource, hint.source)
+  ) {
+    return {
+      pile: selectedSource,
+      cardCount: getPileCardCount(state, selectedSource),
+    };
   }
-  return selectedSource === null
-    ? null
-    : {
-        pile: selectedSource,
-        cardCount: getPileCardCount(state, selectedSource),
-      };
+  return getMoveMark(state, selectedSource, hint);
+}
+
+/**
+ * 山を押した後も手がかりを出しておくか。手を打つか、手がかりの手と違う置き元を新しく選んだら消す。
+ * 選ぶのをやめたときと、置けない置き先を押したときは、まだ手を打っていないので残す。
+ */
+export function isSolitaireTutorialHintKept(
+  hint: SolitaireMove,
+  before: SolitaireTutorialBoardState,
+  after: SolitaireTutorialBoardState,
+): boolean {
+  if (after.state !== before.state) {
+    return false;
+  }
+  const { selectedSource } = after;
+  return (
+    selectedSource === null ||
+    (before.selectedSource !== null &&
+      isSameSolitairePile(selectedSource, before.selectedSource)) ||
+    (hint.kind === "transfer" &&
+      isSameSolitairePile(selectedSource, hint.source))
+  );
 }
 
 function startSolitaireTutorial(): SolitaireTutorialBoardState {
