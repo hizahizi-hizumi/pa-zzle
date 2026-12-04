@@ -218,10 +218,13 @@ const steps: readonly SolitaireTutorialStep[] = [
     },
     destinationMessage: null,
     offStepMessage: {
-      headline: "K♣とQ♥の並びを\n空いた列に置きます",
+      headline: "K♣とQ♥の並びを\nいちばん左の空いた列に置きます",
       detail: null,
     },
-    destinationOffStepMessage: null,
+    destinationOffStepMessage: {
+      headline: "いちばん左の空いた列をタップして\nK♣とQ♥の並びを置きます",
+      detail: null,
+    },
     introducedRuleId: "king",
     move: transfer(column(2), column(3), 2),
   },
@@ -692,7 +695,10 @@ function findRepairMove(
   );
 }
 
-/** 置けない置き先を押した後に、選んでいる札とその盤面で打てる直し方。 */
+/**
+ * 置けない置き先を押した後に、選んでいる札とその盤面で打てる直し方。
+ * 手を引く手順の手を言うときは、印の付いた置き先を言う。空いた列の置き先は、手順ではいちばん左の空いた列にしている。
+ */
 function describeRepair(
   step: SolitaireTutorialStep | null,
   state: SolitaireState,
@@ -710,9 +716,12 @@ function describeRepair(
     return `${moved}を組札へ運びます`;
   }
   const base = state.columns[move.destination.columnIndex]?.at(-1);
-  return base === undefined
-    ? `${moved}を空いた列に置きます`
-    : `${moved}を${nameCard(base)}の上に置きます`;
+  if (base !== undefined) {
+    return `${moved}を${nameCard(base)}の上に置きます`;
+  }
+  return move === step?.move
+    ? `${moved}をいちばん左の空いた列に置きます`
+    : `${moved}を空いた列に置きます`;
 }
 
 /** 置けない置き先を押した手の一言。何に当たったかと、直し方を言う。 */

@@ -506,11 +506,59 @@ describe("solitaireTutorial", () => {
     const kingStep = progressThroughMarkedSteps(3);
     const selected = tapMark(kingStep);
 
-    test("動かさずに、盤面を変えないこと", () => {
+    test("動かさずに、盤面を変えず、いちばん左の空いた列をタップすると言うこと", () => {
       const after = tap(selected, column(5));
 
+      const message = describeSolitaireTutorialOffStep(
+        solitaireTutorial.steps[3]!,
+        selected.boardState,
+        column(5),
+      );
+
       expect(after).toBe(selected);
+      expect(message.headline).toBe(
+        "いちばん左の空いた列をタップして\nK♣とQ♥の並びを置きます",
+      );
     });
+
+    test("違反の直し方でも、いちばん左の空いた列を言うこと", () => {
+      // 並びを列1 の J♥ に置こうとする。
+      const after = tap(selected, column(0));
+
+      const message = getTutorialMessage(solitaireTutorial, after, {
+        entry: "home",
+        violationSettled: true,
+      });
+
+      expect(message.detail).toBe(
+        "K♣とQ♥の並びをいちばん左の空いた列に置きます",
+      );
+    });
+  });
+
+  test("空いた列へ置く手順の置き先は、どれもいちばん左の空いた列であること", () => {
+    const destinations = solitaireTutorial.steps.flatMap((step, index) => {
+      const move = step.move;
+      if (move?.kind !== "transfer" || move.destination.pile !== "column") {
+        return [];
+      }
+      const { columns } = progressThroughMarkedSteps(index).boardState.state;
+      return columns[move.destination.columnIndex]!.length === 0
+        ? [
+            {
+              destination: move.destination.columnIndex,
+              leftmostEmpty: columns.findIndex((cards) => cards.length === 0),
+            },
+          ]
+        : [];
+    });
+
+    expect(destinations.length).toBeGreaterThanOrEqual(2);
+    expect(
+      destinations.every(
+        ({ destination, leftmostEmpty }) => destination === leftmostEmpty,
+      ),
+    ).toBe(true);
   });
 
   describe("読みの手順", () => {
@@ -667,7 +715,9 @@ describe("solitaireTutorial", () => {
       );
 
       expect(readViolation(ontoQueen).detail).toBe("K♠を組札へ運びます");
-      expect(readViolation(ontoJack).detail).toBe("K♦を空いた列に置きます");
+      expect(readViolation(ontoJack).detail).toBe(
+        "K♦をいちばん左の空いた列に置きます",
+      );
     });
 
     describe("選んだ並びの一部だけを動かす手を直し方に言う場合", () => {
