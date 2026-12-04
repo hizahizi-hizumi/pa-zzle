@@ -304,13 +304,15 @@ describe("SolitaireTutorial", () => {
         fireEvent.click(getPile(/^♦の組札、/));
       });
 
-      test("手を離して残りを運ぶ一言にし、印を出さずにヒントを出しておくこと", () => {
+      test("手を離して残りを運ぶ一言と、遊び方に任せたルールの在りかを言い、印を出さずにヒントを出しておくこと", () => {
         const headline = queryShownText(freePlay.headline);
+        const detail = queryShownText(freePlay.detail!);
         const hint = within(getScreen()).queryByRole("button", {
           name: "ヒント",
         });
 
         expect(headline).not.toBeNull();
+        expect(detail).not.toBeNull();
         expect(readMark()).toBeNull();
         expect(hint).not.toBeNull();
       });
@@ -387,8 +389,9 @@ describe("SolitaireTutorial", () => {
           });
         });
 
-        test("完成を伝え、覚えたルールを並べ、ゲームのホームで開いているレベルを始められること", () => {
+        test("完成と、全てのレベルが同じルールだと伝え、覚えたルールを並べ、ゲームのホームで開いているレベルを始められること", () => {
           const headline = queryShownText(completion.home.headline);
+          const detail = queryShownText(completion.home.detail!);
           const recap = within(getScreen())
             .getByRole("list", { name: "覚えたルール" })
             .querySelectorAll("li").length;
@@ -399,6 +402,7 @@ describe("SolitaireTutorial", () => {
           );
 
           expect(headline).not.toBeNull();
+          expect(detail).not.toBeNull();
           expect(recap).toBe(solitaireTutorial.rules.length);
           expect(playStart.onStart).toHaveBeenCalledOnce();
         });
@@ -544,7 +548,7 @@ describe("SolitaireTutorial", () => {
       });
     });
 
-    test("いまの問題も同じルールだと伝え、プレイに戻れること", () => {
+    test("プレイ中の盤面と同じルールだと伝え、プレイに戻れること", () => {
       const detail = queryShownText(completion.play.detail!);
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "プレイに戻る" }),
