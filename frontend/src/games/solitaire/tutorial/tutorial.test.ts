@@ -903,13 +903,13 @@ describe("solitaireTutorial", () => {
   });
 
   describe("空いた列のルールを伝える手順", () => {
-    test("列のいちばん奥にあるKは、もう空いた列に置いてあるのと同じだと、補足で言うこと", () => {
+    test("列のいちばん奥にあるKは、もう空いた列に置いたのと同じだと、補足で言うこと", () => {
       const kingStep = solitaireTutorial.steps.find(
         (step) => step.introducedRuleId === "king",
       )!;
 
       expect(kingStep.message.detail).toBe(
-        "列のいちばん奥にあるKは\n空いた列に置いてあるのと同じです",
+        "列のいちばん奥にあるKは\nもう空いた列に置いたのと同じです",
       );
     });
   });
@@ -1136,7 +1136,7 @@ describe("solitaireTutorial", () => {
       const after = tap(selected, { pile: "foundation", suit: "hearts" });
 
       expect(solitaireTutorial.freePlay.detail).toBe(
-        "並びを選択して組札をタップすると\nいちばん手前の1枚だけが運ばれます",
+        "並びを選択して組札をタップすると\nいちばん手前の札だけを運べます",
       );
       expect(selected.boardState.selectedSource).toEqual(column(0));
       expect(after.boardState.state.columns[0]).toEqual([
@@ -1252,7 +1252,7 @@ describe("solitaireTutorial", () => {
         "何も選ばずに空いた列",
         [column(5)],
         {
-          headline: "空いた列には選べる札がありません",
+          headline: "空いた列には選択できる札がありません",
           detail: "動かす札をタップして選択します",
         },
       ],
@@ -1260,7 +1260,7 @@ describe("solitaireTutorial", () => {
         "何も選ばずに空の捨て札",
         [{ pile: "waste" }],
         {
-          headline: "捨て札には選べる札がありません",
+          headline: "捨て札には選択できる札がありません",
           detail: "動かす札をタップして選択します",
         },
       ],

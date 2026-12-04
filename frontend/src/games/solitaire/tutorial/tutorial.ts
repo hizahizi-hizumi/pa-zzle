@@ -235,7 +235,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "空いた列にはKか\nKから始まる並びを置けます",
-      detail: "列のいちばん奥にあるKは\n空いた列に置いてあるのと同じです",
+      detail: "列のいちばん奥にあるKは\nもう空いた列に置いたのと同じです",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -715,11 +715,11 @@ function describeEmptyPile(pile: SolitairePile): string {
     case "stock":
       return "山札にも捨て札にも札がありません";
     case "waste":
-      return "捨て札には選べる札がありません";
+      return "捨て札には選択できる札がありません";
     case "column":
-      return "空いた列には選べる札がありません";
+      return "空いた列には選択できる札がありません";
     case "foundation":
-      return `${suitSymbols[pile.suit]}の組札には選べる札がありません`;
+      return `${suitSymbols[pile.suit]}の組札には選択できる札がありません`;
   }
 }
 
@@ -1227,7 +1227,7 @@ function getSolitaireTutorialGoal(): SolitaireTutorialBoardState {
 }
 
 /** 遊び方の説明に任せたルールの在りか。 */
-const howToPlayNotice = "ほかのルールは「遊び方」で見られます";
+const howToPlayNotice = "残りのルールは「遊び方」で見られます";
 
 export const solitaireTutorial: Tutorial<
   SolitaireTutorialRuleId,
@@ -1258,8 +1258,7 @@ export const solitaireTutorial: Tutorial<
   // 手を離した後の盤面は、並びのいちばん手前の札（J♥ など）を組札へ運ばないと解き終えられないので、手を離すときにその操作を伝える。
   freePlay: {
     headline: "残りの札も\n組札へ運んでみましょう",
-    detail:
-      "並びを選択して組札をタップすると\nいちばん手前の1枚だけが運ばれます",
+    detail: "並びを選択して組札をタップすると\nいちばん手前の札だけを運べます",
   },
   // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、本番へつなぐときにその在りかを伝える。
   completion: {
