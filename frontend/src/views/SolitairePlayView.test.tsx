@@ -94,6 +94,23 @@ function getPileNamePattern(pile: SolitairePile): RegExp {
   }
 }
 
+/** 盤面の山の読み上げ名。札の並びと山札の残りを名前で読むので、名前がそろえば盤面も同じ。 */
+function readPileNames(): string[] {
+  return screen
+    .getAllByRole("button", { name: /^(山札|捨て札|列\d|.の組札)、/ })
+    .map((pile) => pile.getAttribute("aria-label") ?? "");
+}
+
+/** 見出しに出す時間と取り消した手の数。 */
+function readMetrics(): string[] {
+  const header = screen.getByRole("heading", {
+    name: SOLITAIRE_DISPLAY_NAME,
+  }).parentElement!;
+  return within(header)
+    .getAllByText(/^(時間|取り消した手)$/)
+    .map((label) => `${label.textContent} ${label.nextSibling?.textContent}`);
+}
+
 function selectPiles(piles: readonly SolitairePile[]): void {
   for (const pile of piles) {
     fireEvent.click(
@@ -245,6 +262,51 @@ describe("SolitairePlayView", () => {
           },
         },
       });
+    });
+  });
+
+  describe("取り消した手のあるプレイの途中で、メニューからリセットした場合", () => {
+    const dealt = createSolitaireInitialState(
+      level1Problem.problem.columns,
+      level1Problem.problem.stock,
+    );
+    const firstTransfer = listSolitaireMoves(dealt).find(
+      (move) => move.kind === "transfer",
+    )!;
+    const startedAt = new Date("2026-12-04T10:00:00Z");
+    let router: PlayRouter;
+    let dealtPileNames: string[];
+
+    beforeEach(() => {
+      // 見出しの時間は1秒ごとの刻みで進むので、時刻と刻みだけを進められるようにする。
+      vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+      vi.setSystemTime(startedAt);
+      router = renderAt(`/puzzles/solitaire/play/${level1ProblemId}`);
+      dealtPileNames = readPileNames();
+      // 1手を打って待ったで取り消し（取り消した手1）、同じ手を打ち直して、時間を進める。
+      selectPiles(toPresses(firstTransfer));
+      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+      selectPiles(toPresses(firstTransfer));
+      act(() => {
+        vi.advanceTimersByTime(65_000);
+      });
+      openMenu();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("同じ問題を配った直後の盤面から、時間と取り消した手を0にした新しいプレイで始め直すこと", () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
+
+      const pileNames = readPileNames();
+      const metrics = readMetrics();
+      const { pathname } = router.state.location;
+
+      expect(pileNames).toEqual(dealtPileNames);
+      expect(metrics).toEqual(["時間 00:00", "取り消した手 0"]);
+      expect(pathname).toBe(`/puzzles/solitaire/play/${level1ProblemId}`);
     });
   });
 

@@ -140,12 +140,11 @@ describe("SolitairePlay", () => {
       expect(props.onRestart).toHaveBeenCalledOnce();
     });
 
-    test("メニューにリセットを出さないこと", () => {
+    test("メニューのリセットで、同じ問題を始め直すことを知らせること", () => {
       openPlayMenu();
+      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
 
-      const item = screen.queryByRole("menuitem", { name: "リセット" });
-
-      expect(item).toBeNull();
+      expect(props.onReplay).toHaveBeenCalledOnce();
     });
   });
 
