@@ -318,7 +318,7 @@ describe("SolitaireTutorial", () => {
         fireEvent.click(getPile(/^♦の組札、/));
       });
 
-      test("手を離して残りを運ぶ一言と、並びを選んで組札をタップすると手前の札だけ運ばれることを言い、印を出さずにヒントを出しておくこと", () => {
+      test("手を離して残りを運ぶ一言と、並びを選んで組札をタップすると手前の札だけを運べることを言い、印を出さずにヒントを出しておくこと", () => {
         const headline = queryShownText(freePlay.headline);
         const detail = queryShownText(freePlay.detail!);
         const hint = within(getScreen()).queryByRole("button", {
@@ -345,10 +345,10 @@ describe("SolitaireTutorial", () => {
         expect(detail).not.toBeNull();
       });
 
-      test("何も選ばずに空いた列を押すと、選べる札が無いことと、動かす札を選ぶことを言うこと", () => {
+      test("何も選ばずに空いた列を押すと、選択できる札が無いことと、動かす札を選択することを言うこと", () => {
         fireEvent.click(getColumn(6));
 
-        const headline = queryShownText("空いた列には選べる札がありません");
+        const headline = queryShownText("空いた列には選択できる札がありません");
         const detail = queryShownText("動かす札をタップして選択します");
 
         expect(headline).not.toBeNull();
@@ -427,7 +427,7 @@ describe("SolitaireTutorial", () => {
           });
         });
 
-        test("完成と、全てのレベルが同じルールで、ほかのルールは遊び方で見られると伝え、覚えたルールを並べ、ゲームのホームで開いているレベルを始められること", () => {
+        test("完成と、全てのレベルが同じルールで、残りのルールは遊び方で見られると伝え、覚えたルールを並べ、ゲームのホームで開いているレベルを始められること", () => {
           const headline = queryShownText(completion.home.headline);
           const detail = queryShownText(completion.home.detail!);
           const recap = within(getScreen())
@@ -617,7 +617,7 @@ describe("SolitaireTutorial", () => {
       });
     });
 
-    test("プレイ中の盤面と同じルールで、ほかのルールは遊び方で見られると伝え、プレイに戻れること", () => {
+    test("プレイ中の盤面と同じルールで、残りのルールは遊び方で見られると伝え、プレイに戻れること", () => {
       const detail = queryShownText(completion.play.detail!);
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "プレイに戻る" }),
