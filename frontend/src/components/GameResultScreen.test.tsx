@@ -319,9 +319,9 @@ describe("GameResultScreen の指標と自己ベスト", () => {
     const time = screen.getByLabelText(/基準時間との差の自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(score.textContent).toBe("自己ベスト比 −8点");
+    expect(score.textContent).toBe("このレベルの自己ベスト比 −8点");
     expect(time.textContent).toContain("+5秒");
-    expect(mistakes.textContent).toBe("自己ベスト比 ±0回");
+    expect(mistakes.textContent).toBe("このレベルの自己ベスト比 ±0回");
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
     expect(screen.getByRole("button", { name: "次の問題" })).toBeTruthy();
   });
