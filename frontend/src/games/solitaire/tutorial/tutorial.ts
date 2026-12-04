@@ -405,11 +405,25 @@ const columnRejectionRules = {
   rank: "stack",
 } as const satisfies Record<SolitaireColumnRejection, SolitaireTutorialRuleId>;
 
+/**
+ * 置けない山を押したわけと、一言で呼ぶ札。
+ * - `foundation`: 組札へ運ぼうとした `card`（選んだ札のいちばん上）が、そのマークの組札に次に運ぶ札 `next` でない。
+ * - `column`: 選んだ札 `cards` を列へ動かせない。`base` は置き先の列のいちばん手前の札で、空いた列なら `null`。
+ */
 type SolitaireTutorialRejection =
-  | { kind: "foundation" }
-  | { kind: "column"; rejection: SolitaireColumnRejection };
+  | { kind: "foundation"; card: SolitaireCard; next: SolitaireCard }
+  | {
+      kind: "column";
+      rejection: SolitaireColumnRejection;
+      cards: readonly SolitaireCard[];
+      base: SolitaireCard | null;
+    };
 
-/** 選んだ置き元から、押した山へ置けないわけ。置ける・選んでいない・わけの無い押し方なら `null`。 */
+/**
+ * 選んだ置き元から、押した山へ置けないわけ。置ける・選んでいない・わけの無い押し方なら `null`。
+ * 列の札に重ねられないわけは、選んだ並びを丸ごと動かすときに置き先に重なる、並びの始まりの札で決める。
+ * 本番の判定は並びのどれかの札が数で合えば色の違いとするが、並びの途中から動かすことは伝えていないので、伝えた並びの動かし方で言う。
+ */
 function findRejection(
   state: SolitaireState,
   source: SolitaireSource | null,
@@ -418,10 +432,15 @@ function findRejection(
   if (source === null) {
     return null;
   }
+  const cards = listSelectedCards(state, source);
   if (pile.pile === "foundation") {
-    return findSolitaireFoundationRejection(state, source) === null
-      ? null
-      : { kind: "foundation" };
+    if (findSolitaireFoundationRejection(state, source) === null) {
+      return null;
+    }
+    const card = cards.at(-1)!;
+    const suit = getSolitaireCardSuit(card);
+    const next = createSolitaireCard(suit, state.foundations[suit] + 1);
+    return { kind: "foundation", card, next };
   }
   if (pile.pile !== "column") {
     return null;
@@ -431,7 +450,21 @@ function findRejection(
     source,
     pile.columnIndex,
   );
-  return rejection === null ? null : { kind: "column", rejection };
+  if (rejection === null) {
+    return null;
+  }
+  const base = state.columns[pile.columnIndex]?.at(-1) ?? null;
+  if (base === null) {
+    return { kind: "column", rejection, cards, base };
+  }
+  const fitsRank =
+    getSolitaireCardRank(cards[0]!) + 1 === getSolitaireCardRank(base);
+  return {
+    kind: "column",
+    rejection: fitsRank ? "same-color" : "rank",
+    cards,
+    base,
+  };
 }
 
 function getRejectionRule(
@@ -610,16 +643,28 @@ function performSolitaireTutorialAction(
       );
 }
 
-/** 置けない置き先を押したときの一言の見出し。何に当たったかを言う。直し方は、そのときの盤面で補足に言う。 */
-const columnRejectionHeadlines = {
-  "not-king": "空いた列にはKか\nKから始まる並びしか置けません",
-  "bottom-king": "列のいちばん奥にあるKは\n空いた列に置けません",
-  "same-color": "同じ色の札には置けません",
-  rank: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
-} as const satisfies Record<SolitaireColumnRejection, string>;
-
-const foundationRejectionHeadline =
-  "組札へは同じマークの札を\n数の順にしか運べません";
+/**
+ * 置けない置き先を押したときの一言の見出し。どの札をどこへ動かそうとして、何に当たったかを、今の盤面の札で言う。
+ * 1行目で動かそうとした札と置き先を、2行目で当たったルールを言う。直し方は、そのときの盤面で補足に言う。
+ */
+function describeRejection(rejection: SolitaireTutorialRejection): string {
+  if (rejection.kind === "foundation") {
+    const suit = suitSymbols[getSolitaireCardSuit(rejection.card)];
+    return `${nameCard(rejection.card)}は組札へ運べません\n${suit}の組札へは次に${nameCard(rejection.next)}を運びます`;
+  }
+  const { cards, base } = rejection;
+  const start = nameCard(cards[0]!);
+  switch (rejection.rejection) {
+    case "not-king":
+      return `${nameMovedCards(cards, cards.length)}は空いた列に置けません\nKか、Kから始まる並びだけ置けます`;
+    case "bottom-king":
+      return `列のいちばん奥にある${start}は\n空いた列に置けません`;
+    case "same-color":
+      return `${start}は${nameCard(base!)}の上に置けません\n色が違う札だけ置けます`;
+    case "rank":
+      return `${start}は${nameCard(base!)}の上に置けません\n数が1つ小さい札だけ置けます`;
+  }
+}
 
 const suitSymbols = {
   spades: "♠",
@@ -662,16 +707,23 @@ function nameMovedCards(
   }
 }
 
-/** 置き元を押して選ぶ札の枚数。列は動かせる並び全体、捨て札と組札はいちばん上の1枚。 */
-function countSelectedCards(
+/** 置き元を押して選ぶ札。列は動かせる並び全体、捨て札と組札はいちばん上の1枚。 */
+function listSelectedCards(
   state: SolitaireState,
   source: SolitaireSource,
-): number {
-  if (source.pile !== "column") {
-    return 1;
+): SolitaireCard[] {
+  switch (source.pile) {
+    case "column": {
+      const cards = state.columns[source.columnIndex] ?? [];
+      return cards.slice(findSolitaireRunStart(cards));
+    }
+    case "waste":
+      return state.waste.slice(-1);
+    case "foundation": {
+      const rank = state.foundations[source.suit];
+      return rank === 0 ? [] : [createSolitaireCard(source.suit, rank)];
+    }
   }
-  const cards = state.columns[source.columnIndex] ?? [];
-  return cards.length - findSolitaireRunStart(cards);
 }
 
 function listMovedCards(
@@ -734,7 +786,7 @@ function describeRepair(
   }
   const moved = nameMovedCards(
     listMovedCards(state, move),
-    countSelectedCards(state, source),
+    listSelectedCards(state, source).length,
   );
   if (move.destination.pile === "foundation") {
     return `${moved}を組札へ運びます`;
@@ -763,10 +815,7 @@ function describeSolitaireTutorialViolation(
     return fallback;
   }
   return {
-    headline:
-      rejection.kind === "foundation"
-        ? foundationRejectionHeadline
-        : columnRejectionHeadlines[rejection.rejection],
+    headline: describeRejection(rejection),
     detail: describeRepair(step, stateBefore, sourceBefore),
   };
 }

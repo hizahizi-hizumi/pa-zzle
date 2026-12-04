@@ -264,10 +264,12 @@ describe("SolitaireTutorial", () => {
       fireEvent.click(getColumn(2));
     });
 
-    test("選んだまま、同じ色に当たったことを言うこと", () => {
+    test("選んだまま、並びの始まりの Q♣ を Q♥ に重ねようとして数に当たったことを言うこと", () => {
       fireEvent.click(getColumn(3));
 
-      const violation = queryShownText("同じ色の札には置けません");
+      const violation = queryShownText(
+        "Q♣はQ♥の上に置けません\n数が1つ小さい札だけ置けます",
+      );
 
       expect(getColumn(2).getAttribute("aria-pressed")).toBe("true");
       expect(violation).not.toBeNull();

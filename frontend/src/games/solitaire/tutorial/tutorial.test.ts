@@ -441,7 +441,8 @@ describe("solitaireTutorial", () => {
     const selected = tapMark(runStep);
     const after = tap(selected, column(2));
 
-    test("選んだまま、ルールに合わない手として、何に当たったかを言うこと", () => {
+    test("選んだまま、ルールに合わない手として、並びの始まりの札と置き先の札で何に当たったかを言うこと", () => {
+      // Q♣・J♥ の並びを列3 の Q♥ に置こうとする。丸ごと動かすと Q♣ が Q♥ に重なるので、数に当たる。
       const message = getTutorialMessage(solitaireTutorial, after, {
         entry: "home",
         violationSettled: true,
@@ -449,7 +450,9 @@ describe("solitaireTutorial", () => {
 
       expect(after.violated).toBe(true);
       expect(after.boardState.selectedSource).toEqual(column(1));
-      expect(message.headline).toBe("同じ色の札には置けません");
+      expect(message.headline).toBe(
+        "Q♣はQ♥の上に置けません\n数が1つ小さい札だけ置けます",
+      );
     });
   });
 
@@ -728,6 +731,38 @@ describe("solitaireTutorial", () => {
       expect(readViolation(run).detail).toBe("Q♣とJ♥の並びをK♥の上に置きます");
     });
 
+    test.each([
+      // 読みの手順で、Q♦ を列5 の K♦ に置こうとする。数は合うが色が同じ。
+      [
+        "色",
+        column(2),
+        column(4),
+        "Q♦はK♦の上に置けません\n色が違う札だけ置けます",
+      ],
+      // 読みの手順で、Q♦ を空いた列へ置こうとする。
+      [
+        "空いた列",
+        column(2),
+        column(5),
+        "Q♦は空いた列に置けません\nKか、Kから始まる並びだけ置けます",
+      ],
+      // 読みの手順で、K♥・Q♣・J♥ の列1 を♥の組札へ運ぼうとする。いちばん手前の J♥ は、組札の8の次の9♥でない。
+      [
+        "組札",
+        column(0),
+        { pile: "foundation", suit: "hearts" } as const,
+        "J♥は組札へ運べません\n♥の組札へは次に9♥を運びます",
+      ],
+    ] as const)(
+      "%sのルールに当たったときは、動かそうとした札と置き先を今の盤面の札で言うこと",
+      (_, source, destination, headline) => {
+        const after = tap(tap(reading, source), destination);
+
+        expect(after.violated).toBe(true);
+        expect(readViolation(after).headline).toBe(headline);
+      },
+    );
+
     describe("列のいちばん奥にあるKを空いた列へ動かそうとした場合", () => {
       test("選んだまま盤面を変えず、何に当たったかを言い、Kを組札へ運べるなら組札へ運ぶ直し方を言うこと", () => {
         // 読みの手順で、K♠ だけの列2 を空いた列へ動かそうとする。
@@ -738,7 +773,7 @@ describe("solitaireTutorial", () => {
         expect(after.boardState.state).toBe(selected.boardState.state);
         expect(after.boardState.selectedSource).toEqual(column(1));
         expect(readViolation(after)).toEqual({
-          headline: "列のいちばん奥にあるKは\n空いた列に置けません",
+          headline: "列のいちばん奥にあるK♠は\n空いた列に置けません",
           detail: "K♠を組札へ運びます",
         });
       });
@@ -753,7 +788,7 @@ describe("solitaireTutorial", () => {
 
         expect(after.boardState.state.waste).toEqual([]);
         expect(readViolation(after)).toEqual({
-          headline: "列のいちばん奥にあるKは\n空いた列に置けません",
+          headline: "列のいちばん奥にあるK♣は\n空いた列に置けません",
           detail: "選んだ札をもう一度タップして選択を外します",
         });
       });
@@ -780,7 +815,7 @@ describe("solitaireTutorial", () => {
         const after = tap(tap(handOff(), column(3)), column(0));
 
         expect(readViolation(after)).toEqual({
-          headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+          headline: "K♣はJ♥の上に置けません\n数が1つ小さい札だけ置けます",
           detail: "Q♥だけをK♠の上に置きます",
         });
       });
@@ -949,7 +984,7 @@ describe("solitaireTutorial", () => {
     // 列2 の K♠ を、列4 の Q♥ の上に置こうとする。
     const after = tap(tap(handOff(), column(1)), column(3));
 
-    test("数が合わないことを言うこと", () => {
+    test("数が合わないことを、動かそうとした札と置き先の札で言うこと", () => {
       const message = getTutorialMessage(solitaireTutorial, after, {
         entry: "home",
         violationSettled: true,
@@ -957,7 +992,7 @@ describe("solitaireTutorial", () => {
 
       expect(after.violated).toBe(true);
       expect(message.headline).toBe(
-        "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+        "K♠はQ♥の上に置けません\n数が1つ小さい札だけ置けます",
       );
     });
   });
