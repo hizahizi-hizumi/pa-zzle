@@ -87,13 +87,14 @@ export type SolitaireTutorialSituation = TutorialSituation<
 const card = createSolitaireCard;
 
 /**
- * 組札を途中まで積み上げた盤面。列の J・Q・K と山札の K♠ の9枚を組札へ運び切ると完成する。
+ * 組札を途中まで積み上げた盤面。列の J・Q・K と山札の K♦ の9枚を組札へ運び切ると完成する。
  * 札を全部配った盤面から始めると、解き終えるまでに100手を超えるので、本番と同じ52枚の盤面のまま、組札へ運び終えた札を除いて小さくする。
+ * どの列も、手順で動かす並びのすぐ奥に、その並びと続かない札を置き、選んだときに囲む並びと、手順で動かす札をそろえる。
  *
  * ```text
- * 組札: ♠J ♥10 ♦J ♣J   山札: K♠
+ * 組札: ♠J ♥10 ♦J ♣J   山札: K♦
  * 列1: K♥ Q♥ Q♠      （奥から手前へ）
- * 列2: K♦ Q♣ J♥
+ * 列2: K♠ Q♣ J♥
  * 列3: Q♦ K♣
  * 列4〜7: 空き
  * ```
@@ -101,14 +102,14 @@ const card = createSolitaireCard;
 const startState: SolitaireState = {
   columns: [
     [card("hearts", 13), card("hearts", 12), card("spades", 12)],
-    [card("diamonds", 13), card("clubs", 12), card("hearts", 11)],
+    [card("spades", 13), card("clubs", 12), card("hearts", 11)],
     [card("diamonds", 12), card("clubs", 13)],
     [],
     [],
     [],
     [],
   ],
-  stock: [card("spades", 13)],
+  stock: [card("diamonds", 13)],
   waste: [],
   foundations: { spades: 11, hearts: 10, diamonds: 11, clubs: 11 },
 };
@@ -141,8 +142,8 @@ function transfer(
  * - 重ねる: Q♥ を列3 の K♣ の上に置く。K♥ が列1 の手前に出る。
  * - 並び: 列2 の Q♣・J♥ の並びを、列1 の K♥ の上へまとめて動かす。
  * - 空いた列: 列3 の K♣・Q♥ の並びを空いた列へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
- * - 山札: 山札をめくって K♠ を出す。
- * - 読み: 印を付けずに、Q♦・J♥・K♠ のどれかを組札へ運ぶか、K♠ を空いた列に置く手を自分で選ばせる。
+ * - 山札: 山札をめくって K♦ を出す。
+ * - 読み: 印を付けずに、Q♦・J♥・K♠ のどれかを組札へ運ぶか、K♦ を空いた列に置く手を自分で選ばせる。
  * 手を離した後は、組札へ運べる札を運んでいけば、どの順でも完成する。
  */
 const steps: readonly SolitaireTutorialStep[] = [

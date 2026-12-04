@@ -309,9 +309,9 @@ describe("solitaireTutorial", () => {
     });
 
     test("動かせる札を選んで置くと、手を離すこと", () => {
-      const selected = tap(reading, { pile: "waste" });
+      const selected = tap(reading, column(0));
 
-      const after = tap(selected, { pile: "foundation", suit: "spades" });
+      const after = tap(selected, { pile: "foundation", suit: "hearts" });
 
       expect(after.stepIndex).toBe(solitaireTutorial.steps.length);
     });
@@ -356,10 +356,10 @@ describe("solitaireTutorial", () => {
 
   describe("手を離した後に、置けない置き先を押した場合", () => {
     const free = tap(
-      tap(progressThroughMarkedSteps(markedStepCount), { pile: "waste" }),
-      { pile: "foundation", suit: "spades" },
+      tap(progressThroughMarkedSteps(markedStepCount), column(0)),
+      { pile: "foundation", suit: "hearts" },
     );
-    // 列2 の K♦ を、列3 の Q♦ の上に置こうとする。
+    // 列2 の K♠ を、列3 の Q♦ の上に置こうとする。
     const after = tap(tap(free, column(1)), column(2));
 
     test("数が合わないことを言うこと", () => {
@@ -375,8 +375,8 @@ describe("solitaireTutorial", () => {
 
   describe("手を離した後に、手がかりの山を押し続けた場合", () => {
     const free = tap(
-      tap(progressThroughMarkedSteps(markedStepCount), { pile: "waste" }),
-      { pile: "foundation", suit: "spades" },
+      tap(progressThroughMarkedSteps(markedStepCount), column(0)),
+      { pile: "foundation", suit: "hearts" },
     );
 
     test("解き終えること", () => {
