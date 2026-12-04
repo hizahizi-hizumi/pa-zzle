@@ -38,7 +38,7 @@ export function ShuttleParkingResultScreen({
       score={result.score.total}
       metrics={[
         createElapsedTimeMetric(result),
-        createCountMetric("罠", result.trapCount, "回", "trap-count"),
+        createCountMetric("詰み", result.trapCount, "回", "trap-count"),
       ]}
       recordFeedback={recordFeedback}
       scoreBreakdown={[

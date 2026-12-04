@@ -3,10 +3,6 @@ import {
   assertShuttleParkingProblem,
   type ShuttleParkingProblem,
 } from "@/games/shuttle-parking/problem/problem";
-import {
-  createShuttleParkingClearability,
-  type ShuttleParkingClearability,
-} from "@/games/shuttle-parking/puzzle/clearability";
 import type {
   ShuttleParkingCarId,
   ShuttleParkingSide,
@@ -15,6 +11,7 @@ import {
   createShuttleParkingInitialState,
   exitShuttleParkingCar,
   isShuttleParkingCleared,
+  isShuttleParkingStuck,
   type ShuttleParkingBoardingEvent,
   type ShuttleParkingExitBlock,
   type ShuttleParkingState,
@@ -28,11 +25,11 @@ export type ShuttleParkingSession = GameSession<
   exitCount: number;
   blockedExitCount: number;
   /**
-   * 全員を送り出せる状態から、送り出せない状態へ移した出庫（罠）の数。待った・盤面を戻すで戻して、同じ盤面から同じ車を
-   * もう一度出したときは数え直さない（詰んだ原因を確かめ直す試行錯誤を、読みの失敗として重ねて数えない）。
+   * 詰んだ回数。車30〜40台の盤面では、全員を送り出せるかを全局面で判定できないので、出せる車が無くなった出庫を数える。
+   * 待った・盤面を戻すで戻して、同じ盤面から同じ車をもう一度出して詰んだときは数え直さない。
    */
   trapCount: number;
-  /** 数えた罠の、出す前の盤面と出した車の鍵。 */
+  /** 数えた詰みの、出す前の盤面と出した車の鍵。 */
   trapKeys: readonly string[];
   undoCount: number;
   restartCount: number;
@@ -66,21 +63,6 @@ export type ShuttleParkingSessionResult = {
   undoCount: number;
   restartCount: number;
 };
-
-const clearabilities = new WeakMap<
-  ShuttleParkingProblem,
-  ShuttleParkingClearability
->();
-
-function getClearability(
-  problem: ShuttleParkingProblem,
-): ShuttleParkingClearability {
-  const known = clearabilities.get(problem);
-  if (known) return known;
-  const created = createShuttleParkingClearability(problem);
-  clearabilities.set(problem, created);
-  return created;
-}
 
 function createTrapKey(
   { parkedCarIds, waitingCars, boardedCount }: ShuttleParkingState,
@@ -144,11 +126,9 @@ export function attemptShuttleParkingSessionExit(
       };
     }
     case "exited": {
-      const { canClear } = getClearability(session.problem);
       const trapKey = createTrapKey(session.puzzleState, carId);
       const enteredNewTrap =
-        canClear(session.puzzleState) &&
-        !canClear(exit.state) &&
+        isShuttleParkingStuck(session.problem, exit.state) &&
         !session.trapKeys.includes(trapKey);
       const cleared = isShuttleParkingCleared(session.problem, exit.state);
       return {
