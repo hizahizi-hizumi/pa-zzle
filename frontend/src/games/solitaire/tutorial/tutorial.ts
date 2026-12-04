@@ -439,7 +439,7 @@ function violate(
 /**
  * 印を付けた手順では、印の置き元を選び、印の置き先を押して置く手だけを受け付ける。選んだ置き元をもう一度押すと、本番と同じく選ぶのをやめる。
  * 伝えたルールに合わない置き先を押したときは、本番と同じく選んだまま返し、ルールに合わない手とする。
- * まだ伝えていないルールに合わない置き先と、伝えるルールに当たらない置けない置き先と、ほかの山は、盤面を変えずに受け流す。
+ * まだ伝えていないルールに合わない置き先と、ほかの山は、盤面を変えずに受け流す。
  */
 function performMarkedStep(
   step: SolitaireTutorialStep & { move: SolitaireMove },
@@ -659,27 +659,21 @@ function describeSolitaireTutorialViolation(
   { step }: SolitaireTutorialSituation,
   { lastPress }: SolitaireTutorialBoardState,
 ): TutorialMessage {
-  const rejection =
-    lastPress === null
-      ? null
-      : findRejection(
-          lastPress.stateBefore,
-          lastPress.sourceBefore,
-          lastPress.pile,
-        );
-  if (
-    lastPress === null ||
-    lastPress.sourceBefore === null ||
-    rejection === null
-  ) {
-    return { headline: "そこには置けません", detail: null };
+  const fallback = { headline: "そこには置けません", detail: null };
+  if (lastPress === null || lastPress.sourceBefore === null) {
+    return fallback;
+  }
+  const { stateBefore, sourceBefore, pile } = lastPress;
+  const rejection = findRejection(stateBefore, sourceBefore, pile);
+  if (rejection === null) {
+    return fallback;
   }
   return {
     headline:
       rejection.kind === "foundation"
         ? foundationRejectionHeadline
         : columnRejectionHeadlines[rejection.rejection],
-    detail: describeRepair(step, lastPress.stateBefore, lastPress.sourceBefore),
+    detail: describeRepair(step, stateBefore, sourceBefore),
   };
 }
 
