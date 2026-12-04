@@ -3,6 +3,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   within,
 } from "@testing-library/react";
@@ -12,6 +13,7 @@ import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitair
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
 import { readPlayRecords } from "@/features/records/storage";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
+import { useSolitairePlay } from "@/games/solitaire/play/use-solitaire-play";
 import { selectSolitaireProblemById } from "@/games/solitaire/problem-selection";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
@@ -132,9 +134,9 @@ function toPresses(move: SolitaireMove): SolitairePile[] {
 
 /**
  * 組札へ送る手、札をめくり出す列の移動、捨て札から列へ、山札を押す手、列を空ける移動、並びの途中からの移動、組札から戻す手の順に試し、
- * 同じ局面へは戻らずに解く。素朴な手で解けるレベル1 の配り方は、戻らずに1本道で解ける。
+ * 同じ局面へは戻らずに解く。素朴な手で解けるレベル1 の配り方は、戻らずに1本道で解ける。手ごとに押す山を返す。
  */
-function findSolution(start: SolitaireState): SolitairePile[] {
+function findSolution(start: SolitaireState): SolitairePile[][] {
   const seen = new Set<string>();
   const presses: SolitairePile[][] = [];
   function priority(state: SolitaireState, move: SolitaireMove): number {
@@ -164,7 +166,23 @@ function findSolution(start: SolitaireState): SolitairePile[] {
     });
   }
   search(start);
-  return presses.flat();
+  return presses;
+}
+
+/**
+ * レベル1 の問題のプレイを、プレイ画面と同じフックで押す山の順に進め、再読み込みで戻れるよう保存させる。
+ * 押すたびに描き直して状態の知らせを判定しないよう、まとめて押す。
+ */
+function advanceLevel1Play(presses: readonly SolitairePile[]): void {
+  const { result, unmount } = renderHook(() =>
+    useSolitairePlay("1", level1Problem, undefined, level1ProblemId),
+  );
+  act(() => {
+    for (const pile of presses) {
+      result.current.selectPile(pile);
+    }
+  });
+  unmount();
 }
 
 describe("SolitairePlayView", () => {
@@ -218,16 +236,17 @@ describe("SolitairePlayView", () => {
         level1Problem.problem.stock,
       ),
     );
-    /** 山札を押す手は1回、札を動かす手は置き元と置き先の2回押す。 */
-    const stockPressCount = solution.filter(
-      ({ pile }) => pile === "stock",
-    ).length;
-    const moveCount = stockPressCount + (solution.length - stockPressCount) / 2;
+    // プレイ画面で押すのは解き終える前の数手だけにし、それまでの手は同じプレイを進めて保存しておき、画面を開いて読み戻す。
+    // 画面で押すと、押すたびに盤面を描き直して状態の知らせを判定するので、1問を解き切るまで押すと時間がかかる。
+    const pressedMoveCount = 3;
+    const advancedPresses = solution.slice(0, -pressedMoveCount).flat();
+    const pressedPresses = solution.slice(-pressedMoveCount).flat();
     let router: PlayRouter;
 
     beforeEach(async () => {
+      advanceLevel1Play(advancedPresses);
       router = renderAt(`/puzzles/solitaire/play/${level1ProblemId}`);
-      selectPiles(solution);
+      selectPiles(pressedPresses);
       await screen.findByRole("region", { name: "プレイ結果" });
     });
 
@@ -253,7 +272,8 @@ describe("SolitairePlayView", () => {
           difficulty: "1",
           problemIdentity: level1Problem.identity,
           performance: {
-            moveCount,
+            // 画面を開く前に進めた手も、同じプレイの手として数える。
+            moveCount: solution.length,
             undoCount: 0,
             restartCount: 0,
             retractedMoveCount: 0,
