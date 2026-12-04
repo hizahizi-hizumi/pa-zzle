@@ -77,10 +77,14 @@ export type SolitaireTutorialPress = {
   sourceBefore: SolitaireSource | null;
 };
 
+/**
+ * - `mostFoundationCardCount`: これまでに組札に積んだ札の数のうち、いちばん多かった数。組札から戻しても減らさない。
+ */
 export type SolitaireTutorialBoardState = {
   state: SolitaireState;
   selectedSource: SolitaireSource | null;
   lastPress: SolitaireTutorialPress | null;
+  mostFoundationCardCount: number;
 };
 
 export type SolitaireTutorialSituation = TutorialSituation<
@@ -248,12 +252,26 @@ const steps: readonly SolitaireTutorialStep[] = [
   },
 ];
 
-/** 組札へ運び終えていない札の数。手を離した後に運ぶ札と合わせて、入口から完成までの段にする。 */
-const startCardCountToCarry =
-  SOLITAIRE_CARD_COUNT - countSolitaireFoundationCards(startState.foundations);
+const startFoundationCardCount = countSolitaireFoundationCards(
+  startState.foundations,
+);
 
+/** 札を組札へ運ばずに終える、印のある手順か。進み具合は、この手順を終えたときと、札を組札へ運んだときに1つずつ進む。 */
+function isStepWithoutCarry(step: SolitaireTutorialStep): boolean {
+  return (
+    step.move !== null &&
+    !(
+      step.move.kind === "transfer" &&
+      step.move.destination.pile === "foundation"
+    )
+  );
+}
+
+/** 入口から完成までの段。札を組札へ運ばずに終える手順と、組札へ運ぶ札の数を合わせる。 */
 export const SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT =
-  steps.length + startCardCountToCarry;
+  steps.filter(isStepWithoutCarry).length +
+  SOLITAIRE_CARD_COUNT -
+  startFoundationCardCount;
 
 /** 組札から戻す手は、レベル1を進めるのに要らないので伝えず、遊び方に任せる。 */
 function isReturnFromFoundation(move: SolitaireMove): boolean {
@@ -364,6 +382,10 @@ function press(
       : board.state;
   return {
     state,
+    mostFoundationCardCount: Math.max(
+      board.mostFoundationCardCount,
+      countSolitaireFoundationCards(state.foundations),
+    ),
     selectedSource: getSolitaireSelectedSourceAfterPress(
       board.selectedSource,
       selection,
@@ -581,15 +603,21 @@ export function describeSolitaireTutorialOffStep(
     : step.offStepMessage;
 }
 
-/** 手順と、組札へ運んだ札の数で進む。組札から戻すと、そのぶん戻る。 */
+/**
+ * 札を組札へ運ばずに終えた手順と、組札へ運んだ札の数で進む。1手で進むのは1つまでにする。
+ * 札を組札へ運んで終える手順は、運んだ札で進む。組札から戻しても下げず、戻した札をもう一度運んでも進めない。
+ */
 export function getSolitaireTutorialProgressRatio(
   stepIndex: number,
-  { state }: SolitaireTutorialBoardState,
+  { mostFoundationCardCount }: SolitaireTutorialBoardState,
 ): number {
-  const carried =
-    countSolitaireFoundationCards(state.foundations) -
-    countSolitaireFoundationCards(startState.foundations);
-  return (stepIndex + carried) / SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT;
+  const finishedSteps = steps.slice(0, stepIndex).filter(isStepWithoutCarry);
+  return (
+    (finishedSteps.length +
+      mostFoundationCardCount -
+      startFoundationCardCount) /
+    SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT
+  );
 }
 
 /**
@@ -741,11 +769,20 @@ export function findSolitaireTutorialHintMark({
 }
 
 function startSolitaireTutorial(): SolitaireTutorialBoardState {
-  return { state: startState, selectedSource: null, lastPress: null };
+  return {
+    state: startState,
+    selectedSource: null,
+    lastPress: null,
+    mostFoundationCardCount: startFoundationCardCount,
+  };
 }
 
 function getSolitaireTutorialGoal(): SolitaireTutorialBoardState {
-  return { ...startSolitaireTutorial(), state: goalState };
+  return {
+    ...startSolitaireTutorial(),
+    state: goalState,
+    mostFoundationCardCount: SOLITAIRE_CARD_COUNT,
+  };
 }
 
 export const solitaireTutorial: Tutorial<
