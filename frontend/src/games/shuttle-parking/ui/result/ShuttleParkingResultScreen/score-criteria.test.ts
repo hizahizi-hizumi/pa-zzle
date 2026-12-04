@@ -2,9 +2,9 @@ import type { ShuttleParkingResult } from "@/games/shuttle-parking/play/use-shut
 import { getShuttleParkingScoreCriteria } from "@/games/shuttle-parking/ui/result/ShuttleParkingResultScreen/score-criteria";
 
 describe("getShuttleParkingScoreCriteria", () => {
-  // 車12台・乗客31人・罠の結果が6人先に出る問題。基準時間は 5秒 + 24秒 + 15.5秒 + 12秒 = 56.5秒を切り上げて57秒。
+  // 車12台・乗客31人・罠の結果が6人先に出る問題。基準時間は 30秒 + 60秒 + 31秒 + 12秒 = 133秒。
   const result: ShuttleParkingResult = {
-    elapsedMs: 60_000,
+    elapsedMs: 136_000,
     exitCount: 13,
     blockedExitCount: 0,
     trapCount: 1,
@@ -12,16 +12,16 @@ describe("getShuttleParkingScoreCriteria", () => {
     undoCount: 1,
     restartCount: 0,
     speedReference: { carCount: 12, passengerCount: 31, trapWeight: 6 },
-    speedRule: { fullScoreMs: 57_000, zeroScoreMs: 114_000 },
+    speedRule: { fullScoreMs: 133_000, zeroScoreMs: 266_000 },
     timeDeltaMs: 3_000,
-    score: { total: 78, breakdown: { accuracy: 40, speed: 38 } },
+    score: { total: 87, breakdown: { accuracy: 48, speed: 39 } },
   };
 
   test("正確さの基準に、罠（全員を送り出せなくなる車）を出した回数の減点を示すこと", () => {
     const [accuracy] = getShuttleParkingScoreCriteria(result);
 
     expect(accuracy?.description).toBe(
-      "60点から、罠（全員を送り出せなくなる車）を出した1回につき20点を減らす。",
+      "60点から、罠（全員を送り出せなくなる車）を出した1回につき12点を減らす。",
     );
   });
 
@@ -29,7 +29,7 @@ describe("getShuttleParkingScoreCriteria", () => {
     const [, speed] = getShuttleParkingScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面把握5秒 + 車12台 × 2秒 + 乗客31人 × 0.5秒 + 先読み6人 × 2秒。",
+      "基準時間は盤面把握30秒 + 車12台 × 5秒 + 乗客31人 × 1秒 + 先読み6人 × 2秒。",
     );
     expect(speed?.description).toContain("合計は秒に切り上げる。");
   });

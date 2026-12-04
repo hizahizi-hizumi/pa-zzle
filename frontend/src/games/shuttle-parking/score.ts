@@ -9,7 +9,7 @@ import {
   sumPlayScore,
 } from "@/games/score";
 
-export const SHUTTLE_PARKING_SCORE_MODEL_VERSION = "5";
+export const SHUTTLE_PARKING_SCORE_MODEL_VERSION = "6";
 
 export const SHUTTLE_PARKING_SCORE_MAXIMUMS = {
   accuracy: 60,
@@ -17,10 +17,11 @@ export const SHUTTLE_PARKING_SCORE_MAXIMUMS = {
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
 /**
- * 罠に入った出庫1回ごとの減点。罠の結果が何人先に出るかによらず同じ。1回入ると最高でも80点（`good`）になり、
- * `great`・`perfect` は罠に入らずに読み切ったプレイだけに残る。
+ * 罠に入った出庫1回ごとの減点。罠の結果が何人先に出るかによらず同じ。1回入ると最高でも88点（`good`）になり、
+ * `great`・`perfect` は罠に入らずに読み切ったプレイだけに残る。押した瞬間に詰む手は出させないので、罠はどれも
+ * 先を読み違えた手で、2〜3塊先まで読む人が1問で入る1〜2回では正確さの半分以上が残る。
  */
-export const SHUTTLE_PARKING_TRAP_PENALTY = 20;
+export const SHUTTLE_PARKING_TRAP_PENALTY = 12;
 
 /**
  * 基準時間は、初めて見た問題を考えて一発で解く人に合わせる（車25〜29台・列81〜101人で4分1秒〜4分36秒）。
@@ -34,7 +35,7 @@ export const SHUTTLE_PARKING_SPEED_PER_CAR_MS = 5_000;
 export const SHUTTLE_PARKING_SPEED_PER_PASSENGER_MS = 1_000;
 /** 罠を避けるために先まで読む1人あたりの時間。レベルを決める罠の重さ（何人先に結果が出るか）に掛ける。 */
 export const SHUTTLE_PARKING_SPEED_PER_TRAP_WEIGHT_MS = 2_000;
-/** 読む人数の項に数える重さの上限。最も重い問題でも、この項が基準時間の半分を超えないようにする（車12台・列24人で49%）。 */
+/** 読む人数の項に数える重さの上限。最も重い問題でも、この項が基準時間の半分を超えないようにする（車12台・列24人で26%）。 */
 export const SHUTTLE_PARKING_SPEED_TRAP_WEIGHT_LIMIT = 20;
 /** 速さが0点になる時間の、基準時間に対する倍率。 */
 export const SHUTTLE_PARKING_SPEED_ZERO_SCORE_RATIO = 2;
@@ -73,7 +74,7 @@ export function calculateShuttleParkingSpeedFullScoreMs({
     Math.max(0, passengerCount) * SHUTTLE_PARKING_SPEED_PER_PASSENGER_MS +
     countShuttleParkingSpeedTrapWeight(trapWeight) *
       SHUTTLE_PARKING_SPEED_PER_TRAP_WEIGHT_MS;
-  // 結果は秒の単位で見せるので、基準時間も秒に切り上げる（0.5秒の端数で「基準差 -00:00」と出さない）。
+  // 結果は秒の単位で見せるので、基準時間も秒に切り上げる（端数で「基準差 -00:00」と出さない）。
   return Math.ceil(totalMs / 1_000) * 1_000;
 }
 
