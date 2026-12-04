@@ -235,7 +235,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "空いた列にはKか\nKから始まる並びを置けます",
-      detail: "列のいちばん奥にあるKは空いた列に置けません",
+      detail: "列のいちばん奥にあるKは\n空いた列に置いてあるのと同じです",
     },
     destinationMessage: null,
     offStepMessage: {
