@@ -606,7 +606,7 @@ describe("solitaireTutorial", () => {
         });
       });
 
-      test("選んだ札をどこにも置けず、捨て札が空なら、選ぶのをやめる直し方を言うこと", () => {
+      test("選んだ札をどこにも置けず、捨て札が空なら、選択を外す直し方を言うこと", () => {
         // K♠ を組札へ運んで手を離し、K♣・Q♥ の列4 を空いた列へ動かそうとする。
         const free = tap(tap(reading, column(1)), {
           pile: "foundation",
@@ -617,7 +617,7 @@ describe("solitaireTutorial", () => {
         expect(after.boardState.state.waste).toEqual([]);
         expect(readViolation(after)).toEqual({
           headline: "列のいちばん奥にあるKは\n空いた列に置けません",
-          detail: "選んだ札をもう一度タップして選択をやめます",
+          detail: "選んだ札をもう一度タップして選択を外します",
         });
       });
     });
@@ -633,27 +633,41 @@ describe("solitaireTutorial", () => {
       expect(readViolation(ontoJack).detail).toBe("K♦を空いた列に置きます");
     });
 
-    test("組札へ運べず列の札に重ねられるときは、重ねる札を言うこと", () => {
-      // 読みの手順で、K♣・Q♥ の列4 を列3 の Q♦ に置こうとする。
-      const after = tap(tap(reading, column(3)), column(2));
+    describe("選んだ並びの一部だけを動かす手を直し方に言う場合", () => {
+      test("列の札に重ねるときは、動かす札に「だけ」を付けて、重ねる札を言うこと", () => {
+        // 読みの手順で、K♣・Q♥ の列4 を列3 の Q♦ に置こうとする。Q♥ だけなら K♠ に重ねられる。
+        const after = tap(tap(reading, column(3)), column(2));
 
-      expect(readViolation(after)).toEqual({
-        headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
-        detail: "Q♥をK♠の上に置きます",
+        expect(readViolation(after)).toEqual({
+          headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+          detail: "Q♥だけをK♠の上に置きます",
+        });
+      });
+
+      test("組札へ運ぶときは、いちばん手前の札に「だけ」を付けること", () => {
+        // 読みの手順で、K♥・Q♣・J♥ の列1 を空いた列へ動かそうとする。J♥ だけなら組札へ運べる。
+        const after = tap(tap(reading, column(0)), column(5));
+
+        expect(readViolation(after).detail).toBe("J♥だけを組札へ運びます");
       });
     });
 
-    test("直し方で動かす札は、1枚なら札を、2枚なら2枚を、3枚以上なら並びのいちばん奥と手前の札を言うこと", () => {
-      const names = [1, 2, 3].map((count) =>
-        nameMovedCards(
-          [card("clubs", 13), card("hearts", 12), card("spades", 11)].slice(
-            0,
-            count,
-          ),
-        ),
+    test("直し方で動かす札は、1枚なら札を、2枚なら2枚を、3枚以上なら並びのいちばん奥と手前の札を言い、選んだ札の一部なら「だけ」を付けること", () => {
+      const cards = [card("clubs", 13), card("hearts", 12), card("spades", 11)];
+
+      const whole = [1, 2, 3].map((count) =>
+        nameMovedCards(cards.slice(0, count), count),
+      );
+      const part = [1, 2, 3].map((count) =>
+        nameMovedCards(cards.slice(0, count), 4),
       );
 
-      expect(names).toEqual(["K♣", "K♣とQ♥の並び", "K♣からJ♠までの並び"]);
+      expect(whole).toEqual(["K♣", "K♣とQ♥の並び", "K♣からJ♠までの並び"]);
+      expect(part).toEqual([
+        "K♣だけ",
+        "K♣とQ♥の並びだけ",
+        "K♣からJ♠までの並びだけ",
+      ]);
     });
   });
 

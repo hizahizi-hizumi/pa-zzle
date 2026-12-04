@@ -25,6 +25,7 @@ import {
 } from "@/games/solitaire/puzzle/rules";
 import {
   countSolitaireFoundationCards,
+  findSolitaireRunStart,
   isSolitaireCleared,
   SOLITAIRE_COLUMN_COUNT,
   type SolitaireState,
@@ -251,7 +252,7 @@ const steps: readonly SolitaireTutorialStep[] = [
     },
     destinationMessage: null,
     offStepMessage: {
-      headline: "列に動かせる札があります\n組札へ運ぶか列に置きます",
+      headline: "列にある動かせる札を\n組札へ運ぶか列に置きます",
       detail: null,
     },
     destinationOffStepMessage: null,
@@ -575,18 +576,37 @@ function nameCard(card: SolitaireCard): string {
   return `${rankLetters[rank] ?? String(rank)}${suitSymbols[getSolitaireCardSuit(card)]}`;
 }
 
-/** 動かす札の呼び方。1枚は札、2枚は「Q♣とJ♥の並び」、3枚以上は「K♣からJ♠までの並び」。 */
-function nameMovedCards(cards: readonly SolitaireCard[]): string {
+/**
+ * 動かす札の呼び方。1枚は札、2枚は「Q♣とJ♥の並び」、3枚以上は「K♣からJ♠までの並び」。
+ * 選んだ札（`selectedCount` 枚）の一部だけを動かすときは「だけ」を付け、選んだ並びのまま動かそうとしないようにする。
+ */
+function nameMovedCards(
+  cards: readonly SolitaireCard[],
+  selectedCount: number,
+): string {
   const first = nameCard(cards[0]!);
   const last = nameCard(cards.at(-1)!);
+  const only = cards.length < selectedCount ? "だけ" : "";
   switch (cards.length) {
     case 1:
-      return first;
+      return `${first}${only}`;
     case 2:
-      return `${first}と${last}の並び`;
+      return `${first}と${last}の並び${only}`;
     default:
-      return `${first}から${last}までの並び`;
+      return `${first}から${last}までの並び${only}`;
   }
+}
+
+/** 置き元を押して選ぶ札の枚数。列は動かせる並び全体、捨て札と組札はいちばん上の1枚。 */
+function countSelectedCards(
+  state: SolitaireState,
+  source: SolitaireSource,
+): number {
+  if (source.pile !== "column") {
+    return 1;
+  }
+  const cards = state.columns[source.columnIndex] ?? [];
+  return cards.length - findSolitaireRunStart(cards);
 }
 
 function listMovedCards(
@@ -642,9 +662,12 @@ function describeRepair(
 ): string {
   const move = findRepairMove(step, state, source);
   if (move === null) {
-    return "選んだ札をもう一度タップして選択をやめます";
+    return "選んだ札をもう一度タップして選択を外します";
   }
-  const moved = nameMovedCards(listMovedCards(state, move));
+  const moved = nameMovedCards(
+    listMovedCards(state, move),
+    countSelectedCards(state, source),
+  );
   if (move.destination.pile === "foundation") {
     return `${moved}を組札へ運びます`;
   }
