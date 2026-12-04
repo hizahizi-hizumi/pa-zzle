@@ -461,6 +461,53 @@ describe("solitaireTutorial", () => {
       expect(unearned).toEqual([]);
     });
 
+    test("印の手を打つ途中（置き元を選んだ盤面）は、札を動かさず、ルールに合わない手にならず、手順で動かす札だけを選んで囲むこと", () => {
+      // 選んで囲む札は、列なら動かせる並び全体、捨て札ならいちばん上の1枚。手順で動かす札より多く囲むと、
+      // まだ伝えていない「並びをまとめて動かす」や「並びの一部だけを動かす」を見せてしまう。
+      const midway = solitaireTutorial.steps.flatMap((step, index) => {
+        const move = step.move;
+        if (move?.kind !== "transfer") {
+          return [];
+        }
+        const before = states[index]!;
+        const selected = tapMark(before);
+        const { source } = move;
+        const cards =
+          source.pile === "column"
+            ? before.boardState.state.columns[source.columnIndex]!
+            : before.boardState.state.waste;
+        return [
+          {
+            stepIndex: selected.stepIndex - index,
+            sameCards: selected.boardState.state === before.boardState.state,
+            violated: selected.violated,
+            selectedSource: selected.boardState.selectedSource,
+            selectedCount:
+              source.pile === "column"
+                ? cards.length - findSolitaireRunStart(cards)
+                : 1,
+          },
+        ];
+      });
+
+      expect(midway.length).toBeGreaterThan(0);
+      expect(midway).toEqual(
+        solitaireTutorial.steps.flatMap((step) =>
+          step.move?.kind === "transfer"
+            ? [
+                {
+                  stepIndex: 0,
+                  sameCards: true,
+                  violated: false,
+                  selectedSource: step.move.source,
+                  selectedCount: step.move.cardCount,
+                },
+              ]
+            : [],
+        ),
+      );
+    });
+
     test("手を引く間と読みの手順の盤面には、並びのいちばん手前の札だけを組札へ運ぶ手が無いこと", () => {
       // 手を離すときに伝える操作なので、それより前には打てる盤面を作らない。
       const early = states.flatMap((progress) => {
