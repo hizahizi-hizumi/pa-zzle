@@ -24,7 +24,7 @@ export function getShuttleParkingScoreCriteria(
       "accuracy",
       describePenaltyScoreCriterion(SHUTTLE_PARKING_SCORE_MAXIMUMS.accuracy, [
         {
-          subject: "全員を送り出せなくなる車を出した",
+          subject: "罠（全員を送り出せなくなる車）を出した",
           unit: "回",
           points: SHUTTLE_PARKING_TRAP_PENALTY,
         },

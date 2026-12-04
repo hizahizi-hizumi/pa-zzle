@@ -16,11 +16,11 @@ describe("getShuttleParkingScoreCriteria", () => {
     score: { total: 78, breakdown: { accuracy: 40, speed: 38 } },
   };
 
-  test("正確さの基準に、全員を送り出せなくなる車を出した回数の減点を示すこと", () => {
+  test("正確さの基準に、罠（全員を送り出せなくなる車）を出した回数の減点を示すこと", () => {
     const [accuracy] = getShuttleParkingScoreCriteria(result);
 
     expect(accuracy?.description).toBe(
-      "60点から、全員を送り出せなくなる車を出した1回につき20点を減らす。",
+      "60点から、罠（全員を送り出せなくなる車）を出した1回につき20点を減らす。",
     );
   });
 
