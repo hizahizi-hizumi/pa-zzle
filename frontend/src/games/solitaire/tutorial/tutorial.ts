@@ -216,11 +216,14 @@ const steps: readonly SolitaireTutorialStep[] = [
   },
   {
     message: {
-      headline: "空になった山札をタップすると\n捨て札が山札に戻ります",
+      headline: "空の山札をタップすると\n右隣の捨て札が山札に戻ります",
       detail: null,
     },
     destinationMessage: null,
-    offStepMessage: { headline: "左上の山札をタップします", detail: null },
+    offStepMessage: {
+      headline: "左上の山札をタップして\n捨て札を山札に戻します",
+      detail: null,
+    },
     destinationOffStepMessage: null,
     introducedRuleId: "recycle",
     move: { kind: "recycle" },
@@ -231,7 +234,10 @@ const steps: readonly SolitaireTutorialStep[] = [
       detail: null,
     },
     destinationMessage: null,
-    offStepMessage: { headline: "左上の山札をタップします", detail: null },
+    offStepMessage: {
+      headline: "左上の山札をタップして\n1枚めくります",
+      detail: null,
+    },
     destinationOffStepMessage: null,
     introducedRuleId: "stock",
     move: { kind: "draw" },
@@ -545,8 +551,8 @@ const columnRejectionMessages = {
     detail: null,
   },
   "bottom-king": {
-    headline: "Kから始まる列を丸ごと動かしても\n盤面は変わりません",
-    detail: "ほかの列か捨て札の札を動かします",
+    headline: "Kから始まる列は\n空いた列へ丸ごと動かしても何も変わりません",
+    detail: "ほかの列か捨て札から札を動かします",
   },
   "same-color": {
     headline: "同じ色の札には置けません",
@@ -807,7 +813,7 @@ export const solitaireTutorial: Tutorial<
     },
     { id: "king", label: "空いた列にはKかKから始まる並びを置けます" },
     { id: "stock", label: "山札をタップすると1枚めくれます" },
-    { id: "recycle", label: "空になった山札をタップすると捨て札が戻ります" },
+    { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
   ],
   steps,
   freePlay: {
