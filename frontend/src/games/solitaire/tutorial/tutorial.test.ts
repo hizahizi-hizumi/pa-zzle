@@ -1,4 +1,5 @@
 import {
+  createSolitaireCard as card,
   getSolitaireCardRank,
   getSolitaireCardSuit,
   SOLITAIRE_CARD_COUNT,
@@ -43,6 +44,7 @@ const {
   goalState,
   countShortestMovesToClear,
   isReturnFromFoundation,
+  nameMovedCards,
 } = _private;
 
 type Progress = TutorialProgress<
@@ -555,24 +557,101 @@ describe("solitaireTutorial", () => {
     });
   });
 
-  describe("読みの手順で、Kから始まる列を丸ごと空いた列へ動かそうとした場合", () => {
-    const reading = progressThroughMarkedSteps(markedStepCount);
-    // 列2 は K♠ だけになっている。
-    const selected = tap(reading, column(1));
-    const after = tap(selected, column(5));
+  describe("空いた列のルールを伝える手順", () => {
+    test("列のいちばん奥にあるKは空いた列に置けないことを、補足で言うこと", () => {
+      const kingStep = solitaireTutorial.steps.find(
+        (step) => step.introducedRuleId === "king",
+      )!;
 
-    test("選んだまま盤面を変えず、動かしても盤面が変わらないことと、ほかに動かす札を言うこと", () => {
-      const message = getTutorialMessage(solitaireTutorial, after, {
+      expect(kingStep.message.detail).toBe(
+        "列のいちばん奥にあるKは空いた列に置けません",
+      );
+    });
+  });
+
+  describe("置けない置き先を押した場合", () => {
+    function readViolation(progress: Progress) {
+      return getTutorialMessage(solitaireTutorial, progress, {
         entry: "home",
         violationSettled: true,
       });
+    }
 
-      expect(after.boardState.state).toBe(selected.boardState.state);
-      expect(after.boardState.selectedSource).toEqual(column(1));
-      expect(message).toEqual({
-        headline: "Kから始まる列は\n空いた列へ丸ごと動かしても何も変わりません",
-        detail: "ほかの列か捨て札から札を動かします",
+    const reading = progressThroughMarkedSteps(markedStepCount);
+
+    test("手を引く手順では、印の置き先へ置く直し方を言うこと", () => {
+      // 列に重ねる手順で、Q♥ を列2 の J♥ に置こうとする。
+      const stack = tap(tapMark(progressThroughMarkedSteps(1)), column(1));
+      // 並びの手順で、Q♣・J♥ を列3 の Q♥ に置こうとする。
+      const run = tap(tapMark(progressThroughMarkedSteps(2)), column(2));
+
+      expect(readViolation(stack).detail).toBe("Q♥をK♣の上に置きます");
+      expect(readViolation(run).detail).toBe("Q♣とJ♥の並びをK♥の上に置きます");
+    });
+
+    describe("列のいちばん奥にあるKを空いた列へ動かそうとした場合", () => {
+      test("選んだまま盤面を変えず、何に当たったかを言い、Kを組札へ運べるなら組札へ運ぶ直し方を言うこと", () => {
+        // 読みの手順で、K♠ だけの列2 を空いた列へ動かそうとする。
+        const selected = tap(reading, column(1));
+        const after = tap(selected, column(5));
+
+        expect(after.violated).toBe(true);
+        expect(after.boardState.state).toBe(selected.boardState.state);
+        expect(after.boardState.selectedSource).toEqual(column(1));
+        expect(readViolation(after)).toEqual({
+          headline: "列のいちばん奥にあるKは\n空いた列に置けません",
+          detail: "K♠を組札へ運びます",
+        });
       });
+
+      test("選んだ札をどこにも置けず、捨て札が空なら、選ぶのをやめる直し方を言うこと", () => {
+        // K♠ を組札へ運んで手を離し、K♣・Q♥ の列4 を空いた列へ動かそうとする。
+        const free = tap(tap(reading, column(1)), {
+          pile: "foundation",
+          suit: "spades",
+        });
+        const after = tap(tap(free, column(3)), column(5));
+
+        expect(after.boardState.state.waste).toEqual([]);
+        expect(readViolation(after)).toEqual({
+          headline: "列のいちばん奥にあるKは\n空いた列に置けません",
+          detail: "選んだ札をもう一度タップして選択をやめます",
+        });
+      });
+    });
+
+    test("Kを選んで列の札に重ねようとしたときは、Kを置ける組札か空いた列を言うこと", () => {
+      // 手を離した後に、K♠ を列4 の Q♥ に置こうとする。
+      const ontoQueen = tap(tap(handOff(), column(1)), column(3));
+      // 読みの手順で山札を2回めくり、捨て札の K♦ を列1 の J♥ に置こうとする。
+      const drawn = tap(tap(reading, { pile: "stock" }), { pile: "stock" });
+      const ontoJack = tap(tap(drawn, { pile: "waste" }), column(0));
+
+      expect(readViolation(ontoQueen).detail).toBe("K♠を組札へ運びます");
+      expect(readViolation(ontoJack).detail).toBe("K♦を空いた列に置きます");
+    });
+
+    test("組札へ運べず列の札に重ねられるときは、重ねる札を言うこと", () => {
+      // 読みの手順で、K♣・Q♥ の列4 を列3 の Q♦ に置こうとする。
+      const after = tap(tap(reading, column(3)), column(2));
+
+      expect(readViolation(after)).toEqual({
+        headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+        detail: "Q♥をK♠の上に置きます",
+      });
+    });
+
+    test("直し方で動かす札は、1枚なら札を、2枚なら2枚を、3枚以上なら並びのいちばん奥と手前の札を言うこと", () => {
+      const names = [1, 2, 3].map((count) =>
+        nameMovedCards(
+          [card("clubs", 13), card("hearts", 12), card("spades", 11)].slice(
+            0,
+            count,
+          ),
+        ),
+      );
+
+      expect(names).toEqual(["K♣", "K♣とQ♥の並び", "K♣からJ♠までの並び"]);
     });
   });
 

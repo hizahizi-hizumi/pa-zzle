@@ -1,8 +1,10 @@
 import {
   createSolitaireCard,
+  getSolitaireCardRank,
   getSolitaireCardSuit,
   SOLITAIRE_CARD_COUNT,
   type SolitaireCard,
+  type SolitaireSuit,
 } from "@/games/solitaire/puzzle/card";
 import {
   getSolitaireSelectedSourceAfterPress,
@@ -203,7 +205,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "空いた列にはKか\nKから始まる並びを置けます",
-      detail: null,
+      detail: "列のいちばん奥にあるKは空いた列に置けません",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -328,17 +330,14 @@ export function listSolitaireTutorialMoveRules(
 }
 
 /**
- * 置けない山を押したわけに当たるルール。K から始まる列を丸ごと空いた列へ動かしても盤面は変わらないだけで、伝えるルールには当たらない。
+ * 置けない山を押したわけに当たるルール。列のいちばん奥にある K を空いた列へ動かせないことは、空いた列のルールと一緒に伝える。
  */
 const columnRejectionRules = {
   "not-king": "king",
-  "bottom-king": null,
+  "bottom-king": "king",
   "same-color": "stack",
   rank: "stack",
-} as const satisfies Record<
-  SolitaireColumnRejection,
-  SolitaireTutorialRuleId | null
->;
+} as const satisfies Record<SolitaireColumnRejection, SolitaireTutorialRuleId>;
 
 type SolitaireTutorialRejection =
   | { kind: "foundation" }
@@ -371,7 +370,7 @@ function findRejection(
 
 function getRejectionRule(
   rejection: SolitaireTutorialRejection,
-): SolitaireTutorialRuleId | null {
+): SolitaireTutorialRuleId {
   return rejection.kind === "foundation"
     ? "foundation"
     : columnRejectionRules[rejection.rejection];
@@ -545,33 +544,119 @@ function performSolitaireTutorialAction(
       );
 }
 
-const columnRejectionMessages = {
-  "not-king": {
-    headline: "空いた列にはKか\nKから始まる並びしか置けません",
-    detail: null,
-  },
-  "bottom-king": {
-    headline: "Kから始まる列は\n空いた列へ丸ごと動かしても何も変わりません",
-    detail: "ほかの列か捨て札から札を動かします",
-  },
-  "same-color": {
-    headline: "同じ色の札には置けません",
-    detail: "色が違う札の上に置きます",
-  },
-  rank: {
-    headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
-    detail: "選んだ札より数が1つ大きく色が違う札の上に置きます",
-  },
-} as const satisfies Record<SolitaireColumnRejection, TutorialMessage>;
+/** 置けない置き先を押したときの一言の見出し。何に当たったかを言う。直し方は、そのときの盤面で補足に言う。 */
+const columnRejectionHeadlines = {
+  "not-king": "空いた列にはKか\nKから始まる並びしか置けません",
+  "bottom-king": "列のいちばん奥にあるKは\n空いた列に置けません",
+  "same-color": "同じ色の札には置けません",
+  rank: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+} as const satisfies Record<SolitaireColumnRejection, string>;
 
-const foundationRejectionMessage: TutorialMessage = {
-  headline: "組札へは同じマークの札を\n数の順にしか運べません",
-  detail: "組札のいちばん上の札より数が1つ大きい札を運びます",
+const foundationRejectionHeadline =
+  "組札へは同じマークの札を\n数の順にしか運べません";
+
+const suitSymbols = {
+  spades: "♠",
+  hearts: "♥",
+  diamonds: "♦",
+  clubs: "♣",
+} as const satisfies Record<SolitaireSuit, string>;
+
+const rankLetters: Readonly<Record<number, string>> = {
+  1: "A",
+  11: "J",
+  12: "Q",
+  13: "K",
 };
+
+/** 一言で札を呼ぶ書き方（`Q♠`・`10♥`）。札の隅と同じく、数を先に書く。 */
+function nameCard(card: SolitaireCard): string {
+  const rank = getSolitaireCardRank(card);
+  return `${rankLetters[rank] ?? String(rank)}${suitSymbols[getSolitaireCardSuit(card)]}`;
+}
+
+/** 動かす札の呼び方。1枚は札、2枚は「Q♣とJ♥の並び」、3枚以上は「K♣からJ♠までの並び」。 */
+function nameMovedCards(cards: readonly SolitaireCard[]): string {
+  const first = nameCard(cards[0]!);
+  const last = nameCard(cards.at(-1)!);
+  switch (cards.length) {
+    case 1:
+      return first;
+    case 2:
+      return `${first}と${last}の並び`;
+    default:
+      return `${first}から${last}までの並び`;
+  }
+}
+
+function listMovedCards(
+  state: SolitaireState,
+  move: SolitaireTransfer,
+): SolitaireCard[] {
+  switch (move.source.pile) {
+    case "column":
+      return (state.columns[move.source.columnIndex] ?? []).slice(
+        -move.cardCount,
+      );
+    case "waste":
+    case "foundation":
+      return [getMovedCard(state, move)];
+  }
+}
+
+/**
+ * 選んでいる置き元から打てる、直し方として言う手。手を引いている手順の置き元なら、その手順の手にする。
+ * ほかは、組札へ運ぶ手、列の札に重ねる手、空いた列に置く手の順に探す。どこにも置けなければ `null`。
+ */
+function findRepairMove(
+  step: SolitaireTutorialStep | null,
+  state: SolitaireState,
+  source: SolitaireSource,
+): SolitaireTransfer | null {
+  if (
+    step?.move?.kind === "transfer" &&
+    isSameSolitairePile(step.move.source, source)
+  ) {
+    return step.move;
+  }
+  const moves = listSolitaireMoves(state).filter(
+    (move): move is SolitaireTransfer =>
+      move.kind === "transfer" && isSameSolitairePile(move.source, source),
+  );
+  const isOntoCard = (move: SolitaireTransfer) =>
+    move.destination.pile === "column" &&
+    (state.columns[move.destination.columnIndex]?.length ?? 0) > 0;
+  return (
+    moves.find((move) => move.destination.pile === "foundation") ??
+    moves.find(isOntoCard) ??
+    moves.find((move) => move.destination.pile === "column") ??
+    null
+  );
+}
+
+/** 置けない置き先を押した後に、選んでいる札とその盤面で打てる直し方。 */
+function describeRepair(
+  step: SolitaireTutorialStep | null,
+  state: SolitaireState,
+  source: SolitaireSource,
+): string {
+  const move = findRepairMove(step, state, source);
+  if (move === null) {
+    return "選んだ札をもう一度タップして選択をやめます";
+  }
+  const moved = nameMovedCards(listMovedCards(state, move));
+  if (move.destination.pile === "foundation") {
+    return `${moved}を組札へ運びます`;
+  }
+  const base = state.columns[move.destination.columnIndex]?.at(-1);
+  return base === undefined
+    ? `${moved}を空いた列に置きます`
+    : `${moved}を${nameCard(base)}の上に置きます`;
+}
 
 /** 置けない置き先を押した手の一言。何に当たったかと、直し方を言う。 */
 function describeSolitaireTutorialViolation(
-  _situation: SolitaireTutorialSituation,
+  { step }: SolitaireTutorialSituation,
   { lastPress }: SolitaireTutorialBoardState,
 ): TutorialMessage {
   const rejection =
@@ -582,12 +667,20 @@ function describeSolitaireTutorialViolation(
           lastPress.sourceBefore,
           lastPress.pile,
         );
-  if (rejection === null) {
+  if (
+    lastPress === null ||
+    lastPress.sourceBefore === null ||
+    rejection === null
+  ) {
     return { headline: "そこには置けません", detail: null };
   }
-  return rejection.kind === "foundation"
-    ? foundationRejectionMessage
-    : columnRejectionMessages[rejection.rejection];
+  return {
+    headline:
+      rejection.kind === "foundation"
+        ? foundationRejectionHeadline
+        : columnRejectionHeadlines[rejection.rejection],
+    detail: describeRepair(step, lastPress.stateBefore, lastPress.sourceBefore),
+  };
 }
 
 export function describeSolitaireTutorialStep(
@@ -841,4 +934,5 @@ export const _private = {
   goalState,
   countShortestMovesToClear,
   isReturnFromFoundation,
+  nameMovedCards,
 };
