@@ -308,14 +308,20 @@ describe("SolitairePlayView", () => {
       act(() => {
         vi.advanceTimersByTime(65_000);
       });
-      openMenu();
     });
 
     afterEach(() => {
       vi.useRealTimers();
     });
 
+    test("リセットを押す前は、見出しに進んだ時間と取り消した手を出していること", () => {
+      const metrics = readMetrics();
+
+      expect(metrics).toEqual(["時間 01:05", "取り消した手 1"]);
+    });
+
     test("同じ問題を配った直後の盤面から、時間と取り消した手を0にした新しいプレイで始め直すこと", () => {
+      openMenu();
       fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
 
       const pileNames = readPileNames();
