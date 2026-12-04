@@ -34,6 +34,14 @@ function getSentences(container: HTMLElement, text: string): HTMLElement[] {
   );
 }
 
+/** 操作のタブのメニューの図に並べた、項目の名前と文。読み上げと同じく、名前と文を「：」でつないで読む。 */
+function readMenuOperations(panel: HTMLElement): string[] {
+  return within(panel)
+    .getAllByRole("paragraph")
+    .map((paragraph) => paragraph.textContent ?? "")
+    .filter((text) => /^[^「：]+：/.test(text));
+}
+
 /** 図の下に見えている言葉。入れ替える言葉の層のうち、見せている層だけを読む。 */
 function readShownCaptions(panel: HTMLElement): string[] {
   return [
@@ -119,12 +127,14 @@ describe("SolitaireHowToPlayDialog", () => {
       operations = openTab("操作");
     });
 
-    test("メニューに、盤面を戻すと別の問題だけを載せ、リセットを載せないこと", () => {
-      const items = ["盤面を戻す", "別の問題", "リセット"].map(
-        (name) => within(operations).queryByText(name) !== null,
-      );
+    test("メニューの図に、本番のメニューと同じ順に盤面を戻す・リセット・別の問題を並べ、時間と取り消した手の数がどうなるかを添えること", () => {
+      const items = readMenuOperations(operations);
 
-      expect(items).toEqual([true, true, false]);
+      expect(items).toEqual([
+        "盤面を戻す：配ったときの盤面に戻します。時間と取り消した手の数は0に戻りません。",
+        "リセット：同じ問題を最初からやり直します。時間と取り消した手の数は0になります。",
+        "別の問題：同じレベルのほかの問題に変えます。",
+      ]);
     });
 
     test("状態の知らせを、プレイ画面と同じ言葉の見出しで載せ、知らせの図を触れる例の面の外に置くこと", () => {
@@ -142,15 +152,6 @@ describe("SolitaireHowToPlayDialog", () => {
 
       expect(figure).toBeTruthy();
       expect(resetButtons).toEqual([]);
-    });
-
-    test("やり直しで、時間と取り消した手の数が盤面を戻すでは0に戻らず、別の問題では0になると言うこと", () => {
-      const sentences = [
-        "時間と取り消した手の数は0に戻りません。",
-        "時間と取り消した手の数は0になります。",
-      ].map((text) => getSentences(operations, text).length);
-
-      expect(sentences).toEqual([1, 1]);
     });
   });
 
