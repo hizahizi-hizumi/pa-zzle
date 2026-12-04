@@ -433,7 +433,8 @@ describe("SolitaireTutorial", () => {
       let progressBefore: string | null;
 
       beforeEach(async () => {
-        for (let press = 0; press < 8; press += 1) {
+        // 札を動かす4つの手順を2回ずつ押して終え、めくる手順で山札を1回押す。
+        for (let press = 0; press < 9; press += 1) {
           tapMark();
           await finishCardMotions();
         }
@@ -444,14 +445,14 @@ describe("SolitaireTutorial", () => {
       test("札が動いている間は、山札を戻す手順の一言と進み具合を留めること", () => {
         const headline = getHeadline();
 
-        expect(headline).toContain(steps[4]!.message.headline);
+        expect(headline).toContain(steps[5]!.message.headline);
         expect(getProgressValue()).toBe(progressBefore);
       });
 
       test("札が動き終えたら、次の手順の一言にすること", async () => {
         await finishCardMotions();
 
-        expect(getHeadline()).toContain(steps[5]!.message.headline);
+        expect(getHeadline()).toContain(steps[6]!.message.headline);
       });
     });
 
