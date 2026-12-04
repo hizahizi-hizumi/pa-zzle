@@ -46,7 +46,7 @@ import type {
  * - `stock`: 山札を押すと1枚めくれて、捨て札に重なる。
  * - `waste`: 捨て札は、いちばん上の札だけを動かせる。
  * - `recycle`: 山札が空のときに押すと、捨て札が山札に戻る。
- * - `reading`: 置ける札があるうちは山札をめくらずに置き、置ける札が無くなったら山札をめくる。レベル1を進めるのに要る読みで、
+ * - `reading`: 動かせる札があるうちは山札をめくらずに組札へ運ぶか列に置き、動かせる札が無くなったら山札をめくる。レベル1を進めるのに要る読みで、
  *   どの手の決め手にもならず、読みの手順で山札を押したときの返し方を決める。
  */
 export type SolitaireTutorialRuleId =
@@ -164,7 +164,7 @@ function transfer(
  * - 捨て札: 捨て札のいちばん上の K♦ を、いちばん左の空いた列（列5）に置く。
  * - 山札を戻す: 空の山札を押して、捨て札の 9♥・10♥ を山札へ戻す。
  * - 読み: 印を付けずに、K♠・Q♦ を組札へ運ぶか、Q♦・Q♥ を K♠ の上に、Q♣・J♥ を K♦ の上に置く手を自分で選ばせる。
- *   置ける札があるので、山札はめくらせない。
+ *   動かせる札があるので、山札はめくらせない。
  * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
  */
 const steps: readonly SolitaireTutorialStep[] = [
@@ -276,7 +276,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "動かせる札を探して\n組札へ運ぶか列に置きます",
-      detail: "置ける札が無くなったら山札をめくります",
+      detail: "動かせる札が無くなったら山札をめくります",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -359,8 +359,8 @@ export function listSolitaireTutorialMoveRules(
   ];
 }
 
-/** 組札へ運ぶか列に置ける札があるか。組札から戻す手は数えない。 */
-function hasPlaceableCard(state: SolitaireState): boolean {
+/** 組札へ運ぶか列に置ける、動かせる札があるか。組札から戻す手は数えない。 */
+function hasMovableCard(state: SolitaireState): boolean {
   return listSolitaireMoves(state).some(
     (move) => move.kind === "transfer" && !isReturnFromFoundation(move),
   );
@@ -519,8 +519,8 @@ function performMarkedStep(
 
 /**
  * 印を付けない読みの手順と、手を離した後。本番と同じく山を選び、置き、選ぶのをやめる。置けない置き先は、選んだまま返してルールに合わない手とする。
- * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。置ける札があるうちに山札を押す手と、組札の札を選ぶ手は、手順に無い手として受け流す。
- * 置ける札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
+ * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。動かせる札があるうちに山札を押す手と、組札の札を選ぶ手は、手順に無い手として受け流す。
+ * 動かせる札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
  * 手を離した後は、本番と同じくどの手も受け付ける。札の無い山を押したときも、本番と同じく盤面が応えるよう、押したことを残す。
  */
 function performUnmarked(
@@ -540,7 +540,7 @@ function performUnmarked(
       if (
         reading &&
         selection.move.kind !== "transfer" &&
-        hasPlaceableCard(board.state)
+        hasMovableCard(board.state)
       ) {
         return ignore(board);
       }
@@ -755,9 +755,9 @@ export function describeSolitaireTutorialStep(
     : step.message;
 }
 
-/** 読みの手順で、置ける札があるうちに山札を押したときの一言。 */
+/** 読みの手順で、動かせる札があるうちに山札を押したときの一言。 */
 const readingDrawMessage: TutorialMessage = {
-  headline: "置ける札があるうちは\n山札をめくらずに置きます",
+  headline: "動かせる札が無くなってから\n山札をめくります",
   detail: null,
 };
 
@@ -1023,7 +1023,7 @@ export const solitaireTutorial: Tutorial<
     { id: "stock", label: "山札をタップすると1枚めくれます" },
     { id: "waste", label: "捨て札はいちばん上の札だけ動かせます" },
     { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
-    { id: "reading", label: "置ける札が無くなったら山札をめくります" },
+    { id: "reading", label: "動かせる札が無くなったら山札をめくります" },
   ],
   steps,
   // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、手を離すときにその在りかを伝える。

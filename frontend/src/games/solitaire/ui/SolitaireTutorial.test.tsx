@@ -298,12 +298,12 @@ describe("SolitaireTutorial", () => {
       expect(hint).toBeNull();
     });
 
-    test("置ける札があるうちに山札を押すと、めくらずに、置ける札があるうちは山札をめくらずに置くと言うこと", () => {
+    test("動かせる札があるうちに山札を押すと、めくらずに、動かせる札が無くなってから山札をめくると言うこと", () => {
       const stockBefore = getPile(/^山札、/).getAttribute("aria-label");
       fireEvent.click(getPile(/^山札、/));
 
       const message = queryShownText(
-        "置ける札があるうちは\n山札をめくらずに置きます",
+        "動かせる札が無くなってから\n山札をめくります",
       );
 
       expect(getPile(/^山札、/).getAttribute("aria-label")).toBe(stockBefore);
