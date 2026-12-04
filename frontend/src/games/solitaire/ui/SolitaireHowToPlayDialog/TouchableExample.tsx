@@ -9,10 +9,7 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
-import type {
-  SolitaireCard,
-  SolitaireSuit,
-} from "@/games/solitaire/puzzle/card";
+import type { SolitaireCard } from "@/games/solitaire/puzzle/card";
 import type { SolitaireColumnRejection } from "@/games/solitaire/puzzle/rules";
 import {
   findSolitaireRunStart,
@@ -22,11 +19,8 @@ import {
   getSolitaireFixedBoardGeometry,
   getSolitaireSlotLeft,
 } from "@/games/solitaire/ui/board/board-geometry";
-import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
-import {
-  formatSolitaireCardFace,
-  solitaireSuitSymbols,
-} from "@/games/solitaire/ui/card-text";
+import { formatSolitaireCardFace } from "@/games/solitaire/ui/card-text";
+import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
 import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
 import type { SolitaireHowToPlayExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
@@ -306,32 +300,6 @@ function listEventTexts(example: SolitaireHowToPlayExample): string[] {
   ];
 }
 
-const suitsBySymbol = new Map<string, SolitaireSuit>(
-  Object.entries(solitaireSuitSymbols).map(([suit, symbol]) => [
-    symbol,
-    suit as SolitaireSuit,
-  ]),
-);
-
-/**
- * 札の名前を含む言葉。マークは本番の札と同じ描いた形で、字の高さに合わせて描き、読み上げには字のマークを渡す。
- */
-function renderCardText(text: string) {
-  return [...text].map((character, index) => {
-    const suit = suitsBySymbol.get(character);
-    return suit === undefined ? (
-      character
-    ) : (
-      // 言葉は描き直しても並びが変わらないので、字の位置で見分ける。
-      // biome-ignore lint/suspicious/noArrayIndexKey: 言葉の中の字の位置は変わらない。
-      <span key={index} className="inline-flex align-[-0.05em]">
-        <SolitaireSuitMark suit={suit} size="0.8em" />
-        <span className="sr-only">{character}</span>
-      </span>
-    );
-  });
-}
-
 /** 入れ替える言葉の層。どれも見せない間も、いちばん長い言葉の場所を取る。言葉の中の改行で行を分ける。 */
 function renderTextLayers(texts: readonly string[], shown: string) {
   return (
@@ -341,7 +309,7 @@ function renderTextLayers(texts: readonly string[], shown: string) {
         shown: text === shown,
         content: (
           <span className="whitespace-pre-line text-center">
-            {renderCardText(text)}
+            <SolitaireCardText text={text} />
           </span>
         ),
       }))}
