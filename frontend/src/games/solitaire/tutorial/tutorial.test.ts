@@ -21,6 +21,7 @@ import {
   getSolitaireTutorialProgressRatio,
   getSolitaireTutorialStepMark,
   listSolitaireTutorialMoveRules,
+  SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT,
   type SolitaireTutorialBoardState,
   type SolitaireTutorialRuleId,
   solitaireTutorial,
@@ -493,19 +494,89 @@ describe("solitaireTutorial", () => {
   });
 
   describe("getSolitaireTutorialProgressRatio", () => {
-    const start = startGuiding().boardState;
-    const solved = { ...start, state: goalState };
+    const step = 1 / SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT;
 
-    test("始めは0、解き終えると1にすること", () => {
-      const ratios = [
-        getSolitaireTutorialProgressRatio(0, start),
-        getSolitaireTutorialProgressRatio(
-          solitaireTutorial.steps.length,
-          solved,
-        ),
-      ];
+    /**
+     * 印の山を押し、読みの手順で捨て札の 10♥ を組札へ運び、手を離した後は手がかりの山を押して解き終えるまでの、押すごとの進み具合。
+     * `withReturn` なら、手を離した後に組札から列へ戻せる盤面で、1回だけ戻す。
+     */
+    function listRatios(withReturn: boolean) {
+      let progress = startGuiding();
+      let returned = false;
+      const ratios = [ratio(progress)];
+      for (
+        let press = 0;
+        press < 200 && progress.phase === "playing";
+        press += 1
+      ) {
+        const { step } = getTutorialSituation(solitaireTutorial, progress);
+        const returnMove = listSolitaireMoves(progress.boardState.state).find(
+          isReturnFromFoundation,
+        );
+        if (step?.move) {
+          progress = tapMark(progress);
+        } else if (step) {
+          progress = tap(tap(progress, { pile: "waste" }), {
+            pile: "foundation",
+            suit: "hearts",
+          });
+        } else if (
+          withReturn &&
+          !returned &&
+          returnMove?.kind === "transfer" &&
+          progress.boardState.selectedSource === null
+        ) {
+          progress = tap(
+            tap(progress, returnMove.source),
+            returnMove.destination as SolitairePile,
+          );
+          returned = true;
+        } else {
+          progress = tap(
+            progress,
+            findSolitaireTutorialHintMark(progress.boardState)!.pile,
+          );
+        }
+        ratios.push(ratio(progress));
+      }
+      return { ratios, returned, phase: progress.phase };
+    }
 
-      expect(ratios).toEqual([0, 1]);
+    function ratio(progress: Progress): number {
+      return getSolitaireTutorialProgressRatio(
+        progress.stepIndex,
+        progress.boardState,
+      );
+    }
+
+    test("始めは0で、1手で1つまで進み、解き終えると1にすること", () => {
+      const { ratios, phase } = listRatios(false);
+      const rises = ratios
+        .slice(1)
+        .map((value, index) => value - ratios[index]!);
+
+      expect(phase).toBe("solved");
+      expect(ratios[0]).toBe(0);
+      expect(ratios.at(-1)).toBeCloseTo(1);
+      expect(rises.every((rise) => rise > -1e-9 && rise < step + 1e-9)).toBe(
+        true,
+      );
+    });
+
+    test("組札から列へ戻しても下げず、0から1の間に収めること", () => {
+      const { ratios, returned, phase } = listRatios(true);
+      const rises = ratios
+        .slice(1)
+        .map((value, index) => value - ratios[index]!);
+
+      expect(returned).toBe(true);
+      expect(phase).toBe("solved");
+      expect(ratios.every((value) => value >= 0 && value <= 1 + 1e-9)).toBe(
+        true,
+      );
+      expect(rises.every((rise) => rise > -1e-9 && rise < step + 1e-9)).toBe(
+        true,
+      );
     });
   });
 });
