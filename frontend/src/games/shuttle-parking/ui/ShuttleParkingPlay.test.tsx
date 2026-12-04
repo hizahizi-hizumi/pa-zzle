@@ -142,6 +142,12 @@ describe("ShuttleParkingPlay", () => {
     );
   });
 
+  test("出した車の数を手数として示すこと", () => {
+    const moves = screen.getByText("手数").parentElement;
+
+    expect(moves?.textContent).toBe("手数1");
+  });
+
   test("待ったを押すと通知すること", () => {
     fireEvent.click(screen.getByRole("button", { name: "待った" }));
 

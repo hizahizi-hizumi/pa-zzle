@@ -105,6 +105,12 @@ export function ShuttleParkingPlay({
       background={<ShuttleParkingGround />}
       metrics={[
         { type: "elapsed-time", elapsedMs },
+        // 出した車の数。結果の「罠の手 n手目」と同じ数え方で、罠の車を出した直後にこの数が n になる。
+        {
+          type: "count",
+          label: "手数",
+          count: problem.lot.cars.length - state.parkedCarIds.length,
+        },
         { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },
       ]}
       canRestart={canRestart}
