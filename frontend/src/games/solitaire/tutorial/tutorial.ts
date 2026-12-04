@@ -225,7 +225,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline:
-        "数が1つずつ小さくなり色が交互に変わる並びは\nまとめて動かせます",
+        "数が1つずつ小さくなり\n色が交互に変わる並びは\nまとめて動かせます",
       detail: null,
     },
     destinationMessage: null,
