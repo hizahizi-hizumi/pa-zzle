@@ -9,7 +9,7 @@ import {
   sumPlayScore,
 } from "@/games/score";
 
-export const SHUTTLE_PARKING_SCORE_MODEL_VERSION = "4";
+export const SHUTTLE_PARKING_SCORE_MODEL_VERSION = "5";
 
 export const SHUTTLE_PARKING_SCORE_MAXIMUMS = {
   accuracy: 60,
@@ -22,12 +22,16 @@ export const SHUTTLE_PARKING_SCORE_MAXIMUMS = {
  */
 export const SHUTTLE_PARKING_TRAP_PENALTY = 20;
 
+/**
+ * 基準時間は、初めて見た問題を考えて一発で解く人に合わせる（車30〜40台・列90〜110人で4分30秒〜5分40秒）。
+ * AI の試遊で考えた時間（2.5〜5.5分）に、車を出す操作の時間を足したくらいにする。
+ */
 /** 盤面と列を見渡す時間。 */
-export const SHUTTLE_PARKING_SPEED_BOARD_READING_MS = 5_000;
-/** 車1台を選んで出す時間。車はどの問題も1台ずつ1回出す。 */
-export const SHUTTLE_PARKING_SPEED_PER_CAR_MS = 2_000;
-/** 列の1人を目で追う時間。 */
-export const SHUTTLE_PARKING_SPEED_PER_PASSENGER_MS = 500;
+export const SHUTTLE_PARKING_SPEED_BOARD_READING_MS = 30_000;
+/** 車1台を、どれを出すか考えて出す時間。車はどの問題も1台ずつ1回出す。 */
+export const SHUTTLE_PARKING_SPEED_PER_CAR_MS = 5_000;
+/** 列の1人を数えて読む時間。 */
+export const SHUTTLE_PARKING_SPEED_PER_PASSENGER_MS = 1_000;
 /** 罠を避けるために先まで読む1人あたりの時間。レベルを決める罠の重さ（何人先に結果が出るか）に掛ける。 */
 export const SHUTTLE_PARKING_SPEED_PER_TRAP_WEIGHT_MS = 2_000;
 /** 読む人数の項に数える重さの上限。最も重い問題でも、この項が基準時間の半分を超えないようにする（車12台・列24人で49%）。 */
