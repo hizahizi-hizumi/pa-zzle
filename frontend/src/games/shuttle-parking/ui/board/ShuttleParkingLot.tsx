@@ -308,6 +308,7 @@ export function ShuttleParkingLot({
               orientation={car.orientation}
               front={front}
               seatedCount={0}
+              showCapacity
             />
             {renderCarOverlay?.(carId)}
           </button>
@@ -332,6 +333,7 @@ export function ShuttleParkingLot({
             orientation={exitingCar.orientation}
             front={operation.side}
             seatedCount={0}
+            showCapacity
           />
         </span>
       ) : null}

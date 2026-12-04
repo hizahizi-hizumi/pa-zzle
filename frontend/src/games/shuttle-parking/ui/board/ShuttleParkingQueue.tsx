@@ -18,8 +18,8 @@ type PassengerRun = {
 
 /** 1人ぶんの区切りの幅（rem）。人数の数字を、まだ乗っていない区切りの上にそろえるのに使う。 */
 const SLOT_REM = 0.5;
-/** この人数以上残っている塊には、人数を数字で出す。2人までは帯の長さで見分けられる。 */
-const COUNTED_RUN_LENGTH = 3;
+/** この人数以上残っている塊には、人数を数字で出す。数字の無い帯は1人と読める。 */
+const COUNTED_RUN_LENGTH = 2;
 
 function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
   const runs: PassengerRun[] = [];
@@ -37,7 +37,7 @@ function toRem(slots: number): string {
 
 /**
  * 乗客の列。同じ色の続きを1本の帯にまとめ、帯の中を1人1区切りにする。100人前後の列を数行に収め、
- * 色の切れ目を帯の切れ目で読ませる。3人以上残っている塊には人数の数字を重ね、区切りを数えずに読めるようにする。
+ * 色の切れ目を帯の切れ目で読ませる。2人以上残っている塊には人数の数字を重ね、区切りを数えずに読めるようにする。
  * 乗った乗客も同じ場所に薄く残し、列の並びを動かさない。次に乗る先頭の乗客の下に線を引く。
  */
 export function ShuttleParkingQueue({

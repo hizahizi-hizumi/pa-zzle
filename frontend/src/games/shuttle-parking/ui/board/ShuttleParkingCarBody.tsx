@@ -12,6 +12,8 @@ type ShuttleParkingCarBodyProps = {
   /** 前（出ていく側）の辺。窓と矢印をこの端に描く。 */
   front: ShuttleParkingSide;
   seatedCount: number;
+  /** 真のとき、定員が `SHUTTLE_PARKING_CAPACITY_MARK_FROM` 以上の車の座席に定員の数字を重ねる（駐車場の車）。 */
+  showCapacity?: boolean;
   /** 渡すと、車1台の絵として読み上げる名前にする。押せる物の中に描くときは渡さない。 */
   label?: string;
   className?: string;
@@ -23,6 +25,9 @@ const flexDirections = {
   left: "flex-row",
   right: "flex-row-reverse",
 } as const satisfies Record<ShuttleParkingSide, string>;
+
+/** 定員がこの数以上の車は、座席の点を数えずに読めるよう定員の数字を重ねる。3席までは点の数で見分けられる。 */
+export const SHUTTLE_PARKING_CAPACITY_MARK_FROM = 4;
 
 const frontArrowRotations = {
   top: "rotate-0",
@@ -40,6 +45,7 @@ export function ShuttleParkingCarBody({
   orientation,
   front,
   seatedCount,
+  showCapacity = false,
   label,
   className,
 }: ShuttleParkingCarBodyProps) {
@@ -82,7 +88,7 @@ export function ShuttleParkingCarBody({
       </span>
       <span
         className={cn(
-          "flex min-h-0 min-w-0 flex-1 items-center justify-around self-stretch",
+          "relative flex min-h-0 min-w-0 flex-1 items-center justify-around self-stretch",
           vertical ? "flex-col" : "flex-row",
           flexDirections[front].includes("reverse") &&
             (vertical ? "flex-col-reverse" : "flex-row-reverse"),
@@ -109,6 +115,18 @@ export function ShuttleParkingCarBody({
             ) : null}
           </span>
         ))}
+        {showCapacity && car.capacity >= SHUTTLE_PARKING_CAPACITY_MARK_FROM ? (
+          <span
+            data-capacity-mark={car.capacity}
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center font-bold text-white leading-none [text-shadow:0_0_2px_rgb(0_0_0/0.9),0_0_1px_rgb(0_0_0)]"
+            style={{
+              fontSize: vertical ? "min(62cqw, 1rem)" : "min(62cqh, 1rem)",
+            }}
+          >
+            {car.capacity}
+          </span>
+        ) : null}
       </span>
     </span>
   );
