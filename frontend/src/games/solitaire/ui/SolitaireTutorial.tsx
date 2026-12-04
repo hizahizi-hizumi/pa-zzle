@@ -424,7 +424,10 @@ export function SolitaireTutorial({
       )}
       renderPhrase={(phrase) => <SolitaireCardText text={phrase} />}
       onRequestHint={
-        solving && !guiding && !hintShown ? handleRequestHint : null
+        // 読みの手順を終えた手の札が着くまでは、まだ手を引いている間の一言を見せているので、「ヒント」も出さない。
+        solving && !guiding && !guidedMoveShowing && !hintShown
+          ? handleRequestHint
+          : null
       }
       onClose={handleClose}
     />
