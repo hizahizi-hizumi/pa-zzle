@@ -41,6 +41,18 @@ describe("decodeShuttleParkingProblem", () => {
     expect(decoded).toEqual(problem);
   });
 
+  test("定員5の車を符号から戻すこと", () => {
+    const decoded = decodeShuttleParkingProblem("6tr3-00h5a20v3b-aaabbbaa");
+
+    expect(decoded?.lot.cars[0]).toEqual({
+      row: 0,
+      column: 0,
+      orientation: "horizontal",
+      capacity: 5,
+      color: "a",
+    });
+  });
+
   test.each([
     ["開いた辺の順が違う", "6rt3-00h2a20v3b-abbab"],
     ["乗客と座席が合わない", "6tr3-00h2a20v3b-abbb"],

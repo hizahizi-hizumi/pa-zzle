@@ -57,9 +57,9 @@ const sideCodes = {
 const orientationCodes = { horizontal: "h", vertical: "v" } as const;
 /** 駐車場の辺の長さと、車の行・列は36進の1文字（0〜9、a〜b）で書く。9以下は10進と同じ文字になる。 */
 const coordinateRadix = 36;
-const carPattern = /^([0-9ab])([0-9ab])([hv])([234])([a-f])$/;
+const carPattern = /^([0-9ab])([0-9ab])([hv])([2-5])([a-f])$/;
 const seedPattern =
-  /^([4-9a-c])([trbl]+)([1-9])-((?:[0-9ab][0-9ab][hv][234][a-f])+)-([a-f]+)$/;
+  /^([4-9a-c])([trbl]+)([1-9])-((?:[0-9ab][0-9ab][hv][2-5][a-f])+)-([a-f]+)$/;
 const carCodeLength = 5;
 
 function encodeCoordinate(value: number): string {

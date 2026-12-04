@@ -4,7 +4,7 @@ export const SHUTTLE_PARKING_SIDES = [
   "bottom",
   "left",
 ] as const;
-export const SHUTTLE_PARKING_CAR_CAPACITIES = [2, 3, 4] as const;
+export const SHUTTLE_PARKING_CAR_CAPACITIES = [2, 3, 4, 5] as const;
 export const SHUTTLE_PARKING_COLORS = ["a", "b", "c", "d", "e", "f"] as const;
 
 export type ShuttleParkingSide = (typeof SHUTTLE_PARKING_SIDES)[number];
