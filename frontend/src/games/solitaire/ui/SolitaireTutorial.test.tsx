@@ -526,6 +526,37 @@ describe("SolitaireTutorial", () => {
       });
     });
 
+    describe("読みの手順を、札を組札へ運ぶ手で終えた場合", () => {
+      beforeEach(async () => {
+        for (let press = 0; press < 30 && readMark() !== null; press += 1) {
+          tapMark();
+          await finishCardMotions();
+        }
+        fireEvent.click(getColumn(3));
+        fireEvent.click(getPile(/^♦の組札、/));
+      });
+
+      test("札が動いている間は、読みの手順の一言を留め、ヒントを出さないこと", () => {
+        const hint = within(getScreen()).queryByRole("button", {
+          name: "ヒント",
+        });
+
+        expect(getHeadline()).toContain(steps.at(-1)!.message.headline);
+        expect(hint).toBeNull();
+      });
+
+      test("札が動き終えたら、残りを運ぶ一言にし、ヒントを出すこと", async () => {
+        await finishCardMotions();
+
+        const hint = within(getScreen()).queryByRole("button", {
+          name: "ヒント",
+        });
+
+        expect(getHeadline()).toContain(freePlay.headline);
+        expect(hint).not.toBeNull();
+      });
+    });
+
     describe("列に重ねる手順で、重ねられない列を押してから印の列を押した場合", () => {
       beforeEach(async () => {
         tapMark();
