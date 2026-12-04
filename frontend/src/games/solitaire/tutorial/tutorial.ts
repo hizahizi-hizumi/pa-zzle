@@ -46,8 +46,6 @@ import type {
  * - `stock`: 山札を押すと1枚めくれて、捨て札に重なる。
  * - `waste`: 捨て札は、いちばん上の札だけを動かせる。
  * - `recycle`: 山札が空のときに押すと、捨て札が山札に戻る。
- * - `reading`: 動かせる札があるうちは山札をめくらずに組札へ運ぶか列に置き、動かせる札が無くなったら山札をめくる。レベル1を進めるのに要る読みで、
- *   どの手の決め手にもならず、読みの手順で山札を押したときの返し方を決める。
  */
 export type SolitaireTutorialRuleId =
   | "foundation"
@@ -56,8 +54,7 @@ export type SolitaireTutorialRuleId =
   | "king"
   | "stock"
   | "waste"
-  | "recycle"
-  | "reading";
+  | "recycle";
 
 export type SolitaireTutorialAction = { pile: SolitairePile };
 
@@ -164,7 +161,8 @@ function transfer(
  * - 捨て札: 捨て札のいちばん上の K♦ を、いちばん左の空いた列（列5）に置く。
  * - 山札を戻す: 空の山札を押して、捨て札の 9♥・10♥ を山札へ戻す。
  * - 読み: 印を付けずに、K♠・Q♦ を組札へ運ぶか、Q♦・Q♥ を K♠ の上に、Q♣・J♥ を K♦ の上に置く手を自分で選ばせる。
- *   動かせる札があるので、山札はめくらせない。
+ *   レベル1を進める読み（動かせる札を先に動かし、動かせる札が無くなったら山札をめくる）を使わせる。伝えたルールでは山札もめくれるが、
+ *   動かせる札があるので、読みで札を動かす手に決まる。読みは本番の決まりではなく進め方なので、ルールの並び（振り返り）には入れない。
  * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
  */
 const steps: readonly SolitaireTutorialStep[] = [
@@ -276,7 +274,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "動かせる札を探して\n組札へ運ぶか列に置きます",
-      detail: "動かせる札が無くなったら山札をめくります",
+      detail: "山札は動かせる札が無くなってからめくると\n詰まりにくくなります",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -284,7 +282,7 @@ const steps: readonly SolitaireTutorialStep[] = [
       detail: null,
     },
     destinationOffStepMessage: null,
-    introducedRuleId: "reading",
+    introducedRuleId: null,
     move: null,
   },
 ];
@@ -829,10 +827,10 @@ export function describeSolitaireTutorialStep(
     : step.message;
 }
 
-/** 読みの手順で、動かせる札があるうちに山札を押したときの一言。 */
+/** 読みの手順で、動かせる札があるうちに山札を押したときの一言。本番の決まりではないので、この盤面の進め方として勧める。 */
 const readingDrawMessage: TutorialMessage = {
-  headline: "動かせる札が無くなってから\n山札をめくります",
-  detail: null,
+  headline: "山札をめくる前に\n動かせる札を動かしてみましょう",
+  detail: "動かせる札が無くなってからめくると詰まりにくくなります",
 };
 
 /** 手を引いている間に、手順に無い山 `pile` を押したときの一言。 */
@@ -1097,7 +1095,6 @@ export const solitaireTutorial: Tutorial<
     { id: "stock", label: "山札をタップすると1枚めくれます" },
     { id: "waste", label: "捨て札はいちばん上の札だけ動かせます" },
     { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
-    { id: "reading", label: "動かせる札が無くなったら山札をめくります" },
   ],
   steps,
   // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、手を離すときにその在りかを伝える。
