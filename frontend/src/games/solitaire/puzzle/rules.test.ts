@@ -11,11 +11,11 @@ import {
   solitaireSuits,
 } from "@/games/solitaire/puzzle/card";
 import {
-  _private,
   applySolitaireMove,
   findSolitaireColumnRejection,
   findSolitaireFoundationRejection,
   findSolitaireTransfer,
+  listSolitaireMoves,
   type SolitaireColumnRejection,
   type SolitaireDestination,
   type SolitaireMove,
@@ -30,8 +30,6 @@ import {
   type SolitaireFoundations,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
-
-const { listSolitaireMoves } = _private;
 
 const { parseSolitaireCard } = cardPrivate;
 

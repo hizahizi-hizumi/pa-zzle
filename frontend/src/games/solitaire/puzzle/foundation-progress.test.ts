@@ -16,7 +16,7 @@ import {
 } from "@/games/solitaire/puzzle/foundation-progress";
 import {
   applySolitaireMove,
-  _private as rulesPrivate,
+  listSolitaireMoves,
 } from "@/games/solitaire/puzzle/rules";
 import {
   countSolitaireFoundationCards,
@@ -24,8 +24,6 @@ import {
   type SolitaireFoundations,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
-
-const { listSolitaireMoves } = rulesPrivate;
 
 const { searchSolitaireFoundationCount } = _private;
 
