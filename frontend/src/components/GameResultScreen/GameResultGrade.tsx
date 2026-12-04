@@ -16,6 +16,8 @@ type GameResultGradeProps = {
   level: GameResultLevel;
   score: number;
   countUp?: boolean;
+  /** 数え上げを始めず、0 のまま置いておくか。 */
+  waitsToReveal?: boolean;
   improvement?: ResultRecordImprovement;
   comparison?: ResultRecordComparison;
 };
@@ -27,6 +29,7 @@ export function GameResultGrade({
   level,
   score,
   countUp = false,
+  waitsToReveal = false,
   improvement,
   comparison,
 }: GameResultGradeProps) {
@@ -40,6 +43,7 @@ export function GameResultGrade({
       setDisplayScore(score);
       return;
     }
+    if (waitsToReveal) return;
     let frame = 0;
     let elapsedStart: number | undefined;
     function animate(now: number) {
@@ -63,7 +67,7 @@ export function GameResultGrade({
       window.cancelAnimationFrame(frame);
       unsubscribe();
     };
-  }, [score, countUp]);
+  }, [score, countUp, waitsToReveal]);
 
   return (
     <div className="result-grade" role="region" aria-label="スコア">

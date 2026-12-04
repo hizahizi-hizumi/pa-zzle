@@ -9,8 +9,8 @@ const ZUKAN_PLAY_ENTRY_DURATION_MS = {
 
 /** 入るピースのマスに付ける属性。入るピースが、台紙のどれかを見せる。 */
 const CHOSEN_PIECE_ATTRIBUTE = "data-zukan-play-entry-piece";
-/** 画面の行き来の動きが寄っていくマスに付ける属性。動きを飛ばして始めるときは付けない。 */
-const DIVED_PIECE_ATTRIBUTE = "data-zukan-play-entry-dive";
+/** 動きを飛ばして始めるときは付けない。 */
+const EMERGING_PIECE_ATTRIBUTE = "data-zukan-play-entry-emerge";
 
 const SKIP_CLICK_SWALLOW_MS = 500;
 
@@ -117,7 +117,7 @@ export function playZukanPlayEntry({
     if (hasEntered) {
       return;
     }
-    square.setAttribute(DIVED_PIECE_ATTRIBUTE, "");
+    square.setAttribute(EMERGING_PIECE_ATTRIBUTE, "");
     enter();
   }
 

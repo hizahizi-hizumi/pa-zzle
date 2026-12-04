@@ -15,6 +15,10 @@ import type {
 import { Button } from "@/components/ui/button";
 import type { ResultRecordFeedback } from "@/games/play";
 import { getGameResultLevel } from "@/games/result";
+import {
+  afterScreenTransition,
+  isScreenTransitionRunning,
+} from "@/lib/screen-transition";
 import "@/components/GameResultScreen.css";
 
 export type { GameResultScoreCriteria } from "@/components/game-result-contract";
@@ -50,6 +54,8 @@ export function GameResultScreen({
 }: GameResultScreenProps) {
   const screenRef = useRef<HTMLElement>(null);
   const [skipReveal, setSkipReveal] = useState(false);
+  // 解き終えた画面がピースへ収まる行き来の間は、その後ろで演出を済ませてしまわないよう、始まりの姿で置いておく。
+  const [waitsToReveal, setWaitsToReveal] = useState(isScreenTransitionRunning);
   const level = getGameResultLevel(score);
   const improvements =
     recordFeedback.kind === "updated" ? recordFeedback.improvements : [];
@@ -61,6 +67,14 @@ export function GameResultScreen({
   useEffect(() => {
     screenRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(
+    () =>
+      afterScreenTransition(function startReveal() {
+        setWaitsToReveal(false);
+      }),
+    [],
+  );
 
   function finishReveal(element: HTMLDivElement) {
     for (const animation of element.getAnimations?.({ subtree: true }) ?? []) {
@@ -82,6 +96,7 @@ export function GameResultScreen({
         className="result-screen"
         data-screen-frame=""
         data-level={level}
+        data-waits-to-reveal={waitsToReveal || undefined}
         onPointerDown={(event) => finishReveal(event.currentTarget)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ")
@@ -123,6 +138,7 @@ export function GameResultScreen({
             level={level}
             score={score}
             skipReveal={skipReveal}
+            waitsToReveal={waitsToReveal}
             improvement={improvements.find((item) => item.id === "play-score")}
             comparison={comparisons.find((item) => item.id === "play-score")}
           />

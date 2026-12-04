@@ -5,7 +5,7 @@ const DEFAULT_ZUKAN_PIECE_SHAPE = "1,-1,1,-1";
 
 let playPiece: { problemId: string; path: string } | null = null;
 
-/** プレイへ入るときに、その問題のピースの輪郭を覚える。解き終えたときに、同じ形のピースへ色を付けて見せる。 */
+/** プレイへ入るときに、その問題のピースの輪郭を覚える。入る動きと、解き終えたときのピースを、台紙のピースと同じ形にする。 */
 export function rememberZukanPlayPiece(
   problemId: string,
   piecePath: string,
@@ -18,4 +18,9 @@ export function getZukanSolvedPiecePath(problemId: string | undefined): string {
   return playPiece !== null && playPiece.problemId === problemId
     ? playPiece.path
     : getZukanPiecePath(DEFAULT_ZUKAN_PIECE_SHAPE);
+}
+
+/** プレイへ入るときに覚えた、入るピースの輪郭。覚えていなければ `null`。 */
+export function findZukanPlayPiecePath(): string | null {
+  return playPiece?.path ?? null;
 }

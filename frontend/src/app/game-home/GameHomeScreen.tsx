@@ -726,7 +726,7 @@ export function GameHomeScreen({
   }, []);
 
   /**
-   * 台紙の問題を始める。そのピースへ寄ってプレイへ入る動きを見せて始め、動きの間に画面を押すと、すぐに始める。
+   * 台紙の問題を始める。そのピースが解く画面になって広がる動きを見せて始め、動きの間に画面を押すと、すぐに始める。
    * ゲームが選んだ問題は、台紙のどこのピースかが分かるよう、台紙を送ってから入る。
    */
   function enterPlay(problem: ZukanProblem, spinsToPiece: boolean) {

@@ -42,8 +42,8 @@
   --result-motion-score: 1250ms 360ms cubic-bezier(0.11, 0.84, 0.18, 1);
   --result-motion-pulse: 1950ms 120ms cubic-bezier(0.15, 0.7, 0.24, 1);
   --result-motion-second-pulse-delay: 390ms;
-  /* 解いた問題のピースに評価の色が入る動き。解き終えた画面がピースへ絞られ終わるのを待って始める。GameResultActions.css が使う。 */
-  --result-motion-piece: 760ms 500ms var(--ease-celebrate);
+  /* 解いた問題のピースに評価の色が入る動き。GameResultActions.css が使う。 */
+  --result-motion-piece: 760ms var(--ease-celebrate);
 }
 
 .result-screen[data-level="clear"] {
@@ -660,6 +660,22 @@
     padding-top: 24px;
     padding-bottom: 20px;
   }
+}
+
+/* 入りの演出は、始まりの姿で止めて置き、属性が外れてから始める。属性を付ける時機は GameResultScreen が決める。 */
+.result-screen.result-screen[data-waits-to-reveal]::before,
+.result-screen.result-screen[data-waits-to-reveal] * {
+  animation-play-state: paused;
+}
+
+/* 動きを持たない点の線の地と自己ベストとの差は、待つ間だけ隠し、入りの演出と一緒に現す。 */
+.result-grade-progress,
+.result-grade-best-gap {
+  transition: opacity var(--duration-normal) var(--ease-enter);
+}
+.result-screen[data-waits-to-reveal] .result-grade-progress,
+.result-screen[data-waits-to-reveal] .result-grade-best-gap {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
