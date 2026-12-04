@@ -55,11 +55,13 @@ export type SolitaireTutorialAction = { pile: SolitairePile };
  * - `move`: この手順で打たせる手。印は、置き元、置き先の順に付ける。`null` の手順は印を付けず、伝えたルールで打てる手を自分で選ばせる。
  * - `destinationMessage`: 置き元を選んだ後の一言。`null` なら `message` のまま。
  * - `offStepMessage`: 手順に無い山を押したときの一言。今の手順で何をするかを言う。
+ * - `destinationOffStepMessage`: 置き元を選んだ後に、手順に無い山を押したときの一言。`null` なら `offStepMessage` のまま。
  */
 export type SolitaireTutorialStep = TutorialStep<SolitaireTutorialRuleId> & {
   move: SolitaireMove | null;
   destinationMessage: TutorialMessage | null;
   offStepMessage: TutorialMessage;
+  destinationOffStepMessage: TutorialMessage | null;
 };
 
 /**
@@ -150,11 +152,15 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: { headline: "運ぶ札をタップして選択します", detail: null },
     destinationMessage: {
-      headline: "同じマークの組札をタップして運びます",
+      headline: "同じマークの組札をタップして\nJの次のQ♠を運びます",
       detail: null,
     },
     offStepMessage: {
       headline: "Q♠を選択して\n右上の♠の組札へ運びます",
+      detail: null,
+    },
+    destinationOffStepMessage: {
+      headline: "右上の♠の組札をタップして\nQ♠を運びます",
       detail: null,
     },
     introducedRuleId: "foundation",
@@ -167,19 +173,22 @@ const steps: readonly SolitaireTutorialStep[] = [
     },
     destinationMessage: null,
     offStepMessage: { headline: "Q♥をK♣の上に置きます", detail: null },
+    destinationOffStepMessage: null,
     introducedRuleId: "stack",
     move: transfer(column(0), column(2), 1),
   },
   {
     message: {
-      headline: "数が1つずつ小さく色が交互に変わる並びは\nまとめて動かせます",
+      headline:
+        "数が1つずつ小さくなり色が交互に変わる並びは\nまとめて動かせます",
       detail: null,
     },
     destinationMessage: null,
     offStepMessage: {
-      headline: "Q♣とJ♥の並びを\nK♥の上へ動かします",
+      headline: "Q♣とJ♥の並びを\nK♥の上に置きます",
       detail: null,
     },
+    destinationOffStepMessage: null,
     introducedRuleId: "run",
     move: transfer(column(1), column(0), 2),
   },
@@ -190,32 +199,35 @@ const steps: readonly SolitaireTutorialStep[] = [
     },
     destinationMessage: null,
     offStepMessage: {
-      headline: "K♣とQ♥の並びを\n空いた列へ動かします",
+      headline: "K♣とQ♥の並びを\n空いた列に置きます",
       detail: null,
     },
+    destinationOffStepMessage: null,
     introducedRuleId: "king",
     move: transfer(column(2), column(3), 2),
   },
   {
     message: {
-      headline: "山札をタップすると1枚めくれて\n右隣の捨て札に重なります",
+      headline: "山札をタップすると1枚めくれて\n右隣の捨て札に出ます",
       detail: null,
     },
     destinationMessage: null,
     offStepMessage: { headline: "左上の山札をタップします", detail: null },
+    destinationOffStepMessage: null,
     introducedRuleId: "stock",
     move: { kind: "draw" },
   },
   {
     message: {
-      headline: "動かせる札を探して\n組札へ運ぶか列に置きます",
+      headline: "列と捨て札から動かせる札を探して\n組札へ運ぶか列に置きます",
       detail: null,
     },
     destinationMessage: null,
     offStepMessage: {
-      headline: "動かせる札がまだあります\n組札へ運ぶか列に置きます",
+      headline: "列と捨て札に動かせる札があります\n組札へ運ぶか列に置きます",
       detail: null,
     },
+    destinationOffStepMessage: null,
     introducedRuleId: null,
     move: null,
   },
@@ -496,7 +508,7 @@ const columnRejectionMessages = {
     detail: null,
   },
   "bottom-king": {
-    headline: "Kから並んだ列を丸ごと\n空いた列へ動かしても変わりません",
+    headline: "Kから始まる列は丸ごと\n空いた列へ動かせません",
     detail: null,
   },
   "same-color": {
@@ -504,14 +516,14 @@ const columnRejectionMessages = {
     detail: "色が違う札の上に置きます",
   },
   rank: {
-    headline: "数が1つ小さい札しか置けません",
-    detail: "数が1つ大きく色が違う札の上に置きます",
+    headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+    detail: "選んだ札より数が1つ大きく色が違う札の上に置きます",
   },
 } as const satisfies Record<SolitaireColumnRejection, TutorialMessage>;
 
 const foundationRejectionMessage: TutorialMessage = {
   headline: "組札へは同じマークの札を\n数の順にしか運べません",
-  detail: "組札のいちばん上の次の数を運びます",
+  detail: "組札のいちばん上の札より数が1つ大きい札を運びます",
 };
 
 /** 置けない置き先を押した手の一言。何に当たったかと、直し方を言う。 */
@@ -547,8 +559,11 @@ export function describeSolitaireTutorialStep(
 /** 手を引いている間に、手順に無い山を押したときの一言。 */
 export function describeSolitaireTutorialOffStep(
   step: SolitaireTutorialStep,
+  { selectedSource }: SolitaireTutorialBoardState,
 ): TutorialMessage {
-  return step.offStepMessage;
+  return selectedSource !== null && step.destinationOffStepMessage !== null
+    ? step.destinationOffStepMessage
+    : step.offStepMessage;
 }
 
 /** 手順と、組札へ運んだ札の数で進む。組札から戻すと、そのぶん戻る。 */
@@ -730,10 +745,13 @@ export const solitaireTutorial: Tutorial<
   },
   rules: [
     { id: "foundation", label: "組札へは同じマークの札を数の順に運べます" },
-    { id: "stack", label: "列には数が1つ小さく色が違う札を置けます" },
+    {
+      id: "stack",
+      label: "列のいちばん手前の札には数が1つ小さく色が違う札を置けます",
+    },
     {
       id: "run",
-      label: "数が1つずつ小さく色が交互の並びはまとめて動かせます",
+      label: "数が1つずつ小さくなり色が交互に変わる並びはまとめて動かせます",
     },
     { id: "king", label: "空いた列にはKかKから始まる並びを置けます" },
     { id: "stock", label: "山札をタップすると1枚めくれます" },
