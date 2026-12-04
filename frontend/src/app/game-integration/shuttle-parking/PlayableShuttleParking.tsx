@@ -78,9 +78,11 @@ export function PlayableShuttleParking({
         operation={play.operation}
         isStuck={play.isStuck}
         undoCount={play.undoCount}
+        canRewindBeforeTrap={play.canRewindBeforeTrap}
         canUndo={play.canUndo}
         canRestart={play.canRestart}
         onExitCar={play.exitCar}
+        onRewindBeforeTrap={play.rewindBeforeTrap}
         onUndo={play.undo}
         onRestart={play.restart}
       />

@@ -17,6 +17,13 @@ import {
 } from "@/games/shuttle-parking/score";
 import { getShuttleParkingScoreCriteria } from "@/games/shuttle-parking/ui/result/ShuttleParkingResultScreen/score-criteria";
 
+/** 待ったで戻してから罠に入り直すと手の番号が前後するので、入った順のまま並べる。 */
+export function formatShuttleParkingTrapMoveNumbers(
+  moveNumbers: readonly number[],
+): string {
+  return moveNumbers.map((moveNumber) => `${moveNumber}手目`).join("・");
+}
+
 type ShuttleParkingResultScreenProps = GamePlayResultScreenProps<
   ShuttleParkingDifficulty,
   ShuttleParkingResult
@@ -46,6 +53,16 @@ export function ShuttleParkingResultScreen({
           result.score,
           SHUTTLE_PARKING_SCORE_MAXIMUMS,
         ),
+        ...(result.trapMoveNumbers.length > 0
+          ? [
+              {
+                label: "罠の手",
+                value: formatShuttleParkingTrapMoveNumbers(
+                  result.trapMoveNumbers,
+                ),
+              },
+            ]
+          : []),
         createSpeedFullScoreMetric(result.speedRule),
         createCountMetric("車", result.speedReference.carCount, "台"),
         createCountMetric("乗客", result.speedReference.passengerCount, "人"),

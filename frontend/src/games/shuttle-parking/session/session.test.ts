@@ -4,25 +4,29 @@ import {
   canRestartShuttleParkingSession,
   canUndoShuttleParkingSession,
   createShuttleParkingSession,
+  findShuttleParkingTrapRewind,
   getShuttleParkingSessionResult,
+  isShuttleParkingSessionStuck,
   restartShuttleParkingSession,
+  rewindShuttleParkingSessionBeforeTrap,
   type ShuttleParkingSession,
   undoShuttleParkingSession,
 } from "@/games/shuttle-parking/session/session";
 
-// 4×4・上だけが開いている。赤の車0が青の車1を塞ぐ。待機枠は1つなので、先頭の赤を待たせずに青の車2を出すと詰む。
+// 4×4・上だけが開いている。青の車0が赤の車1を塞ぐ。待機枠は2つ。先頭の赤のために車0を待たせる枠が要るので、
+// 先に黄の車2を出すと罠に入る（車0は最後の枠を埋めて誰も乗れないので出せず、詰む）。
 const problem: ShuttleParkingProblem = {
   lot: {
     size: 4,
     openSides: ["top"],
     cars: [
-      { row: 0, column: 0, orientation: "vertical", capacity: 2, color: "a" },
-      { row: 2, column: 0, orientation: "vertical", capacity: 2, color: "b" },
-      { row: 0, column: 2, orientation: "vertical", capacity: 2, color: "b" },
+      { row: 0, column: 0, orientation: "vertical", capacity: 2, color: "b" },
+      { row: 2, column: 0, orientation: "vertical", capacity: 2, color: "a" },
+      { row: 0, column: 2, orientation: "vertical", capacity: 2, color: "c" },
     ],
   },
-  passengers: ["a", "a", "b", "b", "b", "b"],
-  bayCount: 1,
+  passengers: ["a", "a", "b", "b", "c", "c"],
+  bayCount: 2,
 };
 const startedAt = 1_000;
 
@@ -87,21 +91,47 @@ describe("attemptShuttleParkingSessionExit", () => {
   describe("全員を送り出せなくなる車を出した場合", () => {
     const session = createShuttleParkingSession(problem, startedAt);
 
-    test("罠に入った回数を数えること", () => {
+    test("罠に入った回数と、その手が何手目だったかを数えること", () => {
       const attempt = attemptShuttleParkingSessionExit(session, 2, startedAt);
 
       expect(attempt.outcome).toBe("exited");
-      expect(attempt.session.trapCount).toBe(1);
+      expect(attempt.session).toMatchObject({
+        trapCount: 1,
+        trapMoveNumbers: [1],
+      });
     });
   });
 
-  describe("待機枠が2つの場合", () => {
+  describe("先頭の乗客が乗れない車で最後の待機枠を埋める場合", () => {
+    const session = exitInOrder(
+      createShuttleParkingSession(problem, startedAt),
+      [2],
+    );
+
+    test("盤面を変えず、出せなかった回数として数え、罠にも出した数にも数えないこと", () => {
+      const attempt = attemptShuttleParkingSessionExit(session, 0, startedAt);
+
+      expect(attempt).toMatchObject({ outcome: "blocked", reason: "no-seat" });
+      expect(attempt.session.puzzleState).toBe(session.puzzleState);
+      expect(attempt.session).toMatchObject({
+        blockedExitCount: 1,
+        exitCount: 1,
+        trapCount: 1,
+      });
+    });
+
+    test("出せる車が無いので詰みとすること", () => {
+      expect(isShuttleParkingSessionStuck(session)).toBe(true);
+    });
+  });
+
+  describe("待機枠が3つの場合", () => {
     const session = createShuttleParkingSession(
-      { ...problem, bayCount: 2 },
+      { ...problem, bayCount: 3 },
       startedAt,
     );
 
-    test("先に車2を出しても、車0で赤を運べるので罠に数えないこと", () => {
+    test("先に車2を出しても、車0を待たせる枠が残るので罠に数えないこと", () => {
       const attempt = attemptShuttleParkingSessionExit(session, 2, startedAt);
 
       expect(attempt.session.trapCount).toBe(0);
@@ -111,13 +141,13 @@ describe("attemptShuttleParkingSessionExit", () => {
   describe("最後の車を出した場合", () => {
     const session = exitInOrder(
       createShuttleParkingSession(problem, startedAt),
-      [0, 2],
+      [0, 1],
     );
 
     test("出した時刻でクリアにすること", () => {
       const attempt = attemptShuttleParkingSessionExit(
         session,
-        1,
+        2,
         startedAt + 30_000,
       );
 
@@ -133,7 +163,7 @@ describe("attemptShuttleParkingSessionExit", () => {
   describe("クリアした後の場合", () => {
     const session = exitInOrder(
       createShuttleParkingSession(problem, startedAt),
-      [0, 2, 1],
+      [0, 1, 2],
     );
 
     test("受け付けないこと", () => {
@@ -171,11 +201,44 @@ describe("undoShuttleParkingSession", () => {
   });
 });
 
+describe("rewindShuttleParkingSessionBeforeTrap", () => {
+  describe("罠に入った後の場合", () => {
+    const session = exitInOrder(
+      createShuttleParkingSession(problem, startedAt),
+      [2],
+    );
+
+    test("全員を送り出せる最も新しい盤面まで、待ったを続けたのと同じに戻すこと", () => {
+      const rewound = rewindShuttleParkingSessionBeforeTrap(session);
+
+      expect(findShuttleParkingTrapRewind(session)).toEqual({
+        index: 0,
+        steps: 1,
+      });
+      expect(rewound.puzzleState.parkedCarIds).toEqual([0, 1, 2]);
+      expect(rewound).toMatchObject({ undoCount: 1, trapCount: 1 });
+      expect(isShuttleParkingSessionStuck(rewound)).toBe(false);
+    });
+  });
+
+  describe("全員を送り出せる盤面の場合", () => {
+    const session = exitInOrder(
+      createShuttleParkingSession(problem, startedAt),
+      [0],
+    );
+
+    test("戻し先を示さず、session を変えないこと", () => {
+      expect(findShuttleParkingTrapRewind(session)).toBeNull();
+      expect(rewindShuttleParkingSessionBeforeTrap(session)).toBe(session);
+    });
+  });
+});
+
 describe("restartShuttleParkingSession", () => {
   describe("車を出した後の場合", () => {
     const session = exitInOrder(
       createShuttleParkingSession(problem, startedAt),
-      [0, 2],
+      [0, 1],
     );
 
     test("最初の盤面に戻し、時間と回数を残すこと", () => {
@@ -216,7 +279,7 @@ describe("getShuttleParkingSessionResult", () => {
       undoShuttleParkingSession(
         exitInOrder(createShuttleParkingSession(problem, startedAt), [2]),
       ),
-      [0, 2, 1],
+      [0, 1, 2],
       startedAt + 20_000,
     );
 
@@ -228,6 +291,7 @@ describe("getShuttleParkingSessionResult", () => {
         exitCount: 4,
         blockedExitCount: 0,
         trapCount: 1,
+        trapMoveNumbers: [1],
         undoCount: 1,
         restartCount: 0,
       });

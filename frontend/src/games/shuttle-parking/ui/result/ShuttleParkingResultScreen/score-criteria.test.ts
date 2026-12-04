@@ -8,6 +8,7 @@ describe("getShuttleParkingScoreCriteria", () => {
     exitCount: 13,
     blockedExitCount: 0,
     trapCount: 1,
+    trapMoveNumbers: [4],
     undoCount: 1,
     restartCount: 0,
     speedReference: { carCount: 12, passengerCount: 31, trapWeight: 6 },

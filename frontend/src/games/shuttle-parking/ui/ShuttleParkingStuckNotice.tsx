@@ -1,4 +1,4 @@
-import { Undo2 } from "lucide-react";
+import { Rewind, Undo2 } from "lucide-react";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { Button } from "@/components/ui/button";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
@@ -6,23 +6,32 @@ import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 /** 詰んだときの知らせの言葉。遊び方の見出しも、この言葉にそろえる。 */
 export const STUCK_NOTICE_LABEL = "出せる車がありません";
 
+/** 罠に入る前の盤面まで戻すボタンの名前。 */
+export const REWIND_BEFORE_TRAP_LABEL = "罠に入る前まで戻す";
+
 /** 盤面を戻すボタンは、メニューの「盤面を戻す」と同じアイコンにする。 */
 const RestartIcon = playMenuOperationItems.restart.icon;
 
 type ShuttleParkingStuckNoticeProps = {
   canUndo: boolean;
+  /** 罠に入る前の盤面が分かるか。分からなければボタンを出さない。 */
+  canRewindBeforeTrap?: boolean;
   onUndo: () => void;
+  onRewindBeforeTrap?: () => void;
   onRestart: () => void;
 };
 
 /**
- * 詰みの知らせ。原因を探すときに駐車場を見られるよう、言葉と2つのボタンを1行に詰めて駐車場の下に出す。
+ * 詰みの知らせ。原因を探すときに駐車場を見られるよう、言葉とボタンを1行に詰めて駐車場の下に出す。
+ * 罠は出した時点で数えてあるので、罠に入る前の盤面まで一度に戻すボタンも置き、戻し先を探す手間だけを省く。
  * 1行の高さは、駐車場の下に取る知らせの置き場（`ShuttleParkingScene` の `LOT_NOTICE_HEIGHT`）に収める。
  * 待ったは待機枠の行の待ったと同じアイコンだけのボタンにする。遊び方では同じ姿を押しても何も起きない図で見せる。
  */
 export function ShuttleParkingStuckNotice({
   canUndo,
+  canRewindBeforeTrap = false,
   onUndo,
+  onRewindBeforeTrap,
   onRestart,
 }: ShuttleParkingStuckNoticeProps) {
   return (
@@ -42,6 +51,17 @@ export function ShuttleParkingStuckNotice({
         >
           <Undo2 />
         </Button>
+        {canRewindBeforeTrap && onRewindBeforeTrap ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onRewindBeforeTrap}
+          >
+            <Rewind />
+            {REWIND_BEFORE_TRAP_LABEL}
+          </Button>
+        ) : null}
         <Button type="button" variant="secondary" size="sm" onClick={onRestart}>
           <RestartIcon />
           {/* 1行に収まらない狭い画面では、メニューと同じアイコンだけを見せる。遊び方の見本も同じ姿になる。 */}

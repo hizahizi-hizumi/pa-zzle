@@ -37,6 +37,7 @@ const record = createShuttleParkingPlayRecord({
     exitCount: 15,
     blockedExitCount: 2,
     trapCount: 1,
+    trapMoveNumbers: [4],
     undoCount: 3,
     restartCount: 0,
   },

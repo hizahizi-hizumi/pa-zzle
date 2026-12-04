@@ -23,7 +23,7 @@ describe("judgeShuttleParkingExample", () => {
   test.each([
     ["前の空いた車", exitRuleExamples[0], true, null],
     ["前を塞がれた車", exitRuleExamples[1], false, "path-blocked"],
-    ["待機枠が埋まった盤面の車", baysRuleExample, false, "bays-full"],
+    ["最後の待機枠を乗れない車で埋める車", baysRuleExample, false, "no-seat"],
     ["乗る例の車", boardRuleExample, true, null],
     ["操作の例の車", exitOperationExample, true, null],
   ] as const)(
@@ -48,6 +48,27 @@ describe("tapShuttleParkingExampleCar", () => {
       type: "blocked",
       reason: "path-blocked",
     });
+  });
+
+  test("最後の待機枠を乗れない車で埋める車を押すと、盤面を変えずに揺らす知らせだけを返すこと", () => {
+    const tapped = tapHint(baysRuleExample);
+
+    expect(tapped.state).toBe(tapped.initial);
+    expect(tapped.operation).toMatchObject({
+      type: "blocked",
+      reason: "no-seat",
+    });
+  });
+
+  test("待機枠の例で先頭の乗客が乗れる車は、最後の枠へ出せること", () => {
+    const tapped = tapShuttleParkingExampleCar(
+      createShuttleParkingExampleBoard(baysRuleExample),
+      2,
+      1,
+      0,
+    );
+
+    expect(tapped.operation).toMatchObject({ type: "exited", carId: 2 });
   });
 
   test("塞がれた例で前の車を出すと、手がかりの車は出られる判定に変わること", () => {

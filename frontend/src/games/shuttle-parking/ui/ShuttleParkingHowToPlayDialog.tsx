@@ -30,6 +30,7 @@ import {
 import { GoalPlayback } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog/TouchableExample";
 import {
+  REWIND_BEFORE_TRAP_LABEL,
   ShuttleParkingStuckNotice,
   STUCK_NOTICE_LABEL,
 } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
@@ -142,7 +143,7 @@ export function ShuttleParkingHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="待機枠が/埋まっていると/次の車を/出せません。/先頭の乗客が/乗れる車が/無いまま/埋まると/詰みです。"
+            text="最後の/待機枠には/先頭の乗客が/乗れる車しか/出せません。/出せる車が/無くなると/詰みです。"
             arrangement="stacked"
             examples={
               <TouchableExample example={baysRuleExample} caption="exit" />
@@ -183,13 +184,15 @@ export function ShuttleParkingHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="どの車も/出せなくなると/駐車場の下に/出ます。/原因は/何台か前の/出し方の/こともあります。/何台か戻して/出し直せます。"
+                text={`どの車も/出せなくなると/駐車場の下に/出ます。/原因は/何台か前の/出し方の/こともあります。/「${REWIND_BEFORE_TRAP_LABEL}」で/罠の車を/出す前の/盤面まで/一度に/戻せます。`}
                 arrangement="stacked"
                 examples={
                   <span aria-hidden="true" inert className="flex">
                     <ShuttleParkingStuckNotice
                       canUndo
+                      canRewindBeforeTrap
                       onUndo={ignoreFigurePress}
+                      onRewindBeforeTrap={ignoreFigurePress}
                       onRestart={ignoreFigurePress}
                     />
                   </span>

@@ -35,7 +35,10 @@ type ShuttleParkingPlayProps = GamePlayScreenProps<
     operation: ShuttleParkingOperation | null;
     isStuck: boolean;
     undoCount: number;
+    /** 詰んだとき、罠に入る前の盤面まで戻せるか。 */
+    canRewindBeforeTrap: boolean;
     onExitCar: (carId: ShuttleParkingCarId) => void;
+    onRewindBeforeTrap: () => void;
   };
 
 export function ShuttleParkingPlay({
@@ -49,9 +52,11 @@ export function ShuttleParkingPlay({
   operation,
   isStuck,
   undoCount,
+  canRewindBeforeTrap,
   canUndo,
   canRestart,
   onExitCar,
+  onRewindBeforeTrap,
   onUndo,
   onRestart,
   onReplay,
@@ -67,9 +72,18 @@ export function ShuttleParkingPlay({
   useShuttleParkingSoundEffects(operation, progress);
   const mainRef = useRef<HTMLElement>(null);
 
-  // 詰みの知らせは待ったで消えるので、押した後のフォーカスを待機枠の行の待ったへ移す。押せなければ盤面の最初の車へ。
+  // 詰みの知らせは戻すと消えるので、押した後のフォーカスを待機枠の行の待ったへ移す。押せなければ盤面の最初の車へ。
   function undoFromStuckNotice() {
     onUndo();
+    focusAfterStuckNotice();
+  }
+
+  function rewindFromStuckNotice() {
+    onRewindBeforeTrap();
+    focusAfterStuckNotice();
+  }
+
+  function focusAfterStuckNotice() {
     requestAnimationFrame(() => {
       const main = mainRef.current;
       const target =
@@ -146,7 +160,9 @@ export function ShuttleParkingPlay({
               ? () => (
                   <ShuttleParkingStuckNotice
                     canUndo={canUndo}
+                    canRewindBeforeTrap={canRewindBeforeTrap}
                     onUndo={undoFromStuckNotice}
+                    onRewindBeforeTrap={rewindFromStuckNotice}
                     onRestart={onRestart}
                   />
                 )

@@ -42,6 +42,21 @@
   animation: shuttle-parking-board 160ms ease-out;
 }
 
+@keyframes shuttle-parking-no-seat-notice {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.shuttle-parking-no-seat-notice {
+  animation: shuttle-parking-no-seat-notice 1600ms linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shuttle-parking-exiting-car {
     display: none;

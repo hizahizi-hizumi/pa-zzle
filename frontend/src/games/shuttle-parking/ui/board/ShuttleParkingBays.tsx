@@ -26,7 +26,15 @@ type ShuttleParkingBaysProps = {
   leadingAction?: ReactNode;
   /** 待機枠が埋まっていて出せなかった操作ごとに変わる値。変わるたびに待機枠を揺らす。 */
   fullNoticeKey?: number | null;
+  /**
+   * 入れると最後の枠が埋まって先頭の乗客が乗れず、出せなかった操作ごとに変わる値。変わるたびに、空いている最後の枠に
+   * 短い言葉を出す（前をふさぐ車を光らせるのと同じく、出せないわけを押した所の近くで見せる）。
+   */
+  noSeatNoticeKey?: number | null;
 };
+
+/** 最後の枠に入れられないわけの言葉。 */
+export const NO_SEAT_NOTICE_LABEL = "入れると詰み";
 
 function describeWaitingCar(
   car: ShuttleParkingCar,
@@ -53,6 +61,7 @@ export function ShuttleParkingBays({
   departingCarId = null,
   leadingAction,
   fullNoticeKey = null,
+  noSeatNoticeKey = null,
 }: ShuttleParkingBaysProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const carElements = useRef(new Map<ShuttleParkingCarId, HTMLElement>());
@@ -123,6 +132,20 @@ export function ShuttleParkingBays({
           className="absolute inset-0 grid gap-1.5"
           style={columns}
         >
+          {noSeatNoticeKey !== null && waitingCars.length < bayCount ? (
+            <li
+              key={`no-seat-${noSeatNoticeKey}`}
+              role="status"
+              aria-label="先頭の乗客が乗れないので、最後の枠に入れると詰みます"
+              className="shuttle-parking-no-seat-notice flex items-center justify-center rounded-md bg-foreground/85 px-1 text-center font-bold text-[11px] text-background leading-tight"
+              style={{
+                gridRowStart: 1,
+                gridColumnStart: waitingCars.length + 1,
+              }}
+            >
+              {NO_SEAT_NOTICE_LABEL}
+            </li>
+          ) : null}
           {waitingCars.map(({ carId, seatedCount }) => (
             <li
               key={carId}

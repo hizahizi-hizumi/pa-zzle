@@ -31,11 +31,7 @@ import type {
   ShuttleParkingCarId,
   ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
-import {
-  isShuttleParkingStuck,
-  type ShuttleParkingExitBlock,
-  type ShuttleParkingState,
-} from "@/games/shuttle-parking/puzzle/rules";
+import type { ShuttleParkingState } from "@/games/shuttle-parking/puzzle/rules";
 import {
   calculateShuttleParkingPlayScore,
   calculateShuttleParkingSpeedScoreRule,
@@ -47,9 +43,13 @@ import {
   canRestartShuttleParkingSession,
   canUndoShuttleParkingSession,
   createShuttleParkingSession,
+  findShuttleParkingTrapRewind,
   getShuttleParkingSessionResult,
+  isShuttleParkingSessionStuck,
   restartShuttleParkingSession,
+  rewindShuttleParkingSessionBeforeTrap,
   type ShuttleParkingSession,
+  type ShuttleParkingSessionBlock,
   type ShuttleParkingSessionResult,
   undoShuttleParkingSession,
 } from "@/games/shuttle-parking/session/session";
@@ -70,7 +70,7 @@ export type ShuttleParkingOperation =
       id: number;
       type: "blocked";
       carId: ShuttleParkingCarId;
-    } & ShuttleParkingExitBlock);
+    } & ShuttleParkingSessionBlock);
 
 export type ShuttleParkingResult = ShuttleParkingSessionResult & {
   speedReference: ShuttleParkingSpeedReference;
@@ -123,6 +123,9 @@ export type ShuttleParkingPlay = GamePlay<
     isStuck: boolean;
     undoCount: number;
     exitCar: (carId: ShuttleParkingCarId) => void;
+    /** 詰んだとき、罠に入る前の盤面まで戻せるか。 */
+    canRewindBeforeTrap: boolean;
+    rewindBeforeTrap: () => void;
   };
 
 type ShuttleParkingPlayState = {
@@ -227,6 +230,16 @@ export function useShuttleParkingPlay(
     });
   }, []);
 
+  const rewindBeforeTrap = useCallback(() => {
+    setPlay((current) => {
+      const next = applyPlaySession(
+        current,
+        rewindShuttleParkingSessionBeforeTrap(current.session),
+      );
+      return next === current ? current : { ...next, operation: null };
+    });
+  }, []);
+
   const restart = useCallback(() => {
     setPlay((current) => {
       const next = applyPlaySession(
@@ -261,6 +274,12 @@ export function useShuttleParkingPlay(
     setPlay(completePlayClearAnimation);
   }, []);
 
+  const isStuck = isShuttleParkingSessionStuck(session);
+  const canRewindBeforeTrap = useMemo(
+    () => isStuck && findShuttleParkingTrapRewind(session) !== null,
+    [isStuck, session],
+  );
+
   const result = useMemo(() => {
     const sessionResult = getShuttleParkingSessionResult(session);
     return sessionResult
@@ -281,7 +300,9 @@ export function useShuttleParkingPlay(
     problem: session.problem,
     state: session.puzzleState,
     operation: play.operation,
-    isStuck: isShuttleParkingStuck(session.problem, session.puzzleState),
+    isStuck,
+    canRewindBeforeTrap,
+    rewindBeforeTrap,
     undoCount: session.undoCount,
     canUndo: canUndoShuttleParkingSession(session),
     canRestart: canRestartShuttleParkingSession(session),

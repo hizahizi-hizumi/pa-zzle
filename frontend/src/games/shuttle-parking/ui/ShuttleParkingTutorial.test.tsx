@@ -96,23 +96,10 @@ describe("ShuttleParkingTutorial", () => {
         press(4);
       });
 
-      test("詰みの知らせと「待った」で戻す一言を出すこと", () => {
-        expect(within(getScreen()).getByRole("status")).toBeTruthy();
-        expect(
-          within(getScreen()).getByText(/出せる車もなくなりました/),
-        ).toBeTruthy();
-      });
-
-      test("知らせの「待った」で戻すと、その車が駐車場に戻ること", () => {
-        fireEvent.click(
-          within(within(getScreen()).getByRole("status")).getByRole("button", {
-            name: "待った",
-          }),
-        );
-
+      test("車を駐車場に残し、最後の枠には出せない一言を出すこと", () => {
         expect(getCar(4)).toBeTruthy();
         expect(
-          within(getScreen()).getByText(shown(steps[2]!.message.headline)),
+          within(getScreen()).getByText(/最後の枠には出せません/),
         ).toBeTruthy();
       });
     });

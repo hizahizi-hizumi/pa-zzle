@@ -7,6 +7,10 @@ import {
   type ShuttleParkingPuzzle,
   type ShuttleParkingState,
 } from "@/games/shuttle-parking/puzzle/rules";
+import {
+  exitShuttleParkingSessionCar,
+  type ShuttleParkingSessionBlock,
+} from "@/games/shuttle-parking/session/session";
 
 /**
  * 遊び方の触れる例1つ。`setup` の順に出した盤面から始め、`hintCarId` の車に押す所の手がかりを付ける。
@@ -55,7 +59,7 @@ export function tapShuttleParkingExampleCar(
   operationId: number,
   tappedAt: number,
 ): ShuttleParkingExampleBoard {
-  const exit = exitShuttleParkingCar(board.puzzle, board.state, carId);
+  const exit = exitShuttleParkingSessionCar(board.puzzle, board.state, carId);
   switch (exit.outcome) {
     case "not-parked":
       return board;
@@ -99,7 +103,7 @@ export function isShuttleParkingExampleChanged(
 export type ShuttleParkingExampleVerdict = {
   exitable: boolean;
   tried: boolean;
-  reason: "path-blocked" | "bays-full" | null;
+  reason: ShuttleParkingSessionBlock["reason"] | null;
   boardedCount: number;
   departedCount: number;
 };
@@ -121,7 +125,11 @@ export function judgeShuttleParkingExample(
         .length,
     };
   }
-  const exit = exitShuttleParkingCar(board.puzzle, board.state, hintCarId);
+  const exit = exitShuttleParkingSessionCar(
+    board.puzzle,
+    board.state,
+    hintCarId,
+  );
   return {
     exitable: exit.outcome === "exited",
     tried: operation?.carId === hintCarId,
@@ -242,7 +250,7 @@ export const boardOrderExample = {
   hintCarId: 2,
 } as const satisfies ShuttleParkingHowToPlayExample;
 
-/** 待機枠2つが黄と青の車で埋まっていて、前の空いた赤の車も出せない。先頭の赤が乗れる車が無く、詰んでいる。 */
+/** 待機枠2つのうち1つに黄の車が待っていて、先頭は赤。青の車は最後の枠を埋めて誰も乗れないので出せず、赤の車は出せる。 */
 export const baysRuleExample = {
   puzzle: {
     lot: {
@@ -257,8 +265,8 @@ export const baysRuleExample = {
     passengers: ["a", "a", "b", "b", "c", "c"],
     bayCount: 2,
   },
-  setup: [0, 1],
-  hintCarId: 2,
+  setup: [0],
+  hintCarId: 1,
 } as const satisfies ShuttleParkingHowToPlayExample;
 
 /** 操作の例。押すと出て、先頭の乗客が乗る。 */

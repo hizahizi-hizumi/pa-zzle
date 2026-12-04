@@ -8,6 +8,7 @@ import {
 import type { ComponentProps } from "react";
 
 import { ShuttleParkingPlay } from "@/games/shuttle-parking/ui/ShuttleParkingPlay";
+import { REWIND_BEFORE_TRAP_LABEL } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
 
 afterEach(cleanup);
 
@@ -57,11 +58,13 @@ function createProps(): ComponentProps<typeof ShuttleParkingPlay> {
     undoCount: 1,
     canUndo: true,
     canRestart: true,
+    canRewindBeforeTrap: false,
     result: null,
     recordFeedback: { kind: "none" } as const,
     onExitCar: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
+    onRewindBeforeTrap: vi.fn(),
     onReplay: vi.fn(),
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
@@ -160,6 +163,14 @@ describe("詰んだ場合", () => {
     expect(notice.textContent).toBe("出せる車がありません盤面を戻す");
   });
 
+  test("罠に入る前の盤面が分からなければ、戻すボタンを出さないこと", () => {
+    expect(
+      within(screen.getByRole("status")).queryByRole("button", {
+        name: REWIND_BEFORE_TRAP_LABEL,
+      }),
+    ).toBeNull();
+  });
+
   test("知らせの待ったで1台戻すこと", () => {
     fireEvent.click(
       within(screen.getByRole("status")).getByRole("button", {
@@ -206,5 +217,24 @@ describe("クリア演出の場合", () => {
     await vi.waitFor(() => {
       expect(props.onClearAnimationComplete).toHaveBeenCalledOnce();
     });
+  });
+});
+
+describe("罠に入って詰んだ場合", () => {
+  let props: ComponentProps<typeof ShuttleParkingPlay>;
+
+  beforeEach(() => {
+    props = { ...createProps(), isStuck: true, canRewindBeforeTrap: true };
+    render(<ShuttleParkingPlay {...props} />);
+  });
+
+  test("知らせの「罠に入る前まで戻す」で戻すこと", () => {
+    fireEvent.click(
+      within(screen.getByRole("status")).getByRole("button", {
+        name: REWIND_BEFORE_TRAP_LABEL,
+      }),
+    );
+
+    expect(props.onRewindBeforeTrap).toHaveBeenCalledOnce();
   });
 });

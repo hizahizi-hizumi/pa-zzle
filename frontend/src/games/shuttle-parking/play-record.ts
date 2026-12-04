@@ -75,6 +75,9 @@ function isShuttleParkingPerformance(
     isNonNegativeInteger(value.trapCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.restartCount) &&
+    Array.isArray(value.trapMoveNumbers) &&
+    value.trapMoveNumbers.length === value.trapCount &&
+    value.trapMoveNumbers.every(isPositiveInteger) &&
     // 待ったや盤面を戻す操作で戻した車も再び出すため、出庫数は車の数以上になる。
     value.exitCount >= carCount &&
     value.trapCount <= value.exitCount
@@ -159,6 +162,7 @@ export function createShuttleParkingPlayRecord({
         exitCount: result.exitCount,
         blockedExitCount: result.blockedExitCount,
         trapCount: result.trapCount,
+        trapMoveNumbers: [...result.trapMoveNumbers],
         undoCount: result.undoCount,
         restartCount: result.restartCount,
       },

@@ -141,6 +141,11 @@ export function ShuttleParkingScene({
             ? operation.id
             : null
         }
+        noSeatNoticeKey={
+          operation?.type === "blocked" && operation.reason === "no-seat"
+            ? operation.id
+            : null
+        }
         leadingAction={leadingAction}
       />
       {layout === "fill" ? (

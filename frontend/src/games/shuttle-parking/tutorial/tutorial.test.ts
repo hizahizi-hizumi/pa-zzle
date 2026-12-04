@@ -3,7 +3,6 @@ import {
   createShuttleParkingInitialState,
   exitShuttleParkingCar,
   isShuttleParkingCleared,
-  isShuttleParkingStuck,
   listShuttleParkingExitableCarIds,
   type ShuttleParkingState,
 } from "@/games/shuttle-parking/puzzle/rules";
@@ -146,21 +145,13 @@ describe("読みの手順", () => {
     expect(bad.length).toBeGreaterThan(0);
   });
 
-  describe("先頭の乗客が乗れない車を出した場合", () => {
-    const stuck = tap(reading, [bad[0]!]);
+  test("先頭の乗客が乗れない車は、盤面を変えずに最後の枠には出せないと返すこと", () => {
+    const blocked = tap(reading, [bad[0]!]);
 
-    test("盤面を進めて詰ませ、「待った」で戻すよう返すこと", () => {
-      expect(isShuttleParkingStuck(problem, stuck.boardState.state)).toBe(true);
-      expect(stuck.stepIndex).toBe(2);
-      expect(message(stuck)).toContain("出せる車もなくなりました");
-    });
-
-    test("「待った」で読みの手順の盤面に戻すこと", () => {
-      const undone = undo(stuck);
-
-      expect(undone.boardState.state).toBe(state);
-      expect(message(undone)).toBe(steps[2]!.message.headline);
-    });
+    expect(blocked.boardState.state).toBe(state);
+    expect(blocked.violated).toBe(true);
+    expect(blocked.stepIndex).toBe(2);
+    expect(message(blocked)).toContain("最後の枠には出せません");
   });
 
   test("先頭の乗客が乗れる車を出すと手を離し、2台以上が残ること", () => {
