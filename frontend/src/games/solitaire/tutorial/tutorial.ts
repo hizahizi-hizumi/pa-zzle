@@ -44,7 +44,10 @@ import type {
  * - `run`: 数が1つずつ小さく色が交互に変わる並びは、まとめて動かせる。
  * - `king`: 空いた列には、K か K から始まる並びを置ける。
  * - `stock`: 山札を押すと1枚めくれて、捨て札に重なる。
+ * - `waste`: 捨て札は、いちばん上の札だけを動かせる。
  * - `recycle`: 山札が空のときに押すと、捨て札が山札に戻る。
+ * - `reading`: 置ける札があるうちは山札をめくらずに置き、置ける札が無くなったら山札をめくる。レベル1を進めるのに要る読みで、
+ *   どの手の決め手にもならず、読みの手順で山札を押したときの返し方を決める。
  */
 export type SolitaireTutorialRuleId =
   | "foundation"
@@ -52,7 +55,9 @@ export type SolitaireTutorialRuleId =
   | "run"
   | "king"
   | "stock"
-  | "recycle";
+  | "waste"
+  | "recycle"
+  | "reading";
 
 export type SolitaireTutorialAction = { pile: SolitairePile };
 
@@ -98,13 +103,14 @@ export type SolitaireTutorialSituation = TutorialSituation<
 const card = createSolitaireCard;
 
 /**
- * 組札を途中まで積み上げた盤面。列の J・Q・K と、山札の K♦、捨て札の J♣ の10枚を組札へ運び切ると完成する。
+ * 組札を途中まで積み上げた盤面。列の J・Q・K と、山札の K♦、捨て札の 9♥・10♥ の11枚を組札へ運び切ると完成する。
  * 札を全部配った盤面から始めると、解き終えるまでに100手を超えるので、本番と同じ52枚の盤面のまま、組札へ運び終えた札を除いて小さくする。
  * どの列も、手順で動かす並びのすぐ奥に、その並びと続かない札を置き、選んだときに囲む並びと、手順で動かす札をそろえる。
- * 山札は1枚だけにして、めくる手順で山札が空になり、続く手順で捨て札を山札へ戻せるようにする。
+ * 山札は1枚だけにして、めくる手順で山札が空になり、めくった K♦ を捨て札から動かした後、続く手順で捨て札を山札へ戻せるようにする。
+ * 戻す前の捨て札のいちばん上（10♥）は、どこにも置けない。
  *
  * ```text
- * 組札: ♠J ♥10 ♦J ♣10   山札: K♦   捨て札: J♣
+ * 組札: ♠J ♥8 ♦J ♣J   山札: K♦   捨て札: 9♥ 10♥（下から上へ）
  * 列1: K♥ Q♥ Q♠      （奥から手前へ）
  * 列2: K♠ Q♣ J♥
  * 列3: Q♦ K♣
@@ -122,8 +128,8 @@ const startState: SolitaireState = {
     [],
   ],
   stock: [card("diamonds", 13)],
-  waste: [card("clubs", 11)],
-  foundations: { spades: 11, hearts: 10, diamonds: 11, clubs: 10 },
+  waste: [card("hearts", 9), card("hearts", 10)],
+  foundations: { spades: 11, hearts: 8, diamonds: 11, clubs: 11 },
 };
 
 /** 4つの組札に K まで積み上げた盤面。導入で、始めの盤面より先に見せる。 */
@@ -155,9 +161,11 @@ function transfer(
  * - 並び: 列2 の Q♣・J♥ の並びを、列1 の K♥ の上へまとめて動かす。
  * - 空いた列: 列3 の K♣・Q♥ の並びを列4 へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
  * - 山札: 山札をめくって K♦ を出す。山札が空になる。
- * - 山札を戻す: 空の山札を押して、捨て札の J♣・K♦ を山札へ戻す。
- * - 読み: 印を付けずに、J♥・K♠・Q♦ のどれかを組札へ運ぶか、Q♦・Q♥ を K♠ の上に置く手を自分で選ばせる。
- * 手を離した後は、組札へ運べる札を運んでいけば、どの順でも完成する。J♣ と K♦ は山札をめくると出てくる。
+ * - 捨て札: 捨て札のいちばん上の K♦ を、いちばん左の空いた列（列5）に置く。
+ * - 山札を戻す: 空の山札を押して、捨て札の 9♥・10♥ を山札へ戻す。
+ * - 読み: 印を付けずに、K♠・Q♦ を組札へ運ぶか、Q♦・Q♥ を K♠ の上に、Q♣・J♥ を K♦ の上に置く手を自分で選ばせる。
+ *   置ける札があるので、山札はめくらせない。
+ * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
  */
 const steps: readonly SolitaireTutorialStep[] = [
   {
@@ -233,6 +241,23 @@ const steps: readonly SolitaireTutorialStep[] = [
   },
   {
     message: {
+      headline: "捨て札は\nいちばん上の札だけ動かせます",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: {
+      headline: "K♦を\nいちばん左の空いた列に置きます",
+      detail: null,
+    },
+    destinationOffStepMessage: {
+      headline: "いちばん左の空いた列をタップして\nK♦を置きます",
+      detail: null,
+    },
+    introducedRuleId: "waste",
+    move: transfer({ pile: "waste" }, column(4), 1),
+  },
+  {
+    message: {
       headline: "空の山札をタップすると\n捨て札が山札に戻ります",
       detail: null,
     },
@@ -248,7 +273,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "動かせる札を探して\n組札へ運ぶか列に置きます",
-      detail: null,
+      detail: "置ける札が無くなったら山札をめくります",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -256,7 +281,7 @@ const steps: readonly SolitaireTutorialStep[] = [
       detail: null,
     },
     destinationOffStepMessage: null,
-    introducedRuleId: null,
+    introducedRuleId: "reading",
     move: null,
   },
 ];
@@ -309,7 +334,7 @@ function isStepPress(
   );
 }
 
-/** 手を打つのに要るルール。山札を押す手は、めくるなら山札の、戻すなら山札を戻すルールだけで打てる。 */
+/** 手を打つのに要るルール。山札を押す手は、めくるなら山札の、戻すなら山札を戻すルールだけで打てる。捨て札から動かす手には、捨て札のルールも要る。 */
 export function listSolitaireTutorialMoveRules(
   state: SolitaireState,
   move: SolitaireMove,
@@ -320,14 +345,23 @@ export function listSolitaireTutorialMoveRules(
   if (move.kind === "recycle") {
     return ["recycle"];
   }
+  const source = move.source.pile === "waste" ? (["waste"] as const) : [];
   if (move.destination.pile === "foundation") {
-    return ["foundation"];
+    return [...source, "foundation"];
   }
   const destination = state.columns[move.destination.columnIndex] ?? [];
   return [
+    ...source,
     destination.length === 0 ? "king" : "stack",
     ...(move.cardCount > 1 ? (["run"] as const) : []),
   ];
+}
+
+/** 組札へ運ぶか列に置ける札があるか。組札から戻す手は数えない。 */
+function hasPlaceableCard(state: SolitaireState): boolean {
+  return listSolitaireMoves(state).some(
+    (move) => move.kind === "transfer" && !isReturnFromFoundation(move),
+  );
 }
 
 /**
@@ -483,8 +517,8 @@ function performMarkedStep(
 
 /**
  * 印を付けない読みの手順と、手を離した後。本番と同じく山を選び、置き、選ぶのをやめる。置けない置き先は、選んだまま返してルールに合わない手とする。
- * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。山札を押す手は本番と同じく受け付けて手順を続け、組札から札を取り出す手は、
- * 手順に無い手として受け流す。
+ * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。置ける札があるうちに山札を押す手と、組札の札を選ぶ手は、手順に無い手として受け流す。
+ * 置ける札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
  * 手を離した後は、本番と同じくどの手も受け付ける。札の無い山を押したときも、本番と同じく盤面が応えるよう、押したことを残す。
  */
 function performUnmarked(
@@ -501,7 +535,11 @@ function performUnmarked(
     case "source-deselected":
       return { state: press(board, pile, selection), outcome: "continued" };
     case "move":
-      if (reading && isReturnFromFoundation(selection.move)) {
+      if (
+        reading &&
+        selection.move.kind !== "transfer" &&
+        hasPlaceableCard(board.state)
+      ) {
         return ignore(board);
       }
       return finishMove(
@@ -709,11 +747,21 @@ export function describeSolitaireTutorialStep(
     : step.message;
 }
 
-/** 手を引いている間に、手順に無い山を押したときの一言。 */
+/** 読みの手順で、置ける札があるうちに山札を押したときの一言。 */
+const readingDrawMessage: TutorialMessage = {
+  headline: "置ける札があるうちは\n山札をめくらずに置きます",
+  detail: null,
+};
+
+/** 手を引いている間に、手順に無い山 `pile` を押したときの一言。 */
 export function describeSolitaireTutorialOffStep(
   step: SolitaireTutorialStep,
   { selectedSource }: SolitaireTutorialBoardState,
+  pile: SolitairePile,
 ): TutorialMessage {
+  if (step.move === null && pile.pile === "stock") {
+    return readingDrawMessage;
+  }
   return selectedSource !== null && step.destinationOffStepMessage !== null
     ? step.destinationOffStepMessage
     : step.offStepMessage;
@@ -962,7 +1010,9 @@ export const solitaireTutorial: Tutorial<
     },
     { id: "king", label: "空いた列にはKかKから始まる並びを置けます" },
     { id: "stock", label: "山札をタップすると1枚めくれます" },
+    { id: "waste", label: "捨て札はいちばん上の札だけ動かせます" },
     { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
+    { id: "reading", label: "置ける札が無くなったら山札をめくります" },
   ],
   steps,
   // 組札から戻す手や取り消し方など、手順で伝えないルールは遊び方に任せるので、手を離すときにその在りかを伝える。

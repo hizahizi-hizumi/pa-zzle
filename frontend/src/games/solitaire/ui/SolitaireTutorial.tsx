@@ -187,9 +187,11 @@ export function SolitaireTutorial({
     move: SolitaireMove;
     requestedProgress: SolitaireTutorialProgress;
   } | null>(null);
-  // 手を引いている間に、手順に無い山を押したときの進行。押したときは、今の手順で何をするかの一言で返す。
-  const [offStepProgress, setOffStepProgress] =
-    useState<SolitaireTutorialProgress | null>(null);
+  // 手を引いている間に、手順に無い山を押したときの進行と、押した山。押したときは、今の手順で何をするかの一言で返す。
+  const [offStep, setOffStep] = useState<{
+    progress: SolitaireTutorialProgress;
+    pile: SolitairePile;
+  } | null>(null);
   // 操作の `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
   // 手を引いている間に、印の無い山を押されたら、押されるたびに印の線を短く濃くして戻す。
@@ -203,7 +205,8 @@ export function SolitaireTutorial({
   const solving = progress.phase === "playing";
   const hintShown = !guiding && hint !== null;
   const recallId = recall?.progress === progress ? recall.id : null;
-  const offStepShown = guiding && offStepProgress === progress;
+  const offStepPile =
+    guiding && offStep?.progress === progress ? offStep.pile : null;
   const shownProgress = progressBeforeMove ?? progress;
   // 手を引いている間は、札が着くまで次の手を受け付けず、どの手順の一言も必ず見せる。
   const guidedMoveShowing =
@@ -258,7 +261,7 @@ export function SolitaireTutorial({
     const next = performTutorialAction(solitaireTutorial, progress, { pile });
     if (next === progress) {
       if (guiding) {
-        setOffStepProgress(progress);
+        setOffStep({ progress, pile });
         setRecall((current) => ({
           progress,
           id: current?.progress === progress ? current.id + 1 : 0,
@@ -285,7 +288,7 @@ export function SolitaireTutorial({
   function reset(): void {
     awaitingCardMotionRef.current = false;
     setHint(null);
-    setOffStepProgress(null);
+    setOffStep(null);
     setProgressBeforeMove(null);
     setRecall(null);
     setOperation(null);
@@ -343,8 +346,12 @@ export function SolitaireTutorial({
     if (progressBeforeMove !== null) {
       return describeProgress(progressBeforeMove, false);
     }
-    if (offStepShown && situation.step !== null) {
-      return describeSolitaireTutorialOffStep(situation.step, boardState);
+    if (offStepPile !== null && situation.step !== null) {
+      return describeSolitaireTutorialOffStep(
+        situation.step,
+        boardState,
+        offStepPile,
+      );
     }
     return describeProgress(progress, violationShown);
   }
