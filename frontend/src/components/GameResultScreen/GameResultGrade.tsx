@@ -1,6 +1,9 @@
 import { Award } from "lucide-react";
 import { useEffect, useState } from "react";
-import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
+import {
+  describeResultRecordComparison,
+  PERSONAL_BEST_PREFIX,
+} from "@/components/GameResultScreen/result-record-comparison";
 import { getGameResultStyle } from "@/components/game-result-style";
 import type {
   ResultRecordComparison,
@@ -87,7 +90,10 @@ export function GameResultGrade({
           aria-label={`スコアの自己ベスト更新：${improvement.previous}から${improvement.current}、${improvement.improvement}`}
         >
           <Award aria-hidden="true" />
-          <strong aria-hidden="true">{improvement.improvement}</strong>
+          <strong aria-hidden="true">
+            {PERSONAL_BEST_PREFIX}
+            {improvement.improvement}
+          </strong>
         </span>
       )}
       {!improvement && comparison && (
@@ -97,7 +103,10 @@ export function GameResultGrade({
           aria-label={describeResultRecordComparison(comparison)}
         >
           <Award aria-hidden="true" />
-          <span aria-hidden="true">{comparison.delta}</span>
+          <span aria-hidden="true">
+            {PERSONAL_BEST_PREFIX}
+            {comparison.delta}
+          </span>
         </span>
       )}
     </div>

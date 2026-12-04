@@ -1,5 +1,8 @@
 import { ArrowDownRight, ArrowUpRight, Award, Equal } from "lucide-react";
-import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
+import {
+  describeResultRecordComparison,
+  PERSONAL_BEST_PREFIX,
+} from "@/components/GameResultScreen/result-record-comparison";
 import type { GameResultMetric } from "@/components/game-result-contract";
 import type {
   ResultRecordComparison,
@@ -69,6 +72,7 @@ export function ResultMetric({
         >
           <Award aria-hidden="true" />
           <strong aria-hidden="true">
+            {PERSONAL_BEST_PREFIX}
             {comparison &&
               (comparison.basis === "referenceTime" ? "基準差 " : "最短差 ")}
             {improvement.improvement}
@@ -82,7 +86,10 @@ export function ResultMetric({
           aria-label={describeResultRecordComparison(bestComparison)}
         >
           <Award aria-hidden="true" />
-          <span aria-hidden="true">{bestComparison.delta}</span>
+          <span aria-hidden="true">
+            {PERSONAL_BEST_PREFIX}
+            {bestComparison.delta}
+          </span>
         </dd>
       )}
     </div>
