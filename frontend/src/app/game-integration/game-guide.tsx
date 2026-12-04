@@ -28,10 +28,9 @@ import { WaterSortTutorial } from "@/games/water-sort/ui/WaterSortTutorial";
 
 type GuideControl = { open: boolean; onClose: () => void };
 type TutorialControl = GuideControl & { playStart?: TutorialPlayStart };
-/** チュートリアルを持たないゲームは `Tutorial` を持たず、遊び方からチュートリアルを始める操作も出さない。 */
 type GuideComponents = {
   HowToPlay: ComponentType<HowToPlayDialogControl>;
-  Tutorial?: ComponentType<TutorialControl>;
+  Tutorial: ComponentType<TutorialControl>;
 };
 
 const guides: Record<string, GuideComponents> = {
