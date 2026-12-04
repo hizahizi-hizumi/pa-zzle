@@ -10,7 +10,7 @@ function listRunCounts(container: HTMLElement): string[] {
 }
 
 describe("ShuttleParkingQueue", () => {
-  test("2人以上残っている塊にだけ人数の数字を重ねること", () => {
+  test("1人の塊にも、残っている人数の数字を重ねること", () => {
     const { container } = render(
       <ShuttleParkingQueue
         passengers={["a", "a", "b", "c", "c", "c"]}
@@ -18,18 +18,18 @@ describe("ShuttleParkingQueue", () => {
       />,
     );
 
-    expect(listRunCounts(container)).toEqual(["2", "3"]);
+    expect(listRunCounts(container)).toEqual(["2", "1", "3"]);
   });
 
-  test("塊の残りが1人になったら数字を消すこと", () => {
+  test("乗り終えた塊の数字を消し、途中の塊は残りの人数にすること", () => {
     const { container } = render(
       <ShuttleParkingQueue
         passengers={["a", "a", "b", "c", "c", "c"]}
-        boardedCount={1}
+        boardedCount={4}
       />,
     );
 
-    expect(listRunCounts(container)).toEqual(["3"]);
+    expect(listRunCounts(container)).toEqual(["2"]);
   });
 
   test("2桁の人数だけを暗い札に載せ、1桁の人数と見分けられるようにすること", () => {
