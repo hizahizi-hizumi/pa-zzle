@@ -100,9 +100,9 @@ function toPresses(move: SolitaireMove): SolitairePile[] {
 
 /**
  * 組札へ送る手、札をめくり出す列の移動、捨て札から列へ、山札を押す手、列を空ける移動、並びの途中からの移動、組札から戻す手の順に試し、
- * 同じ局面へは戻らずに解く。素朴な手で解けるレベル1 の配り方は、戻らずに1本道で解ける。
+ * 同じ局面へは戻らずに解く。素朴な手で解けるレベル1 の配り方は、戻らずに1本道で解ける。手ごとに押す山を返す。
  */
-function findSolution(start: SolitaireState): SolitairePile[] {
+function findSolution(start: SolitaireState): SolitairePile[][] {
   const seen = new Set<string>();
   const presses: SolitairePile[][] = [];
   function priority(state: SolitaireState, move: SolitaireMove): number {
@@ -132,7 +132,7 @@ function findSolution(start: SolitaireState): SolitairePile[] {
     });
   }
   search(start);
-  return presses.flat();
+  return presses;
 }
 
 const pooled = restoreSolitairePoolEntry(listSolitairePoolEntries("1")[0]!);
@@ -152,6 +152,18 @@ function selectPiles(
   for (const pile of piles) {
     act(() => result.current.selectPile(pile));
   }
+}
+
+/** 押すたびに描き直して状態の知らせを判定しないよう、まとめて押す。 */
+function selectPilesAtOnce(
+  result: { current: HookResult },
+  piles: readonly SolitairePile[],
+) {
+  act(() => {
+    for (const pile of piles) {
+      result.current.selectPile(pile);
+    }
+  });
 }
 
 describe("useSolitairePlay", () => {
@@ -263,11 +275,15 @@ describe("useSolitairePlay", () => {
   });
 
   describe("解き切った場合", () => {
+    // 1手ずつ押すと、押すたびに描き直して状態の知らせを判定するので、1問を解き切るまで押すと時間がかかる。
+    // 解き終える前の数手だけを1手ずつ押し、それまではまとめて押す。
+    const pressedMoveCount = 3;
     let result: { current: HookResult };
 
     beforeEach(() => {
       ({ result } = renderPlay());
-      selectPiles(result, solution);
+      selectPilesAtOnce(result, solution.slice(0, -pressedMoveCount).flat());
+      selectPiles(result, solution.slice(-pressedMoveCount).flat());
     });
 
     test("クリアして完成演出の段へ進み、取り消した手の無い結果を作ること", () => {
