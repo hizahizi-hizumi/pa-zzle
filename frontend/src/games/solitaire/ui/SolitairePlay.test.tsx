@@ -14,6 +14,7 @@ import {
   listSolitairePoolEntries,
   restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
+import { formatSolitaireCardName } from "@/games/solitaire/puzzle/card-text";
 import { applySolitaireMove } from "@/games/solitaire/puzzle/rules";
 import { createSolitaireInitialState } from "@/games/solitaire/puzzle/state";
 import { SolitairePlay } from "@/games/solitaire/ui/SolitairePlay";
@@ -145,6 +146,63 @@ describe("SolitairePlay", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
 
       expect(props.onReplay).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("遊び方からチュートリアルを始めた場合", () => {
+    let props: SolitairePlayProps;
+    const firstColumnLabel = `列1、${createSolitaireInitialState(
+      problem.columns,
+      problem.stock,
+    )
+      .columns[0]!.map(formatSolitaireCardName)
+      .join(" ")}`;
+
+    beforeEach(() => {
+      // 遊び方とチュートリアルをプレイ画面の中で開く。
+      props = createProps({
+        progress: "playing",
+        result: null,
+        onOpenHowToPlay: undefined,
+        onOpenTutorial: undefined,
+      });
+      render(<SolitairePlay {...props} />);
+      openPlayMenu();
+      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "チュートリアルで遊んで覚える" }),
+      );
+    });
+
+    test("チュートリアルを開くこと", () => {
+      const dialog = screen.getByRole("dialog", {
+        name: SOLITAIRE_DISPLAY_NAME,
+        description: "チュートリアル",
+      });
+
+      expect(dialog).toBeTruthy();
+    });
+
+    test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
+      fireEvent.click(
+        within(
+          screen.getByRole("dialog", {
+            name: SOLITAIRE_DISPLAY_NAME,
+            description: "チュートリアル",
+          }),
+        ).getByRole("button", { name: "閉じる" }),
+      );
+
+      const dialog = screen.queryByRole("dialog", {
+        name: SOLITAIRE_DISPLAY_NAME,
+      });
+      const firstColumn = screen
+        .getByRole("button", { name: firstColumnName })
+        .getAttribute("aria-label");
+
+      expect(dialog).toBeNull();
+      expect(firstColumn).toBe(firstColumnLabel);
+      expect(props.onReplay).not.toHaveBeenCalled();
     });
   });
 
