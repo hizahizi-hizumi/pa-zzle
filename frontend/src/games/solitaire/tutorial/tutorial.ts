@@ -17,6 +17,7 @@ import {
   applySolitaireMove,
   findSolitaireColumnRejection,
   findSolitaireFoundationRejection,
+  getSolitaireStockTurn,
   listSolitaireMoves,
   type SolitaireColumnRejection,
   type SolitaireMove,
@@ -435,9 +436,12 @@ const columnRejectionRules = {
 } as const satisfies Record<SolitaireColumnRejection, SolitaireTutorialRuleId>;
 
 /**
- * 置けない山を押したわけと、一言で呼ぶ札。
+ * 押した山で、札を選ぶことも動かすこともできないわけと、一言で呼ぶ札。
  * - `foundation`: 組札へ運ぼうとした `card`（選んだ札のいちばん上）が、そのマークの組札に次に運ぶ札 `next` でない。
  * - `column`: 選んだ札 `cards` を列へ動かせない。`base` は置き先の列のいちばん手前の札で、空いた列なら `null`。
+ * - `waste`: 選んだ札 `cards` を捨て札へ置こうとした。捨て札には山札からめくった札だけが出る。
+ * - `foundation-card`: 組札の札 `card` を選んで、ほかのマークの組札を押した。組札へは札のマークの組札へ運ぶので、運ぶ先が無い。
+ * - `empty`: 札の無い山 `pile` を押した。山札は、山札にも捨て札にも札が無く、めくることも戻すこともできない。
  */
 type SolitaireTutorialRejection =
   | { kind: "foundation"; card: SolitaireCard; next: SolitaireCard }
@@ -446,10 +450,22 @@ type SolitaireTutorialRejection =
       rejection: SolitaireColumnRejection;
       cards: readonly SolitaireCard[];
       base: SolitaireCard | null;
-    };
+    }
+  | { kind: "waste"; cards: readonly SolitaireCard[] }
+  | { kind: "foundation-card"; card: SolitaireCard }
+  | { kind: "empty"; pile: SolitairePile };
+
+/** 置き元を選んでいないときに押して、選べる札のある山か。山札は押すとめくるか戻すので、選ぶ山に入れない。 */
+function hasSelectableCard(
+  state: SolitaireState,
+  pile: SolitairePile,
+): boolean {
+  return pile.pile !== "stock" && listSelectedCards(state, pile).length > 0;
+}
 
 /**
- * 選んだ置き元から、押した山へ置けないわけ。置ける・選んでいない・わけの無い押し方なら `null`。
+ * 置き元 `source`（選んでいなければ `null`）を選んだまま `pile` を押して、札を選ぶことも動かすこともできないわけ。
+ * 選ぶ・選ぶのをやめる・手を打つ押し方なら `null`。
  * 列の札に重ねられないわけは、選んだ並びを丸ごと動かすときに置き先に重なる、並びの始まりの札で決める。
  * 本番の判定は並びのどれかの札が数で合えば色の違いとするが、並びの途中から動かすことは伝えていないので、伝えた並びの動かし方で言う。
  */
@@ -458,11 +474,25 @@ function findRejection(
   source: SolitaireSource | null,
   pile: SolitairePile,
 ): SolitaireTutorialRejection | null {
+  if (pile.pile === "stock") {
+    return getSolitaireStockTurn(state) === null
+      ? { kind: "empty", pile }
+      : null;
+  }
   if (source === null) {
+    return hasSelectableCard(state, pile) ? null : { kind: "empty", pile };
+  }
+  if (isSameSolitairePile(source, pile)) {
     return null;
   }
   const cards = listSelectedCards(state, source);
+  if (pile.pile === "waste") {
+    return { kind: "waste", cards };
+  }
   if (pile.pile === "foundation") {
+    if (source.pile === "foundation") {
+      return { kind: "foundation-card", card: cards[0]! };
+    }
     if (findSolitaireFoundationRejection(state, source) === null) {
       return null;
     }
@@ -470,9 +500,6 @@ function findRejection(
     const suit = getSolitaireCardSuit(card);
     const next = createSolitaireCard(suit, state.foundations[suit] + 1);
     return { kind: "foundation", card, next };
-  }
-  if (pile.pile !== "column") {
-    return null;
   }
   const rejection = findSolitaireColumnRejection(
     state,
@@ -496,12 +523,20 @@ function findRejection(
   };
 }
 
+/** 札を選ぶことも動かすこともできないわけに当たる、手順で伝えるルール。札の無い山・捨て札・組札の札に当たったわけは、どのルールにも当たらない。 */
 function getRejectionRule(
   rejection: SolitaireTutorialRejection,
-): SolitaireTutorialRuleId {
-  return rejection.kind === "foundation"
-    ? "foundation"
-    : columnRejectionRules[rejection.rejection];
+): SolitaireTutorialRuleId | null {
+  switch (rejection.kind) {
+    case "foundation":
+      return "foundation";
+    case "column":
+      return columnRejectionRules[rejection.rejection];
+    case "waste":
+    case "foundation-card":
+    case "empty":
+      return null;
+  }
 }
 
 function press(
@@ -610,9 +645,11 @@ function performMarkedStep(
 
 /**
  * 印を付けない読みの手順と、手を離した後。本番と同じく山を選び、置き、選ぶのをやめる。置けない置き先は、選んだまま返してルールに合わない手とする。
- * 読みの手順では、組札へ運ぶか列に置くと、手順を終える。動かせる札があるうちに山札を押す手と、組札の札を選ぶ手は、
- * 手順に無い手として受け流す。動かせる札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
- * 手を離した後は、本番と同じくどの手も受け付ける。札の無い山を押したときも、本番と同じく盤面が応えるよう、押したことを残す。
+ * 読みの手順では、組札へ運ぶか列に置くと、手順を終える。動かせる札があるうちに山札を押す手と、組札の札を選ぶ手と、
+ * 置き元を選ばずに札の無い山を押す手は、手順に無い手として受け流す。動かせる札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。
+ * 手を離した後は、本番と同じくどの手も受け付ける。札を選ぶことも動かすこともできない押し方（札の無い山や捨て札を押すなど）には、
+ * 本番と同じ盤面の動き（当てて戻す・揺らす）に加えて、何に当たったかを一言で返す。動きを減らす設定では本番の盤面は動かず音も鳴らないので、
+ * 一言が無いと黙ってしまう。
  */
 function performUnmarked(
   reading: boolean,
@@ -638,12 +675,9 @@ function performUnmarked(
         reading && selection.move.kind === "transfer",
       );
     case "invalid":
-      if (findRejection(board.state, board.selectedSource, pile) !== null) {
-        return violate(board, pile, selection);
-      }
-      return reading
+      return reading && board.selectedSource === null
         ? ignore(board)
-        : { state: press(board, pile, selection), outcome: "continued" };
+        : violate(board, pile, selection);
   }
 }
 
@@ -673,17 +707,53 @@ function performSolitaireTutorialAction(
 }
 
 /**
- * 置けない置き先を押したときの一言の見出し。どの札をどこへ動かそうとして、何に当たったかを、今の盤面の札で言う。
+ * 札の無い山を押したときに、何に当たったか。山札は、押してもめくる札も戻す捨て札も無い。
+ * ほかの山は、置き元を選ばずに押して、選ぶ札が無い（置き元を選んでいれば、置けないわけを言う）。
+ */
+function describeEmptyPile(pile: SolitairePile): string {
+  switch (pile.pile) {
+    case "stock":
+      return "山札にも捨て札にも札がありません";
+    case "waste":
+      return "捨て札には選べる札がありません";
+    case "column":
+      return "空いた列には選べる札がありません";
+    case "foundation":
+      return `${suitSymbols[pile.suit]}の組札には選べる札がありません`;
+  }
+}
+
+/**
+ * 押した山で札を選ぶことも動かすこともできないときの一言の見出し。どの札をどこへ動かそうとして、何に当たったかを、今の盤面の札で言う。
  * 1行目で動かそうとした札と置き先を、2行目で当たったルールを言う。直し方は、そのときの盤面で補足に言う。
+ * 札の無い山を押したときと、組札の札をほかの組札へ運ぼうとしたときは、何に当たったかを1行で言う。
  */
 function describeRejection(rejection: SolitaireTutorialRejection): string {
-  if (rejection.kind === "foundation") {
-    const suit = suitSymbols[getSolitaireCardSuit(rejection.card)];
-    return `${nameCard(rejection.card)}は${suit}の組札へ運べません\n次に運べるのは${nameCard(rejection.next)}です`;
+  switch (rejection.kind) {
+    case "foundation": {
+      const suit = suitSymbols[getSolitaireCardSuit(rejection.card)];
+      return `${nameCard(rejection.card)}は${suit}の組札へ運べません\n次に運べるのは${nameCard(rejection.next)}です`;
+    }
+    case "waste":
+      return `${nameMovedCards(rejection.cards, rejection.cards.length)}は捨て札に置けません\n捨て札には山札の札だけ出ます`;
+    case "foundation-card": {
+      const suit = suitSymbols[getSolitaireCardSuit(rejection.card)];
+      return `${nameCard(rejection.card)}はもう${suit}の組札にあります`;
+    }
+    case "empty":
+      return describeEmptyPile(rejection.pile);
+    case "column":
+      return describeColumnRejection(rejection);
   }
-  const { cards, base } = rejection;
+}
+
+function describeColumnRejection({
+  rejection,
+  cards,
+  base,
+}: Extract<SolitaireTutorialRejection, { kind: "column" }>): string {
   const start = nameCard(cards[0]!);
-  switch (rejection.rejection) {
+  switch (rejection) {
     case "not-king":
       return `${nameMovedCards(cards, cards.length)}は空いた列に置けません\nKかKから始まる並びだけ置けます`;
     case "bottom-king":
@@ -832,13 +902,16 @@ function describeRepair(
     : `${moved}を空いた列に置きます`;
 }
 
-/** 置けない置き先を押した手の一言。何に当たったかと、直し方を言う。 */
+/** 置き元を選ばずに札の無い山を押した後の直し方。 */
+const selectSourceRepair = "動かす札をタップして選択します";
+
+/** 札を選ぶことも動かすこともできない山を押した手の一言。何に当たったかと、直し方を言う。 */
 function describeSolitaireTutorialViolation(
   { step }: SolitaireTutorialSituation,
   { lastPress }: SolitaireTutorialBoardState,
 ): TutorialMessage {
   const fallback = { headline: "そこには置けません", detail: null };
-  if (lastPress === null || lastPress.sourceBefore === null) {
+  if (lastPress === null) {
     return fallback;
   }
   const { stateBefore, sourceBefore, pile } = lastPress;
@@ -848,7 +921,10 @@ function describeSolitaireTutorialViolation(
   }
   return {
     headline: describeRejection(rejection),
-    detail: describeRepair(step, stateBefore, sourceBefore),
+    detail:
+      sourceBefore === null
+        ? selectSourceRepair
+        : describeRepair(step, stateBefore, sourceBefore),
   };
 }
 
