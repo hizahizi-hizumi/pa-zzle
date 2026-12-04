@@ -8,8 +8,10 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import type { SolitaireSuit } from "@/games/solitaire/puzzle/card";
 import { solitaireTutorial } from "@/games/solitaire/tutorial/tutorial";
 import { SOLITAIRE_CLEAR_HOLD_MS } from "@/games/solitaire/ui/board/board-motion-timing";
+import { solitaireSuitSymbols } from "@/games/solitaire/ui/card-text";
 import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
@@ -66,7 +68,7 @@ function readMark(): string | null {
     : `列${column}`;
 }
 
-/** 印の山を押す。組札の印は、どの組札を押しても札のマークの組札へ運ぶので、♠の組札を押す。 */
+/** 印の山を押す。 */
 function tapMark(): void {
   const mark = readMark();
   if (mark === null) {
@@ -76,11 +78,16 @@ function tapMark(): void {
     fireEvent.click(getColumn(Number(mark.slice(1))));
     return;
   }
-  const names = {
-    stock: /^山札、/,
-    waste: /^捨て札、/,
-    foundation: /^♠の組札、/,
-  } as const;
+  if (mark === "foundation") {
+    const suit = getScreen()
+      .querySelector("[data-tutorial-mark]")!
+      .getAttribute("data-tutorial-mark-suit") as SolitaireSuit;
+    fireEvent.click(
+      getPile(new RegExp(`^${solitaireSuitSymbols[suit]}の組札、`)),
+    );
+    return;
+  }
+  const names = { stock: /^山札、/, waste: /^捨て札、/ } as const;
   fireEvent.click(getPile(names[mark as keyof typeof names]));
 }
 

@@ -302,6 +302,30 @@ describe("solitaireTutorial", () => {
     });
   });
 
+  describe.each(["hearts", "diamonds", "clubs"] as const)(
+    "操作を教える手順で、Q♠ を選んだまま印の無い %s の組札を押した場合",
+    (suit) => {
+      const selected = tapMark(startGuiding());
+
+      test("運ばずに、盤面を変えないこと", () => {
+        const after = tap(selected, { pile: "foundation", suit });
+
+        expect(after).toBe(selected);
+      });
+    },
+  );
+
+  describe("空いた列の手順で、並びを選んだまま印の無い空いた列を押した場合", () => {
+    const kingStep = progressThroughMarkedSteps(3);
+    const selected = tapMark(kingStep);
+
+    test("動かさずに、盤面を変えないこと", () => {
+      const after = tap(selected, column(5));
+
+      expect(after).toBe(selected);
+    });
+  });
+
   describe("読みの手順", () => {
     const reading = progressThroughMarkedSteps(markedStepCount);
     const options = listForwardTransfers(reading.boardState.state);
@@ -389,6 +413,20 @@ describe("solitaireTutorial", () => {
       );
 
       expect(Math.min(...choices)).toBeGreaterThanOrEqual(2);
+    });
+
+    test("本番と同じく、どの組札を押しても札のマークの組札へ運ぶこと", () => {
+      const free = tap(
+        tap(progressThroughMarkedSteps(markedStepCount), { pile: "waste" }),
+        { pile: "foundation", suit: "hearts" },
+      );
+      // 列3 の Q♦ を選び、♠ の組札を押す。
+      const after = tap(tap(free, column(2)), {
+        pile: "foundation",
+        suit: "spades",
+      });
+
+      expect(after.boardState.state.foundations.diamonds).toBe(12);
     });
 
     test("山札を押さずに札を動かすだけでは、解き終えられないこと", () => {

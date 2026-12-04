@@ -143,6 +143,9 @@ function renderMark(
       data-tutorial-mark-column={
         mark.pile.pile === "column" ? mark.pile.columnIndex + 1 : undefined
       }
+      data-tutorial-mark-suit={
+        mark.pile.pile === "foundation" ? mark.pile.suit : undefined
+      }
       className="pointer-events-none absolute"
       style={{
         ...getMarkBox(geometry, state, mark),
