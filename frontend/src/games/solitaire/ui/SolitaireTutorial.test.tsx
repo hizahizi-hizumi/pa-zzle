@@ -298,6 +298,18 @@ describe("SolitaireTutorial", () => {
       expect(hint).toBeNull();
     });
 
+    test("置ける札があるうちに山札を押すと、めくらずに、置ける札があるうちは山札をめくらずに置くと言うこと", () => {
+      const stockBefore = getPile(/^山札、/).getAttribute("aria-label");
+      fireEvent.click(getPile(/^山札、/));
+
+      const message = queryShownText(
+        "置ける札があるうちは\n山札をめくらずに置きます",
+      );
+
+      expect(getPile(/^山札、/).getAttribute("aria-label")).toBe(stockBefore);
+      expect(message).not.toBeNull();
+    });
+
     describe("動かせる札を組札へ運んだ場合", () => {
       beforeEach(() => {
         fireEvent.click(getColumn(3));
@@ -491,8 +503,8 @@ describe("SolitaireTutorial", () => {
       let progressBefore: string | null;
 
       beforeEach(async () => {
-        // 札を動かす4つの手順を2回ずつ押して終え、めくる手順で山札を1回押す。
-        for (let press = 0; press < 9; press += 1) {
+        // 札を動かす4つの手順を2回ずつ押して終え、めくる手順で山札を1回押し、捨て札の札を動かす手順を2回押して終える。
+        for (let press = 0; press < 11; press += 1) {
           tapMark();
           await finishCardMotions();
         }
@@ -503,14 +515,14 @@ describe("SolitaireTutorial", () => {
       test("札が動いている間は、山札を戻す手順の一言と進み具合を留めること", () => {
         const headline = getHeadline();
 
-        expect(headline).toContain(steps[5]!.message.headline);
+        expect(headline).toContain(steps[6]!.message.headline);
         expect(getProgressValue()).toBe(progressBefore);
       });
 
       test("札が動き終えたら、次の手順の一言にすること", async () => {
         await finishCardMotions();
 
-        expect(getHeadline()).toContain(steps[6]!.message.headline);
+        expect(getHeadline()).toContain(steps[7]!.message.headline);
       });
     });
 
