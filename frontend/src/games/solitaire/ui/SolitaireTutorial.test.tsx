@@ -325,6 +325,60 @@ describe("SolitaireTutorial", () => {
         expect(mark).not.toBeNull();
       });
 
+      describe("ヒントを押した場合", () => {
+        let sourceMark: string | null;
+
+        beforeEach(() => {
+          fireEvent.click(
+            within(getScreen()).getByRole("button", { name: "ヒント" }),
+          );
+          sourceMark = readMark();
+        });
+
+        test("印の札を選ぶと、置き先に印を移し、ヒントを出さないこと", () => {
+          tapMark();
+
+          const hint = within(getScreen()).queryByRole("button", {
+            name: "ヒント",
+          });
+
+          expect(readMark()).not.toBeNull();
+          expect(readMark()).not.toBe(sourceMark);
+          expect(hint).toBeNull();
+        });
+
+        test("印の置き先へ置くと、印を消してヒントを出し直すこと", () => {
+          tapMark();
+          tapMark();
+
+          const hint = within(getScreen()).queryByRole("button", {
+            name: "ヒント",
+          });
+
+          expect(readMark()).toBeNull();
+          expect(hint).not.toBeNull();
+        });
+
+        test("印の無い札を選ぶと、印を消してヒントを出し直すこと", () => {
+          const other = [1, 2, 3, 4].find(
+            (columnNumber) =>
+              `列${columnNumber}` !== sourceMark &&
+              !getColumn(columnNumber)
+                .getAttribute("aria-label")!
+                .endsWith("、空"),
+          )!;
+          fireEvent.click(getColumn(other));
+
+          const hint = within(getScreen()).queryByRole("button", {
+            name: "ヒント",
+          });
+
+          expect(getColumn(other).getAttribute("aria-pressed")).toBe("true");
+          expect(readMark()).toBeNull();
+          expect(hint).not.toBeNull();
+        });
+      });
+
       describe("残りを運び終えた場合", () => {
         beforeEach(() => {
           solveWithHints();
