@@ -146,7 +146,7 @@ function transfer(
  * - 操作: 列1 の手前の Q♠ を、J♠ の載った組札へ運ぶ。運ぶと、Q♥ が列1 の手前に出る。
  * - 重ねる: Q♥ を列3 の K♣ の上に置く。K♥ が列1 の手前に出る。
  * - 並び: 列2 の Q♣・J♥ の並びを、列1 の K♥ の上へまとめて動かす。
- * - 空いた列: 列3 の K♣・Q♥ の並びを空いた列へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
+ * - 空いた列: 列3 の K♣・Q♥ の並びを列4 へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
  * - 山札を戻す: 空の山札を押して、捨て札の 10♥・K♦ を山札へ戻す。
  * - 山札: 山札をめくって 10♥ を出す。
  * - 読み: 印を付けずに、10♥・Q♦・K♠ のどれかを組札へ運ぶか、Q♥・Q♦ を K♠ の上に置く手を自分で選ばせる。
@@ -260,35 +260,25 @@ function isReturnFromFoundation(move: SolitaireMove): boolean {
   return move.kind === "transfer" && move.source.pile === "foundation";
 }
 
-/** 手順の手と同じ手か。空いた列へ動かす手は、どの空いた列へ動かしても同じ手とみなす。 */
-function isStepMove(
-  state: SolitaireState,
+/**
+ * 印の山を押して、手順の手を打ったか。組札は本番ではどれを押しても札のマークの組札へ運ぶが、手を引いている間は印の組札だけを受け付ける。
+ */
+function isStepPress(
+  board: SolitaireTutorialBoardState,
   expected: SolitaireMove,
+  pile: SolitairePile,
   actual: SolitaireMove,
 ): boolean {
+  const mark = getMoveMark(board.state, board.selectedSource, expected);
+  if (!isSameSolitairePile(pile, mark.pile)) {
+    return false;
+  }
   if (expected.kind !== "transfer" || actual.kind !== "transfer") {
     return expected.kind === actual.kind;
   }
-  if (
-    !isSameSolitairePile(expected.source, actual.source) ||
-    expected.cardCount !== actual.cardCount
-  ) {
-    return false;
-  }
-  const { destination: expectedDestination } = expected;
-  const { destination: actualDestination } = actual;
-  if (
-    expectedDestination.pile === "foundation" ||
-    actualDestination.pile === "foundation"
-  ) {
-    return expectedDestination.pile === actualDestination.pile;
-  }
-  const isEmpty = (columnIndex: number) =>
-    (state.columns[columnIndex]?.length ?? 0) === 0;
   return (
-    expectedDestination.columnIndex === actualDestination.columnIndex ||
-    (isEmpty(expectedDestination.columnIndex) &&
-      isEmpty(actualDestination.columnIndex))
+    isSameSolitairePile(expected.source, actual.source) &&
+    expected.cardCount === actual.cardCount
   );
 }
 
@@ -420,7 +410,7 @@ function violate(
 }
 
 /**
- * 印を付けた手順では、印の置き元を選び、印の置き先へ置く手だけを受け付ける。選んだ置き元をもう一度押すと、本番と同じく選ぶのをやめる。
+ * 印を付けた手順では、印の置き元を選び、印の置き先を押して置く手だけを受け付ける。選んだ置き元をもう一度押すと、本番と同じく選ぶのをやめる。
  * 伝えたルールに合わない置き先を押したときは、本番と同じく選んだまま返し、ルールに合わない手とする。
  * まだ伝えていないルールに合わない置き先と、伝えるルールに当たらない置けない置き先と、ほかの山は、盤面を変えずに受け流す。
  */
@@ -434,7 +424,7 @@ function performMarkedStep(
   const { move } = step;
   if (move.kind !== "transfer") {
     return selection.type === "move" &&
-      isStepMove(board.state, move, selection.move)
+      isStepPress(board, move, pile, selection.move)
       ? finishMove(board, pile, selection, true)
       : ignore(board);
   }
@@ -448,7 +438,7 @@ function performMarkedStep(
     case "source-deselected":
       return { state: press(board, pile, selection), outcome: "continued" };
     case "move":
-      return isStepMove(board.state, move, selection.move)
+      return isStepPress(board, move, pile, selection.move)
         ? finishMove(board, pile, selection, true)
         : ignore(board);
     case "invalid": {
