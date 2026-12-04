@@ -10,6 +10,7 @@ import {
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
 import type { SolitaireCard } from "@/games/solitaire/puzzle/card";
+import { formatSolitaireCardFace } from "@/games/solitaire/puzzle/card-text";
 import type { SolitaireColumnRejection } from "@/games/solitaire/puzzle/rules";
 import {
   findSolitaireRunStart,
@@ -19,7 +20,6 @@ import {
   getSolitaireFixedBoardGeometry,
   getSolitaireSlotLeft,
 } from "@/games/solitaire/ui/board/board-geometry";
-import { formatSolitaireCardFace } from "@/games/solitaire/ui/card-text";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
 import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";

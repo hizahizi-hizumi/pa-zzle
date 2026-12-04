@@ -9,9 +9,9 @@ import {
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import type { SolitaireSuit } from "@/games/solitaire/puzzle/card";
+import { solitaireSuitSymbols } from "@/games/solitaire/puzzle/card-text";
 import { solitaireTutorial } from "@/games/solitaire/tutorial/tutorial";
 import { SOLITAIRE_CLEAR_HOLD_MS } from "@/games/solitaire/ui/board/board-motion-timing";
-import { solitaireSuitSymbols } from "@/games/solitaire/ui/card-text";
 import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 
 vi.mock("@/lib/audio/sound-effects", () => ({

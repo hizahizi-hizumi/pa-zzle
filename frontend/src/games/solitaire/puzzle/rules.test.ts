@@ -14,8 +14,10 @@ import {
   applySolitaireMove,
   findSolitaireColumnRejection,
   findSolitaireFoundationRejection,
+  findSolitaireStackRejection,
   findSolitaireTransfer,
   listSolitaireMoves,
+  listSolitaireSourceCandidates,
   type SolitaireColumnRejection,
   type SolitaireDestination,
   type SolitaireMove,
@@ -105,6 +107,49 @@ describe("findSolitaireFoundationRejection", () => {
     const rejection = findSolitaireFoundationRejection(state, source);
 
     expect(rejection).toBe(expected);
+  });
+});
+
+describe("findSolitaireStackRejection", () => {
+  test.each([
+    ["数が1つ小さく色が違う", "9H", "10S", null],
+    ["数が1つ小さく色が同じ", "9C", "10S", "same-color"],
+    ["数が同じ", "10H", "10S", "rank"],
+    ["数が2つ小さい", "8H", "10S", "rank"],
+  ] as const)(
+    "%s札を重ねようとすると %s を返すこと",
+    (_, cardText, baseText, expected) => {
+      const rejection = findSolitaireStackRejection(
+        parseSolitaireCard(cardText)!,
+        parseSolitaireCard(baseText)!,
+      );
+
+      expect(rejection).toBe(expected);
+    },
+  );
+});
+
+describe("listSolitaireSourceCandidates", () => {
+  const state = createState({
+    columns: ["KS 9D 9C 8H", ""],
+    waste: "4C 5D",
+    foundations: { hearts: 3 },
+  });
+
+  test.each([
+    ["列は、動かせる並びの札を奥から", column(0), "9C 8H"],
+    ["捨て札は、いちばん上の札", waste, "5D"],
+    [
+      "組札は、いちばん上の札",
+      { pile: "foundation", suit: "hearts" } as const,
+      "3H",
+    ],
+    ["空いた列は、札なし", column(1), ""],
+    ["空の組札は、札なし", { pile: "foundation", suit: "spades" } as const, ""],
+  ] as const)("%sを返すこと", (_, source, expected) => {
+    const candidates = listSolitaireSourceCandidates(state, source);
+
+    expect(candidates).toEqual(cards(expected));
   });
 });
 

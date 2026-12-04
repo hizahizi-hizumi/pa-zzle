@@ -2,9 +2,9 @@ import {
   getSolitaireCardSuit,
   type SolitaireCard,
 } from "@/games/solitaire/puzzle/card";
+import { formatSolitaireRank } from "@/games/solitaire/puzzle/card-text";
 import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
 import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
-import { formatSolitaireRank } from "@/games/solitaire/ui/card-text";
 import {
   getSolitaireSuitColor,
   solitaireTone,

@@ -179,8 +179,8 @@ export type SolitaireColumnRejection =
   | "same-color"
   | "rank";
 
-/** 置き元から列へ重ねる候補の札。列は動かせる並びの札、捨て札と組札はいちばん上の札。 */
-function listSolitaireSourceCandidates(
+/** 置き元を選ぶと囲む札で、列へ重ねる候補の札。列は動かせる並びの札、捨て札と組札はいちばん上の札。 */
+export function listSolitaireSourceCandidates(
   state: SolitaireState,
   source: SolitaireSource,
 ): SolitaireCard[] {
@@ -190,6 +190,17 @@ function listSolitaireSourceCandidates(
   }
   const column = state.columns[source.columnIndex] ?? [];
   return column.slice(findSolitaireRunStart(column));
+}
+
+/** `card` を列の札 `base` の上に重ねられないわけ。数が1つ小さくなければ `rank`、数は合うが色が同じなら `same-color`。重ねられれば `null`。 */
+export function findSolitaireStackRejection(
+  card: SolitaireCard,
+  base: SolitaireCard,
+): "rank" | "same-color" | null {
+  if (getSolitaireCardRank(card) + 1 !== getSolitaireCardRank(base)) {
+    return "rank";
+  }
+  return canStackSolitaireCard(card, base) ? null : "same-color";
 }
 
 /**
@@ -220,7 +231,7 @@ export function findSolitaireColumnRejection(
       : "not-king";
   }
   return candidates.some(
-    (card) => getSolitaireCardRank(card) + 1 === getSolitaireCardRank(base),
+    (card) => findSolitaireStackRejection(card, base) !== "rank",
   )
     ? "same-color"
     : "rank";
