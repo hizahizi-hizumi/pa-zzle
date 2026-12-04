@@ -374,8 +374,8 @@ describe("solitaireTutorial", () => {
       expect(after.boardState.state).toBe(selected.boardState.state);
       expect(after.boardState.selectedSource).toEqual(column(1));
       expect(message).toEqual({
-        headline: "Kから始まる列を丸ごと動かしても\n盤面は変わりません",
-        detail: "ほかの列か捨て札の札を動かします",
+        headline: "Kから始まる列は\n空いた列へ丸ごと動かしても何も変わりません",
+        detail: "ほかの列か捨て札から札を動かします",
       });
     });
   });
