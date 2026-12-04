@@ -320,7 +320,7 @@ export function SolitaireTutorial({
       return describeProgress(progressBeforeMove, false);
     }
     if (offStepShown && situation.step !== null) {
-      return describeSolitaireTutorialOffStep(situation.step);
+      return describeSolitaireTutorialOffStep(situation.step, boardState);
     }
     return describeProgress(progress, violationShown);
   }

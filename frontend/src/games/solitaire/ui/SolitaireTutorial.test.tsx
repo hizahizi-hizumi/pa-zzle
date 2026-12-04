@@ -187,6 +187,18 @@ describe("SolitaireTutorial", () => {
       expect(headline).not.toBeNull();
     });
 
+    test("印の札を選んだ後に印の無い列を押すと、選んだまま、組札を押す一言で返すこと", () => {
+      fireEvent.click(getColumn(1));
+      fireEvent.click(getColumn(2));
+
+      const offStep = queryShownText(
+        steps[0]!.destinationOffStepMessage!.headline,
+      );
+
+      expect(getColumn(1).getAttribute("aria-pressed")).toBe("true");
+      expect(offStep).not.toBeNull();
+    });
+
     test("印のとおりに運ぶと、組札へ運び、次の手順の一言と印を出して、進み具合を進めること", () => {
       fireEvent.click(getColumn(1));
       fireEvent.click(getPile(/^♠の組札、/));

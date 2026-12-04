@@ -15,6 +15,7 @@ import {
 } from "@/games/solitaire/puzzle/state";
 import {
   _private,
+  describeSolitaireTutorialOffStep,
   describeSolitaireTutorialStep,
   findSolitaireTutorialHintMark,
   getSolitaireTutorialProgressRatio,
@@ -281,6 +282,19 @@ describe("solitaireTutorial", () => {
       expect(message).toBe(step.destinationMessage);
     });
 
+    test("手順に無い山を押したときの一言を、置き先を押す一言にすること", () => {
+      const step = solitaireTutorial.steps[0]!;
+
+      const before = describeSolitaireTutorialOffStep(
+        step,
+        startGuiding().boardState,
+      );
+      const after = describeSolitaireTutorialOffStep(step, selected.boardState);
+
+      expect(before).toBe(step.offStepMessage);
+      expect(after).toBe(step.destinationOffStepMessage);
+    });
+
     test("選んだ置き元をもう一度押すと、選ぶのをやめること", () => {
       const after = tap(selected, column(0));
 
@@ -369,7 +383,9 @@ describe("solitaireTutorial", () => {
       });
 
       expect(after.violated).toBe(true);
-      expect(message.headline).toBe("数が1つ小さい札しか置けません");
+      expect(message.headline).toBe(
+        "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
+      );
     });
   });
 
