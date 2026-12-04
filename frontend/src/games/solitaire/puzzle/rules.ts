@@ -252,7 +252,7 @@ export function getSolitaireStockTurn(
 }
 
 /** 今の盤面で打てる手のすべて。置き元の山と置き先の山の組ごとに1つずつと、山札を押す手。 */
-function listSolitaireMoves(state: SolitaireState): SolitaireMove[] {
+export function listSolitaireMoves(state: SolitaireState): SolitaireMove[] {
   const moves: SolitaireMove[] = [];
   for (const source of solitaireSources) {
     for (const destination of solitaireDestinations) {
@@ -348,5 +348,3 @@ export function applySolitaireMove(
     ? applySolitaireTransfer(state, transfer)
     : null;
 }
-
-export const _private = { listSolitaireMoves };

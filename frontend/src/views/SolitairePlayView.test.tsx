@@ -16,7 +16,7 @@ import { selectSolitaireProblemById } from "@/games/solitaire/problem-selection"
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
   applySolitaireMove,
-  _private as rulesPrivate,
+  listSolitaireMoves,
   type SolitaireMove,
 } from "@/games/solitaire/puzzle/rules";
 import {
@@ -28,8 +28,6 @@ import {
 import { solitaireSuitSymbols } from "@/games/solitaire/ui/card-text";
 import { PlayResultView } from "@/views/PlayResultView";
 import { SolitairePlayView } from "@/views/SolitairePlayView";
-
-const { listSolitaireMoves } = rulesPrivate;
 
 const internalDiagnostics = vi.hoisted(() => ({ available: false }));
 

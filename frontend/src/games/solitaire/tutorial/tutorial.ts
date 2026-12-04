@@ -1,0 +1,760 @@
+import {
+  createSolitaireCard,
+  getSolitaireCardSuit,
+  SOLITAIRE_CARD_COUNT,
+  type SolitaireCard,
+} from "@/games/solitaire/puzzle/card";
+import {
+  getSolitaireSelectedSourceAfterPress,
+  isSameSolitairePile,
+  type SolitairePile,
+  type SolitairePileSelection,
+  selectSolitairePile,
+} from "@/games/solitaire/puzzle/pile-selection";
+import {
+  applySolitaireMove,
+  findSolitaireColumnRejection,
+  findSolitaireFoundationRejection,
+  listSolitaireMoves,
+  type SolitaireColumnRejection,
+  type SolitaireMove,
+  type SolitaireSource,
+  type SolitaireTransfer,
+} from "@/games/solitaire/puzzle/rules";
+import {
+  countSolitaireFoundationCards,
+  isSolitaireCleared,
+  SOLITAIRE_COLUMN_COUNT,
+  type SolitaireState,
+} from "@/games/solitaire/puzzle/state";
+import type {
+  Tutorial,
+  TutorialMessage,
+  TutorialMoveOutcome,
+  TutorialSituation,
+  TutorialStep,
+} from "@/games/tutorial";
+
+/**
+ * - `foundation`: 組札へは、同じマークの札を数の順に運べる。
+ * - `stack`: 列のいちばん手前の札には、数が1つ小さく色が違う札を置ける。
+ * - `run`: 数が1つずつ小さく色が交互に変わる並びは、まとめて動かせる。
+ * - `king`: 空いた列には、K か K から始まる並びを置ける。
+ * - `stock`: 山札を押すと1枚めくれて、捨て札に重なる。
+ */
+export type SolitaireTutorialRuleId =
+  | "foundation"
+  | "stack"
+  | "run"
+  | "king"
+  | "stock";
+
+export type SolitaireTutorialAction = { pile: SolitairePile };
+
+/**
+ * - `move`: この手順で打たせる手。印は、置き元、置き先の順に付ける。`null` の手順は印を付けず、伝えたルールで打てる手を自分で選ばせる。
+ * - `destinationMessage`: 置き元を選んだ後の一言。`null` なら `message` のまま。
+ * - `offStepMessage`: 手順に無い山を押したときの一言。今の手順で何をするかを言う。
+ */
+export type SolitaireTutorialStep = TutorialStep<SolitaireTutorialRuleId> & {
+  move: SolitaireMove | null;
+  destinationMessage: TutorialMessage | null;
+  offStepMessage: TutorialMessage;
+};
+
+/**
+ * 直前に押した山と、盤面が受け付けたこと。盤面の動き・音と、ルールに合わない手の一言に使う。
+ * `stateBefore` と `sourceBefore` は押す前の盤面と、選んでいた置き元。
+ */
+export type SolitaireTutorialPress = {
+  pile: SolitairePile;
+  selection: SolitairePileSelection;
+  stateBefore: SolitaireState;
+  sourceBefore: SolitaireSource | null;
+};
+
+export type SolitaireTutorialBoardState = {
+  state: SolitaireState;
+  selectedSource: SolitaireSource | null;
+  lastPress: SolitaireTutorialPress | null;
+};
+
+export type SolitaireTutorialSituation = TutorialSituation<
+  SolitaireTutorialRuleId,
+  SolitaireTutorialStep
+>;
+
+const card = createSolitaireCard;
+
+/**
+ * 組札を途中まで積み上げた盤面。列の J・Q・K と山札の K♠ の9枚を組札へ運び切ると完成する。
+ * 札を全部配った盤面から始めると、解き終えるまでに100手を超えるので、本番と同じ52枚の盤面のまま、組札へ運び終えた札を除いて小さくする。
+ *
+ * ```text
+ * 組札: ♠J ♥10 ♦J ♣J   山札: K♠
+ * 列1: K♥ Q♥ Q♠      （奥から手前へ）
+ * 列2: K♦ Q♣ J♥
+ * 列3: Q♦ K♣
+ * 列4〜7: 空き
+ * ```
+ */
+const startState: SolitaireState = {
+  columns: [
+    [card("hearts", 13), card("hearts", 12), card("spades", 12)],
+    [card("diamonds", 13), card("clubs", 12), card("hearts", 11)],
+    [card("diamonds", 12), card("clubs", 13)],
+    [],
+    [],
+    [],
+    [],
+  ],
+  stock: [card("spades", 13)],
+  waste: [],
+  foundations: { spades: 11, hearts: 10, diamonds: 11, clubs: 11 },
+};
+
+/** 4つの組札に K まで積み上げた盤面。導入で、始めの盤面より先に見せる。 */
+const goalState: SolitaireState = {
+  columns: Array.from({ length: SOLITAIRE_COLUMN_COUNT }, () => []),
+  stock: [],
+  waste: [],
+  foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 13 },
+};
+
+function column(columnIndex: number): {
+  pile: "column";
+  columnIndex: number;
+} {
+  return { pile: "column", columnIndex };
+}
+
+function transfer(
+  source: SolitaireSource,
+  destination: SolitaireTransfer["destination"],
+  cardCount: number,
+): SolitaireTransfer {
+  return { kind: "transfer", source, destination, cardCount };
+}
+
+/**
+ * - 操作: 列1 の手前の Q♠ を、J♠ の載った組札へ運ぶ。運ぶと、Q♥ が列1 の手前に出る。
+ * - 重ねる: Q♥ を列3 の K♣ の上に置く。K♥ が列1 の手前に出る。
+ * - 並び: 列2 の Q♣・J♥ の並びを、列1 の K♥ の上へまとめて動かす。
+ * - 空いた列: 列3 の K♣・Q♥ の並びを空いた列へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
+ * - 山札: 山札をめくって K♠ を出す。
+ * - 読み: 印を付けずに、Q♦・J♥・K♠ のどれかを組札へ運ぶか、K♠ を空いた列に置く手を自分で選ばせる。
+ * 手を離した後は、組札へ運べる札を運んでいけば、どの順でも完成する。
+ */
+const steps: readonly SolitaireTutorialStep[] = [
+  {
+    message: { headline: "運ぶ札をタップして選択します", detail: null },
+    destinationMessage: {
+      headline: "同じマークの組札をタップして運びます",
+      detail: null,
+    },
+    offStepMessage: {
+      headline: "Q♠を選択して\n右上の♠の組札へ運びます",
+      detail: null,
+    },
+    introducedRuleId: "foundation",
+    move: transfer(column(0), { pile: "foundation" }, 1),
+  },
+  {
+    message: {
+      headline: "列のいちばん手前の札には\n数が1つ小さく色が違う札を置けます",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: { headline: "Q♥をK♣の上に置きます", detail: null },
+    introducedRuleId: "stack",
+    move: transfer(column(0), column(2), 1),
+  },
+  {
+    message: {
+      headline: "数が1つずつ小さく色が交互に変わる並びは\nまとめて動かせます",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: {
+      headline: "Q♣とJ♥の並びを\nK♥の上へ動かします",
+      detail: null,
+    },
+    introducedRuleId: "run",
+    move: transfer(column(1), column(0), 2),
+  },
+  {
+    message: {
+      headline: "空いた列にはKか\nKから始まる並びを置けます",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: {
+      headline: "K♣とQ♥の並びを\n空いた列へ動かします",
+      detail: null,
+    },
+    introducedRuleId: "king",
+    move: transfer(column(2), column(3), 2),
+  },
+  {
+    message: {
+      headline: "山札をタップすると1枚めくれて\n右隣の捨て札に重なります",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: { headline: "左上の山札をタップします", detail: null },
+    introducedRuleId: "stock",
+    move: { kind: "draw" },
+  },
+  {
+    message: {
+      headline: "動かせる札を探して\n組札へ運ぶか列に置きます",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: {
+      headline: "動かせる札がまだあります\n組札へ運ぶか列に置きます",
+      detail: null,
+    },
+    introducedRuleId: null,
+    move: null,
+  },
+];
+
+/** 組札へ運び終えていない札の数。手を離した後に運ぶ札と合わせて、入口から完成までの段にする。 */
+const startCardCountToCarry =
+  SOLITAIRE_CARD_COUNT - countSolitaireFoundationCards(startState.foundations);
+
+export const SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT =
+  steps.length + startCardCountToCarry;
+
+/** 組札から戻す手は、レベル1を進めるのに要らないので伝えず、遊び方に任せる。 */
+function isReturnFromFoundation(move: SolitaireMove): boolean {
+  return move.kind === "transfer" && move.source.pile === "foundation";
+}
+
+/** 手順の手と同じ手か。空いた列へ動かす手は、どの空いた列へ動かしても同じ手とみなす。 */
+function isStepMove(
+  state: SolitaireState,
+  expected: SolitaireMove,
+  actual: SolitaireMove,
+): boolean {
+  if (expected.kind !== "transfer" || actual.kind !== "transfer") {
+    return expected.kind === actual.kind;
+  }
+  if (
+    !isSameSolitairePile(expected.source, actual.source) ||
+    expected.cardCount !== actual.cardCount
+  ) {
+    return false;
+  }
+  const { destination: expectedDestination } = expected;
+  const { destination: actualDestination } = actual;
+  if (
+    expectedDestination.pile === "foundation" ||
+    actualDestination.pile === "foundation"
+  ) {
+    return expectedDestination.pile === actualDestination.pile;
+  }
+  const isEmpty = (columnIndex: number) =>
+    (state.columns[columnIndex]?.length ?? 0) === 0;
+  return (
+    expectedDestination.columnIndex === actualDestination.columnIndex ||
+    (isEmpty(expectedDestination.columnIndex) &&
+      isEmpty(actualDestination.columnIndex))
+  );
+}
+
+/** 手を打つのに要るルール。山札を押す手は山札のルールだけで打てる。 */
+export function listSolitaireTutorialMoveRules(
+  state: SolitaireState,
+  move: SolitaireMove,
+): SolitaireTutorialRuleId[] {
+  if (move.kind !== "transfer") {
+    return ["stock"];
+  }
+  if (move.destination.pile === "foundation") {
+    return ["foundation"];
+  }
+  const destination = state.columns[move.destination.columnIndex] ?? [];
+  return [
+    destination.length === 0 ? "king" : "stack",
+    ...(move.cardCount > 1 ? (["run"] as const) : []),
+  ];
+}
+
+/** 置けない山を押したわけに当たるルール。 */
+const columnRejectionRules = {
+  "not-king": "king",
+  "bottom-king": "king",
+  "same-color": "stack",
+  rank: "stack",
+} as const satisfies Record<SolitaireColumnRejection, SolitaireTutorialRuleId>;
+
+type SolitaireTutorialRejection =
+  | { kind: "foundation" }
+  | { kind: "column"; rejection: SolitaireColumnRejection };
+
+/** 選んだ置き元から、押した山へ置けないわけ。置ける・選んでいない・わけの無い押し方なら `null`。 */
+function findRejection(
+  state: SolitaireState,
+  source: SolitaireSource | null,
+  pile: SolitairePile,
+): SolitaireTutorialRejection | null {
+  if (source === null) {
+    return null;
+  }
+  if (pile.pile === "foundation") {
+    return findSolitaireFoundationRejection(state, source) === null
+      ? null
+      : { kind: "foundation" };
+  }
+  if (pile.pile !== "column") {
+    return null;
+  }
+  const rejection = findSolitaireColumnRejection(
+    state,
+    source,
+    pile.columnIndex,
+  );
+  return rejection === null ? null : { kind: "column", rejection };
+}
+
+function getRejectionRule(
+  rejection: SolitaireTutorialRejection,
+): SolitaireTutorialRuleId {
+  return rejection.kind === "foundation"
+    ? "foundation"
+    : columnRejectionRules[rejection.rejection];
+}
+
+function press(
+  board: SolitaireTutorialBoardState,
+  pile: SolitairePile,
+  selection: SolitairePileSelection,
+): SolitaireTutorialBoardState {
+  const state =
+    selection.type === "move"
+      ? (applySolitaireMove(board.state, selection.move) ?? board.state)
+      : board.state;
+  return {
+    state,
+    selectedSource: getSolitaireSelectedSourceAfterPress(
+      board.selectedSource,
+      selection,
+    ),
+    lastPress: {
+      pile,
+      selection,
+      stateBefore: board.state,
+      sourceBefore: board.selectedSource,
+    },
+  };
+}
+
+type PerformResult = {
+  state: SolitaireTutorialBoardState;
+  outcome: TutorialMoveOutcome;
+};
+
+function ignore(board: SolitaireTutorialBoardState): PerformResult {
+  return { state: board, outcome: "ignored" };
+}
+
+/** 手を打った後の結果。解けたら `solved`、手順を終えたら `stepped`。 */
+function finishMove(
+  board: SolitaireTutorialBoardState,
+  pile: SolitairePile,
+  selection: SolitairePileSelection,
+  stepping: boolean,
+): PerformResult {
+  const next = press(board, pile, selection);
+  if (isSolitaireCleared(next.state)) {
+    return { state: next, outcome: "solved" };
+  }
+  return { state: next, outcome: stepping ? "stepped" : "continued" };
+}
+
+/** ルールに合わない置き先を押した手。本番と同じく選んだ置き元を残す。 */
+function violate(
+  board: SolitaireTutorialBoardState,
+  pile: SolitairePile,
+  selection: SolitairePileSelection,
+): PerformResult {
+  return { state: press(board, pile, selection), outcome: "violated" };
+}
+
+/**
+ * 印を付けた手順では、印の置き元を選び、印の置き先へ置く手だけを受け付ける。選んだ置き元をもう一度押すと、本番と同じく選ぶのをやめる。
+ * 伝えたルールに合わない置き先を押したときは、本番と同じく選んだまま返し、ルールに合わない手とする。
+ * まだ伝えていないルールに合わない置き先と、ほかの山は、盤面を変えずに受け流す。
+ */
+function performMarkedStep(
+  step: SolitaireTutorialStep & { move: SolitaireMove },
+  earnedRuleIds: readonly SolitaireTutorialRuleId[],
+  board: SolitaireTutorialBoardState,
+  pile: SolitairePile,
+  selection: SolitairePileSelection,
+): PerformResult {
+  const { move } = step;
+  if (move.kind !== "transfer") {
+    return selection.type === "move" &&
+      isStepMove(board.state, move, selection.move)
+      ? finishMove(board, pile, selection, true)
+      : ignore(board);
+  }
+  if (board.selectedSource === null) {
+    return selection.type === "source-selected" &&
+      isSameSolitairePile(selection.source, move.source)
+      ? { state: press(board, pile, selection), outcome: "continued" }
+      : ignore(board);
+  }
+  switch (selection.type) {
+    case "source-deselected":
+      return { state: press(board, pile, selection), outcome: "continued" };
+    case "move":
+      return isStepMove(board.state, move, selection.move)
+        ? finishMove(board, pile, selection, true)
+        : ignore(board);
+    case "invalid": {
+      const rejection = findRejection(board.state, board.selectedSource, pile);
+      return rejection !== null &&
+        earnedRuleIds.includes(getRejectionRule(rejection))
+        ? violate(board, pile, selection)
+        : ignore(board);
+    }
+    case "source-selected":
+      return ignore(board);
+  }
+}
+
+/**
+ * 印を付けない読みの手順と、手を離した後。本番と同じく山を選び、置き、選ぶのをやめる。置けない置き先は、選んだまま返してルールに合わない手とする。
+ * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。山札を押す手と、組札から札を取り出す手は、手順に無い手として受け流す。
+ * 手を離した後は、本番と同じくどの手も受け付ける。札の無い山を押したときも、本番と同じく盤面が応えるよう、押したことを残す。
+ */
+function performUnmarked(
+  reading: boolean,
+  board: SolitaireTutorialBoardState,
+  pile: SolitairePile,
+  selection: SolitairePileSelection,
+): PerformResult {
+  switch (selection.type) {
+    case "source-selected":
+      return reading && selection.source.pile === "foundation"
+        ? ignore(board)
+        : { state: press(board, pile, selection), outcome: "continued" };
+    case "source-deselected":
+      return { state: press(board, pile, selection), outcome: "continued" };
+    case "move":
+      if (
+        reading &&
+        (selection.move.kind !== "transfer" ||
+          isReturnFromFoundation(selection.move))
+      ) {
+        return ignore(board);
+      }
+      return finishMove(board, pile, selection, reading);
+    case "invalid":
+      if (findRejection(board.state, board.selectedSource, pile) !== null) {
+        return violate(board, pile, selection);
+      }
+      return reading
+        ? ignore(board)
+        : { state: press(board, pile, selection), outcome: "continued" };
+  }
+}
+
+function performSolitaireTutorialAction(
+  { step, earnedRuleIds }: SolitaireTutorialSituation,
+  board: SolitaireTutorialBoardState,
+  { pile }: SolitaireTutorialAction,
+): PerformResult {
+  const selection = selectSolitairePile(
+    board.state,
+    board.selectedSource,
+    pile,
+  );
+  if (step === null) {
+    return performUnmarked(false, board, pile, selection);
+  }
+  const { move } = step;
+  return move === null
+    ? performUnmarked(true, board, pile, selection)
+    : performMarkedStep(
+        { ...step, move },
+        earnedRuleIds,
+        board,
+        pile,
+        selection,
+      );
+}
+
+const columnRejectionMessages = {
+  "not-king": {
+    headline: "空いた列にはKか\nKから始まる並びしか置けません",
+    detail: null,
+  },
+  "bottom-king": {
+    headline: "Kから並んだ列を丸ごと\n空いた列へ動かしても変わりません",
+    detail: null,
+  },
+  "same-color": {
+    headline: "同じ色の札には置けません",
+    detail: "色が違う札の上に置きます",
+  },
+  rank: {
+    headline: "数が1つ小さい札しか置けません",
+    detail: "数が1つ大きく色が違う札の上に置きます",
+  },
+} as const satisfies Record<SolitaireColumnRejection, TutorialMessage>;
+
+const foundationRejectionMessage: TutorialMessage = {
+  headline: "組札へは同じマークの札を\n数の順にしか運べません",
+  detail: "組札のいちばん上の次の数を運びます",
+};
+
+/** 置けない置き先を押した手の一言。何に当たったかと、直し方を言う。 */
+function describeSolitaireTutorialViolation(
+  _situation: SolitaireTutorialSituation,
+  { lastPress }: SolitaireTutorialBoardState,
+): TutorialMessage {
+  const rejection =
+    lastPress === null
+      ? null
+      : findRejection(
+          lastPress.stateBefore,
+          lastPress.sourceBefore,
+          lastPress.pile,
+        );
+  if (rejection === null) {
+    return { headline: "そこには置けません", detail: null };
+  }
+  return rejection.kind === "foundation"
+    ? foundationRejectionMessage
+    : columnRejectionMessages[rejection.rejection];
+}
+
+export function describeSolitaireTutorialStep(
+  step: SolitaireTutorialStep,
+  { selectedSource }: SolitaireTutorialBoardState,
+): TutorialMessage {
+  return selectedSource !== null && step.destinationMessage !== null
+    ? step.destinationMessage
+    : step.message;
+}
+
+/** 手を引いている間に、手順に無い山を押したときの一言。 */
+export function describeSolitaireTutorialOffStep(
+  step: SolitaireTutorialStep,
+): TutorialMessage {
+  return step.offStepMessage;
+}
+
+/** 手順と、組札へ運んだ札の数で進む。組札から戻すと、そのぶん戻る。 */
+export function getSolitaireTutorialProgressRatio(
+  stepIndex: number,
+  { state }: SolitaireTutorialBoardState,
+): number {
+  const carried =
+    countSolitaireFoundationCards(state.foundations) -
+    countSolitaireFoundationCards(startState.foundations);
+  return (stepIndex + carried) / SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT;
+}
+
+/**
+ * 印を付ける山。手順の置き元を選ぶ前は置き元、選んだ後は置き先。置き元は、動かす札（並びなら並び全体）に付ける。
+ * - `cardCount`: 印で囲む札の枚数。山の手前（捨て札・組札・山札はいちばん上）から数える。札の無い山は 0。
+ */
+export type SolitaireTutorialMark = {
+  pile: SolitairePile;
+  cardCount: number;
+};
+
+function getPileCardCount(state: SolitaireState, pile: SolitairePile): number {
+  switch (pile.pile) {
+    case "column":
+      return Math.min(1, state.columns[pile.columnIndex]?.length ?? 0);
+    case "waste":
+      return Math.min(1, state.waste.length);
+    case "stock":
+      return Math.min(1, state.stock.length);
+    case "foundation":
+      return state.foundations[pile.suit] > 0 ? 1 : 0;
+  }
+}
+
+/** 手の置き元か置き先に付ける印。置き先が組札なら、運ぶ札のマークの組札に付ける。 */
+function getMoveMark(
+  state: SolitaireState,
+  selectedSource: SolitaireSource | null,
+  move: SolitaireMove,
+): SolitaireTutorialMark {
+  if (move.kind !== "transfer") {
+    return {
+      pile: { pile: "stock" },
+      cardCount: getPileCardCount(state, { pile: "stock" }),
+    };
+  }
+  if (selectedSource === null) {
+    return { pile: move.source, cardCount: move.cardCount };
+  }
+  if (move.destination.pile === "column") {
+    const pile = column(move.destination.columnIndex);
+    return { pile, cardCount: getPileCardCount(state, pile) };
+  }
+  const pile: SolitairePile = {
+    pile: "foundation",
+    suit: getSolitaireCardSuit(getMovedCard(state, move)),
+  };
+  return { pile, cardCount: getPileCardCount(state, pile) };
+}
+
+function getMovedCard(
+  state: SolitaireState,
+  move: SolitaireTransfer,
+): SolitaireCard {
+  switch (move.source.pile) {
+    case "column": {
+      const sourceColumn = state.columns[move.source.columnIndex] ?? [];
+      return sourceColumn[sourceColumn.length - move.cardCount]!;
+    }
+    case "waste":
+      return state.waste.at(-1)!;
+    case "foundation":
+      return createSolitaireCard(
+        move.source.suit,
+        state.foundations[move.source.suit],
+      );
+  }
+}
+
+export function getSolitaireTutorialStepMark(
+  { step }: SolitaireTutorialSituation,
+  board: SolitaireTutorialBoardState,
+): SolitaireTutorialMark | null {
+  if (step === null || step.move === null) {
+    return null;
+  }
+  return getMoveMark(board.state, board.selectedSource, step.move);
+}
+
+/** 組札から戻す手を除いた、今の盤面から解き終えるまでの最短の手数。解けなければ `null`。 */
+function countShortestMovesToClear(start: SolitaireState): number | null {
+  const seen = new Set([JSON.stringify(start)]);
+  let frontier: SolitaireState[] = [start];
+  for (let moveCount = 0; frontier.length > 0; moveCount += 1) {
+    if (frontier.some(isSolitaireCleared)) {
+      return moveCount;
+    }
+    const next: SolitaireState[] = [];
+    for (const state of frontier) {
+      for (const move of listSolitaireMoves(state)) {
+        if (isReturnFromFoundation(move)) {
+          continue;
+        }
+        const after = applySolitaireMove(state, move);
+        const key = JSON.stringify(after);
+        if (after && !seen.has(key)) {
+          seen.add(key);
+          next.push(after);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
+/** 解き終えるまでの手数がいちばん少なくなる手。選んでいる置き元があれば、その置き元から打つ手に限る。 */
+function findShortestMove(
+  state: SolitaireState,
+  selectedSource: SolitaireSource | null,
+): SolitaireMove | null {
+  let best: { move: SolitaireMove; remaining: number } | null = null;
+  for (const move of listSolitaireMoves(state)) {
+    if (
+      isReturnFromFoundation(move) ||
+      (selectedSource !== null &&
+        (move.kind !== "transfer" ||
+          !isSameSolitairePile(move.source, selectedSource)))
+    ) {
+      continue;
+    }
+    const after = applySolitaireMove(state, move);
+    const remaining = after ? countShortestMovesToClear(after) : null;
+    if (remaining !== null && (best === null || remaining < best.remaining)) {
+      best = { move, remaining };
+    }
+  }
+  return best?.move ?? null;
+}
+
+/**
+ * 手を離した後の手がかりの印。解き終えるまでの手数がいちばん少なくなる手の、置き元か置き先に付ける。
+ * 選んでいる置き元から打てる手が無ければ、選んだ置き元に付け、押して選ぶのをやめられるようにする。
+ */
+export function findSolitaireTutorialHintMark({
+  state,
+  selectedSource,
+}: SolitaireTutorialBoardState): SolitaireTutorialMark | null {
+  const move = findShortestMove(state, selectedSource);
+  if (move !== null) {
+    return getMoveMark(state, selectedSource, move);
+  }
+  return selectedSource === null
+    ? null
+    : {
+        pile: selectedSource,
+        cardCount: getPileCardCount(state, selectedSource),
+      };
+}
+
+function startSolitaireTutorial(): SolitaireTutorialBoardState {
+  return { state: startState, selectedSource: null, lastPress: null };
+}
+
+function getSolitaireTutorialGoal(): SolitaireTutorialBoardState {
+  return { ...startSolitaireTutorial(), state: goalState };
+}
+
+export const solitaireTutorial: Tutorial<
+  SolitaireTutorialRuleId,
+  SolitaireTutorialStep,
+  SolitaireTutorialBoardState,
+  SolitaireTutorialAction
+> = {
+  intro: {
+    purpose: "札をマークごとにAからKまで\n右上の組札に積み上げるパズルです",
+    goalCaption: "全ての札を積み上げると完成です",
+  },
+  rules: [
+    { id: "foundation", label: "組札へは同じマークの札を数の順に運べます" },
+    { id: "stack", label: "列には数が1つ小さく色が違う札を置けます" },
+    {
+      id: "run",
+      label: "数が1つずつ小さく色が交互の並びはまとめて動かせます",
+    },
+    { id: "king", label: "空いた列にはKかKから始まる並びを置けます" },
+    { id: "stock", label: "山札をタップすると1枚めくれます" },
+  ],
+  steps,
+  freePlay: {
+    headline: "残りの札も\n組札へ運んでみましょう",
+    detail: null,
+  },
+  completion: {
+    home: { headline: "完成です", detail: "全てのレベルが同じルールです" },
+    play: { headline: "完成です", detail: "プレイ中の盤面と同じルールです" },
+  },
+  start: startSolitaireTutorial,
+  goal: getSolitaireTutorialGoal,
+  perform: performSolitaireTutorialAction,
+  describeViolation: describeSolitaireTutorialViolation,
+};
+
+export const _private = {
+  startState,
+  goalState,
+  countShortestMovesToClear,
+  isReturnFromFoundation,
+};

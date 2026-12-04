@@ -10,7 +10,7 @@ import {
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import {
   applySolitaireMove,
-  _private as rulesPrivate,
+  listSolitaireMoves,
   type SolitaireMove,
 } from "@/games/solitaire/puzzle/rules";
 import {
@@ -20,8 +20,6 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 import { calculateSolitaireSpeedFullScoreMs } from "@/games/solitaire/score";
-
-const { listSolitaireMoves } = rulesPrivate;
 
 /** 状態の知らせの判定の答えを、テストごとに決められるようにする。`null` なら本当の判定を使う。 */
 const progressOverride = vi.hoisted(() => ({
