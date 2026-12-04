@@ -48,6 +48,8 @@ import { SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/solitaire/ui/stuck-notice"
 type SolitaireHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
+  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
+  onOpenTutorial?: () => void;
 };
 
 const game = { name: SOLITAIRE_DISPLAY_NAME, pictogramSvg };
@@ -190,6 +192,7 @@ function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
 export function SolitaireHowToPlayDialog({
   open,
   onClose,
+  onOpenTutorial,
 }: SolitaireHowToPlayDialogProps) {
   return (
     <HowToPlayOverlay
@@ -198,6 +201,7 @@ export function SolitaireHowToPlayDialog({
       description="札を/マークごとに/AからKまで/右上の組札に/積み上げる/パズルです。/札は/下に並ぶ/7つの列と/左上の山札に/配ってあります。"
       goal={<GoalPlayback />}
       onClose={onClose}
+      onOpenTutorial={onOpenTutorial}
       rules={
         <>
           {renderSingleRule(

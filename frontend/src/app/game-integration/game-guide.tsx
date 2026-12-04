@@ -18,6 +18,7 @@ import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
 import { SlidePuzzleTutorial } from "@/games/slide-puzzle/ui/SlidePuzzleTutorial";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
+import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
@@ -56,7 +57,10 @@ const guides: Record<string, GuideComponents> = {
     HowToPlay: ReflectionHowToPlayDialog,
     Tutorial: ReflectionTutorial,
   },
-  solitaire: { HowToPlay: SolitaireHowToPlayDialog },
+  solitaire: {
+    HowToPlay: SolitaireHowToPlayDialog,
+    Tutorial: SolitaireTutorial,
+  },
   "slide-puzzle": {
     HowToPlay: SlidePuzzleHowToPlayDialog,
     Tutorial: SlidePuzzleTutorial,
