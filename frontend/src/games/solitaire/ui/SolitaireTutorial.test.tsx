@@ -331,6 +331,30 @@ describe("SolitaireTutorial", () => {
         expect(hint).not.toBeNull();
       });
 
+      test("並びを選んだまま空の捨て札を押すと、選んだまま、捨て札に置けないことと直し方を言うこと", () => {
+        fireEvent.click(getColumn(1));
+        fireEvent.click(getPile(/^捨て札、/));
+
+        const headline = queryShownText(
+          "K♥からJ♥までの並びは捨て札に置けません\n捨て札には山札の札だけ出ます",
+        );
+        const detail = queryShownText("Q♣とJ♥だけをK♦の上に置きます");
+
+        expect(getColumn(1).getAttribute("aria-pressed")).toBe("true");
+        expect(headline).not.toBeNull();
+        expect(detail).not.toBeNull();
+      });
+
+      test("何も選ばずに空いた列を押すと、選べる札が無いことと、動かす札を選ぶことを言うこと", () => {
+        fireEvent.click(getColumn(6));
+
+        const headline = queryShownText("空いた列には選べる札がありません");
+        const detail = queryShownText("動かす札をタップして選択します");
+
+        expect(headline).not.toBeNull();
+        expect(detail).not.toBeNull();
+      });
+
       test("ヒントを押すと、次に動かす札に印を付けること", () => {
         fireEvent.click(
           within(getScreen()).getByRole("button", { name: "ヒント" }),

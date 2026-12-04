@@ -109,6 +109,14 @@ function handOff(): Progress {
   return handOffFrom(progressThroughMarkedSteps(markedStepCount));
 }
 
+/** ルールに合わない手の後に出す一言。 */
+function readViolation(progress: Progress) {
+  return getTutorialMessage(solitaireTutorial, progress, {
+    entry: "home",
+    violationSettled: true,
+  });
+}
+
 /** 組札に無い札の数。 */
 function countSolitaireLooseCards(state: SolitaireState): number {
   return state.columns.flat().length + state.stock.length + state.waste.length;
@@ -512,6 +520,23 @@ describe("solitaireTutorial", () => {
     );
   });
 
+  test.each(
+    solitaireTutorial.steps.flatMap((step, index) =>
+      step.move?.kind === "transfer" && step.move.source.pile === "column"
+        ? [[index + 1] as const]
+        : [],
+    ),
+  )(
+    "%i番目の手順で、印の札を選んだまま捨て札を押しても、盤面を変えないこと",
+    (stepNumber) => {
+      const selected = tapMark(progressThroughMarkedSteps(stepNumber - 1));
+
+      const after = tap(selected, { pile: "waste" });
+
+      expect(after).toBe(selected);
+    },
+  );
+
   describe("空いた列のルールを伝える前に、選んだ並びで空いた列を押した場合", () => {
     const stackStep = progressThroughMarkedSteps(1);
     const selected = tapMark(stackStep);
@@ -788,6 +813,31 @@ describe("solitaireTutorial", () => {
       expect(message).toBe(readingStep.offStepMessage);
     });
 
+    test("何も選ばずに空いた列を押すと、盤面を変えず、列にある動かせる札を運ぶか置くと言うこと", () => {
+      const after = tap(reading, column(5));
+
+      const message = describeSolitaireTutorialOffStep(
+        readingStep,
+        reading.boardState,
+        column(5),
+      );
+
+      expect(after).toBe(reading);
+      expect(message).toBe(readingStep.offStepMessage);
+    });
+
+    test("札を選んだまま捨て札を押すと、選んだまま、ルールに合わない手として、捨て札に置けないことと直し方を言うこと", () => {
+      // 列3 の Q♦ を選んで、空の捨て札を押す。
+      const after = tap(tap(reading, column(2)), { pile: "waste" });
+
+      expect(after.violated).toBe(true);
+      expect(after.boardState.selectedSource).toEqual(column(2));
+      expect(readViolation(after)).toEqual({
+        headline: "Q♦は捨て札に置けません\n捨て札には山札の札だけ出ます",
+        detail: "Q♦を組札へ運びます",
+      });
+    });
+
     test("動かせる札を選んで置くと、手を離すこと", () => {
       const after = handOff();
 
@@ -818,13 +868,6 @@ describe("solitaireTutorial", () => {
   });
 
   describe("置けない置き先を押した場合", () => {
-    function readViolation(progress: Progress) {
-      return getTutorialMessage(solitaireTutorial, progress, {
-        entry: "home",
-        violationSettled: true,
-      });
-    }
-
     const reading = progressThroughMarkedSteps(markedStepCount);
 
     test("手を引く手順では、印の置き先へ置く直し方を言うこと", () => {
@@ -1131,6 +1174,136 @@ describe("solitaireTutorial", () => {
       }
 
       expect(cleared).toBe(false);
+    });
+  });
+
+  describe("手を離した後に、札を選ぶことも動かすこともできない山を押した場合", () => {
+    test.each([
+      // 列1 の K♥・Q♣・J♥ を選んで、空の捨て札を押す。
+      [
+        "並びを選んだまま捨て札",
+        [column(0), { pile: "waste" }],
+        {
+          headline:
+            "K♥からJ♥までの並びは捨て札に置けません\n捨て札には山札の札だけ出ます",
+          detail: "Q♣とJ♥だけをK♦の上に置きます",
+        },
+      ],
+      // ♠ の組札の Q♠ を選んで、♥ の組札を押す。
+      [
+        "組札の札を選んだままほかの組札",
+        [
+          { pile: "foundation", suit: "spades" },
+          { pile: "foundation", suit: "hearts" },
+        ],
+        {
+          headline: "Q♠はもう♠の組札にあります",
+          detail: "Q♠をK♦の上に置きます",
+        },
+      ],
+      [
+        "何も選ばずに空いた列",
+        [column(5)],
+        {
+          headline: "空いた列には選べる札がありません",
+          detail: "動かす札をタップして選択します",
+        },
+      ],
+      [
+        "何も選ばずに空の捨て札",
+        [{ pile: "waste" }],
+        {
+          headline: "捨て札には選べる札がありません",
+          detail: "動かす札をタップして選択します",
+        },
+      ],
+    ] as const satisfies readonly (readonly [
+      string,
+      readonly SolitairePile[],
+      { headline: string; detail: string },
+    ])[])(
+      "%sを押すと、選びをそのままに、ルールに合わない手として、何に当たったかと直し方を言うこと",
+      (_, piles, message) => {
+        const free = handOff();
+        const before = piles.slice(0, -1).reduce(tap, free);
+
+        const after = tap(before, piles.at(-1)!);
+
+        expect(after.violated).toBe(true);
+        expect(after.boardState.state).toBe(before.boardState.state);
+        expect(after.boardState.selectedSource).toEqual(
+          before.boardState.selectedSource,
+        );
+        expect(readViolation(after)).toEqual(message);
+      },
+    );
+
+    test("山札にも捨て札にも札が無いときに山札を押すと、ルールに合わない手として、札が無いことを言うこと", () => {
+      // 山札の 9♥・10♥ をめくって組札へ運び、山札と捨て札を空にする。
+      const emptied = [1, 2].reduce(
+        (progress) =>
+          tap(tap(tap(progress, { pile: "stock" }), { pile: "waste" }), {
+            pile: "foundation",
+            suit: "hearts",
+          }),
+        handOff(),
+      );
+
+      const after = tap(emptied, { pile: "stock" });
+
+      expect(emptied.boardState.state.stock).toEqual([]);
+      expect(emptied.boardState.state.waste).toEqual([]);
+      expect(after.violated).toBe(true);
+      expect(readViolation(after)).toEqual({
+        headline: "山札にも捨て札にも札がありません",
+        detail: "動かす札をタップして選択します",
+      });
+    });
+
+    test("組札から戻した盤面を含めてどの盤面でも、どの札を選んでいても、札を選ぶことも動かすこともできない山を押すと、何に当たったかを言うこと", () => {
+      const reading = progressThroughMarkedSteps(markedStepCount);
+      const free = handOff();
+      const states = sampleStatesWithReturns(
+        listHandOffs(reading).map((progress) => progress.boardState.state),
+        200,
+      );
+      const piles: SolitairePile[] = [
+        { pile: "stock" },
+        { pile: "waste" },
+        ...startState.columns.map((_, index) => column(index)),
+        ...solitaireSuits.map(
+          (suit): SolitairePile => ({ pile: "foundation", suit }),
+        ),
+      ];
+
+      const silent = states.flatMap((state) => {
+        const start: Progress = {
+          ...free,
+          boardState: { ...free.boardState, state, selectedSource: null },
+        };
+        const selections = [
+          start,
+          ...piles
+            .map((pile) => tap(start, pile))
+            .filter((progress) => progress.boardState.selectedSource !== null),
+        ];
+        return selections.flatMap((before) =>
+          piles.flatMap((pile) => {
+            const after = tap(before, pile);
+            const unmoved =
+              after.boardState.lastPress?.selection.type === "invalid";
+            return after === before ||
+              (unmoved &&
+                (!after.violated ||
+                  readViolation(after).headline === "そこには置けません"))
+              ? [{ state, source: before.boardState.selectedSource, pile }]
+              : [];
+          }),
+        );
+      });
+
+      expect(states.length).toBeGreaterThan(100);
+      expect(silent).toEqual([]);
     });
   });
 
