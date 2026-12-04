@@ -316,14 +316,17 @@ describe("solitaireTutorial", () => {
       expect(options.length).toBeGreaterThanOrEqual(2);
     });
 
-    test("山札を押しても手順を終えず、盤面を変えないこと", () => {
+    test("山札を押すと、本番と同じく1枚めくり、手順を続けること", () => {
       const after = tap(reading, { pile: "stock" });
 
-      expect(after).toBe(reading);
+      expect(after.boardState.state.waste).toHaveLength(
+        reading.boardState.state.waste.length + 1,
+      );
+      expect(after.stepIndex).toBe(reading.stepIndex);
     });
 
     test("動かせる札を選んで置くと、手を離すこと", () => {
-      const selected = tap(reading, column(0));
+      const selected = tap(reading, { pile: "waste" });
 
       const after = tap(selected, { pile: "foundation", suit: "hearts" });
 
@@ -366,11 +369,31 @@ describe("solitaireTutorial", () => {
 
       expect(Math.min(...choices)).toBeGreaterThanOrEqual(2);
     });
+
+    test("山札を押さずに札を動かすだけでは、解き終えられないこと", () => {
+      const seen = new Set([createStateKey(reading)]);
+      const queue = [reading];
+      let cleared = false;
+      while (queue.length > 0 && !cleared) {
+        const state = queue.pop()!;
+        cleared = isSolitaireCleared(state);
+        for (const move of listForwardTransfers(state)) {
+          const next = applySolitaireMove(state, move)!;
+          const key = createStateKey(next);
+          if (!seen.has(key)) {
+            seen.add(key);
+            queue.push(next);
+          }
+        }
+      }
+
+      expect(cleared).toBe(false);
+    });
   });
 
   describe("手を離した後に、置けない置き先を押した場合", () => {
     const free = tap(
-      tap(progressThroughMarkedSteps(markedStepCount), column(0)),
+      tap(progressThroughMarkedSteps(markedStepCount), { pile: "waste" }),
       { pile: "foundation", suit: "hearts" },
     );
     // 列2 の K♠ を、列3 の Q♦ の上に置こうとする。
@@ -391,7 +414,7 @@ describe("solitaireTutorial", () => {
 
   describe("手を離した後に、手がかりの山を押し続けた場合", () => {
     const free = tap(
-      tap(progressThroughMarkedSteps(markedStepCount), column(0)),
+      tap(progressThroughMarkedSteps(markedStepCount), { pile: "waste" }),
       { pile: "foundation", suit: "hearts" },
     );
 
