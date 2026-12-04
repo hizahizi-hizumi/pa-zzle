@@ -28,7 +28,8 @@ export type ShuttleParkingExampleBoard = {
   puzzle: ShuttleParkingPuzzle;
   state: ShuttleParkingState;
   initial: ShuttleParkingState;
-  operation: ShuttleParkingOperation | null;
+  /** 例は詰まず、罠の前へ戻す操作も無いので、押した車の手だけを持つ。 */
+  operation: Exclude<ShuttleParkingOperation, { type: "rewound" }> | null;
 };
 
 function exitInOrder(

@@ -81,6 +81,7 @@ export function useShuttleParkingSoundEffects(
   const clearing = progress === "clearing";
 
   useOperationSound(operation, (played) => {
+    if (played.type === "rewound") return;
     if (played.type === "blocked") {
       playSound(blockedSound);
       return;

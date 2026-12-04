@@ -135,7 +135,7 @@ describe("useShuttleParkingPlay", () => {
         expect(result.current.canRewindBeforeTrap).toBe(true);
       });
 
-      test("罠に入る前まで戻すと、詰みを解き、何台戻しても待った1回と数えること", () => {
+      test("罠に入る前まで戻すと、詰みを解き、何台戻しても待った1回と数え、罠の車を知らせること", () => {
         act(() => result.current.rewindBeforeTrap());
 
         expect(result.current.state.parkedCarIds).toEqual(allCarIds);
@@ -143,6 +143,10 @@ describe("useShuttleParkingPlay", () => {
         expect(result.current.session).toMatchObject({
           undoCount: 1,
           trapCount: 1,
+        });
+        expect(result.current.operation).toMatchObject({
+          type: "rewound",
+          trapCarId: 0,
         });
       });
     });

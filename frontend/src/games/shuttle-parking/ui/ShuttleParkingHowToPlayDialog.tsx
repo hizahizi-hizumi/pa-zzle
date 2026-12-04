@@ -184,7 +184,7 @@ export function ShuttleParkingHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`どの車も/出せなくなると/駐車場の下に/出ます。/原因は/何台か前の/出し方の/こともあります。/「${REWIND_BEFORE_TRAP_LABEL}」で/罠の車を/出す前の/盤面まで/一度に/戻します。/何台/戻しても/「${undo}」/1回と/数えます。`}
+                text={`どの車も/出せなくなると/駐車場の下に/出ます。/原因は/何台か前の/出し方の/こともあります。/「${REWIND_BEFORE_TRAP_LABEL}」で/罠の車を/出す前の/盤面まで/一度に/戻し、/罠の車を/示します。/何台/戻しても/「${undo}」/1回と/数えます。`}
                 arrangement="stacked"
                 examples={
                   <span aria-hidden="true" inert className="flex">

@@ -151,6 +151,36 @@ const staticOutlineKeyframes = [
   { outline: "3px solid rgb(255 255 255)" },
 ];
 
+/**
+ * 罠の前へ戻した直後に、罠の車（戻し先の盤面から出した車）を示す。塞いでいる車の白い縁とは別の形にするため、黒い太い縁を
+ * 外に離して付け、車を少し持ち上げる動きを3回くり返す。
+ */
+const TRAP_CAR_HIGHLIGHT_MS = 1500;
+const trapCarRing = {
+  zIndex: "10",
+  outline: "4px solid rgb(17 17 17)",
+  outlineOffset: "2px",
+  boxShadow: "0 0 0 8px rgb(255 255 255 / 0.85)",
+};
+const trapCarHighlightKeyframes: Keyframe[] = [
+  { transform: "scale(1)", ...trapCarRing, offset: 0 },
+  { transform: "scale(1.12)", ...trapCarRing, offset: 0.15 },
+  { transform: "scale(1)", ...trapCarRing, offset: 0.3 },
+  { transform: "scale(1.12)", ...trapCarRing, offset: 0.45 },
+  { transform: "scale(1)", ...trapCarRing, offset: 0.6 },
+  { transform: "scale(1.12)", ...trapCarRing, offset: 0.75 },
+  { transform: "scale(1)", ...trapCarRing, offset: 0.9 },
+  {
+    transform: "scale(1)",
+    zIndex: "10",
+    outline: "4px solid rgb(17 17 17 / 0)",
+    outlineOffset: "2px",
+    boxShadow: "0 0 0 8px rgb(255 255 255 / 0)",
+  },
+];
+/** 動きを減らす設定では、同じ縁を動かさずに同じ長さだけ出す。 */
+const trapCarStaticKeyframes: Keyframe[] = [trapCarRing, trapCarRing];
+
 /** 進路を塞がれた車が前へ出ようとして、塞いでいる車にぶつかって戻る動き。 */
 const BLOCKED_BUMP_CELLS = 0.3;
 
@@ -177,6 +207,7 @@ function createBlockedBumpKeyframes(
  * 押す範囲は車の占めるマス全体。出た車は、待機枠へ移る間だけ出口へ走り抜ける姿で残す。
  * 進路を塞がれた車を押すと、その車が前へ出ようとしてぶつかって戻り、塞いでいる車の縁を2回光らせる。
  * 待機枠が満杯で出せない車を押すと、その車を揺らす。動きを減らす設定では、塞いでいる車に点滅しない縁だけを出す。
+ * 罠の前へ戻した直後は、罠の車を黒い縁と持ち上げる動きで示す。
  */
 export function ShuttleParkingLot({
   lot,
@@ -198,6 +229,20 @@ export function ShuttleParkingLot({
         lot.cars[a]!.row - lot.cars[b]!.row ||
         lot.cars[a]!.column - lot.cars[b]!.column,
     );
+
+  useEffect(() => {
+    if (operation?.type !== "rewound") return;
+    const element = carRefs.current.get(operation.trapCarId);
+    if (typeof element?.animate !== "function") return;
+    if (prefersReducedMotion()) {
+      element.animate(trapCarStaticKeyframes, TRAP_CAR_HIGHLIGHT_MS);
+      return;
+    }
+    element.animate(trapCarHighlightKeyframes, {
+      duration: TRAP_CAR_HIGHLIGHT_MS,
+      easing: "ease-in-out",
+    });
+  }, [operation]);
 
   useEffect(() => {
     if (operation?.type !== "blocked") return;

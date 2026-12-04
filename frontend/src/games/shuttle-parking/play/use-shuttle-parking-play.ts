@@ -70,7 +70,13 @@ export type ShuttleParkingOperation =
       id: number;
       type: "blocked";
       carId: ShuttleParkingCarId;
-    } & ShuttleParkingSessionBlock);
+    } & ShuttleParkingSessionBlock)
+  | {
+      id: number;
+      /** 罠に入る前の盤面まで戻した。`trapCarId` は、戻し先の盤面から出した罠の車。 */
+      type: "rewound";
+      trapCarId: ShuttleParkingCarId;
+    };
 
 export type ShuttleParkingResult = ShuttleParkingSessionResult & {
   speedReference: ShuttleParkingSpeedReference;
@@ -231,12 +237,22 @@ export function useShuttleParkingPlay(
   }, []);
 
   const rewindBeforeTrap = useCallback(() => {
+    const operationId = nextOperationId.current++;
     setPlay((current) => {
+      const rewind = findShuttleParkingTrapRewind(current.session);
+      if (rewind === null) return current;
       const next = applyPlaySession(
         current,
         rewindShuttleParkingSessionBeforeTrap(current.session),
       );
-      return next === current ? current : { ...next, operation: null };
+      return {
+        ...next,
+        operation: {
+          id: operationId,
+          type: "rewound",
+          trapCarId: rewind.trapCarId,
+        },
+      };
     });
   }, []);
 
