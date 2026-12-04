@@ -41,13 +41,15 @@ import type {
  * - `run`: 数が1つずつ小さく色が交互に変わる並びは、まとめて動かせる。
  * - `king`: 空いた列には、K か K から始まる並びを置ける。
  * - `stock`: 山札を押すと1枚めくれて、捨て札に重なる。
+ * - `recycle`: 空になった山札を押すと、捨て札が山札に戻る。
  */
 export type SolitaireTutorialRuleId =
   | "foundation"
   | "stack"
   | "run"
   | "king"
-  | "stock";
+  | "stock"
+  | "recycle";
 
 export type SolitaireTutorialAction = { pile: SolitairePile };
 
@@ -89,12 +91,13 @@ export type SolitaireTutorialSituation = TutorialSituation<
 const card = createSolitaireCard;
 
 /**
- * 組札を途中まで積み上げた盤面。列の J・Q・K と山札の K♦ の9枚を組札へ運び切ると完成する。
+ * 組札を途中まで積み上げ、山札をめくり終えた盤面。列の J・Q・K と捨て札の 10♥・K♦ の10枚を組札へ運び切ると完成する。
  * 札を全部配った盤面から始めると、解き終えるまでに100手を超えるので、本番と同じ52枚の盤面のまま、組札へ運び終えた札を除いて小さくする。
  * どの列も、手順で動かす並びのすぐ奥に、その並びと続かない札を置き、選んだときに囲む並びと、手順で動かす札をそろえる。
+ * 捨て札は、♥ の組札に続く 10♥ の上に K♦ が重なっていて、10♥ は山札を戻してめくり直すと出てくる。
  *
  * ```text
- * 組札: ♠J ♥10 ♦J ♣J   山札: K♦
+ * 組札: ♠J ♥9 ♦J ♣J   山札: なし   捨て札: 10♥ K♦（下から上へ）
  * 列1: K♥ Q♥ Q♠      （奥から手前へ）
  * 列2: K♠ Q♣ J♥
  * 列3: Q♦ K♣
@@ -111,9 +114,9 @@ const startState: SolitaireState = {
     [],
     [],
   ],
-  stock: [card("diamonds", 13)],
-  waste: [],
-  foundations: { spades: 11, hearts: 10, diamonds: 11, clubs: 11 },
+  stock: [],
+  waste: [card("hearts", 10), card("diamonds", 13)],
+  foundations: { spades: 11, hearts: 9, diamonds: 11, clubs: 11 },
 };
 
 /** 4つの組札に K まで積み上げた盤面。導入で、始めの盤面より先に見せる。 */
@@ -144,9 +147,10 @@ function transfer(
  * - 重ねる: Q♥ を列3 の K♣ の上に置く。K♥ が列1 の手前に出る。
  * - 並び: 列2 の Q♣・J♥ の並びを、列1 の K♥ の上へまとめて動かす。
  * - 空いた列: 列3 の K♣・Q♥ の並びを空いた列へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
- * - 山札: 山札をめくって K♦ を出す。
- * - 読み: 印を付けずに、Q♦・J♥・K♠ のどれかを組札へ運ぶか、K♦ を空いた列に置く手を自分で選ばせる。
- * 手を離した後は、組札へ運べる札を運んでいけば、どの順でも完成する。
+ * - 山札を戻す: 空の山札を押して、捨て札の 10♥・K♦ を山札へ戻す。
+ * - 山札: 山札をめくって 10♥ を出す。
+ * - 読み: 印を付けずに、10♥・Q♦・K♠ のどれかを組札へ運ぶか、Q♥・Q♦ を K♠ の上に置く手を自分で選ばせる。
+ * 手を離した後は、組札へ運べる札を運んでいけば、どの順でも完成する。K♦ は山札をめくると出てくる。
  */
 const steps: readonly SolitaireTutorialStep[] = [
   {
@@ -205,6 +209,17 @@ const steps: readonly SolitaireTutorialStep[] = [
     destinationOffStepMessage: null,
     introducedRuleId: "king",
     move: transfer(column(2), column(3), 2),
+  },
+  {
+    message: {
+      headline: "空になった山札をタップすると\n捨て札が山札に戻ります",
+      detail: null,
+    },
+    destinationMessage: null,
+    offStepMessage: { headline: "左上の山札をタップします", detail: null },
+    destinationOffStepMessage: null,
+    introducedRuleId: "recycle",
+    move: { kind: "recycle" },
   },
   {
     message: {
@@ -277,13 +292,16 @@ function isStepMove(
   );
 }
 
-/** 手を打つのに要るルール。山札を押す手は山札のルールだけで打てる。 */
+/** 手を打つのに要るルール。山札を押す手は、めくるなら山札の、戻すなら山札を戻すルールだけで打てる。 */
 export function listSolitaireTutorialMoveRules(
   state: SolitaireState,
   move: SolitaireMove,
 ): SolitaireTutorialRuleId[] {
-  if (move.kind !== "transfer") {
+  if (move.kind === "draw") {
     return ["stock"];
+  }
+  if (move.kind === "recycle") {
+    return ["recycle"];
   }
   if (move.destination.pile === "foundation") {
     return ["foundation"];
@@ -442,7 +460,8 @@ function performMarkedStep(
 
 /**
  * 印を付けない読みの手順と、手を離した後。本番と同じく山を選び、置き、選ぶのをやめる。置けない置き先は、選んだまま返してルールに合わない手とする。
- * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。山札を押す手と、組札から札を取り出す手は、手順に無い手として受け流す。
+ * 読みの手順では、組札へ運ぶか列に置く手で手順を終える。山札を押す手は本番と同じく受け付けて手順を続け、組札から札を取り出す手は、
+ * 手順に無い手として受け流す。
  * 手を離した後は、本番と同じくどの手も受け付ける。札の無い山を押したときも、本番と同じく盤面が応えるよう、押したことを残す。
  */
 function performUnmarked(
@@ -459,14 +478,15 @@ function performUnmarked(
     case "source-deselected":
       return { state: press(board, pile, selection), outcome: "continued" };
     case "move":
-      if (
-        reading &&
-        (selection.move.kind !== "transfer" ||
-          isReturnFromFoundation(selection.move))
-      ) {
+      if (reading && isReturnFromFoundation(selection.move)) {
         return ignore(board);
       }
-      return finishMove(board, pile, selection, reading);
+      return finishMove(
+        board,
+        pile,
+        selection,
+        reading && selection.move.kind === "transfer",
+      );
     case "invalid":
       if (findRejection(board.state, board.selectedSource, pile) !== null) {
         return violate(board, pile, selection);
@@ -755,6 +775,7 @@ export const solitaireTutorial: Tutorial<
     },
     { id: "king", label: "空いた列にはKかKから始まる並びを置けます" },
     { id: "stock", label: "山札をタップすると1枚めくれます" },
+    { id: "recycle", label: "空になった山札をタップすると捨て札が戻ります" },
   ],
   steps,
   freePlay: {
@@ -762,8 +783,14 @@ export const solitaireTutorial: Tutorial<
     detail: null,
   },
   completion: {
-    home: { headline: "完成です", detail: "全てのレベルが同じルールです" },
-    play: { headline: "完成です", detail: "プレイ中の盤面と同じルールです" },
+    home: {
+      headline: "完成です",
+      detail: "ほかのルールは\n「遊び方」で見られます",
+    },
+    play: {
+      headline: "完成です",
+      detail: "ほかのルールは\n「遊び方」で見られます",
+    },
   },
   start: startSolitaireTutorial,
   goal: getSolitaireTutorialGoal,
