@@ -16,6 +16,11 @@ type PassengerRun = {
   length: number;
 };
 
+/** 1人ぶんの区切りの幅（rem）。人数の数字を、まだ乗っていない区切りの上にそろえるのに使う。 */
+const SLOT_REM = 0.5;
+/** この人数以上残っている塊には、人数を数字で出す。2人までは帯の長さで見分けられる。 */
+const COUNTED_RUN_LENGTH = 3;
+
 function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
   const runs: PassengerRun[] = [];
   passengers.forEach((color, index) => {
@@ -26,10 +31,14 @@ function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
   return runs;
 }
 
+function toRem(slots: number): string {
+  return `${slots * SLOT_REM}rem`;
+}
+
 /**
  * 乗客の列。同じ色の続きを1本の帯にまとめ、帯の中を1人1区切りにする。100人前後の列を数行に収め、
- * 色の切れ目と人数を帯の長さと区切りで読ませる。乗った乗客も同じ場所に薄く残し、列の並びを動かさない。
- * 次に乗る先頭の乗客の下に線を引き、どこまで乗ったかを列の中で見失わないようにする。
+ * 色の切れ目を帯の切れ目で読ませる。3人以上残っている塊には人数の数字を重ね、区切りを数えずに読めるようにする。
+ * 乗った乗客も同じ場所に薄く残し、列の並びを動かさない。次に乗る先頭の乗客の下に線を引く。
  */
 export function ShuttleParkingQueue({
   passengers,
@@ -45,54 +54,73 @@ export function ShuttleParkingQueue({
               .map((color) => shuttleParkingColorNames[color])
               .join(" ")}`
       }
-      className="flex flex-wrap justify-start gap-1"
+      className="flex flex-wrap justify-start gap-x-1 gap-y-1"
     >
-      {listRuns(passengers).map((run) => (
-        <li
-          key={run.start}
-          aria-hidden="true"
-          className="flex flex-col gap-0.5"
-        >
-          <span className="flex overflow-hidden rounded-[3px]">
-            {Array.from({ length: run.length }, (_, offset) => {
-              const index = run.start + offset;
-              return (
+      {listRuns(passengers).map((run) => {
+        const boardedInRun = Math.min(
+          run.length,
+          Math.max(0, boardedCount - run.start),
+        );
+        const remaining = run.length - boardedInRun;
+        return (
+          <li
+            key={run.start}
+            aria-hidden="true"
+            className="flex flex-col gap-0.5"
+          >
+            <span className="relative flex overflow-hidden rounded-[3px]">
+              {Array.from({ length: run.length }, (_, offset) => {
+                const index = run.start + offset;
+                return (
+                  <span
+                    key={index}
+                    data-passenger-state={
+                      index < boardedCount
+                        ? "boarded"
+                        : index === boardedCount
+                          ? "head"
+                          : "waiting"
+                    }
+                    className={cn(
+                      "h-4 w-2 border-black/35 border-l first:border-l-0",
+                      index < boardedCount && "opacity-20",
+                    )}
+                    style={{
+                      backgroundColor: shuttleParkingColorFills[run.color],
+                    }}
+                  />
+                );
+              })}
+              {remaining >= COUNTED_RUN_LENGTH ? (
                 <span
-                  key={index}
-                  data-passenger-state={
-                    index < boardedCount
-                      ? "boarded"
-                      : index === boardedCount
-                        ? "head"
-                        : "waiting"
-                  }
-                  className={cn(
-                    "h-4 w-2 border-black/30 border-l first:border-l-0",
-                    index < boardedCount && "opacity-20",
-                  )}
+                  data-run-count={remaining}
+                  className="absolute inset-y-0 flex items-center justify-center font-bold text-[11px] text-white leading-none [text-shadow:0_0_2px_rgb(0_0_0/0.9),0_0_1px_rgb(0_0_0)]"
                   style={{
-                    backgroundColor: shuttleParkingColorFills[run.color],
+                    left: toRem(boardedInRun),
+                    width: toRem(remaining),
                   }}
+                >
+                  {remaining}
+                </span>
+              ) : null}
+            </span>
+            <span className="flex">
+              {Array.from({ length: run.length }, (_, offset) => (
+                <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: 印は帯の中の位置で決まる
+                  key={offset}
+                  className={cn(
+                    "h-0.5 w-2 rounded-full",
+                    run.start + offset === boardedCount
+                      ? "bg-foreground"
+                      : "bg-transparent",
+                  )}
                 />
-              );
-            })}
-          </span>
-          <span className="flex">
-            {Array.from({ length: run.length }, (_, offset) => (
-              <span
-                // biome-ignore lint/suspicious/noArrayIndexKey: 印は帯の中の位置で決まる
-                key={offset}
-                className={cn(
-                  "h-0.5 w-2 rounded-full",
-                  run.start + offset === boardedCount
-                    ? "bg-foreground"
-                    : "bg-transparent",
-                )}
-              />
-            ))}
-          </span>
-        </li>
-      ))}
+              ))}
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
