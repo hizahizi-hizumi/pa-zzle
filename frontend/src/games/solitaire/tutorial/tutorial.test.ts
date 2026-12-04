@@ -6,7 +6,10 @@ import {
   type SolitaireCard,
   solitaireSuits,
 } from "@/games/solitaire/puzzle/card";
-import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
+import {
+  isSameSolitairePile,
+  type SolitairePile,
+} from "@/games/solitaire/puzzle/pile-selection";
 import {
   applySolitaireMove,
   listSolitaireMoves,
@@ -206,7 +209,7 @@ function listCards(state: SolitaireState): SolitaireCard[] {
   ];
 }
 
-/** 組札から戻す手を除いて、札を動かせる山の数。 */
+/** 組札から戻す手を除いて、札を動かせる山の数。手を離した後は本番どおり並びの途中からも動かせるので、その手も数える。 */
 function countMovableSources(state: SolitaireState): number {
   return new Set(
     listForwardTransfers(state).map((move) =>
@@ -241,11 +244,25 @@ function listMovePresses(
   ];
 }
 
-/** 読みの手順を終えるどの道筋でも届く、手を離したときの進行。動かせる札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。 */
+/**
+ * 読みの手順を終えるどの道筋でも届く、手を離したときの進行。動かせる札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。
+ * 並びの途中から動かす手は受け流されるので、手を離さない。
+ */
 function listHandOffs(reading: Progress): Progress[] {
-  return listForwardTransfers(reading.boardState.state).map((move) =>
-    listMovePresses(reading.boardState.state, move).reduce(tap, reading),
-  );
+  return listForwardTransfers(reading.boardState.state)
+    .map((move) =>
+      listMovePresses(reading.boardState.state, move).reduce(tap, reading),
+    )
+    .filter((progress) => progress.stepIndex > reading.stepIndex);
+}
+
+/** 列から並びの途中を動かす手か。 */
+function isPartOfRunMove(state: SolitaireState, move: SolitaireMove): boolean {
+  if (move.kind !== "transfer" || move.source.pile !== "column") {
+    return false;
+  }
+  const cards = state.columns[move.source.columnIndex]!;
+  return move.cardCount < cards.length - findSolitaireRunStart(cards);
 }
 
 /** 組札に無い札のうち数のいちばん小さい札から、組札へ運んでいく。運べる札が出るまでは山札を押す。 */
@@ -563,17 +580,16 @@ describe("solitaireTutorial", () => {
 
   describe("読みの手順", () => {
     const reading = progressThroughMarkedSteps(markedStepCount);
-    const options = listForwardTransfers(reading.boardState.state);
     const readingStep = solitaireTutorial.steps[readingStepIndex]!;
 
-    test("印を付けず、組札へ運ぶか列に置く手が2通り以上あり、山札にも札があること", () => {
+    test("印を付けず、伝えた手で組札へ運ぶか列に置く手が2通り以上あり、山札にも札があること", () => {
       const mark = getSolitaireTutorialStepMark(
         getTutorialSituation(solitaireTutorial, reading),
         reading.boardState,
       );
 
       expect(mark).toBeNull();
-      expect(options.length).toBeGreaterThanOrEqual(2);
+      expect(listHandOffs(reading).length).toBeGreaterThanOrEqual(2);
       expect(reading.boardState.state.stock.length).toBeGreaterThan(0);
     });
 
@@ -611,6 +627,62 @@ describe("solitaireTutorial", () => {
       expect(after.stepIndex).toBe(reading.stepIndex);
     });
 
+    test("並びの途中から動かす手で2つの列の間を行き来できるだけなら、山札を押すと1枚めくること", () => {
+      // 列を K♣・Q♥ と K♠ だけにし、♠ の組札を J にして K♠ を組札へ運べないようにする。Q♥ は K♣ と K♠ の間を行き来できる。
+      const shuttling: Progress = {
+        ...reading,
+        boardState: {
+          ...reading.boardState,
+          state: {
+            ...reading.boardState.state,
+            columns: [
+              [card("clubs", 13), card("hearts", 12)],
+              [card("spades", 13)],
+              [],
+              [],
+              [],
+              [],
+              [],
+            ],
+            foundations: {
+              ...reading.boardState.state.foundations,
+              spades: 11,
+            },
+          },
+        },
+      };
+
+      const after = tap(shuttling, { pile: "stock" });
+
+      expect(
+        listForwardTransfers(shuttling.boardState.state).length,
+      ).toBeGreaterThan(0);
+      expect(after.boardState.state.waste).toHaveLength(1);
+      expect(after.stepIndex).toBe(reading.stepIndex);
+    });
+
+    test.each([
+      // 列4 の K♣・Q♥ を選び、列2 の K♠ を押す。Q♥ だけなら K♠ に重ねられる。
+      ["Q♥ を K♠ の上へ", 3, 1],
+      // 列1 の K♥・Q♣・J♥ を選び、列5 の K♦ を押す。Q♣・J♥ だけなら K♦ に重ねられる。
+      ["Q♣・J♥ を K♦ の上へ", 0, 4],
+    ] as const)(
+      "並びの途中から動かす手（%s）は、盤面を変えずに受け流し、列にある動かせる札を運ぶか置くと言うこと",
+      (_, sourceIndex, destinationIndex) => {
+        const selected = tap(reading, column(sourceIndex));
+        const after = tap(selected, column(destinationIndex));
+
+        const message = describeSolitaireTutorialOffStep(
+          readingStep,
+          selected.boardState,
+          column(destinationIndex),
+        );
+
+        expect(after).toBe(selected);
+        expect(message).toBe(readingStep.offStepMessage);
+      },
+    );
+
     test("組札の札を選ぼうとすると、選ばずに盤面を変えず、列にある動かせる札を運ぶか置くと言うこと", () => {
       const after = tap(reading, { pile: "foundation", suit: "spades" });
 
@@ -630,15 +702,38 @@ describe("solitaireTutorial", () => {
       expect(after.stepIndex).toBe(solitaireTutorial.steps.length);
     });
 
-    test("どの置ける手で終えても、手を離すこと", () => {
-      const handOffs = listHandOffs(reading);
+    test("組札へ運ぶ手と並びを丸ごと列へ動かす手で終えると手を離し、並びの途中から動かす手では手を離さないこと", () => {
+      const state = reading.boardState.state;
+      const moves = listForwardTransfers(state);
 
-      expect(handOffs).toHaveLength(options.length);
-      expect(
-        handOffs.every(
-          (progress) => progress.stepIndex === solitaireTutorial.steps.length,
-        ),
-      ).toBe(true);
+      const handedOff = moves.map(
+        (move) =>
+          listMovePresses(state, move).reduce(tap, reading).stepIndex ===
+          solitaireTutorial.steps.length,
+      );
+
+      expect(handedOff).toEqual(
+        moves.map((move) => !isPartOfRunMove(state, move)),
+      );
+      expect(handedOff).toContain(false);
+    });
+
+    test("並びの途中から動かして、下に出た札を組札へ運べる所が無いこと", () => {
+      const state = reading.boardState.state;
+
+      const uncoveredToFoundation = listForwardTransfers(state).filter(
+        (move) =>
+          move.kind === "transfer" &&
+          isPartOfRunMove(state, move) &&
+          listForwardTransfers(applySolitaireMove(state, move)!).some(
+            (next) =>
+              next.kind === "transfer" &&
+              isSameSolitairePile(next.source, move.source) &&
+              next.destination.pile === "foundation",
+          ),
+      );
+
+      expect(uncoveredToFoundation).toEqual([]);
     });
   });
 
@@ -722,8 +817,8 @@ describe("solitaireTutorial", () => {
 
     describe("選んだ並びの一部だけを動かす手を直し方に言う場合", () => {
       test("列の札に重ねるときは、動かす札に「だけ」を付けて、重ねる札を言うこと", () => {
-        // 読みの手順で、K♣・Q♥ の列4 を列3 の Q♦ に置こうとする。Q♥ だけなら K♠ に重ねられる。
-        const after = tap(tap(reading, column(3)), column(2));
+        // 手を離した後に、K♣・Q♥ の列4 を列1 の J♥ に置こうとする。Q♥ だけなら K♠ に重ねられる。
+        const after = tap(tap(handOff(), column(3)), column(0));
 
         expect(readViolation(after)).toEqual({
           headline: "列のいちばん手前の札には\n数が1つ小さい札しか置けません",
@@ -732,8 +827,8 @@ describe("solitaireTutorial", () => {
       });
 
       test("並びの一部を列の札に重ねるときは、その並びに「だけ」を付けること", () => {
-        // 読みの手順で、K♥・Q♣・J♥ の列1 を空いた列へ動かそうとする。Q♣・J♥ だけなら K♦ に重ねられる。
-        const after = tap(tap(reading, column(0)), column(5));
+        // 手を離した後に、K♥・Q♣・J♥ の列1 を空いた列へ動かそうとする。Q♣・J♥ だけなら K♦ に重ねられる。
+        const after = tap(tap(handOff(), column(0)), column(5));
 
         expect(readViolation(after).detail).toBe(
           "Q♣とJ♥の並びだけをK♦の上に置きます",
@@ -755,6 +850,26 @@ describe("solitaireTutorial", () => {
         expect(hearts.boardState.state.foundations.hearts).toBe(10);
         expect(readViolation(after).detail).toBe("J♥だけを組札へ運びます");
       });
+
+      test.each([
+        // K♣・Q♥ の列4 を列3 の Q♦ に置こうとする。Q♥ だけなら K♠ に重ねられる。
+        ["K♣・Q♥ を Q♦ の上へ", 3, 2],
+        // K♥・Q♣・J♥ の列1 を空いた列へ動かそうとする。Q♣・J♥ だけなら K♦ に重ねられる。
+        ["K♥・Q♣・J♥ を空いた列へ", 0, 5],
+      ] as const)(
+        "読みの手順（%s）では、並びの一部を動かす手を言わず、伝えた手で打てなければ選択を外す直し方を言うこと",
+        (_, sourceIndex, destinationIndex) => {
+          const after = tap(
+            tap(reading, column(sourceIndex)),
+            column(destinationIndex),
+          );
+
+          expect(after.violated).toBe(true);
+          expect(readViolation(after).detail).toBe(
+            "選んだ札をもう一度タップして選択を外します",
+          );
+        },
+      );
     });
 
     test("直し方で動かす札は、1枚なら札を、2枚なら2枚を、3枚以上なら並びのいちばん奥と手前の札を言い、選んだ札の一部なら「だけ」を付けること", () => {
