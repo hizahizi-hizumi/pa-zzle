@@ -241,7 +241,7 @@ function listMovePresses(
   ];
 }
 
-/** 読みの手順を終えるどの道筋でも届く、手を離したときの進行。置ける札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。 */
+/** 読みの手順を終えるどの道筋でも届く、手を離したときの進行。動かせる札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。 */
 function listHandOffs(reading: Progress): Progress[] {
   return listForwardTransfers(reading.boardState.state).map((move) =>
     listMovePresses(reading.boardState.state, move).reduce(tap, reading),
@@ -577,7 +577,7 @@ describe("solitaireTutorial", () => {
       expect(reading.boardState.state.stock.length).toBeGreaterThan(0);
     });
 
-    test("置ける札があるうちに山札を押すと、めくらずに盤面を変えず、置ける札があるうちは山札をめくらずに置くと言うこと", () => {
+    test("動かせる札があるうちに山札を押すと、めくらずに盤面を変えず、動かせる札が無くなってから山札をめくると言うこと", () => {
       const after = tap(reading, { pile: "stock" });
 
       const message = describeSolitaireTutorialOffStep(
@@ -588,12 +588,12 @@ describe("solitaireTutorial", () => {
 
       expect(after).toBe(reading);
       expect(message.headline).toBe(
-        "置ける札があるうちは\n山札をめくらずに置きます",
+        "動かせる札が無くなってから\n山札をめくります",
       );
     });
 
-    test("置ける札が無ければ、山札を押すと本番と同じく1枚めくり、手順を続けること", () => {
-      // 置ける札の無い盤面にして確かめる。列は奥の K♥ だけで、♥ の組札は 8 なので、K♥ はどこにも置けない。
+    test("動かせる札が無ければ、山札を押すと本番と同じく1枚めくり、手順を続けること", () => {
+      // 動かせる札の無い盤面にして確かめる。列は奥の K♥ だけで、♥ の組札は 8 なので、K♥ はどこにも置けない。
       const stuck: Progress = {
         ...reading,
         boardState: {
@@ -840,7 +840,7 @@ describe("solitaireTutorial", () => {
       expect(after.boardState.state.foundations.spades).toBe(13);
     });
 
-    test("本番と同じく、置ける札があっても山札をめくれること", () => {
+    test("本番と同じく、動かせる札があっても山札をめくれること", () => {
       const free = handOff();
 
       const after = tap(free, { pile: "stock" });
