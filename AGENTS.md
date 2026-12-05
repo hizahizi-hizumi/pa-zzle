@@ -107,6 +107,7 @@ gh actions-lock # 全ワークフローを走査して actions.lock を更新
 ## Git運用
 
 - PRはドラフトではなくオープンで作成する。
+- PR を作成・変更した後は、PO への返信ごとに、末尾へそのセッションで作成・変更した PR ごとに1行ずつ `PR #<PR番号>: <URL>` を書く。
 - PRはmerge commitでマージする。squash merge / rebase mergeは使わない。
 - PRの中でレビューや作業の指摘を直すときは、修正のコミットを重ねず、元のコミットに含める。push済みなら `--force-with-lease` でpushする。
 - 作業中に`main`を取り込まない。
