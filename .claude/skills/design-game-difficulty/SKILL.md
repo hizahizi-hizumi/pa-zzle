@@ -148,7 +148,7 @@ argument-hint: "<パズル名かゲーム ID> [作り直す理由 | プレイ記
 
 ### 8. ずれを直す
 
-原因は `docs/パズル/難易度開発手順.md` の工程10 の順で探す。症状は `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/difficulty-pitfalls.md` の「兆候」の欄から引き、その行の「予防」の検査を当てる。そこに無い症状は `references/checks.md` の各検査の「当たったら」から引く。直す前に、どの前提・つまみに触れるかを確かめ（守ること 4）、直したら流れ 6 の検査を測り直す。
+原因は `docs/パズル/難易度開発手順.md` の工程10 の順で探す。症状は `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/difficulty-pitfalls.md` の「兆候」の欄から引き、その行の「予防」の検査を当てる。そこに無い症状は `references/checks.md` の各検査の「当たったら」から引く。直す前に、どの前提・つまみに触れるかを確かめ（守ること 4）、直したら流れ 6 の検査を測り直す。流れ 1 に戻ってのやり直しと、波及で上流へ戻っての通し直し（`${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/ripple.md` の「上向きの戻り」）も合わせて1つの測り直しとして数え、回数は `AGENTS.md` の「進め方」の測り直しに従う。回数は報告に書き、作業カードか前の報告にある回数から数える。回数を使い切っても当たる検査は、直せなかった理由と一緒に資料と報告に書く。
 
 ### 9. 波及を通す
 
