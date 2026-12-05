@@ -90,7 +90,7 @@ describe("HowToPlayMenuOperations", () => {
       .map((paragraph) => paragraph.textContent);
 
     expect(texts).toEqual([
-      "「…」を押して選びます。",
+      "「…」を押すと下の操作を選べます。",
       "盤面を戻す：戻す。",
       "リセット：やり直す。",
       "別の問題：変える。",
