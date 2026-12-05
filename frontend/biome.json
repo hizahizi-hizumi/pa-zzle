@@ -18,7 +18,8 @@
       "!src/games/hitofude-puzzle/problem/problem-pool.json",
       "!src/games/ice-floor-maze/problem/problem-pool.json",
       "!src/games/tsume-shogi/problem/problem-pool.json",
-      "!src/games/bridges/problem/problem-pool.json"
+      "!src/games/bridges/problem/problem-pool.json",
+      "!src/games/solitaire/problem/problem-pool.json"
     ]
   },
   "formatter": {
@@ -1529,6 +1530,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1592,6 +1594,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1645,6 +1648,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1708,6 +1712,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1770,6 +1775,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1837,6 +1843,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1903,6 +1910,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -1966,6 +1974,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2029,6 +2038,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2082,6 +2092,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2145,6 +2156,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2207,6 +2219,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2274,6 +2287,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2340,6 +2354,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2403,6 +2418,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2466,6 +2482,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2519,6 +2536,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2582,6 +2600,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2644,6 +2663,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2711,6 +2731,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2777,6 +2798,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2840,6 +2862,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2903,6 +2926,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2956,6 +2980,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3019,6 +3044,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3081,6 +3107,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3148,6 +3175,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3214,6 +3242,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3277,6 +3306,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3340,6 +3370,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3393,6 +3424,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3456,6 +3488,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3518,6 +3551,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3585,6 +3619,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3651,6 +3686,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3714,6 +3750,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3777,6 +3814,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3830,6 +3868,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3893,6 +3932,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -3955,6 +3995,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4022,6 +4063,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4088,6 +4130,7 @@
                       "@/games/nanpure/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4151,6 +4194,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4214,6 +4258,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4267,6 +4312,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4330,6 +4376,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4392,6 +4439,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4459,6 +4507,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4525,6 +4574,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4588,6 +4638,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4651,6 +4702,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4704,6 +4756,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4767,6 +4820,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4829,6 +4883,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4896,6 +4951,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4962,6 +5018,7 @@
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -4975,6 +5032,450 @@
                       "@/games/slide-puzzle/problem/generation/**",
                       "@/games/slide-puzzle/play-record",
                       "@/games/slide-puzzle/diagnostics"
+                    ],
+                    "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/solitaire/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/games/solitaire/play-record.ts",
+        "src/games/solitaire/play-record.test.ts",
+        "src/games/solitaire/play-attempt.ts",
+        "src/games/solitaire/ui/play-record-display.ts",
+        "src/games/solitaire/ui/play-record-display.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "!@/features/records/play-record",
+                      "!@/features/records/play-record-definition",
+                      "!@/features/records/play-attempt",
+                      "!@/features/records/ui/play-record-display",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/solitaire/puzzle/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/solitaire/problem/**",
+                      "@/games/solitaire/session/**",
+                      "@/games/solitaire/play/**",
+                      "@/games/solitaire/tutorial/**",
+                      "@/games/solitaire/ui/**"
+                    ],
+                    "message": "[dependency/game-puzzle-layer] puzzle は problem・session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/solitaire/problem/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/solitaire/session/**",
+                      "@/games/solitaire/play/**",
+                      "@/games/solitaire/tutorial/**",
+                      "@/games/solitaire/ui/**"
+                    ],
+                    "message": "[dependency/game-problem-layer] problem は session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/solitaire/session/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/solitaire/problem/generation/**",
+                      "@/games/solitaire/difficulty",
+                      "@/games/solitaire/score",
+                      "@/games/solitaire/play/**",
+                      "@/games/solitaire/tutorial/**",
+                      "@/games/solitaire/ui/**",
+                      "@/games/solitaire/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-session-layer] session は生成内部・難易度分類・採点・play・tutorial・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/solitaire/tutorial/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/solitaire/problem/generation/**",
+                      "@/games/solitaire/difficulty",
+                      "@/games/solitaire/score",
+                      "@/games/solitaire/play/**",
+                      "@/games/solitaire/ui/**",
+                      "@/games/solitaire/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-tutorial-layer] tutorial は生成内部・難易度分類・採点・play・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/solitaire/play/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/solitaire/ui/**",
+                      "@/games/solitaire/tutorial/**",
+                      "@/games/solitaire/problem/generation/**",
+                      "@/games/solitaire/play-record",
+                      "@/games/solitaire/diagnostics"
                     ],
                     "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
                   }
@@ -5026,6 +5527,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5089,6 +5591,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5142,6 +5645,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5205,6 +5709,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5267,6 +5772,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5334,6 +5840,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5400,6 +5907,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
                     ],
@@ -5463,6 +5971,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5526,6 +6035,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5579,6 +6089,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5642,6 +6153,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5704,6 +6216,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5771,6 +6284,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5837,6 +6351,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/water-sort/**"
                     ],
@@ -5900,6 +6415,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -5963,6 +6479,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -6016,6 +6533,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -6079,6 +6597,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -6141,6 +6660,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -6208,6 +6728,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -6274,6 +6795,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**"
                     ],
@@ -6333,6 +6855,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6386,6 +6910,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6439,6 +6965,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6492,6 +7020,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6545,6 +7075,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6598,6 +7130,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6651,6 +7185,8 @@
                       "@/app/game-integration/parking-jam/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6704,6 +7240,63 @@
                       "@/app/game-integration/parking-jam/**",
                       "@/games/reflection/**",
                       "@/app/game-integration/reflection/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/app/game-integration/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/app/game-integration/tsume-shogi/**",
+                      "@/games/water-sort/**",
+                      "@/app/game-integration/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/game-integration/solitaire/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/app/game-integration/bridges/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/app/game-integration/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/minesweeper/**",
+                      "@/app/game-integration/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/app/game-integration/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/app/game-integration/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/app/game-integration/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/app/game-integration/slide-puzzle/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -6759,6 +7352,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/tsume-shogi/**",
                       "@/app/game-integration/tsume-shogi/**",
                       "@/games/water-sort/**",
@@ -6812,6 +7407,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/water-sort/**",
@@ -6865,6 +7462,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
