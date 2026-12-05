@@ -122,7 +122,7 @@ Critical・Major は「直す」か「人間に残す」のどちらかで、Min
   - 確かめの役には、集ごとに絶対パスと当てる範囲（「いつ」の一覧か、全行か）を入力で渡す。役は渡された範囲の行だけを当てる。
   - 自己点検役: 山場2では、この Skill の集の「全項目」の行と、`/design-game-difficulty` の集の全行。作り込みでは、この Skill の集の全行（山場2の後に難易度の判定を変えたときは、`/design-game-difficulty` の集の全行も）。
   - 体験レビュー役: この Skill の集の play-ui・sound・zukan・作り込み。
-- スクリプトは `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs`（試遊と撮影のための常駐ブラウザ。使い方は冒頭）だけ。
+- スクリプトは `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs`（試遊と撮影のための常駐ブラウザ。使い方は冒頭）と、`${CLAUDE_PROJECT_DIR}/scripts/playwright-load.cjs`（Playwright の読み込み。実装役が sound の書き出しスクリプトで使う。`references/build-order.md` の sound）だけ。
 
 ## 人間への知らせ方
 

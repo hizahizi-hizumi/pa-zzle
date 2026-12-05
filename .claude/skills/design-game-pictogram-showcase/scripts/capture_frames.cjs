@@ -8,7 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { loadPlaywright } = require('./playwright_resolve.cjs');
+const { loadPlaywright } = require('../../../../scripts/playwright-load.cjs');
 
 const REPOSITORY_ROOT = path.resolve(__dirname, '../../../..');
 const USAGE = `usage: node capture_frames.cjs --manifest <manifest.json> --out <dir> [options]

@@ -7,7 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { loadPlaywright } = require('./playwright_resolve.cjs');
+const { loadPlaywright } = require('../../../../scripts/playwright-load.cjs');
 
 const USAGE = `usage: node check_gallery.cjs <gallery.html> [options]
   --out <dir>        screenshots (default: next to the gallery)

@@ -19,7 +19,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs
   --filmstrip --webkit [--overlap '<動く対象のセレクタ>|<他の対象のセレクタ>' ...]
 ```
 
-Playwright は `scripts/playwright_resolve.cjs` が探す（`require('playwright')`、環境変数 `PLAYWRIGHT_NODE_PATH`、`/opt/node-tools/node_modules`、グローバルの `node_modules` の順）ので、`NODE_PATH` は要らない。見つからなければ `PLAYWRIGHT_NODE_PATH=<playwright を含む node_modules>` を付ける。全オプションは `--help`。
+スクリプトは Playwright をリポジトリ直下の `scripts/playwright-load.cjs` で読み込む（探す場所はそのファイルの冒頭）ので、`NODE_PATH` は要らない。見つからなければ、エラーに出る探した場所を見て `PLAYWRIGHT_NODE_PATH=<playwright を含む node_modules>` を付ける。全オプションは `--help`。
 
 各候補を単独のページにヒーロー 177px / 138px（再生）と一覧 46px で描画し、次を報告する（`observe-report.json` と、開始・終点・静止状態のスクリーンショットを `--out` に書く。ダーク側は `-dark-` 付きの名前）。違反があれば `FAIL` と終了コード 1、人間の判断が要るものは `WARN`、目安との比較は `NOTE`。manifest の `playback` が `cut` / `rest-cut` / `seam` でない候補と、`infinite` でない animation は `FAIL` にする。テーマの色は `frontend/styles/globals.css` の `:root` / `.dark` から読み、アプリのトークン（`--background` 等）もアプリと同じくページに定義する。ダークはアプリと同じく `<html class="dark">` で描く。
 
@@ -75,7 +75,7 @@ Playwright は `scripts/playwright_resolve.cjs` が探す（`require('playwright
   node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs /tmp/pictogram-showcase-<game>/review-human.html --device "iPhone 13" [--dark]
   ```
 
-  時刻を止めて拡大する・特定のフレームを撮るなど、それ以外の操作は一時ディレクトリに Node スクリプト（例: `/tmp/pictogram-showcase-<game>/zoom.cjs`）を書き、`node /tmp/pictogram-showcase-<game>/zoom.cjs` で実行する。Playwright は `require('<リポジトリの絶対パス>/.claude/skills/design-game-pictogram-showcase/scripts/playwright_resolve.cjs').loadPlaywright()` で読み込む（`NODE_PATH` は要らない）。`page.on('pageerror')` / `page.on('console')` を記録し、動きを減らす設定は `page.emulateMedia({ reducedMotion: 'reduce' })` で再現する。
+  時刻を止めて拡大する・特定のフレームを撮るなど、それ以外の操作は一時ディレクトリに Node スクリプト（例: `/tmp/pictogram-showcase-<game>/zoom.cjs`）を書き、`node /tmp/pictogram-showcase-<game>/zoom.cjs` で実行する。Playwright は `require('<リポジトリの絶対パス>/scripts/playwright-load.cjs').loadPlaywright()` で読み込む（`NODE_PATH` は要らない）。`page.on('pageerror')` / `page.on('console')` を記録し、動きを減らす設定は `page.emulateMedia({ reducedMotion: 'reduce' })` で再現する。
   - ギャラリーの `srcdoc` iframe の中では、`frame.evaluate()` に渡した Promise（requestAnimationFrame の待機など）が解決しないことがある。iframe 内で待つ処理は、親ページの `page.evaluate()` から `iframe.contentDocument` / `contentWindow` を操作して書くか、候補を単独ページに描画する（`observe_animation.cjs` と同じ方法）。
 - ChatGPT 環境: `docs/メモ/ChatGPT画面確認.md` と、リポジトリ直下の `scripts/chatgpt_playwright.py` に従う（`page.goto()` は使えないため、ギャラリーの HTML は `page.set_content()` で描画する）。1.1 の項目も同じ手段で確かめる。
 
