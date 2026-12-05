@@ -25,6 +25,8 @@ const speedReference = {
   passengerCount: problem.passengers.length,
   trapWeight,
 };
+// 全員を送り出すには駐車場の車を全部出す。罠に入って待ったで戻した3台の分だけ多い。
+const exitCount = problem.lot.cars.length + 3;
 const record = createShuttleParkingPlayRecord({
   difficulty: "3",
   problemIdentity,
@@ -33,8 +35,7 @@ const record = createShuttleParkingPlayRecord({
   completedAt: 81_000,
   result: {
     elapsedMs: 80_000,
-    // 全員を送り出すには12台を出す。罠に入って待ったで戻した3台の分だけ多い。
-    exitCount: 15,
+    exitCount,
     blockedExitCount: 2,
     trapCount: 1,
     trapMoveNumbers: [4],
@@ -53,7 +54,7 @@ describe("createShuttleParkingPlayRecord", () => {
         difficultyModelVersion: SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION,
         problemIdentity,
         problemFacts: speedReference,
-        performance: { trapCount: 1, exitCount: 15 },
+        performance: { trapCount: 1, exitCount },
       },
     });
     expect(isShuttleParkingPlayRecord(record)).toBe(true);
@@ -70,7 +71,10 @@ describe("isShuttleParkingPlayRecord", () => {
         ...record,
         payload: {
           ...record.payload,
-          performance: { ...record.payload.performance, exitCount: 11 },
+          performance: {
+            ...record.payload.performance,
+            exitCount: problem.lot.cars.length - 1,
+          },
         },
       },
     ],
@@ -122,7 +126,10 @@ describe("restoreShuttleParkingRecordedResult", () => {
     expect(restored).toMatchObject({
       difficulty: "3",
       problemIdentity,
-      result: { trapCount: 1, speedReference: { carCount: 12 } },
+      result: {
+        trapCount: 1,
+        speedReference: { carCount: problem.lot.cars.length },
+      },
     });
     expect(restored?.result.score.total).toBe(
       getShuttleParkingPlayRecordScore(record),

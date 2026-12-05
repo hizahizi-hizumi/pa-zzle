@@ -30,7 +30,8 @@ const record = createShuttleParkingPlayRecord({
   completedAt: 1_000 + elapsedMs,
   result: {
     elapsedMs,
-    exitCount: 13,
+    // 罠に1回入って戻したので、全部の車より1台多く出している。
+    exitCount: problem.lot.cars.length + 1,
     blockedExitCount: 0,
     trapCount: 1,
     trapMoveNumbers: [4],

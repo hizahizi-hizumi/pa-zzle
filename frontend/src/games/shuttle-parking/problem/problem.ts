@@ -43,7 +43,7 @@ export type ShuttleParkingIdentifiedProblem = {
   identity: ShuttleParkingProblemIdentity;
 };
 
-// 問題集の範囲（車12台・8×8・待機枠2〜4と、車29〜33台・11×11・待機枠4の試作。12×12 の等倍でも席の数を読める）を含み、説明の例に使う小さな駐車場も受け付ける範囲。
+// 問題集の範囲（7×7・車10台から 11×11・車33台まで、待機枠4。生成器の 8×8・車12台・待機枠2〜4。12×12 の等倍でも席の数を読める）を含み、説明の例に使う小さな駐車場も受け付ける範囲。
 const minimumLotSize = 4;
 const maximumLotSize = 12;
 const maximumCarCount = 40;
