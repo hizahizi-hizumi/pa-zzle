@@ -4,6 +4,7 @@ import {
   type GameSessionStatus,
   getSessionElapsedMs,
 } from "@/games/session";
+import type { PerformanceTrend } from "@/lib/format-performance-difference";
 
 /**
  * `clearing` はクリアしてから完成演出を終えるまで。
@@ -116,6 +117,7 @@ export type ResultRecordImprovement = {
   label: string;
   previous: string;
   current: string;
+  /** 自己ベストより良くなった差を、量と良い向きの言葉で書いたもの（「5秒短い」）。 */
   improvement: string;
 };
 
@@ -124,9 +126,10 @@ export type ResultRecordComparison = {
   label: string;
   previous: string;
   current: string;
+  /** 自己ベストとの差を、量と向きの言葉で書いたもの（「8秒長い」「同じ」）。 */
   delta: string;
   /** 自己ベストより良い向きか。値の大小ではなく、その指標で良いとする向きで決める。 */
-  trend: "better" | "same" | "worse";
+  trend: PerformanceTrend;
 };
 
 /** 結果画面で使う表示値。記録の保存形式や表示定義を共通ゲームへ持ち込まない。 */

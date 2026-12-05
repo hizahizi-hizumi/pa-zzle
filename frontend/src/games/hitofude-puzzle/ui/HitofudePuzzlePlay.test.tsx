@@ -127,7 +127,7 @@ describe("HitofudePuzzlePlay", () => {
         .map((definition) => definition.textContent);
 
       expect(terms).toEqual(["時間", "引き直し"]);
-      expect(definitions).toEqual(["02:25", "基準差 +00:21", "2回"]);
+      expect(definitions).toEqual(["02:25", "基準比 21秒長い", "2回"]);
     });
 
     test("盤面を表示しないこと", () => {
@@ -698,9 +698,9 @@ describe("HitofudePuzzlePlay", () => {
       renderResult({ result: perfectResult });
     });
 
-    test("最高段階として称え、基準時間より速かった差を負の時間で表示すること", () => {
+    test("最高段階として称え、基準時間より速かった差を短い向きの言葉で表示すること", () => {
       expect(screen.getByText("パーフェクト！")).toBeTruthy();
-      expect(screen.getByLabelText("基準時間より短い -00:09")).toBeTruthy();
+      expect(screen.getByLabelText("基準時間より9秒短い")).toBeTruthy();
     });
   });
 

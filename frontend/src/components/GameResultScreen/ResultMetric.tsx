@@ -1,9 +1,7 @@
-import { ArrowDownRight, ArrowUpRight, Award, Equal } from "lucide-react";
-import {
-  PERSONAL_BEST_GAP_ICONS,
-  PersonalBestText,
-} from "@/components/GameResultScreen/PersonalBestText";
+import { Award } from "lucide-react";
+import { PersonalBestText } from "@/components/GameResultScreen/PersonalBestText";
 import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
+import { RESULT_TREND_ICONS } from "@/components/GameResultScreen/result-trend-icons";
 import type { GameResultMetric } from "@/components/game-result-contract";
 import type {
   ResultRecordComparison,
@@ -15,23 +13,25 @@ type ResultMetricProps = GameResultMetric & {
   bestComparison?: ResultRecordComparison;
 };
 
+type ResultMetricComparison = NonNullable<GameResultMetric["comparison"]>;
+
+/** 見える言葉。自己ベスト比と同じく「〜比 量と向きの言葉」で書く。 */
+const COMPARISON_LABELS = {
+  referenceTime: "基準比",
+  minimumMoves: "最短比",
+} as const satisfies Record<ResultMetricComparison["basis"], string>;
+
+const COMPARISON_REFERENCES = {
+  referenceTime: "基準時間",
+  minimumMoves: "最短手数",
+} as const satisfies Record<ResultMetricComparison["basis"], string>;
+
 function describeComparison({
   basis,
-  difference,
+  trend,
   display,
-}: NonNullable<GameResultMetric["comparison"]>): string {
-  const reference = basis === "referenceTime" ? "基準時間" : "最短手数";
-  const meaning =
-    difference === 0
-      ? "と同じ"
-      : difference < 0
-        ? basis === "referenceTime"
-          ? "より短い"
-          : "より少ない"
-        : basis === "referenceTime"
-          ? "より長い"
-          : "より多い";
-  return `${reference}${meaning} ${display}`;
+}: ResultMetricComparison): string {
+  return `${COMPARISON_REFERENCES[basis]}${trend === "same" ? "と" : "より"}${display}`;
 }
 
 export function ResultMetric({
@@ -41,15 +41,9 @@ export function ResultMetric({
   improvement,
   bestComparison,
 }: ResultMetricProps) {
+  const Direction = comparison ? RESULT_TREND_ICONS[comparison.trend] : null;
   const GapIcon = bestComparison
-    ? PERSONAL_BEST_GAP_ICONS[bestComparison.trend]
-    : null;
-  const Direction = comparison
-    ? comparison.difference < 0
-      ? ArrowDownRight
-      : comparison.difference > 0
-        ? ArrowUpRight
-        : Equal
+    ? RESULT_TREND_ICONS[bestComparison.trend]
     : null;
   return (
     <div className="result-quiet-metric">
@@ -58,13 +52,18 @@ export function ResultMetric({
       {comparison && Direction && (
         <dd
           className="result-metric-comparison"
+          data-trend={comparison.trend}
           title={describeComparison(comparison)}
           aria-label={describeComparison(comparison)}
         >
           <Direction aria-hidden="true" />
           <span aria-hidden="true">
-            {comparison.basis === "referenceTime" ? "基準差" : "最短差"}{" "}
-            {comparison.display}
+            <span className="result-comparison-label">
+              {COMPARISON_LABELS[comparison.basis]}
+            </span>{" "}
+            <span className="result-comparison-value">
+              {comparison.display}
+            </span>
           </span>
         </dd>
       )}
@@ -76,11 +75,7 @@ export function ResultMetric({
         >
           <Award aria-hidden="true" />
           <strong aria-hidden="true">
-            <PersonalBestText>
-              {comparison &&
-                (comparison.basis === "referenceTime" ? "基準差 " : "最短差 ")}
-              {improvement.improvement}
-            </PersonalBestText>
+            <PersonalBestText>{improvement.improvement}</PersonalBestText>
           </strong>
         </dd>
       )}

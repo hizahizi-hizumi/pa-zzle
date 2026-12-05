@@ -87,7 +87,7 @@ describe("TsumeShogiResultScreen", () => {
 
     test("時間と基準時間との差・誤王手の回数を主要成績に示すこと", () => {
       const elapsed = screen.getByText("00:30");
-      const delta = screen.getByLabelText("基準時間より長い +00:08");
+      const delta = screen.getByLabelText("基準時間より8秒長い");
       const wrongCheckLabel = screen.getAllByText("誤王手");
 
       expect(elapsed).toBeTruthy();

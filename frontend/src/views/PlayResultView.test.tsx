@@ -136,7 +136,7 @@ describe("自己ベスト更新の保存結果を state に持つ場合", () => 
   test("自己ベスト更新を告知すること", () => {
     const bestUpdate = screen.getByLabelText(/スコアの自己ベスト更新/);
 
-    expect(bestUpdate.getAttribute("aria-label")).toContain("+10点");
+    expect(bestUpdate.getAttribute("aria-label")).toContain("10点高い");
   });
 });
 
@@ -176,9 +176,9 @@ describe("保存済みの過去の自己ベストがある場合", () => {
     const score = screen.getByLabelText(/スコアの自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(time.textContent).toContain("+1分");
-    expect(score.textContent).toMatch(/^このレベルの自己ベスト比 −\d+点$/);
-    expect(mistakes.textContent).toBe("このレベルの自己ベスト比 +1回");
+    expect(time.textContent).toContain("1分長い");
+    expect(score.textContent).toMatch(/^このレベルの自己ベスト比 \d+点低い$/);
+    expect(mistakes.textContent).toBe("このレベルの自己ベスト比 1回多い");
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
   });
 });

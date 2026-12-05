@@ -33,8 +33,8 @@ function createProps(): ComponentProps<typeof GameResultScreen> {
         value: "01:05",
         comparison: {
           basis: "referenceTime",
-          difference: 10_000,
-          display: "+00:10",
+          trend: "worse",
+          display: "10秒長い",
         },
       },
       { label: "ミス", value: "2回", recordMetricId: "mistake-count" },
@@ -65,7 +65,7 @@ describe("GameResultScreen", () => {
     const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
     const gameName = screen.getByText("テストパズル");
     const recordNotice = screen.getByText("初記録");
-    const metricDetail = screen.getByLabelText("基準時間より長い +00:10");
+    const metricDetail = screen.getByLabelText("基準時間より10秒長い");
     const grade = screen.getByText("82点（100点満点）");
 
     expect(document.activeElement).toBe(resultScreen);
@@ -241,21 +241,21 @@ describe("GameResultScreen の指標と自己ベスト", () => {
           label: "スコア",
           previous: "80点",
           current: "82点",
-          improvement: "+2点",
+          improvement: "2点高い",
         },
         {
           id: "time-delta-ms",
           label: "基準時間との差",
           previous: "+00:12",
           current: "+00:10",
-          improvement: "2秒短縮",
+          improvement: "2秒短い",
         },
         {
           id: "mistake-count",
           label: "ミス",
           previous: "3回",
           current: "2回",
-          improvement: "1回減",
+          improvement: "1回少ない",
         },
       ],
     };
@@ -265,13 +265,13 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       </MemoryRouter>,
     );
     const score = screen.getByLabelText(
-      "スコアの自己ベスト更新：80点から82点、+2点",
+      "スコアの自己ベスト更新：80点から82点、2点高い",
     );
     const time = screen.getByLabelText(
-      "基準時間との差の自己ベスト更新：+00:12から+00:10、2秒短縮",
+      "基準時間との差の自己ベスト更新：+00:12から+00:10、2秒短い",
     );
     const mistake = screen.getByLabelText(
-      "ミスの自己ベスト更新：3回から2回、1回減",
+      "ミスの自己ベスト更新：3回から2回、1回少ない",
     );
     expect(score.closest(".result-grade")).toBeTruthy();
     expect(time.closest(".result-quiet-metric")?.textContent).toContain("時間");
@@ -287,7 +287,7 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       label: "スコア",
       previous: "90点",
       current: "82点",
-      delta: "−8点",
+      delta: "8点低い",
       trend: "worse",
     },
     {
@@ -295,7 +295,7 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       label: "基準時間との差",
       previous: "+00:05",
       current: "+00:10",
-      delta: "+5秒",
+      delta: "5秒長い",
       trend: "worse",
     },
     {
@@ -303,7 +303,7 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       label: "ミス",
       previous: "2回",
       current: "2回",
-      delta: "±0回",
+      delta: "同じ",
       trend: "same",
     },
   ] as const;
@@ -322,9 +322,9 @@ describe("GameResultScreen の指標と自己ベスト", () => {
     const time = screen.getByLabelText(/基準時間との差の自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(score.textContent).toBe("このレベルの自己ベスト比 −8点");
-    expect(time.textContent).toContain("+5秒");
-    expect(mistakes.textContent).toBe("このレベルの自己ベスト比 ±0回");
+    expect(score.textContent).toBe("このレベルの自己ベスト比 8点低い");
+    expect(time.textContent).toContain("5秒長い");
+    expect(mistakes.textContent).toBe("このレベルの自己ベスト比 同じ");
     expect(
       [score, time, mistakes].map((item) => item.getAttribute("data-trend")),
     ).toEqual(["worse", "worse", "same"]);
@@ -342,7 +342,7 @@ describe("GameResultScreen の指標と自己ベスト", () => {
           label: "スコア",
           previous: "80点",
           current: "82点",
-          improvement: "+2点",
+          improvement: "2点高い",
         },
       ],
       comparisons,

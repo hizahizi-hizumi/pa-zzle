@@ -2,11 +2,18 @@ import type {
   PlayRecordDefinition,
   PlayRecordMetricId,
 } from "@/features/records/play-record-definition";
-import { formatDurationInWords } from "@/lib/format-elapsed-time";
 import {
   formatCountDelta,
   formatElapsedTimeDelta,
 } from "@/lib/format-performance-delta";
+import {
+  COUNT_DIFFERENCE_WORDS,
+  formatDurationDifferenceAmount,
+  formatPerformanceDifference,
+  type PerformanceTrend,
+  SCORE_DIFFERENCE_WORDS,
+  TIME_DIFFERENCE_WORDS,
+} from "@/lib/format-performance-difference";
 
 type PlayRecordMetricAxisBounds = {
   minimum?: number;
@@ -20,9 +27,11 @@ export type PlayRecordMetricDisplay = {
   id: string;
   label: string;
   formatValue: (value: number) => string;
-  /** 自己ベストを更新した幅。良くなった向きの差を0以上の値で受け取る。 */
-  formatImprovement: (amount: number) => string;
-  formatGap: (amount: number) => string;
+  /**
+   * 自己ベストとの差を、量と向きの言葉で書く（「5秒短い」「1回多い」）。
+   * amount は差の大きさ（0以上）、trend はその指標で良いとする向きから見た差の向き。
+   */
+  formatDifference: (amount: number, trend: PerformanceTrend) => string;
   referenceValue?: number;
   axis?: PlayRecordMetricAxisDisplay;
 };
@@ -77,28 +86,26 @@ export const playScoreMetricPresentation: PlayRecordMetricPresentation = {
   formatValue(value: number) {
     return `${value}点`;
   },
-  formatImprovement(amount: number) {
-    return `+${amount}点`;
-  },
-  formatGap(amount: number) {
-    return `${amount}点`;
+  formatDifference(amount: number, trend: PerformanceTrend) {
+    return formatPerformanceDifference(
+      `${amount}点`,
+      trend,
+      SCORE_DIFFERENCE_WORDS,
+    );
   },
   referenceValue: 100,
   axis: { kind: "integer", minimum: 0, maximum: 100 },
 };
 
-function floorToWholeSecondsMs(milliseconds: number): number {
-  return Math.floor(milliseconds / 1_000) * 1_000;
-}
-
 export const timeDeltaMetricPresentation: PlayRecordMetricPresentation = {
   label: "基準時間との差",
   formatValue: formatElapsedTimeDelta,
-  formatImprovement(amount: number) {
-    return `${formatDurationInWords(floorToWholeSecondsMs(amount))}短縮`;
-  },
-  formatGap(amount: number) {
-    return formatDurationInWords(floorToWholeSecondsMs(amount));
+  formatDifference(amount: number, trend: PerformanceTrend) {
+    return formatPerformanceDifference(
+      formatDurationDifferenceAmount(amount),
+      trend,
+      TIME_DIFFERENCE_WORDS,
+    );
   },
   referenceValue: 0,
   axis: { kind: "duration-ms" },
@@ -114,11 +121,12 @@ export function createCountMetricPresentation(
     formatValue(value: number) {
       return `${value}${unit}`;
     },
-    formatImprovement(amount: number) {
-      return `${amount}${unit}減`;
-    },
-    formatGap(amount: number) {
-      return `${amount}${unit}`;
+    formatDifference(amount: number, trend: PerformanceTrend) {
+      return formatPerformanceDifference(
+        `${amount}${unit}`,
+        trend,
+        COUNT_DIFFERENCE_WORDS,
+      );
     },
     referenceValue: 0,
     axis: { kind: "integer", minimum: 0 },
@@ -128,11 +136,12 @@ export function createCountMetricPresentation(
 export const moveDeltaMetricPresentation: PlayRecordMetricPresentation = {
   label: "最短手数との差",
   formatValue: formatCountDelta,
-  formatImprovement(amount: number) {
-    return `${amount}手減`;
-  },
-  formatGap(amount: number) {
-    return `${amount}手`;
+  formatDifference(amount: number, trend: PerformanceTrend) {
+    return formatPerformanceDifference(
+      `${amount}手`,
+      trend,
+      COUNT_DIFFERENCE_WORDS,
+    );
   },
   referenceValue: 0,
   axis: { kind: "integer", minimum: 0 },

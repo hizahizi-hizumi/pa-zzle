@@ -74,7 +74,7 @@ export function calculateShuttleParkingSpeedFullScoreMs({
     Math.max(0, passengerCount) * SHUTTLE_PARKING_SPEED_PER_PASSENGER_MS +
     countShuttleParkingSpeedTrapWeight(trapWeight) *
       SHUTTLE_PARKING_SPEED_PER_TRAP_WEIGHT_MS;
-  // 結果は秒の単位で見せるので、基準時間も秒に切り上げる（端数で「基準差 -00:00」と出さない）。
+  // 結果は秒の単位で見せるので、基準時間も秒に切り上げる（端数で「基準比 1秒未満短い」と出さない）。
   return Math.ceil(totalMs / 1_000) * 1_000;
 }
 

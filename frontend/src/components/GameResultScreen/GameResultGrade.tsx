@@ -1,10 +1,8 @@
 import { Award } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  PERSONAL_BEST_GAP_ICONS,
-  PersonalBestText,
-} from "@/components/GameResultScreen/PersonalBestText";
+import { PersonalBestText } from "@/components/GameResultScreen/PersonalBestText";
 import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
+import { RESULT_TREND_ICONS } from "@/components/GameResultScreen/result-trend-icons";
 import { getGameResultStyle } from "@/components/game-result-style";
 import type {
   ResultRecordComparison,
@@ -69,7 +67,7 @@ export function GameResultGrade({
     };
   }, [score, countUp]);
 
-  const GapIcon = comparison ? PERSONAL_BEST_GAP_ICONS[comparison.trend] : null;
+  const GapIcon = comparison ? RESULT_TREND_ICONS[comparison.trend] : null;
   return (
     <div className="result-grade" role="region" aria-label="スコア">
       <strong className="result-grade-name">{message}</strong>

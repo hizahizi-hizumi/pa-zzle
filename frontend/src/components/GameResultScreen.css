@@ -197,9 +197,11 @@
   padding: 0;
 }
 
+/* 列の幅をそろえる。中身の長さで幅を決めると、比べる行の無い列（待ったなど）が細り、見出しと値が1字ずつ折り返す。 */
 .result-metrics > div {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-width: 0;
+  max-width: 10rem;
   padding: 0;
   text-align: center;
 }
@@ -210,20 +212,29 @@
   line-height: 1.2;
 }
 
+/* 自己ベスト比の行と同じく、印を1行目の頭に置き、狭い列では言葉と値の間で折り返す。折り返さないと、この行の幅が列の幅を決め、ほかの列を細らせる。 */
 .result-screen .result-metric-comparison {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  display: block;
   color: var(--muted-foreground);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .result-screen .result-metric-comparison svg {
+  display: inline-block;
   width: 12px;
   height: 12px;
+  margin-right: 3px;
+  vertical-align: -2px;
   stroke-width: 2;
+}
+
+.result-screen .result-comparison-label,
+.result-screen .result-comparison-value {
+  display: inline-block;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .result-metrics dd {

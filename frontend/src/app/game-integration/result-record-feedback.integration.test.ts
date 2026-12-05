@@ -48,9 +48,9 @@ describe("createResultRecordFeedback", () => {
     expect(
       feedback.improvements.map((item) => [item.id, item.improvement]),
     ).toEqual([
-      ["play-score", "+5点"],
-      ["time-delta-ms", "17秒短縮"],
-      ["mistake-count", "1回減"],
+      ["play-score", "5点高い"],
+      ["time-delta-ms", "17秒短い"],
+      ["mistake-count", "1回少ない"],
     ]);
     expect(feedback.improvements[1]?.previous).toBe("-02:00");
     expect(feedback.improvements[1]?.current).toBe("-02:17");
@@ -111,9 +111,9 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       kind: "none",
       comparisons: [
-        { id: "play-score", delta: "−10点", trend: "worse" },
-        { id: "time-delta-ms", delta: "+1分", trend: "worse" },
-        { id: "mistake-count", delta: "+2回", trend: "worse" },
+        { id: "play-score", delta: "10点低い", trend: "worse" },
+        { id: "time-delta-ms", delta: "1分長い", trend: "worse" },
+        { id: "mistake-count", delta: "2回多い", trend: "worse" },
       ],
     });
   });
@@ -137,7 +137,7 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       comparisons: [
         { id: "play-score" },
-        { id: "time-delta-ms", delta: "+4秒" },
+        { id: "time-delta-ms", delta: "4秒長い" },
         { id: "mistake-count" },
       ],
     });
@@ -158,9 +158,9 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       kind: "none",
       comparisons: [
-        { id: "play-score", delta: "±0点", trend: "same" },
-        { id: "time-delta-ms", delta: "±0秒", trend: "same" },
-        { id: "mistake-count", delta: "±0回", trend: "same" },
+        { id: "play-score", delta: "同じ", trend: "same" },
+        { id: "time-delta-ms", delta: "同じ", trend: "same" },
+        { id: "mistake-count", delta: "同じ", trend: "same" },
       ],
     });
   });
@@ -179,7 +179,7 @@ describe("過去の自己ベストとの比較", () => {
 
     expect(feedback).toMatchObject({
       kind: "updated",
-      improvements: [{ id: "play-score", improvement: "+10点" }],
+      improvements: [{ id: "play-score", improvement: "10点高い" }],
       comparisons: [
         { id: "play-score" },
         { id: "time-delta-ms" },

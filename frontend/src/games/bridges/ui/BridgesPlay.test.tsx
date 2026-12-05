@@ -182,7 +182,7 @@ describe("BridgesPlay", () => {
         .map((definition) => definition.textContent);
 
       expect(terms).toEqual(["時間", "基準時間"]);
-      expect(definitions).toEqual(["04:47", "基準差 +00:23", "04:24"]);
+      expect(definitions).toEqual(["04:47", "基準比 23秒長い", "04:24"]);
     });
 
     test("盤面を表示しないこと", () => {

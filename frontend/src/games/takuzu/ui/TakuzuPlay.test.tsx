@@ -352,7 +352,7 @@ describe("TakuzuPlay", () => {
         .map((definition) => definition.textContent);
 
       expect(terms).toEqual(["時間", "置き直し", "待った"]);
-      expect(definitions).toEqual(["03:00", "基準差 +00:15", "2回", "3回"]);
+      expect(definitions).toEqual(["03:00", "基準比 15秒長い", "2回", "3回"]);
     });
 
     test("結果画面へフォーカスを移すこと", () => {
@@ -455,8 +455,8 @@ describe("TakuzuPlay", () => {
       expect(message).toBeTruthy();
     });
 
-    test("基準時間より速かった差を負の時間で表示すること", () => {
-      const timeDelta = screen.getByLabelText("基準時間より短い -00:15");
+    test("基準時間より速かった差を短い向きの言葉で表示すること", () => {
+      const timeDelta = screen.getByLabelText("基準時間より15秒短い");
 
       expect(timeDelta).toBeTruthy();
     });

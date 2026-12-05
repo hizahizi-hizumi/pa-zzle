@@ -461,7 +461,7 @@ describe("ReflectionPlay", () => {
           .map((definition) => definition.textContent);
 
         expect(terms).toEqual(["時間", "置き直し"]);
-        expect(definitions).toEqual(["01:35", "基準差 +00:12", "2回"]);
+        expect(definitions).toEqual(["01:35", "基準比 12秒長い", "2回"]);
       });
 
       test("結果画面へフォーカスを移すこと", () => {
@@ -570,8 +570,8 @@ describe("ReflectionPlay", () => {
         expect(message).toBeTruthy();
       });
 
-      test("基準時間より速かった差を負の時間で表示すること", () => {
-        const timeDelta = screen.getByLabelText("基準時間より短い -00:15");
+      test("基準時間より速かった差を短い向きの言葉で表示すること", () => {
+        const timeDelta = screen.getByLabelText("基準時間より15秒短い");
 
         expect(timeDelta).toBeTruthy();
       });

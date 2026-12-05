@@ -18,9 +18,12 @@ import {
   formatElapsedTimeWithTenths,
 } from "@/lib/format-elapsed-time";
 import {
-  formatCountDelta,
-  formatElapsedTimeDelta,
-} from "@/lib/format-performance-delta";
+  COUNT_DIFFERENCE_WORDS,
+  formatDurationDifferenceAmount,
+  formatPerformanceDifference,
+  getLowerIsBetterTrend,
+  TIME_DIFFERENCE_WORDS,
+} from "@/lib/format-performance-difference";
 
 export type GameResultCountUnit =
   | "回"
@@ -59,14 +62,19 @@ export function createElapsedTimeMetric({
   elapsedMs: number;
   timeDeltaMs: number;
 }): GameResultMetric {
+  const trend = getLowerIsBetterTrend(timeDeltaMs);
   return {
     label: "時間",
     recordMetricId: "time-delta-ms",
     value: formatElapsedTime(elapsedMs),
     comparison: {
       basis: "referenceTime",
-      difference: timeDeltaMs,
-      display: formatElapsedTimeDelta(timeDeltaMs),
+      trend,
+      display: formatPerformanceDifference(
+        formatDurationDifferenceAmount(Math.abs(timeDeltaMs)),
+        trend,
+        TIME_DIFFERENCE_WORDS,
+      ),
     },
   };
 }
@@ -78,13 +86,18 @@ export function createMoveCountMetric({
   moveCount: number;
   moveDelta: number;
 }): GameResultMetric {
+  const trend = getLowerIsBetterTrend(moveDelta);
   return {
     ...createCountMetric("手数", moveCount, "手"),
     recordMetricId: "move-delta",
     comparison: {
       basis: "minimumMoves",
-      difference: moveDelta,
-      display: formatCountDelta(moveDelta),
+      trend,
+      display: formatPerformanceDifference(
+        `${Math.abs(moveDelta)}手`,
+        trend,
+        COUNT_DIFFERENCE_WORDS,
+      ),
     },
   };
 }

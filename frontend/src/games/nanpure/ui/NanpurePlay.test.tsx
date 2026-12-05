@@ -408,7 +408,7 @@ describe("NanpurePlay", () => {
                 label: "基準時間との差",
                 previous: "-12:30",
                 current: "-13:00",
-                improvement: "30秒短縮",
+                improvement: "30秒短い",
               },
             ],
           }}
@@ -423,7 +423,7 @@ describe("NanpurePlay", () => {
       expect(bestUpdate.getAttribute("aria-label")).toContain(
         "-12:30から-13:00",
       );
-      expect(bestUpdate.getAttribute("aria-label")).toContain("30秒短縮");
+      expect(bestUpdate.getAttribute("aria-label")).toContain("30秒短い");
     });
   });
 

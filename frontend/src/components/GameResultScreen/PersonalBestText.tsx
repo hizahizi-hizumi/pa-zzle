@@ -1,6 +1,4 @@
-import { Award, Equal, TrendingDown } from "lucide-react";
 import type { ReactNode } from "react";
-import type { ResultRecordComparison } from "@/games/play";
 
 /**
  * 🎖 の数字が自己ベストと比べた値だと分かるよう、見える言葉の頭に付ける。自己ベストはどのゲームもレベルごとに比べ、
@@ -24,10 +22,3 @@ export function PersonalBestText({ children }: { children: ReactNode }) {
     </>
   );
 }
-
-/** 自己ベストとの差の印。良い向きだけ達成の印にし、悪い向きは下がる印にして、良し悪しを形でも分ける。 */
-export const PERSONAL_BEST_GAP_ICONS = {
-  better: Award,
-  same: Equal,
-  worse: TrendingDown,
-} as const satisfies Record<ResultRecordComparison["trend"], unknown>;

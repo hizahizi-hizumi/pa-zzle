@@ -412,8 +412,8 @@ describe("WaterSortPlay", () => {
     expect(screen.getByText("01:05")).toBeTruthy();
     expect(screen.getByText("手数")).toBeTruthy();
     expect(screen.getByText("12手")).toBeTruthy();
-    expect(screen.getByLabelText("最短手数より多い +2")).toBeTruthy();
-    expect(screen.getByLabelText("基準時間より長い +00:01")).toBeTruthy();
+    expect(screen.getByLabelText("最短手数より2手多い")).toBeTruthy();
+    expect(screen.getByLabelText("基準時間より1秒長い")).toBeTruthy();
     expect(screen.queryByText("手戻り")).toBeNull();
     expect(screen.getByRole("region", { name: "スコア" })).toBeTruthy();
     expect(screen.getByText("87点（100点満点）")).toBeTruthy();
@@ -588,7 +588,7 @@ describe("WaterSortPlay", () => {
               label: "スコア",
               previous: "92点",
               current: "100点",
-              improvement: "+8点",
+              improvement: "8点高い",
             },
           ],
         }}
@@ -598,7 +598,7 @@ describe("WaterSortPlay", () => {
     const score = screen.getByRole("region", { name: "スコア" });
     expect(score.getAttribute("aria-label")).toBe("スコア");
     expect(
-      screen.getByLabelText("スコアの自己ベスト更新：92点から100点、+8点"),
+      screen.getByLabelText("スコアの自己ベスト更新：92点から100点、8点高い"),
     ).toBeTruthy();
   });
 });

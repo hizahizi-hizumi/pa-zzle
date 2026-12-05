@@ -36,16 +36,16 @@ function createResultRecordComparisons(
     if (!metric || !presentation || currentValue === null) return [];
 
     const difference = currentValue - value;
-    const sign = difference === 0 ? "±" : difference > 0 ? "+" : "−";
     const gain = metric.direction === "higher" ? difference : -difference;
+    const trend = gain === 0 ? "same" : gain > 0 ? "better" : "worse";
     return [
       {
         id: metricId,
         label: presentation.label,
         previous: presentation.formatValue(value),
         current: presentation.formatValue(currentValue),
-        delta: `${sign}${presentation.formatGap(Math.abs(difference))}`,
-        trend: gain === 0 ? "same" : gain > 0 ? "better" : "worse",
+        delta: presentation.formatDifference(Math.abs(difference), trend),
+        trend,
       },
     ];
   });
@@ -93,7 +93,7 @@ export function createResultRecordFeedback(
           label: metric.label,
           previous: metric.formatValue(update.previousValue),
           current: metric.formatValue(update.currentValue),
-          improvement: metric.formatImprovement(amount),
+          improvement: metric.formatDifference(amount, "better"),
         },
       ];
     },

@@ -26,10 +26,10 @@ describe("hitofudePuzzlePlayRecordDisplay", () => {
       expect(value).toBe("3回");
     });
 
-    test("自己ベストの更新幅を、回数の指標に共通の書き方で表示すること", () => {
-      const improvement = backtrack?.formatImprovement(3);
+    test("自己ベストとの差を、回数の指標に共通の書き方で表示すること", () => {
+      const improvement = backtrack?.formatDifference(3, "better");
 
-      expect(improvement).toBe("3回減");
+      expect(improvement).toBe("3回少ない");
     });
   });
 

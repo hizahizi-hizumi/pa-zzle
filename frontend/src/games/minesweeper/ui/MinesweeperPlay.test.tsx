@@ -404,7 +404,7 @@ describe("MinesweeperPlay", () => {
 
       expect(difficulty).toBeTruthy();
       expect(score).toBeTruthy();
-      expect(timeMetric?.textContent).toBe("時間00:25基準差 +00:04");
+      expect(timeMetric?.textContent).toBe("時間00:25基準比 4秒長い");
       expect(mistakeMetric?.textContent).toBe("ミス1回");
     });
 
@@ -458,7 +458,7 @@ describe("MinesweeperPlay", () => {
                 label: "基準時間との差",
                 previous: "+00:09",
                 current: "+00:04",
-                improvement: "5秒短縮",
+                improvement: "5秒短い",
               },
             ],
           }}
@@ -473,7 +473,7 @@ describe("MinesweeperPlay", () => {
       expect(bestUpdate.getAttribute("aria-label")).toContain(
         "+00:09から+00:04",
       );
-      expect(bestUpdate.getAttribute("aria-label")).toContain("5秒短縮");
+      expect(bestUpdate.getAttribute("aria-label")).toContain("5秒短い");
     });
   });
 

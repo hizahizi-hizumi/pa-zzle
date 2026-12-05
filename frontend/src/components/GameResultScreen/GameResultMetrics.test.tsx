@@ -21,8 +21,8 @@ describe("GameResultMetrics の静かな表示", () => {
             value: "06:25",
             comparison: {
               basis: "referenceTime",
-              difference: -515000,
-              display: "-08:35",
+              trend: "better",
+              display: "8分35秒短い",
             },
           },
           { label: "ミス", value: "1回" },
@@ -49,6 +49,7 @@ const comparisonCases: {
   metric: GameResultMetric;
   description: string;
   display: string;
+  trend: string;
 }[] = [
   {
     metric: {
@@ -56,36 +57,39 @@ const comparisonCases: {
       value: "06:25",
       comparison: {
         basis: "referenceTime",
-        difference: -515000,
-        display: "-08:35",
+        trend: "better",
+        display: "8分35秒短い",
       },
     },
-    description: "基準時間より短い -08:35",
-    display: "基準差 -08:35",
+    description: "基準時間より8分35秒短い",
+    display: "基準比 8分35秒短い",
+    trend: "better",
   },
   {
     metric: {
       label: "手数",
       value: "16手",
-      comparison: { basis: "minimumMoves", difference: 2, display: "+2" },
+      comparison: { basis: "minimumMoves", trend: "worse", display: "2手多い" },
     },
-    description: "最短手数より多い +2",
-    display: "最短差 +2",
+    description: "最短手数より2手多い",
+    display: "最短比 2手多い",
+    trend: "worse",
   },
   {
     metric: {
       label: "手数",
       value: "14手",
-      comparison: { basis: "minimumMoves", difference: 0, display: "±0" },
+      comparison: { basis: "minimumMoves", trend: "same", display: "同じ" },
     },
-    description: "最短手数と同じ ±0",
-    display: "最短差 ±0",
+    description: "最短手数と同じ",
+    display: "最短比 同じ",
+    trend: "same",
   },
 ];
 
 describe.each(comparisonCases)(
   "比較指標の表示: $description",
-  ({ metric, description, display }) => {
+  ({ metric, description, display, trend }) => {
     beforeEach(() => {
       render(<GameResultMetrics metrics={[metric]} improvements={[]} />);
     });
@@ -96,6 +100,12 @@ describe.each(comparisonCases)(
       expect(comparison.textContent).toBe(display);
       expect(comparison.querySelector("svg")).toBeTruthy();
     });
+
+    test("向きの印を、値の大小ではなく良し悪しで選ぶこと", () => {
+      const comparison = screen.getByLabelText(description);
+
+      expect(comparison.getAttribute("data-trend")).toBe(trend);
+    });
   },
 );
 
@@ -104,10 +114,10 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
     improvements: [
       {
         id: "time-delta-ms",
-        label: "基準差",
+        label: "基準時間との差",
         previous: "+00:15",
         current: "+00:10",
-        improvement: "5秒短縮",
+        improvement: "5秒短い",
       },
     ],
   };
@@ -115,10 +125,10 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
     improvements: [
       {
         id: "move-delta",
-        label: "最短差",
+        label: "最短手数との差",
         previous: "+4",
         current: "+2",
-        improvement: "2手減",
+        improvement: "2手少ない",
       },
     ],
   };
@@ -130,20 +140,20 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
       }),
       feedback: updatedTime,
       actual: "01:10",
-      comparison: "基準差 +00:10",
-      improvement: "このレベルの自己ベスト比 基準差 5秒短縮",
+      comparison: "基準比 10秒長い",
+      improvement: "このレベルの自己ベスト比 5秒短い",
     },
     {
       metric: createMoveCountMetric({ moveCount: 30, moveDelta: 2 }),
       feedback: updatedMoves,
       actual: "30手",
-      comparison: "最短差 +2",
-      improvement: "このレベルの自己ベスト比 最短差 2手減",
+      comparison: "最短比 2手多い",
+      improvement: "このレベルの自己ベスト比 2手少ない",
     },
   ];
 
   describe.each(displayCases)(
-    "基準差の自己ベスト更新: $actual",
+    "基準との差の自己ベスト更新: $actual",
     ({ metric, feedback, actual, comparison, improvement }) => {
       let container: HTMLElement;
 
@@ -160,7 +170,9 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
         );
 
         expect(screen.getByText(actual)).toBeTruthy();
-        expect(screen.getByText(comparison)).toBeTruthy();
+        expect(
+          container.querySelector(".result-metric-comparison")?.textContent,
+        ).toBe(comparison);
         expect(recordedImprovement?.textContent).toBe(improvement);
       });
     },
@@ -174,7 +186,7 @@ describe("記録と結果指標のID対応", () => {
       label: "ミス",
       previous: "3回",
       current: "2回",
-      improvement: "1回減",
+      improvement: "1回少ない",
     },
   ];
   const cases = [
@@ -200,6 +212,49 @@ describe("記録と結果指標のID対応", () => {
       const displayed = Boolean(container.querySelector(".result-metric-best"));
 
       expect(displayed).toBe(matched);
+    });
+  });
+});
+
+describe("基準との差と自己ベストとの差の向きの印", () => {
+  const trendCases = [
+    { trend: "better", timeDeltaMs: -97_000, delta: "3秒短い" },
+    { trend: "worse", timeDeltaMs: 8_000, delta: "8秒長い" },
+    { trend: "same", timeDeltaMs: 0, delta: "同じ" },
+  ] as const;
+
+  describe.each(trendCases)("向き: $trend", ({ trend, timeDeltaMs, delta }) => {
+    let container: HTMLElement;
+
+    beforeEach(() => {
+      ({ container } = render(
+        <GameResultMetrics
+          metrics={[
+            createElapsedTimeMetric({ elapsedMs: 60_000, timeDeltaMs }),
+          ]}
+          improvements={[]}
+          comparisons={[
+            {
+              id: "time-delta-ms",
+              label: "基準時間との差",
+              previous: "+00:00",
+              current: "+00:00",
+              delta,
+              trend,
+            },
+          ]}
+        />,
+      ));
+    });
+
+    test("同じ向きなら、どちらの行も同じ印を使うこと", () => {
+      const reference = container.querySelector(".result-metric-comparison");
+      const best = container.querySelector(".result-metric-best-gap");
+
+      expect(reference?.getAttribute("data-trend")).toBe(trend);
+      expect(reference?.querySelector("svg")?.getAttribute("class")).toBe(
+        best?.querySelector("svg")?.getAttribute("class"),
+      );
     });
   });
 });
