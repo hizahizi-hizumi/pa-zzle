@@ -15,7 +15,7 @@ argument-hint: <game>
 
 パズルの遊び方（ヘルプ）を作る・改める・見直す。
 遊び方が保証することは `docs/プロダクト/ゲーム/GAME-007-遊び方.md` が決める。
-コードの置き場所と共通の契約は `.claude/rules/game-structure.md` の「遊び方」が決める。
+コードの置き場所と共通の契約は `.claude/rules/game-structure.md` の「チュートリアルと遊び方」が決める。
 
 このスキルの言葉:
 
@@ -23,7 +23,6 @@ argument-hint: <game>
 - `<Game>` は `frontend/src/games/<game>/ui/` の画面のファイル名の頭（例: `hitofude-puzzle` は `HitofudePuzzle`）にする。
 - 該当パズルの仕様は `frontend/src/games/<game>/display-name.ts` の表示名と `docs/プロダクト/パズル/` の各仕様の題名を照らして探す。
 - 「共通の部品」は `frontend/src/components/` の `HowToPlay` で始まる部品と `how-to-play-` で始まるモジュールを指す。
-  - 置き場所と props の足し方は `.claude/rules/game-structure.md` の「遊び方」に従う。
   - 次の見せ方は共通の部品で描きゲームの側では描かない。
     - 層: 帯・タブとその出し入れ・開閉と Esc（`HowToPlayOverlay`）・ゴールの盤面の枠と見せ直すボタン（`HowToPlayGoalFrame`）・チュートリアルの入口（`HowToPlayOverlay` の `onOpenTutorial`）。
     - 例: ルールの一文と例の面（`HowToPlayRule`）・例の面と元に戻すボタン（`HowToPlayExamplePanel`）・例と添える言葉（`HowToPlayExample`）。
@@ -40,7 +39,7 @@ argument-hint: <game>
 
 ## 決まりの重さ
 
-- 必ず守る: GAME-007・`.claude/rules/game-structure.md` の「遊び方」・`DESIGN.md`・`GAME.md`・`AGENTS.md`・「大原則」・「始め方」で決めた範囲の「動作フロー」。
+- 必ず守る: GAME-007・`.claude/rules/game-structure.md` の「チュートリアルと遊び方」・`DESIGN.md`・`GAME.md`・`AGENTS.md`・「大原則」・「始め方」で決めた範囲の「動作フロー」。
   - どれかを破っているか動作フローを飛ばしていれば作業は終わっていない。
   - 例外: プレイ画面・チュートリアルの側の呼び名の揺れで H6 を遊び方だけでは満たせないときは、動作フローを8まで進めて8で未達として報告する。
 - 迷ったらこうする: 「基本の形」。
@@ -56,7 +55,6 @@ argument-hint: <game>
   - 仕様が「遊び方で説明する」としたものも載せる。
 - H3. 1つの項目・1つの例には1つのことだけを置く。
 - H4. 文は盤面と図で伝わらないことだけをそのパズルに固有の言葉で言う。
-  - どのパズルにも当てはまる言葉（「ルールどおりに」など）は入れない。
 - H5. 例・押せない図・ゴールの盤面が本番と一致することを本番の関数と照らすテストで確かめる。
 - H6. 物の呼び名と操作の動詞は遊び方の中でもプレイ画面のボタンや知らせともチュートリアルとも揺らさない。
 - H7. 文字の大きさと太さは共通の部品が持つ。
@@ -100,11 +98,8 @@ argument-hint: <game>
 ルールと操作のタブの例は GAME-007 の例の決まりに従う触れる例にする。
 
 - 判定と反応:
-  - 例の判定と遷移は `.claude/rules/game-structure.md` の「遊び方」に従って求める。
-    - 遊び方の側で書き写さない。
   - 例の押す所には本番の盤面と同じ読み上げ名（aria-label）を付ける。
   - 例を押したときの反応と音は受け付けない反応も含めて本番と同じにする。
-    - 音の鳴らし方は `.claude/rules/game-structure.md` の「遊び方」に従う。
     - 本番に無い反応は例だけで返さない。
     - 本番のその入口（指・マウス）に無い反応をほかの入口（キーボードなど）から借りない。
   - 触った後も判定と印は今の盤面から出し直し続ける。
@@ -115,7 +110,6 @@ argument-hint: <game>
     - 止める所は単位が小さくても指で始められるよう 44px 四方からにする。
     - 押すだけの操作では止めない。
     - 本番の盤面は全体で止めたままにする。
-    - 盤面部品への渡し方は `.claude/rules/game-structure.md` の「遊び方」に従う。
   - 本番の盤面が Esc で選び（駒・島を選ぶなど）を解くゲームでは例の選びを `useHowToPlayExampleSelection` で層に知らせて Esc で選びを解く。
     - 本番に Esc の選び解除が無いゲームでは知らせない。
 - 手がかり:
@@ -166,7 +160,6 @@ argument-hint: <game>
   - 本番に違反の印があるパズルでは例にも同じ印を出す。
     - 判定の言葉と数は印と同じ描画で替える。
   - 本番の印だけでは盤面のどこが崩れているか読み取れないときは遊び方だけの見せ方（多い方の単位を示す など）を例の盤面に足す。
-    - 足し方は `.claude/rules/game-structure.md` の「遊び方」に従う。
 - 手のルールの判定（✓ 注げる / ✕ 注げない などのその手の動詞）:
   - 試す前は例が見せる手が通るかを出す。
   - 手を打った後は今の盤面の答えと食い違わないよう試した手の結果だと分かる言い方（✓ 選べた など）にする。
@@ -174,7 +167,6 @@ argument-hint: <game>
   - 判定はどの手（どこからどこへ）の答えかが図で分かるように付ける。
     - 手ごとに付けて動詞が単位の下に収まらないときは記号の意味を凡例で添える。
   - 2次元の盤面で手ごとに付けるときは候補の単位（先端の隣のマスなど）に ✓ / ✕ の印を `HowToPlayVerdictMark` で置く。
-    - `placement` はその説明から選ぶ。
     - 大きさは単位の大きさに比べて決める。
     - 本番の弾かれた手の印がその単位に出ている間は消す。
   - 手ごとの印は中身の無い単位では中央に置く。
@@ -226,7 +218,7 @@ argument-hint: <game>
   - 操作した所は本番の選んだ状態で示すか押した所を無彩の枠で囲んで示す。
   - どの手かは矢印の言葉で言う。
 - 矢印の言葉（`HowToPlayFlowFigures` の `steps`）は `/` で行を分けた1行3文字ほどの短い動詞句にする。
-  - 操作の呼び名は、矢印の言葉を書く前に `.claude/rules/game-structure.md` の「プレイ評価」を読んで従い、そこで使う呼び名のうち文節で区切った `PLAY_OPERATION_PHRASES` を使う。
+  - 操作の呼び名は文節で区切った `PLAY_OPERATION_PHRASES` を使う。
 
 ### 盤面の大きさ
 
@@ -300,10 +292,10 @@ argument-hint: <game>
       - チュートリアルがあれば遊んで文の言い方・呼び名・盤面の見せ方を確かめる。
 2. 項目を決める: `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` を読む。
    - 1で書き出したものを `assets/item-table.md` の形で書き出しの表・項目の表・呼び名の表にしてスクラッチのディレクトリの `how-to-play-<game>-tables.md` に書く。
-   - 項目ごとに文と例を「文」の節と `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` に従って決める。
+   - 項目ごとに文と例を「文」の節に従って決める。
    - 書き終えたら表を読み直して `assets/item-table.md` の決まりに合っていることを確かめる。
 3. 実装する:
-   1. `.claude/rules/game-structure.md` の「遊び方」と「基本の形」に従って作る。
+   1. `.claude/rules/game-structure.md` の「チュートリアルと遊び方」と、この Skill の「基本の形」に従って作る。
    2. テストは `.claude/rules/vitest.md` に従って書く。
       - H5 のテストで次を確かめる。
         - 例の最初の姿の判定・触った後の遷移と違反の印と判定の言葉・手がかりの出し入れ・元に戻すの出し入れ・効果音・押せない図の各コマ・ゴールの盤面の再生と飛ばし。
@@ -338,7 +330,6 @@ argument-hint: <game>
       - 直したら「進め直し」の1つ目に従って5まで進め直す。
       - `review-changes` はかけ直さずに 7-3 へ進む。
    3. `smart-pr` スキルを `baseBranch=<7-1 の base> reviews=0` で起動してコミットし PR を開く。
-      - 7-2 でレビューを終えているので、`reviews=0` で `review-changes` をかけ直させない。
       - スクラッチの表と5で確かめたこと・確かめられなかったことを PR 本文に載せる。
 8. PO に見せる: `AGENTS.md` の「検証」に従ったプレビュー URL・5-2 のスクリーンショット（PO が開ける形で渡す）を渡す。
    - 自分で決めたこと・直さなかった指摘・「決まりの重さ」の例外に当たって未達のこと・3-3 で控えたゲームを短く添える。
@@ -351,7 +342,7 @@ argument-hint: <game>
   - 5を通すための直しの回数は `AGENTS.md` の「進め方」の測り直しに従う。
 - 6を終えて6の指摘で何かを直したときはもう一度6を行う。
   - 6の回数と最後の回は `AGENTS.md` の「進め方」の見直しに従う。
-  - 最後の回の後は5まで進め直して7へ進み、直さなかった指摘は8で報告する。
+  - 最後の回の後は5まで進め直して7へ進む。
 
 PO から指摘を受けたとき:
 
@@ -399,7 +390,7 @@ PO から指摘を受けたとき:
 
 ## 出力先
 
-- 遊び方の画面・図・触れる例・それらの盤面: `.claude/rules/game-structure.md` の「遊び方」が決める置き場所。
+- 遊び方の画面・図・触れる例・それらの盤面: `.claude/rules/game-structure.md` の「チュートリアルと遊び方」が決める置き場所。
 - 3-2 のテスト: `.claude/rules/vitest.md` が決める置き場所。
 - 書き出しの表・項目の表・呼び名の表: スクラッチのディレクトリの `how-to-play-<game>-tables.md`（PR を開いた後も表はこのファイルで直す）。
 - 5-2 のスクリーンショット: スクラッチのディレクトリ（コミットしない）。
@@ -410,24 +401,21 @@ PO から指摘を受けたとき:
 |---|---|
 | `assets/item-table.md` | 2で表を作るとき・確かめるとき・`/add-puzzle` から起動されて作業ディレクトリに表が無いときに書き起こすとき |
 | `references/review-requests.md` | 4と6でサブエージェントに頼むとき・`/add-puzzle` から起動されたときに4と6の依頼文を作るとき |
-| `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` | 2で文を書くとき・4で言葉を整えるとき・改めるときと PO が言い回しを決めたとき（チュートリアルと共通の語の選び方と文の組み立て、言葉を整える流れ、【PO】の扱い） |
-| `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording-editor.md` | 4で編集者役のサブエージェントに頼むとき・`/add-puzzle` から起動されたときに編集者役の依頼文を作るとき（`references/review-requests.md` の「編集者役」が決める差し込むものを入れる依頼文） |
+| `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` | 2で文を書くとき・4で言葉を整えるとき・改めるときと PO が言い回しを決めたとき |
+| `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording-editor.md` | 4で編集者役のサブエージェントに頼むとき・`/add-puzzle` から起動されたときに編集者役の依頼文を作るとき |
 
 ## 参照する正本
 
 | 正本 | 使う場面 |
 |---|---|
 | `docs/プロダクト/ゲーム/GAME-007-遊び方.md` | 1から6で遊び方が保証することを確かめるとき |
-| `.claude/rules/game-structure.md` の「遊び方」 | 3でコードを置くとき |
 | `GAME.md` | 1と2でプレイヤーに何を示すかを決めるとき |
 | `DESIGN.md` | 2から6で見た目・文字・動きを決めるとき・確かめるとき |
-| `docs/開発/画面レビュー手順.md` | 5で画面を確かめるとき |
 | `docs/プロダクト/ゲーム/GAME-008-状態の知らせと補助.md` | 1で状態の知らせと補助を分けるとき |
 | `docs/プロダクト/パズル/` の該当パズルの仕様 | 1でルールと「遊び方で説明する」としたものを書き出すとき |
 | `frontend/src/games/<game>/puzzle/` と `frontend/src/games/<game>/session/` | 1でルールと操作の実装を読むとき。3で例の判定と遷移に使うとき |
 | `frontend/src/games/<game>/ui/` のプレイ画面と `frontend/src/games/<game>/ui/board/` | 1で操作・知らせ・呼び名を書き出すとき。3で盤面部品の見た目・クリア演出・効果音・ボタンを使うとき |
 | `frontend/src/games/<game>/tutorial/` と `frontend/src/games/<game>/ui/<Game>Tutorial.tsx` | 1でチュートリアルの言い方と呼び名を書き出すとき |
 | `frontend/src/games/play-vocabulary.ts`・`frontend/src/games/<game>/score.ts`・`frontend/src/games/<game>/ui/result/<Game>ResultScreen/score-criteria.ts` | 1と2で操作の呼び名と採点の点・順・式を書き出すとき。3で使うとき |
-| `.claude/rules/vitest.md` | 3-2 でテストを書くとき |
 | 共通の部品 | 3で共通の部品に載せるとき・直すとき |
 | 新しい形のほかのゲームの遊び方の画面とその名前のディレクトリ | 3で共通の部品の使い方を見るとき（H9） |
