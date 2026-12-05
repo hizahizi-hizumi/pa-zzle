@@ -7,7 +7,7 @@ description: >
   "差分をコミット・PR化して", "作業内容をPRにして", "変更をGitHubに上げてPRを作成して",
   "commit and create PR".
 argument-hint: "baseBranch=main, preview=false"
-allowed-tools: Read, Glob, Bash(git status *), Bash(git diff *), Bash(git switch -c *), Bash(bash .claude/skills/commit-pr/scripts/validate-input.sh *), Skill, TaskCreate, TaskUpdate, TaskGet, TaskList
+allowed-tools: Read, Glob, Bash(git status *), Bash(git diff *), Bash(git switch -c *), Bash(bash */.claude/skills/share/validate-input.sh *), Skill, TaskCreate, TaskUpdate, TaskGet, TaskList
 ---
 
 # 未コミット差分のコミットとPR作成
@@ -23,10 +23,10 @@ allowed-tools: Read, Glob, Bash(git status *), Bash(git diff *), Bash(git switch
 
 ### 1. 入力検証
 
-プロジェクト内スクリプトを使う。
+入力を確かめるスクリプトを動かす。`ERROR:` を出して失敗したら、その内容を報告して止まる。
 
 ```bash
-bash .claude/skills/commit-pr/scripts/validate-input.sh "<baseBranch>"
+bash ${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh <baseBranch>
 ```
 
 成功時は次を返す。
@@ -59,7 +59,7 @@ git diff --staged
 
 ### 4. PR計画
 
-各PRについて以下を確定する。
+2 で読んだ境界ルールに当てて、各PRについて以下を確定する。
 
 - 1文で説明できる目的
 - 含めるファイル / 必要ならhunk
@@ -68,9 +68,7 @@ git diff --staged
 - タイトル候補
 - base
 
-フォルダ単位で機械的に分割せず、成立する垂直スライスや契約単位を優先する。
-
-1PRで十分なら分けない。5PRを超えそうなら、実行前に分割方針を明示する。
+PRの数が `references/pr-boundaries.md` の「数の目安」で再評価するとされる数になるときは、実行前に分割方針を報告する。
 
 `preview=true` ならここで計画を返して終了する。
 
@@ -129,14 +127,11 @@ git switch -c "<type>/<short-description>-<timestamp>" "<branch-base>"
 
 ## 制約
 
-- 作業中に `main` を取り込まない。`main` 追従は `pr` Skill の完了時競合確認に従う。
-- `--force-with-lease` を伴わない force push はしない。
-- `main` / `master` / `staging` へ直接コミットしない。
 - 計画外の差分を勝手に捨てない。
-- PR数を増やすこと自体を目的にしない。
 
 ## 参照
 
-- `references/pr-boundaries.md` — 複数PR境界
-- `.claude/skills/commit/` — コミット作成
-- `.claude/skills/pr/` — PR作成
+- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh` — 手順1で動かす入力の確かめ
+- `references/pr-boundaries.md` — 手順2で読む。複数PRの境界判断
+- `commit` スキル — 手順5・6で起動してコミットを作る
+- `pr` スキル — 手順5・6で起動してPRを作る
