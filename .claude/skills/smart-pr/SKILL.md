@@ -2,12 +2,12 @@
 name: smart-pr
 description: >
   手元の差分（未コミットの変更と、作業ブランチの base に無いコミット）を、差分の大きさと変えたコードの過去の直しから決めた回数だけ
-  `review-changes` でレビューして直し、コミットと PR の境界を決めて、`commit` と `pr` でオープンな PR にする。
+  `review-changes` でレビューして直し、コミットと PR の境界を決めて、`commit` と `pr` でオープンな PR にし、`enhance-factory` でセッションを振り返る。
   「コミットしてPRを作って」「未コミット差分をPRにして」「変更をPRにまとめて」「差分をコミット・PR化して」
   「作業内容をPRにして」「レビューしてPRにして」「変更をGitHubに上げてPRを作成して」
   「commit and create PR」「review and open a PR」「turn my changes into a PR」と頼まれたときに使う。
 argument-hint: "baseBranch=main reviews=auto preview=false"
-allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --porcelain=v1 -uall), Bash(git ls-files --others --exclude-standard), Bash(git add -N *), Bash(git diff *), Bash(git log --oneline *), Bash(git merge-base *), Bash(git fetch origin *), Bash(git switch -c *), Bash(python3 .claude/skills/smart-pr/scripts/review-rounds.py *), Bash(./scripts/verify.sh), Skill(review-changes), Skill(commit), Skill(pr)
+allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --porcelain=v1 -uall), Bash(git ls-files --others --exclude-standard), Bash(git add -N *), Bash(git diff *), Bash(git log --oneline *), Bash(git merge-base *), Bash(git fetch origin *), Bash(git switch -c *), Bash(python3 .claude/skills/smart-pr/scripts/review-rounds.py *), Bash(./scripts/verify.sh), Skill(review-changes), Skill(commit), Skill(pr), Skill(enhance-factory)
 ---
 
 # smart-pr
@@ -52,11 +52,13 @@ allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --po
    - ブランチ名を 8 と同じく決め、前の PR に重ねるなら前の PR のブランチから、独立なら `baseRef` から `git switch -c "<ブランチ名>" "<ブランチの起点>"` でブランチを作る
    - `commit` と `pr` を 8 と同じく起動する。`pr` の `baseBranch` は、独立なら入力の `baseBranch`、重ねるなら前の PR のブランチにする
    - 残りの変更がブランチの切り替えで衝突して持ち越せなければ止め、stash や reset をせずに状況を伝える
-10. 次を伝える
+10. `enhance-factory` を起動する。`enhance-factory` が提案し、PO が反映を指示した改善だけを PR にするときは飛ばす。結果を控え、起動や振り返りができなくても、本来の作業の報告へ進む
+11. 次を伝える
     - 作った PR の URL と、各 PR の base と head
     - レビューの回数と根拠、各回で直したこと、直さなかった指摘とその理由
     - 7 で実行した検証と結果
     - 残った未コミットの変更があればそのこと
+    - `enhance-factory` が返した改善候補、または振り返りができなかったことと理由（候補なしなら省く）
     - `pr` が返したプレビューの行
 
 ## 守ること
