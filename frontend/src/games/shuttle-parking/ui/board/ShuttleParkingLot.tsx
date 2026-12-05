@@ -128,7 +128,12 @@ const blockedShakeKeyframes = {
 const BLOCKER_HALO = "0 0 0 5px rgb(17 17 17 / 0.85)";
 const BLOCKER_HALO_DIM = "0 0 0 5px rgb(17 17 17 / 0.25)";
 const blockerFlashKeyframes = [
-  { outlineColor: "rgb(255 255 255 / 0)", outlineWidth: "2px", boxShadow: "none", filter: "none" },
+  {
+    outlineColor: "rgb(255 255 255 / 0)",
+    outlineWidth: "2px",
+    boxShadow: "none",
+    filter: "none",
+  },
   {
     outlineColor: "rgb(255 255 255 / 1)",
     outlineWidth: "3px",
@@ -150,7 +155,12 @@ const blockerFlashKeyframes = [
     filter: "brightness(1.2)",
     offset: 0.7,
   },
-  { outlineColor: "rgb(255 255 255 / 0)", outlineWidth: "2px", boxShadow: "none", filter: "none" },
+  {
+    outlineColor: "rgb(255 255 255 / 0)",
+    outlineWidth: "2px",
+    boxShadow: "none",
+    filter: "none",
+  },
 ];
 
 /** 動きを減らす設定では、塞いでいる車に点滅しない白い縁と暗い縁を同じ長さだけ出し、原因を動かさずに見せる。 */
@@ -318,7 +328,10 @@ export function ShuttleParkingLot({
             aria-label={`${describeCar(car, front)}${carId === trapCarId ? "、罠になった車" : ""}`}
             disabled={interactionDisabled}
             className="absolute flex cursor-pointer items-center justify-center rounded-[0.5rem] outline-2 outline-transparent outline-offset-[-1px] focus-visible:outline-ring disabled:cursor-default"
-            style={{ ...getCarBox(car, lot.size), padding: getCarInset(lot.size) }}
+            style={{
+              ...getCarBox(car, lot.size),
+              padding: getCarInset(lot.size),
+            }}
             {...getTapHandlers(() => onExitCar(carId))}
           >
             <ShuttleParkingCarBody
