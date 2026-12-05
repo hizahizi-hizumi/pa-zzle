@@ -1,6 +1,6 @@
 import { measureShuttleParkingNaiveReaderWinProbability } from "@/games/shuttle-parking/problem/generation/readers";
-import { AnalysisGame } from "@/games/shuttle-parking/problem/generation/state-game";
 import { restoreShuttleParkingSeed } from "@/games/shuttle-parking/problem/problem-pool";
+import { AnalysisGame } from "@/games/shuttle-parking/puzzle/state-game";
 
 // 先頭に合わせる人の広げた候補にだけ重い罠があり、素朴な解き方の候補には重さ4までの罠しか無い問題。
 const shallowNaiveTrapProblem = restoreShuttleParkingSeed(

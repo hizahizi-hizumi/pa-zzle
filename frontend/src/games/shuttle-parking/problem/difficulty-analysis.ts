@@ -13,11 +13,11 @@ import {
   ShuttleParkingReader,
   type ShuttleParkingWeightBounds,
 } from "@/games/shuttle-parking/problem/generation/readers";
+import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import {
   AnalysisGame,
   findShuttleParkingMinimumBays,
-} from "@/games/shuttle-parking/problem/generation/state-game";
-import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
+} from "@/games/shuttle-parking/puzzle/state-game";
 
 /**
  * 難易度の判定に使う問題の特徴。罠の重さ = 罠の手の後に乗れる人数 + 1（その罠の負けが見えるのに要る人数）。

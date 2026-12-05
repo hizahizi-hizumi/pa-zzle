@@ -1,4 +1,3 @@
-import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/problem/generation/state-game";
 import {
   generateShuttleParkingCandidate,
   generateShuttleParkingCandidateResult,
@@ -8,6 +7,7 @@ import {
 } from "@/games/shuttle-parking/problem/generator";
 import { assertShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import { listShuttleParkingCarExitSides } from "@/games/shuttle-parking/puzzle/lot";
+import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/puzzle/state-game";
 
 const conditions = [
   { size: 8, opening: "adjacent2" },

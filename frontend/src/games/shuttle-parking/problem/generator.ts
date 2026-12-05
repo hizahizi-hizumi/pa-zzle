@@ -5,7 +5,6 @@ import {
   pickProblemValue,
   shuffleProblemValues,
 } from "@/games/problem-seed";
-import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/problem/generation/state-game";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import {
   listShuttleParkingCarCells,
@@ -17,6 +16,7 @@ import {
   type ShuttleParkingLot,
   type ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
+import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/puzzle/state-game";
 
 /**
  * 生成条件（D-03）。車12台、駐車場は 8×8、出口は上だけか上と右（開いた辺にはそれへ向かう車を1台以上置く）、定員は2と3を半々に引く、

@@ -3,10 +3,13 @@ import {
   listShuttleParkingCarExitSides,
   listShuttleParkingPathCells,
 } from "@/games/shuttle-parking/puzzle/lot";
-import type { ShuttleParkingPuzzle } from "@/games/shuttle-parking/puzzle/rules";
+import type {
+  ShuttleParkingPuzzle,
+  ShuttleParkingState,
+} from "@/games/shuttle-parking/puzzle/rules";
 
 /**
- * 難易度の分析で全部の状態をたどるための、速い盤面。ルールは `puzzle/rules.ts` と同じ。
+ * 全部の状態をたどるための速い盤面。プレイ中の「全員を送り出せるか」の判定と、難易度の分析で使う。ルールは `puzzle/rules.ts` と同じ。
  * 状態は（駐車場に残る車の集合, 色ごとの待機枠の車の定員を入った順に並べたもの）。同じ色・同じ定員の待機車は入れ替えても
  * 同じ状態なので、車の番号を持たない。乗った人数と座席の埋まり方は、残りの車の集合から決まる。
  */
@@ -89,10 +92,17 @@ export class AnalysisGame {
   readonly #wins = new Map<string, boolean>();
   readonly #reach = new Map<string, number>();
   readonly #steps = new Map<string, AnalysisState>();
+  readonly #stateLimit: number;
 
-  constructor(puzzle: ShuttleParkingPuzzle, bays: number = puzzle.bayCount) {
+  /** `stateLimit` を超える状態の勝ち負けを覚えようとしたら `RangeError`。 */
+  constructor(
+    puzzle: ShuttleParkingPuzzle,
+    bays: number = puzzle.bayCount,
+    stateLimit = Number.POSITIVE_INFINITY,
+  ) {
     this.puzzle = puzzle;
     this.bays = bays;
+    this.#stateLimit = stateLimit;
     this.sides = createSides(puzzle);
     this.carCount = puzzle.lot.cars.length;
     this.full = (1n << BigInt(this.carCount)) - 1n;
@@ -111,6 +121,20 @@ export class AnalysisGame {
       ),
     );
     this.start = { mask: this.full, rows: palette.map(() => []) };
+  }
+
+  /** ルールの状態と同じ盤面。待機枠の車は、色ごとに入った順の定員だけを持つ。 */
+  fromPuzzleState(state: ShuttleParkingState): AnalysisState {
+    const mask = state.parkedCarIds.reduce(
+      (set, carId) => set | carSetOf(carId),
+      NO_CARS,
+    );
+    const rows = Array.from({ length: this.paletteSize }, (_, color) =>
+      state.waitingCars
+        .filter(({ carId }) => this.colorOf[carId] === color)
+        .map(({ carId }) => this.lengths[carId]!),
+    );
+    return { mask, rows };
   }
 
   /** 残りの車の集合から、乗った人数（列の先頭の位置）と、色ごとの外に出た車の空き座席。 */
@@ -186,6 +210,11 @@ export class AnalysisGame {
     const key = createAnalysisStateKey(state);
     const cached = this.#wins.get(key);
     if (cached !== undefined) return cached;
+    if (this.#wins.size >= this.#stateLimit) {
+      throw new RangeError(
+        `Shuttle parking problem has more than ${this.#stateLimit} states`,
+      );
+    }
     const result = this.moves(state).some((carId) =>
       this.wins(this.step(state, carId)),
     );

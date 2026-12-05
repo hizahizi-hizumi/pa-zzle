@@ -8,7 +8,7 @@ import {
   hasCar,
   iterateBits,
   NO_CARS,
-} from "@/games/shuttle-parking/problem/generation/state-game";
+} from "@/games/shuttle-parking/puzzle/state-game";
 
 /**
  * 罠と読み手。罠 = 読み手の候補のうち、どう続けても勝てない手。罠の深さ = その手の後に乗れる人数（先頭から数える）。

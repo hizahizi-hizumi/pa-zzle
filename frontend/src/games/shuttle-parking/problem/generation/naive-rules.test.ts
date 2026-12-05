@@ -3,9 +3,9 @@ import {
   measureShuttleParkingRuleBestWinProbability,
   measureShuttleParkingRuleWinProbability,
 } from "@/games/shuttle-parking/problem/generation/naive-rules";
-import { AnalysisGame } from "@/games/shuttle-parking/problem/generation/state-game";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import { restoreShuttleParkingSeed } from "@/games/shuttle-parking/problem/problem-pool";
+import { AnalysisGame } from "@/games/shuttle-parking/puzzle/state-game";
 
 // 4×4・上だけが開いている。どちらの車もすぐ出せる。
 const lot: ShuttleParkingProblem["lot"] = {

@@ -6,7 +6,6 @@ import {
 } from "@/games/shuttle-parking/difficulty";
 import { analyzeShuttleParkingDifficulty } from "@/games/shuttle-parking/problem/difficulty-analysis";
 import { SHUTTLE_PARKING_RESEARCH_RULES } from "@/games/shuttle-parking/problem/generation/naive-rules";
-import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/problem/generation/state-game";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import type {
   ShuttleParkingCapacity,
@@ -14,6 +13,7 @@ import type {
   ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
 import reference from "@/games/shuttle-parking/puzzle/research-reference.json";
+import { findShuttleParkingMinimumBays } from "@/games/shuttle-parking/puzzle/state-game";
 
 // 期待値は docs/パズル/導入調査/送迎パーキング/調査コード/shuttle-parking_difficulty.expected.json（案H の150問、検査 F2）。
 // 調査コードの状態の数（states）は局面の持ち方で変わるので比べない。

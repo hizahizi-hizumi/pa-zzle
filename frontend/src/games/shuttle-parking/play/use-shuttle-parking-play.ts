@@ -46,6 +46,7 @@ import {
   findShuttleParkingTrapRewind,
   getShuttleParkingSessionResult,
   isShuttleParkingSessionStuck,
+  prepareShuttleParkingSessionTrapJudgements,
   restartShuttleParkingSession,
   rewindShuttleParkingSessionBeforeTrap,
   type ShuttleParkingSession,
@@ -53,6 +54,7 @@ import {
   type ShuttleParkingSessionResult,
   undoShuttleParkingSession,
 } from "@/games/shuttle-parking/session/session";
+import { scheduleIdleTask } from "@/lib/idle-task";
 
 const SHUTTLE_PARKING_GAME_ID = "shuttle-parking";
 
@@ -185,6 +187,13 @@ export function useShuttleParkingPlay(
   );
   const { session, problemIdentity, speedReference } = play;
   const elapsedMs = useSessionElapsedMs(session);
+  useEffect(
+    () =>
+      scheduleIdleTask(() =>
+        prepareShuttleParkingSessionTrapJudgements(session),
+      ),
+    [session],
+  );
   const nextOperationId = useRef(0);
 
   const exitCar = useCallback((carId: ShuttleParkingCarId) => {

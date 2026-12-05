@@ -41,7 +41,7 @@ import {
 import {
   AnalysisGame,
   iterateBits,
-} from "@/games/shuttle-parking/problem/generation/state-game";
+} from "@/games/shuttle-parking/puzzle/state-game";
 import {
   generateShuttleParkingCandidateResult,
   listShuttleParkingGenerationMismatches,

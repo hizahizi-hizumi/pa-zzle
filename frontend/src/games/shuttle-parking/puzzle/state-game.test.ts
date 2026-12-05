@@ -1,13 +1,13 @@
-import {
-  AnalysisGame,
-  countBits,
-  findShuttleParkingMinimumBays,
-} from "@/games/shuttle-parking/problem/generation/state-game";
 import type {
   ShuttleParkingCar,
   ShuttleParkingColor,
 } from "@/games/shuttle-parking/puzzle/lot";
 import type { ShuttleParkingPuzzle } from "@/games/shuttle-parking/puzzle/rules";
+import {
+  AnalysisGame,
+  countBits,
+  findShuttleParkingMinimumBays,
+} from "@/games/shuttle-parking/puzzle/state-game";
 
 const ROWS = 10;
 const CARS_PER_ROW = 4;

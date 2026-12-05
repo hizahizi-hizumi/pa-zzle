@@ -13,7 +13,7 @@ import {
   hasCar,
   iterateBits,
   NO_CARS,
-} from "@/games/shuttle-parking/problem/generation/state-game";
+} from "@/games/shuttle-parking/puzzle/state-game";
 
 /**
  * 先読みせず、前もって固定した規則だけで出す人（素朴な解き方の組）。上位の問題が規則だけで勝ててしまわないかを測るのに使う。

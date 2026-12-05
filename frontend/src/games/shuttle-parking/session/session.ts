@@ -129,6 +129,23 @@ function isEnteringTrap(
   );
 }
 
+/**
+ * いまの盤面から出せる車それぞれについて、出した後に全員を送り出せるかを先に求めて覚えておく。
+ * 大きい問題では最初の判定に時間がかかるので、考えている間に済ませ、押したときに待たせない。
+ */
+export function prepareShuttleParkingSessionTrapJudgements(
+  session: ShuttleParkingSession,
+): void {
+  const { problem, puzzleState, status } = session;
+  if (status !== "playing" || judgeClearable(problem, puzzleState) !== true) {
+    return;
+  }
+  for (const carId of listShuttleParkingExitableCarIds(problem, puzzleState)) {
+    const exit = exitShuttleParkingCar(problem, puzzleState, carId);
+    if (exit.outcome === "exited") judgeClearable(problem, exit.state);
+  }
+}
+
 /** クリアしたか、まだ待機枠が空いている。 */
 function isOpenAfterExit(
   puzzle: ShuttleParkingPuzzle,

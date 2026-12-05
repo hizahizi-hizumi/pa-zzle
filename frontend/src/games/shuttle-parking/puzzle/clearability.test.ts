@@ -1,7 +1,6 @@
 import {
   countShuttleParkingStates,
   createShuttleParkingClearability,
-  createShuttleParkingStateKey,
   SHUTTLE_PARKING_STATE_LIMIT,
 } from "@/games/shuttle-parking/puzzle/clearability";
 import type {
@@ -48,11 +47,22 @@ function toPuzzle(problem: ReferenceProblem): ShuttleParkingPuzzle {
   };
 }
 
-function countClearingOrders(puzzle: ShuttleParkingPuzzle): number {
+/** ルールの状態をそのまま区別する鍵（判定の速い盤面とは別に、ルールだけで数え直すため）。 */
+function createRuleStateKey(state: ShuttleParkingState): string {
+  const waiting = state.waitingCars
+    .map(({ carId, seatedCount }) => `${carId}.${seatedCount}`)
+    .join(",");
+  return `${state.parkedCarIds.join(",")}|${waiting}`;
+}
+
+/** ルールだけでたどった、その状態から全員を送り出す出し方（出す車の順）の数。 */
+function createClearingOrderCounter(
+  puzzle: ShuttleParkingPuzzle,
+): (state: ShuttleParkingState) => number {
   const known = new Map<string, number>();
   function count(state: ShuttleParkingState): number {
     if (isShuttleParkingCleared(puzzle, state)) return 1;
-    const key = createShuttleParkingStateKey(state);
+    const key = createRuleStateKey(state);
     const cached = known.get(key);
     if (cached !== undefined) return cached;
     const total = listShuttleParkingExitableCarIds(puzzle, state).reduce(
@@ -65,7 +75,32 @@ function countClearingOrders(puzzle: ShuttleParkingPuzzle): number {
     known.set(key, total);
     return total;
   }
-  return count(createShuttleParkingInitialState(puzzle));
+  return count;
+}
+
+function countClearingOrders(puzzle: ShuttleParkingPuzzle): number {
+  return createClearingOrderCounter(puzzle)(
+    createShuttleParkingInitialState(puzzle),
+  );
+}
+
+/** ルールでたどれる状態すべて。 */
+function listRuleStates(puzzle: ShuttleParkingPuzzle): ShuttleParkingState[] {
+  const initial = createShuttleParkingInitialState(puzzle);
+  const seen = new Map([[createRuleStateKey(initial), initial]]);
+  const pending = [initial];
+  while (pending.length > 0) {
+    const state = pending.pop()!;
+    for (const carId of listShuttleParkingExitableCarIds(puzzle, state)) {
+      const exit = exitShuttleParkingCar(puzzle, state, carId);
+      if (exit.outcome !== "exited") continue;
+      const key = createRuleStateKey(exit.state);
+      if (seen.has(key)) continue;
+      seen.set(key, exit.state);
+      pending.push(exit.state);
+    }
+  }
+  return [...seen.values()];
 }
 
 describe("調査コードの問題例の場合", () => {
@@ -77,6 +112,25 @@ describe("調査コードの問題例の場合", () => {
       const solutionCount = countClearingOrders(puzzle);
 
       expect(solutionCount).toBe(problem.solutionCount);
+    },
+  );
+
+  test.each(
+    solvedProblems
+      .slice(0, 20)
+      .map((problem) => [problem.seed, problem] as const),
+  )(
+    "%s はルールでたどれるどの状態でも、全員を送り出せるかの判定がルールだけで数えた解の有無と一致すること",
+    (_, problem) => {
+      const puzzle = toPuzzle(problem);
+      const countOrders = createClearingOrderCounter(puzzle);
+      const { canClear } = createShuttleParkingClearability(puzzle);
+
+      const mismatches = listRuleStates(puzzle).filter(
+        (state) => canClear(state) !== countOrders(state) > 0,
+      );
+
+      expect(mismatches).toEqual([]);
     },
   );
 

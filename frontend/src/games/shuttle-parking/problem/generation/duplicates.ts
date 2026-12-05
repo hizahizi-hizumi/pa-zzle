@@ -1,13 +1,13 @@
-import {
-  AnalysisGame,
-  hasCar,
-} from "@/games/shuttle-parking/problem/generation/state-game";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import {
   SHUTTLE_PARKING_SIDES,
   type ShuttleParkingCar,
   type ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
+import {
+  AnalysisGame,
+  hasCar,
+} from "@/games/shuttle-parking/puzzle/state-game";
 
 /** 色を、乗客の列に初めて出てくる順の番号に付け直す。列が同じ並びなら、色の名前が違っても同じ問題として扱う。 */
 function createColorIndex(problem: ShuttleParkingProblem): Map<string, number> {
