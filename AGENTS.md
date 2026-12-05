@@ -65,23 +65,28 @@ gh actions-lock # 全ワークフローを走査して actions.lock を更新
 ## 作業報告
 
 - PR の作成・変更または push の後は、PO への返信ごとに、末尾へそのセッションで作成・変更した PR と push したブランチの確認先を次の例の形で書く。
+  - PR の最新状態に応じて先頭に 🩶（ドラフト）、🟢（レビュー可能）、🟡（レビュー可能だが最新コミットの CI に失敗あり）、🟣（マージ済み）、🟥（未マージでクローズ）を付ける。
   - Preview を取得できないときは、状態と原因を書く。
   - 1件の場合:
 
     ```md
-    [#123 設定画面を改善する](PR_URL) ｜ [Preview](PREVIEW_URL)
+    🟢 [#123 設定画面を改善する](PR_URL) ｜ [Preview](PREVIEW_URL)
     ```
 
   - 複数件の場合:
 
     ```md
-    [#123 設定画面を改善する](PR_URL_1) ｜ [Preview](PREVIEW_URL_1)
+    🩶 [#123 設定画面を改善する](PR_URL_1) ｜ [Preview](PREVIEW_URL_1)
 
-    [#124 問題選択画面を改善する](PR_URL_2) ｜ [Preview](PREVIEW_URL_2)
+    🟢 [#124 問題選択画面を改善する](PR_URL_2) ｜ [Preview](PREVIEW_URL_2)
 
-    [#125 操作時の表示を修正する](PR_URL_3) ｜ Preview（ビルド失敗: 型検査エラー）
+    🟡 [#127 採点処理を改善する](PR_URL_6) ｜ Preview（ビルド失敗: 型検査エラー）
 
-    fix/other-change ｜ [Preview](PREVIEW_URL_4)
+    🟣 [#125 操作時の表示を修正する](PR_URL_3) ｜ [Preview](PREVIEW_URL_3)
+
+    🟥 [#126 不要な実装を削除する](PR_URL_4) ｜ [Preview](PREVIEW_URL_4)
+
+    fix/other-change ｜ [Preview](PREVIEW_URL_5)
     ```
 
 ## 文書
