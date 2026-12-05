@@ -1,9 +1,13 @@
 import {
   type AnalysisGame,
   type AnalysisState,
+  type CarSet,
+  carSetOf,
   countBits,
   createAnalysisStateKey,
+  hasCar,
   iterateBits,
+  NO_CARS,
 } from "@/games/shuttle-parking/problem/generation/state-game";
 
 /**
@@ -52,14 +56,14 @@ function windowColors(
 
 /** `seeds` の車と、それを（塞ぐ車を塞ぐ車も含めて）塞ぐ車。 */
 export function closeBlockers(
-  sides: readonly (readonly number[])[],
-  mask: number,
-  seeds: number,
-): number {
+  sides: readonly (readonly CarSet[])[],
+  mask: CarSet,
+  seeds: CarSet,
+): CarSet {
   let found = seeds;
   let frontier = seeds;
   while (frontier) {
-    let added = 0;
+    let added = NO_CARS;
     for (const carId of iterateBits(frontier)) {
       for (const ray of sides[carId]!) added |= ray & mask;
     }
@@ -71,16 +75,16 @@ export function closeBlockers(
 
 /** 先頭の色の車のうち、塞ぐ車の最も少ない進路を開けるのに出す車。 */
 function digCheapest(
-  sides: readonly (readonly number[])[],
-  mask: number,
-  headMask: number,
-): number {
+  sides: readonly (readonly CarSet[])[],
+  mask: CarSet,
+  headMask: CarSet,
+): CarSet {
   const costs = [...iterateBits(headMask)].map((carId) => ({
     carId,
     cost: Math.min(...sides[carId]!.map((ray) => countBits(ray & mask))),
   }));
   const cheapest = Math.min(...costs.map(({ cost }) => cost));
-  let seeds = 0;
+  let seeds = NO_CARS;
   for (const { carId, cost } of costs) {
     if (cost !== cheapest) continue;
     for (const ray of sides[carId]!) {
@@ -90,7 +94,7 @@ function digCheapest(
   return closeBlockers(sides, mask, seeds);
 }
 
-function headMaskOf(game: AnalysisGame, state: AnalysisState): number {
+function headMaskOf(game: AnalysisGame, state: AnalysisState): CarSet {
   return game.colorMasks[game.queueColors[game.progress(state)]!]! & state.mask;
 }
 
@@ -101,7 +105,7 @@ export function listSafeMoves(
 ): number[] {
   return game.moves(state).filter((carId) => {
     const child = game.step(state, carId);
-    return child.mask === 0 || game.waiting(child) < game.bays;
+    return child.mask === NO_CARS || game.waiting(child) < game.bays;
   });
 }
 
@@ -113,10 +117,10 @@ export function listNaiveMoves(
   const options = listSafeMoves(game, state);
   if (options.length === 0) return [];
   const headMask = headMaskOf(game, state);
-  const direct = options.filter((carId) => (headMask >> carId) & 1);
+  const direct = options.filter((carId) => hasCar(headMask, carId));
   if (direct.length) return direct;
   const dig = digCheapest(game.sides, state.mask, headMask);
-  const digging = options.filter((carId) => (dig >> carId) & 1);
+  const digging = options.filter((carId) => hasCar(dig, carId));
   return digging.length ? digging : options;
 }
 
@@ -193,11 +197,11 @@ export class ShuttleParkingReader {
     const headMask = headMaskOf(game, state);
     let runs = tier === "run2" ? 2 : tier === "run3" ? 3 : 1;
     if (tier === "cheapest" || tier === "headFirst") {
-      const direct = legal.filter((carId) => (headMask >> carId) & 1);
+      const direct = legal.filter((carId) => hasCar(headMask, carId));
       if (direct.length) return direct;
       if (tier === "cheapest") {
         const dig = digCheapest(game.sides, mask, headMask);
-        return legal.filter((carId) => (dig >> carId) & 1);
+        return legal.filter((carId) => hasCar(dig, carId));
       }
       runs = 1;
     }
@@ -210,14 +214,14 @@ export class ShuttleParkingReader {
 
   #relevant(
     legal: readonly number[],
-    mask: number,
+    mask: CarSet,
     colors: ReadonlySet<number>,
   ): number[] {
     const { game } = this;
-    let targets = 0;
+    let targets = NO_CARS;
     for (const color of colors) targets |= game.colorMasks[color]!;
     const relevant = closeBlockers(game.sides, mask, targets & mask);
-    return legal.filter((carId) => (relevant >> carId) & 1);
+    return legal.filter((carId) => hasCar(relevant, carId));
   }
 
   /** `widen` の段を順に試し、勝つ手を含む最初の段の候補。 */
@@ -251,7 +255,7 @@ export function measureShuttleParkingWeightBounds(
   const { game } = reader;
   const memo = new Map<string, ShuttleParkingWeightBounds>();
   const visit = (state: AnalysisState): ShuttleParkingWeightBounds => {
-    if (state.mask === 0) return { minimum: 0, maximum: 0 };
+    if (state.mask === NO_CARS) return { minimum: 0, maximum: 0 };
     const key = createAnalysisStateKey(state);
     const cached = memo.get(key);
     if (cached) return cached;
@@ -300,13 +304,13 @@ export function countShuttleParkingDecisions(
   const size = thresholds.length;
   const visit = (
     state: AnalysisState,
-    previous: readonly number[],
+    previous: readonly CarSet[],
   ): readonly number[] => {
-    if (state.mask === 0) return new Array<number>(size * 2).fill(0);
+    if (state.mask === NO_CARS) return new Array<number>(size * 2).fill(0);
     const key = `${createAnalysisStateKey(state)}#${previous.join(",")}`;
     const cached = memo.get(key);
     if (cached) return cached;
-    const masks = new Array<number>(size).fill(0);
+    const masks = new Array<CarSet>(size).fill(NO_CARS);
     const winners: AnalysisState[] = [];
     for (const carId of reader.widenedCandidates(state, widen)) {
       const child = game.step(state, carId);
@@ -316,7 +320,7 @@ export function countShuttleParkingDecisions(
       }
       const weight = reader.distance(state, carId) + 1;
       thresholds.forEach((threshold, index) => {
-        if (weight >= threshold) masks[index]! |= 1 << carId;
+        if (weight >= threshold) masks[index]! |= carSetOf(carId);
       });
     }
     const fresh = masks.map((mask, index) =>
@@ -335,7 +339,7 @@ export function countShuttleParkingDecisions(
     memo.set(key, result);
     return result;
   };
-  const counts = visit(game.start, new Array<number>(size).fill(0));
+  const counts = visit(game.start, new Array<CarSet>(size).fill(NO_CARS));
   return {
     minimum: counts.slice(0, size),
     maximum: counts.slice(size),
@@ -373,7 +377,7 @@ export function measureShuttleParkingTrapMoves(
   const maximumMoves = createMaximumMoves(game);
   const memo = new Map<string, number>();
   const visit = (state: AnalysisState): number => {
-    if (state.mask === 0) return 0;
+    if (state.mask === NO_CARS) return 0;
     const key = createAnalysisStateKey(state);
     const cached = memo.get(key);
     if (cached !== undefined) return cached;
@@ -404,7 +408,7 @@ export function measureShuttleParkingNaiveReaderWinProbability(
 ): number {
   const memo = new Map<string, number>();
   const value = (state: AnalysisState): number => {
-    if (state.mask === 0) return 1;
+    if (state.mask === NO_CARS) return 1;
     if (!game.wins(state)) return 0;
     const key = createAnalysisStateKey(state);
     const cached = memo.get(key);
@@ -448,7 +452,7 @@ export function measureShuttleParkingLookAheadWinProbability(
   const maximumMoves = createMaximumMoves(game);
   const memo = new Map<string, number>();
   const value = (state: AnalysisState): number => {
-    if (state.mask === 0) return 1;
+    if (state.mask === NO_CARS) return 1;
     if (!game.wins(state)) return 0;
     const key = createAnalysisStateKey(state);
     const cached = memo.get(key);

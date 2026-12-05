@@ -11,31 +11,44 @@ import type { ShuttleParkingPuzzle } from "@/games/shuttle-parking/puzzle/rules"
  * 同じ状態なので、車の番号を持たない。乗った人数と座席の埋まり方は、残りの車の集合から決まる。
  */
 export type AnalysisState = {
-  readonly mask: number;
+  readonly mask: CarSet;
   readonly rows: readonly (readonly number[])[];
 };
+
+/**
+ * 車の集合。車の番号のビットを立てる。問題集の車は32台を超えるので、32ビットに収まらない `bigint` で持つ。
+ */
+export type CarSet = bigint;
+
+export const NO_CARS: CarSet = 0n;
+
+export function carSetOf(carId: number): CarSet {
+  return 1n << BigInt(carId);
+}
+
+export function hasCar(set: CarSet, carId: number): boolean {
+  return ((set >> BigInt(carId)) & 1n) === 1n;
+}
 
 export function createAnalysisStateKey(state: AnalysisState): string {
   return `${state.mask}:${state.rows.map((row) => row.join(",")).join("/")}`;
 }
 
-export function* iterateBits(mask: number): Generator<number> {
+export function* iterateBits(mask: CarSet): Generator<number> {
   let rest = mask;
-  while (rest) {
-    const low = rest & -rest;
-    yield 31 - Math.clz32(low);
-    rest ^= low;
+  for (let carId = 0; rest; carId += 1, rest >>= 1n) {
+    if (rest & 1n) yield carId;
   }
 }
 
-export function countBits(mask: number): number {
+export function countBits(mask: CarSet): number {
   let count = 0;
-  for (let rest = mask; rest; rest &= rest - 1) count += 1;
+  for (let rest = mask; rest; rest &= rest - 1n) count += 1;
   return count;
 }
 
 /** 車ごとに、開いた辺へ向かう進路を塞ぐ車の集合（進路ごと。小さい行・列の側から）。 */
-function createSides(puzzle: ShuttleParkingPuzzle): number[][] {
+function createSides(puzzle: ShuttleParkingPuzzle): CarSet[][] {
   const { lot } = puzzle;
   const owners = new Map<string, number>();
   lot.cars.forEach((car, carId) => {
@@ -50,9 +63,9 @@ function createSides(puzzle: ShuttleParkingPuzzle): number[][] {
           const owner = owners.get(`${row}:${column}`);
           return owner === undefined || owner === carId
             ? ray
-            : ray | (1 << owner);
+            : ray | carSetOf(owner);
         },
-        0,
+        NO_CARS,
       ),
     ),
   );
@@ -61,18 +74,18 @@ function createSides(puzzle: ShuttleParkingPuzzle): number[][] {
 export class AnalysisGame {
   readonly puzzle: ShuttleParkingPuzzle;
   readonly bays: number;
-  readonly sides: readonly (readonly number[])[];
+  readonly sides: readonly (readonly CarSet[])[];
   readonly carCount: number;
-  readonly full: number;
+  readonly full: CarSet;
   /** 色を記号順に並べた番号。 */
   readonly colorOf: readonly number[];
   readonly lengths: readonly number[];
   readonly queueColors: readonly number[];
-  readonly colorMasks: readonly number[];
+  readonly colorMasks: readonly CarSet[];
   readonly paletteSize: number;
   readonly start: AnalysisState;
-  readonly #info = new Map<number, readonly [number, readonly number[]]>();
-  readonly #legal = new Map<number, readonly number[]>();
+  readonly #info = new Map<CarSet, readonly [number, readonly number[]]>();
+  readonly #legal = new Map<CarSet, readonly number[]>();
   readonly #wins = new Map<string, boolean>();
   readonly #reach = new Map<string, number>();
   readonly #steps = new Map<string, AnalysisState>();
@@ -82,7 +95,7 @@ export class AnalysisGame {
     this.bays = bays;
     this.sides = createSides(puzzle);
     this.carCount = puzzle.lot.cars.length;
-    this.full = (1 << this.carCount) - 1;
+    this.full = (1n << BigInt(this.carCount)) - 1n;
     const palette = [
       ...new Set(puzzle.lot.cars.map(({ color }) => color)),
     ].sort();
@@ -93,15 +106,15 @@ export class AnalysisGame {
     this.colorMasks = palette.map((_, color) =>
       this.colorOf.reduce(
         (mask, carColor, carId) =>
-          carColor === color ? mask | (1 << carId) : mask,
-        0,
+          carColor === color ? mask | carSetOf(carId) : mask,
+        NO_CARS,
       ),
     );
     this.start = { mask: this.full, rows: palette.map(() => []) };
   }
 
   /** 残りの車の集合から、乗った人数（列の先頭の位置）と、色ごとの外に出た車の空き座席。 */
-  info(mask: number): readonly [number, readonly number[]] {
+  info(mask: CarSet): readonly [number, readonly number[]] {
     const cached = this.#info.get(mask);
     if (cached) return cached;
     const supply = new Array<number>(this.paletteSize).fill(0);
@@ -131,7 +144,7 @@ export class AnalysisGame {
     const key = `${createAnalysisStateKey(state)}>${carId}`;
     const cached = this.#steps.get(key);
     if (cached) return cached;
-    const mask = state.mask & ~(1 << carId);
+    const mask = state.mask & ~carSetOf(carId);
     const free = this.info(mask)[1];
     const rows = state.rows.map((current, color) => {
       const row =
@@ -153,7 +166,7 @@ export class AnalysisGame {
   }
 
   /** 待機枠を見ずに、進路が空いている車。 */
-  geometricMoves(mask: number): readonly number[] {
+  geometricMoves(mask: CarSet): readonly number[] {
     const cached = this.#legal.get(mask);
     if (cached) return cached;
     const moves = [...iterateBits(mask)].filter((carId) =>
@@ -164,12 +177,12 @@ export class AnalysisGame {
   }
 
   moves(state: AnalysisState): readonly number[] {
-    if (state.mask === 0 || this.waiting(state) >= this.bays) return [];
+    if (state.mask === NO_CARS || this.waiting(state) >= this.bays) return [];
     return this.geometricMoves(state.mask);
   }
 
   wins(state: AnalysisState): boolean {
-    if (state.mask === 0) return true;
+    if (state.mask === NO_CARS) return true;
     const key = createAnalysisStateKey(state);
     const cached = this.#wins.get(key);
     if (cached !== undefined) return cached;
@@ -199,7 +212,7 @@ export class AnalysisGame {
   countSolutions(): number {
     const cache = new Map<string, number>();
     const count = (state: AnalysisState): number => {
-      if (state.mask === 0) return 1;
+      if (state.mask === NO_CARS) return 1;
       const key = createAnalysisStateKey(state);
       const cached = cache.get(key);
       if (cached !== undefined) return cached;
@@ -217,7 +230,7 @@ export class AnalysisGame {
   uniformWinProbability(): number {
     const cache = new Map<string, number>();
     const value = (state: AnalysisState): number => {
-      if (state.mask === 0) return 1;
+      if (state.mask === NO_CARS) return 1;
       const key = createAnalysisStateKey(state);
       const cached = cache.get(key);
       if (cached !== undefined) return cached;

@@ -1,4 +1,7 @@
-import { AnalysisGame } from "@/games/shuttle-parking/problem/generation/state-game";
+import {
+  AnalysisGame,
+  hasCar,
+} from "@/games/shuttle-parking/problem/generation/state-game";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import {
   SHUTTLE_PARKING_SIDES,
@@ -130,7 +133,7 @@ export function createShuttleParkingPlayKey(
     labels = labels.map((label, carId) => {
       const rays = sides[carId]!.map((ray) =>
         labels
-          .filter((_, other) => (ray >> other) & 1)
+          .filter((_, other) => hasCar(ray, other))
           .sort()
           .join("+"),
       ).sort();

@@ -6,9 +6,13 @@ import {
 import {
   type AnalysisGame,
   type AnalysisState,
+  type CarSet,
+  carSetOf,
   countBits,
   createAnalysisStateKey,
+  hasCar,
   iterateBits,
+  NO_CARS,
 } from "@/games/shuttle-parking/problem/generation/state-game";
 
 /**
@@ -82,13 +86,14 @@ export const SHUTTLE_PARKING_RESEARCH_RULES = [
 const NO_SHORTAGE = 10 ** 6;
 
 /** `carId` を出すのに出す車（`carId` を含む）。進路ごとに求めて最も少ないもの。 */
-function closeExit(game: AnalysisGame, mask: number, carId: number): number {
-  let best: number | null = null;
+function closeExit(game: AnalysisGame, mask: CarSet, carId: number): CarSet {
+  let best: CarSet | null = null;
   for (const ray of game.sides[carId]!) {
-    const closure = closeBlockers(game.sides, mask, ray & mask) | (1 << carId);
+    const closure =
+      closeBlockers(game.sides, mask, ray & mask) | carSetOf(carId);
     if (best === null || countBits(closure) < countBits(best)) best = closure;
   }
-  return best ?? 1 << carId;
+  return best ?? carSetOf(carId);
 }
 
 /** 残っている車のうち、出すのに `carId` を出す必要がある車（ふさぎを何段もたどる）。 */
@@ -100,7 +105,7 @@ function countDependents(
   const { mask } = state;
   let count = 0;
   for (const other of iterateBits(mask)) {
-    if (other !== carId && (closeExit(game, mask, other) >> carId) & 1) {
+    if (other !== carId && hasCar(closeExit(game, mask, other), carId)) {
       count += 1;
     }
   }
@@ -130,7 +135,7 @@ function listBlockedBy(
     (other) =>
       other !== carId &&
       game.sides[other]!.every((ray) => ray & mask) &&
-      game.sides[other]!.some((ray) => (ray >> carId) & 1),
+      game.sides[other]!.some((ray) => hasCar(ray, carId)),
   );
 }
 
@@ -226,14 +231,14 @@ function listWideMoves(game: AnalysisGame, state: AnalysisState): number[] {
   const { mask } = state;
   const headMask =
     game.colorMasks[game.queueColors[game.progress(state)]!]! & mask;
-  const direct = moves.filter((carId) => (headMask >> carId) & 1);
+  const direct = moves.filter((carId) => hasCar(headMask, carId));
   if (direct.length) return direct;
-  let seeds = 0;
+  let seeds = NO_CARS;
   for (const carId of iterateBits(headMask)) {
     for (const ray of game.sides[carId]!) seeds |= ray & mask;
   }
   const dig = closeBlockers(game.sides, mask, seeds);
-  const digging = moves.filter((carId) => (dig >> carId) & 1);
+  const digging = moves.filter((carId) => hasCar(dig, carId));
   return digging.length ? digging : moves;
 }
 
@@ -262,9 +267,9 @@ function listDiggingMoves(
 ): number[] {
   const dig = targets.reduce(
     (union, carId) => union | closeExit(game, state.mask, carId),
-    0,
+    NO_CARS,
   );
-  const digging = moves.filter((carId) => (dig >> carId) & 1);
+  const digging = moves.filter((carId) => hasCar(dig, carId));
   return digging.length ? digging : listNaiveMoves(game, state);
 }
 
@@ -345,7 +350,7 @@ function listCommittedMoves(
   if (moves.length === 0) return [];
   const headMask =
     game.colorMasks[game.queueColors[game.progress(state)]!]! & state.mask;
-  const kept = target !== NO_TARGET && (headMask >> target) & 1;
+  const kept = target !== NO_TARGET && hasCar(headMask, target);
   const targets = kept
     ? [target]
     : breakTies(game, state, listDeepTargets(game, state), tieBreak);
@@ -382,7 +387,7 @@ export function measureShuttleParkingRuleWinProbability(
       ? values.reduce((sum, value) => sum + value, 0) / values.length
       : 0;
   const value = (state: AnalysisState, target: number): number => {
-    if (state.mask === 0) return 1;
+    if (state.mask === NO_CARS) return 1;
     if (!game.wins(state)) return 0;
     const key = `${createAnalysisStateKey(state)}|${target}`;
     const cached = cache.get(key);
@@ -436,7 +441,7 @@ export function countShuttleParkingBacktracks(game: AnalysisGame): {
   let backtracks = 0;
   const failed = new Set<string>();
   const visit = (state: AnalysisState): boolean => {
-    if (state.mask === 0) return true;
+    if (state.mask === NO_CARS) return true;
     const key = createAnalysisStateKey(state);
     if (failed.has(key)) return false;
     const naive = listNaiveMoves(game, state);
