@@ -226,6 +226,43 @@ describe("クリア演出の場合", () => {
   });
 });
 
+describe("罠の前へ戻した場合", () => {
+  const rewound = { id: 7, type: "rewound", trapCarId: 2 } as const;
+
+  function findCar(carId: number) {
+    return within(screen.getByRole("group", { name: "送迎パーキングの駐車場" }))
+      .getAllByRole("button")
+      .find((button) => button.dataset.carId === String(carId))!;
+  }
+
+  test("罠の車だけに、罠になったことを示すこと", () => {
+    render(<ShuttleParkingPlay {...createProps()} operation={rewound} />);
+
+    expect(findCar(2).getAttribute("aria-label")).toBe(
+      "青の2人乗りの車 上向き、罠になった車",
+    );
+    expect(findCar(1).getAttribute("aria-label")).toBe(
+      "青の2人乗りの車 上向き",
+    );
+  });
+
+  test("次の操作まで、罠の車の輪を残すこと", () => {
+    const props = { ...createProps(), operation: rewound };
+    const { rerender } = render(<ShuttleParkingPlay {...props} />);
+
+    expect(findCar(2).querySelector("[data-trap-car-ring]")).not.toBeNull();
+
+    rerender(
+      <ShuttleParkingPlay
+        {...props}
+        operation={{ id: 8, type: "blocked", carId: 1, reason: "dead-end" }}
+      />,
+    );
+
+    expect(findCar(2).querySelector("[data-trap-car-ring]")).toBeNull();
+  });
+});
+
 describe("罠に入って詰んだ場合", () => {
   let props: ComponentProps<typeof ShuttleParkingPlay>;
 

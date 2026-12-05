@@ -57,6 +57,28 @@
   animation: shuttle-parking-dead-end-notice 1600ms linear forwards;
 }
 
+/* 罠の車の輪。車の枠（隙間の3px）と車体の縁だけに描き、出てすぐ3回脈打ってから残る。 */
+@keyframes shuttle-parking-trap-ring {
+  0%,
+  33%,
+  66%,
+  100% {
+    opacity: 1;
+  }
+  16%,
+  50%,
+  83% {
+    opacity: 0.2;
+  }
+}
+
+.shuttle-parking-trap-ring {
+  box-shadow:
+    inset 0 0 0 3px rgb(17 17 17),
+    inset 0 0 0 5px rgb(255 255 255 / 0.9);
+  animation: shuttle-parking-trap-ring 1500ms ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shuttle-parking-exiting-car {
     display: none;
@@ -64,7 +86,8 @@
 
   .shuttle-parking-arriving-car,
   .shuttle-parking-departing-car,
-  .shuttle-parking-seat-filled {
+  .shuttle-parking-seat-filled,
+  .shuttle-parking-trap-ring {
     animation: none;
   }
 }
