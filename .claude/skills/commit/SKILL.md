@@ -28,7 +28,7 @@ allowed-tools: Read, Glob, Bash(bash */.claude/skills/share/validate-input.sh *)
    bash ${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh main
    ```
 
-2. `isCreateBranch=true`（今のブランチが `main`）なら、コミットせずに止まる。作業ブランチが要るなら `commit-pr` を使うよう報告する。
+2. `isCreateBranch=true`（今のブランチが `main`）なら、コミットせずに止まる。作業ブランチが要るなら `smart-pr` を使うよう報告する。
 3. `git status --porcelain=v1 -uall` で対象差分があることを確かめる。無ければコミットせず、その旨を報告して止まる。
 
 ### 2. ルール読込

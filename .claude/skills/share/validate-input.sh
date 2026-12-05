@@ -17,10 +17,10 @@ if [ -z "$CURRENT_BRANCH" ]; then
   exit 1
 fi
 
-if git show-ref --verify --quiet "refs/heads/$BASE_BRANCH"; then
-  BASE_REF="$BASE_BRANCH"
-elif git show-ref --verify --quiet "refs/remotes/origin/$BASE_BRANCH"; then
+if git show-ref --verify --quiet "refs/remotes/origin/$BASE_BRANCH"; then
   BASE_REF="origin/$BASE_BRANCH"
+elif git show-ref --verify --quiet "refs/heads/$BASE_BRANCH"; then
+  BASE_REF="$BASE_BRANCH"
 else
   echo "ERROR: baseBranch '$BASE_BRANCH' がローカルにもoriginにも存在しません" >&2
   exit 1
