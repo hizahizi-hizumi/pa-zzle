@@ -1,9 +1,10 @@
 import { Award } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
-  describeResultRecordComparison,
-  PERSONAL_BEST_PREFIX,
-} from "@/components/GameResultScreen/result-record-comparison";
+  PERSONAL_BEST_GAP_ICONS,
+  PersonalBestText,
+} from "@/components/GameResultScreen/PersonalBestText";
+import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
 import { getGameResultStyle } from "@/components/game-result-style";
 import type {
   ResultRecordComparison,
@@ -68,6 +69,7 @@ export function GameResultGrade({
     };
   }, [score, countUp]);
 
+  const GapIcon = comparison ? PERSONAL_BEST_GAP_ICONS[comparison.trend] : null;
   return (
     <div className="result-grade" role="region" aria-label="スコア">
       <strong className="result-grade-name">{message}</strong>
@@ -91,21 +93,20 @@ export function GameResultGrade({
         >
           <Award aria-hidden="true" />
           <strong aria-hidden="true">
-            {PERSONAL_BEST_PREFIX}
-            {improvement.improvement}
+            <PersonalBestText>{improvement.improvement}</PersonalBestText>
           </strong>
         </span>
       )}
-      {!improvement && comparison && (
+      {!improvement && comparison && GapIcon && (
         <span
           className="result-grade-best-gap"
+          data-trend={comparison.trend}
           title={describeResultRecordComparison(comparison)}
           aria-label={describeResultRecordComparison(comparison)}
         >
-          <Award aria-hidden="true" />
+          <GapIcon aria-hidden="true" />
           <span aria-hidden="true">
-            {PERSONAL_BEST_PREFIX}
-            {comparison.delta}
+            <PersonalBestText>{comparison.delta}</PersonalBestText>
           </span>
         </span>
       )}

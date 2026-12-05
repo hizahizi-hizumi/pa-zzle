@@ -111,9 +111,9 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       kind: "none",
       comparisons: [
-        { id: "play-score", delta: "−10点" },
-        { id: "time-delta-ms", delta: "+1分" },
-        { id: "mistake-count", delta: "+2回" },
+        { id: "play-score", delta: "−10点", trend: "worse" },
+        { id: "time-delta-ms", delta: "+1分", trend: "worse" },
+        { id: "mistake-count", delta: "+2回", trend: "worse" },
       ],
     });
   });
@@ -158,9 +158,9 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       kind: "none",
       comparisons: [
-        { id: "play-score", delta: "±0点" },
-        { id: "time-delta-ms", delta: "±0秒" },
-        { id: "mistake-count", delta: "±0回" },
+        { id: "play-score", delta: "±0点", trend: "same" },
+        { id: "time-delta-ms", delta: "±0秒", trend: "same" },
+        { id: "mistake-count", delta: "±0回", trend: "same" },
       ],
     });
   });

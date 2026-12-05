@@ -125,6 +125,8 @@ export type ResultRecordComparison = {
   previous: string;
   current: string;
   delta: string;
+  /** 自己ベストより良い向きか。値の大小ではなく、その指標で良いとする向きで決める。 */
+  trend: "better" | "same" | "worse";
 };
 
 /** 結果画面で使う表示値。記録の保存形式や表示定義を共通ゲームへ持ち込まない。 */

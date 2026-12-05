@@ -37,6 +37,7 @@ function createResultRecordComparisons(
 
     const difference = currentValue - value;
     const sign = difference === 0 ? "±" : difference > 0 ? "+" : "−";
+    const gain = metric.direction === "higher" ? difference : -difference;
     return [
       {
         id: metricId,
@@ -44,6 +45,7 @@ function createResultRecordComparisons(
         previous: presentation.formatValue(value),
         current: presentation.formatValue(currentValue),
         delta: `${sign}${presentation.formatGap(Math.abs(difference))}`,
+        trend: gain === 0 ? "same" : gain > 0 ? "better" : "worse",
       },
     ];
   });

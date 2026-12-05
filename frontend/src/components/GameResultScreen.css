@@ -249,7 +249,7 @@
   color: var(--result-award);
   font-size: 11px;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: center;
 }
 
 .result-screen .result-metric-best svg {
@@ -266,7 +266,19 @@
   color: var(--muted-foreground);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* 狭い列では「このレベルの自己ベスト比」と値の間で折り返し、列の外へはみ出さない。 */
+.result-screen .result-best-prefix,
+.result-screen .result-best-value {
   white-space: nowrap;
+}
+
+/* 自己ベストより良い差だけ達成の色にし、同じ・悪い差は補助情報の色のままにする。 */
+.result-screen .result-metrics dd.result-metric-best-gap[data-trend="better"],
+.result-screen .result-grade-best-gap[data-trend="better"] {
+  color: var(--result-award);
 }
 
 .result-screen .result-metric-best-gap svg {

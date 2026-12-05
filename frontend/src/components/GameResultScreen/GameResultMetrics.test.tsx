@@ -161,7 +161,6 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
 
         expect(screen.getByText(actual)).toBeTruthy();
         expect(screen.getByText(comparison)).toBeTruthy();
-        expect(screen.getByText(improvement)).toBeTruthy();
         expect(recordedImprovement?.textContent).toBe(improvement);
       });
     },

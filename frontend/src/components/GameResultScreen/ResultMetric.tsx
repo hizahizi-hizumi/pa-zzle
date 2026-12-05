@@ -1,8 +1,9 @@
 import { ArrowDownRight, ArrowUpRight, Award, Equal } from "lucide-react";
 import {
-  describeResultRecordComparison,
-  PERSONAL_BEST_PREFIX,
-} from "@/components/GameResultScreen/result-record-comparison";
+  PERSONAL_BEST_GAP_ICONS,
+  PersonalBestText,
+} from "@/components/GameResultScreen/PersonalBestText";
+import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
 import type { GameResultMetric } from "@/components/game-result-contract";
 import type {
   ResultRecordComparison,
@@ -40,6 +41,9 @@ export function ResultMetric({
   improvement,
   bestComparison,
 }: ResultMetricProps) {
+  const GapIcon = bestComparison
+    ? PERSONAL_BEST_GAP_ICONS[bestComparison.trend]
+    : null;
   const Direction = comparison
     ? comparison.difference < 0
       ? ArrowDownRight
@@ -72,23 +76,24 @@ export function ResultMetric({
         >
           <Award aria-hidden="true" />
           <strong aria-hidden="true">
-            {PERSONAL_BEST_PREFIX}
-            {comparison &&
-              (comparison.basis === "referenceTime" ? "基準差 " : "最短差 ")}
-            {improvement.improvement}
+            <PersonalBestText>
+              {comparison &&
+                (comparison.basis === "referenceTime" ? "基準差 " : "最短差 ")}
+              {improvement.improvement}
+            </PersonalBestText>
           </strong>
         </dd>
       )}
-      {!improvement && bestComparison && (
+      {!improvement && bestComparison && GapIcon && (
         <dd
           className="result-metric-best-gap"
+          data-trend={bestComparison.trend}
           title={describeResultRecordComparison(bestComparison)}
           aria-label={describeResultRecordComparison(bestComparison)}
         >
-          <Award aria-hidden="true" />
+          <GapIcon aria-hidden="true" />
           <span aria-hidden="true">
-            {PERSONAL_BEST_PREFIX}
-            {bestComparison.delta}
+            <PersonalBestText>{bestComparison.delta}</PersonalBestText>
           </span>
         </dd>
       )}

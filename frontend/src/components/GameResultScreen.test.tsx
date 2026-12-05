@@ -288,6 +288,7 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       previous: "90点",
       current: "82点",
       delta: "−8点",
+      trend: "worse",
     },
     {
       id: "time-delta-ms",
@@ -295,6 +296,7 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       previous: "+00:05",
       current: "+00:10",
       delta: "+5秒",
+      trend: "worse",
     },
     {
       id: "mistake-count",
@@ -302,8 +304,9 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       previous: "2回",
       current: "2回",
       delta: "±0回",
+      trend: "same",
     },
-  ];
+  ] as const;
 
   test("非更新時はスコア・基準差・ミスの自己ベストとの差を示すこと", () => {
     const props = createProps();
@@ -322,6 +325,9 @@ describe("GameResultScreen の指標と自己ベスト", () => {
     expect(score.textContent).toBe("このレベルの自己ベスト比 −8点");
     expect(time.textContent).toContain("+5秒");
     expect(mistakes.textContent).toBe("このレベルの自己ベスト比 ±0回");
+    expect(
+      [score, time, mistakes].map((item) => item.getAttribute("data-trend")),
+    ).toEqual(["worse", "worse", "same"]);
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
     expect(screen.getByRole("button", { name: "次の問題" })).toBeTruthy();
   });
