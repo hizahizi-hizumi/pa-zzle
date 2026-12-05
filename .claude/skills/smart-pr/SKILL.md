@@ -54,12 +54,12 @@ allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --po
    - 残りの変更がブランチの切り替えで衝突して持ち越せなければ止め、stash や reset をせずに状況を伝える
 10. `enhance-factory` を起動する。`enhance-factory` が提案し、PO が反映を指示した改善だけを PR にするときは飛ばす。結果を控え、起動や振り返りができなくても、本来の作業の報告へ進む
 11. 次を伝える
-    - 作った PR の URL と、各 PR の base と head
+    - 各 PR の base と head
     - レビューの回数と根拠、各回で直したこと、直さなかった指摘とその理由
     - 7 で実行した検証と結果
     - 残った未コミットの変更があればそのこと
     - `enhance-factory` が返した改善候補、または振り返りができなかったことと理由（候補なしなら省く）
-    - `pr` が返したプレビューの行
+    - `pr` が返した確認先を `AGENTS.md` の「作業報告」に従ってまとめる
 
 ## 守ること
 
