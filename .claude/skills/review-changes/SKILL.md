@@ -11,8 +11,6 @@ allowed-tools: Bash(git fetch origin main), Bash(git merge-base origin/main HEAD
 
 # review-changes
 
-`/review-changes [変更の意図]`
-
 ## 手順
 
 1. `git fetch origin main` の後に `git merge-base origin/main HEAD` で比較の基準を求める。fetch が失敗したら手元の `origin/main` で求め、そのことを報告に書く

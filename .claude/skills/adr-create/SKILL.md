@@ -14,9 +14,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(date +%Y-%m-%d), Bash(sh .cla
 
 pa-zzleの重要な意思決定を MADR v3 ベースの ADR として作成する Skill。アーキテクチャ、実行環境、データ契約、公開境界、運用、ワークフローなど、将来の意思決定を揃える価値がある、プロジェクト全体（ゲームをまたぐ）の決定を対象にする。
 
-## 起動
-
-`/adr-create [<日本語タイトル>]`
+## 引数
 
 - `<日本語タイトル>`: ADR本文とindexで使う短いタイトル。省略時は会話 context から提案して確認する。
 - ファイル名にはタイトルの意味を表す短い英語ASCII slugを使う。
