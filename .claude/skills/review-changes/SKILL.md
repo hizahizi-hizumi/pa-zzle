@@ -27,15 +27,15 @@ allowed-tools: Bash(git fetch origin main), Bash(git merge-base origin/main HEAD
 7. 試遊の準備をする
    - 差分から、遊ぶ人から見て変わったことを、画面の見え方・操作・流れの言葉で1〜3文にまとめる。コードの名前は書かない。画面の見え方・操作・流れが変わらず書けないときは、7 の残りと試遊を飛ばす
    - `frontend/src/pages/` のファイルの置き場所から、変わった所へ行く入口パスを決める
-   - 端末を決める。`iphone` は必ず入れ、PC 幅の配置が変わる変更なら `pc` も入れる
+   - `docs/開発/画面レビュー手順.md` の「2. 実ブラウザで描画する」を読み、その「端末」と「動きを減らす設定」に従って、確かめる端末（`iphone-16`・`iphone-6`・`pc`）と、動きを減らす設定で開く項目を決め、`iphone-16` を先頭に通す順に並べる
    - `frontend/node_modules` が無ければ `bun install --cwd frontend` を実行する
    - 開発サーバーを `bun run --cwd frontend dev -- --port <ポート> --strictPort` で `run_in_background` で起動し、出力に出た URL を控える。ポートが使われていて起動に失敗したら、別のポートで起動し直す
    - 出力先 `<作業ディレクトリ>/playtest/` を作る
-   - 端末ごとに、開発サーバーのポートと重ならない driver のポートを決める。8 で `change-playtester` に渡し、`change-playtester` が `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs` の起動に使う
+   - 端末の一覧の項目ごとに、開発サーバーのポートと重ならない driver のポートを決める。8 で `change-playtester` に渡し、`change-playtester` が `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs` の起動に使う
 8. 次のエージェントを同時に起動する。会話の経緯は渡さない
    - `rule-compliance-reviewer`: `diff.patch` と `files.txt` の絶対パス
    - `code-quality-reviewer`（`files.txt` に `.md` 以外のファイルがあるときだけ）: `diff.patch` と `files.txt` の絶対パスと、5 の変更の意図
-   - `change-playtester`（7 を行ったときだけ）: 開発サーバーの URL、入口パス、遊ぶ人から見て変わったこと、端末、端末ごとに開発サーバーと重ならない driver のポート、出力先の絶対パス
+   - `change-playtester`（7 を行ったときだけ）: 開発サーバーの URL、入口パス、遊ぶ人から見て変わったこと、端末の一覧（動きを減らす設定で開く項目はそう添える）、項目ごとの driver のポート、出力先の絶対パス
 9. 8 のエージェントがすべて返った後に、7 で起動した開発サーバーを TaskStop で止める
 10. 返った指摘をまとめる
     - 同じ箇所への同じ問題は1つにし、重い方の重さにする

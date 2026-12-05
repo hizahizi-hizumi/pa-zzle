@@ -1,18 +1,20 @@
 // 試遊のためにブラウザを開いたまま常駐し、HTTP で1操作ずつ受けて、操作のたびにビューポートを撮る。
 // 1回の node 呼び出しごとにブラウザを開き直すと盤面の状態が消えるため、常駐させる。
 //
-// 端末: iphone は Playwright の devices['iPhone 13']（390×664 = Safari の表示領域相当、タッチ、isMobile）、
-// pc は 1280×800。画像は scale: 'css'（画像の1px = CSS の1px）なので、画像から読んだ座標をそのまま tap に使える。
+// 端末（--device）: iphone-16・iphone-6・pc。iphone-16 と iphone-6 はタッチ、pc はマウスで操作する。
+//   どの端末をいつ使うかは docs/開発/画面レビュー手順.md の「2. 実ブラウザで描画する」を正とする。
+// 動きを減らす設定（--reduced-motion）: 付けると prefers-reduced-motion: reduce で開く。
+// 画像は scale: 'css'（画像の1px = CSS の1px）なので、画像から読んだ座標をそのまま tap に使える。
 //
 // 使い方:
-//   起動（背景で。リポジトリのルートから）: node .claude/skills/share/playtest-driver.mjs serve --url <アプリの URL> --device <iphone|pc> --out <画像の出力先> --port <ポート>
+//   起動（背景で。リポジトリのルートから）: node .claude/skills/share/playtest-driver.mjs serve --url <アプリの URL> --device <iphone-16|iphone-6|pc> [--reduced-motion] --out <画像の出力先> --port <ポート>
 //   操作:           node .claude/skills/share/playtest-driver.mjs send --port <ポート> <操作> [引数...]
 //   （serve の起動直後の send は、つながるまで最長30秒待つ）
 // 操作:
 //   goto <パス>                 アプリの URL からのパスを開く
-//   tap <x> <y>                 iphone はタッチのタップ、pc はクリック
-//   swipe <x1> <y1> <x2> <y2>   iphone はタッチのドラッグ（CDP の Input.dispatchTouchEvent）、pc はマウスのドラッグ
-//   path <x1> <y1> <x2> <y2> [<x3> <y3> ...]  折れ線をなぞる（指を離さずに角を曲がる）。iphone はタッチ、pc はマウス
+//   tap <x> <y>                 タッチの端末はタップ、pc はクリック
+//   swipe <x1> <y1> <x2> <y2>   タッチの端末はタッチのドラッグ（CDP の Input.dispatchTouchEvent）、pc はマウスのドラッグ
+//   path <x1> <y1> <x2> <y2> [<x3> <y3> ...]  折れ線をなぞる（指を離さずに角を曲がる）。タッチの端末はタッチ、pc はマウス
 //   key <キー>                  キーを押す（Playwright のキー名: ArrowLeft、Escape、z など）
 //   trace <ミリ秒> <セレクタ> then <操作> [引数...]  セレクタに合う要素（最大20。セレクタの受け方は rect と同じ）の
 //                               位置と大きさを毎フレーム記録しながら操作を行い、ミリ秒が過ぎてから撮る
@@ -56,8 +58,10 @@ const DEFAULT_ZOOM = 4;
 const MAX_ZOOM = 8;
 const MAX_RECTS = 20;
 
+const require = createRequire(import.meta.url);
+
 function loadPlaywrightOrExit() {
-  const { loadPlaywright } = createRequire(import.meta.url)("../../../scripts/playwright-load.cjs");
+  const { loadPlaywright } = require("../../../scripts/playwright-load.cjs");
   try {
     return loadPlaywright();
   } catch (error) {
@@ -66,14 +70,14 @@ function loadPlaywrightOrExit() {
   }
 }
 
-function contextOptionsFor(device, devices) {
-  if (device === "iphone") {
-    const { defaultBrowserType: _webkitOnly, ...iphone13 } = devices["iPhone 13"];
-    return iphone13;
+function contextOptionsOrExit(device, reducedMotion, devices) {
+  const { screenCheckContextOptions } = require("../../../scripts/screen-check-devices.cjs");
+  try {
+    return { ...screenCheckContextOptions(device, devices), reducedMotion: reducedMotion ? "reduce" : "no-preference" };
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exit(2);
   }
-  if (device === "pc") return { viewport: { width: 1280, height: 800 } };
-  console.error(`ERROR: --device は iphone か pc: ${device}`);
-  process.exit(2);
 }
 
 function requireOptions(values, names) {
@@ -91,19 +95,21 @@ async function serve(args) {
     options: {
       url: { type: "string" },
       device: { type: "string" },
+      "reduced-motion": { type: "boolean", default: false },
       out: { type: "string" },
       port: { type: "string" },
     },
   });
   requireOptions(values, ["url", "device", "out", "port"]);
   const { chromium, devices } = loadPlaywrightOrExit();
+  const contextOptions = contextOptionsOrExit(values.device, values["reduced-motion"], devices);
   const baseUrl = values.url.replace(/\/$/, "");
-  const isTouch = values.device === "iphone";
+  const isTouch = contextOptions.hasTouch === true;
   mkdirSync(values.out, { recursive: true });
   const errorLog = path.join(values.out, "browser-errors.log");
 
   const browser = await chromium.launch();
-  const context = await browser.newContext(contextOptionsFor(values.device, devices));
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   page.on("pageerror", (error) => appendFileSync(errorLog, `pageerror: ${error.message}\n`));
@@ -387,7 +393,11 @@ async function serve(args) {
       response.end(`ERROR: ${name}: ${error.message.split("\n")[0]}\n`);
     }
   });
-  server.listen(Number(values.port), HOST, () => console.log(`serving ${values.device} on ${HOST}:${values.port}`));
+  const { width, height } = contextOptions.viewport;
+  const motionNote = values["reduced-motion"] ? " reduced-motion" : "";
+  server.listen(Number(values.port), HOST, () =>
+    console.log(`serving ${values.device} ${width}x${height}${motionNote} on ${HOST}:${values.port}`),
+  );
 }
 
 async function send(args) {
@@ -423,7 +433,7 @@ const [command, ...rest] = process.argv.slice(2);
 if (command === "serve") await serve(rest);
 else if (command === "send") await send(rest);
 else {
-  console.error("使い方: node .claude/skills/share/playtest-driver.mjs serve --url <URL> --device <iphone|pc> --out <出力先> --port <ポート>");
+  console.error("使い方: node .claude/skills/share/playtest-driver.mjs serve --url <URL> --device <iphone-16|iphone-6|pc> [--reduced-motion] --out <出力先> --port <ポート>");
   console.error("        node .claude/skills/share/playtest-driver.mjs send --port <ポート> <goto|tap|swipe|path|key|trace|frames|scroll|wait|shot|zoom|rect|save-storage|load-storage|quit> [引数...]");
   process.exit(2);
 }

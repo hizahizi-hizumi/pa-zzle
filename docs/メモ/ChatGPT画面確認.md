@@ -99,10 +99,10 @@ with ChatGPTBrowser(path="/puzzles/nanpure") as browser:
     browser.page.get_by_role("heading", name="ナンプレ").wait_for()
 ```
 
-レスポンシブ確認では同じ `page` の画面幅を変更する。
+レスポンシブ確認では、同じ `page` の画面の大きさを `../開発/画面レビュー手順.md` の端末に合わせて変更する。次は iPhone 16 相当のビューポート。タッチは再現しない。
 
 ```python
-page.set_viewport_size({"width": 390, "height": 844})
+page.set_viewport_size({"width": 393, "height": 659})
 page.screenshot(path="/tmp/pa-zzle-mobile.png", full_page=True)
 ```
 

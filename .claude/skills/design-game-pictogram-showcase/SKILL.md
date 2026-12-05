@@ -100,7 +100,8 @@ A の見せ方 × B の見せ場で束ね、系統ごとに代表を選ぶ。代
 ```sh
 python3 .claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py --manifest <manifest> \
   --self-review <self-review.json> --audience human [--db-doc <game>-round<N>] --output <html>
-node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <html> --device "iPhone 13"
+node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <html> --device iphone-16
+node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <html> --device iphone-6
 ```
 
 人間はスマホでも見る。Claude アプリ環境では artifact として公開し、判定とメモを artifact の DB から読み取る（`references/review.md` の 4 節）。点数は求めず、候補ごとに「候補 / 掘る / 一部 / 除外」とメモを受け取り、次の回の入力として記録する。
@@ -137,6 +138,7 @@ Skill 配下には特定ゲームの生成物を置かない。
 - `.claude/agents/showcase-pictogram-reviewer.md` — 人間へ見せる前のレビュー役
 - `scripts/` — 検査（`check_animation.py`、`check_self_review.py`）、観察（`observe_animation.cjs`、`capture_frames.cjs`）、ギャラリー（`make_review_gallery.py`、`check_gallery.cjs`）、色の実値（`resolve_color.py`）。オプションは各スクリプトの `--help`
 - `${CLAUDE_PROJECT_DIR}/scripts/playwright-load.cjs` — Playwright の読み込み。`scripts/` の `.cjs` が使い、一時ディレクトリに書く Node スクリプト（4 の自己チェックと 7 の 5）でも Playwright を読み込むときに使う。使い方と探す場所は冒頭
+- `${CLAUDE_PROJECT_DIR}/scripts/screen-check-devices.cjs` — 端末の名前（`iphone-16`・`iphone-6`・`pc`）を Playwright の設定に変える。`check_gallery.cjs` の `--device` が使う。どの端末をいつ使うかは `docs/開発/画面レビュー手順.md` の「2. 実ブラウザで描画する」
 - `DESIGN.md` の「コンポーネント」の「ゲームを表す表現」「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`（ホーム）、`docs/adr/ADR-0016-selected-pictogram-color-motion.md`
 
 ## 制約

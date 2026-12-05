@@ -8,10 +8,12 @@
 const fs = require('fs');
 const path = require('path');
 const { loadPlaywright } = require('../../../../scripts/playwright-load.cjs');
+const { SCREEN_CHECK_DEVICES, screenCheckContextOptions } = require('../../../../scripts/screen-check-devices.cjs');
 
 const USAGE = `usage: node check_gallery.cjs <gallery.html> [options]
   --out <dir>        screenshots (default: next to the gallery)
-  --device <name>    Playwright device to emulate, e.g. "iPhone 13" (default: desktop 1280x900)
+  --device <name>    screen-check device: ${SCREEN_CHECK_DEVICES.join(' | ')} (default: pc)
+                     (when to use which: docs/開発/画面レビュー手順.md, section 2)
   --dark             human gallery: switch to the dark theme before the screenshot
   --wait <ms>        time to let the pictograms play before the screenshot (default 1500)
   --motion-window <ms>
@@ -22,7 +24,7 @@ const IFRAME_FIT_TOLERANCE_PX = 4;
 const MOTION_FRAME_INTERVAL_MS = 250;
 
 function parseArgs(argv) {
-  const args = { device: null, dark: false, wait: 1500, motionWindow: 7000 };
+  const args = { device: 'pc', dark: false, wait: 1500, motionWindow: 7000 };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     if (flag === '-h' || flag === '--help') { console.log(USAGE); process.exit(0); }
@@ -67,9 +69,9 @@ async function stillHeroes(page, windowMs) {
   const out = path.resolve(args.out || path.dirname(gallery));
   fs.mkdirSync(out, { recursive: true });
   const { chromium, devices } = loadPlaywright();
-  if (args.device && !devices[args.device]) throw new Error(`unknown device: ${args.device}`);
+  const contextOptions = screenCheckContextOptions(args.device, devices);
   const browser = await chromium.launch();
-  const context = await browser.newContext(args.device ? devices[args.device] : { viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push('pageerror: ' + error.message));
@@ -97,7 +99,7 @@ async function stillHeroes(page, windowMs) {
 
   const still = args.motionWindow > 0 ? await stillHeroes(page, args.motionWindow) : [];
 
-  const label = (args.device || 'desktop').replace(/\W+/g, '-').toLowerCase() + (args.dark ? '-dark' : '');
+  const label = args.device + (args.dark ? '-dark' : '');
   const shot = path.join(out, `${path.basename(gallery, '.html')}-${label}.png`);
   await page.screenshot({ path: shot, fullPage: true });
   await browser.close();
