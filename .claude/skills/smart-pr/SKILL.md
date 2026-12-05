@@ -7,7 +7,7 @@ description: >
   「作業内容をPRにして」「レビューしてPRにして」「変更をGitHubに上げてPRを作成して」
   「commit and create PR」「review and open a PR」「turn my changes into a PR」と頼まれたときに使う。
 argument-hint: "baseBranch=main reviews=auto preview=false"
-allowed-tools: Read, Glob, Bash(git status --porcelain=v1 -uall), Bash(git ls-files --others --exclude-standard), Bash(git add -N *), Bash(git diff *), Bash(git log --oneline *), Bash(git merge-base *), Bash(git fetch origin *), Bash(git switch -c *), Bash(bash */.claude/skills/share/validate-input.sh *), Bash(python3 .claude/skills/smart-pr/scripts/review-rounds.py *), Bash(./scripts/verify.sh), Skill(review-changes), Skill(commit), Skill(pr)
+allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --porcelain=v1 -uall), Bash(git ls-files --others --exclude-standard), Bash(git add -N *), Bash(git diff *), Bash(git log --oneline *), Bash(git merge-base *), Bash(git fetch origin *), Bash(git switch -c *), Bash(python3 .claude/skills/smart-pr/scripts/review-rounds.py *), Bash(./scripts/verify.sh), Skill(review-changes), Skill(commit), Skill(pr)
 ---
 
 # smart-pr
@@ -18,12 +18,12 @@ allowed-tools: Read, Glob, Bash(git status --porcelain=v1 -uall), Bash(git ls-fi
 
 ## 手順
 
-1. `git fetch origin main` と、`baseBranch` が `main` でなければ `git fetch origin <baseBranch>` の後に `bash ${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh <baseBranch>` を実行し、出力の `baseRef`・`currentBranch`・`isCreateBranch` を控える。`ERROR:` を出して失敗したら、その内容を伝えて終える
+1. `git fetch origin main` と、`baseBranch` が `main` でなければ `git fetch origin <baseBranch>` を実行する。fetch が失敗したら、base が origin に無いことを伝えて終える。`git branch --show-current` で今のブランチを控え、空（detached HEAD）なら伝えて終える。以下 `<baseRef>` は `origin/<baseBranch>` を指す
 2. 手元の差分を確かめる
    - `git status --porcelain=v1 -uall` で未コミットの変更を挙げる
    - `git log --oneline "<baseRef>..HEAD"` で base に無いコミットを挙げる
    - どちらも無ければ、PR にする差分が無いことを伝えて終える
-   - `isCreateBranch=true` でコミットがあれば、`<currentBranch>` に直接入ったコミットは新しいブランチへ持ち越さないことを伝えて終える
+   - 今のブランチが `baseBranch` か `main` で、コミットがあれば、そのブランチに直接入ったコミットは新しいブランチへ持ち越さないことを伝えて終える
 3. `review-changes` を回す回数を決め、回数と根拠を控える
    - `reviews` に数を渡されたら、その数
    - 差分が `CLAUDE.md` の `review-changes` の決まりで `review-changes` を使わない変更に当たるなら、0
@@ -41,10 +41,10 @@ allowed-tools: Read, Glob, Bash(git status --porcelain=v1 -uall), Bash(git ls-fi
    3. この回で何も直さなかったら、残りの回を打ち切る
 7. `docs/開発/品質検証手順.md` を読み、差分に合う検証を選んで実行する。通らなければ原因を突き止めて直し、直したことを控える。6 と 7 の直しで 4 の境界が変わったら計画を直す
 8. 1つ目の PR を作る。ブランチ名は `<ラベル>/<英語の短い説明>` にし、ラベルは `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` の「ラベル」からその PR の目的に合うものを選ぶ。`git switch -c` には `--discard-changes`・`-f` を付けない。同じ名前のブランチがあって失敗したら、説明を変えて作り直す
-   - `isCreateBranch=true` なら `git switch -c "<ブランチ名>" "<baseRef>"` で作業ブランチを作る。未コミットの変更は作業ツリーごと持ち越し、stash は使わない
-   - `isCreateBranch=false` なら今のブランチを使い、ブランチを重ねて作らない
-   - `commit` スキルを `scope=<この PR に含める変更>, preview=false` で起動する
-   - `pr` スキルを `baseBranch=<baseBranch>, preview=false` で起動する。引数に、本文の Validation へ次を載せるよう書き添える
+   - 今のブランチが `baseBranch` か `main` なら `git switch -c "<ブランチ名>" "<baseRef>"` で作業ブランチを作る。未コミットの変更は作業ツリーごと持ち越し、stash は使わない
+   - それ以外なら今のブランチを使い、ブランチを重ねて作らない
+   - `commit` スキルを、この PR に含める変更を scope にして起動する
+   - `pr` スキルを `baseBranch=<baseBranch>` で起動し、本文の Validation に載せることとして次を渡す
      - レビューの回数と 3 の根拠、打ち切ったならその回
      - 各回で直したことと、直さなかった指摘とその理由
      - 7 で実行した検証と結果と直したこと、確かめられなかったこと
@@ -52,13 +52,12 @@ allowed-tools: Read, Glob, Bash(git status --porcelain=v1 -uall), Bash(git ls-fi
    - ブランチ名を 8 と同じく決め、前の PR に重ねるなら前の PR のブランチから、独立なら `baseRef` から `git switch -c "<ブランチ名>" "<ブランチの起点>"` でブランチを作る
    - `commit` と `pr` を 8 と同じく起動する。`pr` の `baseBranch` は、独立なら入力の `baseBranch`、重ねるなら前の PR のブランチにする
    - 残りの変更がブランチの切り替えで衝突して持ち越せなければ止め、stash や reset をせずに状況を伝える
-10. `AGENTS.md` の「検証」に従い、push したブランチのプレビューのチェックが終わるのを待つ
-11. 次を伝える
+10. 次を伝える
     - 作った PR の URL と、各 PR の base と head
     - レビューの回数と根拠、各回で直したこと、直さなかった指摘とその理由
     - 7 で実行した検証と結果
     - 残った未コミットの変更があればそのこと
-    - `AGENTS.md` の「検証」が決めるプレビューの行
+    - `pr` が返したプレビューの行
 
 ## 守ること
 
@@ -68,7 +67,6 @@ allowed-tools: Read, Glob, Bash(git status --porcelain=v1 -uall), Bash(git ls-fi
 
 | ファイル | 使う場面 |
 |---|---|
-| `${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh` | 1 で入力とブランチを確かめるとき |
 | `scripts/review-rounds.py` | 3 でレビューの回数を決めるとき |
 | `references/pr-boundaries.md` | 4 で PR の境界を決めるとき |
 | `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` | 8 と 9 でブランチ名のラベルを選ぶとき |
