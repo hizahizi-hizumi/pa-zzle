@@ -47,6 +47,11 @@ export type TutorialStageProps = {
   onRequestHint?: (() => void) | null;
   /** 渡すと上部に「遊び方」を出し、押したときにこの説明をチュートリアルの上に開く。 */
   renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
+  /**
+   * 一言・補足・振り返りのルールを、文節ごとに描く。札のマークのように字のままでは本番と同じ形に描けない記号を、ゲームの描き方に替えるときに渡す。
+   * 渡さなければ字のまま描く。読み上げる文字は変えない。
+   */
+  renderPhrase?: (phrase: string) => ReactNode;
   onClose: () => void;
 };
 
@@ -84,6 +89,7 @@ export function TutorialStage({
   onRestart,
   onRequestHint = null,
   renderHowToPlayDialog,
+  renderPhrase,
   onClose,
 }: TutorialStageProps) {
   useTutorialMusicState(getMusicState(open, phase));
@@ -132,6 +138,7 @@ export function TutorialStage({
             onOpenHowToPlay={
               renderHowToPlayDialog ? () => setHowToPlayOpen(true) : null
             }
+            renderPhrase={renderPhrase}
           />
           {renderHowToPlayDialog?.({
             open: howToPlayOpen,
