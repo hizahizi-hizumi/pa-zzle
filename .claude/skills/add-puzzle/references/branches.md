@@ -22,7 +22,7 @@
 | ルールと問題（rules-problem） | ルール・問題・難易度・問題集と、その生成スクリプト |
 | プレイと画面（play-ui） | プレイ・画面・採点・記録と、効果音を書き出したスクリプト `scripts/assets/<ゲーム ID>_sounds.ts` |
 | 掲載（catalog） | カタログ・ルート・View と、一覧のテスト |
-| 文書（docs） | 仕様・台帳の行と候補ファイル・各 README の一覧、ゲームをまたぐ判断の ADR（あるときだけ）、最終レビューで足した正本と失敗パターン集への追記 |
+| 文書（docs） | 仕様・台帳の行と候補ファイル・各 README の一覧、ゲームをまたぐ判断の ADR（あるときだけ）、最終レビューで足した正本と失敗パターン集への追記、最終レビューで人間が決めた言い回しの「言い方の見本」（`.claude/skills/share/puzzle/explanation-wording.md`）への追記 |
 
 カタログの網羅テスト（`frontend/src/app/game-integration/game-catalog.test.ts`）は `src/games/` の全ゲームが一覧にあることを確かめる。掲載より下の層では、このゲームを外す一時的な除外をそのテストに置き、掲載の層で消す（前例は `git log --all -S gamesNotInCatalogYet`）。作業ブランチには置かない。
 
