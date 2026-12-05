@@ -39,10 +39,6 @@ import {
   ShuttleParkingReader,
 } from "@/games/shuttle-parking/problem/generation/readers";
 import {
-  AnalysisGame,
-  iterateBits,
-} from "@/games/shuttle-parking/puzzle/state-game";
-import {
   generateShuttleParkingCandidateResult,
   listShuttleParkingGenerationMismatches,
   SHUTTLE_PARKING_LOT_SIZES,
@@ -62,6 +58,10 @@ import {
   type ShuttleParkingProblemPool,
 } from "@/games/shuttle-parking/problem/problem-pool";
 import { countShuttleParkingStates } from "@/games/shuttle-parking/puzzle/clearability";
+import {
+  AnalysisGame,
+  iterateBits,
+} from "@/games/shuttle-parking/puzzle/state-game";
 
 function formatUsage(): string {
   return `Usage: bun run generate:shuttle-parking-pool -- [options]
