@@ -15,7 +15,7 @@ import {
 import type { TakuzuHowToPlayFigureBoard } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 
-/** 最後に押したマスと、押して通らなかったか（最初からあるタイルを押したか）。 */
+/** 最後に押したマスと、押して通らなかったか（最初からある数字を押したか）。 */
 export type TakuzuExampleTap = { figureIndex: number; rejected: boolean };
 
 export type TakuzuTouchableExample = {
@@ -40,7 +40,7 @@ function differsFromInitial(
 }
 
 /**
- * 触れる例の状態。本番の盤面と同じく、押したマスを巡回させ、最初からあるタイルは揺らして変えない。
+ * 触れる例の状態。本番の盤面と同じく、押したマスを巡回させ、最初からある数字は揺らして変えない。
  * 揺れと音は本番と同じ関数で鳴らすので、動きを減らす設定では本番と同じく揺らさず、通らない音も鳴らさない。
  * 例は解き終える盤面ではないので、クリア音は鳴らさない。
  * 押すたびに、最初の姿から変わったかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。

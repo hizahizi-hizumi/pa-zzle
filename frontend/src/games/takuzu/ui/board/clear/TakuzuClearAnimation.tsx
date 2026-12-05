@@ -8,10 +8,10 @@ type TakuzuClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 波の中の順番を持つタイル。盤面のマスのタイルが `data-clear-wave-step` に「行 + 列」を置く。 */
+/** 波の中の順番を持つ数字。盤面のマスの数字が `data-clear-wave-step` に行の番号を置く。 */
 const waveCellSelector = "[data-clear-wave-step]";
 
-export const CLEAR_WAVE_STAGGER_MS = 35;
+export const CLEAR_WAVE_STAGGER_MS = 70;
 const CLEAR_WAVE_DURATION_MS = 380;
 const CLEAR_WAVE_PEAK_OFFSET = 0.4;
 export const CLEAR_WAVE_PEAK_MS =
@@ -19,16 +19,19 @@ export const CLEAR_WAVE_PEAK_MS =
 const CLEAR_HOLD_MS = 240;
 
 const clearWaveKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.15)", offset: CLEAR_WAVE_PEAK_OFFSET },
-  { transform: "scale(1)" },
+  { filter: "brightness(1) drop-shadow(0 0 0 rgb(124 242 160 / 0))" },
+  {
+    filter: "brightness(2.4) drop-shadow(0 0 6px rgb(124 242 160 / 0.9))",
+    offset: CLEAR_WAVE_PEAK_OFFSET,
+  },
+  { filter: "brightness(1) drop-shadow(0 0 0 rgb(124 242 160 / 0))" },
 ];
 
 function getWaveStep(element: HTMLElement): number {
   return Number(element.dataset.clearWaveStep ?? 0);
 }
 
-/** 揃った盤面のタイルを、左上から右下へ斜めの波で小さく膨らませてから結果へ進める。 */
+/** 数字を上の行から1行ずつ明るく光らせてから結果へ進める。 */
 export function TakuzuClearAnimation({
   active,
   onComplete,
