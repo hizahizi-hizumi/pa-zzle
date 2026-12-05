@@ -241,11 +241,8 @@
   font-weight: 450;
 }
 
+/* 印は1行目の頭に置き、列の幅を全部文字に使う。3列の狭い列では、印を横に並べると文字が細切れに折り返す。 */
 .result-screen .result-metrics dd.result-metric-best {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
   color: var(--result-award);
   font-size: 11px;
   font-weight: 700;
@@ -253,26 +250,29 @@
 }
 
 .result-screen .result-metric-best svg {
+  display: inline-block;
   width: 13px;
   height: 13px;
-  flex: none;
+  margin-right: 3px;
+  vertical-align: -2px;
 }
 
 .result-screen .result-metrics dd.result-metric-best-gap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
   color: var(--muted-foreground);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
-/* 狭い列では「このレベルの自己ベスト比」と値の間で折り返し、列の外へはみ出さない。 */
+/*
+ * 言葉と値をそれぞれ1つの塊にし、入らなければ塊の間で折り返す。塊の中は決めた所（言葉の区切り・値の空白）で折り返し、
+ * 3列の狭い列でもそれで入らなければ、どこででも折り返して列の外へはみ出さない。
+ */
 .result-screen .result-best-prefix,
 .result-screen .result-best-value {
-  white-space: nowrap;
+  display: inline-block;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 自己ベストより良い差だけ達成の色にし、同じ・悪い差は補助情報の色のままにする。 */
@@ -282,9 +282,11 @@
 }
 
 .result-screen .result-metric-best-gap svg {
+  display: inline-block;
   width: 12px;
   height: 12px;
-  flex: none;
+  margin-right: 3px;
+  vertical-align: -2px;
 }
 
 .result-grade-best {
