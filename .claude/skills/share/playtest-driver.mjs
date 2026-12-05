@@ -38,8 +38,10 @@
 //   trace <番号> frames=<フレーム数> dx=<最初からの横のずれの最大> dy=<縦> dw=<幅の変化の最大> dh=<高さ>、
 //   frames は1枚1行で frame <番号> <画像のパス> +<操作の後のミリ秒>ms）。quit は quit とだけ返す
 // ブラウザエラー: pageerror と console.error を <画像の出力先>/browser-errors.log に追記する。
+// Playwright: リポジトリの scripts/playwright-load.cjs で読み込むので、NODE_PATH は要らない。見つからなければ serve は
+//   探した場所と指定に使える環境変数を出し、終了コード 2 で終わる。
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -54,21 +56,14 @@ const DEFAULT_ZOOM = 4;
 const MAX_ZOOM = 8;
 const MAX_RECTS = 20;
 
-// playwright はリポジトリの依存に無く、環境の全体インストール（NODE_PATH や /opt/node*/lib/node_modules）から読む。
-function loadPlaywright() {
-  const globalModuleDirectories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const base of [import.meta.url, ...globalModuleDirectories.map((directory) => path.join(directory, "_"))]) {
-    try {
-      return createRequire(base)("playwright");
-    } catch {}
+function loadPlaywrightOrExit() {
+  const { loadPlaywright } = createRequire(import.meta.url)("../../../scripts/playwright-load.cjs");
+  try {
+    return loadPlaywright();
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exit(2);
   }
-  console.error("ERROR: playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する");
-  process.exit(2);
 }
 
 function contextOptionsFor(device, devices) {
@@ -101,7 +96,7 @@ async function serve(args) {
     },
   });
   requireOptions(values, ["url", "device", "out", "port"]);
-  const { chromium, devices } = loadPlaywright();
+  const { chromium, devices } = loadPlaywrightOrExit();
   const baseUrl = values.url.replace(/\/$/, "");
   const isTouch = values.device === "iphone";
   mkdirSync(values.out, { recursive: true });

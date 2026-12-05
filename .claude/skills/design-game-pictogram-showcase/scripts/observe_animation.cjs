@@ -32,7 +32,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { loadPlaywright } = require('./playwright_resolve.cjs');
+const { loadPlaywright } = require('../../../../scripts/playwright-load.cjs');
 
 const USAGE = `usage: node observe_animation.cjs --manifest <manifest.json> [options]
   --only id,id               observe only these candidates

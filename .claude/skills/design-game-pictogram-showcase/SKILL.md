@@ -102,7 +102,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <ht
 2. `frontend/src/games/<game>/assets/pictogram-showcase.svg` に置く。
 3. `frontend/src/app/game-integration/<game>/<game>-catalog-entry.tsx` で `?raw` import し、`pictogramShowcaseSvg` に渡す。
 4. `bun run --cwd frontend check` / `typecheck` / `test` を通す。
-5. `bun run --cwd frontend dev` をバックグラウンドで起動し、実アプリのホームで、ヒーロー・一覧の選択中・ライト/ダーク・動きを減らす設定と、選んだ瞬間に形が変わらず（変わるのは色だけ）静止状態から動き始めること（タイトルを閉じた直後も含む）を確かめる（Playwright のスクリプトは `/tmp/pictogram-showcase-<game>/` に置き、`scripts/playwright_resolve.cjs` で読み込む）。
+5. `bun run --cwd frontend dev` をバックグラウンドで起動し、実アプリのホームで、ヒーロー・一覧の選択中・ライト/ダーク・動きを減らす設定と、選んだ瞬間に形が変わらず（変わるのは色だけ）静止状態から動き始めること（タイトルを閉じた直後も含む）を確かめる（このための Node スクリプトは `/tmp/pictogram-showcase-<game>/` に置き、`references/self-review.md` の 1.2 節のとおり `${CLAUDE_PROJECT_DIR}/scripts/playwright-load.cjs` で Playwright を読み込む）。
 
 ## 出力先
 
@@ -121,6 +121,7 @@ Skill 配下には特定ゲームの生成物を置かない。
 - `references/self-review.md` — 観察方法、必須チェックリスト、`self-review.json`
 - `.claude/agents/showcase-pictogram-reviewer.md` — 人間へ見せる前のレビュー役
 - `scripts/` — 検査（`check_animation.py`、`check_self_review.py`）、観察（`observe_animation.cjs`、`capture_frames.cjs`）、ギャラリー（`make_review_gallery.py`、`check_gallery.cjs`）、色の実値（`resolve_color.py`）。オプションは各スクリプトの `--help`
+- `${CLAUDE_PROJECT_DIR}/scripts/playwright-load.cjs` — Playwright の読み込み。`scripts/` の `.cjs` が使い、一時ディレクトリに書く Node スクリプト（4 の自己チェックと 7 の 5）でも Playwright を読み込むときに使う。使い方と探す場所は冒頭
 - `DESIGN.md` の「コンポーネント」の「ゲームを表す表現」「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`（ホーム）、`docs/adr/ADR-0016-selected-pictogram-color-motion.md`
 
 ## 制約
