@@ -100,7 +100,7 @@ pa-zzleの重要な意思決定を MADR v3 ベースの ADR として作成す�
 - `docs/adr/README.md` — ADR 運用方針と status 定義
 - `docs/adr/index.csv` — ADR 一覧
 - `docs/adr/ADR-*.md` — 既存判断確認対象
-- `scripts/next-number.sh` — 採番時に実行するスクリプト
+- `scripts/next-number.sh` — 採番時に実行するスクリプト。引数で数える `docs/adr` を渡せる（無ければ動かしたディレクトリの `docs/adr`）
 - `AGENTS.md` — 文書の位置付けと開発運用
 
 ## 制約

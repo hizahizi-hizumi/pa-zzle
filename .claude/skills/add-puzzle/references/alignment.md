@@ -9,7 +9,7 @@
 
 ## 見せるページ
 
-`assets/alignment-sample.html`（ノノグラムの見本）の構成で作り、Artifact にする。見た目と書き方は SKILL.md の「人間への知らせ方」。
+`assets/alignment-sample.html`（ノノグラムの見本）の構成で作り、Artifact にする。見た目と書き方は `.claude/skills/share/puzzle/human-notice.md` を読んでそれに従う。
 
 1. 頭: パズル名と、こう理解していること。返し方を最初の画面に置く: 合っていれば「OK」だけでよい。違えば、この会話に一言とスクショで。
 2. 触ってみる: 小さな盤面で、ルールとクリアを実際に触れる見本。描画・操作・ブラウザエラーを確かめてから出す。

@@ -28,6 +28,8 @@ showcase ピクトグラムの目的を理解したうえで、候補を初め�
   - manifest のパス。候補 SVG は `candidates[].file` から辿る
   - コマ撮り画像のディレクトリ（`scripts/capture_frames.cjs` の出力 `<id>-<theme>.png`。177px のヒーローを一定間隔で止めたコマと、46px の静止状態）
   - 観察スクリプトの報告（`observe-report.json`）。177px の開始・終点・静止状態と、138px のフィルムストリップのスクリーンショットが同じディレクトリにある
+  - Skill の場所（任意）: `.claude/` からの相対パスで書いた参照を読む場所。渡されなければリポジトリのルートから読む
+  - 対象のゲームの worktree（任意）: 作業ブランチにしか無いゲームを見るときに渡される。`frontend/`・`docs/` と `DESIGN.md` の参照はここから読む。渡されなければリポジトリのルートから読む
 - 出力: 候補ごとの判定と理由、セット全体の所見（出力形式を参照）
 
 ## 参照する正本
@@ -40,7 +42,7 @@ showcase ピクトグラムの目的を理解したうえで、候補を初め�
 - `DESIGN.md` の「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`
 - 対象パズルの仕様（`docs/プロダクト/パズル/` から辿る）、プレイ画面（`frontend/src/games/<game>/ui/`。ゲーム固有色の有無と値を確かめる）、白黒版 `frontend/src/games/<game>/assets/pictogram.svg`
 
-`references/` と `scripts/` で始まる参照は、`.claude/skills/design-game-pictogram-showcase/` を基準に解決する。
+`references/` と `scripts/` で始まる参照は、`.claude/skills/design-game-pictogram-showcase/`（Skill の場所が渡されたときはその下）を基準に解決する。
 
 ## 見方
 
