@@ -36,4 +36,4 @@ allowed-tools: Read, Bash(git branch --show-current), Bash(git status *), Bash(g
 
 7. base が `main` なら、`gh api repos/{owner}/{repo}/pulls/<番号> --method GET --jq .mergeable` で競合を確かめる。`null` は GitHub が計算中なので、`sleep 5` を挟んで5回まで取り直し、5回とも `null` ならそのことを報告に書く。`false`（競合している）なら `AGENTS.md` の「Git運用」を読んで従う。rebase するときは `git fetch origin main` の後に `git rebase origin/main` を実行して競合を解き、`git push --force-with-lease` で push する。解けなければ `git rebase --abort` で戻し、競合したファイルを伝える
 8. `AGENTS.md` の「検証」に従い、push したブランチのプレビューのチェックが終わるのを待つ
-9. PR の URL・base・head、7 の結果、2 で控えたこと、`AGENTS.md` の「検証」が決めるプレビューの行を伝える。途中で git か gh が失敗したら、そこで止めて起きたことを伝える。push は取り消さない
+9. PR の base・head、7 の結果、2 で控えたこと、`AGENTS.md` の「作業報告」が決める確認先の行を伝える。途中で git か gh が失敗したら、そこで止めて起きたことを伝える。push は取り消さない

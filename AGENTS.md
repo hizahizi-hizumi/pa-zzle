@@ -61,9 +61,28 @@ gh actions-lock # 全ワークフローを走査して actions.lock を更新
   - Branch Preview URL は、リモートへ push したブランチの最新コミットのチェック `Workers Builds: pa-zzle` の結果に Preview Alias URL として出ているものをそのまま使う。PR が無くても出る。
   - リモートへ push した後は、そのチェックが終わるまで PO に返信しない。
     - チェックの状態は、確かめるたびにコミットのチェック一覧（`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`）から引き直す。完了すると別の ID のチェックに置き換わる。
-  - push した後は、PO への返信ごとに、末尾へそのセッションで push したブランチごとに1行ずつ `Preview <ブランチ名>: <URL>` を書く。
-    - PR があるブランチは、ブランチ名の代わりに `#<PR番号>` を書く。
-  - チェックが成功以外で終わったときは、URLの代わりにチェックの状態と原因を書く。
+
+## 作業報告
+
+- PR の作成・変更または push の後は、PO への返信ごとに、末尾へそのセッションで作成・変更した PR と push したブランチの確認先を次の例の形で書く。
+  - Preview を取得できないときは、状態と原因を書く。
+  - 1件の場合:
+
+    ```md
+    [#123 設定画面を改善する](PR_URL) ｜ [Preview](PREVIEW_URL)
+    ```
+
+  - 複数件の場合:
+
+    ```md
+    [#123 設定画面を改善する](PR_URL_1) ｜ [Preview](PREVIEW_URL_1)
+
+    [#124 問題選択画面を改善する](PR_URL_2) ｜ [Preview](PREVIEW_URL_2)
+
+    [#125 操作時の表示を修正する](PR_URL_3) ｜ Preview（ビルド失敗: 型検査エラー）
+
+    fix/other-change ｜ [Preview](PREVIEW_URL_4)
+    ```
 
 ## 文書
 
