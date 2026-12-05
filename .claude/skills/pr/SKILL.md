@@ -27,9 +27,9 @@ allowed-tools: Read, Glob, Bash(bash */.claude/skills/share/validate-input.sh *)
    bash ${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh <baseBranch>
    ```
 
-2. `isCreateBranch=true`（今のブランチが baseBranch と同じ）なら止まる。ブランチを作ってPRにするなら `commit-pr` を使うよう報告する。
+2. `isCreateBranch=true`（今のブランチが baseBranch と同じ）なら止まる。ブランチを作ってPRにするなら `smart-pr` を使うよう報告する。
 3. `git log <baseRef>..HEAD --oneline` にコミット差分があることを確かめる。無ければ止まる。
-4. `git status --porcelain` に未コミット差分がある場合、それらはPRに含まれないことを明示する。含める必要があるなら `commit-pr` を使う。
+4. `git status --porcelain` に未コミット差分がある場合、それらはPRに含まれないことを明示する。含める必要があるなら `smart-pr` を使う。
 
 ### 2. ルールとテンプレート
 
