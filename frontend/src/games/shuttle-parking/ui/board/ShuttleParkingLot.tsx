@@ -159,6 +159,14 @@ const staticOutlineKeyframes = [
   { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO },
 ];
 
+/**
+ * 車の姿とマスの枠の間の隙間。10×10 以上ではマスが小さく、隙間が大きいと車の端がどの列まで掛かっているかを遠目で読み違えるので、
+ * 隙間を詰めて車の端をマスの線に寄せる。
+ */
+function getCarInset(size: number): string {
+  return size >= 10 ? "1.5px" : "3px";
+}
+
 /** 進路を塞がれた車が前へ出ようとして、塞いでいる車にぶつかって戻る動き。 */
 const BLOCKED_BUMP_CELLS = 0.3;
 
@@ -289,7 +297,7 @@ export function ShuttleParkingLot({
         style={{
           inset: band,
           backgroundImage:
-            "linear-gradient(to right, rgb(0 0 0 / 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgb(0 0 0 / 0.1) 1px, transparent 1px)",
+            "linear-gradient(to right, rgb(0 0 0 / 0.2) 1px, transparent 1px), linear-gradient(to bottom, rgb(0 0 0 / 0.2) 1px, transparent 1px)",
           backgroundSize: `${100 / lot.size}% ${100 / lot.size}%`,
         }}
       />
@@ -309,8 +317,8 @@ export function ShuttleParkingLot({
             data-car-id={carId}
             aria-label={`${describeCar(car, front)}${carId === trapCarId ? "、罠になった車" : ""}`}
             disabled={interactionDisabled}
-            className="absolute flex cursor-pointer items-center justify-center rounded-[0.5rem] p-[3px] outline-2 outline-transparent outline-offset-[-1px] focus-visible:outline-ring disabled:cursor-default"
-            style={getCarBox(car, lot.size)}
+            className="absolute flex cursor-pointer items-center justify-center rounded-[0.5rem] outline-2 outline-transparent outline-offset-[-1px] focus-visible:outline-ring disabled:cursor-default"
+            style={{ ...getCarBox(car, lot.size), padding: getCarInset(lot.size) }}
             {...getTapHandlers(() => onExitCar(carId))}
           >
             <ShuttleParkingCarBody
@@ -336,10 +344,11 @@ export function ShuttleParkingLot({
         <span
           key={operation.id}
           aria-hidden="true"
-          className="shuttle-parking-exiting-car pointer-events-none absolute p-[3px]"
+          className="shuttle-parking-exiting-car pointer-events-none absolute"
           style={
             {
               ...getCarBox(exitingCar, lot.size),
+              padding: getCarInset(lot.size),
               "--exit-x": getExitTranslation(lot, exitingCar, operation.side).x,
               "--exit-y": getExitTranslation(lot, exitingCar, operation.side).y,
               "--exit-ms": `${SHUTTLE_PARKING_EXIT_MS}ms`,
