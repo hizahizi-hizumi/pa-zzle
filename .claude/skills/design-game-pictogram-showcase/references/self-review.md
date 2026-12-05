@@ -21,34 +21,26 @@ node .claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs
   --filmstrip --webkit [--overlap '<動く対象のセレクタ>|<他の対象のセレクタ>' ...]
 ```
 
-スクリプトは Playwright をリポジトリ直下の `scripts/playwright-load.cjs` で読み込む（探す場所はそのファイルの冒頭）ので、`NODE_PATH` は要らない。
-見つからなければ、エラーに出る探した場所を見て `PLAYWRIGHT_NODE_PATH=<playwright を含む node_modules>` を付ける。
-全オプションは `--help`。
+各候補を単独のページにヒーロー 177px / 138px（再生）と一覧 46px で描画し、次を測る。
+`observe-report.json` とスクリーンショットを `--out` に書き、違反を `FAIL`（終了コード 1）、人間の判断が要るものを `WARN`、目安との比較を `NOTE` として、条件とともに出す。
 
-各候補を単独のページにヒーロー 177px / 138px（再生）と一覧 46px で描画し、次を報告する。
-`observe-report.json` と、開始・終点・静止状態のスクリーンショットを `--out` に書く（ダーク側は `-dark-` 付きの名前）。
-違反があれば `FAIL` と終了コード 1、人間の判断が要るものは `WARN`、目安との比較は `NOTE`。
-manifest の `playback` が `cut` / `rest-cut` / `seam` でない候補と、`infinite` でない animation は `FAIL` にする。
-テーマの色は `frontend/styles/globals.css` の `:root` / `.dark` から読み、アプリのトークン（`--background` 等）もアプリと同じくページに定義する。
-ダークはアプリと同じく `<html class="dark">` で描く。
-
-| 項目 | テーマ | 内容 |
+| 項目 | テーマ | 出すもの |
 |---|---|---|
-| 静止状態との一致 | ライト/ダーク | 再生属性なしの姿（静止状態）と、各 animation を 1 周目の 100% 直前へ移した姿を、全要素の computed style（transform、opacity、fill、stroke、d など）で比べる。`seam` と `rest-cut` は 0%（各 animation の遅延の終わり）も比べる。祖先を含めて見えない要素（opacity 0、`display: none` 等）は両方で見えなければ比べない |
-| 動きを減らす設定 | ライト/ダーク | `reducedMotion: 'reduce'` でアニメーションが 0 件、姿が静止状態と一致するか |
-| `cut` の止まりと間 | ライト | 1 周目（遅延の後）を時刻を止めて測った止まり（`hold`）と開始の間（`start beat`）、1 周の静止割合（`still ratio`、周期は `animation-duration`）。0% が静止状態と同じなら `FAIL` |
-| `rest-cut` の止まりと切り替え | ライト | 1 周目を時刻を止めて測った、開始の間（`start beat`）、見せ場の後の止まり（`payoff hold`）、静止状態への切り替えにかかる時間（`switch`。止まりの最後の姿から静止状態の最初の 1ms まで）、周の終わりの静止状態（`closing rest`）、止まった姿から静止状態へ切り替わる回数（`switches`。動きの途中で静止状態と同じ姿を通るのは数えない）。切り替えのまわりは 1ms 刻みで測るので、1ms までの差は許す。周期と遅延が animation で揃っていない、`closing rest` が 600ms 未満、`switch` が 1 フレーム（約 16.7ms）を超える、`switches` が 1 でないなら `FAIL`。`payoff hold` が 1.5〜2.5 秒の外なら `WARN` |
-| 実フレーム | ライト | SVG を挿入した瞬間から requestAnimationFrame で毎フレームの姿を記録する（`cut` と `rest-cut` は `--cycles`（既定 3.3）周ぶん）。遅延中の要素が、開始の姿（0%）と違うのに静止状態を見せていれば `FAIL`（`backwards` / `both` の付け忘れ）。`cut` で開始の姿が静止状態と違うのに最初のフレームが静止状態なら `FAIL` |
-| `cut` の切り替え | ライト | 周の境界（基準 animation の `currentIteration` が増えたフレーム。遅延があってもずれない）ごとに、直前フレームが静止状態（S）、直後が 0% の姿（P0）か、その間に途中のフレームが何枚あるかを報告する。直前が S でない、途中のフレームがあるなら `FAIL`。直後が P0 でなければ開始の間が無いと `NOTE` |
-| `rest-cut` の実フレーム | ライト | 見せ場の後の止まりの姿（H）から静止状態（S）へ入るフレームを切り替えとして、途中のフレームの枚数と止まりの長さを報告する。途中のフレームが 1 枚なら、1 フレーム以内に並べた 2 つの keyframe の間にフレームが描かれたものとして `NOTE`。周の終わりの静止状態へ H から直接（途中のフレーム 1 枚まで）入っていない、周の境界の直前が S でないなら `FAIL` |
-| アプリの再生の入口 | ライト | `cut` と `rest-cut` で、アプリと同じく keyframe の値から求めた周の終わりの静止区間の頭と、選んだときの再生の入口、見た目の静止区間の頭を出す。入口が見た目から求めた入口より 10ms を超えて遅ければ `WARN`（見えない要素の keyframe の値が静止区間で変わっている）。`cut` で入口が周の終わりになり、選んだ瞬間に開始の姿を見せるなら `FAIL` |
-| viewBox | ライト | 1 周を 20ms ごとに止め、見えている図形（線幅込み、切り抜きの外側は数えない）と viewBox の端の最小余白（`min viewBox margin`）。負ならはみ出しで `FAIL` |
-| 速度の連続性 | ライト | 動く図形ごとに外接矩形の四隅と中心の画面座標（`getScreenCTM`、CSS の transform を含む）を 2ms ごとに時刻を止めて読み、隣り合う速度の差をその図形のピーク速度で割った値（`worst jump`）を出す。`--smooth-threshold`（既定 0.15）を超えた図形を `WARN` にする。`<text>` は外接矩形が描画の大きさに応じて画素単位で変わるため、最初に見えた外接矩形を transform で動かした位置で測る（字の大きさ自体の変化は測らない）。`cut` は 1 周（切り替えは除く）、`seam` は継ぎ目をまたいで、`rest-cut` は周の途中の切り替えを除き、周の境界をまたいで走査する |
-| 重なり（任意） | ライト | `--overlap 'A|B'`（全候補）か manifest の候補の `overlap`（その候補だけ）があるとき、1 周を 20ms ごとに止め、A と B の見えている図形の外接矩形（線幅の届く範囲まで広げる）が交わる範囲を 1px 格子で図形の内側判定（塗りが `none` でなければ `isPointInFill`、線が `none` でなければ computed の線幅と transform の拡縮を反映した `isPointInStroke`。`<text>` は外接矩形で近似し `NOTE` を出す）し、重なりの面積（viewBox 単位²）の最大と時刻を出す。0.25 以上なら `WARN` とその時刻のスクリーンショット（`<id>-overlap-<n>.png`）。`--clearance 'A|B[|最小]'`（manifest の候補の `clearance` も同じ）では A と B の外縁（線幅込み）の最小余白（viewBox 単位、交差なら負）を 1 周の走査と静止状態で出し、最小（既定 0.5）未満なら `WARN` とスクリーンショット（`<id>-clearance-<n>.png`） |
-| 大きさと位置 | ライト | 静止状態の見えている図形の外接矩形（線幅込み、viewBox 単位）と中心・下端。`base_pictogram` との中心のずれと大きさの比、他ゲームの `pictogram.svg` の中央値との大きさの比と中心・下端の中央値を出す（判定はしない。読み方は `references/motion.md` の 5 節） |
-| インク量 | ライト | 一覧 46px の静止状態の塗りと線の被覆率（`ink coverage`）。白黒版との比、他ゲームの白黒版の中央値との比と範囲。範囲を外れたら `NOTE` |
-| フィルムストリップ（任意） | ライト | `--filmstrip` を付けたとき、SVG を挿入した瞬間からヒーロー 138px を実時間で連続して撮り（間隔は `--filmstrip-interval`、既定 100ms）、アニメーションの時刻を添えて 1 枚に並べる（`<id>-filmstrip.png`）。1 周と周の境界の後まで撮る |
-| WebKit（任意） | ライト/ダーク | `--webkit` を付けたとき、WebKit を起動できれば静止状態と終点のスクリーンショット（`<id>-webkit-*.png`）、終点と静止状態の computed style の差（あれば `WARN`）、`pageerror`（`FAIL`）。起動できなければ `NOTE: WebKit was not checked` |
+| 静止状態との一致 | ライト/ダーク | 1 周目の 100% 直前（`seam` と `rest-cut` は 0% も）と静止状態の、全要素の computed style の差 |
+| 動きを減らす設定 | ライト/ダーク | アニメーションの数と、静止状態との差 |
+| `cut` の止まりと間 | ライト | 時刻を止めて測った `hold`・`start beat`・`still ratio` |
+| `rest-cut` の止まりと切り替え | ライト | 時刻を止めて測った `start beat`・`payoff hold`・`switch`・`closing rest`・`switches` |
+| 実フレーム | ライト | SVG を挿入した瞬間からの毎フレームの姿による、遅延中のちらつきと `cut` の最初のフレーム |
+| `cut` の切り替え | ライト | 周の境界ごとの直前・直後のフレームと、間の途中のフレームの枚数 |
+| `rest-cut` の実フレーム | ライト | 見せ場の後の止まりから静止状態へ入るフレームと、間の途中のフレームの枚数 |
+| アプリの再生の入口 | ライト | `cut` と `rest-cut` で、keyframe の値から求めた入口と、見た目の静止区間の頭 |
+| viewBox | ライト | 1 周で見えている図形と viewBox の端の最小余白（`min viewBox margin`） |
+| 速度の連続性 | ライト | 動く図形ごとの速度の急変（`worst jump`）。`<text>` の字の大きさの変化は測らない |
+| 重なりと余白（任意） | ライト | `--overlap` / `--clearance` か manifest の候補の `overlap` / `clearance` の組ごとの、重なりの面積の最大か外縁の最小余白と、その時刻のスクリーンショット |
+| 大きさと位置 | ライト | 静止状態の `static bounds`（読み方は `references/motion.md` の 5 節） |
+| インク量 | ライト | 一覧 46px の静止状態の `ink coverage`（読み方は `references/motion.md` の 5 節） |
+| フィルムストリップ（任意） | ライト | `--filmstrip` で、138px のヒーローを実時間で撮って並べた `<id>-filmstrip.png` |
+| WebKit（任意） | ライト/ダーク | `--webkit` で、静止状態と終点のスクリーンショット、両者の差、`pageerror` |
 | エラー | 全ページ | `pageerror` / `console.error` |
 
 `--pixels` を付けると、終点（100% 直前）と静止状態のスクリーンショットの画素差もテーマごとに出す。
@@ -60,12 +52,9 @@ manifest の `playback` が `cut` / `rest-cut` / `seam` でない候補と、`in
 報告の読み方:
 
 - 実フレームの `hold` / `start beat` は、時刻を止めて測った値より最大 2 フレーム（約 33ms）短く出る
-  - 境界の直後のフレームは境界から 0〜1 フレーム遅れて描かれ、間の最後のフレームも次の変化の手前のフレームになるため
-  - 例: 開始の間 300ms が実フレームでは 283ms
   - 目安との比較は時刻を止めて測った値で行う
-- 速度の急変の `WARN` は、同じ時刻（±4ms）に急変した図形をまとめて 1 行で出す（`speed jump at <時刻>: <n> shapes at once, worst ...`）
-  - 複数の図形が同時に急変していれば、1 つの区間の継ぎ目がそれらを一緒に動かしている（同じ原因）ことが多い
-  - 時刻ごとに 1 つの原因として判断する
+- 速度の急変の `WARN` は時刻ごとに 1 つの原因として判断する
+  - 複数の図形が同時に急変していれば、1 つの区間の継ぎ目がそれらを一緒に動かしていることが多い
 - 速度の急変は、衝突（落ちた物が止まる）、出現・消失、意図して速度を上げて始まる動きでも出る
   - 報告の時刻をギャラリーの時刻スライダーで止め、意図した不連続か区間の継ぎ目のかくつきかを判断し、`notes` に書く
   - 区間ごとのイージングで書いた滑らかな動きは 0.05 未満（多くは 0.02〜0.04）に収まる
@@ -79,30 +68,15 @@ manifest の `playback` が `cut` / `rest-cut` / `seam` でない候補と、`in
   - 全要素が時間差で動くなど、動く側と相手側が同じ集合なら、同じセレクタを両側に書く（`'.pz-<game>-tile|.pz-<game>-tile'`）
   - セレクタに当たる要素どうしを調べ、同じ要素の中の図形どうし（駒の枠とその数字など）と入れ子の要素どうしは調べない
   - 接触を意図した組（手渡し、着地）も出るため、スクリーンショットで判断する
-- 候補ごとに動く対象が違うなら、組を manifest の候補の `overlap` / `clearance`（`references/review.md` の 1 節）に書く
-  - `--overlap` / `--clearance` は全候補に効く
-- `ink coverage` の `NOTE` は判定ではない
-  - 比較列で重さが突出していないかを見る合図にする（`references/motion.md` の 5 節）
 - `NOTE: WebKit was not checked` が出たら、Safari での表示を確かめていないことを `self-review.json` の `notes` と人間への報告に書く
   - `references/motion.md` の 7 節の書き方のうち、`check_animation.py` は色の記法を `WARN`、入れ子の CSS を `FAIL` にする
     - `d` のアニメーションと相対色は検査しないので目で確かめる
 
 ### 1.2 ギャラリーで狙いと見た目を見る
 
-`scripts/make_review_gallery.py --audience self` で作ったギャラリーを実ブラウザで開く。
-ギャラリーは候補ごとに隔離した iframe の中で次を並べる。
-
-- ヒーロー 177px / 138px: 祖先に `data-pictogram-motion="play"` を付けて再生
-- 一覧選択中 56px / 46px: 属性なしで静止
-- 一覧選択中サイズで他ゲームの白黒ピクトグラムと並べた比較列
-- 上記をライト/ダーク両方で表示（`--game-pictogram-strong` / `--game-pictogram-soft` と背景はアプリの値、ダーク側は祖先に `.dark` クラスを付ける）
-
-同じ SVG が 1 文書に複数インライン展開されるため、同時 2 表示の干渉もこの状態で確認できる。
-
-実ブラウザは次の手段で開く。
+`scripts/make_review_gallery.py --audience self` で作ったギャラリー（並ぶものは `references/review.md` の 2 節）を実ブラウザで開く。
 
 - Claude Code 環境: まず `scripts/check_gallery.cjs` でギャラリーを開き、崩れを機械的に確かめる
-  - `pageerror` / `console.error`、横方向のはみ出し、`<img>` の読み込み失敗（人間用）、時間とともに変化しないヒーロー（人間用で、数フレームを撮って比べ、`--motion-window`（既定 7000ms）の間に変化しなければ動いていない）、iframe の高さと中身のずれ（セルフレビュー用）を `FAIL` にし、全体のスクリーンショットを撮る
 
   ```sh
   node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs /tmp/pictogram-showcase-<game>/self-review.html
@@ -110,7 +84,7 @@ manifest の `playback` が `cut` / `rest-cut` / `seam` でない候補と、`in
   ```
 
   - 時刻を止めて拡大する・特定のフレームを撮るなど、それ以外の操作は一時ディレクトリに Node スクリプト（例: `/tmp/pictogram-showcase-<game>/zoom.cjs`）を書き、`node /tmp/pictogram-showcase-<game>/zoom.cjs` で実行する
-    - Playwright は `require('<リポジトリの絶対パス>/scripts/playwright-load.cjs').loadPlaywright()` で読み込む（`NODE_PATH` は要らない）
+    - Playwright は `require('<リポジトリの絶対パス>/scripts/playwright-load.cjs').loadPlaywright()` で読み込む
     - `page.on('pageerror')` / `page.on('console')` を記録し、動きを減らす設定は `page.emulateMedia({ reducedMotion: 'reduce' })` で再現する
   - ギャラリーの `srcdoc` iframe の中では、`frame.evaluate()` に渡した Promise（requestAnimationFrame の待機など）が解決しないことがある
     - iframe 内で待つ処理は、親ページの `page.evaluate()` から `iframe.contentDocument` / `contentWindow` を操作して書くか、候補を単独ページに描画する（`observe_animation.cjs` と同じ方法）
@@ -143,14 +117,9 @@ manifest の `playback` が `cut` / `rest-cut` / `seam` でない候補と、`in
 
 再生途中で止まる場面（動きを減らす設定への切り替え、ゲームの切り替え、再生属性の付け外し）で静止状態へ切り替わる跳びは、受け口の契約の対象外とし、不合格の理由にしない。
 
-狙いの確認は A → B → C → D の順に行う。
-C が弱い候補に C 専用の演出を足して直さない。
-A/B の作り方を直して再レビューするか `reject` にする。
-
 ## 2. 必須チェックリスト
 
 候補ごとに、共通の項目と、manifest の `playback` に応じた継ぎ目の項目をすべて確認する。
-他の形式の項目は書かない（`check_self_review.py` が未知の項目として `FAIL` にする）。
 
 ### 観察
 
@@ -229,8 +198,6 @@ A/B の作り方を直して再レビューするか `reject` にする。
 - `no_unexpected_console_error`: 意図しない `console.error` がない
 - `no_obvious_unfinished_artifact`: 人へ見せるには明らかに未完成な箇所が残っていない
 
-`pass` にできるのは、その候補の形式で必要な全項目が `true` の候補だけとする。
-
 ## 3. self-review.json
 
 ```json
@@ -276,8 +243,7 @@ A/B の作り方を直して再レビューするか `reject` にする。
 
 - `pass`: 全チェックを満たし、人間レビューへ提示できる
 - `reject`: 修正せず候補から落とす
-  - 満たせなかった項目（1 つ以上）を `false` のまま残し、`notes` に理由を書く
-  - `check_self_review.py` は、`false` が 1 つも無い、または `notes` が空の `reject` を `FAIL` にする
+  - 満たせなかった項目を `false` のまま残し、`notes` に理由を書く
 
 修正中の候補を `pass` にしない。
 修正後は古い記録を流用せず、観察からやり直して記録を更新する。
@@ -290,5 +256,4 @@ python3 .claude/skills/design-game-pictogram-showcase/scripts/check_self_review.
   --self-review path/to/self-review.json
 ```
 
-この検査が PASS するまで人間用ギャラリーを生成しない。
-人間用ギャラリーは `--self-review` を渡して生成し、`pass` 候補だけを掲載する。
+人間用ギャラリーは `--self-review` を渡して生成し、`make_review_gallery.py` はこの検査を通った `pass` の候補だけを載せる。

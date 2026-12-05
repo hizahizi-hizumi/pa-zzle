@@ -35,7 +35,7 @@ model: opus
 - `.claude/rules/views.md`, `pages.md`
 - `.claude/rules/vitest.md`
 - `AGENTS.md` の「検証」節（再発防止だけを理由に特定の不具合向けテストを足さない）
-- `APP.md`・`GAME.md` — 原則必須の責務を省略している場合に、その省略が説明できるかを確かめるときだけ使う
+- `APP.md`・`GAME.md` — 標準配置の責務を省略している場合に、その省略が説明できるかを確かめるときだけ使う
 - 契約: `frontend/src/app/game-integration/game-catalog-entry.ts`（カタログエントリの各項目）と、既存ゲームが使う共通部品（`frontend/src/components/`、`frontend/src/app/game-home/GameHomeScreen/`（表示）と `frontend/src/features/zukan/`（図鑑の状態））
 - 前例: 既存ゲームの同じ責務のファイル（Glob で直近の2ゲームの `frontend/src/games/<game>/`・`frontend/src/app/game-integration/<game>/` を並べる）
 
@@ -43,9 +43,9 @@ model: opus
 
 ### 1. 標準配置と責務
 
-- `game-structure.md`「標準配置」「原則必須の責務」「条件付きの責務」「ゲーム直下」と、ファイルの位置・名前・中身が一致しているか。範囲に含まれる責務を省略しているなら、`APP.md` / `GAME.md` 上の説明が付くか
+- `game-structure.md`「標準配置」「条件付きの責務」と手本のゲームに、ファイルの位置・名前・中身が一致しているか。範囲に含まれる責務を省略しているなら、`APP.md` / `GAME.md` 上の説明が付くか
 - 既存ゲームが共通して持つファイル（`game-structure.md` に無くても、直近の2ゲームがどちらも同じ位置・名前で持つもの）と配置・命名が揃っているか。Glob で並べて確かめる
-- 対象ファイルの import・export と呼び出しをたどり、`game-structure.md`「標準配置」「ゲーム直下」に照らして、置き場所と実際の責務のずれを特定する。既存ゲームの同責務と対照し、単なるファイル名ではなく処理の所有先を確かめる
+- 対象ファイルの import・export と呼び出しをたどり、`game-structure.md`「標準配置」に照らして、置き場所と実際の責務のずれを特定する。既存ゲームの同責務と対照し、単なるファイル名ではなく処理の所有先を確かめる
 
 ### 2. 共通契約の利用
 

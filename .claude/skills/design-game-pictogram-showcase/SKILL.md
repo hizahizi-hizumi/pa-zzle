@@ -47,12 +47,10 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
   - 直す候補は直して 4 の 1〜4 と `capture_frames.cjs` のコマ撮りをやり直し、4 の 6 でもう一度レビューするときは、そのレビューを報告の「頼むこと」に書く。
     - レビューの回数は報告に書き、作業カードか前の報告にある回数から数える。
     - 直した候補が登録した候補（仮に採用した候補か、最終レビューで選ばれた候補）なら、7 で仕上げ直して登録し直す。
-  - 直さないと決めた候補は `self-review.json` を `reject` にする。
-  - 最後の回で直さずに残った blocking は 4 の 6 に従って `notes` に書き、`reject` にしない。
+  - 直さないと決めた候補と、最後の回で直さずに残った blocking は 4 の 6 に従って扱う。
   - 仮に採用した候補を `reject` にしたときは、残った修正案の無い候補から推奨を選び直して 7 で仕上げ直す。
     - 残らなければ、登録した SVG と import を外し、そのことを起動側への報告に書く。
 - 最新のレビューで直した候補の blocking が無くなるか最後の回の直しを終え、直さない候補を `reject` にし終えてから、5 のスクリプトで人間向けのギャラリーを作る。
-  - ギャラリーには `self-review.json` で `pass` の候補だけが載る。
   - `--db-doc` は付けず、artifact として公開しない。
   - 人間に見せるのは `/add-puzzle` の最終レビュー資料で、方向の選択もそこで人間が行う。
 - 最終レビューでの人間の選択を受けて起動されたら、選ばれた候補か組み合わせを 7 で仕上げ直す（掘るよう頼まれたら 6 から）。
@@ -88,7 +86,6 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 - 白黒版（`pictogram.svg`、`DESIGN.md` の濃淡2色の姿）を土台にした SVG を 1 つ作る。
   - 一覧の選択中はこの SVG の静止状態を見せ、ヒーローもこの静止状態から再生し始める。
 - 静止状態は白黒版と同じ形にし、選んだ瞬間に変わるのは色だけにする。
-  - 形が跳ぶとがたつきになる。
   - 図形の写し方と、色の変化に含めるものは `references/contract.md` の 2 節。
 - 色は濃淡 2 色とプレイ画面のゲーム固有色に限る。
   - 範囲と、ゲーム固有色の無いゲームの扱いは `references/contract.md` の 3 節。
@@ -97,7 +94,6 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 - 動きは切り替えループ（`cut`）を基本にする。
   - `rest-cut`・`seam` を使う場面は `references/exploration.md` の 3 節「再生形式を選ぶ」、各形式の定義は `references/contract.md` の 2 節。
 - 書き方の規則は `references/contract.md`。
-  - 違反は `scripts/check_animation.py` が報告する。
 
 白黒版の修正案 SVG は候補として作るが、`pictogram.svg` は変えない。
 修正案が採用されたら、白黒版の変更は `/design-game-pictogram` で行う。
@@ -107,39 +103,24 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 
 ## 動作フロー
 
-作業物は `/tmp/pictogram-showcase-<game>/` に置く。
+作業物（探索中の候補・記録・ギャラリー）は `/tmp/pictogram-showcase-<game>/` に置き、Skill 配下には特定ゲームの生成物を置かない。
 
 ### 1. 材料を抽出する
 
-パズル仕様（`docs/プロダクト/パズル/`）、プレイ画面（`frontend/src/games/<game>/ui/`）、白黒版から次を拾う。
-
-- 中心の操作（A）: 何を見て、何を考え、何をするか。
-- 解けた瞬間（B）: 何が揃い、プレイ画面でどう終わるか。
-- プレイ画面のゲーム固有色（無ければ無いこと）と、その定義元とライト/ダークの実値。
-- 白黒版が描いている状態（解く前・途中・解けた後、静止か動きの途中か）と字形。
-
-A と B の材料が欠けたまま次へ進まない。
-詳しくは `references/exploration.md` の 1 節。
+`references/exploration.md` の 1 節に従い、パズル仕様（`docs/プロダクト/パズル/`）、プレイ画面（`frontend/src/games/<game>/ui/`）、白黒版から材料を拾う。
 
 ### 2. 発散する
 
-コードを書く前に、何が起こるかが異なるアイデアカードを、刺激を変えた複数回の発散で作る。
-各カードに、A の見せ方・B の見せ場・静止状態・再生形式を書く。
-速度や量だけが違う案は別案に数えない（`references/exploration.md` の 2〜6 節）。
+コードを書く前に、何が起こるかが異なるアイデアカードを、刺激を変えた複数回の発散で作る（`references/exploration.md` の 2〜6 節）。
 
 ### 3. 束ねて試作する
 
-A の見せ方 × B の見せ場で束ね、系統ごとに代表を選ぶ。
-代表の組は、人間がヒーローで見て違いが分かる幅を優先し、見せ場と終わり方が同じ代表で埋めない。
-成立しなさそうという予測だけで系統を落とさない。
-代表を、A と B の核が伝わるところまで試作する。
-静止状態を先に、白黒版（白黒版を直す案ではその修正案）の図形を写して描き、そこから動きを足す。
-束ね方は `references/exploration.md` の 7 節、試作の削り方は 8 節、緩急は `references/motion.md` の 3 節。
+A の見せ方 × B の見せ場で束ね、系統ごとの代表を、A と B の核が伝わるところまで試作する。
+束ね方は `references/exploration.md` の 7 節、試作の進め方は 8 節、緩急は `references/motion.md` の 3 節。
 候補は `manifest.json` にまとめる（`references/review.md` の 1 節）。
 
 ### 4. 自己チェックとレビューで、人間へ見せる品質へ引き上げる
 
-この段は、候補を人間へ見せる品質へ引き上げる段とする。
 違和感や `WARN` は、説明を付けて通す前に、直せるなら直す。
 直して 1〜4 をやり直す回数は `AGENTS.md` の「進め方」の測り直しに従う。
 
@@ -167,8 +148,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <ht
 ```
 
 人間はスマホでも見る。
-Claude アプリ環境では artifact として公開し、判定とメモを artifact の DB から読み取る（`references/review.md` の 4 節）。
-点数は求めず、候補ごとに「候補 / 掘る / 一部 / 除外」とメモを受け取り、次の回の入力として記録する。
+`references/review.md` の 3 節に従ってギャラリーを渡し、4 節の問いで候補ごとの判定とメモを受け取って、次の回の入力として記録する。
 
 ### 6. 選ばれた方向を掘る
 
@@ -176,7 +156,7 @@ Claude アプリ環境では artifact として公開し、判定とメモを ar
 人間の判定で終わる繰り返しなので、この回は見直しの回数に数えない。
 案数は人間の指定を優先する。
 各候補の manifest に `based_on` で元の案を書く（`references/review.md` の 1 節）。
-レビュー結果の読み方は `references/review.md` の 6 節、分岐の幅と元の案への寄せ方、発散へ戻る条件は `references/exploration.md` の 9〜10 節。
+レビュー結果の読み方は `references/review.md` の 5 節、分岐の幅と元の案への寄せ方、発散へ戻る条件は `references/exploration.md` の 9〜10 節。
 
 ### 7. 仕上げて登録する
 
@@ -186,15 +166,7 @@ Claude アプリ環境では artifact として公開し、判定とメモを ar
 2. `frontend/src/games/<game>/assets/pictogram-showcase.svg` に置く。
 3. `frontend/src/app/game-integration/<game>/<game>-catalog-entry.tsx` で `?raw` import し、`pictogramShowcaseSvg` に渡す。
 4. `bun run --cwd frontend check` / `typecheck` / `test` を通す。
-5. `bun run --cwd frontend dev` をバックグラウンドで起動し、実アプリのホームで、ヒーロー・一覧の選択中・ライト/ダーク・動きを減らす設定と、選んだ瞬間に形が変わらず（変わるのは色だけ）静止状態から動き始めること（タイトルを閉じた直後も含む）を確かめる（このための Node スクリプトは `/tmp/pictogram-showcase-<game>/` に置き、`references/self-review.md` の 1.2 節のとおり `${CLAUDE_PROJECT_DIR}/scripts/playwright-load.cjs` で Playwright を読み込む）。
-
-## 出力先
-
-- 探索中の候補・記録・ギャラリー: `/tmp/pictogram-showcase-<game>/`。
-- 完成 SVG: `frontend/src/games/<game>/assets/pictogram-showcase.svg`。
-- 登録: `frontend/src/app/game-integration/<game>/<game>-catalog-entry.tsx`。
-
-Skill 配下には特定ゲームの生成物を置かない。
+5. `bun run --cwd frontend dev` をバックグラウンドで起動し、実アプリのホームで、ヒーロー・一覧の選択中・ライト/ダーク・動きを減らす設定と、選んだ瞬間に形が変わらず（変わるのは色だけ）静止状態から動き始めること（タイトルを閉じた直後も含む）を確かめる（このための Node スクリプトは作業物の置き場所に書く）。
 
 ## 参照する正本
 
@@ -217,6 +189,5 @@ Skill 配下には特定ゲームの生成物を置かない。
 ## 制約
 
 - 微差を別案として数えない。
-- 自動検査だけで採用・不採用を決めない。
-- 自己チェックを通っていない候補を人間へ見せない。
+- 自動検査とレビュー役の判定だけで採用・不採用を決めない。
 - 人間が選んだ方向から、理由なく外れない。
