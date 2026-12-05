@@ -1,3 +1,4 @@
+import { getZukanPieceLightAxis, listZukanSheetPieceFaceStops, listZukanSheetPieceGrooveStops } from "@/features/zukan/ui/zukan-piece-material";
 import {
   findZukanPieceShape,
   getZukanPiecePath,
@@ -39,10 +40,10 @@ export type ZukanSheetArea = {
 export type ZukanSheetLayer = "sheet" | "grooves";
 
 // 台紙のピースの間の溝の色と、解いていないピースの色。台紙の背景の色と、`untouched`・`attempted` の塗りに合わせる。
-const GROOVE_COLOR = "oklch(1 0 0)";
+const GROOVE_COLOR = "#c3c2ba";
 const UNSOLVED_COLORS = {
-  untouched: "oklch(0.95 0 0)",
-  attempted: "oklch(0.86 0 0)",
+  untouched: "#eeede7",
+  attempted: "#d0cfc7",
 } as const;
 
 /** 台紙に出てくる状態ごとの色。 */
@@ -119,41 +120,32 @@ export function paintZukanSheet(
   const { statuses, columnCount } = preview;
   const { width, height } = context.canvas;
   const problemCount = statuses.length;
-  const fills = new Map<string, Path2D>();
-  const grooves = new Path2D();
-  for (const position of listPiecesInArea(problemCount, columnCount, area)) {
+  const { from, to } = getZukanPieceLightAxis();
+  const positions = listPiecesInArea(problemCount, columnCount, area).filter((position) => {
     const row = Math.floor(position / columnCount);
-    if (rows !== undefined && (row < rows.start || row >= rows.end)) {
-      continue;
-    }
-    const path = findPiecePath(
-      findZukanPieceShape(position, problemCount, problemCount, columnCount),
-    );
-    const place = {
-      e: (position % columnCount) - area.left,
-      f: row - area.top,
-    };
-    grooves.addPath(path, place);
-    if (layer === "sheet") {
-      const color =
-        colors[statuses[position] ?? "untouched"] ?? UNSOLVED_COLORS.untouched;
-      let fill = fills.get(color);
-      if (fill === undefined) {
-        fill = new Path2D();
-        fills.set(color, fill);
-      }
-      fill.addPath(path, place);
-    }
-  }
+    return rows === undefined || (row >= rows.start && row < rows.end);
+  });
   context.setTransform(width / area.width, 0, 0, height / area.height, 0, 0);
-  for (const [color, fill] of fills) {
-    context.fillStyle = color;
-    context.fill(fill);
-  }
   context.lineWidth = ZUKAN_PIECE_GROOVE_WIDTH;
   context.lineJoin = "round";
-  context.strokeStyle = GROOVE_COLOR;
-  context.stroke(grooves);
+  for (const position of positions) {
+    const path = findPiecePath(findZukanPieceShape(position, problemCount, problemCount, columnCount));
+    context.save();
+    context.translate(position % columnCount - area.left, Math.floor(position / columnCount) - area.top);
+    function gradient(stops: ReturnType<typeof listZukanSheetPieceFaceStops>) {
+      const value = context.createLinearGradient(from.x, from.y, to.x, to.y);
+      for (const { offset, color } of stops) value.addColorStop(offset, color);
+      return value;
+    }
+    if (layer === "sheet") {
+      const color = colors[statuses[position] ?? "untouched"] ?? UNSOLVED_COLORS.untouched;
+      context.fillStyle = gradient(listZukanSheetPieceFaceStops(color));
+      context.fill(path);
+    }
+    context.strokeStyle = gradient(listZukanSheetPieceGrooveStops(GROOVE_COLOR));
+    context.stroke(path);
+    context.restore();
+  }
   context.setTransform(1, 0, 0, 1, 0, 0);
 }
 

@@ -1,4 +1,4 @@
-import type { GameResultLevel } from "@/games/result";
+import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
 /**
  * ジグソーのピースの質感。上質な塗りを施した、木製の手挽きのピース。
@@ -9,16 +9,16 @@ export const ZUKAN_PIECE_MATERIAL = {
   /** 光の来る向き。画面の右を x、下を y、手前を z とする単位ベクトル。全画面で同じ、左上の高い窓から。 */
   lightDirection: { x: -0.42, y: -0.66, z: 0.62 },
   /** 面の広く淡い階調。光の側の端で白を、反対の端で黒を重ねる割合。 */
-  faceLight: 0.06,
-  faceShade: 0.04,
+  faceLight: 0.085,
+  faceShade: 0.075,
   /** 縁の細く鋭い面取り。光の側に明るい稜線、反対側に細い陰を引く幅と、重ねる白・黒の割合。 */
-  bevelWidth: 0.024,
-  bevelLight: 0.22,
-  bevelShade: 0.13,
+  bevelWidth: 0.03,
+  bevelLight: 0.32,
+  bevelShade: 0.23,
   /** 台紙に嵌まったピースの、光の側の溝に、台紙の窪みの縁が落とす陰の濃さ。 */
-  contactShadow: 0.13,
+  contactShadow: 0.24,
   /** 板の厚み。 */
-  thickness: 0.1,
+  thickness: 0.12,
   /** 木口（側面）と裏の色。面の色をこの割合だけ深くする。 */
   sideDepth: 0.3,
   backDepth: 0.1,
@@ -143,7 +143,7 @@ export function listZukanSheetPieceGrooveStops(
 }
 
 /** 台紙に嵌まったピースの面の階調の ID。 */
-export function getZukanSheetPieceFaceId(level: GameResultLevel): string {
+export function getZukanSheetPieceFaceId(level: ZukanProblemStatus): string {
   return `zukan-sheet-piece-face-${level}`;
 }
 

@@ -42,9 +42,9 @@ export function GameHomeHeading({
         data-screen-shared="pictogram"
       >
         {pictogramShowcaseSvg === undefined ? (
-          <GamePictogram svg={pictogramSvg} />
+          <GamePictogram svg={pictogramSvg} variant="painted" />
         ) : (
-          <GamePictogram svg={pictogramShowcaseSvg} motion="play" />
+          <GamePictogram svg={pictogramShowcaseSvg} variant="painted" />
         )}
       </span>
       <div className="min-w-0">

@@ -15,7 +15,6 @@ import {
   finishFramedSheetPaints,
 } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide/FramedSheetCanvas";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
-import { SelectedGamePictogram } from "@/views/PuzzleSelectionView/GameSelectionGallery/SelectedGamePictogram";
 
 type GameSelectionSlideProps = {
   name: string;
@@ -69,8 +68,6 @@ function GameSelectionSlideContent({
   active,
   selected,
   resting,
-  isCovered,
-  colorsIn,
   continuation,
   continuationId,
   sheetPreview,
@@ -143,39 +140,6 @@ function GameSelectionSlideContent({
                 />
               )
             )}
-            <span
-              className="game-selection__picture"
-              data-screen-shared={active ? "pictogram" : undefined}
-            >
-              {selected ? (
-                <SelectedGamePictogram
-                  pictogramSvg={pictogramSvg}
-                  pictogramShowcaseSvg={pictogramShowcaseSvg}
-                  size="hero"
-                  motion={isCovered ? "rest" : "play"}
-                  colorsIn={colorsIn}
-                />
-              ) : (
-                <GamePictogram svg={pictogramSvg} />
-              )}
-              {!wholeSheet && sheetPictures && (
-                <img
-                  className="game-selection__view game-selection__view--grooves"
-                  src={sheetPictures.groovesUrl}
-                  alt=""
-                  decoding="sync"
-                  draggable={false}
-                />
-              )}
-            </span>
-            {wholeSheet && (
-              <span
-                className="game-selection__grooves"
-                data-screen-shared={active ? "grooves" : undefined}
-              >
-                <FramedSheetCanvas preview={wholeSheet} layer="grooves" />
-              </span>
-            )}
           </span>
         </span>
       </span>
@@ -189,11 +153,16 @@ function GameSelectionSlideContent({
           <span>/</span>
           <span>{String(count).padStart(2, "0")}</span>
         </span>
+        <span className="game-selection__title-row">
+          <span className="game-selection__painted-picture" data-screen-shared={active ? "pictogram" : undefined}>
+            <GamePictogram svg={pictogramShowcaseSvg ?? pictogramSvg} variant="painted" />
+          </span>
         <span
           className="game-selection__name"
           data-screen-shared={active ? "title" : undefined}
         >
           {name}
+        </span>
         </span>
         <span className="game-selection__meta" data-screen-content="">
           {continuation && (

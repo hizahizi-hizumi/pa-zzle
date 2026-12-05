@@ -141,4 +141,4 @@ export function getZukanPiecePath(shape: ZukanPieceShape): string {
 export const ZUKAN_PIECE_VIEW_BOX = "-0.5 -0.5 2 2";
 
 /** ピースの間の溝の太さ（ピースの1辺に対する比）。ピースの面を背景の色の線で縁取って溝にする。 */
-export const ZUKAN_PIECE_GROOVE_WIDTH = 0.078;
+export const ZUKAN_PIECE_GROOVE_WIDTH = 0.042;

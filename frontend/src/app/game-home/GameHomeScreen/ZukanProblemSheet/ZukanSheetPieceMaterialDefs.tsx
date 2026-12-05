@@ -37,9 +37,11 @@ export function ZukanSheetPieceMaterialDefs() {
           listZukanSheetPieceFaceStops(`var(--grade-${level})`),
         ),
       )}
+      {drawGradient(getZukanSheetPieceFaceId("untouched"), listZukanSheetPieceFaceStops("#eeede7"))}
+      {drawGradient(getZukanSheetPieceFaceId("attempted"), listZukanSheetPieceFaceStops("#d0cfc7"))}
       {drawGradient(
         ZUKAN_SHEET_PIECE_GROOVE_ID,
-        listZukanSheetPieceGrooveStops("var(--background)"),
+        listZukanSheetPieceGrooveStops("#c3c2ba"),
       )}
     </defs>
   );

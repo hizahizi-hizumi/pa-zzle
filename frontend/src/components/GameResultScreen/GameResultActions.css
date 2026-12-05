@@ -110,7 +110,7 @@
  * 箱はピースの面（1辺）で、タブと落ち影は箱の外へ出る。押せる範囲は「問題選択」のまま広げない。
  */
 .result-actions-emblem {
-  --result-emblem-size: 14px;
+  --result-emblem-size: 20px;
   position: absolute;
   /* 下のタブと落ち影の分を空けて、アイコンの上に置く。 */
   bottom: calc(100% + var(--result-emblem-size) * 0.55);
@@ -140,6 +140,6 @@
 
 @media (max-height: 600px) {
   .result-actions-emblem {
-    --result-emblem-size: 12px;
+    --result-emblem-size: 15px;
   }
 }

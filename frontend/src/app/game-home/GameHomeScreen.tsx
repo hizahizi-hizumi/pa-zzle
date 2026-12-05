@@ -889,7 +889,7 @@ export function GameHomeScreen({
             <div
               aria-hidden="true"
               data-screen-shared="frame"
-              className="pointer-events-none col-start-1 row-span-2 row-start-1 -m-(--border-width-frame) border-(length:--border-width-frame) border-frame-edge lg:row-span-3 lg:row-start-1"
+              className="pointer-events-none col-start-1 row-span-2 row-start-1 -m-(--border-width-frame) border-(length:--border-width-frame) border-frame-edge shadow-[0_1px_1px_#1c222880,0_4px_8px_#343b402a,inset_0_0_0_1px_#fff9] lg:row-span-3 lg:row-start-1"
             />
             {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
               状態ごとの数がレベルによって2行に折り返す狭い画面では、レベルを切り替えても台紙が動かないよう、常に2行分を取っておく。 */}

@@ -5,7 +5,7 @@ import { subscribePrefersReducedMotion } from "@/lib/motion";
 
 type GamePictogramProps = {
   svg: string;
-  variant?: "default" | "result";
+  variant?: "default" | "result" | "painted";
   /**
    * `play` のとき、SVG が自身の `<style>` に持つ動きを、周の終わりの静止状態から再生させる。
    * 既定の `rest` では静止状態を見せる。
@@ -17,6 +17,7 @@ const baseClassName =
   "block size-full font-sans [&>svg]:block [&>svg]:size-full";
 const defaultColorClassName =
   "[--game-pictogram-soft:var(--muted-foreground)] [--game-pictogram-strong:var(--foreground)]";
+const paintedClassName = "bg-[#f4f0e6] [--game-pictogram-soft:#7f827a] [--game-pictogram-strong:#283a40] shadow-[inset_0_0_0_1px_#b7b7ad]";
 const resultColorClassName =
   "[--game-pictogram-soft:color-mix(in_oklab,currentColor_55%,transparent)] [--game-pictogram-strong:currentColor]";
 
@@ -66,7 +67,7 @@ export function GamePictogram({
   return (
     <span
       ref={containerRef}
-      className={`${baseClassName} ${variant === "result" ? resultColorClassName : defaultColorClassName}`}
+      className={`${baseClassName} ${variant === "result" ? resultColorClassName : variant === "painted" ? paintedClassName : defaultColorClassName}`}
       data-pictogram-motion={motion === "play" ? "play" : undefined}
       aria-hidden="true"
     />
