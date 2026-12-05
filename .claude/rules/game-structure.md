@@ -15,40 +15,6 @@ paths:
 同じ責務はゲームが違っても同じ名前・同じ位置に置く。
 責務が存在しない要素を形だけ揃えるために作らない。
 
-```text
-frontend/src/games/
-├── difficulty.ts
-├── result.ts
-├── score.ts
-├── play-vocabulary.ts
-├── tutorial.ts
-└── <game>/
-    ├── puzzle/
-    ├── problem/
-    │   ├── problem.ts
-    │   ├── generator.ts
-    │   ├── difficulty-analysis.ts
-    │   └── generation/
-    ├── session/
-    │   └── session.ts
-    ├── play/
-    │   └── use-<game>-play.ts
-    ├── tutorial/
-    │   └── tutorial.ts
-    ├── ui/
-    │   ├── <Game>Ground.tsx
-    │   └── result/
-    │       └── <Game>ResultScreen.tsx
-    ├── assets/
-    ├── display-name.ts
-    ├── difficulty.ts
-    ├── score.ts
-    ├── problem-selection.ts
-    ├── play-record.ts
-    ├── play-attempt.ts
-    └── diagnostics.ts
-```
-
 ## 原則必須の責務
 
 - `puzzle/`: パズルの状態、ルール、合法手、状態遷移を置く。
@@ -56,11 +22,10 @@ frontend/src/games/
 - `session/session.ts`: 1問に対する1回のプレイ状態、操作、経過事実を置く。
 - `play/`: 問題供給、session、評価を組み合わせ、UIへプレイ状態と操作を提供する。
 - `ui/`: ゲーム固有の表示とユーザー操作を扱う。
-  - 結果画面はプレイ画面と記録の結果画面の両方から使うので、プレイ画面の内部実装ではなく `ui/result/` に置く。
+  - 結果画面はプレイ画面の内部ではなく `ui/result/` に置く。
 - `display-name.ts`: 利用者に見せるゲーム名 `<GAME>_DISPLAY_NAME` を置く。
-  - カタログ・ゲームのホーム・プレイ画面・盤面の読み上げ名・チュートリアル・遊び方・結果画面はこれを参照し、ゲーム名を直書きしない。
+  - ゲーム名を出す所（盤面の読み上げ名を含む）はこれを参照し、ゲーム名を直書きしない。
 - `difficulty.ts`: ゲームとしての難易度の分類方針を置く。
-  - 難易度レベルの一覧・表示名は `games/difficulty.ts` の共通契約を使う。
 - `score.ts`: 完了したプレイの事実をゲーム固有の評価へ変換する。
 - `problem-selection.ts`: 開始条件に合う問題を問題供給元と難易度方針から選ぶ。
 - `play-record.ts`: ゲーム固有の完了事実を共通記録機能へ接続する。
@@ -117,8 +82,6 @@ frontend/src/games/
 ## 難易度
 
 - 問題の特徴を求める処理と、その特徴を `1`〜`5` のレベル等へ分類するゲーム方針を分離する。
-- 特徴の解析は `problem/difficulty-analysis.ts`、分類方針は `difficulty.ts` が所有する。
-- `problem-selection.ts` が問題供給と `difficulty.ts` を組み合わせて、要求難易度に合う問題を選ぶ。
 - 難易度の共通契約は `games/difficulty.ts` が所有する。
   - `<Game>Difficulty` は `DifficultyLevel` の別名にする。
   - レベルの一覧・parse・表示名、旧3段階の区分（`<Game>RecordedDifficulty` は `RecordedDifficulty` の別名）はゲームごとに定義しない。
@@ -132,12 +95,10 @@ frontend/src/games/
 ## プレイ評価
 
 - `session/` は経過時間、手数、ミス、操作回数など評価元の事実を返す。
-- `score.ts` はその事実からゲーム固有の評価を導出する。
 - スコアから称賛段階などの意味的な評価段階を決める処理はゲーム層に置く。
   - GAME-004 の段階基準は全ゲーム共通なので `result.ts` の `getGameResultLevel` を使う。
 - 色、文言、演出など評価段階の視覚表現はUIが担当する。
 - 複数ゲームで同じ意味を持つ契約は `frontend/src/games/` 直下へ置く。
-  - 例: `result.ts` の `GameResultLevel`。
 - 共通モジュールは仕組みを一つにする。
   - 演出の時間・量、採点の係数など、ゲームの表現に属する値はゲームが渡し、共通モジュールに固定しない。
 - `score.ts` の評価関数は `games/score.ts` の `PlayScore` を返す。
@@ -146,8 +107,6 @@ frontend/src/games/
 - 速さは `games/score.ts` の `SpeedScoreRule` と `calculateSpeedScore` で採点する。
   - 各ゲームは `calculate<Game>SpeedScoreRule` と `calculate<Game>TimeDeltaMs` を置く。
   - 各ゲームは結果に `speedRule` と `timeDeltaMs` を含める。
-- 記録定義の自己ベストの指標には、評価点を `features/records/play-record-definition.ts` の `PLAY_SCORE_METRIC_ID`（`play-score`）の高いほど良い指標として含める。
-  - 図鑑は、この指標で問題ごとの最高スコアを求める。
 - 時間の自己ベストは `time-delta-ms`（基準時間との差）で比べる。
 - 今の採点規則で評価できない記録は記録一覧に残し、評価と自己ベストの値を `null` にする。
 - 操作（待った・盤面を戻す・リセット・別の問題）と評価項目の呼び名は `games/play-vocabulary.ts` から使い、文字列で書かない。
@@ -184,7 +143,6 @@ frontend/src/games/
 - 難易度は値で受け取り、表示名は UI が決める。
 - ゲーム固有の地は `ui/<Game>Ground.tsx` の `<Game>Ground` に置き、プレイ画面とチュートリアルにだけ渡す。
 - プレイ画面は `components/GamePlayFrame.tsx` にゲーム固有の地（`background` に `<Game>Ground`）、盤面（`main`）、ゲーム固有の操作（`footer`）を渡して作り、外枠・ブランドの帯・見出し・遊び方とチュートリアルの開閉・結果画面への切り替えを各ゲームで書かない。
-- 結果画面は `progress` が `result` で評価があるときだけ出る。
 - 見出しの計測値は `PlayHeaderMetric` の回数（`count`）と経過時間（`elapsed-time`）で渡し、書式・行の分け方は共通部品に任せる。
 - プレイで変わらない問題そのものの条件（例: 詰将棋の「5手詰」）は、数え上げる回数と混同しないよう `problem-fact` の文言で渡す。
 - 回数の桁の確保は共通部品の既定に任せ、変えるときは `reservedDigits` で渡す。
@@ -195,9 +153,7 @@ frontend/src/games/
 
 - クリア演出は `@/lib/motion` の `playAnimations` で再生し、完了を通知する。
   - 演出の中身と長さ、完了の決め方（`completion`）、動きを減らす設定と動かせない環境で完了するまでの時間（`reducedMotionHoldMs`・`unanimatedHoldMs`）はゲームが渡す。
-- 動きを減らす設定では、クリア演出を動かさない。
 - 演出の完了を受け取る盤面の props は `onClearAnimationComplete` とする。
-  - Play へは `GamePlayScreenProps` の `onClearAnimationComplete` で渡り、`usePlayableGame` がプレイフックの `completeClearAnimation` へつなぐ。
 - 演出の層はプレイ画面の中に描き、`document.body` へ portal しない。
   - 重なり順はプレイ画面の中の値で表す。
 
@@ -207,14 +163,12 @@ frontend/src/games/
   - 音の中身をコードで合成しない。
 - 回数の多い操作の音には `REPEATED_SOUND_VARIATION` を渡す。
 - 音声ファイルは FLAC にする。
-  - アプリはタイトルで、同梱した FLAC を `frontend/src/frontend.tsx` の `import.meta.glob` ですべて読み込んでから入る（SPEC-005）。
-  - ほかの形式の音は前もって読み込まれず、FLAC の合計の大きさは入るまでの待ちに効く。
 - プレイ画面は、盤面操作の音を `games/play-sound-effects.ts` の `useOperationSound` で、プレイフックが返す `id` 付きの操作の知らせから鳴らす。
 - クリア音は `useClearSound` で完成演出の始まりに鳴らす。
 - 動きを減らす設定では、不成立の動きが出ず画面が何も変わらない操作の音と、完成演出が無くすぐ結果へ進むときのクリア音を鳴らさない。
   - 完成した盤面を保持して見せるゲームだけ、その姿に合わせたクリア音を `useClearSound` へ渡す。
 - 結果を受け取る瞬間の報酬の音はアプリが `usePlayableGame` で鳴らすので、ゲームは鳴らさない。
-- ゲームを選ぶ・プレイを始める音はアプリの共通部品（ゲームのホームの「ランダムに遊ぶ」と図鑑の「遊ぶ」、ゲームのホームから開いたチュートリアルを終えて遊び始める操作、結果画面、プレイ中のメニュー）が `@/components/app-decision-sound` で鳴らすので、ゲームは鳴らさない。
+- ゲームを選ぶ・プレイを始める音はアプリの共通部品が `@/components/app-decision-sound` で鳴らすので、ゲームは鳴らさない。
 - BGM はプレイ中の曲も含めてアプリが画面ごとに `@/app/shell/app-background-music` で流すので、ゲームは BGM を流さない。
 
 ## チュートリアル
@@ -254,98 +208,29 @@ frontend/src/games/
 
 ## 依存方向
 
-- `frontend/src/games/` 直下のゲーム共通契約は React に依存しない。
-  - プレイフックの共通部分を置く `games/play.ts` と、プレイ画面の効果音のフックを置く `games/play-sound-effects.ts` だけは React に依存できる。
-
-- `puzzle/` は `problem/`、`session/`、`play/`、`tutorial/`、`ui/` を知らない。
-- `problem/` は `puzzle/` とゲーム共通契約へ依存できるが、`session/`、`play/`、`tutorial/`、`ui/` を知らない。
-- `problem/generation/` は問題生成・検証から使われ、通常プレイから直接参照されない。
-- `session/` は `problem/` と `puzzle/` へ依存できるが、難易度分類、採点、`tutorial/`、保存、React、UIを知らない。
-- `difficulty.ts` は問題解析結果へ依存できる。
-- `problem-selection.ts` は問題供給と `difficulty.ts` へ依存できる。
+- `puzzle/`・`problem/`・`session/`・`tutorial/`・`play/` とゲーム共通契約の依存方向は、層を決める・変えるときに `frontend/scripts/dependency-rules.ts` を読んで確かめる。
 - `score.ts` は評価に必要な事実の契約とゲーム共通契約へ依存できるが、`play/`、`ui/` を知らない。
-- `play/` は下位のゲーム責務を調停するが、`ui/` と `tutorial/` を import しない。
-- `tutorial/` は `problem/`、`puzzle/`、`session/` とゲーム共通契約へ依存できるが、生成内部、難易度分類、採点、`play/`、保存、React、UIを知らない。
 - `ui/` は `play/`・`tutorial/` と表示に必要な読み取り専用の契約へ依存できる。
   - 遊び方の例は `puzzle/`・`session/` の関数を使える。
   - 問題生成、session更新、採点規則を実装しない。
 - `play-record.ts`、`play-attempt.ts`、`diagnostics.ts` は接続先と必要なゲーム内部契約へ依存できるが、通常プレイから逆依存させない。
-- `ui/play-record-display.ts` は記録 UI の表示契約（`@/features/records/ui/play-record-display`）へ接続できる。
-- 記録表示は記録定義の全指標を網羅する。
-- アプリ統合（`frontend/src/app/game-integration/`）へ依存しない。
-- 別ゲームの実装を直接 import しない。
-- 循環依存を作らない。
-  - 例外を追加する前に責務の配置を見直す。
+- 依存規則に例外を足す前に責務の配置を見直す。
 
 ## ゲーム直下
 
 - ゲーム直下には `display-name`、`difficulty`、`score`、`problem-selection`、`play-record`、`play-attempt`、`diagnostics` のようなゲーム全体の責務だけを置く。
 - `hooks`、`services`、`utils`、`manager`、`game` のような実装方式・汎用箱で責務を分類しない。
-- 同じ横断責務が複数ゲームに現れたら、同じ責務名と標準位置を使う。
 - 1責務が複数ファイルへ成長した場合は、責務名を保った同名ディレクトリへ分割する。
 
 ## ゲームとアプリの接続
 
-アプリにゲームを登録し、プレイと結果画面へつなぐ処理は、ゲーム固有のルールではなく `frontend/src/app/game-integration/` が所有する。
-各ゲームはカタログの存在を知らない。
-
-```text
-frontend/src/app/
-├── game-integration/
-│   ├── game-catalog-entry.ts
-│   ├── game-catalog.ts
-│   ├── game-navigation.ts
-│   ├── use-random-play-entry.ts
-│   ├── play-timeline.ts
-│   ├── playable-game.tsx
-│   ├── recorded-game-result.ts
-│   ├── internal-diagnostics-dialog.ts
-│   ├── result-reward-sound.ts
-│   └── <game>/
-│       ├── <game>-catalog-entry.tsx
-│       ├── Playable<Game>.tsx
-│       └── Recorded<Game>Result.tsx
-├── game-home/
-│   ├── game-home.tsx
-│   └── GameHomeScreen.tsx
-└── navigation/
-    ├── game-guide-navigation.ts
-    ├── home-origin.ts
-    ├── problem-id-query.ts
-    ├── record-result-location-state.ts
-    ├── record-result-navigation.ts
-    └── screen-transition-kind.ts
-```
-
-- `game-catalog-entry.ts` はゲームごとの表示・遷移・問題供給・記録の再プレイ・記録から作る結果画面の接続契約 `GameCatalogEntry` を持つ。
-- `game-catalog.ts` は11ゲームの登録と並び順の正本 `gameCatalog` を持つ。
-- 選択・記録・結果画面はゲームの一覧を複製しない。
-- `game-navigation.ts` はゲームのホーム・次の問題・記録からの遊び直しを、登録済みゲームの `homePath`・`playPath` に基づいて開く。
-  - 履歴を置き換える必要がある戻り遷移は `replacesHistory` を指定する。
-- `play-timeline.ts` は記録の時系列へゲーム名・難易度・図鑑番号・遷移先を接続する。
-  - 記録の正本と横断集計の規則は `features/records/` と `features/collection/` が持つ。
-- `playable-game.tsx` は問題ID・完了記録・離脱記録・結果への遷移・診断情報を接続する。
-  - 結果画面に保存済み記録を表示できる場合は記録IDのパスへ移動する。
-- `recorded-game-result.ts` は保存済み記録から結果を復元し、次の問題・画面遷移・診断情報へ接続する。
-  - 記録からの再表示で報酬効果音を繰り返さない。
-- `internal-diagnostics-dialog.ts` は診断ダイアログを開いたときだけスナップショットを作り、利用可能なビルドでのみ操作を表示する。
-- `<game>-catalog-entry.tsx` はゲームID・表示名・ピクトグラム・ホームとプレイのパス・記録表示・問題IDからの再プレイ・記録からの結果画面の接続を持つ。
-- `Playable<Game>.tsx` は問題IDから初期問題を選び、ゲームのプレイを共通の完了・離脱記録と接続し、ゲーム固有のプレイUIを表示する。
-- `Recorded<Game>Result.tsx` は記録の復元結果をゲーム固有の結果UIと内部診断へ渡す。
-
-共通ゲームホームの `useGameHome` と `GameHomeScreen` は `app/game-home/` に置き、ゲーム固有の盤面・遊び方はそれぞれのゲームから受け取る。
-パズル選択画面でだけ使う `useAppHome`・`useGameSheetPreviews`（額に敷くゲームごとの台紙の絵）・`AppTitleScreen`・`GameSelectionGallery` は `views/PuzzleSelectionView/` が持つ。
-
-カタログを必要としない問題IDクエリ・結果の location state・記録結果への遷移・ホームへ来る前にいたゲーム・画面の行き来の動きの種類は `app/navigation/` に置く。
-ゲームカタログの情報を必要とする導線は `app/game-integration/` に置き、`app/navigation/` からゲーム統合へ逆依存させない。
+- 選択・記録・結果画面のゲームの一覧と並び順は `app/game-integration/game-catalog.ts` の `gameCatalog` から取り、複製しない。
+- 履歴を置き換える必要がある戻り遷移は、`app/game-integration/game-navigation.ts` の遷移に `replacesHistory` を指定する。
 
 ## ゲームを追加するとき
 
 1. `games/<game>/` を標準配置で実装する。
 2. `app/game-integration/<game>/` に `Playable<Game>.tsx`、`Recorded<Game>Result.tsx`、`<game>-catalog-entry.tsx` を置き、`game-catalog.ts` の並びへ加える。
 3. `pages/puzzles/<game>/` と、そのルートの View（ゲームのホーム・プレイ）を置く。
-   - ゲームのホームは `pages/puzzles/<game>/index.tsx` に置き、`pages/puzzles/[game]/` の動的ルートにまとめない（静的な `<game>/play/` を持つゲームでは静的な枝が優先され、ゲームのホームが開けなくなる）。
-4. `bun run --cwd frontend generate:dependency-rules` で `frontend/biome.json` の依存規則を生成し直す。
-   - 規則は `src/games/` 直下のディレクトリから全ゲームに同じ形で作られ、生成結果との一致はテストで検査される。
-5. 問題集を持つゲームは、生成スクリプト `frontend/scripts/generate-<game>-problem-pool.ts`（`--verify` で全問を再検証できる）と `package.json` の scripts を置き、`frontend/biome.json` の `files.includes` で `problem-pool.json` を除外する。
-6. 一覧の並びを確かめるテスト `frontend/src/views/PuzzleSelectionView.test.tsx` に加える。
+   - ゲームのホームは `pages/puzzles/<game>/index.tsx` に置き、`pages/puzzles/[game]/` の動的ルートにまとめない。
+4. 問題集を持つゲームは、生成スクリプト `frontend/scripts/generate-<game>-problem-pool.ts`（`--verify` で全問を再検証できる）と `package.json` の scripts を置き、`frontend/biome.json` の `files.includes` で `problem-pool.json` を除外する。
