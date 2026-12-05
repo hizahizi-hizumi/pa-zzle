@@ -10,14 +10,16 @@ paths:
 - `bun:test`、Bun test runner固有API、Bunでしか動作しないAPIへ依存しない。
 - テストはNode上のVitestで実行可能にする。
 - TSX のテストの描画・DOM 探索・`act` は Testing Library の API を使い、同じ仕組みを手製のヘルパで作らない。
-- テストの実行環境は層で決まる。各ゲームの `puzzle/`・`problem/`・`session/`・`tutorial/` と各ゲームの直下のテストは、画面（DOM）なしの node 環境で動くように書き、ファイルごとに環境を指定しない。
+- テストの実行環境は層で決まる。
+  - 各ゲームの `puzzle/`・`problem/`・`session/`・`tutorial/` と各ゲームの直下のテストは、画面（DOM）なしの node 環境で動くように書き、ファイルごとに環境を指定しない。
 
 ## テスト配置
 
 - テストは対象モジュールと同じディレクトリへコロケーションする。
 - TypeScript / TSXのテストは `<対象モジュール>.test.ts` / `<対象モジュール>.test.tsx` とする。
 - `scripts/` のES moduleテストは `<対象モジュール>.test.mjs` とする。
-- 複数テストファイルで本当に共有するsetupやhelperが必要になるまで共通化しない。共有範囲は必要最小限にする。
+- 複数テストファイルで本当に共有するsetupやhelperが必要になるまで共通化しない。
+  - 共有範囲は必要最小限にする。
 
 ## テストケース命名規則
 
@@ -42,8 +44,10 @@ paths:
 ### 基本原則
 
 - Arrange / Act / Assertの3相を明確に分離する。
-- Arrangeは `test` の内部に置かず、対象または条件を表す `describe` 側で準備する。`test` 本体はActとAssertに集中させる。
-- Actではテスト対象を明示的に実行し、戻り値や観測結果を変数へ受ける。テスト対象の呼び出しを `expect` へ直接埋め込まない。
+- Arrangeは `test` の内部に置かず、対象または条件を表す `describe` 側で準備する。
+  - `test` 本体はActとAssertに集中させる。
+- Actではテスト対象を明示的に実行し、戻り値や観測結果を変数へ受ける。
+  - テスト対象の呼び出しを `expect` へ直接埋め込まない。
 - ActとAssertの間は空行で分離する。
 - 例外送出自体が期待動作なら、テスト対象を呼び出す関数をActで作り、Assertで `toThrow` を検証する。
 - DOMを検証する場合は、role・accessible name・表示内容・ユーザー操作後の観測結果など、利用者から観測できる契約を優先する。

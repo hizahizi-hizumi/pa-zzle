@@ -43,7 +43,8 @@ function getLabel(): string {
 - propsの型を関数引数へインラインで記述しない。
 - props全体の契約をhookの戻り値や別責務の型そのものに委ねず、コンポーネントが必要とする値を明示する。
 - コールバックpropsは `onXxx` と命名し、子コンポーネントで発生した操作・事象の意味を表す。
-- Reactのstate setterをpropsの公開契約にしない。値の変更を要求する場合は `onChange: (value: T) => void` のように必要な操作だけを公開する。
+- Reactのstate setterをpropsの公開契約にしない。
+  - 値の変更を要求する場合は `onChange: (value: T) => void` のように必要な操作だけを公開する。
 - 子コンポーネントが必要とする操作能力だけを公開し、親側の汎用的な状態更新手段を公開しない。
 
 ```tsx
