@@ -14,11 +14,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 
 ホーム（パズル選択画面、SCR-001）で、選ばれたパズルをゲーム固有色（あれば）と動きで見せる `pictogram-showcase.svg` を作る Skill。下部一覧の選択中は静止状態を見せ、上部のヒーローでは動く。人間が方向を選び、選ばれた方向を仕上げてカタログへ登録するまでを扱う。
 
-## 起動
+## 引数
 
-`/design-game-pictogram-showcase <game-id>`
-
-game id は `frontend/src/games/<game>/` のディレクトリ名。
+引数の game id は `frontend/src/games/<game>/` のディレクトリ名。
 
 ## 依頼別の入口
 

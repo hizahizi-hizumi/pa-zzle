@@ -13,8 +13,6 @@ argument-hint: <game>
 
 # design-puzzle-how-to-play
 
-`/design-puzzle-how-to-play <game>`
-
 パズルの遊び方（ヘルプ）を作る・改める・見直す。遊び方が保証することは `docs/プロダクト/ゲーム/GAME-007-遊び方.md` が決める。コードの置き場所と共通の契約は `.claude/rules/game-structure.md` の「遊び方」が決める。
 
 このスキルの言葉:

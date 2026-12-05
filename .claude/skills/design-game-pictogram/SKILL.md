@@ -14,9 +14,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 
 ゲーム一覧で対象ゲームを素早く識別でき、そのゲーム自身の姿を保ち、既存ピクトグラム群と並べても成立する高品質なピクトグラムを制作する Skill。
 
-## 起動
-
-`/design-game-pictogram`
+## 引数
 
 対象ゲーム、表示サイズ、色数などの制約を引数または会話 context から受け取る。
 
