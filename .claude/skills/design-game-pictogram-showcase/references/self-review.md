@@ -72,7 +72,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs
 
   ```sh
   node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs /tmp/pictogram-showcase-<game>/self-review.html
-  node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs /tmp/pictogram-showcase-<game>/review-human.html --device "iPhone 13" [--dark]
+  node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs /tmp/pictogram-showcase-<game>/review-human.html --device <iphone-16|iphone-6> [--dark]
   ```
 
   時刻を止めて拡大する・特定のフレームを撮るなど、それ以外の操作は一時ディレクトリに Node スクリプト（例: `/tmp/pictogram-showcase-<game>/zoom.cjs`）を書き、`node /tmp/pictogram-showcase-<game>/zoom.cjs` で実行する。Playwright は `require('<リポジトリの絶対パス>/scripts/playwright-load.cjs').loadPlaywright()` で読み込む（`NODE_PATH` は要らない）。`page.on('pageerror')` / `page.on('console')` を記録し、動きを減らす設定は `page.emulateMedia({ reducedMotion: 'reduce' })` で再現する。

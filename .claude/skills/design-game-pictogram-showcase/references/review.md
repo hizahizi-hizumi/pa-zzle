@@ -105,7 +105,7 @@
 - 「レビューJSON」でレビュー結果を表示してクリップボードへコピーする
 - `--db-doc <id>` を付けると、artifact の DB の `reviews/<id>` にも `{ review, updatedAt }` で保存する。`window.claude` が無い、または DB を使えない環境では「DB 未接続」と出して端末保存だけにする。端末に記録が無ければ DB の内容を読み込んで表示する
 - `<img>` の SVG には OS の動きを減らす設定が届かない場合がある。動きを減らす設定の確認はセルフレビュー（`observe_animation.cjs`）で行う
-- 人間は iOS の Claude アプリ（WebKit）で見ることがある。`<img>` の SVG 文書にはページの変数・フォントが届かず、古い WebKit が解釈しない記法はそこで崩れる（`references/motion.md` の 7 節）。生成後は `check_gallery.cjs --device "iPhone 13"` で崩れと `pageerror`、全候補のヒーローが時間とともに変化する（動いている）ことを確かめる。これは Chromium での確認なので、WebKit を確かめられなかったことは人間への報告に書く
+- 人間は iOS の Claude アプリ（WebKit）で見ることがある。`<img>` の SVG 文書にはページの変数・フォントが届かず、古い WebKit が解釈しない記法はそこで崩れる（`references/motion.md` の 7 節）。生成後は `check_gallery.cjs --device iphone-16` と `--device iphone-6` で崩れと `pageerror`、全候補のヒーローが時間とともに変化する（動いている）ことを確かめる。これは Chromium での確認なので、WebKit を確かめられなかったことは人間への報告に書く
 
 レビュー結果の形式:
 
