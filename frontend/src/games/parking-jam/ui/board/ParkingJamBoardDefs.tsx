@@ -5,6 +5,13 @@ import {
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 import type { ParkingJamBoardPaint } from "@/games/parking-jam/ui/board/parking-jam-board-paint";
 
+/** 駐車場の路面の色。上から下へ少しずつ暗くする。 */
+export const parkingJamLotColors = {
+  top: "#596267",
+  middle: "#4d565b",
+  bottom: "#424a4e",
+} as const;
+
 type ParkingJamBoardDefsProps = {
   board: ParkingJamBoard;
   paint: ParkingJamBoardPaint;
@@ -20,9 +27,9 @@ export function ParkingJamBoardDefs({
   return (
     <defs>
       <linearGradient id={paint.lotGradientId} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#596267" />
-        <stop offset="0.55" stopColor="#4d565b" />
-        <stop offset="1" stopColor="#424a4e" />
+        <stop offset="0" stopColor={parkingJamLotColors.top} />
+        <stop offset="0.55" stopColor={parkingJamLotColors.middle} />
+        <stop offset="1" stopColor={parkingJamLotColors.bottom} />
       </linearGradient>
       <linearGradient id={paint.glassGradientId} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#eaf8ff" />

@@ -1,8 +1,12 @@
 import { act, cleanup, render } from "@testing-library/react";
 
 import { TUTORIAL_CUE_HAND_ATTRIBUTE } from "@/components/TutorialCue";
-import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import {
+  _private,
+  TutorialFocusScrim,
+} from "@/components/TutorialOverlay/TutorialFocusScrim";
+import {
+  getTutorialSpotlightAreaColorStyle,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
   TUTORIAL_SPOTLIGHT_ATTRIBUTE,
 } from "@/components/TutorialSpotlight";
@@ -18,12 +22,15 @@ type SpotlightBox = {
 let container: HTMLElement;
 
 beforeEach(() => {
+  // jsdom はキャンバスに塗れないので、薄める色は盤面の色のままになる。
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   container = document.createElement("div");
   document.body.append(container);
 });
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   container.remove();
   vi.useRealTimers();
 });
@@ -196,6 +203,100 @@ describe("TutorialFocusScrim", () => {
     });
   });
 
+  describe("覆う範囲の要素に地が無く、祖先に地がある場合", () => {
+    beforeEach(() => {
+      container.style.backgroundColor = "rgb(14, 28, 21)";
+      addSpotlight(
+        { left: 0, top: 0, width: 100, height: 100 },
+        TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+      );
+      addSpotlight({ left: 10, top: 10, width: 20, height: 20 });
+      render(
+        <TutorialFocusScrim
+          active={true}
+          containerRef={{ current: container }}
+          scope="area"
+        />,
+      );
+    });
+
+    test("覆った所を暗くせず、祖先の地の色を半ば透かして重ね、薄めること", () => {
+      const washes = Array.from(
+        document.querySelectorAll("svg[data-tutorial-focus-scrim] > path"),
+      ).map((path) => ({
+        fill: path.getAttribute("fill"),
+        opacity: path.getAttribute("fill-opacity"),
+        masked: path.getAttribute("mask")?.startsWith("url(#"),
+      }));
+
+      expect(washes).toEqual([
+        { fill: "rgb(14, 28, 21)", opacity: "0.6", masked: true },
+      ]);
+    });
+  });
+
+  describe("盤面部品が覆う範囲に盤面の色を渡した場合", () => {
+    beforeEach(() => {
+      container.style.backgroundColor = "rgb(226, 229, 228)";
+      const area = addSpotlight(
+        { left: 0, top: 0, width: 100, height: 100 },
+        TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+      );
+      for (const [property, value] of Object.entries(
+        getTutorialSpotlightAreaColorStyle("#4d565b"),
+      )) {
+        area.style.setProperty(property, String(value));
+      }
+      addSpotlight({ left: 10, top: 10, width: 20, height: 20 });
+      render(
+        <TutorialFocusScrim
+          active={true}
+          containerRef={{ current: container }}
+          scope="area"
+        />,
+      );
+    });
+
+    test("祖先の地ではなく、渡された盤面の色で薄めること", () => {
+      const fills = Array.from(
+        document.querySelectorAll("svg[data-tutorial-focus-scrim] > path"),
+      ).map((path) => path.getAttribute("fill"));
+
+      expect(fills).toEqual(["#4d565b"]);
+    });
+  });
+
+  describe("同じ地の色の覆う範囲が重なった場合", () => {
+    beforeEach(() => {
+      container.style.backgroundColor = "rgb(14, 28, 21)";
+      addSpotlight(
+        { left: 0, top: 0, width: 60, height: 100 },
+        TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+      );
+      addSpotlight(
+        { left: 40, top: 0, width: 60, height: 100 },
+        TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+      );
+      render(
+        <TutorialFocusScrim
+          active={true}
+          containerRef={{ current: container }}
+          scope="area"
+        />,
+      );
+    });
+
+    test("重なった所を二重に薄めないよう、範囲をつないだ1つの形で薄めること", () => {
+      const washes = Array.from(
+        document.querySelectorAll("svg[data-tutorial-focus-scrim] > path"),
+      ).map((path) => path.getAttribute("d"));
+
+      expect(washes).toEqual([
+        "M0,0 H60 A0,0 0 0 1 60,0 V100 A0,0 0 0 1 60,100 H0 A0,0 0 0 1 0,100 V0 A0,0 0 0 1 0,0 Z M40,0 H100 A0,0 0 0 1 100,0 V100 A0,0 0 0 1 100,100 H40 A0,0 0 0 1 40,100 V0 A0,0 0 0 1 40,0 Z",
+      ]);
+    });
+  });
+
   describe("覆う範囲を指定しない場合", () => {
     beforeEach(() => {
       addSpotlight(
@@ -256,6 +357,19 @@ describe("TutorialFocusScrim", () => {
       expect(circles).toEqual([
         { cx: "26", cy: "36", r: "28", soft: true, strength: "0.3" },
       ]);
+    });
+  });
+
+  describe("shadeWashRgb", () => {
+    const cases = [
+      ["明るい盤面は黒へ寄せて沈める", [255, 255, 255], [179, 179, 179]],
+      ["暗い盤面は白へ寄せて持ち上げる", [14, 28, 21], [86, 96, 91]],
+    ] as const;
+
+    test.each(cases)("%sこと", (_, rgb, expected) => {
+      const result = _private.shadeWashRgb(rgb);
+
+      expect(result).toEqual(expected);
     });
   });
 });

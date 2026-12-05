@@ -1,6 +1,9 @@
 import { useRef } from "react";
 
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import {
   formatTsumeShogiSquareKey,
@@ -25,7 +28,10 @@ import {
   type TsumeShogiSquareHighlight,
 } from "@/games/tsume-shogi/ui/board/TsumeShogiSquareButton";
 import { formatTsumeShogiRank } from "@/games/tsume-shogi/ui/piece-label";
-import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
+import {
+  tsumeShogiBoardSurfaceColor,
+  tsumeShogiToneClassNames,
+} from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { useRejectedPieceFeedback } from "@/games/tsume-shogi/ui/use-rejected-piece-feedback";
 import { cn } from "@/lib/utils";
 
@@ -173,6 +179,10 @@ export function TsumeShogiBoard({
         aria-label="盤"
         {...(spotlitSquares !== null && {
           [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
+          // 盤の木はこの要素の外に敷いていて、地からは読めないので、木の色で薄めるよう渡す。
+          style: getTutorialSpotlightAreaColorStyle(
+            tsumeShogiBoardSurfaceColor,
+          ),
         })}
         className={cn(
           "relative col-start-2 row-start-2 grid grid-cols-9 grid-rows-9",
