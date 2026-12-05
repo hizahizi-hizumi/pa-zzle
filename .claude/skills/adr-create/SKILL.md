@@ -110,4 +110,3 @@ pa-zzleの重要な意思決定を MADR v3 ベースの ADR として作成す�
 - 本文 `要約` と CSV `summary` を別々の文章にしない。
 - ADR を今の決まりの正本として扱わない。
 - 既存 ADR の `status`・`partially_superseded_by`・置き換えの注記を自動で書き換えない。
-- 自動コミット / 自動 PR は作成しない。
