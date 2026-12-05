@@ -129,7 +129,7 @@ argument-hint: <game>
         - 手を重ねて状態を進めるパズルでは、どう進めても手詰まりにならない。
         - 手詰まりを避けられないパズルでは、教えた操作（待ったや盤面を戻すなど）で手詰まりから戻れる。
         - レベル1を進めるのに要る読みが、手を離した後にも要る。
-3. 実装する: 本番の盤面部品と演出を使い、`.claude/rules/game-structure.md` の「チュートリアル」に従って作る。
+3. 実装する: 本番の盤面部品と演出を使い、`.claude/rules/game-structure.md` の「チュートリアルと遊び方」に従って作る。
    - ゲーム独自の見た目を足さない。
 4. 言葉を整える: `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` の「言葉を整える流れ」に従う。
    - 表は2-2の表、編集者役の依頼は `references/review-requests.md` の「編集者役」にする。
@@ -206,7 +206,7 @@ PO から指摘を受けたとき:
 
 ## 出力先
 
-- 盤面・ステップ・手の判定、2-3のテスト、画面、ゲームのホームとプレイ画面への渡し方: `.claude/rules/game-structure.md` の「チュートリアル」が決める置き場所。
+- 盤面・ステップ・手の判定、2-3のテスト、画面、ゲームのホームとプレイ画面への渡し方: `.claude/rules/game-structure.md` の「チュートリアルと遊び方」が決める置き場所。
 - 盤面とステップの表: スクラッチのディレクトリの `tutorial-<game>-table.md`（PR を開いた後も表はこのファイルで直す）。
 
 ## 補助ファイル
@@ -226,7 +226,7 @@ PO から指摘を受けたとき:
 | `docs/プロダクト/パズル/` の該当パズルの仕様 | 動作フローの1で固有の体験と教え方の意図を確かめるとき |
 | `frontend/src/games/<game>/ui/<Game>HowToPlayDialog.tsx` | 動作フローの1でルールを書き出すとき。ステップで教えない操作の任せ先。4で呼び名と動詞を突き合わせるとき |
 | `frontend/src/games/<game>/puzzle/` | 動作フローの1でルールの実装を読むとき。2で盤面を探し、手を判定するとき |
-| `.claude/rules/game-structure.md` の「チュートリアル」節と「依存方向」の `ui/`、`frontend/scripts/dependency-rules.ts` の `tutorial/` の規則 | 動作フローの3でコードを置くとき |
+| `.claude/rules/game-structure.md` の「チュートリアルと遊び方」節と「依存方向」の `ui/`、`frontend/scripts/dependency-rules.ts` の `tutorial/` の規則 | 動作フローの3でコードを置くとき |
 | `docs/開発/画面レビュー手順.md` | 動作フローの5で画面を確かめるとき |
 | `frontend/src/games/tutorial.ts` | 動作フローの3でステップの進行と違反の一言を作るとき |
 | `frontend/src/components/TutorialOverlay.tsx`、`frontend/src/components/TutorialOverlay/TutorialStage.tsx` | 動作フローの3で画面を作るとき（`presentation="stage"` と、その props） |
