@@ -4,7 +4,7 @@
 
 「いつ」は作る順番の項目か工程の名前で書く。項目は同じディレクトリの `build-order.md`。工程: 認識合わせ・実装・作り込み・反映（最終レビューの指摘の反映）・最終レビュー。全項目に効くものは「全項目」。
 
-難易度と問題の質の失敗は、`/design-game-difficulty` の `references/pitfalls.md` にある。配り方は SKILL.md の「実行役」。
+難易度と問題の質の失敗は、この集に入れず `.claude/skills/share/puzzle/difficulty-pitfalls.md` に置く。どちらの集を誰に配るかは SKILL.md の「実行役」の配り方に従う。
 
 ## 面白さ・問題の質
 
