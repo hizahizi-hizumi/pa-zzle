@@ -1,8 +1,14 @@
 # 難易度の失敗パターン
 
-過去のパズル追加・作り直しで、人間に指摘されてから直したもののうち、難易度と問題の質に関わるもの。各行は「兆候 → 予防（流れの番号と検査の ID）」。予防の流れと検査は `design-game-difficulty` スキルのもの。予防の流れの番号を引くときは `.claude/skills/design-game-difficulty/SKILL.md` の「流れ」を読み、検査の ID を引くときは `.claude/skills/design-game-difficulty/references/checks.md` の同じ ID の検査を読む。
+過去のパズル追加・作り直しで、人間に指摘されてから直したもののうち、難易度と問題の質に関わるもの。
+各行は「兆候 → 予防（流れの番号と検査の ID）」。
+予防の流れと検査は `design-game-difficulty` スキルのもの。
+予防の流れの番号を引くときは `.claude/skills/design-game-difficulty/SKILL.md` の「流れ」を読み、検査の ID を引くときは `.claude/skills/design-game-difficulty/references/checks.md` の同じ ID の検査を読む。
 
-`design-game-difficulty` の中では、各行の予防の流れと検査を当てる。ほかのエージェントがこの集を当てるときは、各行の予防の欄に書かれた確かめ方で、兆候が出ていないかを確かめる。検査は `design-game-difficulty` が測った結果（`difficulty-checks.md` の同じ ID の行）を見る。ほかのエージェントが当てたときは、当たった行を直すかどうかを、そのエージェントを起動した側が決める。
+`design-game-difficulty` の中では、各行の予防の流れと検査を当てる。
+ほかのエージェントがこの集を当てるときは、各行の予防の欄に書かれた確かめ方で、兆候が出ていないかを確かめる。
+検査は `design-game-difficulty` が測った結果（`difficulty-checks.md` の同じ ID の行）を見る。
+ほかのエージェントが当てたときは、当たった行を直すかどうかを、そのエージェントを起動した側が決める。
 
 ## 面白さ・問題の質
 
