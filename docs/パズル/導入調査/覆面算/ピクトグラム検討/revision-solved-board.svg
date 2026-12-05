@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="覆面算">
+  <g fill="var(--game-pictogram-soft)"><rect x="45" y="10" width="26" height="28" rx="4"/><rect x="75" y="10" width="26" height="28" rx="4"/><rect x="45" y="40" width="26" height="28" rx="4"/><rect x="75" y="40" width="26" height="28" rx="4"/><rect x="45" y="82" width="26" height="28" rx="4"/><rect x="75" y="82" width="26" height="28" rx="4"/></g>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 54H35M28 47V61M18 76H102" stroke="var(--game-pictogram-soft)"/>
+    <path d="M53 19L59 14V34M82.5 19.5A5.5 5.5 0 0 1 93.5 19.5C93.5 24 89 27 82.5 34H94M52.5 49.5A5.5 5.5 0 0 1 63.5 49.5C63.5 54 59 57 52.5 64H64M83 49L89 44V64M52.5 86H63.5L57.5 94.5A5.75 5.75 0 1 1 52.5 103.5M82.5 86H93.5L87.5 94.5A5.75 5.75 0 1 1 82.5 103.5" stroke="var(--game-pictogram-strong)"/>
+  </g>
+</svg>
