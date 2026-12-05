@@ -26,22 +26,16 @@ else
   exit 1
 fi
 
-case "$CURRENT_BRANCH" in
-  main|master|staging)
-    if [ "$CURRENT_BRANCH" != "$BASE_BRANCH" ]; then
-      echo "ERROR: 保護対象ブランチ '$CURRENT_BRANCH' 上の差分を別base '$BASE_BRANCH' へ持ち越しません" >&2
-      exit 1
-    fi
-    IS_CREATE_BRANCH=true
-    ;;
-  *)
-    if [ "$CURRENT_BRANCH" = "$BASE_BRANCH" ]; then
-      IS_CREATE_BRANCH=true
-    else
-      IS_CREATE_BRANCH=false
-    fi
-    ;;
-esac
+if [ "$CURRENT_BRANCH" = "main" ] && [ "$BASE_BRANCH" != "main" ]; then
+  echo "ERROR: main の上から別base '$BASE_BRANCH' への作業はしません" >&2
+  exit 1
+fi
+
+if [ "$CURRENT_BRANCH" = "$BASE_BRANCH" ]; then
+  IS_CREATE_BRANCH=true
+else
+  IS_CREATE_BRANCH=false
+fi
 
 echo "baseBranch=$BASE_BRANCH"
 echo "baseRef=$BASE_REF"

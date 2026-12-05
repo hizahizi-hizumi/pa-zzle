@@ -6,7 +6,7 @@ description: >
   "変更をコミット", "差分をコミット", "適切な粒度でコミット", "コミットを分割して作成",
   "commit changes", "make commits", "split into commits", "コミット作成".
 argument-hint: "preview=false, scope=all"
-allowed-tools: Read, Glob, Bash(git rev-parse *), Bash(git branch --show-current), Bash(git branch -r *), Bash(git status *), Bash(git diff *), Bash(git log *), Bash(git restore --staged *), Bash(git add *), Bash(git commit -m *), TaskCreate, TaskUpdate, TaskGet, TaskList
+allowed-tools: Read, Glob, Bash(bash */.claude/skills/share/validate-input.sh *), Bash(git status *), Bash(git diff *), Bash(git log *), Bash(git restore --staged *), Bash(git add *), Bash(git commit -m *), TaskCreate, TaskUpdate, TaskGet, TaskList
 ---
 
 # 現在ブランチへのコミット作成
@@ -22,15 +22,18 @@ allowed-tools: Read, Glob, Bash(git rev-parse *), Bash(git branch --show-current
 
 ### 1. 入力検証
 
-- Git 管理下であることを `git rev-parse --git-dir` で確認する。
-- `git branch --show-current` が空なら停止する。
-- `main` / `master` / `staging` 上ではコミットしない。作業ブランチが必要なら `commit-pr` を使う。
-- `git status --porcelain=v1 -uall` で対象差分があることを確認する。
-- リモートに同名ブランチが存在する場合、公開済み履歴を書き換えない。例外は、そのブランチの PR の中で指摘を直す修正を元のコミットに含めるときだけで、push は `--force-with-lease` で行う。
+1. 入力を確かめるスクリプトを動かす。`ERROR:` を出して失敗したら、その内容を報告して止まる。
+
+   ```bash
+   bash ${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh main
+   ```
+
+2. `isCreateBranch=true`（今のブランチが `main`）なら、コミットせずに止まる。作業ブランチが要るなら `commit-pr` を使うよう報告する。
+3. `git status --porcelain=v1 -uall` で対象差分があることを確かめる。無ければコミットせず、その旨を報告して止まる。
 
 ### 2. ルール読込
 
-`${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` を読み、コミット境界とメッセージ規約を適用する。
+`${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` を読む。
 
 ### 3. 差分把握
 
@@ -46,16 +49,7 @@ git diff --staged
 
 ### 4. コミット計画
 
-1コミットを1つの論理的変更として設計する。
-
-- 機械的変更と意味変更を分ける。
-- 純粋なリファクタと挙動変更を原則分ける。
-- 依存更新 / CI / 開発環境変更と機能変更を原則分ける。
-- 実装と対応するテスト・契約変更を分離すると中間状態が壊れる場合は同じコミットに置く。
-- ディレクトリ境界ではなく、変更理由と独立してrevertできる単位で判断する。
-- 可能な範囲で各コミットを、変更範囲に対応する `AGENTS.md` の検証コマンドが通る状態にする。
-
-各コミットについて、対象ファイル / hunk、メッセージ、順序を確定する。
+2 で読んだ `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` のコア原則とまとまりの判断に当てて差分を分け、各コミットの対象ファイル / hunk、メッセージ、順序を決める。メッセージは同じファイルのメッセージ規約に従う。
 
 ### 5. コミット実行
 
@@ -71,4 +65,5 @@ git diff --staged
 
 ## 参照
 
-- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` — コミット粒度・メッセージ・履歴品質の正
+- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/validate-input.sh` — 手順1で動かす入力の確かめ
+- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` — 手順2で読む。コミット粒度・メッセージ・履歴品質の正
