@@ -25,14 +25,20 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
+/** 動かした要素を記録する、Web Animations API の動き。 */
+const animate = vi.fn();
+
 beforeEach(() => {
   vi.useFakeTimers();
+  animate.mockClear();
+  Element.prototype.animate = animate as unknown as Element["animate"];
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
+  Reflect.deleteProperty(Element.prototype, "animate");
 });
 
 /** 遊び方と同じく、元に戻すボタンを持つ面に置いて描く。 */
@@ -82,14 +88,17 @@ function listPlayedSounds(): (string | undefined)[] {
     );
 }
 
-/** 現れる動きを流しているタイルのマスの名前。 */
+/** 現れる動き（数字が点くちらつき）を数字に掛けたマスの名前。 */
 function readAppearingCells(): string[] {
-  return readCellNames().filter((name) =>
-    screen
-      .getByRole("button", { name })
-      .querySelector("[data-takuzu-tile] svg")
-      ?.classList.contains("animate-in"),
+  const appearingDigits = animate.mock.contexts.filter(
+    (element): element is Element =>
+      element instanceof Element &&
+      element.matches("[data-takuzu-tile] svg > g"),
   );
+  return readCellNames().filter((name) => {
+    const cell = screen.getByRole("button", { name });
+    return appearingDigits.some((digit) => cell.contains(digit));
+  });
 }
 
 function isResetDisabled(): boolean {
@@ -106,12 +115,12 @@ describe("TouchableRuleExample", () => {
       renderInPanel(<TouchableRuleExample board={board} rule="run" />);
     });
 
-    test("触る前は、✓ できる を添え、押す所のマスに、押すとなる丸を示すこと", () => {
+    test("触る前は、✓ できる を添え、押す所のマスに、押すとなる1を示すこと", () => {
       const verdict = readVerdict();
       const cells = readCellNames();
 
       expect(verdict).toBe("できる");
-      expect(cells).toEqual(["1行1列 丸", "1行2列 丸", "1行3列 四角 押すと丸"]);
+      expect(cells).toEqual(["1行1列 1", "1行2列 1", "1行3列 0 押すと1"]);
       expect(isResetDisabled()).toBe(true);
     });
 
@@ -122,35 +131,35 @@ describe("TouchableRuleExample", () => {
     });
 
     test("押して置いたタイルだけを現れさせること", () => {
-      press(/^1行3列 四角/);
+      press(/^1行3列 0/);
 
       const appearing = readAppearingCells();
 
-      expect(appearing).toEqual(["1行3列 丸"]);
+      expect(appearing).toEqual(["1行3列 1"]);
     });
 
     test("押す所を押すと、印と同じ時間だけ待ってから ✕ できない に替わり、手がかりが消えること", () => {
-      press(/^1行3列 四角/);
+      press(/^1行3列 0/);
       const beforeMarks = readVerdict();
       waitForMarks();
 
       expect(beforeMarks).toBe("できる");
       expect(readVerdict()).toBe("できない");
       expect(readCellNames()).toEqual([
-        "1行1列 丸 3連続",
-        "1行2列 丸 3連続",
-        "1行3列 丸 3連続",
+        "1行1列 1 3連続",
+        "1行2列 1 3連続",
+        "1行3列 1 3連続",
       ]);
       expect(isResetDisabled()).toBe(false);
     });
 
     test("素早く2回押して、反した姿を通り過ぎると、✕ できない を出さないこと", () => {
-      press(/^1行3列 四角/);
+      press(/^1行3列 0/);
       act(() => {
         vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS - 1);
       });
       const midway = readVerdict();
-      press(/^1行3列 丸/);
+      press(/^1行3列 1/);
       waitForMarks();
 
       expect(midway).toBe("できる");
@@ -158,19 +167,19 @@ describe("TouchableRuleExample", () => {
     });
 
     test("押し続けて最初の形に戻ると、手がかりが戻り、元に戻すが消えること", () => {
-      press(/^1行3列 四角/);
-      press(/^1行3列 丸/);
+      press(/^1行3列 0/);
+      press(/^1行3列 1/);
       const resetDisabledMidway = isResetDisabled();
       press(/^1行3列 空き/);
 
       expect(resetDisabledMidway).toBe(false);
-      expect(readCellNames()).toContain("1行3列 四角 押すと丸");
+      expect(readCellNames()).toContain("1行3列 0 押すと1");
       expect(isResetDisabled()).toBe(true);
     });
 
     test("押すたびに、本番と同じ置いた音と空きにした音を鳴らすこと", () => {
-      press(/^1行3列 四角/);
-      press(/^1行3列 丸/);
+      press(/^1行3列 0/);
+      press(/^1行3列 1/);
       press(/^1行3列 空き/);
 
       const sounds = listPlayedSounds();
@@ -179,7 +188,7 @@ describe("TouchableRuleExample", () => {
     });
 
     test("マウスの右クリックでは、本番と同じく逆の順に変わること", () => {
-      const third = screen.getByRole("button", { name: /^1行3列 四角/ });
+      const third = screen.getByRole("button", { name: /^1行3列 0/ });
 
       fireEvent.pointerDown(third, { pointerType: "mouse" });
       fireEvent.contextMenu(third);
@@ -190,18 +199,18 @@ describe("TouchableRuleExample", () => {
 
     describe("押す所を押して反した姿にした場合", () => {
       beforeEach(() => {
-        press(/^1行3列 四角/);
+        press(/^1行3列 0/);
         waitForMarks();
         vi.mocked(playSound).mockClear();
       });
 
       test("押してルールに反さなくなると、すぐ ✓ できる に戻ること", () => {
-        press(/^1行3列 丸/);
+        press(/^1行3列 1/);
 
         expect(readVerdict()).toBe("できる");
         expect(readCellNames()).toEqual([
-          "1行1列 丸",
-          "1行2列 丸",
+          "1行1列 1",
+          "1行2列 1",
           "1行3列 空き",
         ]);
       });
@@ -210,7 +219,7 @@ describe("TouchableRuleExample", () => {
         fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
 
         expect(readVerdict()).toBe("できる");
-        expect(readCellNames()).toContain("1行3列 四角 押すと丸");
+        expect(readCellNames()).toContain("1行3列 0 押すと1");
         expect(isResetDisabled()).toBe(true);
       });
 
@@ -237,16 +246,16 @@ describe("TouchableRuleExample", () => {
       );
     });
 
-    test("触る前は、✓ できる と四角と丸の4つずつを添え、押すと丸が5つになる四角に手がかりを付けること", () => {
+    test("触る前は、✓ できる と0と1の4つずつを添え、押すと1が5つになる0に手がかりを付けること", () => {
       const figure = screen.queryByRole("figure", { name: /^できる/ });
 
       expect(figure?.textContent).toMatch(/44$/);
-      expect(readHintedCells()).toEqual(["1行5列 四角 押すと丸"]);
+      expect(readHintedCells()).toEqual(["1行5列 0 押すと1"]);
       expect(isResetDisabled()).toBe(true);
     });
 
     test("押す所を押すと、本番の判定で行の個数超過が付き、✕ できない になり、手がかりが消えること", () => {
-      press(/押すと丸$/);
+      press(/押すと1$/);
       waitForMarks();
 
       expect(readVerdict()).toBe("できない");
@@ -257,7 +266,7 @@ describe("TouchableRuleExample", () => {
     });
 
     test("押す所を押すと、数も ✓ / ✕ と同じく、印と同じ時間だけ待ってから替わること", () => {
-      press(/押すと丸$/);
+      press(/押すと1$/);
       const beforeMarks = screen.getByRole("figure", {
         name: /^できる/,
       }).textContent;
@@ -271,8 +280,8 @@ describe("TouchableRuleExample", () => {
     });
 
     test("1マス空けると、✓ を出さずに 途中 と、空けた後の数を添えること", () => {
-      press(/^1行5列 四角/);
-      press(/^1行5列 丸/);
+      press(/^1行5列 0/);
+      press(/^1行5列 1/);
       waitForMarks();
 
       const figure = screen.queryByRole("figure", { name: /^途中/ });
@@ -282,12 +291,12 @@ describe("TouchableRuleExample", () => {
     });
 
     test("押し続けて最初の形に戻ると、✓ できる と手がかりが戻ること", () => {
-      press(/^1行5列 四角/);
-      press(/^1行5列 丸/);
+      press(/^1行5列 0/);
+      press(/^1行5列 1/);
       press(/^1行5列 空き/);
 
       expect(readVerdict()).toBe("できる");
-      expect(readCellNames()).toContain("1行5列 四角 押すと丸");
+      expect(readCellNames()).toContain("1行5列 0 押すと1");
     });
   });
 
@@ -345,7 +354,7 @@ describe("TouchableRuleExample", () => {
         const markedCells = readMarkedCells();
 
         expect(verdict).toBe("途中");
-        expect(hintedCells).toEqual(["2行3列 空き 押すと四角"]);
+        expect(hintedCells).toEqual(["2行3列 空き 押すと0"]);
         expect(markedCells).toEqual([]);
       });
 
@@ -362,11 +371,11 @@ describe("TouchableRuleExample", () => {
         waitForMarks();
         const midwayVerdict = readVerdict();
         const midwayHints = readHintedCells();
-        press(/押すと四角$/);
+        press(/押すと0$/);
         waitForMarks();
 
         expect(midwayVerdict).toBe("途中");
-        expect(midwayHints).toEqual(["2行7列 空き 押すと四角"]);
+        expect(midwayHints).toEqual(["2行7列 空き 押すと0"]);
         expect(readVerdict()).toBe("できない");
         expect(
           screen.queryByRole("figure", { name: /^できない$/ }),
@@ -386,14 +395,14 @@ describe("TouchableRuleExample", () => {
       examples: runRuleExamples,
       rule: "run",
       initialMark: "3連続",
-      pressed: /^3行1列 四角/,
+      pressed: /^3行1列 0/,
     },
     {
       name: "4つずつのできない形",
       examples: countRuleExamples,
       rule: "overfilled",
       initialMark: "行の個数超過",
-      pressed: /^1行1列 四角/,
+      pressed: /^1行1列 0/,
     },
   ] as const)("$nameの場合", ({ examples, rule, initialMark, pressed }) => {
     const disallowed = examples.find(({ verdict }) => verdict === "disallowed");
@@ -435,25 +444,25 @@ describe("TouchableRuleExample", () => {
         reason: "3つ以上続いている",
       },
       {
-        name: "同じ並びの例で丸が多い",
+        name: "同じ並びの例で1が多い",
         board: duplicateRuleExamples[0]?.board ?? { rows: [] },
         rule: "duplicate",
         presses: [/^1行1列/],
-        reason: "丸が5つ",
+        reason: "1が5つ",
       },
       {
-        name: "同じ並びの例で四角が多い",
+        name: "同じ並びの例で0が多い",
         board: duplicateRuleExamples[0]?.board ?? { rows: [] },
         rule: "duplicate",
         presses: [/^2行4列/, /^2行4列/],
-        reason: "四角が5つ",
+        reason: "0が5つ",
       },
       {
-        name: "同じ並びの例で3つ続いて丸も多い",
+        name: "同じ並びの例で3つ続いて1も多い",
         board: duplicateRuleExamples[1]?.board ?? { rows: [] },
         rule: "duplicate",
         presses: [/^2行7列/, /^2行7列/],
-        reason: "3つ以上続いている・丸が5つ",
+        reason: "3つ以上続いている・1が5つ",
       },
       {
         name: "3つ続けないを教える2行の例で同じ並び",

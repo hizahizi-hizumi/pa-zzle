@@ -10,6 +10,9 @@ import clearedWave2SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-2.fl
 import clearedWave3SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-3.flac";
 import clearedWave4SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-4.flac";
 import clearedWave5SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-5.flac";
+import clearedWave6SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-6.flac";
+import clearedWave7SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-7.flac";
+import clearedWave8SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-8.flac";
 import emptiedSoundUrl from "@/games/takuzu/assets/sounds/emptied.flac";
 import invalidSoundUrl from "@/games/takuzu/assets/sounds/invalid.flac";
 import tileAPlacedSoundUrl from "@/games/takuzu/assets/sounds/tile-a-placed.flac";
@@ -30,7 +33,7 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** A と B で見た目が違うので音も分ける。 */
+/** 0 と 1 で文字が違うので、キーの音も高さを分ける。 */
 const tilePlacedSounds: Record<TakuzuTile, SoundEffect> = {
   a: defineSoundEffect(tileAPlacedSoundUrl),
   b: defineSoundEffect(tileBPlacedSoundUrl),
@@ -50,24 +53,30 @@ const clearedWaveSounds = [
   clearedWave3SoundUrl,
   clearedWave4SoundUrl,
   clearedWave5SoundUrl,
+  clearedWave6SoundUrl,
+  clearedWave7SoundUrl,
+  clearedWave8SoundUrl,
 ].map(defineSoundEffect);
 
 const clearedChordSound = defineSoundEffect(clearedChordSoundUrl);
 
 function getClearedSoundLayers(boardSize: number): readonly SoundLayer[] {
-  // 波の順番はマスの「行 + 列」。
-  const lastWaveStep = (boardSize - 1) * 2;
-  return [
-    ...clearedWaveSounds.map(
-      function createWaveLayer(sound, index): SoundLayer {
-        const step = (lastWaveStep * index) / clearedWaveSounds.length;
-        return { sound, offsetMs: getWaveStepOffsetMs(step) };
-      },
-    ),
-    {
-      sound: clearedChordSound,
-      offsetMs: getWaveStepOffsetMs(lastWaveStep),
+  // 波の順番はマスの行。行ごとに1つ、上の行ほど低い電子音を鳴らし、読み終えた次の間で和音を鳴らす。
+  const rowLayers = Array.from(
+    { length: boardSize },
+    function createRowLayer(_, row): SoundLayer {
+      const soundIndex = Math.floor(
+        (row * clearedWaveSounds.length) / boardSize,
+      );
+      return {
+        sound: clearedWaveSounds[soundIndex] as SoundEffect,
+        offsetMs: getWaveStepOffsetMs(row),
+      };
     },
+  );
+  return [
+    ...rowLayers,
+    { sound: clearedChordSound, offsetMs: getWaveStepOffsetMs(boardSize) },
   ];
 }
 
@@ -104,7 +113,7 @@ export function useTakuzuSoundEffects(
 ) {
   usePrepareSoundEffects(takuzuSounds);
   useOperationSound(operation, playOperationSound);
-  // 左上のタイルがいちばん膨らむのに合わせて鳴らし始める。
+  // 最初の行がいちばん明るく光るのに合わせて鳴らし始める。
   useClearSound(progress, function playClearSound() {
     playLayeredSound(getClearedSoundLayers(boardSize), {
       delayMs: CLEAR_WAVE_PEAK_MS,

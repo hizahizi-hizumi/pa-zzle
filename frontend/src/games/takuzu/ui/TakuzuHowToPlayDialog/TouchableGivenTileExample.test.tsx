@@ -90,20 +90,20 @@ describe("TouchableGivenTileExample", () => {
 
   test("触る前は、手がかりを付けた最初からあるタイルを押す手の答え ✕ 変えられない と、色の凡例を添えること", () => {
     const verdict = readVerdict();
-    const legend = screen.queryByRole("figure", { name: /最初から ?置いた$/ });
+    const legend = screen.queryByRole("figure", { name: /最初から ?入れた$/ });
 
     expect(verdict).toBe("変えられない");
     expect(legend).not.toBeNull();
     expect(hasHint()).toBe(true);
     expect(readCellNames()).toEqual([
-      "1行1列 四角 固定",
-      "1行2列 四角",
-      "1行3列 丸 固定",
+      "1行1列 0 固定",
+      "1行2列 0",
+      "1行3列 1 固定",
     ]);
   });
 
   test("最初からあるタイルを押すと、本番の盤面と同じ揺れを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
-    const given = screen.getByRole("button", { name: "1行1列 四角 固定" });
+    const given = screen.getByRole("button", { name: "1行1列 0 固定" });
 
     fireEvent.click(given);
 
@@ -114,7 +114,7 @@ describe("TouchableGivenTileExample", () => {
     );
     expect(readVerdict()).toBe("変えられない");
     expect(hasHint()).toBe(false);
-    expect(readCellNames()[0]).toBe("1行1列 四角 固定");
+    expect(readCellNames()[0]).toBe("1行1列 0 固定");
     expect(
       screen.getByRole<HTMLButtonElement>("button", { name: "例を元に戻す" })
         .disabled,
@@ -123,14 +123,14 @@ describe("TouchableGivenTileExample", () => {
 
   describe("置いたタイルを押した場合", () => {
     beforeEach(() => {
-      fireEvent.click(screen.getByRole("button", { name: "1行2列 四角" }));
+      fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
     });
 
     test("本番と同じ順に変わり、✓ 変えられる に替わること", () => {
       const verdict = readVerdict();
 
       expect(verdict).toBe("変えられる");
-      expect(readCellNames()[1]).toBe("1行2列 丸");
+      expect(readCellNames()[1]).toBe("1行2列 1");
     });
 
     test("元に戻すと、触る前の姿と手がかりに戻ること", () => {
@@ -138,13 +138,13 @@ describe("TouchableGivenTileExample", () => {
 
       expect(readVerdict()).toBe("変えられない");
       expect(hasHint()).toBe(true);
-      expect(readCellNames()[1]).toBe("1行2列 四角");
+      expect(readCellNames()[1]).toBe("1行2列 0");
     });
   });
 
   test("最初からあるタイルを押すと本番と同じ通らない音を、置いたタイルを押すと本番と同じ置いた音を鳴らすこと", () => {
-    fireEvent.click(screen.getByRole("button", { name: "1行1列 四角 固定" }));
-    fireEvent.click(screen.getByRole("button", { name: "1行2列 四角" }));
+    fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
+    fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
 
     const sounds = listPlayedSounds();
 
@@ -160,15 +160,15 @@ describe("TouchableGivenTileExample", () => {
     });
 
     test("本番の盤面と同じく、最初からあるタイルを揺らさずに変えないこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "1行1列 四角 固定" }));
+      fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
 
       expect(animate).not.toHaveBeenCalled();
-      expect(readCellNames()[0]).toBe("1行1列 四角 固定");
+      expect(readCellNames()[0]).toBe("1行1列 0 固定");
     });
 
     test("本番と同じく、画面が何も変わらない最初からあるタイルの操作には音を鳴らさず、置いたタイルの操作には鳴らすこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "1行1列 四角 固定" }));
-      fireEvent.click(screen.getByRole("button", { name: "1行2列 四角" }));
+      fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
+      fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
 
       const sounds = listPlayedSounds();
 

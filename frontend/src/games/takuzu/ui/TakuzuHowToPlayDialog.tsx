@@ -142,8 +142,8 @@ const arrowKeyLabels = {
 } as const satisfies Record<TakuzuArrowKeyMove["key"], string>;
 
 const placementDescriptions = [
-  { cell: "a", description: "四角を/置きます。" },
-  { cell: "b", description: "丸を/置きます。" },
+  { cell: "a", description: "0を/入れます。" },
+  { cell: "b", description: "1を/入れます。" },
   { cell: null, description: "空きに/します。" },
 ] as const satisfies readonly { cell: TakuzuCell; description: string }[];
 
@@ -159,7 +159,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスを/空き・四角・丸の順に/変えます。",
+    description: "選んだマスを/空き・0・1の順に/変えます。",
   },
   ...placementDescriptions.map(({ cell, description }) => ({
     keys: takuzuPlacementKeys
@@ -223,7 +223,7 @@ function renderScoreRows(item: keyof typeof TAKUZU_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={restart}
         deduction={formatDeduction(TAKUZU_RESTART_PENALTY)}
-        text="戻して消えたタイルは/置き直しに/数えません。"
+        text="戻して消えた数字は/置き直しに/数えません。"
       />
       <HowToPlayScoreRow
         measure={undo}
@@ -247,19 +247,19 @@ export function TakuzuHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="四角と丸の/タイルで/盤面を/埋める/パズルです。"
+      description="0と1の/数字で/盤面を/埋める/パズルです。"
       goal={<GoalPlayback goal={goalFigure} />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           {renderRule(
-            "同じタイルが続くのは/縦も横も/2つまでです。",
+            "同じ数字が続くのは/縦も横も/2つまでです。",
             "run",
             runRuleExamples,
           )}
           {renderRule(
-            `どの行にも/列にも/四角と丸を/${TAKUZU_BOARD_SIZE / 2}つずつ置きます。`,
+            `どの行にも/列にも/0と1を/${TAKUZU_BOARD_SIZE / 2}つずつ入れます。`,
             "overfilled",
             countRuleExamples,
             { showsTileCounts: true },
@@ -271,7 +271,7 @@ export function TakuzuHowToPlayDialog({
             { marksRowDifferences: true },
           )}
           <HowToPlayRule
-            text="最初からあるタイルは/変えられません。"
+            text="最初からある数字は/変えられません。"
             arrangement="stacked"
             examples={<TouchableGivenTileExample board={givenTileStrip} />}
           />
@@ -279,11 +279,11 @@ export function TakuzuHowToPlayDialog({
       }
       operations={
         <>
-          <HowToPlaySection title="置き方">
+          <HowToPlaySection title="入れ方">
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを押すたびに/空き・四角・丸の順に/変わります。"
+                text="マスを押すたびに/空き・0・1の順に/変わります。"
                 arrangement="stacked"
                 examples={
                   <TouchableCycleExample

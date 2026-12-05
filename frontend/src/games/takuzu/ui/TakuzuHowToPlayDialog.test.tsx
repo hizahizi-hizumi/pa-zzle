@@ -77,12 +77,12 @@ describe("TakuzuHowToPlayDialog", () => {
       expect(goals).toHaveLength(1);
     });
 
-    test("操作のタブを、置き方・やり直し・キーボードのまとまりに分けること", () => {
+    test("操作のタブを、入れ方・やり直し・キーボードのまとまりに分けること", () => {
       const panel = openTab("操作");
 
       const titles = listSectionTitles(panel);
 
-      expect(titles).toEqual(["置き方", "やり直し", "キーボード"]);
+      expect(titles).toEqual(["入れ方", "やり直し", "キーボード"]);
     });
 
     test("採点のタブで、結果画面と同じ順と満点の見出しを並べること", () => {
@@ -160,8 +160,8 @@ describe("TakuzuHowToPlayDialog", () => {
       inViolatingRun: false,
     }));
     const placedCellByDescription: Readonly<Record<string, TakuzuCell>> = {
-      "四角を置きます。": "a",
-      "丸を置きます。": "b",
+      "0を入れます。": "a",
+      "1を入れます。": "b",
       "空きにします。": null,
     };
     const arrowKeyByLabel: Readonly<Record<string, string>> = {
@@ -232,9 +232,9 @@ describe("TakuzuHowToPlayDialog", () => {
         ),
       );
       expect(rows.map(({ keys }) => keys)).toEqual([
+        ["0"],
         ["1"],
-        ["2"],
-        ["0", "Delete", "Backspace"],
+        ["Delete", "Backspace"],
       ]);
     });
 
