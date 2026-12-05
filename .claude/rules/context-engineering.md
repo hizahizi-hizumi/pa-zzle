@@ -11,7 +11,8 @@ paths:
 
 ## 置き場所
 
-- 全作業で読む指示は `AGENTS.md` に置く。Claude Code 固有の指示だけ `CLAUDE.md` に置く。
+- 全作業で読む指示は `AGENTS.md` に置く。
+- Claude Code 固有の指示だけ `CLAUDE.md` に置く。
 - 対象パスで決まる規約は `.claude/rules/` に置き、`paths` で適用範囲を限定する。
 - 特定の作業の実行手順、補助資料、検査スクリプトは `.claude/skills/<name>/` に置く。
 - 独立した文脈で作業させる役割は `.claude/agents/<name>.md` に置く。
@@ -29,4 +30,5 @@ paths:
 
 - サブディレクトリ固有の規約は `paths` 付きルールに置き、サブディレクトリの `CLAUDE.md` は作らない。
 - `CLAUDE.md` と `paths` のないルールを分割する前に、毎セッション必要な指示だけが残っているか確かめる。
-- `CLAUDE.md`・ルール・Skill・Agent の定義は人がレビューして確定する。生成物をそのまま採用しない。
+- `CLAUDE.md`・ルール・Skill・Agent の定義は人がレビューして確定する。
+  - 生成物をそのまま採用しない。

@@ -1,10 +1,12 @@
 # 編集者役への依頼
 
-チュートリアル（`design-puzzle-tutorial`）と遊び方（`design-puzzle-how-to-play`）の画面の文を、編集者役のサブエージェントに見直させる依頼。`.claude/skills/share/puzzle/explanation-wording.md` の「言葉を整える流れ」の2で使う。
+チュートリアル（`design-puzzle-tutorial`）と遊び方（`design-puzzle-how-to-play`）の画面の文を、編集者役のサブエージェントに見直させる依頼。
+`.claude/skills/share/puzzle/explanation-wording.md` の「言葉を整える流れ」の2で使う。
 
 ## 差し込むもの
 
-依頼文の `<…>` に次の中身を差し込んでから渡す。中身が「呼ぶスキルが決める」の欄は、呼んだスキルの `references/review-requests.md` の「編集者役」を読んで差し込む。
+依頼文の `<…>` に次の中身を差し込んでから渡す。
+中身が「呼ぶスキルが決める」の欄は、呼んだスキルの `references/review-requests.md` の「編集者役」を読んで差し込む。
 
 | 欄 | 中身 |
 |---|---|
