@@ -166,7 +166,7 @@ argument-hint: "<パズル名かゲーム ID> [作り直す理由 | プレイ記
 | 入口 | 出すもの |
 |---|---|
 | `/add-puzzle` から | ゲームのコードとテスト、問題集、難易度の資料（流れ 10）、作業ディレクトリの `difficulty-checks.md`（検査の結果）と `design-game-difficulty-report.md`（起動側への報告）。再校正では、記録の分析の結果を資料に追記したものと `design-game-difficulty-report.md` だけ |
-| 再設計 | 上と同じものの差分（流れ 10）、資料の付録の `difficulty-checks.md`、波及先の直し、人間への提示（再設計の入口に書いたときだけ、返事の前に） |
+| 再設計 | 上と同じものの差分（流れ 10）、資料の付録の `difficulty-checks.md`、波及先の直し（`${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/ripple.md` の段 7・8 を除く）、人間への提示（再設計の入口に書いたときだけ、返事の前に） |
 | 再校正 | 記録の分析の結果を資料に追記したもの、人間への提示。直すと決めたら再設計と同じもの |
 
 人間への提示を作る前に、`references/handoff.md` の「人間への提示」と、そこで従う `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/human-notice.md` を読む。ページの CSS `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/page.css` は、human-notice.md に従ってページを作るときに使う。
