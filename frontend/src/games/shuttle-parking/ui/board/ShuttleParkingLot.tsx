@@ -121,34 +121,42 @@ const blockedShakeKeyframes = {
   ],
 } as const;
 
-/** 塞いでいる車の縁を2回光らせ、少し明るくする。押した車のぶつかる動きより長く残し、どの車が塞いでいるかを読ませる。 */
+/**
+ * 塞いでいる車の縁を2回光らせ、少し明るくする。押した車のぶつかる動きより長く残し、どの車が塞いでいるかを読ませる。
+ * 明るい地面の上でも見えるよう、白い縁の外に暗い縁を重ねる。罠の車の輪（車の枠の内側に残る）とは、外側に出て消える形で分ける。
+ */
+const BLOCKER_HALO = "0 0 0 5px rgb(17 17 17 / 0.85)";
+const BLOCKER_HALO_DIM = "0 0 0 5px rgb(17 17 17 / 0.25)";
 const blockerFlashKeyframes = [
-  { outlineColor: "rgb(255 255 255 / 0)", outlineWidth: "2px", filter: "none" },
+  { outlineColor: "rgb(255 255 255 / 0)", outlineWidth: "2px", boxShadow: "none", filter: "none" },
   {
     outlineColor: "rgb(255 255 255 / 1)",
     outlineWidth: "3px",
+    boxShadow: BLOCKER_HALO,
     filter: "brightness(1.2)",
     offset: 0.2,
   },
   {
     outlineColor: "rgb(255 255 255 / 0.25)",
     outlineWidth: "3px",
+    boxShadow: BLOCKER_HALO_DIM,
     filter: "none",
     offset: 0.45,
   },
   {
     outlineColor: "rgb(255 255 255 / 1)",
     outlineWidth: "3px",
+    boxShadow: BLOCKER_HALO,
     filter: "brightness(1.2)",
     offset: 0.7,
   },
-  { outlineColor: "rgb(255 255 255 / 0)", outlineWidth: "2px", filter: "none" },
+  { outlineColor: "rgb(255 255 255 / 0)", outlineWidth: "2px", boxShadow: "none", filter: "none" },
 ];
 
-/** 動きを減らす設定では、塞いでいる車に点滅しない白い縁を同じ長さだけ出し、原因を動かさずに見せる。 */
+/** 動きを減らす設定では、塞いでいる車に点滅しない白い縁と暗い縁を同じ長さだけ出し、原因を動かさずに見せる。 */
 const staticOutlineKeyframes = [
-  { outline: "3px solid rgb(255 255 255)" },
-  { outline: "3px solid rgb(255 255 255)" },
+  { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO },
+  { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO },
 ];
 
 /** 進路を塞がれた車が前へ出ようとして、塞いでいる車にぶつかって戻る動き。 */
@@ -175,7 +183,7 @@ function createBlockedBumpKeyframes(
 /**
  * 駐車場。開いた辺は出口の道路として矢印で、閉じた辺は壁として描く。車は前の端に進む向きの矢印を付ける。
  * 押す範囲は車の占めるマス全体。出た車は、待機枠へ移る間だけ出口へ走り抜ける姿で残す。
- * 進路を塞がれた車を押すと、その車が前へ出ようとしてぶつかって戻り、塞いでいる車の縁を2回光らせる。
+ * 進路を塞がれた車を押すと、その車が前へ出ようとしてぶつかって戻り、塞いでいる車の縁を白と暗い縁で2回光らせる。
  * 待機枠が満杯で出せない車を押すと、その車を揺らす。動きを減らす設定では、塞いでいる車に点滅しない縁だけを出す。
  * 罠の前へ戻した後は、次に車を押すまで、罠の車の縁の内側に黒い輪を出す。輪は車の枠の中に収め、隣の車の数字を隠さない。
  */
