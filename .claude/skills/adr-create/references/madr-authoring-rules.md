@@ -42,7 +42,7 @@ ADR は意思決定の記録であり、今の決まりの正本ではない。
 `docs/adr/ADR-<NNNN>-<ascii-slug>.md`
 
 - `<NNNN>` は4桁ゼロ埋めの連番
-  - 既存最大 + 1
+  - `scripts/next-number.sh` で採番する
 - ADR本文とindexのタイトルは日本語でよい
 - `<ascii-slug>` はタイトルの意味を表す短い英語の lowercase kebab-case とし、ASCII英小文字・数字・ハイフンだけを使う
 
