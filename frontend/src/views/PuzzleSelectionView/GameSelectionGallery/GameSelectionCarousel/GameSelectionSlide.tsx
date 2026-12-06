@@ -154,15 +154,23 @@ function GameSelectionSlideContent({
           <span>{String(count).padStart(2, "0")}</span>
         </span>
         <span className="game-selection__title-row">
-          <span className="game-selection__painted-picture" data-screen-shared={active ? "pictogram" : undefined}>
-            <GamePictogram svg={pictogramShowcaseSvg ?? pictogramSvg} variant="painted" />
+          <span
+            className="game-selection__painted-picture"
+            data-screen-shared={active ? "pictogram" : undefined}
+          >
+            <GamePictogram
+              svg={
+                selected ? (pictogramShowcaseSvg ?? pictogramSvg) : pictogramSvg
+              }
+              variant="painted"
+            />
           </span>
-        <span
-          className="game-selection__name"
-          data-screen-shared={active ? "title" : undefined}
-        >
-          {name}
-        </span>
+          <span
+            className="game-selection__name"
+            data-screen-shared={active ? "title" : undefined}
+          >
+            {name}
+          </span>
         </span>
         <span className="game-selection__meta" data-screen-content="">
           {continuation && (

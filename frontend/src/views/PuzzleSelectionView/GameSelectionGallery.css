@@ -4,7 +4,7 @@
   --selection-wall: var(--brand);
   --selection-ink: #202a2d;
   --selection-muted-ink: #5d6a72;
-  --selection-paper: #fbfbf9;
+  --selection-paper: #eeede8;
   /* 額の1辺。横幅と、題名を下に置ける高さの両方に収める。 */
   /* 額を画素の境目に置けるよう、2px の倍数にする。半端な位置にあると、額に寄る動きの始まりと終わりで縁の描かれ方が変わる。 */
   --selection-frame-size: round(
@@ -104,7 +104,9 @@
   flex: none;
   padding: clamp(8px, 2.8vw, 14px);
   border: var(--border-width-frame) solid var(--color-frame-edge);
+  border-image: var(--frame-edge-finish) 1;
   background: var(--color-frame-mat);
+  box-shadow: var(--frame-cast-shadow);
   opacity: calc(0.6 + var(--proximity, 0) * 0.4);
 }
 /*
@@ -121,6 +123,9 @@
   height: 100%;
   overflow: hidden;
   background: var(--selection-paper);
+  box-shadow:
+    0 0 0 1px #b8b6ac,
+    inset 0 1px 2px #252a2420;
   container-type: size;
 }
 .game-selection__paper[data-resting="true"] {
@@ -143,19 +148,19 @@
  */
 .game-selection__sheet[data-pending="true"] {
   --square: calc(100cqw / var(--sheet-columns, 1));
-  --groove: calc(var(--square) * 0.021);
-  background-color: #eeede7;
+  --groove: calc(var(--square) * 0.017);
+  background-color: #eeede8;
   background-image:
     linear-gradient(
       90deg,
-      #c3c2ba var(--groove),
+      #aeafa7 var(--groove),
       transparent var(--groove) calc(100% - var(--groove)),
-      #c3c2ba calc(100% - var(--groove))
+      #aeafa7 calc(100% - var(--groove))
     ),
     linear-gradient(
-      #c3c2ba var(--groove),
+      #aeafa7 var(--groove),
       transparent var(--groove) calc(100% - var(--groove)),
-      #c3c2ba calc(100% - var(--groove))
+      #aeafa7 calc(100% - var(--groove))
     );
   background-size: var(--square) var(--square);
 }
@@ -205,7 +210,7 @@
   display: flex;
   width: max-content;
   max-width: min(92vw, 520px);
-  min-height: 86px;
+  min-height: 104px;
   flex: none;
   flex-direction: column;
   align-items: center;
@@ -295,31 +300,26 @@
   }
 }
 
-.game-selection__figure {
-  border-color: #343d40;
-  background: #f5f3ec;
-  box-shadow: 0 1px 1px #1c2228a0, 0 5px 9px #343b402a, inset 0 0 0 1px #fff9, inset 0 0 0 3px #a6a69f55;
-}
-.game-selection__paper {
-  background: #eeede7;
-  box-shadow: 0 0 0 1px #aaa99f, inset 1px 2px 3px #292a2533;
-}
 .game-selection__title-row {
   order: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
+  max-width: 100%;
 }
 .game-selection__painted-picture {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   flex: none;
 }
-.game-selection__name { min-width: 0; }
-.game-selection__details { min-height: 104px; }
+.game-selection__name {
+  min-width: 0;
+}
 @media (max-height: 620px) {
-  .game-selection__painted-picture { width: 36px; height: 36px; }
-  .game-selection__details { min-height: 0; }
+  .game-selection__painted-picture {
+    width: 40px;
+    height: 40px;
+  }
 }

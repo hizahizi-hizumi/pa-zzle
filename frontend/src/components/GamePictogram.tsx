@@ -17,7 +17,8 @@ const baseClassName =
   "block size-full font-sans [&>svg]:block [&>svg]:size-full";
 const defaultColorClassName =
   "[--game-pictogram-soft:var(--muted-foreground)] [--game-pictogram-strong:var(--foreground)]";
-const paintedClassName = "bg-[#f4f0e6] [--game-pictogram-soft:#7f827a] [--game-pictogram-strong:#283a40] shadow-[inset_0_0_0_1px_#b7b7ad]";
+const paintedClassName =
+  "rounded-[2px] bg-linear-to-br from-[#faf7ef] to-[#ebe7dc] p-[5%] [--game-pictogram-soft:#747b76] [--game-pictogram-strong:#283a40] shadow-[0_1px_2px_#27313a18,inset_0_0_0_1px_#9da19b80]";
 const resultColorClassName =
   "[--game-pictogram-soft:color-mix(in_oklab,currentColor_55%,transparent)] [--game-pictogram-strong:currentColor]";
 

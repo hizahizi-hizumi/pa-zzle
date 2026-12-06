@@ -73,6 +73,8 @@
   z-index: 1;
   box-sizing: border-box;
   border: var(--border-width-frame) solid var(--color-frame-edge);
+  border-image: var(--frame-edge-finish) 1;
+  box-shadow: var(--frame-cast-shadow);
 }
 :root[data-screen-transition]::view-transition-old(screen-frame),
 :root[data-screen-transition]::view-transition-new(screen-frame) {

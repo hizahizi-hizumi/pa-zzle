@@ -40,9 +40,9 @@ describe("listZukanSheetPieceFaceStops", () => {
     const stops = listZukanSheetPieceFaceStops(color);
 
     expect(stops).toEqual([
-      { offset: 0, color: "color-mix(in srgb, #808080, #fff 8.5%)" },
+      { offset: 0, color: "color-mix(in srgb, #808080, #fff 4.5%)" },
       { offset: 0.5, color: "#808080" },
-      { offset: 1, color: "color-mix(in srgb, #808080, #000 7.5%)" },
+      { offset: 1, color: "color-mix(in srgb, #808080, #000 3.5%)" },
     ]);
   });
 });
@@ -54,7 +54,7 @@ describe("listZukanSheetPieceGrooveStops", () => {
     const stops = listZukanSheetPieceGrooveStops(grooveColor);
 
     expect(stops.map(({ color }) => color)).toEqual([
-      "color-mix(in srgb, #fff, #000 24%)",
+      "color-mix(in srgb, #fff, #000 18%)",
       "#fff",
     ]);
   });

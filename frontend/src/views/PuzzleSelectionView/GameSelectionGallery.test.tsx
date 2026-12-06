@@ -432,14 +432,13 @@ describe("マウスで周の継ぎ目を越える場合", () => {
     onSelect.mockReset();
   });
 
-  test("止まる前から、中央に来た複製と、移す先になる中央の周の複製だけを、選んでいる大きさと動く姿で見せること", () => {
+  test("止まる前から、中央に来た複製と、移す先になる中央の周の複製だけを、選んでいる大きさと色付きの静止した姿で見せること", () => {
     scrollToSlide(nextLapFirstSlide, false);
 
     const selectedLaps = copiesOf("ウォーターソート").flatMap((copy, lap) =>
       copy.style.getPropertyValue("--proximity") === "1.000" &&
-      copy.querySelector(
-        '[data-pictogram-motion="play"] svg[data-game="water-showcase"]',
-      )
+      copy.querySelector('svg[data-game="water-showcase"]') &&
+      !copy.querySelector('[data-pictogram-motion="play"]')
         ? [lap]
         : [],
     );

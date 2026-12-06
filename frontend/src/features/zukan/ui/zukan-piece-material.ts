@@ -9,16 +9,16 @@ export const ZUKAN_PIECE_MATERIAL = {
   /** 光の来る向き。画面の右を x、下を y、手前を z とする単位ベクトル。全画面で同じ、左上の高い窓から。 */
   lightDirection: { x: -0.42, y: -0.66, z: 0.62 },
   /** 面の広く淡い階調。光の側の端で白を、反対の端で黒を重ねる割合。 */
-  faceLight: 0.085,
-  faceShade: 0.075,
+  faceLight: 0.045,
+  faceShade: 0.035,
   /** 縁の細く鋭い面取り。光の側に明るい稜線、反対側に細い陰を引く幅と、重ねる白・黒の割合。 */
   bevelWidth: 0.03,
-  bevelLight: 0.32,
-  bevelShade: 0.23,
+  bevelLight: 0.26,
+  bevelShade: 0.2,
   /** 台紙に嵌まったピースの、光の側の溝に、台紙の窪みの縁が落とす陰の濃さ。 */
-  contactShadow: 0.24,
+  contactShadow: 0.18,
   /** 板の厚み。 */
-  thickness: 0.12,
+  thickness: 0.11,
   /** 木口（側面）と裏の色。面の色をこの割合だけ深くする。 */
   sideDepth: 0.3,
   backDepth: 0.1,
@@ -27,6 +27,12 @@ export const ZUKAN_PIECE_MATERIAL = {
   windowGlow: 0.3,
   /** 浮かせたときの、淡く広い落ち影の濃さ。 */
   dropShadowOpacity: 0.1,
+} as const;
+
+export const ZUKAN_SHEET_MATERIAL_COLORS = {
+  untouched: "#eeede8",
+  attempted: "#cdcec8",
+  groove: "#aeafa7",
 } as const;
 
 type Point = { x: number; y: number };

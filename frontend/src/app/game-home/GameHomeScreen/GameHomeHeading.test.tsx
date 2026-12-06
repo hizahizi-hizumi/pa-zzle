@@ -34,11 +34,11 @@ describe("GameHomeHeading", () => {
       renderHeading(pictogramShowcaseSvg);
     });
 
-    test("色と動きのあるピクトグラムを、動きを再生する姿で見せること", () => {
+    test("色付きのピクトグラムを静止した姿で見せること", () => {
       const showcase = screen.getByTestId("showcase");
       const mono = screen.queryByTestId("mono");
 
-      expect(showcase.closest('[data-pictogram-motion="play"]')).not.toBeNull();
+      expect(showcase.closest("[data-pictogram-motion]")).toBeNull();
       expect(mono).toBeNull();
     });
 

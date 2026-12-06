@@ -225,7 +225,14 @@
   --brand-inverse: #27313a;
   /* 額。パズル選択の額と、その中に入ったゲームのホームの盤を、同じ縁で囲む。 */
   --frame-edge: #27313a;
-  --frame-mat: #fdfdfc;
+  --frame-mat: #f6f4ed;
+  --frame-edge-finish: linear-gradient(
+    135deg,
+    #626b70,
+    var(--frame-edge) 52%,
+    #20282d
+  );
+  --frame-cast-shadow: 0 1px 2px #20282d50, 2px 5px 9px #20282d25;
   --brand-inverse-foreground: #fff;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

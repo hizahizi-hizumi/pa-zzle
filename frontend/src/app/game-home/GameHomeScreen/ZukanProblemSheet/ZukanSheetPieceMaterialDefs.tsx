@@ -3,6 +3,7 @@ import {
   getZukanSheetPieceFaceId,
   listZukanSheetPieceFaceStops,
   listZukanSheetPieceGrooveStops,
+  ZUKAN_SHEET_MATERIAL_COLORS,
   ZUKAN_SHEET_PIECE_GROOVE_ID,
   type ZukanPieceGradientStop,
 } from "@/features/zukan/ui/zukan-piece-material";
@@ -37,11 +38,17 @@ export function ZukanSheetPieceMaterialDefs() {
           listZukanSheetPieceFaceStops(`var(--grade-${level})`),
         ),
       )}
-      {drawGradient(getZukanSheetPieceFaceId("untouched"), listZukanSheetPieceFaceStops("#eeede7"))}
-      {drawGradient(getZukanSheetPieceFaceId("attempted"), listZukanSheetPieceFaceStops("#d0cfc7"))}
+      {drawGradient(
+        getZukanSheetPieceFaceId("untouched"),
+        listZukanSheetPieceFaceStops(ZUKAN_SHEET_MATERIAL_COLORS.untouched),
+      )}
+      {drawGradient(
+        getZukanSheetPieceFaceId("attempted"),
+        listZukanSheetPieceFaceStops(ZUKAN_SHEET_MATERIAL_COLORS.attempted),
+      )}
       {drawGradient(
         ZUKAN_SHEET_PIECE_GROOVE_ID,
-        listZukanSheetPieceGrooveStops("#c3c2ba"),
+        listZukanSheetPieceGrooveStops(ZUKAN_SHEET_MATERIAL_COLORS.groove),
       )}
     </defs>
   );
