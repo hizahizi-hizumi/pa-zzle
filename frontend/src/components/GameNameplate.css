@@ -1,0 +1,83 @@
+/* 額に添える薄い銘板。絵柄と題名は同じ面に印刷する。 */
+.game-nameplate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  gap: 10px;
+  padding: 5px 16px 5px 10px;
+  border: 1px solid #a4a9a7;
+  border-top-color: #c2c5be;
+  border-bottom-color: #909694;
+  border-radius: 1px;
+  background: linear-gradient(165deg, #f8f7f1, #eeede7);
+  box-shadow:
+    inset 0 1px 0 #fff9,
+    0 1px 1px #20282d26,
+    0 2px 3px #20282d13;
+  color: #202a2d;
+  box-sizing: border-box;
+}
+.game-nameplate__art {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.game-nameplate__name {
+  min-width: 0;
+  color: inherit;
+  font-size: clamp(18px, 5.5vw, 24px);
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.game-nameplate[data-size="gallery"] {
+  order: 1;
+}
+.game-nameplate[data-size="heading"] {
+  gap: 6px;
+  padding: 3px 9px 3px 5px;
+  justify-content: flex-start;
+}
+.game-nameplate[data-size="heading"] .game-nameplate__art {
+  width: 32px;
+  height: 32px;
+}
+.game-nameplate[data-size="heading"] .game-nameplate__name {
+  font-size: 18px;
+}
+@media (max-width: 359px) {
+  .game-nameplate[data-size="heading"] {
+    gap: 4px;
+    padding: 3px 5px 3px 4px;
+  }
+  .game-nameplate[data-size="heading"] .game-nameplate__art {
+    width: 26px;
+    height: 26px;
+  }
+  .game-nameplate[data-size="heading"] .game-nameplate__name {
+    font-size: 14px;
+  }
+}
+@media (min-width: 768px) {
+  .game-nameplate[data-size="heading"] .game-nameplate__art {
+    width: 40px;
+    height: 40px;
+  }
+  .game-nameplate[data-size="heading"] .game-nameplate__name {
+    font-size: 22px;
+  }
+}
+@media (max-height: 620px) {
+  .game-nameplate[data-size="gallery"] .game-nameplate__art {
+    width: 32px;
+    height: 32px;
+  }
+  .game-nameplate[data-size="gallery"] .game-nameplate__name {
+    font-size: 18px;
+  }
+}

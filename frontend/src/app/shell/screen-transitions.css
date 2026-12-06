@@ -41,7 +41,7 @@
 /*
  * ホームからゲームのホームへ。額に寄る。額は消えず、画面いっぱい近くまで大きくなって、ゲームのホームの盤を囲む額になる。
  * 額の中の台紙は、ゲームのホームの台紙と同じ列の数・同じピースの形で描いてあり、寄り切った所でピースどうしが重なってから替わる。
- * 台紙に載っていたピクトグラムと、額の下の題名は、台紙から離れて見出しへ移る。
+ * 額に添えた銘板は、見出しへ一体で移る。
  * ゲームのホームからホームへは、その逆に引く。
  * 台紙の寄り方（位置と倍率）と見せる範囲は、台紙どうしが重なる所として、画面を持つ側が変数で渡す。
  */
@@ -121,15 +121,11 @@
 :root[data-screen-transition="leave-game"] [data-screen-shared="grooves"] {
   view-transition-name: screen-grooves;
 }
-:root[data-screen-transition="enter-game"] [data-screen-shared="pictogram"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="pictogram"] {
-  view-transition-name: screen-pictogram;
+:root[data-screen-transition="enter-game"] [data-screen-shared="nameplate"],
+:root[data-screen-transition="leave-game"] [data-screen-shared="nameplate"] {
+  view-transition-name: screen-nameplate;
 }
-:root[data-screen-transition="enter-game"] [data-screen-shared="title"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="title"] {
-  view-transition-name: screen-title;
-}
-/* ピクトグラムと題名は、額と同じ間に運ぶ。 */
+/* 銘板は、額と同じ間に運ぶ。 */
 :root[data-screen-transition="enter-game"]::view-transition-group(*) {
   animation-duration: calc(
     var(--screen-transition-enter-game) *
@@ -151,51 +147,47 @@
 :root[data-screen-transition]::view-transition-group(screen-surface) {
   z-index: 2;
 }
-:root[data-screen-transition]::view-transition-group(screen-pictogram),
-:root[data-screen-transition]::view-transition-group(screen-title) {
+:root[data-screen-transition]::view-transition-group(screen-nameplate) {
   z-index: 3;
 }
 :root[data-screen-transition]::view-transition-group(screen-grooves) {
   z-index: 4;
 }
-/* 運ぶものは、大きい側の絵だけを運ぶ。小さい側の絵を引き伸ばすと、運んでいる間ぼやける。 */
-:root[data-screen-transition]::view-transition-old(screen-pictogram),
-:root[data-screen-transition]::view-transition-new(screen-pictogram),
-:root[data-screen-transition]::view-transition-old(screen-title),
-:root[data-screen-transition]::view-transition-new(screen-title) {
+/* 銘板全体を運び、移動中に着く側の寸法へ替える。 */
+:root[data-screen-transition]::view-transition-old(screen-nameplate),
+:root[data-screen-transition]::view-transition-new(screen-nameplate) {
   width: 100%;
   height: 100%;
-  animation: none;
   mix-blend-mode: normal;
   object-fit: contain;
   object-position: left center;
 }
-:root[data-screen-transition="enter-game"]::view-transition-new(
-  screen-pictogram
+:root[data-screen-transition="enter-game"]::view-transition-old(
+  screen-nameplate
 ),
 :root[data-screen-transition="leave-game"]::view-transition-old(
-  screen-pictogram
+  screen-nameplate
 ) {
-  opacity: 0;
-}
-/*
- * 題名は、パズル選択と見出しで字の大きさ・太さ・詰めが違い、運んできた絵と本物の字が重ならない。
- * 着いた瞬間に入れ替えると字が跳ぶので、運びながら、着く先の字へ替えていく。
- */
-:root[data-screen-transition="enter-game"]::view-transition-old(screen-title),
-:root[data-screen-transition="leave-game"]::view-transition-old(screen-title) {
   animation: screen-fade-out
     calc(var(--screen-transition-enter-game) * var(--screen-zoom-end) * 0.7)
     linear both;
 }
-:root[data-screen-transition="enter-game"]::view-transition-new(screen-title),
-:root[data-screen-transition="leave-game"]::view-transition-new(screen-title) {
+:root[data-screen-transition="enter-game"]::view-transition-new(
+  screen-nameplate
+),
+:root[data-screen-transition="leave-game"]::view-transition-new(
+  screen-nameplate
+) {
   animation: screen-fade-in
     calc(var(--screen-transition-enter-game) * var(--screen-zoom-end) * 0.7)
     linear both;
 }
-:root[data-screen-transition="leave-game"]::view-transition-old(screen-title),
-:root[data-screen-transition="leave-game"]::view-transition-new(screen-title) {
+:root[data-screen-transition="leave-game"]::view-transition-old(
+  screen-nameplate
+),
+:root[data-screen-transition="leave-game"]::view-transition-new(
+  screen-nameplate
+) {
   animation-duration: calc(
     var(--screen-transition-leave-game) *
     (1 - var(--screen-zoom-out-from)) *
@@ -358,20 +350,6 @@
     opacity: 1;
     animation-timing-function: cubic-bezier(0.25, 0.1, 0.1, 1);
   }
-}
-/* 見出しにピクトグラムを出さない幅では、運ぶ先や運ぶ元が無い。その場に残さず、引いて、着く頃に浮かべる。 */
-:root[data-screen-transition]::view-transition-old(
-  screen-pictogram
-):only-child {
-  animation: screen-fade-out var(--duration-normal) var(--ease-exit) both;
-  opacity: 1;
-}
-:root[data-screen-transition]::view-transition-new(
-  screen-pictogram
-):only-child {
-  animation: screen-fade-in var(--duration-normal) var(--ease-enter)
-    calc(var(--screen-transition-leave-game) - var(--duration-normal)) both;
-  opacity: 1;
 }
 /* 台紙のほかの表示は、題名が見出しへ着く頃に浮かべる。 */
 :root[data-screen-transition="enter-game"][data-screen-arrived]

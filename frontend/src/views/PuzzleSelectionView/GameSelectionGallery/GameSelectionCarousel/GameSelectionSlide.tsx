@@ -2,7 +2,7 @@ import { type CSSProperties, memo } from "react";
 import { Link } from "react-router";
 
 import { playPlayStartSound } from "@/components/app-decision-sound";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GameNameplate } from "@/components/GameNameplate";
 import { Badge } from "@/components/ui/badge";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 import type { Path } from "@/router";
@@ -153,25 +153,12 @@ function GameSelectionSlideContent({
           <span>/</span>
           <span>{String(count).padStart(2, "0")}</span>
         </span>
-        <span className="game-selection__title-row">
-          <span
-            className="game-selection__painted-picture"
-            data-screen-shared={active ? "pictogram" : undefined}
-          >
-            <GamePictogram
-              svg={
-                selected ? (pictogramShowcaseSvg ?? pictogramSvg) : pictogramSvg
-              }
-              variant="painted"
-            />
-          </span>
-          <span
-            className="game-selection__name"
-            data-screen-shared={active ? "title" : undefined}
-          >
-            {name}
-          </span>
-        </span>
+        <GameNameplate
+          name={name}
+          svg={selected ? (pictogramShowcaseSvg ?? pictogramSvg) : pictogramSvg}
+          size="gallery"
+          shared={active}
+        />
         <span className="game-selection__meta" data-screen-content="">
           {continuation && (
             <Badge id={active ? continuationId : undefined} variant="outline">
