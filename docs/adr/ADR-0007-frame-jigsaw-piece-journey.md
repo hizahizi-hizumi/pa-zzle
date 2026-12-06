@@ -1,13 +1,9 @@
 ---
 status: accepted
 date: 2026-11-13
-partially_superseded_by:
-  - ADR-0021
 ---
 
 # パズルを解く体験をジグソーパズルの積み重ねとしてつなぐ
-
-旧版で定めたプレイ開始時の具体的な演出は [ADR-0021](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0021-play-entry-piece-becomes-screen.md) で置き換えた。一つのピースとしてつなぐ体験の判断は変えていない。
 
 ## 要約
 
@@ -46,6 +42,5 @@ partially_superseded_by:
 
 ## 補足
 
-- 関連: ADR-0004（収集単位）、ADR-0019（プレイと画面遷移の独立）。
+- 関連: ADR-0004（収集単位）、ADR-0006（プレイと画面遷移の独立）。
 - 現在の決まり: `APP.md`、`DESIGN.md`、`docs/プロダクト/ゲーム/GAME-009-図鑑.md`、`docs/プロダクト/画面/SCR-004-結果.md`。
-- 具体的な仕様・実装・演出の検討は[整理前の記録](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0020-frame-jigsaw-piece-journey.md)を参照。

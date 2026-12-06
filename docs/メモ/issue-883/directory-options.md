@@ -5,7 +5,7 @@
 - 根拠：`main@2c470846ba31447b5f498bd2646e3121eba439a5`、同HEADのRepository Snapshot Artifact `14046136249`（ZIP SHA-256照合済み）。
 - PO確認済みのA：`games/<game>/`、`games/`直下、`pages/`、`views/`、`components/ui/` の責務と物理境界を維持。既存ファイルの全配置を固定する意味ではない。
 - 比較対象の旧案1と初期案2は以前の検討に基づくもの。**本書が現在の案2の具体化**であり、旧案2の機械的移動リストより優先する。
-- **この案を検証する責務定義と継続検査を移動前に完成させる。** 開始ゲートは [ownership-governance.md](./ownership-governance.md)。42件の論理責務の一覧は [decomposition.md](./decomposition.md)。全2,099ファイルの移動先一覧と照合結果は [placement-audit.md](./placement-audit.md) と [file-placement-map.csv](./file-placement-map.csv)。本書は物理構造、依存契約、意図的に残す例外を説明する。
+- **この案を検証する責務定義と継続検査を移動前に完成させる。** 開始ゲートは [ownership-governance.md](./ownership-governance.md)。42件の論理責務の一覧は [decomposition.md](./decomposition.md)。全2,093ファイルの移動先一覧と照合結果は [placement-audit.md](./placement-audit.md) と [file-placement-map.csv](./file-placement-map.csv)。本書は物理構造、依存契約、意図的に残す例外を説明する。
 
 ## 結論と前案からの修正
 
@@ -233,7 +233,7 @@ app/game-integration/playable-game.tsx  # renderSettingsDialogを提供
 
 **M2：移動前にBiomeとCIで検査を実装・実証**。`frontend/scripts/dependency-rules.ts`、生成`biome.json`、既存Vitest、必要な`.claude/rules/`を揃え、現行構造を維持したまま新しい`app/`・`features/`の禁止参照が実際に失敗することを示す。**M2完了まで製品コードを移動しない**。
 
-**M3：全件の意味的な所有者と移行順序を確定**。2,099ファイルの[仮配置台帳](./file-placement-map.csv)と移動候補191件を、M1/M2の確定済み判定で検証する。3件の依存契約修正、PR分割、コード生成・ルーター・保存データ・UIの回帰項目を設計する。
+**M3：全件の意味的な所有者と移行順序を確定**。2,093ファイルの[仮配置台帳](./file-placement-map.csv)と移動候補191件を、M1/M2の確定済み判定で検証する。3件の依存契約修正、PR分割、コード生成・ルーター・保存データ・UIの回帰項目を設計する。
 
 **M4：検査を有効にしたまま移動**。契約を整理してから意味単位で移動し、毎PRでBiome・型検査・Vitest・ビルド・必要なPlaywrightを実施する。最後に旧`game-catalog/`等の参照・旧境界専用の例外を撤去する。作業中にmainを取り込まない。
 
