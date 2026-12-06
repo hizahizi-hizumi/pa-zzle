@@ -7,7 +7,9 @@ partially_superseded_by:
 
 # 選ぶ・解く・結果の行き来を、額の中のジグソーを1ピースずつ揃える体験として繋ぐ
 
-「行き来の筋」の「ゲームのホームからプレイへ」の動き（選んだピースへ画面ごと寄る）と、補足の「台紙からピースを抜いて、その中へ入る案」を退けた判断は、ADR-0021 で置き換えた。
+「行き来の筋」の「ゲームのホームからプレイへ」の動き（選んだピースへ画面ごと寄る）と、補足の「台紙からピースを抜いて、その中へ入る案」を退けた判断は、[ADR-0021](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0021-play-entry-piece-becomes-screen.md)（整理前の記録）で置き換えた。
+
+補足で参照している [ADR-0016](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0016-selected-pictogram-color-motion.md) も整理前の記録を指す。
 
 ## 要約
 
