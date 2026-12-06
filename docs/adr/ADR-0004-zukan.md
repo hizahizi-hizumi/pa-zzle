@@ -1,13 +1,9 @@
 ---
 status: accepted
 date: 2026-10-31
-partially_superseded_by:
-  - ADR-0014
 ---
 
 # 図鑑を解いた問題そのものの収集にする
-
-旧版の画面の決まりの置き場所は [ADR-0014](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0014-design-md-design-system-only.md) で置き換えた。収集対象の判断は変えていない。
 
 ## 要約
 
@@ -49,4 +45,3 @@ partially_superseded_by:
 
 - 関連: ADR-0001、ADR-0002。
 - 現在の決まり: `docs/プロダクト/ゲーム/GAME-009-図鑑.md`、`docs/プロダクト/画面/SCR-002-ゲームのホーム.md`、`DESIGN.md`。
-- 具体的な仕様・実装・演出の検討は[整理前の記録](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0004-zukan.md)を参照。

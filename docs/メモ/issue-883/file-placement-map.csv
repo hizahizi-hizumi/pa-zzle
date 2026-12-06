@@ -195,13 +195,7 @@ docs/adr/ADR-0001-problem-id.md,docs/adr/ADR-0001-problem-id.md,outside_scope,�
 docs/adr/ADR-0002-record-result-path.md,docs/adr/ADR-0002-record-result-path.md,outside_scope,対象外（現状維持）
 docs/adr/ADR-0003-document-system.md,docs/adr/ADR-0003-document-system.md,outside_scope,対象外（現状維持）
 docs/adr/ADR-0004-zukan.md,docs/adr/ADR-0004-zukan.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0011-app-title-sound-loading.md,docs/adr/ADR-0011-app-title-sound-loading.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0012-records-timeline.md,docs/adr/ADR-0012-records-timeline.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0013-why-in-documents.md,docs/adr/ADR-0013-why-in-documents.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0014-design-md-design-system-only.md,docs/adr/ADR-0014-design-md-design-system-only.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0016-selected-pictogram-color-motion.md,docs/adr/ADR-0016-selected-pictogram-color-motion.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0017-selected-pictogram-fill-and-rest-cut.md,docs/adr/ADR-0017-selected-pictogram-fill-and-rest-cut.md,outside_scope,対象外（現状維持）
-docs/adr/ADR-0018-cross-game-records-collection.md,docs/adr/ADR-0018-cross-game-records-collection.md,outside_scope,対象外（現状維持）
+docs/adr/ADR-0005-why-in-documents.md,docs/adr/ADR-0005-why-in-documents.md,outside_scope,対象外（現状維持）
 docs/adr/README.md,docs/adr/README.md,outside_scope,対象外（現状維持）
 docs/adr/index.csv,docs/adr/index.csv,outside_scope,対象外（現状維持）
 docs/パズル/README.md,docs/パズル/README.md,outside_scope,対象外（現状維持）
