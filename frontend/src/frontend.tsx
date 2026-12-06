@@ -33,7 +33,9 @@ if (!root) {
 // 全文字分あり、まとめて読むと重いため、使われたときに読ませる。
 for (const fontFace of document.fonts) {
   if (
-    unquoteFontFamily(fontFace.family) === __PA_ZZLE_UI_FONT_SUBSET_FAMILY__
+    unquoteFontFamily(fontFace.family) === __PA_ZZLE_UI_FONT_SUBSET_FAMILY__ ||
+    unquoteFontFamily(fontFace.family) ===
+      __PA_ZZLE_NAMEPLATE_FONT_SUBSET_FAMILY__
   ) {
     void fontFace.load();
   }

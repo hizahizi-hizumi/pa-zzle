@@ -6,6 +6,10 @@ import type { Plugin, Rolldown } from "vite";
 
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 const FONTSOURCE_PACKAGE = "@fontsource/m-plus-2";
+const NAMEPLATE_FONTSOURCE_PACKAGE = "@fontsource/zen-kaku-gothic-new";
+const NAMEPLATE_WEIGHT = 500;
+const GAME_NAME_SOURCE_PATTERN =
+  /^src[\\/]games[\\/][^\\/]+[\\/]display-name\.ts$/;
 const PRINTABLE_ASCII = Array.from({ length: 0x7e - 0x20 + 1 }, (_, offset) =>
   String.fromCodePoint(0x20 + offset),
 ).join("");
@@ -24,11 +28,13 @@ type UiFontSubsetOptions = {
   outputDir: string;
   /** 生成するフォントのファミリー名。`--font-ui` の先頭に置く名前と一致させる。 */
   fontFamily: string;
+  nameplateFontFamily: string;
 };
 
 type FontFile = {
   fileName: string;
   weight: number;
+  family: string;
 };
 
 type Manifest = {
@@ -49,6 +55,7 @@ export function uiFontSubset({
   root,
   outputDir,
   fontFamily,
+  nameplateFontFamily,
 }: UiFontSubsetOptions): Plugin {
   const sourceFontsDir = path.join(
     root,
@@ -64,7 +71,13 @@ export function uiFontSubset({
     pending = pending
       .catch(() => undefined)
       .then(() =>
-        generateUiFont({ root, outputDir, fontFamily, sourceFontsDir }),
+        generateUiFont({
+          root,
+          outputDir,
+          fontFamily,
+          nameplateFontFamily,
+          sourceFontsDir,
+        }),
       );
     return pending;
   }
@@ -162,13 +175,31 @@ async function generateUiFont({
   root,
   outputDir,
   fontFamily,
+  nameplateFontFamily,
   sourceFontsDir,
 }: UiFontSubsetOptions & { sourceFontsDir: string }): Promise<void> {
   const text = await collectUiText(root);
-  const fontsourceVersion = await readFontsourceVersion(root);
+  const gameNameText = await collectUiText(root, GAME_NAME_SOURCE_PATTERN);
+  const fontsourceVersion = await readFontsourceVersion(
+    root,
+    FONTSOURCE_PACKAGE,
+  );
+  const nameplateFontsourceVersion = await readFontsourceVersion(
+    root,
+    NAMEPLATE_FONTSOURCE_PACKAGE,
+  );
   const key = createHash("sha256")
     .update(
-      JSON.stringify({ text, fontsourceVersion, fontFamily, FONT_WEIGHTS }),
+      JSON.stringify({
+        text,
+        fontsourceVersion,
+        fontFamily,
+        FONT_WEIGHTS,
+        gameNameText,
+        nameplateFontsourceVersion,
+        nameplateFontFamily,
+        NAMEPLATE_WEIGHT,
+      }),
     )
     .digest("hex");
 
@@ -182,6 +213,7 @@ async function generateUiFont({
       file: {
         fileName: `m-plus-2-subset-${weight}.woff2`,
         weight,
+        family: fontFamily,
       },
       font: await subsetFont(
         await readFile(path.join(sourceFontsDir, sourceFontFileName(weight))),
@@ -190,6 +222,26 @@ async function generateUiFont({
       ),
     })),
   );
+  fonts.push({
+    file: {
+      fileName: `zen-kaku-gothic-new-nameplate-${NAMEPLATE_WEIGHT}.woff2`,
+      weight: NAMEPLATE_WEIGHT,
+      family: nameplateFontFamily,
+    },
+    font: await subsetFont(
+      await readFile(
+        path.join(
+          root,
+          "node_modules",
+          NAMEPLATE_FONTSOURCE_PACKAGE,
+          "files",
+          `zen-kaku-gothic-new-japanese-${NAMEPLATE_WEIGHT}-normal.woff2`,
+        ),
+      ),
+      gameNameText,
+      { targetFormat: "woff2" },
+    ),
+  });
   const files = fonts.map(({ file }) => file);
 
   await rm(outputDir, { recursive: true, force: true });
@@ -201,7 +253,7 @@ async function generateUiFont({
   );
   await writeFile(
     path.join(outputDir, STYLESHEET_FILE),
-    renderStylesheet(fontFamily, files),
+    renderStylesheet(files),
   );
   await writeFile(
     path.join(outputDir, MANIFEST_FILE),
@@ -229,9 +281,13 @@ async function listTextSources(root: string): Promise<string[]> {
     .sort();
 }
 
-async function collectUiText(root: string): Promise<string> {
+async function collectUiText(
+  root: string,
+  sourcePattern?: RegExp,
+): Promise<string> {
   const characters = new Set(PRINTABLE_ASCII);
   for (const relativePath of await listTextSources(root)) {
+    if (sourcePattern && !sourcePattern.test(relativePath)) continue;
     const source = await readFile(path.join(root, relativePath), "utf8");
     for (const line of source.split("\n")) {
       // 行全体がコメントの行は画面に出ないため除き、書体の容量を抑える。
@@ -249,10 +305,13 @@ async function collectUiText(root: string): Promise<string> {
   return [...characters].sort().join("");
 }
 
-async function readFontsourceVersion(root: string): Promise<string> {
+async function readFontsourceVersion(
+  root: string,
+  packageName: string,
+): Promise<string> {
   const packageJson = JSON.parse(
     await readFile(
-      path.join(root, "node_modules", FONTSOURCE_PACKAGE, "package.json"),
+      path.join(root, "node_modules", packageName, "package.json"),
       "utf8",
     ),
   ) as { version: string };
@@ -269,15 +328,12 @@ async function readManifest(outputDir: string): Promise<Manifest | null> {
   }
 }
 
-function renderStylesheet(
-  fontFamily: string,
-  files: readonly FontFile[],
-): string {
+function renderStylesheet(files: readonly FontFile[]): string {
   return files
     .map((file) =>
       [
         "@font-face {",
-        `  font-family: "${fontFamily}";`,
+        `  font-family: "${file.family}";`,
         "  font-style: normal;",
         "  font-display: swap;",
         `  font-weight: ${file.weight};`,
