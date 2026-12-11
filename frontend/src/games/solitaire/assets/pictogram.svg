@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ソリティア">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" d="M67 20V18A4 4 0 0 1 71 14H97A4 4 0 0 1 101 18V60A4 4 0 0 1 98 64"/>
+  <rect x="62" y="22" width="34" height="47" rx="5" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M70.6 55.0L79.0 34.0L87.4 55.0M74.0 47.0H84.0"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M20 51V45A5 5 0 0 1 25 40H49A5 5 0 0 1 54 45V51"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M20 62V56A5 5 0 0 1 25 51H49A5 5 0 0 1 54 56V62"/>
+  <rect x="20" y="62" width="34" height="47" rx="5" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path fill="var(--game-pictogram-strong)" transform="translate(27.50 75.05) scale(0.9500)" d="M10 0C16.5 4.5 20 8.5 20 12C20 15.4 17.5 18 14.4 18C12.6 18 11.2 17.1 10.4 15.8L12 22H8L9.6 15.8C8.8 17.1 7.4 18 5.6 18C2.5 18 0 15.4 0 12C0 8.5 3.5 4.5 10 0Z"/>
+</svg>

@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
 import {
   TutorialStage,
@@ -61,6 +62,7 @@ describe("TutorialStage", () => {
     finish = { entry: "play", onReturnToPlay: vi.fn() },
     hintRequestable = false,
     howToPlay = false,
+    renderPhrase,
   }: {
     open?: boolean;
     phase?: TutorialPhase;
@@ -69,6 +71,7 @@ describe("TutorialStage", () => {
     finish?: TutorialFinish;
     hintRequestable?: boolean;
     howToPlay?: boolean;
+    renderPhrase?: (phrase: string) => ReactNode;
   } = {}): (nextPhase: TutorialPhase) => void {
     function createStage(shownPhase: TutorialPhase) {
       return (
@@ -104,6 +107,7 @@ describe("TutorialStage", () => {
                   )
               : undefined
           }
+          renderPhrase={renderPhrase}
           onClose={onClose}
         />
       );
@@ -384,6 +388,33 @@ describe("TutorialStage", () => {
       );
 
       expect(onStartPlay).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("文節の描き方を渡して解き終えた場合", () => {
+    beforeEach(() => {
+      renderStage({
+        phase: "completed",
+        progress: 1,
+        renderPhrase: (phrase) => <b data-phrase="">{phrase}</b>,
+      });
+    });
+
+    test("完成の一言と補足と覚えたルールを、渡した描き方で描き、文字は元の文のまま読めること", () => {
+      const drawn = Array.from(
+        getScreen().querySelectorAll("[data-phrase]"),
+        (element) => element.textContent,
+      ).join("");
+      const items = within(
+        within(getScreen()).getByRole("list", { name: "覚えたルール" }),
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
+
+      expect(drawn).toBe(
+        `${defaultMessage.headline}${defaultMessage.detail}${recap.join("")}`,
+      );
+      expect(items).toEqual(recap);
     });
   });
 
