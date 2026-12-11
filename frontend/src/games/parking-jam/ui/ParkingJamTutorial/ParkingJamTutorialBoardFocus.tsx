@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { TutorialCue } from "@/components/TutorialCue";
 import {
+  getTutorialSpotlightAreaColorStyle,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
   TutorialSpotlight,
 } from "@/components/TutorialSpotlight";
@@ -12,6 +13,7 @@ import type {
   ParkingJamMove,
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
+import { parkingJamLotColors } from "@/games/parking-jam/ui/board/ParkingJamBoardDefs";
 import {
   PARKING_JAM_CELL,
   PARKING_JAM_MARGIN,
@@ -287,6 +289,8 @@ export function ParkingJamTutorialBoardFocus({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [container-type:inline-size]"
+        // 路面は SVG で塗っていて、覆う範囲の要素の地からは読めないので、路面の色で薄めるよう渡す。
+        style={getTutorialSpotlightAreaColorStyle(parkingJamLotColors.middle)}
       >
         {spotlights.length > 0 &&
           listCoveredShapes(board).map((shape) => (

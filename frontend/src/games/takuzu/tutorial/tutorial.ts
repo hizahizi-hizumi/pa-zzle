@@ -115,12 +115,12 @@ function cellAt(row: number, column: number): number {
 const steps: readonly TakuzuTutorialStep[] = [
   {
     message: {
-      headline: "このマスをタップして四角を置きます",
-      detail: "まず形の置き方を練習します",
+      headline: "このマスをタップして0を入れます",
+      detail: "まず数字の入れ方を練習します",
     },
     midwayMessage: {
-      headline: "もう一度タップすると\n丸に変わります",
-      detail: "丸をタップすると消えます",
+      headline: "もう一度タップすると\n1に変わります",
+      detail: "1をタップすると消えます",
     },
     introducedRuleId: null,
     cellIndices: [cellAt(4, 1)],
@@ -128,7 +128,7 @@ const steps: readonly TakuzuTutorialStep[] = [
   },
   {
     message: {
-      headline: "同じ形は2つまで並べられます",
+      headline: "同じ数字は2つまで並べられます",
       detail: null,
     },
     midwayMessage: null,
@@ -138,7 +138,7 @@ const steps: readonly TakuzuTutorialStep[] = [
   },
   {
     message: {
-      headline: "全ての行と列は四角と丸が\n同じ数ずつ入ります",
+      headline: "全ての行と列は0と1が\n同じ数ずつ入ります",
       detail: null,
     },
     midwayMessage: null,
@@ -657,8 +657,8 @@ export function getTakuzuTutorialLineViolations(
   );
 }
 
-/** 遊び方の説明と同じ、画面のタイルの呼び方。 */
-const tileNames = { a: "四角", b: "丸" } as const satisfies Record<
+/** 遊び方の説明と同じ、画面の数字の呼び方。 */
+const tileNames = { a: "0", b: "1" } as const satisfies Record<
   TakuzuTile,
   string
 >;
@@ -794,8 +794,8 @@ function describeViolationFix(
   }
   const isLastCell = fixCellIndex === lastMove?.cellIndex;
   return board.cells[fixCellIndex] === "a"
-    ? `${isLastCell ? "もう一度" : "印のマスを"}タップすると丸に変わります`
-    : `${isLastCell ? "あと" : "印のマスを"}2回タップすると四角に変わります`;
+    ? `${isLastCell ? "もう一度" : "印のマスを"}タップすると1に変わります`
+    : `${isLastCell ? "あと" : "印のマスを"}2回タップすると0に変わります`;
 }
 
 /** 手順のマスを正しい手へ向かう途中にしたまま手が止まったときの一言。ルールに合わないところが無ければ `null`。 */
@@ -834,14 +834,14 @@ function describeTakuzuTutorialViolation(
     headline: "ルールに合わないところがあります",
     detail: null,
   };
-  // 同じ並びは、手順の2マスの形を入れ替えれば直る。1マスずつ直す言い方では、どちらのマスのことか分からない。
+  // 同じ並びは、手順の2マスの数字を入れ替えれば直る。1マスずつ直す言い方では、どちらのマスのことか分からない。
   const mistakenStepCellCount = (situation.step?.cellIndices ?? []).filter(
     (cellIndex) =>
       state.board.cells[cellIndex] !== null &&
       state.board.cells[cellIndex] !== solution.cells[cellIndex],
   ).length;
   if (description?.ruleId === "duplicate" && mistakenStepCellCount === 2) {
-    return { ...message, detail: "印の2マスの形を入れ替えます" };
+    return { ...message, detail: "印の2マスの数字を入れ替えます" };
   }
   return {
     ...message,
@@ -932,8 +932,8 @@ export function findTakuzuTutorialHint(
 
 /** 手順の一言とは改行の位置だけを変えることがある。 */
 const ruleHintHeadlines = {
-  run: "同じ形は\n2つまで並べられます",
-  count: "全ての行と列は四角と丸が同じ数ずつ入ります",
+  run: "同じ数字は\n2つまで並べられます",
+  count: "全ての行と列は0と1が同じ数ずつ入ります",
   duplicate: "全ての行と行、列と列で違う並びにします",
 } as const satisfies Record<TakuzuTutorialRuleId, string>;
 
@@ -953,12 +953,12 @@ export const takuzuTutorial: Tutorial<
   TakuzuTutorialAction
 > = {
   intro: {
-    purpose: "すべてのマスを四角か丸で埋めるパズルです",
-    goalCaption: "青い形を置いていきます",
+    purpose: "すべてのマスを0か1で埋めるパズルです",
+    goalCaption: "白く光る数字を入れていきます",
   },
   rules: [
-    { id: "run", label: "同じ形は2つまで並べられます" },
-    { id: "count", label: "全ての行と列は四角と丸が同じ数ずつ入ります" },
+    { id: "run", label: "同じ数字は2つまで並べられます" },
+    { id: "count", label: "全ての行と列は0と1が同じ数ずつ入ります" },
     { id: "duplicate", label: "全ての行と行、列と列で違う並びにします" },
   ],
   steps,

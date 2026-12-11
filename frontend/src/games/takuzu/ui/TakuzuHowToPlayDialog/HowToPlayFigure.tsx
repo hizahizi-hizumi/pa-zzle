@@ -8,8 +8,8 @@ import {
 } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuLineViolationView } from "@/games/takuzu/session/session";
 import {
-  takuzuBoardFrameClassName,
   takuzuCellSurfaceClassName,
+  takuzuFigureFrameClassName,
 } from "@/games/takuzu/ui/board/board-surface-style";
 import {
   getTakuzuCellAccessibleName,
@@ -25,7 +25,7 @@ import { useTakuzuCellSecondaryClick } from "@/games/takuzu/ui/board/use-cell-se
 import {
   lineViolationBarClassName,
   lineViolationBarPlacementClassNames,
-  lineViolationTextClassName,
+  overfilledDigitMarkClassName,
   runViolationCellClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
@@ -41,6 +41,7 @@ import {
   type TakuzuExampleMarks,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import { RowDifferenceBar } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/RowDifferenceBar";
+import { terminalSceneColorClassName } from "@/games/takuzu/ui/terminal-scene-colors";
 import { cn } from "@/lib/utils";
 
 /**
@@ -60,7 +61,7 @@ type HowToPlayFigureProps = {
   size: HowToPlayFigureSize;
   /**
    * 押す所の手がかりを付けるマス。マスの内側の破線の枠と、押し方のアイコン（押す向きでは指、逆の向きではマウスの右ボタン）を、動かさずに描く。
-   * 空きのマスでは、押すとなるタイルの形は置いたタイルに見えるので描かず、マウスを重ねたときだけ、その薄い姿を見せる。
+   * 空きのマスでは、押すと入る数字の形は入れた数字に見えるので描かず、マウスを重ねたときだけ、その薄い姿を見せる。
    */
   pressedCells?: readonly number[];
   /**
@@ -68,7 +69,7 @@ type HowToPlayFigureProps = {
    * 押せる例の手がかり（破線の枠と指）とは見分けられ、押せそうには見せない。
    */
   currentCells?: readonly number[];
-  /** 押す所を押す向き。手がかりのマスに、押すとなるタイルを、この向きで求める。 */
+  /** 押す所を押す向き。手がかりのマスに、押すと入る数字を、この向きで求める。 */
   pressDirection?: TakuzuCycleDirection;
   /**
    * 2行の例で、2つの行で違う列の真下（盤面の縁の外）に、見比べる所の短い線を引くか。
@@ -76,8 +77,8 @@ type HowToPlayFigureProps = {
    */
   marksRowDifferences?: boolean;
   /**
-   * 行・列が置ける数を超えたときに、超えた方のタイルのマスを、判定に添える超えた数と同じ色の枠で囲むか。
-   * 本番の行・列の印（縁の外の線）は変えずに足し、数えなくても多い方のタイルが見えるようにする。印と同じ間合いで出す。
+   * 行・列が置ける数を超えたときに、超えた方の数字のマスの地を、3つ続いたマスと同じ赤みにするか。
+   * 本番の行・列の印（縁の外の線）は変えずに足し、数えなくても多い方の数字が見えるようにする。印と同じ間合いで出す。
    */
   marksOverfilledTiles?: boolean;
   /**
@@ -103,12 +104,12 @@ const frameLineWidthPx = 2;
 
 const outerBorderWidthPx = frameLineWidthPx * 2;
 
-/** `rowCount` 行の盤面の高さ。マスと格子の線と外枠の線を足す。 */
+/** `rowCount` 行の盤面の高さ。マスと外枠の線を足す。 */
 function getBoardHeight(rowCount: number): string {
-  return `calc(${rowCount} * var(--takuzu-figure-cell) + ${rowCount - 1 + outerBorderWidthPx}px)`;
+  return `calc(${rowCount} * var(--takuzu-figure-cell) + ${outerBorderWidthPx}px)`;
 }
 
-/** マスの大きさ（格子の線の1px を除く）。 */
+/** マスの大きさ。 */
 function getCellSizeStyle(
   size: HowToPlayFigureSize,
   columnCount: number,
@@ -116,7 +117,7 @@ function getCellSizeStyle(
   if (size === "goal") {
     // 置き場所の幅と、置き場所の高さから盤面の下に取る段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。
     // 高さを渡さない置き場所では、高さは画面の高さになり、幅で決まる。
-    const gapsPx = columnCount - 1 + outerBorderWidthPx;
+    const gapsPx = outerBorderWidthPx;
     return {
       "--takuzu-figure-cell": `calc((min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - var(--takuzu-goal-reserved-block, 0px) - var(--how-to-play-goal-below, 0px)) - ${gapsPx}px) / ${columnCount})`,
     } as CSSProperties;
@@ -127,7 +128,7 @@ function getCellSizeStyle(
 const cellSizeClassNames = {
   goal: "",
   example:
-    "[--takuzu-figure-cell:min(39px,calc((100cqw-11px)/8))] lg:[--takuzu-figure-cell:55px]",
+    "[--takuzu-figure-cell:min(40px,calc((100cqw-4px)/8))] lg:[--takuzu-figure-cell:56px]",
   inherited: "",
 } as const satisfies Record<HowToPlayFigureSize, string>;
 
@@ -159,7 +160,7 @@ function findLineViolation(
 }
 
 /**
- * 押せるマスの読み上げ名。本番の盤面のマスの読み上げ名に、遊び方だけの見せ方（押すとなるタイル、もう1行と違うこと）を添える。
+ * 押せるマスの読み上げ名。本番の盤面のマスの読み上げ名に、遊び方だけの見せ方（押すと入る数字、もう1行と違うこと）を添える。
  */
 function getCellName({
   row,
@@ -202,7 +203,7 @@ function getCellName({
 }
 
 /**
- * 盤面と同じマス・タイル・違反の印で描く、遊び方の盤面。
+ * 盤面と同じマス・数字・違反の印で描く、遊び方の盤面。
  * 違反の印は本番の判定から求め、本番と同じ間合いで出す。行・列の印は盤面と同じく縁の外に出し、置き場所の余白に収める。
  */
 export function HowToPlayFigure({
@@ -229,7 +230,7 @@ export function HowToPlayFigure({
       : violationMarkImmediateTimingClassName;
   const cells = listTakuzuExampleCells(example);
   const interactive = onTapCell !== undefined;
-  // 最初の姿から変わったマスを覚える。変わったことのあるマスのタイルだけを現れさせ、最初の姿からあるタイルは、
+  // 最初の姿から変わったマスを覚える。変わったことのあるマスの数字だけを現れさせ、最初の姿からある数字は、
   // 開いたとき・元に戻したとき（例を作り直す）・表示から外したタブへ戻ったときにも動かさない。
   const [initialCells] = useState(cells);
   const [changedCells, setChangedCells] = useState<ReadonlySet<number>>(
@@ -257,9 +258,11 @@ export function HowToPlayFigure({
       aria-label={interactive ? undefined : label}
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
-        "relative isolate inline-grid shrink-0 gap-px bg-border",
-        takuzuBoardFrameClassName,
-        outlined && "border-foreground",
+        // 本番の盤面と同じく、マスの間に線を引かずに画面の1文字分の升目を並べる。
+        "relative isolate inline-grid shrink-0",
+        takuzuFigureFrameClassName,
+        outlined &&
+          "border-(--terminal-bezel-strong) shadow-[0_0_0_2px_var(--terminal-bezel-strong)]",
       )}
       style={{
         gridTemplateColumns: `repeat(${columnCount}, var(--takuzu-figure-cell))`,
@@ -271,7 +274,7 @@ export function HowToPlayFigure({
         const rowEdge = getLineEdge(column, columnCount);
         const columnEdge = getLineEdge(row, rowCount);
         const hinted = pressedCells.includes(figureIndex);
-        // 最初からあるタイルは押しても変わらないので、押すとなるタイルを示さない。
+        // 最初からある数字は押しても変わらないので、押すと入る数字を示さない。
         const hintTile =
           hinted && !given ? getNextTakuzuCell(cell, pressDirection) : null;
         const previewsHintTile = interactive && cell === null;
@@ -333,8 +336,8 @@ export function HowToPlayFigure({
               >
                 <span
                   className={cn(
-                    "absolute inset-px rounded-sm border-[1.5px] border-current",
-                    lineViolationTextClassName,
+                    "absolute",
+                    overfilledDigitMarkClassName,
                     markTimingClassName,
                   )}
                 />
@@ -342,7 +345,7 @@ export function HowToPlayFigure({
             ) : null}
             <span
               data-takuzu-tile={given ? "given" : "placed"}
-              data-clear-wave-step={row + column}
+              data-clear-wave-step={row}
               className="relative size-[80%] will-change-transform"
             >
               <TakuzuCellFace
@@ -357,8 +360,9 @@ export function HowToPlayFigure({
               />
             </span>
             {hinted ? (
-              // タイルのあるマスでは、タイルを隠さないよう指を右下の角に寄せる。
+              // 数字のあるマスでは、数字を隠さないよう指を右下の角に寄せる。
               <HowToPlayPressHint
+                ground="dark"
                 frame="inside"
                 outline="square"
                 pointer={cell === null ? "center" : "inside-corner"}
@@ -426,6 +430,7 @@ export function HowToPlayFigure({
     <span
       className={cn(
         "inline-flex shrink-0 items-center",
+        terminalSceneColorClassName,
         cellSizeClassNames[size],
       )}
       style={{

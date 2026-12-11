@@ -13,6 +13,7 @@ import {
   describeTakuzuTutorialRule,
   takuzuTutorial,
 } from "@/games/takuzu/tutorial/tutorial";
+import { CLEAR_WAVE_STAGGER_MS } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
 import type { TutorialMessage } from "@/games/tutorial";
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
@@ -164,8 +165,8 @@ function tapCell(row: number, column: number): void {
   fireEvent.click(getCell(row, column));
 }
 
-/** キーで直接置く。`1` が四角、`2` が丸。 */
-function pressKeyOnCell(row: number, column: number, key: "1" | "2"): void {
+/** キーで直接置く。`0` が0、`1` が1。 */
+function pressKeyOnCell(row: number, column: number, key: "0" | "1"): void {
   act(() => {
     getCell(row, column).focus();
   });
@@ -282,7 +283,7 @@ describe("TakuzuTutorial", () => {
       expect(title).toBeTruthy();
       expect(purpose).not.toBeNull();
       expect(caption).not.toBeNull();
-      expect(labels).toEqual(["1行1列 四角", "4行1列 丸"]);
+      expect(labels).toEqual(["1行1列 0", "4行1列 1"]);
       expect(getHintedCellPositions()).toEqual([]);
       expect(getPointedCellPositions()).toEqual([]);
       expect(getSpotlitCellPositions()).toEqual([]);
@@ -298,7 +299,7 @@ describe("TakuzuTutorial", () => {
         name: "はじめる",
       });
 
-      expect(label).toBe("1行1列 四角");
+      expect(label).toBe("1行1列 0");
       expect(startButton).not.toBeNull();
     });
 
@@ -309,7 +310,7 @@ describe("TakuzuTutorial", () => {
       const labels = [getCellLabel(4, 1), getCellLabel(2, 1)];
 
       expect(headline).not.toBeNull();
-      expect(labels).toEqual(["4行1列 空き", "2行1列 四角 固定"]);
+      expect(labels).toEqual(["4行1列 空き", "2行1列 0 固定"]);
       expect(getHintedCellPositions()).toEqual(["4行1列"]);
       expect(getPointedCellPositions()).toEqual(["4行1列"]);
       expect(getSpotlitCellPositions()).toEqual([]);
@@ -347,13 +348,13 @@ describe("TakuzuTutorial", () => {
       pressStart();
     });
 
-    test("印のマスを1回タップすると四角になり、もう一度タップするよう途中の一言に替えて、印を付け続けること", () => {
+    test("印のマスを1回タップすると0になり、もう一度タップするよう途中の一言に替えて、印を付け続けること", () => {
       tapCell(4, 1);
 
       const label = getCellLabel(4, 1);
       const midway = queryMessage(steps[0]?.midwayMessage ?? undefined);
 
-      expect(label).toBe("4行1列 四角");
+      expect(label).toBe("4行1列 0");
       expect(midway).not.toBeNull();
       expect(getHintedCellPositions()).toEqual(["4行1列"]);
     });
@@ -364,24 +365,24 @@ describe("TakuzuTutorial", () => {
       expect(hintButton).toBeNull();
     });
 
-    test("1回タップした四角のまま手が止まっても、ルールに合わないところが無ければ途中の一言のままにすること", () => {
+    test("1回タップした0のまま手が止まっても、ルールに合わないところが無ければ途中の一言のままにすること", () => {
       tapCell(4, 1);
       advanceTime(towardStepRevealDelayMs);
 
       const midway = queryMessage(steps[0]?.midwayMessage ?? undefined);
 
-      expect(getCellLabel(4, 1)).toBe("4行1列 四角");
+      expect(getCellLabel(4, 1)).toBe("4行1列 0");
       expect(midway).not.toBeNull();
     });
 
-    test("2回タップして丸にすると、そのマスに応えて見せたまま、待たずに次の印と一言に替え、進み具合を進めること", () => {
+    test("2回タップして1にすると、そのマスに応えて見せたまま、待たずに次の印と一言に替え、進み具合を進めること", () => {
       tapCell(4, 1);
       tapCell(4, 1);
 
       const fitted = getCuedCellPositions("fitted");
       const headline = queryMessage(steps[1]?.message);
 
-      expect(getCellLabel(4, 1)).toBe("4行1列 丸");
+      expect(getCellLabel(4, 1)).toBe("4行1列 1");
       expect(fitted).toEqual(["4行1列"]);
       expect(headline).not.toBeNull();
       expect(getHintedCellPositions()).toEqual(["1行3列"]);
@@ -404,7 +405,7 @@ describe("TakuzuTutorial", () => {
 
     const outsideCases = [
       ["印の無い空きマスをタップする", () => tapCell(1, 1)],
-      ["印の無い空きマスにキーで置く", () => pressKeyOnCell(1, 2, "1")],
+      ["印の無い空きマスにキーで置く", () => pressKeyOnCell(1, 2, "0")],
       ["固定マスをタップする", () => tapCell(2, 1)],
     ] as const;
 
@@ -423,7 +424,7 @@ describe("TakuzuTutorial", () => {
         expect(firstRecall).not.toBeNull();
         expect(secondRecall).not.toBeNull();
         expect(secondRecall).not.toBe(firstRecall);
-        expect(queryShownText("四角が3つ続いています")).toBeNull();
+        expect(queryShownText("0が3つ続いています")).toBeNull();
       },
     );
 
@@ -442,7 +443,7 @@ describe("TakuzuTutorial", () => {
         finishSteps(1);
       });
 
-      test("ルールを示し、印のマスを指で指して、そのマスと決める縦に並んだ2つの四角だけを覆いから抜くこと", () => {
+      test("ルールを示し、印のマスを指で指して、そのマスと決める縦に並んだ2つの0だけを覆いから抜くこと", () => {
         const headline = queryMessage(steps[1]?.message);
 
         expect(headline).not.toBeNull();
@@ -456,42 +457,42 @@ describe("TakuzuTutorial", () => {
         ]);
       });
 
-      test("キーで四角を置いて違反が続くと、置き直し方を添えた違反の一言を出し、タイルは揺らさず、印を付け続けること", () => {
+      test("キーで0を置いて違反が続くと、置き直し方を添えた違反の一言を出し、タイルは揺らさず、印を付け続けること", () => {
         const animate = installAnimate();
-        pressKeyOnCell(1, 3, "1");
-        const messageBeforeSettled = queryShownText("四角が3つ続いています");
+        pressKeyOnCell(1, 3, "0");
+        const messageBeforeSettled = queryShownText("0が3つ続いています");
         advanceTime(violationReactionDelayMs);
 
-        const message = queryShownText("四角が3つ続いています");
-        const detail = queryShownText("もう一度タップすると丸に変わります");
+        const message = queryShownText("0が3つ続いています");
+        const detail = queryShownText("もう一度タップすると1に変わります");
 
         expect(messageBeforeSettled).toBeNull();
         expect(message).not.toBeNull();
         expect(detail).not.toBeNull();
-        expect(getCellLabel(1, 3)).toBe("1行3列 四角 3連続");
+        expect(getCellLabel(1, 3)).toBe("1行3列 0 3連続");
         expect(animate).not.toHaveBeenCalled();
         expect(getHintedCellPositions()).toEqual(["1行3列"]);
       });
 
-      test("1回タップした四角のまま手が止まると、盤面で3つ続くマスを示し、一言をその違反に替えること", () => {
+      test("1回タップした0のまま手が止まると、盤面で3つ続くマスを示し、一言をその違反に替えること", () => {
         tapCell(1, 3);
         advanceTime(towardStepRevealDelayMs - 1);
         const labelBeforeSettled = getCellLabel(1, 3);
         const headlineBeforeSettled = queryMessage(steps[1]?.message);
         advanceTime(1);
 
-        const message = queryShownText("四角が3つ続いています");
-        const detail = queryShownText("もう一度タップすると丸に変わります");
+        const message = queryShownText("0が3つ続いています");
+        const detail = queryShownText("もう一度タップすると1に変わります");
 
-        expect(labelBeforeSettled).toBe("1行3列 四角");
+        expect(labelBeforeSettled).toBe("1行3列 0");
         expect(headlineBeforeSettled).not.toBeNull();
-        expect(getCellLabel(1, 3)).toBe("1行3列 四角 3連続");
+        expect(getCellLabel(1, 3)).toBe("1行3列 0 3連続");
         expect(message).not.toBeNull();
         expect(detail).not.toBeNull();
         expect(getHintedCellPositions()).toEqual(["1行3列"]);
       });
 
-      test("丸を置くと、進み具合をすぐ進め、置いたマスと決め手と一言を残して見せてから、次の印とその決め手と一言に替えること", () => {
+      test("1を置くと、進み具合をすぐ進め、置いたマスと決め手と一言を残して見せてから、次の印とその決め手と一言に替えること", () => {
         tapCell(1, 3);
         tapCell(1, 3);
         const fitted = getCuedCellPositions("fitted");
@@ -529,14 +530,14 @@ describe("TakuzuTutorial", () => {
         advanceTime(nextStepCueDelayMs);
       });
 
-      test("四角が多すぎる行を作ると、本番と同じくその行の縁の外に印を付け、違反の一言を出すこと", () => {
-        pressKeyOnCell(2, 4, "1");
+      test("0が多すぎる行を作ると、本番と同じくその行の縁の外に印を付け、違反の一言を出すこと", () => {
+        pressKeyOnCell(2, 4, "0");
         advanceTime(violationReactionDelayMs);
 
-        const message = queryShownText("この行は四角が多すぎます");
+        const message = queryShownText("この行は0が多すぎます");
 
         expect(message).not.toBeNull();
-        expect(getCellLabel(2, 4)).toBe("2行4列 四角 行の個数超過");
+        expect(getCellLabel(2, 4)).toBe("2行4列 0 行の個数超過");
         expect(getViolatedLineCount()).toBe(1);
       });
     });
@@ -591,8 +592,8 @@ describe("TakuzuTutorial", () => {
 
       describe("上の行と同じ並びにした場合", () => {
         beforeEach(() => {
-          pressKeyOnCell(3, 1, "1");
-          pressKeyOnCell(3, 4, "2");
+          pressKeyOnCell(3, 1, "0");
+          pressKeyOnCell(3, 4, "1");
           advanceTime(violationReactionDelayMs);
         });
 
@@ -608,16 +609,16 @@ describe("TakuzuTutorial", () => {
           tapCell(3, 1);
           advanceTime(violationReactionDelayMs);
 
-          const message = queryShownText("この行は丸が多すぎます");
+          const message = queryShownText("この行は1が多すぎます");
 
           expect(message).not.toBeNull();
-          expect(getCellLabel(3, 1)).toBe("3行1列 丸 行の個数超過");
+          expect(getCellLabel(3, 1)).toBe("3行1列 1 行の個数超過");
           expect(getViolatedLineCount()).toBe(1);
           expect(getHintedCellPositions()).toEqual(["3行4列"]);
         });
       });
 
-      describe("片方に解の四角を置いて、もう片方を丸へ向かう途中の四角にした場合", () => {
+      describe("片方に解の0を置いて、もう片方を1へ向かう途中の0にした場合", () => {
         let animate: ReturnType<typeof installAnimate>;
 
         beforeEach(() => {
@@ -632,7 +633,7 @@ describe("TakuzuTutorial", () => {
           const headline = queryMessage(steps[3]?.message);
 
           expect(headline).not.toBeNull();
-          expect(getCellLabel(3, 1)).toBe("3行1列 四角");
+          expect(getCellLabel(3, 1)).toBe("3行1列 0");
           expect(getCuedCellPositions("fitted")).toEqual([]);
           expect(getHintedCellPositions()).toEqual(["3行1列"]);
           expect(animate).not.toHaveBeenCalled();
@@ -641,17 +642,17 @@ describe("TakuzuTutorial", () => {
         test("手が止まると、盤面で多すぎる行を示し、一言をその違反に替え、揺れは出さずに印を付け続けること", () => {
           advanceTime(towardStepRevealDelayMs);
 
-          const message = queryShownText("この行は四角が多すぎます");
-          const detail = queryShownText("もう一度タップすると丸に変わります");
+          const message = queryShownText("この行は0が多すぎます");
+          const detail = queryShownText("もう一度タップすると1に変わります");
 
           expect(message).not.toBeNull();
           expect(detail).not.toBeNull();
-          expect(getCellLabel(3, 1)).toBe("3行1列 四角 行の個数超過");
+          expect(getCellLabel(3, 1)).toBe("3行1列 0 行の個数超過");
           expect(getHintedCellPositions()).toEqual(["3行1列"]);
           expect(animate).not.toHaveBeenCalled();
         });
 
-        test("違反が続く前に丸にすると、多すぎることを示さず、そのマスに応え、終えた手順を残して見せてから手を離すこと", () => {
+        test("違反が続く前に1にすると、多すぎることを示さず、そのマスに応え、終えた手順を残して見せてから手を離すこと", () => {
           advanceTime(violationReactionDelayMs / 2);
           tapCell(3, 1);
           const fitted = getCuedCellPositions("fitted");
@@ -662,13 +663,13 @@ describe("TakuzuTutorial", () => {
           const freePlayMessage = queryMessage(freePlay);
 
           expect(fitted).toEqual(["3行1列"]);
-          expect(getCellLabel(3, 1)).toBe("3行1列 丸");
+          expect(getCellLabel(3, 1)).toBe("3行1列 1");
           expect(headlineRightAfter).not.toBeNull();
           expect(spotlitRightAfter).toEqual(comparedCells);
           expect(freePlayMessage).not.toBeNull();
           expect(getSpotlitCellPositions()).toEqual([]);
           expect(getScrim()).toBeNull();
-          expect(queryShownText("この行は四角が多すぎます")).toBeNull();
+          expect(queryShownText("この行は0が多すぎます")).toBeNull();
           expect(animate).not.toHaveBeenCalled();
         });
       });
@@ -755,7 +756,7 @@ describe("TakuzuTutorial", () => {
       });
 
       test("ルールに合わない手を置くと、違反がある間はヒントを出さないこと", () => {
-        pressKeyOnCell(1, 1, "2");
+        pressKeyOnCell(1, 1, "1");
         const hintButtonBeforeSettled = queryHintButton();
         advanceTime(violationReactionDelayMs);
 
@@ -768,20 +769,20 @@ describe("TakuzuTutorial", () => {
       test("どのマスにも置け、正しく置いても応えないこと", () => {
         tapCell(4, 2);
 
-        expect(getCellLabel(4, 2)).toBe("4行2列 四角");
+        expect(getCellLabel(4, 2)).toBe("4行2列 0");
         expect(getCuedCellPositions("fitted")).toEqual([]);
       });
 
       test("ルールに合わない手を置いて違反が続くと、置き直し方を添えた違反の一言を出し、置き直すマスに印を付け、違反のマスを残して盤面を覆うこと", () => {
-        pressKeyOnCell(1, 1, "2");
+        pressKeyOnCell(1, 1, "1");
         const spotlitBeforeSettled = getSpotlitCellPositions();
         advanceTime(violationReactionDelayMs);
 
-        const message = queryShownText("この列は丸が多すぎます");
-        const detail = queryShownText("あと2回タップすると四角に変わります");
+        const message = queryShownText("この列は1が多すぎます");
+        const detail = queryShownText("あと2回タップすると0に変わります");
         const freePlayMessage = queryMessage(freePlay);
 
-        expect(getCellLabel(1, 1)).toBe("1行1列 丸 列の個数超過");
+        expect(getCellLabel(1, 1)).toBe("1行1列 1 列の個数超過");
         expect(message).not.toBeNull();
         expect(detail).not.toBeNull();
         expect(freePlayMessage).toBeNull();
@@ -823,19 +824,29 @@ describe("TakuzuTutorial", () => {
         expect(hintButton).toBeNull();
       });
 
-      test("本番と同じクリア音を鳴らすこと", () => {
-        const layerUrls = vi
+      test("本番と同じクリア音を、行ごとの光と同じ間合いで鳴らすこと", () => {
+        const layers = vi
           .mocked(playLayeredSound)
-          .mock.calls.map(([layers]) => layers.map(({ sound }) => sound.url));
+          .mock.calls.map(([soundLayers]) =>
+            soundLayers.map(({ sound, offsetMs }) => [sound.url, offsetMs]),
+          );
 
-        expect(layerUrls).toEqual([
+        expect(layers).toEqual([
           [
-            expect.stringContaining("cleared-wave-1"),
-            expect.stringContaining("cleared-wave-2"),
-            expect.stringContaining("cleared-wave-3"),
-            expect.stringContaining("cleared-wave-4"),
-            expect.stringContaining("cleared-wave-5"),
-            expect.stringContaining("cleared-chord"),
+            [expect.stringContaining("cleared-wave-1"), 0],
+            [expect.stringContaining("cleared-wave-3"), CLEAR_WAVE_STAGGER_MS],
+            [
+              expect.stringContaining("cleared-wave-5"),
+              2 * CLEAR_WAVE_STAGGER_MS,
+            ],
+            [
+              expect.stringContaining("cleared-wave-7"),
+              3 * CLEAR_WAVE_STAGGER_MS,
+            ],
+            [
+              expect.stringContaining("cleared-chord"),
+              4 * CLEAR_WAVE_STAGGER_MS,
+            ],
           ],
         ]);
       });
@@ -886,7 +897,7 @@ describe("TakuzuTutorial", () => {
 
       const label = getCellLabel(1, 1);
 
-      expect(labelWhileRewinding).toBe("1行1列 四角");
+      expect(labelWhileRewinding).toBe("1行1列 0");
       expect(hintedWhileRewinding).toEqual([]);
       expect(spotlitWhileRewinding).toEqual([]);
       expect(label).toBe("1行1列 空き");

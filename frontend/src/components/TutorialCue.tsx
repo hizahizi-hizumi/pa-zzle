@@ -1,4 +1,5 @@
 import { Check, Pointer } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ export type TutorialCueSwipeDirection = "up" | "down" | "left" | "right";
  * - `acknowledgement`: 本番に同じ合図が無いときの、手が成立した瞬間の応え。`id` が変わるとやり直す。
  * - `achievement`: 本番に同じ合図が無いときの、盤面の一部を仕上げたことへの応え。
  */
-type TutorialCueProps =
+type TutorialCueKindProps =
   | { kind: "mark"; recallId: number | null }
   | {
       kind: "pointer";
@@ -27,6 +28,17 @@ type TutorialCueProps =
     }
   | { kind: "acknowledgement"; id: number }
   | { kind: "achievement" };
+
+/**
+ * 印と合図を描く地。`theme`（既定）はアプリの配色の地。`dark` は、ゲームが盤面を配色によらず暗い色で塗るときに渡し、印と合図を明るい線で描く。
+ */
+export type TutorialCueGround = "theme" | "dark";
+
+type TutorialCueProps = TutorialCueKindProps & { ground?: TutorialCueGround };
+
+/** 暗い地では、印と合図の線を明るい色にする。 */
+const darkGroundClassName =
+  "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]";
 
 /** 押す物の形に沿わせるため、置き場所の要素いっぱいに、その要素と同じ角丸で描く。 */
 const fillPlacementClassName =
@@ -58,7 +70,16 @@ const swipeClassNames = {
  * </button>
  * ```
  */
-export function TutorialCue(props: TutorialCueProps) {
+export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
+  const cue = renderCue(props);
+  if (ground === "theme") {
+    return cue;
+  }
+  // 置き場所の角丸を受け継いで描く印のために、包みも角丸を受け継ぐ。
+  return <span className={darkGroundClassName}>{cue}</span>;
+}
+
+function renderCue(props: TutorialCueKindProps): ReactNode {
   switch (props.kind) {
     case "mark":
     case "pointer":
@@ -121,7 +142,7 @@ export function TutorialCue(props: TutorialCueProps) {
             >
               {/* 動きを減らす設定では、指を縁に寄せたまま止める。 */}
               <span
-                // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで暗く分かれないよう、指の所も丸く抜く。
+                // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで薄く分かれないよう、指の所も丸く抜く。
                 {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
                 className={cn(
                   "flex size-8 motion-reduce:animate-none",

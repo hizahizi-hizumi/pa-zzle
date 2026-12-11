@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "@/lib/utils";
 
 /** 覆いから抜く所に置く要素の印。`TutorialFocusScrim` がこの印の付いた要素を探して、その形に覆いを抜く。 */
@@ -8,6 +10,30 @@ export const TUTORIAL_SPOTLIGHT_ATTRIBUTE = "data-tutorial-spotlight";
  * `TutorialFocusScrim` がこの印の付いた要素の形だけを覆う。
  */
 export const TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE = "data-tutorial-spotlight-area";
+
+/** 覆う範囲の盤面の色を渡す CSS カスタムプロパティ。 */
+const TUTORIAL_SPOTLIGHT_AREA_COLOR_PROPERTY =
+  "--tutorial-spotlight-area-color";
+
+/**
+ * 覆う範囲の盤面の色を、`TutorialFocusScrim` に渡す style。覆いはこの色で盤面を薄める。
+ * 盤面の色を CSS の地で塗っていない盤面部品（SVG で塗る、盤面の要素の外に敷く）が、範囲の印の付いた要素かその祖先に付ける。
+ */
+export function getTutorialSpotlightAreaColorStyle(
+  color: string,
+): CSSProperties {
+  return { [TUTORIAL_SPOTLIGHT_AREA_COLOR_PROPERTY]: color } as CSSProperties;
+}
+
+/** `getTutorialSpotlightAreaColorStyle` で渡された盤面の色。渡されていなければ `null`。 */
+export function readTutorialSpotlightAreaColor(
+  element: HTMLElement,
+): string | null {
+  const color = getComputedStyle(element)
+    .getPropertyValue(TUTORIAL_SPOTLIGHT_AREA_COLOR_PROPERTY)
+    .trim();
+  return color === "" ? null : color;
+}
 
 type TutorialSpotlightProps = {
   active: boolean;

@@ -15,12 +15,11 @@ export type TakuzuArrowKeyMove = {
 
 /**
  * キーボードで直接置くキー。盤面の入力と遊び方のキーの表が、この並びをそのまま使う。
- * `1` と `2` は巡回の順（四角 → 丸）に合わせる。
+ * 画面に打つ数字と同じキー（`0` と `1`）で置く。
  */
 export const takuzuPlacementKeys: readonly TakuzuPlacementKey[] = [
-  { key: "1", cell: "a" },
-  { key: "2", cell: "b" },
-  { key: "0", cell: null },
+  { key: "0", cell: "a" },
+  { key: "1", cell: "b" },
   { key: "Delete", cell: null },
   { key: "Backspace", cell: null },
 ];

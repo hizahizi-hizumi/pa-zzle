@@ -2,14 +2,13 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
-import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
-import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import { lineViolationTextClassName } from "@/games/takuzu/ui/board/violation-mark-style";
 import type {
   TakuzuExampleLineTileCounts,
   TakuzuExampleVerdict,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import { RowDifferenceBar } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/RowDifferenceBar";
+import { ScreenDigit } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/ScreenDigit";
 import { cn } from "@/lib/utils";
 
 type VerdictCaptionProps = {
@@ -18,7 +17,7 @@ type VerdictCaptionProps = {
   labels?: HowToPlayVerdictLabels;
   /** できない形のとき、例が教えるルールとは別に破ったルール。判定の下の2行目に、場所を取らずに重ねて添える。 */
   reason?: string;
-  /** 行の四角と丸の数を添えるときの、数と、違反の印と同じ色で示す超えた方のタイル。見比べる所の凡例と一緒には添えない。 */
+  /** 行の 0 と 1 の数を添えるときの、数と、違反の印と同じ色で示す超えた方の数字。見比べる所の凡例と一緒には添えない。 */
   tileCounts?: TakuzuExampleLineTileCounts;
   /**
    * 見比べる所の短い線の凡例（線と「違う所」）を、判定の右に添えるか。
@@ -33,14 +32,10 @@ const shapeLabels: HowToPlayVerdictLabels = {
 };
 
 /**
- * 数に添える記号の大きさと縦の位置。数字の字の高さ（`cap`）で決め、記号の中央を数字の縦の中央にそろえる。
- * 記号の箱はタイルの余白を含むので、箱の下端を、箱の高さの半分から字の高さの半分を引いた分だけ、ベースラインより下げる。
- * 丸は線だけで四角より軽く小さく見えるので、四角より一回り大きくして、見た目の大きさをそろえる。
+ * 数に添える数字の大きさと縦の位置。数字の字の高さ（`cap`）で決め、記号の中央を数字の縦の中央にそろえる。
+ * 記号の箱は画面の地の余白を含むので、箱の下端を、箱の高さの半分から字の高さの半分を引いた分だけ、ベースラインより下げる。
  */
-const tileSymbolClassNames = {
-  a: "size-[1.33cap] align-[-0.165cap]",
-  b: "size-[1.48cap] align-[-0.24cap]",
-} as const satisfies Record<TakuzuTile, string>;
+const tileSymbolClassName = "size-[1.5cap] align-[-0.25cap]";
 
 /** 見比べる所の短い線の凡例（線と「違う所」）。 */
 function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
@@ -59,7 +54,7 @@ function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
   );
 }
 
-/** 行の四角と丸の数。超えた方のタイルの数を、違反の印と同じ色にする。 */
+/** 行の 0 と 1 の数。超えた方の数字の数を、違反の印と同じ色にする。 */
 function renderTileCounts(tileCounts: TakuzuExampleLineTileCounts) {
   return (
     <span
@@ -68,8 +63,8 @@ function renderTileCounts(tileCounts: TakuzuExampleLineTileCounts) {
     >
       {(["a", "b"] as const).map((tile) => (
         <span key={tile}>
-          <span className={cn("me-1 inline-block", tileSymbolClassNames[tile])}>
-            <TakuzuCellFace cell={tile} given={false} size="figure" />
+          <span className={cn("me-1 inline-block", tileSymbolClassName)}>
+            <ScreenDigit tile={tile} given={false} />
           </span>
           <span
             className={

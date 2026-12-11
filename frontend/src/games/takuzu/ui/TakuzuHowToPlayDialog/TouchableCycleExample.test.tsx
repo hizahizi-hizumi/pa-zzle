@@ -53,30 +53,30 @@ describe("TouchableCycleExample", () => {
       const description = readCycleDescription();
 
       expect(description).toBe(
-        "空き、四角、丸の順に変わる。丸の次は空きに戻る。今は空き",
+        "空き、0、1の順に変わる。1の次は空きに戻る。今は空き",
       );
     });
 
     test("マスを押すたびに本番の順で変わり、巡る順の図の今の姿もそれに合わせて替わること", () => {
       const currents: (string | undefined)[] = [];
-      for (const name of [/^1行1列 空き/, /^1行1列 四角/, /^1行1列 丸/]) {
+      for (const name of [/^1行1列 空き/, /^1行1列 0/, /^1行1列 1/]) {
         fireEvent.click(screen.getByRole("button", { name }));
         currents.push(readCycleDescription()?.split("。").at(-1));
       }
 
-      expect(currents).toEqual(["今は四角", "今は丸", "今は空き"]);
+      expect(currents).toEqual(["今は0", "今は1", "今は空き"]);
     });
 
     test("触る前は、マスに押す所の手がかりを付け、元に戻すボタンを使えなくしておくこと", () => {
       const cell = screen.getByRole("button", { name: /^1行1列/ });
       const reset = getResetButton();
 
-      expect(cell.getAttribute("aria-label")).toBe("1行1列 空き 押すと四角");
+      expect(cell.getAttribute("aria-label")).toBe("1行1列 空き 押すと0");
       expect(reset.disabled).toBe(true);
     });
 
     test("マスを押すたびに、本番と同じ置いた音と空きにした音を、回数の多い操作の揺らぎを付けて鳴らすこと", () => {
-      for (const name of [/^1行1列 空き/, /^1行1列 四角/, /^1行1列 丸/]) {
+      for (const name of [/^1行1列 空き/, /^1行1列 0/, /^1行1列 1/]) {
         fireEvent.click(screen.getByRole("button", { name }));
       }
 
@@ -98,7 +98,7 @@ describe("TouchableCycleExample", () => {
     describe("押して最初の姿から変えた場合", () => {
       beforeEach(() => {
         fireEvent.click(screen.getByRole("button", { name: /^1行1列 空き/ }));
-        fireEvent.click(screen.getByRole("button", { name: /^1行1列 四角/ }));
+        fireEvent.click(screen.getByRole("button", { name: /^1行1列 0/ }));
       });
 
       test("元に戻すボタンが使えること", () => {
@@ -114,7 +114,7 @@ describe("TouchableCycleExample", () => {
           screen
             .getByRole("button", { name: /^1行1列/ })
             .getAttribute("aria-label"),
-        ).toBe("1行1列 空き 押すと四角");
+        ).toBe("1行1列 空き 押すと0");
         expect(readCycleDescription()?.split("。").at(-1)).toBe("今は空き");
       });
     });
@@ -137,9 +137,9 @@ describe("TouchableCycleExample", () => {
       const cell = screen.getByRole("button", { name: /^1行1列/ });
 
       expect(description).toBe(
-        "右クリックでは丸、四角、空きの順に変わる。空きの次は丸に戻る。今は空き",
+        "右クリックでは1、0、空きの順に変わる。空きの次は1に戻る。今は空き",
       );
-      expect(cell.getAttribute("aria-label")).toBe("1行1列 空き 押すと丸");
+      expect(cell.getAttribute("aria-label")).toBe("1行1列 空き 押すと1");
     });
 
     test("マウスで右クリックすると本番と同じく逆の順に変わり、図の今の姿と手がかりもそれに合わせること", () => {
@@ -148,12 +148,12 @@ describe("TouchableCycleExample", () => {
       fireEvent.pointerDown(cell, { pointerType: "mouse" });
       fireEvent.contextMenu(cell);
 
-      expect(readCycleDescription()?.split("。").at(-1)).toBe("今は丸");
+      expect(readCycleDescription()?.split("。").at(-1)).toBe("今は1");
       expect(
         screen
           .getByRole("button", { name: /^1行1列/ })
           .getAttribute("aria-label"),
-      ).toBe("1行1列 丸");
+      ).toBe("1行1列 1");
     });
   });
 });

@@ -43,7 +43,7 @@ export type TakuzuExampleMarks = {
 };
 
 /**
- * 例の1つの行・列の四角と丸の数と、本番の判定でその行・列が置ける数を超えたとされたときの、超えた方のタイル。
+ * 例の1つの行・列の 0 と 1 の数と、本番の判定でその行・列が入れられる数を超えたとされたときの、超えた方の数字。
  * 超えていなければ `overfilledTile` は `null`。
  */
 export type TakuzuExampleLineTileCounts = {
@@ -57,7 +57,7 @@ export type TakuzuExampleTapResult = {
   cellIndex: number;
   /** 押した後のマスの中身。 */
   cell: TakuzuCell;
-  /** 最初からあるタイルを押して、何も変わらなかった。 */
+  /** 最初からある数字を押して、何も変わらなかった。 */
   rejected: boolean;
 };
 
@@ -114,7 +114,7 @@ export function listTakuzuExampleCells(
   );
 }
 
-/** 本番と同じく、押したマスを巡回の順に1つ進める。最初からあるタイルは変えない。 */
+/** 本番と同じく、押したマスを巡回の順に1つ進める。最初からある数字は変えない。 */
 export function tapTakuzuExampleCell(
   example: TakuzuExampleBoard,
   figureIndex: number,
@@ -184,7 +184,7 @@ function isTakuzuExampleAllowed(example: TakuzuExampleBoard): boolean {
   return !hasTakuzuRuleViolation(findTakuzuRuleViolations(example.board));
 }
 
-/** 例の行・列の四角と丸の数を数え、超えた方のタイルは本番の判定の `overfilledLines` から決める。 */
+/** 例の行・列の 0 と 1 の数を数え、超えた方の数字は本番の判定の `overfilledLines` から決める。 */
 export function getTakuzuExampleLineTileCounts(
   example: TakuzuExampleBoard,
   line: TakuzuLine,
@@ -199,7 +199,7 @@ export function getTakuzuExampleLineTileCounts(
   ).overfilledLines.some(
     ({ axis, index }) => axis === line.axis && index === line.index,
   );
-  // 1つの行・列で2種類のタイルがどちらも半分を超えることはないので、超えたのは多い方のタイル。
+  // 1つの行・列で0 と 1 がどちらも半分を超えることはないので、超えたのは多い方の数字。
   return {
     counts,
     overfilledTile: overfilled ? (counts.a > counts.b ? "a" : "b") : null,
@@ -207,7 +207,7 @@ export function getTakuzuExampleLineTileCounts(
 }
 
 /**
- * 本番の判定で置ける数を超えたとされた例の行・列にある、超えた方のタイルのマス。例の中の行優先の番号で、小さい順に返す。
+ * 本番の判定で入れられる数を超えたとされた例の行・列にある、超えた方の数字のマス。例の中の行優先の番号で、小さい順に返す。
  */
 export function listTakuzuExampleOverfilledTileCells(
   example: TakuzuExampleBoard,
@@ -231,8 +231,8 @@ export function listTakuzuExampleOverfilledTileCells(
 
 /**
  * 例の今の姿が反しているルール。本番の判定から求める。
- * - `run`: 同じタイルが3つ以上続いている。
- * - `overfilled`: 行・列のどちらかのタイルが置ける数を超えている。超えたタイルとその数を添える。
+ * - `run`: 同じ数字が3つ以上続いている。
+ * - `overfilled`: 行・列の 0 か 1 が入れられる数を超えている。超えた数字とその数を添える。
  * - `duplicate`: 埋まった行・列が同じ並びになっている。
  */
 export type TakuzuExampleViolation =

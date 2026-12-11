@@ -219,7 +219,7 @@ describe("countRuleExamples", () => {
 
   testRuleExampleSet(countRuleExamples, "overfilled");
 
-  test("できる形の行を、四角と丸が4つずつで埋め切った形にすること", () => {
+  test("できる形の行を、0と1が4つずつで埋め切った形にすること", () => {
     const row = board.cells.slice(0, TAKUZU_BOARD_SIZE);
 
     expect(row.filter((cell) => cell === "a")).toHaveLength(
@@ -246,7 +246,7 @@ describe("duplicateRuleExamples", () => {
 
   testRuleExampleSet(duplicateRuleExamples, "duplicate");
 
-  test("できる形を、四角と丸が4つずつで埋まった、違う並びの2行にすること", () => {
+  test("できる形を、0と1が4つずつで埋まった、違う並びの2行にすること", () => {
     const rows = readRows(allowed?.board ?? { rows: [] });
 
     expect(rows).toHaveLength(2);
@@ -259,7 +259,7 @@ describe("duplicateRuleExamples", () => {
     expect(rows[0]).not.toEqual(rows[1]);
   });
 
-  test("触ってできない形にする例を、上の行の四角を空けた下の行にし、空けたマスに左から順に手がかりを付けること", () => {
+  test("触ってできない形にする例を、上の行の0を空けた下の行にし、空けたマスに左から順に手がかりを付けること", () => {
     const board = touched?.board ?? { rows: [] };
     const [top = [], bottom = []] = readRows(board);
     const emptyColumns = bottom.flatMap((cell, column) =>
