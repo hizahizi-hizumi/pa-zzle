@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
-import { listTerminalGlyphPixels } from "@/games/takuzu/ui/board/terminal-glyph";
+import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -79,19 +79,8 @@ export function TakuzuCellFace({
         />
       ) : (
         <g ref={digitRef} fill="currentColor">
-          {listTerminalGlyphPixels(cell).map(({ key, x, y }) => (
-            <g key={key}>
-              <rect
-                x={x - 8}
-                y={y - 8}
-                width="16"
-                height="16"
-                rx="4"
-                fillOpacity="0.28"
-              />
-              <rect x={x - 5.5} y={y - 5.5} width="11" height="11" rx="1" />
-            </g>
-          ))}
+          <path d={terminalGlyphPaths[cell].glow} fillOpacity="0.28" />
+          <path d={terminalGlyphPaths[cell].core} />
         </g>
       )}
     </svg>
