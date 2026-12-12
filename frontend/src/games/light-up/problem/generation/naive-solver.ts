@@ -45,8 +45,10 @@ export function playLightUpByPlacing(
 ): LightUpNaivePlayResult {
   type Frame = { bulbs: Uint8Array; lit: Uint8Array; rest: number[] };
 
-  const countLitBy = (cellIndex: number, lit: Uint8Array) =>
-    (board.sights[cellIndex] ?? []).filter((seen) => lit[seen] === 0).length;
+  function countLitBy(cellIndex: number, lit: Uint8Array): number {
+    return (board.sights[cellIndex] ?? []).filter((seen) => lit[seen] === 0)
+      .length;
+  }
 
   function listMoves(bulbs: Uint8Array, lit: Uint8Array): number[] {
     const allowed = Uint8Array.from(lit, (isLit, cellIndex) =>
@@ -142,12 +144,14 @@ export function playLightUpByGuessing(
   const stack: Guess[] = [];
   let guessCount = 0;
   let undoCount = 0;
-  const result = (solved: boolean): LightUpNaivePlayResult => ({
-    solved,
-    moveCount: guessCount + undoCount,
-    undoCount,
-    solvedFirstTry: solved && undoCount === 0,
-  });
+  function result(solved: boolean): LightUpNaivePlayResult {
+    return {
+      solved,
+      moveCount: guessCount + undoCount,
+      undoCount,
+      solvedFirstTry: solved && undoCount === 0,
+    };
+  }
 
   /** 最後の仮置きまで戻し、そのマスを置かないと決めた局面。戻す仮置きが無ければ `null`。 */
   function backtrack(): LightUpReadingState | null {

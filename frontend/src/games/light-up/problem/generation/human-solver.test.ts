@@ -65,3 +65,27 @@ describe("summarizeLightUpLookaheads", () => {
     },
   );
 });
+
+describe("traceLightUpHumanSolve の連鎖の先読みの当て方", () => {
+  const chainCases = researchCases.cases.filter(({ stalls }) =>
+    stalls.some((stall) => stall.startsWith("chain:")),
+  );
+
+  test.each(chainCases)(
+    "深さを混ぜて全部当てると、最も浅い深さだけを当てるより手詰まりが増えないこと（$source）",
+    ({ rows }) => {
+      const board = createLightUpReadingBoard(rows);
+
+      const shallowest = traceLightUpHumanSolve(board, 2, "shallowest");
+      const allDepths = traceLightUpHumanSolve(board, 2, "all-depths");
+
+      expect(allDepths.status).toBe(shallowest.status);
+      if (allDepths.status === "solved" && shallowest.status === "solved") {
+        expect(allDepths.stalls.length).toBeLessThanOrEqual(
+          shallowest.stalls.length,
+        );
+        expect(allDepths.solution).toEqual(shallowest.solution);
+      }
+    },
+  );
+});
