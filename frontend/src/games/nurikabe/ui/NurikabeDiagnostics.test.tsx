@@ -8,8 +8,8 @@ const snapshot: NurikabeDiagnosticSnapshot = {
   game: "nurikabe",
   difficulty: "4",
   problemIdentity: {
-    generatorVersion: "1",
-    seed: "nk-polishkeep-286",
+    generatorVersion: "2",
+    seed: "....4....1...1.......2.............4...4...4...1..2.....1..1...4...2..............3............2.4..",
     conditions: { width: 10, height: 10 },
   },
   buildRevision: "abcdef1234567890",
@@ -24,7 +24,11 @@ describe("NurikabeDiagnostics", () => {
 
   test("ぬりかべ固有の診断値を共通ダイアログへ表示すること", () => {
     expect(screen.getByText("レベル 4")).toBeTruthy();
-    expect(screen.getByText("nk-polishkeep-286")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "....4....1...1.......2.............4...4...4...1..2.....1..1...4...2..............3............2.4..",
+      ),
+    ).toBeTruthy();
     expect(screen.getByText("10×10")).toBeTruthy();
   });
 });

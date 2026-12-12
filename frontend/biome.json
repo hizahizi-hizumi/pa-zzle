@@ -19,7 +19,8 @@
       "!src/games/ice-floor-maze/problem/problem-pool.json",
       "!src/games/tsume-shogi/problem/problem-pool.json",
       "!src/games/bridges/problem/problem-pool.json",
-      "!src/games/solitaire/problem/problem-pool.json"
+      "!src/games/solitaire/problem/problem-pool.json",
+      "!src/games/nurikabe/problem/problem-pool.json"
     ]
   },
   "formatter": {

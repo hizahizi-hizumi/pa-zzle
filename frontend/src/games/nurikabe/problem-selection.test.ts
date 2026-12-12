@@ -62,7 +62,10 @@ describe("restoreNurikabeProblem", () => {
       "盤の大きさが違う",
       {
         ...selected.identity,
-        conditions: { ...selected.identity.conditions, width: 12 },
+        conditions: {
+          ...selected.identity.conditions,
+          width: selected.identity.conditions.width + 1,
+        },
       },
     ],
   ];

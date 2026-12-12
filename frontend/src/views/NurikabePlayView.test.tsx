@@ -9,6 +9,11 @@ import { MemoryRouter, Route, Routes } from "react-router";
 
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
 import { readPlayRecords } from "@/features/records/storage";
+import { solveNurikabeLikeHuman } from "@/games/nurikabe/problem/generation/human-solver";
+import {
+  listNurikabePoolEntries,
+  toNurikabePooledProblem,
+} from "@/games/nurikabe/problem/problem-pool";
 import { testPlayUrl } from "@/testing/play-url";
 import { NurikabePlayView } from "@/views/NurikabePlayView";
 import { PlayResultView } from "@/views/PlayResultView";
@@ -18,19 +23,12 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   buildRevision: null,
 }));
 
-/** L1 の代表の問題の答えの海。 */
-const answerSeaCells = [
-  "#######",
-  "#++5#2#",
-  "###+#+#",
-  "#1#+###",
-  "####1#+",
-  "1#+2#3+",
-  "#######",
-]
-  .join("")
-  .split("")
-  .flatMap((notation, cellIndex) => (notation === "#" ? [cellIndex] : []));
+/** レベル1 を開くと遊ぶ、問題集の先頭の問題と、その答えの海。 */
+const { problem } = toNurikabePooledProblem(listNurikabePoolEntries("1")[0]!);
+const answerSeaCells = solveNurikabeLikeHuman(problem).cells.flatMap(
+  (cell, cellIndex) => (cell === "sea" ? [cellIndex] : []),
+);
+const firstBlankCell = problem.clues.findIndex((clue) => clue === null);
 
 afterEach(() => {
   cleanup();
@@ -59,7 +57,9 @@ function renderAt(path: string): void {
 // マスは押しても同じ DOM ノードのまま残るので、一連の操作の間は一度引いた盤面のマスを押し続ける。
 function boardCells(): HTMLElement[] {
   return within(
-    screen.getByRole("group", { name: "ぬりかべ盤面 7行7列" }),
+    screen.getByRole("group", {
+      name: `ぬりかべ盤面 ${problem.height}行${problem.width}列`,
+    }),
   ).getAllByRole("button");
 }
 
@@ -69,10 +69,10 @@ describe("NurikabePlayView", () => {
       renderAt("/puzzles/nurikabe/play/1");
     });
 
-    test("7×7 の盤面を持つプレイ画面を表示すること", () => {
+    test("問題集の先頭の問題の盤面を持つプレイ画面を表示すること", () => {
       const cells = boardCells();
 
-      expect(cells).toHaveLength(49);
+      expect(cells).toHaveLength(problem.width * problem.height);
     });
 
     test("戻るボタンでゲームのホーム画面へ移ること", () => {
@@ -98,7 +98,7 @@ describe("NurikabePlayView", () => {
     beforeEach(() => {
       renderAt("/puzzles/nurikabe/play/1");
       const cells = boardCells();
-      fireEvent.click(cells[1] as HTMLElement);
+      fireEvent.click(cells[firstBlankCell] as HTMLElement);
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
       for (const cellIndex of answerSeaCells) {
         fireEvent.click(cells[cellIndex] as HTMLElement);

@@ -1,7 +1,12 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
 import { useNurikabePlay } from "@/games/nurikabe/play/use-nurikabe-play";
+import {
+  encodeNurikabePoolEntry,
+  toNurikabePooledProblem,
+} from "@/games/nurikabe/problem/problem-pool";
 import { selectNurikabeProblemForDifficulty } from "@/games/nurikabe/problem-selection";
+import { parseNurikabeClueRows } from "@/games/nurikabe/puzzle/board";
 import { calculateNurikabeSpeedScoreRule } from "@/games/nurikabe/score";
 import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
 import { createProblemSeed } from "@/games/problem-seed";
@@ -14,9 +19,22 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 type HookResult = { current: ReturnType<typeof useNurikabePlay> };
 
 const difficulty = "1";
-const pooled = selectNurikabeProblemForDifficulty(difficulty, "seed-a");
+/** 答えの分かる7×7の問題。 */
+const pooled = toNurikabePooledProblem(
+  encodeNurikabePoolEntry(
+    parseNurikabeClueRows([
+      ".......",
+      "...5.2.",
+      ".......",
+      ".1.....",
+      "....1..",
+      "1..2.3.",
+      ".......",
+    ]),
+  ),
+);
 
-/** L1 の代表の問題の答え。 */
+/** その答え。 */
 const answerRows = [
   "#######",
   "#++5#2#",

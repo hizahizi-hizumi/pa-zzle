@@ -16,14 +16,17 @@ import {
 /** 問題は盤の大きさと数字だけ。答えはどの問題も1つなので持たず、クリアは決まりで判定する。 */
 export type NurikabeProblem = NurikabeClueGrid;
 
-/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。 */
-export const NURIKABE_GENERATOR_VERSION = "1";
+/**
+ * 問題集を作った生成器（読むモデルと分類を含む）の版。作り直した問題集の問題を、前の版の記録と別の問題として扱うために上げる。
+ */
+export const NURIKABE_GENERATOR_VERSION = "2";
 
 export type NurikabeGenerationConditions = {
   width: number;
   height: number;
 };
 
+/** `seed` は問題そのもの（盤の行を上からつないだ文字列。`.` は数字の無いマス、数字は36進1文字）。 */
 export type NurikabeProblemIdentity = {
   generatorVersion: typeof NURIKABE_GENERATOR_VERSION;
   seed: ProblemSeed;

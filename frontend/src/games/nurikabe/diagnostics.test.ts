@@ -19,7 +19,7 @@ describe("NurikabeDiagnosticSnapshot", () => {
   });
   const missing = createNurikabeDiagnosticSnapshot({
     difficulty: "1",
-    problemIdentity: { ...selected.identity, seed: "nk-polishkeep-999999" },
+    problemIdentity: { ...selected.identity, seed: "not-in-pool" },
     buildRevision: null,
   });
   const invalidCases = [

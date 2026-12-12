@@ -14,7 +14,7 @@ import {
 
 const problemIdentity: NurikabeProblemIdentity = {
   generatorVersion: NURIKABE_GENERATOR_VERSION,
-  seed: "nk-polishkeep-286",
+  seed: "....4....1...1.......2.............4...4...4...1..2.....1..1...4...2..............3............2.4..",
   conditions: { width: 10, height: 10 },
 };
 
@@ -49,8 +49,8 @@ describe("createNurikabePlayRecord", () => {
     expect(payload).toEqual({
       difficulty: "4",
       problemIdentity: {
-        generatorVersion: "1",
-        seed: "nk-polishkeep-286",
+        generatorVersion: "2",
+        seed: "....4....1...1.......2.............4...4...4...1..2.....1..1...4...2..............3............2.4..",
         conditions: { width: 10, height: 10 },
       },
       workload,

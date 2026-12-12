@@ -1,61 +1,78 @@
+import { difficultyLevels } from "@/games/difficulty";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
-import {
-  type NurikabeFixedProblem,
-  nurikabeFixedProblems,
-} from "@/games/nurikabe/problem/fixed-problems";
 import {
   assertNurikabeProblem,
   getNurikabeSolveWorkload,
   NURIKABE_GENERATOR_VERSION,
   type NurikabeIdentifiedProblem,
+  type NurikabeProblem,
   type NurikabeProblemIdentity,
   type NurikabeSolveWorkload,
 } from "@/games/nurikabe/problem/problem";
-import { parseNurikabeClueRows } from "@/games/nurikabe/puzzle/board";
+import problemPoolJson from "@/games/nurikabe/problem/problem-pool.json";
+import {
+  formatNurikabeClueRows,
+  parseNurikabeClueRows,
+} from "@/games/nurikabe/puzzle/board";
 import {
   createBoardSizeFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-export type NurikabeProblemPoolEntry = NurikabeFixedProblem;
+/**
+ * 問題集の1問。盤の行を上からつないだ文字列で持ち、数字の無いマスは `.`、数字は36進1文字。
+ * 答えはどの問題も1つで、クリアは決まりで判定するので持たない。
+ */
+export type NurikabeProblemPoolEntry = readonly [
+  width: number,
+  height: number,
+  board: string,
+];
+
+export type NurikabeProblemPool = {
+  generatorVersion: typeof NURIKABE_GENERATOR_VERSION;
+  levels: Record<NurikabeDifficulty, readonly NurikabeProblemPoolEntry[]>;
+};
 
 export type NurikabePooledProblem = NurikabeIdentifiedProblem & {
   workload: NurikabeSolveWorkload;
 };
 
-const problemPoolLevels: Readonly<
-  Record<NurikabeDifficulty, readonly NurikabeProblemPoolEntry[]>
-> = {
-  "1": [nurikabeFixedProblems["1"]],
-  "2": [nurikabeFixedProblems["2"]],
-  "3": [nurikabeFixedProblems["3"]],
-  "4": [nurikabeFixedProblems["4"]],
-  "5": [nurikabeFixedProblems["5"]],
-};
+const problemPool = problemPoolJson as unknown as NurikabeProblemPool;
 
-function readEntrySize({ rows }: NurikabeProblemPoolEntry): {
-  width: number;
-  height: number;
-} {
-  return { width: rows[0]?.length ?? 0, height: rows.length };
+function splitRows([width, height, board]: NurikabeProblemPoolEntry): string[] {
+  return Array.from({ length: height }, (_, row) =>
+    board.slice(row * width, (row + 1) * width),
+  );
 }
 
-/** 例: 盤 7×7・seed 101 は `nk-polishkeep-101`。 */
-export function toNurikabePoolIdentity(
-  entry: NurikabeProblemPoolEntry,
-): NurikabeProblemIdentity {
+export function encodeNurikabePoolEntry(
+  problem: NurikabeProblem,
+): NurikabeProblemPoolEntry {
+  return [
+    problem.width,
+    problem.height,
+    formatNurikabeClueRows(problem).join(""),
+  ];
+}
+
+export function toNurikabePoolIdentity([
+  width,
+  height,
+  board,
+]: NurikabeProblemPoolEntry): NurikabeProblemIdentity {
   return {
     generatorVersion: NURIKABE_GENERATOR_VERSION,
-    seed: `nk-polishkeep-${entry.seed}`,
-    conditions: readEntrySize(entry),
+    seed: board,
+    conditions: { width, height },
   };
 }
 
 export function toNurikabePooledProblem(
   entry: NurikabeProblemPoolEntry,
 ): NurikabePooledProblem {
-  const problem = parseNurikabeClueRows(entry.rows);
+  const problem = parseNurikabeClueRows(splitRows(entry));
   assertNurikabeProblem(problem);
   return {
     problem,
@@ -67,11 +84,11 @@ export function toNurikabePooledProblem(
 export function listNurikabePoolEntries(
   difficulty: NurikabeDifficulty,
 ): readonly NurikabeProblemPoolEntry[] {
-  return problemPoolLevels[difficulty];
+  return problemPool.levels[difficulty];
 }
 
 const poolIndex = createProblemPoolIndex(
-  problemPoolLevels,
+  problemPool.levels,
   toNurikabePoolIdentity,
 );
 
@@ -90,22 +107,26 @@ export function findNurikabePoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
+let entriesBySeed: ReadonlyMap<string, NurikabeProblemPoolEntry> | undefined;
+
+/** 生成器の版が今と違う identity と、問題集に無い identity には `null` を返す。 */
 export function findNurikabePoolEntry(
   identity: NurikabeProblemIdentity,
 ): NurikabeProblemPoolEntry | null {
-  const entries = Object.values(problemPoolLevels).flat();
-  return (
-    entries.find((entry) => {
-      const { generatorVersion, seed, conditions } =
-        toNurikabePoolIdentity(entry);
-      return (
-        generatorVersion === identity.generatorVersion &&
-        seed === identity.seed &&
-        conditions.width === identity.conditions.width &&
-        conditions.height === identity.conditions.height
-      );
-    }) ?? null
+  if (identity.generatorVersion !== problemPool.generatorVersion) {
+    return null;
+  }
+  entriesBySeed ??= new Map(
+    difficultyLevels.flatMap(({ id }) =>
+      problemPool.levels[id].map((entry) => [entry[2], entry] as const),
+    ),
   );
+  const entry = entriesBySeed.get(identity.seed);
+  return entry &&
+    entry[0] === identity.conditions.width &&
+    entry[1] === identity.conditions.height
+    ? entry
+    : null;
 }
 
 /** 始めたときの盤面を見れば分かる、問題の特徴。 */
@@ -120,7 +141,7 @@ export function findNurikabePoolProblemFeatures(
   problemId: string,
 ): NurikabeProblemFeatures | null {
   const entry = findNurikabePoolEntryByProblemId(difficulty, problemId);
-  return entry ? readEntrySize(entry) : null;
+  return entry ? { width: entry[0], height: entry[1] } : null;
 }
 
 export const nurikabeProblemFeatureAxes = [

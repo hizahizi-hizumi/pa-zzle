@@ -1,5 +1,12 @@
 import { difficultyLevels } from "@/games/difficulty";
+import { nurikabeLevelCombinations } from "@/games/nurikabe/difficulty";
 import {
+  NURIKABE_GENERATOR_VERSION,
+  type NurikabeProblemIdentity,
+} from "@/games/nurikabe/problem/problem";
+import {
+  encodeNurikabePoolEntry,
+  findNurikabePoolEntry,
   findNurikabePoolEntryByProblemId,
   findNurikabePoolProblemFeatures,
   listNurikabePoolEntries,
@@ -12,16 +19,20 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("listNurikabePoolEntries", () => {
   test.each(difficulties)(
-    "難易度 %s に問題があり、どれも海のマスが残る問題として読めること",
+    "難易度 %s に500問あり、どれもそのレベルが許す大きさの、海のマスが残る問題として読めること",
     (difficulty) => {
       const entries = listNurikabePoolEntries(difficulty);
+      const { minimum, maximum } =
+        nurikabeLevelCombinations[difficulty].boardSize;
 
-      function readAll() {
-        return entries.map(toNurikabePooledProblem);
-      }
+      const sizes = entries.map(
+        (entry) => toNurikabePooledProblem(entry).problem.width,
+      );
 
-      expect(entries.length).toBeGreaterThan(0);
-      expect(readAll).not.toThrow();
+      expect(entries).toHaveLength(500);
+      expect(sizes.every((size) => minimum <= size && size <= maximum)).toBe(
+        true,
+      );
     },
   );
 
@@ -36,17 +47,48 @@ describe("listNurikabePoolEntries", () => {
   });
 });
 
-describe("toNurikabePoolIdentity", () => {
-  const [entry] = listNurikabePoolEntries("1");
+describe("encodeNurikabePoolEntry", () => {
+  const entry = listNurikabePoolEntries("3")[0]!;
 
-  test("調査コードの seed と盤の大きさから identity を作ること", () => {
-    const identity = entry ? toNurikabePoolIdentity(entry) : null;
+  test("問題集の項目から読んだ問題を、同じ項目に書き戻すこと", () => {
+    const encoded = encodeNurikabePoolEntry(
+      toNurikabePooledProblem(entry).problem,
+    );
+
+    expect(encoded).toEqual(entry);
+  });
+});
+
+describe("toNurikabePoolIdentity", () => {
+  test("盤の文字列を seed にし、盤の大きさを条件にすること", () => {
+    const identity = toNurikabePoolIdentity([3, 2, "2....."]);
 
     expect(identity).toEqual({
-      generatorVersion: "1",
-      seed: "nk-polishkeep-101",
-      conditions: { width: 7, height: 7 },
+      generatorVersion: NURIKABE_GENERATOR_VERSION,
+      seed: "2.....",
+      conditions: { width: 3, height: 2 },
     });
+  });
+});
+
+describe("findNurikabePoolEntry", () => {
+  const entry = listNurikabePoolEntries("5")[0]!;
+  const identity = toNurikabePoolIdentity(entry);
+
+  test("問題集の identity から項目を引くこと", () => {
+    const found = findNurikabePoolEntry(identity);
+
+    expect(found).toBe(entry);
+  });
+
+  test.each([
+    ["生成器の版が違う", { ...identity, generatorVersion: "1" }],
+    ["盤の大きさが違う", { ...identity, conditions: { width: 9, height: 9 } }],
+    ["問題集に無い盤", { ...identity, seed: "not-in-pool" }],
+  ])("%s identity には null を返すこと", (_, value) => {
+    const found = findNurikabePoolEntry(value as NurikabeProblemIdentity);
+
+    expect(found).toBeNull();
   });
 });
 
@@ -68,11 +110,12 @@ describe("findNurikabePoolEntryByProblemId", () => {
 
 describe("findNurikabePoolProblemFeatures", () => {
   const [problemId = ""] = listNurikabePoolProblemIds("4");
+  const [width, height] = listNurikabePoolEntries("4")[0]!;
 
   test("盤の幅と高さを返すこと", () => {
     const features = findNurikabePoolProblemFeatures("4", problemId);
 
-    expect(features).toEqual({ width: 10, height: 10 });
+    expect(features).toEqual({ width, height });
   });
 
   test("問題集に無い ID には null を返すこと", () => {
