@@ -93,6 +93,20 @@ export function parseNurikabeClueRows(
   return grid;
 }
 
+/** `parseNurikabeClueRows` の逆。数字の無いマスは `.`、数字は36進1文字で、行ごとに返す。 */
+export function formatNurikabeClueRows({
+  width,
+  height,
+  clues,
+}: NurikabeClueGrid): string[] {
+  return Array.from({ length: height }, (_, row) =>
+    clues
+      .slice(row * width, (row + 1) * width)
+      .map((clue) => (clue === null ? "." : clue.toString(clueRadix)))
+      .join(""),
+  );
+}
+
 /**
  * 遊び方の図やテストで、途中の盤面を読みやすく書くための記法。
  * 問題の記法に、海の `#` と島の印の `+` を足す。

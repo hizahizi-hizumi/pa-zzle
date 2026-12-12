@@ -1,5 +1,6 @@
 import {
   createInitialNurikabeBoard,
+  formatNurikabeClueRows,
   listNurikabeBlockCorners,
   listNurikabeNeighbors,
   parseNurikabeClueRows,
@@ -38,6 +39,16 @@ describe("parseNurikabeClueRows", () => {
     const act = () => parseNurikabeClueRows(unevenRows);
 
     expect(act).toThrow(RangeError);
+  });
+});
+
+describe("formatNurikabeClueRows", () => {
+  test("数字の無いマスを . に、数字を36進1文字にして、読んだ行に戻すこと", () => {
+    const rows = ["3..", ".b.", "..1"];
+
+    const formatted = formatNurikabeClueRows(parseNurikabeClueRows(rows));
+
+    expect(formatted).toEqual(rows);
   });
 });
 
