@@ -1,0 +1,92 @@
+import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-catalog-entry";
+import {
+  type CompletedGamePlay,
+  usePlayableGame,
+} from "@/app/game-integration/playable-game";
+import { createLightUpDiagnosticSnapshot } from "@/games/light-up/diagnostics";
+import type { LightUpDifficulty } from "@/games/light-up/difficulty";
+import {
+  type LightUpResult,
+  useLightUpPlay,
+} from "@/games/light-up/play/use-light-up-play";
+import { createLightUpPlayAttemptProgress } from "@/games/light-up/play-attempt";
+import {
+  createLightUpPlayRecord,
+  lightUpPlayRecordDefinition,
+} from "@/games/light-up/play-record";
+import type { LightUpProblemIdentity } from "@/games/light-up/problem/problem";
+import { selectLightUpProblemById } from "@/games/light-up/problem-selection";
+import { LightUpDiagnostics } from "@/games/light-up/ui/LightUpDiagnostics";
+import { LightUpPlay } from "@/games/light-up/ui/LightUpPlay";
+import type { ProblemId } from "@/games/problem-id";
+
+type PlayableLightUpProps = {
+  difficulty: LightUpDifficulty;
+  problemId: ProblemId;
+};
+
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    LightUpDifficulty,
+    LightUpProblemIdentity,
+    LightUpResult
+  >,
+) {
+  return createLightUpPlayRecord({
+    ...completed,
+    workload: completed.result.workload,
+  });
+}
+
+export function PlayableLightUp({
+  difficulty,
+  problemId,
+}: PlayableLightUpProps) {
+  const requestedProblem = selectLightUpProblemById(difficulty, problemId);
+  if (requestedProblem === null)
+    throw new Error("指定された問題を復元できません");
+  const play = useLightUpPlay(
+    difficulty,
+    requestedProblem,
+    undefined,
+    problemId,
+  );
+  const { screenProps, diagnostics } = usePlayableGame({
+    game: lightUpCatalogEntry,
+    play,
+    playRecordDefinition: lightUpPlayRecordDefinition,
+    createPlayRecord,
+    createPlayAttemptProgress: createLightUpPlayAttemptProgress,
+    createDiagnosticSnapshot(buildRevision) {
+      return createLightUpDiagnosticSnapshot({
+        difficulty,
+        problemIdentity: play.problemIdentity,
+        buildRevision,
+      });
+    },
+  });
+
+  return (
+    <>
+      <LightUpPlay
+        {...screenProps}
+        size={play.size}
+        cells={play.cells}
+        removedBulbCount={play.removedBulbCount}
+        undoCount={play.undoCount}
+        canUndo={play.canUndo}
+        onCycleCell={play.cycleCell}
+        onPlaceCell={play.placeCell}
+        onUndo={play.undo}
+        canRestart={play.canRestart}
+        onRestart={play.restart}
+      />
+      {diagnostics.snapshot && (
+        <LightUpDiagnostics
+          snapshot={diagnostics.snapshot}
+          onClose={diagnostics.close}
+        />
+      )}
+    </>
+  );
+}
