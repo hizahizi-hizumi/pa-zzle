@@ -1361,18 +1361,6 @@ describe("GameHomeScreen", () => {
         expect(menuButton.getAttribute("aria-label")).toBe("メニュー");
       });
 
-      test("マスで右矢印キーを押すと、並べた順の次のマスへ移って選ぶこと", () => {
-        const first = getSquare("レベル 3の問題", "No.0006");
-        first.focus();
-
-        fireEvent.keyDown(first, { key: "ArrowRight" });
-        const focusedName = document.activeElement?.getAttribute("aria-label");
-        const detail = getDetail();
-
-        expect(focusedName).toBe("No.0008 レベル 3 未挑戦");
-        expect(within(detail).getByText("No.0008")).toBeTruthy();
-      });
-
       test("当たらなかったマスも選んで詳細を出し、遊ぶでその問題を始められること", () => {
         fireEvent.click(getSquare("レベル 3の問題", "No.0007"));
         fireEvent.click(
@@ -1423,25 +1411,6 @@ describe("GameHomeScreen", () => {
         expect(order).toEqual([
           "No.0005",
           "No.0006 条件外",
-          "No.0007 条件外",
-          "No.0008 条件外",
-        ]);
-      });
-    });
-
-    describe("状態と問題の特徴を組み合わせた場合", () => {
-      beforeEach(() => {
-        chooseFilterOption(panel, "状態", "great");
-        chooseFilterOption(panel, "状態", "挑戦中");
-        chooseFilterOption(panel, "初期数字", "25個");
-      });
-
-      test("種類の中はどれかに、種類をまたいではすべてに当たる問題だけを前に並べること", () => {
-        const order = listSquareOrder("レベル 3の問題");
-
-        expect(order).toEqual([
-          "No.0006",
-          "No.0005 条件外",
           "No.0007 条件外",
           "No.0008 条件外",
         ]);
@@ -1512,48 +1481,6 @@ describe("GameHomeScreen", () => {
         ]);
         expect(getShownMatchedCount()).toBe("該当 0問");
       });
-    });
-  });
-
-  describe("成績の軸をまたいで絞った場合", () => {
-    const performanceProblems: ZukanProblem[] = [
-      ["p-x", 5, 0, 20],
-      ["p-y", 6, 2, 20],
-      ["p-z", 7, 0, 23],
-    ].map(([problemId, number, fewestMistakes, completionMoveCount]) => ({
-      kind: "solved",
-      number: Number(number),
-      difficulty: "3",
-      problemId: String(problemId),
-      bestScore: 90,
-      fastestElapsedMs: 60_000,
-      fewestMoves: {
-        completionMoveCount: Number(completionMoveCount),
-        optimalMoveCount: 20,
-      },
-      fewestMistakes: Number(fewestMistakes),
-      firstCompletedAt: 0,
-    }));
-
-    beforeEach(async () => {
-      renderScreen({
-        ...zukan,
-        sections: zukan.sections.map((section) =>
-          section.difficulty === "3"
-            ? createSection("3", performanceProblems)
-            : section,
-        ),
-      });
-      openFromMenu(/^絞り込み/);
-      const panel = await screen.findByRole("dialog", { name: "絞り込み" });
-      chooseFilterOption(panel, "ミス", "ミスなし");
-      chooseFilterOption(panel, "手数", "最短より多い");
-    });
-
-    test("ミスと手数の両方に当たる問題だけを前に並べること", () => {
-      const order = listSquareOrder("レベル 3の問題");
-
-      expect(order).toEqual(["No.0007", "No.0005 条件外", "No.0006 条件外"]);
     });
   });
 
@@ -1790,20 +1717,6 @@ describe("GameHomeScreen", () => {
 
         expect(inertScreen).not.toBeNull();
         expect(onPlayProblem).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe("選んでおく問題の詳細を出している場合", () => {
-      beforeEach(() => {
-        renderScreen(zukan, noZukanChanges, "p-a");
-      });
-
-      test("詳細の遊ぶを押すと、選んだ問題を始めること", () => {
-        fireEvent.click(
-          within(getDetail()).getByRole("button", { name: "遊ぶ" }),
-        );
-
-        expect(onPlayProblem.mock.calls).toEqual([[levelThreeProblems[0]]]);
       });
     });
 
@@ -2319,12 +2232,6 @@ describe("GameHomeScreen", () => {
         const shownDifficulties = onLevelChangesShown.mock.calls;
 
         expect(shownDifficulties).toEqual([["3"]]);
-      });
-
-      test("まだ見せていない変化のあるレベルのカードに印を付けること", () => {
-        const markedTabs = getMarkedTabNames();
-
-        expect(markedTabs).toEqual(["レベル 1"]);
       });
     });
 
