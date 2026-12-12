@@ -59,7 +59,7 @@ describe("TouchableCycleExample", () => {
       const description = readCycleDescription();
 
       expect(description).toBe(
-        "押すたびに空白、電球、印、空白の順に変わる。今は空白",
+        "押すたびに空白、電球、置かない印、空白の順に変わる。今は空白",
       );
     });
 
@@ -70,7 +70,7 @@ describe("TouchableCycleExample", () => {
         names.push(readCycleDescription()?.split("今は")[1] ?? "");
       }
 
-      expect(names).toEqual(["電球", "印", "空白"]);
+      expect(names).toEqual(["電球", "置かない印", "空白"]);
       expect(listPlayedSounds()).toEqual([
         "bulb-lit",
         "mark-placed",
@@ -107,11 +107,19 @@ describe("TouchableCycleExample", () => {
       );
     });
 
+    test("押す所の手がかりを、右ボタンを示したマウスで出すこと", () => {
+      const mouse = document.querySelector(
+        "[data-how-to-play-press-hint] .lucide-mouse-right",
+      );
+
+      expect(mouse).not.toBeNull();
+    });
+
     test("逆の巡る順を伝えること", () => {
       const description = readCycleDescription();
 
       expect(description).toBe(
-        "右クリックでは空白、印、電球、空白の順に変わる。今は空白",
+        "右クリックでは空白、置かない印、電球、空白の順に変わる。今は空白",
       );
     });
 
@@ -122,7 +130,7 @@ describe("TouchableCycleExample", () => {
 
       const second = readCycleDescription()?.split("今は")[1];
 
-      expect([first, second]).toEqual(["印", "電球"]);
+      expect([first, second]).toEqual(["置かない印", "電球"]);
     });
   });
 });

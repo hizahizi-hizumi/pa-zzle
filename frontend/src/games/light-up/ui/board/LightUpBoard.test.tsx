@@ -196,4 +196,28 @@ describe("LightUpBoard", () => {
       expect(onCycleCell).not.toHaveBeenCalled();
     });
   });
+
+  describe("マスに重ねる物を渡した場合", () => {
+    beforeEach(() => {
+      render(
+        <LightUpBoard
+          size={2}
+          cells={cells}
+          interactionDisabled={false}
+          cellOverlays={new Map([[2, <span key="hint" data-overlay="" />]])}
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+        />,
+      );
+      board = screen.getByRole("group", { name: "美術館盤面" });
+    });
+
+    test("渡したマスにだけ重ねること", () => {
+      const result = within(board)
+        .getAllByRole("button")
+        .map((cell) => cell.querySelector("[data-overlay]") !== null);
+
+      expect(result).toEqual([false, false, true, false]);
+    });
+  });
 });

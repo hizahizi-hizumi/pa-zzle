@@ -40,7 +40,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(goals).toHaveLength(1);
     });
 
-    test("ルールのタブで、照らし方・照らし合わないこと・数字の意味・全部照らすことの順に言うこと", () => {
+    test("ルールのタブで、照らし方・照らし合わない置き方・数字の意味・全部照らすことの順に言うこと", () => {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "ルール",
       });
@@ -50,24 +50,26 @@ describe("LightUpHowToPlayDialog", () => {
         .map((heading) => heading.textContent);
 
       expect(rules).toEqual([
-        "電球は柱に当たるまで縦と横の床を照らします。",
-        "電球はほかの電球に照らされない床に置きます。",
-        "数字の柱には上下左右に接する電球の数が書かれています。",
+        "電球は上下左右の床を柱か盤面の端まで照らします。",
+        "電球どうしが照らし合わないように置きます。",
+        "数字の柱には上下左右の隣に置く電球の数が書かれています。",
         "床を全部照らします。",
       ]);
     });
 
-    test("数字が薄くなるのは1以上の数字だけだと言うこと", () => {
+    test("数字が薄くなるのは0以外の数字だけだと言うこと", () => {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "ルール",
       });
 
       const text = panel.textContent ?? "";
 
-      expect(text).toContain("1以上の数字はちょうどになると薄くなります。");
+      expect(text).toContain(
+        "0以外の数字は隣の電球の数が数字どおりになると薄くなります。",
+      );
     });
 
-    test("ルールの例は、できる形とできない形の判定を添えること", () => {
+    test("ルールの例は、できる形とできない形（全部照らすは途中の形）の判定を添えること", () => {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "ルール",
       });
@@ -78,7 +80,7 @@ describe("LightUpHowToPlayDialog", () => {
         "数字どおり",
         "数字より多い",
         "全部照らした",
-        "暗い床がある",
+        "途中",
       ].map((name) => within(panel).queryAllByRole("figure", { name }).length);
 
       expect(verdicts).toEqual([1, 1, 1, 1, 1, 1]);
@@ -103,8 +105,9 @@ describe("LightUpHowToPlayDialog", () => {
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.speed}点`);
       expect(text).toContain(`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
       expect(text).toContain(
-        "ほかのマスを押した後で電球が消えると1個と数えます。「待った」や「盤面を戻す」で消しても数えます。",
+        "電球を置いた後にほかのマスを押してからその電球を消すと1個と数えます。「待った」や「盤面を戻す」で消したときも数えます。",
       );
+      expect(text).toContain("使った回数では点は下がりません。");
       expect(
         within(panel)
           .getAllByRole("figure")
@@ -112,6 +115,7 @@ describe("LightUpHowToPlayDialog", () => {
       ).toEqual([
         "同じマスを続けて押す → 外した電球 0個",
         "ほかのマスを押してから戻って押す → 外した電球 1個",
+        "戻って押してから続けて押して電球に戻す → 外した電球 0個",
         "ほかのマスを押してから「待った」で消す → 外した電球 1個",
         "ほかのマスを押してから「盤面を戻す」 → 外した電球 1個",
       ]);

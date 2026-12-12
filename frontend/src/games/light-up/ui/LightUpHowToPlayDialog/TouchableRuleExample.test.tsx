@@ -24,14 +24,20 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
+/** 動かした要素を記録する、Web Animations API の動き。 */
+const animate = vi.fn();
+
 beforeEach(() => {
   vi.useFakeTimers();
+  animate.mockClear();
+  Element.prototype.animate = animate as unknown as Element["animate"];
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
+  Reflect.deleteProperty(Element.prototype, "animate");
 });
 
 function readVerdict(labels: readonly string[]): string | null {
@@ -58,6 +64,22 @@ function listPlayedSounds(): (string | undefined)[] {
     .mock.calls.map(
       ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
     );
+}
+
+/** 違反の印を付けたマスの位置。 */
+function readViolatedCells(): string[] {
+  return screen
+    .getAllByRole("button")
+    .filter((cell) => cell.hasAttribute("data-violated"))
+    .map((cell) => cell.getAttribute("aria-label")?.split(" ")[0] ?? "");
+}
+
+function readClueMarks() {
+  const clue = screen.getByRole("button", { name: /数字/ });
+  return {
+    violated: clue.hasAttribute("data-violated"),
+    exact: clue.hasAttribute("data-exact"),
+  };
 }
 
 function isResetDisabled(): boolean {
@@ -100,19 +122,27 @@ describe("TouchableRuleExample", () => {
       expect(isResetDisabled()).toBe(false);
     });
 
-    test("照らし合う電球の赤が出るまで、判定の言葉も待ってから ✕ 照らし合う に替えること", () => {
+    test("置いた電球が照らし合うと、盤面がその場で赤くするのと同時に ✕ 照らし合う に替えること", () => {
       press(/^3行1列/);
-      const beforeDelay = readVerdict(conflictLabels);
+
+      const verdict = readVerdict(conflictLabels);
+
+      expect(verdict).toBe("照らし合う");
+      expect(readViolatedCells()).toEqual(["1行1列", "3行1列"]);
+    });
+
+    test("照らし合う電球を作った後に描き直しても、置いた電球のふくらむ動きを流し直さないこと", () => {
+      press(/^3行1列/);
       act(() => {
         vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
       });
 
-      const afterDelay = readVerdict(conflictLabels);
+      const bulbAnimations = animate.mock.contexts.filter(
+        (element) =>
+          element instanceof Element && element.matches("[data-bulb]"),
+      );
 
-      expect([beforeDelay, afterDelay]).toEqual([
-        "照らし合わない",
-        "照らし合う",
-      ]);
+      expect(bulbAnimations).toHaveLength(1);
     });
 
     test("元に戻すと、最初の姿と判定と手がかりに戻ること", () => {
@@ -156,7 +186,13 @@ describe("TouchableRuleExample", () => {
       expect(verdict).toBe("数字より多い");
     });
 
-    test("手がかりの電球を押すと印に変わり、数字が薄くなるのと同時に ✓ 数字どおり に替えること", () => {
+    test("触る前は数字の柱を赤くし、薄くしないこと", () => {
+      const marks = readClueMarks();
+
+      expect(marks).toEqual({ violated: true, exact: false });
+    });
+
+    test("手がかりの電球を押すと印に変わり、数字が薄くなるのを待ってから ✓ 数字どおり に替えること", () => {
       press(/^1行2列/);
       const beforeDelay = readVerdict(clueLabels);
       act(() => {
@@ -166,6 +202,7 @@ describe("TouchableRuleExample", () => {
       const afterDelay = readVerdict(clueLabels);
 
       expect(listPlayedSounds()).toEqual(["mark-placed"]);
+      expect(readClueMarks()).toEqual({ violated: false, exact: true });
       expect([beforeDelay, afterDelay]).toEqual(["数字より多い", "数字どおり"]);
     });
   });
@@ -185,7 +222,7 @@ describe("TouchableRuleExample", () => {
         vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
       });
 
-      const reason = screen.queryByText("照らし合う電球がある");
+      const reason = screen.queryByText("照らし合う電球");
 
       expect(reason).not.toBeNull();
     });
@@ -205,8 +242,17 @@ describe("TouchableRuleExample", () => {
 
       const lit = screen.getByRole("button", { name: /^2行4列/ });
 
-      expect(screen.queryByRole("figure", { name: /./ })).toBeNull();
+      expect(screen.queryByText(/照らし合わない|照らし合う$/)).toBeNull();
       expect(lit.getAttribute("aria-label")).toContain("照らされている");
+    });
+
+    test("触って照らし合う電球を作ったときだけ、例の下にそのわけを出すこと", () => {
+      const before = screen.queryByRole("figure", { name: "照らし合う電球" });
+      press(/^3行1列/);
+
+      const after = screen.queryByRole("figure", { name: "照らし合う電球" });
+
+      expect([before, after !== null]).toEqual([null, true]);
     });
   });
 });
