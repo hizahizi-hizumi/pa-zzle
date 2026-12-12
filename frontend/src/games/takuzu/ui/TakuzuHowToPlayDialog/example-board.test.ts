@@ -72,7 +72,7 @@ describe("tapTakuzuExampleCell", () => {
     },
   );
 
-  describe("最初からあるタイルを押した場合", () => {
+  describe("最初からある数字を押した場合", () => {
     const example = createTakuzuExampleBoard(givenTileStrip);
 
     test("盤面を変えず、押せなかったことを返すこと", () => {
@@ -134,7 +134,7 @@ describe("getTakuzuExampleLineTileCounts", () => {
   });
 
   test.each(cases)(
-    "行の0と1を数え、本番の判定が置ける数を超えたとする行でだけ、多い方のタイルを超えた方として返すこと: $rows",
+    "行の0と1を数え、本番の判定が入れられる数を超えたとする行でだけ、多い方の数字を超えた方として返すこと: $rows",
     ({ verdict, example, counts }) => {
       const result = getTakuzuExampleLineTileCounts(example, firstRow);
 
@@ -174,7 +174,7 @@ describe("listTakuzuExampleOverfilledTileCells", () => {
   }));
 
   test.each(cases)(
-    "本番の判定が置ける数を超えたとする行の、超えた方のタイルのマスだけを返すこと: $name",
+    "本番の判定が入れられる数を超えたとする行の、超えた方の数字のマスだけを返すこと: $name",
     ({ example, expected }) => {
       const cells = listTakuzuExampleOverfilledTileCells(example);
 
@@ -203,7 +203,7 @@ describe("listTakuzuExampleViolations", () => {
   }));
 
   test.each(cases)(
-    "本番の判定から、反しているルールと超えたタイルの数を返すこと: $name",
+    "本番の判定から、反しているルールと、超えた方の数字とその数を返すこと: $name",
     ({ example, expected }) => {
       const violations = listTakuzuExampleViolations(example);
 

@@ -74,13 +74,13 @@ describe("useTakuzuPlay", () => {
       expect(problemIdentity).toEqual(initial.identity);
     });
 
-    test("空きマスを押すとタイルを置くこと", () => {
+    test("空きマスを押すと数字を入れること", () => {
       act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
 
       expect(result.current.cells[firstEmptyCellIndex]?.cell).toBe("a");
     });
 
-    test("空きマスへタイルを直接置けること", () => {
+    test("空きマスへ数字を直接入れられること", () => {
       act(() => result.current.placeCell(firstEmptyCellIndex, "b"));
 
       expect(result.current.cells[firstEmptyCellIndex]?.cell).toBe("b");
@@ -98,7 +98,7 @@ describe("useTakuzuPlay", () => {
     ] as const;
 
     test.each(placedTileCases)(
-      "空きマスを %s に巡回すると置いたタイル %s を知らせること",
+      "空きマスを %s に巡回すると入れた数字 %s を知らせること",
       (direction, expectedTile) => {
         act(() => result.current.cycleCell(firstEmptyCellIndex, direction));
 
@@ -131,7 +131,7 @@ describe("useTakuzuPlay", () => {
       expect(result.current.operation).toBeNull();
     });
 
-    describe("空きマスへタイルを置いた場合", () => {
+    describe("空きマスへ数字を入れた場合", () => {
       beforeEach(() => {
         act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
       });
@@ -156,7 +156,7 @@ describe("useTakuzuPlay", () => {
         expect(result.current.operation).toBeNull();
       });
 
-      test("待ったで置いたタイルを取り消して待った回数を数えること", () => {
+      test("待ったで入れた数字を取り消して待った回数を数えること", () => {
         act(() => result.current.undo());
 
         expect(result.current.cells[firstEmptyCellIndex]?.cell).toBeNull();

@@ -39,16 +39,16 @@ export type TakuzuTutorialAction =
   | { type: "cycle"; cellIndex: number; direction: TakuzuCycleDirection }
   | { type: "place"; cellIndex: number; cell: TakuzuCell };
 
-/** 空きマスのタイルを決める見方。どのルールを、行と列のどちらの並びに当てはめるか。 */
+/** 空きマスの数字を決める見方。どのルールを、行と列のどちらの並びに当てはめるか。 */
 export type TakuzuTutorialLesson = {
   ruleId: TakuzuTutorialRuleId;
   axis: TakuzuLine["axis"];
 };
 
 export type TakuzuTutorialStep = TutorialStep<TakuzuTutorialRuleId> & {
-  /** 印のマスに途中のタイルを置いている間の一言。`null` なら `message` のまま。 */
+  /** 印のマスに途中の数字を入れている間の一言。`null` なら `message` のまま。 */
   midwayMessage: TutorialMessage | null;
-  /** 印を付け、手順の間だけ操作を受け付けるマス。すべて解と同じタイルになったら次の手順へ進む。 */
+  /** 印を付け、手順の間だけ操作を受け付けるマス。すべて解と同じ数字になったら次の手順へ進む。 */
   cellIndices: readonly number[];
   /**
    * この手順で初めて使わせる見方。
@@ -61,11 +61,11 @@ export type TakuzuTutorialMove = {
   cellIndex: number;
   /** 手を引いている手順のマスを、正しい手へ向かう途中にした。 */
   towardStep: boolean;
-  /** 置いたマスが、見せているルールに合わないところに入っている。 */
+  /** 操作したマスが、見せているルールに合わないところ（3つ続いたマスか、違反の行・列）に入っている。 */
   violated: boolean;
-  /** 置いたタイルが手前の盤面だけで決まっていたときの決め手のマス。決まっていなければ空。 */
+  /** 入れた数字が手前の盤面だけで決まっていたときの決め手のマス。決まっていなければ空。 */
   reasonCellIndices: readonly number[];
-  /** 手を引いている手順のマスに、解と同じタイルを置いた。手を離した後は常に `false`。 */
+  /** 手を引いている手順のマスに、解と同じ数字を入れた。手を離した後は常に `false`。 */
   fitsStep: boolean;
 };
 
@@ -81,7 +81,7 @@ export type TakuzuTutorialSituation = TutorialSituation<
   TakuzuTutorialStep
 >;
 
-/** 空きマスに入るタイルが、今の盤面とルールだけで決まるときの、そのタイルと決め手のマス。 */
+/** 空きマスに入る数字が、今の盤面とルールだけで決まるときの、その数字と決め手のマス。 */
 type TakuzuDeduction = {
   tile: TakuzuTile;
   reasonCellIndices: readonly number[];
@@ -106,9 +106,9 @@ function cellAt(row: number, column: number): number {
 }
 
 /**
- * - 操作: 4行目の1列目に丸を置く。途中の四角を置いた盤面は、どのルールにも当たらない。
- * - 3つ続かない: 3列目に縦に並んだ四角2つの上を丸で埋める。
- * - 同じ数: 2行目の残りを丸で埋める。2行目がそろう。
+ * - 操作: 4行目の1列目に1を入れる。途中の0を入れた盤面は、どのルールにも当たらない。
+ * - 3つ続かない: 3列目に縦に並んだ2つの0の上を1で埋める。
+ * - 同じ数: 2行目の残りを1で埋める。2行目がそろう。
  * - 同じ並び: 3行目 `.BA.` を、真上でそろった2行目 `ABAB` と同じにしない入れ方で埋める。3行目の2マスは、3つ続かないことと同じ数だけでは決まらない。
  * 手を離した後に残る5マスは、列を見ないと解き切れない。
  */
@@ -204,7 +204,7 @@ function deduceByCount(
   }
   return {
     tile: getOtherTile(filledTile),
-    // 行・列を通して数えるルールなので、もう入っているタイルをすべて見せる。
+    // 行・列を通して数えるルールなので、もう入っている数字をすべて見せる。
     reasonCellIndices: cellIndices.filter(
       (_, position) => cells[position] !== null,
     ),
@@ -212,7 +212,7 @@ function deduceByCount(
 }
 
 /**
- * 残り2マスに四角と丸を1つずつ入れる行・列で、片方の入れ方が埋まった別の行・列と同じ並びになるなら、もう片方に決まる。
+ * 残り2マスに0と1を1つずつ入れる行・列で、片方の入れ方が埋まった別の行・列と同じ並びになるなら、もう片方に決まる。
  * 決め手は、同じ並びになってしまう行・列のマス。
  */
 function deduceByDuplicate(
@@ -248,7 +248,7 @@ function deduceByDuplicate(
     );
   }
 
-  // 見比べるのは、同じ並びになってしまう相手と、この行・列にもう入っているタイルの両方。
+  // 見比べるのは、同じ並びになってしまう相手と、この行・列にもう入っている数字の両方。
   const ownFilledCellIndices = getTakuzuLineCellIndices(
     board.size,
     line,
@@ -319,7 +319,7 @@ function deduceCell(
   return null;
 }
 
-/** 解と違うタイルのマスを示すときは、`reasonCellIndices` は空で、`ruleId` は `null`。 */
+/** 解と違う数字のマスを示すときは、`reasonCellIndices` は空で、`ruleId` は `null`。 */
 export type TakuzuTutorialHint = {
   cellIndex: number;
   reasonCellIndices: readonly number[];
@@ -486,7 +486,7 @@ function getPlacementReason(
   cellIndex: number,
   placed: TakuzuCell,
 ): readonly number[] {
-  // 解と違うタイルには決め手を付けない。手順のほかのマスに残った解と違うタイルも、決め手を探す前に空ける。
+  // 解と違う数字には決め手を付けない。手順のほかのマスに残った解と違う数字も、決め手を探す前に空ける。
   if (placed !== solution.cells[cellIndex]) {
     return [];
   }
@@ -508,8 +508,8 @@ function getPlacementReason(
 
 /**
  * 手を引いている手順のマスを、正しい手へ向かう途中にしたか。
- * 解のタイルにした手と、同じ向きにもう一度押せば解のタイルになる手のうち、解のタイルにすればルールに合わないところが無くなるものを、途中とみなす。
- * 途中でない手（別のマスのタイルのせいでルールに合わないままになる手や、キーで違うタイルを置いた手）は、ルールに合わないところを見せる。
+ * 解の数字にした手と、同じ向きにもう一度押せば解の数字になる手のうち、解の数字にすればルールに合わないところが無くなるものを、途中とみなす。
+ * 途中でない手（別のマスの数字のせいでルールに合わないままになる手や、キーで違う数字を入れた手）は、ルールに合わないところを見せる。
  */
 function isTowardStep(
   situation: TakuzuTutorialSituation,
@@ -868,7 +868,7 @@ export const TAKUZU_TUTORIAL_PROGRESS_STEP_COUNT = givens.cells.filter(
   (cell) => cell === null,
 ).length;
 
-/** 最初から置かれていないマスのうち、解と同じタイルを置いたマスの割合。 */
+/** 最初から入っていないマスのうち、解と同じ数字を入れたマスの割合。 */
 export function getTakuzuTutorialProgressRatio({
   board,
 }: TakuzuTutorialBoardState): number {
@@ -888,7 +888,7 @@ export function getTakuzuTutorialStepCellIndices(
   );
 }
 
-/** 手順で印を付けるマスのタイルを決めるもの（決め手）のマス。決まらない操作の手順と、手を離した後は空。 */
+/** 手順で印を付けるマスの数字を決めるもの（決め手）のマス。決まらない操作の手順と、手を離した後は空。 */
 export function getTakuzuTutorialStepReasonCellIndices(
   situation: TakuzuTutorialSituation,
   state: TakuzuTutorialBoardState,

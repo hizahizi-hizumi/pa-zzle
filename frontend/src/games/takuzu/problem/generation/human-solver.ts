@@ -81,7 +81,7 @@ function createFindings(): FoundDeductions {
   };
 }
 
-/** 同じマスに反対のタイルが求まったら `false` を返す。初期配置に解が無いときだけ起きる。 */
+/** 同じマスに反対の数字が求まったら `false` を返す。初期配置に解が無いときだけ起きる。 */
 function recordDeduction(
   findings: FoundDeductions,
   cellIndex: number,

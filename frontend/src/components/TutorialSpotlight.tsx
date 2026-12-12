@@ -11,7 +11,6 @@ export const TUTORIAL_SPOTLIGHT_ATTRIBUTE = "data-tutorial-spotlight";
  */
 export const TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE = "data-tutorial-spotlight-area";
 
-/** 覆う範囲の盤面の色を渡す CSS カスタムプロパティ。 */
 const TUTORIAL_SPOTLIGHT_AREA_COLOR_PROPERTY =
   "--tutorial-spotlight-area-color";
 

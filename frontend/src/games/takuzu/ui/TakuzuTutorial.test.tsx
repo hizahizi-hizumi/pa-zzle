@@ -457,7 +457,7 @@ describe("TakuzuTutorial", () => {
         ]);
       });
 
-      test("キーで0を置いて違反が続くと、置き直し方を添えた違反の一言を出し、タイルは揺らさず、印を付け続けること", () => {
+      test("キーで0を入れて違反が続くと、置き直し方を添えた違反の一言を出し、数字は揺らさず、印を付け続けること", () => {
         const animate = installAnimate();
         pressKeyOnCell(1, 3, "0");
         const messageBeforeSettled = queryShownText("0が3つ続いています");
@@ -889,7 +889,7 @@ describe("TakuzuTutorial", () => {
       );
     });
 
-    test("置いたタイルを消し終えてから、始めの盤面で最初の手順の印を出すこと", async () => {
+    test("入れた数字を消し終えてから、始めの盤面で最初の手順の印を出すこと", async () => {
       const labelWhileRewinding = getCellLabel(1, 1);
       const hintedWhileRewinding = getHintedCellPositions();
       const spotlitWhileRewinding = getSpotlitCellPositions();

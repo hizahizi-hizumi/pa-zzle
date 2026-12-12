@@ -53,7 +53,6 @@ const cornerRadiusProperties = [
 /** 画面全体を覆うときの塗り。暗い配色では `foreground` が明るい色になるので、`background` を濃く重ねる。 */
 const screenScrimFillClassName = "fill-foreground/55 dark:fill-background/75";
 
-/** 盤面だけを覆うときに、覆った所へ重ねる薄める色の濃さ。 */
 const AREA_WASH_OPACITY = 0.6;
 
 /**
@@ -65,10 +64,8 @@ const WASH_SHADE_RATIO = 0.3;
 /** これより明るい盤面は沈め、暗い盤面は持ち上げる相対輝度。明度のほぼ中ほど。 */
 const MIDDLE_RELATIVE_LUMINANCE = 0.18;
 
-/** 盤面の色が読めないときに薄める色。 */
 const fallbackWashColor = "white";
 
-/** 盤面だけを覆うときの覆う範囲と、そこを薄める色。 */
 type WashedArea = Hole & { washColor: string };
 
 type Rgb = readonly [red: number, green: number, blue: number];
