@@ -1,11 +1,20 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
-import { goalBulbCount } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import { goalBulbCells } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import {
   _private,
   GoalPlayback,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/GoalPlayback";
 
 const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS } = _private;
+const goalBulbCount = goalBulbCells.length;
 
 function countBulbs(): number {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
@@ -50,5 +59,19 @@ describe("GoalPlayback", () => {
     const bulbs = countBulbs();
 
     expect(bulbs).toBe(goalBulbCount);
+  });
+
+  test("飛ばすと、照らし終えた姿にして見せ直すボタンを出すこと", () => {
+    // 飛ばす面は指とマウスだけで受け、読み上げには出さないので、名前で探す。
+    fireEvent.click(screen.getByLabelText("照らし終えた姿まで飛ばす"));
+
+    const bulbs = countBulbs();
+
+    expect(bulbs).toBe(goalBulbCount);
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "始まりの盤面から見せ直す",
+      }).disabled,
+    ).toBe(false);
   });
 });

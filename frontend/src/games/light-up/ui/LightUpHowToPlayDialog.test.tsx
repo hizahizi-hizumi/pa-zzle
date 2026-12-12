@@ -40,7 +40,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(goals).toHaveLength(1);
     });
 
-    test("ルールのタブで、照らし方・全部照らすこと・数字の意味を言うこと", () => {
+    test("ルールのタブで、照らし方・照らし合わないこと・数字の意味・全部照らすことの順に言うこと", () => {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "ルール",
       });
@@ -51,8 +51,9 @@ describe("LightUpHowToPlayDialog", () => {
 
       expect(rules).toEqual([
         "電球は柱に当たるまで縦と横の床を照らします。",
-        "床を全部照らします。電球どうしは照らし合わせません。",
-        "柱の数字は上下左右に接する電球の数です。",
+        "電球はほかの電球に照らされない床に置きます。",
+        "数字の柱には上下左右に接する電球の数が書かれています。",
+        "床を全部照らします。",
       ]);
     });
 
@@ -63,7 +64,24 @@ describe("LightUpHowToPlayDialog", () => {
 
       const text = panel.textContent ?? "";
 
-      expect(text).toContain("1以上の数字はちょうどで薄く");
+      expect(text).toContain("1以上の数字はちょうどになると薄くなります。");
+    });
+
+    test("ルールの例は、できる形とできない形の判定を添えること", () => {
+      const panel = within(getDialog()).getByRole("tabpanel", {
+        name: "ルール",
+      });
+
+      const verdicts = [
+        "照らし合わない",
+        "照らし合う",
+        "数字どおり",
+        "数字より多い",
+        "全部照らした",
+        "暗い床がある",
+      ].map((name) => within(panel).queryAllByRole("figure", { name }).length);
+
+      expect(verdicts).toEqual([1, 1, 1, 1, 1, 1]);
     });
 
     test("操作のタブを、置き方・やり直し・キーボードのまとまりに分けること", () => {
@@ -84,7 +102,19 @@ describe("LightUpHowToPlayDialog", () => {
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.accuracy}点`);
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.speed}点`);
       expect(text).toContain(`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
-      expect(text).toContain("待ったや盤面を戻すで消しても数えます。");
+      expect(text).toContain(
+        "ほかのマスを押した後で電球が消えると1個と数えます。「待った」や「盤面を戻す」で消しても数えます。",
+      );
+      expect(
+        within(panel)
+          .getAllByRole("figure")
+          .map((figure) => figure.querySelector("figcaption")?.textContent),
+      ).toEqual([
+        "同じマスを続けて押す → 外した電球 0個",
+        "ほかのマスを押してから戻って押す → 外した電球 1個",
+        "ほかのマスを押してから「待った」で消す → 外した電球 1個",
+        "ほかのマスを押してから「盤面を戻す」 → 外した電球 1個",
+      ]);
     });
   });
 });

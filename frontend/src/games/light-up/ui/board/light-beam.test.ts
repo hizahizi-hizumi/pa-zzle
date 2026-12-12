@@ -1,5 +1,5 @@
 import { listLightBeamCells } from "@/games/light-up/ui/board/light-beam";
-import { createLightUpFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
+import { createLightUpFigureCells } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
 describe("listLightBeamCells", () => {
   /**
@@ -10,7 +10,12 @@ describe("listLightBeamCells", () => {
    * # . . .
    * ```
    */
-  const { size, cells } = createLightUpFigure(["..#.", ".*..", "....", "#..."]);
+  const { size, cells } = createLightUpFigureCells([
+    "..#.",
+    ".*..",
+    "....",
+    "#...",
+  ]);
   const nothingLit = cells.map(() => false);
 
   test("柱に当たるまでの縦と横の床を、電球から近い順に、光が入ってくる向きと一緒に返すこと", () => {

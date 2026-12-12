@@ -1,62 +1,63 @@
+import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
+import { getNextLightUpPlacement } from "@/games/light-up/puzzle/transitions";
+import { createLightUpCellViews } from "@/games/light-up/session/session";
+import { parseCycleStep } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 import {
-  clueFigures,
-  coverageFigures,
+  backwardCycleFigure,
   createGoalFigure,
-  goalBulbCount,
+  cycleFigure,
+  goalBulbCells,
+  goalRows,
+  parseLightUpFigure,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
 describe("createGoalFigure", () => {
-  test("全部の電球を置くと、床を全部照らし、照らし合わず、数字が全部ちょうどになること", () => {
-    const { cells } = createGoalFigure(goalBulbCount);
+  test("答えの電球を全部置くと、本番の判定で解けた盤面になること", () => {
+    const { board, placements } = createGoalFigure(goalBulbCells.length);
 
-    expect(
-      cells.every(({ square, lit }) => square.kind !== "white" || lit),
-    ).toBe(true);
-    expect(cells.some(({ conflicting }) => conflicting)).toBe(false);
-    expect(
-      cells.every(
-        ({ clueState }) => clueState === null || clueState === "exact",
-      ),
-    ).toBe(true);
+    expect(isLightUpSolved(board, placements)).toBe(true);
+  });
+
+  test("答えの電球を全部置いた姿が、ゴールの盤面の記法と同じになること", () => {
+    const goal = createGoalFigure(goalBulbCells.length);
+
+    expect(goal).toEqual(parseLightUpFigure(goalRows));
   });
 
   test("電球を置く前は、どの床も照らされていないこと", () => {
-    const { cells } = createGoalFigure(0);
+    const { board, placements } = createGoalFigure(0);
 
-    expect(cells.some(({ lit }) => lit)).toBe(false);
+    const lit = createLightUpCellViews(board, placements).some(
+      (view) => view.lit,
+    );
+
+    expect(lit).toBe(false);
+  });
+
+  test("最後の電球の1つ前までは、解けていないこと", () => {
+    const { board, placements } = createGoalFigure(goalBulbCells.length - 1);
+
+    expect(isLightUpSolved(board, placements)).toBe(false);
   });
 });
 
-describe("coverageFigures", () => {
+describe("巡る順の図", () => {
   const cases = [
-    ["solved", false],
-    ["conflicting", true],
+    ["押すたび", cycleFigure],
+    ["右クリック", backwardCycleFigure],
   ] as const;
 
   test.each(cases)(
-    "%s の図が、照らし合う電球を本番の判定どおりに持つこと（%s）",
-    (name, expected) => {
-      const { cells } = coverageFigures[name];
+    "%s の図の姿が、本番の巡る順で次々に移り、最初の姿へ戻ること",
+    (_, { direction, steps }) => {
+      const placements = steps.map(({ rows }) => parseCycleStep(rows));
 
-      expect(cells.some(({ conflicting }) => conflicting)).toBe(expected);
-    },
-  );
-});
+      const moved = placements
+        .slice(0, -1)
+        .map((placement) => getNextLightUpPlacement(placement, direction));
 
-describe("clueFigures", () => {
-  const cases = [
-    ["exact", "exact"],
-    ["over", "over"],
-  ] as const;
-
-  test.each(cases)(
-    "%s の図の数字が、本番の判定で %s になること",
-    (name, expected) => {
-      const { cells } = clueFigures[name];
-
-      expect(cells.find(({ clueState }) => clueState !== null)?.clueState).toBe(
-        expected,
-      );
+      expect(moved).toEqual(placements.slice(1));
+      expect(placements.at(-1)).toBe(placements[0]);
     },
   );
 });

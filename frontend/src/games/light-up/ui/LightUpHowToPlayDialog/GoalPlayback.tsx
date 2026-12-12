@@ -1,26 +1,38 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
+import { createLightUpCellViews } from "@/games/light-up/session/session";
 import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import {
   createGoalFigure,
-  goalBulbCount,
+  goalBulbCells,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowToPlayFigure";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 600;
 
+const goalBulbCount = goalBulbCells.length;
 const goalFigure = createGoalFigure(goalBulbCount);
 const goalClearStepCount = listLightUpClearSteps(
-  goalFigure.size,
-  goalFigure.cells,
+  goalFigure.board.size,
+  createLightUpCellViews(goalFigure.board, goalFigure.placements),
 ).stepCount;
+
+/** `count` 個目の電球を置いた操作。本番の盤面と同じく、置いた電球の光を伸ばす。音は鳴らさない。 */
+function createPlacedOperation(count: number): LightUpOperation | null {
+  const cellIndex = goalBulbCells[count - 1];
+  return cellIndex === undefined
+    ? null
+    : { id: count, type: "bulb-lit", cellIndex };
+}
 const GOAL_PLACE_INTERVAL_MS = 380;
 
 /**
- * 入口のゴールの盤面。暗い展示室に電球を1つずつ置き、床が照らされていく様子を見せ、全部照らしたら本番の完成演出でともす。
+ * 入口のゴールの盤面。暗い展示室に電球を1つずつ置き、本番と同じく置いた電球から光が伸びて床が照らされていく様子を見せ、
+ * 全部照らしたら本番の完成演出でともす。
  * 動きを減らす設定では、照らし終えた姿から見せる。
  */
 export function GoalPlayback() {
@@ -82,6 +94,7 @@ export function GoalPlayback() {
             figure={createGoalFigure(placedCount)}
             size="goal"
             label="ゴールの盤面"
+            operation={settled ? null : createPlacedOperation(placedCount)}
           />
         </LightUpClearAnimation>
       }

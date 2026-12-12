@@ -1,5 +1,5 @@
 import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
-import { createLightUpFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
+import { createLightUpFigureCells } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
 describe("listLightUpClearSteps", () => {
   describe("電球の数ごとの場合", () => {
@@ -29,7 +29,7 @@ describe("listLightUpClearSteps", () => {
     ] as const;
 
     test.each(cases)("%s を3〜5段にまとめること", (_, rows, expected) => {
-      const { size, cells } = createLightUpFigure(rows);
+      const { size, cells } = createLightUpFigureCells(rows);
 
       const { stepCount } = listLightUpClearSteps(size, cells);
 
@@ -38,7 +38,7 @@ describe("listLightUpClearSteps", () => {
   });
 
   describe("6×6 の答えの場合", () => {
-    const { size, cells } = createLightUpFigure([
+    const { size, cells } = createLightUpFigureCells([
       ".*2*..",
       "*.#..0",
       "..*2..",
