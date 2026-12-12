@@ -57,8 +57,8 @@ const candidatesPerLevel = 1_000_000;
 const usage = `Usage: bun run generate:light-up-pool -- [options]
 
 レベルごとに、そのレベルの盤面と生成条件（listLightUpGenerationConditions）を候補番号の順に巡回して候補を作り、
-分析・分類する。レベル 1 から順に、候補番号の順で、そのレベルに分類され、黒いマスの置き方（数字を無視し、
-回転・反転でそろえたもの）がまだ問題集に無い候補を採る。
+分析・分類する。レベル 1 から順に、候補番号の順で、そのレベルに分類された候補を採る。ただし、黒いマスの置き方
+（数字を無視し、回転・反転でそろえて比べる）が、問題集の同じ一辺のどの問題とも2マス以下しか違わない候補は除く。
 
 Options:
   --per-level <n>    レベルごとの問題数 (default: ${defaultPerLevel})

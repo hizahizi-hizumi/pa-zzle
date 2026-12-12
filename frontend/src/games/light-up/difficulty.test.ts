@@ -16,7 +16,7 @@ type AnalyzedFeatures = Extract<
   { status: "analyzed" }
 >;
 
-/** L5 の代表（10×10、2手先3か所）の読みの量を基に、確かめる量だけを変えた分析。 */
+/** L5 の代表（10×10、2手先以上の手詰まり3回）の読みの量を基に、確かめる量だけを変えた分析。 */
 function analysisOf({
   size = 10,
   unnumberedBlackShare = 0.6,
@@ -83,20 +83,20 @@ describe("assessLightUpDifficulty", () => {
   );
 
   const boundaryCases = [
-    ["2手先が2か所の 10×10", { chainStallCount: 2 }, "4"],
-    ["2手先が3か所の 10×10", { chainStallCount: 3 }, "5"],
+    ["2手先以上の手詰まりが2回の 10×10", { chainStallCount: 2 }, "4"],
+    ["2手先以上の手詰まりが3回の 10×10", { chainStallCount: 3 }, "5"],
     [
-      "2手先が3か所の 9×9",
+      "2手先以上の手詰まりが3回の 9×9",
       { chainStallCount: 3, size: 9 },
       "unlisted-combination",
     ],
     [
-      "2手先が3か所で数字の無い割合が 0.55 未満",
+      "2手先以上の手詰まりが3回で数字の無い割合が 0.55 未満",
       { chainStallCount: 3, unnumberedBlackShare: 0.54 },
       "unlisted-combination",
     ],
     [
-      "2手先が3か所で、終盤に4手先がある",
+      "2手先以上の手詰まりが3回で、終盤に4手先がある",
       { chainStallCount: 3, deepestChainDepth: 3 },
       "unlisted-combination",
     ],
