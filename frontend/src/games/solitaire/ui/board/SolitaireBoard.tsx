@@ -29,10 +29,10 @@ import {
   getSolitaireCardMotionKey,
   type SolitaireCardMotionKey,
 } from "@/games/solitaire/ui/board/card-motion";
-import { SolitaireCardBack } from "@/games/solitaire/ui/board/SolitaireCardBack";
+import { SolitaireCardBack } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireCardBack";
+import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireEmptySlot";
+import { SolitaireStockRecycleMark } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireStockRecycleMark";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
-import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireEmptySlot";
-import { SolitaireStockRecycleMark } from "@/games/solitaire/ui/board/SolitaireStockRecycleMark";
 import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
 import {
   getSolitaireColumnSelectionFrame,
