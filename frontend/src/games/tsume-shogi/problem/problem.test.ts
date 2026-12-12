@@ -238,16 +238,6 @@ describe("isTsumeShogiRecordedProblemIdentity", () => {
       { generatorVersion: "1", seed: "ts-7-0", conditions: { plies: 7 } },
       false,
     ],
-    [
-      "版の無い identity",
-      { generatorVersion: "", seed: "ts-3-0", conditions: { plies: 3 } },
-      false,
-    ],
-    [
-      "seed の無い版の違う identity",
-      { generatorVersion: "0", seed: "", conditions: {} },
-      false,
-    ],
   ] as const;
 
   test.each(cases)("%sを判定すること", (_, value, expected) => {

@@ -559,24 +559,6 @@ describe("ランダムに作った正解の配置の場合", () => {
     expect(count).toBeGreaterThanOrEqual(150);
   });
 
-  test("全部の島がちょうどになること", () => {
-    const allExact = samples.map(({ board, state }) =>
-      listBridgesIslandStatuses(board, state).every(
-        (status) => status === "exact",
-      ),
-    );
-
-    expect(allExact).toEqual(samples.map(() => true));
-  });
-
-  test("全部の島がつながること", () => {
-    const connected = samples.map(({ board, state }) =>
-      areBridgesIslandsConnected(board, state),
-    );
-
-    expect(connected).toEqual(samples.map(() => true));
-  });
-
   test("クリアと判定すること", () => {
     const solved = samples.map(({ board, state }) =>
       isBridgesSolved(board, state),

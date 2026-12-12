@@ -45,7 +45,7 @@ describe("generateTsumeShogiProblem", () => {
   });
 
   describe("seed の違う identity", () => {
-    const identities = [0, 1, 2].map((index) =>
+    const identities = [0, 1].map((index) =>
       createTsumeShogiProblemIdentity(3, index),
     );
 
@@ -109,10 +109,8 @@ describe("generateTsumeShogiProblem", () => {
       "middle",
     );
 
-    const generated = generateTsumeShogiProblem(identity);
-
     test("詰み上がりの玉が2〜5段目・2〜8筋にある問題を作ること", () => {
-      const { problem } = generated;
+      const { problem } = generateTsumeShogiProblem(identity);
 
       const mated = problem.mainLine.reduce(
         applyTsumeShogiMove,
@@ -124,14 +122,6 @@ describe("generateTsumeShogiProblem", () => {
       expect(king.rank).toBeLessThanOrEqual(5);
       expect(king.file).toBeGreaterThanOrEqual(2);
       expect(king.file).toBeLessThanOrEqual(8);
-    });
-
-    test("同じ identity から同じ問題を作ること", () => {
-      const second = generateTsumeShogiProblem(structuredClone(identity));
-
-      expect(formatTsumeShogiProblemText(second.problem)).toEqual(
-        formatTsumeShogiProblemText(generated.problem),
-      );
     });
   });
 

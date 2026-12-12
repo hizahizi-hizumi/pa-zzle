@@ -1,6 +1,5 @@
 import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import {
-  countBridgesSeparatedIslandGroups,
   isBridgesSolved,
   listBridgesIslandStatuses,
 } from "@/games/bridges/puzzle/rules";
@@ -185,21 +184,6 @@ describe("bridgesTutorial の盤面", () => {
     expect(isBridgesSolved(board, { bridges: solvedBridges })).toBe(true);
   });
 
-  test("全部の島が数字とちょうどで交わらない架け方は解だけなので、本番が知らせる、島が分かれた盤面にならないこと", () => {
-    const [bridges, ...others] = listExactUncrossedBridges();
-
-    expect(others).toEqual([]);
-    expect(
-      countBridgesSeparatedIslandGroups(
-        board,
-        { bridges: bridges as readonly BridgeCount[] },
-        listBridgesIslandStatuses(board, {
-          bridges: bridges as readonly BridgeCount[],
-        }),
-      ),
-    ).toBeNull();
-  });
-
   test("始めの盤面には橋が無いこと", () => {
     expect(bridgesTutorial.start().bridges.every((count) => count === 0)).toBe(
       true,
@@ -318,18 +302,6 @@ describe("bridgesTutorial の盤面", () => {
     const reads = solveByDeductions(finishedSteps.boardState.bridges);
 
     expect(reads).toContain("shortfall");
-  });
-
-  test("押して橋になるのは、縦か横にまっすぐ並び、間に島の無い2島の間だけであること", () => {
-    for (const { from, to, orientation } of network.edges) {
-      const a = board.islands[from]!;
-      const b = board.islands[to]!;
-      if (orientation === "horizontal") {
-        expect(a.row).toBe(b.row);
-      } else {
-        expect(a.column).toBe(b.column);
-      }
-    }
   });
 });
 

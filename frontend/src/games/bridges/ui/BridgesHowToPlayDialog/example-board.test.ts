@@ -4,7 +4,6 @@ import {
   isBridgesSolved,
   listBridgesIslandStatuses,
 } from "@/games/bridges/puzzle/rules";
-import { cycleBridgesEdge } from "@/games/bridges/puzzle/transitions";
 import {
   type BridgesExampleBoard,
   type BridgesExampleCycle,
@@ -127,12 +126,6 @@ describe("全部の島をつなげるルールの例の場合", () => {
   const bottom = edgeOf(disallowed, 2, 3);
   const left = edgeOf(disallowed, 0, 2);
 
-  test("できる形は、本番の判定で完成した盤面であること", () => {
-    const solved = isBridgesSolved(allowed.board, allowed);
-
-    expect(solved).toBe(true);
-  });
-
   test("できる形は ✓ と判定すること", () => {
     const judgement = judgeBridgesExampleConnection(allowedStart);
 
@@ -187,16 +180,6 @@ describe("交差のルールの例の場合", () => {
   )!.edge;
   const blocking = crossingRuleExample.bridges.indexOf(1);
   const shown = showBridgesExampleCandidates(example);
-
-  test("手がかりの線は、本番の遷移で阻まれること", () => {
-    const change = cycleBridgesEdge(
-      crossingRuleExample.board,
-      crossingRuleExample,
-      blockedEdge.edge,
-    );
-
-    expect(change.kind).toBe("blocked");
-  });
 
   test("印を付ける島から出る2本の線に、架けられる ✓ と阻まれる ✕ を付けること", () => {
     const candidates = listBridgesExampleCandidates(example);

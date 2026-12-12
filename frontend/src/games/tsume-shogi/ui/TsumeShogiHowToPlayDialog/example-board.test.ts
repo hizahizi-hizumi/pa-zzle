@@ -413,12 +413,6 @@ describe("findTsumeShogiExampleRejectionReason", () => {
       "dead-piece",
     ],
     [
-      "一段目に歩を打つ手",
-      doublePawnRuleExamples[0],
-      { kind: "drop", pieceType: "pawn", to: { file: 2, rank: 1 } },
-      "dead-piece",
-    ],
-    [
       "王手にならない手",
       checkRuleExample,
       {

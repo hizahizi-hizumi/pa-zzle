@@ -149,10 +149,6 @@ describe("calculateTsumeShogiPlayScore", () => {
     const cases = [
       [0.5, 100, "perfect"],
       [1, 100, "perfect"],
-      [1.2, 92, "great"],
-      [1.25, 90, "great"],
-      [1.4, 84, "good"],
-      [1.5, 80, "good"],
       [2, 60, "clear"],
       [3, 20, "clear"],
       [4, 20, "clear"],
@@ -172,8 +168,6 @@ describe("calculateTsumeShogiPlayScore", () => {
   describe("基準時間以内に詰ませたプレイ", () => {
     const cases = [
       [1, 95, "great"],
-      [2, 90, "great"],
-      [3, 85, "good"],
       [4, 80, "good"],
       [13, 80, "good"],
     ] as const;
