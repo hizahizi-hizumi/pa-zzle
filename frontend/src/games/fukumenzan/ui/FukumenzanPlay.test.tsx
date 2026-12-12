@@ -89,6 +89,7 @@ describe("FukumenzanPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
   const baseProps: PlayProps = {
     difficulty: "1",
