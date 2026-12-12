@@ -120,7 +120,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスを/電球・印・空白の順に/変えます。",
+    description: "選んだマスを/電球・置かない印・空白の順に/変えます。",
   },
   {
     keys: lightUpPlacementKeys
@@ -218,8 +218,8 @@ export function LightUpHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="床のマスは/押すたびに/電球・印・空白の順に/変わります。"
-                note="電球を/置かないと/決めた/床には/印を/付けておけます。"
+                text="床のマスは/押すたびに/電球・置かない印・空白の順に/変わります。"
+                note="電球を/置かないと/決めた/床には/置かない印を/付けておけます。"
                 arrangement="stacked"
                 examples={
                   <TouchableCycleExample
@@ -232,7 +232,7 @@ export function LightUpHowToPlayDialog({
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="床のマスを/右クリックすると/印・電球・空白の順に/変わります。"
+                text="床のマスを/右クリックすると/置かない印・電球・空白の順に/変わります。"
                 arrangement="stacked"
                 examples={
                   <TouchableCycleExample
