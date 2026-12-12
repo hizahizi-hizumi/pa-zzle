@@ -323,7 +323,9 @@ describe("GameResultScreen の指標と自己ベスト", () => {
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
     expect(score.textContent).toBe("このレベルの自己ベスト比 8点低い");
-    expect(time.textContent).toContain("5秒長い");
+    expect(time.textContent).toBe(
+      "このレベルの自己ベスト比（基準比で）5秒長い",
+    );
     expect(mistakes.textContent).toBe("このレベルの自己ベスト比 同じ");
     expect(
       [score, time, mistakes].map((item) => item.getAttribute("data-trend")),

@@ -141,14 +141,14 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
       feedback: updatedTime,
       actual: "01:10",
       comparison: "基準比 10秒長い",
-      improvement: "このレベルの自己ベスト比 5秒短い",
+      improvement: "このレベルの自己ベスト比（基準比で）5秒短い",
     },
     {
       metric: createMoveCountMetric({ moveCount: 30, moveDelta: 2 }),
       feedback: updatedMoves,
       actual: "30手",
       comparison: "最短比 2手多い",
-      improvement: "このレベルの自己ベスト比 2手少ない",
+      improvement: "このレベルの自己ベスト比（最短比で）2手少ない",
     },
   ];
 

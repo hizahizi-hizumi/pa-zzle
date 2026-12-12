@@ -1,4 +1,8 @@
 import { Award } from "lucide-react";
+import {
+  COMPARISON_LABELS,
+  COMPARISON_REFERENCES,
+} from "@/components/GameResultScreen/comparison-basis";
 import { PersonalBestText } from "@/components/GameResultScreen/PersonalBestText";
 import { describeResultRecordComparison } from "@/components/GameResultScreen/result-record-comparison";
 import { RESULT_TREND_ICONS } from "@/components/GameResultScreen/result-trend-icons";
@@ -14,17 +18,6 @@ type ResultMetricProps = GameResultMetric & {
 };
 
 type ResultMetricComparison = NonNullable<GameResultMetric["comparison"]>;
-
-/** 見える言葉。自己ベスト比と同じく「〜比 量と向きの言葉」で書く。 */
-const COMPARISON_LABELS = {
-  referenceTime: "基準比",
-  minimumMoves: "最短比",
-} as const satisfies Record<ResultMetricComparison["basis"], string>;
-
-const COMPARISON_REFERENCES = {
-  referenceTime: "基準時間",
-  minimumMoves: "最短手数",
-} as const satisfies Record<ResultMetricComparison["basis"], string>;
 
 function describeComparison({
   basis,
@@ -75,7 +68,9 @@ export function ResultMetric({
         >
           <Award aria-hidden="true" />
           <strong aria-hidden="true">
-            <PersonalBestText>{improvement.improvement}</PersonalBestText>
+            <PersonalBestText basis={comparison?.basis}>
+              {improvement.improvement}
+            </PersonalBestText>
           </strong>
         </dd>
       )}
@@ -88,7 +83,9 @@ export function ResultMetric({
         >
           <GapIcon aria-hidden="true" />
           <span aria-hidden="true">
-            <PersonalBestText>{bestComparison.delta}</PersonalBestText>
+            <PersonalBestText basis={comparison?.basis}>
+              {bestComparison.delta}
+            </PersonalBestText>
           </span>
         </dd>
       )}
