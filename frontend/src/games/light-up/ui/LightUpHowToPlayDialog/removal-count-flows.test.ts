@@ -12,6 +12,17 @@ import {
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { createLightUpRemovalCountFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/removal-count-flows";
 
+function pressAll(
+  session: LightUpSession,
+  cellIndices: readonly number[],
+): LightUpSession {
+  return cellIndices.reduce(
+    (current, cellIndex) =>
+      cycleLightUpSessionCell(current, cellIndex, "forward", 0),
+    session,
+  );
+}
+
 function writeRows({
   board,
   placements,
@@ -125,31 +136,26 @@ describe("createLightUpRemovalCountFigure", () => {
     ]);
   });
 
-  test("戻って印にした床を続けて2回押すと、最後の1つ前のコマと同じ姿に戻ること", () => {
-    const pressFloor = (session: LightUpSession, cellIndex: number) =>
-      cycleLightUpSessionCell(session, cellIndex, "forward", 0);
-    const opened = [2, 2, 1].reduce(
-      pressFloor,
+  describe("電球を置いてからほかの床を押した後の場合", () => {
+    const pressedOther = pressAll(
       createLightUpSession(parseLightUpFigure(removalCountRows), 0),
+      [2, 2, 1, 2],
     );
-    const pressedOther = pressFloor(opened, 2);
 
-    const returned = [1, 1, 1].reduce(pressFloor, pressedOther);
+    test("戻って印にした床を続けて2回押すと、最後の1つ前のコマと同じ姿に戻り、外した電球を数えないこと", () => {
+      const returned = pressAll(pressedOther, [1, 1, 1]);
 
-    expect(returned.puzzleState).toEqual(pressedOther.puzzleState);
-    expect(getLightUpSessionRemovedBulbCount(returned)).toBe(0);
+      expect(returned.puzzleState).toEqual(pressedOther.puzzleState);
+      expect(getLightUpSessionRemovedBulbCount(returned)).toBe(0);
+    });
   });
 });
 
 describe("柱を押した場合", () => {
-  test("柱を押しても離れたことにならず、続けて押して外した電球は数えないこと", () => {
-    const pressCell = (session: LightUpSession, cellIndex: number) =>
-      cycleLightUpSessionCell(session, cellIndex, "forward", 0);
+  const opened = createLightUpSession(parseLightUpFigure(removalCountRows), 0);
 
-    const session = [2, 2, 1, 0, 1].reduce(
-      pressCell,
-      createLightUpSession(parseLightUpFigure(removalCountRows), 0),
-    );
+  test("柱を押しても離れたことにならず、続けて押して外した電球は数えないこと", () => {
+    const session = pressAll(opened, [2, 2, 1, 0, 1]);
 
     expect(session.puzzleState[1]).toBe("mark");
     expect(getLightUpSessionRemovedBulbCount(session)).toBe(0);
