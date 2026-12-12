@@ -201,11 +201,17 @@ describe("手順", () => {
   }));
 
   test.each(stepCases)(
-    "$index 番目の手順の車を、印のとおりに出せること",
+    "$index 番目の手順の車を、印の向きへ出せること",
     ({ step, before }) => {
-      const exitable = canExit(before.boardState.puzzle, step.vehicleId);
+      const legalMoves = listParkingJamLegalMoves(
+        board,
+        before.boardState.puzzle,
+      );
 
-      expect(exitable).toBe(true);
+      expect(legalMoves).toContainEqual({
+        vehicleId: step.vehicleId,
+        direction: step.exitDirection,
+      });
     },
   );
 
@@ -631,19 +637,6 @@ describe("getParkingJamTutorialStepMove", () => {
 
     expect(moves).toEqual([{ vehicleId: "a", direction: "right" }, null]);
   });
-
-  test.each(steps.map((step, index) => ({ index, step })))(
-    "$index 番目の手順で出させる向きが、その手順の盤面で出られる向きであること",
-    ({ index, step }) => {
-      const { puzzle } = playSteps(index).boardState;
-      const blocker = findParkingJamTutorialBlocker(puzzle, {
-        vehicleId: step.vehicleId,
-        direction: step.exitDirection,
-      });
-
-      expect(blocker).toBeNull();
-    },
-  );
 });
 
 describe("findParkingJamTutorialHint", () => {

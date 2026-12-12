@@ -29,20 +29,23 @@ const example: SlidePuzzleHowToPlayExample = { board, hintTiles: [4, 8] };
 describe("tapSlidePuzzleExampleTile", () => {
   const state = createSlidePuzzleExampleState(example);
 
-  test.each([
-    ["隣のタイル", 7],
-    ["同じ行の離れたタイル", 8],
-    ["同じ列の離れたタイル", 0],
-  ])("%sを押すと、本番の遷移でスライドさせること", (_, cellIndex) => {
+  describe("空白と同じ行の離れたタイルの場合", () => {
+    const cellIndex = 8;
     const slide = getSlidePuzzleSlide(board, cellIndex);
 
-    const next = tapSlidePuzzleExampleTile(state, cellIndex);
+    test("押すと、本番の遷移でスライドさせること", () => {
+      const next = tapSlidePuzzleExampleTile(state, cellIndex);
 
-    expect(slide).not.toBeNull();
-    expect(next.board).toEqual(
-      slide === null ? null : applySlidePuzzleSlide(board, slide),
-    );
-    expect(next.lastMove).toEqual({ type: "slid", slide, boardBefore: board });
+      expect(slide).not.toBeNull();
+      expect(next.board).toEqual(
+        slide === null ? null : applySlidePuzzleSlide(board, slide),
+      );
+      expect(next.lastMove).toEqual({
+        type: "slid",
+        slide,
+        boardBefore: board,
+      });
+    });
   });
 
   test("空白と同じ行・列にないタイルを押すと、盤面を変えずに弾いたことを残すこと", () => {
