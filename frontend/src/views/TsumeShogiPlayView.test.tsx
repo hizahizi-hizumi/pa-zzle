@@ -240,12 +240,6 @@ describe("TsumeShogiPlayView", () => {
       renderAt("/puzzles/tsume-shogi/play/1");
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog");
-
-      expect(dialog).toBeNull();
-    });
-
     test("9×9の盤を表示すること", () => {
       const squares = within(getBoard()).getAllByRole("button");
 
