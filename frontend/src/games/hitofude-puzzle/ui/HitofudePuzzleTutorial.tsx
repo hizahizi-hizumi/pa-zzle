@@ -56,17 +56,19 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type HitofudePuzzleTutorialProps = {
-  open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとみなす。 */
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type HitofudePuzzleTutorialProgress = TutorialProgress<
   HitofudePuzzleTutorialRuleId,
   HitofudePuzzleTutorialBoardState
 >;
+
+type HitofudePuzzleTutorialProps = {
+  open: boolean;
+  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとみなす。 */
+  playStart?: TutorialPlayStart;
+  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
+  initialProgress?: HitofudePuzzleTutorialProgress;
+  onClose: () => void;
+};
 
 type HitofudePuzzleTutorialReaction = {
   /** `id` は手のたびに増やし、もう一度始めても前の回と重ならないようにする。 */
@@ -174,10 +176,11 @@ function getCellCues(
 export function HitofudePuzzleTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: HitofudePuzzleTutorialProps) {
-  const [progress, setProgress] = useState<HitofudePuzzleTutorialProgress>(() =>
-    startTutorial(hitofudePuzzleTutorial),
+  const [progress, setProgress] = useState<HitofudePuzzleTutorialProgress>(
+    () => initialProgress ?? startTutorial(hitofudePuzzleTutorial),
   );
   // 1回のなぞりで指が何マスも移ると、続けて手を受ける。描き直しを待たずに次の手を今の進行へ当てるため、進行を同時に持つ。
   const progressRef = useRef(progress);
