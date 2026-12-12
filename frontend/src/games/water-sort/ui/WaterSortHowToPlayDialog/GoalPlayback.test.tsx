@@ -146,7 +146,7 @@ describe("goalPourStartTimes", () => {
 describe("GoalPlayback", () => {
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback />);
     });
@@ -263,7 +263,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback />);
     });

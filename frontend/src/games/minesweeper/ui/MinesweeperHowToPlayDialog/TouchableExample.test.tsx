@@ -290,7 +290,7 @@ describe("TouchableExample", () => {
 
   describe("旗の置き方の例で、切り替えずに長押しする場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(
         <TouchableExample example={flagOperationExample} showsModeToggle />,
       );

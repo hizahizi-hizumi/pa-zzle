@@ -57,7 +57,7 @@ const animate = vi.fn(function createPendingAnimation(): Animation {
 });
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   finishAnimations = () => {};
   Element.prototype.animate = animate as unknown as Element["animate"];

@@ -72,7 +72,7 @@ function advance(ms: number): void {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.mocked(prefersReducedMotion).mockReturnValue(false);
 });
 
