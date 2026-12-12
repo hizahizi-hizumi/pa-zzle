@@ -102,6 +102,7 @@ describe("ReflectionPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   const baseProps: ComponentProps<typeof ReflectionPlay> = {
@@ -138,14 +139,6 @@ describe("ReflectionPlay", () => {
   describe("プレイ中の場合", () => {
     beforeEach(() => {
       renderPlay({});
-    });
-
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "リフレクションの遊び方",
-      });
-
-      expect(dialog).toBeNull();
     });
 
     test("時間だけをヘッダーに出し、置き直しと待ったを出さないこと", () => {
@@ -209,6 +202,7 @@ describe("ReflectionPlay", () => {
     test.each([
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const)("メニューの%sで移動を通知すること", (name, callbackName) => {
       renderPlay({});
       openPlayMenu();

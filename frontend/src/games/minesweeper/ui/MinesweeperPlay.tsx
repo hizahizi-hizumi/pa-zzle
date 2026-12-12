@@ -15,8 +15,6 @@ import {
   type MinesweeperInputMode,
 } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
-import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
-import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { MinesweeperResultScreen } from "@/games/minesweeper/ui/result/MinesweeperResultScreen";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GamePlayScreenProps } from "@/games/play";
@@ -58,7 +56,6 @@ export function MinesweeperPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onClearAnimationComplete,
   onOpenDiagnostics,
   renderSettingsDialog,
@@ -99,19 +96,8 @@ export function MinesweeperPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <MinesweeperHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <MinesweeperTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <MinesweeperResultScreen
           difficulty={difficulty}

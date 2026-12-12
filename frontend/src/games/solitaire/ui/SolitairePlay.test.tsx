@@ -82,7 +82,6 @@ function createProps(overrides: Partial<SolitairePlayProps> = {}) {
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
     onOpenHowToPlay: vi.fn(),
-    onOpenTutorial: vi.fn(),
     onOpenDiagnostics: vi.fn(),
     renderSettingsDialog: () => null,
     ...overrides,

@@ -41,6 +41,7 @@ describe("HowToPlayMenuOperations", () => {
         onStartNewProblem={vi.fn()}
         onOpenGameHome={vi.fn()}
         onBackToAppHome={vi.fn()}
+        onOpenHowToPlay={vi.fn()}
         onOpenSettings={vi.fn()}
       />,
     );

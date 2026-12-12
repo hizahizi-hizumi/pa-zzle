@@ -67,6 +67,7 @@ describe("IceFloorMazePlay", () => {
     renderSettingsDialog: () => null,
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   type RenderOptions = {
@@ -279,6 +280,7 @@ describe("IceFloorMazePlay", () => {
       ["別の問題", "onStartNewProblem"],
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const;
 
     test.each(menuCases)(

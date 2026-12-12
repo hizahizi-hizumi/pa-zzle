@@ -2,7 +2,6 @@ import { type ReactNode, type Ref, useState } from "react";
 
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
-import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import { PlayHeader } from "@/components/PlayHeader";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
 import type {
@@ -20,7 +19,6 @@ type GamePlayFrameProps<Result> = Pick<
   | "onOpenGameHome"
   | "onBackToAppHome"
   | "onOpenHowToPlay"
-  | "onOpenTutorial"
   | "onOpenDiagnostics"
   | "renderSettingsDialog"
 > &
@@ -31,12 +29,6 @@ type GamePlayFrameProps<Result> = Pick<
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
-    renderHowToPlayDialog: (control: HowToPlayDialogControl) => ReactNode;
-    /**
-     * ゲーム固有のチュートリアルを描く。開閉の状態は外枠が持ち、引数で渡す。
-     * チュートリアルは遊び方の中からだけ開く。省略すると、遊び方にチュートリアルを始める操作を出さない。
-     */
-    renderTutorial?: (control: HowToPlayDialogControl) => ReactNode;
     /** プレイ画面の範囲。盤面の外へ描かれるメニューやダイアログでの操作と見分けるために使う。 */
     ref?: Ref<HTMLElement>;
     children: ReactNode;
@@ -57,17 +49,12 @@ export function GamePlayFrame<Result>({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderResultScreen,
-  renderHowToPlayDialog,
-  renderTutorial,
   renderSettingsDialog,
   ref,
   children,
 }: GamePlayFrameProps<Result>) {
-  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
-  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (progress === "result" && result !== null) {
@@ -104,25 +91,10 @@ export function GamePlayFrame<Result>({
           onStartNewProblem={onStartNewProblem}
           onOpenGameHome={onOpenGameHome}
           onBackToAppHome={onBackToAppHome}
-          onOpenHowToPlay={onOpenHowToPlay ?? (() => setHowToPlayOpen(true))}
+          onOpenHowToPlay={onOpenHowToPlay}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenDiagnostics={onOpenDiagnostics}
         />
-        {renderHowToPlayDialog({
-          open: howToPlayOpen,
-          onClose: () => setHowToPlayOpen(false),
-          onOpenTutorial:
-            renderTutorial &&
-            (() => {
-              setHowToPlayOpen(false);
-              if (onOpenTutorial) onOpenTutorial();
-              else setTutorialOpen(true);
-            }),
-        })}
-        {renderTutorial?.({
-          open: tutorialOpen,
-          onClose: () => setTutorialOpen(false),
-        })}
         {renderSettingsDialog({
           open: settingsOpen,
           onClose: () => setSettingsOpen(false),
