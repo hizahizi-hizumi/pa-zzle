@@ -76,7 +76,7 @@ export function getLightUpScoreCriteria(
           },
         ],
         [
-          `${LIGHT_UP_REMOVED_BULB_LABEL}は、ほかのマスを押した後で消えた電球の数で、${formatOperationName("undo")}や${formatOperationName("restart")}で消えた電球も数える。続けて押して印へ進める間は数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
+          `${LIGHT_UP_REMOVED_BULB_LABEL}は、電球を置いてほかの床か${formatOperationName("restart")}を押した後に消えた電球の数。ほかの床を押す前に続けて押すか${formatOperationName("undo")}で電球に戻せば数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
         ],
       ),
     ),

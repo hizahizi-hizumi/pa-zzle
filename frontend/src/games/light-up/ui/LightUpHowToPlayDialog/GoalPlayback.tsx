@@ -33,31 +33,36 @@ const GOAL_PLACE_INTERVAL_MS = 380;
 /**
  * 入口のゴールの盤面。暗い展示室に電球を1つずつ置き、本番と同じく置いた電球から光が伸びて床が照らされていく様子を見せ、
  * 全部照らしたら本番の完成演出でともす。
- * 動きを減らす設定では、照らし終えた姿から見せる。
+ * 動きを減らす設定では、始まりの盤面を短く見せてから、照らし終えた姿を動かさずに見せる。見せ直したときも同じにする。
  */
 export function GoalPlayback() {
-  const [settled, setSettled] = useState(prefersReducedMotion);
-  const [placedCount, setPlacedCount] = useState(() =>
-    settled ? goalBulbCount : 0,
-  );
+  const [settled, setSettled] = useState(false);
+  const [placedCount, setPlacedCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
 
   useEffect(() => {
     if (settled) {
       return;
     }
-    const timers = Array.from({ length: goalBulbCount }, (_, index) =>
-      window.setTimeout(
-        () => setPlacedCount(index + 1),
-        GOAL_START_HOLD_MS + index * GOAL_PLACE_INTERVAL_MS,
-      ),
-    );
-    timers.push(
-      window.setTimeout(
-        () => setCelebrating(true),
-        GOAL_START_HOLD_MS + goalBulbCount * GOAL_PLACE_INTERVAL_MS,
-      ),
-    );
+    const timers = prefersReducedMotion()
+      ? [
+          window.setTimeout(() => {
+            setPlacedCount(goalBulbCount);
+            setSettled(true);
+          }, GOAL_START_HOLD_MS),
+        ]
+      : [
+          ...Array.from({ length: goalBulbCount }, (_, index) =>
+            window.setTimeout(
+              () => setPlacedCount(index + 1),
+              GOAL_START_HOLD_MS + index * GOAL_PLACE_INTERVAL_MS,
+            ),
+          ),
+          window.setTimeout(
+            () => setCelebrating(true),
+            GOAL_START_HOLD_MS + goalBulbCount * GOAL_PLACE_INTERVAL_MS,
+          ),
+        ];
     return () => {
       for (const timer of timers) {
         window.clearTimeout(timer);

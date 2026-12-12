@@ -149,10 +149,34 @@ describe("GoalPlayback を動きを減らす設定で開いた場合", () => {
     render(<GoalPlayback />);
   });
 
-  test("照らし終えた姿から見せ、見せ直すボタンを出すこと", () => {
-    const bulbs = countBulbs();
+  test("始まりの盤面を見せてから、照らし終えた姿を動かさずに見せること", () => {
+    const before = countBulbs();
+    act(() => {
+      vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+    });
 
-    expect(bulbs).toBe(goalBulbCount);
+    const after = countBulbs();
+
+    expect([before, after]).toEqual([0, goalBulbCount]);
+    expect(animate).not.toHaveBeenCalled();
     expect(isReplayEnabled()).toBe(true);
+  });
+
+  test("見せ直しても、始まりの盤面から照らし終えた姿へ動かさずに替えること", () => {
+    act(() => {
+      vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "始まりの盤面から見せ直す" }),
+    );
+    const restarted = countBulbs();
+    act(() => {
+      vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+    });
+
+    const after = countBulbs();
+
+    expect([restarted, after]).toEqual([0, goalBulbCount]);
+    expect(animate).not.toHaveBeenCalled();
   });
 });

@@ -84,12 +84,12 @@ function renderRule(
   );
 }
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と待ったの回数を引き継ぎ、
+// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と待ったの回数を引き継ぎ、置いていた電球を外した電球に数え、
 // リセットと別の問題は新しいプレイを始めるので、時間・外した電球・待ったの回数が0から数え直しになる。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `何も置いていない/盤面に/戻します。/時間と/「${undo}」の回数は/戻りません。`,
+    text: `何も置いていない/盤面に/戻して/置いていた電球を/外した電球に/加えます。/時間と/「${undo}」の回数は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -159,9 +159,9 @@ function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={LIGHT_UP_REMOVED_BULB_LABEL}
         deduction={`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
-        // 本番の session は、押していた床を離れた時点の電球を置いたものとし、それが盤面から消えたら数える。
-        // 続けて押して電球へ戻したときに数えなくなることは、流れの図で見せる。
-        text={`電球を/置いた後に/ほかのマスを/押してから/その電球を/消すと/1個と/数えます。/「${undo}」や/「${restart}」で/消したときも/数えます。`}
+        // 本番の session は、ほかの床か盤面を戻すを押して離れた時点の電球を置いたものとし、それが盤面から消えたら数える。
+        // 柱を押しても離れたことにならない。離れる前に続けて押すか待ったで電球へ戻せば数えない。
+        text={`電球を/置いて/ほかの床か/「${restart}」を/押した後に/その電球が/消えると/1個と/数えます。/ほかの床を/押す前に/続けて押すか/「${undo}」で/電球に/戻せば/数えません。`}
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
