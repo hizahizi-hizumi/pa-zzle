@@ -95,3 +95,5 @@ export function PlayableMagicSquare({
     </>
   );
 }
+
+export const _private = { createPlayRecord };
