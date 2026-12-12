@@ -2,7 +2,6 @@
 paths:
   - "**/test_*.py"
   - "**/conftest.py"
-  - "backend/pyproject.toml"
 ---
 
 # pytest のコーディング規約

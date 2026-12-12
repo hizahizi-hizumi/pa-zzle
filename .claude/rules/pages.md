@@ -1,6 +1,6 @@
 ---
 paths:
-  - "frontend/src/pages/**/*.tsx"
+  - "frontend/src/pages/**/*.{ts,tsx}"
 ---
 
 # Pages

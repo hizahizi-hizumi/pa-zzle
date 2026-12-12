@@ -1,6 +1,7 @@
 ---
 paths:
   - "frontend/**/*.test.{ts,tsx,mjs}"
+  - "frontend/src/testing/*.ts"
 ---
 
 # Vitest のコーディング規約

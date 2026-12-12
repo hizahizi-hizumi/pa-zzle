@@ -1,6 +1,6 @@
 ---
 paths:
-  - "frontend/src/components/*.tsx"
+  - "frontend/src/components/**/*.tsx"
   - "frontend/src/games/*/ui/**/*.tsx"
   - "frontend/src/features/**/*.tsx"
   - "frontend/src/app/**/*.tsx"
@@ -15,3 +15,7 @@ paths:
 - 必要なUIの責務は利用者体験と画面設計から決め、shadcn/ui の提供コンポーネントに合わせるためだけに、不要なUI・操作・状態を追加しない。
 - 見出し・段落・リストなど、UIコンポーネントではなく文書構造として使う標準HTML要素は対象外とする。
 - 盤面、セル、駒、ボトル、パズル固有の入力など、パズルの題材・ルール・操作に由来するUIには適用しない。
+
+## 適用除外
+
+- `frontend/src/components/ui/**` には当てない。

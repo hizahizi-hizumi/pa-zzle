@@ -1,6 +1,6 @@
 ---
 paths:
-  - "frontend/src/views/**/*.tsx"
+  - "frontend/src/views/**/*.{ts,tsx}"
 ---
 
 # Views

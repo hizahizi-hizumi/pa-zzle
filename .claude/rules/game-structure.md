@@ -1,17 +1,16 @@
 ---
 paths:
   - "frontend/src/games/**/*.{ts,tsx}"
-  - "frontend/src/games/*/assets/**"
+  - "frontend/src/games/*/assets/sounds/**"
   - "frontend/src/app/game-integration/**/*.{ts,tsx}"
   - "frontend/src/views/*HomeView.tsx"
   - "frontend/src/views/*PlayView.tsx"
   - "frontend/src/pages/puzzles/*/index.tsx"
   - "frontend/src/pages/puzzles/*/play/*.tsx"
   - "frontend/src/components/HowToPlay*.{ts,tsx}"
+  - "frontend/src/components/HowToPlay*/**/*.{ts,tsx}"
   - "frontend/src/components/how-to-play-*.ts"
   - "frontend/scripts/generate-*-problem-pool.ts"
-  - "frontend/package.json"
-  - "frontend/biome.json"
 ---
 
 # ゲーム実装の標準構造
@@ -107,7 +106,7 @@ paths:
 
 ## 効果音
 
-- ゲームの効果音は、題材から作った音声ファイルを `assets/` に同梱して鳴らす。
+- ゲームの効果音は、題材から作った音声ファイルを `assets/sounds/` に同梱して鳴らす。
 - 音声ファイルは FLAC にする。
 - 回数の多い操作の音には `@/lib/audio/sound-effects` の `REPEATED_SOUND_VARIATION` を渡す。
 - 動きを減らす設定では、不成立の動きが出ず画面が何も変わらない操作の音を鳴らさない。

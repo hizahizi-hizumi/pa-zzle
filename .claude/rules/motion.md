@@ -1,12 +1,13 @@
 ---
 paths:
-  - "frontend/src/**/*.{ts,tsx}"
+  - "frontend/src/**/*.{ts,tsx,css}"
+  - "frontend/styles/globals.css"
 ---
 
 # 動き
 
 - 共通UIの時間とイージングは `@theme` の動きのトークンから取る。
-  - Tailwind では `duration-(--duration-*)` と `ease-*`、TS（Web Animations API）では `@/lib/motion` の `MOTION_DURATION_MS` と `MOTION_EASING` を使う。
+  - Tailwind では `duration-(--duration-*)` と `ease-*`、CSS では `var(--duration-*)` と `var(--ease-*)`、TS（Web Animations API）では `@/lib/motion` の `MOTION_DURATION_MS` と `MOTION_EASING` を使う。
 - ゲームの演出・結果画面の演出・図鑑の変化の演出・画面の行き来とその前後の演出の時間・イージングは、トークンかその演出の名前付き定数にする。
   - トークンに合わせるために演出の値を変えない。
 - 画面の行き来の動きの種類は `@/app/navigation/screen-transition-kind` の `screenTransitionKind` で、行き来する画面の組から決める。
