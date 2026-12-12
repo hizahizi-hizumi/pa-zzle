@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: <status>
 date: <YYYY-MM-DD>
 deciders: <氏名 / 任意。省略可>
 ---
