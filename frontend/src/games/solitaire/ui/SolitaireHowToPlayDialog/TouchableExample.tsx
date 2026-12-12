@@ -315,8 +315,8 @@ function renderTextLayers(texts: readonly string[], shown: string) {
 
 /**
  * 触れる例。押すと本番と同じに選び・札を移し・当てて戻し、図の下の言葉は、本番の判定で今の姿から求め直す。
- * 押す所の手がかりは、例が見せる手を押していく途中だけ次に押す山に付け、受け付けない山を押したら、
- * 盤面が変わるか選び直すまで消す。
+ * 押す所の手がかりは、例が見せる手を押していく途中だけ次に押す山に付け、選んでいる間に受け付けない山を押したら、
+ * 次に受け付ける押し方まで消す。
  */
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { board, operation, press } = useTouchableExample(example);

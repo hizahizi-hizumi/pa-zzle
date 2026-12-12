@@ -208,12 +208,12 @@ describe("列に重ねる例の場合", () => {
     expect(hinted).toEqual(["column"]);
   });
 
-  test("置けない列を押すと、選んだ札を当てて戻し、答えとわけと手がかりを残し、元に戻すボタンは使えないままにすること", () => {
+  test("置けない列を押すと、選んだ札を当てて戻し、答えとわけを残して手がかりを消し、元に戻すボタンは使えないままにすること", () => {
     fireEvent.click(getPile(/^列2、/));
 
     expect(animated.length).toBeGreaterThan(0);
     expect(readShownColumnReasons()).toEqual(["・同じ色", "・数違い"]);
-    expect(readHintedPiles()).toEqual(["column"]);
+    expect(readHintedPiles()).toEqual([]);
     expect(getPile(/^列1、/).getAttribute("aria-pressed")).toBe("true");
     expect(listPlayedSounds()).toEqual(["placement-rejected"]);
     expect(isResetEnabled()).toBe(false);
