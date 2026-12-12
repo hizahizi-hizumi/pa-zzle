@@ -9,6 +9,7 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
+import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import pictogramSvg from "@/games/nanpure/assets/pictogram.svg?raw";
 import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
@@ -37,7 +38,6 @@ import { GoalPlayback } from "@/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlay
 import { MistakeCountExamples } from "@/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples";
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
-import { PlayActionButton } from "@/games/nanpure/ui/play/PlayActionButton";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
