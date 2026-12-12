@@ -117,7 +117,7 @@ describe("ParkingJamPlay", () => {
       openPlayMenu();
     });
 
-    test("遊び方で遊び方を開く操作を通知すること", () => {
+    test("メニューの遊び方で、遊び方を開く操作を通知すること", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
 
       expect(props.onOpenHowToPlay).toHaveBeenCalledOnce();
