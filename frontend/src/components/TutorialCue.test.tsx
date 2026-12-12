@@ -174,6 +174,22 @@ describe("TutorialCue", () => {
     });
   });
 
+  describe("明るい地の上の印の場合", () => {
+    beforeEach(() => {
+      render(<TutorialCue kind="mark" recallId={null} ground="light" />);
+    });
+
+    test("同じ印を、配色によらず線を暗く縁を明るくする包みの中に描くこと", () => {
+      const marks = queryCues("mark");
+
+      const wrapper = marks[0]?.parentElement?.className ?? "";
+
+      expect(marks).toHaveLength(1);
+      expect(wrapper).toContain("[--foreground:oklch(0.145_0_0)]");
+      expect(wrapper).toContain("[--background:oklch(1_0_0)]");
+    });
+  });
+
   describe("仕上げたことへの応えの場合", () => {
     beforeEach(() => {
       render(<TutorialCue kind="achievement" />);
