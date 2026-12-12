@@ -1,4 +1,3 @@
-import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
   type HowToPlayKey,
   HowToPlayKeyTable,
@@ -27,15 +26,23 @@ import {
   lightUpArrowKeys,
   lightUpPlacementKeys,
 } from "@/games/light-up/ui/board/keyboard-input";
+import type { LightUpExampleRule } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 import {
-  backwardCycleFigures,
-  clueFigures,
-  coverageFigures,
-  cycleFigures,
-  lightingFigure,
+  backwardCycleFigure,
+  backwardCycleTouchBoard,
+  clueExamples,
+  conflictExamples,
+  coverageExamples,
+  cycleFigure,
+  cycleTouchBoard,
+  type LightUpHowToPlayBoard,
+  lightingExample,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/light-up/ui/LightUpHowToPlayDialog/GoalPlayback";
-import { HowToPlayFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowToPlayFigure";
+import { lightUpExampleCellClassName } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowToPlayFigure";
+import { RemovalCountFlows } from "@/games/light-up/ui/LightUpHowToPlayDialog/RemovalCountFlows";
+import { TouchableCycleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableCycleExample";
+import { TouchableRuleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableRuleExample";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -51,20 +58,42 @@ type LightUpHowToPlayDialogProps = {
 
 const game = { name: LIGHT_UP_DISPLAY_NAME, pictogramSvg };
 
-const { undo } = PLAY_OPERATION_LABELS;
+const { undo, restart } = PLAY_OPERATION_LABELS;
 
 function ignoreFigurePress() {}
+
+/** できる形とできない形の対を、本番の判定で判定する触れる例にして並べる。 */
+function renderRule(
+  text: string,
+  rule: LightUpExampleRule,
+  examples: readonly LightUpHowToPlayBoard[],
+  note?: string,
+) {
+  return (
+    <HowToPlayRule
+      text={text}
+      note={note}
+      examples={examples.map((figure) => (
+        <TouchableRuleExample
+          key={figure.rows.join("/")}
+          figure={figure}
+          rule={rule}
+        />
+      ))}
+    />
+  );
+}
 
 // 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、
 // リセットと別の問題は新しいプレイを始める。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `時間・${LIGHT_UP_REMOVED_BULB_LABEL}・/「${undo}」の回数は/そのままで/何も置いていない/盤面に/戻します。`,
+    text: "時間と/回数は/そのままで/何も置いていない/盤面に/戻します。",
   },
   {
     item: playMenuOperationItems.replay,
-    text: `時間・${LIGHT_UP_REMOVED_BULB_LABEL}・/「${undo}」の回数も/0に戻して/同じ問題を/最初から/やり直します。`,
+    text: "時間と/回数も/0に戻して/同じ問題を/最初から/やり直します。",
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -113,19 +142,6 @@ const scoreLeads = {
   speed: `問題ごとの/基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${LIGHT_UP_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof LIGHT_UP_SCORE_MAXIMUMS, string>;
 
-/** 押すたびに変わる順に、マスの姿を並べる。 */
-function renderCycleExamples(
-  figures: typeof cycleFigures | typeof backwardCycleFigures,
-) {
-  return figures.map(({ label, figure }) => (
-    <HowToPlayExample
-      key={label}
-      figure={<HowToPlayFigure figure={figure} size="example" label={label} />}
-      caption={label}
-    />
-  ));
-}
-
 /** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
   if (item === "speed") {
@@ -133,7 +149,7 @@ function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="床が/広く、/先を読む所が/多い問題ほど/長くなります。"
+        text="床が/広い問題ほど/長くなります。/先を/読む所が/多い問題も/長くなります。"
       />
     );
   }
@@ -141,14 +157,15 @@ function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
     <HowToPlayScoreRow
       measure={LIGHT_UP_REMOVED_BULB_LABEL}
       deduction={`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
-      text={`ほかのマスを押した後で/電球が/消えると/1個と数えます。/${undo}や/${PLAY_OPERATION_LABELS.restart}で/消しても/数えます。/続けて押して/印へ進めるのは/数えません。`}
+      text={`ほかのマスを押した後で/電球が/消えると/1個と数えます。/「${undo}」や/「${restart}」で/消しても/数えます。`}
+      figure={<RemovalCountFlows />}
     />
   );
 }
 
 /**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の図と話し言葉の一文を並べる。
- * 図は本番の判定で照らされたマスと違反を求め、本番の盤面部品で描く。
+ * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
+ * 例は本番の盤面部品で描き、本番の判定と遷移で動き、ルールに反すると本番と同じ赤と ✕ が付く。
  */
 export function LightUpHowToPlayDialog({
   open,
@@ -159,101 +176,60 @@ export function LightUpHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="電球を/置いて/展示室の/床を/全部/照らす/パズルです。"
+      description="床に/電球を/置いて/床を/全部/照らす/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
-        <>
+        <div className={`contents ${lightUpExampleCellClassName}`}>
           <HowToPlayRule
             text="電球は/柱に/当たるまで/縦と横の/床を/照らします。"
             arrangement="stacked"
-            examples={
-              <HowToPlayExample
-                figure={
-                  <HowToPlayFigure
-                    figure={lightingFigure}
-                    size="example"
-                    label="電球が縦と横を照らす図"
-                  />
-                }
-              />
-            }
+            examples={<TouchableRuleExample figure={lightingExample} />}
           />
-          <HowToPlayRule
-            text="床を/全部/照らします。/電球どうしは/照らし合わせません。"
-            examples={
-              <>
-                <HowToPlayExample
-                  figure={
-                    <HowToPlayFigure
-                      figure={coverageFigures.solved}
-                      size="example"
-                      label="全部照らし、照らし合わない図"
-                    />
-                  }
-                  caption="全部照らした"
-                />
-                <HowToPlayExample
-                  figure={
-                    <HowToPlayFigure
-                      figure={coverageFigures.conflicting}
-                      size="example"
-                      label="電球どうしが照らし合う図"
-                    />
-                  }
-                  caption="照らし合う電球が赤くなる"
-                />
-              </>
-            }
-          />
-          <HowToPlayRule
-            text="柱の/数字は/上下左右に/接する/電球の数です。"
+          {renderRule(
+            "電球は/ほかの電球に/照らされない/床に/置きます。",
+            "conflict",
+            conflictExamples,
+          )}
+          {renderRule(
+            "数字の/柱には/上下左右に/接する/電球の数が/書かれています。",
+            "clue",
+            clueExamples,
             // 0 は最初からちょうどなので、薄くするのは 1 以上の数字だけ（盤面のマスと同じ）。
-            note="1以上の/数字は/ちょうどで/薄く、/多すぎると/赤く/なります。"
-            examples={
-              <>
-                <HowToPlayExample
-                  figure={
-                    <HowToPlayFigure
-                      figure={clueFigures.exact}
-                      size="example"
-                      label="数字とちょうどの電球が接する図"
-                    />
-                  }
-                  caption="ちょうど"
-                />
-                <HowToPlayExample
-                  figure={
-                    <HowToPlayFigure
-                      figure={clueFigures.over}
-                      size="example"
-                      label="数字より多い電球が接する図"
-                    />
-                  }
-                  caption="多すぎる"
-                />
-              </>
-            }
-          />
-        </>
+            "1以上の/数字は/ちょうどに/なると/薄く/なります。",
+          )}
+          {renderRule("床を/全部/照らします。", "coverage", coverageExamples)}
+        </div>
       }
       operations={
-        <>
+        <div className={`contents ${lightUpExampleCellClassName}`}>
           <HowToPlaySection title="置き方">
             <li>
               <HowToPlayRule
                 headingLevel={4}
                 text="床のマスを/押すたびに/空白・電球・印の順に/変わります。"
-                note="印は/電球を/置かないと/決めた/マスの/メモです。"
-                examples={renderCycleExamples(cycleFigures)}
+                note="印は/電球を/置かないと/決めた/床の/メモです。"
+                arrangement="stacked"
+                examples={
+                  <TouchableCycleExample
+                    cycle={cycleFigure}
+                    figure={cycleTouchBoard}
+                  />
+                }
               />
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
                 text="右クリックでは/逆の順に/変わります。"
-                examples={renderCycleExamples(backwardCycleFigures)}
+                arrangement="stacked"
+                examples={
+                  <TouchableCycleExample
+                    cycle={backwardCycleFigure}
+                    figure={backwardCycleTouchBoard}
+                  />
+                }
               />
             </li>
           </HowToPlaySection>
@@ -266,8 +242,8 @@ export function LightUpHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」で/1つ前の盤面に/戻します。`}
-              // 本番の session では、待ったは経過時間を変えず、外した電球の記録も操作の前に戻す。
-              note={`時間は/そのままです。/取り消した操作は/${LIGHT_UP_REMOVED_BULB_LABEL}に/数えず/「${undo}」の回数が/増えます。`}
+              // 本番の session では、待ったは経過時間を変えず、待ったの回数を数える。
+              note={`時間は/そのままで/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -276,7 +252,7 @@ export function LightUpHowToPlayDialog({
               <HowToPlayKeyTable keys={keyboardKeys} />
             </li>
           </HowToPlaySection>
-        </>
+        </div>
       }
       scoring={scoreItems.map(([item, maximum]) => (
         <HowToPlaySection

@@ -1,0 +1,181 @@
+import { findLightUpRuleViolations } from "@/games/light-up/puzzle/rules";
+import {
+  createLightUpExampleBoard,
+  findLightUpExampleHintCell,
+  hasLightUpExampleDelayedMarkAppeared,
+  judgeLightUpExample,
+  type LightUpExampleRule,
+  listLightUpExampleOtherViolations,
+  tapLightUpExampleCell,
+} from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
+import {
+  clueExamples,
+  conflictExamples,
+  coverageExamples,
+  type LightUpHowToPlayBoard,
+  lightingExample,
+} from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
+
+function pressHint(figure: LightUpHowToPlayBoard) {
+  const example = createLightUpExampleBoard(figure);
+  const hintCell = findLightUpExampleHintCell(figure, example);
+  if (hintCell === null) {
+    throw new Error("例に押す所の手がかりがありません");
+  }
+  return tapLightUpExampleCell(example, hintCell, "forward").example;
+}
+
+const ruleExamples = [
+  ["coverage", coverageExamples],
+  ["conflict", conflictExamples],
+  ["clue", clueExamples],
+] as const satisfies readonly (readonly [
+  LightUpExampleRule,
+  readonly LightUpHowToPlayBoard[],
+])[];
+
+describe("ルールの例", () => {
+  test.each(ruleExamples)(
+    "%s のできる形は最初 ✓ で、手がかりを押すと ✕ になること",
+    (rule, [allowed]) => {
+      const figure = allowed ?? { rows: [] };
+
+      const before = judgeLightUpExample(
+        createLightUpExampleBoard(figure),
+        rule,
+      );
+      const after = judgeLightUpExample(pressHint(figure), rule);
+
+      expect([before, after]).toEqual(["allowed", "disallowed"]);
+    },
+  );
+
+  test.each(ruleExamples)(
+    "%s のできない形は最初 ✕ で、手がかりを押すと ✓ になること",
+    (rule, [, disallowed]) => {
+      const figure = disallowed ?? { rows: [] };
+
+      const before = judgeLightUpExample(
+        createLightUpExampleBoard(figure),
+        rule,
+      );
+      const after = judgeLightUpExample(pressHint(figure), rule);
+
+      expect([before, after]).toEqual(["disallowed", "allowed"]);
+    },
+  );
+
+  test.each(ruleExamples)(
+    "%s の例は、最初も手がかりを押した後も、ほかのルールで赤くならないこと",
+    (rule, figures) => {
+      const violations = figures.flatMap((figure) => [
+        ...listLightUpExampleOtherViolations(
+          createLightUpExampleBoard(figure),
+          rule,
+        ),
+        ...listLightUpExampleOtherViolations(pressHint(figure), rule),
+      ]);
+
+      expect(violations).toEqual([]);
+    },
+  );
+});
+
+describe("光の届き方の例", () => {
+  test("手がかりの床に電球を置いても、照らし合う電球と多すぎる数字が出ないこと", () => {
+    const { board, placements } = pressHint(lightingExample);
+
+    const violations = findLightUpRuleViolations(board, placements);
+
+    expect(violations).toEqual({
+      conflictingBulbIndices: [],
+      overfilledClueIndices: [],
+    });
+  });
+});
+
+describe("judgeLightUpExample", () => {
+  test("数字の柱に接する電球がまだ足りない間は、数字のルールを途中とすること", () => {
+    const example = createLightUpExampleBoard({ rows: ["...", ".2.", "..."] });
+
+    const verdict = judgeLightUpExample(
+      tapLightUpExampleCell(example, 1, "forward").example,
+      "clue",
+    );
+
+    expect(verdict).toBe("incomplete");
+  });
+});
+
+describe("findLightUpExampleHintCell", () => {
+  const figure = coverageExamples[1];
+
+  test("最初の姿では、押す所のマスを返すこと", () => {
+    const hint = findLightUpExampleHintCell(
+      figure,
+      createLightUpExampleBoard(figure),
+    );
+
+    expect(hint).toBe(figure.pressedCell);
+  });
+
+  test("押して変わった後は、手がかりを出さないこと", () => {
+    const hint = findLightUpExampleHintCell(figure, pressHint(figure));
+
+    expect(hint).toBeNull();
+  });
+
+  test("押し続けて最初の姿に戻ったら、また手がかりを出すこと", () => {
+    const pressed = pressHint(figure);
+    const marked = tapLightUpExampleCell(
+      pressed,
+      figure.pressedCell,
+      "forward",
+    );
+    const emptied = tapLightUpExampleCell(
+      marked.example,
+      figure.pressedCell,
+      "forward",
+    );
+
+    const hint = findLightUpExampleHintCell(figure, emptied.example);
+
+    expect(hint).toBe(figure.pressedCell);
+  });
+});
+
+describe("hasLightUpExampleDelayedMarkAppeared", () => {
+  test("照らし合う電球が新しく出たら、待ってから出す印があるとすること", () => {
+    const figure = conflictExamples[0];
+    const before = createLightUpExampleBoard(figure);
+
+    const appeared = hasLightUpExampleDelayedMarkAppeared(
+      before,
+      pressHint(figure),
+    );
+
+    expect(appeared).toBe(true);
+  });
+
+  test("数字がちょうどになったら、待ってから出す印があるとすること", () => {
+    const figure = clueExamples[1];
+    const before = createLightUpExampleBoard(figure);
+
+    const appeared = hasLightUpExampleDelayedMarkAppeared(
+      before,
+      pressHint(figure),
+    );
+
+    expect(appeared).toBe(true);
+  });
+
+  test("印が消えるだけのときは、待たないこと", () => {
+    const figure = conflictExamples[1];
+    const before = createLightUpExampleBoard(figure);
+    const after = pressHint(figure);
+
+    const appeared = hasLightUpExampleDelayedMarkAppeared(before, after);
+
+    expect(appeared).toBe(false);
+  });
+});
