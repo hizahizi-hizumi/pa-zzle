@@ -69,7 +69,7 @@ Options:
   --jobs <n>         並列ワーカー数 (default: ${defaultJobs})
   --cache <path>     候補ごとの結果の JSONL (default: <tmpdir>/nurikabe-problem-pool/candidates.jsonl)
   --verify           生成せず、同梱の問題集の全問を答えなしで読むモデルに解かせ直し、答えの数を数え直し、
-                     分類がレベルと同じか・長い仮置きがどれも矛盾まで4段以内か・回転反転と近い問題の重複・
+                     分類がレベルと同じか・長い仮置きがどれも矛盾まで4段以内か・項目の読みの量が解き直した値と同じか・回転反転と近い問題の重複・
                      各レベルの件数を確かめ、分布を出す
   --naive <n>        --verify で、各レベルの先頭 n 問に素朴な解き方を ${naiveRunCount} 回ずつ当てる (default: ${defaultNaivePerLevel})`;
 
@@ -146,7 +146,7 @@ function evaluateCandidate(index: number): CandidateRecord {
           : assessment.status,
     difficulty:
       assessment.status === "classified" ? assessment.difficulty : null,
-    entry: encodeNurikabePoolEntry(candidate.problem),
+    entry: encodeNurikabePoolEntry(candidate.problem, candidate.features),
     symmetryKey: getNurikabeSymmetryKey(candidate.problem),
     repairCount: candidate.repairCount,
     polishTryCount: candidate.polishTryCount,
@@ -248,6 +248,11 @@ function readCache(cachePath: string): Map<number, CandidateRecord> {
   for (const line of readFileSync(cachePath, "utf8").split("\n")) {
     if (line.length === 0) continue;
     const record = JSON.parse(line) as CandidateRecord;
+    if (record.entry !== null && record.entry.length !== 5) {
+      throw new Error(
+        `${cachePath} の候補 ${record.index} は問題集の項目の形が今と違う（読みの量を持たない）。--cache で別のファイルを渡して作り直す`,
+      );
+    }
     cache.set(record.index, record);
   }
   return cache;
@@ -467,6 +472,11 @@ function verifyProblem(
     analysis.features.longTrialChainMaximum > NURIKABE_LONG_TRIAL_ROUNDS
   ) {
     failure = `長い仮置きで決めたマスに、矛盾まで ${NURIKABE_LONG_TRIAL_ROUNDS} 段を超えるものがある (${analysis.features.longTrialChainMaximum})`;
+  } else if (
+    workload.roundCount !== analysis.features.roundCount ||
+    workload.hardRoundCount !== analysis.features.hardRoundCount
+  ) {
+    failure = `項目の読みの量が解き直した値と違う (項目 ${workload.roundCount}/${workload.hardRoundCount}、解き直し ${analysis.features.roundCount}/${analysis.features.hardRoundCount})`;
   }
   let naive: VerifiedProblem["naive"] = null;
   if (index < naivePerLevel) {

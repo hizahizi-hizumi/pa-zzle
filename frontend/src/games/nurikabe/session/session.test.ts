@@ -166,6 +166,33 @@ describe("undoNurikabeSession", () => {
     });
   });
 
+  describe("海をなぞって印にした後の場合", () => {
+    const painted = drag(initial, [3, 4, 5], 0);
+    const erased = drag(painted, [3, 4], 100);
+
+    test("なぞりで消した海を数え直し、なぞる前の数に戻すこと", () => {
+      const session = undoNurikabeSession(erased);
+
+      expect(readCells(session)).toBe(readCells(painted));
+      expect(getNurikabeSessionSeaErasureCount(erased)).toBe(2);
+      expect(getNurikabeSessionSeaErasureCount(session)).toBe(0);
+    });
+  });
+
+  describe("空白から印へ続けて押した後の場合", () => {
+    const marked = tapAll(initial, [
+      [1, 0],
+      [1, quickly],
+    ]);
+
+    test("印にした押しを取り消して海に戻しても、海を消したマスと数えないこと", () => {
+      const session = undoNurikabeSession(marked);
+
+      expect(readCells(session)).toBe("N#....N.N");
+      expect(getNurikabeSessionSeaErasureCount(session)).toBe(0);
+    });
+  });
+
   describe("操作していない場合", () => {
     test("取り消せないこと", () => {
       const undoable = canUndoNurikabeSession(initial);

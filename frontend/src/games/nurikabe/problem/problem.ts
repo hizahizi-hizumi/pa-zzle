@@ -9,6 +9,7 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isNonEmptyString,
+  isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
 } from "@/lib/type-guards";
@@ -33,10 +34,23 @@ export type NurikabeProblemIdentity = {
   conditions: NurikabeGenerationConditions;
 };
 
-/** 問題を解き切るのに要る作業の量。`seaCellCount` は答えで海になるマスの数。 */
+/**
+ * 問題を解き切るのに要る作業の量。
+ * - `seaCellCount`: 答えで海になるマスの数。塗る手間と、1マスずつ海と決める読み。
+ * - `roundCount`: 読むモデルが解き切るまでの段の数。次に決められるマスを探し直す回数を表す。
+ * - `hardRoundCount`: そのうち段3以上（つながりの急所・島の形・仮置き）を使った段の数。盤の広い範囲を同時に考える読み。
+ */
 export type NurikabeSolveWorkload = {
   seaCellCount: number;
+  roundCount: number;
+  hardRoundCount: number;
 };
+
+/** 読むモデルが解き切るまでの読みの量。問題集の項目に持つ。 */
+export type NurikabeReadingWorkload = Pick<
+  NurikabeSolveWorkload,
+  "roundCount" | "hardRoundCount"
+>;
 
 export type NurikabeRecordedProblemIdentity = RecordedProblemIdentity;
 
@@ -59,11 +73,16 @@ export function assertNurikabeProblem(problem: NurikabeProblem): void {
   }
 }
 
-/** 島のマスの数は数字の合計なので、海のマスの数は答えを解かずに求まる。 */
+/** 島のマスの数は数字の合計なので、海のマスの数は答えを解かずに求まる。読みの量は解いて求めたものを受け取る。 */
 export function getNurikabeSolveWorkload(
   problem: NurikabeProblem,
+  reading: NurikabeReadingWorkload,
 ): NurikabeSolveWorkload {
-  return { seaCellCount: problem.width * problem.height - sumClues(problem) };
+  return {
+    seaCellCount: problem.width * problem.height - sumClues(problem),
+    roundCount: reading.roundCount,
+    hardRoundCount: reading.hardRoundCount,
+  };
 }
 
 /** 記録など外部から読み戻した値を確かめる。 */
@@ -96,5 +115,11 @@ export function isNurikabeRecordedProblemIdentity(
 export function isNurikabeSolveWorkload(
   value: unknown,
 ): value is NurikabeSolveWorkload {
-  return isRecordObject(value) && isPositiveInteger(value.seaCellCount);
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.seaCellCount) &&
+    isPositiveInteger(value.roundCount) &&
+    isNonNegativeInteger(value.hardRoundCount) &&
+    value.hardRoundCount <= value.roundCount
+  );
 }

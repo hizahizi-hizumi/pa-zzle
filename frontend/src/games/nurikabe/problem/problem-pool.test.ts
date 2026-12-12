@@ -51,9 +51,8 @@ describe("encodeNurikabePoolEntry", () => {
   const entry = listNurikabePoolEntries("3")[0]!;
 
   test("問題集の項目から読んだ問題を、同じ項目に書き戻すこと", () => {
-    const encoded = encodeNurikabePoolEntry(
-      toNurikabePooledProblem(entry).problem,
-    );
+    const { problem, workload } = toNurikabePooledProblem(entry);
+    const encoded = encodeNurikabePoolEntry(problem, workload);
 
     expect(encoded).toEqual(entry);
   });
@@ -61,7 +60,7 @@ describe("encodeNurikabePoolEntry", () => {
 
 describe("toNurikabePoolIdentity", () => {
   test("盤の文字列を seed にし、盤の大きさを条件にすること", () => {
-    const identity = toNurikabePoolIdentity([3, 2, "2....."]);
+    const identity = toNurikabePoolIdentity([3, 2, "2.....", 2, 0]);
 
     expect(identity).toEqual({
       generatorVersion: NURIKABE_GENERATOR_VERSION,

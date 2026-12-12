@@ -25,17 +25,17 @@ const cells: NurikabeCellView[] = [
   { cell: "island", clue: null, violating: false, settled: false },
 ];
 
-/** 基準時間 01:57（15秒 + 34マス × 3秒）の問題を 02:10 で、消した海2マス・盤面を戻す1回・待った3回で解いた結果。 */
+/** 基準時間 01:55（15秒 + 34マス × 2秒 + 10局面 × 2秒 + 2局面 × 6秒）の問題を 02:10 で、消した海2マス・盤面を戻す1回・待った3回で解いた結果。 */
 const result: NurikabeResult = {
   elapsedMs: 130_000,
   seaErasureCount: 2,
   restartCount: 1,
   undoCount: 3,
   strokeCount: 50,
-  workload: { seaCellCount: 34 },
-  speedRule: { fullScoreMs: 117_000, zeroScoreMs: 234_000 },
-  timeDeltaMs: 13_000,
-  score: { total: 86, breakdown: { accuracy: 50, speed: 36 } },
+  workload: { seaCellCount: 34, roundCount: 10, hardRoundCount: 2 },
+  speedRule: { fullScoreMs: 115_000, zeroScoreMs: 230_000 },
+  timeDeltaMs: 15_000,
+  score: { total: 85, breakdown: { accuracy: 50, speed: 35 } },
 };
 
 afterEach(() => {
@@ -242,7 +242,7 @@ describe("NurikabePlay", () => {
         .map((definition) => definition.textContent);
 
       expect(terms).toEqual(["時間", "消した海"]);
-      expect(definitions).toEqual(["02:10", "基準差 +00:13", "2マス"]);
+      expect(definitions).toEqual(["02:10", "基準差 +00:15", "2マス"]);
     });
 
     test("盤面を表示しないこと", () => {
@@ -273,10 +273,10 @@ describe("NurikabePlay", () => {
       ];
       const detailValues = [
         "50 / 60",
-        "36 / 40",
+        "35 / 40",
         "3回",
         "1回",
-        "01:57",
+        "01:55",
         "34マス",
       ];
 

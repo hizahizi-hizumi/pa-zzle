@@ -136,7 +136,11 @@ export function createNurikabePlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
-      workload: { seaCellCount: workload.seaCellCount },
+      workload: {
+        seaCellCount: workload.seaCellCount,
+        roundCount: workload.roundCount,
+        hardRoundCount: workload.hardRoundCount,
+      },
       performance: {
         elapsedMs: result.elapsedMs,
         seaErasureCount: result.seaErasureCount,

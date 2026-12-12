@@ -30,10 +30,17 @@ describe("assertNurikabeProblem", () => {
 describe("getNurikabeSolveWorkload", () => {
   const problem = parseNurikabeClueRows(["3...", "....", "..2."]);
 
-  test("盤のマス数から数字の合計を引いた数を、塗る海のマスの数にすること", () => {
-    const workload = getNurikabeSolveWorkload(problem);
+  test("盤のマス数から数字の合計を引いた数を塗る海のマスの数にし、読みの量を添えること", () => {
+    const workload = getNurikabeSolveWorkload(problem, {
+      roundCount: 4,
+      hardRoundCount: 1,
+    });
 
-    expect(workload).toEqual({ seaCellCount: 7 });
+    expect(workload).toEqual({
+      seaCellCount: 7,
+      roundCount: 4,
+      hardRoundCount: 1,
+    });
   });
 });
 
@@ -79,8 +86,22 @@ describe("isNurikabeRecordedProblemIdentity", () => {
 
 describe("isNurikabeSolveWorkload", () => {
   const cases = [
-    ["海のマスの数が正の整数", { seaCellCount: 30 }, true],
-    ["海のマスの数が0", { seaCellCount: 0 }, false],
+    [
+      "海のマスと段の数が正の整数で、上の段の数が段の数以下",
+      { seaCellCount: 30, roundCount: 12, hardRoundCount: 0 },
+      true,
+    ],
+    [
+      "海のマスの数が0",
+      { seaCellCount: 0, roundCount: 12, hardRoundCount: 0 },
+      false,
+    ],
+    ["段の数が無い", { seaCellCount: 30, hardRoundCount: 0 }, false],
+    [
+      "上の段の数が段の数より多い",
+      { seaCellCount: 30, roundCount: 2, hardRoundCount: 3 },
+      false,
+    ],
     ["海のマスの数が無い", {}, false],
   ] as const;
 

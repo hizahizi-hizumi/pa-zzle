@@ -38,6 +38,12 @@ type NurikabeEditingCell = {
   lastPressedAt: number;
 };
 
+/** 待ったで戻す先。なぞりを始める前の盤面と、そのときまでに海を消したマスの数。 */
+type NurikabeHistoryEntry = {
+  board: NurikabeBoard;
+  seaErasureCount: number;
+};
+
 export type NurikabeSession = GameSession<NurikabeProblem, NurikabeBoard> & {
   /** 押してから離すまでの間だけ持つ。 */
   stroke: NurikabeStroke | null;
@@ -46,7 +52,7 @@ export type NurikabeSession = GameSession<NurikabeProblem, NurikabeBoard> & {
   restartCount: number;
   undoCount: number;
   /** 待ったで戻せる、なぞりを始める前の盤面。古い順。 */
-  history: readonly NurikabeBoard[];
+  history: readonly NurikabeHistoryEntry[];
   /**
    * 海を消したマスの数のうち、確定した分。消し方（押す・なぞる・待った・盤面を戻す）を問わず、海だったマスが海でなくなるたびに数える。
    * 続けて押している途中のマスは `editingCell` から数える。
@@ -163,7 +169,13 @@ export function startNurikabeSessionStroke(
       puzzleState: started.board,
       stroke: started.stroke,
       strokeCount: session.strokeCount + 1,
-      history: [...session.history, session.puzzleState],
+      history: [
+        ...session.history,
+        {
+          board: session.puzzleState,
+          seaErasureCount: getNurikabeSessionSeaErasureCount(session),
+        },
+      ],
       editingCell: {
         cellIndex,
         cellBeforeEditing:
@@ -244,7 +256,10 @@ export function canRestartNurikabeSession(session: NurikabeSession): boolean {
   );
 }
 
-/** なぞり1回を取り消す。取り消して消えた海も、海を消したマスとして数える。 */
+/**
+ * なぞり1回を取り消す。そのなぞりで消した海は海に戻るので数えず、取り消して消えた海は、海を消したマスとして数える。
+ * 押し間違いで海を消しても待ったで戻せば数に残らず、試しに塗った海を待ったで消せば数える。
+ */
 export function undoNurikabeSession(session: NurikabeSession): NurikabeSession {
   if (session.status !== "playing") {
     return session;
@@ -255,16 +270,16 @@ export function undoNurikabeSession(session: NurikabeSession): NurikabeSession {
     return session;
   }
 
-  const settled = settleEditingCell(session);
   return {
-    ...settled,
-    puzzleState: previous,
+    ...session,
+    puzzleState: previous.board,
     stroke: null,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
     settledSeaErasureCount:
-      settled.settledSeaErasureCount +
-      countErasedSea(session.puzzleState, previous),
+      previous.seaErasureCount +
+      countErasedSea(session.puzzleState, previous.board),
+    editingCell: null,
   };
 }
 

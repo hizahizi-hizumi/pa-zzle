@@ -31,6 +31,7 @@ const pooled = toNurikabePooledProblem(
       "1..2.3.",
       ".......",
     ]),
+    { roundCount: 10, hardRoundCount: 0 },
   ),
 );
 
