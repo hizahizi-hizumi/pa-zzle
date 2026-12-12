@@ -112,6 +112,14 @@ describe("LightUpBoard", () => {
       ]);
     });
 
+    test("照らされた床にだけ、明るい床の層を置くこと", () => {
+      const result = within(board)
+        .getAllByRole("button")
+        .map((cell) => cell.querySelector("[data-lit-layer]") !== null);
+
+      expect(result).toEqual([true, false, false, false]);
+    });
+
     test("白いマスのタップで順方向の巡回を通知すること", () => {
       fireEvent.click(within(board).getByRole("button", { name: /^2行1列/ }));
 
