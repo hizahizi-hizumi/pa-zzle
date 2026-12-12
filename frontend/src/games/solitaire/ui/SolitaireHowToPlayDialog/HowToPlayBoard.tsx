@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
@@ -138,12 +136,7 @@ function renderPileMark(
         hintedPile.pile === "column" ? hintedPile.columnIndex + 1 : undefined
       }
       className="pointer-events-none absolute"
-      style={
-        {
-          ...box,
-          "--how-to-play-unit": `${geometry.cardWidth}px`,
-        } as CSSProperties
-      }
+      style={box}
     >
       <HowToPlayPressHint
         frame="edge"

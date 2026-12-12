@@ -16,10 +16,6 @@ import {
   findSolitaireRunStart,
   getSolitaireFoundationTop,
 } from "@/games/solitaire/puzzle/state";
-import {
-  getSolitaireFixedBoardGeometry,
-  getSolitaireSlotLeft,
-} from "@/games/solitaire/ui/board/board-geometry";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
 import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
@@ -325,31 +321,21 @@ function renderTextLayers(texts: readonly string[], shown: string) {
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { board, operation, press } = useTouchableExample(example);
 
-  function renderCaption(cardWidth: number) {
+  function renderCaption() {
     if (caption === undefined) {
       return undefined;
     }
     switch (caption.kind) {
-      case "columns": {
-        const geometry = getSolitaireFixedBoardGeometry({
-          layout: example.layout,
-          cardWidth,
-          columnCardCapacity: example.columnCardCapacity,
-        });
-        const columnCount = example.layout.columns.length;
-        const columnGap = getSolitaireSlotLeft(geometry, 1) - cardWidth;
+      case "columns":
         return (
           <HowToPlayUnitVerdicts
             answers={listColumnAnswers(board, example)}
             labels={columnLabels}
             reasons={Object.values(columnRejectionNames)}
             getUnitName={(position) => `列${position}`}
-            width={`${cardWidth * columnCount + columnGap * (columnCount - 1)}px`}
-            columnGap={`${columnGap}px`}
             emphasis="marks"
           />
         );
-      }
       case "verdict": {
         const played = hasPlayedExampleTrial(board, example);
         const allowed =
@@ -405,7 +391,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
                 }
               />
             }
-            caption={renderCaption(cardWidth)}
+            caption={renderCaption()}
           />
         )}
       </FigureCardWidth>

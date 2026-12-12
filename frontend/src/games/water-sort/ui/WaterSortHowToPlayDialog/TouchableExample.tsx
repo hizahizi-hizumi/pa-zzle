@@ -14,10 +14,6 @@ import {
 } from "@/games/water-sort/puzzle/rules";
 import { BottleSizeScope } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope";
 import {
-  getBottleRowGap,
-  getBottleRowWidth,
-} from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
-import {
   exampleMove,
   type WaterSortHowToPlayExample,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
@@ -185,8 +181,6 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
             labels={destinationLabels}
             reasons={pourRejectionNames}
             getUnitName={(position) => `試験管 ${position}`}
-            width={getBottleRowWidth(board.bottles.length)}
-            columnGap={getBottleRowGap(board.bottles.length)}
           />
         );
       case "selection": {
@@ -208,7 +202,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
   }
 
   return (
-    <BottleSizeScope size="example">
+    <BottleSizeScope size="example" rowBottleCount={board.bottles.length}>
       <HowToPlayExample
         figure={
           <div>

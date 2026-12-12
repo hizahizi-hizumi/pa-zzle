@@ -9,7 +9,7 @@ import {
 } from "@/games/solitaire/puzzle/state";
 
 const SOLITAIRE_BOARD_SIDE_PADDING_PX = 8;
-const SOLITAIRE_COLUMN_GAP_PX = 4;
+export const SOLITAIRE_SLOT_GAP_PX = 4;
 /** 上の段（山札・捨て札・組札）と列の間。 */
 const SOLITAIRE_ROW_GAP_PX = 8;
 /** 札の高さ ÷ 幅。 */
@@ -66,7 +66,7 @@ function getSlotCount({ topRow, columns }: SolitaireBoardLayout): number {
 
 function getContentWidth(layout: SolitaireBoardLayout, cardWidth: number) {
   const slotCount = getSlotCount(layout);
-  return cardWidth * slotCount + SOLITAIRE_COLUMN_GAP_PX * (slotCount - 1);
+  return cardWidth * slotCount + SOLITAIRE_SLOT_GAP_PX * (slotCount - 1);
 }
 
 /** プレイ画面の盤面の寸法。測った盤面の大きさに7列と上の段を収め、入りきらない長い列だけずらし幅を詰める。 */
@@ -84,7 +84,7 @@ export function getSolitaireBoardGeometry({
   const widthLimitedCardWidth =
     (width -
       SOLITAIRE_BOARD_SIDE_PADDING_PX * 2 -
-      SOLITAIRE_COLUMN_GAP_PX * (slotCount - 1)) /
+      SOLITAIRE_SLOT_GAP_PX * (slotCount - 1)) /
     slotCount;
   const heightLimitedCardHeight =
     (height - SOLITAIRE_ROW_GAP_PX) /
@@ -162,7 +162,7 @@ export function getSolitaireSlotLeft(
   geometry: SolitaireBoardGeometry,
   slotIndex: number,
 ): number {
-  return slotIndex * (geometry.cardWidth + SOLITAIRE_COLUMN_GAP_PX);
+  return slotIndex * (geometry.cardWidth + SOLITAIRE_SLOT_GAP_PX);
 }
 
 /** 山の、格子での位置。盤面に並べない山は -1。 */
