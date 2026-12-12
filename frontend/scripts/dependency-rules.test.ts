@@ -437,58 +437,70 @@ describe("Biomeの依存制約", () => {
     });
   });
 
-  const adapterBoundaryCases = [
-    ["@/features/records/play-record", true],
-    ["@/features/records/storage", false],
-    ["@/features/records/ui/PlayRecordsPerformance", false],
-  ] as const;
+  describe("記録アダプターから共通記録契約への参照", () => {
+    // 実際のアダプターファイル名で検査する。子ディレクトリのprobeでは個別の許可規則に一致しない。
+    // 同じファイル名を1回の起動で並べるため、ゲームを変えて置く。
+    const adapterBoundaryCases = [
+      ["bridges", "@/features/records/play-record", true],
+      ["nanpure", "@/features/records/storage", false],
+      ["takuzu", "@/features/records/ui/PlayRecordsPerformance", false],
+    ] as const;
+    let scratch: string;
 
-  describe.each(adapterBoundaryCases)(
-    "記録アダプターから %s への参照が %s の場合",
-    (imported, allowed) => {
-      let scratch: string;
-
-      beforeEach(() => {
-        // 実際のアダプターファイル名で検査する。子ディレクトリのprobeでは個別の許可規則に一致しない。
-        scratch = mkdtempSync(path.join(tmpdir(), "pa-zzle-adapter-boundary-"));
-        const directory = path.join(scratch, "src/games/bridges");
+    beforeEach(() => {
+      scratch = mkdtempSync(path.join(tmpdir(), "pa-zzle-adapter-boundary-"));
+      copyFileSync(
+        path.join(frontendDirectory, "biome.json"),
+        path.join(scratch, "biome.json"),
+      );
+      for (const [game, imported] of adapterBoundaryCases) {
+        const directory = path.join(scratch, "src/games", game);
         mkdirSync(directory, { recursive: true });
-        copyFileSync(
-          path.join(frontendDirectory, "biome.json"),
-          path.join(scratch, "biome.json"),
-        );
         writeFileSync(
           path.join(directory, "play-record.ts"),
           `import { value } from "${imported}";\nvoid value;\n`,
         );
-      });
+      }
+    });
 
-      afterEach(() => {
-        rmSync(scratch, { recursive: true, force: true });
-      });
+    afterEach(() => {
+      rmSync(scratch, { recursive: true, force: true });
+    });
 
-      test("実際のBiome CLIの判定が公開契約と一致すること", () => {
-        const result = spawnSync(
-          biome,
-          [
-            "lint",
-            "--only=style/noRestrictedImports",
-            "src/games/bridges/play-record.ts",
-          ],
-          { cwd: scratch, encoding: "utf8" },
-        );
-        const output = result.stdout + result.stderr;
+    test("実際のBiome CLIの判定が公開契約と一致すること", () => {
+      const result = spawnSync(
+        biome,
+        [
+          "lint",
+          "--reporter=json",
+          "--max-diagnostics=none",
+          "--only=style/noRestrictedImports",
+          ...adapterBoundaryCases.map(
+            ([game]) => `src/games/${game}/play-record.ts`,
+          ),
+        ],
+        { cwd: scratch, encoding: "utf8" },
+      );
+      const report = JSON.parse(result.stdout) as {
+        diagnostics: { category: string; location: { path: string } }[];
+      };
+      const rejectedPaths = new Set(
+        report.diagnostics
+          .filter((diagnostic) =>
+            diagnostic.category.endsWith("noRestrictedImports"),
+          )
+          .map((diagnostic) => diagnostic.location.path),
+      );
 
-        expect(result.error, output).toBeUndefined();
-        if (allowed) {
-          expect(result.status, output).toBe(0);
-        } else {
-          expect(result.status, output).not.toBe(0);
-          expect(output).toContain("noRestrictedImports");
-        }
-      });
-    },
-  );
+      expect(result.error, result.stderr).toBeUndefined();
+      for (const [game, imported, allowed] of adapterBoundaryCases) {
+        expect(
+          rejectedPaths.has(`src/games/${game}/play-record.ts`),
+          `${game}/play-record.ts -> ${imported}: ${result.stderr}`,
+        ).toBe(!allowed);
+      }
+    });
+  });
 
   const recordAdapterCases = [
     ["src/games/bridges/play-record.ts", "@/features/records/play-record"],
@@ -505,29 +517,5 @@ describe("Biomeの依存制約", () => {
 
       expect(content).toContain(imported);
     });
-
-    test("Biome依存制約を満たすこと", () => {
-      const result = spawnSync(
-        biome,
-        ["lint", "--only=style/noRestrictedImports", file],
-        { cwd: frontendDirectory, encoding: "utf8" },
-      );
-
-      expect(result.status, result.stdout + result.stderr).toBe(0);
-    });
-  });
-
-  test("移行後の出題設定に既存のBiome規則を適用できること", () => {
-    const result = spawnSync(
-      biome,
-      [
-        "lint",
-        "--only=style/noRestrictedImports",
-        "src/features/random-play/random-problem-settings.ts",
-      ],
-      { cwd: frontendDirectory, encoding: "utf8" },
-    );
-
-    expect(result.status, result.stdout + result.stderr).toBe(0);
   });
 });

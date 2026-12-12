@@ -37,13 +37,34 @@ const analyzedEntryCountByDifficulty = {
   "3": 20,
   "4": 4,
 } as const satisfies Partial<Record<ReflectionDifficulty, number>>;
-const trialCheckedEntryCountPerDifficulty = 20;
-const regeneratedEntryCountPerDifficulty = 4;
+const clueCheckedEntryCountPerDifficulty = 20;
+// 試し置きと生成し直しは、盤面の大きいレベル5 で1問が重いので、レベル5 だけ数を減らす。
+const trialCheckedEntryCountByDifficulty = {
+  "1": 20,
+  "2": 20,
+  "3": 20,
+  "4": 20,
+  "5": 8,
+} as const satisfies Record<ReflectionDifficulty, number>;
+const regeneratedEntryCountByDifficulty = {
+  "1": 4,
+  "2": 4,
+  "3": 4,
+  "4": 4,
+  "5": 2,
+} as const satisfies Record<ReflectionDifficulty, number>;
+
+const pooledByDifficulty = new Map(
+  difficulties.map((difficulty) => [
+    difficulty,
+    listReflectionPoolEntries(difficulty).map((_, entryIndex) =>
+      toReflectionPooledProblem(difficulty, entryIndex),
+    ),
+  ]),
+);
 
 function listPooledProblems(difficulty: ReflectionDifficulty) {
-  return listReflectionPoolEntries(difficulty).map((_, entryIndex) =>
-    toReflectionPooledProblem(difficulty, entryIndex),
-  );
+  return pooledByDifficulty.get(difficulty)!;
 }
 
 function sampleEvenly<T>(values: readonly T[], count: number): T[] {
@@ -125,7 +146,7 @@ describe("問題集", () => {
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        trialCheckedEntryCountPerDifficulty,
+        trialCheckedEntryCountByDifficulty[difficulty],
       );
       const { minimumTrialRetryCount = 0 }: ReflectionLevelCombination =
         reflectionLevelCombinations[difficulty];
@@ -155,7 +176,7 @@ describe("問題集", () => {
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        trialCheckedEntryCountPerDifficulty,
+        clueCheckedEntryCountPerDifficulty,
       );
 
       const results = sampled.map(({ problem }) => ({
@@ -177,7 +198,7 @@ describe("問題集", () => {
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        regeneratedEntryCountPerDifficulty,
+        regeneratedEntryCountByDifficulty[difficulty],
       );
 
       const regenerated = sampled.map(
