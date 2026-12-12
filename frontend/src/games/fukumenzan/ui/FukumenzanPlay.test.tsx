@@ -248,6 +248,22 @@ describe("FukumenzanPlay", () => {
       });
     });
 
+    test("その他の操作から、盤面を戻すとリセットをそれぞれ通知すること", () => {
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+      );
+      fireEvent.click(screen.getByRole("menuitem", { name: "盤面を戻す" }));
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+      );
+      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
+
+      expect([
+        callbacks.onRestart.mock.calls.length,
+        callbacks.onReplay.mock.calls.length,
+      ]).toEqual([1, 1]);
+    });
+
     test("札を押してから文字を押すと、その文字に札を入れること", () => {
       pressCard("8 の札");
       pressLetter("K");

@@ -286,6 +286,52 @@ describe("useFukumenzanPlay", () => {
     });
   });
 
+  describe("札を入れ、メモをオンにして文字を選んだままリセットした場合", () => {
+    beforeEach(() => {
+      const startedAt = hook.current.startedAt;
+      vi.spyOn(Date, "now").mockReturnValue(startedAt + 60_000);
+      act(() => {
+        hook.current.placeDigit(0, 9);
+        hook.current.toggleNotesMode();
+        hook.current.setSelection({ kind: "letter", letter: 1 });
+      });
+      act(() => {
+        hook.current.replay();
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("同じ問題を、空の盤面とリセットした時刻から新しいプレイとして始めること", () => {
+      const {
+        problemIdentity,
+        startedAt,
+        puzzleState,
+        session,
+        notesMode,
+        selection,
+      } = hook.current;
+
+      expect({
+        problemId: createProblemId(problemIdentity),
+        startedAt,
+        placedDigits: puzzleState.placedDigits,
+        placeCount: session.placeCount,
+        notesMode,
+        selection,
+      }).toEqual({
+        problemId,
+        startedAt: Date.now(),
+        placedDigits: [null, null, null, null, null],
+        placeCount: 0,
+        notesMode: false,
+        selection: null,
+      });
+    });
+  });
+
   describe("札を入れて盤面を戻した場合", () => {
     beforeEach(() => {
       act(() => {

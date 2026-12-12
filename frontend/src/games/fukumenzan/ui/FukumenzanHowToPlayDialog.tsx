@@ -116,11 +116,16 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
   );
 }
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、別の問題は新しいプレイを始める。
+// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、リセットと別の問題は新しい
+// プレイを始める。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
     text: `札を/全部外し/候補も/全部消して/「${notes}」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
+  },
+  {
+    item: playMenuOperationItems.replay,
+    text: `時間と/「${undo}」の回数も/0に戻して/同じ問題を/最初から/やり直します。/「${notes}」は/オフで/始まります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
