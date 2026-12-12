@@ -129,6 +129,13 @@ describe("LightUpPlay", () => {
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
     });
 
+    test("戻るボタンでゲームのホームへの移動を通知すること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
+
+      expect(callbacks.onOpenGameHome).toHaveBeenCalledOnce();
+      expect(callbacks.onBackToAppHome).not.toHaveBeenCalled();
+    });
+
     describe("メニューを開いた場合", () => {
       beforeEach(() => {
         openMenu();

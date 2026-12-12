@@ -90,3 +90,5 @@ export function PlayableLightUp({
     </>
   );
 }
+
+export const _private = { createPlayRecord };
