@@ -122,60 +122,58 @@ const blockedShakeKeyframes = {
 } as const;
 
 /**
- * 塞いでいる車の縁を2回光らせ、少し明るくする。押した車のぶつかる動きより長く残し、どの車が塞いでいるかを読ませる。
- * 明るい地面の上でも見えるよう、白い縁の外に暗い縁を重ねる。罠の車の輪（車の枠の内側に残る）とは、外側に出て消える形で分ける。
+ * 塞いでいる車の縁を3回光らせ、少し明るく大きくする。押した車のぶつかる動きより長く残し、どの車が塞いでいるかを読ませる。
+ * 明るい地面の上でも、11×11 の混んだ盤面でも見えるよう、白い縁の外に黒い太い縁を重ね、隣の車より手前に出して縁を隠させない。
+ * 罠の車の輪（車の枠の内側に残る）とは、外側に出て消える形で分ける。
  */
-const BLOCKER_HALO = "0 0 0 5px rgb(17 17 17 / 0.85)";
-const BLOCKER_HALO_DIM = "0 0 0 5px rgb(17 17 17 / 0.25)";
+const BLOCKER_HALO = "0 0 0 6px rgb(17 17 17)";
+const BLOCKER_HALO_DIM = "0 0 0 6px rgb(17 17 17 / 0.3)";
+const BLOCKER_FLASH_MS = 1300;
+const blockerOn = {
+  outlineColor: "rgb(255 255 255 / 1)",
+  outlineWidth: "3px",
+  boxShadow: BLOCKER_HALO,
+  filter: "brightness(1.25)",
+  transform: "scale(1.06)",
+  zIndex: 2,
+};
+const blockerDim = {
+  outlineColor: "rgb(255 255 255 / 0.3)",
+  outlineWidth: "3px",
+  boxShadow: BLOCKER_HALO_DIM,
+  filter: "none",
+  transform: "scale(1)",
+  zIndex: 2,
+};
+const blockerOff = {
+  outlineColor: "rgb(255 255 255 / 0)",
+  outlineWidth: "2px",
+  boxShadow: "none",
+  filter: "none",
+  transform: "scale(1)",
+  zIndex: 2,
+};
 const blockerFlashKeyframes = [
-  {
-    outlineColor: "rgb(255 255 255 / 0)",
-    outlineWidth: "2px",
-    boxShadow: "none",
-    filter: "none",
-  },
-  {
-    outlineColor: "rgb(255 255 255 / 1)",
-    outlineWidth: "3px",
-    boxShadow: BLOCKER_HALO,
-    filter: "brightness(1.2)",
-    offset: 0.2,
-  },
-  {
-    outlineColor: "rgb(255 255 255 / 0.25)",
-    outlineWidth: "3px",
-    boxShadow: BLOCKER_HALO_DIM,
-    filter: "none",
-    offset: 0.45,
-  },
-  {
-    outlineColor: "rgb(255 255 255 / 1)",
-    outlineWidth: "3px",
-    boxShadow: BLOCKER_HALO,
-    filter: "brightness(1.2)",
-    offset: 0.7,
-  },
-  {
-    outlineColor: "rgb(255 255 255 / 0)",
-    outlineWidth: "2px",
-    boxShadow: "none",
-    filter: "none",
-  },
+  blockerOff,
+  { ...blockerOn, offset: 0.12 },
+  { ...blockerDim, offset: 0.3 },
+  { ...blockerOn, offset: 0.45 },
+  { ...blockerDim, offset: 0.62 },
+  { ...blockerOn, offset: 0.78 },
+  blockerOff,
 ];
 
-/** 動きを減らす設定では、塞いでいる車に点滅しない白い縁と暗い縁を同じ長さだけ出し、原因を動かさずに見せる。 */
+/** 動きを減らす設定では、塞いでいる車に点滅しない白い縁と黒い縁を同じ長さだけ出し、原因を動かさずに見せる。 */
 const staticOutlineKeyframes = [
-  { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO },
-  { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO },
+  { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO, zIndex: 2 },
+  { outline: "3px solid rgb(255 255 255)", boxShadow: BLOCKER_HALO, zIndex: 2 },
 ];
 
 /**
- * 車の姿とマスの枠の間の隙間。10×10 以上ではマスが小さく、隙間が大きいと車の端がどの列まで掛かっているかを遠目で読み違えるので、
- * 隙間を詰めて車の端をマスの線に寄せる。
+ * 車の姿とマスの枠の間の隙間。隙間が大きいと、縦の車がどの段まで、横の車がどの列まで掛かっているかを等倍で読み違えるので、
+ * 盤面の大きさによらず隙間を詰めて、車の端をマスの線に寄せる。
  */
-function getCarInset(size: number): string {
-  return size >= 10 ? "1.5px" : "3px";
-}
+const CAR_INSET = "1.5px";
 
 /** 進路を塞がれた車が前へ出ようとして、塞いでいる車にぶつかって戻る動き。 */
 const BLOCKED_BUMP_CELLS = 0.3;
@@ -250,13 +248,13 @@ export function ShuttleParkingLot({
     for (const blockerId of operation.blockerIds) {
       const blocker = carRefs.current.get(blockerId);
       if (prefersReducedMotion()) {
-        blocker?.animate?.(staticOutlineKeyframes, 900);
+        blocker?.animate?.(staticOutlineKeyframes, BLOCKER_FLASH_MS);
         continue;
       }
       playRejectionShake(
         carRefs.current.get(blockerId),
         blockerFlashKeyframes,
-        { durationMs: 900, easing: "linear", delayMs: 100 },
+        { durationMs: BLOCKER_FLASH_MS, easing: "linear", delayMs: 100 },
       );
     }
   }, [operation, lot]);
@@ -330,7 +328,7 @@ export function ShuttleParkingLot({
             className="absolute flex cursor-pointer items-center justify-center rounded-[0.5rem] outline-2 outline-transparent outline-offset-[-1px] focus-visible:outline-ring disabled:cursor-default"
             style={{
               ...getCarBox(car, lot.size),
-              padding: getCarInset(lot.size),
+              padding: CAR_INSET,
             }}
             {...getTapHandlers(() => onExitCar(carId))}
           >
@@ -361,7 +359,7 @@ export function ShuttleParkingLot({
           style={
             {
               ...getCarBox(exitingCar, lot.size),
-              padding: getCarInset(lot.size),
+              padding: CAR_INSET,
               "--exit-x": getExitTranslation(lot, exitingCar, operation.side).x,
               "--exit-y": getExitTranslation(lot, exitingCar, operation.side).y,
               "--exit-ms": `${SHUTTLE_PARKING_EXIT_MS}ms`,

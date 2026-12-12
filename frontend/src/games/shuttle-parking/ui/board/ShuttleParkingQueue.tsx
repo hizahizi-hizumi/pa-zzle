@@ -20,6 +20,11 @@ type PassengerRun = {
 const SLOT_REM = 0.5;
 /** 2桁の人数は暗い札に載せ、1桁の数字（9 など）と桁の数で読み違えないようにする。 */
 const TWO_DIGIT_RUN_LENGTH = 10;
+/**
+ * 塊が多い列では、5塊ごとに先頭から何塊目かを帯の下に書く。列が数行に折り返しても、行の切れ目で数え直さずに済む。
+ * 番号は乗った塊も含めた位置で決め、遊ぶ途中で動かさない。
+ */
+const RUN_MARK_EVERY = 5;
 
 function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
   const runs: PassengerRun[] = [];
@@ -45,6 +50,8 @@ export function ShuttleParkingQueue({
   boardedCount,
 }: ShuttleParkingQueueProps) {
   const waiting = passengers.slice(boardedCount);
+  const runs = listRuns(passengers);
+  const showRunMarks = runs.length >= RUN_MARK_EVERY * 2;
   return (
     <ol
       aria-label={
@@ -56,7 +63,7 @@ export function ShuttleParkingQueue({
       }
       className="flex flex-wrap justify-start gap-x-1 gap-y-1"
     >
-      {listRuns(passengers).map((run) => {
+      {runs.map((run, runIndex) => {
         const boardedInRun = Math.min(
           run.length,
           Math.max(0, boardedCount - run.start),
@@ -130,6 +137,18 @@ export function ShuttleParkingQueue({
                 />
               ))}
             </span>
+            {showRunMarks ? (
+              <span
+                data-run-mark={
+                  (runIndex + 1) % RUN_MARK_EVERY === 0
+                    ? runIndex + 1
+                    : undefined
+                }
+                className="h-2.5 whitespace-nowrap text-[9px] text-muted-foreground tabular-nums leading-none"
+              >
+                {(runIndex + 1) % RUN_MARK_EVERY === 0 ? runIndex + 1 : ""}
+              </span>
+            ) : null}
           </li>
         );
       })}
