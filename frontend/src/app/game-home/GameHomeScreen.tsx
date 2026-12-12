@@ -131,6 +131,10 @@ export type GameHomeScreenProps = {
   ) => ReadonlyMap<string, ProblemFeatureValue> | null;
   /** 全記録。開いているレベルの成績（自己ベスト・推移）を、成績を開いたときにこの中から求める。 */
   records: readonly PlayRecord[];
+  /** 最初に開くレベルにかけておく絞り込みの条件。渡さなければ条件をかけずに始める。 */
+  initialFilterConditions?: ZukanFilterConditions;
+  /** 変化を見せ終えたものとして始めるレベル。渡さなければどのレベルの変化もまだ見せていないものとして始める。 */
+  initialRevealedDifficulties?: readonly DifficultyLevel[];
   playRecordDisplay: PlayRecordDisplayDefinition;
 };
 
@@ -338,6 +342,8 @@ export function GameHomeScreen({
   findProblemFeatureValues,
   records,
   playRecordDisplay,
+  initialFilterConditions,
+  initialRevealedDifficulties,
 }: GameHomeScreenProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
@@ -369,14 +375,28 @@ export function GameHomeScreen({
     if (key !== null) setChosenDifficulty(key.difficulty);
     else if (urlDifficulty !== undefined) setChosenDifficulty(urlDifficulty);
   }, [urlProblemId, urlDifficulty, zukan.sections]);
-  const [levelFilter, setLevelFilter] = useState<LevelFilter>(noLevelFilter);
+  const [levelFilter, setLevelFilter] = useState<LevelFilter>(() =>
+    initialFilterConditions === undefined
+      ? noLevelFilter
+      : {
+          difficulty: findOpenSection(zukan, chosenDifficulty).difficulty,
+          conditions: initialFilterConditions,
+        },
+  );
   const { openLayer, menuButtonRef, changeLayerOpen } = useGameHomeLayers();
   const isFilterOpen = openLayer === "filter";
   // 選択肢ごとの数は絞り込みを開くまで見せないので、開くまで数えず、ゲームのホームを開くまでの時間を縮める。閉じる動きの間も数を保つよう、一度開いたら数え続ける。
   const [hasOpenedFilter, setHasOpenedFilter] = useState(false);
   const [revealStatuses, setRevealStatuses] = useState<
     ReadonlyMap<DifficultyLevel, LevelRevealStatus>
-  >(() => new Map());
+  >(
+    () =>
+      new Map(
+        initialRevealedDifficulties?.map(
+          (difficulty) => [difficulty, "done"] as const,
+        ),
+      ),
+  );
   // 描いている間に動きを減らす設定が変わったり、ページが裏へ回ったり戻ったりしても追従する。
   const prefersReducedMotion = useSyncExternalStore(
     subscribePrefersReducedMotion,
@@ -908,3 +928,5 @@ export function GameHomeScreen({
     </div>
   );
 }
+
+export const _private = { listChangeStages, listPendingChanges };
