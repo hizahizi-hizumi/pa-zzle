@@ -4,10 +4,12 @@ import {
   type NanpureSession,
 } from "@/games/nanpure/session/session";
 import {
+  createNanpureExampleSession,
   getNanpureExampleInputAvailability,
   inputNanpureExampleDigit,
   type NanpureExampleInputAvailability,
   type NanpureExampleSound,
+  type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 
 /** 例で押す所。マスは、面に並べた盤面の番号と、9×9 の盤面での番号で指す。 */
@@ -23,6 +25,16 @@ export type NanpureExampleGroupState = {
   selection: { board: number; cellIndex: number } | null;
   notesMode: boolean;
 };
+
+export function createInitialNanpureExampleGroupState(
+  boards: readonly NanpureHowToPlayBoard[],
+): NanpureExampleGroupState {
+  return {
+    sessions: boards.map(createNanpureExampleSession),
+    selection: null,
+    notesMode: false,
+  };
+}
 
 type NanpureExampleGroupPressResult = {
   state: NanpureExampleGroupState;
