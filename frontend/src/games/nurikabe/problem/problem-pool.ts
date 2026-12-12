@@ -7,6 +7,7 @@ import {
   type NurikabeIdentifiedProblem,
   type NurikabeProblem,
   type NurikabeProblemIdentity,
+  type NurikabeReadingWorkload,
   type NurikabeSolveWorkload,
 } from "@/games/nurikabe/problem/problem";
 import problemPoolJson from "@/games/nurikabe/problem/problem-pool.json";
@@ -23,11 +24,14 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 /**
  * 問題集の1問。盤の行を上からつないだ文字列で持ち、数字の無いマスは `.`、数字は36進1文字。
  * 答えはどの問題も1つで、クリアは決まりで判定するので持たない。
+ * `roundCount` / `hardRoundCount` は生成時に読むモデルで解いた読みの量（`NurikabeReadingWorkload`）。遊ぶときに解き直さないために持つ。
  */
 export type NurikabeProblemPoolEntry = readonly [
   width: number,
   height: number,
   board: string,
+  roundCount: number,
+  hardRoundCount: number,
 ];
 
 export type NurikabeProblemPool = {
@@ -49,11 +53,14 @@ function splitRows([width, height, board]: NurikabeProblemPoolEntry): string[] {
 
 export function encodeNurikabePoolEntry(
   problem: NurikabeProblem,
+  { roundCount, hardRoundCount }: NurikabeReadingWorkload,
 ): NurikabeProblemPoolEntry {
   return [
     problem.width,
     problem.height,
     formatNurikabeClueRows(problem).join(""),
+    roundCount,
+    hardRoundCount,
   ];
 }
 
@@ -72,12 +79,13 @@ export function toNurikabePoolIdentity([
 export function toNurikabePooledProblem(
   entry: NurikabeProblemPoolEntry,
 ): NurikabePooledProblem {
+  const [, , , roundCount, hardRoundCount] = entry;
   const problem = parseNurikabeClueRows(splitRows(entry));
   assertNurikabeProblem(problem);
   return {
     problem,
     identity: toNurikabePoolIdentity(entry),
-    workload: getNurikabeSolveWorkload(problem),
+    workload: getNurikabeSolveWorkload(problem, { roundCount, hardRoundCount }),
   };
 }
 

@@ -21,36 +21,28 @@ import {
 } from "@/games/nurikabe/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-/**
- * 同じマスを続けて押したとみなす、前に押してから次に押すまでの長さ。
- * Windows のダブルクリックの間合いの既定値（500ms）にそろえる。
- */
+/** Windows のダブルクリックの間合いの既定値にそろえる。 */
 export const NURIKABE_CONSECUTIVE_PRESS_MS = 500;
 
-/**
- * 最後に押したマスと、そのマスを続けて押し始める前の状態。ほかのマスを押す・なぞって広げる・待った・盤面を戻すで確定するまで残す。
- * 海を消したかは押し始める前の状態と比べて数え、空白から印へ巡る途中で海を通るのを消したと数えない。
- * 空白から海にしたばかりのマスの知らせを、間合いの間だけ控えるのにも使う。
- */
+/** 空白から印へ巡る途中で通る海を、消した海にも状態の知らせにも数えないよう、続けて押し始める前の状態を残す。 */
 type NurikabeEditingCell = {
   cellIndex: number;
   cellBeforeEditing: NurikabeCell;
   lastPressedAt: number;
 };
 
+type NurikabeHistoryEntry = {
+  board: NurikabeBoard;
+  seaErasureCount: number;
+};
+
 export type NurikabeSession = GameSession<NurikabeProblem, NurikabeBoard> & {
-  /** 押してから離すまでの間だけ持つ。 */
   stroke: NurikabeStroke | null;
-  /** 数字の無いマスを押した回数。なぞりは1回と数える。 */
   strokeCount: number;
   restartCount: number;
   undoCount: number;
-  /** 待ったで戻せる、なぞりを始める前の盤面。古い順。 */
-  history: readonly NurikabeBoard[];
-  /**
-   * 海を消したマスの数のうち、確定した分。消し方（押す・なぞる・待った・盤面を戻す）を問わず、海だったマスが海でなくなるたびに数える。
-   * 続けて押している途中のマスは `editingCell` から数える。
-   */
+  history: readonly NurikabeHistoryEntry[];
+  /** 続けて押している途中の `editingCell` のマスを含まない。 */
   settledSeaErasureCount: number;
   editingCell: NurikabeEditingCell | null;
 };
@@ -67,7 +59,6 @@ export type NurikabeCellView = {
   cell: NurikabeCell;
   clue: number | null;
   violating: boolean;
-  /** ちょうどの広さで閉じた島の数字。 */
   settled: boolean;
 };
 
@@ -132,7 +123,6 @@ export function createNurikabeSession(
   };
 }
 
-/** 押したマスを巡らせ、離すまでのなぞりを始める。数字のマスでは何もしない。 */
 export function startNurikabeSessionStroke(
   session: NurikabeSession,
   cellIndex: number,
@@ -163,7 +153,13 @@ export function startNurikabeSessionStroke(
       puzzleState: started.board,
       stroke: started.stroke,
       strokeCount: session.strokeCount + 1,
-      history: [...session.history, session.puzzleState],
+      history: [
+        ...session.history,
+        {
+          board: session.puzzleState,
+          seaErasureCount: getNurikabeSessionSeaErasureCount(session),
+        },
+      ],
       editingCell: {
         cellIndex,
         cellBeforeEditing:
@@ -175,7 +171,6 @@ export function startNurikabeSessionStroke(
   );
 }
 
-/** なぞって入ったマスが、押したマスの押す前と同じ状態なら、押したマスと同じ状態に塗る。 */
 export function extendNurikabeSessionStroke(
   session: NurikabeSession,
   cellIndex: number,
@@ -213,7 +208,6 @@ export function endNurikabeSessionStroke(
   return session.stroke === null ? session : { ...session, stroke: null };
 }
 
-/** 盤面を戻す前の操作は待ったで戻せない。戻して消えた海も、海を消したマスとして数える。 */
 export function restartNurikabeSession(
   session: NurikabeSession,
 ): NurikabeSession {
@@ -244,7 +238,6 @@ export function canRestartNurikabeSession(session: NurikabeSession): boolean {
   );
 }
 
-/** なぞり1回を取り消す。取り消して消えた海も、海を消したマスとして数える。 */
 export function undoNurikabeSession(session: NurikabeSession): NurikabeSession {
   if (session.status !== "playing") {
     return session;
@@ -255,16 +248,17 @@ export function undoNurikabeSession(session: NurikabeSession): NurikabeSession {
     return session;
   }
 
-  const settled = settleEditingCell(session);
   return {
-    ...settled,
-    puzzleState: previous,
+    ...session,
+    puzzleState: previous.board,
     stroke: null,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
+    // 取り消すなぞりで消した海は海に戻るので、なぞりを始める前の数から数え直す。
     settledSeaErasureCount:
-      settled.settledSeaErasureCount +
-      countErasedSea(session.puzzleState, previous),
+      previous.seaErasureCount +
+      countErasedSea(session.puzzleState, previous.board),
+    editingCell: null,
   };
 }
 
@@ -298,7 +292,6 @@ export function getNurikabeSessionResult(
   };
 }
 
-/** 盤面の見え方。遊び方とチュートリアルの図も、本番と同じ見え方をここから求める。 */
 export function createNurikabeCellViews(
   problem: NurikabeProblem,
   board: NurikabeBoard,
@@ -331,10 +324,6 @@ function createCellViews(
   });
 }
 
-/**
- * 空白から海にしたばかりのマスがあれば、続けて押して印にするかもしれない間合いが明ける時刻。無ければ `null`。
- * 間合いが明けるまで、そのマスを空白とみなして状態の知らせを求め、印へ巡る途中の海で知らせがちらつかないようにする。
- */
 export function getNurikabeSessionNoticeHeldUntil(
   session: NurikabeSession,
 ): number | null {
@@ -350,7 +339,6 @@ export function getNurikabeSessionNoticeHeldUntil(
   return editingCell.lastPressedAt + NURIKABE_CONSECUTIVE_PRESS_MS;
 }
 
-/** `now` は状態の知らせを控える間合いが明けたかを決める時刻。 */
 export function getNurikabeSessionCellViews(
   session: NurikabeSession,
   now: number,
@@ -360,6 +348,7 @@ export function getNurikabeSessionCellViews(
   if (heldUntil === null || now >= heldUntil || editingCell === null) {
     return createCellViews(problem, board, board);
   }
+  // 続けて押して印にするかもしれない海で知らせがちらつかないよう、空白とみなして知らせを求める。
   const cells = [...board.cells];
   cells[editingCell.cellIndex] = "blank";
   return createCellViews(problem, board, { ...board, cells });

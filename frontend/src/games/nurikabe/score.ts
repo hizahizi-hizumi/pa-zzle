@@ -15,13 +15,13 @@ export const NURIKABE_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
-/** 海を消したマス1つごとの減点。消し方（押す・なぞる・待った・盤面を戻す）で重さを変えない。 */
 export const NURIKABE_SEA_ERASURE_PENALTY = 5;
 
 export const NURIKABE_SPEED_INITIAL_RECOGNITION_MS = 15_000;
-export const NURIKABE_SPEED_PER_SEA_CELL_MS = 3_000;
+export const NURIKABE_SPEED_PER_SEA_CELL_MS = 2_000;
+export const NURIKABE_SPEED_PER_ROUND_MS = 2_000;
+export const NURIKABE_SPEED_PER_HARD_ROUND_MS = 6_000;
 
-/** 速さが0点になる時間の、基準時間に対する倍率。 */
 export const NURIKABE_SPEED_ZERO_SCORE_RATIO = 2;
 
 export type NurikabePlayScore = PlayScore<keyof typeof NURIKABE_SCORE_MAXIMUMS>;
@@ -35,12 +35,16 @@ type NurikabePlayScoreInput = NurikabeTimeDeltaInput & {
   seaErasureCount: number;
 };
 
-export function calculateNurikabeSpeedFullScoreMs({
+function calculateNurikabeSpeedFullScoreMs({
   seaCellCount,
+  roundCount,
+  hardRoundCount,
 }: NurikabeSolveWorkload): number {
   return (
     NURIKABE_SPEED_INITIAL_RECOGNITION_MS +
-    Math.max(0, seaCellCount) * NURIKABE_SPEED_PER_SEA_CELL_MS
+    Math.max(0, seaCellCount) * NURIKABE_SPEED_PER_SEA_CELL_MS +
+    Math.max(0, roundCount) * NURIKABE_SPEED_PER_ROUND_MS +
+    Math.max(0, hardRoundCount) * NURIKABE_SPEED_PER_HARD_ROUND_MS
   );
 }
 
@@ -53,7 +57,6 @@ export function calculateNurikabeSpeedScoreRule(
   );
 }
 
-/** 基準時間に対するクリア時間の差。負なら基準より速い。 */
 export function calculateNurikabeTimeDeltaMs({
   elapsedMs,
   workload,
@@ -64,7 +67,6 @@ export function calculateNurikabeTimeDeltaMs({
   );
 }
 
-/** 正確さは海を消したマスの数だけで減点する。答えとの照合と、島の印の使い方は使わない。 */
 export function calculateNurikabePlayScore({
   elapsedMs,
   seaErasureCount,
@@ -83,3 +85,5 @@ export function calculateNurikabePlayScore({
 
   return sumPlayScore({ accuracy, speed });
 }
+
+export const _private = { calculateNurikabeSpeedFullScoreMs };

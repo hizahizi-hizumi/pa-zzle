@@ -1,8 +1,7 @@
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import {
+  _private,
   createNurikabePlayRecord,
-  getNurikabePlayRecordScore,
-  getNurikabePlayRecordTimeDelta,
   isNurikabePlayRecord,
   nurikabePlayRecordDefinition,
   restoreNurikabeRecordedResult,
@@ -12,17 +11,19 @@ import {
   type NurikabeProblemIdentity,
 } from "@/games/nurikabe/problem/problem";
 
+const { getNurikabePlayRecordScore, getNurikabePlayRecordTimeDelta } = _private;
+
 const problemIdentity: NurikabeProblemIdentity = {
   generatorVersion: NURIKABE_GENERATOR_VERSION,
   seed: "....4....1...1.......2.............4...4...4...1..2.....1..1...4...2..............3............2.4..",
   conditions: { width: 10, height: 10 },
 };
 
-// 基準時間は 15 + 58×3 = 189秒。
-const workload = { seaCellCount: 58 };
+// 基準時間は 15 + 58×2 + 30×2 + 5×6 = 221秒。
+const workload = { seaCellCount: 58, roundCount: 30, hardRoundCount: 5 };
 
 const performance = {
-  elapsedMs: 199_000,
+  elapsedMs: 231_000,
   seaErasureCount: 2,
   restartCount: 0,
   undoCount: 1,

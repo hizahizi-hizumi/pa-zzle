@@ -136,7 +136,11 @@ export function createNurikabePlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
-      workload: { seaCellCount: workload.seaCellCount },
+      workload: {
+        seaCellCount: workload.seaCellCount,
+        roundCount: workload.roundCount,
+        hardRoundCount: workload.hardRoundCount,
+      },
       performance: {
         elapsedMs: result.elapsedMs,
         seaErasureCount: result.seaErasureCount,
@@ -148,7 +152,7 @@ export function createNurikabePlayRecord({
   };
 }
 
-export function getNurikabePlayRecordScore(record: PlayRecord): number | null {
+function getNurikabePlayRecordScore(record: PlayRecord): number | null {
   if (!isNurikabePlayRecord(record)) {
     return null;
   }
@@ -157,9 +161,7 @@ export function getNurikabePlayRecordScore(record: PlayRecord): number | null {
   return calculateNurikabePlayScore({ ...performance, workload }).total;
 }
 
-export function getNurikabePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
+function getNurikabePlayRecordTimeDelta(record: PlayRecord): number | null {
   if (!isNurikabePlayRecord(record)) {
     return null;
   }
@@ -209,3 +211,8 @@ export const nurikabePlayRecordDefinition = {
     },
   ],
 } satisfies PlayRecordDefinition<NurikabePlayRecordMetricId>;
+
+export const _private = {
+  getNurikabePlayRecordScore,
+  getNurikabePlayRecordTimeDelta,
+};

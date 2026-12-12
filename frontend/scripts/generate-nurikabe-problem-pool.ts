@@ -51,10 +51,9 @@ import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const defaultPerLevel = 500;
 const defaultJobs = 4;
-/** 1つのワーカーに渡す候補の数。重い 12×12 でも数十秒で返り、ワーカーの手が空かない大きさ。 */
-const workerChunkSize = 6;
-/** 素朴な解き方を1問に当てる回数。 */
-const naiveRunCount = 5;
+/** 重い 12×12 でも数十秒で返り、ワーカーの手が空かない大きさ。 */
+const candidateCountPerWorkerChunk = 6;
+const naiveRunCountPerProblem = 5;
 const defaultNaivePerLevel = 500;
 
 const usage = `Usage: bun run generate:nurikabe-pool -- [options]
@@ -69,9 +68,9 @@ Options:
   --jobs <n>         並列ワーカー数 (default: ${defaultJobs})
   --cache <path>     候補ごとの結果の JSONL (default: <tmpdir>/nurikabe-problem-pool/candidates.jsonl)
   --verify           生成せず、同梱の問題集の全問を答えなしで読むモデルに解かせ直し、答えの数を数え直し、
-                     分類がレベルと同じか・長い仮置きがどれも矛盾まで4段以内か・回転反転と近い問題の重複・
+                     分類がレベルと同じか・長い仮置きがどれも矛盾まで4段以内か・項目の読みの量が解き直した値と同じか・回転反転と近い問題の重複・
                      各レベルの件数を確かめ、分布を出す
-  --naive <n>        --verify で、各レベルの先頭 n 問に素朴な解き方を ${naiveRunCount} 回ずつ当てる (default: ${defaultNaivePerLevel})`;
+  --naive <n>        --verify で、各レベルの先頭 n 問に素朴な解き方を ${naiveRunCountPerProblem} 回ずつ当てる (default: ${defaultNaivePerLevel})`;
 
 const outputPath = new URL(
   "../src/games/nurikabe/problem/problem-pool.json",
@@ -83,17 +82,23 @@ function readOption(name: string): string | undefined {
   return index >= 0 ? Bun.argv[index + 1] : undefined;
 }
 
-function readPositiveInteger(name: string, fallback: number): number {
+function readInteger(name: string, minimum: number, fallback: number): number {
   const value = readOption(name);
   if (value === undefined) return fallback;
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 0) {
-    throw new RangeError(`--${name} must be a non-negative integer: ${value}`);
+  if (!Number.isInteger(parsed) || parsed < minimum) {
+    throw new RangeError(
+      `--${name} must be an integer of ${minimum} or more: ${value}`,
+    );
   }
   return parsed;
 }
 
+/** 問題集の項目の形・生成の手順・読むモデル・分類のどれかを変えたら上げ、前の版で作った候補を使わない。 */
+const candidateRecordVersion = 1;
+
 type CandidateRecord = {
+  version: number;
   index: number;
   size: number;
   islandSizeLimit: number;
@@ -122,7 +127,12 @@ function evaluateCandidate(index: number): CandidateRecord {
     createProblemSeededRandom(`nurikabe-candidate-${index}`),
   );
   const milliseconds = Math.round(performance.now() - startedAt);
-  const base = { index, ...conditions, milliseconds };
+  const base = {
+    version: candidateRecordVersion,
+    index,
+    ...conditions,
+    milliseconds,
+  };
   if (candidate.status === "failed") {
     return {
       ...base,
@@ -146,7 +156,7 @@ function evaluateCandidate(index: number): CandidateRecord {
           : assessment.status,
     difficulty:
       assessment.status === "classified" ? assessment.difficulty : null,
-    entry: encodeNurikabePoolEntry(candidate.problem),
+    entry: encodeNurikabePoolEntry(candidate.problem, candidate.features),
     symmetryKey: getNurikabeSymmetryKey(candidate.problem),
     repairCount: candidate.repairCount,
     polishTryCount: candidate.polishTryCount,
@@ -172,11 +182,9 @@ function listLevelsForSize(size: number): NurikabeDifficulty[] {
 
 type Selection = {
   levels: Record<NurikabeDifficulty, CandidateRecord[]>;
-  /** 採るかを決めた候補（飛ばした条件の候補を除く）。 */
   examined: CandidateRecord[];
   duplicateCount: number;
   nearCount: number;
-  /** まだ結果の無い、次に要る候補の番号。全レベルが埋まったら空。 */
   pendingIndices: number[];
 };
 
@@ -184,14 +192,11 @@ function createEmptyLevels(): Record<NurikabeDifficulty, CandidateRecord[]> {
   return { "1": [], "2": [], "3": [], "4": [], "5": [] };
 }
 
-/**
- * 候補番号の順に、貯めた結果を採るかを決め直す。並列で先に作った候補があっても、採る問題は候補番号の順だけで決まる。
- * 結果の無い候補に当たったら、そこから先で要る候補の番号を `wanted` 個まで返す。
- */
+/** 並列で先に作った候補があっても、採る問題が候補番号の順だけで決まるよう、貯めた結果を採るかを毎回始めから決め直す。 */
 function selectCandidates(
   cache: ReadonlyMap<number, CandidateRecord>,
   perLevel: number,
-  wanted: number,
+  pendingIndexLimit: number,
 ): Selection {
   const levels = createEmptyLevels();
   const examined: CandidateRecord[] = [];
@@ -214,7 +219,7 @@ function selectCandidates(
     const record = cache.get(index);
     if (record === undefined || pendingIndices.length > 0) {
       if (record === undefined) pendingIndices.push(index);
-      if (pendingIndices.length >= wanted) break;
+      if (pendingIndices.length >= pendingIndexLimit) break;
       continue;
     }
     examined.push(record);
@@ -248,7 +253,9 @@ function readCache(cachePath: string): Map<number, CandidateRecord> {
   for (const line of readFileSync(cachePath, "utf8").split("\n")) {
     if (line.length === 0) continue;
     const record = JSON.parse(line) as CandidateRecord;
-    cache.set(record.index, record);
+    if (record.version === candidateRecordVersion) {
+      cache.set(record.index, record);
+    }
   }
   return cache;
 }
@@ -368,8 +375,8 @@ function describeSupply(selection: Selection, perLevel: number): string[] {
 }
 
 async function runGenerate(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobs = Math.max(1, readPositiveInteger("jobs", defaultJobs));
+  const perLevel = readInteger("per-level", 1, defaultPerLevel);
+  const jobs = readInteger("jobs", 1, defaultJobs);
   const cachePath =
     readOption("cache") ??
     path.join(tmpdir(), "nurikabe-problem-pool", "candidates.jsonl");
@@ -377,17 +384,16 @@ async function runGenerate(): Promise<void> {
   const cache = readCache(cachePath);
   const startedAt = performance.now();
   const inFlight = new Set<number>();
-  // 候補番号の順に要る候補を、空いたワーカーから順に渡す。採るかは候補番号の順だけで決まるので、終わる順に依らない。
   async function runWorkerLoop(): Promise<void> {
     for (;;) {
       const { pendingIndices, levels } = selectCandidates(
         cache,
         perLevel,
-        inFlight.size + workerChunkSize,
+        inFlight.size + candidateCountPerWorkerChunk,
       );
       const chunk = pendingIndices
         .filter((index) => !inFlight.has(index))
-        .slice(0, workerChunkSize);
+        .slice(0, candidateCountPerWorkerChunk);
       if (chunk.length === 0) {
         if (pendingIndices.length === 0) return;
         await Bun.sleep(200);
@@ -467,10 +473,15 @@ function verifyProblem(
     analysis.features.longTrialChainMaximum > NURIKABE_LONG_TRIAL_ROUNDS
   ) {
     failure = `長い仮置きで決めたマスに、矛盾まで ${NURIKABE_LONG_TRIAL_ROUNDS} 段を超えるものがある (${analysis.features.longTrialChainMaximum})`;
+  } else if (
+    workload.roundCount !== analysis.features.roundCount ||
+    workload.hardRoundCount !== analysis.features.hardRoundCount
+  ) {
+    failure = `項目の読みの量が解き直した値と違う (項目 ${workload.roundCount}/${workload.hardRoundCount}、解き直し ${analysis.features.roundCount}/${analysis.features.hardRoundCount})`;
   }
   let naive: VerifiedProblem["naive"] = null;
   if (index < naivePerLevel) {
-    const runs = Array.from({ length: naiveRunCount }, (_, run) =>
+    const runs = Array.from({ length: naiveRunCountPerProblem }, (_, run) =>
       playNurikabeByTrial(
         problem,
         createProblemSeededRandom(`nurikabe-naive-${entry[2]}-${run}`),
@@ -480,7 +491,8 @@ function verifyProblem(
       .map(({ undoCount }) => undoCount)
       .sort((left, right) => left - right);
     naive = {
-      solvedShare: runs.filter(({ solved }) => solved).length / naiveRunCount,
+      solvedShare:
+        runs.filter(({ solved }) => solved).length / naiveRunCountPerProblem,
       undoMedian: quantile(undoCounts, 0.5),
     };
   }
@@ -688,8 +700,8 @@ function measureSelection(): string {
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = Math.max(1, readPositiveInteger("jobs", defaultJobs));
-  const naivePerLevel = readPositiveInteger("naive", defaultNaivePerLevel);
+  const jobs = readInteger("jobs", 1, defaultJobs);
+  const naivePerLevel = readInteger("naive", 0, defaultNaivePerLevel);
   const startedAt = performance.now();
   const outputs = await Promise.all(
     Array.from({ length: jobs }, async (_, jobIndex) => {
@@ -718,7 +730,6 @@ async function runVerify(): Promise<void> {
     .map((line) => JSON.parse(line) as VerifiedProblem);
   const failures = results.filter(({ failure }) => failure !== null);
 
-  // 回転・反転の重複と各レベルの件数は、問題集の全問の組から数え直す。
   const symmetryKeys = new Set<string>();
   let duplicateCount = 0;
   const levelCounts: string[] = [];
@@ -742,7 +753,7 @@ async function runVerify(): Promise<void> {
       ]);
     }
   }
-  // 近い問題は、同じ大きさの全問の組を、回転・反転した8通りと1組ずつ比べて数え直す。
+  // 生成で使う索引の誤りも見つかるよう、索引を使わず全問の組を比べる。
   let nearPairCount = 0;
   for (const problems of problemsBySize.values()) {
     const variants = problems.map(listNurikabeSymmetricClues);

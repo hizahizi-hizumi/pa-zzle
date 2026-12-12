@@ -16,16 +16,11 @@ import {
   undoNurikabeSession,
 } from "@/games/nurikabe/session/session";
 
-/**
- * 答え:
- * 2 + #
- * # # #
- * 1 # 1
- */
+// 答えは「2 + #」「# # #」「1 # 1」の3行。
 const problem = parseNurikabeClueRows(["2..", "...", "1.1"]);
 const answerSeaCells = [2, 3, 4, 5, 7];
 
-/** 続けて押したとみなす間合いの内と外で、次に押すまでの長さ。 */
+// 続けて押したとみなす間合いの内と外で、次に押すまでの長さ。
 const quickly = NURIKABE_CONSECUTIVE_PRESS_MS;
 const slowly = NURIKABE_CONSECUTIVE_PRESS_MS + 1;
 
@@ -112,7 +107,7 @@ describe("startNurikabeSessionStroke", () => {
     },
   );
 
-  test("マウスの右クリックでは、逆の順に巡らせること", () => {
+  test("逆の向きに押すと、逆の順に巡らせること", () => {
     const session = endNurikabeSessionStroke(
       startNurikabeSessionStroke(initial, 1, "backward", 1_000),
     );
@@ -161,8 +156,37 @@ describe("undoNurikabeSession", () => {
 
     test("取り消して消えた海を、海を消したマスとして数えること", () => {
       const session = undoNurikabeSession(dragged);
+      const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
 
-      expect(getNurikabeSessionSeaErasureCount(session)).toBe(3);
+      expect(seaErasureCount).toBe(3);
+    });
+  });
+
+  describe("海をなぞって印にした後の場合", () => {
+    const painted = drag(initial, [3, 4, 5], 0);
+    const erased = drag(painted, [3, 4], 100);
+
+    test("なぞりで消した海を数え直し、なぞる前の数に戻すこと", () => {
+      const session = undoNurikabeSession(erased);
+      const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
+
+      expect(readCells(session)).toBe(readCells(painted));
+      expect(seaErasureCount).toBe(0);
+    });
+  });
+
+  describe("空白から印へ続けて押した後の場合", () => {
+    const marked = tapAll(initial, [
+      [1, 0],
+      [1, quickly],
+    ]);
+
+    test("印にした押しを取り消して海に戻しても、海を消したマスと数えないこと", () => {
+      const session = undoNurikabeSession(marked);
+      const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
+
+      expect(readCells(session)).toBe("N#....N.N");
+      expect(seaErasureCount).toBe(0);
     });
   });
 
@@ -179,48 +203,48 @@ describe("getNurikabeSessionSeaErasureCount", () => {
   const cases = [
     [
       "空白から印へ間合いの内に続けて押した",
+      0,
       tapAll(initial, [
         [1, 0],
         [1, quickly],
       ]),
-      0,
     ],
     [
       "空白から印へ間合いの内に続けて押して、空白へ戻した",
+      0,
       tapAll(initial, [
         [1, 0],
         [1, quickly],
         [1, quickly * 2],
       ]),
-      0,
     ],
     [
       "空白を海にして、間合いを過ぎてから印にした",
+      1,
       tapAll(initial, [
         [1, 0],
         [1, slowly],
       ]),
-      1,
     ],
     [
       "海にしてほかのマスを押した後に、戻って印にした",
+      1,
       tapAll(initial, [
         [1, 0],
         [2, 100],
         [1, 200],
       ]),
-      1,
     ],
     [
       "なぞって海にしたマスから、海をなぞって印にした",
-      drag(drag(initial, [3, 4, 5], 0), [3, 4], 100),
       2,
+      drag(drag(initial, [3, 4, 5], 0), [3, 4], 100),
     ],
   ] as const;
 
   test.each(cases)(
     "%s盤面で、海を消したマスを %i と数えること",
-    (_, session, expected) => {
+    (_, expected, session) => {
       const count = getNurikabeSessionSeaErasureCount(session);
 
       expect(count).toBe(expected);
@@ -242,21 +266,30 @@ describe("restartNurikabeSession", () => {
 
   test("戻して消えた海を、海を消したマスとして数えること", () => {
     const session = restartNurikabeSession(painted);
+    const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
 
-    expect(getNurikabeSessionSeaErasureCount(session)).toBe(3);
+    expect(seaErasureCount).toBe(3);
   });
 
   test("戻した後は待ったで戻せないこと", () => {
     const session = restartNurikabeSession(painted);
+    const undoable = canUndoNurikabeSession(session);
 
-    expect(canUndoNurikabeSession(session)).toBe(false);
+    expect(undoable).toBe(false);
   });
 
   test("初期状態の盤面では戻さず、同じ session を返すこと", () => {
     const session = restartNurikabeSession(initial);
 
     expect(session).toBe(initial);
-    expect(canRestartNurikabeSession(initial)).toBe(false);
+  });
+});
+
+describe("canRestartNurikabeSession", () => {
+  test("初期状態の盤面では戻せないこと", () => {
+    const restartable = canRestartNurikabeSession(initial);
+
+    expect(restartable).toBe(false);
   });
 });
 

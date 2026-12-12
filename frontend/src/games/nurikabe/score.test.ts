@@ -1,27 +1,47 @@
 import type { NurikabeSolveWorkload } from "@/games/nurikabe/problem/problem";
 import {
+  _private,
   calculateNurikabePlayScore,
-  calculateNurikabeSpeedFullScoreMs,
   calculateNurikabeTimeDeltaMs,
 } from "@/games/nurikabe/score";
 
-/** L1 の代表の問題（7×7、数字の合計15）の作業の量。 */
-const workload: NurikabeSolveWorkload = { seaCellCount: 34 };
-const fullScoreMs = 117_000;
+const { calculateNurikabeSpeedFullScoreMs } = _private;
+
+// レベル 1 とレベル 5 の問題集の中ほどの作業の量。
+const lightWorkload: NurikabeSolveWorkload = {
+  seaCellCount: 31,
+  roundCount: 12,
+  hardRoundCount: 0,
+};
+const lightFullScoreMs = 101_000;
+
+const heavyWorkload: NurikabeSolveWorkload = {
+  seaCellCount: 63,
+  roundCount: 30,
+  hardRoundCount: 7,
+};
 
 describe("calculateNurikabeSpeedFullScoreMs", () => {
-  test("盤面把握15秒に、塗る海のマス1つ3秒を足すこと", () => {
-    const speedFullScoreMs = calculateNurikabeSpeedFullScoreMs(workload);
+  const cases = [
+    ["盤を広く読む局面の無い", lightWorkload, lightFullScoreMs],
+    ["盤を広く読む局面のある", heavyWorkload, 243_000],
+  ] as const;
 
-    expect(speedFullScoreMs).toBe(fullScoreMs);
-  });
+  test.each(cases)(
+    "%s問題で、盤面把握15秒に、塗る海1マス2秒・局面1つ2秒・盤を広く読む局面1つ6秒を足すこと",
+    (_, workload, expected) => {
+      const speedFullScoreMs = calculateNurikabeSpeedFullScoreMs(workload);
+
+      expect(speedFullScoreMs).toBe(expected);
+    },
+  );
 });
 
 describe("calculateNurikabeTimeDeltaMs", () => {
   test("基準時間より速いクリアを負の差にすること", () => {
     const delta = calculateNurikabeTimeDeltaMs({
-      elapsedMs: fullScoreMs - 10_000,
-      workload,
+      elapsedMs: lightFullScoreMs - 10_000,
+      workload: lightWorkload,
     });
 
     expect(delta).toBe(-10_000);
@@ -31,9 +51,9 @@ describe("calculateNurikabeTimeDeltaMs", () => {
 describe("calculateNurikabePlayScore", () => {
   test("海を消さずに基準時間内に解いたプレイを満点にすること", () => {
     const score = calculateNurikabePlayScore({
-      elapsedMs: fullScoreMs,
+      elapsedMs: lightFullScoreMs,
       seaErasureCount: 0,
-      workload,
+      workload: lightWorkload,
     });
 
     expect(score).toEqual({
@@ -42,33 +62,52 @@ describe("calculateNurikabePlayScore", () => {
     });
   });
 
-  test("海を消したマス1つごとに正確さを5点下げること", () => {
-    const score = calculateNurikabePlayScore({
-      elapsedMs: fullScoreMs,
-      seaErasureCount: 3,
-      workload,
-    });
+  const accuracyCases = [
+    [3, 45],
+    [20, 0],
+  ] as const;
 
-    expect(score.breakdown.accuracy).toBe(45);
-  });
+  test.each(accuracyCases)(
+    "海を %i マス消したプレイの正確さを、1マスにつき5点、0点を下限に減点して %i 点にすること",
+    (seaErasureCount, expected) => {
+      const score = calculateNurikabePlayScore({
+        elapsedMs: lightFullScoreMs,
+        seaErasureCount,
+        workload: lightWorkload,
+      });
 
-  test("正確さを0点より下げないこと", () => {
-    const score = calculateNurikabePlayScore({
-      elapsedMs: fullScoreMs,
-      seaErasureCount: 20,
-      workload,
-    });
-
-    expect(score.breakdown.accuracy).toBe(0);
-  });
+      expect(score.breakdown.accuracy).toBe(expected);
+    },
+  );
 
   test("基準時間の2倍かかったプレイの速さを0点にすること", () => {
     const score = calculateNurikabePlayScore({
-      elapsedMs: fullScoreMs * 2,
+      elapsedMs: lightFullScoreMs * 2,
       seaErasureCount: 0,
-      workload,
+      workload: lightWorkload,
     });
 
     expect(score.breakdown.speed).toBe(0);
+  });
+
+  describe("同じ問題を、遅く読み切ったプレイと速く試し塗りを重ねたプレイの場合", () => {
+    const fullScoreMs = calculateNurikabeSpeedFullScoreMs(heavyWorkload);
+    const slowReading = {
+      elapsedMs: fullScoreMs * 1.5,
+      seaErasureCount: 0,
+      workload: heavyWorkload,
+    };
+    const fastTrying = {
+      elapsedMs: fullScoreMs * 0.8,
+      seaErasureCount: 8,
+      workload: heavyWorkload,
+    };
+
+    test("読み切ったプレイの方を高くすること", () => {
+      const slowReadingScore = calculateNurikabePlayScore(slowReading);
+      const fastTryingScore = calculateNurikabePlayScore(fastTrying);
+
+      expect(slowReadingScore.total).toBeGreaterThan(fastTryingScore.total);
+    });
   });
 });

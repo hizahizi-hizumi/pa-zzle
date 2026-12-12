@@ -9,16 +9,15 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isNonEmptyString,
+  isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 問題は盤の大きさと数字だけ。答えはどの問題も1つなので持たず、クリアは決まりで判定する。 */
+/** 答えはどの問題も1つで、クリアは決まりで判定するので、答えを持たない。 */
 export type NurikabeProblem = NurikabeClueGrid;
 
-/**
- * 問題集を作った生成器（読むモデルと分類を含む）の版。作り直した問題集の問題を、前の版の記録と別の問題として扱うために上げる。
- */
+/** identity の形か盤の文字列の書き方を変え、同じ identity から別の問題ができるようになったら上げる。盤の文字列だけで問題が決まるので、生成や分類を変えても同じ盤は同じ問題になる。 */
 export const NURIKABE_GENERATOR_VERSION = "2";
 
 export type NurikabeGenerationConditions = {
@@ -26,17 +25,22 @@ export type NurikabeGenerationConditions = {
   height: number;
 };
 
-/** `seed` は問題そのもの（盤の行を上からつないだ文字列。`.` は数字の無いマス、数字は36進1文字）。 */
 export type NurikabeProblemIdentity = {
   generatorVersion: typeof NURIKABE_GENERATOR_VERSION;
   seed: ProblemSeed;
   conditions: NurikabeGenerationConditions;
 };
 
-/** 問題を解き切るのに要る作業の量。`seaCellCount` は答えで海になるマスの数。 */
 export type NurikabeSolveWorkload = {
   seaCellCount: number;
+  roundCount: number;
+  hardRoundCount: number;
 };
+
+export type NurikabeReadingWorkload = Pick<
+  NurikabeSolveWorkload,
+  "roundCount" | "hardRoundCount"
+>;
 
 export type NurikabeRecordedProblemIdentity = RecordedProblemIdentity;
 
@@ -59,14 +63,18 @@ export function assertNurikabeProblem(problem: NurikabeProblem): void {
   }
 }
 
-/** 島のマスの数は数字の合計なので、海のマスの数は答えを解かずに求まる。 */
 export function getNurikabeSolveWorkload(
   problem: NurikabeProblem,
+  reading: NurikabeReadingWorkload,
 ): NurikabeSolveWorkload {
-  return { seaCellCount: problem.width * problem.height - sumClues(problem) };
+  return {
+    // 島のマスの数は数字の合計なので、答えを解かずに求まる。
+    seaCellCount: problem.width * problem.height - sumClues(problem),
+    roundCount: reading.roundCount,
+    hardRoundCount: reading.hardRoundCount,
+  };
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentNurikabeProblemIdentity(
   value: unknown,
 ): value is NurikabeProblemIdentity {
@@ -83,7 +91,6 @@ export function isCurrentNurikabeProblemIdentity(
   );
 }
 
-/** 記録から読み戻した値が、問題の識別情報として読めるかを確かめる。 */
 export function isNurikabeRecordedProblemIdentity(
   value: unknown,
 ): value is NurikabeRecordedProblemIdentity {
@@ -96,5 +103,11 @@ export function isNurikabeRecordedProblemIdentity(
 export function isNurikabeSolveWorkload(
   value: unknown,
 ): value is NurikabeSolveWorkload {
-  return isRecordObject(value) && isPositiveInteger(value.seaCellCount);
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.seaCellCount) &&
+    isPositiveInteger(value.roundCount) &&
+    isNonNegativeInteger(value.hardRoundCount) &&
+    value.hardRoundCount <= value.roundCount
+  );
 }
