@@ -56,6 +56,8 @@ type TakuzuTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときだけ渡す。渡さなければプレイ中に開いたとみなす。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: TakuzuTutorialProgress;
   onClose: () => void;
 };
 
@@ -154,10 +156,11 @@ function listViolatingCellIndices(
 export function TakuzuTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: TakuzuTutorialProps) {
-  const [progress, setProgress] = useState<TakuzuTutorialProgress>(() =>
-    startTutorial(takuzuTutorial),
+  const [progress, setProgress] = useState<TakuzuTutorialProgress>(
+    () => initialProgress ?? startTutorial(takuzuTutorial),
   );
   const [idleProgress, setIdleProgress] =
     useState<TakuzuTutorialProgress | null>(null);
