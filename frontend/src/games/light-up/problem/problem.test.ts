@@ -56,8 +56,14 @@ describe("createLightUpSolveWorkload", () => {
 describe("isCurrentLightUpProblemIdentity", () => {
   const identity = {
     generatorVersion: LIGHT_UP_GENERATOR_VERSION,
-    seed: "human:16",
-    conditions: { size: 6 },
+    seed: "1000023",
+    conditions: {
+      size: 6,
+      blackDensity: 0.2,
+      pointSymmetric: true,
+      clueRemovalCheck: "uniqueness",
+      clueKeepRatio: 0.6,
+    },
   };
 
   const cases = [
@@ -65,8 +71,24 @@ describe("isCurrentLightUpProblemIdentity", () => {
     ["版の違う identity", { ...identity, generatorVersion: "0" }, false],
     ["seed の無い identity", { ...identity, seed: "" }, false],
     [
-      "盤面の大きさが範囲の外の identity",
-      { ...identity, conditions: { size: 11 } },
+      "問題集に無い盤面の大きさの identity",
+      { ...identity, conditions: { ...identity.conditions, size: 11 } },
+      false,
+    ],
+    [
+      "決めていない黒いマスの密度の identity",
+      {
+        ...identity,
+        conditions: { ...identity.conditions, blackDensity: 0.5 },
+      },
+      false,
+    ],
+    [
+      "数字の外し方の無い identity",
+      {
+        ...identity,
+        conditions: { ...identity.conditions, clueRemovalCheck: undefined },
+      },
       false,
     ],
   ] as const;

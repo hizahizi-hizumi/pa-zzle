@@ -16,10 +16,10 @@ const difficulty = "1";
 const initialSeed = "use-light-up-play";
 const initial = selectLightUpProblemForDifficulty(difficulty, initialSeed);
 
-/** L1 の固定問題の答えの電球。 */
-const solvingCells = [1, 3, 6, 14, 21, 26, 28, 30, 35] as const;
-const unlitWhiteCell = 4;
-const blackCell = 2;
+/** seed で選ばれる L1 の問題（7×7）の答えの電球。 */
+const solvingCells = [2, 6, 7, 12, 16, 18, 24, 30, 35, 41, 43, 46] as const;
+const unlitWhiteCell = 1;
+const blackCell = 4;
 
 function pressAll(result: HookResult, cellIndices: readonly number[]): void {
   for (const cellIndex of cellIndices) {
@@ -44,7 +44,7 @@ describe("useLightUpPlay", () => {
     const { size, cells, progress, problemIdentity, operation } =
       result.current;
 
-    expect(size).toBe(6);
+    expect(size).toBe(7);
     expect(cells.every(({ placement }) => placement === null)).toBe(true);
     expect(progress).toBe("playing");
     expect(problemIdentity).toEqual(initial.identity);

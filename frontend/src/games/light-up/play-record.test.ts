@@ -14,8 +14,14 @@ import {
 
 const problemIdentity: LightUpProblemIdentity = {
   generatorVersion: LIGHT_UP_GENERATOR_VERSION,
-  seed: "human:16",
-  conditions: { size: 6 },
+  seed: "1000023",
+  conditions: {
+    size: 6,
+    blackDensity: 0.2,
+    pointSymmetric: true,
+    clueRemovalCheck: "uniqueness",
+    clueKeepRatio: 0.6,
+  },
 };
 
 // 基準時間は 10 + 28×3 = 94秒。

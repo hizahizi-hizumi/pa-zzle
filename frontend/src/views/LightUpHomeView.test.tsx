@@ -96,9 +96,15 @@ describe("LightUpHomeView", () => {
     fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        `/puzzles/light-up/play/${lightUpCatalogEntry.listPoolProblemIds("5")[0]}`,
+      expect(router.state.location.pathname).toMatch(
+        /^\/puzzles\/light-up\/play\//,
       ),
     );
+    const problemId = router.state.location.pathname.replace(
+      "/puzzles/light-up/play/",
+      "",
+    );
+
+    expect(lightUpCatalogEntry.listPoolProblemIds("5")).toContain(problemId);
   });
 });

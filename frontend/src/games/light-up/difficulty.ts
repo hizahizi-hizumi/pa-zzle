@@ -7,6 +7,14 @@ import {
   type NumericRange,
 } from "@/games/difficulty";
 import type { LightUpDifficultyAnalysis } from "@/games/light-up/problem/difficulty-analysis";
+import {
+  type LightUpClueRemovalCheck,
+  type LightUpGenerationConditions,
+  lightUpBlackDensities,
+  lightUpBoardSizes,
+  lightUpClueKeepRatios,
+  lightUpClueRemovalChecks,
+} from "@/games/light-up/problem/problem";
 
 export type LightUpDifficulty = DifficultyLevel;
 
@@ -170,4 +178,54 @@ export function assessLightUpDifficulty(
         : { status: "out-of-range", reason: "unlisted-combination", features };
     }
   }
+}
+
+type ClueRemoval = Pick<
+  LightUpGenerationConditions,
+  "clueRemovalCheck" | "clueKeepRatio"
+>;
+
+function listClueRemovals(
+  checks: readonly LightUpClueRemovalCheck[],
+  keepRatios: readonly LightUpGenerationConditions["clueKeepRatio"][],
+): ClueRemoval[] {
+  return checks.flatMap((clueRemovalCheck) =>
+    keepRatios.map((clueKeepRatio) => ({ clueRemovalCheck, clueKeepRatio })),
+  );
+}
+
+/**
+ * レベルごとの数字の外し方。L4・L5 は、1手先までで解けるときだけ外す外し方（2手先が要る盤面を作らない）と、
+ * 数字を残す目安 0.6（数字の無い割合が 0.4 + 1/黒いマスの数 未満になり、L4・L5 の帯にほとんど入らない）を除く。
+ */
+const clueRemovalsByLevel = {
+  "1": listClueRemovals(lightUpClueRemovalChecks, lightUpClueKeepRatios),
+  "2": listClueRemovals(lightUpClueRemovalChecks, lightUpClueKeepRatios),
+  "3": listClueRemovals(lightUpClueRemovalChecks, lightUpClueKeepRatios),
+  "4": listClueRemovals(["reading", "uniqueness"], [0, 0.3]),
+  "5": listClueRemovals(["reading", "uniqueness"], [0, 0.3]),
+} as const satisfies Record<LightUpDifficulty, readonly ClueRemoval[]>;
+
+/**
+ * そのレベルの問題集を作るときに巡回する生成条件。盤面はそのレベルが許す一辺だけにする。
+ * 生成条件は候補が現れる領域を決めるだけで、採るかどうかは分析と分類で決める。
+ */
+export function listLightUpGenerationConditions(
+  difficulty: LightUpDifficulty,
+): LightUpGenerationConditions[] {
+  const { boardSize } = lightUpLevelCombinations[difficulty];
+  return lightUpBoardSizes
+    .filter((size) => isInNumericRange(size, boardSize))
+    .flatMap((size) =>
+      lightUpBlackDensities.flatMap((blackDensity) =>
+        [true, false].flatMap((pointSymmetric) =>
+          clueRemovalsByLevel[difficulty].map((removal) => ({
+            size,
+            blackDensity,
+            pointSymmetric,
+            ...removal,
+          })),
+        ),
+      ),
+    );
 }
