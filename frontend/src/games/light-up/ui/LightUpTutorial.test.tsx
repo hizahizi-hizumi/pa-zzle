@@ -210,6 +210,44 @@ describe("LightUpTutorial", () => {
         within(getScreen()).queryByText("照らし合う電球があります"),
       ).not.toBeNull();
       expect(queryMessage(steps[3]?.offStepMessage ?? undefined)).toBeNull();
+      expect(
+        getScreen().querySelector('[data-tutorial-cue="recall"]'),
+      ).not.toBeNull();
+    });
+
+    test("照らし合う電球を残したまま手順の床に置き、照らし合いを直して手順を終えると、結果を見せる間は終えた手順の一言を見せること", () => {
+      pressStart();
+      finishSteps(1);
+      advanceTime(nextStepCueDelayMs);
+      tapCell(2, 5);
+      tapCell(1, 5);
+      tapCell(2, 5);
+
+      const fixed = getCell(2, 5).getAttribute("aria-label");
+
+      expect(fixed).toContain("置かない印");
+      expect(queryMessage(steps[1]?.message)).not.toBeNull();
+      expect(
+        within(getScreen()).queryByText("照らし合う電球があります"),
+      ).toBeNull();
+    });
+
+    test("最後の手順を終えた手の結果を見せる間は、ヒントを出さずに終えた手順の一言を保つこと", () => {
+      pressStart();
+      finishSteps(4);
+      const lingering = within(getScreen()).queryByRole("button", {
+        name: "ヒント",
+      });
+      const message = queryMessage(steps[3]?.message);
+      advanceTime(nextStepCueDelayMs);
+
+      const after = within(getScreen()).queryByRole("button", {
+        name: "ヒント",
+      });
+
+      expect(lingering).toBeNull();
+      expect(message).not.toBeNull();
+      expect(after).not.toBeNull();
     });
 
     test("置く所を探させる手順は、手が止まるまで印を付けず、止まったら押す所に指を添えること", () => {
@@ -256,6 +294,52 @@ describe("LightUpTutorial", () => {
       for (const { label } of rules) {
         expect(within(getScreen()).queryByText(label)).not.toBeNull();
       }
+    });
+  });
+
+  describe("置いた電球の動き", () => {
+    let animate: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      animate = vi.fn(() => ({ finished: Promise.resolve(), cancel: vi.fn() }));
+      Element.prototype.animate = animate as unknown as Element["animate"];
+      renderTutorial({ difficulty: "1", onStart: vi.fn() });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    function countBulbAnimations(): number {
+      return animate.mock.contexts.filter(
+        (element) =>
+          element instanceof Element && element.hasAttribute("data-bulb"),
+      ).length;
+    }
+
+    test("置いた電球は一度だけふくらませ、手順の切り替わりや受け付けなかった手で描き直しても流し直さないこと", () => {
+      pressStart();
+      tapCell(2, 2);
+      const placed = countBulbAnimations();
+      advanceTime(nextStepCueDelayMs);
+      tapCell(5, 5);
+
+      const redrawn = countBulbAnimations();
+
+      expect(placed).toBe(1);
+      expect(redrawn).toBe(1);
+    });
+
+    test("置く所を探させる手順で手が止まり指を出しても、置いた電球をふくらませ直さないこと", () => {
+      pressStart();
+      finishSteps(3);
+      advanceTime(nextStepCueDelayMs);
+      const placed = countBulbAnimations();
+      advanceTime(idlePointerDelayMs);
+
+      const idle = countBulbAnimations();
+
+      expect(idle).toBe(placed);
     });
   });
 

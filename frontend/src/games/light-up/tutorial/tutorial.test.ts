@@ -431,4 +431,24 @@ describe("findLightUpTutorialHint", () => {
     expect(hint?.cellIndex).toBe(cellAt(5, 1));
     expect(hint?.reasonCellIndices).toEqual([cellAt(4, 3)]);
   });
+
+  test("置かない印の付いた床を示すときは、電球になるまで押す回数を言うこと", () => {
+    const marked = press(
+      press(finishSteps(steps.length), cellAt(4, 2)),
+      cellAt(4, 2),
+    );
+
+    const hint = findLightUpTutorialHint(
+      getTutorialSituation(lightUpTutorial, marked),
+      marked.boardState,
+    );
+    const once = press(marked, cellAt(4, 2));
+    const twice = press(once, cellAt(4, 2));
+
+    expect(marked.boardState.placements[cellAt(4, 2)]).toBe("mark");
+    expect(hint?.cellIndex).toBe(cellAt(4, 2));
+    expect(hint?.message.detail).toBe("この床を2回押すと電球に変わります");
+    expect(once.boardState.placements[cellAt(4, 2)]).toBeNull();
+    expect(twice.boardState.placements[cellAt(4, 2)]).toBe("bulb");
+  });
 });

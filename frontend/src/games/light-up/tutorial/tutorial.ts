@@ -8,6 +8,7 @@ import {
 import {
   countLightUpClueBulbs,
   findLightUpRuleViolations,
+  hasLightUpRuleViolation,
   isLightUpSolved,
   type LightUpRuleViolations,
   listLightUpLitCells,
@@ -116,7 +117,7 @@ const steps: readonly LightUpTutorialStep[] = [
   {
     message: {
       headline: "電球どうしが照らし合わないように置きます",
-      detail: "印の2つの床から選んで\n右上の暗い床を照らします",
+      detail: "この2つの床のどちらかに置いて\n右上の暗い床を照らします",
     },
     introducedRuleId: "conflict",
     markedCellIndices: [cellAt(1, 5), cellAt(2, 5)],
@@ -134,7 +135,7 @@ const steps: readonly LightUpTutorialStep[] = [
   {
     message: {
       headline: "数字の柱には上下左右の隣に置く\n電球の数が書かれています",
-      detail: "右の2の柱の隣にある印の床から\n2つ選んで電球を置きます",
+      detail: "右端の2の柱の隣にあるこの3つの床から\n2つ選んで電球を置きます",
     },
     introducedRuleId: "clue",
     markedCellIndices: [cellAt(2, 5), cellAt(3, 4), cellAt(4, 5)],
@@ -188,13 +189,6 @@ function findVisibleViolations(
       ? violations.overfilledClueIndices
       : noViolations.overfilledClueIndices,
   };
-}
-
-function hasViolation(violations: LightUpRuleViolations): boolean {
-  return (
-    violations.conflictingBulbIndices.length > 0 ||
-    violations.overfilledClueIndices.length > 0
-  );
 }
 
 /**
@@ -300,7 +294,7 @@ function performLightUpTutorialAction(
   if (isLightUpSolved(board, placements)) {
     return { state: next, outcome: "solved" };
   }
-  if (hasViolation(visibleViolations)) {
+  if (hasLightUpRuleViolation(visibleViolations)) {
     return { state: next, outcome: "violated" };
   }
   if (step !== null && isStepDone(step, placements)) {
@@ -697,13 +691,18 @@ export function findLightUpTutorialHint(
     return null;
   }
   const { reading } = deduction;
+  const message = readingMessages[reading.kind];
   return {
     cellIndex: deduction.cellIndex,
     reasonCellIndices: listReadingReasonCellIndices(
       deduction.cellIndex,
       reading,
     ),
-    message: readingMessages[reading.kind],
+    // 置かない印の床は、1回押すと空白に戻るだけなので、電球になるまでの押し方を言う。
+    message:
+      placements[deduction.cellIndex] === "mark"
+        ? { ...message, detail: "この床を2回押すと電球に変わります" }
+        : message,
   };
 }
 
@@ -749,8 +748,7 @@ export const lightUpTutorial: Tutorial<
   completion: {
     home: {
       headline: "完成です",
-      detail:
-        "レベル1では6×6か7×7の盤面を解きます\n外した電球が少ないほど高評価です",
+      detail: "本番はもっと大きな盤面です\n外した電球が少ないほど高評価です",
     },
     play: {
       headline: "完成です",
