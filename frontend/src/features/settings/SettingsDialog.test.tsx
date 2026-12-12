@@ -17,10 +17,23 @@ import {
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
+import { RandomProblemSettingsPanel } from "@/features/settings/SettingsDialog/RandomProblemSettingsPanel";
 import { backgroundMusicVolumeSetting } from "@/lib/audio/background-music-setting";
 import { playSound } from "@/lib/audio/sound-effects";
 import { soundEffectsVolumeSetting } from "@/lib/audio/sound-effects-setting";
 import { DEFAULT_VOLUME } from "@/lib/audio/stored-volume-setting";
+
+// ランダム出題の設定は本物を描いたまま、受け取った props を見る。
+vi.mock(
+  "@/features/settings/SettingsDialog/RandomProblemSettingsPanel",
+  async (importOriginal) => {
+    const { RandomProblemSettingsPanel } =
+      await importOriginal<
+        typeof import("@/features/settings/SettingsDialog/RandomProblemSettingsPanel")
+      >();
+    return { RandomProblemSettingsPanel: vi.fn(RandomProblemSettingsPanel) };
+  },
+);
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
@@ -183,6 +196,25 @@ describe("ランダム出題の設定", () => {
     expect(scope.value).toBe("global");
     expect(screen.getByText("全パズル")).toBeTruthy();
     expect(screen.getByText("クリア済み")).toBeTruthy();
+  });
+
+  describe("ゲームを指定して開いた場合", () => {
+    beforeEach(() => {
+      render(
+        <GameCatalogProvider games={[{ id: "nanpure", name: "ナンプレ" }]}>
+          <SettingsDialog open onOpenChange={vi.fn()} initialGameId="nanpure" />
+        </GameCatalogProvider>,
+      );
+    });
+
+    test("ランダム出題を開くと、ランダム出題の設定にゲームの ID を適用先の初めの値として渡すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: /ランダム出題/ }));
+
+      const [props] =
+        vi.mocked(RandomProblemSettingsPanel).mock.calls.at(-1) ?? [];
+
+      expect(props?.initialGameId).toBe("nanpure");
+    });
   });
 });
 
