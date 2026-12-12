@@ -18,11 +18,19 @@ import {
   type LightUpDifficultyAnalysis,
 } from "@/games/light-up/problem/difficulty-analysis";
 import {
+  type LightUpChainApplication,
+  summarizeLightUpLookaheads,
+  traceLightUpHumanSolve,
+} from "@/games/light-up/problem/generation/human-solver";
+import {
   type LightUpPlacementPolicy,
   playLightUpByGuessing,
   playLightUpByPlacing,
 } from "@/games/light-up/problem/generation/naive-solver";
-import { createLightUpReadingBoard } from "@/games/light-up/problem/generation/reading-board";
+import {
+  createLightUpReadingBoard,
+  type LightUpReadingBoard,
+} from "@/games/light-up/problem/generation/reading-board";
 import { generateLightUpProblem } from "@/games/light-up/problem/generator";
 import {
   LIGHT_UP_GENERATOR_VERSION,
@@ -39,6 +47,8 @@ import {
   toLightUpPoolIdentity,
 } from "@/games/light-up/problem/problem-pool";
 import { selectLightUpProblemForDifficulty } from "@/games/light-up/problem-selection";
+import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
+import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const defaultPerLevel = 500;
@@ -272,15 +282,19 @@ type LevelSelection = {
   duplicateCount: number;
 };
 
+/** 黒いマスの置き方がこのマス数以下しか違わない問題は、数字と解が違っても見た目が近いので、問題集に並べない。 */
+const closeLayoutDifference = 2;
+
 /**
- * レベル 1 から順に、候補番号の順で、そのレベルに分類され、黒いマスの置き方が問題集にまだ無い候補を採る。
- * 黒いマスの置き方が同じ問題は数字だけが違う近い問題なので、回転・反転の重複と一緒に除く。
+ * レベル 1 から順に、候補番号の順で、そのレベルに分類され、黒いマスの置き方（回転・反転でそろえる）が
+ * 問題集のどの問題とも {@link closeLayoutDifference} マスより多く違う候補を採る。
+ * 置き方が同じ問題は数字だけが違う近い問題なので、回転・反転の重複と一緒に除く。
  */
 function selectProblems(
   candidatesByLevel: ReadonlyMap<LightUpDifficulty, readonly Candidate[]>,
   perLevel: number,
 ): Map<LightUpDifficulty, LevelSelection> {
-  const takenLayouts = new Set<string>();
+  const takenBoardsBySize = new Map<number, string[]>();
   const selections = new Map<LightUpDifficulty, LevelSelection>();
   for (const { id } of difficultyLevels) {
     const candidates = candidatesByLevel.get(id) ?? [];
@@ -292,15 +306,20 @@ function selectProblems(
         break;
       }
       scannedCount += 1;
-      if (candidate.outcome !== `level-${id}` || !candidate.board) {
+      const { board } = candidate;
+      if (candidate.outcome !== `level-${id}` || !board) {
         continue;
       }
-      const layout = createCanonicalKey(candidate.board, true);
-      if (takenLayouts.has(layout)) {
+      const size = board.split("/").length;
+      const taken = takenBoardsBySize.get(size) ?? [];
+      const isClose = taken.some(
+        (other) => countLayoutDifference(board, other) <= closeLayoutDifference,
+      );
+      if (isClose) {
         duplicateCount += 1;
         continue;
       }
-      takenLayouts.add(layout);
+      takenBoardsBySize.set(size, [...taken, board]);
       chosen.push(candidate);
     }
     selections.set(id, { chosen, scannedCount, duplicateCount });
@@ -660,6 +679,202 @@ function runNaivePlays(
   }
 }
 
+/** 読むモデルの解を、盤面のマスの並びの置いたものへ直す。 */
+function toSolutionPlacements(
+  board: LightUpReadingBoard,
+  solution: Uint8Array,
+): LightUpPlacement[] {
+  const placements = new Array<LightUpPlacement>(
+    board.height * board.width,
+  ).fill(null);
+  solution.forEach((bulb, cellIndex) => {
+    if (bulb === 1) {
+      placements[
+        (board.cellRows[cellIndex] ?? 0) * board.width +
+          (board.cellColumns[cellIndex] ?? 0)
+      ] = "bulb";
+    }
+  });
+  return placements;
+}
+
+/** 照らしの読みだけで決まった（数字の読みで何も決まらなかった）基本の読みの回が続いた最長。 */
+function countLongestLightOnlyRun(
+  rounds: readonly {
+    clueBulbCount: number;
+    clueBlockedCount: number;
+    lightBulbCount: number;
+  }[],
+): number {
+  let longest = 0;
+  let current = 0;
+  for (const round of rounds) {
+    const lightOnly =
+      round.clueBulbCount === 0 &&
+      round.clueBlockedCount === 0 &&
+      round.lightBulbCount > 0;
+    current = lightOnly ? current + 1 : 0;
+    longest = Math.max(longest, current);
+  }
+  return longest;
+}
+
+/** 連鎖の先読みの当て方を変えて分類し直したレベル（数え方の変種。検査 A3）。 */
+function assessWithChainApplication(
+  encodedBoard: string,
+  chainApplication: LightUpChainApplication,
+  maximumChainDepth: number,
+): string {
+  const analysis = analyzeLightUpDifficulty(
+    decodeLightUpPoolProblem(encodedBoard),
+  );
+  if (analysis.status !== "analyzed") {
+    return analysis.status;
+  }
+  const trace = traceLightUpHumanSolve(
+    createLightUpReadingBoard(encodedBoard.split("/")),
+    maximumChainDepth,
+    chainApplication,
+  );
+  if (trace.status !== "solved") {
+    return trace.status;
+  }
+  const lookaheads = summarizeLightUpLookaheads(trace.stalls);
+  return describeOutcome({
+    ...analysis,
+    requiresTrial: lookaheads.trialStallCount > 0,
+    reading: { ...analysis.reading, ...lookaheads },
+  });
+}
+
+/** 黒いマスの置き方（数字を無視）を、回転・反転の8通りで比べた違うマスの数の最小。 */
+function countLayoutDifference(left: string, right: string): number {
+  const leftRows = left.split("/");
+  const rightRows = right.split("/");
+  const size = leftRows.length;
+  return Math.min(
+    ...listSymmetryTransforms(size).map((transform) => {
+      let difference = 0;
+      for (let row = 0; row < size; row += 1) {
+        for (let column = 0; column < size; column += 1) {
+          const [toRow, toColumn] = transform(row, column);
+          const leftBlack = leftRows[row]?.[column] !== ".";
+          const rightBlack = rightRows[toRow]?.[toColumn] !== ".";
+          difference += leftBlack === rightBlack ? 0 : 1;
+        }
+      }
+      return difference;
+    }),
+  );
+}
+
+/**
+ * 解をプレイ側の判定に通し、単調さと近い問題（検査 E3）と、連鎖の先読みを深さを混ぜて当てる変種（A3）を測る。
+ * 解が判定を通らなかった問題を返す。
+ */
+function measureSolutionsAndMonotony(): string[] {
+  const failures: string[] = [];
+  console.log("\n## 解の判定と単調さ（E3）");
+  console.log(
+    "| L | 解がプレイ側の判定を通らない | 手筋の指紋の重複（問題の数） | 照らしの読みだけで続く回の最長 | 最初の手詰まりまでに決まる割合 |",
+  );
+  console.log("|---|---|---|---|---|");
+  for (const { id } of difficultyLevels) {
+    const fingerprints = new Map<string, number>();
+    const runs: number[] = [];
+    const firstStall: number[] = [];
+    let unsolved = 0;
+    for (const entry of listLightUpPoolEntries(id)) {
+      const encodedBoard = entry[5];
+      const board = createLightUpReadingBoard(encodedBoard.split("/"));
+      const trace = traceLightUpHumanSolve(board);
+      if (trace.status !== "solved") {
+        unsolved += 1;
+        failures.push(`L${id} ${entry[0]}: 読むモデルで解けない`);
+        continue;
+      }
+      const placements = toSolutionPlacements(board, trace.solution);
+      if (
+        !isLightUpSolved(
+          decodeLightUpPoolProblem(encodedBoard).board,
+          placements,
+        )
+      ) {
+        unsolved += 1;
+        failures.push(`L${id} ${entry[0]}: 解がプレイ側の判定を通らない`);
+      }
+      const fingerprint = `${trace.stalls
+        .map(({ kind, depth, cellCount }) => `${kind}${depth}x${cellCount}`)
+        .join(",")}|${trace.basicRounds.length}`;
+      fingerprints.set(fingerprint, (fingerprints.get(fingerprint) ?? 0) + 1);
+      runs.push(countLongestLightOnlyRun(trace.basicRounds));
+      firstStall.push(trace.firstStallDecidedRatio);
+    }
+    const duplicated = [...fingerprints.values()]
+      .filter((count) => count > 1)
+      .reduce((sum, count) => sum + count, 0);
+    console.log(
+      `| ${id} | ${unsolved} | ${duplicated}（指紋 ${fingerprints.size} 種） | ${describeDistribution(runs)} | ${describeDistribution(firstStall)} |`,
+    );
+  }
+
+  console.log(
+    `\n## 黒いマスの置き方が${closeLayoutDifference}マス以下しか違わない組（E3。同じ一辺、回転・反転でそろえて比べる）`,
+  );
+  const entriesBySize = new Map<number, { level: string; board: string }[]>();
+  for (const { id } of difficultyLevels) {
+    for (const entry of listLightUpPoolEntries(id)) {
+      const size = entry[5].split("/").length;
+      entriesBySize.set(size, [
+        ...(entriesBySize.get(size) ?? []),
+        { level: id, board: entry[5] },
+      ]);
+    }
+  }
+  for (const [size, entries] of [...entriesBySize].sort(
+    ([left], [right]) => left - right,
+  )) {
+    const close: string[] = [];
+    for (let left = 0; left < entries.length; left += 1) {
+      for (let right = left + 1; right < entries.length; right += 1) {
+        const difference = countLayoutDifference(
+          entries[left]!.board,
+          entries[right]!.board,
+        );
+        if (difference <= closeLayoutDifference) {
+          close.push(
+            `L${entries[left]!.level}/L${entries[right]!.level} ${difference}マス`,
+          );
+        }
+      }
+    }
+    if (close.length > 0) {
+      failures.push(
+        `${size}×${size}: 黒いマスの置き方が近い組 ${close.length}`,
+      );
+    }
+    console.log(
+      `${size}×${size}: ${entries.length}問、近い組 ${close.length}${close.length > 0 ? `（${countBy(close, (pair) => pair)}）` : ""}`,
+    );
+  }
+
+  console.log("\n## 連鎖の先読みで、深さを混ぜて反証を全部当てる変種（A3）");
+  // 深さ2（3手先）までの反証だけを全部当てる変種と、調べる深さ3（4手先）までの反証を全部当てる変種。
+  for (const maximumChainDepth of [2, 3]) {
+    for (const id of ["4", "5"] as const) {
+      const entries = listLightUpPoolEntries(id);
+      const outcomes = entries.map((entry) =>
+        assessWithChainApplication(entry[5], "all-depths", maximumChainDepth),
+      );
+      const changed = outcomes.filter((outcome) => outcome !== `level-${id}`);
+      console.log(
+        `深さ${maximumChainDepth}まで L${id}: レベルが変わる ${changed.length}/${entries.length}（${countBy(changed, (outcome) => outcome) || "なし"}）`,
+      );
+    }
+  }
+  return failures;
+}
+
 function transposeRows(rows: readonly string[]): string[] {
   return rows.map((_, column) => rows.map((row) => row[column]).join(""));
 }
@@ -825,6 +1040,8 @@ function verifyPool(): void {
   if (naiveCount !== undefined) {
     runNaivePlays(entriesByLevel, Number(naiveCount));
   }
+
+  failures.push(...measureSolutionsAndMonotony());
 
   console.log(
     `\n確かめた時間 ${((performance.now() - startedAt) / 1000).toFixed(1)} 秒`,

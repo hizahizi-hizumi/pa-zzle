@@ -14,11 +14,11 @@ import type { LightUpReadingBoard } from "@/games/light-up/problem/generation/re
 
 /**
  * 先読みの種類。
- * - `clue`: 数字の先読み。ここに電球を置くと、照らされて置けなくなるマスのせいで、ある数字の電球が足りなくなる。
+ * - `clue`: 数字の先読み。ここに電球を置くと、ある数字の電球が多すぎるか、照らされて置けなくなるマスのせいで足りなくなる。
  * - `light`: 照らしの先読み。ここに電球を置くと、照らせなくなるマス（候補がすべて照らされる）ができる。
  *   数字の先読みが無い手詰まりでだけ当てる。
  * - `chain`: 仮に置く（置かない）と決め、基本の読みを `depth` 回（盤面全体に同時に）当てると矛盾する。
- *   深さ1が2手先、深さ2が3手先。手詰まりでは最も浅い深さだけを当てる。
+ *   深さ1が2手先、深さ2が3手先。手詰まりでは最も浅い深さだけを当てる（`LightUpChainApplication`）。
  */
 export type LightUpLookaheadKind = "clue" | "light" | "chain";
 
@@ -50,17 +50,28 @@ export type LightUpBasicReadingSummary = {
   lightBulbCount: number;
 };
 
+/** `basicRounds` は、基本の読みを当てた回ごとに新たに決まったマスの数を、当てた順に並べたもの。 */
 export type LightUpHumanSolveTrace =
   | { status: "contradiction" }
   | ({
       status: "needs-trial";
       stalls: LightUpLookaheadStall[];
+      basicRounds: LightUpBasicRoundCount[];
     } & LightUpBasicReadingSummary)
   | ({
       status: "solved";
       solution: Uint8Array;
       stalls: LightUpLookaheadStall[];
+      basicRounds: LightUpBasicRoundCount[];
     } & LightUpBasicReadingSummary);
+
+/**
+ * 連鎖の先読みの手詰まりで当てる反証。
+ * - `shallowest`: 最も浅い深さで見つかった反証だけを当てる（分類に使う数え方）。
+ * - `all-depths`: 調べた深さまでで見つかった反証を全部当てる（数え方の変種。検査 A3 で比べる）。
+ * どちらも、手詰まりの記録の深さは最も浅い深さにする。
+ */
+export type LightUpChainApplication = "shallowest" | "all-depths";
 
 /** 調べる連鎖の先読みの深さの上限。深さ3（4手先）まで調べ、それでも止まる盤面を評価できない盤面とする。 */
 export const LIGHT_UP_MAXIMUM_CHAIN_DEPTH = 3;
@@ -73,10 +84,12 @@ function readLookaheadZero(
   cellIndex: number,
 ): LookaheadZero {
   const sight = board.sights[cellIndex] ?? [];
-  const isUndecidedAfter = (cell: number) =>
-    isLightUpUndecided(state, cell) && !sight.includes(cell);
-  const isBulbAfter = (cell: number) =>
-    state.bulbs[cell] === 1 || cell === cellIndex;
+  function isUndecidedAfter(cell: number): boolean {
+    return isLightUpUndecided(state, cell) && !sight.includes(cell);
+  }
+  function isBulbAfter(cell: number): boolean {
+    return state.bulbs[cell] === 1 || cell === cellIndex;
+  }
 
   const clue = board.clues.some(({ neighbors, count }) => {
     const bulbCount = neighbors.filter(isBulbAfter).length;
@@ -199,6 +212,7 @@ function findChainRefutations(
 export function traceLightUpHumanSolve(
   board: LightUpReadingBoard,
   maximumChainDepth: number = LIGHT_UP_MAXIMUM_CHAIN_DEPTH,
+  chainApplication: LightUpChainApplication = "shallowest",
 ): LightUpHumanSolveTrace {
   let state = createInitialLightUpReading(board);
   if (!state) {
@@ -263,6 +277,7 @@ export function traceLightUpHumanSolve(
       return {
         status: "needs-trial",
         stalls,
+        basicRounds,
         ...summarizeBasicReading(
           board,
           basicRounds,
@@ -274,9 +289,10 @@ export function traceLightUpHumanSolve(
     const depth = Math.min(
       ...refutations.map((refutation) => refutation.depth),
     );
-    const chosen = refutations.filter(
-      (refutation) => refutation.depth === depth,
-    );
+    const chosen =
+      chainApplication === "all-depths"
+        ? refutations
+        : refutations.filter((refutation) => refutation.depth === depth);
     stalls.push({
       kind: "chain",
       depth,
@@ -301,6 +317,7 @@ export function traceLightUpHumanSolve(
     status: "solved",
     solution: state.bulbs,
     stalls,
+    basicRounds,
     ...summarizeBasicReading(board, basicRounds, firstRound, firstDecidedCount),
   };
 }
@@ -335,8 +352,9 @@ export function summarizeLightUpLookaheads(
   const counted = stalls.filter(
     ({ candidateCount }) => candidateCount > LIGHT_UP_ENDGAME_CANDIDATE_COUNT,
   );
-  const countWhere = (test: (stall: LightUpLookaheadStall) => boolean) =>
-    counted.filter(test).length;
+  function countWhere(test: (stall: LightUpLookaheadStall) => boolean): number {
+    return counted.filter(test).length;
+  }
   return {
     lookaheadStallCount: counted.length,
     clueLookaheadStallCount: countWhere(({ kind }) => kind === "clue"),

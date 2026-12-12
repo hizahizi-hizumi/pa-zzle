@@ -34,12 +34,15 @@ export function createLightUpReadingBoard(
 ): LightUpReadingBoard {
   const height = rows.length;
   const width = rows[0]?.length ?? 0;
-  const isWhite = (row: number, column: number) =>
-    row >= 0 &&
-    row < height &&
-    column >= 0 &&
-    column < width &&
-    rows[row]?.[column] === ".";
+  function isWhite(row: number, column: number): boolean {
+    return (
+      row >= 0 &&
+      row < height &&
+      column >= 0 &&
+      column < width &&
+      rows[row]?.[column] === "."
+    );
+  }
 
   const cellIndexByPosition = new Map<number, number>();
   const cellRows: number[] = [];
@@ -53,8 +56,9 @@ export function createLightUpReadingBoard(
       }
     }
   }
-  const indexAt = (row: number, column: number) =>
-    cellIndexByPosition.get(row * width + column);
+  function indexAt(row: number, column: number): number | undefined {
+    return cellIndexByPosition.get(row * width + column);
+  }
 
   const sights = cellRows.map((cellRow, cellIndex) => {
     const cellColumn = cellColumns[cellIndex] ?? 0;
