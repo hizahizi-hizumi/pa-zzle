@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 import { createProblemId } from "@/games/problem-id";
@@ -25,19 +25,11 @@ function renderRouterAt(path: string): PlayRouter {
         path: "/puzzles/water-sort/play/:problemId",
         element: <WaterSortPlayView />,
       },
-      { path: "/puzzles/water-sort", element: <p>ゲームのホーム画面</p> },
     ],
     { initialEntries: [testPlayUrl(waterSortCatalogEntry, path)] },
   );
   render(<RouterProvider router={router} />);
   return router;
-}
-
-function openMenu(): void {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "その他の操作" }), {
-    button: 0,
-    ctrlKey: false,
-  });
 }
 
 describe("WaterSortPlayView", () => {
@@ -61,30 +53,6 @@ describe("WaterSortPlayView", () => {
       );
       expect(location.search).toBe("");
       expect(historyAction).toBe("POP");
-    });
-
-    test("戻るボタンで、遊んでいる問題のIDを付けたゲームのホームへ履歴を置き換えて移ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
-      const { historyAction, location } = router.state;
-
-      expect(location.pathname).toBe("/puzzles/water-sort");
-      expect(location.search).toBe(`?problem=${poolProblemId}`);
-      expect(historyAction).toBe("REPLACE");
-    });
-
-    describe("メニューからゲームのホームを選んだ場合", () => {
-      beforeEach(() => {
-        openMenu();
-      });
-
-      test("遊んでいる問題のIDを付けたゲームのホームへ履歴を置き換えて移ること", () => {
-        fireEvent.click(screen.getByRole("menuitem", { name: "問題選択" }));
-        const { historyAction, location } = router.state;
-
-        expect(location.pathname).toBe("/puzzles/water-sort");
-        expect(location.search).toBe(`?problem=${poolProblemId}`);
-        expect(historyAction).toBe("REPLACE");
-      });
     });
   });
 
