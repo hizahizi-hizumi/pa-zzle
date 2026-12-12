@@ -224,6 +224,6 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 5. `./scripts/verify.sh` を実行する
    - 通らないときは作業ブランチに戻って直してコミットし、`git branch -D <PR 用のブランチ>` の後に 7.4 からやり直す
      - 回数は `AGENTS.md` の「進め方」の測り直しの上限に従う
-6. 5.8 と 7.5 の検証の判定（成立・要検証など）を「本文に載せること」として渡し、`pr` スキルを起動して PR を作る
+6. `smart-pr` スキルを `reviews=0` で起動し、7.2 で `review-changes` を回して直したことと、7.5 で `./scripts/verify.sh` を通したことと、5.8 と 7.5 の検証の判定（成立・要検証など）を「本文に載せること」として渡して PR を作る
    - 確かめていないもの（例: 実機で聞いた音）は要検証とする
 7. PR を作った後の指摘の直し方と `main` とのコンフリクトの扱いは、作業ブランチに戻らず `AGENTS.md` の「Git運用」に従う
