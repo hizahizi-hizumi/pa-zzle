@@ -1,6 +1,7 @@
 import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -37,6 +38,8 @@ type LightUpBoardProps = {
   /** 通常のプレイで、置いた電球の光を伸ばすのに使う。遊び方の図では渡さない。 */
   operation?: LightUpOperation | null;
   interactionDisabled: boolean;
+  /** マスの上に重ねる物（遊び方の例の、押す所の手がかりや押した所の枠）。マスの番号ごとに渡す。 */
+  cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
 };
@@ -69,6 +72,7 @@ export function LightUpBoard({
   cells,
   operation = null,
   interactionDisabled,
+  cellOverlays,
   onCycleCell,
   onPlaceCell,
 }: LightUpBoardProps) {
@@ -183,6 +187,7 @@ export function LightUpBoard({
             floorClearStep={clearSteps.floorSteps[cellIndex] ?? null}
             disabled={interactionDisabled}
             focusable={cellIndex === focusableCellIndex}
+            overlay={cellOverlays?.get(cellIndex)}
             tapHandlers={getTapHandlers(() =>
               onCycleCell(cellIndex, "forward"),
             )}

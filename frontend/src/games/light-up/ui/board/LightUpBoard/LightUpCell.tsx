@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { type ReactNode, useCallback } from "react";
 
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 import type { TapHandlers } from "@/components/touch-tap";
@@ -22,6 +22,8 @@ type LightUpCellProps = {
   floorClearStep: number | null;
   disabled: boolean;
   focusable: boolean;
+  /** マスの上に重ねる物。押しを通す物にする。 */
+  overlay?: ReactNode;
   tapHandlers: TapHandlers;
   onElementChange: (
     cellIndex: number,
@@ -39,7 +41,7 @@ const cellButtonClassName =
   "touch-manipulation select-none outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-(--gallery-bulb) disabled:cursor-default aria-disabled:cursor-default";
 
 const pressLayerClassName =
-  "pointer-events-none absolute inset-0 bg-(--gallery-press) opacity-0 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
+  "pointer-events-none absolute inset-0 opacity-0 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
 
 /**
  * 照らされた床の明るさ。床の暗い地の上に重ねる層にし、電球を置いた瞬間に光が伸びる動き（`light-beam.ts`）で広げられるようにする。
@@ -57,6 +59,7 @@ export function LightUpCell({
   floorClearStep,
   disabled,
   focusable,
+  overlay,
   tapHandlers,
   onElementChange,
   onCycleBackward,
@@ -98,6 +101,8 @@ export function LightUpCell({
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         cellButtonClassName,
         black ? "bg-(--gallery-pillar)" : "bg-(--gallery-dark-floor)",
+        // 完成演出で電球の光がマスの外へ広がるので、演出の間は電球のマスを隣のマスより前に描く。
+        view.placement === "bulb" && "in-data-clearing:z-10",
       )}
     >
       {view.lit && (
@@ -108,7 +113,13 @@ export function LightUpCell({
           className={litLayerClassName}
         />
       )}
-      <span aria-hidden="true" className={pressLayerClassName} />
+      <span
+        aria-hidden="true"
+        className={cn(
+          pressLayerClassName,
+          view.lit ? "bg-(--gallery-press-lit)" : "bg-(--gallery-press)",
+        )}
+      />
       {clue !== null && (
         <span
           aria-hidden="true"
@@ -149,6 +160,7 @@ export function LightUpCell({
           )}
         />
       )}
+      {overlay}
     </button>
   );
 }
