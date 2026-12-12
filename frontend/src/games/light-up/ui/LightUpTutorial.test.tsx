@@ -198,6 +198,20 @@ describe("LightUpTutorial", () => {
       ).not.toBeNull();
     });
 
+    test("置く所を探させる手順で、照らし合う電球を残したまま手順に無い所を押すと、置かずに照らし合いの直し方を見せ続けること", () => {
+      pressStart();
+      finishSteps(3);
+      advanceTime(nextStepCueDelayMs);
+      tapCell(1, 2);
+      tapCell(5, 1);
+
+      expect(getCell(5, 1).getAttribute("aria-label")).toContain("空白");
+      expect(
+        within(getScreen()).queryByText("照らし合う電球があります"),
+      ).not.toBeNull();
+      expect(queryMessage(steps[3]?.offStepMessage ?? undefined)).toBeNull();
+    });
+
     test("置く所を探させる手順は、手が止まるまで印を付けず、止まったら押す所に指を添えること", () => {
       pressStart();
       finishSteps(3);
