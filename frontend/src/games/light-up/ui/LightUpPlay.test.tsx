@@ -66,6 +66,7 @@ describe("LightUpPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   function renderPlay(
@@ -116,12 +117,6 @@ describe("LightUpPlay", () => {
       expect(within(header).queryByText("待った")).toBeNull();
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", { name: "美術館の遊び方" });
-
-      expect(dialog).toBeNull();
-    });
-
     test("盤面の白いマスのタップを巡回として通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
 
@@ -145,6 +140,7 @@ describe("LightUpPlay", () => {
         ["別の問題", "onStartNewProblem"],
         ["問題選択", "onOpenGameHome"],
         ["パズル選択", "onBackToAppHome"],
+        ["遊び方", "onOpenHowToPlay"],
       ] as const;
 
       test.each(menuCases)(
@@ -155,14 +151,6 @@ describe("LightUpPlay", () => {
           expect(callbacks[callbackName]).toHaveBeenCalledOnce();
         },
       );
-
-      test("遊び方を選ぶと遊び方を開くこと", () => {
-        fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-        const dialog = screen.getByRole("dialog", { name: "美術館の遊び方" });
-
-        expect(dialog).toBeTruthy();
-      });
     });
   });
 
