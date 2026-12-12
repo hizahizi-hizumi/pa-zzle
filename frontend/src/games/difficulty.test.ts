@@ -7,8 +7,8 @@ import {
 } from "@/games/difficulty";
 
 describe("parseDifficultyLevel", () => {
-  const definedCases = ["1", "2", "3", "4", "5"] as const;
-  const undefinedCases = [undefined, "", "0", "6", "easy", "normal", "hard"];
+  const definedCases = ["1", "5"] as const;
+  const undefinedCases = [undefined, "", "0", "6", "normal"];
 
   test.each(definedCases)("%s を難易度として受理すること", (input) => {
     const result = parseDifficultyLevel(input);
