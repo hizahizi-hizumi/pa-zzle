@@ -1,0 +1,134 @@
+import {
+  assertLightUpBoard,
+  type LightUpBoard,
+  listLightUpNeighborIndices,
+} from "@/games/light-up/puzzle/board";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/problem-id";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@/lib/type-guards";
+
+/** 1問。答えは持たず、クリアは決まりを全部満たしたかで決める（どの問題も答えは1つ）。 */
+export type LightUpProblem = {
+  board: LightUpBoard;
+};
+
+/** 問題集の作り方を変えて、同じ identity から別の問題ができるようになったら上げる。 */
+export const LIGHT_UP_GENERATOR_VERSION = "1";
+
+export const LIGHT_UP_MAXIMUM_BOARD_SIZE = 10;
+
+export type LightUpGenerationConditions = {
+  size: number;
+};
+
+export type LightUpProblemIdentity = {
+  generatorVersion: typeof LIGHT_UP_GENERATOR_VERSION;
+  seed: ProblemSeed;
+  conditions: LightUpGenerationConditions;
+};
+
+export type LightUpRecordedProblemIdentity = RecordedProblemIdentity;
+
+export type LightUpIdentifiedProblem = {
+  problem: LightUpProblem;
+  identity: LightUpProblemIdentity;
+};
+
+/**
+ * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
+ * - `whiteCellCount`: 照らす白いマスの数。
+ */
+export type LightUpSolveWorkload = {
+  whiteCellCount: number;
+};
+
+function isBoardSize(value: unknown): value is number {
+  return (
+    isNonNegativeInteger(value) &&
+    value >= 2 &&
+    value <= LIGHT_UP_MAXIMUM_BOARD_SIZE
+  );
+}
+
+export function assertLightUpProblem(problem: LightUpProblem): void {
+  const { board } = problem;
+  assertLightUpBoard(board);
+
+  if (!isBoardSize(board.size)) {
+    throw new RangeError(
+      `Light Up board must be at most ${LIGHT_UP_MAXIMUM_BOARD_SIZE}×${LIGHT_UP_MAXIMUM_BOARD_SIZE}`,
+    );
+  }
+
+  const unsatisfiableClue = board.squares.some(
+    function exceedsWhiteNeighbors(square, cellIndex) {
+      if (square.kind !== "black" || square.clue === null) {
+        return false;
+      }
+      const whiteNeighborCount = listLightUpNeighborIndices(
+        board.size,
+        cellIndex,
+      ).filter((neighbor) => board.squares[neighbor]?.kind === "white").length;
+      return square.clue > whiteNeighborCount;
+    },
+  );
+  if (unsatisfiableClue) {
+    throw new RangeError(
+      "Light Up clue must not exceed its white neighbor count",
+    );
+  }
+}
+
+export function createLightUpSolveWorkload(
+  problem: LightUpProblem,
+): LightUpSolveWorkload {
+  return {
+    whiteCellCount: problem.board.squares.filter(
+      (square) => square.kind === "white",
+    ).length,
+  };
+}
+
+/** 記録など外部から読み戻した値を確かめる。 */
+export function isCurrentLightUpProblemIdentity(
+  value: unknown,
+): value is LightUpProblemIdentity {
+  if (!isRecordObject(value) || !isRecordObject(value.conditions)) {
+    return false;
+  }
+
+  return (
+    value.generatorVersion === LIGHT_UP_GENERATOR_VERSION &&
+    isNonEmptyString(value.seed) &&
+    isBoardSize(value.conditions.size)
+  );
+}
+
+/** 記録から読み戻した値が、問題の識別情報として読めるかを確かめる。 */
+export function isLightUpRecordedProblemIdentity(
+  value: unknown,
+): value is LightUpRecordedProblemIdentity {
+  return isRecordedProblemIdentity(value, {
+    generatorVersion: LIGHT_UP_GENERATOR_VERSION,
+    isProblemIdentity: isCurrentLightUpProblemIdentity,
+  });
+}
+
+export function isLightUpSolveWorkload(
+  value: unknown,
+): value is LightUpSolveWorkload {
+  return (
+    isRecordObject(value) &&
+    isNonNegativeInteger(value.whiteCellCount) &&
+    value.whiteCellCount > 0 &&
+    value.whiteCellCount <=
+      LIGHT_UP_MAXIMUM_BOARD_SIZE * LIGHT_UP_MAXIMUM_BOARD_SIZE
+  );
+}

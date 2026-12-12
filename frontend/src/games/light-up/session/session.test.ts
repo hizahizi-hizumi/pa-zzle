@@ -1,0 +1,307 @@
+import type { LightUpProblem } from "@/games/light-up/problem/problem";
+import { parseLightUpBoard } from "@/games/light-up/puzzle/board";
+import {
+  canRestartLightUpSession,
+  canUndoLightUpSession,
+  createLightUpSession,
+  cycleLightUpSessionCell,
+  getLightUpSessionCellViews,
+  getLightUpSessionRemovedBulbCount,
+  getLightUpSessionResult,
+  type LightUpSession,
+  placeLightUpSessionCell,
+  restartLightUpSession,
+  undoLightUpSession,
+} from "@/games/light-up/session/session";
+
+/**
+ * ```
+ * . 1 .
+ * . # .
+ * . . 2
+ * ```
+ * 答えは 0・5・7 の3つの電球だけ。
+ */
+const problem: LightUpProblem = {
+  board: parseLightUpBoard([".1.", ".#.", "..2"]),
+};
+
+const solvingCells = [0, 5, 7] as const;
+
+function pressCells(
+  session: LightUpSession,
+  cellIndices: readonly number[],
+  operatedAt: number,
+): LightUpSession {
+  return cellIndices.reduce(
+    (current, cellIndex) =>
+      cycleLightUpSessionCell(current, cellIndex, "forward", operatedAt),
+    session,
+  );
+}
+
+describe("createLightUpSession", () => {
+  test("何も置いていない盤面からプレイを始めること", () => {
+    const result = createLightUpSession(problem, 100);
+
+    expect(result.status).toBe("playing");
+    expect(result.puzzleState).toEqual(Array(9).fill(null));
+    expect(result.startedAt).toBe(100);
+  });
+});
+
+describe("cycleLightUpSessionCell", () => {
+  const session = createLightUpSession(problem, 100);
+
+  test("白いマスを押すと電球を置いて押した回数を数えること", () => {
+    const result = cycleLightUpSessionCell(session, 3, "forward", 200);
+
+    expect(result.puzzleState[3]).toBe("bulb");
+    expect(result.inputCount).toBe(1);
+  });
+
+  test("右クリックの逆の巡回で白いマスへ印を付けること", () => {
+    const result = cycleLightUpSessionCell(session, 3, "backward", 200);
+
+    expect(result.puzzleState[3]).toBe("mark");
+  });
+
+  const blackCases = [
+    ["数字のある黒いマス", 1],
+    ["数字の無い黒いマス", 4],
+  ] as const;
+
+  test.each(blackCases)("%s を押しても何も記録しないこと", (_, cellIndex) => {
+    const result = cycleLightUpSessionCell(session, cellIndex, "forward", 200);
+
+    expect(result).toBe(session);
+  });
+
+  describe("答えのとおりに電球を置いた場合", () => {
+    test("クリアして終了時刻を記録すること", () => {
+      const result = pressCells(session, solvingCells, 5_100);
+
+      expect(result.status).toBe("cleared");
+      expect(result.clearedAt).toBe(5_100);
+    });
+  });
+
+  describe("答えの電球に印が残っている場合", () => {
+    const marked = pressCells(session, [3, 3, 2, 2, ...solvingCells], 5_100);
+
+    test("印は判定に効かずクリアすること", () => {
+      const result = marked.status;
+
+      expect(result).toBe("cleared");
+    });
+  });
+
+  describe("クリアした後の場合", () => {
+    const cleared = pressCells(session, solvingCells, 5_100);
+
+    test("入力を受け付けないこと", () => {
+      const result = cycleLightUpSessionCell(cleared, 3, "forward", 6_000);
+
+      expect(result).toBe(cleared);
+    });
+  });
+});
+
+describe("placeLightUpSessionCell", () => {
+  const session = createLightUpSession(problem, 100);
+
+  test("白いマスへ印を直接置いて押した回数を数えること", () => {
+    const result = placeLightUpSessionCell(session, 3, "mark", 200);
+
+    expect(result.puzzleState[3]).toBe("mark");
+    expect(result.inputCount).toBe(1);
+  });
+
+  test("すでに同じもののマスへの入力を記録しないこと", () => {
+    const result = placeLightUpSessionCell(session, 3, null, 200);
+
+    expect(result).toBe(session);
+  });
+});
+
+describe("getLightUpSessionRemovedBulbCount", () => {
+  const session = createLightUpSession(problem, 100);
+
+  const cases = [
+    ["同じマスを続けて押して電球を通り過ぎて印にした", [3, 3], 0],
+    ["同じマスを続けて押して電球・印・空白と回した", [3, 3, 3], 0],
+    ["電球を置いて、ほかのマスを押してから戻って印にした", [3, 5, 3], 1],
+    ["戻って押している途中で、まだ電球を通り過ぎていない", [3, 5, 3, 3, 3], 0],
+    [
+      "電球を置き、別のマスを押した後に戻って外し、また別のマスへ移った",
+      [3, 5, 3, 3, 6],
+      1,
+    ],
+    ["印を付けた後、ほかのマスから戻って空白にした", [3, 3, 5, 3], 0],
+    ["2つの電球を、それぞれほかのマスを押した後に外した", [3, 5, 3, 5], 2],
+  ] as const;
+
+  test.each(cases)(
+    "%s 盤面で、電球を外した回数を数えること",
+    (_, presses, expected) => {
+      const result = getLightUpSessionRemovedBulbCount(
+        pressCells(session, presses, 200),
+      );
+
+      expect(result).toBe(expected);
+    },
+  );
+});
+
+describe("undoLightUpSession", () => {
+  const session = createLightUpSession(problem, 100);
+
+  describe("電球を外した直後の場合", () => {
+    const removed = pressCells(session, [3, 5, 3], 200);
+
+    test("1つ前の盤面へ戻し、外した記録も戻し、待ったの回数を数えること", () => {
+      const result = undoLightUpSession(removed);
+
+      expect(result.puzzleState[3]).toBe("bulb");
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(0);
+      expect(result.undoCount).toBe(1);
+      expect(result.inputCount).toBe(3);
+    });
+  });
+
+  describe("戻せる操作が無い場合", () => {
+    test("何も変えないこと", () => {
+      const result = undoLightUpSession(session);
+
+      expect(result).toBe(session);
+    });
+  });
+});
+
+describe("canUndoLightUpSession", () => {
+  const session = createLightUpSession(problem, 100);
+  const cases = [
+    ["置く前", session, false],
+    ["置いた後", pressCells(session, [3], 200), true],
+    ["クリアした後", pressCells(session, solvingCells, 200), false],
+  ] as const;
+
+  test.each(cases)("%s の待ったの可否を返すこと", (_, target, expected) => {
+    const result = canUndoLightUpSession(target);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("restartLightUpSession", () => {
+  const session = createLightUpSession(problem, 100);
+
+  describe("電球と印を置いた後の場合", () => {
+    const placed = pressCells(session, [0, 3, 3, 0], 200);
+
+    test("何も置いていない盤面へ戻し、盤面を戻した回数を数え、待ったの履歴を消すこと", () => {
+      const result = restartLightUpSession(placed);
+
+      expect(result.puzzleState).toEqual(Array(9).fill(null));
+      expect(result.restartCount).toBe(1);
+      expect(result.history).toEqual([]);
+    });
+
+    const movedOn = pressCells(placed, [5], 200);
+
+    test("外した電球の回数と押した回数を引き継ぐこと", () => {
+      const result = restartLightUpSession(movedOn);
+
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(
+        getLightUpSessionRemovedBulbCount(placed),
+      );
+      expect(result.inputCount).toBe(5);
+    });
+  });
+
+  describe("何も置いていない場合", () => {
+    test("何も変えず回数も数えないこと", () => {
+      const result = restartLightUpSession(session);
+
+      expect(result).toBe(session);
+    });
+  });
+});
+
+describe("canRestartLightUpSession", () => {
+  const session = createLightUpSession(problem, 100);
+  const cases = [
+    ["何も置いていない", session, false],
+    ["印だけを付けた", pressCells(session, [3, 3], 200), true],
+    ["クリアした後", pressCells(session, solvingCells, 200), false],
+  ] as const;
+
+  test.each(cases)("%s 盤面の戻せるかを返すこと", (_, target, expected) => {
+    const result = canRestartLightUpSession(target);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("getLightUpSessionResult", () => {
+  const session = createLightUpSession(problem, 100);
+
+  describe("クリアした場合", () => {
+    const cleared = pressCells(
+      undoLightUpSession(pressCells(session, [0, 5], 200)),
+      [5, 7],
+      5_100,
+    );
+
+    test("クリア時刻までの事実を返すこと", () => {
+      const result = getLightUpSessionResult(cleared);
+
+      expect(result).toEqual({
+        elapsedMs: 5_000,
+        removedBulbCount: 0,
+        restartCount: 0,
+        undoCount: 1,
+        inputCount: 4,
+      });
+    });
+  });
+
+  describe("プレイ中の場合", () => {
+    test("結果を返さないこと", () => {
+      const result = getLightUpSessionResult(session);
+
+      expect(result).toBeNull();
+    });
+  });
+});
+
+describe("getLightUpSessionCellViews", () => {
+  const session = pressCells(
+    createLightUpSession(problem, 100),
+    [0, 2, 6],
+    200,
+  );
+
+  test("照らされたマス・照らし合う電球・数字の比べを返すこと", () => {
+    const result = getLightUpSessionCellViews(session);
+
+    expect(
+      result.map(({ placement, lit, conflicting, clueState }) => ({
+        placement,
+        lit,
+        conflicting,
+        clueState,
+      })),
+    ).toEqual([
+      { placement: "bulb", lit: true, conflicting: true, clueState: null },
+      { placement: null, lit: false, conflicting: false, clueState: "over" },
+      { placement: "bulb", lit: true, conflicting: false, clueState: null },
+      { placement: null, lit: true, conflicting: false, clueState: null },
+      { placement: null, lit: false, conflicting: false, clueState: null },
+      { placement: null, lit: true, conflicting: false, clueState: null },
+      { placement: "bulb", lit: true, conflicting: true, clueState: null },
+      { placement: null, lit: true, conflicting: false, clueState: null },
+      { placement: null, lit: false, conflicting: false, clueState: "short" },
+    ]);
+  });
+});
