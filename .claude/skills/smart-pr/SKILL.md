@@ -1,8 +1,8 @@
 ---
 name: smart-pr
 description: >
-  手元の差分（未コミットの変更と、作業ブランチの base に無いコミット）を `loop-review` でレビューして直し、コミットと PR の境界を決めて、
-  `commit` と `pr` でオープンな PR にし、`enhance-factory` でセッションを振り返る（既定では改善を PR にする）。
+  手元の差分（未コミットの変更と、作業ブランチの base に無いコミット）を `loop-review` でレビューして直し、コミットと PR の境界を決めて、`commit` と `pr` でオープンな PR にする。
+  その後 `enhance-factory` でセッションを振り返り、既定では改善を Discussion に起票する。
   手元の変更を PR にしたいと頼まれたとき（「PRにして」「create PR」）に使う。
   レビューせずに PR だけ作るときは `pr` を使う。
 argument-hint: "baseBranch=main reviews=auto preview=false enhance=auto [本文に載せること]"
@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --po
   - 既定 `auto`
 - `preview`: `true` なら 4 で止め、レビューの回数と PR の計画だけを返す
 - `enhance`: 10 で `enhance-factory` に渡す使い方
-  - 既定 `auto` で、`mode=pr` を渡して改善をすべて PO の確認なしに PR にさせる
+  - 既定 `auto` で、`mode=discussion` を渡す
   - `propose` なら `mode=propose` を渡して提案だけをさせる
   - `off` なら起動しない
 - 本文に載せること: 8 と 9 で `pr` に渡し、PR の本文に載せさせる
@@ -70,8 +70,6 @@ allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --po
      - `pr` の `baseBranch` は、独立なら入力の `baseBranch`、重ねるなら前の PR のブランチにする
    - 残りの変更がブランチの切り替えで衝突して持ち越せなければ止め、stash や reset をせずに状況を伝える
 10. `enhance` に従って `enhance-factory` を起動する
-    - `enhance-factory` の改善だけを PR にするときは飛ばす
-    - `enhance=auto` なら、8 と 9 で作った PR の head ブランチも渡す
     - 結果を控える
     - 起動や振り返りができなくても、本来の作業の報告へ進む
 11. 次を伝える
@@ -79,9 +77,9 @@ allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --po
     - 5 で控えたレビューの回数と根拠、打ち切ったならその回、各回で直したこと、直さなかった指摘とその理由
     - 6 で実行した検証と結果
     - 残った未コミットの変更があればそのこと
-    - `enhance-factory` が返した改善候補、PR にできなかった候補とその理由、または振り返りができなかったことと理由
-      - 10 を飛ばしたときと、`enhance=off` のときと、改善候補が無かったときは省く
-    - `pr` と `enhance-factory` が返した PR の確認先を `AGENTS.md` の「作業報告」に従ってまとめる
+    - `enhance-factory` が返したこと、または起動や振り返りができなかったことと理由
+      - `enhance=off` のときと、改善候補が無かったときは省く
+    - `pr` が返した PR の確認先を `AGENTS.md` の「作業報告」に従ってまとめる
 
 ## 守ること
 
