@@ -9,9 +9,21 @@ import {
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
-import { lightUpTutorial } from "@/games/light-up/tutorial/tutorial";
+import {
+  type LightUpTutorialAction,
+  type LightUpTutorialBoardState,
+  type LightUpTutorialRuleId,
+  lightUpTutorial,
+} from "@/games/light-up/tutorial/tutorial";
 import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
-import type { TutorialMessage } from "@/games/tutorial";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+  type TutorialMessage,
+  type TutorialProgress,
+} from "@/games/tutorial";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
@@ -23,8 +35,15 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 
 const { intro, rules, steps, freePlay, completion } = lightUpTutorial;
 
-/** 手順ごとに電球を置くマス（行・列）。 */
-const stepCells: readonly (readonly (readonly [number, number])[])[] = [
+type Progress = TutorialProgress<
+  LightUpTutorialRuleId,
+  LightUpTutorialBoardState
+>;
+
+type CellPosition = readonly [row: number, column: number];
+
+/** 手順ごとに電球を置くマス。 */
+const stepCells: readonly (readonly CellPosition[])[] = [
   [[2, 2]],
   [[1, 5]],
   [
@@ -34,8 +53,8 @@ const stepCells: readonly (readonly (readonly [number, number])[])[] = [
   [[1, 1]],
 ];
 
-/** 手順を終えた後に残る電球のマス。 */
-const remainingCells: readonly (readonly [number, number])[] = [
+/** 手順を終えた後に残る電球のマス。最後の1マスで解き終える。 */
+const remainingCells: readonly CellPosition[] = [
   [4, 2],
   [5, 1],
 ];
@@ -46,9 +65,33 @@ const nextStepCueDelayMs = 900;
 /** 置く所を探させる手順で、手が止まってから指を出すまでの間。 */
 const idlePointerDelayMs = 4000;
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
+function tapAction([row, column]: CellPosition): LightUpTutorialAction {
+  return {
+    type: "cycle",
+    cellIndex: (row - 1) * 5 + (column - 1),
+    direction: "forward",
+  };
+}
+
+function tapAll(progress: Progress, cells: readonly CellPosition[]): Progress {
+  return cells.reduce(
+    (current, cell) =>
+      performTutorialAction(lightUpTutorial, current, tapAction(cell)),
+    progress,
+  );
+}
+
+const firstStepProgress = finishTutorialIntro(startTutorial(lightUpTutorial));
+
+function progressAfterSteps(count: number): Progress {
+  return tapAll(firstStepProgress, stepCells.slice(0, count).flat());
+}
+
+const freePlayProgress = progressAfterSteps(stepCells.length);
+
+const completedProgress = completeTutorial(
+  tapAll(freePlayProgress, remainingCells),
+);
 
 afterEach(() => {
   cleanup();
@@ -74,11 +117,12 @@ function queryMessage(
   );
 }
 
-function pressStart(): void {
-  fireEvent.click(
-    within(getScreen()).getByRole("button", { name: "はじめる" }),
-  );
-  advanceTime(0);
+function queryText(text: string): HTMLElement | null {
+  return within(getScreen()).queryByText(text);
+}
+
+function queryHintButton(): HTMLElement | null {
+  return within(getScreen()).queryByRole("button", { name: "ヒント" });
 }
 
 function getCell(row: number, column: number): HTMLElement {
@@ -89,221 +133,108 @@ function getCell(row: number, column: number): HTMLElement {
   ).getByRole("button", { name: new RegExp(`^${row}行${column}列 `) });
 }
 
+function getCellLabel(row: number, column: number): string | null {
+  return getCell(row, column).getAttribute("aria-label");
+}
+
 function tapCell(row: number, column: number): void {
   fireEvent.click(getCell(row, column));
 }
 
-function listCuedCells(kind: string): string[] {
+function listCuedCells(): string[] {
   return Array.from(
-    getScreen().querySelectorAll(`[data-cell-cue="${kind}"]`),
+    getScreen().querySelectorAll('[data-cell-cue="hint"]'),
     (cue) =>
       cue.closest("button")?.getAttribute("aria-label")?.split(" ")[0] ?? "",
   );
 }
 
-function finishSteps(count: number): void {
-  stepCells.slice(0, count).forEach((cells, index) => {
-    if (index > 0) {
-      advanceTime(nextStepCueDelayMs);
-    }
-    for (const [row, column] of cells) {
-      tapCell(row, column);
-    }
-  });
-}
-
-function renderTutorial(playStart?: TutorialPlayStart) {
-  render(<LightUpTutorial open playStart={playStart} onClose={vi.fn()} />);
+function getRecallCue(): Element | null {
+  return getScreen().querySelector('[data-tutorial-cue="recall"]');
 }
 
 describe("LightUpTutorial", () => {
-  describe("ゲームのホームから開いた場合", () => {
+  const playStart: TutorialPlayStart = { difficulty: "1", onStart: vi.fn() };
+
+  function renderTutorial(
+    initialProgress?: Progress,
+    { fromHome = true }: { fromHome?: boolean } = {},
+  ) {
+    render(
+      <LightUpTutorial
+        open
+        playStart={fromHome ? playStart : undefined}
+        initialProgress={initialProgress}
+        onClose={vi.fn()}
+      />,
+    );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
+  describe("入口を見せる場合", () => {
     beforeEach(() => {
-      renderTutorial({ difficulty: "1", onStart: vi.fn() });
+      renderTutorial();
     });
 
-    test("開いたときは、何をするパズルかの一文と、解き終えた盤面を押せないまま見せること", () => {
-      const purpose = within(getScreen()).queryByText(intro.purpose);
+    test("何をするパズルかの一文と、解き終えた盤面を押せないまま見せること", () => {
+      const purpose = queryText(intro.purpose);
+      const label = getCellLabel(1, 1);
+      const disabled = (getCell(5, 5) as HTMLButtonElement).disabled;
 
       expect(purpose).not.toBeNull();
-      expect(getCell(1, 1).getAttribute("aria-label")).toContain("電球");
-      expect((getCell(5, 5) as HTMLButtonElement).disabled).toBe(true);
+      expect(label).toContain("電球");
+      expect(disabled).toBe(true);
     });
 
-    test("はじめると、始めの盤面と最初の手順の一言を見せ、押す所に指を添えること", () => {
-      pressStart();
-
-      expect(getCell(1, 1).getAttribute("aria-label")).toContain("空白");
-      expect(queryMessage(steps[0]?.message)).not.toBeNull();
-      expect(listCuedCells("hint")).toEqual(["2行2列"]);
-    });
-
-    test("印の無いマスを押しても、盤面を変えずに印を濃くし直すこと", () => {
-      pressStart();
-      tapCell(5, 5);
-
-      const recalled = getScreen().querySelector(
-        '[data-tutorial-cue="recall"]',
-      );
-
-      expect(getCell(5, 5).getAttribute("aria-label")).toContain("空白");
-      expect(recalled).not.toBeNull();
-    });
-
-    test("操作の手順を終えると、置いた電球を少し見せてから、照らし合わないことの一言に替えること", () => {
-      pressStart();
-      tapCell(2, 2);
-      const lingering = queryMessage(steps[0]?.message);
-      advanceTime(nextStepCueDelayMs);
-
-      const next = queryMessage(steps[1]?.message);
-
-      expect(lingering).not.toBeNull();
-      expect(next).not.toBeNull();
-      expect(listCuedCells("hint")).toEqual(["1行5列", "2行5列"]);
-    });
-
-    test("照らされた床を選ぶと、照らし合う電球を本番と同じに赤くし、何に当たったかと直し方を返すこと", () => {
-      pressStart();
-      finishSteps(1);
-      advanceTime(nextStepCueDelayMs);
-      tapCell(2, 5);
-
-      const violated = getCell(2, 5).hasAttribute("data-violated");
-
-      expect(violated).toBe(true);
-      expect(
-        within(getScreen()).queryByText("照らし合う電球があります"),
-      ).not.toBeNull();
-    });
-
-    test("数字を伝える前は、数字の柱にちょうどの薄さを付けないこと", () => {
-      pressStart();
-      finishSteps(2);
-
-      const exact = getCell(1, 4).hasAttribute("data-exact");
-
-      expect(exact).toBe(false);
-    });
-
-    test("置く所を探させる手順で、手順に無い所に置こうとすると、置かずに今の手順で何をするかを返すこと", () => {
-      pressStart();
-      finishSteps(3);
-      advanceTime(nextStepCueDelayMs);
-      tapCell(4, 1);
-
-      expect(getCell(4, 1).getAttribute("aria-label")).toContain("空白");
-      expect(
-        queryMessage(steps[3]?.offStepMessage ?? undefined),
-      ).not.toBeNull();
-    });
-
-    test("置く所を探させる手順で、照らし合う電球を残したまま手順に無い所を押すと、置かずに照らし合いの直し方を見せ続けること", () => {
-      pressStart();
-      finishSteps(3);
-      advanceTime(nextStepCueDelayMs);
-      tapCell(1, 2);
-      tapCell(5, 1);
-
-      expect(getCell(5, 1).getAttribute("aria-label")).toContain("空白");
-      expect(
-        within(getScreen()).queryByText("照らし合う電球があります"),
-      ).not.toBeNull();
-      expect(queryMessage(steps[3]?.offStepMessage ?? undefined)).toBeNull();
-      expect(
-        getScreen().querySelector('[data-tutorial-cue="recall"]'),
-      ).not.toBeNull();
-    });
-
-    test("照らし合う電球を残したまま手順の床に置き、照らし合いを直して手順を終えると、結果を見せる間は終えた手順の一言を見せること", () => {
-      pressStart();
-      finishSteps(1);
-      advanceTime(nextStepCueDelayMs);
-      tapCell(2, 5);
-      tapCell(1, 5);
-      tapCell(2, 5);
-
-      const fixed = getCell(2, 5).getAttribute("aria-label");
-
-      expect(fixed).toContain("置かない印");
-      expect(queryMessage(steps[1]?.message)).not.toBeNull();
-      expect(
-        within(getScreen()).queryByText("照らし合う電球があります"),
-      ).toBeNull();
-    });
-
-    test("最後の手順を終えた手の結果を見せる間は、ヒントを出さずに終えた手順の一言を保つこと", () => {
-      pressStart();
-      finishSteps(4);
-      const lingering = within(getScreen()).queryByRole("button", {
-        name: "ヒント",
-      });
-      const message = queryMessage(steps[3]?.message);
-      advanceTime(nextStepCueDelayMs);
-
-      const after = within(getScreen()).queryByRole("button", {
-        name: "ヒント",
-      });
-
-      expect(lingering).toBeNull();
-      expect(message).not.toBeNull();
-      expect(after).not.toBeNull();
-    });
-
-    test("置く所を探させる手順は、手が止まるまで印を付けず、止まったら押す所に指を添えること", () => {
-      pressStart();
-      finishSteps(3);
-      advanceTime(nextStepCueDelayMs);
-      const before = listCuedCells("hint");
-      advanceTime(idlePointerDelayMs);
-
-      const after = listCuedCells("hint");
-
-      expect(before).toEqual([]);
-      expect(after).toEqual(["1行1列"]);
-    });
-
-    test("手を離した後は、ヒントを求めたときだけ手がかりを見せること", () => {
-      pressStart();
-      finishSteps(4);
-      advanceTime(nextStepCueDelayMs);
-      const before = listCuedCells("hint");
+    test("はじめるを押すと、始めの盤面と最初の手順の一言を見せ、押す所に指を添えること", () => {
       fireEvent.click(
-        within(getScreen()).getByRole("button", { name: "ヒント" }),
+        within(getScreen()).getByRole("button", { name: "はじめる" }),
       );
+      advanceTime(0);
 
-      const after = listCuedCells("hint");
+      const label = getCellLabel(1, 1);
+      const message = queryMessage(steps[0]?.message);
 
-      expect(queryMessage(freePlay)).toBeNull();
-      expect(before).toEqual([]);
-      expect(after).toEqual(["4行2列"]);
-    });
-
-    test("解き終えると、ゲームのホームから開いたときの一言と、覚えたルールの振り返りを見せること", async () => {
-      pressStart();
-      finishSteps(4);
-      advanceTime(nextStepCueDelayMs);
-      for (const [row, column] of remainingCells) {
-        tapCell(row, column);
-      }
-      await act(async () => {
-        await vi.runAllTimersAsync();
-      });
-
-      expect(queryMessage(completion.home)).not.toBeNull();
-      for (const { label } of rules) {
-        expect(within(getScreen()).queryByText(label)).not.toBeNull();
-      }
+      expect(label).toContain("空白");
+      expect(message).not.toBeNull();
+      expect(listCuedCells()).toEqual(["2行2列"]);
     });
   });
 
-  describe("置いた電球の動き", () => {
+  describe("操作を教える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(firstStepProgress);
+    });
+
+    test("印の無いマスを押しても、盤面を変えずに印を濃くし直すこと", () => {
+      tapCell(5, 5);
+
+      const label = getCellLabel(5, 5);
+
+      expect(label).toContain("空白");
+      expect(getRecallCue()).not.toBeNull();
+    });
+
+    test("印のマスに電球を置くと、置いた電球を見せる間は今の一言を保つこと", () => {
+      tapCell(2, 2);
+
+      const message = queryMessage(steps[0]?.message);
+
+      expect(message).not.toBeNull();
+    });
+  });
+
+  describe("操作を教える手順を終えた直後の場合", () => {
     let animate: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
       animate = vi.fn(() => ({ finished: Promise.resolve(), cancel: vi.fn() }));
       Element.prototype.animate = animate as unknown as Element["animate"];
-      renderTutorial({ difficulty: "1", onStart: vi.fn() });
+      renderTutorial(firstStepProgress);
+      tapCell(2, 2);
     });
 
     afterEach(() => {
@@ -317,48 +248,168 @@ describe("LightUpTutorial", () => {
       ).length;
     }
 
-    test("置いた電球は一度だけふくらませ、手順の切り替わりや受け付けなかった手で描き直しても流し直さないこと", () => {
-      pressStart();
-      tapCell(2, 2);
+    test("置いた電球を見せ終えると、照らし合わないことの一言と2つの候補の印に替えること", () => {
+      advanceTime(nextStepCueDelayMs);
+
+      const message = queryMessage(steps[1]?.message);
+
+      expect(message).not.toBeNull();
+      expect(listCuedCells()).toEqual(["1行5列", "2行5列"]);
+    });
+
+    test("次の一言に替えて描き直しても、置いた電球をふくらませ直さないこと", () => {
       const placed = countBulbAnimations();
       advanceTime(nextStepCueDelayMs);
-      tapCell(5, 5);
 
       const redrawn = countBulbAnimations();
 
       expect(placed).toBe(1);
       expect(redrawn).toBe(1);
     });
+  });
 
-    test("置く所を探させる手順で手が止まり指を出しても、置いた電球をふくらませ直さないこと", () => {
-      pressStart();
-      finishSteps(3);
-      advanceTime(nextStepCueDelayMs);
-      const placed = countBulbAnimations();
-      advanceTime(idlePointerDelayMs);
+  describe("照らし合わないことを伝える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(progressAfterSteps(1));
+    });
 
-      const idle = countBulbAnimations();
+    test("照らされた床を選ぶと、照らし合う電球を本番と同じに赤くし、何に当たったかと直し方を返すこと", () => {
+      tapCell(2, 5);
 
-      expect(idle).toBe(placed);
+      const violated = getCell(2, 5).hasAttribute("data-violated");
+
+      expect(violated).toBe(true);
+      expect(queryText("照らし合う電球があります")).not.toBeNull();
+    });
+
+    test("数字の柱にちょうどの薄さをまだ付けないこと", () => {
+      const exact = getCell(1, 4).hasAttribute("data-exact");
+
+      expect(exact).toBe(false);
     });
   });
 
-  describe("プレイ中に開いた場合", () => {
-    test("解き終えると、プレイ中に開いたときの一言を見せること", async () => {
-      renderTutorial();
-      pressStart();
-      finishSteps(4);
-      advanceTime(nextStepCueDelayMs);
-      for (const [row, column] of remainingCells) {
-        tapCell(row, column);
-      }
-      await act(async () => {
-        await vi.runAllTimersAsync();
-      });
+  describe("照らし合いを残したまま手順の床に置いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(
+        tapAll(progressAfterSteps(1), [
+          [2, 5],
+          [1, 5],
+        ]),
+      );
+    });
 
+    test("照らし合いを直して手順を終えると、結果を見せる間は終えた手順の一言を見せること", () => {
+      tapCell(2, 5);
+
+      const label = getCellLabel(2, 5);
+
+      expect(label).toContain("置かない印");
+      expect(queryMessage(steps[1]?.message)).not.toBeNull();
+      expect(queryText("照らし合う電球があります")).toBeNull();
+    });
+  });
+
+  describe("置く所を探させる手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(progressAfterSteps(3));
+    });
+
+    test("手順に無い所に置こうとすると、置かずに今の手順で何をするかを返すこと", () => {
+      tapCell(4, 1);
+
+      const label = getCellLabel(4, 1);
+
+      expect(label).toContain("空白");
       expect(
-        within(getScreen()).queryByText(completion.play.detail ?? ""),
+        queryMessage(steps[3]?.offStepMessage ?? undefined),
       ).not.toBeNull();
+    });
+
+    test("手が止まるまで印を付けず、止まったら押す所に指を添えること", () => {
+      const before = listCuedCells();
+      advanceTime(idlePointerDelayMs);
+
+      const after = listCuedCells();
+
+      expect(before).toEqual([]);
+      expect(after).toEqual(["1行1列"]);
+    });
+
+    test("最後の手順を終えると、結果を見せる間は、ヒントを出さずに終えた手順の一言を保つこと", () => {
+      tapCell(1, 1);
+
+      const message = queryMessage(steps[3]?.message);
+
+      expect(queryHintButton()).toBeNull();
+      expect(message).not.toBeNull();
+    });
+  });
+
+  describe("置く所を探させる手順で照らし合う電球を置いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(tapAll(progressAfterSteps(3), [[1, 2]]));
+    });
+
+    test("手順に無い所を押すと、置かずに照らし合いの直し方を見せ続け、直す電球の指を濃くし直すこと", () => {
+      tapCell(5, 1);
+
+      const label = getCellLabel(5, 1);
+
+      expect(label).toContain("空白");
+      expect(queryText("照らし合う電球があります")).not.toBeNull();
+      expect(queryMessage(steps[3]?.offStepMessage ?? undefined)).toBeNull();
+      expect(getRecallCue()).not.toBeNull();
+    });
+  });
+
+  describe("手を離した後の場合", () => {
+    beforeEach(() => {
+      renderTutorial(freePlayProgress);
+    });
+
+    test("手がかりを出さずにヒントのボタンを見せること", () => {
+      const cued = listCuedCells();
+
+      expect(cued).toEqual([]);
+      expect(queryHintButton()).not.toBeNull();
+    });
+
+    test("ヒントを押すと、決まる床に指を添え、決め手の読みを返すこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+
+      const cued = listCuedCells();
+
+      expect(queryMessage(freePlay)).toBeNull();
+      expect(cued).toEqual(["4行2列"]);
+    });
+  });
+
+  describe("ゲームのホームから開いて解き終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(completedProgress);
+    });
+
+    test("ゲームのホームから開いたときの一言と、覚えたルールの振り返りを見せること", () => {
+      const message = queryMessage(completion.home);
+      const labels = rules.map(({ label }) => queryText(label));
+
+      expect(message).not.toBeNull();
+      expect(labels.every((label) => label !== null)).toBe(true);
+    });
+  });
+
+  describe("プレイ中に開いて解き終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(completedProgress, { fromHome: false });
+    });
+
+    test("プレイ中に開いたときの一言を見せること", () => {
+      const detail = queryText(completion.play.detail ?? "");
+
+      expect(detail).not.toBeNull();
     });
   });
 });

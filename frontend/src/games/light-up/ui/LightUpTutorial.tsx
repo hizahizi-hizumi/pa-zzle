@@ -63,6 +63,8 @@ type LightUpTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときだけ渡す。渡さなければプレイ中に開いたとみなす。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: LightUpTutorialProgress;
   onClose: () => void;
 };
 
@@ -103,10 +105,11 @@ function getCueGround(view: LightUpCellView | undefined): TutorialCueGround {
 export function LightUpTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: LightUpTutorialProps) {
-  const [progress, setProgress] = useState<LightUpTutorialProgress>(() =>
-    startTutorial(lightUpTutorial),
+  const [progress, setProgress] = useState<LightUpTutorialProgress>(
+    () => initialProgress ?? startTutorial(lightUpTutorial),
   );
   const [rejection, setRejection] = useState<LightUpTutorialRejection | null>(
     null,
