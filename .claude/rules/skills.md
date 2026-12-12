@@ -45,7 +45,7 @@ paths:
 
 ## SKILL.md
 
-- SKILL.md は 500 行以下を目安にする
+- 500 行以下にする
 - `description` には何をするかを最初に書く
 - `disable-model-invocation: true` でないスキルの `description` にはいつ使うかも書く
   - ユーザーが言いそうな言い回しを日本語と英語で挙げる
