@@ -646,10 +646,8 @@ describe("SolitaireTutorial", () => {
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
         value() {
-          let finish: () => void = function finishNothing() {};
-          const finished = new Promise<void>((resolve) => {
-            finish = resolve;
-          });
+          const { promise: finished, resolve: finish } =
+            Promise.withResolvers<void>();
           unfinished.push(finish);
           return { finished, finish, cancel() {} } as unknown as Animation;
         },
