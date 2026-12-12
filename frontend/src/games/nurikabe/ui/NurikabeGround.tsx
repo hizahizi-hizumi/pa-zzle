@@ -1,0 +1,3 @@
+export function NurikabeGround() {
+  return <div className="size-full bg-muted" />;
+}

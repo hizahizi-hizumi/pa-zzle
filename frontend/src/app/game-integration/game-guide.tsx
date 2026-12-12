@@ -11,6 +11,7 @@ import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHo
 import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
+import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
@@ -30,7 +31,8 @@ type GuideControl = { open: boolean; onClose: () => void };
 type TutorialControl = GuideControl & { playStart?: TutorialPlayStart };
 type GuideComponents = {
   HowToPlay: ComponentType<HowToPlayDialogControl>;
-  Tutorial: ComponentType<TutorialControl>;
+  /** チュートリアルをまだ登録していないゲームでは持たない。 */
+  Tutorial?: ComponentType<TutorialControl>;
 };
 
 const guides: Record<string, GuideComponents> = {
@@ -48,6 +50,7 @@ const guides: Record<string, GuideComponents> = {
     Tutorial: MinesweeperTutorial,
   },
   nanpure: { HowToPlay: NanpureHowToPlayDialog, Tutorial: NanpureTutorial },
+  nurikabe: { HowToPlay: NurikabeHowToPlayDialog },
   "parking-jam": {
     HowToPlay: ParkingJamHowToPlayDialog,
     Tutorial: ParkingJamTutorial,

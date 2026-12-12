@@ -10,6 +10,13 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { GameHowToView } from "@/views/GameHowToView";
 import { GameTutorialView } from "@/views/GameTutorialView";
 
+// 見つからない画面の仕掛けは盤面の大きさを測るので、出したかだけを見る。
+vi.mock("@/views/NotFoundView", () => ({
+  NotFoundView() {
+    return <p>見つからない画面</p>;
+  },
+}));
+
 const homePath = "/puzzles/nanpure";
 const playPath = "/puzzles/nanpure/play/np-example";
 
@@ -48,6 +55,22 @@ describe("GameHowToView", () => {
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
 
     expect(router.state.location.pathname).toBe(homePath);
+  });
+
+  describe("チュートリアルをまだ登録していないゲームの場合", () => {
+    beforeEach(() => {
+      renderGuide("/puzzles/nurikabe/how-to");
+    });
+
+    test("遊び方に、チュートリアルを始めるボタンを出さないこと", () => {
+      const dialog = screen.getByRole("dialog", { name: "ぬりかべの遊び方" });
+
+      const tutorialButton = within(dialog).queryByRole("button", {
+        name: "チュートリアルで遊んで覚える",
+      });
+
+      expect(tutorialButton).toBeNull();
+    });
   });
 
   test("遊び方からチュートリアルを始め、閉じると遊び方を開いた画面へ戻ること", async () => {
@@ -90,5 +113,17 @@ describe("GameTutorialView", () => {
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
 
     expect(router.state.location.pathname).toBe(playPath);
+  });
+
+  describe("チュートリアルをまだ登録していないゲームの場合", () => {
+    beforeEach(() => {
+      renderGuide("/puzzles/nurikabe/tutorial");
+    });
+
+    test("見つからない画面を出すこと", () => {
+      const notFound = screen.getByText("見つからない画面");
+
+      expect(notFound).toBeTruthy();
+    });
   });
 });

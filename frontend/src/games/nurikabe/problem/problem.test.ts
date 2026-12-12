@@ -1,0 +1,92 @@
+import {
+  assertNurikabeProblem,
+  getNurikabeSolveWorkload,
+  isCurrentNurikabeProblemIdentity,
+  isNurikabeRecordedProblemIdentity,
+  isNurikabeSolveWorkload,
+  NURIKABE_GENERATOR_VERSION,
+  type NurikabeProblem,
+} from "@/games/nurikabe/problem/problem";
+import { parseNurikabeClueRows } from "@/games/nurikabe/puzzle/board";
+
+describe("assertNurikabeProblem", () => {
+  const cases: readonly [string, NurikabeProblem][] = [
+    ["数字が1つも無い問題", parseNurikabeClueRows(["..", ".."])],
+    ["数字の合計が盤のマス数を超える問題", parseNurikabeClueRows(["3.", ".2"])],
+    ["海のマスが残らない問題", parseNurikabeClueRows(["4.", ".."])],
+    [
+      "数字の数がマスの数と合わない問題",
+      { width: 2, height: 2, clues: [1, null, null] },
+    ],
+  ];
+
+  test.each(cases)("%s を拒否すること", (_, problem) => {
+    const act = () => assertNurikabeProblem(problem);
+
+    expect(act).toThrow(RangeError);
+  });
+});
+
+describe("getNurikabeSolveWorkload", () => {
+  const problem = parseNurikabeClueRows(["3...", "....", "..2."]);
+
+  test("盤のマス数から数字の合計を引いた数を、塗る海のマスの数にすること", () => {
+    const workload = getNurikabeSolveWorkload(problem);
+
+    expect(workload).toEqual({ seaCellCount: 7 });
+  });
+});
+
+describe("isCurrentNurikabeProblemIdentity", () => {
+  const identity = {
+    generatorVersion: NURIKABE_GENERATOR_VERSION,
+    seed: "nk-polishkeep-101",
+    conditions: { width: 7, height: 7 },
+  };
+  const invalidCases = [
+    ["生成器の版が違う", { ...identity, generatorVersion: "0" }],
+    ["seed が空", { ...identity, seed: "" }],
+    ["条件が無い", { ...identity, conditions: undefined }],
+    ["盤の幅が0", { ...identity, conditions: { width: 0, height: 7 } }],
+  ] as const;
+
+  test("今の生成器の identity を受け入れること", () => {
+    const accepted = isCurrentNurikabeProblemIdentity(identity);
+
+    expect(accepted).toBe(true);
+  });
+
+  test.each(invalidCases)("%s identity を拒否すること", (_, value) => {
+    const accepted = isCurrentNurikabeProblemIdentity(value);
+
+    expect(accepted).toBe(false);
+  });
+});
+
+describe("isNurikabeRecordedProblemIdentity", () => {
+  const otherVersionIdentity = {
+    generatorVersion: "0",
+    seed: "nk-old",
+    conditions: { size: 5 },
+  };
+
+  test("生成器の版が今と違う identity も、記録の識別情報として受け入れること", () => {
+    const accepted = isNurikabeRecordedProblemIdentity(otherVersionIdentity);
+
+    expect(accepted).toBe(true);
+  });
+});
+
+describe("isNurikabeSolveWorkload", () => {
+  const cases = [
+    ["海のマスの数が正の整数", { seaCellCount: 30 }, true],
+    ["海のマスの数が0", { seaCellCount: 0 }, false],
+    ["海のマスの数が無い", {}, false],
+  ] as const;
+
+  test.each(cases)("%s 値を %s と判定すること", (_, value, expected) => {
+    const accepted = isNurikabeSolveWorkload(value);
+
+    expect(accepted).toBe(expected);
+  });
+});
