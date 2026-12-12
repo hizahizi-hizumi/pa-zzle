@@ -1,6 +1,6 @@
-import { findSolitaireSolution } from "@/games/solitaire/problem/difficulty-analysis";
 import reference from "@/games/solitaire/problem/generation/research-reference.json";
 import { replaySolitaireSolution } from "@/games/solitaire/problem/generation/solution-replay";
+import { findSolitaireSolution } from "@/games/solitaire/problem/generation/solution-search";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
 describe("replaySolitaireSolution", () => {

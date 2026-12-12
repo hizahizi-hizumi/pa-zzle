@@ -37,10 +37,12 @@ const state: SolitaireState = {
 };
 const stock: SolitairePile = { pile: "stock" };
 const waste: SolitairePile = { pile: "waste" };
-const column = (columnIndex: number) =>
-  ({ pile: "column", columnIndex }) as const;
-const foundation = (suit: "spades" | "hearts" | "diamonds" | "clubs") =>
-  ({ pile: "foundation", suit }) as const;
+function column(columnIndex: number) {
+  return { pile: "column", columnIndex } as const;
+}
+function foundation(suit: "spades" | "hearts" | "diamonds" | "clubs") {
+  return { pile: "foundation", suit } as const;
+}
 
 describe("selectSolitairePile", () => {
   describe("山札を押した場合", () => {

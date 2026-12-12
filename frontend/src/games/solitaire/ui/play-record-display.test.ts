@@ -1,15 +1,16 @@
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import { createSolitairePlayRecord } from "@/games/solitaire/play-record";
 import {
-  decodeSolitairePoolEntry,
   listSolitairePoolEntries,
+  restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
 import { solitairePlayRecordDisplay } from "@/games/solitaire/ui/play-record-display";
 
 // 組札へ運ぶほかの手が20手の配り方の基準時間267秒を133.5秒超え、取り消した手3手。速さ30点・安定性51点。
 const record = createSolitairePlayRecord({
   difficulty: "2",
-  problemIdentity: decodeSolitairePoolEntry(listSolitairePoolEntries("2")[0]!),
+  problemIdentity: restoreSolitairePoolEntry(listSolitairePoolEntries("2")[0]!)
+    .identity,
   startedAt: 1_000,
   completedAt: 401_500,
   result: {

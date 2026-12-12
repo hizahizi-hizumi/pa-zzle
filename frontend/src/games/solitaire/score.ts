@@ -50,7 +50,7 @@ type SolitairePlayScoreInput = SolitaireTimeDeltaInput & {
   retractedMoveCount: number;
 };
 
-export function calculateSolitaireSpeedFullScoreMs({
+function calculateSolitaireSpeedFullScoreMs({
   extraMoveCount,
 }: SolitaireSolveWorkload): number {
   return (
@@ -98,3 +98,5 @@ export function calculateSolitairePlayScore({
     ),
   });
 }
+
+export const _private = { calculateSolitaireSpeedFullScoreMs };

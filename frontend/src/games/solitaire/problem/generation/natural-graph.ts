@@ -10,6 +10,7 @@ import {
   runStart,
   SUIT,
 } from "@/games/solitaire/problem/generation/card-tables";
+import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
 /**
  * 試すモデル（素朴な解き方）の網。素朴な解き方は、置ける手だけを打ち、置ける手が無いときだけ実際の山札の順で1枚めくる。
@@ -44,7 +45,7 @@ export type NaturalMove =
   | { type: "PF"; from: number; at: number; to: number };
 
 /** 素朴な手の範囲。`empty` は列を空ける手、`partialToFoundation` は PF を打つか。 */
-export type NaturalMoveVariant = {
+type NaturalMoveVariant = {
   empty: boolean;
   partialToFoundation: boolean;
 };
@@ -311,7 +312,7 @@ export const NATURAL_GRAPH_NODE_LIMIT = 400_000;
  * 素朴な解き方で行ける局面の網を作る。同じ局面（列の並び替えで同じものを含む）へ進む手は1つの手として数える。
  * 素朴な手は打つたびに「組札の枚数×3 + 正しく重なった組 − 正しくない組 + 列の札の数」が増えるので、網は輪を持たない。
  */
-export function buildNaturalGraph(
+function buildNaturalGraph(
   columns: readonly (readonly number[])[],
   stock: readonly number[],
   variant: NaturalMoveVariant,
@@ -426,11 +427,11 @@ export function orderNaturalGraph(graph: NaturalGraph): string[] {
   return order.reverse();
 }
 
-/**
- * 素朴な解き方の段 T。1 = どの道筋も勝ちで終わる、2 = 勝ちの道筋と詰みの道筋の両方がある、3 = どの道筋も詰みで終わる。
- * 網をたどり切れなければ `null`。
- */
-export function classifyNaturalGraph(graph: NaturalGraph): 1 | 2 | 3 | null {
+/** 素朴な解き方の段 T。1 = どの道筋も勝ちで終わる、2 = 勝ちの道筋と詰みの道筋の両方がある、3 = どの道筋も詰みで終わる。 */
+export type NaturalTier = 1 | 2 | 3;
+
+/** 網の段 T。網をたどり切れなければ `null`。 */
+function classifyNaturalGraph(graph: NaturalGraph): NaturalTier | null {
   const { nodes, root } = graph;
   if (root.kind === "win") {
     return 1;
@@ -500,6 +501,51 @@ export function restrictNaturalGraphToSafeFoundations(
     nodes.set(key, safe.length > 0 ? { state: node.state, edges: safe } : node);
   }
   return { root: graph.root, nodes, complete: graph.complete };
+}
+
+/** 素朴な手の4つの変種。段1・段3 は「すべての道筋」についての約束なので、4つのどれでも同じ段のときだけ使う。 */
+const naturalMoveVariants = {
+  full: { empty: true, partialToFoundation: true },
+  noEmpty: { empty: false, partialToFoundation: true },
+  noPartial: { empty: true, partialToFoundation: false },
+  basic: { empty: false, partialToFoundation: false },
+} as const satisfies Record<string, NaturalMoveVariant>;
+
+type NaturalMoveVariantName = keyof typeof naturalMoveVariants;
+
+/**
+ * 素朴な解き方の分析。網が大きすぎてたどり切れない段は `null`。
+ * - `tiers`: 変種ごとの段 T。
+ * - `safeTier`: 安全な組札送りがある局面ではそれだけを打つ網での段（素朴な手すべてで）。
+ * - `graph`: 罠の分析に使う、素朴な手すべての網。
+ */
+export type NaturalPlay = {
+  tiers: Record<NaturalMoveVariantName, NaturalTier | null>;
+  safeTier: NaturalTier | null;
+  graph: NaturalGraph;
+};
+
+/** 素朴な解き方の網を4つの変種で作り、段 T を求める。読むモデルは使わない。 */
+export function analyzeNaturalPlay({
+  columns,
+  stock,
+}: SolitaireProblem): NaturalPlay {
+  function build(variant: NaturalMoveVariant): NaturalGraph {
+    return buildNaturalGraph(columns, stock, variant);
+  }
+  const graph = build(naturalMoveVariants.full);
+  return {
+    tiers: {
+      full: classifyNaturalGraph(graph),
+      noEmpty: classifyNaturalGraph(build(naturalMoveVariants.noEmpty)),
+      noPartial: classifyNaturalGraph(build(naturalMoveVariants.noPartial)),
+      basic: classifyNaturalGraph(build(naturalMoveVariants.basic)),
+    },
+    safeTier: classifyNaturalGraph(
+      restrictNaturalGraphToSafeFoundations(graph),
+    ),
+    graph,
+  };
 }
 
 /** 素朴な局面の、読むモデルの山札（山札と捨て札の札）。 */

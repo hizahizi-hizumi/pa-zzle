@@ -4,9 +4,9 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
+import { generateSolitaireProblem } from "@/games/solitaire/problem/generator";
 import {
   createSolitaireProblemIdentity,
-  restoreSolitaireProblem,
   type SOLITAIRE_GENERATOR_VERSION,
   type SolitaireIdentifiedProblem,
   type SolitaireProblem,
@@ -40,7 +40,7 @@ export type SolitairePooledProblem = SolitaireIdentifiedProblem & {
   workload: SolitaireSolveWorkload;
 };
 
-export function decodeSolitairePoolEntry([
+function decodeSolitairePoolEntry([
   candidate,
 ]: SolitaireProblemPoolEntry): SolitaireProblemIdentity {
   return createSolitaireProblemIdentity(String(candidate));
@@ -51,7 +51,7 @@ export function restoreSolitairePoolEntry(
 ): SolitairePooledProblem {
   const [, extraMoveCount] = entry;
   return {
-    ...restoreSolitaireProblem(decodeSolitairePoolEntry(entry)),
+    ...generateSolitaireProblem(decodeSolitairePoolEntry(entry)),
     workload: { extraMoveCount },
   };
 }

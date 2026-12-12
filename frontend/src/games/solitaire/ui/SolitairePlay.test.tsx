@@ -203,12 +203,13 @@ describe("SolitairePlay", () => {
       }) as unknown as typeof ResizeObserver;
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
-        value: () =>
-          ({
+        value() {
+          return {
             finished: new Promise<void>(() => undefined),
             finish() {},
             cancel() {},
-          }) as unknown as Animation,
+          } as unknown as Animation;
+        },
       });
       vi.stubGlobal(
         "matchMedia",

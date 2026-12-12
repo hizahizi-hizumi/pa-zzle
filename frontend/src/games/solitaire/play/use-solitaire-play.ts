@@ -164,11 +164,14 @@ type SolitairePlayState = {
  * もう一度出したり、読み戻した後に押した操作を前の操作と取り違えたりしないようにする。
  */
 const solitairePlayStateCodec: PlayStateCodec<SolitairePlayState> = {
-  serialize: ({ operation: _operation, ...state }) => state,
-  deserialize: (value) =>
-    isRecordObject(value)
+  serialize({ operation: _operation, ...state }) {
+    return state;
+  },
+  deserialize(value) {
+    return isRecordObject(value)
       ? ({ ...value, operation: null } as SolitairePlayState)
-      : null,
+      : null;
+  },
 };
 
 function createPlayState(

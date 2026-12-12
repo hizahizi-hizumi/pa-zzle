@@ -1,10 +1,12 @@
 import {
+  _private,
   calculateSolitairePlayScore,
-  calculateSolitaireSpeedFullScoreMs,
   calculateSolitaireSpeedScoreRule,
   calculateSolitaireTimeDeltaMs,
   SOLITAIRE_SCORE_MAXIMUMS,
 } from "@/games/solitaire/score";
+
+const { calculateSolitaireSpeedFullScoreMs } = _private;
 
 // 組札へ運ぶほかの手が20手の配り方。基準時間は 15 + 52 × 2 + 24 × 2 + 20 × 5 = 267秒、0点はその3倍の801秒。
 const workload = { extraMoveCount: 20 };

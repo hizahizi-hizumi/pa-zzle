@@ -1,24 +1,52 @@
-import {
-  analyzeSolitaireNaturalPlay,
-  analyzeSolitaireTraps,
-} from "@/games/solitaire/problem/difficulty-analysis";
+import { analyzeNaturalPlay } from "@/games/solitaire/problem/generation/natural-graph";
 import reference from "@/games/solitaire/problem/generation/research-reference.json";
-import { measureTrapWork } from "@/games/solitaire/problem/generation/trap-analysis";
+import {
+  analyzeNaturalTraps,
+  measureTrapWork,
+} from "@/games/solitaire/problem/generation/trap-analysis";
 
-describe("measureTrapWork", () => {
-  // 調査コード solitaire_difficulty.py の deal(seed) のうち、罠を調べた配り方から、確かな致命の手の有無の
-  // それぞれで分析の軽いものを選ぶ。
-  const sampledSeeds = new Set([2, 53, 103, 282, 307, 363]);
-  const analyzed = reference.cases.flatMap(
-    ({ seed, columns, stock, traps }) => {
-      if (traps === null || !sampledSeeds.has(seed)) {
-        return [];
-      }
-      const natural = analyzeSolitaireNaturalPlay({ columns, stock });
-      const { all, labels } = analyzeSolitaireTraps(natural);
-      return [{ seed, graph: natural.graph, labels, fine: all.fine }];
+// 期待値は導入調査の調査コード solitaire_difficulty.py（版7）が書き出した値（research-reference.json の about）。
+
+// 調査コードの deal(seed) のうち、罠を調べた配り方。網と罠の分析は重いので、1つの配り方につき1回だけ求める。
+const trapCases = reference.cases.flatMap(({ seed, columns, stock, traps }) => {
+  if (traps === null) {
+    return [];
+  }
+  const play = analyzeNaturalPlay({ columns, stock });
+  return [{ seed, play, traps: analyzeNaturalTraps(play), expected: traps }];
+});
+
+describe("analyzeNaturalTraps", () => {
+  const cases = trapCases.map(
+    ({ seed, play, traps, expected }) => [seed, play, traps, expected] as const,
+  );
+
+  test.each(cases)(
+    "調査コードの deal(%s) の、読むモデルの問い合わせの量と G の幅が調査コードと同じであること",
+    (_, play, traps, expected) => {
+      const measured = {
+        safeTier: play.safeTier,
+        oracle: traps.oracle,
+        all: traps.all,
+        safe: traps.safe,
+      };
+
+      expect(measured).toEqual(expected);
     },
   );
+});
+
+describe("measureTrapWork", () => {
+  // 罠を調べた配り方から、確かな致命の手の有無のそれぞれで分析の軽いものを選ぶ。
+  const sampledSeeds = new Set([2, 53, 103, 282, 307, 363]);
+  const analyzed = trapCases
+    .filter(({ seed }) => sampledSeeds.has(seed))
+    .map(({ seed, play, traps }) => ({
+      seed,
+      graph: play.graph,
+      labels: traps.labels,
+      fine: traps.all.fine,
+    }));
   const withoutSureTrap = analyzed
     .filter(({ fine }) => fine.sure === 0)
     .map(({ seed, graph, labels }) => [seed, graph, labels] as const);

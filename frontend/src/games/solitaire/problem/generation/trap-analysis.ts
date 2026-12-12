@@ -9,9 +9,11 @@ import {
   type NaturalEdge,
   type NaturalGraph,
   type NaturalNode,
+  type NaturalPlay,
   orderNaturalGraph,
+  restrictNaturalGraphToSafeFoundations,
 } from "@/games/solitaire/problem/generation/natural-graph";
-import type { ReadingOracle } from "@/games/solitaire/problem/generation/reading-model";
+import { ReadingOracle } from "@/games/solitaire/problem/generation/reading-model";
 
 /**
  * 致命の手と、罠の後の進み G。導入調査の調査コード `solitaire_difficulty.py` の `label_graph`・`fatal_depths`・
@@ -41,7 +43,7 @@ export type NaturalLabels = {
  * 2. 問い合わせなかった節点は、解けない節点からしか来ないので解けない。
  * 3. 打ち切りを絞る: 解ける子を持つ節点は解ける（素朴な手は規則の手）。解けない節点の子は解けない。
  */
-export function labelNaturalGraph(
+function labelNaturalGraph(
   graph: NaturalGraph,
   order: readonly string[],
   oracle: ReadingOracle,
@@ -185,14 +187,14 @@ function findLowestEnds(
  * 罠の後の進み G を求める。致命の手は、解ける局面から解けない局面へ移る素朴な手。G は、致命の手の後、素朴な解き方で
  * どう続けても詰むまでに組札に置かれる札の枚数の最小を、数え始めの局面から数えたもの。
  */
-export function measureTrapDepths(
+function measureTrapDepths(
   graph: NaturalGraph,
   labels: NaturalLabels,
 ): SolitaireTrapDepths {
   const { nodes, root } = graph;
   const order = orderNaturalGraph(graph);
   const lowest = findLowestEnds(graph, order);
-  const labelOf = (child: NaturalChild): boolean | null => {
+  function labelOf(child: NaturalChild): boolean | null {
     if (child.kind === "win") {
       return true;
     }
@@ -200,15 +202,17 @@ export function measureTrapDepths(
       return readLabel(labels.nodes, child.key);
     }
     return readLabel(labels.stuck, child.key);
-  };
-  const lowOf = (child: NaturalChild): number =>
-    child.kind === "win"
+  }
+  function lowOf(child: NaturalChild): number {
+    return child.kind === "win"
       ? COMPLETE_FOUNDATION_COUNT
       : child.kind === "node"
         ? lowest.get(child.key)!
         : countFoundationCards(child.state.foundations);
-  const foundationsOf = (key: string): number =>
-    countFoundationCards(nodes.get(key)!.state.foundations);
+  }
+  function foundationsOf(key: string): number {
+    return countFoundationCards(nodes.get(key)!.state.foundations);
+  }
 
   // 規則の1手で区切った G（致命の手すべて）。
   const fineSure: number[] = [];
@@ -271,8 +275,9 @@ export function measureTrapDepths(
   // 本当の選ぶ所と、各節点の行き先。
   const destination = new Map<string, NaturalChild>();
   const realChoices = new Set<string>();
-  const destinationOf = (child: NaturalChild): NaturalChild =>
-    child.kind === "node" ? destination.get(child.key)! : child;
+  function destinationOf(child: NaturalChild): NaturalChild {
+    return child.kind === "node" ? destination.get(child.key)! : child;
+  }
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const key = order[index]!;
     const targets = new Map<string, NaturalChild>();
@@ -336,6 +341,49 @@ export function measureTrapDepths(
   };
 }
 
+/** 読むモデルの1回の問い合わせと、1問の合計の局面数の上限（調査で決めた値。打ち切りは1回だけ流す）。 */
+const SOLITAIRE_ORACLE_QUERY_LIMIT = 40_000;
+const SOLITAIRE_ORACLE_BUDGET = 2_000_000;
+
+/**
+ * 罠の分析。素朴な手すべての網（`all`）と、安全な組札送りだけを先に打つ網（`safe`）で、罠の後の進み G を区切り方の両端で求める。
+ * `safe` は、その網の段が2か3のときだけ求める。`labels` は網に付けた札。
+ * `oracle` は読むモデルに問い合わせた回数と調べた局面数と、打ち切った回数。
+ */
+export type NaturalTraps = {
+  all: SolitaireTrapDepths;
+  safe: SolitaireTrapDepths | null;
+  labels: NaturalLabels;
+  oracle: { queries: number; nodes: number; unknown: number };
+};
+
+/** 解けると確かめた配り方の、段2・段3 の網に読むモデルで解けるかの札を付け、罠の後の進みを求める。 */
+export function analyzeNaturalTraps({
+  graph,
+  safeTier,
+}: NaturalPlay): NaturalTraps {
+  const oracle = new ReadingOracle(
+    SOLITAIRE_ORACLE_QUERY_LIMIT,
+    SOLITAIRE_ORACLE_BUDGET,
+  );
+  const labels = labelNaturalGraph(graph, orderNaturalGraph(graph), oracle);
+  const all = measureTrapDepths(graph, labels);
+  const safe =
+    safeTier === 2 || safeTier === 3
+      ? measureTrapDepths(restrictNaturalGraphToSafeFoundations(graph), labels)
+      : null;
+  return {
+    all,
+    safe,
+    labels,
+    oracle: {
+      queries: oracle.queries,
+      nodes: oracle.used,
+      unknown: oracle.unknown,
+    },
+  };
+}
+
 /**
  * 確かな致命の手の後の作業量（検査 A5 で、G が作業量の言い換えになっていないかを見るためのもの。分類には使わない）。
  * どれも、G が最大の確かな致命の手（規則の1手で区切る。鎖からの下限は含めない。同じ G なら詰むまでの手が多い方）の、
@@ -386,7 +434,7 @@ export function measureTrapWork(
   const { nodes } = graph;
   const order = orderNaturalGraph(graph);
   const paths = new Map<string, TrapPath>();
-  const pathOf = (child: NaturalChild): TrapPath => {
+  function pathOf(child: NaturalChild): TrapPath {
     if (child.kind === "node") {
       return paths.get(child.key)!;
     }
@@ -400,7 +448,7 @@ export function measureTrapWork(
       safePlacements: 0,
       chosenPlacements: 0,
     };
-  };
+  }
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const key = order[index]!;
     const node = nodes.get(key)!;

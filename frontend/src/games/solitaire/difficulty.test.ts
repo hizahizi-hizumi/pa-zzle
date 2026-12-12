@@ -17,15 +17,7 @@ function createNatural(
   tiers: Tiers,
   safeTier: SolitaireNaturalTier | null,
 ): SolitaireNaturalAnalysis {
-  return {
-    tiers,
-    safeTier,
-    graph: {
-      root: { kind: "win", key: "win" },
-      nodes: new Map(),
-      complete: true,
-    },
-  };
+  return { tiers, safeTier, graphNodeCount: 0 };
 }
 
 /** 規則の1手の端と本当の選ぶ所の端が、どちらも [low, high] の幅の G。 */
@@ -44,12 +36,7 @@ function createTraps(
   all: SolitaireTrapDepths,
   safe: SolitaireTrapDepths | null = null,
 ): SolitaireTrapAnalysis {
-  return {
-    all,
-    safe,
-    labels: { nodes: new Map(), stuck: new Map() },
-    oracle: { queries: 1, nodes: 1, unknown: 0 },
-  };
+  return { all, safe, oracle: { queries: 1, nodes: 1, unknown: 0 } };
 }
 
 function analyzed(
@@ -57,7 +44,7 @@ function analyzed(
   safeTier: SolitaireNaturalTier | null,
   traps: SolitaireTrapAnalysis | null,
 ): SolitaireDifficultyAnalysis {
-  return { state: "analyzed", natural: createNatural(tiers, safeTier), traps };
+  return { status: "analyzed", natural: createNatural(tiers, safeTier), traps };
 }
 
 const tier1: Tiers = { full: 1, noEmpty: 1, noPartial: 1, basic: 1 };
@@ -90,7 +77,7 @@ describe("assessSolitaireDifficulty", () => {
   ])[] = [
     [
       "解き筋が見つからない",
-      { state: "invalid", natural: createNatural(tier2, 1) },
+      { status: "invalid", natural: createNatural(tier2, 1) },
       { status: "invalid" },
     ],
     [
