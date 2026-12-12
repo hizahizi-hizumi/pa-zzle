@@ -18,7 +18,7 @@ paths:
 - `features/collection/` はゲーム横断の集計・推移を所有する。
 - `features/random-play/` は出題条件と候補の選択を所有する。
 - `features/settings/` は設定UIとゲームの並び順を所有する。
-- `components/` は複数の画面・ゲームで意味と操作を共有するUIを所有する。
+- `components/` は複数の画面・ゲームで意味と操作を共有するUIと、`.claude/rules/game-structure.md` の「遊び方」が置き場所に決めた遊び方の共通の部品を所有する。
 - `lib/` は機能固有の意味を知らない技術基盤を所有する。
 - `lib/audio/` は音声の取得・復号・再生・音量保持を所有する。
 - `lib/app-launch.ts` は共有起動ランタイムの限定例外として、タイトルの読み込み進捗・開始・終了・購読を所有する。
