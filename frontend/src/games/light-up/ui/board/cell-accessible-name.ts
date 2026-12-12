@@ -1,3 +1,4 @@
+import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 
 const clueStateNames = {
@@ -6,20 +7,26 @@ const clueStateNames = {
   over: "多すぎる",
 } as const satisfies Record<NonNullable<LightUpCellView["clueState"]>, string>;
 
-const placementNames = {
+/** マスに置いたものの読み上げの名前。盤面と、遊び方の触れる例で同じ名前を使う。 */
+export const lightUpPlacementNames = {
   bulb: "電球",
   mark: "置かない印",
-} as const;
+} as const satisfies Record<Exclude<LightUpPlacement, null>, string>;
 
 function describeContent(view: LightUpCellView): string[] {
   const { square } = view;
   if (square.kind === "black") {
-    return square.clue === null || view.clueState === null
-      ? ["黒いマス"]
-      : [`黒いマス 数字${square.clue}`, clueStateNames[view.clueState]];
+    if (square.clue === null) {
+      return ["柱"];
+    }
+    // 比べは、まだ伝えていないとき（チュートリアルの数字のルールの前）は無いので、数字だけを読む。
+    return [
+      `柱 数字${square.clue}`,
+      ...(view.clueState === null ? [] : [clueStateNames[view.clueState]]),
+    ];
   }
   return [
-    view.placement === null ? "空白" : placementNames[view.placement],
+    view.placement === null ? "空白" : lightUpPlacementNames[view.placement],
     view.lit ? "照らされている" : "暗い",
     ...(view.conflicting ? ["照らし合う"] : []),
   ];

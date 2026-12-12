@@ -1,9 +1,6 @@
-import { cn } from "@/lib/utils";
-
 type LightUpBulbProps = {
   /** 電球の地の色。照らし合う電球の赤を重ねるときは、同じ形を赤で描く。 */
   tone: "lit" | "violation";
-  className?: string;
 };
 
 const fillByTone = {
@@ -11,13 +8,13 @@ const fillByTone = {
   violation: "fill-(--gallery-violation)",
 } as const satisfies Record<LightUpBulbProps["tone"], string>;
 
-/** 展示室の天井から下がる丸い電球。口金を下に置き、ガラスの丸みに光の映り込みを描く。 */
-export function LightUpBulb({ tone, className }: LightUpBulbProps) {
+/** 展示室の天井から下がる丸い電球。口金を下に置き、ガラスの丸みに光の映り込みを描く。置き場所いっぱいに描く。 */
+export function LightUpBulb({ tone }: LightUpBulbProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={cn("pointer-events-none", className)}
+      className="pointer-events-none size-full"
     >
       <circle cx="12" cy="10.5" r="7.5" className={fillByTone[tone]} />
       <rect

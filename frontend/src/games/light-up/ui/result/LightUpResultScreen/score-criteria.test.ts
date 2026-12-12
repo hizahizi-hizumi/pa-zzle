@@ -21,9 +21,9 @@ describe("getLightUpScoreCriteria", () => {
     expect(accuracy?.description).toContain("「待った」1回につき2点");
   });
 
-  test("速さは白いマスの数から基準時間を求める式を言うこと", () => {
+  test("速さは床のマスの数から基準時間を求める式を言うこと", () => {
     const [, speed] = getLightUpScoreCriteria(result);
 
-    expect(speed?.description).toContain("盤面把握10秒 + 白いマス28マス × 3秒");
+    expect(speed?.description).toContain("盤面把握10秒 + 床28マス × 3秒");
   });
 });
