@@ -98,3 +98,5 @@ export function PlayableFukumenzan({
     </>
   );
 }
+
+export const _private = { createPlayRecord };
