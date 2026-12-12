@@ -70,3 +70,12 @@ paths:
   ```
 
 - 手順の中で起動するほかのスキルは `disable-model-invocation: true` でないものに限る
+- サブエージェントに任せる作業は、使うスキルを含めてその中でエージェントを起動しないものに限る
+
+  ```
+  OK:
+  1. `general-purpose` エージェントに直させる
+  2. `smart-pr` スキルを起動して PR にする
+  NG:
+  1. `general-purpose` エージェントに直させ、`smart-pr` スキルで PR にさせる
+  ```
