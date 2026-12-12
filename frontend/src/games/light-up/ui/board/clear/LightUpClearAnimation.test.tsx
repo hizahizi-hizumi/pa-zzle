@@ -32,7 +32,7 @@ describe("LightUpClearAnimation", () => {
         () => ({ cancel: vi.fn() }) as unknown as Animation,
       );
       Element.prototype.animate = animate;
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.stubGlobal(
         "matchMedia",
         vi.fn(() => ({ matches: true }) as MediaQueryList),
