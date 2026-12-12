@@ -90,15 +90,18 @@ describe("GoalPlayback", () => {
 
     test("始まりの盤面を見せ、見せ直すボタンはまだ使えないこと", () => {
       const foundations = readFoundations();
+      const disabled = getReplayButton().disabled;
 
       expect(foundations).toEqual(startFoundations);
-      expect(getReplayButton().disabled).toBe(true);
+      expect(disabled).toBe(true);
     });
 
     test("始まりの盤面を見せた後、1枚目の ♠A を組札へ運ぶこと", () => {
       advance(GOAL_START_HOLD_MS);
 
-      expect(readFoundations()).toEqual([
+      const foundations = readFoundations();
+
+      expect(foundations).toEqual([
         "♠の組札、♠A",
         "♥の組札、なし",
         "♦の組札、なし",
@@ -106,24 +109,18 @@ describe("GoalPlayback", () => {
       ]);
     });
 
-    test("手と手の間を、終盤ほど短くすること", () => {
-      const intervals = [2, moveCount].map(
-        (step) => getMoveDelayMs(step) - getMoveDelayMs(step - 1),
-      );
-
-      expect(intervals[1]).toBeLessThan(intervals[0]!);
-    });
-
     test("最後の札を運び終えるまでに、音を鳴らさないこと", () => {
       advance(lastMoveAtMs + 5_000);
 
-      expect(vi.mocked(playSound)).not.toHaveBeenCalled();
+      expect(playSound).not.toHaveBeenCalled();
     });
 
     test("最後の札を運ぶと、組札がどれも K になること", () => {
       advance(lastMoveAtMs);
 
-      expect(readFoundations()).toEqual(goalFoundations);
+      const foundations = readFoundations();
+
+      expect(foundations).toEqual(goalFoundations);
     });
 
     describe("運んでいる途中の場合", () => {
@@ -134,8 +131,11 @@ describe("GoalPlayback", () => {
       test("盤面を押すと、運び終えた姿へ飛ばすこと", () => {
         fireEvent.click(querySkipTarget()!);
 
-        expect(readFoundations()).toEqual(goalFoundations);
-        expect(getReplayButton().disabled).toBe(false);
+        const foundations = readFoundations();
+        const disabled = getReplayButton().disabled;
+
+        expect(foundations).toEqual(goalFoundations);
+        expect(disabled).toBe(false);
       });
 
       test("飛ばす所を盤面の全体に重ね、盤面の大きさと同じ所を押せるようにすること", () => {
@@ -163,16 +163,26 @@ describe("GoalPlayback", () => {
       test("見せ直すボタンを押すと、始まりの盤面に戻して、また飛ばせるようにすること", () => {
         fireEvent.click(getReplayButton());
 
-        expect(readFoundations()).toEqual(startFoundations);
-        expect(querySkipTarget()).not.toBeNull();
+        const foundations = readFoundations();
+        const skipTarget = querySkipTarget();
+
+        expect(foundations).toEqual(startFoundations);
+        expect(skipTarget).not.toBeNull();
       });
     });
   });
 
-  describe("札が移る動きを流して運び終えた場合", () => {
+  describe("札が移る動きを流す場合", () => {
     const keyframes: Keyframe[][] = [];
 
-    beforeEach(async () => {
+    /** 札を組札へ運ぶ動き。クリアの動きと分けるため、札を位置から動かす動きだけを読む。 */
+    function listMoveKeyframes(): Keyframe[][] {
+      return keyframes.filter(([first]) =>
+        /^translate\(-?[\d.]+px/.test(String(first?.transform)),
+      );
+    }
+
+    beforeEach(() => {
       keyframes.length = 0;
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
@@ -186,26 +196,37 @@ describe("GoalPlayback", () => {
         },
       });
       render(<GoalPlayback />);
-      advance(GOAL_START_HOLD_MS);
-      for (let step = 2; step <= moveCount; step += 1) {
-        advance(getMoveDelayMs(step) - getMoveDelayMs(step - 1));
-      }
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(5_000);
-      });
     });
 
     afterEach(() => {
       Reflect.deleteProperty(HTMLElement.prototype, "animate");
     });
 
-    test("札を組札へ運ぶ動きを手の数だけ流し、見せ直すボタンを出した後に流し直さないこと", () => {
-      const moves = keyframes.filter(([first]) =>
-        /^translate\(-?[\d.]+px/.test(String(first?.transform)),
-      );
+    test("始まりの盤面を見せた後、1枚目を組札へ運ぶ動きを流すこと", () => {
+      advance(GOAL_START_HOLD_MS);
 
-      expect(getReplayButton().disabled).toBe(false);
-      expect(moves).toHaveLength(moveCount);
+      const moves = listMoveKeyframes();
+
+      expect(moves).toHaveLength(1);
+    });
+
+    describe("最後の札を運んだ場合", () => {
+      beforeEach(() => {
+        advance(lastMoveAtMs);
+        keyframes.length = 0;
+      });
+
+      test("クリアの動きを終えて見せ直すボタンを出した後に、運ぶ動きを流し直さないこと", async () => {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(5_000);
+        });
+
+        const moves = listMoveKeyframes();
+        const disabled = getReplayButton().disabled;
+
+        expect(disabled).toBe(false);
+        expect(moves).toEqual([]);
+      });
     });
   });
 
@@ -218,22 +239,37 @@ describe("GoalPlayback", () => {
     test("始まりの盤面を見せてから、運び終えた姿を動かさずに見せること", () => {
       advance(GOAL_START_HOLD_MS);
 
-      expect(readFoundations()).toEqual(goalFoundations);
-      expect(getReplayButton().disabled).toBe(false);
+      const foundations = readFoundations();
+      const disabled = getReplayButton().disabled;
+
+      expect(foundations).toEqual(goalFoundations);
+      expect(disabled).toBe(false);
     });
   });
+});
 
-  describe("getMoveOperation", () => {
-    const steps = goalFigure.moves.map((_, index) => index + 1);
+describe("getMoveOperation", () => {
+  const steps = goalFigure.moves.map((_, index) => index + 1);
 
-    test("最後の手だけをクリアの手として知らせること", () => {
-      const operations = steps.map((step) => getMoveOperation(step, 0));
+  test("最後の手だけをクリアの手として知らせること", () => {
+    const operations = steps.map((step) => getMoveOperation(step, 0));
 
-      expect(
-        operations.map((operation) =>
-          operation?.type === "moved" ? operation.isClearingMove : null,
-        ),
-      ).toEqual([...Array(moveCount - 1).fill(false), true]);
-    });
+    const clearing = operations.map((operation) =>
+      operation?.type === "moved" ? operation.isClearingMove : null,
+    );
+
+    expect(clearing).toEqual([...Array(moveCount - 1).fill(false), true]);
+  });
+});
+
+describe("getMoveDelayMs", () => {
+  const steps = [2, moveCount];
+
+  test("手と手の間を、終盤ほど短くすること", () => {
+    const [first, last] = steps.map(
+      (step) => getMoveDelayMs(step) - getMoveDelayMs(step - 1),
+    );
+
+    expect(last).toBeLessThan(first ?? 0);
   });
 });
