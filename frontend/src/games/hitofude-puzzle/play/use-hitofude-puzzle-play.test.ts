@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   createHitofudePuzzleResult,
   type HitofudePuzzleBlockedMove,
+  type HitofudePuzzlePathNotice,
   useHitofudePuzzlePlay,
 } from "@/games/hitofude-puzzle/play/use-hitofude-puzzle-play";
 import { generateHitofudePuzzleProblem } from "@/games/hitofude-puzzle/problem/generator";
@@ -52,6 +53,7 @@ function extendPath(
 function renderRestoredPlay(
   session: HitofudePuzzleSession,
   blockedMove: HitofudePuzzleBlockedMove | null = null,
+  pathNotice: HitofudePuzzlePathNotice | null = null,
 ): HookResult {
   savePlayState("hitofude-puzzle", problemId, {
     problemIdentity: initial.identity,
@@ -59,7 +61,7 @@ function renderRestoredPlay(
     session,
     progress: "playing",
     blockedMove,
-    pathNotice: null,
+    pathNotice,
   });
   return renderHook(() =>
     useHitofudePuzzlePlay(difficulty, initial, undefined, problemId),
@@ -237,10 +239,27 @@ describe("useHitofudePuzzlePlay", () => {
   });
 
   describe("始点から2マス延ばした盤面の場合", () => {
+    const extendedNotice: HitofudePuzzlePathNotice = {
+      id: 0,
+      change: "extended",
+      head: solution[2]!,
+    };
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderRestoredPlay(extendPath(solution.slice(1, 3), Date.now()));
+      result = renderRestoredPlay(
+        extendPath(solution.slice(1, 3), Date.now()),
+        null,
+        extendedNotice,
+      );
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      tap(result, solution[3]!);
+      const { pathNotice } = result.current;
+
+      expect(pathNotice).toMatchObject({ change: "extended" });
+      expect(pathNotice?.id).not.toBe(extendedNotice.id);
     });
 
     test("道を延ばすと、延びたことを残すこと", () => {

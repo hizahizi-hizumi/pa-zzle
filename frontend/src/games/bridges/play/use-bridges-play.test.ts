@@ -1,7 +1,10 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
-import { useBridgesPlay } from "@/games/bridges/play/use-bridges-play";
+import {
+  type BridgesEdgeNotice,
+  useBridgesPlay,
+} from "@/games/bridges/play/use-bridges-play";
 import type { BridgesPooledProblem } from "@/games/bridges/problem/problem-pool";
 import { measureBridgesSolveWorkload } from "@/games/bridges/problem/workload";
 import { selectBridgesProblemForDifficulty } from "@/games/bridges/problem-selection";
@@ -51,6 +54,7 @@ function placeBridges(
 function storePlayState(
   pooled: BridgesPooledProblem,
   session: BridgesSession,
+  edgeNotice: BridgesEdgeNotice | null = null,
 ): ProblemId {
   const problemId = createProblemId(pooled.identity);
   savePlayState("bridges", problemId, {
@@ -58,7 +62,7 @@ function storePlayState(
     workload: measureBridgesSolveWorkload(pooled),
     session,
     progress: "playing",
-    edgeNotice: null,
+    edgeNotice,
   });
   return problemId;
 }
@@ -66,8 +70,9 @@ function renderRestoredPlay(
   pooled: BridgesPooledProblem,
   session: BridgesSession,
   hookDifficulty: BridgesDifficulty = difficulty,
+  edgeNotice: BridgesEdgeNotice | null = null,
 ): HookResult {
-  const problemId = storePlayState(pooled, session);
+  const problemId = storePlayState(pooled, session, edgeNotice);
   return renderHook(() =>
     useBridgesPlay(hookDifficulty, pooled, undefined, problemId),
   ).result;
@@ -128,13 +133,29 @@ describe("useBridgesPlay", () => {
   });
 
   describe("橋を1本架けた盤面の場合", () => {
+    const placedNotice: BridgesEdgeNotice = {
+      id: 0,
+      change: "changed",
+      edge: firstEdge,
+      count: 1,
+    };
     let result: HookResult;
 
     beforeEach(() => {
       result = renderRestoredPlay(
         initial,
         placeBridges(initial.problem, [firstEdge], Date.now()),
+        difficulty,
+        placedNotice,
       );
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.undo());
+      const { edgeNotice } = result.current;
+
+      expect(edgeNotice).toMatchObject({ change: "undone" });
+      expect(edgeNotice?.id).not.toBe(placedNotice.id);
     });
 
     test("待ったで橋を外し、待ったの回数を数えて、戻したことを橋の変化として返すこと", () => {
