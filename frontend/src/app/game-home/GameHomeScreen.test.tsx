@@ -1681,7 +1681,7 @@ describe("GameHomeScreen", () => {
       return Number(getSolvedCountText()?.match(/(\d+) \//)?.[1]);
     }
 
-    /** Animation の終わりもこの時刻で来る。 */
+    /** 偽の Animation は setTimeout で終わるので、この時間のうちに終わる Animation もタイマーと一緒に終わる。 */
     async function advanceStamps(durationMs: number) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(durationMs);
