@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
@@ -22,6 +22,11 @@ type HowToPlayFlowFigure<Frame> = {
    * どの矢印の列も、すべての名前のいちばん長い行の幅を取る。
    */
   steps: readonly string[];
+  /**
+   * 最後のコマから1つ前のコマへ戻す操作の名前（取り消す操作など）。渡すと、最後の矢印の下に逆向きの矢印を添え、その下に名前を書く。
+   * 戻した後の姿が1つ前のコマと同じになる流れで、同じ姿のコマを並べ直さずに済ませる。名前の書き方は `steps` と同じ。
+   */
+  returnStep?: string;
   /** 図の下に添える流れ。流れごとに違う言葉にする。`/` で区切った所の間でだけ折り返す。 */
   caption: string;
   /** 流れの右に添える数え方。 */
@@ -42,6 +47,7 @@ type HowToPlayFlowFiguresProps<Frame> = {
  * 採点の数え方を、操作の流れで見せる押せない図。ルールの例と同じ面に、流れを縦に並べる。押す所の手がかりや指のアイコンは付けない。
  * コマの盤面の大きさは、ゲームが図を置く所で CSS 変数として決め、コマはそれを読む。
  * どの流れも、操作の前から後までの姿を左から順に並べ、間に操作の名前を添えた矢印を、盤面の高さの中央にそろえて置く。
+ * 最後のコマから1つ前のコマへ戻す操作のある流れは、最後の矢印の下に逆向きの矢印と名前を添える（名前は矢印の下）。
  * 流れどうしの姿と矢印は同じ列にそろえ、最初の姿の左端を合わせる。
  * 矢印の列は、どの列もすべての名前のいちばん長い行の幅にそろえ、姿が流れの中でも流れどうしでも等しい間隔で並ぶようにする。
  * 名前の行の数も、いちばん多い名前に合わせ、どの矢印も同じ高さに置く。名前と姿の間は 8px 空ける。
@@ -61,8 +67,10 @@ export function HowToPlayFlowFigures<Frame>({
     column % 2 === 0 ? "auto" : "max-content",
   ).join(" ");
   // 名前はどれも全角の文字で書くので、字数を文字の大きさの倍数にした幅に、どの名前も収まる。
-  const stepLines = figures.flatMap(({ steps }) =>
-    steps.map((step) => step.split("/")),
+  const stepLines = figures.flatMap(({ steps, returnStep }) =>
+    [...steps, ...(returnStep === undefined ? [] : [returnStep])].map((step) =>
+      step.split("/"),
+    ),
   );
   const stepNameBox = {
     minWidth: `${Math.max(...stepLines.flat().map((line) => [...line].length))}em`,
@@ -76,7 +84,7 @@ export function HowToPlayFlowFigures<Frame>({
         className="grid justify-center gap-x-2 gap-y-10"
         style={{ gridTemplateColumns: columnTemplate }}
       >
-        {figures.map(({ frames, steps, caption, count }) => (
+        {figures.map(({ frames, steps, returnStep, caption, count }) => (
           <figure
             key={caption}
             className="grid grid-cols-subgrid items-center gap-y-3"
@@ -101,6 +109,27 @@ export function HowToPlayFlowFigures<Frame>({
                       ))}
                     </span>
                     <ArrowRight className="size-5 shrink-0" strokeWidth={2.5} />
+                    {returnStep !== undefined && index === frames.length - 1 ? (
+                      <>
+                        <ArrowLeft
+                          className="size-5 shrink-0"
+                          strokeWidth={2.5}
+                        />
+                        <span
+                          className="flex flex-col items-center justify-start"
+                          style={stepNameBox}
+                        >
+                          {returnStep.split("/").map((line) => (
+                            <span
+                              key={line}
+                              className="block whitespace-nowrap"
+                            >
+                              {line}
+                            </span>
+                          ))}
+                        </span>
+                      </>
+                    ) : null}
                   </span>
                 ) : null}
                 <span aria-hidden="true" className="flex">

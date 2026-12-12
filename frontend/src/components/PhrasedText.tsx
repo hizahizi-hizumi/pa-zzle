@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
 // `budoux` の入口から読むと HTML を扱う部品（linkedom）まで束に入るので、文節に分ける部品と日本語のモデルだけを直接読む。
 // パッケージの exports に無い場所なので、相対パスで指す。
@@ -10,6 +10,8 @@ import { Parser } from "../../node_modules/budoux/module/parser.js";
 type PhrasedTextProps = {
   /** 表示する文。`\n` は改行として残す。 */
   text: string;
+  /** 文節ごとの描き方。字のままでは描けない記号を描き替えるときに渡す。渡さなければ字のまま描く。 */
+  renderPhrase?: (phrase: string) => ReactNode;
 };
 
 const parser = new Parser(model);
@@ -20,7 +22,7 @@ const parser = new Parser(model);
  * 文節の間に `<wbr>` を挟み、親の要素に `word-break: keep-all` を付けることで、どのブラウザでも文節の切れ目で折り返す。
  * 文字は同じ要素の中に並べるので、要素の文字としては元の文のまま読める。
  */
-export function PhrasedText({ text }: PhrasedTextProps) {
+export function PhrasedText({ text, renderPhrase }: PhrasedTextProps) {
   const phrases = parser.parse(text);
   return (
     <>
@@ -28,7 +30,7 @@ export function PhrasedText({ text }: PhrasedTextProps) {
         // biome-ignore lint/suspicious/noArrayIndexKey: 文節は並び順でしか区別できず、同じ文節が2度出ることがある。
         <Fragment key={index}>
           {index > 0 && <wbr />}
-          {phrase}
+          {renderPhrase ? renderPhrase(phrase) : phrase}
         </Fragment>
       ))}
     </>
