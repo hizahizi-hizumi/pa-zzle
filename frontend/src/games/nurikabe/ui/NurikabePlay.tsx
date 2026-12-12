@@ -11,9 +11,9 @@ import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
 import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
-import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { NurikabeResultScreen } from "@/games/nurikabe/ui/result/NurikabeResultScreen";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
+import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -35,7 +35,7 @@ type NurikabePlayProps = GamePlayScreenProps<
       cellIndex: number,
       direction: NurikabeCycleDirection,
     ) => void;
-    onExtendStroke: (cellIndex: number) => void;
+    onExtendStroke: (enteredCellIndices: readonly number[]) => void;
     onEndStroke: () => void;
   };
 
@@ -63,10 +63,17 @@ export function NurikabePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: NurikabePlayProps) {
+  useNurikabeSoundEffects(
+    operation,
+    progress,
+    width,
+    height,
+    cells.map(({ cell }) => cell),
+  );
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -90,12 +97,8 @@ export function NurikabePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose }) => (
-        <NurikabeHowToPlayDialog open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <NurikabeResultScreen
           difficulty={difficulty}

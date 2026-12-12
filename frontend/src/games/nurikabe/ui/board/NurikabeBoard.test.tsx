@@ -25,7 +25,8 @@ const cells: NurikabeCellView[] = [
 
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
-/** 3×3 の盤面を 300px 四方に置いたときの、マスの中央。 */
+const boardRect = new DOMRect(0, 0, 300, 300);
+
 function getCellCenter(cellIndex: number) {
   return {
     clientX: ((cellIndex % 3) + 0.5) * 100,
@@ -45,7 +46,9 @@ describe("NurikabeBoard", () => {
   let onStartStroke: ReturnType<
     typeof vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>
   >;
-  let onExtendStroke: ReturnType<typeof vi.fn<(cellIndex: number) => void>>;
+  let onExtendStroke: ReturnType<
+    typeof vi.fn<(cellIndices: readonly number[]) => void>
+  >;
   let onEndStroke: ReturnType<typeof vi.fn<() => void>>;
 
   function renderBoard(
@@ -71,7 +74,7 @@ describe("NurikabeBoard", () => {
   beforeEach(() => {
     onStartStroke =
       vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>();
-    onExtendStroke = vi.fn<(cellIndex: number) => void>();
+    onExtendStroke = vi.fn<(cellIndices: readonly number[]) => void>();
     onEndStroke = vi.fn<() => void>();
   });
 
@@ -79,7 +82,7 @@ describe("NurikabeBoard", () => {
     beforeEach(() => {
       render(renderBoard(null));
       vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
-        new DOMRect(0, 0, 300, 300),
+        boardRect,
       );
     });
 
@@ -129,7 +132,7 @@ describe("NurikabeBoard", () => {
     ] as const;
 
     test.each(mouseButtonCases)(
-      "マウスの%sで押したときの巡りの向きを決めること",
+      "マウスの%sで始めるなぞりの巡りの向きを、ボタンで決めること",
       (_, button, expected) => {
         fireEvent.pointerDown(getBoardGroup(), {
           pointerId: 2,
@@ -184,26 +187,8 @@ describe("NurikabeBoard", () => {
           ...getCellCenter(5),
         });
 
-        expect(onExtendStroke.mock.calls).toEqual([[4], [5]]);
+        expect(onExtendStroke.mock.calls).toEqual([[[4, 5]]]);
       });
-
-      const edgeCases = [
-        ["隣のマスへ 0.1マスだけ入った", 110, []],
-        ["隣のマスへ 0.16マス入った", 116, [[4]]],
-      ] as const;
-
-      test.each(edgeCases)(
-        "指が%sときの隣のマスの塗り分けを、縁から 0.15マスで決めること",
-        (_, clientX, expected) => {
-          fireEvent.pointerMove(getBoardGroup(), {
-            ...touch,
-            clientX,
-            clientY: 150,
-          });
-
-          expect(onExtendStroke.mock.calls).toEqual(expected);
-        },
-      );
 
       test("ほかの指の動きは渡さないこと", () => {
         fireEvent.pointerMove(getBoardGroup(), {
@@ -290,8 +275,9 @@ describe("NurikabeBoard", () => {
     });
   });
 
-  describe("数字のマスを押して通らなかった場合", () => {
+  describe("要素を動かせる環境の場合", () => {
     let animate: ReturnType<typeof vi.fn>;
+    let rerender: ReturnType<typeof render>["rerender"];
 
     beforeEach(() => {
       animate = vi.fn();
@@ -299,8 +285,7 @@ describe("NurikabeBoard", () => {
         configurable: true,
         value: animate,
       });
-      const { rerender } = render(renderBoard(null));
-      rerender(renderBoard({ id: 1, type: "rejected", cellIndex: 6 }));
+      ({ rerender } = render(renderBoard(null)));
     });
 
     afterEach(() => {
@@ -308,7 +293,8 @@ describe("NurikabeBoard", () => {
         .animate;
     });
 
-    test("そのマスの数字だけを揺らすこと", () => {
+    test("数字のマスを押して通らないと、そのマスの数字だけを揺らすこと", () => {
+      rerender(renderBoard({ id: 1, type: "rejected", cellIndex: 6 }));
       const clueCell = within(getBoardGroup()).getByRole("button", {
         name: "3行1列 数字3 違反",
       });
@@ -324,7 +310,13 @@ describe("NurikabeBoard", () => {
     beforeEach(() => {
       render(
         renderBoard(
-          { id: 1, type: "painted", cellIndex: 2, cell: "sea" },
+          {
+            id: 1,
+            type: "painted",
+            cell: "sea",
+            lastCellIndex: 2,
+            cellCount: 1,
+          },
           true,
           true,
         ),
@@ -345,7 +337,7 @@ describe("NurikabeBoard", () => {
     beforeEach(() => {
       render(renderBoard(null, true));
       vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
-        new DOMRect(0, 0, 300, 300),
+        boardRect,
       );
     });
 

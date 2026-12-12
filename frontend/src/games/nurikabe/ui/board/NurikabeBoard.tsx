@@ -31,19 +31,17 @@ type NurikabeBoardProps = {
   height: number;
   cells: readonly NurikabeCellView[];
   operation: NurikabeOperation | null;
-  /** 解き終えた盤面か。海を、水が満ちた色で描く。 */
   solved: boolean;
   interactionDisabled: boolean;
   onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
-  onExtendStroke: (cellIndex: number) => void;
+  onExtendStroke: (enteredCellIndices: readonly number[]) => void;
   onEndStroke: () => void;
 };
 
 type PointerStroke = {
   pointerId: number;
   point: BoardPoint;
-  /** 指が今いるとみなすマス。 */
-  cell: number;
+  currentCell: number;
 };
 
 const arrowKeyOffsets: Readonly<Record<string, BoardPoint>> = {
@@ -53,7 +51,6 @@ const arrowKeyOffsets: Readonly<Record<string, BoardPoint>> = {
   ArrowRight: { x: 1, y: 0 },
 };
 
-/** マウスの主ボタンは巡らせ、右ボタンは逆に巡らせる。指とペンは押せば巡らせる。 */
 function findStrokeDirection(
   event: ReactPointerEvent<HTMLElement>,
 ): NurikabeCycleDirection | null {
@@ -63,11 +60,6 @@ function findStrokeDirection(
   return event.button === 2 ? "backward" : null;
 }
 
-/**
- * 盤面は Pointer Events だけで受け、押してから離すまでを1回のなぞりとして渡す。
- * スクロール・ダブルタップの拡大・長押しのメニューに指を奪わせない。
- * マスのボタンはキーボードと支援技術から押す受け口で、Tab の止まり先を1つにし、矢印キーでマスの間を移る。
- */
 export function NurikabeBoard({
   width,
   height,
@@ -88,7 +80,7 @@ export function NurikabeBoard({
         width,
         height,
         cells.map(({ cell }) => cell),
-        operation?.type === "painted" ? operation.cellIndex : null,
+        operation?.type === "painted" ? operation.lastCellIndex : null,
       )
     : [];
 
@@ -128,7 +120,11 @@ export function NurikabeBoard({
     // 押したマスのボタンへ focus を移さず、マウスの選択やドラッグも始めない。
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    strokeRef.current = { pointerId: event.pointerId, point, cell };
+    strokeRef.current = {
+      pointerId: event.pointerId,
+      point,
+      currentCell: cell,
+    };
     onStartStroke(cell, direction);
   }
 
@@ -142,11 +138,11 @@ export function NurikabeBoard({
       size,
       stroke.point,
       point,
-      stroke.cell,
+      stroke.currentCell,
     );
-    strokeRef.current = { ...stroke, point, cell };
-    for (const enteredCell of enteredCells) {
-      onExtendStroke(enteredCell);
+    strokeRef.current = { ...stroke, point, currentCell: cell };
+    if (enteredCells.length > 0) {
+      onExtendStroke(enteredCells);
     }
   }
 

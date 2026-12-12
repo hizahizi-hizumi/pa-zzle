@@ -43,6 +43,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -51,13 +52,14 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * マスへの操作の知らせ。効果音と盤面の反応のため、操作ごとに増える `id` を付ける。
- * - `painted`: マスが `cell` に変わった。なぞりでは、変わったマスごとに知らせる。
- * - `rejected`: 数字のマスを押した。数字は変わらない。
- */
 export type NurikabeOperation =
-  | { id: number; type: "painted"; cellIndex: number; cell: NurikabeCell }
+  | {
+      id: number;
+      type: "painted";
+      cell: NurikabeCell;
+      lastCellIndex: number;
+      cellCount: number;
+    }
   | { id: number; type: "rejected"; cellIndex: number };
 
 export type NurikabeResult = NurikabeSessionResult & {
@@ -95,7 +97,7 @@ export type NurikabePlay = GamePlay<
     seaErasureCount: number;
     operation: NurikabeOperation | null;
     startStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
-    extendStroke: (cellIndex: number) => void;
+    extendStroke: (enteredCellIndices: readonly number[]) => void;
     endStroke: () => void;
   };
 
@@ -120,23 +122,42 @@ function createPlayState(
   };
 }
 
+function countChangedCells(
+  before: NurikabeSession,
+  after: NurikabeSession,
+): number {
+  return after.puzzleState.cells.filter(
+    (cell, cellIndex) => cell !== before.puzzleState.cells[cellIndex],
+  ).length;
+}
+
 function applyPaint(
   state: NurikabePlayState,
-  cellIndex: number,
+  cellIndices: readonly number[],
   operationId: number,
-  operate: (session: NurikabeSession) => NurikabeSession,
+  operate: (session: NurikabeSession, cellIndex: number) => NurikabeSession,
 ): NurikabePlayState {
-  const next = applyPlaySession(state, operate(state.session));
-  if (next === state) {
-    return state;
+  let session = state.session;
+  let lastPaintedCell: number | null = null;
+  for (const cellIndex of cellIndices) {
+    const next = operate(session, cellIndex);
+    if (next.puzzleState !== session.puzzleState) {
+      lastPaintedCell = cellIndex;
+    }
+    session = next;
+  }
+  const next = applyPlaySession(state, session);
+  if (next === state || lastPaintedCell === null) {
+    return next;
   }
   return {
     ...next,
     operation: {
       id: operationId,
       type: "painted",
-      cellIndex,
-      cell: next.session.puzzleState.cells[cellIndex] ?? "blank",
+      cell: session.puzzleState.cells[lastPaintedCell] ?? "blank",
+      lastCellIndex: lastPaintedCell,
+      cellCount: countChangedCells(state.session, session),
     },
   };
 }
@@ -181,7 +202,7 @@ export function useNurikabePlay(
   );
   const { session, progress, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const startStroke = useCallback(
     (cellIndex: number, direction: NurikabeCycleDirection) => {
@@ -197,7 +218,7 @@ export function useNurikabePlay(
             operation: { id: operationId, type: "rejected", cellIndex },
           };
         }
-        return applyPaint(current, cellIndex, operationId, (session) =>
+        return applyPaint(current, [cellIndex], operationId, (session) =>
           startNurikabeSessionStroke(session, cellIndex, direction, operatedAt),
         );
       });
@@ -205,13 +226,17 @@ export function useNurikabePlay(
     [],
   );
 
-  const extendStroke = useCallback((cellIndex: number) => {
+  const extendStroke = useCallback((enteredCellIndices: readonly number[]) => {
     const operatedAt = Date.now();
     const operationId = nextOperationId.current++;
     setPlay((current) =>
       current.progress === "playing"
-        ? applyPaint(current, cellIndex, operationId, (session) =>
-            extendNurikabeSessionStroke(session, cellIndex, operatedAt),
+        ? applyPaint(
+            current,
+            enteredCellIndices,
+            operationId,
+            (session, cellIndex) =>
+              extendNurikabeSessionStroke(session, cellIndex, operatedAt),
           )
         : current,
     );
@@ -265,7 +290,7 @@ export function useNurikabePlay(
     setPlay(completePlayClearAnimation);
   }, []);
 
-  // 状態の知らせを控える間合いが明けたら、その時刻で盤面の見え方を求め直す。
+  // 操作が無くても、間合いが明けたら控えていた状態の知らせを出す。
   const noticeHeldUntil = getNurikabeSessionNoticeHeldUntil(session);
   const [noticeClock, setNoticeClock] = useState(() => Date.now());
   useEffect(() => {
@@ -316,3 +341,5 @@ export function useNurikabePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };
