@@ -36,8 +36,27 @@ function openTab(name: string): HTMLElement {
 
 describe("MagicSquareHowToPlayDialog", () => {
   describe("開いた場合", () => {
+    let onOpenTutorial: ReturnType<typeof vi.fn<() => void>>;
+
     beforeEach(() => {
-      render(<MagicSquareHowToPlayDialog open onClose={vi.fn()} />);
+      onOpenTutorial = vi.fn<() => void>();
+      render(
+        <MagicSquareHowToPlayDialog
+          open
+          onClose={vi.fn()}
+          onOpenTutorial={onOpenTutorial}
+        />,
+      );
+    });
+
+    test("チュートリアルのボタンで、渡したチュートリアルを開く操作を通知すること", () => {
+      fireEvent.click(
+        within(getDialog()).getByRole("button", {
+          name: "チュートリアルで遊んで覚える",
+        }),
+      );
+
+      expect(onOpenTutorial).toHaveBeenCalledOnce();
     });
 
     test("ルールの後ろに、例の盤面と違う大きさの盤面のまとまりを置き、使う数とそろえる合計を本番の盤面と同じ値で言うこと", () => {
