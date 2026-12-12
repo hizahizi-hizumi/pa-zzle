@@ -65,8 +65,6 @@ paths:
 
 ## ほかのスキルとの共有
 
-- 2つ以上のスキルが使う補助ファイルは `.claude/skills/share/` に1つだけ置く
-- `share/` には2つ以上のスキルが使うファイルだけを置く
 - SKILL.md から `share/` のファイルを参照するときは `${CLAUDE_PROJECT_DIR}/.claude/skills/share/<パス>` と書く
 - ほかのスキルの手順はそのスキルを起動して使う
 
