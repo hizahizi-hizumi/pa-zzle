@@ -6,17 +6,11 @@
 //
 //   bun scripts/assets/magic_square_sounds.ts [--output <書き出し先>]
 //
-// playwright（NODE_PATH か /opt/node*/lib/node_modules にあるもの）と ffmpeg（6.1）が要る。
+// playwright（scripts/playwright-load.cjs が探す所にあるもの）と ffmpeg（6.1）が要る。
 // 雑音は種を決めた乱数で作る。同じ版の Chromium と ffmpeg でも、OfflineAudioContext の描画の浮動小数点の
 // わずかな違いで、16bit にした標本の最下位ビットが実行ごとに変わることがある（試した範囲では cleared-diagonal の1標本）。
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -325,27 +319,13 @@ const soundDefinitions: readonly SoundDefinition[] = [
   },
 ];
 
-function loadPlaywright(): {
-  chromium: { launch: () => Promise<PlaywrightBrowser> };
-} {
-  const moduleDirectories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const base of [
-    import.meta.url,
-    ...moduleDirectories.map((directory) => path.join(directory, "_")),
-  ]) {
-    try {
-      return createRequire(base)("playwright");
-    } catch {}
-  }
-  throw new Error(
-    "playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する",
-  );
-}
+const { loadPlaywright } = createRequire(import.meta.url)(
+  "../playwright-load.cjs",
+) as {
+  loadPlaywright: () => {
+    chromium: { launch: () => Promise<PlaywrightBrowser> };
+  };
+};
 
 type PlaywrightPage = {
   evaluate: <Result, Argument>(
