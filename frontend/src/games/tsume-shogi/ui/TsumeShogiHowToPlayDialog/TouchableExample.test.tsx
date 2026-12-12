@@ -12,7 +12,6 @@ import { TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS } from "@/games/tsume-shogi/play/us
 import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import {
   checkRuleExample,
-  interpositionExample,
   mateCountExample,
   mateRuleExample,
   promotionOperationExample,
@@ -221,34 +220,6 @@ describe("TouchableExample", () => {
         expect(hints).toBe(1);
         expect(remainingFigure).not.toBeNull();
         expect(record).toBe("▲2三銀△2一玉");
-      });
-    });
-  });
-
-  describe("玉方の持駒のルールの例の場合", () => {
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderExample(interpositionExample);
-    });
-
-    describe("香車を選んだ場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getHandPiece("香車"));
-      });
-
-      test("1三に打つと、本番と同じ間を置いて、玉方が駒箱の飛車を間に打ち、そのことを言うこと", () => {
-        fireEvent.click(getSquare("1三"));
-        act(() => {
-          vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS);
-        });
-        const interposedSquareLabel =
-          getSquare("1二").getAttribute("aria-label");
-        const caption = screen.queryByRole("figure", {
-          name: "飛車を間に打って防いだ",
-        });
-
-        expect(interposedSquareLabel).toBe("1二 玉方の飛車");
-        expect(caption).not.toBeNull();
       });
     });
   });

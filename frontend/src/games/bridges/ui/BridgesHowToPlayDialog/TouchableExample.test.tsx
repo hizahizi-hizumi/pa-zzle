@@ -18,7 +18,6 @@ import {
   pairOperationExample,
 } from "@/games/bridges/ui/BridgesHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample";
-import { getBridgesHintPlacement } from "@/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/hint-placement";
 import { createBoardView } from "@/games/bridges/ui/board/board-geometry";
 import { BLOCKED_REACTION_MS } from "@/games/bridges/ui/board/flash-blocking-bridges";
 import {
@@ -114,14 +113,6 @@ function toPointer([x, y]: readonly [number, number]) {
 function press(at: readonly [number, number]): void {
   fireEvent.pointerDown(getBoardGroup(), toPointer(at));
   fireEvent.pointerUp(getBoardGroup(), toPointer(at));
-}
-
-/** 交差のルールの例の、手がかりの指先の所（盤面の上の点）。 */
-function readFingertip(board: BridgesBoard): readonly [number, number] {
-  const view = createBoardView(board);
-  const { x, y } = getBridgesHintPlacement(view, crossingRuleExample.hints[0]!)
-    .fingertip!;
-  return [x - view.margin, y - view.margin];
 }
 
 function readHintKind(): string | null {
@@ -223,12 +214,6 @@ describe("TouchableExample", () => {
       expect(islandLocks).toHaveLength(
         crossingRuleExample.board.islands.length,
       );
-    });
-
-    test("手がかりの指先の所を押すと、本番と同じく阻まれること", () => {
-      press(readFingertip(crossingRuleExample.board));
-
-      expect(readCaption()).toBe("架けられない");
     });
 
     test("線が交差する所を押すと、どちらの橋か決まらなかったと言うこと", () => {

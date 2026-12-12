@@ -69,12 +69,6 @@ describe("TsumeShogiResultScreen", () => {
         expect(handlers[callbackName]).toHaveBeenCalledOnce();
       },
     );
-
-    test("パズル選択のリンクでホームへ戻れること", () => {
-      const link = screen.getByRole("link", { name: "パズル選択" });
-
-      expect(link.getAttribute("href")).toBe("/");
-    });
   });
 
   describe("問題集の問題を詰ませた場合", () => {

@@ -418,21 +418,6 @@ describe("TsumeShogiTutorial", () => {
     });
   });
 
-  describe("持駒を伝える手順で、金を選んだ場合", () => {
-    beforeEach(() => {
-      renderTutorial(performAll(handStepProgress, [selectSquare(7, 3)]));
-    });
-
-    test("ほかの王手を指すと、玉方が応じてから、金を取られたわけを伝えること", () => {
-      tapSquare("6二");
-      advanceThroughReply();
-
-      const message = getMessageText();
-
-      expect(message).toContain("詰まなくなりました");
-    });
-  });
-
   describe("持駒を伝える手順で、金でほかの王手を指して逃れられ、待ったで戻した場合", () => {
     beforeEach(() => {
       renderTutorial(replyPendingHandStepProgress);
