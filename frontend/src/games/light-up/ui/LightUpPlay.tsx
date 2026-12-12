@@ -16,6 +16,7 @@ import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
+import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -63,6 +64,7 @@ export function LightUpPlay({
   renderSettingsDialog,
 }: LightUpPlayProps) {
   const clearStepCount = listLightUpClearSteps(size, cells).stepCount;
+  useLightUpSoundEffects(operation, progress, clearStepCount);
 
   return (
     <GamePlayFrame
