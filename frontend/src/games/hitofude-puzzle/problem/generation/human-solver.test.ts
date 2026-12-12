@@ -15,13 +15,13 @@ import {
 } from "@/games/hitofude-puzzle/puzzle/board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-const generatedIdentities = [
+const generatedProblems = [
   createHitofudePuzzleProblemIdentity(5, 0, 0),
   createHitofudePuzzleProblemIdentity(6, 0, 0),
   createHitofudePuzzleProblemIdentity(7, 0, 1),
   createHitofudePuzzleProblemIdentity(8, 0, 4),
   createHitofudePuzzleProblemIdentity(7, 4, 3),
-];
+].map((identity) => generateHitofudePuzzleProblem(identity));
 
 /** 解が2つ以上ある盤面も含む。 */
 function createRandomBoard(seed: string): HitofudePuzzleBoard {
@@ -266,11 +266,7 @@ describe("traceHitofudePuzzleHumanSolve", () => {
   });
 
   describe("生成した一意解の問題の場合", () => {
-    const problems = generatedIdentities.map((identity) =>
-      generateHitofudePuzzleProblem(identity),
-    );
-
-    test.each(problems)(
+    test.each(generatedProblems)(
       "$identity.seed を段階1〜6の推論で解き切ること",
       ({ problem }) => {
         const trace = traceHitofudePuzzleHumanSolve(problem);
@@ -523,13 +519,8 @@ describe("createHitofudePuzzleRefuter", () => {
   });
 
   describe("生成した一意解の問題の解の道の場合", () => {
-    const cases = generatedIdentities.map((identity) => {
-      const { problem, solution } = generateHitofudePuzzleProblem(identity);
-      return { seed: identity.seed, problem, solution };
-    });
-
-    test.each(cases)(
-      "$seed の解の道のどの途中までも反証しないこと",
+    test.each(generatedProblems)(
+      "$identity.seed の解の道のどの途中までも反証しないこと",
       ({ problem, solution }) => {
         const refuter = createHitofudePuzzleRefuter(problem);
 
