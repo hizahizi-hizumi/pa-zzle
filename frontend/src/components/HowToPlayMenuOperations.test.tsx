@@ -84,7 +84,7 @@ describe("HowToPlayMenuOperations", () => {
     );
   });
 
-  test("「…」ボタンの画面の中の場所を言う一文に続けて、文を本番のメニューの項目の名前と組にして読み上げること", () => {
+  test("「…」ボタンを本番の名前で呼ぶ一文に続けて、文を本番のメニューの項目の名前と組にして読み上げること", () => {
     const texts = screen
       .getAllByRole("paragraph")
       .map((paragraph) => paragraph.textContent);
