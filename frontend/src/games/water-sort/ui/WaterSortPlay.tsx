@@ -19,8 +19,6 @@ import { DeadlockNotice } from "@/games/water-sort/ui/DeadlockNotice";
 import { WaterSortResultScreen } from "@/games/water-sort/ui/result/WaterSortResultScreen";
 import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-sound-effects";
 import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
-import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
-import { WaterSortTutorial } from "@/games/water-sort/ui/WaterSortTutorial";
 
 type WaterSortPlayProps = GamePlayScreenProps<
   WaterSortDifficulty,
@@ -60,7 +58,6 @@ export function WaterSortPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: WaterSortPlayProps) {
@@ -86,19 +83,8 @@ export function WaterSortPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <WaterSortHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <WaterSortTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <WaterSortResultScreen
           difficulty={difficulty}

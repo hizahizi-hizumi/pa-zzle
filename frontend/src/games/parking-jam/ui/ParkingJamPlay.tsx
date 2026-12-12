@@ -14,8 +14,6 @@ import type {
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBoard } from "@/games/parking-jam/ui/board/ParkingJamBoard";
 import { ParkingJamGround } from "@/games/parking-jam/ui/ParkingJamGround";
-import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
-import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { ParkingJamResultScreen } from "@/games/parking-jam/ui/result/ParkingJamResultScreen";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type {
@@ -67,7 +65,6 @@ export function ParkingJamPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onClearAnimationComplete,
   onOpenDiagnostics,
   renderSettingsDialog,
@@ -92,19 +89,8 @@ export function ParkingJamPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <ParkingJamHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <ParkingJamTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <ParkingJamResultScreen
           difficulty={difficulty}

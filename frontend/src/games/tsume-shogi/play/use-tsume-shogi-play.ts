@@ -8,6 +8,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -341,7 +342,7 @@ export function useTsumeShogiPlay(
   );
   const { session, progress, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const updateSession = useCallback(
     (update: (current: TsumeShogiSession) => TsumeShogiSession) => {
@@ -535,4 +536,4 @@ export function useTsumeShogiPlay(
   };
 }
 
-export const _private = { isDropAmbiguous };
+export const _private = { applySession, isDropAmbiguous };

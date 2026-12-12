@@ -9,6 +9,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -189,7 +190,7 @@ export function useTakuzuPlay(
   );
   const { session, progress, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const cycleCell = useCallback(
     (cellIndex: number, direction: TakuzuCycleDirection) => {

@@ -19,9 +19,7 @@ import type { SolitaireState } from "@/games/solitaire/puzzle/state";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResultScreen";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
-import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
-import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
@@ -64,7 +62,6 @@ export function SolitairePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: SolitairePlayProps) {
@@ -95,19 +92,8 @@ export function SolitairePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <SolitaireHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <SolitaireTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <SolitaireResultScreen
           difficulty={difficulty}

@@ -62,6 +62,7 @@ describe("HitofudePuzzlePlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
   const baseProps: ComponentProps<typeof HitofudePuzzlePlay> = {
     difficulty: "4",
@@ -428,54 +429,6 @@ describe("HitofudePuzzlePlay", () => {
 
       expect(callbacks.onBeginStroke).toHaveBeenCalledWith(0);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-    });
-
-    describe("遊び方からチュートリアルを始めた場合", () => {
-      function getTutorialDialog(): HTMLElement {
-        return screen.getByRole("dialog", {
-          name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-          description: "チュートリアル",
-        });
-      }
-
-      beforeEach(() => {
-        fireEvent.pointerDown(
-          screen.getByRole("button", { name: "その他の操作" }),
-          { button: 0, ctrlKey: false },
-        );
-        fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-        fireEvent.click(
-          screen.getByRole("button", {
-            name: "チュートリアルで遊んで覚える",
-          }),
-        );
-      });
-
-      test("チュートリアルを開くこと", () => {
-        const dialog = getTutorialDialog();
-
-        expect(dialog).toBeTruthy();
-      });
-
-      test("チュートリアルの中で矢印キーを押しても、プレイの先端を動かさないこと", () => {
-        fireEvent.keyDown(getTutorialDialog(), { key: "ArrowRight" });
-
-        expect(callbacks.onMoveHeadToward).not.toHaveBeenCalled();
-      });
-
-      test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
-        fireEvent.click(
-          within(getTutorialDialog()).getByRole("button", { name: "閉じる" }),
-        );
-        const dialog = screen.queryByRole("dialog", {
-          name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-        });
-        const boardGroup = getBoardGroup();
-
-        expect(dialog).toBeNull();
-        expect(boardGroup).toBeTruthy();
-        expect(callbacks.onReplay).not.toHaveBeenCalled();
-      });
     });
   });
 

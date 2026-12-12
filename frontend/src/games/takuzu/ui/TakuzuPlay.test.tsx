@@ -64,6 +64,7 @@ describe("TakuzuPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   function renderPlay(
@@ -138,14 +139,6 @@ describe("TakuzuPlay", () => {
       expect(undoCount).toBeTruthy();
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "バイナリパズルの遊び方",
-      });
-
-      expect(dialog).toBeNull();
-    });
-
     test("待ったボタンで待ったを通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
@@ -170,6 +163,7 @@ describe("TakuzuPlay", () => {
         ["別の問題", "onStartNewProblem"],
         ["問題選択", "onOpenGameHome"],
         ["パズル選択", "onBackToAppHome"],
+        ["遊び方", "onOpenHowToPlay"],
       ] as const;
 
       test.each(menuCases)(
@@ -180,86 +174,6 @@ describe("TakuzuPlay", () => {
           expect(callbacks[callbackName]).toHaveBeenCalledOnce();
         },
       );
-
-      describe("遊び方を選んだ場合", () => {
-        beforeEach(() => {
-          fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-        });
-
-        test("遊び方を開くこと", () => {
-          const dialog = screen.getByRole("dialog", {
-            name: "バイナリパズルの遊び方",
-          });
-
-          expect(dialog).toBeTruthy();
-        });
-
-        test("閉じてもプレイを測り直さないこと", () => {
-          fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-
-          expect(callbacks.onReplay).not.toHaveBeenCalled();
-        });
-
-        test("チュートリアルを押すと、遊び方を閉じてチュートリアルを開くこと", () => {
-          fireEvent.click(
-            within(
-              screen.getByRole("dialog", { name: "バイナリパズルの遊び方" }),
-            ).getByRole("button", { name: "チュートリアルで遊んで覚える" }),
-          );
-          const howToPlay = screen.queryByRole("dialog", {
-            name: "バイナリパズルの遊び方",
-          });
-          const tutorial = screen.getByRole("dialog", {
-            name: "バイナリパズル",
-            description: "チュートリアル",
-          });
-
-          expect(howToPlay).toBeNull();
-          expect(tutorial).toBeTruthy();
-          expect(callbacks.onReplay).not.toHaveBeenCalled();
-        });
-      });
-
-      describe("遊び方からチュートリアルを始めた場合", () => {
-        beforeEach(() => {
-          fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-          fireEvent.click(
-            screen.getByRole("button", {
-              name: "チュートリアルで遊んで覚える",
-            }),
-          );
-        });
-
-        test("チュートリアルを開くこと", () => {
-          const dialog = screen.getByRole("dialog", {
-            name: "バイナリパズル",
-            description: "チュートリアル",
-          });
-
-          expect(dialog).toBeTruthy();
-        });
-
-        test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
-          fireEvent.click(
-            within(
-              screen.getByRole("dialog", {
-                name: "バイナリパズル",
-                description: "チュートリアル",
-              }),
-            ).getByRole("button", { name: "閉じる" }),
-          );
-          const dialog = screen.queryByRole("dialog", {
-            name: "バイナリパズル",
-          });
-          const board = screen.getByRole("group", {
-            name: "バイナリパズル盤面",
-          });
-
-          expect(dialog).toBeNull();
-          expect(board).toBeTruthy();
-          expect(callbacks.onReplay).not.toHaveBeenCalled();
-        });
-      });
 
       describe("検証情報のつなぎ先を渡していない場合", () => {
         test("検証情報を表示しないこと", () => {
