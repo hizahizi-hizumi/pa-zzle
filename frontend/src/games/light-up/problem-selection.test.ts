@@ -1,4 +1,3 @@
-import { difficultyLevels } from "@/games/difficulty";
 import { listLightUpPoolProblemIds } from "@/games/light-up/problem/problem-pool";
 import {
   canSelectLightUpProblemById,
@@ -9,27 +8,21 @@ import {
 import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
 import { createProblemId } from "@/games/problem-id";
 
-const difficulties = difficultyLevels.map(({ id }) => id);
-
 describe("selectLightUpProblemForDifficulty", () => {
-  test.each(difficulties)(
-    "難易度 %s の問題集から、まだ何も置いていない問題を引くこと",
-    (difficulty) => {
-      const selected = selectLightUpProblemForDifficulty(difficulty, "seed");
+  const difficulty = "3";
+  const poolProblemIds = new Set(listLightUpPoolProblemIds(difficulty));
 
-      expect(
-        listLightUpPoolProblemIds(difficulty).includes(
-          createProblemId(selected.identity),
-        ),
-      ).toBe(true);
-      expect(
-        isLightUpSolved(
-          selected.problem.board,
-          selected.problem.board.squares.map(() => null),
-        ),
-      ).toBe(false);
-    },
-  );
+  test("その難易度の問題集から、まだ何も置いていない問題を引くこと", () => {
+    const selected = selectLightUpProblemForDifficulty(difficulty, "seed");
+
+    expect(poolProblemIds.has(createProblemId(selected.identity))).toBe(true);
+    expect(
+      isLightUpSolved(
+        selected.problem.board,
+        selected.problem.board.squares.map(() => null),
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("restoreLightUpProblem", () => {

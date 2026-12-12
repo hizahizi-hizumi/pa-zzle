@@ -1,62 +1,73 @@
 import { analyzeLightUpBoardRows } from "@/games/light-up/problem/difficulty-analysis";
 import researchCases from "@/games/light-up/problem/generation/research-difficulty-cases.json";
 
+type ResearchFeatures = (typeof researchCases.cases)[number]["features"];
+
+/** 調査の値と比べる量。比率は浮動小数の誤差を許して比べる。 */
+const ratioKeys = new Set([
+  "unnumberedBlackShare",
+  "lightBulbShare",
+  "firstStallDecidedRatio",
+  "entryRatio",
+]);
+
+function expectResearchValues(
+  { status: _, ...features }: ResearchFeatures,
+  exactNodeCount: number | undefined,
+): Record<string, unknown> {
+  return {
+    status: "analyzed",
+    ...Object.fromEntries(
+      Object.entries(features).map(([key, value]) => [
+        key,
+        ratioKeys.has(key) ? expect.closeTo(Number(value), 12) : value,
+      ]),
+    ),
+    ...(exactNodeCount === undefined ? {} : { exactNodeCount }),
+  };
+}
+
+function pickAnalyzedValues(
+  analysis: ReturnType<typeof analyzeLightUpBoardRows>,
+  expected: Record<string, unknown>,
+): Record<string, unknown> {
+  const values: Record<string, unknown> =
+    analysis.status === "analyzed"
+      ? { ...analysis.scale, ...analysis.reading }
+      : {};
+  return {
+    status: analysis.status,
+    ...Object.fromEntries(
+      Object.keys(expected)
+        .filter((key) => key !== "status")
+        .map((key) => [key, values[key]]),
+    ),
+  };
+}
+
 describe("analyzeLightUpBoardRows", () => {
-  test.each(researchCases.cases)(
-    "調査と同じ規模と読みの量になること（$source）",
-    ({ rows, features }) => {
-      const analysis = analyzeLightUpBoardRows(rows);
-
-      if (analysis.status !== "analyzed") {
-        throw new Error(`分析できない: ${analysis.status}`);
-      }
-      expect({
-        bulbCount: analysis.scale.bulbCount,
-        unnumberedBlackShare: analysis.scale.unnumberedBlackShare,
-        lookaheadStallCount: analysis.reading.lookaheadStallCount,
-        chainStallCount: analysis.reading.chainStallCount,
-        deepChainStallCount: analysis.reading.deepChainStallCount,
-        deepestChainDepth: analysis.reading.deepestChainDepth,
-        entryRatio: analysis.reading.entryRatio,
-      }).toEqual({
-        bulbCount: features.bulbCount,
-        unnumberedBlackShare: expect.closeTo(features.unnumberedBlackShare, 12),
-        lookaheadStallCount: features.lookaheadStallCount,
-        chainStallCount: features.chainStallCount,
-        deepChainStallCount: features.deepChainStallCount,
-        deepestChainDepth: features.deepestChainDepth,
-        entryRatio: expect.closeTo(features.entryRatio, 12),
-      });
-    },
+  const cases = researchCases.cases.map(
+    ({ source, rows, features, ...researchCase }) =>
+      [
+        source,
+        rows,
+        expectResearchValues(
+          features,
+          "exactNodeCount" in researchCase
+            ? researchCase.exactNodeCount
+            : undefined,
+        ),
+      ] as const,
   );
 
-  const generatedCases = researchCases.cases.flatMap((researchCase) =>
-    "clueCount" in researchCase.features ? [researchCase] : [],
-  );
-
-  test.each(generatedCases)(
-    "調査と同じ数字の数と基本の読みの量になること（$source）",
-    ({ rows, features }) => {
+  test.each(cases)(
+    "調査と同じ規模・読みの量・一意性の探索の局面の数になること（%s）",
+    (_, rows, expected) => {
       const analysis = analyzeLightUpBoardRows(rows);
 
-      if (analysis.status !== "analyzed") {
-        throw new Error(`分析できない: ${analysis.status}`);
-      }
-      expect({
-        clueCount: analysis.scale.clueCount,
-        basicRoundCount: analysis.reading.basicRoundCount,
-        clueBulbCount: analysis.reading.clueBulbCount,
-        lightBulbCount: analysis.reading.lightBulbCount,
-        lightBulbShare: analysis.reading.lightBulbShare,
-        sharpStallCount: analysis.reading.sharpStallCount,
-      }).toEqual({
-        clueCount: features.clueCount,
-        basicRoundCount: features.basicRoundCount,
-        clueBulbCount: features.clueBulbCount,
-        lightBulbCount: features.lightBulbCount,
-        lightBulbShare: expect.closeTo(features.lightBulbShare ?? 0, 12),
-        sharpStallCount: features.sharpStallCount,
-      });
+      const measured = pickAnalyzedValues(analysis, expected);
+
+      expect(measured).toEqual(expected);
     },
   );
 
