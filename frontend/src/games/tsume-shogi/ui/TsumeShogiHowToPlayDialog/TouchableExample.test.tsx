@@ -151,7 +151,7 @@ describe("TouchableExample", () => {
 
   describe("王手を指す場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderExample(checkRuleExample);
     });
 
@@ -211,7 +211,7 @@ describe("TouchableExample", () => {
 
   describe("手数のルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderExample(mateCountExample);
     });
 
@@ -251,7 +251,7 @@ describe("TouchableExample", () => {
 
   describe("玉方の持駒のルールの例で香車を打った場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderExample(interpositionExample);
       fireEvent.click(getHandPiece("香車"));
       fireEvent.click(getSquare("1三"));
@@ -299,7 +299,7 @@ describe("TouchableExample", () => {
       let animatedBefore: number;
 
       beforeEach(() => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         rerenderExample = renderExample(checkRuleExample);
         fireEvent.click(getSquare("2二"));
         act(() => {

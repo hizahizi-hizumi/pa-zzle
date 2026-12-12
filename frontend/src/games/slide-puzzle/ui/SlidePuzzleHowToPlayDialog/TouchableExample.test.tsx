@@ -339,7 +339,7 @@ describe("TouchableExample", () => {
 
   describe("言葉を添えない動かし方の例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(<TouchableExample example={tapOperationExample} />);
     });
 

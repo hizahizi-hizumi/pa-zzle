@@ -283,7 +283,7 @@ describe("TouchableExample", () => {
 
   describe("同じマスのルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(
         <TouchableExample
           example={onceRuleExample}
@@ -377,7 +377,7 @@ describe("TouchableExample", () => {
 
   describe("穴のルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(
         <TouchableExample
           example={holeRuleExample}

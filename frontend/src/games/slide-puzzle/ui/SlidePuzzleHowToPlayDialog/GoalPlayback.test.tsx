@@ -84,7 +84,7 @@ const lastStepAt =
   GOAL_START_HOLD_MS + (stepCount - 1) * GOAL_SLIDE_INTERVAL_MS;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   Element.prototype.animate = animate as unknown as Element["animate"];
 });
