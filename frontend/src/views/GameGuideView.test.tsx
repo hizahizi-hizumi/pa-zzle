@@ -1,11 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { GameHowToView } from "@/views/GameHowToView";
 import { GameTutorialView } from "@/views/GameTutorialView";
@@ -50,7 +43,7 @@ describe("GameHowToView", () => {
     expect(router.state.location.pathname).toBe(homePath);
   });
 
-  test("遊び方からチュートリアルを始め、閉じると遊び方を開いた画面へ戻ること", async () => {
+  test("遊び方からチュートリアルを始めると、遊び方を開いた画面を引き継いでチュートリアルへ移ること", async () => {
     const router = renderGuide(
       "/puzzles/nanpure/how-to",
       { returnTo: playPath },
@@ -59,13 +52,16 @@ describe("GameHowToView", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "チュートリアルで遊んで覚える" }),
     );
-    const tutorial = await screen.findByRole("dialog", {
+
+    await screen.findByRole("dialog", {
       name: "ナンプレ",
       description: "チュートリアル",
     });
-    fireEvent.click(within(tutorial).getByRole("button", { name: "閉じる" }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(playPath));
+    expect(router.state.location).toMatchObject({
+      pathname: "/puzzles/nanpure/tutorial",
+      state: { returnTo: playPath },
+    });
   });
 });
 
