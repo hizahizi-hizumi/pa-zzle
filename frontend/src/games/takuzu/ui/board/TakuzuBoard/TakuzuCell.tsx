@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getTakuzuCellPosition } from "@/games/takuzu/puzzle/board";
@@ -10,7 +11,6 @@ import { getTakuzuCellAccessibleName } from "@/games/takuzu/ui/board/cell-access
 import { takuzuCellButtonClassName } from "@/games/takuzu/ui/board/cell-button-style";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
-import { useTakuzuCellSecondaryClick } from "@/games/takuzu/ui/board/use-cell-secondary-click";
 import { runViolationCellClassName } from "@/games/takuzu/ui/board/violation-mark-style";
 import { violationMarkTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
@@ -50,8 +50,7 @@ export function TakuzuCell({
   onCycle,
   onFocus,
 }: TakuzuCellProps) {
-  const { handlePointerDown, handleContextMenu } =
-    useTakuzuCellSecondaryClick();
+  const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const { row, column } = getTakuzuCellPosition(size, cellIndex);
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
