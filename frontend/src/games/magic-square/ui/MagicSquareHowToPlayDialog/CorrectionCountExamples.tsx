@@ -1,8 +1,5 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
-import {
-  getMagicSquareFrameUnits,
-  getMagicSquareSumBandRatio,
-} from "@/games/magic-square/ui/board/board-layout";
+import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
 import {
   ExampleBoard,
   MAGIC_SQUARE_EXAMPLE_CELL,
@@ -39,7 +36,7 @@ function getFrameWidth(
 /**
  * 置き直しに数える直し方と数えない直し方を、置く前から直した後までの姿の流れで並べる。
  * どの姿も、数を置くマスを含む縦の列と、その下の端の合計だけを見せる。数を置くマスは、本番と同じく選んだマスの縁と、
- * 通る列の帯で示す。矢印は、数を置く下の端のマスの高さにそろえる。
+ * 通る列の帯で示す。
  * 図の下に、流れと、本番の数え方で数えた置き直しの回数を「→ 置き直し 1回」の形で添える。
  */
 export function CorrectionCountExamples({
@@ -62,8 +59,6 @@ export function CorrectionCountExamples({
       : getMagicSquareFrameUnits(MAGIC_SQUARE_EXAMPLE_SIZE, first.figure.region)
           .columns;
   const frameWidth = getFrameWidth(columns, frameCount, stepChars);
-  // 姿の幅は列の数だけのマスの幅なので、マス1つの大きさは姿の幅を列の数で割った長さ。数を置くマスは範囲の下の端で、その下に合計の帯がある。
-  const cell = `(${frameWidth}) / ${columns}`;
   return (
     <HowToPlayFlowFigures
       renderFrame={({ session, region }) => (
@@ -76,7 +71,6 @@ export function CorrectionCountExamples({
           />
         </span>
       )}
-      arrowCenterFromFrameBottom={`calc(${cell} * ${getMagicSquareSumBandRatio(MAGIC_SQUARE_EXAMPLE_SIZE) + 0.5})`}
       figures={examples.map(({ figure, flow }) => ({
         frames: figure.frames.map((session) => ({
           session,

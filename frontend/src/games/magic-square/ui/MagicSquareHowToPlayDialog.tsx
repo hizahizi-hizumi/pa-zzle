@@ -176,7 +176,8 @@ export function MagicSquareHowToPlayDialog({
         rules={
           <>
             <HowToPlayRule
-              text="縦・横・斜めのどの列も/足して/左上の合計に/なれば/完成です。/列の端の合計は/そろうと/緑に/なります。/埋まって/合計が/合わないときと/空きがあるのに/左上の合計に/届いたときは/赤に/なります。"
+              text="縦・横・斜めのどの列も/足して/左上の合計に/なれば/完成です。"
+              note="列の端の合計は/そろうと/緑に/なります。/埋まって/合計が/合わないときと/空きがあるのに/左上の合計に/届いたときは/赤に/なります。"
               arrangement={lineRuleExample.arrangement}
               examples={
                 <TouchableExample example={lineRuleExample} caption="line" />
@@ -225,7 +226,8 @@ export function MagicSquareHowToPlayDialog({
               <li>
                 <HowToPlayRule
                   headingLevel={4}
-                  text="置いた数を/選んで/別の数を/押すと/置き換えられます。/同じ数を/もう一度/押すと/外せます。"
+                  text="置いた数を/選んで/別の数を/押すと/置き換えられます。"
+                  note="同じ数を/もう一度/押すと/外せます。"
                   arrangement={replaceOperationExample.arrangement}
                   examples={
                     <TouchableExample example={replaceOperationExample} />
@@ -237,7 +239,8 @@ export function MagicSquareHowToPlayDialog({
               <li>
                 <HowToPlayRule
                   headingLevel={4}
-                  text={`空いたマスを/選んで/鉛筆のボタンを/押してから/数を/押すと/メモを/1マスに/${MAGIC_SQUARE_MEMO_CAPACITY}つまで/書けます。/同じ数を/もう一度/押すと/消えます。/鉛筆のボタンを/もう一度/押すと/また/数を/置けます。`}
+                  text={`空いたマスを/選んで/鉛筆のボタンを/押してから/数を/押すと/メモを/1マスに/${MAGIC_SQUARE_MEMO_CAPACITY}つまで/書けます。`}
+                  note="同じ数を/もう一度/押すと/消えます。/鉛筆のボタンを/もう一度/押すと/また/数を/置けます。"
                   arrangement={memoOperationExample.arrangement}
                   examples={
                     <TouchableExample
@@ -250,7 +253,8 @@ export function MagicSquareHowToPlayDialog({
               <li>
                 <HowToPlayRule
                   headingLevel={4}
-                  text="数を/置くと/同じ数のメモは/どのマスからも/消えます。/置いたマスに/残っていた/メモは/数を/外すと/戻ります。"
+                  text="数を/置くと/同じ数のメモは/どのマスからも/消えます。"
+                  note="置いたマスに/残っていた/メモは/数を/外すと/戻ります。"
                   arrangement={memoClearedOperationExample.arrangement}
                   examples={
                     <TouchableExample example={memoClearedOperationExample} />
