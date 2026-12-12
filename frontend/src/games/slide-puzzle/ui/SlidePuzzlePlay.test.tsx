@@ -48,6 +48,7 @@ describe("SlidePuzzlePlay", () => {
     renderSettingsDialog: () => null,
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   function renderPlay(progress: GameProgress, board: readonly number[]) {
@@ -114,6 +115,7 @@ describe("SlidePuzzlePlay", () => {
       ["別の問題", "onStartNewProblem"],
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const;
 
     test.each(menuCases)(
@@ -128,14 +130,6 @@ describe("SlidePuzzlePlay", () => {
         expect(callbacks[callbackName]).toHaveBeenCalledOnce();
       },
     );
-
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "スライドパズルの遊び方",
-      });
-
-      expect(dialog).toBeNull();
-    });
 
     test("検証情報を渡さなければメニューへ表示しないこと", () => {
       fireEvent.pointerDown(

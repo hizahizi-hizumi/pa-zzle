@@ -55,6 +55,7 @@ function createProps(): ComponentProps<typeof NanpurePlay> {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
     onClearAnimationComplete: vi.fn(),
     renderSettingsDialog: () => null,
   };
@@ -145,10 +146,14 @@ describe("NanpurePlay", () => {
       expect(props.onReplay).toHaveBeenCalledOnce();
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", { name: "ナンプレの遊び方" });
+    test("その他の操作の遊び方で遊び方を開く操作を通知すること", () => {
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+        { button: 0, ctrlKey: false },
+      );
+      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
 
-      expect(dialog).toBeNull();
+      expect(props.onOpenHowToPlay).toHaveBeenCalledOnce();
     });
   });
 

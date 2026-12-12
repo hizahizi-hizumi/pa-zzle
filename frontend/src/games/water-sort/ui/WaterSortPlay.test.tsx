@@ -77,6 +77,7 @@ const baseProps = {
   renderSettingsDialog: () => null,
   onOpenGameHome: vi.fn(),
   onBackToAppHome: vi.fn(),
+  onOpenHowToPlay: vi.fn(),
 };
 
 function createResult(
@@ -354,14 +355,25 @@ describe("WaterSortPlay", () => {
     expect(screen.queryByRole("menuitem", { name: "検証情報" })).toBeNull();
   });
 
-  test("遊び方を自動では開かないこと", () => {
-    render(<WaterSortPlay {...baseProps} />);
+  describe("その他の操作を開いた場合", () => {
+    let onOpenHowToPlay: () => void;
 
-    const dialog = screen.queryByRole("dialog", {
-      name: "ウォーターソートの遊び方",
+    beforeEach(() => {
+      onOpenHowToPlay = vi.fn();
+      render(
+        <WaterSortPlay {...baseProps} onOpenHowToPlay={onOpenHowToPlay} />,
+      );
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+        { button: 0, ctrlKey: false },
+      );
     });
 
-    expect(dialog).toBeNull();
+    test("遊び方で遊び方を開く操作を通知すること", () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
+
+      expect(onOpenHowToPlay).toHaveBeenCalledOnce();
+    });
   });
 
   test("待ったで戻せる手がない操作を無効にすること", () => {

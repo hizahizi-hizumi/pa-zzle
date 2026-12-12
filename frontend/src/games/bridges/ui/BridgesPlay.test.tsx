@@ -66,6 +66,7 @@ describe("BridgesPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
   const baseProps: ComponentProps<typeof BridgesPlay> = {
     difficulty: "5",

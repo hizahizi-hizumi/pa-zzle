@@ -47,6 +47,7 @@ function createProps(): ComponentProps<typeof ParkingJamPlay> {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
     onClearAnimationComplete: vi.fn(),
     renderSettingsDialog: () => null,
     onOpenDiagnostics: vi.fn(),
@@ -111,10 +112,16 @@ describe("ParkingJamPlay", () => {
     expect(props.onUndo).toHaveBeenCalledOnce();
   });
 
-  test("遊び方を自動では開かないこと", () => {
-    const dialog = screen.queryByRole("dialog", { name: "遊び方" });
+  describe("メニューを開いた場合", () => {
+    beforeEach(() => {
+      openPlayMenu();
+    });
 
-    expect(dialog).toBeNull();
+    test("遊び方で遊び方を開く操作を通知すること", () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
+
+      expect(props.onOpenHowToPlay).toHaveBeenCalledOnce();
+    });
   });
 
   test("内部診断が有効なとき検証情報を開けること", () => {
