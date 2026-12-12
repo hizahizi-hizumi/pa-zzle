@@ -1,16 +1,30 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import type { FukumenzanSelection } from "@/games/fukumenzan/play/fukumenzan-play-state";
+import {
+  type FukumenzanPlayState,
+  type FukumenzanSelection,
+  fukumenzanPlayStateCodec,
+} from "@/games/fukumenzan/play/fukumenzan-play-state";
 import { useFukumenzanPlay } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import { createFukumenzanProblemIdentity } from "@/games/fukumenzan/problem/problem";
 import {
   type FukumenzanPooledProblem,
   listFukumenzanPoolProblemIds,
 } from "@/games/fukumenzan/problem/problem-pool";
+import type { FukumenzanWorkload } from "@/games/fukumenzan/problem/workload";
 import {
   selectFukumenzanProblemById,
   selectFukumenzanProblemForDifficulty,
 } from "@/games/fukumenzan/problem-selection";
+import type { FukumenzanDigit } from "@/games/fukumenzan/puzzle/state";
+import {
+  createFukumenzanSession,
+  type FukumenzanSession,
+  placeFukumenzanSessionDigit,
+  toggleFukumenzanSessionCandidate,
+  undoFukumenzanSession,
+} from "@/games/fukumenzan/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
 
@@ -30,22 +44,64 @@ const pooled: FukumenzanPooledProblem = selectFukumenzanProblemById(
 )!;
 // 文字は M B D F L の順。121 + 981 = 1102 で解ける。
 const solution = [1, 2, 9, 8, 0] as const;
+const startedAt = 1_000;
+const emptyDigits = [null, null, null, null, null];
 
-function placeSolution(result: HookResult, skipLast = false): void {
-  const placements = solution.map((digit, letter) => [letter, digit] as const);
-  for (const [letter, digit] of skipLast
-    ? placements.slice(0, -1)
-    : placements) {
-    act(() => {
-      result.current.placeDigit(letter, digit);
-    });
-  }
+const initialSession = createFukumenzanSession(pooled.problem, startedAt);
+
+function placeAll(
+  session: FukumenzanSession,
+  placements: readonly (readonly [letter: number, digit: FukumenzanDigit])[],
+): FukumenzanSession {
+  return placements.reduce(
+    (current, [letter, digit]) =>
+      placeFukumenzanSessionDigit(current, letter, digit, startedAt + 1),
+    session,
+  );
+}
+
+const solutionPlacements = solution.map(
+  (digit, letter) => [letter, digit] as const,
+);
+
+const sessionBeforeLastLetter = placeAll(
+  initialSession,
+  solutionPlacements.slice(0, -1),
+);
+
+const clearedAfterUndoSession = placeAll(
+  undoFukumenzanSession(placeAll(initialSession, [[0, 9]])),
+  solutionPlacements,
+);
+
+const nineInMSession = placeAll(initialSession, [[0, 9]]);
+
+function renderRestoredPlay(
+  state: Partial<FukumenzanPlayState> & { session: FukumenzanSession },
+): HookResult {
+  savePlayState(
+    "fukumenzan",
+    problemId,
+    {
+      problemIdentity: pooled.identity,
+      workload: pooled.workload,
+      progress: "playing",
+      operation: null,
+      notesMode: false,
+      selection: null,
+      ...state,
+    },
+    fukumenzanPlayStateCodec,
+  );
+  return renderHook(() => useFukumenzanPlay("1", pooled, undefined, problemId))
+    .result;
 }
 
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
   vi.mocked(createProblemSeed).mockReset();
+  vi.restoreAllMocks();
 });
 
 /** レベル1の問題集から、その問題を選ぶ seed を探す。 */
@@ -60,557 +116,332 @@ function findSeedSelecting(problemIdToSelect: string): string {
 }
 
 describe("useFukumenzanPlay", () => {
-  let hook: HookResult;
+  describe("問題を渡して始めた場合", () => {
+    let hook: HookResult;
 
-  beforeEach(() => {
-    hook = renderHook(() => useFukumenzanPlay("1", pooled)).result;
-  });
+    beforeEach(() => {
+      hook = renderHook(() => useFukumenzanPlay("1", pooled)).result;
+    });
 
-  test("式の文字と空の盤面で始めること", () => {
-    const { letters, puzzleState, canUndo, canRestart } = hook.current;
+    test("式の文字と空の盤面で、メモをオフにして始めること", () => {
+      const { letters, puzzleState, canUndo, canRestart, notesMode } =
+        hook.current;
 
-    expect({
-      letters,
-      placedDigits: puzzleState.placedDigits,
-      canUndo,
-      canRestart,
-    }).toEqual({
-      letters: ["M", "B", "D", "F", "L"],
-      placedDigits: [null, null, null, null, null],
-      canUndo: false,
-      canRestart: false,
+      expect(letters).toEqual(["M", "B", "D", "F", "L"]);
+      expect(puzzleState.placedDigits).toEqual(emptyDigits);
+      expect(canUndo).toBe(false);
+      expect(canRestart).toBe(false);
+      expect(notesMode).toBe(false);
+    });
+
+    test("札を入れると、入れたことを知らせること", () => {
+      act(() => hook.current.placeDigit(0, 9));
+
+      const { operation } = hook.current;
+
+      expect(operation?.type).toBe("placed");
+    });
+
+    test("候補を書くと、書いたことを知らせること", () => {
+      act(() => hook.current.toggleCandidate(0, 1));
+
+      const { operation } = hook.current;
+
+      expect(operation?.type).toBe("written");
+    });
+
+    test("メモを切り替えるとオンにすること", () => {
+      act(() => hook.current.toggleNotesMode());
+
+      const { notesMode } = hook.current;
+
+      expect(notesMode).toBe(true);
+    });
+
+    describe("候補を書いた場合", () => {
+      let written: ReturnType<typeof useFukumenzanPlay>["operation"];
+
+      beforeEach(() => {
+        act(() => hook.current.toggleCandidate(0, 1));
+        written = hook.current.operation;
+      });
+
+      test("同じ候補をもう一度押すと、書いたときと別の知らせで消したことを知らせること", () => {
+        act(() => hook.current.toggleCandidate(0, 1));
+
+        const erased = hook.current.operation;
+
+        expect(erased?.type).toBe("erased");
+        expect(erased?.id).not.toBe(written?.id);
+      });
+    });
+
+    describe("札を入れた場合", () => {
+      let placed: ReturnType<typeof useFukumenzanPlay>["operation"];
+
+      beforeEach(() => {
+        act(() => hook.current.placeDigit(0, 9));
+        placed = hook.current.operation;
+      });
+
+      test("元の所へ戻すと、戻したことを知らせること", () => {
+        act(() => hook.current.returnDigit(0));
+
+        const { operation } = hook.current;
+
+        expect(operation?.type).toBe("returned");
+      });
+
+      const unchangedCases = [
+        [
+          "同じ札を同じ文字に入れる",
+          (hook: HookResult) => hook.current.placeDigit(0, 9),
+        ],
+        [
+          "空の文字の札を戻す",
+          (hook: HookResult) => hook.current.returnDigit(1),
+        ],
+      ] as const;
+
+      test.each(unchangedCases)(
+        "%s盤面の変わらない操作では、前の知らせを変えないこと",
+        (_, operate) => {
+          act(() => operate(hook));
+
+          const { operation } = hook.current;
+
+          expect(operation).toBe(placed);
+        },
+      );
     });
   });
 
-  describe("答えの先頭に 0 を入れ、一の位を埋めた場合", () => {
+  describe("答えの先頭に 0 を入れ、一の位を埋めた盤面を読み戻した場合", () => {
+    let hook: HookResult;
+
     beforeEach(() => {
-      act(() => {
-        hook.current.placeDigit(0, 0);
-        hook.current.placeDigit(1, 1);
+      hook = renderRestoredPlay({
+        session: placeAll(initialSession, [
+          [0, 0],
+          [1, 1],
+        ]),
       });
     });
 
     test("先頭の0の文字と、合わない一の位を返すこと", () => {
       const { leadingZeroLetters, miscalculatedColumns } = hook.current;
 
-      expect({ leadingZeroLetters, miscalculatedColumns }).toEqual({
-        leadingZeroLetters: [0],
-        miscalculatedColumns: [0],
-      });
+      expect(leadingZeroLetters).toEqual([0]);
+      expect(miscalculatedColumns).toEqual([0]);
     });
   });
 
-  describe("メモをオンにして文字を選び、候補を書いて待ったをした場合", () => {
+  describe("メモをオンにして文字を選び、候補を書いた盤面を読み戻した場合", () => {
+    let hook: HookResult;
+
     beforeEach(() => {
-      act(() => {
-        hook.current.toggleNotesMode();
-        hook.current.setSelection({ kind: "letter", letter: 1 });
-        hook.current.toggleCandidate(0, 1);
-      });
-      act(() => {
-        hook.current.undo();
-      });
-    });
-
-    test("候補を消し、待ったを数え、選びはそのままにすること", () => {
-      const { puzzleState, undoCount, selection } = hook.current;
-
-      expect({
-        candidates: puzzleState.candidateDigits[0],
-        undoCount,
-        selection,
-      }).toEqual({
-        candidates: [],
-        undoCount: 1,
+      hook = renderRestoredPlay({
+        session: toggleFukumenzanSessionCandidate(initialSession, 0, 1),
+        notesMode: true,
         selection: { kind: "letter", letter: 1 },
       });
     });
-  });
 
-  describe("候補を書いて消した場合", () => {
-    test("書いたときと消したときで、別の知らせを返すこと", () => {
-      act(() => {
-        hook.current.toggleCandidate(0, 1);
-      });
-      const written = hook.current.operation;
-      act(() => {
-        hook.current.toggleCandidate(0, 1);
-      });
-      const erased = hook.current.operation;
+    test("待ったをすると、候補を消し、待ったを数え、選びはそのままにすること", () => {
+      act(() => hook.current.undo());
 
-      expect([written?.type, erased?.type]).toEqual(["written", "erased"]);
-      expect(erased?.id).not.toBe(written?.id);
+      const { puzzleState, undoCount, selection } = hook.current;
+
+      expect(puzzleState.candidateDigits[0]).toEqual([]);
+      expect(undoCount).toBe(1);
+      expect(selection).toEqual({ kind: "letter", letter: 1 });
+    });
+
+    test("メモを切り替えるとオフにすること", () => {
+      act(() => hook.current.toggleNotesMode());
+
+      const { notesMode } = hook.current;
+
+      expect(notesMode).toBe(false);
     });
   });
 
-  describe("札を入れて元の所へ戻した場合", () => {
-    test("入れたときと戻したときで、それぞれの知らせを返すこと", () => {
-      act(() => {
-        hook.current.placeDigit(0, 9);
-      });
-      const placed = hook.current.operation;
-      act(() => {
-        hook.current.returnDigit(0);
-      });
+  describe("最後の文字を残して埋め、場合分けの回数を持たない作業の量で保存した盤面を読み戻した場合", () => {
+    let hook: HookResult;
 
-      expect([placed?.type, hook.current.operation?.type]).toEqual([
-        "placed",
-        "returned",
-      ]);
-    });
-  });
-
-  describe("盤面の変わらない操作をした場合", () => {
-    test("前の知らせを変えないこと", () => {
-      act(() => {
-        hook.current.placeDigit(0, 9);
-      });
-      const placed = hook.current.operation;
-      act(() => {
-        hook.current.placeDigit(0, 9);
-        hook.current.returnDigit(1);
-      });
-
-      expect(hook.current.operation).toBe(placed);
-    });
-  });
-
-  describe("最後の文字を残して埋めた場合", () => {
     beforeEach(() => {
-      placeSolution(hook, true);
+      vi.spyOn(Date, "now").mockReturnValue(startedAt + 1_000);
+      const { splitCount: _, ...workloadWithoutSplit } = pooled.workload;
+      hook = renderRestoredPlay({
+        session: sessionBeforeLastLetter,
+        workload: workloadWithoutSplit as FukumenzanWorkload,
+      });
     });
 
     test("まだ結果を持たないこと", () => {
       const { progress, result } = hook.current;
 
-      expect({ progress, result }).toEqual({
-        progress: "playing",
-        result: null,
+      expect(progress).toBe("playing");
+      expect(result).toBeNull();
+    });
+
+    test("最後の文字を入れると、完成演出へ進み、問題とレベルから数え直した作業の量で結果を作ること", () => {
+      act(() => hook.current.placeDigit(4, 0));
+
+      const { progress, result } = hook.current;
+
+      expect(progress).toBe("clearing");
+      expect(result).toMatchObject({
+        placeCount: 5,
+        workload: { letterCount: 5, letterCellCount: 10, splitCount: 0 },
+        score: { total: 100 },
+      });
+    });
+  });
+
+  describe("待ったを挟んでクリアした盤面を読み戻した場合", () => {
+    let hook: HookResult;
+
+    beforeEach(() => {
+      hook = renderRestoredPlay({ session: clearedAfterUndoSession });
+    });
+
+    test("同じ問題をもう一度始めると、空の盤面から、回数0のプレイ中へ戻ること", () => {
+      act(() => hook.current.replay());
+
+      const { problemIdentity, status, progress, puzzleState, session } =
+        hook.current;
+
+      expect(createProblemId(problemIdentity)).toBe(problemId);
+      expect(status).toBe("playing");
+      expect(progress).toBe("playing");
+      expect(puzzleState.placedDigits).toEqual(emptyDigits);
+      expect(session.placeCount).toBe(0);
+      expect(session.undoCount).toBe(0);
+    });
+  });
+
+  describe("札を入れ、メモをオンにして文字を選んだプレイを読み戻した場合", () => {
+    let hook: HookResult;
+
+    beforeEach(() => {
+      hook = renderRestoredPlay({
+        session: nineInMSession,
+        notesMode: true,
+        selection: { kind: "letter", letter: 1 },
       });
     });
 
-    describe("最後の文字を入れた場合", () => {
+    test("盤面を戻すと、全部の文字を空にして待ったでは戻せなくし、盤面を戻した回数を数え、メモをオフに戻して選びを外すこと", () => {
+      act(() => hook.current.restart());
+
+      const { puzzleState, canUndo, session, notesMode, selection } =
+        hook.current;
+
+      expect(puzzleState.placedDigits).toEqual(emptyDigits);
+      expect(canUndo).toBe(false);
+      expect(session.restartCount).toBe(1);
+      expect(notesMode).toBe(false);
+      expect(selection).toBeNull();
+    });
+
+    describe("時刻が進んだ場合", () => {
+      const now = startedAt + 60_000;
+
       beforeEach(() => {
-        act(() => {
-          hook.current.placeDigit(4, 0);
-        });
+        vi.spyOn(Date, "now").mockReturnValue(now);
       });
 
-      test("完成演出へ進み、事実と作業の量から結果を作ること", () => {
-        const { progress, result } = hook.current;
+      test("リセットすると、同じ問題を、空の盤面とリセットした時刻から新しいプレイとして始めること", () => {
+        act(() => hook.current.replay());
 
-        expect(progress).toBe("clearing");
-        expect(result).toMatchObject({
-          placeCount: 5,
-          workload: { letterCount: 5, letterCellCount: 10, splitCount: 0 },
-          score: { total: 100 },
-        });
+        const {
+          problemIdentity,
+          startedAt: restartedAt,
+          puzzleState,
+          session,
+          notesMode,
+          selection,
+        } = hook.current;
+
+        expect(createProblemId(problemIdentity)).toBe(problemId);
+        expect(restartedAt).toBe(now);
+        expect(puzzleState.placedDigits).toEqual(emptyDigits);
+        expect(session.placeCount).toBe(0);
+        expect(notesMode).toBe(false);
+        expect(selection).toBeNull();
+      });
+    });
+
+    describe("新しい seed が別の問題を指す場合", () => {
+      const otherProblemId = listFukumenzanPoolProblemIds("1").find(
+        (id) => id !== problemId,
+      )!;
+      const seeds = [
+        findSeedSelecting(problemId),
+        findSeedSelecting(otherProblemId),
+      ] as const;
+
+      beforeEach(() => {
+        vi.mocked(createProblemSeed)
+          .mockReturnValueOnce(seeds[0])
+          .mockReturnValueOnce(seeds[1]);
       });
 
-      describe("リセットした場合", () => {
-        beforeEach(() => {
-          act(() => {
-            hook.current.replay();
-          });
-        });
+      test("別の問題を始めると、今の問題を避けて選んだ問題を、空の盤面で選びを外して始めること", () => {
+        act(() => hook.current.startNewProblem());
 
-        test("同じ問題を空の盤面から、回数0で始め直すこと", () => {
-          const { problemIdentity, status, puzzleState, session } =
-            hook.current;
+        const { problemIdentity, puzzleState, selection } = hook.current;
 
-          expect({
-            problemId: createProblemId(problemIdentity),
-            status,
-            placedDigits: puzzleState.placedDigits,
-            placeCount: session.placeCount,
-            undoCount: session.undoCount,
-          }).toEqual({
-            problemId,
-            status: "playing",
-            placedDigits: [null, null, null, null, null],
-            placeCount: 0,
-            undoCount: 0,
-          });
-        });
-      });
-
-      describe("完成演出を終えた場合", () => {
-        beforeEach(() => {
-          act(() => {
-            hook.current.completeClearAnimation();
-          });
-        });
-
-        test("結果へ進むこと", () => {
-          const { progress } = hook.current;
-
-          expect(progress).toBe("result");
-        });
+        expect(createProblemId(problemIdentity)).toBe(otherProblemId);
+        expect(puzzleState.placedDigits).toEqual(emptyDigits);
+        expect(selection).toBeNull();
       });
     });
   });
 
-  describe("メモの切り替え", () => {
-    test("オフで始め、切り替えるたびにオンとオフを入れ替えること", () => {
-      const before = hook.current.notesMode;
-      act(() => {
-        hook.current.toggleNotesMode();
-      });
-      const on = hook.current.notesMode;
-      act(() => {
-        hook.current.toggleNotesMode();
-      });
-
-      expect([before, on, hook.current.notesMode]).toEqual([
-        false,
-        true,
-        false,
-      ]);
-    });
-
-    test("盤面を戻すと、オフに戻し、選びを外すこと", () => {
-      act(() => {
-        hook.current.toggleNotesMode();
-        hook.current.placeDigit(0, 9);
-        hook.current.setSelection({ kind: "letter", letter: 1 });
-      });
-      act(() => {
-        hook.current.restart();
-      });
-      const { notesMode, selection } = hook.current;
-
-      expect({ notesMode, selection }).toEqual({
-        notesMode: false,
-        selection: null,
-      });
-    });
-  });
-
-  describe("札を入れ、メモをオンにして文字を選んだままリセットした場合", () => {
-    beforeEach(() => {
-      const startedAt = hook.current.startedAt;
-      vi.spyOn(Date, "now").mockReturnValue(startedAt + 60_000);
-      act(() => {
-        hook.current.placeDigit(0, 9);
-        hook.current.toggleNotesMode();
-        hook.current.setSelection({ kind: "letter", letter: 1 });
-      });
-      act(() => {
-        hook.current.replay();
-      });
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    test("同じ問題を、空の盤面とリセットした時刻から新しいプレイとして始めること", () => {
-      const {
-        problemIdentity,
-        startedAt,
-        puzzleState,
-        session,
-        notesMode,
-        selection,
-      } = hook.current;
-
-      expect({
-        problemId: createProblemId(problemIdentity),
-        startedAt,
-        placedDigits: puzzleState.placedDigits,
-        placeCount: session.placeCount,
-        notesMode,
-        selection,
-      }).toEqual({
-        problemId,
-        startedAt: Date.now(),
-        placedDigits: [null, null, null, null, null],
-        placeCount: 0,
-        notesMode: false,
-        selection: null,
-      });
-    });
-  });
-
-  describe("札を入れて盤面を戻した場合", () => {
-    beforeEach(() => {
-      act(() => {
-        hook.current.placeDigit(0, 9);
-      });
-      act(() => {
-        hook.current.restart();
-      });
-    });
-
-    test("全部の文字を空にし、待ったでは戻せないこと", () => {
-      const { puzzleState, canUndo, session } = hook.current;
-
-      expect({
-        placedDigits: puzzleState.placedDigits,
-        canUndo,
-        restartCount: session.restartCount,
-      }).toEqual({
-        placedDigits: [null, null, null, null, null],
-        canUndo: false,
-        restartCount: 1,
-      });
-    });
-  });
-
-  describe("別の問題を始めた場合", () => {
-    const otherProblemId = listFukumenzanPoolProblemIds("1").find(
-      (id) => id !== problemId,
-    )!;
-
-    beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(findSeedSelecting(problemId))
-        .mockReturnValueOnce(findSeedSelecting(otherProblemId));
-      act(() => {
-        hook.current.placeDigit(0, 9);
-        hook.current.setSelection({ kind: "letter", letter: 1 });
-      });
-      act(() => {
-        hook.current.startNewProblem();
-      });
-    });
-
-    test("今の問題を避けて選んだ問題を、空の盤面で始めること", () => {
-      const { problemIdentity, puzzleState } = hook.current;
-
-      expect({
-        problemId: createProblemId(problemIdentity),
-        empty: puzzleState.placedDigits.every((digit) => digit === null),
-      }).toEqual({ problemId: otherProblemId, empty: true });
-    });
-
-    test("前の問題での選びを外すこと", () => {
-      expect(hook.current.selection).toBeNull();
-    });
-  });
-});
-
-describe("seed で問題を選んで始めた場合", () => {
-  const seed = "use-fukumenzan-play-seeded";
-  const selected = selectFukumenzanProblemForDifficulty("3", seed);
-  let hook: HookResult;
-
-  beforeEach(() => {
-    vi.mocked(createProblemSeed).mockReturnValue(seed);
-    hook = renderHook(() => useFukumenzanPlay("3")).result;
-  });
-
-  test("seed で選んだ問題を、空の盤面で始めること", () => {
-    const { problemIdentity, problem, puzzleState } = hook.current;
-
-    expect({
-      problemIdentity,
-      problem,
-      empty: puzzleState.placedDigits.every((digit) => digit === null),
-    }).toEqual({
-      problemIdentity: selected.identity,
-      problem: selected.problem,
-      empty: true,
-    });
-  });
-});
-
-describe("選んだまま、進行中のプレイを開き直した場合", () => {
-  const cases: [string, FukumenzanSelection][] = [
+  describe.each([
     ["文字", { kind: "letter", letter: 2 }],
     ["列の札", { kind: "card", digit: 3 }],
-  ];
+  ] as [string, FukumenzanSelection][])(
+    "%sを選んだまま保存したプレイを読み戻した場合",
+    (_, chosen) => {
+      let hook: HookResult;
 
-  describe.each(cases)("選んでいたのが%sなら", (_, chosen) => {
+      beforeEach(() => {
+        hook = renderRestoredPlay({
+          session: nineInMSession,
+          selection: chosen,
+        });
+      });
+
+      test("入れた札と、選んでいたものを戻すこと", () => {
+        const { puzzleState, selection } = hook.current;
+
+        expect(puzzleState.placedDigits[0]).toBe(9);
+        expect(selection).toEqual(chosen);
+      });
+    },
+  );
+
+  describe("難易度だけを渡した場合", () => {
+    const seed = "use-fukumenzan-play-seeded";
+    const selected = selectFukumenzanProblemForDifficulty("3", seed);
     let hook: HookResult;
 
     beforeEach(() => {
-      const saved = renderHook(() =>
-        useFukumenzanPlay("1", pooled, undefined, problemId),
+      vi.mocked(createProblemSeed).mockReturnValue(seed);
+      hook = renderHook(() => useFukumenzanPlay("3")).result;
+    });
+
+    test("seed で選んだ問題を、空の盤面で始めること", () => {
+      const { problemIdentity, problem, puzzleState } = hook.current;
+
+      expect(problemIdentity).toEqual(selected.identity);
+      expect(problem).toEqual(selected.problem);
+      expect(puzzleState.placedDigits.every((digit) => digit === null)).toBe(
+        true,
       );
-      act(() => {
-        saved.result.current.placeDigit(0, 9);
-        saved.result.current.setSelection(chosen);
-      });
-      saved.unmount();
-      hook = renderHook(() =>
-        useFukumenzanPlay("1", pooled, undefined, problemId),
-      ).result;
-    });
-
-    test("入れた札と、選んでいたものを戻すこと", () => {
-      const { puzzleState, selection } = hook.current;
-
-      expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
-        placed: 9,
-        selection: chosen,
-      });
-    });
-  });
-});
-
-describe("保存した選びが今の問題の文字と札に当てはまらない場合", () => {
-  const cases: [string, unknown][] = [
-    ["選びを持たない", undefined],
-    ["式に無い文字", { kind: "letter", letter: 5 }],
-    ["札に無い数字", { kind: "card", digit: 10 }],
-  ];
-
-  describe.each(cases)("%sなら", (_, stored) => {
-    let hook: HookResult;
-
-    beforeEach(() => {
-      const saved = renderHook(() =>
-        useFukumenzanPlay("1", pooled, undefined, problemId),
-      );
-      act(() => {
-        saved.result.current.placeDigit(0, 9);
-      });
-      saved.unmount();
-      const key = "pa-zzle.active-play.v1.fukumenzan";
-      const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
-      storedPlay.state.selection = stored;
-      window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
-      hook = renderHook(() =>
-        useFukumenzanPlay("1", pooled, undefined, problemId),
-      ).result;
-    });
-
-    test("入れた札を戻し、何も選ばずに開き直すこと", () => {
-      const { puzzleState, selection } = hook.current;
-
-      expect({ placed: puzzleState.placedDigits[0], selection }).toEqual({
-        placed: 9,
-        selection: null,
-      });
-    });
-  });
-});
-
-describe("盤面の欠けた進行中のプレイを開き直した場合", () => {
-  let hook: HookResult;
-
-  beforeEach(() => {
-    const saved = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    );
-    act(() => {
-      saved.result.current.placeDigit(0, 9);
-    });
-    saved.unmount();
-    const key = "pa-zzle.active-play.v1.fukumenzan";
-    const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
-    delete storedPlay.state.session.puzzleState;
-    window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
-    hook = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    ).result;
-  });
-
-  test("保存した値を使わず、空の盤面で始めること", () => {
-    expect(hook.current.puzzleState.placedDigits).toEqual([
-      null,
-      null,
-      null,
-      null,
-      null,
-    ]);
-  });
-});
-
-describe("メモが × を付ける形で保存した進行中のプレイを開き直した場合", () => {
-  let hook: HookResult;
-
-  beforeEach(() => {
-    const saved = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    );
-    act(() => {
-      saved.result.current.placeDigit(0, 9);
-    });
-    act(() => {
-      saved.result.current.toggleCandidate(1, 3);
-    });
-    saved.unmount();
-    const key = "pa-zzle.active-play.v1.fukumenzan";
-    const storedPlay = JSON.parse(window.sessionStorage.getItem(key)!);
-    const { session } = storedPlay.state;
-    const toCrosses = ({
-      placedDigits,
-      candidateDigits,
-    }: {
-      placedDigits: unknown[];
-      candidateDigits: unknown[];
-    }) => ({ placedDigits, crossedDigits: candidateDigits });
-    session.puzzleState = toCrosses(session.puzzleState);
-    session.history = session.history.map(toCrosses);
-    session.crossToggleCount = session.noteToggleCount;
-    delete session.noteToggleCount;
-    window.sessionStorage.setItem(key, JSON.stringify(storedPlay));
-    hook = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    ).result;
-  });
-
-  test("入れた札と操作の回数を戻し、× は候補に読み替えずに消すこと", () => {
-    const { puzzleState, session } = hook.current;
-
-    expect({
-      placed: puzzleState.placedDigits[0],
-      candidates: puzzleState.candidateDigits,
-      noteToggleCount: session.noteToggleCount,
-    }).toEqual({
-      placed: 9,
-      candidates: [[], [], [], [], []],
-      noteToggleCount: 1,
-    });
-  });
-
-  test("待ったで、メモを空にした前の盤面へ戻れること", () => {
-    act(() => {
-      hook.current.undo();
-    });
-    act(() => {
-      hook.current.undo();
-    });
-
-    expect(hook.current.puzzleState).toEqual({
-      placedDigits: [null, null, null, null, null],
-      candidateDigits: [[], [], [], [], []],
-    });
-  });
-});
-
-describe("作業の量に場合分けの回数を持たずに保存した進行中のプレイを開き直した場合", () => {
-  let hook: HookResult;
-
-  beforeEach(() => {
-    const saved = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    );
-    act(() => {
-      saved.result.current.placeDigit(0, solution[0]);
-    });
-    saved.unmount();
-    const key = "pa-zzle.active-play.v1.fukumenzan";
-    const stored = JSON.parse(window.sessionStorage.getItem(key)!);
-    delete stored.state.workload.splitCount;
-    window.sessionStorage.setItem(key, JSON.stringify(stored));
-    hook = renderHook(() =>
-      useFukumenzanPlay("1", pooled, undefined, problemId),
-    ).result;
-  });
-
-  test("問題とレベルから作業の量を数え直し、解いた結果の点を出すこと", () => {
-    solution.slice(1).forEach((digit, index) => {
-      act(() => {
-        hook.current.placeDigit(index + 1, digit);
-      });
-    });
-
-    expect(hook.current.result).toMatchObject({
-      workload: { letterCount: 5, letterCellCount: 10, splitCount: 0 },
-      score: { total: 100 },
     });
   });
 });

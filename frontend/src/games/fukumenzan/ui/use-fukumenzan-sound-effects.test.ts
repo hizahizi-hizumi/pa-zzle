@@ -58,22 +58,31 @@ describe("useFukumenzanSoundEffects", () => {
       renderSoundEffects(false);
     });
 
-    test("操作の知らせごとに、その種類の音を一度だけ鳴らすこと", () => {
-      rerender({ operation: { id: 1, type: "placed" }, progress: "playing" });
-      rerender({ operation: { id: 1, type: "placed" }, progress: "playing" });
-      rerender({ operation: { id: 2, type: "written" }, progress: "playing" });
-      rerender({
-        operation: { id: 3, type: "erased" },
-        progress: "playing",
-      });
-      rerender({ operation: { id: 4, type: "returned" }, progress: "playing" });
+    const operationTypes = ["placed", "written", "erased", "returned"] as const;
 
-      expect(listPlayedSounds()).toEqual([
-        "placed",
-        "written",
-        "erased",
-        "returned",
-      ]);
+    test.each(operationTypes)(
+      "%s の知らせを受けると、その種類の音を鳴らすこと",
+      (type) => {
+        rerender({ operation: { id: 1, type }, progress: "playing" });
+
+        const sounds = listPlayedSounds();
+
+        expect(sounds).toEqual([type]);
+      },
+    );
+
+    describe("知らせを受けて音を鳴らした場合", () => {
+      beforeEach(() => {
+        rerender({ operation: { id: 1, type: "placed" }, progress: "playing" });
+      });
+
+      test("同じ知らせで描き直しても、もう一度は鳴らさないこと", () => {
+        rerender({ operation: { id: 1, type: "placed" }, progress: "playing" });
+
+        const sounds = listPlayedSounds();
+
+        expect(sounds).toEqual(["placed"]);
+      });
     });
 
     test("完成したら、答えの桁が一の位から跳ねるのに合わせて段の音を鳴らし、最後の桁で和音を鳴らすこと", () => {
@@ -100,15 +109,17 @@ describe("useFukumenzanSoundEffects", () => {
   });
 
   describe("動きを減らす設定の場合", () => {
-    test("完成したら、和音だけを鳴らすこと", () => {
+    beforeEach(() => {
       renderSoundEffects(true);
+    });
 
+    test("完成したら、和音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
-      expect([
-        listPlayedSounds(),
-        vi.mocked(playLayeredSound).mock.calls.length,
-      ]).toEqual([["cleared-chord"], 0]);
+      const sounds = listPlayedSounds();
+
+      expect(sounds).toEqual(["cleared-chord"]);
+      expect(playLayeredSound).not.toHaveBeenCalled();
     });
   });
 });

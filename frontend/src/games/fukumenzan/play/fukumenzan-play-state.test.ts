@@ -122,6 +122,26 @@ describe("fukumenzanPlayStateCodec", () => {
     },
   );
 
+  const unmatchedSelectionCases: [string, unknown][] = [
+    ["無い", undefined],
+    ["式に無い文字の", { kind: "letter", letter: 5 }],
+    ["札に無い数字の", { kind: "card", digit: 10 }],
+  ];
+
+  describe.each(unmatchedSelectionCases)(
+    "保存した選びが%s場合",
+    (_, selection) => {
+      const stored = { ...createStoredValue(), selection };
+
+      test("入れた札を戻し、何も選ばずに戻すこと", () => {
+        const restored = fukumenzanPlayStateCodec.deserialize(stored, initial);
+
+        expect(restored?.selection).toBeNull();
+        expect(restored?.session.puzzleState.placedDigits[0]).toBe(9);
+      });
+    },
+  );
+
   describe("メモが × を付ける形で保存した挑戦の場合", () => {
     test("× を候補に読み替えずに消し、× の付け外しの回数をメモの回数として戻すこと", () => {
       const stored = createStoredValue();
@@ -139,6 +159,48 @@ describe("fukumenzanPlayStateCodec", () => {
       ).toMatchObject({
         puzzleState: { candidateDigits: [[], [], [], [], []] },
         noteToggleCount: 2,
+      });
+    });
+
+    /** M に 9 を入れ、B に × を付けた盤面と、その前の2つの盤面を × の形で持つ挑戦の値。 */
+    function createCrossedHistoryValue(): StoredValue {
+      const stored = createStoredValue();
+      const { session } = stored;
+      session.puzzleState = {
+        placedDigits: session.puzzleState.placedDigits,
+        crossedDigits: [[], [3], [], [], []],
+      };
+      session.history = [
+        {
+          placedDigits: [null, null, null, null, null],
+          crossedDigits: [[], [], [], [], []],
+        },
+        {
+          placedDigits: [9, null, null, null, null],
+          crossedDigits: [[], [], [], [], []],
+        },
+      ];
+      session.crossToggleCount = 1;
+      delete session.noteToggleCount;
+      return stored;
+    }
+
+    describe("待ったの履歴にも × の形の盤面がある場合", () => {
+      const stored = createCrossedHistoryValue();
+
+      test("待ったの履歴の盤面も、× を消した形で戻すこと", () => {
+        const restored = fukumenzanPlayStateCodec.deserialize(stored, initial);
+
+        expect(restored?.session.history).toEqual([
+          {
+            placedDigits: [null, null, null, null, null],
+            candidateDigits: [[], [], [], [], []],
+          },
+          {
+            placedDigits: [9, null, null, null, null],
+            candidateDigits: [[], [], [], [], []],
+          },
+        ]);
       });
     });
   });
