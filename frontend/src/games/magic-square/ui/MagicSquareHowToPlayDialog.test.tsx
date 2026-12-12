@@ -36,20 +36,27 @@ function openTab(name: string): HTMLElement {
 
 describe("MagicSquareHowToPlayDialog", () => {
   describe("開いた場合", () => {
+    let onOpenTutorial: ReturnType<typeof vi.fn<() => void>>;
+
     beforeEach(() => {
-      render(<MagicSquareHowToPlayDialog open onClose={vi.fn()} />);
+      onOpenTutorial = vi.fn<() => void>();
+      render(
+        <MagicSquareHowToPlayDialog
+          open
+          onClose={vi.fn()}
+          onOpenTutorial={onOpenTutorial}
+        />,
+      );
     });
 
-    test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-      const tabs = within(getDialog())
-        .getAllByRole("tab")
-        .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
+    test("チュートリアルのボタンで、渡したチュートリアルを開く操作を通知すること", () => {
+      fireEvent.click(
+        within(getDialog()).getByRole("button", {
+          name: "チュートリアルで遊んで覚える",
+        }),
+      );
 
-      expect(tabs).toEqual([
-        ["ルール", "true"],
-        ["操作", "false"],
-        ["採点", "false"],
-      ]);
+      expect(onOpenTutorial).toHaveBeenCalledOnce();
     });
 
     test("ルールの後ろに、例の盤面と違う大きさの盤面のまとまりを置き、使う数とそろえる合計を本番の盤面と同じ値で言うこと", () => {
@@ -131,8 +138,9 @@ describe("MagicSquareHowToPlayDialog", () => {
       const panel = openTab("採点");
 
       const [row] = within(panel).getAllByRole("listitem");
+      const text = row?.textContent;
 
-      expect(row?.textContent).toBe(
+      expect(text).toBe(
         "基準時間盤面のマス・空いたマスが多い問題ほど長くなります。列の足してちょうどの組を交わる列と突き合わせて決める所・3マス空いた列の組まで読む所・候補を絞り直す回数があるとその分長くなります。",
       );
     });
@@ -171,40 +179,51 @@ describe("MagicSquareHowToPlayDialog", () => {
     test("操作のタブで、待ったの補足が置き直しをプレイ画面の上の回数として言うこと", () => {
       const panel = openTab("操作");
 
-      expect(panel.textContent).toContain(
+      const text = panel.textContent;
+
+      expect(text).toContain(
         "「待った」で外れた数も画面の上の「置き直し」に数えます。",
       );
-    });
-
-    test("ある例でマスを選んでから別の例のマスを選ぶと、本番と同じく選んだマスを1つにし、前の例の選びを外すこと", () => {
-      const panel = openTab("操作");
-      const [memoBoard, memoClearedBoard] = within(panel)
-        .getAllByRole("group", { name: "魔方陣の盤面" })
-        .slice(2);
-      const memoCell = within(memoBoard as HTMLElement).getByRole("button", {
-        name: /^1行3列/,
-      });
-      const memoClearedCell = within(memoClearedBoard as HTMLElement).getByRole(
-        "button",
-        { name: /^1行3列/ },
-      );
-
-      fireEvent.click(memoCell);
-      fireEvent.click(memoClearedCell);
-
-      expect(
-        [memoCell, memoClearedCell].map((cell) =>
-          cell.getAttribute("aria-pressed"),
-        ),
-      ).toEqual(["false", "true"]);
     });
 
     test("操作のタブで、メモを書ける数を本番の上限と同じ値で言うこと", () => {
       const panel = openTab("操作");
 
-      expect(panel.textContent).toContain(
+      const text = panel.textContent;
+
+      expect(text).toContain(
         `メモを1マスに${MAGIC_SQUARE_MEMO_CAPACITY}つまで書けます。`,
       );
+    });
+  });
+
+  describe("ルールのタブの1つ目の例でマスを選んだ場合", () => {
+    function getRuleBoards(): HTMLElement[] {
+      const panel = within(getDialog()).getByRole("tabpanel", {
+        name: "ルール",
+      });
+      return within(panel).getAllByRole("group", { name: "魔方陣の盤面" });
+    }
+
+    function getCell(board: number, name: RegExp): HTMLElement {
+      return within(getRuleBoards()[board] as HTMLElement).getByRole("button", {
+        name,
+      });
+    }
+
+    beforeEach(() => {
+      render(<MagicSquareHowToPlayDialog open onClose={vi.fn()} />);
+      fireEvent.click(getCell(0, /^1行4列/));
+    });
+
+    test("別の例のマスを選ぶと、本番と同じく選んだマスを1つにし、前の例の選びを外すこと", () => {
+      fireEvent.click(getCell(2, /^1行4列/));
+
+      const pressed = [getCell(0, /^1行4列/), getCell(2, /^1行4列/)].map(
+        (cell) => cell.getAttribute("aria-pressed"),
+      );
+
+      expect(pressed).toEqual(["false", "true"]);
     });
   });
 });

@@ -1,16 +1,30 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/magic-square-catalog-entry";
-import { difficultyLevels } from "@/games/difficulty";
-import { GameHowToView } from "@/views/GameHowToView";
+import type { DifficultyLevel } from "@/games/difficulty";
 import { MagicSquareHomeView } from "@/views/MagicSquareHomeView";
+
+// 画面のつなぎを確かめるのに問題集の全問は要らないので、各レベルの先頭の数問に絞る。
+vi.mock(
+  "@/app/game-integration/magic-square/magic-square-catalog-entry",
+  async (importOriginal) => {
+    const { magicSquareCatalogEntry } =
+      await importOriginal<
+        typeof import("@/app/game-integration/magic-square/magic-square-catalog-entry")
+      >();
+    return {
+      magicSquareCatalogEntry: {
+        ...magicSquareCatalogEntry,
+        listPoolProblemIds(difficulty: DifficultyLevel) {
+          return magicSquareCatalogEntry
+            .listPoolProblemIds(difficulty)
+            .slice(0, 3);
+        },
+      },
+    };
+  },
+);
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -26,21 +40,7 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-function chooseLevel(label: string) {
-  fireEvent.mouseDown(
-    screen.getByRole("tab", { name: new RegExp(`^${label}、`) }),
-    { button: 0, ctrlKey: false },
-  );
-}
-
-function openMenuItem(name: string) {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "メニュー" }), {
-    button: 0,
-    ctrlKey: false,
-  });
-  fireEvent.click(screen.getByRole("menuitem", { name }));
-}
-
+// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("MagicSquareHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 
@@ -48,66 +48,26 @@ describe("MagicSquareHomeView", () => {
     router = createMemoryRouter(
       [
         { path: "/puzzles/magic-square", element: <MagicSquareHomeView /> },
-        { path: "/puzzles/:game/how-to", element: <GameHowToView /> },
-        {
-          path: "/puzzles/magic-square/tutorial",
-          element: <p>チュートリアルの画面</p>,
-        },
         {
           path: "/puzzles/magic-square/play/:problemId",
           element: <p>プレイ画面</p>,
         },
       ],
-      { initialEntries: ["/puzzles/magic-square"] },
+      { initialEntries: ["/puzzles/magic-square?level=3"] },
     );
     render(<RouterProvider router={router} />);
   });
 
-  test("ゲームの表示名を見出しに出すこと", () => {
-    const heading = screen.getByRole("heading", { level: 1 });
-
-    expect(heading.textContent).toBe(magicSquareCatalogEntry.name);
-  });
-
-  test("レベルのカードを5つ並べること", () => {
-    const cards = screen.getAllByRole("tab");
-
-    expect(cards).toHaveLength(difficultyLevels.length);
-  });
-
-  test("見出しのメニューから遊び方を開けること", async () => {
-    openMenuItem("遊び方");
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        "/puzzles/magic-square/how-to",
-      ),
-    );
-  });
-
-  test("遊び方からチュートリアルを開けること", async () => {
-    openMenuItem("遊び方");
-    // 遊び方は触れる例の多い大きな画面で、役割と名前で探すと1回の照合が重い。開いてからも描き替えのたびに照合し直すので、
-    // 負荷の高いときに待つ上限を照合だけで使い切らないよう、文字で探す。
-    fireEvent.click(await screen.findByText("チュートリアルで遊んで覚える"));
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        "/puzzles/magic-square/tutorial",
-      ),
-    );
-  });
-
-  test("レベルを選んでランダムに遊ぶを押すと、そのレベルの問題のプレイ画面へ進むこと", async () => {
-    chooseLevel("レベル 3");
+  test("ランダムに遊ぶを押すと、開いているレベルの問題集の問題でプレイ画面へ進むこと", () => {
     fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
 
-    await waitFor(() =>
-      expect(
-        magicSquareCatalogEntry
-          .listPoolProblemIds("3")
-          .map((problemId) => `/puzzles/magic-square/play/${problemId}`),
-      ).toContain(router.state.location.pathname),
+    const problemId = router.state.location.pathname.replace(
+      "/puzzles/magic-square/play/",
+      "",
+    );
+
+    expect(magicSquareCatalogEntry.listPoolProblemIds("3")).toContain(
+      problemId,
     );
   });
 });

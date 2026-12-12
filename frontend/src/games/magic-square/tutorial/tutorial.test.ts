@@ -606,9 +606,11 @@ describe("magicSquareTutorial.perform", () => {
     ] as const;
 
     test.each(cases)(
-      "%sときは、直すマスから、そのマスを通る違反の列を言うこと",
+      "%s進行では、直すマスから、そのマスを通る違反の列を言うこと",
       (_, progress, headline, detail) => {
-        expect(describeViolationOf(progress)).toEqual({
+        const violation = describeViolationOf(progress);
+
+        expect(violation).toEqual({
           violated: true,
           message: { headline, detail },
         });

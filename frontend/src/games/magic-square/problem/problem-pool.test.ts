@@ -28,6 +28,11 @@ const entries = levels.flatMap((level) =>
   listMagicSquarePoolEntries(level).map((entry) => ({ level, entry })),
 );
 
+const restoredEntries = entries.map(({ entry }) => ({
+  entry,
+  restored: restoreMagicSquarePoolEntry(entry),
+}));
+
 describe("問題集", () => {
   test("今の難易度の判定モデルで分類した問題集であること", () => {
     const modelVersion = getMagicSquareProblemPoolDifficultyModelVersion();
@@ -48,8 +53,8 @@ describe("listMagicSquarePoolEntries", () => {
 
 describe("restoreMagicSquarePoolEntry", () => {
   test("どの問題も復元でき、作業の量に盤面から数えた量と問題集の読みの量を持たせること", () => {
-    const mismatched = entries.filter(({ entry }) => {
-      const { problem, workload } = restoreMagicSquarePoolEntry(entry);
+    const mismatched = restoredEntries.filter(({ entry, restored }) => {
+      const { problem, workload } = restored;
       const [, stuckPlaceCount, tier3PlaceCount, stuckSweepTotal] = entry;
       return (
         !isMagicSquareSolveWorkload(workload) ||
@@ -68,10 +73,10 @@ describe("restoreMagicSquarePoolEntry", () => {
 
 describe("encodeMagicSquareSeed", () => {
   test("問題集のどの項目も、復元した問題を符号化し直すと項目の seed と同じ文字列になること", () => {
-    const changed = entries.filter(({ entry }) => {
-      const { problem } = restoreMagicSquarePoolEntry(entry);
-      return encodeMagicSquareSeed(problem.givens.cells) !== entry[0];
-    });
+    const changed = restoredEntries.filter(
+      ({ entry, restored }) =>
+        encodeMagicSquareSeed(restored.problem.givens.cells) !== entry[0],
+    );
 
     expect(changed).toEqual([]);
   });

@@ -230,7 +230,7 @@ describe("MagicSquareBoard", () => {
 
   describe("完成演出の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderBoard({ clearing: true, interactionDisabled: true });
     });
 

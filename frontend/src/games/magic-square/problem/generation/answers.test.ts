@@ -1,13 +1,11 @@
 import {
+  _private,
   createRandomMagicSquare,
   listAllMagicSquares4,
   pickMagicSquare4,
 } from "@/games/magic-square/problem/generation/answers";
 import reference from "@/games/magic-square/problem/generation/research-reference.json";
-import {
-  countMagicSquareSolutions,
-  type MagicSquareGrid,
-} from "@/games/magic-square/problem/generation/solver";
+import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 import { canonicalizeMagicSquareGrid } from "@/games/magic-square/problem/generation/symmetry";
 import {
   getMagicSquareLineCellIndices,
@@ -69,12 +67,13 @@ describe("listAllMagicSquares4", () => {
       gWithComplement: reference.squares4.classes_G_complement,
     });
   });
+});
+
+describe("enumerateAllMagicSquares4", () => {
+  const enumeration = _private.enumerateAllMagicSquares4();
 
   test("数え上げで調べた節点の数が調査コードと同じこと", () => {
-    const { nodes } = countMagicSquareSolutions(4, Array(16).fill(0), {
-      limit: Number.POSITIVE_INFINITY,
-      nodeCap: null,
-    });
+    const { nodes } = enumeration;
 
     expect(nodes).toBe(reference.squares4.enumerationNodes);
   });

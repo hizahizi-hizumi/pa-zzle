@@ -60,6 +60,8 @@ type MagicSquareTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときに渡す。渡さなければプレイ中のメニューから開いたとする。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: MagicSquareTutorialProgress;
   onClose: () => void;
 };
 
@@ -104,10 +106,11 @@ function getHintLines(
 export function MagicSquareTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: MagicSquareTutorialProps) {
-  const [progress, setProgress] = useState<MagicSquareTutorialProgress>(() =>
-    startTutorial(magicSquareTutorial),
+  const [progress, setProgress] = useState<MagicSquareTutorialProgress>(
+    () => initialProgress ?? startTutorial(magicSquareTutorial),
   );
   const [recall, setRecall] = useState<{
     progress: MagicSquareTutorialProgress;

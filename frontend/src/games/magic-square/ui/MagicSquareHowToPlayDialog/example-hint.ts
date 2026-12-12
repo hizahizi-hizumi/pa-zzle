@@ -1,6 +1,13 @@
-import type {
-  MagicSquareInputMode,
-  MagicSquareSession,
+import {
+  inputMagicSquareValue,
+  type MagicSquareOperation,
+} from "@/games/magic-square/play/use-magic-square-play";
+import {
+  deselectMagicSquareSessionCell,
+  type MagicSquareInputMode,
+  type MagicSquareSession,
+  selectMagicSquareSessionCell,
+  undoMagicSquareSession,
 } from "@/games/magic-square/session/session";
 import { isSameMagicSquareExampleBoard } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board";
 
@@ -24,6 +31,90 @@ export type MagicSquareExampleGroupState = {
 };
 
 type MagicSquareExampleBoards = MagicSquareExampleGroupState;
+
+function replaceSession(
+  state: MagicSquareExampleGroupState,
+  board: number,
+  session: MagicSquareSession,
+): MagicSquareExampleGroupState {
+  return {
+    ...state,
+    sessions: state.sessions.map((current, index) =>
+      index === board ? session : current,
+    ),
+  };
+}
+
+/** 面で1つ押した結果。`operation` は数を押した結果の知らせで、数のほかを押したときは `null`。 */
+type MagicSquareExamplePressResult = {
+  state: MagicSquareExampleGroupState;
+  operation: MagicSquareOperation | null;
+};
+
+/**
+ * 面で1つ押した後の状態と、数を押した結果の知らせ。マスの選び・数・待ったは、本番のプレイと同じ関数で、押した盤面に入れる。
+ * 本番の画面で選べるマスは1つなので、マスを選ぶと、ほかの盤面の選びを外す。メモの切り替えは面の入れ方を替える。
+ * 受け付けられない数と、戻せない待ったでは、受け取った状態をそのまま返す。知らせには `operationId` の番号を付ける。
+ */
+export function pressMagicSquareExample(
+  state: MagicSquareExampleGroupState,
+  pressed: MagicSquareExamplePress,
+  operationId = 0,
+): MagicSquareExamplePressResult {
+  if (pressed.kind === "memo") {
+    return {
+      state: {
+        ...state,
+        inputMode: state.inputMode === "memo" ? "value" : "memo",
+      },
+      operation: null,
+    };
+  }
+  const session = state.sessions[pressed.board];
+  if (session === undefined) {
+    return { state, operation: null };
+  }
+  switch (pressed.kind) {
+    case "cell":
+      return {
+        state: {
+          ...state,
+          sessions: state.sessions.map((current, index) =>
+            index === pressed.board
+              ? selectMagicSquareSessionCell(current, pressed.cellIndex)
+              : deselectMagicSquareSessionCell(current),
+          ),
+        },
+        operation: null,
+      };
+    case "value": {
+      const input = inputMagicSquareValue(
+        session,
+        state.inputMode,
+        pressed.value,
+        0,
+        operationId,
+      );
+      return {
+        state:
+          input.operation.type === "rejected"
+            ? state
+            : replaceSession(state, pressed.board, input.session),
+        operation: input.operation,
+      };
+    }
+    case "undo": {
+      const undone = undoMagicSquareSession(session);
+      return {
+        state:
+          undone === session
+            ? state
+            : replaceSession(state, pressed.board, undone),
+        operation: null,
+      };
+    }
+  }
+}
 
 /**
  * 手がかりの進み具合。`step` は手がかりの列のうち押し終えた数、`baseline` はその時の盤面と入れ方。

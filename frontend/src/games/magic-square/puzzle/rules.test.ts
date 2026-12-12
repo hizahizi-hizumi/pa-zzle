@@ -704,7 +704,7 @@ describe("最初から置いてある数がある 4×4 の盤面を操作する�
     ];
 
     test.each(cases)(
-      "%sでは、メモに書けない・消せないわけを返し、書ける・消せるときは null を返すこと",
+      "%sでは、メモに書けない・消せないわけを返し、書ける・消せるなら null を返すこと",
       (_, cellIndex, value, expected) => {
         const rejection = findMagicSquareMemoRejection(
           givens,

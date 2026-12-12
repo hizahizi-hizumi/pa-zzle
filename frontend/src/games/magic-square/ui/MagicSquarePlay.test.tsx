@@ -169,6 +169,40 @@ describe("MagicSquarePlay", () => {
       expect(callbacks.onUndo).toHaveBeenCalledTimes(1);
     });
 
+    test("戻るボタンでゲームのホームへの移動を知らせること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
+
+      expect(callbacks.onOpenGameHome).toHaveBeenCalledOnce();
+      expect(callbacks.onBackToAppHome).not.toHaveBeenCalled();
+    });
+
+    describe("メニューを開いた場合", () => {
+      const menuCases = [
+        ["盤面を戻す", "onRestart"],
+        ["リセット", "onReplay"],
+        ["別の問題", "onStartNewProblem"],
+        ["問題選択", "onOpenGameHome"],
+        ["パズル選択", "onBackToAppHome"],
+        ["遊び方", "onOpenHowToPlay"],
+      ] as const;
+
+      beforeEach(() => {
+        fireEvent.pointerDown(
+          screen.getByRole("button", { name: "その他の操作" }),
+          { button: 0, ctrlKey: false },
+        );
+      });
+
+      test.each(menuCases)(
+        "%s で対応する操作を知らせること",
+        (itemName, callbackName) => {
+          fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
+
+          expect(callbacks[callbackName]).toHaveBeenCalledOnce();
+        },
+      );
+    });
+
     test("数の欄のメモで、入れ方の切り替えを知らせること", () => {
       fireEvent.click(
         within(

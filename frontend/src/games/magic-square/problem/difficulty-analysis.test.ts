@@ -74,22 +74,24 @@ function toReferenceFeatures(
 }
 
 describe("analyzeMagicSquareDifficulty", () => {
-  const cases = reference.cases.map((entry) => [entry.id, entry] as const);
+  /** 調査コードの期待値と、同じ問題を解析した結果。 */
+  const analyzedCases = reference.cases.map(
+    (entry) =>
+      [entry.id, entry, analyzeValidProblem(entry.size, entry.givens)] as const,
+  );
 
-  test.each(cases)(
+  test.each(analyzedCases)(
     "%s の基準の読みの特徴と答えを数えた節点の数が調査コードと同じこと",
-    (_, entry) => {
-      const { features } = analyzeValidProblem(entry.size, entry.givens);
+    (_, entry, { features }) => {
+      const referenceFeatures = toReferenceFeatures(
+        features.boardSize,
+        features.givenCount,
+        features.emptyCellCount,
+        features.reading,
+      );
+      const nodes = features.solutionSearchNodeCount;
 
-      expect({
-        features: toReferenceFeatures(
-          features.boardSize,
-          features.givenCount,
-          features.emptyCellCount,
-          features.reading,
-        ),
-        nodes: features.solutionSearchNodeCount,
-      }).toEqual({
+      expect({ features: referenceFeatures, nodes }).toEqual({
         features: Object.fromEntries(
           reference.featureKeys
             .map((key, index) => [key, entry.features[index]] as const)
@@ -101,24 +103,22 @@ describe("analyzeMagicSquareDifficulty", () => {
   );
 
   // 調査コードは L1 の盤面（4×4）だけで段1での極小を測った。
-  const fourByFourCases = cases.filter(([, entry]) => entry.size === 4);
+  const fourByFourCases = analyzedCases.filter(([, entry]) => entry.size === 4);
 
   test.each(fourByFourCases)(
     "%s の段1での極小が調査コードと同じこと",
-    (_, entry) => {
-      const { features } = analyzeValidProblem(entry.size, entry.givens);
+    (_, entry, { features }) => {
+      const { tier1Minimal } = features;
 
-      expect(features.tier1Minimal).toBe(entry.tier1Minimal);
+      expect(tier1Minimal).toBe(entry.tier1Minimal);
     },
   );
 
   describe("部品とその組み合わせの読み", () => {
-    const [, entry] = cases[0]!;
+    const [, , analysis] = analyzedCases[0]!;
 
     test("部品の並びの順に1つずつ読むこと", () => {
-      const iterator = analyzeValidProblem(entry.size, entry.givens)
-        .listAlternativeReadings()
-        [Symbol.iterator]();
+      const iterator = analysis.listAlternativeReadings()[Symbol.iterator]();
       const first = iterator.next().value;
       const second = iterator.next().value;
 
