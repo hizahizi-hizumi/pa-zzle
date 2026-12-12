@@ -19,12 +19,15 @@ type TutorialCueKindProps =
   | { kind: "acknowledgement"; id: number }
   | { kind: "achievement" };
 
-export type TutorialCueGround = "theme" | "dark";
+export type TutorialCueGround = "theme" | "dark" | "light";
 
 type TutorialCueProps = TutorialCueKindProps & { ground?: TutorialCueGround };
 
-const darkGroundClassName =
-  "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]";
+const groundClassNames = {
+  dark: "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]",
+  light:
+    "contents rounded-[inherit] [--background:oklch(1_0_0)] [--foreground:oklch(0.145_0_0)] [--ring:oklch(0.4_0_0)]",
+} as const satisfies Record<Exclude<TutorialCueGround, "theme">, string>;
 
 const fillPlacementClassName =
   "pointer-events-none absolute inset-0 rounded-[inherit]";
@@ -45,7 +48,7 @@ export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
     return cue;
   }
   // 置き場所の角丸を受け継いで描く印のために、包みも角丸を受け継ぐ。
-  return <span className={darkGroundClassName}>{cue}</span>;
+  return <span className={groundClassNames[ground]}>{cue}</span>;
 }
 
 function renderCue(props: TutorialCueKindProps): ReactNode {
