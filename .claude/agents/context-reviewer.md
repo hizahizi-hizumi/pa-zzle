@@ -21,7 +21,7 @@ model: opus
    - 「特定の作業を開始して使う手順なら Skill に置く。」は、ルール・`docs/開発/` に書いた手順がどこからも読まれていないかを、`AGENTS.md`・`CLAUDE.md`・`.claude/rules/*.md`・`.claude/skills/**/*.md`・`.claude/agents/*.md`・`docs/開発/*.md` を Grep し、参照をたどって確かめる
 4. context-engineering.md の「置き場所」と「配置の制約」の各項目で、受け取ったファイルを検査する
    - 「`CLAUDE.md` と `paths` のないルールを分割する前に…」と「`CLAUDE.md`・ルール・Skill・Agent の定義は人がレビューして確定する。」は、ファイルからは確かめられないので検査しない
-5. 受け取ったファイルの項目ごとに、同じ決まりや手順を `AGENTS.md`・`CLAUDE.md`・`.claude/rules/*.md`・`.claude/skills/**/*.md`・`.claude/agents/*.md`・`docs/開発/*.md` から Grep して探す
+5. 「同じ決まりは、`AGENTS.md`・`CLAUDE.md`・ルール・スキル・エージェント・`docs/` のうち1か所にだけ書く。」は、受け取ったファイルの項目ごとに、同じ決まりや手順を `AGENTS.md`・`CLAUDE.md`・`.claude/rules/*.md`・`.claude/skills/**/*.md`・`.claude/agents/*.md`・`docs/開発/*.md` から Grep して探す
    - 文言が違っても同じ決まりなら同じとする
    - 「」で名指しした文言とパスで指した参照は写しとしない
    - 見つけたものは、3 と 4 で決まる置き場所を正本とし、正本でない側を消す側とする
