@@ -23,7 +23,7 @@ export type LightUpDifficulty = DifficultyLevel;
  * - `boardSize`: 盤面の一辺。規模はレベルを決めず、隣のレベルと1つ重ねて許す範囲にだけ使う。
  * - `lookaheadStallCount`: 先読みが要った手詰まりの数。
  * - `clueLookaheadStallCount` / `lightLookaheadStallCount`: 数字の先読み・照らしの先読みが要った手詰まりの数。
- * - `chainStallCount`: 2手先以上の読みが要った手詰まりの数。
+ * - `chainStallCount`: 2手先以上の読みが要った手詰まりの数（2手先と3手先の合計。マスの数ではない）。
  * - `deepChainStallCount`: 3手先以上の読みが要った手詰まりの数。
  * - `deepestChainDepth`: 終盤も含めた先読みの深さの最大（先読みが無ければ -1、2手先が 1、3手先が 2）。
  * - `unnumberedBlackShare`: 数字の無い黒いマスの割合。
@@ -56,9 +56,16 @@ function between(minimum: number, maximum: number): NumericRange {
   return { minimum, maximum };
 }
 
+/** 先読みの深さが3手先（深さ2）まで。先読みが無ければ -1。 */
+const withinThreeSteps = between(-1, 2);
+
 /**
- * 上のレベルへ1つずつ新しい読みの種類を足す（基本 → 数字の先読み → 照らしの先読み → 2手先 → 2手先を何か所も）。
- * L1〜L4 は種類で分け、L4 と L5 だけを2手先の手詰まりの数で分ける。どのレベルの組み合わせも重ならない。
+ * 上のレベルへ1つずつ新しい読みの種類を足す（基本 → 数字の先読み → 照らしの先読み → 2手先 → 2手先以上を何回も）。
+ * - L1〜L3 は要る読みの種類で分ける。
+ * - L4 は2手先の手詰まりが1〜2回で3手先が無いもの、L5 は2手先以上（2手先と3手先を合わせた）の手詰まりが3回以上のもの。
+ *   3手先が要るが2手先以上の手詰まりが1〜2回の盤面は、どちらにも当たらず提供範囲外になる。
+ * - 推理は3手先までとし、終盤も含めて4手先が要る盤面はどのレベルにも入れない。
+ * どのレベルの組み合わせも重ならない。
  * 数字の無い黒いマスの割合の帯は、上のレベルほど下限を下げず、隣と重ねる。
  * 境界は人間の実プレイで確かめる前の暫定値。
  */
@@ -70,7 +77,7 @@ export const lightUpLevelCombinations = {
     lightLookaheadStallCount: none,
     chainStallCount: none,
     deepChainStallCount: none,
-    deepestChainDepth: unbounded,
+    deepestChainDepth: withinThreeSteps,
     unnumberedBlackShare: between(0, 0.5),
     // 基本の読みだけで「順に決まっていく」盤面にする。下限は、解き始めが L2 の典型より狭くならないように。
     // 上限は、最初の1回で半分を超えて決まり、順に読む所が残らない盤面を除くため。
@@ -83,7 +90,7 @@ export const lightUpLevelCombinations = {
     lightLookaheadStallCount: none,
     chainStallCount: none,
     deepChainStallCount: none,
-    deepestChainDepth: unbounded,
+    deepestChainDepth: withinThreeSteps,
     unnumberedBlackShare: between(0.3, 0.65),
     entryRatio: unbounded,
   },
@@ -94,7 +101,7 @@ export const lightUpLevelCombinations = {
     lightLookaheadStallCount: atLeast(1),
     chainStallCount: none,
     deepChainStallCount: none,
-    deepestChainDepth: unbounded,
+    deepestChainDepth: withinThreeSteps,
     unnumberedBlackShare: between(0.4, 0.8),
     entryRatio: unbounded,
   },
@@ -105,7 +112,7 @@ export const lightUpLevelCombinations = {
     lightLookaheadStallCount: unbounded,
     chainStallCount: between(1, 2),
     deepChainStallCount: none,
-    deepestChainDepth: unbounded,
+    deepestChainDepth: withinThreeSteps,
     unnumberedBlackShare: between(0.45, 1),
     entryRatio: unbounded,
   },
@@ -116,8 +123,7 @@ export const lightUpLevelCombinations = {
     lightLookaheadStallCount: unbounded,
     chainStallCount: atLeast(3),
     deepChainStallCount: unbounded,
-    // 3手先までを推理とするので、終盤の4手先も L5 には入れない。
-    deepestChainDepth: between(-1, 2),
+    deepestChainDepth: withinThreeSteps,
     unnumberedBlackShare: between(0.55, 1),
     entryRatio: unbounded,
   },
