@@ -130,30 +130,28 @@ describe("NanpurePlay", () => {
       expect(gameName).toBeTruthy();
     });
 
-    test("その他の操作から盤面を戻すとリセットを通知すること", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "盤面を戻す" }));
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
+    describe("その他の操作を開いた場合", () => {
+      const menuCases = [
+        ["盤面を戻す", "onRestart"],
+        ["リセット", "onReplay"],
+        ["遊び方", "onOpenHowToPlay"],
+      ] as const;
 
-      expect(props.onRestart).toHaveBeenCalledOnce();
-      expect(props.onReplay).toHaveBeenCalledOnce();
-    });
+      beforeEach(() => {
+        fireEvent.pointerDown(
+          screen.getByRole("button", { name: "その他の操作" }),
+          { button: 0, ctrlKey: false },
+        );
+      });
 
-    test("その他の操作の遊び方で遊び方を開く操作を通知すること", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
+      test.each(menuCases)(
+        "%s で対応する操作を通知すること",
+        (itemName, callbackName) => {
+          fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
+
+          expect(props[callbackName]).toHaveBeenCalledOnce();
+        },
       );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-      expect(props.onOpenHowToPlay).toHaveBeenCalledOnce();
     });
   });
 
