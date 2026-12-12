@@ -1,4 +1,3 @@
-import { magicSquareExampleSquares } from "@/games/magic-square/problem/example-squares";
 import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 import {
   canonicalizeMagicSquareGrid,
@@ -7,6 +6,7 @@ import {
   type MagicSquareProblemKeys,
   measureMagicSquareNearDistance,
 } from "@/games/magic-square/problem/generation/symmetry";
+import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 
 /**
  * 答えが同じ類で、与える数のある所の違い（近さ）がこの値以下の問題は、先に採った問題と似すぎとして採らない。

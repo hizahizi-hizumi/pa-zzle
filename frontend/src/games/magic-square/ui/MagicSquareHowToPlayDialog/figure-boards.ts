@@ -1,10 +1,10 @@
 import type { HowToPlayExampleArrangement } from "@/components/HowToPlayExamplePanel";
-import { magicSquareExampleSquares } from "@/games/magic-square/problem/example-squares";
 import {
   getMagicSquareLineCellIndices,
   listMagicSquareLines,
   type MagicSquareBoard,
 } from "@/games/magic-square/puzzle/board";
+import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 import {
   getMagicSquareSessionCorrectionCount,
   inputMagicSquareSessionValue,

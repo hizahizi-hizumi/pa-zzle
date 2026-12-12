@@ -1,4 +1,3 @@
-import { magicSquareExampleSquares } from "@/games/magic-square/problem/example-squares";
 import {
   createMagicSquarePoolCandidate,
   isMagicSquareExampleAnswer,
@@ -11,6 +10,7 @@ import {
   listMagicSquareSymmetries,
   transformMagicSquareGrid,
 } from "@/games/magic-square/problem/generation/symmetry";
+import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 
 // 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_supply.expected.json の examples と near_pairs。
 // 採否の規則は、供給実験の推奨の規則（近さ 4 以下を除く、4×4 の答えを回転・裏返しで同じとみなして1度だけ使う）。

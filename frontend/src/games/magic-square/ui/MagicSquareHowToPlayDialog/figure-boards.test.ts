@@ -1,10 +1,10 @@
 import { difficultyLevels } from "@/games/difficulty";
-import { magicSquareExampleSquares } from "@/games/magic-square/problem/example-squares";
 import { countMagicSquareSolutions } from "@/games/magic-square/problem/generation/solver";
 import {
   listMagicSquarePoolEntries,
   restoreMagicSquarePoolEntry,
 } from "@/games/magic-square/problem/problem-pool";
+import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 import {
   evaluateMagicSquareLine,
   isMagicSquareLineViolation,

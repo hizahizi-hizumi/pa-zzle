@@ -1,8 +1,8 @@
-import { magicSquareExampleSquares } from "@/games/magic-square/problem/example-squares";
 import {
   getMagicSquareLineCellIndices,
   type MagicSquareBoard,
 } from "@/games/magic-square/puzzle/board";
+import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 import {
   isMagicSquareLineViolation,
   isMagicSquareSolved,
