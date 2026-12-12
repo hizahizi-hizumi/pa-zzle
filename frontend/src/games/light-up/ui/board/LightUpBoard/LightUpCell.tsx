@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
+import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 import type { TapHandlers } from "@/components/touch-tap";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 import { getLightUpCellAccessibleName } from "@/games/light-up/ui/board/cell-accessible-name";
 import { LightUpBulb } from "@/games/light-up/ui/board/LightUpBulb";
-import { useLightUpCellSecondaryClick } from "@/games/light-up/ui/board/use-cell-secondary-click";
 import {
   clueStateTimingClassName,
   violationMarkTimingClassName,
@@ -59,8 +59,7 @@ export function LightUpCell({
   onCycleBackward,
   onFocus,
 }: LightUpCellProps) {
-  const { handlePointerDown, handleContextMenu } =
-    useLightUpCellSecondaryClick();
+  const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
     [cellIndex, onElementChange],
