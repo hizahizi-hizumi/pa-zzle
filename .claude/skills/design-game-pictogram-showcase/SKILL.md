@@ -184,7 +184,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <ht
 - `${CLAUDE_PROJECT_DIR}/scripts/screen-check-devices.cjs` — 端末の名前（`iphone-16`・`iphone-6`・`pc`）を Playwright の設定に変える。
   - `check_gallery.cjs` の `--device` が使う。
   - どの端末をいつ使うかは `docs/開発/画面レビュー手順.md` の「2. 実ブラウザで描画する」。
-- `DESIGN.md` の「コンポーネント」の「ゲームを表す表現」「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`（ホーム）、`docs/adr/ADR-0016-selected-pictogram-color-motion.md`。
+- `DESIGN.md` の「コンポーネント」の「ゲームを表す表現」「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`（ホーム）。
 
 ## 制約
 
