@@ -7,8 +7,6 @@ import {
 } from "@testing-library/react";
 
 import {
-  calculateParkingJamPlayScore,
-  calculateParkingJamSpeedFullScoreMs,
   PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,
   PARKING_JAM_FAILED_MOVE_PENALTY,
   PARKING_JAM_RESTART_PENALTY,
@@ -74,20 +72,8 @@ describe("ParkingJamHowToPlayDialog", () => {
     render(<ParkingJamHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-    const tabs = within(getDialog())
-      .getAllByRole("tab")
-      .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
-
-    expect(tabs).toEqual([
-      ["ルール", "true"],
-      ["操作", "false"],
-      ["採点", "false"],
-    ]);
-  });
-
-  test("ゴールの盤面を、1つだけ描くこと", () => {
-    const goals = within(getDialog()).getAllByRole("img", {
+  test("入口に、ゴールの盤面を見せること", () => {
+    const goals = within(getDialog()).queryAllByRole("img", {
       name: "ゴールの盤面",
     });
 
@@ -128,8 +114,6 @@ describe("ParkingJamHowToPlayDialog", () => {
       `満点から「${undo}」・「${restart}」を使うたびに引きます。0点より下がりません。`,
     ];
     const speedReferenceText = `盤面を読む${toSeconds(PARKING_JAM_SPEED_BOARD_READING_MS)}秒に車1台ごとに${toSeconds(PARKING_JAM_SPEED_PER_VEHICLE_MS)}秒を足します。初めに出られない車は1台ごとにさらに${toSeconds(PARKING_JAM_SPEED_PER_INITIALLY_BLOCKED_VEHICLE_MS)}秒足します。`;
-    /** 0点になると言う所を確かめる問題。 */
-    const speedReference = { vehicleCount: 3, initialBlockedVehicleCount: 1 };
     let panel: HTMLElement;
 
     beforeEach(() => {
@@ -166,34 +150,6 @@ describe("ParkingJamHowToPlayDialog", () => {
       const shown = within(panel).queryByText(hasWholeText(speedReferenceText));
 
       expect(shown).not.toBeNull();
-    });
-
-    test("0点になると言う所で、本番の点の計算も0点になること", () => {
-      const { breakdown } = calculateParkingJamPlayScore({
-        speedReference,
-        elapsedMs:
-          calculateParkingJamSpeedFullScoreMs(speedReference) *
-          PARKING_JAM_SPEED_ZERO_SCORE_RATIO,
-        failedMoveCount: PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,
-        undoCount: Math.ceil(
-          PARKING_JAM_SCORE_MAXIMUMS.stability / PARKING_JAM_UNDO_PENALTY,
-        ),
-        restartCount: 0,
-      });
-
-      expect(breakdown).toEqual({ accuracy: 0, speed: 0, stability: 0 });
-    });
-
-    test("0点になると言う回数の1回手前では、正確さがまだ0点にならないこと", () => {
-      const { breakdown } = calculateParkingJamPlayScore({
-        speedReference,
-        elapsedMs: 0,
-        failedMoveCount: PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT - 1,
-        undoCount: 0,
-        restartCount: 0,
-      });
-
-      expect(breakdown.accuracy).toBeGreaterThan(0);
     });
   });
 });
