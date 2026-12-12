@@ -117,7 +117,7 @@ describe("useSessionElapsedMs", () => {
   let hook: RenderHookResult<number, TestSession>;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     vi.setSystemTime(playing.startedAt);
     hook = renderHook((session: TestSession) => useSessionElapsedMs(session), {
       initialProps: playing,
