@@ -224,8 +224,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   },
   {
     message: {
-      headline:
-        "数が1つずつ小さくなり\n色が交互に変わる並びは\nまとめて動かせます",
+      headline: "数が1つずつ小さく色が交互の並びは\nまとめて動かせます",
       detail: null,
     },
     destinationMessage: null,
@@ -239,8 +238,8 @@ const steps: readonly SolitaireTutorialStep[] = [
   },
   {
     message: {
-      headline: "空いた列にはKか\nKから始まる並びを置けます",
-      detail: "列のいちばん奥にあるKは\nもう空いた列に置いたのと同じです",
+      headline: "空いた列には\nKかKから始まる並びを置けます",
+      detail: "列のKはK♣のように奥に札があるときだけ\n空いた列に置けます",
     },
     destinationMessage: null,
     offStepMessage: {
@@ -256,7 +255,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   },
   {
     message: {
-      headline: "山札をタップすると1枚めくれて\n右隣の捨て札に出ます",
+      headline: "山札をタップすると1枚めくれて\n右隣の捨て札に重なります",
       detail: null,
     },
     destinationMessage: null,
@@ -737,10 +736,10 @@ function describeRejection(rejection: SolitaireTutorialRejection): string {
   switch (rejection.kind) {
     case "foundation": {
       const suit = solitaireSuitSymbols[getSolitaireCardSuit(rejection.card)];
-      return `${formatSolitaireCardFace(rejection.card)}は${suit}の組札へ運べません\n次に運べるのは${formatSolitaireCardFace(rejection.next)}です`;
+      return `${formatSolitaireCardFace(rejection.card)}は${suit}の組札へ運べません\n${suit}の組札には次に${formatSolitaireCardFace(rejection.next)}を運べます`;
     }
     case "waste":
-      return `${nameMovedCards(rejection.cards, rejection.cards.length)}は捨て札に置けません\n捨て札には山札の札だけ出ます`;
+      return `${nameMovedCards(rejection.cards, rejection.cards.length)}は捨て札に置けません\n捨て札には山札の札だけ重なります`;
     case "foundation-card": {
       const suit = solitaireSuitSymbols[getSolitaireCardSuit(rejection.card)];
       return `${formatSolitaireCardFace(rejection.card)}はもう${suit}の組札にあります`;
@@ -762,7 +761,7 @@ function describeColumnRejection({
     case "not-king":
       return `${nameMovedCards(cards, cards.length)}は空いた列に置けません\nKかKから始まる並びだけ置けます`;
     case "bottom-king":
-      return `列のいちばん奥にある${start}は\n空いた列に置けません`;
+      return `${start}は空いた列に置けません\n列のKは奥に札があるときだけ置けます`;
     case "same-color":
       return `${start}は${formatSolitaireCardFace(base!)}の上に置けません\n色が違う札だけ置けます`;
     case "rank":
@@ -1213,7 +1212,7 @@ export const solitaireTutorial: Tutorial<
     },
     {
       id: "run",
-      label: "数が1つずつ小さくなり色が交互に変わる並びはまとめて動かせます",
+      label: "数が1つずつ小さく色が交互の並びはまとめて動かせます",
     },
     { id: "king", label: "空いた列にはKかKから始まる並びを置けます" },
     { id: "stock", label: "山札をタップすると1枚めくれます" },

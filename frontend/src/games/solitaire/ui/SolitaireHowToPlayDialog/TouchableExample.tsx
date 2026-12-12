@@ -16,10 +16,6 @@ import {
   findSolitaireRunStart,
   getSolitaireFoundationTop,
 } from "@/games/solitaire/puzzle/state";
-import {
-  getSolitaireFixedBoardGeometry,
-  getSolitaireSlotLeft,
-} from "@/games/solitaire/ui/board/board-geometry";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
 import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
@@ -126,9 +122,8 @@ function describeCards(card: SolitaireCard, cardCount: number): string {
   return cardCount === 1 ? face : `${face}から${cardCount}枚`;
 }
 
-/** 動く札と枚数。2つの例を狭い面でも横に並べられるよう、札と枚数で行を分ける。 */
 function describeRun(card: SolitaireCard, cardCount: number): string {
-  return `${formatSolitaireCardFace(card)}から\n${cardCount}枚`;
+  return `${formatSolitaireCardFace(card)}から${cardCount}枚`;
 }
 
 /** 例が見せる手でこれから動く札。例が見せる手の置き元を選んでいないとき・打てないとき・打った後は `null`。 */
@@ -300,7 +295,7 @@ function listEventTexts(example: SolitaireHowToPlayExample): string[] {
   ];
 }
 
-/** 入れ替える言葉の層。どれも見せない間も、いちばん長い言葉の場所を取る。言葉の中の改行で行を分ける。 */
+/** 入れ替える言葉の層。どれも見せない間も、いちばん長い言葉の場所を取る。 */
 function renderTextLayers(texts: readonly string[], shown: string) {
   return (
     <HowToPlayCaptionLayers
@@ -308,7 +303,7 @@ function renderTextLayers(texts: readonly string[], shown: string) {
         id: text,
         shown: text === shown,
         content: (
-          <span className="whitespace-pre-line text-center">
+          <span className="whitespace-nowrap">
             <SolitaireCardText text={text} />
           </span>
         ),
@@ -319,37 +314,27 @@ function renderTextLayers(texts: readonly string[], shown: string) {
 
 /**
  * 触れる例。押すと本番と同じに選び・札を移し・当てて戻し、図の下の言葉は、本番の判定で今の姿から求め直す。
- * 押す所の手がかりは、例が見せる手を押していく途中だけ次に押す山に付け、受け付けない山を押したら、
- * 盤面が変わるか選び直すまで消す。
+ * 押す所の手がかりは、例が見せる手を押していく途中だけ次に押す山に付け、選んでいる間に受け付けない山を押したら、
+ * 次に受け付ける押し方まで消す。
  */
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { board, operation, press } = useTouchableExample(example);
 
-  function renderCaption(cardWidth: number) {
+  function renderCaption() {
     if (caption === undefined) {
       return undefined;
     }
     switch (caption.kind) {
-      case "columns": {
-        const geometry = getSolitaireFixedBoardGeometry({
-          layout: example.layout,
-          cardWidth,
-          columnCardCapacity: example.columnCardCapacity,
-        });
-        const columnCount = example.layout.columns.length;
-        const columnGap = getSolitaireSlotLeft(geometry, 1) - cardWidth;
+      case "columns":
         return (
           <HowToPlayUnitVerdicts
             answers={listColumnAnswers(board, example)}
             labels={columnLabels}
             reasons={Object.values(columnRejectionNames)}
             getUnitName={(position) => `列${position}`}
-            width={`${cardWidth * columnCount + columnGap * (columnCount - 1)}px`}
-            columnGap={`${columnGap}px`}
             emphasis="marks"
           />
         );
-      }
       case "verdict": {
         const played = hasPlayedExampleTrial(board, example);
         const allowed =
@@ -405,7 +390,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
                 }
               />
             }
-            caption={renderCaption(cardWidth)}
+            caption={renderCaption()}
           />
         )}
       </FigureCardWidth>

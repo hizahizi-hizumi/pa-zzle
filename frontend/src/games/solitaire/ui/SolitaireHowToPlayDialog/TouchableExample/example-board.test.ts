@@ -225,6 +225,11 @@ describe("getSolitaireExampleHintPile", () => {
       spadeFoundation,
     ],
     [
+      "何も選ばずに札の無い組札を押した後",
+      pressCase(foundationPressExample, [spadeFoundation]),
+      column(0),
+    ],
+    [
       "組札の押し方の例の組札へ運んだ後",
       pressCase(foundationPressExample, [column(0), spadeFoundation]),
       null,
@@ -255,13 +260,23 @@ describe("getSolitaireExampleHintPile", () => {
       null,
     ],
     [
-      "置けない山を押した後（選びが残るので、手がかりも残す）",
+      "置けない山を押した後",
       pressCase(stackDestinationExample, [column(1)]),
-      column(2),
+      null,
+    ],
+    [
+      "選び直してから置けない山を押した後",
+      pressCase(stackDestinationExample, [column(0), column(0), column(1)]),
+      null,
     ],
     [
       "最初から選んでいる置き元を選ぶのをやめた後",
       pressCase(runAmountExamples[0], [column(0)]),
+      column(0),
+    ],
+    [
+      "弾かれてから選ぶのをやめた後",
+      pressCase(stackDestinationExample, [column(1), column(0)]),
       column(0),
     ],
     [

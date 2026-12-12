@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
+import { getBottleRowGap } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,6 +30,11 @@ const figureBottleWidths = {
 
 type BottleSizeScopeProps = {
   size: BottleSize;
+  /**
+   * 例の盤面で1段に並べるボトルの数。渡すと、共通の部品が読む単位（`--how-to-play-unit`）と単位の間（`--how-to-play-unit-gap`）も、
+   * その本数を1段に並べたときのボトルの幅と間で渡す。
+   */
+  rowBottleCount?: number;
   children: ReactNode;
 };
 
@@ -36,10 +42,22 @@ type BottleSizeScopeProps = {
  * 中に置いた遊び方の図に、ボトルの大きさを渡す。自分では箱を作らず、中の図の並びを変えない。
  * 大きさは CSS 変数で渡すので、置き場所の幅（`cqw`）を使う決め方は、図を描く所の置き場所の幅で決まる。
  */
-export function BottleSizeScope({ size, children }: BottleSizeScopeProps) {
+export function BottleSizeScope({
+  size,
+  rowBottleCount,
+  children,
+}: BottleSizeScopeProps) {
   return (
     <div
       className={cn("contents", exampleBottleWidth, figureBottleWidths[size])}
+      style={
+        rowBottleCount === undefined
+          ? undefined
+          : ({
+              "--how-to-play-unit": "var(--water-sort-figure-bottle)",
+              "--how-to-play-unit-gap": getBottleRowGap(rowBottleCount),
+            } as CSSProperties)
+      }
     >
       {children}
     </div>

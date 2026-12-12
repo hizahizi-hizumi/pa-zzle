@@ -29,9 +29,6 @@ type HowToPlayUnitVerdictsProps = {
   reasons: readonly string[];
   /** 読み上げで単位を呼ぶ名前（「試験管 1」「列1」など）。`position` は左から1始まり。 */
   getUnitName: (position: number) => string;
-  /** 並びの幅（CSS の長さ）と単位の間（CSS の長さ）。例の盤面の単位の並びにそろえる。 */
-  width: string;
-  columnGap: string;
   /**
    * 3つの段の強さ。
    * - `even`: 記号・わけ・凡例を同じ強さで並べる。
@@ -42,29 +39,24 @@ type HowToPlayUnitVerdictsProps = {
 };
 
 /**
- * 1つの盤面で手ごとに付ける答え。各単位の真下に ✓ / ✕ を並べ、その下の言葉の段に、✕ には押す前から打てないわけを、
- * 打った単位の ✓ には打った後の言葉を添え、さらにその下に1行で印の凡例（✓ 注げる　✕ 注げない など）を添える。
- * 見ただけでは打てそうに見える単位（満杯なのに上の色が同じ など）があるため、わけは押す前から添える。
- * 答えの意味は単位の幅に収まらないので、単位ごとに書かず凡例の行にまとめる。凡例は付けた答えの記号だけを説明し、
- * 盤面の真ん中に置く。打った後は凡例の行を消す。
- * 単位ごとの言葉は、出しうる言葉をすべて層として重ね、今の答えの言葉だけを見せる。言葉の段と凡例の行の高さは最初から取り、
- * 答えが1つも無いときも同じ高さの場所を取って、周りを動かさない。
+ * 1つの盤面で手ごとに付ける答え。各単位の真下に ✓ / ✕ を並べ、その下の言葉の段に、✕ には打てないわけ（`reason`）を、
+ * 打った単位の ✓ には打った後の言葉を添え、さらにその下の1行に、付けた答えの記号だけの凡例を盤面の真ん中に添える。
+ * 打った後は凡例の行を消す。言葉の段と凡例の行は、答えが1つも無いときも同じ高さを取る。
+ * 単位の幅と単位の間は、置き場所の祖先が `--how-to-play-unit` と `--how-to-play-unit-gap` で渡し、例の盤面の単位の並びにそろえる。
  */
 export function HowToPlayUnitVerdicts({
   answers,
   labels,
   reasons,
   getUnitName,
-  width,
-  columnGap,
   emphasis = "even",
 }: HowToPlayUnitVerdictsProps) {
   const supportingClassName =
     emphasis === "marks" ? "text-meta text-muted-foreground" : undefined;
   const columns: CSSProperties = {
-    width,
+    width: `calc(var(--how-to-play-unit) * ${answers.length} + var(--how-to-play-unit-gap) * ${Math.max(0, answers.length - 1)})`,
     gridTemplateColumns: `repeat(${answers.length}, minmax(0, 1fr))`,
-    columnGap,
+    columnGap: "var(--how-to-play-unit-gap)",
   };
   const shownMarks = {
     allowed: answers.some((answer) => answer?.result === "allowed"),

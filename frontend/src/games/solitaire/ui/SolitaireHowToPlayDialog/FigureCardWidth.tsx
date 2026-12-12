@@ -1,4 +1,12 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { SOLITAIRE_SLOT_GAP_PX } from "@/games/solitaire/ui/board/board-geometry";
 
 /** 測れない環境（テストなど）で使う札の幅。スマートフォンの例の札の幅。 */
 const FALLBACK_CARD_WIDTH_PX = 44;
@@ -15,6 +23,7 @@ type FigureCardWidthProps = {
  * 置き場所の `FigureCardSizeScope` が決めた札の幅を測り、その幅で図を描く。盤面の部品は札の幅を数で受けるので、
  * 幅を CSS で決めたまま、場所を取らない見えない物の幅を測って渡す。置き場所のコンテナの幅で決まる大きさも、図を描く所で測る。
  * 描く前に測るので、最初の描画から測った幅で見せる。
+ * 測った札の幅と山の間は、共通の部品が読む単位（`--how-to-play-unit`）と単位の間（`--how-to-play-unit-gap`）としても中の図に渡す。
  */
 export function FigureCardWidth({ children }: FigureCardWidthProps) {
   const probeRef = useRef<HTMLSpanElement>(null);
@@ -58,7 +67,17 @@ export function FigureCardWidth({ children }: FigureCardWidthProps) {
         aria-hidden="true"
         className="pointer-events-none invisible absolute h-0 w-[100cqw]"
       />
-      {children(cardWidth, areaWidth)}
+      <div
+        className="contents"
+        style={
+          {
+            "--how-to-play-unit": `${cardWidth}px`,
+            "--how-to-play-unit-gap": `${SOLITAIRE_SLOT_GAP_PX}px`,
+          } as CSSProperties
+        }
+      >
+        {children(cardWidth, areaWidth)}
+      </div>
     </>
   );
 }

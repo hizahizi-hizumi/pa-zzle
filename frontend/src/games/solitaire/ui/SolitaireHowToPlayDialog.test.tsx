@@ -94,8 +94,8 @@ describe("SolitaireHowToPlayDialog", () => {
         "・同じ色",
         "・数違い",
         "置ける、置けない",
-        "9♠から\n3枚が動く",
-        "8♥から\n2枚が動く",
+        "9♠から3枚が動く",
+        "8♥から2枚が動く",
         "置ける",
         "置けない",
         "運べる",
@@ -115,7 +115,7 @@ describe("SolitaireHowToPlayDialog", () => {
         "列のいちばん奥にあるKは空いた列に置けません。",
       ).map((note) => note.tagName);
 
-      expect(headings).toContain("空いた列にはKから置けます。");
+      expect(headings).toContain("空いた列にはKかKから始まる並びを置けます。");
       expect(notes).toEqual(["P"]);
     });
   });
@@ -135,6 +135,24 @@ describe("SolitaireHowToPlayDialog", () => {
         "リセット：同じ問題を最初からやり直します。時間と取り消した手の数は0になります。",
         "別の問題：同じレベルのほかの問題に変えます。",
       ]);
+    });
+
+    test("待ったの説明で、時間と取り消した手の数がどうなるかを言うこと", () => {
+      const [note] = getSentences(operations, "時間は戻りません。").map(
+        (sentence) => sentence.textContent,
+      );
+
+      expect(note).toBe(
+        "時間は戻りません。札を動かした手を取り消すと取り消した手の数が1つ増えます。",
+      );
+    });
+
+    test("状態の知らせの文で、知らせをプレイ画面と同じ言葉で呼ぶこと", () => {
+      const [lead] = getSentences(operations, "と出ます。").map(
+        (sentence) => sentence.textContent,
+      );
+
+      expect(lead).toContain("盤面の下に「組札へ運べない」と出ます。");
     });
 
     test("状態の知らせを、プレイ画面と同じ言葉の見出しで載せ、知らせの図を触れる例の面の外に置くこと", () => {
@@ -170,14 +188,16 @@ describe("SolitaireHowToPlayDialog", () => {
       expect(headings).toEqual(["安定性 60点", "速さ 40点"]);
     });
 
-    test("満点から1手ごとに引くことと、安定性が0点になる取り消した手の数を言うこと", () => {
-      const leads = getSentences(scoring, "取り消すごとに引きます。").map(
+    test("満点から引いていくことと、安定性が0点になる取り消した手の数を言い、1手あたりの減点は数えるものの行だけで言うこと", () => {
+      const leads = getSentences(scoring, "満点から引いていきます。").map(
         (lead) => lead.textContent,
       );
+      const deductions = within(scoring).queryAllByText(/1手 −3点/);
 
       expect(leads).toEqual([
-        "満点から1手取り消すごとに引きます。20手取り消すと0点です。",
+        "満点から引いていきます。20手取り消すと0点です。",
       ]);
+      expect(deductions).toHaveLength(1);
     });
 
     test("数えるものの文で、括った操作の名前を1つのかたまりで折り返すこと", () => {
