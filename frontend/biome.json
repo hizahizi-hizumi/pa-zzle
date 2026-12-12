@@ -1994,6 +1994,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -2060,6 +2061,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -2116,6 +2118,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -2182,6 +2185,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -2247,6 +2251,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -2317,6 +2322,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -2386,6 +2392,7 @@
                       "@/games/bridges/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -3348,6 +3355,470 @@
     },
     {
       "includes": ["src/games/light-up/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/games/light-up/play-record.ts",
+        "src/games/light-up/play-record.test.ts",
+        "src/games/light-up/play-attempt.ts",
+        "src/games/light-up/ui/play-record-display.ts",
+        "src/games/light-up/ui/play-record-display.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "!@/features/records/play-record",
+                      "!@/features/records/play-record-definition",
+                      "!@/features/records/play-attempt",
+                      "!@/features/records/ui/play-record-display",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/light-up/puzzle/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/light-up/problem/**",
+                      "@/games/light-up/session/**",
+                      "@/games/light-up/play/**",
+                      "@/games/light-up/tutorial/**",
+                      "@/games/light-up/ui/**"
+                    ],
+                    "message": "[dependency/game-puzzle-layer] puzzle は problem・session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/light-up/problem/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/light-up/session/**",
+                      "@/games/light-up/play/**",
+                      "@/games/light-up/tutorial/**",
+                      "@/games/light-up/ui/**"
+                    ],
+                    "message": "[dependency/game-problem-layer] problem は session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/light-up/session/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/light-up/problem/generation/**",
+                      "@/games/light-up/difficulty",
+                      "@/games/light-up/score",
+                      "@/games/light-up/play/**",
+                      "@/games/light-up/tutorial/**",
+                      "@/games/light-up/ui/**",
+                      "@/games/light-up/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-session-layer] session は生成内部・難易度分類・採点・play・tutorial・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/light-up/tutorial/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/light-up/problem/generation/**",
+                      "@/games/light-up/difficulty",
+                      "@/games/light-up/score",
+                      "@/games/light-up/play/**",
+                      "@/games/light-up/ui/**",
+                      "@/games/light-up/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-tutorial-layer] tutorial は生成内部・難易度分類・採点・play・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/light-up/play/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/light-up/ui/**",
+                      "@/games/light-up/tutorial/**",
+                      "@/games/light-up/problem/generation/**",
+                      "@/games/light-up/play-record",
+                      "@/games/light-up/diagnostics"
+                    ],
+                    "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/games/magic-square/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -3384,6 +3855,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3405,11 +3877,6 @@
     },
     {
       "includes": [
-        "src/games/light-up/play-record.ts",
-        "src/games/light-up/play-record.test.ts",
-        "src/games/light-up/play-attempt.ts",
-        "src/games/light-up/ui/play-record-display.ts",
-        "src/games/light-up/ui/play-record-display.test.ts",
         "src/games/magic-square/play-record.ts",
         "src/games/magic-square/play-record.test.ts",
         "src/games/magic-square/play-attempt.ts",
@@ -3455,6 +3922,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3475,7 +3943,6 @@
       }
     },
     {
-      "includes": ["src/games/light-up/puzzle/**/*.{ts,tsx}"],
       "includes": ["src/games/magic-square/puzzle/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -3512,6 +3979,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3526,11 +3994,6 @@
                   },
                   {
                     "group": [
-                      "@/games/light-up/problem/**",
-                      "@/games/light-up/session/**",
-                      "@/games/light-up/play/**",
-                      "@/games/light-up/tutorial/**",
-                      "@/games/light-up/ui/**",
                       "@/games/magic-square/problem/**",
                       "@/games/magic-square/session/**",
                       "@/games/magic-square/play/**",
@@ -3547,7 +4010,6 @@
       }
     },
     {
-      "includes": ["src/games/light-up/problem/**/*.{ts,tsx}"],
       "includes": ["src/games/magic-square/problem/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -3584,6 +4046,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3598,10 +4061,6 @@
                   },
                   {
                     "group": [
-                      "@/games/light-up/session/**",
-                      "@/games/light-up/play/**",
-                      "@/games/light-up/tutorial/**",
-                      "@/games/light-up/ui/**",
                       "@/games/magic-square/session/**",
                       "@/games/magic-square/play/**",
                       "@/games/magic-square/tutorial/**",
@@ -3617,7 +4076,6 @@
       }
     },
     {
-      "includes": ["src/games/light-up/session/**/*.{ts,tsx}"],
       "includes": ["src/games/magic-square/session/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -3654,6 +4112,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3668,13 +4127,6 @@
                   },
                   {
                     "group": [
-                      "@/games/light-up/problem/generation/**",
-                      "@/games/light-up/difficulty",
-                      "@/games/light-up/score",
-                      "@/games/light-up/play/**",
-                      "@/games/light-up/tutorial/**",
-                      "@/games/light-up/ui/**",
-                      "@/games/light-up/play-record",
                       "@/games/magic-square/problem/generation/**",
                       "@/games/magic-square/difficulty",
                       "@/games/magic-square/score",
@@ -3695,7 +4147,6 @@
       }
     },
     {
-      "includes": ["src/games/light-up/tutorial/**/*.{ts,tsx}"],
       "includes": ["src/games/magic-square/tutorial/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -3732,6 +4183,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3746,12 +4198,6 @@
                   },
                   {
                     "group": [
-                      "@/games/light-up/problem/generation/**",
-                      "@/games/light-up/difficulty",
-                      "@/games/light-up/score",
-                      "@/games/light-up/play/**",
-                      "@/games/light-up/ui/**",
-                      "@/games/light-up/play-record",
                       "@/games/magic-square/problem/generation/**",
                       "@/games/magic-square/difficulty",
                       "@/games/magic-square/score",
@@ -3771,7 +4217,6 @@
       }
     },
     {
-      "includes": ["src/games/light-up/play/**/*.{ts,tsx}"],
       "includes": ["src/games/magic-square/play/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -3808,6 +4253,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/parking-jam/**",
@@ -3822,11 +4268,6 @@
                   },
                   {
                     "group": [
-                      "@/games/light-up/ui/**",
-                      "@/games/light-up/tutorial/**",
-                      "@/games/light-up/problem/generation/**",
-                      "@/games/light-up/play-record",
-                      "@/games/light-up/diagnostics",
                       "@/games/magic-square/ui/**",
                       "@/games/magic-square/tutorial/**",
                       "@/games/magic-square/problem/generation/**",
@@ -8117,6 +8558,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/app/game-integration/light-up/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8271,6 +8714,66 @@
     },
     {
       "includes": ["src/app/game-integration/light-up/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/app/game-integration/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/app/game-integration/fukumenzan/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/app/game-integration/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/magic-square/**",
+                      "@/app/game-integration/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/app/game-integration/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/app/game-integration/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/app/game-integration/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/app/game-integration/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/app/game-integration/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/app/game-integration/tsume-shogi/**",
+                      "@/games/water-sort/**",
+                      "@/app/game-integration/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/app/game-integration/magic-square/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
@@ -8301,6 +8804,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/app/game-integration/light-up/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
