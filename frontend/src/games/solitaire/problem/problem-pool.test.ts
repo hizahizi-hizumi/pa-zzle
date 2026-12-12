@@ -1,10 +1,7 @@
 import { difficultyLevels } from "@/games/difficulty";
-import { findSolitaireSolution } from "@/games/solitaire/problem/difficulty-analysis";
+import { findSolitaireSolution } from "@/games/solitaire/problem/generation/solution-search";
 import { measureSolitaireSolutionWorkload } from "@/games/solitaire/problem/generation/solution-workload";
-import {
-  dealSolitaireProblem,
-  SOLITAIRE_GENERATOR_VERSION,
-} from "@/games/solitaire/problem/problem";
+import { SOLITAIRE_GENERATOR_VERSION } from "@/games/solitaire/problem/problem";
 import {
   _private,
   findSolitairePoolEntryByProblemId,
@@ -68,15 +65,12 @@ describe("同梱の問題集", () => {
     const entries = difficulties.map(
       (difficulty) => listSolitairePoolEntries(difficulty)[0]!,
     );
-    const expected = entries.map(
-      (entry) => restoreSolitairePoolEntry(entry).workload,
-    );
+    const pooled = entries.map(restoreSolitairePoolEntry);
+    const expected = pooled.map(({ workload }) => workload);
 
     test("作業の量が、解き筋を見つけ直して数えた量と同じであること", () => {
-      const measured = entries.map(([candidate]) => {
-        const solution = findSolitaireSolution(
-          dealSolitaireProblem(String(candidate)),
-        );
+      const measured = pooled.map(({ problem }) => {
+        const solution = findSolitaireSolution(problem);
         return solution && measureSolitaireSolutionWorkload(solution);
       });
 

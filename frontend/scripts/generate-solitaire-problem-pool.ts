@@ -14,24 +14,28 @@ import {
 } from "@/games/solitaire/difficulty";
 import {
   analyzeSolitaireDifficulty,
-  analyzeSolitaireNaturalPlay,
-  analyzeSolitaireTraps,
-  findSolitaireSolution,
   needsSolitaireTrapAnalysis,
   type SolitaireNaturalAnalysis,
   type SolitaireNaturalTier,
+  type SolitaireTrapAnalysis,
+  summarizeSolitaireNaturalPlay,
+  summarizeSolitaireTraps,
 } from "@/games/solitaire/problem/difficulty-analysis";
+import { analyzeNaturalPlay } from "@/games/solitaire/problem/generation/natural-graph";
 import type { ReadingMove } from "@/games/solitaire/problem/generation/reading-model";
 import { replaySolitaireSolution } from "@/games/solitaire/problem/generation/solution-replay";
+import { findSolitaireSolution } from "@/games/solitaire/problem/generation/solution-search";
 import { measureSolitaireSolutionWorkload } from "@/games/solitaire/problem/generation/solution-workload";
 import {
+  analyzeNaturalTraps,
   measureTrapWork,
-  type SolitaireTrapDepths,
   type SolitaireTrapWork,
 } from "@/games/solitaire/problem/generation/trap-analysis";
+import { generateSolitaireProblem } from "@/games/solitaire/problem/generator";
 import {
-  dealSolitaireProblem,
+  createSolitaireProblemIdentity,
   SOLITAIRE_GENERATOR_VERSION,
+  type SolitaireProblem,
 } from "@/games/solitaire/problem/problem";
 import {
   restoreSolitairePoolEntry,
@@ -67,10 +71,7 @@ const outputPath = new URL(
   import.meta.url,
 );
 
-type CandidateTraps = {
-  all: SolitaireTrapDepths;
-  safe: SolitaireTrapDepths | null;
-  oracle: { queries: number; nodes: number; unknown: number };
+type CandidateTraps = SolitaireTrapAnalysis & {
   work: SolitaireTrapWork | null;
 };
 
@@ -93,19 +94,26 @@ function roundSeconds(milliseconds: number): number {
   return Number((milliseconds / 1000).toFixed(3));
 }
 
+function dealCandidate(candidate: number): SolitaireProblem {
+  return generateSolitaireProblem(
+    createSolitaireProblemIdentity(String(candidate)),
+  ).problem;
+}
+
 function analyzeCandidate(
   candidate: number,
   skippedTiers: ReadonlySet<SolitaireNaturalTier>,
 ): CandidateRecord {
-  const problem = dealSolitaireProblem(String(candidate));
+  const problem = dealCandidate(candidate);
   const startedAt = performance.now();
-  const natural = analyzeSolitaireNaturalPlay(problem);
+  const play = analyzeNaturalPlay(problem);
+  const natural = summarizeSolitaireNaturalPlay(play);
   const naturalAt = performance.now();
   const base = {
     candidate,
     tiers: natural.tiers,
     safeTier: natural.safeTier,
-    graphNodes: natural.graph.nodes.size,
+    graphNodes: natural.graphNodeCount,
   };
   const seconds = (solutionAt: number, trapsAt: number) => ({
     natural: roundSeconds(naturalAt - startedAt),
@@ -118,7 +126,7 @@ function analyzeCandidate(
       stage: "decided",
       traps: null,
       assessment: assessSolitaireDifficulty({
-        state: "analyzed",
+        status: "analyzed",
         natural,
         traps: null,
       }),
@@ -145,10 +153,11 @@ function analyzeCandidate(
       seconds: seconds(solutionAt, solutionAt),
     };
   }
-  const traps = analyzeSolitaireTraps(natural);
+  const naturalTraps = analyzeNaturalTraps(play);
+  const traps = summarizeSolitaireTraps(naturalTraps);
   const trapsAt = performance.now();
   const assessment = assessSolitaireDifficulty({
-    state: "analyzed",
+    status: "analyzed",
     natural,
     traps,
   });
@@ -156,12 +165,10 @@ function analyzeCandidate(
     ...base,
     stage: "traps",
     traps: {
-      all: traps.all,
-      safe: traps.safe,
-      oracle: traps.oracle,
+      ...traps,
       work:
         assessment.status === "classified"
-          ? measureTrapWork(natural.graph, traps.labels)
+          ? measureTrapWork(play.graph, naturalTraps.labels)
           : null,
     },
     assessment,
@@ -710,9 +717,7 @@ function countByRecords(
 
 /** 採った問題の解き筋を見つけ、作業の量を数えて問題集の1問にする。 */
 function createPoolEntry(candidate: number): SolitaireProblemPoolEntry {
-  const solution = findSolitaireSolution(
-    dealSolitaireProblem(String(candidate)),
-  );
+  const solution = findSolitaireSolution(dealCandidate(candidate));
   if (solution === null) {
     throw new Error(`候補 ${candidate} の解き筋が見つからない`);
   }

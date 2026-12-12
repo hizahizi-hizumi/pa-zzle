@@ -6,9 +6,9 @@ import {
 } from "@/games/diagnostics";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
+import { generateSolitaireProblem } from "@/games/solitaire/problem/generator";
 import {
   isCurrentSolitaireProblemIdentity,
-  restoreSolitaireProblem,
   type SolitaireIdentifiedProblem,
   type SolitaireProblemIdentity,
 } from "@/games/solitaire/problem/problem";
@@ -44,7 +44,7 @@ function parseSolitaireDiagnosticSnapshot(
 function restoreSolitaireProblemFromDiagnosticSnapshot(
   snapshot: SolitaireDiagnosticSnapshot,
 ): SolitaireIdentifiedProblem {
-  return restoreSolitaireProblem(snapshot.problemIdentity);
+  return generateSolitaireProblem(snapshot.problemIdentity);
 }
 
 export const _private = {

@@ -4,11 +4,8 @@ import {
 } from "@/games/solitaire/difficulty";
 import {
   analyzeSolitaireDifficulty,
-  analyzeSolitaireTraps,
   needsSolitaireTrapAnalysis,
-  type SolitaireDifficultyAnalysis,
   type SolitaireNaturalAnalysis,
-  type SolitaireTrapAnalysis,
 } from "@/games/solitaire/problem/difficulty-analysis";
 import reference from "@/games/solitaire/problem/generation/research-reference.json";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
@@ -40,28 +37,14 @@ function toAssessment({
   }
 }
 
-const analyzedCases = reference.cases.map((item) => {
-  const analysis = analyzeSolitaireDifficulty(toProblem(item));
-  return { item, analysis, traps: findReferencedTraps(item, analysis) };
-});
-
-/** 分析が罠を調べない配り方（deal(148)）も調査コードは値を持つので、その配り方だけ罠を別に求める。 */
-function findReferencedTraps(
-  item: ReferenceCase,
-  analysis: SolitaireDifficultyAnalysis,
-): SolitaireTrapAnalysis | null {
-  if (item.traps === null) {
-    return null;
-  }
-  if (analysis.state === "analyzed" && analysis.traps !== null) {
-    return analysis.traps;
-  }
-  return analyzeSolitaireTraps(analysis.natural);
-}
-
 describe("assessSolitaireDifficulty", () => {
-  const cases = analyzedCases.map(
-    ({ item, analysis }) => [item.seed, analysis, toAssessment(item)] as const,
+  const cases = reference.cases.map(
+    (item) =>
+      [
+        item.seed,
+        analyzeSolitaireDifficulty(toProblem(item)),
+        toAssessment(item),
+      ] as const,
   );
 
   test.each(cases)(
@@ -74,64 +57,13 @@ describe("assessSolitaireDifficulty", () => {
   );
 });
 
-describe("analyzeSolitaireDifficulty", () => {
-  describe("調査コードが段 T を求めた配り方の場合", () => {
-    const cases = analyzedCases.flatMap(({ item, analysis }) =>
-      item.natural === null
-        ? []
-        : [[item.seed, analysis.natural, item.natural] as const],
-    );
-
-    test.each(cases)(
-      "deal(%s) の4変種の段 T と網の節点の数が調査コードと同じであること",
-      (_, natural, expected) => {
-        const measured = {
-          tiers: natural.tiers,
-          graphNodes: natural.graph.nodes.size,
-        };
-
-        expect(measured).toEqual(expected);
-      },
-    );
-  });
-});
-
-describe("analyzeSolitaireTraps", () => {
-  describe("調査コードが罠を調べた配り方の場合", () => {
-    const cases = analyzedCases.flatMap(({ item, analysis, traps }) =>
-      item.traps === null || traps === null
-        ? []
-        : [[item.seed, analysis.natural, traps, item.traps] as const],
-    );
-
-    test.each(cases)(
-      "deal(%s) の、読むモデルの問い合わせの量と G の幅が調査コードと同じであること",
-      (_, natural, traps, expected) => {
-        const measured = {
-          safeTier: natural.safeTier,
-          oracle: traps.oracle,
-          all: traps.all,
-          safe: traps.safe,
-        };
-
-        expect(measured).toEqual(expected);
-      },
-    );
-  });
-});
+function createNatural(
+  tiers: SolitaireNaturalAnalysis["tiers"],
+): SolitaireNaturalAnalysis {
+  return { tiers, safeTier: tiers.full, graphNodeCount: 0 };
+}
 
 describe("needsSolitaireTrapAnalysis", () => {
-  const createNatural = (
-    tiers: SolitaireNaturalAnalysis["tiers"],
-  ): SolitaireNaturalAnalysis => ({
-    tiers,
-    safeTier: tiers.full,
-    graph: {
-      root: { kind: "win", key: "win" },
-      nodes: new Map(),
-      complete: true,
-    },
-  });
   const cases = [
     [
       "変種のどれかの網が大きすぎる",

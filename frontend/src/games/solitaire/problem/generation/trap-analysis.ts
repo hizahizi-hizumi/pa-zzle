@@ -9,9 +9,11 @@ import {
   type NaturalEdge,
   type NaturalGraph,
   type NaturalNode,
+  type NaturalPlay,
   orderNaturalGraph,
+  restrictNaturalGraphToSafeFoundations,
 } from "@/games/solitaire/problem/generation/natural-graph";
-import type { ReadingOracle } from "@/games/solitaire/problem/generation/reading-model";
+import { ReadingOracle } from "@/games/solitaire/problem/generation/reading-model";
 
 /**
  * 致命の手と、罠の後の進み G。導入調査の調査コード `solitaire_difficulty.py` の `label_graph`・`fatal_depths`・
@@ -41,7 +43,7 @@ export type NaturalLabels = {
  * 2. 問い合わせなかった節点は、解けない節点からしか来ないので解けない。
  * 3. 打ち切りを絞る: 解ける子を持つ節点は解ける（素朴な手は規則の手）。解けない節点の子は解けない。
  */
-export function labelNaturalGraph(
+function labelNaturalGraph(
   graph: NaturalGraph,
   order: readonly string[],
   oracle: ReadingOracle,
@@ -185,7 +187,7 @@ function findLowestEnds(
  * 罠の後の進み G を求める。致命の手は、解ける局面から解けない局面へ移る素朴な手。G は、致命の手の後、素朴な解き方で
  * どう続けても詰むまでに組札に置かれる札の枚数の最小を、数え始めの局面から数えたもの。
  */
-export function measureTrapDepths(
+function measureTrapDepths(
   graph: NaturalGraph,
   labels: NaturalLabels,
 ): SolitaireTrapDepths {
@@ -332,6 +334,49 @@ export function measureTrapDepths(
       possible: choicePossible.length,
       low: maxOrNull(choiceSure),
       high: maxOrNull(choicePossible),
+    },
+  };
+}
+
+/** 読むモデルの1回の問い合わせと、1問の合計の局面数の上限（調査で決めた値。打ち切りは1回だけ流す）。 */
+const SOLITAIRE_ORACLE_QUERY_LIMIT = 40_000;
+const SOLITAIRE_ORACLE_BUDGET = 2_000_000;
+
+/**
+ * 罠の分析。素朴な手すべての網（`all`）と、安全な組札送りだけを先に打つ網（`safe`）で、罠の後の進み G を区切り方の両端で求める。
+ * `safe` は、その網の段が2か3のときだけ求める。`labels` は網に付けた札。
+ * `oracle` は読むモデルに問い合わせた回数と調べた局面数と、打ち切った回数。
+ */
+export type NaturalTraps = {
+  all: SolitaireTrapDepths;
+  safe: SolitaireTrapDepths | null;
+  labels: NaturalLabels;
+  oracle: { queries: number; nodes: number; unknown: number };
+};
+
+/** 解けると確かめた配り方の、段2・段3 の網に読むモデルで解けるかの札を付け、罠の後の進みを求める。 */
+export function analyzeNaturalTraps({
+  graph,
+  safeTier,
+}: NaturalPlay): NaturalTraps {
+  const oracle = new ReadingOracle(
+    SOLITAIRE_ORACLE_QUERY_LIMIT,
+    SOLITAIRE_ORACLE_BUDGET,
+  );
+  const labels = labelNaturalGraph(graph, orderNaturalGraph(graph), oracle);
+  const all = measureTrapDepths(graph, labels);
+  const safe =
+    safeTier === 2 || safeTier === 3
+      ? measureTrapDepths(restrictNaturalGraphToSafeFoundations(graph), labels)
+      : null;
+  return {
+    all,
+    safe,
+    labels,
+    oracle: {
+      queries: oracle.queries,
+      nodes: oracle.used,
+      unknown: oracle.unknown,
     },
   };
 }

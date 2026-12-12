@@ -112,7 +112,7 @@ function findTrapBand(
 export function assessSolitaireDifficulty(
   analysis: SolitaireDifficultyAnalysis,
 ): SolitaireDifficultyAssessment {
-  if (analysis.state === "invalid") {
+  if (analysis.status === "invalid") {
     return { status: "invalid" };
   }
   const { tiers, safeTier } = analysis.natural;

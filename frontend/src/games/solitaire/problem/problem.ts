@@ -2,11 +2,7 @@ import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
 } from "@/games/problem-id";
-import {
-  createProblemSeededRandom,
-  type ProblemSeed,
-  shuffleProblemValues,
-} from "@/games/problem-seed";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isSolitaireCard,
   SOLITAIRE_CARD_COUNT,
@@ -79,25 +75,8 @@ export function assertSolitaireProblem(problem: SolitaireProblem): void {
   }
 }
 
-function isSolitaireCandidateSeed(seed: string): boolean {
+export function isSolitaireCandidateSeed(seed: string): boolean {
   return /^(0|[1-9][0-9]*)$/.test(seed) && Number.isSafeInteger(Number(seed));
-}
-
-/**
- * 候補番号から配る。52枚を候補番号の文字列を種にした乱数で並べ、左から i 番目（0始まり）の列に i + 1 枚、残りを山札にする
- * （並べた後ろの24枚の先頭が、最初にめくる札）。
- */
-export function dealSolitaireProblem(seed: string): SolitaireProblem {
-  const cards = shuffleProblemValues(
-    Array.from({ length: SOLITAIRE_CARD_COUNT }, (_, card) => card),
-    createProblemSeededRandom(seed),
-  );
-  return {
-    columns: Array.from({ length: SOLITAIRE_COLUMN_COUNT }, (_, index) =>
-      cards.slice((index * (index + 1)) / 2, ((index + 1) * (index + 2)) / 2),
-    ),
-    stock: cards.slice(SOLITAIRE_CARD_COUNT - SOLITAIRE_STOCK_CARD_COUNT),
-  };
 }
 
 export function createSolitaireProblemIdentity(
@@ -111,21 +90,6 @@ export function createSolitaireProblemIdentity(
     seed,
     conditions: {},
   };
-}
-
-/** identity の `seed`（候補番号）から問題を配り直す。 */
-export function restoreSolitaireProblem(
-  identity: SolitaireProblemIdentity,
-): SolitaireIdentifiedProblem {
-  if (identity.generatorVersion !== SOLITAIRE_GENERATOR_VERSION) {
-    throw new Error(
-      `Unsupported solitaire generator version: ${identity.generatorVersion}`,
-    );
-  }
-  if (!isSolitaireCandidateSeed(identity.seed)) {
-    throw new RangeError(`Invalid solitaire problem seed: ${identity.seed}`);
-  }
-  return { problem: dealSolitaireProblem(identity.seed), identity };
 }
 
 /** 記録・診断など外部から読み戻した値が、復元できる識別情報かを確かめる。 */
