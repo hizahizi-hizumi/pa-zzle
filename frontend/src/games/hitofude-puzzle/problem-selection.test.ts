@@ -33,13 +33,27 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 // 全問の分析は数分、難しさへ歩く条件の問題の生成し直しは1問に数秒〜数十秒かかるため、テストでは等間隔に抜き出した問題の
 // 分析と、穴の焼きなましだけで作る条件の問題の生成し直しを確かめる。全問の検証は `bun run generate:hitofude-puzzle-pool -- --verify` で行う。
-const analyzedEntryCountPerDifficulty = 8;
+// 難易度5 は1問の分析が重いので、分析する問題の数を減らす。
+const analyzedEntryCountByDifficulty = {
+  "1": 8,
+  "2": 8,
+  "3": 8,
+  "4": 8,
+  "5": 4,
+} as const satisfies Record<HitofudePuzzleDifficulty, number>;
 const regeneratedEntryCountPerDifficulty = 2;
 
+const pooledByDifficulty = new Map(
+  difficulties.map((difficulty) => [
+    difficulty,
+    listHitofudePuzzlePoolEntries(difficulty).map(
+      toHitofudePuzzlePooledProblem,
+    ),
+  ]),
+);
+
 function listPooledProblems(difficulty: HitofudePuzzleDifficulty) {
-  return listHitofudePuzzlePoolEntries(difficulty).map(
-    toHitofudePuzzlePooledProblem,
-  );
+  return pooledByDifficulty.get(difficulty)!;
 }
 
 function sampleEvenly<T>(values: readonly T[], count: number): T[] {
@@ -113,7 +127,7 @@ describe("問題集", () => {
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        analyzedEntryCountPerDifficulty,
+        analyzedEntryCountByDifficulty[difficulty],
       );
 
       const analyzed = sampled.map(({ problem }) => {

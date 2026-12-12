@@ -8,7 +8,6 @@ import {
 
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import {
-  calculateTsumeShogiPlayScore,
   countTsumeShogiWrongChecksToZeroAccuracy,
   TSUME_SHOGI_SCORE_MAXIMUMS,
   TSUME_SHOGI_SPEED_ZERO_SCORE_RATIO,
@@ -75,17 +74,21 @@ describe("TsumeShogiHowToPlayDialog", () => {
     );
   });
 
-  test("ゴールの盤面を1つ描き、その下にチュートリアルの入口を置くこと", () => {
-    const goals = within(getDialog()).getAllByRole("img", {
+  test("入口に、ゴールの盤面を見せること", () => {
+    const goals = within(getDialog()).queryAllByRole("img", {
       name: "ゴールの盤面",
     });
+
+    expect(goals).toHaveLength(1);
+  });
+
+  test("チュートリアルのボタンで、渡したチュートリアルを開く操作を通知すること", () => {
     fireEvent.click(
       within(getDialog()).getByRole("button", {
         name: "チュートリアルで遊んで覚える",
       }),
     );
 
-    expect(goals).toHaveLength(1);
     expect(onOpenTutorial).toHaveBeenCalledTimes(1);
   });
 
@@ -153,29 +156,6 @@ describe("TsumeShogiHowToPlayDialog", () => {
 
   describe("採点のタブの場合", () => {
     const zeroAt = countTsumeShogiWrongChecksToZeroAccuracy();
-    const workload = {
-      plies: 3,
-      rootChecks: 1,
-      plausibleWrong: 0,
-      deepDecoyCount: 0,
-    };
-
-    test("0点になると言う誤王手の回数が、score.ts の採点で正確さを初めて0点にする回数であること", () => {
-      const atZero = calculateTsumeShogiPlayScore({
-        elapsedMs: 0,
-        wrongCheckCount: zeroAt,
-        workload,
-      });
-      const beforeZero = calculateTsumeShogiPlayScore({
-        elapsedMs: 0,
-        wrongCheckCount: zeroAt - 1,
-        workload,
-      });
-
-      expect(atZero.breakdown.accuracy).toBe(0);
-      expect(beforeZero.breakdown.accuracy).toBeGreaterThan(0);
-    });
-
     test("結果画面と同じ順で満点を並べ、誤王手の減点と0点になる回数と、速さが0点になる倍率を score.ts の値で言うこと", () => {
       const panel = openTab("採点");
 

@@ -134,30 +134,33 @@ describe("TouchableExample", () => {
       expect(playLayeredSound).not.toHaveBeenCalled();
       expect(getResetButton().disabled).toBe(true);
     });
+  });
 
-    test("地雷ではないマスをすべて開くと、残りの地雷を見せて完成と言い、それ以上は押せないこと", () => {
-      fireEvent.click(getCell(4));
-      fireEvent.click(getCell(8));
+  describe("数字のルールの例で、地雷ではないマスが1つだけ閉じている場合", () => {
+    const lastSafeCellLeft = {
+      rows: ["o**o", "ooo."],
+      moves: [{ cellIndex: 7, action: "reveal" }],
+    } as const;
 
-      expect(listShownCaptionLayers()).toEqual(["cleared", "allowed"]);
-      expect(screen.queryByRole("figure", { name: "完成" })).not.toBeNull();
-      expect(getCell(2).getAttribute("aria-label")).toBe("マス 2 地雷");
-      expect(getCell(2).disabled).toBe(true);
-      expect(listHintedCellNumbers()).toEqual([]);
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample example={lastSafeCellLeft} caption="candidates" />,
+      );
     });
 
-    describe("手がかりのマスを開いた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getCell(4));
-      });
+    test("最後のマスを開くと、残りの地雷を見せて完成と言い、それ以上は押せないこと", () => {
+      fireEvent.click(getCell(8));
+      const captionLayers = listShownCaptionLayers();
+      const clearedFigure = screen.queryByRole("figure", { name: "完成" });
+      const mineName = getCell(2).getAttribute("aria-label");
+      const mineDisabled = getCell(2).disabled;
+      const hintedCells = listHintedCellNumbers();
 
-      test("元に戻すと、最初の姿に戻ること", () => {
-        fireEvent.click(getResetButton());
-
-        expect(getCell(4).getAttribute("aria-label")).toBe("マス 4 未開示");
-        expect(listHintedCellNumbers()).toEqual([4]);
-        expect(getResetButton().disabled).toBe(true);
-      });
+      expect(captionLayers).toEqual(["cleared", "allowed"]);
+      expect(clearedFigure).not.toBeNull();
+      expect(mineName).toBe("マス 2 地雷");
+      expect(mineDisabled).toBe(true);
+      expect(hintedCells).toEqual([]);
     });
   });
 
@@ -254,17 +257,6 @@ describe("TouchableExample", () => {
       expect(getResetButton().disabled).toBe(false);
     });
 
-    test("旗に切り替えてマスを押すと、本番と同じに旗を置いて音を鳴らし、もう一度押すと外すこと", () => {
-      fireEvent.click(getModeToggle());
-      fireEvent.click(getCell(2));
-      const placed = getCell(2).getAttribute("aria-label");
-      fireEvent.click(getCell(2));
-
-      expect(placed).toBe("マス 2 旗");
-      expect(getCell(2).getAttribute("aria-label")).toBe("マス 2 未開示");
-      expect(playSound).toHaveBeenCalledTimes(2);
-    });
-
     test("切り替える前に旗を置くマスを押すと、地雷を踏まずに開き、ボタンにもマスにも手がかりを出さないこと", () => {
       fireEvent.click(getCell(2));
 
@@ -272,25 +264,53 @@ describe("TouchableExample", () => {
       expect(queryToggleHint()).toBeUndefined();
       expect(listHintedCellNumbers()).toEqual([]);
     });
+  });
 
-    describe("切り替える前に旗を置くマスを押して開いた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getCell(2));
-      });
+  describe("旗の置き方の例で、旗に切り替えてある場合", () => {
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={flagOperationExample}
+          showsModeToggle
+          initialMode="flag"
+        />,
+      );
+    });
 
-      test("元に戻すと、ボタンの手がかりを出し直すこと", () => {
-        fireEvent.click(getResetButton());
+    test("手がかりのマスを押すと、本番と同じに旗を置いて音を鳴らし、手がかりを消すこと", () => {
+      fireEvent.click(getCell(2));
+      const cellLabel = getCell(2).getAttribute("aria-label");
+      const hint = document.querySelector("[data-how-to-play-press-hint]");
 
-        expect(getCell(2).getAttribute("aria-label")).toBe("マス 2 未開示");
-        expect(queryToggleHint()).toBeDefined();
-        expect(listHintedCellNumbers()).toEqual([]);
-      });
+      expect(cellLabel).toBe("マス 2 旗");
+      expect(playSound).toHaveBeenCalledOnce();
+      expect(hint).toBeNull();
+    });
+  });
+
+  describe("旗のあるマスがあり、旗に切り替えてある場合", () => {
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={chordOperationExample}
+          showsModeToggle
+          initialMode="flag"
+        />,
+      );
+    });
+
+    test("旗のマスを押すと、本番と同じに旗を外して音を鳴らすこと", () => {
+      fireEvent.click(getCell(2));
+      const cellLabel = getCell(2).getAttribute("aria-label");
+
+      expect(cellLabel).toBe("マス 2 未開示");
+      expect(playSound).toHaveBeenCalledOnce();
     });
   });
 
   describe("旗の置き方の例で、切り替えずに長押しする場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(
         <TouchableExample example={flagOperationExample} showsModeToggle />,
       );
@@ -322,16 +342,13 @@ describe("TouchableExample", () => {
       expect(hinted).toEqual([6]);
     });
 
-    test("旗を外すと、押しても開かない1の手がかりを消し、旗を置き直すと出し直すこと", () => {
+    test("旗を外すと、押しても開かない1の手がかりを消すこと", () => {
       // 本番の右クリックと同じく、押し下げてから右クリックの知らせを送る。
       fireEvent.pointerDown(getCell(2), { button: 2 });
       fireEvent.contextMenu(getCell(2));
-      const whileRemoved = listHintedCellNumbers();
-      fireEvent.pointerDown(getCell(2), { button: 2 });
-      fireEvent.contextMenu(getCell(2));
+      const hinted = listHintedCellNumbers();
 
-      expect(whileRemoved).toEqual([]);
-      expect(listHintedCellNumbers()).toEqual([6]);
+      expect(hinted).toEqual([]);
     });
 
     test("1を押すと、本番と同じに周りの残りを開いて音を鳴らし、手がかりを消すこと", () => {
@@ -359,10 +376,12 @@ describe("TouchableExample", () => {
       expect(hint?.querySelector(".lucide-mouse-right")).not.toBeNull();
     });
 
-    test("右クリックで、本番と同じに旗を置くこと", () => {
+    test("右クリックで、本番と同じに旗を置いて音を鳴らすこと", () => {
       fireEvent.contextMenu(getCell(2));
+      const cellName = getCell(2).getAttribute("aria-label");
 
-      expect(getCell(2).getAttribute("aria-label")).toBe("マス 2 旗");
+      expect(cellName).toBe("マス 2 旗");
+      expect(playSound).toHaveBeenCalledOnce();
     });
   });
 });

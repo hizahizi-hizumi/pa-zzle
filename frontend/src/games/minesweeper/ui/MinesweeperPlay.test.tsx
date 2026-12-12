@@ -38,6 +38,7 @@ describe("MinesweeperPlay", () => {
     let onStartNewProblem: () => void;
     let onOpenGameHome: () => void;
     let onBackToAppHome: () => void;
+    let onOpenHowToPlay: () => void;
 
     beforeEach(() => {
       onToggleFlag = vi.fn();
@@ -46,6 +47,7 @@ describe("MinesweeperPlay", () => {
       onStartNewProblem = vi.fn();
       onOpenGameHome = vi.fn();
       onBackToAppHome = vi.fn();
+      onOpenHowToPlay = vi.fn();
       render(
         <MinesweeperPlay
           renderSettingsDialog={() => null}
@@ -68,6 +70,7 @@ describe("MinesweeperPlay", () => {
           onStartNewProblem={onStartNewProblem}
           onOpenGameHome={onOpenGameHome}
           onBackToAppHome={onBackToAppHome}
+          onOpenHowToPlay={onOpenHowToPlay}
           onClearAnimationComplete={vi.fn()}
         />,
       );
@@ -117,32 +120,15 @@ describe("MinesweeperPlay", () => {
       expect(onReplay).not.toHaveBeenCalled();
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "マインスイーパーの遊び方",
-      });
-
-      expect(dialog).toBeNull();
-    });
-
-    describe("メニューの遊び方を選んだ場合", () => {
+    describe("メニューを開いた場合", () => {
       beforeEach(() => {
         openPlayMenu();
+      });
+
+      test("遊び方で遊び方を開く操作を通知すること", () => {
         fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-      });
 
-      test("遊び方を開くこと", () => {
-        const dialog = screen.getByRole("dialog", {
-          name: "マインスイーパーの遊び方",
-        });
-
-        expect(dialog).toBeTruthy();
-      });
-
-      test("閉じてもプレイを測り直さないこと", () => {
-        fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-
-        expect(onReplay).not.toHaveBeenCalled();
+        expect(onOpenHowToPlay).toHaveBeenCalledOnce();
       });
     });
 
@@ -239,6 +225,7 @@ describe("MinesweeperPlay", () => {
           onStartNewProblem={vi.fn()}
           onOpenGameHome={vi.fn()}
           onBackToAppHome={vi.fn()}
+          onOpenHowToPlay={vi.fn()}
           onClearAnimationComplete={vi.fn()}
           onOpenDiagnostics={onOpenDiagnostics}
         />,
@@ -288,6 +275,7 @@ describe("MinesweeperPlay", () => {
           onStartNewProblem={vi.fn()}
           onOpenGameHome={vi.fn()}
           onBackToAppHome={vi.fn()}
+          onOpenHowToPlay={vi.fn()}
           onClearAnimationComplete={vi.fn()}
         />,
       );
@@ -532,6 +520,7 @@ function createResultProps(): ComponentProps<typeof MinesweeperPlay> {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
     onClearAnimationComplete: vi.fn(),
     renderSettingsDialog: () => null,
   };

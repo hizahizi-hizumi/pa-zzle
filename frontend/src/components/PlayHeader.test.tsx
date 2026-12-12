@@ -171,21 +171,26 @@ describe("PlayHeader", () => {
       const {
         onRestart: _onRestart,
         onReplay: _onReplay,
-        onOpenHowToPlay: _onOpenHowToPlay,
         onOpenDiagnostics: _onOpenDiagnostics,
         ...requiredProps
       } = createProps();
       render(<PlayHeader {...requiredProps} />);
     });
 
-    test("移動の操作と設定だけをメニューへ並べること", () => {
+    test("移動の操作と遊び方・設定だけをメニューへ並べること", () => {
       openPlayMenu();
 
       const itemNames = screen
         .getAllByRole("menuitem")
         .map((item) => item.textContent);
 
-      expect(itemNames).toEqual(["別の問題", "問題選択", "パズル選択", "設定"]);
+      expect(itemNames).toEqual([
+        "別の問題",
+        "問題選択",
+        "パズル選択",
+        "遊び方",
+        "設定",
+      ]);
     });
   });
 

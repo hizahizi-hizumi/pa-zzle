@@ -311,7 +311,7 @@ describe("SolitaireBoard", () => {
     let props: ComponentProps<typeof SolitaireBoard>;
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       props = {
         ...createProps(),
         operation: {

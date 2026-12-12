@@ -63,6 +63,8 @@ type IceFloorMazeTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときに渡す。渡さなければプレイ中のメニューから開いたとする。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: IceFloorMazeTutorialProgress;
   onClose: () => void;
 };
 
@@ -107,10 +109,11 @@ function getGuidedSettleDelayMs(
 export function IceFloorMazeTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: IceFloorMazeTutorialProps) {
-  const [progress, setProgress] = useState<IceFloorMazeTutorialProgress>(() =>
-    startTutorial(iceFloorMazeTutorial),
+  const [progress, setProgress] = useState<IceFloorMazeTutorialProgress>(
+    () => initialProgress ?? startTutorial(iceFloorMazeTutorial),
   );
   // 手を引いている間に滑らせた手の進行と、その手の前の進行。滑りを見届ける間は、一言を滑らせる前の手順のままにする。
   const [guidedMove, setGuidedMove] = useState<{

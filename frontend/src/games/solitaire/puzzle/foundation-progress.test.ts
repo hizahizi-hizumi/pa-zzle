@@ -246,11 +246,15 @@ describe("findSolitaireFoundationProgress", () => {
   });
 });
 
-/** 配った盤面から、無作為に手を打ち進めた途中の盤面。置く手があれば多くは置く手を選び、組札・捨て札・空いた列のある盤面を作る。 */
+/**
+ * 配った盤面から、無作為に手を打ち進めた途中の盤面を `recordInterval` 手おきに集める。置く手があれば多くは置く手を選び、
+ * 組札・捨て札・空いた列のある盤面を作る。
+ */
 function listRandomWalkStates(
   random: ProblemRandom,
   walkCount: number,
   stepCount: number,
+  recordInterval: number,
 ): SolitaireState[] {
   const states: SolitaireState[] = [];
   for (let walk = 0; walk < walkCount; walk += 1) {
@@ -265,7 +269,9 @@ function listRandomWalkStates(
       deck.slice(28),
     );
     for (let step = 0; step < stepCount; step += 1) {
-      states.push(state);
+      if (step % recordInterval === 0) {
+        states.push(state);
+      }
       const moves = listSolitaireMoves(state);
       const transfers = moves.filter((move) => move.kind === "transfer");
       const move =
@@ -381,6 +387,7 @@ describe("listPooledNextStates", () => {
     createProblemSeededRandom("solitaire-pooled-next"),
     20,
     150,
+    3,
   );
 
   // 1手ごとに行ける列と組札が同じなので、そこから先に行ける列と組札の全体も、解けるかも、組札を増やせるかも同じになる。

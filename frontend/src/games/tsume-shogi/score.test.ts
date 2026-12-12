@@ -6,6 +6,7 @@ import {
   calculateTsumeShogiSpeedScoreRule,
   calculateTsumeShogiTimeDeltaMs,
   countTsumeShogiAttackerMoves,
+  countTsumeShogiWrongChecksToZeroAccuracy,
 } from "@/games/tsume-shogi/score";
 
 const { calculateTsumeShogiSpeedFullScoreMs } = _private;
@@ -213,5 +214,26 @@ describe("calculateTsumeShogiPlayScore", () => {
     const withWrongCheck = scoreAt(1.1, 1);
 
     expect(withoutWrongCheck).toBeGreaterThan(withWrongCheck);
+  });
+});
+
+describe("countTsumeShogiWrongChecksToZeroAccuracy", () => {
+  const zeroAt = countTsumeShogiWrongChecksToZeroAccuracy();
+  const workload = lightWorkload;
+
+  test("返す誤王手の回数で正確さが初めて0点になること", () => {
+    const atZero = calculateTsumeShogiPlayScore({
+      elapsedMs: 0,
+      wrongCheckCount: zeroAt,
+      workload,
+    });
+    const beforeZero = calculateTsumeShogiPlayScore({
+      elapsedMs: 0,
+      wrongCheckCount: zeroAt - 1,
+      workload,
+    });
+
+    expect(atZero.breakdown.accuracy).toBe(0);
+    expect(beforeZero.breakdown.accuracy).toBeGreaterThan(0);
   });
 });

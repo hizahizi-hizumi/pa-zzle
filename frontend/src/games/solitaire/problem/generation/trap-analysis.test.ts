@@ -6,10 +6,12 @@ import reference from "@/games/solitaire/problem/generation/research-reference.j
 import { measureTrapWork } from "@/games/solitaire/problem/generation/trap-analysis";
 
 describe("measureTrapWork", () => {
-  // 調査コード solitaire_difficulty.py の deal(seed) のうち、罠を調べた配り方。
+  // 調査コード solitaire_difficulty.py の deal(seed) のうち、罠を調べた配り方から、確かな致命の手の有無の
+  // それぞれで分析の軽いものを選ぶ。
+  const sampledSeeds = new Set([2, 53, 103, 282, 307, 363]);
   const analyzed = reference.cases.flatMap(
     ({ seed, columns, stock, traps }) => {
-      if (traps === null) {
+      if (traps === null || !sampledSeeds.has(seed)) {
         return [];
       }
       const natural = analyzeSolitaireNaturalPlay({ columns, stock });

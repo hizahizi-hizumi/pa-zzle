@@ -86,7 +86,7 @@ describe("goalFrames", () => {
 describe("GoalPlayback", () => {
   describe("開いた場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
     });
 
@@ -122,7 +122,7 @@ describe("GoalPlayback", () => {
 
   describe("指している途中で盤面を押した場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS + 10);
@@ -139,7 +139,7 @@ describe("GoalPlayback", () => {
 
   describe("詰んだ姿で見せ直すボタンを押した場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
       // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
       act(() => {
@@ -160,7 +160,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       renderGoal();
     });

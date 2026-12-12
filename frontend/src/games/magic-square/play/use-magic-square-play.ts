@@ -44,6 +44,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -233,8 +234,7 @@ export function useMagicSquarePlay(
   );
   const { session, problemIdentity, workload, inputMode } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  // 復元した知らせと同じ番号を次の操作に付けると、その操作の音と反応が出ないので、続きの番号から振る。
-  const nextOperationId = useRef((play.operation?.id ?? -1) + 1);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectCell = useCallback((cellIndex: number) => {
     setPlay((current) =>

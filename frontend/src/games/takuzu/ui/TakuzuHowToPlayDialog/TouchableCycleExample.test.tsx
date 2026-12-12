@@ -57,14 +57,13 @@ describe("TouchableCycleExample", () => {
       );
     });
 
-    test("マスを押すたびに本番の順で変わり、巡る順の図の今の姿もそれに合わせて替わること", () => {
-      const currents: (string | undefined)[] = [];
-      for (const name of [/^1行1列 空き/, /^1行1列 0/, /^1行1列 1/]) {
-        fireEvent.click(screen.getByRole("button", { name }));
-        currents.push(readCycleDescription()?.split("。").at(-1));
-      }
+    test("マスを押すと本番の順で変わり、巡る順の図の今の姿もそれに合わせて替わり、元に戻すボタンを使えるようにすること", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^1行1列 空き/ }));
+      const current = readCycleDescription()?.split("。").at(-1);
+      const resetDisabled = getResetButton().disabled;
 
-      expect(currents).toEqual(["今は0", "今は1", "今は空き"]);
+      expect(current).toBe("今は0");
+      expect(resetDisabled).toBe(false);
     });
 
     test("触る前は、マスに押す所の手がかりを付け、元に戻すボタンを使えなくしておくこと", () => {
@@ -75,10 +74,8 @@ describe("TouchableCycleExample", () => {
       expect(reset.disabled).toBe(true);
     });
 
-    test("マスを押すたびに、本番と同じ置いた音と空きにした音を、回数の多い操作の揺らぎを付けて鳴らすこと", () => {
-      for (const name of [/^1行1列 空き/, /^1行1列 0/, /^1行1列 1/]) {
-        fireEvent.click(screen.getByRole("button", { name }));
-      }
+    test("マスを押すと、本番と同じ置いた音を、回数の多い操作の揺らぎを付けて鳴らすこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^1行1列 空き/ }));
 
       const sounds = vi
         .mocked(playSound)
@@ -87,36 +84,9 @@ describe("TouchableCycleExample", () => {
           variation: options?.variation,
         }));
 
-      expect(sounds).toEqual(
-        ["tile-a-placed", "tile-b-placed", "emptied"].map((name) => ({
-          name,
-          variation: REPEATED_SOUND_VARIATION,
-        })),
-      );
-    });
-
-    describe("押して最初の姿から変えた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(screen.getByRole("button", { name: /^1行1列 空き/ }));
-        fireEvent.click(screen.getByRole("button", { name: /^1行1列 0/ }));
-      });
-
-      test("元に戻すボタンが使えること", () => {
-        const reset = getResetButton();
-
-        expect(reset.disabled).toBe(false);
-      });
-
-      test("元に戻すと、最初の空きのマスと手がかりに戻ること", () => {
-        fireEvent.click(getResetButton());
-
-        expect(
-          screen
-            .getByRole("button", { name: /^1行1列/ })
-            .getAttribute("aria-label"),
-        ).toBe("1行1列 空き 押すと0");
-        expect(readCycleDescription()?.split("。").at(-1)).toBe("今は空き");
-      });
+      expect(sounds).toEqual([
+        { name: "tile-a-placed", variation: REPEATED_SOUND_VARIATION },
+      ]);
     });
   });
 

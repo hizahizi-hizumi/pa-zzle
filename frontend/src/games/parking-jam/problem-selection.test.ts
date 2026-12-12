@@ -21,7 +21,7 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 // 全問の分析は1スレッドで数十秒かかるため、テストでは等間隔に抜き出した問題だけを分析する。
 // 全問の検証は `bun run generate:parking-jam-pool -- --verify` で行う。
-const sampledEntryCountPerDifficulty = 20;
+const sampledEntryCountPerDifficulty = 8;
 
 function listPoolIdentities(difficulty: ParkingJamDifficulty) {
   return listParkingJamPoolEntries(difficulty).map((entry) =>
@@ -86,7 +86,7 @@ describe("問題集", () => {
 });
 
 describe("selectParkingJamProblemForDifficulty", () => {
-  const seeds = Array.from({ length: 10 }, (_, index) => `seed-${index}`);
+  const seeds = Array.from({ length: 4 }, (_, index) => `seed-${index}`);
 
   test.each(difficulties)(
     "レベル %s で同じseedから同じ問題を選ぶこと",

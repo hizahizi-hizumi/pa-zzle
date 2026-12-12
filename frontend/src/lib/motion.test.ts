@@ -195,7 +195,7 @@ describe("playAnimations", () => {
   let onFinished: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     animation = createFakeAnimation();
     onFinished = vi.fn<() => void>();
   });

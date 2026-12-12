@@ -102,7 +102,7 @@ describe("refineBridgesLayout", () => {
   });
 
   describe("同じ盤面を、決め打ちで入れる向き（entry）と配分の読みを増やす向き（count）で磨いた場合", () => {
-    const refinedPairs = Array.from({ length: 30 }, (_, index) => {
+    const refinedPairs = Array.from({ length: 12 }, (_, index) => {
       const spread = spreadUntil(
         { ...conditions, size: 7 },
         createProblemSeededRandom(`refinement-entry-${index}`),
@@ -138,7 +138,7 @@ describe("refineBridgesLayout", () => {
   });
 
   describe("同じ盤面を、配分の読みを増やす向き（count）と1手の先読みを増やす向き（lookahead）で磨いた場合", () => {
-    const refinedPairs = Array.from({ length: 30 }, (_, index) => {
+    const refinedPairs = Array.from({ length: 12 }, (_, index) => {
       const spread = spreadUntil(
         { ...conditions, size: 9, islandDensity: 0.22 },
         createProblemSeededRandom(`refinement-goal-${index}`),

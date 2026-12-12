@@ -1,3 +1,4 @@
+import type { HitofudePuzzleBlockedMove } from "@/games/hitofude-puzzle/play/use-hitofude-puzzle-play";
 import {
   findHitofudePuzzleDirection,
   type HitofudePuzzleBoard,
@@ -270,6 +271,38 @@ export function findHitofudePuzzleExampleHintCell(
   }
   const hint = example.hints[example.hintStep];
   return hint === undefined ? null : getHitofudePuzzleHowToPlayHintCell(hint);
+}
+
+/**
+ * 手の後に盤面へ渡す阻まれた手。
+ * 本番のプレイと同じく、阻まれた手は次に阻まれるまで同じものを渡し続け、×と揺れを途中で消さず、動き直させない。
+ * 例には待った・盤面を戻すが無く、元に戻すときは面が例を作り直すので、ほかに替える時は無い。
+ */
+export function followHitofudePuzzleExampleBlockedMove(
+  currentBlockedMove: HitofudePuzzleBlockedMove | null,
+  move: HitofudePuzzleExampleMove | null,
+  moveId: number,
+): HitofudePuzzleBlockedMove | null {
+  return move?.change === "blocked"
+    ? { id: moveId, direction: move.direction, cell: move.cell }
+    : currentBlockedMove;
+}
+
+/**
+ * 今の道から弾かれた手の、本番の×が点いているマス。そのマスの手ごとの印を消すのに使う。
+ * ×が消えた手（`expiredBlockedMoveId`）と、弾かれた後に道を変えた姿では、×はその前の先端から弾かれた手のものなので、
+ * ×が消える前でも `null`。
+ */
+export function findHitofudePuzzleExampleBlockedMarkCell(
+  example: HitofudePuzzleExampleBoard,
+  blockedMove: HitofudePuzzleBlockedMove | null,
+  expiredBlockedMoveId: number | null,
+): number | null {
+  return example.lastMove?.change === "blocked" &&
+    blockedMove !== null &&
+    blockedMove.id !== expiredBlockedMoveId
+    ? blockedMove.cell
+    : null;
 }
 
 /** 道が触る前と違うか。弾かれただけの手では道が変わらないので、違うとしない。 */

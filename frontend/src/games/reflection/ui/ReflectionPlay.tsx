@@ -25,12 +25,10 @@ import { listReflectionClueMatches } from "@/games/reflection/puzzle/rules";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import { ReflectionBoard } from "@/games/reflection/ui/board/ReflectionBoard";
 import { ReflectionGround } from "@/games/reflection/ui/ReflectionGround";
-import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import {
   listReflectionStockPieces,
   ReflectionStock,
 } from "@/games/reflection/ui/ReflectionStock";
-import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
 import { ReflectionResultScreen } from "@/games/reflection/ui/result/ReflectionResultScreen";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 
@@ -83,7 +81,6 @@ export function ReflectionPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: ReflectionPlayProps) {
@@ -153,19 +150,8 @@ export function ReflectionPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <ReflectionHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <ReflectionTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <ReflectionResultScreen
           difficulty={difficulty}

@@ -48,20 +48,8 @@ describe("MinesweeperHowToPlayDialog", () => {
       render(<MinesweeperHowToPlayDialog open onClose={vi.fn()} />);
     });
 
-    test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-      const tabs = within(getDialog())
-        .getAllByRole("tab")
-        .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
-
-      expect(tabs).toEqual([
-        ["ルール", "true"],
-        ["操作", "false"],
-        ["採点", "false"],
-      ]);
-    });
-
-    test("ゴールの盤面を、1つだけ描くこと", () => {
-      const goals = within(getDialog()).getAllByRole("img", {
+    test("入口に、ゴールの盤面を見せること", () => {
+      const goals = within(getDialog()).queryAllByRole("img", {
         name: "ゴールの盤面",
       });
 

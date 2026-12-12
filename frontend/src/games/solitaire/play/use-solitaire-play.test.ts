@@ -1,25 +1,28 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
-import { useSolitairePlay } from "@/games/solitaire/play/use-solitaire-play";
+import {
+  _private,
+  type SolitaireOperation,
+  useSolitairePlay,
+} from "@/games/solitaire/play/use-solitaire-play";
 import {
   listSolitairePoolEntries,
   restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
-import {
-  applySolitaireMove,
-  listSolitaireMoves,
-  type SolitaireMove,
+import type {
+  SolitaireMove,
+  SolitaireSource,
 } from "@/games/solitaire/puzzle/rules";
+import { createSolitaireInitialState } from "@/games/solitaire/puzzle/state";
 import {
-  createSolitaireInitialState,
-  findSolitaireRunStart,
-  isSolitaireCleared,
-  type SolitaireState,
-} from "@/games/solitaire/puzzle/state";
-import { calculateSolitaireSpeedFullScoreMs } from "@/games/solitaire/score";
+  applySolitaireSessionMove,
+  createSolitaireSession,
+  type SolitaireSession,
+} from "@/games/solitaire/session/session";
 
 /** 状態の知らせの判定の答えを、テストごとに決められるようにする。`null` なら本当の判定を使う。 */
 const progressOverride = vi.hoisted(() => ({
@@ -75,104 +78,90 @@ afterEach(() => {
   cleanup();
   progressOverride.value = null;
   vi.mocked(createProblemSeed).mockReset();
-  window.sessionStorage.clear();
 });
 
-type HookResult = ReturnType<typeof useSolitairePlay>;
+const { solitairePlayStateCodec } = _private;
 
-const column = (columnIndex: number): SolitairePile => ({
-  pile: "column",
-  columnIndex,
-});
+type HookResult = { current: ReturnType<typeof useSolitairePlay> };
+
+function column(columnIndex: number): SolitairePile & SolitaireSource {
+  return { pile: "column", columnIndex };
+}
 
 /** 組札へ置く手は、どのマークの組札を押しても札のマークの組札へ置くので、♠ の組札を押す。 */
 const anyFoundation: SolitairePile = { pile: "foundation", suit: "spades" };
 
-function toPresses(move: SolitaireMove): SolitairePile[] {
-  if (move.kind !== "transfer") {
-    return [{ pile: "stock" }];
-  }
-  return [
-    move.source,
-    move.destination.pile === "foundation" ? anyFoundation : move.destination,
-  ];
-}
-
-/**
- * 組札へ送る手、札をめくり出す列の移動、捨て札から列へ、山札を押す手、列を空ける移動、並びの途中からの移動、組札から戻す手の順に試し、
- * 同じ局面へは戻らずに解く。素朴な手で解けるレベル1 の配り方は、戻らずに1本道で解ける。手ごとに押す山を返す。
- */
-function findSolution(start: SolitaireState): SolitairePile[][] {
-  const seen = new Set<string>();
-  const presses: SolitairePile[][] = [];
-  function priority(state: SolitaireState, move: SolitaireMove): number {
-    if (move.kind !== "transfer") return 3;
-    if (move.source.pile === "foundation") return 6;
-    if (move.destination.pile === "foundation") return 0;
-    if (move.source.pile === "waste") return 2;
-    const column = state.columns[move.source.columnIndex] ?? [];
-    if (move.cardCount < column.length - findSolitaireRunStart(column)) {
-      return 5;
-    }
-    return column.length > move.cardCount ? 1 : 4;
-  }
-  function search(state: SolitaireState): boolean {
-    if (isSolitaireCleared(state)) return true;
-    const key = JSON.stringify(state);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    const moves = listSolitaireMoves(state).sort(
-      (left, right) => priority(state, left) - priority(state, right),
-    );
-    return moves.some((move) => {
-      presses.push(toPresses(move));
-      if (search(applySolitaireMove(state, move)!)) return true;
-      presses.pop();
-      return false;
-    });
-  }
-  search(start);
-  return presses;
-}
-
+// レベル1 の先頭の配り方の列3 は K♣ 6♣ K♦、列4 は 4♥ 5♠ 2♥ 5♦ で、山札の最初の札は A♣。
 const pooled = restoreSolitairePoolEntry(listSolitairePoolEntries("1")[0]!);
-const solution = findSolution(
-  createSolitaireInitialState(pooled.problem.columns, pooled.problem.stock),
+const problemId = createProblemId(pooled.identity);
+const dealtState = createSolitaireInitialState(
+  pooled.problem.columns,
+  pooled.problem.stock,
+);
+const draw: SolitaireMove = { kind: "draw" };
+const wasteToFoundation: SolitaireMove = {
+  kind: "transfer",
+  source: { pile: "waste" },
+  destination: { pile: "foundation" },
+  cardCount: 1,
+};
+const dealtSession = createSolitaireSession(pooled.problem, 1_000);
+const drawnSession = applySolitaireSessionMove(dealtSession, draw, 2_000);
+const clubAceSentSession = applySolitaireSessionMove(
+  drawnSession,
+  wasteToFoundation,
+  3_000,
 );
 
-/** 判定は列と組札の配列ごとに覚えるので、判定の答えを変えるテストは、配列を作り直した問題で始める。 */
-function renderPlay(problem = pooled) {
-  return renderHook(() => useSolitairePlay("1", problem));
-}
+/** 最後の1枚（♣K）だけが列7に残った盤面。 */
+const lastCardSession: SolitaireSession = {
+  ...dealtSession,
+  puzzleState: {
+    columns: [[], [], [], [], [], [], [51]],
+    stock: [],
+    waste: [],
+    foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 12 },
+  },
+};
+const lastCardColumn: SolitaireSource = { pile: "column", columnIndex: 6 };
 
-function selectPiles(
-  result: { current: HookResult },
-  piles: readonly SolitairePile[],
-) {
-  for (const pile of piles) {
-    act(() => result.current.selectPile(pile));
-  }
-}
-
-/** 押すたびに描き直して状態の知らせを判定しないよう、まとめて押す。 */
-function selectPilesAtOnce(
-  result: { current: HookResult },
-  piles: readonly SolitairePile[],
-) {
-  act(() => {
-    for (const pile of piles) {
-      result.current.selectPile(pile);
-    }
-  });
+/**
+ * 同じタブに保存したプレイを読み戻して描く。判定は列と組札の配列ごとに覚えるので、判定の答えを変えるテストでも、
+ * 読み戻すたびに配列を作り直したこの入口で始める。
+ */
+function renderRestoredPlay(
+  session: SolitaireSession,
+  {
+    selectedSource = null,
+    operation = null,
+  }: {
+    selectedSource?: SolitaireSource | null;
+    operation?: SolitaireOperation | null;
+  } = {},
+): HookResult {
+  savePlayState(
+    "solitaire",
+    problemId,
+    {
+      session,
+      problemIdentity: pooled.identity,
+      workload: pooled.workload,
+      progress: "playing",
+      selectedSource,
+      operation,
+    },
+    solitairePlayStateCodec,
+  );
+  return renderHook(() => useSolitairePlay("1", pooled, undefined, problemId))
+    .result;
 }
 
 describe("useSolitairePlay", () => {
-  // レベル1 の先頭の配り方の列3 は K♣ 6♣ K♦、列4 は 4♥ 5♠ 2♥ 5♦ で、山札の最初の札は A♣。
   describe("始めた盤面の場合", () => {
-    let result: { current: HookResult };
+    let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderPlay());
+      ({ result } = renderHook(() => useSolitairePlay("1", pooled)));
     });
 
     test("知らせを出さず、待ったも盤面を戻すもできないこと", () => {
@@ -187,19 +176,37 @@ describe("useSolitairePlay", () => {
     });
 
     test("札のある列を押すと置き元に選ぶこと", () => {
-      selectPiles(result, [column(2)]);
+      act(() => result.current.selectPile(column(2)));
+      const { selectedSource, operation } = result.current;
 
-      expect(result.current.selectedSource).toEqual(column(2));
-      expect(result.current.operation).toMatchObject({
+      expect(selectedSource).toEqual(column(2));
+      expect(operation).toMatchObject({
         type: "source-selected",
       });
     });
 
-    test("選んだ列をもう一度押すと選ぶのをやめること", () => {
-      selectPiles(result, [column(2), column(2)]);
+    test("山札を押すと1枚めくって捨て札に置くこと", () => {
+      act(() => result.current.selectPile({ pile: "stock" }));
+      const { state: currentState } = result.current;
 
-      expect(result.current.selectedSource).toBeNull();
-      expect(result.current.operation).toMatchObject({
+      expect(currentState.waste).toHaveLength(1);
+      expect(currentState.stock).toHaveLength(23);
+    });
+  });
+
+  describe("列を置き元に選んだ盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(dealtSession, { selectedSource: column(2) });
+    });
+
+    test("選んだ列をもう一度押すと選ぶのをやめること", () => {
+      act(() => result.current.selectPile(column(2)));
+      const { selectedSource, operation } = result.current;
+
+      expect(selectedSource).toBeNull();
+      expect(operation).toMatchObject({
         type: "source-deselected",
       });
     });
@@ -207,114 +214,133 @@ describe("useSolitairePlay", () => {
     test("置けない所を押すと盤面を変えずに、置けないことを知らせること", () => {
       const before = result.current.state;
 
-      selectPiles(result, [column(2), column(3)]);
+      act(() => result.current.selectPile(column(3)));
+      const { state: currentState, selectedSource, operation } = result.current;
 
-      expect(result.current.state).toBe(before);
-      expect(result.current.selectedSource).toEqual(column(2));
-      expect(result.current.operation).toMatchObject({
+      expect(currentState).toBe(before);
+      expect(selectedSource).toEqual(column(2));
+      expect(operation).toMatchObject({
         type: "invalid",
         pile: column(3),
       });
     });
+  });
 
-    test("置き元から組札を押すと札を組札へ置き、選んだ置き元を消すこと", () => {
-      selectPiles(result, [
-        { pile: "stock" },
-        { pile: "waste" },
-        anyFoundation,
-      ]);
+  describe("捨て札を置き元に選んだ盤面の場合", () => {
+    let result: HookResult;
 
-      expect(result.current.state.foundations.clubs).toBe(1);
-      expect(result.current.selectedSource).toBeNull();
-      expect(result.current.moveCount).toBe(2);
-      expect(result.current.operation).toMatchObject({
+    beforeEach(() => {
+      result = renderRestoredPlay(drawnSession, {
+        selectedSource: { pile: "waste" },
+      });
+    });
+
+    test("組札を押すと札を組札へ置き、選んだ置き元を消すこと", () => {
+      act(() => result.current.selectPile(anyFoundation));
+      const {
+        state: currentState,
+        selectedSource,
+        moveCount,
+        operation,
+      } = result.current;
+
+      expect(currentState.foundations.clubs).toBe(1);
+      expect(selectedSource).toBeNull();
+      expect(moveCount).toBe(2);
+      expect(operation).toMatchObject({
         type: "moved",
         isClearingMove: false,
       });
     });
-
-    test("山札を押すと1枚めくって捨て札に置くこと", () => {
-      selectPiles(result, [{ pile: "stock" }]);
-
-      expect(result.current.state.waste).toHaveLength(1);
-      expect(result.current.state.stock).toHaveLength(23);
-    });
   });
 
-  describe("手を打った後の場合", () => {
-    let result: { current: HookResult };
-    let initialState: SolitaireState;
+  describe("組札へ運んでから山札をめくった盤面の場合", () => {
+    const drawnAgainSession = applySolitaireSessionMove(
+      clubAceSentSession,
+      draw,
+      4_000,
+    );
+    let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderPlay());
-      initialState = result.current.state;
-      selectPiles(result, [
-        { pile: "stock" },
-        { pile: "waste" },
-        anyFoundation,
-        { pile: "stock" },
-      ]);
+      result = renderRestoredPlay(drawnAgainSession);
     });
 
     test("待ったで直前の手を1つ戻し、山札を押した手は取り消した手に数えないこと", () => {
       act(() => result.current.undo());
+      const {
+        state: currentState,
+        session: currentSession,
+        retractedMoveCount,
+      } = result.current;
 
-      expect(result.current.state.waste).toHaveLength(0);
-      expect(result.current.state.foundations.clubs).toBe(1);
-      expect(result.current.session.undoCount).toBe(1);
-      expect(result.current.retractedMoveCount).toBe(0);
+      expect(currentState.waste).toHaveLength(0);
+      expect(currentState.foundations.clubs).toBe(1);
+      expect(currentSession.undoCount).toBe(1);
+      expect(retractedMoveCount).toBe(0);
     });
 
     test("盤面を戻すと配った直後の盤面に戻り、なくなった組札へ運ぶ手を取り消した手に数えること", () => {
       act(() => result.current.restart());
+      const {
+        state: currentState,
+        canRestart,
+        retractedMoveCount,
+      } = result.current;
 
-      expect(result.current.state).toEqual(initialState);
-      expect(result.current.canRestart).toBe(false);
-      expect(result.current.retractedMoveCount).toBe(1);
+      expect(currentState).toEqual(dealtState);
+      expect(canRestart).toBe(false);
+      expect(retractedMoveCount).toBe(1);
     });
   });
 
-  describe("解き切った場合", () => {
-    // 1手ずつ押すと、押すたびに描き直して状態の知らせを判定するので、1問を解き切るまで押すと時間がかかる。
-    // 解き終える前の数手だけを1手ずつ押し、それまではまとめて押す。
-    const pressedMoveCount = 3;
-    let result: { current: HookResult };
+  describe("最後の1枚を置き元に選んだ盤面の場合", () => {
+    let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderPlay());
-      selectPilesAtOnce(result, solution.slice(0, -pressedMoveCount).flat());
-      selectPiles(result, solution.slice(-pressedMoveCount).flat());
+      result = renderRestoredPlay(lastCardSession, {
+        selectedSource: lastCardColumn,
+      });
     });
 
-    test("クリアして完成演出の段へ進み、取り消した手の無い結果を作ること", () => {
-      const { status, progress, isStuck, result: playResult } = result.current;
+    test("組札へ置くとクリアして完成演出の段へ進み、問題集の作業の量で取り消した手の無い結果を作ること", () => {
+      act(() => result.current.selectPile(anyFoundation));
+      const {
+        status,
+        progress,
+        isStuck,
+        operation,
+        result: playResult,
+      } = result.current;
 
       expect({ status, progress, isStuck }).toEqual({
         status: "cleared",
         progress: "clearing",
         isStuck: false,
       });
+      expect(operation).toMatchObject({ isClearingMove: true });
       expect(playResult).toMatchObject({
         retractedMoveCount: 0,
-        score: { breakdown: { stability: 60 } },
-      });
-    });
-
-    test("問題集の作業の量から、その配り方の基準時間で結果を作ること", () => {
-      const { result: playResult } = result.current;
-
-      expect(playResult).toMatchObject({
         workload: pooled.workload,
-        speedRule: {
-          fullScoreMs: calculateSolitaireSpeedFullScoreMs(pooled.workload),
-        },
       });
     });
+  });
 
-    test("クリア演出の完了で結果へ進むこと", () => {
-      act(() => result.current.completeClearAnimation());
+  describe("クリアした盤面を読み戻した場合", () => {
+    const clearedSession = applySolitaireSessionMove(
+      lastCardSession,
+      {
+        kind: "transfer",
+        source: lastCardColumn,
+        destination: { pile: "foundation" },
+        cardCount: 1,
+      },
+      9_000,
+    );
+    let result: HookResult;
 
-      expect(result.current.progress).toBe("result");
+    beforeEach(() => {
+      result = renderRestoredPlay(clearedSession);
     });
 
     test("リセットで同じ問題を配った直後の盤面から始め直すこと", () => {
@@ -327,12 +353,9 @@ describe("useSolitairePlay", () => {
         state,
         moveCount,
       }).toEqual({
-        problemId: createProblemId(pooled.identity),
+        problemId,
         status: "playing",
-        state: createSolitaireInitialState(
-          pooled.problem.columns,
-          pooled.problem.stock,
-        ),
+        state: dealtState,
         moveCount: 0,
       });
     });
@@ -340,7 +363,7 @@ describe("useSolitairePlay", () => {
 
   describe("seed で問題を選んで始めた場合", () => {
     const other = restoreSolitairePoolEntry(listSolitairePoolEntries("2")[0]!);
-    let result: { current: HookResult };
+    let result: HookResult;
 
     beforeEach(() => {
       vi.mocked(createProblemSeed)
@@ -354,64 +377,42 @@ describe("useSolitairePlay", () => {
 
       expect({ problemIdentity, state, progress }).toEqual({
         problemIdentity: pooled.identity,
-        state: createSolitaireInitialState(
-          pooled.problem.columns,
-          pooled.problem.stock,
-        ),
+        state: dealtState,
         progress: "playing",
       });
     });
 
-    describe("別の問題を始めた場合", () => {
-      beforeEach(() => {
-        selectPiles(result, [{ pile: "stock" }]);
-        act(() => result.current.startNewProblem());
-      });
+    test("別の問題では、今の問題を避けて選んだ問題を配った直後の盤面で始めること", () => {
+      act(() => result.current.startNewProblem());
+      const { problemIdentity, state, moveCount } = result.current;
 
-      test("今の問題を避けて選んだ問題を、配った直後の盤面で始めること", () => {
-        const { problemIdentity, state, moveCount } = result.current;
-
-        expect({ problemIdentity, state, moveCount }).toEqual({
-          problemIdentity: other.identity,
-          state: createSolitaireInitialState(
-            other.problem.columns,
-            other.problem.stock,
-          ),
-          moveCount: 0,
-        });
+      expect({ problemIdentity, state, moveCount }).toEqual({
+        problemIdentity: other.identity,
+        state: createSolitaireInitialState(
+          other.problem.columns,
+          other.problem.stock,
+        ),
+        moveCount: 0,
       });
     });
   });
 
-  describe("置けない所を押した後に、再読み込みで同じ問題へ戻った場合", () => {
-    const problemId = createProblemId(pooled.identity);
-    let before: HookResult;
-    let result: { current: HookResult };
+  describe("置けない所を押した知らせを残して、再読み込みで同じ問題へ戻った場合", () => {
+    let result: HookResult;
 
     beforeEach(() => {
-      const first = renderHook(() =>
-        useSolitairePlay("1", pooled, undefined, problemId),
-      );
-      selectPiles(first.result, [
-        { pile: "stock" },
-        { pile: "waste" },
-        anyFoundation,
-        column(2),
-        column(3),
-      ]);
-      before = first.result.current;
-      first.unmount();
-      ({ result } = renderHook(() =>
-        useSolitairePlay("1", pooled, undefined, problemId),
-      ));
+      result = renderRestoredPlay(clubAceSentSession, {
+        selectedSource: column(2),
+        operation: { id: 4, type: "invalid", pile: column(3) },
+      });
     });
 
     test("盤面と選んだ置き元を引き継ぎ、直前の操作の知らせは引き継がないこと", () => {
       const { state, moveCount, selectedSource, operation } = result.current;
 
       expect({ state, moveCount, selectedSource, operation }).toEqual({
-        state: before.state,
-        moveCount: before.moveCount,
+        state: clubAceSentSession.puzzleState,
+        moveCount: 2,
         selectedSource: column(2),
         operation: null,
       });
@@ -419,13 +420,11 @@ describe("useSolitairePlay", () => {
   });
 
   describe("どの手順でも組札を増やせない盤面の場合", () => {
-    let result: { current: HookResult };
+    let result: HookResult;
 
     beforeEach(() => {
       progressOverride.value = "unreachable";
-      ({ result } = renderPlay(
-        restoreSolitairePoolEntry(listSolitairePoolEntries("1")[0]!),
-      ));
+      result = renderRestoredPlay(dealtSession);
     });
 
     test("プレイ中に知らせを出すこと", () => {
@@ -433,41 +432,35 @@ describe("useSolitairePlay", () => {
 
       expect(isStuck).toBe(true);
     });
+
+    test("続けて手を打つと、知らせを出したまま、直前の手で知らせ始めたとは返さないこと", () => {
+      act(() => result.current.selectPile({ pile: "stock" }));
+      const { isStuck, becameStuckByLastMove } = result.current;
+
+      expect({ isStuck, becameStuckByLastMove }).toEqual({
+        isStuck: true,
+        becameStuckByLastMove: false,
+      });
+    });
   });
 
-  describe("組札を増やせなくなる手を打った場合", () => {
-    let result: { current: HookResult };
+  describe("組札を増やせなくなる手の置き元を選んだ盤面の場合", () => {
+    let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderPlay(
-        restoreSolitairePoolEntry(listSolitairePoolEntries("1")[0]!),
-      ));
-      selectPiles(result, [{ pile: "stock" }]);
+      result = renderRestoredPlay(drawnSession, {
+        selectedSource: { pile: "waste" },
+      });
       progressOverride.value = "unreachable";
-      selectPiles(result, [{ pile: "waste" }, anyFoundation]);
     });
 
-    test("知らせを出し、直前の手で知らせ始めたと返すこと", () => {
+    test("手を打つと知らせを出し、直前の手で知らせ始めたと返すこと", () => {
+      act(() => result.current.selectPile(anyFoundation));
       const { isStuck, becameStuckByLastMove } = result.current;
 
       expect({ isStuck, becameStuckByLastMove }).toEqual({
         isStuck: true,
         becameStuckByLastMove: true,
-      });
-    });
-
-    describe("続けて手を打った場合", () => {
-      beforeEach(() => {
-        selectPiles(result, [{ pile: "stock" }]);
-      });
-
-      test("知らせを出したまま、直前の手で知らせ始めたとは返さないこと", () => {
-        const { isStuck, becameStuckByLastMove } = result.current;
-
-        expect({ isStuck, becameStuckByLastMove }).toEqual({
-          isStuck: true,
-          becameStuckByLastMove: false,
-        });
       });
     });
   });

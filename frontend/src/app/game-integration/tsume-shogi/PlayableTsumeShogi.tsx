@@ -18,6 +18,7 @@ import {
   tsumeShogiPlayRecordDefinition,
 } from "@/games/tsume-shogi/play-record";
 import type { TsumeShogiProblemIdentity } from "@/games/tsume-shogi/problem/problem";
+import type { TsumeShogiProblemPoolReference } from "@/games/tsume-shogi/problem/problem-pool";
 import { selectTsumeShogiProblemById } from "@/games/tsume-shogi/problem-selection";
 import { TsumeShogiDiagnostics } from "@/games/tsume-shogi/ui/TsumeShogiDiagnostics";
 import { TsumeShogiPlay } from "@/games/tsume-shogi/ui/TsumeShogiPlay";
@@ -26,6 +27,21 @@ type PlayableTsumeShogiProps = {
   difficulty: TsumeShogiDifficulty;
   problemId: ProblemId;
 };
+
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    TsumeShogiDifficulty,
+    TsumeShogiProblemIdentity,
+    TsumeShogiResult
+  >,
+  poolReference: TsumeShogiProblemPoolReference,
+) {
+  return createTsumeShogiPlayRecord({
+    ...completed,
+    poolReference,
+    workload: completed.result.workload,
+  });
+}
 
 export function PlayableTsumeShogi({
   difficulty,
@@ -41,27 +57,22 @@ export function PlayableTsumeShogi({
     problemId,
   );
   const { poolReference } = play;
-  // 記録には遊んだ問題の問題集の位置も残す。問題が替わるまでは同じ関数を渡し、記録を作り直さない。
-  const createPlayRecord = useCallback(
+  // 問題が替わるまでは同じ関数を渡し、記録を作り直さない。
+  const createPoolPlayRecord = useCallback(
     (
       completed: CompletedGamePlay<
         TsumeShogiDifficulty,
         TsumeShogiProblemIdentity,
         TsumeShogiResult
       >,
-    ) =>
-      createTsumeShogiPlayRecord({
-        ...completed,
-        poolReference,
-        workload: completed.result.workload,
-      }),
+    ) => createPlayRecord(completed, poolReference),
     [poolReference],
   );
   const { screenProps, diagnostics } = usePlayableGame({
     game: tsumeShogiCatalogEntry,
     play,
     playRecordDefinition: tsumeShogiPlayRecordDefinition,
-    createPlayRecord,
+    createPlayRecord: createPoolPlayRecord,
     createPlayAttemptProgress: createTsumeShogiPlayAttemptProgress,
     createDiagnosticSnapshot(buildRevision) {
       return createTsumeShogiDiagnosticSnapshot({
@@ -110,3 +121,5 @@ export function PlayableTsumeShogi({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

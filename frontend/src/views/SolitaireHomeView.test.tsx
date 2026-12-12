@@ -1,16 +1,30 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitaire-catalog-entry";
-import { difficultyLevels } from "@/games/difficulty";
-import { GameHowToView } from "@/views/GameHowToView";
+import type { DifficultyLevel } from "@/games/difficulty";
 import { SolitaireHomeView } from "@/views/SolitaireHomeView";
+
+// 画面のつなぎを確かめるのに問題集の全問は要らず、全問の台紙を描くと重いので、各レベルの先頭の数問に絞る。
+vi.mock(
+  "@/app/game-integration/solitaire/solitaire-catalog-entry",
+  async (importOriginal) => {
+    const { solitaireCatalogEntry } =
+      await importOriginal<
+        typeof import("@/app/game-integration/solitaire/solitaire-catalog-entry")
+      >();
+    return {
+      solitaireCatalogEntry: {
+        ...solitaireCatalogEntry,
+        listPoolProblemIds(difficulty: DifficultyLevel) {
+          return solitaireCatalogEntry
+            .listPoolProblemIds(difficulty)
+            .slice(0, 3);
+        },
+      },
+    };
+  },
+);
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -26,21 +40,7 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-function chooseLevel(label: string) {
-  fireEvent.mouseDown(
-    screen.getByRole("tab", { name: new RegExp(`^${label}、`) }),
-    { button: 0, ctrlKey: false },
-  );
-}
-
-function openHowToPlay() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "メニュー" }), {
-    button: 0,
-    ctrlKey: false,
-  });
-  fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-}
-
+// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("SolitaireHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 
@@ -48,58 +48,17 @@ describe("SolitaireHomeView", () => {
     router = createMemoryRouter(
       [
         { path: "/puzzles/solitaire", element: <SolitaireHomeView /> },
-        { path: "/puzzles/:game/how-to", element: <GameHowToView /> },
-        {
-          path: "/puzzles/solitaire/tutorial",
-          element: <p>チュートリアルの画面</p>,
-        },
         {
           path: "/puzzles/solitaire/play/:problemId",
           element: <p>プレイ画面</p>,
         },
       ],
-      { initialEntries: ["/puzzles/solitaire"] },
+      { initialEntries: ["/puzzles/solitaire?level=3"] },
     );
     render(<RouterProvider router={router} />);
   });
 
-  test("ゲームの表示名を見出しに出すこと", () => {
-    const heading = screen.getByRole("heading", { level: 1 });
-
-    expect(heading.textContent).toBe(solitaireCatalogEntry.name);
-  });
-
-  test("レベルのカードを5つ並べること", () => {
-    const cards = screen.getAllByRole("tab");
-
-    expect(cards).toHaveLength(difficultyLevels.length);
-  });
-
-  test("見出しのメニューから遊び方を開けること", async () => {
-    openHowToPlay();
-
-    await screen.findByRole("dialog", { name: "ソリティアの遊び方" });
-
-    expect(router.state.location.pathname).toBe("/puzzles/solitaire/how-to");
-  });
-
-  test("遊び方からチュートリアルを開けること", async () => {
-    openHowToPlay();
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "チュートリアルで遊んで覚える",
-      }),
-    );
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        "/puzzles/solitaire/tutorial",
-      ),
-    );
-  });
-
-  test("レベルを選んでランダムに遊ぶを押すと、そのレベルのプレイ画面へ進むこと", () => {
-    chooseLevel("レベル 3");
+  test("ランダムに遊ぶを押すと、開いているレベルの問題集の問題でプレイ画面へ進むこと", () => {
     fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
 
     const problemId = router.state.location.pathname.replace(

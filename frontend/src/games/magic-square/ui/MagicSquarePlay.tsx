@@ -18,10 +18,8 @@ import type { MagicSquareInputMode } from "@/games/magic-square/session/session"
 import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
 import { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard";
 import { MagicSquareGround } from "@/games/magic-square/ui/MagicSquareGround";
-import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import { MagicSquareMemoToggle } from "@/games/magic-square/ui/MagicSquareMemoToggle";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
-import { MagicSquareTutorial } from "@/games/magic-square/ui/MagicSquareTutorial";
 import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { MagicSquareResultScreen } from "@/games/magic-square/ui/result/MagicSquareResultScreen";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
@@ -78,7 +76,6 @@ export function MagicSquarePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: MagicSquarePlayProps) {
@@ -104,19 +101,8 @@ export function MagicSquarePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <MagicSquareHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <MagicSquareTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <MagicSquareResultScreen
           difficulty={difficulty}
