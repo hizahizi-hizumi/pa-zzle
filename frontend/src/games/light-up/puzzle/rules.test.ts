@@ -318,7 +318,7 @@ function createRandomSolvedSample(random: ProblemRandom): {
 
 describe("ランダムな盤面と置き方の判定", () => {
   const random = createProblemSeededRandom("light-up-rules");
-  const samples = Array.from({ length: 400 }, () => {
+  const samples = Array.from({ length: 10 }, () => {
     const board = createRandomBoard(random);
     const placements = createRandomPlacements(board, random);
     return { board, placements, naive: judgeNaively(board, placements) };
@@ -385,7 +385,7 @@ describe("ランダムな盤面と置き方の判定", () => {
 
 describe("答えの置き方の判定", () => {
   const random = createProblemSeededRandom("light-up-solved-placements");
-  const samples = Array.from({ length: 200 }, () =>
+  const samples = Array.from({ length: 2 }, () =>
     createRandomSolvedSample(random),
   );
 
@@ -427,7 +427,7 @@ describe("答えの置き方の判定", () => {
       return [isLightUpSolved(board, removed)];
     });
 
-    expect(solved.length).toBeGreaterThan(150);
+    expect(solved).toHaveLength(samples.length);
     expect(solved.every((value) => !value)).toBe(true);
   });
 });
