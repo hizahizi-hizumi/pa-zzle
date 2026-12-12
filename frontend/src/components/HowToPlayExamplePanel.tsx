@@ -3,6 +3,7 @@ import {
   createContext,
   Fragment,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useId,
@@ -30,6 +31,11 @@ type HowToPlayExamplePanelProps = {
    * 例は `useReportHowToPlayExampleChange` で、最初の姿から変わったかを面に知らせる。
    */
   resettable?: boolean;
+  /**
+   * 面に敷く地。渡すと、背景差の色の代わりに、面いっぱいにこの地を敷く。本番の盤面が地の上に描かれるゲームが、例の盤面を
+   * 地の箱で囲まずに、面そのものを盤面の地にするときに渡す。地は `useHowToPlayExamplePanelElement` で面の要素を受け取れる。
+   */
+  ground?: ReactNode;
 };
 
 /**
@@ -257,6 +263,18 @@ export function useReportHowToPlayExampleChange(): (changed: boolean) => void {
   return (changed) => report?.(exampleId, changed);
 }
 
+const PanelElementContext = createContext<RefObject<HTMLElement | null> | null>(
+  null,
+);
+
+/**
+ * 地（`ground`）として敷いた部品が、敷かれた面の要素を受け取る。地が面の中の例の位置に合わせて描くときに使う。
+ * 面の外では `null`。
+ */
+export function useHowToPlayExamplePanelElement(): RefObject<HTMLElement | null> | null {
+  return useContext(PanelElementContext);
+}
+
 /**
  * 例を並べる、背景差だけの面。面はどこでも置き場所の幅いっぱいにそろえ、図は面の中で中央に置く。
  * 図が面の内側の幅に合わせて大きさを決められるよう、余白の内側をコンテナにする。
@@ -269,6 +287,7 @@ export function HowToPlayExamplePanel({
   children,
   arrangement = "side-by-side",
   resettable = false,
+  ground,
 }: HowToPlayExamplePanelProps) {
   const [generation, setGeneration] = useState(0);
   const [changedExampleIds, setChangedExampleIds] = useState<
@@ -276,6 +295,7 @@ export function HowToPlayExamplePanel({
   >(() => new Set());
   const [resetButtonPosition, setResetButtonPosition] =
     useState<ResetButtonPosition>(initialResetButtonPosition);
+  const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const examplesRef = useRef<HTMLDivElement>(null);
 
@@ -356,16 +376,31 @@ export function HowToPlayExamplePanel({
   const placement = placementClassNames[resetButtonPosition.placement];
   return (
     <div
+      ref={panelRef}
       data-reset-button-placement={
         resettable ? resetButtonPosition.placement : undefined
       }
-      className={cn("relative rounded-lg bg-muted px-4", placement.panel)}
+      className={cn(
+        // 例は押したり運んだりして触る物なので、マウスで運ぶ間や長押しで、例の文字と判定の言葉を選ばない。
+        "relative select-none rounded-lg px-4 [-webkit-touch-callout:none]",
+        // 地は面の中身の下に敷くので、地を渡した面だけを重なりの単位にする。
+        ground === undefined ? "bg-muted" : "isolate",
+        placement.panel,
+      )}
       style={
         {
           "--how-to-play-reset-ink-below": `${resetButtonPosition.inkBelowPx}px`,
         } as CSSProperties
       }
     >
+      {ground === undefined ? null : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 overflow-hidden rounded-lg"
+        >
+          <PanelElementContext value={panelRef}>{ground}</PanelElementContext>
+        </div>
+      )}
       <div ref={contentRef} className="@container">
         <div ref={examplesRef} className={arrangementClassNames[arrangement]}>
           <ReportChangeContext value={reportChange}>
