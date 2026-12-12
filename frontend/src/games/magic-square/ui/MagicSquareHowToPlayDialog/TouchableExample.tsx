@@ -32,6 +32,7 @@ import {
   judgeMagicSquareExampleRow,
   MAGIC_SQUARE_EXAMPLE_SIZE,
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board";
+import type { MagicSquareExampleGroupState } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint";
 import type { MagicSquareHowToPlayExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
 import {
   magicSquareCellHintPlacement,
@@ -57,6 +58,8 @@ type TouchableExampleCaption = "line" | "given" | "used-values" | "memo";
 type TouchableExampleProps = {
   example: MagicSquareHowToPlayExample;
   caption?: TouchableExampleCaption;
+  /** 描いたときの面の状態。渡さなければ例の盤面の最初の姿から始める。元に戻すと、渡した状態から始め直す。 */
+  startState?: MagicSquareExampleGroupState;
 };
 
 const shapeLabels = { allowed: "そろう", disallowed: "そろわない" };
@@ -120,7 +123,11 @@ const valueVerdicts = {
  * 本番と同じく、マスを押して選び、数を押して置く。列の合計と色、受け付けない押し方の揺れは、本番と同じく今の盤面から出す。
  * 次に押す所には、盤面のマスか、数の札か、メモの切り替えに手がかりを付ける。数の札の手がかりは、手がかりの手が指す盤面の下の数に付ける。
  */
-export function TouchableExample({ example, caption }: TouchableExampleProps) {
+export function TouchableExample({
+  example,
+  caption,
+  startState,
+}: TouchableExampleProps) {
   const {
     state,
     valueStatesFor,
@@ -133,7 +140,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
     enterValue,
     toggleMemoInput,
     undo,
-  } = useTouchableExample(example.boards, example.hints);
+  } = useTouchableExample(example.boards, example.hints, startState);
   const rejection = splitMagicSquareRejection(operation);
   const columns = Math.max(
     ...example.boards.map(

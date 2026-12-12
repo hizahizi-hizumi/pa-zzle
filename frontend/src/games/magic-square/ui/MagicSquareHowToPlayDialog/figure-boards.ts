@@ -287,3 +287,5 @@ export const correctionCountFlows = {
   changed: createFlow(16, 11),
   unchanged: createFlow(9, 11),
 } as const satisfies Record<string, MagicSquareHowToPlayFlowFigure>;
+
+export const _private = { onFirstRow, wholeBoard };

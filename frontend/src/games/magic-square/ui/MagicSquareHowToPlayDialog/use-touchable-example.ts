@@ -1,18 +1,12 @@
 import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
-import {
-  inputMagicSquareValue,
-  type MagicSquareOperation,
-} from "@/games/magic-square/play/use-magic-square-play";
+import type { MagicSquareOperation } from "@/games/magic-square/play/use-magic-square-play";
 import type { MagicSquareValueState } from "@/games/magic-square/puzzle/rules";
 import {
   canUndoMagicSquareSession,
   deselectMagicSquareSessionCell,
   listMagicSquareSessionValueStates,
-  type MagicSquareSession,
-  selectMagicSquareSessionCell,
-  undoMagicSquareSession,
 } from "@/games/magic-square/session/session";
 import {
   createMagicSquareExampleSession,
@@ -26,6 +20,7 @@ import {
   type MagicSquareExampleGroupState,
   type MagicSquareExampleHintProgress,
   type MagicSquareExamplePress,
+  pressMagicSquareExample,
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint";
 import { useMagicSquareExampleSelection } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
@@ -75,33 +70,23 @@ function differsFromInitial(
   );
 }
 
-function replaceSession(
-  state: MagicSquareExampleGroupState,
-  board: number,
-  session: MagicSquareSession,
-): MagicSquareExampleGroupState {
-  return {
-    ...state,
-    sessions: state.sessions.map((current, index) =>
-      index === board ? session : current,
-    ),
-  };
-}
-
 /**
  * 触れる例の面の状態。面に並べた盤面ごとに、本番の画面を1つずつ並べた形で、その盤面の選んだマスと、盤面の下に並んだ数と待ったを持つ。
  * 選んだマスは、本番と同じく遊び方の中で1つだけにし、ほかの盤面やほかの例でマスを選んだら、この例の選びを外す。メモの切り替えは面に1つ持つ。本番と同じく、マスを選んでから数を押して置く・外す・メモを書く。盤面の下に並んだ数と待ったは
  * その盤面に効き、その盤面のマスを選ばずに数を押すと、本番でマスを選ばずに数を押したときと同じく受け付けない。
- * 遷移・受け付けない押し方・音は、本番のプレイと同じ関数と効果音のフックで求める。盤面を解き終えたら、本番と同じくクリアの音を鳴らし、
+ * 面の遷移は `pressMagicSquareExample` で、受け付けない押し方の知らせと音は、本番のプレイと同じ関数と効果音のフックで求める。盤面を解き終えたら、本番と同じくクリアの音を鳴らし、
  * その後は押しても何も起きない。
  * 押すたびに、最初の姿から変わったか（マスを選んだことも含む）を面に知らせ、最初の姿に戻すときは、面が例を作り直す。
+ * `startState` を渡すと、その面の状態から始める。描いた時点では面に変化を知らせず、最初の姿と手がかりの進み具合は、
+ * 渡しても例の盤面の最初の姿から作る。面が例を作り直して元に戻すと、`startState` から始め直す。
  */
 export function useTouchableExample(
   boards: readonly MagicSquareHowToPlayBoard[],
   hints: readonly MagicSquareExamplePress[],
+  startState?: MagicSquareExampleGroupState,
 ): MagicSquareTouchableExample {
   const [initial] = useState(() => createInitialState(boards));
-  const [state, setState] = useState(initial);
+  const [state, setState] = useState(() => startState ?? initial);
   const [hintProgress, setHintProgress] =
     useState<MagicSquareExampleHintProgress>(() =>
       createMagicSquareExampleHintProgress(initial),
@@ -115,22 +100,26 @@ export function useTouchableExample(
   // 本番と同じく、解き終えた描画でクリアの音を鳴らす。例には結果の画面が無いので、解き終えた後はクリアの演出の段のままにする。
   useMagicSquareSoundEffects(operation, cleared ? "clearing" : "playing");
 
-  function apply(
-    press: MagicSquareExamplePress,
-    next: MagicSquareExampleGroupState,
-  ) {
+  /** 押した後の面の状態にし、手がかりの進み具合を進め、最初の姿から変わったかを面に知らせる。数を押した結果の知らせを返す。 */
+  function press(
+    pressed: MagicSquareExamplePress,
+    operationId?: number,
+  ): MagicSquareOperation | null {
+    const { state: next, operation: pressedOperation } =
+      pressMagicSquareExample(state, pressed, operationId);
     setState(next);
     setHintProgress(
       followMagicSquareExampleHint(
         hints,
         hintProgress,
-        press,
+        pressed,
         state,
         next,
         initial,
       ),
     );
     reportChange(differsFromInitial(next, initial));
+    return pressedOperation;
   }
 
   function nextOperationId(): number {
@@ -156,7 +145,6 @@ export function useTouchableExample(
     reportChange(differsFromInitial(next, initial));
   });
 
-  // 本番の画面で選べるマスは1つなので、ほかの盤面のマスを選んだら、前に選んでいた盤面の選びを外す。
   function selectCell(board: number, cellIndex: number) {
     if (cleared || state.sessions[board] === undefined) {
       return;
@@ -164,49 +152,23 @@ export function useTouchableExample(
     announceSelection();
     // 本番と同じく、盤面の操作が変わったら前の押した結果の知らせを消す。
     setOperation(null);
-    apply(
-      { kind: "cell", board, cellIndex },
-      {
-        ...state,
-        sessions: state.sessions.map((session, index) =>
-          index === board
-            ? selectMagicSquareSessionCell(session, cellIndex)
-            : deselectMagicSquareSessionCell(session),
-        ),
-      },
-    );
+    press({ kind: "cell", board, cellIndex });
   }
 
   function enterValue(board: number, value: number) {
-    const session = state.sessions[board];
-    if (cleared || session === undefined) {
+    if (cleared || state.sessions[board] === undefined) {
       return;
     }
-    const input = inputMagicSquareValue(
-      session,
-      state.inputMode,
-      value,
-      0,
-      nextOperationId(),
-    );
+    const entered = press({ kind: "value", board, value }, nextOperationId());
     setOperationBoard(board);
-    setOperation(input.operation);
-    apply(
-      { kind: "value", board, value },
-      input.operation.type === "rejected"
-        ? state
-        : replaceSession(state, board, input.session),
-    );
+    setOperation(entered);
   }
 
   function toggleMemoInput() {
     if (cleared) {
       return;
     }
-    apply(
-      { kind: "memo" },
-      { ...state, inputMode: state.inputMode === "memo" ? "value" : "memo" },
-    );
+    press({ kind: "memo" });
   }
 
   function canUndoFor(board: number): boolean {
@@ -218,15 +180,11 @@ export function useTouchableExample(
 
   // 待ったは、本番と同じく音も揺れも返さず、その盤面の直前の盤面操作を取り消す。
   function undo(board: number) {
-    const session = state.sessions[board];
-    if (session === undefined || !canUndoFor(board)) {
+    if (!canUndoFor(board)) {
       return;
     }
     setOperation(null);
-    apply(
-      { kind: "undo", board },
-      replaceSession(state, board, undoMagicSquareSession(session)),
-    );
+    press({ kind: "undo", board });
   }
 
   function valueStatesFor(board: number): readonly MagicSquareValueState[] {
