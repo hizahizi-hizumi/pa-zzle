@@ -57,12 +57,6 @@ const kindNotationByCode = new Map([
   [CELL_BLOCK, "m"],
 ]);
 
-function listPooledProblems(difficulty: IceFloorMazeDifficulty) {
-  return listIceFloorMazePoolEntries(difficulty).map(
-    restoreIceFloorMazePoolEntry,
-  );
-}
-
 /** 全問で毎回確かめる軽い性質。分類の採用条件（条件1・2・おとり）は重いので、各レベルの先頭の問題だけで確かめる。 */
 function listStructuralViolations(
   difficulty: IceFloorMazeDifficulty,
@@ -118,6 +112,12 @@ function listStructuralViolations(
 }
 
 describe("問題集", () => {
+  const pooledByDifficulty = new Map(
+    difficulties.map((difficulty) => [
+      difficulty,
+      listIceFloorMazePoolEntries(difficulty).map(restoreIceFloorMazePoolEntry),
+    ]),
+  );
   // 要素のあるレベルは、1つの要素の種類に盤面の違う生成条件が2つ並び、生成条件ごとの問題数を1問以内の差で割り振る。
   const plansPerComposition = {
     "1": 1,
@@ -130,7 +130,7 @@ describe("問題集", () => {
   test.each(difficulties)(
     "レベル %s の全問題が、そのレベルの盤面の形・要素・最少手数で、最短解が一意で、駒が通らないマスを盤面に描かないこと",
     (difficulty) => {
-      const pooled = listPooledProblems(difficulty);
+      const pooled = pooledByDifficulty.get(difficulty)!;
 
       const violations = pooled.flatMap((problem) =>
         listStructuralViolations(difficulty, problem),
@@ -144,10 +144,9 @@ describe("問題集", () => {
   test.each(difficulties)(
     "レベル %s の先頭の問題が、分析でそのレベルに分類され、保存した最少手数が分析と一致すること",
     (difficulty) => {
-      const pooled = listPooledProblems(difficulty).slice(
-        0,
-        classifiedSampleSize,
-      );
+      const pooled = pooledByDifficulty
+        .get(difficulty)!
+        .slice(0, classifiedSampleSize);
 
       const outcomes = pooled.map(({ problem, optimalMoveCount }) => {
         const analysis = analyzeIceFloorMazeDifficulty(problem);
@@ -172,7 +171,7 @@ describe("問題集", () => {
   test.each(difficulties)(
     "レベル %s の要素の種類ごとの問題数の差が、生成条件ごとに1問以内に収まる差であること",
     (difficulty) => {
-      const pooled = listPooledProblems(difficulty);
+      const pooled = pooledByDifficulty.get(difficulty)!;
 
       const countsByComposition = Map.groupBy(pooled, ({ problem }) => {
         const kinds = new Set(
@@ -197,7 +196,7 @@ describe("問題集", () => {
   );
 
   test("全レベルを通して回転・反転の同型を含まないこと", () => {
-    const pooled = difficulties.flatMap(listPooledProblems);
+    const pooled = [...pooledByDifficulty.values()].flat();
 
     const symmetryKeys = new Set(
       pooled.map(({ problem }) => getIceFloorMazeSymmetryKey(problem)),
