@@ -17,7 +17,10 @@ import {
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import pictogramSvg from "@/games/light-up/assets/pictogram.svg?raw";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
-import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
+import {
+  getLightUpOperationType,
+  type LightUpOperation,
+} from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
@@ -97,14 +100,6 @@ function getCueGround(view: LightUpCellView | undefined): TutorialCueGround {
   return view?.lit ? "light" : "dark";
 }
 
-const operationTypeByPlacement = {
-  bulb: "bulb-lit",
-  mark: "mark-placed",
-} as const satisfies Record<
-  Exclude<LightUpPlacement, null>,
-  LightUpOperation["type"]
->;
-
 export function LightUpTutorial({
   open,
   playStart,
@@ -154,8 +149,9 @@ export function LightUpTutorial({
     situation.step !== null &&
     situation.step.markedCellIndices.length === 0;
   const idle = searching && idleProgress === progress;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
-  const hintRequestable = playing && !guiding && !progress.violated;
+  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。最後の手順の結果を見せている間は、その一言を保つ。
+  const hintRequestable =
+    playing && !guiding && !lingering && !progress.violated;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findLightUpTutorialHint(situation, boardState)
@@ -181,8 +177,10 @@ export function LightUpTutorial({
         : stepCellIndices;
   // 押すマスが1つのときだけ指を添える。印の付いた候補から選ばせる手順は、印だけにして選ばせる。
   const pointed = cueCellIndices.length === 1;
+  // 違反が残る間の手順に無い手は、一言を直し方のまま保つので、直す電球の指を濃くし直して応える。
   const recallId =
-    rejection?.kind === "recall" && rejection.progress === progress
+    rejection?.progress === progress &&
+    (rejection.kind === "recall" || progress.violated)
       ? rejection.id
       : null;
 
@@ -250,8 +248,7 @@ export function LightUpTutorial({
     operationIdRef.current += 1;
     setOperation({
       id: operationIdRef.current,
-      type:
-        placement === null ? "emptied" : operationTypeByPlacement[placement],
+      type: getLightUpOperationType(placement),
       cellIndex: action.cellIndex,
     });
     if (next.stepIndex !== progress.stepIndex) {
@@ -434,10 +431,14 @@ export function LightUpTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  const baseMessage = getTutorialMessage(lightUpTutorial, shownProgress, {
-    entry: finish.entry,
-    violationSettled: true,
-  });
+  // 手順を終えた手の結果を見せる間は、終えた手順の一言を出す。その手の前に残っていた違反は、もう直っている。
+  const baseMessage =
+    lingering && shownStep
+      ? shownStep.message
+      : getTutorialMessage(lightUpTutorial, progress, {
+          entry: finish.entry,
+          violationSettled: true,
+        });
   const offStepMessage =
     rejection?.kind === "off-step" &&
     rejection.progress === progress &&
