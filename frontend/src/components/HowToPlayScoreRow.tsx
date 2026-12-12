@@ -7,15 +7,16 @@ type HowToPlayScoreRowProps = {
   measure: string;
   /** 1回ごとに下がる点など、数えるものが点にどう効くか（「1回 −5点」など）。名前の行の右端に置く。 */
   deduction?: string;
-  /** 数え方の補足。`/` で区切った所の間でだけ折り返す。 */
+  /** 何を1回と数えるかの文。`/` で区切った所の間でだけ折り返す。 */
   text?: string;
-  /** 補足の下に添える図。数えない操作などを、本番と同じ見え方で見せる。 */
+  /** 文の下に添える図。数えない操作などを、本番と同じ見え方で見せる。 */
   figure?: ReactNode;
 };
 
 /**
  * 採点の項目1つ。名前と点への効き方を太字の本文で1行に並べ、名前を見出しのように拾えるようにする。
- * 数え方の補足は、項目の名前より一段下げた説明の段にする。
+ * 何を数えるかの文は、項目の見出しの下の一文と同じ普通の太さの本文にし、数え方を見出しの一文より小さく組まない。
+ * 文の終わりの短い文節は `HowToPlayPhrases` がまとめるかを決めるので、書体の組み方（`text-wrap: pretty`）で行を詰め直さない。
  */
 export function HowToPlayScoreRow({
   measure,
@@ -38,8 +39,8 @@ export function HowToPlayScoreRow({
         ) : null}
       </p>
       {text ? (
-        <p className="mt-1 text-supporting">
-          <HowToPlayPhrases text={text} />
+        <p className="mt-1 text-wrap text-body">
+          <HowToPlayPhrases text={text} avoidShortLastLine />
         </p>
       ) : null}
       {figure ? <div className="mt-3">{figure}</div> : null}
