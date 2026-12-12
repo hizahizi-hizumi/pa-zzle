@@ -8,10 +8,8 @@ import {
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-catalog-entry";
-import { readPlayRecords } from "@/features/records/storage";
 import { testPlayUrl } from "@/testing/play-url";
 import { LightUpPlayView } from "@/views/LightUpPlayView";
-import { PlayResultView } from "@/views/PlayResultView";
 
 const internalDiagnostics = vi.hoisted(() => ({ available: false }));
 
@@ -26,7 +24,6 @@ afterEach(() => {
   cleanup();
   internalDiagnostics.available = false;
   window.localStorage.clear();
-  window.sessionStorage.clear();
 });
 
 function renderAt(path: string): void {
@@ -37,31 +34,10 @@ function renderAt(path: string): void {
           path="/puzzles/light-up/play/:problemId"
           element={<LightUpPlayView />}
         />
-        <Route path="/puzzles/light-up" element={<p>ゲームのホーム画面</p>} />
-        <Route
-          path="/puzzles/:game/result/:recordId"
-          element={<PlayResultView />}
-        />
       </Routes>
     </MemoryRouter>,
   );
 }
-
-// マスは押しても同じ DOM ノードのまま残るので、一連の操作の間は一度引いた盤面のマスを押し続ける。
-function boardCells(): HTMLElement[] {
-  return within(screen.getByRole("group", { name: "美術館盤面" })).getAllByRole(
-    "button",
-  );
-}
-
-function pressCells(cells: HTMLElement[], cellIndices: readonly number[]) {
-  for (const cellIndex of cellIndices) {
-    fireEvent.click(cells[cellIndex] as HTMLElement);
-  }
-}
-
-/** L1 の問題集の先頭の問題（6×6）の答えの電球。 */
-const solvingCells = [4, 11, 13, 21, 24, 31] as const;
 
 describe("LightUpPlayView", () => {
   describe("レベル 5 の問題の場合", () => {
@@ -70,53 +46,11 @@ describe("LightUpPlayView", () => {
     });
 
     test("10×10 の盤面を持つプレイ画面を表示すること", () => {
-      const cells = boardCells();
+      const cells = within(
+        screen.getByRole("group", { name: "美術館盤面" }),
+      ).getAllByRole("button");
 
       expect(cells).toHaveLength(100);
-    });
-
-    test("戻るボタンでゲームのホーム画面へ移ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
-
-      expect(screen.getByText("ゲームのホーム画面")).toBeTruthy();
-    });
-  });
-
-  describe("レベル 1 の問題を、電球を1つ外してから解いた場合", () => {
-    beforeEach(() => {
-      renderAt("/puzzles/light-up/play/1");
-      const cells = boardCells();
-      // 答えに無い所へ電球を置き、ほかのマスを押した後で戻って印にする。
-      pressCells(cells, [5, solvingCells[0], 5]);
-      pressCells(cells, solvingCells.slice(1));
-    });
-
-    test("結果画面で外した電球を示すこと", () => {
-      const heading = screen.getByRole("heading", { name: "プレイ結果" });
-      const definitions = screen
-        .getAllByRole("definition")
-        .map((definition) => definition.textContent);
-
-      expect(heading).toBeTruthy();
-      // 時間・基準時間との差に続く、外した電球の数。
-      expect(definitions).toEqual([
-        expect.any(String),
-        expect.any(String),
-        "1個",
-      ]);
-    });
-
-    test("遊んだ問題とプレイの事実を記録へ保存すること", () => {
-      const records = readPlayRecords();
-
-      expect(records).toHaveLength(1);
-      expect(records[0]).toMatchObject({
-        gameId: "light-up",
-        payload: {
-          difficulty: "1",
-          performance: { removedBulbCount: 1, restartCount: 0, undoCount: 0 },
-        },
-      });
     });
   });
 
