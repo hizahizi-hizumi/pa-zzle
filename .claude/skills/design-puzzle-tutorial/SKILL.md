@@ -1,11 +1,10 @@
 ---
 name: design-puzzle-tutorial
 description: >
-  This skill should be used when designing, implementing, revising, or reviewing the interactive tutorial
-  of a pa-zzle puzzle, where players learn its rules and operation by solving one small real board.
-  Triggers include "puzzle tutorial", "add a tutorial to a puzzle", "revise the puzzle tutorial",
-  "review the puzzle tutorial", "teach the rules by playing", "パズルのチュートリアル", "チュートリアルを作る",
-  "チュートリアルを見直す", "操作して学べる", "ルールを体験で教える".
+  Designs, implements, revises, or reviews the interactive tutorial of a pa-zzle puzzle, where players learn
+  its rules and operation by solving one small real board.
+  Use when asked to make, change, or review a puzzle's tutorial ("チュートリアルを作って", "add a tutorial to a puzzle").
+  For the how-to-play help, use design-puzzle-how-to-play.
 argument-hint: <game>
 ---
 

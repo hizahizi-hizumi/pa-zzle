@@ -3,9 +3,8 @@ name: smart-pr
 description: >
   手元の差分（未コミットの変更と、作業ブランチの base に無いコミット）を `loop-review` でレビューして直し、コミットと PR の境界を決めて、
   `commit` と `pr` でオープンな PR にし、`enhance-factory` でセッションを振り返る（既定では改善を PR にする）。
-  「PRを作って」「PRにして」「プルリクエストを作って」「コミットしてPRを作って」「未コミット差分をPRにして」「変更をPRにまとめて」
-  「差分をコミット・PR化して」「作業内容をPRにして」「レビューしてPRにして」「変更をGitHubに上げてPRを作成して」
-  「create PR」「open PR」「commit and create PR」「review and open a PR」「turn my changes into a PR」と頼まれたときに使う。
+  手元の変更を PR にしたいと頼まれたとき（「PRにして」「create PR」）に使う。
+  レビューせずに PR だけ作るときは `pr` を使う。
 argument-hint: "baseBranch=main reviews=auto preview=false enhance=auto [本文に載せること]"
 allowed-tools: Read, Glob, Bash(git branch --show-current), Bash(git status --porcelain=v1 -uall), Bash(git ls-files --others --exclude-standard), Bash(git add -N *), Bash(git diff *), Bash(git log --oneline *), Bash(git merge-base *), Bash(git fetch origin *), Bash(git switch -c *), Bash(./scripts/verify.sh), Skill(loop-review), Skill(commit), Skill(pr), Skill(enhance-factory)
 ---

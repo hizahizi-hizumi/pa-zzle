@@ -2,7 +2,7 @@
 name: add-skill
 description: >
   会話の流れから .claude/skills/ にスキルを作り（同じ作業を扱うスキルがあればそれを直し）、skill-reviewer と context-reviewer の指摘を直してから報告する。
-  「スキルを追加して」「新しいスキルを作って」「add a skill」「create a new skill」と頼まれたときに使う。
+  スキルを作るか直すよう頼まれたとき（「スキルを追加して」「add a skill」）に使う。
 ---
 
 # add-skill

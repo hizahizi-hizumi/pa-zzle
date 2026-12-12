@@ -2,7 +2,7 @@
 name: add-rule
 description: >
   会話の流れから .claude/rules/ にルールを作り（同じ対象のルールがあればそれを直し）、rule-reviewer と context-reviewer の指摘を直してから報告する。
-  「ルールを追加して」「新しいルールを作って」「add a rule」「create a new rule」と頼まれたときに使う。
+  ルールを作るか直すよう頼まれたとき（「ルールを追加して」「add a rule」）に使う。
 ---
 
 # add-rule

@@ -1,11 +1,10 @@
 ---
 name: design-game-pictogram-showcase
 description: >
-  This skill should be used when designing, refining, or reviewing the showcase pictogram of the pa-zzle game
-  selection screen: the colored, animated pictogram of the selected puzzle. Triggers include
-  "showcase pictogram", "hero pictogram", "colored pictogram", "animated pictogram", "pictogram animation",
-  "pictogramShowcaseSvg", "pictogram-showcase.svg", "選択中パズルの姿", "色付きピクトグラム",
-  "動くピクトグラム". Not for the monochrome pictogram.svg (use design-game-pictogram).
+  Designs, refines, or reviews the showcase pictogram of the pa-zzle game selection screen: the colored,
+  animated pictogram of the selected puzzle (pictogram-showcase.svg).
+  Use when asked to make or revise it ("動くピクトグラムを作って", "design the showcase pictogram").
+  For the monochrome pictogram.svg, use design-game-pictogram.
 argument-hint: <game-id>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/check_animation.py *), Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/check_self_review.py *), Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py *), Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/resolve_color.py *), Bash(node .claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs *), Bash(node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs *), Bash(node .claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs *), Bash(python3 /tmp/pictogram-showcase-*), Bash(node /tmp/pictogram-showcase-*), Bash(bun run --cwd frontend *)
 ---

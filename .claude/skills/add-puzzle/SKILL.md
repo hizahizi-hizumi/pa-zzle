@@ -3,9 +3,8 @@ name: add-puzzle
 description: >
   pa-zzle への新しいパズルの追加を、人間との認識合わせから、調査・1本の作業ブランチでの実装と品質の作り込み・
   依存の層ごとの PR への切り出しを経て、人間のマージを決定とする最終レビューまで運ぶオーケストレーター。
-  This skill should be used when the user asks to "/add-puzzle", "add a new puzzle", "add a new game to pa-zzle",
-  "continue adding a puzzle", "apply final review feedback for a puzzle",
-  "パズル追加", "新しいパズルを追加", "新しいゲームを作る", "最終レビューの指摘を反映して".
+  新しいパズルを追加するとき、その途中から続けるとき、最終レビューの指摘を反映するときに使う（「新しいパズルを追加して」「add a new puzzle」）。
+  既にあるパズルのプレイ画面を作り変えるときは `brush-up-puzzle` を使う。
 argument-hint: "<パズル名> [最終レビューの指摘]"
 ---
 
