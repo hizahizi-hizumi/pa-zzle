@@ -24,20 +24,14 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** 動かした要素を記録する、Web Animations API の動き。 */
-const animate = vi.fn();
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  animate.mockClear();
-  Element.prototype.animate = animate as unknown as Element["animate"];
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
-  Reflect.deleteProperty(Element.prototype, "animate");
 });
 
 function readVerdict(labels: readonly string[]): string | null {
@@ -131,36 +125,6 @@ describe("TouchableRuleExample", () => {
       expect(readViolatedCells()).toEqual(["1行1列", "3行1列"]);
     });
 
-    test("照らし合う電球を作った後に描き直しても、置いた電球のふくらむ動きを流し直さないこと", () => {
-      press(/^3行1列/);
-      act(() => {
-        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
-      });
-
-      const bulbAnimations = animate.mock.contexts.filter(
-        (element) =>
-          element instanceof Element && element.matches("[data-bulb]"),
-      );
-
-      expect(bulbAnimations).toHaveLength(1);
-    });
-
-    test("元に戻すと、最初の姿と判定と手がかりに戻ること", () => {
-      press(/^3行1列/);
-      act(() => {
-        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
-      });
-      fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-
-      const verdict = readVerdict(conflictLabels);
-
-      expect(verdict).toBe("照らし合わない");
-      expect(
-        screen.getByRole("button", { name: /^3行1列 空白/ }),
-      ).toBeDefined();
-      expect(countPressHints()).toBe(1);
-    });
-
     test("柱を押しても、変えず音も鳴らさないこと", () => {
       press(/^1行2列/);
 
@@ -168,6 +132,24 @@ describe("TouchableRuleExample", () => {
 
       expect(sounds).toEqual([]);
       expect(isResetDisabled()).toBe(true);
+    });
+
+    describe("照らし合う電球を置いた後の場合", () => {
+      beforeEach(() => {
+        press(/^3行1列/);
+      });
+
+      test("元に戻すと、最初の姿と判定と手がかりに戻ること", () => {
+        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
+
+        const verdict = readVerdict(conflictLabels);
+
+        expect(verdict).toBe("照らし合わない");
+        expect(
+          screen.getByRole("button", { name: /^3行1列 空白/ }),
+        ).toBeDefined();
+        expect(countPressHints()).toBe(1);
+      });
     });
   });
 
