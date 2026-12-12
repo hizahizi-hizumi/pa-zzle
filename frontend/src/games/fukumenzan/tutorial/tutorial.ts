@@ -948,7 +948,7 @@ export const fukumenzanTutorial: Tutorial<
     play: {
       headline: "完成です",
       detail:
-        "遊んでいた問題と同じルールです\n数の左はしに0が入らないことなどは遊び方にあります",
+        "遊んでいた問題と同じルールです\n数の左はしに0が入らないことなど\nほかのルールは遊び方にあります",
     },
   },
   start: () =>
