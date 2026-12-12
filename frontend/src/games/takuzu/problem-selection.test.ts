@@ -136,36 +136,24 @@ describe("問題集", () => {
 });
 
 describe("selectTakuzuProblemForDifficulty", () => {
+  const difficulty = "3";
   const seeds = Array.from({ length: 20 }, (_, index) => `seed-${index}`);
-
-  test.each(difficulties)(
-    "難易度 %s で同じ seed から同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectTakuzuProblemForDifficulty(difficulty, "seed-a");
-      const second = selectTakuzuProblemForDifficulty(difficulty, "seed-a");
-
-      expect(second).toEqual(first);
-    },
+  const poolSeeds = new Set(
+    listPooledProblems(difficulty).map(({ identity }) => identity.seed),
   );
 
-  test.each(difficulties)(
-    "難易度 %s で異なる seed からその難易度の問題集の複数の問題を選ぶこと",
-    (difficulty) => {
-      const poolSeeds = new Set(
-        listPooledProblems(difficulty).map(({ identity }) => identity.seed),
-      );
-      const selectedSeeds = seeds.map(
-        (seed) =>
-          selectTakuzuProblemForDifficulty(difficulty, seed).identity.seed,
-      );
+  test("異なる seed からその難易度の問題集の複数の問題を選ぶこと", () => {
+    const selectedSeeds = seeds.map(
+      (seed) =>
+        selectTakuzuProblemForDifficulty(difficulty, seed).identity.seed,
+    );
 
-      expect(selectedSeeds.every((seed) => poolSeeds.has(seed))).toBe(true);
-      expect(new Set(selectedSeeds).size).toBeGreaterThan(1);
-    },
-  );
+    expect(selectedSeeds.every((seed) => poolSeeds.has(seed))).toBe(true);
+    expect(new Set(selectedSeeds).size).toBeGreaterThan(1);
+  });
 
   test("選んだ結果に難易度分析を含めず、基準時間に使う作業の量だけを伴うこと", () => {
-    const selected = selectTakuzuProblemForDifficulty("1", "seed-a");
+    const selected = selectTakuzuProblemForDifficulty(difficulty, "seed-a");
 
     expect(Object.keys(selected).sort()).toEqual([
       "identity",

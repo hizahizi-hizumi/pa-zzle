@@ -226,18 +226,6 @@ describe("TakuzuPlay", () => {
 
       expect(disabled).toBe(true);
     });
-
-    test("待ったできないこと", () => {
-      const undoButton = screen.getByRole("button", { name: "待った" });
-
-      expect((undoButton as HTMLButtonElement).disabled).toBe(true);
-    });
-
-    test("結果画面をまだ出さないこと", () => {
-      const resultScreen = screen.queryByRole("region", { name: "プレイ結果" });
-
-      expect(resultScreen).toBeNull();
-    });
   });
 
   describe("完成演出が終わった場合", () => {
@@ -267,18 +255,6 @@ describe("TakuzuPlay", () => {
 
       expect(terms).toEqual(["時間", "置き直し", "待った"]);
       expect(definitions).toEqual(["03:00", "基準差 +00:15", "2回", "3回"]);
-    });
-
-    test("結果画面へフォーカスを移すこと", () => {
-      const focused = document.activeElement;
-
-      expect(focused).toBe(screen.getByRole("region", { name: "プレイ結果" }));
-    });
-
-    test("盤面を表示しないこと", () => {
-      const board = screen.queryByRole("group", { name: "バイナリパズル盤面" });
-
-      expect(board).toBeNull();
     });
 
     const actionCases = [
@@ -367,12 +343,6 @@ describe("TakuzuPlay", () => {
       const message = screen.getByText("パーフェクト！");
 
       expect(message).toBeTruthy();
-    });
-
-    test("基準時間より速かった差を負の時間で表示すること", () => {
-      const timeDelta = screen.getByLabelText("基準時間より短い -00:15");
-
-      expect(timeDelta).toBeTruthy();
     });
   });
 

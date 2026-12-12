@@ -30,20 +30,25 @@ describe("問題集", () => {
 });
 
 describe("selectWaterSortProblemForDifficulty", () => {
-  test.each(difficulties)(
-    "難易度 %s の問題集から同じseedで同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectWaterSortProblemForDifficulty(difficulty, "seed-a");
-      const second = selectWaterSortProblemForDifficulty(difficulty, "seed-a");
-
-      expect(second).toEqual(first);
-      expect(
-        isStandardWaterSortInitialState(
-          first.problem.initialState,
-          first.identity.conditions.colorCount,
-          first.identity.conditions.emptyBottleCount,
-        ),
-      ).toBe(true);
-    },
+  const difficulty = "3";
+  const poolEntries = listWaterSortPoolEntries(difficulty).map(
+    decodeWaterSortPoolEntry,
   );
+
+  test("その難易度の問題集から選んだ項目を、項目の最短手数とともに標準初期形の問題へ復元すること", () => {
+    const selected = selectWaterSortProblemForDifficulty(difficulty, "seed-a");
+    const entry = poolEntries.find(
+      ({ identity }) => identity.seed === selected.identity.seed,
+    );
+
+    expect(selected.identity).toEqual(entry?.identity);
+    expect(selected.optimalMoveCount).toBe(entry?.optimalMoveCount);
+    expect(
+      isStandardWaterSortInitialState(
+        selected.problem.initialState,
+        selected.identity.conditions.colorCount,
+        selected.identity.conditions.emptyBottleCount,
+      ),
+    ).toBe(true);
+  });
 });

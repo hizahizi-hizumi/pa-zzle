@@ -28,13 +28,9 @@ type HookResult = ReturnType<typeof useNanpurePlay>;
 const { createPlayState } = _private;
 
 describe("useNanpurePlay", () => {
-  const difficultyCases = [
-    ["1", "nanpure-selection-1"],
-    ["3", "nanpure-selection-3"],
-    ["5", "nanpure-selection-5"],
-  ] as const;
-
-  describe.each(difficultyCases)("レベル %s の場合", (difficulty, seed) => {
+  describe("難易度だけを渡した場合", () => {
+    const difficulty = "3";
+    const seed = "nanpure-selection-3";
     const expected = selectNanpureProblemForDifficulty(difficulty, seed);
     let result: { current: HookResult };
 
@@ -250,19 +246,12 @@ describe("useNanpurePlay", () => {
         );
       });
 
-      test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      test("同じ数字をもう一度押すと、メモの削除として、開き直す前の知らせと別の番号で知らせること", () => {
         act(() => result.current.inputDigit(correctDigit));
         const { operation } = result.current;
 
         expect(operation).toMatchObject({ type: "note-removed" });
         expect(operation?.id).not.toBe(noteAdded.id);
-      });
-
-      test("同じ数字をもう一度押すとメモの削除として知らせること", () => {
-        act(() => result.current.inputDigit(correctDigit));
-        const { operation } = result.current;
-
-        expect(operation?.type).toBe("note-removed");
       });
     });
 

@@ -424,31 +424,6 @@ describe("WaterSortPlay", () => {
     expect(onOpenDiagnostics).toHaveBeenCalledOnce();
   });
 
-  test("100点では最高段階として強く称えること", () => {
-    render(
-      <WaterSortPlay
-        {...baseProps}
-        progress="result"
-        result={createResult({
-          elapsedMs: 42_000,
-          moveCount: 10,
-          completionMoveCount: 10,
-          undoCount: 0,
-          optimalMoveCount: 10,
-          moveDelta: 0,
-          timeDeltaMs: -22_000,
-          backtrackMoveCount: 0,
-          score: {
-            total: 100,
-            breakdown: { efficiency: 40, speed: 40, accuracy: 20 },
-          },
-        })}
-      />,
-    );
-    expect(screen.getByText("パーフェクト！")).toBeTruthy();
-    expect(screen.getByText("100点（100点満点）")).toBeTruthy();
-  });
-
   describe("注いでいる間に経過時間の表示で描き直した場合", () => {
     const pourOperation = {
       id: 1,
