@@ -305,7 +305,7 @@ describe("BridgesPlay", () => {
     }
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     });
 
     afterEach(() => {

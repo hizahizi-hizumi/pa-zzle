@@ -531,7 +531,7 @@ describe("WaterSortPlay", () => {
       let rerender: ReturnType<typeof render>["rerender"];
 
       beforeEach(() => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         animations = installStagedAnimations();
         ({ rerender } = render(
           <WaterSortPlay
@@ -595,7 +595,7 @@ describe("WaterSortPlay", () => {
 
     describe("動きを減らす設定の場合", () => {
       beforeEach(() => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         vi.stubGlobal(
           "matchMedia",
           vi.fn(() => ({ matches: true }) as MediaQueryList),

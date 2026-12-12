@@ -28,7 +28,7 @@ describe("playClearTrace", () => {
   const onFinished = vi.fn();
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onFinished.mockClear();
     animatedElements = [];
     cancelTrace = vi.fn();
