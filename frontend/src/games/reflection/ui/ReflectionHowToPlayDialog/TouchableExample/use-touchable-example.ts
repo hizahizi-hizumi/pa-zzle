@@ -30,15 +30,17 @@ type ReflectionTouchableExample = {
 /**
  * 触れる例の状態。本番の盤面と同じく、押すとピースを選び・置き・動かし、外周の数字を押すと光路を出す。
  * 置いた音と完成の音・演出は、本番と同じ知らせと進み具合で、本番の効果音のフックから鳴らす。
- * `example` は最初の描画のときだけ読み、変わっても例を作り直さない。
- * 押すたびに、始まりの姿から変わったかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
+ * `example` と `initialBoard` は最初の描画のときだけ読み、変わっても例を作り直さない。
+ * 押すたびに、最初の姿から変わったかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
  */
 export function useTouchableExample(
   example: ReflectionHowToPlayExample,
+  initialBoard?: ReflectionExampleBoard,
 ): ReflectionTouchableExample {
-  const [board, setBoard] = useState(() =>
-    createReflectionExampleBoard(example),
+  const [initial] = useState(
+    () => initialBoard ?? createReflectionExampleBoard(example),
   );
+  const [board, setBoard] = useState(initial);
   const [clearAnimationDone, setClearAnimationDone] = useState(false);
   const [operation, setOperation] = useState<ReflectionOperation | null>(null);
   const operationIdRef = useRef(0);
@@ -71,7 +73,7 @@ export function useTouchableExample(
       ),
     );
     setBoard(next);
-    reportChange(hasReflectionExampleChanged(next, example));
+    reportChange(hasReflectionExampleChanged(next, initial));
   }
 
   function cancelSelection(): void {
