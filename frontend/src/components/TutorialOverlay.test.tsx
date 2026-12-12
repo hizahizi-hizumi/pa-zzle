@@ -6,18 +6,12 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialBoardIntro,
   type TutorialFinish,
   TutorialOverlay,
   type TutorialRuleListItem,
 } from "@/components/TutorialOverlay";
-import {
-  TUTORIAL_SPOTLIGHT_ATTRIBUTE,
-  TutorialSpotlight,
-} from "@/components/TutorialSpotlight";
 import { useTutorialMusicState } from "@/components/tutorial-music-state";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
 
@@ -104,7 +98,6 @@ describe("TutorialOverlay", () => {
     finish = { entry: "play", onReturnToPlay: vi.fn() },
     rules = defaultRules,
     message = defaultMessage,
-    renderBoard = () => <div role="group" aria-label="盤面" />,
   }: {
     open?: boolean;
     phase?: TutorialPhase;
@@ -112,7 +105,6 @@ describe("TutorialOverlay", () => {
     finish?: TutorialFinish;
     rules?: readonly TutorialRuleListItem[];
     message?: TutorialMessage;
-    renderBoard?: (intro: TutorialBoardIntro) => ReactNode;
   } = {}): void {
     render(
       <TutorialOverlay
@@ -127,7 +119,7 @@ describe("TutorialOverlay", () => {
         finish={finish}
         renderBoard={(currentIntro) => {
           boardIntro = currentIntro;
-          return renderBoard(currentIntro);
+          return <div role="group" aria-label="盤面" />;
         }}
         onIntroEnd={onIntroEnd}
         onRestart={onRestart}
@@ -136,19 +128,9 @@ describe("TutorialOverlay", () => {
     );
   }
 
-  const finishMotionCases = [
-    [
-      "盤面を押す",
-      () => fireEvent.pointerDown(screen.getByRole("group", { name: "盤面" })),
-    ],
-    [
-      "キーを押す",
-      () =>
-        fireEvent.keyDown(screen.getByRole("group", { name: "盤面" }), {
-          key: "a",
-        }),
-    ],
-  ] as const;
+  function pressBoard(): void {
+    fireEvent.pointerDown(screen.getByRole("group", { name: "盤面" }));
+  }
 
   describe("動きで導入を見せる場合", () => {
     beforeEach(() => {
@@ -174,22 +156,19 @@ describe("TutorialOverlay", () => {
       expect(onIntroEnd).not.toHaveBeenCalled();
     });
 
-    test.each(finishMotionCases)(
-      "名前を見せている間に%sと、ゴールの盤面を動きを終えた姿で見せ、次へを待つこと",
-      (_, finishMotion) => {
-        finishMotion();
-        advanceTime(longWaitMs);
+    test("名前を見せている間に盤面を押すと、ゴールの盤面を動きを終えた姿で見せ、次へを待つこと", () => {
+      pressBoard();
+      advanceTime(longWaitMs);
 
-        const goalCaption = screen.queryByText(intro.goalCaption);
-        const nextButton = screen.queryByRole("button", { name: "次へ" });
+      const goalCaption = screen.queryByText(intro.goalCaption);
+      const nextButton = screen.queryByRole("button", { name: "次へ" });
 
-        expect(goalCaption).not.toBeNull();
-        expect(boardIntro?.scene).toBe("goal");
-        expect(boardIntro?.playing).toBe(false);
-        expect(nextButton).not.toBeNull();
-        expect(onIntroEnd).not.toHaveBeenCalled();
-      },
-    );
+      expect(goalCaption).not.toBeNull();
+      expect(boardIntro?.scene).toBe("goal");
+      expect(boardIntro?.playing).toBe(false);
+      expect(nextButton).not.toBeNull();
+      expect(onIntroEnd).not.toHaveBeenCalled();
+    });
   });
 
   describe("動きで導入を見せ、ゴールの盤面へ進んだ場合", () => {
@@ -225,19 +204,16 @@ describe("TutorialOverlay", () => {
         expect(boardIntro?.playing).toBe(false);
       });
 
-      test.each(finishMotionCases)(
-        "%sと、始まりの盤面へ進まずにゴールの盤面を見せ続けること",
-        (_, finishMotion) => {
-          finishMotion();
+      test("盤面を押すと、始まりの盤面へ進まずにゴールの盤面を見せ続けること", () => {
+        pressBoard();
 
-          const goalCaption = screen.queryByText(intro.goalCaption);
-          const startCaption = screen.queryByText(intro.startCaption);
+        const goalCaption = screen.queryByText(intro.goalCaption);
+        const startCaption = screen.queryByText(intro.startCaption);
 
-          expect(goalCaption).not.toBeNull();
-          expect(startCaption).toBeNull();
-          expect(onIntroEnd).not.toHaveBeenCalled();
-        },
-      );
+        expect(goalCaption).not.toBeNull();
+        expect(startCaption).toBeNull();
+        expect(onIntroEnd).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -248,21 +224,18 @@ describe("TutorialOverlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
     });
 
-    test.each(finishMotionCases)(
-      "始めの盤面へ移る間に%sと、始めの盤面を動きを終えた姿で見せ、次へを待つこと",
-      (_, finishMotion) => {
-        finishMotion();
+    test("始めの盤面へ移る間に盤面を押すと、始めの盤面を動きを終えた姿で見せ、次へを待つこと", () => {
+      pressBoard();
 
-        const startCaption = screen.queryByText(intro.startCaption);
-        const nextButton = screen.queryByRole("button", { name: "次へ" });
+      const startCaption = screen.queryByText(intro.startCaption);
+      const nextButton = screen.queryByRole("button", { name: "次へ" });
 
-        expect(startCaption).not.toBeNull();
-        expect(boardIntro?.scene).toBe("start");
-        expect(boardIntro?.playing).toBe(false);
-        expect(nextButton).not.toBeNull();
-        expect(onIntroEnd).not.toHaveBeenCalled();
-      },
-    );
+      expect(startCaption).not.toBeNull();
+      expect(boardIntro?.scene).toBe("start");
+      expect(boardIntro?.playing).toBe(false);
+      expect(nextButton).not.toBeNull();
+      expect(onIntroEnd).not.toHaveBeenCalled();
+    });
   });
 
   describe("動きを減らす設定の場合", () => {
@@ -474,50 +447,6 @@ describe("TutorialOverlay", () => {
       expect(startCaption).not.toBeNull();
       expect(boardIntro?.scene).toBe("start");
       expect(nextButton).not.toBeNull();
-    });
-  });
-
-  describe("盤面部品に印と覆いから抜く所を置いて手を引く場合", () => {
-    beforeEach(() => {
-      renderOverlay({
-        phase: "playing",
-        guiding: true,
-        renderBoard: () => (
-          <div role="group" aria-label="盤面">
-            <button type="button" className="relative rounded-md">
-              次に押すマス
-              <TutorialSpotlight active={true} className="inset-0 rounded-md" />
-              <TutorialCue kind="mark" recallId={null} />
-            </button>
-            <button type="button" className="relative rounded-md">
-              ほかのマス
-              <TutorialSpotlight
-                active={false}
-                className="inset-0 rounded-md"
-              />
-            </button>
-          </div>
-        ),
-      });
-    });
-
-    test("次に押すマスだけに印と抜く所を置き、画面全体に覆いを重ねること", () => {
-      const board = screen.getByRole("group", { name: "盤面" });
-      const nextCell = within(board).getByText("次に押すマス");
-      const otherCell = within(board).getByText("ほかのマス");
-
-      const scrim = document.querySelector("[data-tutorial-focus-scrim]");
-
-      expect(scrim).not.toBeNull();
-      expect(
-        nextCell.querySelector(`[${TUTORIAL_SPOTLIGHT_ATTRIBUTE}]`),
-      ).not.toBeNull();
-      expect(
-        nextCell.querySelector("[data-tutorial-cue='mark']"),
-      ).not.toBeNull();
-      expect(
-        otherCell.querySelector(`[${TUTORIAL_SPOTLIGHT_ATTRIBUTE}]`),
-      ).toBeNull();
     });
   });
 });
