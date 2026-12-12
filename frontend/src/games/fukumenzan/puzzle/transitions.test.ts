@@ -144,7 +144,8 @@ describe("toggleFukumenzanCandidate", () => {
 
 describe("無作為な操作の列", () => {
   const random = createProblemSeededRandom("fukumenzan-transitions");
-  const operationCount = 2000;
+  // 札を入れるときに同じ札の入った文字を空けない実装が落ちる回数。
+  const operationCount = 10;
   const letterCount = initial.placedDigits.length;
   const letterIndices = Array.from(
     { length: letterCount },

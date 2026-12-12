@@ -2,7 +2,6 @@ import {
   assessMagicSquareDifficulty,
   classifyMagicSquareReading,
   classifyMagicSquareReadingOnBoard,
-  findMagicSquareDisagreeingReading,
   hasMagicSquareDeepPlace,
   isInMagicSquareLevelBand,
   isMagicSquareFirstPlaceDeep,
@@ -51,10 +50,6 @@ function toLevelNumber(level: string | null): number | null {
 
 function toLevelMark(level: string | null): string {
   return level ?? "-";
-}
-
-function findFeatureValue(entry: ReferenceCase, key: string): number {
-  return entry.features[reference.featureKeys.indexOf(key)]!;
 }
 
 const baseFeatures: MagicSquareReadingFeatures = {
@@ -171,25 +166,59 @@ describe("classifyMagicSquareReading", () => {
 });
 
 describe("hasMagicSquareDeepPlace", () => {
-  test.each(analyzedCases)(
-    "%s に深い所があるかが調査コードと同じこと",
-    (_, entry, analysis) => {
-      const deep = hasMagicSquareDeepPlace(analysis.features.reading);
+  const cases = [
+    [
+      "段2の所が2巡までで段3の所が無い読みを深くないとすること",
+      { tier2SweepsMax: 2 },
+      false,
+    ],
+    ["段2で3巡の所がある読みを深いとすること", { tier2SweepsMax: 3 }, true],
+    [
+      "段3の所がある読みを深いとすること",
+      { tierMax: 3, tier3PlaceCount: 1, tier3SweepsMax: 1 },
+      true,
+    ],
+  ] as const;
 
-      expect(Number(deep)).toBe(findFeatureValue(entry, "is_vdeep"));
-    },
-  );
+  test.each(cases)("%s", (_, overrides, expected) => {
+    const deep = hasMagicSquareDeepPlace({ ...baseFeatures, ...overrides });
+
+    expect(deep).toBe(expected);
+  });
 });
 
 describe("isMagicSquareFirstPlaceDeep", () => {
-  test.each(analyzedCases)(
-    "%s の最初の所が深いかが調査コードと同じこと",
-    (_, entry, analysis) => {
-      const firstDeep = isMagicSquareFirstPlaceDeep(analysis.features.reading);
+  const cases = [
+    [
+      "最初の所が段1なら巡が多くても深くないとすること",
+      { firstTier: 1, firstSweeps: 3 },
+      false,
+    ],
+    [
+      "最初の所が段2で2巡なら深くないとすること",
+      { firstTier: 2, firstSweeps: 2 },
+      false,
+    ],
+    [
+      "最初の所が段2で3巡なら深いとすること",
+      { firstTier: 2, firstSweeps: 3 },
+      true,
+    ],
+    [
+      "最初の所が段3なら1巡でも深いとすること",
+      { firstTier: 3, firstSweeps: 1 },
+      true,
+    ],
+  ] as const;
 
-      expect(Number(firstDeep)).toBe(findFeatureValue(entry, "first_vdeep"));
-    },
-  );
+  test.each(cases)("%s", (_, overrides, expected) => {
+    const firstDeep = isMagicSquareFirstPlaceDeep({
+      ...baseFeatures,
+      ...overrides,
+    });
+
+    expect(firstDeep).toBe(expected);
+  });
 });
 
 describe("classifyMagicSquareReadingOnBoard", () => {
@@ -261,53 +290,49 @@ describe("classifyMagicSquareReadingOnBoard", () => {
   );
 });
 
-describe("findMagicSquareDisagreeingReading", () => {
-  // 部品の全部で一致し、組み合わせの途中で違うレベルになる候補のうち、確かめる組み合わせが少ないもの。
+describe("assessMagicSquareDifficulty", () => {
+  // 部品の組み合わせを全部確かめる前に決まる候補と、組み合わせの途中で違うレベルになる候補のうち確かめる組み合わせが
+  // 少ないものと、組み合わせの全部で一致する候補のうち読むのが軽いもの。
+  // ほかの範囲内の候補は scripts/analyze-magic-square-difficulty.ts の reference で確かめる。
   const MAXIMUM_CHECKED_COMBINATIONS = 500;
-  const disagreeingCases = analyzedCases
+  const lightClassifiedIds = new Set(["ms4-T1-k0-1", "ms5-T2-k1-13"]);
+  const assessedCases = analyzedCases
     .filter(
       ([, entry]) =>
-        entry.combinations !== null &&
-        entry.combinations.firstDisagreeing !== null &&
-        entry.combinations.checked <= MAXIMUM_CHECKED_COMBINATIONS,
+        entry.combinations === null ||
+        (entry.combinations.firstDisagreeing !== null &&
+          entry.combinations.checked <= MAXIMUM_CHECKED_COMBINATIONS) ||
+        lightClassifiedIds.has(entry.id),
     )
-    .map(([id, entry, analysis]) => {
-      const { level } = classifyMagicSquareReadingOnBoard(
-        analysis.features.reading,
-        () => analysis.features.virtualReading,
-        { sweepLimit: MAGIC_SQUARE_SWEEP_LIMIT, boardSize: null },
-      );
-      if (level === null) {
-        throw new Error(`Unexpected unleveled problem: ${id}`);
-      }
-      return [id, entry, analysis, level] as const;
-    });
+    .map(
+      ([id, entry, analysis]) =>
+        [
+          id,
+          analysis,
+          {
+            level: entry.level,
+            reason: entry.reason,
+            readingId: findReferenceDisagreeingReading(entry),
+          },
+        ] as const,
+    );
 
-  test.each(disagreeingCases)(
-    "%s で基準と違うレベルになる最初の組み合わせが調査コードと同じこと",
-    (_, entry, analysis, level) => {
-      const readingId = findMagicSquareDisagreeingReading(analysis, level);
-
-      expect(readingId).toBe(entry.combinations?.firstDisagreeing);
-    },
-  );
-});
-
-describe("assessMagicSquareDifficulty", () => {
-  // 部品の組み合わせを全部確かめる前に決まる候補と、組み合わせの全部で一致する候補のうち読むのが軽いもの。
-  // ほかの範囲内の候補は scripts/analyze-magic-square-difficulty.ts の reference で確かめる。
-  const lightClassifiedIds = new Set(["ms4-T1-k0-1", "ms5-T2-k1-13"]);
-  const assessedCases = analyzedCases.filter(
-    ([, entry]) =>
-      entry.combinations === null ||
-      (entry.combinations.firstDisagreeing !== null &&
-        entry.combinations.checked <= 500) ||
-      lightClassifiedIds.has(entry.id),
-  );
+  function findReferenceDisagreeingReading(entry: ReferenceCase) {
+    if (entry.reason !== "reading-dependent") {
+      return null;
+    }
+    // 部品の読みで基準と違えば、調査コードは組み合わせを読まないので、部品のレベルの並びから最初に違う部品を取る。
+    const partIndex = [...entry.partLevels].findIndex(
+      (level) => level !== String(entry.singleLevel),
+    );
+    return (
+      entry.combinations?.firstDisagreeing ?? reference.parts[partIndex] ?? null
+    );
+  }
 
   test.each(assessedCases)(
-    "%s のレベルと範囲外の理由が調査コードと同じこと",
-    (_, entry, analysis) => {
+    "%s のレベルと範囲外の理由と違うレベルになる最初の読み方が調査コードと同じこと",
+    (_, analysis, expected) => {
       const assessment = assessMagicSquareDifficulty(analysis);
 
       expect({
@@ -316,7 +341,12 @@ describe("assessMagicSquareDifficulty", () => {
             ? Number(assessment.difficulty)
             : null,
         reason: assessment.status === "out-of-range" ? assessment.reason : null,
-      }).toEqual({ level: entry.level, reason: entry.reason });
+        readingId:
+          assessment.status === "out-of-range" &&
+          assessment.reason === "reading-dependent"
+            ? assessment.readingId
+            : null,
+      }).toEqual(expected);
     },
   );
 

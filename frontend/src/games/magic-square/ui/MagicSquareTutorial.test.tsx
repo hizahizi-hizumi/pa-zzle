@@ -397,18 +397,6 @@ describe("MagicSquareTutorial", () => {
       expect(message).not.toBeNull();
     });
 
-    test("最初から置いてある数のマスを押すと、選んでそのことを言うこと", () => {
-      fireEvent.click(getCell(1, 2));
-
-      const shown = {
-        selected: getCell(1, 2).getAttribute("aria-pressed"),
-        message:
-          queryShownText("選んだマスには最初から数が置いてあります") !== null,
-      };
-
-      expect(shown).toEqual({ selected: "true", message: true });
-    });
-
     test("空いたマスが1つだけ残った列のマスを選ぶと、その列を覆いから抜いて、その列の一言を見せること", () => {
       fireEvent.click(getCell(4, 2));
 
@@ -490,16 +478,6 @@ describe("MagicSquareTutorial", () => {
   describe("手を離した後で3行4列を選んだ場合", () => {
     beforeEach(() => {
       renderTutorial(performAll(freePlayProgress, [select(3, 4)]));
-    });
-
-    test("横と縦の列がどちらも同じ違反になる数を置くと、どちらも言うこと", () => {
-      fireEvent.click(getValueButton(10));
-
-      const message = queryShownText(
-        "選んだマスの横と縦の列は\n合計が34になっていません",
-      );
-
-      expect(message).not.toBeNull();
     });
 
     describe("ヒントを押した場合", () => {

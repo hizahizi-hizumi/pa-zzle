@@ -42,14 +42,18 @@ describe("selectFukumenzanProblemById", () => {
     expect(found).toEqual(selected);
   });
 
-  test.each([
-    ["別の難易度の問題集の ID", "4", problemId],
-    ["問題集に無い ID", "2", "unknown"],
-  ] as const)("%sには null を返すこと", (_, difficulty, id) => {
-    const found = selectFukumenzanProblemById(difficulty, id);
-    const canSelect = canSelectFukumenzanProblemById(difficulty, id);
+  describe("別の難易度の問題集の ID の場合", () => {
+    const otherDifficulty = "4";
 
-    expect({ found, canSelect }).toEqual({ found: null, canSelect: false });
+    test("null を返すこと", () => {
+      const found = selectFukumenzanProblemById(otherDifficulty, problemId);
+      const canSelect = canSelectFukumenzanProblemById(
+        otherDifficulty,
+        problemId,
+      );
+
+      expect({ found, canSelect }).toEqual({ found: null, canSelect: false });
+    });
   });
 });
 

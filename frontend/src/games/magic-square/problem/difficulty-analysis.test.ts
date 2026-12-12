@@ -30,7 +30,7 @@ const readingFeatureKeys = {
   combos_max: "combinationCountMax",
 } as const satisfies Record<string, keyof MagicSquareReadingFeatures>;
 
-/** 版 8 の深い所（`first_vdeep`・`is_vdeep`）は分類の方針なので、difficulty.test.ts で比べる。 */
+// 版 8 の深い所（`first_vdeep`・`is_vdeep`）は分類の方針なのでここでは比べず、difficulty.test.ts のレベルの一致で確かめる。
 const featureKeysOutsideAnalysis = new Set(["first_vdeep", "is_vdeep"]);
 
 /** 答えが1つの問題を解析する。調査の候補はどれも答えが1つ。 */
@@ -151,24 +151,28 @@ describe("analyzeMagicSquareDifficulty", () => {
 });
 
 describe("isMagicSquareTier1Minimal", () => {
-  // 段1まで読むモデルで空けられるだけ空け、戻さずに作った候補。
-  const reducedByTier1 = reference.cases
-    .filter(({ maxTier, addBack }) => maxTier === 1 && addBack === 0)
-    .map((entry) => [entry.id, entry] as const);
-  // 段1で極小にしてから1マスを戻した候補。
-  const addedBack = reference.cases
-    .filter(({ maxTier, addBack }) => maxTier === 1 && addBack > 0)
-    .map((entry) => [entry.id, entry] as const);
+  // 段1まで読むモデルで空けられるだけ空け、戻さずに作った候補と、段1で極小にしてから1マスを戻した候補の代表。
+  // 調査コードの極小との一致は、analyzeMagicSquareDifficulty の 4×4 の候補で確かめる。
+  const cases = [
+    [
+      "段1で空けられるだけ空けた盤面を極小とすること",
+      reference.cases.find(
+        ({ maxTier, addBack }) => maxTier === 1 && addBack === 0,
+      )!,
+      true,
+    ],
+    [
+      "段1で極小にしてから1マスを戻した盤面を極小としないこと",
+      reference.cases.find(
+        ({ maxTier, addBack }) => maxTier === 1 && addBack > 0,
+      )!,
+      false,
+    ],
+  ] as const;
 
-  test.each(reducedByTier1)("%s を極小とすること", (_, entry) => {
+  test.each(cases)("%s", (_, entry, expected) => {
     const result = isMagicSquareTier1Minimal(entry.size, entry.givens);
 
-    expect(result).toBe(true);
-  });
-
-  test.each(addedBack)("%s を極小としないこと", (_, entry) => {
-    const result = isMagicSquareTier1Minimal(entry.size, entry.givens);
-
-    expect(result).toBe(false);
+    expect(result).toBe(expected);
   });
 });

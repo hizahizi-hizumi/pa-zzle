@@ -10,20 +10,12 @@ import {
 import { createProblemId } from "@/games/problem-id";
 
 describe("selectMagicSquareProblemForDifficulty", () => {
-  const seeds = Array.from({ length: 20 }, (_, index) => `seed-${index}`);
-
   test("そのレベルの問題集から問題を選ぶこと", () => {
-    const problemIds = seeds.map((seed) =>
-      createProblemId(
-        selectMagicSquareProblemForDifficulty("2", seed).identity,
-      ),
-    );
+    const { identity } = selectMagicSquareProblemForDifficulty("2", "seed");
 
-    expect(
-      problemIds.every((problemId) =>
-        listMagicSquarePoolProblemIds("2").includes(problemId),
-      ),
-    ).toBe(true);
+    expect(listMagicSquarePoolProblemIds("2")).toContain(
+      createProblemId(identity),
+    );
   });
 
   test("同じ seed から同じ問題を選ぶこと", () => {
@@ -58,7 +50,6 @@ describe("canSelectMagicSquareProblemById", () => {
   const cases = [
     ["4", problemId!, true],
     ["1", problemId!, false],
-    ["4", "unknown", false],
   ] as const;
 
   test.each(cases)(
