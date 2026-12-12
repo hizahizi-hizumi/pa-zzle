@@ -6,6 +6,7 @@ import {
 import { RecordedNurikabeResult } from "@/app/game-integration/nurikabe/RecordedNurikabeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/nurikabe/assets/pictogram.svg?raw";
+import pictogramShowcaseSvg from "@/games/nurikabe/assets/pictogram-showcase.svg?raw";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import {
   isNurikabePlayRecord,
@@ -28,6 +29,7 @@ export const nurikabeCatalogEntry = {
   id: nurikabePlayRecordDefinition.gameId,
   name: NURIKABE_DISPLAY_NAME,
   pictogramSvg,
+  pictogramShowcaseSvg,
   homePath: "/puzzles/nurikabe",
   playPath: "/puzzles/nurikabe/play/:problemId",
   playRecordDisplay: nurikabePlayRecordDisplay,
