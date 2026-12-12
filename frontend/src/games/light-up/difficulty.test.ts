@@ -113,6 +113,19 @@ describe("assessLightUpDifficulty", () => {
       "1",
     ],
     [
+      "先読みの無い 7×7 で、終盤に4手先がある",
+      {
+        size: 7,
+        unnumberedBlackShare: 0.4,
+        lookaheadStallCount: 0,
+        clueLookaheadStallCount: 0,
+        chainStallCount: 0,
+        deepestChainDepth: 3,
+        entryRatio: 0.3,
+      },
+      "unlisted-combination",
+    ],
+    [
       "先読みの無い 7×7 で、入口が 0.2 より狭い",
       {
         size: 7,
