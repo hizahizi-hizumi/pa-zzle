@@ -37,6 +37,8 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 - `scripts/measure-sounds.py`: 効果音の長さ・400ms 窓の最大ラウドネス・最大サンプル値を表にする
   - 5.3 で使う
   - ffmpeg が要る
+- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md`: チュートリアルと遊び方の文の決まりと、PO が決めた言い回し（【PO】）の引き継ぎ方
+  - 5.4 で、チュートリアルと遊び方の文を直す前に読む
 
 ## 大原則
 
@@ -178,6 +180,8 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 4. 部品の呼び方と操作の言葉を、世界の呼び方にそろえる
    - 対象: チュートリアル・遊び方・図鑑の特徴・読み上げの文言、該当パズルの仕様、コードのコメントとテスト名
    - 一括の置換はせず、1か所ずつ文として読んで直す
+   - チュートリアルと遊び方の文は、`${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` を読んでから直す
+     - その「【PO】の付け方と引き継ぎ」に従って【PO】の付いた文を引き、その文は世界の呼び方に替える語のほかは変えない
    - 3 でゲーム名を変えると決まったら、`frontend/src/games/<game>/display-name.ts`、該当パズルの仕様の表題・ファイル名、その仕様へのリンクを直す
 5. 1 と同じ端末・盤面で撮り、同じ測り方で部品の大きさを測って P4〜P6 を確かめる
    - チュートリアル・遊び方・結果画面も撮り、新しい盤面の上で働くことを確かめる
