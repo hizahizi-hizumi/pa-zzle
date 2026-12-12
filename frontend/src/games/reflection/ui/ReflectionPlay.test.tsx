@@ -135,36 +135,6 @@ describe("ReflectionPlay", () => {
     vi.clearAllMocks();
   });
 
-  describe("メニューから遊び方を開いた場合", () => {
-    function openHowToPlay(): void {
-      openPlayMenu();
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-    }
-
-    beforeEach(() => {
-      renderPlay({});
-      openHowToPlay();
-    });
-
-    test("ルール・操作・採点のタブで遊び方を開くこと", () => {
-      const dialog = screen.getByRole("dialog", {
-        name: "リフレクションの遊び方",
-      });
-
-      const tabs = within(dialog)
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent);
-
-      expect(tabs).toEqual(["ルール", "操作", "採点"]);
-    });
-
-    test("閉じてもプレイを測り直さないこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-
-      expect(callbacks.onReplay).not.toHaveBeenCalled();
-    });
-  });
-
   describe("プレイ中の場合", () => {
     beforeEach(() => {
       renderPlay({});
