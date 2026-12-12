@@ -47,6 +47,50 @@ describe("gallerySceneColors", () => {
   );
 });
 
+/** `rgb(r g b / a)` の色を `#rrggbb` の地に重ねた色。 */
+function compositeOver(overlay: string, background: string): string {
+  const [red, green, blue, alpha] = (overlay.match(/[\d.]+/g) ?? []).map(
+    Number,
+  );
+  const channels = [red, green, blue].map((channel, index) => {
+    const base = Number.parseInt(
+      background.slice(1 + index * 2, 3 + index * 2),
+      16,
+    );
+    return Math.round(
+      (alpha ?? 0) * (channel ?? 0) + (1 - (alpha ?? 0)) * base,
+    );
+  });
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function getHexContrastRatio(foreground: string, background: string): number {
+  const [lighter, darker] = [
+    getRelativeLuminance(foreground),
+    getRelativeLuminance(background),
+  ].sort((left, right) => right - left);
+  return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
+}
+
+describe("押した層の色", () => {
+  const cases = [
+    ["照らされていない床", "press", "dark-floor"],
+    ["照らされた床", "press-lit", "lit-floor"],
+  ] as const;
+
+  test.each(cases)(
+    "%s に %s を重ねると、輝度比 1.3 以上で見分けられること",
+    (_, press, floor) => {
+      const floorColor = gallerySceneColors[floor];
+      const pressed = compositeOver(gallerySceneColors[press], floorColor);
+
+      const ratio = getHexContrastRatio(pressed, floorColor);
+
+      expect(ratio).toBeGreaterThanOrEqual(1.3);
+    },
+  );
+});
+
 describe("gallerySceneColorStyle", () => {
   test("表のすべての色を、--gallery- で始まる CSS 変数として持たせること", () => {
     const names = Object.keys(gallerySceneColorStyle);

@@ -9,9 +9,17 @@ import type { CSSProperties } from "react";
  * - `pillar` / `pillar-ink`: 光をさえぎる柱と、その数字
  * - `bulb` / `bulb-glow`: 電球と、そのまわりの光
  * - `mark-dark` / `mark-lit`: 電球を置かないと決めた印。暗い床と照らされた床のどちらでも見える濃さにする
- * - `press`: 押した・重ねた・フォーカスしたマスの、床に重ねる色
+ * - `press` / `press-lit`: 押した・重ねた・フォーカスしたマスの、床に重ねる色。暗い床には明るくする向き、照らされた床には暗くする向きに重ね、どちらでも同じくらい見分けられるようにする
  * - `violation`: 照らし合う電球と、多すぎる数字の赤
  */
+/** 電球の光の色の成分。光の強さ（不透明度）を変えて使うので、成分だけを1か所に置く。 */
+const bulbGlowChannels = "255 214 102";
+
+/** 電球の光の色を、強さ（不透明度 0〜1）を決めて返す。完成演出のように光の強さを動かすときに使う。 */
+export function getGalleryBulbGlow(alpha: number): string {
+  return `rgb(${bulbGlowChannels} / ${alpha})`;
+}
+
 export const gallerySceneColors = {
   wall: "#e7e1d6",
   frame: "#2a2622",
@@ -20,10 +28,11 @@ export const gallerySceneColors = {
   pillar: "#1b1815",
   "pillar-ink": "#f3eee4",
   bulb: "#ffbf2e",
-  "bulb-glow": "rgb(255 214 102 / 0.55)",
+  "bulb-glow": getGalleryBulbGlow(0.55),
   "mark-dark": "#c3c9d2",
   "mark-lit": "#8c7442",
   press: "rgb(255 255 255 / 0.16)",
+  "press-lit": "rgb(42 38 34 / 0.16)",
   violation: "#e5383b",
 } as const;
 
