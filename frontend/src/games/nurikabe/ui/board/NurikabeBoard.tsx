@@ -23,12 +23,16 @@ import {
   findCellAt,
   listEnteredCells,
 } from "@/games/nurikabe/ui/board/pointer-cells";
+import { nurikabeSceneColorClassName } from "@/games/nurikabe/ui/nurikabe-scene-colors";
+import { cn } from "@/lib/utils";
 
 type NurikabeBoardProps = {
   width: number;
   height: number;
   cells: readonly NurikabeCellView[];
   operation: NurikabeOperation | null;
+  /** 解き終えた盤面か。海を、水が満ちた色で描く。 */
+  solved: boolean;
   interactionDisabled: boolean;
   onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
   onExtendStroke: (cellIndex: number) => void;
@@ -69,6 +73,7 @@ export function NurikabeBoard({
   height,
   cells,
   operation,
+  solved,
   interactionDisabled,
   onStartStroke,
   onExtendStroke,
@@ -78,11 +83,14 @@ export function NurikabeBoard({
   const strokeRef = useRef<PointerStroke | null>(null);
   const [focusableCell, setFocusableCell] = useState(0);
   const size = { width, height };
-  const clearWaveSteps = listSeaWaveSteps(
-    width,
-    height,
-    cells.map(({ cell }) => cell),
-  );
+  const clearWaveSteps = solved
+    ? listSeaWaveSteps(
+        width,
+        height,
+        cells.map(({ cell }) => cell),
+        operation?.type === "painted" ? operation.cellIndex : null,
+      )
+    : [];
 
   useLayoutEffect(() => {
     if (operation?.type === "rejected") {
@@ -179,12 +187,17 @@ export function NurikabeBoard({
   }
 
   return (
-    <div className="size-full [container-type:inline-size]">
+    <div
+      className={cn(
+        "size-full [container-type:inline-size]",
+        nurikabeSceneColorClassName,
+      )}
+    >
       <div
         ref={boardRef}
         role="group"
         aria-label={`${NURIKABE_DISPLAY_NAME}盤面 ${height}行${width}列`}
-        className="grid size-full touch-none select-none border-border border-t border-l bg-card [-webkit-touch-callout:none]"
+        className="grid size-full touch-none select-none gap-px bg-(--nurikabe-rule) shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [-webkit-touch-callout:none]"
         style={{
           gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
@@ -206,6 +219,7 @@ export function NurikabeBoard({
               width={width}
               cellIndex={cellIndex}
               view={view}
+              solved={solved}
               clearWaveStep={clearWaveSteps[cellIndex] ?? null}
               disabled={interactionDisabled}
               isTabStop={cellIndex === focusableCell}
