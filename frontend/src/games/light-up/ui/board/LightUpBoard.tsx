@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
@@ -38,8 +38,10 @@ type LightUpBoardProps = {
   /** 置いた電球の光を伸ばすのに使う。プレイ画面と、遊び方の触れる例とゴールの盤面で渡し、押せない図では渡さない。 */
   operation?: LightUpOperation | null;
   interactionDisabled: boolean;
-  /** マスの上に重ねる物（遊び方の例の、押す所の手がかりや押した所の枠）。マスの番号ごとに渡す。 */
+  /** マスの上に重ねる物（遊び方の例の手がかりや押した所の枠、チュートリアルの印・合図・覆いから抜く所）。マスの番号ごとに渡す。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
+  /** チュートリアルで覆いから抜く所を重ねている間 `true`。盤面を覆う範囲にする。 */
+  spotlightArea?: boolean;
   onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
 };
@@ -73,6 +75,7 @@ export function LightUpBoard({
   operation = null,
   interactionDisabled,
   cellOverlays,
+  spotlightArea = false,
   onCycleCell,
   onPlaceCell,
 }: LightUpBoardProps) {
@@ -81,12 +84,18 @@ export function LightUpBoard({
   const { getTapHandlers } = useTouchTap();
   const clearSteps = listLightUpClearSteps(size, cells);
   const litBeforeRef = useRef(cells.map(({ lit }) => lit));
+  // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
+  const animatedOperationIdRef = useRef(operation?.id ?? null);
 
   // 照らされた床は待たずに出し、新しく照らした床だけ、電球から遠いマスほど遅れて光が入ってくる向きに広げる。
   useLayoutEffect(() => {
     const litBefore = litBeforeRef.current;
     litBeforeRef.current = cells.map(({ lit }) => lit);
-    if (operation?.type !== "bulb-lit" || prefersReducedMotion()) {
+    if (!operation || animatedOperationIdRef.current === operation.id) {
+      return;
+    }
+    animatedOperationIdRef.current = operation.id;
+    if (operation.type !== "bulb-lit" || prefersReducedMotion()) {
       return;
     }
     const bulbCell = cellElementRefs.current.get(operation.cellIndex);
@@ -163,6 +172,7 @@ export function LightUpBoard({
     <div
       role="group"
       aria-label={`${LIGHT_UP_DISPLAY_NAME}盤面`}
+      {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className="grid size-full gap-px border-2 border-(--gallery-frame) bg-(--gallery-frame) [container-type:inline-size]"
       style={
         {
