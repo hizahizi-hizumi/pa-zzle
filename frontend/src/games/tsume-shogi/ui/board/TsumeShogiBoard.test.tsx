@@ -125,7 +125,7 @@ describe("TsumeShogiBoard", () => {
 
   describe("動きを減らす設定で着手させなかった入力を受けた場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.stubGlobal(
         "matchMedia",
         vi.fn(() => ({ matches: true }) as MediaQueryList),
