@@ -175,6 +175,19 @@ describe("useSlidePuzzlePlay", () => {
       expect(problemIdentity).toEqual(initialProblem.identity);
       expect(optimalMoveCount).toBe(initialProblem.optimalMoveCount);
     });
+
+    describe("完成する手で完成演出へ進んだ場合", () => {
+      beforeEach(() => {
+        act(() => result.current.slideTile(15));
+      });
+
+      test("完成演出を終えると、操作の知らせを消すこと", () => {
+        act(() => result.current.completeClearAnimation());
+        const { operation } = result.current;
+
+        expect(operation).toBeNull();
+      });
+    });
   });
 
   describe("タイルを動かした盤面の場合", () => {

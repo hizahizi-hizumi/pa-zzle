@@ -295,6 +295,19 @@ describe("useWaterSortPlay", () => {
         colorCount: 2,
       });
     });
+
+    describe("盤面を完成させて完成演出へ進んだ場合", () => {
+      beforeEach(() => {
+        act(() => result.current.selectBottle(lastMove.destinationBottleIndex));
+      });
+
+      test("完成演出を終えると、操作の知らせを消すこと", () => {
+        act(() => result.current.completeClearAnimation());
+        const { operation } = result.current;
+
+        expect(operation).toBeNull();
+      });
+    });
   });
 
   describe("クリアした盤面を読み戻した場合", () => {
