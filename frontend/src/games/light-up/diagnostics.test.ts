@@ -33,7 +33,13 @@ describe("LightUpDiagnosticSnapshot", () => {
     problemIdentity: {
       generatorVersion: LIGHT_UP_GENERATOR_VERSION,
       seed: "light-up-missing",
-      conditions: { size: 6 },
+      conditions: {
+        size: 6,
+        blackDensity: 0.2,
+        pointSymmetric: true,
+        clueRemovalCheck: "uniqueness",
+        clueKeepRatio: 0.6,
+      },
     },
     buildRevision: null,
   });

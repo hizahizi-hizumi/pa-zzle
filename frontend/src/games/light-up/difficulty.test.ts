@@ -1,7 +1,9 @@
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessLightUpDifficulty,
+  type LightUpDifficulty,
   lightUpLevelCombinations,
+  listLightUpGenerationConditions,
 } from "@/games/light-up/difficulty";
 import {
   analyzeLightUpBoardRows,
@@ -173,5 +175,38 @@ describe("lightUpLevelCombinations", () => {
         (left, right) => left[0]! - right[0]! || left[1]! - right[1]!,
       ),
     );
+  });
+});
+
+describe("listLightUpGenerationConditions", () => {
+  const cases = [
+    ["1", [6, 7], 144],
+    ["3", [8, 9], 144],
+    ["5", [10], 32],
+  ] as const satisfies readonly [LightUpDifficulty, number[], number][];
+
+  test.each(cases)(
+    "レベル %s では一辺 %j の盤面だけを、%i 通り巡回すること",
+    (difficulty, sizes, count) => {
+      const conditions = listLightUpGenerationConditions(difficulty);
+
+      expect(conditions).toHaveLength(count);
+      expect(new Set(conditions.map(({ size }) => size))).toEqual(
+        new Set(sizes),
+      );
+    },
+  );
+
+  test("レベル 4・5 では、1手先までで解けるときだけ外す外し方と数字を残す目安 0.6 を使わないこと", () => {
+    const conditions = ["4", "5"].flatMap((difficulty) =>
+      listLightUpGenerationConditions(difficulty as LightUpDifficulty),
+    );
+
+    expect(
+      conditions.some(
+        ({ clueRemovalCheck, clueKeepRatio }) =>
+          clueRemovalCheck === "single-lookahead" || clueKeepRatio === 0.6,
+      ),
+    ).toBe(false);
   });
 });

@@ -3,13 +3,20 @@ import {
   assertLightUpProblem,
   createLightUpSolveWorkload,
   LIGHT_UP_GENERATOR_VERSION,
+  type LightUpBoardSize,
+  type LightUpClueRemovalCheck,
+  type LightUpGenerationConditions,
   type LightUpIdentifiedProblem,
   type LightUpProblem,
   type LightUpProblemIdentity,
   type LightUpSolveWorkload,
 } from "@/games/light-up/problem/problem";
 import problemPoolJson from "@/games/light-up/problem/problem-pool.json";
-import { parseLightUpBoard } from "@/games/light-up/puzzle/board";
+import {
+  formatLightUpBoard,
+  type LightUpBoard,
+  parseLightUpBoard,
+} from "@/games/light-up/puzzle/board";
 import {
   createBoardSizeFeatureValue,
   createCountFeatureValue,
@@ -19,13 +26,33 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 const rowSeparator = "/";
 
+/** 問題集で使う、数字を外してよいかの確かめ方の1文字表記。 */
+const clueRemovalCheckByCode = {
+  r: "reading",
+  u: "uniqueness",
+  s: "single-lookahead",
+} as const satisfies Record<string, LightUpClueRemovalCheck>;
+
+export type LightUpClueRemovalCode = keyof typeof clueRemovalCheckByCode;
+
+const codeByClueRemovalCheck = Object.fromEntries(
+  Object.entries(clueRemovalCheckByCode).map(([code, check]) => [check, code]),
+) as Record<LightUpClueRemovalCheck, LightUpClueRemovalCode>;
+
+const percent = 100;
+
 /**
- * 問題集の1問。
- * - `seed`: 問題の出どころ。identity の seed にする。
- * - `encodedBoard`: 盤面の記法（`parseLightUpBoard`）の行を `/` でつないだ文字列。
+ * 問題集の1問。生成条件と候補番号は identity を作るためのもので、盤面は生成し直さずに遊ぶために持つ。
+ * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
+ * - `blackDensityPercent` / `clueKeepPercent`: 黒いマスの密度・数字を残す目安を百分率で。
+ * - `encodedBoard`: 盤面の記法（`parseLightUpBoard`）の行を `/` でつないだ文字列。一辺は行の数。
  */
 export type LightUpProblemPoolEntry = readonly [
-  seed: string,
+  candidateNumber: number,
+  blackDensityPercent: number,
+  pointSymmetric: 0 | 1,
+  clueRemovalCode: LightUpClueRemovalCode,
+  clueKeepPercent: number,
   encodedBoard: string,
 ];
 
@@ -40,6 +67,10 @@ export type LightUpProblemPool = {
 
 const problemPool = problemPoolJson as unknown as LightUpProblemPool;
 
+export function encodeLightUpPoolBoard(board: LightUpBoard): string {
+  return formatLightUpBoard(board).join(rowSeparator);
+}
+
 export function decodeLightUpPoolProblem(encodedBoard: string): LightUpProblem {
   const problem = {
     board: parseLightUpBoard(encodedBoard.split(rowSeparator)),
@@ -53,21 +84,47 @@ function getEncodedBoardSize(encodedBoard: string): number {
   return encodedBoard.split(rowSeparator).length;
 }
 
+export function toLightUpPoolEntry(
+  { seed, conditions }: LightUpProblemIdentity,
+  board: LightUpBoard,
+): LightUpProblemPoolEntry {
+  return [
+    Number(seed),
+    Math.round(conditions.blackDensity * percent),
+    conditions.pointSymmetric ? 1 : 0,
+    codeByClueRemovalCheck[conditions.clueRemovalCheck],
+    Math.round(conditions.clueKeepRatio * percent),
+    encodeLightUpPoolBoard(board),
+  ];
+}
+
 export function toLightUpPoolIdentity([
-  seed,
+  candidateNumber,
+  blackDensityPercent,
+  pointSymmetric,
+  clueRemovalCode,
+  clueKeepPercent,
   encodedBoard,
 ]: LightUpProblemPoolEntry): LightUpProblemIdentity {
   return {
     generatorVersion: LIGHT_UP_GENERATOR_VERSION,
-    seed,
-    conditions: { size: getEncodedBoardSize(encodedBoard) },
+    seed: String(candidateNumber),
+    conditions: {
+      size: getEncodedBoardSize(encodedBoard) as LightUpBoardSize,
+      blackDensity: (blackDensityPercent /
+        percent) as LightUpGenerationConditions["blackDensity"],
+      pointSymmetric: pointSymmetric === 1,
+      clueRemovalCheck: clueRemovalCheckByCode[clueRemovalCode],
+      clueKeepRatio: (clueKeepPercent /
+        percent) as LightUpGenerationConditions["clueKeepRatio"],
+    },
   };
 }
 
 export function toLightUpPooledProblem(
   entry: LightUpProblemPoolEntry,
 ): LightUpPooledProblem {
-  const problem = decodeLightUpPoolProblem(entry[1]);
+  const problem = decodeLightUpPoolProblem(entry[5]);
   return {
     problem,
     identity: toLightUpPoolIdentity(entry),
@@ -107,7 +164,7 @@ function getEntriesBySeed(): ReadonlyMap<string, LightUpProblemPoolEntry> {
   entriesBySeed ??= new Map(
     Object.values(problemPool.levels)
       .flat()
-      .map((entry) => [entry[0], entry]),
+      .map((entry) => [String(entry[0]), entry]),
   );
   return entriesBySeed;
 }
@@ -122,10 +179,11 @@ export function findLightUpPoolEntry(
   if (!entry) {
     return null;
   }
-  return toLightUpPoolIdentity(entry).conditions.size ===
-    identity.conditions.size
-    ? entry
-    : null;
+  const { conditions } = toLightUpPoolIdentity(entry);
+  const matches = (
+    Object.keys(conditions) as (keyof LightUpGenerationConditions)[]
+  ).every((key) => conditions[key] === identity.conditions[key]);
+  return matches ? entry : null;
 }
 
 /** 始めたときの盤面を見れば分かる、問題の特徴。 */
@@ -145,7 +203,7 @@ export function findLightUpPoolProblemFeatures(
   if (!entry) {
     return null;
   }
-  const encodedBoard = entry[1];
+  const encodedBoard = entry[5];
   return {
     size: getEncodedBoardSize(encodedBoard),
     clueCount: Array.from(encodedBoard).filter((notation) =>

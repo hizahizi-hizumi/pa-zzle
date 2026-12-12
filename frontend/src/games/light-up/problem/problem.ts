@@ -20,14 +20,48 @@ export type LightUpProblem = {
 };
 
 /** 問題集の作り方を変えて、同じ identity から別の問題ができるようになったら上げる。 */
-export const LIGHT_UP_GENERATOR_VERSION = "1";
+export const LIGHT_UP_GENERATOR_VERSION = "2";
 
 export const LIGHT_UP_MAXIMUM_BOARD_SIZE = 10;
 
+/** 問題集の盤面の一辺。 */
+export const lightUpBoardSizes = [6, 7, 8, 9, 10] as const;
+
+export type LightUpBoardSize = (typeof lightUpBoardSizes)[number];
+
+/** 各マスを黒いマスにする確率。 */
+export const lightUpBlackDensities = [0.15, 0.2, 0.25, 0.3] as const;
+
+/** 数字を残す黒いマスの割合の目安。数字を外していき、この割合まで減ったら止める。 */
+export const lightUpClueKeepRatios = [0, 0.3, 0.6] as const;
+
+/**
+ * 数字を外してよいかの確かめ方。外した後も成り立つときだけ外す。
+ * - `reading`: 読むモデル（4手先まで調べる）で解ける。
+ * - `single-lookahead`: 1手先までの読みで解ける。
+ * - `uniqueness`: 答えが1つ（推理だけで解けるかは問わない）。
+ */
+export const lightUpClueRemovalChecks = [
+  "reading",
+  "uniqueness",
+  "single-lookahead",
+] as const;
+
+export type LightUpClueRemovalCheck = (typeof lightUpClueRemovalChecks)[number];
+
+/**
+ * 候補を作る条件。どれも問題の難易度ではなく、候補が現れる領域を決める。
+ * - `pointSymmetric`: 黒いマスを点対称に置くか。
+ */
 export type LightUpGenerationConditions = {
-  size: number;
+  size: LightUpBoardSize;
+  blackDensity: (typeof lightUpBlackDensities)[number];
+  pointSymmetric: boolean;
+  clueRemovalCheck: LightUpClueRemovalCheck;
+  clueKeepRatio: (typeof lightUpClueKeepRatios)[number];
 };
 
+/** `seed` は候補番号（レベル × 1,000,000 + そのレベルの流れの中の番号）の10進表記。 */
 export type LightUpProblemIdentity = {
   generatorVersion: typeof LIGHT_UP_GENERATOR_VERSION;
   seed: ProblemSeed;
@@ -100,6 +134,10 @@ export function createLightUpSolveWorkload(
   };
 }
 
+function isOneOf<T>(values: readonly T[], value: unknown): value is T {
+  return values.includes(value as T);
+}
+
 /** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentLightUpProblemIdentity(
   value: unknown,
@@ -107,11 +145,15 @@ export function isCurrentLightUpProblemIdentity(
   if (!isRecordObject(value) || !isRecordObject(value.conditions)) {
     return false;
   }
-
+  const { conditions } = value;
   return (
     value.generatorVersion === LIGHT_UP_GENERATOR_VERSION &&
     isNonEmptyString(value.seed) &&
-    isBoardSize(value.conditions.size)
+    isOneOf(lightUpBoardSizes, conditions.size) &&
+    isOneOf(lightUpBlackDensities, conditions.blackDensity) &&
+    typeof conditions.pointSymmetric === "boolean" &&
+    isOneOf(lightUpClueRemovalChecks, conditions.clueRemovalCheck) &&
+    isOneOf(lightUpClueKeepRatios, conditions.clueKeepRatio)
   );
 }
 

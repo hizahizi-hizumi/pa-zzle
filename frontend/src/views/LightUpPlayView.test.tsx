@@ -60,8 +60,8 @@ function pressCells(cells: HTMLElement[], cellIndices: readonly number[]) {
   }
 }
 
-/** L1 の固定問題の答えの電球。 */
-const solvingCells = [1, 3, 6, 14, 21, 26, 28, 30, 35] as const;
+/** L1 の問題集の先頭の問題（6×6）の答えの電球。 */
+const solvingCells = [4, 11, 13, 21, 24, 31] as const;
 
 describe("LightUpPlayView", () => {
   describe("レベル 5 の問題の場合", () => {
@@ -87,7 +87,7 @@ describe("LightUpPlayView", () => {
       renderAt("/puzzles/light-up/play/1");
       const cells = boardCells();
       // 答えに無い所へ電球を置き、ほかのマスを押した後で戻って印にする。
-      pressCells(cells, [4, 1, 4]);
+      pressCells(cells, [5, solvingCells[0], 5]);
       pressCells(cells, solvingCells.slice(1));
     });
 
@@ -137,7 +137,7 @@ describe("LightUpPlayView", () => {
       const dialog = screen.getByRole("dialog", { name: "検証情報" });
 
       expect(within(dialog).getByText("レベル 2")).toBeTruthy();
-      expect(within(dialog).getByText("7×7")).toBeTruthy();
+      expect(within(dialog).getByText(/^7×7 \//)).toBeTruthy();
     });
   });
 
