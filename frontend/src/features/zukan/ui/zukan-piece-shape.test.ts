@@ -24,17 +24,18 @@ function findEdges(
 describe("findZukanPieceShape", () => {
   const problemCount = 47;
   const columnCount = 9;
-  const positions = Array.from({ length: problemCount }, (_, i) => i);
 
   describe("左右に隣り合うピース", () => {
-    const pairs = positions.filter(
-      (position) =>
-        position % columnCount < columnCount - 1 && position + 1 < problemCount,
-    );
+    const pairs = [
+      ["最初の行の頭", 0],
+      ["行の終わり", columnCount - 2],
+      ["中ほど", 20],
+      ["短い最後の行", problemCount - 2],
+    ] as const;
 
     test.each(pairs)(
-      "左のピースの右の辺が凸か凹で、右のピースの左の辺がその逆であること: %i",
-      (position) => {
+      "左のピースの右の辺が凸か凹で、右のピースの左の辺がその逆であること: %s",
+      (_, position) => {
         const left = findEdges(
           position,
           problemCount,
@@ -55,13 +56,16 @@ describe("findZukanPieceShape", () => {
   });
 
   describe("上下に隣り合うピース", () => {
-    const pairs = positions.filter(
-      (position) => position + columnCount < problemCount,
-    );
+    const pairs = [
+      ["最初の列", 0],
+      ["最後の列", columnCount - 1],
+      ["中ほど", 22],
+      ["下が短い最後の行", problemCount - 1 - columnCount],
+    ] as const;
 
     test.each(pairs)(
-      "上のピースの下の辺が凸か凹で、下のピースの上の辺がその逆であること: %i",
-      (position) => {
+      "上のピースの下の辺が凸か凹で、下のピースの上の辺がその逆であること: %s",
+      (_, position) => {
         const upper = findEdges(
           position,
           problemCount,

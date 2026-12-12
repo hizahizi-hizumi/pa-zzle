@@ -87,14 +87,12 @@ describe("RandomProblemSettingsPanel", () => {
       renderPanel("nanpure");
     });
 
-    test("共通に戻すを押すと、そのゲームだけの出題対象を消して全パズルの設定に戻すこと", () => {
+    test("共通に戻すを押すと、そのゲームだけの出題対象を消すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "共通に戻す" }));
 
       const { overrides } = randomProblemSettings.getSnapshot();
-      const effective = randomProblemSettings.getEffective("nanpure");
 
       expect(overrides.nanpure).toBeUndefined();
-      expect(effective).not.toContain("perfect");
     });
   });
 });

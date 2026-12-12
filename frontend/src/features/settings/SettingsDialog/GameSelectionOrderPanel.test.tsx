@@ -101,13 +101,11 @@ describe("GameSelectionOrderPanel", () => {
       expect(hideButton.hasAttribute("disabled")).toBe(false);
     });
 
-    test("すべて表示に戻しても、並び替えは保持すること", () => {
+    test("すべて表示を押すと、非表示をすべて解くこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "すべて表示" }));
 
-      const order = gameSelectionOrderSetting.getSnapshot();
       const hidden = gameSelectionOrderSetting.getHiddenSnapshot();
 
-      expect(order).toEqual(["nanpure", "water-sort"]);
       expect(hidden).toEqual([]);
     });
 

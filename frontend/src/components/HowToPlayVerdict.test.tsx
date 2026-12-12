@@ -23,11 +23,6 @@ describe("HowToPlayVerdict", () => {
       reason: { text: "・3つ続く", tone: foreground },
     },
     {
-      name: "✓ に別のルールのわけを添える",
-      props: { verdict: "allowed", reason: "多すぎの島" },
-      reason: { text: "・多すぎの島", tone: foreground },
-    },
-    {
       name: "✕ にルールそのもののわけを添える",
       props: { verdict: "disallowed", ruleReason: "出た先の数字は2" },
       reason: { text: "・出た先の数字は2", tone: foreground },

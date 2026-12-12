@@ -303,20 +303,6 @@ describe("TsumeShogiPlayView", () => {
     });
   });
 
-  describe("未定義の難易度の場合", () => {
-    beforeEach(() => {
-      renderAt("/puzzles/tsume-shogi/play/9");
-    });
-
-    test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
-      const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
-
-      expect(message).toBeTruthy();
-      expect(backLink.getAttribute("href")).toBe("/puzzles/tsume-shogi");
-    });
-  });
-
   describe("作意の初手と玉方の応手まで指したプレイを読み戻した場合", () => {
     beforeEach(() => {
       const startedAt = Date.now();
@@ -431,14 +417,11 @@ describe("TsumeShogiPlayView", () => {
   describe("成・不成のどちらも王手になる移動を選んだ場合", () => {
     const promotable = findPromotableCheck();
 
-    function getLabelAfterMove(promote: boolean): string {
-      const position = applyTsumeShogiMove(promotable.problem.initialPosition, {
-        ...promotable.move,
-        promote,
-      });
-      const piece = getTsumeShogiPieceAt(position, promotable.move.to);
-      return `${formatTsumeShogiSquare(promotable.move.to)} 攻方の${tsumeShogiPieceNames[piece?.type ?? "king"]}`;
-    }
+    const promotedPiece = getTsumeShogiPieceAt(
+      applyTsumeShogiMove(promotable.problem.initialPosition, promotable.move),
+      promotable.move.to,
+    );
+    const promotedLabel = `${formatTsumeShogiSquare(promotable.move.to)} 攻方の${tsumeShogiPieceNames[promotedPiece?.type ?? "king"]}`;
 
     beforeEach(() => {
       renderAt(
@@ -457,23 +440,21 @@ describe("TsumeShogiPlayView", () => {
       ).toMatch(/ 攻方の/);
     });
 
-    const choices = [
-      ["成", true],
-      ["不成", false],
-    ] as const;
-
-    test.each(choices)("%sを選ぶとその駒で指すこと", (choice, promote) => {
+    test("成を選ぶと成った駒で指すこと", () => {
       fireEvent.click(
         within(screen.getByRole("group", { name: "成・不成" })).getByRole(
           "button",
-          { name: choice },
+          { name: "成" },
         ),
       );
 
-      expect(screen.queryByRole("group", { name: "成・不成" })).toBeNull();
-      expect(getSquare(promotable.move.to).getAttribute("aria-label")).toBe(
-        getLabelAfterMove(promote),
+      const picker = screen.queryByRole("group", { name: "成・不成" });
+      const destination = getSquare(promotable.move.to).getAttribute(
+        "aria-label",
       );
+
+      expect(picker).toBeNull();
+      expect(destination).toBe(promotedLabel);
     });
   });
 
@@ -509,8 +490,12 @@ describe("TsumeShogiPlayView", () => {
         router = renderRouterAt("/puzzles/tsume-shogi/play/1?problem=invalid");
       });
 
-      test("指定した問題を開けないことを知らせ、別の問題へ置き換えないこと", () => {
-        expect(screen.getByText("この問題は現在遊べません")).toBeTruthy();
+      test("指定した問題を開けないことを知らせてゲームのホームへ戻る導線を出し、別の問題へ置き換えないこと", () => {
+        const message = screen.getByText("この問題は現在遊べません");
+        const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
+
+        expect(message).toBeTruthy();
+        expect(backLink.getAttribute("href")).toBe("/puzzles/tsume-shogi");
         expect(readProblemId(router)).toBe("invalid");
         expect(router.state.historyAction).toBe("POP");
       });

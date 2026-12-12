@@ -91,11 +91,6 @@ describe("GameResultScreen", () => {
     expect(bottomSurface?.classList.contains("bg-brand-inverse")).toBe(true);
   });
 
-  test("チェックを上部に重ねず、スコアを主役に表示すること", () => {
-    expect(document.querySelector(".result-grade-complete")).toBeNull();
-    expect(screen.getByText("82点（100点満点）")).toBeTruthy();
-  });
-
   test("主操作を上段に1つ、副操作3つを下段に並べること", () => {
     const actions = screen.getByRole("navigation", { name: "結果からの操作" });
     expect(

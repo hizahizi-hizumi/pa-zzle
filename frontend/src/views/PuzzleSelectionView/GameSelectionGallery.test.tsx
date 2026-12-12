@@ -551,21 +551,15 @@ describe("選んだゲームの情報", () => {
 
 describe("設定", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
     renderGallery();
   });
-  test("設定から音量調整を開けること", () => {
+
+  test("設定を押すと、ゲームを選ぶ音を鳴らさずに設定のダイアログを開くこと", () => {
     fireEvent.click(screen.getByRole("button", { name: "設定" }));
+
     const dialog = screen.getByRole("dialog", { name: "設定" });
-    fireEvent.click(within(dialog).getByRole("button", { name: /サウンド/ }));
-    expect(screen.getByRole("dialog", { name: "サウンド" })).toBeTruthy();
+
+    expect(dialog).toBeTruthy();
     expect(playSound).not.toHaveBeenCalled();
   });
 });

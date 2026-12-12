@@ -44,14 +44,12 @@ describe("ParkingJamPlayView", () => {
     });
   });
 
-  const invalidDifficultyCases = ["hard", "6"] as const;
-
-  describe.each(invalidDifficultyCases)("レベルでない %s の場合", (value) => {
+  describe("問題集に無い問題IDで開いた場合", () => {
     beforeEach(() => {
-      renderAt(`/puzzles/parking-jam/play/${value}`);
+      renderAt("/puzzles/parking-jam/play/6");
     });
 
-    test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
+    test("開けないことを知らせ、ゲームのホームへ戻る導線を出すこと", () => {
       const message = screen.getByText("この問題は現在遊べません");
       const backLink = screen.getByRole("link", {
         name: "問題選択へ戻る",

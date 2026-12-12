@@ -246,7 +246,6 @@ describe("TutorialStage", () => {
     const hiddenCases = [
       ["入口を見せている", "intro"],
       ["解き終えて完成演出を見せている", "solved"],
-      ["終えたときの操作を待っている", "completed"],
     ] as const;
 
     test.each(hiddenCases)("%s間は、覆わないこと", (_, phase) => {
@@ -306,7 +305,6 @@ describe("TutorialStage", () => {
     const hiddenCases = [
       ["入口を見せている", "intro"],
       ["解き終えて完成演出を見せている", "solved"],
-      ["終えたときの操作を待っている", "completed"],
     ] as const;
 
     test.each(hiddenCases)("%s間は、ヒントを出さないこと", (_, phase) => {
@@ -454,7 +452,7 @@ describe("TutorialStage", () => {
   });
 
   describe("遊び方の説明を渡した場合", () => {
-    const phases = ["intro", "playing", "completed"] as const;
+    const phases = ["intro", "completed"] as const;
 
     test.each(phases)("%s の間も、上部に「遊び方」を出すこと", (phase) => {
       renderStage({

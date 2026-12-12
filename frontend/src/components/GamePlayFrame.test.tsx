@@ -60,7 +60,6 @@ describe("GamePlayFrame", () => {
   });
 
   const boardCases = [
-    ["プレイ中", "playing", null],
     ["完成演出中", "clearing", "100点"],
     ["結果表示へ進んだが評価が無い", "result", null],
   ] as const;

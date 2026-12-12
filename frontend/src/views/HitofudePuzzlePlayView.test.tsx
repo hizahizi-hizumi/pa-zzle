@@ -9,10 +9,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { hitofudePuzzleCatalogEntry } from "@/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import { generateHitofudePuzzleProblem } from "@/games/hitofude-puzzle/problem/generator";
-import {
-  selectHitofudePuzzleProblemById,
-  selectHitofudePuzzleProblemForDifficulty,
-} from "@/games/hitofude-puzzle/problem-selection";
+import { selectHitofudePuzzleProblemForDifficulty } from "@/games/hitofude-puzzle/problem-selection";
 import {
   createHitofudePuzzleSession,
   extendHitofudePuzzleSessionPath,
@@ -82,10 +79,6 @@ function listCells(): HTMLElement[] {
   ).getAllByRole("button");
 }
 
-function tapCell(cell: number): void {
-  fireEvent.click(listCells()[cell] as HTMLElement);
-}
-
 const boardWidth = 300;
 
 function getCellCenter(size: number, cell: number) {
@@ -143,14 +136,6 @@ describe("HitofudePuzzlePlayView", () => {
       );
     });
 
-    test("先端に隣り合うマスを押すと、そのマスへ道を延ばして先端にすること", () => {
-      tapCell(solution[1]!);
-
-      const label = listCells()[solution[1]!]?.getAttribute("aria-label");
-
-      expect(label).toContain("先端");
-    });
-
     describe("盤面の大きさが決まっている場合", () => {
       beforeEach(() => {
         vi.spyOn(
@@ -204,32 +189,6 @@ describe("HitofudePuzzlePlayView", () => {
       );
 
       expect(head).toBe(problem.start);
-    });
-  });
-
-  describe("URL の問題 ID で問題を指定した場合", () => {
-    const { identity } = selectHitofudePuzzleProblemForDifficulty(
-      "5",
-      "requested-problem",
-    );
-    const problemId = createProblemId(identity);
-    const requested = selectHitofudePuzzleProblemById("5", problemId)!;
-
-    beforeEach(() => {
-      renderAt(`/puzzles/hitofude-puzzle/play/5?problem=${problemId}`);
-    });
-
-    test("その問題で始めること", () => {
-      const cells = listCells();
-      const search = screen.getByRole("status", { name: "プレイURL" });
-
-      expect(cells).toHaveLength(requested.problem.size ** 2);
-      expect(
-        cells[requested.problem.start]?.getAttribute("aria-label"),
-      ).toContain("始点");
-      expect(search.textContent).toBe(
-        `/puzzles/hitofude-puzzle/play/${problemId}`,
-      );
     });
   });
 

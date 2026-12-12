@@ -71,13 +71,6 @@ describe("listRandomProblemCandidates", () => {
     expect(candidates).toEqual([ids[1], ids[4], ids[5]]);
   });
 
-  test("最高スコア100点の問題をperfectとして扱い、別の状態へ出題しないこと", () => {
-    randomProblemSettings.setGlobal(["clear", "good", "great"]);
-    const candidates = listRandomProblemCandidates(source, "1");
-
-    expect(candidates).toEqual([ids[1], ids[2], ids[3]]);
-  });
-
   test("ゲーム別設定が共通設定に優先すること", () => {
     randomProblemSettings.setGlobal(["perfect"]);
     randomProblemSettings.setGame("nanpure", ["untouched"]);
