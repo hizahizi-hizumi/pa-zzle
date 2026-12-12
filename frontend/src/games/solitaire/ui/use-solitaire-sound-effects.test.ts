@@ -83,7 +83,7 @@ describe("useSolitaireSoundEffects", () => {
 
     const arrivals = [
       [
-        "1枚を列へ置くと、札が着いた時に置く音",
+        "1枚を列へ置くと、札が着いた所で置く音",
         moved(1, {
           kind: "transfer",
           source: { pile: "waste" },
@@ -93,7 +93,7 @@ describe("useSolitaireSoundEffects", () => {
         [{ name: "card-placed", delayMs: 200, playbackRate: undefined }],
       ],
       [
-        "2枚以上を列へ動かすと、動き始めに擦れる層を重ねて、着いた時に置く音",
+        "2枚以上を列へ動かすと、動き始めに擦れる層を重ねて、着いた所で置く音",
         moved(1, {
           kind: "transfer",
           source: column(0),
@@ -111,7 +111,7 @@ describe("useSolitaireSoundEffects", () => {
         [{ name: "card-drawn", delayMs: undefined, playbackRate: undefined }],
       ],
       [
-        "捨て札を山札へ戻すと、束が着いた時に戻す音",
+        "捨て札を山札へ戻すと、束が着いた所で戻す音",
         moved(1, { kind: "recycle" }),
         [{ name: "stock-recycled", delayMs: 200, playbackRate: undefined }],
       ],
@@ -123,21 +123,18 @@ describe("useSolitaireSoundEffects", () => {
       expect(listPlayedSounds()).toEqual(expected);
     });
 
-    test("組札へ続けて運ぶと、2つのテイクを交互に鳴らすこと", () => {
-      const toFoundation = (id: number) =>
-        moved(id, {
-          kind: "transfer",
-          source: column(0),
-          destination: { pile: "foundation" },
-          cardCount: 1,
-        });
+    const foundationMoves = [1, 2, 3].map((id) =>
+      moved(id, {
+        kind: "transfer",
+        source: column(0),
+        destination: { pile: "foundation" },
+        cardCount: 1,
+      }),
+    );
 
-      for (const id of [1, 2, 3]) {
-        rerender({
-          operation: toFoundation(id),
-          progress: "playing",
-          selectedSource: null,
-        });
+    test("組札へ続けて運ぶと、2つのテイクを交互に鳴らすこと", () => {
+      for (const operation of foundationMoves) {
+        rerender({ operation, progress: "playing", selectedSource: null });
       }
 
       expect(listPlayedSounds().map(({ name }) => name)).toEqual([
@@ -162,7 +159,7 @@ describe("useSolitaireSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([]);
     });
 
-    test("選んだ札が置けない山に当たると、当たった時に置けない音を鳴らすこと", () => {
+    test("選んだ札が置けない山に当たると、当たった所で置けない音を鳴らすこと", () => {
       rerender({
         operation: { id: 1, type: "invalid", pile: column(1) },
         progress: "playing",
