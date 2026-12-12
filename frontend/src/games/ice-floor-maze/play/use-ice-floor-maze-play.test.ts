@@ -342,9 +342,9 @@ describe("useIceFloorMazePlay", () => {
 
     test("次に滑ると、成立しなかった入力を消すこと", () => {
       act(() => result.current.slide("right"));
-      const { blockedInput, lastSlide } = result.current;
+      const { blockedInput: next, lastSlide } = result.current;
 
-      expect(blockedInput).toBeNull();
+      expect(next).toBeNull();
       expect(lastSlide).toMatchObject({ from: 22, to: 23 });
     });
   });
