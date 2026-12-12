@@ -8,7 +8,7 @@ paths:
 # アプリコードの責務と配置
 
 - 所有者は規則・状態・不変条件・変更理由・公開契約で決める。
-- 具体ゲーム・共通ゲーム契約・Page・View・親専用子は `game-structure.md`・`pages.md`・`views.md`・`typescript-react.md` の該当する規則に従う。
+- 具体ゲーム・共通ゲーム契約・Page・View・親専用子は `.claude/rules/game-structure.md`・`.claude/rules/pages.md`・`.claude/rules/views.md`・`.claude/rules/typescript-react.md` の該当する規則に従う。
 - `app/game-integration/` は具体ゲームの登録とプレイ・記録・結果・遷移への接続を所有する。
 - `app/game-home/` は各ゲームのホーム画面の合成と専用UIを所有する。
 - `app/navigation/` は具体ゲームの登録情報を必要としないURL・遷移の契約と、画面の組から決まる行き来の動きの種類を所有する。
