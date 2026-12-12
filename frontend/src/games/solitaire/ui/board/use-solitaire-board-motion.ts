@@ -31,6 +31,8 @@ const cardMoveEasing = "cubic-bezier(0.2, 0.7, 0.3, 1)";
 
 /** 置けない山が、当たった向きへ押される幅（px）。 */
 const bumpTargetNudgePx = 3;
+const bumpEasing = "ease-out";
+const bumpReturnEasing = "ease-in-out";
 
 /** 置き元を選んでいないときに、札の無い山などを押したときの揺れ。 */
 const invalidPileShakeKeyframes: Keyframe[] = [
@@ -51,6 +53,7 @@ const clearGlowKeyframes: Keyframe[] = [
   { transform: "scale(1.08)", filter: "brightness(1.2)" },
   { transform: "scale(1)", filter: "brightness(1)" },
 ];
+const clearGlowEasing = "ease-out";
 
 /** 動いている札を、ほかの山の札より手前に描く。 */
 const travelingZIndex = 1;
@@ -135,7 +138,7 @@ export function useSolitaireBoardMotion({
           offset: SOLITAIRE_BUMP_CONTACT_OFFSET,
           transform: contact,
           zIndex: travelingZIndex,
-          easing: "ease-in-out",
+          easing: bumpReturnEasing,
         },
         { transform: "translate(0, 0)", zIndex: travelingZIndex },
       ];
@@ -146,7 +149,7 @@ export function useSolitaireBoardMotion({
         ].flatMap((element) =>
           animateElement(element, bumpKeyframes, {
             duration: SOLITAIRE_BUMP_DURATION_MS,
-            easing: "ease-out",
+            easing: bumpEasing,
           }),
         ),
         ...animateElement(
@@ -160,7 +163,7 @@ export function useSolitaireBoardMotion({
             { offset: SOLITAIRE_BUMP_CONTACT_OFFSET + 0.15, transform: nudge },
             { transform: "translate(0, 0)" },
           ],
-          { duration: SOLITAIRE_BUMP_DURATION_MS, easing: "ease-out" },
+          { duration: SOLITAIRE_BUMP_DURATION_MS, easing: bumpEasing },
         ),
       ];
     }
@@ -234,7 +237,7 @@ export function useSolitaireBoardMotion({
           delay:
             SOLITAIRE_CARD_MOVE_DURATION_MS +
             index * SOLITAIRE_CLEAR_GLOW_STAGGER_MS,
-          easing: "ease-out",
+          easing: clearGlowEasing,
         },
       ),
     );
