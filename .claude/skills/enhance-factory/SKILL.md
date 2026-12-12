@@ -6,7 +6,7 @@ description: >
   「今回の開発を振り返って」「開発の仕組みを改善して」「振り返って改善をPRにして」「reflect on this session」「improve the development workflow」「reflect and open PRs for the improvements」と頼まれたときと、
   smart-pr の手順から起動されたときに使う。
 argument-hint: "mode=propose [PR の head ブランチ]"
-allowed-tools: Read, Glob, Grep, Bash(gh issue list *), Bash(gh issue view *), Bash(git status --porcelain=v1 -- *), Bash(git fetch origin *), Bash(git branch --show-current), Bash(git log --oneline origin/*), Bash(git diff --stat origin/main...*), Bash(git merge-base --is-ancestor *), Bash(git switch -c *), EnterWorktree, ExitWorktree, Skill(add-skill), Skill(add-rule), Skill(add-agent), Skill(smart-pr)
+allowed-tools: Read, Glob, Grep, Bash(gh api -X GET search/issues *), Bash(gh api repos/{owner}/{repo}/issues/* --method GET), Bash(git status --porcelain=v1 -- *), Bash(git fetch origin *), Bash(git branch --show-current), Bash(git log --oneline origin/*), Bash(git diff --stat origin/main...*), Bash(git merge-base --is-ancestor *), Bash(git switch -c *), EnterWorktree, ExitWorktree, Skill(add-skill), Skill(add-rule), Skill(add-agent), Skill(smart-pr)
 ---
 
 # enhance-factory
@@ -29,6 +29,7 @@ allowed-tools: Read, Glob, Grep, Bash(gh issue list *), Bash(gh issue view *), B
    - 開発情報の置き場所を考えるときは `.claude/rules/context-engineering.md` を読む。
 4. `docs/開発/Issue運用.md` を読み、既存Issueとの重複を確かめて反映先を選ぶ（既存Issue・新規Issue・独立PR）。
    - `mode=pr` なら反映先はすべて独立PRにし、関係する既存Issueは PR の本文で参照する。
+   - `gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <語>'` で探し、中身は `gh api repos/{owner}/{repo}/issues/<番号> --method GET` で読む。
    - 検索できなければ重複未確認とする。
 5. 候補ごとに、次を短く伝える。
    - 観測事実と根拠、長期的な価値。
