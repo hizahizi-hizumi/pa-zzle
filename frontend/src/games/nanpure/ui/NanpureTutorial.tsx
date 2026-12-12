@@ -60,6 +60,8 @@ import {
 type NanpureTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: NanpureTutorialProgress;
   onClose: () => void;
 };
 
@@ -185,10 +187,11 @@ function getBoardSpotlight(
 export function NanpureTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: NanpureTutorialProps) {
-  const [progress, setProgress] = useState<NanpureTutorialProgress>(() =>
-    startTutorial(nanpureTutorial),
+  const [progress, setProgress] = useState<NanpureTutorialProgress>(
+    () => initialProgress ?? startTutorial(nanpureTutorial),
   );
   const [selectedCellIndex, setSelectedCellIndex] = useState<number | null>(
     null,

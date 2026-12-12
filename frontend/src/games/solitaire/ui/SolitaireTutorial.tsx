@@ -57,6 +57,8 @@ type SolitaireTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときに渡す。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: SolitaireTutorialProgress;
   onClose: () => void;
 };
 
@@ -168,10 +170,11 @@ function renderMark(
 export function SolitaireTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: SolitaireTutorialProps) {
-  const [progress, setProgress] = useState<SolitaireTutorialProgress>(() =>
-    startTutorial(solitaireTutorial),
+  const [progress, setProgress] = useState<SolitaireTutorialProgress>(
+    () => initialProgress ?? startTutorial(solitaireTutorial),
   );
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const [cardsMoving, setCardsMoving] = useState(false);
