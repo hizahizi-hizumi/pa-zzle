@@ -25,4 +25,3 @@ paths:
 - 領域をまたぐ参照は `frontend/scripts/dependency-rules.ts` で公開したモジュールと依存方向に従う。
 - 新しい責務は所有範囲・公開契約・依存方向を定めてから階層を選ぶ。
 - トップレベルの領域を新設するときは `docs/adr/README.md` の作成基準に照らして ADR の要否を判断する。
-- 新しい責務ディレクトリは `frontend/scripts/dependency-rules.ts` に登録し、許可・禁止のBiome CLIテストを通してからコードを置く。
