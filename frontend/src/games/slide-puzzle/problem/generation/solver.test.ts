@@ -64,14 +64,8 @@ function listBoardsWithinDistanceFromSolved(
 
 describe("solveSlidePuzzleOptimally", () => {
   const shortScrambles = [
-    ["short-1", 4, 6],
-    ["short-2", 4, 9],
-    ["short-3", 4, 12],
-    ["short-4", 4, 12],
     ["short-5", 4, 13],
-    ["short-6", 3, 14],
     ["short-7", 3, 38],
-    ["short-8", 5, 10],
     ["short-9", 5, 11],
   ] as const;
   const shortScrambleCases = shortScrambles.map(

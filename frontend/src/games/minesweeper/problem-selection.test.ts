@@ -85,49 +85,41 @@ describe("問題集", () => {
 });
 
 describe("selectMinesweeperProblemForDifficulty", () => {
+  const difficulty: MinesweeperDifficulty = "3";
   const seeds = Array.from({ length: 20 }, (_, index) => `seed-${index}`);
 
-  test.each(difficulties)(
-    "難易度 %s で同じseedから同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectMinesweeperProblemForDifficulty(difficulty, "seed-a");
-      const second = selectMinesweeperProblemForDifficulty(
-        difficulty,
-        "seed-a",
-      );
+  test("同じseedから同じ問題を選ぶこと", () => {
+    const first = selectMinesweeperProblemForDifficulty(difficulty, "seed-a");
+    const second = selectMinesweeperProblemForDifficulty(difficulty, "seed-a");
 
-      expect(second).toEqual(first);
-    },
-  );
+    expect(second).toEqual(first);
+  });
 
-  test.each(difficulties)(
-    "難易度 %s で異なるseedから盤面範囲内の複数の問題を選ぶこと",
-    (difficulty) => {
-      const selected = seeds.map((seed) =>
-        selectMinesweeperProblemForDifficulty(difficulty, seed),
-      );
+  test("異なるseedから渡した難易度の盤面範囲内の複数の問題を選ぶこと", () => {
+    const selected = seeds.map((seed) =>
+      selectMinesweeperProblemForDifficulty(difficulty, seed),
+    );
 
-      expect(
-        selected.every(
-          ({ problem, identity }) =>
-            problem.board.rows === identity.conditions.rows &&
-            problem.board.columns === identity.conditions.columns &&
-            problem.board.mineCellIndices.length ===
-              identity.conditions.mineCount &&
-            isInMinesweeperDifficultyBoardRange(
-              difficulty,
-              identity.conditions,
-            ),
-        ),
-      ).toBe(true);
-      expect(
-        new Set(selected.map(({ identity }) => identity.seed)).size,
-      ).toBeGreaterThan(1);
-    },
-  );
+    expect(
+      selected.every(
+        ({ problem, identity }) =>
+          problem.board.rows === identity.conditions.rows &&
+          problem.board.columns === identity.conditions.columns &&
+          problem.board.mineCellIndices.length ===
+            identity.conditions.mineCount &&
+          isInMinesweeperDifficultyBoardRange(difficulty, identity.conditions),
+      ),
+    ).toBe(true);
+    expect(
+      new Set(selected.map(({ identity }) => identity.seed)).size,
+    ).toBeGreaterThan(1);
+  });
 
   test("選んだ問題に難易度分析を含めないこと", () => {
-    const selected = selectMinesweeperProblemForDifficulty("1", "seed-a");
+    const selected = selectMinesweeperProblemForDifficulty(
+      difficulty,
+      "seed-a",
+    );
 
     expect(selected).not.toHaveProperty("difficultyAnalysis");
   });

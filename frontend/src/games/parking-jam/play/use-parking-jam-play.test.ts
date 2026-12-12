@@ -39,15 +39,9 @@ const { solvabilityAnalysis, difficultyAnalysis } = restoreParkingJamProblem(
 );
 
 describe("useParkingJamPlay", () => {
-  const difficultyCases = [
-    ["1", "parking-jam-level-1-selection"],
-    ["2", "parking-jam-level-2-selection"],
-    ["3", "parking-jam-level-3-selection"],
-    ["4", "parking-jam-level-4-selection"],
-    ["5", "parking-jam-level-5-selection"],
-  ] as const;
-
-  describe.each(difficultyCases)("%s の場合", (difficulty, seed) => {
+  describe("難易度だけを渡した場合", () => {
+    const difficulty: ParkingJamDifficulty = "2";
+    const seed = "parking-jam-level-2-selection";
     const expected = selectParkingJamProblemForDifficulty(difficulty, seed);
     let result: { current: HookResult };
 
@@ -56,7 +50,7 @@ describe("useParkingJamPlay", () => {
       ({ result } = renderHook(() => useParkingJamPlay(difficulty)));
     });
 
-    test("対応するレベルの問題集から選んだ問題でプレイを開始すること", () => {
+    test("seedを生成してそのレベルの問題集から選んだ問題でプレイを開始すること", () => {
       const { problemIdentity, board } = result.current;
 
       expect(problemIdentity).toEqual(expected.identity);

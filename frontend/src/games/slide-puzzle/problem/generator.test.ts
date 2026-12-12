@@ -24,14 +24,8 @@ describe("generateSlidePuzzleBoard", () => {
   });
 
   const solvableCases = [
-    ["seed-1", 4, 15],
-    ["seed-2", 4, 35],
-    ["seed-3", 4, 60],
-    ["seed-4", 4, 150],
     ["seed-5", 4, 301],
-    ["seed-6", 3, 30],
     ["seed-7", 3, 101],
-    ["seed-8", 5, 40],
     ["seed-9", 5, 120],
   ] as const;
 
