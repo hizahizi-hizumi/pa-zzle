@@ -171,10 +171,19 @@ describe("FukumenzanPlay", () => {
       expect(equation).not.toBeNull();
       expect(resultScreen).toBeNull();
     });
+  });
 
-    test("札と文字を押しても札を入れる操作を通知しないこと", () => {
-      fireEvent.click(getCardRow().getByRole("button", { name: "5 の札" }));
-      fireEvent.click(getEquation().getAllByRole("button", { name: "K" })[0]!);
+  describe("札を選んだまま完成演出に入った場合", () => {
+    beforeEach(() => {
+      renderPlay({
+        progress: "clearing",
+        result,
+        initialSelection: { kind: "card", digit: 5 },
+      });
+    });
+
+    test("文字を押しても札を入れる操作を通知しないこと", () => {
+      pressLetter("K");
 
       expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
     });
@@ -196,24 +205,30 @@ describe("FukumenzanPlay", () => {
     test("数字キーを押しても、札を入れる操作も候補の操作も通知しないこと", () => {
       fireEvent.keyDown(document.body, { key: "5" });
 
-      expect([
-        callbacks.onPlaceDigit.mock.calls,
-        callbacks.onToggleCandidate.mock.calls,
-      ]).toEqual([[], []]);
+      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
+      expect(callbacks.onToggleCandidate).not.toHaveBeenCalled();
     });
   });
 
   describe("式の欄の大きさ", () => {
+    beforeEach(() => {
+      renderPlay({});
+    });
+
     test("式の行の数だけ下限のマスを並べる高さを持たせ、収まらないときはプレイの中身を縦に送れること", () => {
       // 足す数2つと答えの3行で、3 × 1.5rem に罫線と余白の 3rem を足す。
-      renderPlay({});
       const main = screen.getByRole("main");
 
-      expect([
-        main.style.minHeight,
-        main.parentElement?.classList.contains("overflow-y-auto"),
-        main.parentElement?.contains(screen.getByRole("group", { name: "札" })),
-      ]).toEqual(["calc(7.5rem)", true, true]);
+      const minHeight = main.style.minHeight;
+      const scrollable =
+        main.parentElement?.classList.contains("overflow-y-auto");
+      const scrollsCards = main.parentElement?.contains(
+        screen.getByRole("group", { name: "札" }),
+      );
+
+      expect(minHeight).toBe("calc(7.5rem)");
+      expect(scrollable).toBe(true);
+      expect(scrollsCards).toBe(true);
     });
   });
 
@@ -249,47 +264,38 @@ describe("FukumenzanPlay", () => {
       });
     });
 
-    test("その他の操作から、盤面を戻すとリセットをそれぞれ通知すること", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
+    describe("その他の操作を開いた場合", () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(
+          screen.getByRole("button", { name: "その他の操作" }),
+        );
+      });
+
+      const menuCases = [
+        ["盤面を戻す", callbacks.onRestart],
+        ["リセット", callbacks.onReplay],
+      ] as const;
+
+      test.each(menuCases)(
+        "%sを押すと、それを通知すること",
+        (name, callback) => {
+          fireEvent.click(screen.getByRole("menuitem", { name }));
+
+          expect(callback).toHaveBeenCalledOnce();
+        },
       );
-      fireEvent.click(screen.getByRole("menuitem", { name: "盤面を戻す" }));
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
-
-      expect([
-        callbacks.onRestart.mock.calls.length,
-        callbacks.onReplay.mock.calls.length,
-      ]).toEqual([1, 1]);
-    });
-
-    test("札を押してから文字を押すと、その文字に札を入れること", () => {
-      pressCard("8 の札");
-      pressLetter("K");
-
-      expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(2, 8);
-    });
-
-    test("文字を押してから札を押しても、その文字に札を入れ、候補は書かないこと", () => {
-      pressLetter("K");
-      pressCard("8 の札");
-
-      expect([
-        callbacks.onPlaceDigit.mock.calls,
-        callbacks.onToggleCandidate.mock.calls,
-      ]).toEqual([[[2, 8]], []]);
     });
 
     test("待ったとメモの切り替えを入力の段のボタンで出し、メモはオフで始めること", () => {
-      const notes = screen.getByRole("button", { name: "メモ" });
+      const undoDisabled = screen.getByRole<HTMLButtonElement>("button", {
+        name: "待った",
+      }).disabled;
+      const notesPressed = screen
+        .getByRole("button", { name: "メモ" })
+        .getAttribute("aria-pressed");
 
-      expect([
-        screen.getByRole<HTMLButtonElement>("button", { name: "待った" })
-          .disabled,
-        notes.getAttribute("aria-pressed"),
-      ]).toEqual([false, null]);
+      expect(undoDisabled).toBe(false);
+      expect(notesPressed).toBeNull();
     });
 
     test("メモを押すと、切り替えを通知すること", () => {
@@ -342,6 +348,31 @@ describe("FukumenzanPlay", () => {
     });
   });
 
+  describe("札を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({ initialSelection: { kind: "card", digit: 8 } });
+    });
+
+    test("文字を押すと、その文字に札を入れること", () => {
+      pressLetter("K");
+
+      expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(2, 8);
+    });
+  });
+
+  describe("空の文字を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({ initialSelection: { kind: "letter", letter: 2 } });
+    });
+
+    test("札を押すと、その文字に札を入れ、候補は書かないこと", () => {
+      pressCard("8 の札");
+
+      expect(callbacks.onPlaceDigit.mock.calls).toEqual([[2, 8]]);
+      expect(callbacks.onToggleCandidate).not.toHaveBeenCalled();
+    });
+  });
+
   describe("札の入った文字を選んだ場合", () => {
     beforeEach(() => {
       renderPlay({
@@ -349,20 +380,19 @@ describe("FukumenzanPlay", () => {
           ...emptyState,
           placedDigits: [8, null, null, null, null],
         },
+        initialSelection: { kind: "letter", letter: 0 },
       });
-      pressLetter("B に 8");
     });
 
     test("別の文字を押すと、札は移さず、選びをその文字へ移すこと", () => {
       pressLetter("Y");
+
       const selected = getEquation()
         .getAllByRole("button", { pressed: true })
         .map((tile) => tile.getAttribute("aria-label"));
 
-      expect([callbacks.onPlaceDigit.mock.calls, selected]).toEqual([
-        [],
-        ["Y"],
-      ]);
+      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
+      expect(selected).toEqual(["Y"]);
     });
 
     test("札を別の文字へ運ぶと、札をその文字へ移すこと", () => {
@@ -392,8 +422,7 @@ describe("FukumenzanPlay", () => {
   describe("キーボードで操作した場合", () => {
     describe("文字を選んでいる場合", () => {
       beforeEach(() => {
-        renderPlay({});
-        pressLetter("K");
+        renderPlay({ initialSelection: { kind: "letter", letter: 2 } });
       });
 
       test("数字キーを押すと、その札を文字に入れること", () => {
@@ -404,6 +433,7 @@ describe("FukumenzanPlay", () => {
 
       test("Escape を押すと、選びを外すこと", () => {
         fireEvent.keyDown(document.body, { key: "Escape" });
+
         const pressed = getEquation().queryAllByRole("button", {
           pressed: true,
         });
@@ -414,17 +444,17 @@ describe("FukumenzanPlay", () => {
 
     describe("メモがオンで文字を選んでいる場合", () => {
       beforeEach(() => {
-        renderPlay({ notesMode: true });
-        pressLetter("K");
+        renderPlay({
+          notesMode: true,
+          initialSelection: { kind: "letter", letter: 2 },
+        });
       });
 
       test("数字キーを押すと、札を入れずにその文字に候補を書くこと", () => {
         fireEvent.keyDown(document.body, { key: "3" });
 
-        expect([
-          callbacks.onToggleCandidate.mock.calls,
-          callbacks.onPlaceDigit.mock.calls,
-        ]).toEqual([[[2, 3]], []]);
+        expect(callbacks.onToggleCandidate.mock.calls).toEqual([[2, 3]]);
+        expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
       });
     });
 
@@ -435,8 +465,8 @@ describe("FukumenzanPlay", () => {
             ...emptyState,
             placedDigits: [8, null, null, null, null],
           },
+          initialSelection: { kind: "letter", letter: 2 },
         });
-        pressLetter("K");
       });
 
       test("その札の数字キーは、押さなかったことにすること", () => {
@@ -453,8 +483,8 @@ describe("FukumenzanPlay", () => {
             ...emptyState,
             placedDigits: [null, null, 8, null, null],
           },
+          initialSelection: { kind: "letter", letter: 2 },
         });
-        pressLetter("K に 8");
       });
 
       test.each(["Backspace", "Delete"])(
@@ -473,51 +503,52 @@ describe("FukumenzanPlay", () => {
           );
         });
 
-        test("メニューで押した数字キーと Backspace を、盤面へ流さないこと", () => {
-          const menu = screen.getByRole("menu");
-          fireEvent.keyDown(menu, { key: "3" });
-          fireEvent.keyDown(menu, { key: "Backspace" });
+        test.each(["3", "Backspace"])(
+          "メニューで押した %s を、盤面へ流さないこと",
+          (key) => {
+            fireEvent.keyDown(screen.getByRole("menu"), { key });
 
-          expect([
-            callbacks.onPlaceDigit.mock.calls,
-            callbacks.onReturnDigit.mock.calls,
-          ]).toEqual([[], []]);
+            expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
+            expect(callbacks.onReturnDigit).not.toHaveBeenCalled();
+          },
+        );
+
+        test("メニューで押した Escape で、選びを外さないこと", () => {
+          fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+
+          // メニューが閉じ切る前は、メニューの外が支援技術から隠れているので、隠れた要素も探す。
+          const selected = within(
+            screen.getByRole("group", { name: "式", hidden: true }),
+          ).getAllByRole("button", { pressed: true, hidden: true }).length;
+
+          expect(selected).toBe(4);
         });
       });
     });
   });
 
-  describe("文字を選んでメモの切り替えを押した場合", () => {
-    function pressNotesToggle() {
+  describe.each([
+    ["オン", true],
+    ["オフ", false],
+  ])("メモが%sで文字を選んだ場合", (_, notesMode) => {
+    beforeEach(() => {
+      renderPlay({
+        notesMode,
+        initialSelection: { kind: "letter", letter: 2 },
+      });
+    });
+
+    test("メモの切り替えを押すと、切り替えを通知し、選びを保つこと", () => {
       const notes = screen.getByRole("button", { name: "メモ" });
       fireEvent.pointerDown(notes);
       fireEvent.click(notes);
-    }
 
-    test("メモをオフにしたら、選びを保ち、続けて押した札をその文字に入れること", () => {
-      const { rerender } = renderPlay({ notesMode: true });
-      pressLetter("K");
-      pressNotesToggle();
-      rerender(<PlayWithSelection {...baseProps} notesMode={false} />);
-      pressCard("8 の札");
+      const selected = getEquation()
+        .getAllByRole("button", { pressed: true })
+        .map((tile) => tile.getAttribute("aria-label"));
 
-      expect([
-        callbacks.onToggleNotesMode.mock.calls.length,
-        callbacks.onPlaceDigit.mock.calls,
-      ]).toEqual([1, [[2, 8]]]);
-    });
-
-    test("メモをオンにしたら、選びを保ち、続けて押した札でその文字に候補を書くこと", () => {
-      const { rerender } = renderPlay({ notesMode: false });
-      pressLetter("K");
-      pressNotesToggle();
-      rerender(<PlayWithSelection {...baseProps} notesMode />);
-      pressCard("8 の札");
-
-      expect([
-        callbacks.onToggleCandidate.mock.calls,
-        callbacks.onPlaceDigit.mock.calls,
-      ]).toEqual([[[2, 8]], []]);
+      expect(callbacks.onToggleNotesMode).toHaveBeenCalledOnce();
+      expect(selected).toEqual(Array(4).fill("K"));
     });
   });
 
@@ -527,58 +558,21 @@ describe("FukumenzanPlay", () => {
     });
 
     test("メモのボタンを押した状態で見せること", () => {
-      expect(
-        screen
-          .getByRole("button", { name: "メモ" })
-          .getAttribute("aria-pressed"),
-      ).toBe("true");
-    });
+      const pressed = screen
+        .getByRole("button", { name: "メモ" })
+        .getAttribute("aria-pressed");
 
-    test("文字を押してから札を押すと、候補を書くか消し、札は入れないこと", () => {
-      pressLetter("K");
-      pressCard("8 の札");
-      pressCard("3 の札");
-
-      expect([
-        callbacks.onToggleCandidate.mock.calls,
-        callbacks.onPlaceDigit.mock.calls,
-      ]).toEqual([
-        [
-          [2, 8],
-          [2, 3],
-        ],
-        [],
-      ]);
-    });
-
-    test("札を押してから文字を押すと、候補を書き、続けてほかの文字にも書けるよう札を選んだままにすること", () => {
-      pressCard("8 の札");
-      pressLetter("K");
-      pressLetter("Y");
-
-      expect([
-        callbacks.onToggleCandidate.mock.calls,
-        callbacks.onPlaceDigit.mock.calls,
-        getCardRow()
-          .getByRole("button", { name: "8 の札" })
-          .getAttribute("aria-pressed"),
-      ]).toEqual([
-        [
-          [2, 8],
-          [1, 8],
-        ],
-        [],
-        "true",
-      ]);
+      expect(pressed).toBe("true");
     });
 
     test("札を、刷った面でなく点線の縁の鉛筆の数字で描くこと", () => {
       const card = getCardRow().getByRole("button", { name: "8 の札" });
 
-      expect([
-        hasClassTokens(card, "border-dashed font-medium"),
-        hasClassTokens(card, "border-2 font-semibold"),
-      ]).toEqual([true, false]);
+      const pencil = hasClassTokens(card, "border-dashed font-medium");
+      const printed = hasClassTokens(card, "border-2 font-semibold");
+
+      expect(pencil).toBe(true);
+      expect(printed).toBe(false);
     });
 
     test("札を文字へ運ぶと、札を入れること", () => {
@@ -588,6 +582,48 @@ describe("FukumenzanPlay", () => {
       );
 
       expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(1, 8);
+    });
+  });
+
+  describe("メモがオンで空の文字を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({
+        notesMode: true,
+        initialSelection: { kind: "letter", letter: 2 },
+      });
+    });
+
+    test("札を押すと、候補を書くか消し、札は入れず、続けて書けるよう文字を選んだままにすること", () => {
+      pressCard("8 の札");
+
+      const selected = getEquation()
+        .getAllByRole("button", { pressed: true })
+        .map((tile) => tile.getAttribute("aria-label"));
+
+      expect(callbacks.onToggleCandidate.mock.calls).toEqual([[2, 8]]);
+      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
+      expect(selected).toEqual(Array(4).fill("K"));
+    });
+  });
+
+  describe("メモがオンで札を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({
+        notesMode: true,
+        initialSelection: { kind: "card", digit: 8 },
+      });
+    });
+
+    test("文字を押すと、候補を書き、続けてほかの文字にも書けるよう札を選んだままにすること", () => {
+      pressLetter("K");
+
+      const cardPressed = getCardRow()
+        .getByRole("button", { name: "8 の札" })
+        .getAttribute("aria-pressed");
+
+      expect(callbacks.onToggleCandidate.mock.calls).toEqual([[2, 8]]);
+      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
+      expect(cardPressed).toBe("true");
     });
   });
 
@@ -663,31 +699,32 @@ describe("FukumenzanPlay", () => {
           ...emptyState,
           placedDigits: [8, null, null, null, null],
         },
+        initialSelection: { kind: "letter", letter: 0 },
       });
     });
 
     test("候補を書けないので、列の札を押せない姿にし、押しても何もしないこと", () => {
-      pressLetter("B に 8");
       const card = getCardRow().getByRole("button", { name: "3 の札" });
       fireEvent.click(card);
 
-      expect([
-        card.getAttribute("aria-disabled"),
-        card.firstElementChild?.classList.contains("opacity-35"),
-        callbacks.onToggleCandidate.mock.calls,
-        callbacks.onPlaceDigit.mock.calls,
-      ]).toEqual(["true", true, [], []]);
+      const disabled = card.getAttribute("aria-disabled");
+      const faded = card.firstElementChild?.classList.contains("opacity-35");
+
+      expect(disabled).toBe("true");
+      expect(faded).toBe(true);
+      expect(callbacks.onToggleCandidate).not.toHaveBeenCalled();
+      expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
     });
 
     test("空の文字に選びを移すと、列の札をまた押せる姿に戻すこと", () => {
-      pressLetter("B に 8");
       pressLetter("K");
-      const card = getCardRow().getByRole("button", { name: "3 の札" });
 
-      expect([
-        card.getAttribute("aria-disabled"),
-        card.firstElementChild?.classList.contains("opacity-35"),
-      ]).toEqual(["false", false]);
+      const card = getCardRow().getByRole("button", { name: "3 の札" });
+      const disabled = card.getAttribute("aria-disabled");
+      const faded = card.firstElementChild?.classList.contains("opacity-35");
+
+      expect(disabled).toBe("false");
+      expect(faded).toBe(false);
     });
   });
 
@@ -700,8 +737,8 @@ describe("FukumenzanPlay", () => {
           placedDigits: [8, null, null, null, null],
           candidateDigits: [[], [], [8], [], []],
         },
+        initialSelection: { kind: "letter", letter: 2 },
       });
-      pressLetter("K（候補 8）");
     });
 
     test("空いた所に淡く数字を書き、押すと選んだ文字のその数字の候補を消すこと", () => {
@@ -711,11 +748,9 @@ describe("FukumenzanPlay", () => {
       const shown = slot.querySelector(".opacity-30")?.textContent;
       fireEvent.click(slot);
 
-      expect([
-        shown,
-        callbacks.onToggleCandidate.mock.calls,
-        callbacks.onReturnDigit.mock.calls,
-      ]).toEqual(["8", [[2, 8]], []]);
+      expect(shown).toBe("8");
+      expect(callbacks.onToggleCandidate.mock.calls).toEqual([[2, 8]]);
+      expect(callbacks.onReturnDigit).not.toHaveBeenCalled();
     });
 
     test("その数字のキーを押すと、選んだ文字のその数字の候補を消すこと", () => {
@@ -727,16 +762,19 @@ describe("FukumenzanPlay", () => {
 
   describe("文字を選んだ場合", () => {
     beforeEach(() => {
-      renderPlay({});
-      fireEvent.click(getEquation().getAllByRole("button", { name: "K" })[0]!);
+      renderPlay({ initialSelection: { kind: "letter", letter: 2 } });
     });
+
+    function countSelectedTiles(): number {
+      return getEquation().queryAllByRole("button", { pressed: true }).length;
+    }
 
     test("プレイの中身で式と札の列の外を押すと、選びを外すこと", () => {
       fireEvent.pointerDown(screen.getByRole("main"));
 
-      expect(getEquation().queryAllByRole("button", { pressed: true })).toEqual(
-        [],
-      );
+      const selected = countSelectedTiles();
+
+      expect(selected).toBe(0);
     });
 
     test("縦に続く同じ文字のマスは、間の辺を描かずに1つの輪郭で囲むこと", () => {
@@ -758,22 +796,25 @@ describe("FukumenzanPlay", () => {
       ]);
     });
 
-    test("見出しのメニューを押しても、選びを保ち、続けて押した札をその文字に入れること", () => {
+    test("見出しのメニューを押しても、選びを保つこと", () => {
       fireEvent.pointerDown(
         screen.getByRole("button", { name: "その他の操作" }),
       );
-      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-      pressCard("8 の札");
 
-      expect(callbacks.onPlaceDigit.mock.calls).toEqual([[2, 8]]);
+      // 開いたメニューの外は支援技術から隠れるので、隠れた要素も探す。
+      const selected = within(
+        screen.getByRole("group", { name: "式", hidden: true }),
+      ).getAllByRole("button", { pressed: true, hidden: true }).length;
+
+      expect(selected).toBe(4);
     });
 
     test("遊び方などプレイ画面の外に描かれた所を押しても、選びを保つこと", () => {
       fireEvent.pointerDown(document.body);
 
-      expect(
-        getEquation().getAllByRole("button", { pressed: true }).length,
-      ).toBeGreaterThan(0);
+      const selected = countSelectedTiles();
+
+      expect(selected).toBe(4);
     });
 
     test("札の列を押しても、選びを外さないこと", () => {
@@ -781,9 +822,9 @@ describe("FukumenzanPlay", () => {
         getCardRow().getByRole("button", { name: "2 の札" }),
       );
 
-      expect(
-        getEquation().getAllByRole("button", { pressed: true }).length,
-      ).toBeGreaterThan(0);
+      const selected = countSelectedTiles();
+
+      expect(selected).toBe(4);
     });
   });
 

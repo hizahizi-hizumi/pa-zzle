@@ -66,6 +66,12 @@ import {
 type FukumenzanTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: FukumenzanTutorialProgress;
+  /** 開いたときの選び。渡さなければ何も選ばずに始める。閉じる・もう一度では、渡した選びによらず外す。 */
+  initialSelection?: FukumenzanSelection;
+  /** 開いたときのメモの切り替え。渡さなければオフで始める。閉じる・もう一度では、渡した値によらずオフにする。 */
+  initialNotesMode?: boolean;
   onClose: () => void;
 };
 
@@ -127,13 +133,17 @@ function createOperation(
 export function FukumenzanTutorial({
   open,
   playStart,
+  initialProgress,
+  initialSelection = null,
+  initialNotesMode = false,
   onClose,
 }: FukumenzanTutorialProps) {
-  const [progress, setProgress] = useState<FukumenzanTutorialProgress>(() =>
-    startTutorial(fukumenzanTutorial),
+  const [progress, setProgress] = useState<FukumenzanTutorialProgress>(
+    () => initialProgress ?? startTutorial(fukumenzanTutorial),
   );
-  const [selection, setSelection] = useState<FukumenzanSelection>(null);
-  const [notesMode, setNotesMode] = useState(false);
+  const [selection, setSelection] =
+    useState<FukumenzanSelection>(initialSelection);
+  const [notesMode, setNotesMode] = useState(initialNotesMode);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<FukumenzanTutorialProgress | null>(null);
   const [idleProgress, setIdleProgress] =
