@@ -16,39 +16,44 @@ import { createProblemSeededRandom } from "@/games/problem-seed";
 // 記録した空ける順を与えて、戻すマスと読むモデルを呼んだ回数をなぞる。
 
 describe("reduceMagicSquareGivens", () => {
-  const cases = reference.cases.map((entry) => [entry.id, entry] as const);
+  /** 調査コードの記録と、記録した順に空けて減らした結果。 */
+  const reducedCases = reference.cases.map(
+    (entry) =>
+      [
+        entry.id,
+        entry,
+        reduceMagicSquareGivens(
+          entry.size,
+          entry.solution,
+          entry.removalOrder,
+          entry.maxTier,
+        ),
+      ] as const,
+  );
 
-  test.each(cases)(
+  test.each(reducedCases)(
     "%s を記録した順に空けると、戻すマスと読むモデルを呼んだ回数が調査コードと同じこと",
-    (_, entry) => {
-      const result = reduceMagicSquareGivens(
-        entry.size,
-        entry.solution,
-        entry.removalOrder,
-        entry.maxTier,
-      );
+    (_, entry, result) => {
+      const { keptCells, readCount } = result;
 
-      expect({
-        keptCells: result.keptCells,
-        readCount: result.readCount,
-      }).toEqual({ keptCells: entry.kept, readCount: entry.reduceReadCount });
+      expect({ keptCells, readCount }).toEqual({
+        keptCells: entry.kept,
+        readCount: entry.reduceReadCount,
+      });
     },
   );
 
   // 戻さずに作った候補は、減らした盤面がそのまま問題になる。
-  const unfinishedCases = cases.filter(([, entry]) => entry.addBack === 0);
+  const unfinishedCases = reducedCases.filter(
+    ([, entry]) => entry.addBack === 0,
+  );
 
   test.each(unfinishedCases)(
     "%s の減らした盤面が調査コードの問題と同じこと",
-    (_, entry) => {
-      const result = reduceMagicSquareGivens(
-        entry.size,
-        entry.solution,
-        entry.removalOrder,
-        entry.maxTier,
-      );
+    (_, entry, result) => {
+      const { givens } = result;
 
-      expect(result.givens).toEqual(entry.givens);
+      expect(givens).toEqual(entry.givens);
     },
   );
 });

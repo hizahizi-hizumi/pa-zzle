@@ -1,24 +1,30 @@
 import {
   countMagicSquareSolutions,
   type MagicSquareGrid,
+  type MagicSquareSolverResult,
 } from "@/games/magic-square/problem/generation/solver";
 import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 
 /** 乱択の魔方陣を1回探すときの節点の上限。打ち切ったら、別の並びで探し直す。 */
 export const MAGIC_SQUARE_RANDOM_SEARCH_NODE_CAP = 200_000;
 
-let allSquares4: readonly MagicSquareGrid[] | null = null;
+let allSquares4Enumeration: MagicSquareSolverResult | null = null;
 
-/** 4×4 の魔方陣の全部（7,040 通り）。空の盤面を解法器で数え上げた順に並ぶ。 */
-export function listAllMagicSquares4(): readonly MagicSquareGrid[] {
-  if (allSquares4 === null) {
-    allSquares4 = countMagicSquareSolutions(4, Array(16).fill(0), {
+/** 空の 4×4 の盤面を解法器で数え上げた結果。重いので、1回だけ数え上げて使い回す。 */
+function enumerateAllMagicSquares4(): MagicSquareSolverResult {
+  if (allSquares4Enumeration === null) {
+    allSquares4Enumeration = countMagicSquareSolutions(4, Array(16).fill(0), {
       limit: Number.POSITIVE_INFINITY,
       nodeCap: null,
       collect: true,
-    }).solutions;
+    });
   }
-  return allSquares4;
+  return allSquares4Enumeration;
+}
+
+/** 4×4 の魔方陣の全部（7,040 通り）。空の盤面を解法器で数え上げた順に並ぶ。 */
+export function listAllMagicSquares4(): readonly MagicSquareGrid[] {
+  return enumerateAllMagicSquares4().solutions;
 }
 
 /** 4×4 の答えは、全部の魔方陣から一様に選ぶ。乱択の探索では、見つけやすい魔方陣に偏るため。 */
@@ -50,3 +56,5 @@ export function createRandomMagicSquare(
     }
   }
 }
+
+export const _private = { enumerateAllMagicSquares4 };

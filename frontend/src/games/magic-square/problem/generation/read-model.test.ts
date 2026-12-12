@@ -44,38 +44,41 @@ describe("readMagicSquare", () => {
   const cases = reference.cases.map((entry) => [entry.id, entry] as const);
 
   describe("基準の読み方の場合", () => {
-    test.each(cases)(
-      "%s の所ごとの段・巡・決まったマス・使った読みが調査コードと同じこと",
-      (_, entry) => {
-        const result = readMagicSquare(entry.size, entry.givens);
+    /** 調査コードの記録と、同じ盤面を基準の読み方で読んだ結果。 */
+    const readCases = reference.cases.map(
+      (entry) =>
+        [entry.id, entry, readMagicSquare(entry.size, entry.givens)] as const,
+    );
 
-        expect({
-          status: result.status,
-          steps: result.steps.map(
-            (step): ReferenceStep => [
-              step.tier,
-              step.sweeps,
-              [...step.cells],
-              step.found,
-              [...step.kinds],
-              step.lock,
-              [...step.combos],
-              step.chain,
-            ],
-          ),
-        }).toEqual({
+    test.each(readCases)(
+      "%s の所ごとの段・巡・決まったマス・使った読みが調査コードと同じこと",
+      (_, entry, result) => {
+        const steps = result.steps.map(
+          (step): ReferenceStep => [
+            step.tier,
+            step.sweeps,
+            [...step.cells],
+            step.found,
+            [...step.kinds],
+            step.lock,
+            [...step.combos],
+            step.chain,
+          ],
+        );
+
+        expect({ status: result.status, steps }).toEqual({
           status: entry.read.status,
           steps: entry.read.steps as unknown as ReferenceStep[],
         });
       },
     );
 
-    test.each(cases)(
+    test.each(readCases)(
       "%s を読み切った盤面が答えの魔方陣で、単位の読みを打ち切らないこと",
-      (_, entry) => {
-        const result = readMagicSquare(entry.size, entry.givens);
+      (_, entry, result) => {
+        const { grid, cappedReads } = result;
 
-        expect({ grid: result.grid, cappedReads: result.cappedReads }).toEqual({
+        expect({ grid, cappedReads }).toEqual({
           grid: entry.solution,
           cappedReads: 0,
         });
