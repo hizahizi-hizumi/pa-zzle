@@ -14,8 +14,13 @@ type HitofudePuzzleTutorialRewindProps = {
 const REWIND_STEP_MS = 45;
 const REWIND_SETTLE_MS = 200;
 
+function getShorteningDelayMs(index: number): number {
+  return REWIND_SETTLE_MS + index * REWIND_STEP_MS;
+}
+
 function getRewindDurationMs(pathLength: number): number {
-  return REWIND_SETTLE_MS * 2 + (pathLength - 2) * REWIND_STEP_MS;
+  const lastShorteningIndex = pathLength - 2;
+  return getShorteningDelayMs(lastShorteningIndex) + REWIND_SETTLE_MS;
 }
 
 /** 導入で、ゴールの道を終点から始点まで1マスずつ巻き戻し、始めの盤面へ移す。 */
@@ -44,7 +49,7 @@ export function HitofudePuzzleTutorialRewind({
       ...shortenings.map((nextLength, index) =>
         window.setTimeout(
           () => setLength(nextLength),
-          REWIND_SETTLE_MS + index * REWIND_STEP_MS,
+          getShorteningDelayMs(index),
         ),
       ),
       window.setTimeout(onComplete, getRewindDurationMs(path.length)),
