@@ -48,7 +48,7 @@ const animate = vi.fn(function createPendingAnimation(): Animation {
 });
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   finishAnimations = () => {};
   Element.prototype.animate = animate as unknown as Element["animate"];
@@ -102,24 +102,19 @@ describe("GoalPlayback", () => {
     });
 
     test("開いた直後は、札の無い式を見せ、見せ直すボタンを出さないこと", () => {
-      expect([listPlacedTiles(), getReplayButton().disabled]).toEqual([
-        [],
-        true,
-      ]);
+      const placed = listPlacedTiles();
+      const replayDisabled = getReplayButton().disabled;
+
+      expect(placed).toEqual([]);
+      expect(replayDisabled).toBe(true);
     });
 
     test("始まりを見せた後、一の位の D から札を1文字ずつ入れていくこと", () => {
       advance(GOAL_START_HOLD_MS + GOAL_STEP_INTERVAL_MS);
 
-      expect(new Set(listPlacedTiles())).toEqual(new Set(["D に 8", "E に 2"]));
-    });
+      const placed = new Set(listPlacedTiles());
 
-    test("入れ終えたら、本番のクリア演出で答えの桁を動かすこと", () => {
-      advance(celebrateAt);
-
-      expect([listPlacedTiles().length, animate.mock.calls.length]).toEqual([
-        10, 4,
-      ]);
+      expect(placed).toEqual(new Set(["D に 8", "E に 2"]));
     });
 
     test("入れ終える前は、クリア演出を始めないこと", () => {
@@ -128,47 +123,64 @@ describe("GoalPlayback", () => {
       expect(animate).not.toHaveBeenCalled();
     });
 
-    test("札を入れていく間もクリア演出の間も、音を鳴らさないこと", async () => {
+    test("入れ終えたら、本番のクリア演出で答えの桁を動かすこと", () => {
       advance(celebrateAt);
-      await finishClearAnimation();
 
-      expect([
-        vi.mocked(playSound).mock.calls.length,
-        vi.mocked(playLayeredSound).mock.calls.length,
-      ]).toEqual([0, 0]);
-    });
+      const placedCount = listPlacedTiles().length;
 
-    test("クリア演出を終えたら、見せ直すボタンを出して飛ばす面を外すこと", async () => {
-      advance(celebrateAt);
-      await finishClearAnimation();
-
-      expect([getReplayButton().disabled, querySkipTarget()]).toEqual([
-        false,
-        null,
-      ]);
+      expect(placedCount).toBe(10);
+      expect(animate).toHaveBeenCalledTimes(4);
     });
 
     test("入れていく途中で盤面を押すと、残りを飛ばして入れ終えた姿を見せること", () => {
       advance(GOAL_START_HOLD_MS);
-
       fireEvent.click(querySkipTarget()!);
 
-      expect([listPlacedTiles().length, getReplayButton().disabled]).toEqual([
-        10,
-        false,
-      ]);
+      const placedCount = listPlacedTiles().length;
+      const replayDisabled = getReplayButton().disabled;
+
+      expect(placedCount).toBe(10);
+      expect(replayDisabled).toBe(false);
     });
 
-    test("飛ばした後に見せ直すと、札の無い式から入れ直すこと", () => {
-      fireEvent.click(querySkipTarget()!);
-      fireEvent.click(getReplayButton());
-      const afterReplay = listPlacedTiles().length;
-      advance(GOAL_START_HOLD_MS);
+    describe("入れ終えてクリア演出を終えた場合", () => {
+      beforeEach(async () => {
+        advance(celebrateAt);
+        await finishClearAnimation();
+      });
 
-      expect([afterReplay, new Set(listPlacedTiles())]).toEqual([
-        0,
-        new Set(["D に 8"]),
-      ]);
+      test("札を入れていく間もクリア演出の間も、音を鳴らさないこと", () => {
+        const sounds = vi.mocked(playSound).mock.calls.length;
+        const layeredSounds = vi.mocked(playLayeredSound).mock.calls.length;
+
+        expect(sounds).toBe(0);
+        expect(layeredSounds).toBe(0);
+      });
+
+      test("見せ直すボタンを出して飛ばす面を外すこと", () => {
+        const replayDisabled = getReplayButton().disabled;
+        const skipTarget = querySkipTarget();
+
+        expect(replayDisabled).toBe(false);
+        expect(skipTarget).toBeNull();
+      });
+    });
+
+    describe("飛ばした場合", () => {
+      beforeEach(() => {
+        fireEvent.click(querySkipTarget()!);
+      });
+
+      test("見せ直すと、札の無い式から入れ直すこと", () => {
+        fireEvent.click(getReplayButton());
+        const afterReplay = listPlacedTiles().length;
+        advance(GOAL_START_HOLD_MS);
+
+        const placed = new Set(listPlacedTiles());
+
+        expect(afterReplay).toBe(0);
+        expect(placed).toEqual(new Set(["D に 8"]));
+      });
     });
   });
 
@@ -181,11 +193,12 @@ describe("GoalPlayback", () => {
     test("始まりを見せた後、動かさずに入れ終えた式を見せ、見せ直すボタンを出すこと", () => {
       advance(GOAL_START_HOLD_MS);
 
-      expect([
-        listPlacedTiles().length,
-        animate.mock.calls.length,
-        getReplayButton().disabled,
-      ]).toEqual([10, 0, false]);
+      const placedCount = listPlacedTiles().length;
+      const replayDisabled = getReplayButton().disabled;
+
+      expect(placedCount).toBe(10);
+      expect(animate).not.toHaveBeenCalled();
+      expect(replayDisabled).toBe(false);
     });
   });
 });

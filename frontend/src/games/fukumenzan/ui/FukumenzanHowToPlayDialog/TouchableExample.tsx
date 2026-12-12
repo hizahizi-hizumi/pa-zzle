@@ -167,6 +167,10 @@ function renderCaption(
 
 type TouchableExampleProps = {
   example: FukumenzanHowToPlayExample;
+  /** 描いたときのメモの切り替え。渡さなければオフで始める。 */
+  initialNotesMode?: boolean;
+  /** 描いたときの選び。渡さなければ何も選ばずに始める。 */
+  initialSelection?: FukumenzanSelection;
 };
 
 /**
@@ -179,15 +183,20 @@ type TouchableExampleProps = {
  * 音は本番と同じフックで鳴らす。
  * 盤面が触る前と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
  */
-export function TouchableExample({ example }: TouchableExampleProps) {
+export function TouchableExample({
+  example,
+  initialNotesMode = false,
+  initialSelection = null,
+}: TouchableExampleProps) {
   const problem = getExampleProblem(example);
   const [puzzleState, setPuzzleState] = useState(() =>
     createExamplePuzzleState(example),
   );
   // 盤面は、運んだ札を離すと選びを解く知らせと札を入れる手を続けて送る。次の手を今の姿へ当てるため、姿を同時に持つ。
   const puzzleStateRef = useRef(puzzleState);
-  const [notesMode, setNotesMode] = useState(false);
-  const [selection, setSelection] = useState<FukumenzanSelection>(null);
+  const [notesMode, setNotesMode] = useState(initialNotesMode);
+  const [selection, setSelection] =
+    useState<FukumenzanSelection>(initialSelection);
   const [clearAnimationDone, setClearAnimationDone] = useState(false);
   const [operation, setOperation] = useState<FukumenzanOperation | null>(null);
   const reportChange = useReportHowToPlayExampleChange();
