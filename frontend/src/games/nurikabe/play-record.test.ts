@@ -19,7 +19,7 @@ const problemIdentity: NurikabeProblemIdentity = {
   conditions: { width: 10, height: 10 },
 };
 
-// 基準時間は 15 + 58×2 + 30×2 + 5×6 = 221秒。
+// 基準時間は 221秒。
 const workload = { seaCellCount: 58, roundCount: 30, hardRoundCount: 5 };
 
 const performance = {
@@ -98,9 +98,9 @@ describe("isNurikabePlayRecord", () => {
     ["未知の payload の版", { ...record, payloadVersion: 2 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
     [
-      "今の生成器の版で盤の大きさが無い identity",
+      "生成器の版が無い identity",
       withPayload({
-        problemIdentity: { ...problemIdentity, conditions: {} },
+        problemIdentity: { ...problemIdentity, generatorVersion: "" },
       }),
     ],
     ["作業の量が無い記録", withPayload({ workload: undefined })],
@@ -142,6 +142,16 @@ describe("nurikabePlayRecordDefinition", () => {
     const comparisonKey = nurikabePlayRecordDefinition.getComparisonKey(record);
 
     expect(comparisonKey).toBe("4");
+  });
+
+  test("図鑑の出来に、クリア時間と、消した海をミスとして渡すこと", () => {
+    const performance =
+      nurikabePlayRecordDefinition.getClearPerformance(record);
+
+    expect(performance).toEqual({
+      elapsedMs: 231_000,
+      mistakeCount: 2,
+    });
   });
 
   test("自己ベストを評価点は高いほど、基準時間との差と海を消したマスの数は小さいほど良いとして比べること", () => {

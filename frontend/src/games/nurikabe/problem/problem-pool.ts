@@ -17,15 +17,12 @@ import {
 } from "@/games/nurikabe/puzzle/board";
 import {
   createBoardSizeFeatureValue,
+  createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/**
- * 問題集の1問。盤の行を上からつないだ文字列で持ち、数字の無いマスは `.`、数字は36進1文字。
- * 答えはどの問題も1つで、クリアは決まりで判定するので持たない。
- * `roundCount` / `hardRoundCount` は生成時に読むモデルで解いた読みの量（`NurikabeReadingWorkload`）。遊ぶときに解き直さないために持つ。
- */
+/** プレイ時に読むモデルを走らせずに済むよう、読みの量を問題集に保存する。 */
 export type NurikabeProblemPoolEntry = readonly [
   width: number,
   height: number,
@@ -100,14 +97,12 @@ const poolIndex = createProblemPoolIndex(
   toNurikabePoolIdentity,
 );
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listNurikabePoolProblemIds(
   difficulty: NurikabeDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findNurikabePoolEntryByProblemId(
   difficulty: NurikabeDifficulty,
   problemId: string,
@@ -117,7 +112,6 @@ export function findNurikabePoolEntryByProblemId(
 
 let entriesBySeed: ReadonlyMap<string, NurikabeProblemPoolEntry> | undefined;
 
-/** 生成器の版が今と違う identity と、問題集に無い identity には `null` を返す。 */
 export function findNurikabePoolEntry(
   identity: NurikabeProblemIdentity,
 ): NurikabeProblemPoolEntry | null {
@@ -137,19 +131,33 @@ export function findNurikabePoolEntry(
     : null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。 */
 export type NurikabeProblemFeatures = {
   width: number;
   height: number;
+  maximumClue: number;
 };
 
-/** 図鑑の絞り込みでレベルの全問について求めるので、問題を復元せず問題集の項目から求める。 */
+/** 図鑑の絞り込みでレベルの全問について求めるので、盤の復元と問題の検査をしない。 */
+function getNurikabePoolEntryFeatures([
+  width,
+  height,
+  board,
+]: NurikabeProblemPoolEntry): NurikabeProblemFeatures {
+  let maximumClue = 0;
+  for (const character of board) {
+    if (character !== ".") {
+      maximumClue = Math.max(maximumClue, Number.parseInt(character, 36));
+    }
+  }
+  return { width, height, maximumClue };
+}
+
 export function findNurikabePoolProblemFeatures(
   difficulty: NurikabeDifficulty,
   problemId: string,
 ): NurikabeProblemFeatures | null {
   const entry = findNurikabePoolEntryByProblemId(difficulty, problemId);
-  return entry ? { width: entry[0], height: entry[1] } : null;
+  return entry ? getNurikabePoolEntryFeatures(entry) : null;
 }
 
 export const nurikabeProblemFeatureAxes = [
@@ -159,7 +167,15 @@ export const nurikabeProblemFeatureAxes = [
       return createBoardSizeFeatureValue(height, width);
     },
   },
+  {
+    id: "largest-island",
+    getValue({ maximumClue }) {
+      return createCountFeatureValue(maximumClue);
+    },
+  },
 ] as const satisfies readonly ProblemFeatureAxis<NurikabeProblemFeatures>[];
 
 export type NurikabeProblemFeatureAxisId =
   (typeof nurikabeProblemFeatureAxes)[number]["id"];
+
+export const _private = { getNurikabePoolEntryFeatures };

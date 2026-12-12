@@ -53,7 +53,6 @@ type CreateNurikabePlayRecordInput = {
   result: NurikabeSessionResult;
 };
 
-/** 待ったは1回ごとに1回以上の押す操作を取り消すので、押した回数を超えない。 */
 function isNurikabePerformance(value: unknown): value is NurikabeSessionResult {
   return (
     isRecordObject(value) &&
@@ -185,9 +184,11 @@ export const nurikabePlayRecordDefinition = {
     return isNurikabePlayRecord(record) ? record.payload.difficulty : null;
   },
   getClearPerformance(record) {
-    return isNurikabePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
+    if (!isNurikabePlayRecord(record)) {
+      return null;
+    }
+    const { elapsedMs, seaErasureCount } = record.payload.performance;
+    return { elapsedMs, mistakeCount: seaErasureCount };
   },
   personalBestMetrics: [
     {
