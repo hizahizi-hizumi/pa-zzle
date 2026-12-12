@@ -34,34 +34,32 @@ const ruleExamples = [
   readonly LightUpHowToPlayBoard[],
 ])[];
 
+/** できる形とできない形の、押す前と手がかりを押した後の判定。暗い床は違反ではないので、全部照らすの崩れた姿は途中になる。 */
+const expectedVerdicts = {
+  coverage: [
+    ["allowed", "incomplete"],
+    ["incomplete", "allowed"],
+  ],
+  conflict: [
+    ["allowed", "disallowed"],
+    ["disallowed", "allowed"],
+  ],
+  clue: [
+    ["allowed", "disallowed"],
+    ["disallowed", "allowed"],
+  ],
+} as const;
+
 describe("ルールの例", () => {
   test.each(ruleExamples)(
-    "%s のできる形は最初 ✓ で、手がかりを押すと ✕ になること",
-    (rule, [allowed]) => {
-      const figure = allowed ?? { rows: [] };
+    "%s の例の対が、押す前と手がかりを押した後で、本番の判定どおりに替わること",
+    (rule, figures) => {
+      const verdicts = figures.map((figure) => [
+        judgeLightUpExample(createLightUpExampleBoard(figure), rule),
+        judgeLightUpExample(pressHint(figure), rule),
+      ]);
 
-      const before = judgeLightUpExample(
-        createLightUpExampleBoard(figure),
-        rule,
-      );
-      const after = judgeLightUpExample(pressHint(figure), rule);
-
-      expect([before, after]).toEqual(["allowed", "disallowed"]);
-    },
-  );
-
-  test.each(ruleExamples)(
-    "%s のできない形は最初 ✕ で、手がかりを押すと ✓ になること",
-    (rule, [, disallowed]) => {
-      const figure = disallowed ?? { rows: [] };
-
-      const before = judgeLightUpExample(
-        createLightUpExampleBoard(figure),
-        rule,
-      );
-      const after = judgeLightUpExample(pressHint(figure), rule);
-
-      expect([before, after]).toEqual(["disallowed", "allowed"]);
+      expect(verdicts).toEqual(expectedVerdicts[rule]);
     },
   );
 
@@ -91,6 +89,18 @@ describe("光の届き方の例", () => {
       conflictingBulbIndices: [],
       overfilledClueIndices: [],
     });
+  });
+});
+
+describe("listLightUpExampleOtherViolations", () => {
+  test("ルールを渡さない例では、照らし合う電球も多すぎる数字も挙げること", () => {
+    const example = createLightUpExampleBoard({ rows: [".*.", "*1.", "..."] });
+
+    const violations = listLightUpExampleOtherViolations(
+      tapLightUpExampleCell(example, 0, "forward").example,
+    );
+
+    expect(violations).toEqual(["conflict", "clue"]);
   });
 });
 
@@ -145,8 +155,20 @@ describe("findLightUpExampleHintCell", () => {
 });
 
 describe("hasLightUpExampleDelayedMarkAppeared", () => {
-  test("照らし合う電球が新しく出たら、待ってから出す印があるとすること", () => {
+  test("置いた電球がその場で照らし合うと、盤面はすぐ赤くするので待たないこと", () => {
     const figure = conflictExamples[0];
+    const before = createLightUpExampleBoard(figure);
+
+    const appeared = hasLightUpExampleDelayedMarkAppeared(
+      before,
+      pressHint(figure),
+    );
+
+    expect(appeared).toBe(false);
+  });
+
+  test("置いた電球で数字が多すぎになると、あった数字の赤を待つこと", () => {
+    const figure = clueExamples[0];
     const before = createLightUpExampleBoard(figure);
 
     const appeared = hasLightUpExampleDelayedMarkAppeared(
@@ -157,7 +179,7 @@ describe("hasLightUpExampleDelayedMarkAppeared", () => {
     expect(appeared).toBe(true);
   });
 
-  test("数字がちょうどになったら、待ってから出す印があるとすること", () => {
+  test("数字がちょうどになったら、薄くなるのを待つこと", () => {
     const figure = clueExamples[1];
     const before = createLightUpExampleBoard(figure);
 

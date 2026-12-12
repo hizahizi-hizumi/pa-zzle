@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
@@ -65,6 +65,13 @@ export function GoalPlayback() {
     };
   }, [settled]);
 
+  // 完成演出を始めるなどで描き直しても最後の電球の動きを流し直さないよう、置いた数が変わるときだけ作る。
+  const figure = useMemo(() => createGoalFigure(placedCount), [placedCount]);
+  const operation = useMemo(
+    () => (settled ? null : createPlacedOperation(placedCount)),
+    [settled, placedCount],
+  );
+
   const finishCelebration = useCallback(() => {
     setCelebrating(false);
     setSettled(true);
@@ -91,10 +98,10 @@ export function GoalPlayback() {
           onComplete={finishCelebration}
         >
           <HowToPlayFigure
-            figure={createGoalFigure(placedCount)}
+            figure={figure}
             size="goal"
             label="ゴールの盤面"
-            operation={settled ? null : createPlacedOperation(placedCount)}
+            operation={operation}
           />
         </LightUpClearAnimation>
       }

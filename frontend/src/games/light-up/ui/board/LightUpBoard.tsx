@@ -35,7 +35,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 type LightUpBoardProps = {
   size: number;
   cells: readonly LightUpCellView[];
-  /** 通常のプレイで、置いた電球の光を伸ばすのに使う。遊び方の図では渡さない。 */
+  /** 置いた電球の光を伸ばすのに使う。プレイ画面と、遊び方の触れる例とゴールの盤面で渡し、押せない図では渡さない。 */
   operation?: LightUpOperation | null;
   interactionDisabled: boolean;
   /** マスの上に重ねる物（遊び方の例の、押す所の手がかりや押した所の枠）。マスの番号ごとに渡す。 */

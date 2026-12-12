@@ -33,7 +33,7 @@ export function createLightUpExampleBoard({
   return parseLightUpFigure(rows);
 }
 
-export function listLightUpExampleCellViews({
+function listLightUpExampleCellViews({
   board,
   placements,
 }: LightUpExampleBoard): LightUpCellView[] {
@@ -83,13 +83,13 @@ export function tapLightUpExampleCell(
 
 /**
  * 例が教える形のルール。
- * - `coverage`: 床を全部照らす。
+ * - `coverage`: 床を全部照らす。暗い床は違反ではなく照らし終えていない途中の姿なので、✕ にせず途中とする。
  * - `conflict`: 電球どうしが照らし合わない。
  * - `clue`: 数字の柱に接する電球が数字と同じ数。
  */
 export type LightUpExampleRule = "coverage" | "conflict" | "clue";
 
-/** 例の今の姿の判定。`incomplete` は、数字に接する電球がまだ足りない途中の姿。 */
+/** 例の今の姿の判定。`incomplete` は、暗い床が残る・数字に接する電球がまだ足りない途中の姿。 */
 export type LightUpExampleVerdict = "allowed" | "disallowed" | "incomplete";
 
 function hasDarkFloor({ board, placements }: LightUpExampleBoard): boolean {
@@ -113,7 +113,7 @@ export function judgeLightUpExample(
 ): LightUpExampleVerdict {
   switch (rule) {
     case "coverage":
-      return hasDarkFloor(example) ? "disallowed" : "allowed";
+      return hasDarkFloor(example) ? "incomplete" : "allowed";
     case "conflict":
       return findLightUpRuleViolations(example.board, example.placements)
         .conflictingBulbIndices.length > 0
@@ -131,10 +131,13 @@ export function judgeLightUpExample(
   }
 }
 
-/** 例が教えるルールとは別に、例の今の姿が反しているルール。盤面が赤くなる違反だけを数える。 */
+/**
+ * 例が教えるルールとは別に、例の今の姿が反しているルール。盤面が赤くなる違反だけを数える。
+ * ルールを渡さない例（光の届き方）では、赤くなる違反をすべて挙げる。
+ */
 export function listLightUpExampleOtherViolations(
   example: LightUpExampleBoard,
-  rule: LightUpExampleRule,
+  rule?: LightUpExampleRule,
 ): ("conflict" | "clue")[] {
   const { conflictingBulbIndices, overfilledClueIndices } =
     findLightUpRuleViolations(example.board, example.placements);
@@ -148,26 +151,40 @@ export function listLightUpExampleOtherViolations(
   ];
 }
 
+function readMarks(view: LightUpCellView | undefined) {
+  return {
+    violated: view?.conflicting === true || view?.clueState === "over",
+    exact: view?.clueState === "exact",
+  };
+}
+
 /**
- * 盤面で、待ってから出す印（違反の赤・ちょうどの数字の薄さ）が、前の姿に無かったのに新しく出たマスがあるか。
- * 出るときだけ盤面が待つので、判定の言葉もそのときだけ待って盤面とそろえる。
+ * 盤面で、違反の赤・ちょうどの数字の薄さが、前の姿に無かったのに新しく出るまで待つか。
+ * 盤面はあったマスに出る印を待ってから出すが、新しく置いた電球はその場で赤く描くので、そのときは待たない。
+ * 判定の言葉も、盤面に最初の印が出るのと同時に替える。
  */
 export function hasLightUpExampleDelayedMarkAppeared(
   previous: LightUpExampleBoard,
   next: LightUpExampleBoard,
 ): boolean {
   const previousViews = listLightUpExampleCellViews(previous);
-  return listLightUpExampleCellViews(next).some((view, cellIndex) => {
-    const before = previousViews[cellIndex];
-    const marked = (candidate: LightUpCellView | undefined) => ({
-      violated:
-        candidate?.conflicting === true || candidate?.clueState === "over",
-      exact: candidate?.clueState === "exact",
-    });
-    const now = marked(view);
-    const was = marked(before);
-    return (now.violated && !was.violated) || (now.exact && !was.exact);
-  });
+  const appeared = listLightUpExampleCellViews(next).flatMap(
+    (view, cellIndex) => {
+      const before = previousViews[cellIndex];
+      const now = readMarks(view);
+      const was = readMarks(before);
+      return (now.violated && !was.violated) || (now.exact && !was.exact)
+        ? [
+            {
+              cellIndex,
+              placedBulb:
+                view.placement === "bulb" && before?.placement !== "bulb",
+            },
+          ]
+        : [];
+    },
+  );
+  return appeared.length > 0 && appeared.every(({ placedBulb }) => !placedBulb);
 }
 
 /** 例が最初の姿から変わったか。 */

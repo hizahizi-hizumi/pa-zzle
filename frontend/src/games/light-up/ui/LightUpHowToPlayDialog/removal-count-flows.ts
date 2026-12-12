@@ -26,6 +26,8 @@ export type LightUpRemovalCountFigure = {
   frames: LightUpRemovalCountFrame[];
   /** コマの間の矢印に添える、手の名前。 */
   steps: string[];
+  /** 最後のコマから1つ前のコマへ戻す手の名前。 */
+  returnStep?: string;
   /** 本番の数え方で数えた外した電球の数。 */
   removedBulbCount: number;
 };
@@ -38,7 +40,11 @@ function applyMove(
 ): LightUpSession {
   switch (move.type) {
     case "press":
-      return cycleLightUpSessionCell(session, move.cellIndex, "forward", 0);
+      return Array.from({ length: move.count ?? 1 }).reduce<LightUpSession>(
+        (current) =>
+          cycleLightUpSessionCell(current, move.cellIndex, "forward", 0),
+        session,
+      );
     case "undo":
       return Array.from({ length: move.count }).reduce<LightUpSession>(
         (current) => undoLightUpSession(current),
@@ -52,7 +58,9 @@ function applyMove(
 function describeMove(move: LightUpRemovalCountMove): string {
   switch (move.type) {
     case "press":
-      return pressWord;
+      return move.count === undefined || move.count === 1
+        ? pressWord
+        : `${pressWord}/${move.count}回`;
     case "undo":
       return move.count === 1
         ? PLAY_OPERATION_PHRASES.undo
@@ -78,6 +86,7 @@ function toFrame(
  */
 export function createLightUpRemovalCountFigure({
   moves,
+  returnMove,
 }: LightUpRemovalCountFlow): LightUpRemovalCountFigure {
   const opened = removalCountOpening.reduce(
     applyMove,
@@ -89,9 +98,15 @@ export function createLightUpRemovalCountFigure({
     session = applyMove(session, move);
     frames.push(toFrame(session, move));
   }
+  if (returnMove !== undefined) {
+    session = applyMove(session, returnMove);
+  }
   return {
     frames,
     steps: moves.map(describeMove),
+    ...(returnMove === undefined
+      ? {}
+      : { returnStep: describeMove(returnMove) }),
     removedBulbCount: getLightUpSessionRemovedBulbCount(session),
   };
 }

@@ -1,5 +1,12 @@
 import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
 import {
+  createLightUpSession,
+  cycleLightUpSessionCell,
+  getLightUpSessionRemovedBulbCount,
+  type LightUpSession,
+} from "@/games/light-up/session/session";
+import {
+  parseLightUpFigure,
   removalCountFlows,
   removalCountRows,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
@@ -53,6 +60,15 @@ describe("createLightUpRemovalCountFigure", () => {
       1,
     ],
     [
+      "戻って押してから/続けて押して/電球に戻す",
+      [
+        ["#*", ".#"],
+        ["#x", ".#"],
+      ],
+      ["押す", "押す"],
+      0,
+    ],
+    [
       "ほかのマスを/押してから/「待った」で消す",
       [
         ["#*", ".#"],
@@ -101,5 +117,32 @@ describe("createLightUpRemovalCountFigure", () => {
     const pressed = figure?.frames.map(({ pressedCell }) => pressedCell);
 
     expect(pressed).toEqual([undefined, 2, 1]);
+  });
+
+  test("戻す手のある流れだけに、戻す手の言葉を添えること", () => {
+    const returnSteps = flows.map(([, figure]) => figure.returnStep);
+
+    expect(returnSteps).toEqual([
+      undefined,
+      undefined,
+      "押す/2回",
+      undefined,
+      undefined,
+    ]);
+  });
+
+  test("戻って印にした床を続けて2回押すと、最後の1つ前のコマと同じ姿に戻ること", () => {
+    const pressFloor = (session: LightUpSession, cellIndex: number) =>
+      cycleLightUpSessionCell(session, cellIndex, "forward", 0);
+    const opened = [2, 2, 1].reduce(
+      pressFloor,
+      createLightUpSession(parseLightUpFigure(removalCountRows), 0),
+    );
+    const pressedOther = pressFloor(opened, 2);
+
+    const returned = [1, 1, 1].reduce(pressFloor, pressedOther);
+
+    expect(returned.puzzleState).toEqual(pressedOther.puzzleState);
+    expect(getLightUpSessionRemovedBulbCount(returned)).toBe(0);
   });
 });

@@ -17,9 +17,10 @@ type CycleFigureProps = {
   currentFrame: number;
 };
 
+/** 読み上げの名前。触れる床と同じく、本番の盤面のマスの読み上げ名で言う。 */
 const placementNames = {
   bulb: "電球",
-  mark: "印",
+  mark: "置かない印",
 } as const satisfies Record<Exclude<LightUpPlacement, null>, string>;
 
 function getStepName(rows: readonly string[]): string {

@@ -161,15 +161,19 @@ export const removalCountRows = ["#.", ".#"] as const;
 const upperRightFloor = 1;
 const lowerLeftFloor = 2;
 
-/** 流れの1手。床を押すか、待ったを何回か押すか、盤面を戻す。 */
+/** 流れの1手。床を何回か続けて押すか、待ったを何回か押すか、盤面を戻す。 */
 export type LightUpRemovalCountMove =
-  | { type: "press"; cellIndex: number }
+  | { type: "press"; cellIndex: number; count?: number }
   | { type: "undo"; count: number }
   | { type: "restart" };
 
-/** 外した電球の数え方の流れ1つ。数えた値は、本番の session でこの手を進めて求める。 */
+/**
+ * 外した電球の数え方の流れ1つ。数えた値は、本番の session でこの手を進めて求める。
+ * `returnMove` は、最後のコマから1つ前のコマと同じ姿へ戻す手。
+ */
 export type LightUpRemovalCountFlow = {
   moves: readonly LightUpRemovalCountMove[];
+  returnMove?: LightUpRemovalCountMove;
   caption: string;
 };
 
@@ -191,6 +195,14 @@ export const removalCountFlows = [
       { type: "press", cellIndex: upperRightFloor },
     ],
     caption: "ほかのマスを/押してから/戻って押す",
+  },
+  {
+    moves: [
+      { type: "press", cellIndex: lowerLeftFloor },
+      { type: "press", cellIndex: upperRightFloor },
+    ],
+    returnMove: { type: "press", cellIndex: upperRightFloor, count: 2 },
+    caption: "戻って押してから/続けて押して/電球に戻す",
   },
   {
     moves: [
