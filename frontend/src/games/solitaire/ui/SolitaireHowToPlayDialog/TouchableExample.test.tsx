@@ -430,7 +430,7 @@ describe("並びの対の場合", () => {
     const captions = readShownCaptions();
     const previews = readLandingPreviews();
 
-    expect(captions).toEqual(["9♠から\n3枚が動く", "8♥から\n2枚が動く"]);
+    expect(captions).toEqual(["9♠から3枚が動く", "8♥から2枚が動く"]);
     expect(previews).toEqual(["3", "2"]);
   });
 
@@ -439,7 +439,7 @@ describe("並びの対の場合", () => {
     const captions = readShownCaptions();
     const previews = readLandingPreviews();
 
-    expect(captions).toEqual(["9♠から\n3枚が動く"]);
+    expect(captions).toEqual(["9♠から3枚が動く"]);
     expect(previews).toEqual(["3"]);
   });
 
@@ -453,8 +453,8 @@ describe("並びの対の場合", () => {
     fireEvent.click(getPile(/^列2、♣9/));
 
     expect(readShownCaptions()).toEqual([
-      "9♠から\n3枚が動く",
-      "8♥から\n2枚が動いた",
+      "9♠から3枚が動く",
+      "8♥から2枚が動いた",
     ]);
     expect(readLandingPreviews()).toEqual(["3"]);
     expect(readHintedPiles()).toEqual(["column"]);
@@ -795,7 +795,7 @@ describe("describeAmount", () => {
     [
       "元の列へ戻して置き元を選び直した姿は、今の盤面で動く札と枚数を言うこと",
       [column(1), column(1), column(0), column(0)],
-      "8♥から\n2枚が動く",
+      "8♥から2枚が動く",
     ],
   ] as const;
 

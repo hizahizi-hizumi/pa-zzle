@@ -122,9 +122,8 @@ function describeCards(card: SolitaireCard, cardCount: number): string {
   return cardCount === 1 ? face : `${face}から${cardCount}枚`;
 }
 
-/** 動く札と枚数。2つの例を狭い面でも横に並べられるよう、札と枚数で行を分ける。 */
 function describeRun(card: SolitaireCard, cardCount: number): string {
-  return `${formatSolitaireCardFace(card)}から\n${cardCount}枚`;
+  return `${formatSolitaireCardFace(card)}から${cardCount}枚`;
 }
 
 /** 例が見せる手でこれから動く札。例が見せる手の置き元を選んでいないとき・打てないとき・打った後は `null`。 */
@@ -296,7 +295,7 @@ function listEventTexts(example: SolitaireHowToPlayExample): string[] {
   ];
 }
 
-/** 入れ替える言葉の層。どれも見せない間も、いちばん長い言葉の場所を取る。言葉の中の改行で行を分ける。 */
+/** 入れ替える言葉の層。どれも見せない間も、いちばん長い言葉の場所を取る。 */
 function renderTextLayers(texts: readonly string[], shown: string) {
   return (
     <HowToPlayCaptionLayers
@@ -304,7 +303,7 @@ function renderTextLayers(texts: readonly string[], shown: string) {
         id: text,
         shown: text === shown,
         content: (
-          <span className="whitespace-pre-line text-center">
+          <span className="whitespace-nowrap">
             <SolitaireCardText text={text} />
           </span>
         ),

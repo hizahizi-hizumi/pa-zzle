@@ -158,7 +158,7 @@ const stabilityZeroScoreMoveCount = Math.ceil(
 
 /** 点ごとの決まり方。安定性は満点から取り消した手1手ごとに引き、速さは基準時間を超えた分だけ下がる（score.ts）。 */
 const scoreLeads = {
-  stability: `満点から/1手/取り消すごとに/引きます。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
+  stability: `満点から/引いていきます。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
 } as const satisfies Record<keyof typeof SOLITAIRE_SCORE_MAXIMUMS, string>;
 
@@ -214,7 +214,7 @@ export function SolitaireHowToPlayDialog({
           {renderPairRule(
             {
               text: "数が/1つずつ/小さくなって/色が/交互に/変わる並びは/まとめて/動かせます。",
-              note: "置く所に/合う札から/いちばん手前までが/動きます。",
+              note: "選んだ並びのうち/押した列に/置ける札から/いちばん手前までが/動きます。",
             },
             runAmountExamples,
             { kind: "amount" },
@@ -222,7 +222,7 @@ export function SolitaireHowToPlayDialog({
           {/* 奥の K は、K から置ける決まりの例外なので、同じ項目の対の ✕ で見せる。 */}
           {renderPairRule(
             {
-              text: "空いた列には/Kから/置けます。",
+              text: "空いた列には/Kか/Kから/始まる並びを/置けます。",
               note: "列のいちばん奥にある/Kは/空いた列に/置けません。",
             },
             emptyColumnExamples,
@@ -234,7 +234,9 @@ export function SolitaireHowToPlayDialog({
             carryCaption,
           )}
           {renderPairRule(
-            { text: "組札のいちばん上の札も/列に/置けます。" },
+            {
+              text: "列と/捨て札からだけでなく/組札のいちばん上からも/札を/列に/置けます。",
+            },
             foundationReturnExamples,
             returnCaption,
           )}
@@ -252,8 +254,8 @@ export function SolitaireHowToPlayDialog({
           )}
           {renderSingleRule(
             {
-              text: "空になった/山札を/押すと/捨て札が/戻ります。",
-              note: "何周しても/札は/同じ順に/出てきます。",
+              text: "空の山札を/押すと/捨て札が/山札に/戻ります。",
+              note: "何度/山札に/戻っても/札は/同じ順に/めくれます。",
             },
             stockRecycleExample,
             { kind: "events" },
@@ -266,7 +268,7 @@ export function SolitaireHowToPlayDialog({
             <li>
               {renderSingleRule(
                 {
-                  text: "動かす札を/押して選んでから/置く所を/押します。",
+                  text: "動かす札を/押して選んでから/置く列か/運ぶ組札を/押します。",
                   note: "選ぶのを/やめるときは/選んだ札を/もう一度/押します。",
                 },
                 moveOperationExample,
@@ -277,8 +279,8 @@ export function SolitaireHowToPlayDialog({
             <li>
               {renderSingleRule(
                 {
-                  text: "札を/選んでいても/山札を/押せます。",
-                  note: "押した後は/動かす札を/もう一度/選びます。",
+                  text: "札を/選んでいても/山札を/押すと/1枚めくれます。",
+                  note: "めくると/選んだ札の枠が/消えるので/動かす札を/もう一度/選びます。",
                 },
                 stockWhileSelectedExample,
                 undefined,
@@ -288,7 +290,7 @@ export function SolitaireHowToPlayDialog({
             <li>
               {renderSingleRule(
                 {
-                  text: "選んだ札は/どの組札を/押しても/同じマークの組札へ/運べます。",
+                  text: "選んだ札と/マークが/違う組札を/押しても/同じマークの組札へ/運べます。",
                 },
                 foundationPressExample,
                 undefined,
@@ -298,7 +300,7 @@ export function SolitaireHowToPlayDialog({
             <li>
               {renderSingleRule(
                 {
-                  text: "並びを/選んでいても/組札へは/いちばん手前の1枚だけが/運ばれます。",
+                  text: "並びを/選んで/組札を/押すと/いちばん手前の札だけを/運べます。",
                 },
                 foundationRunExample,
                 undefined,
@@ -314,15 +316,15 @@ export function SolitaireHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/最後の1手を/取り消します。/山札を/押したのも/取り消せます。`}
-              note="時間は/戻りません。"
+              text={`「${undo}」で/最後の1手を/取り消します。/札を動かした手だけでなく/山札を押した手も/取り消せます。`}
+              note={`時間は/戻りません。/札を/動かした手を/取り消すと/${SOLITAIRE_RETRACTED_MOVE_LABEL}の数が/1つ/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
           {/* 見出しは、プレイ画面の知らせの言葉にそろえる。 */}
           <HowToPlaySection
             title={SOLITAIRE_STUCK_NOTICE_LABEL}
-            lead={`どう動かしても/もう/組札へ/運べないと/分かったら/盤面の下に/この知らせが/出ます。/「${undo}」で/何手か/取り消すか/「${restart}」を/押すと/続けられます。`}
+            lead={`どう動かしても/もう/組札へ/運べないと/分かったら/盤面の下に/「${SOLITAIRE_STUCK_NOTICE_LABEL}」と/出ます。/「${undo}」で/何手か/取り消すか/「${restart}」を/押すと/続けられます。`}
           >
             {/* 知らせの図は押せないので、触れる例の面に置かず、待ったのボタンの図と同じく地の上に置いて見分けられるようにする。 */}
             <li>

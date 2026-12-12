@@ -886,7 +886,7 @@ describe("solitaireTutorial", () => {
       expect(after.violated).toBe(true);
       expect(after.boardState.selectedSource).toEqual(column(2));
       expect(readViolation(after)).toEqual({
-        headline: "Q♦は捨て札に置けません\n捨て札には山札の札だけ出ます",
+        headline: "Q♦は捨て札に置けません\n捨て札には山札の札だけ重なります",
         detail: "Q♦を組札へ運びます",
       });
     });
@@ -909,13 +909,13 @@ describe("solitaireTutorial", () => {
   });
 
   describe("空いた列のルールを伝える手順", () => {
-    test("列のいちばん奥にあるKは、もう空いた列に置いたのと同じだと、補足で言うこと", () => {
+    test("印のKが空いた列に置けるのは奥に札があるからだと、置けることで補足に言うこと", () => {
       const kingStep = solitaireTutorial.steps.find(
         (step) => step.introducedRuleId === "king",
       )!;
 
       expect(kingStep.message.detail).toBe(
-        "列のいちばん奥にあるKは\nもう空いた列に置いたのと同じです",
+        "列のKはK♣のように奥に札があるときだけ\n空いた列に置けます",
       );
     });
   });
@@ -953,7 +953,7 @@ describe("solitaireTutorial", () => {
         "組札",
         column(0),
         { pile: "foundation", suit: "hearts" } as const,
-        "J♥は♥の組札へ運べません\n次に運べるのは9♥です",
+        "J♥は♥の組札へ運べません\n♥の組札には次に9♥を運べます",
       ],
     ] as const)(
       "%sのルールに当たったときは、動かそうとした札と置き先を今の盤面の札で言うこと",
@@ -975,7 +975,8 @@ describe("solitaireTutorial", () => {
         expect(after.boardState.state).toBe(selected.boardState.state);
         expect(after.boardState.selectedSource).toEqual(column(1));
         expect(readViolation(after)).toEqual({
-          headline: "列のいちばん奥にあるK♠は\n空いた列に置けません",
+          headline:
+            "K♠は空いた列に置けません\n列のKは奥に札があるときだけ置けます",
           detail: "K♠を組札へ運びます",
         });
       });
@@ -990,7 +991,8 @@ describe("solitaireTutorial", () => {
 
         expect(after.boardState.state.waste).toEqual([]);
         expect(readViolation(after)).toEqual({
-          headline: "列のいちばん奥にあるK♣は\n空いた列に置けません",
+          headline:
+            "K♣は空いた列に置けません\n列のKは奥に札があるときだけ置けます",
           detail: "選んだ札をもう一度タップして選択を外します",
         });
       });
@@ -1230,7 +1232,7 @@ describe("solitaireTutorial", () => {
         { pile: "waste" },
         {
           headline:
-            "K♥からJ♥までの並びは捨て札に置けません\n捨て札には山札の札だけ出ます",
+            "K♥からJ♥までの並びは捨て札に置けません\n捨て札には山札の札だけ重なります",
           detail: "Q♣とJ♥だけをK♦の上に置きます",
         },
       ],

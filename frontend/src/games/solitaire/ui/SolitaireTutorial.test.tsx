@@ -514,7 +514,7 @@ describe("SolitaireTutorial", () => {
       fireEvent.click(getPile(/^捨て札、/));
 
       const headline = queryShownText(
-        "K♥からJ♥までの並びは捨て札に置けません\n捨て札には山札の札だけ出ます",
+        "K♥からJ♥までの並びは捨て札に置けません\n捨て札には山札の札だけ重なります",
       );
       const detail = queryShownText("Q♣とJ♥だけをK♦の上に置きます");
 

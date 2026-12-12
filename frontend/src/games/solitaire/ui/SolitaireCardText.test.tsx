@@ -4,7 +4,7 @@ import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 
 describe.each([
   ["2枚の札の名前", "K♣とQ♥の並びを", ["K♣と", "Q♥の"]],
-  ["2桁の数の札の名前", "次に運べるのは10♦です", ["10♦です"]],
+  ["2桁の数の札の名前", "♦の組札には次に10♦を運べます", ["♦の", "10♦を"]],
   ["数の無いマーク", "右上の♠の組札へ", ["♠の"]],
 ] as const)("%sを含む言葉を描いた場合", (_, text, chunks) => {
   let container: HTMLElement;
