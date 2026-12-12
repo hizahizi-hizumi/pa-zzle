@@ -43,17 +43,19 @@ import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
 import { prefersReducedMotion } from "@/lib/motion";
 
-type WaterSortTutorialProps = {
-  open: boolean;
-  /** ゲームのホームから開いたときに渡す。 */
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type WaterSortTutorialProgress = TutorialProgress<
   WaterSortTutorialRuleId,
   WaterSortTutorialBoardState
 >;
+
+type WaterSortTutorialProps = {
+  open: boolean;
+  /** ゲームのホームから開いたときに渡す。 */
+  playStart?: TutorialPlayStart;
+  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
+  initialProgress?: WaterSortTutorialProgress;
+  onClose: () => void;
+};
 
 const goalBottles = waterSortTutorial.goal().bottles;
 
@@ -162,10 +164,11 @@ function getBottleCues(
 export function WaterSortTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: WaterSortTutorialProps) {
-  const [progress, setProgress] = useState<WaterSortTutorialProgress>(() =>
-    startTutorial(waterSortTutorial),
+  const [progress, setProgress] = useState<WaterSortTutorialProgress>(
+    () => initialProgress ?? startTutorial(waterSortTutorial),
   );
   const [operation, setOperation] = useState<WaterSortOperation | null>(null);
   const [pouring, setPouring] = useState(false);
