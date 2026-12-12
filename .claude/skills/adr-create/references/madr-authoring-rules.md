@@ -11,7 +11,7 @@ ADR は意思決定の記録であり、今の決まりの正本ではない。
 
 | 章 | 必須/任意 | why |
 |---|---|---|
-| frontmatter `status` / `date` | 必須 | `status` がないと supersede 連鎖を追えず、`date` がないと時系列で再評価できない。初期値は原則 `proposed` |
+| frontmatter `status` / `date` | 必須 | `status` がないと supersede 連鎖を追えず、`date` がないと時系列で再評価できない。`status` の値は `docs/adr/README.md` の「status」に従う |
 | frontmatter `deciders` | 任意 | 判断主体を残す必要がある場合のみ使う |
 | frontmatter `partially_superseded_by` | 任意 | 一部だけを別 ADR で置き換えられた旧 ADR に付け、置き換えた ADR の ID をリストで並べる。`status` は変えず、表題の直後に置き換えた部分を明記する。新規 ADR には付けない |
 | `# タイトル` | 必須 | 短く意思決定の主題を表す |

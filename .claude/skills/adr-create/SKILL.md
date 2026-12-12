@@ -65,7 +65,8 @@ pa-zzle の根幹となる意思決定を MADR v3 ベースの ADR として作�
 - `assets/adr-template.md` を Read する。
 - `references/madr-authoring-rules.md` を Read する。
 - 会話 context から埋められる内容は埋める。
-  - 不確定点が残る場合は ADR を `proposed` とし、本文で明示する。
+- `status` は `docs/adr/README.md` の「status」の定義から、決定の今の状態に当たるものを選ぶ。
+  - 不確定点が残って `proposed` にしたときは、残る判断点を本文で明示する。
 - 検討した選択肢は原則2案以上にする。
 - `### 帰結` には Good / Bad の両方を最低1件書く。
 - `docs/adr/ADR-<NNNN>-<ascii-slug>.md` に Write する。
