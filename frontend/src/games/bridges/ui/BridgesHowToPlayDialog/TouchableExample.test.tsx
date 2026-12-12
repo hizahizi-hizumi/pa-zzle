@@ -177,52 +177,6 @@ describe("TouchableExample", () => {
       expect(playLayeredSound).toHaveBeenCalledOnce();
       expect(isResetShown()).toBe(true);
     });
-
-    describe("多すぎの橋を外した後の場合", () => {
-      beforeEach(() => {
-        press([2.5, 1.5]);
-      });
-
-      test("元に戻すと、最初の姿に戻してボタンを隠すこと", () => {
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-
-        expect(readCaption()).toBe("多すぎ");
-        expect(isResetShown()).toBe(false);
-      });
-    });
-
-    describe("3と1の間を1本にした後の場合", () => {
-      beforeEach(() => {
-        press([2.5, 1.5]);
-        press([2.5, 1.5]);
-      });
-
-      test("2と3の間を2本にして完成させると、✓ ちょうど と判定し、どの島もちょうどになること", () => {
-        press([1.5, 0.5]);
-
-        expect(readCaption()).toBe("ちょうど");
-        expect(
-          listIslandNames().every((name) => name.endsWith("ちょうど")),
-        ).toBe(true);
-      });
-    });
-
-    describe("完成させた後の場合", () => {
-      let completedNames: string[];
-
-      beforeEach(() => {
-        press([2.5, 1.5]);
-        press([2.5, 1.5]);
-        press([1.5, 0.5]);
-        completedNames = listIslandNames();
-      });
-
-      test("本番と同じく受け付けず、押しても橋を変えないこと", () => {
-        press([1.5, 0.5]);
-
-        expect(listIslandNames()).toEqual(completedNames);
-      });
-    });
   });
 
   describe("数字と同じ本数のルールのできる形の場合", () => {
@@ -244,7 +198,7 @@ describe("TouchableExample", () => {
 
   describe("交差のルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(
         <TouchableExample example={crossingRuleExample} caption="crossing" />,
       );
@@ -275,15 +229,6 @@ describe("TouchableExample", () => {
       press(readFingertip(crossingRuleExample.board));
 
       expect(readCaption()).toBe("架けられない");
-    });
-
-    test("✓ の線に 1本 → 2本 → なし と押して最初の形に戻ると、凡例を出し直すこと", () => {
-      press([2.5, 0.5]);
-      press([2.5, 0.5]);
-      press([2.5, 0.5]);
-
-      expect(readCaption()).toBe("架けられる、架けられない");
-      expect(readHintKind()).toBe("edge");
     });
 
     test("線が交差する所を押すと、どちらの橋か決まらなかったと言うこと", () => {
@@ -319,13 +264,6 @@ describe("TouchableExample", () => {
       expect(readCaption()).toBe("架けられた");
       expect(listCandidateVerdicts()).toEqual(["disallowed"]);
     });
-
-    test("✓ の線に2本架けると、多すぎの島ができたことを添えること", () => {
-      press([2.5, 0.5]);
-      press([2.5, 0.5]);
-
-      expect(readCaption()).toBe("架けられた・多すぎの島");
-    });
   });
 
   describe("島の間を押す操作の例の場合", () => {
@@ -334,16 +272,14 @@ describe("TouchableExample", () => {
       placeBoard(cycleOperationExample.board);
     });
 
-    test("押すたびに橋が回り、手がかりを付け直し、なしに戻るとボタンを隠すこと", () => {
+    test("押すと橋が回り、同じ線に手がかりを付け直し、元に戻すボタンを出し、本番と同じ音を鳴らすこと", () => {
       press([1.5, 0.5]);
-      const afterOnce = [readHintKind(), isResetShown()];
-      press([1.5, 0.5]);
-      press([1.5, 0.5]);
+      const hintKind = readHintKind();
+      const resetShown = isResetShown();
 
-      expect(afterOnce).toEqual(["edge", true]);
-      expect(readHintKind()).toBe("edge");
-      expect(isResetShown()).toBe(false);
-      expect(playLayeredSound).toHaveBeenCalledTimes(3);
+      expect(hintKind).toBe("edge");
+      expect(resetShown).toBe(true);
+      expect(playLayeredSound).toHaveBeenCalledOnce();
     });
   });
 

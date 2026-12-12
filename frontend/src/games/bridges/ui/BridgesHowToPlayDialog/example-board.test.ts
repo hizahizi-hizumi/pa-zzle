@@ -307,6 +307,8 @@ describe("島の間を押す操作の例の場合", () => {
   const [hint] = cycleOperationExample.hints;
   const edge = hint?.kind === "edge" ? hint.edge : -1;
   const other = edgeOf(cycleOperationExample, 0, 2);
+  const pressedOnce = press(start, edge);
+  const pressedThrice = press(press(pressedOnce, edge), edge);
 
   test("押すたびに 1本 → 2本 → なし と回り、どの姿も多すぎにも完成にもならないこと", () => {
     const once = press(start, edge);
@@ -339,6 +341,12 @@ describe("島の間を押す操作の例の場合", () => {
 
     expect(thrice.hintStep).toBe(0);
     expect(shownHint).toEqual(hint);
+  });
+
+  test("3回押してなしに戻ると、最初の姿から変わっていないとすること", () => {
+    const changed = [pressedOnce, pressedThrice].map(isBridgesExampleChanged);
+
+    expect(changed).toEqual([true, false]);
   });
 
   test("ほかの線を押すと、手がかりを消すこと", () => {
