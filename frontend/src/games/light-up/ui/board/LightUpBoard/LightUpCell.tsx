@@ -118,14 +118,14 @@ export function LightUpCell({
             aria-hidden="true"
             className="absolute -inset-[18%] rounded-full bg-[radial-gradient(circle,var(--gallery-bulb-glow)_0%,transparent_70%)]"
           />
-          <LightUpBulb tone="lit" className="absolute inset-0 size-full" />
-          <LightUpBulb
-            tone="violation"
-            className={cn(
-              "absolute inset-0 size-full",
-              violationMarkTimingClassName,
-            )}
-          />
+          <span className="absolute inset-0">
+            <LightUpBulb tone="lit" />
+          </span>
+          <span
+            className={cn("absolute inset-0", violationMarkTimingClassName)}
+          >
+            <LightUpBulb tone="violation" />
+          </span>
         </span>
       )}
       {view.placement === "mark" && (

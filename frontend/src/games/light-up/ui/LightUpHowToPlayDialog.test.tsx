@@ -52,10 +52,20 @@ describe("LightUpHowToPlayDialog", () => {
         .map((heading) => heading.textContent);
 
       expect(rules).toEqual([
-        "電球は黒いマスに当たるまで縦と横を照らします。",
-        "白いマスを全部照らします。電球どうしは照らし合わせません。",
-        "黒いマスの数字は上下左右に接する電球の数です。",
+        "電球は柱に当たるまで縦と横の床を照らします。",
+        "床を全部照らします。電球どうしは照らし合わせません。",
+        "柱の数字は上下左右に接する電球の数です。",
       ]);
+    });
+
+    test("数字が薄くなるのは1以上の数字だけだと言うこと", () => {
+      const panel = within(getDialog()).getByRole("tabpanel", {
+        name: "ルール",
+      });
+
+      const text = panel.textContent ?? "";
+
+      expect(text).toContain("1以上の数字はちょうどで薄く");
     });
 
     test("操作のタブを、置き方・やり直し・キーボードのまとまりに分けること", () => {

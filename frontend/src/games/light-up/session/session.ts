@@ -4,6 +4,7 @@ import {
 } from "@/games/light-up/problem/problem";
 import {
   createEmptyLightUpPlacements,
+  type LightUpBoard,
   type LightUpPlacement,
   type LightUpPlacements,
   type LightUpSquare,
@@ -252,22 +253,29 @@ export function getLightUpSessionResult(
   };
 }
 
-export function getLightUpSessionCellViews(
-  session: LightUpSession,
+/** 本番の判定で、照らされたマス・照らし合う電球・数字の比べを求める。遊び方の図も同じ見え方にするため、この関数から作る。 */
+export function createLightUpCellViews(
+  board: LightUpBoard,
+  placements: LightUpPlacements,
 ): LightUpCellView[] {
-  const { problem, puzzleState: placements } = session;
-  const lit = listLightUpLitCells(problem.board, placements);
+  const lit = listLightUpLitCells(board, placements);
   const conflicting = new Set(
-    findLightUpRuleViolations(problem.board, placements).conflictingBulbIndices,
+    findLightUpRuleViolations(board, placements).conflictingBulbIndices,
   );
 
-  return problem.board.squares.map(function createCellView(square, cellIndex) {
+  return board.squares.map(function createCellView(square, cellIndex) {
     return {
       square,
       placement: placements[cellIndex] ?? null,
       lit: lit[cellIndex] ?? false,
       conflicting: conflicting.has(cellIndex),
-      clueState: getLightUpClueState(problem.board, placements, cellIndex),
+      clueState: getLightUpClueState(board, placements, cellIndex),
     };
   });
+}
+
+export function getLightUpSessionCellViews(
+  session: LightUpSession,
+): LightUpCellView[] {
+  return createLightUpCellViews(session.problem.board, session.puzzleState);
 }

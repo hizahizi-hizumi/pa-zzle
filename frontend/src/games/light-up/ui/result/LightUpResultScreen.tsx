@@ -12,6 +12,10 @@ import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import type { LightUpResult } from "@/games/light-up/play/use-light-up-play";
 import { LIGHT_UP_SCORE_MAXIMUMS } from "@/games/light-up/score";
 import { getLightUpScoreCriteria } from "@/games/light-up/ui/result/LightUpResultScreen/score-criteria";
+import {
+  LIGHT_UP_FLOOR_LABEL,
+  LIGHT_UP_REMOVED_BULB_LABEL,
+} from "@/games/light-up/ui/score-vocabulary";
 import type { GamePlayResultScreenProps } from "@/games/play";
 
 type LightUpResultScreenProps = GamePlayResultScreenProps<
@@ -36,7 +40,7 @@ export function LightUpResultScreen({
       metrics={[
         createElapsedTimeMetric(result),
         createCountMetric(
-          "外した電球",
+          LIGHT_UP_REMOVED_BULB_LABEL,
           result.removedBulbCount,
           "個",
           "removed-bulb-count",
@@ -48,7 +52,11 @@ export function LightUpResultScreen({
         ...listScoreBreakdownMetrics(result.score, LIGHT_UP_SCORE_MAXIMUMS),
         createOperationCountMetric("restart", result.restartCount),
         createSpeedFullScoreMetric(result.speedRule),
-        createCountMetric("白いマス", result.workload.whiteCellCount, "マス"),
+        createCountMetric(
+          LIGHT_UP_FLOOR_LABEL,
+          result.workload.whiteCellCount,
+          "マス",
+        ),
       ]}
       scoreCriteria={getLightUpScoreCriteria(result)}
       onStartNewProblem={onStartNewProblem}

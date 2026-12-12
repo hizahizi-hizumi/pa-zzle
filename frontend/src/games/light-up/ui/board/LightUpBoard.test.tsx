@@ -16,7 +16,7 @@ import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
  * * 1
  * x 2
  * ```
- * 左上に電球、左下に印。右上の 1 は多すぎ、右下の 2 は足りない。
+ * 左上に電球、左下に印。右上の 1 は多すぎ、右下の 2 はちょうど。
  */
 const cells: LightUpCellView[] = [
   {
@@ -90,9 +90,9 @@ describe("LightUpBoard", () => {
 
       expect(result).toEqual([
         "1行1列 電球 照らされている 照らし合う",
-        "1行2列 黒いマス 数字1 多すぎる",
+        "1行2列 柱 数字1 多すぎる",
         "2行1列 置かない印 暗い",
-        "2行2列 黒いマス 数字2 ちょうど",
+        "2行2列 柱 数字2 ちょうど",
       ]);
     });
 

@@ -11,6 +11,7 @@ import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
+import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -62,7 +63,11 @@ export function LightUpPlay({
       title={LIGHT_UP_DISPLAY_NAME}
       background={<LightUpGround />}
       metrics={[
-        { type: "count", label: "外した電球", count: removedBulbCount },
+        {
+          type: "count",
+          label: LIGHT_UP_REMOVED_BULB_LABEL,
+          count: removedBulbCount,
+        },
         { type: "elapsed-time", elapsedMs },
         { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },
       ]}

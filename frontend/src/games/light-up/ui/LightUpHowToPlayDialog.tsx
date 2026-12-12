@@ -38,6 +38,7 @@ import {
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/light-up/ui/LightUpHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowToPlayFigure";
+import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -54,9 +55,6 @@ const game = { name: LIGHT_UP_DISPLAY_NAME, pictogramSvg };
 
 const { undo } = PLAY_OPERATION_LABELS;
 
-/** 採点の数えるもの。結果画面の採点基準と同じ呼び名にする。 */
-const removedBulbMeasure = "外した電球";
-
 function ignoreFigurePress() {}
 
 // 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、
@@ -64,11 +62,11 @@ function ignoreFigurePress() {}
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `時間・外した電球・/「${undo}」の回数は/そのままで/何も置いていない/盤面に/戻します。`,
+    text: `時間・${LIGHT_UP_REMOVED_BULB_LABEL}・/「${undo}」の回数は/そのままで/何も置いていない/盤面に/戻します。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `時間・外した電球・/「${undo}」の回数も/0に戻して/同じ問題を/最初から/やり直します。`,
+    text: `時間・${LIGHT_UP_REMOVED_BULB_LABEL}・/「${undo}」の回数も/0に戻して/同じ問題を/最初から/やり直します。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -142,26 +140,26 @@ function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="白いマスが/多い問題ほど/長くなります。"
+        text="床の/マスが/多い問題ほど/長くなります。"
       />
     );
   }
   return (
     <>
       <HowToPlayScoreRow
-        measure={removedBulbMeasure}
+        measure={LIGHT_UP_REMOVED_BULB_LABEL}
         deduction={`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
         text="ほかのマスを押してから/戻って/電球を外すと/1個と数えます。/続けて押して/印へ進めるのは/数えません。"
       />
       <HowToPlayScoreRow
         measure={PLAY_OPERATION_LABELS.restart}
         deduction={formatDeduction(LIGHT_UP_RESTART_PENALTY)}
-        text="戻して消えた電球は/外した電球に/数えません。"
+        text={`戻して消えた電球は/${LIGHT_UP_REMOVED_BULB_LABEL}に/数えません。`}
       />
       <HowToPlayScoreRow
         measure={undo}
         deduction={formatDeduction(LIGHT_UP_UNDO_PENALTY)}
-        text="取り消した操作は/外した電球に/数えません。"
+        text={`取り消した操作は/${LIGHT_UP_REMOVED_BULB_LABEL}に/数えません。`}
       />
     </>
   );
@@ -187,7 +185,7 @@ export function LightUpHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="電球は/黒いマスに/当たるまで/縦と横を/照らします。"
+            text="電球は/柱に/当たるまで/縦と横の/床を/照らします。"
             arrangement="stacked"
             examples={
               <HowToPlayExample
@@ -202,7 +200,7 @@ export function LightUpHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="白いマスを/全部/照らします。/電球どうしは/照らし合わせません。"
+            text="床を/全部/照らします。/電球どうしは/照らし合わせません。"
             examples={
               <>
                 <HowToPlayExample
@@ -229,7 +227,9 @@ export function LightUpHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="黒いマスの/数字は/上下左右に/接する/電球の数です。"
+            text="柱の/数字は/上下左右に/接する/電球の数です。"
+            // 0 は最初からちょうどなので、薄くするのは 1 以上の数字だけ（盤面のマスと同じ）。
+            note="1以上の/数字は/ちょうどで/薄く、/多すぎると/赤く/なります。"
             examples={
               <>
                 <HowToPlayExample
@@ -240,7 +240,7 @@ export function LightUpHowToPlayDialog({
                       label="数字とちょうどの電球が接する図"
                     />
                   }
-                  caption="ちょうどなら薄くなる"
+                  caption="ちょうど"
                 />
                 <HowToPlayExample
                   figure={
@@ -250,7 +250,7 @@ export function LightUpHowToPlayDialog({
                       label="数字より多い電球が接する図"
                     />
                   }
-                  caption="多すぎると赤くなる"
+                  caption="多すぎる"
                 />
               </>
             }
@@ -263,7 +263,7 @@ export function LightUpHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="白いマスを押すたびに/空白・電球・印の順に/変わります。"
+                text="床のマスを/押すたびに/空白・電球・印の順に/変わります。"
                 note="印は/電球を/置かないと/決めた/マスの/メモです。"
                 examples={renderCycleExamples(cycleFigures)}
               />
@@ -286,7 +286,7 @@ export function LightUpHowToPlayDialog({
               }
               text={`「${undo}」で/1つ前の盤面に/戻します。`}
               // 本番の session では、待ったは経過時間を変えず、外した電球の記録も操作の前に戻す。
-              note={`時間は/そのままです。/取り消した操作は/外した電球に/数えず/「${undo}」の回数が/増えます。`}
+              note={`時間は/そのままです。/取り消した操作は/${LIGHT_UP_REMOVED_BULB_LABEL}に/数えず/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
