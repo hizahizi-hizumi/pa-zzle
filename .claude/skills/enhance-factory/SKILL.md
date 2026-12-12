@@ -3,8 +3,7 @@ name: enhance-factory
 description: >
   現在の開発セッションから、将来の開発の質・効率・自律性を高める改善機会を見つけ、根拠と反映先を提案する。
   `mode=pr` なら、PO の確認を待たずに候補をすべて PR にする。
-  「今回の開発を振り返って」「開発の仕組みを改善して」「振り返って改善をPRにして」「reflect on this session」「improve the development workflow」「reflect and open PRs for the improvements」と頼まれたときと、
-  smart-pr の手順から起動されたときに使う。
+  開発の振り返りや開発の仕組みの改善を頼まれたとき（「今回の開発を振り返って」「reflect on this session」）と、smart-pr の手順から起動されたときに使う。
 argument-hint: "mode=propose [PR の head ブランチ]"
 allowed-tools: Read, Glob, Grep, Bash(gh api -X GET search/issues *), Bash(gh api repos/{owner}/{repo}/issues/* --method GET), Bash(git status --porcelain=v1 -- *), Bash(git fetch origin *), Bash(git branch --show-current), Bash(git log --oneline origin/*), Bash(git diff --stat origin/main...*), Bash(git merge-base --is-ancestor *), Bash(git switch -c *), EnterWorktree, ExitWorktree, Skill(add-skill), Skill(add-rule), Skill(add-agent), Skill(smart-pr)
 ---

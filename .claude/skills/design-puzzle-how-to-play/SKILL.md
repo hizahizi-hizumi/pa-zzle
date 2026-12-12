@@ -3,11 +3,9 @@ name: design-puzzle-how-to-play
 description: >
   Designs, implements, revises, or reviews the how-to-play overlay (help) of a pa-zzle puzzle: a full-screen layer
   that opens with the goal board filling in, splits rules, operations, and scoring into tabs, and lets players touch
-  rule and operation examples judged by the real game logic, aiming at top-tier commercial quality. Use this skill when making or
-  changing a puzzle's help, moving a puzzle's help to the new overlay, or reviewing it.
-  Triggers include "puzzle help", "how-to-play", "add help to a puzzle", "revise the how-to-play",
-  "review the puzzle help", "ヘルプを作る", "遊び方を作る", "遊び方を見直す", "遊び方を直す",
-  "遊び方を新しい形に移す", "ヘルプの説明を直す".
+  rule and operation examples judged by the real game logic, aiming at top-tier commercial quality.
+  Use when asked to make, change, or review a puzzle's help ("遊び方を見直して", "revise the how-to-play").
+  For the interactive tutorial, use design-puzzle-tutorial.
 argument-hint: <game>
 ---
 

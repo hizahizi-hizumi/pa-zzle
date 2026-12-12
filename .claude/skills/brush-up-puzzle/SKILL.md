@@ -2,8 +2,8 @@
 name: brush-up-puzzle
 description: >
   pa-zzle の既存パズルのプレイ画面を、本質の言語化から PR まで、要所で PO の判断を受けながらブラッシュアップする。
-  プレイ画面の質感・題材・見た目・演出・効果音を全体として作り変えるときに使う。
-  Triggers include "/brush-up-puzzle", "brush up the puzzle", "brush up the play screen", "reframe the puzzle's world", "redesign the play experience", "パズルをブラッシュアップ", "プレイ画面をブラッシュアップ", "ブラッシュアップして", "プレイ体験を作り込む", "質感を変えたい", "世界観を付けたい", "見た目と演出を作り直す".
+  プレイ画面の質感・題材・見た目・演出・効果音を全体として作り変えるよう頼まれたときに使う（「パズルをブラッシュアップして」「brush up the play screen」）。
+  新しいパズルを追加するときは `add-puzzle` を使う。
 argument-hint: <game>
 allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sounds.py *), Bash(node .claude/skills/share/playtest-driver.mjs *)
 ---

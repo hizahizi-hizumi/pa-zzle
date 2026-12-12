@@ -2,10 +2,10 @@
 name: adr-create
 description: >
   Creates a new ADR (Any Decision Record) under docs/adr/, assigns the next NNNN sequence
-  number, and appends a searchable summary to docs/adr/index.csv. The optional title is
-  Japanese and the filename uses an ASCII slug. Use for "/adr-create", "ADR を作成",
-  "新規 ADR", "意思決定を記録", "ADR 起票", "MADR で書く", "decision を残したい",
-  "create ADR", "record a decision", "write a decision record".
+  number, and appends a searchable summary to docs/adr/index.csv.
+  The optional title is Japanese and the filename uses an ASCII slug.
+  Use when asked to record a decision as a new ADR ("意思決定を ADR に残して", "record a decision").
+  To look up existing ADRs, use adr-reference.
 argument-hint: "<日本語タイトル>?"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(date +%Y-%m-%d), Bash(sh .claude/skills/adr-create/scripts/next-number.sh)
 ---
