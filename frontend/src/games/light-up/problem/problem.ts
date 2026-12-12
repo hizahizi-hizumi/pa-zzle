@@ -67,6 +67,10 @@ export function assertLightUpProblem(problem: LightUpProblem): void {
     );
   }
 
+  if (!board.squares.some((square) => square.kind === "white")) {
+    throw new RangeError("Light Up board must have a white square to light");
+  }
+
   const unsatisfiableClue = board.squares.some(
     function exceedsWhiteNeighbors(square, cellIndex) {
       if (square.kind !== "black" || square.clue === null) {
