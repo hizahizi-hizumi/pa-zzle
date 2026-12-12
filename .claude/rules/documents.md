@@ -109,4 +109,4 @@ ADR は `docs/adr/README.md` と adr-create スキルに、`.claude/rules/` は 
   - 人は、`APP.md`・`DESIGN.md` では「遊ぶ人」、`GAME.md` では「プレイヤー」と呼ぶ
   - 全ゲームに共通する表示は「共通UI」と呼ぶ
   - 「パズル」はルール・題材・問題の種類を、「ゲーム」は一つのパズルを遊べる形にしたものを指す
-- `DESIGN.md` は Google Labs の DESIGN.md Format に従い、本文で値の意図と使い方を伝える
+- `APP.md`・`GAME.md`・`DESIGN.md`・画面の文書は、ここに加えてそれぞれ `.claude/rules/app-md.md`・`.claude/rules/game-md.md`・`.claude/rules/design-md.md`・`.claude/rules/screen-docs.md` に従う
