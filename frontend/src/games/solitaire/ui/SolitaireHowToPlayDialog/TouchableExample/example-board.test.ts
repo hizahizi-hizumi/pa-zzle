@@ -18,6 +18,7 @@ import {
   createSolitaireExampleBoard,
   findExamplePlacedColumn,
   findExampleTrialRejection,
+  findExampleTrialTransfer,
   getSolitaireExampleHintPile,
   hasExampleBoardChanged,
   hasPlayedExampleTrial,
@@ -117,6 +118,21 @@ describe("hasExampleBoardChanged", () => {
     [
       "例が見せる手のとおりに置き元を選んだ",
       pressCase(moveOperationExample, [column(0)]),
+      false,
+    ],
+    [
+      "例が見せる手のとおりに選ぶのをやめ、選び直して置いた",
+      pressCase(moveOperationExample, [
+        column(0),
+        column(0),
+        column(0),
+        column(1),
+      ]),
+      true,
+    ],
+    [
+      "山札に戻して最後の札までめくり、最初の盤面に戻った",
+      pressCase(stockRecycleExample, [stock, stock, stock, stock]),
       false,
     ],
   ] as const;
@@ -282,6 +298,11 @@ describe("hasPlayedExampleTrial", () => {
       true,
     ],
     [
+      "例が見せる手を打ってから、運んだ札を組札から選んだ",
+      pressCase(carryExample, [heartFoundation, heartFoundation]),
+      true,
+    ],
+    [
       "例が見せる手を打ってから、運んだ札を選んで空いた列へ置こうとして弾かれた",
       pressCase(carryExample, [heartFoundation, heartFoundation, column(0)]),
       true,
@@ -329,6 +350,26 @@ describe("findExampleTrialRejection", () => {
     );
 
     expect(rejection).toBe(expected);
+  });
+});
+
+describe("findExampleTrialTransfer", () => {
+  const [returnExample] = foundationReturnExamples;
+  const initialTransfer = findExampleTrialTransfer(
+    createSolitaireExampleBoard(returnExample),
+    returnExample,
+  );
+  const returnedBoard = pressAll(returnExample, [
+    column(0),
+    column(0),
+    spadeFoundation,
+  ]);
+
+  test("置いた札を元の組札へ運び直して最初の盤面に戻すと、最初の盤面と同じく打てる手を返すこと", () => {
+    const transfer = findExampleTrialTransfer(returnedBoard, returnExample);
+
+    expect(initialTransfer).not.toBeNull();
+    expect(transfer).toEqual(initialTransfer);
   });
 });
 
