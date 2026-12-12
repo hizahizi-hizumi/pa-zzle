@@ -6,10 +6,12 @@ import {
   findLightUpPoolProblemFeatures,
   listLightUpPoolEntries,
   listLightUpPoolProblemIds,
+  readLightUpEncodedBoardFeatures,
   toLightUpPoolEntry,
   toLightUpPooledProblem,
   toLightUpPoolIdentity,
 } from "@/games/light-up/problem/problem-pool";
+import featureReference from "@/games/light-up/problem/research-feature-reference.json";
 import { formatLightUpBoard } from "@/games/light-up/puzzle/board";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
@@ -184,4 +186,15 @@ describe("findLightUpPoolProblemFeatures", () => {
 
     expect(features).toBeNull();
   });
+});
+
+describe("readLightUpEncodedBoardFeatures", () => {
+  test.each(featureReference.cases)(
+    "調査の期待値の $source の盤面で、一辺と数字の数が調査と一致すること",
+    ({ rows, clueCount }) => {
+      const features = readLightUpEncodedBoardFeatures(rows.join("/"));
+
+      expect(features).toEqual({ size: rows.length, clueCount });
+    },
+  );
 });
