@@ -1,7 +1,7 @@
 ---
 name: add-skill
 description: >
-  会話の流れから .claude/skills/ にスキルを作り（同じ作業を扱うスキルがあればそれを直し）、skill-reviewer の指摘を直してから報告する。
+  会話の流れから .claude/skills/ にスキルを作り（同じ作業を扱うスキルがあればそれを直し）、skill-reviewer と context-reviewer の指摘を直してから報告する。
   「スキルを追加して」「新しいスキルを作って」「add a skill」「create a new skill」と頼まれたときに使う。
 ---
 
@@ -14,9 +14,9 @@ description: >
 3. `.claude/skills/*/SKILL.md` を Glob して既存のスキルを読み、同じ作業を扱うスキルを探す
 4. 3 で見つかったスキルがあるときはそのスキルを直し、無いときは新しく作る
    - 会話からスキル名・フロントマター（`description`・`allowed-tools`・`disable-model-invocation` など）・手順・補助ファイルを決め、skills.md に沿って `.claude/skills/<スキル名>/` に書く
-5. `skill-reviewer` エージェントを起動して書いた SKILL.md のパスを渡し、返った指摘を直す
+5. `skill-reviewer` と `context-reviewer` のエージェントを並行して起動して書いた SKILL.md のパスを渡し、返った指摘を直す
    - 指摘が誤っていて直さないときは理由を控える
-   - 指摘を直したときは、もう一度起動する
+   - 指摘を直したときは、指摘を返したエージェントをもう一度起動する
      - 回数と最後の回の指摘の扱いは `AGENTS.md` の「進め方」の見直しに従う
 6. 次をユーザーに伝える
    - 書いたファイルのパス
