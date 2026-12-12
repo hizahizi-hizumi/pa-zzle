@@ -12,13 +12,31 @@ import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeResult } from "@/games/nurikabe/play/use-nurikabe-play";
 import { NURIKABE_SCORE_MAXIMUMS } from "@/games/nurikabe/score";
 import { getNurikabeScoreCriteria } from "@/games/nurikabe/ui/result/NurikabeResultScreen/score-criteria";
-import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
+import {
+  NURIKABE_SEA_ERASURE_LABEL,
+  NURIKABE_WORKLOAD_VOCABULARY,
+} from "@/games/nurikabe/ui/score-vocabulary";
 import type { GamePlayResultScreenProps } from "@/games/play";
 
 type NurikabeResultScreenProps = GamePlayResultScreenProps<
   NurikabeDifficulty,
   NurikabeResult
 >;
+
+/** 自分の遊びの回数と読み違えないよう、問題の側の量だと名前で伝える。 */
+function listWorkloadMetrics(workload: NurikabeResult["workload"]) {
+  const { seaCellCount, roundCount, hardRoundCount } =
+    NURIKABE_WORKLOAD_VOCABULARY;
+  return (
+    [
+      [seaCellCount, workload.seaCellCount],
+      [roundCount, workload.roundCount],
+      [hardRoundCount, workload.hardRoundCount],
+    ] as const
+  ).map(([{ label, unit }, count]) =>
+    createCountMetric(`この問題の${label}`, count, unit),
+  );
+}
 
 export function NurikabeResultScreen({
   difficulty,
@@ -49,7 +67,7 @@ export function NurikabeResultScreen({
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
         createSpeedFullScoreMetric(result.speedRule),
-        createCountMetric("塗る海", result.workload.seaCellCount, "マス"),
+        ...listWorkloadMetrics(result.workload),
       ]}
       scoreCriteria={getNurikabeScoreCriteria(result)}
       onStartNewProblem={onStartNewProblem}

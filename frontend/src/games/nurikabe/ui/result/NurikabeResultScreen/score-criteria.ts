@@ -16,7 +16,10 @@ import {
   NURIKABE_SPEED_PER_SEA_CELL_MS,
 } from "@/games/nurikabe/score";
 import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
-import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
+import {
+  NURIKABE_SEA_ERASURE_LABEL,
+  NURIKABE_WORKLOAD_VOCABULARY,
+} from "@/games/nurikabe/ui/score-vocabulary";
 
 function listSpeedFormula({
   seaCellCount,
@@ -26,23 +29,20 @@ function listSpeedFormula({
   return [
     { label: "盤面把握", durationMs: NURIKABE_SPEED_INITIAL_RECOGNITION_MS },
     {
-      label: "塗る海",
+      ...NURIKABE_WORKLOAD_VOCABULARY.seaCellCount,
       count: seaCellCount,
-      unit: "マス",
       durationMsPerUnit: NURIKABE_SPEED_PER_SEA_CELL_MS,
     },
     {
-      label: "決まるマスを探す局面",
+      ...NURIKABE_WORKLOAD_VOCABULARY.roundCount,
       count: roundCount,
-      unit: "回",
       durationMsPerUnit: NURIKABE_SPEED_PER_ROUND_MS,
     },
     ...(hardRoundCount > 0
       ? [
           {
-            label: "盤を広く読む局面",
+            ...NURIKABE_WORKLOAD_VOCABULARY.hardRoundCount,
             count: hardRoundCount,
-            unit: "回",
             durationMsPerUnit: NURIKABE_SPEED_PER_HARD_ROUND_MS,
           } as const,
         ]

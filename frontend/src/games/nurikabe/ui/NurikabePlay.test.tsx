@@ -25,7 +25,6 @@ const cells: NurikabeCellView[] = [
   { cell: "island", clue: null, violating: false, settled: false },
 ];
 
-/** 基準時間 01:55（15秒 + 34マス × 2秒 + 10局面 × 2秒 + 2局面 × 6秒）の問題を 02:10 で、消した海2マス・盤面を戻す1回・待った3回で解いた結果。 */
 const result: NurikabeResult = {
   elapsedMs: 130_000,
   seaErasureCount: 2,
@@ -55,6 +54,7 @@ describe("NurikabePlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   function renderPlay(
@@ -114,14 +114,6 @@ describe("NurikabePlay", () => {
       expect(within(header).getByText("01:05")).toBeTruthy();
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "ぬりかべの遊び方",
-      });
-
-      expect(dialog).toBeNull();
-    });
-
     test("待ったボタンで待ったを通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
@@ -140,6 +132,7 @@ describe("NurikabePlay", () => {
         ["盤面を戻す", "onRestart"],
         ["リセット", "onReplay"],
         ["別の問題", "onStartNewProblem"],
+        ["遊び方", "onOpenHowToPlay"],
         ["問題選択", "onOpenGameHome"],
         ["パズル選択", "onBackToAppHome"],
       ] as const;
@@ -157,20 +150,12 @@ describe("NurikabePlay", () => {
         },
       );
 
-      test("遊び方を選ぶと遊び方を開くこと", () => {
-        fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
+      describe("検証情報のつなぎ先を渡していない場合", () => {
+        test("検証情報を表示しないこと", () => {
+          const item = screen.queryByRole("menuitem", { name: "検証情報" });
 
-        const dialog = screen.getByRole("dialog", {
-          name: "ぬりかべの遊び方",
+          expect(item).toBeNull();
         });
-
-        expect(dialog).toBeTruthy();
-      });
-
-      test("検証情報のつなぎ先を渡していないので、検証情報を出さないこと", () => {
-        const item = screen.queryByRole("menuitem", { name: "検証情報" });
-
-        expect(item).toBeNull();
       });
     });
   });
@@ -269,7 +254,9 @@ describe("NurikabePlay", () => {
         "待った",
         "盤面を戻す",
         "基準時間",
-        "塗る海",
+        "この問題の塗る海",
+        "この問題の海か島かを考えて決める所",
+        "この問題の盤面を広く見渡して決める所",
       ];
       const detailValues = [
         "50 / 60",
@@ -278,13 +265,15 @@ describe("NurikabePlay", () => {
         "1回",
         "01:55",
         "34マス",
+        "10か所",
+        "2か所",
       ];
 
       beforeEach(() => {
         fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
       });
 
-      test("観点ごとの点数と待った・盤面を戻す回数と基準時間と塗る海を内訳に表示すること", () => {
+      test("観点ごとの点数と待った・盤面を戻す回数と、基準時間とその元の作業の量を内訳に表示すること", () => {
         const terms = screen
           .getAllByRole("term")
           .map((term) => term.textContent);
