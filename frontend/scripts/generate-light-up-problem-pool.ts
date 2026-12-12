@@ -478,8 +478,9 @@ function printGenerationReport(
       selection.scannedCount,
     );
     const conditions = listLightUpGenerationConditions(id);
-    const sizeOf = (candidate: Candidate) =>
-      String(conditions[candidate.index % conditions.length]!.size);
+    function sizeOf(candidate: Candidate): string {
+      return String(conditions[candidate.index % conditions.length]!.size);
+    }
     const chosenSizes = new Set(selection.chosen);
     console.log(
       `L${id}: 見た候補 ${countBy(scanned, sizeOf)} / 採った ${countBy(
