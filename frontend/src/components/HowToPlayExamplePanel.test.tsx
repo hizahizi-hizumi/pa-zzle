@@ -10,6 +10,7 @@ import { useState } from "react";
 import {
   _private,
   HowToPlayExamplePanel,
+  useReportHowToPlayExampleChange,
 } from "@/components/HowToPlayExamplePanel";
 
 const { findResetButtonPosition } = _private;
@@ -80,21 +81,29 @@ describe("findResetButtonPosition", () => {
   );
 });
 
-/** 押すと、例の下に面の幅いっぱいの言葉を出す例。 */
-function ExampleWithLateCaption() {
-  const [captioned, setCaptioned] = useState(false);
+function FlippableExample() {
+  const [flipped, setFlipped] = useState(false);
+  const reportChange = useReportHowToPlayExampleChange();
+  function flip() {
+    setFlipped(!flipped);
+    reportChange(!flipped);
+  }
   return (
     <figure>
-      <button type="button" onClick={() => setCaptioned(true)}>
+      <button type="button" aria-pressed={flipped} onClick={flip}>
         例
       </button>
-      {captioned ? (
+      {flipped ? (
         <figcaption>
           <span data-wide-caption="">ほかの車がある</span>
         </figcaption>
       ) : null}
     </figure>
   );
+}
+
+function getExample(): HTMLElement {
+  return screen.getByRole("button", { name: "例" });
 }
 
 function readPlacement(): string | null | undefined {
@@ -137,7 +146,7 @@ describe("HowToPlayExamplePanel", () => {
       );
       render(
         <HowToPlayExamplePanel resettable>
-          <ExampleWithLateCaption />
+          <FlippableExample />
         </HowToPlayExamplePanel>,
       );
     });
@@ -147,10 +156,61 @@ describe("HowToPlayExamplePanel", () => {
     });
 
     test("出た言葉を測り直して、言葉に重ならない右上の角へボタンを移すこと", async () => {
-      fireEvent.click(screen.getByRole("button", { name: "例" }));
+      fireEvent.click(getExample());
 
       await waitFor(() => {
         expect(readPlacement()).toBe("top-corner");
+      });
+    });
+  });
+
+  describe("触れる例を置いた場合", () => {
+    beforeEach(() => {
+      render(
+        <HowToPlayExamplePanel resettable>
+          <FlippableExample />
+        </HowToPlayExamplePanel>,
+      );
+    });
+
+    function getResetButton(): HTMLButtonElement {
+      return screen.getByRole<HTMLButtonElement>("button", {
+        name: "例を元に戻す",
+      });
+    }
+
+    test("触る前は、元に戻すボタンを使えないこと", () => {
+      const disabled = getResetButton().disabled;
+
+      expect(disabled).toBe(true);
+    });
+
+    test("例が最初の姿から変わったと知らせると、元に戻すボタンを使えるようにすること", () => {
+      fireEvent.click(getExample());
+      const disabled = getResetButton().disabled;
+
+      expect(disabled).toBe(false);
+    });
+
+    describe("例が最初の姿から変わった場合", () => {
+      beforeEach(() => {
+        fireEvent.click(getExample());
+      });
+
+      test("元に戻すと、例を作り直して最初の姿にし、元に戻すボタンを使えなくすること", () => {
+        fireEvent.click(getResetButton());
+        const pressed = getExample().getAttribute("aria-pressed");
+        const disabled = getResetButton().disabled;
+
+        expect(pressed).toBe("false");
+        expect(disabled).toBe(true);
+      });
+
+      test("例が最初の姿に戻ったと知らせると、元に戻すボタンを使えなくすること", () => {
+        fireEvent.click(getExample());
+        const disabled = getResetButton().disabled;
+
+        expect(disabled).toBe(true);
       });
     });
   });
