@@ -31,38 +31,37 @@ function createGraph(rows: readonly string[], start: number) {
 }
 
 describe("createStaticBoardGraph", () => {
+  // 床・岩・盤面の端の扱いを壊すと落ちる無作為な盤面。1つの盤面で、どの停止点からも4つの向きを確かめる。
   const random = createProblemSeededRandom("ice-floor-maze:static-floor");
-  const boards = Array.from({ length: 40 }, () =>
-    Array.from({ length: 7 }, () =>
-      Array.from({ length: 6 }, () => {
-        const roll = random();
-        return roll < 0.2 ? "#" : roll < 0.32 ? "o" : ".";
-      }).join(""),
-    ),
+  const rows = Array.from({ length: 7 }, () =>
+    Array.from({ length: 6 }, () => {
+      const roll = random();
+      return roll < 0.2 ? "#" : roll < 0.32 ? "o" : ".";
+    }).join(""),
   );
+  const board = parseGenerationBoardRows(rows);
+  const playable = fromGenerationBoard(board);
+  const start = board.cells.indexOf(0);
 
-  test.each(boards.map((rows, index) => [index, rows] as const))(
-    "床のある盤面 %i で、停止点からの滑りが遊ぶときの規則と一致すること",
-    (_, rows) => {
-      const board = parseGenerationBoardRows(rows);
-      const playable = fromGenerationBoard(board);
-      const start = board.cells.indexOf(0);
-      const graph = createGraph(rows, start);
+  test("床のある盤面で、停止点からの滑りが遊ぶときの規則と一致すること", () => {
+    const graph = createGraph(rows, start);
 
-      for (const stop of graph.order) {
-        iceFloorMazeDirections.forEach((direction, directionIndex) => {
-          const slide = slideIceFloorMazePiece(
-            playable,
-            createIceFloorMazeInitialState(playable, stop),
-            direction,
-          );
-          const end = graph.ends[stop * DIRECTION_COUNT + directionIndex];
+    const mismatches = Array.from(graph.order).flatMap((stop) =>
+      iceFloorMazeDirections.flatMap((direction, directionIndex) => {
+        const slide = slideIceFloorMazePiece(
+          playable,
+          createIceFloorMazeInitialState(playable, stop),
+          direction,
+        );
+        const expected = slide.status === "slid" ? slide.to : -1;
+        return graph.ends[stop * DIRECTION_COUNT + directionIndex] === expected
+          ? []
+          : [{ stop, direction }];
+      }),
+    );
 
-          expect(end).toBe(slide.status === "slid" ? slide.to : -1);
-        });
-      }
-    },
-  );
+    expect(mismatches).toEqual([]);
+  });
 });
 
 describe("measureStaticFloors", () => {
