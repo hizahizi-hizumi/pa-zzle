@@ -4,7 +4,6 @@ import {
 } from "@/games/light-up/problem/problem";
 import {
   createEmptyLightUpPlacements,
-  isLightUpWhiteCell,
   type LightUpPlacement,
   type LightUpPlacements,
   type LightUpSquare,
@@ -251,13 +250,6 @@ export function getLightUpSessionResult(
     undoCount: session.undoCount,
     inputCount: session.inputCount,
   };
-}
-
-export function isLightUpSessionWhiteCell(
-  session: LightUpSession,
-  cellIndex: number,
-): boolean {
-  return isLightUpWhiteCell(session.problem.board, cellIndex);
 }
 
 export function getLightUpSessionCellViews(
