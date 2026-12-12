@@ -143,6 +143,16 @@ describe("nurikabePlayRecordDefinition", () => {
     expect(comparisonKey).toBe("4");
   });
 
+  test("図鑑の出来に、クリア時間と、消した海をミスとして渡すこと", () => {
+    const performance =
+      nurikabePlayRecordDefinition.getClearPerformance(record);
+
+    expect(performance).toEqual({
+      elapsedMs: 231_000,
+      mistakeCount: 2,
+    });
+  });
+
   test("自己ベストを評価点は高いほど、基準時間との差と海を消したマスの数は小さいほど良いとして比べること", () => {
     const directions = nurikabePlayRecordDefinition.personalBestMetrics.map(
       ({ id, direction }) => [id, direction],

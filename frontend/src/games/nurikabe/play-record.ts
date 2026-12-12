@@ -186,10 +186,13 @@ export const nurikabePlayRecordDefinition = {
   getComparisonKey(record) {
     return isNurikabePlayRecord(record) ? record.payload.difficulty : null;
   },
+  /** 消した海を、図鑑の成績の絞り込みのミスに当てる。正確さの減点に使う事実と同じ。 */
   getClearPerformance(record) {
-    return isNurikabePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
+    if (!isNurikabePlayRecord(record)) {
+      return null;
+    }
+    const { elapsedMs, seaErasureCount } = record.payload.performance;
+    return { elapsedMs, mistakeCount: seaErasureCount };
   },
   personalBestMetrics: [
     {

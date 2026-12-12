@@ -5,6 +5,7 @@ import {
   type NurikabeProblemIdentity,
 } from "@/games/nurikabe/problem/problem";
 import {
+  _private,
   encodeNurikabePoolEntry,
   findNurikabePoolEntry,
   findNurikabePoolEntryByProblemId,
@@ -14,6 +15,8 @@ import {
   toNurikabePooledProblem,
   toNurikabePoolIdentity,
 } from "@/games/nurikabe/problem/problem-pool";
+import featureReference from "@/games/nurikabe/problem/research-feature-reference.json";
+import { parseNurikabeClueRows } from "@/games/nurikabe/puzzle/board";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -109,17 +112,72 @@ describe("findNurikabePoolEntryByProblemId", () => {
 
 describe("findNurikabePoolProblemFeatures", () => {
   const [problemId = ""] = listNurikabePoolProblemIds("4");
-  const [width, height] = listNurikabePoolEntries("4")[0]!;
+  const entry = listNurikabePoolEntries("4")[0]!;
+  const { problem } = toNurikabePooledProblem(entry);
 
-  test("盤の幅と高さを返すこと", () => {
+  test("盤の幅と高さと、いちばん大きい数字を返すこと", () => {
     const features = findNurikabePoolProblemFeatures("4", problemId);
 
-    expect(features).toEqual({ width, height });
+    expect(features).toEqual({
+      width: problem.width,
+      height: problem.height,
+      maximumClue: Math.max(...problem.clues.map((clue) => clue ?? 0)),
+    });
   });
+
+  test.each(difficulties)(
+    "難易度 %s で、最大の島が4マスの問題を7割以下にすること（図鑑の切り口として値が分かれる）",
+    (difficulty) => {
+      const values = listNurikabePoolProblemIds(difficulty).map(
+        (id) => findNurikabePoolProblemFeatures(difficulty, id)?.maximumClue,
+      );
+
+      const share =
+        values.filter((value) => value === 4).length / values.length;
+
+      expect(share).toBeLessThanOrEqual(0.7);
+    },
+  );
 
   test("問題集に無い ID には null を返すこと", () => {
     const features = findNurikabePoolProblemFeatures("4", "unknown");
 
     expect(features).toBeNull();
   });
+});
+
+describe("図鑑の特徴の調査コードとの突き合わせ", () => {
+  const { getNurikabePoolEntryFeatures } = _private;
+  const cases = featureReference.cases.map(
+    ({ seed, width, height, clues, features }) => {
+      const clueByCell = new Map(clues.map(([cell, clue]) => [cell, clue]));
+      const rows = Array.from({ length: height }, (_, row) =>
+        Array.from({ length: width }, (_, column) => {
+          const clue = clueByCell.get(row * width + column);
+          return clue === undefined ? "." : clue.toString(36);
+        }).join(""),
+      );
+      return [
+        seed,
+        encodeNurikabePoolEntry(parseNurikabeClueRows(rows), {
+          roundCount: 1,
+          hardRoundCount: 0,
+        }),
+        {
+          width: features.board_size.columns,
+          height: features.board_size.rows,
+          maximumClue: features.max_clue,
+        },
+      ] as const;
+    },
+  );
+
+  test.each(cases)(
+    "導入調査の図鑑の資料の盤 %s から、調査コードと同じ盤面と最大の島を求めること",
+    (_, entry, expected) => {
+      const features = getNurikabePoolEntryFeatures(entry);
+
+      expect(features).toEqual(expected);
+    },
+  );
 });

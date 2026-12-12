@@ -17,6 +17,7 @@ import {
 } from "@/games/nurikabe/puzzle/board";
 import {
   createBoardSizeFeatureValue,
+  createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
@@ -137,19 +138,37 @@ export function findNurikabePoolEntry(
     : null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。 */
+/**
+ * 始めたときの盤面を見れば分かる、問題の特徴。
+ * `maximumClue` はいちばん大きい数字で、いちばん広い島のマスの数。
+ */
 export type NurikabeProblemFeatures = {
   width: number;
   height: number;
+  maximumClue: number;
 };
 
-/** 図鑑の絞り込みでレベルの全問について求めるので、問題を復元せず問題集の項目から求める。 */
+/** 図鑑の絞り込みでレベルの全問について求めるので、盤を復元せず項目の文字列から数字を読む。 */
+function getNurikabePoolEntryFeatures([
+  width,
+  height,
+  board,
+]: NurikabeProblemPoolEntry): NurikabeProblemFeatures {
+  let maximumClue = 0;
+  for (const character of board) {
+    if (character !== ".") {
+      maximumClue = Math.max(maximumClue, Number.parseInt(character, 36));
+    }
+  }
+  return { width, height, maximumClue };
+}
+
 export function findNurikabePoolProblemFeatures(
   difficulty: NurikabeDifficulty,
   problemId: string,
 ): NurikabeProblemFeatures | null {
   const entry = findNurikabePoolEntryByProblemId(difficulty, problemId);
-  return entry ? { width: entry[0], height: entry[1] } : null;
+  return entry ? getNurikabePoolEntryFeatures(entry) : null;
 }
 
 export const nurikabeProblemFeatureAxes = [
@@ -159,7 +178,15 @@ export const nurikabeProblemFeatureAxes = [
       return createBoardSizeFeatureValue(height, width);
     },
   },
+  {
+    id: "largest-island",
+    getValue({ maximumClue }) {
+      return createCountFeatureValue(maximumClue);
+    },
+  },
 ] as const satisfies readonly ProblemFeatureAxis<NurikabeProblemFeatures>[];
 
 export type NurikabeProblemFeatureAxisId =
   (typeof nurikabeProblemFeatureAxes)[number]["id"];
+
+export const _private = { getNurikabePoolEntryFeatures };
