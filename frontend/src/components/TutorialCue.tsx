@@ -31,13 +31,18 @@ type TutorialCueKindProps =
 
 /**
  * 印と合図を描く地。`theme`（既定）はアプリの配色の地。`dark` は、ゲームが盤面を配色によらず暗い色で塗るときに渡し、印と合図を明るい線で描く。
+ * `light` は、ゲームが盤面を配色によらず明るい色で塗るときに渡し、暗い配色でも明るい配色と同じ暗い線で描く。
  */
-export type TutorialCueGround = "theme" | "dark";
+export type TutorialCueGround = "theme" | "dark" | "light";
 
 type TutorialCueProps = TutorialCueKindProps & { ground?: TutorialCueGround };
 
-const darkGroundClassName =
-  "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]";
+/** 暗い地では、印と合図の線を明るい色にする。明るい地では、暗い配色でも明るい配色の線と縁の色にする。 */
+const groundClassNames = {
+  dark: "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]",
+  light:
+    "contents rounded-[inherit] [--background:oklch(1_0_0)] [--foreground:oklch(0.145_0_0)] [--ring:oklch(0.4_0_0)]",
+} as const satisfies Record<Exclude<TutorialCueGround, "theme">, string>;
 
 /** 押す物の形に沿わせるため、置き場所の要素いっぱいに、その要素と同じ角丸で描く。 */
 const fillPlacementClassName =
@@ -75,7 +80,7 @@ export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
     return cue;
   }
   // 置き場所の角丸を受け継いで描く印のために、包みも角丸を受け継ぐ。
-  return <span className={darkGroundClassName}>{cue}</span>;
+  return <span className={groundClassNames[ground]}>{cue}</span>;
 }
 
 function renderCue(props: TutorialCueKindProps): ReactNode {

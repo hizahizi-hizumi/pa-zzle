@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from "react";
+import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import type { TakuzuCell, TakuzuLine } from "@/games/takuzu/puzzle/board";
@@ -21,7 +22,6 @@ import {
 } from "@/games/takuzu/ui/board/cell-button-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import { takuzuTileNames } from "@/games/takuzu/ui/board/tile-names";
-import { useTakuzuCellSecondaryClick } from "@/games/takuzu/ui/board/use-cell-secondary-click";
 import {
   lineViolationBarClassName,
   lineViolationBarPlacementClassNames,
@@ -220,8 +220,7 @@ export function HowToPlayFigure({
   label,
   onTapCell,
 }: HowToPlayFigureProps) {
-  const { handlePointerDown, handleContextMenu } =
-    useTakuzuCellSecondaryClick();
+  const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const { rowCount, columnCount } = example;
   const marks = getTakuzuExampleMarks(markedExample ?? example);
   const markTimingClassName =
