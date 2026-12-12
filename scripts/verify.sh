@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+# 同じリポジトリの作業ツリーどうしで同時に流すと、Vitest の worker がメモリと CPU を取り合って強制終了や時間切れで落ちるので、ロックを取れるときは1つずつ流す。
+if command -v flock >/dev/null 2>&1 &&
+  git_common_dir="$(git rev-parse --git-common-dir 2>/dev/null)" &&
+  lock_file="$git_common_dir/verify.lock" &&
+  { exec 9>"$lock_file"; } 2>/dev/null; then
+  if ! flock --nonblock 9; then
+    printf 'Waiting for another verify.sh to finish: %s\n' "$lock_file" >&2
+    flock 9
+  fi
+fi
+
 failed_checks=()
 
 run_check() {
@@ -8,7 +19,8 @@ run_check() {
   shift
 
   printf '\n==> %s\n' "$name"
-  if "$@"; then
+  # 検査の子孫のプロセスが verify.sh より長く残ってもロックが解けるよう、子にはロックの fd を渡さない。
+  if "$@" 9>&-; then
     printf '<== PASS: %s\n' "$name"
   else
     local exit_code=$?
