@@ -50,6 +50,16 @@ export function NurikabeResultScreen({
         createOperationCountMetric("restart", result.restartCount),
         createSpeedFullScoreMetric(result.speedRule),
         createCountMetric("塗る海", result.workload.seaCellCount, "マス"),
+        createCountMetric(
+          "決まるマスを探す局面",
+          result.workload.roundCount,
+          "回",
+        ),
+        createCountMetric(
+          "盤を広く読む局面",
+          result.workload.hardRoundCount,
+          "回",
+        ),
       ]}
       scoreCriteria={getNurikabeScoreCriteria(result)}
       onStartNewProblem={onStartNewProblem}

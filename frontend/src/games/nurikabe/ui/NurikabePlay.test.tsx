@@ -270,6 +270,8 @@ describe("NurikabePlay", () => {
         "盤面を戻す",
         "基準時間",
         "塗る海",
+        "決まるマスを探す局面",
+        "盤を広く読む局面",
       ];
       const detailValues = [
         "50 / 60",
@@ -278,13 +280,15 @@ describe("NurikabePlay", () => {
         "1回",
         "01:55",
         "34マス",
+        "10回",
+        "2回",
       ];
 
       beforeEach(() => {
         fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
       });
 
-      test("観点ごとの点数と待った・盤面を戻す回数と基準時間と塗る海を内訳に表示すること", () => {
+      test("観点ごとの点数と待った・盤面を戻す回数と、基準時間とその元の作業の量を内訳に表示すること", () => {
         const terms = screen
           .getAllByRole("term")
           .map((term) => term.textContent);
