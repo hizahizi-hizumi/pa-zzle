@@ -13,6 +13,7 @@ describe("assertLightUpProblem", () => {
   const unsatisfiableProblem = {
     board: parseLightUpBoard(["3..", "...", "..."]),
   };
+  const allBlackProblem = { board: parseLightUpBoard(["#0", "1#"]) };
   const oversizedProblem = {
     board: parseLightUpBoard(Array(11).fill("...........")),
   };
@@ -25,6 +26,12 @@ describe("assertLightUpProblem", () => {
 
   test("接する白いマスより大きい数字を拒否すること", () => {
     const act = () => assertLightUpProblem(unsatisfiableProblem);
+
+    expect(act).toThrow(RangeError);
+  });
+
+  test("白いマスの無い盤面を拒否すること", () => {
+    const act = () => assertLightUpProblem(allBlackProblem);
 
     expect(act).toThrow(RangeError);
   });
