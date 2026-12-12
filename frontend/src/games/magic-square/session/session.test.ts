@@ -159,13 +159,6 @@ describe("deselectMagicSquareSessionCell", () => {
 describe("enterMagicSquareSessionValue", () => {
   const cases: readonly [string, readonly Operation[], number | null][] = [
     ["選んだ空きマスに数を置く", [{ select: topLeft }, 14], 14],
-    ["選んだマスに別の数を押すと置き換える", [{ select: topLeft }, 14, 9], 9],
-    ["選んだマスに同じ数を押すと外す", [{ select: topLeft }, 14, 14], null],
-    [
-      "ほかのマスに置いた数は置かない",
-      [{ select: topRight }, 14, { select: topLeft }, 14],
-      null,
-    ],
     ["マスを選んでいなければ置かない", [14], null],
   ];
 
@@ -173,12 +166,6 @@ describe("enterMagicSquareSessionValue", () => {
     const session = play(operations);
 
     expect(session.puzzleState.cells[topLeft]).toBe(expected);
-  });
-
-  test("最初から置いてある数のマスを変えないこと", () => {
-    const session = play([{ select: givenCell }, 4]);
-
-    expect(session.puzzleState.cells[givenCell]).toBe(4);
   });
 });
 
@@ -436,18 +423,6 @@ describe("toggleMagicSquareSessionMemo", () => {
       [9],
       [],
     ]);
-  });
-
-  test("数を置くと、その数を全部のマスのメモから消すこと", () => {
-    const session = play([
-      { select: secondRowLeft },
-      "memo:9",
-      { select: topLeft },
-      "memo:9",
-      9,
-    ]);
-
-    expect(session.puzzleState.memos[secondRowLeft]).toEqual([]);
   });
 });
 

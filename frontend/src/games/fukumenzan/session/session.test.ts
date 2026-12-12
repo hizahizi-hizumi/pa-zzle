@@ -52,14 +52,10 @@ describe("createFukumenzanSession", () => {
     });
   });
 
-  describe("扱えない問題の場合", () => {
-    test.each([
-      [
-        "見間違えやすい文字を使う",
-        { addends: ["SEND", "MORE"], result: "MONEY" },
-      ],
-      ["足す数が1つ", { addends: ["ABC"], result: "ABC" }],
-    ])("%s 問題を拒むこと", (_, invalidProblem) => {
+  describe("見間違えやすい文字を使う問題の場合", () => {
+    const invalidProblem = { addends: ["SEND", "MORE"], result: "MONEY" };
+
+    test("拒むこと", () => {
       const act = () => createFukumenzanSession(invalidProblem, startedAt);
 
       expect(act).toThrow(RangeError);

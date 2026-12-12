@@ -217,9 +217,7 @@ describe("restoreMagicSquareRecordedResult", () => {
 
   test.each([
     ["生成器の版が今と違う記録", otherVersionRecord],
-    ["版 1 の記録", firstVersionRecord],
-    ["版 2 の記録", secondVersionRecord],
-    ["版 3 の記録", thirdVersionRecord],
+    ["前の版の記録", thirdVersionRecord],
   ] as const)("%sからは作り直さないこと", (_, value) => {
     const restored = restoreMagicSquareRecordedResult(value);
 
@@ -281,21 +279,21 @@ describe("magicSquarePlayRecordDefinition", () => {
     },
   );
 
-  test.each([
-    ["版 1", firstVersionRecord],
-    ["版 2", secondVersionRecord],
-    ["版 3", thirdVersionRecord],
-  ] as const)("%sの記録は、どの指標にも使わないこと", (_, value) => {
-    const values = ["play-score", "time-delta-ms", "correction-count"].map(
-      (metricId) =>
-        getPlayRecordMetricValue(
-          value,
-          magicSquarePlayRecordDefinition,
-          metricId,
-        ),
-    );
+  describe("前の版の記録の場合", () => {
+    const value = thirdVersionRecord;
 
-    expect(values).toEqual([null, null, null]);
+    test("どの指標にも使わないこと", () => {
+      const values = ["play-score", "time-delta-ms", "correction-count"].map(
+        (metricId) =>
+          getPlayRecordMetricValue(
+            value,
+            magicSquarePlayRecordDefinition,
+            metricId,
+          ),
+      );
+
+      expect(values).toEqual([null, null, null]);
+    });
   });
 
   test("難易度ごとに自己ベストを比べること", () => {

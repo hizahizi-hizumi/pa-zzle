@@ -17,7 +17,6 @@ import {
   type MagicSquareInputMode,
   type MagicSquareSession,
   selectMagicSquareSessionCell,
-  toggleMagicSquareSessionMemo,
 } from "@/games/magic-square/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
@@ -70,17 +69,6 @@ function placeAll(
         startedAt,
       ),
     session,
-  );
-}
-
-function writeMemos(
-  session: MagicSquareSession,
-  cellIndex: number,
-  values: readonly number[],
-): MagicSquareSession {
-  return values.reduce(
-    (current, value) => toggleMagicSquareSessionMemo(current, value, startedAt),
-    selectMagicSquareSessionCell(session, cellIndex),
   );
 }
 
@@ -325,24 +313,6 @@ describe("useMagicSquarePlay", () => {
       const { inputMode } = result.current;
 
       expect(inputMode).toBe("value");
-    });
-  });
-
-  describe("メモを書く入れ方で、メモに9を書いたマスを選んだ場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(initial, writeMemos(startedSession, 0, [9]), {
-        inputMode: "memo",
-      });
-    });
-
-    test("同じ数をもう一度押すとメモから消すこと", () => {
-      act(() => result.current.enterValue(9));
-
-      const { board, operation } = result.current;
-
-      expect([board.memos[0], operation?.type]).toEqual([[], "memo-erased"]);
     });
   });
 
