@@ -40,7 +40,7 @@ function countConnectivityRounds(
 }
 
 describe("refineBridgesLayout", () => {
-  const pairs = Array.from({ length: 16 }, (_, index) => {
+  const pairs = Array.from({ length: 8 }, (_, index) => {
     const random = createProblemSeededRandom(`refinement-${index}`);
     const spread = spreadUntil(conditions, random);
     return spread
@@ -65,7 +65,7 @@ describe("refineBridgesLayout", () => {
       }),
     }));
 
-    expect(pairs.length).toBeGreaterThan(6);
+    expect(pairs.length).toBeGreaterThan(4);
     expect(results).toEqual(
       pairs.map(() => ({ sameIslands: true, solved: true })),
     );

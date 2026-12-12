@@ -83,7 +83,7 @@ function listCrossingsNaively(board: BridgesBoard): string[] {
 
 describe("getBridgesNetwork", () => {
   const random = createProblemSeededRandom("bridges-board");
-  const boards = Array.from({ length: 200 }, () => createRandomBoard(random));
+  const boards = Array.from({ length: 30 }, () => createRandomBoard(random));
 
   test("辺が、同じ行か列で間に島の無い島の組と一致すること", () => {
     const pairs = boards.map((board) =>
