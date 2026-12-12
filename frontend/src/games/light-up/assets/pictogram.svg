@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="美術館">
+  <path fill="var(--game-pictogram-soft)" d="M18 39h63v21H18ZM39 18h21v63H39Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M81 39h21v21H81ZM39 81h21v21H39Z"/>
+  <rect x="18" y="18" width="84" height="84" rx="4" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <circle cx="49.5" cy="47.5" r="7.5" fill="var(--game-pictogram-strong)"/>
+  <rect x="46" y="55" width="7" height="5" rx="1.5" fill="var(--game-pictogram-strong)"/>
+</svg>
