@@ -340,6 +340,20 @@ function returnInPlay(
   };
 }
 
+function replayInPlay(
+  current: IceFloorMazePlayState,
+  startedAt: number,
+): IceFloorMazePlayState {
+  return {
+    ...startPlaySession(
+      current,
+      createIceFloorMazeSession(current.session.problem, startedAt),
+    ),
+    ...notDeadlocked,
+    ...clearedInputs,
+  };
+}
+
 /**
  * 状態ごとの、詰みの判定。判定は状態のグラフをたどるので、同じ状態を何度も判定しない。
  * 状態のオブジェクトは滑るたびに作られ、待ったで戻る先として使い回され、別の問題の状態と共有されないので、状態だけを鍵にする。
@@ -425,14 +439,7 @@ export function useIceFloorMazePlay(
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createIceFloorMazeSession(current.session.problem, startedAt),
-      ),
-      ...notDeadlocked,
-      ...clearedInputs,
-    }));
+    setPlay((current) => replayInPlay(current, startedAt));
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -495,4 +502,8 @@ export function useIceFloorMazePlay(
   };
 }
 
-export const _private = { deadlockNoticeSlideCount };
+export const _private = {
+  deadlockNoticeSlideCount,
+  returnInPlay,
+  replayInPlay,
+};

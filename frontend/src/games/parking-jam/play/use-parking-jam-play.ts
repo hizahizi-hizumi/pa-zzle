@@ -307,3 +307,5 @@ export function useParkingJamPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { getSpeedReference };

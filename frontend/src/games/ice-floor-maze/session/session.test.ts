@@ -225,6 +225,56 @@ describe("undoIceFloorMazeSession", () => {
       expect(result).toBe(cleared);
     });
   });
+
+  describe("雪のある問題で雪を押し出した場合", () => {
+    // 0  s  2
+    // 3  4  5
+    // 6  7  8
+    // 開始位置 0 から右へ滑ると雪 1 に入って雪を 2 へ押し出し、1 で止まる。
+    const snowProblem: IceFloorMazeProblem = {
+      board: parseIceFloorMazeBoard([".s.", "...", "..."]),
+      start: 0,
+      goal: 8,
+    };
+    const pushed = slideInOrder(
+      createIceFloorMazeSession(snowProblem, 1_000),
+      ["right"],
+      1_100,
+    );
+
+    test("押し出した雪を戻すこと", () => {
+      const result = undoIceFloorMazeSession(pushed);
+
+      expect([
+        result.puzzleState.cells[1],
+        result.puzzleState.cells[2],
+      ]).toEqual(["snow", "ice"]);
+    });
+  });
+
+  describe("滑る氷の塊のある問題で塊を押して動かした場合", () => {
+    // 0  1  m  3
+    // 4  5  6  7
+    // 8  9  10 11
+    // 12 13 14 15
+    // 開始位置 0 から右へ滑ると、塊 2 を押して塊が外壁の手前の 3 まで滑り、駒は 2 で止まる。
+    const blockProblem: IceFloorMazeProblem = {
+      board: parseIceFloorMazeBoard(["..m.", "....", "....", "...."]),
+      start: 0,
+      goal: 15,
+    };
+    const pushed = slideInOrder(
+      createIceFloorMazeSession(blockProblem, 1_000),
+      ["right"],
+      1_100,
+    );
+
+    test("動かした塊を戻すこと", () => {
+      const result = undoIceFloorMazeSession(pushed);
+
+      expect(result.puzzleState.blocks).toEqual([2]);
+    });
+  });
 });
 
 describe("restartIceFloorMazeSession", () => {
