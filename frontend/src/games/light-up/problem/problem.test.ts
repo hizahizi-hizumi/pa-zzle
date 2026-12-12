@@ -1,0 +1,101 @@
+import {
+  assertLightUpProblem,
+  createLightUpSolveWorkload,
+  isCurrentLightUpProblemIdentity,
+  isLightUpRecordedProblemIdentity,
+  isLightUpSolveWorkload,
+  LIGHT_UP_GENERATOR_VERSION,
+} from "@/games/light-up/problem/problem";
+import { parseLightUpBoard } from "@/games/light-up/puzzle/board";
+
+describe("assertLightUpProblem", () => {
+  const validProblem = { board: parseLightUpBoard([".1.", ".#.", "..2"]) };
+  const unsatisfiableProblem = {
+    board: parseLightUpBoard(["3..", "...", "..."]),
+  };
+  const oversizedProblem = {
+    board: parseLightUpBoard(Array(11).fill("...........")),
+  };
+
+  test("どの数字も接する白いマスの数以下の盤面を受け付けること", () => {
+    const act = () => assertLightUpProblem(validProblem);
+
+    expect(act).not.toThrow();
+  });
+
+  test("接する白いマスより大きい数字を拒否すること", () => {
+    const act = () => assertLightUpProblem(unsatisfiableProblem);
+
+    expect(act).toThrow(RangeError);
+  });
+
+  test("一辺が10マスを超える盤面を拒否すること", () => {
+    const act = () => assertLightUpProblem(oversizedProblem);
+
+    expect(act).toThrow(RangeError);
+  });
+});
+
+describe("createLightUpSolveWorkload", () => {
+  const problem = { board: parseLightUpBoard([".1.", ".#.", "..2"]) };
+
+  test("白いマスの数を数えること", () => {
+    const result = createLightUpSolveWorkload(problem);
+
+    expect(result).toEqual({ whiteCellCount: 6 });
+  });
+});
+
+describe("isCurrentLightUpProblemIdentity", () => {
+  const identity = {
+    generatorVersion: LIGHT_UP_GENERATOR_VERSION,
+    seed: "human:16",
+    conditions: { size: 6 },
+  };
+
+  const cases = [
+    ["今の版の identity", identity, true],
+    ["版の違う identity", { ...identity, generatorVersion: "0" }, false],
+    ["seed の無い identity", { ...identity, seed: "" }, false],
+    [
+      "盤面の大きさが範囲の外の identity",
+      { ...identity, conditions: { size: 11 } },
+      false,
+    ],
+  ] as const;
+
+  test.each(cases)("%s を判定すること", (_, value, expected) => {
+    const result = isCurrentLightUpProblemIdentity(value);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("isLightUpRecordedProblemIdentity", () => {
+  const olderIdentity = {
+    generatorVersion: "0",
+    seed: "light-up-older",
+    conditions: { width: 7 },
+  };
+
+  test("版の違う identity も、版と seed があれば記録の identity として読むこと", () => {
+    const result = isLightUpRecordedProblemIdentity(olderIdentity);
+
+    expect(result).toBe(true);
+  });
+});
+
+describe("isLightUpSolveWorkload", () => {
+  const cases = [
+    ["白いマスのある作業量", { whiteCellCount: 28 }, true],
+    ["白いマスの無い作業量", { whiteCellCount: 0 }, false],
+    ["盤面に入りきらない作業量", { whiteCellCount: 101 }, false],
+    ["数でない作業量", { whiteCellCount: "28" }, false],
+  ] as const;
+
+  test.each(cases)("%s を判定すること", (_, value, expected) => {
+    const result = isLightUpSolveWorkload(value);
+
+    expect(result).toBe(expected);
+  });
+});
