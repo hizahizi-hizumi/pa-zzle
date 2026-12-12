@@ -37,6 +37,7 @@
     "generate:bridges-pool": "bun scripts/generate-bridges-problem-pool.ts",
     "generate:solitaire-pool": "bun scripts/generate-solitaire-problem-pool.ts",
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
+    "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
     "analyze:magic-square-difficulty": "bun scripts/analyze-magic-square-difficulty.ts",
     "generate:magic-square-pool": "bun scripts/generate-magic-square-problem-pool.ts"
   },
