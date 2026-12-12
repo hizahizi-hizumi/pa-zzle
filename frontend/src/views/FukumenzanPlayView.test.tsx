@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -122,11 +123,59 @@ function openMenu(): void {
   });
 }
 
+function readMetrics(): string[] {
+  const header = screen.getByRole("heading", { name: "覆面算" }).parentElement!;
+  return within(header)
+    .getAllByText(/^(時間|待った)$/)
+    .map((label) => `${label.textContent} ${label.nextSibling?.textContent}`);
+}
+
 function getResultScreen() {
   return within(screen.getByRole("region", { name: "プレイ結果" }));
 }
 
 describe("FukumenzanPlayView", () => {
+  describe("札を入れて待ったをし、時間が進んだ場合", () => {
+    beforeEach(() => {
+      // 見出しの時間は1秒ごとの刻みで進むので、時刻と刻みだけを進められるようにする。
+      vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+      vi.setSystemTime(new Date("2026-12-12T10:00:00Z"));
+      renderAt(playPath);
+      placeByTaps("M", 1);
+      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+      placeByTaps("M", 1);
+      act(() => {
+        vi.advanceTimersByTime(65_000);
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("リセットを押す前は、見出しに進んだ時間と待ったの回数を出していること", () => {
+      const metrics = readMetrics();
+
+      expect(metrics).toEqual(["時間 01:05", "待った 1"]);
+    });
+
+    test("リセットを押すと、同じ問題を空の式から、時間と待ったを0にした新しいプレイで始め直すこと", () => {
+      openMenu();
+      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
+      const path = screen.getByRole("status", { name: "プレイURL" });
+
+      expect({
+        tiles: readTiles("M"),
+        metrics: readMetrics(),
+        path: path.textContent,
+      }).toEqual({
+        tiles: ["M", "M", "M", "M", "M"],
+        metrics: ["時間 00:00", "待った 0"],
+        path: playPath,
+      });
+    });
+  });
+
   describe("問題集の問題 ID で開いた場合", () => {
     beforeEach(() => {
       renderAt(playPath);
@@ -248,13 +297,13 @@ describe("FukumenzanPlayView", () => {
         openMenu();
       });
 
-      test("盤面を戻すを出し、リセットを出さないこと", () => {
+      test("やり直しの操作として、盤面を戻す・リセット・別の問題をこの順に出すこと", () => {
         const items = screen
           .getAllByRole("menuitem")
-          .map((item) => item.textContent);
+          .map((item) => item.textContent)
+          .slice(0, 3);
 
-        expect(items).not.toContain("リセット");
-        expect(items).toContain("盤面を戻す");
+        expect(items).toEqual(["盤面を戻す", "リセット", "別の問題"]);
       });
     });
 

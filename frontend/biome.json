@@ -1983,6 +1983,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2047,6 +2048,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2101,6 +2103,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2165,6 +2168,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2228,6 +2232,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2296,6 +2301,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -2363,6 +2369,7 @@
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
                       "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
                       "@/games/takuzu/**",
                       "@/games/tsume-shogi/**",
                       "@/games/water-sort/**"
@@ -5577,6 +5584,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -5641,6 +5649,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -5695,6 +5704,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -5759,6 +5769,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -5822,6 +5833,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -5890,6 +5902,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -5957,6 +5970,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/minesweeper/**",
@@ -7379,6 +7393,8 @@
                       "@/app/game-integration/reflection/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
                       "@/games/takuzu/**",
                       "@/app/game-integration/takuzu/**",
                       "@/games/tsume-shogi/**",
@@ -7876,6 +7892,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/app/game-integration/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",

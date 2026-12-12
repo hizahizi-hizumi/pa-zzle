@@ -249,14 +249,14 @@ describe("パズルの非表示", () => {
     const carousel = screen.getByRole("group", {
       name: "左右にスライドしてパズルを切り替え",
     });
-    expect(carousel.children.length / lapCount).toBe(11);
+    expect(carousel.children.length / lapCount).toBe(12);
     expect(screen.getByRole("link", { name: "ナンプレを開く" })).toBeTruthy();
     expect(
       screen.queryByRole("link", { name: "ウォーターソートを開く" }),
     ).toBeNull();
 
     act(() => gameSelectionOrderSetting.showAllGames());
-    expect(carousel.children.length / lapCount).toBe(12);
+    expect(carousel.children.length / lapCount).toBe(13);
     expect(
       screen.getByRole("link", { name: "ウォーターソートを開く" }),
     ).toBeTruthy();
