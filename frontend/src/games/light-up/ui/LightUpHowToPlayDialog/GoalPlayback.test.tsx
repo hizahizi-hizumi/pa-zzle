@@ -47,7 +47,7 @@ function playUntilCelebration() {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   Element.prototype.animate = animate as unknown as Element["animate"];
 });
