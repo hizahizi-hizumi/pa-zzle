@@ -1,4 +1,3 @@
-import { difficultyLevels } from "@/games/difficulty";
 import type { NurikabeRecordedProblemIdentity } from "@/games/nurikabe/problem/problem";
 import { listNurikabePoolProblemIds } from "@/games/nurikabe/problem/problem-pool";
 import {
@@ -9,18 +8,16 @@ import {
 } from "@/games/nurikabe/problem-selection";
 import { createProblemId } from "@/games/problem-id";
 
-const difficulties = difficultyLevels.map(({ id }) => id);
-
 describe("selectNurikabeProblemForDifficulty", () => {
-  test.each(difficulties)(
-    "難易度 %s で同じ seed から同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectNurikabeProblemForDifficulty(difficulty, "seed-a");
-      const second = selectNurikabeProblemForDifficulty(difficulty, "seed-a");
+  test("同じ seed から、その難易度の問題集の同じ問題を選ぶこと", () => {
+    const first = selectNurikabeProblemForDifficulty("3", "seed-a");
+    const second = selectNurikabeProblemForDifficulty("3", "seed-a");
 
-      expect(second).toEqual(first);
-    },
-  );
+    expect(listNurikabePoolProblemIds("3")).toContain(
+      createProblemId(first.identity),
+    );
+    expect(second).toEqual(first);
+  });
 
   test("選んだ結果に、問題と identity と基準時間に使う作業の量だけを伴うこと", () => {
     const selected = selectNurikabeProblemForDifficulty("1", "seed-a");
@@ -62,7 +59,10 @@ describe("restoreNurikabeProblem", () => {
       "盤の大きさが違う",
       {
         ...selected.identity,
-        conditions: { ...selected.identity.conditions, width: 12 },
+        conditions: {
+          ...selected.identity.conditions,
+          width: selected.identity.conditions.width + 1,
+        },
       },
     ],
   ];

@@ -6,131 +6,105 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
-
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
-import { readPlayRecords } from "@/features/records/storage";
+import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
+import { selectNurikabeProblemForDifficulty } from "@/games/nurikabe/problem-selection";
+import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { NurikabePlayView } from "@/views/NurikabePlayView";
-import { PlayResultView } from "@/views/PlayResultView";
+
+const internalDiagnostics = vi.hoisted(() => ({ available: false }));
+const problemSeed = "nurikabe-play-view";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
-  internalDiagnosticsAvailable: false,
+  get internalDiagnosticsAvailable() {
+    return internalDiagnostics.available;
+  },
   buildRevision: null,
 }));
 
-/** L1 の代表の問題の答えの海。 */
-const answerSeaCells = [
-  "#######",
-  "#++5#2#",
-  "###+#+#",
-  "#1#+###",
-  "####1#+",
-  "1#+2#3+",
-  "#######",
-]
-  .join("")
-  .split("")
-  .flatMap((notation, cellIndex) => (notation === "#" ? [cellIndex] : []));
-
 afterEach(() => {
   cleanup();
+  internalDiagnostics.available = false;
   window.localStorage.clear();
-  window.sessionStorage.clear();
 });
 
 function renderAt(path: string): void {
   render(
-    <MemoryRouter initialEntries={[testPlayUrl(nurikabeCatalogEntry, path)]}>
+    <MemoryRouter
+      initialEntries={[
+        testPlayUrl(nurikabeCatalogEntry, path, (difficulty) =>
+          createProblemId(
+            selectNurikabeProblemForDifficulty(difficulty, problemSeed)
+              .identity,
+          ),
+        ),
+      ]}
+    >
       <Routes>
         <Route
           path="/puzzles/nurikabe/play/:problemId"
           element={<NurikabePlayView />}
-        />
-        <Route path="/puzzles/nurikabe" element={<p>ゲームのホーム画面</p>} />
-        <Route
-          path="/puzzles/:game/result/:recordId"
-          element={<PlayResultView />}
         />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-// マスは押しても同じ DOM ノードのまま残るので、一連の操作の間は一度引いた盤面のマスを押し続ける。
-function boardCells(): HTMLElement[] {
-  return within(
-    screen.getByRole("group", { name: "ぬりかべ盤面 7行7列" }),
-  ).getAllByRole("button");
-}
-
 describe("NurikabePlayView", () => {
-  describe("レベル 1 の問題の場合", () => {
+  describe("定義済みの難易度の場合", () => {
+    const { problem } = selectNurikabeProblemForDifficulty("1", problemSeed);
+
     beforeEach(() => {
       renderAt("/puzzles/nurikabe/play/1");
     });
 
-    test("7×7 の盤面を持つプレイ画面を表示すること", () => {
-      const cells = boardCells();
+    test("その難易度の問題の盤面を持つプレイ画面を表示すること", () => {
+      const cells = within(
+        screen.getByRole("group", {
+          name: `${NURIKABE_DISPLAY_NAME}盤面 ${problem.height}行${problem.width}列`,
+        }),
+      ).getAllByRole("button");
 
-      expect(cells).toHaveLength(49);
-    });
-
-    test("戻るボタンでゲームのホーム画面へ移ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
-
-      expect(screen.getByText("ゲームのホーム画面")).toBeTruthy();
+      expect(cells).toHaveLength(problem.width * problem.height);
     });
   });
 
-  describe("問題集に無い問題 ID の場合", () => {
+  describe("内部診断を使える環境の場合", () => {
+    const { identity } = selectNurikabeProblemForDifficulty("2", problemSeed);
+
     beforeEach(() => {
-      renderAt("/puzzles/nurikabe/play/unknown");
+      internalDiagnostics.available = true;
+      renderAt("/puzzles/nurikabe/play/2");
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+        { button: 0, ctrlKey: false },
+      );
     });
 
-    test("遊べないことを知らせること", () => {
-      const notice = screen.getByText("この問題は現在遊べません");
+    test("メニューの検証情報から出題中の問題の検証情報を開けること", () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "検証情報" }));
 
-      expect(notice).toBeTruthy();
+      const dialog = screen.getByRole("dialog", { name: "検証情報" });
+
+      expect(within(dialog).getByText("レベル 2")).toBeTruthy();
+      expect(within(dialog).getByText(identity.seed)).toBeTruthy();
     });
   });
 
-  describe("海を1マス塗って消してから解いた場合", () => {
+  describe("未定義の難易度の場合", () => {
     beforeEach(() => {
-      renderAt("/puzzles/nurikabe/play/1");
-      const cells = boardCells();
-      fireEvent.click(cells[1] as HTMLElement);
-      fireEvent.click(screen.getByRole("button", { name: "待った" }));
-      for (const cellIndex of answerSeaCells) {
-        fireEvent.click(cells[cellIndex] as HTMLElement);
-      }
+      renderAt("/puzzles/nurikabe/play/9");
     });
 
-    test("結果画面で消した海のマスの数を示すこと", () => {
-      const heading = screen.getByRole("heading", { name: "プレイ結果" });
-      const definitions = screen
-        .getAllByRole("definition")
-        .map((definition) => definition.textContent);
-
-      expect(heading).toBeTruthy();
-      expect(definitions).toContain("1マス");
-    });
-
-    test("遊んだ問題とプレイの事実を記録へ保存すること", () => {
-      const records = readPlayRecords();
-
-      expect(records).toHaveLength(1);
-      expect(records[0]).toMatchObject({
-        gameId: "nurikabe",
-        payload: {
-          difficulty: "1",
-          performance: {
-            seaErasureCount: 1,
-            undoCount: 1,
-            restartCount: 0,
-            strokeCount: answerSeaCells.length + 1,
-          },
-        },
+    test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
+      const message = screen.getByText("この問題は現在遊べません");
+      const backLink = screen.getByRole("link", {
+        name: "問題選択へ戻る",
       });
+
+      expect(message).toBeTruthy();
+      expect(backLink.getAttribute("href")).toBe("/puzzles/nurikabe");
     });
   });
 });

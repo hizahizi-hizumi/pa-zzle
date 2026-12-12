@@ -39,7 +39,8 @@
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
     "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
     "analyze:magic-square-difficulty": "bun scripts/analyze-magic-square-difficulty.ts",
-    "generate:magic-square-pool": "bun scripts/generate-magic-square-problem-pool.ts"
+    "generate:magic-square-pool": "bun scripts/generate-magic-square-problem-pool.ts",
+    "generate:nurikabe-pool": "bun scripts/generate-nurikabe-problem-pool.ts"
   },
   "dependencies": {
     "@dnd-kit/collision": "0.5.3",

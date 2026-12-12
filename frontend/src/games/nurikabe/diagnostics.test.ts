@@ -19,7 +19,7 @@ describe("NurikabeDiagnosticSnapshot", () => {
   });
   const missing = createNurikabeDiagnosticSnapshot({
     difficulty: "1",
-    problemIdentity: { ...selected.identity, seed: "nk-polishkeep-999999" },
+    problemIdentity: { ...selected.identity, seed: "not-in-pool" },
     buildRevision: null,
   });
   const invalidCases = [
@@ -54,9 +54,7 @@ describe("NurikabeDiagnosticSnapshot", () => {
   });
 
   test.each(invalidCases)("%s JSON を拒否すること", (_, value) => {
-    function act() {
-      return parseNurikabeDiagnosticSnapshot(JSON.stringify(value));
-    }
+    const act = () => parseNurikabeDiagnosticSnapshot(JSON.stringify(value));
 
     expect(act).toThrow("Invalid nurikabe diagnostic snapshot");
   });

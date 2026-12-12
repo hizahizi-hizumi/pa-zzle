@@ -22,7 +22,8 @@
       "!src/games/solitaire/problem/problem-pool.json",
       "!src/games/fukumenzan/problem/problem-pool.json",
       "!src/games/light-up/problem/problem-pool.json",
-      "!src/games/magic-square/problem/problem-pool.json"
+      "!src/games/magic-square/problem/problem-pool.json",
+      "!src/games/nurikabe/problem/problem-pool.json"
     ]
   },
   "formatter": {

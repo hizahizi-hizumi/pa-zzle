@@ -40,7 +40,7 @@ describe("getNurikabeSolveWorkload", () => {
 describe("isCurrentNurikabeProblemIdentity", () => {
   const identity = {
     generatorVersion: NURIKABE_GENERATOR_VERSION,
-    seed: "nk-polishkeep-101",
+    seed: "..........5.2.........1.........1..1..2.3........",
     conditions: { width: 7, height: 7 },
   };
   const invalidCases = [
