@@ -389,7 +389,7 @@ describe("useGameHome", () => {
     }
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       writePlayRecords([
         createNanpurePlayRecord({
           difficulty: "2",

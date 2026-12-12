@@ -96,7 +96,7 @@ function listAnimatedElements(): Element[] {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   recorded = [];
   Element.prototype.animate = recordAnimate as Element["animate"];
 });
