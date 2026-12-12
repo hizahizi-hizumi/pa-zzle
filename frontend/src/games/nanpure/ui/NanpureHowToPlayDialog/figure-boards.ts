@@ -11,7 +11,7 @@ import {
   type NanpureExampleRegion,
   type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
-import type { NanpureExamplePress } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-hint";
+import type { NanpureExamplePress } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
 
 /** 例の面に置く、本番の入力の段のボタン。 */
