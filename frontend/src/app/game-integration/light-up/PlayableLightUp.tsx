@@ -73,7 +73,6 @@ export function PlayableLightUp({
         size={play.size}
         cells={play.cells}
         removedBulbCount={play.removedBulbCount}
-        undoCount={play.undoCount}
         operation={play.operation}
         canUndo={play.canUndo}
         onCycleCell={play.cycleCell}

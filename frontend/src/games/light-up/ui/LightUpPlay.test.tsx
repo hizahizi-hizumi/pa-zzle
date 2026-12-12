@@ -32,17 +32,22 @@ const cells: LightUpCellView[] = [
   whiteCell,
 ];
 
-/** 基準時間 01:34（10秒 + 28 × 3秒）の問題を 02:00 で、外した電球1個・待った1回で解いた結果。 */
+/** 基準時間 01:21（10秒 + 床28 × 2秒 + 探し直す5回 × 3秒）の問題を 02:00 で、外した電球1個・待った1回・盤面を戻す1回で解いた結果。 */
 const result: LightUpResult = {
   elapsedMs: 120_000,
   removedBulbCount: 1,
-  restartCount: 0,
+  restartCount: 1,
   undoCount: 1,
   inputCount: 14,
-  workload: { whiteCellCount: 28 },
-  speedRule: { fullScoreMs: 94_000, zeroScoreMs: 188_000 },
-  timeDeltaMs: 26_000,
-  score: { total: 82, breakdown: { accuracy: 53, speed: 29 } },
+  workload: {
+    whiteCellCount: 28,
+    basicRoundCount: 5,
+    singleLookaheadStallCount: 0,
+    chainStallCount: 0,
+  },
+  speedRule: { fullScoreMs: 81_000, zeroScoreMs: 162_000 },
+  timeDeltaMs: 39_000,
+  score: { total: 76, breakdown: { accuracy: 55, speed: 21 } },
 };
 
 afterEach(() => {
@@ -74,7 +79,6 @@ describe("LightUpPlay", () => {
         cells={cells}
         progress={progress}
         removedBulbCount={3}
-        undoCount={4}
         operation={null}
         canUndo
         canRestart
@@ -102,15 +106,14 @@ describe("LightUpPlay", () => {
       renderPlay("playing");
     });
 
-    test("表示名と外した電球・経過時間・待ったの回数を見出しに表示すること", () => {
+    test("表示名と、採点に入る外した電球と経過時間を見出しに表示すること", () => {
       const header = screen.getByRole("heading", { name: "美術館" })
         .parentElement as HTMLElement;
 
       expect(within(header).getByText("外した電球")).toBeTruthy();
       expect(within(header).getByText("3")).toBeTruthy();
       expect(within(header).getByText("01:05")).toBeTruthy();
-      expect(within(header).getByText("待った")).toBeTruthy();
-      expect(within(header).getByText("4")).toBeTruthy();
+      expect(within(header).queryByText("待った")).toBeNull();
     });
 
     test("遊び方を自動では開かないこと", () => {
@@ -180,12 +183,24 @@ describe("LightUpPlay", () => {
       renderPlay("result", result);
     });
 
-    test("結果画面で外した電球と待ったの回数を示すこと", () => {
+    test("結果画面で外した電球を主な成績に示すこと", () => {
       const definitions = screen
         .getAllByRole("definition")
         .map((definition) => definition.textContent);
 
-      expect(definitions.slice(2)).toEqual(["1個", "1回"]);
+      expect(definitions.slice(2)).toEqual(["1個"]);
+    });
+
+    test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
+
+      const items = screen
+        .getAllByRole("term")
+        .map((term) => `${term.textContent} ${term.nextSibling?.textContent}`);
+
+      expect(items).toEqual(
+        expect.arrayContaining(["待った 1回", "盤面を戻す 1回"]),
+      );
     });
   });
 });
