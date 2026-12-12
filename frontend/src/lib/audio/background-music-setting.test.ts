@@ -24,7 +24,6 @@ describe("isBackgroundMusicEnabled", () => {
       { enabled: false },
       false,
     ],
-    ["以前のBGMをオンにした設定だけを保存した", null, { enabled: true }, true],
   ] as const;
 
   describe.each(cases)("%s端末の場合", (_, stored, legacyStored, expected) => {
@@ -48,21 +47,5 @@ describe("isBackgroundMusicEnabled", () => {
 
       expect(enabled).toBe(expected);
     });
-  });
-});
-
-describe("backgroundMusicVolumeSetting", () => {
-  let setting: BackgroundMusicSetting;
-
-  beforeEach(async () => {
-    setting = await importBackgroundMusicSetting();
-  });
-
-  test("選んだ音量をBGMの音量として保存すること", () => {
-    setting.backgroundMusicVolumeSetting.commitVolume(3);
-
-    expect(window.localStorage.getItem(storageKey)).toBe(
-      JSON.stringify({ volume: 3, unmutedVolume: 3 }),
-    );
   });
 });

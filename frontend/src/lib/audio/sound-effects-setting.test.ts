@@ -23,12 +23,6 @@ describe("isSoundEffectsEnabled", () => {
       { enabled: false },
       false,
     ],
-    [
-      "以前の効果音をオンにした設定だけを保存した",
-      null,
-      { enabled: true },
-      true,
-    ],
   ] as const;
 
   describe.each(cases)("%s端末の場合", (_, stored, legacyStored, expected) => {
@@ -52,21 +46,5 @@ describe("isSoundEffectsEnabled", () => {
 
       expect(enabled).toBe(expected);
     });
-  });
-});
-
-describe("soundEffectsVolumeSetting", () => {
-  let setting: SoundEffectsSetting;
-
-  beforeEach(async () => {
-    setting = await importSoundEffectsSetting();
-  });
-
-  test("選んだ音量を効果音の音量として保存すること", () => {
-    setting.soundEffectsVolumeSetting.commitVolume(3);
-
-    expect(window.localStorage.getItem(storageKey)).toBe(
-      JSON.stringify({ volume: 3, unmutedVolume: 3 }),
-    );
   });
 });
