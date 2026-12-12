@@ -288,7 +288,7 @@ describe("givenTileStrip", () => {
         : [],
     );
 
-  test("押す所の手がかりを、最初からあるタイルに付けること", () => {
+  test("押す所の手がかりを、最初からある数字に付けること", () => {
     const hintedGivens = pressedCells.map(
       (cell) => example.givens.cells[cell] ?? null,
     );
@@ -297,7 +297,7 @@ describe("givenTileStrip", () => {
     expect(hintedGivens.every((given) => given !== null)).toBe(true);
   });
 
-  test("置いたタイルを押して巡らせても、どの姿でもルールに反さないこと", () => {
+  test("入れた数字を押して巡らせても、どの姿でもルールに反さないこと", () => {
     const kinds: TakuzuHowToPlayViolation[][] = [];
     let current: TakuzuExampleBoard = example;
     for (const placedCell of placedCells) {
@@ -382,7 +382,7 @@ describe("replacementCountFigures", () => {
     );
   }
 
-  /** 空きの盤面から、最初のコマの置いたタイルを、本番と同じく押して置く。 */
+  /** 空きの盤面から、最初のコマの入れた数字を、本番と同じく押して入れる。 */
   function startFromFirstFrame(
     frame: TakuzuHowToPlayFigureBoard,
   ): TakuzuSession {

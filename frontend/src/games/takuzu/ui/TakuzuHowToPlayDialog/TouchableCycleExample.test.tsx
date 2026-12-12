@@ -132,7 +132,7 @@ describe("TouchableCycleExample", () => {
       );
     });
 
-    test("右クリックで巡る逆の順と、今の姿を伝え、マスに右クリックでなるタイルを示すこと", () => {
+    test("右クリックで巡る逆の順と、今の姿を伝え、マスに右クリックで入る数字を示すこと", () => {
       const description = readCycleDescription();
       const cell = screen.getByRole("button", { name: /^1行1列/ });
 

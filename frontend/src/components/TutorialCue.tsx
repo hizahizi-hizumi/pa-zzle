@@ -36,7 +36,6 @@ export type TutorialCueGround = "theme" | "dark";
 
 type TutorialCueProps = TutorialCueKindProps & { ground?: TutorialCueGround };
 
-/** 暗い地では、印と合図の線を明るい色にする。 */
 const darkGroundClassName =
   "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]";
 

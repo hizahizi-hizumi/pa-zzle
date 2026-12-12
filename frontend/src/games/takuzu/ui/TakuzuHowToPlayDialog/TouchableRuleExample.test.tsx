@@ -124,13 +124,13 @@ describe("TouchableRuleExample", () => {
       expect(isResetDisabled()).toBe(true);
     });
 
-    test("最初の姿からあるタイルは、描いたときに現れる動きを流さないこと", () => {
+    test("最初の姿からある数字は、描いたときに現れる動きを流さないこと", () => {
       const appearing = readAppearingCells();
 
       expect(appearing).toEqual([]);
     });
 
-    test("押して置いたタイルだけを現れさせること", () => {
+    test("押して入れた数字だけを現れさせること", () => {
       press(/^1行3列 0/);
 
       const appearing = readAppearingCells();

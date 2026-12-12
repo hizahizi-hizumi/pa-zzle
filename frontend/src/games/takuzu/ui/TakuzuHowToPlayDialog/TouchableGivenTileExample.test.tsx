@@ -14,7 +14,7 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** タイルの揺れ。動かした要素と、揺れ方・長さを記録する。 */
+/** 数字の揺れ。動かした要素と、揺れ方・長さを記録する。 */
 const animate = vi.fn();
 
 afterEach(() => {
@@ -56,7 +56,7 @@ function listPlayedSounds(): (string | undefined)[] {
 }
 
 describe("TouchableGivenTileExample", () => {
-  /** 本番の盤面で、最初からあるタイルを押して通らなかったときの揺れ方と長さ。 */
+  /** 本番の盤面で、最初からある数字を押して通らなかったときの揺れ方と長さ。 */
   let productionShake: unknown[] = [];
 
   beforeEach(() => {
@@ -88,7 +88,7 @@ describe("TouchableGivenTileExample", () => {
     );
   });
 
-  test("触る前は、手がかりを付けた最初からあるタイルを押す手の答え ✕ 変えられない と、色の凡例を添えること", () => {
+  test("触る前は、手がかりを付けた最初からある数字を押す手の答え ✕ 変えられない と、色の凡例を添えること", () => {
     const verdict = readVerdict();
     const legend = screen.queryByRole("figure", { name: /最初から ?入れた$/ });
 
@@ -102,7 +102,7 @@ describe("TouchableGivenTileExample", () => {
     ]);
   });
 
-  test("最初からあるタイルを押すと、本番の盤面と同じ揺れを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
+  test("最初からある数字を押すと、本番の盤面と同じ揺れを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
     const given = screen.getByRole("button", { name: "1行1列 0 固定" });
 
     fireEvent.click(given);
@@ -121,7 +121,7 @@ describe("TouchableGivenTileExample", () => {
     ).toBe(false);
   });
 
-  describe("置いたタイルを押した場合", () => {
+  describe("入れた数字を押した場合", () => {
     beforeEach(() => {
       fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
     });
@@ -142,7 +142,7 @@ describe("TouchableGivenTileExample", () => {
     });
   });
 
-  test("最初からあるタイルを押すと本番と同じ通らない音を、置いたタイルを押すと本番と同じ置いた音を鳴らすこと", () => {
+  test("最初からある数字を押すと本番と同じ通らない音を、入れた数字を押すと本番と同じ入れた音を鳴らすこと", () => {
     fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
     fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
 
@@ -159,14 +159,14 @@ describe("TouchableGivenTileExample", () => {
       );
     });
 
-    test("本番の盤面と同じく、最初からあるタイルを揺らさずに変えないこと", () => {
+    test("本番の盤面と同じく、最初からある数字を揺らさずに変えないこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
 
       expect(animate).not.toHaveBeenCalled();
       expect(readCellNames()[0]).toBe("1行1列 0 固定");
     });
 
-    test("本番と同じく、画面が何も変わらない最初からあるタイルの操作には音を鳴らさず、置いたタイルの操作には鳴らすこと", () => {
+    test("本番と同じく、画面が何も変わらない最初からある数字の操作には音を鳴らさず、入れた数字の操作には鳴らすこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
       fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
 

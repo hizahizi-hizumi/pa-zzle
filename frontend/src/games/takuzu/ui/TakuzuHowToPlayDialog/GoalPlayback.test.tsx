@@ -91,14 +91,14 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback goal={goalFigure} />);
     });
 
-    test("始まりの盤面の最初からあるタイルだけを見せ、見せ直すボタンを出さないこと", () => {
+    test("始まりの盤面の最初からある数字だけを見せ、見せ直すボタンを出さないこと", () => {
       const drawn = countDrawnTiles();
 
       expect(drawn).toBe(givenCount);
       expect(getReplayButton().disabled).toBe(true);
     });
 
-    test("始まりの盤面を見せた後、置いたタイルを1枚ずつ置いていくこと", () => {
+    test("始まりの盤面を見せた後、空きのマスに数字を1つずつ入れていくこと", () => {
       advance(GOAL_START_HOLD_MS + GOAL_PLACE_INTERVAL_MS);
 
       expect(countDrawnTiles()).toBe(givenCount + 1);
