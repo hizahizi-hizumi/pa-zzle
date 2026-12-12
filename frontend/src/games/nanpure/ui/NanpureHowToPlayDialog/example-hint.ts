@@ -1,20 +1,8 @@
-import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
-import type { NanpureSession } from "@/games/nanpure/session/session";
 import { isSameNanpureExampleBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
-
-/** 例で押す所。マスは、面に並べた盤面の番号と、9×9 の盤面での番号で指す。 */
-export type NanpureExamplePress =
-  | { kind: "cell"; board: number; cellIndex: number }
-  | { kind: "digit"; digit: NanpureDigit }
-  | { kind: "erase" }
-  | { kind: "notes" };
-
-/** 例の面の、押して変わるもの全体。マスを選んでいるのは、面の中で1つの盤面だけ。 */
-export type NanpureExampleGroupState = {
-  sessions: readonly NanpureSession[];
-  selection: { board: number; cellIndex: number } | null;
-  notesMode: boolean;
-};
+import type {
+  NanpureExampleGroupState,
+  NanpureExamplePress,
+} from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 
 /**
  * 手がかりの進み具合。`step` は手がかりの列のうち押し終えた数、`baseline` はその時の盤面とメモの入れ方。
