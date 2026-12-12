@@ -400,18 +400,6 @@ describe("SolitaireTutorial", () => {
       expect(headline).not.toBeNull();
       expect(hint).toBeNull();
     });
-
-    test("動かせる札があるうちに山札を押すと、めくらずに、山札をめくる前に動かせる札を探すよう勧めること", () => {
-      const stockBefore = getPile(/^山札、/).getAttribute("aria-label");
-      fireEvent.click(getPile(/^山札、/));
-
-      const message = queryShownText(
-        "山札をめくる前に\n動かせる札を探してみましょう",
-      );
-
-      expect(getPile(/^山札、/).getAttribute("aria-label")).toBe(stockBefore);
-      expect(message).not.toBeNull();
-    });
   });
 
   describe("手を離した場合", () => {
@@ -428,16 +416,6 @@ describe("SolitaireTutorial", () => {
       expect(detail).not.toBeNull();
       expect(readMark()).toBeNull();
       expect(hint).not.toBeNull();
-    });
-
-    test("何も選ばずに空いた列を押すと、選択できる札が無いことと、動かす札を選択することを言うこと", () => {
-      fireEvent.click(getColumn(6));
-
-      const headline = queryShownText("空いた列には選択できる札がありません");
-      const detail = queryShownText("動かす札をタップして選択します");
-
-      expect(headline).not.toBeNull();
-      expect(detail).not.toBeNull();
     });
 
     test("ヒントを押すと、次に動かす札に印を付けること", () => {

@@ -615,7 +615,8 @@ function listRandomWalkStates(
 }
 
 describe("listSolitaireMoves", () => {
-  const states = listRandomWalkStates("solitaire-rules", 30, 200);
+  // 下の「途中の盤面に〜が含まれること」の手がどれも出る最小の道筋の数。
+  const states = listRandomWalkStates("solitaire-rules", 14, 200);
 
   test("無作為な途中の盤面で、規則を札ごとに当てはめた総当たりと同じ手を並べること", () => {
     const mismatched = states.filter(

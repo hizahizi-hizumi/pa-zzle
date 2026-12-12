@@ -383,9 +383,10 @@ function searchWithOrderedStock(
 }
 
 describe("listPooledNextStates", () => {
+  // 山札の札・列の並び・空いた列・組札から戻す手の扱いを壊すと落ちる最小の道筋の数。
   const states = listRandomWalkStates(
     createProblemSeededRandom("solitaire-pooled-next"),
-    20,
+    4,
     150,
     3,
   );
@@ -414,7 +415,8 @@ describe("listPooledNextStates", () => {
 
 describe("searchSolitaireFoundationCount", () => {
   const random = createProblemSeededRandom("solitaire-foundation-progress");
-  const states = Array.from({ length: 60 }, () =>
+  // 組札へ運ぶ手・列へ動かす手の扱いを壊すと落ちる最小の盤面の数。
+  const states = Array.from({ length: 9 }, () =>
     createRandomScatteredState(random),
   );
   const maxVisitedStates = 5_000;

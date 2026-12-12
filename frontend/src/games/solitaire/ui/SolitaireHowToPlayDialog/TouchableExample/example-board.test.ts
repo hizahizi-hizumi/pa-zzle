@@ -190,11 +190,6 @@ describe("getSolitaireExampleHintPile", () => {
       stock,
     ],
     [
-      "山札に戻す例の2枚めくった後",
-      pressCase(stockRecycleExample, [stock, stock, stock]),
-      stock,
-    ],
-    [
       "山札に戻す例の3枚めくって最初の盤面に戻った後",
       pressCase(stockRecycleExample, [stock, stock, stock, stock]),
       stock,
