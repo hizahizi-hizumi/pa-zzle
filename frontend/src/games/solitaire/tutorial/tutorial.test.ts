@@ -384,11 +384,12 @@ function createRandom(seed: number): () => number {
 
 /**
  * 手を離した盤面から、組札から戻す手を含めて届く盤面。全部は数え切れないので、近い盤面から `limit` まで集め、
- * さらに、組札から戻せるときは半分の割合で戻す手を選ぶ道筋をたどって、組札を深く崩した盤面も集める。
+ * さらに、組札から戻せるときは半分の割合で戻す手を選ぶ道筋を `walkLength` 手たどって、組札を深く崩した盤面も集める。
  */
 function sampleStatesWithReturns(
   starts: readonly SolitaireState[],
   limit: number,
+  walkLength = 300,
 ): SolitaireState[] {
   const seen = new Map(starts.map((state) => [createStateKey(state), state]));
   const queue = [...starts];
@@ -406,7 +407,7 @@ function sampleStatesWithReturns(
   const random = createRandom(1);
   for (const start of starts) {
     let state = start;
-    for (let move = 0; move < 300; move += 1) {
+    for (let move = 0; move < walkLength; move += 1) {
       const moves = listSolitaireMoves(state);
       const returns = moves.filter(isReturnFromFoundation);
       const choices = returns.length > 0 && random() < 0.5 ? returns : moves;
@@ -1303,10 +1304,27 @@ describe("solitaireTutorial", () => {
 
     describe("手を離した後のどの盤面（組札から戻した盤面を含む）で、どの札を選んでいる場合", () => {
       const reading = progressThroughMarkedSteps(markedStepCount);
-      const states = sampleStatesWithReturns(
-        listHandOffs(reading).map((progress) => progress.boardState.state),
-        200,
+      const handOffStates = listHandOffs(reading).map(
+        (progress) => progress.boardState.state,
       );
+      // 手を離した盤面の近くの、組札から戻した盤面を含む標本。山札と捨て札が空の盤面は「山札にも捨て札にも札が無い場合」で確かめる。
+      const states = sampleStatesWithReturns(handOffStates, 10, 0);
+      const returned = states.filter(
+        (state) =>
+          countSolitaireLooseCards(state) >
+          countSolitaireLooseCards(handOffStates[0]!),
+      );
+      // 見出しの2行目（1行の見出しは文末）の言い方と、何に当たったかの種類。
+      const rejectionKinds = [
+        ["選択できる札がありません", "empty"],
+        ["捨て札には山札の札だけ重なります", "waste"],
+        ["の組札へ運べません", "foundation"],
+        ["の組札にあります", "foundation-card"],
+        ["KかKから始まる並びだけ置けます", "not-king"],
+        ["列のKは奥に札があるときだけ置けます", "bottom-king"],
+        ["色が違う札だけ置けます", "same-color"],
+        ["数が1つ小さい札だけ置けます", "rank"],
+      ] as const;
       const piles: SolitairePile[] = [
         { pile: "stock" },
         { pile: "waste" },
@@ -1330,21 +1348,34 @@ describe("solitaireTutorial", () => {
       });
 
       test("札を選ぶことも動かすこともできない山を押すと、何に当たったかを言うこと", () => {
-        const silent = selections.flatMap((before) =>
-          piles.flatMap((pile) => {
-            const after = tap(before, pile);
-            const unmoved =
-              after.boardState.lastPress?.selection.type === "invalid";
-            return after === before ||
-              (unmoved &&
-                (!after.violated ||
-                  readViolation(after).headline === "そこには置けません"))
-              ? [{ before: before.boardState, pile }]
-              : [];
-          }),
+        const presses = selections.flatMap((before) =>
+          piles.map((pile) => ({ before, pile, after: tap(before, pile) })),
         );
 
-        expect(states.length).toBeGreaterThan(100);
+        const silent = presses
+          .filter(
+            ({ before, after }) =>
+              after === before ||
+              (after.boardState.lastPress?.selection.type === "invalid" &&
+                (!after.violated ||
+                  readViolation(after).headline === "そこには置けません")),
+          )
+          .map(({ before, pile }) => ({ before: before.boardState, pile }));
+        const shownKinds = new Set(
+          presses
+            .filter(({ after }) => after.violated)
+            .map(({ after }) => readViolation(after).headline)
+            .flatMap((headline) =>
+              rejectionKinds
+                .filter(([phrase]) => headline.includes(phrase))
+                .map(([, kind]) => kind),
+            ),
+        );
+
+        expect(returned.length).toBeGreaterThan(0);
+        expect(shownKinds).toEqual(
+          new Set(rejectionKinds.map(([, kind]) => kind)),
+        );
         expect(silent).toEqual([]);
       });
     });
