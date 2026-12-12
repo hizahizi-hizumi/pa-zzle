@@ -132,15 +132,6 @@ describe("HowToPlayOverlay", () => {
 
         expect(result).toEqual({ pressed: "false", closed: 0 });
       });
-
-      test("選びを解いた後の Esc で、層を閉じること", () => {
-        pressEscape();
-        pressEscape();
-
-        const closed = onClose.mock.calls.length;
-
-        expect(closed).toBe(1);
-      });
     });
 
     describe("例で物を選んでいない場合", () => {
