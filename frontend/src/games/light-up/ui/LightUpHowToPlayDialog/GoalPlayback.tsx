@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import {
   createGoalFigure,
@@ -10,6 +11,12 @@ import { HowToPlayFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowT
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 600;
+
+const goalFigure = createGoalFigure(goalBulbCount);
+const goalClearStepCount = listLightUpClearSteps(
+  goalFigure.size,
+  goalFigure.cells,
+).stepCount;
 const GOAL_PLACE_INTERVAL_MS = 380;
 
 /**
@@ -68,6 +75,7 @@ export function GoalPlayback() {
       board={
         <LightUpClearAnimation
           active={celebrating}
+          stepCount={goalClearStepCount}
           onComplete={finishCelebration}
         >
           <HowToPlayFigure

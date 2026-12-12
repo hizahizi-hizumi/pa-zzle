@@ -75,6 +75,7 @@ describe("LightUpPlay", () => {
         progress={progress}
         removedBulbCount={3}
         undoCount={4}
+        operation={null}
         canUndo
         canRestart
         elapsedMs={65_000}

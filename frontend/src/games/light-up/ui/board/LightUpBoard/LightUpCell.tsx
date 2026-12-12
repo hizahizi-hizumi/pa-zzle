@@ -16,8 +16,10 @@ type LightUpCellProps = {
   column: number;
   cellIndex: number;
   view: LightUpCellView;
-  /** 完成演出で、電球がともる順番。電球の無いマスでは `null`。 */
-  clearStep: number | null;
+  /** 完成演出で、このマスの電球がともる段。電球の無いマスでは `null`。 */
+  bulbClearStep: number | null;
+  /** 完成演出で、このマスの床が明るくなる段。照らされていない床と柱では `null`。 */
+  floorClearStep: number | null;
   disabled: boolean;
   focusable: boolean;
   tapHandlers: TapHandlers;
@@ -39,19 +41,20 @@ const cellButtonClassName =
 const pressLayerClassName =
   "pointer-events-none absolute inset-0 bg-(--gallery-press) opacity-0 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
 
-function getSurfaceClassName(view: LightUpCellView): string {
-  if (view.square.kind === "black") {
-    return "bg-(--gallery-pillar)";
-  }
-  return view.lit ? "bg-(--gallery-lit-floor)" : "bg-(--gallery-dark-floor)";
-}
+/**
+ * 照らされた床の明るさ。床の暗い地の上に重ねる層にし、電球を置いた瞬間に光が伸びる動き（`light-beam.ts`）で広げられるようにする。
+ * 照らされているかは状態なので、層の出し入れは待たずに切り替える。
+ */
+const litLayerClassName =
+  "pointer-events-none absolute inset-0 bg-(--gallery-lit-floor)";
 
 export function LightUpCell({
   row,
   column,
   cellIndex,
   view,
-  clearStep,
+  bulbClearStep,
+  floorClearStep,
   disabled,
   focusable,
   tapHandlers,
@@ -94,15 +97,23 @@ export function LightUpCell({
       className={cn(
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         cellButtonClassName,
-        getSurfaceClassName(view),
+        black ? "bg-(--gallery-pillar)" : "bg-(--gallery-dark-floor)",
       )}
     >
+      {view.lit && (
+        <span
+          aria-hidden="true"
+          data-lit-layer=""
+          data-clear-floor-step={floorClearStep ?? undefined}
+          className={litLayerClassName}
+        />
+      )}
       <span aria-hidden="true" className={pressLayerClassName} />
       {clue !== null && (
         <span
           aria-hidden="true"
           className={cn(
-            "font-bold font-sans text-(--gallery-pillar-ink) text-[calc(var(--light-up-cell-size)*0.56)] leading-none",
+            "relative font-bold font-sans text-(--gallery-pillar-ink) text-[calc(var(--light-up-cell-size)*0.56)] leading-none",
             clueStateTimingClassName,
           )}
         >
@@ -111,7 +122,8 @@ export function LightUpCell({
       )}
       {view.placement === "bulb" && (
         <span
-          data-clear-bulb-step={clearStep ?? undefined}
+          data-bulb=""
+          data-clear-bulb-step={bulbClearStep ?? undefined}
           className="relative size-[78%] will-change-transform"
         >
           <span
@@ -132,7 +144,7 @@ export function LightUpCell({
         <span
           aria-hidden="true"
           className={cn(
-            "relative size-[18%] rounded-full",
+            "relative size-[20%] rounded-full",
             view.lit ? "bg-(--gallery-mark-lit)" : "bg-(--gallery-mark-dark)",
           )}
         />

@@ -2,10 +2,14 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
-import type { LightUpResult } from "@/games/light-up/play/use-light-up-play";
+import type {
+  LightUpOperation,
+  LightUpResult,
+} from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
+import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
@@ -26,6 +30,7 @@ type LightUpPlayProps = GamePlayScreenProps<LightUpDifficulty, LightUpResult> &
     cells: readonly LightUpCellView[];
     removedBulbCount: number;
     undoCount: number;
+    operation: LightUpOperation | null;
     onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
     onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
   };
@@ -40,6 +45,7 @@ export function LightUpPlay({
   cells,
   removedBulbCount,
   undoCount,
+  operation,
   canUndo,
   onCycleCell,
   onPlaceCell,
@@ -56,6 +62,8 @@ export function LightUpPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LightUpPlayProps) {
+  const clearStepCount = listLightUpClearSteps(size, cells).stepCount;
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -104,11 +112,13 @@ export function LightUpPlay({
         <div className="relative aspect-square w-[min(100cqw,100cqh,42rem)]">
           <LightUpClearAnimation
             active={progress === "clearing"}
+            stepCount={clearStepCount}
             onComplete={onClearAnimationComplete}
           >
             <LightUpBoard
               size={size}
               cells={cells}
+              operation={operation}
               interactionDisabled={progress !== "playing"}
               onCycleCell={onCycleCell}
               onPlaceCell={onPlaceCell}

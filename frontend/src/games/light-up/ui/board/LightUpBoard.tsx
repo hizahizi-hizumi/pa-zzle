@@ -2,30 +2,40 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
 import { useTouchTap } from "@/components/touch-tap";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
+import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import {
   getLightUpCellPosition,
   type LightUpPlacement,
 } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
+import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import {
   type LightUpArrowKeyMove,
   lightUpArrowKeys,
   lightUpPlacementKeys,
 } from "@/games/light-up/ui/board/keyboard-input";
 import { LightUpCell } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell";
-import { gallerySceneColorClassName } from "@/games/light-up/ui/gallery-scene-colors";
-import { cn } from "@/lib/utils";
+import {
+  LIGHT_BEAM_STEP_MS,
+  lightBeamClipKeyframes,
+  listLightBeamCells,
+} from "@/games/light-up/ui/board/light-beam";
+import { gallerySceneColorStyle } from "@/games/light-up/ui/gallery-scene-colors";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type LightUpBoardProps = {
   size: number;
   cells: readonly LightUpCellView[];
+  /** 通常のプレイで、置いた電球の光を伸ばすのに使う。遊び方の図では渡さない。 */
+  operation?: LightUpOperation | null;
   interactionDisabled: boolean;
   onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
@@ -43,11 +53,12 @@ function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-/** 完成演出で電球がともる順番。上の行から、行の中では左から。 */
-function listClearSteps(cells: readonly LightUpCellView[]): (number | null)[] {
-  let step = 0;
-  return cells.map((view) => (view.placement === "bulb" ? step++ : null));
-}
+/** 置いた電球がふくらんで灯る動き。 */
+const bulbLitKeyframes: Keyframe[] = [
+  { transform: "scale(0.6)" },
+  { transform: "scale(1)" },
+];
+const BULB_LIT_DURATION_MS = 120;
 
 /**
  * 夜の展示室の見取り図。白いマスは床、黒いマスは光をさえぎる柱で、電球の光が届いた床だけが明るくなる。
@@ -56,6 +67,7 @@ function listClearSteps(cells: readonly LightUpCellView[]): (number | null)[] {
 export function LightUpBoard({
   size,
   cells,
+  operation = null,
   interactionDisabled,
   onCycleCell,
   onPlaceCell,
@@ -63,7 +75,37 @@ export function LightUpBoard({
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const { getTapHandlers } = useTouchTap();
-  const clearSteps = listClearSteps(cells);
+  const clearSteps = listLightUpClearSteps(size, cells);
+  const litBeforeRef = useRef(cells.map(({ lit }) => lit));
+
+  // 照らされた床は待たずに出し、新しく照らした床だけ、電球から遠いマスほど遅れて光が入ってくる向きに広げる。
+  useLayoutEffect(() => {
+    const litBefore = litBeforeRef.current;
+    litBeforeRef.current = cells.map(({ lit }) => lit);
+    if (operation?.type !== "bulb-lit" || prefersReducedMotion()) {
+      return;
+    }
+    const bulbCell = cellElementRefs.current.get(operation.cellIndex);
+    bulbCell?.querySelector("[data-bulb]")?.animate?.(bulbLitKeyframes, {
+      duration: BULB_LIT_DURATION_MS,
+      easing: "ease-out",
+    });
+    for (const { cellIndex, direction, distance } of listLightBeamCells(
+      size,
+      cells,
+      operation.cellIndex,
+      litBefore,
+    )) {
+      cellElementRefs.current
+        .get(cellIndex)
+        ?.querySelector("[data-lit-layer]")
+        ?.animate?.(lightBeamClipKeyframes[direction], {
+          duration: LIGHT_BEAM_STEP_MS,
+          delay: (distance - 1) * LIGHT_BEAM_STEP_MS,
+          fill: "backwards",
+        });
+    }
+  }, [operation, cells, size]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -117,12 +159,10 @@ export function LightUpBoard({
     <div
       role="group"
       aria-label={`${LIGHT_UP_DISPLAY_NAME}盤面`}
-      className={cn(
-        "grid size-full gap-px border-2 border-(--gallery-frame) bg-(--gallery-frame) [container-type:inline-size]",
-        gallerySceneColorClassName,
-      )}
+      className="grid size-full gap-px border-2 border-(--gallery-frame) bg-(--gallery-frame) [container-type:inline-size]"
       style={
         {
+          ...gallerySceneColorStyle,
           gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
           "--light-up-cell-size": `calc(100cqw / ${size})`,
@@ -139,7 +179,8 @@ export function LightUpBoard({
             column={column}
             cellIndex={cellIndex}
             view={view}
-            clearStep={clearSteps[cellIndex] ?? null}
+            bulbClearStep={clearSteps.bulbSteps[cellIndex] ?? null}
+            floorClearStep={clearSteps.floorSteps[cellIndex] ?? null}
             disabled={interactionDisabled}
             focusable={cellIndex === focusableCellIndex}
             tapHandlers={getTapHandlers(() =>
