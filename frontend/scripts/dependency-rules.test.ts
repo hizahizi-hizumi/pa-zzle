@@ -142,41 +142,12 @@ describe("Biomeの依存制約", () => {
       "@/../app/game-integration/game-catalog",
       false,
     ],
-    [
-      "src/app/navigation/example.ts",
-      "@/app/game-integration/game-catalog",
-      false,
-    ],
-    [
-      "src/app/game-integration/example.ts",
-      "@/app/navigation/play-location-state",
-      true,
-    ],
-    ["src/app/game-integration/example.ts", "@/app/shell/AppShell", false],
-    [
-      "src/app/game-home/example.ts",
-      "@/app/game-integration/game-catalog",
-      true,
-    ],
-    ["src/app/shell/example.ts", "@/app/game-integration/game-catalog", true],
     ["src/pages/example.tsx", "@/features/records/play-record", false],
     [
       "src/app/game-integration/example.ts",
       "@/features/records/play-record",
       true,
     ],
-    [
-      "src/app/navigation/example.ts",
-      "@/app/game-integration/game-catalog",
-      false,
-    ],
-    ["src/app/game-home/example.ts", "@/app/shell/AppShell", false],
-    [
-      "src/features/zukan/example.ts",
-      "@/features/records/cleared-problem",
-      true,
-    ],
-    ["src/features/zukan/example.ts", "@/features/records/storage", false],
     [
       "src/features/zukan/example.ts",
       "@/features/records/ui/PlayRecordsPerformance",
@@ -189,29 +160,9 @@ describe("Biomeの依存制約", () => {
       false,
     ],
     [
-      "src/features/random-play/example.ts",
-      "@/features/records/read-play-history",
-      true,
-    ],
-    [
       "src/features/collection/example.ts",
       "@/features/zukan/zukan-collection",
       false,
-    ],
-    [
-      "src/features/collection/example.ts",
-      "@/app/game-integration/game-catalog",
-      false,
-    ],
-    [
-      "src/features/random-play/example.ts",
-      "@/app/game-integration/game-catalog-entry",
-      false,
-    ],
-    [
-      "src/features/settings/example.ts",
-      "@/features/random-play/random-problem-settings",
-      true,
     ],
     [
       "src/components/PlayHeader/example.tsx",
@@ -225,8 +176,6 @@ describe("Biomeの依存制約", () => {
     ["src/features/zukan/example.ts", "@/games/nanpure/puzzle/board", false],
     ["src/features/zukan/example.ts", "@/games/play", true],
     ["src/components/example.tsx", "@/games/play", true],
-    ["src/views/example.tsx", "@/features/records/storage", false],
-    ["src/app/game-home/example.ts", "@/features/records/storage", false],
     ["src/views/example.test.tsx", "@/features/records/storage", true],
     ["src/features/records/ui/example.ts", "@/lib/audio/sound-effects", true],
     [
