@@ -8,14 +8,14 @@ import {
   solitairePlayRecordDefinition,
 } from "@/games/solitaire/play-record";
 import {
-  decodeSolitairePoolEntry,
   listSolitairePoolEntries,
+  restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
 
 const { getSolitairePlayRecordScore, getSolitairePlayRecordTimeDelta } =
   _private;
 
-const problemIdentity = decodeSolitairePoolEntry(
+const { identity: problemIdentity } = restoreSolitairePoolEntry(
   listSolitairePoolEntries("2")[0]!,
 );
 // 問題集の作業の量（組札へ運ぶほかの手20手）とは別の値を記録に持たせ、記録の値で基準時間を求めることを確かめる。

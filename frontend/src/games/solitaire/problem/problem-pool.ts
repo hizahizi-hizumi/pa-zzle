@@ -40,7 +40,7 @@ export type SolitairePooledProblem = SolitaireIdentifiedProblem & {
   workload: SolitaireSolveWorkload;
 };
 
-export function decodeSolitairePoolEntry([
+function decodeSolitairePoolEntry([
   candidate,
 ]: SolitaireProblemPoolEntry): SolitaireProblemIdentity {
   return createSolitaireProblemIdentity(String(candidate));
