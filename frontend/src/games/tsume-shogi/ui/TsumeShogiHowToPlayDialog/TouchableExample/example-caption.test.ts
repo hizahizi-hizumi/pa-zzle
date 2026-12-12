@@ -63,6 +63,12 @@ describe("describeTsumeShogiExampleCaption", () => {
       },
     ],
     [
+      "王手にならない升で弾かれた後に、金を押して選ぶのをやめた姿では、凡例も判定も添えない null",
+      checkRuleExample,
+      [square(3, 4), square(3, 3)],
+      null,
+    ],
+    [
       "金が動けない升で弾かれた姿では、別のルールのわけを添えた判定",
       checkRuleExample,
       [square(1, 4)],
