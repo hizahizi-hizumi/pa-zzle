@@ -535,4 +535,4 @@ export function useTsumeShogiPlay(
   };
 }
 
-export const _private = { isDropAmbiguous };
+export const _private = { applySession, isDropAmbiguous };

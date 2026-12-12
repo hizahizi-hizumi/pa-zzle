@@ -379,3 +379,5 @@ export function useSolitairePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { solitairePlayStateCodec };
