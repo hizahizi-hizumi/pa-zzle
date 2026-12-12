@@ -228,24 +228,24 @@ export type LightUpProblemFeatures = {
   clueCount: number;
 };
 
-/**
- * 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法の文字を数える。
- */
-export function findLightUpPoolProblemFeatures(
-  difficulty: LightUpDifficulty,
-  problemId: string,
-): LightUpProblemFeatures | null {
-  const entry = findLightUpPoolEntryByProblemId(difficulty, problemId);
-  if (!entry) {
-    return null;
-  }
-  const encodedBoard = entry[5];
+/** 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法の文字を数える。 */
+export function readLightUpEncodedBoardFeatures(
+  encodedBoard: string,
+): LightUpProblemFeatures {
   return {
     size: getEncodedBoardSize(encodedBoard),
     clueCount: Array.from(encodedBoard).filter((notation) =>
       /[0-4]/.test(notation),
     ).length,
   };
+}
+
+export function findLightUpPoolProblemFeatures(
+  difficulty: LightUpDifficulty,
+  problemId: string,
+): LightUpProblemFeatures | null {
+  const entry = findLightUpPoolEntryByProblemId(difficulty, problemId);
+  return entry ? readLightUpEncodedBoardFeatures(entry[5]) : null;
 }
 
 export const lightUpProblemFeatureAxes = [
