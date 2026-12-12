@@ -99,3 +99,5 @@ export function PlayableHitofudePuzzle({
     </>
   );
 }
+
+export const _private = { createPlayRecord };
