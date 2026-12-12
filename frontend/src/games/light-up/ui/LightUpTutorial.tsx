@@ -439,7 +439,9 @@ export function LightUpTutorial({
     violationSettled: true,
   });
   const offStepMessage =
-    rejection?.kind === "off-step" && rejection.progress === progress
+    rejection?.kind === "off-step" &&
+    rejection.progress === progress &&
+    !progress.violated
       ? (situation.step?.offStepMessage ?? null)
       : null;
   const message: TutorialMessage =

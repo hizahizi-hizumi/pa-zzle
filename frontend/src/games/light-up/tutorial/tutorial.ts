@@ -116,19 +116,25 @@ const steps: readonly LightUpTutorialStep[] = [
   {
     message: {
       headline: "電球どうしが照らし合わないように置きます",
-      detail: "印のどちらかに置いて右上の床を照らします",
+      detail: "印の2つの床から選んで\n右上の暗い床を照らします",
     },
     introducedRuleId: "conflict",
     markedCellIndices: [cellAt(1, 5), cellAt(2, 5)],
     targetCellIndices: [cellAt(1, 5)],
-    // 置いた電球と、真下の床まで届く光の道。
-    reasonCellIndices: [cellAt(2, 2), cellAt(2, 3), cellAt(2, 4)],
+    // 置いた電球と、その光が届いた床。右上の床の真下も照らされていることが読めるよう、光の届いた所をすべて見せる。
+    reasonCellIndices: [
+      cellAt(2, 2),
+      cellAt(1, 2),
+      cellAt(2, 1),
+      cellAt(2, 3),
+      cellAt(2, 4),
+    ],
     offStepMessage: null,
   },
   {
     message: {
       headline: "数字の柱には上下左右の隣に置く\n電球の数が書かれています",
-      detail: "2の柱の隣の印から2つ選んで置きます",
+      detail: "右の2の柱の隣にある印の床から\n2つ選んで電球を置きます",
     },
     introducedRuleId: "clue",
     markedCellIndices: [cellAt(2, 5), cellAt(3, 4), cellAt(4, 5)],
@@ -147,7 +153,7 @@ const steps: readonly LightUpTutorialStep[] = [
     reasonCellIndices: [],
     offStepMessage: {
       headline: "まず左上の暗い床を照らします",
-      detail: "数字どおりになった柱の隣は選びません",
+      detail: "数字どおりになった柱の隣には置きません",
     },
   },
 ];
@@ -275,13 +281,10 @@ function performLightUpTutorialAction(
   if (placements === state.placements) {
     return { state, outcome: "ignored" };
   }
-  const visibleViolations = findVisibleViolations(situation, placements);
-  if (
-    isOffStepMove(situation, cellIndex, placement) &&
-    !hasViolation(visibleViolations)
-  ) {
+  if (isOffStepMove(situation, state.placements, cellIndex, placements)) {
     return { state, outcome: "ignored" };
   }
+  const visibleViolations = findVisibleViolations(situation, placements);
 
   const next: LightUpTutorialBoardState = {
     placements,
@@ -306,18 +309,50 @@ function performLightUpTutorialAction(
   return { state: next, outcome: "continued" };
 }
 
-/** 置く所を探させる手順で、手順の所ではない床に電球を置く手。 */
-function isOffStepMove(
-  { step }: LightUpTutorialSituation,
+/** 置いた電球が、伝えたルールに合わないところ（照らし合う電球、多すぎる数字の隣）に入っているか。 */
+function isInViolation(
+  situation: LightUpTutorialSituation,
+  placements: LightUpPlacements,
   cellIndex: number,
-  placement: LightUpPlacement,
 ): boolean {
+  const { conflictingBulbIndices, overfilledClueIndices } =
+    findVisibleViolations(situation, placements);
   return (
-    step !== null &&
-    step.markedCellIndices.length === 0 &&
-    placement === "bulb" &&
-    !step.targetCellIndices.includes(cellIndex)
+    conflictingBulbIndices.includes(cellIndex) ||
+    overfilledClueIndices.some((clueIndex) =>
+      listLightUpNeighborIndices(board.size, clueIndex).includes(cellIndex),
+    )
   );
+}
+
+/**
+ * 置く所を探させる手順で、受け付けない手（手順に無い手）。受け付けるのは次の手だけにする。
+ * - 手順の所を押す。
+ * - 置かない印か答えに無い電球を押して、外す（違反を直す手を含む）。
+ * - ルールに合わない所に電球を置く。違反は本番と同じに見せて、何に当たったかを返す。
+ * 前の手順で置いた電球は外させない。外すと、手順の所が伝えたルールで決まらなくなるため。
+ */
+function isOffStepMove(
+  situation: LightUpTutorialSituation,
+  before: LightUpPlacements,
+  cellIndex: number,
+  after: LightUpPlacements,
+): boolean {
+  const { step } = situation;
+  if (
+    step === null ||
+    step.markedCellIndices.length > 0 ||
+    step.targetCellIndices.includes(cellIndex)
+  ) {
+    return false;
+  }
+  const current = before[cellIndex] ?? null;
+  const removing =
+    current === "mark" ||
+    (current === "bulb" && solution[cellIndex] !== "bulb");
+  const violating =
+    after[cellIndex] === "bulb" && isInViolation(situation, after, cellIndex);
+  return !removing && !violating;
 }
 
 /**
@@ -336,16 +371,15 @@ export function isLightUpTutorialOffStepMove(
   ) {
     return false;
   }
-  const placement = getPlacedPlacement(current, action);
   const placements = placeLightUpPlacement(
     board,
     state.placements,
     action.cellIndex,
-    placement,
+    getPlacedPlacement(current, action),
   );
   return (
-    isOffStepMove(situation, action.cellIndex, placement) &&
-    !hasViolation(findVisibleViolations(situation, placements))
+    placements !== state.placements &&
+    isOffStepMove(situation, state.placements, action.cellIndex, placements)
   );
 }
 
@@ -357,9 +391,13 @@ export type LightUpTutorialReading =
       clueCellIndex: number;
     }
   | {
-      /** 照らされていない床を照らせる所が、1つだけ残っている。 */
+      /**
+       * 照らされていない床を照らせる所が、1つだけ残っている。
+       * `settledClueCellIndices` は、隣に置かないことで照らせる所を減らした、数字どおりになった数字の柱。
+       */
       kind: "only";
       darkCellIndex: number;
+      settledClueCellIndices: readonly number[];
     };
 
 export type LightUpTutorialDeduction = {
@@ -378,24 +416,26 @@ function getClue(cellIndex: number): number {
   return square?.kind === "black" ? (square.clue ?? 0) : 0;
 }
 
+function listSettledClueCellIndices(placements: LightUpPlacements): number[] {
+  return listClueCellIndices().filter(
+    (clueIndex) =>
+      countLightUpClueBulbs(board, placements, clueIndex) ===
+      getClue(clueIndex),
+  );
+}
+
 /** 数字どおりになった数字の柱の隣の、電球の無い床。もう電球を置かない。 */
 function listSettledClueNeighborIndices(
   placements: LightUpPlacements,
 ): Set<number> {
   return new Set(
-    listClueCellIndices()
-      .filter(
-        (clueIndex) =>
-          countLightUpClueBulbs(board, placements, clueIndex) ===
-          getClue(clueIndex),
-      )
-      .flatMap((clueIndex) =>
-        listLightUpNeighborIndices(board.size, clueIndex).filter(
-          (neighbor) =>
-            board.squares[neighbor]?.kind === "white" &&
-            !hasBulb(placements, neighbor),
-        ),
+    listSettledClueCellIndices(placements).flatMap((clueIndex) =>
+      listLightUpNeighborIndices(board.size, clueIndex).filter(
+        (neighbor) =>
+          board.squares[neighbor]?.kind === "white" &&
+          !hasBulb(placements, neighbor),
       ),
+    ),
   );
 }
 
@@ -413,6 +453,9 @@ export function deduceLightUpTutorialBulbs(
   const excluded = clueKnown
     ? listSettledClueNeighborIndices(placements)
     : new Set<number>();
+  const settledClueCellIndices = clueKnown
+    ? listSettledClueCellIndices(placements)
+    : [];
   function canPlace(cellIndex: number): boolean {
     return (
       board.squares[cellIndex]?.kind === "white" &&
@@ -449,13 +492,25 @@ export function deduceLightUpTutorialBulbs(
       if (square.kind !== "white" || lit[darkCellIndex]) {
         return;
       }
-      const candidates = [
+      const sight = [
         darkCellIndex,
         ...listLightUpSightIndices(board, darkCellIndex),
-      ].filter(canPlace);
+      ];
+      const candidates = sight.filter(canPlace);
       const [only] = candidates;
       if (candidates.length === 1 && only !== undefined) {
-        add(only, { kind: "only", darkCellIndex });
+        const excludedInSight = sight.filter((cellIndex) =>
+          excluded.has(cellIndex),
+        );
+        add(only, {
+          kind: "only",
+          darkCellIndex,
+          settledClueCellIndices: settledClueCellIndices.filter((clueIndex) =>
+            listLightUpNeighborIndices(board.size, clueIndex).some((neighbor) =>
+              excludedInSight.includes(neighbor),
+            ),
+          ),
+        });
       }
     });
   }
@@ -527,7 +582,7 @@ function describeFix(
   }
   return fixCellIndex === lastCellIndex
     ? "もう一度押すと置かない印に変わります"
-    : "印の電球を押すと置かない印に変わります";
+    : "この電球を押すと置かない印に変わります";
 }
 
 /** 直前に置いた電球が当たっている違反を先に言う。古い違反が残っていても、今の手の結果を返すため。 */
@@ -595,14 +650,28 @@ export type LightUpTutorialHint = {
 
 const readingMessages = {
   clue: {
-    headline: "数字の柱の隣で置ける所が\n足りない電球の数だけ残っています",
-    detail: null,
+    headline: "数字の柱の隣で電球を置ける床が\n足りない数だけ残っています",
+    detail: "この床に電球を置きます",
   },
   only: {
-    headline: "暗い床を照らせる所が\n1つだけ残っています",
-    detail: null,
+    headline: "暗い床を照らせる床が\n1つだけ残っています",
+    detail: "この床に電球を置きます",
   },
 } as const satisfies Record<LightUpTutorialReading["kind"], TutorialMessage>;
+
+/** 手がかりの決め手のマス。数字の読みはその数字の柱、照らせる所が1つの読みはその暗い床と、置かない床を決めた数字の柱。 */
+function listReadingReasonCellIndices(
+  cellIndex: number,
+  reading: LightUpTutorialReading,
+): number[] {
+  if (reading.kind === "clue") {
+    return [reading.clueCellIndex];
+  }
+  return [
+    ...(reading.darkCellIndex === cellIndex ? [] : [reading.darkCellIndex]),
+    ...reading.settledClueCellIndices,
+  ];
+}
 
 /** 手がかり。答えに無い電球があればそれを先に示し、無ければ伝えたルールで決まる床を示す。 */
 export function findLightUpTutorialHint(
@@ -618,8 +687,8 @@ export function findLightUpTutorialHint(
       cellIndex: mistakenCellIndex,
       reasonCellIndices: [],
       message: {
-        headline: "印の電球は答えと違います",
-        detail: "押すと置かない印に変わります",
+        headline: "この電球は答えにありません",
+        detail: "この電球を押すと置かない印に変わります",
       },
     };
   }
@@ -630,12 +699,10 @@ export function findLightUpTutorialHint(
   const { reading } = deduction;
   return {
     cellIndex: deduction.cellIndex,
-    reasonCellIndices:
-      reading.kind === "clue"
-        ? [reading.clueCellIndex]
-        : reading.darkCellIndex === deduction.cellIndex
-          ? []
-          : [reading.darkCellIndex],
+    reasonCellIndices: listReadingReasonCellIndices(
+      deduction.cellIndex,
+      reading,
+    ),
     message: readingMessages[reading.kind],
   };
 }
@@ -663,7 +730,7 @@ export const lightUpTutorial: Tutorial<
 > = {
   intro: {
     purpose: "電球を置いて床を全部照らすパズルです",
-    goalCaption: "置いた電球の光で\n全部の床が明るくなっています",
+    goalCaption: "電球の光で\n全部の床が照らされています",
   },
   rules: [
     { id: "cover", label: "床を全部照らします" },
@@ -682,7 +749,8 @@ export const lightUpTutorial: Tutorial<
   completion: {
     home: {
       headline: "完成です",
-      detail: "レベル1の盤面は6×6か7×7です\n外した電球が少ないほど高評価です",
+      detail:
+        "レベル1では6×6か7×7の盤面を解きます\n外した電球が少ないほど高評価です",
     },
     play: {
       headline: "完成です",

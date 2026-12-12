@@ -1,4 +1,7 @@
-import { listLightUpLitCells } from "@/games/light-up/puzzle/rules";
+import {
+  findLightUpRuleViolations,
+  listLightUpLitCells,
+} from "@/games/light-up/puzzle/rules";
 import {
   _private,
   deduceLightUpTutorialBulbs,
@@ -110,7 +113,11 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(before).toEqual([]);
     expect(after).toContainEqual({
       cellIndex: cellAt(1, 5),
-      reading: { kind: "only", darkCellIndex: cellAt(1, 5) },
+      reading: {
+        kind: "only",
+        darkCellIndex: cellAt(1, 5),
+        settledClueCellIndices: [],
+      },
     });
   });
 
@@ -136,7 +143,11 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(withoutClue.map(({ cellIndex }) => cellIndex)).not.toContain(target);
     expect(withClue).toContainEqual({
       cellIndex: target,
-      reading: { kind: "only", darkCellIndex: target },
+      reading: {
+        kind: "only",
+        darkCellIndex: target,
+        settledClueCellIndices: [cellAt(1, 4)],
+      },
     });
   });
 
@@ -159,20 +170,51 @@ describe("lightUpTutorial の盤面と手順", () => {
         .filter((cellIndex) => !step.targetCellIndices.includes(cellIndex))
         .map((cellIndex) => {
           const next = press(progress, cellIndex);
+          const all = findLightUpRuleViolations(
+            board,
+            next.boardState.placements,
+          );
           return {
             violated: next.violated,
-            conflicting: getLightUpTutorialCellViews(
-              getTutorialSituation(lightUpTutorial, next),
-              next.boardState,
-            ).some((view) => view.conflicting),
+            conflicting: all.conflictingBulbIndices.length > 0,
+            overfilled: all.overfilledClueIndices.length > 0,
           };
         });
     });
 
     expect(outcomes.flat()).toEqual([
-      { violated: true, conflicting: true },
-      { violated: true, conflicting: true },
+      { violated: true, conflicting: true, overfilled: false },
+      { violated: true, conflicting: true, overfilled: false },
     ]);
+  });
+
+  test("手順どおりに進める途中の盤面は、本番のどのルールにも反しないこと", () => {
+    const violations = steps.map((_, index) => {
+      const { placements } = finishSteps(index + 1).boardState;
+      return findLightUpRuleViolations(board, placements);
+    });
+
+    expect(
+      violations.every(
+        ({ conflictingBulbIndices, overfilledClueIndices }) =>
+          conflictingBulbIndices.length === 0 &&
+          overfilledClueIndices.length === 0,
+      ),
+    ).toBe(true);
+  });
+
+  test("数字の手順の目当ては、数字を伝える前のルールだけでは決まらないこと", () => {
+    const deduced = deducedCells(finishSteps(2), [
+      "cover",
+      "light",
+      "conflict",
+    ]).map(({ cellIndex }) => cellIndex);
+
+    const decided = getStep(2).targetCellIndices.filter((cellIndex) =>
+      deduced.includes(cellIndex),
+    );
+
+    expect(decided).toEqual([]);
   });
 
   test("置く所を探させる手順には、照らされていない床が2つ以上あり、自分で選べること", () => {
@@ -187,7 +229,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(darkFloors.length).toBeGreaterThanOrEqual(2);
   });
 
-  test("手を離した後は、伝えたルールを当てはめるだけで残りが解き切れ、数字の読みと照らせる所が1つの読みがどちらも要ること", () => {
+  test("手を離した後は、伝えたルールを当てはめるだけで残りが解き切れ、数字の読みと、数字どおりの柱の隣を除いて照らせる所が1つになる読みがどちらも要ること", () => {
     let progress = finishSteps(steps.length);
     const readings = new Set<string>();
     for (let round = 0; round < board.squares.length; round += 1) {
@@ -201,13 +243,17 @@ describe("lightUpTutorial の盤面と手順", () => {
         break;
       }
       for (const { cellIndex, reading } of deduced) {
-        readings.add(reading.kind);
+        readings.add(
+          reading.kind === "only" && reading.settledClueCellIndices.length > 0
+            ? "only-settled"
+            : reading.kind,
+        );
         progress = press(progress, cellIndex);
       }
     }
 
     expect(progress.phase).toBe("solved");
-    expect([...readings].sort()).toEqual(["clue", "only"]);
+    expect([...readings].sort()).toEqual(["clue", "only-settled"]);
   });
 });
 
@@ -310,6 +356,46 @@ describe("lightUpTutorial の手の受け付け", () => {
   });
 });
 
+describe("置く所を探させる手順の受け付け", () => {
+  test("違反が残っている間でも、違反に入らない手順に無い所には置かないこと", () => {
+    const violated = press(finishSteps(3), cellAt(1, 3));
+
+    const next = press(violated, cellAt(4, 1));
+
+    expect(violated.violated).toBe(true);
+    expect(next).toBe(violated);
+  });
+
+  test("前の手順で置いた電球は、押しても外さないこと", () => {
+    const progress = finishSteps(3);
+    const action = {
+      type: "cycle",
+      cellIndex: cellAt(2, 2),
+      direction: "forward",
+    } as const;
+
+    const next = performTutorialAction(lightUpTutorial, progress, action);
+    const offStep = isLightUpTutorialOffStepMove(
+      getTutorialSituation(lightUpTutorial, progress),
+      progress.boardState,
+      action,
+    );
+
+    expect(next).toBe(progress);
+    expect(offStep).toBe(true);
+  });
+
+  test("違反を作った電球は、押して置かない印にでき、もう一度押して空白に戻せること", () => {
+    const violated = press(finishSteps(3), cellAt(1, 3));
+    const marked = press(violated, cellAt(1, 3));
+
+    const emptied = press(marked, cellAt(1, 3));
+
+    expect(marked.boardState.placements[cellAt(1, 3)]).toBe("mark");
+    expect(emptied.boardState.placements[cellAt(1, 3)]).toBeNull();
+  });
+});
+
 describe("findLightUpTutorialHint", () => {
   test("手を離した後は、伝えたルールで決まる床を、決め手と一緒に示すこと", () => {
     const progress = finishSteps(steps.length);
@@ -332,5 +418,17 @@ describe("findLightUpTutorialHint", () => {
     );
 
     expect(hint?.cellIndex).toBe(cellAt(4, 1));
+  });
+
+  test("照らせる所が1つの読みの手がかりは、置かない床を決めた数字の柱も決め手として示すこと", () => {
+    const progress = press(finishSteps(steps.length), cellAt(4, 2));
+
+    const hint = findLightUpTutorialHint(
+      getTutorialSituation(lightUpTutorial, progress),
+      progress.boardState,
+    );
+
+    expect(hint?.cellIndex).toBe(cellAt(5, 1));
+    expect(hint?.reasonCellIndices).toEqual([cellAt(4, 3)]);
   });
 });
