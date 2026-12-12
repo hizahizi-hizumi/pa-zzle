@@ -138,6 +138,12 @@ export type GameHomeScreenProps = {
   playRecordDisplay: PlayRecordDisplayDefinition;
 };
 
+/** テストで、操作を重ねずに途中の状態から描くための初めの状態。 */
+export type GameHomeScreenInitialStateProps = Pick<
+  GameHomeScreenProps,
+  "initialFilterConditions" | "initialRevealedDifficulties"
+>;
+
 type SelectedProblemKey = { difficulty: DifficultyLevel; problemId: ProblemId };
 
 type SelectedProblem = { problem: ZukanProblem; index: number };

@@ -11,7 +11,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import {
   _private,
   GameHomeScreen,
-  type GameHomeScreenProps,
+  type GameHomeScreenInitialStateProps,
   type ZukanFeatureAxis,
 } from "@/app/game-home/GameHomeScreen";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
@@ -176,16 +176,11 @@ function HowToPlayRouteFixture() {
   return <p>遊び方の画面：{location.state?.difficulty}</p>;
 }
 
-type InitialStateProps = Pick<
-  GameHomeScreenProps,
-  "initialFilterConditions" | "initialRevealedDifficulties"
->;
-
 function createScreen(
   shownZukan: GameZukan = zukan,
   changes: ZukanChanges = noZukanChanges,
   initialSelectedProblemId: ProblemId | null = null,
-  initialStateProps: InitialStateProps = {},
+  initialStateProps: GameHomeScreenInitialStateProps = {},
 ) {
   return (
     <MemoryRouter initialEntries={["/puzzles/nanpure"]}>
@@ -225,7 +220,7 @@ function renderScreen(
   shownZukan: GameZukan = zukan,
   changes: ZukanChanges = noZukanChanges,
   initialSelectedProblemId: ProblemId | null = null,
-  initialStateProps: InitialStateProps = {},
+  initialStateProps: GameHomeScreenInitialStateProps = {},
 ) {
   return render(
     createScreen(
