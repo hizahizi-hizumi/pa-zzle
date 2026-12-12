@@ -53,11 +53,18 @@ import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
 /**
  * マスへの操作の知らせ。効果音と盤面の反応のため、操作ごとに増える `id` を付ける。
- * - `painted`: マスが `cell` に変わった。なぞりでは、変わったマスごとに知らせる。
+ * - `painted`: `paintedCellCount` マスが `cell` に変わった。`cellIndex` は最後に変わったマス。
+ *   なぞりで1回の指の動きが2マス以上を変えたときは、まとめて1回知らせる。
  * - `rejected`: 数字のマスを押した。数字は変わらない。
  */
 export type NurikabeOperation =
-  | { id: number; type: "painted"; cellIndex: number; cell: NurikabeCell }
+  | {
+      id: number;
+      type: "painted";
+      cellIndex: number;
+      cell: NurikabeCell;
+      paintedCellCount: number;
+    }
   | { id: number; type: "rejected"; cellIndex: number };
 
 export type NurikabeResult = NurikabeSessionResult & {
@@ -95,7 +102,8 @@ export type NurikabePlay = GamePlay<
     seaErasureCount: number;
     operation: NurikabeOperation | null;
     startStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
-    extendStroke: (cellIndex: number) => void;
+    /** なぞって入ったマスを、入った順に渡す。 */
+    extendStroke: (cellIndices: readonly number[]) => void;
     endStroke: () => void;
   };
 
@@ -120,23 +128,42 @@ function createPlayState(
   };
 }
 
+function countChangedCells(
+  before: NurikabeSession,
+  after: NurikabeSession,
+): number {
+  return after.puzzleState.cells.filter(
+    (cell, cellIndex) => cell !== before.puzzleState.cells[cellIndex],
+  ).length;
+}
+
 function applyPaint(
   state: NurikabePlayState,
-  cellIndex: number,
+  cellIndices: readonly number[],
   operationId: number,
-  operate: (session: NurikabeSession) => NurikabeSession,
+  operate: (session: NurikabeSession, cellIndex: number) => NurikabeSession,
 ): NurikabePlayState {
-  const next = applyPlaySession(state, operate(state.session));
-  if (next === state) {
-    return state;
+  let session = state.session;
+  let lastPaintedCell: number | null = null;
+  for (const cellIndex of cellIndices) {
+    const next = operate(session, cellIndex);
+    if (next.puzzleState !== session.puzzleState) {
+      lastPaintedCell = cellIndex;
+    }
+    session = next;
+  }
+  const next = applyPlaySession(state, session);
+  if (next === state || lastPaintedCell === null) {
+    return next;
   }
   return {
     ...next,
     operation: {
       id: operationId,
       type: "painted",
-      cellIndex,
-      cell: next.session.puzzleState.cells[cellIndex] ?? "blank",
+      cellIndex: lastPaintedCell,
+      cell: session.puzzleState.cells[lastPaintedCell] ?? "blank",
+      paintedCellCount: countChangedCells(state.session, session),
     },
   };
 }
@@ -197,7 +224,7 @@ export function useNurikabePlay(
             operation: { id: operationId, type: "rejected", cellIndex },
           };
         }
-        return applyPaint(current, cellIndex, operationId, (session) =>
+        return applyPaint(current, [cellIndex], operationId, (session) =>
           startNurikabeSessionStroke(session, cellIndex, direction, operatedAt),
         );
       });
@@ -205,12 +232,12 @@ export function useNurikabePlay(
     [],
   );
 
-  const extendStroke = useCallback((cellIndex: number) => {
+  const extendStroke = useCallback((cellIndices: readonly number[]) => {
     const operatedAt = Date.now();
     const operationId = nextOperationId.current++;
     setPlay((current) =>
       current.progress === "playing"
-        ? applyPaint(current, cellIndex, operationId, (session) =>
+        ? applyPaint(current, cellIndices, operationId, (session, cellIndex) =>
             extendNurikabeSessionStroke(session, cellIndex, operatedAt),
           )
         : current,

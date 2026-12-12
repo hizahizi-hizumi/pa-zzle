@@ -45,7 +45,9 @@ describe("NurikabeBoard", () => {
   let onStartStroke: ReturnType<
     typeof vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>
   >;
-  let onExtendStroke: ReturnType<typeof vi.fn<(cellIndex: number) => void>>;
+  let onExtendStroke: ReturnType<
+    typeof vi.fn<(cellIndices: readonly number[]) => void>
+  >;
   let onEndStroke: ReturnType<typeof vi.fn<() => void>>;
 
   function renderBoard(
@@ -71,7 +73,7 @@ describe("NurikabeBoard", () => {
   beforeEach(() => {
     onStartStroke =
       vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>();
-    onExtendStroke = vi.fn<(cellIndex: number) => void>();
+    onExtendStroke = vi.fn<(cellIndices: readonly number[]) => void>();
     onEndStroke = vi.fn<() => void>();
   });
 
@@ -173,12 +175,12 @@ describe("NurikabeBoard", () => {
           ...getCellCenter(5),
         });
 
-        expect(onExtendStroke.mock.calls).toEqual([[4], [5]]);
+        expect(onExtendStroke.mock.calls).toEqual([[[4, 5]]]);
       });
 
       const edgeCases = [
         ["隣のマスへ 0.1マスだけ入った", 110, []],
-        ["隣のマスへ 0.16マス入った", 116, [[4]]],
+        ["隣のマスへ 0.16マス入った", 116, [[[4]]]],
       ] as const;
 
       test.each(edgeCases)(
@@ -313,7 +315,13 @@ describe("NurikabeBoard", () => {
     beforeEach(() => {
       render(
         renderBoard(
-          { id: 1, type: "painted", cellIndex: 2, cell: "sea" },
+          {
+            id: 1,
+            type: "painted",
+            cellIndex: 2,
+            cell: "sea",
+            paintedCellCount: 1,
+          },
           true,
           true,
         ),

@@ -35,7 +35,8 @@ type NurikabeBoardProps = {
   solved: boolean;
   interactionDisabled: boolean;
   onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
-  onExtendStroke: (cellIndex: number) => void;
+  /** なぞって入ったマスを、入った順に渡す。1回の指の動きで入ったマスをまとめて渡す。 */
+  onExtendStroke: (cellIndices: readonly number[]) => void;
   onEndStroke: () => void;
 };
 
@@ -145,8 +146,8 @@ export function NurikabeBoard({
       stroke.cell,
     );
     strokeRef.current = { ...stroke, point, cell };
-    for (const enteredCell of enteredCells) {
-      onExtendStroke(enteredCell);
+    if (enteredCells.length > 0) {
+      onExtendStroke(enteredCells);
     }
   }
 

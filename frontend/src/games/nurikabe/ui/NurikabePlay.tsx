@@ -14,6 +14,7 @@ import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { NurikabeResultScreen } from "@/games/nurikabe/ui/result/NurikabeResultScreen";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
+import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -35,7 +36,7 @@ type NurikabePlayProps = GamePlayScreenProps<
       cellIndex: number,
       direction: NurikabeCycleDirection,
     ) => void;
-    onExtendStroke: (cellIndex: number) => void;
+    onExtendStroke: (cellIndices: readonly number[]) => void;
     onEndStroke: () => void;
   };
 
@@ -67,6 +68,14 @@ export function NurikabePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: NurikabePlayProps) {
+  useNurikabeSoundEffects(
+    operation,
+    progress,
+    width,
+    height,
+    cells.map(({ cell }) => cell),
+  );
+
   return (
     <GamePlayFrame
       progress={progress}

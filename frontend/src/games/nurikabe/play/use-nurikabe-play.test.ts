@@ -72,13 +72,13 @@ describe("useNurikabePlay", () => {
       type: "painted",
       cellIndex: 0,
       cell: "sea",
+      paintedCellCount: 1,
     });
   });
 
   test("押してなぞったマスを、押したマスと同じ状態に塗ること", () => {
     act(() => result.current.startStroke(0, "forward"));
-    act(() => result.current.extendStroke(1));
-    act(() => result.current.extendStroke(2));
+    act(() => result.current.extendStroke([1, 2]));
     act(() => result.current.endStroke());
 
     expect(result.current.cells.slice(0, 3).map(({ cell }) => cell)).toEqual([
@@ -89,6 +89,7 @@ describe("useNurikabePlay", () => {
     expect(result.current.operation).toMatchObject({
       type: "painted",
       cellIndex: 2,
+      paintedCellCount: 2,
     });
   });
 
@@ -123,8 +124,7 @@ describe("useNurikabePlay", () => {
     beforeEach(() => {
       vi.useFakeTimers();
       act(() => result.current.startStroke(0, "forward"));
-      act(() => result.current.extendStroke(1));
-      act(() => result.current.extendStroke(7));
+      act(() => result.current.extendStroke([1, 7]));
       act(() => result.current.endStroke());
       vi.advanceTimersByTime(1_000);
       tap(result, 8);
