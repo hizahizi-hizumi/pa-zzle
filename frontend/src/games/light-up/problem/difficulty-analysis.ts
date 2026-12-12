@@ -7,7 +7,10 @@ import {
   traceLightUpHumanSolve,
 } from "@/games/light-up/problem/generation/human-solver";
 import { createLightUpReadingBoard } from "@/games/light-up/problem/generation/reading-board";
-import type { LightUpProblem } from "@/games/light-up/problem/problem";
+import type {
+  LightUpProblem,
+  LightUpSolveWorkload,
+} from "@/games/light-up/problem/problem";
 import { formatLightUpBoard } from "@/games/light-up/puzzle/board";
 
 /**
@@ -103,4 +106,21 @@ export function analyzeLightUpDifficulty(
   problem: LightUpProblem,
 ): LightUpDifficultyAnalysis {
   return analyzeLightUpBoardRows(formatLightUpBoard(problem.board));
+}
+
+/** 分析した問題の作業の量。問題集に持たせ、速さの基準時間に使う。 */
+export function createLightUpSolveWorkload({
+  scale,
+  reading,
+}: Extract<
+  LightUpDifficultyAnalysis,
+  { status: "analyzed" }
+>): LightUpSolveWorkload {
+  return {
+    whiteCellCount: scale.whiteCellCount,
+    basicRoundCount: reading.basicRoundCount,
+    singleLookaheadStallCount:
+      reading.lookaheadStallCount - reading.chainStallCount,
+    chainStallCount: reading.chainStallCount,
+  };
 }

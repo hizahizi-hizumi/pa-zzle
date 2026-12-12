@@ -1,29 +1,54 @@
 import { createLightUpResult } from "@/games/light-up/play/use-light-up-play";
 import { getLightUpScoreCriteria } from "@/games/light-up/ui/result/LightUpResultScreen/score-criteria";
 
-describe("getLightUpScoreCriteria", () => {
-  const result = createLightUpResult(
+function createResult(workload: {
+  singleLookaheadStallCount: number;
+  chainStallCount: number;
+}) {
+  return createLightUpResult(
     {
       elapsedMs: 60_000,
       removedBulbCount: 1,
-      restartCount: 0,
+      restartCount: 1,
       undoCount: 2,
       inputCount: 12,
     },
-    { whiteCellCount: 28 },
+    { whiteCellCount: 28, basicRoundCount: 5, ...workload },
   );
+}
 
-  test("正確さは外した電球・盤面を戻す・待ったの減点を言うこと", () => {
-    const [accuracy] = getLightUpScoreCriteria(result);
+describe("getLightUpScoreCriteria", () => {
+  test("正確さは外した電球だけを減点し、待ったと盤面を戻すで消えた電球も数えると言うこと", () => {
+    const [accuracy] = getLightUpScoreCriteria(
+      createResult({ singleLookaheadStallCount: 0, chainStallCount: 0 }),
+    );
 
-    expect(accuracy?.description).toContain("外した電球1個につき5点");
-    expect(accuracy?.description).toContain("「盤面を戻す」1回につき15点");
-    expect(accuracy?.description).toContain("「待った」1回につき2点");
+    expect(accuracy?.description).toContain(
+      "60点から、外した電球1個につき5点を減らす。",
+    );
+    expect(accuracy?.description).toContain(
+      "「待った」や「盤面を戻す」で消えた電球も数える",
+    );
+    expect(accuracy?.description).toContain(
+      "「待った」と「盤面を戻す」の回数そのものは減点しない",
+    );
   });
 
-  test("速さは床のマスの数から基準時間を求める式を言うこと", () => {
-    const [, speed] = getLightUpScoreCriteria(result);
+  test("速さは床・探し直す回数・先を読む所から基準時間を求める式を言うこと", () => {
+    const [, speed] = getLightUpScoreCriteria(
+      createResult({ singleLookaheadStallCount: 2, chainStallCount: 1 }),
+    );
 
-    expect(speed?.description).toContain("盤面把握10秒 + 床28マス × 3秒");
+    expect(speed?.description).toContain(
+      "盤面把握10秒 + 床28マス × 2秒 + 決められる所を探し直す5回 × 3秒 + 1手先を読む所2回 × 15秒 + 2手先以上を読む所1回 × 25秒",
+    );
+  });
+
+  test("先を読む所が無い問題では、その項を式に出さないこと", () => {
+    const [, speed] = getLightUpScoreCriteria(
+      createResult({ singleLookaheadStallCount: 0, chainStallCount: 0 }),
+    );
+
+    expect(speed?.description).not.toContain("先を読む所");
   });
 });

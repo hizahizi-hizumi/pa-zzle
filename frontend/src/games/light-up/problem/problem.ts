@@ -77,10 +77,17 @@ export type LightUpIdentifiedProblem = {
 
 /**
  * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
+ * 白いマスの数のほかは、生成時に読むモデルで解いた量（終盤の手詰まりを除く）。
  * - `whiteCellCount`: 照らす白いマスの数。
+ * - `basicRoundCount`: 基本の読みを当てた回数。流れが止まり、次に決められる所を探し直す回数を表す。
+ * - `singleLookaheadStallCount`: 1手先の読み（数字の先読み・照らしの先読み）が要った手詰まりの回数。
+ * - `chainStallCount`: 2手先以上の読みが要った手詰まりの回数。
  */
 export type LightUpSolveWorkload = {
   whiteCellCount: number;
+  basicRoundCount: number;
+  singleLookaheadStallCount: number;
+  chainStallCount: number;
 };
 
 function isBoardSize(value: unknown): value is number {
@@ -124,16 +131,6 @@ export function assertLightUpProblem(problem: LightUpProblem): void {
   }
 }
 
-export function createLightUpSolveWorkload(
-  problem: LightUpProblem,
-): LightUpSolveWorkload {
-  return {
-    whiteCellCount: problem.board.squares.filter(
-      (square) => square.kind === "white",
-    ).length,
-  };
-}
-
 function isOneOf<T>(values: readonly T[], value: unknown): value is T {
   return values.includes(value as T);
 }
@@ -175,6 +172,10 @@ export function isLightUpSolveWorkload(
     isNonNegativeInteger(value.whiteCellCount) &&
     value.whiteCellCount > 0 &&
     value.whiteCellCount <=
-      LIGHT_UP_MAXIMUM_BOARD_SIZE * LIGHT_UP_MAXIMUM_BOARD_SIZE
+      LIGHT_UP_MAXIMUM_BOARD_SIZE * LIGHT_UP_MAXIMUM_BOARD_SIZE &&
+    isNonNegativeInteger(value.basicRoundCount) &&
+    value.basicRoundCount > 0 &&
+    isNonNegativeInteger(value.singleLookaheadStallCount) &&
+    isNonNegativeInteger(value.chainStallCount)
   );
 }

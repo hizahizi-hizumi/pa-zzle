@@ -81,6 +81,9 @@ describe("toLightUpPoolIdentity", () => {
     "u",
     60,
     "#0#1../0#0.../....##/11..../...10#/..1##0",
+    4,
+    0,
+    0,
   ] as const;
 
   test("候補番号を seed にし、百分率と1文字表記から生成条件を戻すこと", () => {
@@ -105,9 +108,33 @@ describe("toLightUpPoolIdentity", () => {
     const result = toLightUpPoolEntry(
       identity,
       decodeLightUpPoolProblem(entry[5]).board,
+      toLightUpPooledProblem(entry).workload,
     );
 
     expect(result).toEqual(entry);
+  });
+});
+
+describe("toLightUpPooledProblem", () => {
+  test("白いマスの数を盤面から数え、読みの量を問題集の値から作業の量にすること", () => {
+    const { workload } = toLightUpPooledProblem([
+      1000023,
+      20,
+      1,
+      "u",
+      60,
+      "#0#1../0#0.../....##/11..../...10#/..1##0",
+      4,
+      1,
+      2,
+    ]);
+
+    expect(workload).toEqual({
+      whiteCellCount: 18,
+      basicRoundCount: 4,
+      singleLookaheadStallCount: 1,
+      chainStallCount: 2,
+    });
   });
 });
 

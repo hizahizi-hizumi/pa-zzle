@@ -15,6 +15,7 @@ import {
 import {
   analyzeLightUpBoardRows,
   analyzeLightUpDifficulty,
+  createLightUpSolveWorkload,
   type LightUpDifficultyAnalysis,
 } from "@/games/light-up/problem/difficulty-analysis";
 import {
@@ -44,6 +45,7 @@ import {
   type LightUpProblemPoolEntry,
   listLightUpPoolEntries,
   toLightUpPoolEntry,
+  toLightUpPooledProblem,
   toLightUpPoolIdentity,
 } from "@/games/light-up/problem/problem-pool";
 import { selectLightUpProblemForDifficulty } from "@/games/light-up/problem-selection";
@@ -66,8 +68,8 @@ Options:
   --block <n>        1つのワーカーに渡す候補数 (default: 500)
   --cache-dir <d>    調べた候補をレベルごとに <d> へ追記し、あれば読んで続きから作る
   --deadline <s>     この秒数を過ぎたら新しい候補を流さず、調べた分を残して終える（終わっていなければ終了コード 3）
-  --verify           生成せず、同梱の問題集の全問を identity から作り直して盤面が同じかを確かめ、盤面から分析・分類し直し、
-                     重複・分布・生成条件の内訳・JSON の大きさ・選択時間を出す
+  --verify           生成せず、同梱の問題集の全問を identity から作り直して盤面が同じかを確かめ、盤面から分析・分類し直して
+                     レベルと作業の量が同じかを確かめ、重複・分布・生成条件の内訳・JSON の大きさ・選択時間を出す
   --naive <n>        --verify と一緒に使う。各レベル n 問に素朴な解き方を3回ずつ当てる（検査 D1）`;
 
 const outputPath = new URL(
@@ -593,14 +595,18 @@ async function generatePool(): Promise<void> {
     levels: Object.fromEntries(
       difficultyLevels.map(({ id }) => [
         id,
-        selections
-          .get(id)!
-          .chosen.map((candidate) =>
-            toLightUpPoolEntry(
-              createIdentity(id, candidate.index),
-              decodeLightUpPoolProblem(candidate.board!).board,
-            ),
-          ),
+        selections.get(id)!.chosen.map((candidate) => {
+          const problem = decodeLightUpPoolProblem(candidate.board!);
+          const analysis = analyzeLightUpDifficulty(problem);
+          if (analysis.status !== "analyzed") {
+            throw new Error(`${candidate.board}: ${analysis.status}`);
+          }
+          return toLightUpPoolEntry(
+            createIdentity(id, candidate.index),
+            problem.board,
+            createLightUpSolveWorkload(analysis),
+          );
+        }),
       ]),
     ) as unknown as LightUpProblemPool["levels"],
   };
@@ -941,6 +947,13 @@ function verifyPool(): void {
       analysisMilliseconds += performance.now() - analyzedAt;
       if (assessment.status !== "classified" || assessment.difficulty !== id) {
         failures.push(`${label}: 分析し直すと ${describeOutcome(analysis)}`);
+      }
+      if (
+        analysis.status === "analyzed" &&
+        JSON.stringify(createLightUpSolveWorkload(analysis)) !==
+          JSON.stringify(toLightUpPooledProblem(entry).workload)
+      ) {
+        failures.push(`${label}: 作業の量が分析し直した値と合わない`);
       }
       const summary = summarizeFeatures(analysis);
       if (summary) {

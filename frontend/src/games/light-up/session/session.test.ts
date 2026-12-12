@@ -178,16 +178,63 @@ describe("getLightUpSessionRemovedBulbCount", () => {
 describe("undoLightUpSession", () => {
   const session = createLightUpSession(problem, 100);
 
-  describe("電球を外した直後の場合", () => {
-    const removed = pressCells(session, [3, 5, 3], 200);
+  describe("ほかのマスを押した後で戻って電球を外し、まだそのマスを押している場合", () => {
+    const removing = pressCells(session, [3, 5, 3], 200);
 
-    test("1つ前の盤面へ戻し、外した記録も戻し、待ったの回数を数えること", () => {
-      const result = undoLightUpSession(removed);
+    test("外す前の盤面へ戻し、続けて押して電球へ戻したのと同じく外した電球に数えないこと", () => {
+      const result = undoLightUpSession(removing);
 
       expect(result.puzzleState[3]).toBe("bulb");
       expect(getLightUpSessionRemovedBulbCount(result)).toBe(0);
       expect(result.undoCount).toBe(1);
       expect(result.inputCount).toBe(3);
+    });
+
+    test("戻した電球をもう一度外すと、外した電球を1個と数えること", () => {
+      const result = pressCells(undoLightUpSession(removing), [3, 6], 300);
+
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(1);
+    });
+  });
+
+  describe("電球を外してほかのマスへ移った後の場合", () => {
+    const removed = pressCells(session, [3, 5, 3, 6], 200);
+
+    test("待ったで電球が戻っても、外した記録を残すこと", () => {
+      const result = undoLightUpSession(undoLightUpSession(removed));
+
+      expect(result.puzzleState[3]).toBe("bulb");
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(1);
+    });
+
+    test("待ったで戻った同じ電球をもう一度外しても、数え直さないこと", () => {
+      const result = pressCells(
+        undoLightUpSession(undoLightUpSession(removed)),
+        [3, 6],
+        300,
+      );
+
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(1);
+    });
+  });
+
+  describe("置いた電球を、ほかのマスを押した後で待ったで消した場合", () => {
+    const placed = pressCells(session, [3, 5], 200);
+
+    test("押して外したのと同じく、外した電球に数えること", () => {
+      const result = undoLightUpSession(undoLightUpSession(placed));
+
+      expect(result.puzzleState[3]).toBeNull();
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(1);
+    });
+  });
+
+  describe("置いた直後に待ったで消した場合", () => {
+    test("押し間違いの直しとして、外した電球に数えないこと", () => {
+      const result = undoLightUpSession(pressCells(session, [3], 200));
+
+      expect(result.puzzleState[3]).toBeNull();
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(0);
     });
   });
 
@@ -219,7 +266,7 @@ describe("restartLightUpSession", () => {
   const session = createLightUpSession(problem, 100);
 
   describe("電球と印を置いた後の場合", () => {
-    const placed = pressCells(session, [0, 3, 3, 0], 200);
+    const placed = pressCells(session, [0, 3, 3, 3, 3, 5], 200);
 
     test("何も置いていない盤面へ戻し、盤面を戻した回数を数え、待ったの履歴を消すこと", () => {
       const result = restartLightUpSession(placed);
@@ -229,15 +276,21 @@ describe("restartLightUpSession", () => {
       expect(result.history).toEqual([]);
     });
 
-    const movedOn = pressCells(placed, [5], 200);
+    test("置いていた電球を、押している途中のマスの電球も含めて外した電球に数え、押した回数を引き継ぐこと", () => {
+      const result = restartLightUpSession(placed);
 
-    test("外した電球の回数と押した回数を引き継ぐこと", () => {
-      const result = restartLightUpSession(movedOn);
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(3);
+      expect(result.inputCount).toBe(6);
+    });
+  });
 
-      expect(getLightUpSessionRemovedBulbCount(result)).toBe(
-        getLightUpSessionRemovedBulbCount(placed),
+  describe("印だけを付けた場合", () => {
+    test("外した電球に数えないこと", () => {
+      const result = restartLightUpSession(
+        pressCells(session, [3, 3, 5, 5], 200),
       );
-      expect(result.inputCount).toBe(5);
+
+      expect(getLightUpSessionRemovedBulbCount(result)).toBe(0);
     });
   });
 
