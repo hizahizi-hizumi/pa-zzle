@@ -176,40 +176,31 @@ describe("IceFloorMazePlay", () => {
     });
 
     describe("盤面の領域でのスワイプ", () => {
-      const swipeCases = [
-        ["左上へ斜めでも縦の動きが大きい", -10, -24, "up"],
-        ["右", 30, 4, "right"],
-        ["下", 0, 18, "down"],
-        ["左", -40, 12, "left"],
-      ] as const;
+      // スワイプの向きの判定は getSwipeDirection のテストで確かめる。ここでは判定した向きを1回だけ通知するつなぎ方を確かめる。
+      test("スワイプで、判定した向きへ滑らせる操作を1回だけ通知すること", () => {
+        const area = screen.getAllByRole("main").at(-1)!;
 
-      test.each(swipeCases)(
-        "%sスワイプで、その向きへ滑らせる操作を1回だけ通知すること",
-        (_, deltaX, deltaY, direction) => {
-          const area = screen.getAllByRole("main").at(-1)!;
+        fireEvent.pointerDown(area, {
+          pointerId: 1,
+          isPrimary: true,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        });
+        fireEvent.pointerMove(area, {
+          pointerId: 1,
+          clientX: 100 - 10,
+          clientY: 100 - 24,
+        });
+        fireEvent.pointerMove(area, {
+          pointerId: 1,
+          clientX: 100 - 20,
+          clientY: 100 - 48,
+        });
+        fireEvent.pointerUp(area, { pointerId: 1 });
 
-          fireEvent.pointerDown(area, {
-            pointerId: 1,
-            isPrimary: true,
-            button: 0,
-            clientX: 100,
-            clientY: 100,
-          });
-          fireEvent.pointerMove(area, {
-            pointerId: 1,
-            clientX: 100 + deltaX,
-            clientY: 100 + deltaY,
-          });
-          fireEvent.pointerMove(area, {
-            pointerId: 1,
-            clientX: 100 + deltaX * 2,
-            clientY: 100 + deltaY * 2,
-          });
-          fireEvent.pointerUp(area, { pointerId: 1 });
-
-          expect(callbacks.onSlide).toHaveBeenCalledExactlyOnceWith(direction);
-        },
-      );
+        expect(callbacks.onSlide).toHaveBeenCalledExactlyOnceWith("up");
+      });
 
       function swipeRightFrom(target: Element): void {
         fireEvent.pointerDown(target, {
