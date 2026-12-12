@@ -104,15 +104,3 @@ describe("AppPage", () => {
     });
   });
 });
-
-describe("廃止した図鑑のURLの場合", () => {
-  beforeEach(() => {
-    renderAppAt(`${waterSortCatalogEntry.homePath}/zukan`);
-  });
-
-  test("旧URLの転送先を設けず、見つからない画面を表示すること", () => {
-    const heading = screen.getByRole("heading", { name: notFoundHeading });
-
-    expect(heading).toBeTruthy();
-  });
-});

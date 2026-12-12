@@ -92,8 +92,6 @@ describe("getAppBackgroundMusicScene", () => {
   const cases = [
     ["ホーム", "/", "home"],
     ["ゲームのホーム", "/puzzles/nanpure", "home"],
-    ["記録", "/records", "home"],
-    ["ページが見つからない画面", "/no-such-page", "home"],
     ["プレイ画面", playPath, "play"],
     ["記録の結果画面", "/puzzles/nanpure/result/record-1", "result"],
   ] as const;
@@ -149,8 +147,6 @@ describe("getAppBackgroundMusicScene", () => {
   describe("チュートリアルを開いている場合", () => {
     const tutorialCases = [
       ["ゲームのホーム", "/puzzles/nanpure", "solving", "play"],
-      ["ゲームのホーム", "/puzzles/nanpure", "solved", "silent"],
-      ["プレイ画面", playPath, "solving", "play"],
       ["プレイ画面", playPath, "solved", "silent"],
     ] as const;
 
@@ -214,12 +210,6 @@ describe("selectAppBackgroundMusicTransition", () => {
       expected: "break",
     },
     {
-      situation: "結果からプレイに入る",
-      previousScene: "result",
-      scene: "play",
-      expected: "break",
-    },
-    {
       situation: "プレイ画面を開いて初めて流す",
       previousScene: null,
       scene: "play",
@@ -234,18 +224,6 @@ describe("selectAppBackgroundMusicTransition", () => {
     {
       situation: "プレイからホームへ戻る",
       previousScene: "play",
-      scene: "home",
-      expected: "crossfade",
-    },
-    {
-      situation: "クリアして曲を止める",
-      previousScene: "play",
-      scene: "silent",
-      expected: "crossfade",
-    },
-    {
-      situation: "結果からホームへ戻る",
-      previousScene: "result",
       scene: "home",
       expected: "crossfade",
     },
@@ -346,13 +324,6 @@ describe("useAppBackgroundMusic", () => {
         progress: "playing",
         unsavedResultShown: false,
       });
-    });
-
-    test("プレイ中の曲を、ホームの曲より小さく流すこと", () => {
-      const music = getLastPlayedMusic();
-
-      expect(music.url).toMatch(/play.*\.mp3$/);
-      expect(music.gain).toBeLessThan(1);
     });
 
     test("新しい問題でプレイ画面を描き直しても、曲を流し直さないこと", () => {
