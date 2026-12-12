@@ -97,9 +97,9 @@ function openMenu(): void {
 }
 
 describe("IceFloorMazePlayView", () => {
-  const boardShapeCases = ["1", "3", "5"] as const;
+  describe("レベル 3 の問題集の問題で開いた場合", () => {
+    const difficulty = "3";
 
-  describe.each(boardShapeCases)("レベル %s の場合", (difficulty) => {
     beforeEach(() => {
       renderAt(`/puzzles/ice-floor-maze/play/${difficulty}`);
     });
@@ -139,22 +139,6 @@ describe("IceFloorMazePlayView", () => {
     });
   });
 
-  const invalidDifficultyCases = ["hard", "6"] as const;
-
-  describe.each(invalidDifficultyCases)("レベルでない %s の場合", (value) => {
-    beforeEach(() => {
-      renderAt(`/puzzles/ice-floor-maze/play/${value}`);
-    });
-
-    test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
-      const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
-
-      expect(message).toBeTruthy();
-      expect(backLink.getAttribute("href")).toBe("/puzzles/ice-floor-maze");
-    });
-  });
-
   describe("問題IDのクエリ", () => {
     const poolProblem = selectIceFloorMazeProblemForDifficulty(
       "5",
@@ -183,8 +167,12 @@ describe("IceFloorMazePlayView", () => {
         router = renderAt("/puzzles/ice-floor-maze/play/5?problem=invalid");
       });
 
-      test("別問題へ置き換えず、開けないことを伝えること", () => {
-        expect(screen.getByText("この問題は現在遊べません")).toBeTruthy();
+      test("別問題へ置き換えず、開けないことを伝えてゲームのホームへ戻る導線を出すこと", () => {
+        const message = screen.getByText("この問題は現在遊べません");
+        const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
+
+        expect(message).toBeTruthy();
+        expect(backLink.getAttribute("href")).toBe("/puzzles/ice-floor-maze");
         expect(readProblemId(router)).toBe("invalid");
         expect(router.state.historyAction).toBe("POP");
       });

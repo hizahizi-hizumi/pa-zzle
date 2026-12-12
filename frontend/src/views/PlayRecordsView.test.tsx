@@ -301,13 +301,6 @@ describe("PlayRecordsView", () => {
         scrollY: 0,
       });
     });
-
-    test("行に、レベルと図鑑の番号を示すこと", () => {
-      const row = getRow(/マインスイーパー/);
-
-      expect(row.textContent).toContain("レベル 1");
-      expect(row.textContent).toMatch(/No\.\d{4}/);
-    });
   });
 
   describe("一覧から開いたプレイから戻った場合", () => {

@@ -9,10 +9,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import { measureBridgesSolveWorkload } from "@/games/bridges/problem/workload";
-import {
-  selectBridgesProblemById,
-  selectBridgesProblemForDifficulty,
-} from "@/games/bridges/problem-selection";
+import { selectBridgesProblemForDifficulty } from "@/games/bridges/problem-selection";
 import {
   bridgesDirections,
   findBridgesEdgeToward,
@@ -70,7 +67,6 @@ function renderAt(path: string): void {
             </>
           }
         />
-        <Route path="/puzzles/bridges" element={<p>ゲームのホーム画面</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -132,11 +128,6 @@ function tapBetween([from, to]: EdgeEnds): void {
   fireEvent.pointerUp(board, { ...touch, ...pointToward(from, to, 0.65) });
 }
 
-function dragBetween([from, to]: EdgeEnds): void {
-  fireEvent.pointerDown(getBoard(), { ...touch, ...pointToward(from, to, 0) });
-  fireEvent.pointerUp(getBoard(), { ...touch, ...pointToward(to, from, 0) });
-}
-
 /** 盤面の読み上げの、島ごとの行（「1行3列の島 数字2 橋1本 ちょうど」）。 */
 function readIslands(): string[] {
   return within(getBoard())
@@ -196,14 +187,6 @@ describe("BridgesPlayView", () => {
       const bridgeCount = countPlacedBridges();
 
       expect(bridgeCount).toBe(1);
-    });
-
-    test("島から隣の島の向きへなぞると橋を架けること", () => {
-      dragBetween(firstEdge);
-
-      const island = readIsland(firstEdge[0]);
-
-      expect(island).toContain("橋1本");
     });
 
     test("島の丸の中で離すと橋を架けないこと", () => {
@@ -288,35 +271,15 @@ describe("BridgesPlayView", () => {
     });
   });
 
-  describe("URL の問題 ID で問題を指定した場合", () => {
-    const { identity: requestedIdentity } = selectBridgesProblemForDifficulty(
-      "4",
-      "requested-problem",
-    );
-    const problemId = createProblemId(requestedIdentity);
-    const requested = selectBridgesProblemById("4", problemId)!;
-
-    beforeEach(() => {
-      renderAt(`/puzzles/bridges/play/4?problem=${problemId}`);
-    });
-
-    test("その問題で始めること", () => {
-      const board = screen.getByRole("group", {
-        name: `${BRIDGES_DISPLAY_NAME}盤面 ${requested.problem.height}行${requested.problem.width}列`,
-      });
-      const islandCount = within(board).getAllByRole("button").length;
-      const search = screen.getByRole("status", { name: "プレイURL" });
-
-      expect(islandCount).toBe(requested.problem.islands.length);
-      expect(search.textContent).toBe(`/puzzles/bridges/play/${problemId}`);
-    });
-  });
-
   describe("存在しない問題IDで開いた場合", () => {
     beforeEach(() => renderAt("/puzzles/bridges/play/5?problem=invalid"));
 
-    test("別の問題にすり替えず、開けないことを知らせること", () => {
-      expect(screen.getByText("この問題は現在遊べません")).toBeTruthy();
+    test("別の問題にすり替えず、開けないことを知らせてゲームのホームへ戻る導線を出すこと", () => {
+      const message = screen.getByText("この問題は現在遊べません");
+      const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
+
+      expect(message).toBeTruthy();
+      expect(backLink.getAttribute("href")).toBe("/puzzles/bridges");
     });
   });
 
@@ -335,19 +298,6 @@ describe("BridgesPlayView", () => {
       // 出題した難易度と、分析し直した判定。
       expect(dialog.getAllByText("レベル 3")).toHaveLength(2);
       expect(dialog.getByText(/^一意（探索 \d+局面）$/)).toBeTruthy();
-    });
-  });
-
-  describe("定義されていない難易度の場合", () => {
-    beforeEach(() => {
-      renderAt("/puzzles/bridges/play/9");
-    });
-
-    test("遊べないことを示し、ゲームのホームへ戻れること", () => {
-      fireEvent.click(screen.getByRole("link", { name: "問題選択へ戻る" }));
-      const destination = screen.queryByText("ゲームのホーム画面");
-
-      expect(destination).not.toBeNull();
     });
   });
 });

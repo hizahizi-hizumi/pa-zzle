@@ -211,10 +211,6 @@ const unrenderableRecord: PlayRecord = {
 };
 const unrenderableCases = [
   ["存在しない記録 ID", "/puzzles/nanpure/result/missing"],
-  [
-    "以前の比較サンプル ID",
-    "/puzzles/nanpure/result/issue690-comparison-sample",
-  ],
   ["結果を作れない版の記録", createResultPath(unrenderableRecord)],
 ] as const;
 

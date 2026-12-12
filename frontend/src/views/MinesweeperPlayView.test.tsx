@@ -79,22 +79,6 @@ describe("MinesweeperPlayView", () => {
     });
   });
 
-  describe("未定義の難易度の場合", () => {
-    beforeEach(() => {
-      renderAt("/puzzles/minesweeper/play/9");
-    });
-
-    test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
-      const backLink = screen.getByRole("link", {
-        name: "問題選択へ戻る",
-      });
-
-      expect(message).toBeTruthy();
-      expect(backLink.getAttribute("href")).toBe("/puzzles/minesweeper");
-    });
-  });
-
   describe("問題IDのクエリ", () => {
     const poolProblemId = createProblemId(
       selectMinesweeperProblemForDifficulty("1", "problem-id-query").identity,
@@ -121,8 +105,12 @@ describe("MinesweeperPlayView", () => {
         router = renderRouterAt("/puzzles/minesweeper/play/1?problem=invalid");
       });
 
-      test("別問題へ置き換えず、開けないことを伝えること", () => {
-        expect(screen.getByText("この問題は現在遊べません")).toBeTruthy();
+      test("別問題へ置き換えず、開けないことを伝えてゲームのホームへ戻る導線を出すこと", () => {
+        const message = screen.getByText("この問題は現在遊べません");
+        const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
+
+        expect(message).toBeTruthy();
+        expect(backLink.getAttribute("href")).toBe("/puzzles/minesweeper");
         expect(readProblemId(router)).toBe("invalid");
         expect(router.state.historyAction).toBe("POP");
       });

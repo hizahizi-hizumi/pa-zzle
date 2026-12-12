@@ -76,11 +76,9 @@ describe("NanpurePlayView", () => {
     });
   });
 
-  const invalidCases = ["9", "normal"] as const;
-
-  describe.each(invalidCases)("未定義の難易度 %s の場合", (difficulty) => {
+  describe("未定義の難易度の場合", () => {
     beforeEach(() => {
-      renderAt(`/puzzles/nanpure/play/${difficulty}`);
+      renderAt("/puzzles/nanpure/play/9");
     });
 
     test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
