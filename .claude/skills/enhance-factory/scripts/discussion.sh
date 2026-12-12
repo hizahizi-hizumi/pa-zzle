@@ -2,75 +2,69 @@
 # enhance-factory の改善候補を、ラベル factory の Discussion として探す・起票する・コメントする。
 #
 # 使い方:
-#   discussion.sh search <語>           タイトルに <語> を含む Discussion を50件まで探し、ラベル factory のものを「番号<TAB>タイトル」で出す
-#   discussion.sh create <タイトル>      標準入力を本文にして Ideas カテゴリに起票し、ラベル factory を付けて URL を出す
-#   discussion.sh comment <番号>         標準入力を本文にして、その Discussion にコメントを足して URL を出す
+#   discussion.sh search <語>           タイトルに <語> を含むラベル factory の Discussion を「番号<TAB>タイトル」で出す
+#   discussion.sh create <タイトル>      標準入力を本文にして起票し、終わるのを待って URL を出す
+#   discussion.sh comment <番号>         標準入力を本文にしてその Discussion にコメントし、終わるのを待って URL を出す
 #
-# GitHub の Discussion は GraphQL でしか書けない。
+# 起票とコメントは .github/workflows/factory-discussion.yml に任せる（理由はそのファイルの冒頭）。
 set -euo pipefail
 
-CATEGORY_SLUG=ideas
+WORKFLOW=factory-discussion.yml
 LABEL=factory
 
 command=${1:?search・create・comment のどれかを渡す}
 argument=${2:-}
+# --jq の文字列に埋め込むので、引用符と逆斜線を逃がす。
+escaped=${argument//\\/\\\\}
+escaped=${escaped//\"/\\\"}
+
+dispatch_and_wait() {
+  local run_id
+  run_id=$(gh api -X POST "repos/{owner}/{repo}/actions/workflows/$WORKFLOW/dispatches" \
+    -f ref=main -F return_run_details=true "$@" --jq '.workflow_run_id')
+  if [[ -z "$run_id" ]]; then
+    echo "実行の ID が返らなかった。起動したかを Actions の $WORKFLOW の実行一覧で確かめる" >&2
+    exit 1
+  fi
+  local status=""
+  for _ in $(seq 120); do
+    status=$(gh api "repos/{owner}/{repo}/actions/runs/$run_id" --jq '"\(.status)|\(.conclusion // "")|\(.html_url)"' || true)
+    [[ "$status" == completed\|* ]] && break
+    sleep 5
+  done
+  IFS='|' read -r state conclusion run_url <<<"$status"
+  if [[ "$state" != completed ]]; then
+    echo "実行が終わるのを待ちきれなかった。起票・コメントされたかを $run_url で確かめる" >&2
+    exit 1
+  fi
+  if [[ "$conclusion" != success ]]; then
+    echo "実行が成功しなかった（$conclusion）: $run_url" >&2
+    exit 1
+  fi
+}
 
 case "$command" in
   search)
     : "${argument:?語を渡す}"
-    gh api graphql -F q="repo:{owner}/{repo} in:title $argument" -f query='
-      query($q: String!) {
-        search(type: DISCUSSION, query: $q, first: 50) {
-          nodes { ... on Discussion { number title labels(first: 20) { nodes { name } } } }
-        }
-      }' --jq ".data.search.nodes[] | select(any(.labels.nodes[]; .name == \"$LABEL\")) | [.number, .title] | @tsv"
+    gh api --paginate "repos/{owner}/{repo}/discussions?per_page=100" \
+      --jq ".[] | select(any(.labels[]; .name == \"$LABEL\")) | select(.title | ascii_downcase | contains(\"$escaped\" | ascii_downcase)) | [.number, .title] | @tsv"
     ;;
   create)
     : "${argument:?タイトルを渡す}"
-    ids=$(gh api graphql -F owner='{owner}' -F name='{repo}' -f slug="$CATEGORY_SLUG" -f label="$LABEL" -f query='
-      query($owner: String!, $name: String!, $slug: String!, $label: String!) {
-        repository(owner: $owner, name: $name) {
-          id
-          discussionCategory(slug: $slug) { id }
-          label(name: $label) { id }
-        }
-      }' --jq '.data.repository | "\(.id)|\(.discussionCategory.id // "")|\(.label.id // "")"')
-    IFS='|' read -r repository_id category_id label_id <<<"$ids"
-    if [[ -z "$category_id" || -z "$label_id" ]]; then
-      echo "カテゴリ $CATEGORY_SLUG かラベル $LABEL が無い" >&2
-      exit 1
-    fi
-    created=$(gh api graphql -f repositoryId="$repository_id" -f categoryId="$category_id" -f title="$argument" -F body=@- -f query='
-      mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
-        createDiscussion(input: {repositoryId: $repositoryId, categoryId: $categoryId, title: $title, body: $body}) {
-          discussion { id url }
-        }
-      }' --jq '.data.createDiscussion.discussion | [.id, .url] | @tsv')
-    IFS=$'\t' read -r discussion_id url <<<"$created"
-    if ! gh api graphql -f labelableId="$discussion_id" -f labelId="$label_id" -f query='
-      mutation($labelableId: ID!, $labelId: ID!) {
-        addLabelsToLabelable(input: {labelableId: $labelableId, labelIds: [$labelId]}) { clientMutationId }
-      }' >/dev/null; then
-      if gh api graphql -f id="$discussion_id" -f query='
-        mutation($id: ID!) { deleteDiscussion(input: {id: $id}) { clientMutationId } }' >/dev/null; then
-        echo "ラベル $LABEL を付けられず、起票を取り消した" >&2
-      else
-        echo "ラベル $LABEL を付けられず、ラベルの無い $url が残った" >&2
-      fi
+    dispatch_and_wait -f "inputs[title]=$argument" -F "inputs[body]=@-"
+    url=$(gh api --paginate "repos/{owner}/{repo}/discussions?per_page=100" \
+      --jq ".[] | select(any(.labels[]; .name == \"$LABEL\")) | select(.title == \"$escaped\") | [.number, .html_url] | @tsv" \
+      | sort -n | tail -n 1 | cut -f 2)
+    if [[ -z "$url" ]]; then
+      echo "起票した Discussion が一覧に見つからない" >&2
       exit 1
     fi
     echo "$url"
     ;;
   comment)
     : "${argument:?番号を渡す}"
-    discussion_id=$(gh api graphql -F owner='{owner}' -F name='{repo}' -F number="$argument" -f query='
-      query($owner: String!, $name: String!, $number: Int!) {
-        repository(owner: $owner, name: $name) { discussion(number: $number) { id } }
-      }' --jq '.data.repository.discussion.id')
-    gh api graphql -f discussionId="$discussion_id" -F body=@- -f query='
-      mutation($discussionId: ID!, $body: String!) {
-        addDiscussionComment(input: {discussionId: $discussionId, body: $body}) { comment { url } }
-      }' --jq '.data.addDiscussionComment.comment.url'
+    dispatch_and_wait -f "inputs[number]=$argument" -F "inputs[body]=@-"
+    gh api "repos/{owner}/{repo}/discussions/$argument" --jq '.html_url'
     ;;
   *)
     echo "search・create・comment のどれかを渡す" >&2

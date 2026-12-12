@@ -1,0 +1,93 @@
+name: Factory Discussion
+
+# enhance-factory の改善候補を、ラベル factory の Discussion に起票するかコメントする。
+# Discussion は GraphQL でしか書けず、Claude Code のクラウドのセッションからは GraphQL を使えないため、ここで書く。
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 起票するときのタイトル（number を渡すときは空）
+        required: false
+        type: string
+      number:
+        description: コメントする Discussion の番号（title を渡すときは空）
+        required: false
+        type: string
+      body:
+        description: 本文
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  discussions: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: ${{ inputs.title }}
+      NUMBER: ${{ inputs.number }}
+      BODY: ${{ inputs.body }}
+      CATEGORY_SLUG: ideas
+      LABEL: factory
+    steps:
+      - name: Create or comment
+        run: |
+          set -euo pipefail
+          owner=${GITHUB_REPOSITORY%/*}
+          name=${GITHUB_REPOSITORY#*/}
+
+          if [[ -n "$NUMBER" ]]; then
+            discussion_id=$(gh api graphql -f owner="$owner" -f name="$name" -F number="$NUMBER" -f query='
+              query($owner: String!, $name: String!, $number: Int!) {
+                repository(owner: $owner, name: $name) { discussion(number: $number) { id } }
+              }' --jq '.data.repository.discussion.id')
+            url=$(gh api graphql -f discussionId="$discussion_id" -f body="$BODY" -f query='
+              mutation($discussionId: ID!, $body: String!) {
+                addDiscussionComment(input: {discussionId: $discussionId, body: $body}) { comment { url } }
+              }' --jq '.data.addDiscussionComment.comment.url')
+            echo "$url" >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [[ -z "$TITLE" ]]; then
+            echo "title か number を渡す" >&2
+            exit 1
+          fi
+          ids=$(gh api graphql -f owner="$owner" -f name="$name" -f slug="$CATEGORY_SLUG" -f label="$LABEL" -f query='
+            query($owner: String!, $name: String!, $slug: String!, $label: String!) {
+              repository(owner: $owner, name: $name) {
+                id
+                discussionCategory(slug: $slug) { id }
+                label(name: $label) { id }
+              }
+            }' --jq '.data.repository | "\(.id)|\(.discussionCategory.id // "")|\(.label.id // "")"')
+          IFS='|' read -r repository_id category_id label_id <<<"$ids"
+          if [[ -z "$category_id" || -z "$label_id" ]]; then
+            echo "カテゴリ $CATEGORY_SLUG かラベル $LABEL が無い" >&2
+            exit 1
+          fi
+          created=$(gh api graphql -f repositoryId="$repository_id" -f categoryId="$category_id" -f title="$TITLE" -f body="$BODY" -f query='
+            mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
+              createDiscussion(input: {repositoryId: $repositoryId, categoryId: $categoryId, title: $title, body: $body}) {
+                discussion { id url }
+              }
+            }' --jq '.data.createDiscussion.discussion | "\(.id)|\(.url)"')
+          IFS='|' read -r discussion_id url <<<"$created"
+          if ! gh api graphql -f labelableId="$discussion_id" -f labelId="$label_id" -f query='
+            mutation($labelableId: ID!, $labelId: ID!) {
+              addLabelsToLabelable(input: {labelableId: $labelableId, labelIds: [$labelId]}) { clientMutationId }
+            }' >/dev/null; then
+            if gh api graphql -f id="$discussion_id" -f query='
+              mutation($id: ID!) { deleteDiscussion(input: {id: $id}) { clientMutationId } }' >/dev/null; then
+              echo "ラベル $LABEL を付けられず、起票を取り消した" >&2
+            else
+              echo "ラベル $LABEL を付けられず、ラベルの無い $url が残った" >&2
+            fi
+            exit 1
+          fi
+          echo "$url" >>"$GITHUB_STEP_SUMMARY"
