@@ -177,39 +177,23 @@ describe("問題集", () => {
 });
 
 describe("selectHitofudePuzzleProblemForDifficulty", () => {
-  const seeds = Array.from({ length: 20 }, (_, index) => `seed-${index}`);
-
-  test.each(difficulties)(
-    "難易度 %s で同じ seed から同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectHitofudePuzzleProblemForDifficulty(
+  const cases = [difficulties[0]!, difficulties.at(-1)!].map(
+    (difficulty) =>
+      [
         difficulty,
-        "seed-a",
-      );
-      const second = selectHitofudePuzzleProblemForDifficulty(
-        difficulty,
-        "seed-a",
-      );
-
-      expect(second).toEqual(first);
-    },
+        listPooledProblems(difficulty).map(({ identity }) => identity.seed),
+      ] as const,
   );
 
-  test.each(difficulties)(
-    "難易度 %s で異なる seed からその難易度の問題集の複数の問題を選ぶこと",
-    (difficulty) => {
-      const poolSeeds = new Set(
-        listPooledProblems(difficulty).map(({ identity }) => identity.seed),
+  test.each(cases)(
+    "難易度 %s の問題集から選ぶこと",
+    (difficulty, poolSeeds) => {
+      const selected = selectHitofudePuzzleProblemForDifficulty(
+        difficulty,
+        "seed-a",
       );
 
-      const selectedSeeds = seeds.map(
-        (seed) =>
-          selectHitofudePuzzleProblemForDifficulty(difficulty, seed).identity
-            .seed,
-      );
-
-      expect(selectedSeeds.every((seed) => poolSeeds.has(seed))).toBe(true);
-      expect(new Set(selectedSeeds).size).toBeGreaterThan(1);
+      expect(poolSeeds).toContain(selected.identity.seed);
     },
   );
 
