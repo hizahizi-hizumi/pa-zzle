@@ -1,14 +1,13 @@
 ---
 paths:
   - "frontend/**/*.test.{ts,tsx,mjs}"
+  - "frontend/src/testing/*.ts"
 ---
 
 # Vitest のコーディング規約
 
 ## テストAPI / 実行環境
 
-- `bun:test`、Bun test runner固有API、Bunでしか動作しないAPIへ依存しない。
-- テストはNode上のVitestで実行可能にする。
 - TSX のテストの描画・DOM 探索・`act` は Testing Library の API を使い、同じ仕組みを手製のヘルパで作らない。
 - テストの実行環境は層で決まる。
   - 各ゲームの `puzzle/`・`problem/`・`session/`・`tutorial/` と各ゲームの直下のテストは、画面（DOM）なしの node 環境で動くように書き、ファイルごとに環境を指定しない。
@@ -94,7 +93,7 @@ paths:
 - Actではテスト対象を明示的に実行し、戻り値や観測結果を変数へ受ける。
   - テスト対象の呼び出しを `expect` へ直接埋め込まない。
 - ActとAssertの間は空行で分離する。
-- 例外送出自体が期待動作なら、テスト対象を呼び出す関数をActで作り、Assertで `toThrow` を検証する。
+- 例外送出自体が期待動作なら、テスト対象を呼び出すアロー関数をActで作り、Assertで `toThrow` を検証する。
 - DOMを検証する場合は、role・accessible name・表示内容・ユーザー操作後の観測結果など、利用者から観測できる契約を優先する。
 - DOMクエリは検証する契約に合わせて選び、`getByRole` を機械的な既定値として使わない。
   - 要素のroleというセマンティクスと、その名前による識別が契約なら `getByRole` を使う。

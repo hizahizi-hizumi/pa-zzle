@@ -1,17 +1,16 @@
 ---
 paths:
   - "frontend/src/games/**/*.{ts,tsx}"
-  - "frontend/src/games/*/assets/**"
+  - "frontend/src/games/*/assets/sounds/**"
   - "frontend/src/app/game-integration/**/*.{ts,tsx}"
   - "frontend/src/views/*HomeView.tsx"
   - "frontend/src/views/*PlayView.tsx"
   - "frontend/src/pages/puzzles/*/index.tsx"
   - "frontend/src/pages/puzzles/*/play/*.tsx"
   - "frontend/src/components/HowToPlay*.{ts,tsx}"
+  - "frontend/src/components/HowToPlay*/**/*.{ts,tsx}"
   - "frontend/src/components/how-to-play-*.ts"
   - "frontend/scripts/generate-*-problem-pool.ts"
-  - "frontend/package.json"
-  - "frontend/biome.json"
 ---
 
 # ゲーム実装の標準構造
@@ -107,7 +106,7 @@ paths:
 
 ## 効果音
 
-- ゲームの効果音は、題材から作った音声ファイルを `assets/` に同梱して鳴らす。
+- ゲームの効果音は、題材から作った音声ファイルを `assets/sounds/` に同梱して鳴らす。
 - 音声ファイルは FLAC にする。
 - 回数の多い操作の音には `@/lib/audio/sound-effects` の `REPEATED_SOUND_VARIATION` を渡す。
 - 動きを減らす設定では、不成立の動きが出ず画面が何も変わらない操作の音を鳴らさない。
@@ -135,7 +134,7 @@ paths:
 - 図のマス・駒・知らせの印は、本番の盤面部品の見た目を使う。
 - 押す所の手がかりなど、本番の盤面に重ねて描ける遊び方だけの見せ方は、図の props で受け取る。
 - 採点の満点は `score.ts` の `<GAME>_SCORE_MAXIMUMS` から出す。
-- 2つ以上のゲームが使う遊び方の並べ方と見せ方は、`@/components/` の `HowToPlay` で始まる共通の部品と `how-to-play-` で始まるモジュールに置く。
+- 遊び方の層・例の面・判定・添える言葉など、盤面の外の並べ方と見せ方は、1つのゲームだけが使うものも、`@/components/` の `HowToPlay` で始まる共通の部品と `how-to-play-` で始まるモジュールに置く。
   - 共通の部品に足す props は任意で受け取る。
 
 ## ゲームとアプリの接続
@@ -147,10 +146,9 @@ paths:
 ## ゲームを追加するとき
 
 1. `@/app/game-integration/<game>/` を手本の `@/app/game-integration/takuzu/` と同じ形で置く。
-2. `@/app/game-integration/game-catalog.ts` の並びへ加える。
-3. `@/pages/puzzles/<game>/` と、そのルートの View（`@/views/<Game>HomeView.tsx`・`@/views/<Game>PlayView.tsx`）を置く。
+2. `@/pages/puzzles/<game>/` と、そのルートの View（`@/views/<Game>HomeView.tsx`・`@/views/<Game>PlayView.tsx`）を置く。
    - ゲームのホームは `@/pages/puzzles/<game>/index.tsx` に置く。
-4. 問題集を持つゲームは、生成スクリプトと実行の口を置く。
+3. 問題集を持つゲームは、生成スクリプトと実行の口を置く。
    - 生成スクリプトは `frontend/scripts/generate-<game>-problem-pool.ts` に置く。
    - 生成スクリプトは `--verify` で全問を再検証できるようにする。
    - `frontend/package.json` の scripts に生成を加える。

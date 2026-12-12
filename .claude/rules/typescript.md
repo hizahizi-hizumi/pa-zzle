@@ -57,13 +57,25 @@ const playScoreDisplay = {
 
 ## 関数定義
 
-- 関数はアロー関数で定義せず、関数宣言を使う。
+- 名前を付けて定義する関数は、モジュールの直下でも関数の中でも関数宣言で書く。
+  - 例外送出を確かめるテストの Act で作る関数は `.claude/rules/vitest.md` に従う。
 
-## export
+  ```ts
+  // OK:
+  function formatScore(score: number) {
+    return `${score}点`;
+  }
 
-- default exportは使用せず、named exportを使用する。
-- 外部フレームワークや生成ツールとの契約としてdefault exportが要求される境界に限り例外とする。
+  // NG:
+  const formatScore = (score: number) => `${score}点`;
+  ```
 
+- 引数や props へその場で渡すコールバックはアロー関数で書く。
+
+  ```ts
+  // OK:
+  const labels = scores.map((score) => formatScore(score));
+  ```
 
 ## テスト専用公開
 
