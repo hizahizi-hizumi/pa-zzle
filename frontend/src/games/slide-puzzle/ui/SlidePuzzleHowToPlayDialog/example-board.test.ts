@@ -8,6 +8,7 @@ import {
   countSlidePuzzleExampleSlidingTiles,
   createSlidePuzzleExampleState,
   findSlidePuzzleExampleHintTile,
+  isSameSlidePuzzleBoard,
   judgeSlidePuzzleExampleTiles,
   type SlidePuzzleHowToPlayExample,
   tapSlidePuzzleExampleTile,
@@ -81,6 +82,25 @@ describe("findSlidePuzzleExampleHintTile", () => {
     const hintTile = findSlidePuzzleExampleHintTile(example, state);
 
     expect(hintTile).toBe(expected);
+  });
+});
+
+describe("isSameSlidePuzzleBoard", () => {
+  const start = createSlidePuzzleExampleState(example);
+  const slid = tapSlidePuzzleExampleTile(start, 7);
+  const slidBack = tapSlidePuzzleExampleTile(slid, 6);
+
+  test.each([
+    ["1手スライドさせた盤面は、最初の盤面と違うとすること", slid, false],
+    [
+      "スライドさせて最初の盤面に戻すと、最初の盤面と同じとすること",
+      slidBack,
+      true,
+    ],
+  ])("%s", (_, state, expected) => {
+    const same = isSameSlidePuzzleBoard(state.board, board);
+
+    expect(same).toBe(expected);
   });
 });
 
