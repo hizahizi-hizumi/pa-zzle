@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import {
   _private,
+  type ParkingJamOperation,
   useParkingJamPlay,
 } from "@/games/parking-jam/play/use-parking-jam-play";
 import { restoreParkingJamProblem } from "@/games/parking-jam/problem/generator";
@@ -110,7 +111,10 @@ describe("useParkingJamPlay", () => {
         createParkingJamSession(pooled.problem, startedAt),
       );
     }
-    function renderRestoredPlay(session: ParkingJamSession): {
+    function renderRestoredPlay(
+      session: ParkingJamSession,
+      operation: ParkingJamOperation | null = null,
+    ): {
       current: HookResult;
     } {
       savePlayState("parking-jam", problemId, {
@@ -118,7 +122,7 @@ describe("useParkingJamPlay", () => {
         problemIdentity: pooled.identity,
         speedReference: getSpeedReference(pooled.problem.board),
         selectedVehicleId: null,
-        operation: null,
+        operation,
         progress: "playing",
       });
       return renderHook(() =>
@@ -152,10 +156,32 @@ describe("useParkingJamPlay", () => {
     });
 
     describe("車を1台出庫した盤面の場合", () => {
+      const firstExited: ParkingJamOperation = {
+        id: 0,
+        type: "exited",
+        ...firstMove,
+      };
+      const secondMove = solution[1]!;
       let result: { current: HookResult };
 
       beforeEach(() => {
-        result = renderRestoredPlay(moveInOrder([firstMove], Date.now()));
+        result = renderRestoredPlay(
+          moveInOrder([firstMove], Date.now()),
+          firstExited,
+        );
+      });
+
+      test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+        act(() =>
+          result.current.attemptMove(
+            secondMove.vehicleId,
+            secondMove.direction,
+          ),
+        );
+        const { operation } = result.current;
+
+        expect(operation).toMatchObject({ type: "exited" });
+        expect(operation?.id).not.toBe(firstExited.id);
       });
 
       test("待ったで初期盤面へ戻ると盤面を戻せなくなること", () => {

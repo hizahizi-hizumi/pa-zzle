@@ -6,7 +6,10 @@ import {
 } from "@testing-library/react";
 
 import { isInMinesweeperDifficultyBoardRange } from "@/games/minesweeper/difficulty";
-import { useMinesweeperPlay } from "@/games/minesweeper/play/use-minesweeper-play";
+import {
+  type MinesweeperOperation,
+  useMinesweeperPlay,
+} from "@/games/minesweeper/play/use-minesweeper-play";
 import { restoreMinesweeperProblemWithoutAnalysis } from "@/games/minesweeper/problem/generator";
 import { countMinesweeperMinimumOpenCount } from "@/games/minesweeper/problem/problem";
 import {
@@ -114,6 +117,7 @@ describe("useMinesweeperPlay", () => {
     }
     function renderRestoredPlay(
       session: MinesweeperSession,
+      operation: MinesweeperOperation | null = null,
     ): MinesweeperPlayHook {
       savePlayState("minesweeper", problemId, {
         problemIdentity: identity,
@@ -123,7 +127,7 @@ describe("useMinesweeperPlay", () => {
         },
         session,
         progress: "playing",
-        operation: null,
+        operation,
       });
       return renderHook(() =>
         useMinesweeperPlay("5", restored, undefined, problemId),
@@ -237,6 +241,11 @@ describe("useMinesweeperPlay", () => {
     });
 
     describe("旗を立てた盤面の場合", () => {
+      const flagPlaced: MinesweeperOperation = {
+        id: 0,
+        type: "flag-placed",
+        cellIndex: hiddenSafeCellIndex,
+      };
       let hook: MinesweeperPlayHook;
 
       beforeEach(() => {
@@ -245,7 +254,16 @@ describe("useMinesweeperPlay", () => {
             createMinesweeperSession(problem, Date.now()),
             hiddenSafeCellIndex,
           ),
+          flagPlaced,
         );
+      });
+
+      test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+        act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
+        const { operation } = hook.result.current;
+
+        expect(operation).toMatchObject({ type: "flag-removed" });
+        expect(operation?.id).not.toBe(flagPlaced.id);
       });
 
       test("同じマスの旗を外すと、旗を外したことを操作の知らせとして返すこと", () => {

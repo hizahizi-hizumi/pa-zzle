@@ -26,6 +26,19 @@ export type SoundOperation = {
   id: number;
 };
 
+/** プレイフックが、最初の操作の知らせに付ける `id` を求める。 */
+export function getNextOperationId(
+  ...restoredOperations: readonly (SoundOperation | null)[]
+): number {
+  // 開き直したプレイは読み戻した知らせも描くので、同じ知らせとして読み飛ばされないよう、その続きから数える。
+  return (
+    Math.max(
+      -1,
+      ...restoredOperations.map((operation) => operation?.id ?? -1),
+    ) + 1
+  );
+}
+
 /**
  * プレイ画面 `<Game>Play` で呼ぶ。
  *

@@ -156,6 +156,14 @@ describe("useReflectionPlay", () => {
       );
     });
 
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.selectCell(emptyCellIndex));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "piece-placed" });
+      expect(operation?.id).not.toBe(placedOperation.id);
+    });
+
     test("選択を解くと操作の知らせを消すこと", () => {
       act(() => result.current.clearSelection());
       const { operation } = result.current;
