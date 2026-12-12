@@ -76,13 +76,6 @@ describe("useLightUpPlay", () => {
     expect(result.current.canUndo).toBe(false);
   });
 
-  test("Delete などで直接空白にできること", () => {
-    pressAll(result, [unlitWhiteCell]);
-    act(() => result.current.placeCell(unlitWhiteCell, null));
-
-    expect(result.current.cells[unlitWhiteCell]?.placement).toBeNull();
-  });
-
   test("電球を置くと照らされたマスを返すこと", () => {
     pressAll(result, [unlitWhiteCell]);
 
@@ -96,23 +89,39 @@ describe("useLightUpPlay", () => {
     expect(result.current.removedBulbCount).toBe(1);
   });
 
-  test("待ったで1つ前の盤面へ戻し、知らせを消すこと", () => {
-    pressAll(result, [unlitWhiteCell]);
-    act(() => result.current.undo());
+  describe("電球を1つ置いた後の場合", () => {
+    beforeEach(() => {
+      pressAll(result, [unlitWhiteCell]);
+    });
 
-    expect(result.current.cells[unlitWhiteCell]?.placement).toBeNull();
-    expect(result.current.undoCount).toBe(1);
-    expect(result.current.operation).toBeNull();
+    test("Delete などで直接空白にできること", () => {
+      act(() => result.current.placeCell(unlitWhiteCell, null));
+
+      expect(result.current.cells[unlitWhiteCell]?.placement).toBeNull();
+    });
+
+    test("待ったで1つ前の盤面へ戻し、知らせを消すこと", () => {
+      act(() => result.current.undo());
+
+      expect(result.current.cells[unlitWhiteCell]?.placement).toBeNull();
+      expect(result.current.undoCount).toBe(1);
+      expect(result.current.operation).toBeNull();
+    });
   });
 
-  test("盤面を戻すと何も置いていない盤面にすること", () => {
-    pressAll(result, [unlitWhiteCell, 0]);
-    act(() => result.current.restart());
+  describe("電球を2つ置いた後の場合", () => {
+    beforeEach(() => {
+      pressAll(result, [unlitWhiteCell, 0]);
+    });
 
-    expect(
-      result.current.cells.every(({ placement }) => placement === null),
-    ).toBe(true);
-    expect(result.current.canRestart).toBe(false);
+    test("盤面を戻すと何も置いていない盤面にすること", () => {
+      act(() => result.current.restart());
+
+      expect(
+        result.current.cells.every(({ placement }) => placement === null),
+      ).toBe(true);
+      expect(result.current.canRestart).toBe(false);
+    });
   });
 
   describe("答えのとおりに電球を置いた場合", () => {

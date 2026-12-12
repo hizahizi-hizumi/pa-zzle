@@ -86,13 +86,13 @@ describe("cycleLightUpSessionCell", () => {
     });
   });
 
-  describe("答えの電球に印が残っている場合", () => {
-    const marked = pressCells(session, [3, 3, 2, 2, ...solvingCells], 5_100);
+  describe("答えの電球のほかに印が残っている場合", () => {
+    const presses = [3, 3, 2, 2, ...solvingCells];
 
     test("印は判定に効かずクリアすること", () => {
-      const result = marked.status;
+      const result = pressCells(session, presses, 5_100);
 
-      expect(result).toBe("cleared");
+      expect(result.status).toBe("cleared");
     });
   });
 
