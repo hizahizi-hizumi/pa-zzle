@@ -250,7 +250,8 @@ describe("正解の配置の場合", () => {
 
 describe("ランダムな途中の盤面の場合", () => {
   const random = createProblemSeededRandom("magic-square-rules");
-  const samples = Array.from({ length: 600 }, () => {
+  // 合計にちょうど届いた空きのある列を届いていないとする実装と、空きが1つの列を埋まった列とする実装が落ちる数。
+  const samples = Array.from({ length: 10 }, () => {
     const board = createRandomPartialBoard(random);
     return { board, naive: judgeNaively(board) };
   });

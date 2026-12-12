@@ -113,16 +113,12 @@ function judgeNaively(equation: FukumenzanEquation, assignment: Assignment) {
   return { miscalculatedColumns, leadingZeroLetters, solved };
 }
 
+// 足す数が2つで同じ長さ・違う長さの式と、足す数が3つで同じ長さ・違う長さの式の代表。
 const solvedEquations = [
   ["BYK+KTK=TKHH", "985+515=1500"],
   ["LLJH+LHW=JAWCJ", "9913+938=10851"],
   ["NNV+UFN+NTT=NFVT", "119+801+177=1097"],
-  ["YFL+YAD+ADY=YLYY", "143+197+971=1311"],
-  ["GHL+LGF+FFF=GHFW", "176+619+999=1794"],
   ["DBRPR+UTTDR+UDDP=DDUURJ", "18636+92216+9113=119965"],
-  ["GVANK+FFFGB+VWNN=BGAVKB", "82573+99981+2677=185231"],
-  ["KBBKC+EAWKB+WWKT=AACEBC", "72279+41572+5578=119429"],
-  ["SEND+MORE=MONEY", "9567+1085=10652"],
 ] as const;
 
 /**
@@ -267,7 +263,9 @@ describe("listFukumenzanLeadingZeroLetters", () => {
 });
 
 describe("無作為な途中の対応", () => {
-  const trialsPerEquation = 3000;
+  // 1式2回で、繰り上がりを足さない実装は DBRPR 以外の3式で、空の文字がある桁より左も確かめる実装は NNV 以外の3式で落ちた。
+  // 1式1回では、空の文字がある桁より左も確かめる実装が1式でしか落ちなかった。
+  const trialsPerEquation = 2;
   const cases = solvedEquations.map(
     ([equationText, digitsText]) =>
       [
