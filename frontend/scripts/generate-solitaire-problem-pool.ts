@@ -115,11 +115,13 @@ function analyzeCandidate(
     safeTier: natural.safeTier,
     graphNodes: natural.graphNodeCount,
   };
-  const seconds = (solutionAt: number, trapsAt: number) => ({
-    natural: roundSeconds(naturalAt - startedAt),
-    solution: roundSeconds(solutionAt - naturalAt),
-    traps: roundSeconds(trapsAt - solutionAt),
-  });
+  function seconds(solutionAt: number, trapsAt: number) {
+    return {
+      natural: roundSeconds(naturalAt - startedAt),
+      solution: roundSeconds(solutionAt - naturalAt),
+      traps: roundSeconds(trapsAt - solutionAt),
+    };
+  }
   if (!needsSolitaireTrapAnalysis(natural)) {
     return {
       ...base,
@@ -351,7 +353,9 @@ function describeDistribution(values: readonly number[]): string {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  const format = (value: number) => String(Number(value.toFixed(2)));
+  function format(value: number): string {
+    return String(Number(value.toFixed(2)));
+  }
   return `min=${format(sorted[0]!)} p10=${format(quantile(sorted, 0.1))} median=${format(quantile(sorted, 0.5))} p90=${format(quantile(sorted, 0.9))} p99=${format(quantile(sorted, 0.99))} max=${format(sorted.at(-1)!)}`;
 }
 
@@ -498,22 +502,36 @@ function describeWork(
       `  L${id}: ${items.length}問 順位相関(G, 手数)=${correlation === null ? "-" : correlation.toFixed(3)} 手数 ${describeDistribution(items.map(({ work }) => work.moves))}`,
       `    G が G_f（鎖からの下限を含む区切り方の下端）と同じ問題: ${formatShare(sameAsFine, items.length)}`,
     );
-    const counts = [
-      ["G", ({ depth }: SolitaireTrapWork) => depth],
-      [
-        "強制手で置いた札を除いた G",
-        (work: SolitaireTrapWork) => work.depth - work.forcedPlacements,
-      ],
-      [
-        "安全な組札送りで置いた札を除いた G",
-        (work: SolitaireTrapWork) => work.depth - work.safePlacements,
-      ],
-      [
-        "強制手と安全な組札送りで置いた札を除いた G",
-        (work: SolitaireTrapWork) => work.chosenPlacements,
-      ],
-    ] as const;
-    for (const [label, count] of counts) {
+    const counts: readonly {
+      label: string;
+      count(work: SolitaireTrapWork): number;
+    }[] = [
+      {
+        label: "G",
+        count({ depth }) {
+          return depth;
+        },
+      },
+      {
+        label: "強制手で置いた札を除いた G",
+        count(work) {
+          return work.depth - work.forcedPlacements;
+        },
+      },
+      {
+        label: "安全な組札送りで置いた札を除いた G",
+        count(work) {
+          return work.depth - work.safePlacements;
+        },
+      },
+      {
+        label: "強制手と安全な組札送りで置いた札を除いた G",
+        count(work) {
+          return work.chosenPlacements;
+        },
+      },
+    ];
+    for (const { label, count } of counts) {
       const values = items.map(({ work }) => count(work));
       const sameBand = values.filter(
         (value) =>
@@ -538,16 +556,28 @@ function describeWork(
       .map(({ work }) => work.moves)
       .sort((a, b) => a - b);
     const cuts = [quantile(sortedMoves, 1 / 3), quantile(sortedMoves, 2 / 3)];
-    const layers = [
+    const layers: readonly {
+      label: string;
+      test(moves: number): boolean;
+    }[] = [
       {
         label: `手数 ≤ ${cuts[0]}`,
-        test: (moves: number) => moves <= cuts[0]!,
+        test(moves) {
+          return moves <= cuts[0]!;
+        },
       },
       {
         label: `${cuts[0]} < 手数 ≤ ${cuts[1]}`,
-        test: (moves: number) => moves > cuts[0]! && moves <= cuts[1]!,
+        test(moves) {
+          return moves > cuts[0]! && moves <= cuts[1]!;
+        },
       },
-      { label: `手数 > ${cuts[1]}`, test: (moves: number) => moves > cuts[1]! },
+      {
+        label: `手数 > ${cuts[1]}`,
+        test(moves) {
+          return moves > cuts[1]!;
+        },
+      },
     ];
     lines.push(
       `  段 T ${tier} の手数の層ごとの L${lower} / L${upper}: ${layers
@@ -753,11 +783,11 @@ async function runGenerate(): Promise<void> {
   );
   let next = end;
   let added = 0;
-  const isFilledBelow = (limit: number) => {
+  function isFilledBelow(limit: number): boolean {
     const counts = countLevelsBelow(records, limit);
     return levelIds.every((id) => counts[id] >= perLevel);
-  };
-  const takeBatch = (): number[] => {
+  }
+  function takeBatch(): number[] {
     if (gaps.length > 0) {
       return gaps.splice(0, batchSize);
     }
@@ -767,8 +797,8 @@ async function runGenerate(): Promise<void> {
     const batch = Array.from({ length: batchSize }, (_, index) => next + index);
     next += batchSize;
     return batch;
-  };
-  const onRecord = (line: string) => {
+  }
+  function onRecord(line: string): void {
     const record = JSON.parse(line) as CandidateRecord;
     appendFileSync(cachePath, `${line}\n`);
     records.set(record.candidate, record);
@@ -779,7 +809,7 @@ async function runGenerate(): Promise<void> {
         `${records.size} 候補（今回 ${added}、${((performance.now() - startedAt) / 1000).toFixed(0)}s）: ${levelIds.map((id) => `L${id} ${counts[id]}`).join(" ")}`,
       );
     }
-  };
+  }
   await Promise.all(
     Array.from({ length: jobs }, async () => {
       while ((performance.now() - startedAt) / 1000 < stopAfter) {

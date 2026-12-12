@@ -350,7 +350,7 @@ const goalCarryOrder: readonly SolitaireCard[] = Array.from(
  * 列の札は、運ぶ順に、7つの列のいちばん手前の段・手前から2枚目の段…の順に、段ごとに左の列から置く。
  * どの列も手前の札ほど先に運ぶので、列の札は列を動かす手を打たずに、いちばん手前から組札へ運べる。
  */
-const goalCardSources: readonly ("stock" | number)[] = (() => {
+function listGoalCardSources(): readonly ("stock" | number)[] {
   const stockCount = SOLITAIRE_STOCK_CARD_COUNT;
   const columnSlots = Array.from(
     { length: SOLITAIRE_COLUMN_COUNT },
@@ -366,7 +366,9 @@ const goalCardSources: readonly ("stock" | number)[] = (() => {
       Math.floor((index * stockCount) / goalCarryOrder.length);
     return isStockCard ? "stock" : (columnSlots.shift() ?? "stock");
   });
-})();
+}
+
+const goalCardSources = listGoalCardSources();
 
 /** 配ったときの列（奥から手前の順）と山札（めくる順）。列の札は手前から奥へ置いたので、運ぶ順の逆に並べる。 */
 function dealGoalCards(): {

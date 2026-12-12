@@ -194,7 +194,7 @@ function measureTrapDepths(
   const { nodes, root } = graph;
   const order = orderNaturalGraph(graph);
   const lowest = findLowestEnds(graph, order);
-  const labelOf = (child: NaturalChild): boolean | null => {
+  function labelOf(child: NaturalChild): boolean | null {
     if (child.kind === "win") {
       return true;
     }
@@ -202,15 +202,17 @@ function measureTrapDepths(
       return readLabel(labels.nodes, child.key);
     }
     return readLabel(labels.stuck, child.key);
-  };
-  const lowOf = (child: NaturalChild): number =>
-    child.kind === "win"
+  }
+  function lowOf(child: NaturalChild): number {
+    return child.kind === "win"
       ? COMPLETE_FOUNDATION_COUNT
       : child.kind === "node"
         ? lowest.get(child.key)!
         : countFoundationCards(child.state.foundations);
-  const foundationsOf = (key: string): number =>
-    countFoundationCards(nodes.get(key)!.state.foundations);
+  }
+  function foundationsOf(key: string): number {
+    return countFoundationCards(nodes.get(key)!.state.foundations);
+  }
 
   // 規則の1手で区切った G（致命の手すべて）。
   const fineSure: number[] = [];
@@ -273,8 +275,9 @@ function measureTrapDepths(
   // 本当の選ぶ所と、各節点の行き先。
   const destination = new Map<string, NaturalChild>();
   const realChoices = new Set<string>();
-  const destinationOf = (child: NaturalChild): NaturalChild =>
-    child.kind === "node" ? destination.get(child.key)! : child;
+  function destinationOf(child: NaturalChild): NaturalChild {
+    return child.kind === "node" ? destination.get(child.key)! : child;
+  }
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const key = order[index]!;
     const targets = new Map<string, NaturalChild>();
@@ -431,7 +434,7 @@ export function measureTrapWork(
   const { nodes } = graph;
   const order = orderNaturalGraph(graph);
   const paths = new Map<string, TrapPath>();
-  const pathOf = (child: NaturalChild): TrapPath => {
+  function pathOf(child: NaturalChild): TrapPath {
     if (child.kind === "node") {
       return paths.get(child.key)!;
     }
@@ -445,7 +448,7 @@ export function measureTrapWork(
       safePlacements: 0,
       chosenPlacements: 0,
     };
-  };
+  }
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const key = order[index]!;
     const node = nodes.get(key)!;

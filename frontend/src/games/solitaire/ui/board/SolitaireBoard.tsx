@@ -145,8 +145,9 @@ export function SolitaireBoard({
 }: SolitaireBoardProps) {
   const { ref: boardRef, size } = useBoardSize(fixedSize === undefined);
   const pileRefs = useRef(new Map<string, HTMLButtonElement>());
-  const isEdgeless = (pile: SolitairePile) =>
-    edgelessPile !== null && isSameSolitairePile(edgelessPile, pile);
+  function isEdgeless(pile: SolitairePile): boolean {
+    return edgelessPile !== null && isSameSolitairePile(edgelessPile, pile);
+  }
   const cardElements = useRef(new Map<SolitaireCardMotionKey, HTMLElement>());
   const selectionFrameRef = useRef<HTMLSpanElement>(null);
   const { getTapHandlers } = useTouchTap();

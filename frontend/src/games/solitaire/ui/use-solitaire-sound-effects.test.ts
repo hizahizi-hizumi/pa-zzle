@@ -33,8 +33,9 @@ function moved(
   return { id, type: "moved", move, stateBefore, isClearingMove: false };
 }
 
-const column = (columnIndex: number) =>
-  ({ pile: "column", columnIndex }) as const;
+function column(columnIndex: number) {
+  return { pile: "column", columnIndex } as const;
+}
 
 type SoundProps = {
   operation: SolitaireOperation | null;

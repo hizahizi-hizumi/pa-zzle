@@ -133,13 +133,13 @@ export class ReadingSolver {
     let tab = tab0 as number[][];
     let foundations = foundations0 as number[];
     let copied = false;
-    const copy = () => {
+    function copy(): void {
       if (!copied) {
         tab = [...tab0] as number[][];
         foundations = [...foundations0];
         copied = true;
       }
-    };
+    }
     let pool = pool0;
     const log: ReadingMove[] = [];
     const { eager } = this.options;
@@ -686,12 +686,13 @@ export class ReadingSolver {
     const stack: Frame[] = [];
 
     /** 局面を開く。勝ちなら `true`、行き止まり・調べ済みなら `false`、子を調べるなら `null`。 */
-    const open = (
+    function open(
+      solver: ReadingSolver,
       tab0: ReadingTab,
       foundations0: ReadingFoundations,
       pool0: CardSet,
-    ): { result: boolean | null; frame: Frame | null; log: ReadingMove[] } => {
-      const auto = this.auto(tab0, foundations0, pool0);
+    ): { result: boolean | null; frame: Frame | null; log: ReadingMove[] } {
+      const auto = solver.auto(tab0, foundations0, pool0);
       if (isComplete(auto.foundations)) {
         return { result: true, frame: null, log: auto.log };
       }
@@ -704,23 +705,28 @@ export class ReadingSolver {
       if (nodes > limit) {
         throw new ReadingLimit();
       }
-      if (this.isDead(auto.tab, auto.foundations)) {
+      if (solver.isDead(auto.tab, auto.foundations)) {
         return { result: false, frame: null, log: auto.log };
       }
       return {
         result: null,
         frame: {
           log: auto.log,
-          moves: this.listMoves(auto.tab, auto.foundations, auto.pool),
+          moves: solver.listMoves(auto.tab, auto.foundations, auto.pool),
           next: 0,
         },
         log: auto.log,
       };
-    };
+    }
 
     const foundations = [0, 0, 0, 0];
     try {
-      const root = open(tab, foundations, getReadingPool(tab, foundations));
+      const root = open(
+        this,
+        tab,
+        foundations,
+        getReadingPool(tab, foundations),
+      );
       if (root.result === true) {
         return { status: "win", nodes, path: root.log };
       }
@@ -737,6 +743,7 @@ export class ReadingSolver {
         }
         frame.next += 1;
         const child = open(
+          this,
           successor.tab,
           successor.foundations,
           successor.pool,
@@ -821,27 +828,28 @@ export class ReadingOracle {
     let nodes = 0;
     type Frame = { key: string; moves: ReadingSuccessor[]; next: number };
     const stack: Frame[] = [];
+    const { aliveKeys, deadKeys, limit } = this;
 
     /** 局面を開く。勝ちに着いたら `true`（勝ちへ続く道の上の局面の鍵も返す）、行き止まりは `false`、子を調べるなら `null`。 */
-    const open = (
+    function open(
       tab: ReadingTab,
       foundations: ReadingFoundations,
       pool: CardSet,
-    ): { result: boolean | null; key: string | null; frame: Frame | null } => {
+    ): { result: boolean | null; key: string | null; frame: Frame | null } {
       const auto = solver.auto(tab, foundations, pool);
       if (isComplete(auto.foundations)) {
         return { result: true, key: null, frame: null };
       }
       const key = createColumnsKey(auto.tab, auto.foundations);
-      if (this.aliveKeys.has(key)) {
+      if (aliveKeys.has(key)) {
         return { result: true, key, frame: null };
       }
-      if (this.deadKeys.has(key) || local.has(key)) {
+      if (deadKeys.has(key) || local.has(key)) {
         return { result: false, key: null, frame: null };
       }
       local.add(key);
       nodes += 1;
-      if (nodes > this.limit) {
+      if (nodes > limit) {
         throw new ReadingLimit();
       }
       if (solver.isDead(auto.tab, auto.foundations)) {
@@ -856,7 +864,7 @@ export class ReadingOracle {
           next: 0,
         },
       };
-    };
+    }
 
     let won = false;
     const path: string[] = [];

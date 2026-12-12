@@ -479,22 +479,30 @@ describe("applySolitaireMove", () => {
  * 組札へは1枚だけ、そのマークの次の数の札を置ける。
  */
 function listMovesByBruteForce(state: SolitaireState): string[] {
-  const rank = (card: SolitaireCard) => (card % 13) + 1;
-  const suitIndex = (card: SolitaireCard) => Math.floor(card / 13);
-  const isRed = (card: SolitaireCard) =>
-    suitIndex(card) === 1 || suitIndex(card) === 2;
-  const sitsOn = (card: SolitaireCard, base: SolitaireCard) =>
-    rank(card) === rank(base) - 1 && isRed(card) !== isRed(base);
-  const foundationRank = (card: SolitaireCard) =>
-    state.foundations[solitaireSuits[suitIndex(card)]!];
-  const fitsColumn = (
+  function rank(card: SolitaireCard): number {
+    return (card % 13) + 1;
+  }
+  function suitIndex(card: SolitaireCard): number {
+    return Math.floor(card / 13);
+  }
+  function isRed(card: SolitaireCard): boolean {
+    return suitIndex(card) === 1 || suitIndex(card) === 2;
+  }
+  function sitsOn(card: SolitaireCard, base: SolitaireCard): boolean {
+    return rank(card) === rank(base) - 1 && isRed(card) !== isRed(base);
+  }
+  function foundationRank(card: SolitaireCard): number {
+    return state.foundations[solitaireSuits[suitIndex(card)]!];
+  }
+  function fitsColumn(
     card: SolitaireCard,
     destination: readonly SolitaireCard[],
     hasCardBelow: boolean,
-  ) =>
-    destination.length === 0
+  ): boolean {
+    return destination.length === 0
       ? rank(card) === 13 && hasCardBelow
       : sitsOn(card, destination.at(-1)!);
+  }
 
   const moves: string[] = [];
   state.columns.forEach((source, sourceIndex) => {
