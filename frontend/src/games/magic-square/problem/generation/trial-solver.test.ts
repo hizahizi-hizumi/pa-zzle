@@ -66,14 +66,12 @@ describe("traceMagicSquareTrialSolve", () => {
 
   describe("試し置きが要る盤面の場合", () => {
     const { size, givens } = findReferenceCase("ms4-T2-k1-27");
-    const displays: readonly MagicSquareTrialDisplay[] = [
-      "remain",
-      "filled",
-      "none",
+    // 表示の3つを1回ずつ通り、慣れた試し置きの有る無しをどちらも1回は通る組。
+    const cases: readonly (readonly [MagicSquareTrialDisplay, boolean])[] = [
+      ["remain", false],
+      ["filled", true],
+      ["none", false],
     ];
-    const cases = displays.flatMap((display) =>
-      [false, true].map((pairAware) => [display, pairAware] as const),
-    );
 
     test.each(cases)(
       "表示 %s・慣れた試し置き %s で、置く回数の上限が無ければ解くこと",

@@ -51,7 +51,7 @@ describe("readMagicSquare", () => {
     );
 
     test.each(readCases)(
-      "%s の所ごとの段・巡・決まったマス・使った読みが調査コードと同じこと",
+      "%s の所ごとの段・巡・決まったマス・使った読みが調査コードと同じで、読み切った盤面が答えの魔方陣で、単位の読みを打ち切らないこと",
       (_, entry, result) => {
         const steps = result.steps.map(
           (step): ReferenceStep => [
@@ -65,20 +65,11 @@ describe("readMagicSquare", () => {
             step.chain,
           ],
         );
+        const { status, grid, cappedReads } = result;
 
-        expect({ status: result.status, steps }).toEqual({
+        expect({ status, steps, grid, cappedReads }).toEqual({
           status: entry.read.status,
           steps: entry.read.steps as unknown as ReferenceStep[],
-        });
-      },
-    );
-
-    test.each(readCases)(
-      "%s を読み切った盤面が答えの魔方陣で、単位の読みを打ち切らないこと",
-      (_, entry, result) => {
-        const { grid, cappedReads } = result;
-
-        expect({ grid, cappedReads }).toEqual({
           grid: entry.solution,
           cappedReads: 0,
         });

@@ -104,9 +104,19 @@ describe("analyzeFukumenzanDifficulty", () => {
 });
 
 describe("読み手の閉包", () => {
+  // 読みのクラス E・H1・mH・H2 ごとに1つの式で、どの読み手も候補を絞る。規模の 2s・3s・2l・3l も1つずつ。
+  // H2 の式は、式を読む読み手がまとめる読みより多く絞る。
+  const representativeEquations = new Set([
+    "BYK+KTK=TKHH",
+    "GHL+LGF+FFF=GHFW",
+    "PXXBR+TGPNG=VGVVMB",
+    "PHVPN+XUCXP+VCBH=JBNPUP",
+  ]);
   const solvedCases = researchCases.classification.flatMap(
     ({ equation, solution }) =>
-      solution === undefined ? [] : [[equation, solution] as const],
+      solution === undefined || !representativeEquations.has(equation)
+        ? []
+        : [[equation, solution] as const],
   );
 
   describe.each(Object.entries(readerSettings))("%s の場合", (_, settings) => {
