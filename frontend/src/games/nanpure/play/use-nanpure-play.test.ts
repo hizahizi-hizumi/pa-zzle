@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import {
+  _private,
   type NanpureOperation,
   useNanpurePlay,
 } from "@/games/nanpure/play/use-nanpure-play";
@@ -23,6 +24,8 @@ afterEach(() => {
 });
 
 type HookResult = ReturnType<typeof useNanpurePlay>;
+
+const { createPlayState } = _private;
 
 describe("useNanpurePlay", () => {
   const difficultyCases = [
@@ -116,13 +119,12 @@ describe("useNanpurePlay", () => {
       } = {},
     ): { current: HookResult } {
       savePlayState("nanpure", problemId, {
+        ...createPlayState(pooled, session.startedAt),
         session,
-        problemIdentity: pooled.identity,
         selectedCellIndex,
         notesMode,
-        progress: "playing",
         operation,
-      });
+      } satisfies ReturnType<typeof createPlayState>);
       return renderHook(() => useNanpurePlay("2", pooled, undefined, problemId))
         .result;
     }

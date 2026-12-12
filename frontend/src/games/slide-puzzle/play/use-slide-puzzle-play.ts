@@ -303,3 +303,5 @@ export function useSlidePuzzlePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

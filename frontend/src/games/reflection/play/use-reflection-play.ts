@@ -327,3 +327,5 @@ export function useReflectionPlay(
     startNewProblem,
   };
 }
+
+export const _private = { createPlayState };

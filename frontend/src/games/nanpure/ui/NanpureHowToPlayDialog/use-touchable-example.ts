@@ -4,12 +4,12 @@ import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePa
 import type { NanpureOperation } from "@/games/nanpure/play/use-nanpure-play";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import {
-  createNanpureExampleSession,
   isSameNanpureExampleBoard,
   type NanpureExampleInputAvailability,
   type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import {
+  createInitialNanpureExampleGroupState,
   getNanpureExampleGroupAvailability,
   type NanpureExampleGroupState,
   type NanpureExamplePress,
@@ -33,16 +33,6 @@ type NanpureTouchableExample = {
   erase: () => void;
   toggleNotesMode: () => void;
 };
-
-function createInitialState(
-  boards: readonly NanpureHowToPlayBoard[],
-): NanpureExampleGroupState {
-  return {
-    sessions: boards.map(createNanpureExampleSession),
-    selection: null,
-    notesMode: false,
-  };
-}
 
 function differsFromInitial(
   state: NanpureExampleGroupState,
@@ -71,7 +61,9 @@ export function useTouchableExample(
   boards: readonly NanpureHowToPlayBoard[],
   hints: readonly NanpureExamplePress[],
 ): NanpureTouchableExample {
-  const [initial] = useState(() => createInitialState(boards));
+  const [initial] = useState(() =>
+    createInitialNanpureExampleGroupState(boards),
+  );
   const [state, setState] = useState(initial);
   const [hintProgress, setHintProgress] = useState<NanpureExampleHintProgress>(
     () => createNanpureExampleHintProgress(initial),

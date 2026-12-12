@@ -9,7 +9,6 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import type { WaterSortResult } from "@/games/water-sort/play/use-water-sort-play";
 import { CLEAR_FINALE_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
-import { waterSortPlayRecordDisplay } from "@/games/water-sort/ui/play-record-display";
 import { WaterSortPlay } from "@/games/water-sort/ui/WaterSortPlay";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
@@ -363,7 +362,7 @@ describe("WaterSortPlay", () => {
       );
     });
 
-    test("遊び方で遊び方を開く操作を通知すること", () => {
+    test("メニューの遊び方で、遊び方を開く操作を通知すること", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
 
       expect(onOpenHowToPlay).toHaveBeenCalledOnce();

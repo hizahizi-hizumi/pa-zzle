@@ -4,6 +4,7 @@ import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
 import {
+  _private,
   type TakuzuOperation,
   useTakuzuPlay,
 } from "@/games/takuzu/play/use-takuzu-play";
@@ -22,6 +23,8 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 }));
 
 type HookResult = { current: ReturnType<typeof useTakuzuPlay> };
+
+const { createPlayState } = _private;
 
 const difficulty = "3";
 const initialSeed = "use-takuzu-play-a";
@@ -59,12 +62,10 @@ function renderRestoredPlay(
 ): HookResult {
   const problemId = createProblemId(pooled.identity);
   savePlayState("takuzu", problemId, {
-    problemIdentity: pooled.identity,
-    workload: pooled.workload,
+    ...createPlayState(pooled, session.startedAt),
     session,
-    progress: "playing",
     operation,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useTakuzuPlay(difficulty, pooled, undefined, problemId),
   ).result;

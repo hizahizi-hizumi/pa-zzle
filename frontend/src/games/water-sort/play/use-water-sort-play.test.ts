@@ -3,6 +3,7 @@ import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 import {
+  _private,
   useWaterSortPlay,
   type WaterSortOperation,
 } from "@/games/water-sort/play/use-water-sort-play";
@@ -59,6 +60,9 @@ const firstMovedSession = applyWaterSortSessionMove(
 );
 
 type HookResult = { current: ReturnType<typeof useWaterSortPlay> };
+
+const { createPlayState } = _private;
+
 function renderRestoredPlay(
   session: WaterSortSession,
   {
@@ -70,13 +74,11 @@ function renderRestoredPlay(
   } = {},
 ): HookResult {
   savePlayState("water-sort", problemId, {
+    ...createPlayState(initialProblem, session.startedAt),
     session,
     sourceBottleIndex,
-    problemIdentity: initialProblem.identity,
-    optimalMoveCount: initialProblem.optimalMoveCount,
-    progress: "playing",
     operation,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useWaterSortPlay("1", initialProblem, undefined, problemId),
   ).result;
@@ -291,6 +293,19 @@ describe("useWaterSortPlay", () => {
         optimalMoveCount: 3,
         moveDelta: 0,
         colorCount: 2,
+      });
+    });
+
+    describe("盤面を完成させて完成演出へ進んだ場合", () => {
+      beforeEach(() => {
+        act(() => result.current.selectBottle(lastMove.destinationBottleIndex));
+      });
+
+      test("完成演出を終えると、操作の知らせを消すこと", () => {
+        act(() => result.current.completeClearAnimation());
+        const { operation } = result.current;
+
+        expect(operation).toBeNull();
       });
     });
   });

@@ -16,8 +16,10 @@ function openPlayMenu(): void {
 function renderFrame(
   progress: GameProgress,
   result: string | null,
-  entryAnimation?: boolean,
-  onOpenHowToPlay: () => void = vi.fn(),
+  {
+    entryAnimation,
+    onOpenHowToPlay = vi.fn(),
+  }: { entryAnimation?: boolean; onOpenHowToPlay?: () => void } = {},
 ): void {
   const props: ComponentProps<typeof GamePlayFrame<string>> = {
     progress,
@@ -94,7 +96,7 @@ describe("GamePlayFrame", () => {
 
   describe("入場演出を無効にした場合", () => {
     beforeEach(() => {
-      renderFrame("playing", null, false);
+      renderFrame("playing", null, { entryAnimation: false });
     });
 
     test("盤面をフェードさせずに表示すること", () => {
@@ -127,11 +129,11 @@ describe("GamePlayFrame", () => {
 
     beforeEach(() => {
       onOpenHowToPlay = vi.fn();
-      renderFrame("playing", null, undefined, onOpenHowToPlay);
+      renderFrame("playing", null, { onOpenHowToPlay });
       openPlayMenu();
     });
 
-    test("遊び方で遊び方を開く操作を通知すること", () => {
+    test("メニューの遊び方で、遊び方を開く操作を通知すること", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
 
       expect(onOpenHowToPlay).toHaveBeenCalledOnce();

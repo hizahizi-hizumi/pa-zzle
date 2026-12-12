@@ -27,7 +27,7 @@ afterEach(() => {
 
 type HookResult = ReturnType<typeof useParkingJamPlay>;
 
-const { getSpeedReference } = _private;
+const { createPlayState, getSpeedReference } = _private;
 
 const pooledDifficulty: ParkingJamDifficulty = "3";
 const pooled = selectParkingJamProblemForDifficulty(
@@ -118,13 +118,10 @@ describe("useParkingJamPlay", () => {
       current: HookResult;
     } {
       savePlayState("parking-jam", problemId, {
+        ...createPlayState(pooled, session.startedAt),
         session,
-        problemIdentity: pooled.identity,
-        speedReference: getSpeedReference(pooled.problem.board),
-        selectedVehicleId: null,
         operation,
-        progress: "playing",
-      });
+      } satisfies ReturnType<typeof createPlayState>);
       return renderHook(() =>
         useParkingJamPlay(pooledDifficulty, pooled, undefined, problemId),
       ).result;
@@ -246,7 +243,7 @@ describe("useParkingJamPlay", () => {
   describe("1手で出庫できる問題を渡して始めた場合", () => {
     // 横向きの車 a が1台だけあり、右の出口へ1手で出庫できる。
     const oneMoveProblem: ParkingJamIdentifiedProblem = {
-      identity: pooled.identity,
+      identity: { ...pooled.identity, seed: "use-parking-jam-play-one-move" },
       problem: {
         ...pooled.problem,
         board: {

@@ -5,7 +5,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { GameHomeScreenProps } from "@/app/game-home/GameHomeScreen";
+import type {
+  GameHomeScreenInitialStateProps,
+  GameHomeScreenProps,
+} from "@/app/game-home/GameHomeScreen";
 import {
   type GameCatalogEntry,
   toZukanGameSource,
@@ -39,7 +42,7 @@ import type { DifficultyLevel } from "@/games/difficulty";
 import { useNavigate } from "@/router";
 
 export type GameHome = {
-  screenProps: GameHomeScreenProps;
+  screenProps: Omit<GameHomeScreenProps, keyof GameHomeScreenInitialStateProps>;
 };
 
 export function useGameHome(game: GameCatalogEntry): GameHome {

@@ -8,7 +8,7 @@ describe("MinesweeperCell", () => {
   const onFlagPress = vi.fn<(cellIndex: number) => void>();
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onPress.mockReset();
     onFlagPress.mockReset();
     render(

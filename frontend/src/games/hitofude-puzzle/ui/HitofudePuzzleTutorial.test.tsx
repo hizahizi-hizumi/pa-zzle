@@ -215,15 +215,19 @@ describe("HitofudePuzzleTutorial", () => {
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let playStart: TutorialPlayStart;
 
-  function renderTutorial(initialProgress?: Progress) {
-    return render(
+  function createTutorial(open: boolean, initialProgress?: Progress) {
+    return (
       <HitofudePuzzleTutorial
-        open={true}
+        open={open}
         playStart={playStart}
         initialProgress={initialProgress}
         onClose={onClose}
-      />,
+      />
     );
+  }
+
+  function renderTutorial(initialProgress?: Progress) {
+    return render(createTutorial(true, initialProgress));
   }
 
   beforeEach(() => {
@@ -371,25 +375,11 @@ describe("HitofudePuzzleTutorial", () => {
         fireEvent.click(
           within(getScreen()).getByRole("button", { name: "閉じる" }),
         );
-        view.rerender(
-          <HitofudePuzzleTutorial
-            open={false}
-            playStart={playStart}
-            initialProgress={holeStepProgress}
-            onClose={onClose}
-          />,
-        );
+        view.rerender(createTutorial(false, holeStepProgress));
       });
 
       test("開き直すと、入口から始めること", () => {
-        view.rerender(
-          <HitofudePuzzleTutorial
-            open={true}
-            playStart={playStart}
-            initialProgress={holeStepProgress}
-            onClose={onClose}
-          />,
-        );
+        view.rerender(createTutorial(true, holeStepProgress));
 
         const purpose = queryShownText(intro.purpose);
         const startButton = queryStartButton();

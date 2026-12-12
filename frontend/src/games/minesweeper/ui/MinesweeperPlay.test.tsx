@@ -8,7 +8,6 @@ import type { ComponentProps, ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import { MinesweeperPlay } from "@/games/minesweeper/ui/MinesweeperPlay";
-import { minesweeperPlayRecordDisplay } from "@/games/minesweeper/ui/play-record-display";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
@@ -125,7 +124,7 @@ describe("MinesweeperPlay", () => {
         openPlayMenu();
       });
 
-      test("遊び方で遊び方を開く操作を通知すること", () => {
+      test("メニューの遊び方で、遊び方を開く操作を通知すること", () => {
         fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
 
         expect(onOpenHowToPlay).toHaveBeenCalledOnce();

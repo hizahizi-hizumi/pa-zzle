@@ -4,6 +4,7 @@ import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
 import {
+  _private,
   type ReflectionOperation,
   useReflectionPlay,
 } from "@/games/reflection/play/use-reflection-play";
@@ -27,6 +28,8 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 }));
 
 type HookResult = { current: ReturnType<typeof useReflectionPlay> };
+
+const { createPlayState } = _private;
 
 const difficulty = "3";
 const seed = "use-reflection-play-a";
@@ -69,13 +72,10 @@ function renderRestoredPlay(
   operation: ReflectionOperation | null = null,
 ): HookResult {
   savePlayState("reflection", problemId, {
+    ...createPlayState(pooled, session.startedAt),
     session,
-    progress: "playing",
-    problemIdentity: pooled.identity,
-    poolReference: pooled.poolReference,
-    workload: pooled.workload,
     operation,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useReflectionPlay(difficulty, pooled, undefined, problemId),
   ).result;

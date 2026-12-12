@@ -1,5 +1,6 @@
 import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import {
+  createInitialNanpureExampleGroupState,
   type NanpureExampleGroupState,
   type NanpureExamplePress,
   pressNanpureExampleGroup,
@@ -197,11 +198,7 @@ describe("followNanpureExampleHint", () => {
 function listHintsShownWhileFollowing(
   example: NanpureHowToPlayExample,
 ): (NanpureExamplePress | null)[] {
-  const first: NanpureExampleGroupState = {
-    sessions: example.boards.map(createNanpureExampleSession),
-    selection: null,
-    notesMode: false,
-  };
+  const first = createInitialNanpureExampleGroupState(example.boards);
   let state = first;
   let progress = createNanpureExampleHintProgress(first);
   const shown = example.hints.map((press) => {

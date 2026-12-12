@@ -313,3 +313,5 @@ export function useWaterSortPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

@@ -19,7 +19,7 @@ import {
   type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import {
-  type NanpureExampleGroupState,
+  createInitialNanpureExampleGroupState,
   pressNanpureExampleGroup,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 import {
@@ -61,11 +61,7 @@ function followHints(example: NanpureHowToPlayExample): {
   session: NanpureSession;
   notesMode: boolean;
 } {
-  const first: NanpureExampleGroupState = {
-    sessions: example.boards.map(createNanpureExampleSession),
-    selection: null,
-    notesMode: false,
-  };
+  const first = createInitialNanpureExampleGroupState(example.boards);
   const { sessions, notesMode } = example.hints.reduce(
     (state, press) => pressNanpureExampleGroup(state, press)?.state ?? state,
     first,

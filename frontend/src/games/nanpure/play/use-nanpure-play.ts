@@ -346,3 +346,5 @@ export function useNanpurePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

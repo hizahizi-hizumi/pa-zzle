@@ -506,6 +506,7 @@ export function useIceFloorMazePlay(
 }
 
 export const _private = {
+  createPlayState,
   deadlockNoticeSlideCount,
   returnInPlay,
   replayInPlay,

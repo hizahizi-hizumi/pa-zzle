@@ -309,4 +309,4 @@ export function useParkingJamPlay(
   };
 }
 
-export const _private = { getSpeedReference };
+export const _private = { createPlayState, getSpeedReference };

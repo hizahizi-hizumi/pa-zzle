@@ -16,7 +16,6 @@ import {
   slideIceFloorMazeSessionPiece,
   undoIceFloorMazeSession,
 } from "@/games/ice-floor-maze/session/session";
-import type { GameProgress } from "@/games/play";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
@@ -79,7 +78,12 @@ const mazeProblem: IceFloorMazePooledProblem = {
   },
   optimalMoveCount: 3,
 };
-const { deadlockNoticeSlideCount, returnInPlay, replayInPlay } = _private;
+const {
+  createPlayState,
+  deadlockNoticeSlideCount,
+  returnInPlay,
+  replayInPlay,
+} = _private;
 
 type HookResult = ReturnType<typeof useIceFloorMazePlay>;
 
@@ -112,21 +116,14 @@ function slideFromStart(
   );
 }
 
-function createPlayState(
+function createPlayStateWithSession(
   pooled: IceFloorMazePooledProblem,
   session: IceFloorMazeSession,
   extras: DeadlockAndInputOverrides = {},
-) {
-  const progress: GameProgress = "playing";
+): ReturnType<typeof createPlayState> {
   return {
+    ...createPlayState(pooled, session.startedAt),
     session,
-    problemIdentity: pooled.identity,
-    optimalMoveCount: pooled.optimalMoveCount,
-    progress,
-    deadlockedSlideCount: null,
-    trapNoticed: false,
-    lastSlide: null,
-    blockedInput: null,
     ...extras,
   };
 }
@@ -139,7 +136,7 @@ function renderRestoredPlay(
   savePlayState(
     "ice-floor-maze",
     problemId,
-    createPlayState(pooled, session, extras),
+    createPlayStateWithSession(pooled, session, extras),
   );
   return renderHook(() =>
     useIceFloorMazePlay("1", pooled, undefined, problemId),
@@ -345,9 +342,9 @@ describe("useIceFloorMazePlay", () => {
 
     test("次に滑ると、成立しなかった入力を消すこと", () => {
       act(() => result.current.slide("right"));
-      const { blockedInput, lastSlide } = result.current;
+      const { blockedInput: next, lastSlide } = result.current;
 
-      expect(blockedInput).toBeNull();
+      expect(next).toBeNull();
       expect(lastSlide).toMatchObject({ from: 22, to: 23 });
     });
   });
@@ -913,7 +910,7 @@ describe("useIceFloorMazePlay", () => {
 
 describe("returnInPlay", () => {
   describe("詰みの中で滑りを数えていた状態から、詰みの状態へ戻った場合", () => {
-    const current = createPlayState(
+    const current = createPlayStateWithSession(
       mazeProblem,
       slideFromStart(mazeProblem, ["right", "left"]),
       { deadlockedSlideCount: deadlockNoticeSlideCount - 1 },
@@ -934,7 +931,7 @@ describe("returnInPlay", () => {
   });
 
   describe("詰みを知らせている状態から、ゴールに止まれる状態へ戻った場合", () => {
-    const current = createPlayState(
+    const current = createPlayStateWithSession(
       mazeProblem,
       slideFromStart(mazeProblem, ["right"]),
       { deadlockedSlideCount: deadlockNoticeSlideCount, trapNoticed: true },
@@ -956,7 +953,7 @@ describe("returnInPlay", () => {
 });
 
 describe("replayInPlay", () => {
-  const current = createPlayState(
+  const current = createPlayStateWithSession(
     mazeProblem,
     slideFromStart(mazeProblem, ["right"]),
     {

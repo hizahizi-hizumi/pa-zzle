@@ -26,7 +26,6 @@ import {
   type WaterSortExampleBoard,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/example-board";
 import { useTouchableExample } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/use-touchable-example";
-import { cn } from "@/lib/utils";
 
 /**
  * 図の下に添える言葉。

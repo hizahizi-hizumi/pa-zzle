@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
 import {
+  _private,
   createHitofudePuzzleResult,
   type HitofudePuzzleBlockedMove,
   type HitofudePuzzlePathNotice,
@@ -29,6 +30,8 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 
 type HookResult = { current: ReturnType<typeof useHitofudePuzzlePlay> };
 
+const { createPlayState } = _private;
+
 const difficulty = "1";
 const initialSeed = "use-hitofude-puzzle-play-a";
 const otherSeed = "use-hitofude-puzzle-play-b";
@@ -56,13 +59,11 @@ function renderRestoredPlay(
   pathNotice: HitofudePuzzlePathNotice | null = null,
 ): HookResult {
   savePlayState("hitofude-puzzle", problemId, {
-    problemIdentity: initial.identity,
-    workload: initial.workload,
+    ...createPlayState(initial, session.startedAt),
     session,
-    progress: "playing",
     blockedMove,
     pathNotice,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useHitofudePuzzlePlay(difficulty, initial, undefined, problemId),
   ).result;

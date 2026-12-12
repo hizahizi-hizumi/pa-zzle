@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import {
+  _private,
   type SlidePuzzleOperation,
   useSlidePuzzlePlay,
 } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
@@ -52,17 +53,18 @@ const initialSession = createSlidePuzzleSession(
 );
 
 type HookResult = { current: ReturnType<typeof useSlidePuzzlePlay> };
+
+const { createPlayState } = _private;
+
 function renderRestoredPlay(
   session: SlidePuzzleSession,
   operation: SlidePuzzleOperation | null = null,
 ): HookResult {
   savePlayState("slide-puzzle", problemId, {
+    ...createPlayState(initialProblem, session.startedAt),
     session,
-    problemIdentity: initialProblem.identity,
-    optimalMoveCount: initialProblem.optimalMoveCount,
-    progress: "playing",
     operation,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useSlidePuzzlePlay("1", initialProblem, undefined, problemId),
   ).result;
@@ -172,6 +174,19 @@ describe("useSlidePuzzlePlay", () => {
       expect(board).toEqual(initialBoard);
       expect(problemIdentity).toEqual(initialProblem.identity);
       expect(optimalMoveCount).toBe(initialProblem.optimalMoveCount);
+    });
+
+    describe("完成する手で完成演出へ進んだ場合", () => {
+      beforeEach(() => {
+        act(() => result.current.slideTile(15));
+      });
+
+      test("完成演出を終えると、操作の知らせを消すこと", () => {
+        act(() => result.current.completeClearAnimation());
+        const { operation } = result.current;
+
+        expect(operation).toBeNull();
+      });
     });
   });
 
