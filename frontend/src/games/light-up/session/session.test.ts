@@ -128,25 +128,47 @@ describe("getLightUpSessionRemovedBulbCount", () => {
   const session = createLightUpSession(problem, 100);
 
   const cases = [
-    ["同じマスを続けて押して電球を通り過ぎて印にした", [3, 3], 0],
-    ["同じマスを続けて押して電球・印・空白と回した", [3, 3, 3], 0],
-    ["電球を置いて、ほかのマスを押してから戻って印にした", [3, 5, 3], 1],
-    ["戻って押している途中で、まだ電球を通り過ぎていない", [3, 5, 3, 3, 3], 0],
     [
-      "電球を置き、別のマスを押した後に戻って外し、また別のマスへ移った",
-      [3, 5, 3, 3, 6],
+      "同じマスを続けて押して電球を通り過ぎて印にした",
+      pressCells(session, [3, 3], 200),
+      0,
+    ],
+    [
+      "同じマスを続けて押して電球・印・空白と回した",
+      pressCells(session, [3, 3, 3], 200),
+      0,
+    ],
+    [
+      "電球を置いて、ほかのマスを押してから戻って印にした",
+      pressCells(session, [3, 5, 3], 200),
       1,
     ],
-    ["印を付けた後、ほかのマスから戻って空白にした", [3, 3, 5, 3], 0],
-    ["2つの電球を、それぞれほかのマスを押した後に外した", [3, 5, 3, 5], 2],
+    [
+      "戻って押している途中で、まだ電球を通り過ぎていない",
+      pressCells(session, [3, 5, 3, 3, 3], 200),
+      0,
+    ],
+    [
+      "電球を置き、別のマスを押した後に戻って外し、また別のマスへ移った",
+      pressCells(session, [3, 5, 3, 3, 6], 200),
+      1,
+    ],
+    [
+      "印を付けた後、ほかのマスから戻って空白にした",
+      pressCells(session, [3, 3, 5, 3], 200),
+      0,
+    ],
+    [
+      "2つの電球を、それぞれほかのマスを押した後に外した",
+      pressCells(session, [3, 5, 3, 5], 200),
+      2,
+    ],
   ] as const;
 
   test.each(cases)(
     "%s 盤面で、電球を外した回数を数えること",
-    (_, presses, expected) => {
-      const result = getLightUpSessionRemovedBulbCount(
-        pressCells(session, presses, 200),
-      );
+    (_, pressed, expected) => {
+      const result = getLightUpSessionRemovedBulbCount(pressed);
 
       expect(result).toBe(expected);
     },

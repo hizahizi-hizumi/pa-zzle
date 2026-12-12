@@ -4,7 +4,7 @@ import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 import type { TapHandlers } from "@/components/touch-tap";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 import { getLightUpCellAccessibleName } from "@/games/light-up/ui/board/cell-accessible-name";
-import { LightUpBulb } from "@/games/light-up/ui/board/LightUpBulb";
+import { LightUpBulb } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell/LightUpBulb";
 import {
   clueStateTimingClassName,
   violationMarkTimingClassName,
