@@ -104,7 +104,7 @@ describe("useLightUpPlay", () => {
       act(() => result.current.undo());
 
       expect(result.current.cells[unlitWhiteCell]?.placement).toBeNull();
-      expect(result.current.undoCount).toBe(1);
+      expect(result.current.session.undoCount).toBe(1);
       expect(result.current.operation).toBeNull();
     });
   });

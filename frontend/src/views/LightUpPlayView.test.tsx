@@ -91,19 +91,18 @@ describe("LightUpPlayView", () => {
       pressCells(cells, solvingCells.slice(1));
     });
 
-    test("結果画面で外した電球と待ったの回数を示すこと", () => {
+    test("結果画面で外した電球を示すこと", () => {
       const heading = screen.getByRole("heading", { name: "プレイ結果" });
       const definitions = screen
         .getAllByRole("definition")
         .map((definition) => definition.textContent);
 
       expect(heading).toBeTruthy();
-      // 時間・基準時間との差に続く、外した電球と待ったの回数。
+      // 時間・基準時間との差に続く、外した電球の数。
       expect(definitions).toEqual([
         expect.any(String),
         expect.any(String),
         "1個",
-        "0回",
       ]);
     });
 

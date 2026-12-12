@@ -22,7 +22,6 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
-import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 type LightUpPlayProps = GamePlayScreenProps<LightUpDifficulty, LightUpResult> &
   RestartableGamePlayScreenProps &
@@ -30,7 +29,6 @@ type LightUpPlayProps = GamePlayScreenProps<LightUpDifficulty, LightUpResult> &
     size: number;
     cells: readonly LightUpCellView[];
     removedBulbCount: number;
-    undoCount: number;
     operation: LightUpOperation | null;
     onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
     onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
@@ -45,7 +43,6 @@ export function LightUpPlay({
   size,
   cells,
   removedBulbCount,
-  undoCount,
   operation,
   canUndo,
   onCycleCell,
@@ -79,7 +76,6 @@ export function LightUpPlay({
           count: removedBulbCount,
         },
         { type: "elapsed-time", elapsedMs },
-        { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },
       ]}
       canRestart={canRestart}
       onRestart={onRestart}

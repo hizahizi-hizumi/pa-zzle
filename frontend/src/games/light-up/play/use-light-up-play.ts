@@ -88,7 +88,6 @@ export type LightUpPlay = GamePlay<
     size: number;
     cells: LightUpCellView[];
     removedBulbCount: number;
-    undoCount: number;
     operation: LightUpOperation | null;
     cycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
     placeCell: (cellIndex: number, placement: LightUpPlacement) => void;
@@ -109,6 +108,13 @@ const operationTypeByPlacement = {
   Exclude<LightUpPlacement, null>,
   LightUpOperation["type"]
 >;
+
+/** 床に置いたものから、その操作の種類を決める。本番・遊び方の触れる例・チュートリアルで同じ種類にし、同じ音と動きを流す。 */
+export function getLightUpOperationType(
+  placement: LightUpPlacement,
+): LightUpOperation["type"] {
+  return placement === null ? "emptied" : operationTypeByPlacement[placement];
+}
 
 function createPlayState(
   { problem, identity, workload }: LightUpPooledProblem,
@@ -142,8 +148,7 @@ function applyCellOperation(
     ...next,
     operation: {
       id: operationId,
-      type:
-        placement === null ? "emptied" : operationTypeByPlacement[placement],
+      type: getLightUpOperationType(placement),
       cellIndex,
     },
   };
@@ -279,7 +284,6 @@ export function useLightUpPlay(
     size: session.problem.board.size,
     cells,
     removedBulbCount: getLightUpSessionRemovedBulbCount(session),
-    undoCount: session.undoCount,
     operation: play.operation,
     canUndo: canUndoLightUpSession(session),
     canRestart: canRestartLightUpSession(session),
