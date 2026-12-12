@@ -175,5 +175,5 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    2. リポジトリのルートで `git restore --source=<作業ブランチ> --worktree -- :/` を実行し、作業ブランチの最終の中身を作業ツリーに写す。
    3. `commit` スキルを起動して、論理的なまとまりごとにコミットする。
    4. `git diff <作業ブランチ> HEAD` が空であることを確かめる。
-5. `./scripts/verify.sh` を実行する。通らないときは作業ブランチで直してコミットし、7.4 からやり直す。通ったら、5.8 の検証と合わせ、PR の Validation に判定（成立・要検証など）を書く。確かめていないもの（例: 実機で聞いた音）は要検証とする。
-6. `pr` スキルを起動して PR を作る。PR を作った後の指摘の直し方と `main` とのコンフリクトの扱いは、`AGENTS.md` の「Git運用」に従う。
+5. `./scripts/verify.sh` を実行する。通らないときは作業ブランチで直してコミットし、7.4 からやり直す。通ったら、5.8 の検証と合わせて判定（成立・要検証など）を控える。確かめていないもの（例: 実機で聞いた音）は要検証とする。
+6. `smart-pr` スキルを `reviews=0` で起動し、7.2 で `review-changes` を回して直したことと、7.5 で `./scripts/verify.sh` を通したことと判定を本文に載せることとして渡して PR を作る。PR を作った後の指摘の直し方と `main` とのコンフリクトの扱いは、`AGENTS.md` の「Git運用」に従う。
