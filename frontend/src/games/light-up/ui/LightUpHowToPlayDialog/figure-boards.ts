@@ -187,14 +187,14 @@ export const removalCountOpening: readonly LightUpRemovalCountMove[] = [
 export const removalCountFlows = [
   {
     moves: [{ type: "press", cellIndex: upperRightFloor }],
-    caption: "同じマスを/続けて押す",
+    caption: "同じ床を/続けて押す",
   },
   {
     moves: [
       { type: "press", cellIndex: lowerLeftFloor },
       { type: "press", cellIndex: upperRightFloor },
     ],
-    caption: "ほかのマスを/押してから/戻って押す",
+    caption: "ほかの床を/押してから/戻って押す",
   },
   {
     moves: [
@@ -209,10 +209,14 @@ export const removalCountFlows = [
       { type: "press", cellIndex: lowerLeftFloor },
       { type: "undo", count: 2 },
     ],
-    caption: "ほかのマスを/押してから/「待った」で消す",
+    caption: "ほかの床を/押してから/「待った」で消す",
   },
   {
-    moves: [{ type: "press", cellIndex: lowerLeftFloor }, { type: "restart" }],
-    caption: "ほかのマスを/押してから/「盤面を戻す」",
+    moves: [{ type: "undo", count: 1 }],
+    caption: "置いてすぐ/「待った」",
+  },
+  {
+    moves: [{ type: "restart" }],
+    caption: "置いてすぐ/「盤面を戻す」",
   },
 ] as const satisfies readonly LightUpRemovalCountFlow[];

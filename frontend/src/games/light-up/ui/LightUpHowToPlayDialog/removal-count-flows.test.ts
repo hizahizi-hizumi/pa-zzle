@@ -49,9 +49,9 @@ describe("createLightUpRemovalCountFigure", () => {
   });
 
   test.each([
-    ["同じマスを/続けて押す", [["#x", "x#"]], ["押す"], 0],
+    ["同じ床を/続けて押す", [["#x", "x#"]], ["押す"], 0],
     [
-      "ほかのマスを/押してから/戻って押す",
+      "ほかの床を/押してから/戻って押す",
       [
         ["#*", ".#"],
         ["#x", ".#"],
@@ -69,7 +69,7 @@ describe("createLightUpRemovalCountFigure", () => {
       0,
     ],
     [
-      "ほかのマスを/押してから/「待った」で消す",
+      "ほかの床を/押してから/「待った」で消す",
       [
         ["#*", ".#"],
         ["#.", "x#"],
@@ -77,15 +77,8 @@ describe("createLightUpRemovalCountFigure", () => {
       ["押す", "待った/2回"],
       1,
     ],
-    [
-      "ほかのマスを/押してから/「盤面を戻す」",
-      [
-        ["#*", ".#"],
-        ["#.", ".#"],
-      ],
-      ["押す", "盤面を/戻す"],
-      1,
-    ],
+    ["置いてすぐ/「待った」", [["#.", "x#"]], ["待った"], 0],
+    ["置いてすぐ/「盤面を戻す」", [["#.", ".#"]], ["盤面を/戻す"], 1],
   ] as const)(
     "%s の流れのコマ・矢印の言葉・外した電球の数が、本番の session で手を進めた結果と合うこと",
     (caption, expectedFrames, expectedSteps, expectedCount) => {
@@ -128,6 +121,7 @@ describe("createLightUpRemovalCountFigure", () => {
       "押す/2回",
       undefined,
       undefined,
+      undefined,
     ]);
   });
 
@@ -144,5 +138,20 @@ describe("createLightUpRemovalCountFigure", () => {
 
     expect(returned.puzzleState).toEqual(pressedOther.puzzleState);
     expect(getLightUpSessionRemovedBulbCount(returned)).toBe(0);
+  });
+});
+
+describe("柱を押した場合", () => {
+  test("柱を押しても離れたことにならず、続けて押して外した電球は数えないこと", () => {
+    const pressCell = (session: LightUpSession, cellIndex: number) =>
+      cycleLightUpSessionCell(session, cellIndex, "forward", 0);
+
+    const session = [2, 2, 1, 0, 1].reduce(
+      pressCell,
+      createLightUpSession(parseLightUpFigure(removalCountRows), 0),
+    );
+
+    expect(session.puzzleState[1]).toBe("mark");
+    expect(getLightUpSessionRemovedBulbCount(session)).toBe(0);
   });
 });

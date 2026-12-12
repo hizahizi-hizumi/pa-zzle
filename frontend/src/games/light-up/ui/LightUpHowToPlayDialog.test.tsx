@@ -105,7 +105,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.speed}点`);
       expect(text).toContain(`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
       expect(text).toContain(
-        "電球を置いた後にほかのマスを押してからその電球を消すと1個と数えます。「待った」や「盤面を戻す」で消したときも数えます。",
+        "電球を置いてほかの床か「盤面を戻す」を押した後にその電球が消えると1個と数えます。ほかの床を押す前に続けて押すか「待った」で電球に戻せば数えません。",
       );
       expect(text).toContain("使った回数では点は下がりません。");
       expect(
@@ -113,11 +113,12 @@ describe("LightUpHowToPlayDialog", () => {
           .getAllByRole("figure")
           .map((figure) => figure.querySelector("figcaption")?.textContent),
       ).toEqual([
-        "同じマスを続けて押す → 外した電球 0個",
-        "ほかのマスを押してから戻って押す → 外した電球 1個",
+        "同じ床を続けて押す → 外した電球 0個",
+        "ほかの床を押してから戻って押す → 外した電球 1個",
         "戻って押してから続けて押して電球に戻す → 外した電球 0個",
-        "ほかのマスを押してから「待った」で消す → 外した電球 1個",
-        "ほかのマスを押してから「盤面を戻す」 → 外した電球 1個",
+        "ほかの床を押してから「待った」で消す → 外した電球 1個",
+        "置いてすぐ「待った」 → 外した電球 0個",
+        "置いてすぐ「盤面を戻す」 → 外した電球 1個",
       ]);
     });
   });
