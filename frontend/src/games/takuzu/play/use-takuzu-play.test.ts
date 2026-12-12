@@ -243,14 +243,19 @@ describe("useTakuzuPlay", () => {
       "forward",
       2_000,
     );
+    const placed: TakuzuOperation = { id: 0, type: "placed", tile: "a" };
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderRestoredPlay(initial, placedSession, {
-        id: 0,
-        type: "placed",
-        tile: "a",
-      });
+      result = renderRestoredPlay(initial, placedSession, placed);
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.placeCell(firstEmptyCellIndex, null));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "emptied" });
+      expect(operation?.id).not.toBe(placed.id);
     });
 
     test("マスを空きに戻すと空きに戻したことを知らせること", () => {

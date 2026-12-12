@@ -51,6 +51,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -417,7 +418,9 @@ export function useIceFloorMazePlay(
   );
   const { session, problemIdentity, optimalMoveCount } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextInputId = useRef(0);
+  const nextInputId = useRef(
+    getNextOperationId(play.lastSlide, play.blockedInput),
+  );
 
   const slide = useCallback((direction: IceFloorMazeDirection) => {
     const movedAt = Date.now();
