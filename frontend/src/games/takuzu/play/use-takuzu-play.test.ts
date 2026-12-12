@@ -251,19 +251,12 @@ describe("useTakuzuPlay", () => {
       result = renderRestoredPlay(initial, placedSession, placed);
     });
 
-    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+    test("マスを空きに戻すと、空きに戻したことを、開き直す前の知らせと別の番号で知らせること", () => {
       act(() => result.current.placeCell(firstEmptyCellIndex, null));
       const { operation } = result.current;
 
       expect(operation).toMatchObject({ type: "emptied" });
       expect(operation?.id).not.toBe(placed.id);
-    });
-
-    test("マスを空きに戻すと空きに戻したことを知らせること", () => {
-      act(() => result.current.placeCell(firstEmptyCellIndex, null));
-      const { operation } = result.current;
-
-      expect(operation?.type).toBe("emptied");
     });
 
     test("待ったで入れた数字を取り消し、待った回数を数えて操作の知らせを消すこと", () => {
