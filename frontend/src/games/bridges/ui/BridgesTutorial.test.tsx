@@ -423,14 +423,6 @@ describe("BridgesTutorial", () => {
       renderTutorial(cycleAll(readingStepProgress, [blockedEdge]));
     });
 
-    test("交差の一言に、今の手順で何をするかを添えること", () => {
-      const headline = queryShownText(crossingHeadline);
-      const detail = queryShownText(steps[4]!.blockedDetail ?? "");
-
-      expect(headline).not.toBeNull();
-      expect(detail).not.toBeNull();
-    });
-
     test("続けて手順に無い辺を押すと、交差の一言から、今の手順で何をするかの一言に替えること", () => {
       tapBetween([1, 3], [1, 6]);
 

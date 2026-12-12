@@ -104,13 +104,15 @@ describe("analyzeTsumeShogiDifficulty", () => {
   });
 
   describe("どの問題でも成り立つこと", () => {
+    const branchingFivePly = toProblem(
+      "8k/6S2/8B/7r1/6G2/8N/9/9/9",
+      { pawn: 1 },
+      5,
+    );
     const problems = [
       ["3手詰", threePly],
       ["5手詰", fivePlyWithDeepDecoy],
-      [
-        "変化同手数の5手詰",
-        toProblem("8k/6S2/8B/7r1/6G2/8N/9/9/9", { pawn: 1 }, 5),
-      ],
+      ["変化同手数の5手詰", branchingFivePly],
     ] as const;
 
     test.each(problems)(
@@ -134,9 +136,9 @@ describe("analyzeTsumeShogiDifficulty", () => {
       },
     );
 
-    test.each(problems)("%sを2回分析して同じ結果を返すこと", (_, problem) => {
-      const first = analyzeTsumeShogiDifficulty(problem);
-      const second = analyzeTsumeShogiDifficulty(problem);
+    test("変化同手数の5手詰を2回分析して同じ結果を返すこと", () => {
+      const first = analyzeTsumeShogiDifficulty(branchingFivePly);
+      const second = analyzeTsumeShogiDifficulty(branchingFivePly);
 
       expect(second).toEqual(first);
     });

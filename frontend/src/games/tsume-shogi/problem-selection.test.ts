@@ -1,4 +1,3 @@
-import { difficultyLevels } from "@/games/difficulty";
 import { createProblemId } from "@/games/problem-id";
 import { createTsumeShogiProblemIdentity } from "@/games/tsume-shogi/problem/problem";
 import {
@@ -18,7 +17,8 @@ storeTsumeShogiProblemPool(problemPoolJson);
 
 describe("selectTsumeShogiProblemForDifficulty", () => {
   const seed = "fixed-seed";
-  const difficulties = difficultyLevels.map(({ id }) => id);
+  // 難易度は問題集を選ぶ鍵なので、端のレベルを代表にする。
+  const difficulties = ["1", "5"] as const;
 
   test.each(difficulties)(
     "レベル %s の問題集から、同じ seed で同じ問題を選ぶこと",

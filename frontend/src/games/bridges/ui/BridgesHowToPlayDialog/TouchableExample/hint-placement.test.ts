@@ -63,9 +63,14 @@ describe("getBridgesHintPlacement", () => {
     ["島を選んでから押す操作", pairOperationExample],
     ["交差する所を押す操作", crossingOperationExample],
   ] as const satisfies readonly (readonly [string, BridgesHowToPlayExample])[];
+  // 同じ例の中で、それより前の手と同じ手がかりは同じ入力なので除く。
   const hints = examples.flatMap(([name, example]) =>
-    example.hints.map(
-      (hint, index) => [`${name}の${index + 1}手目`, example, hint] as const,
+    example.hints.flatMap((hint, index) =>
+      example.hints.findIndex(
+        (other) => JSON.stringify(other) === JSON.stringify(hint),
+      ) === index
+        ? [[`${name}の${index + 1}手目`, example, hint] as const]
+        : [],
     ),
   );
   const fingertipCases = hints.filter(

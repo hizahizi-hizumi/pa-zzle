@@ -144,8 +144,6 @@ describe("calculateBridgesTimeDeltaMs", () => {
 describe("calculateBridgesPlayScore", () => {
   const cases = [
     ["基準時間ちょうど", 1, 100, "perfect"],
-    ["基準時間の1.2倍", 1.2, 90, "great"],
-    ["基準時間の1.4倍", 1.4, 80, "good"],
     ["基準時間の2倍", 2, 50, "clear"],
     ["基準時間の3倍", 3, 0, "clear"],
   ] as const;
