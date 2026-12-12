@@ -1,7 +1,7 @@
 # 受け口の契約
 
 `pictogram-showcase.svg` をアプリへ渡すための書き方の規則。
-アプリ側の受け口（`frontend/src/components/GamePictogram.tsx`、`GameSelectionGallery.tsx`）がこの形を前提に表示する。
+アプリ側の受け口（`frontend/src/components/GamePictogram.tsx`、`frontend/src/views/PuzzleSelectionView/GameSelectionGallery.tsx`）がこの形を前提に表示する。
 機械的に確かめられる規則は `scripts/check_animation.py` が `FAIL` / `WARN` にするので、違反の詳細はその出力で確かめる。
 
 契約の変更は人間の判断で、この Skill の外で行う。

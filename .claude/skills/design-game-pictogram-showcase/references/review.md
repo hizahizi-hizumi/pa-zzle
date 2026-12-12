@@ -76,7 +76,7 @@
 人間は色付き版の良さと白黒版の損失を比べて決めるので、損失が書かれていないと選べない。
 
 比べるときは、`/design-game-pictogram` の評価軸（`.claude/skills/design-game-pictogram/references/method.md` の 4 節: 意味的距離、構成要素の知覚可能性、弁別性、光学的重量など）と、濃淡 2 色の濃い方が何を強調しているかを見る。
-同じスキルの `scripts/check_svg.py` も通すが、その PASS は構文と描画の制約の検査で、白黒版としての質は示さない。
+白黒版の修正案 SVG には `.claude/skills/design-game-pictogram/scripts/check_svg.py` も通すが、その PASS は構文と描画の制約の検査で、白黒版としての質は示さない。
 
 例: スライドパズルで半マスずれた駒を揃えた修正案は、「ずれた駒が示していた、駒を滑らせて解く遊びの意味が失われ、格子が完全な反復になってナンプレに近づく」と書いて並べる。
 
