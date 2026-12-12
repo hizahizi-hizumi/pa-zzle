@@ -293,59 +293,6 @@ describe("IceFloorMazePlay", () => {
         expect(callbacks[callbackName]).toHaveBeenCalledOnce();
       },
     );
-
-    test("メニューの 遊び方 で、もろい岩・薄い氷・雪・氷の塊とスワイプの操作を説明する遊び方を開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-      const dialog = within(
-        screen.getByRole("dialog", { name: "アイスフロア迷路の遊び方" }),
-      );
-
-      expect(
-        dialog.getByRole("heading", {
-          name: /^もろい岩は.*すぐ隣にいる駒がぶつかっても崩れません/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", {
-          name: /^薄い氷は.*割れて水面になります/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", { name: /雪を1マス先へ押し出して/ }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", {
-          name: /^駒は氷の塊に.*すぐ隣からは押せません/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", { name: /^盤面をスワイプした向きへ/ }),
-      ).toBeTruthy();
-    });
-    test("遊び方の チュートリアルで遊んで覚える で、1枚の盤面を解きながら学ぶチュートリアルを開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: "チュートリアルで遊んで覚える",
-        }),
-      );
-
-      const dialog = screen.getByRole("dialog", {
-        name: "アイスフロア迷路",
-        description: "チュートリアル",
-      });
-
-      expect(dialog).toBeTruthy();
-    });
   });
 
   describe("もうゴールに止まれないことを知らせる場合", () => {

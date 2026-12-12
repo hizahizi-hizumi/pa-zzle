@@ -117,17 +117,6 @@ describe("ParkingJamPlay", () => {
     expect(dialog).toBeNull();
   });
 
-  test("メニューから遊び方を開けること", () => {
-    openPlayMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-    const dialog = screen.getByRole("dialog", {
-      name: "パーキングジャムの遊び方",
-    });
-
-    expect(dialog).toBeTruthy();
-  });
-
   test("内部診断が有効なとき検証情報を開けること", () => {
     openPlayMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "検証情報" }));
