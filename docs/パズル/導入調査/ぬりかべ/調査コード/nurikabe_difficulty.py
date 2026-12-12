@@ -427,6 +427,7 @@ SHORT_TRIAL_ROUNDS = 1
 SHAPE_LIMIT = 4000  # 1つの数字で数える形の上限（人の能力ではなく計算の打ち切り）
 SHAPE_NODE_LIMIT = 60000
 TRIAL_ROUND_LIMIT = 40  # 仮置き後の伝播の段数の上限（計算の打ち切り）
+LONG_TRIAL_ROUNDS = 4  # 長い仮置きで推理に含める、矛盾までの段の数の上限（案A の L5 の「2〜4手先」）
 
 
 class Reader:
@@ -944,7 +945,9 @@ class Reader:
         if tier == 5:
             return self.tier_trial(st, SHORT_TRIAL_ROUNDS)
         if tier == 6:
-            return self.tier_trial(st, TRIAL_ROUND_LIMIT)
+            # 矛盾まで LONG_TRIAL_ROUNDS 段以内のマスだけを決める。それが1つも無いときだけ、もっと長い読みで決め、
+            # その段の長さ（LONG_TRIAL_ROUNDS を超える）で問題を提供範囲外にする。
+            return self.tier_trial(st, LONG_TRIAL_ROUNDS) or self.tier_trial(st, TRIAL_ROUND_LIMIT)
         raise ValueError(tier)
 
     def propagate(self, st, tiers, limit=None):
@@ -1063,7 +1066,7 @@ class Reader:
                     found = d
                     used = self.tier_map.get(t, t if isinstance(t, int) else min(t))
                     if 6 in group:
-                        chains.append(min(self.last_chains) if self.last_chains else 0)
+                        chains.append(max(self.last_chains) if self.last_chains else 0)
                     break
             if not found:
                 break

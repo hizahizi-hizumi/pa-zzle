@@ -334,7 +334,7 @@ if __name__ == "__main__":
 # ---------------------------------------------------------------- 移植の期待値
 
 
-def write_expected(feat_paths, out_path, max_seed=84):
+def write_expected(feat_paths, out_path, max_seed=84, generator="版1 + polishkeep（nurikabe_supply.py gen --variant polishkeep）"):
     """採った案A の、seed < max_seed の問題の特徴とレベルを書き出す（F2 で移植と突き合わせる）。
 
     生成は Python の乱数に依るので移植では同じ問題を作れない。期待値は数字の組（問題そのもの）を入力として、
@@ -367,6 +367,7 @@ def write_expected(feat_paths, out_path, max_seed=84):
         })
     doc = {
         "about": "ぬりかべ 難易度の調査コード（案A）の移植の期待値。solution は行優先で # が海、. が島。",
+        "generator": generator,
         "reader": {
             "shape_limit": nd.SHAPE_LIMIT,
             "shape_node_limit": nd.SHAPE_NODE_LIMIT,
