@@ -31,44 +31,50 @@ import {
 import { createProblemId } from "@/games/problem-id";
 
 /**
- * 解を数える素朴な探索。一の位の桁から順に出た文字へ違う数字を割り当て、全部の文字が埋まったら規則で確かめる。
- * 途中では、埋まった桁の足し算が合わない割り当てだけを打ち切る。
+ * 解を数える探索。一の位の桁から順に出た文字へ違う数字を割り当て、全部の文字が埋まったら規則で確かめる。
+ * 途中では、一の位から続いて埋まった桁の足し算が合わない割り当てだけを打ち切る。
  */
 function countSolutions(equation: FukumenzanEquation, limit: number): number {
   const { letters, columns } = getFukumenzanEquationStructure(equation);
-  const order = [
-    ...new Set(
-      columns.flatMap(({ addendLetters, resultLetter }) => [
-        ...addendLetters,
-        resultLetter,
-      ]),
-    ),
-  ];
-  const placed: (FukumenzanDigit | null)[] = letters.map(() => null);
+  const columnLetters = columns.map(({ addendLetters, resultLetter }) => [
+    ...addendLetters,
+    resultLetter,
+  ]);
+  const order = [...new Set(columnLetters.flat())];
+  // 一の位から続いて埋まった桁だけを確かめる。前の桁の繰り上がりが決まらない桁は確かめられないので、
+  // 埋まっていない桁より上は、その桁が埋まるまで確かめない。
+  const filledColumnCounts = order.map((_, depth) => {
+    const assigned = new Set(order.slice(0, depth + 1));
+    const firstUnfilled = columnLetters.findIndex(
+      (column) => !column.every((letter) => assigned.has(letter)),
+    );
+    return firstUnfilled === -1 ? columns.length : firstUnfilled;
+  });
+  const placed: FukumenzanDigit[] = letters.map(() => 0);
   const candidateDigits = letters.map(() => []);
+  const incomingCarries = columns.map(() => 0);
+  let usedDigits = 0;
   let count = 0;
 
-  function columnsAgree(): boolean {
-    let carry = 0;
-    for (const [place, { addendLetters, resultLetter }] of columns.entries()) {
-      const digits = addendLetters.map((letter) => placed[letter]);
-      const result = placed[resultLetter];
-      if (result === null || digits.some((digit) => digit === null)) {
-        return true;
-      }
-      const total = digits.reduce<number>((sum, digit) => sum + digit!, carry);
-      if (
-        total % 10 !== result ||
-        (place === columns.length - 1 && total >= 10)
-      ) {
-        return false;
-      }
-      carry = Math.floor(total / 10);
+  function columnAgrees(place: number): boolean {
+    const { addendLetters, resultLetter } = columns[place]!;
+    const total = addendLetters.reduce(
+      (sum, letter) => sum + placed[letter]!,
+      incomingCarries[place]!,
+    );
+    if (
+      total % 10 !== placed[resultLetter] ||
+      (place === columns.length - 1 && total >= 10)
+    ) {
+      return false;
+    }
+    if (place + 1 < columns.length) {
+      incomingCarries[place + 1] = Math.floor(total / 10);
     }
     return true;
   }
 
-  function search(depth: number): void {
+  function search(depth: number, filledColumnCount: number): void {
     if (count >= limit) return;
     if (depth === order.length) {
       const state: FukumenzanPuzzleState = {
@@ -79,23 +85,36 @@ function countSolutions(equation: FukumenzanEquation, limit: number): number {
       return;
     }
     const letter = order[depth]!;
+    const nextFilledColumnCount = filledColumnCounts[depth]!;
     for (const digit of fukumenzanDigits) {
-      if (placed.includes(digit)) continue;
+      if ((usedDigits >> digit) & 1) continue;
       placed[letter] = digit;
-      if (columnsAgree()) search(depth + 1);
-      placed[letter] = null;
+      usedDigits |= 1 << digit;
+      let agrees = true;
+      for (
+        let place = filledColumnCount;
+        agrees && place < nextFilledColumnCount;
+        place += 1
+      ) {
+        agrees = columnAgrees(place);
+      }
+      if (agrees) search(depth + 1, nextFilledColumnCount);
+      usedDigits &= ~(1 << digit);
     }
   }
 
-  search(0);
+  search(0, 0);
   return count;
 }
 
 const levels = difficultyLevels.map(({ id }) => id);
 const entries = levels.flatMap((difficulty) =>
   listFukumenzanPoolEntries(difficulty).map(
-    (entry) => [difficulty, entry] as const,
+    (entry) => [difficulty, entry, decodeFukumenzanPoolProblem(entry)] as const,
   ),
+);
+const poolProblemKeys = entries.map(([, , problem]) =>
+  getFukumenzanSameProblemKey(problem),
 );
 
 describe("listFukumenzanPoolEntries", () => {
@@ -108,20 +127,21 @@ describe("listFukumenzanPoolEntries", () => {
   test.each(levels)(
     "レベル %s の全問が、盤面に描ける一意解の問題であること",
     (difficulty) => {
-      const notUnique = listFukumenzanPoolEntries(difficulty).filter(
-        (entry) => countSolutions(decodeFukumenzanPoolProblem(entry), 2) !== 1,
-      );
+      const notUnique = entries
+        .filter(
+          ([entryDifficulty, , problem]) =>
+            entryDifficulty === difficulty && countSolutions(problem, 2) !== 1,
+        )
+        .map(([, entry]) => entry);
 
       expect(notUnique).toEqual([]);
     },
   );
 
   test("同じ問題がレベルをまたいでも重ならないこと", () => {
-    const keys = entries.map(([, entry]) =>
-      getFukumenzanSameProblemKey(decodeFukumenzanPoolProblem(entry)),
-    );
+    const keyCount = new Set(poolProblemKeys).size;
 
-    expect(new Set(keys).size).toBe(keys.length);
+    expect(keyCount).toBe(poolProblemKeys.length);
   });
 });
 
@@ -129,12 +149,8 @@ describe("遊び方とチュートリアルの例の式", () => {
   const exampleKeys = Object.values(fukumenzanGuideExampleProblems).map(
     getFukumenzanSameProblemKey,
   );
-  const poolKeys = entries.map(([, entry]) =>
-    getFukumenzanSameProblemKey(decodeFukumenzanPoolProblem(entry)),
-  );
-
   test("問題集に同じ問題が無いこと", () => {
-    const included = exampleKeys.filter((key) => poolKeys.includes(key));
+    const included = exampleKeys.filter((key) => poolProblemKeys.includes(key));
 
     expect(included).toEqual([]);
   });
@@ -150,10 +166,8 @@ describe("遊び方とチュートリアルの例の式", () => {
 });
 
 describe("findFukumenzanPoolEntryByProblemId", () => {
-  const [difficulty, entry] = entries[0]!;
-  const problemId = createProblemId(
-    createFukumenzanProblemIdentity(decodeFukumenzanPoolProblem(entry)),
-  );
+  const [difficulty, entry, problem] = entries[0]!;
+  const problemId = createProblemId(createFukumenzanProblemIdentity(problem));
   const otherDifficulty: DifficultyLevel = difficulty === "1" ? "2" : "1";
 
   test("問題 ID からその難易度の問題を引けること", () => {

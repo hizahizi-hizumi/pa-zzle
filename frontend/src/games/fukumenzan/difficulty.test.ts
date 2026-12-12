@@ -6,6 +6,7 @@ import {
   fukumenzanAnalysisScope,
   fukumenzanLevelCombinations,
 } from "@/games/fukumenzan/difficulty";
+import { analyzeFukumenzanDifficulty } from "@/games/fukumenzan/problem/difficulty-analysis";
 import { listFukumenzanNearProblemKeys } from "@/games/fukumenzan/problem/generation/near-problem-keys";
 import researchCases from "@/games/fukumenzan/problem/generation/research-difficulty-cases.json";
 import {
@@ -15,26 +16,39 @@ import {
 } from "@/games/fukumenzan/problem/problem";
 
 describe("classifyFukumenzanProblem", () => {
-  test.each(researchCases.classification)(
-    "期待値の $equation を $outcome（レベル $level）にすること",
-    ({ equation, outcome, level }) => {
-      const assessment = classifyFukumenzanProblem(
-        parseFukumenzanEquation(equation)!,
-      );
+  const problem = parseFukumenzanEquation("BYK+KTK=TKHH")!;
 
-      expect({
-        outcome:
-          assessment.status === "out-of-range"
-            ? assessment.reason
-            : assessment.status,
-        level:
-          assessment.status === "classified" ? assessment.difficulty : null,
-      }).toEqual({ outcome, level });
-    },
-  );
+  test("今の分析の範囲で分析し、その分析から分類すること", () => {
+    const assessment = classifyFukumenzanProblem(problem);
+
+    expect(assessment).toMatchObject({ status: "classified", difficulty: "1" });
+  });
 });
 
 describe("assessFukumenzanDifficulty", () => {
+  describe.each(researchCases.classification)(
+    "期待値の $equation の場合",
+    ({ equation, outcome, level }) => {
+      const analysis = analyzeFukumenzanDifficulty(
+        parseFukumenzanEquation(equation)!,
+        fukumenzanAnalysisScope,
+      );
+
+      test(`${outcome}（レベル ${level}）にすること`, () => {
+        const assessment = assessFukumenzanDifficulty(analysis);
+
+        expect({
+          outcome:
+            assessment.status === "out-of-range"
+              ? assessment.reason
+              : assessment.status,
+          level:
+            assessment.status === "classified" ? assessment.difficulty : null,
+        }).toEqual({ outcome, level });
+      });
+    },
+  );
+
   test("成り立たない問題の分析を、成り立たない問題にすること", () => {
     const assessment = assessFukumenzanDifficulty({ status: "invalid" });
 

@@ -21,19 +21,19 @@ describe("analyzeFukumenzanDifficulty", () => {
   describe.each(researchCases.classification)(
     "期待値の $equation の場合",
     ({ equation, scale, readingClass, readers }) => {
-      const problem = parseFukumenzanEquation(equation)!;
+      const analysis = analyzeFukumenzanDifficulty(
+        parseFukumenzanEquation(equation)!,
+        fukumenzanAnalysisScope,
+      );
 
       test("同じ読み手を同じ順に当て、同じ結果・規模・読みの組を返すこと", () => {
-        const analysis = analyzeFukumenzanDifficulty(
-          problem,
-          fukumenzanAnalysisScope,
-        );
+        const { status } = analysis;
 
-        expect(analysis.status).not.toBe("invalid");
+        expect(status).not.toBe("invalid");
         expect(analysis).toMatchObject({
           scale: { scale },
           readers,
-          ...(analysis.status === "analyzed" ? { readingClass } : {}),
+          ...(status === "analyzed" ? { readingClass } : {}),
         });
       });
     },
