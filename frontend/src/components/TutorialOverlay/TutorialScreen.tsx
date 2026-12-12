@@ -90,6 +90,8 @@ type TutorialScreenProps = {
   /** 盤面の大きさは盤面の側が、この領域の大きさから決める。 */
   renderBoard: (intro: TutorialBoardIntro) => ReactNode;
   staticIntroScenes?: readonly TutorialIntroScene[];
+  /** 開いたときに導入を始める段。どの段からも、名前を真ん中に出したまま始める。 */
+  initialIntroStage?: TutorialInitialIntroStage;
   onIntroEnd: () => void;
   onRestart: () => void;
   /** 画面そのもの。開いたときのフォーカスを置く。 */
@@ -97,7 +99,7 @@ type TutorialScreenProps = {
 };
 
 /**
- * 導入の段。開いたときは `name` から、もう一度始めたときは `start` から進む。
+ * 導入の段。開いたときは `initialIntroStage` から、もう一度始めたときは `start` から進む。
  * - `name`: 上部の領域の中央に、ピクトグラムと名前を大きく、その下に何をするパズルかの一文を出す。
  * - `goalAppearing`: その下に、解き終えた盤面とゴールの一言を出す。
  * - `goal`: 解き終えた盤面の動きを盤面に任せ、終えたら「次へ」を待つ。
@@ -114,6 +116,8 @@ type IntroStage =
   | "header"
   | "reveal"
   | "done";
+
+type TutorialInitialIntroStage = Extract<IntroStage, "name" | "start">;
 
 const NO_STATIC_INTRO_SCENES: readonly TutorialIntroScene[] = [];
 
@@ -293,6 +297,7 @@ export function TutorialScreen({
   finish,
   renderBoard,
   staticIntroScenes = NO_STATIC_INTRO_SCENES,
+  initialIntroStage = "name",
   onIntroEnd,
   onRestart,
   ref,
@@ -372,6 +377,10 @@ export function TutorialScreen({
 
     const animated = canAnimateIntro([rootRef.current]);
     animatedRef.current = animated;
+    if (initialIntroStage === "start") {
+      changeStage("start");
+      return;
+    }
     if (!animated) {
       // 名前・一文・ゴールの盤面とその一言を、最初の止まった画面にそろえて見せる。
       changeStage("goal");
