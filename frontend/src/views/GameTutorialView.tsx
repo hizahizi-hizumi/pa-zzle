@@ -27,8 +27,7 @@ export function GameTutorialView() {
       readGameGuideDifficulty(location.state) ?? undefined,
     ) ?? "1";
 
-  const Tutorial = guide?.Tutorial;
-  if (!game || !Tutorial) return <NotFoundView />;
+  if (!game || !guide) return <NotFoundView />;
   const homePath = game.homePath;
   function close() {
     if (returnTo !== null) navigate(-1);
@@ -50,7 +49,7 @@ export function GameTutorialView() {
   return (
     <section className="mx-auto max-w-3xl py-8 text-center">
       <h1 className="text-heading">{game.name}のチュートリアル</h1>
-      <Tutorial
+      <guide.Tutorial
         open={true}
         onClose={close}
         playStart={fromPlay ? undefined : { difficulty, onStart: startPlay }}

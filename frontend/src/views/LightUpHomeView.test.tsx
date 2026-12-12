@@ -51,6 +51,10 @@ describe("LightUpHomeView", () => {
         { path: "/puzzles/light-up", element: <LightUpHomeView /> },
         { path: "/puzzles/:game/how-to", element: <GameHowToView /> },
         {
+          path: "/puzzles/light-up/tutorial",
+          element: <p>チュートリアルの画面</p>,
+        },
+        {
           path: "/puzzles/light-up/play/:problemId",
           element: <p>プレイ画面</p>,
         },
@@ -72,23 +76,17 @@ describe("LightUpHomeView", () => {
     expect(cards).toHaveLength(difficultyLevels.length);
   });
 
-  describe("見出しのメニューから遊び方を開いた場合", () => {
-    beforeEach(() => {
-      openHowToPlay();
-    });
+  test("遊び方からチュートリアルを始めると、遊び方を閉じてチュートリアルを開くこと", async () => {
+    openHowToPlay();
+    fireEvent.click(
+      within(
+        await screen.findByRole("dialog", { name: "美術館の遊び方" }),
+      ).getByRole("button", { name: "チュートリアルで遊んで覚える" }),
+    );
 
-    test("遊び方の画面へ移り、チュートリアルを始める操作を出さないこと", async () => {
-      const dialog = await screen.findByRole("dialog", {
-        name: "美術館の遊び方",
-      });
-
-      expect(router.state.location.pathname).toBe("/puzzles/light-up/how-to");
-      expect(
-        within(dialog).queryByRole("button", {
-          name: "チュートリアルで遊んで覚える",
-        }),
-      ).toBeNull();
-    });
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/puzzles/light-up/tutorial"),
+    );
   });
 
   test("レベルを選んでランダムに遊ぶを押すと、そのレベルのプレイ画面へ進むこと", async () => {

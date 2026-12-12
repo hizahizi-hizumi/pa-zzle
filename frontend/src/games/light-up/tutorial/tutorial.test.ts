@@ -1,0 +1,336 @@
+import { listLightUpLitCells } from "@/games/light-up/puzzle/rules";
+import {
+  _private,
+  deduceLightUpTutorialBulbs,
+  findLightUpTutorialHint,
+  getLightUpTutorialCellViews,
+  getLightUpTutorialStepCellIndices,
+  isLightUpTutorialOffStepMove,
+  type LightUpTutorialBoardState,
+  type LightUpTutorialRuleId,
+  type LightUpTutorialStep,
+  lightUpTutorial,
+} from "@/games/light-up/tutorial/tutorial";
+import {
+  getTutorialMessage,
+  getTutorialSituation,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
+
+const { board, solution } = _private;
+const { steps } = lightUpTutorial;
+
+type Progress = TutorialProgress<
+  LightUpTutorialRuleId,
+  LightUpTutorialBoardState
+>;
+
+function cellAt(row: number, column: number): number {
+  return (row - 1) * board.size + (column - 1);
+}
+
+function begin(): Progress {
+  return { ...startTutorial(lightUpTutorial), phase: "playing" };
+}
+
+function press(progress: Progress, cellIndex: number): Progress {
+  return performTutorialAction(lightUpTutorial, progress, {
+    type: "cycle",
+    cellIndex,
+    direction: "forward",
+  });
+}
+
+function pressAll(
+  progress: Progress,
+  cellIndices: readonly number[],
+): Progress {
+  return cellIndices.reduce(press, progress);
+}
+
+/** 手順の目当ての電球だけを置いて、`count` 個の手順を終えた進行。 */
+function finishSteps(count: number): Progress {
+  return steps
+    .slice(0, count)
+    .reduce(
+      (progress, step) => pressAll(progress, step.targetCellIndices),
+      begin(),
+    );
+}
+
+function getStep(index: number): LightUpTutorialStep {
+  const step = steps[index];
+  if (step === undefined) {
+    throw new Error(`手順 ${index} がありません`);
+  }
+  return step;
+}
+
+/** 手順を始めたときに、その手順までに伝えたルール。 */
+function listRulesAt(index: number): LightUpTutorialRuleId[] {
+  return getTutorialSituation(lightUpTutorial, finishSteps(index))
+    .earnedRuleIds as LightUpTutorialRuleId[];
+}
+
+function deducedCells(progress: Progress, ruleIds: LightUpTutorialRuleId[]) {
+  return deduceLightUpTutorialBulbs(progress.boardState.placements, ruleIds);
+}
+
+describe("lightUpTutorial の盤面と手順", () => {
+  test("どの手順の目当ても、解き終えた盤面の電球であること", () => {
+    const targets = steps.flatMap((step) => step.targetCellIndices);
+
+    expect(targets.every((cellIndex) => solution[cellIndex] === "bulb")).toBe(
+      true,
+    );
+  });
+
+  test("ルールを伝えた後の各手順の目当ては、それまでに伝えたルールで決まること", () => {
+    const undecided = steps.slice(1).flatMap((step, offset) => {
+      const index = offset + 1;
+      const deduced = deducedCells(finishSteps(index), listRulesAt(index)).map(
+        ({ cellIndex }) => cellIndex,
+      );
+      return step.targetCellIndices.filter(
+        (cellIndex) => !deduced.includes(cellIndex),
+      );
+    });
+
+    expect(undecided).toEqual([]);
+  });
+
+  test("照らし合わないことが右上の床の決め手になり、それを伝える前は決まらないこと", () => {
+    const progress = finishSteps(1);
+
+    const before = deducedCells(progress, ["cover", "light"]);
+    const after = deducedCells(progress, listRulesAt(1));
+
+    expect(before).toEqual([]);
+    expect(after).toContainEqual({
+      cellIndex: cellAt(1, 5),
+      reading: { kind: "only", darkCellIndex: cellAt(1, 5) },
+    });
+  });
+
+  test("数字の手順の目当ては、数字の柱の隣で置ける床が足りない電球の数だけ残ることで決まること", () => {
+    const deduced = deducedCells(finishSteps(2), listRulesAt(2));
+
+    const byClue = deduced
+      .filter(({ reading }) => reading.kind === "clue")
+      .map(({ cellIndex }) => cellIndex);
+
+    expect(byClue).toEqual(
+      expect.arrayContaining([...getStep(2).targetCellIndices]),
+    );
+  });
+
+  test("読みの手順の目当ては、数字どおりになった柱の隣を除いて初めて決まること", () => {
+    const progress = finishSteps(3);
+    const [target] = getStep(3).targetCellIndices;
+
+    const withoutClue = deducedCells(progress, ["cover", "light", "conflict"]);
+    const withClue = deducedCells(progress, listRulesAt(3));
+
+    expect(withoutClue.map(({ cellIndex }) => cellIndex)).not.toContain(target);
+    expect(withClue).toContainEqual({
+      cellIndex: target,
+      reading: { kind: "only", darkCellIndex: target },
+    });
+  });
+
+  test("印の候補から選ばせる手順は、目当てより多い候補に印を付けること", () => {
+    const choices = steps
+      .slice(1)
+      .filter((step) => step.markedCellIndices.length > 0)
+      .map(
+        (step) => step.markedCellIndices.length > step.targetCellIndices.length,
+      );
+
+    expect(choices).toEqual([true, true]);
+  });
+
+  test("印の候補の外れを選ぶと、伝えたルール（照らし合わない）にだけ当たり、まだ伝えていない数字には当たらないこと", () => {
+    const outcomes = [1, 2].map((index) => {
+      const step = getStep(index);
+      const progress = finishSteps(index);
+      return step.markedCellIndices
+        .filter((cellIndex) => !step.targetCellIndices.includes(cellIndex))
+        .map((cellIndex) => {
+          const next = press(progress, cellIndex);
+          return {
+            violated: next.violated,
+            conflicting: getLightUpTutorialCellViews(
+              getTutorialSituation(lightUpTutorial, next),
+              next.boardState,
+            ).some((view) => view.conflicting),
+          };
+        });
+    });
+
+    expect(outcomes.flat()).toEqual([
+      { violated: true, conflicting: true },
+      { violated: true, conflicting: true },
+    ]);
+  });
+
+  test("置く所を探させる手順には、照らされていない床が2つ以上あり、自分で選べること", () => {
+    const { placements } = finishSteps(3).boardState;
+    const lit = listLightUpLitCells(board, placements);
+
+    const darkFloors = board.squares.filter(
+      (square, cellIndex) => square.kind === "white" && !lit[cellIndex],
+    );
+
+    expect(getStep(3).markedCellIndices).toEqual([]);
+    expect(darkFloors.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("手を離した後は、伝えたルールを当てはめるだけで残りが解き切れ、数字の読みと照らせる所が1つの読みがどちらも要ること", () => {
+    let progress = finishSteps(steps.length);
+    const readings = new Set<string>();
+    for (let round = 0; round < board.squares.length; round += 1) {
+      const deduced = deducedCells(progress, [
+        "cover",
+        "light",
+        "conflict",
+        "clue",
+      ]);
+      if (deduced.length === 0) {
+        break;
+      }
+      for (const { cellIndex, reading } of deduced) {
+        readings.add(reading.kind);
+        progress = press(progress, cellIndex);
+      }
+    }
+
+    expect(progress.phase).toBe("solved");
+    expect([...readings].sort()).toEqual(["clue", "only"]);
+  });
+});
+
+describe("lightUpTutorial の手の受け付け", () => {
+  test("印のある手順で印の無いマスを押しても、盤面を変えないこと", () => {
+    const progress = begin();
+
+    const next = press(progress, cellAt(5, 5));
+
+    expect(next).toBe(progress);
+  });
+
+  test("操作の手順の印を押すと、電球を置いて次の手順へ進むこと", () => {
+    const next = press(begin(), cellAt(2, 2));
+
+    expect(next.boardState.placements[cellAt(2, 2)]).toBe("bulb");
+    expect(next.stepIndex).toBe(1);
+  });
+
+  test("照らし合う電球を置いた後、もう一度押して置かない印にすると、違反が消えて手順を続けられること", () => {
+    const violated = press(finishSteps(1), cellAt(2, 5));
+    const fixed = press(violated, cellAt(2, 5));
+
+    const done = press(fixed, cellAt(1, 5));
+
+    expect(violated.violated).toBe(true);
+    expect(fixed.violated).toBe(false);
+    expect(fixed.boardState.placements[cellAt(2, 5)]).toBe("mark");
+    expect(done.stepIndex).toBe(2);
+  });
+
+  test("照らし合う電球を置くと、何に当たったかと直し方を一言で返すこと", () => {
+    const violated = press(finishSteps(1), cellAt(2, 5));
+
+    const message = getTutorialMessage(lightUpTutorial, violated, {
+      entry: "home",
+      violationSettled: true,
+    });
+
+    expect(message).toEqual({
+      headline: "照らし合う電球があります",
+      detail: "もう一度押すと置かない印に変わります",
+    });
+  });
+
+  test("置く所を探させる手順で、数字どおりの柱の隣に置くと、多すぎる数字として返すこと", () => {
+    const violated = press(finishSteps(3), cellAt(1, 3));
+
+    const message = getTutorialMessage(lightUpTutorial, violated, {
+      entry: "home",
+      violationSettled: true,
+    });
+
+    expect(violated.violated).toBe(true);
+    expect(message.headline).toBe("1の柱の隣に電球が多すぎます");
+  });
+
+  test("置く所を探させる手順で、ルールに合うが手順の所ではない床に置こうとすると、受け付けずに手順に無い手として扱うこと", () => {
+    const progress = finishSteps(3);
+    const action = {
+      type: "cycle",
+      cellIndex: cellAt(4, 2),
+      direction: "forward",
+    } as const;
+
+    const next = performTutorialAction(lightUpTutorial, progress, action);
+    const offStep = isLightUpTutorialOffStepMove(
+      getTutorialSituation(lightUpTutorial, progress),
+      progress.boardState,
+      action,
+    );
+
+    expect(next).toBe(progress);
+    expect(offStep).toBe(true);
+  });
+
+  test("数字を伝える前は、数字の比べを見せず、伝えた後は見せること", () => {
+    const before = finishSteps(1);
+    const after = finishSteps(2);
+
+    const clueStates = [before, after].map((progress) =>
+      getLightUpTutorialCellViews(
+        getTutorialSituation(lightUpTutorial, progress),
+        progress.boardState,
+      ).some((view) => view.clueState !== null),
+    );
+
+    expect(clueStates).toEqual([false, true]);
+  });
+
+  test("印のある手順では、電球を置き終えていない印のマスを返すこと", () => {
+    const progress = press(finishSteps(2), cellAt(3, 4));
+
+    const cells = getLightUpTutorialStepCellIndices(
+      getTutorialSituation(lightUpTutorial, progress),
+      progress.boardState,
+    );
+
+    expect(cells).toEqual([cellAt(2, 5), cellAt(4, 5)]);
+  });
+});
+
+describe("findLightUpTutorialHint", () => {
+  test("手を離した後は、伝えたルールで決まる床を、決め手と一緒に示すこと", () => {
+    const progress = finishSteps(steps.length);
+
+    const hint = findLightUpTutorialHint(
+      getTutorialSituation(lightUpTutorial, progress),
+      progress.boardState,
+    );
+
+    expect(hint?.cellIndex).toBe(cellAt(4, 2));
+    expect(hint?.reasonCellIndices).toEqual([cellAt(3, 2)]);
+  });
+
+  test("答えに無い電球があれば、先にそれを示すこと", () => {
+    const progress = press(finishSteps(steps.length), cellAt(4, 1));
+
+    const hint = findLightUpTutorialHint(
+      getTutorialSituation(lightUpTutorial, progress),
+      progress.boardState,
+    );
+
+    expect(hint?.cellIndex).toBe(cellAt(4, 1));
+  });
+});

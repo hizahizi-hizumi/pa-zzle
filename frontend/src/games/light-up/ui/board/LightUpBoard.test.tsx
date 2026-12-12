@@ -220,4 +220,57 @@ describe("LightUpBoard", () => {
       expect(result).toEqual([false, false, true, false]);
     });
   });
+
+  describe("置いた電球の動き", () => {
+    let animate: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      animate = vi.fn();
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    function countBulbAnimations(): number {
+      return animate.mock.contexts.filter(
+        (element) =>
+          element instanceof Element && element.hasAttribute("data-bulb"),
+      ).length;
+    }
+
+    function renderBoard(operationId: number, boardCells: LightUpCellView[]) {
+      return (
+        <LightUpBoard
+          size={2}
+          cells={boardCells}
+          operation={{ id: operationId, type: "bulb-lit", cellIndex: 0 }}
+          interactionDisabled={false}
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+        />
+      );
+    }
+
+    test("読み込み直した直後に復元した操作では、電球をふくらませないこと", () => {
+      render(renderBoard(5, cells));
+
+      const count = countBulbAnimations();
+
+      expect(count).toBe(0);
+    });
+
+    test("新しい操作のときだけ電球をふくらませ、同じ操作のまま描き直しても流し直さないこと", () => {
+      const { rerender } = render(renderBoard(1, cells));
+      rerender(renderBoard(2, cells));
+      const afterOperation = countBulbAnimations();
+      rerender(renderBoard(2, [...cells]));
+
+      const afterRedraw = countBulbAnimations();
+
+      expect(afterOperation).toBe(1);
+      expect(afterRedraw).toBe(1);
+    });
+  });
 });

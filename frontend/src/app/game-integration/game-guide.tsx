@@ -10,6 +10,7 @@ import { HitofudePuzzleTutorial } from "@/games/hitofude-puzzle/ui/HitofudePuzzl
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeTutorial } from "@/games/ice-floor-maze/ui/IceFloorMazeTutorial";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
+import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
 import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import { MagicSquareTutorial } from "@/games/magic-square/ui/MagicSquareTutorial";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
@@ -35,8 +36,7 @@ type GuideControl = { open: boolean; onClose: () => void };
 type TutorialControl = GuideControl & { playStart?: TutorialPlayStart };
 type GuideComponents = {
   HowToPlay: ComponentType<HowToPlayDialogControl>;
-  /** チュートリアルの無いゲームでは持たず、遊び方にチュートリアルを始める操作を出さない。 */
-  Tutorial?: ComponentType<TutorialControl>;
+  Tutorial: ComponentType<TutorialControl>;
 };
 
 const guides: Record<string, GuideComponents> = {
@@ -53,7 +53,7 @@ const guides: Record<string, GuideComponents> = {
     HowToPlay: IceFloorMazeHowToPlayDialog,
     Tutorial: IceFloorMazeTutorial,
   },
-  "light-up": { HowToPlay: LightUpHowToPlayDialog },
+  "light-up": { HowToPlay: LightUpHowToPlayDialog, Tutorial: LightUpTutorial },
   "magic-square": {
     HowToPlay: MagicSquareHowToPlayDialog,
     Tutorial: MagicSquareTutorial,

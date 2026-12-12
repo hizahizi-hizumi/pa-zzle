@@ -14,6 +14,7 @@ import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpCl
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
+import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
@@ -93,6 +94,9 @@ export function LightUpPlay({
           onClose={onClose}
           onOpenTutorial={onOpenTutorial}
         />
+      )}
+      renderTutorial={({ open, onClose }) => (
+        <LightUpTutorial open={open} onClose={onClose} />
       )}
       renderResultScreen={(clearedResult) => (
         <LightUpResultScreen

@@ -1,6 +1,6 @@
 import { gallerySceneColorStyle } from "@/games/light-up/ui/gallery-scene-colors";
 
-/** プレイ画面の地。 */
+/** プレイ画面とチュートリアルの地。 */
 export function LightUpGround() {
   return (
     <div
