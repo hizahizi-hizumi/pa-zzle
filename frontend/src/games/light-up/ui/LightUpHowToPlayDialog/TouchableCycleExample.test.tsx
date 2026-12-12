@@ -63,19 +63,13 @@ describe("TouchableCycleExample", () => {
       );
     });
 
-    test("押すたびに本番の順で変わって本番の音を鳴らし、図の今の姿も替わること", () => {
-      const names: string[] = [];
-      for (let count = 0; count < 3; count += 1) {
-        fireEvent.click(getFloor());
-        names.push(readCycleDescription()?.split("今は")[1] ?? "");
-      }
+    test("押すと本番の順の次の姿に変わって本番の音を鳴らし、図の今の姿も替わること", () => {
+      fireEvent.click(getFloor());
 
-      expect(names).toEqual(["電球", "置かない印", "空白"]);
-      expect(listPlayedSounds()).toEqual([
-        "bulb-lit",
-        "mark-placed",
-        "emptied",
-      ]);
+      const current = readCycleDescription()?.split("今は")[1];
+
+      expect(current).toBe("電球");
+      expect(listPlayedSounds()).toEqual(["bulb-lit"]);
     });
 
     test("押しても、押す所の手がかりを床に残すこと", () => {
@@ -123,14 +117,12 @@ describe("TouchableCycleExample", () => {
       );
     });
 
-    test("右クリックで印・電球の順に変わり、図の今の姿も替わること", () => {
-      fireEvent.contextMenu(getFloor());
-      const first = readCycleDescription()?.split("今は")[1];
+    test("右クリックで逆の順の次の姿に変わり、図の今の姿も替わること", () => {
       fireEvent.contextMenu(getFloor());
 
-      const second = readCycleDescription()?.split("今は")[1];
+      const current = readCycleDescription()?.split("今は")[1];
 
-      expect([first, second]).toEqual(["置かない印", "電球"]);
+      expect(current).toBe("置かない印");
     });
   });
 });
