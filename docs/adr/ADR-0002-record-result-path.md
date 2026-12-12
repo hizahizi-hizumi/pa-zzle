@@ -1,13 +1,9 @@
 ---
 status: accepted
 date: 2026-10-02
-partially_superseded_by:
-  - ADR-0019
 ---
 
 # 保存したプレイ事実を結果の正本にする
-
-旧版で定めた記録の保存に失敗したときの表示経路は ADR-0019 で置き換えた。保存した記録を結果の正本とする判断は変えていない。
 
 ## 要約
 
@@ -44,6 +40,5 @@ partially_superseded_by:
 
 ## 補足
 
-- 関連: ADR-0001、ADR-0019。
+- 関連: ADR-0001、ADR-0006。
 - 現在の決まり: `docs/プロダクト/仕様/SPEC-001-プレイ履歴.md`、`docs/プロダクト/ゲーム/GAME-004-プレイ成績と評価.md`。
-- 具体的な仕様・実装・演出の検討は[整理前の記録](https://github.com/hizahizi-hizumi/pa-zzle/blob/85ca6aef7b72b7dd01626c01d8efc369c3c58550/docs/adr/ADR-0002-record-result-path.md)を参照。
