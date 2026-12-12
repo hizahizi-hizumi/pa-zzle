@@ -17,52 +17,40 @@ import { formatLightUpBoard } from "@/games/light-up/puzzle/board";
 const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("問題集", () => {
-  test.each(difficulties)(
-    "難易度 %s の全問題が、数字の満たせる正方形の盤面であること",
-    (difficulty) => {
-      const pooled = listLightUpPoolEntries(difficulty).map(
-        toLightUpPooledProblem,
-      );
-
-      expect(pooled.length).toBeGreaterThan(0);
-      expect(
-        pooled.every(
-          ({ problem, identity }) =>
-            problem.board.size === identity.conditions.size &&
-            identity.generatorVersion === LIGHT_UP_GENERATOR_VERSION,
-        ),
-      ).toBe(true);
-    },
+  const pooledByDifficulty = difficulties.map((difficulty) =>
+    listLightUpPoolEntries(difficulty).map(toLightUpPooledProblem),
   );
 
   test("どのレベルも500問あること", () => {
-    const counts = difficulties.map(
-      (difficulty) => listLightUpPoolEntries(difficulty).length,
-    );
+    const counts = pooledByDifficulty.map((pooled) => pooled.length);
 
     expect(counts).toEqual([500, 500, 500, 500, 500]);
   });
 
+  test("全問題が、今の生成器の版で、生成条件の一辺の正方形の盤面であること", () => {
+    const mismatched = pooledByDifficulty
+      .flat()
+      .filter(
+        ({ problem, identity }) =>
+          problem.board.size !== identity.conditions.size ||
+          identity.generatorVersion !== LIGHT_UP_GENERATOR_VERSION,
+      );
+
+    expect(mismatched).toEqual([]);
+  });
+
   test("盤面の一辺が6〜10で、遊び方のゴールの盤面（一辺5）と重ならないこと", () => {
-    const sizes = new Set(
-      difficulties.flatMap((difficulty) =>
-        listLightUpPoolEntries(difficulty).map(
-          (entry) => decodeLightUpPoolProblem(entry[5]).board.size,
-        ),
-      ),
-    );
+    const sizes = pooledByDifficulty
+      .flat()
+      .map(({ problem }) => problem.board.size);
 
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(6);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(10);
   });
 
   test("レベルが上がるほど盤面が狭くならないこと", () => {
-    const sizes = difficulties.map((difficulty) =>
-      Math.min(
-        ...listLightUpPoolEntries(difficulty).map(
-          (entry) => toLightUpPooledProblem(entry).problem.board.size,
-        ),
-      ),
+    const sizes = pooledByDifficulty.map((pooled) =>
+      Math.min(...pooled.map(({ problem }) => problem.board.size)),
     );
 
     expect(sizes).toEqual([...sizes].sort((left, right) => left - right));
