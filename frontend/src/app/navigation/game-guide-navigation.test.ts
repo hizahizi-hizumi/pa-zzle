@@ -1,4 +1,6 @@
+import type { NavigateFunction } from "react-router";
 import {
+  openGameGuide,
   readGameGuideDifficulty,
   readGameGuideReturnTo,
 } from "@/app/navigation/game-guide-navigation";
@@ -41,5 +43,27 @@ describe("readGameGuideDifficulty", () => {
     const result = readGameGuideDifficulty(selectedLevel);
 
     expect(result).toBe("3");
+  });
+});
+
+describe("openGameGuide", () => {
+  let navigate: NavigateFunction;
+
+  beforeEach(() => {
+    navigate = vi.fn();
+  });
+
+  test("履歴を置き換えずに、開いた画面と選んでいたレベルを渡して遊び方へ移ること", () => {
+    openGameGuide(
+      navigate,
+      "nanpure",
+      "how-to",
+      "/puzzles/nanpure?level=3",
+      "3",
+    );
+
+    expect(navigate).toHaveBeenCalledWith("/puzzles/nanpure/how-to", {
+      state: { returnTo: "/puzzles/nanpure?level=3", difficulty: "3" },
+    });
   });
 });
