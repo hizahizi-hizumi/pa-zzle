@@ -7,9 +7,13 @@ import {
 
 // 期待値は導入調査の調査コード solitaire_difficulty.py（版7）が書き出した値（research-reference.json の about）。
 
-// 調査コードの deal(seed) のうち、罠を調べた配り方。網と罠の分析は重いので、1つの配り方につき1回だけ求める。
+// 調査コードの全部の配り方との一致は analyzeSolitaireDifficulty のテストで確かめる。
+
+// 調査コードの deal(seed) のうち、罠を調べた配り方から、確かな致命の手の有無のそれぞれで分析の軽いものを選ぶ。
+// 網と罠の分析は重いので、1つの配り方につき1回だけ求める。
+const sampledSeeds = new Set([2, 53, 103, 282, 307, 363]);
 const trapCases = reference.cases.flatMap(({ seed, columns, stock, traps }) => {
-  if (traps === null) {
+  if (traps === null || !sampledSeeds.has(seed)) {
     return [];
   }
   const play = analyzeNaturalPlay({ columns, stock });
@@ -17,9 +21,14 @@ const trapCases = reference.cases.flatMap(({ seed, columns, stock, traps }) => {
 });
 
 describe("analyzeNaturalTraps", () => {
-  const cases = trapCases.map(
-    ({ seed, play, traps, expected }) => [seed, play, traps, expected] as const,
-  );
+  // 罠が無い・G が組み分けで変わらない・G が組み分けで変わる配り方の代表。
+  const representativeSeeds = new Set([282, 53, 363]);
+  const cases = trapCases
+    .filter(({ seed }) => representativeSeeds.has(seed))
+    .map(
+      ({ seed, play, traps, expected }) =>
+        [seed, play, traps, expected] as const,
+    );
 
   test.each(cases)(
     "調査コードの deal(%s) の、読むモデルの問い合わせの量と G の幅が調査コードと同じであること",
@@ -37,16 +46,12 @@ describe("analyzeNaturalTraps", () => {
 });
 
 describe("measureTrapWork", () => {
-  // 罠を調べた配り方から、確かな致命の手の有無のそれぞれで分析の軽いものを選ぶ。
-  const sampledSeeds = new Set([2, 53, 103, 282, 307, 363]);
-  const analyzed = trapCases
-    .filter(({ seed }) => sampledSeeds.has(seed))
-    .map(({ seed, play, traps }) => ({
-      seed,
-      graph: play.graph,
-      labels: traps.labels,
-      fine: traps.all.fine,
-    }));
+  const analyzed = trapCases.map(({ seed, play, traps }) => ({
+    seed,
+    graph: play.graph,
+    labels: traps.labels,
+    fine: traps.all.fine,
+  }));
   const withoutSureTrap = analyzed
     .filter(({ fine }) => fine.sure === 0)
     .map(({ seed, graph, labels }) => [seed, graph, labels] as const);
