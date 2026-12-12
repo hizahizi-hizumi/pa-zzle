@@ -1,0 +1,3380 @@
+{
+ "about": "ぬりかべ 難易度の調査コード（案A）の移植の期待値。solution は行優先で # が海、. が島。",
+ "reader": {
+  "shape_limit": 4000,
+  "shape_node_limit": 60000,
+  "trial_round_limit": 40,
+  "short_trial_rounds": 1,
+  "trial_tiers": [
+   1,
+   2
+  ]
+ },
+ "classification": {
+  "size_range": {
+   "1": [
+    6,
+    8
+   ],
+   "2": [
+    7,
+    9
+   ],
+   "3": [
+    8,
+    10
+   ],
+   "4": [
+    9,
+    12
+   ],
+   "5": [
+    10,
+    12
+   ]
+  },
+  "chain_max": 4,
+  "too_light_rounds": 3
+ },
+ "items": [
+  {
+   "seed": 0,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "0": 1,
+    "6": 1,
+    "13": 2,
+    "16": 1,
+    "22": 3
+   },
+   "solution": ".#####.#.####.##.#####...",
+   "features": {
+    "max_tier": 2,
+    "rounds": 8,
+    "tier_rounds": {
+     "1": 7,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 17,
+     "2": 3
+    },
+    "entry": 7,
+    "entry_ratio": 0.35,
+    "thin": 5,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 20
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 1,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "8": 1,
+    "14": 1,
+    "17": 4,
+    "24": 1
+   },
+   "solution": "######.#.##.##.#..######.",
+   "features": {
+    "max_tier": 4,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 7,
+     "2": 1,
+     "4": 1
+    },
+    "tier_cells": {
+     "1": 13,
+     "2": 3,
+     "4": 5
+    },
+    "entry": 6,
+    "entry_ratio": 0.2857,
+    "thin": 6,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 31,
+    "unknown0": 21
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 2,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "2": 4,
+    "9": 1,
+    "17": 3,
+    "24": 1
+   },
+   "solution": "#..###..#.######...#####.",
+   "features": {
+    "max_tier": 5,
+    "rounds": 12,
+    "tier_rounds": {
+     "1": 7,
+     "2": 2,
+     "4": 1,
+     "5": 2
+    },
+    "tier_cells": {
+     "1": 13,
+     "2": 3,
+     "4": 2,
+     "5": 3
+    },
+    "entry": 5,
+    "entry_ratio": 0.2381,
+    "thin": 10,
+    "hard_rounds": 3,
+    "t5_rounds": 2,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 62,
+    "unknown0": 21
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 3,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "5": 1,
+    "17": 5,
+    "24": 2
+   },
+   "solution": "#####.#..###.###..#.####.",
+   "features": {
+    "max_tier": 6,
+    "rounds": 11,
+    "tier_rounds": {
+     "1": 6,
+     "2": 2,
+     "4": 1,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 12,
+     "2": 5,
+     "4": 1,
+     "5": 1,
+     "6": 3
+    },
+    "entry": 3,
+    "entry_ratio": 0.1364,
+    "thin": 7,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 3,
+    "shape_aborts": 0,
+    "shape_nodes": 329,
+    "unknown0": 22
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 4,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "0": 1,
+    "7": 2,
+    "10": 2,
+    "18": 2
+   },
+   "solution": ".######..#.####.#..######",
+   "features": {
+    "max_tier": 2,
+    "rounds": 5,
+    "tier_rounds": {
+     "1": 4,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 12,
+     "2": 9
+    },
+    "entry": 2,
+    "entry_ratio": 0.0952,
+    "thin": 2,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 21
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 5,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "14": 4,
+    "16": 3
+   },
+   "solution": "######.#.##.#..#.#.######",
+   "features": {
+    "max_tier": 6,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 4,
+     "2": 3,
+     "4": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 8,
+     "2": 6,
+     "4": 7,
+     "6": 2
+    },
+    "entry": 4,
+    "entry_ratio": 0.1739,
+    "thin": 6,
+    "hard_rounds": 2,
+    "t5_rounds": 0,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 64,
+    "unknown0": 23
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 6,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "0": 1,
+    "8": 1,
+    "21": 4,
+    "26": 4,
+    "35": 2
+   },
+   "solution": ".#######.#.##.##.##.#..##..#######..",
+   "features": {
+    "max_tier": 3,
+    "rounds": 13,
+    "tier_rounds": {
+     "1": 10,
+     "2": 2,
+     "3": 1
+    },
+    "tier_cells": {
+     "1": 24,
+     "2": 6,
+     "3": 1
+    },
+    "entry": 8,
+    "entry_ratio": 0.2581,
+    "thin": 9,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 31
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 7,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "6": 1,
+    "8": 1,
+    "15": 4,
+    "18": 1,
+    "32": 4,
+    "34": 2
+   },
+   "solution": "######.#.#.####..#.#.#.###.####..#..",
+   "features": {
+    "max_tier": 3,
+    "rounds": 14,
+    "tier_rounds": {
+     "1": 9,
+     "2": 1,
+     "3": 4
+    },
+    "tier_cells": {
+     "1": 20,
+     "2": 3,
+     "3": 7
+    },
+    "entry": 9,
+    "entry_ratio": 0.3,
+    "thin": 10,
+    "hard_rounds": 4,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 30
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 8,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "4": 2,
+    "6": 3,
+    "19": 1,
+    "22": 6,
+    "31": 1,
+    "34": 1
+   },
+   "solution": "..#..#.#######...##.#..####.###.##.#",
+   "features": {
+    "max_tier": 5,
+    "rounds": 12,
+    "tier_rounds": {
+     "1": 8,
+     "2": 1,
+     "3": 2,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 21,
+     "2": 2,
+     "3": 3,
+     "5": 4
+    },
+    "entry": 9,
+    "entry_ratio": 0.3,
+    "thin": 9,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 127,
+    "unknown0": 30
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 9,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "0": 1,
+    "4": 1,
+    "8": 1,
+    "12": 1,
+    "16": 5,
+    "25": 1,
+    "32": 3
+   },
+   "solution": ".###.###.###.##..###...##.######...#",
+   "features": {
+    "max_tier": 3,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 8,
+     "3": 1
+    },
+    "tier_cells": {
+     "1": 27,
+     "3": 2
+    },
+    "entry": 15,
+    "entry_ratio": 0.5172,
+    "thin": 7,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 29
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 10,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "4": 1,
+    "16": 1,
+    "18": 10,
+    "25": 2,
+    "34": 2
+   },
+   "solution": "...#.#...###...#.#.######..#.#####.#",
+   "features": {
+    "max_tier": 5,
+    "rounds": 12,
+    "tier_rounds": {
+     "1": 9,
+     "2": 1,
+     "3": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 23,
+     "2": 4,
+     "3": 1,
+     "5": 3
+    },
+    "entry": 8,
+    "entry_ratio": 0.2581,
+    "thin": 7,
+    "hard_rounds": 2,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 157,
+    "unknown0": 31
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 11,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "7": 1,
+    "15": 3,
+    "19": 2,
+    "23": 2,
+    "28": 2
+   },
+   "solution": "#######.#..####.#.#.###.#.#..#######",
+   "features": {
+    "max_tier": 2,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 8,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 24,
+     "2": 7
+    },
+    "entry": 6,
+    "entry_ratio": 0.1935,
+    "thin": 3,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 31
+   },
+   "classification": 1
+  },
+  {
+   "seed": 12,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "6": 1,
+    "7": 1,
+    "16": 4,
+    "25": 4,
+    "28": 4,
+    "31": 1,
+    "43": 2,
+    "47": 2
+   },
+   "solution": "######..#...####.##.#..##..#..#.#.#########..#..#",
+   "features": {
+    "max_tier": 3,
+    "rounds": 15,
+    "tier_rounds": {
+     "1": 11,
+     "2": 3,
+     "3": 1
+    },
+    "tier_cells": {
+     "1": 31,
+     "2": 9,
+     "3": 1
+    },
+    "entry": 9,
+    "entry_ratio": 0.2195,
+    "thin": 9,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 41
+   },
+   "classification": 2
+  },
+  {
+   "seed": 13,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "8": 1,
+    "12": 3,
+    "20": 1,
+    "23": 3,
+    "25": 1,
+    "33": 1,
+    "41": 1,
+    "43": 1,
+    "46": 3
+   },
+   "solution": "########.#...#######.#..#.###.###.####.##.#.#..##",
+   "features": {
+    "max_tier": 4,
+    "rounds": 11,
+    "tier_rounds": {
+     "1": 9,
+     "2": 1,
+     "4": 1
+    },
+    "tier_cells": {
+     "1": 36,
+     "2": 2,
+     "4": 2
+    },
+    "entry": 17,
+    "entry_ratio": 0.425,
+    "thin": 7,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 9,
+    "unknown0": 40
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 14,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "2": 4,
+    "7": 1,
+    "12": 1,
+    "15": 4,
+    "35": 3,
+    "38": 1,
+    "40": 4,
+    "48": 1
+   },
+   "solution": "##...##.##.#.##.######..#..###.##.#.##.#.#..####.",
+   "features": {
+    "max_tier": 5,
+    "rounds": 19,
+    "tier_rounds": {
+     "1": 16,
+     "2": 1,
+     "3": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 35,
+     "2": 1,
+     "3": 1,
+     "5": 4
+    },
+    "entry": 13,
+    "entry_ratio": 0.3171,
+    "thin": 16,
+    "hard_rounds": 2,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 9,
+    "unknown0": 41
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 15,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "0": 1,
+    "8": 1,
+    "10": 2,
+    "13": 2,
+    "23": 2,
+    "31": 1,
+    "36": 2,
+    "40": 4
+   },
+   "solution": ".#######.#.#..###.####..##.####.#.##..#..########",
+   "features": {
+    "max_tier": 6,
+    "rounds": 11,
+    "tier_rounds": {
+     "1": 7,
+     "2": 2,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 19,
+     "2": 8,
+     "5": 1,
+     "6": 13
+    },
+    "entry": 8,
+    "entry_ratio": 0.1951,
+    "thin": 7,
+    "hard_rounds": 2,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 87,
+    "unknown0": 41
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 16,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "11": 2,
+    "23": 6,
+    "26": 4,
+    "28": 1,
+    "31": 1,
+    "43": 3
+   },
+   "solution": "########..#..##...#####.##.#.##.#.###.#..##..####",
+   "features": {
+    "max_tier": 6,
+    "rounds": 20,
+    "tier_rounds": {
+     "1": 15,
+     "2": 3,
+     "3": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 32,
+     "2": 6,
+     "3": 1,
+     "6": 4
+    },
+    "entry": 7,
+    "entry_ratio": 0.1628,
+    "thin": 13,
+    "hard_rounds": 2,
+    "t5_rounds": 0,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 18,
+    "unknown0": 43
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 17,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "2": 2,
+    "11": 4,
+    "15": 1,
+    "20": 1,
+    "29": 3,
+    "39": 4,
+    "42": 1
+   },
+   "solution": "#..########..##.#..#.########..#..###.#..#.######",
+   "features": {
+    "max_tier": 6,
+    "rounds": 16,
+    "tier_rounds": {
+     "1": 8,
+     "2": 2,
+     "3": 1,
+     "4": 2,
+     "6": 3
+    },
+    "tier_cells": {
+     "1": 24,
+     "2": 3,
+     "3": 1,
+     "4": 4,
+     "6": 10
+    },
+    "entry": 9,
+    "entry_ratio": 0.2143,
+    "thin": 10,
+    "hard_rounds": 6,
+    "t5_rounds": 0,
+    "t6_rounds": 3,
+    "t6_chain_max": 4,
+    "shape_aborts": 0,
+    "shape_nodes": 356,
+    "unknown0": 42
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 18,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "0": 1,
+    "2": 1,
+    "7": 1,
+    "11": 2,
+    "14": 3,
+    "17": 1,
+    "31": 1,
+    "35": 3,
+    "42": 3,
+    "46": 2,
+    "52": 1,
+    "57": 2,
+    "63": 1
+   },
+   "solution": ".#.####.###.#..##.#.#.#########.#.#...###..###.#####.#.##..####.",
+   "features": {
+    "max_tier": 2,
+    "rounds": 15,
+    "tier_rounds": {
+     "1": 14,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 50,
+     "2": 1
+    },
+    "entry": 21,
+    "entry_ratio": 0.4118,
+    "thin": 8,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 51
+   },
+   "classification": 1
+  },
+  {
+   "seed": 19,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "1": 4,
+    "3": 4,
+    "19": 3,
+    "21": 2,
+    "32": 1,
+    "35": 2,
+    "38": 2,
+    "41": 1,
+    "53": 2,
+    "55": 1,
+    "57": 2
+   },
+   "solution": "..#....#.#######.#..#..###.#####.##.#..##.#.########..#.#..#####",
+   "features": {
+    "max_tier": 2,
+    "rounds": 10,
+    "tier_rounds": {
+     "1": 9,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 41,
+     "2": 12
+    },
+    "entry": 12,
+    "entry_ratio": 0.2264,
+    "thin": 3,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 53
+   },
+   "classification": 1
+  },
+  {
+   "seed": 20,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "9": 1,
+    "12": 2,
+    "14": 5,
+    "16": 1,
+    "26": 2,
+    "28": 4,
+    "31": 1,
+    "32": 1,
+    "43": 1,
+    "47": 3,
+    "53": 5,
+    "57": 2
+   },
+   "solution": "#####...#.#..#...#########.#..#..#.#..#####.###.#.##..#.#.#...#.",
+   "features": {
+    "max_tier": 3,
+    "rounds": 19,
+    "tier_rounds": {
+     "1": 12,
+     "2": 4,
+     "3": 3
+    },
+    "tier_cells": {
+     "1": 35,
+     "2": 12,
+     "3": 5
+    },
+    "entry": 17,
+    "entry_ratio": 0.3269,
+    "thin": 13,
+    "hard_rounds": 3,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 52
+   },
+   "classification": 2
+  },
+  {
+   "seed": 21,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "2": 4,
+    "4": 1,
+    "15": 3,
+    "20": 1,
+    "26": 2,
+    "33": 1,
+    "38": 2,
+    "43": 1,
+    "50": 2,
+    "52": 3
+   },
+   "solution": "##.#.####..###..#.##.#.###..#####.###..####.#####..#...#########",
+   "features": {
+    "max_tier": 4,
+    "rounds": 11,
+    "tier_rounds": {
+     "1": 9,
+     "2": 1,
+     "4": 1
+    },
+    "tier_cells": {
+     "1": 39,
+     "2": 12,
+     "4": 3
+    },
+    "entry": 14,
+    "entry_ratio": 0.2593,
+    "thin": 4,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 11,
+    "unknown0": 54
+   },
+   "classification": 3
+  },
+  {
+   "seed": 23,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "4": 4,
+    "10": 1,
+    "14": 2,
+    "16": 4,
+    "28": 1,
+    "38": 2,
+    "40": 1,
+    "43": 4,
+    "55": 2,
+    "56": 1,
+    "58": 4
+   },
+   "solution": ".##...##.#.#.#.#.#####.#.#.#.#####.##..#.#..########.#...#...###",
+   "features": {
+    "max_tier": 5,
+    "rounds": 20,
+    "tier_rounds": {
+     "1": 15,
+     "2": 1,
+     "3": 2,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 36,
+     "2": 7,
+     "3": 4,
+     "4": 3,
+     "5": 3
+    },
+    "entry": 12,
+    "entry_ratio": 0.2264,
+    "thin": 13,
+    "hard_rounds": 4,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 59,
+    "unknown0": 53
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 24,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "1": 1,
+    "4": 4,
+    "17": 2,
+    "20": 2,
+    "30": 1,
+    "34": 2,
+    "36": 1,
+    "48": 4,
+    "50": 3,
+    "53": 1,
+    "58": 1,
+    "60": 3,
+    "72": 2,
+    "76": 4
+   },
+   "solution": "#.#..########..#..#..#########.#.#.#.#.##.#.##...#.##.####.#.##.#.###..#.#...####",
+   "features": {
+    "max_tier": 3,
+    "rounds": 20,
+    "tier_rounds": {
+     "1": 15,
+     "2": 3,
+     "3": 2
+    },
+    "tier_cells": {
+     "1": 51,
+     "2": 11,
+     "3": 5
+    },
+    "entry": 18,
+    "entry_ratio": 0.2687,
+    "thin": 11,
+    "hard_rounds": 2,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 67
+   },
+   "classification": 2
+  },
+  {
+   "seed": 25,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "2": 2,
+    "6": 2,
+    "12": 2,
+    "19": 1,
+    "23": 1,
+    "25": 2,
+    "27": 1,
+    "31": 1,
+    "41": 3,
+    "49": 1,
+    "56": 4,
+    "61": 4,
+    "64": 1,
+    "66": 2
+   },
+   "solution": "#..##..#####.###.##.#.#.#.#.###.######.##...##..#.######.###..##.#..#..##########",
+   "features": {
+    "max_tier": 6,
+    "rounds": 22,
+    "tier_rounds": {
+     "1": 15,
+     "2": 2,
+     "4": 1,
+     "5": 2,
+     "6": 2
+    },
+    "tier_cells": {
+     "1": 50,
+     "2": 7,
+     "4": 2,
+     "5": 3,
+     "6": 5
+    },
+    "entry": 21,
+    "entry_ratio": 0.3134,
+    "thin": 16,
+    "hard_rounds": 5,
+    "t5_rounds": 2,
+    "t6_rounds": 2,
+    "t6_chain_max": 5,
+    "shape_aborts": 0,
+    "shape_nodes": 238,
+    "unknown0": 67
+   },
+   "classification": "out:long-trial"
+  },
+  {
+   "seed": 26,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "6": 1,
+    "10": 3,
+    "13": 1,
+    "24": 4,
+    "28": 5,
+    "35": 3,
+    "42": 2,
+    "50": 1,
+    "58": 3,
+    "64": 1,
+    "68": 1,
+    "70": 2,
+    "72": 1,
+    "80": 1
+   },
+   "solution": "######.###..#.###.##.##..#.#.##..##.#...##..##.###.######..##.##.#.#.#.#.#######.",
+   "features": {
+    "max_tier": 2,
+    "rounds": 21,
+    "tier_rounds": {
+     "1": 20,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 66,
+     "2": 1
+    },
+    "entry": 22,
+    "entry_ratio": 0.3284,
+    "thin": 15,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 67
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 27,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "9": 1,
+    "12": 5,
+    "16": 1,
+    "24": 1,
+    "27": 1,
+    "37": 6,
+    "44": 2,
+    "49": 4,
+    "54": 2,
+    "59": 1,
+    "67": 1,
+    "70": 2,
+    "78": 1
+   },
+   "solution": "#########.#....#.#####.#.##.#.#####.#..#...#.##.#.####.#.##.#.#.#.#.##.#######.##",
+   "features": {
+    "max_tier": 5,
+    "rounds": 27,
+    "tier_rounds": {
+     "1": 21,
+     "2": 1,
+     "3": 2,
+     "4": 2,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 55,
+     "2": 6,
+     "3": 2,
+     "4": 3,
+     "5": 2
+    },
+    "entry": 20,
+    "entry_ratio": 0.2941,
+    "thin": 21,
+    "hard_rounds": 5,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 351,
+    "unknown0": 68
+   },
+   "classification": 4
+  },
+  {
+   "seed": 28,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "4": 1,
+    "10": 1,
+    "21": 3,
+    "24": 3,
+    "38": 3,
+    "40": 2,
+    "43": 2,
+    "46": 1,
+    "48": 5,
+    "53": 1,
+    "61": 2,
+    "68": 2
+   },
+   "solution": "####.#####.#.##..####..#.###..####.###.#..#.##.#.####.###.#.#.##...#.#.##########",
+   "features": {
+    "max_tier": 2,
+    "rounds": 14,
+    "tier_rounds": {
+     "1": 13,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 60,
+     "2": 9
+    },
+    "entry": 16,
+    "entry_ratio": 0.2319,
+    "thin": 4,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 69
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 29,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "10": 1,
+    "12": 1,
+    "16": 3,
+    "20": 1,
+    "28": 1,
+    "39": 1,
+    "43": 2,
+    "50": 5,
+    "54": 5,
+    "57": 1,
+    "61": 1,
+    "77": 2,
+    "79": 2
+   },
+   "solution": "##########.#.#...###.#######.##..#.####.#.#.##.###.###..#.#.#.##..##########..#..",
+   "features": {
+    "max_tier": 5,
+    "rounds": 21,
+    "tier_rounds": {
+     "1": 15,
+     "2": 2,
+     "3": 1,
+     "4": 2,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 51,
+     "2": 8,
+     "3": 1,
+     "4": 7,
+     "5": 1
+    },
+    "entry": 22,
+    "entry_ratio": 0.3235,
+    "thin": 15,
+    "hard_rounds": 4,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 197,
+    "unknown0": 68
+   },
+   "classification": 4
+  },
+  {
+   "seed": 30,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "10": 3,
+    "13": 3,
+    "26": 3,
+    "38": 4,
+    "42": 3,
+    "49": 3,
+    "53": 1,
+    "55": 2,
+    "57": 2,
+    "66": 1,
+    "71": 2,
+    "73": 3,
+    "77": 3,
+    "85": 1
+   },
+   "solution": "##########..#.#.#..##.#.#..#.####.####.##..##.#.#.#.#.#.#.#.######.##.#.#..##.###.#.#.#..###########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 30,
+    "tier_rounds": {
+     "1": 26,
+     "2": 2,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 67,
+     "2": 14,
+     "4": 3,
+     "5": 2
+    },
+    "entry": 15,
+    "entry_ratio": 0.1744,
+    "thin": 20,
+    "hard_rounds": 2,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 21,
+    "unknown0": 86
+   },
+   "classification": 4
+  },
+  {
+   "seed": 32,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "7": 2,
+    "10": 1,
+    "12": 2,
+    "15": 1,
+    "19": 1,
+    "32": 2,
+    "36": 3,
+    "39": 4,
+    "40": 1,
+    "47": 1,
+    "51": 2,
+    "54": 1,
+    "56": 1,
+    "68": 3,
+    "71": 3,
+    "76": 1,
+    "84": 2,
+    "91": 1,
+    "96": 1
+   },
+   "solution": "#######.##.#..#.#.#.###########..#...#...######.#.#..#.#.##.########.##..#.#.#.###.#.###.##.####.###",
+   "features": {
+    "max_tier": 2,
+    "rounds": 12,
+    "tier_rounds": {
+     "1": 11,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 68,
+     "2": 13
+    },
+    "entry": 32,
+    "entry_ratio": 0.3951,
+    "thin": 4,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 81
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 33,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "13": 3,
+    "18": 5,
+    "34": 1,
+    "36": 4,
+    "41": 3,
+    "50": 2,
+    "63": 4,
+    "66": 1,
+    "77": 4,
+    "84": 5,
+    "86": 1
+   },
+   "solution": "###########...#....#########.##..#.#.####.####...#.##..#####.#..##.#.#####.##..##....#.#.###########",
+   "features": {
+    "max_tier": 6,
+    "rounds": 32,
+    "tier_rounds": {
+     "1": 18,
+     "2": 5,
+     "4": 2,
+     "5": 3,
+     "6": 4
+    },
+    "tier_cells": {
+     "1": 55,
+     "2": 13,
+     "4": 3,
+     "5": 3,
+     "6": 15
+    },
+    "entry": 13,
+    "entry_ratio": 0.1461,
+    "thin": 23,
+    "hard_rounds": 9,
+    "t5_rounds": 3,
+    "t6_rounds": 4,
+    "t6_chain_max": 8,
+    "shape_aborts": 0,
+    "shape_nodes": 1783,
+    "unknown0": 89
+   },
+   "classification": "out:long-trial"
+  },
+  {
+   "seed": 35,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "5": 3,
+    "11": 1,
+    "13": 1,
+    "17": 2,
+    "20": 1,
+    "33": 2,
+    "38": 3,
+    "41": 2,
+    "45": 1,
+    "53": 1,
+    "58": 1,
+    "64": 1,
+    "71": 2,
+    "73": 1,
+    "78": 2,
+    "86": 5,
+    "92": 1,
+    "97": 1
+   },
+   "solution": "#####.#####.#.#.#..#.####.######..###..##.###.#.###.#.####.#####.#.####.#.##.#.##.##...#.###.####.##",
+   "features": {
+    "max_tier": 5,
+    "rounds": 19,
+    "tier_rounds": {
+     "1": 17,
+     "2": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 64,
+     "2": 13,
+     "5": 5
+    },
+    "entry": 30,
+    "entry_ratio": 0.3659,
+    "thin": 11,
+    "hard_rounds": 1,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 32,
+    "unknown0": 82
+   },
+   "classification": 4
+  },
+  {
+   "seed": 36,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "13": 3,
+    "17": 1,
+    "19": 3,
+    "22": 2,
+    "28": 1,
+    "30": 2,
+    "36": 1,
+    "39": 2,
+    "49": 4,
+    "53": 1,
+    "58": 1,
+    "64": 1,
+    "68": 2,
+    "78": 2,
+    "81": 3,
+    "84": 1,
+    "88": 1,
+    "92": 1,
+    "97": 3,
+    "101": 1,
+    "103": 2,
+    "118": 4,
+    "121": 2,
+    "124": 1,
+    "126": 1,
+    "131": 1
+   },
+   "solution": "#############...#.#..#.#####.#.#.#.#.#..##.######.###.##.#.##..#.#.#.#####.###.##..#.###.###.#.##...#.#.###########.#..##..#.#.#..#.############",
+   "features": {
+    "max_tier": 2,
+    "rounds": 16,
+    "tier_rounds": {
+     "1": 15,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 100,
+     "2": 18
+    },
+    "entry": 44,
+    "entry_ratio": 0.3729,
+    "thin": 6,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 118
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 37,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "1": 1,
+    "3": 4,
+    "8": 1,
+    "25": 1,
+    "28": 3,
+    "32": 2,
+    "34": 3,
+    "36": 1,
+    "38": 1,
+    "52": 4,
+    "55": 2,
+    "62": 4,
+    "76": 1,
+    "79": 4,
+    "97": 3,
+    "102": 2,
+    "106": 4,
+    "116": 1,
+    "127": 4,
+    "130": 2,
+    "133": 3
+   },
+   "solution": "#.#....#.#############.##.#...#..#.#.#.#######.####...#..####..##.####.##..#.#...#.#########.#.##...#..###.#########.####..#....#..##.##########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 34,
+    "tier_rounds": {
+     "1": 25,
+     "2": 5,
+     "3": 2,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 86,
+     "2": 27,
+     "3": 2,
+     "4": 7,
+     "5": 1
+    },
+    "entry": 24,
+    "entry_ratio": 0.1951,
+    "thin": 18,
+    "hard_rounds": 4,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 128,
+    "unknown0": 123
+   },
+   "classification": 4
+  },
+  {
+   "seed": 38,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "3": 2,
+    "11": 1,
+    "13": 1,
+    "18": 1,
+    "20": 2,
+    "24": 1,
+    "26": 4,
+    "29": 2,
+    "43": 1,
+    "52": 1,
+    "57": 4,
+    "68": 1,
+    "74": 5,
+    "78": 3,
+    "82": 2,
+    "84": 1,
+    "93": 2,
+    "101": 2,
+    "106": 1,
+    "114": 5,
+    "117": 2,
+    "119": 1,
+    "121": 4,
+    "124": 2,
+    "134": 1,
+    "143": 1
+   },
+   "solution": "###..######.#.####.#..##.#..#.####.###..#.#.#..##.##.####.###..###.#.#.###..#..###.#.#######..####.#..#.##.##..###..#.#.#.##.#..#.####.#.######.",
+   "features": {
+    "max_tier": 6,
+    "rounds": 22,
+    "tier_rounds": {
+     "1": 16,
+     "2": 1,
+     "3": 1,
+     "4": 2,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 92,
+     "2": 5,
+     "3": 1,
+     "4": 3,
+     "5": 2,
+     "6": 15
+    },
+    "entry": 38,
+    "entry_ratio": 0.322,
+    "thin": 8,
+    "hard_rounds": 5,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 5,
+    "shape_aborts": 0,
+    "shape_nodes": 611,
+    "unknown0": 118
+   },
+   "classification": "out:long-trial"
+  },
+  {
+   "seed": 42,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "0": 1,
+    "7": 2,
+    "14": 2,
+    "18": 3
+   },
+   "solution": ".#####..#.####.#...######",
+   "features": {
+    "max_tier": 1,
+    "rounds": 10,
+    "tier_rounds": {
+     "1": 10
+    },
+    "tier_cells": {
+     "1": 21
+    },
+    "entry": 4,
+    "entry_ratio": 0.1905,
+    "thin": 6,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 21
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 43,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "3": 1,
+    "14": 3,
+    "16": 3
+   },
+   "solution": "###.##.####.#..#.#.######",
+   "features": {
+    "max_tier": 2,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 8,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 17,
+     "2": 5
+    },
+    "entry": 3,
+    "entry_ratio": 0.1364,
+    "thin": 5,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 22
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 44,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "6": 1,
+    "9": 2,
+    "17": 3
+   },
+   "solution": "######.#..######...######",
+   "features": {
+    "max_tier": 5,
+    "rounds": 7,
+    "tier_rounds": {
+     "1": 5,
+     "2": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 15,
+     "2": 5,
+     "5": 2
+    },
+    "entry": 4,
+    "entry_ratio": 0.1818,
+    "thin": 3,
+    "hard_rounds": 1,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 16,
+    "unknown0": 22
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 45,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "2": 1,
+    "5": 3,
+    "9": 1,
+    "17": 2,
+    "24": 2
+   },
+   "solution": "##.##.###..#.##.#.#.####.",
+   "features": {
+    "max_tier": 2,
+    "rounds": 7,
+    "tier_rounds": {
+     "1": 6,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 17,
+     "2": 3
+    },
+    "entry": 6,
+    "entry_ratio": 0.3,
+    "thin": 4,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 20
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 46,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "3": 1,
+    "11": 10,
+    "13": 1,
+    "23": 1
+   },
+   "solution": "..#.#..###..#.#..###..#.#",
+   "features": {
+    "max_tier": 6,
+    "rounds": 4,
+    "tier_rounds": {
+     "1": 2,
+     "2": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 10,
+     "2": 7,
+     "6": 4
+    },
+    "entry": 8,
+    "entry_ratio": 0.381,
+    "thin": 1,
+    "hard_rounds": 1,
+    "t5_rounds": 0,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 538,
+    "unknown0": 21
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 47,
+   "width": 5,
+   "height": 5,
+   "clues": {
+    "3": 2,
+    "6": 1,
+    "16": 3,
+    "24": 1
+   },
+   "solution": "###.##.#.#######...#####.",
+   "features": {
+    "max_tier": 2,
+    "rounds": 7,
+    "tier_rounds": {
+     "1": 6,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 18,
+     "2": 3
+    },
+    "entry": 6,
+    "entry_ratio": 0.2857,
+    "thin": 3,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 21
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 48,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "4": 1,
+    "6": 1,
+    "8": 1,
+    "15": 2,
+    "18": 2,
+    "23": 4,
+    "31": 1
+   },
+   "solution": "####.#.#.######..#..###.###...#.####",
+   "features": {
+    "max_tier": 2,
+    "rounds": 11,
+    "tier_rounds": {
+     "1": 10,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 28,
+     "2": 1
+    },
+    "entry": 12,
+    "entry_ratio": 0.4138,
+    "thin": 9,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 29
+   },
+   "classification": 1
+  },
+  {
+   "seed": 49,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "1": 3,
+    "10": 1,
+    "14": 4,
+    "19": 2,
+    "34": 2
+   },
+   "solution": "#..####.##.###..###.#..##.#######..#",
+   "features": {
+    "max_tier": 5,
+    "rounds": 13,
+    "tier_rounds": {
+     "1": 9,
+     "2": 3,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 19,
+     "2": 11,
+     "5": 1
+    },
+    "entry": 6,
+    "entry_ratio": 0.1935,
+    "thin": 11,
+    "hard_rounds": 1,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 9,
+    "unknown0": 31
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 50,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "1": 1,
+    "8": 1,
+    "15": 3,
+    "19": 3,
+    "33": 3
+   },
+   "solution": "#.######.#.##.#..##.#####.#..####.##",
+   "features": {
+    "max_tier": 6,
+    "rounds": 11,
+    "tier_rounds": {
+     "1": 7,
+     "2": 1,
+     "4": 1,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 15,
+     "2": 6,
+     "4": 2,
+     "5": 1,
+     "6": 7
+    },
+    "entry": 5,
+    "entry_ratio": 0.1613,
+    "thin": 8,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 70,
+    "unknown0": 31
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 51,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "9": 2,
+    "14": 3,
+    "26": 1,
+    "28": 2,
+    "30": 2
+   },
+   "solution": "#######.#..##..#######.#.#.#.#.#####",
+   "features": {
+    "max_tier": 2,
+    "rounds": 7,
+    "tier_rounds": {
+     "1": 6,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 17,
+     "2": 14
+    },
+    "entry": 6,
+    "entry_ratio": 0.1935,
+    "thin": 3,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 31
+   },
+   "classification": 1
+  },
+  {
+   "seed": 52,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "3": 4,
+    "10": 2,
+    "14": 5,
+    "25": 1,
+    "35": 2
+   },
+   "solution": "....######.##..#.###..###.#.#.#####.",
+   "features": {
+    "max_tier": 5,
+    "rounds": 12,
+    "tier_rounds": {
+     "1": 8,
+     "2": 1,
+     "3": 1,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 21,
+     "2": 1,
+     "3": 1,
+     "4": 4,
+     "5": 4
+    },
+    "entry": 6,
+    "entry_ratio": 0.1935,
+    "thin": 6,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 32,
+    "unknown0": 31
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 53,
+   "width": 6,
+   "height": 6,
+   "clues": {
+    "9": 2,
+    "14": 3,
+    "25": 1,
+    "27": 1,
+    "29": 3,
+    "30": 1
+   },
+   "solution": "#######.#..##..#######..#.#.#..#####",
+   "features": {
+    "max_tier": 2,
+    "rounds": 6,
+    "tier_rounds": {
+     "1": 5,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 22,
+     "2": 8
+    },
+    "entry": 9,
+    "entry_ratio": 0.3,
+    "thin": 1,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 30
+   },
+   "classification": 1
+  },
+  {
+   "seed": 54,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "4": 1,
+    "9": 3,
+    "17": 4,
+    "35": 4,
+    "39": 3,
+    "41": 4,
+    "44": 1
+   },
+   "solution": "####.###..##.##.#...########..#..#..###.#..#.##..",
+   "features": {
+    "max_tier": 5,
+    "rounds": 17,
+    "tier_rounds": {
+     "1": 12,
+     "2": 1,
+     "3": 2,
+     "5": 2
+    },
+    "tier_cells": {
+     "1": 29,
+     "2": 3,
+     "3": 6,
+     "5": 4
+    },
+    "entry": 9,
+    "entry_ratio": 0.2143,
+    "thin": 11,
+    "hard_rounds": 4,
+    "t5_rounds": 2,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 21,
+    "unknown0": 42
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 55,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "8": 1,
+    "10": 1,
+    "12": 1,
+    "14": 1,
+    "16": 1,
+    "18": 1,
+    "27": 1,
+    "36": 4,
+    "40": 3,
+    "42": 1
+   },
+   "solution": "########.#.#.#.#.#.########.#..#.###..#..#.######",
+   "features": {
+    "max_tier": 4,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 6,
+     "2": 1,
+     "4": 2
+    },
+    "tier_cells": {
+     "1": 30,
+     "2": 1,
+     "4": 8
+    },
+    "entry": 18,
+    "entry_ratio": 0.4615,
+    "thin": 5,
+    "hard_rounds": 2,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 38,
+    "unknown0": 39
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 56,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "0": 3,
+    "2": 1,
+    "10": 3,
+    "19": 2,
+    "29": 2,
+    "31": 2,
+    "33": 2,
+    "42": 1,
+    "48": 1
+   },
+   "solution": ".#.####.##.#.#.#..#.#########.#.#.##.#.#.#.#####.",
+   "features": {
+    "max_tier": 2,
+    "rounds": 9,
+    "tier_rounds": {
+     "1": 8,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 29,
+     "2": 11
+    },
+    "entry": 10,
+    "entry_ratio": 0.25,
+    "thin": 4,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 40
+   },
+   "classification": 1
+  },
+  {
+   "seed": 57,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "1": 3,
+    "5": 1,
+    "14": 1,
+    "17": 5,
+    "33": 5,
+    "45": 3
+   },
+   "solution": "#...#.########.#..#.###.##.##..#..######.##...###",
+   "features": {
+    "max_tier": 6,
+    "rounds": 18,
+    "tier_rounds": {
+     "1": 9,
+     "2": 1,
+     "3": 3,
+     "4": 2,
+     "5": 2,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 20,
+     "2": 4,
+     "3": 3,
+     "4": 9,
+     "5": 2,
+     "6": 5
+    },
+    "entry": 6,
+    "entry_ratio": 0.1395,
+    "thin": 11,
+    "hard_rounds": 8,
+    "t5_rounds": 2,
+    "t6_rounds": 1,
+    "t6_chain_max": 8,
+    "shape_aborts": 0,
+    "shape_nodes": 964,
+    "unknown0": 43
+   },
+   "classification": "out:long-trial"
+  },
+  {
+   "seed": 58,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "7": 1,
+    "9": 5,
+    "23": 6,
+    "28": 1,
+    "40": 2,
+    "43": 1
+   },
+   "solution": "#######.#....######.##...###.#..#.####.#.##.#####",
+   "features": {
+    "max_tier": 5,
+    "rounds": 18,
+    "tier_rounds": {
+     "1": 8,
+     "2": 2,
+     "3": 1,
+     "4": 3,
+     "5": 4
+    },
+    "tier_cells": {
+     "1": 21,
+     "2": 5,
+     "3": 1,
+     "4": 7,
+     "5": 9
+    },
+    "entry": 10,
+    "entry_ratio": 0.2326,
+    "thin": 13,
+    "hard_rounds": 8,
+    "t5_rounds": 4,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 854,
+    "unknown0": 43
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 59,
+   "width": 7,
+   "height": 7,
+   "clues": {
+    "0": 1,
+    "11": 1,
+    "13": 1,
+    "14": 1,
+    "16": 2,
+    "25": 2,
+    "30": 3,
+    "38": 1,
+    "40": 1
+   },
+   "solution": ".########.#.#..#.########..##..#####.#.#.########",
+   "features": {
+    "max_tier": 2,
+    "rounds": 5,
+    "tier_rounds": {
+     "1": 4,
+     "2": 1
+    },
+    "tier_cells": {
+     "1": 31,
+     "2": 9
+    },
+    "entry": 18,
+    "entry_ratio": 0.45,
+    "thin": 0,
+    "hard_rounds": 0,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 0,
+    "unknown0": 40
+   },
+   "classification": 1
+  },
+  {
+   "seed": 60,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "0": 2,
+    "11": 1,
+    "13": 2,
+    "17": 2,
+    "24": 2,
+    "28": 2,
+    "30": 1,
+    "41": 4,
+    "46": 3,
+    "51": 1,
+    "61": 1
+   },
+   "solution": "..#########.#..##..#####.###.#.#.#.#.####..##..##.#.##.######.##",
+   "features": {
+    "max_tier": 5,
+    "rounds": 21,
+    "tier_rounds": {
+     "1": 15,
+     "2": 3,
+     "3": 1,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 40,
+     "2": 9,
+     "3": 1,
+     "4": 2,
+     "5": 1
+    },
+    "entry": 17,
+    "entry_ratio": 0.3208,
+    "thin": 16,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 24,
+    "unknown0": 53
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 62,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "0": 1,
+    "4": 3,
+    "7": 1,
+    "14": 1,
+    "20": 2,
+    "32": 4,
+    "35": 1,
+    "37": 3,
+    "52": 5,
+    "55": 1
+   },
+   "solution": ".#...##.######.##.#..####.####.#..#.#..##########.....#.########",
+   "features": {
+    "max_tier": 4,
+    "rounds": 18,
+    "tier_rounds": {
+     "1": 13,
+     "2": 2,
+     "3": 1,
+     "4": 2
+    },
+    "tier_cells": {
+     "1": 37,
+     "2": 6,
+     "3": 1,
+     "4": 10
+    },
+    "entry": 14,
+    "entry_ratio": 0.2593,
+    "thin": 11,
+    "hard_rounds": 3,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 185,
+    "unknown0": 54
+   },
+   "classification": 3
+  },
+  {
+   "seed": 63,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "6": 2,
+    "11": 3,
+    "20": 1,
+    "24": 1,
+    "26": 1,
+    "43": 5,
+    "48": 1,
+    "52": 1,
+    "54": 6
+   },
+   "solution": "#####..##...########.#.#.#.###.####.#..##...##.#.#.#.#.#########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 19,
+    "tier_rounds": {
+     "1": 12,
+     "2": 4,
+     "3": 2,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 36,
+     "2": 10,
+     "3": 4,
+     "5": 5
+    },
+    "entry": 17,
+    "entry_ratio": 0.3091,
+    "thin": 14,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 26,
+    "unknown0": 55
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 64,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "7": 1,
+    "9": 1,
+    "11": 1,
+    "13": 1,
+    "22": 1,
+    "24": 1,
+    "26": 4,
+    "29": 2,
+    "31": 1,
+    "46": 1,
+    "48": 2,
+    "50": 1,
+    "52": 1,
+    "59": 1,
+    "62": 1
+   },
+   "solution": "#######.#.#.#.########.#.#..#.#.##..#.##.#####.#.#.#.######.##.#",
+   "features": {
+    "max_tier": 4,
+    "rounds": 8,
+    "tier_rounds": {
+     "1": 5,
+     "2": 1,
+     "3": 1,
+     "4": 1
+    },
+    "tier_cells": {
+     "1": 44,
+     "2": 1,
+     "3": 1,
+     "4": 3
+    },
+    "entry": 31,
+    "entry_ratio": 0.6327,
+    "thin": 5,
+    "hard_rounds": 2,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 22,
+    "unknown0": 49
+   },
+   "classification": 3
+  },
+  {
+   "seed": 65,
+   "width": 8,
+   "height": 8,
+   "clues": {
+    "9": 2,
+    "14": 4,
+    "25": 2,
+    "30": 6,
+    "36": 1,
+    "40": 1,
+    "50": 2,
+    "56": 1,
+    "59": 1
+   },
+   "solution": "#########..#...#####.####..###.#####.#.#.#.###.###.#...#.##.####",
+   "features": {
+    "max_tier": 4,
+    "rounds": 20,
+    "tier_rounds": {
+     "1": 14,
+     "2": 2,
+     "3": 3,
+     "4": 1
+    },
+    "tier_cells": {
+     "1": 34,
+     "2": 7,
+     "3": 8,
+     "4": 6
+    },
+    "entry": 13,
+    "entry_ratio": 0.2364,
+    "thin": 13,
+    "hard_rounds": 4,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 25,
+    "unknown0": 55
+   },
+   "classification": 3
+  },
+  {
+   "seed": 66,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "3": 3,
+    "9": 1,
+    "14": 1,
+    "16": 2,
+    "32": 3,
+    "37": 3,
+    "43": 1,
+    "49": 2,
+    "56": 2,
+    "61": 2,
+    "66": 1,
+    "68": 1,
+    "73": 1
+   },
+   "solution": "###.#####.#..#.#.########.##.#...####..####.#####..####..####.####.#.#.##.#######",
+   "features": {
+    "max_tier": 4,
+    "rounds": 18,
+    "tier_rounds": {
+     "1": 13,
+     "2": 2,
+     "3": 1,
+     "4": 2
+    },
+    "tier_cells": {
+     "1": 49,
+     "2": 15,
+     "3": 1,
+     "4": 3
+    },
+    "entry": 21,
+    "entry_ratio": 0.3088,
+    "thin": 11,
+    "hard_rounds": 3,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 49,
+    "unknown0": 68
+   },
+   "classification": 3
+  },
+  {
+   "seed": 67,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "10": 3,
+    "22": 3,
+    "24": 4,
+    "27": 1,
+    "37": 3,
+    "39": 1,
+    "50": 1,
+    "52": 3,
+    "57": 4,
+    "69": 2,
+    "80": 2
+   },
+   "solution": "##########..#.#..###.#.#..#.###.#####.#.##..##..##.#.####.######...#..#.########.",
+   "features": {
+    "max_tier": 6,
+    "rounds": 26,
+    "tier_rounds": {
+     "1": 20,
+     "2": 3,
+     "4": 1,
+     "6": 2
+    },
+    "tier_cells": {
+     "1": 47,
+     "2": 10,
+     "4": 4,
+     "6": 9
+    },
+    "entry": 12,
+    "entry_ratio": 0.1714,
+    "thin": 17,
+    "hard_rounds": 3,
+    "t5_rounds": 0,
+    "t6_rounds": 2,
+    "t6_chain_max": 3,
+    "shape_aborts": 0,
+    "shape_nodes": 172,
+    "unknown0": 70
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 68,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "4": 7,
+    "10": 1,
+    "15": 2,
+    "26": 1,
+    "29": 2,
+    "36": 1,
+    "47": 2,
+    "51": 4,
+    "53": 3,
+    "55": 1,
+    "59": 4,
+    "70": 1,
+    "72": 2
+   },
+   "solution": "##...#####.#..#..#####.###.#..#.#.##.####..#.##..##.#.#.###.##.###...#.#..#######",
+   "features": {
+    "max_tier": 5,
+    "rounds": 16,
+    "tier_rounds": {
+     "1": 10,
+     "2": 1,
+     "3": 2,
+     "4": 1,
+     "5": 2
+    },
+    "tier_cells": {
+     "1": 50,
+     "2": 7,
+     "3": 2,
+     "4": 2,
+     "5": 7
+    },
+    "entry": 22,
+    "entry_ratio": 0.3235,
+    "thin": 8,
+    "hard_rounds": 5,
+    "t5_rounds": 2,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 202,
+    "unknown0": 68
+   },
+   "classification": 4
+  },
+  {
+   "seed": 69,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "9": 1,
+    "20": 2,
+    "22": 4,
+    "26": 3,
+    "30": 4,
+    "36": 2,
+    "42": 1,
+    "50": 1,
+    "53": 2,
+    "61": 2,
+    "64": 2,
+    "66": 3,
+    "72": 1,
+    "78": 2
+   },
+   "solution": "#########.#.#..#.###.#..#...##.#####.#...#.#.#####.##.#.#.##..##.#..####.#####..#",
+   "features": {
+    "max_tier": 6,
+    "rounds": 24,
+    "tier_rounds": {
+     "1": 19,
+     "2": 2,
+     "3": 1,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 49,
+     "2": 6,
+     "3": 2,
+     "5": 1,
+     "6": 9
+    },
+    "entry": 17,
+    "entry_ratio": 0.2537,
+    "thin": 19,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 80,
+    "unknown0": 67
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 70,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "0": 1,
+    "12": 3,
+    "14": 1,
+    "16": 2,
+    "30": 1,
+    "32": 1,
+    "37": 3,
+    "42": 2,
+    "45": 4,
+    "49": 3,
+    "53": 2,
+    "60": 1,
+    "74": 1,
+    "77": 2,
+    "79": 1
+   },
+   "solution": ".#########...#.#.########.##.#.#.####..###..#.###.###...#..#.#..##########.#..#.#",
+   "features": {
+    "max_tier": 5,
+    "rounds": 20,
+    "tier_rounds": {
+     "1": 15,
+     "2": 2,
+     "3": 1,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 53,
+     "2": 7,
+     "3": 1,
+     "4": 4,
+     "5": 1
+    },
+    "entry": 24,
+    "entry_ratio": 0.3636,
+    "thin": 14,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 55,
+    "unknown0": 66
+   },
+   "classification": 4
+  },
+  {
+   "seed": 71,
+   "width": 9,
+   "height": 9,
+   "clues": {
+    "1": 1,
+    "3": 1,
+    "21": 2,
+    "27": 2,
+    "34": 7,
+    "42": 3,
+    "44": 1,
+    "47": 3,
+    "55": 2,
+    "58": 1,
+    "61": 3,
+    "66": 2,
+    "68": 1
+   },
+   "solution": "#.#.##########...#.#..#...#.######.##..#...#.##.#######.##.#..##.#.#.#.####.#####",
+   "features": {
+    "max_tier": 6,
+    "rounds": 21,
+    "tier_rounds": {
+     "1": 15,
+     "2": 2,
+     "3": 2,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 51,
+     "2": 10,
+     "3": 2,
+     "5": 1,
+     "6": 4
+    },
+    "entry": 17,
+    "entry_ratio": 0.25,
+    "thin": 14,
+    "hard_rounds": 4,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 169,
+    "unknown0": 68
+   },
+   "classification": "out:size"
+  },
+  {
+   "seed": 72,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "3": 1,
+    "7": 1,
+    "18": 1,
+    "21": 3,
+    "25": 3,
+    "27": 3,
+    "45": 3,
+    "49": 2,
+    "51": 2,
+    "57": 1,
+    "69": 1,
+    "70": 1,
+    "72": 2,
+    "75": 3,
+    "77": 3,
+    "83": 2,
+    "89": 1,
+    "91": 1
+   },
+   "solution": "###.###.###.###.##.##..#..#.########..#.#.#...###.#.#####.####.#..###..#.##.#.#####..#..#.#.########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 22,
+    "tier_rounds": {
+     "1": 14,
+     "2": 1,
+     "3": 2,
+     "4": 3,
+     "5": 2
+    },
+    "tier_cells": {
+     "1": 62,
+     "2": 7,
+     "3": 3,
+     "4": 5,
+     "5": 5
+    },
+    "entry": 28,
+    "entry_ratio": 0.3415,
+    "thin": 12,
+    "hard_rounds": 7,
+    "t5_rounds": 2,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 127,
+    "unknown0": 82
+   },
+   "classification": 4
+  },
+  {
+   "seed": 73,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "3": 1,
+    "10": 2,
+    "14": 3,
+    "22": 2,
+    "26": 1,
+    "28": 4,
+    "43": 1,
+    "45": 4,
+    "47": 1,
+    "51": 2,
+    "58": 4,
+    "74": 4,
+    "80": 2,
+    "86": 1,
+    "92": 1,
+    "95": 2,
+    "98": 1
+   },
+   "solution": "###.######.#.#..#..#.#.#.#.#.#########.##.#.#.#.###.##..##.###.##.#..#.#...###.#.#####.#####.#..##.#",
+   "features": {
+    "max_tier": 6,
+    "rounds": 29,
+    "tier_rounds": {
+     "1": 22,
+     "2": 1,
+     "3": 2,
+     "4": 2,
+     "5": 1,
+     "6": 1
+    },
+    "tier_cells": {
+     "1": 63,
+     "2": 6,
+     "3": 2,
+     "4": 5,
+     "5": 1,
+     "6": 6
+    },
+    "entry": 25,
+    "entry_ratio": 0.3012,
+    "thin": 20,
+    "hard_rounds": 6,
+    "t5_rounds": 1,
+    "t6_rounds": 1,
+    "t6_chain_max": 2,
+    "shape_aborts": 0,
+    "shape_nodes": 283,
+    "unknown0": 83
+   },
+   "classification": 5
+  },
+  {
+   "seed": 74,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "1": 2,
+    "4": 1,
+    "8": 3,
+    "13": 2,
+    "15": 1,
+    "20": 2,
+    "27": 4,
+    "39": 2,
+    "40": 1,
+    "43": 4,
+    "51": 1,
+    "57": 1,
+    "71": 1,
+    "78": 4,
+    "83": 2,
+    "85": 4,
+    "90": 1,
+    "94": 1,
+    "99": 1
+   },
+   "solution": "..##.##..####.#.##.#..#.###.#######...#..#..#####.#.#.#.#.#####.#.##.##.###.#..###..#.#.##.###.####.",
+   "features": {
+    "max_tier": 5,
+    "rounds": 29,
+    "tier_rounds": {
+     "1": 20,
+     "2": 6,
+     "3": 2,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 70,
+     "2": 8,
+     "3": 2,
+     "5": 1
+    },
+    "entry": 24,
+    "entry_ratio": 0.2963,
+    "thin": 19,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 13,
+    "unknown0": 81
+   },
+   "classification": 4
+  },
+  {
+   "seed": 75,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "0": 1,
+    "2": 1,
+    "9": 1,
+    "14": 1,
+    "26": 3,
+    "29": 1,
+    "31": 5,
+    "34": 2,
+    "40": 1,
+    "47": 2,
+    "49": 2,
+    "51": 4,
+    "65": 2,
+    "67": 1,
+    "74": 4,
+    "81": 1,
+    "86": 2,
+    "89": 2
+   },
+   "solution": ".#.######.####.#..###...##.##.#..#..#.##.######.#.#...#.###.#.###.#.#####..####.#.#..#..#.##########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 18,
+    "tier_rounds": {
+     "1": 14,
+     "2": 1,
+     "4": 2,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 65,
+     "2": 10,
+     "4": 6,
+     "5": 1
+    },
+    "entry": 26,
+    "entry_ratio": 0.3171,
+    "thin": 10,
+    "hard_rounds": 3,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 63,
+    "unknown0": 82
+   },
+   "classification": 4
+  },
+  {
+   "seed": 76,
+   "width": 10,
+   "height": 10,
+   "clues": {
+    "0": 1,
+    "2": 1,
+    "14": 1,
+    "16": 1,
+    "22": 4,
+    "25": 2,
+    "27": 4,
+    "30": 1,
+    "46": 1,
+    "49": 1,
+    "54": 1,
+    "58": 1,
+    "62": 4,
+    "76": 4,
+    "81": 1,
+    "83": 3,
+    "94": 1,
+    "97": 3
+   },
+   "solution": ".#.###########.#.#.##..##.#..#.#..#.##.#######.##.#..#.###.##..###.######..#...##.#.##########.#...#",
+   "features": {
+    "max_tier": 4,
+    "rounds": 22,
+    "tier_rounds": {
+     "1": 18,
+     "2": 2,
+     "3": 1,
+     "4": 1
+    },
+    "tier_cells": {
+     "1": 73,
+     "2": 3,
+     "3": 1,
+     "4": 5
+    },
+    "entry": 34,
+    "entry_ratio": 0.4146,
+    "thin": 13,
+    "hard_rounds": 2,
+    "t5_rounds": 0,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 36,
+    "unknown0": 82
+   },
+   "classification": 3
+  },
+  {
+   "seed": 78,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "3": 4,
+    "10": 1,
+    "13": 1,
+    "21": 2,
+    "24": 1,
+    "27": 1,
+    "30": 2,
+    "49": 4,
+    "52": 1,
+    "54": 2,
+    "56": 2,
+    "58": 3,
+    "60": 1,
+    "69": 4,
+    "75": 2,
+    "90": 1,
+    "98": 4,
+    "101": 1,
+    "103": 1,
+    "105": 4,
+    "121": 1,
+    "124": 2,
+    "126": 1,
+    "128": 1,
+    "132": 1
+   },
+   "solution": "###....###.##.######..##.##.#..###.###.#####.#.##..#.#.#.#.#.#.###.##.#####..###...##.####.######...#.#.#..###########.##.#..#.#.#.#.###########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 20,
+    "tier_rounds": {
+     "1": 16,
+     "2": 2,
+     "4": 1,
+     "5": 1
+    },
+    "tier_cells": {
+     "1": 98,
+     "2": 13,
+     "4": 5,
+     "5": 3
+    },
+    "entry": 43,
+    "entry_ratio": 0.3613,
+    "thin": 8,
+    "hard_rounds": 2,
+    "t5_rounds": 1,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 54,
+    "unknown0": 119
+   },
+   "classification": 4
+  },
+  {
+   "seed": 79,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "4": 1,
+    "6": 4,
+    "13": 1,
+    "20": 4,
+    "23": 1,
+    "24": 2,
+    "34": 1,
+    "39": 4,
+    "58": 1,
+    "63": 3,
+    "66": 3,
+    "69": 1,
+    "73": 2,
+    "82": 1,
+    "86": 2,
+    "88": 1,
+    "90": 2,
+    "93": 1,
+    "106": 2,
+    "115": 3,
+    "120": 3,
+    "122": 1,
+    "125": 4,
+    "135": 1,
+    "142": 1
+   },
+   "solution": "####.#.######.#.##.#..#..##.#..#.#.#.#..####.#######.#.###.##.#..#..#.###.########.###.#.#..#.##.#.#######.#.###..#..#.#.#.##..#.######.######.#",
+   "features": {
+    "max_tier": 5,
+    "rounds": 32,
+    "tier_rounds": {
+     "1": 23,
+     "2": 5,
+     "3": 1,
+     "4": 1,
+     "5": 2
+    },
+    "tier_cells": {
+     "1": 98,
+     "2": 12,
+     "3": 1,
+     "4": 3,
+     "5": 5
+    },
+    "entry": 37,
+    "entry_ratio": 0.3109,
+    "thin": 20,
+    "hard_rounds": 4,
+    "t5_rounds": 2,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 147,
+    "unknown0": 119
+   },
+   "classification": 4
+  },
+  {
+   "seed": 80,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "7": 1,
+    "11": 2,
+    "13": 1,
+    "20": 2,
+    "24": 1,
+    "26": 4,
+    "28": 4,
+    "30": 1,
+    "44": 4,
+    "47": 2,
+    "54": 2,
+    "60": 2,
+    "64": 1,
+    "70": 1,
+    "74": 3,
+    "77": 2,
+    "83": 1,
+    "85": 1,
+    "92": 6,
+    "102": 1,
+    "109": 1,
+    "113": 1,
+    "123": 2,
+    "130": 1,
+    "133": 1,
+    "137": 1,
+    "140": 3
+   },
+   "solution": "#######.###.#.#...##..#..#.#.#.#######.#####.#...#..#..#.###.###.##..#.###..#.#####.#.#.#.#...########.#...##.#.#.#########.###..#.##.###.##.###",
+   "features": {
+    "max_tier": 5,
+    "rounds": 29,
+    "tier_rounds": {
+     "1": 21,
+     "2": 2,
+     "3": 1,
+     "4": 3,
+     "5": 2
+    },
+    "tier_cells": {
+     "1": 90,
+     "2": 5,
+     "3": 4,
+     "4": 6,
+     "5": 12
+    },
+    "entry": 44,
+    "entry_ratio": 0.3761,
+    "thin": 18,
+    "hard_rounds": 6,
+    "t5_rounds": 2,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 488,
+    "unknown0": 117
+   },
+   "classification": 4
+  },
+  {
+   "seed": 82,
+   "width": 12,
+   "height": 12,
+   "clues": {
+    "4": 1,
+    "6": 1,
+    "10": 1,
+    "12": 1,
+    "14": 1,
+    "21": 5,
+    "25": 1,
+    "29": 3,
+    "38": 2,
+    "54": 2,
+    "59": 1,
+    "63": 6,
+    "68": 3,
+    "70": 1,
+    "73": 4,
+    "78": 2,
+    "91": 1,
+    "93": 1,
+    "97": 1,
+    "107": 2,
+    "117": 3,
+    "125": 2,
+    "127": 2,
+    "134": 3
+   },
+   "solution": "####.#.###.#.#.#####..###.##...#...###..########.####..#..#...#.####.#.##.#.#..########.###.#.#.#.#...#####.#######.#.###..#..#.#..###.#########",
+   "features": {
+    "max_tier": 5,
+    "rounds": 29,
+    "tier_rounds": {
+     "1": 20,
+     "2": 2,
+     "3": 1,
+     "4": 2,
+     "5": 4
+    },
+    "tier_cells": {
+     "1": 84,
+     "2": 10,
+     "3": 2,
+     "4": 16,
+     "5": 8
+    },
+    "entry": 33,
+    "entry_ratio": 0.275,
+    "thin": 19,
+    "hard_rounds": 7,
+    "t5_rounds": 4,
+    "t6_rounds": 0,
+    "t6_chain_max": 0,
+    "shape_aborts": 0,
+    "shape_nodes": 357,
+    "unknown0": 120
+   },
+   "classification": 4
+  }
+ ]
+}
