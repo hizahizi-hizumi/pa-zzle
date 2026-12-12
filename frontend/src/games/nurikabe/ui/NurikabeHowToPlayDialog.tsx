@@ -147,7 +147,9 @@ export function NurikabeHowToPlayDialog({
       open={open}
       game={game}
       description="数字の/ぶんだけ/島を残して、/ほかのマスを/海に塗る/パズルです。"
-      goal={<HowToPlayFigure rows={goalRows} boardWidth={goalBoardWidth} />}
+      goal={
+        <HowToPlayFigure rows={goalRows} boardWidth={goalBoardWidth} solved />
+      }
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={

@@ -51,6 +51,7 @@ describe("NurikabeBoard", () => {
   function renderBoard(
     operation: NurikabeOperation | null,
     interactionDisabled = false,
+    solved = false,
   ) {
     return (
       <NurikabeBoard
@@ -58,6 +59,7 @@ describe("NurikabeBoard", () => {
         height={3}
         cells={cells}
         operation={operation}
+        solved={solved}
         interactionDisabled={interactionDisabled}
         onStartStroke={onStartStroke}
         onExtendStroke={onExtendStroke}
@@ -304,6 +306,27 @@ describe("NurikabeBoard", () => {
       expect(animate.mock.contexts[0]).toBe(
         clueCell.querySelector("[data-nurikabe-clue]"),
       );
+    });
+  });
+
+  describe("解き終えた場合", () => {
+    beforeEach(() => {
+      render(
+        renderBoard(
+          { id: 1, type: "painted", cellIndex: 2, cell: "sea" },
+          true,
+          true,
+        ),
+      );
+    });
+
+    test("最後に塗った海のマスを、クリアの波の起点にすること", () => {
+      const steps = Array.from(
+        getBoardGroup().querySelectorAll<HTMLElement>("[data-clear-wave-step]"),
+        (sea) => sea.dataset.clearWaveStep,
+      );
+
+      expect(steps).toEqual(["0"]);
     });
   });
 

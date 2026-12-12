@@ -78,6 +78,8 @@ export function NurikabePlay({
           type: "count",
           label: NURIKABE_SEA_ERASURE_LABEL,
           count: seaErasureCount,
+          // 盤面を戻すと塗った海がまとめて加わり、100マスに届くので、3桁の幅を取っておく。
+          reservedDigits: 3,
         },
         { type: "elapsed-time", elapsedMs },
       ]}
@@ -124,6 +126,7 @@ export function NurikabePlay({
               height={height}
               cells={cells}
               operation={operation}
+              solved={progress !== "playing"}
               interactionDisabled={progress !== "playing"}
               onStartStroke={onStartStroke}
               onExtendStroke={onExtendStroke}
