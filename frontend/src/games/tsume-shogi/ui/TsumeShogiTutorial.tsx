@@ -59,6 +59,8 @@ type TsumeShogiTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとする。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: TsumeShogiTutorialProgress;
   onClose: () => void;
 };
 
@@ -113,10 +115,11 @@ function getSpotlitSquares(
 export function TsumeShogiTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: TsumeShogiTutorialProps) {
-  const [progress, setProgress] = useState<TsumeShogiTutorialProgress>(() =>
-    startTutorial(tsumeShogiTutorial),
+  const [progress, setProgress] = useState<TsumeShogiTutorialProgress>(
+    () => initialProgress ?? startTutorial(tsumeShogiTutorial),
   );
   // 盤面の操作の知らせ。最初からやり直しても前の回と重ならない `id` を振る。
   const [operation, setOperation] = useState<TsumeShogiOperation | null>(null);
