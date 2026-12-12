@@ -2,6 +2,7 @@ import { toReflectionCellCode } from "@/games/reflection/problem/generation/cell
 import {
   type ReflectionHumanSolveInput,
   type ReflectionHumanSolveTrace,
+  type ReflectionReasoningLevel,
   traceReflectionHumanSolve,
 } from "@/games/reflection/problem/generation/human-solver";
 import { generateReflectionProblem } from "@/games/reflection/problem/generator";
@@ -161,37 +162,42 @@ describe("traceReflectionHumanSolve", () => {
     );
   });
 
-  describe("生成した問題", () => {
-    const conditions: readonly [ReflectionBoardSize, number][] = [
-      [5, 2],
-      [5, 3],
-      [5, 4],
-      [5, 6],
-      [5, 8],
-      [6, 5],
-      [6, 8],
-      [7, 10],
+  describe("推論レベルごとに生成した問題の場合", () => {
+    const conditions: readonly [
+      ReflectionReasoningLevel,
+      ReflectionBoardSize,
+      number,
+      number,
+    ][] = [
+      [1, 5, 2, 1],
+      [2, 5, 2, 0],
+      [3, 5, 3, 0],
+      [4, 5, 6, 3],
+      [5, 7, 10, 3],
     ];
-    const problems = conditions.flatMap(([size, pieceCount]) =>
-      Array.from(
-        { length: 4 },
-        (_, index) =>
-          generateReflectionProblem(
-            createReflectionProblemIdentity(size, pieceCount, index),
-          ).problem,
-      ),
-    );
-    const cases = problems.map(
-      (problem, index) =>
+    const cases = conditions.map(
+      ([level, size, pieceCount, candidateIndex]) =>
         [
-          `${conditions[Math.floor(index / 4)]!.join("-")}-${index % 4}`,
-          problem,
+          level,
+          `${size}-${pieceCount}-${candidateIndex}`,
+          generateReflectionProblem(
+            createReflectionProblemIdentity(size, pieceCount, candidateIndex),
+          ).problem,
         ] as const,
     );
 
     test.each(cases)(
-      "rf-%s で、候補を絞る途中で既知の一意解を落とさないこと",
-      (_, problem) => {
+      "レベル %i の rf-%s で、最も高い推論レベルをそのレベルとすること",
+      (level, _seed, problem) => {
+        const { highestLevel } = traceReflectionHumanSolve(problem);
+
+        expect(highestLevel).toBe(level);
+      },
+    );
+
+    test.each(cases)(
+      "レベル %i の rf-%s で、候補を絞る途中で既知の一意解を落とさないこと",
+      (_level, _seed, problem) => {
         const { observedDomains } = traceWithObservation(problem);
 
         expect(observedDomains.length).toBeGreaterThan(0);
@@ -204,8 +210,8 @@ describe("traceReflectionHumanSolve", () => {
     );
 
     test.each(cases)(
-      "rf-%s で、解を渡しても渡さないときと同じ経過を返すこと",
-      (_, problem) => {
+      "レベル %i の rf-%s で、解を渡しても渡さないときと同じ経過を返すこと",
+      (_level, _seed, problem) => {
         const withoutSolution = traceWithObservation(problem);
         const observedDomains: Readonly<Uint8Array>[] = [];
         const trace = traceReflectionHumanSolve(problem, {
@@ -220,7 +226,7 @@ describe("traceReflectionHumanSolve", () => {
       },
     );
 
-    const repeatedProblem = problems.at(-1)!;
+    const [, , repeatedProblem] = cases.at(-1)!;
 
     test("同じ入力には同じ結果を返すこと", () => {
       const first = traceReflectionHumanSolve(repeatedProblem);

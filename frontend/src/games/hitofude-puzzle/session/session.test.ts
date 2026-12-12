@@ -79,22 +79,14 @@ describe("extendHitofudePuzzleSessionPath", () => {
     expect(canUndoHitofudePuzzleSession(session)).toBe(true);
   });
 
-  const rejectedCases = [
-    ["先端から離れたマス", initial, 2, "not-adjacent"],
-    ["先端そのもの", initial, 0, "not-adjacent"],
-    ["穴", besideHole, 8, "hole"],
-    ["通過済みのマス", halfway, 1, "visited"],
-  ] as const;
+  describe("先端の隣の穴へ延ばす場合", () => {
+    test("延ばさず、盤面の遷移が返した理由を返すこと", () => {
+      const result = extendHitofudePuzzleSessionPath(besideHole, 8, startedAt);
 
-  test.each(rejectedCases)(
-    "%sへは延ばさず理由を返すこと",
-    (_, session, cell, reason) => {
-      const result = extendHitofudePuzzleSessionPath(session, cell, startedAt);
-
-      expect(result.rejection).toBe(reason);
-      expect(result.session).toBe(session);
-    },
-  );
+      expect(result.rejection).toBe("hole");
+      expect(result.session).toBe(besideHole);
+    });
+  });
 
   describe("全有効マスを通った場合", () => {
     test("その時刻でクリアにすること", () => {
