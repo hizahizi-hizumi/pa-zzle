@@ -650,11 +650,15 @@
   .result-quiet-metrics {
     margin-top: 10px;
   }
+  /*
+   * 低い画面では、上の成績の列（3列で自己ベスト比が4行に折り返す場合を含む）に評価の言葉が重ならないよう、
+   * 評価のまとまりを下へ寄せる。下の操作の帯との間には、まだ余白が残る。
+   */
   .result-quiet-moment {
-    transform: translateY(-10px);
+    transform: translateY(20px);
   }
   .result-quiet-feedback {
-    top: calc(50% + 76px);
+    top: calc(50% + 106px);
   }
   .result-quiet-feedback .result-record-note {
     gap: 3px;
