@@ -16,31 +16,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+export type GameHomeMenuItem = "howToPlay" | GameHomeLayer;
+
 type GameHomeMenuProps = {
   /** メニューのボタン。開いた層を寄せて出し、層を閉じたらフォーカスを戻すのに使う。 */
   buttonRef: RefObject<HTMLButtonElement | null>;
   filterConditionCount: number;
-  onOpenLayer: (layer: GameHomeLayer) => void;
+  onChoose: (item: GameHomeMenuItem) => void;
 };
 
-/**
- * 見出しの補助の操作は、どの画面幅でも同じ1つのボタンから開く。
- * チュートリアルは遊び方の中からだけ開く。
- */
+/** 見出しの補助の操作は、どの画面幅でも同じ1つのボタンから開く。 */
 export function GameHomeMenu({
   buttonRef,
   filterConditionCount,
-  onOpenLayer,
+  onChoose,
 }: GameHomeMenuProps) {
-  // 選んだ層は、メニューが閉じ切ってから開く。閉じていくメニューがフォーカスを取り戻すと、開いたばかりのポップオーバーが外へのフォーカスで閉じるため。
-  const chosenLayerRef = useRef<GameHomeLayer | null>(null);
+  // 選んだ項目は、メニューが閉じ切ってから開く。閉じていくメニューがフォーカスを取り戻すと、開いたばかりのポップオーバーが外へのフォーカスで閉じるため。
+  const chosenItemRef = useRef<GameHomeMenuItem | null>(null);
   const isFiltering = filterConditionCount > 0;
   const filterLabel = isFiltering
     ? `絞り込み、条件${filterConditionCount}つ`
     : "絞り込み";
 
-  function chooseLayer(layer: GameHomeLayer) {
-    chosenLayerRef.current = layer;
+  function chooseItem(item: GameHomeMenuItem) {
+    chosenItemRef.current = item;
   }
 
   return (
@@ -73,26 +72,26 @@ export function GameHomeMenu({
       <DropdownMenuContent
         align="end"
         onCloseAutoFocus={(event) => {
-          const layer = chosenLayerRef.current;
-          if (layer !== null) {
-            chosenLayerRef.current = null;
-            // フォーカスはボタンへ戻さず、開く層へ渡す。
+          const item = chosenItemRef.current;
+          if (item !== null) {
+            chosenItemRef.current = null;
+            // フォーカスはボタンへ戻さず、選んだ項目の先へ渡す。
             event.preventDefault();
-            onOpenLayer(layer);
+            onChoose(item);
           }
         }}
       >
-        <DropdownMenuItem onSelect={() => chooseLayer("howToPlay")}>
+        <DropdownMenuItem onSelect={() => chooseItem("howToPlay")}>
           <CircleHelp aria-hidden="true" />
           遊び方
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => chooseLayer("legend")}>
+        <DropdownMenuItem onSelect={() => chooseItem("legend")}>
           <InfoIcon aria-hidden="true" />
           見方
         </DropdownMenuItem>
         <DropdownMenuItem
           aria-label={filterLabel}
-          onSelect={() => chooseLayer("filter")}
+          onSelect={() => chooseItem("filter")}
         >
           <ListFilterIcon aria-hidden="true" />
           絞り込み
@@ -104,7 +103,7 @@ export function GameHomeMenu({
             </span>
           )}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => chooseLayer("performance")}>
+        <DropdownMenuItem onSelect={() => chooseItem("performance")}>
           <ChartLine aria-hidden="true" />
           成績
         </DropdownMenuItem>

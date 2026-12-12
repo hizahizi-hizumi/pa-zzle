@@ -1,6 +1,5 @@
 import { Shuffle } from "lucide-react";
 import {
-  type ReactNode,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -12,16 +11,16 @@ import {
 import { flushSync } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
-import { GameHomeMenu } from "@/app/game-home/GameHomeScreen/GameHomeMenu";
+import {
+  GameHomeMenu,
+  type GameHomeMenuItem,
+} from "@/app/game-home/GameHomeScreen/GameHomeMenu";
 import { GameHomePerformance } from "@/app/game-home/GameHomeScreen/GameHomePerformance";
 import {
   type GameLevelCard,
   GameLevelCards,
 } from "@/app/game-home/GameHomeScreen/GameLevelCards";
-import {
-  type GameHomeLayer,
-  useGameHomeLayers,
-} from "@/app/game-home/GameHomeScreen/use-game-home-layers";
+import { useGameHomeLayers } from "@/app/game-home/GameHomeScreen/use-game-home-layers";
 import {
   useZukanChangeReveal,
   type ZukanStampProgress,
@@ -46,12 +45,10 @@ import type { ZukanFilterFeatureAxis } from "@/app/game-home/GameHomeScreen/zuka
 import { playZukanPlayEntry } from "@/app/game-home/GameHomeScreen/zukan-play-entry";
 import { openGameGuide } from "@/app/navigation/game-guide-navigation";
 import { playPlayStartSound } from "@/components/app-decision-sound";
-import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type {
   ProblemFeature,
   ProblemFeatureAxisDisplay,
 } from "@/components/problem-features";
-import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import type { PlayRecord } from "@/features/records/play-record";
@@ -132,19 +129,9 @@ export type GameHomeScreenProps = {
   findProblemFeatureValues: (
     problem: ZukanProblem,
   ) => ReadonlyMap<string, ProblemFeatureValue> | null;
-  renderHowToPlayDialog: (control: HowToPlayDialogControl) => ReactNode;
-  /**
-   * ゲーム固有のチュートリアルを描く。開閉の状態は画面が持ち、終えて開いているレベルを始める操作と一緒に引数で渡す。
-   * チュートリアルは遊び方の中からだけ開く。省略すると、遊び方にチュートリアルを始める操作を出さない。
-   */
-  renderTutorial?: (control: GameHomeTutorialControl) => ReactNode;
   /** 全記録。開いているレベルの成績（自己ベスト・推移）を、成績を開いたときにこの中から求める。 */
   records: readonly PlayRecord[];
   playRecordDisplay: PlayRecordDisplayDefinition;
-};
-
-export type GameHomeTutorialControl = HowToPlayDialogControl & {
-  playStart: TutorialPlayStart;
 };
 
 type SelectedProblemKey = { difficulty: DifficultyLevel; problemId: ProblemId };
@@ -349,8 +336,6 @@ export function GameHomeScreen({
   onLevelChangesShown,
   featureAxes,
   findProblemFeatureValues,
-  renderHowToPlayDialog,
-  renderTutorial,
   records,
   playRecordDisplay,
 }: GameHomeScreenProps) {
@@ -693,22 +678,22 @@ export function GameHomeScreen({
     changeLayerOpen("filter", open);
   }
 
-  function handleOpenLayer(layer: GameHomeLayer) {
-    if (layer === "tutorial" || layer === "howToPlay") {
+  function handleMenuChoice(item: GameHomeMenuItem) {
+    if (item === "howToPlay") {
       openGameGuide(
         navigate,
         gameId,
-        layer === "tutorial" ? "tutorial" : "how-to",
+        "how-to",
         location.pathname + location.search,
         openDifficulty,
       );
       return;
     }
-    if (layer === "filter") {
+    if (item === "filter") {
       handleFilterOpenChange(true);
       return;
     }
-    changeLayerOpen(layer, true);
+    changeLayerOpen(item, true);
   }
 
   function handleFilterConditionsChange(conditions: ZukanFilterConditions) {
@@ -779,18 +764,6 @@ export function GameHomeScreen({
     enterPlay(problem, false);
   }
 
-  const tutorialPlayStart: TutorialPlayStart = {
-    difficulty: openDifficulty,
-    // チュートリアルを終えて始めるときは、台紙が見えていないので、動かさずに始める。
-    onStart() {
-      const problem = findRandomProblem();
-      if (problem !== null) {
-        playPlayStartSound();
-        onPlayProblem(problem);
-      }
-    },
-  };
-
   function handleDetailOverlayHeightChange(height: number) {
     // 重ねた詳細は「ランダムに遊ぶ」の行も覆うので、台紙を覆う高さからその行の分を除く。
     setDetailOverlayHeight(
@@ -824,25 +797,9 @@ export function GameHomeScreen({
           <GameHomeMenu
             buttonRef={menuButtonRef}
             filterConditionCount={filterConditionCount}
-            onOpenLayer={handleOpenLayer}
+            onChoose={handleMenuChoice}
           />
         </GameHomeHeading>
-        {renderHowToPlayDialog({
-          open: openLayer === "howToPlay",
-          onClose() {
-            changeLayerOpen("howToPlay", false);
-          },
-          // 遊び方を閉じてチュートリアルを開く。開く層を1つに保つので、閉じる操作を挟まずに替える。
-          onOpenTutorial:
-            renderTutorial && (() => changeLayerOpen("tutorial", true)),
-        })}
-        {renderTutorial?.({
-          open: openLayer === "tutorial",
-          onClose() {
-            changeLayerOpen("tutorial", false);
-          },
-          playStart: tutorialPlayStart,
-        })}
         <ZukanLegend
           open={openLayer === "legend"}
           onOpenChange={(open) => changeLayerOpen("legend", open)}

@@ -126,12 +126,12 @@ paths:
 
 ### チュートリアル
 
-- 置き場所と、ゲームのホーム・プレイ画面へのつなぎ方は、手本の `@/games/takuzu/tutorial/tutorial.ts`・`@/games/takuzu/ui/TakuzuTutorial.tsx`・`@/views/TakuzuHomeView.tsx`・`@/games/takuzu/ui/TakuzuPlay.tsx` に倣う。
+- 置き場所は、手本の `@/games/takuzu/tutorial/tutorial.ts`・`@/games/takuzu/ui/TakuzuTutorial.tsx` に倣う。
 - クリア演出の完了で `completeTutorial` を呼ぶ。
 
 ### 遊び方
 
-- 置き場所と、ゲームのホーム・プレイ画面へのつなぎ方は、手本の `@/games/takuzu/ui/TakuzuHowToPlayDialog.tsx`・`@/games/takuzu/ui/TakuzuHowToPlayDialog/`・`@/views/TakuzuHomeView.tsx`・`@/games/takuzu/ui/TakuzuPlay.tsx` に倣う。
+- 置き場所は、手本の `@/games/takuzu/ui/TakuzuHowToPlayDialog.tsx`・`@/games/takuzu/ui/TakuzuHowToPlayDialog/` に倣う。
 - 図のマス・駒・知らせの印は、本番の盤面部品の見た目を使う。
 - 押す所の手がかりなど、本番の盤面に重ねて描ける遊び方だけの見せ方は、図の props で受け取る。
 - 採点の満点は `score.ts` の `<GAME>_SCORE_MAXIMUMS` から出す。
@@ -141,7 +141,7 @@ paths:
 ## ゲームとアプリの接続
 
 - 履歴を置き換える戻り遷移は、`@/app/game-integration/game-navigation.ts` の遷移に `replacesHistory` を指定する。
-- 遊び方とチュートリアルを単独で開く画面（`@/views/GameHowToView.tsx`・`@/views/GameTutorialView.tsx`）へは、`@/app/game-integration/game-guide.tsx` に `<Game>HowToPlayDialog` と `<Game>Tutorial` を登録して渡す。
+- ゲームのホームとプレイ画面から開く遊び方とチュートリアルは、単独で開く画面（`@/views/GameHowToView.tsx`・`@/views/GameTutorialView.tsx`）へ、`@/app/game-integration/game-guide.tsx` に `<Game>HowToPlayDialog` と `<Game>Tutorial` を登録して渡す。
 - 結果を受け取る瞬間の報酬の音は `@/app/game-integration/playable-game.tsx` の `usePlayableGame` に任せる。
 
 ## ゲームを追加するとき

@@ -113,13 +113,7 @@ type GameHomeProps = {
 
 function GameHome({ game }: GameHomeProps) {
   const { screenProps } = useGameHome(game);
-  return (
-    <GameHomeScreen
-      key={game.id}
-      {...screenProps}
-      renderHowToPlayDialog={() => null}
-    />
-  );
+  return <GameHomeScreen key={game.id} {...screenProps} />;
 }
 
 function renderAt(path: string, { strict = false } = {}) {
