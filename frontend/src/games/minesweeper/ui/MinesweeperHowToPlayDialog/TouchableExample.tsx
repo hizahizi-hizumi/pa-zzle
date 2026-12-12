@@ -3,6 +3,7 @@ import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
 import type { HowToPlayPressHintGesture } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
+import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import {
   findMinesweeperExampleNextMove,
   isMinesweeperExampleCleared,
@@ -29,6 +30,8 @@ type TouchableExampleProps = {
   showsMineCount?: boolean;
   /** 盤面の右上に、本番と同じ旗の切り替えのボタンを置くか。旗を置く手の手がかりは、開くのままならボタンに付ける。 */
   showsModeToggle?: boolean;
+  /** 最初の、開くか旗かの入れ方。省くと、本番の始まりと同じく開く。 */
+  initialMode?: MinesweeperInputMode;
   /** 手がかりの押し方。旗を置く手を、長押しでは指、右クリックではマウスの右ボタンで示す。 */
   hintPress?: HowToPlayPressHintGesture;
 };
@@ -49,10 +52,11 @@ export function TouchableExample({
   caption = "none",
   showsMineCount = false,
   showsModeToggle = false,
+  initialMode,
   hintPress = "press",
 }: TouchableExampleProps) {
   const { example, mode, changeMode, revealCell, toggleFlag, chordCell } =
-    useTouchableExample(definition.rows);
+    useTouchableExample(definition.rows, initialMode);
   const cleared = isMinesweeperExampleCleared(example);
   const nextMove = findMinesweeperExampleNextMove(example, definition.moves);
   const togglesFirst =

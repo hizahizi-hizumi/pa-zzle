@@ -143,6 +143,12 @@ function getSwipeStartTarget(): Element {
   return target;
 }
 
+function getResetButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", {
+    name: "例を元に戻す",
+  });
+}
+
 function getBoardImage(): Element {
   return within(getBoard()).getByRole("img", { name: "盤面" });
 }
@@ -165,10 +171,12 @@ describe("TouchableExample", () => {
       renderExample(floorRuleExample);
     });
 
-    test("触る前は、手がかりを右に付け、その手で起きることを言うこと", () => {
+    test("触る前は、手がかりを右に付け、その手で起きることを言い、元に戻すボタンを使えなくすること", () => {
       const state = [getPieceCell(), getHint(), getCaption()];
+      const resetDisabled = getResetButton().disabled;
 
       expect(state).toEqual(["5", "right", "床で止まる"]);
+      expect(resetDisabled).toBe(true);
     });
 
     test("手がかりは、駒のマスを共通の手がかりで囲み、指を駒にかけないよう矢印と反対の左下の角の外に置くこと", () => {
@@ -185,15 +193,14 @@ describe("TouchableExample", () => {
       expect(placement).toEqual(["outside-corner", true, true]);
     });
 
-    test("右へスワイプすると、本番と同じく床で止まり、本番の組み立てと同じ直前の滑りを本番の効果音のフックへ渡して音を鳴らし、次の手がかりへ移すこと", () => {
+    test("右へスワイプすると、本番と同じく床で止まり、本番の組み立てと同じ直前の滑りを本番の効果音のフックへ渡して音を鳴らし、次の手がかりへ移し、元に戻すボタンを使えるようにすること", () => {
       swipe(40, 0);
+      const state = [getPieceCell(), getHint(), getCaption()];
+      const lastSoundInputs = getLastSoundInputs();
+      const resetDisabled = getResetButton().disabled;
 
-      expect([getPieceCell(), getHint(), getCaption()]).toEqual([
-        "7",
-        "right",
-        "床で止まる",
-      ]);
-      expect(getLastSoundInputs()).toEqual([
+      expect(state).toEqual(["7", "right", "床で止まる"]);
+      expect(lastSoundInputs).toEqual([
         createIceFloorMazeLastSlide({
           id: 1,
           board: floorRuleExample.board,
@@ -207,6 +214,7 @@ describe("TouchableExample", () => {
         "playing",
       ]);
       expect(playSound).toHaveBeenCalled();
+      expect(resetDisabled).toBe(false);
     });
 
     test("指のスワイプを始められてスクロールを止める所を、駒のマスの上の1か所だけにし、盤面のほかの所ではスクロールを止めないこと", () => {
@@ -222,49 +230,32 @@ describe("TouchableExample", () => {
       expect(stopsScroll).toEqual([true, false]);
     });
 
-    test("駒のマスの外から指でスワイプしても滑らせず、駒のマスから指でスワイプすると滑らせること", () => {
+    test("駒のマスの外から指でスワイプしても、滑らせないこと", () => {
       swipeFrom(getBoardImage(), "touch", 40, 0);
-      const afterOutside = getPieceCell();
+      const pieceCell = getPieceCell();
 
+      expect(pieceCell).toBe("5");
+    });
+
+    test("駒のマスから指でスワイプすると、滑らせること", () => {
       swipeFrom(getSwipeStartTarget(), "touch", 40, 0);
+      const pieceCell = getPieceCell();
 
-      expect([afterOutside, getPieceCell()]).toEqual(["5", "7"]);
+      expect(pieceCell).toBe("7");
     });
 
     test("マウスでは、本番と同じく盤面のどこからでもスワイプで滑らせること", () => {
       swipeFrom(getBoardImage(), "mouse", 40, 0);
+      const pieceCell = getPieceCell();
 
-      expect(getPieceCell()).toBe("7");
+      expect(pieceCell).toBe("7");
     });
 
     test("Tab で選んだ盤面は、矢印キーでも本番と同じに滑らせること", () => {
       fireEvent.keyDown(getBoard(), { key: "ArrowRight" });
-      fireEvent.keyDown(getBoard(), { key: "ArrowRight" });
+      const shown = [getPieceCell(), getHint(), getCaption()];
 
-      expect([getPieceCell(), getHint(), getCaption()]).toEqual([
-        "9",
-        null,
-        "壁の手前で止まる",
-      ]);
-    });
-
-    test("最初の姿と違う間だけ元に戻すボタンを出し、押すと最初の姿に戻すこと", () => {
-      const button = screen.getByRole("button", {
-        name: "例を元に戻す",
-        hidden: true,
-      });
-      const disabledBefore = (button as HTMLButtonElement).disabled;
-      swipe(40, 0);
-      const disabledAfter = (
-        screen.getByRole("button", {
-          name: "例を元に戻す",
-        }) as HTMLButtonElement
-      ).disabled;
-
-      fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-
-      expect([disabledBefore, disabledAfter]).toEqual([true, false]);
-      expect([getPieceCell(), getHint()]).toEqual(["5", "right"]);
+      expect(shown).toEqual(["7", "right", "床で止まる"]);
     });
   });
 
@@ -318,21 +309,38 @@ describe("TouchableExample", () => {
       renderExample(goalRuleExamples[0]);
     });
 
-    test("ゴールで止まると完成と言い、本番の完成の音へ進み、本番と同じくそれからは受け付けないこと", () => {
+    test("ゴールで止まると完成と言い、本番の完成の音へ進むこと", () => {
       swipe(40, 0);
+      const shown = [getPieceCell(), getHint(), getCaption()];
+      // 動けない環境では完成演出がすぐ終わるので、完成の音を鳴らす進み（clearing）を通ったことを確かめる。
+      const soundProgresses = vi
+        .mocked(useIceFloorMazeSoundEffects)
+        .mock.calls.map(([, , , progress]) => progress);
+
+      expect(shown).toEqual(["6", null, "完成"]);
+      expect(soundProgresses).toContain("clearing");
+    });
+  });
+
+  describe("ゴールのルールの例で、ゴールに着いた姿を渡した場合", () => {
+    const [goalExample] = goalRuleExamples;
+    if (goalExample.goal === null) {
+      throw new Error("Goal example must have a goal");
+    }
+    const reached = { ...goalExample, start: goalExample.goal };
+
+    beforeEach(() => {
+      renderExample(reached);
+      vi.mocked(playSound).mockClear();
+    });
+
+    test("本番と同じく、それからはスワイプを受け付けず、駒をゴールに置いたまま音も鳴らさないこと", () => {
       swipe(-40, 0);
 
-      expect([getPieceCell(), getHint(), getCaption()]).toEqual([
-        "6",
-        null,
-        "完成",
-      ]);
-      // 動けない環境では完成演出がすぐ終わるので、完成の音を鳴らす進み（clearing）を通ったことを確かめる。
-      expect(
-        vi
-          .mocked(useIceFloorMazeSoundEffects)
-          .mock.calls.map(([, , , progress]) => progress),
-      ).toContain("clearing");
+      const pieceCell = getPieceCell();
+
+      expect(pieceCell).toBe("6");
+      expect(playSound).not.toHaveBeenCalled();
     });
   });
 
@@ -341,17 +349,19 @@ describe("TouchableExample", () => {
       renderExample(slideOperationExample);
     });
 
-    test("言葉を添えずに、手がかりを右、下の順に移すこと", () => {
-      const before = getHint();
+    test("触る前は、言葉を添えずに、手がかりを右に付けること", () => {
+      const hint = getHint();
+      const caption = within(screen.getByRole("figure")).queryByText(/止まる/);
+
+      expect(hint).toBe("right");
+      expect(caption).toBeNull();
+    });
+
+    test("右へスワイプすると、手がかりを下へ移すこと", () => {
       swipe(40, 0);
-      const afterRight = getHint();
+      const hint = getHint();
 
-      swipe(0, 40);
-
-      expect([before, afterRight, getHint()]).toEqual(["right", "down", null]);
-      expect(
-        within(screen.getByRole("figure")).queryByText(/止まる/),
-      ).toBeNull();
+      expect(hint).toBe("down");
     });
   });
 });

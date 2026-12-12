@@ -263,6 +263,32 @@ describe("slideIceFloorMazeExample", () => {
   });
 });
 
+describe("isIceFloorMazeExampleChanged", () => {
+  const cases = [
+    {
+      name: "触る前",
+      board: createIceFloorMazeExampleBoard(floorRuleExample),
+      expected: false,
+    },
+    {
+      name: "滑らせた後",
+      board: slideAll(floorRuleExample, ["right"]),
+      expected: true,
+    },
+    {
+      name: "滑らせてから、最初の姿へ滑らせ戻した後",
+      board: slideAll(slideRuleExample, ["right", "left"]),
+      expected: false,
+    },
+  ] as const;
+
+  test.each(cases)("$name は $expected を返すこと", ({ board, expected }) => {
+    const changed = isIceFloorMazeExampleChanged(board);
+
+    expect(changed).toBe(expected);
+  });
+});
+
 describe("findIceFloorMazeExampleHint", () => {
   describe("手がかりが2つの手の例", () => {
     const boards = [

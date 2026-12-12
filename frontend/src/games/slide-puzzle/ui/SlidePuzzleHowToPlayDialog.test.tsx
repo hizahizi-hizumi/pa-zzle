@@ -82,16 +82,20 @@ describe("SlidePuzzleHowToPlayDialog", () => {
     render(<SlidePuzzleHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("何をするパズルかの一文と、ゴールの盤面を1つだけ置くこと", () => {
-    const goals = within(getDialog()).getAllByRole("img", {
+  test("入口に、ゴールの盤面を見せること", () => {
+    const goals = within(getDialog()).queryAllByRole("img", {
       name: "ゴールの盤面",
     });
+
+    expect(goals).toHaveLength(1);
+  });
+
+  test("何をするパズルかの一文を、目に見える段落に1つ置くこと", () => {
     // 読み上げ用の説明にも同じ一文を置くので、目に見える段落を探す。
     const shownPurposes = within(getDialog())
       .getAllByText(hasWholeText(purpose))
       .filter((element) => element.closest("p:not(.sr-only)") !== null);
 
-    expect(goals).toHaveLength(1);
     expect(shownPurposes).toHaveLength(1);
   });
 

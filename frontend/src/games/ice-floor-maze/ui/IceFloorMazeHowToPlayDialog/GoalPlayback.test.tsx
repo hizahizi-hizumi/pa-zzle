@@ -26,6 +26,7 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, slideStartsMs, playback } = _private;
 
+const firstSlideAt = slideStartsMs[0]!;
 const lastSlideAt = slideStartsMs.at(-1)!;
 
 function finishNothing(): void {}
@@ -51,7 +52,7 @@ const animate = vi.fn(function createPendingAnimation(): Animation {
 });
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   finishAnimations = finishNothing;
   Element.prototype.animate = animate as unknown as Element["animate"];
@@ -97,21 +98,30 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("始まりの盤面から、本番の滑りと同じ止まる所へ1手ずつ滑らせること", () => {
-      const positions = [getPieceCell()];
-      let elapsedMs = 0;
-      for (const startMs of slideStartsMs) {
-        act(() => {
-          vi.advanceTimersByTime(startMs - elapsedMs);
-        });
-        elapsedMs = startMs;
-        positions.push(getPieceCell());
-      }
+    test("開いた直後は、始まりの盤面を見せ、見せ直すボタンを出さないこと", () => {
+      const pieceCell = getPieceCell();
+      const replayable = isReplayable();
 
-      expect(positions).toEqual(
-        playback.states.map(({ position }) => position),
-      );
-      expect(positions.at(-1)).toBe(goalFigure.goal);
+      expect(pieceCell).toBe(goalFigure.start);
+      expect(replayable).toBe(false);
+    });
+
+    test("始まりの盤面を見せてから、1手目を本番の滑りと同じ止まる所へ滑らせること", () => {
+      act(() => {
+        vi.advanceTimersByTime(firstSlideAt);
+      });
+      const pieceCell = getPieceCell();
+
+      expect(pieceCell).toBe(playback.states[1]?.position);
+    });
+
+    test("最後の手で、ゴールで止まること", () => {
+      act(() => {
+        vi.advanceTimersByTime(lastSlideAt);
+      });
+      const pieceCell = getPieceCell();
+
+      expect(pieceCell).toBe(goalFigure.goal);
     });
 
     test("ゴールで止まったら本番の完成演出を返し、終わってから見せ直すボタンを出し、音を鳴らさないこと", async () => {
@@ -124,30 +134,42 @@ describe("GoalPlayback", () => {
         finishAnimations();
         await vi.runAllTimersAsync();
       });
+      const replayableAfterClear = isReplayable();
 
       expect(replayableDuringClear).toBe(false);
       expect(animate).toHaveBeenCalled();
-      expect(isReplayable()).toBe(true);
+      expect(replayableAfterClear).toBe(true);
       expect(playSound).not.toHaveBeenCalled();
     });
 
-    test("途中で盤面を押すと、ゴールで止まった姿へ飛ばすこと", () => {
-      act(() => {
-        vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+    describe("滑らせている途中の場合", () => {
+      beforeEach(() => {
+        act(() => {
+          vi.advanceTimersByTime(firstSlideAt);
+        });
       });
 
-      skip();
+      test("盤面を押すと、ゴールで止まった姿へ飛ばし、見せ直すボタンを出すこと", () => {
+        skip();
+        const pieceCell = getPieceCell();
+        const replayable = isReplayable();
 
-      expect(getPieceCell()).toBe(goalFigure.goal);
-      expect(isReplayable()).toBe(true);
+        expect(pieceCell).toBe(goalFigure.goal);
+        expect(replayable).toBe(true);
+      });
     });
 
-    test("見せ直すボタンを押すと、始まりの盤面から見せ直すこと", () => {
-      skip();
+    describe("ゴールで止まった姿へ飛ばした場合", () => {
+      beforeEach(() => {
+        skip();
+      });
 
-      fireEvent.click(getReplayButton());
+      test("見せ直すボタンを押すと、始まりの盤面から見せ直すこと", () => {
+        fireEvent.click(getReplayButton());
+        const pieceCell = getPieceCell();
 
-      expect(getPieceCell()).toBe(goalFigure.start);
+        expect(pieceCell).toBe(goalFigure.start);
+      });
     });
   });
 
@@ -163,11 +185,13 @@ describe("GoalPlayback", () => {
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
+      const after = getPieceCell();
+      const replayable = isReplayable();
 
       expect(before).toBe(goalFigure.start);
-      expect(getPieceCell()).toBe(goalFigure.goal);
+      expect(after).toBe(goalFigure.goal);
       expect(animate).not.toHaveBeenCalled();
-      expect(isReplayable()).toBe(true);
+      expect(replayable).toBe(true);
     });
   });
 });

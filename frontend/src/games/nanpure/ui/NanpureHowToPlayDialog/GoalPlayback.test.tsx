@@ -78,7 +78,7 @@ afterEach(() => {
 describe("GoalPlayback", () => {
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback />);
     });
@@ -131,21 +131,24 @@ describe("GoalPlayback", () => {
       });
     });
 
-    describe("埋めている途中に盤面を押した場合", () => {
+    describe("埋めている途中の場合", () => {
       beforeEach(() => {
         advance(GOAL_START_HOLD_MS + GOAL_ENTER_INTERVAL_MS);
+      });
+
+      test("盤面を押すと、すぐ埋め終えた姿にし、見せ直すボタンを出し、盤面を押す所を消すこと", () => {
         fireEvent.click(querySkipTarget() as HTMLElement);
+        const enteredDigits = countDrawnDigits().entered;
+        const replayDisabled = getReplayButton().disabled;
+        const skipTarget = querySkipTarget();
+
+        expect(enteredDigits).toBe(enteredCount);
+        expect(replayDisabled).toBe(false);
+        expect(skipTarget).toBeNull();
       });
 
-      test("すぐ埋め終えた姿にし、見せ直すボタンを出し、盤面を押す所を消すこと", () => {
-        const drawn = countDrawnDigits();
-
-        expect(drawn.entered).toBe(enteredCount);
-        expect(getReplayButton().disabled).toBe(false);
-        expect(querySkipTarget()).toBeNull();
-      });
-
-      test("その後、クリア演出を再生しないこと", () => {
+      test("盤面を押すと、その後、クリア演出を再生しないこと", () => {
+        fireEvent.click(querySkipTarget() as HTMLElement);
         advance(fillMs + GOAL_CLEAR_DELAY_MS);
 
         expect(animate).not.toHaveBeenCalled();
@@ -176,7 +179,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback />);
     });

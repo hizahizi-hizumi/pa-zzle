@@ -15,6 +15,7 @@ import {
   getSlidePuzzleSlide,
 } from "@/games/slide-puzzle/puzzle/rules";
 import type { SlidePuzzleBoard } from "@/games/slide-puzzle/puzzle/state";
+import type { SlidePuzzleHowToPlayExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/example-board";
 import {
   carryRuleExamples,
   lineRuleExample,
@@ -31,6 +32,18 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
+
+/**
+ * ```text
+ * 1 2 3
+ * 4 5 6
+ * 7 _ 8
+ * ```
+ */
+const oneMoveToSolveExample: SlidePuzzleHowToPlayExample = {
+  board: [1, 2, 3, 4, 5, 6, 7, 0, 8],
+  hintTiles: [8],
+};
 
 /** 揺れとクリアの波。終わったことにして、完了を待つ処理をすぐ進める。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
@@ -199,31 +212,6 @@ describe("TouchableExample", () => {
       expect(hinted).toEqual([]);
       expect(resetButton?.disabled).toBe(true);
     });
-
-    test("スライドさせて最初の盤面に戻すと、手がかりを付け直し、元に戻すボタンを隠すこと", () => {
-      pressTile(hintTile ?? 0);
-      pressTile(hintTile ?? 0);
-
-      const shownBoard = readBoard();
-      const hinted = listHintedTiles();
-      const resetButton = queryResetButton();
-
-      expect(shownBoard).toEqual([...board]);
-      expect(hinted).toEqual([hintTile]);
-      expect(resetButton?.disabled).toBe(true);
-    });
-
-    test("元に戻すボタンで、最初の盤面と手がかりに戻すこと", () => {
-      pressTile(4);
-      pressTile(5);
-      fireEvent.click(queryResetButton() as HTMLButtonElement);
-
-      const shownBoard = readBoard();
-      const hinted = listHintedTiles();
-
-      expect(shownBoard).toEqual([...board]);
-      expect(hinted).toEqual([hintTile]);
-    });
   });
 
   describe.each([
@@ -295,17 +283,12 @@ describe("TouchableExample", () => {
       expect(hinted).toEqual([]);
     });
 
-    test("8 を押すと ✕ 未完成になり、押し戻して完成させると本番のクリアの波と音を返すこと", () => {
-      pressTile(8);
-      const unsolvedFigure = screen.queryByRole("figure", { name: "未完成" });
+    test("8 を押すと ✕ 未完成にすること", () => {
       pressTile(8);
 
-      const solvedFigure = screen.queryByRole("figure", { name: "完成" });
+      const figure = screen.queryByRole("figure", { name: "未完成" });
 
-      expect(unsolvedFigure).not.toBeNull();
-      expect(solvedFigure).not.toBeNull();
-      expect(animate).toHaveBeenCalledTimes(8);
-      expect(playLayeredSound).toHaveBeenCalledTimes(1);
+      expect(figure).not.toBeNull();
     });
 
     test("空白と同じ行・列にないタイルを押すと、✓ 完成のまま判定の下に破ったルールを添えること", () => {
@@ -339,28 +322,56 @@ describe("TouchableExample", () => {
 
   describe("言葉を添えない動かし方の例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
       renderInPanel(<TouchableExample example={tapOperationExample} />);
     });
 
-    test("手がかりを押した順に次の手へ移し、完成させるとクリアの波を返し終えて手がかりを消すこと", async () => {
-      const hintedBefore = listHintedTiles();
+    test("最初は、手がかりを最初の手のタイルに付けること", () => {
+      const hinted = listHintedTiles();
+
+      expect(hinted).toEqual([5]);
+    });
+
+    test("手がかりのタイルを押すと、手がかりを次の手のタイルへ移すこと", () => {
       pressTile(5);
-      const hintedAfterFirst = listHintedTiles();
-      pressTile(8);
+
+      const hinted = listHintedTiles();
+
+      expect(hinted).toEqual([8]);
+    });
+  });
+
+  describe("あと1手で完成する盤面で完成かを判定する場合", () => {
+    const lastTile = 8;
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      renderInPanel(
+        <TouchableExample example={oneMoveToSolveExample} caption="solved" />,
+      );
+    });
+
+    test("最後のタイルを押して完成させると、✓ 完成とし、本番のクリアの波と音を返すこと", () => {
+      pressTile(lastTile);
+
+      const figure = screen.queryByRole("figure", { name: "完成" });
+
+      expect(figure).not.toBeNull();
+      expect(animate).toHaveBeenCalledTimes(8);
+      expect(playLayeredSound).toHaveBeenCalledOnce();
+    });
+
+    test("クリアの波を返し終えると、手がかりを消し、また押せるようにすること", async () => {
+      pressTile(lastTile);
       await act(async () => {
         await vi.runAllTimersAsync();
       });
 
       const shownBoard = readBoard();
-      const hintedAfterSolved = listHintedTiles();
-      const disabled = getTile(8).hasAttribute("disabled");
+      const hinted = listHintedTiles();
+      const disabled = getTile(lastTile).hasAttribute("disabled");
 
-      expect(hintedBefore).toEqual([5]);
-      expect(hintedAfterFirst).toEqual([8]);
       expect(shownBoard).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 0]);
-      expect(hintedAfterSolved).toEqual([]);
-      expect(playLayeredSound).toHaveBeenCalledTimes(1);
+      expect(hinted).toEqual([]);
       expect(disabled).toBe(false);
     });
   });

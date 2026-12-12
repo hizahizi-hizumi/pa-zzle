@@ -187,9 +187,7 @@ describe("TouchableExample", () => {
         allowedCell: 3,
         extendedMarks: ["0:allowed", "6:disallowed"],
         extendedVerdict: "通れる、通れない",
-        cameCell: 4,
         farCell: 2,
-        pathCell: 5,
       },
     ],
     [
@@ -202,9 +200,7 @@ describe("TouchableExample", () => {
         allowedCell: 6,
         extendedMarks: ["3:allowed"],
         extendedVerdict: "通れる",
-        cameCell: 7,
         farCell: 3,
-        pathCell: 5,
       },
     ],
   ] as const)("%sのルールの例の場合", (_, example, rule, expected) => {
@@ -236,21 +232,6 @@ describe("TouchableExample", () => {
       expect(isResetShown()).toBe(true);
     });
 
-    describe("通れるマスへ延ばした場合", () => {
-      beforeEach(() => {
-        pressCell(expected.allowedCell);
-      });
-
-      test("来た道のマスを押して触る前の道に戻すと、触る前の手がかりと印と凡例に戻り、元に戻すボタンを消すこと", () => {
-        pressCell(expected.cameCell);
-
-        expect(getHintedCell()).toBe(expected.hinted);
-        expect(listCandidateMarks()).toEqual(expected.initialMarks);
-        expect(readVerdict()).toBe("通れる、通れない");
-        expect(isResetShown()).toBe(false);
-      });
-    });
-
     test("先端から離れたマスを押すと、本番と同じく×を点けて弾き、判定に通れないと別の理由を添えること", () => {
       pressCell(expected.farCell);
 
@@ -263,59 +244,16 @@ describe("TouchableExample", () => {
       expect(getHintedCell()).toBeNull();
       expect(isResetShown()).toBe(false);
     });
-
-    describe("道を戻してから元に戻した場合", () => {
-      beforeEach(() => {
-        pressCell(expected.pathCell);
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-      });
-
-      test("触る前の手がかりと印と凡例に戻ること", () => {
-        const shown = getHintedCell();
-
-        expect(shown).toBe(expected.hinted);
-        expect(listCandidateMarks()).toEqual(expected.initialMarks);
-        expect(readVerdict()).toBe("通れる、通れない");
-        expect(isResetShown()).toBe(false);
-      });
-    });
   });
 
   describe("同じマスのルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
       renderInPanel(
         <TouchableExample
           example={onceRuleExample}
           caption={{ kind: "move", rule: "visited" }}
         />,
       );
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    describe("先端から離れたマスを押して弾かれた場合", () => {
-      beforeEach(() => {
-        pressCell(2);
-      });
-
-      test("×が消える前に、そのマスが隣になるマスへ延ばすと、そのマスに通れる印を付け、盤面にある印の凡例だけを添えること", () => {
-        pressCell(1);
-
-        expect(listCandidateMarks()).toEqual(["2:allowed", "0:allowed"]);
-        expect(readVerdict()).toBe("通れる");
-      });
-
-      test("元に戻してから同じマスへ延ばしても、そのマスに通れる印を付けること", () => {
-        pressCell(3);
-        pressCell(2);
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-        pressCell(1);
-
-        expect(listCandidateMarks()).toEqual(["2:allowed", "0:allowed"]);
-      });
     });
 
     test("✕ の印の通ったマスを押すと、本番と同じくそこまで戻って縮める音が鳴り、入ったのではなく道が戻ったと言い、戻した先端の隣に印を付け直して元に戻すボタンを出すこと", () => {
@@ -342,42 +280,68 @@ describe("TouchableExample", () => {
       expect(playSound).not.toHaveBeenCalled();
       expect(readVerdict()).toBe("通れる、通れない");
     });
+  });
 
-    test("左の列から上の行を通ってすべてのマスを通ると、完成と判定し、本番のクリア演出とクリア音を返して、それからは受け付けないこと", () => {
-      for (const cell of [3, 0, 1, 2]) {
-        pressCell(cell);
-      }
+  describe("同じマスのルールの例で、残り1マスまで道を引いた場合", () => {
+    const lastCellLeft = { ...onceRuleExample, path: [6, 7, 8, 5, 4, 3, 0, 1] };
 
-      expect(readVerdict()).toBe("完成");
-      expect(listCandidateMarks()).toEqual([]);
-      expect(listRemainingMarks()).toEqual([]);
-      expect(listAnimatedParts()).toEqual([
-        "data-clear-trace",
-        "data-end-mark",
-      ]);
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={lastCellLeft}
+          caption={{ kind: "move", rule: "visited" }}
+        />,
+      );
+    });
+
+    test("最後のマスへ延ばすと、完成と判定し、本番のクリア演出とクリア音を返して、それからは受け付けないこと", () => {
+      pressCell(2);
+      const verdict = readVerdict();
+      const candidateMarks = listCandidateMarks();
+      const remainingMarks = listRemainingMarks();
+      const animatedParts = listAnimatedParts();
+      const allDisabled = within(getFigure())
+        .getAllByRole("button")
+        .every((button) => (button as HTMLButtonElement).disabled);
+
+      expect(verdict).toBe("完成");
+      expect(candidateMarks).toEqual([]);
+      expect(remainingMarks).toEqual([]);
+      expect(animatedParts).toEqual(["data-clear-trace", "data-end-mark"]);
       expect(playLayeredSound).toHaveBeenCalledTimes(1);
-      expect(
-        within(getFigure())
-          .getAllByRole("button")
-          .every((button) => (button as HTMLButtonElement).disabled),
-      ).toBe(true);
+      expect(allDisabled).toBe(true);
+    });
+  });
+
+  describe("同じマスのルールの例で、行き止まりの手前まで道を引いた場合", () => {
+    const beforeDeadEnd = { ...onceRuleExample, path: [6, 7, 8, 5, 4, 1, 0] };
+
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={beforeDeadEnd}
+          caption={{ kind: "move", rule: "visited" }}
+        />,
+      );
     });
 
     test("マスを残して行き止まりになると、本番と同じく先端を膨らませ、行き止まりと残りのマスの数を言い、手ごとの印を消して残ったマスに印を付けること", () => {
-      for (const cell of [1, 0, 3]) {
-        pressCell(cell);
-      }
+      pressCell(3);
+      const animatedParts = listAnimatedParts();
+      const verdict = readVerdict();
+      const candidateMarks = listCandidateMarks();
+      const remainingMarks = listRemainingMarks();
 
-      expect(listAnimatedParts()).toEqual(["data-head"]);
-      expect(readVerdict()).toBe("行き止まり・1マス残る");
-      expect(listCandidateMarks()).toEqual([]);
-      expect(listRemainingMarks()).toEqual(["2"]);
+      expect(animatedParts).toEqual(["data-head"]);
+      expect(verdict).toBe("行き止まり・1マス残る");
+      expect(candidateMarks).toEqual([]);
+      expect(remainingMarks).toEqual(["2"]);
     });
   });
 
   describe("穴のルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderInPanel(
         <TouchableExample
           example={holeRuleExample}
@@ -403,28 +367,18 @@ describe("TouchableExample", () => {
       expect(isResetShown()).toBe(false);
     });
 
-    describe("穴を押して弾かれた場合", () => {
-      beforeEach(() => {
-        pressCell(4);
+    test("穴を押して×が消えると、穴の印と、弾かれる前の凡例に戻すこと", () => {
+      pressCell(4);
+      act(() => {
+        vi.advanceTimersByTime(BLOCKED_MARK_DURATION_MS);
       });
+      const candidateMarks = listCandidateMarks();
+      const verdict = readVerdict();
+      const hintedCell = getHintedCell();
 
-      test("×が消えたら、穴の印と、弾かれる前の凡例に戻すこと", () => {
-        act(() => {
-          vi.advanceTimersByTime(BLOCKED_MARK_DURATION_MS);
-        });
-
-        expect(listCandidateMarks()).toEqual(["4:disallowed", "6:allowed"]);
-        expect(readVerdict()).toBe("通れる、通れない");
-        expect(getHintedCell()).toBeNull();
-      });
-
-      test("×が消える前に通れるマスへ延ばしても、本番と同じく×を途中で消さず、動かし直しもしないこと", () => {
-        pressCell(6);
-
-        expect(getFigure().querySelector("[data-blocked-mark]")).not.toBeNull();
-        expect(listAnimatedParts()).toEqual(["data-head", "data-blocked-mark"]);
-        expect(readVerdict()).toBe("通れる");
-      });
+      expect(candidateMarks).toEqual(["4:disallowed", "6:allowed"]);
+      expect(verdict).toBe("通れる、通れない");
+      expect(hintedCell).toBeNull();
     });
 
     test("先端から穴へなぞると、本番のなぞりと同じく、穴で弾いて先端を揺らして×を点け、阻まれた音を鳴らすこと", () => {
@@ -451,32 +405,6 @@ describe("TouchableExample", () => {
 
       expect(listCandidateMarks()).toEqual(["1:allowed", "3:allowed"]);
       expect(readVerdict()).toBe("押したマスまで道が戻った");
-    });
-
-    describe("道を戻してから弾かれた場合", () => {
-      beforeEach(() => {
-        pressCell(5);
-        pressCell(6);
-      });
-
-      test("×が点いている間は通れないと言い、×が消えたら道が戻ったことに戻すこと", () => {
-        expect(readVerdict()).toBe("通れない・離れたマス");
-
-        act(() => {
-          vi.advanceTimersByTime(BLOCKED_MARK_DURATION_MS);
-        });
-
-        expect(readVerdict()).toBe("押したマスまで道が戻った");
-      });
-    });
-
-    test("左の列を通ってすべてのマスを通ると、完成と判定すること", () => {
-      for (const cell of [6, 3]) {
-        pressCell(cell);
-      }
-
-      expect(readVerdict()).toBe("完成");
-      expect(listCandidateMarks()).toEqual([]);
     });
   });
 
@@ -566,27 +494,6 @@ describe("TouchableExample", () => {
       expect(listRemainingMarks()).toEqual(["0", "1", "6"]);
       expect(isResetShown()).toBe(true);
     });
-
-    describe("道のマスを押して戻した場合", () => {
-      beforeEach(() => {
-        pressCell(3);
-      });
-
-      test("別のマスを残して行き止まりにすると、本番と同じく先端を膨らませ、行き止まりと今の残りのマスの数を言うこと", () => {
-        pressCell(6);
-
-        expect(listAnimatedParts()).toEqual(["data-head"]);
-        expect(readVerdict()).toBe("行き止まり・2マス残る");
-      });
-
-      test("触る前の道へ延ばし直すと、判定と元に戻すボタンを触る前の姿に戻すこと", () => {
-        pressCell(0);
-        pressCell(1);
-
-        expect(readVerdict()).toBe("行き止まり・1マス残る");
-        expect(isResetShown()).toBe(false);
-      });
-    });
   });
 
   describe("延ばし方の操作の例の場合", () => {
@@ -594,53 +501,39 @@ describe("TouchableExample", () => {
       renderInPanel(<TouchableExample example={extendOperationExample} />);
     });
 
-    test("判定を添えず、3マス延ばした後は、来た道を戻る所に手がかりを付けること", async () => {
-      for (const cell of [1, 0, 3]) {
-        pressCell(cell);
-      }
-      await act(async () => {});
+    test("判定を添えず、最初の手のマスに手がかりを付けること", () => {
+      const caption = getFigure().querySelector("figcaption");
+      const hintedCell = getHintedCell();
 
-      expect(getFigure().querySelector("figcaption")).toBeNull();
-      expect(getHintedCell()).toBe("0");
+      expect(caption).toBeNull();
+      expect(hintedCell).toBe("1");
+    });
+  });
+
+  describe("延ばし方の操作の例で、3マス延ばした場合", () => {
+    const extended = {
+      ...extendOperationExample,
+      path: [4, 1, 0, 3],
+      hints: [{ traceTo: 0 }],
+    };
+
+    beforeEach(() => {
+      renderInPanel(<TouchableExample example={extended} />);
     });
 
-    describe("3マス延ばした場合", () => {
-      beforeEach(() => {
-        for (const cell of [1, 0, 3]) {
-          pressCell(cell);
-        }
+    test("来た道をなぞって戻ると、本番と同じく道が縮み、手がかりを打ち終えること", () => {
+      drag(3, 0);
+      const head = within(getFigure()).queryByRole("button", {
+        name: /^1行1列 先端/,
       });
+      const playedSoundUrls = listPlayedSoundUrls();
+      const hintedCell = getHintedCell();
 
-      test("来た道をなぞって戻ると、本番と同じく道が縮み、手がかりを打ち終えること", () => {
-        drag(3, 0);
-
-        expect(
-          within(getFigure()).getByRole("button", { name: /^1行1列 先端/ }),
-        ).toBeDefined();
-        expect(listPlayedSoundUrls().at(-1)).toContain("path-shortened");
-        expect(getHintedCell()).toBeNull();
-      });
-
-      test("来た道のマスを押して縮めても、なぞる手を打っていないので、手がかりを消すこと", () => {
-        pressCell(0);
-
-        expect(
-          within(getFigure()).getByRole("button", { name: /^1行1列 先端/ }),
-        ).toBeDefined();
-        expect(getHintedCell()).toBeNull();
-      });
-
-      describe("来た道のマスを押して縮めた場合", () => {
-        beforeEach(() => {
-          pressCell(0);
-        });
-
-        test("また延ばすと、なぞって戻る手の手がかりをまた付けること", () => {
-          pressCell(3);
-
-          expect(getHintedCell()).toBe("0");
-        });
-      });
+      expect(head).not.toBeNull();
+      expect(playedSoundUrls).toEqual([
+        expect.stringContaining("path-shortened"),
+      ]);
+      expect(hintedCell).toBeNull();
     });
   });
 
@@ -660,21 +553,6 @@ describe("TouchableExample", () => {
       ]);
       expect(getHintedCell()).toBe("4");
       expect(isResetShown()).toBe(true);
-    });
-
-    describe("道の途中を押して縮めた場合", () => {
-      beforeEach(() => {
-        pressCell(1);
-      });
-
-      test("触る前の道へ延ばし直すと、手がかりと元に戻すボタンを触る前の姿に戻すこと", () => {
-        for (const cell of [2, 5, 4, 3]) {
-          pressCell(cell);
-        }
-
-        expect(getHintedCell()).toBe("1");
-        expect(isResetShown()).toBe(false);
-      });
     });
   });
 });

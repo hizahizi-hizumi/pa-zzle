@@ -12,6 +12,7 @@ import {
   listTakuzuExampleCells,
   listTakuzuExampleOverfilledTileCells,
   listTakuzuExampleViolations,
+  type TakuzuExampleBoard,
   tapTakuzuExampleCell,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import {
@@ -71,6 +72,31 @@ describe("tapTakuzuExampleCell", () => {
       expect(listTakuzuExampleCells(tapped.example)).toEqual(expectedCells);
     },
   );
+
+  describe("同じマスを巡る順の数だけ押した場合", () => {
+    const example = createTakuzuExampleBoard(
+      runRuleExamples[0]?.board ?? { rows: [] },
+    );
+
+    const initialCells = listTakuzuExampleCells(example);
+
+    test("押すたびに最初の姿から変わり、巡り終えると最初の姿と同じ並びに戻ること", () => {
+      const tapped = [1, 2, 3].reduce<TakuzuExampleBoard[]>(
+        (examples) => [
+          ...examples,
+          tapTakuzuExampleCell(examples.at(-1) ?? example, 2, "forward")
+            .example,
+        ],
+        [],
+      );
+
+      const cells = tapped.map(listTakuzuExampleCells);
+
+      expect(cells[0]).not.toEqual(initialCells);
+      expect(cells[1]).not.toEqual(initialCells);
+      expect(cells[2]).toEqual(initialCells);
+    });
+  });
 
   describe("最初からある数字を押した場合", () => {
     const example = createTakuzuExampleBoard(givenTileStrip);
