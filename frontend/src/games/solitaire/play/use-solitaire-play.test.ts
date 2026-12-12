@@ -80,7 +80,7 @@ afterEach(() => {
   vi.mocked(createProblemSeed).mockReset();
 });
 
-const { solitairePlayStateCodec } = _private;
+const { createPlayState, solitairePlayStateCodec } = _private;
 
 type HookResult = { current: ReturnType<typeof useSolitairePlay> };
 
@@ -143,13 +143,11 @@ function renderRestoredPlay(
     "solitaire",
     problemId,
     {
+      ...createPlayState(pooled, session.startedAt),
       session,
-      problemIdentity: pooled.identity,
-      workload: pooled.workload,
-      progress: "playing",
       selectedSource,
       operation,
-    },
+    } satisfies ReturnType<typeof createPlayState>,
     solitairePlayStateCodec,
   );
   return renderHook(() => useSolitairePlay("1", pooled, undefined, problemId))

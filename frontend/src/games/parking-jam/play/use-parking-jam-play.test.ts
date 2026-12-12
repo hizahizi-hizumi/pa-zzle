@@ -27,7 +27,7 @@ afterEach(() => {
 
 type HookResult = ReturnType<typeof useParkingJamPlay>;
 
-const { getSpeedReference } = _private;
+const { createPlayState, getSpeedReference } = _private;
 
 const pooledDifficulty: ParkingJamDifficulty = "3";
 const pooled = selectParkingJamProblemForDifficulty(
@@ -118,13 +118,10 @@ describe("useParkingJamPlay", () => {
       current: HookResult;
     } {
       savePlayState("parking-jam", problemId, {
+        ...createPlayState(pooled, session.startedAt),
         session,
-        problemIdentity: pooled.identity,
-        speedReference: getSpeedReference(pooled.problem.board),
-        selectedVehicleId: null,
         operation,
-        progress: "playing",
-      });
+      } satisfies ReturnType<typeof createPlayState>);
       return renderHook(() =>
         useParkingJamPlay(pooledDifficulty, pooled, undefined, problemId),
       ).result;

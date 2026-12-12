@@ -295,3 +295,5 @@ export function useTakuzuPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

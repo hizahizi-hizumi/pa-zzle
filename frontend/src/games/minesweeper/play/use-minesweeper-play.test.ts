@@ -7,11 +7,11 @@ import {
 
 import { isInMinesweeperDifficultyBoardRange } from "@/games/minesweeper/difficulty";
 import {
+  _private,
   type MinesweeperOperation,
   useMinesweeperPlay,
 } from "@/games/minesweeper/play/use-minesweeper-play";
 import { restoreMinesweeperProblemWithoutAnalysis } from "@/games/minesweeper/problem/generator";
-import { countMinesweeperMinimumOpenCount } from "@/games/minesweeper/problem/problem";
 import {
   listMinesweeperPoolEntries,
   toMinesweeperPoolIdentity,
@@ -32,6 +32,8 @@ type MinesweeperPlayHook = RenderHookResult<
   ReturnType<typeof useMinesweeperPlay>,
   unknown
 >;
+
+const { createPlayState } = _private;
 
 describe("useMinesweeperPlay", () => {
   describe("難易度だけを渡した場合", () => {
@@ -120,15 +122,10 @@ describe("useMinesweeperPlay", () => {
       operation: MinesweeperOperation | null = null,
     ): MinesweeperPlayHook {
       savePlayState("minesweeper", problemId, {
-        problemIdentity: identity,
-        problemFacts: {
-          mineCount: problem.board.mineCellIndices.length,
-          minimumOpenCount: countMinesweeperMinimumOpenCount(problem),
-        },
+        ...createPlayState(restored, session.startedAt),
         session,
-        progress: "playing",
         operation,
-      });
+      } satisfies ReturnType<typeof createPlayState>);
       return renderHook(() =>
         useMinesweeperPlay("5", restored, undefined, problemId),
       );

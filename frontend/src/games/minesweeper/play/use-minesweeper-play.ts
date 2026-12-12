@@ -324,3 +324,5 @@ export function useMinesweeperPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

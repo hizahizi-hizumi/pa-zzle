@@ -3,6 +3,7 @@ import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 import {
+  _private,
   useWaterSortPlay,
   type WaterSortOperation,
 } from "@/games/water-sort/play/use-water-sort-play";
@@ -59,6 +60,9 @@ const firstMovedSession = applyWaterSortSessionMove(
 );
 
 type HookResult = { current: ReturnType<typeof useWaterSortPlay> };
+
+const { createPlayState } = _private;
+
 function renderRestoredPlay(
   session: WaterSortSession,
   {
@@ -70,13 +74,11 @@ function renderRestoredPlay(
   } = {},
 ): HookResult {
   savePlayState("water-sort", problemId, {
+    ...createPlayState(initialProblem, session.startedAt),
     session,
     sourceBottleIndex,
-    problemIdentity: initialProblem.identity,
-    optimalMoveCount: initialProblem.optimalMoveCount,
-    progress: "playing",
     operation,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useWaterSortPlay("1", initialProblem, undefined, problemId),
   ).result;

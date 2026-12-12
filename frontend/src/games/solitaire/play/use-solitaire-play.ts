@@ -381,4 +381,4 @@ export function useSolitairePlay(
   };
 }
 
-export const _private = { solitairePlayStateCodec };
+export const _private = { createPlayState, solitairePlayStateCodec };

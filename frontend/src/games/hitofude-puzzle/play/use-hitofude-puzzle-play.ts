@@ -427,3 +427,5 @@ export function useHitofudePuzzlePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

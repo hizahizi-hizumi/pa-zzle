@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
+  _private,
   type BridgesEdgeNotice,
   useBridgesPlay,
 } from "@/games/bridges/play/use-bridges-play";
@@ -27,6 +28,8 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 }));
 
 type HookResult = { current: ReturnType<typeof useBridgesPlay> };
+
+const { createPlayState } = _private;
 
 const difficulty: BridgesDifficulty = "2";
 const initialSeed = "use-bridges-play-a";
@@ -58,12 +61,10 @@ function storePlayState(
 ): ProblemId {
   const problemId = createProblemId(pooled.identity);
   savePlayState("bridges", problemId, {
-    problemIdentity: pooled.identity,
-    workload: measureBridgesSolveWorkload(pooled),
+    ...createPlayState(pooled, session.startedAt),
     session,
-    progress: "playing",
     edgeNotice,
-  });
+  } satisfies ReturnType<typeof createPlayState>);
   return problemId;
 }
 function renderRestoredPlay(
