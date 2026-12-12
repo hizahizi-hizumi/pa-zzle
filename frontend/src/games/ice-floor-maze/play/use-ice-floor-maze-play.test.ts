@@ -296,6 +296,14 @@ describe("useIceFloorMazePlay", () => {
       restoredLastSlide = result.current.lastSlide;
     });
 
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.slide("right"));
+      const { lastSlide: next } = result.current;
+
+      expect(next).toMatchObject({ from: 22, to: 23 });
+      expect(next?.id).not.toBe(lastSlide.id);
+    });
+
     test("成立しない向きを選ぶと、直前の滑りを跡の元として同じまま残し、成立しなかった向きを別に渡すこと", () => {
       act(() => result.current.slide("down"));
       const { lastSlide: kept, blockedInput, moveCount } = result.current;
@@ -311,14 +319,28 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("下へ滑った後に成立しない向きを選んだ盤面の場合", () => {
+    const blockedInput: IceFloorMazeBlockedInput = {
+      id: 0,
+      direction: "down",
+      from: 22,
+      stopper: null,
+    };
     let result: { current: HookResult };
 
     beforeEach(() => {
       result = renderRestoredPlay(
         mazeProblem,
         slideFromStart(mazeProblem, ["down"]),
-        { blockedInput: { id: 0, direction: "down", from: 22, stopper: null } },
+        { blockedInput },
       );
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.slide("down"));
+      const { blockedInput: next } = result.current;
+
+      expect(next).toMatchObject({ direction: "down" });
+      expect(next?.id).not.toBe(blockedInput.id);
     });
 
     test("次に滑ると、成立しなかった入力を消すこと", () => {

@@ -1,7 +1,10 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
-import { useSlidePuzzlePlay } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
+import {
+  type SlidePuzzleOperation,
+  useSlidePuzzlePlay,
+} from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import type { SlidePuzzlePooledProblem } from "@/games/slide-puzzle/problem/problem-pool";
 import {
   createSlidePuzzleSession,
@@ -49,13 +52,16 @@ const initialSession = createSlidePuzzleSession(
 );
 
 type HookResult = { current: ReturnType<typeof useSlidePuzzlePlay> };
-function renderRestoredPlay(session: SlidePuzzleSession): HookResult {
+function renderRestoredPlay(
+  session: SlidePuzzleSession,
+  operation: SlidePuzzleOperation | null = null,
+): HookResult {
   savePlayState("slide-puzzle", problemId, {
     session,
     problemIdentity: initialProblem.identity,
     optimalMoveCount: initialProblem.optimalMoveCount,
     progress: "playing",
-    operation: null,
+    operation,
   });
   return renderHook(() =>
     useSlidePuzzlePlay("1", initialProblem, undefined, problemId),
@@ -171,10 +177,25 @@ describe("useSlidePuzzlePlay", () => {
 
   describe("タイルを動かした盤面の場合", () => {
     const movedSession = slideSlidePuzzleSessionTile(initialSession, 13, 2_000);
+    // 空白と同じ行にも同じ列にも無いタイル。
+    const unmovableTileIndex = 0;
+    const invalidTap: SlidePuzzleOperation = {
+      id: 0,
+      type: "invalid",
+      tileIndex: unmovableTileIndex,
+    };
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderRestoredPlay(movedSession);
+      result = renderRestoredPlay(movedSession, invalidTap);
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.slideTile(unmovableTileIndex));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "invalid" });
+      expect(operation?.id).not.toBe(invalidTap.id);
     });
 
     test("盤面を戻すと初期盤面へ戻り総手数を残すこと", () => {

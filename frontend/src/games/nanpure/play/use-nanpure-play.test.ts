@@ -234,6 +234,7 @@ describe("useNanpurePlay", () => {
     });
 
     describe("メモを書いた場合", () => {
+      const noteAdded: NanpureOperation = { id: 0, type: "note-added" };
       let result: { current: HookResult };
 
       beforeEach(() => {
@@ -243,8 +244,16 @@ describe("useNanpurePlay", () => {
             emptyCellIndex,
             correctDigit,
           ),
-          { notesMode: true },
+          { notesMode: true, operation: noteAdded },
         );
+      });
+
+      test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+        act(() => result.current.inputDigit(correctDigit));
+        const { operation } = result.current;
+
+        expect(operation).toMatchObject({ type: "note-removed" });
+        expect(operation?.id).not.toBe(noteAdded.id);
       });
 
       test("同じ数字をもう一度押すとメモの削除として知らせること", () => {
