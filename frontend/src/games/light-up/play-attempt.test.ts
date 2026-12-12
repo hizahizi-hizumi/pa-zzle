@@ -8,7 +8,8 @@ const problem: LightUpProblem = {
 };
 const session = {
   ...createLightUpSession(problem, 1_000),
-  settledRemovedBulbCount: 3,
+  settledBulbIds: [0, 1, 2],
+  removedBulbIds: [0, 1, 2],
   restartCount: 1,
   undoCount: 2,
   inputCount: 14,

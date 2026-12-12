@@ -1,6 +1,5 @@
 import {
   assertLightUpProblem,
-  createLightUpSolveWorkload,
   isCurrentLightUpProblemIdentity,
   isLightUpRecordedProblemIdentity,
   isLightUpSolveWorkload,
@@ -40,16 +39,6 @@ describe("assertLightUpProblem", () => {
     const act = () => assertLightUpProblem(oversizedProblem);
 
     expect(act).toThrow(RangeError);
-  });
-});
-
-describe("createLightUpSolveWorkload", () => {
-  const problem = { board: parseLightUpBoard([".1.", ".#.", "..2"]) };
-
-  test("白いマスの数を数えること", () => {
-    const result = createLightUpSolveWorkload(problem);
-
-    expect(result).toEqual({ whiteCellCount: 6 });
   });
 });
 
@@ -115,11 +104,23 @@ describe("isLightUpRecordedProblemIdentity", () => {
 });
 
 describe("isLightUpSolveWorkload", () => {
+  const workload = {
+    whiteCellCount: 28,
+    basicRoundCount: 5,
+    singleLookaheadStallCount: 1,
+    chainStallCount: 0,
+  };
   const cases = [
-    ["白いマスのある作業量", { whiteCellCount: 28 }, true],
-    ["白いマスの無い作業量", { whiteCellCount: 0 }, false],
-    ["盤面に入りきらない作業量", { whiteCellCount: 101 }, false],
-    ["数でない作業量", { whiteCellCount: "28" }, false],
+    ["白いマスと読みの量のある作業量", workload, true],
+    ["白いマスの無い作業量", { ...workload, whiteCellCount: 0 }, false],
+    ["盤面に入りきらない作業量", { ...workload, whiteCellCount: 101 }, false],
+    ["数でない作業量", { ...workload, whiteCellCount: "28" }, false],
+    [
+      "基本の読みを当てていない作業量",
+      { ...workload, basicRoundCount: 0 },
+      false,
+    ],
+    ["読みの量の無い作業量", { whiteCellCount: 28 }, false],
   ] as const;
 
   test.each(cases)("%s を判定すること", (_, value, expected) => {

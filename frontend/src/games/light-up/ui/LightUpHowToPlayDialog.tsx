@@ -19,10 +19,8 @@ import pictogramSvg from "@/games/light-up/assets/pictogram.svg?raw";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import {
   LIGHT_UP_REMOVED_BULB_PENALTY,
-  LIGHT_UP_RESTART_PENALTY,
   LIGHT_UP_SCORE_MAXIMUMS,
   LIGHT_UP_SPEED_ZERO_SCORE_RATIO,
-  LIGHT_UP_UNDO_PENALTY,
 } from "@/games/light-up/score";
 import {
   type LightUpArrowKeyMove,
@@ -128,40 +126,23 @@ function renderCycleExamples(
   ));
 }
 
-/** 1回ごとに引く点。score.ts の減点と同じ値から出す。 */
-function formatDeduction(penalty: number): string {
-  return `1回 −${penalty}点`;
-}
-
 /** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、照らす白いマスの数で長くなる。
+    // score.ts の基準時間は、照らす床のマスと、探し直す回数と、先を読む所の数で長くなる。
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="床の/マスが/多い問題ほど/長くなります。"
+        text="床が/広く、/先を読む所が/多い問題ほど/長くなります。"
       />
     );
   }
   return (
-    <>
-      <HowToPlayScoreRow
-        measure={LIGHT_UP_REMOVED_BULB_LABEL}
-        deduction={`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
-        text="ほかのマスを押してから/戻って/電球を外すと/1個と数えます。/続けて押して/印へ進めるのは/数えません。"
-      />
-      <HowToPlayScoreRow
-        measure={PLAY_OPERATION_LABELS.restart}
-        deduction={formatDeduction(LIGHT_UP_RESTART_PENALTY)}
-        text={`戻して消えた電球は/${LIGHT_UP_REMOVED_BULB_LABEL}に/数えません。`}
-      />
-      <HowToPlayScoreRow
-        measure={undo}
-        deduction={formatDeduction(LIGHT_UP_UNDO_PENALTY)}
-        text={`取り消した操作は/${LIGHT_UP_REMOVED_BULB_LABEL}に/数えません。`}
-      />
-    </>
+    <HowToPlayScoreRow
+      measure={LIGHT_UP_REMOVED_BULB_LABEL}
+      deduction={`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
+      text={`ほかのマスを押した後で/電球が/消えると/1個と数えます。/${undo}や/${PLAY_OPERATION_LABELS.restart}で/消しても/数えます。/続けて押して/印へ進めるのは/数えません。`}
+    />
   );
 }
 

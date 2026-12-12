@@ -8,9 +8,7 @@ import {
 
 import {
   LIGHT_UP_REMOVED_BULB_PENALTY,
-  LIGHT_UP_RESTART_PENALTY,
   LIGHT_UP_SCORE_MAXIMUMS,
-  LIGHT_UP_UNDO_PENALTY,
 } from "@/games/light-up/score";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 
@@ -78,7 +76,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(titles).toEqual(["置き方", "やり直し", "キーボード"]);
     });
 
-    test("採点のタブで、満点と減点を score.ts の値から示すこと", () => {
+    test("採点のタブで、満点と減点を score.ts の値から示し、待ったと盤面を戻すで消した電球も数えると言うこと", () => {
       const panel = openTab("採点");
 
       const text = panel.textContent ?? "";
@@ -86,8 +84,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.accuracy}点`);
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.speed}点`);
       expect(text).toContain(`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
-      expect(text).toContain(`1回 −${LIGHT_UP_RESTART_PENALTY}点`);
-      expect(text).toContain(`1回 −${LIGHT_UP_UNDO_PENALTY}点`);
+      expect(text).toContain("待ったや盤面を戻すで消しても数えます。");
     });
   });
 });

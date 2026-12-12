@@ -24,19 +24,26 @@ import {
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 /**
- * 同じマスを続けて押している間の記録。押し始める前に置いていたものと比べ、続けて押した間を1回の置き直しとして扱う。
+ * 同じマスを続けて押している間の記録。続けて押した間は1回の置き直しとして扱う。
+ * - `reusableBulbId`: このマスに最後に置いていた電球の番号。続けて押す間に電球へ戻したら、同じ電球として扱う。
  */
 type LightUpEditingCell = {
   cellIndex: number;
-  placementBeforeEditing: LightUpPlacement;
+  reusableBulbId: number | null;
 };
 
+/** 待ったで戻すもの。外した電球の記録は戻さない。 */
 type LightUpSessionSnapshot = {
   puzzleState: LightUpPlacements;
-  settledRemovedBulbCount: number;
+  bulbIds: readonly (number | null)[];
   editingCell: LightUpEditingCell | null;
 };
 
+/**
+ * 電球は置くたびに番号を持ち、ほかのマスを押すか盤面を戻すかクリアして離れた時点で置いてあった電球を「置いた」とする。
+ * 置いた電球が盤面から消えたら、押して外しても、待ったや盤面を戻すで消しても、外した電球に数える。
+ * 外した記録は待ったで戻さず、待ったで戻った同じ電球をもう一度外しても数え直さない。
+ */
 export type LightUpSession = GameSession<LightUpProblem, LightUpPlacements> & {
   /** 白いマスを押した回数。 */
   inputCount: number;
@@ -44,8 +51,13 @@ export type LightUpSession = GameSession<LightUpProblem, LightUpPlacements> & {
   undoCount: number;
   /** 待ったで戻せる盤面操作の履歴。古い順。 */
   history: readonly LightUpSessionSnapshot[];
-  /** 押し終えたマスで確定した、電球を外した回数。押している途中のマスは `editingCell` から数える。 */
-  settledRemovedBulbCount: number;
+  /** マスごとの、置いてある電球の番号。電球が無ければ `null`。 */
+  bulbIds: readonly (number | null)[];
+  nextBulbId: number;
+  /** 置いた電球の番号。 */
+  settledBulbIds: readonly number[];
+  /** 外した電球の番号。押している途中のマスで消えている電球は、離れるまでここに入れない。 */
+  removedBulbIds: readonly number[];
   editingCell: LightUpEditingCell | null;
 };
 
@@ -71,30 +83,46 @@ export type LightUpCellView = {
   clueState: LightUpClueState | null;
 };
 
-/** 押し始める前に置いていた電球を、続けて押した後に電球でなくしたら、電球を外したことになる。 */
-function isBulbRemoval(
-  placements: LightUpPlacements,
-  editingCell: LightUpEditingCell | null,
-): boolean {
-  return (
-    editingCell?.placementBeforeEditing === "bulb" &&
-    placements[editingCell.cellIndex] !== "bulb"
+function listMissingSettledBulbIds(session: LightUpSession): number[] {
+  const presentBulbIds = new Set(session.bulbIds);
+  return session.settledBulbIds.filter((bulbId) => !presentBulbIds.has(bulbId));
+}
+
+function recordRemovedBulbs(session: LightUpSession): LightUpSession {
+  const removed = new Set(session.removedBulbIds);
+  const newlyRemoved = listMissingSettledBulbIds(session).filter(
+    (bulbId) => !removed.has(bulbId),
   );
+  return newlyRemoved.length === 0
+    ? session
+    : {
+        ...session,
+        removedBulbIds: [...session.removedBulbIds, ...newlyRemoved],
+      };
+}
+
+/** 押していたマスを離れる。そのマスの電球を置いたものにし、消えた電球を外した電球に記録する。 */
+function settleEditingCell(session: LightUpSession): LightUpSession {
+  const editingBulbId =
+    session.editingCell === null
+      ? null
+      : (session.bulbIds[session.editingCell.cellIndex] ?? null);
+  const settledBulbIds =
+    editingBulbId === null || session.settledBulbIds.includes(editingBulbId)
+      ? session.settledBulbIds
+      : [...session.settledBulbIds, editingBulbId];
+  return recordRemovedBulbs({
+    ...session,
+    settledBulbIds,
+    editingCell: null,
+  });
 }
 
 function takeSnapshot(session: LightUpSession): LightUpSessionSnapshot {
   return {
     puzzleState: session.puzzleState,
-    settledRemovedBulbCount: session.settledRemovedBulbCount,
+    bulbIds: session.bulbIds,
     editingCell: session.editingCell,
-  };
-}
-
-function settleEditingCell(session: LightUpSession): LightUpSession {
-  return {
-    ...session,
-    settledRemovedBulbCount: getLightUpSessionRemovedBulbCount(session),
-    editingCell: null,
   };
 }
 
@@ -103,19 +131,52 @@ export function createLightUpSession(
   startedAt: number,
 ): LightUpSession {
   assertLightUpProblem(problem);
+  const puzzleState = createEmptyLightUpPlacements(problem.board);
 
   return {
     status: "playing",
     problem,
-    puzzleState: createEmptyLightUpPlacements(problem.board),
+    puzzleState,
     startedAt,
     clearedAt: null,
     inputCount: 0,
     restartCount: 0,
     undoCount: 0,
     history: [],
-    settledRemovedBulbCount: 0,
+    bulbIds: puzzleState.map(() => null),
+    nextBulbId: 0,
+    settledBulbIds: [],
+    removedBulbIds: [],
     editingCell: null,
+  };
+}
+
+/** 置いたマスの電球の番号を決める。続けて押す間に電球へ戻したら、前の番号を使う。 */
+function assignBulbId(
+  session: LightUpSession,
+  cellIndex: number,
+  placement: LightUpPlacement,
+): Pick<LightUpSession, "bulbIds" | "nextBulbId" | "editingCell"> {
+  const editingCell = session.editingCell ?? {
+    cellIndex,
+    reusableBulbId: session.bulbIds[cellIndex] ?? null,
+  };
+  if (placement !== "bulb") {
+    const bulbIds = [...session.bulbIds];
+    bulbIds[cellIndex] = null;
+    return { bulbIds, nextBulbId: session.nextBulbId, editingCell };
+  }
+
+  const bulbId = editingCell.reusableBulbId ?? session.nextBulbId;
+  const bulbIds = [...session.bulbIds];
+  bulbIds[cellIndex] = bulbId;
+  return {
+    bulbIds,
+    nextBulbId:
+      bulbId === session.nextBulbId
+        ? session.nextBulbId + 1
+        : session.nextBulbId,
+    editingCell: { cellIndex, reusableBulbId: bulbId },
   };
 }
 
@@ -143,13 +204,10 @@ export function placeLightUpSessionCell(
   const beforeInput = continuesEditing ? session : settleEditingCell(session);
   const next: LightUpSession = {
     ...beforeInput,
+    ...assignBulbId(beforeInput, cellIndex, placement),
     puzzleState: placements,
     history: [...session.history, takeSnapshot(session)],
     inputCount: session.inputCount + 1,
-    editingCell: beforeInput.editingCell ?? {
-      cellIndex,
-      placementBeforeEditing: session.puzzleState[cellIndex] ?? null,
-    },
   };
 
   if (!isLightUpSolved(session.problem.board, placements)) {
@@ -182,18 +240,20 @@ export function cycleLightUpSessionCell(
   );
 }
 
-/** 盤面を戻す前の操作は待ったで戻せない。 */
+/** 置いた電球は全部外した電球になる。盤面を戻す前の操作は待ったで戻せない。 */
 export function restartLightUpSession(session: LightUpSession): LightUpSession {
   if (!canRestartLightUpSession(session)) {
     return session;
   }
 
-  return {
-    ...settleEditingCell(session),
+  const settled = settleEditingCell(session);
+  return recordRemovedBulbs({
+    ...settled,
     puzzleState: createEmptyLightUpPlacements(session.problem.board),
+    bulbIds: settled.bulbIds.map(() => null),
     history: [],
     restartCount: session.restartCount + 1,
-  };
+  });
 }
 
 /** 電球も印も無い盤面は、最初の盤面と同じなので戻せない。 */
@@ -204,7 +264,7 @@ export function canRestartLightUpSession(session: LightUpSession): boolean {
   );
 }
 
-/** 電球を外した記録は操作前へ戻し、押した回数は押した事実として戻さない。 */
+/** 盤面と押していたマスを操作前へ戻す。置いた電球が消えたら外した電球に数え、外した記録と押した回数は戻さない。 */
 export function undoLightUpSession(session: LightUpSession): LightUpSession {
   if (session.status !== "playing") {
     return session;
@@ -215,25 +275,26 @@ export function undoLightUpSession(session: LightUpSession): LightUpSession {
     return session;
   }
 
-  return {
+  return recordRemovedBulbs({
     ...session,
     ...previous,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
-  };
+  });
 }
 
 export function canUndoLightUpSession(session: LightUpSession): boolean {
   return session.status === "playing" && session.history.length > 0;
 }
 
+/** 押している途中のマスで消えている、置いた電球も数える。続けて押して電球へ戻せば数えなくなる。 */
 export function getLightUpSessionRemovedBulbCount(
   session: LightUpSession,
 ): number {
-  return (
-    session.settledRemovedBulbCount +
-    (isBulbRemoval(session.puzzleState, session.editingCell) ? 1 : 0)
-  );
+  return new Set([
+    ...session.removedBulbIds,
+    ...listMissingSettledBulbIds(session),
+  ]).size;
 }
 
 export function getLightUpSessionResult(

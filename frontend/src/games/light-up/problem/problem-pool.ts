@@ -1,7 +1,6 @@
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
 import {
   assertLightUpProblem,
-  createLightUpSolveWorkload,
   LIGHT_UP_GENERATOR_VERSION,
   type LightUpBoardSize,
   type LightUpClueRemovalCheck,
@@ -46,6 +45,7 @@ const percent = 100;
  * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
  * - `blackDensityPercent` / `clueKeepPercent`: 黒いマスの密度・数字を残す目安を百分率で。
  * - `encodedBoard`: 盤面の記法（`parseLightUpBoard`）の行を `/` でつないだ文字列。一辺は行の数。
+ * - `basicRoundCount` / `singleLookaheadStallCount` / `chainStallCount`: 生成時の分析結果（`LightUpSolveWorkload`）。
  */
 export type LightUpProblemPoolEntry = readonly [
   candidateNumber: number,
@@ -54,6 +54,9 @@ export type LightUpProblemPoolEntry = readonly [
   clueRemovalCode: LightUpClueRemovalCode,
   clueKeepPercent: number,
   encodedBoard: string,
+  basicRoundCount: number,
+  singleLookaheadStallCount: number,
+  chainStallCount: number,
 ];
 
 export type LightUpPooledProblem = LightUpIdentifiedProblem & {
@@ -87,6 +90,11 @@ function getEncodedBoardSize(encodedBoard: string): number {
 export function toLightUpPoolEntry(
   { seed, conditions }: LightUpProblemIdentity,
   board: LightUpBoard,
+  {
+    basicRoundCount,
+    singleLookaheadStallCount,
+    chainStallCount,
+  }: LightUpSolveWorkload,
 ): LightUpProblemPoolEntry {
   return [
     Number(seed),
@@ -95,7 +103,35 @@ export function toLightUpPoolEntry(
     codeByClueRemovalCheck[conditions.clueRemovalCheck],
     Math.round(conditions.clueKeepRatio * percent),
     encodeLightUpPoolBoard(board),
+    basicRoundCount,
+    singleLookaheadStallCount,
+    chainStallCount,
   ];
+}
+
+/** 白いマスの数は盤面から数え、読みの量は生成時の分析結果を読む。 */
+function toLightUpPoolWorkload(
+  problem: LightUpProblem,
+  [
+    ,
+    ,
+    ,
+    ,
+    ,
+    ,
+    basicRoundCount,
+    singleLookaheadStallCount,
+    chainStallCount,
+  ]: LightUpProblemPoolEntry,
+): LightUpSolveWorkload {
+  return {
+    whiteCellCount: problem.board.squares.filter(
+      (square) => square.kind === "white",
+    ).length,
+    basicRoundCount,
+    singleLookaheadStallCount,
+    chainStallCount,
+  };
 }
 
 export function toLightUpPoolIdentity([
@@ -128,7 +164,7 @@ export function toLightUpPooledProblem(
   return {
     problem,
     identity: toLightUpPoolIdentity(entry),
-    workload: createLightUpSolveWorkload(problem),
+    workload: toLightUpPoolWorkload(problem, entry),
   };
 }
 

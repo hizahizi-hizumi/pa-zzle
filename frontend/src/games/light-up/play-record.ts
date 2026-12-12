@@ -53,7 +53,7 @@ type CreateLightUpPlayRecordInput = {
   result: LightUpSessionResult;
 };
 
-/** 電球を外すことと待ったは、どちらも1回ごとに1回以上の入力を伴うので、押した回数を超えない。 */
+/** 外した電球は置くときに、待ったは戻す操作が履歴に残るときに、それぞれ1回以上の入力を伴うので、押した回数を超えない。 */
 function isLightUpPerformance(value: unknown): value is LightUpSessionResult {
   return (
     isRecordObject(value) &&
@@ -137,7 +137,12 @@ export function createLightUpPlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
-      workload: { whiteCellCount: workload.whiteCellCount },
+      workload: {
+        whiteCellCount: workload.whiteCellCount,
+        basicRoundCount: workload.basicRoundCount,
+        singleLookaheadStallCount: workload.singleLookaheadStallCount,
+        chainStallCount: workload.chainStallCount,
+      },
       performance: {
         elapsedMs: result.elapsedMs,
         removedBulbCount: result.removedBulbCount,

@@ -25,7 +25,12 @@ const problemIdentity: LightUpProblemIdentity = {
 };
 
 // 基準時間は 10 + 28×3 = 94秒。
-const workload = { whiteCellCount: 28 };
+const workload = {
+  whiteCellCount: 28,
+  basicRoundCount: 5,
+  singleLookaheadStallCount: 1,
+  chainStallCount: 0,
+};
 
 const performance = {
   elapsedMs: 120_000,
@@ -67,8 +72,8 @@ describe("getLightUpPlayRecordScore", () => {
   test("保存した事実から今のプレイ評価を導くこと", () => {
     const score = getLightUpPlayRecordScore(record);
 
-    // 正確さ 60 − 5 − 2 = 53、速さ 40 × (1 − 26/94) ≒ 29。
-    expect(score).toBe(82);
+    // 基準時間 10 + 28×2 + 5×3 + 1×15 = 96秒。正確さ 60 − 5 = 55、速さ 40 × (1 − 24/96) = 30。待ったは減点しない。
+    expect(score).toBe(85);
   });
 });
 
@@ -76,7 +81,7 @@ describe("getLightUpPlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getLightUpPlayRecordTimeDelta(record);
 
-    expect(delta).toBe(26_000);
+    expect(delta).toBe(24_000);
   });
 });
 
@@ -91,7 +96,7 @@ describe("isLightUpPlayRecord", () => {
     ],
     [
       "白いマスの無い作業量",
-      withPayload({ workload: { whiteCellCount: 0 } }),
+      withPayload({ workload: { ...workload, whiteCellCount: 0 } }),
       false,
     ],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],
@@ -108,7 +113,7 @@ describe("restoreLightUpRecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreLightUpRecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(82);
+    expect(restored?.result.score.total).toBe(85);
     expect(restored?.result.removedBulbCount).toBe(1);
   });
 
@@ -128,8 +133,8 @@ describe("restoreLightUpRecordedResult", () => {
 
 describe("lightUpPlayRecordDefinition", () => {
   const cases = [
-    ["play-score", 82],
-    ["time-delta-ms", 26_000],
+    ["play-score", 85],
+    ["time-delta-ms", 24_000],
     ["removed-bulb-count", 1],
   ] as const;
 
