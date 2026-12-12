@@ -39,11 +39,7 @@ import type { DifficultyLevel } from "@/games/difficulty";
 import { useNavigate } from "@/router";
 
 export type GameHome = {
-  /** 遊び方とチュートリアルはゲームの View が描く。 */
-  screenProps: Omit<
-    GameHomeScreenProps,
-    "renderHowToPlayDialog" | "renderTutorial"
-  >;
+  screenProps: GameHomeScreenProps;
 };
 
 export function useGameHome(game: GameCatalogEntry): GameHome {

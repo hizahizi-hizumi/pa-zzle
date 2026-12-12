@@ -10,7 +10,6 @@ import {
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import {
   GameHomeScreen,
-  type GameHomeScreenProps,
   type ZukanFeatureAxis,
 } from "@/app/game-home/GameHomeScreen";
 import {
@@ -176,7 +175,6 @@ function createScreen(
   shownZukan: GameZukan = zukan,
   changes: ZukanChanges = noZukanChanges,
   initialSelectedProblemId: ProblemId | null = null,
-  renderTutorial?: GameHomeScreenProps["renderTutorial"],
 ) {
   return (
     <MemoryRouter initialEntries={["/puzzles/nanpure"]}>
@@ -197,10 +195,6 @@ function createScreen(
               describeProblem={describeProblem}
               featureAxes={featureAxes}
               findProblemFeatureValues={findProblemFeatureValues}
-              renderHowToPlayDialog={({ open }) =>
-                open ? <p>遊び方のダイアログ</p> : null
-              }
-              renderTutorial={renderTutorial}
               records={playRecords}
               playRecordDisplay={nanpurePlayRecordDisplay}
             />
@@ -219,11 +213,8 @@ function renderScreen(
   shownZukan: GameZukan = zukan,
   changes: ZukanChanges = noZukanChanges,
   initialSelectedProblemId: ProblemId | null = null,
-  renderTutorial?: GameHomeScreenProps["renderTutorial"],
 ) {
-  return render(
-    createScreen(shownZukan, changes, initialSelectedProblemId, renderTutorial),
-  );
+  return render(createScreen(shownZukan, changes, initialSelectedProblemId));
 }
 
 function getSheet(name: string): HTMLElement {
@@ -1055,15 +1046,15 @@ describe("GameHomeScreen", () => {
       });
     });
 
-    test("メニューから遊び方を開くと、ゲームの遊び方を開くこと", async () => {
+    test("メニューから遊び方を開くと、開いているレベルを渡して遊び方の画面へ移ること", async () => {
       openFromMenu("遊び方");
 
-      const page = await screen.findByText(/^遊び方の画面/);
+      const page = await screen.findByText("遊び方の画面：3");
 
       expect(page).toBeTruthy();
     });
 
-    test("チュートリアルを渡さなければ、メニューにチュートリアルを出さないこと", () => {
+    test("メニューにチュートリアルの項目を出さないこと", () => {
       openMenu();
 
       const item = screen.queryByRole("menuitem", { name: "チュートリアル" });
@@ -1085,50 +1076,6 @@ describe("GameHomeScreen", () => {
       expect(order).toEqual(["No.0005", "No.0006", "No.0007", "No.0008"]);
       expect(menuButton.getAttribute("aria-label")).toBe("メニュー");
       expect(matchedCount).toBeNull();
-    });
-  });
-
-  describe("チュートリアルを渡した場合", () => {
-    beforeEach(() => {
-      renderScreen(
-        zukan,
-        noZukanChanges,
-        null,
-        ({ open, onClose, playStart }) =>
-          open ? (
-            <div role="dialog" aria-label="チュートリアル">
-              <button type="button" onClick={playStart.onStart}>
-                {`${playStart.difficulty}を遊ぶ`}
-              </button>
-              <button type="button" onClick={onClose}>
-                閉じる
-              </button>
-            </div>
-          ) : null,
-      );
-    });
-
-    test("チュートリアルを最初は開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", { name: "チュートリアル" });
-
-      expect(dialog).toBeNull();
-    });
-
-    test("メニューにチュートリアルの項目を出さないこと", () => {
-      openMenu();
-
-      const item = screen.queryByRole("menuitem", { name: "チュートリアル" });
-
-      expect(item).toBeNull();
-    });
-
-    // チュートリアルは遊び方の中から開き、遊び方を開いたときのレベルを引き継ぐ。
-    test("選択中のレベルを遊び方へ渡すこと", async () => {
-      openFromMenu("遊び方");
-
-      const page = await screen.findByText("遊び方の画面：3");
-
-      expect(page).toBeTruthy();
     });
   });
 
