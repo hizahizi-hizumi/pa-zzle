@@ -39,6 +39,8 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
   - ffmpeg が要る
 - `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md`: チュートリアルと遊び方の文の決まりと、PO が決めた言い回し（【PO】）の引き継ぎ方
   - 5.4 で、チュートリアルと遊び方の文を直す前に読む
+- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/ripple.md`: 変えた所から遊び方・チュートリアルなどへの波及を引く連鎖
+  - 5.6 で読み、6.4 で盤面の部品の見た目・効果音・演出を直したときに読み返す
 
 ## 大原則
 
@@ -47,7 +49,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 - P2. PO に選んでもらうのは次の時だけにし、ほかは `AGENTS.md` の「進め方」に従う
   - 見出しに「PO の判断」とある段階（3・6）
   - 4.3 で絵の方向に迷うとき
-  - 5.7 で起動するピクトグラムのスキルが人間に選ばせる段階
+  - 5.8 で起動するピクトグラムのスキルが人間に選ばせる段階
 - P3. 見た目と手触りは実際の画面で決める
   - PO に選んでもらうのは文章の案ではなく、プレビューで触れる試作とスクリーンショットにする
 - P4. `GAME.md` の「判断の優先順位」に従い、地と飾りのために盤面を小さくしない
@@ -187,16 +189,19 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    - チュートリアル・遊び方・結果画面も撮り、新しい盤面の上で働くことを確かめる
    - ほかのゲームと共有する部品（例: チュートリアルの決め手の見せ方）が働かないときは、`.claude/rules/component-styling.md` を読み、そのゲームの中ではなく共有の部品を直す
      - 直したら、その部品を使う全ゲームを直す前と後で撮って並べ、ほかのゲームが悪くならないことを確かめる
-6. 動きを減らす設定で動かし、次に合うことを確かめる
+6. `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/ripple.md` を読み、3〜5.5 で変えたもの（盤面の部品の見た目・動き・効果音・演出・言葉・共有の部品）が当たる段と波及先の段を引いて作業メモに書く
+   - 段 7・8 は、5.5 で撮った遊び方とチュートリアルをその段の「直すもの」と突き合わせ、今の本番と合わない所を作業メモに書く
+     - 冒頭の「このスキルでそれらに触れるのは次の3つだけにする」で直せる所はここで直し、残りはこのスキルでは直さず、7.6 で PR の本文に載せる
+7. 動きを減らす設定で動かし、次に合うことを確かめる
    - `DESIGN.md` の「動き」
    - `.claude/rules/motion.md`
    - `.claude/rules/game-structure.md` の「効果音」のうち、動きを減らす設定の決まり
-7. 部品が固まったら、単色から先にピクトグラムを合わせる
+8. 部品が固まったら、単色から先にピクトグラムを合わせる
    1. `design-game-pictogram` スキル（単色）を起動する
    2. `design-game-pictogram-showcase` スキル（色付き）を起動する
       - 色付きの静止状態は単色の姿に合わせる
    3. 色付きのスキルで単色の修正案が選ばれたら、`design-game-pictogram` スキルに戻って単色を直す
-8. `docs/開発/品質検証手順.md` を読んで検証を選び、実行する
+9. `docs/開発/品質検証手順.md` を読んで検証を選び、実行する
 
 ### 6. レビューして PO に見せる（PO の判断）
 
@@ -205,7 +210,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 3. 1 の基準と並べた最新のスクリーンショットと、測った数字（大きさ・音）を添えて PO に見せる
 4. PO の指摘を P8 に沿って読み、直す
    - 指摘が絵の決まりに触れるとき（例: 模様を消す）は、作業メモの 4 の表を直し、すべての部品に当て直す（P5）
-   - 直した所に関わる 5 の確かめ（大きさ・音・動きを減らす設定・ピクトグラム・検証）をやり直してから 6.1 に戻る
+   - 直した所に関わる 5 の確かめ（大きさ・音・波及・動きを減らす設定・ピクトグラム・検証）をやり直してから 6.1 に戻る
 5. PO が仕上がりを受け入れたら、聞かずに 7 へ進む
    - 7.2 を済ませた後なら 7.3 へ進む
 
@@ -228,6 +233,6 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 5. `./scripts/verify.sh` を実行する
    - 通らないときは作業ブランチに戻って直してコミットし、`git branch -D <PR 用のブランチ>` の後に 7.4 からやり直す
      - 回数は `AGENTS.md` の「進め方」の測り直しの上限に従う
-6. `smart-pr` スキルを `reviews=0` で起動し、7.2 で `review-changes` を回して直したことと、7.5 で `./scripts/verify.sh` を通したことと、5.8 と 7.5 の検証の判定（成立・要検証など）を「本文に載せること」として渡して PR を作る
+6. `smart-pr` スキルを `reviews=0` で起動し、7.2 で `review-changes` を回して直したことと、7.5 で `./scripts/verify.sh` を通したことと、5.9 と 7.5 の検証の判定（成立・要検証など）と、5.6 で直さずに残した段 7・8 の所を、通さなかった段として遊び方とチュートリアルのスキルで直すことを添えて「本文に載せること」として渡して PR を作る
    - 確かめていないもの（例: 実機で聞いた音）は要検証とする
 7. PR を作った後の指摘の直し方と `main` とのコンフリクトの扱いは、作業ブランチに戻らず `AGENTS.md` の「Git運用」に従う
