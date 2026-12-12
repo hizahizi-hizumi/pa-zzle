@@ -44,7 +44,7 @@ import されないファイルは、下の表で名前を挙げた層に入れ�
 3. `git diff --stat <最上層> <接頭辞>/work` が空であることを確かめる。
    - 空でなければ、どの層にも入らなかったファイルを実装前提調査の「PR の切り方」に足して切り直す。
 4. 積んだ PR では上の層と main の衝突が GitHub に出ないので、`git merge-tree --write-tree origin/main <最上層>` で衝突しないことを確かめる。
-   - 衝突したら `final-review.md` の「コンフリクトと部分マージ」。
+   - 衝突したら `references/final-review.md` の「コンフリクトと部分マージ」。
 5. 全部を push して PR を積み、PR 本文は SKILL.md の「記録」の型で書く。
    - 層ごとの確かめは PR の CI（Quality Gate）に任せ、CI の完了は待たない。
      - 落ちたと分かったら作業ブランチで直して切り出し直す。
