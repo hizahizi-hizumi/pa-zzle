@@ -1,17 +1,28 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-catalog-entry";
-import { difficultyLevels } from "@/games/difficulty";
-import { GameHowToView } from "@/views/GameHowToView";
+import type { DifficultyLevel } from "@/games/difficulty";
 import { LightUpHomeView } from "@/views/LightUpHomeView";
+
+// 画面のつなぎを確かめるのに問題集の全問は要らず、全問の台紙を描くと重いので、各レベルの先頭の数問に絞る。
+vi.mock(
+  "@/app/game-integration/light-up/light-up-catalog-entry",
+  async (importOriginal) => {
+    const { lightUpCatalogEntry } =
+      await importOriginal<
+        typeof import("@/app/game-integration/light-up/light-up-catalog-entry")
+      >();
+    return {
+      lightUpCatalogEntry: {
+        ...lightUpCatalogEntry,
+        listPoolProblemIds(difficulty: DifficultyLevel) {
+          return lightUpCatalogEntry.listPoolProblemIds(difficulty).slice(0, 3);
+        },
+      },
+    };
+  },
+);
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -27,21 +38,7 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-function chooseLevel(label: string) {
-  fireEvent.mouseDown(
-    screen.getByRole("tab", { name: new RegExp(`^${label}、`) }),
-    { button: 0, ctrlKey: false },
-  );
-}
-
-function openHowToPlay() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "メニュー" }), {
-    button: 0,
-    ctrlKey: false,
-  });
-  fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-}
-
+// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("LightUpHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 
@@ -49,55 +46,19 @@ describe("LightUpHomeView", () => {
     router = createMemoryRouter(
       [
         { path: "/puzzles/light-up", element: <LightUpHomeView /> },
-        { path: "/puzzles/:game/how-to", element: <GameHowToView /> },
-        {
-          path: "/puzzles/light-up/tutorial",
-          element: <p>チュートリアルの画面</p>,
-        },
         {
           path: "/puzzles/light-up/play/:problemId",
           element: <p>プレイ画面</p>,
         },
       ],
-      { initialEntries: ["/puzzles/light-up"] },
+      { initialEntries: ["/puzzles/light-up?level=5"] },
     );
     render(<RouterProvider router={router} />);
   });
 
-  test("ゲームの表示名を見出しに出すこと", () => {
-    const heading = screen.getByRole("heading", { level: 1 });
-
-    expect(heading.textContent).toBe(lightUpCatalogEntry.name);
-  });
-
-  test("レベルのカードを5つ並べること", () => {
-    const cards = screen.getAllByRole("tab");
-
-    expect(cards).toHaveLength(difficultyLevels.length);
-  });
-
-  test("遊び方からチュートリアルを始めると、遊び方を閉じてチュートリアルを開くこと", async () => {
-    openHowToPlay();
-    fireEvent.click(
-      within(
-        await screen.findByRole("dialog", { name: "美術館の遊び方" }),
-      ).getByRole("button", { name: "チュートリアルで遊んで覚える" }),
-    );
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/puzzles/light-up/tutorial"),
-    );
-  });
-
-  test("レベルを選んでランダムに遊ぶを押すと、そのレベルのプレイ画面へ進むこと", async () => {
-    chooseLevel("レベル 5");
+  test("ランダムに遊ぶを押すと、開いているレベルの問題集の問題でプレイ画面へ進むこと", () => {
     fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
 
-    await waitFor(() =>
-      expect(router.state.location.pathname).toMatch(
-        /^\/puzzles\/light-up\/play\//,
-      ),
-    );
     const problemId = router.state.location.pathname.replace(
       "/puzzles/light-up/play/",
       "",
