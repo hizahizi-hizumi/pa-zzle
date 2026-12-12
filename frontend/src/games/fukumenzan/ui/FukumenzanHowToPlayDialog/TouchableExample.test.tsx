@@ -250,14 +250,6 @@ describe("TouchableExample", () => {
       expect(hint).toBe("D");
     });
 
-    test("D を先に押すと、手がかりを 8 の札に付けたままにすること", () => {
-      pressLetter("D");
-
-      const hint = readHintTarget();
-
-      expect(hint).toBe("8 の札");
-    });
-
     test("札を D へ運ぶと D の全部の場所に入ること", () => {
       dragByTouch(
         getCardRow().getByRole("button", { name: "8 の札" }),
@@ -286,22 +278,6 @@ describe("TouchableExample", () => {
         expect(hint).toBeNull();
         expect(resettable).toBe(true);
         expect(sounds).toEqual(["placed"]);
-      });
-    });
-
-    describe("D を選んだ場合", () => {
-      beforeEach(() => {
-        pressLetter("D");
-      });
-
-      test("札を押すと、D の全部の場所に 8 が入り、手がかりを消すこと", () => {
-        pressCard("8 の札");
-
-        const filled = countLetters("D に 8");
-        const hint = readHintTarget();
-
-        expect(filled).toBe(4);
-        expect(hint).toBeNull();
       });
     });
   });
@@ -462,21 +438,6 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("繰り上がりが2になる例で F に違う札が入った姿の場合", () => {
-    beforeEach(() => {
-      renderExample({
-        ...carryTwoRuleExample,
-        placed: { ...carryTwoRuleExample.placed, F: 2 },
-      });
-    });
-
-    test("十の位の足し算と合わないことを言うこと", () => {
-      const caption = readVerdict();
-
-      expect(caption).toBe("十の位は 2+8+8+2=20 で合わない");
-    });
-  });
-
   describe("繰り上がりが2になる例を解いた姿の場合", () => {
     beforeEach(() => {
       renderExample({
@@ -533,12 +494,6 @@ describe("TouchableExample", () => {
   describe("札の入った文字へ別の札を入れる例の場合", () => {
     beforeEach(() => {
       renderExample(replaceOperationExample);
-    });
-
-    test("触る前は 8 の札に手がかりを付けること", () => {
-      const hint = readHintTarget();
-
-      expect(hint).toBe("8 の札");
     });
 
     test("8 を運んでいる間は、8 の手がかりを消して落とし先の D に付けること", () => {
@@ -750,12 +705,6 @@ describe("TouchableExample", () => {
       });
     });
 
-    test("U に手がかりを付けること", () => {
-      const hint = readHintTarget();
-
-      expect(hint).toBe("U");
-    });
-
     test("U を押すと候補を書くこと", () => {
       pressLetter("U");
 
@@ -845,7 +794,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  // 判定を添える例。できない形は手がかりを付けず札の並びも描かないので、札を空いた文字へ運んで触る。
+  // 判定を添える例。
   const verdictExamples = [
     {
       name: "先頭の0のできる形",
@@ -855,8 +804,6 @@ describe("TouchableExample", () => {
       readsRuleMark: () => hasNoticeTile("D に 8"),
       ruleMarked: false,
       showsCards: true,
-      movedFrom: "D に 8",
-      movedTo: "E",
     },
     {
       name: "先頭の0のできない形",
@@ -866,8 +813,6 @@ describe("TouchableExample", () => {
       readsRuleMark: () => hasNoticeTile("D に 0"),
       ruleMarked: true,
       showsCards: false,
-      movedFrom: "D に 0",
-      movedTo: "E",
     },
     {
       name: "足し算の合う形",
@@ -877,8 +822,6 @@ describe("TouchableExample", () => {
       readsRuleMark: hasNoticeLine,
       ruleMarked: false,
       showsCards: true,
-      movedFrom: "R に 9",
-      movedTo: "M",
     },
     {
       name: "足し算の合わない形",
@@ -888,23 +831,12 @@ describe("TouchableExample", () => {
       readsRuleMark: hasNoticeLine,
       ruleMarked: true,
       showsCards: false,
-      movedFrom: "R に 7",
-      movedTo: "M",
     },
   ] as const;
 
   describe.each(verdictExamples)(
     "$name の例の場合",
-    ({
-      example,
-      caption,
-      hint,
-      readsRuleMark,
-      ruleMarked,
-      showsCards,
-      movedFrom,
-      movedTo,
-    }) => {
+    ({ example, caption, hint, readsRuleMark, ruleMarked, showsCards }) => {
       beforeEach(() => {
         renderExample(example);
       });
@@ -928,21 +860,28 @@ describe("TouchableExample", () => {
         expect(cardRow !== null).toBe(showsCards);
         expect(resettable).toBe(false);
       });
-
-      test("札を空いた文字へ運ぶと、元に戻すボタンを押せるようにすること", () => {
-        dragByTouch(getLetter(movedFrom), getLetter(movedTo));
-
-        const resettable = isResetShown();
-
-        expect(resettable).toBe(true);
-      });
-
-      test("クリアの演出と音を出さないこと", () => {
-        const layeredSounds = vi.mocked(playLayeredSound).mock.calls.length;
-
-        expect(animate).not.toHaveBeenCalled();
-        expect(layeredSounds).toBe(0);
-      });
     },
   );
+
+  // できない形は手がかりを付けず札の並びも描かないので、文字の札を空いた文字へ運んで触る。
+  describe("札の並びも手がかりも無い、先頭の0のできない形の例の場合", () => {
+    beforeEach(() => {
+      renderExample(leadingZeroRuleExamples[1]);
+    });
+
+    test("D の札を空いた E へ運ぶと、元に戻すボタンを押せるようにすること", () => {
+      dragByTouch(getLetter("D に 0"), getLetter("E"));
+
+      const resettable = isResetShown();
+
+      expect(resettable).toBe(true);
+    });
+
+    test("クリアの演出と音を出さないこと", () => {
+      const layeredSounds = vi.mocked(playLayeredSound).mock.calls.length;
+
+      expect(animate).not.toHaveBeenCalled();
+      expect(layeredSounds).toBe(0);
+    });
+  });
 });

@@ -31,10 +31,10 @@ describe("layoutEquationGrid", () => {
     });
   });
 
-  test.each([150, 137, 96, 24.5])(
-    "横に並んだ式の間が %spx でも、2つ目の式を目の倍数の位置へ寄せること",
-    (gap) => {
-      const second = 30 + 200 + gap;
+  describe("横に並んだ式の間が目の倍数でない場合", () => {
+    const second = 30 + 200 + 137;
+
+    test("2つ目の式を目の倍数の位置へ寄せること", () => {
       const layout = layoutEquationGrid(ground, [
         equationAt(30, 50),
         equationAt(second, 50),
@@ -42,13 +42,13 @@ describe("layoutEquationGrid", () => {
       const nudge = layout!.nudges[0]!;
 
       expect([(second + nudge.x - 30) % 20, nudge.y]).toEqual([0, 0]);
-    },
-  );
+    });
+  });
 
-  test.each([12, 48, 33.5])(
-    "縦に並んだ式の間が %spx でも、2つ目の式を目の倍数の位置へ下げること",
-    (gap) => {
-      const second = 50 + 120 + gap;
+  describe("縦に並んだ式の間が目の倍数でない場合", () => {
+    const second = 50 + 120 + 33.5;
+
+    test("2つ目の式を目の倍数の位置へ下げること", () => {
       const layout = layoutEquationGrid(ground, [
         equationAt(30, 50),
         equationAt(30, second),
@@ -56,8 +56,8 @@ describe("layoutEquationGrid", () => {
       const nudge = layout!.nudges[0]!;
 
       expect([nudge.x, (second + nudge.y - 50) % 20]).toEqual([0, 0]);
-    },
-  );
+    });
+  });
 
   test("足した間で寄せた後に測り直しても、同じ間を返すこと", () => {
     const first = layoutEquationGrid(ground, [

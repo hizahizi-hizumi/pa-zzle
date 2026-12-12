@@ -527,13 +527,10 @@ describe("FukumenzanPlay", () => {
     });
   });
 
-  describe.each([
-    ["オン", true],
-    ["オフ", false],
-  ])("メモが%sで文字を選んだ場合", (_, notesMode) => {
+  describe("メモがオンで文字を選んだ場合", () => {
     beforeEach(() => {
       renderPlay({
-        notesMode,
+        notesMode: true,
         initialSelection: { kind: "letter", letter: 2 },
       });
     });

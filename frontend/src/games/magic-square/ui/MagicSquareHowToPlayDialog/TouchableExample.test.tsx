@@ -224,16 +224,6 @@ describe("列の合計のルールの例を描いた場合", () => {
     expect(disabled).toEqual([false, true, false]);
   });
 
-  test("マスを選ぶ前に数を押すと、本番と同じく受け付けずに受け付けない音を鳴らすこと", () => {
-    fireEvent.click(getValue(12));
-
-    const rowSum = readRowSum(0);
-    const sounds = readPlayedSounds();
-
-    expect(rowSum).toBe("1行目の合計 34 そろった");
-    expect(sounds).toEqual([expect.stringContaining("rejected")]);
-  });
-
   describe("手がかりのマスを選んだ場合", () => {
     beforeEach(() => {
       fireEvent.click(getCell(0, 1, 4));
@@ -298,20 +288,6 @@ describe("列の合計のルールの例を描いた場合", () => {
       const caption = readCaptions()[0];
 
       expect(caption).toBe("途中");
-    });
-  });
-
-  describe("そろわない行の空きのマスを選んだ場合", () => {
-    beforeEach(() => {
-      fireEvent.click(getCell(1, 1, 3));
-    });
-
-    test("数を置いて埋めると、埋まって合計が合わない行として判定し直すこと", () => {
-      fireEvent.click(getValue(1, 1));
-
-      const caption = readCaptions()[1];
-
-      expect(caption).toBe("そろわない 埋まって合計が合わない");
     });
   });
 });

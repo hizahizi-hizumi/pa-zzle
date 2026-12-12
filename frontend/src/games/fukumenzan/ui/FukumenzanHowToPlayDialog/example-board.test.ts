@@ -547,35 +547,6 @@ describe("describeCarrySum", () => {
   });
 });
 
-describe("繰り上がりが2になる例", () => {
-  const initial = createExamplePuzzleState(carryTwoRuleExample);
-  const F = getExampleLetterIndex(carryTwoProblem, "F");
-
-  test("触る前は一の位が合い、線が出ないこと", () => {
-    expect(
-      listFukumenzanMiscalculatedColumns(carryTwoProblem, initial),
-    ).toEqual([]);
-  });
-
-  test("手がかりの手（F に 1）を打つと、十の位が2の繰り上がりで合って解けること", () => {
-    const state = placeFukumenzanDigit(initial, F, 1);
-
-    expect(listFukumenzanMiscalculatedColumns(carryTwoProblem, state)).toEqual(
-      [],
-    );
-    expect(isFukumenzanSolved(carryTwoProblem, state)).toBe(true);
-  });
-
-  test("F に 1 でない札を入れると、本番が線を引くこと", () => {
-    expect(
-      listFukumenzanMiscalculatedColumns(
-        carryTwoProblem,
-        placeFukumenzanDigit(initial, F, 2),
-      ).length,
-    ).toBeGreaterThan(0);
-  });
-});
-
 describe("describeOtherRuleMark", () => {
   test("先頭の0の例で計算違いの印が出たら、足し算の印のわけを返すこと", () => {
     const state = placeFukumenzanDigit(

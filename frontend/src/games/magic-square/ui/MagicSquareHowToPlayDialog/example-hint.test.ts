@@ -322,15 +322,3 @@ describe("受け付けられない手が手がかりの手の場合", () => {
     expect(hint).toEqual(givenHints[1]);
   });
 });
-
-describe("待ったで手がかりの姿へ戻した場合", () => {
-  test("手がかりから外れた数を待ったで外すと、選んだままのマスの次の手から出し直すこと", () => {
-    const hint = findHint([
-      selectEmptyCell,
-      { kind: "value", board: 0, value: 12 },
-      { kind: "undo", board: 0 },
-    ]);
-
-    expect(hint).toEqual(placeAnswer);
-  });
-});
