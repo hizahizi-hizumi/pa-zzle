@@ -33,6 +33,7 @@ export const gameCatalog = [
   bridgesCatalogEntry,
   solitaireCatalogEntry,
   fukumenzanCatalogEntry,
+  magicSquareCatalogEntry,
 ] as const satisfies readonly [GameCatalogEntry, ...GameCatalogEntry[]];
 
 export function findGameCatalogEntry(

@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  type SyntheticEvent,
   useCallback,
   useContext,
   useId,
@@ -560,11 +561,14 @@ export function HowToPlayExamplePanel({
   ground,
 }: HowToPlayExamplePanelProps) {
   const [generation, setGeneration] = useState(0);
-  const [changedExampleIds, setChangedExampleIds] = useState<
-    ReadonlySet<string>
-  >(() => new Set());
-  const [resetButtonPosition, setResetButtonPosition] =
-    useState<ResetButtonPosition>(initialResetButtonPosition);
+  const [changedExamples, setChangedExamples] = useState<
+    readonly ChangedExample[]
+  >([]);
+  const [resetButtonLayout, setResetButtonLayout] = useState<ResetButtonLayout>(
+    initialResetButtonLayout,
+  );
+  const operatedFigureRef = useRef<number | null>(null);
+  const figureBeforePointerRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const examplesRef = useRef<HTMLDivElement>(null);
@@ -684,6 +688,9 @@ export function HowToPlayExamplePanel({
       data-reset-button-placement={
         resettable ? resetButtonLayout.placement : undefined
       }
+      data-reset-button-below-board={
+        resettable && resetButtonLayout.belowBoard ? "" : undefined
+      }
       className={cn(
         // 例は押したり運んだりして触る物なので、マウスで運ぶ間や長押しで、例の文字と判定の言葉を選ばない。
         "relative select-none rounded-lg px-4 [-webkit-touch-callout:none]",
@@ -705,7 +712,7 @@ export function HowToPlayExamplePanel({
           <PanelElementContext value={panelRef}>{ground}</PanelElementContext>
         </div>
       )}
-      <div ref={contentRef} className="@container">
+      <div ref={contentRef} className="@container relative">
         <div
           ref={examplesRef}
           className={arrangementClassNames[arrangement]}

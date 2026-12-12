@@ -107,6 +107,7 @@ describe("PuzzleSelectionView", () => {
     [BRIDGES_DISPLAY_NAME, "/puzzles/bridges"],
     [SOLITAIRE_DISPLAY_NAME, "/puzzles/solitaire"],
     [FUKUMENZAN_DISPLAY_NAME, "/puzzles/fukumenzan"],
+    [MAGIC_SQUARE_DISPLAY_NAME, "/puzzles/magic-square"],
   ] as const;
 
   describe("タイトルを閉じた後の場合", () => {
@@ -250,14 +251,14 @@ describe("パズルの非表示", () => {
     const carousel = screen.getByRole("group", {
       name: "左右にスライドしてパズルを切り替え",
     });
-    expect(carousel.children.length / lapCount).toBe(12);
+    expect(carousel.children.length / lapCount).toBe(13);
     expect(screen.getByRole("link", { name: "ナンプレを開く" })).toBeTruthy();
     expect(
       screen.queryByRole("link", { name: "ウォーターソートを開く" }),
     ).toBeNull();
 
     act(() => gameSelectionOrderSetting.showAllGames());
-    expect(carousel.children.length / lapCount).toBe(13);
+    expect(carousel.children.length / lapCount).toBe(14);
     expect(
       screen.getByRole("link", { name: "ウォーターソートを開く" }),
     ).toBeTruthy();
