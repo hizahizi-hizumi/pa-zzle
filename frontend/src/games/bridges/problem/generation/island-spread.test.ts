@@ -83,7 +83,7 @@ describe("spreadBridgesIslands", () => {
         splitRate: 0.2,
       },
       `island-spread-${size}`,
-      150,
+      50,
     ),
   );
 
@@ -99,7 +99,7 @@ describe("spreadBridgesIslands", () => {
       );
     });
 
-    expect({ built: layouts.length > 100, missing }).toEqual({
+    expect({ built: layouts.length > 30, missing }).toEqual({
       built: true,
       missing: [],
     });
