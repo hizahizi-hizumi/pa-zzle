@@ -89,3 +89,5 @@ export function PlayableTakuzu({ difficulty, problemId }: PlayableTakuzuProps) {
     </>
   );
 }
+
+export const _private = { createPlayRecord };

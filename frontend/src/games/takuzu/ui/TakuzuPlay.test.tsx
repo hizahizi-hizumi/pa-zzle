@@ -64,6 +64,7 @@ describe("TakuzuPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   function renderPlay(
@@ -138,14 +139,6 @@ describe("TakuzuPlay", () => {
       expect(undoCount).toBeTruthy();
     });
 
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "バイナリパズルの遊び方",
-      });
-
-      expect(dialog).toBeNull();
-    });
-
     test("待ったボタンで待ったを通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
@@ -170,6 +163,7 @@ describe("TakuzuPlay", () => {
         ["別の問題", "onStartNewProblem"],
         ["問題選択", "onOpenGameHome"],
         ["パズル選択", "onBackToAppHome"],
+        ["遊び方", "onOpenHowToPlay"],
       ] as const;
 
       test.each(menuCases)(
@@ -180,86 +174,6 @@ describe("TakuzuPlay", () => {
           expect(callbacks[callbackName]).toHaveBeenCalledOnce();
         },
       );
-
-      describe("遊び方を選んだ場合", () => {
-        beforeEach(() => {
-          fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-        });
-
-        test("遊び方を開くこと", () => {
-          const dialog = screen.getByRole("dialog", {
-            name: "バイナリパズルの遊び方",
-          });
-
-          expect(dialog).toBeTruthy();
-        });
-
-        test("閉じてもプレイを測り直さないこと", () => {
-          fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-
-          expect(callbacks.onReplay).not.toHaveBeenCalled();
-        });
-
-        test("チュートリアルを押すと、遊び方を閉じてチュートリアルを開くこと", () => {
-          fireEvent.click(
-            within(
-              screen.getByRole("dialog", { name: "バイナリパズルの遊び方" }),
-            ).getByRole("button", { name: "チュートリアルで遊んで覚える" }),
-          );
-          const howToPlay = screen.queryByRole("dialog", {
-            name: "バイナリパズルの遊び方",
-          });
-          const tutorial = screen.getByRole("dialog", {
-            name: "バイナリパズル",
-            description: "チュートリアル",
-          });
-
-          expect(howToPlay).toBeNull();
-          expect(tutorial).toBeTruthy();
-          expect(callbacks.onReplay).not.toHaveBeenCalled();
-        });
-      });
-
-      describe("遊び方からチュートリアルを始めた場合", () => {
-        beforeEach(() => {
-          fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-          fireEvent.click(
-            screen.getByRole("button", {
-              name: "チュートリアルで遊んで覚える",
-            }),
-          );
-        });
-
-        test("チュートリアルを開くこと", () => {
-          const dialog = screen.getByRole("dialog", {
-            name: "バイナリパズル",
-            description: "チュートリアル",
-          });
-
-          expect(dialog).toBeTruthy();
-        });
-
-        test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
-          fireEvent.click(
-            within(
-              screen.getByRole("dialog", {
-                name: "バイナリパズル",
-                description: "チュートリアル",
-              }),
-            ).getByRole("button", { name: "閉じる" }),
-          );
-          const dialog = screen.queryByRole("dialog", {
-            name: "バイナリパズル",
-          });
-          const board = screen.getByRole("group", {
-            name: "バイナリパズル盤面",
-          });
-
-          expect(dialog).toBeNull();
-          expect(board).toBeTruthy();
-          expect(callbacks.onReplay).not.toHaveBeenCalled();
-        });
-      });
 
       describe("検証情報のつなぎ先を渡していない場合", () => {
         test("検証情報を表示しないこと", () => {
@@ -312,18 +226,6 @@ describe("TakuzuPlay", () => {
 
       expect(disabled).toBe(true);
     });
-
-    test("待ったできないこと", () => {
-      const undoButton = screen.getByRole("button", { name: "待った" });
-
-      expect((undoButton as HTMLButtonElement).disabled).toBe(true);
-    });
-
-    test("結果画面をまだ出さないこと", () => {
-      const resultScreen = screen.queryByRole("region", { name: "プレイ結果" });
-
-      expect(resultScreen).toBeNull();
-    });
   });
 
   describe("完成演出が終わった場合", () => {
@@ -353,18 +255,6 @@ describe("TakuzuPlay", () => {
 
       expect(terms).toEqual(["時間", "置き直し", "待った"]);
       expect(definitions).toEqual(["03:00", "基準差 +00:15", "2回", "3回"]);
-    });
-
-    test("結果画面へフォーカスを移すこと", () => {
-      const focused = document.activeElement;
-
-      expect(focused).toBe(screen.getByRole("region", { name: "プレイ結果" }));
-    });
-
-    test("盤面を表示しないこと", () => {
-      const board = screen.queryByRole("group", { name: "バイナリパズル盤面" });
-
-      expect(board).toBeNull();
     });
 
     const actionCases = [
@@ -438,7 +328,7 @@ describe("TakuzuPlay", () => {
         const criteria = screen.getByText(/置き直し1回につき/);
 
         expect(criteria.textContent).toBe(
-          "60点から、置き直し1回につき5点、「盤面を戻す」1回につき15点、「待った」1回につき2点を減らす。置き直しは、一度置いたタイルを別のマスへ移ってから変えた回数で、続けて押してタイルを選ぶ間と、「待った」で取り消した操作は数えない。",
+          "60点から、置き直し1回につき5点、「盤面を戻す」1回につき15点、「待った」1回につき2点を減らす。置き直しは、一度入れた数字を別のマスへ移ってから変えた回数で、続けて押して数字を選ぶ間と、「待った」で取り消した操作は数えない。",
         );
       });
     });
@@ -453,12 +343,6 @@ describe("TakuzuPlay", () => {
       const message = screen.getByText("パーフェクト！");
 
       expect(message).toBeTruthy();
-    });
-
-    test("基準時間より速かった差を負の時間で表示すること", () => {
-      const timeDelta = screen.getByLabelText("基準時間より短い -00:15");
-
-      expect(timeDelta).toBeTruthy();
     });
   });
 

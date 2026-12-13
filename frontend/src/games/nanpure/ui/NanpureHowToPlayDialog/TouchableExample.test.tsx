@@ -7,17 +7,10 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import type { NanpureExamplePress } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-hint";
 import {
-  completedDigitAssistExample,
-  enterOperationExample,
   eraseOperationExample,
   givenRuleExample,
-  mistakeAssistExample,
-  type NanpureHowToPlayExample,
-  notesClearedAssistExample,
   notesOperationExample,
-  replaceOperationExample,
   rowRuleExample,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
@@ -70,36 +63,16 @@ function findHinted(): Element[] {
   );
 }
 
-/** 手がかりの手が押す所の要素。マスは、範囲の中の行と列の読み上げ名で探す。 */
-function findPressTarget(
-  example: NanpureHowToPlayExample,
-  press: NanpureExamplePress,
-): Element {
-  switch (press.kind) {
-    case "cell": {
-      const region = example.boards[press.board]?.region;
-      if (region === undefined) {
-        throw new Error(`board ${press.board} is missing`);
-      }
-      const row = Math.floor(press.cellIndex / 9) - region.row + 1;
-      const column = (press.cellIndex % 9) - region.column + 1;
-      return within(getBoard(press.board)).getByRole("button", {
-        name: new RegExp(`^${row}行${column}列`),
-      });
-    }
-    case "digit":
-      return getDigit(press.digit);
-    case "erase":
-      return screen.getByRole("button", { name: "消す" });
-    case "notes":
-      return screen.getByRole("button", { name: "メモ" });
-  }
-}
-
 function getResetButton(): HTMLButtonElement {
   return screen.getByRole<HTMLButtonElement>("button", {
     name: "例を元に戻す",
   });
+}
+
+function listPlayedSoundUrls(): string[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(([sound]) => (sound as unknown as { url: string }).url);
 }
 
 describe("形のルールの例を描いた場合", () => {
@@ -114,12 +87,28 @@ describe("形のルールの例を描いた場合", () => {
   test("最初は、できる形とできない形の判定を出し、できる形の入れた数字に手がかりを付けること", () => {
     const verdicts = readVerdicts();
     const hinted = findHinted();
+    const resetDisabled = getResetButton().disabled;
 
     expect(verdicts).toEqual(["できる", "できない"]);
     expect(hinted).toEqual([
       within(getBoard(0)).getByRole("button", { name: /^1行5列、2/ }),
     ]);
-    expect(getResetButton().disabled).toBe(true);
+    expect(resetDisabled).toBe(true);
+  });
+
+  test("手がかりのマスを押すと、マスを選んだ姿にし、手がかりを数字のボタンへ移し、元に戻すボタンを出すこと", () => {
+    fireEvent.click(
+      within(getBoard(0)).getByRole("button", { name: /^1行5列/ }),
+    );
+    const pressed = within(getBoard(0))
+      .getByRole("button", { name: /^1行5列/ })
+      .getAttribute("aria-pressed");
+    const hinted = findHinted();
+    const resetDisabled = getResetButton().disabled;
+
+    expect(pressed).toBe("true");
+    expect(hinted).toEqual([getDigit(6)]);
+    expect(resetDisabled).toBe(false);
   });
 
   describe("手がかりのマスを選んだ場合", () => {
@@ -129,67 +118,41 @@ describe("形のルールの例を描いた場合", () => {
       );
     });
 
-    test("マスを選んだ姿にし、手がかりを数字のボタンへ移し、元に戻すボタンを出すこと", () => {
-      const cell = within(getBoard(0)).getByRole("button", {
-        name: /^1行5列/,
-      });
+    test("手がかりの数字を押すと、重なった数字に本番と同じ印を付け、できない判定にし、手がかりを消すこと", () => {
+      fireEvent.click(getDigit(6));
+      const conflicted = within(getBoard(0))
+        .getAllByRole("button")
+        .filter((cell) => cell.getAttribute("aria-invalid") === "true")
+        .map((cell) => cell.getAttribute("aria-label"));
+      const verdicts = readVerdicts();
       const hinted = findHinted();
 
-      expect(cell.getAttribute("aria-pressed")).toBe("true");
-      expect(hinted).toEqual([getDigit(6)]);
-      expect(getResetButton().disabled).toBe(false);
+      expect(conflicted).toEqual([
+        "1行1列、6、初期ヒント、競合",
+        "1行5列、6、誤り、競合",
+      ]);
+      expect(verdicts).toEqual(["できない", "できない"]);
+      expect(hinted).toEqual([]);
     });
 
-    describe("手がかりの数字を押した場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getDigit(6));
-      });
+    test("手がかりの数字を押すと、答えと違う数字を入れた本番のミスの音を鳴らすこと", () => {
+      fireEvent.click(getDigit(6));
+      const played = listPlayedSoundUrls();
 
-      test("重なった数字に本番と同じ印を付け、できない判定にし、手がかりを消すこと", () => {
-        const conflicted = within(getBoard(0))
-          .getAllByRole("button")
-          .filter((cell) => cell.getAttribute("aria-invalid") === "true")
-          .map((cell) => cell.getAttribute("aria-label"));
-        const verdicts = readVerdicts();
-
-        expect(conflicted).toEqual([
-          "1行1列、6、初期ヒント、競合",
-          "1行5列、6、誤り、競合",
-        ]);
-        expect(verdicts).toEqual(["できない", "できない"]);
-        expect(findHinted()).toEqual([]);
-      });
-
-      test("答えと違う数字を入れた本番のミスの音を鳴らすこと", () => {
-        const played = vi
-          .mocked(playSound)
-          .mock.calls.map(
-            ([sound]) => (sound as unknown as { url: string }).url,
-          );
-
-        expect(played).toHaveLength(1);
-        expect(played[0]).toContain("mistake-entered");
-      });
-
-      test("元に戻すと、最初の姿と手がかりに戻ること", () => {
-        fireEvent.click(getResetButton());
-
-        expect(readVerdicts()).toEqual(["できる", "できない"]);
-        expect(findHinted()).toHaveLength(1);
-        expect(getResetButton().disabled).toBe(true);
-      });
+      expect(played).toHaveLength(1);
+      expect(played[0]).toContain("mistake-entered");
     });
   });
 
-  describe("できない形の重なった数字を答えに入れ替えた場合", () => {
+  describe("できない形の重なった数字のマスを選んだ場合", () => {
     beforeEach(() => {
       fireEvent.click(
         within(getBoard(1)).getByRole("button", { name: /^1行9列/ }),
       );
-      fireEvent.click(getDigit(4));
     });
 
-    test("できる判定に替わること", () => {
+    test("答えの数字に入れ替えると、できる判定に替わること", () => {
+      fireEvent.click(getDigit(4));
       const verdicts = readVerdicts();
 
       expect(verdicts).toEqual(["できる", "できる"]);
@@ -212,134 +175,106 @@ describe("最初からある数字のルールの例を描いた場合", () => {
     expect(verdicts).toEqual(["変えられない"]);
   });
 
-  test("最初からある数字を選ぶと、数字のボタンを押せなくし、手がかりを消すこと", () => {
-    fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
-
-    expect(getDigit(1).disabled).toBe(true);
-    expect(readVerdicts()).toEqual(["変えられない"]);
-    expect(findHinted()).toEqual([]);
-  });
-
-  describe("入れた数字を、ブロックの最初からある数字と同じ数字に変えた場合", () => {
-    beforeEach(() => {
-      fireEvent.click(screen.getByRole("button", { name: /^1行2列/ }));
-      fireEvent.click(getDigit(7));
-    });
-
-    test("変えられる判定のまま、ブロックで重なることを判定の下に添えること", () => {
-      const caption = screen.getByRole("figure").querySelector("figcaption");
-
-      expect(readVerdicts()).toEqual(["変えられる"]);
-      expect(caption?.textContent).toContain("ブロックで重なる");
-    });
-  });
-
   test("最初は、別のルールで重なったことを添えないこと", () => {
     const caption = screen.getByRole("figure").querySelector("figcaption");
 
     expect(caption?.textContent).not.toContain("重なる");
   });
 
+  test("最初からある数字を選ぶと、数字のボタンを押せなくし、手がかりを消すこと", () => {
+    fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
+    const digitDisabled = getDigit(1).disabled;
+    const verdicts = readVerdicts();
+    const hinted = findHinted();
+
+    expect(digitDisabled).toBe(true);
+    expect(verdicts).toEqual(["変えられない"]);
+    expect(hinted).toEqual([]);
+  });
+
   test("入れた数字を選ぶと、数字のボタンを押せるようにし、変えられる判定にすること", () => {
     fireEvent.click(screen.getByRole("button", { name: /^1行2列/ }));
+    const digitDisabled = getDigit(1).disabled;
+    const verdicts = readVerdicts();
 
-    expect(getDigit(1).disabled).toBe(false);
-    expect(readVerdicts()).toEqual(["変えられる"]);
+    expect(digitDisabled).toBe(false);
+    expect(verdicts).toEqual(["変えられる"]);
+  });
+
+  describe("入れた数字を選んだ場合", () => {
+    beforeEach(() => {
+      fireEvent.click(screen.getByRole("button", { name: /^1行2列/ }));
+    });
+
+    test("ブロックの最初からある数字と同じ数字に変えると、変えられる判定のまま、ブロックで重なることを判定の下に添えること", () => {
+      fireEvent.click(getDigit(7));
+      const verdicts = readVerdicts();
+      const caption = screen
+        .getByRole("figure")
+        .querySelector("figcaption")?.textContent;
+
+      expect(verdicts).toEqual(["変えられる"]);
+      expect(caption).toContain("ブロックで重なる");
+    });
   });
 });
 
-describe("メモの操作の例を描いてマスを選んだ場合", () => {
+describe("メモの操作の例を描いた場合", () => {
   beforeEach(() => {
     render(
       <HowToPlayExamplePanel resettable>
         <TouchableExample example={notesOperationExample} />
       </HowToPlayExamplePanel>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /^1行2列/ }));
   });
 
-  test("手がかりをメモのボタンへ移すこと", () => {
+  test("手がかりのマスを選ぶと、手がかりをメモのボタンへ移すこと", () => {
+    fireEvent.click(screen.getByRole("button", { name: /^1行2列/ }));
     const hinted = findHinted();
 
     expect(hinted).toEqual([screen.getByRole("button", { name: "メモ" })]);
   });
 
-  describe("メモをオンにして数字を2回押した場合", () => {
-    beforeEach(() => {
-      fireEvent.click(screen.getByRole("button", { name: "メモ" }));
-      fireEvent.click(getDigit(4));
-    });
+  test("メモを押すと、本番と同じにメモをオンにすること", () => {
+    fireEvent.click(screen.getByRole("button", { name: "メモ" }));
+    const pressed = screen
+      .getByRole("button", { name: "メモ" })
+      .getAttribute("aria-pressed");
 
-    test("1回目でメモを書き、本番のメモを書く音を鳴らし、同じ数字に手がかりを残すこと", () => {
-      const cell = screen.getByRole("button", { name: /^1行2列/ });
-      const played = vi
-        .mocked(playSound)
-        .mock.calls.map(([sound]) => (sound as unknown as { url: string }).url);
-
-      expect(cell.getAttribute("aria-label")).toBe(
-        "1行2列、空き、メモ 1、3、4",
-      );
-      expect(played.at(-1)).toContain("note-added");
-      expect(findHinted()).toEqual([getDigit(4)]);
-    });
-
-    test("2回目でメモを消し、手がかりを消すこと", () => {
-      fireEvent.click(getDigit(4));
-
-      const label = screen
-        .getByRole("button", { name: /^1行2列/ })
-        .getAttribute("aria-label");
-      expect(label).toBe("1行2列、空き、メモ 1、3");
-      expect(findHinted()).toEqual([]);
-    });
+    expect(pressed).toBe("true");
   });
 });
 
-describe.each([
-  { name: "入れ方", example: enterOperationExample },
-  { name: "入れ替え", example: replaceOperationExample },
-  { name: "答えと違う数字", example: mistakeAssistExample },
-  { name: "9つそろった数字", example: completedDigitAssistExample },
-  { name: "メモが消える", example: notesClearedAssistExample },
-  { name: "消し方", example: eraseOperationExample },
-  { name: "メモ", example: notesOperationExample },
-])("$name の例を描いた場合", ({ example }) => {
+describe("消し方の例を描いた場合", () => {
   beforeEach(() => {
     render(
       <HowToPlayExamplePanel resettable>
-        <TouchableExample example={example} />
+        <TouchableExample example={eraseOperationExample} />
       </HowToPlayExamplePanel>,
     );
   });
 
-  test("手がかりの手を順に押すと、手がかりが押す所へ1つずつ移り、押し終えると消えること", () => {
-    const hintedBeforeEachPress = example.hints.map((press) => {
-      const target = findPressTarget(example, press);
-      const hinted = findHinted();
-      fireEvent.click(target);
-      return hinted.length === 1 && hinted[0] === target;
-    });
+  test("手がかりのマスを選ぶと、手がかりを消すボタンへ移すこと", () => {
+    fireEvent.click(screen.getByRole("button", { name: /^2行2列/ }));
+    const hinted = findHinted();
 
-    expect(hintedBeforeEachPress.every(Boolean)).toBe(true);
-    expect(findHinted()).toEqual([]);
-    expect(getResetButton().disabled).toBe(false);
+    expect(hinted).toEqual([screen.getByRole("button", { name: "消す" })]);
   });
 
-  describe("手がかりの手を押し終えた場合", () => {
+  describe("手がかりのマスを選んだ場合", () => {
     beforeEach(() => {
-      for (const press of example.hints) {
-        fireEvent.click(findPressTarget(example, press));
-      }
+      fireEvent.click(screen.getByRole("button", { name: /^2行2列/ }));
     });
 
-    test("元に戻すと、元に戻すボタンを押せなくし、最初の手がかりに戻ること", () => {
-      fireEvent.click(getResetButton());
+    test("消すを押すと、入れた数字を消し、手がかりを消すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "消す" }));
+      const cellLabel = screen
+        .getByRole("button", { name: /^2行2列/ })
+        .getAttribute("aria-label");
+      const hinted = findHinted();
 
-      const [first] = example.hints;
-      expect(getResetButton().disabled).toBe(true);
-      expect(findHinted()).toEqual(
-        first === undefined ? [] : [findPressTarget(example, first)],
-      );
+      expect(cellLabel).toMatch(/^2行2列、空き/);
+      expect(hinted).toEqual([]);
     });
   });
 });

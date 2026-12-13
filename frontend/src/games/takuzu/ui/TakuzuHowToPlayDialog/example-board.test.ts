@@ -12,6 +12,7 @@ import {
   listTakuzuExampleCells,
   listTakuzuExampleOverfilledTileCells,
   listTakuzuExampleViolations,
+  type TakuzuExampleBoard,
   tapTakuzuExampleCell,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import {
@@ -72,7 +73,32 @@ describe("tapTakuzuExampleCell", () => {
     },
   );
 
-  describe("最初からあるタイルを押した場合", () => {
+  describe("同じマスを巡る順の数だけ押した場合", () => {
+    const example = createTakuzuExampleBoard(
+      runRuleExamples[0]?.board ?? { rows: [] },
+    );
+
+    const initialCells = listTakuzuExampleCells(example);
+
+    test("押すたびに最初の姿から変わり、巡り終えると最初の姿と同じ並びに戻ること", () => {
+      const tapped = [1, 2, 3].reduce<TakuzuExampleBoard[]>(
+        (examples) => [
+          ...examples,
+          tapTakuzuExampleCell(examples.at(-1) ?? example, 2, "forward")
+            .example,
+        ],
+        [],
+      );
+
+      const cells = tapped.map(listTakuzuExampleCells);
+
+      expect(cells[0]).not.toEqual(initialCells);
+      expect(cells[1]).not.toEqual(initialCells);
+      expect(cells[2]).toEqual(initialCells);
+    });
+  });
+
+  describe("最初からある数字を押した場合", () => {
     const example = createTakuzuExampleBoard(givenTileStrip);
 
     test("盤面を変えず、押せなかったことを返すこと", () => {
@@ -134,7 +160,7 @@ describe("getTakuzuExampleLineTileCounts", () => {
   });
 
   test.each(cases)(
-    "行の四角と丸を数え、本番の判定が置ける数を超えたとする行でだけ、多い方のタイルを超えた方として返すこと: $rows",
+    "行の0と1を数え、本番の判定が入れられる数を超えたとする行でだけ、多い方の数字を超えた方として返すこと: $rows",
     ({ verdict, example, counts }) => {
       const result = getTakuzuExampleLineTileCounts(example, firstRow);
 
@@ -149,12 +175,12 @@ describe("getTakuzuExampleLineTileCounts", () => {
 describe("listTakuzuExampleOverfilledTileCells", () => {
   const cases = [
     {
-      name: "四角が5つの行",
+      name: "0が5つの行",
       rows: ["aabaabab"],
       expected: [0, 1, 3, 4, 6],
     },
     {
-      name: "丸が5つの行",
+      name: "1が5つの行",
       rows: ["abbabbab"],
       expected: [1, 2, 4, 5, 7],
     },
@@ -164,7 +190,7 @@ describe("listTakuzuExampleOverfilledTileCells", () => {
       expected: [],
     },
     {
-      name: "2行目だけが丸5つの2行",
+      name: "2行目だけ1が5つの2行",
       rows: ["abaabbab", "ab.abbbb"],
       expected: [12, 13, 14, 15, 9],
     },
@@ -174,7 +200,7 @@ describe("listTakuzuExampleOverfilledTileCells", () => {
   }));
 
   test.each(cases)(
-    "本番の判定が置ける数を超えたとする行の、超えた方のタイルのマスだけを返すこと: $name",
+    "本番の判定が入れられる数を超えたとする行の、超えた方の数字のマスだけを返すこと: $name",
     ({ example, expected }) => {
       const cells = listTakuzuExampleOverfilledTileCells(example);
 
@@ -187,7 +213,7 @@ describe("listTakuzuExampleViolations", () => {
   const cases = [
     { name: "3つ続く", rows: ["aaa"], expected: [{ kind: "run" }] },
     {
-      name: "丸が5つ",
+      name: "1が5つ",
       rows: ["babbabab"],
       expected: [{ kind: "overfilled", tile: "b", count: 5 }],
     },
@@ -203,7 +229,7 @@ describe("listTakuzuExampleViolations", () => {
   }));
 
   test.each(cases)(
-    "本番の判定から、反しているルールと超えたタイルの数を返すこと: $name",
+    "本番の判定から、反しているルールと、超えた方の数字とその数を返すこと: $name",
     ({ example, expected }) => {
       const violations = listTakuzuExampleViolations(example);
 

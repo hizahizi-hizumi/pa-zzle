@@ -179,44 +179,53 @@ describe("パズルの選択", () => {
     expect(getCarousel().scrollLeft).toBe((middleLapStart + 2) * 240);
   });
 
-  test.each([1, -1])(
-    "マウスでは、停止を待たずに一方向へ何周もスクロールしても端で止まらないこと: %i",
-    (direction) => {
-      const carousel = getCarousel();
-      carousel.scrollLeft = middleLapStart * 240;
-      fireEvent.pointerDown(carousel, { pointerType: "mouse", pointerId: 1 });
-      const visited: number[] = [];
-      for (let lap = 0; lap < 12; lap++) {
-        for (let index = 0; index < games.length; index++) {
-          fireEvent.pointerDown(carousel, {
-            pointerType: "mouse",
-            pointerId: lap * games.length + index + 2,
-          });
-          carousel.scrollLeft += direction * 240;
-          fireEvent.scroll(carousel);
-          const active = within(carousel)
-            .getAllByRole("link", { hidden: true })
-            .find((item) =>
-              item.getAttribute("aria-label")?.endsWith("を開く"),
-            );
-          visited.push(
-            games.findIndex((game) =>
-              active?.getAttribute("aria-label")?.startsWith(game.name),
-            ),
-          );
-        }
-      }
-      fireEvent(carousel, new Event("scrollend", { bubbles: true }));
+  describe("中央の周から何周も先まで送って止まる前の場合", () => {
+    const sentSlideCount = 3 * games.length + 1;
 
-      expect(visited).toHaveLength(36);
-      expect(visited.every((index) => index >= 0)).toBe(true);
-      expect(carousel.scrollLeft).toBeGreaterThanOrEqual(middleLapStart * 240);
-      expect(carousel.scrollLeft).toBeLessThan(
-        (middleLapStart + games.length) * 240,
-      );
-      expect(onSelect).not.toHaveBeenCalled();
-    },
-  );
+    beforeEach(() => {
+      scrollToSlide(sentSlideCount, false);
+    });
+
+    test("マウスで押すと、同じ候補を中央にしたまま中央の周へ位置を移し、端で止まらないようにすること", () => {
+      const carousel = getCarousel();
+
+      fireEvent.pointerDown(carousel, { pointerType: "mouse", pointerId: 1 });
+      const activeName = within(carousel)
+        .getAllByRole("link", { hidden: true })
+        .find((item) => item.getAttribute("aria-label")?.endsWith("を開く"))
+        ?.getAttribute("aria-label");
+
+      expect(carousel.scrollLeft).toBe((middleLapStart + 1) * 240);
+      expect(activeName).toBe(`${games[1]?.name}を開く`);
+    });
+  });
+
+  describe("中央の周から何周も先まで一度に送った場合", () => {
+    const sentSlides = [
+      ["右", 3 * games.length + 2, 2],
+      ["左", -(3 * games.length + 2), games.length - 2],
+    ] as const;
+
+    test.each(sentSlides)(
+      "%sへ送ると、送った先の候補を中央として見せ、止まると中央の周の同じ候補へ位置を移すこと",
+      (_, slideCount, expectedIndex) => {
+        const carousel = getCarousel();
+
+        carousel.scrollLeft = (middleLapStart + slideCount) * 240;
+        fireEvent.scroll(carousel);
+        const activeName = within(carousel)
+          .getAllByRole("link", { hidden: true })
+          .find((item) => item.getAttribute("aria-label")?.endsWith("を開く"))
+          ?.getAttribute("aria-label");
+        fireEvent(carousel, new Event("scrollend", { bubbles: true }));
+
+        expect(activeName).toBe(`${games[expectedIndex]?.name}を開く`);
+        expect(carousel.scrollLeft).toBe(
+          (middleLapStart + expectedIndex) * 240,
+        );
+      },
+    );
+  });
 
   test("トラック端で次のホイール入力が来ても同じゲームを保って循環できること", () => {
     const carousel = getCarousel();
@@ -360,7 +369,7 @@ describe("指で端の周まで送った場合", () => {
   const firstLapLastSlide = -(middleLapStart + 1) + games.length;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
     renderGallery();
     fireEvent.touchStart(getCarousel(), { touches: [{ identifier: 1 }] });
     scrollToSlide(firstLapLastSlide, false);
@@ -542,21 +551,15 @@ describe("選んだゲームの情報", () => {
 
 describe("設定", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
     renderGallery();
   });
-  test("設定から音量調整を開けること", () => {
+
+  test("設定を押すと、ゲームを選ぶ音を鳴らさずに設定のダイアログを開くこと", () => {
     fireEvent.click(screen.getByRole("button", { name: "設定" }));
+
     const dialog = screen.getByRole("dialog", { name: "設定" });
-    fireEvent.click(within(dialog).getByRole("button", { name: /サウンド/ }));
-    expect(screen.getByRole("dialog", { name: "サウンド" })).toBeTruthy();
+
+    expect(dialog).toBeTruthy();
     expect(playSound).not.toHaveBeenCalled();
   });
 });

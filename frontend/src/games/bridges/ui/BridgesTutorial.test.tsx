@@ -12,11 +12,20 @@ import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import {
   _private,
   BRIDGES_TUTORIAL_BOARD,
+  type BridgesTutorialBoardState,
+  type BridgesTutorialRuleId,
   bridgesTutorial,
 } from "@/games/bridges/tutorial/tutorial";
 import { BridgesTutorial } from "@/games/bridges/ui/BridgesTutorial";
 import { BOARD_MARGIN } from "@/games/bridges/ui/board/board-geometry";
-import type { TutorialMessage } from "@/games/tutorial";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+  type TutorialMessage,
+  type TutorialProgress,
+} from "@/games/tutorial";
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
@@ -28,15 +37,18 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
 const { edgeBetween, islandAt, steps } = _private;
 const { intro, freePlay, completion } = bridgesTutorial;
 
+type Progress = TutorialProgress<
+  BridgesTutorialRuleId,
+  BridgesTutorialBoardState
+>;
+
 /** 1始まりの行・列で書いた島。 */
 type IslandAt = readonly [row: number, column: number];
 
+type EdgeTaps = readonly [from: IslandAt, to: IslandAt, count: number];
+
 /** 手順ごとに架ける2島と、押す回数。 */
-const stepTaps: readonly (readonly (readonly [
-  IslandAt,
-  IslandAt,
-  number,
-])[])[] = [
+const stepTaps: readonly (readonly EdgeTaps[])[] = [
   [[[2, 5], [4, 5], 1]],
   [[[4, 3], [4, 5], 2]],
   [
@@ -50,19 +62,63 @@ const stepTaps: readonly (readonly (readonly [
   ],
 ];
 
-/** 手順を終えた後に残る橋。 */
-const remainingTaps: readonly (readonly [IslandAt, IslandAt, number])[] = [
+/** 手順を終えた後に残る橋。最後の1回で解き終える。 */
+const remainingTaps: readonly EdgeTaps[] = [
   [[1, 3], [1, 6], 1],
   [[1, 3], [4, 3], 2],
   [[3, 6], [6, 6], 1],
   [[4, 3], [6, 3], 2],
 ];
 
+/** 交差の手順で、縦の橋に阻まれる、3行目の左右の島の間。 */
+const blockedEdge = edgeBetween([3, 1], [3, 6]);
+
 const violationReactionDelayMs = 500;
 const nextStepDelayMs = 900;
 
 /** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
+
+/** 解き終えた盤面の演出を見せ終えるのに十分な間。 */
+const clearEnoughMs = 5000;
+
+const crossingHeadline = "ここに架けるとほかの橋と交差します";
+
+function cycleAll(progress: Progress, edges: readonly number[]): Progress {
+  return edges.reduce(
+    (current, edge) =>
+      performTutorialAction(bridgesTutorial, current, { type: "cycle", edge }),
+    progress,
+  );
+}
+
+function toEdges(taps: readonly EdgeTaps[]): number[] {
+  return taps.flatMap(([from, to, count]) =>
+    Array.from({ length: count }, () => edgeBetween(from, to)),
+  );
+}
+
+const firstStepProgress = finishTutorialIntro(startTutorial(bridgesTutorial));
+
+function progressAfterSteps(count: number): Progress {
+  return cycleAll(firstStepProgress, toEdges(stepTaps.slice(0, count).flat()));
+}
+
+const countStepProgress = progressAfterSteps(1);
+const crossStepProgress = progressAfterSteps(3);
+const readingStepProgress = progressAfterSteps(4);
+const freePlayProgress = progressAfterSteps(stepTaps.length);
+
+const remainingEdges = toEdges(remainingTaps);
+
+const beforeLastMoveProgress = cycleAll(
+  freePlayProgress,
+  remainingEdges.slice(0, -1),
+);
+
+const completedProgress = completeTutorial(
+  cycleAll(beforeLastMoveProgress, remainingEdges.slice(-1)),
+);
 
 afterEach(() => {
   cleanup();
@@ -91,15 +147,12 @@ function queryMessage(message: TutorialMessage | null | undefined) {
   return queryShownText(message?.headline ?? "");
 }
 
-function pressStart(): void {
-  fireEvent.click(
-    within(getScreen()).getByRole("button", { name: "はじめる" }),
-  );
-  advanceTime(0);
-}
-
 function queryHintButton(): HTMLElement | null {
   return within(getScreen()).queryByRole("button", { name: "ヒント" });
+}
+
+function pressHint(): void {
+  fireEvent.click(within(getScreen()).getByRole("button", { name: "ヒント" }));
 }
 
 function getBoard(): HTMLElement {
@@ -143,25 +196,11 @@ function tapBetween(
   fireEvent.pointerUp(board, point);
 }
 
-function tapAll(
-  taps: readonly (readonly [IslandAt, IslandAt, number])[],
-): void {
-  for (const [from, to, count] of taps) {
-    for (let index = 0; index < count; index += 1) {
-      tapBetween(from, to);
-    }
-  }
-}
-
-/** 最初の `count` 個の手順を終える。手順の間は、終えた手順を残して見せる間を待ってから次へ進める。 */
-function finishSteps(count: number): void {
-  stepTaps.slice(0, count).forEach((taps, index) => {
-    if (index > 0) {
-      advanceTime(nextStepDelayMs);
-    }
-    tapAll(taps);
-  });
-  advanceTime(nextStepDelayMs);
+/** 交差の手順で阻まれる、3行目の左右の島の間の、縦の橋が通る所を押して離す。 */
+function tapBlockedEdge(): void {
+  const { board, point } = toPointer(3.5, 2.5);
+  fireEvent.pointerDown(board, point);
+  fireEvent.pointerUp(board, point);
 }
 
 function getIslandLabel(row: number, column: number): string {
@@ -193,34 +232,45 @@ describe("BridgesTutorial", () => {
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let playStart: TutorialPlayStart;
 
+  function renderTutorial(initialProgress?: Progress) {
+    render(
+      <BridgesTutorial
+        open={true}
+        playStart={playStart}
+        initialProgress={initialProgress}
+        onClose={onClose}
+      />,
+    );
+  }
+
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onClose = vi.fn<() => void>();
     playStart = { difficulty: "1", onStart: vi.fn<() => void>() };
-    render(
-      <BridgesTutorial open={true} playStart={playStart} onClose={onClose} />,
-    );
   });
 
-  test("入口で、何をするパズルかとゴールの一言を、印の無い解き終えた盤面と一緒に見せ、覆わないこと", () => {
-    const purpose = queryShownText(intro.purpose);
-    const caption = queryShownText(intro.goalCaption);
-    const label = getIslandLabel(1, 1);
-
-    expect(purpose).not.toBeNull();
-    expect(caption).not.toBeNull();
-    expect(label).toContain("橋4本");
-    expect(getCuedEdges("pointer")).toEqual([]);
-    expect(getScrim()).toBeNull();
-    expect(queryHintButton()).toBeNull();
-  });
-
-  describe("始めた場合", () => {
+  describe("入口を見せる場合", () => {
     beforeEach(() => {
-      pressStart();
+      renderTutorial();
     });
 
-    test("橋の無い始めの盤面で、最初の手順の一言と、押す辺を指で指す印を見せ、決め手が無いので覆わないこと", () => {
+    test("何をするパズルかとゴールの一言を、印の無い解き終えた盤面と一緒に見せること", () => {
+      const purpose = queryShownText(intro.purpose);
+      const caption = queryShownText(intro.goalCaption);
+      const label = getIslandLabel(1, 1);
+
+      expect(purpose).not.toBeNull();
+      expect(caption).not.toBeNull();
+      expect(label).toContain("橋4本");
+      expect(getCuedEdges("pointer")).toEqual([]);
+    });
+
+    test("はじめるを押すと、橋の無い始めの盤面で、最初の手順の一言と、押す辺を指で指す印を見せ、決め手が無いので覆わないこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "はじめる" }),
+      );
+      advanceTime(0);
+
       const headline = queryMessage(steps[0]!.message);
       const pointed = getCuedEdges("pointer");
 
@@ -228,7 +278,18 @@ describe("BridgesTutorial", () => {
       expect(getIslandLabel(1, 1)).toContain("橋0本");
       expect(pointed).toEqual([edgeBetween([2, 5], [4, 5])]);
       expect(getScrim()).toBeNull();
-      expect(queryHintButton()).toBeNull();
+    });
+  });
+
+  describe("操作を教える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(firstStepProgress);
+    });
+
+    test("ヒントを出さないこと", () => {
+      const hintButton = queryHintButton();
+
+      expect(hintButton).toBeNull();
     });
 
     test("印の無い辺を押すと、盤面を変えず、印の線を濃くし直すこと", () => {
@@ -242,17 +303,16 @@ describe("BridgesTutorial", () => {
 
     test("印の辺を押すと1本架かり、架けた辺に応えて一言を保ち、その後で数字の手順の一言と決め手に替えること", () => {
       tapBetween([2, 5], [4, 5]);
-
       const acknowledged = getCuedEdges("acknowledgement");
       const keptHeadline = queryMessage(steps[0]!.message);
+      advanceTime(nextStepDelayMs);
+
+      const headline = queryMessage(steps[1]!.message);
 
       expect(getIslandLabel(2, 5)).toContain("橋1本");
       expect(acknowledged).toEqual([edgeBetween([2, 5], [4, 5])]);
       expect(keptHeadline).not.toBeNull();
-
-      advanceTime(nextStepDelayMs);
-
-      expect(queryMessage(steps[1]!.message)).not.toBeNull();
+      expect(headline).not.toBeNull();
       expect(getCuedEdges("pointer")).toEqual([]);
       expect(getSpotlitIslands()).toEqual(
         [islandAt(2, 5), islandAt(4, 3), islandAt(4, 5)].sort(
@@ -261,210 +321,241 @@ describe("BridgesTutorial", () => {
       );
       expect(getScrim()).not.toBeNull();
     });
+  });
 
-    describe("数字の手順に進んだ場合", () => {
-      beforeEach(() => {
-        finishSteps(1);
-      });
-
-      test("手順に無い辺を押すと、盤面を変えず、今の手順で何をするかを言うこと", () => {
-        tapBetween([2, 5], [4, 5]);
-
-        const headline = queryMessage(steps[1]!.offStepMessage);
-
-        expect(getIslandLabel(2, 5)).toContain("橋1本");
-        expect(headline).not.toBeNull();
-      });
-
-      test("交差に阻まれる辺を押すと、本番と同じく盤面を変えず、まだ伝えていない交差を違反と言わずに、今の手順で何をするかを言うこと", () => {
-        const { board, point } = toPointer(3.5, 2.5);
-        fireEvent.pointerDown(board, point);
-        fireEvent.pointerUp(board, point);
-
-        const headline = queryMessage(steps[1]!.offStepMessage);
-
-        expect(headline).not.toBeNull();
-        expect(queryShownText("ここに架けるとほかの橋と交差します")).toBeNull();
-      });
-
-      test("左の6への辺を1回押した途中で手順に無い辺を押しても、盤面と食い違わない、今の手順で何をするかの一言を返すこと", () => {
-        tapBetween([4, 3], [4, 5]);
-        tapBetween([1, 1], [1, 3]);
-
-        const headline = queryMessage(steps[1]!.offStepMessage);
-
-        expect(headline).not.toBeNull();
-        expect(getIslandLabel(4, 5)).toContain("橋2本");
-      });
-
-      test("左の6への辺を1回押すと、もう一度押すよう途中の一言に替え、2回目で次の手順へ進むこと", () => {
-        tapBetween([4, 3], [4, 5]);
-
-        expect(queryMessage(steps[1]!.midwayMessage)).not.toBeNull();
-
-        tapBetween([4, 3], [4, 5]);
-        advanceTime(nextStepDelayMs);
-
-        expect(getIslandLabel(4, 5)).toContain("橋3本");
-        expect(queryMessage(steps[2]!.message)).not.toBeNull();
-      });
+  describe("数字の手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(countStepProgress);
     });
 
-    describe("数字の手順で2本目を架けた直後の場合", () => {
+    test("手順に無い辺を押すと、盤面を変えず、今の手順で何をするかを言うこと", () => {
+      tapBetween([2, 5], [4, 5]);
+
+      const headline = queryMessage(steps[1]!.offStepMessage);
+
+      expect(getIslandLabel(2, 5)).toContain("橋1本");
+      expect(headline).not.toBeNull();
+    });
+
+    test("交差に阻まれる辺を押すと、本番と同じく盤面を変えず、まだ伝えていない交差を違反と言わずに、今の手順で何をするかを言うこと", () => {
+      tapBlockedEdge();
+
+      const headline = queryMessage(steps[1]!.offStepMessage);
+
+      expect(headline).not.toBeNull();
+      expect(queryShownText(crossingHeadline)).toBeNull();
+    });
+
+    test("左の6への辺を1回押すと、もう一度押すよう途中の一言に替えること", () => {
+      tapBetween([4, 3], [4, 5]);
+
+      const midway = queryMessage(steps[1]!.midwayMessage);
+
+      expect(midway).not.toBeNull();
+    });
+  });
+
+  describe("数字の手順で、左の6への辺を1回押した場合", () => {
+    const leftSixEdge = edgeBetween([4, 3], [4, 5]);
+
+    beforeEach(() => {
+      renderTutorial(cycleAll(countStepProgress, [leftSixEdge]));
+    });
+
+    test("手順に無い辺を押しても、盤面と食い違わない、今の手順で何をするかの一言を返すこと", () => {
+      tapBetween([1, 1], [1, 3]);
+
+      const headline = queryMessage(steps[1]!.offStepMessage);
+
+      expect(headline).not.toBeNull();
+      expect(getIslandLabel(4, 5)).toContain("橋2本");
+    });
+
+    test("もう一度押すと、架け終えた手順を残して見せてから、次の手順へ進むこと", () => {
+      tapBetween([4, 3], [4, 5]);
+      advanceTime(nextStepDelayMs);
+
+      const headline = queryMessage(steps[2]!.message);
+
+      expect(getIslandLabel(4, 5)).toContain("橋3本");
+      expect(headline).not.toBeNull();
+    });
+
+    describe("もう一度押して2本目を架けた場合", () => {
       beforeEach(() => {
-        finishSteps(1);
-        tapBetween([4, 3], [4, 5]);
         tapBetween([4, 3], [4, 5]);
       });
 
-      test("もう一度押しても、架け終えた手順の一言を保ち、その後で次の手順のルールの一言に替えること", () => {
+      test("さらに押しても、架け終えた手順の一言を保ち、その後で次の手順のルールの一言に替えること", () => {
         tapBetween([4, 3], [4, 5]);
-
         const keptHeadline = queryMessage(steps[1]!.message);
+        const midwayHeadline = queryMessage(steps[1]!.midwayMessage);
+        advanceTime(nextStepDelayMs);
+
+        const headline = queryMessage(steps[2]!.message);
 
         expect(keptHeadline).not.toBeNull();
-        expect(queryMessage(steps[1]!.midwayMessage)).toBeNull();
-
-        advanceTime(nextStepDelayMs);
-
-        expect(queryMessage(steps[2]!.message)).not.toBeNull();
+        expect(midwayHeadline).toBeNull();
+        expect(headline).not.toBeNull();
       });
     });
+  });
 
-    describe("読みの手順で交差に阻まれた場合", () => {
+  describe("交差の手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(crossStepProgress);
+    });
+
+    test("右へ架けようとすると、本番と同じく盤面を変えずに、交差の一言と今の手順で何をするかを言うこと", () => {
+      tapBlockedEdge();
+
+      const headline = queryShownText(crossingHeadline);
+      const detail = queryShownText(steps[3]!.blockedDetail ?? "");
+
+      expect(headline).not.toBeNull();
+      expect(detail).not.toBeNull();
+      expect(getIslandLabel(3, 6)).toContain("橋0本");
+    });
+  });
+
+  describe("読みの手順で交差に阻まれた場合", () => {
+    beforeEach(() => {
+      renderTutorial(cycleAll(readingStepProgress, [blockedEdge]));
+    });
+
+    test("続けて手順に無い辺を押すと、交差の一言から、今の手順で何をするかの一言に替えること", () => {
+      tapBetween([1, 3], [1, 6]);
+
+      const headline = queryMessage(steps[4]!.offStepMessage);
+
+      expect(headline).not.toBeNull();
+      expect(queryShownText(crossingHeadline)).toBeNull();
+    });
+  });
+
+  describe("手順を終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(freePlayProgress);
+    });
+
+    test("手が止まっても、残りを架けることを伝え、印も覆いも出さずに、ヒントを出しておくこと", () => {
+      advanceTime(longIdleMs);
+
+      const headline = queryMessage(freePlay);
+
+      expect(headline).not.toBeNull();
+      expect(getCuedEdges("pointer")).toEqual([]);
+      expect(getScrim()).toBeNull();
+      expect(queryHintButton()).not.toBeNull();
+    });
+
+    test("ヒントを押すと、架ける辺に指の無い印を付け、決め手を覆いから抜いて、手がかりの一言に替え、ヒントを下げること", () => {
+      pressHint();
+
+      const marked = getCuedEdges("mark");
+
+      expect(marked).toHaveLength(1);
+      expect(getCuedEdges("pointer")).toEqual([]);
+      expect(getScrim()).not.toBeNull();
+      expect(queryMessage(freePlay)).toBeNull();
+      expect(queryHintButton()).toBeNull();
+    });
+
+    describe("ヒントで示した場合", () => {
       beforeEach(() => {
-        finishSteps(4);
-        const { board, point } = toPointer(3.5, 2.5);
-        fireEvent.pointerDown(board, point);
-        fireEvent.pointerUp(board, point);
+        pressHint();
       });
 
-      test("交差の一言に、今の手順で何をするかを添えること", () => {
-        const detail = queryShownText(steps[4]!.blockedDetail ?? "");
-
-        expect(
-          queryShownText("ここに架けるとほかの橋と交差します"),
-        ).not.toBeNull();
-        expect(detail).not.toBeNull();
-      });
-
-      test("続けて手順に無い辺を押すと、交差の一言から、今の手順で何をするかの一言に替えること", () => {
+      test("次の手を入れると、印を消して残りを架ける一言に戻すこと", () => {
         tapBetween([1, 3], [1, 6]);
-
-        const headline = queryMessage(steps[4]!.offStepMessage);
-
-        expect(headline).not.toBeNull();
-        expect(queryShownText("ここに架けるとほかの橋と交差します")).toBeNull();
-      });
-    });
-
-    describe("交差の手順に進んだ場合", () => {
-      beforeEach(() => {
-        finishSteps(3);
-      });
-
-      test("右へ架けようとすると、本番と同じく盤面を変えずに、交差の一言と今の手順で何をするかを言うこと", () => {
-        const { board, point } = toPointer(3.5, 2.5);
-        fireEvent.pointerDown(board, point);
-        fireEvent.pointerUp(board, point);
-
-        const headline = queryShownText("ここに架けるとほかの橋と交差します");
-        const detail = queryShownText(steps[3]!.blockedDetail ?? "");
-
-        expect(headline).not.toBeNull();
-        expect(detail).not.toBeNull();
-        expect(getIslandLabel(3, 6)).toContain("橋0本");
-      });
-    });
-
-    describe("手順を終えた場合", () => {
-      beforeEach(() => {
-        finishSteps(stepTaps.length);
-      });
-
-      test("残りを架けることを伝え、印も覆いも出さずに、ヒントを出しておくこと", () => {
-        advanceTime(longIdleMs);
 
         const headline = queryMessage(freePlay);
 
-        expect(headline).not.toBeNull();
-        expect(getCuedEdges("pointer")).toEqual([]);
-        expect(getScrim()).toBeNull();
-        expect(queryHintButton()).not.toBeNull();
-      });
-
-      test("ヒントを押すと、架ける辺に指の無い印を付け、決め手を覆いから抜いて、手がかりの一言に替え、次の手で消すこと", () => {
-        fireEvent.click(queryHintButton()!);
-
-        const marked = getCuedEdges("mark");
-
-        expect(marked).toHaveLength(1);
-        expect(getCuedEdges("pointer")).toEqual([]);
-        expect(getScrim()).not.toBeNull();
-        expect(queryMessage(freePlay)).toBeNull();
-        expect(queryHintButton()).toBeNull();
-
-        tapBetween([1, 3], [1, 6]);
-
         expect(getCuedEdges("mark")).toEqual([]);
-        expect(queryMessage(freePlay)).not.toBeNull();
-      });
-
-      test("数字より多い島を作って違反が続くと、多い島と直し方を言い、直す辺に印を付けること", () => {
-        tapBetween([1, 3], [1, 6]);
-        tapBetween([1, 3], [1, 6]);
-        advanceTime(violationReactionDelayMs);
-
-        const headline = queryShownText(
-          "1の島から橋が\n数字より多く出ています",
-        );
-        const detail = queryShownText("あと2回タップで1本に戻ります");
-
         expect(headline).not.toBeNull();
-        expect(detail).not.toBeNull();
-        expect(getCuedEdges("mark")).toEqual([edgeBetween([1, 3], [1, 6])]);
-        expect(queryHintButton()).toBeNull();
+      });
+    });
+  });
+
+  describe("手順を終えて、上の1への橋を1本架けた場合", () => {
+    beforeEach(() => {
+      renderTutorial(cycleAll(freePlayProgress, [edgeBetween([1, 3], [1, 6])]));
+    });
+
+    test("もう1本架けて数字より多い島を作り、違反が続くと、多い島と直し方を言い、直す辺に印を付け、ヒントを出さないこと", () => {
+      tapBetween([1, 3], [1, 6]);
+      advanceTime(violationReactionDelayMs);
+
+      const headline = queryShownText("1の島から橋が\n数字より多く出ています");
+      const detail = queryShownText("あと2回タップで1本に戻ります");
+
+      expect(headline).not.toBeNull();
+      expect(detail).not.toBeNull();
+      expect(getCuedEdges("mark")).toEqual([edgeBetween([1, 3], [1, 6])]);
+      expect(queryHintButton()).toBeNull();
+    });
+  });
+
+  describe("最後の1本を残した場合", () => {
+    beforeEach(() => {
+      renderTutorial(beforeLastMoveProgress);
+    });
+
+    test("最後の1本を架けると、解き終えた盤面の演出を終えてから、完成を伝えて終えたときの操作を出すこと", () => {
+      tapBetween([4, 3], [6, 3]);
+      advanceTime(clearEnoughMs);
+
+      const headline = queryMessage(completion.home);
+      const finish = within(getScreen()).queryByRole("button", {
+        name: "レベル 1を遊ぶ",
       });
 
-      describe("解き終えた場合", () => {
-        beforeEach(() => {
-          tapAll(remainingTaps);
-          advanceTime(5000);
-        });
+      expect(headline).not.toBeNull();
+      expect(finish).not.toBeNull();
+    });
+  });
 
-        test("完成を伝え、覚えたルールを並べ、レベルを遊ぶ操作で本番を始めること", () => {
-          const headline = queryMessage(completion.home);
-          const recap = within(
-            within(getScreen()).getByRole("list", { name: "覚えたルール" }),
-          )
-            .getAllByRole("listitem")
-            .map((item) => item.textContent);
+  describe("解き終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(completedProgress);
+    });
 
-          expect(headline).not.toBeNull();
-          expect(recap).toEqual([
-            ...bridgesTutorial.rules.map(({ label }) => label),
-            "全部の島を1つにつなぐと完成です",
-          ]);
+    test("完成を伝え、覚えたルールとつなぐ決まりを並べること", () => {
+      const headline = queryMessage(completion.home);
+      const recap = within(
+        within(getScreen()).getByRole("list", { name: "覚えたルール" }),
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
 
-          fireEvent.click(
-            within(getScreen()).getByRole("button", { name: "レベル 1を遊ぶ" }),
-          );
+      expect(headline).not.toBeNull();
+      expect(recap).toEqual([
+        ...bridgesTutorial.rules.map(({ label }) => label),
+        "全部の島を1つにつなぐと完成です",
+      ]);
+    });
 
-          expect(playStart.onStart).toHaveBeenCalledOnce();
-        });
+    test("ゲームのホームで開いているレベルを遊ぶ操作で、本番を始めること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "レベル 1を遊ぶ" }),
+      );
 
-        test("もう一度を押すと、入口を通さずに、橋の無い盤面で最初の手順から始めること", () => {
-          fireEvent.click(
-            within(getScreen()).getByRole("button", { name: "もう一度" }),
-          );
+      expect(playStart.onStart).toHaveBeenCalledOnce();
+    });
 
-          expect(queryMessage(steps[0]!.message)).not.toBeNull();
-          expect(getIslandLabel(1, 1)).toContain("橋0本");
-          expect(
-            within(getScreen()).queryByRole("button", { name: "はじめる" }),
-          ).toBeNull();
-        });
+    test("もう一度を押すと、入口を通さずに、橋の無い盤面で最初の手順から始めること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "もう一度" }),
+      );
+
+      const headline = queryMessage(steps[0]!.message);
+      const startButton = within(getScreen()).queryByRole("button", {
+        name: "はじめる",
       });
+
+      expect(headline).not.toBeNull();
+      expect(getIslandLabel(1, 1)).toContain("橋0本");
+      expect(startButton).toBeNull();
     });
   });
 });

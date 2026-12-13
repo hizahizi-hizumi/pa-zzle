@@ -13,7 +13,7 @@ describe("formatTsumeShogiMoveNotation", () => {
   ] as const;
 
   test.each(cases)(
-    "%s の %s（盤上の同じ駒も動けたか: %s・%s）を棋譜で書くこと",
+    "%s の %s（%s・成れるか %s・盤上の同じ駒も動けたか %s）を棋譜で書くこと",
     (side, usi, pieceType, promotable, dropAmbiguous, expected) => {
       const notation = formatTsumeShogiMoveNotation({
         side,

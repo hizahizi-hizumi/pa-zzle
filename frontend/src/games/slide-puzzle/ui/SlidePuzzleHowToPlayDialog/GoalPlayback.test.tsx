@@ -84,7 +84,7 @@ const lastStepAt =
   GOAL_START_HOLD_MS + (stepCount - 1) * GOAL_SLIDE_INTERVAL_MS;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   Element.prototype.animate = animate as unknown as Element["animate"];
 });
@@ -133,29 +133,38 @@ describe("GoalPlayback", () => {
       expect(playLayeredSound).not.toHaveBeenCalled();
     });
 
-    test("並べている途中に盤面を押すと、完成した姿へ飛ばして見せ直すボタンを出すこと", async () => {
-      await advance(GOAL_START_HOLD_MS);
-      fireEvent.click(screen.getByLabelText("完成した姿まで飛ばす"));
+    describe("並べている途中の場合", () => {
+      beforeEach(async () => {
+        await advance(GOAL_START_HOLD_MS);
+      });
 
-      const board = readGoalBoard();
-      const disabled = getReplayButton().disabled;
+      test("盤面を押すと、完成した姿へ飛ばして見せ直すボタンを出すこと", () => {
+        fireEvent.click(screen.getByLabelText("完成した姿まで飛ばす"));
 
-      expect(board).toEqual(solvedBoard);
-      expect(animate).not.toHaveBeenCalled();
-      expect(disabled).toBe(false);
+        const board = readGoalBoard();
+        const disabled = getReplayButton().disabled;
+
+        expect(board).toEqual(solvedBoard);
+        expect(animate).not.toHaveBeenCalled();
+        expect(disabled).toBe(false);
+      });
     });
 
-    test("見せ直すボタンで、始まりの盤面からもう一度並べること", async () => {
-      await advance(lastStepAt);
-      await advance(1000);
-      fireEvent.click(getReplayButton());
-      const restarted = readGoalBoard();
-      await advance(GOAL_START_HOLD_MS);
+    describe("完成した姿を見せている場合", () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByLabelText("完成した姿まで飛ばす"));
+      });
 
-      const board = readGoalBoard();
+      test("見せ直すボタンで、始まりの盤面からもう一度並べること", async () => {
+        fireEvent.click(getReplayButton());
+        const restarted = readGoalBoard();
+        await advance(GOAL_START_HOLD_MS);
 
-      expect(restarted).toEqual(firstBoards[0]);
-      expect(board).toEqual(firstBoards[1]);
+        const board = readGoalBoard();
+
+        expect(restarted).toEqual(firstBoards[0]);
+        expect(board).toEqual(firstBoards[1]);
+      });
     });
   });
 

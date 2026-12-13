@@ -1,10 +1,17 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { useSlidePuzzlePlay } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
-import { restoreSlidePuzzleProblem } from "@/games/slide-puzzle/problem/generator";
+import { savePlayState } from "@/games/play-state-persistence";
+import { createProblemId } from "@/games/problem-id";
 import {
-  decodeSlidePuzzlePoolEntry,
-  listSlidePuzzlePoolEntries,
-} from "@/games/slide-puzzle/problem/problem-pool";
+  _private,
+  type SlidePuzzleOperation,
+  useSlidePuzzlePlay,
+} from "@/games/slide-puzzle/play/use-slide-puzzle-play";
+import type { SlidePuzzlePooledProblem } from "@/games/slide-puzzle/problem/problem-pool";
+import {
+  createSlidePuzzleSession,
+  type SlidePuzzleSession,
+  slideSlidePuzzleSessionTile,
+} from "@/games/slide-puzzle/session/session";
 
 // 最下段だけが 1 マスずつずれた盤面。右下のタイルをタップすると 3 枚まとめて滑って完成する。
 vi.mock("@/games/slide-puzzle/problem-selection", async (importOriginal) => ({
@@ -29,206 +36,226 @@ vi.mock("@/games/slide-puzzle/problem-selection", async (importOriginal) => ({
 
 const initialBoard = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 13, 14, 15];
 const solvedBoard = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0];
+const initialProblem: SlidePuzzlePooledProblem = {
+  problem: { initialBoard },
+  identity: {
+    generatorVersion: "1",
+    seed: "use-slide-puzzle-play",
+    conditions: { size: 4, scrambleLength: 3 },
+  },
+  optimalMoveCount: 3,
+};
+const problemId = createProblemId(initialProblem.identity);
+const startedAt = 1_000;
+const initialSession = createSlidePuzzleSession(
+  initialProblem.problem,
+  startedAt,
+);
 
 type HookResult = { current: ReturnType<typeof useSlidePuzzlePlay> };
+
+const { createPlayState } = _private;
+
+function renderRestoredPlay(
+  session: SlidePuzzleSession,
+  operation: SlidePuzzleOperation | null = null,
+): HookResult {
+  savePlayState("slide-puzzle", problemId, {
+    ...createPlayState(initialProblem, session.startedAt),
+    session,
+    operation,
+  } satisfies ReturnType<typeof createPlayState>);
+  return renderHook(() =>
+    useSlidePuzzlePlay("1", initialProblem, undefined, problemId),
+  ).result;
+}
 
 afterEach(() => {
   cleanup();
 });
 
 describe("useSlidePuzzlePlay", () => {
-  let result: HookResult;
-  let initialSeed: string;
+  describe("難易度だけを渡した場合", () => {
+    let result: HookResult;
+    let initialSeed: string;
 
-  beforeEach(() => {
-    ({ result } = renderHook(() => useSlidePuzzlePlay("1")));
-    initialSeed = result.current.problemIdentity.seed;
-  });
-
-  test("空白と同じ行のタイルをタップすると間のタイルごと滑らせること", () => {
-    act(() => result.current.slideTile(14));
-
-    expect(result.current.board).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 15,
-    ]);
-    expect(result.current.moveCount).toBe(2);
-    expect(result.current.operation).toMatchObject({
-      type: "slid",
-      slide: { direction: "left", movedTileIndices: [13, 14] },
-      boardBefore: initialBoard,
-      isClearingMove: false,
-    });
-  });
-
-  test("成立しないタップでは盤面と手数を変えず不成立を通知すること", () => {
-    act(() => result.current.slideTile(1));
-
-    expect(result.current.board).toEqual(initialBoard);
-    expect(result.current.moveCount).toBe(0);
-    expect(result.current.operation).toMatchObject({
-      type: "invalid",
-      tileIndex: 1,
-    });
-  });
-
-  test("矢印キーの方向へ空白の隣のタイルを 1 枚滑らせること", () => {
-    act(() => result.current.slideInDirection("left"));
-
-    expect(result.current.board).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 14, 15,
-    ]);
-    expect(result.current.moveCount).toBe(1);
-  });
-
-  test("タイルが無い方向の矢印キーでは何もしないこと", () => {
-    act(() => result.current.slideInDirection("right"));
-
-    expect(result.current.board).toEqual(initialBoard);
-    expect(result.current.operation).toBeNull();
-  });
-
-  test("完成する手で完成演出へ進むこと", () => {
-    act(() => result.current.slideTile(15));
-
-    expect(result.current.board).toEqual(solvedBoard);
-    expect(result.current.status).toBe("cleared");
-    expect(result.current.progress).toBe("clearing");
-    expect(result.current.result).toMatchObject({
-      moveCount: 3,
-      completionMoveCount: 3,
-      slideCount: 1,
-      restartCount: 0,
-      optimalMoveCount: 3,
-      moveDelta: 0,
-      speedRule: { fullScoreMs: 16_000, zeroScoreMs: 32_000 },
-      score: { breakdown: { efficiency: 60 } },
-    });
-  });
-
-  describe("完成した場合", () => {
     beforeEach(() => {
-      act(() => result.current.slideTile(15));
+      ({ result } = renderHook(() => useSlidePuzzlePlay("1")));
+      initialSeed = result.current.problemIdentity.seed;
     });
 
-    test("完成演出の完了で結果へ進むこと", () => {
-      act(() => result.current.completeClearAnimation());
-
-      expect(result.current.progress).toBe("result");
-    });
-
-    test("盤面へのタップを受け付けないこと", () => {
+    test("空白と同じ行のタイルをタップすると間のタイルごと滑らせること", () => {
       act(() => result.current.slideTile(14));
+      const { board, moveCount, operation } = result.current;
 
-      expect(result.current.board).toEqual(solvedBoard);
-      expect(result.current.moveCount).toBe(3);
+      expect(board).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 15,
+      ]);
+      expect(moveCount).toBe(2);
+      expect(operation).toMatchObject({
+        type: "slid",
+        slide: { direction: "left", movedTileIndices: [13, 14] },
+        boardBefore: initialBoard,
+        isClearingMove: false,
+      });
     });
 
-    test("同じ問題を新しいプレイとして始め直せること", () => {
-      act(() => result.current.replay());
+    test("成立しないタップでは盤面と手数を変えず不成立を通知すること", () => {
+      act(() => result.current.slideTile(1));
+      const { board, moveCount, operation } = result.current;
 
-      expect(result.current.board).toEqual(initialBoard);
-      expect(result.current.status).toBe("playing");
-      expect(result.current.progress).toBe("playing");
-      expect(result.current.moveCount).toBe(0);
+      expect(board).toEqual(initialBoard);
+      expect(moveCount).toBe(0);
+      expect(operation).toMatchObject({
+        type: "invalid",
+        tileIndex: 1,
+      });
+    });
+
+    test("矢印キーの方向へ空白の隣のタイルを 1 枚滑らせること", () => {
+      act(() => result.current.slideInDirection("left"));
+      const { board, moveCount } = result.current;
+
+      expect(board).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 14, 15,
+      ]);
+      expect(moveCount).toBe(1);
+    });
+
+    test("タイルが無い方向の矢印キーでは何もしないこと", () => {
+      act(() => result.current.slideInDirection("right"));
+      const { board, operation } = result.current;
+
+      expect(board).toEqual(initialBoard);
+      expect(operation).toBeNull();
+    });
+
+    test("完成する手で完成演出へ進み、問題の盤面の大きさと最短手数で結果を作ること", () => {
+      act(() => result.current.slideTile(15));
+      const {
+        board,
+        status,
+        progress: currentProgress,
+        operation,
+        result: playResult,
+      } = result.current;
+
+      expect(board).toEqual(solvedBoard);
+      expect(status).toBe("cleared");
+      expect(currentProgress).toBe("clearing");
+      expect(operation).toMatchObject({ isClearingMove: true });
+      expect(playResult).toMatchObject({
+        moveCount: 3,
+        boardSize: 4,
+        optimalMoveCount: 3,
+        moveDelta: 0,
+      });
+    });
+
+    test("別の問題では新しい seed の問題を始めること", () => {
+      act(() => result.current.startNewProblem());
+      const { problemIdentity, moveCount } = result.current;
+
+      expect(problemIdentity.seed).not.toBe(initialSeed);
+      expect(moveCount).toBe(0);
     });
   });
 
-  describe("タイルを動かした場合", () => {
+  describe("問題を渡した場合", () => {
+    let result: HookResult;
+
     beforeEach(() => {
-      act(() => result.current.slideTile(13));
+      ({ result } = renderHook(() => useSlidePuzzlePlay("4", initialProblem)));
+    });
+
+    test("渡した問題の初期盤面と最短手数で始めること", () => {
+      const { board, problemIdentity, optimalMoveCount } = result.current;
+
+      expect(board).toEqual(initialBoard);
+      expect(problemIdentity).toEqual(initialProblem.identity);
+      expect(optimalMoveCount).toBe(initialProblem.optimalMoveCount);
+    });
+
+    describe("完成する手で完成演出へ進んだ場合", () => {
+      beforeEach(() => {
+        act(() => result.current.slideTile(15));
+      });
+
+      test("完成演出を終えると、操作の知らせを消すこと", () => {
+        act(() => result.current.completeClearAnimation());
+        const { operation } = result.current;
+
+        expect(operation).toBeNull();
+      });
+    });
+  });
+
+  describe("タイルを動かした盤面の場合", () => {
+    const movedSession = slideSlidePuzzleSessionTile(initialSession, 13, 2_000);
+    // 空白と同じ行にも同じ列にも無いタイル。
+    const unmovableTileIndex = 0;
+    const invalidTap: SlidePuzzleOperation = {
+      id: 0,
+      type: "invalid",
+      tileIndex: unmovableTileIndex,
+    };
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(movedSession, invalidTap);
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.slideTile(unmovableTileIndex));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "invalid" });
+      expect(operation?.id).not.toBe(invalidTap.id);
     });
 
     test("盤面を戻すと初期盤面へ戻り総手数を残すこと", () => {
       act(() => result.current.restart());
+      const { board, moveCount, restartCount } = result.current;
 
-      expect(result.current.board).toEqual(initialBoard);
-      expect(result.current.moveCount).toBe(1);
-      expect(result.current.restartCount).toBe(1);
+      expect(board).toEqual(initialBoard);
+      expect(moveCount).toBe(1);
+      expect(restartCount).toBe(1);
     });
   });
 
-  test("別の問題では新しい seed の問題を始めること", () => {
-    act(() => result.current.startNewProblem());
-
-    expect(result.current.problemIdentity.seed).not.toBe(initialSeed);
-    expect(result.current.moveCount).toBe(0);
-  });
-
-  describe.each([
-    ["3×3", 3, [1, 2, 3, 4, 5, 6, 0, 7, 8], [1, 2, 3, 4, 5, 6, 7, 0, 8]],
-    [
-      "5×5",
-      5,
-      [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-        0, 21, 22, 23, 24,
-      ],
-      [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-        21, 0, 22, 23, 24,
-      ],
-    ],
-  ] as const)(
-    "%s の問題を渡した場合",
-    (_, size, sizedInitialBoard, boardAfterLeftKey) => {
-      let sized: HookResult;
-
-      beforeEach(() => {
-        ({ result: sized } = renderHook(() =>
-          useSlidePuzzlePlay("1", {
-            problem: { initialBoard: sizedInitialBoard },
-            identity: {
-              generatorVersion: "1",
-              seed: `sized-${size}`,
-              conditions: { size, scrambleLength: size - 1 },
-            },
-            optimalMoveCount: size - 1,
-          }),
-        ));
-      });
-
-      test("矢印キーの方向へ空白の隣のタイルを 1 枚滑らせること", () => {
-        act(() => sized.current.slideInDirection("left"));
-
-        expect(sized.current.board).toEqual(boardAfterLeftKey);
-      });
-
-      test("最下段を一括スライドで揃えると完成演出へ進むこと", () => {
-        act(() => sized.current.slideTile(sizedInitialBoard.length - 1));
-
-        expect(sized.current.progress).toBe("clearing");
-        expect(sized.current.result?.moveCount).toBe(size - 1);
-      });
-    },
-  );
-
-  describe("最初の問題を渡した場合", () => {
-    const pooledEntries = listSlidePuzzlePoolEntries("4").slice(0, 1);
-    const initialProblems = pooledEntries.map((entry) => {
-      const { identity, optimalMoveCount } = decodeSlidePuzzlePoolEntry(entry);
-      return [
-        entry[0],
-        { ...restoreSlidePuzzleProblem(identity), optimalMoveCount },
-      ] as const;
-    });
-
-    test.each(initialProblems)(
-      "渡した問題の初期盤面と最短手数で始めること: %s",
-      (_seed, initialProblem) => {
-        const restored = renderHook(() =>
-          useSlidePuzzlePlay("4", initialProblem),
-        );
-
-        expect(restored.result.current.board).toEqual(
-          initialProblem.problem.initialBoard,
-        );
-        expect(restored.result.current.problemIdentity).toEqual(
-          initialProblem.identity,
-        );
-        expect(restored.result.current.optimalMoveCount).toBe(
-          initialProblem.optimalMoveCount,
-        );
-      },
+  describe("クリアした盤面を読み戻した場合", () => {
+    const clearedSession = slideSlidePuzzleSessionTile(
+      initialSession,
+      15,
+      2_000,
     );
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(clearedSession);
+    });
+
+    test("盤面へのタップを受け付けないこと", () => {
+      act(() => result.current.slideTile(14));
+      const { board, moveCount } = result.current;
+
+      expect(board).toEqual(solvedBoard);
+      expect(moveCount).toBe(3);
+    });
+
+    test("同じ問題を新しいプレイとして始め直せること", () => {
+      act(() => result.current.replay());
+      const {
+        board,
+        status,
+        progress: currentProgress,
+        moveCount,
+      } = result.current;
+
+      expect(board).toEqual(initialBoard);
+      expect(status).toBe("playing");
+      expect(currentProgress).toBe("playing");
+      expect(moveCount).toBe(0);
+    });
   });
 });

@@ -57,18 +57,21 @@ describe("IceFloorMazeHowToPlayDialog", () => {
       );
     });
 
-    test("ゴールの盤面を1つだけ描き、その下からチュートリアルを始められること", () => {
-      const goals = within(getDialog()).getAllByRole("img", {
+    test("入口に、ゴールの盤面を見せること", () => {
+      const goals = within(getDialog()).queryAllByRole("img", {
         name: "ゴールの盤面",
       });
 
+      expect(goals).toHaveLength(1);
+    });
+
+    test("チュートリアルのボタンで、渡したチュートリアルを開く操作を通知すること", () => {
       fireEvent.click(
         within(getDialog()).getByRole("button", {
           name: "チュートリアルで遊んで覚える",
         }),
       );
 
-      expect(goals).toHaveLength(1);
       expect(onOpenTutorial).toHaveBeenCalledTimes(1);
     });
 

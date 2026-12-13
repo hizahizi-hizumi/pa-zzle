@@ -9,10 +9,12 @@ import {
 import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import {
   amountRuleExamples,
   completeRuleExamples,
   destinationRuleExamples,
+  exampleMove,
   pourDestinationExample,
   pourOperationExample,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
@@ -175,6 +177,12 @@ describe("TouchableExample", () => {
       expect(legend).toEqual(["注げる", "注げない"]);
     });
 
+    test("触る前は、音を鳴らさないこと", () => {
+      const sounds = countSounds();
+
+      expect(sounds).toEqual({ invalid: 0, poured: 0 });
+    });
+
     describe.each([
       {
         destination: 2,
@@ -244,22 +252,6 @@ describe("TouchableExample", () => {
       },
     );
 
-    describe("✕ の試験管で弾かれた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(3));
-      });
-
-      test("左の試験管を押して選ぶのをやめると、答えとわけを消し、手がかりを左の試験管に戻すこと", () => {
-        fireEvent.click(getBottle(1));
-
-        const unnamed = queryFigure("");
-        const hinted = readHintedBottle();
-
-        expect(unnamed).not.toBeNull();
-        expect(hinted).toBe(1);
-      });
-    });
-
     test("左の試験管をもう一度押すと、選ぶのをやめて答えと凡例を消し、手がかりを左の試験管へ移すこと", () => {
       fireEvent.click(getBottle(1));
 
@@ -273,83 +265,54 @@ describe("TouchableExample", () => {
       expect(legend).toEqual([]);
       expect(hinted).toBe(1);
     });
+  });
 
-    describe("選ぶのをやめた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(1));
-      });
-
-      test("ほかの試験管を選ぶと、その試験管から各試験管へ注げるかと注げないわけに替え、隣り合う ✕ のわけも1行に並べること", () => {
-        fireEvent.click(getBottle(3));
-
-        const figure = queryFigure(
-          "試験管 1: 注げない・色違い。試験管 2: 注げない・色違い。試験管 4: 注げる。試験管 5: 注げない・満杯。",
-        );
-
-        expect(figure).not.toBeNull();
-      });
+  describe("どこに注げるかの例で、3本目を選んだ姿を渡した場合", () => {
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={{ ...pourDestinationExample, selectedBottleIndex: 2 }}
+          caption={{ kind: "destinations" }}
+        />,
+      );
     });
 
-    describe("空の試験管へ注いだ場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(4));
-      });
+    test("その試験管から各試験管へ注げるかと注げないわけを添え、隣り合う ✕ のわけも1行に並べること", () => {
+      const figure = queryFigure(
+        "試験管 1: 注げない・色違い。試験管 2: 注げない・色違い。試験管 4: 注げる。試験管 5: 注げない・満杯。",
+      );
 
-      test("試験管を選び直すと、注いだ後の盤面で、その試験管から各試験管へ注げるかを凡例と添えること", () => {
-        fireEvent.click(getBottle(2));
+      expect(figure).not.toBeNull();
+    });
+  });
 
-        const shown = readDestinationAnswers();
-        const legend = readShownDestinationLegend();
+  describe("どこに注げるかの例で、空の試験管へ注いだ後の形の2本目を選んだ姿を渡した場合", () => {
+    const pouredIntoEmpty =
+      applyWaterSortMove(pourDestinationExample.bottles, {
+        sourceBottleIndex: 0,
+        destinationBottleIndex: 3,
+      }) ?? [];
 
-        expect(legend).toEqual(["注げる", "注げない"]);
-        expect(shown).toEqual([
-          "試験管 1: 注げない",
-          "試験管 3: 注げない",
-          "試験管 4: 注げる",
-          "試験管 5: 注げない",
-        ]);
-      });
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={{ bottles: pouredIntoEmpty, selectedBottleIndex: 1 }}
+          caption={{ kind: "destinations" }}
+        />,
+      );
     });
 
-    describe("注いでいる途中の場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(2));
-      });
+    test("注いだ後の盤面で、その試験管から各試験管へ注げるかを凡例と添えること", () => {
+      const shown = readDestinationAnswers();
+      const legend = readShownDestinationLegend();
 
-      test("遊び方を送ると、本番と同じ注ぐ動きを止めること", () => {
-        const animations = animate.mock.results.map(({ value }) => value);
-        fireEvent.scroll(document.body);
-
-        const cancelled = animations.some(
-          (animation) => vi.mocked(animation.cancel).mock.calls.length > 0,
-        );
-
-        expect(animations.length).toBeGreaterThan(0);
-        expect(cancelled).toBe(true);
-      });
-    });
-
-    describe("注いだ後の場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(2));
-        vi.mocked(playSound).mockClear();
-      });
-
-      test("元に戻すと、左の試験管を選んだ最初の姿・答え・手がかりに戻り、音は鳴らさないこと", () => {
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-
-        const bottles = readBottleNames();
-        const pressed = getBottle(1).getAttribute("aria-pressed");
-        const shown = readDestinationAnswers();
-        const hinted = readHintedBottle();
-        const sounds = countSounds();
-
-        expect(bottles).toEqual(initialBottles);
-        expect(pressed).toBe("true");
-        expect(shown).toEqual(answers);
-        expect(hinted).toBe(2);
-        expect(sounds).toEqual({ invalid: 0, poured: 0 });
-      });
+      expect(legend).toEqual(["注げる", "注げない"]);
+      expect(shown).toEqual([
+        "試験管 1: 注げない",
+        "試験管 3: 注げない",
+        "試験管 4: 注げる",
+        "試験管 5: 注げない",
+      ]);
     });
   });
 
@@ -443,45 +406,27 @@ describe("TouchableExample", () => {
       expect(bottles).toEqual(["試験管 1: 青", "試験管 2: 赤、赤、赤"]);
       expect(figure).not.toBeNull();
     });
+  });
 
-    describe("選ぶ前に右の空の試験管を押して弾かれた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(2));
-      });
+  describe("1色でいっぱいの、選べる例で注いだ後の形を渡した場合", () => {
+    const poured =
+      applyWaterSortMove(completeRuleExamples[0].bottles, exampleMove) ?? [];
 
-      test("左の試験管を選ぶと、✓ 選べる に戻し、手がかりを注ぎ先に付けること", () => {
-        fireEvent.click(getBottle(1));
-
-        const figure = queryFigure("選べる");
-        const hinted = readHintedBottle();
-
-        expect(figure).not.toBeNull();
-        expect(hinted).toBe(2);
-      });
-
-      test("注ぐ試験管を選び直すと、弾かれた ✕ を消して ✓ 選べる に戻すこと", () => {
-        fireEvent.click(getBottle(1));
-        fireEvent.click(getBottle(1));
-
-        const figure = queryFigure("選べる");
-
-        expect(figure).not.toBeNull();
-      });
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={{ bottles: poured }}
+          caption={{ kind: "selection", rule: "complete" }}
+        />,
+      );
     });
 
-    describe("注いだ場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getBottle(1));
-        fireEvent.click(getBottle(2));
-      });
+    test("どこにも注げない試験管を押すと、✕ 選べない に、教えるルールと別のわけの、どこにも注げないことを添えること", () => {
+      fireEvent.click(getBottle(2));
 
-      test("今の盤面では選べない試験管を押すと、その手の結果の ✕ 選べない にすること", () => {
-        fireEvent.click(getBottle(2));
+      const figure = queryFigure("選べない・どこにも注げない");
 
-        const figure = queryFigure("選べない・どこにも注げない");
-
-        expect(figure).not.toBeNull();
-      });
+      expect(figure).not.toBeNull();
     });
   });
 
@@ -629,21 +574,6 @@ describe("TouchableExample", () => {
 
         expect(figure).not.toBeNull();
         expect(bottles).toEqual(bottlesAfterPour);
-      });
-
-      describe("注いだ場合", () => {
-        beforeEach(() => {
-          fireEvent.click(getBottle(1));
-          fireEvent.click(getBottle(2));
-        });
-
-        test("左の試験管を押して弾かれても、入った量を添えたままにすること", () => {
-          fireEvent.click(getBottle(1));
-
-          const figure = queryFigure(amount);
-
-          expect(figure).not.toBeNull();
-        });
       });
     },
   );

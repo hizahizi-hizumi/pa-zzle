@@ -6,12 +6,25 @@ import {
 } from "@testing-library/react";
 
 import { isInMinesweeperDifficultyBoardRange } from "@/games/minesweeper/difficulty";
-import { useMinesweeperPlay } from "@/games/minesweeper/play/use-minesweeper-play";
+import {
+  _private,
+  type MinesweeperOperation,
+  useMinesweeperPlay,
+} from "@/games/minesweeper/play/use-minesweeper-play";
 import { restoreMinesweeperProblemWithoutAnalysis } from "@/games/minesweeper/problem/generator";
 import {
   listMinesweeperPoolEntries,
   toMinesweeperPoolIdentity,
 } from "@/games/minesweeper/problem/problem-pool";
+import {
+  createMinesweeperSession,
+  getMinesweeperSessionVisibleCells,
+  type MinesweeperSession,
+  revealMinesweeperSessionCell,
+  toggleMinesweeperSessionFlag,
+} from "@/games/minesweeper/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
+import { createProblemId } from "@/games/problem-id";
 
 afterEach(cleanup);
 
@@ -19,7 +32,8 @@ type MinesweeperPlayHook = RenderHookResult<
   ReturnType<typeof useMinesweeperPlay>,
   unknown
 >;
-type HookVisibleCells = ReturnType<typeof useMinesweeperPlay>["visibleCells"];
+
+const { createPlayState } = _private;
 
 describe("useMinesweeperPlay", () => {
   describe("難易度だけを渡した場合", () => {
@@ -55,44 +69,88 @@ describe("useMinesweeperPlay", () => {
     );
     const restored = restoreMinesweeperProblemWithoutAnalysis(identity);
     const { problem } = restored;
+    const problemId = createProblemId(identity);
     const initialRevealedCellIndices = [
       ...problem.initialRevealedCellIndices,
     ].sort((left, right) => left - right);
-    const hiddenSafeCellIndex = Array.from(
+    const hiddenSafeCellIndices = Array.from(
       { length: problem.board.rows * problem.board.columns },
       (_, cellIndex) => cellIndex,
-    ).find(
+    ).filter(
       (cellIndex) =>
         !problem.board.mineCellIndices.includes(cellIndex) &&
         !initialRevealedCellIndices.includes(cellIndex),
-    )!;
+    );
+    const hiddenSafeCellIndex = hiddenSafeCellIndices[0]!;
     const hiddenMineCellIndex = problem.board.mineCellIndices[0]!;
-    let hook: MinesweeperPlayHook;
+    const initialVisibleCells = getMinesweeperSessionVisibleCells(
+      createMinesweeperSession(problem, 1),
+    );
 
-    beforeEach(() => {
-      hook = renderHook(() => useMinesweeperPlay("5", restored));
-    });
+    function stepMine(startedAt: number): MinesweeperSession {
+      return revealMinesweeperSessionCell(
+        createMinesweeperSession(problem, startedAt),
+        hiddenMineCellIndex,
+        startedAt,
+      );
+    }
 
-    test("その問題を初期開示から始めること", () => {
-      const play = hook.result.current;
+    /** 安全なマスを順に開き、盤面が変わった最後の操作の前の session と、そのとき開いたマスを返す。 */
+    function revealUntilLast(session: MinesweeperSession): {
+      beforeLast: MinesweeperSession;
+      lastCellIndex: number;
+    } {
+      let current = session;
+      let beforeLast = session;
+      let lastCellIndex = -1;
+      for (const cellIndex of hiddenSafeCellIndices) {
+        const next = revealMinesweeperSessionCell(
+          current,
+          cellIndex,
+          current.startedAt,
+        );
+        if (next !== current) {
+          beforeLast = current;
+          lastCellIndex = cellIndex;
+          current = next;
+        }
+      }
+      return { beforeLast, lastCellIndex };
+    }
+    function renderRestoredPlay(
+      session: MinesweeperSession,
+      operation: MinesweeperOperation | null = null,
+    ): MinesweeperPlayHook {
+      savePlayState("minesweeper", problemId, {
+        ...createPlayState(restored, session.startedAt),
+        session,
+        operation,
+      } satisfies ReturnType<typeof createPlayState>);
+      return renderHook(() =>
+        useMinesweeperPlay("5", restored, undefined, problemId),
+      );
+    }
 
-      expect(play.problemIdentity).toEqual(identity);
-      expect(
-        play.visibleCells.flatMap((cell, cellIndex) =>
-          cell.state === "revealed" ? [cellIndex] : [],
-        ),
-      ).toEqual(initialRevealedCellIndices);
-    });
-
-    describe("マスを開いた後の場合", () => {
-      let initialVisibleCells: HookVisibleCells;
+    describe("初期開示の盤面の場合", () => {
+      let hook: MinesweeperPlayHook;
 
       beforeEach(() => {
-        initialVisibleCells = hook.result.current.visibleCells;
-        act(() => hook.result.current.revealCell(hiddenSafeCellIndex));
+        hook = renderHook(() => useMinesweeperPlay("5", restored));
       });
 
-      test("開いたマスの数を操作の知らせとして返すこと", () => {
+      test("その問題を初期開示から始めること", () => {
+        const play = hook.result.current;
+
+        expect(play.problemIdentity).toEqual(identity);
+        expect(
+          play.visibleCells.flatMap((cell, cellIndex) =>
+            cell.state === "revealed" ? [cellIndex] : [],
+          ),
+        ).toEqual(initialRevealedCellIndices);
+      });
+
+      test("マスを開くと、開いたマスの数を操作の知らせとして返すこと", () => {
+        act(() => hook.result.current.revealCell(hiddenSafeCellIndex));
         const play = hook.result.current;
         const openedCellCount = play.visibleCells.filter(
           (cell, cellIndex) =>
@@ -107,56 +165,27 @@ describe("useMinesweeperPlay", () => {
         });
       });
 
-      test("リセットで同じ問題を初期状態の新しいプレイとして始めること", () => {
-        act(() => hook.result.current.replay());
+      test("盤面が変わらない操作では操作の知らせを返さないこと", () => {
+        act(() =>
+          hook.result.current.revealCell(initialRevealedCellIndices[0]!),
+        );
+        const { operation } = hook.result.current;
 
-        const play = hook.result.current;
-
-        expect(play.problemIdentity).toEqual(identity);
-        expect(play.visibleCells).toEqual(initialVisibleCells);
-        expect(play.status).toBe("playing");
-        expect(play.operation).toBeNull();
+        expect(operation).toBeNull();
       });
-    });
 
-    test("盤面が変わらない操作では操作の知らせを返さないこと", () => {
-      act(() => hook.result.current.revealCell(initialRevealedCellIndices[0]!));
-
-      expect(hook.result.current.operation).toBeNull();
-    });
-
-    describe("旗を立てた場合", () => {
-      beforeEach(() => {
+      test("旗を立てると、旗を立てたことを操作の知らせとして返すこと", () => {
         act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
-      });
+        const { operation } = hook.result.current;
 
-      test("旗を立てたことを操作の知らせとして返すこと", () => {
-        expect(hook.result.current.operation).toMatchObject({
+        expect(operation).toMatchObject({
           type: "flag-placed",
           cellIndex: hiddenSafeCellIndex,
         });
       });
 
-      test("同じマスの旗を外すと別の操作の知らせとして返すこと", () => {
-        const placed = hook.result.current.operation;
-
-        act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
-
-        const removed = hook.result.current.operation;
-        expect(removed).toMatchObject({
-          type: "flag-removed",
-          cellIndex: hiddenSafeCellIndex,
-        });
-        expect(removed?.id).not.toBe(placed?.id);
-      });
-    });
-
-    describe("地雷を踏んだ後の場合", () => {
-      beforeEach(() => {
+      test("地雷を踏むと、プレイを続けてミスを数えること", () => {
         act(() => hook.result.current.revealCell(hiddenMineCellIndex));
-      });
-
-      test("プレイを続けてミスを数えること", () => {
         const play = hook.result.current;
 
         expect(play.status).toBe("playing");
@@ -166,8 +195,11 @@ describe("useMinesweeperPlay", () => {
         });
       });
 
-      test("踏んだ地雷の数を操作の知らせとして返すこと", () => {
-        expect(hook.result.current.operation).toMatchObject({
+      test("地雷を踏むと、踏んだ地雷の数を操作の知らせとして返すこと", () => {
+        act(() => hook.result.current.revealCell(hiddenMineCellIndex));
+        const { operation } = hook.result.current;
+
+        expect(operation).toMatchObject({
           type: "mine-stepped",
           cellIndex: hiddenMineCellIndex,
           steppedMineCount: 1,
@@ -175,41 +207,112 @@ describe("useMinesweeperPlay", () => {
         });
       });
 
-      test("リセットでミスを数え直すこと", () => {
-        act(() => hook.result.current.replay());
+      test("別の問題で同じ難易度の異なる問題を始めること", () => {
+        act(() => hook.result.current.startNewProblem());
+        const play = hook.result.current;
 
-        expect(hook.result.current.mistakeCount).toBe(0);
+        expect(play.problemIdentity.seed).not.toBe(identity.seed);
+        expect(
+          isInMinesweeperDifficultyBoardRange(
+            "5",
+            play.problemIdentity.conditions,
+          ),
+        ).toBe(true);
+      });
+
+      describe("旗を立てた場合", () => {
+        let firstId: number | undefined;
+
+        beforeEach(() => {
+          act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
+          firstId = hook.result.current.operation?.id;
+        });
+
+        test("同じマスの旗を外すと、前の知らせと別の id で知らせること", () => {
+          act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
+          const { operation } = hook.result.current;
+
+          expect(operation?.id).not.toBe(firstId);
+        });
       });
     });
 
-    describe("地雷を1つ踏んでから残りの安全なマスをすべて開いた場合", () => {
-      const hiddenSafeCellIndices = Array.from(
-        { length: problem.board.rows * problem.board.columns },
-        (_, cellIndex) => cellIndex,
-      ).filter(
-        (cellIndex) =>
-          !problem.board.mineCellIndices.includes(cellIndex) &&
-          !initialRevealedCellIndices.includes(cellIndex),
-      );
+    describe("旗を立てた盤面の場合", () => {
+      const flagPlaced: MinesweeperOperation = {
+        id: 0,
+        type: "flag-placed",
+        cellIndex: hiddenSafeCellIndex,
+      };
+      let hook: MinesweeperPlayHook;
 
       beforeEach(() => {
-        act(() => hook.result.current.revealCell(hiddenMineCellIndex));
-        for (const cellIndex of hiddenSafeCellIndices) {
-          act(() => hook.result.current.revealCell(cellIndex));
-        }
+        hook = renderRestoredPlay(
+          toggleMinesweeperSessionFlag(
+            createMinesweeperSession(problem, Date.now()),
+            hiddenSafeCellIndex,
+          ),
+          flagPlaced,
+        );
       });
 
-      test("最終盤面を見せる段階を経て結果表示へ進めること", () => {
-        const clearing = hook.result.current;
+      test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+        act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
+        const { operation } = hook.result.current;
 
-        act(() => hook.result.current.completeClearAnimation());
-
-        expect(clearing.status).toBe("cleared");
-        expect(clearing.progress).toBe("clearing");
-        expect(hook.result.current.progress).toBe("result");
+        expect(operation).toMatchObject({ type: "flag-removed" });
+        expect(operation?.id).not.toBe(flagPlaced.id);
       });
 
-      test("ミスを反映した評価を結果として返すこと", () => {
+      test("同じマスの旗を外すと、旗を外したことを操作の知らせとして返すこと", () => {
+        act(() => hook.result.current.toggleFlag(hiddenSafeCellIndex));
+        const { operation } = hook.result.current;
+
+        expect(operation).toMatchObject({
+          type: "flag-removed",
+          cellIndex: hiddenSafeCellIndex,
+        });
+      });
+    });
+
+    describe("地雷を踏んだ盤面の場合", () => {
+      let hook: MinesweeperPlayHook;
+
+      beforeEach(() => {
+        hook = renderRestoredPlay(stepMine(Date.now()));
+      });
+
+      test("リセットで同じ問題を、ミスを数え直した初期状態の新しいプレイとして始めること", () => {
+        act(() => hook.result.current.replay());
+        const play = hook.result.current;
+
+        expect(play.problemIdentity).toEqual(identity);
+        expect(play.visibleCells).toEqual(initialVisibleCells);
+        expect(play.status).toBe("playing");
+        expect(play.operation).toBeNull();
+        expect(play.mistakeCount).toBe(0);
+      });
+    });
+
+    describe("地雷を1つ踏んでから、安全なマスを最後の1回を残して開いた盤面の場合", () => {
+      let hook: MinesweeperPlayHook;
+      let lastCellIndex: number;
+
+      beforeEach(() => {
+        const untilLast = revealUntilLast(stepMine(Date.now()));
+        lastCellIndex = untilLast.lastCellIndex;
+        hook = renderRestoredPlay(untilLast.beforeLast);
+      });
+
+      test("残りを開くとクリアして、最終盤面を見せる段階へ進むこと", () => {
+        act(() => hook.result.current.revealCell(lastCellIndex));
+        const { status, progress } = hook.result.current;
+
+        expect(status).toBe("cleared");
+        expect(progress).toBe("clearing");
+      });
+
+      test("残りを開くと、ミスを反映した評価を結果として返すこと", () => {
+        act(() => hook.result.current.revealCell(lastCellIndex));
         const { result, mineCount } = hook.result.current;
 
         expect(result?.mistakeCount).toBe(1);
@@ -219,27 +322,31 @@ describe("useMinesweeperPlay", () => {
           (result?.elapsedMs ?? 0) - (result?.speedRule.fullScoreMs ?? 0),
         );
       });
+    });
+
+    describe("クリアした盤面の場合", () => {
+      let hook: MinesweeperPlayHook;
+
+      beforeEach(() => {
+        const { beforeLast, lastCellIndex } = revealUntilLast(
+          stepMine(Date.now()),
+        );
+        hook = renderRestoredPlay(
+          revealMinesweeperSessionCell(
+            beforeLast,
+            lastCellIndex,
+            beforeLast.startedAt,
+          ),
+        );
+      });
 
       test("リセットでプレイ中へ戻ること", () => {
         act(() => hook.result.current.replay());
+        const { progress, result } = hook.result.current;
 
-        expect(hook.result.current.progress).toBe("playing");
-        expect(hook.result.current.result).toBeNull();
+        expect(progress).toBe("playing");
+        expect(result).toBeNull();
       });
-    });
-
-    test("別の問題で同じ難易度の異なる問題を始めること", () => {
-      act(() => hook.result.current.startNewProblem());
-
-      const play = hook.result.current;
-
-      expect(play.problemIdentity.seed).not.toBe(identity.seed);
-      expect(
-        isInMinesweeperDifficultyBoardRange(
-          "5",
-          play.problemIdentity.conditions,
-        ),
-      ).toBe(true);
     });
   });
 });

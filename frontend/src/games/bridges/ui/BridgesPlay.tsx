@@ -13,10 +13,8 @@ import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import type { BridgesCycleDirection } from "@/games/bridges/puzzle/transitions";
 import { BridgesGround } from "@/games/bridges/ui/BridgesGround";
-import { BridgesHowToPlayDialog } from "@/games/bridges/ui/BridgesHowToPlayDialog";
 import { BridgesSeparationNotice } from "@/games/bridges/ui/BridgesPlay/BridgesSeparationNotice";
 import { BridgesStatusAnnouncement } from "@/games/bridges/ui/BridgesPlay/BridgesStatusAnnouncement";
-import { BridgesTutorial } from "@/games/bridges/ui/BridgesTutorial";
 import { BridgesBoard } from "@/games/bridges/ui/board/BridgesBoard";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
 import { BridgesResultScreen } from "@/games/bridges/ui/result/BridgesResultScreen";
@@ -63,7 +61,6 @@ export function BridgesPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: BridgesPlayProps) {
@@ -109,19 +106,8 @@ export function BridgesPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <BridgesHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <BridgesTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <BridgesResultScreen
           difficulty={difficulty}

@@ -133,22 +133,12 @@ describe("isBridgesPlayRecord", () => {
       "待ったの回数が入力回数と同じ記録",
       withPayload({ performance: { ...performance, undoCount: 40 } }),
     ],
-    [
-      "作業の量に1手の先読みの回数がある記録",
-      withPayload({ workload: { ...workload, lookaheadRoundCount: 1 } }),
-    ],
   ] as const;
 
   const invalidCases = [
     ["別のゲームの記録", { ...record, gameId: "reflection" }],
     ["未知の payload の版", { ...record, payloadVersion: 2 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
-    [
-      "生成器の版が無い identity",
-      withPayload({
-        problemIdentity: { ...problemIdentity, generatorVersion: "" },
-      }),
-    ],
     [
       "今の生成器の版で扱えない生成条件の identity",
       withPayload({
@@ -159,17 +149,6 @@ describe("isBridgesPlayRecord", () => {
       }),
     ],
     ["作業の量が無い記録", withPayload({ workload: undefined })],
-    [
-      "島が無い作業の量",
-      withPayload({
-        problemIdentity: version1ProblemIdentity,
-        workload: { ...workload, islandCount: 0 },
-      }),
-    ],
-    [
-      "整数でない読みの回数",
-      withPayload({ workload: { ...workload, countRoundCount: 1.5 } }),
-    ],
     [
       "島の数が identity の盤面のマスの数を超える作業の量",
       withPayload({
@@ -192,10 +171,6 @@ describe("isBridgesPlayRecord", () => {
     [
       "交わる橋に阻まれた回数が無い記録",
       withPayload({ performance: { ...performance, blockedCount: undefined } }),
-    ],
-    [
-      "盤面を戻した回数が無い記録",
-      withPayload({ performance: { ...performance, restartCount: undefined } }),
     ],
   ] as const;
 

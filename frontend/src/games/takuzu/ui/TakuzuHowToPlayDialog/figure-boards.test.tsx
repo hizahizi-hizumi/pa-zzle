@@ -219,7 +219,7 @@ describe("countRuleExamples", () => {
 
   testRuleExampleSet(countRuleExamples, "overfilled");
 
-  test("できる形の行を、四角と丸が4つずつで埋め切った形にすること", () => {
+  test("できる形の行を、0と1が4つずつで埋め切った形にすること", () => {
     const row = board.cells.slice(0, TAKUZU_BOARD_SIZE);
 
     expect(row.filter((cell) => cell === "a")).toHaveLength(
@@ -246,7 +246,7 @@ describe("duplicateRuleExamples", () => {
 
   testRuleExampleSet(duplicateRuleExamples, "duplicate");
 
-  test("できる形を、四角と丸が4つずつで埋まった、違う並びの2行にすること", () => {
+  test("できる形を、0と1が4つずつで埋まった、違う並びの2行にすること", () => {
     const rows = readRows(allowed?.board ?? { rows: [] });
 
     expect(rows).toHaveLength(2);
@@ -259,7 +259,7 @@ describe("duplicateRuleExamples", () => {
     expect(rows[0]).not.toEqual(rows[1]);
   });
 
-  test("触ってできない形にする例を、上の行の四角を空けた下の行にし、空けたマスに左から順に手がかりを付けること", () => {
+  test("触ってできない形にする例を、上の行の0を空けた下の行にし、空けたマスに左から順に手がかりを付けること", () => {
     const board = touched?.board ?? { rows: [] };
     const [top = [], bottom = []] = readRows(board);
     const emptyColumns = bottom.flatMap((cell, column) =>
@@ -288,7 +288,7 @@ describe("givenTileStrip", () => {
         : [],
     );
 
-  test("押す所の手がかりを、最初からあるタイルに付けること", () => {
+  test("押す所の手がかりを、最初からある数字に付けること", () => {
     const hintedGivens = pressedCells.map(
       (cell) => example.givens.cells[cell] ?? null,
     );
@@ -297,7 +297,7 @@ describe("givenTileStrip", () => {
     expect(hintedGivens.every((given) => given !== null)).toBe(true);
   });
 
-  test("置いたタイルを押して巡らせても、どの姿でもルールに反さないこと", () => {
+  test("入れた数字を押して巡らせても、どの姿でもルールに反さないこと", () => {
     const kinds: TakuzuHowToPlayViolation[][] = [];
     let current: TakuzuExampleBoard = example;
     for (const placedCell of placedCells) {
@@ -382,7 +382,7 @@ describe("replacementCountFigures", () => {
     );
   }
 
-  /** 空きの盤面から、最初のコマの置いたタイルを、本番と同じく押して置く。 */
+  /** 空きの盤面から、最初のコマの入れた数字を、本番と同じく押して入れる。 */
   function startFromFirstFrame(
     frame: TakuzuHowToPlayFigureBoard,
   ): TakuzuSession {

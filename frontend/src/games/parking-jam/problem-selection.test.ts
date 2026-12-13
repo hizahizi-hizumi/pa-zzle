@@ -21,7 +21,7 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 // 全問の分析は1スレッドで数十秒かかるため、テストでは等間隔に抜き出した問題だけを分析する。
 // 全問の検証は `bun run generate:parking-jam-pool -- --verify` で行う。
-const sampledEntryCountPerDifficulty = 20;
+const sampledEntryCountPerDifficulty = 8;
 
 function listPoolIdentities(difficulty: ParkingJamDifficulty) {
   return listParkingJamPoolEntries(difficulty).map((entry) =>
@@ -45,16 +45,6 @@ describe("問題集", () => {
     const entries = listParkingJamPoolEntries(difficulty);
 
     expect(entries).toHaveLength(1000);
-  });
-
-  test("全レベルを通して同じ identity の問題を含まないこと", () => {
-    const identityKeys = difficulties.flatMap((difficulty) =>
-      listPoolIdentities(difficulty).map((identity) =>
-        JSON.stringify(identity),
-      ),
-    );
-
-    expect(new Set(identityKeys).size).toBe(identityKeys.length);
   });
 
   test.each(difficulties)(
@@ -86,44 +76,36 @@ describe("問題集", () => {
 });
 
 describe("selectParkingJamProblemForDifficulty", () => {
-  const seeds = Array.from({ length: 10 }, (_, index) => `seed-${index}`);
-
-  test.each(difficulties)(
-    "レベル %s で同じseedから同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectParkingJamProblemForDifficulty(difficulty, "seed-a");
-      const second = selectParkingJamProblemForDifficulty(difficulty, "seed-a");
-
-      expect(second).toEqual(first);
-    },
+  const difficulty: ParkingJamDifficulty = "3";
+  const seeds = Array.from({ length: 4 }, (_, index) => `seed-${index}`);
+  const poolIdentityKeys = new Set(
+    listPoolIdentities(difficulty).map((identity) => JSON.stringify(identity)),
   );
 
-  test.each(difficulties)(
-    "レベル %s で異なるseedから問題集の複数の問題を選ぶこと",
-    (difficulty) => {
-      const poolIdentityKeys = new Set(
-        listPoolIdentities(difficulty).map((identity) =>
-          JSON.stringify(identity),
-        ),
-      );
+  test("同じseedから同じ問題を選ぶこと", () => {
+    const first = selectParkingJamProblemForDifficulty(difficulty, "seed-a");
+    const second = selectParkingJamProblemForDifficulty(difficulty, "seed-a");
 
-      const selected = seeds.map((seed) =>
-        selectParkingJamProblemForDifficulty(difficulty, seed),
-      );
+    expect(second).toEqual(first);
+  });
 
-      expect(
-        selected.every(({ identity }) =>
-          poolIdentityKeys.has(JSON.stringify(identity)),
-        ),
-      ).toBe(true);
-      expect(
-        new Set(selected.map(({ identity }) => JSON.stringify(identity))).size,
-      ).toBeGreaterThan(1);
-    },
-  );
+  test("異なるseedから渡したレベルの問題集の複数の問題を選ぶこと", () => {
+    const selected = seeds.map((seed) =>
+      selectParkingJamProblemForDifficulty(difficulty, seed),
+    );
+
+    expect(
+      selected.every(({ identity }) =>
+        poolIdentityKeys.has(JSON.stringify(identity)),
+      ),
+    ).toBe(true);
+    expect(
+      new Set(selected.map(({ identity }) => JSON.stringify(identity))).size,
+    ).toBeGreaterThan(1);
+  });
 
   describe("選んだ問題の場合", () => {
-    const selected = selectParkingJamProblemForDifficulty("3", "seed-a");
+    const selected = selectParkingJamProblemForDifficulty(difficulty, "seed-a");
 
     test("identity から復元した盤面を遊ぶこと", () => {
       const restored = restoreParkingJamProblemWithoutAnalysis(

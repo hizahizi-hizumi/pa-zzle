@@ -15,10 +15,8 @@ import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state"
 import { findArrowKeyDirection } from "@/games/ice-floor-maze/ui/arrow-key-direction";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
 import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/IceFloorMazeGround";
-import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
 import { IceFloorMazeTrappedNotice } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
-import { IceFloorMazeTutorial } from "@/games/ice-floor-maze/ui/IceFloorMazeTutorial";
 import { IceFloorMazeResultScreen } from "@/games/ice-floor-maze/ui/result/IceFloorMazeResultScreen";
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type {
@@ -74,7 +72,6 @@ export function IceFloorMazePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: IceFloorMazePlayProps) {
@@ -139,19 +136,8 @@ export function IceFloorMazePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <IceFloorMazeHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <IceFloorMazeTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <IceFloorMazeResultScreen
           difficulty={difficulty}

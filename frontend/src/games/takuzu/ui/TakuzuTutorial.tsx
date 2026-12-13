@@ -56,6 +56,8 @@ type TakuzuTutorialProps = {
   open: boolean;
   /** ゲームのホームから開いたときだけ渡す。渡さなければプレイ中に開いたとみなす。 */
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: TakuzuTutorialProgress;
   onClose: () => void;
 };
 
@@ -65,7 +67,7 @@ type TakuzuTutorialProgress = TutorialProgress<
 >;
 
 /**
- * 空き→四角→丸と切り替える途中の四角が一瞬だけ違反になっても一言が替わらないよう、違反が続いたときだけ応える。
+ * 空き→0→1と切り替える途中の0が一瞬だけ違反になっても一言が替わらないよう、違反が続いたときだけ応える。
  * 盤面の違反の印の遅れ（240ms）より長く取り、ゆっくり続けて押す間隔（300〜400ms）でも出ず、手を止めればすぐ分かる長さにする。
  */
 const VIOLATION_REACTION_DELAY_MS = 500;
@@ -154,10 +156,11 @@ function listViolatingCellIndices(
 export function TakuzuTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: TakuzuTutorialProps) {
-  const [progress, setProgress] = useState<TakuzuTutorialProgress>(() =>
-    startTutorial(takuzuTutorial),
+  const [progress, setProgress] = useState<TakuzuTutorialProgress>(
+    () => initialProgress ?? startTutorial(takuzuTutorial),
   );
   const [idleProgress, setIdleProgress] =
     useState<TakuzuTutorialProgress | null>(null);
@@ -436,7 +439,7 @@ export function TakuzuTutorial({
     return cellIndices.length === 0 ? null : cellIndices;
   }
 
-  /** 始めの盤面の場面では、解き終えた盤面から置いたタイルを消し、消し終えたら始めの盤面に替える。 */
+  /** 始めの盤面の場面では、解き終えた盤面から入れた数字を消し、消し終えたら始めの盤面に替える。 */
   function renderBoard({
     scene,
     playing,
@@ -500,7 +503,7 @@ export function TakuzuTutorial({
     violationSettled: shownProgress === progress && violationSettled,
   });
   const shownStep = shownSituation.step;
-  // 考えずに1回押した四角がルールに当たったまま手が止まったら、そのルールの違反として言う。
+  // 考えずに1回押して入れた0がルールに当たったまま手が止まったら、そのルールの違反として言う。
   const midwayViolationMessage =
     guiding && towardStepSettled
       ? describeTakuzuTutorialMidwayViolation(situation, boardState)

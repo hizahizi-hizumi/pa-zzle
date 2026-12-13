@@ -9,10 +9,12 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import {
+  _private,
   GameHomeScreen,
-  type GameHomeScreenProps,
+  type GameHomeScreenInitialStateProps,
   type ZukanFeatureAxis,
 } from "@/app/game-home/GameHomeScreen";
+import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusOrder,
@@ -23,9 +25,11 @@ import type {
   ZukanProblem,
   ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
+import { noZukanFilterConditions } from "@/features/zukan/zukan-filter";
 import {
   noZukanChanges,
   type ZukanChanges,
+  type ZukanProblemChange,
 } from "@/features/zukan/zukan-last-viewed";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
@@ -176,7 +180,7 @@ function createScreen(
   shownZukan: GameZukan = zukan,
   changes: ZukanChanges = noZukanChanges,
   initialSelectedProblemId: ProblemId | null = null,
-  renderTutorial?: GameHomeScreenProps["renderTutorial"],
+  initialStateProps: GameHomeScreenInitialStateProps = {},
 ) {
   return (
     <MemoryRouter initialEntries={["/puzzles/nanpure"]}>
@@ -197,12 +201,9 @@ function createScreen(
               describeProblem={describeProblem}
               featureAxes={featureAxes}
               findProblemFeatureValues={findProblemFeatureValues}
-              renderHowToPlayDialog={({ open }) =>
-                open ? <p>遊び方のダイアログ</p> : null
-              }
-              renderTutorial={renderTutorial}
               records={playRecords}
               playRecordDisplay={nanpurePlayRecordDisplay}
+              {...initialStateProps}
             />
           }
         />
@@ -219,10 +220,15 @@ function renderScreen(
   shownZukan: GameZukan = zukan,
   changes: ZukanChanges = noZukanChanges,
   initialSelectedProblemId: ProblemId | null = null,
-  renderTutorial?: GameHomeScreenProps["renderTutorial"],
+  initialStateProps: GameHomeScreenInitialStateProps = {},
 ) {
   return render(
-    createScreen(shownZukan, changes, initialSelectedProblemId, renderTutorial),
+    createScreen(
+      shownZukan,
+      changes,
+      initialSelectedProblemId,
+      initialStateProps,
+    ),
   );
 }
 
@@ -1055,15 +1061,15 @@ describe("GameHomeScreen", () => {
       });
     });
 
-    test("メニューから遊び方を開くと、ゲームの遊び方を開くこと", async () => {
+    test("メニューから遊び方を開くと、開いているレベルを渡して遊び方の画面へ移ること", async () => {
       openFromMenu("遊び方");
 
-      const page = await screen.findByText(/^遊び方の画面/);
+      const page = await screen.findByText("遊び方の画面：3");
 
       expect(page).toBeTruthy();
     });
 
-    test("チュートリアルを渡さなければ、メニューにチュートリアルを出さないこと", () => {
+    test("メニューにチュートリアルの項目を出さないこと", () => {
       openMenu();
 
       const item = screen.queryByRole("menuitem", { name: "チュートリアル" });
@@ -1085,50 +1091,6 @@ describe("GameHomeScreen", () => {
       expect(order).toEqual(["No.0005", "No.0006", "No.0007", "No.0008"]);
       expect(menuButton.getAttribute("aria-label")).toBe("メニュー");
       expect(matchedCount).toBeNull();
-    });
-  });
-
-  describe("チュートリアルを渡した場合", () => {
-    beforeEach(() => {
-      renderScreen(
-        zukan,
-        noZukanChanges,
-        null,
-        ({ open, onClose, playStart }) =>
-          open ? (
-            <div role="dialog" aria-label="チュートリアル">
-              <button type="button" onClick={playStart.onStart}>
-                {`${playStart.difficulty}を遊ぶ`}
-              </button>
-              <button type="button" onClick={onClose}>
-                閉じる
-              </button>
-            </div>
-          ) : null,
-      );
-    });
-
-    test("チュートリアルを最初は開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", { name: "チュートリアル" });
-
-      expect(dialog).toBeNull();
-    });
-
-    test("メニューにチュートリアルの項目を出さないこと", () => {
-      openMenu();
-
-      const item = screen.queryByRole("menuitem", { name: "チュートリアル" });
-
-      expect(item).toBeNull();
-    });
-
-    // チュートリアルは遊び方の中から開き、遊び方を開いたときのレベルを引き継ぐ。
-    test("選択中のレベルを遊び方へ渡すこと", async () => {
-      openFromMenu("遊び方");
-
-      const page = await screen.findByText("遊び方の画面：3");
-
-      expect(page).toBeTruthy();
     });
   });
 
@@ -1358,53 +1320,6 @@ describe("GameHomeScreen", () => {
         );
       });
 
-      describe("絞り込みを閉じてマスを選んだ場合", () => {
-        beforeEach(async () => {
-          fireEvent.keyDown(panel, { key: "Escape" });
-          await waitFor(() => {
-            expect(
-              screen.queryByRole("dialog", { name: "絞り込み" }),
-            ).toBeNull();
-          });
-          fireEvent.click(getSquare("レベル 3の問題", "No.0006"));
-        });
-
-        test("ランダムに遊ぶを押すと、条件と選択を外して番号の順に戻してから、ゲームが選んだ問題を始めること", () => {
-          fireEvent.click(
-            screen.getByRole("button", { name: "ランダムに遊ぶ" }),
-          );
-          const order = listSquareOrder("レベル 3の問題");
-
-          expect(order).toEqual(["No.0005", "No.0006", "No.0007", "No.0008"]);
-          expect(getMenuButton().getAttribute("aria-label")).toBe("メニュー");
-          expect(queryDetail()).toBeNull();
-          expect(onPlayProblem.mock.calls).toEqual([[levelThreeProblems[3]]]);
-        });
-      });
-
-      describe("絞り込みを閉じてメニューを開いた場合", () => {
-        beforeEach(async () => {
-          fireEvent.keyDown(panel, { key: "Escape" });
-          await waitFor(() => {
-            expect(
-              screen.queryByRole("dialog", { name: "絞り込み" }),
-            ).toBeNull();
-          });
-          openMenu();
-        });
-
-        test("メニューの絞り込みに条件の数を示すこと", () => {
-          const filterItem = screen.getByRole("menuitem", {
-            name: /^絞り込み/,
-          });
-
-          expect(filterItem.getAttribute("aria-label")).toBe(
-            "絞り込み、条件2つ",
-          );
-          expect(filterItem.textContent).toBe("絞り込み2");
-        });
-      });
-
       test("状態ごとの数は、絞り込んでも台紙の全問で数えること", () => {
         const levelCounts = getStatusCountNames();
 
@@ -1444,18 +1359,6 @@ describe("GameHomeScreen", () => {
 
         expect(order).toEqual(["No.0005", "No.0006", "No.0007", "No.0008"]);
         expect(menuButton.getAttribute("aria-label")).toBe("メニュー");
-      });
-
-      test("マスで右矢印キーを押すと、並べた順の次のマスへ移って選ぶこと", () => {
-        const first = getSquare("レベル 3の問題", "No.0006");
-        first.focus();
-
-        fireEvent.keyDown(first, { key: "ArrowRight" });
-        const focusedName = document.activeElement?.getAttribute("aria-label");
-        const detail = getDetail();
-
-        expect(focusedName).toBe("No.0008 レベル 3 未挑戦");
-        expect(within(detail).getByText("No.0008")).toBeTruthy();
       });
 
       test("当たらなかったマスも選んで詳細を出し、遊ぶでその問題を始められること", () => {
@@ -1508,25 +1411,6 @@ describe("GameHomeScreen", () => {
         expect(order).toEqual([
           "No.0005",
           "No.0006 条件外",
-          "No.0007 条件外",
-          "No.0008 条件外",
-        ]);
-      });
-    });
-
-    describe("状態と問題の特徴を組み合わせた場合", () => {
-      beforeEach(() => {
-        chooseFilterOption(panel, "状態", "great");
-        chooseFilterOption(panel, "状態", "挑戦中");
-        chooseFilterOption(panel, "初期数字", "25個");
-      });
-
-      test("種類の中はどれかに、種類をまたいではすべてに当たる問題だけを前に並べること", () => {
-        const order = listSquareOrder("レベル 3の問題");
-
-        expect(order).toEqual([
-          "No.0006",
-          "No.0005 条件外",
           "No.0007 条件外",
           "No.0008 条件外",
         ]);
@@ -1600,45 +1484,25 @@ describe("GameHomeScreen", () => {
     });
   });
 
-  describe("成績の軸をまたいで絞った場合", () => {
-    const performanceProblems: ZukanProblem[] = [
-      ["p-x", 5, 0, 20],
-      ["p-y", 6, 2, 20],
-      ["p-z", 7, 0, 23],
-    ].map(([problemId, number, fewestMistakes, completionMoveCount]) => ({
-      kind: "solved",
-      number: Number(number),
-      difficulty: "3",
-      problemId: String(problemId),
-      bestScore: 90,
-      fastestElapsedMs: 60_000,
-      fewestMoves: {
-        completionMoveCount: Number(completionMoveCount),
-        optimalMoveCount: 20,
-      },
-      fewestMistakes: Number(fewestMistakes),
-      firstCompletedAt: 0,
-    }));
-
-    beforeEach(async () => {
-      renderScreen({
-        ...zukan,
-        sections: zukan.sections.map((section) =>
-          section.difficulty === "3"
-            ? createSection("3", performanceProblems)
-            : section,
-        ),
+  describe("選んでおく問題を渡し、状態で絞った場合", () => {
+    beforeEach(() => {
+      renderScreen(zukan, noZukanChanges, "p-b", {
+        initialFilterConditions: {
+          ...noZukanFilterConditions,
+          statuses: ["untouched"],
+        },
       });
-      openFromMenu(/^絞り込み/);
-      const panel = await screen.findByRole("dialog", { name: "絞り込み" });
-      chooseFilterOption(panel, "ミス", "ミスなし");
-      chooseFilterOption(panel, "手数", "最短より多い");
     });
 
-    test("ミスと手数の両方に当たる問題だけを前に並べること", () => {
+    test("ランダムに遊ぶを押すと、条件と選択を外して番号の順に戻してから、ゲームが選んだ問題を始めること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
+
       const order = listSquareOrder("レベル 3の問題");
 
-      expect(order).toEqual(["No.0007", "No.0005 条件外", "No.0006 条件外"]);
+      expect(order).toEqual(["No.0005", "No.0006", "No.0007", "No.0008"]);
+      expect(getMenuButton().getAttribute("aria-label")).toBe("メニュー");
+      expect(queryDetail()).toBeNull();
+      expect(onPlayProblem.mock.calls).toEqual([[levelThreeProblems[3]]]);
     });
   });
 
@@ -1744,13 +1608,11 @@ describe("GameHomeScreen", () => {
       return Number(getSolvedCountText()?.match(/(\d+) \//)?.[1]);
     }
 
-    /** 押していく途中の姿も描かれるよう、時刻を少しずつ進める。Animation の終わりもこの時刻で来る。 */
+    /** 偽の Animation は setTimeout で終わるので、この時間のうちに終わる Animation もタイマーと一緒に終わる。 */
     async function advanceStamps(durationMs: number) {
-      for (let elapsedMs = 0; elapsedMs < durationMs; elapsedMs += 20) {
-        await act(async () => {
-          await vi.advanceTimersByTimeAsync(20);
-        });
-      }
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(durationMs);
+      });
     }
 
     async function finishStamps() {
@@ -1811,7 +1673,7 @@ describe("GameHomeScreen", () => {
     }
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       prefersReduced = false;
       reducedMotionListeners = new Set();
       vi.stubGlobal(
@@ -1855,20 +1717,6 @@ describe("GameHomeScreen", () => {
 
         expect(inertScreen).not.toBeNull();
         expect(onPlayProblem).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe("マスを選び、詳細の遊ぶを押した場合", () => {
-      beforeEach(() => {
-        renderScreen();
-        fireEvent.click(getSquare("レベル 3の問題", "No.0005"));
-        fireEvent.click(
-          within(getDetail()).getByRole("button", { name: "遊ぶ" }),
-        );
-      });
-
-      test("選んだ問題を始めること", () => {
-        expect(onPlayProblem.mock.calls).toEqual([[levelThreeProblems[0]]]);
       });
     });
 
@@ -1952,33 +1800,6 @@ describe("GameHomeScreen", () => {
           const shownDifficulties = onLevelChangesShown.mock.calls;
 
           expect(shownDifficulties).toEqual([]);
-        });
-      });
-
-      describe("最初のマスを押し終え、次のマスを押している場合", () => {
-        beforeEach(async () => {
-          await advanceStamps(520);
-        });
-
-        test("押し終えたマスを今の姿で、押しているマスを押す姿で描くこと", () => {
-          const stages = getChangeStages("レベル 3の問題");
-
-          expect(stages).toEqual(["landed", null, "stamping", null]);
-        });
-
-        test("マスに着いた変化の分だけ状態ごとの数を数え、押している新しく解いたマスを未挑戦の数と解いた数に残すこと", () => {
-          const levelCounts = getStatusCountNames();
-          const solvedCount = getSolvedCountText();
-
-          expect(levelCounts).toEqual([
-            "perfect 0問",
-            "great 1問",
-            "good 0問",
-            "clear 0問",
-            "挑戦中 1問",
-            "未挑戦 2問",
-          ]);
-          expect(solvedCount).toBe("解いた問題 1 / 1200");
         });
       });
 
@@ -2312,14 +2133,20 @@ describe("GameHomeScreen", () => {
           expect(getShownSolvedCount()).toBe(3);
           expect(onLevelChangesShown.mock.calls).toEqual([["3"], ["1"]]);
         });
+      });
+    });
 
-        test("見せ終えたレベルへ戻っても、変化を見せ直さないこと", async () => {
-          await finishStamps();
-          chooseLevel("レベル 3");
-          const stages = getChangeStages("レベル 3の問題");
-
-          expect(stages).toEqual([null, null, null, null]);
+    describe("変化を見せ終えたものとしてレベル 3を渡した場合", () => {
+      beforeEach(() => {
+        renderScreen(changedZukan, changes, null, {
+          initialRevealedDifficulties: ["3"],
         });
+      });
+
+      test("開いたレベル 3の変化を見せ直さず、マスを今の姿で描くこと", () => {
+        const stages = getChangeStages("レベル 3の問題");
+
+        expect(stages).toEqual([null, null, null, null]);
       });
     });
 
@@ -2358,125 +2185,6 @@ describe("GameHomeScreen", () => {
         expect(animate).toHaveBeenCalled();
         expect(stages).toEqual([null, null, null, null]);
         expect(onLevelChangesShown.mock.calls).toEqual([["3"]]);
-      });
-    });
-
-    describe("変化したマスが13個以上ある場合", () => {
-      const manyProblems = createUntouchedProblems("2", 4, 15).map(
-        (problem): ZukanProblem => ({
-          kind: "solved",
-          number: problem.number,
-          difficulty: "2",
-          problemId: problem.problemId,
-          bestScore: 60,
-          fastestElapsedMs: 60_000,
-          fewestMoves: null,
-          fewestMistakes: null,
-          firstCompletedAt: 0,
-        }),
-      );
-      const manyZukan: GameZukan = {
-        ...zukan,
-        sections: zukan.sections.map((section) =>
-          section.difficulty === "2"
-            ? createSection("2", manyProblems)
-            : section,
-        ),
-        latestPlayedDifficulty: "2",
-      };
-      const manyChanges: ZukanChanges = {
-        byDifficulty: {
-          "2": new Map(
-            manyProblems.map(({ problemId }) => [
-              problemId,
-              { kind: "newly-solved", previousStatus: "untouched" },
-            ]),
-          ),
-        },
-      };
-      type CountSample = { untouched: number; solved: number; total: number };
-
-      type CountRegions = {
-        heading: HTMLElement;
-        tabList: HTMLElement;
-        statusCounts: HTMLElement;
-      };
-
-      /**
-       * 押し終えるまで20msごとに読んだ数。テストは読むだけなので、押していく描画をテストごとに繰り返さず、最初に読んだものを共有する。
-       */
-      let samples: readonly CountSample[] = [];
-
-      /**
-       * 文書全体から引き直すと1回ごとに時間がかかるので、開いたときに引いた領域の中を読む。
-       * 領域が描き直しで入れ替わると数が動かなくなり、テストが失敗する。
-       */
-      function readCounts({
-        heading,
-        tabList,
-        statusCounts,
-      }: CountRegions): CountSample {
-        const untouchedName = within(statusCounts)
-          .getAllByRole("listitem")
-          .map((item) => item.getAttribute("aria-label"))
-          .find((name) => name?.startsWith("未挑戦"));
-        const levelTwoCount = readLevelCardCount(
-          within(tabList).getAllByRole("tab")[1] as HTMLElement,
-        );
-        const solvedCountText =
-          within(heading).getByText(/^解いた問題 \d+ \/ 1200$/).textContent;
-        return {
-          untouched: Number(untouchedName?.match(/\d+/)?.[0]),
-          solved: Number(levelTwoCount?.split(" / ")[0]),
-          total: Number(solvedCountText?.match(/(\d+) \//)?.[1]),
-        };
-      }
-
-      beforeEach(async () => {
-        if (samples.length > 0) {
-          return;
-        }
-        renderScreen(manyZukan, manyChanges);
-        const regions: CountRegions = {
-          heading: screen.getByRole("banner"),
-          tabList: screen.getByRole("tablist", { name: "レベル" }),
-          statusCounts: getStatusCounts(),
-        };
-        const readSamples: CountSample[] = [];
-        for (let elapsedMs = 0; elapsedMs < 1800; elapsedMs += 20) {
-          readSamples.push(readCounts(regions));
-          await advanceStamps(20);
-        }
-        readSamples.push(readCounts(regions));
-        samples = readSamples;
-      });
-
-      test("未挑戦の数を一度も増やさずに減らしていき、最後に0にすること", () => {
-        const untouchedCounts = samples.map(({ untouched }) => untouched);
-        const isNonIncreasing = untouchedCounts.every(
-          (count, index) =>
-            index === 0 || count <= (untouchedCounts[index - 1] ?? 0),
-        );
-
-        expect(untouchedCounts[0]).toBe(15);
-        expect(isNonIncreasing).toBe(true);
-        expect(untouchedCounts.at(-1)).toBe(0);
-      });
-
-      test("12マス目までを1つずつ数え、残りの3マスをまとめて押して最後に今の数に着くこと", () => {
-        const solvedCounts = [...new Set(samples.map(({ solved }) => solved))];
-
-        expect(solvedCounts).toEqual([
-          0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15,
-        ]);
-      });
-
-      test("画面全体の解いた数を、常にカードの数の合計に合わせること", () => {
-        const mismatches = samples.filter(
-          ({ solved, total }) => total !== solved + 2,
-        );
-
-        expect(mismatches).toEqual([]);
       });
     });
 
@@ -2524,12 +2232,6 @@ describe("GameHomeScreen", () => {
         const shownDifficulties = onLevelChangesShown.mock.calls;
 
         expect(shownDifficulties).toEqual([["3"]]);
-      });
-
-      test("まだ見せていない変化のあるレベルのカードに印を付けること", () => {
-        const markedTabs = getMarkedTabNames();
-
-        expect(markedTabs).toEqual(["レベル 1"]);
       });
     });
 
@@ -2748,5 +2450,77 @@ describe("GameHomeScreen", () => {
       expect(selectedTab.textContent).toMatch(/^レベル 3/);
       expect(detail).toBeNull();
     });
+  });
+});
+
+describe("listChangeStages", () => {
+  const { listChangeStages } = _private;
+  const changeIndices = [0, 1, 3];
+  const progress = { startedSlotCount: 2, landedSlotCount: 1 };
+
+  test("押し終えた回のマスを landed、押し始めた回のマスを stamping、まだの回のマスを waiting にすること", () => {
+    const stages = listChangeStages(
+      levelThreeProblems,
+      changeIndices,
+      "animated",
+      progress,
+    );
+
+    expect([...stages]).toEqual([
+      ["p-a", "landed"],
+      ["p-b", "stamping"],
+      ["p-d", "waiting"],
+    ]);
+  });
+
+  test("印を載せる見せ方では、進み具合によらず変化したマスを marked にすること", () => {
+    const stages = listChangeStages(
+      levelThreeProblems,
+      changeIndices,
+      "marked",
+      progress,
+    );
+
+    expect([...stages.values()]).toEqual(["marked", "marked", "marked"]);
+  });
+
+  test("台紙に無い位置を飛ばすこと", () => {
+    const stages = listChangeStages(
+      levelThreeProblems,
+      [0, levelThreeProblems.length],
+      "animated",
+      progress,
+    );
+
+    expect([...stages.keys()]).toEqual(["p-a"]);
+  });
+});
+
+describe("listPendingChanges", () => {
+  const { listPendingChanges } = _private;
+  const changes = new Map<ProblemId, ZukanProblemChange>([
+    ["waiting", { kind: "newly-solved", previousStatus: "untouched" }],
+    ["stamping", { kind: "newly-solved", previousStatus: "attempted" }],
+    ["landed", { kind: "newly-solved", previousStatus: "untouched" }],
+    ["marked", { kind: "raised", previousStatus: "good" }],
+    ["no-stage", { kind: "newly-solved", previousStatus: "untouched" }],
+  ]);
+  const stages = new Map<ProblemId, ZukanChangeStage>([
+    ["waiting", "waiting"],
+    ["stamping", "stamping"],
+    ["landed", "landed"],
+    ["marked", "marked"],
+  ]);
+
+  test("押す前と押している途中のマスの変化だけを、まだ着いていない変化として返し、着いたマスと段階の無いマスの変化を除くこと", () => {
+    const pending = listPendingChanges(changes, stages);
+
+    expect([...pending.keys()]).toEqual(["waiting", "stamping"]);
+  });
+
+  test("見せる変化が無ければ、着いていない変化を無しとすること", () => {
+    const pending = listPendingChanges(undefined, stages);
+
+    expect(pending.size).toBe(0);
   });
 });

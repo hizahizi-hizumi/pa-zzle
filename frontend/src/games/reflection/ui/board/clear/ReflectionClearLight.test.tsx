@@ -20,7 +20,7 @@ describe("ReflectionClearLight", () => {
     const animate = vi.fn();
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       animate.mockClear();
       vi.stubGlobal(
         "matchMedia",

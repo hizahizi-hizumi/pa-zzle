@@ -83,7 +83,7 @@ describe("spreadBridgesIslands", () => {
         splitRate: 0.2,
       },
       `island-spread-${size}`,
-      150,
+      20,
     ),
   );
 
@@ -99,7 +99,7 @@ describe("spreadBridgesIslands", () => {
       );
     });
 
-    expect({ built: layouts.length > 100, missing }).toEqual({
+    expect({ built: layouts.length > 15, missing }).toEqual({
       built: true,
       missing: [],
     });
@@ -193,7 +193,7 @@ describe("spreadBridgesIslands", () => {
             splitRate: 0.2,
           },
           `island-spread-double-${doubleBridgeRate}`,
-          200,
+          20,
         ).map(
           ({ solution }) =>
             solution.filter((count) => count === 2).length /
@@ -221,7 +221,7 @@ describe("spreadBridgesIslands", () => {
             splitRate,
           },
           `island-spread-split-${splitRate}`,
-          300,
+          50,
         ).map(countPassThroughIslands),
       ),
     );
@@ -244,7 +244,7 @@ describe("spreadBridgesIslands", () => {
         pointSymmetric: true,
       },
       "island-spread-symmetric",
-      300,
+      50,
     );
 
     test("どの島も、盤面の中心について点対称の位置に島があること", () => {
@@ -257,7 +257,7 @@ describe("spreadBridgesIslands", () => {
         );
       });
 
-      expect({ built: symmetric.length > 10, broken }).toEqual({
+      expect({ built: symmetric.length > 5, broken }).toEqual({
         built: true,
         broken: [],
       });

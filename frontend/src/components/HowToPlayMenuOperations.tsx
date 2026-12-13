@@ -31,7 +31,7 @@ const menuItemColumnsClassName =
 /**
  * プレイ中の「…」メニューから使う操作の一覧。本番の「…」ボタンと、その下に開くメニューの面1枚を、
  * 押しても何も起きない静止の図で描き、面の中に項目ごとの名前と説明を並べる。
- * 「…」ボタンの右には、本番のボタンの名前で、そこから選ぶことを一文で言う。
+ * 「…」ボタンの右には、ボタンの置き場所と本番のボタンの名前で、面に並ぶ項目をそこから選ぶことを一文で言う。
  * 項目の名前は本番と同じアイコンと色（取り消しの色を含む）で示し、遊び方の文字の段に合わせて太字の本文にする。
  * 説明は普通の太さの本文にする。「…」ボタン・項目のアイコン・名前と説明の書き出しは、待ったの行と同じ2列にそろえる。
  */
@@ -39,7 +39,9 @@ export function HowToPlayMenuOperations({
   operations,
 }: HowToPlayMenuOperationsProps) {
   return (
-    <li className="flex flex-col gap-2">
+    // 「…」の行と面の中の最初の項目の名前の間を、面の内側の余白（`p-1`）と項目の上の余白（`py-2`）を含めて、欄の行どうしの間
+    // （`space-y-4`）と同じにする。
+    <li className="flex flex-col gap-1">
       <div className={cn("items-center", howToPlayOperationColumnsClassName)}>
         {/* ボタンの上下の余白を行に数えず、文の1行の高さを行の高さにして、前の行と面の中の項目との間を項目どうしの間とそろえる。 */}
         <span aria-hidden="true" inert className="-my-2 flex">
@@ -48,9 +50,10 @@ export function HowToPlayMenuOperations({
           </Button>
         </span>
         <p className="text-body">
-          <HowToPlayPhrases text="「…」を/押して/選びます。" />
+          <HowToPlayPhrases text="画面の右上の「…」を/押すと/ここに並ぶ項目を/選べます。" />
         </p>
       </div>
+      {/* 面は列の幅いっぱいにし、右端をほかの面とそろえる。 */}
       <DropdownMenuStaticSurface>
         {operations.map(({ item, text, note }) => (
           <div

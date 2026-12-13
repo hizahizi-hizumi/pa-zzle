@@ -32,6 +32,7 @@ import {
   startPlaySession,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -217,7 +218,7 @@ export function useMinesweeperPlay(
   );
   const { session, problemIdentity, problemFacts } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const revealCell = useCallback((cellIndex: number) => {
     const revealedAt = Date.now();
@@ -323,3 +324,5 @@ export function useMinesweeperPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

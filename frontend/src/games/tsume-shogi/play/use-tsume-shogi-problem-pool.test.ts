@@ -1,36 +1,75 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
 
 import { useTsumeShogiProblemPool } from "@/games/tsume-shogi/play/use-tsume-shogi-problem-pool";
-import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
+import {
+  isTsumeShogiProblemPoolLoaded,
+  loadTsumeShogiProblemPool,
+} from "@/games/tsume-shogi/problem/problem-pool";
+
+// 読み込みの失敗と読み込み直しは problem-pool のテストが確かめるので、ここでは読み込みの結果をフックの状態へつなぐことを見る。
+vi.mock("@/games/tsume-shogi/problem/problem-pool", () => ({
+  isTsumeShogiProblemPoolLoaded: vi.fn(),
+  loadTsumeShogiProblemPool: vi.fn(),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.mocked(isTsumeShogiProblemPoolLoaded).mockReset();
+  vi.mocked(loadTsumeShogiProblemPool).mockReset();
+});
 
 describe("useTsumeShogiProblemPool", () => {
-  let fetchProblemPool: ReturnType<typeof vi.fn>;
+  let result: { current: ReturnType<typeof useTsumeShogiProblemPool> };
 
-  beforeEach(() => {
-    fetchProblemPool = vi
-      .fn()
-      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-      .mockImplementation(
-        async () => new Response(JSON.stringify(problemPoolJson)),
+  describe("読み込んでいない問題集を読み込める場合", () => {
+    beforeEach(() => {
+      vi.mocked(isTsumeShogiProblemPoolLoaded).mockReturnValue(false);
+      vi.mocked(loadTsumeShogiProblemPool).mockResolvedValue();
+      ({ result } = renderHook(() => useTsumeShogiProblemPool()));
+    });
+
+    test("読み込み終えるまで読み込み中を返すこと", () => {
+      const status = result.current;
+
+      expect(status).toBe("loading");
+    });
+
+    test("読み込み終えると読み込み済みを返すこと", async () => {
+      await waitFor(() => expect(result.current).not.toBe("loading"));
+      const status = result.current;
+
+      expect(status).toBe("loaded");
+    });
+  });
+
+  describe("読み込んでいない問題集を読み込めない場合", () => {
+    beforeEach(() => {
+      vi.mocked(isTsumeShogiProblemPoolLoaded).mockReturnValue(false);
+      vi.mocked(loadTsumeShogiProblemPool).mockRejectedValue(
+        new TypeError("Failed to fetch"),
       );
-    vi.stubGlobal("fetch", fetchProblemPool);
+      ({ result } = renderHook(() => useTsumeShogiProblemPool()));
+    });
+
+    test("失敗を返すこと", async () => {
+      await waitFor(() => expect(result.current).not.toBe("loading"));
+      const status = result.current;
+
+      expect(status).toBe("failed");
+    });
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  describe("問題集を読み込み済みの場合", () => {
+    beforeEach(() => {
+      vi.mocked(isTsumeShogiProblemPoolLoaded).mockReturnValue(true);
+      ({ result } = renderHook(() => useTsumeShogiProblemPool()));
+    });
 
-  test("読み込めなければ失敗を返し、画面を開き直すと読み込み直して読み込み済みを返すこと", async () => {
-    const first = renderHook(() => useTsumeShogiProblemPool());
-    const initialStatus = first.result.current;
-    await waitFor(() => expect(first.result.current).toBe("failed"));
-    first.unmount();
-    const reopened = renderHook(() => useTsumeShogiProblemPool());
-    await waitFor(() => expect(reopened.result.current).toBe("loaded"));
-    const reopenedAgain = renderHook(() => useTsumeShogiProblemPool());
+    test("読み込まずに読み込み済みを返すこと", () => {
+      const status = result.current;
 
-    expect(initialStatus).toBe("loading");
-    expect(fetchProblemPool).toHaveBeenCalledTimes(2);
-    expect(reopenedAgain.result.current).toBe("loaded");
+      expect(status).toBe("loaded");
+      expect(loadTsumeShogiProblemPool).not.toHaveBeenCalled();
+    });
   });
 });

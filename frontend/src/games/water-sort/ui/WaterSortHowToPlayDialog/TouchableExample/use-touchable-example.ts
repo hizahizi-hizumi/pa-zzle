@@ -1,4 +1,10 @@
-import { type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
@@ -42,15 +48,7 @@ export function useTouchableExample(
 
   useWaterSortSoundEffects(operation, "playing");
 
-  const pouring = operation?.type === "poured";
-  // 注ぐ動きは画面の座標で描くので、盤面を送ると盤面から外れる。送ったら動きを止め、注いだ後の姿を見せる。
-  useEffect(() => {
-    const element = boardRef.current;
-    if (!pouring || element === null) {
-      return;
-    }
-    return onHowToPlayScroll(element, () => setOperation(null));
-  }, [pouring]);
+  useStopPouringOnScroll(operation, boardRef, () => setOperation(null));
 
   function tap(bottleIndex: number): void {
     const { board: next, selection } = tapWaterSortExampleBottle(
@@ -82,3 +80,25 @@ export function useTouchableExample(
     tap,
   };
 }
+
+/**
+ * 注いでいる間だけ、盤面を含む領域が送られたら `onStop` を呼ぶ。
+ * 注ぐ動きは画面の座標で描くので、盤面を送ると盤面から外れる。送ったら動きを止め、注いだ後の姿を見せるのに使う。
+ */
+function useStopPouringOnScroll(
+  operation: WaterSortOperation | null,
+  boardRef: RefObject<HTMLDivElement | null>,
+  onStop: () => void,
+): void {
+  const pouring = operation?.type === "poured";
+  const stop = useEffectEvent(onStop);
+  useEffect(() => {
+    const element = boardRef.current;
+    if (!pouring || element === null) {
+      return;
+    }
+    return onHowToPlayScroll(element, () => stop());
+  }, [pouring, boardRef]);
+}
+
+export const _private = { useStopPouringOnScroll };

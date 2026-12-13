@@ -1,12 +1,23 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import {
-  assessParkingJamDifficulty,
-  type ParkingJamDifficulty,
-} from "@/games/parking-jam/difficulty";
-import { useParkingJamPlay } from "@/games/parking-jam/play/use-parking-jam-play";
+  _private,
+  type ParkingJamOperation,
+  useParkingJamPlay,
+} from "@/games/parking-jam/play/use-parking-jam-play";
 import { restoreParkingJamProblem } from "@/games/parking-jam/problem/generator";
+import type { ParkingJamIdentifiedProblem } from "@/games/parking-jam/problem/problem";
 import { selectParkingJamProblemForDifficulty } from "@/games/parking-jam/problem-selection";
+import type { ParkingJamMove } from "@/games/parking-jam/puzzle/board";
+import {
+  attemptParkingJamSessionMove,
+  createParkingJamSession,
+  type ParkingJamSession,
+  undoParkingJamSession,
+} from "@/games/parking-jam/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
+import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
 afterEach(() => {
@@ -16,16 +27,22 @@ afterEach(() => {
 
 type HookResult = ReturnType<typeof useParkingJamPlay>;
 
-describe("useParkingJamPlay", () => {
-  const difficultyCases = [
-    ["1", "parking-jam-level-1-selection"],
-    ["2", "parking-jam-level-2-selection"],
-    ["3", "parking-jam-level-3-selection"],
-    ["4", "parking-jam-level-4-selection"],
-    ["5", "parking-jam-level-5-selection"],
-  ] as const;
+const { createPlayState, getSpeedReference } = _private;
 
-  describe.each(difficultyCases)("%s の場合", (difficulty, seed) => {
+const pooledDifficulty: ParkingJamDifficulty = "3";
+const pooled = selectParkingJamProblemForDifficulty(
+  pooledDifficulty,
+  "parking-jam-level-3-selection",
+);
+const { solvabilityAnalysis, difficultyAnalysis } = restoreParkingJamProblem(
+  pooled.identity,
+);
+
+describe("useParkingJamPlay", () => {
+  describe("難易度だけを渡した場合", () => {
+    const difficulty: ParkingJamDifficulty = "2";
+    const seed = "parking-jam-level-2-selection";
+    const expected = selectParkingJamProblemForDifficulty(difficulty, seed);
     let result: { current: HookResult };
 
     beforeEach(() => {
@@ -33,17 +50,11 @@ describe("useParkingJamPlay", () => {
       ({ result } = renderHook(() => useParkingJamPlay(difficulty)));
     });
 
-    test("対応するレベルの問題集の問題でプレイを開始すること", () => {
-      const generated = restoreParkingJamProblem(
-        result.current.problemIdentity,
-      );
+    test("seedを生成してそのレベルの問題集から選んだ問題でプレイを開始すること", () => {
+      const { problemIdentity, board } = result.current;
 
-      const assessment = assessParkingJamDifficulty(
-        generated.difficultyAnalysis,
-      );
-
-      expect(assessment).toMatchObject({ status: "classified", difficulty });
-      expect(result.current.board).toEqual(generated.problem.board);
+      expect(problemIdentity).toEqual(expected.identity);
+      expect(board).toEqual(expected.problem.board);
     });
   });
 
@@ -67,8 +78,9 @@ describe("useParkingJamPlay", () => {
 
     test("新しい問題は開始時のレベルの問題集から選ぶこと", () => {
       act(() => result.current.startNewProblem());
+      const { problemIdentity } = result.current;
 
-      expect(result.current.problemIdentity).toEqual(
+      expect(problemIdentity).toEqual(
         selectParkingJamProblemForDifficulty(
           "1",
           "parking-jam-level-1-selection",
@@ -77,90 +89,204 @@ describe("useParkingJamPlay", () => {
     });
   });
 
-  describe("問題を最後まで解く場合", () => {
-    const difficulty: ParkingJamDifficulty = "3";
-    let result: { current: HookResult };
-    let solution: ReturnType<
-      typeof restoreParkingJamProblem
-    >["solvabilityAnalysis"]["solution"];
+  describe("問題集から選んだ問題の場合", () => {
+    const problemId = createProblemId(pooled.identity);
+    const { solution } = solvabilityAnalysis;
+    const firstMove = solution[0]!;
+    const lastMove = solution.at(-1)!;
 
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue(
-        "parking-jam-level-3-selection",
+    function moveInOrder(
+      moves: readonly ParkingJamMove[],
+      startedAt: number,
+    ): ParkingJamSession {
+      return moves.reduce(
+        (session, move) =>
+          attemptParkingJamSessionMove(session, move, startedAt).session,
+        createParkingJamSession(pooled.problem, startedAt),
       );
-      ({ result } = renderHook(() => useParkingJamPlay(difficulty)));
-      solution = restoreParkingJamProblem(result.current.problemIdentity)
-        .solvabilityAnalysis.solution;
-    });
+    }
+    function renderRestoredPlay(
+      session: ParkingJamSession,
+      operation: ParkingJamOperation | null = null,
+    ): {
+      current: HookResult;
+    } {
+      savePlayState("parking-jam", problemId, {
+        ...createPlayState(pooled, session.startedAt),
+        session,
+        operation,
+      } satisfies ReturnType<typeof createPlayState>);
+      return renderHook(() =>
+        useParkingJamPlay(pooledDifficulty, pooled, undefined, problemId),
+      ).result;
+    }
 
-    test("車と方向を直接指定する操作だけでクリアできること", () => {
-      for (const move of solution) {
-        act(() => result.current.attemptMove(move.vehicleId, move.direction));
-      }
+    describe("初期盤面の場合", () => {
+      let result: { current: HookResult };
 
-      expect(result.current.status).toBe("cleared");
-      expect(result.current.progress).toBe("clearing");
-      expect(result.current.state.remainingVehicleIds).toEqual([]);
-      expect(result.current.successfulMoveCount).toBe(solution.length);
-      expect(result.current.failedMoveCount).toBe(0);
-    });
+      beforeEach(() => {
+        ({ result } = renderHook(() =>
+          useParkingJamPlay(pooledDifficulty, pooled),
+        ));
+      });
 
-    test("最後の出庫演出が完了してから結果へ進むこと", () => {
-      for (const move of solution) {
-        act(() => result.current.attemptMove(move.vehicleId, move.direction));
-      }
-      act(() => result.current.completeClearAnimation());
+      test("盤面を戻せないこと", () => {
+        const { canRestart } = result.current;
 
-      expect(result.current.progress).toBe("result");
-      expect(result.current.result?.score.total).toBeGreaterThanOrEqual(0);
-    });
+        expect(canRestart).toBe(false);
+      });
 
-    test("採点の基準時間を問題の初期に塞がれた車から求めること", () => {
-      const { features } = restoreParkingJamProblem(
-        result.current.problemIdentity,
-      ).difficultyAnalysis;
-      for (const move of solution) {
-        act(() => result.current.attemptMove(move.vehicleId, move.direction));
-      }
+      test("車を出庫すると盤面を戻せるようになること", () => {
+        act(() =>
+          result.current.attemptMove(firstMove.vehicleId, firstMove.direction),
+        );
+        const { canRestart } = result.current;
 
-      const speedReference = result.current.result?.speedReference;
-
-      expect(speedReference).toEqual({
-        vehicleCount: features.vehicleCount,
-        initialBlockedVehicleCount:
-          features.vehicleCount - features.initialLegalVehicleCount,
+        expect(canRestart).toBe(true);
       });
     });
 
-    test("クリア前のリセットで同じ問題を計数なしの新しいプレイとして始めること", () => {
-      const firstMove = solution[0];
-      if (!firstMove) throw new Error("Expected a solution move");
-      const { problemIdentity } = result.current;
-      act(() =>
-        result.current.attemptMove(firstMove.vehicleId, firstMove.direction),
-      );
-      act(() => result.current.undo());
+    describe("車を1台出庫した盤面の場合", () => {
+      const firstExited: ParkingJamOperation = {
+        id: 0,
+        type: "exited",
+        ...firstMove,
+      };
+      const secondMove = solution[1]!;
+      let result: { current: HookResult };
 
-      act(() => result.current.replay());
+      beforeEach(() => {
+        result = renderRestoredPlay(
+          moveInOrder([firstMove], Date.now()),
+          firstExited,
+        );
+      });
 
-      expect(result.current.problemIdentity).toEqual(problemIdentity);
-      expect(result.current.undoCount).toBe(0);
-      expect(result.current.moveAttemptCount).toBe(0);
+      test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+        act(() =>
+          result.current.attemptMove(
+            secondMove.vehicleId,
+            secondMove.direction,
+          ),
+        );
+        const { operation } = result.current;
+
+        expect(operation).toMatchObject({ type: "exited" });
+        expect(operation?.id).not.toBe(firstExited.id);
+      });
+
+      test("待ったで初期盤面へ戻ると盤面を戻せなくなること", () => {
+        act(() => result.current.undo());
+        const { canRestart } = result.current;
+
+        expect(canRestart).toBe(false);
+      });
     });
 
-    test("盤面が進んだときだけ盤面を戻せるようになること", () => {
-      const firstMove = solution[0];
-      if (!firstMove) throw new Error("Expected a solution move");
+    describe("出庫して待ったで戻した盤面の場合", () => {
+      let result: { current: HookResult };
 
-      expect(result.current.canRestart).toBe(false);
-      act(() =>
-        result.current.attemptMove(firstMove.vehicleId, firstMove.direction),
+      beforeEach(() => {
+        result = renderRestoredPlay(
+          undoParkingJamSession(moveInOrder([firstMove], Date.now())),
+        );
+      });
+
+      test("クリア前のリセットで同じ問題を計数なしの新しいプレイとして始めること", () => {
+        act(() => result.current.replay());
+        const { problemIdentity, undoCount, moveAttemptCount } = result.current;
+
+        expect(problemIdentity).toEqual(pooled.identity);
+        expect(undoCount).toBe(0);
+        expect(moveAttemptCount).toBe(0);
+      });
+    });
+
+    describe("最後の1台だけが残った盤面の場合", () => {
+      let result: { current: HookResult };
+
+      beforeEach(() => {
+        result = renderRestoredPlay(
+          moveInOrder(solution.slice(0, -1), Date.now()),
+        );
+      });
+
+      test("車と方向を直接指定する操作で最後の1台を出庫するとクリアして、評価を返すこと", () => {
+        act(() =>
+          result.current.attemptMove(lastMove.vehicleId, lastMove.direction),
+        );
+        const {
+          status,
+          progress,
+          state,
+          successfulMoveCount,
+          failedMoveCount,
+          result: playResult,
+        } = result.current;
+
+        expect(status).toBe("cleared");
+        expect(progress).toBe("clearing");
+        expect(state.remainingVehicleIds).toEqual([]);
+        expect(successfulMoveCount).toBe(solution.length);
+        expect(failedMoveCount).toBe(0);
+        expect(playResult).not.toBeNull();
+      });
+    });
+  });
+
+  describe("1手で出庫できる問題を渡して始めた場合", () => {
+    // 横向きの車 a が1台だけあり、右の出口へ1手で出庫できる。
+    const oneMoveProblem: ParkingJamIdentifiedProblem = {
+      identity: { ...pooled.identity, seed: "use-parking-jam-play-one-move" },
+      problem: {
+        ...pooled.problem,
+        board: {
+          width: 5,
+          height: 5,
+          vehicles: [
+            {
+              id: "a",
+              row: 1,
+              column: 0,
+              orientation: "horizontal",
+              length: 2,
+            },
+          ],
+          fixedAreas: [],
+          roadOpenings: [{ side: "right", startOffset: 1, length: 1 }],
+        },
+      },
+    };
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      ({ result } = renderHook(() =>
+        useParkingJamPlay(pooledDifficulty, oneMoveProblem),
+      ));
+    });
+
+    test("出庫してクリアすると、始めたときの盤面から求めた速さの基準で評価を返すこと", () => {
+      act(() => result.current.attemptMove("a", "right"));
+      const { status, result: playResult } = result.current;
+
+      expect(status).toBe("cleared");
+      expect(playResult?.speedReference).toEqual(
+        getSpeedReference(oneMoveProblem.problem.board),
       );
+    });
+  });
+});
 
-      expect(result.current.canRestart).toBe(true);
-      act(() => result.current.undo());
+describe("getSpeedReference", () => {
+  const { features } = difficultyAnalysis;
 
-      expect(result.current.canRestart).toBe(false);
+  test("採点の基準時間に使う、車の数と初期に塞がれた車の数を求めること", () => {
+    const speedReference = getSpeedReference(pooled.problem.board);
+
+    expect(speedReference).toEqual({
+      vehicleCount: features.vehicleCount,
+      initialBlockedVehicleCount:
+        features.vehicleCount - features.initialLegalVehicleCount,
     });
   });
 });

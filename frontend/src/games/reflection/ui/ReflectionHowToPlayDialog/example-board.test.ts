@@ -23,6 +23,7 @@ import {
   blackHoleRuleExamples,
   completionRuleExample,
   countRuleExamples,
+  mirrorRuleExamples,
   moveOperationExample,
   placeOperationExample,
   type ReflectionHowToPlayExample,
@@ -138,6 +139,24 @@ describe("tapReflectionExample", () => {
     });
   });
 
+  describe("完成を見せない例で、鏡を移してから元のマスへ戻した場合", () => {
+    const [, example] = mirrorRuleExamples;
+    const moves = [4, 5, 5, 4].map(
+      (cellIndex): ReflectionCueTarget => ({ type: "cell", cellIndex }),
+    );
+    const board = moves.reduce(
+      (current: ReflectionExampleBoard, target) =>
+        tapReflectionExample(current, example, target),
+      createReflectionExampleBoard(example),
+    );
+
+    test("揃っても完成に入らず、プレイ中のまま触り続けられるようにすること", () => {
+      const { status } = board.session;
+
+      expect(status).toBe("playing");
+    });
+  });
+
   describe("外周の数字を押した場合", () => {
     const [, example] = countRuleExamples;
     const entry = example.focusEntry ?? { side: "left", index: 0 };
@@ -191,27 +210,44 @@ describe("removeReflectionExamplePiece", () => {
 
 describe("hasReflectionExampleChanged", () => {
   const example = moveOperationExample;
+  const start = createReflectionExampleBoard(example);
   const selected = playHand(example, 1);
   const moved = playHand(example, 2);
   const [lightExample] = countRuleExamples;
   const lit = playHand(lightExample, 1);
 
   test("選んだだけでは変わったとみなさないこと", () => {
-    const changed = hasReflectionExampleChanged(selected, example);
+    const changed = hasReflectionExampleChanged(selected, start);
 
     expect(changed).toBe(false);
   });
 
   test("盤面が変わったら変わったとみなすこと", () => {
-    const changed = hasReflectionExampleChanged(moved, example);
+    const changed = hasReflectionExampleChanged(moved, start);
 
     expect(changed).toBe(true);
   });
 
   test("光路を出したら変わったとみなすこと", () => {
-    const changed = hasReflectionExampleChanged(lit, lightExample);
+    const changed = hasReflectionExampleChanged(
+      lit,
+      createReflectionExampleBoard(lightExample),
+    );
 
     expect(changed).toBe(true);
+  });
+
+  describe("鏡を移した途中の姿を最初の姿にした場合", () => {
+    const selectedAfterMove = tapReflectionExample(moved, example, {
+      type: "cell",
+      cellIndex: 2,
+    });
+
+    test("例の始まりの姿と盤面が違っても、移した鏡を選んだだけなら変わったとみなさないこと", () => {
+      const changed = hasReflectionExampleChanged(selectedAfterMove, moved);
+
+      expect(changed).toBe(false);
+    });
   });
 });
 

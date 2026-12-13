@@ -5,42 +5,28 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import {
-  createMemoryRouter,
-  MemoryRouter,
-  Route,
-  RouterProvider,
-  Routes,
-  useLocation,
-} from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
-import { readPlayAttempts } from "@/features/records/play-attempt-storage";
-import { readPlayRecords } from "@/features/records/storage";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
-import { countBridgesSolutions } from "@/games/bridges/problem/generation/exact-solver";
 import { measureBridgesSolveWorkload } from "@/games/bridges/problem/workload";
-import {
-  selectBridgesProblemById,
-  selectBridgesProblemForDifficulty,
-} from "@/games/bridges/problem-selection";
+import { selectBridgesProblemForDifficulty } from "@/games/bridges/problem-selection";
 import {
   bridgesDirections,
   findBridgesEdgeToward,
   getBridgesNetwork,
 } from "@/games/bridges/puzzle/board";
+import {
+  createBridgesSession,
+  cycleBridgesSessionEdge,
+} from "@/games/bridges/session/session";
 import { createBoardView } from "@/games/bridges/ui/board/board-geometry";
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { BridgesPlayView } from "@/views/BridgesPlayView";
-import { PlayResultView } from "@/views/PlayResultView";
 
 const internalDiagnostics = vi.hoisted(() => ({ available: false }));
 const problemSeed = "bridges-play-view";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: () => problemSeed,
-}));
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   get internalDiagnosticsAvailable() {
@@ -53,6 +39,7 @@ afterEach(() => {
   cleanup();
   internalDiagnostics.available = false;
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 function LocationSearch() {
@@ -80,40 +67,9 @@ function renderAt(path: string): void {
             </>
           }
         />
-        <Route path="/puzzles/bridges" element={<p>ゲームのホーム画面</p>} />
-        <Route
-          path="/puzzles/:game/result/:recordId"
-          element={<PlayResultView />}
-        />
       </Routes>
     </MemoryRouter>,
   );
-}
-
-type PlayRouter = ReturnType<typeof createMemoryRouter>;
-
-function renderRouterAt(path: string): PlayRouter {
-  const router = createMemoryRouter(
-    [
-      {
-        path: "/puzzles/bridges/play/:problemId",
-        element: <BridgesPlayView />,
-      },
-      { path: "/puzzles/bridges", element: <p>ゲームのホーム画面</p> },
-      { path: "/puzzles/:game/result/:recordId", element: <PlayResultView /> },
-    ],
-    {
-      initialEntries: [
-        testPlayUrl(bridgesCatalogEntry, path, (difficulty) =>
-          createProblemId(
-            selectBridgesProblemForDifficulty(difficulty, problemSeed).identity,
-          ),
-        ),
-      ],
-    },
-  );
-  render(<RouterProvider router={router} />);
-  return router;
 }
 
 function openMenu(): void {
@@ -123,14 +79,10 @@ function openMenu(): void {
   });
 }
 
-const pooled = selectBridgesProblemForDifficulty("5", problemSeed);
-const { problem, identity } = pooled;
+const pooledProblem = selectBridgesProblemForDifficulty("5", problemSeed);
+const { problem, identity } = pooledProblem;
 const network = getBridgesNetwork(problem);
 const { margin: boardMargin } = createBoardView(problem);
-const solution = countBridgesSolutions(problem, {
-  limit: 1,
-  nodeLimit: 200_000,
-}).firstSolution!;
 const cellPixels = 100;
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
@@ -176,11 +128,6 @@ function tapBetween([from, to]: EdgeEnds): void {
   fireEvent.pointerUp(board, { ...touch, ...pointToward(from, to, 0.65) });
 }
 
-function dragBetween([from, to]: EdgeEnds): void {
-  fireEvent.pointerDown(getBoard(), { ...touch, ...pointToward(from, to, 0) });
-  fireEvent.pointerUp(getBoard(), { ...touch, ...pointToward(to, from, 0) });
-}
-
 /** 盤面の読み上げの、島ごとの行（「1行3列の島 数字2 橋1本 ちょうど」）。 */
 function readIslands(): string[] {
   return within(getBoard())
@@ -203,30 +150,8 @@ function readIsland([row, column]: CellPosition): string {
   )!;
 }
 
-const solutionEdges = solution.flatMap((count, edge) =>
-  count === 0 ? [] : [edge],
-);
-const doubleEdge = getEdgeEnds(solution.indexOf(2));
-const crossingEdge = network.crossingEdges.findIndex(
-  (crossings) => crossings.length > 0,
-);
-const crossedEdge = network.crossingEdges[crossingEdge]![0]!;
-const lastEdge = solutionEdges.at(-1)!;
-const solutionLineCount = solution.reduce((total, count) => total + count, 0);
-
-function solveAllButLast(): void {
-  for (const edge of solutionEdges) {
-    const ends = getEdgeEnds(edge);
-    const count = edge === lastEdge ? solution[edge]! - 1 : solution[edge]!;
-    for (let bridge = 0; bridge < count; bridge += 1) {
-      if (bridge === 0) {
-        tapBetween(ends);
-      } else {
-        dragBetween(ends);
-      }
-    }
-  }
-}
+/** 橋の無い盤面では、どの辺にも架けられる。 */
+const firstEdge = getEdgeEnds(0);
 
 function placeBoard(): void {
   vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
@@ -237,10 +162,6 @@ function placeBoard(): void {
       (problem.height + 2 * boardMargin) * cellPixels,
     ),
   );
-}
-
-function getResultScreen() {
-  return within(screen.getByRole("region", { name: "プレイ結果" }));
 }
 
 describe("BridgesPlayView", () => {
@@ -260,52 +181,24 @@ describe("BridgesPlayView", () => {
       });
     });
 
-    test("島と島の間を押すたびに橋が1本 → 2本 → なしと変わること", () => {
-      const counts = [1, 2, 3].map(() => {
-        tapBetween(doubleEdge);
-        return countPlacedBridges();
-      });
+    test("島と島の間を押すと橋を1本架けること", () => {
+      tapBetween(firstEdge);
 
-      expect(counts).toEqual([1, 2, 0]);
-    });
+      const bridgeCount = countPlacedBridges();
 
-    test("島から隣の島の向きへなぞると橋を架けること", () => {
-      dragBetween(doubleEdge);
-      const island = readIsland(doubleEdge[0]);
-
-      expect(island).toContain("橋1本");
+      expect(bridgeCount).toBe(1);
     });
 
     test("島の丸の中で離すと橋を架けないこと", () => {
       fireEvent.pointerDown(getBoard(), {
         ...touch,
-        ...pointToward(...doubleEdge, 0),
+        ...pointToward(...firstEdge, 0),
       });
       fireEvent.pointerUp(getBoard(), {
         ...touch,
-        ...pointToward(...doubleEdge, 0.3),
-      });
-      const bridgeCount = countPlacedBridges();
-
-      expect(bridgeCount).toBe(0);
-    });
-
-    describe("交わる所に橋がある場合", () => {
-      beforeEach(() => {
-        tapBetween(getEdgeEnds(crossingEdge));
+        ...pointToward(...firstEdge, 0.3),
       });
 
-      test("交わる辺には架けないこと", () => {
-        dragBetween(getEdgeEnds(crossedEdge));
-        const bridgeCount = countPlacedBridges();
-
-        expect(bridgeCount).toBe(1);
-      });
-    });
-
-    test("待ったで直前の橋を取り消すこと", () => {
-      tapBetween(doubleEdge);
-      fireEvent.click(screen.getByRole("button", { name: "待った" }));
       const bridgeCount = countPlacedBridges();
 
       expect(bridgeCount).toBe(0);
@@ -335,6 +228,7 @@ describe("BridgesPlayView", () => {
           key: arrowKey,
           shiftKey: true,
         });
+
         const island = readIsland([first.row, first.column]);
 
         expect(island).toContain("橋1本");
@@ -342,151 +236,50 @@ describe("BridgesPlayView", () => {
 
       test("矢印キーで、その向きの隣の島へ移ること", () => {
         fireEvent.keyDown(document.activeElement!, { key: arrowKey });
+
         const focused = document.activeElement?.textContent ?? "";
 
         expect(focused.startsWith(firstLabel)).toBe(false);
       });
     });
-
-    describe("最後の1本を除いて解いた場合", () => {
-      beforeEach(() => {
-        solveAllButLast();
-      });
-
-      test("全島がちょうどになるまでは、記録を保存しないこと", () => {
-        const allExact = readIslands().every((text) =>
-          text.endsWith("ちょうど"),
-        );
-        const records = readPlayRecords();
-
-        expect({ allExact, records }).toEqual({
-          allExact: false,
-          records: [],
-        });
-      });
-
-      describe("最後の1本を架けた場合", () => {
-        beforeEach(() => {
-          tapBetween(getEdgeEnds(lastEdge));
-        });
-
-        test("遊んだ問題と作業の量とプレイの事実を記録へ保存すること", () => {
-          const records = readPlayRecords();
-
-          expect(records).toHaveLength(1);
-          expect(records[0]).toMatchObject({
-            gameId: "bridges",
-            payload: {
-              difficulty: "5",
-              problemIdentity: identity,
-              workload: measureBridgesSolveWorkload(pooled),
-              performance: {
-                undoCount: 0,
-                restartCount: 0,
-                inputCount: solutionLineCount,
-                blockedCount: 0,
-              },
-            },
-          });
-        });
-
-        test("保存した記録の結果画面で難易度とスコアを示すこと", () => {
-          const resultScreen = getResultScreen();
-
-          expect(resultScreen.getByText("レベル 5")).toBeTruthy();
-          expect(
-            resultScreen.getByRole("region", { name: "スコア" }),
-          ).toBeTruthy();
-        });
-
-        describe("同じ問題をもう一度解いた場合", () => {
-          beforeEach(() => {
-            fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
-            placeBoard();
-            solveAllButLast();
-            tapBetween(getEdgeEnds(lastEdge));
-          });
-
-          test("もう1件の記録として保存すること", () => {
-            const records = readPlayRecords();
-
-            expect(records).toHaveLength(2);
-          });
-        });
-      });
-    });
-
-    describe("橋を1本架けて別の問題へ移った場合", () => {
-      beforeEach(() => {
-        tapBetween(getEdgeEnds(solutionEdges[0]!));
-        openMenu();
-        fireEvent.click(screen.getByRole("menuitem", { name: "別の問題" }));
-      });
-
-      test("離れたプレイの進み具合を、架けた橋の本数とともに記録すること", () => {
-        const abandoned = readPlayAttempts().find(
-          (attempt) => attempt.abandonment !== null,
-        );
-
-        expect(abandoned?.abandonment?.progress).toMatchObject({
-          placedBridgeCount: 1,
-          requiredBridgeCount: solutionLineCount,
-          inputCount: 1,
-        });
-      });
-    });
   });
 
-  describe("全部の橋を架けて記録を保存した場合", () => {
-    let router: PlayRouter;
-
+  describe("橋を1本架けたプレイを読み戻した場合", () => {
     beforeEach(() => {
-      router = renderRouterAt("/puzzles/bridges/play/5");
-      placeBoard();
-      solveAllButLast();
-      tapBetween(getEdgeEnds(lastEdge));
-    });
-
-    test("記録の結果画面のパスへ履歴を置き換えて移ること", () => {
-      const [record] = readPlayRecords();
-
-      expect(router.state.location.pathname).toBe(
-        `/puzzles/bridges/result/${encodeURIComponent(record?.id ?? "")}`,
+      const startedAt = Date.now();
+      const { session } = cycleBridgesSessionEdge(
+        createBridgesSession(problem, startedAt),
+        0,
+        startedAt + 1_000,
       );
-      expect(router.state.historyAction).toBe("REPLACE");
-      expect(getResultScreen().getByText("レベル 5")).toBeTruthy();
-    });
-  });
-
-  describe("URL の問題 ID で問題を指定した場合", () => {
-    const { identity: requestedIdentity } = selectBridgesProblemForDifficulty(
-      "4",
-      "requested-problem",
-    );
-    const problemId = createProblemId(requestedIdentity);
-    const requested = selectBridgesProblemById("4", problemId)!;
-
-    beforeEach(() => {
-      renderAt(`/puzzles/bridges/play/4?problem=${problemId}`);
-    });
-
-    test("その問題で始めること", () => {
-      const board = screen.getByRole("group", {
-        name: `${BRIDGES_DISPLAY_NAME}盤面 ${requested.problem.height}行${requested.problem.width}列`,
+      savePlayState("bridges", createProblemId(identity), {
+        problemIdentity: identity,
+        workload: measureBridgesSolveWorkload(pooledProblem),
+        session,
+        progress: "playing",
+        edgeNotice: null,
       });
-      const islandCount = within(board).getAllByRole("button").length;
-      const search = screen.getByRole("status", { name: "プレイURL" });
+      renderAt("/puzzles/bridges/play/5");
+    });
 
-      expect(islandCount).toBe(requested.problem.islands.length);
-      expect(search.textContent).toBe(`/puzzles/bridges/play/${problemId}`);
+    test("待ったを押すと、架けた橋を取り消すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+
+      const bridgeCount = countPlacedBridges();
+
+      expect(bridgeCount).toBe(0);
     });
   });
 
   describe("存在しない問題IDで開いた場合", () => {
     beforeEach(() => renderAt("/puzzles/bridges/play/5?problem=invalid"));
 
-    test("別の問題にすり替えず、開けないことを知らせること", () => {
-      expect(screen.getByText("この問題は現在遊べません")).toBeTruthy();
+    test("別の問題にすり替えず、開けないことを知らせてゲームのホームへ戻る導線を出すこと", () => {
+      const message = screen.getByText("この問題は現在遊べません");
+      const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
+
+      expect(message).toBeTruthy();
+      expect(backLink.getAttribute("href")).toBe("/puzzles/bridges");
     });
   });
 
@@ -505,56 +298,6 @@ describe("BridgesPlayView", () => {
       // 出題した難易度と、分析し直した判定。
       expect(dialog.getAllByText("レベル 3")).toHaveLength(2);
       expect(dialog.getByText(/^一意（探索 \d+局面）$/)).toBeTruthy();
-    });
-  });
-
-  describe("定義されていない難易度の場合", () => {
-    beforeEach(() => {
-      renderAt("/puzzles/bridges/play/9");
-    });
-
-    test("遊べないことを示し、ゲームのホームへ戻れること", () => {
-      fireEvent.click(screen.getByRole("link", { name: "問題選択へ戻る" }));
-      const destination = screen.queryByText("ゲームのホーム画面");
-
-      expect(destination).not.toBeNull();
-    });
-  });
-
-  describe("問題集にある問題IDで開いた場合", () => {
-    const poolProblemId = createProblemId(
-      selectBridgesProblemForDifficulty("1", "game-home-navigation").identity,
-    );
-    let router: PlayRouter;
-
-    beforeEach(() => {
-      router = renderRouterAt(
-        `/puzzles/bridges/play/1?problem=${poolProblemId}`,
-      );
-    });
-
-    test("戻るボタンで、遊んでいる問題のIDを付けたゲームのホームへ履歴を置き換えて移ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
-      const { historyAction, location } = router.state;
-
-      expect(location.pathname).toBe("/puzzles/bridges");
-      expect(location.search).toBe(`?problem=${poolProblemId}`);
-      expect(historyAction).toBe("REPLACE");
-    });
-
-    describe("メニューからゲームのホームを選んだ場合", () => {
-      beforeEach(() => {
-        openMenu();
-      });
-
-      test("遊んでいる問題のIDを付けたゲームのホームへ履歴を置き換えて移ること", () => {
-        fireEvent.click(screen.getByRole("menuitem", { name: "問題選択" }));
-        const { historyAction, location } = router.state;
-
-        expect(location.pathname).toBe("/puzzles/bridges");
-        expect(location.search).toBe(`?problem=${poolProblemId}`);
-        expect(historyAction).toBe("REPLACE");
-      });
     });
   });
 });

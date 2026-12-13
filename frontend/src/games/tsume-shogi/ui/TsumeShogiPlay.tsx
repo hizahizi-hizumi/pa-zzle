@@ -36,9 +36,7 @@ import {
   TsumeShogiHand,
   type TsumeShogiHandAvailability,
 } from "@/games/tsume-shogi/ui/TsumeShogiHand";
-import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiPlayStatus } from "@/games/tsume-shogi/ui/TsumeShogiPlayStatus";
-import { TsumeShogiTutorial } from "@/games/tsume-shogi/ui/TsumeShogiTutorial";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
 import { cn } from "@/lib/utils";
@@ -118,7 +116,6 @@ export function TsumeShogiPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TsumeShogiPlayProps) {
@@ -184,19 +181,8 @@ export function TsumeShogiPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <TsumeShogiHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <TsumeShogiTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <TsumeShogiResultScreen
           difficulty={difficulty}

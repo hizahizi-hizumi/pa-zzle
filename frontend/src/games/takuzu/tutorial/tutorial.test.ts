@@ -132,7 +132,7 @@ function listUnsolvedConsistentBoards(): TakuzuBoard[] {
   const freeCellIndices = getEmptyCellIndices(givens);
   const choices = [null, "a", "b"] as const satisfies readonly TakuzuCell[];
   function extend(board: TakuzuBoard, position: number): TakuzuBoard[] {
-    // タイルを足してもルールに合わないところは消えないので、合わなくなった所で先を数えない。
+    // 数字を足してもルールに合わないところは消えないので、合わなくなった所で先を数えない。
     if (hasTakuzuRuleViolation(findTakuzuRuleViolations(board))) {
       return [];
     }
@@ -196,13 +196,13 @@ const lessonStepCases = takuzuTutorial.steps.flatMap(
 );
 
 /**
- * 丸はタップで空き→四角→丸と入れるので、丸を入れる印のマスは途中で四角になる。
- * 手順ごとに、印のマスの1つを途中の四角にした盤面（ほかの印のマスは空きのままと、解を置いた後の両方）と、その手順でもまだ伝えていない見方。
+ * 1はタップで空き→0→1と入れるので、1を入れる印のマスは途中で0になる。
+ * 手順ごとに、印のマスの1つを途中の0にした盤面（ほかの印のマスは空きのままと、解を入れた後の両方）と、その手順でもまだ伝えていない見方。
  * ルールは行と列に分けて伝えるので、まだ伝えていない向き（行・列）も、まだ伝えていない見方に数える。
  * 3つ続かないことを教える手順の、同じ向きの個数超過は除く。4マスの並びでは、3つ続けば必ず個数も超えるため。
  */
-const towardCircleCases = takuzuTutorial.steps.flatMap(
-  function createTowardCircleCases(step, stepIndex) {
+const midwayZeroCases = takuzuTutorial.steps.flatMap(
+  function createMidwayZeroCases(step, stepIndex) {
     const taughtLessons = listTaughtLessons(stepIndex + 1);
     const untaughtLessons = allLessons.filter(
       (lesson) =>
@@ -249,11 +249,11 @@ function getColumnRunFlags(progress: Progress, column: number): boolean[] {
 }
 
 /**
- * 1マスずつ打たせるルールの手順ごとの、手順のマスに四角を置いた盤面と、その手順で使わせる見方。
+ * 1マスずつ入れさせるルールの手順ごとの、手順のマスに0を入れた盤面と、その手順で使わせる見方。
  * 考えずに1回押すと、教えているルールの違反を自分の手で見ることになる。
  */
-const squareViolationCases = takuzuTutorial.steps.flatMap(
-  function createSquareViolationCases(step, stepIndex) {
+const zeroViolationCases = takuzuTutorial.steps.flatMap(
+  function createZeroViolationCases(step, stepIndex) {
     const { lesson } = step;
     if (!lesson || lesson.ruleId === "duplicate") {
       return [];
@@ -283,7 +283,7 @@ describe("takuzuTutorial の盤面", () => {
   const releasedBoard = finishSteps(takuzuTutorial.steps.length).boardState
     .board;
 
-  test("解は3つのルールに合い、最初のタイルを含むこと", () => {
+  test("解は3つのルールに合い、最初からある数字を含むこと", () => {
     const violations = findTakuzuRuleViolations(solution);
     const changedGivens = givens.cells.filter(
       (cell, index) => cell !== null && cell !== solution.cells[index],
@@ -293,7 +293,7 @@ describe("takuzuTutorial の盤面", () => {
     expect(changedGivens).toEqual([]);
   });
 
-  test("最初のタイルだけで、3つのルールに合う埋め方が解だけになること", () => {
+  test("最初からある数字だけで、3つのルールに合う埋め方が解だけになること", () => {
     const result = listSolutions(givens);
 
     expect(result).toEqual([solution.cells.join("")]);
@@ -305,7 +305,7 @@ describe("takuzuTutorial の盤面", () => {
     expect(result).toEqual(solution);
   });
 
-  test("操作を教える手順は、2回タップして入れる丸を、解のとおりに置かせること", () => {
+  test("操作を教える手順は、2回タップして入れる1を、解のとおりに置かせること", () => {
     const result = takuzuTutorial.steps
       .filter((step) => step.lesson === null)
       .map((step) => step.cellIndices.map((index) => solution.cells[index]));
@@ -356,8 +356,8 @@ describe("takuzuTutorial の盤面", () => {
     },
   );
 
-  test.each(towardCircleCases)(
-    "手順 %i でマス %i へ丸を入れる途中の盤面は、まだ伝えていないルールにも、まだ伝えていない向きにも当たらないこと",
+  test.each(midwayZeroCases)(
+    "手順 %i でマス %i へ1を入れる途中の盤面は、まだ伝えていないルールにも、まだ伝えていない向きにも当たらないこと",
     (_, __, { board, untaughtLessons }) => {
       const violations = findVisibleViolations(board, untaughtLessons);
 
@@ -367,8 +367,8 @@ describe("takuzuTutorial の盤面", () => {
     },
   );
 
-  test.each(squareViolationCases)(
-    "手順 %i で手順のマスに四角を1つ置くと、その手順のルールの違反になること",
+  test.each(zeroViolationCases)(
+    "手順 %i で手順のマスに0を1つ入れると、その手順のルールの違反になること",
     (_, { board, lesson }) => {
       const violations = findVisibleViolations(board, [lesson]);
 
@@ -413,7 +413,7 @@ describe("takuzuTutorial.perform", () => {
     expect(result).toBe(released);
   });
 
-  test("操作の手順のマスは、1回タップした四角では進まず、2回タップして丸にすると次の手順へ進むこと", () => {
+  test("操作の手順のマスは、1回タップした0では進まず、2回タップして1にすると次の手順へ進むこと", () => {
     const once = performAll(started, [tap(cellAt(4, 1))]);
     const twice = performAll(once, [tap(cellAt(4, 1))]);
 
@@ -427,7 +427,7 @@ describe("takuzuTutorial.perform", () => {
   describe("3つ続かないことを示す手順で", () => {
     const runStep = finishSteps(1);
 
-    test("キーで四角を置くと、ルールに合わないとして進まず、縦に3つ続くマスを示すこと", () => {
+    test("キーで0を置くと、ルールに合わないとして進まず、縦に3つ続くマスを示すこと", () => {
       const result = performAll(runStep, [place(cellAt(1, 3), "a")]);
 
       expect(result.violated).toBe(true);
@@ -435,7 +435,7 @@ describe("takuzuTutorial.perform", () => {
       expect(getColumnRunFlags(result, 3)).toEqual([true, true, true, false]);
     });
 
-    test("2回タップして丸にすると、縦に並んだ2つの四角を決め手にして次の手順へ進むこと", () => {
+    test("2回タップして1にすると、縦に並んだ2つの0を決め手にして次の手順へ進むこと", () => {
       const result = performAll(runStep, [
         tap(cellAt(1, 3)),
         tap(cellAt(1, 3)),
@@ -453,7 +453,7 @@ describe("takuzuTutorial.perform", () => {
   describe("同じ数ずつ入ることを示す手順で", () => {
     const countStep = finishSteps(2);
 
-    test("解のタイルを置くと、その行にもう入っているタイルすべてを決め手にすること", () => {
+    test("解の数字を入れると、その行にもう入っている数字すべてを決め手にすること", () => {
       const result = performAll(countStep, placeSolution([cellAt(2, 4)]));
 
       expect(result.stepIndex).toBe(3);
@@ -477,7 +477,7 @@ describe("takuzuTutorial.perform", () => {
       duplicateStep.boardState,
     );
 
-    test("印のマスの決め手は、見比べる上の行と、同じ行にもう入っているタイルであること", () => {
+    test("印のマスの決め手は、見比べる上の行と、同じ行にもう入っている数字であること", () => {
       const result = [...reasonsAtStart].sort((left, right) => left - right);
 
       expect(result).toEqual([...rowCells(2), cellAt(3, 2), cellAt(3, 3)]);
@@ -505,7 +505,7 @@ describe("takuzuTutorial.perform", () => {
         expect(result).toEqual(reasonsAtStart);
       });
 
-      test("もう片方へ丸に向かう途中の四角では、ルールに合わないところを見せず、手が止まったら四角が多すぎる行を示すこと", () => {
+      test("もう片方へ1に向かう途中の0では、ルールに合わないところを見せず、手が止まったら0が多すぎる行を示すこと", () => {
         const result = performAll(halfDone, [tap(cellAt(3, 1))]);
         const situation = getTutorialSituation(takuzuTutorial, result);
         const shownRightAway = getTakuzuTutorialLineViolations(
@@ -527,10 +527,10 @@ describe("takuzuTutorial.perform", () => {
       });
     });
 
-    describe("片方の印のマスに解と違うタイルを置いた場合", () => {
+    describe("片方の印のマスに解と違う数字を入れた場合", () => {
       const mistaken = performAll(duplicateStep, [place(cellAt(3, 1), "a")]);
 
-      test("印のマスの決め手を、違うタイルを前提にせず、手順を始めたときから替えないこと", () => {
+      test("印のマスの決め手を、違う数字を前提にせず、手順を始めたときから替えないこと", () => {
         const result = getTakuzuTutorialStepReasonCellIndices(
           getTutorialSituation(takuzuTutorial, mistaken),
           mistaken.boardState,
@@ -539,7 +539,7 @@ describe("takuzuTutorial.perform", () => {
         expect(result).toEqual(reasonsAtStart);
       });
 
-      test("もう片方にも解と違うタイルを置くと、その手に決め手を付けないこと", () => {
+      test("もう片方にも解と違う数字を入れると、その手に決め手を付けないこと", () => {
         const result = performAll(mistaken, [place(cellAt(3, 4), "b")]);
 
         expect(result.boardState.lastMove?.reasonCellIndices).toEqual([]);
@@ -559,7 +559,7 @@ describe("takuzuTutorial.perform", () => {
       ]);
     });
 
-    test("同じ並びから1マスだけ解のタイルに直しても、もう片方のせいで多すぎるなら、ルールに合わないとして示すこと", () => {
+    test("同じ並びから1マスだけ解の数字に直しても、もう片方のせいで多すぎるなら、ルールに合わないとして示すこと", () => {
       const result = performAll(sameAsAbove, [tap(cellAt(3, 1))]);
       const lineViolations = getTakuzuTutorialLineViolations(
         getTutorialSituation(takuzuTutorial, result),
@@ -594,7 +594,7 @@ describe("takuzuTutorial.perform", () => {
       expect(result.boardState.board.cells[emptyCellIndex]).toBe("a");
     });
 
-    test("ルールに合わないところが無く解けていないどの盤面でも、手がかりを示し、ルールで決まる空きマスがあればそれをそのルールと決め手とともに示して、置いたタイルの正誤を明かさないこと", () => {
+    test("ルールに合わないところが無く解けていないどの盤面でも、手がかりを示し、ルールで決まる空きマスがあればそれをそのルールと決め手とともに示して、入れた数字の正誤を明かさないこと", () => {
       const strayHints = listUnsolvedConsistentBoards().filter((board) => {
         const hint = findTakuzuTutorialHint(situation, {
           board,
@@ -641,11 +641,11 @@ describe("takuzuTutorial.perform", () => {
       });
     });
 
-    describe("ルールだけで決まるマスが無く、解と違うタイルがある場合", () => {
+    describe("ルールだけで決まるマスが無く、解と違う数字がある場合", () => {
       const mistakenCellIndex = cellAt(3, 1);
       const mistakenBoard = withCell(solution, mistakenCellIndex, "a");
 
-      test("そのタイルのマスを、ルールも決め手も添えずに示すこと", () => {
+      test("その数字のマスを、ルールも決め手も添えずに示すこと", () => {
         const result = findTakuzuTutorialHint(situation, {
           board: mistakenBoard,
           moveCount: 0,
@@ -674,21 +674,21 @@ describe("takuzuTutorial.perform", () => {
 describe("takuzuTutorial.describeViolation", () => {
   const cases = [
     [
-      "四角が縦に3つ続いた",
+      "0が縦に3つ続いた",
       1,
       [place(cellAt(1, 3), "a")],
       {
-        headline: "四角が3つ続いています",
-        detail: "もう一度タップすると丸に変わります",
+        headline: "0が3つ続いています",
+        detail: "もう一度タップすると1に変わります",
       },
     ],
     [
-      "四角が多すぎる行ができた",
+      "0が多すぎる行ができた",
       2,
       [place(cellAt(2, 4), "a")],
       {
-        headline: "この行は四角が多すぎます",
-        detail: "もう一度タップすると丸に変わります",
+        headline: "この行は0が多すぎます",
+        detail: "もう一度タップすると1に変わります",
       },
     ],
     [
@@ -697,25 +697,25 @@ describe("takuzuTutorial.describeViolation", () => {
       [place(cellAt(3, 1), "a"), place(cellAt(3, 4), "b")],
       {
         headline: "上の行と同じ並びになっています",
-        detail: "印の2マスの形を入れ替えます",
+        detail: "印の2マスの数字を入れ替えます",
       },
     ],
     [
-      "解と違うタイルが、直前に置いたマスとは別のマスにある",
+      "解と違う数字が、直前に入れたマスとは別のマスにある",
       takuzuTutorial.steps.length - 1,
       [place(cellAt(3, 1), "a"), place(cellAt(3, 4), "a")],
       {
-        headline: "この行は四角が多すぎます",
-        detail: "印のマスをタップすると丸に変わります",
+        headline: "この行は0が多すぎます",
+        detail: "印のマスをタップすると1に変わります",
       },
     ],
     [
-      "手を離した後に、丸が多すぎる列ができた",
+      "手を離した後に、1が多すぎる列ができた",
       takuzuTutorial.steps.length,
       [place(cellAt(1, 1), "b")],
       {
-        headline: "この列は丸が多すぎます",
-        detail: "あと2回タップすると四角に変わります",
+        headline: "この列は1が多すぎます",
+        detail: "あと2回タップすると0に変わります",
       },
     ],
   ] as const;
@@ -746,8 +746,8 @@ describe("describeTakuzuTutorialMidwayViolation", () => {
       1,
       cellAt(1, 3),
       {
-        headline: "四角が3つ続いています",
-        detail: "もう一度タップすると丸に変わります",
+        headline: "0が3つ続いています",
+        detail: "もう一度タップすると1に変わります",
       },
     ],
     [
@@ -755,8 +755,8 @@ describe("describeTakuzuTutorialMidwayViolation", () => {
       2,
       cellAt(2, 4),
       {
-        headline: "この行は四角が多すぎます",
-        detail: "もう一度タップすると丸に変わります",
+        headline: "この行は0が多すぎます",
+        detail: "もう一度タップすると1に変わります",
       },
     ],
     ["操作の手順のマスを1回タップした", 0, cellAt(4, 1), null],
@@ -772,7 +772,7 @@ describe("describeTakuzuTutorialMidwayViolation", () => {
   );
 
   test.each(progressCases)(
-    "途中の四角が当たっているルールを言い、当たっていなければ null を返すこと: %s",
+    "途中の0が当たっているルールを言い、当たっていなければ null を返すこと: %s",
     (_, progress, expected) => {
       const result = describeTakuzuTutorialMidwayViolation(
         getTutorialSituation(takuzuTutorial, progress),
@@ -801,15 +801,15 @@ describe("describeTakuzuTutorialStep", () => {
   const cases = [
     ["印のマスが空き", operationStep, operationCellIndex, null, "message"],
     [
-      "印のマスに途中の四角を置いた",
+      "印のマスに途中の0を置いた",
       operationStep,
       operationCellIndex,
       "a",
       "midwayMessage",
     ],
-    ["印のマスに丸を置いた", operationStep, operationCellIndex, "b", "message"],
+    ["印のマスに1を置いた", operationStep, operationCellIndex, "b", "message"],
     [
-      "途中の一言を持たない手順で、印のマスに解と違う四角を置いた",
+      "途中の一言を持たない手順で、印のマスに解と違う0を置いた",
       runStep,
       runCellIndex,
       "a",
@@ -818,7 +818,7 @@ describe("describeTakuzuTutorialStep", () => {
   ] as const;
 
   test.each(cases)(
-    "途中の四角を置いている間だけ、途中の一言にすること: %s",
+    "途中の0を置いている間だけ、途中の一言にすること: %s",
     (_, step, cellIndex, cell, expectedKey) => {
       const result = describeTakuzuTutorialStep(step, {
         board: withCell(givens, cellIndex, cell),
@@ -849,8 +849,8 @@ describe("describeTakuzuTutorialRule", () => {
   );
 
   test.each([
-    ["run", "同じ形は\n2つまで並べられます"],
-    ["count", "全ての行と列は四角と丸が同じ数ずつ入ります"],
+    ["run", "同じ数字は\n2つまで並べられます"],
+    ["count", "全ての行と列は0と1が同じ数ずつ入ります"],
     ["duplicate", "全ての行と行、列と列で違う並びにします"],
   ] as const)("そのルールの一言を返すこと: %s", (ruleId, expected) => {
     const result = describeTakuzuTutorialRule(ruleId);
@@ -864,12 +864,12 @@ describe("getTakuzuTutorialProgressRatio", () => {
   const cases = [
     ["始めの盤面", startState, 0],
     [
-      "解と同じタイルを1マスに置いた盤面",
+      "解と同じ数字を1マスに入れた盤面",
       { ...startState, board: withCell(givens, cellAt(1, 1), "a") },
       1 / 10,
     ],
     [
-      "解と違うタイルを1マスに置いた盤面",
+      "解と違う数字を1マスに入れた盤面",
       { ...startState, board: withCell(givens, cellAt(1, 1), "b") },
       0,
     ],
@@ -883,7 +883,7 @@ describe("getTakuzuTutorialProgressRatio", () => {
   });
 
   test.each(cases)(
-    "解と同じタイルを置いたマスの割合を返すこと: %s",
+    "解と同じ数字を入れたマスの割合を返すこと: %s",
     (_, boardState, expected) => {
       const result = getTakuzuTutorialProgressRatio(boardState);
 

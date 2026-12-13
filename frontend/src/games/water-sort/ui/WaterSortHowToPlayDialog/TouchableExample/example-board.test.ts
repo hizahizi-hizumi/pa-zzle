@@ -5,6 +5,7 @@ import {
 import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
 import {
+  amountRuleExamples,
   completeRuleExamples,
   pourDestinationExample,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
@@ -111,6 +112,7 @@ describe("judgeWaterSortExampleDestinations", () => {
 
   const unselectedCases = [
     ["選ぶのをやめたら", [0]],
+    ["✕ の候補で弾かれた後に選ぶのをやめたら", [2, 0]],
     ["注いだら", [1]],
   ] as const;
 
@@ -151,6 +153,20 @@ describe("tapWaterSortExampleBottle", () => {
         );
       },
     );
+  });
+
+  describe("注いだ後に、選べない試験管を押した場合", () => {
+    const poured = tapAll(
+      createWaterSortExampleBoard(amountRuleExamples[1]),
+      [0, 1],
+    );
+
+    test("弾かれたことを残し、最後に注いだ手と入った量はそのまま残すこと", () => {
+      const { board } = tapWaterSortExampleBottle(poured, 0);
+
+      expect(board.rejection?.bottleIndex).toBe(0);
+      expect(board.lastPour).toEqual(poured.lastPour);
+    });
   });
 });
 
@@ -280,6 +296,18 @@ describe("judgeWaterSortExampleSelection", () => {
       selectable,
       [1],
       { allowed: false, rejections: ["empty"] },
+    ],
+    [
+      "空の試験管で弾かれた後に左の試験管を選んだら、選べたことを示す",
+      selectable,
+      [1, 0],
+      { allowed: true, rejections: [] },
+    ],
+    [
+      "空の試験管で弾かれた後に左の試験管を選んでやめたら、弾かれたことを消して左の試験管を選べるかを判定する",
+      selectable,
+      [1, 0, 0],
+      { allowed: true, rejections: [] },
     ],
     [
       "選んだまま注げない試験管を押して弾かれても、選べたことを示す",

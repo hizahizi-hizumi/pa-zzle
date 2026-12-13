@@ -55,7 +55,7 @@ describe("createTakuzuSession", () => {
 describe("cycleTakuzuSessionCell", () => {
   const session = createTakuzuSession(problem, 100);
 
-  test("空きマスを押すとタイルを置いて入力回数を数えること", () => {
+  test("空きマスを押すと数字を入れて入力回数を数えること", () => {
     const result = cycleTakuzuSessionCell(session, 1, "forward", 200);
 
     expect(result.puzzleState.cells[1]).toBe("a");
@@ -158,7 +158,7 @@ describe("getTakuzuSessionCorrectionCount", () => {
 describe("restartTakuzuSession", () => {
   const session = createTakuzuSession(problem, 100);
 
-  describe("タイルを置いた盤面の場合", () => {
+  describe("数字を入れた盤面の場合", () => {
     const pressed = pressCells(session, [1, 2, 1], 200);
     const restarted = restartTakuzuSession(pressed);
 
@@ -196,7 +196,7 @@ describe("restartTakuzuSession", () => {
 describe("undoTakuzuSession", () => {
   const session = createTakuzuSession(problem, 100);
 
-  describe("タイルを置いた盤面の場合", () => {
+  describe("数字を入れた盤面の場合", () => {
     const pressed = pressCells(session, [1, 1], 200);
 
     test("直前の1操作だけを取り消して待った回数を数えること", () => {
@@ -309,7 +309,7 @@ describe("getTakuzuSessionCellViews", () => {
 describe("getTakuzuSessionLineViolations", () => {
   const session = createTakuzuSession(problem, 100);
 
-  describe("行に同じタイルが半数を超えた場合", () => {
+  describe("行に同じ数字が半数を超えた場合", () => {
     const overfilled = pressCells(session, [1, 2], 200);
 
     test("その行を個数超過として示すこと", () => {

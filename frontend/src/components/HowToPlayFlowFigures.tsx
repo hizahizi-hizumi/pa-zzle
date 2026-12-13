@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
@@ -22,6 +22,11 @@ type HowToPlayFlowFigure<Frame> = {
    * どの矢印の列も、すべての名前のいちばん長い行の幅を取る。
    */
   steps: readonly string[];
+  /**
+   * 最後のコマから1つ前のコマへ戻す操作の名前（取り消す操作など）。渡すと、最後の矢印の下に逆向きの矢印を添え、その下に名前を書く。
+   * 戻した後の姿が1つ前のコマと同じになる流れで、同じ姿のコマを並べ直さずに済ませる。名前の書き方は `steps` と同じ。
+   */
+  returnStep?: string;
   /** 図の下に添える流れ。流れごとに違う言葉にする。`/` で区切った所の間でだけ折り返す。 */
   caption: string;
   /** 流れの右に添える数え方。 */
@@ -61,8 +66,10 @@ export function HowToPlayFlowFigures<Frame>({
     column % 2 === 0 ? "auto" : "max-content",
   ).join(" ");
   // 名前はどれも全角の文字で書くので、字数を文字の大きさの倍数にした幅に、どの名前も収まる。
-  const stepLines = figures.flatMap(({ steps }) =>
-    steps.map((step) => step.split("/")),
+  const stepLines = figures.flatMap(({ steps, returnStep }) =>
+    [...steps, ...(returnStep === undefined ? [] : [returnStep])].map((step) =>
+      step.split("/"),
+    ),
   );
   const stepNameBox = {
     minWidth: `${Math.max(...stepLines.flat().map((line) => [...line].length))}em`,
@@ -76,7 +83,7 @@ export function HowToPlayFlowFigures<Frame>({
         className="grid justify-center gap-x-2 gap-y-10"
         style={{ gridTemplateColumns: columnTemplate }}
       >
-        {figures.map(({ frames, steps, caption, count }) => (
+        {figures.map(({ frames, steps, returnStep, caption, count }) => (
           <figure
             key={caption}
             className="grid grid-cols-subgrid items-center gap-y-3"
@@ -101,6 +108,27 @@ export function HowToPlayFlowFigures<Frame>({
                       ))}
                     </span>
                     <ArrowRight className="size-5 shrink-0" strokeWidth={2.5} />
+                    {returnStep !== undefined && index === frames.length - 1 ? (
+                      <>
+                        <ArrowLeft
+                          className="size-5 shrink-0"
+                          strokeWidth={2.5}
+                        />
+                        <span
+                          className="flex flex-col items-center justify-start"
+                          style={stepNameBox}
+                        >
+                          {returnStep.split("/").map((line) => (
+                            <span
+                              key={line}
+                              className="block whitespace-nowrap"
+                            >
+                              {line}
+                            </span>
+                          ))}
+                        </span>
+                      </>
+                    ) : null}
                   </span>
                 ) : null}
                 <span aria-hidden="true" className="flex">

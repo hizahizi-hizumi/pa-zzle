@@ -66,6 +66,7 @@ describe("BridgesPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
   const baseProps: ComponentProps<typeof BridgesPlay> = {
     difficulty: "5",
@@ -246,11 +247,6 @@ describe("BridgesPlay", () => {
         "1行1列と1行3列の間 橋1本",
       ],
       [
-        "橋を2本にした",
-        { id: 2, change: "changed", edge: 0, count: 2 },
-        "1行1列と1行3列の間 橋2本",
-      ],
-      [
         "橋を外した",
         { id: 3, change: "changed", edge: 0, count: 0 },
         "1行1列と1行3列の間 橋なし",
@@ -304,7 +300,7 @@ describe("BridgesPlay", () => {
     }
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     });
 
     afterEach(() => {

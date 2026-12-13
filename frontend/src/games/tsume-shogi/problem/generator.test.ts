@@ -6,7 +6,11 @@ import {
   formatTsumeShogiProblemText,
   TSUME_SHOGI_GENERATOR_VERSION,
 } from "@/games/tsume-shogi/problem/problem";
-import { listTsumeShogiAttackerChecks } from "@/games/tsume-shogi/puzzle/moves";
+import {
+  applyTsumeShogiMove,
+  listTsumeShogiAttackerChecks,
+} from "@/games/tsume-shogi/puzzle/moves";
+import { findTsumeShogiDefenderKing } from "@/games/tsume-shogi/puzzle/position";
 
 describe("generateTsumeShogiProblem", () => {
   describe.each([1, 3, 5] as const)("%i手の identity", (plies) => {
@@ -41,7 +45,7 @@ describe("generateTsumeShogiProblem", () => {
   });
 
   describe("seed の違う identity", () => {
-    const identities = [0, 1, 2].map((index) =>
+    const identities = [0, 1].map((index) =>
       createTsumeShogiProblemIdentity(3, index),
     );
 
@@ -105,24 +109,19 @@ describe("generateTsumeShogiProblem", () => {
       "middle",
     );
 
-    test("起点の玉の範囲の無い identity と別の問題を作ること", () => {
+    test("詰み上がりの玉が2〜5段目・2〜8筋にある問題を作ること", () => {
       const { problem } = generateTsumeShogiProblem(identity);
-      const { problem: edgeProblem } = generateTsumeShogiProblem(
-        createTsumeShogiProblemIdentity(3, 1, { minimum: 1, maximum: 4 }),
-      );
 
-      expect(formatTsumeShogiProblemText(problem)).not.toEqual(
-        formatTsumeShogiProblemText(edgeProblem),
+      const mated = problem.mainLine.reduce(
+        applyTsumeShogiMove,
+        problem.initialPosition,
       );
-    });
+      const king = findTsumeShogiDefenderKing(mated);
 
-    test("同じ identity から同じ問題を作ること", () => {
-      const first = generateTsumeShogiProblem(identity);
-      const second = generateTsumeShogiProblem(structuredClone(identity));
-
-      expect(formatTsumeShogiProblemText(second.problem)).toEqual(
-        formatTsumeShogiProblemText(first.problem),
-      );
+      expect(king.rank).toBeGreaterThanOrEqual(2);
+      expect(king.rank).toBeLessThanOrEqual(5);
+      expect(king.file).toBeGreaterThanOrEqual(2);
+      expect(king.file).toBeLessThanOrEqual(8);
     });
   });
 

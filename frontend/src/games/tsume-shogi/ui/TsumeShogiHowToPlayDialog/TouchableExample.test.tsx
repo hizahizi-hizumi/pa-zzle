@@ -12,7 +12,6 @@ import { TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS } from "@/games/tsume-shogi/play/us
 import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import {
   checkRuleExample,
-  interpositionExample,
   mateCountExample,
   mateRuleExample,
   promotionOperationExample,
@@ -94,12 +93,12 @@ function countHints(): number {
 }
 
 /** 盤の升に付けた ✓ / ✕ の札。 */
-function listCandidateMarks(verdict?: "allowed" | "disallowed"): Element[] {
-  const selector =
-    verdict === undefined
-      ? "[data-how-to-play-verdict-mark]"
-      : `[data-how-to-play-verdict-mark="${verdict}"]`;
-  return [...getBoard().querySelectorAll(selector)];
+function listCandidateMarks(verdict: "allowed" | "disallowed"): Element[] {
+  return [
+    ...getBoard().querySelectorAll(
+      `[data-how-to-play-verdict-mark="${verdict}"]`,
+    ),
+  ];
 }
 
 function getResetButton(): HTMLButtonElement {
@@ -134,24 +133,11 @@ describe("TouchableExample", () => {
       expect(screen.getByRole("figure", { name: "指せない" })).toBeTruthy();
       expect(getResetButton().disabled).toBe(false);
     });
-
-    describe("王手にならない升で弾かれた場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getSquare("3四"));
-      });
-
-      test("選んだ金を押して選ぶのをやめると、札と凡例を消して、金に手がかりを付けること", () => {
-        fireEvent.click(getSquare("3三"));
-
-        expect(listCandidateMarks()).toHaveLength(0);
-        expect(countHints()).toBe(1);
-      });
-    });
   });
 
   describe("王手を指す場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderExample(checkRuleExample);
     });
 
@@ -162,37 +148,21 @@ describe("TouchableExample", () => {
       expect(getResetButton().disabled).toBe(false);
     });
 
-    describe("2二に指した後の場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getSquare("2二"));
+    test("2二に指すと、本番と同じ間を置いて、玉方が金を取らずに逃げる手を指し、応手の音を鳴らすこと", () => {
+      fireEvent.click(getSquare("2二"));
+      act(() => {
+        vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS);
       });
+      const playedSounds = readPlayedSounds();
+      const kingSquareLabel = getSquare("1三").getAttribute("aria-label");
+      const goldSquareLabel = getSquare("2二").getAttribute("aria-label");
 
-      test("本番と同じ間を置いて、玉方が金を取らずに逃げる手を指し、応手の音を鳴らすこと", () => {
-        act(() => {
-          vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS);
-        });
-
-        expect(readPlayedSounds()).toEqual([
-          expect.stringContaining("moved"),
-          expect.stringContaining("replied"),
-        ]);
-        expect(getSquare("1三").getAttribute("aria-label")).toBe(
-          "1三 玉方の玉",
-        );
-        expect(getSquare("2二").getAttribute("aria-label")).toBe(
-          "2二 攻方の金",
-        );
-      });
-
-      test("元に戻すボタンを押すと、最初の姿に戻すこと", () => {
-        fireEvent.click(getResetButton());
-
-        expect(getSquare("3三").getAttribute("aria-label")).toBe(
-          "3三 攻方の金",
-        );
-        expect(getSquare("3三").getAttribute("aria-pressed")).toBe("true");
-        expect(getResetButton().disabled).toBe(true);
-      });
+      expect(playedSounds).toEqual([
+        expect.stringContaining("moved"),
+        expect.stringContaining("replied"),
+      ]);
+      expect(kingSquareLabel).toBe("1三 玉方の玉");
+      expect(goldSquareLabel).toBe("2二 攻方の金");
     });
   });
 
@@ -211,7 +181,7 @@ describe("TouchableExample", () => {
 
   describe("手数のルールの例の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderExample(mateCountExample);
     });
 
@@ -224,50 +194,33 @@ describe("TouchableExample", () => {
       ).toBeNull();
     });
 
-    test("銀を2三に打つと、玉方の応手を待つ間は手がかりを消すこと", () => {
-      fireEvent.click(getHandPiece("銀"));
-      fireEvent.click(getSquare("2三"));
-
-      expect(countHints()).toBe(0);
-    });
-
-    describe("銀を2三に打った場合", () => {
+    describe("銀を選んだ場合", () => {
       beforeEach(() => {
         fireEvent.click(getHandPiece("銀"));
-        fireEvent.click(getSquare("2三"));
       });
 
-      test("玉方の応手の後に、次の手の手がかりを出し、残りの手数を言うこと", () => {
+      test("2三に打つと、玉方の応手を待つ間は手がかりを消すこと", () => {
+        fireEvent.click(getSquare("2三"));
+        const hints = countHints();
+
+        expect(hints).toBe(0);
+      });
+
+      test("2三に打つと、玉方の応手の後に、次の手の手がかりを出し、残りの手数を言うこと", () => {
+        fireEvent.click(getSquare("2三"));
         act(() => {
           vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS);
         });
+        const hints = countHints();
+        const remainingFigure = screen.queryByRole("figure", {
+          name: "あと1手",
+        });
+        const record = screen.getByRole("status").textContent;
 
-        expect(countHints()).toBe(1);
-        expect(screen.getByRole("figure", { name: "あと1手" })).toBeTruthy();
-        expect(screen.getByRole("status").textContent).toBe("▲2三銀△2一玉");
+        expect(hints).toBe(1);
+        expect(remainingFigure).not.toBeNull();
+        expect(record).toBe("▲2三銀△2一玉");
       });
-    });
-  });
-
-  describe("玉方の持駒のルールの例で香車を打った場合", () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-      renderExample(interpositionExample);
-      fireEvent.click(getHandPiece("香車"));
-      fireEvent.click(getSquare("1三"));
-    });
-
-    test("本番と同じ間を置いて、玉方が駒箱の飛車を間に打ち、そのことを言うこと", () => {
-      act(() => {
-        vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS);
-      });
-
-      expect(getSquare("1二").getAttribute("aria-label")).toBe(
-        "1二 玉方の飛車",
-      );
-      expect(
-        screen.getByRole("figure", { name: "飛車を間に打って防いだ" }),
-      ).toBeTruthy();
     });
   });
 
@@ -295,37 +248,28 @@ describe("TouchableExample", () => {
       });
     });
 
-    describe("王手を指して玉方が応じた後の場合", () => {
-      let animatedBefore: number;
+    describe("王手を指して玉方が応じた場合", () => {
+      let animatedByMove: number;
 
       beforeEach(() => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         rerenderExample = renderExample(checkRuleExample);
         fireEvent.click(getSquare("2二"));
         act(() => {
           vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS);
         });
-        animatedBefore = animate.mock.calls.length;
+        animatedByMove = animate.mock.calls.length;
       });
 
       test("指した手と応手を動かして見せること", () => {
-        const animated = animatedBefore;
+        const animated = animatedByMove;
 
         expect(animated).toBeGreaterThan(0);
       });
 
       test("親から描き直しても、同じ手を動かし直さないこと", () => {
         rerenderExample();
-
-        const animatedAgain = animate.mock.calls.length - animatedBefore;
-
-        expect(animatedAgain).toBe(0);
-      });
-
-      test("駒を選んでも、同じ手を動かし直さないこと", () => {
-        fireEvent.click(getSquare("2二"));
-
-        const animatedAgain = animate.mock.calls.length - animatedBefore;
+        const animatedAgain = animate.mock.calls.length - animatedByMove;
 
         expect(animatedAgain).toBe(0);
       });
@@ -342,9 +286,15 @@ describe("TouchableExample", () => {
       fireEvent.click(getSquare("1三"));
 
       const picker = screen.getByRole("group", { name: "成・不成" });
-      expect(within(picker).getByRole("button", { name: "成" })).toBeTruthy();
-      expect(countHints()).toBe(1);
-      expect(getSquare("1一").getAttribute("aria-label")).toBe("1一 玉方の玉");
+      const promoteButton = within(picker).queryByRole("button", {
+        name: "成",
+      });
+      const hints = countHints();
+      const kingSquareName = getSquare("1一").getAttribute("aria-label");
+
+      expect(promoteButton).not.toBeNull();
+      expect(hints).toBe(1);
+      expect(kingSquareName).toBe("1一 玉方の玉");
     });
 
     describe("飛車を1三へ動かした場合", () => {

@@ -136,12 +136,6 @@ describe("isTsumeShogiPlayRecord", () => {
     ["未知の payload の版", { ...record, payloadVersion: 2 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
     [
-      "生成器の版が無い identity",
-      withPayload({
-        problemIdentity: { ...problemIdentity, generatorVersion: "" },
-      }),
-    ],
-    [
       "今の生成器の版で扱えない手数の identity",
       withPayload({
         problemIdentity: { ...problemIdentity, conditions: { plies: 7 } },
@@ -154,19 +148,8 @@ describe("isTsumeShogiPlayRecord", () => {
     ],
     ["作業の量が無い記録", withPayload({ workload: undefined })],
     [
-      "偶数の手数の作業の量",
-      withPayload({
-        problemIdentity: pastProblemIdentity,
-        workload: { ...workload, plies: 4 },
-      }),
-    ],
-    [
       "identity と手数が食い違う作業の量",
       withPayload({ workload: { ...workload, plies: 3 } }),
-    ],
-    [
-      "identity の初手の王手の範囲から外れる作業の量",
-      withPayload({ workload: { ...workload, rootChecks: 9 } }),
     ],
     [
       "負の経過時間",

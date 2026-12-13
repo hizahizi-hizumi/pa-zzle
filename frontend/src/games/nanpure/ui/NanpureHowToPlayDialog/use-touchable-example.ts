@@ -4,24 +4,22 @@ import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePa
 import type { NanpureOperation } from "@/games/nanpure/play/use-nanpure-play";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import {
-  clearNanpureSessionCell,
-  type NanpureSession,
-} from "@/games/nanpure/session/session";
-import {
-  createNanpureExampleSession,
-  getNanpureExampleInputAvailability,
-  inputNanpureExampleDigit,
   isSameNanpureExampleBoard,
   type NanpureExampleInputAvailability,
   type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import {
+  createInitialNanpureExampleGroupState,
+  getNanpureExampleGroupAvailability,
+  type NanpureExampleGroupState,
+  type NanpureExamplePress,
+  pressNanpureExampleGroup,
+} from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
+import {
   createNanpureExampleHintProgress,
   findNanpureExampleHint,
   followNanpureExampleHint,
-  type NanpureExampleGroupState,
   type NanpureExampleHintProgress,
-  type NanpureExamplePress,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-hint";
 import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-effects";
 
@@ -35,16 +33,6 @@ type NanpureTouchableExample = {
   erase: () => void;
   toggleNotesMode: () => void;
 };
-
-function createInitialState(
-  boards: readonly NanpureHowToPlayBoard[],
-): NanpureExampleGroupState {
-  return {
-    sessions: boards.map(createNanpureExampleSession),
-    selection: null,
-    notesMode: false,
-  };
-}
 
 function differsFromInitial(
   state: NanpureExampleGroupState,
@@ -73,7 +61,9 @@ export function useTouchableExample(
   boards: readonly NanpureHowToPlayBoard[],
   hints: readonly NanpureExamplePress[],
 ): NanpureTouchableExample {
-  const [initial] = useState(() => createInitialState(boards));
+  const [initial] = useState(() =>
+    createInitialNanpureExampleGroupState(boards),
+  );
   const [state, setState] = useState(initial);
   const [hintProgress, setHintProgress] = useState<NanpureExampleHintProgress>(
     () => createNanpureExampleHintProgress(initial),
@@ -84,103 +74,47 @@ export function useTouchableExample(
 
   useNanpureSoundEffects(operation, "playing");
 
-  function apply(press: NanpureExamplePress, next: NanpureExampleGroupState) {
-    setState(next);
+  function press(pressed: NanpureExamplePress) {
+    const result = pressNanpureExampleGroup(state, pressed);
+    if (result === null) {
+      return;
+    }
+    setState(result.state);
     setHintProgress(
-      followNanpureExampleHint(hints, hintProgress, press, next, initial),
+      followNanpureExampleHint(
+        hints,
+        hintProgress,
+        pressed,
+        result.state,
+        initial,
+      ),
     );
-    reportChange(differsFromInitial(next, initial));
-  }
-
-  function notify(type: NanpureOperation["type"]) {
-    operationIdRef.current += 1;
-    setOperation({ id: operationIdRef.current, type });
+    reportChange(differsFromInitial(result.state, initial));
+    if (result.sound !== null) {
+      operationIdRef.current += 1;
+      setOperation({ id: operationIdRef.current, type: result.sound });
+    }
   }
 
   function selectCell(board: number, cellIndex: number) {
-    apply(
-      { kind: "cell", board, cellIndex },
-      {
-        ...state,
-        selection: { board, cellIndex },
-      },
-    );
-  }
-
-  /** マスを選んでいる盤面と、選んでいるマス。マスを選んでいないときは `null`。 */
-  function findSelectedSession(): {
-    board: number;
-    cellIndex: number;
-    session: NanpureSession;
-  } | null {
-    const { selection } = state;
-    const session =
-      selection === null ? undefined : state.sessions[selection.board];
-    return selection === null || session === undefined
-      ? null
-      : { ...selection, session };
-  }
-
-  /** 選んでいる盤面を `next` に替えた面の状態。 */
-  function withSession(board: number, next: NanpureSession) {
-    return {
-      ...state,
-      sessions: state.sessions.map((current, index) =>
-        index === board ? next : current,
-      ),
-    };
+    press({ kind: "cell", board, cellIndex });
   }
 
   function inputDigit(digit: NanpureDigit) {
-    const selected = findSelectedSession();
-    if (selected === null) {
-      return;
-    }
-    const { session, sound } = inputNanpureExampleDigit(
-      selected.session,
-      selected.cellIndex,
-      digit,
-      state.notesMode,
-    );
-    // 音が無いのは、盤面が変わらなかったときだけ。
-    if (sound === null) {
-      return;
-    }
-    apply({ kind: "digit", digit }, withSession(selected.board, session));
-    notify(sound);
+    press({ kind: "digit", digit });
   }
 
   function erase() {
-    const selected = findSelectedSession();
-    if (selected === null) {
-      return;
-    }
-    const session = clearNanpureSessionCell(
-      selected.session,
-      selected.cellIndex,
-    );
-    if (session !== selected.session) {
-      apply({ kind: "erase" }, withSession(selected.board, session));
-    }
+    press({ kind: "erase" });
   }
 
   function toggleNotesMode() {
-    apply({ kind: "notes" }, { ...state, notesMode: !state.notesMode });
+    press({ kind: "notes" });
   }
-
-  const selectedSession = state.sessions[state.selection?.board ?? 0];
-  const availability =
-    selectedSession === undefined
-      ? { canEnterDigit: false, canErase: false, completedDigits: [] }
-      : getNanpureExampleInputAvailability(
-          selectedSession,
-          state.selection?.cellIndex ?? null,
-          state.notesMode,
-        );
 
   return {
     state,
-    availability,
+    availability: getNanpureExampleGroupAvailability(state),
     hint: findNanpureExampleHint(hints, hintProgress, state),
     selectCell,
     inputDigit,

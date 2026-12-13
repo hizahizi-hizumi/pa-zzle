@@ -57,16 +57,18 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type MinesweeperTutorialProps = {
-  open: boolean;
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type MinesweeperTutorialProgress = TutorialProgress<
   MinesweeperTutorialRuleId,
   MinesweeperTutorialBoardState
 >;
+
+type MinesweeperTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
+  initialProgress?: MinesweeperTutorialProgress;
+  onClose: () => void;
+};
 
 type MinesweeperTutorialRecall = {
   id: number;
@@ -136,10 +138,11 @@ function getCellCues(
 export function MinesweeperTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: MinesweeperTutorialProps) {
-  const [progress, setProgress] = useState<MinesweeperTutorialProgress>(() =>
-    startTutorial(minesweeperTutorial),
+  const [progress, setProgress] = useState<MinesweeperTutorialProgress>(
+    () => initialProgress ?? startTutorial(minesweeperTutorial),
   );
   const [mode, setMode] = useState<MinesweeperInputMode>("reveal");
   const [operation, setOperation] = useState<MinesweeperOperation | null>(null);

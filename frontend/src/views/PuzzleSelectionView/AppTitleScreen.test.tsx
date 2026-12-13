@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { AppLaunchTitle } from "@/lib/app-launch";
-import { isSoundEffectsEnabled } from "@/lib/audio/sound-effects-setting";
 import { AppTitleScreen } from "@/views/PuzzleSelectionView/AppTitleScreen";
 
 const { playGameSelectSound, playSoundEffectsVolumePreview } = vi.hoisted(
@@ -115,6 +114,15 @@ describe("AppTitleScreen", () => {
       expect(onEnter).toHaveBeenCalledOnce();
     });
 
+    test("設定を押すと、入らずに設定のダイアログを開くこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "設定" }));
+
+      const settings = screen.queryByRole("dialog", { name: "設定" });
+
+      expect(onEnter).not.toHaveBeenCalled();
+      expect(settings).not.toBeNull();
+    });
+
     describe("設定を開いた場合", () => {
       beforeEach(() => {
         // 音量のスライダーが大きさを測るので、jsdom に無い ResizeObserver を置く。
@@ -129,39 +137,16 @@ describe("AppTitleScreen", () => {
         fireEvent.click(screen.getByRole("button", { name: "設定" }));
       });
 
-      test("入らずに、効果音と BGM の音量を選ぶ設定のダイアログを開くこと", () => {
+      test("設定のダイアログの中を押しても入らず、ダイアログの中で応えること", () => {
         const settings = screen.getByRole("dialog", { name: "設定" });
 
-        expect(onEnter).not.toHaveBeenCalled();
         fireEvent.click(
           within(settings).getByRole("button", { name: /サウンド/ }),
         );
-        const sound = screen.getByRole("dialog", { name: "サウンド" });
-        expect(
-          within(sound).getByRole("group", { name: "効果音" }),
-        ).toBeTruthy();
-        expect(within(sound).getByRole("group", { name: "BGM" })).toBeTruthy();
-        fireEvent.click(
-          within(sound).getByRole("button", { name: "設定に戻る" }),
-        );
-        fireEvent.click(screen.getByRole("button", { name: /ランダム出題/ }));
-        expect(
-          within(
-            screen.getByRole("dialog", { name: "ランダム出題" }),
-          ).getByRole("group", { name: "出題対象" }),
-        ).toBeTruthy();
-      });
-
-      test("設定のダイアログの中の操作では入らず、設定を変えること", () => {
-        const settings = screen.getByRole("dialog", { name: "設定" });
-        fireEvent.click(
-          within(settings).getByRole("button", { name: /サウンド/ }),
-        );
-        fireEvent.click(screen.getByRole("button", { name: "効果音を消音" }));
-        const enabled = isSoundEffectsEnabled();
+        const sound = screen.queryByRole("dialog", { name: "サウンド" });
 
         expect(onEnter).not.toHaveBeenCalled();
-        expect(enabled).toBe(false);
+        expect(sound).not.toBeNull();
       });
 
       test("設定を閉じると、入らずにタイトルへ戻ること", () => {

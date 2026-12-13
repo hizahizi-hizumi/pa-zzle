@@ -1,11 +1,10 @@
 ---
 name: design-game-pictogram-showcase
 description: >
-  This skill should be used when designing, refining, or reviewing the showcase pictogram of the pa-zzle game
-  selection screen: the colored, animated pictogram of the selected puzzle. Triggers include
-  "showcase pictogram", "hero pictogram", "colored pictogram", "animated pictogram", "pictogram animation",
-  "pictogramShowcaseSvg", "pictogram-showcase.svg", "選択中パズルの姿", "色付きピクトグラム",
-  "動くピクトグラム". Not for the monochrome pictogram.svg (use design-game-pictogram).
+  Designs, refines, or reviews the showcase pictogram of the pa-zzle game selection screen: the colored,
+  animated pictogram of the selected puzzle (pictogram-showcase.svg).
+  Use when asked to make or revise it ("動くピクトグラムを作って", "design the showcase pictogram").
+  For the monochrome pictogram.svg, use design-game-pictogram.
 argument-hint: <game-id>
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/check_animation.py *), Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/check_self_review.py *), Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py *), Bash(python3 .claude/skills/design-game-pictogram-showcase/scripts/resolve_color.py *), Bash(node .claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs *), Bash(node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs *), Bash(node .claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs *), Bash(python3 /tmp/pictogram-showcase-*), Bash(node /tmp/pictogram-showcase-*), Bash(bun run --cwd frontend *)
 ---
@@ -166,7 +165,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <ht
 2. `frontend/src/games/<game>/assets/pictogram-showcase.svg` に置く。
 3. `frontend/src/app/game-integration/<game>/<game>-catalog-entry.tsx` で `?raw` import し、`pictogramShowcaseSvg` に渡す。
 4. `bun run --cwd frontend check` / `typecheck` / `test` を通す。
-5. `bun run --cwd frontend dev` をバックグラウンドで起動し、実アプリのホームで、ヒーロー・一覧の選択中・ライト/ダーク・動きを減らす設定と、選んだ瞬間に形が変わらず（変わるのは色だけ）静止状態から動き始めること（タイトルを閉じた直後も含む）を確かめる（このための Node スクリプトは作業物の置き場所に書く）。
+5. `bun run --cwd frontend dev` をバックグラウンドで起動し、実アプリのホームで、ヒーロー・一覧の選択中・動きを減らす設定と、選んだ瞬間に形が変わらず（変わるのは色だけ）静止状態から動き始めること（タイトルを閉じた直後も含む）を確かめる（このための Node スクリプトは作業物の置き場所に書く）。
 
 ## 参照する正本
 
@@ -184,7 +183,7 @@ node .claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs <ht
 - `${CLAUDE_PROJECT_DIR}/scripts/screen-check-devices.cjs` — 端末の名前（`iphone-16`・`iphone-6`・`pc`）を Playwright の設定に変える。
   - `check_gallery.cjs` の `--device` が使う。
   - どの端末をいつ使うかは `docs/開発/画面レビュー手順.md` の「2. 実ブラウザで描画する」。
-- `DESIGN.md` の「コンポーネント」の「ゲームを表す表現」「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`（ホーム）、`docs/adr/ADR-0016-selected-pictogram-color-motion.md`。
+- `DESIGN.md` の「コンポーネント」の「ゲームを表す表現」「ゲームピクトグラム」と「動き」、`docs/プロダクト/画面/SCR-001-ホーム.md`（ホーム）。
 
 ## 制約
 

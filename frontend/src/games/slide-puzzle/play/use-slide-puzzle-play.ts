@@ -8,6 +8,7 @@ import {
   startPlaySession,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -197,7 +198,7 @@ export function useSlidePuzzlePlay(
   );
   const { session, problemIdentity, optimalMoveCount } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const slideTile = useCallback((tileIndex: number) => {
     const movedAt = Date.now();
@@ -302,3 +303,5 @@ export function useSlidePuzzlePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

@@ -1,7 +1,13 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
+import type { TsumeShogiOperation } from "@/games/tsume-shogi/play/tsume-shogi-operation";
+import {
+  type TsumeShogiPlayState,
+  tsumeShogiPlayStateCodec,
+} from "@/games/tsume-shogi/play/tsume-shogi-play-state";
 import {
   _private,
   formatTsumeShogiSquareKey,
@@ -10,7 +16,6 @@ import {
   type TsumeShogiPlay,
   useTsumeShogiPlay,
 } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
-import type { TsumeShogiProblem } from "@/games/tsume-shogi/problem/problem";
 import { storeTsumeShogiProblemPool } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
 import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
@@ -24,12 +29,15 @@ import {
   listTsumeShogiBoardPieces,
 } from "@/games/tsume-shogi/puzzle/position";
 import {
-  calculateTsumeShogiPlayScore,
-  _private as scorePrivate,
-} from "@/games/tsume-shogi/score";
-import type { TsumeShogiSessionTurn } from "@/games/tsume-shogi/session/session";
-
-const { calculateTsumeShogiSpeedFullScoreMs } = scorePrivate;
+  chooseTsumeShogiSessionPromotion,
+  createTsumeShogiSession,
+  playTsumeShogiSessionDefenderReply,
+  type TsumeShogiSession,
+  type TsumeShogiSessionTurn,
+  tapTsumeShogiSessionHand,
+  tapTsumeShogiSessionSquare,
+  undoTsumeShogiSession,
+} from "@/games/tsume-shogi/session/session";
 
 vi.mock("@/games/problem-seed", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/games/problem-seed")>()),
@@ -44,45 +52,81 @@ type HookResult = { current: TsumeShogiPlay };
 const difficulty = "2";
 const seed = "use-tsume-shogi-play-a";
 const pooled = selectTsumeShogiProblemForDifficulty(difficulty, seed);
+// 作意の初手（9f9e）は敵陣に入らないので、成・不成を選ばずに指せる。
 const fivePly = selectTsumeShogiProblemForDifficulty("3", seed);
+const fivePlyId = createProblemId(fivePly.identity);
+const fivePlyMainLine = fivePly.problem.mainLine;
+const startedAt = 1_000;
+const operatedAt = 2_000;
 
-function playMainLine(
-  result: HookResult,
-  problem: TsumeShogiProblem,
-  plies = problem.mainLine.length,
-): void {
-  problem.mainLine.slice(0, plies).forEach((move, index) => {
-    if (index % 2 === 1) return;
-
-    playAttackerMove(result, move);
-    act(() => vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS));
-  });
+function selectAttackerPiece(
+  session: TsumeShogiSession,
+  move: TsumeShogiMove,
+): TsumeShogiSession {
+  return move.kind === "drop"
+    ? tapTsumeShogiSessionHand(session, move.pieceType)
+    : tapTsumeShogiSessionSquare(session, move.from, operatedAt);
 }
 
-/** 玉方の応手の間は進めない。 */
-function playAttackerMove(result: HookResult, move: TsumeShogiMove): void {
-  if (move.kind === "drop") {
-    act(() => result.current.selectHandPiece(move.pieceType));
-  } else {
-    act(() => result.current.selectSquare(move.from));
-  }
-  act(() => result.current.selectSquare(move.to));
-  if (result.current.promotionChoice) {
-    act(() =>
-      result.current.choosePromotion(move.kind === "board" && move.promote),
+/** 作意の先頭から `plies` 手までを、玉方の応手も盤面に指した session にする。 */
+function playMainLine(plies: number): TsumeShogiSession {
+  let session = createTsumeShogiSession(fivePly.problem, startedAt);
+  for (const [index, move] of fivePlyMainLine.slice(0, plies).entries()) {
+    if (index % 2 === 1) continue;
+
+    session = tapTsumeShogiSessionSquare(
+      selectAttackerPiece(session, move),
+      move.to,
+      operatedAt,
     );
+    if (session.promotionChoice) {
+      session = chooseTsumeShogiSessionPromotion(
+        session,
+        move.kind === "board" && move.promote,
+        operatedAt,
+      );
+    }
+    session = playTsumeShogiSessionDefenderReply(session);
   }
+  return session;
 }
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
+const afterFirstTurn = playMainLine(2);
+const afterSecondTurn = playMainLine(4);
+
+function createPlayState(
+  session: TsumeShogiSession,
+  restoredTurn: TsumeShogiSessionTurn | null = null,
+): TsumeShogiPlayState {
+  return {
+    session,
+    restoredTurn,
+    operation: null,
+    progress: "playing",
+    problemIdentity: fivePly.identity,
+    workload: fivePly.workload,
+    poolReference: fivePly.poolReference,
+  };
+}
+
+function saveFivePlyPlay(state: TsumeShogiPlayState): void {
+  savePlayState("tsume-shogi", fivePlyId, state, tsumeShogiPlayStateCodec);
+}
+
+function renderFivePlyPlay(): HookResult {
+  return renderHook(() => useTsumeShogiPlay("3", fivePly, undefined, fivePlyId))
+    .result;
+}
+
+function formatShownMoves(result: HookResult): string[] {
+  return result.current.shownMoves.map(({ move }) =>
+    formatTsumeShogiMoveUsi(move),
+  );
+}
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.mocked(createProblemSeed).mockReset();
-  window.sessionStorage.clear();
 });
 
 describe("useTsumeShogiPlay", () => {
@@ -108,32 +152,10 @@ describe("useTsumeShogiPlay", () => {
       expect(playResult).toBeNull();
     });
 
-    describe("作意どおりに詰ませた場合", () => {
-      beforeEach(() => {
-        playMainLine(result, pooled.problem);
-      });
+    test("操作する前は操作を知らせないこと", () => {
+      const { operation } = result.current;
 
-      test("プレイの事実と作業の量から評価を返すこと", () => {
-        const { result: playResult } = result.current;
-        const elapsedMs = playResult?.elapsedMs ?? 0;
-
-        expect(playResult).toMatchObject({
-          wrongCheckCount: 0,
-          workload: pooled.workload,
-          speedRule: {
-            fullScoreMs: calculateTsumeShogiSpeedFullScoreMs(pooled.workload),
-            zeroScoreMs:
-              calculateTsumeShogiSpeedFullScoreMs(pooled.workload) * 3,
-          },
-          timeDeltaMs:
-            elapsedMs - calculateTsumeShogiSpeedFullScoreMs(pooled.workload),
-          score: calculateTsumeShogiPlayScore({
-            elapsedMs,
-            wrongCheckCount: 0,
-            workload: pooled.workload,
-          }),
-        });
-      });
+      expect(operation).toBeNull();
     });
   });
 
@@ -179,112 +201,194 @@ describe("useTsumeShogiPlay", () => {
     });
   });
 
-  describe("2つ目の王手まで指して待ったをした場合", () => {
+  describe("作意の初手の駒を選んだ盤面の場合", () => {
+    const firstMove = fivePlyMainLine[0]!;
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useTsumeShogiPlay("3", fivePly)));
-      playMainLine(result, fivePly.problem, 4);
-      act(() => result.current.undo());
-    });
-
-    test("1つ目の組の手を、指した手ではなく盤面に戻ってきた手として返すこと", () => {
-      const { shownMoves, shownMovesRestored } = result.current;
-
-      expect(
-        shownMoves.map(({ move }) => formatTsumeShogiMoveUsi(move)),
-      ).toEqual(
-        fivePly.problem.mainLine.slice(0, 2).map(formatTsumeShogiMoveUsi),
-      );
-      expect(shownMovesRestored).toBe(true);
-    });
-  });
-
-  describe("同じタブでのプレイ復元", () => {
-    const problemId = createProblemId(fivePly.identity);
-
-    test("駒の選択と開始時刻を、画面を開き直しても維持すること", () => {
-      const first = renderHook(() =>
-        useTsumeShogiPlay("3", fivePly, undefined, problemId),
-      );
-      const startedAt = first.result.current.startedAt;
-      const move = fivePly.problem.mainLine[0]!;
-      if (move.kind === "drop") {
-        act(() => first.result.current.selectHandPiece(move.pieceType));
-      } else {
-        act(() => first.result.current.selectSquare(move.from));
-      }
-      const selection = first.result.current.selection;
-      expect(selection).not.toBeNull();
-      first.unmount();
-
-      const resumed = renderHook(() =>
-        useTsumeShogiPlay("3", fivePly, undefined, problemId),
-      );
-      expect(resumed.result.current.startedAt).toBe(startedAt);
-      expect(resumed.result.current.selection).toEqual(selection);
-      expect(resumed.result.current.boardPieces.length).toBeGreaterThan(0);
-    });
-
-    test("着手・玉方の応手・待ったの履歴を、盤面を壊さず復元すること", () => {
-      const first = renderHook(() =>
-        useTsumeShogiPlay("3", fivePly, undefined, problemId),
-      );
-      playMainLine(first.result, fivePly.problem, 4);
-      act(() => first.result.current.undo());
-      const startedAt = first.result.current.startedAt;
-      const shownBefore = first.result.current.shownMoves.map(({ move }) =>
-        formatTsumeShogiMoveUsi(move),
-      );
-      expect(first.result.current.shownMovesRestored).toBe(true);
-      first.unmount();
-
-      const resumed = renderHook(() =>
-        useTsumeShogiPlay("3", fivePly, undefined, problemId),
-      );
-      expect(resumed.result.current.startedAt).toBe(startedAt);
-      expect(resumed.result.current.shownMovesRestored).toBe(true);
-      expect(
-        resumed.result.current.shownMoves.map(({ move }) =>
-          formatTsumeShogiMoveUsi(move),
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      saveFivePlyPlay(
+        createPlayState(
+          selectAttackerPiece(
+            createTsumeShogiSession(fivePly.problem, startedAt),
+            firstMove,
+          ),
         ),
-      ).toEqual(shownBefore);
-      expect(resumed.result.current.session.undoCount).toBe(1);
-      expect(resumed.result.current.boardPieces.length).toBeGreaterThan(0);
-      act(() => resumed.result.current.restart());
-      expect(resumed.result.current.session.restartCount).toBe(1);
+      );
+      result = renderFivePlyPlay();
     });
 
-    test("破損した局面を復元しないこと", () => {
-      const first = renderHook(() =>
-        useTsumeShogiPlay("3", fivePly, undefined, problemId),
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("王手を指すと指したことを知らせること", () => {
+      act(() => result.current.selectSquare(firstMove.to));
+      const { operation } = result.current;
+
+      expect(operation?.type).toBe("moved");
+    });
+
+    test("王手を指すと、間を置いて玉方の応手を盤面に指し、応じたことを別の id で知らせること", () => {
+      act(() => result.current.selectSquare(firstMove.to));
+      const movedId = result.current.operation?.id;
+      act(() => vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS));
+      const shownMoves = formatShownMoves(result);
+      const { operation } = result.current;
+
+      expect(shownMoves).toEqual(
+        fivePlyMainLine.slice(0, 2).map(formatTsumeShogiMoveUsi),
       );
-      first.unmount();
-      const key = "pa-zzle.active-play.v1.tsume-shogi";
-      const saved = JSON.parse(window.sessionStorage.getItem(key)!);
-      saved.state.session.puzzleState = "invalid SFEN";
-      window.sessionStorage.setItem(key, JSON.stringify(saved));
-      const resumed = renderHook(() =>
-        useTsumeShogiPlay("3", fivePly, undefined, problemId),
-      );
-      expect(resumed.result.current.boardPieces.length).toBeGreaterThan(0);
-      expect(resumed.result.current.session.turns).toHaveLength(0);
+      expect(operation?.type).toBe("replied");
+      expect(operation?.id).not.toBe(movedId);
     });
   });
 
-  describe("2つ目の王手を指して玉方が応じた場合", () => {
+  describe("2つ目の王手に玉方が応じた盤面の場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useTsumeShogiPlay("3", fivePly)));
-      playMainLine(result, fivePly.problem, 4);
+      saveFivePlyPlay(createPlayState(afterSecondTurn));
+      result = renderFivePlyPlay();
     });
 
     test("前の組の玉方の手の移動先を、棋譜の「同」のために返すこと", () => {
       const { precedingMoveTo } = result.current;
 
-      expect(precedingMoveTo).toEqual(fivePly.problem.mainLine[1]!.to);
+      expect(precedingMoveTo).toEqual(fivePlyMainLine[1]!.to);
     });
+
+    test("待ったで、1つ目の組の手を、指した手ではなく盤面に戻ってきた手として返すこと", () => {
+      act(() => result.current.undo());
+      const shownMoves = formatShownMoves(result);
+      const { shownMovesRestored } = result.current;
+
+      expect(shownMoves).toEqual(
+        fivePlyMainLine.slice(0, 2).map(formatTsumeShogiMoveUsi),
+      );
+      expect(shownMovesRestored).toBe(true);
+    });
+  });
+
+  describe("詰める手の持駒を選んだ盤面の場合", () => {
+    const mateMove = fivePlyMainLine[4]!;
+    let result: HookResult;
+
+    beforeEach(() => {
+      saveFivePlyPlay(
+        createPlayState(selectAttackerPiece(afterSecondTurn, mateMove)),
+      );
+      result = renderFivePlyPlay();
+    });
+
+    test("詰めると完成演出へ進み、作業の量で誤王手の無い結果を作ること", () => {
+      act(() => result.current.selectSquare(mateMove.to));
+      const { status, progress, result: playResult } = result.current;
+
+      expect({ status, progress }).toEqual({
+        status: "cleared",
+        progress: "clearing",
+      });
+      expect(playResult).toMatchObject({
+        wrongCheckCount: 0,
+        workload: fivePly.workload,
+      });
+    });
+  });
+
+  describe("待ったで戻してから駒を選んだプレイを保存した場合", () => {
+    const undone = undoTsumeShogiSession(afterSecondTurn);
+    const selected = selectAttackerPiece(undone, fivePlyMainLine[2]!);
+    let result: HookResult;
+
+    beforeEach(() => {
+      saveFivePlyPlay(createPlayState(selected, selected.turns.at(-1)));
+      result = renderFivePlyPlay();
+    });
+
+    test("開き直すと、手の並び・回数・選んだ駒・開始時刻と、戻ってきた手の見せ方を引き継ぐこと", () => {
+      const {
+        startedAt: resumedStartedAt,
+        selection,
+        session,
+        shownMovesRestored,
+        boardPieces,
+      } = result.current;
+      const shownMoves = formatShownMoves(result);
+
+      expect(shownMoves).toEqual(
+        fivePlyMainLine.slice(0, 2).map(formatTsumeShogiMoveUsi),
+      );
+      expect(shownMovesRestored).toBe(true);
+      expect(session.undoCount).toBe(1);
+      expect(selection).toEqual(selected.selection);
+      expect(resumedStartedAt).toBe(startedAt);
+      expect(boardPieces.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("壊れた局面を保存した場合", () => {
+    const key = "pa-zzle.active-play.v1.tsume-shogi";
+    let result: HookResult;
+
+    beforeEach(() => {
+      saveFivePlyPlay(createPlayState(afterFirstTurn));
+      const saved = JSON.parse(window.sessionStorage.getItem(key)!);
+      saved.state.session.puzzleState = "invalid SFEN";
+      window.sessionStorage.setItem(key, JSON.stringify(saved));
+      result = renderFivePlyPlay();
+    });
+
+    test("開き直すと、保存した局面を使わず初期局面から始めること", () => {
+      const { boardPieces, session } = result.current;
+
+      expect(boardPieces.length).toBeGreaterThan(0);
+      expect(session.turns).toHaveLength(0);
+    });
+  });
+});
+
+describe("applySession", () => {
+  const { applySession } = _private;
+  const previousOperation: TsumeShogiOperation = { id: 3, type: "replied" };
+  const secondMove = fivePlyMainLine[2]!;
+  const pieceSelected = selectAttackerPiece(afterFirstTurn, secondMove);
+  const afterSecondCheck = tapTsumeShogiSessionSquare(
+    pieceSelected,
+    secondMove.to,
+    operatedAt,
+  );
+  const undone = undoTsumeShogiSession(afterSecondTurn);
+  const afterFirstTurnState: TsumeShogiPlayState = {
+    ...createPlayState(afterFirstTurn),
+    operation: previousOperation,
+  };
+  const afterSecondTurnState: TsumeShogiPlayState = {
+    ...createPlayState(afterSecondTurn),
+    operation: previousOperation,
+  };
+
+  describe("盤面の操作の場合", () => {
+    test("渡した id で知らせること", () => {
+      const next = applySession(afterFirstTurnState, afterSecondCheck, 4);
+
+      expect(next.operation).toEqual({ id: 4, type: "moved" });
+    });
+  });
+
+  describe("知らせない操作の場合", () => {
+    test("前の操作の知らせを残すこと", () => {
+      const next = applySession(afterFirstTurnState, pieceSelected, 4);
+
+      expect(next.operation).toBe(previousOperation);
+    });
+  });
+
+  test("手を戻すと操作の知らせを消し、盤面に戻ってきた最後の組を覚えること", () => {
+    const next = applySession(afterSecondTurnState, undone, 4);
+
+    expect(next.operation).toBeNull();
+    expect(next.restoredTurn).toBe(undone.turns.at(-1));
   });
 });
 
@@ -353,71 +457,6 @@ describe("listTsumeShogiBoardPieceIds", () => {
         "2-8": initialIds.get("2-9"),
         "2-1": initialIds.get("1-1"),
         "2-2": "drop-0",
-      });
-    });
-  });
-
-  describe("盤面を操作した場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      ({ result } = renderHook(() => useTsumeShogiPlay(difficulty, pooled)));
-    });
-
-    test("操作する前は操作を知らせないこと", () => {
-      const { operation } = result.current;
-
-      expect(operation).toBeNull();
-    });
-
-    describe("作意の初手の王手を指した場合", () => {
-      beforeEach(() => {
-        playAttackerMove(result, pooled.problem.mainLine[0]!);
-      });
-
-      test("指したことを知らせること", () => {
-        const { operation } = result.current;
-
-        expect(operation?.type).toBe("moved");
-      });
-
-      test("玉方の応手を盤面に指すと、応じたことを別の id で知らせること", () => {
-        const movedId = result.current.operation?.id;
-
-        act(() => vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS));
-
-        expect(result.current.operation?.type).toBe("replied");
-        expect(result.current.operation?.id).not.toBe(movedId);
-      });
-
-      describe("玉方が応じた場合", () => {
-        beforeEach(() => {
-          act(() =>
-            vi.advanceTimersByTime(TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS),
-          );
-        });
-
-        test("待ったで操作の知らせを消すこと", () => {
-          act(() => result.current.undo());
-
-          expect(result.current.operation).toBeNull();
-        });
-
-        describe("待ったをした場合", () => {
-          let repliedId: number | undefined;
-
-          beforeEach(() => {
-            repliedId = result.current.operation?.id;
-            act(() => result.current.undo());
-          });
-
-          test("同じ手を指し直すと、別の id で知らせること", () => {
-            playAttackerMove(result, pooled.problem.mainLine[0]!);
-
-            expect(result.current.operation?.type).toBe("moved");
-            expect(result.current.operation?.id).not.toBe(repliedId);
-          });
-        });
       });
     });
   });

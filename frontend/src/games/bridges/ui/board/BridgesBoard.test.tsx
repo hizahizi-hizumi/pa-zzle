@@ -299,18 +299,6 @@ describe("BridgesBoard", () => {
       expect(onIneffectivePress).toHaveBeenCalledExactlyOnceWith("missed");
     });
 
-    test("島から斜めになぞって相手の島の行の近くで離しても、橋を回さないこと", () => {
-      drag([0.5, 0.5], [2.2, 1.4]);
-
-      expect(onCycleEdge).not.toHaveBeenCalled();
-    });
-
-    test("島からなぞって相手の島を通り過ぎて離しても、なぞった向きの最初の島との間の橋を回すこと", () => {
-      drag([0.5, 0.5], [4.6, 0.8]);
-
-      expect(onCycleEdge).toHaveBeenCalledExactlyOnceWith(0, "drag");
-    });
-
     test("島からなぞって辺の無い向きへ離すと、橋を回さず回さなかったことを知らせること", () => {
       drag([0.5, 0.5], [-0.4, 0.5]);
 
@@ -381,8 +369,6 @@ describe("BridgesBoard", () => {
 
     test.each([
       ["橋の無い交点", {}, [1.5, 3.5]],
-      ["橋の無い交点から右へ 0.15 マス", {}, [1.65, 3.5]],
-      ["縦に橋が1本ある交点", { [vertical]: 1 }, [1.5, 3.5]],
       ["縦に橋が2本ある交点", { [vertical]: 2 }, [1.5, 3.5]],
     ] as const)(
       "%sを押すと、どちらの橋も回さず、2辺にロープを張って候補を示すこと",

@@ -34,6 +34,7 @@ import {
 } from "@/games/takuzu/ui/board/keyboard-input";
 import { TakuzuCell } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuCell";
 import { TakuzuLineViolationMark } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark";
+import { terminalSceneColorClassName } from "@/games/takuzu/ui/terminal-scene-colors";
 import { cn } from "@/lib/utils";
 
 type TakuzuBoardProps = {
@@ -145,7 +146,7 @@ export function TakuzuBoard({
 
   return (
     // 行・列の違反の印を盤面の縁の外に置くため、盤面の周りに余白を取る。
-    <div className="size-full p-3">
+    <div className={cn("size-full p-3", terminalSceneColorClassName)}>
       <div
         role="group"
         aria-label={`${TAKUZU_DISPLAY_NAME}盤面`}

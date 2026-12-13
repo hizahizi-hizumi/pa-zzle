@@ -155,8 +155,7 @@ export type GamePlayScreenProps<Difficulty, Result> = Omit<
   "result" | "onReplay"
 > & {
   onBackToAppHome: () => void;
-  onOpenHowToPlay?: () => void;
-  onOpenTutorial?: () => void;
+  onOpenHowToPlay: () => void;
   progress: GameProgress;
   elapsedMs: number;
   result: Result | null;

@@ -1,6 +1,7 @@
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessSlidePuzzleDifficulty,
+  type SlidePuzzleDifficulty,
   slidePuzzleDifficultyCriteria,
 } from "@/games/slide-puzzle/difficulty";
 import { analyzeSlidePuzzleDifficulty } from "@/games/slide-puzzle/problem/difficulty-analysis";
@@ -85,27 +86,32 @@ describe("問題集", () => {
 });
 
 describe("selectSlidePuzzleProblemForDifficulty", () => {
-  test.each(difficulties)(
-    "レベル %s の問題集から同じ seed で同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectSlidePuzzleProblemForDifficulty(difficulty, "seed-a");
-      const second = selectSlidePuzzleProblemForDifficulty(
-        difficulty,
-        "seed-a",
-      );
+  const difficulty: SlidePuzzleDifficulty = "3";
+  const poolEntries = listSlidePuzzlePoolEntries(difficulty);
 
-      expect(second).toEqual(first);
-      expect(
-        listSlidePuzzlePoolEntries(difficulty).some(
-          ([seed, boardSize, scrambleLength, optimalMoveCount]) =>
-            seed === first.identity.seed &&
-            boardSize === first.identity.conditions.size &&
-            scrambleLength === first.identity.conditions.scrambleLength &&
-            optimalMoveCount === first.optimalMoveCount,
-        ),
-      ).toBe(true);
-    },
-  );
+  test("同じ seed で同じ問題を選ぶこと", () => {
+    const first = selectSlidePuzzleProblemForDifficulty(difficulty, "seed-a");
+    const second = selectSlidePuzzleProblemForDifficulty(difficulty, "seed-a");
+
+    expect(second).toEqual(first);
+  });
+
+  test("渡したレベルの問題集の項目を、その最短手数とともに選ぶこと", () => {
+    const selected = selectSlidePuzzleProblemForDifficulty(
+      difficulty,
+      "seed-a",
+    );
+
+    expect(
+      poolEntries.some(
+        ([seed, boardSize, scrambleLength, optimalMoveCount]) =>
+          seed === selected.identity.seed &&
+          boardSize === selected.identity.conditions.size &&
+          scrambleLength === selected.identity.conditions.scrambleLength &&
+          optimalMoveCount === selected.optimalMoveCount,
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("restoreSlidePuzzlePooledProblem", () => {

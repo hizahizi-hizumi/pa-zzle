@@ -18,7 +18,7 @@ type PlayHeaderProps = {
   onStartNewProblem: () => void;
   onOpenGameHome: () => void;
   onBackToAppHome: () => void;
-  onOpenHowToPlay?: () => void;
+  onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
   onOpenDiagnostics?: () => void;
 };

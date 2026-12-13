@@ -2,18 +2,17 @@
 name: adr-create
 description: >
   Creates a new ADR (Any Decision Record) under docs/adr/, assigns the next NNNN sequence
-  number, and appends a searchable summary to docs/adr/index.csv. The optional title is
-  Japanese and the filename uses an ASCII slug. Use for "/adr-create", "ADR を作成",
-  "新規 ADR", "意思決定を記録", "ADR 起票", "MADR で書く", "decision を残したい",
-  "create ADR", "record a decision", "write a decision record".
+  number, and appends a searchable summary to docs/adr/index.csv.
+  The optional title is Japanese and the filename uses an ASCII slug.
+  Use when asked to record a decision as a new ADR ("意思決定を ADR に残して", "record a decision").
+  To look up existing ADRs, use adr-reference.
 argument-hint: "<日本語タイトル>?"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(date +%Y-%m-%d), Bash(sh .claude/skills/adr-create/scripts/next-number.sh)
 ---
 
 # adr-create
 
-pa-zzleの重要な意思決定を MADR v3 ベースの ADR として作成する Skill。
-アーキテクチャ、実行環境、データ契約、公開境界、運用、ワークフローなど、将来の意思決定を揃える価値がある、プロジェクト全体（ゲームをまたぐ）の決定を対象にする。
+pa-zzle の根幹となる意思決定を MADR v3 ベースの ADR として作成する。
 
 ## 引数
 
@@ -31,12 +30,9 @@ pa-zzleの重要な意思決定を MADR v3 ベースの ADR として作成す�
 
 ### 2. ADR にするべき判断か確認
 
-- 単発バグ修正、局所的リファクタリング、誤字修正、単純なデータ追加であれば ADR を作らず、commit / PR 履歴で十分と判断する。
-- 1つのゲームに閉じた決定は ADR にしない。
-  - 決まりの Why / Why not は該当する文書に書くので、それだけを残すための ADR も作らない。
-- 技術・実行環境・契約・公開境界・横断運用など、プロジェクト全体にかかり、複数案の比較や将来の意思決定を揃える価値がある判断なら続行する。
-- ADR は今の決まりの代替ではない。
-  - 決定によって今の決まりが変わる場合、該当するコードや文書の更新も必要であることを作業結果に明示する。
+- `docs/adr/README.md` の作成基準をすべて満たすか確かめる。
+  - 満たさない場合は ADR を作らず、理由と記録先を伝えて終える。
+- 決定によって今の決まりが変わる場合は、更新が必要なコードや文書を控える。
 
 ### 3. 連番採番
 
@@ -69,7 +65,8 @@ pa-zzleの重要な意思決定を MADR v3 ベースの ADR として作成す�
 - `assets/adr-template.md` を Read する。
 - `references/madr-authoring-rules.md` を Read する。
 - 会話 context から埋められる内容は埋める。
-  - 不確定点が残る場合は ADR を `proposed` とし、本文で明示する。
+- `status` は `docs/adr/README.md` の「status」の定義から、決定の今の状態に当たるものを選ぶ。
+  - 不確定点が残って `proposed` にしたときは、残る判断点を本文で明示する。
 - 検討した選択肢は原則2案以上にする。
 - `### 帰結` には Good / Bad の両方を最低1件書く。
 - `docs/adr/ADR-<NNNN>-<ascii-slug>.md` に Write する。

@@ -8,7 +8,6 @@ import {
 import type { ComponentProps, ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { NanpurePlay } from "@/games/nanpure/ui/NanpurePlay";
-import { nanpurePlayRecordDisplay } from "@/games/nanpure/ui/play-record-display";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
@@ -55,6 +54,7 @@ function createProps(): ComponentProps<typeof NanpurePlay> {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
     onClearAnimationComplete: vi.fn(),
     renderSettingsDialog: () => null,
   };
@@ -129,90 +129,28 @@ describe("NanpurePlay", () => {
       expect(gameName).toBeTruthy();
     });
 
-    test("その他の操作から盤面を戻すとリセットを通知すること", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "盤面を戻す" }));
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
+    describe("その他の操作を開いた場合", () => {
+      const menuCases = [
+        ["盤面を戻す", "onRestart"],
+        ["リセット", "onReplay"],
+        ["遊び方", "onOpenHowToPlay"],
+      ] as const;
 
-      expect(props.onRestart).toHaveBeenCalledOnce();
-      expect(props.onReplay).toHaveBeenCalledOnce();
-    });
-
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", { name: "ナンプレの遊び方" });
-
-      expect(dialog).toBeNull();
-    });
-
-    describe("その他の操作から遊び方を選んだ場合", () => {
       beforeEach(() => {
         fireEvent.pointerDown(
           screen.getByRole("button", { name: "その他の操作" }),
           { button: 0, ctrlKey: false },
         );
-        fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
       });
 
-      test("遊び方を開くこと", () => {
-        const dialog = screen.getByRole("dialog", { name: "ナンプレの遊び方" });
+      test.each(menuCases)(
+        "%s で対応する操作を通知すること",
+        (itemName, callbackName) => {
+          fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
 
-        expect(dialog).toBeTruthy();
-      });
-
-      test("閉じてもプレイを測り直さないこと", () => {
-        const dialog = screen.getByRole("dialog", { name: "ナンプレの遊び方" });
-        fireEvent.click(within(dialog).getByRole("button", { name: "閉じる" }));
-
-        expect(props.onReplay).not.toHaveBeenCalled();
-      });
-    });
-
-    describe("遊び方からチュートリアルを始めた場合", () => {
-      beforeEach(() => {
-        fireEvent.pointerDown(
-          screen.getByRole("button", { name: "その他の操作" }),
-          { button: 0, ctrlKey: false },
-        );
-        fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-        fireEvent.click(
-          screen.getByRole("button", {
-            name: "チュートリアルで遊んで覚える",
-          }),
-        );
-      });
-
-      test("チュートリアルを開くこと", () => {
-        const dialog = screen.getByRole("dialog", {
-          name: "ナンプレ",
-          description: "チュートリアル",
-        });
-
-        expect(dialog).toBeTruthy();
-      });
-
-      test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
-        fireEvent.click(
-          within(
-            screen.getByRole("dialog", {
-              name: "ナンプレ",
-              description: "チュートリアル",
-            }),
-          ).getByRole("button", { name: "閉じる" }),
-        );
-        const dialog = screen.queryByRole("dialog", { name: "ナンプレ" });
-        const cell = screen.getByRole("button", { name: "1行1列、空き" });
-
-        expect(dialog).toBeNull();
-        expect(cell).toBeTruthy();
-        expect(props.onReplay).not.toHaveBeenCalled();
-      });
+          expect(props[callbackName]).toHaveBeenCalledOnce();
+        },
+      );
     });
   });
 

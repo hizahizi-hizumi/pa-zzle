@@ -2,11 +2,21 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import {
   _private,
+  type IceFloorMazeBlockedInput,
+  type IceFloorMazeLastSlide,
   useIceFloorMazePlay,
 } from "@/games/ice-floor-maze/play/use-ice-floor-maze-play";
 import type { IceFloorMazePooledProblem } from "@/games/ice-floor-maze/problem/problem-pool";
 import { parseIceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
+import {
+  createIceFloorMazeSession,
+  type IceFloorMazeSession,
+  restartIceFloorMazeSession,
+  slideIceFloorMazeSessionPiece,
+  undoIceFloorMazeSession,
+} from "@/games/ice-floor-maze/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
@@ -48,293 +58,433 @@ vi.mock("@/games/ice-floor-maze/problem-selection", async () => {
   };
 });
 
-const solution: readonly IceFloorMazeDirection[] = ["down", "right", "up"];
-const intoDeadlock: readonly IceFloorMazeDirection[] = ["right"];
-/** 詰みに入った 19 から、詰みの中を一巡りして 19 へ戻る滑り（19 → 15 → 5 → 7 → 5 → 15 → 19）。 */
-const deadlockLoop: readonly IceFloorMazeDirection[] = [
-  "left",
-  "up",
-  "right",
-  "left",
-  "down",
-  "right",
-];
-const { deadlockNoticeSlideCount } = _private;
+/** 問題の選択に差し替えた問題と同じ盤面を、決まった identity で渡す問題。 */
+const mazeProblem: IceFloorMazePooledProblem = {
+  problem: {
+    board: parseIceFloorMazeBoard([
+      "#.#..",
+      "...##",
+      "..###",
+      ".....",
+      "#...#",
+    ]),
+    start: 17,
+    goal: 18,
+  },
+  identity: {
+    generatorVersion: "3",
+    seed: "ice-floor-maze-main",
+    conditions: { width: 5, height: 5 },
+  },
+  optimalMoveCount: 3,
+};
+const {
+  createPlayState,
+  deadlockNoticeSlideCount,
+  returnInPlay,
+  replayInPlay,
+} = _private;
 
-/** 詰みに入ってから `slidCount` 回滑った後に、詰みの中で続けられる `count` 回の滑り。 */
-function deadlockSlides(count: number, slidCount = 0): IceFloorMazeDirection[] {
-  const loopCount = Math.ceil((slidCount + count) / deadlockLoop.length);
-  return Array.from({ length: loopCount }, () => deadlockLoop)
-    .flat()
-    .slice(slidCount, slidCount + count);
+type HookResult = ReturnType<typeof useIceFloorMazePlay>;
+
+type DeadlockAndInputOverrides = {
+  deadlockedSlideCount?: number | null;
+  trapNoticed?: boolean;
+  lastSlide?: IceFloorMazeLastSlide | null;
+  blockedInput?: IceFloorMazeBlockedInput | null;
+};
+
+function slideFrom(
+  session: IceFloorMazeSession,
+  directions: readonly IceFloorMazeDirection[],
+): IceFloorMazeSession {
+  return directions.reduce(
+    (current, direction) =>
+      slideIceFloorMazeSessionPiece(current, direction, current.startedAt)
+        .session,
+    session,
+  );
 }
 
-const withinDeadlock = deadlockSlides(deadlockNoticeSlideCount);
-const untilNotice = withinDeadlock.slice(0, -1);
+function slideFromStart(
+  pooled: IceFloorMazePooledProblem,
+  directions: readonly IceFloorMazeDirection[],
+): IceFloorMazeSession {
+  return slideFrom(
+    createIceFloorMazeSession(pooled.problem, Date.now()),
+    directions,
+  );
+}
+
+function createPlayStateWithSession(
+  pooled: IceFloorMazePooledProblem,
+  session: IceFloorMazeSession,
+  extras: DeadlockAndInputOverrides = {},
+): ReturnType<typeof createPlayState> {
+  return {
+    ...createPlayState(pooled, session.startedAt),
+    session,
+    ...extras,
+  };
+}
+function renderRestoredPlay(
+  pooled: IceFloorMazePooledProblem,
+  session: IceFloorMazeSession,
+  extras: DeadlockAndInputOverrides = {},
+): { current: HookResult } {
+  const problemId = createProblemId(pooled.identity);
+  savePlayState(
+    "ice-floor-maze",
+    problemId,
+    createPlayStateWithSession(pooled, session, extras),
+  );
+  return renderHook(() =>
+    useIceFloorMazePlay("1", pooled, undefined, problemId),
+  ).result;
+}
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
-type HookResult = ReturnType<typeof useIceFloorMazePlay>;
-
-function slideInOrder(
-  result: { current: HookResult },
-  directions: readonly IceFloorMazeDirection[],
-): void {
-  for (const direction of directions) {
-    act(() => result.current.slide(direction));
-  }
-}
-
 describe("useIceFloorMazePlay", () => {
-  let result: { current: HookResult };
-
-  beforeEach(() => {
-    ({ result } = renderHook(() => useIceFloorMazePlay("1")));
-  });
-
-  test("駒を開始位置に置き、盤面・ゴール・最短手数を持って始めること", () => {
-    const { board, goal, position, optimalMoveCount, lastSlide, blockedInput } =
-      result.current;
-
-    expect({ width: board.width, height: board.height }).toEqual({
-      width: 5,
-      height: 5,
-    });
-    expect(goal).toBe(18);
-    expect(position).toBe(17);
-    expect(optimalMoveCount).toBe(3);
-    expect(lastSlide).toBeNull();
-    expect(blockedInput).toBeNull();
-  });
-
-  test("滑らせると駒を止まった位置へ動かし、通ったマスを直前の滑りとして渡すこと", () => {
-    act(() => result.current.slide("down"));
-
-    expect(result.current.position).toBe(22);
-    expect(result.current.moveCount).toBe(1);
-    expect(result.current.lastSlide).toMatchObject({
-      direction: "down",
-      from: 17,
-      to: 22,
-      path: [22],
-      passedGoal: false,
-      isClearingMove: false,
-      entersTrap: false,
-    });
-  });
-
-  test("ゴールを通り過ぎた滑りを直前の滑りで知らせること", () => {
-    act(() => result.current.slide("right"));
-
-    expect(result.current.lastSlide).toMatchObject({
-      to: 19,
-      path: [18, 19],
-      passedGoal: true,
-    });
-    expect(result.current.status).toBe("playing");
-  });
-
-  test("1マスも動けない向きでは駒も手数も変えず、成立しなかった向きを渡すこと", () => {
-    act(() => result.current.slide("up"));
-
-    expect(result.current.position).toBe(17);
-    expect(result.current.moveCount).toBe(0);
-    expect(result.current.blockedInput).toMatchObject({
-      direction: "up",
-      from: 17,
-      stopper: 12,
-    });
-    expect(result.current.lastSlide).toBeNull();
-  });
-
-  test("続けて成立しない向きを選んでも、入力ごとに別の入力として渡すこと", () => {
-    act(() => result.current.slide("up"));
-    const firstInputId = result.current.blockedInput?.id;
-
-    act(() => result.current.slide("up"));
-
-    expect(result.current.blockedInput?.id).not.toBe(firstInputId);
-  });
-
-  describe("滑った後に成立しない向きを選んだ場合", () => {
-    let lastSlide: HookResult["lastSlide"];
+  describe("駒が開始位置にいる場合", () => {
+    let result: { current: HookResult };
 
     beforeEach(() => {
-      slideInOrder(result, ["down"]);
-      lastSlide = result.current.lastSlide;
+      ({ result } = renderHook(() => useIceFloorMazePlay("1")));
     });
 
-    test("直前の滑りを跡の元として残し、成立しなかった向きを別に渡すこと", () => {
-      act(() => result.current.slide("down"));
+    test("駒を開始位置に置き、盤面・ゴール・最短手数を持って始めること", () => {
+      const {
+        board,
+        goal,
+        position,
+        optimalMoveCount,
+        lastSlide,
+        blockedInput,
+      } = result.current;
 
-      expect(result.current.lastSlide).toBe(lastSlide);
-      expect(result.current.blockedInput).toMatchObject({
-        direction: "down",
-        from: 22,
-        stopper: null,
+      expect({ width: board.width, height: board.height }).toEqual({
+        width: 5,
+        height: 5,
       });
-      expect(result.current.moveCount).toBe(1);
+      expect(goal).toBe(18);
+      expect(position).toBe(17);
+      expect(optimalMoveCount).toBe(3);
+      expect(lastSlide).toBeNull();
+      expect(blockedInput).toBeNull();
     });
 
-    test("次に滑ると、成立しなかった入力を消すこと", () => {
-      slideInOrder(result, ["down", "right"]);
+    test("滑らせると駒を止まった位置へ動かし、通ったマスを直前の滑りとして渡すこと", () => {
+      act(() => result.current.slide("down"));
+      const { position, moveCount, lastSlide } = result.current;
 
-      expect(result.current.blockedInput).toBeNull();
-      expect(result.current.lastSlide).toMatchObject({ from: 22, to: 23 });
-    });
-  });
-
-  test("同じ描画の間に続けて入力した滑りを入力の順にすべて適用すること", () => {
-    act(() => {
-      for (const direction of solution) {
-        result.current.slide(direction);
-      }
-    });
-
-    expect(result.current.position).toBe(18);
-    expect(result.current.moveCount).toBe(3);
-    expect(result.current.status).toBe("cleared");
-  });
-
-  test("ゴールに止まれるプレイ中は、もうゴールに止まれないことを知らせないこと", () => {
-    act(() => result.current.slide("down"));
-
-    expect(result.current.isTrapped).toBe(false);
-  });
-
-  describe("詰みに入った場合", () => {
-    beforeEach(() => {
-      slideInOrder(result, intoDeadlock);
-    });
-
-    test("詰みに入った滑りでは知らせないこと", () => {
-      expect(result.current.isTrapped).toBe(false);
-      expect(result.current.lastSlide).toMatchObject({
-        to: 19,
+      expect(position).toBe(22);
+      expect(moveCount).toBe(1);
+      expect(lastSlide).toMatchObject({
+        direction: "down",
+        from: 17,
+        to: 22,
+        path: [22],
+        passedGoal: false,
+        isClearingMove: false,
         entersTrap: false,
       });
     });
 
-    test("詰みのまま知らせる数より1回少なく滑っても知らせないこと", () => {
-      slideInOrder(result, untilNotice);
+    test("ゴールに止まれる所へ滑っても、もうゴールに止まれないことを知らせないこと", () => {
+      act(() => result.current.slide("down"));
+      const { isTrapped } = result.current;
 
-      expect(result.current.isTrapped).toBe(false);
+      expect(isTrapped).toBe(false);
     });
 
-    test("詰みのまま知らせる数だけ滑ると知らせ、知らせ始めた滑りとして渡すこと", () => {
-      slideInOrder(result, withinDeadlock);
+    test("ゴールを通り過ぎた滑りを直前の滑りで知らせること", () => {
+      act(() => result.current.slide("right"));
+      const { lastSlide, status } = result.current;
 
-      expect(result.current.isTrapped).toBe(true);
-      expect(result.current.lastSlide).toMatchObject({ entersTrap: true });
+      expect(lastSlide).toMatchObject({
+        to: 19,
+        path: [18, 19],
+        passedGoal: true,
+      });
+      expect(status).toBe("playing");
+    });
+
+    test("詰みに入った滑りでは知らせないこと", () => {
+      act(() => result.current.slide("right"));
+      const { isTrapped, lastSlide } = result.current;
+
+      expect(isTrapped).toBe(false);
+      expect(lastSlide).toMatchObject({ to: 19, entersTrap: false });
+    });
+
+    test("1マスも動けない向きでは駒も手数も変えず、成立しなかった向きを渡すこと", () => {
+      act(() => result.current.slide("up"));
+      const { position, moveCount, blockedInput, lastSlide } = result.current;
+
+      expect(position).toBe(17);
+      expect(moveCount).toBe(0);
+      expect(blockedInput).toMatchObject({
+        direction: "up",
+        from: 17,
+        stopper: 12,
+      });
+      expect(lastSlide).toBeNull();
+    });
+
+    test("同じ描画の間に続けて入力した滑りを入力の順にすべて適用すること", () => {
+      act(() => {
+        for (const direction of ["down", "right", "up"] as const) {
+          result.current.slide(direction);
+        }
+      });
+      const { position, moveCount, status } = result.current;
+
+      expect(position).toBe(18);
+      expect(moveCount).toBe(3);
+      expect(status).toBe("cleared");
+    });
+
+    describe("1マスも動けない向きを選んだ場合", () => {
+      let firstId: number | undefined;
+
+      beforeEach(() => {
+        act(() => result.current.slide("up"));
+        firstId = result.current.blockedInput?.id;
+      });
+
+      test("同じ向きをもう一度選ぶと、前と別の id で成立しなかった向きを渡すこと", () => {
+        act(() => result.current.slide("up"));
+        const { blockedInput } = result.current;
+
+        expect(blockedInput?.id).not.toBe(firstId);
+      });
+    });
+  });
+
+  describe("下へ滑った盤面の場合", () => {
+    const lastSlide: IceFloorMazeLastSlide = {
+      id: 0,
+      direction: "down",
+      from: 17,
+      to: 22,
+      path: [22],
+      crumbledRock: null,
+      crackedIce: [],
+      pushedSnow: null,
+      movedBlock: null,
+      stoppedOnFloor: false,
+      passedGoal: false,
+      isClearingMove: false,
+      entersTrap: false,
+    };
+    let result: { current: HookResult };
+    let restoredLastSlide: IceFloorMazeLastSlide | null;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["down"]),
+        { lastSlide },
+      );
+      restoredLastSlide = result.current.lastSlide;
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.slide("right"));
+      const { lastSlide: next } = result.current;
+
+      expect(next).toMatchObject({ from: 22, to: 23 });
+      expect(next?.id).not.toBe(lastSlide.id);
+    });
+
+    test("成立しない向きを選ぶと、直前の滑りを跡の元として同じまま残し、成立しなかった向きを別に渡すこと", () => {
+      act(() => result.current.slide("down"));
+      const { lastSlide: kept, blockedInput, moveCount } = result.current;
+
+      expect(kept).toBe(restoredLastSlide);
+      expect(blockedInput).toMatchObject({
+        direction: "down",
+        from: 22,
+        stopper: null,
+      });
+      expect(moveCount).toBe(1);
+    });
+  });
+
+  describe("下へ滑った後に成立しない向きを選んだ盤面の場合", () => {
+    const blockedInput: IceFloorMazeBlockedInput = {
+      id: 0,
+      direction: "down",
+      from: 22,
+      stopper: null,
+    };
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["down"]),
+        { blockedInput },
+      );
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.slide("down"));
+      const { blockedInput: next } = result.current;
+
+      expect(next).toMatchObject({ direction: "down" });
+      expect(next?.id).not.toBe(blockedInput.id);
+    });
+
+    test("次に滑ると、成立しなかった入力を消すこと", () => {
+      act(() => result.current.slide("right"));
+      const { blockedInput: next, lastSlide } = result.current;
+
+      expect(next).toBeNull();
+      expect(lastSlide).toMatchObject({ from: 22, to: 23 });
+    });
+  });
+
+  describe("詰みに入ってから、知らせる数より2回少なく滑った盤面の場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["right"]),
+        { deadlockedSlideCount: deadlockNoticeSlideCount - 2 },
+      );
+    });
+
+    test("詰みのまま滑っても知らせないこと", () => {
+      act(() => result.current.slide("left"));
+      const { isTrapped } = result.current;
+
+      expect(isTrapped).toBe(false);
+    });
+  });
+
+  describe("詰みに入ってから、知らせる数より1回少なく滑った盤面の場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["right"]),
+        { deadlockedSlideCount: deadlockNoticeSlideCount - 1 },
+      );
+    });
+
+    test("詰みのまま滑ると知らせ、知らせ始めた滑りとして渡すこと", () => {
+      act(() => result.current.slide("left"));
+      const { isTrapped, lastSlide } = result.current;
+
+      expect(isTrapped).toBe(true);
+      expect(lastSlide).toMatchObject({ entersTrap: true });
     });
 
     test("成立しない入力は滑りとして数えないこと", () => {
       act(() => result.current.slide("up"));
-      slideInOrder(result, untilNotice);
-      const noticedAfterBlockedInput = result.current.isTrapped;
-      slideInOrder(result, withinDeadlock.slice(-1));
+      const { isTrapped } = result.current;
 
-      expect(noticedAfterBlockedInput).toBe(false);
-      expect(result.current.isTrapped).toBe(true);
+      expect(isTrapped).toBe(false);
     });
+  });
 
-    test("途中で待ったを使うと、戻った詰みの状態から数え直すこと", () => {
-      slideInOrder(result, untilNotice);
-      act(() => result.current.undo());
-      const slidesAfterUndo = deadlockSlides(
-        deadlockNoticeSlideCount,
-        untilNotice.length - 1,
+  describe("詰みの中を滑った後に知らせている盤面の場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["right", "left"]),
+        {
+          deadlockedSlideCount: deadlockNoticeSlideCount,
+          trapNoticed: true,
+        },
       );
-      slideInOrder(result, slidesAfterUndo.slice(0, -1));
-      const noticedBeforeCountReached = result.current.isTrapped;
-      slideInOrder(result, slidesAfterUndo.slice(-1));
-
-      expect(noticedBeforeCountReached).toBe(false);
-      expect(result.current.isTrapped).toBe(true);
     });
 
-    test("リセットすると数え直すこと", () => {
-      slideInOrder(result, untilNotice);
+    test("滑っても知らせ続け、知らせ始めた滑りとはしないこと", () => {
+      act(() => result.current.slide("up"));
+      const { isTrapped, lastSlide } = result.current;
+
+      expect(isTrapped).toBe(true);
+      expect(lastSlide).toMatchObject({ entersTrap: false });
+    });
+
+    test("待ったで1手戻しても知らせ続けること", () => {
+      act(() => result.current.undo());
+      const { position, isTrapped } = result.current;
+
+      expect(position).toBe(19);
+      expect(isTrapped).toBe(true);
+    });
+  });
+
+  describe("詰みに入る滑りの後に知らせている盤面の場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["right"]),
+        { deadlockedSlideCount: deadlockNoticeSlideCount, trapNoticed: true },
+      );
+    });
+
+    test("待ったで直前の位置へ戻し、総手数を減らさず待ったを数え、ゴールに止まれる状態まで戻ったので知らせをやめること", () => {
+      act(() => result.current.undo());
+      const { position, moveCount, undoCount, isTrapped, lastSlide } =
+        result.current;
+
+      expect(position).toBe(17);
+      expect(moveCount).toBe(1);
+      expect(undoCount).toBe(1);
+      expect(isTrapped).toBe(false);
+      expect(lastSlide).toBeNull();
+    });
+  });
+
+  describe("下と右へ滑った盤面の場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["down", "right"]),
+      );
+    });
+
+    test("盤面を戻すで駒を開始位置へ戻し、総手数を引き継いで回数を数えること", () => {
+      act(() => result.current.restart());
+      const { position, moveCount, restartCount, canUndo, canRestart } =
+        result.current;
+
+      expect(position).toBe(17);
+      expect(moveCount).toBe(2);
+      expect(restartCount).toBe(1);
+      expect(canUndo).toBe(false);
+      expect(canRestart).toBe(false);
+    });
+
+    test("リセットで同じ問題の新しいプレイを始めること", () => {
       act(() => result.current.replay());
-      slideInOrder(result, [...intoDeadlock, ...untilNotice]);
+      const { problemIdentity, position, moveCount, restartCount } =
+        result.current;
 
-      expect(result.current.isTrapped).toBe(false);
-    });
-
-    describe("知らせた後", () => {
-      beforeEach(() => {
-        slideInOrder(result, withinDeadlock);
-      });
-
-      test("滑っても知らせ続け、知らせ始めた滑りとはしないこと", () => {
-        slideInOrder(result, deadlockSlides(1, withinDeadlock.length));
-
-        expect(result.current.isTrapped).toBe(true);
-        expect(result.current.lastSlide).toMatchObject({ entersTrap: false });
-      });
-
-      test("待ったで戻った先がまだ詰みなら知らせ続け、ゴールに止まれる状態まで戻ると知らせをやめること", () => {
-        const noticedWhileDeadlocked: boolean[] = [];
-        for (const _ of withinDeadlock) {
-          act(() => result.current.undo());
-          noticedWhileDeadlocked.push(result.current.isTrapped);
-        }
-        act(() => result.current.undo());
-
-        expect(noticedWhileDeadlocked).toEqual(withinDeadlock.map(() => true));
-        expect(result.current.position).toBe(17);
-        expect(result.current.isTrapped).toBe(false);
-      });
-
-      test("ゴールに止まれる状態まで戻った後は、また詰みに入っても数え直すこと", () => {
-        act(() => result.current.restart());
-        slideInOrder(result, [...intoDeadlock, ...untilNotice]);
-
-        expect(result.current.isTrapped).toBe(false);
-      });
+      expect(problemIdentity).toEqual(mazeProblem.identity);
+      expect(position).toBe(17);
+      expect(moveCount).toBe(0);
+      expect(restartCount).toBe(0);
     });
   });
 
-  test("待ったで直前の位置へ戻し、総手数を減らさず待ったを数えること", () => {
-    slideInOrder(result, ["right"]);
-
-    act(() => result.current.undo());
-
-    expect(result.current.position).toBe(17);
-    expect(result.current.moveCount).toBe(1);
-    expect(result.current.undoCount).toBe(1);
-    expect(result.current.isTrapped).toBe(false);
-    expect(result.current.lastSlide).toBeNull();
-  });
-
-  test("盤面を戻すで駒を開始位置へ戻し、総手数を引き継いで回数を数えること", () => {
-    slideInOrder(result, ["down", "right"]);
-
-    act(() => result.current.restart());
-
-    expect(result.current.position).toBe(17);
-    expect(result.current.moveCount).toBe(2);
-    expect(result.current.restartCount).toBe(1);
-    expect(result.current.canUndo).toBe(false);
-    expect(result.current.canRestart).toBe(false);
-  });
-
-  test("リセットで同じ問題の新しいプレイを始めること", () => {
-    const { problemIdentity } = result.current;
-    slideInOrder(result, ["down", "right"]);
-
-    act(() => result.current.replay());
-
-    expect(result.current.problemIdentity).toBe(problemIdentity);
-    expect(result.current.position).toBe(17);
-    expect(result.current.moveCount).toBe(0);
-    expect(result.current.restartCount).toBe(0);
-  });
-
-  describe("移れる状態が少ない詰みに入った場合", () => {
+  describe("移れる状態が少ない詰みに入れる問題を渡した場合", () => {
     // G  1  #
     // 3  #  5
     // 6  7  S
@@ -353,6 +503,7 @@ describe("useIceFloorMazePlay", () => {
       },
       optimalMoveCount: 2,
     };
+    let result: { current: HookResult };
 
     beforeEach(() => {
       ({ result } = renderHook(() =>
@@ -362,24 +513,28 @@ describe("useIceFloorMazePlay", () => {
 
     test("詰みに入った滑りで知らせ、知らせ始めた滑りとして渡すこと", () => {
       act(() => result.current.slide("down"));
+      const { isTrapped, lastSlide } = result.current;
 
-      expect(result.current.isTrapped).toBe(true);
-      expect(result.current.lastSlide).toMatchObject({
-        from: 8,
-        to: 11,
-        entersTrap: true,
-      });
+      expect(isTrapped).toBe(true);
+      expect(lastSlide).toMatchObject({ from: 8, to: 11, entersTrap: true });
     });
   });
 
-  describe("ゴールで止まった場合", () => {
+  describe("右へ滑って待ったで戻してから、ゴールの1手前まで滑った盤面の場合", () => {
+    let result: { current: HookResult };
+
     beforeEach(() => {
-      slideInOrder(result, ["right"]);
-      act(() => result.current.undo());
-      slideInOrder(result, solution);
+      const undone = undoIceFloorMazeSession(
+        slideFromStart(mazeProblem, ["right"]),
+      );
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFrom(undone, ["down", "right"]),
+      );
     });
 
-    test("クリアして完成演出へ進み、クリアした手を直前の滑りで知らせること", () => {
+    test("ゴールで止まるとクリアして完成演出へ進み、クリアした手を直前の滑りで知らせること", () => {
+      act(() => result.current.slide("up"));
       const { status, progress, lastSlide } = result.current;
 
       expect(status).toBe("cleared");
@@ -387,7 +542,8 @@ describe("useIceFloorMazePlay", () => {
       expect(lastSlide).toMatchObject({ isClearingMove: true });
     });
 
-    test("取り消した手も含む総手数と最短手数を結果に含めること", () => {
+    test("ゴールで止まると、取り消した手も含む総手数と最短手数を結果に含めること", () => {
+      act(() => result.current.slide("up"));
       const { result: playResult } = result.current;
 
       expect(playResult).toMatchObject({
@@ -399,30 +555,32 @@ describe("useIceFloorMazePlay", () => {
       });
     });
 
-    test("取り消した手も数えた総手数で効率を評価し、描くマスと要素の数から基準時間を求めること", () => {
+    test("ゴールで止まると、描くマスと要素の数を基準時間の元として結果に渡すこと", () => {
+      act(() => result.current.slide("up"));
       const { result: playResult } = result.current;
 
       expect(playResult).toMatchObject({
         speedReference: { drawnCellCount: 25, elementCount: 0 },
-        speedRule: { fullScoreMs: 12_500, zeroScoreMs: 25_000 },
-        score: { breakdown: { efficiency: 56 } },
       });
+    });
+  });
+
+  describe("クリアした盤面を読み戻した場合", () => {
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        mazeProblem,
+        slideFromStart(mazeProblem, ["down", "right", "up"]),
+      );
     });
 
     test("それ以上の入力を受け付けないこと", () => {
-      const { lastSlide, blockedInput } = result.current;
-
       act(() => result.current.slide("down"));
+      const { position, moveCount } = result.current;
 
-      expect(result.current.position).toBe(18);
-      expect(result.current.lastSlide).toBe(lastSlide);
-      expect(result.current.blockedInput).toBe(blockedInput);
-    });
-
-    test("完成演出を終えると結果表示へ進むこと", () => {
-      act(() => result.current.completeClearAnimation());
-
-      expect(result.current.progress).toBe("result");
+      expect(position).toBe(18);
+      expect(moveCount).toBe(3);
     });
   });
 
@@ -440,14 +598,15 @@ describe("useIceFloorMazePlay", () => {
       },
       optimalMoveCount: 1,
     };
+    let result: { current: HookResult };
+
+    beforeEach(() => {
+      ({ result } = renderHook(() => useIceFloorMazePlay("1", initialProblem)));
+    });
 
     test("渡した問題の盤面・identity・最短手数で始めること", () => {
-      const requested = renderHook(() =>
-        useIceFloorMazePlay("1", initialProblem),
-      );
-
       const { board, goal, position, problemIdentity, optimalMoveCount } =
-        requested.result.current;
+        result.current;
 
       expect({
         board,
@@ -465,7 +624,7 @@ describe("useIceFloorMazePlay", () => {
     });
   });
 
-  describe("要素のある問題を渡した場合", () => {
+  describe("要素のある問題で、もろい岩を崩した盤面の場合", () => {
     // 0  1  b
     // 3  c  5
     // 6  7  8
@@ -483,15 +642,18 @@ describe("useIceFloorMazePlay", () => {
       },
       optimalMoveCount: 2,
     };
+    let result: { current: HookResult };
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("3", elementProblem)));
+      result = renderRestoredPlay(
+        elementProblem,
+        slideFromStart(elementProblem, ["right"]),
+      );
     });
 
-    test("崩したもろい岩と割った薄い氷を直前の滑りと今の盤面で渡すこと", () => {
-      slideInOrder(result, ["right", "down"]);
-
-      const { lastSlide, cells } = result.current;
+    test("薄い氷を通って割ると、割った薄い氷を直前の滑りで渡すこと", () => {
+      act(() => result.current.slide("down"));
+      const { lastSlide } = result.current;
 
       expect(lastSlide).toMatchObject({
         from: 1,
@@ -499,26 +661,6 @@ describe("useIceFloorMazePlay", () => {
         crumbledRock: null,
         crackedIce: [4],
       });
-      expect(cells[2]).toBe("ice");
-      expect(cells[4]).toBe("water");
-    });
-
-    test("待ったで割った薄い氷を戻すこと", () => {
-      slideInOrder(result, ["right", "down"]);
-
-      act(() => result.current.undo());
-
-      expect(result.current.position).toBe(1);
-      expect(result.current.cells[4]).toBe("thin-ice");
-    });
-
-    test("要素を変えて開始位置へ戻っても盤面を戻せること", () => {
-      slideInOrder(result, ["right", "left"]);
-
-      const { position, canRestart } = result.current;
-
-      expect(position).toBe(0);
-      expect(canRestart).toBe(true);
     });
   });
 
@@ -526,7 +668,7 @@ describe("useIceFloorMazePlay", () => {
     // 0  o  2
     // 3  4  5
     // 6  7  8
-    // 開始位置 0 から右へ滑ると床 1 に入って止まり、続けて下へ滑ると 7 で止まる。
+    // 開始位置 0 から右へ滑ると床 1 に入って止まり、下へ滑ると 6 で止まる。
     const floorProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard([".o.", "...", "..."]),
@@ -540,19 +682,24 @@ describe("useIceFloorMazePlay", () => {
       },
       optimalMoveCount: 2,
     };
+    let result: { current: HookResult };
 
     beforeEach(() => {
       ({ result } = renderHook(() => useIceFloorMazePlay("1", floorProblem)));
     });
 
-    test("床に入って止まった滑りを直前の滑りで知らせ、ほかの滑りでは知らせないこと", () => {
+    test("床に入って止まった滑りを直前の滑りで知らせること", () => {
       act(() => result.current.slide("right"));
-      const intoFloor = result.current.lastSlide;
-      act(() => result.current.slide("down"));
-      const offFloor = result.current.lastSlide;
+      const { lastSlide } = result.current;
 
-      expect(intoFloor).toMatchObject({ to: 1, stoppedOnFloor: true });
-      expect(offFloor).toMatchObject({ to: 7, stoppedOnFloor: false });
+      expect(lastSlide).toMatchObject({ to: 1, stoppedOnFloor: true });
+    });
+
+    test("床でない所で止まった滑りでは知らせないこと", () => {
+      act(() => result.current.slide("down"));
+      const { lastSlide } = result.current;
+
+      expect(lastSlide).toMatchObject({ to: 6, stoppedOnFloor: false });
     });
   });
 
@@ -574,22 +721,21 @@ describe("useIceFloorMazePlay", () => {
       },
       optimalMoveCount: 2,
     };
+    let result: { current: HookResult };
 
     beforeEach(() => {
       ({ result } = renderHook(() => useIceFloorMazePlay("3", pushedProblem)));
     });
 
-    test("阻んだもろい岩のマスを渡し、もろい岩を崩さないこと", () => {
+    test("阻んだもろい岩のマスを渡すこと", () => {
       act(() => result.current.slide("right"));
-
-      const { blockedInput, cells } = result.current;
+      const { blockedInput } = result.current;
 
       expect(blockedInput).toMatchObject({ direction: "right", stopper: 1 });
-      expect(cells[1]).toBe("brittle-rock");
     });
   });
 
-  describe("雪のある問題を渡した場合", () => {
+  describe("雪のある問題の場合", () => {
     // 0  s  2
     // 3  4  5
     // s  7  8
@@ -609,48 +755,48 @@ describe("useIceFloorMazePlay", () => {
       optimalMoveCount: 3,
     };
 
-    beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("3", snowProblem)));
-    });
+    describe("駒が開始位置にいる場合", () => {
+      let result: { current: HookResult };
 
-    test("押し出した雪を直前の滑りと今の盤面で渡すこと", () => {
-      act(() => result.current.slide("right"));
-
-      const { lastSlide, position, cells } = result.current;
-
-      expect(lastSlide).toMatchObject({
-        to: 1,
-        pushedSnow: { from: 1, to: 2 },
-        movedBlock: null,
-        stoppedOnFloor: false,
+      beforeEach(() => {
+        ({ result } = renderHook(() => useIceFloorMazePlay("3", snowProblem)));
       });
-      expect(position).toBe(1);
-      expect([cells[1], cells[2]]).toEqual(["ice", "snow-mound"]);
+
+      test("押し出した雪を直前の滑りで渡すこと", () => {
+        act(() => result.current.slide("right"));
+        const { lastSlide, position } = result.current;
+
+        expect(lastSlide).toMatchObject({
+          to: 1,
+          pushedSnow: { from: 1, to: 2 },
+          movedBlock: null,
+          stoppedOnFloor: false,
+        });
+        expect(position).toBe(1);
+      });
     });
 
-    test("待ったで押し出した雪を戻すこと", () => {
-      act(() => result.current.slide("right"));
+    describe("押し出せない雪の手前で止まった盤面の場合", () => {
+      let result: { current: HookResult };
 
-      act(() => result.current.undo());
+      beforeEach(() => {
+        result = renderRestoredPlay(
+          snowProblem,
+          slideFromStart(snowProblem, ["down"]),
+        );
+      });
 
-      expect([result.current.cells[1], result.current.cells[2]]).toEqual([
-        "snow",
-        "ice",
-      ]);
-    });
+      test("雪へ押すと阻んだ雪のマスを渡すこと", () => {
+        act(() => result.current.slide("down"));
+        const { blockedInput, position } = result.current;
 
-    test("押し出せない雪の手前で止まり、続けて雪へ押すと阻んだ雪のマスを渡し、雪を動かさないこと", () => {
-      slideInOrder(result, ["down", "down"]);
-
-      const { blockedInput, position, cells } = result.current;
-
-      expect(position).toBe(3);
-      expect(blockedInput).toMatchObject({ direction: "down", stopper: 6 });
-      expect(cells[6]).toBe("snow");
+        expect(position).toBe(3);
+        expect(blockedInput).toMatchObject({ direction: "down", stopper: 6 });
+      });
     });
   });
 
-  describe("滑る氷の塊のある問題を渡した場合", () => {
+  describe("滑る氷の塊のある問題の場合", () => {
     // 0  1  m  3
     // 4  5  6  7
     // 8  9  10 11
@@ -671,52 +817,56 @@ describe("useIceFloorMazePlay", () => {
       optimalMoveCount: 2,
     };
 
-    beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("3", blockProblem)));
-    });
+    describe("駒が開始位置にいる場合", () => {
+      let result: { current: HookResult };
 
-    test("始めたときの塊のマスを渡し、塊の元のマスを氷として渡すこと", () => {
-      const { blocks, cells } = result.current;
-
-      expect(blocks).toEqual([2]);
-      expect(cells[2]).toBe("ice");
-    });
-
-    test("押して動かした塊を直前の滑りと塊のマスで渡すこと", () => {
-      act(() => result.current.slide("right"));
-
-      const { lastSlide, position, blocks } = result.current;
-
-      expect(lastSlide).toMatchObject({
-        to: 2,
-        path: [1, 2],
-        movedBlock: { from: 2, to: 3 },
-        pushedSnow: null,
+      beforeEach(() => {
+        ({ result } = renderHook(() => useIceFloorMazePlay("3", blockProblem)));
       });
-      expect(position).toBe(2);
-      expect(blocks).toEqual([3]);
+
+      test("始めたときの塊のマスを渡し、塊の元のマスを氷として渡すこと", () => {
+        const { blocks, cells } = result.current;
+
+        expect(blocks).toEqual([2]);
+        expect(cells[2]).toBe("ice");
+      });
+
+      test("押して動かした塊を直前の滑りで渡すこと", () => {
+        act(() => result.current.slide("right"));
+        const { lastSlide, position } = result.current;
+
+        expect(lastSlide).toMatchObject({
+          to: 2,
+          path: [1, 2],
+          movedBlock: { from: 2, to: 3 },
+          pushedSnow: null,
+        });
+        expect(position).toBe(2);
+      });
     });
 
-    test("隣の塊へ押すと、阻んだ塊のマスを渡し、塊を動かさないこと", () => {
-      act(() => result.current.slide("right"));
-      act(() => result.current.slide("right"));
+    describe("塊を押して隣に塊がある盤面の場合", () => {
+      let result: { current: HookResult };
 
-      const { blockedInput, blocks } = result.current;
+      beforeEach(() => {
+        result = renderRestoredPlay(
+          blockProblem,
+          slideFromStart(blockProblem, ["right"]),
+        );
+      });
 
-      expect(blockedInput).toMatchObject({ direction: "right", stopper: 3 });
-      expect(blocks).toEqual([3]);
-    });
+      test("隣の塊へ押すと、阻んだ塊のマスを渡すこと", () => {
+        act(() => result.current.slide("right"));
+        const { blockedInput } = result.current;
 
-    test("待ったで動かした塊を戻すこと", () => {
-      act(() => result.current.slide("right"));
-
-      act(() => result.current.undo());
-
-      expect(result.current.blocks).toEqual([2]);
+        expect(blockedInput).toMatchObject({ direction: "right", stopper: 3 });
+      });
     });
   });
 
   describe("最初に避ける問題を渡し、最初に引いた seed がその問題を指す場合", () => {
+    let result: { current: HookResult };
+
     beforeEach(() => {
       vi.spyOn(problemSeed, "createProblemSeed")
         .mockReturnValueOnce("ice-floor-maze-avoided")
@@ -732,11 +882,15 @@ describe("useIceFloorMazePlay", () => {
     });
 
     test("seed を引き直して避ける問題と別の問題で始めること", () => {
-      expect(result.current.problemIdentity.seed).toBe("ice-floor-maze-other");
+      const { problemIdentity } = result.current;
+
+      expect(problemIdentity.seed).toBe("ice-floor-maze-other");
     });
   });
 
   describe("別の問題で最初に引いた seed が今と同じ問題を指す場合", () => {
+    let result: { current: HookResult };
+
     beforeEach(() => {
       vi.spyOn(problemSeed, "createProblemSeed")
         .mockReturnValueOnce("ice-floor-maze-current")
@@ -747,8 +901,92 @@ describe("useIceFloorMazePlay", () => {
 
     test("seed を引き直して今と別の問題を始めること", () => {
       act(() => result.current.startNewProblem());
+      const { problemIdentity } = result.current;
 
-      expect(result.current.problemIdentity.seed).toBe("ice-floor-maze-other");
+      expect(problemIdentity.seed).toBe("ice-floor-maze-other");
+    });
+  });
+});
+
+describe("returnInPlay", () => {
+  describe("詰みの中で滑りを数えていた状態から、詰みの状態へ戻った場合", () => {
+    const current = createPlayStateWithSession(
+      mazeProblem,
+      slideFromStart(mazeProblem, ["right", "left"]),
+      { deadlockedSlideCount: deadlockNoticeSlideCount - 1 },
+    );
+    const returned = undoIceFloorMazeSession(current.session);
+
+    test("知らせるまでの滑りを0から数え直すこと", () => {
+      const { deadlockedSlideCount, trapNoticed } = returnInPlay(
+        current,
+        returned,
+      );
+
+      expect({ deadlockedSlideCount, trapNoticed }).toEqual({
+        deadlockedSlideCount: 0,
+        trapNoticed: false,
+      });
+    });
+  });
+
+  describe("詰みを知らせている状態から、ゴールに止まれる状態へ戻った場合", () => {
+    const current = createPlayStateWithSession(
+      mazeProblem,
+      slideFromStart(mazeProblem, ["right"]),
+      { deadlockedSlideCount: deadlockNoticeSlideCount, trapNoticed: true },
+    );
+    const returned = restartIceFloorMazeSession(current.session);
+
+    test("知らせをやめ、滑りを数えるのをやめること", () => {
+      const { deadlockedSlideCount, trapNoticed } = returnInPlay(
+        current,
+        returned,
+      );
+
+      expect({ deadlockedSlideCount, trapNoticed }).toEqual({
+        deadlockedSlideCount: null,
+        trapNoticed: false,
+      });
+    });
+  });
+});
+
+describe("replayInPlay", () => {
+  const current = createPlayStateWithSession(
+    mazeProblem,
+    slideFromStart(mazeProblem, ["right"]),
+    {
+      deadlockedSlideCount: deadlockNoticeSlideCount - 1,
+      lastSlide: {
+        id: 0,
+        direction: "right",
+        from: 17,
+        to: 19,
+        path: [18, 19],
+        crumbledRock: null,
+        crackedIce: [],
+        pushedSnow: null,
+        movedBlock: null,
+        stoppedOnFloor: false,
+        passedGoal: true,
+        isClearingMove: false,
+        entersTrap: false,
+      },
+      blockedInput: { id: 1, direction: "up", from: 19, stopper: 14 },
+    },
+  );
+  const startedAt = current.session.startedAt + 1_000;
+
+  test("同じ問題を開始位置から始め直し、詰みの数え方と直前の入力を消すこと", () => {
+    const replayed = replayInPlay(current, startedAt);
+
+    expect(replayed).toMatchObject({
+      session: { startedAt, puzzleState: { position: 17 }, moveCount: 0 },
+      deadlockedSlideCount: null,
+      trapNoticed: false,
+      lastSlide: null,
+      blockedInput: null,
     });
   });
 });

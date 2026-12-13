@@ -40,6 +40,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -173,7 +174,7 @@ export function useParkingJamPlay(
   );
   const { session, problemIdentity, speedReference } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectVehicle = useCallback((vehicleId: ParkingJamVehicleId) => {
     setPlay((current) => {
@@ -307,3 +308,5 @@ export function useParkingJamPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState, getSpeedReference };

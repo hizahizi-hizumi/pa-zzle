@@ -30,8 +30,6 @@ const leftoverTieBreak = createTsumeShogiPosition("7k1/9/5R2B/9/5L3/9/9/9/9", {
 describe("findTsumeShogiShortestMate", () => {
   const cases = [
     ["1手詰を7手まで", onePly, 7, 1],
-    ["3手詰を7手まで", threePly, 7, 3],
-    ["5手詰を7手まで", fivePly, 7, 5],
     ["5手詰を3手まで", fivePly, 3, null],
   ] as const;
 

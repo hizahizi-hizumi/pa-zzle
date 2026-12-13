@@ -55,17 +55,19 @@ import {
 } from "@/games/tutorial";
 import { prefersReducedMotion } from "@/lib/motion";
 
-type ParkingJamTutorialProps = {
-  open: boolean;
-  /** ゲームのホームから開いたときだけ渡す。 */
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type ParkingJamTutorialProgress = TutorialProgress<
   ParkingJamTutorialRuleId,
   ParkingJamTutorialBoardState
 >;
+
+type ParkingJamTutorialProps = {
+  open: boolean;
+  /** ゲームのホームから開いたときだけ渡す。 */
+  playStart?: TutorialPlayStart;
+  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
+  initialProgress?: ParkingJamTutorialProgress;
+  onClose: () => void;
+};
 
 type BoardFocus = {
   spotlights: ParkingJamTutorialFocusTarget[];
@@ -140,10 +142,11 @@ function listContactedMoveTargets({
 export function ParkingJamTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: ParkingJamTutorialProps) {
-  const [progress, setProgress] = useState<ParkingJamTutorialProgress>(() =>
-    startTutorial(parkingJamTutorial),
+  const [progress, setProgress] = useState<ParkingJamTutorialProgress>(
+    () => initialProgress ?? startTutorial(parkingJamTutorial),
   );
   const [operation, setOperation] = useState<ParkingJamOperation | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] =

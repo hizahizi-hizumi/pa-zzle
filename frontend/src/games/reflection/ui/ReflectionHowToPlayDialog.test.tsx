@@ -87,15 +87,14 @@ describe("ReflectionHowToPlayDialog", () => {
 
       expect(result).toEqual({ pressed: "false", closed: 0 });
     });
+  });
 
-    test("選びを解いた後の Esc で、層を閉じること", () => {
-      pressEscape();
-      pressEscape();
-
-      const closed = onClose.mock.calls.length;
-
-      expect(closed).toBe(1);
+  test("入口に、ゴールの盤面を見せること", () => {
+    const goals = within(getDialog()).queryAllByRole("img", {
+      name: "ゴールの盤面",
     });
+
+    expect(goals).toHaveLength(1);
   });
 
   test("何をするパズルかを一文で言うこと", () => {

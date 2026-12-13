@@ -47,6 +47,8 @@ type TouchableExampleProps = {
   example: ReflectionHowToPlayExample;
   /** 渡さない例（操作の例）は、言葉を添えない。 */
   caption?: TouchableExampleCaption;
+  /** 例の途中の姿から始めるときに渡す。渡した姿を最初の姿とし、変わったかもこの姿と比べる。渡さないときは、例の始まりの姿から始める。 */
+  initialBoard?: ReflectionExampleBoard;
 };
 
 const matchLabels: HowToPlayVerdictLabels = {
@@ -115,9 +117,13 @@ function listCues(
  * 触れる例。本番の盤面とストックの部品に、例の session の盤面・選んでいる物・光路・一致を渡して描き、押した所を session の操作で進める。
  * 図の下の言葉は、描くたびに今の session から求める。
  */
-export function TouchableExample({ example, caption }: TouchableExampleProps) {
+export function TouchableExample({
+  example,
+  caption,
+  initialBoard,
+}: TouchableExampleProps) {
   const { board, progress, tap, removePiece, finishClearAnimation } =
-    useTouchableExample(example);
+    useTouchableExample(example, initialBoard);
   const { session } = board;
   const { puzzleState, problem, selection } = session;
   const interactionDisabled = progress !== "playing";

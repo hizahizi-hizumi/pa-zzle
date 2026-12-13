@@ -1,11 +1,25 @@
 import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import {
+  createInitialNanpureExampleGroupState,
+  type NanpureExampleGroupState,
+  type NanpureExamplePress,
+  pressNanpureExampleGroup,
+} from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
+import {
   createNanpureExampleHintProgress,
   findNanpureExampleHint,
   followNanpureExampleHint,
-  type NanpureExampleGroupState,
-  type NanpureExamplePress,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-hint";
+import {
+  completedDigitAssistExample,
+  enterOperationExample,
+  eraseOperationExample,
+  mistakeAssistExample,
+  type NanpureHowToPlayExample,
+  notesClearedAssistExample,
+  notesOperationExample,
+  replaceOperationExample,
+} from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 
 const region = { row: 0, column: 0, rowCount: 3, columnCount: 3 };
 const session = createNanpureExampleSession({
@@ -178,4 +192,50 @@ describe("followNanpureExampleHint", () => {
       expect(hint).toEqual(notesPress);
     });
   });
+});
+
+/** 例の最初の姿から手がかりの手を順に押していったときの、押す前ごとと、押し終えた後に示す手がかり。 */
+function listHintsShownWhileFollowing(
+  example: NanpureHowToPlayExample,
+): (NanpureExamplePress | null)[] {
+  const first = createInitialNanpureExampleGroupState(example.boards);
+  let state = first;
+  let progress = createNanpureExampleHintProgress(first);
+  const shown = example.hints.map((press) => {
+    const hint = findNanpureExampleHint(example.hints, progress, state);
+    const result = pressNanpureExampleGroup(state, press);
+    if (result !== null) {
+      progress = followNanpureExampleHint(
+        example.hints,
+        progress,
+        press,
+        result.state,
+        first,
+      );
+      state = result.state;
+    }
+    return hint;
+  });
+  return [...shown, findNanpureExampleHint(example.hints, progress, state)];
+}
+
+describe("手がかりの手を順に押した場合", () => {
+  const examples = [
+    ["入れ方", enterOperationExample],
+    ["入れ替え", replaceOperationExample],
+    ["答えと違う数字", mistakeAssistExample],
+    ["9つそろった数字", completedDigitAssistExample],
+    ["メモが消える", notesClearedAssistExample],
+    ["消し方", eraseOperationExample],
+    ["メモ", notesOperationExample],
+  ] as const satisfies readonly (readonly [string, NanpureHowToPlayExample])[];
+
+  test.each(examples)(
+    "%s の例は、押す前ごとにその手を示し、押し終えると手がかりを出さないこと",
+    (_, example) => {
+      const shown = listHintsShownWhileFollowing(example);
+
+      expect(shown).toEqual([...example.hints, null]);
+    },
+  );
 });

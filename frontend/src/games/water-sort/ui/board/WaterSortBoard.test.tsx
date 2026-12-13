@@ -319,7 +319,7 @@ describe("WaterSortBoard", () => {
     let animate: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       animate = vi.fn();
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
@@ -371,7 +371,7 @@ describe("WaterSortBoard", () => {
     let onClearAnimationComplete: () => void;
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
         value: vi.fn(),

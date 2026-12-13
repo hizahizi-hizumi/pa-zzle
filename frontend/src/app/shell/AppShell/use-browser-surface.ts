@@ -1,17 +1,15 @@
 import { useEffect } from "react";
 
+import { readCssColorRgba } from "@/lib/css-color";
+
 /** CSS の色を、theme-color として Safari でも扱える sRGB にする（背景のトークンには OKLCH もある）。 */
 function toSrgb(color: string): string | null {
   if (color.startsWith("rgb")) {
     return color;
   }
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 1;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) return null;
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+  const rgba = readCssColorRgba(color);
+  if (rgba === null) return null;
+  const [red, green, blue] = rgba;
   return `rgb(${red}, ${green}, ${blue})`;
 }
 

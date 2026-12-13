@@ -67,6 +67,7 @@ describe("IceFloorMazePlay", () => {
     renderSettingsDialog: () => null,
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   type RenderOptions = {
@@ -175,40 +176,31 @@ describe("IceFloorMazePlay", () => {
     });
 
     describe("盤面の領域でのスワイプ", () => {
-      const swipeCases = [
-        ["左上へ斜めでも縦の動きが大きい", -10, -24, "up"],
-        ["右", 30, 4, "right"],
-        ["下", 0, 18, "down"],
-        ["左", -40, 12, "left"],
-      ] as const;
+      // スワイプの向きの判定は getSwipeDirection のテストで確かめる。ここでは判定した向きを1回だけ通知するつなぎ方を確かめる。
+      test("スワイプで、判定した向きへ滑らせる操作を1回だけ通知すること", () => {
+        const area = screen.getAllByRole("main").at(-1)!;
 
-      test.each(swipeCases)(
-        "%sスワイプで、その向きへ滑らせる操作を1回だけ通知すること",
-        (_, deltaX, deltaY, direction) => {
-          const area = screen.getAllByRole("main").at(-1)!;
+        fireEvent.pointerDown(area, {
+          pointerId: 1,
+          isPrimary: true,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        });
+        fireEvent.pointerMove(area, {
+          pointerId: 1,
+          clientX: 100 - 10,
+          clientY: 100 - 24,
+        });
+        fireEvent.pointerMove(area, {
+          pointerId: 1,
+          clientX: 100 - 20,
+          clientY: 100 - 48,
+        });
+        fireEvent.pointerUp(area, { pointerId: 1 });
 
-          fireEvent.pointerDown(area, {
-            pointerId: 1,
-            isPrimary: true,
-            button: 0,
-            clientX: 100,
-            clientY: 100,
-          });
-          fireEvent.pointerMove(area, {
-            pointerId: 1,
-            clientX: 100 + deltaX,
-            clientY: 100 + deltaY,
-          });
-          fireEvent.pointerMove(area, {
-            pointerId: 1,
-            clientX: 100 + deltaX * 2,
-            clientY: 100 + deltaY * 2,
-          });
-          fireEvent.pointerUp(area, { pointerId: 1 });
-
-          expect(callbacks.onSlide).toHaveBeenCalledExactlyOnceWith(direction);
-        },
-      );
+        expect(callbacks.onSlide).toHaveBeenCalledExactlyOnceWith("up");
+      });
 
       function swipeRightFrom(target: Element): void {
         fireEvent.pointerDown(target, {
@@ -279,6 +271,7 @@ describe("IceFloorMazePlay", () => {
       ["別の問題", "onStartNewProblem"],
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const;
 
     test.each(menuCases)(
@@ -293,59 +286,6 @@ describe("IceFloorMazePlay", () => {
         expect(callbacks[callbackName]).toHaveBeenCalledOnce();
       },
     );
-
-    test("メニューの 遊び方 で、もろい岩・薄い氷・雪・氷の塊とスワイプの操作を説明する遊び方を開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-      const dialog = within(
-        screen.getByRole("dialog", { name: "アイスフロア迷路の遊び方" }),
-      );
-
-      expect(
-        dialog.getByRole("heading", {
-          name: /^もろい岩は.*すぐ隣にいる駒がぶつかっても崩れません/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", {
-          name: /^薄い氷は.*割れて水面になります/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", { name: /雪を1マス先へ押し出して/ }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", {
-          name: /^駒は氷の塊に.*すぐ隣からは押せません/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", { name: /^盤面をスワイプした向きへ/ }),
-      ).toBeTruthy();
-    });
-    test("遊び方の チュートリアルで遊んで覚える で、1枚の盤面を解きながら学ぶチュートリアルを開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: "チュートリアルで遊んで覚える",
-        }),
-      );
-
-      const dialog = screen.getByRole("dialog", {
-        name: "アイスフロア迷路",
-        description: "チュートリアル",
-      });
-
-      expect(dialog).toBeTruthy();
-    });
   });
 
   describe("もうゴールに止まれないことを知らせる場合", () => {

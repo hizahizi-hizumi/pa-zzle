@@ -1,15 +1,18 @@
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
+import { fukumenzanCatalogEntry } from "@/app/game-integration/fukumenzan/fukumenzan-catalog-entry";
 import type {
   GameCatalogEntry,
   RecordProblemPlayDestination,
 } from "@/app/game-integration/game-catalog-entry";
 import { hitofudePuzzleCatalogEntry } from "@/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry";
 import { iceFloorMazeCatalogEntry } from "@/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry";
+import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/magic-square-catalog-entry";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
 import { parkingJamCatalogEntry } from "@/app/game-integration/parking-jam/parking-jam-catalog-entry";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
 import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry";
+import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitaire-catalog-entry";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
@@ -28,6 +31,9 @@ export const gameCatalog = [
   iceFloorMazeCatalogEntry,
   tsumeShogiCatalogEntry,
   bridgesCatalogEntry,
+  solitaireCatalogEntry,
+  fukumenzanCatalogEntry,
+  magicSquareCatalogEntry,
 ] as const satisfies readonly [GameCatalogEntry, ...GameCatalogEntry[]];
 
 export function findGameCatalogEntry(

@@ -1,5 +1,9 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
+  type HowToPlayUnitAnswer,
+  HowToPlayUnitVerdicts,
+} from "@/components/HowToPlayUnitVerdicts";
+import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
@@ -15,10 +19,6 @@ import {
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 import { HowToPlayBoard } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard";
 import {
-  type DestinationAnswer,
-  DestinationVerdicts,
-} from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/DestinationVerdicts";
-import {
   getWaterSortExampleHintBottleIndex,
   judgeWaterSortExampleDestinations,
   judgeWaterSortExampleSelection,
@@ -26,7 +26,6 @@ import {
   type WaterSortExampleBoard,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/example-board";
 import { useTouchableExample } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/use-touchable-example";
-import { cn } from "@/lib/utils";
 
 /**
  * 図の下に添える言葉。
@@ -98,6 +97,20 @@ const rejectionNames = {
   "different-color": "色違い",
 } as const satisfies Record<WaterSortRejection, string>;
 
+/** 試験管の真下の答えの言葉。 */
+const destinationLabels = {
+  allowed: "注げる",
+  disallowed: "注げない",
+  done: "注げた",
+};
+
+/** 注げないわけとして出しうる言葉（`listWaterSortPourRejections` が返すわけ）。 */
+const pourRejectionNames = [
+  rejectionNames.empty,
+  rejectionNames.full,
+  rejectionNames["different-color"],
+];
+
 /**
  * 注げないわけの言葉。ボトルの下に収まるよう1つだけにし、満杯なら色を比べるまでもないので「満杯」を先にする。
  */
@@ -114,12 +127,12 @@ function describePourRejection(
  */
 function listDestinationAnswers(
   board: WaterSortExampleBoard,
-): (DestinationAnswer | null)[] {
+): (HowToPlayUnitAnswer | null)[] {
   const { bottles, lastPour } = board;
   if (lastPour !== null && hasPouredSinceTry(board)) {
     return bottles.map((_, bottleIndex) =>
       bottleIndex === lastPour.move.destinationBottleIndex
-        ? { result: "poured" }
+        ? { result: "done" }
         : null,
     );
   }
@@ -161,7 +174,14 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
     }
     switch (caption.kind) {
       case "destinations":
-        return <DestinationVerdicts answers={listDestinationAnswers(board)} />;
+        return (
+          <HowToPlayUnitVerdicts
+            answers={listDestinationAnswers(board)}
+            labels={destinationLabels}
+            reasons={pourRejectionNames}
+            getUnitName={(position) => `試験管 ${position}`}
+          />
+        );
       case "selection": {
         const { allowed, rejections } = judgeWaterSortExampleSelection(board);
         const reason = findOtherRejection(rejections, caption.rule);
@@ -181,7 +201,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
   }
 
   return (
-    <BottleSizeScope size="example">
+    <BottleSizeScope size="example" rowBottleCount={board.bottles.length}>
       <HowToPlayExample
         figure={
           <div>

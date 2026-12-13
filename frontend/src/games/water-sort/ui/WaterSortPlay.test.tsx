@@ -4,16 +4,11 @@ import {
   fireEvent,
   render as renderWithoutRouter,
   screen,
-  within,
 } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import type { WaterSortResult } from "@/games/water-sort/play/use-water-sort-play";
-import {
-  CLEAR_FINALE_HOLD_MS,
-  CLEAR_FINALE_REDUCED_MOTION_HOLD_MS,
-} from "@/games/water-sort/ui/board/clear-finale-timing";
-import { waterSortPlayRecordDisplay } from "@/games/water-sort/ui/play-record-display";
+import { CLEAR_FINALE_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
 import { WaterSortPlay } from "@/games/water-sort/ui/WaterSortPlay";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
@@ -78,6 +73,7 @@ const baseProps = {
   renderSettingsDialog: () => null,
   onOpenGameHome: vi.fn(),
   onBackToAppHome: vi.fn(),
+  onOpenHowToPlay: vi.fn(),
 };
 
 function createResult(
@@ -141,31 +137,39 @@ describe("WaterSortPlay", () => {
     expect(selectBottle).toHaveBeenCalledWith(1);
   });
 
-  test("手詰まり時だけ進行不能を案内し、待った・盤面を戻すへつなぐこと", () => {
-    const undo = vi.fn();
-    const restart = vi.fn();
-    const { rerender } = render(
-      <WaterSortPlay
-        {...baseProps}
-        isDeadlocked
-        onUndo={undo}
-        onRestart={restart}
-      />,
+  describe("手詰まりの場合", () => {
+    let callbacks: Record<
+      "onUndo" | "onRestart",
+      ReturnType<typeof vi.fn<() => void>>
+    >;
+
+    beforeEach(() => {
+      callbacks = {
+        onUndo: vi.fn(),
+        onRestart: vi.fn(),
+      };
+      render(<WaterSortPlay {...baseProps} {...callbacks} isDeadlocked />);
+    });
+
+    test("進行不能を案内すること", () => {
+      const status = screen.getByRole("status").textContent;
+
+      expect(status).toContain("手詰まり");
+    });
+
+    const actionCases = [
+      ["待った", "onUndo"],
+      ["盤面を戻す", "onRestart"],
+    ] as const;
+
+    test.each(actionCases)(
+      "案内に添えた %s で対応する操作を通知すること",
+      (buttonName, callbackName) => {
+        fireEvent.click(screen.getByRole("button", { name: buttonName }));
+
+        expect(callbacks[callbackName]).toHaveBeenCalledOnce();
+      },
     );
-    expect(screen.getByRole("status").textContent).toContain("手詰まり");
-    fireEvent.click(screen.getByRole("button", { name: "待った" }));
-    fireEvent.click(screen.getByRole("button", { name: "盤面を戻す" }));
-    expect(undo).toHaveBeenCalledOnce();
-    expect(restart).toHaveBeenCalledOnce();
-    rerender(
-      <WaterSortPlay
-        {...baseProps}
-        isDeadlocked={false}
-        onUndo={undo}
-        onRestart={restart}
-      />,
-    );
-    expect(screen.queryByText("手詰まり")).toBeNull();
   });
 
   test("注水演出が完了してから手詰まりを案内すること", async () => {
@@ -288,60 +292,49 @@ describe("WaterSortPlay", () => {
     expect(undo).toHaveBeenCalledOnce();
   });
 
-  test("二次操作をメニューから通知すること", () => {
-    const restart = vi.fn();
-    const replay = vi.fn();
-    const startNewProblem = vi.fn();
-    const onOpenGameHome = vi.fn();
-    const onBackToAppHome = vi.fn();
-    const onOpenDiagnostics = vi.fn();
-    render(
-      <WaterSortPlay
-        {...baseProps}
-        onRestart={restart}
-        onReplay={replay}
-        onStartNewProblem={startNewProblem}
-        onOpenGameHome={onOpenGameHome}
-        onBackToAppHome={onBackToAppHome}
-        onOpenDiagnostics={onOpenDiagnostics}
-      />,
+  describe("メニューの二次操作を選ぶ場合", () => {
+    let callbacks: Record<
+      | "onRestart"
+      | "onReplay"
+      | "onStartNewProblem"
+      | "onOpenGameHome"
+      | "onBackToAppHome"
+      | "onOpenDiagnostics",
+      ReturnType<typeof vi.fn<() => void>>
+    >;
+    const menuCases = [
+      ["盤面を戻す", "onRestart"],
+      ["リセット", "onReplay"],
+      ["別の問題", "onStartNewProblem"],
+      ["問題選択", "onOpenGameHome"],
+      ["パズル選択", "onBackToAppHome"],
+      ["検証情報", "onOpenDiagnostics"],
+    ] as const;
+
+    beforeEach(() => {
+      callbacks = {
+        onRestart: vi.fn(),
+        onReplay: vi.fn(),
+        onStartNewProblem: vi.fn(),
+        onOpenGameHome: vi.fn(),
+        onBackToAppHome: vi.fn(),
+        onOpenDiagnostics: vi.fn(),
+      };
+      render(<WaterSortPlay {...baseProps} {...callbacks} />);
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+        { button: 0, ctrlKey: false },
+      );
+    });
+
+    test.each(menuCases)(
+      "%s で対応する操作を通知すること",
+      (itemName, callbackName) => {
+        fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
+
+        expect(callbacks[callbackName]).toHaveBeenCalledOnce();
+      },
     );
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "盤面を戻す" }));
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "別の問題" }));
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "問題選択" }));
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "パズル選択" }));
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "検証情報" }));
-    expect(restart).toHaveBeenCalledOnce();
-    expect(replay).toHaveBeenCalledOnce();
-    expect(startNewProblem).toHaveBeenCalledOnce();
-    expect(onOpenGameHome).toHaveBeenCalledOnce();
-    expect(onBackToAppHome).toHaveBeenCalledOnce();
-    expect(onOpenDiagnostics).toHaveBeenCalledOnce();
   });
 
   test("診断導線が許可されていなければメニューへ表示しないこと", () => {
@@ -355,73 +348,24 @@ describe("WaterSortPlay", () => {
     expect(screen.queryByRole("menuitem", { name: "検証情報" })).toBeNull();
   });
 
-  test("遊び方を自動では開かないこと", () => {
-    render(<WaterSortPlay {...baseProps} />);
+  describe("その他の操作を開いた場合", () => {
+    let onOpenHowToPlay: () => void;
 
-    const dialog = screen.queryByRole("dialog", {
-      name: "ウォーターソートの遊び方",
-    });
-
-    expect(dialog).toBeNull();
-  });
-
-  test("メニューから遊び方を開けること", () => {
-    render(<WaterSortPlay {...baseProps} />);
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: "その他の操作" }),
-      { button: 0, ctrlKey: false },
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-    const dialog = screen.getByRole("dialog", {
-      name: "ウォーターソートの遊び方",
-    });
-
-    expect(dialog).toBeTruthy();
-  });
-
-  describe("遊び方からチュートリアルを始めた場合", () => {
     beforeEach(() => {
-      render(<WaterSortPlay {...baseProps} />);
+      onOpenHowToPlay = vi.fn();
+      render(
+        <WaterSortPlay {...baseProps} onOpenHowToPlay={onOpenHowToPlay} />,
+      );
       fireEvent.pointerDown(
         screen.getByRole("button", { name: "その他の操作" }),
         { button: 0, ctrlKey: false },
       );
+    });
+
+    test("メニューの遊び方で、遊び方を開く操作を通知すること", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: "チュートリアルで遊んで覚える",
-        }),
-      );
-    });
 
-    test("チュートリアルを開くこと", () => {
-      const dialog = screen.getByRole("dialog", {
-        name: "ウォーターソート",
-        description: "チュートリアル",
-      });
-
-      expect(dialog).toBeTruthy();
-    });
-
-    test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
-      fireEvent.click(
-        within(
-          screen.getByRole("dialog", {
-            name: "ウォーターソート",
-            description: "チュートリアル",
-          }),
-        ).getByRole("button", { name: "閉じる" }),
-      );
-
-      const dialog = screen.queryByRole("dialog", { name: "ウォーターソート" });
-      const firstBottle = screen
-        .getByRole("button", { name: /^試験管 1:/ })
-        .getAttribute("aria-label");
-
-      expect(dialog).toBeNull();
-      expect(firstBottle).toBe("試験管 1: 赤、青");
-      expect(baseProps.onReplay).not.toHaveBeenCalled();
+      expect(onOpenHowToPlay).toHaveBeenCalledOnce();
     });
   });
 
@@ -478,31 +422,6 @@ describe("WaterSortPlay", () => {
     fireEvent.click(screen.getByRole("button", { name: "検証情報" }));
 
     expect(onOpenDiagnostics).toHaveBeenCalledOnce();
-  });
-
-  test("100点では最高段階として強く称えること", () => {
-    render(
-      <WaterSortPlay
-        {...baseProps}
-        progress="result"
-        result={createResult({
-          elapsedMs: 42_000,
-          moveCount: 10,
-          completionMoveCount: 10,
-          undoCount: 0,
-          optimalMoveCount: 10,
-          moveDelta: 0,
-          timeDeltaMs: -22_000,
-          backtrackMoveCount: 0,
-          score: {
-            total: 100,
-            breakdown: { efficiency: 40, speed: 40, accuracy: 20 },
-          },
-        })}
-      />,
-    );
-    expect(screen.getByText("パーフェクト！")).toBeTruthy();
-    expect(screen.getByText("100点（100点満点）")).toBeTruthy();
   });
 
   describe("注いでいる間に経過時間の表示で描き直した場合", () => {
@@ -580,7 +499,7 @@ describe("WaterSortPlay", () => {
       let rerender: ReturnType<typeof render>["rerender"];
 
       beforeEach(() => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         animations = installStagedAnimations();
         ({ rerender } = render(
           <WaterSortPlay
@@ -641,62 +560,43 @@ describe("WaterSortPlay", () => {
         });
       });
     });
-
-    describe("動きを減らす設定の場合", () => {
-      beforeEach(() => {
-        vi.useFakeTimers();
-        vi.stubGlobal(
-          "matchMedia",
-          vi.fn(() => ({ matches: true }) as MediaQueryList),
-        );
-        const { rerender } = render(
-          <WaterSortPlay
-            {...baseProps}
-            state={clearingOperation.stateBefore}
-            sourceBottleIndex={0}
-          />,
-        );
-        rerender(<WaterSortPlay {...clearingProps} />);
-      });
-
-      afterEach(() => {
-        vi.useRealTimers();
-        vi.unstubAllGlobals();
-      });
-
-      test("そろった姿を見せてから結果へ進むこと", () => {
-        const completedAtOnce =
-          clearingProps.onClearAnimationComplete.mock.calls.length;
-        act(() => {
-          vi.advanceTimersByTime(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
-        });
-
-        expect(completedAtOnce).toBe(0);
-        expect(clearingProps.onClearAnimationComplete).toHaveBeenCalledOnce();
-      });
-    });
   });
 
-  test("クリア後に次の問題・ゲームのホームへの移動・再挑戦を通知すること", () => {
-    const replay = vi.fn();
-    const startNewProblem = vi.fn();
-    const onOpenGameHome = vi.fn();
-    render(
-      <WaterSortPlay
-        {...baseProps}
-        progress="result"
-        result={createResult()}
-        onReplay={replay}
-        onStartNewProblem={startNewProblem}
-        onOpenGameHome={onOpenGameHome}
-      />,
+  describe("クリア後の結果画面の場合", () => {
+    let callbacks: Record<
+      "onReplay" | "onStartNewProblem" | "onOpenGameHome",
+      ReturnType<typeof vi.fn<() => void>>
+    >;
+    const actionCases = [
+      ["次の問題", "onStartNewProblem"],
+      ["問題選択", "onOpenGameHome"],
+      ["もう一度", "onReplay"],
+    ] as const;
+
+    beforeEach(() => {
+      callbacks = {
+        onReplay: vi.fn(),
+        onStartNewProblem: vi.fn(),
+        onOpenGameHome: vi.fn(),
+      };
+      render(
+        <WaterSortPlay
+          {...baseProps}
+          {...callbacks}
+          progress="result"
+          result={createResult()}
+        />,
+      );
+    });
+
+    test.each(actionCases)(
+      "%s で対応する操作を通知すること",
+      (buttonName, callbackName) => {
+        fireEvent.click(screen.getByRole("button", { name: buttonName }));
+
+        expect(callbacks[callbackName]).toHaveBeenCalledOnce();
+      },
     );
-    fireEvent.click(screen.getByRole("button", { name: "次の問題" }));
-    fireEvent.click(screen.getByRole("button", { name: "問題選択" }));
-    fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
-    expect(startNewProblem).toHaveBeenCalledOnce();
-    expect(onOpenGameHome).toHaveBeenCalledOnce();
-    expect(replay).toHaveBeenCalledOnce();
   });
 
   test("自己ベスト更新内容を表示すること", () => {

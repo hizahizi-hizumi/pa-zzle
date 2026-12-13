@@ -12,9 +12,19 @@ import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotligh
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import {
   HITOFUDE_PUZZLE_TUTORIAL_RECAP,
+  type HitofudePuzzleTutorialBoardState,
+  type HitofudePuzzleTutorialRuleId,
   hitofudePuzzleTutorial,
 } from "@/games/hitofude-puzzle/tutorial/tutorial";
 import { HitofudePuzzleTutorial } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial";
+import { _private as rewindPrivate } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
@@ -23,7 +33,14 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   playLayeredSound: vi.fn(),
 }));
 
-const { intro, steps, freePlay } = hitofudePuzzleTutorial;
+type Progress = TutorialProgress<
+  HitofudePuzzleTutorialRuleId,
+  HitofudePuzzleTutorialBoardState
+>;
+
+const { intro, steps, freePlay, completion } = hitofudePuzzleTutorial;
+
+const { getRewindDurationMs } = rewindPrivate;
 
 const BOARD_SIZE = 5;
 
@@ -48,8 +65,42 @@ const nextStepCueDelayMs = 700;
 /** ルールに合わない道に、違反の一言と直す所の印で応えるまでの間。 */
 const violationMessageDelayMs = 500;
 
-/** 入口の場面の動き（ゴールの道を始点まで巻き戻す動き）と完成の演出を見せ終えるのに十分な間。 */
-const introEnoughMs = 8000;
+const introRewindMs = getRewindDurationMs(
+  hitofudePuzzleTutorial.goal().path.length,
+);
+
+function pressAll(progress: Progress, cells: readonly number[]): Progress {
+  return cells.reduce(
+    (current, cell) =>
+      performTutorialAction(hitofudePuzzleTutorial, current, {
+        type: "press",
+        cell,
+      }),
+    progress,
+  );
+}
+
+function playSteps(progress: Progress, count: number): Progress {
+  return pressAll(progress, stepRoutes.slice(0, count).flat());
+}
+
+const operationStepProgress = finishTutorialIntro(
+  startTutorial(hitofudePuzzleTutorial),
+);
+const holeStepProgress = playSteps(operationStepProgress, 1);
+const allStepProgress = playSteps(operationStepProgress, 2);
+const narrowStepProgress = playSteps(operationStepProgress, 3);
+const releasedProgress = playSteps(operationStepProgress, steps.length);
+/** 手を離した後、一本道を1マス延ばして分かれ道に着いた進行。 */
+const forkProgress = pressAll(releasedProgress, [18]);
+const lastCell = remainingCells.at(-1) ?? 0;
+const beforeSolvedProgress = pressAll(
+  releasedProgress,
+  remainingCells.slice(0, -1),
+);
+const completedProgress = completeTutorial(
+  pressAll(beforeSolvedProgress, [lastCell]),
+);
 
 afterEach(() => {
   cleanup();
@@ -85,14 +136,6 @@ function queryStartButton(): HTMLElement | null {
   return within(getScreen()).queryByRole("button", { name: "はじめる" });
 }
 
-/** 入口の「はじめる」を押し、ゴールの道を始点まで巻き戻す場面を終える。 */
-function pressStart(): void {
-  fireEvent.click(
-    within(getScreen()).getByRole("button", { name: "はじめる" }),
-  );
-  advanceTime(introEnoughMs);
-}
-
 function getProgressValue(): string | null {
   return within(getScreen())
     .getByRole("progressbar", { name: "チュートリアルの進み具合" })
@@ -113,12 +156,6 @@ function getCell(cell: number): HTMLElement {
   return within(getBoard()).getByRole("button", {
     name: new RegExp(`^${getCellName(cell)} `),
   });
-}
-
-function pressCells(cells: readonly number[]): void {
-  for (const cell of cells) {
-    fireEvent.click(getCell(cell));
-  }
 }
 
 function getCellNumber(button: HTMLElement): number {
@@ -170,15 +207,7 @@ function getPlayedSoundNames(): string[] {
     .mock.calls.map(([sound]) => sound.url.split("/").at(-1) ?? "");
 }
 
-/** 手順を `count` 個、道筋のマスを順に押して終える。手順のたびに次の印が出るまで待つ。 */
-function playSteps(count: number): void {
-  for (const route of stepRoutes.slice(0, count)) {
-    pressCells(route);
-    advanceTime(nextStepCueDelayMs);
-  }
-}
-
-function getHintButton(): HTMLElement | null {
+function queryHintButton(): HTMLElement | null {
   return within(getScreen()).queryByRole("button", { name: "ヒント" });
 }
 
@@ -186,31 +215,30 @@ describe("HitofudePuzzleTutorial", () => {
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let playStart: TutorialPlayStart;
 
+  function createTutorial(open: boolean, initialProgress?: Progress) {
+    return (
+      <HitofudePuzzleTutorial
+        open={open}
+        playStart={playStart}
+        initialProgress={initialProgress}
+        onClose={onClose}
+      />
+    );
+  }
+
+  function renderTutorial(initialProgress?: Progress) {
+    return render(createTutorial(true, initialProgress));
+  }
+
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onClose = vi.fn<() => void>();
     playStart = { difficulty: "1", onStart: vi.fn<() => void>() };
   });
 
   describe("開いた場合", () => {
-    let rerenderTutorial: (open: boolean) => void;
-
     beforeEach(() => {
-      const { rerender } = render(
-        <HitofudePuzzleTutorial
-          open={true}
-          playStart={playStart}
-          onClose={onClose}
-        />,
-      );
-      rerenderTutorial = (open) =>
-        rerender(
-          <HitofudePuzzleTutorial
-            open={open}
-            playStart={playStart}
-            onClose={onClose}
-          />,
-        );
+      renderTutorial();
     });
 
     test("入口で、名前と、何をするパズルかとゴールの一言を、全マスを通ったゴールの道と一緒に見せること", () => {
@@ -234,7 +262,7 @@ describe("HitofudePuzzleTutorial", () => {
         within(getScreen()).getByRole("button", { name: "はじめる" }),
       );
       const markedWhileRewinding = getCuedCells("mark");
-      advanceTime(introEnoughMs);
+      advanceTime(introRewindMs);
 
       const headline = queryShownText(steps[0]!.message.headline);
       const visited = getVisitedCells();
@@ -245,49 +273,24 @@ describe("HitofudePuzzleTutorial", () => {
       expect(visited).toEqual([0]);
       expect(marked).toEqual([1]);
     });
-
-    test("閉じてから開き直すと、入口から始まること", () => {
-      pressStart();
-      playSteps(2);
-      fireEvent.click(
-        within(getScreen()).getByRole("button", { name: "閉じる" }),
-      );
-      rerenderTutorial(false);
-      rerenderTutorial(true);
-
-      const purpose = queryShownText(intro.purpose);
-      const startButton = queryStartButton();
-
-      expect(onClose).toHaveBeenCalledOnce();
-      expect(purpose).not.toBeNull();
-      expect(startButton).not.toBeNull();
-      expect(getProgressValue()).toBe("0");
-    });
   });
 
-  describe("ゲームのホームから開いて始めた場合", () => {
+  describe("操作を教える手順の場合", () => {
     beforeEach(() => {
-      render(
-        <HitofudePuzzleTutorial
-          open={true}
-          playStart={playStart}
-          onClose={onClose}
-        />,
-      );
-      pressStart();
+      renderTutorial(operationStepProgress);
     });
 
-    test("操作を教える手順では、印のマスを指で指し、盤面を覆わないこと", () => {
+    test("印のマスを指で指し、盤面を覆わず、ヒントを出さないこと", () => {
       const pointed = getCuedCells("pointer");
       const spotlit = getSpotlitCells();
 
       expect(pointed).toEqual([1]);
       expect(spotlit).toBeNull();
-      expect(getHintButton()).toBeNull();
+      expect(queryHintButton()).toBeNull();
     });
 
     test("印の無いマスを押すと、道を延ばさず音も鳴らさずに、印のマスの線を濃くし直すこと", () => {
-      pressCells([5]);
+      fireEvent.click(getCell(5));
 
       const visited = getVisitedCells();
       const recalled = getCuedCells("recall");
@@ -298,7 +301,7 @@ describe("HitofudePuzzleTutorial", () => {
     });
 
     test("先端を押しても、印のマスの線を濃くし直さないこと", () => {
-      pressCells([0]);
+      fireEvent.click(getCell(0));
 
       const recalled = getCuedCells("recall");
 
@@ -306,7 +309,7 @@ describe("HitofudePuzzleTutorial", () => {
     });
 
     test("印のマスまで延ばすと、本番と同じ音を鳴らし、延ばしたマスに応えて一言を残してから次の一言と印に替え、進み具合を延ばしたマスの分だけ進めること", () => {
-      pressCells([1]);
+      fireEvent.click(getCell(1));
       const sounds = getPlayedSoundNames();
       const acknowledged = getCuedCells("extended");
       const markedBeforeDelay = getCuedCells("mark");
@@ -326,238 +329,314 @@ describe("HitofudePuzzleTutorial", () => {
       expect(getProgressValue()).toBe("5");
     });
 
-    describe("穴を伝える手順に進んだ場合", () => {
-      beforeEach(() => {
-        playSteps(1);
-      });
-
-      test("穴を通れるマスと紛れさせないよう、盤面を覆わないこと", () => {
-        const spotlit = getSpotlitCells();
-
-        expect(spotlit).toBeNull();
-      });
-
-      test("穴へ進もうとすると、本番と同じく阻まれた音を鳴らし、道を延ばさず、穴だと言うこと", () => {
-        fireEvent.keyDown(getBoard(), { key: "ArrowDown" });
-        advanceTime(violationMessageDelayMs);
-
-        const visited = getVisitedCells();
-        const lastSound = getPlayedSoundNames().at(-1);
-        const headline = queryShownText("そこは通れません");
-
-        expect(visited).toEqual([0, 1]);
-        expect(lastSound).toBe("blocked.flac");
-        expect(headline).not.toBeNull();
-      });
-
-      test("穴をよけて印のマスまで回り込むと、次の手順へ進むこと", () => {
-        pressCells([2, 7, 12, 11]);
-        advanceTime(nextStepCueDelayMs);
-
-        const headline = queryShownText(steps[2]!.message.headline);
-
-        expect(headline).not.toBeNull();
-      });
-    });
-
-    describe("すべてのマスを伝える手順に進んだ場合", () => {
-      beforeEach(() => {
-        playSteps(2);
-      });
-
-      test("印のマスとそこまでの道筋と、通らずに残してはいけない左の2マスを、盤面の覆いから抜くこと", () => {
-        const spotlit = getSpotlitCells();
-
-        expect(spotlit).toEqual([10, 11, 15, 16, 21]);
-      });
-
-      test("印へまっすぐ進むと、本番と同じく道を延ばし、少し置いてから入れなくなったマスと戻り先の印を示すこと", () => {
-        pressCells([16, 21]);
-        const visited = getVisitedCells();
-        advanceTime(violationMessageDelayMs);
-
-        const headline = queryShownText("入れなくなったマスがあります");
-        const marked = getCuedCells("mark");
-        const spotlit = getSpotlitCells();
-
-        expect(visited).toContain(21);
-        expect(headline).not.toBeNull();
-        expect(marked).toEqual([11]);
-        expect(spotlit).toEqual(expect.arrayContaining([10, 11, 15]));
-      });
-
-      test("戻り先の印まで戻すと、手順の一言と印に戻ること", () => {
-        pressCells([16, 21]);
-        advanceTime(violationMessageDelayMs);
-        pressCells([11]);
-
-        const headline = queryShownText(steps[2]!.message.headline);
-        const marked = getCuedCells("mark");
-
-        expect(headline).not.toBeNull();
-        expect(marked).toEqual([21]);
-      });
-    });
-
-    describe("通れる隣が少ないマスを伝える手順に進んだ場合", () => {
-      beforeEach(() => {
-        playSteps(3);
-      });
-
-      test("2つの行き先に指を出さずに印を付け、そこまでの道筋と、通れる隣の残りのマスと道の終わりのマスを決め手として覆いから抜くこと", () => {
-        const marked = getCuedCells("mark");
-        const pointed = getCuedCells("pointer");
-        const spotlit = getSpotlitCells();
-
-        expect(marked).toEqual([17, 23]);
-        expect(pointed).toEqual([]);
-        expect(spotlit).toEqual([4, 17, 18, 21, 22, 23]);
-      });
-
-      test("通れる隣が1つのマスを増やす向きへ進むと、そのことと戻り先の印を示すこと", () => {
-        pressCells([22, 23]);
-        advanceTime(violationMessageDelayMs);
-
-        const headline = queryShownText("ゴールになるマスが2つできました");
-        const marked = getCuedCells("mark");
-
-        expect(headline).not.toBeNull();
-        expect(marked).toEqual([22]);
-      });
-    });
-
-    describe("手順を終えた場合", () => {
-      beforeEach(() => {
-        playSteps(steps.length);
-      });
-
-      test("覆いを外し、残りを通すことを伝え、ヒントを押すまで印を付けないこと", () => {
-        const spotlit = getSpotlitCells();
-        const marked = getCuedCells("mark");
-        const headline = queryShownText(freePlay.headline);
-
-        expect(spotlit).toBeNull();
-        expect(marked).toEqual([]);
-        expect(headline).not.toBeNull();
-        expect(getHintButton()).not.toBeNull();
-      });
-
-      test("一本道でヒントを押すと、一言は替えずに、手を引く間と同じく次に延ばすマスを印と指で示すこと", () => {
-        fireEvent.click(getHintButton()!);
-
-        const marked = getCuedCells("mark");
-        const headline = queryShownText(freePlay.headline);
-
-        expect(marked).toEqual([18]);
-        expect(getCuedCells("pointer")).toEqual([18]);
-        expect(headline).not.toBeNull();
-      });
-
-      test("分かれ道でヒントを押すと、次に延ばすマスと道の終わりのマスを覆いから抜き、通れる隣が少ないマスの読みを伝えること", () => {
-        pressCells([18]);
-        fireEvent.click(getHintButton()!);
-
-        const marked = getCuedCells("mark");
-        const spotlit = getSpotlitCells();
-        const headline = queryShownText(steps[3]!.message.headline);
-
-        expect(marked).toEqual([23]);
-        expect(spotlit).toEqual([4, 18, 23]);
-        expect(headline).not.toBeNull();
-      });
-
-      test("ヒントの印は、次の手で消えること", () => {
-        fireEvent.click(getHintButton()!);
-        pressCells([18]);
-
-        const marked = getCuedCells("mark");
-
-        expect(marked).toEqual([]);
-      });
-
-      test("通れる隣が1つのマスを増やす向きへ進むと、本番と同じく道を延ばし、少し置いてからわけと戻り先の印を示し、進み具合を外れる前の所に留めること", () => {
-        pressCells([18]);
-        const progressBefore = getProgressValue();
-        pressCells([13]);
-        advanceTime(violationMessageDelayMs);
-
-        const visited = getVisitedCells();
-        const headline = queryShownText("ゴールになるマスが2つできました");
-        const marked = getCuedCells("mark");
-
-        expect(visited).toContain(13);
-        expect(headline).not.toBeNull();
-        expect(marked).toEqual([18]);
-        expect(getProgressValue()).toBe(progressBefore);
-        expect(getHintButton()).toBeNull();
-      });
-
-      test("手順の道を戻して引き直しても、手順を終えたときの応えを出さないこと", () => {
-        pressCells([22, 17]);
-
-        const acknowledged = getCuedCells("extended");
-
-        expect(acknowledged).toEqual([]);
-      });
-    });
-
-    describe("解き終えた場合", () => {
-      beforeEach(() => {
-        playSteps(steps.length);
-        pressCells(remainingCells);
-      });
-
-      test("本番と同じ完成の音を鳴らし、完成を伝え、覚えたルールと読みを並べ、進み具合を満たすこと", () => {
-        const clearSounds = vi.mocked(playLayeredSound).mock.calls.length;
-        advanceTime(introEnoughMs);
-
-        const detail = queryShownText(
-          hitofudePuzzleTutorial.completion.home.detail ?? "",
-        );
-        const recap = within(
-          within(getScreen()).getByRole("list", { name: "覚えたルール" }),
-        )
-          .getAllByRole("listitem")
-          .map((item) => item.textContent);
-
-        expect(clearSounds).toBe(1);
-        expect(detail).not.toBeNull();
-        expect(recap).toEqual(HITOFUDE_PUZZLE_TUTORIAL_RECAP);
-        expect(getProgressValue()).toBe("100");
-      });
-
-      test("ゲームのホームで開いているレベルを遊ぶ操作で、そのレベルを始めること", () => {
-        advanceTime(introEnoughMs);
-        fireEvent.click(
-          within(getScreen()).getByRole("button", { name: "レベル 1を遊ぶ" }),
-        );
-
-        expect(playStart.onStart).toHaveBeenCalledOnce();
-      });
-
-      test("もう一度を押すと、入口を通さずに、始点だけの道で最初の手順から始めること", () => {
-        advanceTime(introEnoughMs);
-        fireEvent.click(
-          within(getScreen()).getByRole("button", { name: "もう一度" }),
-        );
-
-        const startButton = queryStartButton();
-        const visited = getVisitedCells();
-        const marked = getCuedCells("mark");
-
-        expect(startButton).toBeNull();
-        expect(visited).toEqual([0]);
-        expect(marked).toEqual([1]);
-        expect(getProgressValue()).toBe("0");
-      });
-    });
-
     test("矢印キーでも、印のマスへ先端を動かせること", () => {
       fireEvent.keyDown(getBoard(), { key: "ArrowRight" });
 
       const visited = getVisitedCells();
 
       expect(visited).toEqual([0, 1]);
+    });
+  });
+
+  describe("穴を伝える手順の場合", () => {
+    let view: ReturnType<typeof renderTutorial>;
+
+    beforeEach(() => {
+      view = renderTutorial(holeStepProgress);
+    });
+
+    test("穴を通れるマスと紛れさせないよう、盤面を覆わないこと", () => {
+      const spotlit = getSpotlitCells();
+
+      expect(spotlit).toBeNull();
+    });
+
+    test("穴へ進もうとすると、本番と同じく阻まれた音を鳴らし、少し置いてから穴だと言うこと", () => {
+      fireEvent.keyDown(getBoard(), { key: "ArrowDown" });
+      advanceTime(violationMessageDelayMs);
+
+      const lastSound = getPlayedSoundNames().at(-1);
+      const headline = queryShownText("そこは通れません");
+
+      expect(lastSound).toBe("blocked.flac");
+      expect(headline).not.toBeNull();
+    });
+
+    test("閉じるを押すと、閉じる操作を知らせること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "閉じる" }),
+      );
+
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    describe("閉じた場合", () => {
+      beforeEach(() => {
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "閉じる" }),
+        );
+        view.rerender(createTutorial(false, holeStepProgress));
+      });
+
+      test("開き直すと、入口から始めること", () => {
+        view.rerender(createTutorial(true, holeStepProgress));
+
+        const purpose = queryShownText(intro.purpose);
+        const startButton = queryStartButton();
+
+        expect(purpose).not.toBeNull();
+        expect(startButton).not.toBeNull();
+        expect(getProgressValue()).toBe("0");
+      });
+    });
+  });
+
+  describe("穴を伝える手順で、印のマスの1つ手前まで回り込んだ場合", () => {
+    const initialProgress = pressAll(holeStepProgress, [2, 7, 12]);
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("印のマスまで延ばすと、次の手順の一言に替えること", () => {
+      fireEvent.click(getCell(11));
+      advanceTime(nextStepCueDelayMs);
+
+      const headline = queryShownText(steps[2]!.message.headline);
+
+      expect(headline).not.toBeNull();
+    });
+  });
+
+  describe("すべてのマスを伝える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(allStepProgress);
+    });
+
+    test("印のマスとそこまでの道筋と、通らずに残してはいけない左の2マスを、盤面の覆いから抜くこと", () => {
+      const spotlit = getSpotlitCells();
+
+      expect(spotlit).toEqual([10, 11, 15, 16, 21]);
+    });
+  });
+
+  describe("すべてのマスを伝える手順で、印へまっすぐ1マス進んだ場合", () => {
+    const initialProgress = pressAll(allStepProgress, [16]);
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("印まで延ばすと、本番と同じく道を延ばし、少し置いてから入れなくなったマスと戻り先の印を示すこと", () => {
+      fireEvent.click(getCell(21));
+      const visited = getVisitedCells();
+      advanceTime(violationMessageDelayMs);
+
+      const headline = queryShownText("入れなくなったマスがあります");
+      const marked = getCuedCells("mark");
+      const spotlit = getSpotlitCells();
+
+      expect(visited).toContain(21);
+      expect(headline).not.toBeNull();
+      expect(marked).toEqual([11]);
+      expect(spotlit).toEqual(expect.arrayContaining([10, 11, 15]));
+    });
+  });
+
+  describe("すべてのマスを伝える手順で、入れなくなったマスを残した場合", () => {
+    const initialProgress = pressAll(allStepProgress, [16, 21]);
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("戻り先の印まで戻すと、手順の一言と印に戻ること", () => {
+      fireEvent.click(getCell(11));
+
+      const headline = queryShownText(steps[2]!.message.headline);
+      const marked = getCuedCells("mark");
+
+      expect(headline).not.toBeNull();
+      expect(marked).toEqual([21]);
+    });
+  });
+
+  describe("通れる隣が少ないマスを伝える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(narrowStepProgress);
+    });
+
+    test("2つの行き先に指を出さずに印を付け、そこまでの道筋と、通れる隣の残りのマスと道の終わりのマスを決め手として覆いから抜くこと", () => {
+      const marked = getCuedCells("mark");
+      const pointed = getCuedCells("pointer");
+      const spotlit = getSpotlitCells();
+
+      expect(marked).toEqual([17, 23]);
+      expect(pointed).toEqual([]);
+      expect(spotlit).toEqual([4, 17, 18, 21, 22, 23]);
+    });
+  });
+
+  describe("通れる隣が少ないマスを伝える手順で、分かれ道に着いた場合", () => {
+    const initialProgress = pressAll(narrowStepProgress, [22]);
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("通れる隣が1つのマスを増やす向きへ進むと、そのことと戻り先の印を示すこと", () => {
+      fireEvent.click(getCell(23));
+      advanceTime(violationMessageDelayMs);
+
+      const headline = queryShownText("ゴールになるマスが2つできました");
+      const marked = getCuedCells("mark");
+
+      expect(headline).not.toBeNull();
+      expect(marked).toEqual([22]);
+    });
+  });
+
+  describe("手順を終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(releasedProgress);
+    });
+
+    test("覆いを外し、残りを通すことを伝え、ヒントを押すまで印を付けないこと", () => {
+      const spotlit = getSpotlitCells();
+      const marked = getCuedCells("mark");
+      const headline = queryShownText(freePlay.headline);
+
+      expect(spotlit).toBeNull();
+      expect(marked).toEqual([]);
+      expect(headline).not.toBeNull();
+      expect(queryHintButton()).not.toBeNull();
+    });
+
+    test("一本道でヒントを押すと、一言は替えずに、手を引く間と同じく次に延ばすマスを印と指で示すこと", () => {
+      fireEvent.click(queryHintButton()!);
+
+      const marked = getCuedCells("mark");
+      const headline = queryShownText(freePlay.headline);
+
+      expect(marked).toEqual([18]);
+      expect(getCuedCells("pointer")).toEqual([18]);
+      expect(headline).not.toBeNull();
+    });
+
+    describe("ヒントを押した後の場合", () => {
+      beforeEach(() => {
+        fireEvent.click(queryHintButton()!);
+      });
+
+      test("ヒントの印は、次の手で消えること", () => {
+        fireEvent.click(getCell(18));
+
+        const marked = getCuedCells("mark");
+
+        expect(marked).toEqual([]);
+      });
+    });
+  });
+
+  describe("手順を終えた後に分かれ道に着いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(forkProgress);
+    });
+
+    test("ヒントを押すと、次に延ばすマスと道の終わりのマスを覆いから抜き、通れる隣が少ないマスの読みを伝えること", () => {
+      fireEvent.click(queryHintButton()!);
+
+      const marked = getCuedCells("mark");
+      const spotlit = getSpotlitCells();
+      const headline = queryShownText(steps[3]!.message.headline);
+
+      expect(marked).toEqual([23]);
+      expect(spotlit).toEqual([4, 18, 23]);
+      expect(headline).not.toBeNull();
+    });
+
+    test("通れる隣が1つのマスを増やす向きへ進むと、本番と同じく道を延ばし、少し置いてからわけと戻り先の印を示し、進み具合を外れる前の所に留めること", () => {
+      const progressBefore = getProgressValue();
+      fireEvent.click(getCell(13));
+      advanceTime(violationMessageDelayMs);
+
+      const visited = getVisitedCells();
+      const headline = queryShownText("ゴールになるマスが2つできました");
+      const marked = getCuedCells("mark");
+
+      expect(visited).toContain(13);
+      expect(headline).not.toBeNull();
+      expect(marked).toEqual([18]);
+      expect(getProgressValue()).toBe(progressBefore);
+      expect(queryHintButton()).toBeNull();
+    });
+  });
+
+  describe("手順を終えた後に、手順の道を1マス戻した場合", () => {
+    const initialProgress = pressAll(releasedProgress, [22]);
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("手順の最後のマスへ引き直しても、手順を終えたときの応えを出さないこと", () => {
+      fireEvent.click(getCell(17));
+
+      const acknowledged = getCuedCells("extended");
+
+      expect(acknowledged).toEqual([]);
+    });
+  });
+
+  describe("残りが1マスの場合", () => {
+    beforeEach(() => {
+      renderTutorial(beforeSolvedProgress);
+    });
+
+    test("通し終えると、本番と同じ完成の音を鳴らし、完成を伝え、覚えたルールと読みを並べ、進み具合を満たすこと", () => {
+      fireEvent.click(getCell(lastCell));
+      advanceTime(0);
+
+      const detail = queryShownText(completion.home.detail ?? "");
+      const recap = within(
+        within(getScreen()).getByRole("list", { name: "覚えたルール" }),
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
+
+      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(detail).not.toBeNull();
+      expect(recap).toEqual(HITOFUDE_PUZZLE_TUTORIAL_RECAP);
+      expect(getProgressValue()).toBe("100");
+    });
+  });
+
+  describe("ゲームのホームから開いて解き終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(completedProgress);
+    });
+
+    test("開いているレベルを遊ぶ操作で、そのレベルを始めること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "レベル 1を遊ぶ" }),
+      );
+
+      expect(playStart.onStart).toHaveBeenCalledOnce();
+    });
+
+    test("もう一度を押すと、入口を通さずに、始点だけの道で最初の手順から始めること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "もう一度" }),
+      );
+
+      const startButton = queryStartButton();
+      const visited = getVisitedCells();
+      const marked = getCuedCells("mark");
+
+      expect(startButton).toBeNull();
+      expect(visited).toEqual([0]);
+      expect(marked).toEqual([1]);
+      expect(getProgressValue()).toBe("0");
     });
   });
 
@@ -579,7 +658,6 @@ describe("HitofudePuzzleTutorial", () => {
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "はじめる" }),
       );
-      advanceTime(0);
 
       const headline = queryShownText(steps[0]!.message.headline);
       const visited = getVisitedCells();
@@ -591,19 +669,19 @@ describe("HitofudePuzzleTutorial", () => {
     });
   });
 
-  describe("プレイ中に開いた場合", () => {
+  describe("プレイ中に開いて解き終えた場合", () => {
     beforeEach(() => {
-      render(<HitofudePuzzleTutorial open={true} onClose={onClose} />);
-      pressStart();
+      render(
+        <HitofudePuzzleTutorial
+          open={true}
+          initialProgress={completedProgress}
+          onClose={onClose}
+        />,
+      );
     });
 
-    test("通し終えると、プレイに戻ることを伝え、プレイに戻る操作で閉じること", () => {
-      playSteps(steps.length);
-      pressCells(remainingCells);
-      advanceTime(introEnoughMs);
-      const detail = queryShownText(
-        hitofudePuzzleTutorial.completion.play.detail ?? "",
-      );
+    test("プレイに戻ることを伝え、プレイに戻る操作で閉じること", () => {
+      const detail = queryShownText(completion.play.detail ?? "");
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "プレイに戻る" }),
       );

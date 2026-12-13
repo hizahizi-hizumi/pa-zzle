@@ -9,6 +9,8 @@ import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/tra
 import { BLOCKED_MARK_DURATION_MS } from "@/games/hitofude-puzzle/ui/board/animate-blocked-move";
 import {
   createHitofudePuzzleExampleBoard,
+  findHitofudePuzzleExampleBlockedMarkCell,
+  followHitofudePuzzleExampleBlockedMove,
   getHitofudePuzzleExamplePath,
   getHitofudePuzzleExampleStatus,
   type HitofudePuzzleExampleBoard,
@@ -29,10 +31,7 @@ export type HitofudePuzzleTouchableExample = {
   /** 完成してから、本番のクリア演出を終えるまで `true`。 */
   clearing: boolean;
   blockedMove: HitofudePuzzleBlockedMove | null;
-  /**
-   * 今の道から弾かれた手の、本番の×が点いているマス。×が点いている間だけ持ち、そのマスの手ごとの印を消すのに使う。
-   * 弾かれた後に道を変えたら、×はその前の先端から弾かれた手のものなので、×が消える前でも持たない。
-   */
+  /** 今の道から弾かれた手の、本番の×が点いているマス（`findHitofudePuzzleExampleBlockedMarkCell`）。 */
   blockedMarkCell: number | null;
   beginStroke: (cell: number) => void;
   traceStroke: (step: HitofudePuzzleTraceStep) => void;
@@ -73,8 +72,6 @@ export function useTouchableExample(
   // 手の番号。道を変えたか弾かれた手のたびに進め、効果音と盤面の反応に、別の手として渡す。
   const moveIdRef = useRef(0);
   const [moveId, setMoveId] = useState(0);
-  // 本番のプレイと同じく、阻まれた手は、次に阻まれるまで盤面に渡し続け、×と揺れを途中で消さない。
-  // 例には待った・盤面を戻すが無く、元に戻すときは面が例を作り直すので、ほかに消す時は無い。
   const [blockedMove, setBlockedMove] =
     useState<HitofudePuzzleBlockedMove | null>(null);
   // 最初から完成した姿の例（ルールの例）は、本番の完成した盤面の見た目で静止させ、クリア演出を返さない。
@@ -108,9 +105,10 @@ export function useTouchableExample(
     moveIdRef.current += 1;
     const id = moveIdRef.current;
     setMoveId(id);
-    if (move?.change === "blocked") {
-      setBlockedMove({ id, direction: move.direction, cell: move.cell });
-    }
+    // 1回のなぞりで続けて手を受けるので、描き直しを待たずに、前の手が渡した阻まれた手から求める。
+    setBlockedMove((current) =>
+      followHitofudePuzzleExampleBlockedMove(current, move, id),
+    );
     reportChange(isHitofudePuzzleExampleChanged(next));
   }
 
@@ -132,13 +130,11 @@ export function useTouchableExample(
     );
     return () => window.clearTimeout(timer);
   }, [blockedMove]);
-  // 直前の手が弾かれた手なら、盤面に渡している阻まれた手はその手で、まだ道を変えていない。
-  const blockedMarkCell =
-    example.lastMove?.change === "blocked" &&
-    blockedMove !== null &&
-    blockedMove.id !== expiredBlockedMoveId
-      ? blockedMove.cell
-      : null;
+  const blockedMarkCell = findHitofudePuzzleExampleBlockedMarkCell(
+    example,
+    blockedMove,
+    expiredBlockedMoveId,
+  );
 
   return {
     example,

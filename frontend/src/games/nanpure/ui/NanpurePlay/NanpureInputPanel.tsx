@@ -1,8 +1,8 @@
 import { Eraser, Pencil, Undo2 } from "lucide-react";
+import { PlayActionButton } from "@/components/PlayActionButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
-import { PlayActionButton } from "@/games/nanpure/ui/play/PlayActionButton";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 type NanpureInputPanelProps = {

@@ -21,7 +21,7 @@ describe("findTakuzuRuleViolations", () => {
     });
   });
 
-  describe("同じタイルが3つ続く場合", () => {
+  describe("同じ数字が3つ続く場合", () => {
     const board = parseTakuzuBoard(["B...", "BAAA", "B...", "...."]);
 
     test("続いているマスを横と縦の両方で返すこと", () => {
@@ -31,7 +31,7 @@ describe("findTakuzuRuleViolations", () => {
     });
   });
 
-  describe("空きマスをはさんで同じタイルが並ぶ場合", () => {
+  describe("空きマスをはさんで同じ数字が並ぶ場合", () => {
     const board = parseTakuzuBoard(["AA.A", "....", "....", "...."]);
 
     test("3連続として扱わないこと", () => {
@@ -41,7 +41,7 @@ describe("findTakuzuRuleViolations", () => {
     });
   });
 
-  describe("一辺の半分を超えてタイルを置いた場合", () => {
+  describe("一辺の半分を超えて同じ数字を入れた場合", () => {
     const board = parseTakuzuBoard(["A.AA", "....", "A...", "...."]);
 
     test("超えた行・列を返すこと", () => {

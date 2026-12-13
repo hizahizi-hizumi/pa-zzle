@@ -196,6 +196,7 @@ describe("describeParkingJamExampleCaption", () => {
     direction: "left",
   });
   const roadSelected = selectParkingJamExampleVehicle(roadInitial, "a");
+  const roadReselected = selectParkingJamExampleVehicle(roadBlocked, "a");
 
   test("試す前は、盤面に付いている印の記号の凡例を言うこと", () => {
     const caption = describeParkingJamExampleCaption(
@@ -248,6 +249,19 @@ describe("describeParkingJamExampleCaption", () => {
   test("車を押して矢印を出しても、印の凡例を言い続けること", () => {
     const caption = describeParkingJamExampleCaption(
       roadSelected,
+      roadRuleExample,
+    );
+
+    expect(caption).toEqual({
+      kind: "legend",
+      allowed: true,
+      disallowed: true,
+    });
+  });
+
+  test("当たった後に車を押して矢印を出すと、印の凡例に戻すこと", () => {
+    const caption = describeParkingJamExampleCaption(
+      roadReselected,
       roadRuleExample,
     );
 

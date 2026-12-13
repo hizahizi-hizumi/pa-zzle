@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.{py,sh,toml,yaml,yml,ts,tsx,cjs,mjs,css,jsonc,svg}"
+  - "**/*.{py,sh,toml,yaml,yml,ts,tsx,cjs,mjs,css,jsonc,svg,html}"
   - "frontend/tsconfig.json"
 ---
 

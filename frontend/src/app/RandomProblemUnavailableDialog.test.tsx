@@ -42,15 +42,16 @@ describe("出題候補がない場合", () => {
     beforeEach(() => {
       onPlayAny = vi.fn();
       renderDialog();
-    });
-
-    test("設定を変えず、今回だけ全問から遊べること", () => {
       act(() =>
         randomProblemUnavailable.show("nanpure", "ナンプレ", onPlayAny),
       );
+    });
+
+    test("今回だけ全問から遊ぶを押すと、全問から遊び、知らせを閉じること", () => {
       const dialog = within(
         screen.getByRole("dialog", { name: "条件に合う別の問題がありません" }),
       );
+
       fireEvent.click(
         dialog.getByRole("button", { name: "今回だけ全問から遊ぶ" }),
       );
@@ -64,26 +65,30 @@ describe("出題候補がない場合", () => {
   describe("今回だけ遊べる候補もない場合", () => {
     beforeEach(() => {
       renderDialog();
+      act(() => randomProblemUnavailable.show("nanpure", "ナンプレ"));
     });
 
-    test("条件変更だけを案内すること", () => {
-      act(() => randomProblemUnavailable.show("nanpure", "ナンプレ"));
+    test("今回だけ全問から遊ぶ操作を出さないこと", () => {
       const dialog = within(
         screen.getByRole("dialog", { name: "条件に合う別の問題がありません" }),
       );
+
       const playAny = dialog.queryByRole("button", {
         name: "今回だけ全問から遊ぶ",
       });
-      fireEvent.click(dialog.getByRole("button", { name: "出題対象を変更" }));
-      const settings = within(screen.getByRole("dialog", { name: "設定" }));
-      fireEvent.click(settings.getByRole("button", { name: /ランダム出題/ }));
-      const random = within(
-        screen.getByRole("dialog", { name: "ランダム出題" }),
-      );
-      const eligibility = random.getByRole("group", { name: "出題対象" });
 
       expect(playAny).toBeNull();
-      expect(eligibility).toBeTruthy();
+    });
+
+    test("出題対象を変更を押すと、設定を開くこと", () => {
+      const dialog = within(
+        screen.getByRole("dialog", { name: "条件に合う別の問題がありません" }),
+      );
+
+      fireEvent.click(dialog.getByRole("button", { name: "出題対象を変更" }));
+      const settings = screen.getByRole("dialog", { name: "設定" });
+
+      expect(settings).toBeTruthy();
     });
   });
 });

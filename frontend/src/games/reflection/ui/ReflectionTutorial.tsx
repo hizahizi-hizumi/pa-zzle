@@ -51,17 +51,19 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type ReflectionTutorialProps = {
-  open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとして扱う。 */
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type ReflectionTutorialProgress = TutorialProgress<
   ReflectionTutorialRuleId,
   ReflectionTutorialBoardState
 >;
+
+type ReflectionTutorialProps = {
+  open: boolean;
+  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとして扱う。 */
+  playStart?: TutorialPlayStart;
+  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
+  initialProgress?: ReflectionTutorialProgress;
+  onClose: () => void;
+};
 
 /** 置いた音の知らせの番号を、回ごとに重ならないようにずらす幅。1回の手の数はこれより十分少ない。 */
 const RUN_OPERATION_ID_STRIDE = 100_000;
@@ -128,10 +130,11 @@ function hasSpotlight({
 export function ReflectionTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: ReflectionTutorialProps) {
-  const [progress, setProgress] = useState<ReflectionTutorialProgress>(() =>
-    startTutorial(reflectionTutorial),
+  const [progress, setProgress] = useState<ReflectionTutorialProgress>(
+    () => initialProgress ?? startTutorial(reflectionTutorial),
   );
   const [recall, setRecall] = useState<ReflectionTutorialRecall | null>(null);
   // 「ヒント」を押したときの進行。次の手で手がかりを消し、1回で答えまで見せないようにする。

@@ -2,10 +2,9 @@
 name: adr-reference
 description: >
   Looks up existing Any Decision Records under docs/adr/ by ADR-NNNN identifier or keyword,
-  searching docs/adr/index.csv first and reading bodies as needed. Use for
-  "/adr-reference", "ADR を参照", "ADR を見る", "意思決定の経緯を確認",
-  "既存 ADR を探す", "ADR 検索", "過去の意思決定を確認", "なぜこう決めたか確認",
-  "look up ADR", "find decision record", "read decision record".
+  searching docs/adr/index.csv first and reading bodies as needed.
+  Use when asked to find past decisions or why something was decided ("過去の意思決定を確認して", "look up ADR").
+  To record a new decision, use adr-create.
 argument-hint: "<ADR-NNNN | keyword>"
 allowed-tools: Read, Glob, Grep
 ---
@@ -63,6 +62,8 @@ ADR は意思決定の記録で今の決まりの正本ではないため、「�
   - `partially_superseded_by` は index.csv に無く ADR の front matter にだけあるため、`docs/adr/ADR-*.md` を `^partially_superseded_by:` で Grep し、候補に該当する ADR があるか確かめる。
   - 該当する ADR は、front matter と表題直後の置き換えの注記だけを Read し、置き換え先と置き換えた部分を得る。
     - 本文全体は Read しない。
+
+ID 指定・キーワード検索ともに、置き換えの表示は `references/output-format.md` の「supersede 状態」に従う。
 
 ## 本文展開が必要な場合
 

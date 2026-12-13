@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -18,10 +17,23 @@ import {
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
+import { RandomProblemSettingsPanel } from "@/features/settings/SettingsDialog/RandomProblemSettingsPanel";
 import { backgroundMusicVolumeSetting } from "@/lib/audio/background-music-setting";
 import { playSound } from "@/lib/audio/sound-effects";
 import { soundEffectsVolumeSetting } from "@/lib/audio/sound-effects-setting";
 import { DEFAULT_VOLUME } from "@/lib/audio/stored-volume-setting";
+
+// ランダム出題の設定は本物を描いたまま、受け取った props を見る。
+vi.mock(
+  "@/features/settings/SettingsDialog/RandomProblemSettingsPanel",
+  async (importOriginal) => {
+    const { RandomProblemSettingsPanel } =
+      await importOriginal<
+        typeof import("@/features/settings/SettingsDialog/RandomProblemSettingsPanel")
+      >();
+    return { RandomProblemSettingsPanel: vi.fn(RandomProblemSettingsPanel) };
+  },
+);
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
@@ -186,44 +198,23 @@ describe("ランダム出題の設定", () => {
     expect(screen.getByText("クリア済み")).toBeTruthy();
   });
 
-  test("共通の6状態を切り替えて保存し、ゲーム個別の上書きを作成・解除できること", () => {
-    render(
-      <GameCatalogProvider games={[{ id: "nanpure", name: "ナンプレ" }]}>
-        <SettingsDialog open onOpenChange={vi.fn()} />
-      </GameCatalogProvider>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: /ランダム出題/ }));
-    const dialog = within(screen.getByRole("dialog", { name: "ランダム出題" }));
-    expect(dialog.getAllByRole("checkbox")).toHaveLength(6);
-    fireEvent.click(dialog.getByRole("checkbox", { name: /perfect/ }));
-    expect(randomProblemSettings.getSnapshot().global).not.toContain("perfect");
-
-    fireEvent.change(dialog.getByLabelText("適用先"), {
-      target: { value: "nanpure" },
+  describe("ゲームを指定して開いた場合", () => {
+    beforeEach(() => {
+      render(
+        <GameCatalogProvider games={[{ id: "nanpure", name: "ナンプレ" }]}>
+          <SettingsDialog open onOpenChange={vi.fn()} initialGameId="nanpure" />
+        </GameCatalogProvider>,
+      );
     });
-    expect(dialog.getAllByRole("checkbox")).toHaveLength(6);
-    expect(dialog.queryByText(/全パズルの設定を使用中/)).toBeNull();
-    expect(dialog.queryByRole("button", { name: "共通に戻す" })).toBeNull();
-    expect(dialog.getByRole("option", { name: "ナンプレ" })).toBeTruthy();
-    expect(
-      randomProblemSettings.getSnapshot().overrides.nanpure,
-    ).toBeUndefined();
-    fireEvent.click(dialog.getByRole("checkbox", { name: /perfect/ }));
-    expect(randomProblemSettings.getEffective("nanpure")).toContain("perfect");
-    expect(randomProblemSettings.getSnapshot().overrides.nanpure).toContain(
-      "perfect",
-    );
-    expect(randomProblemSettings.getSnapshot().global).not.toContain("perfect");
-    expect(dialog.getByRole("option", { name: "ナンプレ" })).toBeTruthy();
-    expect(dialog.getByRole("button", { name: "共通に戻す" })).toBeTruthy();
-    fireEvent.click(dialog.getByRole("button", { name: "共通に戻す" }));
-    expect(randomProblemSettings.getEffective("nanpure")).not.toContain(
-      "perfect",
-    );
-    expect(
-      randomProblemSettings.getSnapshot().overrides.nanpure,
-    ).toBeUndefined();
-    expect(dialog.getAllByRole("checkbox")).toHaveLength(6);
+
+    test("ランダム出題を開くと、ランダム出題の設定にゲームの ID を適用先の初めの値として渡すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: /ランダム出題/ }));
+
+      const [props] =
+        vi.mocked(RandomProblemSettingsPanel).mock.calls.at(-1) ?? [];
+
+      expect(props?.initialGameId).toBe("nanpure");
+    });
   });
 });
 
@@ -242,125 +233,113 @@ describe("パズルの並び順の設定", () => {
     fireEvent.click(screen.getByRole("button", { name: /パズルの並び順/ }));
   });
 
-  test("パズルの並びを操作できるつまみを表示すること", () => {
+  test("並び順の一覧を出すこと", () => {
     const list = screen.getByRole("list", { name: "パズルの並び順" });
 
-    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
-    expect(
-      screen.getByRole("button", { name: "ナンプレを並び替え" }),
-    ).toBeTruthy();
-    expect(gameSelectionOrderSetting.getSnapshot()).toEqual([]);
+    expect(list).toBeTruthy();
   });
 
-  test("パズルを非表示にしても一覧で復帰でき、最後の1件は非表示にできないこと", () => {
-    fireEvent.click(
-      screen.getByRole("button", { name: "ナンプレを非表示にする" }),
-    );
-    const list = screen.getByRole("list", { name: "パズルの並び順" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
-    expect(gameSelectionOrderSetting.getHiddenSnapshot()).toEqual(["nanpure"]);
-    expect(
-      screen
-        .getByRole("button", { name: "ウォーターソートを非表示にする" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "ナンプレを表示にする" }),
-    );
-    expect(gameSelectionOrderSetting.getHiddenSnapshot()).toEqual([]);
-    expect(
-      screen
-        .getByRole("button", { name: "ウォーターソートを非表示にする" })
-        .hasAttribute("disabled"),
-    ).toBe(false);
-  });
-
-  test("すべて表示に戻しても、並び替えは保持すること", () => {
-    act(() => gameSelectionOrderSetting.setOrder(["nanpure", "water-sort"]));
-    fireEvent.click(
-      screen.getByRole("button", { name: "ナンプレを非表示にする" }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "すべて表示" }));
-    expect(gameSelectionOrderSetting.getSnapshot()).toEqual([
-      "nanpure",
-      "water-sort",
-    ]);
-    expect(gameSelectionOrderSetting.getHiddenSnapshot()).toEqual([]);
-  });
-
-  test("設定した並びを初期順に戻せること", () => {
-    act(() => gameSelectionOrderSetting.setOrder(["nanpure", "water-sort"]));
-    fireEvent.click(screen.getByRole("button", { name: "初期順に戻す" }));
+  test("設定に戻るを押すと、設定一覧へ戻ること", () => {
     fireEvent.click(screen.getByRole("button", { name: "設定に戻る" }));
 
-    expect(gameSelectionOrderSetting.getSnapshot()).toEqual([]);
-    expect(screen.getByRole("dialog", { name: "設定" })).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: "設定" });
+
+    expect(dialog).toBeTruthy();
   });
 });
 
 describe("設定一覧", () => {
-  beforeEach(() => {
+  const games = [
+    { id: "water-sort", name: "ウォーターソート" },
+    { id: "nanpure", name: "ナンプレ" },
+  ];
+
+  function renderDialog() {
     render(
-      <GameCatalogProvider
-        games={[
-          { id: "water-sort", name: "ウォーターソート" },
-          { id: "nanpure", name: "ナンプレ" },
-        ]}
-      >
+      <GameCatalogProvider games={games}>
         <SettingsDialog open onOpenChange={vi.fn()} />
       </GameCatalogProvider>,
     );
+  }
+
+  describe("設定を変えていない場合", () => {
+    beforeEach(() => {
+      renderDialog();
+    });
+
+    test("並び順・ランダム出題・サウンドの順に、現在値とともに表示すること", () => {
+      const navigation = screen.getByRole("navigation", { name: "設定項目" });
+      const items = within(navigation).getAllByRole("button");
+      const contents = items.map((item) => item.textContent);
+
+      expect(contents).toEqual([
+        "パズルの並び順初期順",
+        "ランダム出題出題対象 6/6",
+        "サウンド効果音 5 · BGM 5",
+      ]);
+      expect(screen.queryByRole("slider")).toBeNull();
+      expect(screen.queryByRole("checkbox")).toBeNull();
+    });
   });
 
-  test("並び順・ランダム出題・サウンドの順に、現在値とともに表示すること", () => {
-    const navigation = screen.getByRole("navigation", { name: "設定項目" });
-    const items = within(navigation).getAllByRole("button");
-    const contents = items.map((item) => item.textContent);
+  describe("並び順を変えている場合", () => {
+    beforeEach(() => {
+      gameSelectionOrderSetting.setOrder(["nanpure", "water-sort"]);
+      renderDialog();
+    });
 
-    expect(contents).toEqual([
-      "パズルの並び順初期順",
-      "ランダム出題出題対象 6/6",
-      "サウンド効果音 5 · BGM 5",
-    ]);
-    expect(screen.queryByRole("slider")).toBeNull();
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    test("並び替えたことを要約に示すこと", () => {
+      const summary = screen.getByText("並び替え済み");
+
+      expect(summary).toBeTruthy();
+    });
   });
 
-  test("並び順を変更すると設定一覧の要約に反映すること", () => {
-    fireEvent.click(screen.getByRole("button", { name: /パズルの並び順/ }));
-    act(() => gameSelectionOrderSetting.setOrder(["nanpure", "water-sort"]));
-    fireEvent.click(screen.getByRole("button", { name: "設定に戻る" }));
+  describe("パズルを非表示にしている場合", () => {
+    beforeEach(() => {
+      gameSelectionOrderSetting.setGameHidden("nanpure", true, [
+        "water-sort",
+        "nanpure",
+      ]);
+      renderDialog();
+    });
 
-    expect(screen.getByRole("dialog", { name: "設定" })).toBeTruthy();
-    expect(screen.getByText("並び替え済み")).toBeTruthy();
-    expect(gameSelectionOrderSetting.getSnapshot()[0]).toBe("nanpure");
+    test("非表示数を要約に示すこと", () => {
+      const summary = screen.getByText("初期順 · 非表示 1件");
+
+      expect(summary).toBeTruthy();
+    });
   });
 
-  test("非表示数を設定一覧の要約に示すこと", () => {
-    fireEvent.click(screen.getByRole("button", { name: /パズルの並び順/ }));
-    fireEvent.click(
-      screen.getByRole("button", { name: "ナンプレを非表示にする" }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "設定に戻る" }));
-    expect(screen.getByText("初期順 · 非表示 1件")).toBeTruthy();
+  describe("ランダム出題の条件を変えている場合", () => {
+    beforeEach(() => {
+      randomProblemSettings.setGlobal([
+        "untouched",
+        "attempted",
+        "clear",
+        "good",
+        "great",
+      ]);
+      renderDialog();
+    });
+
+    test("出題対象の数を要約に示すこと", () => {
+      const summary = screen.getByText("出題対象 5/6");
+
+      expect(summary).toBeTruthy();
+    });
   });
 
-  test("ランダム出題の条件を変更すると設定一覧の要約に反映すること", () => {
-    fireEvent.click(screen.getByRole("button", { name: /ランダム出題/ }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /perfect/ }));
-    fireEvent.click(screen.getByRole("button", { name: "設定に戻る" }));
+  describe("BGM を消音している場合", () => {
+    beforeEach(() => {
+      backgroundMusicVolumeSetting.commitVolume(0);
+      renderDialog();
+    });
 
-    expect(screen.getByText("出題対象 5/6")).toBeTruthy();
-    expect(randomProblemSettings.getSnapshot().global).not.toContain("perfect");
-  });
+    test("BGM がオフであることを要約に示すこと", () => {
+      const summary = screen.getByText("効果音 5 · BGM オフ");
 
-  test("サウンドの消音を変更すると設定一覧の要約に反映すること", () => {
-    fireEvent.click(screen.getByRole("button", { name: /サウンド/ }));
-    fireEvent.click(screen.getByRole("button", { name: "BGMを消音" }));
-    fireEvent.click(screen.getByRole("button", { name: "設定に戻る" }));
-
-    expect(screen.getByText("効果音 5 · BGM オフ")).toBeTruthy();
-    expect(backgroundMusicVolumeSetting.getVolume()).toBe(0);
+      expect(summary).toBeTruthy();
+    });
   });
 });

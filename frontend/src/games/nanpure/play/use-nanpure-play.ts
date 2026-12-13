@@ -38,6 +38,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -178,7 +179,7 @@ export function useNanpurePlay(
   );
   const { session, problemIdentity } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectCell = useCallback((cellIndex: number) => {
     setPlay((current) => ({ ...current, selectedCellIndex: cellIndex }));
@@ -345,3 +346,5 @@ export function useNanpurePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

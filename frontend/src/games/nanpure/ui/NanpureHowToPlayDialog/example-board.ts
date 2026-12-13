@@ -50,7 +50,7 @@ export type NanpureHowToPlayBoard = {
 };
 
 /** 例で数字を入れたときに鳴らす音の種類。本番のプレイの操作の知らせと同じ。 */
-type NanpureExampleSound =
+export type NanpureExampleSound =
   | "digit-entered"
   | "mistake-entered"
   | "note-added"

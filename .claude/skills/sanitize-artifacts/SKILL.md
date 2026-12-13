@@ -1,11 +1,9 @@
 ---
 name: sanitize-artifacts
 description: >
-  This skill should be used when the user explicitly asks to sanitize an existing artifact,
-  remove prompt or conversation residue, remove review-response residue, or make an artifact
-  stand alone without leaking its production history. 「成果物をサニタイズ」「会話の痕跡を消す」
-  「プロンプト由来の記述を除去」「レビュー対応の痕跡を消す」などの明示依頼で使用する。
-  一般的な推敲・校正・品質レビューだけでは使用しない。
+  既存の成果物から、プロンプト・会話・レビュー対応の痕跡を取り除き、制作の経緯を漏らさずに単独で読める形にする。
+  成果物のサニタイズを明示的に頼まれたとき（「会話の痕跡を消して」「sanitize this artifact」）に使う。
+  一般的な推敲・校正・品質レビューには使わない。
 ---
 
 # 成果物サニタイズ

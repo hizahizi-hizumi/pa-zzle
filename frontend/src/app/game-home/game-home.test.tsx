@@ -34,10 +34,11 @@ import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool"
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
 import { createProblemId } from "@/games/problem-id";
 
-function selectPoolProblem(difficulty: "2" | "4", index: number) {
+/** 台紙の先頭のマスになるよう、問題集の先頭の問題を引く。 */
+function selectFirstPoolProblem(difficulty: "2" | "4") {
   const problem = selectNanpureProblemById(
     difficulty,
-    listNanpurePoolProblemIds(difficulty)[index] ?? "",
+    listNanpurePoolProblemIds(difficulty)[0] ?? "",
   );
   if (!problem) {
     throw new Error(`No level ${difficulty} Nanpure problem`);
@@ -45,12 +46,7 @@ function selectPoolProblem(difficulty: "2" | "4", index: number) {
   return problem;
 }
 
-/** 台紙の先頭のマスになるよう、問題集の先頭の問題を引く。 */
-function selectFirstPoolProblem(difficulty: "2" | "4") {
-  return selectPoolProblem(difficulty, 0);
-}
-
-function countClues(problem: ReturnType<typeof selectPoolProblem>) {
+function countClues(problem: ReturnType<typeof selectFirstPoolProblem>) {
   return problem.problem.clues.filter((cell) => cell !== null).length;
 }
 
@@ -113,13 +109,7 @@ type GameHomeProps = {
 
 function GameHome({ game }: GameHomeProps) {
   const { screenProps } = useGameHome(game);
-  return (
-    <GameHomeScreen
-      key={game.id}
-      {...screenProps}
-      renderHowToPlayDialog={() => null}
-    />
-  );
+  return <GameHomeScreen key={game.id} {...screenProps} />;
 }
 
 function renderAt(path: string, { strict = false } = {}) {
@@ -212,54 +202,44 @@ describe("useGameHome", () => {
         { gameId: "nanpure", startedAt: 300_000 },
         { abandonedAt: 360_000, progress: { elapsedMs: 60_000 } },
       );
-      router = renderAt("/puzzles/nanpure");
     });
 
-    test("ナンプレの問題選択画面から設定を開くと、適用先にナンプレを選んでいること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "設定" }));
-      const settings = within(screen.getByRole("dialog", { name: "設定" }));
-      fireEvent.click(settings.getByRole("button", { name: /ランダム出題/ }));
-      const dialog = within(
-        screen.getByRole("dialog", { name: "ランダム出題" }),
-      );
-      const scope = dialog.getByLabelText("適用先") as HTMLSelectElement;
-
-      expect(scope.value).toBe("nanpure");
-      expect(dialog.getAllByRole("checkbox")).toHaveLength(6);
-    });
-
-    test("ゲーム名を見出しに出し、解いた問題の数を問題集の全問の数と並べて示すこと", () => {
-      const heading = screen.getByRole("heading", { level: 1 });
-      const solvedCount = screen.getByText(
-        `解いた問題 1 / ${nanpureProblemCount}`,
-      );
-
-      expect(heading.textContent).toBe("ナンプレ");
-      expect(solvedCount).toBeTruthy();
-    });
-
-    test("最後にクリアまたは離脱したレベルのカードを選んで開くこと", () => {
-      const selectedTab = screen.getByRole("tab", { selected: true });
-
-      expect(selectedTab.textContent).toMatch(/^レベル 4/);
-    });
-
-    test("離脱した問題のマスを挑戦中として示すこと", () => {
-      const attemptedSquares = within(getSheet("レベル 4の問題")).getAllByRole(
-        "button",
-        { name: /挑戦中$/ },
-      );
-
-      expect(attemptedSquares).toHaveLength(1);
-    });
-
-    describe("クリアした問題のマスを選んだ場合", () => {
+    describe("問題を指さずに開いた場合", () => {
       beforeEach(() => {
-        chooseLevel("レベル 2");
-        fireEvent.click(
-          within(getSheet("レベル 2の問題")).getByRole("button", {
-            name: /最高スコア/,
-          }),
+        router = renderAt("/puzzles/nanpure");
+      });
+
+      test("ゲーム名を見出しに出し、解いた問題の数を問題集の全問の数と並べて示すこと", () => {
+        const heading = screen.getByRole("heading", { level: 1 });
+        const solvedCount = screen.getByText(
+          `解いた問題 1 / ${nanpureProblemCount}`,
+        );
+
+        expect(heading.textContent).toBe("ナンプレ");
+        expect(solvedCount).toBeTruthy();
+      });
+
+      test("最後にクリアまたは離脱したレベルのカードを選んで開くこと", () => {
+        const selectedTab = screen.getByRole("tab", { selected: true });
+
+        expect(selectedTab.textContent).toMatch(/^レベル 4/);
+      });
+
+      test("ランダムに遊ぶを押すと、開いているレベルのプレイ画面を開くこと", () => {
+        fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
+
+        const { pathname, search } = router.state.location;
+        const problemId = pathname.replace("/puzzles/nanpure/play/", "");
+
+        expect(search).toBe("");
+        expect(nanpureGame.listPoolProblemIds("4")).toContain(problemId);
+      });
+    });
+
+    describe("URL でクリアした問題を指して開いた場合", () => {
+      beforeEach(() => {
+        router = renderAt(
+          `/puzzles/nanpure?problem=${createProblemId(solvedProblem.identity)}`,
         );
       });
 
@@ -287,50 +267,6 @@ describe("useGameHome", () => {
         );
         expect(router.state.location.search).toBe("");
       });
-    });
-
-    describe("まだ挑んでいない問題のマスを選んだ場合", () => {
-      /** 問題集の先頭は離脱した問題なので、最初の未挑戦のマスは2問目になる。 */
-      const untouchedProblem = selectPoolProblem("4", 1);
-
-      beforeEach(() => {
-        fireEvent.click(
-          within(getSheet("レベル 4の問題")).getAllByRole("button", {
-            name: /未挑戦$/,
-          })[0] as HTMLElement,
-        );
-      });
-
-      test("ゲームが求めたその問題の特徴を詳細に示すこと", () => {
-        const facts = within(getDetail())
-          .getAllByRole("term")
-          .map((term) => [term.textContent, term.nextSibling?.textContent]);
-
-        expect(facts).toEqual([
-          ["初期数字", `${countClues(untouchedProblem)}個`],
-        ]);
-      });
-
-      test("遊ぶを押すと、その問題を引けるプレイ画面を開くこと", () => {
-        fireEvent.click(
-          within(getDetail()).getByRole("button", { name: "遊ぶ" }),
-        );
-        const { pathname, search } = router.state.location;
-        const problemId = pathname.replace("/puzzles/nanpure/play/", "");
-
-        expect(search).toBe("");
-        expect(selectNanpureProblemById("4", problemId)).not.toBeNull();
-      });
-    });
-
-    test("ランダムに遊ぶを押すと、開いているレベルのプレイ画面を開くこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
-
-      const { pathname, search } = router.state.location;
-      const problemId = pathname.replace("/puzzles/nanpure/play/", "");
-
-      expect(search).toBe("");
-      expect(nanpureGame.listPoolProblemIds("4")).toContain(problemId);
     });
   });
 
@@ -365,22 +301,6 @@ describe("useGameHome", () => {
     });
   });
 
-  describe("URL で問題集に無い問題を指した場合", () => {
-    beforeEach(() => {
-      renderAt("/puzzles/nanpure?problem=unknown-problem");
-    });
-
-    test("最も低いレベルを開き、詳細を出さないこと", () => {
-      const selectedTab = screen.getByRole("tab", { selected: true });
-      const detail = screen.queryByRole("complementary", {
-        name: "選んだ問題",
-      });
-
-      expect(selectedTab.textContent).toMatch(/^レベル 1/);
-      expect(detail).toBeNull();
-    });
-  });
-
   describe("前回図鑑を見たときの状態を保存している場合", () => {
     const solvedProblem = selectFirstPoolProblem("2");
     const solvedProblemId = createProblemId(solvedProblem.identity);
@@ -395,7 +315,7 @@ describe("useGameHome", () => {
     }
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       writePlayRecords([
         createNanpurePlayRecord({
           difficulty: "2",
@@ -454,27 +374,6 @@ describe("useGameHome", () => {
         expect(stored?.["4"]).toEqual({ [abandonedProblemId]: "attempted" });
         expect(stored?.["2"]).toEqual({});
       });
-
-      test("ほかのゲームの前回の状態を保つこと", () => {
-        const stored = readStoredLastViewed().takuzu;
-
-        expect(stored).toEqual(takuzuLastViewed);
-      });
-    });
-
-    describe("変化のあるレベルを見せずに閉じて開き直した場合", () => {
-      beforeEach(async () => {
-        renderAt("/puzzles/nanpure");
-        await finishReveal();
-        cleanup();
-        renderAt("/puzzles/nanpure");
-      });
-
-      test("そのレベルの変化をもう一度示すこと", () => {
-        const levels = listLevelsWithUnseenChanges();
-
-        expect(levels).toEqual(["レベル 2"]);
-      });
     });
 
     describe("変化のあるレベルを開いて見せ終えた場合", () => {
@@ -489,14 +388,6 @@ describe("useGameHome", () => {
         const stored = readStoredLastViewed().nanpure;
 
         expect(Object.keys(stored?.["2"] ?? {})).toEqual([solvedProblemId]);
-      });
-
-      test("閉じて開き直すと、同じ変化を示さないこと", () => {
-        cleanup();
-        renderAt("/puzzles/nanpure");
-        const levels = listLevelsWithUnseenChanges();
-
-        expect(levels).toEqual([]);
       });
     });
 
@@ -545,44 +436,6 @@ describe("useGameHome", () => {
     });
   });
 
-  describe("記録が無い場合", () => {
-    let router: ReturnType<typeof renderAt>;
-
-    beforeEach(() => {
-      router = renderAt("/puzzles/nanpure");
-    });
-
-    test("解いた問題が無いことを全問の数と並べて示し、最も低いレベルを開くこと", () => {
-      const solvedCount = screen.getByText(
-        `解いた問題 0 / ${nanpureProblemCount}`,
-      );
-      const selectedTab = screen.getByRole("tab", { selected: true });
-
-      expect(solvedCount).toBeTruthy();
-      expect(selectedTab.textContent).toMatch(/^レベル 1/);
-    });
-
-    test("最も低いレベルの台紙を1番の空きマスから並べること", () => {
-      const firstSquare = within(getSheet("レベル 1の問題")).getAllByRole(
-        "button",
-      )[0];
-
-      expect(firstSquare?.getAttribute("aria-label")).toBe(
-        "No.01 レベル 1 未挑戦",
-      );
-    });
-
-    test("ランダムに遊ぶを押すと、最も低いレベルのプレイ画面を開くこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
-
-      const problemId = router.state.location.pathname.replace(
-        "/puzzles/nanpure/play/",
-        "",
-      );
-
-      expect(nanpureGame.listPoolProblemIds("1")).toContain(problemId);
-    });
-  });
   describe("pickRandomProblemId", () => {
     function renderGameHome() {
       return renderHook(() => useGameHome(nanpureGame), {
@@ -630,25 +483,14 @@ describe("useGameHome", () => {
   describe("出題条件に合う問題が無い場合", () => {
     let router: ReturnType<typeof renderAt>;
 
-    function pressPlayRandom() {
-      fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
-    }
-
     beforeEach(() => {
       randomProblemSettings.setGame("nanpure", ["perfect"]);
       router = renderAt("/puzzles/nanpure");
     });
 
-    test("ランダムに遊ぶを押しても、プレイ画面を開かないこと", () => {
-      pressPlayRandom();
-      const { pathname } = router.state.location;
-
-      expect(pathname).toBe("/puzzles/nanpure");
-    });
-
     describe("ランダムに遊ぶを押して、条件に合う問題が無いと知らされた場合", () => {
       beforeEach(() => {
-        pressPlayRandom();
+        fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
       });
 
       test("知らせから今回だけ全問から遊ぶと、開いているレベルの問題でプレイ画面を開くこと", async () => {

@@ -85,7 +85,15 @@ function startEntry(
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({
+    toFake: [
+      "setTimeout",
+      "clearTimeout",
+      "performance",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+    ],
+  });
   onEnter = vi.fn();
   home = renderHome();
   skips = [];

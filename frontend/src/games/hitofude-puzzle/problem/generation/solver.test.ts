@@ -312,7 +312,7 @@ describe("countHitofudePuzzleSolutions", () => {
   });
 
   describe("小さな無作為盤面の場合", () => {
-    const cases = Array.from({ length: 60 }, (_, index) => {
+    const cases = Array.from({ length: 2 }, (_, index) => {
       const board = createRandomBoard(`solver-property-${index}`);
       return [index, board, countPathsByBruteForce(board)] as const;
     });

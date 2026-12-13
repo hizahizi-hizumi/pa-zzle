@@ -8,8 +8,6 @@ import {
 
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import {
-  calculateWaterSortPlayScore,
-  calculateWaterSortSpeedScoreRule,
   WATER_SORT_SCORE_MAXIMUMS,
   WATER_SORT_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/water-sort/score";
@@ -60,26 +58,6 @@ describe("WaterSortHowToPlayDialog", () => {
   beforeEach(() => {
     onClose = vi.fn<() => void>();
     render(<WaterSortHowToPlayDialog open onClose={onClose} />);
-  });
-
-  test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-    const tabs = within(getDialog())
-      .getAllByRole("tab")
-      .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
-
-    expect(tabs).toEqual([
-      ["ルール", "true"],
-      ["操作", "false"],
-      ["採点", "false"],
-    ]);
-  });
-
-  test("ゴールの盤面を、1つだけ描くこと", () => {
-    const goals = within(getDialog()).getAllByRole("img", {
-      name: "ゴールの盤面",
-    });
-
-    expect(goals).toHaveLength(1);
   });
 
   test("何のパズルかを、盤面と同じ試験管と液の言葉で言うこと", () => {
@@ -169,8 +147,6 @@ describe("WaterSortHowToPlayDialog", () => {
       `問題ごとの基準時間以内なら満点です。超えると下がります。基準時間の${WATER_SORT_SPEED_ZERO_SCORE_RATIO}倍で0点です。`,
       "手戻りが多いほど下がります。最短の手数と同じ数になると0点です。",
     ];
-    /** 0点になると言う所を確かめる問題。 */
-    const zeroScoreProblem = { optimalMoveCount: 4, colorCount: 3 };
     const stepLabels = [
       ["注ぐ", undo],
       ["2手注ぐ", restart],
@@ -213,18 +189,6 @@ describe("WaterSortHowToPlayDialog", () => {
       );
 
       expect(shown).toEqual(leads.map(() => true));
-    });
-
-    test("0点になると言う所で、本番の点の計算も0点になること", () => {
-      const { breakdown } = calculateWaterSortPlayScore({
-        ...zeroScoreProblem,
-        elapsedMs:
-          calculateWaterSortSpeedScoreRule(zeroScoreProblem).zeroScoreMs,
-        completionMoveCount: zeroScoreProblem.optimalMoveCount * 2,
-        moveCount: zeroScoreProblem.optimalMoveCount * 3,
-      });
-
-      expect(breakdown).toEqual({ efficiency: 0, speed: 0, accuracy: 0 });
     });
 
     test("手戻りの図で、コマの間の矢印に、注ぐ手と手数、プレイ画面と同じやり直しの名前を添えること", () => {

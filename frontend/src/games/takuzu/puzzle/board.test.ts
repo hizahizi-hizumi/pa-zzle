@@ -9,7 +9,7 @@ describe("parseTakuzuBoard", () => {
   const oddSizeRows = ["A.B", "B.A", "..."];
   const unevenRows = ["A.B", "B"];
 
-  test("記法の A・B・. をタイルと空きマスへ読み替えること", () => {
+  test("記法の A・B・. を数字と空きマスへ読み替えること", () => {
     const result = parseTakuzuBoard(rows);
 
     expect(result).toEqual({ size: 2, cells: ["a", null, "b", null] });

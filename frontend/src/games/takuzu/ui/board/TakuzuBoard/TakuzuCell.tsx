@@ -85,8 +85,6 @@ export function TakuzuCell({
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         takuzuCellButtonClassName,
         takuzuCellSurfaceClassName,
-        row !== size - 1 && "border-b border-b-border",
-        column !== size - 1 && "border-r border-r-border",
       )}
     >
       <span
@@ -104,7 +102,7 @@ export function TakuzuCell({
           data-cell-cue={cue.kind}
           className={cueOutlinePlacementClassName}
         >
-          <TutorialCue kind="acknowledgement" id={cue.id} />
+          <TutorialCue kind="acknowledgement" id={cue.id} ground="dark" />
         </span>
       )}
       {(cue?.kind === "hint" || cue?.kind === "recall") && (
@@ -117,25 +115,27 @@ export function TakuzuCell({
             <TutorialCue
               kind="pointer"
               placement="center"
+              ground="dark"
               recallId={cue.kind === "recall" ? cue.id : null}
             />
           ) : (
             <TutorialCue
               kind="mark"
+              ground="dark"
               recallId={cue.kind === "recall" ? cue.id : null}
             />
           )}
         </span>
       )}
       {/*
-        固定マスを押したときの揺れと完成の波は、格子を崩さないよう中のタイルだけに掛ける。
-        タイルは常に独立した合成レイヤーに置く。動くときだけレイヤーに上がると、後ろに描くマスがまとめて
-        レイヤーに分け直され、ほかのタイルが小数ピクセルずれて描き直されるため、動きの始まりと終わりに盤面全体が揺れて見える。
-        固定か置いたものかは、チュートリアルの導入で置いたタイルだけを消して始めの盤面へ戻すのに使う。
+        固定マスを押したときの揺れと完成の波は、格子を崩さないよう中の数字だけに掛ける。
+        数字は常に独立した合成レイヤーに置く。動くときだけレイヤーに上がると、後ろに描くマスがまとめて
+        レイヤーに分け直され、ほかの数字が小数ピクセルずれて描き直されるため、動きの始まりと終わりに盤面全体が揺れて見える。
+        固定か打ったものかは、チュートリアルの導入で打った数字だけを消して始めの盤面へ戻すのに使う。
       */}
       <span
         data-takuzu-tile={view.given ? "given" : "placed"}
-        data-clear-wave-step={row + column}
+        data-clear-wave-step={row}
         className="relative size-[80%] will-change-transform"
       >
         <TakuzuCellFace

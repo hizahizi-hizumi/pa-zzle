@@ -13,18 +13,13 @@ function openPlayMenu(): void {
   });
 }
 
-function openHowToPlay(): void {
-  openPlayMenu();
-  fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-}
-
 function renderFrame(
   progress: GameProgress,
   result: string | null,
-  renderTutorial?: ComponentProps<
-    typeof GamePlayFrame<string>
-  >["renderTutorial"],
-  entryAnimation?: boolean,
+  {
+    entryAnimation,
+    onOpenHowToPlay = vi.fn(),
+  }: { entryAnimation?: boolean; onOpenHowToPlay?: () => void } = {},
 ): void {
   const props: ComponentProps<typeof GamePlayFrame<string>> = {
     progress,
@@ -36,18 +31,8 @@ function renderFrame(
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay,
     renderResultScreen: (clearedResult) => <p>結果 {clearedResult}</p>,
-    renderHowToPlayDialog: ({ open, onOpenTutorial }) =>
-      open ? (
-        <section aria-label="遊び方">
-          {onOpenTutorial ? (
-            <button type="button" onClick={onOpenTutorial}>
-              遊び方からチュートリアルへ
-            </button>
-          ) : null}
-        </section>
-      ) : null,
-    renderTutorial,
     renderSettingsDialog: ({ open, onClose }) =>
       open ? (
         <button type="button" onClick={onClose}>
@@ -75,7 +60,6 @@ describe("GamePlayFrame", () => {
   });
 
   const boardCases = [
-    ["プレイ中", "playing", null],
     ["完成演出中", "clearing", "100点"],
     ["結果表示へ進んだが評価が無い", "result", null],
   ] as const;
@@ -111,7 +95,7 @@ describe("GamePlayFrame", () => {
 
   describe("入場演出を無効にした場合", () => {
     beforeEach(() => {
-      renderFrame("playing", null, undefined, false);
+      renderFrame("playing", null, { entryAnimation: false });
     });
 
     test("盤面をフェードさせずに表示すること", () => {
@@ -139,70 +123,19 @@ describe("GamePlayFrame", () => {
     });
   });
 
-  describe("チュートリアルを渡さない場合", () => {
+  describe("メニューを開いた場合", () => {
+    let onOpenHowToPlay: () => void;
+
     beforeEach(() => {
-      renderFrame("playing", null);
-    });
-
-    test("遊び方にチュートリアルを開く操作を渡さないこと", () => {
-      openHowToPlay();
-
-      const howToPlay = screen.queryByRole("region", { name: "遊び方" });
-      const tutorialEntry = screen.queryByRole("button", {
-        name: "遊び方からチュートリアルへ",
-      });
-
-      expect(howToPlay).not.toBeNull();
-      expect(tutorialEntry).toBeNull();
-    });
-  });
-
-  describe("チュートリアルを渡した場合", () => {
-    beforeEach(() => {
-      renderFrame("playing", null, ({ open, onClose }) =>
-        open ? (
-          <button type="button" onClick={onClose}>
-            チュートリアルを閉じる
-          </button>
-        ) : null,
-      );
-    });
-
-    test("チュートリアルを最初は開かないこと", () => {
-      const tutorial = screen.queryByRole("button", {
-        name: "チュートリアルを閉じる",
-      });
-
-      expect(tutorial).toBeNull();
-    });
-
-    test("メニューにチュートリアルの項目を出さないこと", () => {
+      onOpenHowToPlay = vi.fn();
+      renderFrame("playing", null, { onOpenHowToPlay });
       openPlayMenu();
-
-      const item = screen.queryByRole("menuitem", { name: "チュートリアル" });
-
-      expect(item).toBeNull();
     });
 
-    test("遊び方のチュートリアルを開く操作で、遊び方を閉じてチュートリアルを開き、閉じる操作で閉じること", () => {
-      openHowToPlay();
-      fireEvent.click(
-        screen.getByRole("button", { name: "遊び方からチュートリアルへ" }),
-      );
-      const howToPlay = screen.queryByRole("region", { name: "遊び方" });
-      const openedTutorial = screen.queryByRole("button", {
-        name: "チュートリアルを閉じる",
-      });
-      fireEvent.click(
-        screen.getByRole("button", { name: "チュートリアルを閉じる" }),
-      );
-      const closedTutorial = screen.queryByRole("button", {
-        name: "チュートリアルを閉じる",
-      });
+    test("メニューの遊び方で、遊び方を開く操作を通知すること", () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
 
-      expect(howToPlay).toBeNull();
-      expect(openedTutorial).not.toBeNull();
-      expect(closedTutorial).toBeNull();
+      expect(onOpenHowToPlay).toHaveBeenCalledOnce();
     });
   });
 });

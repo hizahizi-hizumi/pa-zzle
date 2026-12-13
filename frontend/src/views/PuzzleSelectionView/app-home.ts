@@ -59,6 +59,38 @@ function prefetchContinuations(
   return () => cancel();
 }
 
+type GameSelectionCandidates = {
+  chosenGameId: string | null;
+  originGameId?: string | null;
+  /** 選んだゲームも戻る前にいたゲームも並びに無いときだけ求める。 */
+  findLatestPlayedGameId: () => string | null;
+  fallbackGameId?: string;
+};
+
+function findSelectedGameIndex(
+  games: readonly Pick<GameCatalogEntry, "id">[],
+  {
+    chosenGameId,
+    originGameId,
+    findLatestPlayedGameId,
+    fallbackGameId,
+  }: GameSelectionCandidates,
+): number {
+  const chosenIndex = games.findIndex(({ id }) => id === chosenGameId);
+  if (chosenIndex !== -1) return chosenIndex;
+  const originGameIndex = games.findIndex(({ id }) => id === originGameId);
+  if (originGameIndex !== -1) return originGameIndex;
+  const latestPlayedGameId = findLatestPlayedGameId();
+  const latestPlayedIndex = games.findIndex(
+    ({ id }) => id === latestPlayedGameId,
+  );
+  if (latestPlayedIndex !== -1) return latestPlayedIndex;
+  return Math.max(
+    games.findIndex(({ id }) => id === fallbackGameId),
+    0,
+  );
+}
+
 export function useAppHome(
   games: readonly GameCatalogEntry[],
   { opensCovered, originGameId, fallbackGameId }: AppHomeOptions,
@@ -93,21 +125,15 @@ export function useAppHome(
     );
   }, [games, continuations]);
 
-  const originGameIndex = games.findIndex(({ id }) => id === originGameId);
-  // 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは求め直す。
-  const chosenIndex = games.findIndex(({ id }) => id === chosenGameId);
-  const latestPlayedGameId =
-    chosenIndex === -1 && originGameIndex === -1
-      ? (continuations?.findLatestPlayedGameId() ?? null)
-      : null;
-  const latestPlayedIndex = games.findIndex(
-    ({ id }) => id === latestPlayedGameId,
-  );
-  const fallbackGameIndex = games.findIndex(({ id }) => id === fallbackGameId);
-  const selectedGameIndex =
-    [chosenIndex, originGameIndex, latestPlayedIndex].find(
-      (index) => index !== -1,
-    ) ?? Math.max(fallbackGameIndex, 0);
+  const selectedGameIndex = findSelectedGameIndex(games, {
+    chosenGameId,
+    originGameId,
+    // 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは求め直す。
+    findLatestPlayedGameId() {
+      return continuations?.findLatestPlayedGameId() ?? null;
+    },
+    fallbackGameId,
+  });
   const selectedGame = games[selectedGameIndex];
 
   return {
@@ -124,3 +150,5 @@ export function useAppHome(
     attempts,
   };
 }
+
+export const _private = { findSelectedGameIndex };

@@ -54,6 +54,8 @@ import {
 type BridgesTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
+  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
+  initialProgress?: BridgesTutorialProgress;
   onClose: () => void;
 };
 
@@ -154,10 +156,11 @@ function toSpotlight(
 export function BridgesTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: BridgesTutorialProps) {
-  const [progress, setProgress] = useState<BridgesTutorialProgress>(() =>
-    startTutorial(bridgesTutorial),
+  const [progress, setProgress] = useState<BridgesTutorialProgress>(
+    () => initialProgress ?? startTutorial(bridgesTutorial),
   );
   const [settledViolationProgress, setSettledViolationProgress] =
     useState<BridgesTutorialProgress | null>(null);

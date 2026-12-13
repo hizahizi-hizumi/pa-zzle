@@ -1,6 +1,5 @@
 import { isNanpureSolved } from "@/games/nanpure/puzzle/rules";
 import {
-  clearNanpureSessionCell,
   enterNanpureSessionDigit,
   findNanpureSessionCompletedDigits,
   findNanpureSessionMistakeCellIndices,
@@ -19,6 +18,10 @@ import {
   listNanpureExampleOtherConflictKinds,
   type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
+import {
+  createInitialNanpureExampleGroupState,
+  pressNanpureExampleGroup,
+} from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 import {
   blockRuleExample,
   columnRuleExample,
@@ -53,34 +56,19 @@ function getFirstBoard({
   return first;
 }
 
-/** 手がかりの手を、面の1つ目の盤面に順に打った後の盤面と、メモの入れ方。 */
+/** 本番の触れる例と同じに、手がかりの手を面に順に押した後の、1つ目の盤面と、メモの入れ方。 */
 function followHints(example: NanpureHowToPlayExample): {
   session: NanpureSession;
   notesMode: boolean;
 } {
-  let session = createNanpureExampleSession(getFirstBoard(example));
-  let selected = -1;
-  let notesMode = false;
-  for (const press of example.hints) {
-    switch (press.kind) {
-      case "cell":
-        selected = press.cellIndex;
-        break;
-      case "notes":
-        notesMode = !notesMode;
-        break;
-      case "erase":
-        session = clearNanpureSessionCell(session, selected);
-        break;
-      case "digit":
-        session = inputNanpureExampleDigit(
-          session,
-          selected,
-          press.digit,
-          notesMode,
-        ).session;
-        break;
-    }
+  const first = createInitialNanpureExampleGroupState(example.boards);
+  const { sessions, notesMode } = example.hints.reduce(
+    (state, press) => pressNanpureExampleGroup(state, press)?.state ?? state,
+    first,
+  );
+  const [session] = sessions;
+  if (session === undefined) {
+    throw new Error("example has no board");
   }
   return { session, notesMode };
 }

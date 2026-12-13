@@ -9,6 +9,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -172,8 +173,7 @@ export function useWaterSortPlay(
   );
   const { session, problemIdentity, optimalMoveCount } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  // 開き直したときは直前の手の知らせも戻るので、盤面が同じ手として読み飛ばさないよう、その続きから数える。
-  const nextOperationId = useRef((play.operation?.id ?? -1) + 1);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectBottle = useCallback((bottleIndex: number) => {
     const selectedAt = Date.now();
@@ -313,3 +313,5 @@ export function useWaterSortPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

@@ -2,8 +2,8 @@
 name: commit
 description: >
   今のブランチの未コミットの変更（staged・unstaged・未追跡）を読み、変えた理由ごとのコミットに分けて作る。ブランチは作らず、push もしない。
-  「コミットして」「変更をコミットして」「差分をコミットして」「適切な粒度でコミットして」「コミットを分けて」
-  「commit changes」「make commits」「split into commits」と頼まれたときに使う。
+  未コミットの変更をコミットするよう頼まれたとき（「変更をコミットして」「commit changes」）に使う。
+  PR まで作るときは `smart-pr` を使う。
 argument-hint: "[scope]"
 allowed-tools: Read, Bash(git branch --show-current), Bash(git status *), Bash(git diff *), Bash(git log *), Bash(git restore --staged *), Bash(git add *), Bash(git apply --cached *), Bash(git commit *)
 ---

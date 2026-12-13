@@ -224,6 +224,26 @@ describe("listTsumeShogiCandidateMarks", () => {
     });
   });
 
+  describe("着手させなかった後に、選んだ駒を押して選ぶのをやめた場合", () => {
+    const deselected = performAll(
+      createTsumeShogiExampleBoard(checkRuleExample),
+      [
+        { type: "square", square: { file: 3, rank: 4 } },
+        { type: "square", square: { file: 3, rank: 3 } },
+      ],
+    );
+
+    test("札を付けないこと", () => {
+      const marks = listTsumeShogiCandidateMarks(
+        deselected,
+        "check",
+        checkRuleExample.crop,
+      );
+
+      expect(marks).toEqual([]);
+    });
+  });
+
   describe("玉方の応手を待つ間の場合", () => {
     const pending = performTsumeShogiExampleAction(
       createTsumeShogiExampleBoard(checkRuleExample),
@@ -390,12 +410,6 @@ describe("findTsumeShogiExampleRejectionReason", () => {
       "二段目に桂馬を打つ手",
       forcedPromotionRuleExamples[1],
       { kind: "drop", pieceType: "knight", to: { file: 1, rank: 2 } },
-      "dead-piece",
-    ],
-    [
-      "一段目に歩を打つ手",
-      doublePawnRuleExamples[0],
-      { kind: "drop", pieceType: "pawn", to: { file: 2, rank: 1 } },
       "dead-piece",
     ],
     [

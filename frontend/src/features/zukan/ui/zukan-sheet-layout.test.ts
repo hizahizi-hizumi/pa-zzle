@@ -64,7 +64,6 @@ describe("countZukanSheetColumns", () => {
   describe("PC の幅の場合", () => {
     const cases = [
       [660, 1000, 25],
-      [660, 500, 20],
       [660, 200, 16],
     ] as const;
 

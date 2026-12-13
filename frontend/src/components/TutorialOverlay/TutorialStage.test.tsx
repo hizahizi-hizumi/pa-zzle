@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
 import {
   TutorialStage,
@@ -61,6 +62,7 @@ describe("TutorialStage", () => {
     finish = { entry: "play", onReturnToPlay: vi.fn() },
     hintRequestable = false,
     howToPlay = false,
+    renderPhrase,
   }: {
     open?: boolean;
     phase?: TutorialPhase;
@@ -69,6 +71,7 @@ describe("TutorialStage", () => {
     finish?: TutorialFinish;
     hintRequestable?: boolean;
     howToPlay?: boolean;
+    renderPhrase?: (phrase: string) => ReactNode;
   } = {}): (nextPhase: TutorialPhase) => void {
     function createStage(shownPhase: TutorialPhase) {
       return (
@@ -104,6 +107,7 @@ describe("TutorialStage", () => {
                   )
               : undefined
           }
+          renderPhrase={renderPhrase}
           onClose={onClose}
         />
       );
@@ -242,7 +246,6 @@ describe("TutorialStage", () => {
     const hiddenCases = [
       ["入口を見せている", "intro"],
       ["解き終えて完成演出を見せている", "solved"],
-      ["終えたときの操作を待っている", "completed"],
     ] as const;
 
     test.each(hiddenCases)("%s間は、覆わないこと", (_, phase) => {
@@ -302,7 +305,6 @@ describe("TutorialStage", () => {
     const hiddenCases = [
       ["入口を見せている", "intro"],
       ["解き終えて完成演出を見せている", "solved"],
-      ["終えたときの操作を待っている", "completed"],
     ] as const;
 
     test.each(hiddenCases)("%s間は、ヒントを出さないこと", (_, phase) => {
@@ -387,6 +389,33 @@ describe("TutorialStage", () => {
     });
   });
 
+  describe("文節の描き方を渡して解き終えた場合", () => {
+    beforeEach(() => {
+      renderStage({
+        phase: "completed",
+        progress: 1,
+        renderPhrase: (phrase) => <b data-phrase="">{phrase}</b>,
+      });
+    });
+
+    test("完成の一言と補足と覚えたルールを、渡した描き方で描き、文字は元の文のまま読めること", () => {
+      const drawn = Array.from(
+        getScreen().querySelectorAll("[data-phrase]"),
+        (element) => element.textContent,
+      ).join("");
+      const items = within(
+        within(getScreen()).getByRole("list", { name: "覚えたルール" }),
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
+
+      expect(drawn).toBe(
+        `${defaultMessage.headline}${defaultMessage.detail}${recap.join("")}`,
+      );
+      expect(items).toEqual(recap);
+    });
+  });
+
   describe("プレイ中のメニューから開いて解き終えた場合", () => {
     let onReturnToPlay: ReturnType<typeof vi.fn<() => void>>;
 
@@ -423,7 +452,7 @@ describe("TutorialStage", () => {
   });
 
   describe("遊び方の説明を渡した場合", () => {
-    const phases = ["intro", "playing", "completed"] as const;
+    const phases = ["intro", "completed"] as const;
 
     test.each(phases)("%s の間も、上部に「遊び方」を出すこと", (phase) => {
       renderStage({

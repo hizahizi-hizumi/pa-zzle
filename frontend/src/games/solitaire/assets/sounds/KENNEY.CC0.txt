@@ -1,0 +1,29 @@
+ソリティアの効果音（このディレクトリの *.flac）の素材と加工
+
+■ 素材
+
+Casino Audio 1.1（Kenney Vleugels, https://kenney.nl）
+使用許諾: CC0 1.0 Universal（https://creativecommons.org/publicdomain/zero/1.0/）
+取り出した所: https://github.com/pigdevstudio/assets のコミット 65228c9234b16ae842597b239a6f284ad7ce6a4a の
+sandbox/audio/cassino_sfx/（Casino Audio の Audio/ の ogg をそのまま置いた写し）
+
+CC0 1.0 により著作権と関連する権利が放棄された録音で、加工・再配布に表示の義務はないが、出典としてここに記す。
+録音はリポジトリに同梱しない。
+
+使った録音（ファイル名と SHA-256）:
+
+  cardPlace1.ogg   d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810
+  cardPlace2.ogg   903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8
+  cardSlide1.ogg   006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690
+  cardSlide2.ogg   e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888
+  cardSlide3.ogg   af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c
+  cardSlide5.ogg   8638ab0c17f029aded0e27a4f9b9bb9f8c621b19a6e9975e855cb40ea63e2201
+  cardSlide8.ogg   95d9aa26f8c63af9934f27a8e3b7e9b583f177640f0bbd6982f12dba52b9ae6b
+  cardShove3.ogg   399520d483a1466fcaa850b9c407b4edbd5c7f0cbdf17e84dea12e9636326d0d
+  cardShuffle.ogg  96c84883a30845ede723a4cf2e8369e9837e7dd4e0d4eb0212b0a7ed21b0f544
+
+■ 加工
+
+scripts/assets/solitaire_sounds.ts で、録音の当たりの所を切り出し、速さ・フィルター・音量の形を付けて
+Chromium の OfflineAudioContext で描き、50ms 窓の最大 RMS で大きさをそろえて、48kHz・モノラル・16bit の FLAC にした。
+クリアの音（clear-chime.flac）には、札がしなって鳴る短い正弦波の響きを重ねた。

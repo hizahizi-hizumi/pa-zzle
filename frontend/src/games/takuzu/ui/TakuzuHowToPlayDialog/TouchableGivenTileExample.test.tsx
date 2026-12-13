@@ -14,7 +14,7 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** タイルの揺れ。動かした要素と、揺れ方・長さを記録する。 */
+/** 数字の揺れ。動かした要素と、揺れ方・長さを記録する。 */
 const animate = vi.fn();
 
 afterEach(() => {
@@ -56,7 +56,7 @@ function listPlayedSounds(): (string | undefined)[] {
 }
 
 describe("TouchableGivenTileExample", () => {
-  /** 本番の盤面で、最初からあるタイルを押して通らなかったときの揺れ方と長さ。 */
+  /** 本番の盤面で、最初からある数字を押して通らなかったときの揺れ方と長さ。 */
   let productionShake: unknown[] = [];
 
   beforeEach(() => {
@@ -88,68 +88,72 @@ describe("TouchableGivenTileExample", () => {
     );
   });
 
-  test("触る前は、手がかりを付けた最初からあるタイルを押す手の答え ✕ 変えられない と、色の凡例を添えること", () => {
+  test("触る前は、手がかりを付けた最初からある数字を押す手の答え ✕ 変えられない と、色の凡例を添えること", () => {
     const verdict = readVerdict();
-    const legend = screen.queryByRole("figure", { name: /最初から ?置いた$/ });
+    const legend = screen.queryByRole("figure", { name: /最初から ?入れた$/ });
+    const hinted = hasHint();
+    const cellNames = readCellNames();
 
     expect(verdict).toBe("変えられない");
     expect(legend).not.toBeNull();
-    expect(hasHint()).toBe(true);
-    expect(readCellNames()).toEqual([
-      "1行1列 四角 固定",
-      "1行2列 四角",
-      "1行3列 丸 固定",
-    ]);
+    expect(hinted).toBe(true);
+    expect(cellNames).toEqual(["1行1列 0 固定", "1行2列 0", "1行3列 1 固定"]);
   });
 
-  test("最初からあるタイルを押すと、本番の盤面と同じ揺れを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
-    const given = screen.getByRole("button", { name: "1行1列 四角 固定" });
+  test("最初からある数字を押すと、本番の盤面と同じ揺れを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
+    const given = screen.getByRole("button", { name: "1行1列 0 固定" });
 
     fireEvent.click(given);
+    const shakenTile = animate.mock.contexts[0];
+    const verdict = readVerdict();
+    const hinted = hasHint();
+    const [givenCellName] = readCellNames();
+    const resetDisabled = screen.getByRole<HTMLButtonElement>("button", {
+      name: "例を元に戻す",
+    }).disabled;
 
     expect(productionShake).not.toEqual([]);
     expect(animate.mock.calls).toEqual([productionShake]);
-    expect(animate.mock.contexts[0]).toBe(
-      given.querySelector("[data-takuzu-tile]"),
-    );
-    expect(readVerdict()).toBe("変えられない");
-    expect(hasHint()).toBe(false);
-    expect(readCellNames()[0]).toBe("1行1列 四角 固定");
-    expect(
-      screen.getByRole<HTMLButtonElement>("button", { name: "例を元に戻す" })
-        .disabled,
-    ).toBe(false);
+    expect(shakenTile).toBe(given.querySelector("[data-takuzu-tile]"));
+    expect(verdict).toBe("変えられない");
+    expect(hinted).toBe(false);
+    expect(givenCellName).toBe("1行1列 0 固定");
+    expect(resetDisabled).toBe(false);
   });
 
-  describe("置いたタイルを押した場合", () => {
-    beforeEach(() => {
-      fireEvent.click(screen.getByRole("button", { name: "1行2列 四角" }));
-    });
+  test("入れた数字を押すと、本番と同じ順に変わり、✓ 変えられる に替わること", () => {
+    fireEvent.click(screen.getByRole("button", { name: "1行2列 0" }));
+    const verdict = readVerdict();
+    const enteredCellName = readCellNames()[1];
 
-    test("本番と同じ順に変わり、✓ 変えられる に替わること", () => {
-      const verdict = readVerdict();
-
-      expect(verdict).toBe("変えられる");
-      expect(readCellNames()[1]).toBe("1行2列 丸");
-    });
-
-    test("元に戻すと、触る前の姿と手がかりに戻ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-
-      expect(readVerdict()).toBe("変えられない");
-      expect(hasHint()).toBe(true);
-      expect(readCellNames()[1]).toBe("1行2列 四角");
-    });
+    expect(verdict).toBe("変えられる");
+    expect(enteredCellName).toBe("1行2列 1");
   });
 
-  test("最初からあるタイルを押すと本番と同じ通らない音を、置いたタイルを押すと本番と同じ置いた音を鳴らすこと", () => {
-    fireEvent.click(screen.getByRole("button", { name: "1行1列 四角 固定" }));
-    fireEvent.click(screen.getByRole("button", { name: "1行2列 四角" }));
+  const soundCases = [
+    {
+      target: "最初からある数字",
+      sound: "通らない音",
+      name: "1行1列 0 固定",
+      expected: "invalid",
+    },
+    {
+      target: "入れた数字",
+      sound: "入れた音",
+      name: "1行2列 0",
+      expected: "tile-b-placed",
+    },
+  ];
 
-    const sounds = listPlayedSounds();
+  test.each(soundCases)(
+    "$target を押すと、本番と同じ $sound を鳴らすこと: $name",
+    ({ name, expected }) => {
+      fireEvent.click(screen.getByRole("button", { name }));
+      const sounds = listPlayedSounds();
 
-    expect(sounds).toEqual(["invalid", "tile-b-placed"]);
-  });
+      expect(sounds).toEqual([expected]);
+    },
+  );
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
@@ -159,20 +163,36 @@ describe("TouchableGivenTileExample", () => {
       );
     });
 
-    test("本番の盤面と同じく、最初からあるタイルを揺らさずに変えないこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "1行1列 四角 固定" }));
+    test("本番の盤面と同じく、最初からある数字を揺らさずに変えないこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
+      const [givenCellName] = readCellNames();
 
       expect(animate).not.toHaveBeenCalled();
-      expect(readCellNames()[0]).toBe("1行1列 四角 固定");
+      expect(givenCellName).toBe("1行1列 0 固定");
     });
 
-    test("本番と同じく、画面が何も変わらない最初からあるタイルの操作には音を鳴らさず、置いたタイルの操作には鳴らすこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "1行1列 四角 固定" }));
-      fireEvent.click(screen.getByRole("button", { name: "1行2列 四角" }));
+    const reducedMotionSoundCases = [
+      {
+        behavior:
+          "画面が何も変わらない最初からある数字を押しても音を鳴らさない",
+        name: "1行1列 0 固定",
+        expected: [],
+      },
+      {
+        behavior: "入れた数字を押すと入れた音を鳴らす",
+        name: "1行2列 0",
+        expected: ["tile-b-placed"],
+      },
+    ];
 
-      const sounds = listPlayedSounds();
+    test.each(reducedMotionSoundCases)(
+      "本番と同じく、$behavior こと: $name",
+      ({ name, expected }) => {
+        fireEvent.click(screen.getByRole("button", { name }));
+        const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual(["tile-b-placed"]);
-    });
+        expect(sounds).toEqual(expected);
+      },
+    );
   });
 });

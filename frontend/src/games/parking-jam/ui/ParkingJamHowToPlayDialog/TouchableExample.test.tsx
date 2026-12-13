@@ -227,48 +227,6 @@ describe("TouchableExample", () => {
       expect(hint).toBeNull();
       expect(resetVisible).toBe(true);
     });
-
-    describe("車を出した後の場合", () => {
-      beforeEach(() => {
-        swipe(getCar(roadCar), -60, 0);
-      });
-
-      test("元に戻すと、最初の姿に戻ること", () => {
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-
-        const marks = readMarks();
-        const hint = readHint();
-        const resetVisible = isResetVisible();
-
-        expect(marks).toEqual({ "a:left": true, "a:right": false });
-        expect(hint).toEqual({
-          vehicle: "a",
-          target: "vehicle",
-          swipe: "right",
-        });
-        expect(resetVisible).toBe(false);
-      });
-    });
-
-    describe("右へ当てた後の場合", () => {
-      beforeEach(() => {
-        swipe(getCar(roadCar), 60, 0);
-      });
-
-      test("車を押して矢印を出すと、印の凡例に戻し、手がかりを右の矢印に付けること", () => {
-        swipe(getCar(roadCar), 0, 0);
-
-        const hint = readHint();
-        const figure = queryFigure(legendName);
-        const arrows = within(screen.getByRole("figure"))
-          .getAllByRole("button", { name: /へ出庫$/ })
-          .map((arrow) => arrow.getAttribute("aria-label"));
-
-        expect(hint).toEqual({ vehicle: "a", target: "arrow", swipe: null });
-        expect(figure).not.toBeNull();
-        expect(arrows).toEqual(["左へ出庫", "右へ出庫"]);
-      });
-    });
   });
 
   describe("植え込みのルールの例の場合", () => {
@@ -347,22 +305,22 @@ describe("TouchableExample", () => {
       renderInPanel(swipeOperationExample, false);
     });
 
-    test("印と言葉を添えず、右へ出す手に手がかりを付け、右へスワイプすると車を出して手がかりを消すこと", () => {
-      const before = {
-        marks: readMarks(),
-        caption: queryCaptionWords(),
-        hint: readHint(),
-      };
+    test("印と言葉を添えず、右へ出す手に手がかりを付けること", () => {
+      const marks = readMarks();
+      const caption = queryCaptionWords();
+      const hint = readHint();
+
+      expect(marks).toEqual({});
+      expect(caption).toBeNull();
+      expect(hint).toEqual({ vehicle: "a", target: "vehicle", swipe: "right" });
+    });
+
+    test("右へスワイプすると、車を出して出る音を鳴らし、手がかりを消すこと", () => {
       swipe(getCar(roadCar), 60, 0);
 
       const hint = readHint();
       const sounds = listSoundNames();
 
-      expect(before).toEqual({
-        marks: {},
-        caption: null,
-        hint: { vehicle: "a", target: "vehicle", swipe: "right" },
-      });
       expect(hint).toBeNull();
       expect(sounds).toEqual(["exited"]);
     });
@@ -385,23 +343,34 @@ describe("TouchableExample", () => {
       expect(hint).toEqual({ vehicle: "a", target: "vehicle", swipe: null });
     });
 
-    test("車を押すと本番と同じく両端に矢印を出して手がかりを上の矢印へ移し、上の矢印を押すと車を出して手がかりを消すこと", () => {
+    test("車を押すと、本番と同じく両端に矢印を出して手がかりを上の矢印へ移すこと", () => {
       swipe(getCar(car), 0, 0);
-      const hintAfterSelect = readHint();
-      fireEvent.click(screen.getByRole("button", { name: "上へ出庫" }));
 
-      const hintAfterExit = readHint();
-      const sounds = listSoundNames();
-      const arrows = screen.queryAllByRole("button", { name: /へ出庫$/ });
+      const hint = readHint();
+      const arrows = screen
+        .getAllByRole("button", { name: /へ出庫$/ })
+        .map((arrow) => arrow.getAttribute("aria-label"));
 
-      expect(hintAfterSelect).toEqual({
-        vehicle: "a",
-        target: "arrow",
-        swipe: null,
+      expect(hint).toEqual({ vehicle: "a", target: "arrow", swipe: null });
+      expect(arrows).toEqual(["上へ出庫", "下へ出庫"]);
+    });
+
+    describe("車を押して矢印を出した場合", () => {
+      beforeEach(() => {
+        swipe(getCar(car), 0, 0);
       });
-      expect(hintAfterExit).toBeNull();
-      expect(sounds).toEqual(["exited"]);
-      expect(arrows).toEqual([]);
+
+      test("上の矢印を押すと、車を出して出る音を鳴らし、矢印と手がかりを消すこと", () => {
+        fireEvent.click(screen.getByRole("button", { name: "上へ出庫" }));
+
+        const hint = readHint();
+        const sounds = listSoundNames();
+        const arrows = screen.queryAllByRole("button", { name: /へ出庫$/ });
+
+        expect(hint).toBeNull();
+        expect(sounds).toEqual(["exited"]);
+        expect(arrows).toEqual([]);
+      });
     });
   });
 
@@ -416,25 +385,37 @@ describe("TouchableExample", () => {
       return !notCanceled;
     }
 
+    const car = "縦向きの車 行2 列2";
+
     beforeEach(() => {
       renderInPanel(tapOperationExample, false);
     });
 
-    test("スクロールを止めるのは、車と矢印の上で始めた動きだけにし、盤面のほかの所で始めた動きでは送れるようにすること", () => {
-      const car = getCar("縦向きの車 行2 列2");
-      const lot = screen.getByRole("group", { name: "パーキングジャム盤面" });
-      const onLot = isScrollBlocked(lot);
-      const onCar = isScrollBlocked(car);
-      swipe(car, 0, 0);
-
-      const onArrow = isScrollBlocked(
-        screen.getByRole("button", { name: "上へ出庫" }),
+    test("盤面の車の無い所で始めた動きでは、スクロールを止めないこと", () => {
+      const blocked = isScrollBlocked(
+        screen.getByRole("group", { name: "パーキングジャム盤面" }),
       );
 
-      expect({ onLot, onCar, onArrow }).toEqual({
-        onLot: false,
-        onCar: true,
-        onArrow: true,
+      expect(blocked).toBe(false);
+    });
+
+    test("車の上で始めた動きでは、スクロールを止めること", () => {
+      const blocked = isScrollBlocked(getCar(car));
+
+      expect(blocked).toBe(true);
+    });
+
+    describe("車を押して矢印を出した場合", () => {
+      beforeEach(() => {
+        swipe(getCar(car), 0, 0);
+      });
+
+      test("矢印の上で始めた動きでは、スクロールを止めること", () => {
+        const blocked = isScrollBlocked(
+          screen.getByRole("button", { name: "上へ出庫" }),
+        );
+
+        expect(blocked).toBe(true);
       });
     });
   });

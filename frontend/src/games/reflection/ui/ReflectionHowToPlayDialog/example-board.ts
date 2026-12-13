@@ -8,6 +8,7 @@ import {
   computeReflectionClues,
   getReflectionEntryIndex,
   isSameReflectionClue,
+  isSameReflectionEntry,
   type ReflectionClue,
   type ReflectionEntry,
   type ReflectionLaserTrace,
@@ -210,17 +211,27 @@ export function getReflectionExampleHint(
   return example.hand[handStep] ?? null;
 }
 
+function isSameLaserEntry(
+  left: ReflectionEntry | null,
+  right: ReflectionEntry | null,
+): boolean {
+  if (left === null || right === null) {
+    return left === right;
+  }
+  return isSameReflectionEntry(left, right);
+}
+
 /**
- * 例が始まりの姿から変わったか。盤面・光路・完成が変わった姿とし、選んだだけの姿は、もう一度押せば戻せるので変わったとみなさない。
+ * 例が、元に戻す先の最初の姿 `initial` から変わったか。盤面・光路・完成が変わった姿とし、選んだだけの姿は、もう一度押せば戻せるので変わったとみなさない。
  */
 export function hasReflectionExampleChanged(
   { session }: ReflectionExampleBoard,
-  example: ReflectionHowToPlayExample,
+  initial: ReflectionExampleBoard,
 ): boolean {
   return (
-    session.status !== "playing" ||
-    session.laserEntry !== null ||
-    !isSameBoard(session.puzzleState, example.board)
+    session.status !== initial.session.status ||
+    !isSameLaserEntry(session.laserEntry, initial.session.laserEntry) ||
+    !isSameBoard(session.puzzleState, initial.session.puzzleState)
   );
 }
 

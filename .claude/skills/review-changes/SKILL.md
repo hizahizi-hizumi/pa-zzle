@@ -2,9 +2,9 @@
 name: review-changes
 description: >
   今のブランチの変更を、ルールに沿っているか、コードの品質（不具合・テストの不足・余計な複雑さ）、画面に関わる変更なら遊ぶ側の目線の3つの観点でレビューし、確かめた指摘を重さ順に報告する。
-  「コードレビューして」「変更をレビューして」「差分をレビューして」「このブランチをレビューして」
-  「review my changes」「review this branch」「review the diff」と頼まれたときに使う。
+  今のブランチの変更のレビューを頼まれたとき（「変更をレビューして」「review my changes」）に使う。
   PR 番号やほかのブランチを指定してレビューを頼まれたときは使わない。
+  指摘を直すまで繰り返すときは `loop-review` を使う。
 argument-hint: "[変更の意図]"
 allowed-tools: Bash(git fetch origin main), Bash(git merge-base origin/main HEAD), Bash(git ls-files --others --exclude-standard), Bash(git add -N *), Bash(git diff --output=/tmp/review-changes/run-*/diff.patch *), Bash(git diff --name-only --output=/tmp/review-changes/run-*/files.txt *), Bash(git log --format=%B *), Bash(mkdir -p /tmp/review-changes), Bash(mkdir -p /tmp/review-changes/run-*/playtest), Bash(mktemp -d /tmp/review-changes/run-XXXXXX), Bash(bun install --cwd frontend), Bash(bun run --cwd frontend dev *), TaskStop
 ---

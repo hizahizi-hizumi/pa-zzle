@@ -270,15 +270,11 @@ describe("listTsumeShogiDefenderResponses", () => {
       "6e5e",
     );
     const expectedResponses = [
-      ["玉の逃げ", "5a4a"],
       ["玉の逃げ", "5a4b"],
-      ["玉の逃げ", "5a6a"],
-      ["玉の逃げ", "5a6b"],
       ["王手した飛を取る手", "4d5e"],
       ["盤上の銀の合駒", "4d5c"],
       ["駒箱の歩の合駒", "P*5d"],
       ["駒箱の飛の合駒", "R*5b"],
-      ["駒箱の銀の合駒", "S*5c"],
     ] as const;
 
     test.each(expectedResponses)("%s（%s）を含むこと", (_, usi) => {

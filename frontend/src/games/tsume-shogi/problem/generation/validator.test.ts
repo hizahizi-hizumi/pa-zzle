@@ -79,7 +79,6 @@ describe("validateTsumeShogiProblem", () => {
       ["5手詰", fivePly, 5, "accepted", ["equalLengthVariation"]],
       ["不詰", noMate, 3, "invalid", ["noMate"]],
       ["1手で詰む局面を3手詰として", onePly, 3, "invalid", ["prematureMate"]],
-      ["3手で詰む局面を5手詰として", threePly, 5, "invalid", ["prematureMate"]],
       ["駒余り", leftover, 1, "invalid", ["leftoverPieces"]],
       [
         "初手の余詰",

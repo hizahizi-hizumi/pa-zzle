@@ -1,12 +1,20 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
-import { useWaterSortPlay } from "@/games/water-sort/play/use-water-sort-play";
 import {
-  applyWaterSortMove,
-  listWaterSortLegalMoves,
-} from "@/games/water-sort/puzzle/rules";
+  _private,
+  useWaterSortPlay,
+  type WaterSortOperation,
+} from "@/games/water-sort/play/use-water-sort-play";
+import type { WaterSortPooledProblem } from "@/games/water-sort/problem/problem-pool";
 import type { WaterSortMove } from "@/games/water-sort/puzzle/state";
+import {
+  applyWaterSortSessionMove,
+  createWaterSortSession,
+  undoWaterSortSession,
+  type WaterSortSession,
+} from "@/games/water-sort/session/session";
 
 vi.mock("@/games/water-sort/problem-selection", () => ({
   selectWaterSortProblemForDifficulty: (_difficulty: string, seed: string) => ({
@@ -23,79 +31,99 @@ vi.mock("@/games/water-sort/problem-selection", () => ({
   }),
 }));
 
-const solutionMoves: readonly WaterSortMove[] = [
+const initialState = [[0, 0, 0, 1], [1, 1, 1, 0], [], []];
+const initialProblem: WaterSortPooledProblem = {
+  problem: { initialState },
+  identity: {
+    generatorVersion: "1",
+    seed: "use-water-sort-play",
+    conditions: { colorCount: 2, capacity: 4, emptyBottleCount: 2 },
+    generationAttempt: 1,
+  },
+  optimalMoveCount: 3,
+};
+const problemId = createProblemId(initialProblem.identity);
+const [firstMove, secondMove, lastMove] = [
   { sourceBottleIndex: 0, destinationBottleIndex: 2 },
   { sourceBottleIndex: 1, destinationBottleIndex: 0 },
   { sourceBottleIndex: 2, destinationBottleIndex: 1 },
-];
+] as const satisfies readonly WaterSortMove[];
+const startedAt = 1_000;
+const initialSession = createWaterSortSession(
+  initialProblem.problem,
+  startedAt,
+);
+const firstMovedSession = applyWaterSortSessionMove(
+  initialSession,
+  firstMove,
+  2_000,
+);
+
+type HookResult = { current: ReturnType<typeof useWaterSortPlay> };
+
+const { createPlayState } = _private;
+
+function renderRestoredPlay(
+  session: WaterSortSession,
+  {
+    sourceBottleIndex = null,
+    operation = null,
+  }: {
+    sourceBottleIndex?: number | null;
+    operation?: WaterSortOperation | null;
+  } = {},
+): HookResult {
+  savePlayState("water-sort", problemId, {
+    ...createPlayState(initialProblem, session.startedAt),
+    session,
+    sourceBottleIndex,
+    operation,
+  } satisfies ReturnType<typeof createPlayState>);
+  return renderHook(() =>
+    useWaterSortPlay("1", initialProblem, undefined, problemId),
+  ).result;
+}
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
-type HookResult = ReturnType<typeof useWaterSortPlay>;
-
-function performMove(
-  result: { current: HookResult },
-  move: { sourceBottleIndex: number; destinationBottleIndex: number },
-) {
-  act(() => result.current.selectBottle(move.sourceBottleIndex));
-  act(() => result.current.selectBottle(move.destinationBottleIndex));
-}
-
-function solveCurrentProblem(result: { current: HookResult }) {
-  for (const move of solutionMoves) {
-    performMove(result, move);
-  }
-}
-
 describe("useWaterSortPlay", () => {
-  describe("手を入れた問題を開き直した場合", () => {
-    const seed = "water-sort-reopened";
-    const problemId = createProblemId({
-      generatorVersion: "1",
-      seed,
-      conditions: { colorCount: 2, capacity: 4, emptyBottleCount: 2 },
-      generationAttempt: 1,
-    });
-    const [firstMove, secondMove] = solutionMoves as [
-      WaterSortMove,
-      WaterSortMove,
-    ];
-    let reopenedOperationId: number | undefined;
-    let result: { current: HookResult };
+  describe("難易度だけを渡した場合", () => {
+    let result: HookResult;
 
     beforeEach(() => {
-      window.sessionStorage.clear();
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue(seed);
-      const firstPlay = renderHook(() =>
-        useWaterSortPlay("1", undefined, undefined, problemId),
-      );
-      performMove(firstPlay.result, firstMove);
-      firstPlay.unmount();
-      ({ result } = renderHook(() =>
-        useWaterSortPlay("1", undefined, undefined, problemId),
-      ));
-      reopenedOperationId = result.current.operation?.id;
+      ({ result } = renderHook(() => useWaterSortPlay("1")));
     });
 
-    afterEach(() => {
-      window.sessionStorage.clear();
+    test("選んだ問題の盤面と最短手数でプレイを始めること", () => {
+      const { state, optimalMoveCount, moveCount } = result.current;
+
+      expect(state).toEqual(initialState);
+      expect(optimalMoveCount).toBe(3);
+      expect(moveCount).toBe(0);
     });
 
-    test("次に注いだ手の知らせに、戻った直前の手と別の番号を付けること", () => {
-      performMove(result, secondMove);
+    test("注ぎ元の瓶を押すと注ぎ元に選ぶこと", () => {
+      act(() => result.current.selectBottle(firstMove.sourceBottleIndex));
+      const { sourceBottleIndex, operation } = result.current;
 
-      expect(reopenedOperationId).toBeDefined();
-      expect(result.current.operation?.type).toBe("poured");
-      expect(result.current.operation?.id).not.toBe(reopenedOperationId);
+      expect(sourceBottleIndex).toBe(firstMove.sourceBottleIndex);
+      expect(operation?.type).toBe("source-selected");
+    });
+
+    test("元に戻せる履歴がない操作は回数へ含めないこと", () => {
+      act(() => result.current.undo());
+      const { undoCount, canUndo } = result.current;
+
+      expect(undoCount).toBe(0);
+      expect(canUndo).toBe(false);
     });
   });
 
   describe("別の問題で最初に引いた seed が今と同じ問題を指す場合", () => {
-    let result: { current: HookResult };
+    let result: HookResult;
 
     beforeEach(() => {
       vi.spyOn(problemSeed, "createProblemSeed")
@@ -107,183 +135,210 @@ describe("useWaterSortPlay", () => {
 
     test("seed を引き直して今と別の問題を始めること", () => {
       act(() => result.current.startNewProblem());
+      const { problemIdentity } = result.current;
 
-      expect(result.current.problemIdentity.seed).toBe("water-sort-other");
+      expect(problemIdentity.seed).toBe("water-sort-other");
     });
   });
 
-  test.each(["1", "2", "3", "4", "5"] as const)(
-    "難易度 %s の問題の実盤面と最短手数をプレイ開始時から保持すること",
-    (difficulty) => {
-      const { result } = renderHook(() => useWaterSortPlay(difficulty));
+  describe("注ぎ元を選んだ盤面の場合", () => {
+    const sourceSelected: WaterSortOperation = {
+      id: 0,
+      type: "source-selected",
+      bottleIndex: firstMove.sourceBottleIndex,
+    };
+    let result: HookResult;
 
-      expect(
-        result.current.state.filter((bottle) => bottle.length === 0),
-      ).toHaveLength(2);
-      expect(result.current.optimalMoveCount).toBeGreaterThan(0);
-    },
-  );
-
-  test("合法な注ぎ元と注ぎ先を順に選ぶとパズルの状態遷移を適用すること", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-    const move = listWaterSortLegalMoves(result.current.state)[0];
-    expect(move).toBeDefined();
-    if (!move) return;
-    const expected = applyWaterSortMove(result.current.state, move);
-
-    performMove(result, move);
-
-    expect(result.current.state).toEqual(expected);
-    expect(result.current.moveCount).toBe(1);
-    expect(result.current.sourceBottleIndex).toBeNull();
-    expect(result.current.operation?.type).toBe("poured");
-  });
-
-  test("パズルのルールが拒否する注ぎ先では盤面と手数を変更しないこと", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-    const legalMove = listWaterSortLegalMoves(result.current.state)[0];
-    expect(legalMove).toBeDefined();
-    if (!legalMove) return;
-    const initialState = result.current.state;
-    act(() => result.current.selectBottle(legalMove.sourceBottleIndex));
-    const legalDestinations = new Set(
-      listWaterSortLegalMoves(result.current.state)
-        .filter(
-          (move) => move.sourceBottleIndex === legalMove.sourceBottleIndex,
-        )
-        .map((move) => move.destinationBottleIndex),
-    );
-    const illegalDestination = result.current.state.findIndex(
-      (_, bottleIndex) =>
-        bottleIndex !== legalMove.sourceBottleIndex &&
-        !legalDestinations.has(bottleIndex),
-    );
-    expect(illegalDestination).toBeGreaterThanOrEqual(0);
-
-    act(() => result.current.selectBottle(illegalDestination));
-
-    expect(result.current.state).toEqual(initialState);
-    expect(result.current.moveCount).toBe(0);
-    expect(result.current.sourceBottleIndex).toBe(legalMove.sourceBottleIndex);
-    expect(result.current.operation?.type).toBe("invalid");
-  });
-
-  test("元に戻して盤面を復元しても成立済みの注水手数を減らさないこと", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-    const initialState = result.current.state;
-    const move = listWaterSortLegalMoves(initialState)[0];
-    expect(move).toBeDefined();
-    if (!move) return;
-
-    performMove(result, move);
-    act(() => result.current.undo());
-
-    expect(result.current.state).toEqual(initialState);
-    expect(result.current.moveCount).toBe(1);
-    expect(result.current.undoCount).toBe(1);
-    expect(result.current.canUndo).toBe(false);
-  });
-
-  test("元に戻せる履歴がない操作は回数へ含めないこと", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-
-    act(() => result.current.undo());
-
-    expect(result.current.undoCount).toBe(0);
-    expect(result.current.canUndo).toBe(false);
-  });
-
-  test("プレイ中に盤面を戻すと同じ問題の初期状態へ戻し、手数と経過時間を累積すること", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-09-16T00:00:00Z"));
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-    const initialState = result.current.state;
-    const initialSeed = result.current.problemIdentity.seed;
-    const initialProblemIdentity = result.current.problemIdentity;
-    const move = listWaterSortLegalMoves(initialState)[0];
-    expect(move).toBeDefined();
-    if (!move) return;
-    performMove(result, move);
-    act(() => vi.advanceTimersByTime(3_000));
-
-    act(() => result.current.restart());
-
-    expect(result.current.state).toEqual(initialState);
-    expect(result.current.problemIdentity.seed).toBe(initialSeed);
-    expect(result.current.problemIdentity).toEqual(initialProblemIdentity);
-    expect(result.current.moveCount).toBe(1);
-    expect(result.current.restartCount).toBe(1);
-    expect(result.current.elapsedMs).toBe(3_000);
-    expect(result.current.canUndo).toBe(false);
-  });
-
-  test("新しい問題では別シードへ切り替えてプレイ成績を初期化すること", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-    const initialSeed = result.current.problemIdentity.seed;
-    const initialProblemIdentity = result.current.problemIdentity;
-    const move = listWaterSortLegalMoves(result.current.state)[0];
-    expect(move).toBeDefined();
-    if (!move) return;
-    performMove(result, move);
-    act(() => result.current.undo());
-    act(() => result.current.restart());
-
-    act(() => result.current.startNewProblem());
-
-    expect(result.current.problemIdentity.seed).not.toBe(initialSeed);
-    expect(result.current.problemIdentity).not.toEqual(initialProblemIdentity);
-    expect(result.current.moveCount).toBe(0);
-    expect(result.current.undoCount).toBe(0);
-    expect(result.current.restartCount).toBe(0);
-  });
-
-  test("盤面が完成すると最終注水待ちを経て結果表示へ進むこと", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-
-    solveCurrentProblem(result);
-
-    expect(result.current.status).toBe("cleared");
-    expect(result.current.progress).toBe("clearing");
-    expect(result.current.result).toEqual({
-      elapsedMs: expect.any(Number),
-      moveCount: result.current.optimalMoveCount,
-      completionMoveCount: result.current.optimalMoveCount,
-      undoCount: 0,
-      restartCount: 0,
-      optimalMoveCount: result.current.optimalMoveCount,
-      moveDelta: 0,
-      timeDeltaMs: expect.any(Number),
-      backtrackMoveCount: 0,
-      speedRule: {
-        fullScoreMs: expect.any(Number),
-        zeroScoreMs: expect.any(Number),
-      },
-      colorCount: result.current.problemIdentity.conditions.colorCount,
-      score: {
-        total: 100,
-        breakdown: { efficiency: 40, speed: 40, accuracy: 20 },
-      },
+    beforeEach(() => {
+      result = renderRestoredPlay(initialSession, {
+        sourceBottleIndex: firstMove.sourceBottleIndex,
+        operation: sourceSelected,
+      });
     });
-    act(() => result.current.completeClearAnimation());
-    expect(result.current.progress).toBe("result");
+
+    test("合法な注ぎ先を押すとパズルの状態遷移を適用すること", () => {
+      act(() => result.current.selectBottle(firstMove.destinationBottleIndex));
+      const {
+        state: currentState,
+        moveCount,
+        sourceBottleIndex,
+        operation,
+      } = result.current;
+
+      expect(currentState).toEqual(firstMovedSession.puzzleState);
+      expect(moveCount).toBe(1);
+      expect(sourceBottleIndex).toBeNull();
+      expect(operation).toMatchObject({
+        type: "poured",
+        isClearingMove: false,
+      });
+    });
+
+    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
+      act(() => result.current.selectBottle(firstMove.destinationBottleIndex));
+      const { operation } = result.current;
+
+      expect(operation?.id).not.toBe(sourceSelected.id);
+    });
+
+    test("パズルのルールが拒否する注ぎ先では盤面と手数を変更しないこと", () => {
+      act(() => result.current.selectBottle(1));
+      const {
+        state: currentState,
+        moveCount,
+        sourceBottleIndex,
+        operation,
+      } = result.current;
+
+      expect(currentState).toEqual(initialState);
+      expect(moveCount).toBe(0);
+      expect(sourceBottleIndex).toBe(firstMove.sourceBottleIndex);
+      expect(operation?.type).toBe("invalid");
+    });
   });
 
-  test("クリア後に同じ問題へ再挑戦すると同じシードで別プレイとして計測すること", () => {
-    const { result } = renderHook(() => useWaterSortPlay("1"));
-    const initialState = result.current.state;
-    const initialSeed = result.current.problemIdentity.seed;
-    solveCurrentProblem(result);
-    expect(result.current.status).toBe("cleared");
+  describe("1手注いだ盤面の場合", () => {
+    let result: HookResult;
 
-    act(() => result.current.replay());
+    beforeEach(() => {
+      result = renderRestoredPlay(firstMovedSession);
+    });
 
-    expect(result.current.status).toBe("playing");
-    expect(result.current.progress).toBe("playing");
-    expect(result.current.state).toEqual(initialState);
-    expect(result.current.problemIdentity.seed).toBe(initialSeed);
-    expect(result.current.moveCount).toBe(0);
-    expect(result.current.undoCount).toBe(0);
-    expect(result.current.restartCount).toBe(0);
-    expect(result.current.result).toBeNull();
+    test("元に戻して盤面を復元しても成立済みの注水手数を減らさないこと", () => {
+      act(() => result.current.undo());
+      const {
+        state: currentState,
+        moveCount,
+        undoCount,
+        canUndo,
+      } = result.current;
+
+      expect(currentState).toEqual(initialState);
+      expect(moveCount).toBe(1);
+      expect(undoCount).toBe(1);
+      expect(canUndo).toBe(false);
+    });
+
+    test("盤面を戻すと同じ問題の初期状態へ戻し、手数と開始時刻を引き継ぐこと", () => {
+      act(() => result.current.restart());
+      const {
+        state: currentState,
+        problemIdentity,
+        moveCount,
+        restartCount,
+        startedAt: currentStartedAt,
+        canUndo,
+      } = result.current;
+
+      expect(currentState).toEqual(initialState);
+      expect(problemIdentity).toEqual(initialProblem.identity);
+      expect(moveCount).toBe(1);
+      expect(restartCount).toBe(1);
+      expect(currentStartedAt).toBe(startedAt);
+      expect(canUndo).toBe(false);
+    });
+  });
+
+  describe("待ったと盤面を戻すを数えた盤面の場合", () => {
+    const countedSession = {
+      ...undoWaterSortSession(firstMovedSession),
+      restartCount: 1,
+    };
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(countedSession);
+    });
+
+    test("新しい問題では別シードへ切り替えてプレイ成績を初期化すること", () => {
+      act(() => result.current.startNewProblem());
+      const { problemIdentity, moveCount, undoCount, restartCount } =
+        result.current;
+
+      expect(problemIdentity.seed).not.toBe(initialProblem.identity.seed);
+      expect(moveCount).toBe(0);
+      expect(undoCount).toBe(0);
+      expect(restartCount).toBe(0);
+    });
+  });
+
+  describe("最後の手の注ぎ元を選んだ盤面の場合", () => {
+    const lastMoveSession = applyWaterSortSessionMove(
+      firstMovedSession,
+      secondMove,
+      3_000,
+    );
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(lastMoveSession, {
+        sourceBottleIndex: lastMove.sourceBottleIndex,
+      });
+    });
+
+    test("盤面を完成させると完成演出へ進み、最短手数と色数で結果を作ること", () => {
+      act(() => result.current.selectBottle(lastMove.destinationBottleIndex));
+      const {
+        status,
+        progress: currentProgress,
+        operation,
+        result: playResult,
+      } = result.current;
+
+      expect(status).toBe("cleared");
+      expect(currentProgress).toBe("clearing");
+      expect(operation).toMatchObject({ isClearingMove: true });
+      expect(playResult).toMatchObject({
+        moveCount: 3,
+        optimalMoveCount: 3,
+        moveDelta: 0,
+        colorCount: 2,
+      });
+    });
+
+    describe("盤面を完成させて完成演出へ進んだ場合", () => {
+      beforeEach(() => {
+        act(() => result.current.selectBottle(lastMove.destinationBottleIndex));
+      });
+
+      test("完成演出を終えると、操作の知らせを消すこと", () => {
+        act(() => result.current.completeClearAnimation());
+        const { operation } = result.current;
+
+        expect(operation).toBeNull();
+      });
+    });
+  });
+
+  describe("クリアした盤面を読み戻した場合", () => {
+    const clearedSession = applyWaterSortSessionMove(
+      applyWaterSortSessionMove(firstMovedSession, secondMove, 3_000),
+      lastMove,
+      4_000,
+    );
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(clearedSession);
+    });
+
+    test("同じ問題へ再挑戦すると同じシードで別プレイとして計測すること", () => {
+      act(() => result.current.replay());
+      const {
+        status,
+        progress: currentProgress,
+        state: currentState,
+        problemIdentity,
+        moveCount,
+        result: playResult,
+      } = result.current;
+
+      expect(status).toBe("playing");
+      expect(currentProgress).toBe("playing");
+      expect(currentState).toEqual(initialState);
+      expect(problemIdentity).toEqual(initialProblem.identity);
+      expect(moveCount).toBe(0);
+      expect(playResult).toBeNull();
+    });
   });
 });

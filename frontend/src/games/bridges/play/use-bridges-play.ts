@@ -43,6 +43,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -160,7 +161,7 @@ export function useBridgesPlay(
   const elapsedMs = useSessionElapsedMs(session);
   const { problem, puzzleState } = session;
 
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(getNextOperationId(play.edgeNotice));
 
   const cycleEdge = useCallback(
     (edge: number, direction: BridgesCycleDirection = "forward") => {
@@ -285,3 +286,5 @@ export function useBridgesPlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

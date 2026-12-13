@@ -48,6 +48,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -273,7 +274,9 @@ export function useHitofudePuzzlePlay(
   const elapsedMs = useSessionElapsedMs(session);
   const { problem, puzzleState } = session;
 
-  const nextOperationId = useRef(0);
+  const nextOperationId = useRef(
+    getNextOperationId(play.blockedMove, play.pathNotice),
+  );
 
   const beginStroke = useCallback((cell: number) => {
     const operatedAt = Date.now();
@@ -424,3 +427,5 @@ export function useHitofudePuzzlePlay(
     completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

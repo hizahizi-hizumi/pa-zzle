@@ -8,8 +8,20 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
-import { slidePuzzleTutorial } from "@/games/slide-puzzle/tutorial/tutorial";
+import type { SlidePuzzleTile } from "@/games/slide-puzzle/puzzle/state";
+import {
+  type SlidePuzzleTutorialBoardState,
+  type SlidePuzzleTutorialRuleId,
+  slidePuzzleTutorial,
+} from "@/games/slide-puzzle/tutorial/tutorial";
 import { SlidePuzzleTutorial } from "@/games/slide-puzzle/ui/SlidePuzzleTutorial";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
@@ -17,6 +29,11 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   playSound: vi.fn(),
   playLayeredSound: vi.fn(),
 }));
+
+type Progress = TutorialProgress<
+  SlidePuzzleTutorialRuleId,
+  SlidePuzzleTutorialBoardState
+>;
 
 const { intro, steps, freePlay, completion, rules } = slidePuzzleTutorial;
 
@@ -34,6 +51,13 @@ const insertTiles = [6, 7, 2, 3] as const;
 /** 手を離した後、4と7を組にして入れ、残りを回して完成させるタイル。 */
 const solvingTiles = [7, 5, 8, 4, 5, 7, 6, 8, 7, 5, 4, 7, 8] as const;
 
+const guidedTiles = [
+  ...operationTiles,
+  ...lineTiles,
+  ...arrangeTiles,
+  ...insertTiles,
+];
+
 const nextCueDelayMs = 450;
 
 const searchIdleCueDelayMs = 4000;
@@ -41,11 +65,36 @@ const searchIdleCueDelayMs = 4000;
 /** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
 
+/** 完成の演出を終えて、解き終えた画面に替わるまでに十分な長さ。 */
+const clearEnoughMs = 3000;
+
+function tapAll(progress: Progress, tiles: readonly SlidePuzzleTile[]) {
+  return tiles.reduce(
+    (current, tile) =>
+      performTutorialAction(slidePuzzleTutorial, current, {
+        cellIndex: current.boardState.board.indexOf(tile),
+      }),
+    progress,
+  );
+}
+
+const playingProgress = finishTutorialIntro(startTutorial(slidePuzzleTutorial));
+const lineStepProgress = tapAll(playingProgress, operationTiles);
+const pairStepProgress = tapAll(lineStepProgress, lineTiles);
+const releasedProgress = tapAll(playingProgress, guidedTiles);
+const lastSolvingTile = solvingTiles.at(-1) ?? 0;
+const beforeSolvedProgress = tapAll(
+  releasedProgress,
+  solvingTiles.slice(0, -1),
+);
+const completedProgress = completeTutorial(
+  tapAll(beforeSolvedProgress, [lastSolvingTile]),
+);
+
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
   vi.mocked(playLayeredSound).mockClear();
-  delete (HTMLElement.prototype as { animate?: Element["animate"] }).animate;
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -80,26 +129,8 @@ function getTile(tile: number): HTMLElement {
   return within(getBoard()).getByRole("button", { name: String(tile) });
 }
 
-function pressStart(): void {
-  fireEvent.click(
-    within(getScreen()).getByRole("button", { name: "はじめる" }),
-  );
-}
-
 function queryHintButton(): HTMLElement | null {
   return within(getScreen()).queryByRole("button", { name: "ヒント" });
-}
-
-/** タイルを順にタップし、タップごとにスライドが収まって次の印が出るまで待つ。 */
-function playTiles(tiles: readonly number[]): void {
-  for (const tile of tiles) {
-    fireEvent.click(getTile(tile));
-    advanceTime(nextCueDelayMs);
-  }
-}
-
-function playGuidedSteps(): void {
-  playTiles([...operationTiles, ...lineTiles, ...arrangeTiles, ...insertTiles]);
 }
 
 function getTilePosition(tile: number): string {
@@ -151,21 +182,26 @@ describe("SlidePuzzleTutorial", () => {
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let playStart: TutorialPlayStart;
 
+  function renderTutorial(initialProgress?: Progress) {
+    return render(
+      <SlidePuzzleTutorial
+        open={true}
+        playStart={playStart}
+        initialProgress={initialProgress}
+        onClose={onClose}
+      />,
+    );
+  }
+
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onClose = vi.fn<() => void>();
     playStart = { difficulty: "2", onStart: vi.fn<() => void>() };
   });
 
   describe("開いた場合", () => {
     beforeEach(() => {
-      render(
-        <SlidePuzzleTutorial
-          open={true}
-          playStart={playStart}
-          onClose={onClose}
-        />,
-      );
+      renderTutorial();
     });
 
     test("入口で、名前と、何をするパズルかとゴールの一言を、ゴールの盤面と一緒に見せること", () => {
@@ -185,7 +221,9 @@ describe("SlidePuzzleTutorial", () => {
     });
 
     test("はじめるを押すと、始めの盤面に替え、すぐ最初の手順の一言と指さしを出し、盤面を覆わないこと", () => {
-      pressStart();
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "はじめる" }),
+      );
 
       const headline = queryShownText(steps[0]?.message.headline ?? "");
       const positions = [getTilePosition(4), getTilePosition(2)];
@@ -197,29 +235,21 @@ describe("SlidePuzzleTutorial", () => {
     });
   });
 
-  describe("ゲームのホームから開いて始めた場合", () => {
+  describe("操作を教える手順の場合", () => {
+    let view: ReturnType<typeof renderTutorial>;
+
     beforeEach(() => {
-      render(
-        <SlidePuzzleTutorial
-          open={true}
-          playStart={playStart}
-          onClose={onClose}
-        />,
-      );
-      pressStart();
+      view = renderTutorial(playingProgress);
     });
 
-    test("手順に無いタイルを押すたびに、スライドさせず鳴らさずに、一言を変えずに印の線を濃くし直すこと", () => {
+    test("手順に無いタイルを押すと、スライドさせず鳴らさずに、一言を変えずに印の線を濃くし直すこと", () => {
       fireEvent.click(getTile(8));
-      const firstRecall = getTile(4).querySelector(recallSelector);
-      fireEvent.click(getTile(1));
 
-      const secondRecall = getTile(4).querySelector(recallSelector);
+      const recalled = getCuedTiles(recallSelector);
       const headline = queryShownText(steps[0]?.message.headline ?? "");
 
       expect(getTilePosition(8)).toBe("3行1列");
-      expect(firstRecall).not.toBeNull();
-      expect(secondRecall).not.toBe(firstRecall);
+      expect(recalled).toEqual(["4"]);
       expect(headline).not.toBeNull();
       expect(playSound).not.toHaveBeenCalled();
     });
@@ -242,188 +272,295 @@ describe("SlidePuzzleTutorial", () => {
       expect(Number(getProgressValue())).toBeGreaterThan(0);
     });
 
-    describe("行・列のルールを示す手順の場合", () => {
+    test("閉じるを押すと、閉じる操作を知らせること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "閉じる" }),
+      );
+
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    describe("手順に無いタイルを一度押した後の場合", () => {
+      let firstRecall: Element | null;
+
       beforeEach(() => {
-        playTiles(operationTiles);
+        fireEvent.click(getTile(8));
+        firstRecall = getTile(4).querySelector(recallSelector);
       });
 
-      test("印のタイルと決め手の2を、盤面の中だけの覆いから抜くこと", () => {
-        const spotlit = getSpotlitTiles();
+      test("もう一度押すと、印の線を濃くし直す合図をやり直すこと", () => {
+        fireEvent.click(getTile(1));
 
-        expect(isBoardSpotlightArea()).toBe(true);
-        expect(spotlit).toEqual(["2"]);
-      });
+        const secondRecall = getTile(4).querySelector(recallSelector);
 
-      test("空白と同じ行・列にない印のタイルを押すと、本番と同じく揺らして鳴らし、わけと直し方を伝え、空白を動かすタイルに印を移すこと", () => {
-        fireEvent.click(getTile(2));
-
-        const headline = queryShownText(
-          "2は空白と同じ行にも\n列にもありません",
-        );
-        const detail = queryShownText("空白を2と同じ行か列へ動かします");
-
-        expect(getPlayedSoundNames().at(-1)).toBe("invalid.flac");
-        expect(getTilePosition(2)).toBe("1行3列");
-        expect(headline).not.toBeNull();
-        expect(detail).not.toBeNull();
-        expect(getCuedTiles()).toEqual(["7"]);
-        expect(getSpotlitTiles()).toEqual(["2", "7"]);
-      });
-
-      test("空白を動かしてから2をタップすると、自分の場所へ入れて、組にして入れる読みの手順へ進むこと", () => {
-        playTiles(lineTiles);
-
-        const headline = queryShownText(steps[2]?.message.headline ?? "");
-        const detail = queryShownText(steps[2]?.message.detail ?? "");
-
-        expect(getTilePosition(2)).toBe("1行2列");
-        expect(headline).not.toBeNull();
-        expect(detail).not.toBeNull();
+        expect(firstRecall).not.toBeNull();
+        expect(secondRecall).not.toBeNull();
+        expect(secondRecall).not.toBe(firstRecall);
       });
     });
 
-    describe("組にして入れる読みの手順の場合", () => {
+    describe("閉じた場合", () => {
       beforeEach(() => {
-        playTiles([...operationTiles, ...lineTiles]);
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "閉じる" }),
+        );
+        view.rerender(
+          <SlidePuzzleTutorial
+            open={false}
+            playStart={playStart}
+            initialProgress={playingProgress}
+            onClose={onClose}
+          />,
+        );
       });
 
-      test("印を付けずに、決め手の2と3と、いまスライドできるタイルを覆いから抜いて、自分で探させること", () => {
-        const spotlit = getSpotlitTiles();
+      test("開き直すと、入口から始めること", () => {
+        view.rerender(
+          <SlidePuzzleTutorial
+            open={true}
+            playStart={playStart}
+            initialProgress={playingProgress}
+            onClose={onClose}
+          />,
+        );
 
-        expect(getCuedTiles(markSelector)).toEqual([]);
-        expect(spotlit).toEqual(["1", "2", "3", "5"]);
+        const caption = queryShownText(intro.goalCaption);
+
+        expect(caption).not.toBeNull();
       });
+    });
+  });
 
-      test("手順を終えた直後に押した手も、次の手順の手として受けること", () => {
-        playTiles(arrangeTiles.slice(0, 3));
+  describe("行・列のルールを示す手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(lineStepProgress);
+    });
+
+    test("印のタイルと決め手の2を、盤面の中だけの覆いから抜くこと", () => {
+      const spotlit = getSpotlitTiles();
+
+      expect(isBoardSpotlightArea()).toBe(true);
+      expect(spotlit).toEqual(["2"]);
+    });
+
+    test("空白と同じ行・列にない印のタイルを押すと、本番と同じく揺らして鳴らし、わけと直し方を伝え、空白を動かすタイルに印を移すこと", () => {
+      fireEvent.click(getTile(2));
+
+      const headline = queryShownText("2は空白と同じ行にも\n列にもありません");
+      const detail = queryShownText("空白を2と同じ行か列へ動かします");
+
+      expect(getPlayedSoundNames().at(-1)).toBe("invalid.flac");
+      expect(getTilePosition(2)).toBe("1行3列");
+      expect(headline).not.toBeNull();
+      expect(detail).not.toBeNull();
+      expect(getCuedTiles()).toEqual(["7"]);
+      expect(getSpotlitTiles()).toEqual(["2", "7"]);
+    });
+  });
+
+  describe("行・列のルールを示す手順で空白を動かした場合", () => {
+    const initialProgress = tapAll(lineStepProgress, lineTiles.slice(0, 1));
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("2をタップすると、自分の場所へ入れて、組にして入れる読みの手順へ進むこと", () => {
+      fireEvent.click(getTile(2));
+      advanceTime(nextCueDelayMs);
+
+      const headline = queryShownText(steps[2]?.message.headline ?? "");
+      const detail = queryShownText(steps[2]?.message.detail ?? "");
+
+      expect(getTilePosition(2)).toBe("1行2列");
+      expect(headline).not.toBeNull();
+      expect(detail).not.toBeNull();
+    });
+  });
+
+  describe("組にして入れる読みの手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(pairStepProgress);
+    });
+
+    test("印を付けずに、決め手の2と3と、いまスライドできるタイルを覆いから抜いて、自分で探させること", () => {
+      const spotlit = getSpotlitTiles();
+
+      expect(getCuedTiles(markSelector)).toEqual([]);
+      expect(spotlit).toEqual(["1", "2", "3", "5"]);
+    });
+
+    test("手が止まると、次に押すタイルを指さすこと", () => {
+      advanceTime(searchIdleCueDelayMs);
+
+      const cued = getCuedTiles();
+
+      expect(cued).toEqual(["2"]);
+    });
+
+    test("手順に無いタイルを押すと、スライドさせずに、次に押すタイルを指さすこと", () => {
+      fireEvent.click(getTile(5));
+
+      const cued = getCuedTiles();
+
+      expect(getTilePosition(5)).toBe("2行3列");
+      expect(cued).toEqual(["2"]);
+    });
+  });
+
+  describe("組にして入れる読みの手順で、3を組に並べる手の前の場合", () => {
+    const initialProgress = tapAll(pairStepProgress, arrangeTiles.slice(0, 3));
+
+    beforeEach(() => {
+      renderTutorial(initialProgress);
+    });
+
+    test("3をタップして2と3を組に並べると、空白を回して続けて入れる一言に替えること", () => {
+      fireEvent.click(getTile(3));
+      advanceTime(nextCueDelayMs);
+
+      const headline = queryShownText(steps[3]?.message.headline ?? "");
+
+      expect(headline).not.toBeNull();
+      expect(getTilePosition(2)).toBe("1行3列");
+      expect(getTilePosition(3)).toBe("2行3列");
+    });
+
+    describe("3をタップして手順を終えた直後の場合", () => {
+      beforeEach(() => {
         fireEvent.click(getTile(3));
+      });
+
+      test("押した手も、収まるのを待たずに次の手順の手として受けること", () => {
         fireEvent.click(getTile(6));
 
         const position = getTilePosition(6);
 
         expect(position).toBe("3行3列");
       });
+    });
+  });
 
-      test("手が止まると、次に押すタイルを指さすこと", () => {
-        advanceTime(searchIdleCueDelayMs);
+  describe("2と3を組に並べた場合", () => {
+    const initialProgress = tapAll(pairStepProgress, arrangeTiles);
 
-        const cued = getCuedTiles();
-
-        expect(cued).toEqual(["2"]);
-      });
-
-      test("手順に無いタイルを押すと、スライドさせずに、次に押すタイルを指さすこと", () => {
-        fireEvent.click(getTile(5));
-
-        const cued = getCuedTiles();
-
-        expect(getTilePosition(5)).toBe("2行3列");
-        expect(cued).toEqual(["2"]);
-      });
-
-      test("組に並べた後は、空白を回すタイルを指さし、離れた7を指して5と7をまとめてスライドさせること", () => {
-        playTiles(arrangeTiles);
-        const first = getCuedTiles();
-        playTiles([6]);
-        const second = getCuedTiles();
-        playTiles([7]);
-
-        const positions = [getTilePosition(5), getTilePosition(7)];
-
-        expect(first).toEqual(["6"]);
-        expect(second).toEqual(["7"]);
-        expect(positions).toEqual(["3行2列", "2行2列"]);
-      });
-
-      test("2と3を組に並べると、空白を回して続けて入れる一言に替えること", () => {
-        playTiles(arrangeTiles);
-
-        const headline = queryShownText(steps[3]?.message.headline ?? "");
-
-        expect(headline).not.toBeNull();
-        expect(getTilePosition(2)).toBe("1行3列");
-        expect(getTilePosition(3)).toBe("2行3列");
-      });
+    beforeEach(() => {
+      renderTutorial(initialProgress);
     });
 
-    describe("手を引く手順をすべて終えた場合", () => {
+    test("収まってから、空白を回すタイルを指さすこと", () => {
+      advanceTime(nextCueDelayMs);
+
+      const cued = getCuedTiles();
+
+      expect(cued).toEqual(["6"]);
+    });
+  });
+
+  describe("手を引く手順をすべて終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(releasedProgress);
+    });
+
+    test("残りを並べる一言を出し、覆わず、手が止まっても手がかりを勝手に出さずに、ヒントを出すこと", () => {
+      advanceTime(longIdleMs);
+
+      const headline = queryShownText(freePlay.headline);
+
+      expect(headline).not.toBeNull();
+      expect(isBoardSpotlightArea()).toBe(false);
+      expect(getCuedTiles()).toEqual([]);
+      expect(queryHintButton()).not.toBeNull();
+    });
+
+    test("ヒントを押すと、次にスライドさせるタイルを指さすこと", () => {
+      fireEvent.click(queryHintButton() as HTMLElement);
+
+      const hinted = getCuedTiles();
+
+      expect(hinted).toEqual(["7"]);
+    });
+
+    test("タイルをスライドさせて収まっても、本番に無い合図は返さないこと", () => {
+      fireEvent.click(getTile(7));
+      advanceTime(nextCueDelayMs);
+
+      const landed = getCuedTiles(landedSelector);
+
+      expect(getPlayedSoundNames()).toEqual(["slid.flac"]);
+      expect(landed).toEqual([]);
+    });
+
+    test("空白と同じ行・列にないタイルを押すと、本番と同じく鳴らし、スライドさせずにわけを伝えること", () => {
+      fireEvent.click(getTile(8));
+
+      const headline = queryShownText("8は空白と同じ行にも\n列にもありません");
+
+      expect(getPlayedSoundNames().at(-1)).toBe("invalid.flac");
+      expect(getTilePosition(8)).toBe("3行1列");
+      expect(headline).not.toBeNull();
+      expect(getCuedTiles()).toEqual([]);
+    });
+
+    describe("ヒントを押した後の場合", () => {
       beforeEach(() => {
-        playGuidedSteps();
-      });
-
-      test("残りを並べる一言を出し、覆わず、手が止まっても手がかりを勝手に出さずに、ヒントを出すこと", () => {
-        advanceTime(longIdleMs);
-
-        const headline = queryShownText(freePlay.headline);
-
-        expect(headline).not.toBeNull();
-        expect(isBoardSpotlightArea()).toBe(false);
-        expect(getCuedTiles()).toEqual([]);
-        expect(queryHintButton()).not.toBeNull();
-      });
-
-      test("ヒントを押すと、次にスライドさせるタイルを指さし、次の手で消すこと", () => {
         fireEvent.click(queryHintButton() as HTMLElement);
-        const hinted = getCuedTiles();
-        playTiles([7]);
-
-        const afterMove = getCuedTiles();
-
-        expect(hinted).toEqual(["7"]);
-        expect(afterMove).toEqual([]);
       });
 
-      test("収まっても、本番に無い合図は返さないこと", () => {
-        playTiles([7, 5, 8, 4, 5, 7, 6, 8, 7, 5, 4]);
+      test("示したタイルをスライドさせると、指さしを消すこと", () => {
+        fireEvent.click(getTile(7));
+        advanceTime(nextCueDelayMs);
 
-        const landed = getCuedTiles(landedSelector);
+        const cued = getCuedTiles();
 
-        expect(landed).toEqual([]);
+        expect(cued).toEqual([]);
       });
+    });
+  });
 
-      test("空白と同じ行・列にないタイルを押すと、本番と同じく鳴らし、スライドさせずにわけを伝えること", () => {
-        fireEvent.click(getTile(8));
+  describe("残りが1手の場合", () => {
+    beforeEach(() => {
+      renderTutorial(beforeSolvedProgress);
+    });
 
-        const headline = queryShownText(
-          "8は空白と同じ行にも\n列にもありません",
-        );
+    test("並べ終えると、本番と同じ完成の音を鳴らし、完成の一言と覚えたことを見せて、進み具合を満たすこと", () => {
+      fireEvent.click(getTile(lastSolvingTile));
+      advanceTime(clearEnoughMs);
 
-        expect(getPlayedSoundNames().at(-1)).toBe("invalid.flac");
-        expect(getTilePosition(8)).toBe("3行1列");
-        expect(headline).not.toBeNull();
-        expect(getCuedTiles()).toEqual([]);
-      });
+      const headline = queryShownText(completion.home.detail ?? "");
+      const recap = rules.map((rule) => queryShownText(rule.label));
+      const progress = getProgressValue();
 
-      test("並べ終えると、本番と同じ完成の音を鳴らし、完成の一言と覚えたことを見せて、そのレベルを始める操作で始めること", () => {
-        playTiles(solvingTiles);
-        advanceTime(longIdleMs);
-        const headline = queryShownText(completion.home.detail ?? "");
-        const recap = rules.map((rule) => queryShownText(rule.label));
-        const progress = getProgressValue();
-        fireEvent.click(
-          within(getScreen()).getByRole("button", { name: "レベル 2を遊ぶ" }),
-        );
+      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(headline).not.toBeNull();
+      expect(recap.every((item) => item !== null)).toBe(true);
+      expect(progress).toBe("100");
+    });
+  });
 
-        expect(playLayeredSound).toHaveBeenCalledOnce();
-        expect(headline).not.toBeNull();
-        expect(recap.every((item) => item !== null)).toBe(true);
-        expect(progress).toBe("100");
-        expect(playStart.onStart).toHaveBeenCalledOnce();
-      });
+  describe("ゲームのホームから開いて並べ終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(completedProgress);
+    });
 
-      test("並べ終えた後のもう一度で、入口を通さずに始めの盤面の最初の手順から始めること", () => {
-        playTiles(solvingTiles);
-        advanceTime(longIdleMs);
-        fireEvent.click(
-          within(getScreen()).getByRole("button", { name: "もう一度" }),
-        );
+    test("そのレベルを遊ぶ操作で、そのレベルのプレイを始めること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "レベル 2を遊ぶ" }),
+      );
 
-        const headline = queryShownText(steps[0]?.message.headline ?? "");
+      expect(playStart.onStart).toHaveBeenCalledOnce();
+    });
 
-        expect(headline).not.toBeNull();
-        expect(getTilePosition(4)).toBe("2行2列");
-        expect(getCuedTiles()).toEqual(["4"]);
-      });
+    test("もう一度を押すと、入口を通さずに始めの盤面の最初の手順から始めること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "もう一度" }),
+      );
+
+      const headline = queryShownText(steps[0]?.message.headline ?? "");
+
+      expect(headline).not.toBeNull();
+      expect(getTilePosition(4)).toBe("2行2列");
+      expect(getCuedTiles()).toEqual(["4"]);
     });
   });
 
@@ -431,30 +568,54 @@ describe("SlidePuzzleTutorial", () => {
     beforeEach(() => {
       stubReducedMotion();
       render(<SlidePuzzleTutorial open={true} onClose={onClose} />);
-      pressStart();
     });
 
-    test("はじめるを押すと、すぐ最初の手順の一言と印を出し、印の無いタイルを押すと印の線を濃くし直すこと", () => {
-      fireEvent.click(getTile(8));
+    test("はじめるを押すと、すぐ最初の手順の一言と印を出すこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "はじめる" }),
+      );
 
       const headline = queryShownText(steps[0]?.message.headline ?? "");
-      const recalled = getCuedTiles(recallSelector);
+      const cued = getCuedTiles();
 
       expect(headline).not.toBeNull();
+      expect(cued).toEqual(["4"]);
+    });
+  });
+
+  describe("動きを減らす設定で操作を教える手順の場合", () => {
+    beforeEach(() => {
+      stubReducedMotion();
+      render(
+        <SlidePuzzleTutorial
+          open={true}
+          initialProgress={playingProgress}
+          onClose={onClose}
+        />,
+      );
+    });
+
+    test("印の無いタイルを押すと、印の線を濃くし直すこと", () => {
+      fireEvent.click(getTile(8));
+
+      const recalled = getCuedTiles(recallSelector);
+
       expect(recalled).toEqual(["4"]);
     });
   });
 
-  describe("プレイ中に開いた場合", () => {
+  describe("プレイ中に開いて並べ終えた場合", () => {
     beforeEach(() => {
-      render(<SlidePuzzleTutorial open={true} onClose={onClose} />);
-      pressStart();
-      playGuidedSteps();
-      playTiles(solvingTiles);
-      advanceTime(longIdleMs);
+      render(
+        <SlidePuzzleTutorial
+          open={true}
+          initialProgress={completedProgress}
+          onClose={onClose}
+        />,
+      );
     });
 
-    test("並べ終えると、プレイに戻ることを伝え、プレイに戻る操作で閉じること", () => {
+    test("プレイに戻ることを伝え、プレイに戻る操作で閉じること", () => {
       const detail = queryShownText(completion.play.detail ?? "");
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "プレイに戻る" }),

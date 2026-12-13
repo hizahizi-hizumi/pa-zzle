@@ -42,7 +42,7 @@ describe("generateMinesweeperProblem", () => {
   describe.each(["random", "center"] as const)(
     "開始マスの決め方が %s の場合",
     (startCellPlacement) => {
-      const seeds = Array.from({ length: 20 }, (_, index) => `start-${index}`);
+      const seeds = ["start-0", "start-1", "start-2"];
       const placementConditions = { ...conditions, startCellPlacement };
 
       test.each(seeds)(

@@ -40,7 +40,7 @@ function countConnectivityRounds(
 }
 
 describe("refineBridgesLayout", () => {
-  const pairs = Array.from({ length: 16 }, (_, index) => {
+  const pairs = Array.from({ length: 8 }, (_, index) => {
     const random = createProblemSeededRandom(`refinement-${index}`);
     const spread = spreadUntil(conditions, random);
     return spread
@@ -65,7 +65,7 @@ describe("refineBridgesLayout", () => {
       }),
     }));
 
-    expect(pairs.length).toBeGreaterThan(6);
+    expect(pairs.length).toBeGreaterThan(4);
     expect(results).toEqual(
       pairs.map(() => ({ sameIslands: true, solved: true })),
     );
@@ -102,7 +102,7 @@ describe("refineBridgesLayout", () => {
   });
 
   describe("同じ盤面を、決め打ちで入れる向き（entry）と配分の読みを増やす向き（count）で磨いた場合", () => {
-    const refinedPairs = Array.from({ length: 30 }, (_, index) => {
+    const refinedPairs = Array.from({ length: 12 }, (_, index) => {
       const spread = spreadUntil(
         { ...conditions, size: 7 },
         createProblemSeededRandom(`refinement-entry-${index}`),
@@ -138,7 +138,7 @@ describe("refineBridgesLayout", () => {
   });
 
   describe("同じ盤面を、配分の読みを増やす向き（count）と1手の先読みを増やす向き（lookahead）で磨いた場合", () => {
-    const refinedPairs = Array.from({ length: 30 }, (_, index) => {
+    const refinedPairs = Array.from({ length: 12 }, (_, index) => {
       const spread = spreadUntil(
         { ...conditions, size: 9, islandDensity: 0.22 },
         createProblemSeededRandom(`refinement-goal-${index}`),

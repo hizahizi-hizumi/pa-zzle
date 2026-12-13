@@ -160,14 +160,6 @@ export function usePlayableGame<
           location.pathname + location.search,
         );
       },
-      onOpenTutorial() {
-        openGameGuide(
-          navigate,
-          game.id,
-          "tutorial",
-          location.pathname + location.search,
-        );
-      },
       onOpenDiagnostics: diagnostics.open,
       renderSettingsDialog({ open, onClose }) {
         return (

@@ -1,4 +1,3 @@
-import { listHitofudePuzzleCells } from "@/games/hitofude-puzzle/puzzle/board";
 import type {
   HitofudePuzzleExtensionRejection,
   HitofudePuzzleTraceStep,
@@ -12,7 +11,9 @@ import {
 } from "@/games/hitofude-puzzle/session/session";
 import {
   createHitofudePuzzleExampleBoard,
+  findHitofudePuzzleExampleBlockedMarkCell,
   findHitofudePuzzleExampleHintCell,
+  followHitofudePuzzleExampleBlockedMove,
   getHitofudePuzzleExamplePath,
   type HitofudePuzzleExampleBoard,
   isHitofudePuzzleExampleChanged,
@@ -40,7 +41,6 @@ import {
  * 6 7 8
  */
 const [allCellsAllowed, allCellsDisallowed] = allCellsRuleExamples;
-/** どの例も、本番の指の操作とまったく同じに動く。 */
 const allExamples = [
   ["onceRuleExample", onceRuleExample],
   ["holeRuleExample", holeRuleExample],
@@ -182,15 +182,24 @@ describe("createHitofudePuzzleExampleBoard", () => {
 });
 
 describe("pressHitofudePuzzleExampleCell", () => {
-  describe.each(allExamples)("%s", (_, definition) => {
-    const initial = createHitofudePuzzleExampleBoard(definition);
-    const cases = listHitofudePuzzleCells(definition.board.size).map(
-      (cell) => [cell, playOnSession(definition, [press(cell)])] as const,
+  describe("holeRuleExample（道 0→1→2→5→8→7、4 が穴）の場合", () => {
+    const initial = createHitofudePuzzleExampleBoard(holeRuleExample);
+    const cells = [
+      ["先端", 7],
+      ["先端に隣り合う未通過マス", 6],
+      ["道の途中のマス", 5],
+      ["始点", 0],
+      ["先端の隣の穴", 4],
+      ["先端から離れたマス", 3],
+    ] as const;
+    const cases = cells.map(
+      ([name, cell]) =>
+        [name, cell, playOnSession(holeRuleExample, [press(cell)])] as const,
     );
 
     test.each(cases)(
-      "マス %i を押すと、本番の session でなぞり始めたときと同じ道と、延ばせなかった理由になること",
-      (cell, expected) => {
+      "%s（マス %i）を押すと、本番の session でなぞり始めたときと同じ道と、延ばせなかった理由になること",
+      (_, cell, expected) => {
         const pressed = playOnExample(initial, [press(cell)]);
 
         expect(pressed).toEqual(expected);
@@ -231,25 +240,37 @@ describe("pressHitofudePuzzleExampleCell", () => {
 });
 
 describe("traceHitofudePuzzleExample", () => {
-  describe.each(allExamples)("%s", (_, definition) => {
-    const initial = createHitofudePuzzleExampleBoard(definition);
+  const destinations = [
+    ["来た道を戻るマス", holeRuleExample, 8],
+    ["先端に隣り合う未通過マス", holeRuleExample, 6],
+    ["先端の隣の穴", holeRuleExample, 4],
+    ["直前より前の通過済みのマス", onceRuleExample, 7],
+    ["斜めの未通過マス", onceRuleExample, 0],
+  ] as const satisfies readonly (readonly [
+    string,
+    HitofudePuzzleHowToPlayExample,
+    number,
+  ])[];
+  const cases = destinations.map(([name, definition, to]) => {
     const head = definition.path.at(-1)!;
-    const cases = listHitofudePuzzleCells(definition.board.size)
-      .filter((cell) => cell !== head)
-      .map((to) => {
-        const operations = [press(head), trace(head, to)];
-        return [to, operations, playOnSession(definition, operations)] as const;
-      });
-
-    test.each(cases)(
-      "先端を押してマス %i へなぞると、本番の session のなぞりと同じ道と、延ばせなかった理由になること",
-      (_to, operations, expected) => {
-        const traced = playOnExample(initial, operations);
-
-        expect(traced).toEqual(expected);
-      },
-    );
+    const operations = [press(head), trace(head, to)];
+    return [
+      name,
+      to,
+      createHitofudePuzzleExampleBoard(definition),
+      operations,
+      playOnSession(definition, operations),
+    ] as const;
   });
+
+  test.each(cases)(
+    "先端を押して%s（マス %i）へなぞると、本番の session のなぞりと同じ道と、延ばせなかった理由になること",
+    (_name, _to, initial, operations, expected) => {
+      const traced = playOnExample(initial, operations);
+
+      expect(traced).toEqual(expected);
+    },
+  );
 });
 
 describe("触る前の姿から続けて操作した場合", () => {
@@ -414,6 +435,100 @@ describe("findHitofudePuzzleExampleHintCell", () => {
   });
 });
 
+describe("followHitofudePuzzleExampleBlockedMove", () => {
+  const hole = createHitofudePuzzleExampleBoard(holeRuleExample);
+  const blocked = pressAll(hole, [4]);
+  const extended = pressAll(hole, [6]);
+  const shown = { id: 1, direction: "left", cell: 3 } as const;
+
+  test("阻まれた手は、その手の番号で、進もうとしたマスと向きを渡すこと", () => {
+    const blockedMove = followHitofudePuzzleExampleBlockedMove(
+      shown,
+      blocked.lastMove,
+      2,
+    );
+
+    expect(blockedMove).toEqual({ id: 2, direction: "up", cell: 4 });
+  });
+
+  test("道を変えた手では、前に阻まれた手を同じまま渡し続け、×と揺れを消さず動き直させないこと", () => {
+    const blockedMove = followHitofudePuzzleExampleBlockedMove(
+      shown,
+      extended.lastMove,
+      2,
+    );
+
+    expect(blockedMove).toBe(shown);
+  });
+
+  test("まだ阻まれていなければ、道を変えた手でも渡さないこと", () => {
+    const blockedMove = followHitofudePuzzleExampleBlockedMove(
+      null,
+      extended.lastMove,
+      1,
+    );
+
+    expect(blockedMove).toBeNull();
+  });
+});
+
+describe("findHitofudePuzzleExampleBlockedMarkCell", () => {
+  const hole = createHitofudePuzzleExampleBoard(holeRuleExample);
+  const blockedAtFarCell = pressAll(hole, [3]);
+  const blockedMove = followHitofudePuzzleExampleBlockedMove(
+    null,
+    blockedAtFarCell.lastMove,
+    1,
+  );
+  const cases = [
+    ["弾かれて×が点いている間は、×のマス", blockedAtFarCell, null, 3],
+    ["×が消えた後は、null", blockedAtFarCell, 1, null],
+    [
+      "弾かれた後に道を変えたら、×が消える前でも null",
+      pressAll(blockedAtFarCell, [6]),
+      null,
+      null,
+    ],
+  ] as const;
+
+  test.each(cases)(
+    "%sを返すこと",
+    (_, example, expiredBlockedMoveId, expected) => {
+      const cell = findHitofudePuzzleExampleBlockedMarkCell(
+        example,
+        blockedMove,
+        expiredBlockedMoveId,
+      );
+
+      expect(cell).toBe(expected);
+    },
+  );
+
+  describe("弾かれて×が点いている間に、×のマスの隣へ延ばした場合", () => {
+    const extended = pressAll(blockedAtFarCell, [6]);
+
+    test("×が消える前でも×のマスを印を消すマスとせず、そのマスに通れる印を付け直すこと", () => {
+      const shown = {
+        blockedMarkCell: findHitofudePuzzleExampleBlockedMarkCell(
+          extended,
+          followHitofudePuzzleExampleBlockedMove(
+            blockedMove,
+            extended.lastMove,
+            2,
+          ),
+          null,
+        ),
+        candidates: listHitofudePuzzleExampleCandidates(extended, "hole"),
+      };
+
+      expect(shown).toEqual({
+        blockedMarkCell: null,
+        candidates: [{ cell: 3, rejection: null }],
+      });
+    });
+  });
+});
+
 describe("isHitofudePuzzleExampleChanged", () => {
   const rewind = createHitofudePuzzleExampleBoard(rewindOperationExample);
   const hole = createHitofudePuzzleExampleBoard(holeRuleExample);
@@ -486,6 +601,16 @@ describe("listHitofudePuzzleExampleCandidates", () => {
         { cell: 8, rejection: null },
       ],
     ],
+    [
+      "延ばしてから来た道のマスを押して触る前の道に戻した後は、触る前と同じ印にする",
+      pressAll(once, [3, 4]),
+      "visited",
+      [
+        { cell: 1, rejection: null },
+        { cell: 7, rejection: "visited" },
+        { cell: 3, rejection: null },
+      ],
+    ],
     ["完成した盤面には付けない", pressAll(hole, [6, 3]), "hole", []],
     ["行き止まりの盤面には付けない", pressAll(once, [1, 0, 3]), "visited", []],
   ] as const;
@@ -554,6 +679,11 @@ describe("judgeHitofudePuzzleExampleMove", () => {
       [
         "別の理由で弾かれたら、その理由",
         pressAll(hole, [3]),
+        { kind: "rejected", reason: "not-adjacent" },
+      ],
+      [
+        "道を戻した後に別の理由で弾かれても、その理由",
+        pressAll(hole, [5, 6]),
         { kind: "rejected", reason: "not-adjacent" },
       ],
       [

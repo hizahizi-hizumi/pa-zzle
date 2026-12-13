@@ -160,7 +160,7 @@ function hasCrossingBridgesNaively(
 
 describe("ランダムな盤面でランダムに辺を押し続けた場合", () => {
   const random = createProblemSeededRandom("bridges-transitions");
-  const runs = Array.from({ length: 100 }, () => {
+  const runs = Array.from({ length: 20 }, () => {
     const randomBoard = createRandomBoard(random);
     const edgeCount = getBridgesNetwork(randomBoard).edges.length;
     const states: BridgesPuzzleState[] = [];

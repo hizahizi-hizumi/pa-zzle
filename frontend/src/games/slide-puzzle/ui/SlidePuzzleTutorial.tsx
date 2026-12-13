@@ -49,16 +49,18 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type SlidePuzzleTutorialProps = {
-  open: boolean;
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type SlidePuzzleTutorialProgress = TutorialProgress<
   SlidePuzzleTutorialRuleId,
   SlidePuzzleTutorialBoardState
 >;
+
+type SlidePuzzleTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
+  initialProgress?: SlidePuzzleTutorialProgress;
+  onClose: () => void;
+};
 
 /** スライドしたタイルが収まるのを見届けてから、次の印を付けるまでの間。手順を終えた手では、この間は終えた手順の一言を残す。 */
 const NEXT_CUE_DELAY_MS = 450;
@@ -144,10 +146,11 @@ function getTileCues(
 export function SlidePuzzleTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: SlidePuzzleTutorialProps) {
-  const [progress, setProgress] = useState<SlidePuzzleTutorialProgress>(() =>
-    startTutorial(slidePuzzleTutorial),
+  const [progress, setProgress] = useState<SlidePuzzleTutorialProgress>(
+    () => initialProgress ?? startTutorial(slidePuzzleTutorial),
   );
   const [operation, setOperation] = useState<SlidePuzzleOperation | null>(null);
   // 効果音は同じ `id` の動きで一度しか鳴らないので、最初からやり直しても前の回と重ならない `id` を振る。

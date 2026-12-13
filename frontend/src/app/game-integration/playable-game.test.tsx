@@ -1,0 +1,249 @@
+import {
+  act,
+  cleanup,
+  type RenderHookResult,
+  renderHook,
+} from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter, useLocation, useNavigationType } from "react-router";
+
+import {
+  type CompletedGamePlay,
+  usePlayableGame,
+} from "@/app/game-integration/playable-game";
+import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
+import { readPlayAttempts } from "@/features/records/play-attempt-storage";
+import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import { readPlayRecords } from "@/features/records/storage";
+import type { GamePlay } from "@/games/play";
+import { createProblemId } from "@/games/problem-id";
+import { selectTakuzuProblemForDifficulty } from "@/games/takuzu/problem-selection";
+
+vi.mock("@/lib/internal-diagnostics", () => ({
+  internalDiagnosticsAvailable: false,
+  buildRevision: null,
+}));
+
+type TestSession = { placedCount: number };
+type TestResult = { score: { total: number } };
+type TestPlay = GamePlay<"1", Record<string, unknown>, TestSession, TestResult>;
+
+const { identity: problemIdentity } = selectTakuzuProblemForDifficulty(
+  "1",
+  "playable-game",
+);
+const problemId = createProblemId(problemIdentity);
+const playPath = `/puzzles/takuzu/play/${problemId}`;
+const result: TestResult = { score: { total: 80 } };
+
+const playRecordDefinition: PlayRecordDefinition = {
+  gameId: "takuzu",
+  isRecord: () => true,
+  getComparisonKey: () => null,
+  personalBestMetrics: [],
+  getClearPerformance: () => null,
+};
+
+function createPlayRecord(
+  completed: CompletedGamePlay<"1", Record<string, unknown>, TestResult>,
+): PlayRecord {
+  return {
+    id: `record-${completed.startedAt}`,
+    gameId: "takuzu",
+    startedAt: completed.startedAt,
+    completedAt: completed.completedAt,
+    payloadVersion: 1,
+    payload: {
+      difficulty: completed.difficulty,
+      problemIdentity: completed.problemIdentity,
+      score: completed.result.score.total,
+    },
+  };
+}
+
+function createPlayAttemptProgress(session: TestSession) {
+  return { placedCount: session.placedCount };
+}
+
+function createDiagnosticSnapshot() {
+  return null;
+}
+
+const startedAt = 1_000;
+
+function createPlayingPlay(): TestPlay {
+  return {
+    difficulty: "1",
+    problemIdentity,
+    session: { placedCount: 3 },
+    status: "playing",
+    progress: "playing",
+    startedAt,
+    completedAt: null,
+    elapsedMs: 5_000,
+    result: null,
+    replay: vi.fn(),
+    startNewProblem: vi.fn(),
+    completeClearAnimation: vi.fn(),
+  };
+}
+
+function createCompletedPlay(): TestPlay {
+  return {
+    ...createPlayingPlay(),
+    status: "cleared",
+    progress: "result",
+    completedAt: 61_000,
+    result,
+  };
+}
+
+type RouterWrapperProps = { children: ReactNode };
+
+function RouterWrapper({ children }: RouterWrapperProps) {
+  return <MemoryRouter initialEntries={[playPath]}>{children}</MemoryRouter>;
+}
+
+function usePlayableGameWithLocation(play: TestPlay) {
+  return {
+    playable: usePlayableGame({
+      game: takuzuCatalogEntry,
+      play,
+      playRecordDefinition,
+      createPlayRecord,
+      createPlayAttemptProgress,
+      createDiagnosticSnapshot,
+    }),
+    location: useLocation(),
+    navigationType: useNavigationType(),
+  };
+}
+
+type RenderedPlayableGame = RenderHookResult<
+  ReturnType<typeof usePlayableGameWithLocation>,
+  TestPlay
+>;
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
+
+describe("usePlayableGame", () => {
+  describe("プレイ中の場合", () => {
+    let playingPlay: TestPlay;
+    let rendered: RenderedPlayableGame;
+
+    beforeEach(() => {
+      playingPlay = createPlayingPlay();
+      rendered = renderHook(usePlayableGameWithLocation, {
+        initialProps: playingPlay,
+        wrapper: RouterWrapper,
+      });
+    });
+
+    test("記録を保存しないこと", () => {
+      const records = readPlayRecords();
+
+      expect(records).toEqual([]);
+    });
+
+    test("ゲームのホームを開くと、遊んでいる問題のIDを付けたゲームのホームへ履歴を置き換えて移ること", () => {
+      act(() => rendered.result.current.playable.screenProps.onOpenGameHome());
+
+      const { location, navigationType } = rendered.result.current;
+
+      expect(location.pathname).toBe("/puzzles/takuzu");
+      expect(location.search).toBe(`?problem=${problemId}`);
+      expect(navigationType).toBe("REPLACE");
+    });
+
+    test("別の問題を始めると、遊んでいる問題を避けた同じレベルのプレイ画面へ履歴を置き換えて移ること", () => {
+      act(() =>
+        rendered.result.current.playable.screenProps.onStartNewProblem(),
+      );
+
+      const { location, navigationType } = rendered.result.current;
+      const nextProblemId = location.pathname.split("/").at(-1);
+
+      expect(takuzuCatalogEntry.listPoolProblemIds("1")).toContain(
+        nextProblemId,
+      );
+      expect(nextProblemId).not.toBe(problemId);
+      expect(navigationType).toBe("REPLACE");
+    });
+
+    test("遊び方を開くと、遊んでいる画面を戻り先にして、履歴を積んでゲームの遊び方へ移ること", () => {
+      act(() =>
+        rendered.result.current.playable.screenProps.onOpenHowToPlay?.(),
+      );
+
+      const { location, navigationType } = rendered.result.current;
+
+      expect(location.pathname).toBe("/puzzles/takuzu/how-to");
+      expect(location.state).toMatchObject({ returnTo: playPath });
+      expect(navigationType).toBe("PUSH");
+    });
+
+    test("リセットすると、画面を移らずに同じ問題のプレイをやり直すこと", () => {
+      act(() => rendered.result.current.playable.screenProps.onReplay());
+
+      const { location } = rendered.result.current;
+
+      expect(playingPlay.replay).toHaveBeenCalledOnce();
+      expect(location.pathname).toBe(playPath);
+    });
+
+    test("画面を離れると、ゲームが求めた進み具合で離脱を記録すること", async () => {
+      rendered.unmount();
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      const [attempt] = readPlayAttempts();
+
+      expect(attempt).toMatchObject({
+        gameId: "takuzu",
+        startedAt,
+        start: { difficulty: "1", problemIdentity },
+        abandonment: { progress: { placedCount: 3 } },
+      });
+    });
+  });
+
+  describe("結果に着いた場合", () => {
+    let rendered: RenderedPlayableGame;
+
+    beforeEach(() => {
+      rendered = renderHook(usePlayableGameWithLocation, {
+        initialProps: createCompletedPlay(),
+        wrapper: RouterWrapper,
+      });
+    });
+
+    test("完了したプレイの事実からゲームが作った記録を保存すること", () => {
+      const records = readPlayRecords();
+
+      expect(records).toEqual([
+        createPlayRecord({
+          difficulty: "1",
+          problemIdentity,
+          startedAt,
+          completedAt: 61_000,
+          result,
+        }),
+      ]);
+    });
+
+    test("保存した記録の結果画面へ履歴を置き換えて移り、プレイ画面に結果を渡さないこと", () => {
+      const { location, navigationType, playable } = rendered.result.current;
+
+      expect(location.pathname).toBe(
+        `/puzzles/takuzu/result/record-${startedAt}`,
+      );
+      expect(navigationType).toBe("REPLACE");
+      expect(playable.screenProps.result).toBeNull();
+    });
+  });
+});

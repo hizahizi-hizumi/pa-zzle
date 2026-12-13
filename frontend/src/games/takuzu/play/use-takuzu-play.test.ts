@@ -1,10 +1,21 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import { savePlayState } from "@/games/play-state-persistence";
+import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
-import { useTakuzuPlay } from "@/games/takuzu/play/use-takuzu-play";
-import type { TakuzuProblem } from "@/games/takuzu/problem/problem";
+import {
+  _private,
+  type TakuzuOperation,
+  useTakuzuPlay,
+} from "@/games/takuzu/play/use-takuzu-play";
+import type { TakuzuPooledProblem } from "@/games/takuzu/problem/problem-pool";
 import { selectTakuzuProblemForDifficulty } from "@/games/takuzu/problem-selection";
-import { calculateTakuzuSpeedScoreRule } from "@/games/takuzu/score";
+import {
+  createTakuzuSession,
+  cycleTakuzuSessionCell,
+  placeTakuzuSessionCell,
+  type TakuzuSession,
+} from "@/games/takuzu/session/session";
 
 vi.mock("@/games/problem-seed", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/games/problem-seed")>()),
@@ -12,6 +23,8 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 }));
 
 type HookResult = { current: ReturnType<typeof useTakuzuPlay> };
+
+const { createPlayState } = _private;
 
 const difficulty = "3";
 const initialSeed = "use-takuzu-play-a";
@@ -22,30 +35,40 @@ const firstEmptyCellIndex = initial.problem.givens.cells.indexOf(null);
 const givenCellIndex = initial.problem.givens.cells.findIndex(
   (cell) => cell !== null,
 );
-const secondEmptyCellIndex = initial.problem.givens.cells.indexOf(
-  null,
-  firstEmptyCellIndex + 1,
-);
+const startedAt = 1_000;
 
-function listSolvingPresses({ givens, solution }: TakuzuProblem): number[] {
-  return givens.cells.flatMap((cell, cellIndex) => {
-    if (cell !== null) {
-      return [];
-    }
-    return solution.cells[cellIndex] === "a"
-      ? [cellIndex]
-      : [cellIndex, cellIndex];
-  });
-}
-
-function pressAll(result: HookResult, cellIndices: readonly number[]): void {
-  for (const cellIndex of cellIndices) {
-    act(() => result.current.cycleCell(cellIndex, "forward"));
-  }
-}
+/** 解のうち `firstEmptyCellIndex` のマスだけを空けた盤面を問題にする。 */
+const lastCellProblem: TakuzuPooledProblem = {
+  ...initial,
+  problem: {
+    ...initial.problem,
+    givens: {
+      ...initial.problem.solution,
+      cells: initial.problem.solution.cells.map((cell, cellIndex) =>
+        cellIndex === firstEmptyCellIndex ? null : cell,
+      ),
+    },
+  },
+};
+const lastCellTile = initial.problem.solution.cells[firstEmptyCellIndex] ?? "a";
 
 function listCells(result: HookResult) {
   return result.current.cells.map(({ cell }) => cell);
+}
+function renderRestoredPlay(
+  pooled: TakuzuPooledProblem,
+  session: TakuzuSession,
+  operation: TakuzuOperation | null = null,
+): HookResult {
+  const problemId = createProblemId(pooled.identity);
+  savePlayState("takuzu", problemId, {
+    ...createPlayState(pooled, session.startedAt),
+    session,
+    operation,
+  } satisfies ReturnType<typeof createPlayState>);
+  return renderHook(() =>
+    useTakuzuPlay(difficulty, pooled, undefined, problemId),
+  ).result;
 }
 
 afterEach(() => {
@@ -63,27 +86,51 @@ describe("useTakuzuPlay", () => {
     });
 
     test("seed で問題集から選んだ問題の 8×8 盤面でプレイを始めること", () => {
-      const { size, cells, progress, problemIdentity } = result.current;
+      const {
+        difficulty: currentDifficulty,
+        size,
+        cells,
+        progress,
+        problemIdentity,
+      } = result.current;
 
       expect(size).toBe(8);
       expect(cells.map(({ cell }) => cell)).toEqual(
         initial.problem.givens.cells,
       );
       expect(progress).toBe("playing");
-      expect(result.current.difficulty).toBe(difficulty);
+      expect(currentDifficulty).toBe(difficulty);
       expect(problemIdentity).toEqual(initial.identity);
     });
 
-    test("空きマスを押すとタイルを置くこと", () => {
+    test("空きマスを押すと数字を入れること", () => {
       act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
+      const { cells } = result.current;
 
-      expect(result.current.cells[firstEmptyCellIndex]?.cell).toBe("a");
+      expect(cells[firstEmptyCellIndex]?.cell).toBe("a");
     });
 
-    test("空きマスへタイルを直接置けること", () => {
+    test("空きマスへ数字を直接入れられること", () => {
       act(() => result.current.placeCell(firstEmptyCellIndex, "b"));
+      const { cells } = result.current;
 
-      expect(result.current.cells[firstEmptyCellIndex]?.cell).toBe("b");
+      expect(cells[firstEmptyCellIndex]?.cell).toBe("b");
+    });
+
+    describe("空きマスを押した場合", () => {
+      let firstId: number | undefined;
+
+      beforeEach(() => {
+        act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
+        firstId = result.current.operation?.id;
+      });
+
+      test("同じマスをもう一度押すと、前の知らせと別の id で知らせること", () => {
+        act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
+        const { operation } = result.current;
+
+        expect(operation?.id).not.toBe(firstId);
+      });
     });
 
     test("操作する前は操作を知らせないこと", () => {
@@ -98,11 +145,12 @@ describe("useTakuzuPlay", () => {
     ] as const;
 
     test.each(placedTileCases)(
-      "空きマスを %s に巡回すると置いたタイル %s を知らせること",
+      "空きマスを %s に巡回すると入れた数字 %s を知らせること",
       (direction, expectedTile) => {
         act(() => result.current.cycleCell(firstEmptyCellIndex, direction));
+        const { operation } = result.current;
 
-        expect(result.current.operation).toMatchObject({
+        expect(operation).toMatchObject({
           type: "placed",
           tile: expectedTile,
         });
@@ -111,150 +159,48 @@ describe("useTakuzuPlay", () => {
 
     test("固定マスへの巡回を、盤面を変えずに通らない操作として知らせること", () => {
       act(() => result.current.cycleCell(givenCellIndex, "forward"));
+      const { operation } = result.current;
+      const cells = listCells(result);
 
-      expect(result.current.operation).toMatchObject({
+      expect(operation).toMatchObject({
         type: "invalid",
         cellIndex: givenCellIndex,
       });
-      expect(listCells(result)).toEqual(initial.problem.givens.cells);
+      expect(cells).toEqual(initial.problem.givens.cells);
     });
 
     test("固定マスへ直接置く操作を通らない操作として知らせること", () => {
       act(() => result.current.placeCell(givenCellIndex, null));
+      const { operation } = result.current;
 
-      expect(result.current.operation?.type).toBe("invalid");
+      expect(operation?.type).toBe("invalid");
     });
 
     test("空きマスを空きにする操作を知らせないこと", () => {
       act(() => result.current.placeCell(firstEmptyCellIndex, null));
+      const { operation } = result.current;
 
-      expect(result.current.operation).toBeNull();
+      expect(operation).toBeNull();
     });
 
-    describe("空きマスへタイルを置いた場合", () => {
+    describe("新しい seed が別の問題を指す場合", () => {
       beforeEach(() => {
-        act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
+        vi.mocked(createProblemSeed).mockReturnValueOnce(otherSeed);
       });
 
-      test("マスを空きに戻すと空きに戻したことを知らせること", () => {
-        act(() => result.current.placeCell(firstEmptyCellIndex, null));
+      test("別の問題でその問題をプレイ中から始めること", () => {
+        act(() => result.current.startNewProblem());
+        const {
+          progress: currentProgress,
+          result: playResult,
+          problemIdentity,
+        } = result.current;
+        const cells = listCells(result);
 
-        expect(result.current.operation?.type).toBe("emptied");
-      });
-
-      test("同じマスをもう一度押すと別の id で知らせること", () => {
-        const firstId = result.current.operation?.id;
-
-        act(() => result.current.cycleCell(firstEmptyCellIndex, "forward"));
-
-        expect(result.current.operation?.id).not.toBe(firstId);
-      });
-
-      test("待ったで操作の知らせを消すこと", () => {
-        act(() => result.current.undo());
-
-        expect(result.current.operation).toBeNull();
-      });
-
-      test("待ったで置いたタイルを取り消して待った回数を数えること", () => {
-        act(() => result.current.undo());
-
-        expect(result.current.cells[firstEmptyCellIndex]?.cell).toBeNull();
-        expect(result.current.undoCount).toBe(1);
-        expect(result.current.canUndo).toBe(false);
-      });
-
-      test("盤面を戻すと初期配置へ戻すこと", () => {
-        act(() => result.current.restart());
-
-        expect(result.current.cells[firstEmptyCellIndex]?.cell).toBeNull();
-      });
-
-      test("別のマスへ移ってから戻って変えると置き直しを数えること", () => {
-        pressAll(result, [secondEmptyCellIndex, firstEmptyCellIndex]);
-
-        expect(result.current.correctionCount).toBe(1);
-      });
-
-      test("リセットで同じ問題を初期配置から始めること", () => {
-        act(() => result.current.replay());
-
-        expect(listCells(result)).toEqual(initial.problem.givens.cells);
-        expect(result.current.problemIdentity).toEqual(initial.identity);
-      });
-    });
-
-    describe("全マスを解のとおりに置いた場合", () => {
-      const solvingPresses = listSolvingPresses(initial.problem);
-
-      beforeEach(() => {
-        pressAll(result, solvingPresses);
-      });
-
-      test("完成演出へ進みプレイ事実を返すこと", () => {
-        const { progress, result: playResult } = result.current;
-
-        expect(progress).toBe("clearing");
-        expect(playResult).toMatchObject({
-          correctionCount: 0,
-          restartCount: 0,
-          undoCount: 0,
-          inputCount: solvingPresses.length,
-        });
-      });
-
-      test("遊んだ問題の作業の量から基準時間と評価を求めること", () => {
-        const playResult = result.current.result;
-
-        expect(playResult?.workload).toEqual(initial.workload);
-        expect(playResult?.speedRule).toEqual(
-          calculateTakuzuSpeedScoreRule(initial.workload),
-        );
-        expect(playResult?.timeDeltaMs).toBe(
-          (playResult?.elapsedMs ?? 0) -
-            (playResult?.speedRule.fullScoreMs ?? 0),
-        );
-        expect(playResult?.score).toEqual({
-          total: 100,
-          breakdown: { accuracy: 60, speed: 40 },
-        });
-      });
-
-      test("記録に使う開始と完成の時刻を返すこと", () => {
-        const { startedAt, completedAt } = result.current;
-
-        expect(completedAt).not.toBeNull();
-        expect(completedAt ?? 0).toBeGreaterThanOrEqual(startedAt);
-      });
-
-      test("完成演出を終えると完成の表示へ進むこと", () => {
-        act(() => result.current.completeClearAnimation());
-
-        expect(result.current.progress).toBe("result");
-      });
-
-      test("同じ問題をもう一度始めると初期配置のプレイ中へ戻ること", () => {
-        act(() => result.current.replay());
-
-        expect(result.current.progress).toBe("playing");
-        expect(result.current.cells[firstEmptyCellIndex]?.cell).toBeNull();
-        expect(result.current.result).toBeNull();
-        expect(result.current.problemIdentity).toEqual(initial.identity);
-      });
-
-      describe("新しい seed が別の問題を指す場合", () => {
-        beforeEach(() => {
-          vi.mocked(createProblemSeed).mockReturnValueOnce(otherSeed);
-        });
-
-        test("別の問題でその問題をプレイ中から始めること", () => {
-          act(() => result.current.startNewProblem());
-
-          expect(result.current.progress).toBe("playing");
-          expect(result.current.result).toBeNull();
-          expect(result.current.problemIdentity).toEqual(other.identity);
-          expect(listCells(result)).toEqual(other.problem.givens.cells);
-        });
+        expect(currentProgress).toBe("playing");
+        expect(playResult).toBeNull();
+        expect(problemIdentity).toEqual(other.identity);
+        expect(cells).toEqual(other.problem.givens.cells);
       });
     });
 
@@ -267,9 +213,9 @@ describe("useTakuzuPlay", () => {
 
       test("別の問題で seed を引き直して別の問題を始めること", () => {
         act(() => result.current.startNewProblem());
+        const { problemIdentity } = result.current;
 
-        expect(other.identity).not.toEqual(initial.identity);
-        expect(result.current.problemIdentity).toEqual(other.identity);
+        expect(problemIdentity).toEqual(other.identity);
       });
     });
   });
@@ -283,10 +229,118 @@ describe("useTakuzuPlay", () => {
 
     test("seed を引かずにその問題でプレイを始めること", () => {
       const { problemIdentity } = result.current;
+      const cells = listCells(result);
 
       expect(createProblemSeed).not.toHaveBeenCalled();
       expect(problemIdentity).toEqual(other.identity);
-      expect(listCells(result)).toEqual(other.problem.givens.cells);
+      expect(cells).toEqual(other.problem.givens.cells);
+    });
+  });
+
+  describe("空きマスへ数字を入れた盤面の場合", () => {
+    const placedSession = cycleTakuzuSessionCell(
+      createTakuzuSession(initial.problem, startedAt),
+      firstEmptyCellIndex,
+      "forward",
+      2_000,
+    );
+    const placed: TakuzuOperation = { id: 0, type: "placed", tile: "a" };
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initial, placedSession, placed);
+    });
+
+    test("マスを空きに戻すと、空きに戻したことを、開き直す前の知らせと別の番号で知らせること", () => {
+      act(() => result.current.placeCell(firstEmptyCellIndex, null));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "emptied" });
+      expect(operation?.id).not.toBe(placed.id);
+    });
+
+    test("待ったで入れた数字を取り消し、待った回数を数えて操作の知らせを消すこと", () => {
+      act(() => result.current.undo());
+      const { cells, undoCount, canUndo, operation } = result.current;
+
+      expect(cells[firstEmptyCellIndex]?.cell).toBeNull();
+      expect(undoCount).toBe(1);
+      expect(canUndo).toBe(false);
+      expect(operation).toBeNull();
+    });
+
+    test("盤面を戻すと初期配置へ戻すこと", () => {
+      act(() => result.current.restart());
+      const { cells } = result.current;
+
+      expect(cells[firstEmptyCellIndex]?.cell).toBeNull();
+    });
+
+    test("リセットで同じ問題を初期配置から始めること", () => {
+      act(() => result.current.replay());
+      const cells = listCells(result);
+      const { problemIdentity } = result.current;
+
+      expect(cells).toEqual(initial.problem.givens.cells);
+      expect(problemIdentity).toEqual(initial.identity);
+    });
+  });
+
+  describe("残り1マスの問題を渡した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      ({ result } = renderHook(() =>
+        useTakuzuPlay(difficulty, lastCellProblem),
+      ));
+    });
+
+    test("最後のマスを解のとおりに置くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
+      act(() => result.current.placeCell(firstEmptyCellIndex, lastCellTile));
+      const {
+        progress: currentProgress,
+        completedAt,
+        result: playResult,
+      } = result.current;
+
+      expect(currentProgress).toBe("clearing");
+      expect(completedAt).not.toBeNull();
+      expect(playResult).toMatchObject({
+        correctionCount: 0,
+        restartCount: 0,
+        undoCount: 0,
+        inputCount: 1,
+        workload: lastCellProblem.workload,
+      });
+    });
+  });
+
+  describe("クリアした盤面を読み戻した場合", () => {
+    const clearedSession = placeTakuzuSessionCell(
+      createTakuzuSession(lastCellProblem.problem, startedAt),
+      firstEmptyCellIndex,
+      lastCellTile,
+      2_000,
+    );
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(lastCellProblem, clearedSession);
+    });
+
+    test("同じ問題をもう一度始めると初期配置のプレイ中へ戻ること", () => {
+      act(() => result.current.replay());
+      const {
+        progress: currentProgress,
+        cells,
+        result: playResult,
+        problemIdentity,
+      } = result.current;
+
+      expect(currentProgress).toBe("playing");
+      expect(cells[firstEmptyCellIndex]?.cell).toBeNull();
+      expect(playResult).toBeNull();
+      expect(problemIdentity).toEqual(initial.identity);
     });
   });
 });

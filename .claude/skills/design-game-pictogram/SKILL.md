@@ -1,12 +1,11 @@
 ---
 name: design-game-pictogram
 description: >
-  This skill should be used when designing, refining, reviewing, or validating a game-selection pictogram,
-  game pictogram, puzzle pictogram, game icon, or SVG used to identify a game in the pa-zzle game list.
-  Japanese triggers include "ゲームのピクトグラムを作って", "パズルのアイコンを見直して".
-  It explores many low-cost concepts before SVG production, filters candidates in stages, compares SVGs at
-  real display sizes, and refines the strongest directions into a high-quality final pictogram.
-  Not for the colored or animated showcase pictogram (use design-game-pictogram-showcase).
+  Designs, refines, reviews, or validates the monochrome pictogram (pictogram.svg) that identifies a game
+  in the pa-zzle game list: explores many low-cost concepts before SVG production, filters candidates in
+  stages, compares SVGs at real display sizes, and refines the strongest directions into a final pictogram.
+  Use when asked to make or revise a game's pictogram or icon ("ゲームのピクトグラムを作って", "design a game pictogram").
+  For the colored, animated showcase pictogram, use design-game-pictogram-showcase.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design-game-pictogram/scripts/check_svg.py *), Bash(python3 .claude/skills/design-game-pictogram/scripts/make_review_sheet.py *)
 ---
 

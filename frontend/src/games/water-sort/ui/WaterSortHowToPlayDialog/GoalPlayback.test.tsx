@@ -75,11 +75,6 @@ function advance(ms: number): void {
   });
 }
 
-/** 1手目から最後の手まで、それぞれ注いだ後の盤面の読み上げ名。 */
-const bottlesBySteps = goalFigure.moves.map((_, index) =>
-  describeBottles(pourGoalMoves(index + 1)),
-);
-
 const lastPourAt = goalPourStartTimes.at(-1) ?? GOAL_START_HOLD_MS;
 
 /** 最後の手を注ぎ、本番の片付ける演出を終えるまで進める。この環境では動きを再生できないので、演出は動かせない環境で見せる長さで終える。 */
@@ -146,7 +141,7 @@ describe("goalPourStartTimes", () => {
 describe("GoalPlayback", () => {
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback />);
     });
@@ -159,25 +154,24 @@ describe("GoalPlayback", () => {
       expect(replayDisabled).toBe(true);
     });
 
-    test("1手ずつ、本番の遷移で注いだ盤面に進むこと", () => {
-      const seen: (string | null)[][] = [];
-      for (let step = 1; step <= goalFigure.moves.length; step += 1) {
-        advance(
-          (goalPourStartTimes[step - 1] ?? 0) -
-            (goalPourStartTimes[step - 2] ?? 0),
-        );
-        seen.push(readGoalBottles());
-      }
+    test("始まりの盤面を見せた後、1手目を本番の遷移で注いだ盤面に進むこと", () => {
+      advance(GOAL_START_HOLD_MS);
 
-      expect(seen).toEqual(bottlesBySteps);
+      const bottles = readGoalBottles();
+
+      expect(bottles).toEqual(describeBottles(pourGoalMoves(1)));
     });
 
-    test("最後の手の完成の動きを終えると、見せ直すボタンを出し、飛ばす所を除くこと", () => {
+    test("最後の手の完成の動きを終えると、そろえ終えた盤面のまま、見せ直すボタンを出し、飛ばす所を除くこと", () => {
       advanceUntilSettled();
 
+      const bottles = readGoalBottles();
       const replayDisabled = getReplayButton().disabled;
       const skipTarget = querySkipTarget();
 
+      expect(bottles).toEqual(
+        describeBottles(pourGoalMoves(goalFigure.moves.length)),
+      );
       expect(replayDisabled).toBe(false);
       expect(skipTarget).toBeNull();
     });
@@ -245,25 +239,20 @@ describe("GoalPlayback", () => {
         expect(replayDisabled).toBe(true);
       });
 
-      describe("見せ直した場合", () => {
-        beforeEach(() => {
-          fireEvent.click(getReplayButton());
-        });
+      test("見せ直すと、始まりの盤面を見せた後、もう一度1手目から注ぐこと", () => {
+        fireEvent.click(getReplayButton());
+        advance(GOAL_START_HOLD_MS);
 
-        test("もう一度1手目から注ぐこと", () => {
-          advance(GOAL_START_HOLD_MS);
+        const bottles = readGoalBottles();
 
-          const bottles = readGoalBottles();
-
-          expect(bottles).toEqual(describeBottles(pourGoalMoves(1)));
-        });
+        expect(bottles).toEqual(describeBottles(pourGoalMoves(1)));
       });
     });
   });
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback />);
     });

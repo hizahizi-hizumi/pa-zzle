@@ -15,13 +15,13 @@ import {
 } from "@/games/hitofude-puzzle/puzzle/board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-const generatedIdentities = [
+const generatedProblems = [
   createHitofudePuzzleProblemIdentity(5, 0, 0),
   createHitofudePuzzleProblemIdentity(6, 0, 0),
   createHitofudePuzzleProblemIdentity(7, 0, 1),
   createHitofudePuzzleProblemIdentity(8, 0, 4),
   createHitofudePuzzleProblemIdentity(7, 4, 3),
-];
+].map((identity) => generateHitofudePuzzleProblem(identity));
 
 /** 解が2つ以上ある盤面も含む。 */
 function createRandomBoard(seed: string): HitofudePuzzleBoard {
@@ -47,13 +47,27 @@ function listPathEdges(path: readonly number[]): string[] {
     );
 }
 
-const solvableRandomCases = Array.from({ length: 80 }, (_, index) => {
-  const board = createRandomBoard(`human-solver-property-${index}`);
-  const { firstSolutions } = countHitofudePuzzleSolutions(board, {
-    searchStepLimit: Number.POSITIVE_INFINITY,
-  });
-  return [index, board, firstSolutions] as const;
-}).filter(([, , solutions]) => solutions.length > 0);
+// 推論を壊した解法器で、性質ごとにそのテストが落ちる最小の盤面数。
+const contradictionCheckedRandomBoardCount = 77;
+const deductionCheckedRandomBoardCount = 33;
+const refutationCheckedRandomBoardCount = 6;
+
+const solvableRandomCases = Array.from(
+  {
+    length: Math.max(
+      contradictionCheckedRandomBoardCount,
+      deductionCheckedRandomBoardCount,
+      refutationCheckedRandomBoardCount,
+    ),
+  },
+  (_, index) => {
+    const board = createRandomBoard(`human-solver-property-${index}`);
+    const { firstSolutions } = countHitofudePuzzleSolutions(board, {
+      searchStepLimit: Number.POSITIVE_INFINITY,
+    });
+    return [index, board, firstSolutions] as const;
+  },
+).filter(([, , solutions]) => solutions.length > 0);
 
 /**
  * 製品の解法器が同じ盤面に返した推論の経過（回帰の確認）。推論や数え方を意図して変えたら取り直す。
@@ -266,11 +280,7 @@ describe("traceHitofudePuzzleHumanSolve", () => {
   });
 
   describe("生成した一意解の問題の場合", () => {
-    const problems = generatedIdentities.map((identity) =>
-      generateHitofudePuzzleProblem(identity),
-    );
-
-    test.each(problems)(
+    test.each(generatedProblems)(
       "$identity.seed を段階1〜6の推論で解き切ること",
       ({ problem }) => {
         const trace = traceHitofudePuzzleHumanSolve(problem);
@@ -281,14 +291,15 @@ describe("traceHitofudePuzzleHumanSolve", () => {
   });
 
   describe("解のある小さな無作為盤面の場合", () => {
-    test.each(solvableRandomCases)(
-      "盤面 %i で矛盾を返さないこと",
-      (_, board) => {
-        const trace = traceHitofudePuzzleHumanSolve(board);
-
-        expect(trace.status).not.toBe("contradiction");
-      },
+    const cases = solvableRandomCases.filter(
+      ([index]) => index < contradictionCheckedRandomBoardCount,
     );
+
+    test.each(cases)("盤面 %i で矛盾を返さないこと", (_, board) => {
+      const trace = traceHitofudePuzzleHumanSolve(board);
+
+      expect(trace.status).not.toBe("contradiction");
+    });
   });
 
   describe("始点がどこへも進めない盤面の場合", () => {
@@ -433,7 +444,7 @@ describe("deduceHitofudePuzzleEdges", () => {
 
   describe("一意解の小さな無作為盤面の解の道の場合", () => {
     const cases = solvableRandomCases.flatMap(([index, board, solutions]) =>
-      solutions.length === 1
+      index < deductionCheckedRandomBoardCount && solutions.length === 1
         ? [
             [
               index,
@@ -474,7 +485,11 @@ describe("deduceHitofudePuzzleEdges", () => {
 
 describe("createHitofudePuzzleRefuter", () => {
   describe("解のある小さな無作為盤面の解の道の場合", () => {
-    test.each(solvableRandomCases)(
+    const cases = solvableRandomCases.filter(
+      ([index]) => index < refutationCheckedRandomBoardCount,
+    );
+
+    test.each(cases)(
       "盤面 %i の解の道のどの途中までも反証しないこと",
       (_, board, solutions) => {
         const refuter = createHitofudePuzzleRefuter(board);
@@ -523,13 +538,8 @@ describe("createHitofudePuzzleRefuter", () => {
   });
 
   describe("生成した一意解の問題の解の道の場合", () => {
-    const cases = generatedIdentities.map((identity) => {
-      const { problem, solution } = generateHitofudePuzzleProblem(identity);
-      return { seed: identity.seed, problem, solution };
-    });
-
-    test.each(cases)(
-      "$seed の解の道のどの途中までも反証しないこと",
+    test.each(generatedProblems)(
+      "$identity.seed の解の道のどの途中までも反証しないこと",
       ({ problem, solution }) => {
         const refuter = createHitofudePuzzleRefuter(problem);
 

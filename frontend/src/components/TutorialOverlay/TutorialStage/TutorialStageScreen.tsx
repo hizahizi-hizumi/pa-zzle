@@ -63,6 +63,7 @@ type TutorialStageScreenProps = {
   onRestart: () => void;
   onRequestHint: (() => void) | null;
   onOpenHowToPlay: (() => void) | null;
+  renderPhrase?: (phrase: string) => ReactNode;
   /** 画面そのもの。開いたときのフォーカスを置く。 */
   ref?: Ref<HTMLDivElement>;
 };
@@ -135,6 +136,7 @@ export function TutorialStageScreen({
   onRestart,
   onRequestHint,
   onOpenHowToPlay,
+  renderPhrase,
   ref,
 }: TutorialStageScreenProps) {
   const [introScene, setIntroScene] = useState<TutorialIntroScene | null>(
@@ -370,11 +372,17 @@ export function TutorialStageScreen({
               <span
                 className={celebrating ? "text-screen-title" : "text-heading"}
               >
-                <PhrasedText text={shownMessage.headline} />
+                <PhrasedText
+                  text={shownMessage.headline}
+                  renderPhrase={renderPhrase}
+                />
               </span>
               {shownMessage.detail && (
                 <span className="text-muted-foreground text-supporting">
-                  <PhrasedText text={shownMessage.detail} />
+                  <PhrasedText
+                    text={shownMessage.detail}
+                    renderPhrase={renderPhrase}
+                  />
                 </span>
               )}
             </p>
@@ -408,8 +416,9 @@ export function TutorialStageScreen({
                     style={{ animationDelay: `${index * RECAP_STAGGER_MS}ms` }}
                   >
                     <Check aria-hidden="true" className="size-4 shrink-0" />
-                    <span className="[overflow-wrap:anywhere] [word-break:keep-all]">
-                      <PhrasedText text={rule} />
+                    {/* 一言と同じく、ルールの文の `\n` の所で改行する。 */}
+                    <span className="whitespace-pre-line [overflow-wrap:anywhere] [word-break:keep-all]">
+                      <PhrasedText text={rule} renderPhrase={renderPhrase} />
                     </span>
                   </li>
                 ))}

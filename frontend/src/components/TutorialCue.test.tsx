@@ -159,6 +159,21 @@ describe("TutorialCue", () => {
     });
   });
 
+  describe("暗い地の上の印の場合", () => {
+    beforeEach(() => {
+      render(<TutorialCue kind="mark" recallId={1} ground="dark" />);
+    });
+
+    test("同じ印と印を戻す線を、線の色を明るくする包みの中に描くこと", () => {
+      const marks = queryCues("mark");
+      const recalls = queryCues("recall");
+
+      expect(marks).toHaveLength(1);
+      expect(recalls).toHaveLength(1);
+      expect(marks[0]?.parentElement?.className).toContain("[--foreground:");
+    });
+  });
+
   describe("仕上げたことへの応えの場合", () => {
     beforeEach(() => {
       render(<TutorialCue kind="achievement" />);

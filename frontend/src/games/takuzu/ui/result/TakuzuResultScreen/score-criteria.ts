@@ -69,7 +69,7 @@ export function getTakuzuScoreCriteria(
           createOperationPenalty("undo", TAKUZU_UNDO_PENALTY),
         ],
         [
-          `置き直しは、一度置いたタイルを別のマスへ移ってから変えた回数で、続けて押してタイルを選ぶ間と、${formatOperationName("undo")}で取り消した操作は数えない。`,
+          `置き直しは、一度入れた数字を別のマスへ移ってから変えた回数で、続けて押して数字を選ぶ間と、${formatOperationName("undo")}で取り消した操作は数えない。`,
         ],
       ),
     ),

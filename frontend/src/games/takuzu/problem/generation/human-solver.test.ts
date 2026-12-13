@@ -58,7 +58,7 @@ describe("findTechnique.adjacency", () => {
     ["列の中で並んだ2つの隣", ["A...", "A...", "....", "...."], [[8, "b"]]],
   ] as const;
 
-  test.each(cases)("%s に反対のタイルを求めること", (_, rows, expected) => {
+  test.each(cases)("%s に反対の数字を求めること", (_, rows, expected) => {
     const result = findTechnique.adjacency(
       createSolveState(parseTakuzuBoard(rows)),
     );
@@ -72,7 +72,7 @@ describe('findTechnique["count-completion"]', () => {
     parseTakuzuBoard(["A..A", "....", "....", "...."]),
   );
 
-  test("片方のタイルが半分そろった行の空きマスに反対のタイルを求めること", () => {
+  test("片方の数字が半分そろった行の空きマスに反対の数字を求めること", () => {
     const result = findTechnique["count-completion"](state);
 
     expect(listFoundTiles(result)).toEqual([
@@ -93,7 +93,7 @@ const rowsWithCompletedDuplicate = [
 ];
 
 describe('findTechnique["single-remaining"]', () => {
-  describe("片方のタイルが残り1個の行", () => {
+  describe("片方の数字が残り1個の行", () => {
     const state = createSolveState(
       parseTakuzuBoard([
         "AAB...",
@@ -152,7 +152,7 @@ describe('findTechnique["duplicate-avoidance"]', () => {
 });
 
 describe('findTechnique["general-line"]', () => {
-  describe("両方のタイルが残り2個以上の行", () => {
+  describe("両方の数字が残り2個以上の行", () => {
     const state = createSolveState(
       parseTakuzuBoard([
         "A..B..A.",

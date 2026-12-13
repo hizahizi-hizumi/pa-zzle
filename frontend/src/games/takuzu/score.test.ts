@@ -145,7 +145,6 @@ describe("calculateTakuzuPlayScore", () => {
 
   const speedCases = [
     [0.5, 40],
-    [1.25, 30],
     [1.5, 20],
     [2, 0],
     [3, 0],

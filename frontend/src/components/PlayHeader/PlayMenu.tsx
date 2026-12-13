@@ -29,7 +29,7 @@ type PlayMenuProps = {
   onStartNewProblem: () => void;
   onOpenGameHome: () => void;
   onBackToAppHome: () => void;
-  onOpenHowToPlay?: () => void;
+  onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
   onOpenDiagnostics?: () => void;
 };
@@ -102,12 +102,10 @@ export function PlayMenu({
           パズル選択
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {onOpenHowToPlay && (
-          <DropdownMenuItem onSelect={onOpenHowToPlay}>
-            <CircleHelp />
-            遊び方
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem onSelect={onOpenHowToPlay}>
+          <CircleHelp />
+          遊び方
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={onOpenSettings}>
           <Settings />
           設定
