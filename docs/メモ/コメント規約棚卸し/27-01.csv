@@ -9,7 +9,7 @@ file,frontend/src/features/records/cleared-problem.ts,,,,候補なし,TypeScript
 file,frontend/src/features/records/hooks/use-play-attempt-record.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
 comment,frontend/src/features/records/hooks/use-play-attempt-record.ts,26,1,,違反,"startPlayAttemptとcleanup、依存配列[gameId,startedAt]が契約を表す。開始・復帰・離脱のテストと識別子で表し削除。"
 comment,frontend/src/features/records/hooks/use-play-attempt-record.ts,34,3,,適合,latest.currentをcleanupのcaptureAbandonmentが読むため、置換前の確定状態を保持する制約を残す。
-comment,frontend/src/features/records/hooks/use-play-attempt-record.ts,35,3,,要追加確認,useEffectEventを避ける理由は現実装と整合するがReactの切替順の実測または一次資料未確認。該当バージョンの実装・テストで確認する。
+comment,frontend/src/features/records/hooks/use-play-attempt-record.ts,35,3,,適合,基準Snapshotと同runの依存artifact 16582938927、react-dom 19.3.0 のreact-dom-client.development.js 9072–9083行、15797–15817行、17598–17612行、20130行でuseEffectEventのimplがmutation段階で置換されpassive cleanupが後で動くことを確認。置換前の進捗を読むためeffectでrefを更新する理由を残す。
 comment,frontend/src/features/records/hooks/use-play-attempt-record.ts,36,3,,適合,latest更新effectを開始effectより先に置く順序依存はresumeAttemptがlatestを読むため必要。残す。
 comment,frontend/src/features/records/hooks/use-play-attempt-record.ts,89,7,,適合,同一playのpendingを張り直し時に取消しqueueMicrotaskで保存する。StrictModeでの擬似離脱防止の理由を残す。
 file,frontend/src/features/records/hooks/use-save-play-record.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
@@ -35,7 +35,7 @@ comment,frontend/src/features/records/play-timeline.ts,17,1,,違反,getPlayAmoun
 comment,frontend/src/features/records/play-timeline.ts,22,3,,違反,createPlayCalendarのdayStart>today分岐とnullのテストで表す。型名で意味を明確化。
 comment,frontend/src/features/records/play-timeline.ts,26,1,,違反,DAYS_PER_WEEKと日曜を起点にするcreatePlayCalendarのテストで表す。
 comment,frontend/src/features/records/play-timeline.ts,58,1,,違反,getDayStartのDateコンストラクタのローカル年月日利用で表す。getLocalDayStart等の名前へ。
-comment,frontend/src/features/records/play-timeline.ts,68,1,,一部違反,入力が新しい順という前提は同日の連続性に必要だがnewestFirstEntriesという引数名で表せる。結果は型とテストで表す。削除・改名。
+comment,frontend/src/features/records/play-timeline.ts,68,1,,違反,入力が新しい順で同日の項目が連続することはgroupPlayTimelineByDayのentries引数をnewestFirstEntriesへ改名しテストで表す。出力順はpushとPlayTimelineDayの型で追跡できる。削除。
 comment,frontend/src/features/records/play-timeline.ts,102,1,,違反,createPlayCalendarのfirstDay計算・配列生成・null分岐およびカレンダーテストで表す。削除。
 comment,frontend/src/features/records/play-timeline.ts,119,7,,適合,規約自身が例示。newestFirstEntriesが降順であるためfirstDay未満でbreakできる。残す。
 file,frontend/src/features/records/read-play-history.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
@@ -51,8 +51,8 @@ file,frontend/src/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend.ts
 file,frontend/src/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend/trend-value-axis.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
 file,frontend/src/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend/trend-value-axis.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
 file,frontend/src/features/records/ui/format-played-at.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
-comment,frontend/src/features/records/ui/format-played-at.ts,10,1,,要追加確認,Intl.DateTimeFormat生成の時間を理由にしているが計測結果未確認。formatPlayedDate呼出頻度と計測を確認し根拠を付ける。
-comment,frontend/src/features/records/ui/format-played-at.ts,23,1,,要追加確認,行ごとのIntl.DateTimeFormat生成コストの計測未確認。formatPlayedTime呼出頻度と計測を確認。
+comment,frontend/src/features/records/ui/format-played-at.ts,10,1,,適合,ZukanProblemDetail.tsx 135行の初クリア日表示で利用。Chromium 144 Linux headlessで3000回×3の比較計測を実施しja-JPの月日用Intl.DateTimeFormat生成＋formatは155.5–174.6ms、Dateの年月日取得＋文字列化は0.4–2.8ms。生成コストを避ける理由に根拠がある。端末全体の表示時間を計測したものではない。残す。
+comment,frontend/src/features/records/ui/format-played-at.ts,23,1,,適合,PlayTimelineRow.tsx 80行で行ごとに利用。Chromium 144 Linux headlessで3000回×3の比較計測を実施しja-JPの時分用Intl.DateTimeFormat生成＋formatは156.3–167.8ms、Dateの時分取得＋文字列化は0.4–0.9ms。生成コストを避ける理由に根拠がある。残す。
 comment,frontend/src/features/records/ui/play-record-display.ts,23,3,,違反,formatImprovementのamountは改善方向の非負差。呼出側の差分算出・型・引数名で表す。
 comment,frontend/src/features/records/ui/play-record-display.ts,46,1,,違反,personalBestMetrics.mapが順序を直接表す。削除。
 comment,frontend/src/features/records/ui/play-record-display.ts,104,1,,違反,formatImprovementが減を表示しreferenceValueが0。createLowerIsBetterCountMetricPresentation等に改名。
@@ -96,16 +96,16 @@ comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,26,3,,違反,fla
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,28,3,,違反,shadowRefとapplyPoseの式で表す。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,32,1,,違反,supportsWebGLの判定・useEffect早期returnとWebGLなしのテストで表す。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,44,1,,違反,animationsSettledの有限iterationsのfilterを名前で表す。waitForFiniteAncestorAnimations等。
-comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,61,1,,一部違反,動き・フォールバックの説明は実装とテストおよび結果画面文書へ。遅延読込の理由は下のafterScreenTransition付近で扱う。
+comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,61,1,,違反,遅延import・reducedMotion・WebGL非対応時の早期return・回転と浮き沈みは実装およびZukanResultPiece.test.tsxで表す。体験の決まりはSCR-004-結果とDESIGN.mdに既出。遅延初期化の理由は284–285行に別途あるためこのJSDocは削除。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,115,9,,違反,width・scale・opacityとcos/liftの式で表す。影の表現意図はデザインの決まりとして必要なら文書へ。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,161,5,,適合,canAnimateで停止する環境でaligningのPromiseを完了させるためshowFrontを呼ぶ理由。visibilitychangeテストで裏付け。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,280,7,,一部違反,drawn完了後に切替える制約はGPUフェンスとGPU未完了のテストで確認できる。跳びの実測は未提示なので断定を除き制約のみ残す。
-comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,284,5,,要追加確認,WebGL初回処理が主スレッドを止める程度・計測の根拠未確認。afterScreenTransition選択の根拠となる計測を確認。
+comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,284,5,,一部違反,基準Snapshotと同runの依存artifact 16582938927、three 0.187.0 のWebGLRenderer.js setProgram（2585行）からWebGLProgram.js getUniforms（921行）・onFirstUse（822行）で同期的なシェーダ情報取得が行われる。MDN https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices の同期停止の説明とも整合。初期化・初回描画の同期処理を演出から外す理由は残す。ただしGPU完了まで常に主スレッドが止まるという表現は過大（scene.drawnは非同期）。同期停止し得る処理に限定して書く。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,285,5,,適合,afterScreenTransitionとanimationsSettledの完了まで平面を維持する順序依存。直前の性能主張と分けて残す。
 comment,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,295,11,,違反,import失敗時に何もしないcatchと初期平面表示の契約。名前付きfallback処理・テストで表す。
 file,frontend/src/features/zukan/ui/zukan-number-format.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
 file,frontend/src/features/zukan/ui/zukan-piece-material.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
-comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,3,1,,一部違反,木製の質感と全画面共通の決まりはDESIGN.mdへ。共通定数の使用箇所で共有を表す。比率・単位は型やキーに明示。
+comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,3,1,,違反,質感と平面・立体の共通性はDESIGN.md「解いたピース」131–137行に既出。木製の手挽きという追加の意図は同じ正本に置くか根拠を確認し、共通定数利用および単位付きキー・型で値の契約を表す。JSDocは削除。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,9,3,,一部違反,座標軸の向きはscene側のy反転の前提として残す。窓と全画面の照明の決まりはDESIGN.mdへ。単位ベクトルという断定は正規化前の値に対し不正確なので除く。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,11,3,,違反,faceLight/faceShadeとLIGHT_STOPSの白黒指定で表す。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,14,3,,違反,bevelWidth/Light/ShadeとbevelBand・paintLayerで表す。
@@ -120,7 +120,7 @@ comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,54,1,,違反,LIGH
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,72,1,,適合,evenoddと輪郭ずらしで曲線に沿う帯を作る非自明な手法の要約。bevelBandの直上に残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,85,1,,違反,ZukanPieceLayerの判別型、listZukanPieceLayersの順序、paintLayerとclipPathで表す。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,114,1,,一部違反,色の混合は関数本体で明白。二重描画ではなく単一塗りにする理由は残す。
-comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,129,1,,一部違反,前半はgrooveColorとmixColorで表す。描画順に依存する左上側の陰の理由は台紙側の描画順確認後に当該行へ移す。
+comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,129,1,,一部違反,前半はgrooveColorとmixColor、zukan-piece-material.test.tsで表す。ZukanProblemSheet.tsx 372–395行のグリッドと並べ替え、ZukanProblemSquare.tsx 123–125行の溝strokeにより隣の線が重なる。光側の線が見える描画順依存の理由だけ残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,145,1,,違反,getZukanSheetPieceFaceIdの名前・戻り値の言い換え。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,150,1,,違反,ZUKAN_SHEET_PIECE_GROOVE_IDの名前の言い換え。
 comment,frontend/src/features/zukan/ui/zukan-piece-material.ts,157,1,,違反,drawZukanPieceLightGradientの名前とgradientUnits=userSpaceOnUseで表す。
@@ -145,7 +145,7 @@ comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,105,3,,適合,初回
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,113,3,,一部違反,初回TS抽出漏れ（テンプレート内GLSLの実コメント）。淡い階調は式で表す。画面固定の光のためvViewPosを使う理由を残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,120,3,,一部違反,初回TS抽出漏れ（テンプレート内GLSLの実コメント）。明暗の向きはmix式で表す。上下辺で平面の帯の濃さと一致させる正規化の理由は残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,130,1,,違反,readCssColorとr/255等の式で表す。readCssColorAsSrgb等へ改名。
-comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,135,3,,要追加確認,willReadFrequently指定の読み出し対策は確認。既定canvasのGPU配置・停止の断定にはブラウザ実装または計測根拠が必要。
+comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,135,3,,一部違反,直後のgetImageDataとwillReadFrequently:true、およびHTML Standard https://html.spec.whatwg.org/dev/canvas.html のreadback最適化の説明から指定理由を確認。既定canvasが常にGPUに置かれるという保証はないため、その断定を削り、GPUからの同期読出しを避けるためのヒントであることだけ残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,144,1,,違反,deepenとfactor式の説明。線形量を表す引数名へ。厳密sRGB変換ではなく2.2近似である点も確認。
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,150,1,,適合,SVGから3D座標へ原点移動・y反転する異種座標系の前提。変換式の近くに残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,182,5,,適合,bevelOffsetが負の理由は輪郭を外側へ拡張せず平面形状と一致させるため。直上に残す。
@@ -156,27 +156,27 @@ comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,256,3,,適合,SQRT1_
 comment,frontend/src/features/zukan/ui/zukan-piece-scene.ts,269,7,,違反,y反転はsceneLight生成行で行われるのにuniform指定行に説明がある。必要なら変換行へ移す。
 file,frontend/src/features/zukan/ui/zukan-piece-shape.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
 comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,1,1,,違反,-1/0/1の意味は名前付き定数や型で表す。
-comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,4,1,,一部違反,辺順と区切りはtupleやエンコード関数名で表す。再描画抑制の根拠は実際のmemo比較を確認して残す。
+comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,4,1,,一部違反,辺順・区切りは名前付きtupleまたはエンコード関数で表す。文字列を保持する理由はZukanProblemSheet.tsx 381–387行で毎回生成してpieceShapeを渡しZukanProblemSquare.tsx 201行がmemoであるため、同値の文字列でprops比較が成立することを確認。再描画抑制の理由だけ残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,24,1,,違反,findInnerEdgeの方向・座標引数を上/左側基準と分かる名前にする。
-comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,34,1,,一部違反,絞り込みごとのジグソーという体験の決まりは画面文書へ。共有辺の符号反転は実装・隣接テストで表す。
-comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,74,1,,一部違反,u/vの意味は名前付きtupleで表す。タブを目立たせない意図はデザイン文書へ。
+comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,34,1,,違反,絞り込みで区切る体験の決まりはGAME-009・SCR-002の該当箇所へ。位置による共有辺と符号反転はfindZukanPieceShapeの実装とzukan-piece-shape.test.tsの隣接辺テストで表す。削除。
+comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,74,1,,違反,TAB_POINTSのu/vの意味は名前付きtupleで表す。タブを目立たせない意図はDESIGN.mdの解いたピースの決まりへ。削除。
 comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,120,1,,適合,辺の組合せが有限でMapを保持できる理由。getZukanPiecePathのキャッシュと3値の4辺から裏付け。
 comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,123,1,,違反,"M0,0と1座標のedgePath呼出で表す。共有座標型に集約。"
 comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,137,1,,一部違反,viewBox値は定数が表す。タブと囲みを収容する余裕の理由はSVG利用箇所と一致するため残す。
 comment,frontend/src/features/zukan/ui/zukan-piece-shape.ts,143,1,,違反,GROOVE_WIDTHの名前・strokeWidth利用で表す。単位は名前・型へ。
 comment,frontend/src/features/zukan/ui/zukan-play-piece.ts,3,1,,違反,DEFAULT_ZUKAN_PIECE_SHAPEとgetZukanSolvedPiecePathのfallbackで表す。直接開始のケースはテストへ。
-comment,frontend/src/features/zukan/ui/zukan-play-piece.ts,8,1,,一部違反,rememberZukanPlayPieceの代入説明は削除。遷移と結果で同形を維持する決まりはADR-0007または画面文書へ。
+comment,frontend/src/features/zukan/ui/zukan-play-piece.ts,8,1,,違反,rememberZukanPlayPieceの代入は名前と型で表す。遷移と結果で同じピースを維持する意図はSCR-004-結果およびADR-0007に既出。削除。
 comment,frontend/src/features/zukan/ui/zukan-play-piece.ts,16,1,,違反,getZukanSolvedPiecePathのproblemId一致条件とfallback式が説明を表す。
 comment,frontend/src/features/zukan/ui/zukan-play-piece.ts,23,1,,違反,findZukanPlayPiecePathとstring|null型の言い換え。
 comment,frontend/src/features/zukan/ui/zukan-result-piece-pose.ts,5,1,,違反,registerZukanResultPieceFrontAlignerとunregister戻り値で表す。
 comment,frontend/src/features/zukan/ui/zukan-result-piece-pose.ts,17,1,,一部違反,nullは型で表す。平面写しを運ぶ前に正面へ揃える理由はzukan-piece-transitの呼出直上へ、体験の決まりは画面文書へ。
 file,frontend/src/features/zukan/ui/zukan-sheet-layout.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
-comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,1,1,,一部違反,配列値・昇順はコードで表す。少問数で盤が空いて見えないという意図は画面文書へ。
+comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,1,1,,違反,WIDE_SQUARE_SIZESの値・昇順は配列とfindSquareSizePx・境界テストで表す。少問数でも盤が空いて見えない意図はSCR-002-ゲームのホームの正本へ。削除。
 comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,11,1,,違反,NARROW_SQUARE_SIZESとfindSquareSizePxの共通利用で表す。
 comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,42,1,,適合,台紙のlg境界との一致が必要な別実装間の制約。共通化できるなら共通化し理由を残す。
-comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,45,1,,一部違反,幅等分は式で表す。未描画の台紙を推定する利用契約は呼出側・関数名で表す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,45,1,,違反,countZukanSheetColumnsの式とzukan-sheet-layout.test.tsが幅等分の契約を表す。未描画の台紙に利用することはzukan-sheet-preview.ts 347–348行の呼出で表す。削除。
 comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,60,1,,適合,GameHomeScreenの余白と段組みに合わせる依存制約。定数群の直上に残すか共通化。
 comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,67,1,,違反,SHEET_SURROUNDINGS_MIN_HEIGHT_PXの言い換え。含む要素は画面の実装とテストで表す。
-comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,70,1,,一部違反,高さ上限は関数名と式で表す。過小推定で目的行に届かない制約はプレビューの行選択処理で確認し理由を残す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,70,1,,一部違反,高さ上限は関数名と式で表す。zukan-sheet-preview.ts 361–366行ではrowCountから見える行数を引いてlastOpenableRowを求めるため、高さを過小推定すると開いた台紙の実際の最大スクロール行を超え得る。過小推定を避ける理由を残す。
 comment,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,80,1,,違反,estimateZukanSheetWidthPxの名前・分岐とzukan-sheet-previewの呼出で表す。
 file,frontend/src/features/zukan/ui/zukan-sheet-preview.test.ts,,,,候補なし,TypeScript構文木のコメント範囲0件。全行の//・/*の照合でも候補なし。
