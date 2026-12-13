@@ -1,9 +1,9 @@
 record_type,path,line,column,candidate_id,verdict,reason_and_action
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,20,3,,違反,position は駒の位置を表す名前に変更し説明を削除。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,23,3,,一部違反,blocked の意味は名前・型で表現し、止め役を指さない意図は矢じりの分岐に移す。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,27,1,,要追加確認,共通手がかりの明るい地の色と一致するか確認し、色の選択理由のみ残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,27,1,,一部違反,ice-floor-maze-tone.ts の固定色 ice=#b9e0f4、HowToPlayPressHint.tsx の light.frame=border-black/70 と ARROW_COLOR が一致することを確認。色そのものの説明を削り、同じ手がかりとして読ませるための色選択の理由だけを該当定数に残す。共通色の表現を一元化できるか検討する。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,33,1,,一部違反,長さは定数で表現済み。押せと誤読させない意図は blocked の描画分岐へ移す。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,43,1,,要追加確認,角の対応は定数で表現済み。14pxの下限と例盤面の配置制約を共通部品・テストで確認する。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,43,1,,一部違反,HowToPlayPressHint.tsx の POINTER_MIN_PX=14 と outside-corner の半分外出し、TouchableExample.test.tsx の配置検査、example-board.test.ts の全手がかり姿の隣接・斜めマス検査を確認。角一覧と配置禁止は定数・テストに委ね、駒との重なりを避ける外側配置の意図だけを該当propsに残す。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,56,1,,違反,関数名と viewBox を使う割合計算の言い換え。削除。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,71,1,,一部違反,描画内容・単位は実装で表現済み。操作を透過する理由のみ pointer-events-none の直上に残す。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,94,3,,違反,ベクトル計算の言い換え。必要なら across を perpendicularVector に改名。
@@ -29,122 +29,122 @@ comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,27,1,,違反,kind の判別共用体と before、attemptSlide および slideIceFloorMazeExample の状態更新分岐で表現済み。before を beforeInputState にするなど名前で表し削除。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,40,1,,違反,IceFloorMazeExampleBoard の state と lastInput の nullable 型、62行の初期化の言い換え。削除。
 comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,47,1,,違反,mark の共用体と text、example-board.test.ts の allowed/disallowed/outcome ケースで表現済み。記号を用いる判定の決まりは画面文書へ。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,92,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,111,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,125,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,147,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,155,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,179,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,204,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,236,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,267,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,288,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,310,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,327,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,337,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,398,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,437,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,461,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.test.ts,,,,未確認,行ベースの予備抽出では候補なし。構文抽出・全文確認は未実施。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,15,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,29,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,32,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,35,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,44,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,48,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,87,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,101,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,128,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,135,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,141,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,148,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,155,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,170,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,185,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,197,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,203,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,209,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,6,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,26,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,30,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.test.ts,,,,未確認,行ベースの予備抽出では候補なし。構文抽出・全文確認は未実施。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,14,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,19,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,25,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,32,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,44,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,71,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,22,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,25,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,27,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,29,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,31,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,37,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,50,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,52,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,96,11,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.test.tsx,,,,未確認,行ベースの予備抽出では候補なし。構文抽出・全文確認は未実施。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,49,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,57,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,68,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,80,9,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,89,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,90,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,106,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,114,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,120,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,129,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,132,5,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,144,9,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,163,9,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,170,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,240,17,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,251,13,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,255,14,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,22,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,27,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,28,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,29,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,30,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,31,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,40,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,179,7,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,35,5,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,37,5,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,40,5,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,82,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,93,7,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,111,7,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.test.ts,,,,未確認,行ベースの予備抽出では候補なし。構文抽出・全文確認は未実施。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,6,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,22,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,54,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice.tsx,7,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice.tsx,10,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,46,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,57,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,64,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,209,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,216,5,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,64,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,66,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,76,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,77,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,83,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,91,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,118,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,131,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,137,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,139,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,147,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,157,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,167,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,177,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,218,5,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,224,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,254,7,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,274,7,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,303,13,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,320,3,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,349,11,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
-comment,frontend/src/games/ice-floor-maze/ui/arrow-key-direction.ts,10,1,,未確認,予備抽出のみ。周辺実装・参照先・構文上のコメント該当性を未確認。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,92,1,,違反,isIceFloorMazeExampleCleared の早期return と例のゴール後の入力停止テストで表現される。GAME-007 の本番同等の決まりも既存。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,111,1,,違反,"hints.map と slice(0,index) が各手の直前の状態を同じ順で構成する。listStatesBeforeHints 等の名前で表し削除。"
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,125,1,,違反,cleared・blocked の早期return と hintStates の逆順照合が説明と対応。example-board.test.ts の手がかり表示・消去検査に委ね削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,147,1,,一部違反,attemptSlide の blocked 判定は名前と実装で表現済み。隣の止め役を押す印と誤読させない理由は SwipeHint の短い矢じり分岐に置き、ここでは削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,155,1,,違反,null と switch の default が同じ壁という文字列を返す。境界の呼び名はテスト・用語で表して削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,179,1,,違反,describeStop の名前と各条件の返す文字列の言い換え。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,204,1,,違反,listEffects の配列と passedRubble の条件で変化を表現済み。通過をゴールの例だけで言うのは describeGoalInput の分岐・テストへ、教えるルール以外を増やさない意図は GAME-007 または PZL-011 の正本へ。ここから削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,236,1,,違反,describeHeldStopper の null・blocks・switch と文言で表現できる。対象の物だけを言うことは例のテストで検証し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,267,1,,違反,focused/others/lead の分岐が焦点の変化を優先する動作を表す。テストで固定し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,288,1,,違反,describeGoalInput の tried・goal・doesIceFloorMazeSlidePassGoal の分岐と例のゴール判定テストが表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,310,1,,違反,moveVerdictLabels の allowed/tried/disallowed の対応表が同じ内容を持つ。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,327,1,,違反,input.kind による before.position/slide.to の選択と neighbor の呼び出しで明確。必要なら名前を findStopperAheadOfInput にして削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,337,1,,違反,judgeMove の true/false/null と各 move の条件を言い換えている。関連なしを含む判別型・判定テストで表現し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,398,1,,一部違反,covered と tried の判定・文言は実装で表現済み。IceFloorMazeBoard.tsx の isGoalBuried と Board.test.tsx の検査では雪山だけ印を描かず動かせる塊の下には印を残すため、物全般で印を描かない説明は誤り。雪山で印が隠れるときの文言の意図だけを該当分岐又はPZL-011へ。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,437,1,,違反,lastInput・caption・firstHint の分岐と describeInput の tried 引数、戻り型が説明を表す。例の文言テストに委ね削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,461,1,,一部違反,列挙内容は exploreIceFloorMazeStates と iceFloorMazeDirections、重複排除で表現済み。HowToPlayCaptionLayers.tsx が全候補を同じグリッド位置に重ねるため外側の配置を動かさないという全候補列挙の理由だけを残す。
+file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.test.ts,,,,候補なし,基準SHAの全文とTypeScript構文木のトークン間を確認し、コメント0件。最短・ゴール通過・詰みの検査の全体を確認。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,15,1,,違反,判別共用体と describeInput の各分岐・判定テストが outcome/goal/verdict/cover の表示を表す。例で伝える決まりと意図は GAME-007/PZL-011 に置き、型の長い説明は削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,29,1,,違反,IceFloorMazeExampleMove の名前と3リテラルで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,32,1,,違反,IceFloorMazeExampleEffect のリテラルと example-board.ts の listEffects にある crumble の2条件で表現する。必要なら効果の種類を名前で区別し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,35,1,,違反,hints/goal の型と HowToPlayBoard の描画条件で表現可能。ゴールなしの例の教育上の決まりは GAME-007/PZL-011 に置き削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,44,3,,違反,optional caption と describeIceFloorMazeExample の undefined 時の null で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,48,1,,違反,parseMarkedBoard の名前、S/G 分岐が氷の記号を返す実装と入力検査が記法を表す。記号名やテストで明示し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,87,1,,違反,directions.reduce と slide.status の分岐で表現される。なお同じ向きとは限らないので文言も不正確。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,101,1,,違反,6×6 の配列・solution と figure-boards.test.ts の最短手数および最初の通過のテストで表現済み。教える順序の意図は PZL-011 に置き削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,128,1,,違反,slideRuleExample の記法と right、IceFloorMazeHowToPlayDialog.test.tsx の岩の手前で止まる表示検査で表現。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,135,1,,違反,goalRuleExamples の S.G# と S.G. の対・right、example-board.test.ts のゴール判定で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,141,1,,違反,floorRuleExample の o と right/right、TouchableExample.test.tsx の床停止と再滑走の検査で表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,148,1,,違反,thinIceRuleExample の c と right/left、focus=crack および例の文言・状態テストで表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,155,1,,違反,S.b. と .Sb. の対および hints、move=crumble、例の判定テストで表現可能。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,170,1,,違反,S.s. と S.s# の対、right/right と right、move=push-snow、例の判定テストで表現可能。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,185,1,,違反,S.m. と .Sm.、move=push-block と例の判定テストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,197,1,,違反,S.sG と S.mG、caption.kind=cover と例の判定テストで表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,203,1,,違反,slideOperationExample の hints に right/down を明記している。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,209,1,,一部違反,goalRuleExamples[1] と right の適用、figure-boards.test.ts の deadlock 検査で前2文を表現済み。雪山ではゴールの印を描かないことは IceFloorMazeBoard の isGoalBuried とテストで確認でき、詰みの理由を図で読ませるため雪山の例を避ける理由だけを残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,6,1,,一部違反,クラス文字列に幅・高さ・マス数の式と上限があり、GoalPlayback の上限指定と照合できる。具体寸法・配置説明は名前・定数・検証に委ね、例とゴールの縮尺を揃える意図は GAME-007 の正本へ。Tailwind の静的クラス検出のため式を文字列として保持する技術上の制約だけを定数直上に残す。幅608px等の計測は未実施なので実測済みとはしない。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,26,1,,違反,iceFloorMazeGoalCellMaxClassName と lg の55px指定、例の式の55pxで表現済み。縮尺の共通化は定数・テストで表して削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,30,1,,違反,getIceFloorMazeFigureSizeStyle の viewBox と CSS calc の言い換え。削除。
+file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.test.ts,,,,候補なし,基準SHAの全文とTypeScript構文木のトークン間を確認し、コメント0件。undo/blocked の状態・跡・手数検査の全体を確認。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,14,1,,違反,IceFloorMazeMoveCountStep の判別共用体が操作を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,19,1,,違反,frame の state/trail 型と createMoveCountFlow の undo/blocked の null 設定で表現される。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,25,1,,違反,steps/frames/moveCount の型と session.moveCount を返す実装が表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,32,1,,一部違反,problem/problem.ts の minimumBoardSide=3 と session の問題検証から3×3を選んだ制約は確認済み。盤面・出発位置・向きの説明はコードと move-count-flow.test.ts に委ねる。ゴールが本番の問題型の必須項目だが手数例では表示不要である理由は flowProblem または表示側の該当行に残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,44,1,,違反,createMoveCountFlow の for ループ・本番session呼出し・戻り値が説明を表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,71,1,,違反,undo/blocked のキーと操作配列、move-count-flow.test.ts の前後同一・手数の検査で表現可能。矢印の言葉で区別する決まりは描画側の名前・テストまたは遊び方の正本へ。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,22,1,,違反,IceFloorMazeTouchableExample の board/lastSlide/blockedInput 等の型が意味を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,25,3,,違反,blocked 分岐では setLastSlide を呼ばない。lastSuccessfulSlide 等の名前とテストで表現し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,27,3,,違反,blockedInput の nullable型と setBlockedInput の分岐が説明を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,29,3,,違反,clearing=cleared && !clearAnimationDone と完成演出テストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,31,3,,違反,playing=!cleared と slideIceFloorMazeExample の早期return が表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,37,1,,違反,本番と同じ関数・効果音フック・進捗分岐・reportChange・初期化がコードに現れ、TouchableExample.test.tsx が入力と演出を検証する。共通の教育上の決まりは GAME-007 に既存。初期化の契約は呼出し側の再マウントやテストで表し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,50,3,,適合,boardRef.current を setBoard と同時更新し、次の slide が ref を読むため、レンダー間に続く入力に古いstateを当てないという二重保持の非自明な理由が該当行にある。残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,52,3,,一部違反,inputIdRef の加算はコードで明らか。games/play-sound-effects.ts の useOperationSound が同じ id を再生しないため盤面・音で別操作と識別させる理由だけを残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,96,11,,違反,entersTrap=false の言い換え。遊び方では詰みを知らせないというパズル固有の決まりは GAME-007 と PZL-011 の正本・例のテストで表現し削除。
+file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.test.tsx,,,,候補なし,基準SHAの全文とTypeScript構文木のトークン間を確認し、コメント0件。各タブ・例の文言・静止図・採点の検査の全体を確認。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,49,3,,違反,onOpenTutorial の名前と HowToPlayOverlay への受け渡し、ダイアログの通知テストで表現済み。閉じる責務は呼出し側のテストに置き削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,57,1,,違反,renderSingleRule、arrangement=stacked、TouchableExample と例の型で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,68,1,,違反,renderPairRule の2要素タプルと map が説明を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,80,9,,適合,biome-ignore は静的解析抑制の指令であり、その理由として固定の2要素タプルの左右という安定した識別を記載している。key={index} の直上で具体的な理由があるため残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,89,1,,違反,restart の表示テキストと session の restart/undo 処理が内容を持つ。GAME-005 と PZL-011 に従いテストで照合して削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,90,1,,違反,replay/startNewProblem の表示と本番の操作契約の言い換え。呼称の一致は共通語彙とテストで表し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,106,1,,違反,keyboardKeys のキーと説明、および IceFloorMazePlay の対象判定とキー入力テストで表現可能。画面外のフォーカスは除外されるので記述を広げない。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,114,1,,違反,Object.entries(ICE_FLOOR_MAZE_SCORE_MAXIMUMS) とダイアログの表示順テストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,120,1,,違反,score.ts の計算・scoreLeads の式・採点の一致テストが説明内容を持つ。何を評価するかは PZL-011 の評価に既存。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,129,1,,違反,renderScoreRows の speed 分岐と measure/text の言い換え。共通語彙を用いテストで呼び名を確認し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,132,5,,違反,score.ts の基準時間の式と JSX の説明テキストが同じ内容を持つ。テストで整合を表し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,144,9,,違反,session の moveCount 更新・undo/restart の保存と move-count-flow.test.ts の数え方が根拠。text と重複するので削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,163,9,,違反,score.ts と PZL-011 の待った・盤面を戻すの回数を追加減点しない決まり、text の言い換え。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,170,1,,違反,タブ・本番盤面と入力・文言の組立ては JSX と各部品・テストにあり、GAME-007 の正本にも本番同等の決まりがある。レベルによらず全要素の説明を示す決まりは PZL-011 に置き、長いJSDocは削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,240,17,,違反,UndoButton と inert/aria-hidden、ignoreFigurePress で静止図の意味が表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,251,13,,違反,title=TRAPPED_NOTICE_LABEL が呼称一致を表現している。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog.tsx,255,14,,違反,TrappedFigure を単独liに置く構成と inert の検査で表現可能。触れる例と静止図を見分けさせるデザイン上の決まりは GAME-007/DESIGN の正本へ移す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,22,1,,適合,renderWithoutRouter の MemoryRouter wrapper は結果画面のナビゲーションリンクを成立させるための非自明なテスト環境の制約であり、render の直上にある。残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,27,1,,違反,盤面図の第1行は board の '#.#..' と行優先の添字を重複して記述。cellAt 等で添字を表し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,28,1,,違反,盤面図の第2行は '...##' と行優先の添字の転記。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,29,1,,違反,盤面図の第3行は '..###' と行優先の添字の転記。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,30,1,,違反,盤面図の第4行と S/G は board の '.....' と createPlay の position=17/goal=18 で表現済み。名前付き座標にして削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,31,1,,違反,盤面図の第5行は '#...#' と行優先の添字の転記。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,40,1,,違反,result の drawnCellCount=130・optimalMoveCount=6 と score.ts の200ms/2500ms の式から41秒と再現できる。計算をテストに表し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.test.tsx,179,7,,違反,getSwipeDirection の単体テストと直下の onSlide を一度だけ通知するテスト名・assertion が役割分担を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,35,5,,違反,cells と readonly IceFloorMazeStateCell[] が意味を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,37,5,,違反,blocks の名前・型と盤面の受け渡しで表現可能。必要なら blockCellIndices に改名し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,40,5,,違反,position を pieceCellIndex 等に改名すれば明確。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,82,3,,違反,showTrappedNotice の条件と IceFloorMazePlay.test.tsx の滑り着くまで知らせず既存表示は継続する検査で表現済み。PZL-011 の詰みの知らせの決まりに沿い削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,93,7,,一部違反,target の包含・defaultPrevented 判定は実装で表現済み。GamePlayFrame と外側に描画するメニュー・ダイアログを分離しているため window listener を範囲で絞る理由だけを targetsPlayArea の直上に残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,111,7,,違反,event.repeat の除外と押し続けでは滑らせないテストで表現済み。操作を連打させない決まりと意図は PZL-011 の正本へ。削除。
+file,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.test.ts,,,,候補なし,基準SHAの全文とTypeScript構文木のトークン間を確認し、コメント0件。閾値・方向のパラメータ化テストの全体を確認。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,6,1,,一部違反,whole/start-targets の分岐・touch-none と pointerType 条件は実装、TouchableExample.test.tsx の指とマウスの入力検査で表現できる。スクロールする遊び方では開始要素だけが touch-action:none を担うというブラウザ上の利用側との契約を該当prop/属性に残し、画面ごとの使い分けは GAME-007 の正本へ。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,22,1,,違反,SWIPE_THRESHOLD_PX と getSwipeDirection の閾値分岐、IceFloorMazeSwipeArea.test.ts の閾値・揺れ検査で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,54,1,,一部違反,属性名と startsOnSwipeStartTarget は開始位置を表す。親が touch-none を付けない start-targets では属性を付ける側がスクロールを抑止する必要があるという実装契約だけを残す。HowToPlayBoard の touch-none 指定を参照。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice.tsx,7,1,,違反,TRAPPED_NOTICE_LABEL の名前と IceFloorMazeHowToPlayDialog の同定数利用で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice.tsx,10,1,,違反,playMenuOperationItems.restart.icon の共有参照で一致を表す。リセットとの取り違えを避ける意図は共通操作のデザインの正本へ、ここでは削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,46,1,,違反,steps の directions/target と cellAt、tutorial/tutorial.test.ts の最短経路検査で表現可能。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,57,1,,違反,remainingDirections と performAll による beforeLastMoveProgress/completedProgress の構築で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,64,1,,一部違反,slide-timing.ts の3マス141msと GUIDED_SLIDE_SETTLE_MS=900 から500msは滑り完了後かつ次の印の前である。slideFinishedMs をより明示的な名前又は計算にし、二つの時刻の間に置くテスト上の制約だけを残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,209,3,,違反,renderSettledTutorial の名前と renderTutorial/advanceTime(nextStepCueEnoughMs) の処理で表現可能。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,216,5,,適合,IceFloorMazeTutorial.tsx の Date.now による入力抑止と fake timer が同じ時間軸を使う必要がある。Date を偽装する理由を設定直上に示しており残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,64,3,,違反,playStart の有無と finish の home/play 分岐が契約を表す。GAME-010 に開いた場所と終え方の決まりがある。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,66,3,,違反,useState の初期値と restart/handleRestart/handleClose の処理、再開テストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,76,1,,違反,GUIDED_SLIDE_SETTLE_MS と shownProgress/spotlitCells の分岐、滑り後に一言と印を切替えるテストで表す。見届けさせる体験の意図は PZL-011 のチュートリアルへ。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,77,1,,違反,slide の settling 分岐と setSettledProgress、滑り終えた後の入力を受けるテストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,83,1,,違反,soundProgressByPhase の solved:clearing 対応表の言い換え。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,91,1,,一部違反,ignoreSlideAnimationActivity の空実装は名前で表現済み。IceFloorMazeBoard が動きを所有し、guided の入力抑止は時刻で判定するためコールバックを消費しないという理由だけを renderBoard の該当props付近に置く。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,118,3,,違反,guidedMove の progress/previous と shownProgress の分岐、滑り完了後に言葉を切り替えるテストが説明を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,131,3,,違反,lastSlide/blockedInput の型と board/sound フックへの受け渡し、createIceFloorMazeLastSlide で表現済み。id の非自明な契約は137行の理由に集約し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,137,3,,適合,games/play-sound-effects.ts の useOperationSound は playedOperationIdRef が同じ id の再生を抑止する。restart でも inputIdRef をリセットしない理由が直上にあり残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,139,3,,違反,guidedMovedAtRef の名前と Date.now の代入・経過時間の早期return、入力抑止テストが説明を表す。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,147,3,,違反,settling と shownProgress の previous 分岐および滑りを見届けるテストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,157,3,,違反,GAME-010 が手を離した後にヒント要求時だけ表示し割り込まない決まりを既に定めている。hintRequestedProgress の一致条件と消去テストに委ね削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,167,3,,違反,PZL-011 に向きを見せると読みを不要にしてしまう意図が既にある。steps[0] の条件と指のしぐさの有無のテストで表現し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,177,3,,違反,teachesOperation と spotlitCells=[] の分岐、覆わないテストで表現済み。教育上の決まりは PZL-011/GAME-010 の正本へ。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,218,5,,違反,event.repeat の除外は条件で明確。プレイ画面と同じ入力の決まり・意図は PZL-011 に置きテストで固定し削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,224,3,,一部違反,open/playing と window の listener で入力範囲は表現済み。TutorialOverlay が全画面を所有し盤面のフォーカスに限定しない実装上の理由だけを listener の直上に残す。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,254,7,,違反,Date.now の経過時間と早期return、setSettledProgress および二つのタイミングの入力テストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,274,7,,違反,next===progress の recall と slide.status===blocked の分岐、押し戻し・音・印のテストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,303,13,,一部違反,tutorial/tutorial.test.ts の自由プレイ開始位置から到達する停止位置すべてにゴールへの経路がある検査を確認。詰みを知らせない方針・盤面の設計意図は PZL-011 のチュートリアルへ、entersTrap=false の言い換えは削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,320,3,,違反,restart と finishTutorialIntro の処理およびもう一度のテストで表現済み。導入を通さない決まりは GAME-010 に既存。削除。
+comment,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,349,11,,適合,tutorial/tutorial.ts の performIceFloorMazeTutorialAction は ignored/solved/continued/stepped だけを返し、ルール違反の結果を生じない。共通 getTutorialMessage の violationSettled を常に true にする理由が引数の直上にあるため残す。
+comment,frontend/src/games/ice-floor-maze/ui/arrow-key-direction.ts,10,1,,違反,directionByArrowKey と ?? null で変換内容を表し、Play/Tutorial/HowToPlayBoard の共通呼出しで再利用を表現済み。削除。
