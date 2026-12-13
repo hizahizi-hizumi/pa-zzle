@@ -1,0 +1,36 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,.claude/skills/add-puzzle/assets/alignment-sample.html,87,3,,一部違反,前回判定維持。sol/stateは命名・状態定数へ。doneは96–97行のopt.dimと不一致。
+comment,.claude/skills/add-puzzle/assets/alignment-sample.html,110,3,,違反,前回判定維持。5×5は111行の配列で表現済み。削除。
+comment,.claude/skills/add-puzzle/assets/alignment-sample.html,122,3,,違反,前回判定維持。17行の表示文言と126–128行の処理に重複。削除。
+comment,.claude/skills/add-puzzle/assets/alignment-sample.html,131,3,,違反,前回判定維持。盤面データの見出し。必要なら関数分割。
+comment,.claude/skills/add-puzzle/assets/alignment-sample.html,135,3,,要追加確認,前回判定維持。模様と論理難度の主張が混在。136行の生成盤面を検証して処置を決める。
+comment,.claude/skills/add-puzzle/assets/final-review-sample.html,171,3,,一部違反,172–185行のsol/stateを明確な名前・状態定数で表現。doneは実際のopt.dimと異なるため削除。
+comment,.claude/skills/add-puzzle/assets/final-review-sample.html,195,3,,違反,198–201行のhero/hint-now/hint-lighterで用途と比較を表現済み。削除。
+comment,.claude/skills/adr-create/scripts/next-number.sh,1,1,,対象外,前回判定維持。シェバンはインタープリター指定。維持。
+comment,.claude/skills/brush-up-puzzle/scripts/measure-sounds.py,1,1,,一部違反,計測概要と指標は63行の出力とSKILL.md 37行に重複。1行目は55行のCLI説明として利用されるため消さずCLI用定数へ。4–5行の無音追加の理由・短音の読み方は計測条件として残し36–41行付近へ。ffmpeg依存と使用例はSKILL.md 180行・58–59行の検査に委ねる。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,1,1,,対象外,Node起動指定のシェバン。維持。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,2,1,,違反,capture_framesの名前とUSAGE 14–16行で目的を表現済み。削除。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,3,1,,対象外,空の行コメント。4–6行と一続きの区切りで意味なし。整理時に削除可。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,4,1,,適合,候補間でクラス名を共有するため別documentにする理由。75–85行で候補別ページを生成しcontract.md 4節のstyle全体適用が根拠。80行直上へ移すのが望ましい。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,5,1,,違反,90–102行のtimes/frames/figcaptionで表現済み。4行の理由だけ残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,6,1,,違反,101–102行の静止ポーズと113–114行のファイル名・出力、USAGEに重複。削除。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,1,1,,対象外,Python起動指定のシェバン。維持。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,2,1,,一部違反,検査項目の列挙は関数群・contract.mdと重複。決定的検査と実ブラウザ観察・人間による質評価の境界はSKILL.mdの検査手順に集約し、CLI利用箇所を確認して必要な概要のみ残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,30,1,,適合,許可リストの正本がglobals.cssの両テーマであることは35–40行の値だけから分からない。定義元参照を残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,31,1,,違反,インラインSVGのvar参照とテーマ追従はcontract.md 3・4節に明記。重複部分を削除し必要なら正本参照にする。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,32,1,,違反,ゲーム固有の意味があるトークンのみ写す決まりはcontract.md 3節の正本へ。33行と合わせて削除。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,33,1,,違反,共通UIの面色を写さない条件はcontract.md 3節と重複。32行と合わせて削除。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,34,1,,一部違反,observe_animation.cjsとmake_review_gallery.pyの参照先は保守時の探索に有用だが後者は30行でAPP_COLOR_TOKENSをimportしておりコードで追える。前者の独立したホスト定義との同期が必要ならその理由だけ残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,41,1,,一部違反,古いWebKitでの非対応はcontract.md 6節と671行以降のWARNに重複。実際に描画が欠落する条件の根拠が必要ならmotion.mdへの参照を残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,42,1,,違反,hex/rgb指定とresolve_color.pyの案内は671行以降のWARNおよびcontract.md 3節に重複。削除。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_self_review.py,1,1,,対象外,前回判定維持。シェバン。維持。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/check_self_review.py,37,1,,違反,前回判定維持。PLAYBACK_CHECKS・required_checks・unknown_checksの処理から読める。削除。
+file,.claude/skills/add-puzzle/assets/alignment-sample.html,,,,要追加確認,5件判定済み（135行は要追加確認）。3行URLの//は非コメント。初回候補IDとの照合は未確認。
+file,.claude/skills/add-puzzle/assets/final-review-sample.html,,,,要追加確認,2件判定済み。3/29/34/39/44/49/54行のURL内//は非コメント。初回候補との照合未確認。
+file,.claude/skills/adr-create/scripts/next-number.sh,,,,候補なし,全5行を確認。1行のシェバン以外に説明コメントなし。
+file,.claude/skills/brush-up-puzzle/scripts/measure-sounds.py,,,,要追加確認,Python tokenizeでコメント0件、ASTでdocstring1件を確認し判定済み。初回候補との照合未確認。
+file,.claude/skills/design-game-pictogram-showcase/scripts/capture_frames.cjs,,,,要追加確認,1–6行判定済み。テンプレート文字列を含む全体の構文抽出・初回候補照合は未確認。
+file,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,,,,未確認,1–42行の候補9件を判定済み。次は60行のコメント。43行以降の全候補と初回抽出照合が残る。
+file,.claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs,,,,未確認,1行から未確認。79行file://は文字列でありコメントではない（前回の観察）。
+file,.claude/skills/design-game-pictogram-showcase/scripts/check_self_review.py,,,,要追加確認,前回2件を維持。tokenizeでコメント2件、ASTでdocstring0件を確認。初回候補との照合未確認。
+file,.claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py,,,,未確認,1行から未確認。452/458/468/797行の埋め込みJS候補と923/953行のCSS IDを構文確認する。
