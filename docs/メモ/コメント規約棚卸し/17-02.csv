@@ -9,14 +9,14 @@ comment,frontend/src/games/reflection/tutorial/tutorial.ts,91,3,,違反,pointed�
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,95,1,,違反,spotlightReasonsの空配列と操作手順のテスト809行で表現済み
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,103,3,,違反,createMistakenHintの空配列とヒントテストで表現済み
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,125,1,,一部違反,position-1は式に重複。辺ごとの向きは座標契約・テストへ
-comment,frontend/src/games/reflection/tutorial/tutorial.ts,133,1,,要追加確認,盤面図はsolutionとcomputeReflectionCluesから導出可能。図の数値一致と仕様への移動可否を確認
+comment,frontend/src/games/reflection/tutorial/tutorial.ts,133,1,,違反,"基準SHAのparseReflectionBoardとtraceReflectionLaserで上下左右の20ヒントを計算し図と全一致を確認。図はsolutionとcomputeReflectionCluesで再現できるため削除し、必要な一致保証は盤面テストへ"
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,267,1,,違反,stepsとfreePlacementsの連結順に重複
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,312,1,,違反,getStepStartBoardとsteps.sliceの言い換え
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,338,3,,適合,先頭の変更マスだけを取れる前提はisWithinStepの変更数制約で裏付け
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,350,1,,違反,isWithinStepの分岐と操作制約テスト436行以降で表現済み
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,398,1,,違反,isPiecePlacedの比較式を言い換え
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,458,3,,一部違反,laserEntryへの代入はコードに重複。閉じる操作との共通化理由は必要なら残す
-comment,frontend/src/games/reflection/tutorial/tutorial.ts,480,1,,要追加確認,呼出条件とgetStepLightEntryの全一致時のフォールバックの関係を確認
+comment,frontend/src/games/reflection/tutorial/tutorial.ts,480,1,,違反,"describeStepは配置済み・choice非none・lightEntryありでdescribeLightを呼ぶ。getStepLightEntryは不一致の決め手優先で全一致時も先頭へ戻るため「違反のときだけ」の説明は限定的。呼出条件はコード・tutorial.test.ts 655〜690行に置き、削除"
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,484,3,,適合,距離が同じ場合に退出先を説明する理由。tutorial.test.ts 677行の検証あり
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,524,1,,違反,findとフォールバックの式を言い換え。光の表示は833行以降のテストへ
 comment,frontend/src/games/reflection/tutorial/tutorial.ts,576,1,,違反,共通進行との責務分担は共通契約へ
@@ -40,67 +40,67 @@ comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog.tsx,127,1,,�
 comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog.tsx,133,1,,違反,scoreLeadsの文言とREFLECTION_SPEED_ZERO_SCORE_RATIO、同名テスト134〜149行に重複。削除
 comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog.tsx,138,1,,違反,PZL-006評価とscore.tsの速さのみの配点、session.test.ts 363行および同名テスト134〜149行で表現済み。削除
 comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog.tsx,144,1,,違反,GAME-007の本番と同じ見た目・判定・遷移の決まりとgame-structure.mdに重複。TouchableExampleへの参照は実装から読めるため削除
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog.tsx,247,17,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.test.tsx,36,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,20,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,23,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,30,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,41,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,51,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,61,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,62,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.test.tsx,51,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.test.tsx,71,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.test.tsx,78,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,38,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,48,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,50,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,71,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,91,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,116,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,208,5,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample/use-touchable-example.ts,30,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample/use-touchable-example.ts,57,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.test.ts,32,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,35,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,44,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,75,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,110,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,136,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,148,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,168,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,183,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,203,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,224,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,238,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,245,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,254,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,278,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,305,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,318,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.test.ts,31,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.test.ts,50,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.test.ts,108,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,8,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,38,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,58,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,67,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,82,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,97,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,106,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,115,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,121,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,127,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,142,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,155,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,167,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,184,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,195,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,12,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,26,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,30,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,35,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
-comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,38,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog.tsx,247,17,,違反,"score.tsのcalculateReflectionReadingMsとcalculateReflectionTrialMsおよびcalculateReflectionSpeedFullScoreMsが基準時間を計算し、PZL-006評価と表示文が目的を表す。コメントは試し置きとの中間も省略しており削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.test.tsx,36,1,,違反,"countPlacedPiecesとlabels・within・getAllByRoleのフィルタで数える対象と方法が明示済み。本番盤面の利用はGoalPlaybackのReflectionBoardで確認できる。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,20,1,,一部違反,"GOAL_START_HOLD_MSの説明は名前と初期盤面テスト85行に重複。読む時間を確保する演出意図はGAME-007または演出契約へ移し、値自体の言い換えを削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,23,1,,一部違反,"GOAL_PLACE_INTERVAL_MSと103行のテストが間隔と順次配置を表す。緑になる数字を追う演出意図はGAME-007・PZL-006の遊び方の決まりへ移す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,30,1,,違反,"placeGoalPiecesのorder.sliceとcells.mapおよびGoalPlayback.test.tsx 66行のテストで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,41,1,,違反,"goalSizeStyleのmin・getReflectionFigureExtent・replay行高さ・上限変数の式を言い換えている。意味のある制約は名前付き中間値とレイアウト検証で表現する"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,51,1,,違反,"ReflectionBoardへのboard・progress渡しとGoalPlayback.test.tsx 103〜113行の演出・無音の検証、GAME-007のゴール盤面契約で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,61,3,,一部違反,"タイマーはuseEffect内のsetTimeoutで明示。playCountが再生中の再実行トリガーという非自明な理由は直下の抑制理由に集約する"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback.tsx,62,3,,適合,"useEffectの依存playCountは本文で参照せずreplayで増加する。再生開始時にタイマーを張り直すためのBiome抑制理由であり必要"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.test.tsx,51,1,,違反,"renderInPanelの名前とHowToPlayExamplePanelへの配置で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.test.tsx,71,1,,一部違反,"readClueLabelsは名前と正規表現で対象が分かる。盤面のgroup外にあるため検索範囲を広げる理由は盤面のDOM構造に対応し、必要ならその理由だけ残す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.test.tsx,78,1,,違反,"readHintedLabelsとdata-how-to-play-press-hint・closestの取得で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,38,1,,違反,"captionの3種類は型とrenderCaptionContentのswitch・matchLabels等、同名テスト148・220・232・246行以降で表現済み。説明のための補助表示はGAME-007に置く"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,48,3,,違反,"captionの任意型とcase undefinedのreturn undefinedで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,50,3,,違反,"initialBoardの任意型とuseTouchableExampleの初期化・hasReflectionExampleChanged(next, initial)、同名テスト204行で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,71,1,,違反,"describeLightのtraceReflectionLaser・sideWords・fromと同名テスト148行が表現。どの辺からの光かを明示する表示契約は遊び方の文書へ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,91,1,,一部違反,"Mapによる重複除去とreachable boardsの列挙は実装に明示。表示文の変化で幅を変えないため全候補を列挙する理由のみHowToPlayCaptionLayersへ渡す箇所に残す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,116,1,,違反,"useTouchableExampleとReflectionBoard・ReflectionStockのprops、renderCaptionContent、GAME-007の本番部品契約に重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample.tsx,208,5,,適合,"display:contentsを使う理由はCSS変数の継承だけを目的に余計なレイアウトボックスを作らず親の並びを維持するため。直下のcn(contents)と対応"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample/use-touchable-example.ts,30,1,,違反,"useStateの初期化・applyのreportChange・useReflectionSoundEffectsとHowToPlayExamplePanelの再生成契約で表現済み。GAME-007の本番同等の決まりに重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample/use-touchable-example.ts,57,3,,違反,"useHowToPlayExampleSelectionとcancelSelectionへの接続およびReflectionPlayのEscape処理で表現済み。同じ操作の契約はGAME-007と操作テストへ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.test.ts,32,1,,違反,"playHandのexample.hand.slice(0,count).reduceで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,35,1,,違反,"ReflectionExampleBoardのsession・handStep型とgetNextHandStep・getReflectionExampleHint、example-board.test.tsの手順検証に重複。時間非使用はEXAMPLE_OPERATED_ATと例の契約へ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,44,1,,適合,"EXAMPLE_OPERATED_ATを全操作で0に固定する理由は例で経過時間を利用しないため。定数名や値だけでは固定理由を表さない"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,75,1,,違反,"isAtStartの比較式に盤面・selection・laserEntryが明示済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,110,1,,違反,"getNextHandStepのisAtStart・expected比較・return nullとヒントテストで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,136,1,,一部違反,"keepPlayingUnlessCompletesの分岐は名前・式・figure-boards.test.tsの完成を見せない例の検証に重複。揃った初期盤面を戻しただけで操作不能になるため再開するという理由を残す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,148,1,,違反,"tapReflectionExampleのapplyTargetの分岐と参照同一性のreturn boardで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,168,1,,違反,"clearReflectionExampleSelection・clearReflectionSessionSelection・getNextHandStepのnullとテスト309行に重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,183,1,,違反,"removeReflectionExamplePiece・removeReflectionSessionPieceとgetNextHandStepのnullで表現済み。操作キーの契約は操作テストへ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,203,1,,違反,"getReflectionExampleHintのstatus・handStep・配列境界の分岐に明示済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,224,1,,一部違反,"hasReflectionExampleChangedの比較式とテスト219〜246行で表現済み。選択だけで元に戻す操作を出さない意図は遊び方の決まりへ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,238,1,,違反,"listReflectionExampleClueMatchesの呼出と同名テスト258行で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,245,1,,違反,"isReflectionExampleClueMatchedの名前とgetReflectionEntryIndex・matchesの添字参照に重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,254,1,,違反,"findReflectionExampleUnmatchedExitClueのガードとtrace.exit参照、TouchableExample.test.tsx 232行の表示検証で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,278,1,,一部違反,"初期盤面と移動・戻し盤面の列挙は実装とテスト321行に重複。全探索をしない理由は1ピースの例に限れば全到達状態を網羅できること。呼出側の幅計算の前提として残す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,305,1,,違反,"getReflectionExampleLaserのentry・trace戻り型とtraceReflectionLaser呼出で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/example-board.ts,318,1,,違反,"ReflectionExampleCompletionの列挙とjudgeReflectionExampleCompletionの分岐、同名テスト270行以降で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.test.ts,31,1,,違反,"isMatchedAtStartの名前とlistReflectionClueMatches・getReflectionEntryIndexで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.test.ts,50,1,,違反,"listHandBoardsとexample.handの反復・tapReflectionExampleで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.test.ts,108,1,,違反,"moveFirstPieceAwayAndBackの名前とtargetsの[from,to,to,from]・reduceで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,8,1,,違反,"ReflectionHowToPlayExampleのフィールド名・型、createExampleProblem・getReflectionExampleHint・keepPlayingUnlessCompletes、figure-boards.test.tsの契約検証に重複。必要な製品上の決まりはGAME-007へ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,38,1,,一部違反,"createLightExampleのhand・showsStock等で何をするかは明示。2回の配置操作ではなく1回の光路表示を誘導する設計意図は遊び方のルール例の方針へ移す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,58,1,,違反,"createPieceExampleがrowsをsolutionとboardの両方に渡し、figure-boards.test.tsの描く数字がどれも合うテストで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,67,1,,違反,"countRuleExamplesの盤面・focusEntryとfigure-boards.test.tsの距離不一致検証で表現済み。具体値の保証が必要ならテストへ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,82,1,,違反,"exitRuleExamplesの盤面・focusEntryとfigure-boards.test.tsの入口一致・出口不一致テストで表現済み。具体値は必要ならテストへ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,97,1,,一部違反,"鏡と光の方向はmirrorRuleExamples・光の進み方のテストで表現できる。上下の帯を揃えて比較しやすくするため同じ入口を選ぶ意図を遊び方の設計契約へ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,106,1,,一部違反,"距離と配置はreflectorRuleExamplesから導出可能。上下の数字を描き全方向の反射を確かめさせる学習意図は遊び方のルール説明契約へ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,115,1,,違反,"doubleMirrorRuleExamplesの盤面とtraceReflectionLaser、対の光の進み方のテストに重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,121,1,,違反,"blackHoleRuleExamplesの盤面とtraceReflectionLaser、対の光の進み方のテストに重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,127,1,,違反,"completionRuleExampleのsolution・board・showsStock・hand・completesと完成のテストで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,142,1,,違反,"placeOperationExampleのhandのstock slashとcellIndex 0・8で表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,155,1,,違反,"moveOperationExampleのhandと盤面で移動は表現済み。入れ替えの振る舞いは本番sessionの契約・操作テストに置く"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,167,1,,違反,"swapOperationExampleのhandと置き換え後に戻すテストで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,184,1,,違反,"laserOperationExampleのfocusEntry・hand・visibleEntries省略とTouchableExampleの表示テストで表現済み。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards.ts,195,1,,違反,"goalFigureのsolution・orderとGoalPlaybackが順次配置を表現。基準SHAで光の一致数を計算すると10→13→13→15→18→20で毎回増えるという記述は正確でない。増加条件が必要ならテストへ"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,12,1,,一部違反,"具体値と式・ブレークポイントはクラス文字列に重複。ゴールと例の視覚的な揃え方は遊び方の表示契約へ。Tailwindが動的なクラス名を検出しないためリテラルにする理由は残す"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,26,1,,一部違反,"reflectionGoalUnitMaxClassNameの名前は重複。例のマスと上限を揃える制約は共通定数・表示契約で表現する"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,30,1,,違反,"getReflectionFigureSideとgetReflectionFigureExtentの式に重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,35,1,,違反,"CLUE_BAND_UNITSとgetReflectionBoardOrigin().x、board-geometryの契約に重複。削除"
+comment,frontend/src/games/reflection/ui/ReflectionHowToPlayDialog/figure-size.ts,38,1,,一部違反,"frame・boardとhasBandによる上下左右の数式の説明は重複。上下を詰め左右を対称に残す選択理由は余白・格子の中心揃えという非自明な制約として残すか表示契約へ"
 comment,frontend/src/games/reflection/ui/ReflectionPlay.test.tsx,31,1,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
 comment,frontend/src/games/reflection/ui/ReflectionPlay.test.tsx,48,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
 comment,frontend/src/games/reflection/ui/ReflectionPlay.test.tsx,49,3,,未確認,候補抽出のみ。周辺実装・テスト・仕様との照合が必要
