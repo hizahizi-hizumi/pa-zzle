@@ -13,11 +13,6 @@ import { UnitVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/To
 import { useTouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example";
 import { cn } from "@/lib/utils";
 
-
-
-
-
-
 type TouchableExampleCaption = "unit" | "given";
 
 type TouchableExampleProps = {
@@ -25,20 +20,8 @@ type TouchableExampleProps = {
   caption?: TouchableExampleCaption;
 };
 
-
-
-
-
-
 const figureCellSizeClassName =
   "[--nanpure-figure-cell:min(40px,calc((100cqw-4px)/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
-
-
-
-
-
-
-
 
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const {

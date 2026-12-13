@@ -21,7 +21,6 @@ import {
   listMagicSquareLines,
 } from "@/games/magic-square/puzzle/board";
 
-
 type ReadEquation = {
   cells: readonly number[];
   coefficients: readonly number[];

@@ -381,8 +381,8 @@ export function FukumenzanTutorial({
           active={spotlighting && (marked || spotlitPlaces.includes(place))}
           className="inset-[6%] rounded-[14%]"
         />
-        { }
-        { }
+        {}
+        {}
         {marked &&
           (pointedLetter === letter &&
           (stepPointer === null ? last : stepPointer.place === place) ? (
@@ -455,7 +455,7 @@ export function FukumenzanTutorial({
           </TutorialCrossFadeIntroScene>
         </div>
         <div className="mx-auto grid w-full max-w-sm shrink-0 grid-cols-2">
-          { }
+          {}
           <div
             className="col-start-2 grid"
             {...fukumenzanSelectionKeeperAttributes}

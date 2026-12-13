@@ -13,25 +13,17 @@ import {
 import { orderFromSelected } from "@/views/PuzzleSelectionView/carousel-order";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
-
 export type FramedSheetPictures = {
   sheetUrl: string;
   groovesUrl: string;
 };
 
-
-
-
-
 const FRAMED_PICTURE_INSET = 0.16;
 const FRAMED_PICTURE_SIZE = 1 - FRAMED_PICTURE_INSET * 2;
 
-
 type PaperSize = { width: number; height: number; pixelRatio: number };
 
-
 const MAX_PIXEL_RATIO = 3;
-
 
 export function findFramedSheetOffsetPx(
   preview: Pick<
@@ -48,7 +40,6 @@ export function findFramedSheetOffsetPx(
     Math.min(preview.firstRow * squareSize, sheetHeight - height),
   );
 }
-
 
 function toSheetArea(
   preview: GameSelectionSheetPreview,
@@ -74,7 +65,6 @@ type CachedPictures = {
   pictures: FramedSheetPictures;
   release: () => void;
 };
-
 
 let cachedPictures: ReadonlyMap<string, CachedPictures> = new Map();
 const cacheListeners = new Set<() => void>();
@@ -149,9 +139,7 @@ async function drawPictures(
   };
 }
 
-
 const latestRequestedKeys = new Map<string, string>();
-
 
 function requestPictures(
   preview: GameSelectionSheetPreview,
@@ -204,10 +192,6 @@ function readCurrentPictures(
   }
   return current;
 }
-
-
-
-
 
 export function useFramedSheetPictures(
   scrollerRef: RefObject<HTMLDivElement | null>,

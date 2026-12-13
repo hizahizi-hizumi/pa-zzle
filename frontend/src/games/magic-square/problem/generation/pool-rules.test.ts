@@ -12,7 +12,6 @@ import {
 } from "@/games/magic-square/problem/generation/symmetry";
 import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 
-
 const caseById = new Map(reference.cases.map((entry) => [entry.id, entry]));
 
 function candidateOf(id: string) {

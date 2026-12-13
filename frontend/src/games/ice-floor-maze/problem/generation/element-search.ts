@@ -23,7 +23,6 @@ import {
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-
 export type ElementSearchSettings = {
   iterations: number;
   stopWhenAccepted: boolean;

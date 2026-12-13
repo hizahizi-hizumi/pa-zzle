@@ -26,7 +26,7 @@ export function TrappedFigure() {
         goal={trappedFigure.goal}
         trail={trappedFigure.trail}
       />
-      { }
+      {}
       <span
         aria-hidden="true"
         inert

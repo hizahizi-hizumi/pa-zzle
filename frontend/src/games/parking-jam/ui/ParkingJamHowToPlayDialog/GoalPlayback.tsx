@@ -15,20 +15,13 @@ import { getParkingJamGoalCellStyle } from "@/games/parking-jam/ui/ParkingJamHow
 import { HowToPlayBoard } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-
 const GOAL_START_HOLD_MS = 1500;
 
-
 const EXIT_ANIMATION_MS = 520;
-
-
-
-
 
 const GOAL_EXIT_INTERVAL_MS = EXIT_ANIMATION_MS + 280;
 
 const initialGoalState = createParkingJamInitialState(goalFigure.board);
-
 
 const goalStates: readonly ParkingJamState[] = listGoalStates();
 
@@ -45,7 +38,6 @@ function listGoalStates(): ParkingJamState[] {
 
 const exitCount = goalFigure.moves.length;
 
-
 function getExitOperation(
   step: number,
   playCount: number,
@@ -55,18 +47,11 @@ function getExitOperation(
     return null;
   }
   return {
-
     id: playCount * (exitCount + 1) + step,
     type: "exited",
     ...move,
   };
 }
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
@@ -127,8 +112,6 @@ export function GoalPlayback() {
               state={goalStates[step] ?? initialGoalState}
               selectedVehicleId={null}
               operation={skipped ? null : getExitOperation(step, playCount)}
-
-
               clearing={!skipped && step === exitCount}
               onClearAnimationComplete={finishClearing}
             />

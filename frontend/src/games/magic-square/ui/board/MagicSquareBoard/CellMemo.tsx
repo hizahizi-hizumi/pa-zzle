@@ -3,13 +3,11 @@ import type { MagicSquareMemo } from "@/games/magic-square/puzzle/state";
 import { scaleByMagicSquareCell } from "@/games/magic-square/ui/board/board-layout";
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 
-
 const MEMO_FONT_RATIO = 0.26;
 
 type CellMemoProps = {
   memo: MagicSquareMemo;
 };
-
 
 export function CellMemo({ memo }: CellMemoProps) {
   return (

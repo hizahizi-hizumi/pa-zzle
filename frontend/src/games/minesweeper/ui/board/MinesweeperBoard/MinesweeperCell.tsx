@@ -138,7 +138,7 @@ export function MinesweeperCell({
       className={getCellClassName(view)}
     >
       <MinesweeperCellFace view={view} />
-      { }
+      {}
       <TutorialSpotlight
         active={spotlit}
         className={getMinesweeperBoardCellShapeClassName(view)}

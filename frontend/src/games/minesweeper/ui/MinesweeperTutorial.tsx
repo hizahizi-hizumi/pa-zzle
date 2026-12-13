@@ -312,10 +312,7 @@ export function MinesweeperTutorial({
             startCoveredCellIndices={startCoveredCellIndices}
             onComplete={onSceneEnd}
           >
-            {
-
-
-}
+            {}
             <MinesweeperBoard
               key={goalShown ? "goal" : "play"}
               rows={MINESWEEPER_TUTORIAL_ROWS}

@@ -96,7 +96,7 @@ export function IceFloorMazeTutorialLayer({
           className="absolute"
           style={getCellStyle(board, cue.cellIndex)}
         >
-          { }
+          {}
           <span className="absolute inset-1">
             <TutorialCue kind="mark" recallId={cue.recallId} />
           </span>
@@ -108,7 +108,7 @@ export function IceFloorMazeTutorialLayer({
           className="absolute"
           style={getCellStyle(board, cue.swipe.cellIndex)}
         >
-          { }
+          {}
           <span className="absolute inset-1">
             <TutorialCue
               kind="pointer"

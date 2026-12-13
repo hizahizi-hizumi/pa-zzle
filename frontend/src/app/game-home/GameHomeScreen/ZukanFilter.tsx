@@ -77,7 +77,7 @@ export function ZukanFilter({
           </>
         )}
       </p>
-      { }
+      {}
       <Button
         variant="outline"
         size="sm"

@@ -5,7 +5,6 @@ import type {
 import { iceFloorMazeCells } from "@/games/ice-floor-maze/puzzle/board";
 import { ICE_FLOOR_MAZE_STATE_LIMIT } from "@/games/ice-floor-maze/puzzle/state-graph";
 
-
 export const CELL_ICE = 0;
 export const CELL_ROCK = 1;
 export const CELL_BRITTLE = 2;

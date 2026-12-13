@@ -68,7 +68,7 @@ export function HowToPlayUnitVerdicts({
                 </span>
               </span>
             )}
-            { }
+            {}
             <span className="relative w-full">
               <span
                 className={cn(
@@ -98,14 +98,14 @@ export function HowToPlayUnitVerdicts({
                   ]}
                 />
               </span>
-              { }
+              {}
               {answer === null ? null : <span className="sr-only">。</span>}
             </span>
           </span>
         );
       })}
-      { }
-      { }
+      {}
+      {}
       <span
         aria-hidden="true"
         className="relative col-span-full row-start-2 h-lh"

@@ -16,7 +16,6 @@ import {
   toTsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/search-position";
 
-
 export type TsumeShogiDecisionFeatures = {
   remainingPlies: number;
   checkCount: number;

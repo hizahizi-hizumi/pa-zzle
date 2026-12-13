@@ -14,30 +14,16 @@ import {
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
 import { prefersReducedMotion } from "@/lib/motion";
 
-
 const GOAL_START_HOLD_MS = 700;
 
-
 const GOAL_PLACE_INTERVAL_MS = 260;
-
 
 const GOAL_CLEAR_DELAY_MS = 300;
 
 function ignore(): void {}
 
-
-
-
-
 const units = getMagicSquareFrameUnits(goalBoard.answer.size);
 const goalWidth = `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), (100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) * ${units.columns / units.rows})`;
-
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const order = useMemo(
@@ -122,7 +108,7 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div role="img" aria-label="ゴールの盤面">
-          { }
+          {}
           <div
             aria-hidden="true"
             inert

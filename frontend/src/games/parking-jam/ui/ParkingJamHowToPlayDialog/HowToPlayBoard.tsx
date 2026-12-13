@@ -68,7 +68,7 @@ export function HowToPlayBoard({
         frame="figure"
         touchLock="vehicles"
       />
-      { }
+      {}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [--how-to-play-unit:var(--parking-jam-figure-cell)]"

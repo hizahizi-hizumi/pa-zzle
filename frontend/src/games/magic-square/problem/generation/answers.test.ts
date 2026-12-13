@@ -14,7 +14,6 @@ import {
 } from "@/games/magic-square/puzzle/board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-
 function isMagicSquare(size: number, grid: MagicSquareGrid): boolean {
   const values = [...grid].toSorted((left, right) => left - right);
   return (

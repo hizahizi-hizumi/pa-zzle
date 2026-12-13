@@ -197,7 +197,7 @@ export function SolitaireHowToPlayDialog({
             runAmountExamples,
             { kind: "amount" },
           )}
-          { }
+          {}
           {renderPairRule(
             {
               text: "空いた列には/Kか/Kから/始まる並びを/置けます。",
@@ -298,12 +298,12 @@ export function SolitaireHowToPlayDialog({
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
-          { }
+          {}
           <HowToPlaySection
             title={SOLITAIRE_STUCK_NOTICE_LABEL}
             lead={`どう動かしても/もう/組札へ/運べないと/分かったら/盤面の下に/「${SOLITAIRE_STUCK_NOTICE_LABEL}」と/出ます。/「${undo}」で/何手か/取り消すか/「${restart}」を/押すと/続けられます。`}
           >
-            { }
+            {}
             <li>
               <StuckNoticeFigure />
             </li>

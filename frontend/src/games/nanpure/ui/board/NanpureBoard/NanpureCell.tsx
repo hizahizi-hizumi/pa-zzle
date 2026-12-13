@@ -92,7 +92,7 @@ export function NanpureCell({
       )}
       onClick={() => onSelect(cellIndex)}
     >
-      { }
+      {}
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span

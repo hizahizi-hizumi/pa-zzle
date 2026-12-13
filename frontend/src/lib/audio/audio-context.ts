@@ -1,4 +1,3 @@
-
 const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "keydown"];
 const DECODING_SAMPLE_RATE = 48000;
 const OUTPUT_LIMITING = {

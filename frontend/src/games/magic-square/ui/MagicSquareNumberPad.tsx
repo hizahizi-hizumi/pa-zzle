@@ -12,12 +12,10 @@ import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-
 export type MagicSquareValueCue = {
   value: number;
   recallId: number | null;
 };
-
 
 export type MagicSquareValueRejection = {
   id: number;
@@ -35,9 +33,6 @@ type MagicSquareNumberPadProps = {
 
   trailingActions?: readonly ReactNode[];
 
-
-
-
   besideBoardOnWideScreen?: boolean;
   rejection?: MagicSquareValueRejection | null;
 
@@ -54,19 +49,11 @@ const valueShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-
-
-
-
 const columnCountBySize: Readonly<Record<number, number>> = {
   4: 8,
   5: 7,
   6: 8,
 };
-
-
-
-
 
 const besideColumnCountBySize: Readonly<Record<number, number>> = {
   4: 3,
@@ -74,22 +61,15 @@ const besideColumnCountBySize: Readonly<Record<number, number>> = {
   6: 4,
 };
 
-
 const BESIDE_VALUE_WIDTH = "3.5rem";
-
 
 function getTrailingSlotCount(valueCount: number, columnCount: number): number {
   const remainder = valueCount % columnCount;
   return remainder === 0 ? columnCount : columnCount - remainder;
 }
 
-
-
-
-
 const SHORT_SCREEN_COMPACT_ROW_COUNT = 5;
 const shortScreenCompactValueClassName = "[@media(max-height:600px)]:h-9";
-
 
 function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
   switch (state) {
@@ -113,10 +93,6 @@ function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
       };
   }
 }
-
-
-
-
 
 export function MagicSquareNumberPad({
   size,
@@ -233,9 +209,6 @@ export function MagicSquareNumberPad({
         );
       })}
       {trailingActions.length > 0 && (
-
-
-
         <div
           className="flex items-center justify-end gap-1"
           style={{ gridColumn: "span var(--pad-trailing)" }}

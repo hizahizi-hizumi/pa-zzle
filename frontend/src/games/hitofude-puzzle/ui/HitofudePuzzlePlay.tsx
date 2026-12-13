@@ -144,7 +144,7 @@ export function HitofudePuzzlePlay({
         />
       )}
     >
-      { }
+      {}
       <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size] sm:px-6">
         <div
           className="relative aspect-square w-[min(100cqw,100cqh,40rem)]"

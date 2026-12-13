@@ -9,7 +9,6 @@ import { _private as stateSpace } from "@/games/ice-floor-maze/problem/generatio
 
 const { formatGenerationBoardRows, parseGenerationBoardRows } = stateSpace;
 
-
 type Entry = (typeof reference.candidates)[number];
 
 function toPortrait(outside: Entry["outside"]): Entry["outside"] {

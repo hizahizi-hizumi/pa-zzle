@@ -32,7 +32,7 @@ export function MinesweeperTutorialStatus({
         </span>
         <StatusMetric label="旗" value={flagCount} />
       </div>
-      { }
+      {}
       <span className="relative flex rounded-md">
         <InputModeToggle mode={mode} onChange={onModeChange} />
         {toggleCue !== null && (

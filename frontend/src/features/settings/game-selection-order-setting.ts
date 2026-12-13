@@ -82,8 +82,7 @@ function setOrder(gameIds: readonly string[]): void {
   currentOrder = [...gameIds];
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(currentOrder));
-  } catch {
-  }
+  } catch {}
   notify();
 }
 
@@ -91,8 +90,7 @@ function restoreDefault(): void {
   currentOrder = defaultOrder;
   try {
     window.localStorage.removeItem(storageKey);
-  } catch {
-  }
+  } catch {}
   notify();
 }
 
@@ -128,8 +126,7 @@ function setGameHidden(
         JSON.stringify(currentHiddenIds),
       );
     }
-  } catch {
-  }
+  } catch {}
   notify();
 }
 
@@ -137,8 +134,7 @@ function showAllGames(): void {
   currentHiddenIds = defaultHiddenIds;
   try {
     window.localStorage.removeItem(hiddenStorageKey);
-  } catch {
-  }
+  } catch {}
   notify();
 }
 

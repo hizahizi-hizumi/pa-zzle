@@ -6,7 +6,6 @@ import {
   transformMagicSquareGrid,
 } from "@/games/magic-square/problem/generation/symmetry";
 
-
 const caseById = new Map(reference.cases.map((entry) => [entry.id, entry]));
 
 function compose(

@@ -298,7 +298,7 @@ export function IceFloorMazeBoard({
                     to={lastSlide.to}
                   />
                 ) : null}
-                { }
+                {}
                 {goalCenter === null || isGoalBuried ? null : (
                   <g transform={`translate(${goalCenter.x} ${goalCenter.y})`}>
                     <IceFloorMazeGoalMark />

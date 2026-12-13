@@ -9,7 +9,6 @@ import {
   listMagicSquareLines,
 } from "@/games/magic-square/puzzle/board";
 
-
 function isMagicSquare(size: number, grid: MagicSquareGrid): boolean {
   const values = [...grid].toSorted((left, right) => left - right);
   return (

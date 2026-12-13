@@ -6,7 +6,6 @@ import {
 } from "@/games/magic-square/problem/generation/trial-solver";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-
 const UNLIMITED_MOVES = 1_000_000;
 
 function findReferenceCase(id: string) {

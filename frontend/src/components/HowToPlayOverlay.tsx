@@ -108,8 +108,8 @@ export function HowToPlayOverlay({
       <p className="text-balance text-body">
         <HowToPlayPhrases text={description} />
       </p>
-      { }
-      { }
+      {}
+      {}
       <div
         className={cn(
           "@container lg:min-h-0 lg:flex-1 lg:[container-type:size]",
@@ -136,7 +136,7 @@ export function HowToPlayOverlay({
       >
         <HowToPlayExampleSelectionsContext value={exampleSelections}>
           <div className="flex min-h-0 flex-1 flex-col text-pretty [text-spacing-trim:trim-start]">
-            { }
+            {}
             <header className="mx-auto flex min-h-14 w-full max-w-7xl shrink-0 items-center gap-2 px-4 pt-2 lg:px-8">
               <span className="size-8 shrink-0">
                 <GamePictogram svg={game.pictogramSvg} />
@@ -148,7 +148,7 @@ export function HowToPlayOverlay({
               <DialogDescription className="sr-only">
                 {description.replaceAll("/", "")}
               </DialogDescription>
-              { }
+              {}
               <div className="ml-auto -me-4 flex shrink-0">
                 <DialogClose asChild>
                   <Button
@@ -168,15 +168,15 @@ export function HowToPlayOverlay({
               onValueChange={handleTabChange}
               className="min-h-0 w-full flex-1 gap-0"
             >
-              { }
-              { }
+              {}
+              {}
               <div
                 ref={scrollerRef}
                 className="relative mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 max-lg:[--how-to-play-goal-board-max:max(calc(100svh-24rem),70vw)] content-start scroll-pt-11 overflow-x-hidden overflow-y-auto [clip-path:inset(0)] lg:grid-cols-[minmax(0,1fr)_--spacing(160)] lg:grid-rows-[auto_minmax(0,1fr)] lg:content-stretch lg:gap-x-12 lg:overflow-hidden lg:px-8"
               >
-                { }
-                { }
-                { }
+                {}
+                {}
+                {}
                 <div className="sticky top-0 z-10 flex h-11 items-end border-b-(length:--border-width-normal) bg-background px-4 pb-[3px] lg:static lg:col-start-2 lg:row-start-1 lg:px-0">
                   <TabsList variant="line" layout="section">
                     {tabs.map(({ value, label }) => (
@@ -186,7 +186,7 @@ export function HowToPlayOverlay({
                     ))}
                   </TabsList>
                 </div>
-                { }
+                {}
                 <div
                   className={cn(
                     "isolate px-4 pt-6 pb-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:px-0 lg:pt-[calc(--spacing(11)+--spacing(8))] lg:pb-8",
@@ -198,7 +198,7 @@ export function HowToPlayOverlay({
                 <HowToPlayTabContent value="rules">
                   <div className="space-y-12">{rules}</div>
                 </HowToPlayTabContent>
-                { }
+                {}
                 <HowToPlayTabContent value="operations">
                   <div className="space-y-16">{operations}</div>
                 </HowToPlayTabContent>

@@ -4,18 +4,13 @@ import { Outlet, type UIMatch, useLocation, useMatches } from "react-router";
 import { AppShell } from "@/app/shell/AppShell";
 import { NotFoundView } from "@/views/NotFoundView";
 
-
 function isNotFoundMatch(match: UIMatch | undefined): boolean {
   return match?.params["*"] !== undefined;
 }
 
-
-
-
 function isPagelessMatch(match: UIMatch | undefined): boolean {
   return match !== undefined && /^\d+(-\d+)*$/.test(match.id);
 }
-
 
 function isViewportRoute(match: UIMatch | undefined): boolean {
   return match?.id !== undefined && /^puzzles\/[^/]+\/index$/.test(match.id);

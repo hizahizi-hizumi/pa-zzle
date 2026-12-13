@@ -15,7 +15,6 @@ import {
   measureLongestStair,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 

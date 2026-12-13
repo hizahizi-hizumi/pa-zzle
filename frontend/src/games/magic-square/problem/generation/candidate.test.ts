@@ -11,7 +11,6 @@ import reference from "@/games/magic-square/problem/generation/difficulty-refere
 import { readMagicSquare } from "@/games/magic-square/problem/generation/read-model";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-
 describe("reduceMagicSquareGivens", () => {
   const reducedCases = reference.cases.map(
     (entry) =>

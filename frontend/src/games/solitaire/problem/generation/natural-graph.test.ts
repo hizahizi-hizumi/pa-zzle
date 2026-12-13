@@ -1,7 +1,6 @@
 import { analyzeNaturalPlay } from "@/games/solitaire/problem/generation/natural-graph";
 import reference from "@/games/solitaire/problem/generation/research-reference.json";
 
-
 describe("analyzeNaturalPlay", () => {
   const representativeSeeds = new Set([3, 363, 53]);
   const cases = reference.cases.flatMap(({ seed, columns, stock, natural }) =>

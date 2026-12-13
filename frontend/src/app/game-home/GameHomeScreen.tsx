@@ -107,14 +107,8 @@ export type GameHomeScreenProps = {
   zukan: GameZukan;
   changes: ZukanChanges;
 
-
-
-
   onLevelChangesShown: (difficulty: DifficultyLevel) => void;
   initialSelectedProblemId: ProblemId | null;
-
-
-
 
   pickRandomProblemId: (difficulty: DifficultyLevel) => ProblemId | null;
   onPlayProblem: (problem: ZukanProblem) => void;
@@ -122,9 +116,6 @@ export type GameHomeScreenProps = {
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
 
   featureAxes: readonly ZukanFeatureAxis[];
-
-
-
 
   findProblemFeatureValues: (
     problem: ZukanProblem,
@@ -137,7 +128,6 @@ export type GameHomeScreenProps = {
   initialRevealedDifficulties?: readonly DifficultyLevel[];
   playRecordDisplay: PlayRecordDisplayDefinition;
 };
-
 
 export type GameHomeScreenInitialStateProps = Pick<
   GameHomeScreenProps,
@@ -157,10 +147,6 @@ const noLevelFilter: LevelFilter = {
   difficulty: null,
   conditions: noZukanFilterConditions,
 };
-
-
-
-
 
 function findSelectedProblem(
   difficulty: DifficultyLevel,
@@ -191,10 +177,6 @@ function listShownStatuses(
 }
 
 const INITIAL_SHEET_WIDTH_PX = 320;
-
-
-
-
 
 const PENDING_DETAIL_COVER_HEIGHT_PX = 80;
 
@@ -236,9 +218,6 @@ function listFilterFeatureAxes(
   });
 }
 
-
-
-
 function findOpenSection(
   zukan: GameZukan,
   chosenDifficulty: DifficultyLevel | null,
@@ -263,14 +242,7 @@ function findProblemKey(
     : null;
 }
 
-
-
-
-
-
-
 type LevelRevealStatus = "marked" | "done";
-
 
 function listChangeIndices(
   problems: readonly ZukanProblem[],
@@ -315,7 +287,6 @@ function listChangeStages(
   );
 }
 
-
 function listPendingChanges(
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined,
   stages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined,
@@ -327,10 +298,6 @@ function listPendingChanges(
     }),
   );
 }
-
-
-
-
 
 export function GameHomeScreen({
   gameId,
@@ -368,7 +335,6 @@ export function GameHomeScreen({
   const [selectedKey, setSelectedKey] = useState<SelectedProblemKey | null>(
     initialSelectedKey,
   );
-
 
   const hasMountedRef = useRef(false);
   useEffect(() => {
@@ -537,7 +503,6 @@ export function GameHomeScreen({
   );
   const pendingChanges = listPendingChanges(openChanges, changeStages);
 
-
   const restingLevelStatuses = useMemo(
     () =>
       new Map(
@@ -604,8 +569,6 @@ export function GameHomeScreen({
       ? null
       : (selected?.problem ?? null);
 
-
-
   const awaitsDetailHeight = selected !== null && detailOverlayHeight === null;
   const sheetCoveredBottomHeight =
     awaitsDetailHeight && isZukanDetailOverlayingSheet()
@@ -615,7 +578,6 @@ export function GameHomeScreen({
 
   const handleSelect = useCallback(
     ({ difficulty, problemId }: ZukanProblem) => {
-
       setChosenDifficulty(difficulty);
       setSelectedKey({ difficulty, problemId });
       setSearchParams(
@@ -637,7 +599,6 @@ export function GameHomeScreen({
   }, [location.state, navigate, setSearchParams, chosenDifficulty]);
 
   function closeDetail() {
-
     if (
       selected !== null &&
       detailRef.current?.contains(document.activeElement)
@@ -648,7 +609,6 @@ export function GameHomeScreen({
     }
     handleDeselect();
   }
-
 
   const focusOnOpen = useEffectEvent(() => {
     const target =
@@ -663,7 +623,6 @@ export function GameHomeScreen({
 
   const isDetailOpen = detailProblem !== null;
   const closeDetailByEscape = useEffectEvent((event: KeyboardEvent) => {
-
     if (event.key === "Escape" && !event.defaultPrevented) {
       closeDetail();
     }
@@ -675,7 +634,6 @@ export function GameHomeScreen({
     document.addEventListener("keydown", closeDetailByEscape);
     return () => document.removeEventListener("keydown", closeDetailByEscape);
   }, [isDetailOpen]);
-
 
   function finishOpenLevelReveal() {
     if (openChanges !== undefined && openRevealStatus === undefined) {
@@ -731,14 +689,9 @@ export function GameHomeScreen({
     }
   }
 
-
   useEffect(() => {
     return () => cancelPlayEntryRef.current?.();
   }, []);
-
-
-
-
 
   function enterPlay(problem: ZukanProblem, spinsToPiece: boolean) {
     const square = findSquareElement(
@@ -777,7 +730,6 @@ export function GameHomeScreen({
     }
     playPlayStartSound();
 
-
     flushSync(() => {
       finishOpenLevelReveal();
       setLevelFilter(noLevelFilter);
@@ -791,7 +743,6 @@ export function GameHomeScreen({
   }
 
   function handleDetailOverlayHeightChange(height: number) {
-
     setDetailOverlayHeight(
       Math.max(height - getOuterHeight(playRandomRowRef.current), 0),
     );
@@ -804,7 +755,7 @@ export function GameHomeScreen({
         data-browser-surface="self"
         className="pointer-events-none fixed inset-0 -z-10 bg-brand"
       />
-      { }
+      {}
       <div
         ref={screenRef}
         inert={isEnteringPlay}
@@ -855,27 +806,24 @@ export function GameHomeScreen({
         <Tabs
           value={openDifficulty}
           onValueChange={handleLevelChange}
-
           activationMode="manual"
           className="mt-2 min-h-0 flex-1 sm:mt-3"
         >
           <GameLevelCards levels={levelCards} />
 
-          {
-}
+          {}
           <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8">
             <div
               aria-hidden="true"
               className="col-start-1 row-span-2 row-start-1 bg-background lg:row-span-3 lg:row-start-1"
             />
-            { }
+            {}
             <div
               aria-hidden="true"
               data-screen-shared="frame"
               className="pointer-events-none col-start-1 row-span-2 row-start-1 -m-(--border-width-frame) border-(length:--border-width-frame) border-frame-edge lg:row-span-3 lg:row-start-1"
             />
-            {
-}
+            {}
             <div
               data-screen-content=""
               className="col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4"
@@ -888,7 +836,6 @@ export function GameHomeScreen({
             </div>
             <TabsContent
               value={openDifficulty}
-
               tabIndex={-1}
               className="col-start-1 row-start-2 flex min-h-0 flex-col px-2 sm:px-3 lg:row-span-3 lg:row-start-1"
             >

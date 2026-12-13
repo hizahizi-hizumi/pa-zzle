@@ -1,4 +1,3 @@
-
 import type { ZukanStamp } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import { getGameResultSound } from "@/app/game-result-sound";
 import gameSelectSoundUrl from "@/assets/sounds/game-select.flac";

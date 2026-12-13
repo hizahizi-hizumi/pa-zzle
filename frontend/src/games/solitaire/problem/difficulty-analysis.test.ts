@@ -10,7 +10,6 @@ import {
 import reference from "@/games/solitaire/problem/generation/research-reference.json";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
-
 type ReferenceCase = (typeof reference.cases)[number];
 
 function toProblem({ columns, stock }: SolitaireProblem): SolitaireProblem {

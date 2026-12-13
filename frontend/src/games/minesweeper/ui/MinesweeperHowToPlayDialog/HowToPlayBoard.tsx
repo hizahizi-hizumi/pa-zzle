@@ -120,7 +120,7 @@ export function HowToPlayBoard({
       className={`shrink-0 ${sizeClassNames[size]}`}
       style={style}
     >
-      { }
+      {}
       <div aria-hidden="true">{board}</div>
     </div>
   );

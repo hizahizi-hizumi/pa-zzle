@@ -67,8 +67,7 @@ export function FukumenzanCardRow({
               shownDigits.length > 5 &&
                 "sm:auto-rows-[4.5rem] sm:grid-cols-10 sm:gap-2",
             ]
-          : 
-            "grid-cols-[repeat(var(--fukumenzan-card-columns),var(--fukumenzan-example-card-width))] auto-rows-(--fukumenzan-example-card-height) justify-center gap-(--fukumenzan-example-card-gap) sm:grid-cols-[repeat(var(--fukumenzan-card-columns-wide),var(--fukumenzan-example-card-width))]",
+          : "grid-cols-[repeat(var(--fukumenzan-card-columns),var(--fukumenzan-example-card-width))] auto-rows-(--fukumenzan-example-card-height) justify-center gap-(--fukumenzan-example-card-gap) sm:grid-cols-[repeat(var(--fukumenzan-card-columns-wide),var(--fukumenzan-example-card-width))]",
       )}
       style={
         layout === "example"

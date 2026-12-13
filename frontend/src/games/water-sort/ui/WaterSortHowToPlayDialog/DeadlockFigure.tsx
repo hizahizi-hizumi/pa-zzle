@@ -17,8 +17,8 @@ export function DeadlockFigure() {
       <BottleSizeScope size="example">
         <HowToPlayFigure frame={deadlockFigure} />
       </BottleSizeScope>
-      { }
-      { }
+      {}
+      {}
       <span
         aria-hidden="true"
         inert

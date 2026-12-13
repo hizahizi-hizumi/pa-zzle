@@ -324,7 +324,7 @@ export function WaterSortBoard({
 
   return (
     <>
-      { }
+      {}
       {layoutKind === "single-row" ? (
         rack ? (
           <div ref={setBoardArea} className="relative w-full">
@@ -344,7 +344,7 @@ export function WaterSortBoard({
         </div>
       )}
 
-      { }
+      {}
       <PourAnimationLayer animations={animations} onFinish={finishAnimation} />
       {showsClearFinale && (
         <ClearFinale

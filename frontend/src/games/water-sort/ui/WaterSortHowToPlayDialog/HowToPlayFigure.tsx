@@ -16,12 +16,6 @@ type HowToPlayFigureProps = {
   frame: WaterSortHowToPlayFrame;
 };
 
-
-
-
-
-
-
 export function HowToPlayFigure({ frame }: HowToPlayFigureProps) {
   const { bottles, selectedBottleIndex } = frame;
   return (

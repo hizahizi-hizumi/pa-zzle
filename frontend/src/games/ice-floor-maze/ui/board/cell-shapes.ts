@@ -1,7 +1,6 @@
 import type { IceFloorMazePoint } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import { roundIceFloorMazeCoordinate } from "@/games/ice-floor-maze/ui/board/path-coordinate";
 
-
 export const iceFloorMazeBrittleHalfTiltSigns = [-1, 1] as const;
 
 const crackCenter = [0.44, 0.54] as const;

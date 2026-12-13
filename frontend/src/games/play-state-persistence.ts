@@ -83,6 +83,5 @@ export function savePlayState<State extends PersistablePlayState>(
         }),
       );
     }
-  } catch {
-  }
+  } catch {}
 }

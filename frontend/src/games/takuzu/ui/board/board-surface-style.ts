@@ -1,4 +1,3 @@
-
 export const takuzuBoardFrameClassName =
   "rounded-[3px] shadow-[0_0_0_4px_var(--terminal-bezel)]";
 

@@ -11,7 +11,6 @@ import {
 } from "@/games/ice-floor-maze/problem/generation/static-tactics";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-
 export type TacticWeights = {
   stopper: number;
   passLure: number;

@@ -109,7 +109,7 @@ export function TsumeShogiPieceDefs({ children }: TsumeShogiPieceDefsProps) {
 
   return (
     <TsumeShogiPieceDefsContext value={ids}>
-      { }
+      {}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute size-0 overflow-hidden"

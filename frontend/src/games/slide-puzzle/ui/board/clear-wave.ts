@@ -1,4 +1,3 @@
-
 import { MOTION_DURATION_MS } from "@/lib/motion";
 
 export const CLEAR_WAVE_DURATION_MS = 360;

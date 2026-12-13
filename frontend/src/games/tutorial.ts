@@ -1,4 +1,3 @@
-
 export type TutorialMessage = {
   headline: string;
   detail: string | null;

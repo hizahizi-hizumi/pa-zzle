@@ -44,15 +44,6 @@ import { MagicSquareMemoToggle } from "@/games/magic-square/ui/MagicSquareMemoTo
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
 
-
-
-
-
-
-
-
-
-
 type TouchableExampleCaption = "line" | "given" | "used-values" | "memo";
 
 type TouchableExampleProps = {
@@ -67,15 +58,9 @@ const givenLabels = { allowed: "変えられる", disallowed: "変えられな�
 
 const valueLabels = { allowed: "まだ置ける", disallowed: "もう置いてある" };
 
-
 const valueUnitStyle = {
   "--how-to-play-unit": "2.75rem",
 } as CSSProperties;
-
-
-
-
-
 
 const cellMarkStyle = {
   width: "clamp(12px, 28cqmin, 18px)",
@@ -85,17 +70,12 @@ const cellMarkStyle = {
   transform: "translateX(-50%)",
 } as const satisfies CSSProperties;
 
-
-
-
-
 const valueMarkStyle = {
   width: "12px",
   height: "12px",
   top: "-3px",
   right: "-1px",
 } as const satisfies CSSProperties;
-
 
 function listRegionCellIndexes(region: MagicSquareBoardRegion): number[] {
   return Array.from({ length: region.rowCount }, (_, rowOffset) =>
@@ -108,7 +88,6 @@ function listRegionCellIndexes(region: MagicSquareBoardRegion): number[] {
   ).flat();
 }
 
-
 const valueVerdicts = {
   available: "allowed",
   used: "disallowed",
@@ -117,11 +96,6 @@ const valueVerdicts = {
   MagicSquareValueState,
   HowToPlayVerdictMarkKind | null
 >;
-
-
-
-
-
 
 export function TouchableExample({
   example,
@@ -246,7 +220,6 @@ export function TouchableExample({
                       return null;
                     }
                     return (
-
                       <span className="pointer-events-none absolute inset-0 rounded-[inherit] [container-type:size]">
                         {mark !== undefined ? (
                           <CornerVerdictMark

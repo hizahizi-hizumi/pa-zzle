@@ -46,7 +46,7 @@ export function IceFloorMazeRockMass({
           <path d={iceAreaPath} />
         </clipPath>
       </defs>
-      { }
+      {}
       <g clipPath={`url(#${iceClipId})`}>
         <path
           {...outline}

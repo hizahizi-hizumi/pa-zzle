@@ -6,10 +6,6 @@ import {
   type TsumeShogiExampleView,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board";
 
-
-
-
-
 export function useTsumeShogiExampleView(
   session: TsumeShogiSession,
 ): TsumeShogiExampleView {

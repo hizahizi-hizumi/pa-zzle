@@ -1,4 +1,3 @@
-
 export type StreamPlayer = {
   readonly element: HTMLAudioElement;
   source: MediaElementAudioSourceNode | null;

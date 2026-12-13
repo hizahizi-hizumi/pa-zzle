@@ -7,7 +7,6 @@ import {
 import reference from "@/games/magic-square/problem/generation/difficulty-reference.json";
 import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 
-
 const readingFeatureKeys = {
   entry: "entryCellCount",
   first_tier: "firstTier",

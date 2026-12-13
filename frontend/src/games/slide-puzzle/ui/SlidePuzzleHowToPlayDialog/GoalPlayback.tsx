@@ -11,14 +11,11 @@ import { goalFigure } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/f
 import { HowToPlayBoard } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-
 const GOAL_START_HOLD_MS = 900;
-
 
 const GOAL_SLIDE_INTERVAL_MS = 550;
 
 type SlidOperation = Extract<SlidePuzzleOperation, { type: "slid" }>;
-
 
 const goalOperations: readonly SlidOperation[] = listGoalOperations();
 
@@ -46,16 +43,9 @@ function listGoalOperations(): SlidOperation[] {
 
 const goalBoard = goalOperations.at(-1)?.boardAfter ?? goalFigure.start;
 
-
 function getBoardAt(step: number): SlidePuzzleBoard {
   return goalOperations[step - 1]?.boardAfter ?? goalFigure.start;
 }
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
@@ -119,7 +109,6 @@ export function GoalPlayback() {
           <HowToPlayBoard
             board={skipped ? goalBoard : getBoardAt(step)}
             size="goal"
-
             operation={
               operation === null
                 ? null

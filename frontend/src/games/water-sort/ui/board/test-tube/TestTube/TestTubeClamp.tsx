@@ -49,7 +49,7 @@ export function TestTubeClamp({
             d={CLAMP_ARM_PATH}
             className="fill-[#b9874d] dark:fill-[#6e5235]"
           />
-          { }
+          {}
           <g
             transform={`rotate(-28 ${SPRING_CENTER.x} ${SPRING_CENTER.y})`}
             className="fill-[#8e999d] dark:fill-[#6c777c]"

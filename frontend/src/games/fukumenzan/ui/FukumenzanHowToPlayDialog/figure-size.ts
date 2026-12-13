@@ -3,9 +3,7 @@ import type { CSSProperties } from "react";
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 import { howToPlayProblem } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 
-
 export const GOAL_GROUND_PADDING_PX = 16;
-
 
 const unitColumnCount = howToPlayProblem.result.length + 1;
 
@@ -24,32 +22,20 @@ const unitStyle = {
 const unitClassName =
   "[--fukumenzan-example-unit:var(--fukumenzan-example-narrow-unit)] @min-[35.75rem]:[--fukumenzan-example-unit:var(--fukumenzan-example-wide-unit)]";
 
-
-
-
-
-
 const cardClassName =
   "[--fukumenzan-example-card-gap:0.25rem] [--fukumenzan-example-card-width:max(2.75rem,var(--fukumenzan-example-unit)_-_0.2rem)] [--fukumenzan-example-card-height:max(2.75rem,(var(--fukumenzan-example-unit)_-_0.2rem)*52/67.2)] sm:[--fukumenzan-example-card-gap:calc(var(--fukumenzan-example-unit)/12)] sm:[--fukumenzan-example-card-width:max(2.75rem,var(--fukumenzan-example-unit)*0.7)] sm:[--fukumenzan-example-card-height:calc(var(--fukumenzan-example-card-width)*15/14)]";
-
 
 export const exampleFigureClassName = `grid justify-items-center gap-3 ${unitClassName} ${cardClassName}`;
 
 export const exampleFigureStyle = unitStyle;
-
 
 export const candidateFigureStyle = {
   ...unitStyle,
   "--fukumenzan-example-wide-unit": "4.5rem",
 } as CSSProperties;
 
-
-
-
-
 export const cardlessExampleClassName =
   "@min-[35.75rem]:pb-[calc(var(--fukumenzan-example-card-height)_+_0.75rem)]";
-
 
 export function getExampleEquationStyle(
   problem: FukumenzanEquation,

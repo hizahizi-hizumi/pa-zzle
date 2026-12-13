@@ -4,27 +4,16 @@ import { Fragment, type ReactNode } from "react";
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 
-
 type HowToPlayFlowCount = {
-
   label: string;
 
   value: string;
 };
 
-
 type HowToPlayFlowFigure<Frame> = {
-
   frames: readonly Frame[];
 
-
-
-
-
   steps: readonly string[];
-
-
-
 
   returnStep?: string;
 
@@ -36,28 +25,13 @@ type HowToPlayFlowFigure<Frame> = {
 type HowToPlayFlowFiguresProps<Frame> = {
   figures: readonly HowToPlayFlowFigure<Frame>[];
 
-
-
-
-
   renderFrame: (frame: Frame, previous: Frame | undefined) => ReactNode;
 };
-
-
-
-
-
-
-
-
-
-
 
 export function HowToPlayFlowFigures<Frame>({
   figures,
   renderFrame,
 }: HowToPlayFlowFiguresProps<Frame>) {
-
   const columnCount = Math.max(
     ...figures.map(({ frames }) => frames.length * 2 - 1),
   );
@@ -136,8 +110,8 @@ export function HowToPlayFlowFigures<Frame>({
                 </span>
               </Fragment>
             ))}
-            { }
-            { }
+            {}
+            {}
             <figcaption
               className="grid w-0 min-w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 text-supporting"
               style={captionColumns}
@@ -145,7 +119,7 @@ export function HowToPlayFlowFigures<Frame>({
               <span>
                 <HowToPlayPhrases text={caption} />
               </span>
-              { }{" "}
+              {}{" "}
               <span className="whitespace-nowrap">
                 {`→ ${count.label} `}
                 <span className="font-semibold text-body">{count.value}</span>

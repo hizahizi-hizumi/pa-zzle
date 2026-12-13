@@ -20,7 +20,6 @@ const rankTexts = Array.from({ length: SOLITAIRE_RANK_COUNT }, (_, index) =>
   formatSolitaireRank(createSolitaireCard("spades", index + 1)),
 );
 
-
 const cardNamePattern = new RegExp(
   `((?:${rankTexts.join("|")})?[${Object.values(solitaireSuitSymbols).join("")}][ぁ-ゖ]*)`,
   "u",
@@ -30,13 +29,7 @@ type SolitaireCardTextProps = {
   text: string;
 };
 
-
-
-
-
-
 export function SolitaireCardText({ text }: SolitaireCardTextProps) {
-
   return text.split(cardNamePattern).map((part, index) =>
     index % 2 === 0 ? (
       part

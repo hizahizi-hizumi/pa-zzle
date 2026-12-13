@@ -118,7 +118,7 @@ export function BridgesPlay({
         />
       )}
     >
-      { }
+      {}
       <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-2 [container-type:size] sm:px-6">
         <div className="relative aspect-square w-[min(100cqw,100cqh)]">
           <BridgesBoard
@@ -142,7 +142,7 @@ export function BridgesPlay({
         />
       </main>
       <footer className="grid h-28 shrink-0 content-end px-4 pb-2">
-        { }
+        {}
         <div className="flex h-12 items-end justify-center">
           {shownSeparatedGroupCount !== null && (
             <BridgesSeparationNotice groupCount={shownSeparatedGroupCount} />

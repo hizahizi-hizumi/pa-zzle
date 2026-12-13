@@ -199,20 +199,13 @@ export function ReflectionBoard({
       }
       onKeyDown={handleKeyDown}
     >
-      {
-
-
-
-}
+      {}
       <div
         aria-hidden="true"
         className="pointer-events-none relative z-0 bg-background outline-2 outline-foreground/55 outline-solid"
         style={getReflectionBoardGridArea(size)}
       />
-      {
-
-
-}
+      {}
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${extent} ${extent}`}

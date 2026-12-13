@@ -107,7 +107,7 @@ export function HitofudePuzzleCell({
           data-cell-cue="mark"
           className={cuePlacementClassName}
         >
-          { }
+          {}
           {cue.pointed ? (
             <TutorialCue
               kind="pointer"

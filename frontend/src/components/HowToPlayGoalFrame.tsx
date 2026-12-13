@@ -36,7 +36,7 @@ export function HowToPlayGoalFrame({
           />
         ) : null}
       </div>
-      { }
+      {}
       <span className="flex">
         <HowToPlayExampleResetButton
           action="replay"

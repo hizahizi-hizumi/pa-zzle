@@ -64,8 +64,6 @@ type BridgesBoardProps = {
 
   clearing: boolean;
 
-
-
   solved?: boolean;
   interactionDisabled: boolean;
 
@@ -73,21 +71,9 @@ type BridgesBoardProps = {
 
   cues?: readonly BridgesBoardCue[];
 
-
-
-
   guidedEdges?: readonly number[];
 
-
-
-
-
-
-
   touchScrollLock?: "board" | "islands";
-
-
-
 
   spotlight?: BridgesBoardSpotlight | null;
 
@@ -95,33 +81,15 @@ type BridgesBoardProps = {
 
   onCycleEdgeBackward?: (edge: number) => void;
 
-
-
-
   onIneffectivePress?: (kind: "candidates" | "missed") => void;
 
   onSelectIsland?: (island: number | null) => void;
-
-
-
 
   selectedIsland?: number | null;
   onClearAnimationComplete: () => void;
 };
 
-
-
-
-
-
-
-
 export type BridgesEdgeGesture = "edge" | "drag" | "islands" | "keyboard";
-
-
-
-
-
 
 type Press =
   | {
@@ -140,11 +108,6 @@ type Press =
       aim: DragAim | null;
     };
 
-
-
-
-
-
 type Hover = {
   board: BridgesBoardState;
   edge: number | null;
@@ -157,9 +120,7 @@ type CandidatePress = {
   edges: readonly [number, number];
 };
 
-
 export const COMPACT_CELL_PX = 37;
-
 
 const TOUCH_TARGET_MIN_PX = 44;
 
@@ -185,7 +146,6 @@ function findIslandButton(
   return boardElement.querySelector(`button[data-island="${island}"]`);
 }
 
-
 function findNearerEnd(
   board: BridgesBoardState,
   edge: number,
@@ -199,13 +159,7 @@ function findNearerEnd(
   return distanceTo(from) <= distanceTo(to) ? from : to;
 }
 
-
 type IslandsOnBoard = { board: BridgesBoardState; islands: readonly number[] };
-
-
-
-
-
 
 export function BridgesBoard({
   board,
@@ -387,8 +341,6 @@ export function BridgesBoard({
     return () => window.clearTimeout(timer);
   }, [candidatePress]);
 
-
-
   const hasSelection = selectedIsland !== null;
   const clearSelection = useEffectEvent(function clearSelection() {
     changeSelection(null);
@@ -428,7 +380,6 @@ export function BridgesBoard({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [hasSelection, candidatePress]);
-
 
   useLayoutEffect(() => {
     if (!clearing) {

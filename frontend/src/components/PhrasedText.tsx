@@ -8,19 +8,12 @@ import { model } from "../../node_modules/budoux/module/data/models/ja.js";
 import { Parser } from "../../node_modules/budoux/module/parser.js";
 
 type PhrasedTextProps = {
-
   text: string;
 
   renderPhrase?: (phrase: string) => ReactNode;
 };
 
 const parser = new Parser(model);
-
-
-
-
-
-
 
 export function PhrasedText({ text, renderPhrase }: PhrasedTextProps) {
   const phrases = parser.parse(text);

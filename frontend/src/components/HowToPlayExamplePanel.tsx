@@ -17,42 +17,16 @@ import {
 import { HowToPlayExampleResetButton } from "@/components/HowToPlayExampleResetButton";
 import { cn } from "@/lib/utils";
 
-
-
-
-
-
 export type HowToPlayExampleArrangement = "side-by-side" | "stacked";
 
 type HowToPlayExamplePanelProps = {
-
   children: ReactNode;
   arrangement?: HowToPlayExampleArrangement;
 
-
-
-
   resettable?: boolean;
-
-
-
 
   ground?: ReactNode;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 type ResetButtonPlacement =
   | "beside-example"
@@ -60,16 +34,7 @@ type ResetButtonPlacement =
   | "top-corner"
   | "below-examples";
 
-
-
-
-
 type ResetButtonSpot = { side: "left" | "right"; top: number };
-
-
-
-
-
 
 type ResetButtonPosition = {
   placement: ResetButtonPlacement;
@@ -77,16 +42,9 @@ type ResetButtonPosition = {
   belowBoard: boolean;
 };
 
-
 type ResetButtonLayout = ResetButtonPosition & {
   spots: readonly (ResetButtonSpot | null)[];
 };
-
-
-
-
-
-
 
 const arrangementClassNames = {
   "side-by-side":
@@ -130,18 +88,13 @@ const placementClassNames = {
   { panel: string; button: string }
 >;
 
-
 const RESET_BUTTON_SIZE_PX = 36;
 const RESET_BUTTON_CLEARANCE_PX = 4;
-
-
-
 
 const RESET_BUTTON_TOUCH_OUTSET_PX = 4;
 const RESET_BUTTON_BOARD_CLEARANCE_PX = 16;
 const RESET_BUTTON_BOARD_MARGIN_PX =
   RESET_BUTTON_TOUCH_OUTSET_PX + RESET_BUTTON_BOARD_CLEARANCE_PX;
-
 
 const PANEL_PADDING_BLOCK_PX = 32;
 
@@ -152,7 +105,6 @@ const CAPTION_LINE_PX = 24;
 const RESET_BUTTON_ABOVE_FIGURE_PX = 16;
 
 type Box = { left: number; right: number; top: number; bottom: number };
-
 
 type ExampleBoxes = { captions: readonly Box[]; boards: readonly Box[] };
 
@@ -176,10 +128,6 @@ function expand(box: Box, margin: number): Box {
   };
 }
 
-
-
-
-
 function isClearOfExamples(
   button: Box,
   side: "left" | "right",
@@ -200,13 +148,6 @@ function isClearOfExamples(
     )
   );
 }
-
-
-
-
-
-
-
 
 function findResetButtonSpot(
   content: Box,
@@ -254,10 +195,6 @@ function findResetButtonSpot(
     : { side, top: Math.round(top - content.top) };
 }
 
-
-
-
-
 function getCornerBox(
   content: Box,
   placement: "beside-caption" | "top-corner",
@@ -271,12 +208,6 @@ function getCornerBox(
     bottom: top + RESET_BUTTON_SIZE_PX,
   };
 }
-
-
-
-
-
-
 
 function findResetButtonPosition(
   content: Box,
@@ -328,11 +259,6 @@ function findResetButtonPosition(
   };
 }
 
-
-
-
-
-
 function listExampleParts(examples: HTMLElement): HTMLElement[] {
   return Array.from(examples.children).flatMap((child) => {
     if (!(child instanceof HTMLElement)) {
@@ -352,10 +278,6 @@ function listExampleParts(examples: HTMLElement): HTMLElement[] {
     );
   });
 }
-
-
-
-
 
 function listCaptionInkBoxes(caption: HTMLElement): Box[] {
   const boxes: Box[] = Array.from(caption.querySelectorAll("*"))
@@ -378,12 +300,7 @@ function listCaptionInkBoxes(caption: HTMLElement): Box[] {
   return boxes.filter(({ left, right }) => right - left > 1);
 }
 
-
 const VERDICT_REASON_LINE_PX = 20;
-
-
-
-
 
 function listVerdictReasonBoxes(caption: HTMLElement): Box[] {
   const { bottom } = caption.getBoundingClientRect();
@@ -401,7 +318,6 @@ function listVerdictReasonBoxes(caption: HTMLElement): Box[] {
   );
 }
 
-
 function measureExampleBoxes(parts: readonly HTMLElement[]): ExampleBoxes {
   const captions: Box[] = [];
   const boards: Box[] = [];
@@ -418,7 +334,6 @@ function measureExampleBoxes(parts: readonly HTMLElement[]): ExampleBoxes {
   return { captions, boards };
 }
 
-
 function hasExamplesSideBySide(figures: readonly Box[]): boolean {
   const measured = figures.filter(({ top, bottom }) => bottom > top);
   return measured.some((figure, index) =>
@@ -434,14 +349,6 @@ const initialResetButtonLayout: ResetButtonLayout = {
   belowBoard: false,
   spots: [],
 };
-
-
-
-
-
-
-
-
 
 function measureResetButtonLayout(
   content: HTMLElement,
@@ -515,10 +422,6 @@ type ReportChange = (exampleId: string, changed: boolean) => void;
 
 const ReportChangeContext = createContext<ReportChange | null>(null);
 
-
-
-
-
 export function useReportHowToPlayExampleChange(): (changed: boolean) => void {
   const report = useContext(ReportChangeContext);
   const exampleId = useId();
@@ -529,30 +432,11 @@ const PanelElementContext = createContext<RefObject<HTMLElement | null> | null>(
   null,
 );
 
-
-
-
-
 export function useHowToPlayExamplePanelElement(): RefObject<HTMLElement | null> | null {
   return useContext(PanelElementContext);
 }
 
-
-
-
-
 type ChangedExample = { exampleId: string; figure: number | null };
-
-
-
-
-
-
-
-
-
-
-
 
 export function HowToPlayExamplePanel({
   children,
@@ -572,8 +456,6 @@ export function HowToPlayExamplePanel({
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const examplesRef = useRef<HTMLDivElement>(null);
-
-
 
   useLayoutEffect(() => {
     const content = contentRef.current;
@@ -621,7 +503,6 @@ export function HowToPlayExamplePanel({
     };
   }, [resettable]);
 
-
   const reportChange = useCallback<ReportChange>((exampleId, changed) => {
     const operatedFigure = operatedFigureRef.current;
     setChangedExamples((current) => {
@@ -655,8 +536,6 @@ export function HowToPlayExamplePanel({
     );
     return index < 0 ? null : index;
   }
-
-
 
   function noteOperatedFigure(event: SyntheticEvent) {
     operatedFigureRef.current =
@@ -692,7 +571,6 @@ export function HowToPlayExamplePanel({
         resettable && resetButtonLayout.belowBoard ? "" : undefined
       }
       className={cn(
-
         "relative select-none rounded-lg px-4 [-webkit-touch-callout:none]",
 
         ground === undefined ? "bg-muted" : "isolate",

@@ -4,7 +4,6 @@ import {
   type StateSpace,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-
 export type ReadingGraph = {
   nodeCount: number;
   offsets: Int32Array;

@@ -56,22 +56,16 @@ import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playAnimations, playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-
-
-
-
 export type MagicSquareCellCue = {
   cellIndex: number;
   recallId: number | null;
   pointer: boolean;
 };
 
-
 export type MagicSquareCellAcknowledgement = {
   cellIndex: number;
   id: number;
 };
-
 
 export type MagicSquareCellRejection = {
   id: number;
@@ -97,20 +91,12 @@ type MagicSquareBoardProps = {
 
   acknowledgement?: MagicSquareCellAcknowledgement | null;
 
-
-
-
   spotlightLines?: readonly MagicSquareLine[];
-
-
-
-
 
   region?: MagicSquareBoardRegion;
 
   renderCellOverlay?: (cellIndex: number) => ReactNode;
 };
-
 
 const SLAB_RADIUS_RATIO = 0.16;
 const CELL_RADIUS_RATIO = 0.12;
@@ -139,10 +125,6 @@ const lineSumColors = {
   unmatched: magicSquareTone.violated,
   overreached: magicSquareTone.violated,
 } as const satisfies Record<MagicSquareLineStatus, string>;
-
-
-
-
 
 export const magicSquareLineStatusPhrases = {
   incomplete: null,
@@ -180,10 +162,6 @@ function getLineKey(line: MagicSquareLine): string {
     : `${line.kind}-${line.index}`;
 }
 
-
-
-
-
 function getCellFaceStyle(
   kind: "empty" | "placed" | "given",
   onSelectedLine: boolean,
@@ -207,7 +185,6 @@ function getCellFaceStyle(
   }
 }
 
-
 type MagicSquareSlabSides = { top: boolean; right: boolean; left: boolean };
 
 const magicSumSlabSides: MagicSquareSlabSides = {
@@ -229,15 +206,10 @@ function getLineSumSlabSides(line: MagicSquareLine): MagicSquareSlabSides {
   }
 }
 
-
-
-
-
 function getSumAreaPadding({ top, right, left }: MagicSquareSlabSides): string {
   const rim = scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO);
   return [top ? rim : "0", right ? rim : "0", "0", left ? rim : "0"].join(" ");
 }
-
 
 function getSelectedSumInset({
   top,
@@ -251,7 +223,6 @@ function getSelectedSumInset({
   }
   return [inset(top), inset(right), inset(false), inset(left)].join(" ");
 }
-
 
 function getDiagonalSumOffset(from: "top-left" | "top-right"): string {
   const horizontal =
@@ -452,7 +423,6 @@ export function MagicSquareBoard({
               <div
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号そのものが識別になる
                 key={cellIndex}
-
                 className="relative has-[:focus-visible]:z-10"
                 style={{
                   padding: scaleByMagicSquareCell(
@@ -492,12 +462,12 @@ export function MagicSquareBoard({
                     }
                   })}
                 >
-                  { }
+                  {}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 hidden rounded-[inherit] outline-2 outline-offset-2 outline-ring group-focus-visible:block"
                   />
-                  { }
+                  {}
                   {(["first", "second"] as const).map((layer) => (
                     <span
                       key={layer}
@@ -537,7 +507,6 @@ export function MagicSquareBoard({
                     />
                   )}
                   {cue?.cellIndex === cellIndex && (
-
                     <span
                       className="pointer-events-none absolute rounded-[inherit]"
                       style={{
@@ -556,7 +525,7 @@ export function MagicSquareBoard({
                     </span>
                   )}
                 </button>
-                { }
+                {}
                 <TutorialSpotlight
                   active={spotlitCells.has(cellIndex)}
                   className="inset-0"
@@ -591,7 +560,7 @@ export function MagicSquareBoard({
                 padding: getSumAreaPadding(slabSides),
               }}
             >
-              { }
+              {}
               <TutorialSpotlight active={spotlit} className="inset-0" />
               {onSelectedLine && (
                 <span

@@ -23,19 +23,15 @@ type GoalPlaybackProps = {
   goal: TakuzuHowToPlayFigureBoard;
 };
 
-
 const GOAL_START_HOLD_MS = 700;
 
-
 const GOAL_PLACE_INTERVAL_MS = 45;
-
 
 function listPlacedCellIndices(goal: TakuzuExampleBoard): number[] {
   return goal.board.cells.flatMap((cell, cellIndex) =>
     cell !== null && goal.givens.cells[cellIndex] === null ? [cellIndex] : [],
   );
 }
-
 
 function revealPlacedTiles(
   goal: TakuzuExampleBoard,
@@ -53,13 +49,6 @@ function revealPlacedTiles(
     },
   };
 }
-
-
-
-
-
-
-
 
 export function GoalPlayback({ goal }: GoalPlaybackProps) {
   const goalExample = useMemo(() => createTakuzuExampleBoard(goal), [goal]);
@@ -129,7 +118,6 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
     setSettled(false);
     setPlayCount((count) => count + 1);
   }
-
 
   return (
     <div

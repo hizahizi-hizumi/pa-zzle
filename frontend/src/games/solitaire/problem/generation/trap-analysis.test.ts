@@ -5,8 +5,6 @@ import {
   measureTrapWork,
 } from "@/games/solitaire/problem/generation/trap-analysis";
 
-
-
 const sampledSeeds = new Set([2, 53, 103, 282, 307, 363]);
 const trapCases = reference.cases.flatMap(({ seed, columns, stock, traps }) => {
   if (traps === null || !sampledSeeds.has(seed)) {

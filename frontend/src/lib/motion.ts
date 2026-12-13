@@ -61,7 +61,6 @@ export type AnimationCompletion =
   | { type: "after-duration"; durationMs: number };
 
 type PlayAnimationsOptions = {
-
   animate: () => readonly Animation[];
   completion: AnimationCompletion;
   reducedMotionHoldMs: number;

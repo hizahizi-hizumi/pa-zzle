@@ -124,8 +124,7 @@ function writeSetting(
 
   try {
     storage.setItem(storageKey, JSON.stringify(setting));
-  } catch {
-  }
+  } catch {}
 }
 
 export function createStoredVolumeSetting(

@@ -27,16 +27,12 @@ type HitofudePuzzleFigureProps = {
   ref?: Ref<SVGSVGElement>;
 };
 
-
 const PATH_LINE_WIDTH = 0.3;
 const START_MARK_RADIUS = 0.2;
 const START_MARK_OUTLINE_WIDTH = 0.07;
 
 const HEAD_RING_RADIUS = 0.37;
 const HEAD_RING_WIDTH = 0.09;
-
-
-
 
 const DEAD_END_HEAD_RADIUS = HEAD_RING_RADIUS + HEAD_RING_WIDTH / 2;
 const DEAD_END_BAR_HALF_LENGTH = 0.24;
@@ -46,13 +42,9 @@ const CLEAR_TRACE_WIDTH = 0.15;
 
 const END_MARK_RADIUS = 0.26;
 
-
-
-
 const BLOCKED_MARK_REACH = 0.26;
 const BLOCKED_MARK_WIDTH = 0.13;
 const BLOCKED_MARK_OUTLINE_WIDTH = 0.25;
-
 
 const blockedMarkStrokes = (
   <>
@@ -76,7 +68,6 @@ function getCellCenter(size: number, cell: number): { x: number; y: number } {
   return { x: column + 0.5, y: row + 0.5 };
 }
 
-
 export const hitofudePuzzleFigureParts = {
   outline: "data-outline",
   head: "data-head",
@@ -84,12 +75,6 @@ export const hitofudePuzzleFigureParts = {
   endMark: "data-end-mark",
   blockedMark: "data-blocked-mark",
 } as const;
-
-
-
-
-
-
 
 export function HitofudePuzzleFigure({
   board,
@@ -155,7 +140,6 @@ export function HitofudePuzzleFigure({
           listHitofudePuzzleOutlineEdges(board),
         )}
         fill="none"
-
         strokeLinecap="square"
         vectorEffect="non-scaling-stroke"
         className={hitofudePuzzleToneClassNames.outline}
@@ -210,7 +194,7 @@ export function HitofudePuzzleFigure({
         </g>
       ) : (
         <g transform={`translate(${head.x} ${head.y})`}>
-          { }
+          {}
           <g {...{ [hitofudePuzzleFigureParts.head]: "" }}>
             {isDeadEnd ? (
               <>

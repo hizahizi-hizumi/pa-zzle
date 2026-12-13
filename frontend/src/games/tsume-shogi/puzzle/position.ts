@@ -8,7 +8,6 @@ import {
   Square,
 } from "tsshogi";
 
-
 export type TsumeShogiSide = "attacker" | "defender";
 
 export type TsumeShogiHandPieceType =

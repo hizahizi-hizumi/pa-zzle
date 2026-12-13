@@ -41,7 +41,7 @@ export function ZukanFilterOption({
       {sample}
       <span className="inline-flex items-baseline gap-1.5 tabular-nums">
         {label}
-        { }
+        {}
         <span className="inline-grid text-meta text-muted-foreground">
           <span
             aria-hidden="true"

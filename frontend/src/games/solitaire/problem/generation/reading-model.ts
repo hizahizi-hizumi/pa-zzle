@@ -16,7 +16,6 @@ import {
   UNDER,
 } from "@/games/solitaire/problem/generation/card-tables";
 
-
 export type ReadingTab = readonly (readonly number[])[];
 export type ReadingFoundations = readonly number[];
 

@@ -15,7 +15,6 @@ import {
 } from "@/games/solitaire/problem/generation/natural-graph";
 import { ReadingOracle } from "@/games/solitaire/problem/generation/reading-model";
 
-
 function readLabel(
   labels: ReadonlyMap<string, boolean | null>,
   key: string,

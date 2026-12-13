@@ -29,7 +29,6 @@ type Plays = {
   attempts: readonly PlayAttempt[];
 };
 
-
 let sheetsPlays: Plays | null = null;
 const sheets = new Map<string, ZukanOpenSheet | null>();
 
@@ -63,7 +62,6 @@ function findOpenSheet(
   return sheet;
 }
 
-
 function markFramedProblemViewed(
   game: GameCatalogEntry,
   plays: Plays,
@@ -88,10 +86,6 @@ function hasSheet(game: GameCatalogEntry, plays: Plays): boolean {
   forgetSheetsOfOtherPlays(plays);
   return sheets.has(game.id);
 }
-
-
-
-
 
 function findOpenSheetsWhenIdle(
   games: readonly GameCatalogEntry[],
@@ -129,13 +123,11 @@ function getViewportSize(): string {
   return `${window.innerWidth}x${window.innerHeight}`;
 }
 
-
 export type GameSheetPreview = ZukanSheetPreview & {
   gameId: string;
   difficulty: DifficultyLevel;
   problemCount: number;
 };
-
 
 const gamePreviews = new Map<string, GameSheetPreview>();
 
@@ -161,11 +153,6 @@ function toGameSheetPreview(
   gamePreviews.set(gameId, gamePreview);
   return gamePreview;
 }
-
-
-
-
-
 
 export function useGameSheetPreviews(
   games: readonly GameCatalogEntry[],

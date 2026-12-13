@@ -63,7 +63,6 @@ type ZukanProblemSheetProps = {
 
 type SquareRow = { start: number; length: number };
 
-
 function listSquareRows(
   squareCount: number,
   columnCount: number,
@@ -114,7 +113,6 @@ function findNextSquareIndex(
   }
 }
 
-
 function countGridColumns(grid: HTMLElement | null): number {
   if (grid === null) {
     return 1;
@@ -147,10 +145,6 @@ function listPositions(
 ): ReadonlyMap<ProblemId, number> {
   return new Map(problems.map(({ problemId }, index) => [problemId, index]));
 }
-
-
-
-
 
 function ZukanProblemSheetContent({
   difficulty,
@@ -197,7 +191,6 @@ function ZukanProblemSheetContent({
         ? lastSelectedProblemId
         : (arrangedProblems[0]?.problemId ?? null);
 
-
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (grid === null) {
@@ -217,8 +210,6 @@ function ZukanProblemSheetContent({
     observer.observe(grid);
     return () => observer.disconnect();
   }, []);
-
-
 
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -244,7 +235,6 @@ function ZukanProblemSheetContent({
         (openingRow - row) * square.height;
     }
   }, [drawsSquares, selectedIndex, scrollerRef]);
-
 
   useLayoutEffect(() => {
     const isUncovered =
@@ -341,16 +331,15 @@ function ZukanProblemSheetContent({
       style={
         { "--covered-bottom": `${coveredBottomHeight}px` } as CSSProperties
       }
-
       className="-mx-6 min-h-0 flex-1 scroll-pb-(--covered-bottom) overflow-y-auto overscroll-contain px-6 pt-4 pb-2 sm:-mx-7 sm:px-7 sm:pb-3 lg:pt-3 [scrollbar-width:none] lg:[scrollbar-width:thin]"
     >
-      { }
-      { }
+      {}
+      {}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -top-4 z-10 -mt-4 mb-1 h-3 bg-linear-to-b from-background"
       />
-      { }
+      {}
       <svg aria-hidden="true" className="absolute size-0">
         <ZukanSheetPieceMaterialDefs />
       </svg>
@@ -367,8 +356,6 @@ function ZukanProblemSheetContent({
             "--narrow-square-size": `${getNarrowZukanSquareSizePx(problemsInNumberOrder.length)}px`,
           } as CSSProperties
         }
-
-
         className="isolate grid grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
       >
         {matchedCount === 0 && (
@@ -408,9 +395,9 @@ function ZukanProblemSheetContent({
           />
         )}
       </div>
-      { }
+      {}
       <div aria-hidden="true" className="h-(--covered-bottom)" />
-      { }
+      {}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -bottom-2 z-10 -mt-3 h-3 bg-linear-to-t from-background sm:-bottom-3"

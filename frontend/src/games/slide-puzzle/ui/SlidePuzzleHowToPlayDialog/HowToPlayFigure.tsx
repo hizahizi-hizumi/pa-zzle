@@ -24,7 +24,7 @@ export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
   const boardSize = getSlidePuzzleBoardSize(board);
   return (
     <SlidePuzzleGround shape="figure-frame">
-      { }
+      {}
       <span
         className="@container block aspect-square rounded-[calc(100%/14)] bg-muted p-[1%]"
         style={{ width: "calc(min((100cqw - 5rem) / 2, 15rem) - 0.75rem)" }}

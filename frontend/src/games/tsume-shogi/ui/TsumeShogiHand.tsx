@@ -70,7 +70,7 @@ export function TsumeShogiHand({
           availability === "unavailable" && "opacity-40",
         )}
       >
-        { }
+        {}
         {pieceTypes.length === 0 && <span className="sr-only">なし</span>}
         {pieceTypes.map((type) => {
           const selected = selectedPieceType === type;
@@ -100,7 +100,7 @@ export function TsumeShogiHand({
                 size="hand"
                 lifted={selected}
               />
-              { }
+              {}
               <span
                 className={cn(
                   "w-[1ch] self-end text-play-meta tabular-nums",

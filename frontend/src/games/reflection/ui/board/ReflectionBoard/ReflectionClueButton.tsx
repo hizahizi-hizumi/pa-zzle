@@ -97,10 +97,7 @@ export function ReflectionClueButton({
       style={{ gridRow: row, gridColumn: column }}
       className="group relative flex min-h-0 min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-[calc(var(--reflection-unit)*0.05)] leading-none text-foreground outline-none focus-visible:z-10 focus-visible:bg-accent/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground/70 disabled:cursor-default enabled:hover:bg-accent/50 enabled:active:bg-accent"
     >
-      {
-
-
-}
+      {}
       <span
         aria-hidden="true"
         data-clue-match-surface=""
@@ -112,7 +109,7 @@ export function ReflectionClueButton({
           !matched && "invisible",
         )}
       />
-      { }
+      {}
       <ReflectionCueLayer
         cues={cues}
         place={
@@ -168,7 +165,7 @@ export function ReflectionClueButton({
           )}
         >
           {laserCount}
-          { }
+          {}
           <TutorialSpotlight active={spotlit} className="inset-0" />
         </span>
       ) : null}

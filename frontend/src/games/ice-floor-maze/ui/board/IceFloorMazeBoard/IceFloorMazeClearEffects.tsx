@@ -17,7 +17,6 @@ type IceFloorMazeClearEffectsProps = {
   goal: number;
 };
 
-
 const RING_DURATION_MS = 460;
 const RING_STAGGER_MS = 80;
 const RING_COUNT = 3;
@@ -37,10 +36,8 @@ const SWEEP_OVERRUN = 2;
 
 const SWEEP_OPACITY = 0.3;
 
-
 const sparklePath =
   "M0 -0.1Q0.015 -0.015 0.1 0Q0.015 0.015 0 0.1Q-0.015 0.015 -0.1 0Q-0.015 -0.015 0 -0.1Z";
-
 
 export function IceFloorMazeClearEffects({
   ref,
@@ -55,7 +52,7 @@ export function IceFloorMazeClearEffects({
     <g ref={ref} pointerEvents="none">
       <defs>
         <clipPath id={clipId}>
-          { }
+          {}
           <path
             d={
               createIceFloorMazeDrawnCellPath(board) +

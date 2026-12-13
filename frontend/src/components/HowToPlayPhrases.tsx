@@ -1,30 +1,15 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 
 type HowToPlayPhrasesProps = {
-
   text: string;
-
-
-
-
-
 
   avoidShortLastLine?: boolean;
 };
 
-
-
-
-
 const SHORT_LAST_LINE_CHARS = 8;
 const BOUND_PHRASE_MAX_CHARS = 14;
 
-
 const MIN_PREVIOUS_LINE_RATIO = 0.8;
-
-
-
-
 
 const openingBracketIndents = {
   "「": 0.46,
@@ -51,7 +36,6 @@ function countChars(phrase: string | undefined): number {
   return [...(phrase ?? "")].length;
 }
 
-
 function bindLastPhrases(phrases: readonly string[]): string[] {
   let start = phrases.length - 1;
   let chars = countChars(phrases[start]);
@@ -65,10 +49,6 @@ function bindLastPhrases(phrases: readonly string[]): string[] {
   }
   return [...phrases.slice(0, start), phrases.slice(start).join("")];
 }
-
-
-
-
 
 function leavesShortPreviousLine(bound: HTMLElement): boolean {
   const previous = bound.previousElementSibling;
@@ -92,13 +72,6 @@ function leavesShortPreviousLine(bound: HTMLElement): boolean {
   );
 }
 
-
-
-
-
-
-
-
 export function HowToPlayPhrases({
   text,
   avoidShortLastLine = false,
@@ -111,8 +84,6 @@ export function HowToPlayPhrases({
   const unbinds = unboundText === text;
   const lastRef = useRef<HTMLSpanElement>(null);
   const phrases = binds && !unbinds ? bound : split;
-
-
 
   useLayoutEffect(() => {
     const last = lastRef.current;

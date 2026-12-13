@@ -3,7 +3,6 @@ import { readMagicSquare } from "@/games/magic-square/problem/generation/read-mo
 import { magicSquareReadingParts } from "@/games/magic-square/problem/generation/reading-parts";
 import { hashProblemSeed } from "@/games/problem-seed";
 
-
 type ReferenceStep = [
   number,
   number,

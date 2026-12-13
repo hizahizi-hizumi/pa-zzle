@@ -17,7 +17,6 @@ import {
   tsumeShogiHandPieceTypes,
 } from "@/games/tsume-shogi/puzzle/position";
 
-
 export type TsumeShogiRetroStep = {
   position: TsumeShogiPosition;
   attackerMove: TsumeShogiMove;

@@ -12,7 +12,6 @@ import {
 } from "@/games/solitaire/problem/generation/card-tables";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
-
 export type NaturalState = {
   key: string;
   tab: readonly (readonly number[])[];

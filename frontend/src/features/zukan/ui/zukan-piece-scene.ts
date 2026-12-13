@@ -15,9 +15,7 @@ import {
   ZUKAN_PIECE_MATERIAL,
 } from "@/features/zukan/ui/zukan-piece-material";
 
-
 export type ZukanPieceScene = {
-
   render(turn: number): void;
 
   resize(sizePx: number, pixelRatio: number): void;
@@ -27,12 +25,10 @@ export type ZukanPieceScene = {
 };
 
 type ZukanPieceSceneOptions = {
-
   path: string;
 
   faceColor: string;
 };
-
 
 const FIELD_OF_VIEW_DEG = 16;
 
@@ -53,7 +49,6 @@ void main() {
   gl_Position = projectionMatrix * viewPos;
 }
 `;
-
 
 const FRAGMENT_SHADER = /* glsl */ `
 uniform vec3 uFace;
@@ -127,7 +122,6 @@ void main() {
 }
 `;
 
-
 function readCssColor(color: string): Vector3 {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
@@ -141,12 +135,10 @@ function readCssColor(color: string): Vector3 {
   return new Vector3(r / 255, g / 255, b / 255);
 }
 
-
 function deepen(color: Vector3, amount: number): Vector3 {
   const factor = (1 - amount) ** (1 / 2.2);
   return color.clone().multiplyScalar(factor);
 }
-
 
 function toShape(path: string): Shape {
   const shape = new Shape();
@@ -189,10 +181,6 @@ function createGeometry(path: string) {
   return geometry;
 }
 
-
-
-
-
 function gpuDrawn(
   gl: WebGLRenderingContext | WebGL2RenderingContext,
 ): Promise<void> {
@@ -220,10 +208,6 @@ function gpuDrawn(
     requestAnimationFrame(poll);
   });
 }
-
-
-
-
 
 export function createZukanPieceScene(
   canvas: HTMLCanvasElement,

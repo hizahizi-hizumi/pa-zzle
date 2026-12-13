@@ -71,8 +71,7 @@ function updateSettings(next: RandomProblemSettings): void {
   currentSettings = next;
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(next));
-  } catch {
-  }
+  } catch {}
   notify();
 }
 

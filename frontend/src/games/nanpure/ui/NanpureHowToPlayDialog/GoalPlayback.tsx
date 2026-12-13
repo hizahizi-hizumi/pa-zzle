@@ -17,30 +17,16 @@ import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlay
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { prefersReducedMotion } from "@/lib/motion";
 
-
 const GOAL_START_HOLD_MS = 700;
 
-
 const GOAL_ENTER_INTERVAL_MS = 45;
-
 
 const GOAL_CLEAR_DELAY_MS = 180;
 
 const noIndices: readonly number[] = [];
 
-
-
-
-
 const goalSizeClassName =
   "w-[min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))]";
-
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const { clues, solution } = useMemo(
@@ -128,7 +114,6 @@ export function GoalPlayback() {
     <div
       style={
         {
-
           "--nanpure-goal-reserved-block": `${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px`,
         } as CSSProperties
       }
@@ -136,7 +121,7 @@ export function GoalPlayback() {
       <HowToPlayGoalFrame
         board={
           <div role="img" aria-label="ゴールの盤面">
-            { }
+            {}
             <div aria-hidden="true" inert>
               <NanpureClearAnimation
                 active={celebrating}

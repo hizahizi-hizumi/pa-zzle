@@ -233,7 +233,7 @@ export function ZukanProblemDetail({
             遊ぶ
           </Button>
         </div>
-        { }
+        {}
         <div className="lg:order-last">
           <Button
             variant="ghost"

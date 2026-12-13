@@ -103,7 +103,7 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
                   "animate-in zoom-in-300 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none",
               )}
             >
-              { }
+              {}
               <span
                 {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
                 className={cn(
@@ -113,7 +113,7 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
                     : "animate-tutorial-tap",
                 )}
               >
-                { }
+                {}
                 {props.placement !== "center" && !props.swipe && (
                   <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
                 )}
@@ -133,7 +133,7 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
               "animate-tutorial-achieve-ring border-(length:--border-width-strong) border-foreground motion-reduce:hidden",
             )}
           />
-          { }
+          {}
           <span
             aria-hidden="true"
             data-tutorial-cue="achievement"

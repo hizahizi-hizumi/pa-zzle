@@ -39,7 +39,7 @@ export function DifficultyLevelPieces({ level }: DifficultyLevelPiecesProps) {
             className={className}
           >
             <defs>
-              { }
+              {}
               <mask id={maskId}>
                 <rect width={strip.width} height={strip.height} fill="#fff" />
                 <g fill="none" stroke="#000" strokeWidth={seamGap}>

@@ -99,7 +99,7 @@ export function HitofudePuzzleStatusAnnouncement(
 
   return (
     <p role="status" className="sr-only">
-      { }
+      {}
       <span key={noticeId}>{announcedText}</span>
     </p>
   );

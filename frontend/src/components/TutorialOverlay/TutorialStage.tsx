@@ -90,9 +90,7 @@ export function TutorialStage({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {
-
-}
+      {}
       <DialogPortal>
         <DialogPrimitive.Content
           onOpenAutoFocus={handleOpenAutoFocus}

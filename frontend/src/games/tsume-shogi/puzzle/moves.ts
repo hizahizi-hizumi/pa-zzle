@@ -28,7 +28,6 @@ import {
   wrapEnginePosition,
 } from "@/games/tsume-shogi/puzzle/position";
 
-
 export type TsumeShogiMove =
   | {
       kind: "board";

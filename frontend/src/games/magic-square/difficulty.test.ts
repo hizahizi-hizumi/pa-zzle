@@ -19,7 +19,6 @@ import reference from "@/games/magic-square/problem/generation/difficulty-refere
 import { magicSquareReadingParts } from "@/games/magic-square/problem/generation/reading-parts";
 import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 
-
 type ReferenceCase = (typeof reference.cases)[number];
 
 const cases = reference.cases.map((entry) => [entry.id, entry] as const);

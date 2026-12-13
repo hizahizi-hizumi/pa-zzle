@@ -28,12 +28,6 @@ type TsumeShogiTouchableExample = {
   completeClearAnimation: () => void;
 };
 
-
-
-
-
-
-
 export function useTouchableExample(
   example: TsumeShogiHowToPlayExample,
 ): TsumeShogiTouchableExample {
@@ -68,7 +62,6 @@ export function useTouchableExample(
     setOperation({ id: operationIdRef.current, type });
   }
 
-
   const turnAwaitingReply = session.defenderReplyPending
     ? session.turns.at(-1)
     : undefined;
@@ -95,14 +88,11 @@ export function useTouchableExample(
     reportChange(hasTsumeShogiExampleChanged(performed.board, example));
   }
 
-
-
   useHowToPlayExampleSelection(
     (session.selection !== null || session.promotionChoice !== null) &&
       hasTsumeShogiExampleChanged(board, example),
     () => perform({ type: "cancel" }),
   );
-
 
   const completeClearAnimation = useCallback(() => setClearSettled(true), []);
 

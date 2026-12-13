@@ -104,7 +104,7 @@ export function SolitairePlay({
         />
       )}
     >
-      { }
+      {}
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
         <SolitaireBoard
           state={state}

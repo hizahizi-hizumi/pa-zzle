@@ -15,7 +15,6 @@ import {
   withGoal,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-
 export type ElementVariant =
   | "brittle-rock"
   | "thin-ice"

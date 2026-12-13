@@ -522,7 +522,7 @@ export function TutorialScreen({
           >
             {title}
           </DialogTitle>
-          { }
+          {}
           <div className="ml-auto flex shrink-0">
             <DialogClose asChild>
               <Button
@@ -558,7 +558,7 @@ export function TutorialScreen({
                         : "text-muted-foreground",
                     )}
                   >
-                    { }
+                    {}
                     <span
                       data-label={rule.label}
                       className={cn(
@@ -588,10 +588,7 @@ export function TutorialScreen({
           })}
         </ul>
 
-        {
-
-
-}
+        {}
         <div
           aria-live="polite"
           className={cn(
@@ -600,10 +597,7 @@ export function TutorialScreen({
           )}
           style={rulesStyle}
         >
-          {
-
-
-}
+          {}
           <p
             key={`${message.headline}\n${message.detail ?? ""}`}
             {...{ [TUTORIAL_SPOTLIGHT_ATTRIBUTE]: "" }}
@@ -618,7 +612,7 @@ export function TutorialScreen({
           </p>
         </div>
 
-        { }
+        {}
         {nameCentered && (
           <div
             className={cn(
@@ -626,7 +620,7 @@ export function TutorialScreen({
               stageView.introNameClassName,
             )}
           >
-            { }
+            {}
             <div
               aria-hidden="true"
               className={cn(
@@ -666,10 +660,7 @@ export function TutorialScreen({
         })}
       </main>
 
-      {
-
-
-}
+      {}
       <footer className="flex h-28 shrink-0 flex-col items-center justify-center gap-3 px-4">
         {introPlaying && (
           <div className="flex min-h-14 flex-col justify-end">

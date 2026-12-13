@@ -24,7 +24,7 @@ export function GivenVerdictCaption({
         labels={changeLabels}
         reason={describeNanpureConflictKinds(conflictKinds, { also: false })}
       />
-      { }
+      {}
       <span
         aria-hidden="true"
         className="mt-[calc(1lh+--spacing(2))] flex gap-4 text-muted-foreground"

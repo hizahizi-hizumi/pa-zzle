@@ -124,12 +124,7 @@ export function TakuzuCell({
           )}
         </span>
       )}
-      {
-
-
-
-
-}
+      {}
       <span
         data-takuzu-tile={view.given ? "given" : "placed"}
         data-clear-wave-step={row}

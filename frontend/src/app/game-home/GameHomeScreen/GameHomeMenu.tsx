@@ -53,7 +53,7 @@ export function GameHomeMenu({
               : "メニュー"
           }
         >
-          { }
+          {}
           <span
             aria-hidden="true"
             data-condition-count-mark=""

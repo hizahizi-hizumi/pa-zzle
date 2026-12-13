@@ -53,7 +53,7 @@ export function HowToPlayDialog({
         presentation="scrollable"
         onOpenAutoFocus={handleOpenAutoFocus}
       >
-        { }
+        {}
         <div className="contents [text-spacing-trim:trim-start]">
           <DialogHeader className="text-left">
             <div className="flex items-center justify-between gap-4">

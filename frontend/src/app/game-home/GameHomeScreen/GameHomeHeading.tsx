@@ -29,11 +29,11 @@ export function GameHomeHeading({
 }: GameHomeHeadingProps) {
   return (
     <header className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 min-[390px]:gap-x-2 lg:gap-x-3">
-      { }
+      {}
       <span className="-ms-2 flex" data-screen-content="">
         <HomeBackLink iconOnly />
       </span>
-      { }
+      {}
       <span
         className="size-10 max-[359px]:hidden min-[390px]:size-14 lg:size-20"
         data-screen-shared="pictogram"
@@ -65,7 +65,7 @@ export function GameHomeHeading({
           </span>
         </p>
       </div>
-      { }
+      {}
       <div
         ref={actionsRef}
         className="-me-2.25 flex items-center"

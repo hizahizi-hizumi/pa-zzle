@@ -26,7 +26,7 @@ export function HowToPlayMenuOperations({
   return (
     <li className="flex flex-col gap-1">
       <div className={cn("items-center", howToPlayOperationColumnsClassName)}>
-        { }
+        {}
         <span aria-hidden="true" inert className="-my-2 flex">
           <Button type="button" variant="ghost" size="icon-lg" tabIndex={-1}>
             <MoreHorizontal />
@@ -36,7 +36,7 @@ export function HowToPlayMenuOperations({
           <HowToPlayPhrases text="画面の右上の「…」を/押すと/ここに並ぶ項目を/選べます。" />
         </p>
       </div>
-      { }
+      {}
       <DropdownMenuStaticSurface>
         {operations.map(({ item, text, note }) => (
           <div
@@ -44,7 +44,7 @@ export function HowToPlayMenuOperations({
             data-variant={item.destructive ? "destructive" : "default"}
             className={cn("py-2", menuItemColumnsClassName)}
           >
-            { }
+            {}
             <span
               aria-hidden="true"
               className={cn(

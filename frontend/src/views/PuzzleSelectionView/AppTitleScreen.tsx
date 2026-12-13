@@ -67,7 +67,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
           onClick={enter}
           className="fixed inset-0 z-(--layer-overlay) flex flex-col bg-background pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
         >
-          { }
+          {}
           <div
             onClick={stopPropagation}
             className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 sm:right-6"
@@ -80,11 +80,11 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
               <BrandMark size="title" />
             </DialogTitle>
 
-            { }
+            {}
             <ul className="flex max-w-68 flex-wrap justify-center gap-3 sm:max-w-92 sm:gap-4 lg:max-w-188">
               {games.map((game) => (
                 <li key={game.to} className="size-14 sm:size-20">
-                  { }
+                  {}
                   <Link
                     to={game.to}
                     aria-label={`${game.name}を遊ぶ`}

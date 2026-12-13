@@ -56,7 +56,7 @@ export function RackScene({ layout }: RackSceneProps) {
       )}
       aria-hidden="true"
     >
-      { }
+      {}
       <rect
         x={sceneLeft}
         y={cabinetTop}
@@ -64,7 +64,7 @@ export function RackScene({ layout }: RackSceneProps) {
         height={sceneHeight}
         className="fill-(--lab-cabinet)"
       />
-      { }
+      {}
       {[rackLeft, rackRight - overhang].map((x) => (
         <rect
           key={x}
@@ -76,7 +76,7 @@ export function RackScene({ layout }: RackSceneProps) {
           className="fill-(--lab-wood-deep)"
         />
       ))}
-      { }
+      {}
       <rect
         x={sceneLeft}
         y={benchTop}
@@ -86,14 +86,14 @@ export function RackScene({ layout }: RackSceneProps) {
       />
       {rows.map((row) => (
         <g key={row.top} className="fill-(--lab-wood)">
-          { }
+          {}
           <rect
             x={rackLeft + overhang}
             y={row.top + h * RAIL_TOP_RATIO}
             width={innerWidth}
             height={h * RAIL_THICKNESS_RATIO}
           />
-          { }
+          {}
           <rect
             x={rackLeft + overhang}
             y={getBaseTop(row.top)}

@@ -56,11 +56,11 @@ export function BridgesStatusAnnouncement({
 
   return (
     <p role="status" className="sr-only">
-      { }
+      {}
       {notice !== null && (
         <span key={notice.id}>{describeNotice(board, notice)}</span>
       )}
-      { }
+      {}
       {separatedGroupCount !== null && (
         <span key="separated">{describeSeparation(separatedGroupCount)}</span>
       )}

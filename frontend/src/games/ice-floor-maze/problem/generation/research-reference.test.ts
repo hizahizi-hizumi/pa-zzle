@@ -37,7 +37,6 @@ const { formatGenerationBoardRows, parseGenerationBoardRows } = stateSpace;
 const { defaultTacticWeights, evaluateTacticBoard, scoreTactics } =
   tacticSearch;
 
-
 function pickReferenceKeys<T extends object>(
   measured: T,
   expected: object,

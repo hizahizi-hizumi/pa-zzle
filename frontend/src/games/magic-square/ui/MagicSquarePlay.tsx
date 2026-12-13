@@ -114,8 +114,7 @@ export function MagicSquarePlay({
         />
       )}
     >
-      {
-}
+      {}
       <div
         className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6"
         style={
