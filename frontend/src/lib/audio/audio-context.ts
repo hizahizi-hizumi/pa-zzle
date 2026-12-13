@@ -8,7 +8,6 @@
  */
 
 const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "keydown"];
-/** 同梱する音声ファイルと同じにし、読み解くときに速さを変えない。 */
 const DECODING_SAMPLE_RATE = 48000;
 /**
  * 全ての音が通る最後の出口の圧縮。効果音が重なったときや音量を上げたときに、音が割れないよう抑える。

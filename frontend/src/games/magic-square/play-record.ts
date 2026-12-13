@@ -32,11 +32,6 @@ import {
 const MAGIC_SQUARE_GAME_ID = "magic-square";
 const MAGIC_SQUARE_PLAY_RECORD_PAYLOAD_VERSION = 4;
 
-/**
- * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
- * - `workload`: 問題集から外れても速さを評価できるよう残す、問題の作業の量。
- * - `performance`: そのプレイで起きた事実。評価点・評価段階・基準との差は保存せず、今の評価規則で導出する。
- */
 type MagicSquarePlayRecordPayload = {
   difficulty: MagicSquareDifficulty;
   problemIdentity: MagicSquareRecordedProblemIdentity;
@@ -103,7 +98,6 @@ type CreateMagicSquarePlayRecordInput = {
   result: MagicSquareSessionResult;
 };
 
-/** 置き直しの回数の項目は、版 1 では `withdrawalCount`、版 2・3 と今の版では `correctionCount`。 */
 function isMagicSquarePerformance(
   value: unknown,
   payloadVersion: number,
@@ -136,7 +130,6 @@ function copyPerformance({
   return { elapsedMs, correctionCount, undoCount, restartCount };
 }
 
-/** 作業の量は、版 3 までは空きマスの数だけ、今の版では基準時間の材料の全部。 */
 function isMagicSquareRecordedWorkload(
   value: unknown,
   payloadVersion: number,
@@ -146,10 +139,6 @@ function isMagicSquareRecordedWorkload(
     : isRecordObject(value) && isNonNegativeInteger(value.emptyCellCount);
 }
 
-/**
- * 今の生成器で読める identity なら、作業の量の盤面のマスの数と空きマスの数が、`seed` の盤面と合うか。
- * 今の生成器で読めない identity の記録は、作業の量の形だけで読む。
- */
 function isWorkloadOfRecordedIdentity(
   workload: MagicSquareWorkloadBeforeV4 | MagicSquareSolveWorkload,
   identity: MagicSquareRecordedProblemIdentity,
@@ -181,7 +170,6 @@ function copyWorkload({
   };
 }
 
-/** 前の版を含め、読み込める記録か。今の版かは `isCurrentMagicSquarePlayRecord` で確かめる。 */
 export function isMagicSquarePlayRecord(
   record: PlayRecord,
 ): record is RecognizedMagicSquarePlayRecord {
@@ -249,7 +237,6 @@ export type MagicSquareRecordedResult = {
   result: MagicSquareResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreMagicSquareRecordedResult(
   record: PlayRecord,
 ): MagicSquareRecordedResult | null {

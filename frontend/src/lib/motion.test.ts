@@ -12,7 +12,6 @@ import {
   waitForAnimations,
 } from "@/lib/motion";
 
-/** 値の正である `@theme` を持つ CSS。 */
 const theme = readFileSync(
   path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),

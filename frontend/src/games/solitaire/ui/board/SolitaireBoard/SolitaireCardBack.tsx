@@ -2,11 +2,9 @@ import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-ge
 import { solitaireTone } from "@/games/solitaire/ui/solitaire-tone";
 
 type SolitaireCardBackProps = {
-  /** 札の幅（px）。高さは縦横比から決まる。 */
   width: number;
 };
 
-/** 裏向きの札1枚。山札に残る札を表す。 */
 export function SolitaireCardBack({ width }: SolitaireCardBackProps) {
   return (
     <span

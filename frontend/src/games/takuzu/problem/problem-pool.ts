@@ -74,7 +74,6 @@ export function getTakuzuRemovalTechniqueLimitCode(
   return codeByRemovalTechniqueLimit[technique];
 }
 
-/** 行優先の64マスを4マスずつ16進1桁へ詰める。先頭のマスを最上位ビットにする。 */
 function encodeBits(bits: readonly boolean[]): string {
   let encoded = "";
   for (let start = 0; start < bits.length; start += cellsPerHexDigit) {
@@ -100,7 +99,6 @@ function decodeBits(encoded: string): boolean[] {
   });
 }
 
-/** 解（B を 1）と初期配置のマスク（固定マスを 1）を、それぞれ16進16桁で並べる。 */
 export function encodeTakuzuPoolProblem({
   givens,
   solution,
@@ -178,14 +176,12 @@ const poolIndex = createProblemPoolIndex(
   toTakuzuPoolIdentity,
 );
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listTakuzuPoolProblemIds(
   difficulty: TakuzuDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findTakuzuPoolEntryByProblemId(
   difficulty: TakuzuDifficulty,
   problemId: string,

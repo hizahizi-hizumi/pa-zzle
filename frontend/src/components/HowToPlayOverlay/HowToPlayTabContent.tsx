@@ -10,7 +10,6 @@ import { TabsContent } from "@/components/ui/tabs";
 const tabContentClassName =
   "@container isolate data-[state=inactive]:invisible data-[state=inactive]:absolute data-[state=inactive]:inset-x-0 data-[state=inactive]:top-0 data-[state=inactive]:h-0 data-[state=inactive]:overflow-hidden px-4 pt-6 pb-12 lg:col-start-2 lg:row-start-2 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto lg:px-0 lg:pt-8 lg:[clip-path:inset(0)] lg:data-[content-below]:[mask-image:linear-gradient(to_bottom,black_calc(100%-6rem),transparent)]";
 
-/** 送る領域の下に、まだ見えていない中身があるか。送ったとき・領域か中身の大きさが変わったときに測り直す。 */
 function useContentBelow(element: HTMLElement | null): boolean {
   const [contentBelow, setContentBelow] = useState(false);
   useEffect(() => {
@@ -42,12 +41,10 @@ function useContentBelow(element: HTMLElement | null): boolean {
 }
 
 type HowToPlayTabContentProps = {
-  /** 中身を見せるタブの値。 */
   value: string;
   children: ReactNode;
 };
 
-/** 1つのタブの中身。表示していない間も描いたまま保つ。 */
 export function HowToPlayTabContent({
   value,
   children,

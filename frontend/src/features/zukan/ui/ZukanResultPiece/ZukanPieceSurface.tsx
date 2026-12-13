@@ -5,11 +5,8 @@ import {
 } from "@/features/zukan/ui/zukan-piece-material";
 
 type ZukanPieceSurfaceProps = {
-  /** ピースの輪郭。マスの左上を原点、1辺を 1 とする座標。 */
   path: string;
-  /** `ZukanPieceMaterialDefs` に置いた、この輪郭の切り抜きの ID。 */
   clipId: string;
-  /** `ZukanPieceMaterialDefs` に置いた、面の階調の ID。 */
   lightId: string;
 };
 
@@ -29,7 +26,6 @@ function paintLayer(
   }
 }
 
-/** 台紙から出した、評価の色（`currentColor`）の面に、光の階調と縁の面取りを付けたピース。SVG の中に置く。 */
 export function ZukanPieceSurface({
   path,
   clipId,

@@ -28,7 +28,6 @@ export type IceFloorMazeStopGraph = {
   slides: ReadonlyMap<number, readonly IceFloorMazeSlide[]>;
 };
 
-/** 要素の無い盤面で、起点から幅優先で停止点をたどる。 */
 function exploreIceFloorMazeStops(
   board: IceFloorMazeBoard,
   origin: number,

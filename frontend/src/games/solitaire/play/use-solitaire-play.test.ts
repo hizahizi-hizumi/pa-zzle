@@ -24,7 +24,6 @@ import {
   type SolitaireSession,
 } from "@/games/solitaire/session/session";
 
-/** 状態の知らせの判定の答えを、テストごとに決められるようにする。`null` なら本当の判定を使う。 */
 const progressOverride = vi.hoisted(() => ({
   value: null as "unreachable" | null,
 }));
@@ -113,7 +112,6 @@ const clubAceSentSession = applySolitaireSessionMove(
   3_000,
 );
 
-/** 最後の1枚（♣K）だけが列7に残った盤面。 */
 const lastCardSession: SolitaireSession = {
   ...dealtSession,
   puzzleState: {

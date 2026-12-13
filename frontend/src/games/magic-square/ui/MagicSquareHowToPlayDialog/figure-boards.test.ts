@@ -53,7 +53,6 @@ function hasViolatedLine(session: MagicSquareSession): boolean {
   );
 }
 
-/** 手がかりの手を本番のプレイと同じ関数で順に押し、押すたびの盤面を返す。マスを選ぶと、ほかの盤面の選びは外す。 */
 function followHints(example: MagicSquareHowToPlayExample) {
   let sessions = example.boards.map(createMagicSquareExampleSession);
   let inputMode: "value" | "memo" = "value";
@@ -242,7 +241,6 @@ describe("ゴールの盤面", () => {
 });
 
 describe("置き直しの数え方の流れ", () => {
-  /** 流れの姿ごとの、選んだマスの縦の列（2列目）の状態。 */
   function readColumnStatuses(flow: MagicSquareHowToPlayFlowFigure) {
     return flow.frames.map(
       (session) =>

@@ -33,7 +33,6 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 0 と 1 で文字が違うので、キーの音も高さを分ける。 */
 const tilePlacedSounds: Record<TakuzuTile, SoundEffect> = {
   a: defineSoundEffect(tileAPlacedSoundUrl),
   b: defineSoundEffect(tileBPlacedSoundUrl),
@@ -61,7 +60,6 @@ const clearedWaveSounds = [
 const clearedChordSound = defineSoundEffect(clearedChordSoundUrl);
 
 function getClearedSoundLayers(boardSize: number): readonly SoundLayer[] {
-  // 波の順番はマスの行。行ごとに1つ、上の行ほど低い電子音を鳴らし、読み終えた次の間で和音を鳴らす。
   const rowLayers = Array.from(
     { length: boardSize },
     function createRowLayer(_, row): SoundLayer {
@@ -113,7 +111,6 @@ export function useTakuzuSoundEffects(
 ) {
   usePrepareSoundEffects(takuzuSounds);
   useOperationSound(operation, playOperationSound);
-  // 最初の行がいちばん明るく光るのに合わせて鳴らし始める。
   useClearSound(progress, function playClearSound() {
     playLayeredSound(getClearedSoundLayers(boardSize), {
       delayMs: CLEAR_WAVE_PEAK_MS,

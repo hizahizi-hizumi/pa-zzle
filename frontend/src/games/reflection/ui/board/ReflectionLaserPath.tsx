@@ -14,12 +14,10 @@ type ReflectionLaserPathProps = {
   size: number;
   entry: ReflectionEntry;
   trace: ReflectionLaserTrace;
-  /** 完成演出で線を伸ばす順番。 */
   clearStep?: number;
 };
 
 const LASER_WIDTH = 0.075;
-/** 入口の印（光路に直交する短い太線）の半分の長さと太さ。 */
 const ENTRY_MARK_HALF_LENGTH = 0.2;
 const ENTRY_MARK_WIDTH = 0.1;
 const ARROW_LENGTH = 0.17;
@@ -65,12 +63,6 @@ function getEntryMarkPoints(
   ]);
 }
 
-/**
- * 1本の光路。座標はマス1辺を1とする図の単位。
- * 光路と端の印は盤面の外枠の内側で止め、外枠をまたいで外へ出さない。
- * 入った位置（押した外周ヒントの前の盤面の縁）に光路と直交する短い太線、外へ出た位置に先が盤面の縁に接する外向きの矢印を置き、向きを示す。
- * 反射は入った位置へ戻って出るので矢印だけ、吸収は入口の印だけになる。
- */
 export function ReflectionLaserPath({
   size,
   entry,

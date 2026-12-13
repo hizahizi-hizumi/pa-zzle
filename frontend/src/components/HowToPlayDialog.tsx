@@ -24,12 +24,9 @@ export type HowToPlayDialogControl = {
 
 type HowToPlayDialogProps = {
   open: boolean;
-  /** ゲームの目的を一文で示す。 */
   description: ReactNode;
-  /** ルールと操作を1項目ずつ並べる `<li>` 群。 */
   children: ReactNode;
   onClose: () => void;
-  /** 渡すと、目的の一文の下に、チュートリアルを始めるボタンを置く。 */
   onOpenTutorial?: () => void;
 };
 

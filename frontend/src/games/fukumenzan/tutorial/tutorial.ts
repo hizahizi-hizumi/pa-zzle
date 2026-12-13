@@ -31,16 +31,6 @@ export type FukumenzanTutorialAction =
   | { type: "return"; letter: number }
   | { type: "candidate"; letter: number; digit: FukumenzanDigit };
 
-/**
- * 手を引く1手順。どの手順も1つの文字に印を付け、手順の間はその文字への操作だけを受け付ける。
- * - `kind`: `operation` は札の入れ方を教える手順で、入れる札にも印を付ける。`placement` は印の文字に入る札を自分で選ばせる。
- *   `candidates` は印の文字に入りうる数字を候補として書かせ、`candidateDigits` だけを書いたら次の手順へ進む。
- * - `letter`: 印を付ける文字。
- * - `reasonPlaces`: その手を決める桁（決め手）。一の位を0として数える。
- * - `cuedDigit`: 札の入れ方を教える手順で入れさせる札。
- * - `notesMode`: この手順で札を押すときのメモの切り替え。違う向きのときは、切り替えに印を付ける。
- * - `pointer`: 文字に添える指の置き場所（その文字のマスの桁と、マスのどこから指すか）。`null` なら画面が決める。
- */
 export type FukumenzanTutorialStep = TutorialStep<FukumenzanTutorialRuleId> & {
   kind: "operation" | "placement" | "candidates";
   letter: number;
@@ -51,11 +41,6 @@ export type FukumenzanTutorialStep = TutorialStep<FukumenzanTutorialRuleId> & {
   pointer: { place: number; placement: "center" | "below" } | null;
 };
 
-/**
- * 盤面を変えた最後の手。
- * - `fitsStep`: 手を引いている手順を、手順どおりに終えた。
- * - `reasonPlaces`: 手順を終えた手の決め手の桁。手順を終えていなければ空。
- */
 export type FukumenzanTutorialMove = {
   letter: number;
   fitsStep: boolean;
@@ -74,18 +59,11 @@ export type FukumenzanTutorialSituation = TutorialSituation<
   FukumenzanTutorialStep
 >;
 
-/** 次に押す所。手を引く間だけ付ける。 */
 export type FukumenzanTutorialCueTarget =
   | { kind: "notes" }
   | { kind: "letter"; letter: number }
   | { kind: "card"; digit: FukumenzanDigit };
 
-/**
- * 手を離した後に「ヒント」で見せる手がかり。
- * - `wrong-digit`: 答えと違う札が入っている文字。
- * - `decided`: 1つの桁だけで札が決まる文字と、その桁。
- * - `candidates`: 1つの桁で入りうる数字を絞り、別の桁で決まる文字と、その2つの桁。
- */
 export type FukumenzanTutorialHint =
   | { kind: "wrong-digit"; letter: number; message: TutorialMessage }
   | {
@@ -95,7 +73,6 @@ export type FukumenzanTutorialHint =
       message: TutorialMessage;
     };
 
-/** 8841 + 1641 = 10482。 */
 export const FUKUMENZAN_TUTORIAL_PROBLEM =
   fukumenzanGuideExampleProblems.tutorial;
 
@@ -204,7 +181,6 @@ function createKnowledge(
   };
 }
 
-/** 1つの桁の式に合う組を書き出し、桁の文字と繰り上がりに入りうる値を返す。組が1つも無ければ `null`。 */
 function readColumn(
   knowledge: FukumenzanTutorialKnowledge,
   place: number,
@@ -358,7 +334,6 @@ function findDecidedLetters(
   return [...decided.values()];
 }
 
-/** 1つの桁だけで読める、文字の入りうる数字。 */
 function readLetterCandidates(
   knowledge: FukumenzanTutorialKnowledge,
   letter: number,
@@ -434,7 +409,6 @@ function findCandidateReading(
   return null;
 }
 
-/** 桁の足し算のルール。示す手順の一言と、解き終えたときの振り返りで同じ文を使う。 */
 const sumRuleLabel =
   "全ての桁で上の数字と繰り上がりを足すと\nその一の位が答えの数字になります";
 
@@ -521,13 +495,8 @@ const steps: readonly FukumenzanTutorialStep[] = [
   },
 ];
 
-/**
- * 入口から完成までの段の数。手を引く手順ごとに1段、手を離した後の残りを1段とする。
- * 本番は入れた札の正誤を途中で示さないので、答えと同じ札の数では数えない。
- */
 export const FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
-/** 手を引く手順で札を入れた文字。手を離した後の違反で、直す所の印から外す。 */
 const steppedLetters: ReadonlySet<number> = new Set(
   steps
     .filter((step) => step.kind !== "candidates")
@@ -598,7 +567,6 @@ function applyAction(
   }
 }
 
-/** 計算違いの知らせは、桁の足し算を示した後だけ出す。 */
 export function getFukumenzanTutorialMiscalculatedColumns(
   { earnedRuleIds }: FukumenzanTutorialSituation,
   { puzzleState }: FukumenzanTutorialBoardState,
@@ -667,10 +635,6 @@ function describeViolation(
   };
 }
 
-/**
- * 足し算が合わない桁の中で、直す所として印を付ける文字。手を引く間は手順の文字だけ。手を離した後は、合わない桁にある、
- * 遊ぶ人が札を入れた文字の全部で、手順で入れたままの文字は除く。最後に動かした文字だけを責めると、合っている文字を直させてしまうため。
- */
 export function getFukumenzanTutorialViolationLetters(
   situation: FukumenzanTutorialSituation,
   state: FukumenzanTutorialBoardState,
@@ -698,10 +662,6 @@ export function getFukumenzanTutorialViolationLetters(
     .sort((left, right) => left - right);
 }
 
-/**
- * 手を引いている手順の文字に入らない札を入れたか、入らない数字を候補に書いたときの一言。
- * 札は、その数字では式に合う組が無い桁を、決め手の桁から先に探して言う。違反の一言を出すときは使わない。
- */
 export function describeFukumenzanTutorialMistake(
   { step }: FukumenzanTutorialSituation,
   { puzzleState, lastMove }: FukumenzanTutorialBoardState,
@@ -749,11 +709,6 @@ export function describeFukumenzanTutorialMistake(
   };
 }
 
-/**
- * 手順の一言を、盤面と入力の様子に合わせて言い替える。言い替えなければ `null`。
- * - 候補を書く手順で、書いた候補が足りないときは、あといくつかを言う。
- * - 札を入れる手順で、メモの切り替えがオンのままなら、オフにしてから入れることを言う。
- */
 export function describeFukumenzanTutorialStep(
   { step }: FukumenzanTutorialSituation,
   { puzzleState }: FukumenzanTutorialBoardState,
@@ -807,12 +762,6 @@ export function getFukumenzanTutorialCueTarget(
   return { kind: "letter", letter: step.letter };
 }
 
-/**
- * 手を引いている間に、盤面を変えずに終わった手への一言。言い替えなければ `null`（印を濃くし直すだけにする）。
- * - `place`: 文字に札を入れようとした。候補を書く手順で、メモをオンにせずに入れようとしたときと、札を入れる手順で、ほかの文字に
- *   入っている札を運び込もうとしたときに言う。
- * - `used-slot`: 文字を選んでから、ほかの文字に入っている札の空いた所を押した。
- */
 export function describeFukumenzanTutorialIgnoredPress(
   { step }: FukumenzanTutorialSituation,
   { puzzleState }: FukumenzanTutorialBoardState,
@@ -840,7 +789,6 @@ export function describeFukumenzanTutorialIgnoredPress(
       };
 }
 
-/** 手を引いている間に押せる文字。手順の文字だけで、ほかの文字を押したら印を濃くし直す。 */
 export function isFukumenzanTutorialLetterSelectable(
   { step }: FukumenzanTutorialSituation,
   letter: number,
@@ -848,7 +796,6 @@ export function isFukumenzanTutorialLetterSelectable(
   return step === null || step.letter === letter;
 }
 
-/** 手を引いている間にメモの切り替えを押せるか。手順の向きと違うときだけ切り替えられる。 */
 export function canToggleFukumenzanTutorialNotes(
   { step }: FukumenzanTutorialSituation,
   notesMode: boolean,
@@ -856,7 +803,6 @@ export function canToggleFukumenzanTutorialNotes(
   return step === null || step.notesMode !== notesMode;
 }
 
-/** 手を離した後に「ヒント」で見せる手がかり。手を引いている間と、解けた後は `null`。 */
 export function findFukumenzanTutorialHint(
   { step }: FukumenzanTutorialSituation,
   { puzzleState }: FukumenzanTutorialBoardState,
@@ -907,10 +853,6 @@ export function findFukumenzanTutorialHint(
   };
 }
 
-/**
- * 入口から完成までの進み具合。手を引く間は終えた手順の数で進め、手を離した後は解けるまで進めない。
- * 解けたときは、出す側が満たす。
- */
 export function getFukumenzanTutorialProgressRatio(stepIndex: number): number {
   return (
     Math.min(stepIndex, steps.length) / FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT

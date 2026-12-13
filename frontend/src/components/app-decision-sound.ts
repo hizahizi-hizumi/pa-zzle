@@ -15,7 +15,6 @@ const carouselMoveSound = defineSoundEffect(carouselMoveSoundUrl);
 
 const appDecisionSounds = [gameSelectSound, playStartSound, carouselMoveSound];
 
-/** 決定の操作の音を鳴らしうる画面すべてを包む部品で一度呼び、アプリを開いたときに音の読み込みを始める。 */
 export function usePrepareAppDecisionSounds(): void {
   usePrepareSoundEffects(appDecisionSounds);
 }

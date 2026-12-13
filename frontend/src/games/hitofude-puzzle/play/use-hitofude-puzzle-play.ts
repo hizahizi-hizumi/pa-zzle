@@ -64,13 +64,10 @@ export type HitofudePuzzleResult = HitofudePuzzleSessionResult & {
   score: HitofudePuzzlePlayScore;
 };
 
-/** 盤面が先端を揺らし、進もうとしたマスに×を点けて返すために持つ。 */
 export type HitofudePuzzleBlockedMove = {
   /** 操作ごとに変わり、同じ所で続けて阻まれても別の操作として返せるようにする。 */
   id: number;
-  /** 先端に隣り合わないマスを押したときは `null`。 */
   direction: HitofudePuzzleDirection | null;
-  /** 進もうとしたマス（押したマス・指が入ったマス・矢印キーの向きの隣のマス）。盤面の外へ進もうとしたときは `null`。 */
   cell: number | null;
 };
 
@@ -114,9 +111,7 @@ export type HitofudePuzzlePlay = GamePlay<
     path: readonly number[];
     isDeadEnd: boolean;
     blockedMove: HitofudePuzzleBlockedMove | null;
-    /** 盤面を戻すの後は `null`。 */
     pathNotice: HitofudePuzzlePathNotice | null;
-    /** なぞりを離したとき・矢印キー・待った・盤面を戻すの後に数える。 */
     backtrackCount: number;
     undoCount: number;
     beginStroke: (cell: number) => void;
@@ -148,7 +143,6 @@ function createPlayState(
   };
 }
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createHitofudePuzzleResult(
   sessionResult: HitofudePuzzleSessionResult,
   workload: HitofudePuzzleSolveWorkload,

@@ -1,7 +1,6 @@
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 
 type DiagonalMarkProps = {
-  /** 斜めの列が始まる角。 */
   from: "top-left" | "top-right";
 };
 

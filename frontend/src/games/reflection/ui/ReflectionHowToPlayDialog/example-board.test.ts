@@ -29,7 +29,6 @@ import {
   type ReflectionHowToPlayExample,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards";
 
-/** 例が見せる手のうち、先頭から `count` 手を順に押した姿。 */
 function playHand(
   example: ReflectionHowToPlayExample,
   count: number,

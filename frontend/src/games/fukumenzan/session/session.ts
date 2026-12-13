@@ -21,15 +21,10 @@ export type FukumenzanSession = GameSession<
   FukumenzanPuzzleState
 > & {
   undoCount: number;
-  /** 盤面を戻した回数。 */
   restartCount: number;
-  /** 札を文字へ入れた回数。運び直しと入れ替えも1回に数える。 */
   placeCount: number;
-  /** 文字の札を列へ戻した回数。 */
   returnCount: number;
-  /** メモ（文字の候補）を書いた回数と消した回数の合計。 */
   noteToggleCount: number;
-  /** 待ったで戻せる、各盤面操作の前の状態。古い順。 */
   history: readonly FukumenzanPuzzleState[];
 };
 
@@ -63,7 +58,6 @@ export function createFukumenzanSession(
   };
 }
 
-/** 盤面が変わったときだけ、前の状態を待ったの履歴に積む。 */
 function applyOperation(
   session: FukumenzanSession,
   puzzleState: FukumenzanPuzzleState,
@@ -134,7 +128,6 @@ export function toggleFukumenzanSessionCandidate(
   );
 }
 
-/** 盤面を戻す前の操作は戻せない。 */
 export function undoFukumenzanSession(
   session: FukumenzanSession,
 ): FukumenzanSession {
@@ -154,7 +147,6 @@ export function canUndoFukumenzanSession(session: FukumenzanSession): boolean {
   return session.status === "playing" && session.history.length > 0;
 }
 
-/** 札を全部列へ戻し、候補も全部消す。 */
 export function restartFukumenzanSession(
   session: FukumenzanSession,
 ): FukumenzanSession {

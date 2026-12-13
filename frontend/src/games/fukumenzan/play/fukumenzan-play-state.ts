@@ -20,7 +20,6 @@ export type FukumenzanSelection =
   | { kind: "letter"; letter: number }
   | null;
 
-/** 効果音を鳴らす盤面操作の知らせ。盤面が変わった操作だけを、操作ごとに変わる `id` で知らせる。 */
 export type FukumenzanOperation = {
   id: number;
   type: "placed" | "written" | "erased" | "returned";
@@ -40,7 +39,6 @@ function readDigit(value: unknown): FukumenzanDigit | undefined {
   return fukumenzanDigits.find((digit) => digit === value);
 }
 
-/** 選びは、今の問題の文字と札に当てはまるときだけ使う。 */
 function readSelection(
   value: unknown,
   letterCount: number,

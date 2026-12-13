@@ -23,7 +23,6 @@ afterEach(() => {
   cleanup();
 });
 
-// 基準時間 5 + 64 × 0.5 + 10 × 3 + 4 × 3 + min(130, 45) × 1 = 124秒（02:04）、0点になる時間 06:12。
 const workload = {
   openCellCount: 64,
   fatalBranchCount: 10,
@@ -32,7 +31,6 @@ const workload = {
   longestRefutationLength: 20,
 };
 
-// 21秒超過で速さ55点、引き直し2回で正確さ34点。待った・盤面を戻すの回数は点に入らない。
 const performance: HitofudePuzzleSessionResult = {
   elapsedMs: 145_000,
   backtrackCount: 2,
@@ -223,7 +221,6 @@ describe("HitofudePuzzlePlay", () => {
     });
   });
 
-  /** 盤面を一辺 300px の正方形として置いたときの、マスの中心の座標。 */
   function getCellCenter(cell: number) {
     const cellWidth = 300 / board.size;
     return {
@@ -239,7 +236,6 @@ describe("HitofudePuzzlePlay", () => {
   }
 
   describe("プレイ中に道が行き止まりになった場合", () => {
-    // 先端の右上の 2 へ延ばすと、左の列の 3・6 を残して先へ延ばせなくなる。
     const beforeDeadEnd = [0, 1, 4, 7, 8, 5];
     const deadEnd = [...beforeDeadEnd, 2];
     const animate = vi.fn();
@@ -490,7 +486,6 @@ describe("HitofudePuzzlePlay", () => {
   });
 
   describe("穴のある盤面の場合", () => {
-    // 右上の角（2）と真ん中（4）が穴。
     const holedBoard = parseHitofudePuzzleBoard(["S . #", ". # .", ". . ."]);
 
     beforeEach(() => {

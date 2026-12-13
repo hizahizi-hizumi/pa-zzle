@@ -12,7 +12,6 @@ import {
 
 type SolitaireCardFaceProps = {
   card: SolitaireCard;
-  /** 札の幅（px）。高さは縦横比から決まる。 */
   width: number;
 };
 

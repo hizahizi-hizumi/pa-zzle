@@ -43,7 +43,6 @@ function cellAt(x: number, y: number): number {
 const start = cellAt(2, 5);
 const goal = cellAt(4, 4);
 
-/** 手順ごとの、印のマスへ最も少ない手数で止める向きと印のマス。 */
 const steps = [
   { directions: ["up"], target: cellAt(2, 2) },
   { directions: ["right"], target: cellAt(4, 2) },
@@ -54,7 +53,6 @@ const steps = [
   target: number;
 }[];
 
-/** 手を離した後に、ゴールで止めるまでの向き。最後の1手でゴールに止まる。 */
 const remainingDirections = ["left", "down", "right"] as const;
 
 const firstFreePlayStop = cellAt(0, 1);
@@ -206,7 +204,6 @@ describe("IceFloorMazeTutorial", () => {
     );
   }
 
-  /** 進行の最後の手が手順の滑りなら、それを見届け終えた後の、次の一言と印を出した状態にする。 */
   function renderSettledTutorial(initialProgress: Progress) {
     renderTutorial(initialProgress);
     advanceTime(nextStepCueEnoughMs);

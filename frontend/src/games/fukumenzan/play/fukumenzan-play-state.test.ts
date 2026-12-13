@@ -30,7 +30,6 @@ const initial: FukumenzanPlayState = {
   selection: null,
 };
 
-/** sessionStorage から JSON で戻した値のうち、壊して確かめる所。 */
 type StoredValue = {
   session?: {
     puzzleState?: {
@@ -46,7 +45,6 @@ type StoredValue = {
   };
 };
 
-/** 文字 M に 9 を入れ、文字 B を選んだ挑戦を JSON にして戻した値。 */
 function createStoredValue(): StoredValue & {
   session: Required<StoredValue>["session"] & {
     puzzleState: NonNullable<Required<StoredValue>["session"]["puzzleState"]>;
@@ -162,7 +160,6 @@ describe("fukumenzanPlayStateCodec", () => {
       });
     });
 
-    /** M に 9 を入れ、B に × を付けた盤面と、その前の2つの盤面を × の形で持つ挑戦の値。 */
     function createCrossedHistoryValue(): StoredValue {
       const stored = createStoredValue();
       const { session } = stored;

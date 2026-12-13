@@ -17,14 +17,9 @@ const gridClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
 
 type HowToPlayFigureProps = {
   board: SlidePuzzleBoard;
-  /** そのコマで押したタイル。押せる例の手がかりと見分けられるよう、タイルを無彩の枠で囲む。 */
   pressedTile: SlidePuzzleTile | null;
 };
 
-/**
- * 採点の流れの図の、押せない盤面1コマ。本番の盤面と同じトレイ・タイル・地で描く。
- * 地を合わせて、2コマと矢印が元に戻すボタンの無い面の幅に横に並ぶ大きさにし、触れる例の盤面より大きくしない。
- */
 export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
   const boardSize = getSlidePuzzleBoardSize(board);
   return (

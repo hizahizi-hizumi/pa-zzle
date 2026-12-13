@@ -67,7 +67,6 @@ function decodeMask(encoded: string): boolean[] {
     .slice(0, NANPURE_CELL_COUNT);
 }
 
-/** 解の81桁（数字 1〜9）と、ヒントのマスを 1 とした位置の16進21桁を並べる。 */
 export function encodeNanpurePoolProblem({
   clues,
   solution,
@@ -129,7 +128,6 @@ const poolIndex = createProblemPoolIndex(
   toNanpurePoolIdentity,
 );
 
-/** 難易度の問題集の全問の問題 ID を、問題集の並び順で返す。 */
 export function listNanpurePoolProblemIds(
   difficulty: NanpureDifficulty,
 ): readonly ProblemId[] {

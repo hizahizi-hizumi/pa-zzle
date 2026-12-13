@@ -15,7 +15,6 @@ export type TutorialMessage = {
   detail: string | null;
 };
 
-/** 手順で手に入れるルール。`label` は、そのルールを言う一文。 */
 export type TutorialRule<RuleId extends string> = {
   id: RuleId;
   label: string;
@@ -71,11 +70,6 @@ export type TutorialIntro = {
   startCaption?: string;
 };
 
-/**
- * チュートリアルを開いた場所。終えた後の行き先と、解き終えたときの一言が変わる。
- * - `home`: ゲームのホーム。
- * - `play`: プレイ中のメニュー。
- */
 export type TutorialEntry = "home" | "play";
 
 export type Tutorial<
@@ -87,33 +81,22 @@ export type Tutorial<
   intro: TutorialIntro;
   /** ルールの並び。解き終えたときの振り返りにこの並びを使うゲームは、この順に見せる。 */
   rules: readonly TutorialRule<RuleId>[];
-  /** 手を引く順。最後の手順を終えると手を離す。 */
   steps: readonly Step[];
-  /** 手を離した後、解き終えるまでの一言。 */
   freePlay: TutorialMessage;
-  /** 解き終えたときの一言。 */
   completion: Record<TutorialEntry, TutorialMessage>;
   start: () => BoardState;
-  /** 解き終えた盤面。 */
   goal: () => BoardState;
   perform: (
     situation: TutorialSituation<RuleId, Step>,
     state: BoardState,
     action: Action,
   ) => { state: BoardState; outcome: TutorialMoveOutcome };
-  /** ルールに合わないところが続いたときの一言。 */
   describeViolation: (
     situation: TutorialSituation<RuleId, Step>,
     state: BoardState,
   ) => TutorialMessage;
 };
 
-/**
- * - `intro`: 開いたときの導入を見せている。操作を受け付けず、導入を終えると最初の手順から手を引く。
- * - `playing`: 盤面を解いている。
- * - `solved`: 解けた。解けた盤面の演出を見せている間。
- * - `completed`: 演出を終え、終えたときの操作を待っている。
- */
 export type TutorialPhase = "intro" | "playing" | "solved" | "completed";
 
 /**

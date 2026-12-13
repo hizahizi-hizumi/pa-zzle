@@ -10,28 +10,18 @@ import {
 
 const SOLITAIRE_BOARD_SIDE_PADDING_PX = 8;
 export const SOLITAIRE_SLOT_GAP_PX = 4;
-/** 上の段（山札・捨て札・組札）と列の間。 */
 const SOLITAIRE_ROW_GAP_PX = 8;
-/** 札の高さ ÷ 幅。 */
 export const SOLITAIRE_CARD_ASPECT_RATIO = 1.4;
-/** 列で重ねた札の、手前の札をずらす幅 ÷ 札の高さ。長い列で入りきらないときだけ、その列を詰める。 */
 export const SOLITAIRE_CARD_OFFSET_RATIO = 0.3;
-/** 縦に余裕のある画面で札を大きくしすぎないよう、この枚数の列がずらし幅を詰めずに入る大きさまでにする。 */
 const unshrunkColumnCardCount = 13;
 
 export type SolitaireTopRowPile = Exclude<SolitairePile, { pile: "column" }>;
 
-/**
- * 盤面に並べる山。上の段と列を同じ格子に左から並べる。
- * - `topRow`: 上の段の山。`null` は空けておく枠。
- * - `columns`: 並べる列の番号。
- */
 export type SolitaireBoardLayout = {
   topRow: readonly (SolitaireTopRowPile | null)[];
   columns: readonly number[];
 };
 
-/** プレイ画面の盤面。上の段は「山札・捨て札・空き・組札4つ（`solitaireSuits` の順）」、下に7列。 */
 export const solitaireFullLayout: SolitaireBoardLayout = {
   topRow: [
     { pile: "stock" },
@@ -42,14 +32,6 @@ export const solitaireFullLayout: SolitaireBoardLayout = {
   columns: Array.from({ length: SOLITAIRE_COLUMN_COUNT }, (_, index) => index),
 };
 
-/**
- * 盤面の寸法（px）。
- * - `cardWidth` / `cardHeight`: 札1枚の大きさ。
- * - `contentWidth`: 並べる山と山の間を合わせた幅。盤面の中央に置く。
- * - `columnTop`: 列の一番奥の札の上端。上の段の無い盤面では 0。
- * - `columnHeight`: 列が使える高さ。
- * - `columnOffsets`: 列の番号ごとの、重ねた札をずらす幅。
- */
 export type SolitaireBoardGeometry = {
   layout: SolitaireBoardLayout;
   cardWidth: number;
@@ -69,7 +51,6 @@ function getContentWidth(layout: SolitaireBoardLayout, cardWidth: number) {
   return cardWidth * slotCount + SOLITAIRE_SLOT_GAP_PX * (slotCount - 1);
 }
 
-/** プレイ画面の盤面の寸法。測った盤面の大きさに7列と上の段を収め、入りきらない長い列だけずらし幅を詰める。 */
 export function getSolitaireBoardGeometry({
   width,
   height,
@@ -120,9 +101,6 @@ export function getSolitaireBoardGeometry({
   };
 }
 
-/**
- * 決まった大きさの札で描く盤面（遊び方の例など）の寸法。どの列も詰めずに重ね、列には `columnCardCapacity` 枚が入る高さを取る。
- */
 export function getSolitaireFixedBoardGeometry({
   layout,
   cardWidth,
@@ -148,7 +126,6 @@ export function getSolitaireFixedBoardGeometry({
   };
 }
 
-/** 盤面全体の高さ。上の段だけの盤面は札1枚の高さ。 */
 export function getSolitaireBoardContentHeight(
   geometry: SolitaireBoardGeometry,
 ): number {
@@ -157,7 +134,6 @@ export function getSolitaireBoardContentHeight(
     : geometry.cardHeight;
 }
 
-/** 格子の左から `slotIndex` 番目（0始まり）の札の左端。 */
 export function getSolitaireSlotLeft(
   geometry: SolitaireBoardGeometry,
   slotIndex: number,
@@ -165,7 +141,6 @@ export function getSolitaireSlotLeft(
   return slotIndex * (geometry.cardWidth + SOLITAIRE_SLOT_GAP_PX);
 }
 
-/** 山の、格子での位置。盤面に並べない山は -1。 */
 export function getSolitairePileSlotIndex(
   geometry: SolitaireBoardGeometry,
   pile: SolitairePile,
@@ -179,10 +154,8 @@ export function getSolitairePileSlotIndex(
       );
 }
 
-/** 盤面の札の左上の位置（px）。`left` は格子の左端から、`top` は盤面の上端から。 */
 export type SolitaireCardPosition = { left: number; top: number };
 
-/** 列 `columnIndex` の奥から `cardIndex` 番目（0始まり）の札の位置。 */
 export function getSolitaireColumnCardPosition(
   geometry: SolitaireBoardGeometry,
   columnIndex: number,
@@ -199,7 +172,6 @@ export function getSolitaireColumnCardPosition(
   };
 }
 
-/** 山の一番上（列は一番手前）の札の位置。札の無い山は、札を置く跡の位置。 */
 export function getSolitairePileTopPosition(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,

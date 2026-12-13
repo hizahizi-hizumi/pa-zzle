@@ -41,7 +41,6 @@ type Progress = TutorialProgress<
   FukumenzanTutorialBoardState
 >;
 
-/** 手順を終えた手の後、次の印と一言に替わるまでより長い間。 */
 const nextCueMs = 1_000;
 
 function letterOf(letterText: string): number {
@@ -77,7 +76,6 @@ function performAll(
   );
 }
 
-/** 手順ごとの、手順どおりの手。 */
 const stepActions: readonly (readonly FukumenzanTutorialAction[])[] = [
   [place("T", 1)],
   [place("U", 2)],
@@ -163,7 +161,6 @@ function advanceTime(ms: number): void {
   });
 }
 
-/** 指の印が付いている文字。 */
 function getPointedLetters(): string[] {
   return within(within(getScreen()).getByRole("group", { name: "式" }))
     .getAllByRole("button")
@@ -183,7 +180,6 @@ describe("FukumenzanTutorial", () => {
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let playStart: TutorialPlayStart;
 
-  /** 手順を終えた手の後の進行は、決め手を見せ終えて次の印が出るまで待つ。 */
   function renderTutorial(
     initialProgress?: Progress,
     {

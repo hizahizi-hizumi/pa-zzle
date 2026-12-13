@@ -7,7 +7,6 @@ import { useTouchableExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/use
 import { VerdictCaption } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption";
 
 type TouchableGivenTileExampleProps = {
-  /** 最初からある数字と入れた数字を混ぜた盤面。押す所の手がかりは、最初からある数字に付ける。 */
   board: TakuzuHowToPlayFigureBoard;
 };
 

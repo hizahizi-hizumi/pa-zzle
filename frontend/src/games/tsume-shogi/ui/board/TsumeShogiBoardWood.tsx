@@ -2,11 +2,6 @@ import { tsumeShogiToneClassNames as tone } from "@/games/tsume-shogi/ui/tsume-s
 import { tsumeShogiWoodTextures } from "@/games/tsume-shogi/ui/wood-texture";
 import { cn } from "@/lib/utils";
 
-/**
- * 盤の木。榧の天柾の一枚板で、天面は升を歪めずに描き、四辺の縁に筋・段を書く。手前には板の厚みの側面を見せ、
- * 天面の柾目を側面へそのまま続ける。天面には左上からごく弱い照りを入れ、四辺へ向かってわずかに暗くする。
- * 升・罫線・駒は天面の上に重ねる。
- */
 export function TsumeShogiBoardWood() {
   const woodImage = `url("${tsumeShogiWoodTextures.boardTop}")`;
 

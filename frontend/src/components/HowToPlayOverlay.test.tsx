@@ -11,7 +11,6 @@ import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-s
 
 afterEach(cleanup);
 
-/** 押すと物を選び、選んでいる間はそのことを遊び方の層に知らせる例。 */
 function SelectableExample() {
   const [selected, setSelected] = useState(false);
   useHowToPlayExampleSelection(selected, () => setSelected(false));
@@ -209,7 +208,6 @@ describe("HowToPlayOverlay", () => {
 
 describe("広い画面でタブの中身が送る領域より高い場合", () => {
   beforeEach(() => {
-    // タブの中身の高さは 1000px、送る領域の高さは 600px にする。
     vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(
       function getScrollHeight(this: Element) {
         return this.getAttribute("role") === "tabpanel" ? 1000 : 0;

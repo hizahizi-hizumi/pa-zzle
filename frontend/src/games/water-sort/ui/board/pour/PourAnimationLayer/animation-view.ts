@@ -28,7 +28,6 @@ export function getOverlayStyle(rect: BottleRect, zIndex: number) {
 export type PourClocks = {
   start: (animationId: number, animation: Animation) => void;
   stop: (animationId: number) => void;
-  /** 時計がまだ動いていなければ 0。 */
   getElapsedMs: (animationId: number) => number;
 };
 
@@ -48,14 +47,11 @@ export function createPourClocks(): PourClocks {
   };
 }
 
-/** いちばん太いときの流れの太さ（注ぎ先の幅に対する割合）と、その上限・下限（px）。 */
 const STREAM_WIDTH_RATIO = 0.085;
 const MIN_STREAM_WIDTH_PX = 2.2;
 const MAX_STREAM_WIDTH_PX = 6.5;
-/** 出始めと出終わりの細い流れの太さ（いちばん太いときに対する割合）。 */
 const THINNEST_STREAM_RATIO = 0.35;
 
-/** いちばん太いときの、口を離れる流れの太さ（px）。 */
 export function getMaxStreamWidthPx(animation: PourAnimation): number {
   return Math.min(
     MAX_STREAM_WIDTH_PX,

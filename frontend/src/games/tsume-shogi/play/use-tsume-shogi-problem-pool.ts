@@ -7,7 +7,6 @@ import {
 
 export type TsumeShogiProblemPoolStatus = "loading" | "loaded" | "failed";
 
-/** 問題を選ぶ・復元するのは `loaded` になってから。 */
 export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolStatus {
   const [status, setStatus] = useState<TsumeShogiProblemPoolStatus>(() =>
     isTsumeShogiProblemPoolLoaded() ? "loaded" : "loading",

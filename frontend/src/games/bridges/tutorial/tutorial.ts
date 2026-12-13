@@ -22,22 +22,10 @@ import type {
 
 export type BridgesTutorialRuleId = "count" | "double" | "cross";
 
-/** 本番と同じく、島の間を押すか島からなぞって、辺の橋を 1本 → 2本 → なし と回す。 */
 export type BridgesTutorialAction = { type: "cycle"; edge: number };
 
-/** 手順で架ける辺と、その辺に架かる本数。 */
 export type BridgesTutorialTarget = { edge: number; count: BridgeCount };
 
-/**
- * - `targets`: この手順で架ける辺と本数。手順の間は、この辺を、この本数まで架ける手だけを受け付ける。すべて架けたら次の手順へ進む。
- * - `island`: 手を決めさせる島。伝えたルールで、この島から見て `targets` の本数が決まる。操作を教える手順では `null`。
- * - `pointed`: `targets` に印と指を付けるか。操作を教える手順だけが付ける。ルールを伝える手順と読みの手順は、
- *   どの辺に何本架けるかを自分で決めさせるため付けない。
- * - `midwayMessage`: `targets` の辺を1本にしたが、まだ2本に届いていない間の一言。2回押して2本にする操作を初めて使う手順だけが持つ。
- * - `offStepMessage`: 手順に無い辺を押したときの一言。今の手順で何をするかを言う。
- * - `blockedDetail`: 交差のルールを伝えた後に、交わる橋に阻まれたときの一言に添える、今の手順で何をするか。
- *   交差のルールを伝える前の手順では、阻まれた手を違反とせず `offStepMessage` で返すので持たない。
- */
 export type BridgesTutorialStep = TutorialStep<BridgesTutorialRuleId> & {
   targets: readonly BridgesTutorialTarget[];
   island: number | null;
@@ -47,21 +35,11 @@ export type BridgesTutorialStep = TutorialStep<BridgesTutorialRuleId> & {
   blockedDetail: string | null;
 };
 
-/**
- * 決め手。手を決めるときに見る島と橋。
- * - `islands`: 数字を見る島。手を決めさせる島と、その行き先の島。
- * - `edges`: 手を決めさせる島から出る辺と、その辺を阻む、架かった橋の辺。
- */
 export type BridgesTutorialReason = {
   islands: readonly number[];
   edges: readonly number[];
 };
 
-/**
- * 直前の手。盤面の反応と合図に使う。
- * - `changed`: 辺 `edge` の橋の本数を `previous` 本から変えた。`fitsStep` は、手を引いている手順の辺を、手順の本数まで架けたか。
- * - `blocked`: 辺 `edge` に架けようとしたが、交わる辺 `crossingEdges` の橋に阻まれた。本番と同じく盤面は変えない。
- */
 export type BridgesTutorialMove =
   | { kind: "changed"; edge: number; previous: BridgeCount; fitsStep: boolean }
   | { kind: "blocked"; edge: number; crossingEdges: readonly number[] };
@@ -78,19 +56,6 @@ export type BridgesTutorialSituation = TutorialSituation<
   BridgesTutorialStep
 >;
 
-/**
- * 6×6 の盤面に島が11。
- *
- * ```text
- * 盤面      解
- * 4.5..1    4=5--1
- * ....1.    H.H.1.
- * 3....2    3.H.|2
- * ..6.3.    |.6=3H
- * ......    |.H..H
- * 1.3..3    1.3--3
- * ```
- */
 const board: BridgesBoard = parseBridgesBoard([
   "4.5..1",
   "....1.",
@@ -159,16 +124,6 @@ const solvedBridges: readonly BridgeCount[] = network.edges.map((_, edge) => {
 
 const emptyBridges: readonly BridgeCount[] = network.edges.map(() => 0);
 
-/**
- * - 操作: 右の1から下の3へ1本架ける。右の1は行き先がここだけなので、ゴールと同じ1本。
- * - 数字と同じ本数: 下の3は上の1から1本。上の1は足りたので、残りの2本は左の6へ架ける。2回押して2本にする操作もここで使う。
- * - 2本まで: 左上の4は行き先が2つなので、どちらにも2本ずつ架ける。
- * - 交差しない: 左の3は上から2本。右へは操作の手順で架けた縦の橋と交わるので、残りの1本は下の1へ架ける。
- *   考えずに右へ押すと、本番と同じく板が突き当たって弾かれ、阻んだ橋が赤く揺れる。
- * - 読み: 右下の3は、どちらの行き先も2本までなので、片方だけでは足りない。どちらにも1本ずつ架ける。
- * 手を離した後は、上の5が同じ読み（右の1へは1本まで、下へは2本までで、足りない分を架ける）で決まり、
- * 右の2は右上の1が足りて下だけに決まり、残りも数字と同じ本数で決まる。
- */
 const steps: readonly BridgesTutorialStep[] = [
   {
     message: {
@@ -266,7 +221,6 @@ function getOtherIsland(edge: number, island: number): number {
   return from === island ? to : from;
 }
 
-/** 架かった橋に阻まれて、今は架けられない辺か。 */
 function isBlocked(bridges: readonly BridgeCount[], edge: number): boolean {
   return (
     bridges[edge] === 0 &&
@@ -274,10 +228,6 @@ function isBlocked(bridges: readonly BridgeCount[], edge: number): boolean {
   );
 }
 
-/**
- * 島 `island` から見て、辺 `edge` にあと何本架けられるか。手に入れたルールで盤面から分かる分だけ限る。
- * 自分の数字と行き先の数字の残り、2本まで、交わる橋で限る。
- */
 function findRoom(
   bridges: readonly BridgeCount[],
   ruleIds: readonly BridgesTutorialRuleId[],
@@ -297,14 +247,8 @@ function findRoom(
   return Math.max(0, Math.min(...limits));
 }
 
-/**
- * 手を決める読み。
- * - `single`: 架けられる行き先が1つしかない。
- * - `shortfall`: ほかの行き先に架けられるだけ架けても足りない分を、この行き先に架ける。
- */
 export type BridgesTutorialRead = "single" | "shortfall";
 
-/** 辺に、今の盤面と手に入れたルールだけで、少なくとも何本架かると決まるか。 */
 type BridgesDeduction = {
   edge: number;
   island: number;
@@ -350,7 +294,6 @@ function deduceFromIsland(
   });
 }
 
-/** 盤面のどこかの辺に、今の盤面と手に入れたルールだけで決まる手。 */
 function listDeductions(
   bridges: readonly BridgeCount[],
   ruleIds: readonly BridgesTutorialRuleId[],
@@ -360,7 +303,6 @@ function listDeductions(
   );
 }
 
-/** 島 `island` から手を決めるときに見る島と橋。その島と行き先の島、出る辺と、その辺を阻む架かった橋。 */
 function getIslandReason(
   bridges: readonly BridgeCount[],
   island: number,
@@ -407,12 +349,6 @@ function getBridgesTutorialGoal(): BridgesTutorialBoardState {
   return { bridges: solvedBridges, moveCount: 0, lastMove: null };
 }
 
-/**
- * 交わる橋に阻まれた手は、本番と同じく盤面を変えずに阻まれたことを残し、交差のルールを伝えた後はルールに合わない手とする。
- * 手を引いている間は、手順の辺を手順の本数まで架ける手だけを受け付け、それ以外は盤面を変えない。
- * 手順の辺は解と同じ本数を超えないので、手を引いている間に数字より多い島はできない。
- * 手を離した後は、本番と同じく回し、数字より多い島ができた手をルールに合わない手とする。
- */
 function performBridgesTutorialAction(
   { step, earnedRuleIds }: BridgesTutorialSituation,
   state: BridgesTutorialBoardState,
@@ -434,7 +370,6 @@ function performBridgesTutorialAction(
           crossingEdges: change.crossingEdges,
         },
       },
-      // まだ伝えていない交差のルールは、違反として言わない。盤面の反応だけ本番と同じに見せる。
       outcome: earnedRuleIds.includes("cross") ? "violated" : "continued",
     };
   }
@@ -463,10 +398,6 @@ function performBridgesTutorialAction(
   };
 }
 
-/**
- * 数字より多くなった島を直すために押す辺と、押す回数で戻る本数。
- * 直前の手で多くなったなら、その手の前の本数へ戻す。そうでなければ、多い島から出る、解より多く架けた辺を、解の本数へ戻す。
- */
 export type BridgesTutorialFix = {
   edge: number;
   count: BridgeCount;
@@ -480,7 +411,6 @@ function getTapCount(from: BridgeCount, to: BridgeCount): number {
   );
 }
 
-/** 数字より多い島があるときの、直す辺。無ければ `null`。画面はこの辺に印を付ける。 */
 export function findBridgesTutorialFix({
   bridges,
   lastMove,
@@ -492,7 +422,6 @@ export function findBridgesTutorialFix({
   if (lastMove?.kind === "changed") {
     const { from, to } = network.edges[lastMove.edge]!;
     if (overIslands.includes(from) || overIslands.includes(to)) {
-      // 解より多く架けた辺は、手の前の本数ではなく、解の本数まで外す。
       const count = Math.min(
         lastMove.previous,
         solvedBridges[lastMove.edge]!,
@@ -524,7 +453,6 @@ function describeFix({ count, tapCount }: BridgesTutorialFix): string {
     : `あと${tapCount}回タップで${result}`;
 }
 
-/** 直前の手が当たったルールを言う。阻まれた手は交差、それ以外は数字より多い島。 */
 function describeBridgesTutorialViolation(
   { step }: BridgesTutorialSituation,
   state: BridgesTutorialBoardState,
@@ -560,7 +488,6 @@ export function getBridgesTutorialIslandStatuses({
   return listBridgesIslandStatuses(board, { bridges });
 }
 
-/** 手順の一言。手順の辺を1本にして、まだ2本に届いていない間は、その手順が途中の一言を持っていれば替える。 */
 export function describeBridgesTutorialStep(
   step: BridgesTutorialStep,
   { bridges }: BridgesTutorialBoardState,
@@ -571,7 +498,6 @@ export function describeBridgesTutorialStep(
   return midway ? (step.midwayMessage ?? step.message) : step.message;
 }
 
-/** 手順で印と指を付ける辺のうち、まだ手順の本数に届いていないもの。印を付けない手順と、手を離した後は空。 */
 export function getBridgesTutorialStepEdges(
   { step }: BridgesTutorialSituation,
   { bridges }: BridgesTutorialBoardState,
@@ -584,10 +510,6 @@ export function getBridgesTutorialStepEdges(
   );
 }
 
-/**
- * 手順の手を決めるもの（決め手）。手を決めさせる島と、その行き先の島、出る辺と、その辺を阻む架かった橋。
- * 手順の辺を架け終えた後も、同じ決め手を返す。操作を教える手順と、手を離した後は `null`。
- */
 export function getBridgesTutorialStepReason(
   { step }: BridgesTutorialSituation,
   { bridges }: BridgesTutorialBoardState,
@@ -603,15 +525,6 @@ export function getBridgesTutorialStepReason(
   return getIslandReason(cleared, step.island);
 }
 
-/**
- * 手を離した後、求められたときに示す手がかり。
- * - `edge`: 示す辺。
- * - `read`: その辺を決める読み。解と違う橋を示すときは `mistake`。
- * - `island`: その辺を決める島。解と違う橋を示すときは `null`。
- * - `reason`: 決め手。解と違う橋を示すときは `null`。
- * - `count`: その辺に架かると決まる本数。解と違う橋を示すときは、外して戻す解の本数。
- * - `tapCount`: `count` 本にするまでに押す回数。
- */
 export type BridgesTutorialHint = {
   edge: number;
   read: BridgesTutorialRead | "mistake";
@@ -665,7 +578,6 @@ export function findBridgesTutorialHint(
     : null;
 }
 
-/** 手がかりに添える一言。どの読みで決まるかを、決め手の島の数字で言う。 */
 export function describeBridgesTutorialHint({
   read,
   island,
@@ -692,10 +604,6 @@ export function describeBridgesTutorialHint({
   }
 }
 
-/**
- * 手を引いている間に、手順に無い辺を押したときの一言。
- * 手順で2本まで架け終えた辺をもう一度押したときは、2本までのルールで返す。それ以外は、今の手順で何をするかを言う。
- */
 export function describeBridgesTutorialOffStep(
   step: BridgesTutorialStep,
   { bridges }: BridgesTutorialBoardState,
@@ -714,11 +622,9 @@ export function describeBridgesTutorialOffStep(
   return step.offStepMessage;
 }
 
-/** 解の橋の本数の合計。入口から完成までの段の数にする。 */
 export const BRIDGES_TUTORIAL_PROGRESS_STEP_COUNT =
   solvedBridges.reduce<number>((total, count) => total + count, 0);
 
-/** 入口から完成までの進み具合（0〜1）。解と同じ所に架けた橋の割合。解より多く架けた分では進めない。 */
 export function getBridgesTutorialProgressRatio({
   bridges,
 }: BridgesTutorialBoardState): number {

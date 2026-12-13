@@ -13,9 +13,7 @@ import {
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 import { scheduleIdleTask } from "@/lib/idle-task";
 
-/** ゲームのホームを開く前に見せる、台紙の絵の元。台紙と同じ列の数・同じピースの形・同じ状態の色で描く。 */
 export type ZukanSheetPreview = {
-  /** 台紙の全問の状態。番号の順。 */
   statuses: readonly ZukanProblemStatus[];
   columnCount: number;
   rowCount: number;
@@ -23,11 +21,9 @@ export type ZukanSheetPreview = {
   firstRow: number;
   /** ゲームのホームが台紙を見せ始められる、最後の行。台紙は、末尾の行を見せる範囲の下端より上へは送れない。 */
   lastOpenableRow: number;
-  /** 描く姿が同じかを見分ける値。並び・初めに見せる行・全問の状態が同じなら同じ値になる。 */
   appearanceKey: string;
 };
 
-/** 台紙の中の範囲。列と行を単位にした、左上の位置と幅・高さ。 */
 export type ZukanSheetArea = {
   left: number;
   top: number;
@@ -35,7 +31,6 @@ export type ZukanSheetArea = {
   height: number;
 };
 
-/** 台紙のピースの塗りまで描くか、ピースの間の溝だけを描くか。 */
 export type ZukanSheetLayer = "sheet" | "grooves";
 
 // 台紙のピースの間の溝の色と、解いていないピースの色。台紙の背景の色と、`untouched`・`attempted` の塗りに合わせる。
@@ -45,7 +40,6 @@ const UNSOLVED_COLORS = {
   attempted: "oklch(0.86 0 0)",
 } as const;
 
-/** 台紙に出てくる状態ごとの色。 */
 export type ZukanSheetColors = Readonly<
   Partial<Record<ZukanProblemStatus, string>>
 >;
@@ -77,7 +71,6 @@ function findPiecePath(shape: ZukanPieceShape): Path2D {
   return path;
 }
 
-/** 範囲に掛かるピースの番号。タブは隣のマスへはみ出すので、範囲の外の1マスまで含める。番号の順。 */
 function listPiecesInArea(
   problemCount: number,
   columnCount: number,
@@ -168,7 +161,6 @@ export type ZukanSheetRasterRequest = {
   colors: ZukanSheetColors;
 };
 
-/** 絵を描いて、PNG の画像のデータにする。描けなければ `null`。 */
 export async function encodeZukanSheet(
   request: ZukanSheetRasterRequest,
 ): Promise<Blob | null> {
@@ -231,7 +223,6 @@ function startRasterWorker(): Worker {
   return worker;
 }
 
-/** 別のスレッドで描けなくなったら、それからは画面を動かすスレッドで描く。 */
 function stopRasterWorkers(): void {
   for (const worker of rasterWorkers ?? []) worker.terminate();
   rasterWorkers = null;
@@ -239,7 +230,6 @@ function stopRasterWorkers(): void {
   pendingReplies.clear();
 }
 
-/** 絵を描くスレッド。作れない環境では `null`。 */
 function findRasterWorkers(): Worker[] | null {
   if (rasterWorkers !== undefined) return rasterWorkers;
   rasterWorkers = null;
@@ -269,7 +259,6 @@ function encodeInWorker(
   });
 }
 
-/** 描き終えて、すぐに画面へ出せる絵。`release` を呼ぶと絵を手放し、`url` は使えなくなる。 */
 export type ZukanSheetPicture = {
   url: string;
   release: () => void;
@@ -332,11 +321,6 @@ export async function rasterizeZukanSheet(
 const MAX_PREVIEW_COUNT = 32;
 const previews = new Map<string, ZukanSheetPreview>();
 
-/**
- * 台紙を、今の画面の大きさでゲームのホームに開いたときの並びで描くための元。`statuses` は、台紙の全問の状態を番号の順に並べたもの。
- * `focusIndex` の問題があれば、その行が、額に収まる行（列の数と同じ）の中ほどに来る所を、初めに見せる行にする。
- * 同じ姿には作り置いた元を返す。
- */
 export function getZukanSheetPreview(
   statuses: readonly ZukanProblemStatus[],
   focusIndex: number | null,
@@ -378,7 +362,6 @@ export function getZukanSheetPreview(
     lastOpenableRow,
     appearanceKey,
   };
-  // 画面の大きさや状態が変わるたびに増え続けないよう、古いものから捨てる。
   if (previews.size >= MAX_PREVIEW_COUNT) {
     const oldestKey = previews.keys().next().value;
     if (oldestKey !== undefined) previews.delete(oldestKey);

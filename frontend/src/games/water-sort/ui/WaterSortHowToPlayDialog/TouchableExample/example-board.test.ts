@@ -19,7 +19,6 @@ import {
   type WaterSortExampleBoard,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/example-board";
 
-/** 例を、`taps` の試験管（0から）を順に押した姿にする。 */
 function tapAll(
   board: WaterSortExampleBoard,
   taps: readonly number[],
@@ -31,7 +30,6 @@ function tapAll(
   );
 }
 
-/** 本番の盤面で、`sourceBottleIndex` を選んだまま各試験管を押したときに注ぐか。選んだ試験管自身は `null`。 */
 function answerByProduction(
   bottles: WaterSortState,
   sourceBottleIndex: number,
@@ -172,7 +170,6 @@ describe("tapWaterSortExampleBottle", () => {
 
 describe("getWaterSortExampleHintBottleIndex", () => {
   describe("何も選ばずに始める例の場合", () => {
-    // 2本目はいっぱいなので、手がかりの注ぎ先を押すと弾かれる。
     const example = { bottles: [[1, 0], [2, 0, 0, 0], []] };
     const board = createWaterSortExampleBoard(example);
 

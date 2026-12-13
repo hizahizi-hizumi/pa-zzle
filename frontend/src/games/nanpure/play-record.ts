@@ -37,7 +37,6 @@ type NanpurePlayRecordPayload = {
   performance: NanpureSessionResult;
 };
 
-// payloadVersion 1 は3段階（easy / normal / hard）の難易度と、ヒント数を指定した生成器（版 "1"）の問題で記録した。
 type NanpurePlayRecordPayloadV1 = Omit<
   NanpurePlayRecordPayload,
   "difficulty"

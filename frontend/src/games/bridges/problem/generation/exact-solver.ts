@@ -12,23 +12,12 @@ import {
 } from "@/games/bridges/problem/generation/bridge-bounds";
 import type { BridgesBoard } from "@/games/bridges/puzzle/board";
 
-/**
- * - `limit`: ここまで見つけたら数えるのをやめる解の数。
- * - `ignoresConnectivity`: 全島のつながりを規則から外して数える（つながりを読まないと決まらない問題かを測る）。
- * - `nodeLimit`: 探索する局面の数の上限。人の能力ではなく、計算を打ち切るための上限。
- */
 export type BridgesSolutionCountOptions = {
   limit: number;
   ignoresConnectivity?: boolean;
   nodeLimit: number;
 };
 
-/**
- * - `solutionCount`: 見つけた解の数（`limit` まで）。
- * - `nodeCount`: 探索した局面の数。研究用の解法器と同じ数になる。
- * - `exceededNodeLimit`: 局面の数が上限を超えて打ち切った。解の数は確かでない。
- * - `firstSolution`: 最初に見つけた解の、辺ごとの橋の本数。
- */
 export type BridgesSolutionCount = {
   solutionCount: number;
   nodeCount: number;

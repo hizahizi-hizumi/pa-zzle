@@ -42,7 +42,6 @@ function apply(
   return state && applySolitaireMove(state, move);
 }
 
-/** 山札を押して、`card` を捨て札の一番上に出す。山札にも捨て札にも無ければ `null`。 */
 function bringToWaste(
   state: SolitaireState,
   card: number,
@@ -59,7 +58,6 @@ function bringToWaste(
   return null;
 }
 
-/** 山札か組札の一番上にある `card` を、列 `columnIndex` へ置く。 */
 function placeChainCard(
   state: SolitaireState | null,
   { card, source }: ReadingMove["chain"][number],

@@ -15,7 +15,6 @@ const CLEAR_HOLD_MS = 200;
 const CLEAR_UNANIMATED_HOLD_MS =
   CELL_HIGHLIGHT_MS + CELL_STAGGER_MS + CLEAR_HOLD_MS;
 
-/** 旗を動かさず、完成した安全マスだけを左上から右下へ照らす。 */
 function animateCompletedCells(container: HTMLElement): Animation[] {
   const cells = Array.from(
     container.querySelectorAll<HTMLElement>('[data-cell-state="revealed"]'),
@@ -42,7 +41,6 @@ function animateCompletedCells(container: HTMLElement): Animation[] {
   });
 }
 
-/** 最終操作で開いた盤面を見せ、完成の余韻を作ってから結果へ進む。 */
 export function MinesweeperClearAnimation({
   active,
   onComplete,

@@ -23,7 +23,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 盤面を 320×900px と測らせ、札の位置が決まるようにする。 */
 function installBoardSize() {
   window.ResizeObserver = vi.fn(function ResizeObserver(
     callback: ResizeObserverCallback,
@@ -41,7 +40,6 @@ function installBoardSize() {
   }) as unknown as typeof ResizeObserver;
 }
 
-/** 要素ごとに、`animate` に渡した最初の形を記録する。動きは `finished` で終わる。渡さなければ終わらない。 */
 function installAnimations(
   finished: Promise<void> = new Promise<void>(() => undefined),
 ) {
@@ -180,7 +178,6 @@ describe("SolitaireBoard", () => {
       isClearingMove: false,
     } as const;
 
-    /** 盤面の大きさを測ってから手を打つ。 */
     function renderMove() {
       const { rerender } = render(<SolitaireBoard {...createProps()} />);
       rerender(

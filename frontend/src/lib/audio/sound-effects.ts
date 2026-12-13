@@ -57,10 +57,6 @@ const SOUND_EFFECTS_MAX_GAIN = 2.16;
 const VOLUME_CHANGE_TIME_CONSTANT_SEC = 0.02;
 
 let soundOutput: SoundOutput | null = null;
-/**
- * 読み込みを頼まれた音声ファイルの URL と、その読み込みが済む（読み込めたか失敗した）まで待つ Promise。
- * 音量が 0 の間に頼まれたものは、Promise を持たない。読み込みに失敗したら外して読み直せるようにする。
- */
 const requestedSoundLoads = new Map<string, Promise<void> | null>();
 const soundBuffers = new Map<string, AudioBuffer>();
 const soundUrlsWaitingForEnabled = new Set<string>();
@@ -73,23 +69,19 @@ function getSoundEffectsGain(): number {
   );
 }
 
-/** 読み込みは `prepareSoundEffects` で始める。 */
 export function defineSoundEffect(url: string): SoundEffect {
   return { url };
 }
 
-/** 効果音を鳴らしうる画面を出したときに、その画面で鳴らす効果音を渡して呼ぶ。何度呼んでもよい。 */
 export function prepareSoundEffects(sounds: readonly SoundEffect[]): void {
   if (!canPlayAudio()) {
     return;
   }
-  // 渡した効果音の読み込みを始め、鳴らすときに待たせないようにする。
   requestSoundEffects(sounds);
   // ブラウザは利用者が操作するまで音を出させないため、次の操作で AudioContext を作り動かせるよう待つ。
   requestAudioContextUnlock(isSoundEffectsEnabled);
 }
 
-/** 読み込みが済んだ（読み込めたか失敗した）数が増えるたびに `onProgress` へ、済んだ割合（0〜1）を渡す。 */
 export async function loadSoundEffects(
   sounds: readonly SoundEffect[],
   onProgress?: (progress: number) => void,

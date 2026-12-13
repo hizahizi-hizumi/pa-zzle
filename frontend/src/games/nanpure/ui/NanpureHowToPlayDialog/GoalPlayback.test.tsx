@@ -30,7 +30,6 @@ const clueCount = clues.filter((cell) => cell !== null).length;
 const enteredCount = clues.length - clueCount;
 const fillMs = GOAL_START_HOLD_MS + enteredCount * GOAL_ENTER_INTERVAL_MS;
 
-/** ゴールの盤面に描かれている、最初からある数字と入れた数字の数。 */
 function countDrawnDigits(): { clue: number; entered: number } {
   const board = screen.getByRole("img", { name: "ゴールの盤面" });
   return {

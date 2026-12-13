@@ -3,13 +3,10 @@ import { rememberZukanPlayPiece } from "@/features/zukan/ui/zukan-play-piece";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const ZUKAN_PLAY_ENTRY_DURATION_MS = {
-  /** 台紙を送って、入るピースを見える所へ運ぶ。 */
   spin: 360,
 } as const;
 
-/** 入るピースのマスに付ける属性。入るピースが、台紙のどれかを見せる。 */
 const CHOSEN_PIECE_ATTRIBUTE = "data-zukan-play-entry-piece";
-/** 動きを飛ばして始めるときは付けない。 */
 const EMERGING_PIECE_ATTRIBUTE = "data-zukan-play-entry-emerge";
 
 const SKIP_CLICK_SWALLOW_MS = 500;
@@ -19,20 +16,11 @@ const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 type ZukanPlayEntryControl = { skip: () => void; cancel: () => void };
 
 export type ZukanPlayEntry = {
-  /** 入るピースのマス。台紙のスクロール領域の中にある。 */
   square: HTMLElement;
-  /** 台紙のスクロール領域。 */
   scroller: HTMLElement;
-  /** 入る問題の ID。 */
   problemId: string;
-  /** ピースの輪郭の SVG パス。マスの左上を原点、1辺を 1 とする。 */
   piecePath: string;
-  /**
-   * 入る前に、台紙を送ってピースを見えている高さの中央へ運ぶか。ゲームが選んだ問題を、台紙のどこのピースかが分かるようにする。
-   * 運ばないときも、ピースが台紙の見えている範囲の外にあれば、見える所へ送ってから入る。
-   */
   spinsToPiece: boolean;
-  /** プレイを始めるとき。演出を飛ばしたときもすぐに呼ぶ。一度だけ呼ぶ。 */
   onEnter: () => void;
 };
 
@@ -68,9 +56,6 @@ function easeOutCubic(progress: number): number {
   return 1 - (1 - progress) ** 3;
 }
 
-/**
- * 戻り値の `skip` は演出を飛ばしてすぐ始め、`cancel` は始める前なら始めずにやめる。始めたあとの `cancel` は何もしない。
- */
 export function playZukanPlayEntry({
   square,
   scroller,

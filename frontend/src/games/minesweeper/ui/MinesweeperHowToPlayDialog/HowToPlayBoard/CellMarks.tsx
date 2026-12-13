@@ -8,13 +8,10 @@ import type { MinesweeperExampleCandidate } from "@/games/minesweeper/ui/Mineswe
 type CellMarksProps = {
   candidate?: MinesweeperExampleCandidate;
   hint?: HowToPlayPressHintGesture;
-  /** 押せない図で、そのコマの前の操作で押したマス。無彩の枠で囲み、押せる例の手がかり（破線と指）と見分ける。 */
   pressed?: boolean;
-  /** マスに数字や印があり、指のアイコンで隠さないよう隅に寄せるか。 */
   occupied?: boolean;
 };
 
-/** 札の記号。地雷ではないマスは ✓、地雷のマスは ✕ にする。 */
 const candidateVerdicts = {
   safe: "allowed",
   mine: "disallowed",

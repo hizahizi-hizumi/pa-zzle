@@ -29,7 +29,6 @@ type IceFloorMazeDecodedPoolEntry = {
   optimalMoveCount: number;
 };
 
-/** `optimalMoveCount` は評価の基準に使う。 */
 export type IceFloorMazePooledProblem = IceFloorMazeIdentifiedProblem & {
   optimalMoveCount: number;
 };
@@ -70,14 +69,12 @@ const poolIndex = createProblemPoolIndex(
   (entry) => decodeIceFloorMazePoolEntry(entry).identity,
 );
 
-/** 問題集の並び順で返す。 */
 export function listIceFloorMazePoolProblemIds(
   difficulty: IceFloorMazeDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findIceFloorMazePoolEntryByProblemId(
   difficulty: IceFloorMazeDifficulty,
   problemId: string,

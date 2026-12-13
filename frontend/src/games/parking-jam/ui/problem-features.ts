@@ -24,7 +24,6 @@ export const parkingJamProblemFeatureAxisDisplays = {
   ProblemFeatureAxisDisplay
 >;
 
-/** 植え込みは、無い問題では示さない。 */
 export function formatParkingJamProblemFeatures(
   features: ParkingJamProblemFeatures,
 ): ProblemFeature[] {

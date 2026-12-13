@@ -28,7 +28,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** 試験管の揺れ。動かした要素を記録する。注ぐ動きは、終わらないまま止められたことだけを記録する。 */
 const animate = vi.fn(function createUnfinishedAnimation(): Animation {
   return {
     finished: new Promise(() => {}),
@@ -48,20 +47,14 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(example: ReactElement): void {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
 
-/**
- * 例の図を、読み上げの名前で探す。図の名前は、図に添えた言葉（判定・わけ・量・各試験管の答え）のうち、見えているものから付く。
- * 見つからなければ `null`。
- */
 function queryFigure(name: string): HTMLElement | null {
   return screen.queryByRole("figure", { name });
 }
 
-/** 各候補の下に添えた、注げるかの答え。 */
 function readDestinationAnswers(): (string | null)[] {
   return within(screen.getByRole("figure"))
     .queryAllByText(/^試験管 \d+: 注げ/)
@@ -88,7 +81,6 @@ function readBottleNames(): (string | null)[] {
     .map((button) => button.getAttribute("aria-label"));
 }
 
-/** 押す所の手がかりを付けた試験管の番号（1から）。 */
 function readHintedBottle(): number | null {
   const hint = document
     .querySelector("[data-hinted-bottle]")
@@ -110,7 +102,6 @@ function countPlayedSounds(fileName: string): number {
     ).length;
 }
 
-/** 流れが注ぎ先の液面に届く水の音は、1回の注ぎに1つ鳴らす。 */
 function countPouredSounds(): number {
   return vi
     .mocked(playSound)
@@ -119,7 +110,6 @@ function countPouredSounds(): number {
     ).length;
 }
 
-/** 鳴らした、注げない試験管が揺れる音の数と、口から流れ込む音の数。 */
 function countSounds(): { invalid: number; poured: number } {
   return {
     invalid: countPlayedSounds("tube-rattle.flac"),
@@ -142,7 +132,6 @@ describe("TouchableExample", () => {
       "試験管 4: 注げる",
       "試験管 5: 注げない",
     ];
-    /** 各試験管の答えと、✕ の真下のわけを、試験管の順に読み上げる名前。 */
     const initialName =
       "試験管 2: 注げる。試験管 3: 注げない・色違い。試験管 4: 注げる。試験管 5: 注げない・満杯。";
 
@@ -480,7 +469,6 @@ describe("TouchableExample", () => {
 
   describe("動きを減らす設定で、1色でいっぱいの例を押した場合", () => {
     beforeEach(() => {
-      // 本番の盤面と効果音は、どちらも画面の設定から動きを減らすかを読む。
       vi.stubGlobal(
         "matchMedia",
         vi.fn((query: string) => ({

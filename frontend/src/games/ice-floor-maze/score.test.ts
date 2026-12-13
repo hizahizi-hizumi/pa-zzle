@@ -8,7 +8,6 @@ import {
   ICE_FLOOR_MAZE_SCORE_MAXIMUMS,
 } from "@/games/ice-floor-maze/score";
 
-// 盤面の外の無い 10×13 で、要素が無く最短6手の問題。基準時間は 130マス × 0.2秒 + 6手 × 2.5秒 = 41秒。
 const speedReference = { drawnCellCount: 130, elementCount: 0 };
 const optimalMoveCount = 6;
 const speedFullScoreMs = 41_000;

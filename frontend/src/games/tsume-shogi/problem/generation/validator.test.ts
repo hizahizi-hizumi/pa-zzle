@@ -1,51 +1,38 @@
 import { validateTsumeShogiProblem } from "@/games/tsume-shogi/problem/generation/validator";
 import { createTsumeShogiPosition } from "@/games/tsume-shogi/puzzle/position";
 
-/** 1手詰: ▲5二金打。 */
 const onePly = createTsumeShogiPosition("4k4/9/4P4/9/9/9/9/9/9", { gold: 1 });
 
-/** 3手詰: ▲3三銀打 △3一玉 ▲2二龍。 */
 const threePly = createTsumeShogiPosition("5s3/6k2/9/5P1+R1/9/9/9/9/9", {
   silver: 1,
 });
 
-/**
- * ▲3二飛打 △4一玉 ▲3一飛打 の3手詰。最終手は ▲4二飛打 など離れた飛打ちでも王手になり、合駒を逃れに数えなければ詰む。
- */
 const threePlyWithDistantChecks = createTsumeShogiPosition(
   "6kS1/7L1/9/9/9/9/9/9/9",
   { rook: 2 },
 );
 
-/** 5手詰: ▲1二歩打 △同玉 ▲2四桂 △1三玉 ▲1二飛打。4手目は △1一玉でも同じ手数で詰む（変化同手数）。 */
 const fivePly = createTsumeShogiPosition("8k/6S2/8B/7r1/6G2/8N/9/9/9", {
   pawn: 1,
 });
 
-/**
- * ▲3二銀成 △1一玉 ▲1二歩打 △同玉 ▲1三香打 の5手詰。初手の ▲3二馬・▲3二銀不成・▲2二歩打も、合駒を逃れに数えなければ5手以内に詰む。
- */
 const fivePlyWithDistantChecks = createTsumeShogiPosition(
   "7k1/9/5S3/8+B/5P3/9/9/9/9",
   { lance: 1, pawn: 1 },
 );
 
-/** 金1枚だけでは詰まない。 */
 const noMate = createTsumeShogiPosition("4k4/9/9/9/9/9/9/9/9", { gold: 1 });
 
-/** 1手詰（▲5二金打）だが、持駒の銀が余る。 */
 const leftover = createTsumeShogiPosition("4k4/9/4P4/9/9/9/9/9/9", {
   gold: 1,
   silver: 1,
 });
 
-/** ▲1二金打でも、3四桂に支えられた ▲2二金打でも詰む。 */
 const alternativeOnFirstTurn = createTsumeShogiPosition(
   "8k/9/8P/6N2/9/9/9/9/9",
   { gold: 1 },
 );
 
-/** ▲3一と △1一玉 の後、▲1二金打・▲2一金打・▲2二金打のどれでも詰む。 */
 const alternativeOnLastTurn = createTsumeShogiPosition(
   "7k1/5+RP2/9/9/4G4/9/9/9/9",
   { gold: 1 },
@@ -65,7 +52,6 @@ const mainLineSwapsIgnoringInterposition = createTsumeShogiPosition(
   {},
 );
 
-/** ▲3三角打 △2二飛打 ▲同角成 の3手詰。作意に玉方の合駒が現れる。 */
 const interpositionInMainLine = createTsumeShogiPosition(
   "8k/8s/9/7L1/9/9/9/9/9",
   { bishop: 1, knight: 1, lance: 1 },

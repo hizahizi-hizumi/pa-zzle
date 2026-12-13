@@ -41,7 +41,6 @@ type TsumeShogiBoardGroupProps = {
   context?: "play" | "tutorial";
 };
 
-/** プレイ画面とチュートリアルで同じ並びにする。 */
 export function TsumeShogiBoardGroup({
   board,
   hand,

@@ -42,7 +42,6 @@ function countSolutions(equation: FukumenzanEquation, limit: number): number {
   ]);
   const order = [...new Set(columnLetters.flat())];
   // 一の位から続いて埋まった桁だけを確かめる。前の桁の繰り上がりが決まらない桁は確かめられないので、
-  // 埋まっていない桁より上は、その桁が埋まるまで確かめない。
   const filledColumnCounts = order.map((_, depth) => {
     const assigned = new Set(order.slice(0, depth + 1));
     const firstUnfilled = columnLetters.findIndex(

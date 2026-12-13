@@ -10,7 +10,6 @@ export type SolitaireSolveWorkload = {
   extraMoveCount: number;
 };
 
-/** 記録など外部から読み戻した値が、作業の量として読めるかを確かめる。 */
 export function isSolitaireSolveWorkload(
   value: unknown,
 ): value is SolitaireSolveWorkload {

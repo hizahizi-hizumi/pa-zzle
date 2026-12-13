@@ -21,14 +21,6 @@ import {
 } from "@/games/solitaire/puzzle/state";
 import type { SolitaireHowToPlayExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
 
-/**
- * 触れる例の今の姿。
- * - `selectedSource`: 選んでいる置き元。
- * - `lastMove`: 最後に打った手（山札を押した手を含む）。
- * - `lastAccepted`: 盤面が最後に受け付けた押し方。選んだ・選ぶのをやめた・手を打ったのどれかで、受け付けない押し方では変えない。
- * - `rejectedPile`: 最後に押して受け付けなかった山。盤面が変わるか、選び直す・選ぶのをやめるまで残す。
- * - `hintStep`: 例が見せる手（`presses`）のうち、次に押す山の番号。見せる手から外れたら `null`。
- */
 export type SolitaireExampleBoard = {
   state: SolitaireState;
   selectedSource: SolitaireSource | null;
@@ -60,7 +52,6 @@ function isSameSource(
     : isSameSolitairePile(left, right);
 }
 
-/** 例の最初の形（最初の盤面と、最初から選んでおく置き元）か。 */
 function isInitialForm(
   board: Pick<SolitaireExampleBoard, "state" | "selectedSource">,
   example: SolitaireHowToPlayExample,
@@ -71,7 +62,6 @@ function isInitialForm(
   );
 }
 
-/** まだ手を打たず、最初から選んでおく置き元のまま（選んでいなければ選ばないまま）か。 */
 export function hasExampleBoardStayed(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -88,7 +78,6 @@ const acceptedPresses = {
   SolitaireExampleBoard["lastAccepted"]
 >;
 
-/** 押した山で盤面がどう変わるか。選びは本番と同じ遷移（`getSolitaireSelectedSourceAfterPress`）で求める。手がかりの進みは除く。 */
 function applyPress(
   board: SolitaireExampleBoard,
   selection: SolitairePileSelection,
@@ -196,7 +185,6 @@ function findExampleTrial(example: SolitaireHowToPlayExample): {
   return destination === undefined ? null : { source, destination };
 }
 
-/** 判定を添える例が見せる手。添える例は、札を動かす手を見せる例にする。 */
 function getExampleTrial(example: SolitaireHowToPlayExample): {
   source: SolitaireSource;
   destination: SolitairePile;
@@ -208,10 +196,6 @@ function getExampleTrial(example: SolitaireHowToPlayExample): {
   return trial;
 }
 
-/**
- * 最初の盤面で例が見せる手を打てない例（できる形とできない形の対の、できない形）か。札を動かす手を見せない例（山札をめくるだけの例など）は
- * 打てない例に数えない。
- */
 function isRejectedExample(example: SolitaireHowToPlayExample): boolean {
   const trial = findExampleTrial(example);
   return (
@@ -221,7 +205,6 @@ function isRejectedExample(example: SolitaireHowToPlayExample): boolean {
   );
 }
 
-/** 例が見せる手の置き元を、今選んでいるか。 */
 export function isSelectingExampleTrialSource(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -229,7 +212,6 @@ export function isSelectingExampleTrialSource(
   return isSameSource(board.selectedSource, getExampleTrial(example).source);
 }
 
-/** 今の盤面で例が見せる手（置き元から置き先へ）を打つときの手。本番で置き元を選んで置き先を押したときに打つ手で、打てなければ `null`。 */
 export function findExampleTrialTransfer(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -241,10 +223,6 @@ export function findExampleTrialTransfer(
     : null;
 }
 
-/**
- * 今の盤面で例が見せる手を打てないわけ。置き先が列なら列へ置けないわけを、置き先が組札なら、運ぶ札が組札の次の数でないときに
- * `rank`（数違い）を返す。打てるときと、わけを言えないとき（置き元に札が無い・組札から組札へ運ぶ・置き先が列と組札のどちらでもない）は `null`。
- */
 export function findExampleTrialRejection(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -311,10 +289,6 @@ export function findExamplePlacedColumn(
   return lastMove.destination.columnIndex;
 }
 
-/**
- * 今の盤面で、選んでいる置き元から各列へ置けるか。本番で置き先を押したときに手を打つかで決め、置けない列には本番の判定から
- * 置けないわけを添える。選んでいる列自身は `null`。置き元を選んでいなければ、答えは無いので `null` を返す。
- */
 export function judgeSolitaireExampleColumns(
   board: SolitaireExampleBoard,
   columnIndexes: readonly number[],

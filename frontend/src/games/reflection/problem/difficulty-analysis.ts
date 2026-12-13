@@ -36,11 +36,6 @@ export type ReflectionTrialFeatures = {
   retryCount: number;
 };
 
-/**
- * - `analyzed`: 一意解で、推論レベル1〜5で置き場所を決め切れた。
- * - `unsupported`: 一意解だが、推論レベル5まで使っても決まらないマスが残る（評価不能）。
- * - `invalid`: 解が無い、2つ以上ある、または一意性を確かめ切れない（成立しない）。
- */
 export type ReflectionDifficultyAnalysis =
   | {
       status: "analyzed";

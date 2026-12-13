@@ -15,7 +15,6 @@ import { TUBE_VIEW_WIDTH } from "@/games/water-sort/ui/board/test-tube/test-tube
 
 const { getOverflow, getRimLip } = _private;
 
-// iPhone の幅に7本並べた盤面の試験管の大きさ。
 const tubeSize = { width: 46, height: 128 };
 const bounds = { top: 80, left: 4, right: 386 };
 
@@ -38,7 +37,6 @@ function input(overrides: Partial<PourPathInput>): PourPathInput {
   };
 }
 
-/** 注ぎ始めから `elapsedMs` 経ったときの、注ぎ元の口の縁の viewport の位置。 */
 function getRimLipPosition(pathInput: PourPathInput, elapsedMs: number) {
   const path = planPourPath(pathInput);
   const pose = getSourcePose(path, elapsedMs);
@@ -127,7 +125,6 @@ describe("getSourcePose", () => {
 
   describe("注ぎ始めの姿", () => {
     const path = planPourPath(pathInput);
-    // 盤面で持った試験管を傾ける中心の、箱の上の端の中央からの位置。
     const centerX = (HELD_TUBE_TILT_ORIGIN.x - 0.5) * tubeSize.width;
     const centerY = HELD_TUBE_TILT_ORIGIN.y * tubeSize.height;
 
@@ -239,7 +236,6 @@ describe("planPourPath", () => {
   });
 
   describe("iPhone の幅に6本を2段に並べた盤面の、上の段どうしで注ぐ場合", () => {
-    // 見出しの下端と、持ち上げと試験管ばさみの柄の分を上に取った上の段の試験管。
     const headerBounds = { top: 104, left: 4, right: 386 };
     const topRowTube = { width: 59, height: 165 };
     const cases = [

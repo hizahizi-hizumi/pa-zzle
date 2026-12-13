@@ -1,10 +1,7 @@
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 行き来の間に、画面とは別に運ぶもの。運ぶものの姿と動きは、それを持つ側が決める。 */
 export type ScreenTransitionCarrier = {
-  /** 遷移元の画面で、行き来の前に済ませる動き。終わってから行き来する。 */
   before?: () => Promise<void> | void;
-  /** 遷移先の画面を描いた後の動き。終わるまでを、行き来の動きの内とする。 */
   after?: () => Promise<void> | void;
   /** 動きを飛ばされたとき。運んでいるものを、最後の姿にするか取り除いて、`after` をすぐ終える。 */
   skip?: () => void;
@@ -13,22 +10,15 @@ export type ScreenTransitionCarrier = {
 const KIND_ATTRIBUTE = "data-screen-transition";
 // 遷移先を描き終えた後に付ける。遷移先の表示にだけ当てる動きを、遷移元の表示へ当てないために使う。
 const ARRIVED_ATTRIBUTE = "data-screen-arrived";
-/** 遷移先の描画が終わらないまま動きを待ち続けないための上限。 */
 const COMMIT_TIMEOUT_MS = 1500;
 
 let isRunning = false;
 const endWaiters = new Set<() => void>();
 
-/** 画面の行き来の動きの途中か。行き来した先の画面が、重い描画を動きの後ろへ回すのに使う。 */
 export function isScreenTransitionRunning(): boolean {
   return isRunning;
 }
 
-/**
- * 画面の行き来の動きが終わったら `onEnd` を呼ぶ。動いていなければすぐ呼ぶ。
- * 遷移先の画面が開いたときに始める演出を、行き来の動きと重ねずに続けて見せるために使う。
- * 戻り値は、呼ばれる前に待つのをやめる関数。
- */
 export function afterScreenTransition(onEnd: () => void): () => void {
   if (!isRunning) {
     onEnd();
@@ -45,7 +35,6 @@ function wait(milliseconds: number): Promise<void> {
 }
 
 const MENU_SELECTOR = '[role="menu"]';
-/** 開いているメニューが閉じるのを待つ上限。 */
 const MENU_CLOSE_TIMEOUT_MS = 300;
 
 // メニューの項目から起きた行き来では、閉じかけのメニューが遷移元の姿に写り込むので、閉じてから動かす。
@@ -68,7 +57,6 @@ const PRESS_EVENTS = [
   "touchend",
   "click",
 ] as const;
-/** 飛ばした押下に続く操作を捨てる時間の上限。 */
 const SKIP_PRESS_SWALLOW_MS = 500;
 
 function swallow(event: Event) {
@@ -94,9 +82,6 @@ function swallowSkippingPress(): void {
   setTimeout(stop, SKIP_PRESS_SWALLOW_MS);
 }
 
-/**
- * 今、画面の行き来を動きで見せられるか。動きを使えない環境、動きを減らす設定、ダイアログが開いている間、別の行き来の動きの途中は見せられない。
- */
 export function canRunScreenTransition(): boolean {
   return (
     !isRunning &&
@@ -106,11 +91,6 @@ export function canRunScreenTransition(): boolean {
   );
 }
 
-/**
- * 画面の行き来 `navigate` を、`kind` の動きで見せる。`kind` は動きの間、ルート要素の `data-screen-transition` に載る。`carrier` は、画面とは別に運ぶものを動かす。
- * 動きを見せられないときは、動かさずに行き来する。ただし、動きの途中に重ねて起きた行き来は受けない。
- * 動きの間に画面を押すかキーを押すと、最後の姿まで飛ばす。
- */
 export async function runScreenTransition(
   kind: string,
   navigate: () => Promise<void> | void,

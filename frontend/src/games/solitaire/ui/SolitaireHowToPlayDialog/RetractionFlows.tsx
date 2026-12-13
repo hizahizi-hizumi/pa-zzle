@@ -10,13 +10,11 @@ import {
 import { HowToPlayBoard } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 
-/** 矢印に添える操作の名前。 */
 const stepNames = {
   move: "動かす",
   draw: "めくる",
 } as const satisfies Record<SolitaireRetractionFlow["step"], string>;
 
-/** 図の下に添える流れ。流れごとに違う言葉にする。 */
 const flowCaptions = ["動かして/取り消す", "めくって/取り消す"] as const;
 
 /**
@@ -30,7 +28,6 @@ export function RetractionFlows() {
     <FigureCardSizeScope size="flowFrame">
       <HowToPlayFlowFigures
         renderFrame={(frame) => (
-          // 本番の盤面部品で描くので、押せない図として押しもカーソルも受けない。
           <div inert aria-hidden="true">
             <FigureCardWidth>
               {(cardWidth) => (

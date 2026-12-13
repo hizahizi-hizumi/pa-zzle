@@ -13,7 +13,6 @@ import {
   uniteMasks,
 } from "@/games/magic-square/problem/generation/value-mask";
 
-// 6×6 の数 1〜36 は 32 ビットを超えるので、32 をまたぐ数で確かめる。
 const maskOf = (values: readonly number[]) =>
   values.reduce((mask, value) => uniteMasks(mask, maskOfValue(value)), 0);
 

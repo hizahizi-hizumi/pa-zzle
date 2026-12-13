@@ -30,7 +30,6 @@ export type HitofudePuzzleSession = GameSession<
 > & {
   undoCount: number;
   restartCount: number;
-  /** 道を変えた入力（なぞり・矢印キー）の回数。待った・盤面を戻すは含まない。 */
   inputCount: number;
   backtrackCount: number;
   retractedCellCount: number;
@@ -39,7 +38,6 @@ export type HitofudePuzzleSession = GameSession<
    * 道を戻しても残り、ここから外れたマスへ引くと、引いた道に置き換わる。
    */
   furthestPath: readonly number[];
-  /** 待ったで戻せる、各盤面操作の前の道。古い順。 */
   history: readonly HitofudePuzzlePuzzleState[];
   /**
    * 道をなぞっている間（押してから離すまで）だけ、押す前の道。
@@ -57,7 +55,6 @@ export type HitofudePuzzleSessionResult = {
   inputCount: number;
 };
 
-/** プレイ中でない session への操作は受け付けず、理由も添えない。 */
 export type HitofudePuzzleSessionPathChange = {
   session: HitofudePuzzleSession;
   rejection: HitofudePuzzleExtensionRejection | null;
@@ -155,7 +152,6 @@ function recordPathChange(
     : changed;
 }
 
-/** 2つの状態の道が同じか。 */
 export function haveSameHitofudePuzzlePath(
   left: HitofudePuzzlePuzzleState,
   right: HitofudePuzzlePuzzleState,
@@ -246,10 +242,6 @@ export function moveHitofudePuzzleSessionHeadToward(
     : moveHitofudePuzzleSessionHead(session, neighbor, operatedAt);
 }
 
-/**
- * 延ばせないマスを押したときも押す前の道からなぞり始め、延ばせなかった理由を返す。
- * 道から外れた指でも、先端の隣へ戻ればそこから延ばせる。
- */
 export function beginHitofudePuzzleSessionStroke(
   session: HitofudePuzzleSession,
   cell: number,
@@ -305,7 +297,6 @@ export function rewindHitofudePuzzleSessionPath(
     : recordPathChange(session, puzzleState);
 }
 
-/** 巻き戻しも取り消せる。盤面を戻す前の操作は待ったで戻せない。 */
 export function undoHitofudePuzzleSession(
   session: HitofudePuzzleSession,
 ): HitofudePuzzleSession {

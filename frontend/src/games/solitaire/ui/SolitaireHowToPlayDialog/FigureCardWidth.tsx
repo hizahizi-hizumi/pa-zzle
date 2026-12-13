@@ -8,14 +8,9 @@ import {
 
 import { SOLITAIRE_SLOT_GAP_PX } from "@/games/solitaire/ui/board/board-geometry";
 
-/** 測れない環境（テストなど）で使う札の幅。スマートフォンの例の札の幅。 */
 const FALLBACK_CARD_WIDTH_PX = 44;
 
 type FigureCardWidthProps = {
-  /**
-   * 測った札の幅（px）と、置き場所のコンテナの幅（px。測れないときは `null`）で図を描く。コンテナの幅は、盤面の卓の地を
-   * 置き場所いっぱいに広げ、文の左右の端にそろえるのに使う。
-   */
   children: (cardWidth: number, areaWidth: number | null) => ReactNode;
 };
 

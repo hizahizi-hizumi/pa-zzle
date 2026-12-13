@@ -7,7 +7,6 @@ import {
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 import { goalFigure } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards";
 
-/** ゴールの盤面を描く範囲の幅と高さを、マスの数で表したもの。 */
 const goalViewBox = parkingJamBoardGeometry.getViewBox(
   goalFigure.board,
   "figure",
@@ -25,13 +24,8 @@ const goalHeightInCells = goalViewBox.height / PARKING_JAM_CELL;
 export const parkingJamExampleCellClassName =
   "[--parking-jam-figure-cell:min(calc(min(100vw_-_32px,max(100svh_-_24rem,70vw))/6),64px)] lg:[--parking-jam-figure-cell:64px]";
 
-/** マスの大きさの上限。プレイ画面の PC の盤面のマスと見比べて、遊び方の図が盤面より大きく見えない大きさにする。 */
 const FIGURE_CELL_MAX_PX = 64;
 
-/**
- * ゴールの盤面のマスの大きさ。置き場所の幅（狭い画面では遊び方の層が渡す上限も）に描く範囲の幅が、
- * 置き場所の高さから見せ直すボタンの段と遊び方の層が下に置くボタンの段を除いた高さに描く範囲の高さが収まる大きさにする。
- */
 export function getParkingJamGoalCellStyle(
   replayRowHeightPx: number,
 ): CSSProperties {
@@ -40,7 +34,6 @@ export function getParkingJamGoalCellStyle(
   } as CSSProperties;
 }
 
-/** 盤面を描く範囲の大きさ。マスの大きさの倍数で、描く範囲の縦横の比を保つ。 */
 export function getParkingJamFigureBoxStyle(
   board: ParkingJamBoard,
 ): CSSProperties {

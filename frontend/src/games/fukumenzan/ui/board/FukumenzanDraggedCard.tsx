@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 
 type FukumenzanDraggedCardProps = {
   drag: FukumenzanCardDrag;
-  /** 札の大きさ。`play` は札の列と同じに広い画面で大きくする。`compact` はどの画面でも狭い画面の札の大きさにする（遊び方の例）。 */
   size?: "play" | "compact";
 };
 

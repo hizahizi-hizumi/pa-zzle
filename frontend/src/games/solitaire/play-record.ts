@@ -102,7 +102,6 @@ export function isSolitairePlayRecord(
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
 function copyPerformance({
   elapsedMs,
   moveCount,
@@ -155,7 +154,6 @@ export type SolitaireRecordedResult = {
   result: SolitaireResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreSolitaireRecordedResult(
   record: PlayRecord,
 ): SolitaireRecordedResult | null {

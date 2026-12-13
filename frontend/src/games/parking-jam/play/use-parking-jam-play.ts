@@ -63,7 +63,6 @@ export type ParkingJamResult = ParkingJamSessionResult & {
   score: ParkingJamPlayScore;
 };
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createParkingJamResult(
   sessionResult: ParkingJamSessionResult,
   speedReference: ParkingJamSpeedReference,

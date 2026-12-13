@@ -26,10 +26,6 @@ export const zukanProblemStatusLabels: Record<ZukanProblemStatus, string> = {
   untouched: "未挑戦",
 };
 
-/**
- * 文字色として与え、面は `currentColor` で塗る。
- * 未挑戦と挑戦中を枠で示すと、ピースの輪郭が台紙一面に線の模様を作って騒がしく、白抜きのピースが穴のように浮くので、塗りの濃さで分ける。
- */
 const zukanProblemStatusColorClassNames: Record<ZukanProblemStatus, string> = {
   perfect: getGameResultStyle("perfect").fillColorClassName,
   great: getGameResultStyle("great").fillColorClassName,

@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/router";
 
 type HomeBackLinkProps = {
-  /** 見出しの行の頭に置くときに使う。 */
   iconOnly?: boolean;
 };
 

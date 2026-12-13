@@ -16,8 +16,6 @@ import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/probl
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の分析は1スレッドで20秒前後かかるため、テストでは等間隔に抜き出した問題だけを分析する。
-// 全問の検証は `bun run generate:minesweeper-pool -- --verify` で行う。
 const sampledEntryCountPerDifficulty = 50;
 
 function listPoolIdentities(difficulty: MinesweeperDifficulty) {

@@ -15,12 +15,9 @@ import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 export type BridgesSession = GameSession<BridgesProblem, BridgesPuzzleState> & {
   undoCount: number;
-  /** 盤面を戻した回数。 */
   restartCount: number;
-  /** 橋の本数を変えた入力（タップ・なぞり）の回数。待った・盤面を戻すは含まない。 */
   inputCount: number;
   blockedCount: number;
-  /** 待ったで戻せる、各盤面操作の前の状態。古い順。 */
   history: readonly BridgesPuzzleState[];
 };
 
@@ -94,7 +91,6 @@ export function cycleBridgesSessionEdge(
   };
 }
 
-/** 盤面を戻す前の操作は戻せない。 */
 export function undoBridgesSession(session: BridgesSession): BridgesSession {
   if (!canUndoBridgesSession(session)) {
     return session;

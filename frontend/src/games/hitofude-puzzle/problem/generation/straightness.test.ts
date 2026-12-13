@@ -1,7 +1,6 @@
 import { measureHitofudePuzzleStraightRatio } from "@/games/hitofude-puzzle/problem/generation/straightness";
 
 describe("measureHitofudePuzzleStraightRatio", () => {
-  // 4×4 の盤面のマス番号（行優先）で道を書く。
   const cases: readonly [string, readonly number[], number][] = [
     [
       "行ごとに折り返す蛇行の道は全マスが直進区間に含まれる",

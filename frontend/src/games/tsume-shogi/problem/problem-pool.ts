@@ -50,11 +50,6 @@ export type TsumeShogiProblemPoolEntry = readonly [
   deepDecoyCount: number,
 ];
 
-/**
- * - `poolVersion`: 問題集を作り直して問題の並びが変わったら上げる。
- * - `problemId`: `<レベル>-<番号>`（番号はレベルの中の1始まりの並び順）。例: `4-17`。
- * 生成器の identity（`TsumeShogiProblemIdentity`）とは相互に引ける。
- */
 export type TsumeShogiProblemPoolReference = {
   poolVersion: string;
   problemId: string;
@@ -71,10 +66,6 @@ export type TsumeShogiProblemPool = {
   levels: Record<TsumeShogiDifficulty, readonly TsumeShogiProblemPoolEntry[]>;
 };
 
-/**
- * 索引の1問。seed と、始めたときの局面の攻方の持駒の枚数・盤上の駒の数（図鑑で問題の特徴として示す）。
- * 手数は seed から求める。
- */
 export type TsumeShogiProblemPoolIndexEntry = readonly [
   seed: string,
   attackerHandPieceCount: number,
@@ -126,15 +117,10 @@ async function fetchProblemPool(): Promise<unknown> {
   return response.json();
 }
 
-/**
- * 問題集の本体（`problem-pool.json` の内容）を置く。ブラウザでは `loadTsumeShogiProblemPool` が読み込んで置き、
- * 生成スクリプトとテストはファイルを直接読んで置く。
- */
 export function storeTsumeShogiProblemPool(json: unknown): void {
   loadedProblemPool = json as TsumeShogiProblemPool;
 }
 
-/** 問題を復元する関数は、読み込み終えてから呼ぶ。 */
 export function isTsumeShogiProblemPoolLoaded(): boolean {
   return loadedProblemPool !== undefined;
 }
@@ -157,7 +143,6 @@ export function formatTsumeShogiPoolPosition(
   return `${board} ${attackerHand === "" ? "-" : attackerHand}`;
 }
 
-/** 駒箱は盤面と攻方の持駒から求める。 */
 export function parseTsumeShogiPoolPosition(text: string): TsumeShogiPosition {
   const [board, hand, ...rest] = text.split(" ");
   if (
@@ -194,7 +179,6 @@ export function parseTsumeShogiPoolSeed(
     /^ts-(\d+)-c(\d+)-(\d+)-(?:([a-z]+)-)?(?:([a-z]+)-)?(\d+)$/,
   );
   const plies = Number(match?.[1]);
-  // 起点の詰め手の種類と玉の範囲は、どちらも省けるのでこの順に並ぶ語として読む。
   const labels = [match?.[4], match?.[5]].filter(
     (label) => label !== undefined,
   );
@@ -318,14 +302,12 @@ export function toTsumeShogiPoolIndexEntry([
   ];
 }
 
-/** 索引にある、難易度の問題集の各問。問題集の本体を読み込まなくても引ける。 */
 export function listTsumeShogiPoolIndexEntries(
   difficulty: TsumeShogiDifficulty,
 ): readonly TsumeShogiProblemPoolIndexEntry[] {
   return problemPoolIndex.levels[difficulty];
 }
 
-/** 索引にある、難易度の問題集の各問の seed。問題集の本体を読み込まなくても引ける。 */
 export function listTsumeShogiPoolSeeds(
   difficulty: TsumeShogiDifficulty,
 ): readonly string[] {
@@ -337,14 +319,12 @@ const problemIdIndex = createProblemPoolIndex(
   ([seed]) => parseTsumeShogiPoolSeed(seed),
 );
 
-/** 難易度の問題集の全問の問題 ID を、問題集の並び順で返す。問題集の本体を読み込まなくても引ける。 */
 export function listTsumeShogiPoolProblemIds(
   difficulty: TsumeShogiDifficulty,
 ): readonly ProblemId[] {
   return problemIdIndex.listProblemIds(difficulty);
 }
 
-/** 難易度の問題集に問題 ID の問題があるかを、索引で返す。問題集の本体を読み込まなくても引ける。 */
 export function hasTsumeShogiPoolProblemId(
   difficulty: TsumeShogiDifficulty,
   problemId: string,
@@ -399,14 +379,12 @@ export function findTsumeShogiPooledProblem(
     : null;
 }
 
-/** 始めたときの局面と見出しを見れば分かる、問題の特徴。 */
 export type TsumeShogiProblemFeatures = {
   plies: number;
   attackerHandPieceCount: number;
   boardPieceCount: number;
 };
 
-/** 難易度の問題集の1問の特徴を、問題集の本体を読み込まずに索引から求める。 */
 export function findTsumeShogiPoolProblemFeatures(
   difficulty: TsumeShogiDifficulty,
   problemId: string,
@@ -423,7 +401,6 @@ export function findTsumeShogiPoolProblemFeatures(
   };
 }
 
-/** 図鑑の絞り込みで問題を分ける特徴の軸。 */
 export const tsumeShogiProblemFeatureAxes = [
   {
     id: "plies",

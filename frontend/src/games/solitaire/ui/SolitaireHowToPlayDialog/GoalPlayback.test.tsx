@@ -31,10 +31,8 @@ const { GOAL_START_HOLD_MS, getMoveDelayMs, getMoveOperation } = _private;
 
 const moveCount = goalFigure.moves.length;
 
-/** 最後の札を動かし始めるまで。 */
 const lastMoveAtMs = getMoveDelayMs(moveCount);
 
-/** 盤面に描かれた組札。本番の盤面部品で描くので、本番と同じ読み上げ名を持つ。 */
 function readFoundations(): (string | null)[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .getAllByRole("button", { name: /の組札、/ })

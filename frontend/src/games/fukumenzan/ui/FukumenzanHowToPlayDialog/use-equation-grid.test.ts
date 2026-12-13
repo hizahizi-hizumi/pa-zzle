@@ -3,7 +3,6 @@ import {
   layoutEquationGrid,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 
-/** 5列で幅 200px の式。目の一辺は 20px。 */
 function equationAt(
   left: number,
   top: number,

@@ -43,10 +43,6 @@ const iceSheenBands = [
   { at: 0.72, band: 0.1, opacity: 0.12 },
 ] as const;
 
-/**
- * 雪原に開いた湖として、氷の面と、湖を囲む外壁（雪の土手）を描く。
- * 氷は、真ん中へ向かって深くなる青の上に、磨かれた面の淡い光が渡る。どちらも、マス目の線と要素の邪魔をしない薄さに留める。
- */
 export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
   const idPrefix = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const iceDepthId = `${idPrefix}-ice-depth`;

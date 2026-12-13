@@ -23,10 +23,6 @@ import {
 } from "@/games/parking-jam/problem/problem";
 import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * - `difficultyModelVersion` / `difficultyAssessment`: 診断を開いたときの判定モデルの版と、その問題の判定。
- * - `difficultyAnalysis`: 判定の元にした問題の特徴。
- */
 export type ParkingJamDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "parking-jam",
   ParkingJamDifficulty,

@@ -23,11 +23,6 @@ function validateIdentity(identity: SolitaireProblemIdentity): void {
   }
 }
 
-/**
- * 同じ identity からは同じ問題を作る。52枚を候補番号（`seed`）の文字列を種にした乱数で並べ、左から i 番目（0始まり）の列に
- * i + 1 枚、残りを山札にする（並べた後ろの24枚の先頭が、最初にめくる札）。難易度を指定して作る機能は持たず、
- * 問題集の生成スクリプトが、配った問題を分類して各難易度へ振り分ける。
- */
 export function generateSolitaireProblem(
   identity: SolitaireProblemIdentity,
 ): SolitaireIdentifiedProblem {

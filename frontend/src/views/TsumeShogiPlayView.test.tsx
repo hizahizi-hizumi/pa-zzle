@@ -196,7 +196,6 @@ const nonCheck = listTsumeShogiLegalMoves(initialPosition).find(
       )),
 ) as TsumeShogiMove;
 
-/** 初期局面に、成・不成のどちらで指しても王手になる盤上の駒の移動がある問題集の問題と、その成る手。 */
 function findPromotableCheck() {
   for (const { id: difficulty } of difficultyLevels) {
     for (const [index] of listTsumeShogiPoolEntries(difficulty).entries()) {
@@ -260,7 +259,6 @@ describe("TsumeShogiPlayView", () => {
       const dialog = screen.getByRole("dialog", { name: "検証情報" });
       const { poolVersion, problemId } = selected.poolReference;
 
-      // 出題した難易度と、分析し直した分類。
       expect(within(dialog).getAllByText("レベル 1")).toHaveLength(2);
       expect(within(dialog).getByText(selected.identity.seed)).toBeTruthy();
       expect(

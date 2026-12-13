@@ -5,12 +5,9 @@ import { HowToPlayExampleResetButton } from "@/components/HowToPlayExampleResetB
 type HowToPlayGoalFrameProps = {
   /** ゴールの盤面。読み上げの名前は盤面の側で付ける。 */
   board: ReactNode;
-  /** 動きを見せている途中か。途中の間だけ、盤面に重ねる透明なボタンで、押すと最後の姿へ飛ばせる。 */
   skippable: boolean;
-  /** 盤面に重ねる、最後の姿へ飛ばすボタンの名前。 */
   skipLabel: string;
   onSkip: () => void;
-  /** 見せ直すボタンを出すか。出さない間も場所は取る。 */
   replayable: boolean;
   onReplay: () => void;
 };
@@ -50,7 +47,7 @@ export function HowToPlayGoalFrame({
           />
         ) : null}
       </div>
-      {/* ボタンの右端を、盤面の右端にそろえる。 */}
+      {}
       <span className="flex">
         <HowToPlayExampleResetButton
           action="replay"

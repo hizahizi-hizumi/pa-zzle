@@ -30,13 +30,6 @@ export type NaturalState = {
   waste: readonly number[];
 };
 
-/**
- * 素朴な解き方の置ける手。
- * - `TF`: 列 `from` の一番上を組札へ。`WF`: 捨て札の一番上を組札へ。
- * - `TT`: 列 `from` の並びの始まり `at` から上を列 `to` へ（列の一番奥から始まる K 以外の並びは、列を空ける手）。
- * - `WT`: 捨て札の一番上を列 `to` へ。
- * - `PF`: 列 `from` の並びの途中 `at` から上を列 `to` へ動かし、その下に出た札を組札へ送る。
- */
 export type NaturalMove =
   | { type: "TF"; from: number }
   | { type: "WF" }
@@ -44,13 +37,11 @@ export type NaturalMove =
   | { type: "WT"; to: number }
   | { type: "PF"; from: number; at: number; to: number };
 
-/** 素朴な手の範囲。`empty` は列を空ける手、`partialToFoundation` は PF を打つか。 */
 type NaturalMoveVariant = {
   empty: boolean;
   partialToFoundation: boolean;
 };
 
-/** 網の子。勝ち・詰み（`state` は詰んだ局面）・次の節点。 */
 export type NaturalChild =
   | { kind: "win"; key: "win" }
   | { kind: "stuck"; key: string; state: NaturalState }
@@ -285,7 +276,6 @@ function advanceNaturalState(
   }
 }
 
-/** めくりを済ませ、列を並べ替えた形にした局面と、その局面での置ける手（勝ち・詰みならその印）。 */
 function advanceToCanonical(
   state: RawNaturalState,
   variant: NaturalMoveVariant,
@@ -305,7 +295,6 @@ function advanceToCanonical(
   };
 }
 
-/** 網の節点の上限。超えたら網をたどり切れないとして、評価不能にする。 */
 export const NATURAL_GRAPH_NODE_LIMIT = 400_000;
 
 /**
@@ -427,10 +416,8 @@ export function orderNaturalGraph(graph: NaturalGraph): string[] {
   return order.reverse();
 }
 
-/** 素朴な解き方の段 T。1 = どの道筋も勝ちで終わる、2 = 勝ちの道筋と詰みの道筋の両方がある、3 = どの道筋も詰みで終わる。 */
 export type NaturalTier = 1 | 2 | 3;
 
-/** 網の段 T。網をたどり切れなければ `null`。 */
 function classifyNaturalGraph(graph: NaturalGraph): NaturalTier | null {
   const { nodes, root } = graph;
   if (root.kind === "win") {
@@ -468,7 +455,6 @@ function classifyNaturalGraph(graph: NaturalGraph): NaturalTier | null {
   return anyWin.get(root.key) ? 2 : 3;
 }
 
-/** 安全な組札送り（読むモデルの安全な組札送りと同じ条件）か。PF は含めない。 */
 export function isSafeFoundationMove(
   move: NaturalMove,
   state: NaturalState,
@@ -503,7 +489,6 @@ export function restrictNaturalGraphToSafeFoundations(
   return { root: graph.root, nodes, complete: graph.complete };
 }
 
-/** 素朴な手の4つの変種。段1・段3 は「すべての道筋」についての約束なので、4つのどれでも同じ段のときだけ使う。 */
 const naturalMoveVariants = {
   full: { empty: true, partialToFoundation: true },
   noEmpty: { empty: false, partialToFoundation: true },
@@ -513,19 +498,12 @@ const naturalMoveVariants = {
 
 type NaturalMoveVariantName = keyof typeof naturalMoveVariants;
 
-/**
- * 素朴な解き方の分析。網が大きすぎてたどり切れない段は `null`。
- * - `tiers`: 変種ごとの段 T。
- * - `safeTier`: 安全な組札送りがある局面ではそれだけを打つ網での段（素朴な手すべてで）。
- * - `graph`: 罠の分析に使う、素朴な手すべての網。
- */
 export type NaturalPlay = {
   tiers: Record<NaturalMoveVariantName, NaturalTier | null>;
   safeTier: NaturalTier | null;
   graph: NaturalGraph;
 };
 
-/** 素朴な解き方の網を4つの変種で作り、段 T を求める。読むモデルは使わない。 */
 export function analyzeNaturalPlay({
   columns,
   stock,
@@ -548,7 +526,6 @@ export function analyzeNaturalPlay({
   };
 }
 
-/** 素朴な局面の、読むモデルの山札（山札と捨て札の札）。 */
 export function getNaturalPool(state: NaturalState): CardSet {
   return cardSetOf([...state.stockReversed, ...state.waste]);
 }

@@ -11,7 +11,6 @@ export type IceFloorMazeCellClipIds = {
 
 export function useIceFloorMazeCellClipIds(): IceFloorMazeCellClipIds {
   // 同じ文書に盤面・遊び方の図の SVG が並ぶので、`clipPath` の ID は描く場所ごとに分ける。
-  // ID は `url(#…)` に入れるので、英数字だけにする。
   const prefix = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return {
     thinIceShards: iceFloorMazeThinIceShardPolygons.map(

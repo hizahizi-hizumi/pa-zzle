@@ -43,7 +43,6 @@ function stubScroller(
   });
 }
 
-/** 台紙のスクロール領域と、入るマスを置く。マスは台紙の見えている範囲より下にある。 */
 function renderHome(): Pick<ZukanPlayEntry, "scroller" | "square"> {
   document.body.innerHTML = `
     <div data-testid="scroller">

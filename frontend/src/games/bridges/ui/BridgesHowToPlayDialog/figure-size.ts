@@ -21,10 +21,8 @@ export const BRIDGES_GOAL_VIEW_WIDTH = 7.8;
 export const bridgesFigureCellClassName =
   "[--bridges-figure-cell:min(60px,calc((100vw-32px)/7.8),calc(max(calc(100svh-24rem),70vw)/7.8),calc((100svh-100px)/7.8))] lg:[--bridges-figure-cell:min(60px,calc((min(100vw,1280px)-752px)/7.8),calc((100dvh-300px)/7.8))]";
 
-/** ゴールの盤面のマスを 60px までにする。 */
 export const BRIDGES_GOAL_CELL_MAX_PX = 60;
 
-/** 図のマスの大きさの倍数で決めた、盤面の絵の幅と高さ。 */
 export function getBridgesFigureBoxStyle(board: BridgesBoard): CSSProperties {
   const view = createBoardView(board);
   return {

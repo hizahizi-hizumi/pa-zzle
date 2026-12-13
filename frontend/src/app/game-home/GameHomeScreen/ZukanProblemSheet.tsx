@@ -40,30 +40,29 @@ type ZukanProblemSheetProps = {
   difficulty: DifficultyLevel;
   /** そのレベルの全問。マスはこの順に置き、絞り込んでも置き直さない。 */
   problemsInNumberOrder: readonly ZukanProblem[];
-  /** 台紙に並べて見せる順の全問。絞り込んでいなければ番号の順、絞り込んでいれば当たった問題が前。 */
+
   arrangedProblems: readonly ZukanProblem[];
-  /** 絞り込んでいるとき、前に並べた当たった問題の数。絞り込んでいなければ `null`。 */
+
   matchedCount: number | null;
   numberDigitCount: number;
   selectedProblemId: ProblemId | null;
-  /** 見せる変化が無ければ `undefined`。 */
+
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined;
-  /** 見せる変化が無ければ `undefined`。 */
+
   changeStages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined;
-  /** 台紙のスクロール領域。マスは `data-index` に番号の順の位置を持つ。 */
+
   scrollerRef: RefObject<HTMLDivElement | null>;
   /** スクロール領域の下端に重なって覆っている高さ（px）。覆われたところのマスも、その上へスクロールして見られるようにする。 */
   coveredBottomHeight: number;
   onWidthChange: (widthPx: number) => void;
-  /** 選んでいないマスを押したときと、矢印キーなどで動いたとき。 */
+
   onSelect: (problem: ZukanProblem) => void;
-  /** 選んでいるマスをもう一度押したとき。 */
+
   onDeselect: () => void;
 };
 
 type SquareRow = { start: number; length: number };
 
-/** 当たった問題と当たらなかった問題は、それぞれ行の頭から並べる。 */
 function listSquareRows(
   squareCount: number,
   columnCount: number,
@@ -148,10 +147,6 @@ function listPositions(
   return new Map(problems.map(({ problemId }, index) => [problemId, index]));
 }
 
-/**
- * 難易度の名前と解いた数は、台紙を切り替えるレベルのカードが示す。
- * 絞り込んでいるときは、当たった問題を前に、当たらなかった問題を薄くして区切りの線の後ろに、それぞれ番号の順で並べる。当たった問題が無ければ、その旨を前に示す。
- */
 function ZukanProblemSheetContent({
   difficulty,
   problemsInNumberOrder,
@@ -218,7 +213,6 @@ function ZukanProblemSheetContent({
     return () => observer.disconnect();
   }, []);
 
-  // パズル選択の額の中の台紙は縦に送れる。額から入ったときは、額で見ていた行から台紙を見せて開く。
   // マスを描くまで台紙に高さが無いので、描いてから送る。問題を選んで開いたときは、選んだマスへ寄せるので送らない。
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -267,7 +261,6 @@ function ZukanProblemSheetContent({
     }
   }, [coveredBottomHeight, scrollerRef]);
 
-  // 条件を変えても選んだマスへは寄せ直さない。
   // 下端を覆う高さは描いたあとに分かり、マスは後から描くことがあるので、選んだマスだけでなく、覆う高さが変わったときとマスを描いたときも寄せ直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 覆う高さはスクロールの余白として描かれ、寄せる先を変える。マスを描くまでは寄せる先が無い。
   useLayoutEffect(() => {
@@ -367,7 +360,6 @@ function ZukanProblemSheetContent({
             "--narrow-square-size": `${getNarrowZukanSquareSizePx(problemsInNumberOrder.length)}px`,
           } as CSSProperties
         }
-        // 盤の幅をマスで埋め切るよう、マスは決めた大きさ以上で、列を等分して並べる。
         // 条件を変えるたびに多くのマスを置き直さないよう、マスは番号の順に置いたまま、当たらなかったマスを CSS の `order` で区切りの後ろへ並べて見せる。
         className="isolate grid grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
       >

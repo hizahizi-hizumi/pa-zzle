@@ -5,7 +5,6 @@ import {
   listDistinctReflectionLaserTraces,
 } from "@/games/reflection/ui/board/board-geometry";
 
-// 3×3 の盤面の図は、外周ヒントの帯 0.8・隙間 0.2 を挟むので、盤面の左上の角が (1, 1) になる。
 describe("getReflectionLaserPoints", () => {
   const board = parseReflectionBoard(["...", "./.", "..."]);
   const entry = { side: "left", index: 1 } as const;

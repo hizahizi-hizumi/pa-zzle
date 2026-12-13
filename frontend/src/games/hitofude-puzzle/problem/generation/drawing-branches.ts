@@ -16,13 +16,9 @@ export type HitofudePuzzleBranchRefutationStage =
   | HitofudePuzzleRefutationStage
   | typeof UNREFUTED_BRANCH_STAGE;
 
-/** 始点から解の道を引き進めるプレイヤーが出会う分岐。 */
 export type HitofudePuzzleDrawingBranches = {
-  /** 先端から進める手のうち、取り残し（`findHitofudePuzzleStranding`）がすぐには見えない手が2つ以上ある地点の数。 */
   branchCount: number;
-  /** そのうち、全マスを通れなくなる手を含む地点（迷う分岐）の数。 */
   fatalBranchCount: number;
-  /** 致命的な分岐を、そこで最も見抜きにくい誤った手を退けるのに要る段階で数えたもの。 */
   fatalBranchCountByStage: Readonly<
     Record<HitofudePuzzleBranchRefutationStage, number>
   >;
@@ -33,7 +29,6 @@ export type HitofudePuzzleDrawingBranches = {
   longestTrapLength: number | null;
 };
 
-/** 誤った手から引き進める探索の節点数の上限。研究用 Python の `decision_profile` と同じ値。 */
 const TRAP_SEARCH_STEP_LIMIT = 3_000;
 
 /**

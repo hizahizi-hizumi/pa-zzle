@@ -34,7 +34,6 @@ export function createMagicSquarePoolCandidate(
 
 let exampleSolutionKeys: readonly (readonly number[])[] | null = null;
 
-/** 例の魔方陣の答えのキー（G × 補数）。例の魔方陣をそれぞれ G × 補数で写した64通りを、1つのキーで表す。 */
 export function listMagicSquareExampleSolutionKeys(): readonly (readonly number[])[] {
   if (exampleSolutionKeys === null) {
     exampleSolutionKeys = Object.values(magicSquareExampleSquares).map(
@@ -44,7 +43,6 @@ export function listMagicSquareExampleSolutionKeys(): readonly (readonly number[
   return exampleSolutionKeys;
 }
 
-/** 答えが例の魔方陣と同じ類か。 */
 export function isMagicSquareExampleAnswer(solution: MagicSquareGrid): boolean {
   const key = canonicalizeMagicSquareGrid(solution, "G", true);
   return listMagicSquareExampleSolutionKeys().some((exampleKey) =>
@@ -69,7 +67,6 @@ export type MagicSquarePoolDecision =
   | { kind: "same-answer-d4"; partner: number }
   | { kind: "near"; partner: number; distance: number };
 
-/** 先に採った問題 `accepted` に、`candidate` を加えてよいか。レベルと盤面の件数は、問題集を組み立てる側で決める。 */
 export function judgeMagicSquarePoolCandidate(
   candidate: MagicSquarePoolCandidate,
   accepted: readonly MagicSquarePoolCandidate[],

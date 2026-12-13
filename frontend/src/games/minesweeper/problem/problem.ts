@@ -27,9 +27,6 @@ export type MinesweeperProblem = {
   initialRevealedCellIndices: readonly number[];
 };
 
-/**
- * `random` は seed から盤面の全マスを一様に、`center` は盤面中央（偶数辺では中央寄りの左上）を選ぶ。
- */
 export type MinesweeperStartCellPlacement = "random" | "center";
 
 export type MinesweeperGenerationConditions = {
@@ -46,7 +43,6 @@ export type MinesweeperProblemIdentity = {
   generationAttempt: number;
 };
 
-/** 問題と、それを再現するための情報。難易度分析を伴わない。 */
 export type MinesweeperIdentifiedProblem = {
   problem: MinesweeperProblem;
   identity: MinesweeperProblemIdentity;
@@ -57,7 +53,6 @@ const startCellPlacements: readonly MinesweeperStartCellPlacement[] = [
   "center",
 ];
 
-/** 記録・診断など外部から読み戻した値が、復元できる識別情報かを確かめる。 */
 export function isCurrentMinesweeperProblemIdentity(
   value: unknown,
 ): value is MinesweeperProblemIdentity {

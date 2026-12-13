@@ -27,13 +27,11 @@ afterEach(() => {
   Reflect.deleteProperty(document, "elementFromPoint");
 });
 
-// 文字は B Y K T H の順。
 const problem: FukumenzanProblem = { addends: ["BYK", "KTK"], result: "TKHH" };
 const emptyState: FukumenzanPuzzleState = {
   placedDigits: [null, null, null, null, null],
   candidateDigits: [[], [], [], [], []],
 };
-// 基準時間は 105秒。
 const performance: FukumenzanSessionResult = {
   elapsedMs: 126_000,
   undoCount: 2,
@@ -49,7 +47,6 @@ const result = createFukumenzanResult(performance, {
 });
 const touch = { pointerType: "touch", button: 0, isPrimary: true };
 
-/** 要素の中に、クラスを全部持つ要素があるか。 */
 function hasClassTokens(element: Element, classNames: string): boolean {
   const selector = classNames
     .split(" ")
@@ -63,7 +60,6 @@ type PlayProps = Omit<
   "selection" | "onSelectionChange"
 > & { initialSelection?: FukumenzanSelection };
 
-/** 選びは本番と同じく、プレイの状態として画面の外で持って渡す。 */
 function PlayWithSelection({ initialSelection = null, ...props }: PlayProps) {
   const [selection, setSelection] = useState(initialSelection);
   return (
@@ -130,7 +126,6 @@ describe("FukumenzanPlay", () => {
     fireEvent.click(getCardRow().getByRole("button", { name }));
   }
 
-  /** 指で運んで、指の下の文字の上で離す。 */
   function dragByTouch(source: HTMLElement, target: HTMLElement) {
     document.elementFromPoint = vi.fn((x: number, y: number) =>
       x === 100 && y === 200 ? target : null,
@@ -216,7 +211,6 @@ describe("FukumenzanPlay", () => {
     });
 
     test("式の行の数だけ下限のマスを並べる高さを持たせ、収まらないときはプレイの中身を縦に送れること", () => {
-      // 足す数2つと答えの3行で、3 × 1.5rem に罫線と余白の 3rem を足す。
       const main = screen.getByRole("main");
 
       const minHeight = main.style.minHeight;
@@ -341,7 +335,6 @@ describe("FukumenzanPlay", () => {
       test("1本目の指で運んでいる札を残し、元の場所を薄く描いたままにすること", () => {
         const draggedCards = screen.getAllByText("8");
 
-        // 列に残す薄い姿と、運んでいる札。
         expect(draggedCards).toHaveLength(2);
         expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
       });
@@ -775,7 +768,6 @@ describe("FukumenzanPlay", () => {
     });
 
     test("縦に続く同じ文字のマスは、間の辺を描かずに1つの輪郭で囲むこと", () => {
-      // BYK と KTK の一の位の K は縦に続き、答えの K は罫線をはさむので続かない。
       const frames = getEquation()
         .getAllByRole("button", { pressed: true })
         .map((tile) => {

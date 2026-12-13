@@ -23,7 +23,6 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-/** 動かした演出を、`finishRunning` を呼ぶまで終わらせない。呼んだ後に始めた演出は、次に呼ぶまで終わらない。 */
 function installStagedAnimations() {
   let finishStage: () => void = () => undefined;
   let stage = new Promise<void>((resolve) => {

@@ -15,10 +15,6 @@ import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-ton
 import { useRejectedPieceFeedback } from "@/games/tsume-shogi/ui/use-rejected-piece-feedback";
 import { cn } from "@/lib/utils";
 
-/**
- * - `waiting`: 玉方の応手を待つ短い間だけ押せない。見た目は変えず、フォーカスも残す。
- * - `unavailable`: この筋が尽きた・詰んだなどで、戻すまで押せない。押せそうに見えないよう薄くする。
- */
 export type TsumeShogiHandAvailability =
   | "available"
   | "waiting"
@@ -29,7 +25,6 @@ type TsumeShogiHandProps = {
   selectedPieceType: TsumeShogiHandPieceType | null;
   availability: TsumeShogiHandAvailability;
   rejection: TsumeShogiRejection | null;
-  /** 駒台と同じ行の、左の空きに置く操作。駒台には重ねない。 */
   leadingAction?: ReactNode;
   layout?: "standard" | "wide";
   /**
@@ -40,7 +35,6 @@ type TsumeShogiHandProps = {
     pieceType: TsumeShogiHandPieceType;
     recallId: number | null;
   } | null;
-  /** 遊び方で次に押す持駒の手がかり。持駒の押せる範囲いっぱいに重ねて描く。本番では渡さない。 */
   hint?: { pieceType: TsumeShogiHandPieceType; mark: ReactNode } | null;
   onSelectHandPiece: (pieceType: TsumeShogiHandPieceType) => void;
 };
@@ -80,7 +74,7 @@ export function TsumeShogiHand({
           availability === "unavailable" && "opacity-40",
         )}
       >
-        {/* 本物の駒台に札は無いので、持駒が無いことは読み上げにだけ伝える。 */}
+        {}
         {pieceTypes.length === 0 && <span className="sr-only">なし</span>}
         {pieceTypes.map((type) => {
           const selected = selectedPieceType === type;

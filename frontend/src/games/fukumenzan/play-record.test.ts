@@ -15,10 +15,8 @@ const problemIdentity = createFukumenzanProblemIdentity({
   result: "TKHH",
 });
 
-// 基準時間は 20 + 5×(10 + 12×0.75) + 10×1 = 125秒、0点は 375秒。
 const workload = { letterCount: 5, letterCellCount: 10, splitCount: 0 };
 
-// 速さは 100 × (1 − 25秒 / 250秒) = 90点。
 const performance = {
   elapsedMs: 150_000,
   undoCount: 2,
@@ -49,21 +47,18 @@ function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
 }
 
-/** メモが × を付ける形で、成績に × の付け外しの回数を持つ記録の成績。 */
 const { noteToggleCount, ...performanceBeforeCandidates } = performance;
 const crossPerformance = {
   ...performanceBeforeCandidates,
   crossToggleCount: noteToggleCount,
 };
 
-/** メモが × を付ける形の、版2の記録。 */
 const version2Record = {
   ...record,
   payloadVersion: 2,
   payload: { ...record.payload, performance: crossPerformance },
 };
 
-/** 作業の量に場合分けの回数を持たない、版1の記録。 */
 function createVersion1Record(difficulty: string) {
   return {
     ...record,
@@ -130,7 +125,6 @@ describe("getFukumenzanPlayRecordTimeDelta", () => {
 
   describe("今のレベルの問題集と違う場合分けの回数を保存した記録の場合", () => {
     test("保存した場合分けの回数で基準時間を求めること", () => {
-      // 保存した場合分け1回で、基準時間は 125 + 30 = 155秒。
       const timeDeltaMs = getFukumenzanPlayRecordTimeDelta(
         withPayload({
           workload: { letterCount: 5, letterCellCount: 10, splitCount: 1 },
@@ -143,7 +137,6 @@ describe("getFukumenzanPlayRecordTimeDelta", () => {
 
   describe("版1の記録の場合", () => {
     test("場合分けの回数を記録のレベルの問題集から補うこと", () => {
-      // レベル5は場合分け2回で、基準時間は 125 + 2×30 = 185秒。
       const timeDeltaMs = getFukumenzanPlayRecordTimeDelta(
         createVersion1Record("5"),
       );

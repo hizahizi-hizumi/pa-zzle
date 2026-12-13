@@ -2,7 +2,6 @@ import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
 
 import type { BoardPoint } from "@/views/NotFoundView/jigsawLayout";
 
-/** 外れている / 離せばはまる距離にある / はまった。 */
 export type SnapPieceStatus = "loose" | "near" | "placed";
 
 type UseSnapPieceOptions = {
@@ -20,7 +19,6 @@ type ActivePointer = {
 const primaryButton = 0;
 const snapVibrationMs = 12;
 
-/** 配置状態は利用側が所有し、このhookはドラッグ中の一時的な移動量だけを持つ。 */
 export function useSnapPiece({
   onStatusChange,
   snapRadius,

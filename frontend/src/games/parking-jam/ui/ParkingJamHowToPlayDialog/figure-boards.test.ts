@@ -20,7 +20,6 @@ import {
   tapOperationExample,
 } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards";
 
-/** 本番の遷移で、手を順に打った盤面。通らない手があれば `null`。 */
 function applyMoves(
   board: ParkingJamBoard,
   moves: readonly ParkingJamMove[],
@@ -32,7 +31,6 @@ function applyMoves(
   return state;
 }
 
-/** 始まりの盤面で、手に当たる物の種類。 */
 function listInitialBlockerKinds(
   board: ParkingJamBoard,
   move: ParkingJamMove,

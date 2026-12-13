@@ -26,7 +26,6 @@ const performance = {
   inputCount: 15,
 };
 
-// 誤王手の紛れの無い3手詰。基準時間は 8 + 2×4 + 3×2 = 22秒。
 const result: TsumeShogiResult = {
   ...performance,
   workload: { plies: 3, rootChecks: 3, plausibleWrong: 0, deepDecoyCount: 0 },

@@ -5,15 +5,8 @@ import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { cn } from "@/lib/utils";
 
-/**
- * 触れる例の判定。
- * - `allowed`: できる（✓）。
- * - `disallowed`: できない（✕）。
- * - `incomplete`: 形のルールで、埋め切るまで決まらない途中の姿。印を付けず淡い色で「途中」と言う。
- */
 type HowToPlayVerdictState = "allowed" | "disallowed" | "incomplete";
 
-/** できる・できないを言う言葉。形のルールでは「できる / できない」、手のルールでは手の動詞で言う。 */
 export type HowToPlayVerdictLabels = { allowed: string; disallowed: string };
 
 type HowToPlayVerdictProps = {
@@ -24,12 +17,7 @@ type HowToPlayVerdictProps = {
    * `ruleReason` と両方あるときは、こちらを添える。
    */
   reason?: string;
-  /**
-   * 例が教えるルールそのもののわけ（残ったマスの数・出た先の数字など、盤面からは読み取りにくい判定の根拠）。
-   * 判定の下に、判定と同じ色で添える。
-   */
   ruleReason?: string;
-  /** 判定の右に添える物（行の数・見比べる所の凡例など）。判定を盤面の中央に置いたまま、右の列に置く。 */
   aside?: ReactNode;
 };
 

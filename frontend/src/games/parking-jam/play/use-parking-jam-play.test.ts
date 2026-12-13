@@ -235,7 +235,6 @@ describe("useParkingJamPlay", () => {
   });
 
   describe("1手で出庫できる問題を渡して始めた場合", () => {
-    // 横向きの車 a が1台だけあり、右の出口へ1手で出庫できる。
     const oneMoveProblem: ParkingJamIdentifiedProblem = {
       identity: { ...pooled.identity, seed: "use-parking-jam-play-one-move" },
       problem: {

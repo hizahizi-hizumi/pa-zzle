@@ -42,7 +42,6 @@ function openingContainsOffset(
   );
 }
 
-/** 通るマスを、車に近い順に返す。 */
 export function listParkingJamExitPathCells(
   board: ParkingJamBoard,
   vehicle: ParkingJamVehicle,
@@ -163,11 +162,9 @@ export type ParkingJamExitContact = {
     | { kind: "wall" }
     | { kind: "fixed-area"; cell: ParkingJamCell }
     | { kind: "vehicle"; vehicleId: ParkingJamVehicleId };
-  /** 示すものまでのマスの数。`wall` では、外周までのマスの数。 */
   freeCellCount: number;
 };
 
-/** 判定と優先は `listParkingJamMoveBlockers` と同じにする。 */
 export function findParkingJamExitContact(
   board: ParkingJamBoard,
   state: ParkingJamState,

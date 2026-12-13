@@ -27,16 +27,11 @@ import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-sq
 
 type MagicSquareTouchableExample = {
   state: MagicSquareExampleGroupState;
-  /** 盤面ごとの、その盤面の下に並んだ数の状態。その盤面で選んだマスと、面の入れ方から求める。 */
   valueStatesFor: (board: number) => readonly MagicSquareValueState[];
   hint: MagicSquareExamplePress | null;
-  /** 押した結果の知らせ。受け付けなかったときの揺れと、効果音に使う。 */
   operation: MagicSquareOperation | null;
-  /** 最後に押した結果がどの盤面のものか。受け付けなかったときに、その盤面か、その下の数の札を揺らす。 */
   operationBoard: number | null;
-  /** 面のどれかの盤面を解き終えたか。本番と同じく、解き終えた後は押しても何も起きない。 */
   cleared: boolean;
-  /** その盤面で、待ったで戻せる盤面操作があるか。 */
   canUndoFor: (board: number) => boolean;
   selectCell: (board: number, cellIndex: number) => void;
   enterValue: (board: number, value: number) => void;
@@ -100,7 +95,6 @@ export function useTouchableExample(
   // 本番と同じく、解き終えた描画でクリアの音を鳴らす。例には結果の画面が無いので、解き終えた後はクリアの演出の段のままにする。
   useMagicSquareSoundEffects(operation, cleared ? "clearing" : "playing");
 
-  /** 押した後の面の状態にし、手がかりの進み具合を進め、最初の姿から変わったかを面に知らせる。数を押した結果の知らせを返す。 */
   function press(
     pressed: MagicSquareExamplePress,
     operationId?: number,
@@ -127,7 +121,6 @@ export function useTouchableExample(
     return operationIdRef.current;
   }
 
-  // ほかの例でマスを選んだら、この例の選びを外す。本番と同じく、マスを選び直したら前の押した結果の知らせを消す。
   const announceSelection = useMagicSquareExampleSelection(() => {
     if (
       state.sessions.every(
@@ -150,7 +143,6 @@ export function useTouchableExample(
       return;
     }
     announceSelection();
-    // 本番と同じく、盤面の操作が変わったら前の押した結果の知らせを消す。
     setOperation(null);
     press({ kind: "cell", board, cellIndex });
   }
@@ -178,7 +170,6 @@ export function useTouchableExample(
     );
   }
 
-  // 待ったは、本番と同じく音も揺れも返さず、その盤面の直前の盤面操作を取り消す。
   function undo(board: number) {
     if (!canUndoFor(board)) {
       return;

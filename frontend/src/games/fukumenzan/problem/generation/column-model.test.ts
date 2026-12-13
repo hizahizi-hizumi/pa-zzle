@@ -35,7 +35,6 @@ describe("createFukumenzanColumnModel", () => {
   });
 
   test("3つの足し算では答えの先頭の文字を1か2から始めること", () => {
-    // 文字は N Y B C M の順。答えの先頭は C。
     const model = createFukumenzanColumnModel(
       parseFukumenzanEquation("NNY+YBC+NNY=CCMY")!,
     );

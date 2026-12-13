@@ -20,7 +20,6 @@ const sfenLetters = {
   pawn: "P",
 } as const;
 
-/** 5筋の四段目か五段目から、上の3段の升へ1手で動ける手。 */
 const promotingMoves = {
   rook: { from: 5, to: { file: 5, rank: 3 } },
   bishop: { from: 5, to: { file: 3, rank: 3 } },

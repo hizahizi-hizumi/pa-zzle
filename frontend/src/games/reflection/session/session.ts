@@ -28,7 +28,6 @@ export type ReflectionSession = GameSession<
   ReflectionBoard
 > & {
   selection: ReflectionSelection | null;
-  /** 盤面・ストックを押して状態が変わった回数。 */
   inputCount: number;
   relocationCount: number;
   restartCount: number;
@@ -44,10 +43,6 @@ export type ReflectionSessionResult = {
   inputCount: number;
 };
 
-/**
- * `board` を渡すと、ピースをその盤面のとおりに置いた姿から始める（遊び方の例など）。
- * 置いたピースは手持ちから引くので、手持ちに収まる盤面だけを渡す。
- */
 export function createReflectionSession(
   problem: ReflectionProblem,
   startedAt: number,
@@ -156,7 +151,6 @@ function applyBoardChange(
   };
 }
 
-/** 置いた後も同じ種類が手持ちに残っていれば、続けて置けるよう選択を保つ。 */
 function selectionAfterPlacing(
   session: ReflectionSession,
   board: ReflectionBoard,
@@ -218,7 +212,6 @@ export function tapReflectionSessionCell(
   if (tappedCell === undefined) return session;
 
   if (selection?.type === "stock") {
-    // 置き換えは、盤面のピースを選んでからストックの種類を押して行う。
     if (tappedCell !== null) {
       return changeSelection(session, { type: "cell", cellIndex });
     }
@@ -240,7 +233,6 @@ export function tapReflectionSessionCell(
 
     const selectedCell = board.cells[selection.cellIndex] ?? null;
     if (tappedCell === selectedCell) {
-      // 同じ種類同士を入れ替えても盤面は変わらないので、押したマスを選び直す。
       return changeSelection(session, { type: "cell", cellIndex });
     }
 

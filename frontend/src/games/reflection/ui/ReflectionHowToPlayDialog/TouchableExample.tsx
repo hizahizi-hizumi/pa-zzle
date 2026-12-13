@@ -35,19 +35,11 @@ import { ReflectionStock } from "@/games/reflection/ui/ReflectionStock";
 import { reflectionOutcomeToneClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
-/**
- * 図の下に添える言葉。どれも、光路を出している数字か、出していなければ例の `focusEntry` の数字について、今の盤面から求め直す。
- * - `match`: その数字が今の光と合うか（✓ 合う / ✕ 合わない）。数と印は同じでも出た先の数字が違って合わないときは、盤面からは読み取りにくいので、判定の下にルールそのもののわけとして出た先の数字を添える。
- * - `light`: その数字から入れた光が今の盤面でどう進むか（「上から3マスで左へ出る」など）。頭に、行き先と同じ印を付ける。
- * - `completion`: 手持ちが残る間は途中、置き切って完成なら ✓ 完成、合わない数字が残れば ✕。
- */
 export type TouchableExampleCaption = "match" | "light" | "completion";
 
 type TouchableExampleProps = {
   example: ReflectionHowToPlayExample;
-  /** 渡さない例（操作の例）は、言葉を添えない。 */
   caption?: TouchableExampleCaption;
-  /** 例の途中の姿から始めるときに渡す。渡した姿を最初の姿とし、変わったかもこの姿と比べる。渡さないときは、例の始まりの姿から始める。 */
   initialBoard?: ReflectionExampleBoard;
 };
 
@@ -68,7 +60,6 @@ const sideWords = {
   left: "左",
 } as const satisfies Record<ReflectionEntry["side"], string>;
 
-/** `entry` から入れた光が `board` でどう進むかを、本番の光の進み方から言う。どの数字のことかが分かるよう、入れた辺から言う。 */
 function describeLight(
   board: ReflectionBoardState,
   entry: ReflectionEntry,
@@ -113,10 +104,6 @@ function listCues(
   return hint === null ? [] : [{ target: hint, kind: "hint" }];
 }
 
-/**
- * 触れる例。本番の盤面とストックの部品に、例の session の盤面・選んでいる物・光路・一致を渡して描き、押した所を session の操作で進める。
- * 図の下の言葉は、描くたびに今の session から求める。
- */
 export function TouchableExample({
   example,
   caption,

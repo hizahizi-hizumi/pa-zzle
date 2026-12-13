@@ -53,7 +53,6 @@ function listPairsNaively(board: BridgesBoard): string[] {
   );
 }
 
-/** 2つの辺の間のマス（端の島を除く）が重なる組を、辺の番号の組で挙げる。 */
 function listCrossingsNaively(board: BridgesBoard): string[] {
   const { edges } = getBridgesNetwork(board);
   const cellsOf = edges.map(({ from, to }) => {
@@ -129,11 +128,6 @@ describe("getBridgesNetwork", () => {
   });
 
   describe("交差のある盤面の場合", () => {
-    // 0 . 1
-    // . . .
-    // 2 . . . 3
-    // . . .
-    // . . 4
     const board = parseBridgesBoard([
       "1.1..",
       ".....",

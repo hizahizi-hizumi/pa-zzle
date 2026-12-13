@@ -37,22 +37,11 @@ import {
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 import { useTouchableExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/use-touchable-example";
 
-/**
- * 図の下に添える言葉。
- * - `columns`: 各列の真下に、今選んでいる札をその列へ置けるかの答え（✓ / ✕）と、✕ には置けないわけ。置いた後は置いた列に「置けた」。
- * - `verdict`: 例が見せる手を打てるかの判定。打った後は、試した手の結果として `movedLabels` の言葉にする。
- *   打てないときは、打てないわけ（列へ置けないわけ・組札への数違い）を添える。`teaches` は例が教えるルールそのもののわけで、
- *   ほかのわけは別のルールで弾かれたわけとして添える。
- * - `amount`: 例が見せる手で、どの札から何枚が動くか。例が見せる手の置き元を選んでいる間だけ言い、動く札が置き先に動いた後の
- *   姿を盤面に薄く重ねる。動かした後は、動いた札と枚数にする。
- * - `events`: 最後に起きたこと（めくれた札・山札に戻った・選んだ札・置けた札・捨て札から動かして出た下の札）。
- */
 export type TouchableExampleCaption =
   | { kind: "columns" }
   | {
       kind: "verdict";
       labels: HowToPlayVerdictLabels;
-      /** 打った後の言葉。今の盤面の答えと食い違わないよう、試した手の結果だと分かる言い方にし、`labels` と同じ字数にする。 */
       movedLabels: HowToPlayVerdictLabels;
       teaches: readonly SolitaireColumnRejection[];
     }
@@ -61,11 +50,9 @@ export type TouchableExampleCaption =
 
 type TouchableExampleProps = {
   example: SolitaireHowToPlayExample;
-  /** 渡さない例（操作の例）は、言葉を添えない。 */
   caption?: TouchableExampleCaption;
 };
 
-/** 列へ置けないわけと、組札へ運べないわけ（`rank`）の言葉。どれも札1枚の幅に収まる短い言葉にする。 */
 const columnRejectionNames = {
   "not-king": "K以外",
   "bottom-king": "奥のK",
@@ -116,7 +103,6 @@ function listColumnAnswers(
   );
 }
 
-/** 札と、そこから手前までの枚数。1枚なら札だけを言う。 */
 function describeCards(card: SolitaireCard, cardCount: number): string {
   const face = formatSolitaireCardFace(card);
   return cardCount === 1 ? face : `${face}から${cardCount}枚`;
@@ -126,7 +112,6 @@ function describeRun(card: SolitaireCard, cardCount: number): string {
   return `${formatSolitaireCardFace(card)}から${cardCount}枚`;
 }
 
-/** 例が見せる手でこれから動く札。例が見せる手の置き元を選んでいないとき・打てないとき・打った後は `null`。 */
 function findMovingRun(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -149,7 +134,6 @@ function findMovingRun(
       };
 }
 
-/** 動く札と枚数の言葉。動かした後は、動いた札と枚数にする。例が見せる手の置き元を選んでいない間は言わない。 */
 function describeAmount(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -183,7 +167,6 @@ function describeAmount(
     : `${describeRun(card, movingRun.cardCount)}が動く`;
 }
 
-/** 動く札と枚数の言葉として出しうるもの。例の盤面の列の札から動く並びの、動く前と動いた後の両方。 */
 function listAmountTexts(example: SolitaireHowToPlayExample): string[] {
   return [
     "動かせない",
@@ -196,7 +179,6 @@ function listAmountTexts(example: SolitaireHowToPlayExample): string[] {
   ];
 }
 
-/** 選んでいる置き元の札。列は動かせる並びのいちばん奥の札と、そこから手前までの枚数。札が無ければ `null`。 */
 function findSelectedCards(
   board: SolitaireExampleBoard,
 ): { card: SolitaireCard; cardCount: number } | null {
@@ -226,11 +208,6 @@ function findSelectedCards(
   }
 }
 
-/**
- * 最後に起きたことの言葉。選んでいる間は、最初から選んでおく例の最初の形も含めて、選んだ札を言う。選ぶのをやめた後と、選んでいない
- * 最初の形は空にする。受け付けない押し方は盤面も選びも変えないので、言葉もそのままにする。捨て札から札を動かした後は、
- * 捨て札のいちばん上に出た下の札を言う。
- */
 function describeEvent(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -274,10 +251,6 @@ function describeEvent(
   }
 }
 
-/**
- * 起きたことの言葉として出しうるもの。例の盤面の札ごとのめくれた・出た・選んだ・置けたと、山札に戻った。
- * 選んだ・置けたは、札を重ねてできる並びも含めて、例の札の数までの枚数で作る。
- */
 function listEventTexts(example: SolitaireHowToPlayExample): string[] {
   const { columns, stock, waste } = example.state;
   const cards = [...columns.flat(), ...stock, ...waste];
@@ -295,7 +268,6 @@ function listEventTexts(example: SolitaireHowToPlayExample): string[] {
   ];
 }
 
-/** 入れ替える言葉の層。どれも見せない間も、いちばん長い言葉の場所を取る。 */
 function renderTextLayers(texts: readonly string[], shown: string) {
   return (
     <HowToPlayCaptionLayers
@@ -312,11 +284,6 @@ function renderTextLayers(texts: readonly string[], shown: string) {
   );
 }
 
-/**
- * 触れる例。押すと本番と同じに選び・札を移し・当てて戻し、図の下の言葉は、本番の判定で今の姿から求め直す。
- * 押す所の手がかりは、例が見せる手を押していく途中だけ次に押す山に付け、選んでいる間に受け付けない山を押したら、
- * 次に受け付ける押し方まで消す。
- */
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { board, operation, press } = useTouchableExample(example);
 

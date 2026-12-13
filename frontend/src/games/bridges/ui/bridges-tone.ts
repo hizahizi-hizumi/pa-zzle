@@ -35,9 +35,7 @@ export const bridgesToneClassNames = {
   guideCasing: "stroke-white/90 dark:stroke-[#06202b]/90",
   guide: "stroke-[#0f4466] dark:stroke-white",
   guideBand: "fill-[#0f4466]/15 dark:fill-white/12",
-  /** 阻まれた辺に架かるはずだった板は、板そのものを半透明にして見せる。 */
   guideGhost: "stroke-[#9e6a3a]/55 dark:stroke-[#c99358]/55",
-  /** 離せば外れる板に重ねる、海の色の覆い。 */
   guideRemoval: "stroke-[#72aebb]/75 dark:stroke-[#18404f]/75",
 } as const;
 

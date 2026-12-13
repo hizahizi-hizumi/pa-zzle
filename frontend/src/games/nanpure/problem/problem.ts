@@ -54,7 +54,6 @@ export type NanpureProblemIdentity = {
   conditions: NanpureGenerationConditions;
 };
 
-/** 記録に残した問題の識別情報。生成器の版が今と違う記録も読み込む。 */
 export type NanpureRecordedProblemIdentity = RecordedProblemIdentity;
 
 export type NanpureIdentifiedProblem = {
@@ -74,7 +73,6 @@ export function createNanpureProblemIdentity(
   };
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentNanpureProblemIdentity(
   value: unknown,
 ): value is NanpureProblemIdentity {

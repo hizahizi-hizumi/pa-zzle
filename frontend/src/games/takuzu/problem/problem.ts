@@ -46,11 +46,6 @@ export type TakuzuProblemIdentity = {
   conditions: TakuzuGenerationConditions;
 };
 
-/**
- * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
- * - `roundCount`: 人間向け解法器が解き切るまでの局面の数。次に確定できるマスを探し直す回数を表す。
- * - `lineReadingRoundCount`: そのうち、行・列全体を読む手筋（C 残り1個・D 重複の回避・E 一般の行候補）が要った局面の数。
- */
 export type TakuzuSolveWorkload = {
   emptyCellCount: number;
   roundCount: number;
@@ -64,10 +59,6 @@ export type TakuzuIdentifiedProblem = {
   identity: TakuzuProblemIdentity;
 };
 
-/**
- * 生成条件と候補番号から identity を作る。seed は条件ごとに別の系列になるよう条件を含める。
- * 例: 手筋の上限 `duplicate-avoidance`・戻す数 2・候補番号 160 は `tk-duplicate-avoidance-2-160`。
- */
 export function createTakuzuProblemIdentity(
   removalTechniqueLimit: TakuzuTechnique | null,
   extraGivenCount: number,
@@ -114,7 +105,6 @@ function isRemovalTechniqueLimit(
   );
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentTakuzuProblemIdentity(
   value: unknown,
 ): value is TakuzuProblemIdentity {
@@ -132,7 +122,6 @@ export function isCurrentTakuzuProblemIdentity(
   );
 }
 
-/** 記録から読み戻した値が、問題の識別情報として読めるかを確かめる。 */
 export function isTakuzuRecordedProblemIdentity(
   value: unknown,
 ): value is TakuzuRecordedProblemIdentity {

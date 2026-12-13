@@ -66,7 +66,6 @@ function placeActions(cellIndex: number): MagicSquareTutorialAction[] {
   ];
 }
 
-/** 空いたマスのうち、手に入れたルールの列で数が決まるマス。 */
 function listDecidedCellIndices(
   board: MagicSquareBoard,
   earnedRuleIds: readonly MagicSquareTutorialRuleId[] = allRuleIds,
@@ -79,7 +78,6 @@ function listDecidedCellIndices(
   );
 }
 
-/** 探す手順で置くマス。手順の前の盤面で、空いたマスが1つだけ残った列のマスのうち最初のもの。 */
 function findSearchCellIndex(board: MagicSquareBoard): number {
   return listDecidedCellIndices(board)[0] ?? -1;
 }
@@ -91,7 +89,6 @@ function getStepCellIndex(
   return step.kind === "search" ? findSearchCellIndex(board) : step.cellIndex;
 }
 
-/** 手順を1つずつ答えの数で終えたときの、各手順の前の盤面と置いたマス。 */
 const guidedMoves = steps.reduce<{
   progress: Progress;
   moves: {
@@ -120,7 +117,6 @@ function listEmptyCellIndices(board: MagicSquareBoard): number[] {
   );
 }
 
-/** 手に入れたルールの列だけで、空いたマスが1つだけ残った列を埋め続けたときの盤面。 */
 function fillByEarnedLines(
   board: MagicSquareBoard,
   earnedRuleIds: readonly MagicSquareTutorialRuleId[],
@@ -288,7 +284,6 @@ describe("手を引く間", () => {
 describe("手を離した後", () => {
   const searchMove = guidedMoves.moves.at(-1);
   const searchBefore = searchMove?.before ?? freePlay;
-  /** 探す手順でどのマスを選んでも、手を離した後の盤面。 */
   const freePlayBySearchCell = listDecidedCellIndices(
     searchBefore.boardState.puzzleState,
   ).map((cellIndex) => {
@@ -534,7 +529,6 @@ describe("magicSquareTutorial.perform", () => {
     const columnStep = guidedMoves.moves[2]?.before ?? start;
     const diagonalStep = guidedMoves.moves[3]?.before ?? start;
     const searchBefore = guidedMoves.moves[4]?.before ?? start;
-    /** 探す手順で4行2列を埋めて手を離した後、4行3列に違う数の7を置いて4行目を違反にした盤面。 */
     const rowViolated = perform(
       [
         ...placeActions(cellAt(4, 2)),
@@ -647,7 +641,6 @@ describe("findMagicSquareTutorialHint", () => {
   });
 
   describe("違反にならない違う数が置いてある場合", () => {
-    // 2行3列の数を外して3列目の空いたマスを2つにし、4行3列に違う数の1を置く。
     const wrongCellIndex = cellAt(4, 3);
     const wrongSelected = perform(
       [

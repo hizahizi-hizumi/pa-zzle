@@ -12,7 +12,6 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/** `ParkingJamGenerationConditions` の各値を定義順に並べる。 */
 export type ParkingJamProblemPoolConditions = readonly [
   width: number,
   height: number,
@@ -24,7 +23,6 @@ export type ParkingJamProblemPoolConditions = readonly [
   blockingPlacementProbability: number,
 ];
 
-/** 生成条件は問題集の条件表の番号で持ち、seed は候補番号から `createParkingJamPoolSeed` で再構成する。 */
 export type ParkingJamProblemPoolEntry = readonly [
   conditionIndex: number,
   candidateIndex: number,
@@ -139,7 +137,6 @@ function getParkingJamProblemPoolDifficultyModelVersion(): string {
   return problemPool.difficultyModelVersion;
 }
 
-/** 固定物（植え込み）は、つながった1か所を1つと数える。 */
 export type ParkingJamProblemFeatures = {
   rows: number;
   columns: number;

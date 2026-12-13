@@ -16,7 +16,6 @@ type GameResultGradeProps = {
   level: GameResultLevel;
   score: number;
   countUp?: boolean;
-  /** 数え上げを始めず、0 のまま置いておくか。 */
   waitsToReveal?: boolean;
   improvement?: ResultRecordImprovement;
   comparison?: ResultRecordComparison;

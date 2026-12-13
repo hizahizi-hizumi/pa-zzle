@@ -109,7 +109,6 @@ export function isHitofudePuzzlePlayRecord(
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
 function copyPerformance({
   elapsedMs,
   backtrackCount,

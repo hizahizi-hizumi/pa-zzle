@@ -17,7 +17,6 @@ const legacyDifficulties = [
 
 export type LegacyDifficulty = (typeof legacyDifficulties)[number]["id"];
 
-/** 3段階の時代があったゲームの記録は、旧区分も持つ。 */
 export type RecordedDifficulty = DifficultyLevel | LegacyDifficulty;
 
 export function parseDifficultyLevel(
@@ -66,10 +65,8 @@ export function isInNumericRange(
   );
 }
 
-/** 判定結果の状態に、状態名のほかに添える値が無いこと。 */
 export type NoAssessmentDetail = Record<never, never>;
 
-/** 各状態に添える値。 */
 type DifficultyAssessmentDetails = {
   classified: object;
   outOfRange: { reason: string };

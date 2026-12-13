@@ -29,7 +29,6 @@ export type PlayTimelineEntryDestination =
   | {
       kind: "game-home";
       game: GameCatalogEntry;
-      /** 今の問題集で引けない問題なら `undefined`。 */
       problemId: ProblemId | undefined;
     };
 

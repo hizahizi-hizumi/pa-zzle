@@ -6,9 +6,7 @@ import {
 import { isRecordObject } from "@/lib/type-guards";
 
 export type RecordResultLocationState = {
-  /** 自己ベスト更新などを結果画面で告知するのに使う。 */
   recordSaveOutcome: PlayRecordSaveOutcome;
-  /** 保存失敗時に、このブラウザ履歴から結果を表示するための記録。 */
   unsavedRecord?: PlayRecord;
 };
 
@@ -30,7 +28,6 @@ export function readRecordSaveOutcome(
     : undefined;
 }
 
-/** 端末に保存されなかった結果を、同じ履歴エントリに限って表示する。 */
 export function readUnsavedRecord(
   state: unknown,
   gameId: string,

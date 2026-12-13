@@ -12,10 +12,6 @@ import {
 } from "@/features/zukan/zukan-last-viewed";
 import type { DifficultyLevel } from "@/games/difficulty";
 
-/**
- * ゲームのホームを開いたときに開く台紙。選んだ難易度、無ければ最後にクリアまたは離脱した難易度、それも無ければ最も低い難易度の台紙。
- * 問題の無い難易度は開かない。開ける台紙が無ければ `null`。
- */
 export function findZukanOpenSection(
   zukan: Pick<GameZukan, "sections" | "latestPlayedDifficulty">,
   chosenDifficulty: DifficultyLevel | null = null,
@@ -31,12 +27,9 @@ export function findZukanOpenSection(
   );
 }
 
-/** ゲームのホームを開く前に見せる、開く台紙の全問の状態（番号の順）と、そのゲームで最後に解いた問題の番号の順の位置。 */
 export type ZukanOpenSheet = {
   difficulty: DifficultyLevel;
-  /** 前回図鑑を見たときから変化した問題は、変化する前の状態。 */
   statuses: readonly ZukanProblemStatus[];
-  /** 最後に解いた問題がその台紙に無ければ `null`。 */
   latestSolvedIndex: number | null;
 };
 

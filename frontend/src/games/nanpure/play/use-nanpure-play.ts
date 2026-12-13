@@ -62,7 +62,6 @@ export type NanpureResult = NanpureSessionResult & {
   score: NanpurePlayScore;
 };
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createNanpureResult(
   sessionResult: NanpureSessionResult,
 ): NanpureResult {
@@ -124,7 +123,6 @@ function createPlayState(
   };
 }
 
-/** session を進め、盤面が変わったときだけ操作の知らせを添える。 */
 function applyOperatedSession(
   state: NanpurePlayState,
   session: NanpureSession,

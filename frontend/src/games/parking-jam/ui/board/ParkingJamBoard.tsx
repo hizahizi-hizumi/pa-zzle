@@ -39,7 +39,6 @@ type ParkingJamBoardProps = {
   selectedVehicleId: ParkingJamVehicleId | null;
   operation: ParkingJamOperation | null;
   interactionDisabled: boolean;
-  /** 最後の車が出ていく演出の間だけ `true`。 */
   clearing: boolean;
   onSelectVehicle: (vehicleId: ParkingJamVehicleId) => void;
   onMove: (
@@ -47,9 +46,7 @@ type ParkingJamBoardProps = {
     direction: ParkingJamDirection,
   ) => void;
   onClearAnimationComplete: () => void;
-  /** 盤面に残っていない車を、`delayMs` だけ待ってからそれぞれの向きへ出ていかせる。 */
   departures?: readonly ParkingJamDeparture[];
-  /** 盤面の外に取る余白。渡さなければプレイ画面の余白（`play`）にする。 */
   frame?: ParkingJamBoardFrame;
   /**
    * 指で触れたときにスクロールを止める範囲。

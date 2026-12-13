@@ -12,9 +12,7 @@ type VolumeSettingRowProps = {
   volume: number;
   icon: LucideIcon;
   mutedIcon: LucideIcon;
-  /** スライダーを動かしている間、動かした先の音量を渡す。 */
   onChange: (volume: number) => void;
-  /** スライダーを離したときや、キーで動かしたときに、選び終えた音量を渡す。 */
   onCommit: (volume: number) => void;
   onToggleMuted: () => void;
 };

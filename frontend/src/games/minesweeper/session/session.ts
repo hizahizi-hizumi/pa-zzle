@@ -37,7 +37,6 @@ export type MinesweeperSession = GameSession<
   mistakeCount: number;
 };
 
-/** クリアしたプレイで記録する事実。 */
 export type MinesweeperSessionResult = {
   elapsedMs: number;
   mistakeCount: number;

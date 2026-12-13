@@ -10,7 +10,6 @@ const lineAxisNames = {
   column: "列",
 } as const satisfies Record<TakuzuLine["axis"], string>;
 
-/** 行・列の違反の読み上げ名（例「行の個数超過」）。違反の無い行・列には `undefined` を渡す。 */
 export function listTakuzuLineViolationNames(
   violation: TakuzuLineViolationView | undefined,
 ): string[] {
@@ -23,7 +22,6 @@ export function listTakuzuLineViolationNames(
   ].filter((name) => name !== null);
 }
 
-/** 盤面のマスの読み上げ名。位置・中身・固定・3連続・そのマスを含む行と列の違反の順に並べる。 */
 export function getTakuzuCellAccessibleName(
   { row, column }: { row: number; column: number },
   view: TakuzuCellView,

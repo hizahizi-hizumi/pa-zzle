@@ -242,7 +242,6 @@ export function findReflectionPooledProblem(
 
 export type ReflectionProblemFeatures = {
   size: number;
-  /** ピースの数は手持ちのピースの数。 */
   pieceCount: number;
 };
 

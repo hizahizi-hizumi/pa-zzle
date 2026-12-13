@@ -1,7 +1,6 @@
 import type { ReflectionOutcome } from "@/games/reflection/puzzle/laser";
 import { cn } from "@/lib/utils";
 
-/** `clue` は外周ヒントの中で盤面の大きさに合わせる。`legend` は遊び方の例の下の言葉に添える。 */
 type ReflectionOutcomeMarkSize = "clue" | "legend";
 
 type ReflectionOutcomeMarkProps = {
@@ -14,10 +13,6 @@ const sizeClassNames = {
   legend: "size-3.5",
 } as const satisfies Record<ReflectionOutcomeMarkSize, string>;
 
-/**
- * 結果ごとに色も付けるが、色を見なくても、退出は斜めの矢印、反射は折り返す矢印、吸収は塗りの点で見分ける。
- * 辺によって向きを変えず、遊び方の説明と同じ形で読めるようにする。
- */
 export function ReflectionOutcomeMark({
   outcome,
   size,
@@ -28,7 +23,6 @@ export function ReflectionOutcomeMark({
       viewBox="0 0 12 12"
       className={cn("shrink-0", sizeClassNames[size])}
       fill="none"
-      // 色は周りの文字色を使う。結果の色（`reflectionOutcomeToneClassNames`）は使う側が与える。
       stroke="currentColor"
       strokeWidth="1.6"
       strokeLinecap="round"
@@ -39,7 +33,6 @@ export function ReflectionOutcomeMark({
   );
 }
 
-/** 12×12 の座標で描く。 */
 function renderReflectionOutcomeShape(outcome: ReflectionOutcome) {
   switch (outcome) {
     case "exit":

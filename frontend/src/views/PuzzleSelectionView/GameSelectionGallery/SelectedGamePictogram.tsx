@@ -8,7 +8,6 @@ import {
   waitForAnimations,
 } from "@/lib/motion";
 
-/** ヒーローは大きく、色の戻り方が見えるよう、色が入りきるまでの時間を長くとる。 */
 const COLOR_IN_DURATION_MS = { list: 240, hero: 640 } as const;
 
 const COLOR_LAYER_KEYFRAMES: Keyframe[] = [

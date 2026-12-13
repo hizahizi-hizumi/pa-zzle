@@ -17,7 +17,6 @@ import {
 
 type SwipeHintProps = {
   board: IceFloorMazeBoard;
-  /** 駒のいるマス。 */
   position: number;
   direction: IceFloorMazeDirection;
   /** その向きへ1マスも動けないか。動けない手では、矢印をすぐ隣の止め役に重ねず、駒の枠の内側の短い矢じりにする。 */
@@ -53,7 +52,6 @@ const pointerCorners = {
   left: "bottom-right",
 } as const satisfies Record<IceFloorMazeDirection, HowToPlayPressHintCorner>;
 
-/** 駒のマスの置き場所。盤面の外壁を含めた描画範囲に対する割合で置く。 */
 function getCellBoxStyle(
   board: IceFloorMazeBoard,
   position: number,
@@ -91,7 +89,6 @@ export function SwipeHint({
     x: center.x + vector.x * endRatio,
     y: center.y + vector.y * endRatio,
   };
-  // 矢じりは、矢印の先から向きと逆へ戻った所の左右に開く。
   const across = { x: -vector.y, y: vector.x };
   const headBase = {
     x: end.x - vector.x * ARROW_HEAD,

@@ -30,9 +30,6 @@ import {
 } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/**
- * - `current`: 今の手順で示しているルール。
- */
 export type TutorialRuleListItem = {
   id: string;
   label: string;
@@ -40,10 +37,6 @@ export type TutorialRuleListItem = {
   current: boolean;
 };
 
-/**
- * ゲームのホームから開いたときの、終えて遊び始める操作。
- * - `difficulty`: 始めるレベル。終えたときの操作の名前に出す。
- */
 export type TutorialPlayStart = {
   difficulty: DifficultyLevel;
   onStart: () => void;
@@ -53,11 +46,6 @@ export type TutorialFinish =
   | { entry: "home"; difficulty: DifficultyLevel; onStartPlay: () => void }
   | { entry: "play"; onReturnToPlay: () => void };
 
-/**
- * 導入で、盤面が見せる場面。
- * - `goal`: 解き終えた盤面。
- * - `start`: 解き終えた盤面から始めの盤面へ移り、始めの盤面を見せる。
- */
 export type TutorialIntroScene = "goal" | "start";
 
 /**
@@ -76,38 +64,22 @@ export type TutorialBoardIntro = {
 
 type TutorialScreenProps = {
   title: string;
-  /** パズル選択と同じピクトグラム。 */
   pictogramSvg: string;
   intro: TutorialIntro;
   rules: readonly TutorialRuleListItem[];
   message: TutorialMessage;
-  /** 導入を見せている間。もう一度始めたときも導入から始まる。 */
   introducing: boolean;
   completed: boolean;
-  /** 手を引いている間。 */
   guiding: boolean;
   finish: TutorialFinish;
-  /** 盤面の大きさは盤面の側が、この領域の大きさから決める。 */
   renderBoard: (intro: TutorialBoardIntro) => ReactNode;
   staticIntroScenes?: readonly TutorialIntroScene[];
-  /** 開いたときに導入を始める段。どの段からも、名前を真ん中に出したまま始める。 */
   initialIntroStage?: TutorialInitialIntroStage;
   onIntroEnd: () => void;
   onRestart: () => void;
-  /** 画面そのもの。開いたときのフォーカスを置く。 */
   ref?: Ref<HTMLDivElement>;
 };
 
-/**
- * 導入の段。開いたときは `initialIntroStage` から、もう一度始めたときは `start` から進む。
- * - `name`: 上部の領域の中央に、ピクトグラムと名前を大きく、その下に何をするパズルかの一文を出す。
- * - `goalAppearing`: その下に、解き終えた盤面とゴールの一言を出す。
- * - `goal`: 解き終えた盤面の動きを盤面に任せ、終えたら「次へ」を待つ。
- * - `start`: 始めの盤面へ移る動きを盤面に任せ、始まりの一言を添えて、終えたら「次へ」を待つ。
- * - `header`: 名前を上部へ移し、移し終える頃にルールと一言を出す。
- * - `reveal`: 名前がもう上部にあるときに、ルールと一言を出す。
- * - `done`: 導入を終えた。
- */
 type IntroStage =
   | "name"
   | "goalAppearing"
@@ -122,26 +94,12 @@ type TutorialInitialIntroStage = Extract<IntroStage, "name" | "start">;
 const NO_STATIC_INTRO_SCENES: readonly TutorialIntroScene[] = [];
 
 const BOARD_APPEAR_AFTER_NAME_DELAY_MS = 300;
-/** 盤面の領域を出す間。盤面を出す段の見せ方と同じ値。 */
 const BOARD_APPEAR_MS = MOTION_DURATION_MS.slow;
-/** 名前を上部へ移す間。ピクトグラムと名前は並んだまま一緒に動く。 */
 const NAME_MOVE_MS = 400;
 /** ルールと一言は、名前がその行を通り過ぎてから出す。 */
 const REVEAL_AFTER_NAME_DELAY_MS = 350;
-/** ルールと一言を出す間。`header` と `reveal` の見せ方と同じ値。 */
 const REVEAL_MS = MOTION_DURATION_MS.slow;
 
-/**
- * 段ごとの見せ方。
- * - `introNameClassName`: 導入の間に大きく見せる名前と、何をするパズルかの一文。名前を上部へ移すときに消す。
- * - `rulesClassName`: ルールと一言。導入を終えた後は動かさない。
- * - `boardAreaClassName`: 盤面の領域。
- * - `scene`: 盤面が見せる場面。
- * - `scenePlaying`: 盤面に場面の動きを任せている間。
- * - `captionScene`: 盤面の下に、どの場面の一言を添えるか。
- * - `captionClassName`: 盤面の下の一言。
- * - `nextButtonClassName`: 盤面の下の「次へ」。導入を終える段では、一言と一緒に消す。
- */
 const introStageViews = {
   name: {
     introNameClassName:
@@ -246,10 +204,6 @@ function getFinishLabel(finish: TutorialFinish): string {
   }
 }
 
-/**
- * 導入を動きで見せられるか。動きを減らす設定か、動きを描けない環境では、
- * 同じ段を動かさずに切り替え、どの段の止まった画面でも伝えることが分かるようにする。
- */
 function canAnimateIntro(elements: readonly (HTMLElement | null)[]): boolean {
   return (
     !prefersReducedMotion() &&
@@ -303,7 +257,6 @@ export function TutorialScreen({
   ref,
 }: TutorialScreenProps) {
   const [stage, setStage] = useState<IntroStage>(introducing ? "name" : "done");
-  // 名前を上部の外で大きく見せている間。上部の名前は伏せ、大きな名前の下に何をするパズルかの一文を出す。
   const [nameCentered, setNameCentered] = useState(introducing);
   const rootRef = useRef<HTMLDivElement>(null);
   const pictogramRef = useRef<HTMLSpanElement>(null);
@@ -382,7 +335,6 @@ export function TutorialScreen({
       return;
     }
     if (!animated) {
-      // 名前・一文・ゴールの盤面とその一言を、最初の止まった画面にそろえて見せる。
       changeStage("goal");
       return;
     }
@@ -402,7 +354,6 @@ export function TutorialScreen({
     return stopIntroMotion;
   }, [stopIntroMotion]);
 
-  // 名前を上部へ戻し、ルールと一言を出してから手を引き始める。動かさないときは、そのまま切り替える。
   const finishScenes = useCallback(() => {
     if (!animatedRef.current) {
       finishIntro();
@@ -482,9 +433,6 @@ export function TutorialScreen({
     return target instanceof Node && !!nextButtonRef.current?.contains(target);
   }
 
-  /**
-   * 今の段の動きを終えて、その段の終わりの画面を見せる。終える動きが無ければ何もせず `false` を返す。
-   */
   function finishStageMotion(): boolean {
     const current = stageRef.current;
     switch (current) {
@@ -525,7 +473,6 @@ export function TutorialScreen({
     if (!introPlaying || event.key === "Escape" || event.key === "Tab") {
       return;
     }
-    // 「次へ」を押すキーは、今の段の動きを終えさせずに「次へ」に任せる。
     if (
       isOnNextButton(event.target) &&
       (event.key === "Enter" || event.key === " ")
@@ -538,7 +485,6 @@ export function TutorialScreen({
     }
   }
 
-  // もう一度始めるときは、名前はもう上部にあるので、盤面を始めの盤面へ戻すところから見せる。
   function handleRestart(): void {
     stopIntroMotion();
     animatedRef.current = canAnimateIntro([rootRef.current]);
@@ -559,7 +505,6 @@ export function TutorialScreen({
     stage === "header"
       ? { animationDelay: `${REVEAL_AFTER_NAME_DELAY_MS}ms` }
       : undefined;
-  // 名前を大きく見せている間は上部の名前を伏せ、上部へ移す段で大きな名前の位置から動かして見せる。
   const headerNameHidden = nameCentered && stage !== "header";
   const caption =
     stageView.captionScene === "goal"
@@ -673,10 +618,7 @@ export function TutorialScreen({
           )}
           style={rulesStyle}
         >
-          {/*
-            一言は補助面（muted）に載せ、どの段でも同じ面として見せる。手を引く間は、盤面の物と同じく、その面を元の形のまま覆いから抜く。
-            まとまりは背景差だけで示し、枠と影は重ねない。補足が無いときは空の行を置かず、面を文字のある所だけにする。
-          */}
+          {}
           <p
             key={`${message.headline}\n${message.detail ?? ""}`}
             {...{ [TUTORIAL_SPOTLIGHT_ATTRIBUTE]: "" }}
@@ -691,7 +633,7 @@ export function TutorialScreen({
           </p>
         </div>
 
-        {/* 導入の間だけ、見出しの行より下（閉じるボタンと重ならない所）に、名前を大きく、その下に何をするパズルかの一文を並べる。 */}
+        {}
         {nameCentered && (
           <div
             className={cn(

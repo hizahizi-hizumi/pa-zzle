@@ -31,7 +31,6 @@ export type ParkingJamTutorialBlocker = "road" | "planter" | "car";
 
 export type ParkingJamTutorialStep = TutorialStep<ParkingJamTutorialRuleId> & {
   vehicleId: ParkingJamVehicleId;
-  // どちらへも出られる手順では、手前の道路へ出る向きにする。
   exitDirection: ParkingJamDirection;
   // 手順で示すルールで出られない手。その手の車と、その手でぶつかるものが、印の車をどう出すかを決める（決め手）。操作を教える手順では `null`。
   ruledOutMove: ParkingJamMove | null;

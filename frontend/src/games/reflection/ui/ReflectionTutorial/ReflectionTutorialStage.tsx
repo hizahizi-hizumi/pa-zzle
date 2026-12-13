@@ -31,10 +31,8 @@ type ReflectionTutorialStageProps = {
   intro: TutorialStageBoardIntro;
   clues: readonly ReflectionClue[];
   inventory: ReflectionInventory;
-  /** 解き終えた盤面。導入でゴールとして見せ、始めの盤面へ戻すときにピースを消していく。 */
   goal: ReflectionTutorialView;
   solvingView: ReflectionTutorialView;
-  /** 解いている盤面の完成演出の進み。 */
   progress: GameProgress;
   interactionDisabled: boolean;
   onSelectCell: (cellIndex: number) => void;
@@ -44,10 +42,6 @@ type ReflectionTutorialStageProps = {
   onClearAnimationComplete: () => void;
 };
 
-/**
- * 入口のゴールの場面では、解き終えた盤面に本番と同じ完成演出で全光路を伸ばし、伸ばし終えたら全光路を出したまま見せる。
- * 始めの盤面の場面では、何も置いていない盤面にゴールのピースを重ね、1つずつ消して始めの盤面へ戻す。
- */
 export function ReflectionTutorialStage({
   intro: { scene, playing, onSceneEnd },
   clues,
@@ -114,7 +108,6 @@ export function ReflectionTutorialStage({
             : null
         }
         // 導入の間は盤面の領域ごと押せないので、始めの盤面ではピースを押せる姿のまま見せる。
-        // 解き終えた後は残りが無く、どの種類も押せない。
         disabled={false}
         cues={view.cues}
         onSelectStockPiece={onSelectStockPiece}

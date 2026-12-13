@@ -36,8 +36,6 @@ const { problem, workload } = restoreSolitairePoolEntry(
   listSolitairePoolEntries("1")[0]!,
 );
 
-// 組札へ運ぶほかの手が11手の配り方の基準時間 15 + 52 × 2 + 24 × 2 + 11 × 5 = 222秒より速く、取り消した手4手。
-// 安定性 60 − 12 = 48点、速さ40点。
 const result = createSolitaireResult(
   {
     elapsedMs: 210_000,
@@ -182,7 +180,6 @@ describe("SolitairePlay", () => {
     } as const;
 
     beforeEach(() => {
-      // 盤面を 320×900px と測らせ、札の動きを終わらせずにおく。
       window.ResizeObserver = vi.fn(function ResizeObserver(
         callback: ResizeObserverCallback,
       ) {

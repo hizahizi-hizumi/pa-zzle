@@ -40,7 +40,6 @@ const initial = restoreMagicSquarePoolEntry([
   0,
   0,
 ]);
-/** `initial` の答えのうち、最後の1マスの前までに埋める空きマスと、そこに入る数。 */
 const leadingEntries = [
   [0, 14],
   [3, 11],
@@ -51,7 +50,6 @@ const leadingEntries = [
   [9, 13],
 ] as const;
 const [lastCell, lastValue] = [13, 15] as const;
-/** `initial` の答え。空きマスと、そこに入る数。 */
 const solvingEntries = [...leadingEntries, [lastCell, lastValue]] as const;
 const startedAt = 1_000;
 

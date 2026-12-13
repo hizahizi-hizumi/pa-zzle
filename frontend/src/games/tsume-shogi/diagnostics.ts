@@ -41,7 +41,6 @@ export type TsumeShogiDiagnosticSnapshot = InternalDiagnosticSnapshot<
   /** 初期局面（SFEN）と作意（USI）。人間のレビューで盤面を確かめ、外部の将棋ソフトへ渡せるよう文字列で持つ。 */
   problem: TsumeShogiProblemText;
   difficultyFeatures: TsumeShogiDifficultyFeatures | null;
-  /** 問題集の問題でも分析し直し、問題集のレベルと食い違えば分類の方を見せる。 */
   difficultyAssessment: TsumeShogiDifficultyAssessment;
 };
 

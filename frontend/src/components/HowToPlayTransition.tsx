@@ -2,7 +2,6 @@ import { ArrowRight } from "lucide-react";
 import { Children, type ReactNode } from "react";
 
 type HowToPlayTransitionProps = {
-  /** 変化する前から順に並べる図。 */
   children: ReactNode;
 };
 

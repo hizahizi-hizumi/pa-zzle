@@ -35,10 +35,6 @@ export type InternalDiagnosticFormat<
   game: Snapshot["game"];
   parseDifficulty: (value: string) => Snapshot["difficulty"] | undefined;
   isProblemIdentity: (value: unknown) => value is Snapshot["problemIdentity"];
-  /**
-   * 項目の形や、共通項目との整合（identity が難易度に合うかなど）が合わなければ `undefined` を返す。
-   * 共通項目だけを持ち、整合を確かめることもないゲームでは省く。
-   */
   readDetails?: (
     value: Record<string, unknown>,
     base: InternalDiagnosticSnapshotBase<Snapshot>,

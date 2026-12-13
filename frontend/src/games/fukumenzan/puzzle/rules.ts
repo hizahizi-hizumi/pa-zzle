@@ -4,7 +4,6 @@ import {
 } from "@/games/fukumenzan/puzzle/equation";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
 
-/** 0 を入れた、2桁以上の数の先頭の文字。 */
 export function listFukumenzanLeadingZeroLetters(
   equation: FukumenzanEquation,
   state: FukumenzanPuzzleState,

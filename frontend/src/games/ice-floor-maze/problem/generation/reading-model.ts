@@ -62,7 +62,6 @@ function createStateReadingGraph(space: StateSpace): ReadingGraph {
   return createReadingGraph(space.count, edges);
 }
 
-/** ノードから `radius` 手以内のノード。同じグラフで何度も求めるので覚えておく。 */
 export type BallCache = {
   graph: ReadingGraph;
   balls: Map<number, Int32Array>;

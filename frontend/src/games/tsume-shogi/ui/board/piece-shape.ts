@@ -11,13 +11,8 @@ export const TSUME_SHOGI_SQUARE_HEIGHT = 386;
 
 const BASE_ANGLE_DEGREES = 81;
 const APEX_ANGLE_DEGREES = 144;
-/** 面取りの幅。輪郭からこれだけ内側を平らな面にする。 */
 const CHAMFER = 9;
 
-/**
- * 手前に見える側面の高さ。盤と同じ、手前へわずかに傾けた向きから見える分で、駒は底が厚く頭が薄いので、
- * 底を手前に向けた攻方の駒は厚く、頭を手前に向けた玉方の駒は薄く見える。
- */
 export const TSUME_SHOGI_PIECE_SIDE_DEPTH = {
   attacker: 9,
   defender: 6,
@@ -124,7 +119,6 @@ function convexHull(points: readonly Point[]): Point[] {
   return [...buildChain(sorted), ...buildChain(sorted.toReversed())];
 }
 
-/** 外形を手前（下）へ `depth` だけ押し出した、面と側面を合わせた形。 */
 function extrudeTowardViewer(points: readonly Point[], depth: number): Point[] {
   return convexHull([
     ...points,
@@ -140,10 +134,6 @@ function flip(points: readonly Point[], height: number): Point[] {
   return points.map(([x, y]) => [x, height - y]);
 }
 
-/**
- * 駒の形。`outline` は外形、`face` は面取りの内側の面、`solid` は手前の側面まで含めた形、`glyphCenterY` は字の中心の高さ。
- * `defender*` は玉方の向き（頂点を下）にした形。
- */
 export type TsumeShogiPieceShape = {
   height: number;
   outline: string;

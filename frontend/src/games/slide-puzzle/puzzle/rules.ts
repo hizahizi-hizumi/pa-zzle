@@ -13,7 +13,6 @@ export type SlidePuzzleTileDirection = "up" | "down" | "left" | "right";
 
 export type SlidePuzzleSlide = {
   direction: SlidePuzzleTileDirection;
-  /** 動く前のマス index。空白に近い順に並ぶ。 */
   movedTileIndices: readonly number[];
 };
 

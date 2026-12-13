@@ -50,10 +50,8 @@ export type GameNavigation = {
   ) => void;
 };
 
-/** 検証情報はゲームが記録から用意する。 */
 export type RecordResultContext = {
   recordFeedback: ResultRecordFeedback;
-  /** 遊び直せない記録では `undefined`。 */
   onReplay: (() => void) | undefined;
   navigation: GameNavigation;
 };
@@ -65,7 +63,6 @@ export type ProblemFeatureFilterAxis = {
 };
 
 export type ProblemFeatureFilter = {
-  /** 示す順に並ぶ。 */
   axes: readonly ProblemFeatureFilterAxis[];
   /**
    * 問題集に無い ID・別の難易度の ID には `null` を返す。
@@ -78,25 +75,20 @@ export type ProblemFeatureFilter = {
 };
 
 export type GameCatalogEntry = {
-  /** 記録の `gameId` と同じ値。 */
   id: string;
   name: string;
   pictogramSvg: string;
-  /** 持たないゲームは `pictogramSvg` を見せる。 */
   pictogramShowcaseSvg?: string;
   homePath: GameHomePath;
   playPath: GamePlayPath;
   synchronousProblemNavigation?: boolean;
   playRecordDisplay: PlayRecordDisplayDefinition;
-  /** 遊び直せない記録には `null` を返す。 */
   recordProblemPlayTarget: (
     record: PlayRecord,
   ) => RecordProblemPlayTarget | null;
-  /** 遊び直せない試行には `null` を返す。 */
   attemptProblemPlayTarget: (
     attempt: PlayAttempt,
   ) => RecordProblemPlayTarget | null;
-  /** 問題集の並び順で返す。 */
   listPoolProblemIds: (difficulty: DifficultyLevel) => readonly ProblemId[];
   /**
    * 問題集に無い ID・別の難易度の ID には `null` を返す。
@@ -107,11 +99,7 @@ export type GameCatalogEntry = {
     problemId: ProblemId,
   ) => readonly ProblemFeature[] | null;
   problemFeatureFilter: ProblemFeatureFilter;
-  /** `renderRecordResult` が結果画面を返すときだけ `true`。 */
   hasRecordResult: (record: PlayRecord) => boolean;
-  /**
-   * 呼び出し側は記録の `gameId` がこのゲームの `id` と一致することを確かめてから渡す。
-   */
   renderRecordResult: (
     record: PlayRecord,
     context: RecordResultContext,
@@ -138,9 +126,6 @@ export function toZukanGameSource(game: GameCatalogEntry): ZukanGameSource {
   };
 }
 
-/**
- * 難易度が今の難易度区分に無い（`undefined`）か、その難易度の問題集で問題 ID を引けなければ `null` を返す。
- */
 export function resolveRecordProblemPlayTarget<Difficulty extends string>(
   difficulty: Difficulty | undefined,
   problemIdentity: ProblemIdentity,
@@ -188,7 +173,6 @@ export function createProblemFeatureFilter<Features, Id extends string>(
   };
 }
 
-/** 問題IDが現在の問題集に存在する場合だけ、その問題の難易度を返す。 */
 export function findGameProblemDifficulty(
   game: GameCatalogEntry,
   problemId: string,

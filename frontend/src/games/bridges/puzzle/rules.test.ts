@@ -290,7 +290,6 @@ describe("固定問題の場合", () => {
   ];
   const solved = createState(board, solution);
   const missingOne = createState(board, solution.slice(1));
-  // 島 (1,1) の橋を外し、島 (1,4) の3本を下の島への2本にまとめる。
   const isolated = createState(board, [
     ...solution.filter(([[row]]) => row !== 1),
     [[1, 4], [3, 4], 2],

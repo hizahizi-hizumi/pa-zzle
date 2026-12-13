@@ -29,7 +29,6 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   playSound: vi.fn(),
 }));
 
-// 本番の効果音のフックをそのまま動かし、渡された直前の滑りと動けなかった入力を本番の組み立てと照らす。
 vi.mock(
   "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects",
   async (importOriginal) => {
@@ -50,7 +49,6 @@ afterEach(() => {
   vi.mocked(useIceFloorMazeSoundEffects).mockClear();
 });
 
-/** 効果音のフックへ最後に渡した、直前の滑り・動けなかった入力・ゴール・進み。 */
 function getLastSoundInputs() {
   return vi.mocked(useIceFloorMazeSoundEffects).mock.calls.at(-1);
 }
@@ -92,7 +90,6 @@ function getCaption(): string | null {
   );
 }
 
-/** 本番と同じく、盤面の上で指を動かしてスワイプする。 */
 function swipe(dx: number, dy: number) {
   const area = getBoard().firstElementChild as HTMLElement;
   fireEvent.pointerDown(area, {
@@ -110,7 +107,6 @@ function swipe(dx: number, dy: number) {
   fireEvent.pointerUp(area, { pointerId: 1 });
 }
 
-/** 指かマウスで、`start` の上から押してスワイプする。動きと離すのは、本番と同じくスワイプを受ける領域が受ける。 */
 function swipeFrom(
   start: Element,
   pointerType: "touch" | "mouse",

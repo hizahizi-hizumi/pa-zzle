@@ -21,9 +21,7 @@ type TakuzuCellProps = {
   view: TakuzuCellView;
   lineViolationNames: readonly string[];
   disabled: boolean;
-  /** 揺れの合図は盤面が掛けるので、マスは印と応えだけを描く。 */
   cue: TakuzuCellCue | undefined;
-  /** チュートリアルで、盤面の覆いからこのマスを抜き、元の明るさで見せる。 */
   spotlit: boolean;
   focusable: boolean;
   onElementChange: (

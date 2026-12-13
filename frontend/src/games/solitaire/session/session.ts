@@ -14,23 +14,16 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 
-/** 待ったで戻れる1手。`state` は手を打つ前の盤面。 */
 export type SolitaireSessionStep = {
   state: SolitaireState;
   move: SolitaireMove;
 };
 
 export type SolitaireSession = GameSession<SolitaireProblem, SolitaireState> & {
-  /** 待ったで戻れる、これまでの手。最後が直前の手。盤面を戻すと空になる。 */
   history: readonly SolitaireSessionStep[];
-  /** 打った手の数。山札をめくる・捨て札を戻すも1手と数える。 */
   moveCount: number;
   undoCount: number;
   restartCount: number;
-  /**
-   * 取り消した、山札を押す手でない手の数。待ったで戻すと1手、盤面を戻すとそれまでに打って戻していない手の数だけ増える。
-   * 山札をめくる・捨て札を戻す手は、札の並びを見る・取り出すための手間なので数えない。
-   */
   retractedMoveCount: number;
 };
 
@@ -66,7 +59,6 @@ export function createSolitaireSession(
   };
 }
 
-/** 手を打つ。プレイ中でないか、今の盤面で打てない手なら、session を変えない。 */
 export function applySolitaireSessionMove(
   session: SolitaireSession,
   move: SolitaireMove,
@@ -110,7 +102,6 @@ export function undoSolitaireSession(
   };
 }
 
-/** 同じプレイのまま、配った直後の盤面へ戻す（盤面を戻す）。経過時間と手数は引き継ぐ。 */
 export function restartSolitaireSession(
   session: SolitaireSession,
 ): SolitaireSession {

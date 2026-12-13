@@ -167,7 +167,6 @@ describe("getSolitaireFixedBoardGeometry", () => {
 });
 
 describe("getSolitairePileTopPosition", () => {
-  // 320px 幅では札は 40×56px、列の間は 4px、列の一番奥の札の上端は 64px、ずらし幅は 16.8px。
   const geometryInput = {
     width: 320,
     height: 900,

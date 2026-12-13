@@ -32,7 +32,6 @@ export type ReflectionGeneratedProblem = ReflectionIdentifiedProblem & {
 
 const MAXIMUM_GENERATION_ATTEMPTS = 100;
 
-/** 特定の種類を必ず含めると、ピースが少ない問題で種類の組み合わせが偏り、1本のヒントで決まる問題がほとんど出なくなる。 */
 function sampleInventoryPieces(
   pieceCount: number,
   random: ProblemRandom,
@@ -88,7 +87,6 @@ function validateIdentity(identity: ReflectionProblemIdentity): void {
   }
 }
 
-/** 回転・反転の同型除外は問題集の生成で `symmetryKey` を使って行う。 */
 export function generateReflectionProblem(
   identity: ReflectionProblemIdentity,
 ): ReflectionGeneratedProblem {

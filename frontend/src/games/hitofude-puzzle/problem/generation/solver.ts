@@ -8,9 +8,7 @@ import {
 export type HitofudePuzzleSolutionSearchResult = {
   /** `search-limit-reached` なら探索量の上限で打ち切ったため、`solutionCount` は下限にすぎない。 */
   status: "complete" | "search-limit-reached";
-  /** 見つけた解の数。`solutionLimit` で頭打ちにする。 */
   solutionCount: number;
-  /** 最初に見つけた解を2本まで。 */
   firstSolutions: readonly (readonly number[])[];
   searchStepCount: number;
 };

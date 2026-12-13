@@ -114,7 +114,6 @@ export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
     .join("");
 }
 
-/** 盤面として描くマスと、外壁との境目の辺。 */
 export function createIceFloorMazeBoundaryPath(
   board: IceFloorMazeBoard,
   enclosed: ReadonlySet<number>,

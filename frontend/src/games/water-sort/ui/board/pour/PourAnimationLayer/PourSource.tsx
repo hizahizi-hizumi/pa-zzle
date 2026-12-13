@@ -36,16 +36,11 @@ function toTransform(path: PourPath, elapsedMs: number): string {
   return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${tiltDeg.toFixed(2)}deg)`;
 }
 
-/** 柄を横に `scale` 倍にする、試験管の中心の縦の線を軸にした変形。 */
 function toClampSwingTransform(scale: number): string {
   const center = TUBE_VIEW_WIDTH / 2;
   return `translate(${center} 0) scale(${scale.toFixed(3)} 1) translate(${-center} 0)`;
 }
 
-/**
- * 注ぎ元。盤面で持った試験管ばさみで持ったまま注ぎ先の口へ運び、液面を水平に保ったまま傾けて注ぎ、起こして戻す。
- * 柄を注ぐ向きと逆の側に出すので、盤面で持っていた側と違えば、運び始めに柄を試験管の後ろを回して振る。
- */
 export function PourSource({ animation, clocks, onFinish }: PourSourceProps) {
   const sourceRef = useRef<HTMLDivElement>(null);
   const clampSwingRef = useRef<SVGGElement>(null);

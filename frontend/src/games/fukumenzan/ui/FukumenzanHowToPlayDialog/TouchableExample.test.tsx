@@ -40,7 +40,6 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   playLayeredSound: vi.fn(),
 }));
 
-/** クリア演出の動き。すぐ終える。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -63,7 +62,6 @@ afterEach(() => {
 
 const touch = { pointerType: "touch", button: 0, isPrimary: true };
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(example: ReactElement): void {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
@@ -84,7 +82,6 @@ function renderExample(
   );
 }
 
-/** 例の式の文字を選んだ選び。 */
 function selectLetter(
   example: FukumenzanHowToPlayExample,
   letter: string,
@@ -107,7 +104,6 @@ function getCardRow(figure = getFigures()[0]!) {
   return within(within(figure).getByRole("group", { name: "札" }));
 }
 
-/** 文字の最初の場所。 */
 function getLetter(name: string): HTMLElement {
   return getEquation().getAllByRole("button", { name })[0]!;
 }
@@ -126,7 +122,6 @@ function listCardNames(): (string | null)[] {
     .map((card) => card.getAttribute("aria-label"));
 }
 
-/** 手がかりを重ねた押す所の読み上げ名。手がかりが無ければ `null`。 */
 function readHintTarget(): string | null {
   const button = document
     .querySelector("[data-how-to-play-press-hint]")
@@ -141,7 +136,6 @@ function getNotesToggle(): HTMLElement {
   return within(getFigures()[0]!).getByRole("button", { name: "メモ" });
 }
 
-/** 鳴らした1つの音の名前を、鳴らした順に並べる。 */
 function listPlayedSounds(): (string | undefined)[] {
   return vi
     .mocked(playSound)
@@ -154,7 +148,6 @@ function pressCard(name: string): void {
   fireEvent.click(getCardRow().getByRole("button", { name }));
 }
 
-/** 例の下の言葉。判定の例では判定と、添えたわけ。 */
 function readVerdict(): string {
   let caption = "";
   screen.getByRole("figure", {
@@ -178,7 +171,6 @@ function hasClassTokens(element: Element, classNames: string): boolean {
     .every((token) => element.querySelector(`[class~="${token}"]`) !== null);
 }
 
-/** 本番と同じく、十の位の線を引いた式の段かどうか。 */
 function hasNoticeLine(): boolean {
   return hasClassTokens(
     getLetter("D に 8").closest("[role=group]")!,
@@ -192,7 +184,6 @@ function hasNoticeTile(name: string): boolean {
     .some((tile) => hasClassTokens(tile, fukumenzanToneClassNames.notice));
 }
 
-/** 指で運び始め、離さずに落とし先の上まで動かす。 */
 function startDragByTouch(source: HTMLElement): void {
   fireEvent.pointerDown(source, {
     ...touch,
@@ -208,7 +199,6 @@ function startDragByTouch(source: HTMLElement): void {
   });
 }
 
-/** 指で運んで、落とし先の上で離す。落とし先は指の下の要素として返す。 */
 function dragByTouch(source: HTMLElement, target: HTMLElement): void {
   document.elementFromPoint = vi.fn((x: number, y: number) =>
     x === 100 && y === 200 ? target : null,
@@ -794,7 +784,6 @@ describe("TouchableExample", () => {
     });
   });
 
-  // 判定を添える例。
   const verdictExamples = [
     {
       name: "先頭の0のできる形",
@@ -863,7 +852,6 @@ describe("TouchableExample", () => {
     },
   );
 
-  // できない形は手がかりを付けず札の並びも描かないので、文字の札を空いた文字へ運んで触る。
   describe("札の並びも手がかりも無い、先頭の0のできない形の例の場合", () => {
     beforeEach(() => {
       renderExample(leadingZeroRuleExamples[1]);

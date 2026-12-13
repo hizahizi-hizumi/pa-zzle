@@ -40,7 +40,6 @@ export function isReflectionClueMatch(
   clues: readonly ReflectionClue[],
   index: number,
   actual: ReflectionClue,
-  /** 光が出た外周位置の `listReflectionEntries` での番号（吸収では `null`、反射では `index` と同じ）。 */
   exitIndex: number | null,
 ): boolean {
   const clue = clues[index];

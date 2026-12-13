@@ -21,7 +21,6 @@ import {
   toggleNanpureSessionNote,
 } from "@/games/nanpure/session/session";
 
-/** 例の盤面に見せる、9×9 の盤面の中の範囲。行と列は0始まり。 */
 export type NanpureExampleRegion = {
   row: number;
   column: number;
@@ -29,7 +28,6 @@ export type NanpureExampleRegion = {
   columnCount: number;
 };
 
-/** 空きのマスに書いたメモ。`at` は範囲の中の行と列（0始まり）。 */
 type NanpureExampleNote = {
   at: readonly [number, number];
   digits: readonly NanpureDigit[];
@@ -49,7 +47,6 @@ export type NanpureHowToPlayBoard = {
   notes?: readonly NanpureExampleNote[];
 };
 
-/** 例で数字を入れたときに鳴らす音の種類。本番のプレイの操作の知らせと同じ。 */
 export type NanpureExampleSound =
   | "digit-entered"
   | "mistake-entered"
@@ -58,11 +55,9 @@ export type NanpureExampleSound =
 
 type NanpureExampleInputResult = {
   session: NanpureSession;
-  /** 盤面が変わらなかったときは `null`。 */
   sound: NanpureExampleSound | null;
 };
 
-/** 本番の入力の段で、押せるボタン。 */
 export type NanpureExampleInputAvailability = {
   canEnterDigit: boolean;
   canErase: boolean;
@@ -94,7 +89,6 @@ function toCellIndex(row: number, column: number): number {
   return row * NANPURE_SIZE + column;
 }
 
-/** 範囲のマスの、9×9 の盤面での番号を、行優先で並べる。 */
 export function listNanpureExampleCellIndices({
   row,
   column,
@@ -109,7 +103,6 @@ export function listNanpureExampleCellIndices({
   );
 }
 
-/** 範囲の中の行と列（0始まり）の、9×9 の盤面での番号。 */
 export function getNanpureExampleCellIndex(
   region: NanpureExampleRegion,
   [row, column]: readonly [number, number],
@@ -151,10 +144,6 @@ function parseExampleCells({
   });
 }
 
-/**
- * 例の盤面の、本番と同じプレイの状態。最初からある数字を問題の数字にし、入れた数字とメモは本番の session の操作で書き込む。
- * 経過時間と回数は使わない。
- */
 export function createNanpureExampleSession(
   definition: NanpureHowToPlayBoard,
 ): NanpureSession {
@@ -191,10 +180,6 @@ export function createNanpureExampleSession(
   );
 }
 
-/**
- * 選んだマスに数字を押したときの、本番のプレイと同じ遷移と音。
- * メモをオンにしているときはメモを書き消しし、オフのときは数字を入れる。入れた数字が答えと違うときはミスの音にする。
- */
 export function inputNanpureExampleDigit(
   session: NanpureSession,
   cellIndex: number,
@@ -225,7 +210,6 @@ export function inputNanpureExampleDigit(
   };
 }
 
-/** 本番の入力の段と同じ決まりで、選んだマスに対して押せるボタンを求める。 */
 export function getNanpureExampleInputAvailability(
   session: NanpureSession,
   selectedCellIndex: number | null,
@@ -247,7 +231,6 @@ export function getNanpureExampleInputAvailability(
   };
 }
 
-/** 本番の盤面と同じく、行・列・ブロックで重なった数字のマスと、答えと違う数字のマス。 */
 export function getNanpureExampleMarks(session: NanpureSession): {
   conflictCellIndices: number[];
   mistakeCellIndices: number[];
@@ -258,9 +241,6 @@ export function getNanpureExampleMarks(session: NanpureSession): {
   };
 }
 
-/**
- * 範囲がちょうど1つの行・列・ブロックのとき、そのまとまりの種類。例が教えるルールは、範囲の形で決まる。
- */
 function getNanpureExampleUnitKind({
   rowCount,
   columnCount,
@@ -288,10 +268,6 @@ function findConflictsOfKind(
   return cellIndices.some((cellIndex) => conflicts.has(cellIndex));
 }
 
-/**
- * 形のルールの例の判定。範囲のまとまりで同じ数字が重なればできない、空きがあれば途中、どれも埋まって重ならなければできる。
- * 埋まる前は、まとまりの数字がそろったとは言えないので、できるとは言わない。
- */
 export function judgeNanpureExampleUnit(
   session: NanpureSession,
   region: NanpureExampleRegion,
@@ -308,7 +284,6 @@ export function judgeNanpureExampleUnit(
     : "allowed";
 }
 
-/** 範囲の数字が重なっている行・列・ブロックの種類。 */
 export function listNanpureExampleConflictKinds(
   session: NanpureSession,
   region: NanpureExampleRegion,
@@ -319,7 +294,6 @@ export function listNanpureExampleConflictKinds(
   );
 }
 
-/** 範囲のまとまりの種類とは別の種類のまとまりで、範囲の数字が重なっているもの。 */
 export function listNanpureExampleOtherConflictKinds(
   session: NanpureSession,
   region: NanpureExampleRegion,
@@ -330,7 +304,6 @@ export function listNanpureExampleOtherConflictKinds(
   );
 }
 
-/** 2つの例の盤面の数字とメモが同じか。 */
 export function isSameNanpureExampleBoard(
   left: NanpureSession,
   right: NanpureSession,

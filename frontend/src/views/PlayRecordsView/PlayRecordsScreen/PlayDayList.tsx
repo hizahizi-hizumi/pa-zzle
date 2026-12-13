@@ -18,12 +18,8 @@ type PlayDayListProps = {
 /** 記録が数千件あっても、開いたときは画面の数枚分だけを描く。 */
 export const PLAY_DAY_LIST_BATCH_SIZE = 40;
 
-/** 一覧の終わりがこの距離まで近づいたら、見える前に次の分を描き足す。 */
 const PRELOAD_MARGIN = "800px";
 
-/**
- * 全件を一度に描かず、新しいものから描き、一覧の終わりが近づくたびに描き足す。
- */
 export function PlayDayList({
   newestFirstEntries,
   describeEntry,

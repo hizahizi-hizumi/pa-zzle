@@ -4,17 +4,13 @@ import { Fragment, type ReactNode } from "react";
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 
-/** 流れの数え方。図の下の流れの右に「→ 名前 値」と添える。 */
 type HowToPlayFlowCount = {
-  /** 数えるものの名前（「置き直し」「手戻り」など）。 */
   label: string;
-  /** 数えた値（「1回」「1手」など）。 */
+
   value: string;
 };
 
-/** 操作の流れ1つ。 */
 type HowToPlayFlowFigure<Frame> = {
-  /** 操作の前後の姿を、左から順に並べるコマ。 */
   frames: readonly Frame[];
   /**
    * コマの間の矢印に添える操作の名前。`frames` より1つ少なく並べる。
@@ -29,7 +25,7 @@ type HowToPlayFlowFigure<Frame> = {
   returnStep?: string;
   /** 図の下に添える流れ。流れごとに違う言葉にする。`/` で区切った所の間でだけ折り返す。 */
   caption: string;
-  /** 流れの右に添える数え方。 */
+
   count: HowToPlayFlowCount;
 };
 
@@ -57,7 +53,6 @@ export function HowToPlayFlowFigures<Frame>({
   figures,
   renderFrame,
 }: HowToPlayFlowFiguresProps<Frame>) {
-  // 姿と矢印を交互に並べる列。いちばん長い流れの列の数にし、短い流れは左の列から詰める。
   const columnCount = Math.max(
     ...figures.map(({ frames }) => frames.length * 2 - 1),
   );
@@ -65,7 +60,7 @@ export function HowToPlayFlowFigures<Frame>({
   const columnTemplate = Array.from({ length: columnCount }, (_, column) =>
     column % 2 === 0 ? "auto" : "max-content",
   ).join(" ");
-  // 名前はどれも全角の文字で書くので、字数を文字の大きさの倍数にした幅に、どの名前も収まる。
+
   const stepLines = figures.flatMap(({ steps, returnStep }) =>
     [...steps, ...(returnStep === undefined ? [] : [returnStep])].map((step) =>
       step.split("/"),
@@ -136,7 +131,7 @@ export function HowToPlayFlowFigures<Frame>({
                 </span>
               </Fragment>
             ))}
-            {/* 流れは図の左端に、数え方は図の右端にそろえた2列にする。数え方は途中で折り返さず、流れだけを折り返す。 */}
+            {}
             {/* 言葉で列の幅を広げないよう、幅を取らずに図の幅いっぱいへ広げ、図の幅の中で折り返す。 */}
             <figcaption
               className="grid w-0 min-w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 text-supporting"

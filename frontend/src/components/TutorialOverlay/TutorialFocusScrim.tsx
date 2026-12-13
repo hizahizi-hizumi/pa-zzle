@@ -17,19 +17,11 @@ import { type CssColorRgba, readCssColorRgba } from "@/lib/css-color";
 import { cn } from "@/lib/utils";
 
 type TutorialFocusScrimProps = {
-  /** `true` の間、覆いを出す。 */
   active: boolean;
-  /** 抜く所を探す範囲。チュートリアルの画面そのもの。 */
   containerRef: RefObject<HTMLElement | null>;
-  /**
-   * 覆う範囲。
-   * - `screen`（既定）: 画面全体。
-   * - `area`: `TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE` の付いた要素（盤面）の形だけ。
-   */
   scope?: "screen" | "area";
 };
 
-/** 覆いの座標で表した、抜く所の角丸の四角。 */
 type Hole = {
   x: number;
   y: number;
@@ -61,7 +53,6 @@ const AREA_WASH_OPACITY = 0.6;
  */
 const WASH_SHADE_RATIO = 0.3;
 
-/** これより明るい盤面は沈め、暗い盤面は持ち上げる相対輝度。明度のほぼ中ほど。 */
 const MIDDLE_RELATIVE_LUMINANCE = 0.18;
 
 const fallbackWashColor = "white";
@@ -80,7 +71,6 @@ function readColorRgba(color: string): CssColorRgba | null {
   return readColorRgbaCache.get(color) ?? null;
 }
 
-/** 盤面の色として採らない地。透けている地は、その下の地の色で薄める。 */
 function isSeeThroughColor(color: string): boolean {
   const rgba = readColorRgba(color);
   if (rgba === null) {
@@ -91,7 +81,6 @@ function isSeeThroughColor(color: string): boolean {
   return rgba[3] < 255;
 }
 
-/** 盤面の色。盤面部品が渡した色か、覆う範囲の要素の地の色。要素に地が無ければ、地のある祖先の色にする。 */
 function readAreaColor(element: HTMLElement): string {
   const areaColor = readTutorialSpotlightAreaColor(element);
   if (areaColor !== null) {
@@ -137,7 +126,6 @@ function shadeWashRgb(rgb: Rgb): Rgb {
   ];
 }
 
-/** 盤面の色を、薄める色にする。盤面の色を読めなければ、盤面の色のまま薄める。 */
 function getWashColor(areaColor: string): string {
   const rgba = readColorRgba(areaColor);
   if (rgba === null) {
@@ -171,7 +159,6 @@ function getHoleKey({ x, y, width, height, radii }: Hole): string {
   ].join(",");
 }
 
-/** 底だけが丸いボトルのように、角ごとに違う角丸の物も、その形のまま抜く。 */
 function getHolePath({ x, y, width, height, radii }: Hole): string {
   const { topLeft, topRight, bottomRight, bottomLeft } = radii;
   const right = x + width;
@@ -211,7 +198,6 @@ function measureElements(
     if (rect.width === 0 && rect.height === 0) {
       return [];
     }
-    // 抜く物の形のまま抜く。角の無い物は角の無いまま、角丸の物はその角ごとの角丸で抜き、覆いのための余白は足さない。
     const style = getComputedStyle(element);
     const maxRadius = Math.min(rect.width, rect.height) / 2;
     const [topLeft, topRight, bottomRight, bottomLeft] =

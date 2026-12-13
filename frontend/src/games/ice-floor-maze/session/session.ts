@@ -20,17 +20,12 @@ export type IceFloorMazeSession = GameSession<
   IceFloorMazeProblem,
   IceFloorMazeState
 > & {
-  /** 待ったで戻れる、これまでの状態。最後が直前の状態。盤面を戻すと空になる。 */
   history: readonly IceFloorMazeState[];
   moveCount: number;
   undoCount: number;
   restartCount: number;
 };
 
-/**
- * 駒を滑らせようとした結果。`ignored`（プレイ中でない）と `blocked`（1マスも動けない向き）では session は変わらない。
- * `slid` と `blocked` は、盤面へ伝える滑りの結果 `slide` を持つ。
- */
 export type IceFloorMazeSessionSlideAttempt =
   | { outcome: "ignored"; session: IceFloorMazeSession }
   | {
@@ -111,7 +106,6 @@ export function undoIceFloorMazeSession(
   };
 }
 
-/** 同じプレイのまま駒と要素を初期状態へ戻す（盤面を戻す）。経過時間と総手数は引き継ぐ。 */
 export function restartIceFloorMazeSession(
   session: IceFloorMazeSession,
 ): IceFloorMazeSession {

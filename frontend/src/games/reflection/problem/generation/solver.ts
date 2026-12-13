@@ -30,7 +30,6 @@ import {
 export type ReflectionCappedSolutionCount = 0 | 1 | 2;
 
 export type ReflectionSolutionSearchResult = {
-  /** `search-limit-reached` なら探索量の上限で打ち切ったため、`solutionCount` は下限にすぎない。 */
   status: "complete" | "search-limit-reached";
   solutionCount: ReflectionCappedSolutionCount;
   firstSolution: ReflectionBoard | null;
@@ -51,7 +50,6 @@ export type ReflectionSolutionSearchOptions = {
   searchStepLimit?: number;
 };
 
-/** マスごとに、まだ置ける可能性のあるマスの番号の集合。番号 `code` を `1 << code` のビットで表す。 */
 type Domains = Uint8Array;
 
 type SearchClue = {
@@ -67,7 +65,6 @@ const absorbingSlots = [
   absorbSlot,
 ] as const satisfies readonly TransitionSlot[];
 
-/** 進む向きと出る向き（または吸収）ごとの、その遷移を起こすマスの番号の集合。 */
 const transitionMasks: readonly (readonly number[])[] = leavingSlots.map(
   function listMasksForEntering(entering) {
     return [...leavingSlots, absorbSlot].map(function maskForSlot(slot) {
@@ -86,14 +83,12 @@ const transitionMasks: readonly (readonly number[])[] = leavingSlots.map(
   },
 );
 
-/** 外周ヒントを短い順に、同じ長さなら反射・吸収・退出の順に確かめると、候補を早く絞れる。 */
 const outcomeSearchRank = {
   reflect: 0,
   absorb: 1,
   exit: 2,
 } as const satisfies Record<ReflectionOutcome, number>;
 
-/** 手持ちの残りを割り当てている途中の状態。`remaining` と `assignment` は割り当てのたびに書き換えて戻す。 */
 type AssignmentState = {
   domains: Domains;
   remaining: number[];
@@ -123,10 +118,6 @@ function singletonCode(domain: number): ReflectionCellCode {
   return (31 - Math.clz32(domain)) as ReflectionCellCode;
 }
 
-/**
- * 番号ごとの、候補が1つに決まったマスの数（`fixed`）と、置く可能性のあるマスの数（`possible`）。
- * 手持ちの個数と比べて、光路で絞った候補がまだ手持ちを置き切れるかを確かめる。
- */
 type CodeCounts = { fixed: Int32Array; possible: Int32Array };
 
 function addDomainToCounts(counts: CodeCounts, domain: number, sign: 1 | -1) {
@@ -386,7 +377,6 @@ class ReflectionSolutionSearch {
     return results;
   }
 
-  /** 候補が1つに決まったマスはそのまま置き、残りのマスへ手持ちの残りを割り当てる。 */
   private completeAssignments(domains: Domains): void {
     const remaining = [...this.counts];
     const assignment = new Array<ReflectionCellCode>(domains.length).fill(0);
@@ -466,7 +456,6 @@ class ReflectionSolutionSearch {
   }
 }
 
-/** そのマスから盤面の外へ出るまでに、少なくとも通るマスの数（そのマスを含む）。 */
 function countMinimumCellsToLeave(
   size: number,
   row: number,

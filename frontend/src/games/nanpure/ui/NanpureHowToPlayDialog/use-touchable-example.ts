@@ -25,7 +25,6 @@ import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-eff
 
 type NanpureTouchableExample = {
   state: NanpureExampleGroupState;
-  /** 選んでいる盤面に対して押せるボタン。マスを選んでいないときは、最初の盤面に対して求める。 */
   availability: NanpureExampleInputAvailability;
   hint: NanpureExamplePress | null;
   selectCell: (board: number, cellIndex: number) => void;

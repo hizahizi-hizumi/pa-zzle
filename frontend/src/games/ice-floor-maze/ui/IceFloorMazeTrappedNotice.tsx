@@ -4,10 +4,8 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { Button } from "@/components/ui/button";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
-/** 知らせの言葉。遊び方の見出しも同じ言葉にする。 */
 export const TRAPPED_NOTICE_LABEL = "もうゴールに止まれない";
 
-/** 盤面を戻すボタンは、メニューの「盤面を戻す」と同じアイコンにし、リセットのアイコンと取り違えないようにする。 */
 const RestartIcon = playMenuOperationItems.restart.icon;
 
 type IceFloorMazeTrappedNoticeProps = {

@@ -101,7 +101,6 @@ export function IceFloorMazeTerrain({
   function renderCellFace({ cellIndex, kind, x, y }: IceFloorMazeCellFaceItem) {
     return (
       <g
-        // 崩れる・割れる・押し出すでマスの姿が変わったら描き直す。
         key={`${cellIndex}-${kind}`}
         transform={`translate(${x} ${y})`}
         {...{ [cellAttributeByKind[kind]]: cellIndex }}

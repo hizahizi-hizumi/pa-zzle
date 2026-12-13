@@ -45,7 +45,6 @@ const { intro, steps, freePlay, completion } = minesweeperTutorial;
 
 const longIdleMs = 60_000;
 
-/** 完成の演出を終えて、解き終えた画面に替わるまでに十分な長さ。 */
 const clearEnoughMs = 3000;
 
 function getCellNumber([row, column]: CellPosition): number {

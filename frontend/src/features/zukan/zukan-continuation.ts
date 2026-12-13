@@ -14,7 +14,6 @@ export type ZukanContinuations = {
   findLatestPlayedGameId: () => string | null;
 };
 
-/** 記録と試行を図鑑に使えるかは確かめない。 */
 function findNewestPlayTimes(
   records: readonly PlayRecord[],
   attempts: readonly PlayAttempt[],

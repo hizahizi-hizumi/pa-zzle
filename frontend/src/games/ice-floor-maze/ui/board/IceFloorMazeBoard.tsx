@@ -42,23 +42,15 @@ import {
 
 type IceFloorMazeBoardProps = {
   board: IceFloorMazeBoardState;
-  /** 今の盤面のマス。 */
   cells: readonly IceFloorMazeStateCell[];
-  /** 滑る氷の塊のあるマス。 */
   blocks: readonly number[];
-  /** ゴールの無い盤面（遊び方で、ゴールに関わらないルールを見せる例）は `null`。ゴールの印と完成演出を描かない。 */
   goal: number | null;
-  /** 駒のいるマス。 */
   position: number;
   lastSlide: IceFloorMazeLastSlide | null;
   blockedInput: IceFloorMazeBlockedInput | null;
-  /** ゴールで止まってから完成演出を終えるまでの間だけ `true`。 */
   clearing: boolean;
-  /** チュートリアルで、駒を止めるマスに付ける印。 */
   cue?: IceFloorMazeCellCue | null;
-  /** チュートリアルで覆いから抜くマス。空でない間、盤面を覆う範囲にする。 */
   spotlitCells?: readonly number[];
-  /** 駒が滑って見えている間だけ `true` を知らせる。 */
   onSlideAnimationActivityChange: (active: boolean) => void;
   onClearAnimationComplete: () => void;
 };
@@ -73,7 +65,6 @@ const blockedShakeTiming: RejectionShakeTiming = {
   durationMs: 340,
   easing: "ease-out",
 };
-/** 押す距離に掛ける、ぶつかる向きへの動きの割合と、その時刻。負の値は跳ね返り。 */
 const blockedPushSteps = [
   { ratio: 1, offset: 0.18 },
   { ratio: -0.3, offset: 0.38 },
@@ -102,7 +93,6 @@ const slidingBlockHoldTiming: RejectionShakeTiming = {
   easing: "ease-out",
 };
 
-/** 駒が止め役にぶつかって止まった瞬間、進んだ向きに少しつぶれて戻る。 */
 const IMPACT_DURATION_MS = 160;
 const IMPACT_SQUASH = 0.8;
 const IMPACT_STRETCH = 1.1;
@@ -117,19 +107,15 @@ const goalPassKeyframes: Keyframe[] = [
   { transform: "scale(1.5)", opacity: 0 },
 ];
 
-/** 滑っている間、駒が1マスにつきこの角度だけ回る。 */
 const SPIN_DEGREES_PER_CELL = 26;
 
-/** 滑っている間、駒が進む向きへ1マスにつきこの割合だけ伸びる。上限あり。 */
 const GLIDE_STRETCH_PER_CELL = 0.035;
 const GLIDE_STRETCH_MAX = 0.16;
-/** 回転と伸びは、等速の滑りと同じ進み方にする。 */
 const GLIDE_EASING = "linear";
 
 const CLEAR_BURST_DURATION_MS = 560;
 const CLEAR_POP_DURATION_MS = 360;
 const CLEAR_HOLD_MS = 280;
-/** 動きを減らす設定では、駒がゴールに止まった姿を少し見せてから完成演出を終える。 */
 const CLEAR_REDUCED_MOTION_HOLD_MS = 400;
 
 const clearBurstKeyframes: Keyframe[] = [
@@ -143,7 +129,6 @@ const clearPopKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
 ];
 
-/** 入力は受けない。 */
 export function IceFloorMazeBoard({
   board,
   cells,
@@ -175,7 +160,6 @@ export function IceFloorMazeBoard({
   const isGoalBuried = goal !== null && cells[goal] === "snow-mound";
 
   // 次の滑りが来たら、表示中の滑りを止めて駒を終点（次の滑りの始点）へ飛ばしてから次の滑りを始める。
-  // 成立しない向きの入力では止めず、押し戻しを重ねる。
   useLayoutEffect(() => {
     if (!lastSlide || prefersReducedMotion()) {
       return;
@@ -487,9 +471,6 @@ function animateSlideReactions(
   ].filter((animation) => animation !== undefined);
 }
 
-/**
- * 滑りに合わせた駒の反応。駒は滑っている間、進む向きに合わせて回り、止まると回転も止まる。
- */
 function animateGlideReactions(
   piece: SVGGElement | null,
   pieceBody: SVGGElement | null,
@@ -587,7 +568,6 @@ function createSlidingBlockHoldKeyframes(vector: {
   ];
 }
 
-/** 画面上の1px が盤面の座標で何マスにあたるか。大きさを測れない環境では 0 を返し、押し戻さない。 */
 function measureUnitsPerPixel(
   svg: SVGSVGElement | null,
   viewBoxWidth: number,

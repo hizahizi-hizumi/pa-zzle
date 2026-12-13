@@ -38,7 +38,6 @@ describe("calculateParkingJamTimeDeltaMs", () => {
 });
 
 describe("calculateParkingJamPlayScore", () => {
-  // 基準時間は 5 秒 + 9台 × 3 秒 + 6台 × 3 秒 = 50 秒。
   const speedReference = { vehicleCount: 9, initialBlockedVehicleCount: 6 };
   const speedFullScoreMs = 50_000;
   const perfectInput: ParkingJamPlayScoreInput = {

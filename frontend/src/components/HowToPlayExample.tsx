@@ -2,7 +2,6 @@ import { type ReactNode, useId } from "react";
 
 type HowToPlayExampleProps = {
   figure: ReactNode;
-  /** 図の真下に添える、今の姿の判定や図の凡例などの言葉。操作の例のように言葉の要らない例では渡さない。 */
   caption?: ReactNode;
 };
 
@@ -23,7 +22,6 @@ export function HowToPlayExample({ figure, caption }: HowToPlayExampleProps) {
   }
 
   return (
-    // 読み上げで、図をその言葉（判定や凡例）で呼ぶ。
     <figure
       aria-labelledby={captionId}
       className="flex flex-col items-center gap-3"

@@ -12,14 +12,12 @@ import {
   type NanpureHowToPlayBoard,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 
-/** 例で押す所。マスは、面に並べた盤面の番号と、9×9 の盤面での番号で指す。 */
 export type NanpureExamplePress =
   | { kind: "cell"; board: number; cellIndex: number }
   | { kind: "digit"; digit: NanpureDigit }
   | { kind: "erase" }
   | { kind: "notes" };
 
-/** 例の面の、押して変わるもの全体。マスを選んでいるのは、面の中で1つの盤面だけ。 */
 export type NanpureExampleGroupState = {
   sessions: readonly NanpureSession[];
   selection: { board: number; cellIndex: number } | null;
@@ -41,7 +39,6 @@ type NanpureExampleGroupPressResult = {
   sound: NanpureExampleSound | null;
 };
 
-/** 選んでいる盤面に対して押せるボタン。マスを選んでいないときは、最初の盤面に対して求める。 */
 export function getNanpureExampleGroupAvailability(
   state: NanpureExampleGroupState,
 ): NanpureExampleInputAvailability {
@@ -73,10 +70,6 @@ function canPress(
   }
 }
 
-/**
- * 面で1つ押した後の状態と、鳴らす音。本番の入力の段と同じく、数字と消すは選んでいるマスに効く。
- * 押せないボタンを押したときと、盤面が変わらないときは何もせず、`null` を返す。音は数字を入れたときだけ鳴らす。
- */
 export function pressNanpureExampleGroup(
   state: NanpureExampleGroupState,
   press: NanpureExamplePress,

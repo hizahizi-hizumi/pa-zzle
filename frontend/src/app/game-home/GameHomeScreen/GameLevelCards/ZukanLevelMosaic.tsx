@@ -8,7 +8,6 @@ import {
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
 type ZukanLevelMosaicProps = {
-  /** そのレベルの全問を番号の順に並べる。 */
   shownStatuses: readonly ZukanProblemStatus[];
   columnCount: number;
 };

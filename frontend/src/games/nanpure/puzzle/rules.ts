@@ -13,7 +13,6 @@ import {
 
 export type NanpureUnitKind = "row" | "column" | "block";
 
-/** どれか一部だけで調べるのは、ルールを1つずつ示すチュートリアル。 */
 export const NANPURE_UNIT_KINDS = [
   "row",
   "column",

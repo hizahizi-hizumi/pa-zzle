@@ -80,14 +80,12 @@ const poolIndex = createProblemPoolIndex(
   (entry, difficulty) => toMinesweeperPoolIdentity(difficulty, entry),
 );
 
-/** 難易度の問題集の全問の問題 ID を、問題集の並び順で返す。 */
 export function listMinesweeperPoolProblemIds(
   difficulty: MinesweeperDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findMinesweeperPoolEntryByProblemId(
   difficulty: MinesweeperDifficulty,
   problemId: string,
@@ -95,14 +93,12 @@ export function findMinesweeperPoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。地雷の数は総地雷数として盤面に示す。 */
 export type MinesweeperProblemFeatures = {
   rows: number;
   columns: number;
   mineCount: number;
 };
 
-/** 難易度の問題集の1問の特徴を、盤面を生成し直さずに問題集の項目から求める。問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findMinesweeperPoolProblemFeatures(
   difficulty: MinesweeperDifficulty,
   problemId: string,
@@ -115,7 +111,6 @@ export function findMinesweeperPoolProblemFeatures(
   return { rows, columns, mineCount };
 }
 
-/** 図鑑の絞り込みで問題を分ける特徴の軸。 */
 export const minesweeperProblemFeatureAxes = [
   {
     id: "board-size",

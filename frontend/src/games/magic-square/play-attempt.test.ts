@@ -16,7 +16,6 @@ describe("createMagicSquarePlayAttemptProgress", () => {
     0,
   ]);
   const initial = createMagicSquareSession(problem, 1_000);
-  // 左上に置き、右上を選んでから待ったで左上の数を外すので、置き直しが1回になる。
   const session = undoMagicSquareSession(
     selectMagicSquareSessionCell(
       enterMagicSquareSessionValue(

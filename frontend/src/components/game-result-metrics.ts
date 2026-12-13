@@ -24,7 +24,6 @@ import {
 
 export type GameResultCountUnit = "回" | "手" | "個" | "本" | "台" | "マス";
 
-/** 基準時間は秒未満を含む式から求まるので、全ゲームで1/10秒まで示す。 */
 export function formatScoreReferenceTime(milliseconds: number): string {
   return formatElapsedTimeWithTenths(milliseconds);
 }

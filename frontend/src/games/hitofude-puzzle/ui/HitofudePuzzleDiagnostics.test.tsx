@@ -83,7 +83,6 @@ describe("HitofudePuzzleDiagnostics", () => {
   });
 
   describe("レベル5に分類できた問題の場合", () => {
-    // 問題集のレベル5 の先頭の問題。生成し直さずに問題集の盤面をそのまま使う。
     const snapshot = createSnapshot(
       toHitofudePuzzlePooledProblem(listHitofudePuzzlePoolEntries("5")[0]!),
       "5",

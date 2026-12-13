@@ -47,13 +47,8 @@ const fukumenzanSounds: readonly SoundEffect[] = [
   clearedChordSound,
 ];
 
-/** 答えの桁が跳ねていちばん高く上がるまでの時間。跳ねる動きの真ん中。 */
 const CLEAR_HOP_PEAK_MS = CLEAR_HOP_MS / 2;
 
-/**
- * クリアの音の重なり。段の音は桁の数によらず3本を、一の位から最後の桁までの跳ね始めの間へ等しく割り付け、
- * 和音は最後の桁が跳ねるのに合わせる。
- */
 export function getFukumenzanClearedSoundLayers(
   resultLength: number,
 ): readonly SoundLayer[] {

@@ -9,9 +9,6 @@ import {
   traceHitofudePuzzle,
 } from "@/games/hitofude-puzzle/puzzle/transitions";
 
-// 0 1 2
-// 3 # 5
-// 6 7 8
 const board = parseHitofudePuzzleBoard(["S . .", ". # .", ". . ."]);
 
 describe("createInitialHitofudePuzzleState", () => {
@@ -256,7 +253,6 @@ describe("traceHitofudePuzzle", () => {
   });
 
   describe("指が先端から斜めに2つ前のマスへ移った場合", () => {
-    // 0 → 1 → 4 の L 字の先端 4 から、角の 1 を挟んだ 0 へ戻る。
     const path = [0, 1, 4];
 
     test.each([true, false])(
@@ -296,9 +292,6 @@ describe("traceHitofudePuzzle", () => {
       expect(trace).toEqual({ kind: "extended", state: { path: [0, 3, 6] } });
     });
 
-    // 0 1 2
-    // 3 # 5
-    // 6 7 8
     const cases = [
       ["間のマスが穴", board, [0, 1], 7],
       ["間のマスが通過済み", openBoard, [0, 1, 4, 3], 5],

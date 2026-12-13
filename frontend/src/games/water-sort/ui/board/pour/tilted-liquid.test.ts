@@ -21,7 +21,6 @@ function getDown(tiltDeg: number): TubePoint {
   return [Math.sin(radian), Math.cos(radian)];
 }
 
-/** 線の向きと、下（重力）の向きの内積。水平なら 0。 */
 function getVerticalComponent(
   [[x1, y1], [x2, y2]]: TubeSegment,
   tiltDeg: number,

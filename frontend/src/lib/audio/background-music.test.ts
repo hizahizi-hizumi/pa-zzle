@@ -16,7 +16,6 @@ type FakeAudioBuffer = {
   getChannelData: (channel: number) => Float32Array;
 };
 
-/** テストの曲の1ループの長さ（48 kHz で 60 秒）。 */
 const TRACK_LOOP_LENGTH = 2_880_000;
 const SAMPLE_RATE = 48_000;
 
@@ -223,7 +222,6 @@ function stubAudio() {
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 }
 
-/** 取得・読み解き・AudioContext が動き出すのを待ち、`ms` だけ時間を進める。 */
 async function settle(ms = 0): Promise<void> {
   await new Promise((resolve) => realSetTimeout(resolve, 0));
   await vi.advanceTimersByTimeAsync(ms);
@@ -235,7 +233,6 @@ async function unlockByUserGesture(): Promise<void> {
   await settle();
 }
 
-/** AudioContext・要素・読み込んだ曲・設定を一つだけ持つモジュールの状態を、テストごとに作り直して読み込む。 */
 async function importBackgroundMusic(): Promise<
   BackgroundMusic & { setBackgroundMusicVolume: VolumeSetting["setVolume"] }
 > {
@@ -283,7 +280,6 @@ function getStoppedLoopUrls() {
   );
 }
 
-/** 曲ごとに掛ける大きさの GainNode。BGM の出口へじかにつないだ GainNode を、作った順に返す。 */
 function getVoiceLevels() {
   const context = getAudioContext();
   const output = context?.gains[0];
@@ -294,7 +290,6 @@ function getVoiceLevels() {
   );
 }
 
-/** 曲ごとにフェードイン・フェードアウトする GainNode。曲ごとに掛ける大きさの GainNode へつないだ GainNode を、作った順に返す。 */
 function getVoiceFaders() {
   const levels: unknown[] = getVoiceLevels();
   return (

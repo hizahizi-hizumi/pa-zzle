@@ -5,10 +5,6 @@ const { exploreIceFloorMazeStops, listIceFloorMazeStopMoves } =
   stopGraphPrivate;
 
 describe("exploreIceFloorMazeStops", () => {
-  // 0  #  2
-  // 3  4  5
-  // 6  7  #
-  // 2 へは 0→6→7→4→5→2 と5手かかる。
   const board = parseIceFloorMazeBoard([".#.", "...", "..#"]);
   const origin = 0;
 

@@ -26,21 +26,17 @@ export type TsumeShogiDifficulty = DifficultyLevel;
  */
 const UNBOUNDED_GENERATION_ROOT_CHECKS = 99;
 
-/** 値は `analyzeTsumeShogiDifficulty` の特徴。 */
 export type TsumeShogiLevelCombination = {
   rootChecks: NumericRange;
-  /** もっともらしい誤王手は深い紛れを含むので、深い紛れの下限より小さくはならない。 */
   plausibleWrong: NumericRange;
   deepDecoyCount: NumericRange;
   lineComparison?: {
     minimumTesujiKindCount: number;
     minimumDefenseBranching: number;
   };
-  /** 問題の候補を作るときに初手の王手の数を絞る範囲（生成条件）。分類には使わない。 */
   generationRootChecks: TsumeShogiRootCheckRange;
 };
 
-/** 境界は人間の実プレイで確かめる前の暫定値。 */
 export const tsumeShogiLevelCombinations = {
   "1": {
     rootChecks: { minimum: 1, maximum: 4 },
@@ -178,7 +174,6 @@ export function listTsumeShogiGenerationConditions(
       copyTsumeShogiGenerationConditions,
     ),
   ];
-  // どの条件も、起点の玉を盤の上の端に置くものと盤の中ほどに置くもの（`baseKingArea: "middle"`）の両方を挙げる。
   // 上の端の詰み上がりから逆算した候補だけでは、玉から見た攻方の手順が同じ問題が多く、レベルの中で手順の重ならない問題が
   // 足りないため。
   return [

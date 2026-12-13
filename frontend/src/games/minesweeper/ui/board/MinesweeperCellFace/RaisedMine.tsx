@@ -1,4 +1,3 @@
-/** 丸い本体と突起で旗との形の違いを保つ。 */
 export function RaisedMine() {
   return (
     <svg

@@ -15,16 +15,6 @@ import type { TsumeShogiSelection } from "@/games/tsume-shogi/session/session";
  */
 export type TsumeShogiFigureCrop = { files: number; ranks: number };
 
-/**
- * 例の下に添える言葉。
- * - `candidates`: 選んでいる駒の行き先ごとに、升の上に ✓ / ✕ の札を置き、下に凡例を添える。`judge` は札の決め方で、
- *   `check` は王手になるか、`mate` は残りの手数のうちに詰むか。
- * - `remaining`: 詰ませるまでに残っている手数。
- * - `interposition`: 王手に、玉方が持駒を間に打って防ぐこと。
- * - `drop`: 手がかりで示す持駒の打ちを打てるか。`rule` は例が教える、打てない手のルールで、打てないときはわけを添える。
- * - `forced-promotion`: 成らなければ行き所の無い升へ動く駒が、成って指されること。
- * - `none`: 操作の例。言葉を添えない。
- */
 export type TsumeShogiExampleCaption =
   | { kind: "candidates"; judge: "check" | "mate" }
   | { kind: "remaining" }
@@ -53,7 +43,6 @@ export type TsumeShogiHowToPlayExample = {
 };
 
 type ProblemSource = {
-  /** 盤面の SFEN。 */
   board: string;
   attackerHand: Partial<TsumeShogiHand>;
   mainLine: readonly string[];
@@ -124,7 +113,6 @@ export const checkRuleExample = createExample({
   caption: { kind: "candidates", judge: "check" },
 });
 
-/** 銀2枚で詰ませる3手詰。銀を打ち（▲2三銀）、玉が上へ逃げ（△2一玉）、2二に銀を打って詰む。 */
 export const mateCountExample = createExample({
   board: "9/8k/9/7G1/9/9/9/9/9",
   attackerHand: { silver: 2 },
@@ -134,10 +122,6 @@ export const mateCountExample = createExample({
   caption: { kind: "remaining" },
 });
 
-/**
- * 3手詰の最後の1手（▲2三金打 △3一玉 の後）。持駒の金を選んだ姿から始め、打てる升ごとに、詰むか（3二）、
- * 逃げ道が残って詰まないか（4一・2一・4二・2二）の札を付ける。
- */
 export const mateRuleExample = createExample({
   board: "9/7k1/9/8G/9/9/9/9/9",
   attackerHand: { gold: 2 },
@@ -149,7 +133,6 @@ export const mateRuleExample = createExample({
   caption: { kind: "candidates", judge: "mate" },
 });
 
-/** 1筋に香を打つ王手に、玉方が持駒（駒箱）の飛を間に打って防ぐ。 */
 export const interpositionExample = createExample({
   board: "6s1k/6+B2/9/9/9/9/9/9/9",
   attackerHand: { gold: 1, lance: 1 },
@@ -178,7 +161,6 @@ const pawnDropMateCaption = {
   rule: "pawn-drop-mate",
 } as const satisfies TsumeShogiExampleCaption;
 
-/** 左は1筋に歩が無く打てる。右は1筋の四段目に歩があり、同じ筋に打てない（二歩）。 */
 export const doublePawnRuleExamples = [
   createExample({ ...pawnDropSource, caption: doublePawnCaption }),
   createExample({
@@ -200,10 +182,6 @@ export const pawnDropMateRuleExamples = [
   }),
 ] as const;
 
-/**
- * 左は、2四の桂が二段目の1二へ跳ぶと、成らなければ行き所が無いので成桂で指され、2三の金が守って詰む。
- * 右は、同じ盤面で持駒の桂を二段目の1二に打とうとして、行き所が無いので打てない。
- */
 export const forcedPromotionRuleExamples = [
   createExample({
     crop: pairCrop,
@@ -223,7 +201,6 @@ export const forcedPromotionRuleExamples = [
   }),
 ] as const;
 
-/** 1四の金を2三へ動かす王手。玉は2一へ逃げる。 */
 export const moveOperationExample = createExample({
   board: "9/8k/9/7LG/9/9/9/9/9",
   attackerHand: {},
@@ -233,7 +210,6 @@ export const moveOperationExample = createExample({
   caption: { kind: "none" },
 });
 
-/** 持駒の金を2三に打つ王手。玉は3一へ逃げる。 */
 export const dropOperationExample = createExample({
   board: "9/7k1/9/8+R/9/9/9/9/9",
   attackerHand: { gold: 2 },
@@ -256,10 +232,6 @@ export const promotionOperationExample = createExample({
   caption: { kind: "none" },
 });
 
-/**
- * 入口のゴールの盤面。5三の飛を龍に成って王手し（▲1三飛成）、玉が2一へ逃げ、2二に金を打って詰む。
- * 始まりの盤面から作意を1手ずつ指し、詰ませて本番の詰みの演出で終える。
- */
 export const goalFigure = {
   problem: createProblem({
     board: "8k/9/4R4/9/9/9/9/9/9",

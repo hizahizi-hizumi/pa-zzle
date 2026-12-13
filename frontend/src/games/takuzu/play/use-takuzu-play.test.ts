@@ -37,7 +37,6 @@ const givenCellIndex = initial.problem.givens.cells.findIndex(
 );
 const startedAt = 1_000;
 
-/** 解のうち `firstEmptyCellIndex` のマスだけを空けた盤面を問題にする。 */
 const lastCellProblem: TakuzuPooledProblem = {
   ...initial,
   problem: {

@@ -47,10 +47,8 @@ const glideSounds = [
   { sound: defineSoundEffect(glidedShortSoundUrl), durationMs: 170 },
   { sound: defineSoundEffect(glidedLongSoundUrl), durationMs: 300 },
 ] as const;
-/** これより短い滑りは、滑り出しの音だけで足りる。 */
 const GLIDE_SOUND_MIN_DISTANCE = 3;
 
-/** 駒が止め役にぶつかって止まる、小さなこつんという音。駒がつぶれて戻る時刻に鳴らす。 */
 const stoppedSound = defineSoundEffect(stoppedSoundUrl);
 
 /**
@@ -59,10 +57,8 @@ const stoppedSound = defineSoundEffect(stoppedSoundUrl);
  */
 const floorStoppedSound = defineSoundEffect(floorStoppedSoundUrl);
 
-/** 1マスも動けない向きを選んだときの、鈍い音。 */
 const blockedSound = defineSoundEffect(blockedSoundUrl);
 
-/** もろい岩にぶつかって止まり、岩が崩れる音。止まる音の代わりに鳴らす。 */
 const rockCrumbledSound = defineSoundEffect(rockCrumbledSoundUrl);
 
 /**
@@ -79,13 +75,11 @@ const snowPushedSound = defineSoundEffect(snowPushedSoundUrl);
 const blockStoppedSound = defineSoundEffect(blockStoppedSoundUrl);
 const BLOCK_STOPPED_SOUND_LEAD_MS = 40;
 
-/** 薄い氷が割れて水面になる音。割れたマスごとに、そのマスが割れる時刻に鳴らす。 */
 const iceCrackedSound = defineSoundEffect(iceCrackedSoundUrl);
 
 /** ゴールの上を止まらずに通り過ぎた音。クリアの音より小さく短い。 */
 const goalPassedSound = defineSoundEffect(goalPassedSoundUrl);
 
-/** ゴールで止まり、ゴールの輪が広がる完成演出に合わせて鳴らす音。 */
 const clearedSound = defineSoundEffect(clearedSoundUrl);
 
 const iceFloorMazeSounds: readonly SoundEffect[] = [
@@ -180,7 +174,6 @@ function playBlockedSound() {
   }
 }
 
-/** もうゴールに止まれないことの知らせでは鳴らさない。 */
 export function useIceFloorMazeSoundEffects(
   lastSlide: IceFloorMazeLastSlide | null,
   blockedInput: IceFloorMazeBlockedInput | null,
