@@ -1,0 +1,230 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,28,3,,違反,親のIceFloorMazeBoard 346行のkeyとslide.idで表現済み。削除
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,35,1,,違反,RIPPLE_DELAY_MSとdelayへの加算で表現済み。削除
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,39,1,,要追加確認,SNOW_PUSH_DURATION_MSの意味は名前とアニメーションで読める。雪山の開始との同期はmoved-element-motion.tsの契約を確認
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,42,1,,適合,変化前の姿を別層に描く理由は変化後の地形との合成にあり、複数の描画処理の要約として有用
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,136,3,,適合,複数の破片の変換式に分散する崩壊手続きの要約
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,174,3,,適合,破片と波紋の別々のアニメーションをまとめた手続きの要約
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,235,5,,適合,非対称な拡縮値を選ぶ視覚上の理由を直後の式に付記
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeCellChanges.tsx,266,1,,違反,keepVisibleとdurationMs、opacityの指定で表現済み。削除
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,20,1,,一部違反,cleared.flac実測518ms、音と演出は同じ滑り時間を遅延に使う。輪の開始は0/80/160ms、最終終了620ms、帯終了580msであり、音との同期意図と実際の時刻を区別しテストへ。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,24,1,,一部違反,Board.test.tsx 230行付近で明かりと輪の開始時刻を検証済み（最初の輪と明かりは同時）。氷が光る体験の意図はPZL-011、色の濁りを避ける局所的理由は対応する塗り・不透明度の直上へ。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,35,1,,違反,SWEEP_OVERRUNと179行の幅・高さに加える移動距離で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,37,1,,適合,SWEEP_OPACITY=0.3を選ぶ非自明な視覚上の理由を直上に記述。78行のstrokeOpacityに適用され、岩場を含むクリップ範囲とも整合する。実際の見た目は未計測。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,40,1,,違反,sparklePathの形状の説明。四尖形であることが必要ならfourPointSparklePathなどの名前で表現し削除。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,44,1,,違反,完成演出の部品名とRING_COUNT、SPARKLE_COUNT、glow/sweepの描画・アニメーションで手順を表現済み。演出として守るべき体験の決まりはPZL-011へ。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,58,12,,適合,Ground.tsx 57〜61行と同じ囲まれた外側セルを含める理由（地の描画と光のクリップを一致させる）が非自明。terrain-paths.test.tsで囲まれたセルの選択を裏付け。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,92,15,,適合,Biome抑制指令に必要な理由。90行の固定RING_COUNTで順序・個数が不変の装飾要素のためindexキーが安全。指令と理由を保持。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,105,15,,適合,Biome抑制指令に必要な理由。103行の固定SPARKLE_COUNTで順序・個数が不変の装飾要素のためindexキーが安全。指令と理由を保持。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeGoalBurst.tsx,5,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 完成演出で続けて広がる輪も、同じ大きさから広げる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeGoalBurst.tsx,12,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 親がゴールのマスの中心へ置く。
+ * 広がる輪は周りのマスの要素の上に重ねて見せるので、ゴールの印とは別に、マスに載る要素より上の層に描く。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeImpactSpray.tsx,16,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑りごとに描き直す（`key` に滑りの `id` を渡す）。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeImpactSpray.tsx,21,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 明るい氷や雪の上でも、かけらを見分けられるようにする。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeImpactSpray.tsx,23,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** ぶつかった面に沿って一瞬走る、当たりの光。動かない岩場や外壁の側が勢いを受け止めたと読ませる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeImpactSpray.tsx,29,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 削れた氷のかけら。`side` はぶつかった面に沿って左右へ飛ぶ量、`back` は来た向きへ跳ね返る量（どちらもマスの単位）。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeImpactSpray.tsx,41,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 駒が止め役にぶつかって止まった瞬間、ぶつかった面に沿って当たりの光が走り、削れた氷のかけらが左右へ散る。滑ってきた勢いが止め役に受け止められたと読ませる。
+ */"
+file,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.test.tsx,,,,候補なし,構文木のトークン間抽出で0件。全文の独立した目視再確認は未実施
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,18,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** マスの単位で表した、マスを並べた長方形。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,21,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 抜くマスを、行ごとに続くマスの並びにまとめ、同じ幅の並びが縦に続けば1つの長方形にまとめる。
+ * 隣り合うマスを1マスずつ抜くと、抜いた所の境目に覆いの細い線が残るので、続くマスは1つの長方形で抜く。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,61,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 盤面の座標の長方形を、外壁を含めた盤面の描画範囲に対する割合で置く。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,83,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * チュートリアルで盤面の上に重ねる、駒を止めるマスの印と、駒を滑らせる向きへ滑る指と、盤面の覆いから抜くマス。
+ * マスは角の無い正方形で並ぶので、印も抜く所もマスの形のまま角を付けない。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,109,12,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /* マスの縁は抜いた所と覆いの境目に重なり、印の線が覆いの縁に紛れるので、マスの内側に引く。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,121,12,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /* 駒のマスの下は盤面の外か別のマスなので、指は駒のマスの中から滑らせる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,128,15,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 印は止まるマスの1つだけにする。駒のマスにも輪郭を描くと、どちらが止まる所か見分けにくい。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/moved-element-motion.ts,14,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 押し出した雪が縮み始めてから、先のマスで雪山が盛り上がり始めるまでと、盛り上がる長さ。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/moved-element-motion.ts,18,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 押された塊が止まった瞬間、進んだ向きに少しつぶれて戻る。駒のつぶれより浅く、重い塊が止まったと読ませる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/moved-element-motion.ts,24,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 直前の滑りで動いた要素の、地形に描いた変わった後の姿を動かす。どれも滑りに合わせて遅らせ、それまでは前の姿を見せる。
+ * 動きを止めると、地形に描いた変わった後の姿（雪山・止まったマスの塊）がそのまま見える。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/moved-element-motion.ts,39,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 押し出した先の雪山は、雪が縮み始めた少し後に、つぶれた姿から下を支点に盛り上がって現れる。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/moved-element-motion.ts,62,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 押した滑る氷の塊は、駒が触れた時刻から駒と同じ速さで元のマスから止まったマスへ滑り、止まった時刻に進んだ向きへつぶれて戻る。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,31,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 から右へ外壁まで滑って 3 で止まり、続けて右を選ぶと外壁で1マスも動けない。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,105,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 から右へ滑り、3 の岩の手前の 2 で止まる。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,262,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // b c x
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,263,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 3 4 5
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,264,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 6 7 8
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,265,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // もろい岩 0 が崩れて氷になり、薄い氷 1 が割れて水面になった。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,306,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 1 o
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,307,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 3 4 5
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,308,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 から右へ滑り、床 2 に入って止まった。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,348,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // x . .
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,349,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // . x .
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,350,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // . . .
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,351,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 左上の角と真ん中が盤面の外。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,391,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0  1  2  3
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,392,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // c  c  6  7
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,393,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 8  9  10 11
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,394,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 12 13 14 b
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,401,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 薄い氷 4 から右へ滑って 7 で止まり、出発マス 4 と通過した 5 が割れて水面になった。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,417,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 3 から下へ滑ってもろい岩 15 の手前の 11 で止まり、15 が崩れて氷になった。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,542,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 b 2
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,543,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 3 4 5
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,544,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 6 7 8
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,545,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 から右は隣のもろい岩 1 に阻まれて1マスも動けない。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,614,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // s 1 2
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,615,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 3 G 5
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,616,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 6 7 8
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,617,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 雪 0 と、ゴール 4 をふさぐ雪山か塊がある。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,668,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0  1  2  3
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,669,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 4  5  6  7
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,670,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 から右へ2マス滑り、1 から塊 2 を押して 3 まで動かし、2 で止まった。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,671,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 4 から右へ2マス滑り、雪 6 を 7 へ押し出して雪山にし、6 で止まった。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,672,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // どちらの滑りも2マスで 109 ミリ秒。1マス進んだ 54.5 ミリ秒に、駒が塊に触れ、雪のマスに入り始める。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,812,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 m 2
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,813,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 3 4 5
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.test.tsx,814,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 0 から右は隣の塊 1 に阻まれて1マスも動けない。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,45,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 今の盤面のマス。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,47,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑る氷の塊のあるマス。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,49,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** ゴールの無い盤面（遊び方で、ゴールに関わらないルールを見せる例）は `null`。ゴールの印と完成演出を描かない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,51,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 駒のいるマス。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,55,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** ゴールで止まってから完成演出を終えるまでの間だけ `true`。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,57,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** チュートリアルで、駒を止めるマスに付ける印。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,59,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** チュートリアルで覆いから抜くマス。空でない間、盤面を覆う範囲にする。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,61,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 駒が滑って見えている間だけ `true` を知らせる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,66,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 成立しない向きへの押し戻し。駒が止め役へ2度ぶつかって跳ね返り、動けなかったとはっきり分かる量と長さにする。
+ * 押す距離はマスの割合で決め、マスの小さい狭い画面でも画面上で `BLOCKED_PUSH_MIN_PX` より小さくしない。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,76,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 押す距離に掛ける、ぶつかる向きへの動きの割合と、その時刻。負の値は跳ね返り。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,84,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 隣のもろい岩へ押したときは、押された岩が小さく揺れて持ちこたえる。崩れるのは離れたところから滑ってきて
+ * ぶつかったときだけで、隣から押しても崩れないことを返す。駒の押し戻しが岩に届く時刻から揺らす。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,95,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 隣の滑る氷の塊へ押したときは、塊が押された向きへわずかにずれて戻り、動かない。滑ってきてぶつかったときだけ動くことを返す。
+ * もろい岩と同じく、駒の押し戻しが塊に届く時刻から動かす。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,105,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 駒が止め役にぶつかって止まった瞬間、進んだ向きに少しつぶれて戻る。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,109,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 床に入って止まった瞬間と雪を押し出して止まった瞬間は、柔らかく止まるので、岩の手前より浅くつぶれる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,113,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** ゴールの上を止まらずに通り過ぎた瞬間、ゴールの輪が小さく一度だけ広がる。クリアの輪より小さく短い。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,120,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑っている間、駒が1マスにつきこの角度だけ回る。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,123,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑っている間、駒が進む向きへ1マスにつきこの割合だけ伸びる。上限あり。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,126,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 回転と伸びは、等速の滑りと同じ進み方にする。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,132,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 動きを減らす設定では、駒がゴールに止まった姿を少し見せてから完成演出を終える。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,146,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 入力は受けない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,174,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 雪山は動かないので、ゴールに載ったら二度と止まれない。ゴールの印が雪山の外に見えると「まだ入れる」と読めるので描かない。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,177,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 次の滑りが来たら、表示中の滑りを止めて駒を終点（次の滑りの始点）へ飛ばしてから次の滑りを始める。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,178,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 成立しない向きの入力では止めず、押し戻しを重ねる。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,221,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 盤面のマスが変わるのは滑り・待った・盤面を戻すのときで、そのとき成立しなかった入力は消えているので、揺らし直さない。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,309,11,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // PC の広い画面でも盤面を読みやすい大きさに留める。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,335,18,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /* 雪山と滑る氷の塊はゴールの印の上に描き、ゴールをふさいでいると読ませる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,409,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 駒を始点から終点まで等速で動かし、跡を同じ速さで伸ばす。
+ * 駒は終点に描いてあるので、始点までの差から 0 へ戻す。SVG の要素では CSS の px は盤面の座標の単位（マス）になる。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,442,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 滑りに合わせた反応。止め役にぶつかって（床と雪を押し出したときは浅く）止まった時刻に駒が進んだ向きへつぶれ、ゴールを通り過ぎた時刻にゴールの輪が小さく広がる。
+ * ゴールで止まった滑りは完成演出が駒をふくらませるので、つぶさない。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,490,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 滑りに合わせた駒の反応。駒は滑っている間、進む向きに合わせて回り、止まると回転も止まる。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,522,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 滑っている間、駒が進む向きへ伸びて横に細くなり、止まる手前で元に戻る。長く滑るほど大きく伸び、勢いの差が見える。
+ * 滑り出してすぐに伸びきるので、短い滑りでも勢いよく出たと読める。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,547,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 押された向きへ少し傾いて揺れ戻る。駒の押し戻しが届くまでは動かさない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,571,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 押された向きへわずかにずれて戻る。駒の押し戻しが届くまでは動かさない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,590,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 画面上の1px が盤面の座標で何マスにあたるか。大きさを測れない環境では 0 を返し、押し戻さない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths.tsx,13,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 同じ文書に盤面・遊び方の図の SVG が並ぶので、`clipPath` の ID は描く場所ごとに分ける。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths.tsx,14,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // ID は `url(#…)` に入れるので、英数字だけにする。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths.tsx,36,11,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 形の外接矩形を 0〜1 とした `clipPath`。切り出す形の大きさによらず使える。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,16,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 薄い氷のひびの向きをマスごとに変えるのに使う、マスの番号。渡さなければ向きを変えない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,30,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * もろい岩を、角から角へ通るひびで分けた左右の塊。輪郭は岩と同じで、上の面の色だけが違う。
+ * ひびのすき間から下の氷が見える。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,39,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 割れ目から左右へ伸びる、細いひび。岩と同じ石が割れかけていると読ませる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,42,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 薄い氷と水面は、氷より低い面。真上から見て、立ち上がるものとは逆に、上と左の内側の縁が陰になり、
+ * 下と右の内側の縁が光る。縁の幅が深さで、薄い氷は浅く、割れてできた水面は深い。どちらも氷から何も立ち上げない。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,50,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 床のざらつき。滑らない面だと読ませる、向きのそろった短い擦り傷。`[x, y, 長さ]`。 */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,63,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 雪山。押し寄せた雪が、岩や氷の塊と同じ大きさに盛り上がった止め役。角を大きく丸めて硬い塊と見分ける。
+ * 押せる雪（高さの無い、粒の載った面）と一目で分かれるよう、粒は載せず、下と右に幅のある陰と影を付ける。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,76,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑る氷の塊の上の面は少し透かし、下のゴールが塊越しに見えるようにする。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,79,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * マスの左上を原点に描き、親がマスの位置へ置く。
+ * 盤面と同じく真上から見た絵にし、手前の側面は描かない。滑っていった先で何が起きるかを、高さで読ませる。
+ * 氷から立ち上がるもの（もろい岩・雪山・滑る氷の塊）は、下と右の縁が暗く、右下へ影を落とす。硬い塊（もろい岩・滑る氷の塊）は上と左の縁も明るい。
+ * 入って止まるもの（床・雪）は縁取りも影も持たない。薄い氷と水面は、縁取りの明暗が逆の、氷より低い面。
+ * もろい岩の左右の塊（`data-brittle-half`）と薄い氷の破片（`data-thin-ice-shard`）は、1つずつ動かせる。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,138,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // ひびの形が並んで同じに見えないよう、マスごとに左右・上下を裏返す。縁の明暗は、裏返した後も光の向きに合うよう逆に描く。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,327,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 親が裏返して置くときは `turn` を渡し、裏返した後に陰が上と左へ来るよう、逆の縁に描く。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeGoalMark.tsx,3,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 四隅の印が囲む枠の1辺と、角から伸びる線の長さ。枠は駒より外にあり、駒が止まっても見える。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeGoalMark.tsx,9,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 親がゴールのマスの中心へ置く。
+ * ゴールは地形ではなく、通り過ぎることもできる印なので、沈めも立ち上げもしない。線で囲まないので、選択の輪郭にも見えない。
+ * 氷に描いた印なので、ゴールへ押し出した雪山やゴールに載った滑る氷の塊はこの上に描く。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazePieceMark.tsx,3,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 石の上の面。真円にせず少し横長にして、滑っている間の回転が見えるようにする。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazePieceMark.tsx,5,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 右下の氷へ落とす影。岩場より低いので、短い。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazePieceMark.tsx,8,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 親が駒のいるマスの中心へ置く。
+ * 氷の上を滑って、何かに当たるまで止まらない、磨いた平らな石。取っ手や印は付けず、左上に小さな光を1つだけ入れる。
+ * 盤面と同じく真上から見た絵にし、手前の側面は描かない。縁の暗い輪と影は回さず、上の面（`data-piece-spin`）だけを回して、
+ * 滑っている間の回転を描ける。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,18,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 外壁の縁の明暗の幅。真上から見て、外側の上と左の縁が明るく、下と右の縁が暗い。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,20,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 外壁が氷へ落とす影の幅。光が左上から当たるので、上と左の外壁の影だけが氷に載る。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,22,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 目地は、氷の継ぎ目のごく薄い線にする。氷は1枚の面に見え、何マス滑るかは線で数えられる。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,25,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 氷の奥行き。厚い氷の下に湖の水があり、岸の近くは浅く明るく、真ん中へ向かって青が深くなる。
+ * 中心を少し右下へ寄せ、光の当たる左上を明るく見せる。位置と半径は盤面の大きさに対する割合。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,36,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 磨かれた氷の面に渡る光の帯。太い帯の脇に細い帯を添える。マスごとの模様ではなく、湖全体を左上から右下へ渡る。
+ * `at` は位置、`band` は太さ（どちらも盤面の幅と高さの和に対する割合）。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,46,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 雪原に開いた湖として、氷の面と、湖を囲む外壁（雪の土手）を描く。
+ * 氷は、真ん中へ向かって深くなる青の上に、磨かれた面の淡い光が渡る。どちらも、マス目の線と要素の邪魔をしない薄さに留める。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,58,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 盤面に囲まれた盤面の外には岩場が載るので、その下も氷の面にする。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeRockMass.tsx,19,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 岩場を、マスの縁から内へ寄せる量。角は同じ色の太い線で丸める。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeRockMass.tsx,23,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 岩を、隣り合うものをつないだ岩場として描く。1マスずつ同じ石を並べず、並んだ岩を尾根や岩棚の形にして、
+ * 氷の通り道と塊を明暗の形で読めるようにする。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeRockMass.tsx,54,8,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /* 影は氷の面にだけ落とし、盤の端の岩場の影を外壁へはみ出させない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,25,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** ゴールへ押し出した雪山とゴールに載った滑る氷の塊は、この上に描いてゴールの印を覆う。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,52,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * もろい岩・雪山・滑る氷の塊の姿（`data-cell-body`）は、隣から押されたときの揺れ・盛り上がり・止まるときのつぶれで動かせる。
+ * 滑る氷の塊は、姿を包む `data-block-shift` を動かして、押されて滑る動きを描ける。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,62,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 初期盤面の駒の位置は描かないので、どのマスを渡しても同じ。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,65,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 床は氷と同じく地の面なので、直前の滑りの跡の下に描き、床で止まった滑りの跡を隠さない。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,104,9,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 崩れる・割れる・押し出すでマスの姿が変わったら描き直す。
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTrail.tsx,16,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 跡を滑り始めた端から伸ばす演出で、伸ばす対象にする。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTrail.tsx,20,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 2本の擦り傷の、滑りの中心線からの距離と太さ。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTrail.tsx,23,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑り始めから、擦り傷がかすれずに見えるまでのマス数。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTrail.tsx,25,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 止まったマスの中心から、擦り傷の終わりまで。駒の下へ傷を入れない。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTrail.tsx,28,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** 滑り始めた端から伸ばすときの伸びる向きの起点。跡の外接矩形に対する位置。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/board-geometry.ts,7,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 盤面は1マスを1単位とする座標で描く。左上のマスの左上が原点。
+ * 外壁は盤面の外側を囲む枠で、その太さもマスの単位で表す。
+ */"
+comment,frontend/src/games/ice-floor-maze/ui/board/cell-cue.ts,3,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: /** チュートリアルで、駒を止めるマスに付ける印。 */
+comment,frontend/src/games/ice-floor-maze/ui/board/cell-cue.ts,6,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 印の無い向きへ滑らせようとされるたびに変え、変わると印の線を短く濃くして戻す。
+comment,frontend/src/games/ice-floor-maze/ui/board/cell-cue.ts,8,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合未実施: // 駒のマスから、この向きへ指が滑るしぐさをする。
+comment,frontend/src/games/ice-floor-maze/ui/board/cell-face-kind.ts,3,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合未実施: /**
+ * 氷の地の上に、1マスずつ載せて描くマス。氷と盤面の外は地形の地で、岩は隣り合うものをつないだ岩場として、地形の側でまとめて描く。
+ * `rubble` は、もろい岩が崩れてできた氷のマスに残す石くずの跡。`sliding-block` はマスではなく、マスの上に載る滑る氷の塊。
+ */"
