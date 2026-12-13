@@ -1,113 +1,97 @@
 record_type,path,line,column,candidate_id,verdict,reason_and_action
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,53,3,,違反,onOpenTutorialの名前と呼出側、GAME-007の入口規定に重複。削除
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,63,1,,違反,盤面を戻す際の保持条件はsessionとPZL-014の採点契約へ。64–65行と一続き
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,64,1,,一部違反,リセットの説明は実装・仕様へ。時間の説明位置の意図は65行と一続きで遊び方の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,65,1,,違反,時間が戻ると読まれやすいという説明順の意図は遊び方の仕様へ。利用者確認の根拠は未確認
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,81,1,,違反,表の配置・比較の目的は遊び方の仕様へ。filterと表の描画からも読める
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,96,1,,違反,Object.entriesと満点定数、結果画面との順序契約で表現する
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,104,3,,違反,直後の採点行との説明分担は遊び方の文言設計へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,108,1,,違反,renderScoreRowsの分岐と表示文言、採点仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,111,5,,違反,基準時間の計算はscore.tsと採点仕様へ。112行と一続き
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,112,5,,違反,結果画面と用語をそろえる決まりは遊び方の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,125,9,,違反,置き直しの加算条件はsessionと採点仕様へ。126–127行と一続き
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,126,9,,違反,例外条件は採点仕様、図との文言統一は遊び方の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,127,9,,違反,図の対比と直すの用語定義は遊び方の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,146,9,,違反,待ったと盤面を戻すの加算条件は採点仕様・sessionへ。147行と一続き
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,147,9,,違反,加算と減点の条件はscore.ts・採点仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,154,1,,違反,タブ構成・本番と同じ判定はGAME-007、選択の排他・例の寸法・説明順は遊び方の仕様と実装へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,268,19,,違反,静止図であることは無操作ハンドラと描画契約で表す
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,274,17,,違反,待ったの加算例外は採点仕様へ。275行と一続き
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,275,17,,違反,初出の呼び方の決まりは遊び方の文言仕様へ
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx,,,,未確認,構文木で19件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.test.tsx,10,1,,違反,readFramesのセレクタと期待値、inertの検査に重複。必要なら関数名を具体化
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.test.tsx,,,,未確認,構文木で1件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx,12,3,,違反,flowがcaptionに渡ることは描画で表現済み。削除
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx,20,1,,一部違反,幅の計算式の言い換えは削除。共通HowToPlayFlowFiguresと矢印幅・間隔を一致させる依存は共通定数で表す
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx,36,1,,違反,図の内容と回数の表示は描画・CorrectionCountExamples.test.tsx、見せ方の決まりは遊び方の仕様へ
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx,,,,未確認,構文木で3件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.test.tsx,30,1,,違反,unsolvedのfixtureと直後のsolvedへの12入力に重複。必要ならfixture名を具体化
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.test.tsx,,,,未確認,構文木で1件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,14,1,,一部違反,52–72pxは定数、幅制約はgetMagicSquareExampleWidthで表現。ゴールと同じ物に見せる寸法意図は遊び方の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,21,1,,違反,getMagicSquareExampleWidthの名前とminの式に重複。削除
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,26,1,,一部違反,35remの式の説明は削除。本番の数の欄との寸法整合は共有定数・外観契約へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,36,3,,違反,widthの省略時の値はwidth ?? getMagicSquareExampleWidthで表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,38,3,,違反,onSelectCellの有無とinteractionDisabledで表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,46,1,,違反,MagicSquareBoardの利用とクリア演出の一回性は実装・ExampleBoard.test.tsxで表現済み
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","53","3","","違反","onOpenTutorialの名前と呼出側、GAME-007の入口規定に重複。削除"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","63","1","","違反","盤面を戻す際の保持条件はsessionとPZL-014の採点契約へ。64–65行と一続き"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","64","1","","一部違反","リセットの説明は実装・仕様へ。時間の説明位置の意図は65行と一続きで遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","65","1","","違反","時間が戻ると読まれやすいという説明順の意図は遊び方の仕様へ。利用者確認の根拠は未確認"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","81","1","","違反","表の配置・比較の目的は遊び方の仕様へ。filterと表の描画からも読める"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","96","1","","違反","Object.entriesと満点定数、結果画面との順序契約で表現する"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","104","3","","違反","直後の採点行との説明分担は遊び方の文言設計へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","108","1","","違反","renderScoreRowsの分岐と表示文言、採点仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","111","5","","違反","基準時間の計算はscore.tsと採点仕様へ。112行と一続き"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","112","5","","違反","結果画面と用語をそろえる決まりは遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","125","9","","違反","置き直しの加算条件はsessionと採点仕様へ。126–127行と一続き"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","126","9","","違反","例外条件は採点仕様、図との文言統一は遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","127","9","","違反","図の対比と直すの用語定義は遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","146","9","","違反","待ったと盤面を戻すの加算条件は採点仕様・sessionへ。147行と一続き"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","147","9","","違反","加算と減点の条件はscore.ts・採点仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","154","1","","違反","タブ構成・本番と同じ判定はGAME-007、選択の排他・例の寸法・説明順は遊び方の仕様と実装へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","268","19","","違反","静止図であることは無操作ハンドラと描画契約で表す"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","274","17","","違反","待ったの加算例外は採点仕様へ。275行と一続き"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog.tsx","275","17","","違反","初出の呼び方の決まりは遊び方の文言仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.test.tsx","10","1","","違反","readFramesのセレクタと期待値、inertの検査に重複。必要なら関数名を具体化"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx","12","3","","違反","flowがcaptionに渡ることは描画で表現済み。削除"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx","20","1","","一部違反","幅の計算式の言い換えは削除。共通HowToPlayFlowFiguresと矢印幅・間隔を一致させる依存は共通定数で表す"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/CorrectionCountExamples.tsx","36","1","","違反","図の内容と回数の表示は描画・CorrectionCountExamples.test.tsx、見せ方の決まりは遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.test.tsx","30","1","","違反","unsolvedのfixtureと直後のsolvedへの12入力に重複。必要ならfixture名を具体化"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","14","1","","一部違反","52–72pxは定数、幅制約はgetMagicSquareExampleWidthで表現。ゴールと同じ物に見せる寸法意図は遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","21","1","","違反","getMagicSquareExampleWidthの名前とminの式に重複。削除"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","26","1","","一部違反","35remの式の説明は削除。本番の数の欄との寸法整合は共有定数・外観契約へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","36","3","","違反","widthの省略時の値はwidth ?? getMagicSquareExampleWidthで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","38","3","","違反","onSelectCellの有無とinteractionDisabledで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","46","1","","違反","MagicSquareBoardの利用とクリア演出の一回性は実装・ExampleBoard.test.tsxで表現済み"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx","61","3","","適合","MagicSquareBoard.tsx 357–359行のクリア演出effectが onClearAnimationComplete を依存に持ち、ExampleBoard.test.tsx 88–98行で再描画後の関数同一性を検査する。useCallback を必要とする理由として残す。"
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard.tsx,,,,未確認,構文木で7件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx","25","1","","違反","clear-animation.ts の MAGIC_SQUARE_CLEAR_HOLD_MS=280 とテストで advance(2000) する関係。実際の定数を使えば説明不要になるため名前付き定数で表現して削除。"
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx,38,1,,違反,countDrawnValuesの返却型とdata-givenによる分類に重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx,48,1,,違反,readLineSumsの名前と抽出条件に重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx,61,1,,一部違反,表示期間はGoalPlaybackのテストへ。読み上げ対象外のためqueryByLabelTextを使う理由は必要なら残す
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx,,,,未確認,構文木で4件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,17,1,,違反,待機時間の名前と値で表現し、読み取れる長さにする意図は遊び方の演出仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,20,1,,違反,配置間隔の名前と値、視認性の意図は演出仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,23,1,,違反,クリア前の待機時間は名前と値、視認性の意図は演出仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,28,1,,違反,goalWidthのmin式と名前付き定数で表現済み。削除
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,35,1,,違反,ゴール再生・スキップ・再生ボタン・動きを減らす設定の振る舞いはGAME-007とGoalPlayback.test.tsx、演出仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,52,3,,一部違反,タイマー使用の説明は削除。playCountを再起動の合図にする理由は54行の抑制理由と重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,53,3,,違反,settledのガードとclearTimeoutの処理に重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,54,3,,対象外,Biome抑制指令。依存配列のplayCountが再生開始の合図である理由を伴う
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,125,12,,違反,role=img・aria-hidden・inertで表現済み。静止図の読み上げ契約は共通仕様へ
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx,,,,未確認,構文木で9件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx,4,3,,違反,columnsの名前とtheadの描画で表現。行見出し列の契約は型で表す
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx,6,3,,違反,rowsとindex===0の分岐に重複。列数の一致は型または検査へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx,10,1,,違反,表の目的は遊び方の仕様、太字・数値幅・罫線はtableのクラスで表現済み
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx,,,,未確認,構文木で3件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,56,1,,違反,readShakenとplayRejectionShakeのmock.callsに重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,67,1,,一部違反,表示文言の連結は実装で表現。入れ子の可視層を選ぶ理由は共通のcaption層契約を確認して整理
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,105,1,,違反,getValueのboard引数とpadの検索で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,122,1,,違反,findHintedとdata-how-to-play-press-hintに重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,129,1,,違反,readMarksのaria-labelとdata属性の連結に重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,161,1,,違反,selectCellStateのindex===0とatの変換に重複。座標契約は型・名前へ
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx,,,,未確認,構文木で6件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,47,1,,一部違反,captionの各値の意味は型・分岐・テストへ。拒否理由を例に添える意図はGAME-007に沿う遊び方の仕様へ。揺れが小さいとの根拠は未確認
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,61,3,,違反,startStateの初期化・再生成の契約はuseTouchableExampleとテストへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,67,1,,違反,まだ・もうの文言選択の意図は遊び方の文言仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,70,1,,違反,valueUnitStyleの値と本番の札の寸法契約は共通定数で表す
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx","38","1","","違反","countDrawnValuesの返却型とdata-givenによる分類に重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx","48","1","","違反","readLineSumsの名前と抽出条件に重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.test.tsx","61","1","","一部違反","表示期間はGoalPlaybackのテストへ。読み上げ対象外のためqueryByLabelTextを使う理由は必要なら残す"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","17","1","","違反","待機時間の名前と値で表現し、読み取れる長さにする意図は遊び方の演出仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","20","1","","違反","配置間隔の名前と値、視認性の意図は演出仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","23","1","","違反","クリア前の待機時間は名前と値、視認性の意図は演出仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","28","1","","違反","goalWidthのmin式と名前付き定数で表現済み。削除"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","35","1","","違反","ゴール再生・スキップ・再生ボタン・動きを減らす設定の振る舞いはGAME-007とGoalPlayback.test.tsx、演出仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","52","3","","一部違反","タイマー使用の説明は削除。playCountを再起動の合図にする理由は54行の抑制理由と重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","53","3","","違反","settledのガードとclearTimeoutの処理に重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","54","3","","対象外","Biome抑制指令。依存配列のplayCountが再生開始の合図である理由を伴う"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback.tsx","125","12","","違反","role=img・aria-hidden・inertで表現済み。静止図の読み上げ契約は共通仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx","4","3","","違反","columnsの名前とtheadの描画で表現。行見出し列の契約は型で表す"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx","6","3","","違反","rowsとindex===0の分岐に重複。列数の一致は型または検査へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable.tsx","10","1","","違反","表の目的は遊び方の仕様、太字・数値幅・罫線はtableのクラスで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx","56","1","","違反","readShakenとplayRejectionShakeのmock.callsに重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx","67","1","","一部違反","表示文言の連結は実装で表現。入れ子の可視層を選ぶ理由は共通のcaption層契約を確認して整理"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx","105","1","","違反","getValueのboard引数とpadの検索で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx","122","1","","違反","findHintedとdata-how-to-play-press-hintに重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx","129","1","","違反","readMarksのaria-labelとdata属性の連結に重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.test.tsx","161","1","","違反","selectCellStateのindex===0とatの変換に重複。座標契約は型・名前へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","47","1","","一部違反","captionの各値の意味は型・分岐・テストへ。拒否理由を例に添える意図はGAME-007に沿う遊び方の仕様へ。揺れが小さいとの根拠は未確認"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","61","3","","違反","startStateの初期化・再生成の契約はuseTouchableExampleとテストへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","67","1","","違反","まだ・もうの文言選択の意図は遊び方の文言仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","70","1","","違反","valueUnitStyleの値と本番の札の寸法契約は共通定数で表す"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","75","1","","要追加確認","clamp(12px, 28cqmin, 18px) と bottom: calc(100% + 4px) はコードで表現済み。狭幅での2桁表示・指との非重複の根拠は実画面確認または既存証跡が必要。理由部分を未確定とする。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","88","1","","要追加確認","12px・top/right の値はコードで表現済み。札幅29pxや隣の札との重複回避は実画面・計測証跡の確認が必要。理由部分を未確定とする。"
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,99,1,,違反,listRegionCellIndexesの名前と二重Array.fromで表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,111,1,,違反,valueVerdictsの対応表と型で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,121,1,,違反,盤面ごとの操作と手がかりの表示はGAME-007、描画・TouchableExample.test.tsxへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,228,13,,対象外,Biome抑制指令。固定順の盤面の識別に関する理由を伴う
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,249,23,,違反,マスのコンテナ単位を設定する処理の言い換え。名前付き外観契約で表す
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,,,,未確認,構文木で11件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark.tsx,10,3,,違反,style: CSSProperties と17行目の absolute/style、TouchableExample.tsx 252・286行目の呼出で位置と寸法を表現。基準箱は親の配置契約で表し削除。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark.tsx,14,1,,違反,"CornerVerdictMark、HowToPlayVerdictMark と placement=""board-tag""、TouchableExample.tsx のマス・数の札での呼出に重複。削除。"
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark.tsx,,,,未確認,構文木で2件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,22,1,,違反,定数の名前と値、例の盤面寸法の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,25,1,,違反,MagicSquareExampleMemoの型で表現。atの座標契約は名前付きタプルへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,31,1,,一部違反,regionと4×4の説明は型・定数へ。範囲外を空にする理由はfixtureの検査で保証できるか確認
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,36,3,,一部違反,文字列の構文はparseExampleCellsと重複。fixture入力形式は型・構築関数で表し、初期違反なしの制約はテストへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,44,1,,違反,列挙値とlineVerdicts、表示の対応で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,102,1,,違反,sessionの初期化手順は関数名・reduce・startMagicSquareSessionFromCurrentBoardで表現済み。時間の契約はテストへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,139,1,,違反,getMagicSquareExampleCellIndexとrow/columnの型に重複。0始まりは名前付き座標型へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,161,1,,違反,judgeMagicSquareExampleRowとmagicSquareLineStatusPhrasesの参照で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,178,1,,違反,null分岐とisMagicSquareGivenCellで表現済み
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts,,,,未確認,構文木で9件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts,26,1,,違反,"31行目の rows: [""14 +4 +5 ."", ...emptyRows] の言い換え。初期盤面の記法は createMagicSquareExampleSession の契約で表し削除。"
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts,49,1,,違反,pressAll の presses.reduce、start の既定値、戻り値型 state/progress と重複。削除。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts,171,1,,違反,listHintsShownWhileFollowing の名前、179–180行目の hints.length + 1 と slice、239–244行目のテスト期待値で表現済み。削除。
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts,,,,未確認,構文木で3件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,14,1,,違反,判別共用体が盤面番号と押す対象を表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,24,1,,違反,sessionsとinputModeの型で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,48,1,,違反,結果型とpressMagicSquareExampleの分岐で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,54,1,,違反,各操作の分岐・本番関数の呼出・状態の保持は実装とexample-hint.test.tsへ。選択の排他は遊び方の仕様へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,119,1,,違反,stepとbaselineの型・findMagicSquareExampleHintの比較で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,167,1,,一部違反,逆順探索の説明は削除。選択を維持して次の手を行う前提は手がかりの契約・テストへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,200,1,,違反,restartHintの条件式で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,213,1,,一部違反,分岐の説明は削除。拒否される手も進行対象にする意図は遊び方の手がかり仕様・テストへ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,246,1,,違反,findMagicSquareExampleHintの分岐と手がかりのテストで表現する
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts,,,,未確認,構文木で9件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts,3,1,,違反,例間で選択を一つにする動作は select の他IDへの deselect 呼出で表現済み。本番と同じ選択規則にそろえる意図は魔方陣の遊び方の仕様へ置く。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts,8,3,,違反,register の引数 deselect、戻り値関数と実装17–21行目の set/delete を言い換え。解除契約は戻り値名やテストで表し削除。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts,10,3,,違反,select(exampleId) と24–28行目の other !== exampleId / deselect() の言い換え。必要なら selectExclusive 等の名前とテストで表す。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts,36,1,,違反,useMagicSquareExampleSelection、onDeselect と register/select の呼出、optional chaining で表現済み。Contextなしの契約はテストで表し削除。
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts,,,,未確認,構文木で4件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.test.ts,56,1,,違反,followHints の map/switch と本番 session 関数の呼出、cell 分岐の deselectMagicSquareSessionCell が説明そのもの。削除。
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","99","1","","違反","listRegionCellIndexesの名前と二重Array.fromで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","111","1","","違反","valueVerdictsの対応表と型で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","121","1","","違反","盤面ごとの操作と手がかりの表示はGAME-007、描画・TouchableExample.test.tsxへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","228","13","","対象外","Biome抑制指令。固定順の盤面の識別に関する理由を伴う"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","249","23","","違反","マスのコンテナ単位を設定する処理の言い換え。名前付き外観契約で表す"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark.tsx","10","3","","違反","style: CSSProperties と17行目の absolute/style、TouchableExample.tsx 252・286行目の呼出で位置と寸法を表現。基準箱は親の配置契約で表し削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark.tsx","14","1","","違反","CornerVerdictMark、HowToPlayVerdictMark と placement=""board-tag""、TouchableExample.tsx のマス・数の札での呼出に重複。削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","22","1","","違反","定数の名前と値、例の盤面寸法の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","25","1","","違反","MagicSquareExampleMemoの型で表現。atの座標契約は名前付きタプルへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","31","1","","一部違反","regionと4×4の説明は型・定数へ。範囲外を空にする理由はfixtureの検査で保証できるか確認"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","36","3","","一部違反","文字列の構文はparseExampleCellsと重複。fixture入力形式は型・構築関数で表し、初期違反なしの制約はテストへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","44","1","","違反","列挙値とlineVerdicts、表示の対応で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","102","1","","違反","sessionの初期化手順は関数名・reduce・startMagicSquareSessionFromCurrentBoardで表現済み。時間の契約はテストへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","139","1","","違反","getMagicSquareExampleCellIndexとrow/columnの型に重複。0始まりは名前付き座標型へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","161","1","","違反","judgeMagicSquareExampleRowとmagicSquareLineStatusPhrasesの参照で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board.ts","178","1","","違反","null分岐とisMagicSquareGivenCellで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts","26","1","","違反","31行目の rows: [""14 +4 +5 ."", ...emptyRows] の言い換え。初期盤面の記法は createMagicSquareExampleSession の契約で表し削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts","49","1","","違反","pressAll の presses.reduce、start の既定値、戻り値型 state/progress と重複。削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.test.ts","171","1","","違反","listHintsShownWhileFollowing の名前、179–180行目の hints.length + 1 と slice、239–244行目のテスト期待値で表現済み。削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","14","1","","違反","判別共用体が盤面番号と押す対象を表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","24","1","","違反","sessionsとinputModeの型で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","48","1","","違反","結果型とpressMagicSquareExampleの分岐で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","54","1","","違反","各操作の分岐・本番関数の呼出・状態の保持は実装とexample-hint.test.tsへ。選択の排他は遊び方の仕様へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","119","1","","違反","stepとbaselineの型・findMagicSquareExampleHintの比較で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","167","1","","一部違反","逆順探索の説明は削除。選択を維持して次の手を行う前提は手がかりの契約・テストへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","200","1","","違反","restartHintの条件式で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","213","1","","一部違反","分岐の説明は削除。拒否される手も進行対象にする意図は遊び方の手がかり仕様・テストへ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-hint.ts","246","1","","違反","findMagicSquareExampleHintの分岐と手がかりのテストで表現する"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts","3","1","","違反","例間で選択を一つにする動作は select の他IDへの deselect 呼出で表現済み。本番と同じ選択規則にそろえる意図は魔方陣の遊び方の仕様へ置く。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts","8","3","","違反","register の引数 deselect、戻り値関数と実装17–21行目の set/delete を言い換え。解除契約は戻り値名やテストで表し削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts","10","3","","違反","select(exampleId) と24–28行目の other !== exampleId / deselect() の言い換え。必要なら selectExclusive 等の名前とテストで表す。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/example-selection.ts","36","1","","違反","useMagicSquareExampleSelection、onDeselect と register/select の呼出、optional chaining で表現済み。Contextなしの契約はテストで表し削除。"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.test.ts","56","1","","違反","followHints の map/switch と本番 session 関数の呼出、cell 分岐の deselectMagicSquareSessionCell が説明そのもの。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.test.ts","245","3","","違反","readColumnStatuses、frames.map と evaluateMagicSquareLine の column 指定で表現済み。削除。"
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.test.ts,,,,未確認,構文木で2件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts","23","1","","違反","MagicSquareExampleControl の union と各 controls 配列、本番部品の描画が表す。文面の順序説明は memoOperationExample の memo, undo とも一致しない。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts","29","1","","違反","boards/arrangement/controls/hints の型と各例の stacked 指定で表現済み。表示方針は文書に置く。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts","40","1","","違反","MagicSquareHowToPlayFlowFigure の frames: MagicSquareSession[] と生成処理、game-structure.md にある本番sessionの共用契約で表現済み。削除。"
@@ -129,26 +113,22 @@ file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts","250","1","","違反","flowStart の rows と選択マス、correctionCountFlows の16/9を与えるケースとテストが説明する。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts","266","1","","違反","createFlow(first,second) の place を2回呼ぶ処理と frames/steps で表現済み。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts","281","1","","違反","changed/unchanged と createFlow(16,11)/(9,11)、figure-boards.test.ts の置き直し回数の検証で表現済み。削除。"
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards.ts,,,,未確認,構文木で21件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/press-hint-placement.ts","7","1","","一部違反","frame=edge・outline=rounded・pointer=bottom-edge は値で読めるので削除。角にもメモがあり指と枠を中身にかけないという理由は、盤面のメモ配置と照合できるので短く残す。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/press-hint-placement.ts","21","1","","一部違反","frame=outside・outline=round・pointer=outside-corner の列挙は削除。MagicSquareMemoToggle の丸形と鉛筆に指や枠を重ねない理由だけ残す。"
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/press-hint-placement.ts,,,,未確認,構文木で2件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,30,3,,違反,valueStatesForの名前とlistMagicSquareSessionValueStatesで表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,33,3,,違反,operationの型と効果音・揺れの利用側で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,35,3,,違反,operationBoardと利用側の盤面番号の比較で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,37,3,,違反,clearedの計算と各操作のガードで表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,39,3,,違反,canUndoForの名前・型・実装で表現済み
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,73,1,,一部違反,操作・状態・効果音は実装とテストへ。startStateとinitialの異なる役割は型・テストで明示し、再生成の契約は利用側へ
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,100,3,,適合,結果画面のない例ではclearingを維持する理由が非自明で、直後の効果音フックの引数に対応
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,103,3,,違反,pressの状態更新・手がかり更新・reportChange・返却の言い換え
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,130,3,,違反,useMagicSquareExampleSelectionのコールバックとsetOperation(null)に重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,153,5,,違反,直後のsetOperation(null)と操作契約に重複
-comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,181,3,,違反,undoの実装と本番の待ったの契約に重複。音・揺れの有無はテストへ
-file,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts,,,,未確認,構文木で11件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","30","3","","違反","valueStatesForの名前とlistMagicSquareSessionValueStatesで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","33","3","","違反","operationの型と効果音・揺れの利用側で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","35","3","","違反","operationBoardと利用側の盤面番号の比較で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","37","3","","違反","clearedの計算と各操作のガードで表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","39","3","","違反","canUndoForの名前・型・実装で表現済み"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","73","1","","一部違反","操作・状態・効果音は実装とテストへ。startStateとinitialの異なる役割は型・テストで明示し、再生成の契約は利用側へ"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","100","3","","適合","結果画面のない例ではclearingを維持する理由が非自明で、直後の効果音フックの引数に対応"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","103","3","","違反","pressの状態更新・手がかり更新・reportChange・返却の言い換え"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","130","3","","違反","useMagicSquareExampleSelectionのコールバックとsetOperation(null)に重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","153","5","","違反","直後のsetOperation(null)と操作契約に重複"
+"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example.ts","181","3","","違反","undoの実装と本番の待ったの契約に重複。音・揺れの有無はテストへ"
 "comment","frontend/src/games/magic-square/ui/MagicSquareMemoToggle.tsx","12","3","","違反","overlay?: ReactNode とボタン内部の {overlay}、TouchableExample の呼び出しで表現済み。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareMemoToggle.tsx","16","1","","違反","active/onToggle と aria-pressed、rounded-full・magicSquareTone.memoInk が説明済み。外観方針は正本文書へ。削除。"
-file,frontend/src/games/magic-square/ui/MagicSquareMemoToggle.tsx,,,,未確認,構文木で2件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
-file,frontend/src/games/magic-square/ui/MagicSquareNumberPad.test.tsx,,,,候補なし,構文木とコメント記号の行検索で候補0件。
+"file","frontend/src/games/magic-square/ui/MagicSquareNumberPad.test.tsx","","","","候補なし","構文木とコメント記号の行検索で候補0件。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","15","1","","一部違反","value/recallId と TutorialCue の呼び出しで通知契約は読める。札の行が詰まるため指を外に出さない理由は placement=center に移して残す。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","21","1","","違反","MagicSquareValueRejection の id/value と useLayoutEffect の id比較・playRejectionShake で表現済み。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","29","3","","違反","valueStates.map の index+1 と盤面サイズから用意する配列、数の昇順を確認するテストで表現済み。削除。"
@@ -169,4 +149,3 @@ file,frontend/src/games/magic-square/ui/MagicSquareNumberPad.test.tsx,,,,候補�
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","237","9","","違反","flexBasisとjustify-endで右寄せ・空き枠の割当が表現済み。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","238","9","","違反","数の札と待ったを押し間違えない位置にする決まりと理由はPZL-014のプレイ体験に記載済み。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","245","15","","対象外","biome-ignore lint/suspicious/noArrayIndexKey は検査抑止指令。末尾の空き枠の順が識別になるという理由が key={slot} に対応する。指令を通常コメントの削除対象にしない。"
-file,frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx,,,,未確認,構文木で20件抽出。初回候補ID一覧との個別照合・抽出漏れ／誤検出の最終確認は未完了。
