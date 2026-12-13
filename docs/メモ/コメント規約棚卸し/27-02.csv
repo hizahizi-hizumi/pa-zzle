@@ -1,0 +1,84 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,16,1,,違反,SCR-001に額とゲームホームの台紙の同一性が規定済み。型の役割と描画方針の説明は削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,18,3,,違反,全問の番号順はfindZukanOpenSheetのsection.problems.mapとGAME-009の番号規則で表現済み。削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,22,3,,一部違反,firstRowの意味は名前で表せる。focusIndexから算出する位置はgetZukanSheetPreviewで表現済み。0始まりの座標契約は必要なら型・テストで明示する。説明を削除し座標契約を表現する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,24,3,,一部違反,lastOpenableRowの意味は名前の言い換え。末尾を越えて開かない理由はgame-frame-transit.tsの上限処理と対応する非自明な制約。上限計算の直上へ理由だけ移す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,26,3,,違反,appearanceKeyの役割は名前とキャッシュ参照で明らか。実際にはlastOpenableRowもキーに含むため説明が不完全。削除しキー同値性はテストで確かめる。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,30,1,,違反,座標・寸法の列挙は型で明らか。単位は型名やフィールド名にセル単位であることを表す。コメントを削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,38,1,,違反,sheetとgroovesのリテラルおよびpaintZukanSheetの分岐の説明。必要ならsheetをfilled-sheet等へ改名して削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,41,1,,一部違反,色の名称説明は定数名で読める。zukan-problem-appearance.tsとglobals.cssの明色時の値に一致するが暗色の値は異なる。別描画の色を一致させる制約は共有定数等で表現し、無条件に一致するとの説明を削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,48,1,,違反,"型名とPartial<Record<ZukanProblemStatus,string>>の言い換え。削除する。"
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,53,1,,一部違反,状態別の色という説明は名前で読める。キャンバス用にCSSトークンの実値が要る理由は非自明で、getComputedStyleとgetPropertyValueの呼出が裏付ける。後者の理由だけを値取得の直上に残す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,67,1,,適合,findZukanPieceShapeは4辺の-1/0/1の組合せを返すため形の数が有限。形ごとにPath2Dを保持する理由としてMapの直上に残す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,80,1,,違反,隣のタブが範囲に入るため外側1マスを含むことと番号順はzukan-sheet-preview.test.tsの9行目以降で明示済み。削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,106,1,,一部違反,107行の拡縮と108行の行範囲はsetTransform・境界比較で表現可能。109行の同一境界を利用して色単位に描画をまとめる理由はfindZukanPieceShapeの共有辺とfills/groovesの処理に基づくため残す。描画同値性はテストで補い、前2文を削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,160,1,,一部違反,描画要求という説明は型名で読める。Workerへ送れる値に限る制約はencodeInWorkerのpostMessageに根拠がある。構造化複製可能な契約だけ残す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,171,1,,違反,PNGは両経路のimage/png、nullは戻り値型とgetContext分岐で読める。削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,211,1,,一部違反,数の上限はMAX_RASTER_WORKER_COUNTで読める。複数Workerに分配する理由はencodeInWorkerの巡回分配で裏付けられるが3という上限の根拠はない。分配の理由だけ適切な位置に残し上限の言い換えは削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,234,1,,違反,rasterWorkers=nullとpendingRepliesへのnull通知、rasterizeZukanSheetのフォールバックで表現済み。テストで失敗後の経路を固定して削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,242,1,,違反,Worker[]|nullとWorker・OffscreenCanvasの存在確認の説明。削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,272,1,,違反,ZukanSheetPictureのurlとreleaseの寿命はURL.revokeObjectURLで表現済み。利用後の無効化はテストで固定し削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,278,1,,一部違反,279行は引数・戻り値の説明。280行の主スレッドを塞がない理由はWorkerとscheduleIdleTaskに根拠あり。281行はdecodeを待つ理由を残すが同一URLなら常に復号を再利用するとの保証はコードで立証されないため削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,313,3,,適合,imageをreleaseの閉包から参照しnullにする処理はデコード済みImageの参照を保持するためであり、単なる未使用変数に見える実装の理由を説明する。直上に残す。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,331,1,,一部違反,上限の説明は定数名で読める。game-catalog.tsの14ゲーム×2向き=28に対して32を確保する容量設計の理由は残す。ただし異なる画面寸法や状態もキーに含むため全向きを必ず保持する保証とはしない。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,335,1,,違反,336行の画面と台紙の一致はSCR-001とGAME-009、337行の中央寄せはfirstRowの計算、338行の再利用はMap参照で表現済み。中央寄せと再利用はテストに表しコメントを削除する。
+comment,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,381,3,,違反,MAX_PREVIEW_COUNTの判定とMapの先頭削除で明らかなFIFO上限制御。容量と追い出し順をテストで表し削除する。
+file,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,,,,確認済み,全390行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。24件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/ui/zukan-sheet-raster-worker.ts,,,,候補なし,全24行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+file,frontend/src/features/zukan/zukan-collection.test.ts,,,,候補なし,全516行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+comment,frontend/src/features/zukan/zukan-collection.ts,20,3,,違反,現行問題集で引けない履歴を使わない決まりはGAME-009、nullは型とcollectZukanPlaysの分岐、テスト357行目で表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,27,3,,違反,GAME-009の番号規則およびcollection.test.tsの128行目で保証する順序。listPoolProblemIdsの契約はテストで保持し削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,41,3,,違反,GAME-009の問題ごとの出来とaddClearのperformance.moves??nullで表現済み。非計測の型とテストで表し削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,43,3,,違反,GAME-009の問題ごとの出来とaddClearのperformance.mistakeCount??nullで表現済み。非計測の型とテストで表し削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,57,3,,違反,deriveGameZukanの通し番号とcollection.test.tsの128行目が順序を保証する。GAME-009にも規定済み。削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,63,3,,違反,difficultyLevels.mapとcollection.test.tsの128行目、GAME-009の番号規則で表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,267,3,,違反,collectZukanPlaysとlatestPlayの共有、およびcollection.test.tsの338・411行目で契約を表現済み。difficultyをlatestPlayedDifficulty等に改名して削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,269,3,,違反,playedAtの名前とcollectZukanPlaysのcompletedAt・abandonedAt、テスト411行目により説明済み。削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,274,1,,違反,collectZukanPlaysを共有しlistPoolProblemIdsを要求しない引数型と処理で表現済み。全問展開しないことはテストで固定して削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,328,1,,違反,ZukanSheetPlaceの型とgameId・difficulty・problemId・indexの列挙の言い換え。indexをsheetIndex等で明確にし削除する。
+comment,frontend/src/features/zukan/zukan-collection.ts,336,1,,違反,findZukanSheetPlaceの名前、PlayRecord引数、null型とindexOfの分岐、GAME-009の現行問題集規則で読める。削除する。
+file,frontend/src/features/zukan/zukan-collection.ts,,,,確認済み,全352行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。11件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+comment,frontend/src/features/zukan/zukan-continuation.test.ts,9,1,,違反,"toTargetのstartsWith(""p-"")の言い換え。テスト用の名前をtoExistingPoolTarget等とし削除する。"
+comment,frontend/src/features/zukan/zukan-continuation.test.ts,105,7,,違反,goneのIDと時刻9000、toTargetの条件、122行目のテストで条件が表現されている。必要なら変数名で不適格な最新記録を示し削除する。
+file,frontend/src/features/zukan/zukan-continuation.test.ts,,,,確認済み,全163行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。2件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+comment,frontend/src/features/zukan/zukan-continuation.ts,17,1,,違反,findNewestPlayTimesがrecord/attemptの時刻のみ集計することと55行目以降の探索で表現済み。findNewestUnvalidatedPlayTimes等の名前で表し削除する。
+comment,frontend/src/features/zukan/zukan-continuation.ts,55,3,,適合,game-catalog-entry.tsのresolveRecordProblemPlayTargetはcanSelectProblemByIdを呼び、games/problem-id.tsのcreateProblemPoolIndexは初回に全難易度の全問を走査する。56行と一体の遅延計算理由として残す。実測の速さではなく全件索引構築のコストを述べる。
+comment,frontend/src/features/zukan/zukan-continuation.ts,56,3,,適合,newestTimeは適格な履歴の時刻の上限であり、降順に走査してlatest.playedAt以下で停止できる。continuation.test.tsの130行目が早期打切りを裏付ける。55行と一体の手続きの理由として残す。
+file,frontend/src/features/zukan/zukan-continuation.ts,,,,確認済み,全90行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。3件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/zukan-filter.test.ts,,,,候補なし,全649行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+comment,frontend/src/features/zukan/zukan-filter.ts,17,1,,違反,"listCountOptionsのmin:count,max:countとfilter.test.tsの96・159行目で表現済み。必要なら単一値と範囲を型で分け削除する。"
+comment,frontend/src/features/zukan/zukan-filter.ts,30,3,,違反,listCountOptionsの数値sort、listBoardSizeOptionsの行列sortとfilter.test.tsの96行目で表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,39,3,,違反,axes.flatMapとoptions.length<2の分岐、filter.test.tsの96行目で表現済み。選択肢が1つでは分けられないのは条件の自明な説明。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,112,5,,違反,valuesがnullなら格納しない処理とmatcher、filter.test.tsの174・374行目で表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,142,3,,適合,GameHomeScreen.tsxの446行目で問題集特徴取得器を保持し、openProblemsの変化後も難易度キーで再利用する。問題集がホーム滞在中に不変というキャッシュ前提はテスト198行目の再利用確認だけでは説明できないため残す。
+comment,frontend/src/features/zukan/zukan-filter.ts,248,1,,違反,noZukanFilterConditionsとmatcherの空配列条件、filter.test.tsの356行目の条件組合せで表現可能。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,293,1,,違反,levelFeaturesのnull型とfeatureConditions.everyの判定、filter.test.tsの374・406行目で表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,416,1,,違反,種類内ORと他の種類の条件を残す数え方はGAME-009の絞り込み規則にあり、filter.test.tsの463・492・510行目で確認される。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,444,3,,違反,arrangeZukanProblemsの安定分割とfilter.test.tsの561行目で保証済み。削除する。
+comment,frontend/src/features/zukan/zukan-filter.ts,449,1,,違反,matched/unmatched配列への順次追加と連結、filter.test.tsの561行目が説明済み。削除する。
+file,frontend/src/features/zukan/zukan-filter.ts,,,,確認済み,全463行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。10件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/zukan-last-viewed-storage.test.ts,,,,候補なし,全193行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+comment,frontend/src/features/zukan/zukan-last-viewed-storage.ts,14,1,,適合,同一v1キーの旧データを新しい形式として読める互換性の理由。parseViewedSectionが従来の評価段階を許容しstorage.test.tsの94-104行が旧形式の読込を確認する。キー直上に残す。
+comment,frontend/src/features/zukan/zukan-last-viewed-storage.ts,94,3,,適合,保存失敗を握りつぶす理由は図鑑閲覧を継続するためであり、GAME-009の保存が変化表示専用である契約とstorage.test.tsの177-191行が根拠。catch直上またはtry直上に残す。
+file,frontend/src/features/zukan/zukan-last-viewed-storage.ts,,,,確認済み,全103行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。2件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/zukan-last-viewed.test.ts,,,,候補なし,全153行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+comment,frontend/src/features/zukan/zukan-last-viewed.ts,18,1,,違反,Partialの欠落の意味はlistZukanViewedStatusesの指定難易度だけ保存する処理とGAME-009の難易度別保存規則で表せる。テストに欠落と空の区別を明示して削除する。
+comment,frontend/src/features/zukan/zukan-last-viewed.ts,28,3,,違反,findZukanChangesのsectionChanges.size>0とlistUnchangedZukanDifficulties、last-viewed.test.tsの148行目で表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-last-viewed.ts,96,7,,違反,optional chainingでundefinedを渡しfindProblemChangeがuntouchedに変換する契約。難易度欠落のケースをテストで明示し削除する。
+file,frontend/src/features/zukan/zukan-last-viewed.ts,,,,確認済み,全111行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。3件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/zukan-number.test.ts,,,,候補なし,全48行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+comment,frontend/src/features/zukan/zukan-number.ts,6,3,,違反,PlayTimelineRow.tsxがproblemCountをgetZukanNumberDigitCountへ渡し、zukan-number-format.tsで桁数を算出する。用途は利用箇所と名前で表現し削除する。
+comment,frontend/src/features/zukan/zukan-number.ts,10,1,,違反,FindZukanNumberのnull型、getNumbersの検索とnumber.test.tsの2/a・5/unknownケースで表現済み。削除する。
+file,frontend/src/features/zukan/zukan-number.ts,,,,確認済み,全41行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。2件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/zukan-open-sheet.test.ts,,,,候補なし,全162行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
+comment,frontend/src/features/zukan/zukan-open-sheet.ts,15,1,,違反,findZukanOpenSectionの優先順位と空台紙除外はfilterとnull合体の連鎖、open-sheet.test.tsの90・96・105行目で表現済み。製品の決まりとして必要ならSCR-002等に置きコメントは削除する。
+comment,frontend/src/features/zukan/zukan-open-sheet.ts,34,1,,違反,ZukanOpenSheetの型のフィールド説明とSCR-001の表示目的。番号順はsection.problems.mapで表現済み。削除する。
+comment,frontend/src/features/zukan/zukan-open-sheet.ts,37,3,,違反,GAME-009の前回からの変化に規定済みでopen-sheet.test.tsの123行目にテストがある。削除する。
+comment,frontend/src/features/zukan/zukan-open-sheet.ts,39,3,,違反,findLatestSolvedIndexの難易度比較・findIndexおよびnumber|nullで明示済み。台紙外のケースはテストで固定し削除する。
+comment,frontend/src/features/zukan/zukan-open-sheet.ts,80,1,,一部違反,lastViewedの説明は名前で読める。zukanとgame/recordsが同じ履歴由来という引数間の不変条件は型だけで分からずgame-sheet-previews.tsのfindOpenSheetが実際に同じrecordsを渡す。前提だけ残すか引数構成で保証する。
+comment,frontend/src/features/zukan/zukan-open-sheet.ts,105,1,,一部違反,106・107行と109行の処理は返却マップとガードおよびopen-sheet.test.tsの148行目で表現可能。108行のnull時に書かない理由はfindZukanChangesがnull時は変化なしとする一方で部分保存時は他の解いた問題が新規扱いになるため必要。理由のみ該当ガードの直上に残す。
+file,frontend/src/features/zukan/zukan-open-sheet.ts,,,,確認済み,全134行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。6件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+comment,frontend/src/features/zukan/zukan-sheet-opening.ts,1,1,,一部違反,2行目の役割と3行目の画面連続性はSCR-001・SCR-002およびgame-frame-transit.tsのhand呼出で表現可能。小数の行を持つ理由はZukanProblemSheet.tsxの237-244行の端数スクロールに根拠があるため残す。
+comment,frontend/src/features/zukan/zukan-sheet-opening.ts,11,1,,違反,peekOpeningZukanSheetRowの名前・初期値0・clear時の0代入の説明。削除する。
+file,frontend/src/features/zukan/zukan-sheet-opening.ts,,,,確認済み,全18行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。2件。抽出漏れ・誤検出なし。初回個別ID一覧は未提供のため空欄。
+file,frontend/src/features/zukan/zukan-viewed-history.ts,,,,候補なし,全4行を構文解析（エラー0）しコメント開始位置を全原文の //・/* と照合。0件。抽出漏れ・誤検出なし。
