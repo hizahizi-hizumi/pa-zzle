@@ -29,3 +29,13 @@ file,frontend/src/games/bridges/ui/SeaWideWaves.tsx,1,,,未確認,個別判定�
 file,frontend/src/games/bridges/ui/WavePattern.tsx,1,,,未確認,個別判定・候補なし・抽出漏れ・誤検出の確認未実施。
 file,frontend/src/games/bridges/ui/board-settle-delay.ts,1,,,未確認,個別判定・候補なし・抽出漏れ・誤検出の確認未実施。
 file,frontend/src/games/bridges/ui/board/BridgesBoard.test.tsx,1,,,未確認,個別判定・候補なし・抽出漏れ・誤検出の確認未実施。
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/ExampleBoard.tsx","53","1","","要追加確認","max(18px, calc(... * 0.42)) はコードで読める。320pxでの可読性・島との非重複の実測根拠が未確認。値の説明を削り理由の根拠を確認する。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/ExampleBoard.tsx","69","1","","違反","renderHint の getBridgesHintPlacement と共通手がかりの描画、toPlacementStyle が内容を表す。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/ExampleBoard.tsx","98","1","","違反","BridgesBoard の props・候補位置の算出・HowToPlayVerdictMark・touchScrollLock が実装を表す。共通盤面の再使用は game-structure.md の遊び方規定にある。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/caption-words.ts","1","1","","違反","overIslandsReason の識別子と多すぎの島という値、利用側の条件で表現する。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/caption-words.ts","4","1","","違反","crossingWords と allowed/disallowed/placed/removed/ambiguous のキーが説明済み。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/caption-words.ts","9","3","","違反","removed と橋が外れたという値、盤面の巡回規則で表現する。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/caption-words.ts","11","3","","違反","ambiguous とどちらの橋か決まらないという値が状況を表す。操作規則は本番の判定に置く。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/hint-placement.test.ts","19","1","","違反","getExpectedTarget の名前・BoardTarget 戻り値と hint.kind 分岐で表現済み。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/hint-placement.test.ts","41","1","","違反","expectedDragCorner の名前と drag 分岐・座標から求める処理が表す。削除。"
+"comment","frontend/src/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample/hint-placement.test.ts","66","3","","違反","findIndex で同じ JSON 表現を持つ最初の要素だけを残すことが実装から読める。削除。"
