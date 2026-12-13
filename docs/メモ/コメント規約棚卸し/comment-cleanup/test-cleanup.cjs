@@ -34,6 +34,8 @@ const sourcePath = 'frontend/src/example.tsx';
 const plan = stripSource(ts, sourcePath, original);
 assert.equal(plan.removed, 5);
 assert.equal(plan.kept.length, 4);
+const shader = 'const source = /* glsl */ `void main() {}`;';
+assert.equal(stripSource(ts, 'frontend/src/shader.ts', shader).output, shader);
 assert.equal(analyze(ts, sourcePath, original).fingerprint, analyze(ts, sourcePath, plan.output).fingerprint);
 assert.ok(plan.output.includes('"//文字列 /* 文字列 */"'));
 assert.ok(plan.output.includes('// JSX文字列 /* 文字列 */'));

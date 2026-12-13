@@ -55,6 +55,7 @@ function isGenerated(source) {
 
 function protectReason(raw) {
   if (/^\/\/\//.test(raw)) return 'triple-slash';
+  if (/^\/\*\s*glsl\s*\*\/$/i.test(raw)) return 'shader-language-marker';
   if (/^\/\*!|(?:\b(?:copyright|license|licence|SPDX|all rights reserved)\b|著作権|ライセンス)/i.test(raw)) return 'license';
   if (/(?:\b(?:security|vulnerability|XSS|CSRF|CSP|SSRF|sanitiz\w*|injection)\b|セキュリティ|脆弱性|攻撃|無害化|認証|認可)/i.test(raw)) return 'security-marker';
   if (/(?:\b(?:eslint|biome|prettier|rome|tslint|stylelint|istanbul|c8|v8|deno|oxlint|jslint|jsHint)[- :](?:ignore|disable|enable|lint|check)|\b(?:noinspection|sourceMappingURL|sourceURL|webpack\w*|vite-ignore|rollup\w*|esbuild\w*|fallthrough|fall through|lint-ignore)\b|[#@]\s*__\w+__|[#@]\s*(?:region|endregion)\b)/i.test(raw)) return 'tool-directive';
