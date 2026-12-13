@@ -4,9 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { createHash, randomUUID } = require('node:crypto');
+const { readLedger, selectComments } = require('./ledger.cjs');
 
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const usage = 'node comment-cleanup.cjs <strip|verify> --base <40桁のコミットSHA> [--apply] [--json] [--root <path>] --typescript <TypeScript 5.8.3 package path>';
+const usage = 'node comment-cleanup.cjs <strip|verify> --base <40桁のコミットSHA> --audit-base <棚卸し基準SHA> [--apply] [--json] [--root <path>] --typescript <TypeScript 5.8.3 package path>';
 
 function options(argv) {
   const [mode, ...rest] = argv;
@@ -19,13 +20,14 @@ function options(argv) {
     seen.add(arg);
     if (arg === '--apply') result.apply = true;
     else if (arg === '--json') result.json = true;
-    else if (['--root', '--base', '--typescript'].includes(arg)) {
+    else if (['--root', '--base', '--audit-base', '--typescript'].includes(arg)) {
       const value = rest[++i];
       if (!value || value.startsWith('--')) throw new Error(`値がありません: ${arg}`);
       result[arg.slice(2)] = value;
     } else throw new Error(`不明な引数: ${arg}`);
   }
   if (!/^[a-f0-9]{40}$/i.test(result.base ?? '')) throw new Error('--base に完全なコミットSHAが必要です');
+  if (!/^[a-f0-9]{40}$/i.test(result['audit-base'] ?? '')) throw new Error('--audit-base に完全な棚卸し基準コミットSHAが必要です');
   if (!result.typescript) throw new Error('--typescript に TypeScript 5.8.3 のパッケージパスを指定してください');
   if (mode === 'verify' && result.apply) throw new Error('verify は読み取り専用です');
   result.root = fs.realpathSync(result.root);
@@ -55,10 +57,11 @@ function isGenerated(source) {
 
 function protectReason(raw) {
   if (/^\/\/\//.test(raw)) return 'triple-slash';
+  if (/^\/\*\s*glsl\s*\*\/$/i.test(raw)) return 'shader-language-marker';
   if (/^\/\*!|(?:\b(?:copyright|license|licence|SPDX|all rights reserved)\b|著作権|ライセンス)/i.test(raw)) return 'license';
   if (/(?:\b(?:security|vulnerability|XSS|CSRF|CSP|SSRF|sanitiz\w*|injection)\b|セキュリティ|脆弱性|攻撃|無害化|認証|認可)/i.test(raw)) return 'security-marker';
   if (/(?:\b(?:eslint|biome|prettier|rome|tslint|stylelint|istanbul|c8|v8|deno|oxlint|jslint|jsHint)[- :](?:ignore|disable|enable|lint|check)|\b(?:noinspection|sourceMappingURL|sourceURL|webpack\w*|vite-ignore|rollup\w*|esbuild\w*|fallthrough|fall through|lint-ignore)\b|[#@]\s*__\w+__|[#@]\s*(?:region|endregion)\b)/i.test(raw)) return 'tool-directive';
-  const proseTags = new Set(['param','arg','argument','returns','return','example','see','remarks','description','summary','throws','exception','author','since','version','link','linkplain','linkcode']);
+  const proseTags = new Set(['param','arg','argument','returns','return','example','see','remarks','description','summary','throws','exception','author','since','version','link','linkplain','linkcode','theme','container']);
   for (const match of raw.matchAll(/@([A-Za-z][\w-]*)\b/g)) {
     if (!proseTags.has(match[1].toLowerCase())) return 'at-directive-or-metadata';
   }
@@ -114,26 +117,18 @@ function analyze(ts, relative, source) {
   }
   visit(sf);
   scanGap(source.length);
-  let group = [];
-  function finishGroup() {
-    const reason = group.find(comment => comment.protected)?.protected;
-    if (reason) for (const comment of group) comment.protected ??= `adjacent:${reason}`;
-    group = [];
-  }
-  for (const comment of comments) {
-    if (group.length && !/^[ \t]*(?:(?:\r\n|\r|\n|\u2028|\u2029)[ \t]*)?$/.test(source.slice(group.at(-1).end, comment.start))) finishGroup();
-    group.push(comment);
-  }
-  finishGroup();
   return { fingerprint: fingerprint.digest('hex'), comments };
 }
 
-function stripSource(ts, relative, source) {
+function stripSource(ts, relative, source, records, baselineMatches) {
   const before = analyze(ts, relative, source);
+  const { decisions, unmatched } = selectComments(before.comments, records, baselineMatches);
+  const selected = new Set(decisions.filter(d => d.reason === 'delete').map(d => `${d.line}:${d.column}`));
+  const shouldDelete = c => selected.has(`${c.line}:${c.column}`);
   const edits = [];
   const preserveLines = before.comments.some(c => c.protected);
   for (const c of before.comments) {
-    if (c.protected) continue;
+    if (!shouldDelete(c)) continue;
     const lineStart = Math.max(source.lastIndexOf('\n', c.start - 1), source.lastIndexOf('\r', c.start - 1), source.lastIndexOf('\u2028', c.start - 1), source.lastIndexOf('\u2029', c.start - 1)) + 1;
     const after = source.slice(c.end).match(/^[ \t]*(?:\r\n|\n|\r|\u2028|\u2029|$)/);
     if (/^[ \t]*$/.test(source.slice(lineStart, c.start)) && after) {
@@ -142,7 +137,8 @@ function stripSource(ts, relative, source) {
       edits.push({ start: lineStart, end, replacement });
     } else {
       const newlines = c.raw.match(/\r\n|\n|\r|\u2028|\u2029/g)?.join('') ?? '';
-      edits.push({ start: c.start, end: c.end, replacement: newlines || (c.raw.startsWith('//') ? '' : ' ') });
+      const start = c.raw.startsWith('//') ? c.start - (source.slice(lineStart, c.start).match(/[ \t]*$/)?.[0].length ?? 0) : c.start;
+      edits.push({ start, end: c.end, replacement: newlines || (c.raw.startsWith('//') ? '' : ' ') });
     }
   }
   let output = '', cursor = 0;
@@ -154,9 +150,16 @@ function stripSource(ts, relative, source) {
   output += source.slice(cursor);
   const after = analyze(ts, relative, output);
   if (before.fingerprint !== after.fingerprint) throw new Error(`${relative}: コメントを除いた構文木・トークンが変化しました`);
-  const kept = before.comments.filter(c => c.protected);
-  if (JSON.stringify(kept.map(c => c.raw)) !== JSON.stringify(after.comments.map(c => c.raw))) throw new Error(`${relative}: 保護対象または削除対象の照合に失敗しました`);
-  return { output, removed: before.comments.length - kept.length, kept, fingerprint: before.fingerprint };
+  const kept = before.comments.filter(c => !shouldDelete(c));
+  if (JSON.stringify(kept.map(c => c.raw)) !== JSON.stringify(after.comments.map(c => c.raw))) throw new Error(`${relative}: 維持対象または削除対象の照合に失敗しました`);
+  let keptIndex = 0;
+  for (const decision of decisions) {
+    if (decision.reason === 'delete') continue;
+    const current = after.comments[keptIndex++];
+    decision.currentLine = current.line;
+    decision.currentColumn = current.column;
+  }
+  return { output, removed: before.comments.length - kept.length, kept, decisions, unmatched, fingerprint: before.fingerprint };
 }
 
 function readRegular(root, relative) {
@@ -219,6 +222,8 @@ function main() {
   if (fs.realpathSync(decode(git(root, ['rev-parse', '--show-toplevel'])).trim()) !== root) throw new Error('--root はリポジトリのルートを指定してください');
   const base = decode(git(root, ['rev-parse', '--verify', `${opt.base}^{commit}`])).trim();
   if (base.toLowerCase() !== opt.base.toLowerCase()) throw new Error('基準SHAがコミットではありません');
+  const auditBase = decode(git(root, ['rev-parse', '--verify', `${opt['audit-base']}^{commit}`])).trim();
+  if (auditBase.toLowerCase() !== opt['audit-base'].toLowerCase()) throw new Error('棚卸し基準SHAがコミットではありません');
   const head = decode(git(root, ['rev-parse', 'HEAD'])).trim();
   if (opt.mode === 'strip' && head !== base) throw new Error('strip は削除直前のHEADを --base に指定してください');
   if (opt.mode === 'strip' && git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']).length) throw new Error('作業ツリーがクリーンではありません。スクリプトはリポジトリ外に置いてください');
@@ -226,9 +231,12 @@ function main() {
   const ts = require(path.resolve(opt.typescript));
   if (ts.version !== '5.8.3' || typeof ts.createSourceFile !== 'function' || typeof ts.createScanner !== 'function') throw new Error('検証済みの構文解析器 TypeScript 5.8.3 が必要です');
   const entries = treeEntries(root, base);
+  const auditBlobs = new Map(treeEntries(root, auditBase).map(e => [e.relative, e.oid]));
+  const ledger = readLedger(relative => decode(git(root, ['show', `${base}:${relative}`])), entries.map(e => e.relative));
   const selected = entries.filter(e => scope(e.relative));
   if (!selected.length) throw new Error('自動処理対象がありません');
-  const result = { mode: opt.mode, apply: opt.apply, base, head, typescript: ts.version, files: [], excluded: [], removed: 0, protected: 0, checked: 0, changed: 0 };
+  const selectedPaths = new Set(selected.map(e => e.relative));
+  const result = { mode: opt.mode, apply: opt.apply, base, auditBase, head, typescript: ts.version, files: [], excluded: [], outOfScope: [...ledger].filter(([relative]) => !selectedPaths.has(relative)).flatMap(([, records]) => records.filter(r => ['違反', '一部違反', '要追加確認', '未確認'].includes(r.verdict))), removed: 0, retained: 0, protected: 0, pending: 0, checked: 0, changed: 0 };
   for (const entry of selected) if (entry.type !== 'blob' || !['100644', '100755'].includes(entry.mode)) throw new Error(`対象に通常ファイル以外が含まれます: ${entry.relative}`);
   const blobs = readBlobs(root, selected);
   const plans = [];
@@ -236,10 +244,11 @@ function main() {
   for (const entry of selected) {
     const baseline = blobs.get(entry.oid);
     const original = decode(baseline);
-    if (isGenerated(original)) { result.excluded.push({ path: entry.relative, reason: 'generated-header' }); continue; }
+    const records = ledger.get(entry.relative) ?? [];
+    if (isGenerated(original)) { result.excluded.push({ path: entry.relative, reason: 'generated-header', records }); continue; }
     const current = readRegular(root, entry.relative);
     if (opt.mode === 'strip' && !current.equals(baseline)) throw new Error(`基準コミットと本文が一致しません: ${entry.relative}`);
-    const plan = stripSource(ts, entry.relative, original);
+    const plan = stripSource(ts, entry.relative, original, records, auditBlobs.get(entry.relative) === entry.oid);
     const expected = Buffer.from(plan.output, 'utf8');
     if (opt.mode === 'verify') {
       const actual = analyze(ts, entry.relative, decode(current));
@@ -248,13 +257,15 @@ function main() {
     }
     result.checked++;
     result.removed += plan.removed;
-    result.protected += plan.kept.length;
+    result.retained += plan.kept.length;
+    result.protected += plan.kept.filter(c => c.protected).length;
+    result.pending += plan.decisions.filter(d => !['delete', 'keep'].includes(d.reason)).length;
     if (!baseline.equals(expected)) {
       result.changed++;
       expectedChanges.add(entry.relative);
       plans.push({ relative: entry.relative, baseline, expected });
     }
-    if (plan.removed || plan.kept.length) result.files.push({ path: entry.relative, removed: plan.removed, beforeSha256: digest(baseline), afterSha256: digest(expected), protected: plan.kept.map(c => ({ line: c.line, column: c.column, reason: c.protected })) });
+    if (plan.decisions.length || plan.unmatched.length) result.files.push({ path: entry.relative, removed: plan.removed, beforeSha256: digest(baseline), afterSha256: digest(expected), decisions: plan.decisions, unmatched: plan.unmatched });
   }
   if (opt.mode === 'verify') {
     const changes = new Set(lines(git(root, ['diff', '--name-only', '--no-renames', '-z', base, '--'])));
@@ -281,9 +292,9 @@ function main() {
   }
   if (opt.json) console.log(JSON.stringify(result, null, 2));
   else {
-    console.log(`${opt.mode === 'verify' ? '検証成功' : opt.apply ? '削除完了' : 'dry-run（未変更）'}: ${result.checked}ファイル確認、${result.changed}ファイル変更対象、${result.removed}件削除対象、${result.protected}件保護、生成物除外${result.excluded.length}ファイル`);
+    console.log(`${opt.mode === 'verify' ? '検証成功' : opt.apply ? '削除完了' : 'dry-run（未変更）'}: ${result.checked}ファイル確認、${result.changed}ファイル変更対象、${result.removed}件削除対象、${result.retained}件維持（保護${result.protected}件、要確認${result.pending}件）、生成物除外${result.excluded.length}ファイル`);
     console.log(`基準: ${base} / TypeScript: ${ts.version}`);
-    console.log('ファイル別内訳と保護箇所は --json で出力できます。');
+    console.log('ファイル別の判定・新旧座標・処置欄・対象外記録は --json で出力できます。');
   }
 }
 
