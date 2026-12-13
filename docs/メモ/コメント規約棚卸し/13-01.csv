@@ -60,10 +60,10 @@ comment,frontend/src/games/magic-square/play-record.test.ts,229,3,,違反,readin
 comment,frontend/src/games/magic-square/play-record.ts,35,1,,違反,payloadの型・復元関数・getMagicSquarePlayRecordScoreで表現し、問題集から外れても評価する意図はPZL-014 158〜159行にある。削除。
 comment,frontend/src/games/magic-square/play-record.ts,53,1,,適合,旧workloadが空きマス数だけで現行基準時間を導出できないという互換性の理由。MagicSquareWorkloadBeforeV4と現行評価関数で裏付け。
 comment,frontend/src/games/magic-square/play-record.ts,54,1,,一部違反,旧記録を評価等に使わない処理はisCurrentMagicSquarePlayRecordと復元・指標のテストにある。数え方非互換の理由のみ残す。
-comment,frontend/src/games/magic-square/play-record.ts,55,1,,要追加確認,旧版withdrawalCountの具体的な計数条件は現行型からは証明できない。版1の旧実装か当時の仕様を照合してから確定。
-comment,frontend/src/games/magic-square/play-record.ts,56,1,,要追加確認,55行と一続き。盤面通知を見た直しも数えなかったという旧計数の根拠を過去版で確認する。
-comment,frontend/src/games/magic-square/play-record.ts,57,1,,要追加確認,旧版correctionCountが最終値で数え直すという意味は現行型とテストの値から証明できない。版2の旧実装または仕様確認。
-comment,frontend/src/games/magic-square/play-record.ts,58,1,,要追加確認,57行と一続き。隣接数への置き直し除外条件の旧版根拠を確認する。
+comment,frontend/src/games/magic-square/play-record.ts,55,1,,適合,旧版の非互換性を説明する必要な理由。PR #1004改訂前の1ee7e20dc97eでpayloadVersion=1を確認し、session/session.ts:69〜107のcountEditingWithdrawalとbeginEditingCellで同じマス内の変更を最終値で数えることを確認。
+comment,frontend/src/games/magic-square/play-record.ts,56,1,,適合,55行と一続き。1ee7e20dc97eのsession/session.ts:69〜80では列の見え方による判定がなく、版2への変更コミット8468382c24ebでもその差が確認できる。現行評価に使えない根拠を残す。
+comment,frontend/src/games/magic-square/play-record.ts,57,1,,適合,版2の非互換性を説明する理由。8468382c24ebのplay-record.tsでpayloadVersion=2を確認。session/session.ts:103〜126のcountEditingCorrectionが元の数・現在値・既試行値から再計数し、元に戻した場合の減算を裏付ける。
+comment,frontend/src/games/magic-square/play-record.ts,58,1,,適合,57行と一続き。8468382c24ebのsession/session.ts:84〜126で最初に列表示を変えた数と次の数の隣接判定、forgivenMistypeによる1回の減算を確認。現行評価への非互換性の理由として残す。
 comment,frontend/src/games/magic-square/play-record.ts,106,1,,違反,isMagicSquarePerformanceのpayloadVersion分岐がwithdrawalCountとcorrectionCountを直接選ぶ。削除。
 comment,frontend/src/games/magic-square/play-record.ts,139,1,,違反,isMagicSquareRecordedWorkloadの版分岐と型が同じ内容を表現。削除。
 comment,frontend/src/games/magic-square/play-record.ts,149,1,,違反,isWorkloadOfRecordedIdentityの早期returnとcellCount・emptyCellCountの比較で表現済み。削除。
@@ -215,7 +215,7 @@ comment,frontend/src/games/magic-square/problem/generation/read-model.ts,797,1,,
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,840,1,,違反,listJointUnitsの候補選別・組の反復・段計算が実装で表現済み。組の定義は難易度資料へ。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,921,3,,一部違反,対角線除外の操作はsliceで表現済み。listMagicSquareLinesが行・列・対角線の順に返すことへの非自明な依存は残すか、種別で選択する実装へ。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,965,1,,違反,hasShortcutの真偽値とtryTierの分岐で表現済み。読み方の規則は難易度資料へ。
-comment,frontend/src/games/magic-square/problem/generation/read-model.ts,970,1,,要追加確認,readMagicSquareは空きがなくなった場合にsolvedを返すが、入力盤面の妥当性の検証は別処理。健全性から一意解を導く主張について、有効な入力という前提と各推論の健全性の根拠を確認する必要がある。
+comment,frontend/src/games/magic-square/problem/generation/read-model.ts,970,1,,違反,入力と読み方は引数・型で表現済み。健全な読みなら一意という根拠は魔方陣導入判断調査のselfcheck（4×4の6000件）・実装前提調査D-14に記載され、採用された生成方針は完全解法器で全候補の解を数える。空きがない場合にもsolvedを返すこの関数で全入力・全設定の一意性を保証するとの説明は過大。削除し、必要な前提と保証は呼出側の型・検証テストで表現する。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,997,3,,違反,filterMemoの条件と候補集合更新で表現済み。読みの規則は難易度資料へ。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,1013,3,,違反,applyBoundsの式とrange・violの分岐が手順を直接表現。削除。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,1038,3,,違反,applyMemoRangeの範囲計算式・更新が表現済み。読み方の決まりは難易度資料へ。
@@ -224,3 +224,4 @@ comment,frontend/src/games/magic-square/problem/generation/read-model.ts,1097,3,
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,1113,5,,適合,保留したロックを次の巡で一度だけ使うという1224〜1237行・1293〜1317行にまたがる状態遷移の理解を助ける。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,1213,7,,違反,lockScopeの対象単位の選別条件が直後の処理で表現済み。削除。
 comment,frontend/src/games/magic-square/problem/generation/read-model.ts,1340,3,,一部違反,近道の扱いは難易度資料§2.2・§4.4に正本がある。tryTierの分岐の逐語説明を削除し、追加の段を試す局所的な理由だけ残す。
+file,frontend/src/games/magic-square/problem/generation/read-model.ts,,,,要追加確認,13-01全体の初回抽出との照合記録（このファイルのコメント判定とは別）。基準SHAの区分99ファイル中1〜23番を抽出し、TS構文木のトークン間を走査してJSDoc177・行コメント43・通常ブロック1の計221件。全23ファイルを行頭コメント記号でも独立照合し位置は一致、SVGのURLは除外。台帳初回145件との差は+76件。初回候補の個別位置一覧が本PRにないため抽出漏れ・誤検出の内訳と候補IDは復元できない。再抽出221件は全て個別判定済み。集約時に初回一覧が取得できれば突合する。
