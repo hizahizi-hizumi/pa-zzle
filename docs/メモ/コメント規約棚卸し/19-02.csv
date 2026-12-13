@@ -110,7 +110,7 @@ comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,320,1,,違反,fol
 comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,344,1,,違反,clearFromSmallestCardの名前、Math.minと組札への転送優先・山札操作の選択で表現済み
 comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,376,1,,違反,createRandom(seed)の式と除数で表現可能。乱数の再現性・範囲はテストで表す
 comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,385,1,,一部違反,近傍探索と組札を崩す偏り付き標本を併用する目的は全探索でない検証の根拠として残す。limit/walkLength・0.5の説明は名前と実装で表現する
-comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,477,7,,一部違反,選択範囲の計算はselectedCountとfindSolitaireRunStartで表現済み。次行につながる、教えていない操作を露出しないために手順と選択範囲を一致させる理由だけ残す
+comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,477,7,,違反,選択範囲の計算はselectedCountとfindSolitaireRunStartで表現済み。次行と一続きの教えていない操作を露出させない理由は製品設計の決まりなのでPZL-016のチュートリアルの正本に置く
 comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,478,7,,違反,手順で教えていない操作を先に見せないというチュートリアル設計の決まりはPZL-016のチュートリアルとGAME-010の正本へ。477行の検証内容はselectedCountの期待値で表す
 comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,524,7,,違反,front-cardを手を離すときに初めて伝える理由と早期に使えない盤面の条件はPZL-016に明記、earlyの空配列の期待値でも表現済み
 comment,frontend/src/games/solitaire/tutorial/tutorial.test.ts,612,7,,違反,入力のrunStepとcolumn(2)および期待headlineにQ♣対Q♥と数の不一致が明示。fixtureを名前で表し重複を削除
