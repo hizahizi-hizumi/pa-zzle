@@ -1,0 +1,158 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,scripts/assets/bridges_sounds.py,1,1,,一部違反,mainの出力名・SOUND_DIRECTORY・合成式・固定seedはコードにある。橋2本目を聞き分ける意図と題材はPZL-010、実行方法と依存版は生成手順へ移す。島の段音を更新しない範囲は出力リストで表す。
+comment,scripts/assets/bridges_sounds.py,40,5,,違反,lowpassの単一状態の漸化式で1次と分かる。必要ならfirst_order_lowpassへ改名して削除。
+comment,scripts/assets/bridges_sounds.py,67,5,,一部違反,wood_knockのbody・clickと2.6/4.3の式の説明は重複。非自明な木の板の模擬という設計意図だけを該当する部分音定義に残す。
+comment,scripts/assets/bridges_sounds.py,80,5,,一部違反,water_plopのsplash・bubble_time・pitchで手順を表現済み。水面の衝撃と気泡を模す理由だけ残し、時間順の説明は削除。
+comment,scripts/assets/bridges_sounds.py,92,5,,違反,dull_thudのbody・knock・lowpassと重複。木同士の打撃という題材は音の設計資料に置く。
+comment,scripts/assets/bridges_sounds.py,102,5,,一部違反,partialsの比・shareの数値はコードにある。鐘の音色を作る非整数部分音の意図は比の定義の直上に残す。
+comment,scripts/assets/bridges_sounds.py,113,5,,違反,wave_washのnoise・swellとsin包絡の言い換え。削除。
+comment,scripts/assets/bridges_sounds.py,130,5,,違反,Finish.rms50_dbとfade_ms、rms50の50ms窓、finishの処理で表現済み。削除。
+file,scripts/assets/bridges_sounds.py,,,,確認済み,Python tokenizeとAST docstringで再抽出し全8候補と全文を照合。候補なしではない。
+comment,scripts/assets/fukumenzan_sounds.ts,1,1,,一部違反,finishes・recipes・mainが出力と処理を表現する。題材と操作音の意味はPZL-013、依存と実行コマンドは生成手順へ。固定seedだけでChromiumの完全再現を保証する記述は検証に置く。
+comment,scripts/assets/fukumenzan_sounds.ts,52,1,,一部違反,maxRms50とrms50Dbが単位・測り方を示す。DESIGN.mdの同じ役割・頻度でそろえる意図は音量根拠の文書へ、具体比較は各値の直上に集約する。
+comment,scripts/assets/fukumenzan_sounds.ts,54,3,,適合,digit-entered -37.0、tile-a-placed -37.5、flag-placed -36.6を基準FLACの50ms RMSで実測。placedの-37.0の選択根拠なので残す。
+comment,scripts/assets/fukumenzan_sounds.ts,56,3,,一部違反,note-added -44.6（50msゼロ詰め）、digit-entered -37.0を実測。-42の選択理由は残すが、最多操作との断定は覆面算音.mdの調査条件付きの回数に基づくため設計資料に限定して記す。
+comment,scripts/assets/fukumenzan_sounds.ts,58,3,,適合,note-removedのRMS50 -43.9を実測。erasedの-43.5を選ぶ比較根拠であり残す。
+comment,scripts/assets/fukumenzan_sounds.ts,60,3,,適合,emptied -38.5（記載-38.6との差0.1）、flag-removed -39.3を実測。returnedの-39.5の比較根拠。参照測定値を現行の測定条件と合わせる。
+comment,scripts/assets/fukumenzan_sounds.ts,62,3,,適合,cleared-rising -35.1、cleared-wave初段 -35.3等を実測。3段を-35.2とする根拠なので残す。
+comment,scripts/assets/fukumenzan_sounds.ts,66,3,,適合,cleared-chord -29.0/-30.0、minesweeper cleared -29.0を実測。-29.5の選択根拠なので残す。
+comment,scripts/assets/fukumenzan_sounds.ts,72,1,,一部違反,renderInBrowserの型・OfflineAudioContextは実装にある。page.evaluateで別実行文脈に送るため外側の変数を参照しない制約だけ残す。
+comment,scripts/assets/fukumenzan_sounds.ts,124,3,,違反,envelopeのlinearRampToValueAtTimeとexponentialRampToValueAtTimeが表す。削除。
+comment,scripts/assets/fukumenzan_sounds.ts,150,3,,違反,scratchのbandpass・highpass・source.startと重複。frequenciesという引数も現行にはない。削除。
+comment,scripts/assets/fukumenzan_sounds.ts,184,3,,違反,toneBuffersを採る理由の再現性比較は現行コードだけではOscillatorNode等との比較実測を確認できない。再現性試験で根拠を残してから理由を書く。
+comment,scripts/assets/fukumenzan_sounds.ts,185,3,,違反,toneBuffers・toneData・toneの加算・source.start(0)と重複。184行の根拠が得られれば理由のみ残す。
+comment,scripts/assets/fukumenzan_sounds.ts,201,3,,違反,toneのsin・指数包絡・index+1とovertonesで表現できる。削除。
+comment,scripts/assets/fukumenzan_sounds.ts,396,1,,違反,finishの0.008・rms50Db・maxRms50と重複。8msを名前付き定数にして削除。
+comment,scripts/assets/fukumenzan_sounds.ts,407,1,,一部違反,withoutPaddingは処理名で表現。ffmpegの8192バイトPADDINGによる不要容量（魔方陣音の調査.mdと基準FLACで確認）だけを残す。
+comment,scripts/assets/fukumenzan_sounds.ts,445,3,,適合,ffmpegの出力先fileがseek可能である必要を説明し、STREAMINFOの長さ・MD5を書き戻す理由は名前では読めない。該当するspawnの直上に残す。
+file,scripts/assets/fukumenzan_sounds.ts,,,,確認済み,TypeScript構文木のトークン境界で再抽出し全17候補と全文を照合。候補なしではない。
+comment,scripts/assets/ice_floor_maze_glide_sounds.py,1,1,,一部違反,GLIDES・render・mainで生成物と手順を表現。長い滑走に擦れを重ねる意図はPZL-011へ、use-ice-floor-maze-sound-effectsの分岐とテストで確認。実行方法と依存は生成手順へ。
+comment,scripts/assets/ice_floor_maze_glide_sounds.py,28,5,,一部違反,duration・peak_dbの単位は名前で表す。slidのピーク-25.0dBFSを実測し、-31/-30とする理由はGLIDESの直上へ移す。
+comment,scripts/assets/ice_floor_maze_glide_sounds.py,41,1,,一部違反,HISS_BAND_HZ・RUMBLE_BAND_HZ・RUMBLE_RATIOの数値は重複。石の重みを模すため低域を加える意図だけ残す。
+comment,scripts/assets/ice_floor_maze_glide_sounds.py,47,1,,一部違反,sustainの線形減衰とRELEASE_SECONDSはenvelopeが示す。停止音に重ねない理由を残すなら再生側のタイミングとテストへ移す。
+comment,scripts/assets/ice_floor_maze_glide_sounds.py,79,5,,違反,ffmpegの-ar/-ac/s16leと重複し、PADDINGなしは基準のglided-short/longに8192バイトのPADDINGがあるため誤り。削除し必要なら別修正で出力契約を検証。
+file,scripts/assets/ice_floor_maze_glide_sounds.py,,,,確認済み,Python tokenizeとAST docstringで再抽出し全5候補と全文を照合。候補なしではない。
+comment,scripts/assets/magic_square_sounds.ts,1,1,,違反,DEFAULT_OUTPUT・main・ファイル名で出力先を表現済み。削除。
+comment,scripts/assets/magic_square_sounds.ts,2,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/magic_square_sounds.ts,3,1,,違反,石の題材と意図は魔方陣音の調査.mdの素材の決定を踏まえPZL-014へ。レイヤの値はコードで表す。
+comment,scripts/assets/magic_square_sounds.ts,4,1,,違反,クリア音の意味はPZL-014、段別の構成と録音不使用はsoundDefinitions・renderInPageで表現。次行と一緒に整理。
+comment,scripts/assets/magic_square_sounds.ts,5,1,,違反,renderInPage・scaleToRms50・encodeFlacの手順の言い換え。削除。
+comment,scripts/assets/magic_square_sounds.ts,6,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/magic_square_sounds.ts,7,1,,違反,実行コマンドと--outputの用法は生成手順へ。readOutputDirectoryで引数を表現済み。
+comment,scripts/assets/magic_square_sounds.ts,8,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/magic_square_sounds.ts,9,1,,違反,loadPlaywrightとffmpegの依存は生成手順に置く。版は環境定義に置く。
+comment,scripts/assets/magic_square_sounds.ts,10,1,,一部違反,randomとseedの説明は重複。11行と一続きの浮動小数点差という再現条件は生成・検証手順に移す。
+comment,scripts/assets/magic_square_sounds.ts,11,1,,違反,1標本という過去の実測結果は再現条件・計測結果として調査資料に残し、現行の再現性の保証はテストへ。
+comment,scripts/assets/magic_square_sounds.ts,27,1,,一部違反,PEAK_LIMITは名前にある。詰将棋と同じ0.95で16bitの飽和を避ける意図は残すか共通の検査・定数へ。
+comment,scripts/assets/magic_square_sounds.ts,30,1,,適合,STONE_BAR_RATIOSの1/2.756/5.404を選んだ物理的モデル（自由端の棒）は値や名前だけでは読めず、石の打楽器を模す根拠なので残す。
+comment,scripts/assets/magic_square_sounds.ts,35,1,,違反,PartialsLayerのkindと配列、renderInPageのratios.forEachで表現済み。削除。
+comment,scripts/assets/magic_square_sounds.ts,45,1,,違反,NoiseLayerとrenderInPageのfilter・linearRamp・setTargetAtTimeの言い換え。削除。
+comment,scripts/assets/magic_square_sounds.ts,60,1,,一部違反,SoundDefinitionとrms50Db・floorDb・finishSoundで値の意味を表現可能。役割別目安は魔方陣音の調査.mdに実測があり、仕様・生成手順へ移す。bridgesのrms50との一致は単位変換・走査のテストへ。
+comment,scripts/assets/magic_square_sounds.ts,73,1,,違反,stoneStrikeの引数と返すpartials/noiseで表現済み。削除。
+comment,scripts/assets/magic_square_sounds.ts,108,1,,違反,各音の狙いはPZL-014の音の設計へ。低域の有無・長さ・音程はsoundDefinitionsに明示。責めない不成立音はDESIGN.mdにある。ブロックを削除し必要ならレイヤ名で意味を表す。
+comment,scripts/assets/magic_square_sounds.ts,342,1,,一部違反,page.evaluateで外部変数を参照できない制約は残す。乱数の固定seedはrandomとlayer.seedで表現、mulberry32は関数名へ。
+comment,scripts/assets/magic_square_sounds.ts,413,1,,違反,rms50Dbのsamples(50)と短い音の分岐で表現済み。境界テストで保証して削除。
+comment,scripts/assets/magic_square_sounds.ts,461,1,,適合,kWeightの係数は詰将棋のk_weightと対応し、ITU-R BS.1770/RBJという数式の由来はコードから読めないため残す。厳密な規格一致は別検証。
+comment,scripts/assets/magic_square_sounds.ts,486,1,,一部違反,momentaryLoudnessの400ms窓・前後ゼロ詰めはコードで表現済み。詰将棋との比較条件が必要なら共通測定テストへ。
+comment,scripts/assets/magic_square_sounds.ts,513,1,,違反,finishSoundはtrimmedを最後にscaleToRms50するだけで冒頭の音量調整はない。処理順は実装と名前で表現し、現行と不一致の記述を削除。
+comment,scripts/assets/magic_square_sounds.ts,560,1,,一部違反,withoutPaddingは名前で表す。8192バイトの不要容量は魔方陣音の調査.mdと基準FLACの実測で確認できるため、理由のみ残す。
+comment,scripts/assets/magic_square_sounds.ts,596,1,,適合,frameSizeで圧縮率のみ変え可逆PCMを保つこと、単一サイズに固定しない理由は配列だけでは読めない。encodeFlacと最小選択に対応するので残す。
+comment,scripts/assets/magic_square_sounds.ts,636,1,,一部違反,最小のFLACを選ぶ処理はmap/reduceにある。STREAMINFOを書き戻すためファイルへ書く理由はencodeFlacのspawn直上へ移す。
+file,scripts/assets/magic_square_sounds.ts,,,,確認済み,TypeScript構文木のトークン境界で再抽出し全26候補と全文を照合。候補なしではない。
+comment,scripts/assets/solitaire_sounds.ts,1,1,,一部違反,RECORDINGSのSHA検査・renderRecipes・出力先はコードにある。出典と加工手順はKENNEY.CC0.txtにあるため重複削除。取得と実行方法・依存は生成手順へ。
+comment,scripts/assets/solitaire_sounds.ts,40,1,,適合,0.95という上限が16bitのクリップ防止の余裕である理由はPEAK_LIMITの値から読めない。writeFlacのガードと対応し残す。
+comment,scripts/assets/solitaire_sounds.ts,73,1,,違反,Layerの判別共用体・startMs/atMs・source.start・setTargetAtTimeで説明可能。decayMsはtimeConstantMs等で表し削除。
+comment,scripts/assets/solitaire_sounds.ts,99,1,,違反,Recipe・measureLoudnessの実装で説明可能。役割別音量の基準はソリティア音調査.mdとDESIGN.mdにあり、測定契約は関数名やテストへ。
+comment,scripts/assets/solitaire_sounds.ts,107,1,,一部違反,52枚はPZL-016、2テイクの理由はソリティア音調査.mdの連続回数にある。foundedFiltersに2テイクの話は離れている。音色の意図は設計へ、2本の選択はsound-effectsのテストと設計資料へ。
+comment,scripts/assets/solitaire_sounds.ts,115,5,,違反,card-placed・cardPlace1・フィルタと音の役割が重複。柔らかさの設計はソリティア音調査.mdからPZL-016へ。
+comment,scripts/assets/solitaire_sounds.ts,167,5,,違反,card-drawnの長さと音量をrecipesが示す。最小の断定はcards-slidの-46や55msとの比較条件が必要。設計の目安は音調査.mdへ。
+comment,scripts/assets/solitaire_sounds.ts,187,5,,違反,stock-recycledの再生率0.85・175ms・lowpassが低く長いことを表す。山札を戻す音の設計はソリティア音調査.mdへ。
+comment,scripts/assets/solitaire_sounds.ts,205,5,,違反,2枚以上と先に鳴る順序はuse-solitaire-sound-effects.test.tsのcards-slid/card-placedで確認済み。質感の意図は音調査.mdへ。
+comment,scripts/assets/solitaire_sounds.ts,222,5,,違反,責めない短い音はDESIGN.md、placement-rejectedのフィルタ等はコード、2打は音調査.mdの不成立音の設計へ。
+comment,scripts/assets/solitaire_sounds.ts,242,5,,違反,高さを変えるのはuse-solitaire-sound-effects.test.tsの4段playbackRateで表現。素材の意図は音調査.mdへ。
+comment,scripts/assets/solitaire_sounds.ts,263,5,,違反,clear-finishの名前とcardShuffleのレシピで操作・素材が分かる。仕上げの狙いは音調査.mdへ。
+comment,scripts/assets/solitaire_sounds.ts,281,1,,一部違反,検索先はloadPlaywrightの実装にある。依存に含めない方針はfrontend/package.jsonと共通ローダーの利用方法に合わせ生成手順へ。
+comment,scripts/assets/solitaire_sounds.ts,315,1,,違反,renderRecipesは最終的にFloat32Arrayを返しbase64はpage.evaluate内の中間転送形式。型とtoBase64で表し、不正確な戻り値の説明を削除。
+comment,scripts/assets/solitaire_sounds.ts,428,1,,違反,measureLoudnessのwindow/stepが50msと12.5msを表す。測定条件は関数名・テストへ。
+comment,scripts/assets/solitaire_sounds.ts,448,1,,違反,normalizeとmeasureLoudnessの呼出・引数で表現済み。削除。
+comment,scripts/assets/solitaire_sounds.ts,454,1,,一部違反,withoutPaddingの処理は名前にある。ffmpegの不要な8192バイトを省く理由はソリティア音調査.mdの計測に根拠があり残す。
+comment,scripts/assets/solitaire_sounds.ts,481,1,,一部違反,s16の指定はコードにある。STREAMINFOを書き戻すためseek可能な出力先にする理由だけspawnの直上に残す。
+file,scripts/assets/solitaire_sounds.ts,,,,確認済み,TypeScript構文木のトークン境界で再抽出し全18候補と全文を照合。候補なしではない。
+comment,scripts/assets/takuzu_sounds.py,1,1,,一部違反,main・write・SOUND_DIRECTORYで出力と合成を表現済み。80年代PCという題材と音の意味はPZL-005へ、コマンド・依存版・再現条件は生成手順へ、比較音量は設計へ。
+comment,scripts/assets/takuzu_sounds.py,41,5,,違反,lowpassの単一状態の漸化式と名前で表現可能。first_order_lowpass等にして削除。
+comment,scripts/assets/takuzu_sounds.py,60,5,,一部違反,click/body/thockの和はコードにある。キー軸・筐体の物理的な音源を模す意図だけ対応する層の直上に残す。
+comment,scripts/assets/takuzu_sounds.py,69,5,,一部違反,square・lowpass・envelopeの処理はコードにある。角を丸めるのがスピーカーの音色を模すためという非自明な理由だけ残す。
+comment,scripts/assets/takuzu_sounds.py,86,5,,違反,Finishのフィールドとrms50・finishが示す。削除。
+comment,scripts/assets/takuzu_sounds.py,122,5,,違反,scale・列挙・音量式で音程と増幅を表現済み。上から読む意味はPZL-005の演出設計へ。
+comment,scripts/assets/takuzu_sounds.py,128,5,,違反,chordの周波数・指数減衰とfade_msで表現済み。プログラムが走り出す意味はPZL-005の演出設計へ。
+file,scripts/assets/takuzu_sounds.py,,,,確認済み,Python tokenizeとAST docstringで再抽出し全7候補と全文を照合。候補なしではない。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,1,1,,一部違反,FontSource・read_package/check_font・mainが手順とチェックを表現。書体間で字形が同じことがあるため入力を検証する意図はcheck_fontの直上へ、フォント取得と版は生成手順へ。Yujiの比較は調査記録へ。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,66,1,,一部違反,PIECE_BODIESとpiece-shape.tsの各駒寸法が一致。単位とタプル項目は名前・型で表し、生成側と描画側を一致させる制約は共通データまたは照合テストへ。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,83,1,,一部違反,GLYPH_CENTER_RATIO=0.55はpiece-shape.tsと一致。比の説明を削り両者の同期は共通値・照合テストへ。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,85,1,,一部違反,PIECE_COORDINATE_STEP=10とtenthsで丸め単位は分かる。描画上識別できないとの断定は表示寸法ごとの測定がないため削り、容量と精度の選択根拠は検証に置く。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,87,1,,違反,GLYPH_EM_RATIOとHORIZONTAL_SQUEEZEの言い換え。削除。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,90,1,,一部違反,piece-shape.tsのCHAMFER=9とFACE_MARGIN=19から面取り9+余白10の内訳を確認。別の名前付き定数と加算で表現し削除。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,159,5,,違反,format_tenthsのdivmod・条件分岐で表現。3/-25/10の例はテストへ。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,178,5,,一部違反,RelativePathPenのtenthsとemitで丸め・相対座標・命令省略を表現。丸めた点を次の基準にすることは累積誤差を防ぐ契約としてテストへ、必要なら理由のみ残す。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,242,5,,違反,fits_face・pentagon_half_widthと引数・条件で表現済み。頂点原点は座標型/名前に表し削除。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,250,5,,違反,piece_glyph_pathのscale・fits_face・whileとmiddle_x/yで表現済み。収まらない場合だけ縮小する契約はテストへ。
+comment,scripts/assets/tsume_shogi_glyph_paths.py,274,5,,一部違反,LETTERING_EMとmiddle_x/yで1emと原点は表現。外接矩形ごとではなく字送りとem中心を使い字間の位置差を保つ理由は残す。
+file,scripts/assets/tsume_shogi_glyph_paths.py,,,,確認済み,Python tokenizeとAST docstringで再抽出し全11候補と全文を照合。候補なしではない。285・298・309行のJSDoc風記述は出力するTSの文字列でPythonコメントではない。生成先は別担当。
+comment,scripts/assets/tsume_shogi_sounds.py,1,1,,一部違反,VCSL.CC0.txtが出典と素材を示し、RECORDINGS・SHA照合・mainが処理を表現。取得コマンドと依存版・再現条件は生成手順へ、CLI descriptionで使う先頭の用途はヘルプ文字列に分離。
+comment,scripts/assets/tsume_shogi_sounds.py,56,5,,違反,Finishのloudnessをmomentary_loudness_lufs等で表し、400ms窓は測定関数・テストへ。役割別の目安はDESIGN.mdと設計資料へ。
+comment,scripts/assets/tsume_shogi_sounds.py,136,5,,違反,cutのslice・fade_ms・cos²の式と重複。テストまたは関数名で表現し削除。
+comment,scripts/assets/tsume_shogi_sounds.py,155,5,,違反,change_speedの引数とresample_polyが処理を表す。1未満の境界はテストで表現し削除。
+comment,scripts/assets/tsume_shogi_sounds.py,161,5,,違反,mixのタプル構造・gain_db・offset_msで表現済み。レイヤ型を導入して削除。
+comment,scripts/assets/tsume_shogi_sounds.py,171,5,,一部違反,convolveとfftconvolveで処理は表現済み。録音を木の胴の応答として使う意図だけboard_resonanceの該当呼出へ移す。
+comment,scripts/assets/tsume_shogi_sounds.py,179,5,,適合,k_weightの数式の出典であるITU-R BS.1770/RBJは実装からは読めない。1500Hz棚と38Hz高域通過をコードで確認し、規格名・係数の由来を残す。
+comment,scripts/assets/tsume_shogi_sounds.py,208,5,,一部違反,400msとゼロ詰めはコードにあるが、短い音でも計測窓を確保する理由は非自明。理由のみsilence直上へ。
+comment,scripts/assets/tsume_shogi_sounds.py,217,5,,違反,finishの音量調整・包絡・床・fade・onsetの手順と重複。関数分割と名前で表し削除。
+comment,scripts/assets/tsume_shogi_sounds.py,236,5,,違反,Recordingsのffmpeg引数・high_pass・onset・正規化が列挙された説明に対応。処理は関数名とテストで表現し削除。
+comment,scripts/assets/tsume_shogi_sounds.py,272,5,,一部違反,piece_hitの110〜900Hzとmixはコードにある。カホンで駒の胴鳴りを補う意図だけbody直上に残す。
+comment,scripts/assets/tsume_shogi_sounds.py,280,5,,一部違反,convolve・filter・fade_inは実装の言い換え。打撃を再発させず盤の余韻を作るという理由のみfade_inの直上へ。
+comment,scripts/assets/tsume_shogi_sounds.py,356,5,,一部違反,without_paddingは名前で表現。ffmpegの8192バイトPADDINGの容量削減理由は魔方陣音の調査.mdで計測済みなので残す。
+comment,scripts/assets/tsume_shogi_sounds.py,374,5,,一部違反,16bit指定はコードにある。STREAMINFOの長さとMD5を書き戻すためファイルへ出力する理由だけspawn直上に残す。
+file,scripts/assets/tsume_shogi_sounds.py,,,,確認済み,Python tokenizeとAST docstringで再抽出し全14候補と全文を照合。候補なしではない。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,1,1,,違反,OUTPUT_DIRECTORY・textures・convertToWebpが用途を示す。削除。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,2,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,3,1,,違反,woodSvg・drawTora・screenshot・convertToWebpの手順の言い換え。削除。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,4,1,,一部違反,外部素材を使わないことは生成処理から読め、wood-texture.tsにも記載。実行時描画を避ける理由と表示倍率は描画資産の設計または生成手順の一箇所に集約する。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,5,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,6,1,,違反,PLAYWRIGHT_COREとCHROMIUMの設定例は生成手順へ。7行と一続き。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,7,1,,違反,nodeコマンドと画像名の引数は生成手順へ。requestedNamesで表現済み。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,8,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,9,1,,一部違反,isRequestedの分岐はコードで表現。Chromium版差で不要な画像差分を避ける意図は生成手順へ。画素差の断定は比較計測で裏付ける。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,10,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,11,1,,違反,CONVERT_TO_WEBPがPILをimportしpython3を起動する。依存条件は生成手順へ。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,43,1,,一部違反,RINGS_PER_RAMPとvaluesの数値はコードにある。早材から晩材への年輪内の意味はvaluesの要素名・定数で表し、自然な木目を模す意図だけ残す。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,55,1,,違反,rampStopsのwidths・variation・sin式が説明と重複。削除。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,130,3,,一部違反,kaya-boardと画像寸法はコードにある。表示倍率の意図はwood-texture.tsの記述と重複するため生成設計に集約。390px時の盤幅の固定値は画面寸法の検証へ。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,148,3,,違反,kaya-komadai・...kaya・vertical:falseはコードで表現。表示側の濃さは表示実装に置く。削除。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,165,3,,違反,tsuge-piece・色・ringsはコードで表現。駒ごとの向き・位置は使用側wood-texture.tsの契約なので生成側の説明は削除。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,187,1,,一部違反,toraとdrawToraの色・濃度・帯の説明は離れている。整数周期を使って継ぎ目を作らない理由だけdrawToraのsin式の直上に残す。
+comment,scripts/assets/tsume_shogi_wood_textures.mjs,193,3,,一部違反,低周波の模様を低解像度で保存する理由は寸法にないが、なめらかさの比較根拠は画像の検証に置く。コメントを残すならwidth/heightの直上に移す。
+file,scripts/assets/tsume_shogi_wood_textures.mjs,,,,確認済み,TypeScript構文木のトークン境界で再抽出し全18候補と全文を照合。候補なしではない。SVG・埋込Pythonの文字列はコメントではない。
+comment,scripts/chatgpt-verify.sh,1,1,,対象外,shebangはOSのインタープリタ指定で説明コメントではない。維持。
+comment,scripts/chatgpt-verify.sh,26,1,,対象外,ShellCheck SC1091の抑制指令。動的repo_rootのsourceを解析できないための機械向け指定。維持。
+comment,scripts/chatgpt-verify.sh,72,3,,対象外,ShellCheck SC1091の抑制指令。展開先manifest.envの動的sourceに対する機械向け指定。維持。
+comment,scripts/chatgpt-verify.sh,88,1,,対象外,ShellCheck SC1091の抑制指令。キャッシュ先manifest.envの動的sourceに対する機械向け指定。維持。
+file,scripts/chatgpt-verify.sh,,,,確認済み,シェル構文と引用・here-docの目視照合で再抽出し全4候補と全文を照合。候補なしではない。shebangとSC1091指令3件のみ。説明コメントなし。$#や${#...}とhere-docは候補外。
+comment,scripts/chatgpt_playwright.py,41,5,,違反,ChatGPTBrowserの役割・管理ポリシーを変更しない制約はdocs/メモ/ChatGPT画面確認.mdに正本の手順とともに明記。docstringは重複し削除。
+comment,scripts/chatgpt_playwright.py,211,9,,適合,about:blankでのReact RouterのURL解決はChatGPT画面確認.mdの仕組みで裏付けられ、置換式の選択理由として局所的に必要。次行と一続きで残す。
+comment,scripts/chatgpt_playwright.py,212,9,,一部違反,ViteのbaseURIへ置換する理由は211行と一続きで残す。製品コードやChromiumポリシーを変えない環境全体の制約はChatGPT画面確認.mdにあるため重複を削る。
+file,scripts/chatgpt_playwright.py,,,,確認済み,Python tokenizeとAST docstringで再抽出し全3候補と全文を照合。候補なしではない。
+comment,scripts/playwright-load.cjs,1,1,,一部違反,loadPlaywrightの役割は名前で表現済み。環境側の依存にする方針はfrontend/package.jsonとスキルの呼出で確認。開発手順に置く。
+comment,scripts/playwright-load.cjs,2,1,,違反,スキルの利用方法・NODE_PATH不要の説明は.claude/skills/share/playtest-driver.mjs等の呼出と開発手順へ。3行と一続き。
+comment,scripts/playwright-load.cjs,3,1,,違反,tryDirectoriesと順次returnが最初の一致を表現。削除。
+comment,scripts/playwright-load.cjs,4,1,,違反,splitPathList(process.env.PLAYWRIGHT_NODE_PATH)とpath.delimiterで表現。削除。
+comment,scripts/playwright-load.cjs,5,1,,違反,"require(""playwright"")とNODE_PATHの扱いはコードとNodeの解決規則で表現。削除。"
+comment,scripts/playwright-load.cjs,6,1,,違反,optNodeDirectories・既知のパス・npmGlobalRootの順と重複。削除。
+comment,scripts/playwright-load.cjs,7,1,,違反,requireFromと最後のErrorのメッセージで表現。削除。
+comment,scripts/playwright-load.cjs,8,1,,対象外,空の行コメント。区切りで内容なし。
+comment,scripts/playwright-load.cjs,9,1,,違反,使い方は開発手順に置く。10〜13行と一続き。
+comment,scripts/playwright-load.cjs,10,1,,違反,CommonJSの例はcapture_frames.cjs等の呼出コードと開発手順へ。
+comment,scripts/playwright-load.cjs,11,1,,違反,ESMのcreateRequireの例はmagic_square_sounds.ts等の利用側と開発手順へ。
+comment,scripts/playwright-load.cjs,12,1,,違反,11行と一続き。相対パスのrequire例は実際の呼出コードにある。
+comment,scripts/playwright-load.cjs,13,1,,違反,chromium/devicesの取得はshare/playtest-driver.mjsに実例あり。削除。
+comment,scripts/playwright-load.cjs,70,5,,適合,MODULE_NOT_FOUNDでもplaywright本体でなく依存欠落の場合は別の探索先で隠さないというエラー伝播の理由は条件式だけでは読みづらい。throwの直上に残す。
+file,scripts/playwright-load.cjs,,,,確認済み,TypeScript構文木のトークン境界で再抽出し全14候補と全文を照合。候補なしではない。
