@@ -1,0 +1,12 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,scripts/screen-check-devices.cjs,1,1,,違反,screenCheckContextOptionsの名前・実装とスキルの呼出箇所で表現済み。削除
+comment,scripts/screen-check-devices.cjs,2,1,,違反,画面レビュー手順2の端末・Playwrightでの再現に正本と利用方法が明記済み。削除
+comment,scripts/screen-check-devices.cjs,3,1,,違反,重複する利用例の区切りだけの空コメント。利用例とともに削除
+comment,scripts/screen-check-devices.cjs,4,1,,違反,相対・絶対パスによるrequireはNodeの通常の使い方。実際の呼出箇所で表現し削除
+comment,scripts/screen-check-devices.cjs,5,1,,違反,module.exportsとcheck_gallery.cjsのrequireで表現済み。削除
+comment,scripts/screen-check-devices.cjs,6,1,,違反,Playwrightの読み込みはcheck_gallery.cjs等の実際の呼出で表現済み。削除
+comment,scripts/screen-check-devices.cjs,7,1,,違反,画面レビュー手順2と実際のコンテキスト生成の呼出で表現済み。削除
+comment,scripts/screen-check-devices.cjs,31,3,,適合,Chromiumで開くという画面レビュー手順2の前提とdefaultBrowserTypeを除く理由を直後の分割代入に結び付けている。playtest-driver.mjs等の呼出と整合
+comment,scripts/verify.sh,1,1,,対象外,shebangはインタプリタ指定で説明コメントではない。初回候補の誤検出と考えられる
+file,scripts/screen-check-devices.cjs,,,,確認済み,全36行確認。行コメント8件、ブロックコメントなし。初回ID対応表なしのためID空欄。構文と目視を照合し追加候補なし
+file,scripts/verify.sh,,,,候補なし,全31行確認。shebang以外のコメントなし。${#failed_checks[@]}は配列長の展開でコメントではない。bash -n成功
