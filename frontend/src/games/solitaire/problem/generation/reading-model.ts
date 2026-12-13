@@ -27,19 +27,8 @@ import {
 export type ReadingTab = readonly (readonly number[])[];
 export type ReadingFoundations = readonly number[];
 
-/**
- * 足場の札1枚。手で動かす札を乗せるために、先に列へ置く山札の札（`stock`）か組札の一番上（`foundation`）。
- */
 type ReadingChainCard = { card: number; source: "stock" | "foundation" };
 
-/**
- * 読むモデルの手。
- * - `F`: 列の一番上（`from` が列）か山札の札（`from` が -2）を組札へ。
- * - `R`: 並びの始まりから上を丸ごと動かす。`E`: 列の一番奥から始まる並び（K 以外）を丸ごと動かして列を空ける。
- * - `P`: 並びの途中から上を動かす。
- * - `B`: 組札の一番上を、足場なしで列へ戻す。`BC`: 組札の一番上を、山札・組札の札の足場の上へ戻す。
- * 動かす先 `to` の列には、`chain` の札を下から順に置いてから札を乗せる。
- */
 export type ReadingMove = {
   kind: "F" | "R" | "E" | "P" | "B" | "BC";
   card: number;
@@ -73,14 +62,12 @@ export type ReadingModelOptions = {
   backChain: boolean;
 };
 
-/** 足場の長さの上限。 */
 const CHAIN_DEPTH = 12;
 
 function isComplete(foundations: ReadingFoundations): boolean {
   return foundations.every((count) => count === RANKS_PER_SUIT);
 }
 
-/** 列と組札に無い札（山札と捨て札の札）。 */
 export function getReadingPool(
   tab: ReadingTab,
   foundations: ReadingFoundations,
@@ -114,7 +101,6 @@ type AutoResult = {
   log: ReadingMove[];
 };
 
-/** 読むモデルの解法器。 */
 export class ReadingSolver {
   private readonly options: ReadingModelOptions;
   private foundationTops: CardSet = 0;
@@ -123,7 +109,6 @@ export class ReadingSolver {
     this.options = options;
   }
 
-  /** 安全な組札送り（`eager` なら組札へ運べる札すべて）を済ませる。 */
   auto(
     tab0: ReadingTab,
     foundations0: ReadingFoundations,
@@ -225,7 +210,6 @@ export class ReadingSolver {
     return false;
   }
 
-  /** `card` をほかの列へ置く先と、その足場。足場の札は下から順。 */
   private listLandings(
     card: number,
     fromColumn: number,
@@ -665,9 +649,6 @@ export class ReadingSolver {
     return useful;
   }
 
-  /**
-   * 配った盤面から解く。`limit` 局面を調べても決まらなければ `unknown`。`win` なら解き筋（安全な組札送りも1手ずつ並べた手）を返す。
-   */
   solve(
     tab: ReadingTab,
     limit: number,
@@ -685,7 +666,6 @@ export class ReadingSolver {
     };
     const stack: Frame[] = [];
 
-    /** 局面を開く。勝ちなら `true`、行き止まり・調べ済みなら `false`、子を調べるなら `null`。 */
     function open(
       solver: ReadingSolver,
       tab0: ReadingTab,
@@ -797,7 +777,6 @@ export class ReadingOracle {
     this.budget = budget;
   }
 
-  /** 解けるなら `true`、解けないなら `false`、打ち切ったら `null`。 */
   query(
     tab0: ReadingTab,
     foundations0: ReadingFoundations,
@@ -830,7 +809,6 @@ export class ReadingOracle {
     const stack: Frame[] = [];
     const { aliveKeys, deadKeys, limit } = this;
 
-    /** 局面を開く。勝ちに着いたら `true`（勝ちへ続く道の上の局面の鍵も返す）、行き止まりは `false`、子を調べるなら `null`。 */
     function open(
       tab: ReadingTab,
       foundations: ReadingFoundations,

@@ -13,12 +13,6 @@ export type IceFloorMazeDirection = (typeof iceFloorMazeDirections)[number];
 
 export type IceFloorMazeShift = { from: number; to: number };
 
-/**
- * - `slid`: 1マス以上進んで止まった。`path` は動き出してから入ったマスの並びで、最後が止まったマス `to`。
- *   `crumbledRock` はこの滑りの後で崩れるもろい岩のマス、`crackedIce` は割れて水面になる薄い氷のマス（出発マスと通過したマス）。
- *   `pushedSnow` は押し出した雪（雪のマスから雪山になるマスへ）、`movedBlock` は押して動かした滑る氷の塊。
- * - `blocked`: すぐ隣が止め役か外壁（押し出せない雪・隣に接した塊を含む）で、1マスも動けない。
- */
 export type IceFloorMazeSlide =
   | {
       status: "slid";
@@ -186,7 +180,6 @@ export function doesIceFloorMazeSlideChangeElements(
   );
 }
 
-/** どの要素も変わらなければ盤面のマスの配列と塊の並びを共有する。 */
 export function applyIceFloorMazeSlide(
   state: IceFloorMazeState,
   slide: Extract<IceFloorMazeSlide, { status: "slid" }>,

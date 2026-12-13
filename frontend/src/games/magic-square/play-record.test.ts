@@ -49,7 +49,6 @@ function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
 }
 
-/** 作業の量に空きマスの数だけを持つ、前の版の作業の量。 */
 const workloadBeforeV4 = { emptyCellCount: 8 };
 
 /** 作業の量に空きマスの数だけを持ち、置き直しを今と同じ数え方で保存した版 3 の記録。 */
@@ -226,7 +225,6 @@ describe("restoreMagicSquareRecordedResult", () => {
 });
 
 describe("結果画面と記録の比較値", () => {
-  /** 組を突き合わせて読む所のある、L4 の問題集の問題。 */
   const readingProblem = restoreMagicSquarePoolEntry(
     listMagicSquarePoolEntries("4")[0]!,
   );

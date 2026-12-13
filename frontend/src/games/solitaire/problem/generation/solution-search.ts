@@ -75,7 +75,6 @@ const solutionSearches: readonly {
   },
 ];
 
-/** 配った盤面の解き筋（読むモデルの手）。どの解法器でも見つからなければ `null`。 */
 export function findSolitaireSolution(
   problem: SolitaireProblem,
 ): readonly ReadingMove[] | null {

@@ -23,20 +23,13 @@ type PourStreamProps = {
 
 /** 落ちながら速まって細る流れの、液面での太さ（口での太さに対する割合）。 */
 const STREAM_LANDING_WIDTH_RATIO = 0.7;
-/** 落ちる液がわずかに揺れる、横の揺れの幅（px）と、揺れの速さ（1 rad 進む ms）。 */
 const STREAM_SWAY_PX = 0.25;
 const STREAM_SWAY_MS_PER_RADIAN = 47;
 
-/** 口を離れてから `sinceMs` 経った液が、液面までのうちどこまで落ちたか（0〜1）。落ちるほど速まる。 */
 function getFallenRatio(sinceMs: number): number {
   return Math.min(1, Math.max(0, sinceMs / POUR_FALL_MS)) ** 2;
 }
 
-/**
- * 注ぎ元の口の縁から注ぎ先の液面（空なら底）まで落ちる、細い液の流れ。
- * 落ち始めは先が液面へ伸び、注ぎ終わると口から離れた最後が液面へ落ちる。注ぐ勢いに合わせて太さが変わる。
- * 注ぎ先のガラスの奥に描き、口から上は注ぎ元の試験管の陰に入る。
- */
 export function PourStream({ animation, animations, clocks }: PourStreamProps) {
   const streamRef = useRef<HTMLSpanElement>(null);
   const { timing, path, destination } = animation;

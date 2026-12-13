@@ -23,10 +23,6 @@ type PendingAbandonment = {
   cancelled: boolean;
 };
 
-/**
- * プレイ開始と離脱時の進み具合を記録し、復帰した同じ挑戦の離脱を解除する。
- * `gameId`・`startedAt` が変わると別のプレイとして扱う。
- */
 export function usePlayAttemptRecord(source: PlayAttemptSource): void {
   const latest = useRef(source);
   const pendingAbandonment = useRef<PendingAbandonment | null>(null);

@@ -34,7 +34,6 @@ export function getHitofudePuzzleCellPosition(
   return { row: Math.floor(cell / size), column: cell % size };
 }
 
-/** 穴も枠の中にある。 */
 export function isHitofudePuzzleCellOnBoard(
   size: number,
   cell: number,
@@ -57,7 +56,6 @@ export function getHitofudePuzzleNeighborCell(
   return nextRow * size + nextColumn;
 }
 
-/** 穴を考えない、枠の中で上下左右に隣り合うマス。 */
 export function listHitofudePuzzleGridNeighbors(
   size: number,
   cell: number,
@@ -96,7 +94,6 @@ export function isHitofudePuzzleHole(
   return board.holes.includes(cell);
 }
 
-/** 穴を含む。 */
 export function listHitofudePuzzleCells(size: number): number[] {
   return Array.from({ length: size * size }, (_, cell) => cell);
 }

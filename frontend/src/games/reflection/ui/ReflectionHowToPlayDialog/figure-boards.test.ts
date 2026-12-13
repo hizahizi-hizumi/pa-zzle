@@ -28,7 +28,6 @@ import {
   swapOperationExample,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards";
 
-/** `entry` の数字が、例の始まりの盤面の光で合っているか。 */
 function isMatchedAtStart(
   example: ReflectionHowToPlayExample,
   entry: ReflectionEntry,
@@ -47,7 +46,6 @@ function getFocusEntry(example: ReflectionHowToPlayExample): ReflectionEntry {
   return example.focusEntry;
 }
 
-/** 例が見せる手を押すたびの姿。 */
 function listHandBoards(
   example: ReflectionHowToPlayExample,
 ): ReflectionExampleBoard[] {
@@ -105,7 +103,6 @@ describe("allExamples", () => {
   );
 });
 
-/** 始まりの盤面の最初のピースを、空いたマスへ移してから元のマスへ戻した姿。 */
 function moveFirstPieceAwayAndBack(
   example: ReflectionHowToPlayExample,
 ): ReflectionExampleBoard {

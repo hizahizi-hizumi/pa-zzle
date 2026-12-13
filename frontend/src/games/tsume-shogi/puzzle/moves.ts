@@ -70,7 +70,6 @@ export function canTsumeShogiMovePromote(
   );
 }
 
-/** USI 形式（例: `7g7f`、`8h2b+`、`G*5b`）。 */
 export function formatTsumeShogiMoveUsi(move: TsumeShogiMove): string {
   const to = toEngineSquare(move.to).usi;
   if (move.kind === "drop") {
@@ -79,7 +78,6 @@ export function formatTsumeShogiMoveUsi(move: TsumeShogiMove): string {
   return `${toEngineSquare(move.from).usi}${to}${move.promote ? "+" : ""}`;
 }
 
-/** 局面での合法性は見ない。 */
 export function parseTsumeShogiMoveUsi(usi: string): TsumeShogiMove {
   const parsed = parseUSIMove(usi);
   const move =
@@ -106,7 +104,6 @@ export function isSameTsumeShogiMove(
   return formatTsumeShogiMoveUsi(a) === formatTsumeShogiMoveUsi(b);
 }
 
-/** 盤上の駒の移動（成・不成を別の手とする）のあと、持駒の打ちを並べる。 */
 export function listTsumeShogiLegalMoves(
   position: TsumeShogiPosition,
 ): TsumeShogiMove[] {
@@ -125,13 +122,6 @@ export function isTsumeShogiLegalMove(
   return engineMove !== null && engine.isValidMove(engineMove);
 }
 
-/**
- * 持駒を打てないわけ。
- * - `occupied`: 駒のある升に打つ。
- * - `dead-piece`: 行き所のない段に打つ。
- * - `double-pawn`: 自分の歩のある筋に歩を打つ（二歩）。
- * - `pawn-drop-mate`: 歩を打って詰ませる（打歩詰）。
- */
 export type TsumeShogiIllegalDropReason =
   | "occupied"
   | "dead-piece"

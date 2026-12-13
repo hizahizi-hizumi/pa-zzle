@@ -12,11 +12,8 @@ export type StreamPlayer = {
   objectUrl: string | null;
   inUse: boolean;
   playing: boolean;
-  /** ネットワークからの読み込みが一区切りついたか（続けて再生できるだけ読み込んだか、読み込めなかったか）。 */
   settled: boolean;
-  /** 利用者の操作の中で再生を許されたか。`unlocking` は、許されたかの答えを待っている間。 */
   unlock: "locked" | "unlocking" | "unlocked";
-  /** 再生を頼んだが、利用者が操作していないために拒まれているか。 */
   blocked: boolean;
 };
 
@@ -34,11 +31,6 @@ function notifyChange() {
   changeListener?.();
 }
 
-/**
- * `url` の曲を読み込ませた要素を返す。読み込ませた要素が無ければ、使っていない要素に読み込ませる。
- * `file` を渡すと、ネットワークから読み込まず、そのファイルを読み込ませる。全ての要素を使っていれば `null`。
- * `partial` なら、`file` は取得中のファイルの届いた分なので、終わりまで流したら頭に戻らずに止める。
- */
 export function getStreamPlayer(
   url: string,
   file: Blob | null,
@@ -208,7 +200,6 @@ export function streamPlayersNeedUserGesture(): boolean {
   );
 }
 
-/** 利用者の操作の中で呼ぶ。 */
 export function unlockStreamPlayers(context: AudioContext): void {
   while (players.length < STREAM_PLAYER_COUNT) {
     createStreamPlayer();

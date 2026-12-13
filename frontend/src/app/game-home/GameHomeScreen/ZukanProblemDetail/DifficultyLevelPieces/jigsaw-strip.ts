@@ -89,7 +89,6 @@ function knobPath(
   ].join("");
 }
 
-/** 1マスの辺の長さ `cellSize` の帯を、1単位=1pxの座標で組み立てる。 */
 export function createJigsawStrip(cellSize: number): JigsawStrip {
   const headRadius = cellSize * KNOB_HEAD_RATIO;
   // 上の辺の凸が収まるよう、帯の本体を凸の突き出しの分だけ下げる。

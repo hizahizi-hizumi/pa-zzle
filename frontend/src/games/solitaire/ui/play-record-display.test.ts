@@ -6,7 +6,6 @@ import {
 } from "@/games/solitaire/problem/problem-pool";
 import { solitairePlayRecordDisplay } from "@/games/solitaire/ui/play-record-display";
 
-// 組札へ運ぶほかの手が20手の配り方の基準時間267秒を133.5秒超え、取り消した手3手。速さ30点・安定性51点。
 const record = createSolitairePlayRecord({
   difficulty: "2",
   problemIdentity: restoreSolitairePoolEntry(listSolitairePoolEntries("2")[0]!)

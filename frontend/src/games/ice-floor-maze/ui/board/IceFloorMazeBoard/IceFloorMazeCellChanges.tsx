@@ -25,18 +25,15 @@ import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type IceFloorMazeCellChangesProps = {
   board: IceFloorMazeBoard;
-  /** 滑りごとに描き直す（`key` に滑りの `id` を渡す）。 */
   slide: IceFloorMazeLastSlide;
 };
 
 const CRUMBLE_DURATION_MS = 300;
 const SHATTER_DURATION_MS = 280;
 const RIPPLE_DURATION_MS = 420;
-/** 破片が沈み始めてから、下の水面に波紋が広がり始めるまで。 */
 const RIPPLE_DELAY_MS = 120;
 const RIPPLE_RADIUS = 0.16;
 const RIPPLE_WIDTH = 0.06;
-/** 押し出した雪が、進む向きへすべりながら縮んで消えるまで。先のマスの雪山はこの途中から盛り上がる。 */
 const SNOW_PUSH_DURATION_MS = 180;
 
 /**
@@ -263,7 +260,6 @@ function animateCellChanges(
   return animations.filter((animation) => animation !== undefined);
 }
 
-/** 重ねた姿を `durationMs` の間だけ見せる。終われば元の透明に戻る。 */
 function keepVisible(
   element: SVGGElement,
   durationMs: number,

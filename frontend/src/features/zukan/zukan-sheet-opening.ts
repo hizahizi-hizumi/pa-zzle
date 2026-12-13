@@ -8,7 +8,6 @@ export function handOpeningZukanSheetRow(row: number): void {
   openingRow = row;
 }
 
-/** 渡された、台紙を見せ始める行。渡されていなければ 0。 */
 export function peekOpeningZukanSheetRow(): number {
   return openingRow;
 }

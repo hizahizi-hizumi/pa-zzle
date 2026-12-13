@@ -38,7 +38,6 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/** 解法器で一意解と確かめた問題の答え。4×4 が2つ、5×5 が4つ、6×6 が3つ。 */
 const solutionRows = [
   ["14 4 5 11", "9 2 7 16", "8 13 12 1", "3 15 10 6"],
   ["4 6 11 13", "10 16 7 1", "15 9 2 8", "5 3 14 12"],
@@ -127,7 +126,6 @@ function complement({ size, cells }: MagicSquareBoard): MagicSquareBoard {
   };
 }
 
-/** 回転と裏返しの8通りと、それぞれの補数の、16通りの魔方陣。 */
 function listSymmetricSolutions(
   solution: MagicSquareBoard,
 ): MagicSquareBoard[] {
@@ -149,7 +147,6 @@ type NaiveJudgement = {
   solved: boolean;
 };
 
-/** 盤面を2次元の表にして、行・縦の列・斜めを添字で直接たどる判定。 */
 function judgeNaively({ size, cells }: MagicSquareBoard): NaiveJudgement {
   const magicSum = (size * (size * size + 1)) / 2;
   const grid: MagicSquareCell[][] = [];

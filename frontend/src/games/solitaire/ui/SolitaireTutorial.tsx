@@ -55,9 +55,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 type SolitaireTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。 */
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: SolitaireTutorialProgress;
   onClose: () => void;
 };
@@ -69,7 +67,6 @@ type SolitaireTutorialProgress = TutorialProgress<
 
 const goalState = solitaireTutorial.goal().state;
 
-/** 解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -77,7 +74,6 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<SolitaireTutorialProgress["phase"], GameProgress>;
 
-/** 本番の盤面と同じく、札を動かして見せられるか。 */
 function canAnimateCards(): boolean {
   return (
     typeof HTMLElement.prototype.animate === "function" &&
@@ -100,7 +96,6 @@ function createOperation(
       );
 }
 
-/** 印で囲む範囲。列は、囲む札の一番奥の札から一番手前の札まで。札の無い山は、札を置く跡。 */
 function getMarkBox(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,
@@ -132,10 +127,6 @@ function getMarkBox(
   };
 }
 
-/**
- * 次に押す山の印。札（並びなら並び全体）の縁に沿う輪郭と、押すしぐさの指を重ねる。
- * 列の指は手前の札のすぐ下の卓の上に置く。上の段（山札・捨て札・組札）の下には列の札があるので、上の段の指は札の中に置く。
- */
 function renderMark(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,
@@ -178,26 +169,21 @@ export function SolitaireTutorial({
   );
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const [cardsMoving, setCardsMoving] = useState(false);
-  // 札を動かして見せている間に、一言と進み具合を留めておく、動かす前の進行。
-  // 一言と進み具合が実際の動きより先に替わらないよう、札が着いてから替える。
   const [progressBeforeMove, setProgressBeforeMove] =
     useState<SolitaireTutorialProgress | null>(null);
   // 手を打ってから、その手の札が動き始めるまでの間か。盤面は、前の操作の動き（移した札や、当てて戻した札）の後始末でも
   // 動き終えたと知らせるので、打った手の札が動き始める前に届いた知らせでは、留めた一言と進み具合を戻さない。
   const awaitingCardMotionRef = useRef(false);
-  // 手を離した後に「ヒント」で示している手と、示したときの進行。手を打つか、ほかの札を選ぶまで示しておく。
   const [hint, setHint] = useState<{
     move: SolitaireMove;
     requestedProgress: SolitaireTutorialProgress;
   } | null>(null);
-  // 手を引いている間に、手順に無い山を押したときの進行と、押した山。押したときは、今の手順で何をするかの一言で返す。
   const [offStep, setOffStep] = useState<{
     progress: SolitaireTutorialProgress;
     pile: SolitairePile;
   } | null>(null);
   // 操作の `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
-  // 手を引いている間に、印の無い山を押されたら、押されるたびに印の線を短く濃くして戻す。
   const [recall, setRecall] = useState<{
     progress: SolitaireTutorialProgress;
     id: number;
@@ -211,7 +197,6 @@ export function SolitaireTutorial({
   const offStepPile =
     guiding && offStep?.progress === progress ? offStep.pile : null;
   const shownProgress = progressBeforeMove ?? progress;
-  // 手を引いている間は、札が着くまで次の手を受け付けず、どの手順の一言も必ず見せる。
   const guidedMoveShowing =
     progressBeforeMove !== null &&
     getTutorialSituation(solitaireTutorial, progressBeforeMove).step !== null;
@@ -224,8 +209,6 @@ export function SolitaireTutorial({
           ? getSolitaireTutorialHintMark(boardState, hint.move)
           : null;
 
-  // ルールに合わない手のわけの一言を出しているか。印の線を濃くし直したときと、違反の後に「ヒント」で印を出したときは、
-  // 違反の一言を下げて、手順の一言か、残りを運ぶ一言に戻す。
   const violationShown =
     progress.violated &&
     recallId === null &&
@@ -237,7 +220,6 @@ export function SolitaireTutorial({
     boardState.selectedSource,
   );
 
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   function handleRequestHint(): void {
     const move = findSolitaireTutorialHint(boardState);
     setHint(move === null ? null : { move, requestedProgress: progress });
@@ -298,13 +280,11 @@ export function SolitaireTutorial({
     setProgress(startTutorial(solitaireTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     reset();
     setProgress(finishTutorialIntro);
   }
 
-  // 終えたかどうかは残さないので、閉じたら次に開いたとき入口から始まるようにする。
   function handleClose(): void {
     reset();
     onClose();
@@ -323,7 +303,6 @@ export function SolitaireTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /** `shown` の進行で出す一言。 */
   function describeProgress(
     shown: SolitaireTutorialProgress,
     violationOnScreen: boolean,
@@ -367,7 +346,6 @@ export function SolitaireTutorial({
           shownProgress.boardState,
         );
 
-  /** 入口ではゴールの盤面を見せ、始めるときに、ゴールの盤面を薄くしながら始めの盤面に替える。 */
   function renderBoard({
     scene,
     playing,
@@ -427,7 +405,6 @@ export function SolitaireTutorial({
       )}
       renderPhrase={(phrase) => <SolitaireCardText text={phrase} />}
       onRequestHint={
-        // 読みの手順を終えた手の札が着くまでは、まだ手を引いている間の一言を見せているので、「ヒント」も出さない。
         solving && !guiding && !guidedMoveShowing && !hintShown
           ? handleRequestHint
           : null

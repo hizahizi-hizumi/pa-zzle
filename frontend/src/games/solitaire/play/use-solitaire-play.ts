@@ -82,10 +82,6 @@ export type SolitaireOperation =
       isClearingMove: boolean;
     };
 
-/**
- * 山を押して盤面が受け付けたことから、直前の操作の知らせを作る。`stateBefore` は押す前の盤面、`isClearingMove` は打った手で
- * クリアしたか。
- */
 export function createSolitaireOperation(
   id: number,
   selection: SolitairePileSelection,
@@ -138,14 +134,10 @@ export type SolitairePlay = GamePlay<
   UndoableGamePlay & {
     state: SolitaireState;
     moveCount: number;
-    /** 採点に数える、取り消した手の数（`SolitaireSession.retractedMoveCount`）。 */
     retractedMoveCount: number;
-    /** 選んでいる置き元の山。選んでいなければ `null`。 */
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
-    /** どの手順でも今より多くの札を組札に置けないことを知らせる、プレイ中だけ `true`。 */
     isStuck: boolean;
-    /** 直前に打った手で、`isStuck` になったか。 */
     becameStuckByLastMove: boolean;
     selectPile: (pile: SolitairePile) => void;
   };
@@ -233,7 +225,6 @@ function selectPileInPlay(
   };
 }
 
-/** 待った・盤面を戻すで戻った後の状態。選んでいた置き元と直前の操作の知らせを消す。 */
 function returnInPlay(
   current: SolitairePlayState,
   returned: SolitaireSession,
@@ -268,7 +259,6 @@ function findProgress(state: SolitaireState): SolitaireFoundationProgress {
   return progress;
 }
 
-/** `initialProblem` を渡すと、その問題で始める。渡さなければ `avoidedProblemId` の問題を避けて選ぶ。 */
 export function useSolitairePlay(
   difficulty: SolitaireDifficulty,
   initialProblem?: SolitairePooledProblem,

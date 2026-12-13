@@ -40,7 +40,6 @@ const { steps } = slidePuzzleTutorial;
 const topRowTiles = [1, 2, 3] as const;
 const leftColumnTiles = [4, 7] as const;
 
-/** 上の行が揃った、手を離した後の盤面。 */
 const releasedBoard = guidedBoards.at(-1) ?? startBoard;
 
 function toBoardKey(board: SlidePuzzleBoard): string {
@@ -51,7 +50,6 @@ function isAtGoal(board: SlidePuzzleBoard, tile: SlidePuzzleTile): boolean {
   return board[tile - 1] === tile;
 }
 
-/** 空白の隣のタイルを1枚スライドさせた盤面と、そのタイル。`fixedTiles` は動かさない。 */
 function listSingleSlides(
   board: SlidePuzzleBoard,
   fixedTiles: readonly SlidePuzzleTile[],

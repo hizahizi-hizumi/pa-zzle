@@ -17,15 +17,9 @@ import {
 import { HowToPlayExampleResetButton } from "@/components/HowToPlayExampleResetButton";
 import { cn } from "@/lib/utils";
 
-/**
- * 例の並べ方。
- * - `side-by-side`: 左にできる形、右にできない形を横に並べる。2つの例の幅と間が面の内側の幅に収まらないときは、縦に並べる。
- * - `stacked`: 1本の行を丸ごと見せる横に長い例や、1つだけの例を、縦に並べて中央に置く。
- */
 export type HowToPlayExampleArrangement = "side-by-side" | "stacked";
 
 type HowToPlayExamplePanelProps = {
-  /** 例を `HowToPlayExample` などで、並べる順に渡す。 */
   children: ReactNode;
   arrangement?: HowToPlayExampleArrangement;
   /**
@@ -66,18 +60,12 @@ type ResetButtonPlacement =
  */
 type ResetButtonSpot = { side: "left" | "right"; top: number };
 
-/**
- * 元に戻すボタンの置き場所と、例の下に置くときに、ボタンの上に空ける高さ（px）。面の内側の下端から測り、ボタンの列で
- * 面の内側の下端より下に描かれる言葉（判定の下のわけ）の高さと、ボタンの列の盤面からボタンを離す高さの大きい方にする。
- * `belowBoard` は、例の下に置くボタンの真上に来るのが、例の言葉でなく盤面（数の列・入力の段を含む）か。
- */
 type ResetButtonPosition = {
   placement: ResetButtonPlacement;
   spaceBelowPx: number;
   belowBoard: boolean;
 };
 
-/** 面の置き場所と、面の例ごと（並びの順）の、横に置ける所。横に置けない例は `null`。横に並べた例のある面では空にする。 */
 type ResetButtonLayout = ResetButtonPosition & {
   spots: readonly (ResetButtonSpot | null)[];
 };
@@ -130,7 +118,6 @@ const placementClassNames = {
   { panel: string; button: string }
 >;
 
-/** 元に戻すボタンの大きさ（px）と、例の盤面と言葉との間に少なくとも空ける幅（px）。 */
 const RESET_BUTTON_SIZE_PX = 36;
 const RESET_BUTTON_CLEARANCE_PX = 4;
 /**
@@ -144,7 +131,6 @@ const RESET_BUTTON_BOARD_MARGIN_PX =
 
 /** 面の上下の内側の余白（px）。例の横に置くときは、少なくともこの余白があるとして、ボタンが面の縁に迫らない所を選ぶ。 */
 const PANEL_PADDING_BLOCK_PX = 32;
-/** ボタンを面の上下の縁から少なくとも離す幅（px）。 */
 const RESET_BUTTON_PANEL_MARGIN_PX = 8;
 /** 例の下の言葉の1行目の高さ（px、`HowToPlayExample` の言葉の置き場所の最小の高さ）。 */
 const CAPTION_LINE_PX = 24;
@@ -153,7 +139,6 @@ const RESET_BUTTON_ABOVE_FIGURE_PX = 16;
 
 type Box = { left: number; right: number; top: number; bottom: number };
 
-/** 例の言葉の字の矩形（判定の下のわけの行を含む）と、言葉のほかの部分（盤面・駒台・数の列・入力の段など）の矩形。 */
 type ExampleBoxes = { captions: readonly Box[]; boards: readonly Box[] };
 
 function overlaps(box: Box, examples: readonly Box[]): boolean {
@@ -176,10 +161,6 @@ function expand(box: Box, margin: number): Box {
   };
 }
 
-/**
- * 例の横に置いたボタンが、例の言葉から面の内側の向きに 4px 以上離れ、例の盤面からも離れているか。
- * 盤面からは、`keepsTouchClearance` ならボタンの押せる範囲で 16px 以上、そうでなければ言葉と同じく面の内側の向きに 4px 以上。
- */
 function isClearOfExamples(
   button: Box,
   side: "left" | "right",
@@ -201,13 +182,6 @@ function isClearOfExamples(
   );
 }
 
-/**
- * 例1つの横の、元に戻すボタンの所。`content` は面の内側の矩形、`figure` は例の矩形、`caption` は例の下の言葉の置き場所の矩形
- * （言葉の無い例では `null`）、`boardBottom` はその例の盤面の下端（盤面の無い例では `null`）、`examples` は面のすべての例の矩形。
- * 例の中心が面の中心より左なら面の左の縁、そうでなければ右の縁に置く。上から順に、言葉の1行目の横（言葉の無い例では例の下端の横）、
- * 例の上端の横、例の盤面の下（駒台の角などが言葉の横に迫る例）のうち、言葉から 4px・盤面から押せる範囲で 16px
- * （`keepsTouchClearance` でなければ 4px）以上離れ、面の上下の縁から 8px 以上内側に収まる所を選ぶ。どれも無ければ `null`。
- */
 function findResetButtonSpot(
   content: Box,
   figure: Box,
@@ -254,10 +228,6 @@ function findResetButtonSpot(
     : { side, top: Math.round(top - content.top) };
 }
 
-/**
- * 面の右の角に置いたボタンに、例との間の 4px を左に足した矩形。言葉の行の右は下の縁から 24px（面の内側の下端から内へ 28px・
- * 外へ 8px）、右上の角は上の縁から 16px（面の内側の上端から外へ 16px・内へ 20px）に置く。面の上下の余白は 32px。
- */
 function getCornerBox(
   content: Box,
   placement: "beside-caption" | "top-corner",
@@ -401,7 +371,6 @@ function listVerdictReasonBoxes(caption: HTMLElement): Box[] {
   );
 }
 
-/** 例の部分の矩形を、言葉の字（判定の下のわけの行を含む）と、言葉のほかの部分（盤面・駒台・数の列など）に分けて測る。 */
 function measureExampleBoxes(parts: readonly HTMLElement[]): ExampleBoxes {
   const captions: Box[] = [];
   const boards: Box[] = [];
@@ -418,7 +387,6 @@ function measureExampleBoxes(parts: readonly HTMLElement[]): ExampleBoxes {
   return { captions, boards };
 }
 
-/** 大きさのある例のうち、縦の範囲が重なる（横に並んだ）2つがあるか。 */
 function hasExamplesSideBySide(figures: readonly Box[]): boolean {
   const measured = figures.filter(({ top, bottom }) => bottom > top);
   return measured.some((figure, index) =>
@@ -574,7 +542,6 @@ export function HowToPlayExamplePanel({
   const examplesRef = useRef<HTMLDivElement>(null);
 
   // 例と面の大きさは描いた後にしか分からないので、描いた矩形を測ってボタンの置き場所を決める。
-  // 大きさが変わったときと、例の中身が出入りしたとき（後から出る言葉・元に戻して作り直した例）に測り直す。
   useLayoutEffect(() => {
     const content = contentRef.current;
     const examples = examplesRef.current;
@@ -656,7 +623,6 @@ export function HowToPlayExamplePanel({
     return index < 0 ? null : index;
   }
 
-  // 押す・なぞる・キーで操作した図を覚え、例が変わったと知らせたときに、その図をボタンを置く例にする。
   // 例が知らせる前に届くよう、捕まえる段で受ける。指で送り始めた手（pointercancel で終わる手）と、フォーカスを送る Tab は数えない。
   function noteOperatedFigure(event: SyntheticEvent) {
     operatedFigureRef.current =

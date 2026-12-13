@@ -44,7 +44,6 @@ export type ParkingJamProblemIdentity = {
   generationAttempt: number;
 };
 
-/** 可解性と難易度の解析を伴わない。 */
 export type ParkingJamIdentifiedProblem = {
   problem: ParkingJamProblem;
   identity: ParkingJamProblemIdentity;

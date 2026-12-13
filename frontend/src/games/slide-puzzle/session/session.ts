@@ -16,11 +16,8 @@ export type SlidePuzzleSession = GameSession<
   SlidePuzzleProblem,
   SlidePuzzleBoard
 > & {
-  /** 動いたタイルの枚数。盤面を戻す前の手も含む。 */
   moveCount: number;
-  /** 最後に盤面を戻してから動いたタイルの枚数。 */
   completionMoveCount: number;
-  /** 入力としてのスライド操作の回数。一括スライドも 1 回と数える。 */
   slideCount: number;
   restartCount: number;
 };

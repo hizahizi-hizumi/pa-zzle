@@ -1,7 +1,6 @@
 import { listHitofudePuzzleGridNeighbors } from "@/games/hitofude-puzzle/puzzle/board";
 import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 
-/** 道を混ぜる変形の回数を、盤面のマス数の何倍にするか。 */
 const MIXING_SWEEPS = 30;
 
 function createSerpentinePath(size: number): number[] {

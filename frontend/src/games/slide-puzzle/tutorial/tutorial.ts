@@ -25,12 +25,6 @@ export type SlidePuzzleTutorialRuleId = "line" | "pair";
 
 export type SlidePuzzleTutorialAction = { cellIndex: number };
 
-/**
- * 手を引く道（`guidedTiles` を1枚ずつスライドさせた盤面の並び）の一区切り。道に沿った手だけを受け付け、`endMoveIndex` まで進むと次の手順へ進む。
- * - `cue`: `marked` は次に押すタイルに印を付けて押させる。`search` は印を付けずに自分で探させ、道に無い手を押したときや手が止まったときにだけ印を付ける。
- * - `lureTile`: 手順の始まりに、次に押すタイルの代わりに印を付けるタイル。押すとルールの違反になり、それから直す手に印を移す。
- * - `focusTiles`: その手を決めるタイル（決め手）。空白と一緒に、盤面の覆いから抜いて見せる。空なら覆わない。
- */
 export type SlidePuzzleTutorialStep =
   TutorialStep<SlidePuzzleTutorialRuleId> & {
     cue: "marked" | "search";
@@ -44,14 +38,12 @@ export type SlidePuzzleTutorialMove =
   | {
       type: "slid";
       slide: SlidePuzzleSlide;
-      /** この手で自分の場所に収まったタイル。 */
       landedTiles: readonly SlidePuzzleTile[];
     }
   | { type: "rejected"; tile: SlidePuzzleTile; cellIndex: number };
 
 export type SlidePuzzleTutorialBoardState = {
   board: SlidePuzzleBoard;
-  /** 手を引く道をどこまで進んだか。スライドしたタイルの枚数で数える。手を離した後は増やさない。 */
   guidedMoveIndex: number;
   /** 盤面に反応した手の数。同じタイルへの合図をやり直す目印に使う。 */
   moveCount: number;
@@ -63,14 +55,6 @@ export type SlidePuzzleTutorialSituation = TutorialSituation<
   SlidePuzzleTutorialStep
 >;
 
-/**
- * ```text
- * 最初    上の行が揃った後   ゴール
- * 1 7 2   1 2 3              1 2 3
- * _ 4 5   4 7 _              4 5 6
- * 8 6 3   8 5 6              7 8 _
- * ```
- */
 const startBoard: SlidePuzzleBoard = [1, 7, 2, 0, 4, 5, 8, 6, 3];
 const goalBoard = createSolvedSlidePuzzleBoard(3);
 
@@ -89,7 +73,6 @@ function slideTile(
   return applySlidePuzzleSlide(board, slide);
 }
 
-/** 手を引く道の盤面。`guidedBoards[i]` は、i 枚スライドさせた後の盤面。 */
 const guidedBoards: readonly SlidePuzzleBoard[] = listGuidedBoards();
 
 function listGuidedBoards(): SlidePuzzleBoard[] {
@@ -352,7 +335,6 @@ function describeSlidePuzzleTutorialViolation(
   };
 }
 
-/** 手を離した後は `null`。`lureTile` のある手順では、ルールの違反を見せるまで `lureTile` を返す。 */
 export function getSlidePuzzleTutorialStepTile(
   { step }: SlidePuzzleTutorialSituation,
   { board, guidedMoveIndex, lastMove }: SlidePuzzleTutorialBoardState,
@@ -370,7 +352,6 @@ export function getSlidePuzzleTutorialStepTile(
   return findFarthestGuidedTile(step, board, guidedMoveIndex);
 }
 
-/** 手を引く道の次の何手かを、空白と同じ行・列の1回のタップでまとめて進められるなら、そのいちばん遠いタイル。 */
 function findFarthestGuidedTile(
   step: SlidePuzzleTutorialStep,
   board: SlidePuzzleBoard,
@@ -397,7 +378,6 @@ function findFarthestGuidedTile(
   return null;
 }
 
-/** 決め手の無い手順と、手を離した後は空。 */
 export function getSlidePuzzleTutorialFocusTiles(
   { step }: SlidePuzzleTutorialSituation,
   { board }: SlidePuzzleTutorialBoardState,
@@ -435,7 +415,6 @@ export function isSlidePuzzleTutorialStepCueShownUpfront({
   return step?.cue === "marked";
 }
 
-/** 完成していれば `null`。 */
 export function findSlidePuzzleTutorialHintTile({
   board,
 }: SlidePuzzleTutorialBoardState): SlidePuzzleTile | null {

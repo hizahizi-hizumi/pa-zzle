@@ -17,11 +17,10 @@ export function ZukanProblemStatusCounts({
       aria-label="状態ごとの問題の数"
       className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta lg:w-full lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-y-2 lg:text-supporting"
     >
-      {/* 数の無い状態も並べ、並びを保つ。 */}
+      {}
       {zukanProblemStatusOrder.map((status) => (
         <li
           key={status}
-          // 台紙を狭めないよう、狭い幅では見本と数字だけを1行に並べ、状態の名前は読み上げにだけ持たせて見方で確かめる。
           aria-label={`${zukanProblemStatusLabels[status]} ${counts[status]}問`}
           className="flex items-center gap-1 whitespace-nowrap lg:gap-2"
         >

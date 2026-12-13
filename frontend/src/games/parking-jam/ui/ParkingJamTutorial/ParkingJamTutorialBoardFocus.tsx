@@ -20,12 +20,6 @@ import {
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 
-/**
- * 盤面の上で示す物。
- * - `vehicle`: 車。
- * - `fixed-area`: そのマスを含む植え込み。
- * - `curb`: その手の車線で、道路につながっていない外周の縁石。
- */
 export type ParkingJamTutorialFocusTarget =
   | { kind: "vehicle"; vehicleId: ParkingJamVehicleId }
   | { kind: "fixed-area"; cell: ParkingJamCell }
@@ -33,9 +27,7 @@ export type ParkingJamTutorialFocusTarget =
 
 export type ParkingJamTutorialMark = {
   vehicleId: ParkingJamVehicleId;
-  // 指がこの向きへ滑る。`null` なら、指は押すしぐさをする。
   swipe: ParkingJamDirection | null;
-  // 印の無い車を触られるたびに変え、印の線を短く濃くして戻し、指を出し直す。
   recallId: number | null;
 };
 
@@ -43,11 +35,9 @@ type ParkingJamTutorialBoardFocusProps = {
   board: ParkingJamBoard;
   spotlights: readonly ParkingJamTutorialFocusTarget[];
   mark: ParkingJamTutorialMark | null;
-  /** 盤面。この枠いっぱいに描く。 */
   children: ReactNode;
 };
 
-/** 盤面の座標で表した、物の外形の角丸の四角。 */
 type Shape = {
   x: number;
   y: number;
@@ -116,7 +106,6 @@ function getFixedAreaShape(
     : null;
 }
 
-/** 縁石の線の外形。縁石は端の丸い線なので、線の両端から半分の太さだけ広げ、同じ値の角丸にする。 */
 function getCurbLineShape({
   x1,
   y1,
@@ -198,10 +187,6 @@ function getTargetName(target: ParkingJamTutorialFocusTarget): string {
   }
 }
 
-/**
- * 抜く所を外形ごとに1つにする。決め手と、出られなかった手で当たったものが同じ物を指すことがあり、
- * 同じ形を重ねて抜くと覆いの中で同じ穴が2つになる。
- */
 function listSpotlightPlacements(
   board: ParkingJamBoard,
   targets: readonly ParkingJamTutorialFocusTarget[],

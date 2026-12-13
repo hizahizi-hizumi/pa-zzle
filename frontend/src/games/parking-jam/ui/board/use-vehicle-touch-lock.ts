@@ -1,6 +1,5 @@
 import { type RefObject, useEffect } from "react";
 
-/** 指で触れてスクロールを止める物。スワイプが始まる車と、車の両端の矢印。 */
 const LOCKED_TARGET_SELECTOR =
   ".parking-jam-car, .parking-jam-direction-control";
 

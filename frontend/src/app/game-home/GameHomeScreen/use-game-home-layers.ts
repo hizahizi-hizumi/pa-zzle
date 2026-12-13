@@ -5,7 +5,6 @@ export type GameHomeLayer = "legend" | "filter" | "performance";
 export type GameHomeLayerControl = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** 層を寄せて出す、メニューのボタン。 */
   anchorRef: RefObject<HTMLButtonElement | null>;
 };
 
@@ -15,7 +14,6 @@ type GameHomeLayers = {
   changeLayerOpen: (layer: GameHomeLayer, open: boolean) => void;
 };
 
-/** 閉じた層の中か、行き先を失った位置にあるフォーカス。層の外の要素を押して閉じたときは、押した要素から動かさない。 */
 function isFocusLeftByLayer(): boolean {
   const active = document.activeElement;
   return (

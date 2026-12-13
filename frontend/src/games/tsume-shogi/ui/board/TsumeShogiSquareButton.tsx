@@ -21,14 +21,6 @@ import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-ton
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/**
- * 升の地が示す状態。
- * - `selected`: 選んでいる攻方の駒。
- * - `rejected`: 選んでいる攻方の駒で、直前の入力を着手させなかったことを返している間（動きを減らす設定）。
- * - `last-move`: 最後に指した手の移動先。
- * - `refutation`: 誤王手への玉方の反証の移動先。
- * - `mated`: 詰んだ玉。
- */
 export type TsumeShogiSquareHighlight =
   | "selected"
   | "rejected"
@@ -41,27 +33,20 @@ const highlightClassNames = {
   rejected: tsumeShogiToneClassNames.squareRejected,
   "last-move": tsumeShogiToneClassNames.squareLastMove,
   refutation: tsumeShogiToneClassNames.squareRefutation,
-  // 詰みは升の地を変えず、玉の傾き（`matedPieceTilt`）と盤の照りの波で示す。
   mated: "",
 } as const satisfies Record<TsumeShogiSquareHighlight, string>;
 
-/** 盤に指した駒が動く時間。玉方の応手は攻方の手より少し長くし、どの駒が動いたかを目で追えるようにする。 */
 const arrivalDurationMs = { attacker: 140, defender: 220 } as const;
 const ARRIVAL_EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 type TsumeShogiSquareButtonProps = {
   square: TsumeShogiSquare;
   piece: TsumeShogiPiece | null;
-  /** 駒の、指し手で変わらない識別。駒ごとの木目の位置を決める。 */
   pieceId: string | null;
   clearGlow: boolean;
   arrivedMove: TsumeShogiPlayedMove | null;
   highlight: TsumeShogiSquareHighlight | null;
-  /**
-   * チュートリアルで次に押す升の印。`undefined` なら印を付けない。値は印の線を短く濃くし直す合図（`TutorialCue` の `recallId`）。
-   */
   tutorialMarkRecallId: number | null | undefined;
-  /** チュートリアルで決め手を見せる間、盤の覆いからこの升を抜く。 */
   spotlit: boolean;
   /** 押しても何もしない。応手を待つ間などに押せなくしても、フォーカスは升に残す。 */
   disabled: boolean;
@@ -126,7 +111,6 @@ export function TsumeShogiSquareButton({
   const pieceLabel = piece
     ? ` ${piece.side === "attacker" ? "攻方" : "玉方"}の${tsumeShogiPieceNames[piece.type]}`
     : "";
-  // 選べるのは攻方の駒の升だけなので、その升だけを選択の切り替えとして読み上げる。
   const selectable = piece?.side === "attacker";
   const selected = highlight === "selected" || highlight === "rejected";
 
@@ -153,7 +137,6 @@ export function TsumeShogiSquareButton({
       )}
     >
       {clearGlow && (
-        // 詰みの波で一度だけ光る層。ふだんは見えない。
         <span
           data-clear-glow=""
           className={cn(

@@ -35,7 +35,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 
 const { GOAL_START_HOLD_MS, GOAL_SLIDE_INTERVAL_MS, goalOperations } = _private;
 
-/** 終わらないクリアの波。完了は、波を返し終えたことを待つ間に飛ばす操作で確かめる。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -43,7 +42,6 @@ const animate = vi.fn(function createFinishedAnimation(): Animation {
   } as unknown as Animation;
 });
 
-/** 始まりの盤面から、本番の遷移で `count` 手スライドさせた盤面。 */
 function slideGoalTiles(count: number): SlidePuzzleBoard {
   return goalFigure.tappedTiles
     .slice(0, count)

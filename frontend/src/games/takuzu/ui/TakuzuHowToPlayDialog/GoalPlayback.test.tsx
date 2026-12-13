@@ -55,14 +55,12 @@ function advance(ms: number): void {
   });
 }
 
-/** クリア演出の動き。既定では終わらないまま、止められたことだけを記録する。 */
 const cancel = vi.fn();
 function createUnfinishedAnimation(): Animation {
   return { finished: new Promise(() => {}), cancel } as unknown as Animation;
 }
 const animate = vi.fn(createUnfinishedAnimation);
 
-/** 始めたクリア演出の動きの数。入れた数字が点くときのちらつきは数えない。 */
 function countClearWaveAnimations(): number {
   return animate.mock.contexts.filter(
     (element) =>

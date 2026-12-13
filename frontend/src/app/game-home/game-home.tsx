@@ -71,7 +71,6 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
     [zukan, lastViewed],
   );
 
-  // 変化の無いレベルは見せるものが無いので、開いたときに今の状態を保存する。変化のあるレベルは、見せ終えるまで前回の状態を残す。
   useEffect(() => {
     writeZukanLastViewed(
       game.id,

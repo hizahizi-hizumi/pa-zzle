@@ -1,22 +1,13 @@
-/**
- * 雪原に開いた凍った湖を真上から見た絵の色で、共通UIの意味色（`primary`・`ring`・`success` など）は流用しない。
- * 光は左上から当たる。氷から立ち上がるものは、上と左の縁（`…Lit`）が明るく、下と右の縁（`…Shade`）が暗い。
- * 明るさは、水面がいちばん暗く、駒、岩、氷、雪の順に明るい。白は、雪と、氷に付いた跡にだけ使う。
- */
 export const iceFloorMazeTone = {
-  /** 盤の周囲の雪原。 */
   snowfield: "#dfe8f1",
   ice: "#b9e0f4",
-  /** 厚い氷の下の、湖の真ん中の深い水の色と、岸の近くの浅い明るさ。 */
   iceDeep: "#3f8fc8",
   iceShallow: "#ffffff",
   iceSheen: "#ffffff",
   iceJoint: "rgba(52,120,172,0.2)",
   sunkenEdgeLit: "#e8f7fd",
   sunkenEdgeShade: "#74aed6",
-  /** 氷から立ち上がるものが氷へ落とす影。 */
   shadow: "rgba(28,72,124,0.19)",
-  /** 外壁（雪の土手）。 */
   wall: "#edf2f7",
   wallLit: "#ffffff",
   wallShade: "#9fb4ca",
@@ -48,7 +39,6 @@ export const iceFloorMazeTone = {
   goalSparkle: "#fbbf24",
   goalGlow: "#ffffff",
   trail: "rgba(255,255,255,0.95)",
-  /** 止め役にぶつかって散る氷のかけらと、その縁。 */
   chip: "#ffffff",
   chipEdge: "rgba(56,122,180,0.8)",
 } as const;

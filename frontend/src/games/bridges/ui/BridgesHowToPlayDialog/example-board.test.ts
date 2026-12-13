@@ -54,7 +54,6 @@ function pressBackward(
   });
 }
 
-/** 例の盤面の、2島の間の辺。 */
 function edgeOf(
   definition: BridgesHowToPlayExample,
   from: number,

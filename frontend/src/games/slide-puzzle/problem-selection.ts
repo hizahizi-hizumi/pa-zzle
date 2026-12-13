@@ -39,7 +39,6 @@ export function selectSlidePuzzleProblemById(
   return entry ? restorePoolEntry(entry) : null;
 }
 
-/** 問題集に無い識別情報では最短手数を決められないので `null` を返す。 */
 export function restoreSlidePuzzlePooledProblem(
   identity: SlidePuzzleProblemIdentity,
 ): SlidePuzzlePooledProblem | null {

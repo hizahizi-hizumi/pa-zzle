@@ -45,7 +45,6 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("TsumeShogiHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 

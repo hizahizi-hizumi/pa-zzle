@@ -19,18 +19,15 @@ const rankTexts: Readonly<Record<number, string>> = {
   13: "K",
 };
 
-/** 札の隅に書く数。A・J・Q・K は字で、ほかは数字で書く。 */
 export function formatSolitaireRank(card: SolitaireCard): string {
   const rank = getSolitaireCardRank(card);
   return rankTexts[rank] ?? String(rank);
 }
 
-/** 読み上げや診断で札を呼ぶ名前（`♥10`・`♠A`）。 */
 export function formatSolitaireCardName(card: SolitaireCard): string {
   return `${solitaireSuitSymbols[getSolitaireCardSuit(card)]}${formatSolitaireRank(card)}`;
 }
 
-/** 遊び方の言葉で札を指す書き方（`10♥`・`A♠`）。札の隅と同じく、数を先に書く。 */
 export function formatSolitaireCardFace(card: SolitaireCard): string {
   return `${formatSolitaireRank(card)}${solitaireSuitSymbols[getSolitaireCardSuit(card)]}`;
 }

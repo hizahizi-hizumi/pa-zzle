@@ -6,16 +6,13 @@ import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 export type GameLevelCard = {
   difficulty: DifficultyLevel;
   problemCount: number;
-  /** 変化をまだ見せていないレベルでは前回の数。 */
   shownSolvedCount: number;
-  /** そのレベルの全問を番号の順に並べる。変化をまだ見せていない問題は前回の状態。 */
   shownStatuses: readonly ZukanProblemStatus[];
   columnCount: number;
   hasUnseenChanges: boolean;
 };
 
 type GameLevelCardsProps = {
-  /** 問題のある難易度だけを、難易度の昇順に並べる。 */
   levels: readonly GameLevelCard[];
 };
 

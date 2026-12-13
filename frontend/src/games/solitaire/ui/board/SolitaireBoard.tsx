@@ -40,12 +40,6 @@ import {
 } from "@/games/solitaire/ui/board/selection-frame";
 import { useSolitaireBoardMotion } from "@/games/solitaire/ui/board/use-solitaire-board-motion";
 
-/**
- * 決まった大きさの札で描く盤面（遊び方の例など）の大きさ。
- * - `layout`: 並べる山。
- * - `cardWidth`: 札の幅（px）。
- * - `columnCardCapacity`: 列に取る高さ（札の枚数）。
- */
 export type SolitaireFixedBoardSize = {
   layout: SolitaireBoardLayout;
   cardWidth: number;
@@ -58,12 +52,9 @@ type SolitaireBoardProps = {
   operation: SolitaireOperation | null;
   interactionDisabled: boolean;
   onSelectPile: (pile: SolitairePile) => void;
-  /** 札が動き始めたら `true`、動き終えたら `false` で知らせる。 */
   onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
-  /** 渡すと、盤面の大きさを測らず、その山だけをその大きさの札で描く。渡さなければ、プレイ画面と同じく測った大きさに全部の山を収める。 */
   fixedSize?: SolitaireFixedBoardSize;
-  /** 盤面の山に重ねて描く物（遊び方の押す所の手がかりなど）。盤面の寸法から、置く所を求められる。 */
   renderOverlay?: (geometry: SolitaireBoardGeometry) => ReactNode;
   /** 札が無いときに跡の縁を描かない山。遊び方で、押す所の手がかりの破線を跡の縁に重ねる山。 */
   edgelessPile?: SolitairePile | null;
@@ -103,7 +94,6 @@ function describeColumn(state: SolitaireState, columnIndex: number): string {
   return `列${columnIndex + 1}、${column.length === 0 ? "空" : column.map(formatSolitaireCardName).join(" ")}`;
 }
 
-/** 盤面の大きさを測る。測れない環境と、測らない盤面では 0 のまま。 */
 function useBoardSize(measured: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -126,11 +116,6 @@ function useBoardSize(measured: boolean) {
   return { ref, size };
 }
 
-/**
- * ソリティアの盤面。上の段に左から山札・捨て札・空き・組札4つ（マークの順）を、その下に7列を、同じ格子に並べる。
- * 山（山札・捨て札・組札・列）を押すと `onSelectPile` で知らせる。列は札の無い所を含む列の範囲全体が押す所。
- * 置き元に選んだ山は、持ち上げずに、動かせる札を枠で囲んで示す。
- */
 export function SolitaireBoard({
   state,
   selectedSource,

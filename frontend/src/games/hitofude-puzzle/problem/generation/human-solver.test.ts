@@ -23,7 +23,6 @@ const generatedProblems = [
   createHitofudePuzzleProblemIdentity(7, 4, 3),
 ].map((identity) => generateHitofudePuzzleProblem(identity));
 
-/** 解が2つ以上ある盤面も含む。 */
 function createRandomBoard(seed: string): HitofudePuzzleBoard {
   const random = createProblemSeededRandom(seed);
   const size = random() < 0.5 ? 4 : 5;
@@ -47,7 +46,6 @@ function listPathEdges(path: readonly number[]): string[] {
     );
 }
 
-// 推論を壊した解法器で、性質ごとにそのテストが落ちる最小の盤面数。
 const contradictionCheckedRandomBoardCount = 77;
 const deductionCheckedRandomBoardCount = 33;
 const refutationCheckedRandomBoardCount = 6;

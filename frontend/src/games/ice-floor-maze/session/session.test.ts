@@ -12,12 +12,6 @@ import {
   undoIceFloorMazeSession,
 } from "@/games/ice-floor-maze/session/session";
 
-// #  1  #  3  4
-// 5  6  7  #  #
-// 10 11 #  #  #
-// 15 16 S  G  19
-// #  21 22 23 #
-// 開始位置 17 から下・右・上の3手でゴール 18 に止まる。上は岩ですぐ止まり、右はゴールを通り過ぎて 19 で止まる。
 const problem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.#..", "...##", "..###", ".....", "#...#"]),
   start: 17,
@@ -25,10 +19,6 @@ const problem: IceFloorMazeProblem = {
 };
 const solution: readonly IceFloorMazeDirection[] = ["down", "right", "up"];
 
-// 0  1  b
-// 3  c  5
-// 6  7  8
-// 開始位置 0 から右へ滑るともろい岩 2 が崩れ、続けて下へ滑ると薄い氷 4 を通って割る。ゴール 8 へは下・右の2手。
 const elementProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["..b", ".c.", "..."]),
   start: 0,
@@ -227,10 +217,6 @@ describe("undoIceFloorMazeSession", () => {
   });
 
   describe("雪のある問題で雪を押し出した場合", () => {
-    // 0  s  2
-    // 3  4  5
-    // 6  7  8
-    // 開始位置 0 から右へ滑ると雪 1 に入って雪を 2 へ押し出し、1 で止まる。
     const snowProblem: IceFloorMazeProblem = {
       board: parseIceFloorMazeBoard([".s.", "...", "..."]),
       start: 0,
@@ -253,11 +239,6 @@ describe("undoIceFloorMazeSession", () => {
   });
 
   describe("滑る氷の塊のある問題で塊を押して動かした場合", () => {
-    // 0  1  m  3
-    // 4  5  6  7
-    // 8  9  10 11
-    // 12 13 14 15
-    // 開始位置 0 から右へ滑ると、塊 2 を押して塊が外壁の手前の 3 まで滑り、駒は 2 で止まる。
     const blockProblem: IceFloorMazeProblem = {
       board: parseIceFloorMazeBoard(["..m.", "....", "....", "...."]),
       start: 0,

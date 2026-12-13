@@ -88,10 +88,6 @@ function describeNotice(
     .join("。");
 }
 
-/**
- * 盤面の印や動きで知らせていることを、見えない人にも同じ時に伝える。
- * マスの読み上げ名はマスの位置と状態を、この欄は操作で何が起きたかを伝える。
- */
 export function HitofudePuzzleStatusAnnouncement(
   props: HitofudePuzzleStatusAnnouncementProps,
 ) {

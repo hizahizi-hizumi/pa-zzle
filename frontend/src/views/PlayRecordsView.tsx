@@ -53,7 +53,6 @@ export function PlayRecordsView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const locationState = location.state;
-  // 一覧から開いたプレイから戻ったときは、一覧を同じ所まで描き、同じ位置へ戻す。
   const [returnedPosition] = useState(() =>
     readPlayRecordsLocationState(locationState),
   );

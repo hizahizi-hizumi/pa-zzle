@@ -19,7 +19,6 @@ type IceFloorMazeSwipeAreaProps = {
   children: ReactNode;
 };
 
-/** これより小さい指の揺れやタップでは滑らせない。 */
 const SWIPE_THRESHOLD_PX = 18;
 
 function getSwipeDirection(

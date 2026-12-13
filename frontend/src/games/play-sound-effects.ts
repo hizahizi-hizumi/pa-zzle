@@ -26,7 +26,6 @@ export type SoundOperation = {
   id: number;
 };
 
-/** プレイフックが、最初の操作の知らせに付ける `id` を求める。 */
 export function getNextOperationId(
   ...restoredOperations: readonly (SoundOperation | null)[]
 ): number {
@@ -78,28 +77,9 @@ export function useOperationSound<Operation extends SoundOperation>(
 }
 
 type ClearSoundOptions = {
-  /** 動きを減らす設定で、`playClearSound` の代わりに鳴らすクリア音。渡さなければ、動きを減らす設定ではクリア音を鳴らさない。 */
   playReducedMotionClearSound?: () => void;
 };
 
-/**
- * プレイ画面 `<Game>Play` で呼ぶ。
- *
- * - クリア音を完成演出の途中に合わせるなら `playSound` の `delayMs` で遅らせる。
- *
- * @example
- * useClearSound(progress, function playClearSound() {
- *   playSound(clearedSound, { delayMs: CLEAR_SOUND_DELAY_MS });
- * });
- *
- * @example
- * // 動きを減らす設定でも完成した盤面を保持して見せるゲーム
- * useClearSound(progress, playClearSound, {
- *   playReducedMotionClearSound() {
- *     playSound(heldBoardSound);
- *   },
- * });
- */
 export function useClearSound(
   progress: GameProgress,
   playClearSound: () => void,

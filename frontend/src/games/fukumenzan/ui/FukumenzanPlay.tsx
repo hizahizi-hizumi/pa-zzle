@@ -138,12 +138,12 @@ export function FukumenzanPlay({
         />
       )}
     >
-      {/* 拡大した画面のように式と入力の段が一画面に収まらないときは、式を潰さずにプレイの中身を縦に送る。 */}
+      {}
       <div
         ref={playBodyRef}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
       >
-        {/* 式は画面端から始まるタッチ（ブラウザの戻る操作）と重ならないよう、左右に余白を取る。 */}
+        {}
         <main
           className="flex flex-1 items-center justify-center px-4 py-4 [container-type:size]"
           style={{ minHeight: getEquationAreaMinHeight(problem) }}
@@ -163,7 +163,7 @@ export function FukumenzanPlay({
           />
         </main>
         <footer className="mx-auto grid w-full max-w-sm shrink-0 gap-2 px-3 pb-2 sm:max-w-3xl">
-          {/* 待ったとメモの切り替えは、札の並びの上に置く。 */}
+          {}
           <div className="mx-auto grid w-full max-w-sm grid-cols-2">
             <PlayActionButton
               icon={<Undo2 />}
@@ -198,10 +198,8 @@ export function FukumenzanPlay({
   );
 }
 
-/** 式の欄が狭いときも、式のマスを読めて押せる大きさに保つ下限。 */
 const MIN_TILE_SIZE = "1.5rem";
 
-/** 式の行（足す数と答え）の数だけ下限のマスを並べ、罫線の行（1rem）と上下の余白（2rem）を足した高さ。 */
 function getEquationAreaMinHeight({ addends }: FukumenzanProblem): string {
   return `calc(${addends.length + 1} * ${MIN_TILE_SIZE} + 3rem)`;
 }

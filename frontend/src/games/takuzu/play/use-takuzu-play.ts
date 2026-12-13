@@ -52,9 +52,6 @@ import {
   undoTakuzuSession,
 } from "@/games/takuzu/session/session";
 
-/**
- * マスへの操作の知らせ。効果音と盤面の反応のため、操作ごとに増える `id` を付ける。
- */
 export type TakuzuOperation =
   | { id: number; type: "placed"; tile: TakuzuTile }
   | { id: number; type: "emptied" }

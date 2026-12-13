@@ -28,10 +28,8 @@ type SlidePuzzleBoardProps = {
   operation: SlidePuzzleOperation | null;
   interactionDisabled: boolean;
   clearing: boolean;
-  /** タイルに重ねる合図。1枚に1つまで。 */
   cues?: readonly SlidePuzzleTileCue[];
   spotlitTiles?: readonly SlidePuzzleTileNumber[] | null;
-  /** タイルの面に重ね、面と一緒にスライド・揺れ・持ち上がる、遊び方だけの見せ方（押す所の手がかりなど）。 */
   tileAdornments?: ReadonlyMap<SlidePuzzleTileNumber, ReactNode>;
   onSlideTile: (tileIndex: number) => void;
   onClearAnimationComplete: () => void;

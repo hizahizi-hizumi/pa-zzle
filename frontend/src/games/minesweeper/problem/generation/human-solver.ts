@@ -20,36 +20,16 @@ import {
 } from "@/games/minesweeper/problem/generation/solver";
 import type { MinesweeperProblem } from "@/games/minesweeper/problem/problem";
 
-/**
- * 人間向け推論の段階。小さいほど易しい。
- * マスを確定させるのに同時に考える必要がある、重なりで連結した数字の最小個数 k で決める。
- * 1: k=1、2: k=2 で一方の未確定マスが他方に含まれる、3: k=2 で部分的に重なる、4: k≥3、
- * 5: 数字制約の連結成分ごとの地雷数の組合せと総地雷数を突き合わせて初めて確定する。
- * 残り地雷数が0、または残り地雷数が未確定マス数と等しいという総地雷数だけの自明な確定は1とする。
- */
 export type MinesweeperDeductionLevel = 1 | 2 | 3 | 4 | 5;
 
 export const minesweeperDeductionLevels = [
   1, 2, 3, 4, 5,
 ] as const satisfies readonly MinesweeperDeductionLevel[];
 
-/** 総地雷数をどう使ったか。`trivial` は残り地雷数だけで全未確定マスが決まる場合。 */
 export type MinesweeperTotalMineCountUsage = "none" | "trivial" | "combination";
 
-/**
- * 段階4の発見を作る制約の組み方。
- * - `nested-sum`: 1つの数字の未確定マスの中に、残りの数字が未確定マスを共有せずに収まる（「2の中に1が2つ」）。
- * - `chain`: それ以外の、重なりを順にたどる組み方。
- */
 export type MinesweeperConnectedGroupShape = "nested-sum" | "chain";
 
-/**
- * 段階5で総地雷数と突き合わせた数字の組み方。
- * - `one-number`: 1つの数字の残り地雷数が総残り地雷数と一致する、または、その数字の外側の未確定マスが全て地雷になる。
- * - `two-disjoint-numbers`: 未確定マスを共有しない2つの数字の残り地雷数の和が総残り地雷数と一致する。
- * - `three-or-more-disjoint-numbers`: 未確定マスを共有しない3つ以上の数字の残り地雷数の和が総残り地雷数と一致する。
- * - `component-combination`: 数字のまとまりごとに取りうる地雷数の組合せを突き合わせる必要がある。
- */
 export type MinesweeperTotalMineCountCombinationShape =
   | "one-number"
   | "two-disjoint-numbers"
@@ -65,15 +45,6 @@ export type MinesweeperHumanSolverOptions = {
   solverOptions?: MinesweeperSolverOptions;
 };
 
-/**
- * 1ラウンドで同時に確定・適用したマスの記録。
- * 発見は、そのラウンドの段階で確定を与える最小の制約集合（総地雷数による確定は1つの発見）。
- * - `inferenceWidth`: 発見に使った制約の個数。総地雷数だけの発見しか無いラウンドでは `null`。
- * - `deductionLocationCount`: 確定マスを8近傍で連結したまとまりの数。
- * - `maximumDiscoveryRowSpan` / `maximumDiscoveryColumnSpan`: 発見に使った制約の未確定マス全体を囲む矩形の行数・列数の最大値。
- * - `connectedGroupShape`: 段階4のラウンドだけで値を持つ。いずれかの発見が `nested-sum` ならそのラウンドは `nested-sum`。
- * - `totalMineCountCombinationShape`: 段階5のラウンドだけで値を持つ。
- */
 export type MinesweeperHumanSolveRound = {
   deductionLevel: MinesweeperDeductionLevel;
   inferenceWidth: number | null;
@@ -230,7 +201,6 @@ function isContainedPair(
   return inner.cellIndices.every((cellIndex) => outerCells.has(cellIndex));
 }
 
-/** 与えた数字制約を同時に満たす全配置で値が変わらないマスを求める。 */
 function deduceFromJointConstraints(
   constraints: readonly MinesweeperNumberConstraint[],
   budget: LocalSearchBudget,
@@ -459,10 +429,6 @@ function findLocalDiscoveries(
   return null;
 }
 
-/**
- * 段階の小さい順に発見を探し、最初に発見があった段階の発見を全て返す。
- * 段階4は同時に考える制約の個数の小さい順に探し、最小の個数での発見だけを返す。
- */
 function findEasiestDiscoveries(
   state: MinesweeperDeductionState,
   options: MinesweeperHumanSolverOptions,
@@ -590,7 +556,6 @@ function classifyConnectedGroupShape(
   return constraintGroups.some(isNestedSumGroup) ? "nested-sum" : "chain";
 }
 
-/** 未確定マスを共有しない数字の組で、残り地雷数の和が `targetMineCount` になる最小の個数を返す。 */
 function countFewestDisjointConstraintsSummingTo(
   constraints: readonly MinesweeperNumberConstraint[],
   targetMineCount: number,

@@ -1,0 +1,143 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,tools/semantic-lint/eval/benchmark.ts,28,1,,違反,BenchmarkRunとfindings・evaluations等の構成で採点記録を表す。方式非依存は共通型の責務として表し説明を削除。
+comment,tools/semantic-lint/eval/benchmark.ts,30,3,,違反,benchmarkRunFromRunResultのdiagnosticsからの変換とscoreLocatedFindingsのstrictで用途が分かる。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,32,3,,違反,unitFindingsとscoreLocatedFindingsのunits・containmentで用途を表現済み。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,34,3,,違反,ScoredEvaluation[]とnull分岐およびfindingsAtThresholdで再採点契約を表現できる。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,36,3,,違反,attributeUsageがshare非ゼロのrecordごとにrequestsを加算する。件数名で表して削除。
+comment,tools/semantic-lint/eval/benchmark.ts,38,3,,適合,質問費は各rule・共有費は質問数で配分する理由は複数ruleの同居。ruleShareとattributeUsageに裏付けがあり、実usageと推定値を混同しないため残す。
+comment,tools/semantic-lint/eval/benchmark.ts,44,3,,違反,estimatedInputTokensとattributeUsageのrecord.estimate.total×shareが同一按分を表す。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,56,1,,違反,BenchmarkRequestRecordのestimateとinputTokens・outputTokensおよびrequestRecordで表現済み。係数検証用途は呼出・検証資料へ。
+comment,tools/semantic-lint/eval/benchmark.ts,59,3,,違反,questionsとquestionEstimatesおよびrequestRecordのruleId別加算で表現済み。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,62,3,,違反,stateChars・stateNonAsciiCharsとJSON.stringify・codePointAtによる計数の言い換え。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,66,3,,違反,requestRecordのusage引数とnull合体・planGoldenBenchmarkのnull渡しで表現済み。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,75,3,,違反,lineRulesのreduceで計算を明示。積の合計を名前で表して削除。
+comment,tools/semantic-lint/eval/benchmark.ts,82,3,,違反,runRequestsの二重配列型とruns.mapで表現済み。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,88,1,,一部違反,file別の全rule集約はbuildDecisionBatchesで表現済み。通常のcheckと異なりgoldenにあるruleだけ採点する制約は比較可能性の理由として必要ならfilter直上に残す。
+comment,tools/semantic-lint/eval/benchmark.ts,160,1,,違反,runGoldenBenchmarkのrepeatループ・rule引数・戻り値で表現済み。削除。
+comment,tools/semantic-lint/eval/benchmark.ts,193,7,,適合,通常のthreshold未満も位置特定するのは閾値掃引で再利用するため。calibrate.tsのfindingsAtThresholdと対応しフラグ直上にある。
+comment,tools/semantic-lint/eval/benchmark.ts,260,1,,違反,ruleShareのownEstimate・shared・own/countの式で表現済み。38行の配分理由に集約して削除。
+comment,tools/semantic-lint/eval/benchmark.ts,320,1,,一部違反,RunResultからrule別抽出は引数とfilterで表現済み。集約usageを他ruleとの共存時に分離できない制約はsingleRuleまたはusageのnull分岐直上に残す。
+comment,tools/semantic-lint/eval/benchmark.ts,338,3,,適合,reportRange有無で列を残す非自明な選択は同一行の異なる名前を区別するため。score.test.tsの列比較テストに裏付けがある。
+file,tools/semantic-lint/eval/benchmark.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント19件。区分123ファイルの96〜123番を照合。担当初回集計114件と再抽出114件が一致。初回個別ID一覧は取得できていないためID欄は空欄とし行列を正とする。
+comment,tools/semantic-lint/eval/calibrate.test.ts,58,5,,違反,locatedのrangeとpartsのずれ及びf1=0・containmentF1=1の期待値で確認する内容。入力名で明確にして削除。
+comment,tools/semantic-lint/eval/calibrate.test.ts,115,5,,適合,leave-one-file-outでbを外した場合の同点区間と0.7選択による0.65の取りこぼしはgrid・runs・chooseThresholdの中央選択から導ける。平均recallの非自明な根拠。
+comment,tools/semantic-lint/eval/calibrate.test.ts,117,5,,適合,clean除外時に0.5が選ばれ0.55を誤指摘する根拠はgrid・runs・chooseThresholdから導ける。平均precisionの期待値直上に残す。
+file,tools/semantic-lint/eval/calibrate.test.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント3件。
+comment,tools/semantic-lint/eval/calibrate.ts,22,3,,違反,f1とpooledF1のscore.strictからの算出で表現済み。strictF1へ命名して削除。
+comment,tools/semantic-lint/eval/calibrate.ts,24,3,,違反,containmentF1とpooledF1のscore.containmentからの算出で表現済み。削除。
+comment,tools/semantic-lint/eval/calibrate.ts,39,3,,違反,Calibration.thresholdとchooseThresholdの返却で表現済み。提案用という用途は呼出・表示名で表す。
+comment,tools/semantic-lint/eval/calibrate.ts,41,3,,違反,choice.f1の代入で表現済み。strictF1へ命名して削除。
+comment,tools/semantic-lint/eval/calibrate.ts,43,3,,違反,minPositive-maxCleanの式とcalibrate.test.tsのgap検証で表現済み。削除。
+comment,tools/semantic-lint/eval/calibrate.ts,45,3,,違反,choice.threshold-maxCleanの式とheadroomのテストで表現済み。削除。
+comment,tools/semantic-lint/eval/calibrate.ts,49,3,,違反,"unitFindingsAtThreshold(evaluations,0)とcontainment.recall・recallCeilingで表現済み。削除。"
+comment,tools/semantic-lint/eval/calibrate.ts,51,3,,違反,leaveOneFileOutとheldOut除外・専用テストで表現済み。削除。
+comment,tools/semantic-lint/eval/calibrate.ts,55,1,,一部違反,厳密F1優先・包含F1による同点解消と中央選択は実装・テストに明示。中央を選ぶ目的の両群から離すという説明はmiddle選択の直上に限定し、grid上の同点域であると明確にする。
+comment,tools/semantic-lint/eval/calibrate.ts,175,1,,違反,candidateScoresのexpected.some(containsRange)とpositives/cleansで分割条件を表現済み。削除。
+file,tools/semantic-lint/eval/calibrate.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント10件。
+file,tools/semantic-lint/eval/golden.test.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+comment,tools/semantic-lint/eval/golden.ts,8,3,,一部違反,列の省略時は行採点という契約はscore.tsのhasColumns・containsRangeとテストで表現済み。外部の列表現と異なる終了排他・1始まりの境界契約はGoldenFindingの型で表せない部分に限定して残す。
+comment,tools/semantic-lint/eval/golden.ts,31,1,,違反,GoldenFileStatusの列挙値・goldenFileStatusとresolveGoldenFilesの分岐で表現済み。削除。
+comment,tools/semantic-lint/eval/golden.ts,153,3,,適合,入力のcolumnsは両端を含む一方で内部のendColumnはlastColumn+1。golden.test.tsの変換テストで裏付けられる外部形式との境界説明。
+comment,tools/semantic-lint/eval/golden.ts,177,1,,違反,gitBlobHashの名前・blobヘッダ付きSHA1とgit hash-object比較テストで表現済み。削除。
+comment,tools/semantic-lint/eval/golden.ts,186,1,,違反,resolveGoldenFilesのstatus===currentの分岐とworking tree変更時のテストで表現済み。削除。
+file,tools/semantic-lint/eval/golden.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント5件。
+file,tools/semantic-lint/eval/score.test.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+comment,tools/semantic-lint/eval/score.ts,5,1,,一部違反,採点範囲の説明はFindingRangeの型名と重複。1始まり・終了排他の位置規約は型で表現困難なため保持し、列を持つ条件は生成側・テストへ。
+comment,tools/semantic-lint/eval/score.ts,18,1,,違反,"LineRangeとPartial<Pick<SourceRange,...>>で表現済み。削除。"
+comment,tools/semantic-lint/eval/score.ts,21,1,,違反,ScoredEvaluationの型とfindingsAtThresholdで用途を表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,24,3,,違反,rangeの型とbenchmarkRunFromRunResultのreportRangeによる列保持条件で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,26,3,,違反,reportフィールドとfindingsAtThresholdのreport優先分岐で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,30,3,,違反,partsの要素型とoptional型が表現。省略条件は記録生成側・テストで示す。
+comment,tools/semantic-lint/eval/score.ts,64,3,,違反,scoreFindingsのcontainsRangeによる集計と包含一致テストで表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,66,3,,違反,scoreLocatedFindingsのlocated/unitsと返却のcontainment差し替え、scoreFindingsの同一参照で表現済み。フィールド名で区別して削除。
+comment,tools/semantic-lint/eval/score.ts,71,3,,違反,matchStrictlyの許容差とusedExpected/usedActual、score.test.tsの1対1テストで表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,182,1,,違反,scoreLocatedFindingsの引数・2回のscoreFindingsと戻り値で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,201,1,,違反,findingsAtThresholdが本番と同じlocateViolationを呼びreportを優先する。共通関数・テストで保証して削除。
+comment,tools/semantic-lint/eval/score.ts,219,1,,違反,unitFindingsAtThresholdとviolatingEvaluationsからrangeを得る実装で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,248,1,,違反,summarizeのnull除外・平均等の計算とscore.test.tsで表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,272,3,,違反,stableの名前とruns.lengthとの一致条件で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,274,3,,違反,unstableの名前とruns.length未満の条件で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,312,1,,違反,findingRangeの引数・戻り値と列の有無の分岐で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,324,1,,違反,containsRangeのhasColumns分岐と比較式および列比較テストで表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,346,1,,違反,formatRangeのテンプレートとhasColumnsの分岐で表現済み。削除。
+comment,tools/semantic-lint/eval/score.ts,381,7,,違反,hasColumns条件・startDelta/endDeltaと列比較、同一行の別位置を区別するテストで表現済み。削除。
+file,tools/semantic-lint/eval/score.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント19件。
+file,tools/semantic-lint/planning/batches.test.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+comment,tools/semantic-lint/planning/batches.ts,12,1,,一部違反,file別まとめ・予算超過時の分割は実装とbatches.test.tsに明示。stateと固定費を重複させない理由はwhole batch選択の近くに限定して残す。
+comment,tools/semantic-lint/planning/batches.ts,117,1,,一部違反,unit出現順のsortはtasksInSourceOrderに明示。同じunitのtaskが同じrequestへ入りやすくする意図だけ残す。
+file,tools/semantic-lint/planning/batches.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント2件。
+file,tools/semantic-lint/planning/discovery.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+comment,tools/semantic-lint/planning/estimate.ts,9,1,,違反,RequestPlanSummaryの型・summarizeRequestPlanとestimate呼出が非実行の見積もりを表す。削除。
+comment,tools/semantic-lint/planning/estimate.ts,23,3,,違反,lineRulesの算出がcountLines×matchesPathしたrule数の合計。名前で表し削除。
+file,tools/semantic-lint/planning/estimate.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント2件。
+comment,tools/semantic-lint/planning/planner.test.ts,131,5,,違反,partsOfの期待行配列とfixtureで入れ子の文を除外する検証を表現。独立したテスト名にして削除。
+file,tools/semantic-lint/planning/planner.test.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 215:26、215:29、216:42。実コメント1件。
+comment,tools/semantic-lint/planning/planner.ts,14,1,,違反,PART_STATEMENT_UNITとstatementカタログの語彙・unitParts呼出で表現済み。削除。
+comment,tools/semantic-lint/planning/planner.ts,17,1,,違反,PathMatcherの型と実装側のpaths/exclude条件で表現。テストで契約を明示して削除。
+comment,tools/semantic-lint/planning/planner.ts,23,1,,適合,言語定義がないときにもfile unitだけは抽出できるためのDEFAULT_MARKERというフォールバックの理由。extract.tsのfile分岐とcatalog.languageForで確認できる。
+comment,tools/semantic-lint/planning/planner.ts,80,1,,違反,planUnitsの抽出・linkUnits・unitPartsと返却順で表現済み。削除。
+file,tools/semantic-lint/planning/planner.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 24:25。実コメント4件。
+comment,tools/semantic-lint/providers/typesafe/provider.test.ts,83,5,,適合,139の期待値は質問枠8・選択肢75・49語×1.13の切上げ。provider.tsの係数・countWordsと一致しマジックナンバーの導出を説明する。
+file,tools/semantic-lint/providers/typesafe/provider.test.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 34:14、34:61、93:8、93:58、93:82、93:95、93:125、93:138、291:14、344:14。実コメント1件。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,20,1,,適合,形式変更時の版更新はキャッシュkeyに含まれるため。typeSafeRequestIdentityとcache/decision-cache.tsのrequestFormatおよびREADMEの更新契約で裏付けられる。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,26,1,,一部違反,共通criteriaとruleごとのinstructionはbuildRequest・provider.test.tsで表現済み。質問ごとにcriteriaを送るため短くする費用上の理由だけ残す。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,36,1,,一部違反,各係数の意味とASCII比率はJEV_TOKEN_ESTIMATEの名前・値・estimateStateTokens・READMEで表現済み。実usage由来という根拠はREADMEにあるが最小二乗fitの具体的計測資料は固定SHA内で確認できず、その主張は根拠提示まで削除対象。実測由来の記録は資料へ。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,117,1,,違反,createTypeSafeRequestEstimatorはAPI key取得をせずestimateTypeSafeRequestだけを返す。名前・分離された関数で表現済み。削除。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,137,3,,違反,questionToTaskとtaskIndexで同じtaskのquestions[index]に加算する実装の言い換え。削除。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,204,1,,一部違反,noul質問であることはNoulQuestionの型と重複。yesの確率という外部API契約はparseResponseの利用箇所または型に表現し必要な境界説明のみ残す。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,212,1,,違反,QuestionTargetのtaskId・partとbuildRequestのrefs.entriesおよびparseResponseの位置利用で表現済み。削除。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,219,3,,違反,parts?: stringとbuildRequestのpartUnitIdsによる条件付与で表現済み。削除。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,221,3,,違反,rulesのRecord型とbuildRequestのruleKeys・instruction代入で表現済み。削除。
+comment,tools/semantic-lint/providers/typesafe/provider.ts,225,1,,違反,choiceとnoulの分岐・共通criteria・ruleKeysによる重複排除・buildDecisionState呼出およびprovider.test.tsで表現済み。複雑な設計の理由はREADMEの2段判定説明を参照し削除。
+file,tools/semantic-lint/providers/typesafe/provider.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 18:24。実コメント10件。
+file,tools/semantic-lint/reporters/render.test.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+file,tools/semantic-lint/reporters/render.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+file,tools/semantic-lint/testing/fake-provider.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント0件。
+comment,tools/semantic-lint/testing/fixtures.ts,49,1,,違反,sharedExtractorと??=によるPromise共有、UnitExtractor.createの文法読込で表現済み。削除。
+file,tools/semantic-lint/testing/fixtures.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 40:22、40:25。実コメント1件。
+file,tools/semantic-lint/units/catalog.test.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 21:14。実コメント0件。
+comment,tools/semantic-lint/units/catalog.ts,6,1,,一部違反,同梱位置はDEFAULT_CATALOG_DIRのURLで表現済み。rule作者が編集しない運用契約はREADMEのカタログ説明へ集約。
+comment,tools/semantic-lint/units/catalog.ts,17,1,,違反,UnitContextDeclarationとunit/scopeおよびlinkUnitsのcontext処理で表現済み。削除。
+comment,tools/semantic-lint/units/catalog.ts,28,3,,一部違反,capture名・reportの選択と2段目省略・他のpartからの除外はUnitExtractor・planner・unitPartsおよびテストに明示。report指定の契約は型とREADMEのカタログ説明へ、実装の言い換えを削除。
+comment,tools/semantic-lint/units/catalog.ts,48,1,,違反,UnitQueryDefinitionのunit/language/queryで表現済み。削除。
+comment,tools/semantic-lint/units/catalog.ts,52,3,,違反,originの許容形式をテンプレートリテラル型で表現でき、expectedLevelの分岐もある。型で表し削除。
+comment,tools/semantic-lint/units/catalog.ts,164,3,,違反,languageForのextname検索とundefined型、catalog.test.tsで表現済み。削除。
+comment,tools/semantic-lint/units/catalog.ts,176,3,,違反,languagesForのfile分岐と定義検索・カタログテストで表現済み。削除。
+file,tools/semantic-lint/units/catalog.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント7件。
+file,tools/semantic-lint/units/extract.test.ts,,,,候補なし,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 197:19、198:1、200:3、201:61、203:1、215:8、216:8、217:8、221:22、223:9。実コメント0件。
+comment,tools/semantic-lint/units/extract.ts,22,3,,一部違反,scopeの意味は名前・型とenclosingScopeで表現。file直下のwholeフォールバックは抽出時の契約を型・テストで示し、説明は不要な言い換えを除く。
+comment,tools/semantic-lint/units/extract.ts,24,3,,違反,report?: SpanとreportNodeのcapture抽出およびテストで表現済み。削除。
+comment,tools/semantic-lint/units/extract.ts,30,1,,一部違反,抽出するという冒頭はUnitExtractorの名前・extractと重複。カタログのデータで言語・フレームワーク差を吸収し抽出器を分岐させない責務上の理由はcatalogの言語/定義mapと共通処理に裏付けがあり残す。
+comment,tools/semantic-lint/units/extract.ts,49,3,,違反,createで全言語・全定義を反復しQuery例外を送出。catalog.test.tsの検証契約と重複。削除。
+comment,tools/semantic-lint/units/extract.ts,89,3,,違反,extractのresultと未定義時の空配列・sort、extract.test.tsで表現済み。削除。
+comment,tools/semantic-lint/units/extract.ts,189,5,,違反,report!==undefined && !reportNodeのcontinueで表現済み。削除。
+comment,tools/semantic-lint/units/extract.ts,198,5,,違反,existing.symbolとsymbolの条件で同じspanの優先を明示。条件を関数名で表し削除。
+comment,tools/semantic-lint/units/extract.ts,230,1,,違反,renderSymbolのreplace・decodeQuotedLiteral・JSON.stringifyとmissing分岐で表現済み。削除。
+comment,tools/semantic-lint/units/extract.ts,259,1,,違反,decodeQuotedLiteralの引用符判定とescape変換、extract.test.tsで表現済み。削除。
+file,tools/semantic-lint/units/extract.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント9件。
+comment,tools/semantic-lint/units/layout.test.ts,15,1,,適合,全testファイルを列挙・解析する159行のテストのため、固定30秒を指定する理由。処理量増加に備えるもので実測超過の断定ではない。
+comment,tools/semantic-lint/units/layout.test.ts,124,5,,違反,stateForのunit追加前後をtoEqualで比較し、test名にも契約を明示。削除。
+file,tools/semantic-lint/units/layout.test.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。文字列・テンプレート内のコメント開始記号（抽出対象外）: 14:17、65:42、66:3、93:42、139:14、139:61、144:35、223:8、223:15、223:69、223:94、223:109、223:135、226:52、231:42。実コメント2件。
+comment,tools/semantic-lint/units/layout.ts,3,1,,違反,StateSubject・DecisionStateの型とbuildDecisionStateのwrap、layout.test.tsの目印テストで表現済み。削除。
+comment,tools/semantic-lint/units/layout.ts,14,1,,違反,Insertionのoffset/edge/textの型で表現済み。削除。
+comment,tools/semantic-lint/units/layout.ts,29,1,,一部違反,元順序・1回・省略/part目印は実装とlayout.test.tsに明示。子本文の参照を辿らなくてよいこととreport指定unitを囲むコードの一部として保持する理由は関連分岐付近に残す。
+comment,tools/semantic-lint/units/layout.ts,46,3,,違反,partKeysのMap型とunit.parts.mapの順序、partKeys.setで表現済み。削除。
+comment,tools/semantic-lint/units/layout.ts,57,3,,違反,unitPartsへのchild.id登録とwrapのrefs.reduce、layout.test.tsの子unit外側テストで表現済み。削除。
+comment,tools/semantic-lint/units/layout.ts,149,1,,違反,expandDecisionStateのstrip・subjects生成および省略目印を保持するテストで表現済み。削除。
+comment,tools/semantic-lint/units/layout.ts,188,1,,一部違反,対象・祖先・contextの集合はsubjectClosureとテストで表現済み。祖先を省略すると対象まで失われる理由、report指定の子孫が本文に残る理由は各分岐近くに限定して保持。
+comment,tools/semantic-lint/units/layout.ts,251,1,,一部違反,対象と文脈の選択はsubjectClosure・unitContextViewで表現。cache keyを判定に必要な文脈に限定する意図はcache側の利用との対応があり、無関係unitを共通目印にする理由として保持。
+comment,tools/semantic-lint/units/layout.ts,304,1,,違反,renderSpanのmarkerFor・wrap・insertions引数と再帰処理を言い換えている。処理名と分割で表し削除。
+comment,tools/semantic-lint/units/layout.ts,342,1,,適合,隣接spanの境界で目印を重複させないため開始・終了で逆の半開区間を使う非自明な理由と同位置での順序。sliceWithInsertionsのfilter/sortが裏付ける。
+comment,tools/semantic-lint/units/layout.ts,375,1,,適合,元sourceの目印との衝突を避けて復元する目的。unusedKeyPrefixとexpandDecisionState、layout.test.tsの衝突テストで裏付けられる。
+comment,tools/semantic-lint/units/layout.ts,386,1,,適合,part markerの衝突を避ける理由。unusedPartPrefixの正規表現とlayout.test.tsの同名回避テストが裏付ける。
+comment,tools/semantic-lint/units/layout.ts,417,1,,一部違反,hasReportの型述語の説明はreportSpan条件と重複。省略しない理由はmarkerForやsubjectClosureの該当分岐へ移す。
+file,tools/semantic-lint/units/layout.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント13件。
+comment,tools/semantic-lint/units/parts.ts,9,3,,違反,reportedの名前・型とplanner.tsのitem.reportからの生成で表現済み。削除。
+comment,tools/semantic-lint/units/parts.ts,13,1,,一部違反,直下の文・子unitへの置換・report指定unitの除外はoutermost/partParentとplanner.test.tsで表現済み。言語やruleに依存しない設計意図とreport指定unitは2段目を問わない理由だけ関連箇所に残す。
+comment,tools/semantic-lint/units/parts.ts,87,1,,一部違反,他の文に含まれない文という説明はoutermostとcontains分岐に明示。入力の開始昇順・同開始長い順の前提は呼出元sortと一致し、lastだけの比較に必要なため残す。
+file,tools/semantic-lint/units/parts.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント3件。
+comment,tools/semantic-lint/units/position.ts,3,1,,一部違反,文字位置から行列への変換はLineIndex.positionと実装に明示。1始まりとUTF-16 code unitという座標契約は型では判別できないため残す。
+file,tools/semantic-lint/units/position.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント1件。
+comment,tools/semantic-lint/units/structure.ts,8,3,,違反,scopeの意味はStructuredUnitの型とextract.tsのenclosingScope、linkUnitsで表現済み。削除。
+comment,tools/semantic-lint/units/structure.ts,17,1,,一部違反,親とcontextを決めることはlinkUnits・戻り値に明示。同範囲の場合に入力順を外側とする非自明なtie-break契約はsortの直上に残す。
+file,tools/semantic-lint/units/structure.ts,,,,確認済み,基準SHAのTypeScript構文木のトークン間とコメント開始記号を照合。構文エラー0・未分類0。実コメント2件。

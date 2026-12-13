@@ -3,13 +3,8 @@ import type {
   MagicSquareCell,
 } from "@/games/magic-square/puzzle/board";
 
-/** 1つのマスの候補のメモ。小さい順に並べる。 */
 export type MagicSquareMemo = readonly number[];
 
-/**
- * 解いている途中の状態。`cells` は最初から置いてある数を含む今の盤面、`memos` はマスごとの候補のメモ。
- * 数を置いたマスのメモは消さずに持ち、そのマスの数を外すとまた見えるようにする。
- */
 export type MagicSquareState = MagicSquareBoard & {
   memos: readonly MagicSquareMemo[];
 };

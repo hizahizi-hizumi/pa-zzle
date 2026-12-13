@@ -6,7 +6,6 @@ function isHome(pathname: string): boolean {
   return pathname.replace(/\/+$/, "") === "";
 }
 
-/** ゲームの画面（ゲームのホームと、その下のプレイ・結果など）のパスなら、そのゲームの ID。 */
 function findGameIdOfPath(pathname: string): string | null {
   return /^\/puzzles\/([^/]+)/.exec(pathname)?.[1] ?? null;
 }
@@ -28,7 +27,6 @@ export function followHomeOrigin(
   });
 }
 
-/** 今のホームへ、ゲームの画面から来たときの、そのゲームの ID。アプリを開いた直後など、ゲームの画面から来ていなければ `null`。 */
 export function readHomeOriginGameId(): string | null {
   return homeOriginGameId;
 }

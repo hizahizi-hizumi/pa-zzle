@@ -65,7 +65,6 @@ function getStepMarkPile(progress: Progress): SolitairePile {
   return mark.pile;
 }
 
-/** 印の山を、置き元、置き先の順（山札を押す手順は山札）に押し、手順を1つ終える。 */
 function finishMarkedStep(progress: Progress): Progress {
   const afterSource = tap(progress, getStepMarkPile(progress));
   return afterSource.stepIndex === progress.stepIndex
@@ -85,19 +84,15 @@ function progressAfterMarkedSteps(count: number): Progress {
 
 const markedStepCount = steps.filter((step) => step.move !== null).length;
 
-/** 印を付けない読みの手順の始め。 */
 const readingProgress = progressAfterMarkedSteps(markedStepCount);
 
-/** 読みの手順で、列3 の Q♦ を選んだ進行。 */
 const readingSelectedProgress = tap(readingProgress, column(2));
 
-/** 読みの手順で Q♦ を組札へ運んで手を離した進行。 */
 const freePlayProgress = tap(readingSelectedProgress, {
   pile: "foundation",
   suit: "diamonds",
 });
 
-/** 手を離した後、手がかりの印を押し続けて、最後の1回を押す前の進行と、その1回で押す山。 */
 function findLastPress(start: Progress): {
   progress: Progress;
   pile: SolitairePile;
@@ -123,7 +118,6 @@ function findLastPress(start: Progress): {
 
 const lastPress = findLastPress(freePlayProgress);
 
-/** 手を離した後、手がかりの手の置き元を選んだ進行と、その手の置き先。 */
 function selectHintSource(start: Progress): {
   progress: Progress;
   destination: SolitairePile;
@@ -152,7 +146,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
 function toShownText(text: string): string {
   return text.replaceAll("\n", " ");
 }
@@ -200,7 +193,6 @@ function pressHint(): void {
   fireEvent.click(within(getScreen()).getByRole("button", { name: "ヒント" }));
 }
 
-/** 印を付けた山。列は `列<番号>`、上の段は山の種類で言う。 */
 function readMark(): string | null {
   const mark = getScreen().querySelector("[data-tutorial-mark]");
   if (mark === null) {
@@ -583,7 +575,6 @@ describe("SolitaireTutorial", () => {
   });
 
   describe("札を動かして見せる環境の場合", () => {
-    // 動きは、押すたびに `finishCardMotions` で終えるまで終わらない。
     let unfinished: (() => void)[];
 
     async function finishCardMotions(): Promise<void> {
@@ -699,7 +690,6 @@ describe("SolitaireTutorial", () => {
 
       beforeEach(async () => {
         renderTutorial(sourceSelectedProgress);
-        // Q♥ を選んだまま、列2 の J♥ に当てて戻す。
         fireEvent.click(getColumn(2));
         await finishCardMotions();
       });

@@ -4,12 +4,6 @@ import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
 import { useNavigate } from "@/router";
 
-/**
- * 記録の結果画面へ移るので、結果を見たまま再読み込みしても、記録から結果画面を開き直し、次の問題が始まらない。
- *
- * 記録の保存成否に関係なく、プレイから独立した結果画面へ移る。
- * 保存失敗時の結果はブラウザ履歴の state から表示する。
- */
 export function useRecordResultNavigation(
   resultReached: boolean,
   record: PlayRecord | null,

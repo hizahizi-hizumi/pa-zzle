@@ -16,7 +16,6 @@ function ignoreNoticePress() {}
  */
 export function TrappedFigure() {
   return (
-    // 押せない1枚の絵として、読み上げでは名前だけを伝える。
     <div
       role="img"
       aria-label={`${TRAPPED_NOTICE_LABEL}盤面と知らせ`}
@@ -31,7 +30,7 @@ export function TrappedFigure() {
         goal={trappedFigure.goal}
         trail={trappedFigure.trail}
       />
-      {/* ほかの押せない図と同じく、本番の見た目のまま押せなくし、指を重ねても押せる形のカーソルを出さない。 */}
+      {}
       <span
         aria-hidden="true"
         inert

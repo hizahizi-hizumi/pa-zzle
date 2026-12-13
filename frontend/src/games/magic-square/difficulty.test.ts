@@ -21,7 +21,6 @@ import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/so
 
 // 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の level_v6_raw・single_level_v6・
 // band_reason・classify_v6 と、部品の2つ・3つの組み合わせで基準とレベルが違った最初の組（agreement_combos）。
-// レベルの文字列は部品の並びで、レベルが無ければ `-`。
 
 type ReferenceCase = (typeof reference.cases)[number];
 
@@ -38,7 +37,6 @@ function analyzeValidProblem(
   return analysis;
 }
 
-/** 調査コードの期待値と、同じ問題を解析した結果。 */
 const analyzedCases = reference.cases.map(
   (entry) =>
     [entry.id, entry, analyzeValidProblem(entry.size, entry.givens)] as const,

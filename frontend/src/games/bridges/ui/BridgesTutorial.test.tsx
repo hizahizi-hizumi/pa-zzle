@@ -47,7 +47,6 @@ type IslandAt = readonly [row: number, column: number];
 
 type EdgeTaps = readonly [from: IslandAt, to: IslandAt, count: number];
 
-/** 手順ごとに架ける2島と、押す回数。 */
 const stepTaps: readonly (readonly EdgeTaps[])[] = [
   [[[2, 5], [4, 5], 1]],
   [[[4, 3], [4, 5], 2]],
@@ -62,7 +61,6 @@ const stepTaps: readonly (readonly EdgeTaps[])[] = [
   ],
 ];
 
-/** 手順を終えた後に残る橋。最後の1回で解き終える。 */
 const remainingTaps: readonly EdgeTaps[] = [
   [[1, 3], [1, 6], 1],
   [[1, 3], [4, 3], 2],
@@ -70,7 +68,6 @@ const remainingTaps: readonly EdgeTaps[] = [
   [[4, 3], [6, 3], 2],
 ];
 
-/** 交差の手順で、縦の橋に阻まれる、3行目の左右の島の間。 */
 const blockedEdge = edgeBetween([3, 1], [3, 6]);
 
 const violationReactionDelayMs = 500;
@@ -161,7 +158,6 @@ function getBoard(): HTMLElement {
   });
 }
 
-/** 盤面の絵を、周りの海の余白も含めて1マス 100px で置き、マス単位の点を画面の座標にする。 */
 function toPointer(x: number, y: number) {
   const board = getBoard();
   const size = (BRIDGES_TUTORIAL_BOARD.width + 2 * BOARD_MARGIN) * 100;
@@ -196,7 +192,6 @@ function tapBetween(
   fireEvent.pointerUp(board, point);
 }
 
-/** 交差の手順で阻まれる、3行目の左右の島の間の、縦の橋が通る所を押して離す。 */
 function tapBlockedEdge(): void {
   const { board, point } = toPointer(3.5, 2.5);
   fireEvent.pointerDown(board, point);

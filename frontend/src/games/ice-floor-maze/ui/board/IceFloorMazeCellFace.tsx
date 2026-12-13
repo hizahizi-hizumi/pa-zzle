@@ -13,7 +13,6 @@ import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone"
 type IceFloorMazeCellFaceProps = {
   kind: IceFloorMazeCellFaceKind;
   clipIds: IceFloorMazeCellClipIds;
-  /** 薄い氷のひびの向きをマスごとに変えるのに使う、マスの番号。渡さなければ向きを変えない。 */
   cellIndex?: number;
 };
 
@@ -47,7 +46,6 @@ const THIN_ICE_DEPTH = 0.05;
 const WATER_DEPTH = 0.13;
 const NEAR_EDGE = 0.04;
 
-/** 床のざらつき。滑らない面だと読ませる、向きのそろった短い擦り傷。`[x, y, 長さ]`。 */
 const floorGrit = [
   [0.18, 0.32, 0.12],
   [0.46, 0.28, 0.1],

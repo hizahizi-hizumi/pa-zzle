@@ -78,7 +78,6 @@ class FakeOfflineAudioContext {
   }
 }
 
-/** `failingUrls` に入っている URL の取得は失敗させる。テストの途中で `failingUrls` を変えると、それ以降の取得に効く。 */
 function stubFetch(failingUrls: Iterable<string> = []) {
   const failing = new Set(failingUrls);
   const fetch = vi.fn(async (url: string) => ({
@@ -98,7 +97,6 @@ function finishLoading(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-/** AudioContext と設定を一つだけ持つモジュールの状態を、テストごとに作り直して読み込む。 */
 async function importSoundEffects(): Promise<
   SoundEffects & { setSoundEffectsVolume: VolumeSetting["setVolume"] }
 > {

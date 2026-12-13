@@ -13,7 +13,6 @@ export type ReflectionCell = ReflectionPiece | null;
 
 export type ReflectionBoard = {
   size: number;
-  /** 行優先で並べる。 */
   cells: readonly ReflectionCell[];
 };
 
@@ -47,10 +46,6 @@ export function assertReflectionBoard(board: ReflectionBoard): void {
   }
 }
 
-/**
- * 1行を1文字列とした記法から盤面を作る。
- * 固定問題やテストで盤面を読みやすく書くための記法。
- */
 export function parseReflectionBoard(rows: readonly string[]): ReflectionBoard {
   const isSquare = rows.every((row) => row.length === rows.length);
   if (!isSquare) {

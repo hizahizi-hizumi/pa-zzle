@@ -10,7 +10,6 @@ import { playClearTrace } from "@/games/hitofude-puzzle/ui/board/play-clear-trac
 
 const board = parseHitofudePuzzleBoard(["S . .", ". . .", ". . ."]);
 const path = [0, 1, 2, 5, 4, 3, 6, 7, 8];
-/** 光でなぞる演出とその後の間を十分に超える時間。 */
 const longEnoughMs = 10_000;
 
 afterEach(() => {

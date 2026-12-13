@@ -18,7 +18,6 @@ import {
  */
 export const MAGIC_SQUARE_EXAMPLE_CELL = "clamp(52px, 12cqw, 72px)";
 
-/** 例の盤面の幅。範囲の列と帯の幅をマスの数で表したものに、マスの大きさを掛けた幅。 */
 export function getMagicSquareExampleWidth(columns: number): string {
   return `min(100cqw, ${columns} * ${MAGIC_SQUARE_EXAMPLE_CELL})`;
 }
@@ -33,9 +32,7 @@ type ExampleBoardProps = {
   session: MagicSquareSession;
   region: MagicSquareBoardRegion;
   selectedCellIndex: number | null;
-  /** 盤面の幅。渡さなければ例の幅（`getMagicSquareExampleWidth`）にする。 */
   width?: string;
-  /** 押せない図では渡さない。 */
   onSelectCell?: (cellIndex: number) => void;
   rejection?: MagicSquareCellRejection | null;
   renderCellOverlay?: (cellIndex: number) => ReactNode;
@@ -43,9 +40,6 @@ type ExampleBoardProps = {
 
 function ignore(): void {}
 
-/**
- * 例の盤面。本番の盤面部品で、範囲のマスと列の合計を描く。解き終えた盤面では、本番と同じクリア演出を1回だけ返す。
- */
 export function ExampleBoard({
   session,
   region,

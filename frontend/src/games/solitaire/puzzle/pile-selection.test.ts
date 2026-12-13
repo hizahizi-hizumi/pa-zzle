@@ -20,7 +20,6 @@ function parseCards(text: string) {
     : text.split(" ").map((card) => parseSolitaireCard(card)!);
 }
 
-// 列1 の 9♣ 8♥ 7♠ は並びで、列2 の 10♥ へまとめて置ける。列3 は空き。♥ の組札は A まで、捨て札の一番上は 2♥。
 const state: SolitaireState = {
   columns: [
     parseCards("5D 9C 8H 7S"),

@@ -17,16 +17,10 @@ import {
 
 type MoveCaptionProps = {
   example: HitofudePuzzleExampleBoard;
-  /** 今の道から弾かれた手の、本番の×が盤面に点いているか。点いている間だけ、弾かれたことを言う。 */
   blockedMarkShown: boolean;
-  /** 盤面に手ごとの印を付けた候補のマス。凡例には、この中にある印の記号だけを並べる。 */
   candidates: readonly HitofudePuzzleExampleCandidate[];
 };
 
-/**
- * 通れないマスのルールの例の言葉。今の盤面と直前の手から、凡例・完成・行き止まり・弾かれたこととその理由・道が戻ったことの
- * どれか1つを、同じ場所に重ねて入れ替える。
- */
 export function MoveCaption({
   example,
   blockedMarkShown,

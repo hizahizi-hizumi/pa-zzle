@@ -25,7 +25,6 @@ const cells: TakuzuCellView[] = [
   { cell: "a", given: false, inViolatingRun: false },
 ];
 
-/** 基準時間 02:45（10秒 + 44 × 2秒 + 19 × 3秒 + 1 × 10秒）の問題を 03:00 で、置き直し2回・盤面を戻した回数1回・待った3回で解いた結果。 */
 const result: TakuzuResult = {
   elapsedMs: 180_000,
   correctionCount: 2,

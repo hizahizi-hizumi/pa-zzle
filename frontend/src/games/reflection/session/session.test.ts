@@ -20,10 +20,6 @@ import {
   tapReflectionSessionStock,
 } from "@/games/reflection/session/session";
 
-// 3×3 の盤面の各マスの番号:
-// 0 1 2
-// 3 4 5
-// 6 7 8
 function createProblem(rows: readonly string[]): ReflectionProblem {
   const solution = parseReflectionBoard(rows);
   return {
@@ -34,7 +30,6 @@ function createProblem(rows: readonly string[]): ReflectionProblem {
   };
 }
 
-/** 解は 0 に `/`、8 にブラックホール。 */
 const problem = createProblem(["/..", "...", "..@"]);
 
 const startedAt = 1_000;

@@ -116,7 +116,6 @@ describe("getPlayAmountLevel", () => {
 });
 
 describe("createPlayCalendar", () => {
-  // 2026-11-04 は水曜日。
   const now = at(11, 4, 15);
   const entries = listPlayTimelineEntries(
     [

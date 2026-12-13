@@ -38,12 +38,10 @@ const END_TEMPERATURE = 0.05;
  */
 const SOLUTION_COUNT_CAP = 32;
 
-/** 見た目の基準の違反1つを、解の数の対数の何倍に数えるか。 */
 const LAYOUT_VIOLATION_WEIGHT = 1.5;
 
 const HARDENING_WALK_ITERATIONS = 20_000;
 
-/** 難しさへ歩くときの、一意解の盤面どうしの比べ方。難しさ1の差を、解の数の対数1の差と同じ重さに数える。 */
 const HARDENING_SCORE_WEIGHT = 1;
 /** 温度は、先読みの重さ4（8×8・目標4）に届く歩行の割合が 0.5 より高かった 0.3 にする。 */
 const HARDENING_TEMPERATURE = 0.3;
@@ -59,7 +57,6 @@ const LONGEST_REFUTATION_SCORE_CAP = 20;
 const LONGEST_REFUTATION_SCORE_SCALE = 40;
 
 type SolutionEstimate = {
-  /** 見つけた解の数。探索量の上限で打ち切ったら `SOLUTION_COUNT_CAP` 以上。 */
   solutionCount: number;
   isUnique: boolean;
   firstSolution: readonly number[] | undefined;
@@ -99,7 +96,6 @@ function accepts(
   );
 }
 
-/** 近傍の選び方の累積の割合。穴を足す・消す・動かす、始点を動かす。 */
 const ADD_HOLE_UNTIL = 0.25;
 const REMOVE_HOLE_UNTIL = 0.45;
 const MOVE_HOLE_UNTIL = 0.85;
@@ -317,10 +313,6 @@ function walkHitofudePuzzleHolesTowardHardness(
   return hardest;
 }
 
-/**
- * 焼きなましが一意解に着かなければ `null`（同じ乱数列の続きで作り直せる）。
- * 乱数と探索量の上限だけで決まり、同じ乱数列からは同じ盤面を作る。
- */
 export function createHitofudePuzzleHoleBoard(
   size: HitofudePuzzleBoardSize,
   targetLookaheadLoad: number,

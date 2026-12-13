@@ -50,7 +50,6 @@ import {
 type MagicSquareHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -60,9 +59,7 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 
 function ignoreFigurePress(): void {}
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と置き直しの回数を引き継ぎ、置いた数を外してメモも消し、
 // 外した数をどれも置き直しに数える。リセットと別の問題は新しいプレイを始める。時間が戻らないことは、待ったではなくここで言う
-// （最初の盤面に戻す操作なので、時間も戻ると読まれやすい）。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -78,10 +75,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/**
- * 例の盤面（レベル1と同じ大きさ）のほかの大きさの盤面。置く数と合計は例で見せられないので、ルールの後ろに表で並べ、
- * 大きさごとに値を見比べられるようにする。
- */
 const otherBoardSizes = magicSquareBoardSizes.filter(
   (size) => size !== MAGIC_SQUARE_EXAMPLE_SIZE,
 );
@@ -93,7 +86,6 @@ const otherBoardSizesRows = otherBoardSizes.map((size) => [
   String(getMagicSquareMagicSum(size)),
 ]);
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(MAGIC_SQUARE_SCORE_MAXIMUMS) as [
   keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS,
   number,
@@ -101,15 +93,11 @@ const scoreItems = Object.entries(MAGIC_SQUARE_SCORE_MAXIMUMS) as [
 
 const scoreLeads = {
   speed: `問題ごとの基準時間/以内なら/満点です。/超えるほど/下がって/基準時間の${MAGIC_SQUARE_SPEED_ZERO_SCORE_RATIO}倍で/0点に/なります。`,
-  // 1回に何点引くかと何を1回と数えるかは直後の行が言うので、何で引くかと引いていく元と下限だけを言う。
   accuracy: `置き直しのたびに/${MAGIC_SQUARE_SCORE_MAXIMUMS.accuracy}点から/引きます。/0点より下には/なりません。`,
 } as const satisfies Record<keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに、数えるものを結果画面の採点基準と同じ呼び名で並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、盤面把握の時間に、盤面のマス・空きマス・組を突き合わせた所・3マスの組を読んだ所・絞り直した回数ごとの
-    // 時間を足す。結果画面の式の項（盤面・空き・組の突き合わせ・3マスの組・絞り直し）を、式の注記と同じ言い方で並べる。
     return (
       <HowToPlayScoreRow
         measure="基準時間"
@@ -122,9 +110,6 @@ function renderScoreRows(item: keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure="置き直し"
         deduction={`1回 −${MAGIC_SQUARE_CORRECTION_PENALTY}点`}
-        // 本番の session は、置いた数がそのマスから外れたときにその場で数え、回数は減らない。ほかのマスを選ぶ前に同じマスで直した数は、
-        // その数で列の端の色が変わっていなければ数えない。文は数え方の決まりと1つの例外を、流れの図と同じ「列の端の色を変えなかった数」
-        // の言い方で言い、流れの図は例外に当たる直し方と当たらない直し方を対で見せる。「直す」は外す・置き換える・待ったをまとめて言う。
         text="置いた数が/外れるたびに/画面の上の「置き直し」が/増えます。/ただし/列の端の色を/変えなかった数は/ほかのマスを/選ぶ前に/直せば/数えません。"
         figure={
           <CorrectionCountExamples
@@ -143,21 +128,12 @@ function renderScoreRows(item: keyof typeof MAGIC_SQUARE_SCORE_MAXIMUMS) {
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・「${restart}」`}
-        // 待ったは同じマスを直す操作の1つなので、上の例外もそのまま当てはまる。盤面を戻すは同じマスを直す操作ではないので、
-        // 盤面にあった置いた数をどれも数える。押した回数そのものでは点を引かない（score.ts）。
         text={`「${undo}」で/外れた数も/同じように/数えます。/「${restart}」で/外れた数は/どれも/数えます。`}
       />
     </>
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番の盤面部品と盤面の下に並んだ数で描いた触れる例と、話し言葉の一文を並べる。
- * 例は本番と同じく、マスを選んで数を押すと置き・置き換え・外し、列の端の合計と色・受け付けない押し方の揺れと音をその場で返す。
- * 選べるマスは本番の画面と同じく遊び方の中で1つにし、ある例でマスを選んだら、ほかの例の選びを外す。
- * 例はどれもレベル1と同じ 4×4 の盤面か、その1行か1列だけで描き、5×5・6×6 の数と合計はルールの後ろのまとまりで言う。
- * 操作のタブは、置き方・メモ・やり直しの順にし、やり直しの文が言うメモを先に説明する。
- */
 export function MagicSquareHowToPlayDialog({
   open,
   onClose,
@@ -265,14 +241,11 @@ export function MagicSquareHowToPlayDialog({
             <HowToPlaySection title="やり直し">
               <HowToPlayOperationRow
                 visual={
-                  // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                   <span aria-hidden="true" inert className="flex">
                     <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                   </span>
                 }
                 text={`「${undo}」で/置いた数も/メモも/1つ前に/戻せます。`}
-                // 待ったで外れた数を置き直しに数えるかは、外す・置き換えると同じく採点のタブの例外に当たるかで決まる。
-                // 置き直しは採点のタブで説明するので、ここで初めて出るときは、プレイ画面の上に出る回数だと分かる呼び方にする。
                 note={`「${undo}」で/外れた数も/画面の上の「置き直し」に/数えます。`}
               />
               <HowToPlayMenuOperations operations={menuOperations} />

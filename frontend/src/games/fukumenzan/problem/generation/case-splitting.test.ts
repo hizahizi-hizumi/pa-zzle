@@ -6,7 +6,6 @@ import {
 } from "@/games/fukumenzan/problem/generation/column-readers";
 import { parseFukumenzanEquation } from "@/games/fukumenzan/problem/problem";
 
-/** 場合分けの土台の読み手（1桁ずつの弱い端に、隣の2桁のまとめをつないだ組8まで足す）。 */
 const splitBaseSettings: FukumenzanReaderSettings = {
   column: { kind: "bounds-when-many", tupleLimit: 4 },
   hiddenSingles: false,
@@ -30,7 +29,6 @@ function countSplits(equation: string, frontierLimit: number) {
 }
 
 describe("countFukumenzanSplits", () => {
-  // 2回の場合分けで解ける L5 の式。
   const twoSplits = "YWUFW+YHFHD+HEFLH=DHUEFY";
 
   test("2回で解ける式の回数を2と数えること", () => {

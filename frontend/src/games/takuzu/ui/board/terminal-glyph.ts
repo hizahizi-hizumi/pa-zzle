@@ -1,12 +1,10 @@
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
 
-/** 画面の文字の 5×7 の画素。A は 0、B は 1。 */
 const glyphRows = {
   a: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
   b: ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
 } as const satisfies Record<TakuzuTile, readonly string[]>;
 
-/** viewBox（100×100）の中の、画素1つ分の間隔。5×7 の文字を縦いっぱいに置く。 */
 const TERMINAL_PIXEL_PITCH = 14;
 
 const originX = 50 - 2.5 * TERMINAL_PIXEL_PITCH;

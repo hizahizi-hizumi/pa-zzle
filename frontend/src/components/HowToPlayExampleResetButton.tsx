@@ -20,9 +20,7 @@ const actions = {
 
 type HowToPlayExampleResetButtonProps = {
   action?: HowToPlayExampleResetAction;
-  /** 戻す物が最初の姿から変わっているか。変わっていない間は、場所だけを取って見せない。 */
   changed: boolean;
-  /** 読み上げる名前。渡さなければ `action` の名前にする。 */
   label?: string;
   onPress: () => void;
 };

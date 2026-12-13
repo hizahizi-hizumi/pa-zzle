@@ -9,7 +9,6 @@ export function createHitofudePuzzlePlayAttemptProgress(
 ) {
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
-    // 道が通ったマスの数（始点を含む）と道が通るマスの数を並べ、どこまで引けていたかを残す。
     visitedCellCount: session.puzzleState.path.length,
     openCellCount: listHitofudePuzzleOpenCells(session.problem).length,
     backtrackCount: session.backtrackCount,

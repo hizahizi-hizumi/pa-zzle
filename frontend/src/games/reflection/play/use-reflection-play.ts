@@ -63,7 +63,6 @@ export type ReflectionLaserView = {
   trace: ReflectionLaserTrace;
 };
 
-/** 効果音を鳴らすため、操作ごとに増える `id` を付ける。 */
 export type ReflectionOperation = { id: number; type: "piece-placed" };
 
 export type ReflectionResult = ReflectionSessionResult & {
@@ -122,13 +121,11 @@ function countPlacedPieces(board: ReflectionBoard): number {
   return board.cells.filter((cell) => cell !== null).length;
 }
 
-/** 本番の盤面の操作から、効果音を鳴らす知らせを作る。遊び方の例も、同じ知らせで本番と同じ音を鳴らす。 */
 export function createReflectionOperation(
   id: number,
   previous: ReflectionSession,
   next: ReflectionSession,
 ): ReflectionOperation | null {
-  // 盤面のピースが減った操作は、手持ちへ戻す操作。
   if (
     next.puzzleState === previous.puzzleState ||
     countPlacedPieces(next.puzzleState) <

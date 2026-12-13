@@ -15,7 +15,6 @@ type IceFloorMazeTutorialLayerProps = {
   spotlitCells: readonly number[];
 };
 
-/** マスの単位で表した、マスを並べた長方形。 */
 type CellRect = { x: number; y: number; width: number; height: number };
 
 /**
@@ -58,7 +57,6 @@ function mergeCellRects(
   return merged;
 }
 
-/** 盤面の座標の長方形を、外壁を含めた盤面の描画範囲に対する割合で置く。 */
 function getRectStyle(board: IceFloorMazeBoard, rect: CellRect): CSSProperties {
   const viewBox = getIceFloorMazeBoardViewBox(board);
   return {

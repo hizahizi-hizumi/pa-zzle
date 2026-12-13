@@ -9,7 +9,6 @@ function topColor(bottle: WaterSortBottle): number | undefined {
   return bottle.at(-1);
 }
 
-/** いちばん上から続く同じ色の数。空のボトルは 0。 */
 export function countWaterSortTopColorUnits(bottle: WaterSortBottle): number {
   const color = topColor(bottle);
   if (color === undefined) {

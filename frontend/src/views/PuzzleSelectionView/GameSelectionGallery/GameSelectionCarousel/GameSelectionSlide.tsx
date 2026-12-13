@@ -34,10 +34,8 @@ type GameSelectionSlideProps = {
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
   sheetPreview?: GameSelectionSheetPreview;
-  /** 額に初めに見せる所の絵。描き終えるまでは `undefined`。 */
   sheetPictures?: FramedSheetPictures;
   onChoose: (physicalIndex: number) => void;
-  /** 選んでいるゲームの額を押して、ゲームのホームを開くとき。 */
   onOpen: () => void;
 };
 

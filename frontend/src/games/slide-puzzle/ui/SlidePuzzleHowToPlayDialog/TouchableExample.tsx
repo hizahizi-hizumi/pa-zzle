@@ -15,12 +15,6 @@ import {
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/TouchableExample/CarryCaption";
 import { useTouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/TouchableExample/use-touchable-example";
 
-/**
- * 図の下に添える言葉（`caption`）。渡さない例（操作の例）は、言葉を添えない。
- * - `tile-verdicts`: どのタイルが今押すとスライドするかを、タイルの右上の札（✓ / ✕）で今の盤面から示し、札の凡例を添える。
- * - `carry`: 押すと何枚スライドするか、押した後は何枚スライドしたか。押す前に言う枚数のため、手がかりを持つ例で使う。
- * - `solved`: 今の盤面が完成か（✓ 完成 / ✕ 未完成）。動かないタイルを押したときは、判定の下に破ったルールを添える。
- */
 type TouchableExampleProps =
   | {
       example: SlidePuzzleHowToPlayExample;
@@ -35,11 +29,6 @@ const tileVerdictLabels = {
   disallowed: "スライドしない",
 };
 
-/**
- * 触れる例。押すと本番と同じにスライドし、動かないタイルは揺れ、完成させるとクリアの波を返す。
- * 図の下の言葉と札は、本番の判定で今の盤面から求め直す。
- * 押す所の手がかりは、例が見せる手を順に押していく途中の盤面でだけ付け、弾かれたら盤面が変わるまで消す。
- */
 export function TouchableExample(props: TouchableExampleProps) {
   const { example, caption } = props;
   const { state, operation, clearing, tap, finishClearing } =

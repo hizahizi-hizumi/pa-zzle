@@ -6,13 +6,11 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 難易度と問題識別情報は完了記録と同じ意味で、難易度は完了記録の比較キーと同じ値になる。 */
 export type PlayAttemptStart = {
   difficulty: string;
   problemIdentity: ProblemIdentity;
 };
 
-/** 離れた時点までの実測値。経過時間や操作回数を、名前付きの0以上の数値で持つ。 */
 export type PlayAttemptProgress = Readonly<Record<string, number>>;
 
 export type PlayAttemptAbandonment = {

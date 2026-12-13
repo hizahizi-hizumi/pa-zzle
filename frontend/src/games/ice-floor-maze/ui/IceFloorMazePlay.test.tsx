@@ -24,11 +24,6 @@ function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
 
-// #  1  #  3  4
-// 5  6  7  #  #
-// 10 11 #  #  #
-// 15 16 S  G  19
-// #  21 22 23 #
 const board = parseIceFloorMazeBoard([
   "#.#..",
   "...##",
@@ -37,7 +32,6 @@ const board = parseIceFloorMazeBoard([
   "#...#",
 ]);
 
-// 10×13 で最短6手の問題。基準時間は 130マス × 0.2秒 + 6手 × 2.5秒 = 41秒。
 const result: IceFloorMazeResult = {
   elapsedMs: 51_000,
   moveCount: 9,
@@ -176,7 +170,6 @@ describe("IceFloorMazePlay", () => {
     });
 
     describe("盤面の領域でのスワイプ", () => {
-      // スワイプの向きの判定は getSwipeDirection のテストで確かめる。ここでは判定した向きを1回だけ通知するつなぎ方を確かめる。
       test("スワイプで、判定した向きへ滑らせる操作を1回だけ通知すること", () => {
         const area = screen.getAllByRole("main").at(-1)!;
 

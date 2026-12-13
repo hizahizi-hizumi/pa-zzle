@@ -4,7 +4,6 @@ type BackgroundMusicSetting =
 const storageKey = "pa-zzle.background-music-volume.v1";
 const legacyEnabledStorageKey = "pa-zzle.background-music.v1";
 
-/** 読み込んだ設定を覚えておくモジュールの状態を、テストごとに作り直して読み込む。 */
 async function importBackgroundMusicSetting(): Promise<BackgroundMusicSetting> {
   vi.resetModules();
   return import("@/lib/audio/background-music-setting");

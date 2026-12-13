@@ -75,7 +75,6 @@ describe("goalFigure", () => {
   });
 });
 
-/** 押す所を前から1回ずつ押し、押すたびに本番の判定で反しているルールを返す。 */
 function pressInOrder(
   board: TakuzuHowToPlayFigureBoard,
 ): TakuzuHowToPlayViolation[][] {
@@ -86,7 +85,6 @@ function pressInOrder(
   });
 }
 
-/** どのマスを何回押しても、押すたびに本番の判定で反しているルールを集める。 */
 function pressEveryCell(example: TakuzuExampleBoard) {
   const cellCount = example.rowCount * example.columnCount;
   const kinds: TakuzuHowToPlayViolation[][] = [];
@@ -100,7 +98,6 @@ function pressEveryCell(example: TakuzuExampleBoard) {
   return kinds;
 }
 
-/** 1回押すとそのルールだけに反する形になるマス。 */
 function listCellsViolatingOnlyByOnePress(
   board: TakuzuHowToPlayFigureBoard,
   rule: TakuzuHowToPlayViolation,
@@ -118,7 +115,6 @@ function listCellsViolatingOnlyByOnePress(
   });
 }
 
-/** どのルールの例にも共通する決まり。例の組ごとの describe の中で呼ぶ。 */
 function testRuleExampleSet(
   examples: readonly TakuzuHowToPlayRuleExample[],
   rule: TakuzuHowToPlayViolation,
@@ -382,7 +378,6 @@ describe("replacementCountFigures", () => {
     );
   }
 
-  /** 空きの盤面から、最初のコマの入れた数字を、本番と同じく押して入れる。 */
   function startFromFirstFrame(
     frame: TakuzuHowToPlayFigureBoard,
   ): TakuzuSession {
@@ -399,7 +394,6 @@ describe("replacementCountFigures", () => {
     );
   }
 
-  /** 各コマの押すマスを順に押し、押すたびの盤面と、最後のコマでの置き直しの回数を返す。 */
   function pressFrames({ frames }: TakuzuHowToPlayReplacementCountFigure): {
     boards: TakuzuBoard[];
     correctionCount: number;

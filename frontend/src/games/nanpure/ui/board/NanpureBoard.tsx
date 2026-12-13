@@ -27,10 +27,8 @@ type NanpureBoardProps = {
   conflictCellIndices: readonly number[];
   mistakeCellIndices: readonly number[];
   interactionDisabled?: boolean;
-  /** 盤面の幅。渡さなければ、プレイ画面に合わせて画面の幅と高さから決める。 */
   sizeClassName?: string;
   cues?: readonly NanpureCellCue[];
-  /** チュートリアルで、盤面の覆いから抜く所。渡している間、盤面を覆う範囲として示す。`null` なら覆わない。 */
   spotlight?: NanpureBoardSpotlight | null;
   onSelectCell: (cellIndex: number) => void;
 };

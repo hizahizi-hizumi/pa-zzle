@@ -15,44 +15,24 @@ import {
 /** 答えを数える完全な解法器の節点の上限。計算を止めるためのもので、届いた問題は成立しないとみなす。 */
 export const MAGIC_SQUARE_SOLUTION_SEARCH_NODE_CAP = 2_000_000;
 
-/**
- * 1つの読み方で読み切った記録から取る特徴。「所」は、置けるマスが出るまでの1か所（段1で置ける所も1か所）。
- * 段2以上の所を「行き詰まった所」と呼ぶ。
- */
 export type MagicSquareReadingFeatures = {
   status: MagicSquareReadResult["status"];
-  /** 最初の盤面で、段1の1巡で決まるマスの数（入口）。最初の所が段2以上なら 0。 */
   entryCellCount: number;
-  /** 最初の所の段と巡。所が無ければ 0。 */
   firstTier: number;
   firstSweeps: number;
-  /** 所の段の最大。 */
   tierMax: number;
-  /** 所の数。 */
   placeCount: number;
-  /** 行き詰まった所の数（組の突き合わせの回数）。 */
   stuckPlaceCount: number;
-  /** 段3以上の所の数。 */
   tier3PlaceCount: number;
-  /** 段2の所の巡の最大。 */
   tier2SweepsMax: number;
-  /** 段3以上の所の巡の最大。 */
   tier3SweepsMax: number;
-  /** 行き詰まった所の巡の最大（1か所の読みの依存の長さ）。 */
   stuckSweepsMax: number;
-  /** 行き詰まった所の巡の合計。 */
   stuckSweepTotal: number;
-  /** 巡が2以上の所の数（絞り直しの回数）。 */
   reworkedPlaceCount: number;
-  /** 巡が3以上の所の数。 */
   threeSweepPlaceCount: number;
-  /** 「この数はここだけ」だけで決まった所の数。 */
   hiddenOnlyPlaceCount: number;
-  /** 「組の数を他で使わない」で候補が消えた、行き詰まった所の数。 */
   lockPlaceCount: number;
-  /** 行き詰まった所の1巡目に読んだ鎖の列の数の最大。 */
   chainLineCountMax: number;
-  /** 行き詰まった所の1巡目に読んだ、空きが2マス以上の単位の入れ方の組の数の中央値と最大。 */
   combinationCountMedian: number;
   combinationCountMax: number;
 };
@@ -108,7 +88,6 @@ export function summarizeMagicSquareReading(
   };
 }
 
-/** 読み方 `options` で読み切った特徴。 */
 export function measureMagicSquareReading(
   size: number,
   givens: MagicSquareGrid,
@@ -117,7 +96,6 @@ export function measureMagicSquareReading(
   return summarizeMagicSquareReading(readMagicSquare(size, givens, options));
 }
 
-/** 4×4 の仮想の列を足して、同じ読み方で読んだ特徴。4×4 のほかは仮想の列が無いので `null`。 */
 export function measureMagicSquareVirtualReading(
   size: number,
   givens: MagicSquareGrid,
@@ -131,7 +109,6 @@ export function measureMagicSquareVirtualReading(
     : null;
 }
 
-/** 段1だけで解け、どの与える数を1つ外しても段1だけでは解けないか。 */
 export function isMagicSquareTier1Minimal(
   size: number,
   givens: MagicSquareGrid,
@@ -162,13 +139,9 @@ export type MagicSquareDifficultyFeatures = {
   boardSize: number;
   givenCount: number;
   emptyCellCount: number;
-  /** 基準の読むモデルで読んだ特徴。 */
   reading: MagicSquareReadingFeatures;
-  /** 4×4 の仮想の列を足して基準の読むモデルで読んだ特徴。 */
   virtualReading: MagicSquareReadingFeatures | null;
-  /** 段1だけで解け、与える数が段1で極小か。段2以上が要る問題では偽。 */
   tier1Minimal: boolean;
-  /** 答えを数えた完全な解法器の節点の数。 */
   solutionSearchNodeCount: number;
 };
 

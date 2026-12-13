@@ -27,13 +27,11 @@ import type {
 
 export type NanpureTutorialRuleId = NanpureUnitKind;
 
-/** `index` は0始まりで、ブロックは左上から行優先に数える。 */
 export type NanpureTutorialUnit = {
   kind: NanpureTutorialRuleId;
   index: number;
 };
 
-/** マスを選ぶだけの操作は盤面を変えないので、ここでは扱わない。 */
 export type NanpureTutorialAction = {
   cellIndex: number;
   digit: NanpureDigit;
@@ -89,7 +87,6 @@ type NanpureLastEmptyDeduction = {
   unit: NanpureTutorialUnit;
 };
 
-/** `eliminatingCellIndices` は、ブロックの空きマスと同じ行・列にあり、そこに `digit` が入らないと分からせる `digit` のマス。 */
 export type NanpureTutorialPlacement = {
   digit: NanpureDigit;
   block: NanpureTutorialUnit;
@@ -250,10 +247,6 @@ function createPlacementStep(cellIndex: number): NanpureTutorialPlacementStep {
 const operationCellIndex = cellAt(3, 5);
 const operationDigit = getSolutionDigit(operationCellIndex);
 
-/**
- * 操作で入れる3行5列の8で、3行目の空きは3行3列だけになる。
- * ブロックの手順で入れた5行3列の2も、最後の手順で2の置き場所を絞る数字の1つになる。
- */
 const steps: readonly NanpureTutorialStep[] = [
   {
     kind: "marked-cell",
@@ -394,7 +387,6 @@ function getMoveReasonUnits(
   earnedRuleIds: readonly NanpureTutorialRuleId[],
   { cellIndex, digit }: NanpureTutorialAction,
 ): readonly NanpureTutorialUnit[] {
-  // 決め手は、正しく入れた数字と最初の数字だけから読む。
   const board = keepCorrectDigits(before);
   board[cellIndex] = null;
   const deduction = deduceLastEmptyCell(board, earnedRuleIds, cellIndex);
@@ -469,7 +461,6 @@ function performNanpureTutorialAction(
   if (isNanpureSolved(board)) {
     return { state: next, outcome: "solved" };
   }
-  // 前に入れた違う数字との重なりが残っていれば、正しい手でも、重なりを直させる一言を続ける。
   if (findVisibleConflictCellIndices(board, earnedRuleIds).length > 0) {
     return { state: next, outcome: "violated" };
   }
@@ -479,9 +470,6 @@ function performNanpureTutorialAction(
   return { state: next, outcome: "continued" };
 }
 
-/**
- * 直前の手は正しく、前に入れた違う数字との重なりが残っているなら、その違う数字のマスを直させる。マスには印を付ける。
- */
 function describeNanpureTutorialViolation(
   { earnedRuleIds }: NanpureTutorialSituation,
   state: NanpureTutorialBoardState,
@@ -503,7 +491,6 @@ function describeNanpureTutorialViolation(
   };
 }
 
-/** 直前に入れた数字が、どこにも重ならないのに答えと違うときの一言。そうでなければ `null`。 */
 export function describeNanpureTutorialMistake({
   lastMove,
 }: NanpureTutorialBoardState): TutorialMessage | null {
@@ -526,7 +513,6 @@ export const NANPURE_TUTORIAL_PROGRESS_STEP_COUNT = givens.filter(
   (cell) => cell === null,
 ).length;
 
-/** 空いていたマスのうち、解の数字を入れたマスの割合。 */
 export function getNanpureTutorialProgressRatio({
   board,
 }: NanpureTutorialBoardState): number {

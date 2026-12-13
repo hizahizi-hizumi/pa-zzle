@@ -26,17 +26,13 @@ import { getGameResultLevel } from "@/games/result";
 import { formatElapsedTime } from "@/lib/format-elapsed-time";
 
 type ZukanProblemDetailProps = {
-  /** 詳細を描いている間の要素。閉じる動きの間も描き、閉じ終えると `null` になる。 */
   ref: RefObject<HTMLElement | null>;
   coveredSheetScrollerRef: RefObject<HTMLElement | null>;
-  /** 選んでいなければ `null` で、詳細を閉じる。 */
   problem: ZukanProblem | null;
   numberDigitCount: number;
-  /** 特徴を求められなければ `null`。 */
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
   onPlay: (problem: ZukanProblem) => void;
   onClose: () => void;
-  /** 台紙の下端に重ねている高さ（px）が変わったとき。重ねていないときは 0。 */
   onOverlayHeightChange: (height: number) => void;
 };
 
@@ -163,7 +159,6 @@ export function ZukanProblemDetail({
   );
   const reportOverlayHeight = useEffectEvent(onOverlayHeightChange);
 
-  // 閉じる動きの無い幅や動きを減らす設定では、閉じたらすぐ描くのをやめる。
   useLayoutEffect(() => {
     const element = ref.current;
     if (isClosing && (element === null || !hasRunningAnimation(element))) {
@@ -260,7 +255,6 @@ export function ZukanProblemDetail({
           </Button>
         </div>
         {shownProblem.kind === "solved" ? (
-          // 名前と値の組は、スマートフォンでは2組ずつ、PC では1組ずつの列に揃え、組の途中で折り返さない。値の補足（最短手数）は、収まらない幅では値の下へ送る。
           <dl className="col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground tabular-nums min-[360px]:grid-cols-[auto_auto_auto_minmax(0,1fr)] min-[360px]:gap-x-3 lg:grid-cols-[auto_minmax(0,1fr)]">
             {listSolvedProblemFacts(shownProblem).map(({ label, value }) => (
               <div

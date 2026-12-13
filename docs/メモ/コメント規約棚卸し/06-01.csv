@@ -1,0 +1,36 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/bun-env.d.ts,1,1,,違反,生成との記載は由来の説明で現在の型契約ではない。上流との差分は未確認で、規約にbun生成物の一律除外なし。除外根拠が確定しない限り削除候補。
+comment,frontend/bun-env.d.ts,4,3,,違反,pathと`${string}.svg`型の言い換え。生成物除外が成立しなければ削除
+comment,frontend/bun-env.d.ts,14,3,,違反,classesとreadonly文字列索引型の言い換え。生成物除外が成立しなければ削除
+file,frontend/index.html,,,,候補なし,構文確認でコメントなし。
+file,frontend/public/favicon.svg,,,,候補なし,構文確認でコメントなし。xmlnsのhttp://は属性値でありコメントではない。
+comment,frontend/styles/globals.css,7,3,,適合,生成書体とFontsourceの文字単位の補完関係はファミリー名だけでは分からない。ui-font-subset.tsの生成処理とvite.config.tsの名前が対応。維持
+comment,frontend/styles/globals.css,14,3,,適合,roundによる整数px化を選ぶ理由。式の言い換えではなく画素境界との関係。維持
+comment,frontend/styles/globals.css,109,3,,違反,keyframes内のvar参照とTutorialCue.tsxの方向別クラスで表現済み。削除
+comment,frontend/styles/globals.css,226,3,,違反,額の用途はDESIGN.mdの額節とframe-edge/frame-matの名前に置かれている。具体画面間の共通化の意図は画面文書へ、コメント削除
+comment,frontend/styles/globals.css,314,1,,要追加確認,固定SHAのCSSはdata-dnd-draggingとfixedを使用しPortal側と整合。mobile Safariで非同期適用される事実は再現記録未確認。Safariの実機記録を確認し理由のみ維持。
+comment,frontend/tsconfig.json,3,5,,違反,lib/target/module等の設定群の見出しであり設定名から読める。削除
+comment,frontend/tsconfig.json,12,5,,違反,moduleResolution bundler等の設定の言い換え。削除
+comment,frontend/tsconfig.json,18,5,,違反,strict等の設定をBest practicesと分類するだけで理由なし。削除
+comment,frontend/tsconfig.json,29,5,,違反,falseの設定値を言い換えるだけ。無効にする固有理由があればその理由のみ記述
+comment,frontend/vite-env.d.ts,1,1,,対象外,TypeScriptのtriple-slash reference指令。型参照を解決する構文であり説明コメントではない
+comment,frontend/vite-plugins/font-tooling.d.ts,6,3,,適合,Biome抑制指令に外部モジュールのdefault export契約を理由として付記。宣言の例外理由として必要。維持
+comment,frontend/vite-plugins/ui-font-subset.ts,21,3,,違反,rootはlistTextSourcesとpath.joinの利用から読める。必要ならsourceRootへ改名し削除
+comment,frontend/vite-plugins/ui-font-subset.ts,23,3,,違反,outputDirとgenerateUiFont内のwriteFileで表現済み。削除
+comment,frontend/vite-plugins/ui-font-subset.ts,25,3,,一部違反,fontFamilyの説明は名前と重複。CSS先頭と一致させる契約は共通定数または検証で表現し、残る制約のみ記述
+comment,frontend/vite-plugins/ui-font-subset.ts,39,1,,一部違反,生成・preloadの説明は関数名とbuildStart/transformIndexHtmlに重複。unicode-rangeによる字形差し替え回避の理由は非自明。90–91行との重複を整理し理由のみ残す
+comment,frontend/vite-plugins/ui-font-subset.ts,63,5,,適合,catchで失敗済みPromiseを回復させる理由。次の変更時の再生成を可能にする。維持
+comment,frontend/vite-plugins/ui-font-subset.ts,78,7,,適合,開発時の再起動なしの字形更新というwatcher採用理由。維持
+comment,frontend/vite-plugins/ui-font-subset.ts,90,5,,適合,91行と一続き。描画時に初めて書体を取得することを避けるpreloadの理由。維持
+comment,frontend/vite-plugins/ui-font-subset.ts,91,5,,適合,90行と一続き。JSと並行取得する理由。39行の重複を整理
+comment,frontend/vite-plugins/ui-font-subset.ts,212,1,,一部違反,3e68e080678c1680774f5497df200eef2b2cc216でM PLUS 2へ変更。globals.cssのfont-uiとsrc/index.cssの全ウェイトimportでfallbackは確認済み。japaneseファイルにない記号の実測は未確認なので断定を除き、後続書体に委ねる設計理由だけ残す。
+comment,frontend/vite-plugins/ui-font-subset.ts,237,7,,適合,COMMENT_LINE_PATTERNで除く目的は容量削減。単なる処理説明ではない。維持
+comment,frontend/vite-plugins/ui-font-subset.ts,238,7,,適合,237行の近似抽出で誤除外してもCSSの後続ファミリーで補完する設計上の理由。維持
+file,frontend/vite.chatgpt.config.ts,,,,候補なし,構文確認でコメントなし。glob内の記号は文字列でありコメントではない。
+comment,frontend/vite.config.ts,54,5,,適合,flacのインライン化を抑止する理由は設定時のみ読み込むため。assetsInlineLimitの式だけでは読めない。維持
+comment,frontend/vitest.config.ts,8,1,,一部違反,対象ディレクトリ列挙はlogicTestFilesと重複。DOM非依存の区分は名前・テスト配置規約で表現し残る理由のみ記述
+comment,frontend/vitest.config.ts,17,3,,違反,defineのfalseとvite.config.tsの同名定義で表現済み。削除
+comment,frontend/vitest.config.ts,32,9,,適合,f59278b3f4d92fb25cf3fabd193c6c0ef32807efの本文・設定差分に外部化時にViewを描画できない根拠あり。現行BridgesPlayView.test.tsxもreact-routerのMemoryRouterを使用。inline採用の非自明な理由なので維持。再現試験は未実施。
+comment,frontend/vitest.config.ts,41,11,,一部違反,c585afc2c2f8d26d6b543414e6a51a3857056e61の本文にVM内の探索が遅く既定制限時間を超えた記録あり。数倍の計測値は未確認なので削り、制限時間超過回避の理由のみ残す。
+comment,frontend/vitest.config.ts,51,11,,要追加確認,c585afc2c2f8d26d6b543414e6a51a3857056e61でdomをvmForksへ分離した事実は確認。jsdom初期化が時間の大半を占める測定値は本文にない。計測ログまたは比較計測を確認し理由を確定。
+file,frontend/wrangler.jsonc,,,,候補なし,構文確認でコメントなし。

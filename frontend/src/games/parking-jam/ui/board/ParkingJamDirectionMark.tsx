@@ -65,7 +65,6 @@ type ParkingJamDirectionMarkProps = {
   control: ParkingJamDirectionControl;
 };
 
-/** 押せる範囲は描かない。 */
 export function ParkingJamDirectionMark({
   control,
 }: ParkingJamDirectionMarkProps) {

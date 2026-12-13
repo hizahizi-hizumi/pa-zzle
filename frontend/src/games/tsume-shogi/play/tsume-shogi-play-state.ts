@@ -59,7 +59,6 @@ export const tsumeShogiPlayStateCodec: PlayStateCodec<TsumeShogiPlayState> = {
     const { problem: _problem, ...session } = state.session;
     return {
       ...state,
-      // 問題集にある初期局面を復元時の正本にする。
       session: {
         ...session,
         puzzleState: formatTsumeShogiPosition(state.session.puzzleState),

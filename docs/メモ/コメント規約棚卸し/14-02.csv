@@ -1,0 +1,68 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.test.tsx,117,9,,適合,HowToPlaySectionはleadをP内のHowToPlayPhrasesで文節ごとにspanへ分ける。単一テキストではなく段落全体を照合するクエリを選ぶ理由であり直上にある。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,37,3,,違反,onOpenTutorialの名前とHowToPlayOverlayへの引渡しで表現済み。入口の契約はGAME-007。削除し閉じる動作は呼出側のテストで保証。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,43,1,,違反,steppedMineMeasureとscore-criteria.tsのsubjectがともに踏んだ地雷。共通のラベル定数を使って一致を保証しコメントを削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,46,1,,違反,"flagCellFigureとcreateMinesweeperExampleBoard([""f""])およびHowToPlayBoardの本番盤面再利用で読める。GAME-007にも同じ外観の決まりあり。削除。"
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,49,1,,違反,menuOperationsの2要素とHowToPlayDialog.test.tsxの4操作有無の検証、PZL-003の待った・盤面を戻さない決まりに重複。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,50,1,,違反,直下の時間・ミスの表示文字列とMinesweeperPlayのmetrics、replayの契約で表現可能。共通語彙とテストで一致させ削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,62,1,,違反,Object.entries(MINESWEEPER_SCORE_MAXIMUMS)と採点タブの順・満点のテストが説明済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,69,3,,適合,accuracyの一文から減点対象を省く理由。renderScoreRowsが直後に踏んだ地雷と1個当たりの減点を出すため重複を避けている。文言の局所的な分担理由として残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,74,1,,違反,renderScoreRowsのspeed分岐とscoreItemsの並び・score-criteria.tsの構成に重複。共通の採点順と表示テストで保証し削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,80,9,,違反,score.tsのcalculateMinesweeperSpeedFullScoreMsの加算式と定数の言い換え。基準時間の説明の整合性はテストに置く。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,89,7,,違反,session.tsでsteppedMineCellIndicesの差分をmistakeCountへ加算し、直下の表示文も同義。数え方はsessionのテストで保証し削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,96,1,,違反,HowToPlayOverlayのrules・operations・scoringとTouchableExampleのcaption分岐に表現済み。話し言葉・同じ見た目と判定はGAME-007。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,174,17,,一部違反,2種類の旗入力の同一結果はMinesweeperBoardとMinesweeperCellの操作テストで表現済み。例を2つに分けない局所的な構成理由だけ残すか設計文書へ移す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,198,17,,違反,HowToPlayBoardのコールバック省略時のinteractionDisabledとflagCellFigureの名前で静止を表現済み。外観はGAME-007と共通盤面で保証。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperPlay.test.tsx,12,1,,適合,GameResultScreenがBrandIdentityHeaderにlinkToHomeを渡しLinkを描画するためMemoryRouterを使う。単なるwrapperの説明ではなく描画環境を選ぶ理由。
+file,frontend/src/games/minesweeper/ui/MinesweeperPlay.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialCover.tsx,8,3,,違反,activeによる条件描画で覆いの保持と取り外しが表現済み。必要ならactiveをcoverVisible等の意味のある名前にする。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialCover.tsx,34,1,,違反,startCoveredCellIndices・row+columnによる遅延・BoardGridのcoverとactiveによる保持、および呼出側renderBoardが表す演出。具体的な遷移はテストで保証し削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus/StatusMetric.tsx,6,1,,違反,StatusMetricのlabel/valueと書式クラスの言い換え。MinesweeperPlayのmetricsとの書式一致は共通部品・テストで表現する。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus.tsx,8,3,,違反,pointedとTutorialCueのpointer/mark分岐で読める。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus.tsx,20,1,,一部違反,地雷・旗・切替の配置はJSXで読める。本番見出しを持たないチュートリアルで必要な情報を盤面と共に見せる理由はGAME-010またはPZL-003のチュートリアル設計へ。コメントは削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus.tsx,37,8,,違反,relative rounded-mdとabsolute inset-0 rounded-mdで同じ枠になることを表現済み。外観一致は共通部品かテストで保証。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus.tsx,47,15,,適合,TutorialCueはbelowがtop-fullで手が下に出る。直下に盤面を置くrenderBoardと右側の切替配置から重なりを避けるcenter選択の理由が読み取れる。残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.test.tsx,48,1,,違反,clearEnoughMsとadvanceTime(clearEnoughMs)の直後の完成検証に同義。演出の終了に必要な時間を共通の契約で表しコメントを削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.test.tsx,112,1,,適合,TutorialStageScreenがwhitespace-pre-lineとPhrasedTextで改行を描き、queryByTextでは空白に正規化して照合する。改行を置換するテスト上の理由として残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,68,3,,違反,initialProgress ?? startTutorialとrestart/handleRestartの分岐、開き直し・もう一度のテストとGAME-010で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,88,1,,違反,gameProgressByPhaseのsolved: clearingとuseMinesweeperSoundEffects、最後のマスの完成音テスト・game-structure.mdに重複。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,96,1,,違反,createOperationでflag以外をcreateMinesweeperOpeningOperationへ渡し、本番use-minesweeper-playと同じ関数を使用。操作種別・音の契約はテストへ。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,149,3,,適合,useOperationSoundはplayedOperationIdRefで同一idを抑止しrestartはoperationだけをnullにする。再開時にidをリセットしない理由であり名前だけでは分からない。残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,161,3,,違反,GAME-010の手を離した後はヒント要求時のみ示す決まり、およびhintRequestableとhintRequestedProgressの条件と無操作テストに重複。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,167,3,,違反,PZL-003の読みの手順で押す所と操作を選ばせる決まり、choosing/stepMarkedと印なしを確認するテストに重複。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,180,3,,違反,modeMismatchedとtoggleCueのpointed:true、切替からマスへ指を移すテストで表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,189,3,,違反,getSpotlitCellIndicesのnull分岐・getMinesweeperTutorialStepSpotlitCellIndices・lastMoveの追加・hint.reasonCellIndicesの説明。PZL-003と盤面の覆いのテストに置き、非自明な手の反応の設計も同仕様へ。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,215,5,,違反,stepMarked && modeMismatchedの分岐とmodeSwitchDetails、地雷を踏んだ後に切替を伝えるテストに重複。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,281,3,,違反,GAME-010のもう一度では導入を省く決まりとrestart後finishTutorialIntro、同名の期待動作テストに重複。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,302,5,,違反,goalShownのscene分岐とMinesweeperTutorialCoverのactive/onCompleteで表現される遷移。開始盤面に替えるテストへ。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,305,5,,違反,cuesShown = scene === null && playingと各cue propsへの条件適用で表現済み。完成後の合図なしはテストで保証し削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,331,14,,要追加確認,keyでgoal/playを別要素にする実装は確認したが、白が透ける理由は現行MinesweeperCellのtransition-[filter]だけでは確認できない。実際の盤面切替の描画または測定で検証し、成立なら理由を残す。根拠なしでは適合にしない。 基準SHAの依存Artifact 16582938927を展開してVite/ChatGPTBrowserで確認を試みたが、初回はAPIRequestContext.fetchの10000msタイムアウト、サーバー応答を確認した後の再試行も30秒制限に達し描画未確認。
+file,frontend/src/games/minesweeper/ui/board/InputModeToggle.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+file,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.test.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,15,1,,違反,HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAMEとhidden分岐、transition-[filter] duration-75が同義。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,19,1,,一部違反,inset-[4px]とCellFaceのrounded-[4px]で内側配置・角の形は表現済み。縁で線が埋もれるという選択理由は実際の色・影との比較で確認した場合のみ残す。現行の明暗両テーマの色と配置だけでは視認性の実測は未確認。 同じ画面検証でタイムアウトしたため視認性の確認は残る。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,31,3,,一部違反,overlayの用途はrenderCellOverlayとCellMarksの実装で読める。操作を妨げない制約はCellMarksのpointer-events-noneにあるため、盤面側で保証するかテストに置く。任意ReactNodeの呼出契約を保証できるまでは制約だけを残す。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,147,8,,違反,getMinesweeperBoardCellShapeClassNameが浮いたマスの下2pxまで含む。理由は定義側24行目にあるのでここでは重複。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,168,13,,適合,TutorialCueのbelowはtop-full、centerはマス内に置く。PZL-003で決め手の数字を見せる設計と隣接マスを使うtutorial.tsから、下の数字を隠さないためcenterを選ぶ理由がある。頻度の断定は避ける。
+file,frontend/src/games/minesweeper/ui/board/MinesweeperBoard.test.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard.tsx,21,3,,違反,spotlitCellIndicesの型・既定null・spotlightArea={spotlitCellIndices !== null}に同義。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard.tsx,24,3,,違反,renderCellOverlayの任意関数型とoptional chainingで表現済み。任意propsで本番表示を維持する決まりはgame-structure.md。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoardGrid.tsx,12,3,,違反,spotlightAreaとTUTORIAL_SPOTLIGHT_AREA_ATTRIBUTEの条件付与、Boardの呼出側に表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoardGrid.tsx,20,1,,一部違反,gapと両側paddingは定数名とHowToPlayBoard.getBoardWidthで読める。CSSのgap-[4px]・p-[8px]との同期が必要なのは非自明な制約。値の単一化を優先し、できない間は同期理由を両定数に明示。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperCellFace/RaisedFlag.tsx,1,1,,違反,RaisedFlagとSVGの三角布・支柱・台座は実装から読める。立体感に合わせる設計はパズルの視覚設計に置く。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperCellFace/RaisedMine.tsx,1,1,,違反,RaisedMineのcircleと突起path、RaisedFlagとの別描画で形の違いを表現済み。盤面テストも専用形状を確認。識別性の設計意図はPZL-003等へ。削除。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperCellFace.tsx,24,1,,一部違反,関数名・戻り値で位置と角丸を読める。BOARD_TILE_SURFACE_CLASS_NAMEの2pxの影と-bottom-[2px]を一致させる理由は非自明で根拠があるため第2文のみ残す。
+comment,frontend/src/games/minesweeper/ui/board/cell-cue.ts,1,1,,一部違反,fitted/hint/recallの意味と応答はgetCellCues、MinesweeperCellの分岐、TutorialCueとテストで表現。盤面で応える意図はDESIGN.mdのチュートリアルの合図の決まり。用語の境界は型とテストへ移す。
+comment,frontend/src/games/minesweeper/ui/board/cell-cue.ts,9,1,,一部違反,id変更による再描画はTutorialCueのkeyと合図の再表示テストで保証し、pointedの意味はpointer/mark分岐で読める。idの採番契約を型・テストに表せない間はidの制約だけ残す。
+file,frontend/src/games/minesweeper/ui/board/clear/MinesweeperClearAnimation.test.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+comment,frontend/src/games/minesweeper/ui/board/clear/MinesweeperClearAnimation.tsx,11,1,,適合,cleared.flacの実測長720ms、CELL_HIGHLIGHT_MS 240 + CELL_STAGGER_MS 440 + CLEAR_HOLD_MS 200で880ms。useClearSoundと同時に始まり音を覆う長さを選んだ理由。厳密な同長ではないことを明示し残す。
+comment,frontend/src/games/minesweeper/ui/board/clear/MinesweeperClearAnimation.tsx,18,1,,違反,querySelectorAllのrevealed限定とindex順のdelay、盤面テストの旗と盤面全体を動かさない検証に重複。削除。
+comment,frontend/src/games/minesweeper/ui/board/clear/MinesweeperClearAnimation.tsx,45,1,,違反,playAnimationsのcompletion holdMs/onFinished、MinesweeperPlayのclearingと結果遷移のテストに表現済み。完成の余韻という体験の決まりはゲーム設計文書へ。削除。
+file,frontend/src/games/minesweeper/ui/play-record-display.ts,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+file,frontend/src/games/minesweeper/ui/problem-features.test.ts,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+file,frontend/src/games/minesweeper/ui/problem-features.ts,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+file,frontend/src/games/minesweeper/ui/result/MinesweeperResultScreen/score-criteria.ts,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+file,frontend/src/games/minesweeper/ui/result/MinesweeperResultScreen.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
+comment,frontend/src/games/minesweeper/ui/use-minesweeper-sound-effects.ts,25,1,,違反,openingTickSoundsとgetOpeningSoundLayersのslice・offsetMsで粒を足す構造が読める。1粒目と押したマスの対応は音の設計・テストで表す。削除。
+comment,frontend/src/games/minesweeper/ui/use-minesweeper-sound-effects.ts,34,1,,一部違反,thresholdsの値とfilterで下限は表現済み。開いた数に応じて豊かにする意図はDESIGN.mdの視覚と音の同じ意味の決まりに沿うパズル固有の音設計へ、局所的な閾値選択根拠だけ必要なら残す。
+file,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.test.tsx,,,,要追加確認,担当枠全体の初回54件に対して再抽出56件（27ファイル、候補なし10）。初回候補の個別一覧・IDが保存されていないため、差分2件の位置や初回誤検出の有無は特定不能。構文木トークン間と全文のコメント記号検索は全27ファイルで一致し、56件をすべて収録。

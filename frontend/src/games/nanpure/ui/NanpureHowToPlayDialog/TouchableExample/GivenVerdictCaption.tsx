@@ -5,15 +5,12 @@ import { nanpureCellToneClassNames } from "@/games/nanpure/ui/board/nanpure-cell
 import { describeNanpureConflictKinds } from "@/games/nanpure/ui/NanpureHowToPlayDialog/conflict-reason";
 
 type GivenVerdictCaptionProps = {
-  /** 選んだマス（選ぶ前は手がかりのマス）の数字を変えられるか。 */
   changeable: boolean;
-  /** 触った後に、例の数字が重なった行・列・ブロックの種類。 */
   conflictKinds: readonly NanpureUnitKind[];
 };
 
 const changeLabels = { allowed: "変えられる", disallowed: "変えられない" };
 
-/** 凡例に見せる数字。盤面の数字と同じ色で、最初からある数字と入れた数字を見分ける。 */
 const legendDigit = 5;
 
 /**

@@ -3,7 +3,6 @@ import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getHitofudePuzzleCellPosition } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
 
-/** `visited` は道が通ったマスで、始点と先端を含む。 */
 export type HitofudePuzzleCellState = "hole" | "unvisited" | "visited";
 
 type HitofudePuzzleCellProps = {
@@ -16,9 +15,7 @@ type HitofudePuzzleCellProps = {
   disabled: boolean;
   isTabStop: boolean;
   cue: HitofudePuzzleCellCue | undefined;
-  /** チュートリアルで、盤面の覆いからこのマスを抜く。 */
   spotlit: boolean;
-  /** 見せるマスか。見せないマスは場所だけを取り、見えず、押せない。 */
   shown: boolean;
   onPress: (cell: number) => void;
   onFocus: (cell: number) => void;

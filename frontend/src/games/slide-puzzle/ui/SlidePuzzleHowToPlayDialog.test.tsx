@@ -56,7 +56,6 @@ function listHeadings(panel: HTMLElement, level: 3 | 4): (string | null)[] {
     .map((heading) => heading.textContent);
 }
 
-/** 手数が最短の手数の `times` 倍のときの効率の点。 */
 function getEfficiencyAt(times: number): number {
   return calculateSlidePuzzlePlayScore({
     elapsedMs: 0,

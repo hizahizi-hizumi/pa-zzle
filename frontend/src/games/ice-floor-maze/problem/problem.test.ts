@@ -14,11 +14,6 @@ import { parseIceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 
 const { decodeIceFloorMazeProblem } = _private;
 
-// #  1  2  3  4  5  6  7
-// 8  9  ...            15
-// ...
-// 48 ...         54    55
-// 56 ...               63
 const problem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard([
     "#.......",
@@ -137,10 +132,6 @@ describe("assertIceFloorMazeProblem", () => {
   });
 });
 
-// #  1  b
-// 3  c  5
-// 6  7  8
-// x  10 x
 // 開始位置 3 から下・右の2手でゴール 8 に止まる。
 const elementProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.b", ".c.", "...", "x.x"]),
@@ -148,10 +139,6 @@ const elementProblem: IceFloorMazeProblem = {
   goal: 8,
 };
 
-// #  1  b
-// 3  c  5
-// 6  7  o
-// x  10 x
 // 開始位置 3 から右へ滑らせると薄い氷を抜けて 5 で止まり、下へ滑らせると床 8 に入って止まる。
 const floorProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.b", ".c.", "..o", "x.x"]),
@@ -159,10 +146,6 @@ const floorProblem: IceFloorMazeProblem = {
   goal: 7,
 };
 
-// #  1  s
-// 3  m  5
-// 6  7  8
-// x  10 x
 // 開始位置 3 から右は隣に接した塊を押すので動かず、下・右の2手でゴール 8 に止まる。
 const snowBlockProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.s", ".m.", "...", "x.x"]),
@@ -216,7 +199,6 @@ describe("restoreIceFloorMazeProblem", () => {
   });
 
   describe("マス数が奇数の盤面の場合", () => {
-    // 符号の末尾の詰め物を、マス数が奇数の 9×9 で確かめる。
     const oddProblem: IceFloorMazeProblem = {
       board: parseIceFloorMazeBoard([
         "........#",

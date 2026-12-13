@@ -18,7 +18,6 @@ const suitPaths = {
 
 type SolitaireSuitMarkProps = {
   suit: SolitaireSuit;
-  /** 一辺の長さ（CSS の長さか px の数）。 */
   size: number | string;
 };
 

@@ -8,7 +8,6 @@ export const ANY_DIGIT_MASK = 0b11_1111_1111;
 
 const NONZERO_DIGIT_MASK = 0b11_1111_1110;
 
-/** 候補の集まりごとの、小さい順の数字。 */
 export const digitsOfMask: readonly (readonly number[])[] = Array.from(
   { length: ANY_DIGIT_MASK + 1 },
   (_, mask) =>
@@ -17,25 +16,20 @@ export const digitsOfMask: readonly (readonly number[])[] = Array.from(
     ),
 );
 
-/** 候補の集まりごとの、候補の数。 */
 export const digitCountOfMask: readonly number[] = digitsOfMask.map(
   (digits) => digits.length,
 );
 
-/** 1つの桁の足す側の文字。同じ文字が同じ桁に2回以上出るときは、その回数を `multiplicity` に持つ。 */
 export type FukumenzanColumnTerm = {
   variable: number;
   multiplicity: number;
 };
 
-/** 答えの1桁ごとの足し算。一の位から順に、足す側の文字と答えの文字を持つ。 */
 export type FukumenzanSumColumn = {
-  /** 文字の番号の小さい順。 */
   terms: readonly FukumenzanColumnTerm[];
   resultVariable: number;
 };
 
-/** 完全な探索と素朴な解き方が、答えの桁を一の位から順に当てるための式の形。 */
 export type FukumenzanSumColumns = {
   letterCount: number;
   leadingLetters: ReadonlySet<number>;
@@ -88,7 +82,6 @@ export type FukumenzanColumnModel = {
   leadingLetters: ReadonlySet<number>;
   /** 桁ごとの、足す側と答えと左への繰り上がりの文字の集まり（繰り上がりの変数を含まない）。 */
   columnLetters: readonly ReadonlySet<number>[];
-  /** 値が0に決まっている繰り上がり（一の位に入る繰り上がりと、答えが伸びないときの最上位から出る繰り上がり）。 */
   zeroCarries: ReadonlySet<number>;
 };
 

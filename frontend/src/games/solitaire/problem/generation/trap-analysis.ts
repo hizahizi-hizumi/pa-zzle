@@ -31,9 +31,7 @@ function readLabel(
 }
 
 export type NaturalLabels = {
-  /** 網の節点の札。 */
   nodes: ReadonlyMap<string, boolean | null>;
-  /** 詰んだ局面の札。鍵は網の子の鍵。 */
   stuck: ReadonlyMap<string, boolean | null>;
 };
 
@@ -160,7 +158,6 @@ function maxOrNull(values: readonly number[]): number | null {
   return values.length === 0 ? null : Math.max(...values);
 }
 
-/** 各節点から、素朴な解き方で行ける終わりの組札の枚数の最小（勝ちは52）。 */
 function findLowestEnds(
   graph: NaturalGraph,
   order: readonly string[],
@@ -214,7 +211,6 @@ function measureTrapDepths(
     return countFoundationCards(nodes.get(key)!.state.foundations);
   }
 
-  // 規則の1手で区切った G（致命の手すべて）。
   const fineSure: number[] = [];
   const finePossible: number[] = [];
   for (const key of order) {
@@ -272,7 +268,6 @@ function measureTrapDepths(
   }
   const fineLowCandidates = [...fineSure, ...chainLowerBounds];
 
-  // 本当の選ぶ所と、各節点の行き先。
   const destination = new Map<string, NaturalChild>();
   const realChoices = new Set<string>();
   function destinationOf(child: NaturalChild): NaturalChild {
@@ -345,11 +340,6 @@ function measureTrapDepths(
 const SOLITAIRE_ORACLE_QUERY_LIMIT = 40_000;
 const SOLITAIRE_ORACLE_BUDGET = 2_000_000;
 
-/**
- * 罠の分析。素朴な手すべての網（`all`）と、安全な組札送りだけを先に打つ網（`safe`）で、罠の後の進み G を区切り方の両端で求める。
- * `safe` は、その網の段が2か3のときだけ求める。`labels` は網に付けた札。
- * `oracle` は読むモデルに問い合わせた回数と調べた局面数と、打ち切った回数。
- */
 export type NaturalTraps = {
   all: SolitaireTrapDepths;
   safe: SolitaireTrapDepths | null;
@@ -405,7 +395,6 @@ export type SolitaireTrapWork = {
 
 type TrapPath = Omit<SolitaireTrapWork, "depth"> & { low: number };
 
-/** 手を1つ打った続け方。組札へ置く手なら、その札を数え方ごとに足す。 */
 function extendTrapPath(
   edge: NaturalEdge,
   node: NaturalNode,

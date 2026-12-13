@@ -35,13 +35,6 @@ const noIndices: readonly number[] = [];
 const goalSizeClassName =
   "w-[min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))]";
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から、空いたマスに答えの数字を読む順に1つずつ入れていき、
- * 埋まり切ったら本番のクリア演出を1回だけ返す。盤面は本番の盤面の部品で描き、音は鳴らさない。
- * 埋めている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、埋め終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 埋まり切った後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
 export function GoalPlayback() {
   const { clues, solution } = useMemo(
     () => createNanpureExampleSession(goalBoard).problem,
@@ -59,7 +52,7 @@ export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
 
   // 入れていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
-  // 最後の姿に落ち着いたら、残りのタイマーを止める。
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled) {

@@ -26,12 +26,10 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** タイルが滑る音。何枚まとめて滑っても同じ音で鳴らす。 */
 const slidSound = defineSoundEffect(slidSoundUrl);
 
 const invalidSound = defineSoundEffect(invalidSoundUrl);
 
-/** 完成演出の波でタイルが持ち上がるたびに鳴らす1音。低い順に並べ、盤面の大きさによらず最初から最後まで駆け上がる。 */
 const clearScaleSounds = [
   clearNoteC5SoundUrl,
   clearNoteD5SoundUrl,
@@ -87,7 +85,6 @@ export function useSlidePuzzleSoundEffects(
   usePrepareSoundEffects(slidePuzzleSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(progress, function playClearSound() {
-    // 波は最後のタイルが滑り終えてから始まる。
     playLayeredSound(createClearedSoundLayers(tileCount), {
       delayMs: getClearWaveTileDelayMs(0),
     });

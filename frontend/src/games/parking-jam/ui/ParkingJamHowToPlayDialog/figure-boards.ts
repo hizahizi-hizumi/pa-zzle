@@ -5,15 +5,8 @@ import type {
 import type { ParkingJamMoveBlocker } from "@/games/parking-jam/puzzle/rules";
 import { parseParkingJamBoardNotation } from "@/games/parking-jam/ui/board/parking-jam-board-notation";
 
-/**
- * 例が見せる手の打ち方。押す所の手がかりの見せ方を決める。
- * - `swipe`: 車を出す向きへスワイプする。手がかりは車に付け、出す向きを添える。
- * - `tap`: 車を押して両端に矢印を出し、出す向きの矢印を押す。手がかりは車、矢印の順に付ける。
- * どちらの例でも、車を押せば本番と同じく矢印が出て、手がかりは出す向きの矢印へ移る。
- */
 export type ParkingJamHowToPlayGesture = "swipe" | "tap";
 
-/** 出られない手で当たる物。進む先に道路が無い（`wall`）・植え込み・ほかの車。 */
 export type ParkingJamHowToPlayBlocker = Exclude<
   ParkingJamMoveBlocker["kind"],
   "invalid-direction"
@@ -26,11 +19,9 @@ export type ParkingJamHowToPlayExample = {
   gesture: ParkingJamHowToPlayGesture;
   /** ルールの例で、車の端に出られるかの印を付けない手。例が教えるルールと別のルールで出られない手の ✕ を混ぜないために使う。 */
   unmarkedMoves?: readonly ParkingJamMove[];
-  /** ルールの例が教える、出られないわけ。当たったときに、例が教えるルールそのもののわけか、別のルールのわけかを分ける。 */
   taughtBlocker?: ParkingJamHowToPlayBlocker;
 };
 
-/** 入口のゴールの盤面。始まりの盤面と、1台ずつ出していく手。 */
 type ParkingJamHowToPlayGoal = {
   board: ParkingJamBoard;
   moves: readonly ParkingJamMove[];
@@ -107,7 +98,6 @@ export const carRuleExample: ParkingJamHowToPlayExample = {
   unmarkedMoves: [{ vehicleId: "a", direction: "left" }],
 };
 
-/** スワイプで出す操作の例。左右どちらにも道路がある。 */
 export const swipeOperationExample: ParkingJamHowToPlayExample = {
   board: parseParkingJamBoardNotation({
     rows: ["aa.", "..."],
@@ -120,7 +110,6 @@ export const swipeOperationExample: ParkingJamHowToPlayExample = {
   gesture: "swipe",
 };
 
-/** 車を押して矢印で出す操作の例。上下どちらにも道路がある。 */
 export const tapOperationExample: ParkingJamHowToPlayExample = {
   board: parseParkingJamBoardNotation({
     rows: ["...", ".a.", ".a."],

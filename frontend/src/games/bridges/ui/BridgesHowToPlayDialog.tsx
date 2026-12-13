@@ -44,7 +44,6 @@ import {
 type BridgesHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -52,7 +51,6 @@ const game = { name: BRIDGES_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
-/** 形のルール。できる形とできない形の対を横に並べる。 */
 function renderPairRule(
   text: string,
   examples: readonly BridgesHowToPlayExample[],
@@ -72,7 +70,6 @@ function renderPairRule(
   );
 }
 
-/** 操作の例1つ。まとまりの見出しの下に、一文と触れる例を置く。 */
 function renderOperation(text: string, example: BridgesHowToPlayExample) {
   return (
     <HowToPlayRule
@@ -86,8 +83,6 @@ function renderOperation(text: string, example: BridgesHowToPlayExample) {
 
 function ignoreFigurePress() {}
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、
-// リセットと別の問題は新しいプレイを始める。数えるものは、プレイ画面の上部と同じ呼び名で言う。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -103,10 +98,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/**
- * キーボードの表。本番の盤面は、島ごとの見えないボタンに Tab で止まり、矢印キーで隣の島へ移り、
- * Shift と矢印キーでその向きの橋を回す。Esc は島を押して選んだ選びを解く。
- */
 const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Tab"], description: "盤面の/島に/移ります。" },
   { keys: ["↑", "↓", "←", "→"], description: "隣の/島へ/移ります。" },
@@ -117,22 +108,15 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Esc"], description: "島を/選ぶのを/やめます。" },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(BRIDGES_SCORE_MAXIMUMS) as [
   keyof typeof BRIDGES_SCORE_MAXIMUMS,
   number,
 ][];
 
-// 結果画面の採点基準と同じく、問題ごとの基準時間との差で決まることを言う。どこで0点になるかは、すぐ下の行で言う。
 const scoreLeads = {
   speed: "問題ごとの/基準時間以内なら/満点です。/超えると/点が/下がります。",
 } as const satisfies Record<keyof typeof BRIDGES_SCORE_MAXIMUMS, string>;
 
-/**
- * 速さの、数えるものの行。score.ts の基準時間は、島の数・橋の本数と、数字の読みで決まらない所を読む時間で長くなる。
- * 考える所は、どんな問題かが浮かぶよう、数字だけでは決まらず島のつながりを読んで決める所（PZL-010 のつながりの読み）として言う。
- * 待った・盤面を戻す・架け直し・阻まれた回数は、結果画面の注記と同じく、減点しないと名指しで言う。
- */
 function renderScoreRows() {
   return (
     <>
@@ -152,10 +136,6 @@ function renderScoreRows() {
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * 例は本番の盤面部品と遷移で動き、島の数字の色・交わる橋に阻まれた反応・完成の光を本番と同じに返す。
- */
 export function BridgesHowToPlayDialog({
   open,
   onClose,
@@ -230,13 +210,11 @@ export function BridgesHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
               text={`「${undo}」を/押すと/最後に/変えた橋が/元に戻ります。`}
-              // 本番の session では、待ったは経過時間を変えず、待ったの回数を1つ増やす。
               note={`時間は/そのままで/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

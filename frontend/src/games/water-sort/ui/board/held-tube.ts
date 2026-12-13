@@ -1,12 +1,9 @@
 import type { CSSProperties } from "react";
 
-/** 注ぎ元に選んだ試験管を持ち上げる高さ（px）。 */
 export const HELD_TUBE_LIFT_PX = 20;
-/** 持った試験管を、試験管ばさみの所を中心に左へ傾ける角度（度）と、その中心（試験管の箱に対する割合）。 */
 export const HELD_TUBE_TILT_DEG = 3;
 export const HELD_TUBE_TILT_ORIGIN = { x: 0.5, y: 0.08 } as const;
 
-/** 持った試験管を、試験管ばさみの所を中心に少し傾ける。盤面と遊び方の図が、試験管を包む箱に当てる。 */
 export function getHeldTubeTiltStyle(held: boolean): CSSProperties {
   return {
     transformOrigin: `${HELD_TUBE_TILT_ORIGIN.x * 100}% ${HELD_TUBE_TILT_ORIGIN.y * 100}%`,

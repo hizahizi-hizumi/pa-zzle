@@ -13,7 +13,6 @@ import {
   undoFukumenzanSession,
 } from "@/games/fukumenzan/session/session";
 
-// 文字は B Y K T H の順。985 + 515 = 1500 で解ける。
 const problem: FukumenzanProblem = { addends: ["BYK", "KTK"], result: "TKHH" };
 const solution: readonly FukumenzanDigit[] = [9, 8, 5, 1, 0];
 const startedAt = 1_000;

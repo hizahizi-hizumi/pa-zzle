@@ -16,7 +16,6 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
 
-/** 盤面は盤面の外を切り落とした外接の長方形。 */
 export type IceFloorMazeProblem = {
   board: IceFloorMazeBoard;
   start: number;
@@ -47,11 +46,6 @@ export type IceFloorMazeProblemIdentity = {
   conditions: IceFloorMazeBoardShape;
 };
 
-/**
- * 記録に残した問題の識別情報。生成器の版が今と違う記録も、盤面の形が読めれば読み込む。
- * 前の版の記録は結果画面の作り直しと再プレイはしない。版 `"2"` の記録は前の版の符号で盤面を読んで評価し、
- * 盤面を読めない初期版（版 `"1"`）の記録は盤面の形と最短手数で評価する。
- */
 export type IceFloorMazeRecordedProblemIdentity =
   RecordedProblemIdentity<IceFloorMazeBoardShape>;
 
@@ -267,10 +261,6 @@ function decodeIceFloorMazeProblem(
   return placesPieceAndGoalOnIce ? { board, start, goal } : null;
 }
 
-/**
- * 問題から identity を作る。`seed` はマスの種類の base32 符号・開始位置・ゴールを `-` でつなぐ。
- * 例: 3×4 の盤面 `#.b` `.c.` `..o` `x.x`（行ごと）で開始位置 3、ゴール 7 なら `44301c20-3-7`。
- */
 export function createIceFloorMazeProblemIdentity(
   problem: IceFloorMazeProblem,
 ): IceFloorMazeProblemIdentity {
@@ -302,7 +292,6 @@ export function restoreIceFloorMazeProblem(
   return { problem, identity };
 }
 
-/** 記録・診断など外部から読み戻した値が、復元できる識別情報かを確かめる。 */
 export function isCurrentIceFloorMazeProblemIdentity(
   value: unknown,
 ): value is IceFloorMazeProblemIdentity {
@@ -330,7 +319,6 @@ export function isIceFloorMazeRecordedProblemIdentity(
   );
 }
 
-/** 記録の問題の盤面を、記録した版の符号で読む。符号の残っていない版（初期版など）や読めない seed は `null`。 */
 function decodeRecordedProblem(
   identity: IceFloorMazeRecordedProblemIdentity,
 ): IceFloorMazeProblem | null {
@@ -341,10 +329,6 @@ function decodeRecordedProblem(
     : null;
 }
 
-/**
- * 記録の問題で、盤面として描くマスの数。速さの基準時間に使う。
- * 盤面を読める版（版 `"2"` 以降）は seed の盤面から盤面の外を除いて数える。盤面の外を持たない初期版などは幅 × 高さ。
- */
 export function countIceFloorMazeRecordedDrawnCells(
   identity: IceFloorMazeRecordedProblemIdentity,
 ): number {
@@ -353,10 +337,6 @@ export function countIceFloorMazeRecordedDrawnCells(
   return problem ? countIceFloorMazeDrawnCells(problem.board) : width * height;
 }
 
-/**
- * 記録の問題で、初期盤面の要素（もろい岩・薄い氷・雪・滑る氷の塊）の数。速さの基準時間に使う。床は変化しないので数えない。
- * 盤面を読める版（版 `"2"` 以降）は seed の盤面から数える。要素を持たない初期版などは0。
- */
 export function countIceFloorMazeRecordedElements(
   identity: IceFloorMazeRecordedProblemIdentity,
 ): number {

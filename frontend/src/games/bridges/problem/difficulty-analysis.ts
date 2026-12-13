@@ -17,30 +17,6 @@ import type { BridgesProblem } from "@/games/bridges/problem/problem";
 import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-/**
- * 難易度特徴と比べるための問題の規模。挑戦ではなく、架ける量と盤面の広さの側の値。
- * - `size`: 正方形の盤面の一辺。
- * - `islandCount`・`edgeCount`: 島の数と、橋を架けられる島の組（行き先）の数。
- * - `bridgeCount`: 解の橋の本数の合計（2本の組は2と数える）。
- * - `clueMean`: 島の数字の平均。
- * - `highClueCount`: 数字5以上の島の数。
- * - `veryHighClueCount`: 数字6以上の島の数。
- * - `dominantClueShare`: 最も多い数字の島の割合。同じ数字が並ぶ単調な盤面ほど大きい。
- * - `twoClueShare`: 数字2の島の割合。
- * - `doubleBridgeRatio`: 解で橋を架ける組のうち、2本の組の割合。
- * - `loopCount`: 解の輪の数（架ける組の数 − 島の数 + 1）。
- * - `borderBridgeShare`: 解で橋を架ける組のうち、盤面の外周の行・列に沿う組の割合。
- * - `longBridgeShare`: 解で橋を架ける組のうち、盤面の一辺の半分以上の長さの組の割合。
- * - `usedEdgeShare`: 行き先（橋を架けられる組）のうち、解で橋を架ける組の割合。
- * - `islandShare`: 盤面のマスに対する島の数の割合。
- * - `diagonalNeighborShare`: 斜め隣のマスに島がある島の割合。
- * - `shortBridgeShare`: 解で橋を架ける組のうち、間が1マスの組の割合。
- * - `longBridgeCount`: 解で橋を架ける組のうち、盤面の一辺の半分以上の長さの組の数。
- * - `pointSymmetric`: 島の配置が盤面の中心について点対称なら 1、そうでなければ 0。
- * - `borderIslandShare`: 盤面の外周の行・列にある島の割合。
- * - `gridAlignmentShare`: 島の行と列の偶奇（4組）のうち、最も多い組の島の割合。大きいと島が1マスおきの格子にそろう
- *   （無作為なら 0.3 前後）。
- */
 export type BridgesScaleMetrics = {
   size: number;
   islandCount: number;
@@ -66,41 +42,6 @@ export type BridgesScaleMetrics = {
   gridAlignmentShare: number;
 };
 
-/**
- * 人間向け解法器（段 A1〜D）で、数字と盤面だけから橋を決め切った経過から求めた特徴。
- * - `countRoundCount`: 「少なくとも・多くとも」（A2）が要った数字の読みのまとまりの数。数字の読み（A1・A2）を続けて当てた
- *   まとまりを1つと数え、つながりの読みで区切る（`countBridgesCountReadingPhases`）。
- * - `connectivityRoundCount`: 数字の読みで止まり、つながりの読み（C1p・C1g・C3・D）が要った手詰まりの回数。
- * - `countReasoningUndecidedRatio`: 数字の読み（A1・A2）だけでは本数が決まらない行き先の割合。
- *   数字の読みで止まり、つながりを読み始めなければならない範囲の広さ。
- * - `openingEdgeRatio`: 入口の広さ。
- * - `openingSaturatedIslandCount`: 解き始めに、見ただけで全部の行き先の本数が決まる数字3以上の島（決め打ち）の数。
- * - `closureRoundCount`: 閉じない読み（C1p・C1g）で、1〜2組だけが決まった手詰まり（一か所の気づき）の回数。
- * - `sweepRoundCount`: つながりの読みで、3組以上がまとめて決まった手詰まり（同じ規則で盤面を掃く作業）の回数。分類には使わない。
- * - `groupClosureRoundCount`: 3島以上の組を閉じない読み（C1g）が要った手詰まりの回数。
- * - `lookaheadRoundCount`: 1手の先読み（D）が要った回数。下の段で決まる所を全部決め切った（どの順に読んでも同じになる）
- *   盤面で、1手の先読みでしか進めない手詰まりの回数で、前の先読みと同じ行き先を続けて狭めた手詰まりは前の先読みにまとめる
- *   （`summarizeBridgesLookaheads`）。
- * - `passageRoundCount`: 唯一の通り道（C3）が要った手詰まりの回数。
- * - `readingRoundCount`: 「ちょうど」だけでは進めない読みの回数。A2 が要った数字の読みのまとまり（`countRoundCount`）と、
- *   つながりの読みの手詰まり（`connectivityRoundCount`）の和。
- * - `groupLookaheadRoundCount`: 1手の先読みのうち、3島以上の組が閉じるか数島が孤立するのを見て退けた手詰まりの回数。
- *   仮に決めた手の両端を埋め、組を端までたどって閉じるのを確かめる、人が2段に読む所。
- * - `chainedLookaheadRoundCount`: 1手の先読みのうち、前の1手の先読みから、ほかの読みで狭めた組が
- *   `BRIDGES_LOOKAHEAD_CHAIN_GAP` 以下のうちに、別の行き先で続けて要った回数。先読みの結果からすぐ次の先読みが要る所。
- * - `lookaheadSpotCount`: 1手の先読みが要った場所の数（続けて要った先読みは1つの場所）。
- * - `longestLookaheadChain`: 1つの場所で続けて要った1手の先読みの数の最大。
- * - `crossingBlockCount`: 交差で行き先が消えた所の数。
- * - `cornerOpeningIslandCount`: 解き始めの決め打ちの島のうち、盤面の四隅の島の数。
- * - `countLookaheadRoundCount`: 1手の先読みのうち、本数が破れるのを見て退けた手詰まりの回数。
- * - `cappingLookaheadRoundCount`: 1手の先読みのうち、架けすぎる手を退けて上限を下げた手詰まりの回数。
- * - `isolatingLookaheadRoundCount`: 1手の先読みのうち、数島のまとまりが孤立するのを見て退けた手詰まりの回数。
- * - `readingCappingLookaheadRoundCount`: 1手の先読みのうち、架けすぎる手を本数の破れか組の閉じるので退けて上限を下げた回数。
- * - `lastConnectivityDecidedRatio`: 最後のつながりの読み（C1p・C1g・C3・D）の前に、本数が決まっていた行き先の割合。
- *   大きいほど、解き進みの後の方まで読みの山場が残る。つながりの読みが無ければ 0。
- * - `firstLookaheadDecidedRatio`: 最初の1手の先読みの前に、本数が決まっていた行き先の割合。先読みが無ければ 0。
- * - `lookaheadReasonKindCount`: 1手の先読みで手を退けた理由の種類（組が閉じる・孤立する・本数が破れる・上限を下げる）の数。
- */
 export type BridgesReasoningFeatures = {
   maximumTier: Exclude<BridgesReasoningTier, "T">;
   countRoundCount: number;
@@ -130,23 +71,12 @@ export type BridgesReasoningFeatures = {
   lookaheadReasonKindCount: number;
 };
 
-/**
- * 素朴な解き方（数字の読みと試し置き）を問題ごとに決まった乱数で数回試した結果。
- * - `medianBacktrackCount`: 戻した回数の中央値。試しに架けて直す進め方で、何度やり直しになるか。
- * - `medianDisconnectedFullCount`: 全島の本数がちょうどなのに、つながっていなかった回数の中央値。
- */
 export type BridgesTrialFeatures = {
   medianBacktrackCount: number;
   medianDisconnectedFullCount: number;
   firstTrySolvedRatio: number;
 };
 
-/**
- * - `analyzed`: 一意解。`requiresTrial` が偽なら段 A1〜D で決め切れ、`reasoning` はその経過。真なら試し置き（T）が要り、
- *   推理だけでは決まらない（`reasoning` は使わない）。
- * - `unsupported`: 一意解だが、試し置きまで使っても決まらない辺が残る。評価不能。
- * - `invalid`: 解が無い、2つ以上ある、または一意性を確かめる探索が上限に達した。
- */
 export type BridgesDifficultyAnalysis =
   | {
       status: "analyzed";
@@ -162,7 +92,6 @@ export type BridgesDifficultyAnalysis =
       reason: "no-solution" | "multiple-solutions" | "search-limit";
     };
 
-/** 一意性を確かめる探索の局面の数の上限。研究用の解法器と同じ値で、10×10 でも届いた問題は無い。 */
 export const BRIDGES_UNIQUENESS_NODE_LIMIT = 200_000;
 
 export const BRIDGES_NAIVE_TRIAL_COUNT = 5;
@@ -276,14 +205,10 @@ function measureScale(
 
 const HIGH_CLUE_MINIMUM = 5;
 
-/** とても大きい数字とみなす島の数字の下限。行き先が3つ以上要る。 */
 const VERY_HIGH_CLUE_MINIMUM = 6;
 
 const closureTiers: readonly BridgesReasoningTier[] = ["C1p", "C1g"];
 
-/**
- * 素朴な解き方を、盤面の回転・反転の正規化キーから決まる乱数で試す。同じ形の盤面からは同じ乱数列を使う。
- */
 export function measureBridgesTrialFeatures(
   problem: BridgesProblem,
 ): BridgesTrialFeatures {
@@ -321,10 +246,6 @@ function countRounds(
   return counts;
 }
 
-/**
- * 問題を分析する。完全解法器で一意解かを確かめ、人間向け解法器で段 A1〜D の経過を求め、素朴な解き方を試す。
- * 人間向け解法器が解き切った橋は、完全解法器の解と一致することを確かめる。
- */
 export function analyzeBridgesDifficulty(
   problem: BridgesProblem,
 ): BridgesDifficultyAnalysis {

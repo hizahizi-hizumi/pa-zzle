@@ -20,14 +20,7 @@ import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
-// #  1  #  3  4
-// 5  6  7  #  #
-// 10 11 #  #  #
-// 15 16 S  G  19
-// #  21 22 23 #
-// 開始位置 17 から下・右・上の3手でゴール 18 に止まる。上は岩ですぐ止まる。
 // 右はゴールを通り過ぎて 19 で止まり、19 から行ける 15・5・7 のどこからもゴールで止まれない（詰み）。
-// 詰みの中では 19 →左 15 →上 5 →右 7 →左 5 →下 15 →右 19 と滑れ、7 から下と 19 から上は1マスも動けない。
 vi.mock("@/games/ice-floor-maze/problem-selection", async () => {
   const { parseIceFloorMazeBoard } = await import(
     "@/games/ice-floor-maze/puzzle/board"
@@ -58,7 +51,6 @@ vi.mock("@/games/ice-floor-maze/problem-selection", async () => {
   };
 });
 
-/** 問題の選択に差し替えた問題と同じ盤面を、決まった identity で渡す問題。 */
 const mazeProblem: IceFloorMazePooledProblem = {
   problem: {
     board: parseIceFloorMazeBoard([
@@ -485,11 +477,6 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("移れる状態が少ない詰みに入れる問題を渡した場合", () => {
-    // G  1  #
-    // 3  #  5
-    // 6  7  S
-    // #  #  11
-    // 開始位置 8 から左・上の2手でゴール 0 に止まる。下は 11 で止まり、詰みの中は 11 と 5 を行き来するだけになる。
     const confinedProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard(["..#", ".#.", "...", "##."]),
@@ -625,10 +612,6 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("要素のある問題で、もろい岩を崩した盤面の場合", () => {
-    // 0  1  b
-    // 3  c  5
-    // 6  7  8
-    // 開始位置 0 から右へ滑るともろい岩 2 が崩れ、続けて下へ滑ると薄い氷 4 を通って割る。
     const elementProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard(["..b", ".c.", "..."]),
@@ -665,10 +648,6 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("床のある問題を渡した場合", () => {
-    // 0  o  2
-    // 3  4  5
-    // 6  7  8
-    // 開始位置 0 から右へ滑ると床 1 に入って止まり、下へ滑ると 6 で止まる。
     const floorProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard([".o.", "...", "..."]),
@@ -704,10 +683,6 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("隣のもろい岩へ押した場合", () => {
-    // 0  b  2
-    // 3  4  5
-    // 6  7  8
-    // 開始位置 0 から右は隣のもろい岩に阻まれて1マスも動けない。
     const pushedProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard([".b.", "...", "..."]),
@@ -736,11 +711,6 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("雪のある問題の場合", () => {
-    // 0  s  2
-    // 3  4  5
-    // s  7  8
-    // 開始位置 0 から右へ滑ると雪 1 に入って雪を 2 へ押し出し、1 で止まる。
-    // 0 から下へは雪 6 の先が盤面の外なので押し出せず、雪の手前の 3 で止まる。3 から下は1マスも動けない。
     const snowProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard([".s.", "...", "s.."]),
@@ -797,12 +767,6 @@ describe("useIceFloorMazePlay", () => {
   });
 
   describe("滑る氷の塊のある問題の場合", () => {
-    // 0  1  m  3
-    // 4  5  6  7
-    // 8  9  10 11
-    // 12 13 14 15
-    // 開始位置 0 から右へ滑ると、1 から塊 2 を押して塊が外壁の手前の 3 まで滑り、駒は 2 で止まる。
-    // 続けて右は隣の塊に阻まれて1マスも動けない。
     const blockProblem: IceFloorMazePooledProblem = {
       problem: {
         board: parseIceFloorMazeBoard(["..m.", "....", "....", "...."]),

@@ -10,11 +10,8 @@ import {
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 export type HitofudePuzzleGeneratedProblem = HitofudePuzzleIdentifiedProblem & {
-  /** 問題のただ1つの解の道。問題集の分析と検証に使い、プレイには渡さない。 */
   solution: readonly number[];
-  /** 回転・反転の同型を問題集から除くための正規化キー。 */
   symmetryKey: string;
-  /** 採用までに穴の焼きなましを始めた回数。 */
   generationAttemptCount: number;
 };
 
@@ -38,7 +35,6 @@ function validateIdentity(identity: HitofudePuzzleProblemIdentity): void {
   }
 }
 
-/** 回転・反転の同型除外は問題集の生成で `symmetryKey` を使って行う。 */
 export function generateHitofudePuzzleProblem(
   identity: HitofudePuzzleProblemIdentity,
 ): HitofudePuzzleGeneratedProblem {

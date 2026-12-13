@@ -5,7 +5,6 @@ import { StatusMetric } from "@/games/minesweeper/ui/MinesweeperTutorial/Mineswe
 
 export type MinesweeperTutorialToggleCue = {
   recallId: number | null;
-  // 輪郭に加えて、押すしぐさをする指で指す。
   pointed: boolean;
 };
 
@@ -34,7 +33,7 @@ export function MinesweeperTutorialStatus({
         </span>
         <StatusMetric label="旗" value={flagCount} />
       </div>
-      {/* 印は、切り替えのボタンと同じ位置・大きさ・角丸にする。 */}
+      {}
       <span className="relative flex rounded-md">
         <InputModeToggle mode={mode} onChange={onModeChange} />
         {toggleCue !== null && (

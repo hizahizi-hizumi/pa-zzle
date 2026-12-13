@@ -16,18 +16,14 @@ export type HowToPlayUnitAnswer =
   | { result: "disallowed"; reason: string | null }
   | { result: "done" };
 
-/** 答えの言葉。手の動詞で言う。`done` は打った後の言葉（注げた・置けた など）で、単位の幅に収まる長さにする。 */
 export type HowToPlayUnitVerdictLabels = HowToPlayVerdictLabels & {
   done: string;
 };
 
 type HowToPlayUnitVerdictsProps = {
-  /** 単位ごとの答え。答えを付けない単位（選んでいる物自身など）は `null`。 */
   answers: readonly (HowToPlayUnitAnswer | null)[];
   labels: HowToPlayUnitVerdictLabels;
-  /** ✕ のわけとして出しうる言葉のすべて。単位の幅に収まる短い言葉にする。 */
   reasons: readonly string[];
-  /** 読み上げで単位を呼ぶ名前（「試験管 1」「列1」など）。`position` は左から1始まり。 */
   getUnitName: (position: number) => string;
   /**
    * 3つの段の強さ。

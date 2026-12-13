@@ -44,25 +44,12 @@ const { getRewindDurationMs } = rewindPrivate;
 
 const BOARD_SIZE = 5;
 
-/**
- * 盤面のマス番号（5×5、`#` は穴、S は始点）
- * ```text
- *  S  1  2  3  4
- *  #  #  7  8  #
- * 10 11 12 13 14
- * 15 16 17 18 19
- *  # 21 22 23 24
- * ```
- */
 const stepRoutes = steps.map((step) => step.route);
 
-/** 手順を終えた後、自分で延ばして完成させるマス。 */
 const remainingCells = [18, 23, 24, 19, 14, 13, 8, 3, 4] as const;
 
-/** 手順の最後のマスまで延ばしてから、次の印を付けるまでの間。 */
 const nextStepCueDelayMs = 700;
 
-/** ルールに合わない道に、違反の一言と直す所の印で応えるまでの間。 */
 const violationMessageDelayMs = 500;
 
 const introRewindMs = getRewindDurationMs(
@@ -91,7 +78,6 @@ const holeStepProgress = playSteps(operationStepProgress, 1);
 const allStepProgress = playSteps(operationStepProgress, 2);
 const narrowStepProgress = playSteps(operationStepProgress, 3);
 const releasedProgress = playSteps(operationStepProgress, steps.length);
-/** 手を離した後、一本道を1マス延ばして分かれ道に着いた進行。 */
 const forkProgress = pressAll(releasedProgress, [18]);
 const lastCell = remainingCells.at(-1) ?? 0;
 const beforeSolvedProgress = pressAll(
@@ -164,7 +150,6 @@ function getCellNumber(button: HTMLElement): number {
   return (Number(row) - 1) * BOARD_SIZE + (Number(column) - 1);
 }
 
-/** 道が通ったマス。始点と先端を含む。 */
 function getVisitedCells(): number[] {
   return within(getBoard())
     .getAllByRole("button")
@@ -190,7 +175,6 @@ function getCuedCells(
     .map(getCellNumber);
 }
 
-/** 盤面の覆いから抜くマス。盤面を覆っていなければ `null`。 */
 function getSpotlitCells(): number[] | null {
   if (!getBoard().hasAttribute(TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE)) {
     return null;
@@ -325,7 +309,6 @@ describe("HitofudePuzzleTutorial", () => {
       expect(headlineBeforeDelay).not.toBeNull();
       expect(headline).not.toBeNull();
       expect(marked).toEqual([11]);
-      // 始点の後に通る20マスのうち1マス。
       expect(getProgressValue()).toBe("5");
     });
 

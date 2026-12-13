@@ -34,20 +34,15 @@ import { SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
 type MinesweeperHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
 const game = { name: MINESWEEPER_DISPLAY_NAME, pictogramSvg };
 
-/** 採点の数えるもの。結果画面の採点基準と同じ呼び名にする。 */
 const steppedMineMeasure = "踏んだ地雷";
 
-/** 旗のマスの静止の図。本番の旗のマスと同じ見た目にする。 */
 const flagCellFigure = createMinesweeperExampleBoard(["f"]);
 
-// プレイ中のメニューには待ったと盤面を戻すが無く、リセットと別の問題だけがある。
-// 何が0に戻るかは本番に合わせ、プレイ画面の上部と同じ呼び名で言う。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.replay,
@@ -59,7 +54,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(MINESWEEPER_SCORE_MAXIMUMS) as [
   keyof typeof MINESWEEPER_SCORE_MAXIMUMS,
   number,
@@ -71,13 +65,11 @@ const scoreLeads = {
   speed: `問題ごとの/基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${MINESWEEPER_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof MINESWEEPER_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof MINESWEEPER_SCORE_MAXIMUMS) {
   if (item === "speed") {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        // score.ts の基準時間は、盤面把握の時間に、地雷の数と、地雷ではないマスをすべて開くのに要る開く操作の最小回数に応じた時間を足す。
         text="地雷が/多い問題ほど/長くなります。/すべて/開くまでに/要る/手数が/多い問題も/長くなります。"
       />
     );
@@ -86,17 +78,12 @@ function renderScoreRows(item: keyof typeof MINESWEEPER_SCORE_MAXIMUMS) {
     <HowToPlayScoreRow
       measure={steppedMineMeasure}
       deduction={`1個 −${MINESWEEPER_MISTAKE_PENALTY}点`}
-      // 本番の session は、1回の操作で踏んだ地雷をすべてミスに足す。
       text="上の「ミス」に/出る数です。/1回/押して/2個/踏むと/2個と/数えます。"
       figure={<MistakeCountFlows measure={steppedMineMeasure} />}
     />
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * ルールの例は、閉じたマスごとに、開くと地雷ではないか（✓）地雷か（✕）の札を付け、本番と同じに開いたり踏んだりできる。
- */
 export function MinesweeperHowToPlayDialog({
   open,
   onClose,
@@ -195,7 +182,6 @@ export function MinesweeperHowToPlayDialog({
             </li>
             <HowToPlayOperationRow
               visual={
-                // 本番の旗のマスそのままの、押しても何も起きない静止の図。
                 <span className="flex [--minesweeper-figure-cell:32px]">
                   <HowToPlayBoard example={flagCellFigure} size="inherited" />
                 </span>

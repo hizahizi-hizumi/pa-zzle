@@ -63,7 +63,6 @@ function findOpenSheet(
   return sheet;
 }
 
-/** 額の台紙にはまった1問を、今の状態で見たことにして保存し、そのゲームの台紙を求め直させる。 */
 function markFramedProblemViewed(
   game: GameCatalogEntry,
   plays: Plays,
@@ -129,7 +128,6 @@ function getViewportSize(): string {
   return `${window.innerWidth}x${window.innerHeight}`;
 }
 
-/** パズル選択の額に敷く、そのゲームの台紙の絵の元と、台紙の難易度。 */
 export type GameSheetPreview = ZukanSheetPreview & {
   gameId: string;
   difficulty: DifficultyLevel;

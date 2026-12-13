@@ -12,36 +12,24 @@ import { alignZukanResultPieceToFront } from "@/features/zukan/ui/zukan-result-p
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import type { ScreenTransitionCarrier } from "@/lib/screen-transition";
 
-/** 結果のピースを運ぶ、それぞれの動きの長さ（ms）。 */
 const ZUKAN_PIECE_TRANSIT_DURATION_MS = {
-  /** 台紙の元の場所へ、ピースを持ち上げて運ぶ。 */
   land: 560,
-  /** 置いたピースを、台紙へ押し込む。 */
   press: 180,
-  /** はめたピースを、台紙のマスへ替える。 */
   settle: 140,
-  /** 次のプレイへ進むときに、ピースを真下の「問題選択」へ静かに降ろしてしまう。 */
   stow: 420,
 } as const;
 
 /** 台紙のマスは、画面の行き来の動きの後ろで描かれる。戻る先のマスが描かれるのを待つ長さの上限（ms）。 */
 const SQUARE_DRAW_WAIT_MS = 900;
-/** 台紙へ運ぶ動きのイージング。持ち上げてから置くように、初めと終わりをゆっくりにする。 */
 const LAND_EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
-/** 運ぶ途中で持ち上げる高さ（px）と、持ち上げたときに大きく見せる分。 */
 const LIFT_PX = 18;
 const LIFT_SCALE = 0.16;
-/** 置いたピースを押し込むときの倍率。 */
 const PRESS_SCALE = 0.88;
-/** 台紙のマスの位置が落ち着くのを待つ長さの上限（ms）。 */
 const SQUARE_SETTLE_WAIT_MS = 400;
 /** はめたピースを、マスに色が入るのを待って置いておく長さの上限（ms）。前回からの変化を見せる演出が始まらなかったときに、ピースを残さない。 */
 const SQUARE_COLOR_WAIT_MS = 1600;
-/** しまう動きのイージング。浮いていたピースが、そっと降りて収まるように、終わりを長くゆっくりにする。 */
 const STOW_EASING = "cubic-bezier(0.45, 0, 0.2, 1)";
-/** しまうときに縮める倍率。 */
 const STOW_SCALE = 0.3;
-/** しまう動きのうち、ピースを薄くし始めるところ。届く先が分かるまで、はっきり見せる。 */
 const STOW_FADE_FROM = 0.75;
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -50,18 +38,14 @@ const RESULT_PIECE_SELECTOR = "[data-zukan-result-piece]";
 const RESULT_COLLECTION_SELECTOR = "[data-result-collection]";
 const RETURNED_SQUARE_SELECTOR = '[data-piece-shape][aria-current="true"]';
 const FRAMED_SHEET_SELECTOR = "[data-sheet-columns]";
-/** パズル選択の額の台紙へ運ぶピースがあることを、画面の行き来の動きへ伝える属性。 */
 const CARRIES_TO_FRAME_ATTRIBUTE = "data-screen-carries-piece";
 
-/** ピースの、台紙の中の場所。どのゲームの、どの難易度の台紙の、番号の順で何番目か。 */
 type SheetPlace = { gameId: string; difficulty: string; index: number };
 
-/** ピースを運ぶ先の、中心と1辺の長さ。 */
 type Landing = { x: number; y: number; width: number };
 
 type CarriedPiece = {
   layer: SVGSVGElement;
-  /** 台紙の中の場所。分からないピースでは `null`。 */
   place: SheetPlace | null;
   centerX: number;
   centerY: number;
@@ -71,7 +55,6 @@ type CarriedPiece = {
 type FramedListener = (place: SheetPlace) => void;
 const framedListeners = new Set<FramedListener>();
 
-/** 結果から運んだピースが、パズル選択の額の台紙にはまったら、その場所を `listener` へ渡す。戻り値は、聞くのをやめる関数。 */
 export function subscribeZukanPieceFramed(
   listener: FramedListener,
 ): () => void {
@@ -101,10 +84,6 @@ function dropCarried(): void {
   document.documentElement.removeAttribute(CARRIES_TO_FRAME_ATTRIBUTE);
 }
 
-/**
- * 結果に添えたピースを、画面をまたいで運べる層へ写す。写したら、結果のピースは隠す。
- * 結果にピースが無いときと、動かせないときは `null`。
- */
 function liftResultPiece(): CarriedPiece | null {
   dropCarried();
   const emblem = document.querySelector<HTMLElement>(RESULT_EMBLEM_SELECTOR);
@@ -152,7 +131,6 @@ function liftResultPiece(): CarriedPiece | null {
   return carried;
 }
 
-/** 台紙のマスが、前回からの変化を見せる演出で、押されるのを待っているか。 */
 function awaitsChangeStamp(square: HTMLElement): boolean {
   return square.dataset.changeStage === "waiting";
 }
@@ -324,7 +302,6 @@ async function flyToLanding(
   await pressIntoSheet(layer, landedTransform, scale);
 }
 
-/** ゲームのホームが開いたら、結果から運んだピースを台紙の元の場所へはめる。場所が見つからなければ、その場で消す。 */
 async function landPiece(): Promise<void> {
   const piece = carried;
   if (piece === null) return;
@@ -350,7 +327,6 @@ async function landPiece(): Promise<void> {
   if (carried === piece) void releaseOntoSquare(layer, square);
 }
 
-/** 運ぶピースの輪郭を、はめる場所の形へ替える。 */
 function reshapeCarried(layer: SVGSVGElement, shape: string): void {
   drawCarried(layer, getZukanPiecePath(shape));
 }
@@ -381,7 +357,6 @@ function liftAlignedResultPiece():
   return aligning.then(() => (carryingSkipped ? null : liftResultPiece()));
 }
 
-/** 運ぶ動きを飛ばされたとき。運んでいるピースを取り除き、まだ写していなければ写さない。 */
 function skipCarrying(): void {
   carryingSkipped = true;
   dropCarried();
@@ -398,10 +373,6 @@ async function fadeCarried(piece: CarriedPiece): Promise<void> {
   if (carried === piece) dropCarried();
 }
 
-/**
- * パズル選択の額の台紙の中の、ピースの場所。額の台紙は、ゲームのホームの台紙と同じ並びで、額の中に見えている行だけを見せる。
- * 額の台紙が別のゲーム・別の難易度のときと、ピースが額の中に見えていないときは `null`。
- */
 function findFramedLanding(
   place: SheetPlace,
 ): { readLanding: () => Landing; shape: string } | null {
@@ -447,7 +418,6 @@ function findFramedLanding(
   };
 }
 
-/** パズル選択が開いたら、結果から運んだピースを、額の台紙の元の場所へはめる。額の台紙にその場所が見えなければ、その場で消す。 */
 async function landPieceInFrame(): Promise<void> {
   const piece = carried;
   if (piece === null) return;
@@ -474,7 +444,6 @@ async function landPieceInFrame(): Promise<void> {
   await fadeCarried(piece);
 }
 
-/** 次のプレイへ進む前に、結果のピースを、真下の「問題選択」のアイコンへ降ろしてしまう。 */
 async function stowPiece(): Promise<void> {
   const collection = document.querySelector(RESULT_COLLECTION_SELECTOR);
   const style = document.documentElement.style;
@@ -530,7 +499,6 @@ function clearScreenPiece(): void {
   }
 }
 
-/** ピースの形になった画面（screen-transitions.css の `settle`・`enter-piece`・`open`）に、ピースの形と、その画面が収まる先・出てくる元の位置・大きさを渡す。 */
 function pointScreenPieceAt(piece: Element, piecePath: string): void {
   const style = document.documentElement.style;
   const { left, top, width, height } = piece.getBoundingClientRect();
@@ -550,7 +518,6 @@ function pointScreenPieceAt(piece: Element, piecePath: string): void {
   style.setProperty("--screen-piece-mask", pieceMask(piecePath));
 }
 
-/** 結果が開いたら、解き終えた画面を、結果のピースの形と位置へ絞る。結果にピースが無ければ、前に渡した形と位置を残さない。 */
 function pointSettleAtResultPiece(): void {
   const emblem = document.querySelector<HTMLElement>(RESULT_EMBLEM_SELECTOR);
   if (emblem === null) {
@@ -566,12 +533,10 @@ function pointSettleAtResultPiece(): void {
   );
 }
 
-/** 解き終えて結果になる行き来。解いた画面を、結果のピースへ絞る。 */
 export const zukanPieceSettleCarrier: ScreenTransitionCarrier = {
   after: pointSettleAtResultPiece,
 };
 
-/** 結果からゲームのホームへ戻る行き来。結果のピースを、台紙の元の場所へ運んではめる。 */
 export const zukanPieceReturnCarrier: ScreenTransitionCarrier = {
   before() {
     const lifted = liftAlignedResultPiece();
@@ -600,7 +565,6 @@ export const zukanPieceHomeCarrier: ScreenTransitionCarrier = {
   skip: skipCarrying,
 };
 
-/** 次に解く画面になるピースを、その問題のピースの形にする。解き終えたときに結果へ添えるピースと同じ形になる。 */
 function shapeEmergingPlayPiece(): void {
   const style = document.documentElement.style;
   if (style.getPropertyValue("--screen-piece-entering") !== "1") return;
@@ -611,7 +575,6 @@ function shapeEmergingPlayPiece(): void {
   );
 }
 
-/** 結果から次のプレイへ進む行き来。結果のピースを「問題選択」へしまい、そこから次に解く画面がピースになって広がる。 */
 export const zukanPieceStowCarrier: ScreenTransitionCarrier = {
   before: stowPiece,
   after: shapeEmergingPlayPiece,
@@ -620,10 +583,6 @@ export const zukanPieceStowCarrier: ScreenTransitionCarrier = {
 
 const PLAY_ENTRY_PIECE_SELECTOR = "[data-zukan-play-entry-emerge]";
 
-/**
- * ゲームのホームからプレイへ入る行き来。台紙の入るピースが解く画面になって広がる。
- * 入るピースの印か、覚えた輪郭が無ければ、動かさずに入る。
- */
 export const zukanPieceEnterCarrier: ScreenTransitionCarrier = {
   before() {
     const piece = document.querySelector(PLAY_ENTRY_PIECE_SELECTOR);

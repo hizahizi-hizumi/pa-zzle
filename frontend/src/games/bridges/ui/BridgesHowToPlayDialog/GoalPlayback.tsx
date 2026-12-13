@@ -41,7 +41,6 @@ const { board, steps } = goalFigure;
 const view = createBoardView(board);
 const { edges } = getBridgesNetwork(board);
 
-/** 板を1枚ずつ架ける順。2本の辺は、続けて2枚を架ける。 */
 const planks = steps.flatMap(({ edge, count }) =>
   Array.from({ length: count }, (_, index) => ({
     edge,
@@ -67,14 +66,6 @@ const goalSideStyle = {
   "--bridges-goal-side": `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${BRIDGES_GOAL_CELL_MAX_PX * BRIDGES_GOAL_VIEW_WIDTH}px)`,
 } as CSSProperties;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、橋の無い盤面から、本番と同じ板の動きで橋を1枚ずつ架けていき、
- * 架け終えたら本番のクリア演出（最後の橋から光を島から島へ渡す）を1回だけ返す。音は鳴らさない。
- * 架けていく途中とクリア演出の途中に盤面を押すと、残りを飛ばして、架け終えた最後の姿をすぐ見せる。
- * 架け終えた後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、架け終えた盤面を動かさずに見せる。
- * 島の数字の色は本番と同じく、架けた本数で、足りない・ちょうどへ変わっていく。
- */
 export function GoalPlayback() {
   const [plankCount, setPlankCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
@@ -135,7 +126,6 @@ export function GoalPlayback() {
     };
   }, [settled]);
 
-  // 架けた板を、本番と同じく、辺の上か左の島から相手の島へ伸ばす。
   useLayoutEffect(() => {
     if (plankCount === 0 || settled) {
       return;

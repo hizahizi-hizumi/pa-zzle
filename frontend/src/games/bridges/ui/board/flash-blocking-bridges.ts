@@ -16,12 +16,8 @@ const outlineKeyframes: Keyframe[] = [
   { opacity: 0 },
 ];
 
-/**
- * 押した島から伸びて阻んだ橋に突き当たり、弾かれて縮む板。伸び切った所で阻んだ橋に当たり、少し押し戻されてから引っ込む。
- */
 const ATTEMPT_MS = 620;
 const ATTEMPT_EASING = "ease-out";
-/** 阻まれた操作に返す動き（縁取りの点灯と板の突き当て）を見せ終えるまでの時間。 */
 export const BLOCKED_REACTION_MS = Math.max(OUTLINE_MS, ATTEMPT_MS);
 
 function createAttemptKeyframes(axis: string | null): Keyframe[] {
@@ -42,7 +38,6 @@ const reducedAttemptKeyframes: Keyframe[] = [
   { opacity: 0 },
 ];
 
-/** 阻んだ橋の板を、板の幅の向きへ短く揺らす時間と、揺れの幅の並び（マス幅を 1 とした値）。板が突き当たったときに揺らす。 */
 const SHAKE_MS = 360;
 const SHAKE_DELAY_MS = ATTEMPT_MS * 0.3;
 const blockedBridgeShakeTiming: RejectionShakeTiming = {

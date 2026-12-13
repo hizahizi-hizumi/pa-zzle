@@ -10,7 +10,6 @@ import { goalFigure } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure
 import { HowToPlayBoard } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。配ったときの列と山札の形を読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 900;
 
 /**
@@ -22,7 +21,6 @@ const GOAL_MOVE_INTERVAL_START_MS = 360;
 const GOAL_MOVE_INTERVAL_DECAY = 0.85;
 const GOAL_MOVE_INTERVAL_MIN_MS = 50;
 
-/** 始まりの盤面から1手ずつ運んだ盤面。最後がゴールの盤面。 */
 const goalStates: readonly SolitaireState[] = listGoalStates();
 
 function listGoalStates(): SolitaireState[] {
@@ -36,7 +34,6 @@ function listGoalStates(): SolitaireState[] {
 
 const moveCount = goalFigure.moves.length;
 
-/** 始まりから `step` 手目（1始まり）を打つまでの時間。 */
 function getMoveDelayMs(step: number): number {
   let delay = GOAL_START_HOLD_MS;
   for (let previous = 1; previous < step; previous += 1) {
@@ -48,7 +45,6 @@ function getMoveDelayMs(step: number): number {
   return delay;
 }
 
-/** 盤面を `step` 手目まで運んだ姿にする、本番の盤面への操作の知らせ。0手目は知らせない。 */
 function getMoveOperation(
   step: number,
   playCount: number,
@@ -68,12 +64,6 @@ function getMoveOperation(
   };
 }
 
-/**
- * 入口のゴールの盤面。開いたときに1回、配ったときの盤面から本番と同じ札が移る動きで1枚ずつ組札へ運び、最後の手で本番のクリアの動き
- * （組札を順に照らす）を返す。音は鳴らさない。
- * 運んでいる途中に盤面を押すと、残りを飛ばして、運び終えた最後の姿をすぐ見せる。運び終えた後は、見せ直すボタンを出す。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   // 見せている手と、その手の知らせ。知らせは手を進めたときに1回だけ作り、描き直しても同じ知らせを渡して、済んだ手の動きを流し直さない。
@@ -89,7 +79,6 @@ export function GoalPlayback() {
     setSettled(true);
   }, []);
 
-  // 運んでいく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   useEffect(() => {
     if (settled || skipped) {
       return;

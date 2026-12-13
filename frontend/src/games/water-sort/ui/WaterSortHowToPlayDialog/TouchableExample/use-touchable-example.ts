@@ -20,9 +20,7 @@ import {
 
 type WaterSortTouchableExample = {
   board: WaterSortExampleBoard;
-  /** 本番の盤面へ渡す、直前の操作の知らせ。選ぶ・注ぐ・揺れる動きに使う。 */
   operation: WaterSortOperation | null;
-  /** 例の盤面に付ける。盤面を含む領域が送られたら、注ぐ動きを止める。 */
   boardRef: RefObject<HTMLDivElement | null>;
   tap: (bottleIndex: number) => void;
 };

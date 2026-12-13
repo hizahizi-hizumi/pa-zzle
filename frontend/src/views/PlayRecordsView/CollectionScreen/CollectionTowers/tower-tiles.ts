@@ -4,7 +4,6 @@ import {
   gameResultLevelsAscending,
 } from "@/games/result";
 
-/** 各ゲームの実数を一定数の小片に縮約して、異なる問題数を比較できる高さにする。 */
 export function getCollectionTowerTiles(
   game: CollectionGame,
   maxCount: number,

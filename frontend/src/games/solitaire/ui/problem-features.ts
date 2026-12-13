@@ -9,7 +9,6 @@ import {
   solitaireProblemFeatureAxes,
 } from "@/games/solitaire/problem/problem-pool";
 
-/** どちらも0から十数枚まで広がるので、絞り込みでは3枚ごとにまとめる。0枚も値として出す。 */
 export const solitaireProblemFeatureAxisDisplays = {
   "cards-in-front-of-ace": {
     label: "A の手前の札",

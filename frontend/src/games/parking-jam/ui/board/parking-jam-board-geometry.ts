@@ -297,7 +297,6 @@ function getParkingBayLines(board: ParkingJamBoard): LineGeometry[] {
   return lines;
 }
 
-/** 車の車体が占める矩形。マスの縁から内側へ 10 寄せる。 */
 function getVehicleBody(vehicle: ParkingJamVehicle): ParkingJamRectGeometry {
   const horizontal = vehicle.orientation === "horizontal";
   return {
@@ -358,7 +357,6 @@ function hasRoadOpening(board: ParkingJamBoard, side: ParkingJamSide): boolean {
   return board.roadOpenings.some((opening) => opening.side === side);
 }
 
-/** 向かい合う辺の余白はそろえ、駐車場を描く範囲の真ん中に置く。 */
 function getFrameMargin(
   board: ParkingJamBoard,
   frame: ParkingJamBoardFrame,
@@ -373,7 +371,6 @@ function getFrameMargin(
     : FIGURE_CURB_MARGIN;
 }
 
-/** 盤面を描く範囲。駐車場の左上を原点にし、`frame` の余白を周りに取る。 */
 function getViewBox(
   board: ParkingJamBoard,
   frame: ParkingJamBoardFrame,

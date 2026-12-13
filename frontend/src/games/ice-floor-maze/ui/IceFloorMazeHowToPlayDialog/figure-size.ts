@@ -23,11 +23,9 @@ export const iceFloorMazeFigureCellClassNames = {
     "[--ice-floor-maze-figure-cell:min(calc(min(100vw-32px,max(100svh-24rem,70vw))/6.36),64px,calc((100cqw-116px)/10.08))] lg:[--ice-floor-maze-figure-cell:min(55px,calc((100dvh-300px)/6.36),calc((100cqw-116px)/10.08))]",
 } as const;
 
-/** 広い画面で、ゴールの盤面のマスを、例のマスと同じ 55px までにする。 */
 export const iceFloorMazeGoalCellMaxClassName =
   "lg:[--ice-floor-maze-goal-cell-max:55px]";
 
-/** 外壁を含めた盤面の幅と高さ。図のマスの大きさ（`--ice-floor-maze-figure-cell`）の倍数にする。 */
 export function getIceFloorMazeFigureSizeStyle(
   board: Pick<IceFloorMazeBoard, "width" | "height">,
 ): CSSProperties {

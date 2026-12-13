@@ -17,13 +17,6 @@ import type {
 } from "@/games/bridges/ui/BridgesHowToPlayDialog/figure-boards";
 import type { BridgesEdgeGesture } from "@/games/bridges/ui/board/BridgesBoard";
 
-/**
- * 触れる例の今の姿。橋は本番のルールの遷移（`cycleBridgesEdge`）で回す。経過時間と回数は使わない。
- * - `edgeNotice`: 盤面の反応と効果音に渡す、橋を回した・阻まれた直前の手。本番と同じく、橋に触れない手では替えない。
- * - `selectedIsland`: 盤面が知らせた、島を選んでから相手の島を押す操作で選んでいる島。
- * - `hintStep`: 次に見せる手の番号（`hints` の位置）。
- * - `candidatesShown`: 直前の手が、線が交差する所を押して、どちらの橋も回さずに2本の線を示させた手か。
- */
 export type BridgesExampleBoard = {
   definition: BridgesHowToPlayExample;
   bridges: readonly BridgeCount[];
@@ -33,14 +26,12 @@ export type BridgesExampleBoard = {
   candidatesShown: boolean;
 };
 
-/** 橋を回す手。`direction` は右クリックのときだけ `backward`。 */
 export type BridgesExampleCycle = {
   edge: number;
   gesture: BridgesEdgeGesture;
   direction: BridgesCycleDirection;
 };
 
-/** 例が見せる手を、触る前の橋から順に打ったときの、各手を打つ前の橋と選んでいる島。 */
 type HintSituation = {
   bridges: readonly BridgeCount[];
   selectedIsland: number | null;
@@ -99,9 +90,6 @@ function isAtHint(
   );
 }
 
-/**
- * 手がかりを付ける手の番号。選んだ島の相手を押す手を見せている間に選びが解けたら、その前の島を選ぶ手を見せ直す。
- */
 function findShownHintStep(example: BridgesExampleBoard): number {
   const { hints } = example.definition;
   const { hintStep } = example;
@@ -115,7 +103,6 @@ function findShownHintStep(example: BridgesExampleBoard): number {
   return hintStep;
 }
 
-/** 手が、例の見せる手 `hint` を、文の言う押し方で打ったか。 */
 function matchesHint(
   hint: BridgesHowToPlayHint,
   { edge, gesture, direction }: BridgesExampleCycle,
@@ -141,10 +128,6 @@ function matchesHint(
   }
 }
 
-/**
- * 手を打った後の、次に見せる手。例が見せる手を打ったら次の手へ進める。
- * 見せる手が残っていないまま橋が触る前に戻ったら、最初の手から見せ直す。
- */
 function advanceHint(
   example: BridgesExampleBoard,
   next: BridgesExampleBoard,
@@ -175,7 +158,6 @@ export function createBridgesExampleBoard(
   };
 }
 
-/** 盤面から届いた、橋を回す手。本番のルールの遷移で回し、交わる橋があれば阻まれた手にする。 */
 export function cycleBridgesExampleEdge(
   example: BridgesExampleBoard,
   cycle: BridgesExampleCycle,
@@ -219,10 +201,6 @@ export function cycleBridgesExampleEdge(
   return { ...next, hintStep: advanceHint(example, next, matched) };
 }
 
-/**
- * 盤面が知らせた、選んでいる島の変化。例が見せる手が島を選ぶ手で、その島を選んだら次の手へ進める。
- * 線が交差する所を押して示した2本の線は、盤面が選びを置き直すと消えるので、示したことも下げる。
- */
 export function selectBridgesExampleIsland(
   example: BridgesExampleBoard,
   island: number | null,
@@ -244,7 +222,6 @@ export function selectBridgesExampleIsland(
   };
 }
 
-/** 盤面が知らせた、橋も島の選びも変えなかった押し（線から遠い所など）。線が交差する所を押して示したことを下げる。 */
 export function missBridgesExamplePress(
   example: BridgesExampleBoard,
 ): BridgesExampleBoard {
@@ -253,7 +230,6 @@ export function missBridgesExamplePress(
     : example;
 }
 
-/** 盤面が知らせた、線が交差する所を押して2本の線を示した手。例が見せる手がその手なら、次の手へ進める。 */
 export function showBridgesExampleCandidates(
   example: BridgesExampleBoard,
 ): BridgesExampleBoard {
@@ -265,10 +241,6 @@ export function showBridgesExampleCandidates(
   return { ...shown, hintStep: example.hintStep + 1 };
 }
 
-/**
- * 押す所の手がかりを付ける手。触る前の橋から例が見せる手を順に打っていく途中の姿でだけ返す。
- * 阻まれた直後は、橋を回すまで返さない。
- */
 export function findBridgesExampleHint(
   example: BridgesExampleBoard,
 ): BridgesHowToPlayHint | null {
@@ -280,7 +252,6 @@ export function findBridgesExampleHint(
   return hint !== undefined && isAtHint(example, step) ? hint : null;
 }
 
-/** 橋が触る前と違うか。阻まれただけの手では橋が変わらないので、違うとしない。 */
 export function isBridgesExampleChanged(example: BridgesExampleBoard): boolean {
   return !haveSameBridges(example.bridges, example.definition.bridges);
 }
@@ -299,10 +270,8 @@ export function isBridgesExampleSolved(example: BridgesExampleBoard): boolean {
   });
 }
 
-/** 例の今の姿の判定。形のルールで、埋め切るまで決まらない姿は `incomplete`。 */
 export type BridgesExampleVerdict = "allowed" | "disallowed" | "incomplete";
 
-/** 数字と同じ本数のルールの判定。多すぎの島があればできない、どの島もちょうどならできる、ほかは途中。 */
 export function judgeBridgesExampleCount(
   example: BridgesExampleBoard,
 ): BridgesExampleVerdict {
@@ -315,11 +284,6 @@ export function judgeBridgesExampleCount(
     : "incomplete";
 }
 
-/**
- * 全部の島をつなげるルールの判定と、例が教えるルールとは別に破ったルール。
- * どの島もちょうどなのに全部の島ではない組（ほかへ架けると数字を超えて、もうつなげられない組）があればできない、
- * 完成していればできる、ほかは途中。多すぎの島があるときは、数字と同じ本数のルールを破ったものとしてできないにする。
- */
 export function judgeBridgesExampleConnection(example: BridgesExampleBoard): {
   verdict: BridgesExampleVerdict;
   overIslands: boolean;
@@ -336,7 +300,6 @@ export function judgeBridgesExampleConnection(example: BridgesExampleBoard): {
   };
 }
 
-/** 手ごとに架けられるかの印を付ける線と、その線が出る島。 */
 export type BridgesExampleCandidate = {
   edge: number;
   island: number;
@@ -365,16 +328,6 @@ export function listBridgesExampleCandidates(
     }));
 }
 
-/**
- * 交差のルールの例の、図の下の言葉。今の盤面と直前の手から決める。
- * - `blocked`: 直前の手が、交差する橋に阻まれた。
- * - `ambiguous`: 直前の手が、線が交差する所を押して、どちらの橋も回さずに2本の線を示させた。島の選びを置き直すか、
- *   橋も選びも変えない押しをするまで言う。
- * - `legend`: 橋が触る前の姿にある。盤面の印の凡例を出す。
- * - `placed`: 直前の手で橋を架けた（1本・2本にした）。
- * - `removed`: 直前の手で2本の橋を押して外した。
- * `overIslands` は、例が教えるルールとは別に、多すぎの島があるか。
- */
 export type BridgesExampleCrossingCaption = {
   kind: "legend" | "blocked" | "ambiguous" | "placed" | "removed";
   overIslands: boolean;

@@ -13,7 +13,6 @@ import {
 import { orderFromSelected } from "@/views/PuzzleSelectionView/carousel-order";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
-/** 額に初めに見せる所の、台紙の絵と、ピクトグラムの上に重ねる溝の絵。 */
 export type FramedSheetPictures = {
   sheetUrl: string;
   groovesUrl: string;
@@ -26,13 +25,10 @@ export type FramedSheetPictures = {
 const FRAMED_PICTURE_INSET = 0.16;
 const FRAMED_PICTURE_SIZE = 1 - FRAMED_PICTURE_INSET * 2;
 
-/** 額の中の大きさ（CSS px）と、画素の細かさ。 */
 type PaperSize = { width: number; height: number; pixelRatio: number };
 
-/** 画素の細かさの上限。これより細かい画面でも、絵はこの細かさで描く。 */
 const MAX_PIXEL_RATIO = 3;
 
-/** 額の中の台紙で初めに見せる所の上端の、台紙の上端からの距離（CSS px）。台紙を額の中で縦に送れる所までに収める。 */
 export function findFramedSheetOffsetPx(
   preview: Pick<
     GameSelectionSheetPreview,
@@ -149,10 +145,8 @@ async function drawPictures(
   };
 }
 
-// ゲームごとに、最後に描き始めた絵。描き終えた絵が、それより前に描き始めたものなら捨てる。
 const latestRequestedKeys = new Map<string, string>();
 
-/** 描いていない絵を描き始める。描き終えたら、同じゲームの額のすべての複製へ知らせる。 */
 function requestPictures(
   preview: GameSelectionSheetPreview,
   size: PaperSize,

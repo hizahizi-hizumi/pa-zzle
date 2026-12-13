@@ -41,7 +41,6 @@ import {
   pressSolitaireExamplePile,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 
-/** 例が見せる手を、本番の押し方で最初から押していったときの、押すごとの受け付け方。 */
 function listPressResults(example: SolitaireHowToPlayExample): string[] {
   let board = createSolitaireExampleBoard(example);
   return example.presses.map((pile) => {
@@ -55,7 +54,6 @@ function listPressResults(example: SolitaireHowToPlayExample): string[] {
   });
 }
 
-/** 例の盤面に並べた山。例で押せるのはこの山だけ。 */
 function listLayoutPiles(example: SolitaireHowToPlayExample): SolitairePile[] {
   return [
     ...example.layout.topRow.filter((pile) => pile !== null),
@@ -65,7 +63,6 @@ function listLayoutPiles(example: SolitaireHowToPlayExample): SolitairePile[] {
   ];
 }
 
-/** 例の盤面に並べた山を本番の押し方でどう押しても届く盤面のうち、いちばん長い列の枚数。 */
 function findLongestReachableColumn(
   example: SolitaireHowToPlayExample,
 ): number {
@@ -103,7 +100,6 @@ function findLongestReachableColumn(
   return longest;
 }
 
-/** 例が見せる手を打てるかを、本番の判定で求める。 */
 function judgeTrial(example: SolitaireHowToPlayExample): boolean {
   return (
     findExampleTrialTransfer(createSolitaireExampleBoard(example), example) !==
@@ -111,7 +107,6 @@ function judgeTrial(example: SolitaireHowToPlayExample): boolean {
   );
 }
 
-/** 流れの図の盤面から始めたセッション。本番のセッションの数え方で、取り消した手を数える。 */
 function createSessionAt(state: SolitaireState): SolitaireSession {
   return {
     status: "playing",
@@ -130,7 +125,6 @@ function createSessionAt(state: SolitaireState): SolitaireSession {
   };
 }
 
-/** 流れの矢印の操作を、本番のセッションで行う。動かす手は、コマで選んでいる置き元から列へ置く。 */
 function playFlowStep(
   session: SolitaireSession,
   step: SolitaireRetractionFlow["step"],
@@ -148,10 +142,6 @@ function playFlowStep(
     : session;
 }
 
-/**
- * 流れを始まりのコマから本番のセッションで進め、矢印の手の後に2つ目のコマの盤面になったか、待ったの後に始まりのコマの盤面に
- * 戻ったかと、数えた取り消した手を返す。
- */
 function playRetractionFlow(flow: SolitaireRetractionFlow) {
   const [start, after] = flow.frames;
   const played = playFlowStep(createSessionAt(start.state), flow.step, start);
@@ -165,7 +155,6 @@ function playRetractionFlow(flow: SolitaireRetractionFlow) {
   };
 }
 
-/** 始まりの盤面から、ゴールの盤面の手を本番の遷移で順に打った盤面。打てない手があれば `null`。 */
 function playGoalMoves(): (SolitaireState | null)[] {
   const states: (SolitaireState | null)[] = [goalFigure.start];
   for (const move of goalFigure.moves) {

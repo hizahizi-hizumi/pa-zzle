@@ -24,12 +24,9 @@ const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 
 const NEAR_PATH_EXTRA_MOVES = 2;
-/** 逆算の1段で候補がこの数以下なら「止め石を探す段」とみなす。 */
 const FUNNEL_WIDTH = 2;
 const FALSE_LEAD_EXTRA_MOVES = 3;
-/** 人のモデルが読む手数の上限。 */
 export const MAXIMUM_READING_DEPTH = 12;
-/** 近い別解を数える上限。 */
 const NEAR_PATH_CAP = 5000;
 
 /**
@@ -289,7 +286,6 @@ function measureGlobalLayers(
   return toGoal;
 }
 
-/** 閉じ込め: 今の位置から滑って行けるどの位置からも今の位置へ戻れる。 */
 function isConfined(graph: StaticBoardGraph, state: number): boolean {
   const ahead = new Set([state]);
   const queue = [state];
@@ -632,16 +628,6 @@ const staticTacticTags = [
   "fork",
 ] as const;
 
-/**
- * - `stopper`（止め石）: 最後の滑りを岩で止め、ゴールに1手で止まれる停止点（盤面全体）が2つ以下。
- * - `wrap-around`（回り込み）: 最後の滑りが開始位置の側へ向かう。
- * - `pass-lure`（通過の誘い）/ `pass-trap`（通過で詰む）: 近い道筋の停止点から、ゴールを通過して止まらない滑り／その先が詰み。
- * - `reentry`（入り直し）: 最短の道筋でゴールと見通しで揃った停止点から揃わない停止点へ離れる。
- * - `trap-lure`（詰みの誘い）/ `silent-trap`（知らせのない詰み）: 最短の道筋上で詰みに入るもっともらしい選択肢／入った直後が閉じ込めでないもの。
- * - `detour`（遠回り）/ `double-detour`（遠回り2回）: もっともらしい別の手を捨てて始まる、ゴールから離れる区間が1つ以上／2つ以上。
- * - `backward-funnel`（逆算3段）: ゴールから逆にたどり、候補が2つ以下の段が3段以上続く。
- * - `fork`（分かれ道）: もっともらしい選択肢が2つ以上ある手が最短手数の1/4以上。
- */
 export type StaticTacticTag = (typeof staticTacticTags)[number];
 
 const tagRules = {
@@ -856,7 +842,6 @@ export function listPassedStaticCells(graph: StaticBoardGraph): number[] {
   );
 }
 
-/** 止め役でないマスのうち、到達できるどの滑りでも駒が通らない・止まらないマス（盤面の外になるマス）の数。 */
 export function countUnusedStaticCells(graph: StaticBoardGraph): number {
   const { width, cellCount, order, ends, stopper } = graph;
   const steps = DX.map((dx, direction) => DY[direction]! * width + dx);
@@ -880,20 +865,6 @@ export function countUnusedStaticCells(graph: StaticBoardGraph): number {
   return unused;
 }
 
-/**
- * 床の働き（止まれる場所を変える床が、答えの目印にならないか）。
- * - `floorCount`: 盤面の床の数。
- * - `usedFloorCount` / `floorStopCount`: 最短の道筋（方向番号の小さい手を優先）が止まる床の数と、床で止まる手の数。
- *   床で止まる手は、床の先が止め役・外壁でない（氷なら先へ滑り続けた）手だけを数える。
- * - `decoyFloorCount`: おとりの床。最短の道筋では止まらないが、道筋の上でもっともらしい別の手がそこで（床だから）止まる床。
- * - `irrelevantFloorCount`: 効かない床。氷にしても、最短の道筋・道筋の上のもっともらしい選択肢（滑った先と詰みか）・
- *   選択肢ごとの詰みが変わらない床。
- * - `repeatCount` / `nearRepeatCount`: 最短の道筋で同じ向きが続く2手と、最少手数+2手以内の道筋に乗る同じ向きが続く2手。
- *   床で止まった後でなければ同じ向きへはもう滑れないので、床の無い盤面ではどちらも0。
- * - `tapCount`: 止まれるどこかから床に入って止まり、同じ向きへもう一度滑ると1マスだけ進むか別の床で止まる手（同じ向きの連打）。
- * - `splitReadingDepth`: 最短の道筋を、止まる床で区切った区間ごとの読み深さの最大。床を中間の目標と見抜いた人の読み深さで、
- *   止まる床が無ければ0（呼び出し側で元の読み深さを使う）。読み深さの上限まで読めなければ上限+1。
- */
 export type StaticFloorFeatures = {
   floorCount: number;
   usedFloorCount: number;
@@ -906,7 +877,6 @@ export type StaticFloorFeatures = {
   splitReadingDepth: number;
 };
 
-/** 最短の道筋の1手と、その手の前の状態から戻らない選択肢。 */
 type StaticSolutionStep = {
   state: number;
   direction: number;
@@ -919,7 +889,6 @@ type StaticSolutionStep = {
   }[];
 };
 
-/** 方向番号の小さい手を優先した最短の道筋と、その上の選択肢。ゴールへ止まれなければ `null`。 */
 function traceStaticSolution(
   graph: StaticBoardGraph,
   start: number,

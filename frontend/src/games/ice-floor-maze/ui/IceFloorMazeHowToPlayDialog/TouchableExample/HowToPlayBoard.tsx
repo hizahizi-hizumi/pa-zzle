@@ -31,9 +31,7 @@ type HowToPlayBoardProps = {
   lastSlide: IceFloorMazeLastSlide | null;
   blockedInput: IceFloorMazeBlockedInput | null;
   clearing: boolean;
-  /** ゴールで止まった後は `false` にし、本番と同じく受け付けない。 */
   playing: boolean;
-  /** 次に滑らせる向きの手がかりと、その向きへ1マスも動けないか。付けないときは `null`。 */
   hint: { direction: IceFloorMazeDirection; blocked: boolean } | null;
   onSlide: (direction: IceFloorMazeDirection) => void;
   onClearAnimationComplete: () => void;
@@ -96,7 +94,6 @@ export function HowToPlayBoard({
       return;
     }
     event.preventDefault();
-    // 押し続けたときの繰り返しは、本番と同じく滑らせない。
     if (playing && !event.repeat) {
       onSlide(direction);
     }

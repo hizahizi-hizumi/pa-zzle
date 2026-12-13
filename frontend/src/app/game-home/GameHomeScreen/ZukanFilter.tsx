@@ -31,7 +31,6 @@ import {
 type ZukanFilterProps = GameHomeLayerControl & {
   conditions: ZukanFilterConditions;
   matchedCount: number;
-  /** 条件を選ぶ並びを開いている間だけ求める。 */
   featureAxes: readonly ZukanFilterFeatureAxis[];
   performanceAxes: readonly ZukanPerformanceAxis[];
   optionCounts: ZukanFilterOptionCounts;

@@ -13,7 +13,6 @@ type IncomingLiquidProps = {
   clocks: PourClocks;
 };
 
-/** 流れが届いてから、それまでの液面がほどけて消えるまでの長さ。 */
 const SURFACE_SETTLE_MS = 260;
 
 function easeOutCubic(value: number): number {
@@ -50,7 +49,6 @@ export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
       clocks.getElapsedMs(first.id) - first.timing.landStartMs;
     const settled = easeOutCubic(sinceLanding / SURFACE_SETTLE_MS);
     if (formerSurfaceRef.current && sinceLanding >= 0) {
-      // 流れの当たる所から左右の壁へ向けて、液面がほどける。
       const gap = settled * 60;
       const center = getStreamRatioInBox(first) * 100;
       formerSurfaceRef.current.style.opacity = String(1 - settled);

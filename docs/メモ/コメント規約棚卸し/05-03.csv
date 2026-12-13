@@ -1,0 +1,147 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] PUZZLE-056 ハミルトン路（全マス一筆書き）の問題供給・難易度運用の調査用実験。 標準ライブラリのみ。盤面は長方形格子、通行不可マス（壁）と隣接マス間の仕切りがあり得て、 上下左右の隣接だけで有効マスをちょうど1
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,21,1,,対象外,"静的解析抑制指令であり説明コメントではない。 [指令] # ruff: noqa: C901, PLR0912, PLR0915, PLR0917, PLR2004, S311, FBT001, FBT002, FBT003, INP001, RUF002, RUF003"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,50,28,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: N818
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,58,33,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # index = r * (cols + 1) + c （右端に番兵列）
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,59,56,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 隣接マス間の仕切り（小さい方, 大きい方）"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,98,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] # は壁マス、S/E は始点/終点、数字は通過順。仕切りは | と --- で表す。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,154,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] backbite（端点を経路上の隣へつなぎ替え）とreptation（片端を伸ばし反対端を縮める）の1手。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,168,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 全面盤のランダムなハミルトン路（蛇行から backbite で混合）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,177,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 長さ n_open の自己回避路（backbite + reptation）。通らないマスが壁になる。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,188,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] ランダム歩行（Warnsdorff 寄りの重み）で行き詰まるまで進む。通らないマスが壁になる。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,217,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 先頭から道を伸ばす全解探索。枝刈り: 孤立マス / 行き止まりマス数 / パリティ / 連結性。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,257,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 未訪問マス+先頭の関節点検査。先頭側以外へ切り離される成分は高々1つで、終点とパリティが整合する。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,385,33,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # x was a dead end (only head)
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,443,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] variant: 'a' 始点のみ, 'b' 始点と終点, 'c' 指定なし（無向の道の数を返す）。"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,449,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # c: 全始点から有向に数え、無向化する（各道は両端から2回数えられる）
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,470,34,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: N818
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,474,35,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: N818
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,478,33,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: N818
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,541,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 人間が使う推論を段階別に適用する辺ベースの解法器。 variant 'a' は始点のみ（終点は未知の候補から推論）、'b' は始点・終点とも既知。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,689,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 部分木ごとに マス数・色0の数・色1の数・端点数・終点候補数 を集計する
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,759,25,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 端点を含む側: 端点から v の隣までを交互に塗る
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,771,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] comp に含まれる既知端点の色。S は常に既知なので、S を含むかを部分和で判定できないときは探索する。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,775,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 2端点のうち comp 側の端点を、cut を除く到達で判定する
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,793,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 全体の色数から自由終点の色を決め、色の合わない終点候補を外す。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,833,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 仮置きして矛盾すれば、矛盾までの推論手数を返す。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,891,17,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 段階1〜2で止まった時点を「停滞」として記録する
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,956,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 1回の候補生成と一意性確認。戻り値: (一意なら経路, 生成秒, 確認秒, 確認打ち切り)。"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,967,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] マス壁はそのままに、別解が使う辺へ仕切りを足して一意化し、不要な仕切りを外す。 戻り値: (経路, 仕切り集合, 秒, 解数評価回数)。"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1011,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 経路の局所変形（壁配置も動く）で解の数を減らす山登り。戻り値: (経路, 秒, 評価回数, 打ち切り回数)。"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1032,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 最終確認は打ち切りを大きくとった2解探索で行う
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1039,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 盤面を見てすぐ分かる破綻（孤立マス・行き止まり過多・分断）がないか。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1058,39,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: SLF001
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1062,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 有効マスだけでできた2×2ブロックの割合（局所的な付け替え余地の目安）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1074,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 長さ run 以上の直進区間に含まれるマスの割合（蛇行・単調さの目安）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1093,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 道を prefix から move へ伸ばした局面が破綻すると示せる最小の推論段階（2〜5、示せなければ6）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1133,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 始点から解の道をたどり、各分岐で誤り手を退けるのに要る推論段階を測る。 分岐 = すぐ見える破綻のない手が2つ以上ある地点。誤り手 = 完成できない手。 その分岐の難しさ = 誤り手のうち最も見抜きにくいものの段階。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1179,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 乱択順の探索で解を k 本まで拾う（重複は除く）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1192,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 分岐の推論段階から難易度帯（仮説）を返す。'0' は提供範囲外（誤り手のない自明問題）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1232,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 一意性を問わない問題の生成。戻り値: (解の1本, 始点, 生成秒)。"
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1245,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [行コメント] # 解が存在する有効マスを無作為に選び、始点にする
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1443,18,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: PLC0415
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1445,51,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: PTH123
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1460,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 全体を論理で解くときの仮置き回数による帯（仮説）。'x' は評価不能（未解決・時間切れ）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1651,18,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: PLC0415
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1653,46,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: PTH123
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1658,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 全試行の総秒を、その帯に入った問題数で割った「帯1問あたり秒」と出現率。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,1820,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路供給・難易度実験.md および ハミルトン路難易度.md（研究用解法器を凍結）。保存し変更しない。 [docstring] 全解探索の既知値との一致と、人間向け解法器が完成可能な手を誤って退けないことを確かめる。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_play.html,138,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路スマホ操作PoC.md（本番UIではない）。保存し変更しない。 [JSコメント] // 先端に通じる角マス。仕切りで塞がれた角は通らない。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_play.html,147,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路スマホ操作PoC.md（本番UIではない）。保存し変更しない。 [JSコメント] // ドラッグ中に指が入ったマス c への反応。fromHead は直前の基準マスが先端だったか（指が道から外れていないか）。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_play.html,296,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路スマホ操作PoC.md（本番UIではない）。保存し変更しない。 [JSコメント] // タッチ・ペンは pointerup で受け、click はマウス・キーボードだけで受ける。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_play.html,297,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路スマホ操作PoC.md（本番UIではない）。保存し変更しない。 [JSコメント] // （盤面で指を動かしたまま離した直後のタップは、Chromium で click が次のタッチまで遅れることがあるため）
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_play.html,397,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: ハミルトン路スマホ操作PoC.md（本番UIではない）。保存し変更しない。 [JSコメント] // 帯を隠すときは、一覧の並びからも帯が分からないよう、盤面サイズ内の順を固定の乱順にする。
+comment,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_play.html,76,21,,対象外,URL文字列中の // はコメントではない。初回抽出での採否は不明。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/a2-z-strong-frame-grid.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/b-clue-marks.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/c2-piece-stock.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/g2-bend-absorb-grid.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/h-z-soft-beam.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/p1-bend-absorb.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/p2-z-exit.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/ピクトグラム検討/p3-u-return.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: リフレクションピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/リフレクション/調査コード/reflection_difficulty_constraints.py,,,,候補なし,Python tokenize・ASTでコメント/docstringなし。出所: リフレクション実装前提調査.md 786行。
+comment,docs/パズル/導入調査/リフレクション/調査コード/reflection_difficulty_experiment.py,15,50,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: E402
+comment,docs/パズル/導入調査/リフレクション/調査コード/reflection_difficulty_experiment.py,23,45,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: E402
+file,docs/パズル/導入調査/リフレクション/調査コード/reflection_supply_experiment.py,,,,候補なし,Python tokenize・ASTでコメント/docstringなし。出所: リフレクション供給実験.md。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/a-numbered-islands.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/b-island-state.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/c-framed-board.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/d-plank-islands-thin-waves.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/e-two-islands-closeup.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/f-framed-sea.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+file,docs/パズル/導入調査/橋をかけろ/ピクトグラム検討/g-plank-islands-waves.svg,,,,候補なし,XML構文でコメントなし。比較案の出所: 橋をかけろピクトグラム検討.md（比較案一覧に当該ファイルを掲載）。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,1,1,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] ブリッジパズル（橋をかけろ, bridges）の難易度の調査コード。 標準ライブラリだけで、次を測る。 - 生成: 島を1つずつ伸ばして木を作り、余分な橋を足して数字を出す（seed 固定）。 - 一意性: 交差・連結を"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,48,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,49,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 問題の表現
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,50,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,59,65,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # (i, j) i<j"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,64,64,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # island -> {edge: other island}
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,104,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 回転・反転で正規化した島と数字のキー。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,123,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,124,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 生成
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,125,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,129,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 島を伸ばして木を作り、余分な橋を足す。戻り値は (Puzzle, 解の橋の本数リスト)。"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,177,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 余分な橋（輪）
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,201,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,202,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 共通の道具
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,203,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,267,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] lo の橋でできた組のうち、全島ではないのに全員の本数が足りた組があるか。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,280,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,281,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 完全な解法器（一意性と、連結を無視した解の数）
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,282,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,318,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 解の数を limit まで数える。戻り値 (count, nodes, capped)。"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,369,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,370,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 人間向け解法器
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,371,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,380,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] ちょうど: 足りた島の残りは0。相手の島の残りより多くは架けられない。 行き先ごとの上限（相手の残りで頭打ち）の合計が数字と同じなら全部上限。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,400,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 少なくとも・多くとも: 他の行き先を上限まで使っても足りない分は、この行き先に要る。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,415,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 交差: ここに架けると交差する行き先が消え、その島の数字が満たせなくなるなら架けない。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,435,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 閉じた組: 架けると、全島ではない組の本数がすべて足りて閉じるなら、その本数は架けない。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,456,13,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # e を v にすると、組の残りは 2*(v-lo) 減る
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,464,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 唯一の通り道: この行き先が無いと、架けられる橋だけでは全島がつながらないなら1本は要る。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,474,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 1手だけの先読み: e を仮に決め、両端の島と交差だけを1段進めて、つながりか本数が破れるか。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,523,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] つながりの先読み: 1手だけ仮に決め、両端の島が埋まった結果、どこかが孤立するなら、その手は無い。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,528,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 上を試す: e >= lo+1 が破れるなら hi = lo
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,533,9,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 下を試す: e <= hi-1 が破れるなら lo = hi
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,553,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] max_tier までの段で、手詰まるか解き切るまで進める。矛盾なら Contradiction。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,588,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 試し置き: 1手を仮に決め、A〜D で進めて矛盾するなら、その手は無い（提供範囲外の判定に使う）。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,609,13,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 1本ずつ決める（試し置きは1手ごとに数える）
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,637,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,638,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 素朴な解き方 N2: 局所の本数推論＋試し置き（盤面が見せるのは島ごとの本数だけ）
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,639,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,647,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 戻り値: (solved, backtracks, disconnected_full)。 手で選ぶ場所は、まだ決まっていない行き先から無作為。本数も無作為。 局所の本数推論で進め、本数が破れたら戻す。全島の本数が合った"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,676,13,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 残りの行き先が最も少ない島のまわりから試す（慣れた試し置き）
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,701,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,702,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 1候補の分析
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,703,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,751,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 素朴 N1: 局所の本数推論だけ
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,757,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 連結を無視した解の数
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,761,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 素朴 N2
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,814,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,815,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # 集計
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,816,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [行コメント] # ---------------------------------------------------------------------------
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,861,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 仮のレベル案 P（report で比べる）。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,993,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] 10x10 で、つながりの読みが要る問題を絞る条件ごとの収率と、素朴な解き方の手応え。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,1034,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] レベル案 Q: 規模（盤面）× 推論の種類 × 手詰まりの回数・試し置きでの押し切りにくさ。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,1062,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] レベル案 R: Q の L3/L4 の逆転（数字だけで進む割合）を、数字だけで進む割合の範囲で直したもの。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_difficulty.py,1171,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 付録A。保存し変更しない。 [docstring] (1) 小さな盤面で総当たりと完全な解法器の解の数が一致するか。 (2) 盤面を回転・反転しても人間向け解法器の段と回数が変わらないか（A3）。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,1,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] ブリッジパズル（bridges）スマホ操作の調査。 ブラウザは使わず、既存のプレイ画面のレイアウト（Tailwind のクラスと定数）から盤面のマスの大きさを計算し、 島の間をタップで押し分けられるかを、島の配置を生成し
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,35,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # 端末の表示領域（CSS px）。幅は既存の調査と index.css の min-w-[320px] から。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,36,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # 高さは推測（Safari のツールバーを出した状態の目安）。計算の条件として置き、実機では確かめていない。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,48,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] 一筆パズルの骨格で cols×rows を置いたときのマス幅と、高さで決まるか。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,136,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # ---------------------------------------------------------------- 島の配置とタップの押し分け
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,144,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] 島を1つ置き、既存の島から縦横へ伸ばして次の島を置く（橋のマスは横切らない）。返すのは (row, col)。 allow_adjacent=False は bridges_supply.py の生成器と同じく、縦横に隣"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,181,5,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] 橋を架けられる島の組。座標はマス幅を1とし、島の中心は (col+0.5, row+0.5)。"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,184,19,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # 横なら y、縦なら x
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,185,16,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # 長さの向きの始まり（島の中心）
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,214,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] 押した位置の判定。島の丸の中なら -1（島。なぞりの始点）、橋の候補なら番号、どれでもなければ -2。 規則（仮）: 島の丸を先に見る。次に、長さの向きの範囲に入っている候補のうち、線までの距離が最も短いものを選ぶ。 距
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,238,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] seg と交わる（長さの向きの内側で直交する）候補の位置。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,251,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] 線の上で、ほかの判定の領域から最も遠い点（長さの向きの座標）と、その距離（安全半径、マス幅単位）。 線の上の点 p からの距離: 両端の島の丸の縁まで |p-端|-radius、上下の打ち切り cap、 直交して交わる候
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,272,9,,対象外,"research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # (列, 行, 密度, 隣り合う島を許すか)"
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,281,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # 指が押す位置のぶれ（標準偏差、CSS px）。一筆パズル PoC と同じ 4px・8px。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,342,41,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [行コメント] # 交わる候補の一方に橋がある場合を、交わる候補を外した判定で模す。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_mobile.py,380,5,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろスマホ操作調査.md。保存し変更しない。 [docstring] 安全半径が 0.5 マスを下回る候補（交わる候補との境界が近いもの）の割合と、その形。
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_parity_cases.py,1,1,,対象外,research-artifacts.md により過去の判断の再現用資産は一律の規約整備対象外。出所: 橋をかけろ難易度.md 73行（生成済みJSONを製品テストで使用）。保存し変更しない。 [docstring] ブリッジパズル（bridges）の製品コードの解法器を、研究用の解法器と突き合わせるための盤面と答えを書き出す。 `bridges_difficulty.py` の生成器で盤面を作り、島を行優先に並べ直して（製品コードと
+comment,docs/パズル/導入調査/橋をかけろ/調査コード/bridges_parity_cases.py,21,33,,対象外,静的解析抑制指令であり説明コメントではない。 [指令] # noqa: E402
+file,docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py,,,,要追加確認,枠全体: 初回127件に対し構文抽出127件（指令含む）。初回候補の個別一覧がREADME・台帳にないため、抽出漏れ・誤検出の初回との個別突合は未確認。集約担当が初回一覧と照合する。

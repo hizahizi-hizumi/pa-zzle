@@ -16,7 +16,6 @@ type IceFloorMazeRockMassProps = {
   cells: readonly IceFloorMazeStateCell[];
 };
 
-/** 岩場を、マスの縁から内へ寄せる量。角は同じ色の太い線で丸める。 */
 const MASS_INSET = 0.1;
 const MASS_ROUNDING = 0.14;
 

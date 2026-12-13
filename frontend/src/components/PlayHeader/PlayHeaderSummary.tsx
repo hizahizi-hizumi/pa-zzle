@@ -6,7 +6,6 @@ import type { PlayHeaderMetric } from "@/components/play-header-metric";
 import { formatElapsedTime } from "@/lib/format-elapsed-time";
 import { cn } from "@/lib/utils";
 
-/** 狭い幅で行を分けるときも、同じ行に残す計測値のまとまり。 */
 type PlayHeaderMetricGroup = readonly PlayHeaderMetric[];
 
 type PlayHeaderSummaryProps = {

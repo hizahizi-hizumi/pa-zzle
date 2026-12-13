@@ -19,7 +19,6 @@ export const bridgesFigureParts = {
 export const PLANK_RAIL_WIDTH = 0.035;
 /** 板の横木の太さと間隔。板の幅ほどの間を空けて間引き、梯子や線路の枕木に見せない。 */
 export const PLANK_SEAM_DASH = "0.025 0.155";
-/** 板の影を落とす向き。光を左上から当て、右下へ落とす。 */
 export const SHADOW_OFFSET = { x: 0.02, y: 0.045 } as const;
 /** 杭の半径と、島の中心から杭までの距離。杭は島の輪郭線のすぐ外に立て、10×10 のスマホでも点でなく杭に見える太さにする。 */
 export const POST_RADIUS = 0.065;
@@ -33,7 +32,6 @@ export const ISLAND_OUTLINE_WIDTH = 0.06;
 export const OVER_RIM_RADIUS = ISLAND_RADIUS - 0.07;
 export const OVER_RIM_WIDTH = 0.07;
 export const OVER_RIM_DASH = "0.12 0.07";
-/** 阻んだ橋の板の外側に、片側に見せる薔薇色の縁取りの幅と、その外の白い縁の幅。 */
 export const BLOCKING_OUTLINE_SIDE = 0.12;
 export const BLOCKING_CASING_SIDE = 0.03;
 export const ROPE_WIDTH = 0.12;
@@ -43,7 +41,6 @@ export const PREVIEW_ROPE_WIDTH = 0.12;
 export const GHOST_EXTRA_WIDTH = 0.08;
 export const ROPE_CASING_EXTRA = 0.07;
 export const REMOVAL_EXTRA_WIDTH = 0.04;
-/** なぞっている間、指の向いた辺のほかのロープの濃さ。 */
 export const UNFOCUSED_ROPE_OPACITY = 0.35;
 export const HOVER_GHOST_OPACITY = 0.6;
 export const SELECTION_RING_RADIUS = ISLAND_RADIUS + 0.1;
@@ -52,7 +49,6 @@ export const TARGET_RING_RADIUS = ISLAND_RADIUS + 0.16;
 export const TARGET_RING_WIDTH = 0.09;
 export const FOCUS_RING_RADIUS = ISLAND_RADIUS + 0.17;
 export const FOCUS_RING_WIDTH = 0.05;
-/** 阻まれた辺に架かるはずだった板の濃さ。板そのものを透かし、下の海が見える濃さにする。 */
 export const BLOCKED_ATTEMPT_OPACITY = 0.5;
 
 /**
@@ -64,5 +60,4 @@ export const CLUE_FONT_SIZE = 0.55;
  * dominant-baseline="central" を上へずらして描くので使わず、数字の高さ（約 0.72em）の半分だけ基線を下げる。
  */
 export const CLUE_BASELINE_OFFSET = 0.36;
-/** 絵の中の海の波の印の、区画の寸法に掛ける倍率。マス幅の 1/40 を 1 とする。 */
 export const FIGURE_WAVE_UNIT = 1 / 40;

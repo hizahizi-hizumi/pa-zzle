@@ -1,0 +1,181 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.test.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント1件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.test.tsx,54,1,,違反,getCheckRuleSquare が王手の例の升を取得する名前で、先頭の group を選ぶ実装と正規表現も直下にある。必要なら firstCheckRuleBoard を変数名で示し削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント14件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,51,3,,違反,onOpenTutorial の名前と HowToPlayOverlay への props、テストの通知検証で契約が表せる。画面が渡すことも呼び出し側で示し削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,59,1,,違反,"renderSingleExample と arrangement=""stacked""、HowToPlayRule の text/examples が内容を表す。削除。"
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,75,1,,違反,引数の allowed/disallowed と JSX の順序で左右の関係が分かる。比較例の共通の方針なら GAME-007 に置き、コメントは削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,98,1,,違反,restart/replay の時間差は menuOperations の表示文言と session の契約に置く。手数が盤面上の手数であるため説明に含めないという非自明な記述判断は、正本の遊び方・パズル仕様に移す。コメントを残さない。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,117,1,,違反,Esc の効果は TsumeShogiPlay の keydown と選択解除、ボタンのキーボード操作は実装で表せる。keyboardKeys の表示文言にも重複するため削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,125,1,,違反,Object.entries(TSUME_SHOGI_SCORE_MAXIMUMS) と game-structure の満点順の契約、テストで順を表している。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,131,1,,違反,scoreLeads と deduction の別々の役割は名前・表示文言で表せる。説明の重複を避ける共通方針なら GAME-007 に置く。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,137,1,,違反,renderScoreRows と HowToPlayScoreRow の measure で表す内容。採点の呼称は play-vocabulary またはテストで統一し削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,140,5,,違反,score.ts の基準時間計算の言い換え。基準時間の設計は PZL-009 にあり、式は score.ts を正とする。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,153,9,,違反,誤王手の数え方は PZL-009 の評価と session の判定・テストが正。text も同じ意味を表示するので削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,154,9,,違反,同局面同手を一度だけ数えることは PZL-009 の評価と session の契約にある。WrongCheckFlows も表示する。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,160,9,,違反,正確さの減点条件は PZL-009 と score.ts、直下 text に表される。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,167,1,,違反,GAME-007 と game-structure の遊び方の契約、本番部品を用いる TouchableExample 等の合成とテストの要約。独自の実装理由は示さない。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog.tsx,256,19,,違反,UndoButton と ignoreFigurePress の組み合わせで静止の図と分かる。必要なら no-op の名前または非操作の props で表し削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.test.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント5件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.test.tsx,27,1,,違反,matedPosition は initialPosition に mainLine の全手を reduce(applyTsumeShogiMove) で適用するため、名前と式が説明を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.test.tsx,33,1,,違反,playbackMs の holdMs 集計式の言い換え。名前で表して削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.test.tsx,36,1,,違反,readGoalPieces の role/name 取得と本番部品を使う実装・期待値が根拠。盤面の命名は共通契約にあり削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.test.tsx,102,7,,一部違反,advanceTimersByTime の操作説明は削除。詰み演出の時間が描画後の状態で決まるため別 act に分ける理由は、clear animation の計算と照合して理由だけ残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.test.tsx,144,7,,一部違反,102行と同じ2回の act の理由。タイマー操作の言い換えは削除し、描画後に演出が始まる制約だけを必要な箇所に残すか共通 helper にまとめる。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント11件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,29,1,,違反,GOAL_START_HOLD_MS が開始保持を表す。玉・駒・持駒を読み取るための待ち時間という演出意図は GAME-007 に置く。コメントは削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,31,1,,違反,GOAL_SELECT_HOLD_MS と listGoalFrames の割当が対象区間を表す。動きを追えることは遊び方の演出方針として GAME-007 に置き、コメント削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,33,1,,違反,GOAL_REPLY_HOLD_MS と frame 配列で区間を表す。応手を見落とさない意図は PZL-009 のプレイ体験にある。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,36,1,,違反,listGoalFrames の逐次 session 操作と holdMs 配列が具体的な手順を表す。テストも選択・成り・手順を検査。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,84,1,,適合,長い CSS min/calc の幅・高さ両方の制約における各控除項目（駒台、ボタン段、縁）と 5.5/4.5 の意味を説明する非自明な計算前提。式と一致し直上にあるため残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,91,1,,違反,goalSizeStyle のカスタムプロパティ名と代入元 HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX / TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX が表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,98,1,,違反,GoalPlayback の state・skipToGoal・replay・reduced-motion 分岐と GoalPlayback.test.tsx が振る舞いを表す。入口のゴールの方針は GAME-007。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,114,3,,適合,finishClearing を useCallback で固定する理由は TsumeShogiClearAnimation の effect が callback を依存に持つため。単なる処理説明ではなく依存関係の制約。残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,117,3,,一部違反,タイマーで進めることは useEffect 内の setTimeout で分かるため削除。playCount の再生ごとの再設定理由は直下の抑制理由にまとめる。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,118,3,,対象外,Biome の useExhaustiveDependencies 抑制指令。playCount を effect 依存として再実行する必要があり指令理由も書かれている。自然言語コメントの棚卸し対象外として記録。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/GoalPlayback.tsx,169,19,,適合,key=playCount で盤面を再マウントし、駒の動きを初期から再生する理由が React key だけでは読み取れない。対象 prop 直上なので残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント20件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,41,3,,違反,coordinates と labeled/plain の frameKind が表す分岐。採点のコマは WrongCheckFlows が false を渡す。名前を showsCoordinates にすれば明確なので削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,53,3,,違反,interactionDisabled と TouchableExample の !acceptsInput で制約が明示される。game-structure の共通契約にもある。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,55,3,,違反,interactive = onSelectSquare !== undefined と disabled の式が任意コールバックの扱いを表す。非操作盤の契約は型やテストで示す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,58,3,,違反,hint の discriminated union と hintedSquare/hintedPromotion、TouchableExample の手駒分岐が表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,60,3,,違反,candidateMarks の型と HowToPlayVerdictMark の描画で表せる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,62,3,,違反,operatedSquare の描画と WrongCheckFlows の指定が表す。必要なら lastOperatedSquare に改名し削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,66,1,,一部違反,squareHeight の計算の説明は削除。本番盤面と同じ縦横比を維持する前提は数値の重複を避けて共通の名前付き比率として表す。現状の式で残すなら本番との比率関係だけを残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,68,1,,違反,定数名に labeled/frame/max/px があり、GoalPlayback の CSS が控除することも式で分かる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,76,1,,一部違反,fadeRatios の labeled/plain と適用式で幅の比を表せる。plain を小さくする理由はコマ3枚の幅制約（WrongCheckFlows）に対応するので、その理由だけを残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,81,1,,違反,createFadeMaskStyle の名前と2本の gradient の式が説明を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,94,1,,一部違反,本番部品の利用、crop、装飾、重ね順はコードおよび GAME-007 の方針に置く。TsumeShogiClearAnimation が data-board-squares を探す契約だけは非自明な連携制約として該当属性の直上に移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,148,5,,適合,--how-to-play-unit を図の升幅で上書きする理由は共通 HowToPlayPressHint の相対サイズに依存するため。別部品の CSS 契約を説明しており残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,167,5,,適合,isolate が必要な理由は盤内の昇格選択肢 z-20 等と sticky なタブの stacking context の分離。単なるクラスの説明でなく干渉を避ける制約なので残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,169,8,,違反,createFadeMaskStyle と TsumeShogiBoardWood、罫線要素の構成で何をマスクするか分かる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,292,11,,違反,boardStar と left/top の式で位置が分かる。3筋・三段の境は名前付き定数で表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,311,14,,違反,"size-[52%] と placement=""board-tag"" が大きさ・配置を表す。削除。"
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,336,14,,適合,outside-corner を使う理由が駒の文字の隠れを避けるためで、prop 名のみでは分からない。対象要素直上にあるので残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,345,11,,適合,切り出した盤のサイズではなく9筋9段の座標空間を再現する理由は本番 TsumeShogiPromotionPicker の配置座標への依存。非自明な計算前提なので残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,368,23,,適合,"frame=""outside"" を選ぶ理由は成・不成の字と枠線の重なり回避。次の要素の指定と一致するため残す。"
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard.tsx,369,23,,適合,top-left/top-right の条件選択はもう一方の選択肢を遮らないため。単なる位置の言い換えでない理由を残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementChart.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント1件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementChart.tsx,9,1,,違反,PieceMovementChart の配列 map、flex-wrap、caption が説明する構造を表す。駒を比較できる大きさを優先する意図は GAME-007 等の遊び方の正本に置く。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.test.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント3件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.test.ts,13,1,,違反,sfenLetters と値から SFEN の駒表記と分かる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.test.ts,26,1,,適合,玉を2九に配置する理由は中央の駒の直線・桂馬の動きとの干渉を避けるためで、盤文字列からは読みづらい。攻方の玉の除外理由も fixture の制約。残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.test.ts,41,1,,違反,listFigureSquares の関数名、file = 5 - dx * step / rank = 5 + dy * step と範囲条件が計算を表す。方向は PieceMovement の型契約に一元化し削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント3件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.tsx,6,1,,一部違反,ranging の意味は steps/ranges の名前と分岐で表す。将棋の筋方向とは反対になる画面上の dx/dy の符号規約は非自明な座標系の契約として残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.tsx,31,1,,適合,列挙しない4種の駒の理由が金と同じ動きであり、親の遊び方の見出しで明示することを TsumeShogiHowToPlayDialog.test.tsx で確認できる。意図的省略の理由として残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure.tsx,72,1,,一部違反,図の構成と gridSize、点/矢印の描画はコードの言い換えなので削除。矢印が駒に重ならないようにする start の0.75の理由をその行の直上へ移す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure.test.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント2件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure.test.ts,23,1,,違反,promotingMoves の from/to データとテストの期待で表す。必要なら rank を名前に含め削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure.test.ts,36,1,,一部違反,promoteByProduction の処理は名前と move で表す。玉を2九に置くのはテスト対象の駒の動きを妨げないためという fixture の理由だけを rows[8] の直上に残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント2件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure.tsx,7,1,,違反,promotions の tuple の型・値と PromotionFigure.test.ts の本番比較が契約を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure.tsx,20,1,,違反,"grid-cols-2、HowToPlayTransition、size=""hand""、promotions の値とテストが図の構成・金玉を除くことを表す。削除。"
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.test.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント5件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.test.tsx,48,1,,違反,renderExampleElement に resettable の HowToPlayExamplePanel があり、rerenderExample の実装が再描画を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.test.tsx,56,1,,違反,vi.fn と createFinishedAnimation、finished: Promise.resolve() が表す mock の挙動。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.test.tsx,68,1,,違反,getSquare の名前と role/name 正規表現、getBoard が契約を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.test.tsx,82,1,,違反,readPlayedSounds と mock.calls の url 取得式の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.test.tsx,95,1,,違反,listCandidateMarks と data-how-to-play-verdict-mark の絞り込みで表す。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント4件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.tsx,32,1,,違反,本番部品の合成と useTouchableExample、showsHand、hint、caption の各分岐およびテストで振る舞いを表す。共通方針は GAME-007。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.tsx,55,3,,違反,caption.kind === none と ExampleCaption の line/layers で表す。行の場所の確保は共通 caption 部品の契約。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.tsx,90,15,,適合,shownMovesRestored の条件で初期に指してある手を再生させない理由。初期盤・リセットと着地アニメーションの非自明な関係なので残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample.tsx,127,25,,適合,inside-corner/top-right の指定は駒の右下の枚数と駒台の縁を遮らないため。位置だけでなくその理由を示すので残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/ExampleCaption.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント3件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/ExampleCaption.tsx,10,3,,違反,line の nullable 型と shownId/ shown の計算で表す。null のとき場所だけ取る動作は HowToPlayCaptionLayers とテストで表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/ExampleCaption.tsx,12,3,,違反,layers と map で全候補を保持する実装があり、共通部品がサイズ確保を担う。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/ExampleCaption.tsx,39,1,,違反,ExampleCaption の renderLine、HowToPlayCaptionLayers の shown/content で表す。位置や周囲を動かさない方針は遊び方の共通部品・正本へ。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.test.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント1件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.test.ts,20,1,,違反,performAll の reduce が各操作の後 replyTsumeShogiExampleDefender を呼ぶ。performActionsAndReplies と改名すれば表せる。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント13件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,20,1,,違反,reason/ruleReason の区別は describeReason の条件とケーステストが表す。教える理由を先に出すという体験上の判断は GAME-007 または PZL-009 の遊び方に置く。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,30,1,,一部違反,legend/verdict/text の説明は discriminated union と描画で分かるので削除。labels の組を渡すのは最大幅を確保する共通部品との契約なので、必要なら labels の定義側へ理由のみを移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,55,1,,違反,rejectionReasonLabels と各文字列が表す。本番・チュートリアルとの共通用語は共通定数やテストで表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,64,1,,違反,candidateLabels の check/mate キーと allowed/disallowed 文言の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,70,1,,違反,playableLabels の drop/board の値と describeRejection 等の呼び出しが表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,76,1,,一部違反,試した結果を言うことは playedLabels の名前と過去形で表す。✕側を同じ文言にするのは最大幅を揃える理由なので、幅の制約だけを残すか同じ disallowed 値を共有する。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,85,1,,違反,matedLabels と文言の内容を言い換えるのみ。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,91,1,,違反,describeReason の条件分岐と example-caption.test.ts が規則の出し分けを表す。盤面で読めるものを重複説明しないという製品判断は遊び方の仕様に置く。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,112,1,,一部違反,describeRejection の処理の言い換えは削除。着手失敗では盤面が不変なので現在の position で試行の理由を求めてよいという前提だけを findTsumeShogiExampleRejectionReason 呼び出しの直上に残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,132,1,,違反,describeTsumeShogiExampleCaption の型、caption.kind の分岐、テストで null 等を表す。高さの確保は描画側の契約。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,245,1,,適合,allowed/disallowed の文言組を同一 ID にまとめる理由は HowToPlayVerdict が同じ層内で両方を重ねる契約。ID の形式だけからは分からない理由なので残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,265,1,,一部違反,出しうる行の列挙は名前と switch で表す。最大の行の場所を確保するため全候補を先に用意するという連携理由だけを残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption.ts,301,9,,適合,固定の飛車という代表文字列を用いるのは持駒名の最大文字数を見込んだ幅確保のため。tsumeShogiHandPieceNames の値と照合できる非自明な理由なので残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント7件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,25,3,,違反,GameProgress 型と progress の三項式、ゲーム標準の演出契約で表せる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,31,1,,一部違反,応手、音、進捗、変更通知はフックの処理と game-structure の方針で表す。example が初期化にのみ使われる契約は initialExample の命名にし、親側がリセットで再マウントする制約を必要箇所に残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,71,3,,違反,turnAwaitingReply と useEffect の遅延、session の操作制限の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,75,3,,対象外,Biome の useExhaustiveDependencies 抑制指令。turnAwaitingReply のみで再設定する理由を併記している。指令として対象外。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,98,3,,違反,useHowToPlayExampleSelection と cancel action の実装・テストで Esc の挙動を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,99,3,,適合,hasTsumeShogiExampleChanged を追加条件にする理由は初期選択を図の一部と扱うため。TsumeShogiHowToPlayDialog.test.tsx に未操作 Esc の検証があり、条件の非自明な意図として残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/use-touchable-example.ts,106,3,,適合,安定した callback が必要な理由は TsumeShogiClearAnimation の effect の依存であり、useCallback の選択理由を表す。残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント3件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows.tsx,11,1,,適合,長い CSS 算式の10.25/7.25rem は複数コマと矢印の列幅・間隔を含む。HowToPlayFlowFigures のグリッドと対応する非自明な数値の根拠を記載しており残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows.tsx,18,1,,違反,renderFrame の previous === undefined と operatedSquare の分岐で先頭に枠を出さないことが分かる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows.tsx,47,1,,違反,WrongCheckFlows の inert、flows.map、renderFrame と wrong-check-flows の session 結果で表す。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.test.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント3件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.test.ts,41,1,,違反,performAll の reduce 内で performTsumeShogiExampleAction と replyTsumeShogiExampleDefender を呼ぶことが見える。performActionsAndReplies 等の名前で表し削除。なおテスト内で待ち時間は実際には経過させない。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.test.ts,52,1,,違反,toAction の引数・戻り値の型と return hint が契約を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.test.ts,59,1,,違反,acceptsByProduction の名前、tapTsumeShogiSessionSquare と next.rejection/同一性の条件が意味を表す。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント15件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,51,1,,一部違反,session と attempt の型および performTsumeShogiExampleAction が遷移・選択時の消去を表す。時刻を0に固定する理由（例では時間を測らない）は operatedAt の直上に移す。遊び方で時間を使わない決まりは game-structure にある。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,61,1,,一部違反,played/rejected の説明は result の列挙で分かる。拒否された盤上の手を成らない方で代表させる契約は toAttemptedMove の promote:false の理由を明示する箇所へ移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,70,1,,違反,cancel の分岐は performTsumeShogiExampleSessionAction で selection/promotionChoice を使って表し、テストが挙動を確認する。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,79,1,,違反,playTsumeShogiExampleMove の selected/played と promotionChoice の分岐が操作順を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,98,1,,違反,createTsumeShogiExampleSession の preludeTurns と mainLine[turn*2] および応手の呼び出しが内容を表す。コメントの turns は実際の引数名でもない。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,129,1,,違反,toAttemptedMove の selection 分岐と promote:false が内容を表す。代表手の制約が必要なら61行の契約をこの位置に集約し、重複説明は削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,182,1,,違反,performTsumeShogiExampleAction の next/attempt/reselected と describeTsumeShogiOperation が処理を表す。テストで同じ遷移を確認する。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,209,1,,違反,replyTsumeShogiExampleDefender と next === board.session の早期 return が示す契約。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,224,1,,一部違反,変化を判定する4条件は return の論理式が表すため削除。初期選択が札・手がかりの元で、解除だけでも初期姿から変わるという理由は isSameSelection の条件に残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,285,1,,一部違反,合法手・crop・check/mate・攻方番の条件は実装と example-board.test.ts で表す。持駒の非王手の升まで札を出すと盤面を覆うという表示上の理由のみ、hand && checks.length===0 の分岐直上に移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,345,1,,違反,getTsumeShogiExampleHint の return union、playedTurns/deviated/phase/rejection の分岐とテストで手がかりの条件を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,391,1,,一部違反,列挙型の用語定義はパズルの判定・型へ置く。session の粗い拒否区分だけでは例に必要な理由を出せず puzzle の判定で補うという理由を findTsumeShogiExampleRejectionReason の直上に移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,435,1,,違反,TsumeShogiExampleView の各型・名前が値の内容を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,445,1,,違反,getTsumeShogiExampleView の呼び出し先 listTsumeShogiBoardPieceIds / listTsumeShogiShownMoves 等の共有が明示されている。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board.ts,471,1,,違反,canPlayTsumeShogiExampleMove の isTsumeShogiLegalMove && givesCheck が契約を表す。最初の手かどうかは呼び出し側の責務。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント18件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,12,1,,一部違反,files/ranks だけでは右上起点という座標前提が読み取れないので1筋・一段からの範囲を残すか型で表す。消える端の描画は HowToPlayBoard 側の責務なので削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,18,1,,違反,caption の discriminated union と example-caption.ts の switch、テストで各種の意味と表示を示す。judge の残り手数の契約は listTsumeShogiCandidateMarks にあり、ここでの全列挙説明は削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,36,1,,一部違反,problem/preludeTurns/selection/showsPieceBox/showsStatus は型・名前と呼び出し側で表す。shownAttacks は合法でない手も含むという通常の攻方手との違いを型名または該当フィールド直上で示す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,56,3,,違反,board を boardSfen と命名すれば文字列の形式が表せる。createTsumeShogiPosition の呼び出しでも確認できる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,88,1,,一部違反,pairCrop と files:3 の値はコードで読める。2面を横に並べる幅の制約を選定理由として残すか図のサイズ計算側に集約。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,113,1,,一部違反,玉・金の位置、6升の可否、手順はデータと example-board.test.ts の期待値で表す。王手した金を玉に取らせず逃がすため角・飛で守るという例題設計理由は盤面データの直上に限定して残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,127,1,,違反,attackerHand silver:2 と mainLine の3手、および手数テストで読み取れる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,137,1,,違反,preludeTurns:1、selection gold、caption candidates/mate と example-board.test.ts の札の検証が内容を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,152,1,,違反,mainLine の L*1c と R*1b、caption interposition が表す局面。駒箱の表示は showsPieceBox で示される。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,162,1,,一部違反,歩打ちと逃げ先は mainLine で表す。2三の銀が1二の歩を守り、比較例の王手が成立するという盤データの選択理由だけ残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,181,1,,違反,doublePawnRuleExamples の共通ソースと右側 board の追加の歩、caption rule およびテストが対比の条件を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,192,1,,一部違反,対の左が打てる/右が打てないことはテストで表す。右側の追加銀が逃げ道をふさいで打歩詰になるようにするという最小差分の fixture 選択理由を右側 board の直上に残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,203,1,,違反,同じ board と attackerHand、shownAttacks の 2d1b+/N*1b、caption で成りと打ちの対比を表す。正しい理由は example-board.test.ts と example-caption.test.ts で確かめる。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,226,1,,違反,moveOperationExample の mainLine と shownAttacks を日本語に直した内容。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,236,1,,違反,dropOperationExample の mainLine と shownAttacks を日本語に直した内容。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,246,1,,一部違反,王手・成り・詰みの手順は mainLine とテストで表す。成り選択肢が玉を隠さないよう3三の飛から1三へ動かすという例の局面選択理由だけ、board の直上に残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,259,1,,違反,goalFigure の mainLine と GoalPlayback の listGoalFrames、テスト、GAME-007 が手順・演出を表す。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards.ts,271,1,,一部違反,局面・各手は problem/mainLine と wrongCheck/continuedCheck/otherWrongCheck、テストで表す。龍を盤に残し玉とともに3×3に収める理由は小さいコマで反証を見比べるためという例題選択の前提。wrongCheckFlowFigure の盤データ付近に理由のみ残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-size.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント1件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-size.ts,1,1,,一部違反,モバイルとPCの値そのものは CSS で表す。5.5の除数と3.25remの控除、対の盤面が40remに収まるという計算前提は、共有する GoalPlayback/HowToPlayBoard の寸法制約と照合できるので理由のみ残す。本番より大きく文字を読みやすくするという体験上の方針は GAME-007 に置く。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/use-tsume-shogi-example-view.test.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント1件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/use-tsume-shogi-example-view.test.ts,39,5,,違反,"describe の条件と createTsumeShogiExampleBoard(checkRuleExample)、pressSquare(2,2)、replyTsumeShogiExampleDefender の実行を棋譜に言い換えている。具体的な盤面が必要なら期待値として確認し削除。"
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/use-tsume-shogi-example-view.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント2件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/use-tsume-shogi-example-view.ts,9,1,,一部違反,session を依存にする useMemo の説明は削除。shownMoves の同一参照を保つ理由は TsumeShogiSquareButton の着地アニメーションと use-tsume-shogi-example-view.test.ts の参照同一性の検証にあるため、その useMemo の直上に移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/use-tsume-shogi-example-view.ts,19,3,,対象外,Biome の useExhaustiveDependencies 抑制指令。最終手と応手待ちのみに依存させる理由が添えられているため指令として対象外。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows.test.ts,,,,候補なし,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認し、コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows.ts,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント4件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows.ts,16,1,,違反,frames と wrongCheckCount の型、および listTsumeShogiWrongCheckFlows の check と session.wrongCheckCount、テストで各コマの契約を表す。削除。なお初期コマは応手後ではない。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows.ts,19,3,,一部違反,steps の意味は名前と HowToPlayFlowFigures の props で表す。/ が改行区切りという文字列の非自明な契約は共通の表示部品の型または契約に集約し、必要なら参照だけ残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows.ts,25,1,,一部違反,checkStep の文字列自体の説明は削除。王手と応手を1コマにまとめて矢印で2手を示すという図の読み方は check 関数との連携理由として残すか遊び方の文書へ。語彙の統一は共有定数にする。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows.ts,40,1,,違反,"同じ start/wrong を使う3パターンの構成と wrongCheckCount、wrong-check-flows.test.ts の [1,1,2] が意味を表す。数え方の決まりは PZL-009 評価にある。削除。"
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiPieceBox.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント1件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPieceBox.tsx,5,1,,違反,駒箱を駒台と区別して木の台を描かないという題材の見せ方は PZL-009 等のパズル仕様に置く。札の描画は TsumeShogiBoardLettering と p の実装で示す。コメントは削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiPieceBox/TsumeShogiBoardLettering.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント2件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPieceBox/TsumeShogiBoardLettering.tsx,5,5,,適合,同一文字が複数並ぶ場合も React key を一意にするため index を含める理由。単なるキー生成式の説明でなく重複文字への制約なので残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPieceBox/TsumeShogiBoardLettering.tsx,15,1,,違反,TsumeShogiBoardLettering と getTsumeShogiLetteringGlyphPath、svg 描画が書体の利用を表す。削除。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiPlay.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント2件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPlay.tsx,70,1,,適合,同じ拒否文が続いても aria-live の通知更新を促すため、rejection オブジェクト単位で安定した別 key を付けるという実装の意図。WeakMap と span key の実装に対応するため残す。実際の読み上げ結果の保証とは区別する。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPlay.tsx,140,7,,適合,keydown を window に登録しているが、ダイアログの Esc を横取りしないよう target の範囲を制限する理由。playAreaRef.contains の条件だけでは意図が明確でないため残す。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiPlayStatus.test.tsx,,,,候補なし,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認し、コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/tsume-shogi/ui/TsumeShogiPlayStatus.tsx,,,,確認済み,規約paths対象。固定SHAのファイル全体とTypeScript構文木のトークン間を確認。コメント3件、既存候補と開始行・列一致。抽出漏れ・誤検出なし。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPlayStatus.tsx,9,3,,違反,plies の有無で通知を制御する条件が JSX にあり、TsumeShogiPlayStatus.test.tsx が両方を検証する。チュートリアルで知らせを出さない決まりは PZL-009 にある。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPlayStatus.tsx,16,3,,一部違反,precedingMoveTo の内容は名前と formatTsumeShogiMoveNotation の引数で表せる。表示範囲の先頭でも直前手と同一升なら同と表記する必要があるという非自明な理由だけをそのフォーマッタ呼び出し付近に残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiPlayStatus.tsx,20,1,,一部違反,高さを変えずに盤を動かさない方針は親の固定行と共通の画面仕様へ。min-w-0/truncate と shrink-0 の使い分けは表示領域不足でも詰まない知らせを優先する理由があるため、対象の shrink-0 の直上に理由を残す。

@@ -3,13 +3,11 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type TakuzuTutorialRewindProps = {
-  /** `true` の間、打った数字を消したまま保つ。`false` に戻ると消す動きを外す。 */
   active: boolean;
   onComplete: () => void;
   children: ReactNode;
 };
 
-/** 最初からある数字は始めの盤面に残るので消さない。 */
 const placedTileSelector = '[data-takuzu-tile="placed"]';
 const REWIND_STAGGER_MS = 40;
 const REWIND_DURATION_MS = 220;
@@ -21,7 +19,6 @@ function getWaveStep(element: HTMLElement): number {
   return Number(element.dataset.clearWaveStep ?? 0);
 }
 
-/** 解き終えた画面から、打った数字を上の行から順に消して、始めの盤面へ戻す。 */
 export function TakuzuTutorialRewind({
   active,
   onComplete,
@@ -44,7 +41,6 @@ export function TakuzuTutorialRewind({
           return (
             element.animate?.(rewindKeyframes, {
               duration: REWIND_DURATION_MS,
-              // 完成の波と同じく、数字が `data-clear-wave-step` に持つ行の順で消す。
               delay: getWaveStep(element) * REWIND_STAGGER_MS,
               easing: MOTION_EASING.exit,
               fill: "both",

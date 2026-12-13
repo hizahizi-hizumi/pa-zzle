@@ -10,7 +10,6 @@ type GuideBandsProps = {
   edges: readonly number[];
 };
 
-/** どの相手へ架けられるかを、ロープより広い面で示す。 */
 export function GuideBands({ view, edges }: GuideBandsProps) {
   return (
     <g className={bridgesToneClassNames.guideBand}>

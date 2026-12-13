@@ -25,7 +25,6 @@ export type HitofudePuzzleLevelCombination = {
   boardSize: NumericRange<HitofudePuzzleBoardSize>;
 };
 
-/** 境界は人間の実プレイで確かめる前の暫定値。 */
 export const hitofudePuzzleLevelCombinations = {
   "1": {
     localReasoningSuffices: true,

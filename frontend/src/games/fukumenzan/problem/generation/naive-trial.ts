@@ -2,9 +2,6 @@ import { listFukumenzanSumColumns } from "@/games/fukumenzan/problem/generation/
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 import { type ProblemRandom, shuffleProblemValues } from "@/games/problem-seed";
 
-/**
- * 素朴な解き方を1回試した結果。`placementCount` は試し置きと答えの書き込みの合計。上限を超えたら `solved` は偽。
- */
 export type FukumenzanNaiveTrial = {
   solved: boolean;
   placementCount: number;

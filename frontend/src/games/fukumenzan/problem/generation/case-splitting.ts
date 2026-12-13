@@ -26,13 +26,6 @@ export type FukumenzanBranchReading =
   | { kind: "closure" }
   | { kind: "steps"; stepLimit: number };
 
-/**
- * 場合分けの回数。
- * - 数: 二択も三択も1回と数えた、全部の文字が決まるまでの最短の回数。
- * - `exceeded`: 上限の回数まで調べ尽くしても決まらない。
- * - `stalled`: 許した場合分けがどれも何も消さず、進めない。
- * - `frontier-cap`: 最後の回より前に、調べる盤面が上限を超えて打ち切った。
- */
 export type FukumenzanSplitCount =
   | number
   | "exceeded"
@@ -127,7 +120,6 @@ function precedes(left: QueuedState, right: QueuedState): boolean {
     : left.order < right.order;
 }
 
-/** 手の少ない順（同じ手なら積んだ順）に取り出す二分ヒープへ積む。 */
 function pushState(queue: QueuedState[], item: QueuedState): void {
   queue.push(item);
   let index = queue.length - 1;
@@ -245,7 +237,6 @@ function findsContradictionWithinSteps(
   return false;
 }
 
-/** 変数 `variable` を1回場合分けし、矛盾した値を消した盤面。何も消えなければ `null`。 */
 function splitOnce(
   search: FukumenzanSplitSearch,
   rules: readonly Rule[],

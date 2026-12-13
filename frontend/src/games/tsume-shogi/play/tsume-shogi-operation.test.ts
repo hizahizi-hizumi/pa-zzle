@@ -10,7 +10,6 @@ import {
   undoTsumeShogiSession,
 } from "@/games/tsume-shogi/session/session";
 
-/** 3手詰: ▲2二銀打 △1二玉 ▲1三龍。2一玉・1一銀（攻方）・4三龍、攻方の持駒は銀。 */
 const threePly = parseTsumeShogiProblemText({
   sfen: "7kS/9/5+R3/9/9/9/9/9/9 b Sr2b4g2s4n4l18p 1",
   mainLine: ["S*2b", "2a1b", "4c1c"],

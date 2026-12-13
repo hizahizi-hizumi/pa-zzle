@@ -1,5 +1,4 @@
 type SolitaireStockRecycleMarkProps = {
-  /** 一辺の長さ（px）。 */
   size: number;
 };
 

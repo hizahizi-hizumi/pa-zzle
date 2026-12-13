@@ -8,7 +8,6 @@ import {
 
 const { calculateSolitaireSpeedFullScoreMs } = _private;
 
-// 組札へ運ぶほかの手が20手の配り方。基準時間は 15 + 52 × 2 + 24 × 2 + 20 × 5 = 267秒、0点はその3倍の801秒。
 const workload = { extraMoveCount: 20 };
 const fullScoreMs = 267_000;
 
@@ -94,7 +93,6 @@ describe("calculateSolitairePlayScore", () => {
   });
 
   describe("解き方の代表例を並べた場合", () => {
-    // 基準時間に対する時間の倍率と、取り消した手の数。盤面を戻すと、それまでに打った運びがすべて取り消した手になる。
     const plays = {
       読み切る: { timeRatio: 1.5, retractedMoveCount: 0 },
       試し置きを重ねる: { timeRatio: 1.3, retractedMoveCount: 6 },

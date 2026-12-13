@@ -18,7 +18,6 @@ import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-ja
 
 type ParkingJamTouchableExample = {
   example: ParkingJamExampleBoard;
-  /** 本番の盤面へ渡す、直前の手の知らせ。出ていく動きと、当たって揺れる動きに使う。 */
   operation: ParkingJamOperation | null;
   selectVehicle: (vehicleId: ParkingJamVehicleId) => void;
   move: (
@@ -50,7 +49,6 @@ export function useTouchableExample(
     if (next === example) {
       return;
     }
-    // 本番のプレイと同じく、矢印を出し入れしたら直前の手の動きを下げる。
     setOperation(null);
     setExample(next);
   }

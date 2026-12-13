@@ -18,26 +18,22 @@ import { cn } from "@/lib/utils";
 
 type HitofudePuzzleFigureProps = {
   board: HitofudePuzzleBoard;
-  /** 始点から先端までに通ったマスの番号。 */
+
   path: readonly number[];
   isDeadEnd: boolean;
   solved: boolean;
-  /** 最後に道を延ばせなかった操作が進もうとしたマス。×の印を置き、阻まれたときだけ盤面の反応で点ける。 */
+
   blockedCell?: number | null;
   ref?: Ref<SVGSVGElement>;
 };
 
-/** 図の寸法はマス幅を 1 とした値。 */
 const PATH_LINE_WIDTH = 0.3;
 const START_MARK_RADIUS = 0.2;
 const START_MARK_OUTLINE_WIDTH = 0.07;
 /** 先端は指に隠れるので、マス幅に対して大きめの輪にする。道が始点だけのときも、輪の内に始点の印が見える。 */
 const HEAD_RING_RADIUS = 0.37;
 const HEAD_RING_WIDTH = 0.09;
-/**
- * 行き止まりの先端は、通れないものと同じ色で塗った円に、マスの地の色の横棒を通す（進入禁止の標識の形）。
- * 欠けた輪や回る形は読み込み中に見えるので使わない。
- */
+
 const DEAD_END_HEAD_RADIUS = HEAD_RING_RADIUS + HEAD_RING_WIDTH / 2;
 const DEAD_END_BAR_HALF_LENGTH = 0.24;
 const DEAD_END_BAR_WIDTH = 0.12;
@@ -53,7 +49,6 @@ const BLOCKED_MARK_REACH = 0.26;
 const BLOCKED_MARK_WIDTH = 0.13;
 const BLOCKED_MARK_OUTLINE_WIDTH = 0.25;
 
-/** 阻まれたマスの×の2本の線。マスの中心を原点に描く。 */
 const blockedMarkStrokes = (
   <>
     <line
@@ -76,7 +71,6 @@ function getCellCenter(size: number, cell: number): { x: number; y: number } {
   return { x: column + 0.5, y: row + 0.5 };
 }
 
-/** 盤面の要素を、盤面の反応や演出から探すための印。 */
 export const hitofudePuzzleFigureParts = {
   outline: "data-outline",
   head: "data-head",
@@ -85,12 +79,6 @@ export const hitofudePuzzleFigureParts = {
   blockedMark: "data-blocked-mark",
 } as const;
 
-/**
- * 盤面の絵。マスの塗り・盤面の外形・道・始点・先端を、下から順にこの層で描く。
- * 道が全マスを通り終えたら、先端の輪に代えて終点の印を置き、始点から終点へなぞる光を重ねる。
- * 穴は描かず、盤面の外と同じ地を見せる。外形が、外周の穴を盤面の欠けとして、内側の穴を盤面に開いた穴として縁取る。
- * 道とマスの塗りは、通った順に色を移す（`getPathColor`）。
- */
 export function HitofudePuzzleFigure({
   board,
   path,
@@ -164,7 +152,6 @@ export function HitofudePuzzleFigure({
         const from = centers[index]!;
         return (
           <line
-            // 道の何本目の線かで、通った順の色が決まる。
             // biome-ignore lint/suspicious/noArrayIndexKey: 道の線は並び順そのものが識別になる
             key={index}
             x1={from.x}

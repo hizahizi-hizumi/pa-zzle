@@ -22,7 +22,6 @@ export function getSolitaireSelectionFrameStyle(
   };
 }
 
-/** 列を置き元に選んだときに枠で囲む、手前から続く並びの、列の中での上端と高さ（px）。 */
 export function getSolitaireColumnSelectionFrame({
   column,
   offset,

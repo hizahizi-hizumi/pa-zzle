@@ -3,7 +3,6 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type NanpureTutorialRewindProps = {
-  /** `true` の間、入れた数字を消したまま保つ。`false` に戻ると消す動きを外す。 */
   active: boolean;
   onComplete: () => void;
   children: ReactNode;

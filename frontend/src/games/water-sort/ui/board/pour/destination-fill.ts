@@ -2,15 +2,12 @@ import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animat
 import { getLandedRatio } from "@/games/water-sort/ui/board/pour/pour-timing";
 
 export type DestinationFill = {
-  /** 注ぎ始める前からあった液（段）。 */
   baseSlots: number;
-  /** 注がれている液を、下にある同じ試薬の液とひとつにして描く範囲（段）。 */
   incoming: {
     colorIndex: number;
     fromSlot: number;
     toSlot: number;
   } | null;
-  /** 今の液面（段）。 */
   surfaceSlots: number;
 };
 

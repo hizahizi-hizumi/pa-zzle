@@ -15,7 +15,6 @@ import {
   pickProblemValue,
 } from "@/games/problem-seed";
 
-// 文字は B Y K T H の順。
 const equation: FukumenzanEquation = {
   addends: ["BYK", "KTK"],
   result: "TKHH",

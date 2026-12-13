@@ -29,12 +29,10 @@ import {
 
 const cardMoveEasing = "cubic-bezier(0.2, 0.7, 0.3, 1)";
 
-/** 置けない山が、当たった向きへ押される幅（px）。 */
 const bumpTargetNudgePx = 3;
 const bumpEasing = "ease-out";
 const bumpReturnEasing = "ease-in-out";
 
-/** 置き元を選んでいないときに、札の無い山などを押したときの揺れ。 */
 const invalidPileShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
   { transform: "translateX(-4px)" },
@@ -47,7 +45,6 @@ const invalidPileShakeTiming: RejectionShakeTiming = {
   easing: "ease-out",
 };
 
-/** クリアしたとき、組札を照らす形。 */
 const clearGlowKeyframes: Keyframe[] = [
   { transform: "scale(1)", filter: "brightness(1)" },
   { transform: "scale(1.08)", filter: "brightness(1.2)" },
@@ -55,7 +52,6 @@ const clearGlowKeyframes: Keyframe[] = [
 ];
 const clearGlowEasing = "ease-out";
 
-/** 動いている札を、ほかの山の札より手前に描く。 */
 const travelingZIndex = 1;
 
 type SolitaireBoardMotionOptions = {
@@ -63,13 +59,10 @@ type SolitaireBoardMotionOptions = {
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
   geometry: SolitaireBoardGeometry;
-  /** 列の枚数から盤面の寸法を求める。手を打つ前の札の位置に使う。 */
   getGeometry: (columnLengths: readonly number[]) => SolitaireBoardGeometry;
   getCardElement: (key: SolitaireCardMotionKey) => HTMLElement | undefined;
   getPileElement: (pile: SolitairePile) => HTMLElement | undefined;
-  /** 置き元に選んだ札を囲む枠。札と一緒に向けて戻す。 */
   getSelectionFrameElement: () => HTMLElement | undefined;
-  /** 札が動き始めたら `true`、動き終えたら `false` で知らせる。 */
   onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
 };
@@ -84,11 +77,6 @@ function animateElement(
     : [];
 }
 
-/**
- * 盤面の動き。手を打つと札を置き元から置き先へ移し、置けない山を押すと選んだ札をその山へ向けて戻す。
- * クリアの手では、札が組札に着いてから組札を順に照らし、照らし終えたら `onClearAnimationComplete` で知らせる。
- * 動きを減らす設定では、札を移さず、向けて戻さず、揺らさない。
- */
 export function useSolitaireBoardMotion({
   state,
   selectedSource,

@@ -36,7 +36,6 @@ afterEach(() => {
 
 describe("useTsumeShogiExampleView", () => {
   describe("王手を指して玉方が応じた後の場合", () => {
-    // 選んである3三の金を2二へ指し（▲2二金）、玉が1三へ逃げた（△1三玉）後。
     const replied = replyTsumeShogiExampleDefender(
       performAll(createTsumeShogiExampleBoard(checkRuleExample), [
         pressSquare(2, 2),

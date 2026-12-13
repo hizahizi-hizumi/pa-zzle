@@ -3,14 +3,12 @@ import type { MagicSquareMemo } from "@/games/magic-square/puzzle/state";
 import { scaleByMagicSquareCell } from "@/games/magic-square/ui/board/board-layout";
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 
-/** マスの一辺に対する、メモの字の大きさ。 */
 const MEMO_FONT_RATIO = 0.26;
 
 type CellMemoProps = {
   memo: MagicSquareMemo;
 };
 
-/** 空きのマスに書いたメモ。書ける数の枠を2列×2行に並べ、書いた順に左上から埋める。 */
 export function CellMemo({ memo }: CellMemoProps) {
   return (
     <span

@@ -37,11 +37,6 @@ import type {
 
 export type TsumeShogiTutorialRuleId = "check" | "capture" | "hand";
 
-/**
- * - `square` / `hand`: 盤の升・攻方の持駒を押す。本番と同じく、駒を選んでから行き先の升を押すと指す。
- * - `undo`: 待った。
- * - `defender-reply`: 攻方が指してから間を置いて、決めてある玉方の応手を盤面に指す。
- */
 export type TsumeShogiTutorialAction =
   | { type: "square"; square: TsumeShogiSquare }
   | { type: "hand"; pieceType: TsumeShogiHandPieceType }
@@ -49,25 +44,11 @@ export type TsumeShogiTutorialAction =
   | { type: "undo" }
   | { type: "defender-reply" };
 
-/**
- * 手順で指させる手、または押させる操作。
- * - `move`: 攻方の手。駒（持駒）と行き先の升の両方に印を付ける。
- * - `choice`: 攻方の手。駒（持駒）にだけ印を付け、行き先は自分で選ばせる。`move` は手順を進める手で、成・不成は問わない。
- *   ほかの王手を指すと本番と同じく玉方が逃れ、待ったで戻すまで手順を進めない。
- *   `choosingMessage` は、駒を選んで行き先を探す間の一言。行き先に印が出ない代わりに、王手の升を自分で選ぶことを伝える。
- * - `undo`: 待った。
- */
 export type TsumeShogiTutorialTarget =
   | { type: "move"; move: TsumeShogiMove }
   | { type: "choice"; move: TsumeShogiMove; choosingMessage: TutorialMessage }
   | { type: "undo" };
 
-/**
- * - `target`: 印を付け、手順の間だけ受け付ける手。手の後に玉方が応じたら次の手順へ進む。待ったは押したら進む。
- * - `keySquares`: その手を決める物（決め手）として、押す所と一緒に覆いから抜く升。操作だけを教える手順と待ったの手順では空にし、覆わない。
- * - `strayMessage`: 印の無い所が押されたときの一言。手順の一言のままでは押した手が黙って無視されたように見える手順で、
- *   今は何を指す手順かを言い直す。`null` なら手順の一言のまま印を濃くし直す。
- */
 export type TsumeShogiTutorialStep = TutorialStep<TsumeShogiTutorialRuleId> & {
   target: TsumeShogiTutorialTarget;
   keySquares: readonly TsumeShogiSquare[];
@@ -127,7 +108,6 @@ const [rookDrop, , silverCheck, , goldCapture, , matingDrop] =
 /** 金で飛を取る手の前に、金を飛の隣へ上げる王手。王手した金を飛に取られ、この手数では詰まなくなる。 */
 const capturedCheck = parseTsumeShogiMoveUsi("7c8b");
 
-/** 5手目の前で、金の王手を取る玉方の飛の升。 */
 const defenderRookSquare: TsumeShogiSquare = { file: 7, rank: 2 };
 
 /** 銀で王手をかける玉の升。玉は5手目の前もこの升にいる。 */
@@ -203,10 +183,8 @@ const steps: readonly TsumeShogiTutorialStep[] = [
   },
 ];
 
-/** 入口から完成までの段の数。手順の数と、手を離した後に詰ませる1段。 */
 export const TSUME_SHOGI_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
-/** 手を離す時点で盤面に指してある手の組の数。 */
 const RELEASED_TURN_COUNT = 3;
 
 function startTsumeShogiTutorial(): TsumeShogiTutorialBoardState {
@@ -231,7 +209,6 @@ function playMove(
     : played;
 }
 
-/** 作意を最後まで指した、詰み上がりの盤面。 */
 function getTsumeShogiTutorialGoal(): TsumeShogiTutorialBoardState {
   return problem.mainLine
     .filter((_, index) => index % 2 === 0)
@@ -280,7 +257,6 @@ function isSourceSelected(
         isSameTsumeShogiSquare(selection.square, move.from);
 }
 
-/** 同じ駒（持駒）を同じ升へ指す手か。成・不成は問わない。 */
 function isSameDestinationMove(
   left: TsumeShogiMove,
   right: TsumeShogiMove,
@@ -304,10 +280,6 @@ function getSourceMark(move: TsumeShogiMove): TsumeShogiTutorialMark {
     : { type: "square", square: move.from };
 }
 
-/**
- * 手に印を付ける所。駒（持駒）を選ぶまでは駒に、選んだら行き先の升に付ける。行き先を自分で選ばせる手は、駒にだけ付ける。
- * 玉方の応手を待つ間と、詰んだ後は付けない。行き先を自分で選ばせる手で、ほかの王手を逃れられた後は待ったに付ける。
- */
 export function getTsumeShogiTutorialMark(
   target: TsumeShogiTutorialTarget,
   state: TsumeShogiTutorialBoardState,
@@ -354,10 +326,6 @@ function isTowardMarkedMove(
   }
 }
 
-/**
- * 行き先を自分で選ばせる手で受け付ける操作か。印の駒を選ぶ操作と、選んだ駒を盤の升へ指す操作と、成・不成を選ぶ操作。
- * 選んだ駒をもう一度押して選択を外す操作も受け付ける。
- */
 function isTowardChosenMove(
   state: TsumeShogiTutorialBoardState,
   move: TsumeShogiMove,
@@ -385,7 +353,6 @@ function isTowardChosenMove(
   }
 }
 
-/** 玉方の応手を盤面に指す。手順を進める手への応手なら次の手順へ、ほかの王手への応手（反証）ならルールに合わない手として返す。 */
 function replyAsDefender(
   target: TsumeShogiTutorialTarget,
   state: TsumeShogiTutorialBoardState,
@@ -453,10 +420,6 @@ function performGuided(
   return { state: next, outcome: "continued" };
 }
 
-/**
- * 手を離した後は、本番と同じく盤面が応える。着手させなかった手と、逃れられた王手には、そのわけの一言を添える。
- * 待ったは、逃れられた王手を戻すときだけ受け付け、手を離す前の手順へは戻さない。
- */
 function performFree(
   state: TsumeShogiTutorialBoardState,
   action: TsumeShogiTutorialAction,
@@ -505,10 +468,6 @@ function performTsumeShogiTutorialAction(
     : performFree(state, action);
 }
 
-/**
- * 着手させなかった手と、逃れられた王手のわけ。王手した駒を取られて逃れられたときはそのことを、
- * 玉が動いて逃れたとき（ほかの駒を取って逃れたときも）は逃げ道が残っていたことを言う。
- */
 function describeTsumeShogiTutorialViolation(
   _situation: TsumeShogiTutorialSituation,
   state: TsumeShogiTutorialBoardState,
@@ -544,10 +503,6 @@ function describeTsumeShogiTutorialViolation(
   };
 }
 
-/**
- * 手を離した後に「ヒント」で示す手。逃れられた王手の後は待った、そうでなければ残りの手数のうちに詰む王手。
- * 応手を待つ間と、詰んだ後は `null`。
- */
 export function findTsumeShogiTutorialHint(
   state: TsumeShogiTutorialBoardState,
 ): TsumeShogiTutorialTarget | null {
@@ -579,14 +534,12 @@ export function findTsumeShogiTutorialHint(
   return mating ? { type: "move", move: mating } : null;
 }
 
-/** 手がかりの王手の決め手。王手をかける玉。 */
 export function getTsumeShogiTutorialHintKeySquares(
   state: TsumeShogiTutorialBoardState,
 ): readonly TsumeShogiSquare[] {
   return [findTsumeShogiDefenderKing(state.puzzleState)];
 }
 
-/** 入口から完成までの進み具合（0〜1）。終えた手順の数の割合。 */
 export function getTsumeShogiTutorialProgressRatio(stepIndex: number): number {
   return stepIndex / TSUME_SHOGI_TUTORIAL_PROGRESS_STEP_COUNT;
 }

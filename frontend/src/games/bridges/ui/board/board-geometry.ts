@@ -32,10 +32,6 @@ export const BOARD_MARGIN = 0.4;
 export const WIDE_BOARD_MARGIN = 0.2;
 const WIDE_BOARD_SIDE = 9;
 
-/**
- * 盤面を描く絵の座標。マス幅を 1 とした正方形のマスで、盤面の周りに `margin` の海を置く。
- * - `width`・`height`: 絵の幅と高さ（`viewBox` の大きさ）。
- */
 export type BoardView = {
   board: BridgesBoard;
   margin: number;
@@ -56,7 +52,6 @@ export function createBoardView(board: BridgesBoard): BoardView {
   };
 }
 
-/** 盤面を描いた枠の、画面上の位置と大きさ。 */
 export type BoardFrame = {
   left: number;
   top: number;
@@ -108,7 +103,6 @@ export type BoardRect = { x: number; y: number; width: number; height: number };
 /** 辺の帯の太さ。2本の橋の2枚の板を収め、島の陸より細くして、どの2島の間かを読めるようにする。 */
 const EDGE_BAND_WIDTH = 0.5;
 
-/** 両端の島の陸の縁から縁までを、`thickness` の太さで線に沿わせた帯。`from`・`to` は線の両端（島の中心）。 */
 function getBand(
   from: BoardPoint,
   to: BoardPoint,
@@ -174,10 +168,6 @@ export function getIslandViewRect(view: BoardView, island: number): BoardRect {
 /** 2本の橋の、平行な2枚の板の中心どうしの間隔。2枚の間に海が見え、1本と2本を形で見分けられる幅にする。 */
 export const DOUBLE_BRIDGE_SPACING = 0.3;
 
-/**
- * 橋の本数ぶんの板を、辺の中心線から横へずらす量。
- * `spacing` は2枚の板の中心どうしの間隔（マス幅を 1 とした値）。
- */
 export function getBridgeLineOffsets(
   count: BridgeCount,
   spacing = DOUBLE_BRIDGE_SPACING,
@@ -197,10 +187,8 @@ export type BoardTarget =
  */
 export const ISLAND_HIT_RADIUS = 0.5;
 
-/** 隣の行・列の平行な線の範囲と、真ん中で接する。 */
 export const LINE_HIT_HALF_WIDTH = 0.5;
 
-/** 最も近い2本の線までの距離の差がこれより小さいと、どちらの線かを位置で決めない。交点の中心から片側 0.1 マスほどの帯になる。 */
 export const AMBIGUOUS_DISTANCE_GAP = 0.2;
 
 const pointTolerance = 1e-9;
@@ -321,7 +309,6 @@ const DRAG_ANGLE_TOLERANCE = (25 * Math.PI) / 180;
  */
 const DRAG_LANDING_REACH = 0.7;
 
-/** `cyclesOnRelease` は、指が相手の島に届く前は `false`。 */
 export type DragAim = { edge: number; cyclesOnRelease: boolean };
 
 export function findDragAim(

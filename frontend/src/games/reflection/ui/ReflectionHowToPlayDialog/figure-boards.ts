@@ -5,15 +5,6 @@ import {
 import type { ReflectionEntry } from "@/games/reflection/puzzle/laser";
 import type { ReflectionCueTarget } from "@/games/reflection/ui/board/cue";
 
-/**
- * 遊び方の触れる例1つ。外周の数字と手持ちのピースは、本番の問題と同じく `solution` から求める。
- * - `board`: 例の始まりの盤面。ストックに残るのは、`solution` のピースから `board` に置いた分を引いたもの。
- * - `visibleEntries`: 描く外周の数字。例が言う数字に絞る。渡さなければ、本番と同じくすべて描く。
- * - `focusEntry`: 例の下の判定や起きることを言う外周の数字。
- * - `showsStock`: 盤面の下にストックを描くか。
- * - `hand`: 例が見せる手の、押す所の順。手がかりはこの順に付ける。
- * - `completes`: 揃ったら本番と同じく完成させる例か。完成を教える例だけを真にする。
- */
 export type ReflectionHowToPlayExample = {
   solution: ReflectionBoard;
   board: ReflectionBoard;
@@ -55,7 +46,6 @@ function createLightExample(
   };
 }
 
-/** ピース1つの働きの例。盤面は解き終えた盤面そのもので、描く数字はどれも合っている。 */
 function createPieceExample(
   rows: readonly string[],
   focusEntry: ReflectionEntry,
@@ -64,10 +54,6 @@ function createPieceExample(
   return createLightExample(rows, rows, focusEntry, visibleEntries);
 }
 
-/**
- * 光が通るマスの数と行き先の例。どちらも左1行の数字は「2↗」で、光は右上がりの鏡で上へ曲がる。
- * 合う例は鏡が1行2列にあり、2マスで上2列から出る。合わない例は鏡が1行3列にあり、3マス通って上3列から出る。
- */
 export const countRuleExamples = [
   createLightExample(["./.", "...", "..."], ["./.", "...", "..."], left1, [
     left1,
@@ -79,10 +65,6 @@ export const countRuleExamples = [
   ]),
 ] as const satisfies ReflectionHowToPlayExamplePair;
 
-/**
- * 出た先の数字も合わせる例。どちらも左2行の光は中央の右上がりの鏡で上2列へ3マスで出て、左2行の数字「3↗」と数も印も同じになる。
- * 合う例は上2列の数字も「3↗」。合わない例は、解き終えた盤面の鏡が1行2列にあるので上2列の数字が「2↗」になり、左2行も合わない。
- */
 export const exitRuleExamples = [
   createLightExample(["...", "./.", "..."], ["...", "./.", "..."], left2, [
     left2,
@@ -112,22 +94,16 @@ export const reflectorRuleExamples = [
   createPieceExample(["...", "..o", "..."], left2, [left2, top3]),
 ] as const satisfies ReflectionHowToPlayExamplePair;
 
-/** 両面鏡の例。左2行から入れた光が、縦の両面鏡では3マスで戻り、横の両面鏡では鏡に沿って右2行から出る。 */
 export const doubleMirrorRuleExamples = [
   createPieceExample(["...", ".|.", "..."], left2, [left2]),
   createPieceExample(["...", ".=.", "..."], left2, [left2, right2]),
 ] as const satisfies ReflectionHowToPlayExamplePair;
 
-/** ブラックホールの例。左2行から入れた光が、中央では2マス目で、2行3列では3マス目で吸い込まれる。 */
 export const blackHoleRuleExamples = [
   createPieceExample(["...", ".@.", "..."], left2, [left2, top2]),
   createPieceExample(["...", "..@", "..."], left2, [left2, top3]),
 ] as const satisfies ReflectionHowToPlayExamplePair;
 
-/**
- * 完成の例。右上がりの鏡を置いた盤面で、ストックに残ったブラックホールを3行2列に置くと、すべての数字が合って完成する。
- * 本番と同じく、すべての数字を描き、ストックも描く。
- */
 export const completionRuleExample: ReflectionHowToPlayExample = {
   solution: parseReflectionBoard(["./.", "...", ".@."]),
   board: parseReflectionBoard(["./.", "...", "..."]),
@@ -139,7 +115,6 @@ export const completionRuleExample: ReflectionHowToPlayExample = {
   completes: true,
 };
 
-/** 置き方の例。ストックで右上がりの鏡を選び、1行1列と3行3列に続けて置く。 */
 export const placeOperationExample: ReflectionHowToPlayExample = {
   solution: parseReflectionBoard(["/..", "...", "../"]),
   board: parseReflectionBoard(["...", "...", "..."]),
@@ -152,7 +127,6 @@ export const placeOperationExample: ReflectionHowToPlayExample = {
   ],
 };
 
-/** 移し方の例。1行1列の右上がりの鏡を選び、1行3列へ移す。3行3列の反射鏡を押せば入れ替わる。 */
 export const moveOperationExample: ReflectionHowToPlayExample = {
   solution: parseReflectionBoard(["/..", "...", "..o"]),
   board: parseReflectionBoard(["/..", "...", "..o"]),
@@ -164,10 +138,6 @@ export const moveOperationExample: ReflectionHowToPlayExample = {
   ],
 };
 
-/**
- * 置き換えと戻し方の例。中央の右上がりの鏡を選んでストックの右下がりの鏡を押すと置き換わり、
- * 置き換えた右下がりの鏡を選んでストックの同じ種類を押すとストックに戻る。
- */
 export const swapOperationExample: ReflectionHowToPlayExample = {
   solution: parseReflectionBoard(["...", "./\\", "..."]),
   board: parseReflectionBoard(["...", "./.", "..."]),
@@ -181,9 +151,6 @@ export const swapOperationExample: ReflectionHowToPlayExample = {
   ],
 };
 
-/**
- * 光路の例。本番と同じくすべての数字を描き、合っていない左1行の数字を押して、今の光路と今の光の通るマスの数を出す手を見せる。
- */
 export const laserOperationExample: ReflectionHowToPlayExample = {
   solution: parseReflectionBoard(["./.", "...", "..."]),
   board: parseReflectionBoard(["../", "...", "..."]),
@@ -192,10 +159,6 @@ export const laserOperationExample: ReflectionHowToPlayExample = {
   hand: [{ type: "clue", entry: left1 }],
 };
 
-/**
- * 入口のゴールの盤面。空の盤面から `order` のマスの順に1つずつ置いて、すべての数字を合わせる。
- * 6種類のうち5種類を使い、合った数字が置くたびに増えていくようにする。
- */
 export const goalFigure = {
   solution: parseReflectionBoard([
     ".....",

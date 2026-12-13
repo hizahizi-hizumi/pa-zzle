@@ -95,7 +95,6 @@ export function createJigsawOutlinePath(
   return path.join(" ");
 }
 
-/** 凸凹が辺に沿って占める幅の半分。頭の円の半径で、首はこれより細い。 */
 export function jigsawSeamHalfWidth(seam: JigsawSeam): number {
   return seam.depth * headRadiusPerDepth;
 }

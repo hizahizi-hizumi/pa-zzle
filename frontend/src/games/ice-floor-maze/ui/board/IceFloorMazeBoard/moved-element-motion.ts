@@ -11,7 +11,6 @@ import {
 } from "@/games/ice-floor-maze/ui/board/slide-timing";
 import { MOTION_EASING } from "@/lib/motion";
 
-/** 押し出した雪が縮み始めてから、先のマスで雪山が盛り上がり始めるまでと、盛り上がる長さ。 */
 const MOUND_RISE_DELAY_MS = 90;
 const MOUND_RISE_DURATION_MS = 240;
 
@@ -36,7 +35,6 @@ export function animateIceFloorMazeMovedElements(
   const { pushedSnow, movedBlock } = slide;
   const animations: (Animation | undefined)[] = [];
 
-  // 押し出した先の雪山は、雪が縮み始めた少し後に、つぶれた姿から下を支点に盛り上がって現れる。
   if (pushedSnow) {
     animations.push(
       svg
@@ -59,7 +57,6 @@ export function animateIceFloorMazeMovedElements(
     );
   }
 
-  // 押した滑る氷の塊は、駒が触れた時刻から駒と同じ速さで元のマスから止まったマスへ滑り、止まった時刻に進んだ向きへつぶれて戻る。
   if (movedBlock) {
     const block = svg.querySelector(
       `[data-sliding-block-cell="${movedBlock.to}"]`,

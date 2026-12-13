@@ -15,7 +15,6 @@ import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
  */
 export type BridgesProblem = BridgesBoard;
 
-/** 生成器が扱う正方形の盤面の一辺。どのレベルでどの大きさを出すかは難易度の組み合わせ定義が決める。 */
 export const bridgesBoardSizes = [6, 7, 8, 9, 10] as const;
 
 export type BridgesBoardSize = (typeof bridgesBoardSizes)[number];
@@ -30,25 +29,18 @@ export const bridgesIslandDensities = [
 
 export type BridgesIslandDensity = (typeof bridgesIslandDensities)[number];
 
-/** 架ける橋を2本にする確率。大きいほど数字が大きくなり、2本と1本の配分を読む所が増える。 */
 export const bridgesDoubleBridgeRates = [0.5, 0.65] as const;
 
 export type BridgesDoubleBridgeRate = (typeof bridgesDoubleBridgeRates)[number];
 
-/** 島を置いたとき、ほかの向きの島にも橋を足して輪を作る確率。 */
 export const bridgesExtraBridgeRates = [0.25, 0.45] as const;
 
 export type BridgesExtraBridgeRate = (typeof bridgesExtraBridgeRates)[number];
 
-/** 島を置く代わりに、架けた橋の途中に島を差して橋を2本に分ける確率（分割）。島の数を増やす。 */
 export const bridgesSplitRates = [0.2, 0.45] as const;
 
 export type BridgesSplitRate = (typeof bridgesSplitRates)[number];
 
-/**
- * 広げた盤面の解を、人が読む量の多い盤面へ磨く焼きなましの回数の上限（`refineBridgesLayout`）。0 なら磨かない。
- * 磨くほど、数字の読みで止まり、つながりや1手の先読みを要る盤面に寄る。どのレベルに入るかは分析で決める。
- */
 export const bridgesRefinementSteps = [0, 150, 500, 1500, 2000] as const;
 
 export type BridgesRefinementSteps = (typeof bridgesRefinementSteps)[number];
@@ -60,14 +52,6 @@ export const bridgesLayoutSymmetries = ["none", "point"] as const;
 
 export type BridgesLayoutSymmetry = (typeof bridgesLayoutSymmetries)[number];
 
-/**
- * 磨くときに読みの量を増やす向き（`refineBridgesLayout`）。どのレベルに入るかは分析で決める。
- * - `entry`: 読みを増やさず、配分の読みを1か所までにして、数字と形の質だけを整える。
- * - `count`: 配分（少なくとも1本）と2島を閉じない読みを増やし、組の読みと1手の先読みは減らす。
- * - `closure`: つながりの読み（閉じない読み・唯一の通り道・交差）を増やし、1手の先読みは減らす。
- * - `lookahead`: 1手の先読みを1つにし、それが本数の破れと組の閉じるのを見るように寄せる。
- * - `spots`: 1手の先読みを、2か所以上の別々の場所で要るように増やす。
- */
 export const bridgesRefinementGoals = [
   "entry",
   "count",
@@ -78,13 +62,8 @@ export const bridgesRefinementGoals = [
 
 export type BridgesRefinementGoal = (typeof bridgesRefinementGoals)[number];
 
-/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。 */
 export const BRIDGES_GENERATOR_VERSION = "8";
 
-/**
- * 候補を作る条件。どれも難易度の判定条件ではなく、候補の分布を寄せる生成条件。
- * 問題のレベルは、作った問題を分析・分類して決める。
- */
 export type BridgesGenerationConditions = {
   size: BridgesBoardSize;
   islandDensity: BridgesIslandDensity;
@@ -96,14 +75,12 @@ export type BridgesGenerationConditions = {
   layoutSymmetry: BridgesLayoutSymmetry;
 };
 
-/** 同じ問題を再現するための情報。記録から同じ問題を引き直すときに使う。 */
 export type BridgesProblemIdentity = {
   generatorVersion: typeof BRIDGES_GENERATOR_VERSION;
   seed: ProblemSeed;
   conditions: BridgesGenerationConditions;
 };
 
-/** 記録に残した問題の識別情報。生成器の版が今と違う記録も読み込む。 */
 export type BridgesRecordedProblemIdentity = RecordedProblemIdentity;
 
 export type BridgesIdentifiedProblem = {
@@ -172,7 +149,6 @@ export function isBridgesGenerationConditions(
   );
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentBridgesProblemIdentity(
   value: unknown,
 ): value is BridgesProblemIdentity {

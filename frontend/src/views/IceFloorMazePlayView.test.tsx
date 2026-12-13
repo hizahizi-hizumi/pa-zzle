@@ -77,7 +77,6 @@ function readProblemId(router: PlayRouter): string | null {
   return router.state.location.pathname.split("/").at(-1) ?? null;
 }
 
-/** 盤面の外壁の枠を除いた列数・行数。 */
 function readBoardShape(): IceFloorMazeBoardShape {
   const board = screen.getByRole("img", { name: "盤面" });
   const [, , viewWidth, viewHeight] = (board.getAttribute("viewBox") ?? "")
@@ -130,7 +129,6 @@ describe("IceFloorMazePlayView", () => {
 
       const dialog = within(screen.getByRole("dialog", { name: "検証情報" }));
 
-      // 出題した難易度と、分析し直した分類。
       expect(dialog.getAllByText("レベル 3")).toHaveLength(2);
       expect(dialog.getByText(/^\d+×\d+$/)).toBeTruthy();
       expect(

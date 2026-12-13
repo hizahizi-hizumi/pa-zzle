@@ -5,7 +5,6 @@ import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
 
 type ModeToggleProps = {
   mode: MinesweeperInputMode;
-  /** 次に押す所としてボタンに手がかりを付けるか。 */
   hinted: boolean;
   onChange: (mode: MinesweeperInputMode) => void;
 };

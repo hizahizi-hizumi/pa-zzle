@@ -44,11 +44,6 @@ import { RowDifferenceBar } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/RowDif
 import { terminalSceneColorClassName } from "@/games/takuzu/ui/terminal-scene-colors";
 import { cn } from "@/lib/utils";
 
-/**
- * - `goal`: 入口のゴールの盤面。置き場所の幅（広い画面では幅と高さの小さい方）いっぱいに描き、盤面の縁を一文と面の端にそろえる。
- * - `example`: ルールや操作の例。どの図も、狭い画面では 40px（1行8マスが面に収まらない幅では収まる大きさ）、広い画面では 56px のマス（格子の線を含む）で描く。
- * - `inherited`: 押せない図を並べる置き場所が、収まるようにマスの大きさ（`--takuzu-figure-cell`）を決めて渡す図。
- */
 export type HowToPlayFigureSize = "goal" | "example" | "inherited";
 
 type HowToPlayFigureProps = {
@@ -69,27 +64,16 @@ type HowToPlayFigureProps = {
    * 押せる例の手がかり（破線の枠と指）とは見分けられ、押せそうには見せない。
    */
   currentCells?: readonly number[];
-  /** 押す所を押す向き。手がかりのマスに、押すと入る数字を、この向きで求める。 */
   pressDirection?: TakuzuCycleDirection;
   /**
    * 2行の例で、2つの行で違う列の真下（盤面の縁の外）に、見比べる所の短い線を引くか。
    * 本番の列の違反の印と同じ形と置き場所にし、色だけを文字の色にして、違反と見分けられるようにする。
    */
   marksRowDifferences?: boolean;
-  /**
-   * 行・列に入れられる数を超えたときに、超えた方の数字のすぐ下に、行・列の印と同じ色の線を引くか。
-   * 本番の行・列の印（縁の外の線）は変えずに足し、数えなくても多い方の数字が見えるようにする。印と同じ間合いで出す。
-   */
   marksOverfilledTiles?: boolean;
-  /**
-   * 渡すと、盤面をこの行数の盤面と同じ高さの場所の縦の中央に置く。行数の違う例を横に並べるときに、盤面の縦の中央をそろえる。
-   */
   centeredInRowCount?: number;
-  /** 図の外枠を、ほかの図より濃い色に替えて選んでいることを示すか。外側に線を足さず、外枠そのものの色だけを替える。 */
   outlined?: boolean;
-  /** 押せない図を、読み上げで1枚の絵として伝えるときの名前。渡さない図は読み上げない。 */
   label?: string;
-  /** 渡すと、マスを本番の盤面と同じく押せる（タップで進み、マウスの右クリックで戻る）。 */
   onTapCell?: (
     figureIndex: number,
     direction: TakuzuCycleDirection,
@@ -99,17 +83,14 @@ type HowToPlayFigureProps = {
 
 type LineEdge = "start" | "end";
 
-/** 盤面の外枠の線の太さ。 */
 const frameLineWidthPx = 2;
 
 const outerBorderWidthPx = frameLineWidthPx * 2;
 
-/** `rowCount` 行の盤面の高さ。マスと外枠の線を足す。 */
 function getBoardHeight(rowCount: number): string {
   return `calc(${rowCount} * var(--takuzu-figure-cell) + ${outerBorderWidthPx}px)`;
 }
 
-/** マスの大きさ。 */
 function getCellSizeStyle(
   size: HowToPlayFigureSize,
   columnCount: number,
@@ -139,7 +120,6 @@ function getLineEdge(position: number, length: number): LineEdge | null {
   return position === length - 1 ? "end" : null;
 }
 
-/** 押し方。押す向きでは指で押し、逆の向きではマウスの右ボタンで押す。 */
 const pressGestures = {
   forward: "press",
   backward: "secondary-press",
@@ -159,9 +139,6 @@ function findLineViolation(
     : undefined;
 }
 
-/**
- * 押せるマスの読み上げ名。本番の盤面のマスの読み上げ名に、遊び方だけの見せ方（押すと入る数字、もう1行と違うこと）を添える。
- */
 function getCellName({
   row,
   column,
@@ -202,10 +179,6 @@ function getCellName({
     .join(" ");
 }
 
-/**
- * 盤面と同じマス・数字・違反の印で描く、遊び方の盤面。
- * 違反の印は本番の判定から求め、本番と同じ間合いで出す。行・列の印は盤面と同じく縁の外に出し、置き場所の余白に収める。
- */
 export function HowToPlayFigure({
   example,
   markedExample,
@@ -231,7 +204,6 @@ export function HowToPlayFigure({
   const cells = listTakuzuExampleCells(example);
   const interactive = onTapCell !== undefined;
   // 最初の姿から変わったマスを覚える。変わったことのあるマスの数字だけを現れさせ、最初の姿からある数字は、
-  // 開いたとき・元に戻したとき（例を作り直す）・表示から外したタブへ戻ったときにも動かさない。
   const [initialCells] = useState(cells);
   const [changedCells, setChangedCells] = useState<ReadonlySet<number>>(
     () => new Set(),
@@ -258,7 +230,6 @@ export function HowToPlayFigure({
       aria-label={interactive ? undefined : label}
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
-        // 本番の盤面と同じく、マスの間に線を引かずに画面の1文字分の升目を並べる。
         "relative isolate inline-grid shrink-0",
         takuzuFigureFrameClassName,
         outlined &&
@@ -274,7 +245,6 @@ export function HowToPlayFigure({
         const rowEdge = getLineEdge(column, columnCount);
         const columnEdge = getLineEdge(row, rowCount);
         const hinted = pressedCells.includes(figureIndex);
-        // 最初からある数字は押しても変わらないので、押すと入る数字を示さない。
         const hintTile =
           hinted && !given ? getNextTakuzuCell(cell, pressDirection) : null;
         const previewsHintTile = interactive && cell === null;

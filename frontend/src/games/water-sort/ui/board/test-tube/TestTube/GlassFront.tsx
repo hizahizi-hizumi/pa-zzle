@@ -9,7 +9,6 @@ import {
 
 const outerRadiusY = TUBE_OUTER.bottom - TUBE_BOTTOM_ARC_TOP;
 const innerRadiusY = TUBE_INNER.bottomDepth;
-// 管の壁。外側を下って底を回り、内側を上って戻る、液の外にある帯。
 const WALL_PATH =
   `M${TUBE_OUTER.left} ${TUBE_RIM.bottom} V${TUBE_BOTTOM_ARC_TOP} ` +
   `A${(TUBE_OUTER.right - TUBE_OUTER.left) / 2} ${outerRadiusY} 0 0 0 ${TUBE_OUTER.right} ${TUBE_BOTTOM_ARC_TOP} ` +

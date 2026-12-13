@@ -17,14 +17,12 @@ import type { ProblemId } from "@/games/problem-id";
 import { type GameResultLevel, getGameResultLevel } from "@/games/result";
 
 export type ZukanPlaySource = ClearedProblemSource & {
-  /** 試行の問題を今の問題集で引けないときは `null` を返す。 */
   attemptProblemPlayTarget: (
     attempt: PlayAttempt,
   ) => { difficulty: string; problemId: ProblemId } | null;
 };
 
 export type ZukanGameSource = ZukanPlaySource & {
-  /** 問題集の並び順で返す。 */
   listPoolProblemIds: (difficulty: DifficultyLevel) => readonly ProblemId[];
 };
 
@@ -38,9 +36,7 @@ export type ZukanSolvedProblem = ZukanProblemSlot & {
   kind: "solved";
   bestScore: number;
   fastestElapsedMs: number;
-  /** 手数を数えないゲームでは `null`。 */
   fewestMoves: ClearMoves | null;
-  /** ミスを数えないゲームでは `null`。 */
   fewestMistakes: number | null;
   firstCompletedAt: number;
 };
@@ -54,13 +50,11 @@ export type ZukanProblem = ZukanSolvedProblem | ZukanUnsolvedProblem;
 
 export type ZukanDifficultySection = {
   difficulty: DifficultyLevel;
-  /** 番号の順。 */
   problems: readonly ZukanProblem[];
   solvedCount: number;
 };
 
 export type GameZukan = {
-  /** 難易度の昇順。 */
   sections: readonly ZukanDifficultySection[];
   problemCount: number;
   solvedCount: number;
@@ -264,14 +258,11 @@ export function deriveGameZukan(
 }
 
 export type ZukanContinuation = {
-  /** 最も新しくクリアまたは離脱したプレイの難易度。そのゲームの図鑑の `latestPlayedDifficulty` と同じ。 */
   difficulty: DifficultyLevel;
-  /** そのプレイをクリアまたは離脱した時刻。 */
   playedAt: number;
   attemptedCount: number;
 };
 
-/** 図鑑と同じ履歴を使い、問題集の全問は並べない。 */
 export function deriveZukanContinuation(
   game: ZukanPlaySource,
   records: readonly PlayRecord[],
@@ -325,7 +316,6 @@ export function countZukanProblemsByStatus(
   return counts;
 }
 
-/** 1問の、図鑑の台紙の中の場所。どのゲームの、どの難易度の台紙の、番号の順で何番目の問題か。 */
 export type ZukanSheetPlace = {
   gameId: string;
   difficulty: DifficultyLevel;
@@ -333,7 +323,6 @@ export type ZukanSheetPlace = {
   index: number;
 };
 
-/** 完了記録の問題の、台紙の中の場所。今の問題集で引けない記録には `null` を返す。 */
 export function findZukanSheetPlace(
   game: ZukanGameSource,
   record: PlayRecord,

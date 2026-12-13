@@ -10,9 +10,6 @@ import {
   sumPlayScore,
 } from "@/games/score";
 
-/**
- * 配点・減点幅・基準時間の係数はすべて暫定値で、実プレイで校正する（`ハミルトン路成績評価.md`）。
- */
 export const HITOFUDE_PUZZLE_SCORE_MAXIMUMS = {
   speed: 60,
   accuracy: 40,
@@ -24,15 +21,10 @@ export const HITOFUDE_PUZZLE_SCORE_MAXIMUMS = {
  */
 export const HITOFUDE_PUZZLE_BACKTRACK_PENALTY = 3;
 
-/** 基準時間の係数（暫定値）。盤面を見渡して始める時間。 */
 export const HITOFUDE_PUZZLE_SPEED_INITIAL_RECOGNITION_MS = 5_000;
-/** 基準時間の係数（暫定値）。道が通るマス1つをなぞる時間。 */
 export const HITOFUDE_PUZZLE_SPEED_PER_OPEN_CELL_MS = 500;
-/** 基準時間の係数（暫定値）。引き進めると全マスを通れなくなる手を含む分岐1つで、向きを読み分ける時間。 */
 export const HITOFUDE_PUZZLE_SPEED_PER_FATAL_BRANCH_MS = 3_000;
-/** 基準時間の係数（暫定値）。局所の推論で止まり、先を読む箇所を選ぶ局面1つごとの時間。 */
 export const HITOFUDE_PUZZLE_SPEED_PER_ASSUMPTION_MS = 3_000;
-/** 基準時間の係数（暫定値）。先読みの1手（局面ごとの、試しに選んだ向きから矛盾が見えるまでの最も短い推論の1手）ごとの時間。 */
 export const HITOFUDE_PUZZLE_SPEED_PER_REFUTATION_STEP_MS = 1_000;
 /**
  * 基準時間に数える先読みの手数の合計の上限（暫定値）。
@@ -89,7 +81,6 @@ export function calculateHitofudePuzzleSpeedScoreRule(
   );
 }
 
-/** 基準時間に対するクリア時間の差。負なら基準より速い。 */
 export function calculateHitofudePuzzleTimeDeltaMs({
   elapsedMs,
   workload,
@@ -110,7 +101,6 @@ export function calculateHitofudePuzzlePlayScore({
     elapsedMs,
     calculateHitofudePuzzleSpeedScoreRule(workload),
   );
-  // 正確さは引き直しの回数だけで減点する。解の道との照合は使わない。
   const accuracy = subtractWithFloor(
     HITOFUDE_PUZZLE_SCORE_MAXIMUMS.accuracy,
     backtrackCount * HITOFUDE_PUZZLE_BACKTRACK_PENALTY,

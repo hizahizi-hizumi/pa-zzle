@@ -10,7 +10,6 @@ import {
   undoBridgesSession,
 } from "@/games/bridges/session/session";
 
-// 辺0 = 左上-右上（横）、辺1 = 左上-左下（縦）。両方に1本ずつで解ける。
 const problem = parseBridgesBoard([
   "2.1...",
   "......",
@@ -19,7 +18,6 @@ const problem = parseBridgesBoard([
   "......",
   "......",
 ]);
-// 辺0 = 島0-島1（横）、辺1 = 島0-島2（縦）、辺2 = 島1-島4（縦）、辺3 = 島2-島3（横）。辺2と辺3が交わる。
 const crossingProblem = parseBridgesBoard([
   "1.1...",
   "......",

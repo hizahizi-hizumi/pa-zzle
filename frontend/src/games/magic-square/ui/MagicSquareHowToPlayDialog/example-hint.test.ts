@@ -23,7 +23,6 @@ import {
 const emptyRows = [". . . .", ". . . .", ". . . ."];
 const region = { row: 0, column: 0, rowCount: 1, columnCount: 4 };
 
-/** 1行目が「14（最初から置いてある数） 4 5 空き」の盤面。 */
 const initial: MagicSquareExampleGroupState = {
   sessions: [
     createMagicSquareExampleSession({
@@ -46,7 +45,6 @@ const placeAnswer: MagicSquareExamplePress = {
 };
 const hints = [selectEmptyCell, placeAnswer];
 
-/** `start` の面から押す手を順に押し、最後の面の状態と手がかりの進み具合を返す。 */
 function pressAll(
   presses: readonly MagicSquareExamplePress[],
   hintPresses: readonly MagicSquareExamplePress[] = hints,
@@ -168,7 +166,6 @@ describe("pressMagicSquareExample", () => {
   });
 });
 
-/** 例の最初の姿から手がかりの手を順に押していったときの、押す前ごとと、押し終えた後に示す手がかり。 */
 function listHintsShownWhileFollowing(
   example: MagicSquareHowToPlayExample,
 ): (MagicSquareExamplePress | null)[] {

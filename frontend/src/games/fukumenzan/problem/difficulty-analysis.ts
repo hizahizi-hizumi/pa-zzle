@@ -18,10 +18,6 @@ import {
 import { countFukumenzanSolutions } from "@/games/fukumenzan/problem/generation/exact-solver";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 
-/**
- * 盤面の規模。`2s` は2つ足しで4桁まで、`2l` は2つ足しで5桁以上、`3s` は3つ足しで4桁まで、`3l` は3つ足しで5桁以上
- * （桁は足す数のいちばん長いもの）。
- */
 export type FukumenzanScale = "2s" | "2l" | "3s" | "3l";
 
 export type FukumenzanScaleFeatures = {
@@ -31,26 +27,8 @@ export type FukumenzanScaleFeatures = {
   letterCount: number;
 };
 
-/** 読み手が場合分けなしで全部の文字を決められたか。 */
 export type FukumenzanReaderOutcome = "solved" | "stuck";
 
-/**
- * 読み手の族の端の結果。どの読み手も、要るときだけ安い順に当てるので、当てなかった読み手は持たない。
- * どの読み手も、答えの先頭の文字を最上位の桁の左への繰り上がりとして読み、決まっていない文字と組は両辺で消える文字を除いて数える。
- * - `weakColumns`: 1桁ずつの読みの弱い端。1桁は組4まで書き出し、決まっていない文字が3つ以上で組の多い桁は和の大きさだけで読む。
- *   表は決まった数字を消すだけ。
- * - `strongColumns`: 1桁ずつの読みの強い端。1桁は組を全部書き出し、表の隠れた1つと組の消去も使う。
- * - `weakPairs`: まとめる読みの弱い端。`weakColumns` に、隣の2桁のまとめ（つないだ組8まで、かつ探す手間50まで）を足す。
- *   探す手間は、2桁それぞれの組の数の積。
- * - `strongCombined`: まとめる読みの強い端。`strongColumns` に、隣の2桁（積200まで、多ければつないだ組50まで）・共通の文字を
- *   持つ隣でない2桁（組50まで）・隣の3桁（組12まで）・隣り合わない3桁（組12まで）のまとめを足す。
- * - `strongEquations`: `strongCombined` に、2桁・3桁・全部の桁を桁の重みでまとめた式と、共通の文字を持つ2桁の式の差の読み
- *   （決まっていない変数3つまでは書き出し、多ければ和の大きさ）を足す。
- * - `weakLightColumns`・`strongLightColumns`: 書き出しの多い桁を読まない1桁ずつの読み。決まっていない文字が3つ以上で組が4
- *   （強い端は12）より多い桁を読まない。強い端は隠れた1つと組の消去も使う。
- * - `splitsByClosure`: `weakPairs` から探す手間の上限を外した読み手が、枝を閉包で読む場合分けの回数。
- * - `splitsBySteps`: 同じ読み手が、枝を人の手18手まで追う場合分けの回数。
- */
 export type FukumenzanReaderResults = {
   weakColumns: FukumenzanReaderOutcome;
   strongColumns?: FukumenzanReaderOutcome;
@@ -63,36 +41,15 @@ export type FukumenzanReaderResults = {
   splitsBySteps?: FukumenzanSplitCount;
 };
 
-/**
- * 読みの組。値を仮に置かずに決まるかを、族の端の読み手で言い切れるかで分ける。
- * - `E`: 1桁ずつ読めば決まる（`weakColumns` が解く）。
- * - `mE`: 1桁ずつの読みの端の間の余白（`weakColumns` は止まり、`strongColumns` が解く）。
- * - `H1`: 1桁ずつではどう読んでも止まり、隣の桁と少ない組を突き合わせれば決まる（`weakPairs` が解く）。
- * - `mH`: まとめる読みの端の間の余白（`weakPairs` は止まり、`strongCombined` か `strongEquations` が解く）。
- * - `H2`: どうまとめて読んでも、値を仮に置く場合分けが要る。
- */
 export type FukumenzanReadingClass = "E" | "mE" | "H1" | "mH" | "H2";
 
-/**
- * E の中の1桁の重さ。`E1` は書き出しの少ない桁だけで決まる（`weakLightColumns` が解く）。`E2` は、決まっていない文字が3つ
- * ある桁を和の大きさか大きな書き出しで読まなければ決まらない（`strongLightColumns` も止まる）。`between` はその間の余白。
- */
 export type FukumenzanColumnWeight = "E1" | "E2" | "between";
 
-/** どの規模の盤面で、1桁の重さと場合分けの回数を測るか。ほかの規模では当てない。 */
 export type FukumenzanAnalysisScope = {
   columnWeightScales: ReadonlySet<FukumenzanScale>;
   splitScales: ReadonlySet<FukumenzanScale>;
 };
 
-/**
- * 1問の分析。
- * - `invalid`: 解が1つでない。
- * - `unsupported`: 場合分けの重さを測れない。`cause` は、枝を閉包で読んでも許した場合分けで進めない（`stalled`）か、
- *   調べる盤面が上限を超えた（`frontier-cap`）か。
- * - `analyzed`: `splitCount` は、場合分けを測る規模の H2 で、枝を閉包で読む人と18手で追う人のどちらも上限の回数までで解けた
- *   ときの、18手で追う人の回数。どちらかが上限を超えたか進めなかったら `exceeded`。
- */
 export type FukumenzanDifficultyAnalysis =
   | { status: "invalid" }
   | {
@@ -325,10 +282,6 @@ function isWithinSplitLimit(count: FukumenzanSplitCount | undefined): boolean {
   );
 }
 
-/**
- * 一意解かを確かめ、読み手の族の端を当てて、読みの組・1桁の重さ・場合分けの回数を求める。
- * 1桁の重さと場合分けの回数は、`scope` が挙げる規模の盤面でだけ測る。
- */
 export function analyzeFukumenzanDifficulty(
   problem: FukumenzanProblem,
   scope: FukumenzanAnalysisScope,

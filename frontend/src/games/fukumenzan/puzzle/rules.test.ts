@@ -25,7 +25,6 @@ function parseEquation(text: string): FukumenzanEquation {
   return { addends: left!.split("+"), result: result! };
 }
 
-/** 式の文字列と、同じ形の数字の式（例 `985+515=1500`）を並べて、文字ごとの数字を読む。 */
 function readSolution(equationText: string, digitsText: string): Assignment {
   const solution = new Map<string, FukumenzanDigit>();
   for (const [index, letter] of [...equationText].entries()) {
@@ -113,7 +112,6 @@ function judgeNaively(equation: FukumenzanEquation, assignment: Assignment) {
   return { miscalculatedColumns, leadingZeroLetters, solved };
 }
 
-// 足す数が2つで同じ長さ・違う長さの式と、足す数が3つで同じ長さ・違う長さの式の代表。
 const solvedEquations = [
   ["BYK+KTK=TKHH", "985+515=1500"],
   ["LLJH+LHW=JAWCJ", "9913+938=10851"],
@@ -183,7 +181,6 @@ describe("isFukumenzanSolved", () => {
 
 describe("listFukumenzanMiscalculatedColumns", () => {
   describe("一の位から2桁が埋まり、十の位だけ合わない場合", () => {
-    // 一の位は K + K = 5 + 5 = 10 で H の 0 と合う。十の位は Y + T と繰り上がりで 8 + 2 + 1 = 11 になり、H の 0 と合わない。
     const equation = parseEquation("BYK+KTK=TKHH");
     const state = createState(
       equation,
@@ -222,7 +219,6 @@ describe("listFukumenzanMiscalculatedColumns", () => {
   });
 
   describe("全部の桁が合い、いちばん左の桁から繰り上がる場合", () => {
-    // 56 + 47 = 103 は、どの桁の一の位も答えと合うが、答えの2桁に収まらない。
     const equation = parseEquation("AB+CD=EF");
     const state = createState(
       equation,
@@ -257,7 +253,6 @@ describe("listFukumenzanLeadingZeroLetters", () => {
   test("0 を入れた、2桁以上の数の先頭の文字だけを返すこと", () => {
     const letters = listFukumenzanLeadingZeroLetters(equation, state);
 
-    // N V U F T
     expect(letters).toEqual([2]);
   });
 });

@@ -23,11 +23,6 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/**
- * 候補の作り方。答えの魔方陣から、読むモデル（段 `maxTier` まで）で解ける限りマスを空け、仕上げる。
- * - `add-back`: 空けたマスのうち `count` マスを無作為に戻す（易しめの候補）。
- * - `polish`: 戻さずに、与える数の入れ替え・外す・足すを試し、`target` のレベル向けの点を下げない向きに磨く。
- */
 export type MagicSquareCandidateConditions = {
   size: MagicSquareBoardSize;
   maxTier: number;
@@ -44,7 +39,6 @@ function formatFinish(
     : `add${finish.count}`;
 }
 
-/** 生成条件の名前。例: `5-T3-polish5`（5×5 を段3まで減らし、レベル5向けに磨く）、`4-T2-add1`（4×4 を段2まで減らし、1マス戻す）。 */
 export function formatMagicSquareCandidateConditions({
   size,
   maxTier,
@@ -53,7 +47,6 @@ export function formatMagicSquareCandidateConditions({
   return `${size}-T${maxTier}-${formatFinish(finish)}`;
 }
 
-/** 生成条件ごとの `index` 番目の候補の名前。候補の乱数の種にもする。 */
 export function formatMagicSquareCandidateId(
   conditions: MagicSquareCandidateConditions,
   index: number,
@@ -61,7 +54,6 @@ export function formatMagicSquareCandidateId(
   return `ms${formatMagicSquareCandidateConditions(conditions)}-${index}`;
 }
 
-/** 候補は、生成条件と候補の番号だけで決まる。 */
 export function createMagicSquareCandidateRandom(
   conditions: MagicSquareCandidateConditions,
   index: number,
@@ -73,12 +65,10 @@ export function createMagicSquareCandidateRandom(
 
 export type MagicSquareGivensReduction = {
   givens: number[];
-  /** 空けると読むモデルで解けなくなったので、戻したマス（空けた順）。 */
   keptCells: number[];
   readCount: number;
 };
 
-/** `cellOrder` の順に1マスずつ空け、読むモデル（段 `maxTier` まで）で解けなくなるマスは戻す。 */
 export function reduceMagicSquareGivens(
   size: number,
   solution: MagicSquareGrid,
@@ -100,14 +90,10 @@ export function reduceMagicSquareGivens(
   return { givens, keptCells, readCount };
 }
 
-/** 磨く回数。 */
 const POLISH_ITERATION_COUNT = 200;
-/** 1回の磨きで、与える数を入れ替える割合と、入れ替えか外す割合（残りは足す）。 */
 const POLISH_SWAP_RATIO = 0.7;
 const POLISH_SWAP_OR_REMOVE_RATIO = 0.9;
-/** 磨くときに一致を確かめる読み方で、基準とレベルが違うごとに引く点。 */
 const POLISH_DISAGREEMENT_PENALTY = 15;
-/** 進まない盤面の点。 */
 const POLISH_REJECTED_SCORE = -1e9;
 
 /**
@@ -132,9 +118,6 @@ function isPolishable(features: MagicSquareReadingFeatures): boolean {
   );
 }
 
-/**
- * L5 向けの点: 入口が無く、最初の所が段3（巡が多いほど高い）で、深い所が多い盤面を高くする。巡が3を超える分と入口は引く。
- */
 export function scoreMagicSquarePolishForLevel5(
   features: MagicSquareReadingFeatures,
 ): number {
@@ -157,10 +140,6 @@ export function scoreMagicSquarePolishForLevel5(
   );
 }
 
-/**
- * L4 向けの点: 入口が無く、最初の所が段2・1巡で、途中に段3の所か段2で4巡以上の所がある盤面を高くする。
- * 最初の所が段3か段2で2巡以上の盤面（L5 の側）は引く。
- */
 export function scoreMagicSquarePolishForLevel4(
   features: MagicSquareReadingFeatures,
 ): number {
@@ -184,10 +163,6 @@ export function scoreMagicSquarePolishForLevel4(
   );
 }
 
-/**
- * 磨く点（`features` は段 `maxTier` までで読んだ特徴）から、一致を確かめる読み方で基準とレベル（基準は巡の上限を当て、
- * 読み方は当てない）が違うごとに引いた点。読むモデルを呼んだ回数も返す。
- */
 function evaluatePolish(
   size: number,
   givens: MagicSquareGrid,
@@ -223,10 +198,6 @@ function evaluatePolish(
   };
 }
 
-/**
- * 与える数の入れ替え（1つ外して別の1マスを与える）・外す・足すを `POLISH_ITERATION_COUNT` 回試し、
- * 読むモデル（段 `maxTier` まで）で解ける盤面のうち、点を下げないものへ進む。
- */
 export function polishMagicSquareGivens(
   size: number,
   solution: MagicSquareGrid,
@@ -291,11 +262,9 @@ export function polishMagicSquareGivens(
 export type MagicSquareCandidate = {
   solution: MagicSquareGrid;
   givens: number[];
-  /** 候補を作るのに読むモデルを呼んだ回数。 */
   readCount: number;
 };
 
-/** 答えの魔方陣を作り、与える数を減らし、仕上げる。同じ乱数列には同じ候補を返す。 */
 export function generateMagicSquareCandidate(
   { size, maxTier, finish }: MagicSquareCandidateConditions,
   random: ProblemRandom,

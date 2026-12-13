@@ -218,8 +218,6 @@ describe("useBridgesPlay", () => {
   });
 
   describe("全部の島がちょうどのまま、2組に分かれた盤面の場合", () => {
-    // 島: 0 (0,0)、1 (0,5)、2 (5,0)、3 (5,5)。辺: 0 = 島0-島1、1 = 島0-島2、2 = 島1-島3、3 = 島2-島3。
-    // 上の2島と下の2島を1本ずつでつなぐと、どの島もちょうどのまま2組に分かれる。
     const corners: BridgesPooledProblem = {
       ...initial,
       problem: parseBridgesBoard([

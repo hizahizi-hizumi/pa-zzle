@@ -15,7 +15,6 @@ export type ZukanViewedStatus = Exclude<ZukanProblemStatus, "untouched">;
 
 export type ZukanViewedSection = Readonly<Record<ProblemId, ZukanViewedStatus>>;
 
-/** 持たない難易度は、まだ見たことが無いものとする。 */
 export type ZukanViewedStatuses = Partial<
   Record<DifficultyLevel, ZukanViewedSection>
 >;
@@ -25,7 +24,6 @@ export type ZukanProblemChange =
   | { kind: "raised"; previousStatus: GameResultLevel };
 
 export type ZukanChanges = {
-  /** 変化の無い難易度は持たない。 */
   byDifficulty: Partial<
     Record<DifficultyLevel, ReadonlyMap<ProblemId, ZukanProblemChange>>
   >;
@@ -93,7 +91,6 @@ export function findZukanChanges(
       if (problem.kind !== "solved") {
         continue;
       }
-      // 前回の状態に無い難易度は、その難易度の問題を前回は解いていなかったものとする。
       const change = findProblemChange(
         getGameResultLevel(problem.bestScore),
         lastViewed[difficulty]?.[problem.problemId],

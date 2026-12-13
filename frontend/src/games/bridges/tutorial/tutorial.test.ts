@@ -53,7 +53,6 @@ function cycle(progress: Progress, edge: number): Progress {
   });
 }
 
-/** 手順の辺を、前から順に手順の本数まで押す。押すたびに `onPress` を呼ぶ。 */
 function finishStep(
   start: Progress,
   step: BridgesTutorialStep,
@@ -77,7 +76,6 @@ function finishSteps(count: number): Progress {
   return progress;
 }
 
-/** `index` 番目の手順を始めた時点の盤面と手に入れたルール。 */
 function getStepStart(index: number): {
   bridges: readonly BridgeCount[];
   earnedRuleIds: readonly BridgesTutorialRuleId[];
@@ -100,7 +98,6 @@ function messageOf(progress: Progress) {
   });
 }
 
-/** 島 `island` から決まる、辺ごとの少なくとも要る本数。 */
 function deduceTargets(
   bridges: readonly BridgeCount[],
   ruleIds: readonly BridgesTutorialRuleId[],

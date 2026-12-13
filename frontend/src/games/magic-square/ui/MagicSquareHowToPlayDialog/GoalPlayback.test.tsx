@@ -22,7 +22,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS, GOAL_CLEAR_DELAY_MS } =
   _private;
 
-/** クリア演出の動きが終わってから完了するまでの間より長い時間。 */
 const CLEAR_ANIMATION_HOLD_MS = 2000;
 
 const givenCount = goalBoard.givens.cells.filter(
@@ -35,7 +34,6 @@ function getGoalBoard(): HTMLElement {
   return screen.getByRole("img", { name: "ゴールの盤面" });
 }
 
-/** ゴールの盤面に描かれている、最初から置いてある数と置いた数の数。 */
 function countDrawnValues(): { given: number; placed: number } {
   const cells = [...getGoalBoard().querySelectorAll("button[aria-label]")];
   const filled = cells.filter(
@@ -45,7 +43,6 @@ function countDrawnValues(): { given: number; placed: number } {
   return { given, placed: filled.length - given };
 }
 
-/** ゴールの盤面の列の端の合計の読み上げ。 */
 function readLineSums(): string[] {
   return [...getGoalBoard().querySelectorAll(".sr-only")]
     .map((label) => label.textContent ?? "")

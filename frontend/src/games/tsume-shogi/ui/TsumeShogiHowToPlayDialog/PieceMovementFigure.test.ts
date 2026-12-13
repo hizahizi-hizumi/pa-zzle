@@ -10,7 +10,6 @@ import {
 
 const { pieceMovements } = _private;
 
-/** SFEN の盤面の駒の字。 */
 const sfenLetters = {
   rook: "R",
   dragon: "+R",
@@ -38,7 +37,6 @@ function listProductionSquares(type: keyof typeof sfenLetters): string[] {
   return [...new Set(squares)].sort();
 }
 
-/** 図の点と矢印から、5五の駒が行ける升。右が筋の小さい側、下が段の大きい側。矢印はその向きの盤の端まで。 */
 function listFigureSquares(type: keyof typeof sfenLetters): string[] {
   const squares = pieceMovements[type].flatMap(({ dx, dy, ranging }) => {
     const reached: string[] = [];

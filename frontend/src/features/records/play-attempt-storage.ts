@@ -41,7 +41,6 @@ export function readPlayAttempts(
   return parsePlayAttempts(readStoredPlayAttempts(storage));
 }
 
-/** `subscribePlayAttempts` と組み合わせて、画面を保存内容へ追従させる。 */
 export function readPlayAttemptsSnapshot(): readonly PlayAttempt[] {
   const stored = readStoredPlayAttempts(getDefaultStorage());
   if (snapshot?.stored !== stored) {
@@ -91,7 +90,6 @@ export function startPlayAttempt(
   updatePlayAttempts(storage, (attempts) => {
     const existing = attempts.find((entry) => isSamePlayStart(entry, attempt));
     if (!existing) return [...attempts, attempt];
-    // 戻る・再読み込みから同じ挑戦へ復帰した場合は離脱扱いを解除する。
     return existing.abandonment === null
       ? null
       : attempts.map((entry) =>

@@ -58,7 +58,6 @@ import { TouchableRuleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/To
 type TakuzuHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -92,7 +91,6 @@ function renderRule(
   }: RuleExampleOptions = {},
 ) {
   const arrangement = getArrangement(examples);
-  // 横に並べた例は、盤面の縦の中央を、いちばん行の多い例の盤面の縦の中央にそろえる。判定の言葉は面が下でそろえる。
   const centeredInRowCount =
     arrangement === "side-by-side"
       ? Math.max(...examples.map(({ board }) => board.rows.length))
@@ -117,7 +115,6 @@ function renderRule(
 
 function ignoreFigurePress() {}
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、
 // リセットと別の問題は新しいプレイを始める。数えるものは、プレイ画面の上部と同じ呼び名で言う。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
@@ -169,28 +166,22 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   })),
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(TAKUZU_SCORE_MAXIMUMS) as [
   keyof typeof TAKUZU_SCORE_MAXIMUMS,
   number,
 ][];
 
 const scoreLeads = {
-  // 何を数えて何点引くかは直後の行が言うので、引いていく元と下限だけを言う。
   accuracy: `${TAKUZU_SCORE_MAXIMUMS.accuracy}点から/引いていきます。/0点より/下には/なりません。`,
-  // 結果画面の採点基準と同じく、問題ごとの基準時間との差で決まり、どこまで下がるかを言う。
   speed: `問題ごとの/基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${TAKUZU_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof TAKUZU_SCORE_MAXIMUMS, string>;
 
-/** 1回ごとに引く点。score.ts の減点と同じ値から出す。 */
 function formatDeduction(penalty: number): string {
   return `1回 −${penalty}点`;
 }
 
-/** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof TAKUZU_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、空きのマスの数と、次の一手を探し直す局面と、行・列を丸ごと読む局面の数で長くなる。
     // 行・列を丸ごと読む局面は、残りの空きに入る並べ方を比べて決める局面なので、遊ぶ人が盤面でする考え方で言う。
     return (
       <HowToPlayScoreRow
@@ -234,10 +225,6 @@ function renderScoreRows(item: keyof typeof TAKUZU_SCORE_MAXIMUMS) {
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * ルールの例は、本番の判定と遷移で動き、ルールに反すると本番と同じ印と ✕ がその場で付く。
- */
 export function TakuzuHowToPlayDialog({
   open,
   onClose,
@@ -310,13 +297,11 @@ export function TakuzuHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
               text={`「${undo}」で/1つ前の盤面に/戻します。`}
-              // 本番の session では、待ったは経過時間を変えず、置き直しの記録も操作の前に戻すので、取り消した置き直しは数えない。
               note={`時間は/そのままです。/取り消した置き直しは/数えず/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

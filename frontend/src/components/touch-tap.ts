@@ -49,7 +49,6 @@ export function useTouchTap(): {
           onPointerUp(event) {
             if (event.pointerType === "mouse" || !event.isPrimary) return;
             if (isDisabled(event.currentTarget)) return;
-            // 押したまま指を外へずらして離したときは、click と同じく押さなかったことにする。
             if (!isInsideElement(event)) return;
             lastTouchTapAtRef.current = event.timeStamp;
             onTap();

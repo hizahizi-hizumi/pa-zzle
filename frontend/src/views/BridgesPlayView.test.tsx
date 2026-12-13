@@ -128,7 +128,6 @@ function tapBetween([from, to]: EdgeEnds): void {
   fireEvent.pointerUp(board, { ...touch, ...pointToward(from, to, 0.65) });
 }
 
-/** 盤面の読み上げの、島ごとの行（「1行3列の島 数字2 橋1本 ちょうど」）。 */
 function readIslands(): string[] {
   return within(getBoard())
     .getAllByRole("listitem")
@@ -150,7 +149,6 @@ function readIsland([row, column]: CellPosition): string {
   )!;
 }
 
-/** 橋の無い盤面では、どの辺にも架けられる。 */
 const firstEdge = getEdgeEnds(0);
 
 function placeBoard(): void {
@@ -295,7 +293,6 @@ describe("BridgesPlayView", () => {
 
       const dialog = within(screen.getByRole("dialog", { name: "検証情報" }));
 
-      // 出題した難易度と、分析し直した判定。
       expect(dialog.getAllByText("レベル 3")).toHaveLength(2);
       expect(dialog.getByText(/^一意（探索 \d+局面）$/)).toBeTruthy();
     });

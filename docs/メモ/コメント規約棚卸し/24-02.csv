@@ -1,0 +1,171 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,tools/semantic-lint/cache/decision-cache.ts,12,1,,違反,decisionCachePathでrootと定数をresolveする。名前と実装に重複、削除。
+comment,tools/semantic-lint/cache/decision-cache.ts,15,1,,適合,keyと保存形式の互換性を同じversionで管理する理由。decisionCacheKey・serializeEntry・parseEntryで共通利用、変更時の更新条件を残す。
+comment,tools/semantic-lint/cache/decision-cache.ts,21,1,,一部違反,unitContextViewとlookupCacheが根拠。閾値等をkeyに入れない理由と文脈の省略条件は残す。入力の列挙は型、partsの順はテストへ。無関係でもreport指定unitは残るため説明を正す。
+comment,tools/semantic-lint/cache/decision-cache.ts,53,1,,適合,engine/run.tsのcache保存はbuildDiagnosticsより前。閾値変更後も再利用する前提はCachedDecisionの型だけでは読めず残す。
+comment,tools/semantic-lint/cache/decision-cache.ts,80,1,,一部違反,provider応答ごとの追記で中断時の判定が残る理由はputとengine/run.tsの保存処理に裏付け。JSONL・compact・読めない行の説明は実装と重複、理由をput直上へ。
+comment,tools/semantic-lint/cache/decision-cache.ts,142,7,,適合,catchでwriteErrorを保持し判定結果を失わない。closeDecisionCacheも警告のみ。失敗を伝播させない理由を残す。
+comment,tools/semantic-lint/cache/decision-cache.ts,149,3,,違反,writeError getterと143行の??=から最初の失敗と分かる。必要ならfirstWriteErrorに改名、削除。
+comment,tools/semantic-lint/cache/decision-cache.ts,154,3,,違反,cutoff・sort・slice・usedAtの処理で表現済み。compactのテストで保持条件を保証し削除。
+comment,tools/semantic-lint/catalog/frameworks/react.yaml,1,1,,違反,name:reactとkind:frameworkで表現済み。削除。
+comment,tools/semantic-lint/catalog/frameworks/react.yaml,2,1,,対象外,内容のない区切り行。削除可。
+comment,tools/semantic-lint/catalog/frameworks/react.yaml,3,1,,違反,containsと19・31行の正規表現の言い換え。units.yamlのdescriptionとqueryに委ね削除。
+comment,tools/semantic-lint/catalog/frameworks/react.yaml,4,1,,違反,29行wrapperの正規表現と@unit位置から読める。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/frameworks/react.yaml,5,1,,違反,40・45行の正規表現と@unitに重複。削除。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,1,1,,違反,name:vitestとkind:frameworkに重複。削除。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,2,1,,対象外,内容のない区切り行。削除可。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,3,1,,違反,18・37行のcallee条件に重複。修飾付きの挙動は抽出テストで表現、削除。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,4,1,,違反,17・19・36・38行の引数条件に重複。削除。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,5,1,,違反,call_expressionの外側の@unitが範囲を決める。test.eachのケースを抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,21,7,,違反,@title @unitとunits.yamlのreport:titleに重複。削除。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,22,7,,適合,title自体が本文のためsymbolを生成しない設計理由。testのsymbolとの対比とproviderのstate生成が根拠、残す。
+comment,tools/semantic-lint/catalog/frameworks/vitest.yaml,40,7,,違反,@title @unitとunits.yamlのtest-group-titleのreport:titleに重複。削除。
+comment,tools/semantic-lint/catalog/languages.yaml,1,1,,違反,extensions・grammar・catalogのlanguageForで表現済み。削除。
+comment,tools/semantic-lint/catalog/languages.yaml,2,1,,対象外,内容のない区切り行。削除可。
+comment,tools/semantic-lint/catalog/languages.yaml,3,1,,違反,拡張子の一意性はunits/catalog.tsの言語登録検査で保証する契約。検査・テストに委ね削除。
+comment,tools/semantic-lint/catalog/languages.yaml,4,1,,違反,grammar.packageとgrammar.wasmに重複。削除。
+comment,tools/semantic-lint/catalog/languages.yaml,5,1,,適合,scopesがouter/innerの判定にも使われるのは配列値だけでは読めない。units/extract.tsのscope抽出・plannerの文脈連結に対応、残す。
+comment,tools/semantic-lint/catalog/languages.yaml,6,1,,一部違反,markerのref置換はlayoutのrenderMarkerに重複。判定stateに入れるため言語上のコメント形にする制約は残す。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,1,1,,違反,kind・name・languagesから読める。削除。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,2,1,,違反,statementのprogram等の親指定の言い換え。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,3,1,,違反,波括弧なし本体とfor初期化式はqueryの親条件で除外される。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,21,7,,違反,commentとdoc-commentの正規表現で表現済み。削除。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,22,7,,適合,triple-slashを除外する理由は構文上の指令であり説明コメントでないため。28行の否定条件の直上へ移す。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,23,7,,適合,本文とsymbolの重複を避ける理由。units.yamlのreport:commentとsymbolなしの設定に対応、残す。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,30,7,,違反,34行の正規表現が空ブロックを除外する。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/syntax/javascript.yaml,36,7,,適合,複数名の分割代入を単一名unitから外す理由はidentifier制約だけでは読めない。残す。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,1,1,,違反,kind・name・languagesから読める。削除。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,2,1,,違反,statementのprogram等の親指定の言い換え。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,3,1,,違反,波括弧なし本体とfor初期化式はqueryの親条件で除外される。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,21,7,,違反,commentとdoc-commentの正規表現で表現済み。削除。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,22,7,,適合,triple-slashを除外する理由は構文上の指令であり説明コメントでないため。28行の否定条件の直上へ移す。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,23,7,,適合,本文とsymbolの重複を避ける理由。units.yamlのreport:commentとsymbolなしの設定に対応、残す。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,30,7,,違反,34行の正規表現が空ブロックを除外する。抽出テストに委ね削除。
+comment,tools/semantic-lint/catalog/syntax/typescript.yaml,36,7,,適合,複数名の分割代入を単一名unitから外す理由はidentifier制約だけでは読めない。残す。
+comment,tools/semantic-lint/catalog/units.yaml,1,1,,違反,unitsのキーとcompileRuleのunits.has検査に重複。削除。
+comment,tools/semantic-lint/catalog/units.yaml,2,1,,対象外,内容のない区切り行。削除可。
+comment,tools/semantic-lint/catalog/units.yaml,3,1,,対象外,次の3行の見出しのみ。整理時に削除可。
+comment,tools/semantic-lint/catalog/units.yaml,4,1,,一部違反,fileのdescriptionとlevelの説明は重複。未知言語にも適用できる理由はplannerのfile扱いに対応、文書へ集約。
+comment,tools/semantic-lint/catalog/units.yaml,5,1,,違反,syntaxの意味と配置はcatalog/syntax及びcatalog読込に重複。削除。
+comment,tools/semantic-lint/catalog/units.yaml,6,1,,違反,frameworkの意味と配置はcatalog/frameworks及びcatalog読込に重複。削除。
+comment,tools/semantic-lint/catalog/units.yaml,7,1,,対象外,内容のない区切り行。削除可。
+comment,tools/semantic-lint/catalog/units.yaml,8,1,,一部違反,contextの用途はdomain/model.tsのcontextIdsとlayoutのclosureに重複。カタログ作者向けの意味契約はREADMEへ集約。
+comment,tools/semantic-lint/catalog/units.yaml,9,1,,違反,outerはscope包含判定とtestのsetup設定で表現できる。例をテストへ。
+comment,tools/semantic-lint/catalog/units.yaml,10,1,,違反,innerはscope包含判定とsetupのtest設定で表現できる。例をテストへ。
+comment,tools/semantic-lint/catalog/units.yaml,11,1,,違反,fileは同一fileでのscope判定の言い換え。削除。
+comment,tools/semantic-lint/catalog/units.yaml,12,1,,一部違反,祖先と骨格を残す非自明な文脈契約はREADMEの判定state説明へ集約。layoutのsubjectClosureとrenderSpanが根拠。
+comment,tools/semantic-lint/catalog/units.yaml,13,1,,対象外,内容のない区切り行。削除可。
+comment,tools/semantic-lint/catalog/units.yaml,14,1,,違反,report:name等とextractのcapture処理に重複。カタログ契約はREADMEへ集約。
+comment,tools/semantic-lint/catalog/units.yaml,15,1,,一部違反,判定unitと指摘範囲を分離する意味はREADMEの指摘位置節へ。変数宣言の例はvariableのdescription・reportに重複。
+comment,tools/semantic-lint/catalog/units.yaml,16,1,,違反,providerへ問わないこととpart除外はunits/parts.ts・engine/run.ts・READMEに重複。削除。
+comment,tools/semantic-lint/catalog/units.yaml,17,1,,違反,report指定unitの本文保持はlayoutのhasReport条件及びREADMEに重複。削除。
+comment,tools/semantic-lint/catalog/units.yaml,18,1,,違反,partsの抽出条件と2段目の説明はunits/parts.ts・READMEに重複。削除。
+comment,tools/semantic-lint/catalog/units.yaml,38,5,,適合,変数名は使用箇所との関係で評価するためinner文脈を選ぶ。列挙されたunitとscopeを選んだ理由、残す。
+comment,tools/semantic-lint/catalog/units.yaml,55,3,,適合,コメントは周囲の実装との関係で評価するためinner文脈を選ぶ。comment-contextの設定理由、残す。
+comment,tools/semantic-lint/cli/bench.ts,43,3,,違反,rules配列へのloadEvalRules追加とREADMEのbench説明に重複。削除。
+comment,tools/semantic-lint/cli/bench.ts,164,1,,違反,scoreRunResultsがJSONを読みrunResults.mapで採点しproviderを受け取らないことから読める。削除。
+comment,tools/semantic-lint/cli/context.ts,24,1,,一部違反,eval専用ruleの利用先はbench・doctorの呼出に重複。id重複禁止は検査で表現、用途の区別はconfigの契約へ集約。
+comment,tools/semantic-lint/cli/decision-cache.ts,15,1,,適合,compact例外を警告に変えてlint結果を保つ理由。writeErrorとcatchの両方に関わるため関数直上に残す。
+comment,tools/semantic-lint/cli/doctor.ts,24,3,,適合,UnitExtractor.createを戻り値なしで呼ぶ理由。文法・queryの検証が目的と分かるため残す。
+comment,tools/semantic-lint/cli/doctor.ts,93,1,,違反,supported/unsupportedの集計と関数名・警告文から読める。削除。
+comment,tools/semantic-lint/config/config.ts,8,1,,違反,数値は定数に重複。上限と断定するがconfig.yaml・READMEは非公開の上限に対する推定予算と明記。削除し予算の理由は正本参照。
+comment,tools/semantic-lint/config/config.ts,17,3,,一部違反,bench・doctor限定は呼出で表現済み。本番規約と評価用ruleを分離する理由は非自明でconfig.yamlのevalRulesDirと対応、理由だけ残す。
+comment,tools/semantic-lint/config/ruleset.ts,7,1,,違反,RULESET_KEYSの名前・未知key検査に重複。削除。
+comment,tools/semantic-lint/config/ruleset.ts,10,1,,一部違反,許可keyは集合で表現済み。抽出方法と選択肢の所有者を分離する設計はREADMEの判定の質問・仕組みへ集約。
+comment,tools/semantic-lint/config/ruleset.ts,23,1,,違反,compileRulesetとunits.hasによる検証の言い換え。削除。
+comment,tools/semantic-lint/diagnostics/build.ts,9,1,,違反,"Exclude<Severity,info>とfailsRunがそのまま表現。削除。"
+comment,tools/semantic-lint/diagnostics/build.ts,12,1,,違反,isProblemの名前とseverity!==infoに重複。削除。
+comment,tools/semantic-lint/diagnostics/build.ts,17,1,,違反,failsRunのsomeとfailOn分岐・型に重複。削除。
+comment,tools/semantic-lint/diagnostics/build.ts,59,5,,違反,reportRange有無の三項式とREADMEの指摘位置節に重複。削除。
+comment,tools/semantic-lint/diagnostics/locate.ts,3,1,,一部違反,閾値の説明は定数名・locateViolationに重複。全rule共通の校正理由はREADME・導入commit b182ed2247daee94b5b975a918ae91126d31e046（厳密recall>0.85）・PR #378（実API測定）で裏付けられるので残す。個別part確率0.15〜0.85等の原計測は保存資料・PRコメント・該当commitのworkflow runから取得できず真偽は断定しない。根拠を参照可能な校正理由に限定し、裏付けを提示できない数値・傾向の断定は削る。
+comment,tools/semantic-lint/diagnostics/locate.ts,21,3,,違反,Math.maxによる結合とfallbackのprobability省略に重複。partProbability等の名称で表現し削除。
+comment,tools/semantic-lint/diagnostics/locate.ts,25,1,,一部違反,threshold・fallback・文の分離はコードとlocate.test.tsで表現。兄弟関係の違反を1指摘にする理由はREADMEにもあるが結合箇所直上に理由だけ残す。
+comment,tools/semantic-lint/diagnostics/locate.ts,63,1,,違反,extendRangeの展開とendColumn分岐に重複。削除。
+comment,tools/semantic-lint/domain/model.ts,1,1,,一部違反,DECISIONSの選択肢列挙は型・定数とREADMEに重複。rule作者が選択肢を定義しない契約はREADMEの判定の質問へ集約。
+comment,tools/semantic-lint/domain/model.ts,9,1,,違反,infoの扱いはbuild.tsのisProblemで表現済み。warningはfailOn=warningで失敗するため断定が誤り。failsRunの契約とテストへ。
+comment,tools/semantic-lint/domain/model.ts,19,1,,違反,UnitNameがstringであることとcompileRuleのunits.hasに重複。カタログへの参照はREADMEへ集約。
+comment,tools/semantic-lint/domain/model.ts,42,3,,違反,excludeの意味は名前・plannerのglob判定、展開はcompileRuleの引数と戻り値で表現済み。削除。
+comment,tools/semantic-lint/domain/model.ts,44,3,,違反,instructionとREADMEの判定の質問に重複。削除。
+comment,tools/semantic-lint/domain/model.ts,48,1,,一部違反,Subjectの内容列挙は型に重複。modelに位置を生成させない境界はREADMEとextractの処理に対応、設計文書に集約。
+comment,tools/semantic-lint/domain/model.ts,56,3,,一部違反,reportRangeの意味は型名とbuildDiagnosticsに重複。2段目を省く理由はREADMEの指摘位置節とengine/run.tsのparts条件へ集約。
+comment,tools/semantic-lint/domain/model.ts,67,3,,違反,locateフラグはDecisionRequestとengineのlocatePlanで表現できる。識別可能なtask型にし削除。
+comment,tools/semantic-lint/domain/model.ts,71,1,,適合,UTF-16 code unitという座標単位はnumber型だけでは不明。JS文字列のslice等で使う境界契約、残す。
+comment,tools/semantic-lint/domain/model.ts,77,1,,一部違反,PartKindの列挙はunionとunits/parts.tsに重複。構文のみでrule非依存の設計はREADMEへ集約。
+comment,tools/semantic-lint/domain/model.ts,90,1,,違反,Subjectとの交差型とparentId・contextIdsに重複。削除。
+comment,tools/semantic-lint/domain/model.ts,93,3,,違反,reportRangeとreportSpanの型・名前で読める。削除。
+comment,tools/semantic-lint/domain/model.ts,95,3,,一部違反,partsの意味と順序はUnitPartとunits/parts.tsのsortで表現。report指定時に空になる契約は型又はテストで保証、README参照へ。
+comment,tools/semantic-lint/domain/model.ts,97,3,,違反,parentIdの最内側という意味はlayoutの親連結で保証。必要ならinnermostParentIdへ改名し削除。
+comment,tools/semantic-lint/domain/model.ts,99,3,,違反,contextIdsとカタログのcontext設定・plannerに重複。削除。
+comment,tools/semantic-lint/domain/model.ts,106,3,,一部違反,markerと{ref}置換はlayoutのrenderMarkerで表現済み。カタログの言語別marker契約はREADMEへ集約。
+comment,tools/semantic-lint/domain/model.ts,121,3,,違反,locateのtrue条件はengineのlocatePlanとproviderの分岐で表現。taskの種類を型で表し削除。
+comment,tools/semantic-lint/domain/model.ts,129,3,,違反,unitsの内容と目印への置換はlayoutの実装で表現。削除。
+comment,tools/semantic-lint/domain/model.ts,131,3,,違反,subjectIdsとplanning/batches.tsのsubjectClosureで祖先・文脈を加える処理に重複。本文に載せる対象という意味をincludedSubjectIds等で表現し削除。
+comment,tools/semantic-lint/domain/model.ts,136,1,,違反,RequestEstimateとinput tokenの推定処理に重複。必要ならInputTokenEstimateに改名、削除。
+comment,tools/semantic-lint/domain/model.ts,143,1,,違反,RequestTokenBudgetと各フィールドの名前に重複。削除。
+comment,tools/semantic-lint/domain/model.ts,145,3,,違反,stateAndQuestionの名前だけでは最長の質問という集約条件が不明。maxStateAndQuestion等の名前と予算判定テストで表現し削除。
+comment,tools/semantic-lint/domain/model.ts,147,3,,違反,totalとRequestTokenBudgetから読める。削除。
+comment,tools/semantic-lint/domain/model.ts,155,3,,一部違反,partsがunitのpartsと同順である境界契約は配列型では分からない。2段目・省略条件は型とengineで表現し順序だけ残す。
+comment,tools/semantic-lint/domain/model.ts,167,1,,一部違反,requestFormatをprompt変更時に更新する互換性条件はcache keyに関係するため残す。事前確定値の説明は名前・型に移す。
+comment,tools/semantic-lint/domain/model.ts,184,3,,違反,decisionsとtaskIdの対応はengine/applyResponseのindex参照で表現。型をTaskId等で明示して削除。
+comment,tools/semantic-lint/domain/model.ts,186,3,,一部違反,part配列の順序はproviderとunit間の契約なので残す。locateとtaskIdの説明は型・applyResponseで表現。
+comment,tools/semantic-lint/domain/model.ts,200,1,,違反,EvaluatedPartのkind・range・probabilityに重複。削除。
+comment,tools/semantic-lint/domain/model.ts,212,3,,違反,parts?:とcreateEvaluationの省略条件に重複。必要なら条件付き型・テストで表現。
+comment,tools/semantic-lint/domain/model.ts,217,1,,一部違反,rangeとsubjectRangeを区別する型名は明確。指摘位置とfallbackの選び方はbuildDiagnostics・locateViolation及びREADMEへ集約。
+comment,tools/semantic-lint/domain/model.ts,230,3,,違反,probabilityがunitの違反確率なのはbuildDiagnosticsで代入済み。violationProbabilityに改名して削除。
+comment,tools/semantic-lint/domain/model.ts,233,3,,違反,partProbability?:とbuildDiagnosticsの条件分岐に重複。削除。
+comment,tools/semantic-lint/domain/model.ts,243,3,,違反,diagnosticsの集計条件はengine/run.tsのisProblemとbuild.tsに重複。problemCountに改名して削除。
+comment,tools/semantic-lint/engine/run-cache.test.ts,227,5,,違反,strict.violationThreshold=0.9とlocatedの0.8、次のrequests検証で条件を表現済み。削除。
+comment,tools/semantic-lint/engine/run.test.ts,44,5,,違反,requests件数とlocateのassertion、テスト名に重複。削除。
+comment,tools/semantic-lint/engine/run.ts,37,1,,一部違反,2段階の手順はplanRequests・locatePlan・applyResponseとREADMEに重複。投機的な質問を避ける費用上の理由はREADMEの指摘位置節に集約。
+comment,tools/semantic-lint/engine/run.ts,52,3,,一部違反,threshold未満を含める条件はlocateBelowThresholdと判定式に重複。benchの閾値掃引に必要という理由は残す。
+comment,tools/semantic-lint/engine/run.ts,57,3,,違反,呼出時点はonResponseとexecute内の実装に重複。見積もりと実測を比較する用途はbenchmark側のコールバックで表現し削除。
+comment,tools/semantic-lint/engine/run.ts,220,1,,違反,applyResponseの代入とupdatedの戻り型に重複。明確な関数名にして削除。
+comment,tools/semantic-lint/engine/run.ts,267,1,,違反,planRequests・lookupCache・buildDecisionBatchesとprovider非依存の引数型で表現済み。削除。
+comment,tools/semantic-lint/engine/run.ts,292,1,,違反,lookupCacheのmissTasksとmissFilesから読める。同一fileの部分missのケースはrun-cache.test.tsで保証、削除。
+comment,tools/semantic-lint/engine/run.ts,426,1,,違反,publicSubjectの戻り型Subjectと明示した各プロパティに重複。削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,31,3,,違反,containmentとlocatedContainmentの型及びscoreLocatedFindingsの戻り値に重複。unitContainmentに改名、削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,33,3,,違反,locatedContainmentの名前に重複。削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,83,3,,一部違反,linesの意味はlinesByRuleから分かる。行×rule当たりの分母に使う目的はUsageReportと計算式に集約。
+comment,tools/semantic-lint/eval/benchmark-report.ts,96,3,,違反,Calibration|nullとruns.someの分岐に重複。削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,98,3,,違反,decisions型とdecisionDistributionの実装に重複。平均を名前で表現、削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,100,3,,違反,SubjectDecisionsの型とsubjectDecisionsの集計に重複。用途はレポートの利用側で表現、削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,107,3,,違反,parts配列のprobabilitiesと各runの集計処理から読める。削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,116,1,,適合,rule別按分とrequest全体の実測の区別は数値型だけから不明。buildUsageReportが全requestを合計しrule別と分離する、残す。
+comment,tools/semantic-lint/eval/benchmark-report.ts,118,3,,一部違反,lineRulesの計算はbenchmark.tsのplanにある。集約単位をlineRuleCount等で表現し計算契約はREADMEへ。
+comment,tools/semantic-lint/eval/benchmark-report.ts,131,3,,違反,actualToEstimateの名前とactual/estimatedの式に重複。削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,133,3,,違反,requestsの二次元配列とusage.runRequestsの代入に重複。requestsByRunに改名、削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,154,5,,違反,linesByRuleの名前とReadonlyMap・buildRuleReportへの受渡しに重複。削除。
+comment,tools/semantic-lint/eval/benchmark-report.ts,551,1,,一部違反,JSON行の出力形式は実装から分かる。Actionsログで比較する目的はREADMEのsummary説明に集約。
+comment,tools/semantic-lint/eval/benchmark-report.ts,694,5,,適合,推定係数の検証用という目的は出力するフィールドだけでは不明。provider.tsの実usageに基づく係数推定と対応、目的だけ残す。
+comment,tools/semantic-lint/eval/benchmark.test.ts,71,5,,違反,repeat=2とrequests8・locate4の検査で表現済み。1段目と2段目の件数を変数又はassertionで示し削除。
+comment,tools/semantic-lint/eval/benchmark.test.ts,129,5,,違反,fake-provider.tsのinputTokens=質問数×100と合計400のassertionに重複。期待値を質問数から構成して削除。
+file,tools/semantic-lint/cache/decision-cache.ts,,,,確認済み,全385行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント8件。非コメント記号の行: 89・90・91・92・100・101・114・120・126・134・137・141・143・146・151・166・168・172・173・177・187・190（private識別子）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/catalog/frameworks/react.yaml,,,,確認済み,全45行。YAML解析・実データと行頭コメント照合、コメント5件。非コメント記号の行: 19・29・31・40・45（query式・文字列・description）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/catalog/frameworks/vitest.yaml,,,,確認済み,全67行。YAML解析・実データと行頭コメント照合、コメント8件。非コメント記号の行: 18・19・28・29・37・38・46・47・57・67（query式・文字列・description）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/catalog/languages.yaml,,,,確認済み,全32行。YAML解析・実データと行頭コメント照合、コメント6件。非コメント記号の行: 16・24・32（query式・文字列・description）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/catalog/syntax/javascript.yaml,,,,確認済み,全139行。YAML解析・実データと行頭コメント照合、コメント8件。非コメント記号の行: 27・28・34（query式・文字列・description）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/catalog/syntax/typescript.yaml,,,,確認済み,全163行。YAML解析・実データと行頭コメント照合、コメント8件。非コメント記号の行: 27・28・34（query式・文字列・description）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/catalog/units.yaml,,,,確認済み,全123行。YAML解析・実データと行頭コメント照合、コメント20件。非コメント記号の行: 78（query式・文字列・description）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/bench.ts,,,,確認済み,全271行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント2件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/check.test.ts,,,,候補なし,全44行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/check.ts,,,,候補なし,全275行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。非コメント記号の行: 221（文字列・テンプレート・glob）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/context.ts,,,,確認済み,全51行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント1件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/decision-cache.ts,,,,確認済み,全40行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント1件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/doctor.ts,,,,確認済み,全158行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント2件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/inspect.ts,,,,候補なし,全125行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/main.ts,,,,候補なし,全108行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/cli/rules.ts,,,,候補なし,全32行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/config/config.test.ts,,,,候補なし,全77行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/config/config.ts,,,,確認済み,全145行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント2件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/config/project.ts,,,,候補なし,全69行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/config/ruleset.test.ts,,,,候補なし,全158行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。非コメント記号の行: 15・36・56・65・70・74（文字列・テンプレート・glob）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/config/ruleset.ts,,,,確認済み,全232行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント3件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/diagnostics/build.ts,,,,確認済み,全98行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント4件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/diagnostics/locate.test.ts,,,,候補なし,全46行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント0件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/diagnostics/locate.ts,,,,確認済み,全72行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント4件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/domain/model.ts,,,,確認済み,全265行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント33件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/engine/run-cache.test.ts,,,,確認済み,全377行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント1件。非コメント記号の行: 320（文字列・テンプレート・glob）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/engine/run.test.ts,,,,確認済み,全232行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント1件。非コメント記号の行: 225（文字列・テンプレート・glob）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/engine/run.ts,,,,確認済み,全470行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント7件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/eval/benchmark-report.ts,,,,確認済み,全739行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント14件。非コメント記号の行: 484（文字列・テンプレート・glob）。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。
+file,tools/semantic-lint/eval/benchmark.test.ts,,,,確認済み,全139行。TypeScript構文木のトークン間を走査（構文エラー0）、コメント2件。AGENTS.mdにより運用停止中。規約paths内のため棚卸しのみ、修正しない。

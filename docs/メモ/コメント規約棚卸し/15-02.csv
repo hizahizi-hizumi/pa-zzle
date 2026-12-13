@@ -1,0 +1,101 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,17,1,,違反,NanpureExampleControlの列挙値と名前で表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,20,1,,違反,boards・arrangement・controls・hintsの型と各例のstacked/side-by-sideで表現済み。配置の体験上の決まりは遊び方の画面文書へ
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,31,1,,違反,region・frames・stepsの型とmistakeCountFlowsのsession操作で表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,35,3,,一部違反,stepsの意味は名前と利用側で表す。区切り文字の契約は表示側の型・テストへ
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,80,1,,違反,行・列・ブロックの対と手がかりはデータおよびexample-board.test.tsの215・229・271・280行の検証で表現済み。別の重なりを起こさない設計目的は遊び方の文書へ
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,121,1,,違反,givenRuleExampleのrows・hintsとexample-board.test.tsの333行のテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,129,1,,違反,enterOperationExampleのrows・hintsとexample-board.test.tsの347・355行で検証済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,137,1,,一部違反,入れ替え操作はrows・hintsとexample-board.test.tsの369・375行で表現済み。重なりではなく誤答を見せるために4を選ぶ理由だけ残すか検証に移す
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,148,1,,適合,誤答9を選ぶ理由は重複の影響を排除して誤答の赤だけを見せるため。rowsとexample-board.tsの解658729314/391456278から別の空きの答えであることを確認
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,159,1,,違反,completedDigitAssistExampleのrowsとhintsおよびexample-board.test.tsの399・405行で5がそろう性質を表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,182,1,,違反,eraseOperationExampleのrowsとhintsおよびexample-board.test.tsの415行で表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,190,1,,違反,notesOperationExampleのnotes・hintsとexample-board.test.tsの428行で書いて消す操作を表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,204,1,,違反,notesClearedAssistExampleのnotesとhintsおよびexample-board.test.tsの439行で5だけ消えることを表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,223,1,,違反,goalBoardのrowsは点対称を直接表し、example-board.test.tsの106行は答えとの一致を検証する。同じ答えを使う方針はPZL-001またはGAME-007へ。点対称を保証する必要があればテストへ
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,239,1,,違反,mistakeFlowRegionのrow/column/rowCount/columnCountとexampleSolutionRowsの0行1列で表現済み。答え5は定数またはテストで表す
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,259,1,,違反,mistakeCountFlowsのundo・replaceのframesとMistakeCountExamples.test.tsxの36・47行のミス1回の検証で表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/press-hint-placement.ts,7,1,,一部違反,共通配置はnanpurePressHintPlacementの利用側HowToPlayBoardとInputControlsに明示。メモを隠さないためedgeとbottom-edgeを選ぶ非自明な理由だけ残す。NanpureCellNotesの3×3配置が根拠
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example.ts,28,3,,違反,example-group.tsのgetNanpureExampleGroupAvailabilityがstate.selection?.board ?? 0を明示。型の説明は削除し先頭盤面のフォールバックは関数・テストで表現
+comment,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example.ts,54,1,,一部違反,"状態・入力・通知はpressNanpureExampleGroup・differsFromInitial・reportChangeで表現済み。本番と同じ判定遷移はGAME-007に既記載。例は完成を扱わずクリア音を鳴らさない理由だけuseNanpureSoundEffects(operation, playing)の直上に残す"
+comment,frontend/src/games/nanpure/ui/NanpurePlay.test.tsx,12,1,,適合,renderのMemoryRouter wrapperを選ぶ理由。NanpurePlayがGamePlayFrame経由でNanpureResultScreenを描き結果画面がホームへ接続するため、単なるrenderの言い換えでない
+file,frontend/src/games/nanpure/ui/NanpurePlay.tsx,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+file,frontend/src/games/nanpure/ui/NanpurePlay/NanpureInputPanel.tsx,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,53,1,,違反,"remainingEntriesとCellEntryおよびbeforeLastMoveProgressのslice(0,-1)で表現済み。削除"
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,72,1,,違反,longIdleMsと747行の長時間待って印が出ないテスト名・advanceTimeで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,109,1,,違反,violationHeadlineの文字列と797行のテストおよび804行のqueryShownTextで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,142,1,,違反,getPlayedSoundNamesの名前・sound.url.splitによるファイル名取得と呼出側の期待値で表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,156,1,,違反,getCellのaria-label前方一致は実装に明示。81マスの名前計算を避ける性能上の必要性は計測されていないため理由を断定せず削除。必要なら測定で裏付ける
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,175,1,,一部違反,replaceAllによる改行の空白化は実装に明示。折返し文字列とDOM照合の正規化の差という理由だけ残す
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,190,1,,適合,マスの名前に初期ヒントが含まれることはcell-accessible-name.tsのclue分岐で確認できる。文字列の完全一致を選ぶ理由であり削除不要
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,220,1,,違反,getCellIndicesContainingとquerySelector・getCellIndexの式で番号と選択条件を表現済み。0始まりは名前または型へ
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,241,1,,違反,getPointedCellIndicesの名前と379・444・763行等の指がないことのテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,246,1,,違反,getDigitPointerPlacementの戻り型string|nullと?? nullに明示。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,273,1,,違反,usesRuleViolationColorの名前とdestructive/roseのセレクタで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,63,3,,違反,initialProgressの任意型とuseStateの既定値・restart・handleRestart/Closeで表現。再開・閉じる方針はGAME-010と979行のテストにある。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,73,1,,違反,NanpureTutorialRecallのid/progressとrecallCueの加算および473行の連続押しテストに明示。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,82,1,,違反,NEXT_STEP_CUE_DELAY_MSとgetCueDelayMs・getShownFocus・589行の決め手保持テストに表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,85,1,,違反,noNotesの名前・空配列生成・DigitPadのnotesMode=falseで表現済み。メモを使わない体験の決まりはPZL-001へ
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,93,1,,違反,gameProgressByPhaseのsolved:clearingとuseNanpureSoundEffectsの呼出および944行の完成音テストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,101,1,,違反,getCueDelayMsの名前・null/0の分岐・cueShownの比較で表現済み。必要なら名前付きの戻り値型へ
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,165,1,,一部違反,重なりを抜く目的はPZL-001の違反と説明の一致および634行のテストへ。unitCellIndicesで二重に抜かない理由はまとまりの形で抜くためと限定してfilter直上に残す
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,203,3,,適合,restartがoperationをnullにする一方nextOperationIdRefは初期化しない。play-sound-effects.tsのplayedOperationIdRefが同一idを抑止するため、通しの採番を選ぶ理由が成立
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,218,3,,違反,cueShownのrecallId・stepCellSelected分岐と409・473行のテストに表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,223,3,,違反,wrongCellIndexの条件とfindNanpureTutorialWrongCellIndexおよび893行のテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,228,3,,違反,自動で割り込まない理由までGAME-010に明記。hintRequestableと747・869行のテストが実装を表す。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,242,3,,一部違反,getShownFocusのcueShown分岐と589行のテストで保持の挙動を表現済み。前の手の決め手を次の手と誤認させない体験の意図はPZL-001へ
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,255,3,,違反,heldStepの条件式と589行の一言を保持するテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,294,5,,違反,handleSelectCellのrecallCueと409行の赤を使わないテストに表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,311,5,,違反,next===progressの分岐と516行の盤面不変・印の強調のテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,319,5,,違反,createNanpureDigitOperationと581行のミス音テストで表現済み。ミスを数えないチュートリアルの方針はPZL-001/GAME-010へ
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,328,5,,違反,next.stepIndex・phaseの条件とsetSelectedCellIndex(null)で選択解除を表現。完成盤面はrenderBoardのcue条件・927行のテストへ。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,343,3,,違反,GAME-010がもう一度では導入を見せないと規定し、handleRestartと979行のテストに明示。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,349,3,,違反,GAME-010が終了を記録せず導入から始めると規定。handleCloseのrestartで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,365,5,,違反,goalShownとNanpureTutorialRewindのactive条件・1020行のテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,368,5,,違反,stepMarkShownとstepCellIndexの条件・1020行のテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,376,5,,違反,cellCuesのplaying分岐・goalShownの空配列で表現済み。完成後の表示契約はテストへ。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,377,5,,一部違反,指を添えないことはNanpureCellのTutorialCue kind=markとNanpureBoard.test.tsxの191行で表現済み。隣の数字が決め手となる体験の意図はPZL-001へ、または指を省く描画行へ移す
+comment,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,461,9,,違反,getHintMessageの名前・メッセージ取得と763・845行のヒントテストに表現済み。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind.tsx,6,3,,違反,activeの条件分岐とfill:bothおよびplayAnimationsの後始末で表現可能。保持の契約を必要ならテストへ。削除
+comment,frontend/src/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind.tsx,12,1,,適合,enteredDigitSelectorをclueまで含めない理由。NanpureCellのdata-nanpure-digitのclue/enteredと開始盤面にgivensが残る実装から確認できる
+comment,frontend/src/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind.tsx,23,1,,一部違反,DOM順のdelayとrewindKeyframes・1020行のテストで順次消去を表現済み。盤面交換まで表示を消したままにする理由だけfill:bothの直上へ移す
+file,frontend/src/games/nanpure/ui/board/NanpureBoard.test.tsx,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard.tsx,30,3,,違反,"sizeClassNameの名前・任意型・既定のmin(96vw,calc(100svh-12rem),38rem)で表現済み。削除"
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard.tsx,33,3,,違反,spotlightの型・既定null・条件属性とNanpureBoard.test.tsxの151・172行で表現済み。削除
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard.tsx,59,5,,適合,盤面の幅をコンテナクエリの基準にする理由。NanpureCellの6.5cqwによる上限と親のcontainer-type:inline-sizeが対応する
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard/NanpureCell.tsx,34,3,,違反,spotlitの名前とTutorialSpotlight active={spotlit}およびNanpureBoard.test.tsxの151行で表現済み。削除
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard/NanpureCell.tsx,39,1,,一部違反,inset-0.5と角の立った形はclassNameとTutorialCueの配置で読める。隣接線と重ねないためにinsetを選ぶ理由だけ定数の直上に残す
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard/NanpureCell.tsx,97,8,,違反,TutorialSpotlightのinset-0とセルのaspect-squareで形を表現済み。削除
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard/NanpureUnitSpotlight.tsx,11,1,,適合,absolute inset-0のグリッド子にgridRow/gridColumnのspanを明示する非自明な理由。各unitの開始・終了範囲をgetUnitAreaが設定する実装に対応
+comment,frontend/src/games/nanpure/ui/board/NanpureBoard/NanpureUnitSpotlight.tsx,32,1,,違反,NanpureUnitSpotlightの名前・getUnitAreaとTutorialSpotlightのinset-0で表現済み。削除
+comment,frontend/src/games/nanpure/ui/board/NanpureCellNotes.tsx,18,3,,違反,figureのサイズはcalc(var(--nanpure-figure-cell)*0.24)に明示。boardはvwのclampで厳密な同一割合ではない。見え方を揃える決まりはGAME-007、割合が必要なら共通式か検証で表現
+comment,frontend/src/games/nanpure/ui/board/NanpureCellNotes.tsx,31,9,,適合,cnがtailwind-mergeを使うことはlib/utils.tsで確認。文字サイズとleading-noneの順序依存を回避する理由でself-documenting-code.mdのOK例と一致
+comment,frontend/src/games/nanpure/ui/board/board-spotlight.ts,1,1,,一部違反,getUnitAreaでindex+1とブロックの除算・剰余を使うため0始まり・行優先の契約が必要。意味のある名前/型またはテストで表せる部分を移し非自明な座標契約だけ残す
+comment,frontend/src/games/nanpure/ui/board/board-spotlight.ts,7,1,,違反,NanpureBoardSpotlightのcellIndices/unitsとNanpureUnitSpotlightおよびNanpureBoard.test.tsxの151行で表現済み。削除
+comment,frontend/src/games/nanpure/ui/board/cell-accessible-name.ts,14,1,,違反,getNanpureCellAccessibleNameの名前・NanpureCellとHowToPlayBoardの共通呼出・row+1/column+1で表現済み。1始まりは引数名/型で表す
+comment,frontend/src/games/nanpure/ui/board/cell-cue.ts,1,1,,違反,fitted/hint/recallの列挙値とNanpureCellのTutorialCue分岐、NanpureTutorial.test.tsxの409・444行のテストで表現済み。応答を盤面で返す意図と誤りの色の決まりはPZL-001/GAME-008/010へ
+comment,frontend/src/games/nanpure/ui/board/cell-cue.ts,11,1,,違反,NanpureCellがcue.idをTutorialCueのid/recallIdへ渡すコードとNanpureTutorial.test.tsxの473行で表現済み。型・名前またはテストへ
+file,frontend/src/games/nanpure/ui/board/clear/NanpureClearAnimation.test.tsx,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+comment,frontend/src/games/nanpure/ui/board/clear/NanpureClearAnimation.tsx,13,1,,一部違反,CLEAR_UNANIMATED_HOLD_MSの加算は実装に明示。動きを減らす設定ではreducedMotionHoldMs=0で即完了しテストも確認するため『動かせない環境でも』は広すぎる。Web Animations非対応時だけ保持する理由が必要ならその分岐へ限定
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,9,1,,違反,nanpureCellToneClassNamesの各キーとHowToPlayBoard/NanpureCellの共通利用で表現済み。統一する決まりはGAME-007にある。削除
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,17,3,,違反,conflictキーとpuzzle/rulesの重複判定に表現済み。削除
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,23,1,,違反,nanpureBoardFrameClassNameと共通呼出が外枠・地を表す。共通化はGAME-007に明記。削除
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,27,1,,違反,nanpureCellFocusClassNameとfocus-visible:bgクラスの言い換え。削除
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,31,1,,違反,NanpureCellSelectionRelationの型・プロパティ名に明示。削除
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,38,1,,違反,getNanpureCellSelectionRelationの名前とselected・areNanpureCellsRelated・sameDigitAsSelectedの式に明示。削除
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,69,1,,一部違反,地と数字の色は関数名とクラス群で表現。cnの後勝ちによりmistake/conflictを選択色より優先する順序の理由は必要。GAME-008の表示優先度とテストで保証し順序依存だけ残す
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,91,3,,違反,row/columnとgetNanpureRowIndex/ColumnIndexの計算式で0始まりを表現できる。ブロック境界の計算はgetNanpureCellLineClassNameに明示。型・名前へ
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,94,3,,適合,描画領域の末端を外枠に任せるためにrow!==lastRow/column!==lastColumnを選ぶ理由。NanpureBoardのframeとHowToPlayBoardの外枠が根拠
+comment,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,99,1,,違反,getNanpureCellLineClassNameのborder-b/r・lastInBlock・border-b/r-2と共通呼出で表現済み。統一はGAME-007。削除
+file,frontend/src/games/nanpure/ui/play-record-display.test.ts,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+file,frontend/src/games/nanpure/ui/play-record-display.ts,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+comment,frontend/src/games/nanpure/ui/play/NanpureDigitPad.tsx,15,3,,違反,cuedDigitRecallIdの型とTutorialCue recallIdの受け渡し、NanpureTutorial.test.tsxの502・516行の印を濃くし直すテストで表現済み。削除
+comment,frontend/src/games/nanpure/ui/play/NanpureDigitPad.tsx,17,3,,一部違反,sizeの型・h-14/h-11・チュートリアルとInputControlsのcompact指定はコードで読める。盤面の高さを優先する体験の意図はSCR-008/GAME-007へ
+comment,frontend/src/games/nanpure/ui/play/NanpureDigitPad.tsx,19,3,,違反,renderDigitOverlayの名前・関数型とInputControlsのHowToPlayPressHint呼出で表現済み。削除
+comment,frontend/src/games/nanpure/ui/play/NanpureDigitPad.tsx,37,5,,適合,"9cqwで数字をボタン列の幅に制限するためにfieldsetをinline-sizeコンテナにする理由。下のmin(clamp(...),9cqw)と対応"
+comment,frontend/src/games/nanpure/ui/play/input-labels.ts,1,1,,違反,NANPURE_INPUT_LABELSの名前・erase/notesとNanpureInputPanel/InputControlsの共通呼出で表現済み。GAME-007の本番と同じ見え方の方針に沿う。削除
+file,frontend/src/games/nanpure/ui/problem-features.test.ts,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+file,frontend/src/games/nanpure/ui/problem-features.ts,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+file,frontend/src/games/nanpure/ui/result/NanpureResultScreen.tsx,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+file,frontend/src/games/nanpure/ui/result/NanpureResultScreen/score-criteria.ts,,,,候補なし,固定SHAの構文木のトークン間抽出と全文のコメント開始記号の照合で0件。規約paths対象。抽出漏れ・誤検出なし
+comment,frontend/src/games/nanpure/ui/use-nanpure-sound-effects.ts,80,1,,適合,useClearSoundの遅延オプションを使わず即時に鳴らす理由。NanpureClearAnimationのactiveとCLEAR_PULSE_MS、clearedSoundLayersの開始0・頂点時刻との同期が根拠

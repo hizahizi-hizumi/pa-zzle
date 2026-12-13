@@ -35,20 +35,11 @@ const allRuleIds: readonly HitofudePuzzleTutorialRuleId[] = [
   "narrow",
 ];
 
-/**
- * - `press`: マスを押す（なぞり始め）。
- * - `move`: 矢印キーで先端をその向きへ動かす。
- */
 export type HitofudePuzzleTutorialAction =
   | { type: "press"; cell: number }
   | { type: "trace"; step: HitofudePuzzleTraceStep }
   | { type: "move"; direction: HitofudePuzzleDirection };
 
-/**
- * - `route`: この手順で延ばす、解の道のマス。延ばす順に並べ、最後のマスまで解のとおりに延ばすと次の手順へ進む。
- * - `marks`: 印を付ける行き先のマス。2つあれば、どちらへ進むかを選ばせる。
- * - `reasonCells`: この手順で伝えたルールで、行き先を決める盤面のマス（決め手）。
- */
 export type HitofudePuzzleTutorialStep =
   TutorialStep<HitofudePuzzleTutorialRuleId> & {
     route: readonly number[];
@@ -56,7 +47,6 @@ export type HitofudePuzzleTutorialStep =
     reasonCells: readonly number[];
   };
 
-/** `blocked` の `cell` は盤面の外なら `null`、`direction` は進もうとしたマスが先端の隣でなければ `null`。 */
 export type HitofudePuzzleTutorialMove =
   | { type: "extended"; cells: readonly number[] }
   | { type: "shortened" }
@@ -79,19 +69,10 @@ export type HitofudePuzzleTutorialSituation = TutorialSituation<
   HitofudePuzzleTutorialStep
 >;
 
-/**
- * 今の道のままでは全マスを通れないと盤面から分かること。
- * - `stranded`: 先端からたどり着けないマスが残った。
- * - `two-ends`: 通れる隣が1つだけのマス（道の終わりにしかなれないマス）が2つ以上できた。
- */
 export type HitofudePuzzleTutorialStranding =
   | { kind: "dead-end" }
   | { kind: "stranded" | "two-ends"; cells: readonly number[] };
 
-/**
- * - `extend`: `ruleId` はほかの向きを退けるルール、`reasonCells` はほかへ進むと入れなくなる・道の終わりになるマス。伝えたルールで決まらなければ `null` と空。
- * - `rewind`: 道が解から外れたので、外れる前の `cell` まで戻す。
- */
 export type HitofudePuzzleTutorialHint =
   | {
       kind: "extend";
@@ -101,16 +82,6 @@ export type HitofudePuzzleTutorialHint =
     }
   | { kind: "rewind"; cell: number };
 
-/**
- * ```text
- * 盤面          ゴール（通る順）
- * S . . . .     0  1  2 19 20
- * # # . . #     #  #  3 18  #
- * . . . . .     6  5  4 17 16
- * . . . . .     7  8 11 12 15
- * # . . . .     #  9 10 13 14
- * ```
- */
 const board: HitofudePuzzleBoard = parseHitofudePuzzleBoard([
   "S . . . .",
   "# # . . #",
@@ -201,7 +172,6 @@ function findVisibleStranding(
     : null;
 }
 
-/** `unchanged` は、先端を押した・道から外れた指が動いたなど、何も起きなかった手。 */
 type PlayedAction =
   | { kind: "changed"; path: readonly number[] }
   | {
@@ -425,7 +395,6 @@ function describeHitofudePuzzleTutorialViolation(
   { path }: HitofudePuzzleTutorialBoardState,
 ): TutorialMessage {
   const stranding = findVisibleStranding(path, earnedRuleIds);
-  // 違反になるのは、全マスを通れなくなったと分かる道と、穴へ進もうとした手だけ。
   return stranding === null
     ? { headline: "そこは通れません", detail: "マスのない所をよけてなぞります" }
     : strandingMessages[stranding.kind];
@@ -458,7 +427,6 @@ export function isHitofudePuzzleTutorialDeadEnd({
   return isHitofudePuzzleDeadEnd(board, path);
 }
 
-/** まだ通っていないマスだけを返す。手を離した後は空。 */
 export function getHitofudePuzzleTutorialStepMarks(
   { step }: HitofudePuzzleTutorialSituation,
   { path }: HitofudePuzzleTutorialBoardState,
@@ -466,17 +434,12 @@ export function getHitofudePuzzleTutorialStepMarks(
   return (step?.marks ?? []).filter((cell) => !path.includes(cell));
 }
 
-/** 手を離した後は空。 */
 export function getHitofudePuzzleTutorialStepReasonCells({
   step,
 }: HitofudePuzzleTutorialSituation): readonly number[] {
   return step?.reasonCells ?? [];
 }
 
-/**
- * 違反が無ければ `null`。
- * `fixCell` は道が解から外れる前の最後のマス。穴に阻まれただけで道が変わっていなければ `null`。
- */
 export function findHitofudePuzzleTutorialViolation(
   { earnedRuleIds }: HitofudePuzzleTutorialSituation,
   { path }: HitofudePuzzleTutorialBoardState,
@@ -492,7 +455,6 @@ export function findHitofudePuzzleTutorialViolation(
   };
 }
 
-/** 解き終えていれば `null`。 */
 export function findHitofudePuzzleTutorialHint({
   path,
 }: HitofudePuzzleTutorialBoardState): HitofudePuzzleTutorialHint | null {
@@ -548,7 +510,6 @@ function findForkReason(
   return { ruleId, reasonCells };
 }
 
-/** 伝えたルールで決まらない手なら `null`。 */
 export function describeHitofudePuzzleTutorialHint(
   hint: HitofudePuzzleTutorialHint,
 ): TutorialMessage | null {

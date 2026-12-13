@@ -14,7 +14,6 @@ function listPermutations<T>(values: readonly T[]): T[][] {
   );
 }
 
-/** 伏せた所はそのままに、ほかの文字を出た順に A・B・C… へ付け替えた式の文字列。 */
 function relabel(addends: readonly string[], result: string): string {
   const labels = new Map<string, string>();
   function relabelWord(word: string): string {

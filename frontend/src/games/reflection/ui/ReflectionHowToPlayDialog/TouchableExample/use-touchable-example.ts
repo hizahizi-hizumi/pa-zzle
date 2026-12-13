@@ -27,12 +27,6 @@ type ReflectionTouchableExample = {
   finishClearAnimation: () => void;
 };
 
-/**
- * 触れる例の状態。本番の盤面と同じく、押すとピースを選び・置き・動かし、外周の数字を押すと光路を出す。
- * 置いた音と完成の音・演出は、本番と同じ知らせと進み具合で、本番の効果音のフックから鳴らす。
- * `example` と `initialBoard` は最初の描画のときだけ読み、変わっても例を作り直さない。
- * 押すたびに、最初の姿から変わったかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- */
 export function useTouchableExample(
   example: ReflectionHowToPlayExample,
   initialBoard?: ReflectionExampleBoard,
@@ -54,7 +48,6 @@ export function useTouchableExample(
         : "clearing";
 
   useReflectionSoundEffects(operation, progress);
-  // 本番のプレイ画面は Esc で選んでいる物を解くので、例でも選んでいる間は層に知らせ、Esc で同じ遷移を打つ。
   useHowToPlayExampleSelection(
     board.session.selection !== null,
     cancelSelection,

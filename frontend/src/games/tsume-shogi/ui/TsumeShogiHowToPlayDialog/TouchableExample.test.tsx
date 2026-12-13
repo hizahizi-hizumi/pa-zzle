@@ -45,7 +45,6 @@ function renderExampleElement(example: TsumeShogiHowToPlayExample) {
   );
 }
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。返す関数は、同じ例のまま親から描き直す。 */
 function renderExample(example: TsumeShogiHowToPlayExample): () => void {
   const { rerender } = render(renderExampleElement(example));
   return function rerenderExample() {
@@ -53,7 +52,6 @@ function renderExample(example: TsumeShogiHowToPlayExample): () => void {
   };
 }
 
-/** 駒の着地の動き。動かした回数を数え、すぐ終える。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -65,7 +63,6 @@ function getBoard(): HTMLElement {
   return screen.getByRole("group", { name: "盤" });
 }
 
-/** 盤の升。本番の盤面と同じ読み上げ名（升の名前と、あれば駒）で探す。 */
 function getSquare(name: string): HTMLElement {
   return within(getBoard()).getByRole("button", {
     name: new RegExp(`^${name}( |$)`),
@@ -79,7 +76,6 @@ function getHandPiece(name: string): HTMLElement {
   );
 }
 
-/** 鳴らした効果音の音声ファイルの名前。 */
 function readPlayedSounds(): string[] {
   return vi
     .mocked(playSound)
@@ -92,7 +88,6 @@ function countHints(): number {
   return document.querySelectorAll("[data-how-to-play-press-hint]").length;
 }
 
-/** 盤の升に付けた ✓ / ✕ の札。 */
 function listCandidateMarks(verdict: "allowed" | "disallowed"): Element[] {
   return [
     ...getBoard().querySelectorAll(

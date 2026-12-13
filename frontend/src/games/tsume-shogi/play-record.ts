@@ -141,7 +141,6 @@ export type TsumeShogiRecordedResult = {
   result: TsumeShogiResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreTsumeShogiRecordedResult(
   record: PlayRecord,
 ): TsumeShogiRecordedResult | null {
@@ -272,7 +271,6 @@ export const tsumeShogiPlayRecordDefinition = {
   getComparisonKey(record) {
     return isTsumeShogiPlayRecord(record) ? record.payload.difficulty : null;
   },
-  /** 手数は評価に使わないので読まない。 */
   getClearPerformance(record) {
     if (!isTsumeShogiPlayRecord(record)) {
       return null;

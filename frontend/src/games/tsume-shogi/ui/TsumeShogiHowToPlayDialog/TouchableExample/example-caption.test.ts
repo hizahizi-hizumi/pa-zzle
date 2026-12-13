@@ -17,7 +17,6 @@ import {
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import { describeTsumeShogiExampleCaption } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption";
 
-/** 操作を順に行い、玉方の応手を待つ手は応手まで進める。 */
 function performAll(
   example: TsumeShogiHowToPlayExample,
   actions: readonly TsumeShogiExampleAction[],

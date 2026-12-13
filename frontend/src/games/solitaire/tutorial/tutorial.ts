@@ -44,15 +44,6 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-/**
- * - `foundation`: 組札へは、同じマークの札を数の順に運べる。
- * - `stack`: 列のいちばん手前の札には、数が1つ小さく色が違う札を置ける。
- * - `run`: 数が1つずつ小さく色が交互に変わる並びは、まとめて動かせる。
- * - `king`: 空いた列には、K か K から始まる並びを置ける。
- * - `stock`: 山札を押すと1枚めくれて、捨て札に重なる。
- * - `waste`: 捨て札は、いちばん上の札だけを動かせる。
- * - `recycle`: 山札が空のときに押すと、捨て札が山札に戻る。
- */
 export type SolitaireTutorialRuleId =
   | "foundation"
   | "stack"
@@ -62,34 +53,20 @@ export type SolitaireTutorialRuleId =
   | "waste"
   | "recycle";
 
-/**
- * 手を打つのに、ルールのほかに要る操作。どれも、選んで囲んだ札の一部だけか、組札の札を動かす。
- * - `front-card`: 並びを選んで組札を押すと、並びのいちばん手前の札だけを運ぶ。手を離した後に初めて要るので、手を離すときに伝える。
- * - `part-of-run`: 並びを選んで列を押すと、並びのうち置き先に重ねられる札から手前だけを動かす。レベル1を進めるのに要らないので、遊び方に任せる。
- * - `return`: 組札の札を列へ戻す。レベル1を進めるのに要らないので、遊び方に任せる。
- */
 export type SolitaireTutorialOperationId =
   | "front-card"
   | "part-of-run"
   | "return";
 
-/** 手を打つのに要るルールと操作。 */
 export type SolitaireTutorialRequirement =
   | SolitaireTutorialRuleId
   | SolitaireTutorialOperationId;
 
-/** 手を離すときに伝える操作。 */
 export const SOLITAIRE_TUTORIAL_HAND_OFF_OPERATION_IDS: readonly SolitaireTutorialOperationId[] =
   ["front-card"];
 
 export type SolitaireTutorialAction = { pile: SolitairePile };
 
-/**
- * - `move`: この手順で打たせる手。印は、置き元、置き先の順に付ける。`null` の手順は印を付けず、伝えたルールで打てる手を自分で選ばせる。
- * - `destinationMessage`: 置き元を選んだ後の一言。`null` なら `message` のまま。
- * - `offStepMessage`: 手順に無い山を押したときの一言。今の手順で何をするかを言う。
- * - `destinationOffStepMessage`: 置き元を選んだ後に、手順に無い山を押したときの一言。`null` なら `offStepMessage` のまま。
- */
 export type SolitaireTutorialStep = TutorialStep<SolitaireTutorialRuleId> & {
   move: SolitaireMove | null;
   destinationMessage: TutorialMessage | null;
@@ -97,10 +74,6 @@ export type SolitaireTutorialStep = TutorialStep<SolitaireTutorialRuleId> & {
   destinationOffStepMessage: TutorialMessage | null;
 };
 
-/**
- * 直前に押した山と、盤面が受け付けたこと。盤面の動き・音と、ルールに合わない手の一言に使う。
- * `stateBefore` と `sourceBefore` は押す前の盤面と、選んでいた置き元。
- */
 export type SolitaireTutorialPress = {
   pile: SolitairePile;
   selection: SolitairePileSelection;
@@ -108,9 +81,6 @@ export type SolitaireTutorialPress = {
   sourceBefore: SolitaireSource | null;
 };
 
-/**
- * - `mostFoundationCardCount`: これまでに組札に積んだ札の数のうち、いちばん多かった数。組札から戻しても減らさない。
- */
 export type SolitaireTutorialBoardState = {
   state: SolitaireState;
   selectedSource: SolitaireSource | null;
@@ -155,7 +125,6 @@ const startState: SolitaireState = {
   foundations: { spades: 11, hearts: 8, diamonds: 11, clubs: 11 },
 };
 
-/** 4つの組札に K まで積み上げた盤面。導入で、始めの盤面より先に見せる。 */
 const goalState: SolitaireState = {
   columns: Array.from({ length: SOLITAIRE_COLUMN_COUNT }, () => []),
   stock: [],
@@ -318,7 +287,6 @@ const startFoundationCardCount = countSolitaireFoundationCards(
   startState.foundations,
 );
 
-/** 読みの手順を始めるときの組札の札の数。印のある手順のうち、組札へ運ぶ手順の分だけ始めの盤面より多い。 */
 const readingStartFoundationCardCount =
   startFoundationCardCount +
   steps.filter(
@@ -334,7 +302,6 @@ const readingStartFoundationCardCount =
 export const SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT =
   steps.length + SOLITAIRE_CARD_COUNT - readingStartFoundationCardCount - 1;
 
-/** 組札から戻す手は、レベル1を進めるのに要らないので伝えず、遊び方に任せる。 */
 function isReturnFromFoundation(move: SolitaireMove): boolean {
   return move.kind === "transfer" && move.source.pile === "foundation";
 }
@@ -361,7 +328,6 @@ function isStepPress(
   );
 }
 
-/** 札を動かす手に、ルールのほかに要る操作。選んで囲む札をそのまま動かす手なら `null`。 */
 function findTransferOperation(
   state: SolitaireState,
   move: SolitaireTransfer,
@@ -376,10 +342,6 @@ function findTransferOperation(
   return move.destination.pile === "foundation" ? "front-card" : "part-of-run";
 }
 
-/**
- * 手を打つのに要るルールと操作。山札を押す手は、めくるなら山札の、戻すなら山札を戻すルールだけで打てる。
- * 捨て札から動かす手には、捨て札のルールも要る。選んで囲む札の一部だけを動かす手と組札から戻す手には、その操作も要る。
- */
 export function listSolitaireTutorialMoveRequirements(
   state: SolitaireState,
   move: SolitaireMove,
@@ -420,7 +382,6 @@ function isTaughtTransfer(
   );
 }
 
-/** 読みの手順で受け付ける手か。組札から戻す手を除いて札を動かす手と、伝えた手で動かせる札が無いときに山札を押す手。 */
 function isReadingMove(state: SolitaireState, move: SolitaireMove): boolean {
   return move.kind === "transfer"
     ? !isReturnFromFoundation(move)
@@ -429,9 +390,6 @@ function isReadingMove(state: SolitaireState, move: SolitaireMove): boolean {
       );
 }
 
-/**
- * 置けない山を押したわけに当たるルール。列のいちばん奥にある K を空いた列へ動かせないことは、空いた列のルールと一緒に伝える。
- */
 const columnRejectionRules = {
   "not-king": "king",
   "bottom-king": "king",
@@ -439,14 +397,6 @@ const columnRejectionRules = {
   rank: "stack",
 } as const satisfies Record<SolitaireColumnRejection, SolitaireTutorialRuleId>;
 
-/**
- * 押した山で、札を選ぶことも動かすこともできないわけと、一言で呼ぶ札。
- * - `foundation`: 組札へ運ぼうとした `card`（選んだ札のいちばん上）が、そのマークの組札に次に運ぶ札 `next` でない。
- * - `column`: 選んだ札 `cards` を列へ動かせない。`base` は置き先の列のいちばん手前の札で、空いた列なら `null`。
- * - `waste`: 選んだ札 `cards` を捨て札へ置こうとした。捨て札には山札からめくった札だけが出る。
- * - `foundation-card`: 組札の札 `card` を選んで、ほかのマークの組札を押した。組札へは札のマークの組札へ運ぶので、運ぶ先が無い。
- * - `empty`: 札の無い山 `pile` を押した。山札は、山札にも捨て札にも札が無く、めくることも戻すこともできない。
- */
 type SolitaireTutorialRejection =
   | { kind: "foundation"; card: SolitaireCard; next: SolitaireCard }
   | {
@@ -459,7 +409,6 @@ type SolitaireTutorialRejection =
   | { kind: "foundation-card"; card: SolitaireCard }
   | { kind: "empty"; pile: SolitairePile };
 
-/** 置き元を選んでいないときに押して、選べる札のある山か。山札は押すとめくるか戻すので、選ぶ山に入れない。 */
 function hasSelectableCard(
   state: SolitaireState,
   pile: SolitairePile,
@@ -470,12 +419,6 @@ function hasSelectableCard(
   );
 }
 
-/**
- * 置き元 `source`（選んでいなければ `null`）を選んだまま `pile` を押して、札を選ぶことも動かすこともできないわけ。
- * 選ぶ・選ぶのをやめる・手を打つ押し方なら `null`。
- * 列の札に重ねられないわけは、選んだ並びを丸ごと動かすときに置き先に重なる、並びの始まりの札で決める。
- * 本番の判定は並びのどれかの札が数で合えば色の違いとするが、並びの途中から動かすことは伝えていないので、伝えた並びの動かし方で言う。
- */
 function findRejection(
   state: SolitaireState,
   source: SolitaireSource | null,
@@ -526,7 +469,6 @@ function findRejection(
     : { kind: "column", rejection: stackRejection, cards, base };
 }
 
-/** 札を選ぶことも動かすこともできないわけに当たる、手順で伝えるルール。札の無い山・捨て札・組札の札に当たったわけは、どのルールにも当たらない。 */
 function getRejectionRule(
   rejection: SolitaireTutorialRejection,
 ): SolitaireTutorialRuleId | null {
@@ -579,7 +521,6 @@ function ignore(board: SolitaireTutorialBoardState): PerformResult {
   return { state: board, outcome: "ignored" };
 }
 
-/** 手を打った後の結果。解けたら `solved`、手順を終えたら `stepped`。 */
 function finishMove(
   board: SolitaireTutorialBoardState,
   pile: SolitairePile,
@@ -593,7 +534,6 @@ function finishMove(
   return { state: next, outcome: stepping ? "stepped" : "continued" };
 }
 
-/** ルールに合わない置き先を押した手。本番と同じく選んだ置き元を残す。 */
 function violate(
   board: SolitaireTutorialBoardState,
   pile: SolitairePile,
@@ -602,11 +542,6 @@ function violate(
   return { state: press(board, pile, selection), outcome: "violated" };
 }
 
-/**
- * 印を付けた手順では、印の置き元を選び、印の置き先を押して置く手だけを受け付ける。選んだ置き元をもう一度押すと、本番と同じく選ぶのをやめる。
- * 伝えたルールに合わない置き先を押したときは、本番と同じく選んだまま返し、ルールに合わない手とする。
- * まだ伝えていないルールに合わない置き先と、ほかの山は、盤面を変えずに受け流す。
- */
 function performMarkedStep(
   step: SolitaireTutorialStep & { move: SolitaireMove },
   earnedRuleIds: readonly SolitaireTutorialRuleId[],
@@ -646,15 +581,6 @@ function performMarkedStep(
   }
 }
 
-/**
- * 印を付けない手順（読みの手順と手を離した後）。本番と同じく山を選び、置き、選ぶのをやめる。どの押し方にも黙らずに一言で返す。
- * 札を選ぶことも動かすこともできない押し方（置けない置き先、捨て札、札の無い山など）は、選んだまま返してルールに合わない手とし、
- * 本番と同じ盤面の動き（当てて戻す・揺らす）に加えて、何に当たったかを一言で返す。動きを減らす設定では本番の盤面は動かず音も鳴らないので、
- * 一言が無いと黙ってしまう。
- * 読みの手順では、組札へ運ぶか列に置くと、手順を終える。動かせる札があるうちに山札を押す手と、組札の札を選ぶ手と、
- * 置き元を選ばずに札の無い山を押す手は、手順に無い手として盤面を変えずに受け流し、今の手順で何をするかの一言で返す。
- * 動かせる札が無ければ、山札を押す手は本番と同じく受け付けて手順を続ける。手を離した後は、本番と同じくどの手も受け付ける。
- */
 function performUnmarked(
   reading: boolean,
   board: SolitaireTutorialBoardState,
@@ -710,10 +636,6 @@ function performSolitaireTutorialAction(
       );
 }
 
-/**
- * 札の無い山を押したときに、何に当たったか。山札は、押してもめくる札も戻す捨て札も無い。
- * ほかの山は、置き元を選ばずに押して、選ぶ札が無い（置き元を選んでいれば、置けないわけを言う）。
- */
 function describeEmptyPile(pile: SolitairePile): string {
   switch (pile.pile) {
     case "stock":
@@ -727,11 +649,6 @@ function describeEmptyPile(pile: SolitairePile): string {
   }
 }
 
-/**
- * 押した山で札を選ぶことも動かすこともできないときの一言の見出し。どの札をどこへ動かそうとして、何に当たったかを、今の盤面の札で言う。
- * 1行目で動かそうとした札と置き先を、2行目で当たったルールを言う。直し方は、そのときの盤面で補足に言う。
- * 札の無い山を押したときと、組札の札をほかの組札へ運ぼうとしたときは、何に当たったかを1行で言う。
- */
 function describeRejection(rejection: SolitaireTutorialRejection): string {
   switch (rejection.kind) {
     case "foundation": {
@@ -769,11 +686,6 @@ function describeColumnRejection({
   }
 }
 
-/**
- * 動かす札の呼び方。1枚は札、2枚は「Q♣とJ♥の並び」、3枚以上は「K♣からJ♠までの並び」。
- * 選んだ札（`selectedCount` 枚）の一部だけを動かすときは「だけ」を付け（「Q♣とJ♥だけ」「K♣からJ♠までだけ」）、選んだ並びのまま
- * 動かそうとしないようにする。名指した札が一緒に動くことは札の名前で分かるので、「並び」は言わない。
- */
 function nameMovedCards(
   cards: readonly SolitaireCard[],
   selectedCount: number,
@@ -808,10 +720,6 @@ function listMovedCards(
   }
 }
 
-/**
- * 選んでいる置き元から打てる、直し方として言う手。手を引いている手順の置き元なら、その手順の手にする。
- * ほかは、組札へ運ぶ手、列の札に重ねる手、空いた列に置く手の順に探す。どこにも置けなければ `null`。
- */
 function findRepairMove(
   step: SolitaireTutorialStep | null,
   state: SolitaireState,
@@ -841,10 +749,6 @@ function findRepairMove(
   );
 }
 
-/**
- * 置けない置き先を押した後に、選んでいる札とその盤面で打てる直し方。
- * 手を引く手順の手を言うときは、印の付いた置き先を言う。空いた列の置き先は、手順ではいちばん左の空いた列にしている。
- */
 function describeRepair(
   step: SolitaireTutorialStep | null,
   state: SolitaireState,
@@ -870,10 +774,8 @@ function describeRepair(
     : `${moved}を空いた列に置きます`;
 }
 
-/** 置き元を選ばずに札の無い山を押した後の直し方。 */
 const selectSourceRepair = "動かす札をタップして選択します";
 
-/** 札を選ぶことも動かすこともできない山を押した手の一言。何に当たったかと、直し方を言う。 */
 function describeSolitaireTutorialViolation(
   { step }: SolitaireTutorialSituation,
   { lastPress }: SolitaireTutorialBoardState,
@@ -905,13 +807,11 @@ export function describeSolitaireTutorialStep(
     : step.message;
 }
 
-/** 読みの手順で、動かせる札があるうちに山札を押したときの一言。本番の決まりではないので、この盤面の進め方として勧める。 */
 const readingDrawMessage: TutorialMessage = {
   headline: "山札をめくる前に\n動かせる札を探してみましょう",
   detail: "動かせる札が無くなってからめくると詰まりにくくなります",
 };
 
-/** 手を引いている間に、手順に無い山 `pile` を押したときの一言。 */
 export function describeSolitaireTutorialOffStep(
   step: SolitaireTutorialStep,
   { selectedSource }: SolitaireTutorialBoardState,
@@ -945,10 +845,6 @@ export function getSolitaireTutorialProgressRatio(
   );
 }
 
-/**
- * 印を付ける山。手順の置き元を選ぶ前は置き元、選んだ後は置き先。置き元は、動かす札（並びなら並び全体）に付ける。
- * - `cardCount`: 印で囲む札の枚数。山の手前（捨て札・組札・山札はいちばん上）から数える。札の無い山は 0。
- */
 export type SolitaireTutorialMark = {
   pile: SolitairePile;
   cardCount: number;
@@ -967,7 +863,6 @@ function getPileCardCount(state: SolitaireState, pile: SolitairePile): number {
   }
 }
 
-/** 手の置き元か置き先に付ける印。置き先が組札なら、運ぶ札のマークの組札に付ける。 */
 function getMoveMark(
   state: SolitaireState,
   selectedSource: SolitaireSource | null,
@@ -1094,12 +989,10 @@ function findShortestClear(
   return null;
 }
 
-/** 組札から戻す手を除いた、今の盤面から解き終えるまでの最短の手数。解けなければ `null`。 */
 function countShortestMovesToClear(start: SolitaireState): number | null {
   return findShortestClear(start, () => true)?.moveCount ?? null;
 }
 
-/** 解き終えるまでの手数がいちばん少なくなる手。選んでいる置き元があれば、その置き元から打つ手に限る。 */
 function findShortestMove(
   state: SolitaireState,
   selectedSource: SolitaireSource | null,
@@ -1115,10 +1008,6 @@ function findShortestMove(
   );
 }
 
-/**
- * 手を離した後に「ヒント」で示す手。解き終えるまでの手数がいちばん少なくなる手にする。
- * 選んでいる置き元があれば、その置き元から打つ手を先に探し、無ければ盤面全体から探す。解き終えた盤面なら `null`。
- */
 export function findSolitaireTutorialHint({
   state,
   selectedSource,
@@ -1131,10 +1020,6 @@ export function findSolitaireTutorialHint({
   );
 }
 
-/**
- * 手がかりの印。手を引く間と同じく、置き元を選ぶ前は置き元に、選んだ後は置き先に付ける。
- * 手がかりの手と違う置き元を選んでいれば、その置き元に付け、押して選ぶのをやめられるようにする。
- */
 export function getSolitaireTutorialHintMark(
   { state, selectedSource }: SolitaireTutorialBoardState,
   hint: SolitaireMove,
@@ -1152,10 +1037,6 @@ export function getSolitaireTutorialHintMark(
   return getMoveMark(state, selectedSource, hint);
 }
 
-/**
- * 山を押した後も手がかりを出しておくか。手を打つか、手がかりの手と違う置き元を新しく選んだら消す。
- * 選ぶのをやめたときと、置けない置き先を押したときは、まだ手を打っていないので残す。
- */
 export function isSolitaireTutorialHintKept(
   hint: SolitaireMove,
   before: SolitaireTutorialBoardState,
@@ -1191,7 +1072,6 @@ function getSolitaireTutorialGoal(): SolitaireTutorialBoardState {
   };
 }
 
-/** 遊び方の説明に任せたルールの在りか。 */
 const howToPlayNotice = "残りのルールは「遊び方」で見られます";
 
 export const solitaireTutorial: Tutorial<
@@ -1220,13 +1100,10 @@ export const solitaireTutorial: Tutorial<
     { id: "recycle", label: "空の山札をタップすると捨て札が山札に戻ります" },
   ],
   steps,
-  // 手を離した後の盤面は、並びのいちばん手前の札（J♥ など）を組札へ運ばないと解き終えられないので、手を離すときにその操作を伝える。
   freePlay: {
     headline: "残りの札も\n組札へ運んでみましょう",
     detail: "並びを選択して組札をタップすると\nいちばん手前の札だけを運べます",
   },
-  // 組札から戻す手と並びの途中から動かす手は遊び方のルールに任せるので、本番へつなぐときにその在りかを伝える。
-  // 待ったと盤面を戻すは、プレイ画面とメニューに出ていて、遊び方の操作にある。
   completion: {
     home: {
       headline: "完成です",

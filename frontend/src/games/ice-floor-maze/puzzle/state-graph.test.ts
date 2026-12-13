@@ -17,7 +17,6 @@ import {
   type IceFloorMazeStateGraph,
 } from "@/games/ice-floor-maze/puzzle/state-graph";
 
-/** ゴールで止まった状態への最短の手順のうち、各手で上・右・下・左の順に先の向きを選んだもの。 */
 function findFirstShortestSolution(
   graph: IceFloorMazeStateGraph,
   goal: number,
@@ -189,8 +188,6 @@ function slideOneCellAtATime(
 }
 
 describe("exploreIceFloorMazeStates", () => {
-  // 0 c 2 3 b 5
-  // 6 7 8 9 # 11
   const board = parseIceFloorMazeBoard([".c..b.", "....#."]);
   const origin = createIceFloorMazeInitialState(board, 0);
 

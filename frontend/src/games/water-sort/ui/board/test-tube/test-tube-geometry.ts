@@ -6,28 +6,22 @@ export const TUBE_VIEW_WIDTH = 36;
 export const TUBE_VIEW_HEIGHT = 100;
 export const TUBE_VIEW_BOX = `0 0 ${TUBE_VIEW_WIDTH} ${TUBE_VIEW_HEIGHT}`;
 
-/** 管の内側（液の入る所）。 */
 export const TUBE_INNER = {
   left: 3,
   right: 33,
-  /** 4段目の上端。これより上は首の空き（栓と試験管ばさみが来る所）。 */
   slotTop: 12.5,
   bottom: 96.6,
-  /** 底の丸みの縦の深さ。 */
   bottomDepth: 7,
 } as const;
 
-/** 管の外側。 */
 export const TUBE_OUTER = {
   left: 1.6,
   right: 34.4,
   bottom: 98,
 } as const;
 
-/** 管の壁の厚さ。 */
 export const TUBE_WALL_THICKNESS = TUBE_INNER.left - TUBE_OUTER.left;
 
-/** 口の縁。管より少し外へ張り出す帯。 */
 export const TUBE_RIM = {
   left: 0.4,
   right: 35.6,
@@ -35,16 +29,13 @@ export const TUBE_RIM = {
   bottom: 4.4,
 } as const;
 
-/** そろった試験管の口に差すゴム栓の、口から上に出た頭の上端。 */
 export const STOPPER_HEAD_TOP = -4.4;
 
 /** 底の丸みが始まる高さ。内側と外側の丸みは、同じ高さから始まる。 */
 export const TUBE_BOTTOM_ARC_TOP = TUBE_INNER.bottom - TUBE_INNER.bottomDepth;
 
-/** 4段のうち1段の高さ。 */
 export const TUBE_SLOT_HEIGHT = (TUBE_INNER.bottom - TUBE_INNER.slotTop) / 4;
 
-/** 液の入れ物を、箱に対する割合で置く。 */
 export const LIQUID_BOX_STYLE = {
   left: `${(TUBE_INNER.left / TUBE_VIEW_WIDTH) * 100}%`,
   right: `${((TUBE_VIEW_WIDTH - TUBE_INNER.right) / TUBE_VIEW_WIDTH) * 100}%`,
@@ -63,7 +54,6 @@ function getSurfaceRatio(filledSlots: number): number {
 /** 口の高さ（箱の上端からの割合）。傾けた液は、ここまで寄ってからあふれる。 */
 export const TUBE_MOUTH_RATIO = (TUBE_RIM.top + TUBE_RIM.bottom) / 2 / 100;
 
-/** 試験管の外形を囲む点。口の縁の両端、底の丸みの始まりの両端、底。 */
 export const TUBE_OUTLINE_POINTS = [
   [TUBE_RIM.left, TUBE_RIM.top],
   [TUBE_RIM.right, TUBE_RIM.top],
@@ -72,7 +62,6 @@ export const TUBE_OUTLINE_POINTS = [
   [TUBE_VIEW_WIDTH / 2, TUBE_OUTER.bottom],
 ] as const;
 
-/** 首を挟む試験管ばさみの口の上端と下端。口の縁のすぐ下から、4段目の上端の手前まで。 */
 export const CLAMP_JAW = {
   top: TUBE_RIM.bottom + 0.6,
   bottom: TUBE_INNER.slotTop - 1.6,

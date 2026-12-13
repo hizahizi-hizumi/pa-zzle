@@ -29,18 +29,12 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-/** 横の列・縦の列・斜めの列を1つずつ伝える。 */
 export type MagicSquareTutorialRuleId = MagicSquareLine["kind"];
 
 export type MagicSquareTutorialAction =
   | { type: "select"; cellIndex: number }
   | { type: "enter"; value: number };
 
-/**
- * - `operation`: 印のマスを選び、印の数を押させる。操作を教える。
- * - `line`: `line` の空いたマスが1つになった所で、印のマスに足りない数を自分で選ばせる。
- * - `search`: 空いたマスが1つだけ残った列を自分で探させる。どの列で見つけてもよい。
- */
 export type MagicSquareTutorialStep = TutorialStep<MagicSquareTutorialRuleId> &
   (
     | { kind: "operation"; cellIndex: number; value: number }
@@ -48,10 +42,6 @@ export type MagicSquareTutorialStep = TutorialStep<MagicSquareTutorialRuleId> &
     | { kind: "search" }
   );
 
-/**
- * 直前の手。`fitsStep` は手順を終えた手、`decidingLine` はその手の数を決めた列（決め手）。
- * 手順を終えた後、次の印を出すまでの間、決め手の列を見せるのに使う。
- */
 export type MagicSquareTutorialMove = {
   cellIndex: number;
   fitsStep: boolean;
@@ -110,19 +100,16 @@ const lineKindNames = {
   diagonal: "斜めの列",
 } as const satisfies Record<MagicSquareTutorialRuleId, string>;
 
-/** 列を並べて言うときの向き。「横と縦の列」のように、向きを並べて「の列」を1回だけ付ける。 */
 const lineDirectionNames = {
   row: "横",
   column: "縦",
   diagonal: "斜め",
 } as const satisfies Record<MagicSquareTutorialRuleId, string>;
 
-/** 列の4つの数を足すと合計になること。振り返りと、決め手の列を言う一言に使う。 */
 function describeLineRule(kind: MagicSquareTutorialRuleId): string {
   return `${lineKindNames[kind]}の${size}つの数を足すと${magicSum}になります`;
 }
 
-/** 列の端の、今の合計が出る所。斜めの列は、斜めの続きの角に出る。 */
 function describeLineSumPlace(line: MagicSquareLine): string {
   switch (line.kind) {
     case "row":
@@ -138,7 +125,6 @@ function describeLineFill(line: MagicSquareLine): string {
   return `${describeLineSumPlace(line)}に今の合計が出ます\n${magicSum}に足りない分を空いたマスに置きます`;
 }
 
-/** 探す手順とヒントで、そのマスの数を決める列を言う一言。 */
 function describeDecidingLine(line: MagicSquareLine): TutorialMessage {
   return {
     headline: describeLineRule(line.kind),
@@ -146,7 +132,6 @@ function describeDecidingLine(line: MagicSquareLine): TutorialMessage {
   };
 }
 
-/** ルールを伝える手順の一言。前の手順で伝えた向きの列に重ねて、同じ決まりが次の向きにもあると言う。 */
 const lineIntroductions = {
   row: describeLineRule("row"),
   column: `横の列と同じく縦の列も\n${size}つの数を足すと${magicSum}になります`,
@@ -197,7 +182,6 @@ const steps: readonly MagicSquareTutorialStep[] = [
   { kind: "search", message: searchMessage, introducedRuleId: null },
 ];
 
-/** チュートリアルで解く盤面のほかに、本番で出る盤面の大きさ。合計は遊び方に任せる。 */
 const otherBoardSizeNames = magicSquareBoardSizes
   .filter((boardSize) => boardSize !== size)
   .map((boardSize) => `${boardSize}×${boardSize}`)
@@ -221,7 +205,6 @@ function listWrongCellIndices(state: MagicSquareState): number[] {
   );
 }
 
-/** 答えと違う数を除いた盤面。決め手は、正しく置いた数と最初から置いてある数だけから読む。 */
 function keepCorrectCells(state: MagicSquareState): MagicSquareBoard {
   return {
     size,
@@ -237,10 +220,6 @@ function countEmptyCells(board: MagicSquareBoard, line: MagicSquareLine) {
   ).length;
 }
 
-/**
- * 空いたマスがそのマスだけの列のうち、手に入れたルールの列。最初に見つかった1本を、そのマスの数の決め手とする。
- * どの列も空いたマスが2つ以上なら `null`。
- */
 export function findMagicSquareTutorialDecidingLine(
   board: MagicSquareBoard,
   earnedRuleIds: readonly MagicSquareTutorialRuleId[],
@@ -273,7 +252,6 @@ export function listMagicSquareTutorialLineEvaluations(
   );
 }
 
-/** 手に入れたルールの列のうち、盤面に違反として見せる列。 */
 function listVisibleViolations(
   earnedRuleIds: readonly MagicSquareTutorialRuleId[],
   puzzleState: MagicSquareState,
@@ -284,10 +262,6 @@ function listVisibleViolations(
   );
 }
 
-/**
- * 手順の間に選べるマス。違う数が置いてある間は、そのマスを直させる。
- * 印のある手順では印のマスだけ、探す手順では本番と同じくどのマスも選べる。
- */
 function isCellSelectable(
   { step }: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -303,7 +277,6 @@ function isCellSelectable(
   return step.kind === "search" || step.cellIndex === cellIndex;
 }
 
-/** 探す手順で、空いたマスのうち、手に入れたルールの列でまだ数が決まらないマスか。 */
 function isUndecidedEmptyCell(
   earnedRuleIds: readonly MagicSquareTutorialRuleId[],
   state: MagicSquareTutorialBoardState,
@@ -319,7 +292,6 @@ function isUndecidedEmptyCell(
   );
 }
 
-/** 手順のマスに答えの数を置いたか。探す手順では、置いたマスの数がその時点で決まっていたか。 */
 function completesStep(
   step: MagicSquareTutorialStep,
   cellIndex: number,
@@ -371,10 +343,6 @@ function selectCell(
   };
 }
 
-/**
- * 選んだマスに数を置く。探す手順では、まだ数が決まらない空いたマスには置かせない。
- * 置いた数のマスは、本番と同じく外したり置き換えたりできる。
- */
 function enterValue(
   { step, earnedRuleIds }: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -422,7 +390,6 @@ function enterValue(
   return { state: next, outcome: fitsStep ? "stepped" : "continued" };
 }
 
-/** 向きの並びは、横・縦・斜めの順にそろえる。 */
 function describeLines(lineKinds: readonly MagicSquareTutorialRuleId[]) {
   const directions = (["row", "column", "diagonal"] as const)
     .filter((kind) => lineKinds.includes(kind))
@@ -430,9 +397,6 @@ function describeLines(lineKinds: readonly MagicSquareTutorialRuleId[]) {
   return directions.length === 0 ? "列" : `${directions.join("と")}の列`;
 }
 
-/**
- * 違反の言い方。空いたマスがあるのに合計に届いた列は、ちょうど届いたか超えたかで言い分ける。
- */
 type ViolationPhrase = "unmatched" | "reached" | "exceeded";
 
 function getViolationPhrase({
@@ -445,9 +409,6 @@ function getViolationPhrase({
   return sum > magicSum ? "exceeded" : "reached";
 }
 
-/**
- * 違う数を置いたマス。違反の出た列にあるマスを先に、その中でも直前の手のマスを先に返す。無ければ `null`。
- */
 export function findMagicSquareTutorialWrongCellIndex(
   { earnedRuleIds }: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -510,10 +471,6 @@ function listDescribedViolations(
       );
 }
 
-/**
- * 直すマスの呼び方。選んでいれば選んだ縁で、選んでいなければ印で見分けられる。
- * 違反の出た列は、覆いから抜いた列とも選んだマスの列とも限らないので、「この列」とは言わず、直すマスから言う。
- */
 function describeWrongCell(
   state: MagicSquareTutorialBoardState,
   wrongCellIndex: number | null,
@@ -527,7 +484,6 @@ function describeWrongCell(
       };
 }
 
-/** 違反の一言。何に当たったかを、直すマスを通る違反の列と合計で言う。 */
 function describeMagicSquareTutorialViolation(
   situation: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -559,12 +515,6 @@ function describeMagicSquareTutorialViolation(
   }
 }
 
-/**
- * 探す手順で選んだマスへの一言。マスを選んでいなければ `null`。
- * - 空いたマスが1つだけ残った列のマス: その列の決まりと、足りない分を置くこと。
- * - どの列も空いたマスが2つ以上のマス: そのことと、探し方。
- * - 数の置いてあるマス: そのことと、探し方。
- */
 export function describeMagicSquareTutorialSelection(
   { step, earnedRuleIds }: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -605,12 +555,6 @@ export function describeMagicSquareTutorialSelection(
   };
 }
 
-/**
- * 盤面を変えなかった数の押し方への応え方。
- * - `recall`: 印のある手順で、印と違う所を押した。印を濃くし直して目を向けさせる。
- * - `undecided`: 探す手順で、手に入れたルールの列ではまだ数が決まらない空いたマスに押した。そのことを一言で言う。
- * - `rejected`: 本番でも受け付けない押し方（マスを選んでいない、最初から置いてある数のマス）。本番と同じく返す。
- */
 export type MagicSquareTutorialEntryRefusal =
   | "recall"
   | "undecided"
@@ -630,7 +574,6 @@ export function getMagicSquareTutorialEntryRefusal(
     : "rejected";
 }
 
-/** 探す手順で、まだ数が決まらない空いたマスに数を押したときの一言。 */
 export const magicSquareTutorialUndecidedEntryMessage: TutorialMessage = {
   headline: "選んだマスに入る数はまだ決まりません",
   detail: searchHeadline,
@@ -686,7 +629,6 @@ export function findMagicSquareTutorialHint(
   return null;
 }
 
-/** 空いていたマスのうち、答えの数を置いたマスの割合。 */
 export function getMagicSquareTutorialProgressRatio({
   puzzleState,
 }: MagicSquareTutorialBoardState): number {

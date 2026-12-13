@@ -38,7 +38,6 @@ const memoWrittenSound = defineSoundEffect(memoWrittenSoundUrl);
 
 const memoErasedSound = defineSoundEffect(memoErasedSoundUrl);
 
-/** クリアの演出の行・縦の列・斜めの3段の順。 */
 const clearedStageSounds = [
   clearedRowSoundUrl,
   clearedColumnSoundUrl,
@@ -84,7 +83,6 @@ function playOperationSound(operation: MagicSquareOperation) {
       playSound(memoErasedSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "rejected":
-      // 動きを減らす設定では揺れが出ず画面が変わらないので鳴らさない。
       if (!prefersReducedMotion()) {
         playSound(rejectedSound);
       }
@@ -96,7 +94,6 @@ function playClearSound() {
   playLayeredSound(clearedSoundLayers);
 }
 
-/** 動きを減らす設定では、そろった盤面を少し見せてから結果へ進むので、その姿に合わせて仕上げだけを鳴らす。 */
 function playReducedMotionClearSound() {
   playSound(clearedFinishSound);
 }

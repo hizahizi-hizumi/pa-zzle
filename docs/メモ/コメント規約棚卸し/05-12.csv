@@ -1,0 +1,256 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+file,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,,,,対象外,"規約paths内だが research-artifacts.md の調査コード保存資産。覆面算難易度.md 23行・覆面算供給実験.md 51,79行が再現用途を明示。全5489行を tokenize/AST で構文抽出し、行コメント175・docstring79、初回254件と件数一致。初回個別ID一覧なしのため個別照合不可。候補なしファイル0。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1,1,,対象外,docstring「覆面算（fukumenzan）の難易度の調査コード。  標準ライブラリだけで、次を測る（seed 固定）。  - 生成: 使う数字の組 D（文字の数 n 個）を先に選び、足す数の各桁を D から引いて」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,117,1,,対象外,行コメント「# 読み違いやすい I・O・Q・S・Z は使わない（推測: 0・1・5・2 と見分けにくい）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,126,1,,対象外,行コメント「# 生成条件（足す数の桁の並び）。スマホ縦画面で筆算が7列までに収まる範囲。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,144,1,,対象外,行コメント「# ---------------------------------------------------------------- 問題」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,148,5,,対象外,docstring「足し算の覆面算。addends は足す数（文字列）、result は答え。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,173,9,,対象外,行コメント「# 変数: 文字 0..n-1、繰り上がり n+j（列 j に右から入る繰り上がり、j=0..R）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,197,1,,対象外,行コメント「# ---------------------------------------------------------------- 生成」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,201,5,,対象外,"docstring「lens の桁の足す数で、文字 n 個の候補を1つ作る。戻り値は (Puzzle, 解, 試した回数) か None。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,229,5,,対象外,docstring「右の列から繰り上がりつきで当てる完全な探索。解の数を limit まで数える。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,285,1,,対象外,行コメント「# ---------------------------------------------------------------- 読むモデル」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,289,5,,対象外,docstring「人間向け解法器。opts で数え方の変種を切り替える（A3）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,294,29,,対象外,行コメント「# 列を読んだ回数（計算量の目安。分類には使わない）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,296,5,,対象外,行コメント「# 列を読む: 成り立つ組の支え（各変数に残る値）と組の数を返す」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,342,9,,対象外,docstring「表を読む。決まった文字の数字を他から消す。文字が10個なら隠れた1つも決める。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,364,13,,対象外,行コメント「# 変種: 組の消去（k 文字の候補の和が k 個なら、その数字を他から消す）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,380,9,,対象外,"docstring「読みを段で重ねる。戻り値は (状態, 段の数, 盤面, 段ごとの記録)。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,392,17,,対象外,行コメント「# 変種: 右の列から1列ずつ読み、読んだ結果をすぐ使う（1巡を1段と数える）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,438,9,,対象外,docstring「読みと場合分けで解く。特徴を返す。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,518,1,,対象外,行コメント「# ---------------------------------------------------------------- 読むモデル 版2（閉包）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,525,5,,対象外,docstring「読みの閉包。規則はどれも候補を減らすだけの単調な規則なので、適用順に依らず同じ盤面に止まる（導出）。      - 列を読む（常に）と表を読む（常に）     - pair_cap: 隣の2列をまとめ」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,676,9,,対象外,docstring「すぐ矛盾する仮定を消す。変数1つに値を仮に置き、その変数に触れる列と表を、仮定した同じ盤面から1回ずつ読み、         結果を重ねたときにどこかの候補が空になれば、その値を消す（読む順に依らない」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,758,5,,対象外,"docstring「場合分けの閉包。allowed(v, w) が真の変数の各値を仮に置き、inner の閉包で矛盾したら消す。      1波では、今の盤面で矛盾する仮定を全部見つけてまとめて消す。戻り値は (状態, 」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,809,5,,対象外,docstring「読みの段（tier）を返す。1: 1列ずつ読む／2: 2列をまとめる・すぐ矛盾する仮定／3: 繰り上がりの二択／     4: 文字の二択／5: 繰り上がりの三択（0・1・2）。どれでも解けなければ 」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,837,1,,対象外,行コメント「# ---------------------------------------------------------------- 読むモデル 版3（読み手の族）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,841,5,,対象外,docstring「読み手の族の1人。読みの強さを引数で決める。どの規則も候補が少ないほど多く消せる単調な規則なので、     引数を強める向きに変えると、閉包は狭くなり、要る段（R）は下がるか同じになる（導出）。   」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,868,9,,対象外,行コメント「# 場合分けの枝の中だけ別の読み手で読む（変種）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,883,5,,対象外,行コメント「# ---- 部品」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1001,9,,対象外,docstring「値を置き、触れる列と表を fl_depth 回読む。矛盾なら None、そうでなければ読んだ後の盤面。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1072,5,,対象外,行コメント「# ---- 読みの閉包（読む順に依らない）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1121,9,,対象外,docstring「盤面1つから全部の読みを同時に当てた次の盤面（None は矛盾）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1209,9,,対象外,docstring「R0: 場合分けなしで解ける／R1: 二択（候補2つの繰り上がりか文字）の場合分けで解ける／         R2: 三択（候補3つの繰り上がりか、候補 r2_wl 以下の文字）まで許すと解ける／de」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1232,1,,対象外,行コメント「# 版3 の読み手の族。読み方の幅は、2回の A4 で自然さが中〜高とされた範囲（先読み1〜2手、2列は「つないだ組12」〜「積200」、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1233,1,,対象外,行コメント「# 場合分けの枝は3段〜無制限、二択の重さは区別しない、全部の枝で消える候補を使う／使わない）。どの引数も単調なので、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1234,1,,対象外,行コメント「# 強さの順に並べた5人の読み手で、族についての言い方（「族の誰でも」「軽い読み手なら」「強い読み手なら」）が決まる（導出）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1235,1,,対象外,行コメント「# W: いちばん軽い読み手（1列を読む・表を読むだけ。10文字の隠れた1つも使わない）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1237,1,,対象外,行コメント「# W⁺: 軽い読み手の上の端（2列はつないだ組12まで、先読み2手、表の隠れた1つと組の消去）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1239,1,,対象外,行コメント「# S⁻: 強い読み手の下の端（2列は積200かつないだ組50まで、先読み2手で候補3つの文字にも置く、表の隠れた1つと組の消去）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1241,1,,対象外,行コメント「# S: いちばん強い読み手（S⁻ に、全部の枝で消える候補を使う読みと、共通の文字を持つ隣でない2列（つないだ組50まで）を足す）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1243,1,,対象外,行コメント「# M: 提供範囲（当てずっぽうなしで解けるか）を決める中ほどの読み手（2列は積12まで、先読み1手、場合分けの枝は無制限）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1247,1,,対象外,行コメント「# ---------------------------------------------------------------- 試すモデル」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1251,5,,対象外,docstring「補助を見ながらの深さ優先の試し置き。      - 右の列から、足す文字に表で空いている数字（先頭は0以外）を無作為な順で置く。     - 列の足す文字が埋まったら答えの文字を計算して置く。計算した」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1319,1,,対象外,行コメント「# ---------------------------------------------------------------- 1候補の処理」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1369,5,,対象外,行コメント「# 狭い場合分け（候補が3つ以下の文字と繰り上がりだけを場合分けする）。採る案の読み。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1373,5,,対象外,行コメント「# 素朴な解き方: 3 回、上限 2000 回の置き」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1393,1,,対象外,行コメント「# ---------------------------------------------------------------- 案と分類」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1426,5,,対象外,docstring「案A 規模だけ: 足す数の数と桁で分ける（認識合わせの図の L1〜L5 を広げたもの）。読みは見ない。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1440,5,,対象外,docstring「案Bw 場合分けの回数だけ（広い場合分け: どの文字のどの数字でも仮に置いてよい）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1448,5,,対象外,docstring「案B 場合分けの回数だけ（狭い場合分け: 繰り上がりと候補3つ以下の文字だけ）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1457,5,,対象外,docstring「案C 場合分けの回数 × 長さ × 読みの段（狭い場合分け）。場合分けなしは段の数で L1/L2 に分ける。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1474,5,,対象外,docstring「案D 読みの段の数だけ（場合分けが要る問題は外す）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1483,5,,対象外,docstring「案E 案C ＋ L5 は素朴な試し置きで 20×文字数 回以内に解けた試行が無い問題に限る（ほかは L4 へ）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1491,5,,対象外,docstring「案F 案C ＋ L5 は繰り上がりでは止まり、候補の少ない文字で場合分けする手詰まりを含む問題に限る（ほかは L4 へ）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1498,1,,対象外,"行コメント「# 規模の許す範囲（足す数の上限, 文字の数の下限, 文字の数の上限）。上のレベルほど広い盤面を許す。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1514,5,,対象外,docstring「案G1 案C ＋ 規模の上限（L1 は2つ足しで6文字まで、L2 は3つ足し・7文字まで、L3 は8文字まで、L4・L5 は制限なし）。外れた問題は組み合わせ外。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1519,5,,対象外,docstring「案G2 案G1 ＋ 規模の下限（L4 は6文字から、L5 は7文字から）。外れた問題は組み合わせ外。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1523,1,,対象外,"行コメント「# G3: G2 に足す数の下限を足す（足す数の下限, 足す数の上限, 文字の数の下限, 文字の数の上限）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1528,5,,対象外,docstring「案G3 案G2 ＋ 足す数（L5 は3つ足しに限り、繰り上がり 0・1・2 を読む。4つ足しは使わない）。外れた問題は組み合わせ外。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1783,5,,対象外,docstring「採る案の検査（A1・A5・B4・B5・C1・C2・C3・D1・D2）と、代表・境界・異常な問題。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1912,5,,対象外,docstring「文字の付け替えと足す数の並べ替えで同じ問題を同じキーにする（E3）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1928,5,,対象外,docstring「小さな条件で、一意解の候補を N 問作ったときの、重複を除いた問題の数（候補空間の狭さ）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1943,1,,対象外,行コメント「# 版2 の読み方の設定（A4 の解釈を閉包の言葉に写したもの）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,1969,13,,対象外,行コメント「# 繰り上がりを右から、次に候補の少ない文字の順で試し、最初に矛盾した1つだけを使う」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2001,1,,対象外,行コメント「# 版2 の案。tiers の出力（設定ごとの読みの段）から決める。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2008,1,,対象外,"行コメント「# 規模の許す範囲（足す数の上限, 文字の数の上限）。下のレベルほど小さい盤面。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2013,5,,対象外,docstring「版2 のレベル。読みの段（閉包で決める、どの順・どの道筋でも同じ）を、括りの中の全部の読み方で同じときだけ採る。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2042,1,,対象外,行コメント「# A4 の解釈を版2 の設定に写したもの（行名は A4 の結果の行名）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2061,5,,対象外,docstring「tiers の出力を読み、同じ seed の行の設定を重ねる。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2202,1,,対象外,行コメント「# ---------------------------------------------------------------- 版3 の案」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2206,5,,対象外,docstring「盤面の規模の細かい組。2s: 2つ足しで4桁まで／2l: 2つ足しで5〜6桁／3s: 3つ足しで4桁まで／3l: 3つ足しで5桁以上。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2216,5,,対象外,docstring「盤面の規模の組。S1: 2つ足しで4桁まで／S2: 2つ足しで5〜6桁か、3つ足しで4桁まで／S3: 3つ足しで5桁以上。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2222,5,,対象外,docstring「読みの組（族の読み手で決める）。     E: W（1列と表だけ）で解ける。     H1: W⁺ でも場合分けなしでは解けず、S⁻ なら場合分けなしで解ける。     mH: W⁺ では場合分けが要」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2256,5,,対象外,行コメント「# 階段1: 規模を先に上げる（1列の重さ → 読み → 桁 → 読み）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2258,5,,対象外,行コメント「# 階段2: 読みを先に上げる（読み → 1列の重さ → 桁 → 読み）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2260,5,,対象外,行コメント「# 階段2 で、L4 と L5 の境を S だけで引く（S⁻ との余白をとらない）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2262,5,,対象外,行コメント「# 斜め: 規模と読みの和」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2308,1,,対象外,行コメント「# A4（前回と今回）の解釈を、族のどの端を動かすかで写したもの。種類 W は W を置き換える、M は M を置き換える、S は S を置き換える。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2312,5,,対象外,行コメント「# 族の中（W ≦ 変種 ≦ W⁺）: E と H の境の余白に入るので 0 になるはずのもの」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2319,5,,対象外,行コメント「# 族の外（W より軽い: 1列を読むのを組の少ない列だけにする）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2322,5,,対象外,行コメント「# 族の外（軽い読み手の上の端をさらに強める）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2325,5,,対象外,行コメント「# 族の中（S⁻ ≦ 変種 ≦ S）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2329,5,,対象外,行コメント「# 族の外（強い読み手の下の端を弱める: 族の幅そのものを狭める主張）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2333,5,,対象外,行コメント「# 族の外（いちばん強い読み手をさらに強める）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2339,5,,対象外,行コメント「# 提供範囲を決める読み手 M の解釈」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2527,5,,対象外,docstring「手がかり（最初から見えている文字）を1つ足すと、一意解でない候補が一意になる割合。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2557,9,,対象外,行コメント「# 手がかりの文字の数字を固定して数える（変換して既存の探索に乗せる）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2560,9,,対象外,行コメント「# 単純な全探索: 解を列挙して手がかりに合うものを数える」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2620,5,,対象外,docstring「移植の期待値（版3。記録）: seed ごとの生成・一意性と、族の3人の読み手（W・M・S）の結果、案のレベル。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2679,5,,対象外,docstring「期待値に載せる版4 の値（端の読み手と、案R・案T が使う読み手）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2684,5,,対象外,docstring「移植の期待値（版4。記録）: seed ごとの生成・一意性と、族の端の読み手の結果、読みの組・段・案ごとのレベル。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2729,5,,対象外,行コメント「# 認識合わせの見本、版3 の代表、F1 で手で解いた問題、版4 の案の例」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2747,5,,対象外,行コメント「# 既知の問題: SEND + MORE = MONEY（一意解 9567 + 1085 = 10652）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2754,5,,対象外,行コメント「# 認識合わせの見本」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2761,5,,対象外,行コメント「# 読むモデルが解いた値が完全な探索の解と一致すること」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2776,9,,対象外,行コメント「# 読みの結果を作り直して照合」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2782,5,,対象外,行コメント「# 版2: 閉包は読む順・1つずつ使うかに依らない」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2801,5,,対象外,行コメント「# 版3: 族の読み手の強さの順（W ≧ M ≧ S の段）と、閉包が解を消さないこと」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2824,5,,対象外,行コメント「# 版4: 端の読み手の強さの順（Llo ≦ Lhi、Llo ≦ Clo ≦ C_T ≦ Chi、場合分けは Plo ≧ P_cloInf ≧ Chi）と、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2825,5,,対象外,行コメント「# 族の中の読み手（版3 の W⁺・S⁻・S）が端のあいだにあること、閉包が解の値を消さないこと」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2852,5,,対象外,行コメント「# 版5: 端の読み手の強さの順と、1つずつ数えた二択の回数の順、閉包が解の値を消さないこと」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2883,5,,対象外,行コメント「# 版6: 端の読み手の強さの順（探す手間の上限は小さいほど弱い、消える文字を除く NB、式の持ち回りは強める）、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2884,5,,対象外,行コメント「# 1回の場合分けで解けることの順（枝の手が長いほど・枝が閉包なら解けやすい）、閉包が解の値を消さないこと、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2885,5,,対象外,行コメント「# classify6（安い順に当てて止める）と fam6_of（全部測る）のレベルが同じこと」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2893,33,,対象外,行コメント「# 場合分けの回数の順を確かめるため、L4・L5 の例を先に入れる」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2925,1,,対象外,行コメント「# ---------------------------------------------------------------- 版4（採る）: 解釈の和の族の端で組を決める」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2929,5,,対象外,docstring「列 j の式を「係数 × 変数 の和 = 0」で表す（両辺に同じ係数で出る文字は係数 0 で消える）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2940,5,,対象外,docstring「1列を読むとき、列の中の違う数字を使わない（違う数字は表でだけ使う）。族の外の解釈を測るためだけに使う。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2975,5,,対象外,"docstring「版4 の読み手。FamReader に、族の軸を足す。どの軸も強める向きに単調（候補が少ないほど多く消せる）。      col_mode / col_tcap: 1列の読み方。""gac"" は組を全部」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,2993,5,,対象外,行コメント「# ---- 1列（和の大きさだけで読む形）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3038,5,,対象外,行コメント「# ---- 2列・3列（消える文字を除いて数える形）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3115,1,,対象外,行コメント「# 版4 の族。軸ごとに、2回の A4・F1 で自然さが中以上とされた幅をとり、組の言い方は族の端の読み手で決める（端で言えれば、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3116,1,,対象外,行コメント「# 軸の単調さから族の全員で言える。導出）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3117,1,,対象外,行コメント「#   1列の読み: 組12まで書き出し多い列は和の大きさだけ（いちばん弱い）〜 全部の組を書き出す（いちばん強い）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3118,1,,対象外,行コメント「#   2列をまとめる: つないだ組12・消える文字も数える（弱い）〜 積200かつないだ組50・消える文字を除いて数える（強い）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3119,1,,対象外,行コメント「#   先読み: 1手・候補2つの文字と候補2つの繰り上がりだけ（弱い）〜 3手・候補3つの文字・全部の値の共通部分（強い）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3120,1,,対象外,行コメント「#   3列（組50）・共通の文字を持つ隣でない2列（組50）: なし（弱い）〜 あり（強い）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3121,1,,対象外,行コメント「#   表: 決まった数字を消すだけ（弱い）〜 10文字の隠れた1つと組の消去（強い）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3122,1,,対象外,行コメント「#   場合分け: 枝を3段で打ち切り・三択は繰り上がりだけ（弱い）〜 枝は読みの閉包・三択は候補3つの文字も・全部の枝の共通部分（強い）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3123,1,,対象外,行コメント「# 読みの種類（組の言い方の単位）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3124,1,,対象外,行コメント「#   1列ずつの読み（L）: 1列の読みと表だけ。2列も先読みも使わない」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3125,1,,対象外,行コメント「#   まとめる読み（C）: 1列ずつの読みに、2列をまとめる読みと先読みを足したもの（3列・隣でない2列は強い端だけ）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3131,1,,対象外,行コメント「# 場合分けの読み手のいちばん弱い端（提供範囲）: 1列ずつの読みの弱い端で、枝を3段で打ち切り、三択は繰り上がりだけ」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3133,1,,対象外,行コメント「# 1列の重さ（L1 と L2 を分ける）: 組 t まで書き出し、多い列は和の大きさだけで読む1列ずつの読み」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3146,5,,対象外,docstring「版4 の族の端の読み手の結果。0 は場合分けなしで解ける、1 は解けない。Chi と Plo は場合分けの段 R と波も。     base=False なら extra の読み手だけ（あとから足す測」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3181,1,,対象外,行コメント「# 読みの組（版4）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3182,1,,対象外,行コメント「#   E   : 1列ずつの読みの弱い端（Llo）で場合分けなしに解ける」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3183,1,,対象外,行コメント「#   mE  : Llo では止まり、1列ずつの読みの強い端（Lhi）なら解ける（余白。外す）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3184,1,,対象外,行コメント「#   H1  : Lhi では止まり、まとめる読みの弱い端（Clo）なら解ける」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3185,1,,対象外,行コメント「#   mH  : Clo では止まり、まとめる読みの強い端（Chi）なら解ける（余白。外す）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3186,1,,対象外,行コメント「#   H2  : Chi でも場合分けが要る」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3187,1,,対象外,行コメント「# 1列の重さ（E の中）: E1 は組4まで書き出す弱い読み（LT4lo）でも解ける／E2 は組8まで書き出す強い読み（LT8hi）では解けない／間は余白」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3188,1,,対象外,行コメント「# 場合分けの重さ（H2 の中。Chi が下の端、Plo が上の端）:」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3189,1,,対象外,行コメント「#   B1: Plo が二択の波1つで解ける（Chi も場合分けが要るので、族の全員がちょうど二択の波1つ）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3190,1,,対象外,行コメント「#   B2: Chi でも二択の波1つでは解けない（波2つ以上か三択）。Plo は三択までで解ける」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3191,1,,対象外,行コメント「#   間（Chi は波1つで解け、Plo は波2つ以上か三択）は余白」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3207,5,,対象外,docstring「提供範囲: 場合分けの読み手のいちばん弱い端（Plo）が、三択までの場合分けで解ける。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3227,1,,対象外,"行コメント「# 族の端を、軸ごとに動かした読み手（""close"" は場合分けなしで解けるか、""tier"" は段 R と波）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3228,1,,対象外,行コメント「# 族の外（自然さが低いか、族に入れると言い方が崩れるかを測るためのもの）と、診断（どの軸が効くか）を含む。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3230,5,,対象外,行コメント「# 場合分けの読み手の下の端の選び方（提供範囲）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3239,5,,対象外,行コメント「# まとめる読みの強い端の、どの軸が H2 を消すか（診断）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3247,5,,対象外,行コメント「# 3手の先読み・全部の値の共通部分・3列を場合分けに数えたときの、まとめる読みの強い端（案T）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3249,5,,対象外,行コメント「# 族の外の解釈（同じ読み方を、その読みを持つ端の読み手の全員に一緒に当てる。JOINT4 で組む）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3283,5,,対象外,行コメント「# まとめる読みの弱い端の、どの軸が H1 を決めるか（診断）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3291,1,,対象外,行コメント「# ---------------------------------------------------------------- 版4 の案」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3295,5,,対象外,"docstring「FAM4_VARIANTS の tier の値 [R, 波] と、端の読み手の値をそろえる。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3300,5,,対象外,docstring「案ごとに、場合分けの読み手の下の端（p_key）と、まとめる読みの強い端（c_key）を差し替えた値。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3305,9,,対象外,行コメント「# 強い端を測っていない行（3l 以外。強い端は mH と H2 を分けるだけで、3l 以外のレベルには効かない）は Chi のまま」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3312,1,,対象外,"行コメント「# 案: (場合分けの読み手の下の端, まとめる読みの強い端, 規模と読みの組 → レベル, 文字の数の範囲)」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3314,5,,対象外,行コメント「# 指示どおりの族: 提供範囲は1列ずつの読みの弱い端（Llo）で枝3段・三択は繰り上がりだけ」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3316,5,,対象外,行コメント「# 提供範囲を、まとめる読みの弱い端（Clo）で場合分けする読み手で決める（枝は閉包まで・三択は繰り上がりだけ）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3318,5,,対象外,行コメント「# R に加え、3手の先読み・全部の値の共通部分・3列を「場合分け」に数える（まとめる読みの強い端を C_core にする）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3320,5,,対象外,行コメント「# T の提供範囲を、枝を3段・5段で打ち切る読み手で決める」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3324,20,,対象外,行コメント「# 仮。指示どおりの族（案Q）では L4・L5 が作れないため。族をどこまでとるかは人間の判断を待つ（覆面算難易度.md §0）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3325,1,,対象外,行コメント「# 規模と読みの段 → レベル。読みの段は E・H1・B1・B2 の4つしか頑健に作れなかった（E1/E2 は E2 がほぼ空。§版4 の計測）ので、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3326,1,,対象外,行コメント「# L1→L2 だけが規模の段（2つ足し→3つ足し）になる。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3332,5,,対象外,docstring「読みの段（E・H1・B1・B2）。提供範囲の外と余白は None。f を渡せば、その値（端を差し替えた値）で決める。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3366,5,,対象外,docstring「案の分類に要る読み手だけの秒（P_cloInf・C_core は測った variants の秒）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3447,1,,対象外,行コメント「# 同じ読み方を、その読みを持つ端の読み手の全員に一緒に当てる（A4 の測り方）。役 P・C は案の場合分けの読み手の下の端と、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3448,1,,対象外,行コメント「# まとめる読みの強い端。族の中の解釈は、組の言い方が端で決まるので動かない（導出）。ここに並べるのは族の外の解釈。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3449,1,,対象外,行コメント「# 弱める解釈は下の端（Llo・Clo・P）だけを、強める解釈は上の端（Lhi・C）だけを差し替えれば、分類済みの問題の動きは測りきれる」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3450,1,,対象外,行コメント「# （上の端を弱めても・下の端を強めても、分類済みの言い方は崩れない。導出）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3452,5,,対象外,"行コメント「# (案, 名前, 自然さ, {役: 読み手})」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3523,31,,対象外,行コメント「# その案の端を測っていない行（供給の測りの行と案Q など）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3550,5,,対象外,docstring「seed ごとに重ねる。同じ seed の行は、読み手の結果と秒を足し合わせる（あとから足した測りを含める）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3565,1,,対象外,行コメント「# ---------------------------------------------------------------- 版5（今の版）: 「値を仮に置くか」で読みと場合分けを分ける」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3566,1,,対象外,行コメント「#」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3567,1,,対象外,行コメント「# 読み   : 値を仮に置かずに、制約から事実を出すこと（1列・2列のまとめ・両辺で消える文字・和の大きさ・関係式の持ち回り」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3568,1,,対象外,行コメント「#          （3列の組12で近似）・隠れた1つ・組の消去）。先読みは使わない。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3569,1,,対象外,行コメント「# 場合分け: 値を1つ仮に置いて矛盾を見ること。手数によらない（版4 の1〜2手の先読みも、短い場合分けに数える）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3570,1,,対象外,行コメント「# 場合分けの重さは人が数えられる単位で数える。二択は1つの変数を1回分けることを1回、枝の長さは規則を1つ当てるのを1手。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3571,1,,対象外,行コメント「# 読み手 StepProbe5Reader・NoBounds5Reader・seq5 は、A4（版4）の a4v4/mine/a4v4_readers.py の StepProbeReader・」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3572,1,,対象外,行コメント「# NoBoundsReader・seq_info を、この版の端に合わせて取り込んだもの。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3576,5,,対象外,docstring「場合分けの枝を、規則を1つずつ当てる手で最短 step_k 手まで追う（幅優先、同じ盤面は1度だけ）。     1手は、1列・2列（隣・隣でない）・3列・表のどれか1つを1回当てること。矛盾が見つかれ」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3667,5,,対象外,docstring「組が col_tcap より多い列（決まっていない文字が3つ以上）を読まない1列ずつの読み（矛盾の検出だけはする）。     「書き出しの少ない列だけで決まるか」を測るための道具（L1 と L2 を分」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3682,5,,対象外,docstring「v を1回場合分けした結論（矛盾した値を消し、both なら全部の枝の共通部分も入れる）。何も変わらなければ None。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3705,5,,対象外,docstring「二択（width=3 なら三択まで）を、1つの変数ずつ数える。読みの閉包から、1つの変数の場合分けの結論を入れて読み直すのを     繰り返し、解けるまでの最短の回数を返す（kmax を超えれば km」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3742,1,,対象外,行コメント「# 版5 の端の読み手。族の幅は、版4 の幅に A4（版4）の種類の中の読み（二択を1つずつ数える S1、枝の手数 B3、枝2段 B2、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3743,1,,対象外,行コメント「# 先読みをしない FL0lo、2列の組8 J8、1列の書き出しの上限 4・6 の T4・T6）を足したもの。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3747,1,,対象外,行コメント「# 強い端: 関係式の持ち回りを、消える文字を除いて数える3列の組12で近似する」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3750,1,,対象外,行コメント「# 1列の重さ（L1 と L2）: 組 t より多い列を読まない1列ずつの読み」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3753,1,,対象外,行コメント「# 場合分けの読み手の弱い端（どれも土台は C5_LO。三択は繰り上がりだけ）。弱い端が2人いる（枝を人の手で k 手／同時に読む2段）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3754,1,,対象外,行コメント「# 族の全員が解けるのは、この2人がどちらも解けるとき（族の誰もが、どちらかより強いので。導出）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3788,5,,対象外,docstring「版5 の端の読み手の結果。安い順に当て、要らない読み手は測らない（どの組か決まれば止める）。     base=False なら extra の読み手だけ（あとから足す測り）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3819,1,,対象外,"行コメント「# 族の外の解釈（同じ読み方を、その読みを持つ端の全員に一緒に当てる）。名前 → (種類, 引数)」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3821,5,,対象外,行コメント「# 弱い端をさらに弱める」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3829,5,,対象外,行コメント「# 強い端をさらに強める」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3839,5,,対象外,行コメント「# 選択肢を比べるための、場合分けの読み手の弱い端の別案（族を狭める向き）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3864,5,,対象外,docstring「提供範囲: 場合分けの読み手の弱い端の2人（枝を人の手で k 手、同時に読む2段）が、どちらも三択までの場合分けで解ける。     H1 以下は、まとめる読みの弱い端が場合分けなしで解くので、どちらも」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3874,5,,対象外,docstring「H2 の中の段。B1: 弱い端の2人とも、1つの変数の二択1回で解ける（強い端も場合分けが要るので、族の全員がちょうど1回）。     B2: 強い端でも、1つの変数の二択1回では解けない（二択を重ね」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3887,5,,対象外,docstring「E の中の1列の重さ。E1: 組4より多い列を読まずに解ける。E2: 組12より多い列を読まなければ解けない。間は余白。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3895,1,,対象外,行コメント「# 案（k は枝の手数。r2 は「同時に読む2段」の弱い端を入れるか。e2 は L2 を E2 に寄せるか）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3945,1,,対象外,行コメント「# ---------------------------------------------------------------- 版6（決定版）: 版5 の線のまま、数え方を人の手解きにそろえる」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3946,1,,対象外,行コメント「#」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3947,1,,対象外,行コメント「# 版5 からの直し（A4・F1（版5）を受けて。作り直しはしない）:」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3948,1,,対象外,行コメント「#   1. 弱い端の2列は、つないだ後の組（8以下）に加え、探す手間（一つずつの組の数の積。両辺で消える文字を除く）でも上限に数える」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3949,1,,対象外,行コメント「#   2. 1列の重さ（E1/E2）は、両辺で消える文字を除いて、決まっていない文字と組を数える」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3950,1,,対象外,行コメント「#   3. 枝の手は、1つの事実（1つの変数の候補を減らすか、矛盾を見る）を出すのを1手とし、2列のまとめは2手（3列は3手）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3951,1,,対象外,行コメント「#   4. 場合分けは1つの変数ずつ、二択も三択も1回と数える。提供範囲に回数の上限を置き、L4 と L5 を回数で分ける」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3952,1,,対象外,行コメント「# 読み手 FactStep6Reader は A4（版5）の a4v5/mine/a4v5_readers.py の CostStepReader（mode fact と pair2）を一つにしたも」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3953,1,,対象外,行コメント「# NoBounds6Reader は F1（版5）の a4v5/f1/nbcancel.py の NBCancel を取り込んだもの。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3957,5,,対象外,docstring「pair_prod_cap: 2列をまとめるのを、一つずつの組の数（両辺で消える文字を除いて数える）の積がこれ以下のときだけにする。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3979,5,,対象外,docstring「組が col_tcap より多い列（両辺で消える文字を除いて、決まっていない文字が3つ以上）を読まない1列ずつの読み。     決まっていない文字と組は、どちらも両辺で消える文字を除いて数える（矛盾の」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,3998,5,,対象外,docstring「場合分けの枝を、人の手で最短 step_k 手まで追う（コストつきの最短探索。同じ盤面は安い方だけ）。     1手は、1つの規則から1つの変数の候補を減らすこと（1つの事実）。2列のまとめから出す事」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4005,9,,対象外,行コメント「# whole=True: 1つの規則から出る事実を全部まとめて出す（手はその事実の数×重み）。探す盤面が少なく速いが、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4006,9,,対象外,行コメント「# 要らない事実も数えるので、手は fact の数え方より多いか同じ（導出）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4089,5,,対象外,docstring「場合分けを1つの変数ずつ、二択も三択も1回と数えた最短の回数。kmax 回まで調べ尽くして解けなければ kmax+1。     進めない（許した場合分けがどれも何も消さない）なら None、kmax 」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4126,27,,対象外,行コメント「# 探す盤面が上限を超えた。次の回数を調べずに打ち切った（評価不能）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4132,5,,対象外,docstring「式 Σ a·x = 0 を読む。決まっていない変数が enum_k 個以下なら書き出し（文字は互いに違う数字）、多ければ和の大きさ。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4177,5,,対象外,docstring「強い端の関係式の持ち回り（式で読む形。A4（版5）の AlgReader を取り込んだもの）。隣り合う2列・3列・全部の列を桁の重みで     まとめた式と、共通の文字を持つ任意の2列の式の差を、決ま」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4230,5,,対象外,docstring「強い端（C6_HI に式の持ち回り Alg6Reader を足したもの）が場合分けなしで解けるか。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4234,1,,対象外,行コメント「# 版6 の端の読み手」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4237,22,,対象外,行コメント「# ＋ pair_prod_cap（PROD6）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4241,19,,対象外,行コメント「# 比べる探す手間の上限」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4242,25,,対象外,行コメント「# 比べる枝の手（whole の数え方。1つの規則から出る事実を全部数える）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4266,5,,対象外,docstring「版6 の端の読み手の結果（安い順に当て、要らない読み手は測らない）。比べる選び方（探す手間の上限 PROD6、枝の手 STEP6_K）を     一緒に測る。キー: Llo・Lhi・Clo（版5 の弱」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4354,1,,対象外,"行コメント「# 版6 の案: (探す手間の上限, 枝の人の手, L4/L5 の分け方 ""count""（1回／2回以上。二択も三択も1回）か ""binary""（版5 の二択1回）)」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4357,1,,対象外,行コメント「# 採る案: L3 の境の2列は探す手間50まで、場合分けの読み手の土台には探す手間の上限を置かない、枝は人の手18、L4/L5 は弱い端の回数」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4359,17,,対象外,行コメント「# 提供範囲: 弱い端が、1つずつ数えて2回までの場合分けで解ける（3回と比べた。L4 が供給を縛るので、2回でも時間は同じ）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4360,1,,対象外,行コメント「# L3 は3つ足し・4桁まで（3s）だけ。5桁を含む H1（3l・H1）は組み合わせ外（混ぜると L3 の中で文字の数と読みの量の順位相関が 0.80 になり、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4361,1,,対象外,行コメント「# 図鑑の「文字の数」が難易度の写しに近づく。覆面算図鑑と問題の特徴.md）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4363,1,,対象外,行コメント「# 文字の数の範囲。問題集は5〜9文字（実装前提調査 D-04）。10文字は、5+5+4・5+5+5 で 1000 候補に L4 0・L5 6 問しか出ない」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4364,1,,対象外,"行コメント「# （supply6 --nrange 10,10。資料 §8.3）ので入れない」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4375,25,,対象外,行コメント「# Chi を測っていない行は、上限の緩い Clo が解くので Chi も解く（導出）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4379,26,,対象外,行コメント「# ChiA（式の読み）を測っていない行を H2 にしない（別のファイルにある ChiA を読み忘れると L4・L5 が増える）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4397,5,,対象外,docstring「提供範囲: H1 以下は場合分けが要らない。H2 は、場合分けの読み手の弱い端が、枝を人の手 k 手まで追い、     1つずつ数えて SPLIT_CAP6 回までの場合分けで解ける。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4403,23,,対象外,行コメント「# 余白（レベルに入らない）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4408,5,,対象外,docstring「H2 の中の段。     count : B1＝弱い端が1回（族の全員が1回）、B2＝強い端でも2回以上（族の全員が2回以上）。二択も三択も1回     binary: 版5 の数え方。B1＝弱い端が」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4459,5,,対象外,docstring「1問がどこに入るか（レベル、または範囲外の理由）。f は classify6 と同じ kmax（SPLIT_CAP6）で測った読み手の結果。     - 余白: 組の境（mE・mH）か、E1 と E2」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4490,5,,対象外,docstring「f6 を持つ行を読む。問題を持たない行（seed と f6 だけ。後から足した読み手の結果）は、同じ seed の問題の行に足す。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4551,1,,対象外,行コメント「# ---------------------------------------------------------------- 版6 の判定（移植の対象）と供給の測り」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4552,1,,対象外,行コメント「# classify6 が、生成した1問のレベルを、採る案の読み手だけを安い順に当てて決める（実装が移す流れ）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4553,1,,対象外,行コメント「# fam6_of は案を比べるために、採らない選び方（探す手間24、枝の手14・22、二択の数え方）も一緒に測る。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4557,5,,対象外,docstring「1問のレベル（1〜5、範囲外は None）を決める。読み手は安い順に当て、要らないものは測らない。     順: Llo →（E なら NB6lo → NB6hi）→ Lhi → Clo{prod} 」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4612,5,,対象外,docstring「採る案の判定（classify6）だけで標的生成を回し、条件ごとのレベルの収率と、1候補あたりの秒（生成＋判定）を出す。     seed は版5 の供給（supply5）と同じ（同じ問題を作る）。-」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4628,5,,対象外,docstring「条件ごとのレベルの数と、範囲外の理由（scope6）の数、1候補の秒。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4643,5,,対象外,docstring「supply6 の出力（jsonl。いくつでも）を合わせて、条件ごとのレベルと範囲外の理由を数え直す。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4645,21,,対象外,行コメント「# 古い supply6 の行（lens・k・scope が無い）は、条件から補って決め直す。3l の行は回数の上限が今の案で測った行に限る」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4659,5,,対象外,docstring「移植の期待値（版6）: seed ごとの生成・一意性と、classify6 が当てた読み手の結果・組・段・レベル（採る案）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4709,5,,対象外,docstring「版5 の L2（案K5n）が、消える文字を除いて数えた版6 で、どこへ移るか（資料 §3.2）。--f5 に版5 の行、--f6 に版6 の行。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4739,5,,対象外,docstring「素朴な解き方（naive_trial。補助ありの試し置き。3回、上限2000回の置き）を、版6 のレベルごとに当てる（資料 §4.1）。     行は supply6 の出力（レベルは scope6 」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4757,55,,対象外,行コメント「# noqa: E731」: noqa: E731 は静的解析指令であり説明コメントではない。調査資産でもあるため変更なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4782,5,,対象外,"docstring「F1 が手で追った例の、枝の手 k ごとの場合分けの回数（資料 §3.3。k を決めた表）。最後の列は枝を閉包で読む人。     値: 回数、kmax+1＝kmax 回を超える、None＝進まない、""」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4793,1,,対象外,行コメント「# ---------------------------------------------------------------- 版6 の一度だけの当て直し（A4・F1（版5）の行）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4794,1,,対象外,行コメント「# 同じ読み方を、その読みを持つ端の読み手の全員に一緒に当てる。弱める解釈は下の端（Llo・Clo・場合分けの読み手・NB6lo）を、」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4795,1,,対象外,行コメント「# 強める解釈は上の端（Lhi・NB6hi・強い端）を差し替え、分類済みの問題が範囲外へ出る数と、別のレベルへ移る数を数える。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4832,25,,対象外,行コメント「# 1列ずつしか読まない人（2列をまとめない）に約束する（実装前提調査 D-07 の比べた案）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4869,5,,対象外,"行コメント「# (名前, 自然さ, 当てる行のレベル, 範囲外へ出るか（と、移る先）を返す関数)」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,4972,39,,対象外,行コメント「# 版5 の供給の測り（supply5）の seed: SUPPLY5_SEED + 条件番号 × 100000 + i」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5092,1,,対象外,行コメント「# 族の外の解釈を、その読みを持つ端の全員に一緒に当てる（版5）。{f5 の鍵: 差し替える鍵}。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5131,31,,対象外,行コメント「# 強い端を強めても止まる行は、弱い端を測っていない（強める解釈は入らない向き）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5162,5,,対象外,docstring「移植の期待値（版5。記録）: seed ごとの生成・一意性と、族の端の読み手の結果、読みの組・段・案ごとのレベル。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5211,1,,対象外,"行コメント「# 比べる選択肢（L4・L5 が細ったときの）。(名前, 案, {f5 の鍵: 差し替える鍵})。差し替える鍵が無い行（H2 でない行）は元のまま。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5260,39,,対象外,行コメント「# 供給の測り（supply4）の seed: SUPPLY4_SEED + 条件番号 × 100000 + i」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5264,5,,対象外,docstring「供給の測り: 一意解の候補を1つ作り、上のレベルに要る読み手だけを安い順に当てる（途中で外れたら止める）。」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_difficulty.py,5292,9,,対象外,行コメント「# まとめる読みの弱い端が場合分けなしで解けるなら、それを土台にした場合分けの読み手も場合分けなしで解ける（導出）」: 調査の再現資産として保存するため一律の規約整備対象外（research-artifacts.md）。処置なし。

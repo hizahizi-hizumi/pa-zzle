@@ -17,27 +17,19 @@ import {
 
 type CrossingCaptionProps = {
   example: BridgesExampleBoard;
-  /** 盤面に手ごとの印を付けた線。凡例には、この中にある印の記号だけを並べる。 */
   candidates: readonly BridgesExampleCandidate[];
 };
 
-/** 盤面の印の意味。 */
 const markLabels: HowToPlayVerdictLabels = {
   allowed: crossingWords.allowed,
   disallowed: crossingWords.disallowed,
 };
 
-/** 手を打った後の結果。架けられた・阻まれたを言う。 */
 const resultLabels: HowToPlayVerdictLabels = {
   allowed: crossingWords.placed,
   disallowed: crossingWords.disallowed,
 };
 
-/**
- * 交差のルールの例の言葉。橋が触る前の姿にある間は盤面の印の凡例を、手を打った後はその結果
- * （阻まれた・架けられた・外れた・交差する所を押して決まらなかった）を出す。どれも同じ場所に重ねて入れ替える。
- * 例が教えるルールとは別に多すぎの島ができたときは、手の結果の下に添える。
- */
 export function CrossingCaption({ example, candidates }: CrossingCaptionProps) {
   const { kind, overIslands } = judgeBridgesExampleCrossing(example);
   const reason = overIslands ? overIslandsReason : undefined;

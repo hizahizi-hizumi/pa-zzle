@@ -27,12 +27,9 @@ import { prefersReducedMotion } from "@/lib/motion";
 type UsePourAnimationsOptions = {
   operation: WaterSortOperation | null;
   bottleRefs: RefObject<Array<HTMLButtonElement | null>>;
-  /** 盤面で持った試験管を傾ける箱。注ぐ動きを、盤面で持っていた傾きから始める。 */
   tubeRefs: RefObject<Array<HTMLElement | null>>;
-  /** 盤面を置いた場所。注ぎ元を持っていた試験管ばさみの柄の向きを、盤面と同じに求める。 */
   boardAreaRef: RefObject<HTMLElement | null>;
   onActivityChange?: (active: boolean) => void;
-  /** 盤面をそろえた手の注ぐ動きを終えたとき（動かせないときは、その手を受け取ったとき）に、その手の番号で呼ぶ。 */
   onClearingPourEnd: (operationId: number) => void;
 };
 
@@ -190,7 +187,6 @@ function captureRestingRect(
   return restingRect;
 }
 
-/** 画面の端から、傾けた試験管の柄までに残す間（px）。 */
 const POUR_EDGE_MARGIN_PX = 4;
 
 /**
@@ -217,7 +213,6 @@ function measureHeadingContentBottom(element: HTMLElement): number {
   return bottoms.length > 0 ? Math.max(...bottoms) : 0;
 }
 
-/** 注ぐ動きを収める範囲。上は見出しの文字とボタンの下端、左右は画面の端。 */
 function capturePourBounds(element: HTMLElement): PourBounds {
   const viewportWidth = document.documentElement.clientWidth;
   return {

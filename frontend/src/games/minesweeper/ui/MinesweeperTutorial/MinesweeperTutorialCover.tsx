@@ -5,7 +5,6 @@ import { getMinesweeperCellFaceClassName } from "@/games/minesweeper/ui/board/Mi
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type MinesweeperTutorialCoverProps = {
-  /** `true` の間、開いていないマスの面を重ねて保つ。`false` に戻ると重ねた面を外す。 */
   active: boolean;
   rows: number;
   columns: number;
@@ -31,10 +30,6 @@ const hiddenFaceClassName = getMinesweeperCellFaceClassName({
   state: "hidden",
 });
 
-/**
- * 解き終えた盤面に、始めの盤面で開いていないマスの面を左上から順に重ねて、始めの盤面へ戻す。
- * 重ねる面は盤面のマスと同じ格子に並べ、盤面が始めの盤面に替わるまで重ねたまま保つ。
- */
 export function MinesweeperTutorialCover({
   active,
   rows,

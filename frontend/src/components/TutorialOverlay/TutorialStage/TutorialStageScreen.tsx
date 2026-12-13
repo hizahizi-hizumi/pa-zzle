@@ -33,12 +33,6 @@ import type {
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/**
- * 入口のうち、盤面が受け持つ場面。
- * - `scene`: 今見せる場面。`goal` は解き終えた盤面、`start` は解き終えた盤面から始めの盤面へ替える動き。入口を終えた後は `null` で、解いている盤面を見せる。
- * - `playing`: 場面の動きを見せる間。
- * - `onSceneEnd`: 場面の動きを終えたら呼ぶ。
- */
 export type TutorialStageBoardIntro = {
   scene: TutorialIntroScene | null;
   playing: boolean;
@@ -52,7 +46,6 @@ type TutorialStageScreenProps = {
   intro: TutorialIntro;
   recap: readonly string[];
   message: TutorialMessage;
-  /** 作ったときの値が `intro` のときだけ入口を見せる。 */
   phase: TutorialPhase;
   spotlighting: boolean;
   progress: number;
@@ -64,7 +57,6 @@ type TutorialStageScreenProps = {
   onRequestHint: (() => void) | null;
   onOpenHowToPlay: (() => void) | null;
   renderPhrase?: (phrase: string) => ReactNode;
-  /** 画面そのもの。開いたときのフォーカスを置く。 */
   ref?: Ref<HTMLDivElement>;
 };
 
@@ -97,7 +89,6 @@ function getMoveFromIntroName(target: HTMLElement, source: HTMLElement) {
 
 const BOARD_SETTLE_ON_COMPLETE_MS = 400;
 
-/** 前の位置と大きさから、今の位置と大きさへ移す変形（FLIP）。 */
 function getMoveFromPreviousRect(current: DOMRect, previous: DOMRect): string {
   return `translate(${previous.left - current.left}px, ${previous.top - current.top}px) scale(${previous.width / current.width}, ${previous.height / current.height})`;
 }
@@ -242,7 +233,7 @@ export function TutorialStageScreen({
       tabIndex={-1}
       className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
     >
-      {/* プレイ画面と同じ組み立てで、ブラウザの上端と下端の色をこの地につなげる（地・上端に留まるブランドの帯・下端の面）。 */}
+      {}
       <div
         aria-hidden="true"
         data-browser-surface="child"
@@ -254,7 +245,7 @@ export function TutorialStageScreen({
       <BrandIdentityHeader surface="game" pinned />
       <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <header className="flex h-11 shrink-0 items-center gap-2 pr-3 pl-4">
-          {/* 入口では名前を盤面の下の欄に大きく見せるので、上部の名前は伏せておき、始めるときに大きな名前の位置から動かして見せる。 */}
+          {}
           <span
             ref={pictogramRef}
             className={cn("size-8 shrink-0", showsGoal && "opacity-0")}
@@ -416,7 +407,7 @@ export function TutorialStageScreen({
                     style={{ animationDelay: `${index * RECAP_STAGGER_MS}ms` }}
                   >
                     <Check aria-hidden="true" className="size-4 shrink-0" />
-                    {/* 一言と同じく、ルールの文の `\n` の所で改行する。 */}
+                    {}
                     <span className="whitespace-pre-line [overflow-wrap:anywhere] [word-break:keep-all]">
                       <PhrasedText text={rule} renderPhrase={renderPhrase} />
                     </span>

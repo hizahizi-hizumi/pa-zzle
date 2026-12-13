@@ -5,25 +5,16 @@ import type {
 
 type MagicSquareReadOverrides = Partial<MagicSquareReadOptions>;
 
-/**
- * 読み方の部品。基準の読むモデルのほかに、人が使いうる読み方・数え方。部品の1つ・2つ・3つの組み合わせのどれで読んでも
- * 基準と同じレベルになる問題だけにレベルを付ける（難易度の資料 §2.3）。並びは組み合わせの順を決める。
- */
 export const magicSquareReadingParts = [
-  // 段を上げた所の巡
   { id: "carry", options: { count: "carry" } },
   { id: "cum", options: { count: "cum" } },
-  // メモの書き方
   { id: "lock_all", options: { lockScope: "all" } },
   { id: "lock_eph", options: { lockEphemeral: true } },
   { id: "memoryless", options: { memory: false } },
-  // 置き方・段の選び方
   { id: "one", options: { batch: false } },
   { id: "fewest", options: { tierChoice: "fewest" } },
-  // 1巡の区切り方
   { id: "hidden_next", options: { hiddenNext: true } },
   { id: "lock_next", options: { lockNext: true } },
-  // 安い読み
   { id: "range2", options: { bounds: "range", boundsTier: 2 } },
   { id: "viol2", options: { bounds: "viol", boundsTier: 2 } },
   { id: "short3_1", options: { short3Sets: 1 } },
@@ -31,11 +22,9 @@ export const magicSquareReadingParts = [
   { id: "range1", options: { bounds: "range", boundsTier: 1 } },
   { id: "viol1", options: { bounds: "viol", boundsTier: 1 } },
   { id: "jointk2", options: { jointk: 2 } },
-  // 読みを減らす人
   { id: "chain2", options: { chainLimit: 2 } },
   { id: "nohidden", options: { hidden: false } },
   { id: "chain_nolock", options: { chainLock: false } },
-  // 上の部品をまとめて使う人
   {
     id: "strong",
     options: {
@@ -58,23 +47,17 @@ export const magicSquareReadingParts = [
       memory: false,
     },
   },
-  // ゲームのメモの上限（1マス4つまで）
   { id: "memo4", options: { memoMax: 4 } },
-  // 段の付け方・つなぎ方
   { id: "chain4t3", options: { chainTier3From: 4 } },
   { id: "diag_nochain", options: { diagChain: false } },
-  // 組が少ない単位の近道
   { id: "short3_3", options: { short3Sets: 3 } },
   { id: "short3_4", options: { short3Sets: 4 } },
   { id: "jointk2_s1", options: { jointk: 2, shortJointSets: 1 } },
   { id: "jointk2_s2", options: { jointk: 2, shortJointSets: 2 } },
-  // メモの最小・最大で取る上下限
   { id: "mrange2", options: { mrange: 2 } },
   { id: "mrange1", options: { mrange: 1 } },
-  // 鎖を遅れてつなぐ人と、組が1通りの空き2の列を段1で読む人
   { id: "chain_late", options: { chainLate: true } },
   { id: "pair1", options: { pair1: true } },
-  // 鎖の延ばし方
   { id: "tchain_none", options: { tchain: 0 } },
   { id: "tchain3_1", options: { tchain: 3, tchainSteps: 1 } },
 ] as const satisfies readonly {
@@ -85,22 +68,18 @@ export const magicSquareReadingParts = [
 export type MagicSquareReadingPartId =
   (typeof magicSquareReadingParts)[number]["id"];
 
-/** 部品の読み方。`a+b+c` は部品の組み合わせ。 */
 export type MagicSquareReading = {
   id: string;
   options: MagicSquareReadOverrides;
 };
 
-/** 組み合わせで値を重ねる設定。「K 通りまで」「K 本まで」は大きい方を採る。 */
 const mergedByMaximum = new Set<keyof MagicSquareReadOptions>([
   "short3Sets",
   "shortJointSets",
   "jointk",
 ]);
-/** 「段 t から」は低い方を採る（0 は使わない）。 */
 const mergedByMinimum = new Set<keyof MagicSquareReadOptions>(["mrange"]);
 
-/** 部品の設定を重ねる。ほかの設定に違う値が入る組は重ねられないので `null`。 */
 function mergeReadingOptions(
   parts: readonly MagicSquareReading[],
 ): MagicSquareReadOverrides | null {
@@ -148,15 +127,10 @@ function listIndexCombinations(count: number, size: number): number[][] {
   return combinations;
 }
 
-/** 一致を求める組み合わせの部品の数の上限。 */
 const MAXIMUM_COMBINED_PART_COUNT = 3;
 
 let readingCombinations: readonly MagicSquareReading[] | null = null;
 
-/**
- * 部品の2つ・3つの組み合わせ（5,473 通り）。重ねられない組、部品の1つと設定が変わらない組（`strong` に含まれる部品との組など）、
- * 前に出た組と設定が同じ組は除く。並びは部品の並びの辞書順で、2つの組が先。
- */
 export function listMagicSquareReadingCombinations(): readonly MagicSquareReading[] {
   if (readingCombinations !== null) {
     return readingCombinations;
@@ -189,12 +163,10 @@ export function listMagicSquareReadingCombinations(): readonly MagicSquareReadin
   return combinations;
 }
 
-/** 部品の1つ・2つ・3つの組み合わせの全部（部品の並び、続けて組み合わせの並び）。 */
 export function listMagicSquareAlternativeReadings(): readonly MagicSquareReading[] {
   return [...magicSquareReadingParts, ...listMagicSquareReadingCombinations()];
 }
 
-/** 名前（`a+b+c`）の読み方。重ねられない組なら `null`。 */
 export function findMagicSquareReading(id: string): MagicSquareReading | null {
   const parts = id
     .split("+")
@@ -210,10 +182,6 @@ export function findMagicSquareReading(id: string): MagicSquareReading | null {
 
 const MAGIC_SQUARE_4_MAGIC_SUM = 34;
 
-/**
- * 4×4 の仮想の列。どの 4×4 魔方陣でも、四隅・中央の 2×2・上下の辺の中央2マスずつ・左右の辺の中央2マスずつの合計が 34 になる。
- * 知っている人には1マス空きの列が増えるので、足して読むとレベルが下がる 4×4 の問題は出さない。
- */
 export const magicSquareVirtualLines4: readonly MagicSquareReadLine[] = [
   { cells: [0, 3, 12, 15], sum: MAGIC_SQUARE_4_MAGIC_SUM },
   { cells: [1, 2, 13, 14], sum: MAGIC_SQUARE_4_MAGIC_SUM },

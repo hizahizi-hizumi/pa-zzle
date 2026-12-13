@@ -72,34 +72,19 @@ type BridgesFigureProps = {
   view?: BoardView;
   bridges: readonly BridgeCount[];
   islandStatuses: readonly BridgesIslandStatus[];
-  /** プレイ画面では画面全体の海の上に置くので描かず、遊び方の図とチュートリアルでは描く。 */
   showsSea?: boolean;
   guide?: BridgesFigureGuide | null;
-  /** マウスを乗せた所で押せば回る辺。架かった後の板の影を淡く予告する。 */
   hoverEdge?: number | null;
-  /** 最も近い2本の線までの距離がほとんど同じ所を押した（マウスを乗せた）ときの、候補の2辺。 */
   candidateEdges?: readonly number[] | null;
-  /** 押している指が今離せば回す辺。 */
   pressedEdge?: number | null;
   pressedIsland?: number | null;
-  /** 2段階の操作で選んでいる島。 */
   selectedIsland?: number | null;
-  /** キーボードで選んでいる島。 */
   focusedIsland?: number | null;
-  /** 交わる橋に阻まれたとき、阻んだ橋の辺。板の薔薇色の縁取りを描いておき、盤面の反応で短く点けて揺らす。 */
   blockingEdges?: readonly number[];
-  /**
-   * 交わる橋に阻まれたとき、押した辺と、板を伸ばし始める島。押した島から阻んだ橋の手前までの板を描いておき、盤面の反応で
-   * 伸ばして突き当て、弾き返す。
-   */
   blockedAttempt?: BridgesBlockedAttempt | null;
-  /** 阻んだ橋の縁取りと押した辺の板の影を点けたまま描くか。遊び方の図で、阻まれたときの盤面の反応を見せるときに使う。 */
   showsBlockingEdges?: boolean;
-  /** 2本の橋を外したばかりの辺。外す動きで縮める2枚の板を、見えない姿で描いておく。 */
   retractingEdge?: number | null;
-  /** 全島がつながった盤面か。架かった橋の板に、明るい木の色の面を重ねて描く。 */
   lit?: boolean;
-  /** 明るい木の色を渡し始める、最後に架けた橋の辺。無ければ島0 から渡す。 */
   clearOriginEdge?: number | null;
   /**
    * マスが小さい盤面か（スマホの 9×9 以上ほど）。板の横木の刻みを省いて板を太くし、2本の板の間を広げて、

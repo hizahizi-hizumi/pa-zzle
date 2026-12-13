@@ -13,26 +13,8 @@ import {
 } from "@/games/bridges/puzzle/board";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-/**
- * 磨く向きごとに、盤面が届かせたい読みの量と、超えさせたくない上限。向きはレベルに当たりやすい盤面へ寄せるための目標で、
- * レベルを決めるのは分析と分類（難易度の基準表と同じ所に置くが、生成側は分類を参照しない）。
- * - `minimum`: 届くまでは1つにつき `TARGET_SCORE` を目標の数で割った点を足し、超えた分は1つ `SURPLUS_SCORE` 点だけ足す。
- * - `maximum`: 超えた分を1つ `EXCESS_PENALTY` 点引く。
- */
 type Target = { minimum?: number; maximum?: number };
 
-/**
- * 磨くときに数える読みと盤面の量。
- * - `countRounds`: 配分の読み（A2）が要った数字の読みのまとまり（`countBridgesCountReadingPhases`）。
- *   `closures`: 閉じない読みの一か所の気づき。`otherConnectivity`: それ以外の
- *   つながりの読み（3島以上の組・唯一の通り道・掃く手詰まり）。`connectivity`: つながりの読みの手詰まり（先読みはまとめて数える）。
- * - `readings`: ちょうど以外の読みの手詰まり。`passages`: 唯一の通り道。`crossings`: 交差で塞がる行き先。
- * - `lookaheads`・`groupLookaheads`・`spots`: 1手の先読みの数、組を見る先読みの数、場所の数（`summarizeBridgesLookaheads`）。
- * - `reasonKinds`: 1手の先読みで手を退けた理由（組が閉じる・孤立・本数の破れ・上限を下げる）の種類の数。
- * - `firstLookaheadLateness`: 最初の1手の先読みの前に決まっていた行き先の割合。
- * - `lateClimax`: 最後のつながりの読みの前に決まっていた行き先の割合。
- * - `loops`・`highClues`・`veryHighClues`: 解の輪、5以上・6以上の数字の島。
- */
 type Metrics = Record<
   | "countRounds"
   | "closures"
@@ -113,19 +95,16 @@ const targetsByGoal: Record<
 
 const TARGET_SCORE = 10;
 
-/** 超えた分も少しだけ点にして、読みの多い盤面を選ぶ。 */
 const SURPLUS_SCORE = 1;
 
 const EXCESS_PENALTY = 10;
 
-/** どちらも割合の目標。 */
 const metricsWithoutSurplusScore: ReadonlySet<keyof Metrics> = new Set([
   "lateClimax",
   "firstLookaheadLateness",
 ]);
 
 const MINIMUM_CLUE_MEAN = 2.8;
-/** 5以上の数字を目標にする向き（L3〜L5）の数字の平均の下限。L3〜L5 の分類と同じ。 */
 const MINIMUM_UPPER_CLUE_MEAN = 3.0;
 const MINIMUM_DOUBLE_BRIDGE_RATIO = 0.3;
 const MAXIMUM_TWO_CLUE_SHARE = 0.3;
@@ -136,13 +115,8 @@ const MAXIMUM_USED_EDGE_SHARE = 0.85;
 const QUALITY_SHORTFALL_WEIGHT = 60;
 const MISSING_LONG_BRIDGE_PENALTY = 10;
 
-/** 間が1マスの橋の割合が上限を超えた分に掛ける重み。ほかの質より強く引き、隣の島をつなぐだけの盤面を避ける。 */
 const SHORT_BRIDGE_WEIGHT = 200;
 
-/**
- * 7 か 8 の島があるときに足す点。上のレベルの札（7 か 8・8）を満たせるよう、大きい数字の島を作る変形を選ぶ。5以上の数字を
- * 目標にする向きだけに足す。L1 の向きにも足すと、7 か 8 のある問題が L1 の半分近くになり、どの問題も同じ決め打ちから始まる。
- */
 const SEVEN_SCORE = 2;
 const EIGHT_SCORE = 4;
 

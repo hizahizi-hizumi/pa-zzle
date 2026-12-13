@@ -23,7 +23,6 @@ import { HowToPlayBoard } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/H
 import { onHowToPlayScroll } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。どの色がどこに混ざっているかを読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 700;
 
 /**
@@ -32,7 +31,6 @@ const GOAL_START_HOLD_MS = 700;
  */
 const GOAL_POUR_GAP_MS = 100;
 
-/** 始まりの盤面から1手ずつ注いだ盤面。最後がゴールの盤面。 */
 const goalStates: readonly WaterSortState[] = listGoalStates();
 
 function listGoalStates(): WaterSortState[] {
@@ -44,10 +42,6 @@ function listGoalStates(): WaterSortState[] {
   return states;
 }
 
-/**
- * 各手を注ぎ始める時刻（開いてからの ms）。`index` 番目が `index + 1` 手目。
- * 本番の盤面は移る量で注ぐ長さを変えるので、前の手が実際に注ぎ終える時刻に間を足して、次の手を始める。
- */
 const goalPourStartTimes: readonly number[] = listGoalPourStartTimes();
 
 function listGoalPourStartTimes(): number[] {
@@ -65,7 +59,6 @@ function listGoalPourStartTimes(): number[] {
 
 const pourCount = goalFigure.moves.length;
 
-/** 盤面を `step` 手目まで注いだ姿にする、本番の盤面への操作の知らせ。0手目は知らせない。 */
 function getPourOperation(
   step: number,
   playCount: number,
@@ -97,13 +90,6 @@ const goalSizeStyle = {
   "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${FIGURE_GROUND_SIDE_OVERHANG_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${2 + 1 / WATER_SORT_BOTTLE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
 } as CSSProperties;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から本番と同じ注ぐ動きで1手ずつ注いでそろえ、最後の手で本番の完成の動きを返す。音は鳴らさない。
- * 注いでいる途中に盤面を押すか、盤面を含む領域を送ると、残りを飛ばして、そろえ終えた最後の姿をすぐ見せる。
- * そろえ終えた後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 盤面の外枠を置き場所に直接置き、遊び方の層が下に置くボタンを盤面と同じ幅にする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   const [step, setStep] = useState(0);

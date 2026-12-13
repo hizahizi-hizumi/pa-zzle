@@ -20,7 +20,6 @@ type BottleSize = "example" | "flowFrame" | "goal";
 const exampleBottleWidth =
   "[--water-sort-example-bottle:--spacing(11)] [--water-sort-figure-gap-ratio:0.24] lg:[--water-sort-example-bottle:--spacing(18)] lg:[--water-sort-figure-gap-ratio:0.16]";
 
-/** 図はボトルの幅を `--water-sort-figure-bottle` から読む。 */
 const figureBottleWidths = {
   example: "[--water-sort-figure-bottle:var(--water-sort-example-bottle)]",
   flowFrame:
@@ -30,10 +29,6 @@ const figureBottleWidths = {
 
 type BottleSizeScopeProps = {
   size: BottleSize;
-  /**
-   * 例の盤面で1段に並べるボトルの数。渡すと、共通の部品が読む単位（`--how-to-play-unit`）と単位の間（`--how-to-play-unit-gap`）も、
-   * その本数を1段に並べたときのボトルの幅と間で渡す。
-   */
   rowBottleCount?: number;
   children: ReactNode;
 };

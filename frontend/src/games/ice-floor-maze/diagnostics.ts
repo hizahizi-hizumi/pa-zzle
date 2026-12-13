@@ -60,7 +60,6 @@ const iceFloorMazeDiagnosticFormat: InternalDiagnosticFormat<IceFloorMazeDiagnos
     },
   };
 
-/** プレイ時には分析しないため、診断を開いたときだけ呼ぶ。 */
 export function createIceFloorMazeDiagnosticSnapshot(input: {
   difficulty: IceFloorMazeDifficulty;
   problemIdentity: IceFloorMazeProblemIdentity;

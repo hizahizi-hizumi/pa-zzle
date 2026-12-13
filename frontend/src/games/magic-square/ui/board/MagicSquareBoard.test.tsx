@@ -123,7 +123,6 @@ describe("MagicSquareBoard", () => {
     });
   });
 
-  /** 盤面に描いたマスの読み上げ名と、列の端の合計の読み上げ。 */
   function readDrawn(): { cells: string[]; sums: string[] } {
     const boardGroup = screen.getByRole("group", { name: "魔方陣の盤面" });
     return {

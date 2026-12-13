@@ -38,7 +38,6 @@ import {
 } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiSearchPosition } from "@/games/tsume-shogi/puzzle/search-position";
 
-/** `validation` は採用した問題の strict validator の結果（`verdict` は必ず `accepted`）。 */
 export type TsumeShogiGeneratedProblem = TsumeShogiIdentifiedProblem & {
   fingerprint: TsumeShogiProblemFingerprint;
   validation: TsumeShogiValidation;
@@ -46,11 +45,9 @@ export type TsumeShogiGeneratedProblem = TsumeShogiIdentifiedProblem & {
   validatedCandidateCount: number;
 };
 
-/** 試行の上限までに条件を満たす問題を作れなかった。問題集の生成では、その seed を飛ばす。 */
 export class TsumeShogiGenerationExhaustedError extends Error {}
 
 const MAXIMUM_MATE_IN_ONE_BASE_COUNT = 12;
-/** 逆算の起点の1手詰を探すときの、乱数局面の作り方。 */
 type BaseSampling = { maximumHandCount: number; maximumSamples: number };
 
 const anyBaseSampling: BaseSampling = {
@@ -112,7 +109,6 @@ function randomInteger(
   return minimum + Math.floor(random() * (maximum - minimum + 1));
 }
 
-/** 詰み上がりの近くの局面を乱数で作る。詰将棋として成り立たない配置なら `null`。 */
 function sampleNearMatePosition(
   random: ProblemRandom,
   maximumHandCount: number,

@@ -18,7 +18,6 @@ export type MagicSquareValueCue = {
   recallId: number | null;
 };
 
-/** 受け付けなかった操作の知らせ。`id` が変わるたびに、押した数の札を揺らす。 */
 export type MagicSquareValueRejection = {
   id: number;
   value: number;
@@ -26,23 +25,20 @@ export type MagicSquareValueRejection = {
 
 type MagicSquareNumberPadProps = {
   size: number;
-  /** 1 から n² までの数の状態。並びは数の小さい順。 */
+
   valueStates: readonly MagicSquareValueState[];
-  /** メモを書く入れ方のとき `true`。数を小さく石墨の色で描く。 */
+
   memoInput?: boolean;
   interactionDisabled: boolean;
   onEnterValue: (value: number) => void;
-  /** 最後の数の後ろに空く枠へ、右端に寄せて順に置く操作。 */
+
   trailingActions?: readonly ReactNode[];
-  /**
-   * プレイ画面だけが渡す。横に余裕のある広い画面（`lg` 以上の横長）で、盤面の横に置く縦長の並びにする。
-   * 渡さなければ、どの画面でも盤面の下に置く並びにする。
-   */
+
   besideBoardOnWideScreen?: boolean;
   rejection?: MagicSquareValueRejection | null;
-  /** チュートリアルだけが渡す。渡さなければ本番と同じに描く。 */
+
   cue?: MagicSquareValueCue | null;
-  /** 遊び方だけが渡す。数の札の上に重ねる物（押す所の手がかり・判定の印）。札のボタンの中に置く。 */
+
   renderValueOverlay?: (value: number) => ReactNode;
 };
 
@@ -54,20 +50,12 @@ const valueShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-/**
- * 盤面の一辺ごとの列の数。数は問題が変わっても同じ位置に並べる。4×4 は盤面と同じ4列にすると2つ目の盤面に見えるので8列にし、
- * 5×5 と 6×6 は最後の行に枠が余り、そこに待ったとメモの切り替えが入る列の数にする。
- */
 const columnCountBySize: Readonly<Record<number, number>> = {
   4: 8,
   5: 7,
   6: 8,
 };
 
-/**
- * 盤面の横に置くときの、盤面の一辺ごとの列の数。盤面の高さに沿う縦長の並びにし、どれも盤面と同じ列の数にしない
- * （同じにすると2つ目の盤面に見える）。最後の行に、待ったとメモの切り替えが入る枠が余る。
- */
 const besideColumnCountBySize: Readonly<Record<number, number>> = {
   4: 3,
   5: 4,
@@ -77,7 +65,6 @@ const besideColumnCountBySize: Readonly<Record<number, number>> = {
 /** 盤面の横に置くときの、数の札の幅。札の高さより少し広くし、待ったとメモの切り替えの丸いボタン（48px）が枠に収まる幅にする。 */
 const BESIDE_VALUE_WIDTH = "3.5rem";
 
-/** 最後の数の後ろに空く枠の数。最後の行が数で埋まるときは、次の行の全部の枠。 */
 function getTrailingSlotCount(valueCount: number, columnCount: number): number {
   const remainder = valueCount % columnCount;
   return remainder === 0 ? columnCount : columnCount - remainder;
@@ -90,7 +77,6 @@ function getTrailingSlotCount(valueCount: number, columnCount: number): number {
 const SHORT_SCREEN_COMPACT_ROW_COUNT = 5;
 const shortScreenCompactValueClassName = "[@media(max-height:600px)]:h-9";
 
-/** まだ置いていない数は札、選んだマスに置いてある数は縁取った札、使った数は札を取った跡のくぼみに薄く刻んだ数で描く。 */
 function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
   switch (state) {
     case "available":
@@ -114,10 +100,6 @@ function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
   }
 }
 
-/**
- * 数の欄。1 から n² までを小さい順に、使った数（最初から置いてある数を含む）も同じ位置に札を取った跡として並べる。
- * 選んだマスに置いてある数は縁取り、押すとそのマスから外す・メモから消す。
- */
 export function MagicSquareNumberPad({
   size,
   valueStates,
@@ -234,8 +216,7 @@ export function MagicSquareNumberPad({
       })}
       {trailingActions.length > 0 && (
         // 待ったの丸いボタンは 48px で、狭い画面では1枠の幅より大きい。最後の数の後ろの空いた枠をまとめて取り、
-        // 操作ごとに1枠の幅か 48px の大きい方を割り当てて、丸い形を保つ。右端へ寄せ、最後の数との間に空いた枠を残して、
-        // 数の札と押し間違えないようにする。
+
         <div
           className="flex items-center justify-end gap-1"
           style={{ gridColumn: "span var(--pad-trailing)" }}
