@@ -1,0 +1,33 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+file,.github/ISSUE_TEMPLATE/decision.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+file,.github/ISSUE_TEMPLATE/execution.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+file,.github/ISSUE_TEMPLATE/exploration.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+file,.github/actions/offline-dependencies/action.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+comment,.github/actions/offline-dependencies/scripts/artifact_maintenance.py,1,1,,対象外,shebangはインタープリタ指定の機械指令。保持。
+comment,.github/actions/offline-dependencies/scripts/artifact_state.py,1,1,,対象外,shebangはインタープリタ指定の機械指令。保持。
+comment,.github/actions/offline-dependencies/scripts/artifact_state.py,167,44,,対象外,Ruff S310の抑制指令。説明コメントではない。抑制の安全性評価は今回の範囲外。
+comment,.github/actions/offline-dependencies/scripts/artifact_state.py,175,60,,対象外,Ruff S310の抑制指令。説明コメントではない。抑制の安全性評価は今回の範囲外。
+comment,.github/actions/offline-dependencies/scripts/artifact_state.py,179,44,,対象外,Ruff S310の抑制指令。説明コメントではない。抑制の安全性評価は今回の範囲外。
+comment,.github/actions/offline-dependencies/scripts/artifact_state.py,188,60,,対象外,Ruff S310の抑制指令。説明コメントではない。抑制の安全性評価は今回の範囲外。
+file,.github/actions/offline-dependencies/scripts/artifact_state.py,20,,,対象外,文字列中の#packageManagerはコメントではない。初回候補への混入有無は候補一覧がないため未照合。
+comment,.github/actions/offline-dependencies/scripts/build.sh,1,1,,対象外,shebangはインタープリタ指定の機械指令。保持。
+comment,.github/actions/offline-dependencies/scripts/build.sh,15,1,,対象外,ShellCheck SC1091の抑制指令。直後のsourceに適用。保持。
+file,.github/actions/offline-dependencies/scripts/repository_refs.py,,,,候補なし,tokenizeとASTでコメント・docstringなし。
+comment,.github/actions/offline-dependencies/scripts/test_artifact_maintenance.py,101,31,,対象外,mypyの型検査抑制指令。FakeClient/FakeReaderをmaintainへ渡すテスト。抑制の妥当性は別課題。
+file,.github/actions/offline-dependencies/scripts/test_artifact_state.py,,,,候補なし,tokenizeとASTでコメント・docstringなし。
+file,.github/actions/offline-dependencies/scripts/test_repository_refs.py,,,,候補なし,tokenizeとASTでコメント・docstringなし。
+file,.github/actions/repository-bundle/action.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+file,.github/actions/repository-snapshot/action.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+comment,.github/dependabot.yml,4,5,,一部違反,GitHub DocsのDependabot options referenceでは / はworkflowsとルートのaction.yml/action.yamlを探索する。workflowsだけという記述を訂正し、composite actionの別ディレクトリ指定理由を残す。
+comment,.github/dependabot.yml,10,5,,適合,GitHub DocsのDependabot options referenceおよびoptimizing PR creationではcooldownはバージョン更新のみ対象。公開直後の取り込みを遅らせるという設定意図は値から読めない。保持。侵害防止を保証するものではない。
+comment,.github/dependabot.yml,13,5,,適合,minor/patchのみグループ化する設定からはmajorを手動で互換性確認する意図が読めない。groups直上に理由を残す。
+file,.github/workflows/artifact-maintenance.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+comment,.github/workflows/quality-gate.yml,29,7,,適合,node-version-fileだけではランナー既定を避けChatGPT環境と揃える理由が読めない。AGENTS.mdのオフライン検証方針と整合しSetup Node直上にある。
+comment,.github/workflows/repository-snapshot.yml,97,11,,一部違反,actions/upload-artifact v7.0.0リリースとREADMEではarchive:false時はファイル名がartifact名になりnameは無視される。実際の基準SHAのartifact名も一致。name指定が効くように読めるため、path由来である旨を明確にしarchive:false直上へ移す。
+comment,.github/workflows/repository-snapshot.yml,146,7,,違反,Nodeの固定理由自体は有用だが直後はCheckout workflow controlsであり対象のSetup Nodeは152行目。Setup Node直上へ移す。
+comment,.github/workflows/scripts/prune-repository-snapshot-artifacts.sh,1,1,,対象外,shebangはインタープリタ指定の機械指令。保持。
+file,.github/workflows/scripts/prune-repository-snapshot-artifacts.sh,4,,,対象外,シェルの引数個数 $# またはパラメータ展開 ${target#pr-}。コメントではない。初回候補への混入有無は未照合。
+file,.github/workflows/scripts/prune-repository-snapshot-artifacts.sh,35,,,対象外,シェルの引数個数 $# またはパラメータ展開 ${target#pr-}。コメントではない。初回候補への混入有無は未照合。
+file,.github/workflows/shadcn-fetch.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+file,.github/workflows/verify-actions-lock.yml,,,,候補なし,全行の構文確認でコメント・docstringなし。YAMLの埋込みスクリプトも該当なし。
+file,.github/workflows/verify-actions-lock.yml,,,,未確認,枠全体: 初回候補16件の個別一覧がPRにないためID対応・初回抽出漏れ/誤検出の個別照合は未確認。今回の独立抽出は16件。
