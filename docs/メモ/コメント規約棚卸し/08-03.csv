@@ -115,7 +115,7 @@ record_type,path,line,column,candidate_id,verdict,reason_and_action
 "comment","frontend/src/games/bridges/ui/BridgesTutorial.tsx","326","3","","適合","再開始時にゴールを再表示しないため intro を飛ばす理由。保持。"
 "comment","frontend/src/games/bridges/ui/BridgesTutorial.tsx","403","5","","適合","前操作の違反文より現在の手順外操作への応答を優先する理由。保持。"
 "comment","frontend/src/games/bridges/ui/BridgesTutorial.tsx","421","7","","適合","残して見せるステップと実盤面が異なる間も途中文言は実盤面基準にする理由。保持。"
-"comment","frontend/src/games/bridges/ui/SeaWaves.tsx","4","1","","要追加確認","非整数倍の区画を重ねる理由は保持候補だが、スマホで反復なし・PCで3〜4回という主張は実際の表示幅と unit の計測が必要。marks の座標等の説明は削除候補。"
+"comment","frontend/src/games/bridges/ui/SeaWaves.tsx","4","1","","一部違反","非整数倍の区画を重ね格子状の反復を避ける理由、印を絞る意図は保持候補。unit=1 のプレイ画面では397px周期が430px幅で反復し、2560px幅では6周期を超えるため端末別の反復回数の一般化は成立しない。寸法・座標の自明な説明とともに削除候補。"
 "comment","frontend/src/games/bridges/ui/SeaWideWaves.tsx","4","1","","適合","広い海が空き地に見えないよう密度を上げる視覚的な意図。保持。"
 "comment","frontend/src/games/bridges/ui/SeaWideWaves.tsx","15","1","","違反","SeaWideWaves の SVG 部品と親側の配置で表現される。削除。"
 "comment","frontend/src/games/bridges/ui/WavePattern.tsx","18","1","","違反","wavePath の引数と SVG path の生成で形状を表現できる。削除。"
