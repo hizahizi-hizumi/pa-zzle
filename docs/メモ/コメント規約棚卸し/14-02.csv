@@ -36,11 +36,11 @@ comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,215,5,,違反,
 comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,281,3,,違反,GAME-010のもう一度では導入を省く決まりとrestart後finishTutorialIntro、同名の期待動作テストに重複。削除。
 comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,302,5,,違反,goalShownのscene分岐とMinesweeperTutorialCoverのactive/onCompleteで表現される遷移。開始盤面に替えるテストへ。削除。
 comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,305,5,,違反,cuesShown = scene === null && playingと各cue propsへの条件適用で表現済み。完成後の合図なしはテストで保証し削除。
-comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,331,14,,要追加確認,keyでgoal/playを別要素にする実装は確認したが、白が透ける理由は現行MinesweeperCellのtransition-[filter]だけでは確認できない。実際の盤面切替の描画または測定で検証し、成立なら理由を残す。根拠なしでは適合にしない。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,331,14,,要追加確認,keyでgoal/playを別要素にする実装は確認したが、白が透ける理由は現行MinesweeperCellのtransition-[filter]だけでは確認できない。実際の盤面切替の描画または測定で検証し、成立なら理由を残す。根拠なしでは適合にしない。 基準SHAの依存Artifact 16582938927を展開してVite/ChatGPTBrowserで確認を試みたが、初回はAPIRequestContext.fetchの10000msタイムアウト、サーバー応答を確認した後の再試行も30秒制限に達し描画未確認。
 file,frontend/src/games/minesweeper/ui/board/InputModeToggle.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
 file,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.test.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
 comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,15,1,,違反,HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAMEとhidden分岐、transition-[filter] duration-75が同義。削除。
-comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,19,1,,一部違反,inset-[4px]とCellFaceのrounded-[4px]で内側配置・角の形は表現済み。縁で線が埋もれるという選択理由は実際の色・影との比較で確認した場合のみ残す。現行の明暗両テーマの色と配置だけでは視認性の実測は未確認。
+comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,19,1,,一部違反,inset-[4px]とCellFaceのrounded-[4px]で内側配置・角の形は表現済み。縁で線が埋もれるという選択理由は実際の色・影との比較で確認した場合のみ残す。現行の明暗両テーマの色と配置だけでは視認性の実測は未確認。 同じ画面検証でタイムアウトしたため視認性の確認は残る。
 comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,31,3,,一部違反,overlayの用途はrenderCellOverlayとCellMarksの実装で読める。操作を妨げない制約はCellMarksのpointer-events-noneにあるため、盤面側で保証するかテストに置く。任意ReactNodeの呼出契約を保証できるまでは制約だけを残す。
 comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,147,8,,違反,getMinesweeperBoardCellShapeClassNameが浮いたマスの下2pxまで含む。理由は定義側24行目にあるのでここでは重複。削除。
 comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,168,13,,適合,TutorialCueのbelowはtop-full、centerはマス内に置く。PZL-003で決め手の数字を見せる設計と隣接マスを使うtutorial.tsから、下の数字を隠さないためcenterを選ぶ理由がある。頻度の断定は避ける。
