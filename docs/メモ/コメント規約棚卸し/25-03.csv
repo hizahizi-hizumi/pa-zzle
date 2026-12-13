@@ -1,0 +1,226 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/app/game-integration/game-navigation.ts,51,9,,要追加確認,flushSync:trueで同期描画することは実装で確認できるが、台紙の分割描画より開くまで短いという性能比較の計測は基準のコード・文書で確認できない。比較計測を確認し、事実だけを残す。
+file,frontend/src/app/game-integration/game-navigation.ts,,,,要追加確認,基準SHAの全114行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。初回候補の個別ID・位置の一覧は未提供。担当全体の初回145件と再抽出145件が一致し、再走査では漏れ・誤検出なし。個別行の追加確認事項あり。
+file,frontend/src/app/game-integration/hitofude-puzzle/PlayableHitofudePuzzle.test.ts,,,,候補なし,基準SHAの全37行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/hitofude-puzzle/PlayableHitofudePuzzle.tsx,,,,候補なし,基準SHAの全103行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult.tsx,25,7,,一部違反,diagnostics.tsのsearchHitofudePuzzleSolutionsForAnalysisは盤面を必要とするため問題を復元する理由は妥当。pooledが無ければnullを返す説明は条件式と重複するので削除する。
+file,frontend/src/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult.tsx,,,,適合,基準SHAの全49行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry.tsx,,,,候補なし,基準SHAの全74行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/ice-floor-maze/PlayableIceFloorMaze.tsx,,,,候補なし,基準SHAの全76行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/ice-floor-maze/RecordedIceFloorMazeResult.tsx,,,,候補なし,基準SHAの全43行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/internal-diagnostics-dialog.test.ts,,,,候補なし,基準SHAの全69行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/internal-diagnostics-dialog.ts,9,3,,違反,snapshotの初期値null・openで生成・closeでnullとinternal-diagnostics-dialog.test.tsの開閉テストが同じ契約を示す。削除する。
+comment,frontend/src/app/game-integration/internal-diagnostics-dialog.ts,11,3,,違反,internalDiagnosticsAvailableによるopenの分岐と無効ビルドのテストが示す。削除する。
+comment,frontend/src/app/game-integration/internal-diagnostics-dialog.ts,16,1,,適合,createSnapshotをopenのコールバックに閉じ込める理由は、ひとふでの解探索や詰将棋の難易度分析が実際に走るため。開くまで呼ばないテストもある。理由を残す。
+file,frontend/src/app/game-integration/internal-diagnostics-dialog.ts,,,,適合,基準SHAの全29行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/magic-square/PlayableMagicSquare.test.ts,,,,候補なし,基準SHAの全32行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/magic-square/PlayableMagicSquare.tsx,,,,候補なし,基準SHAの全99行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/magic-square/RecordedMagicSquareResult.tsx,,,,候補なし,基準SHAの全43行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/magic-square/magic-square-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/minesweeper/PlayableMinesweeper.tsx,,,,候補なし,基準SHAの全72行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/minesweeper/RecordedMinesweeperResult.tsx,,,,候補なし,基準SHAの全43行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/minesweeper/minesweeper-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/nanpure/PlayableNanpure.tsx,,,,候補なし,基準SHAの全81行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/nanpure/RecordedNanpureResult.tsx,,,,候補なし,基準SHAの全41行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/nanpure/nanpure-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/parking-jam/PlayableParkingJam.test.ts,,,,候補なし,基準SHAの全46行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/parking-jam/PlayableParkingJam.tsx,,,,候補なし,基準SHAの全96行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/parking-jam/RecordedParkingJamResult.tsx,,,,候補なし,基準SHAの全41行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/parking-jam/parking-jam-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/play-screen-music-state.ts,37,1,,違反,useEffectの登録とleavePlayScreenの初期化、引数progressとunsavedResultShownから通知期間・内容を読める。削除する。
+file,frontend/src/app/game-integration/play-screen-music-state.ts,,,,適合,基準SHAの全48行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/play-timeline-entry-description.ts,6,3,,違反,describePlayTimelineEntryのcomparisonKeyとgetComparisonLabelの契約で決まる値。旧区分を含む条件は表示定義のテストで表し、型の注釈から削除する。
+comment,frontend/src/app/game-integration/play-timeline-entry-description.ts,8,3,,違反,describePlayTimelineEntryのtargetとgetZukanNumberFinderによるnull判定の言い換え。削除する。
+comment,frontend/src/app/game-integration/play-timeline-entry-description.ts,10,3,,違反,cleared分岐とgetPlayRecordMetricValue、離脱時nullを確かめるplay-timeline.test.tsに委ねる。削除する。
+file,frontend/src/app/game-integration/play-timeline-entry-description.ts,,,,適合,基準SHAの全12行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/play-timeline.test.ts,,,,候補なし,基準SHAの全102行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/play-timeline.ts,32,7,,違反,findPlayTimelineEntryDestinationでfindEntryProblemTargetのproblemIdが無ければundefined。型と実装で表されているので削除する。
+file,frontend/src/app/game-integration/play-timeline.ts,,,,適合,基準SHAの全126行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/playable-game.test.tsx,,,,候補なし,基準SHAの全249行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/playable-game.tsx,24,1,,違反,ScoredResultのscore.totalとuseResultRewardSoundへの引数から用途が読める。削除する。
+comment,frontend/src/app/game-integration/playable-game.tsx,47,3,,適合,createPlayRecordはuseMemoの依存であり、関数の参照が変わると記録も再生成される。呼び出し側に安定した参照を要求する非自明な理由として残す。
+comment,frontend/src/app/game-integration/playable-game.tsx,148,7,,違反,replacesHistory:trueを指定する利用者体験の決まり。履歴を置換する振る舞いはコード・テストに置き、開き直さないという意図は共通画面遷移の文書に置く。
+file,frontend/src/app/game-integration/playable-game.tsx,,,,適合,基準SHAの全177行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/random-problem-selection.test.ts,,,,候補なし,基準SHAの全112行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/recorded-game-result.ts,9,1,,違反,RecordedGameResultPropsという型名の言い換え。削除する。
+file,frontend/src/app/game-integration/recorded-game-result.ts,,,,適合,基準SHAの全58行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/reflection/PlayableReflection.test.ts,,,,候補なし,基準SHAの全36行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/reflection/PlayableReflection.tsx,,,,候補なし,基準SHAの全99行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/reflection/RecordedReflectionResult.tsx,23,7,,適合,createReflectionDiagnosticSnapshotがpoolReferenceからassessPooledProblemを呼ぶため、記録のidentityだけでなく問題集の位置が必要。復元を行う理由を残す。
+file,frontend/src/app/game-integration/reflection/RecordedReflectionResult.tsx,,,,適合,基準SHAの全47行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/reflection/reflection-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/result-record-feedback.integration.test.ts,,,,候補なし,基準SHAの全184行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/result-reward-sound.test.ts,,,,候補なし,基準SHAの全88行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/result-reward-sound.ts,13,1,,違反,DESIGN.mdのBGMに報酬音を前に出す決まりがある。MUSIC_REST_AFTER_REWARD_MSとholdBackgroundMusicStartのテストで実装を表し、決まりの重複を削除する。
+comment,frontend/src/app/game-integration/result-reward-sound.ts,16,1,,違反,保存の成否に関係なく報酬を鳴らす契約はprogressとscoreだけを受けるフックとresult-reward-sound.test.tsで表す。削除する。
+comment,frontend/src/app/game-integration/result-reward-sound.ts,25,3,,適合,previousProgressRefでclearingからresultへの変化だけを見る理由は再通知時の多重再生防止。再レンダーしても一度だけ鳴るテストがある。理由を残す。
+file,frontend/src/app/game-integration/result-reward-sound.ts,,,,適合,基準SHAの全42行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/slide-puzzle/PlayableSlidePuzzle.tsx,,,,候補なし,基準SHAの全69行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/slide-puzzle/RecordedSlidePuzzleResult.tsx,,,,候補なし,基準SHAの全43行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/solitaire/PlayableSolitaire.tsx,,,,候補なし,基準SHAの全73行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/solitaire/RecordedSolitaireResult.tsx,,,,候補なし,基準SHAの全41行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/solitaire/solitaire-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/takuzu/PlayableTakuzu.test.ts,,,,候補なし,基準SHAの全34行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/takuzu/PlayableTakuzu.tsx,,,,候補なし,基準SHAの全93行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/takuzu/RecordedTakuzuResult.tsx,,,,候補なし,基準SHAの全41行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/takuzu/takuzu-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/tsume-shogi/PlayableTsumeShogi.test.ts,,,,候補なし,基準SHAの全43行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/tsume-shogi/PlayableTsumeShogi.tsx,60,3,,適合,poolReference依存のuseCallbackを使う理由はusePlayableGameのuseMemoがcreatePlayRecordの参照に依存するため。単なるuseCallbackの説明でないので残す。
+file,frontend/src/app/game-integration/tsume-shogi/PlayableTsumeShogi.tsx,,,,適合,基準SHAの全125行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-integration/tsume-shogi/RecordedTsumeShogiResult.tsx,21,3,,適合,結果画面のpropsは記録由来である一方、診断はpoolReferenceとproblemを受けて難易度分析を実行する。問題集を読み込む追加の理由を残す。
+file,frontend/src/app/game-integration/tsume-shogi/RecordedTsumeShogiResult.tsx,,,,適合,基準SHAの全51行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry.tsx,,,,候補なし,基準SHAの全72行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/water-sort/PlayableWaterSort.tsx,,,,候補なし,基準SHAの全73行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/water-sort/RecordedWaterSortResult.tsx,,,,候補なし,基準SHAの全41行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/game-integration/water-sort/water-sort-catalog-entry.tsx,,,,候補なし,基準SHAの全71行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/game-result-sound.ts,15,1,,違反,useResultRewardSoundがusePrepareSoundEffects(gameResultSoundList)を呼ぶので用途は使用箇所で読める。削除する。
+file,frontend/src/app/game-result-sound.ts,,,,適合,基準SHAの全21行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/navigation/game-guide-navigation.test.ts,,,,候補なし,基準SHAの全69行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。19行のhttps://example.comは文字列であり対象外。
+file,frontend/src/app/navigation/game-guide-navigation.ts,,,,候補なし,基準SHAの全36行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/navigation/home-origin.test.ts,,,,候補なし,基準SHAの全105行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/navigation/home-origin.ts,9,1,,違反,findGameIdOfPathの名前と正規表現および戻り型の説明。削除する。
+comment,frontend/src/app/navigation/home-origin.ts,14,1,,一部違反,router.subscribeを選ぶ理由はブラウザの戻る・進むも捉えるためでhome-origin.test.tsに戻るケースがある。記憶する処理と戻り値の説明は名前・コード・型に委ねる。
+comment,frontend/src/app/navigation/home-origin.ts,31,1,,違反,readHomeOriginGameIdの返す値と初期値null、home-origin.test.tsの初期画面・遷移テストが示す。削除する。
+file,frontend/src/app/navigation/home-origin.ts,,,,適合,基準SHAの全40行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/navigation/problem-id-query.test.tsx,,,,候補なし,基準SHAの全64行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/navigation/problem-id-query.ts,8,1,,違反,useSearchParamsからproblemを得る実装とproblem-id-query.test.tsxに表されるURL契約。削除し必要なら仕様に置く。
+file,frontend/src/app/navigation/problem-id-query.ts,,,,適合,基準SHAの全12行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/navigation/record-result-location-state.test.ts,,,,候補なし,基準SHAの全33行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/navigation/record-result-location-state.ts,9,3,,違反,recordSaveOutcomeがresult-record-feedbackに渡る用途は型と使用箇所で読める。削除する。
+comment,frontend/src/app/navigation/record-result-location-state.ts,11,3,,違反,unsavedRecordの名前とcreateRecordResultLocationStateのfailed分岐が表す。削除する。
+comment,frontend/src/app/navigation/record-result-location-state.ts,33,1,,違反,readUnsavedRecordのstateとgameId・recordId照合による契約。型・実装・テストで表し、履歴限定の製品仕様は記録仕様に置く。
+file,frontend/src/app/navigation/record-result-location-state.ts,,,,適合,基準SHAの全48行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/navigation/record-result-navigation.test.tsx,,,,候補なし,基準SHAの全107行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/navigation/record-result-navigation.ts,7,1,,違反,独立した結果へ移る意図と再読込で次問が始まらない決まりは画面遷移・記録仕様に置く。保存失敗でもstateで表示することはcreateRecordResultLocationStateとテストが示すので削除する。
+comment,frontend/src/app/navigation/record-result-navigation.ts,21,3,,適合,useSavePlayRecordがeffect内でsetSavedするのでrecordOutcomeが後の描画で確定する。同期遷移せずeffectで待つ理由として残す。
+file,frontend/src/app/navigation/record-result-navigation.ts,,,,適合,基準SHAの全34行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 2件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/navigation/screen-transition-kind.test.ts,,,,候補なし,基準SHAの全43行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/navigation/screen-transition-kind.ts,1,1,,違反,ScreenTransitionKindの名前と列挙値が示す。CSSとの対応はscreen-transitions.tsのimportから読める。削除する。
+comment,frontend/src/app/navigation/screen-transition-kind.ts,31,1,,違反,fromPathname・toPathname・戻り型とKINDSの検索、screen-transition-kind.test.tsのnull条件が示す。削除する。
+file,frontend/src/app/navigation/screen-transition-kind.ts,,,,適合,基準SHAの全40行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 2件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/AppShell.tsx,10,3,,違反,各contentLayoutのレイアウトはmainClassNames、hasContentGround、app-route-layout.test.tsxで表される。画面の地とスクロールの決まりは画面・共通仕様へ置き、型の説明を削除する。
+comment,frontend/src/app/shell/AppShell.tsx,24,3,,適合,100dvhを用いる理由はアドレスバーで変動する可視高に追随するため。帯とsafe-areaを差し引く式の直上にあり理由を残す。
+comment,frontend/src/app/shell/AppShell.tsx,37,3,,違反,hasContentGroundと背景クラスの条件分岐の説明。地を透かす製品の決まりはDESIGN.mdのブラウザ周辺・背景と画面の仕様に置く。
+comment,frontend/src/app/shell/AppShell.tsx,47,9,,違反,full時にBrandIdentityHeaderのsurface=gameを渡す説明。壁と帯をつなぐ見た目の決まりはDESIGN.mdに置き、コードでは型とpropsで表す。
+file,frontend/src/app/shell/AppShell.tsx,,,,適合,基準SHAの全62行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 4件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/shell/AppShell/use-browser-surface.test.ts,,,,候補なし,基準SHAの全131行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/AppShell/use-browser-surface.ts,5,1,,適合,背景にOKLCHがあることはfrontend/styles/globals.cssで確認。WebKit Bug 224509（https://bugs.webkit.org/show_bug.cgi?id=224509）の2023年追記でtheme-colorのoklch対応が要求され未解決と確認。旧Safariとの互換を目的とするsRGB変換の理由は妥当。Safari全版の挙動を断定せず、互換性の根拠を添えて残す。
+comment,frontend/src/app/shell/AppShell/use-browser-surface.ts,16,1,,一部違反,最後のsurfaceとbottom変数の取得はupdateに現れているので削除する。入力--browser-bottom-paintと出力--browser-surface-bottomを分けるのはhtmlから継承した値を再読しないためという理由を、変数読出しの直上へ移す。
+file,frontend/src/app/shell/AppShell/use-browser-surface.ts,,,,適合,基準SHAの全86行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 2件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/app-background-music.test.tsx,60,1,,違反,getLastPlayedMusicの戻り値url/gainとmock.lastCallが説明と一致。削除する。
+comment,frontend/src/app/shell/app-background-music.test.tsx,66,1,,違反,getLastTransitionKindの名前と戻り式が説明そのもの。削除する。
+comment,frontend/src/app/shell/app-background-music.test.tsx,72,1,,違反,renderAppBackgroundMusicがuseAppBackgroundMusicとuseNavigateを呼ぶことの説明。削除する。
+file,frontend/src/app/shell/app-background-music.test.tsx,,,,適合,基準SHAの全391行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/app-background-music.ts,55,3,,一部違反,play:0.5が約-6dBであることは式で確認できる。プレイ時の音を前に出す決まりはDESIGN.mdのBGMにあるため削除。具体的な利得を選んだ理由は56行の計測根拠が得られれば残す。
+comment,frontend/src/app/shell/app-background-music.ts,56,3,,要追加確認,操作音の帯域差10dB以上とホームの決定音との同等性は、このコードとsound-effects.tsの説明だけでは独立した測定根拠が確認できない。音源・音量条件付き計測を確認する。
+comment,frontend/src/app/shell/app-background-music.ts,61,1,,違反,選ぶ場面を終えたと伝える意図はDESIGN.mdのBGMに置く。fade-outの値は名前付き定数で表す。聴感に関する追加の意図も設計文書へ移す。
+comment,frontend/src/app/shell/app-background-music.ts,63,1,,違反,ENTER_PLAY_SILENCE_SECの区切りの意図はDESIGN.mdに明記済み。重複を削除する。
+comment,frontend/src/app/shell/app-background-music.ts,65,1,,違反,解く場面で集中を妨げないという製品の音の決まりはDESIGN.mdのBGMに置く。fade-in時間は定数で示す。
+comment,frontend/src/app/shell/app-background-music.ts,89,3,,違反,tutorialがclosed以外ならpathnameより先に分岐することはコード・テストで読める。チュートリアルのBGMの決まりは共通仕様に置く。
+comment,frontend/src/app/shell/app-background-music.ts,115,1,,違反,previousSceneの型がnullを許し、useRefの初期値nullから意味が読める。削除する。
+comment,frontend/src/app/shell/app-background-music.ts,125,1,,違反,AppShellが1回呼ぶことは使用箇所で分かる。単一起動の契約が必要ならアプリ構成で保証する。
+comment,frontend/src/app/shell/app-background-music.ts,140,3,,適合,タイトルがホームの上に表示されるためpathnameでは曲を決められない。titleShownを優先してsilentとする理由として残す。
+comment,frontend/src/app/shell/app-background-music.ts,149,3,,一部違反,"prepareBackgroundMusicを画面遷移の前に呼ぶ理由は待ち時間防止として残せる。具体的な読み込み順は[home,play,result]で表せるので、順序の意図だけ残す。"
+comment,frontend/src/app/shell/app-background-music.ts,150,3,,適合,プレイ開始までにplay、プレイ終了までにresultが必要という先読みの優先順位の理由は配列の名前だけでは読めない。149行と一体で残す。
+file,frontend/src/app/shell/app-background-music.ts,,,,要追加確認,基準SHAの全164行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 11件。構文解析エラーなし。区切り文字の全出現を照合。個別行の追加確認事項あり。
+comment,frontend/src/app/shell/app-route-layout.test.tsx,7,1,,違反,renderAppAtが生成routesを使うことを述べるだけで、直下のvi.mockとも無関係。削除する。
+comment,frontend/src/app/shell/app-route-layout.test.tsx,16,1,,適合,jsdomが実レイアウトを計算しないため、盤面に必要なclientWidth/Heightをモックする理由は非自明。寸法モックの近くに移すとより明確。
+file,frontend/src/app/shell/app-route-layout.test.tsx,,,,適合,基準SHAの全106行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 2件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/game-frame-transit.ts,18,1,,一部違反,pauseとcurrentTimeを保持する処理の説明は削除。静止姿へ戻すと押下時に跳ぶため現在の姿を保存する理由だけ残す。
+comment,frontend/src/app/shell/game-frame-transit.ts,30,1,,一部違反,hold・afterScreenTransition・長さ不一致時の分岐はコードで読める。描画後の開始時点の再設定に合わせて再度holdする理由だけ残す。
+comment,frontend/src/app/shell/game-frame-transit.ts,62,1,,違反,OpenSheetの各フィールドの言い換え。必要なら型名を具体化して削除する。
+comment,frontend/src/app/shell/game-frame-transit.ts,72,1,,違反,FramedSheetのrect・hiddenTop・shownHeightの説明。型とreadFramedSheetで表す。
+comment,frontend/src/app/shell/game-frame-transit.ts,77,3,,違反,openingRowのMath.minによる上限と小数の計算を説明するだけ。名前とテストで表す。
+comment,frontend/src/app/shell/game-frame-transit.ts,120,1,,適合,入るときは事前スクロール前のopen.topからopeningRow分を差し引き、出るときは現在位置を使う。座標系の違いを説明する非自明な前提を残す。
+comment,frontend/src/app/shell/game-frame-transit.ts,135,1,,一部違反,額・壁と台紙の演出内容はDESIGN.md及び画面の文書に置く。位置・倍率・切り抜き変数を計算する理由が必要なら座標計算の近くに限定する。
+comment,frontend/src/app/shell/game-frame-transit.ts,154,3,,適合,opensAtOpeningRow時にまだスクロールしていないのでopen.topを使う前提はMath.max分岐だけでは読めない。残す。
+comment,frontend/src/app/shell/game-frame-transit.ts,158,3,,違反,insetsのframed/openの見せる範囲は変数名とCSSの対応で読める。削除する。
+comment,frontend/src/app/shell/game-frame-transit.ts,159,3,,適合,拡大する絵と切り抜き箱を分けるため静止箱基準の距離が必要。screen-transitions.cssのgroup側clipと一致する理由を残す。
+comment,frontend/src/app/shell/game-frame-transit.ts,176,1,,違反,gameFrameEnterCarrierとbefore/afterの内容が示す遷移の説明。体験はDESIGN.mdに置き削除する。
+comment,frontend/src/app/shell/game-frame-transit.ts,189,1,,違反,gameFrameLeaveCarrierの内容と名前が示す逆方向の説明。削除する。
+file,frontend/src/app/shell/game-frame-transit.ts,,,,適合,基準SHAの全199行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 12件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/screen-transitions.css,1,1,,一部違反,種類の所在はimportとセレクタで読め、遷移時間の決まりはDESIGN.mdにある。Chromium 144.0.7559.96でkeyframes内のanimation-timing-function:var(--e)が指定したcubic-bezierでなくeaseになり、同じ値の直接指定は正しく反映されることを確認。対象ブラウザを限定した制約だけ残す。
+comment,frontend/src/app/shell/screen-transitions.css,7,3,,違反,初めを速く終わりを遅くする意図は動きのデザイン文書へ置く。実際の曲線は名前付き変数で示す。
+comment,frontend/src/app/shell/screen-transitions.css,15,3,,違反,--screen-frame-centerの計算式とtransform-originが説明を表す。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,20,3,,一部違反,変数の意味は名前と利用箇所で表す。75%のkeyframesと同期させる必要は非自明な重複制約なので残す。
+comment,frontend/src/app/shell/screen-transitions.css,24,3,,適合,--screen-zoom-out-fromと複数の25%キーフレームを同期させる制約は別々の宣言にまたがる。残す。
+comment,frontend/src/app/shell/screen-transitions.css,26,3,,適合,400vmaxを使う理由はピースの辺が画面外に達し、端を出入りするよう見せるため。値だけでは読めない理由として残す。
+comment,frontend/src/app/shell/screen-transitions.css,41,1,,違反,額・台紙・ピクトグラムの遷移の体験はDESIGN.mdと画面仕様へ置く。具体的なズームや変数による受渡しはセレクタ、game-frame-transit.ts、キーフレームで表す。
+comment,frontend/src/app/shell/screen-transitions.css,64,1,,一部違反,スナップショットで縁を伸ばさずgroup自体にborderを描く理由を残す。マットの塗る期間の説明はscreen-frame-mat-in/outで表す。
+comment,frontend/src/app/shell/screen-transitions.css,130,1,,違反,animation-durationが額と同じ比率を使うことは式で読める。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,159,1,,一部違反,小さいスナップショットの拡大でぼやけるため大きい側を使う理由を残す。ただし直下の共通指定ではなく実際に片側を隠す指定の近くに置く。
+comment,frontend/src/app/shell/screen-transitions.css,179,1,,適合,異なる字の大きさ・太さ・詰めで着地時に跳ぶためtitleを途中でクロスフェードする理由を残す。
+comment,frontend/src/app/shell/screen-transitions.css,207,1,,一部違反,台紙を額・壁と同時に拡大する振る舞いはコード・文書で表す。画面左上を原点にそろえるため負の座標を使う理由を残す。
+comment,frontend/src/app/shell/screen-transitions.css,233,1,,違反,溝の表示タイミングはscreen-grooves-zoom/outのopacityとキーフレームが示す。突然出し消ししない意図は動きの文書へ置く。
+comment,frontend/src/app/shell/screen-transitions.css,290,1,,一部違反,同じ時間・緩急で表示範囲を広げる処理はキーフレームと変数で示す。絵でなく静止箱側で切る理由を残す。
+comment,frontend/src/app/shell/screen-transitions.css,360,1,,適合,狭い幅で片側のピクトグラムが存在しない場合の:only-childによる代替動作。両側を運べないという前提は名前だけで読めないので残す。
+comment,frontend/src/app/shell/screen-transitions.css,374,1,,違反,screen-contentが題名の到着付近で現れる実装はanimation-delayが表す。体験は動きの文書に置く。
+comment,frontend/src/app/shell/screen-transitions.css,381,1,,違反,入る・開く・戻る演出の仕様はDESIGN.mdと画面文書へ。形・位置変数と0のときの時間ゼロは実装が表す。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,399,3,,違反,screen-piece-emergeのfromの動作の言い換え。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,413,3,,違反,60%からtoへmask-sizeを広げる処理の言い換え。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,427,1,,違反,結果へ収まる画面の動きの仕様とCSS変数・fallbackの説明。体験は動きの文書へ、値と処理はコードで表す。
+comment,frontend/src/app/shell/screen-transitions.css,441,3,,違反,screen-piece-gatherのfromの段階説明。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,448,3,,違反,40%以降で縮んで移動する段階説明。削除する。
+comment,frontend/src/app/shell/screen-transitions.css,468,1,,違反,returnでピースの下を短く切替える体験は文書へ、fade-inはセレクタと名前付き時間で表す。
+comment,frontend/src/app/shell/screen-transitions.css,474,1,,違反,closeのold/newの順序と透かさない体験は動きの仕様へ、具体的なタイミングはkeyframesに任せる。
+comment,frontend/src/app/shell/screen-transitions.css,486,1,,適合,運ぶピースが動く額を追わないよう、data-screen-carries-piece時だけ額の移動をなくす理由はzukanPieceHomeCarrierと対応する。理由に絞って残す。
+file,frontend/src/app/shell/screen-transitions.css,,,,適合,基準SHAの全520行を構文抽出で走査。PostCSS構文木のコメントノード 25件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/screen-transitions.ts,16,1,,適合,enter-gameでは遷移元の額、他の種類では遷移先の額を測る必要がある。測定を前後に分ける理由として残す。
+comment,frontend/src/app/shell/screen-transitions.ts,20,1,,適合,leave-gameでは遷移元が手前に残るため、運ぶ表示が残りの表示を横切らないよう先に引く。順序選択の理由として残す。
+comment,frontend/src/app/shell/screen-transitions.ts,21,1,,適合,enter-gameでは遷移先が遷移元を覆うため先に引く必要がない。20行と一体の対比理由を残す。
+comment,frontend/src/app/shell/screen-transitions.ts,26,1,,違反,measureFrameのCSS変数とrectが無い場合の0の説明。実装とテストに委ねる。
+comment,frontend/src/app/shell/screen-transitions.ts,37,1,,違反,leaveContentの名前、opacityアニメーション、restoreContentという戻り関数の言い換え。削除する。
+comment,frontend/src/app/shell/screen-transitions.ts,54,1,,違反,withFrameMotionの名前とbefore/afterの合成処理の説明。削除する。
+comment,frontend/src/app/shell/screen-transitions.ts,85,1,,違反,ScreenTransitionCarriersの型がRecordで種類とcarrierを表す。削除する。
+comment,frontend/src/app/shell/screen-transitions.ts,107,7,,適合,runScreenTransitionが遷移先の描画を待ってから動かすため、flushSyncで分割せず確定させる理由を残す。
+file,frontend/src/app/shell/screen-transitions.ts,,,,適合,基準SHAの全114行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 8件。構文解析エラーなし。区切り文字の全出現を照合。
+file,frontend/src/app/shell/zukan-piece-transit.test.ts,,,,候補なし,基準SHAの全408行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,15,1,,違反,ZUKAN_PIECE_TRANSIT_DURATION_MSの名前と各キーが時間単位を示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,17,3,,違反,landの動作はflyToLandingのアニメーションと名前が示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,19,3,,違反,pressの動作はpressIntoSheetの名前と倍率変化が示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,21,3,,違反,settleの動作はreleaseOntoSquareのfadeと名前が示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,23,3,,違反,stowの動作はstowPieceの名前と位置計算・テストで表す。真下にしまう体験は画面仕様へ置く。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,27,1,,適合,画面の行き来の後にマスが描かれるのでfindReturnedSquareは描画を待つ上限が必要。非同期の前提を残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,29,1,,違反,LAND_EASINGの曲線の印象は動きのデザイン意図として文書に置く。値は名前付き定数で表す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,31,1,,違反,LIFT_PXとLIFT_SCALEの名前とflyToLandingの式が説明を表す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,34,1,,違反,PRESS_SCALEの名前とpressIntoSheetの式が説明を表す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,36,1,,違反,SQUARE_SETTLE_WAIT_MSの名前とlandingSettledの期限が説明を表す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,38,1,,一部違反,定数名とdeadlineが上限を示す部分は削除。変化演出が始まらずピースが残ることを防ぐ理由を残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,40,1,,違反,STOW_EASINGの曲線の印象は動きのデザイン意図として文書へ。値は定数で表す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,42,1,,違反,STOW_SCALEの名前とstowPieceのscale式で示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,44,1,,違反,STOW_FADE_FROMの名前とopacityのoffsetが時点を示す。到達先を認識できるまで明瞭にする意図は画面の動きの文書へ置く。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,53,1,,違反,CARRIES_TO_FRAME_ATTRIBUTEとzukanPieceHomeCarrierのsetAttribute、CSSの属性セレクタで示す契約。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,56,1,,違反,SheetPlaceのフィールド名の言い換え。番号順の契約はindexの算出元と型・テストで表す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,59,1,,違反,Landingのx/y/widthとreadSquareCenterで中心座標を表す。型名を具体化して削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,64,3,,違反,placeの型とliftResultPieceのdataset欠損時のnull分岐が示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,74,1,,違反,subscribeZukanPieceFramedの名称、listenerの型、解除関数、landPieceInFrameの通知で表される。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,83,1,,適合,alignZukanResultPieceToFrontの完了より先にskipが起こり得るためフラグを保持。揃え終えても写さないテストがあるので理由を残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,94,1,,適合,animation.cancelをremove前に実行してfinishedの待機を終える理由。飛ばす操作のテストと対応し残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,104,1,,違反,liftResultPieceのclone、固定位置、visibility:hidden、canAnimate分岐とzukan-piece-transit.test.tsが同じ説明を示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,155,1,,違反,awaitsChangeStampとdata-change-stage=waitingの対応を説明している。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,160,1,,一部違反,最高評価と今回の評価の違いはGAME-009等の製品仕様に置く。変化演出のwaiting状態を待ち、押す姿と置いたピースを同じ位置で引き継ぐ理由は非自明なので残す。条件自体はテストで表す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,214,1,,適合,台紙が開いた後に列数・スクロールが変わるため、連続する位置が同じになるまで待つ理由を残す。比較手順の説明は簡潔にする。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,241,1,,一部違反,followLandingの追従・終了・戻り値は関数名と実装に委ねる。詳細表示や変化演出でスクロールするので着地後も追従が必要という理由を残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,253,5,,適合,DOMの描き直しでwidthが0になったとき無効な座標を適用しない理由。width>0の分岐に対応し残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,283,1,,一部違反,持ち上げて運び置く処理はflyToLandingとpressIntoSheetから読める。描画と別のWeb Animations APIで進める理由を残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,327,1,,違反,landPieceがfindReturnedSquare、fadeCarried、flyToLandingを呼ぶ分岐の言い換え。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,353,1,,違反,reshapeCarriedがgetZukanPiecePathを渡す説明。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,358,1,,適合,clone元と同じSVG IDを使うと隠された元のclipPathを参照する可能性があるため固有idPrefixで再描画する理由を残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,370,1,,一部違反,正面へ揃える処理と不要なら即時に写す分岐は関数名と実装・テストで表す。姿が跳ばないよう揃える理由だけ残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,384,1,,違反,skipCarryingのフラグ設定とdropCarriedの説明。83行の理由とテストがあるため削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,401,1,,違反,額と台紙が同じ並びで、額は一部の行だけ見せるという前提は画面仕様に置く。ゲーム・難易度と矩形のチェックはコードが表すので削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,450,1,,違反,landPieceInFrameのlanding有無の分岐とfadeCarriedの説明。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,477,1,,違反,stowPieceの役割と行き先はRESULT_COLLECTION_SELECTOR及びテストで表す。画面体験は仕様へ置く。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,487,3,,適合,stow時点では次の問題の輪郭が無いため位置を先に渡し、次画面でshapeEmergingPlayPieceが輪郭を更新する前提。残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,533,1,,違反,pointScreenPieceAtのCSS変数設定と使用するCSSの名前の説明。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,545,3,,適合,CSSの200vminマスクを基準とし、ピース幅と画面短辺の比を使う座標系の理由。式だけでは読めないので残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,553,1,,違反,pointSettleAtResultPieceとclearScreenPieceの条件、形・大きさを残さないテストで示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,569,1,,違反,zukanPieceSettleCarrierのafterの説明。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,574,1,,違反,zukanPieceReturnCarrierのbefore/afterが示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,584,1,,一部違反,結果から戻るときの運ぶ処理はcarrierのbefore/afterで表す。額と壁を止める属性の理由は動く額を追わせないためでCSSと対応するので属性設定の近くに残す。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,603,1,,違反,shapeEmergingPlayPieceがgetZukanSolvedPiecePathを用いることとテストが示す。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,614,1,,違反,zukanPieceStowCarrierのbefore/after及びテストの言い換え。削除する。
+comment,frontend/src/app/shell/zukan-piece-transit.ts,623,1,,違反,zukanPieceEnterCarrierのpiece/piecePath欠損分岐、enteringフラグとテストが示す。体験の決まりは画面仕様に置き削除する。
+file,frontend/src/app/shell/zukan-piece-transit.ts,,,,適合,基準SHAの全640行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 46件。構文解析エラーなし。区切り文字の全出現を照合。47行のSVG名前空間URLの//は文字列であり対象外。
