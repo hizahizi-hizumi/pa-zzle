@@ -1,6 +1,6 @@
 record_type,path,line,column,candidate_id,verdict,reason_and_action
-comment,frontend/src/app/game-integration/game-navigation.ts,51,9,,要追加確認,flushSync:trueで同期描画することは実装で確認できるが、台紙の分割描画より開くまで短いという性能比較の計測は基準のコード・文書で確認できない。比較計測を確認し、事実だけを残す。
-file,frontend/src/app/game-integration/game-navigation.ts,,,,要追加確認,基準SHAの全114行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。初回候補の個別ID・位置の一覧は未提供。担当全体の初回145件と再抽出145件が一致し、再走査では漏れ・誤検出なし。個別行の追加確認事項あり。
+comment,frontend/src/app/game-integration/game-navigation.ts,51,9,,違反,"導入コミットf1316851（PR #562）では遷移を一度に描く目的だったが、現行のscreen-transition-kind.tsは結果→ゲームホームをreturnとし、screen-transitions.tsとlib/screen-transition.tsは遷移中のフラグを立てて同期遷移する。ZukanProblemSheet.tsx:174,379はその間useDeferredValueでマスを初回描画から除く。全マスを一度に描くという説明は現行実装と矛盾し、開く時間の比較計測もPR #562にない。古い理由を削除し、同期遷移の必要性は現行の根拠がある場合だけ残す。"
+file,frontend/src/app/game-integration/game-navigation.ts,,,,適合,基準SHAの全114行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 1件。構文解析エラーなし。区切り文字の全出現を照合。初回候補の個別ID・位置の一覧は未提供。担当全体の初回145件と再抽出145件が一致し、再走査では漏れ・誤検出なし。個別行の規約判定を完了（適合は抽出確認の判定であり、コメント自体の適合を意味しない）。
 file,frontend/src/app/game-integration/hitofude-puzzle/PlayableHitofudePuzzle.test.ts,,,,候補なし,基準SHAの全37行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
 file,frontend/src/app/game-integration/hitofude-puzzle/PlayableHitofudePuzzle.tsx,,,,候補なし,基準SHAの全103行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 0件。構文解析エラーなし。区切り文字の全出現を照合。
 comment,frontend/src/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult.tsx,25,7,,一部違反,diagnostics.tsのsearchHitofudePuzzleSolutionsForAnalysisは盤面を必要とするため問題を復元する理由は妥当。pooledが無ければnullを返す説明は条件式と重複するので削除する。
@@ -113,8 +113,8 @@ comment,frontend/src/app/shell/app-background-music.test.tsx,60,1,,違反,getLas
 comment,frontend/src/app/shell/app-background-music.test.tsx,66,1,,違反,getLastTransitionKindの名前と戻り式が説明そのもの。削除する。
 comment,frontend/src/app/shell/app-background-music.test.tsx,72,1,,違反,renderAppBackgroundMusicがuseAppBackgroundMusicとuseNavigateを呼ぶことの説明。削除する。
 file,frontend/src/app/shell/app-background-music.test.tsx,,,,適合,基準SHAの全391行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 3件。構文解析エラーなし。区切り文字の全出現を照合。
-comment,frontend/src/app/shell/app-background-music.ts,55,3,,一部違反,play:0.5が約-6dBであることは式で確認できる。プレイ時の音を前に出す決まりはDESIGN.mdのBGMにあるため削除。具体的な利得を選んだ理由は56行の計測根拠が得られれば残す。
-comment,frontend/src/app/shell/app-background-music.ts,56,3,,要追加確認,操作音の帯域差10dB以上とホームの決定音との同等性は、このコードとsound-effects.tsの説明だけでは独立した測定根拠が確認できない。音源・音量条件付き計測を確認する。
+comment,frontend/src/app/shell/app-background-music.ts,55,3,,一部違反,play:0.5が約-6dBであることは式で確認できる。プレイ時の音を前に出す決まりはDESIGN.mdのBGMにあるため削除。具体的な利得を選んだ理由は導入PR #587でも効果音を前に出す意図までしか確認できず、56行の数値には比較計測の根拠がない。利得の説明を残すなら現行の根拠に限定する。
+comment,frontend/src/app/shell/app-background-music.ts,56,3,,違反,効果音とBGMは独立した0〜10の音量設定（sound-effects-setting.ts、background-music-setting.ts、stored-volume-setting.ts）に従い、効果音0・BGM非0に設定できるため、条件なしの10dB以上という記述は現行実装に当てはまらない。導入PR #587の計測は曲のLUFS・750〜1100Hz帯域の割合等で、操作音との10dB差やホーム決定音との聴感同等性は示していない。PR #568にも比較測定はない。数値と聴感の断定を削除し、条件付き計測が確認できる場合だけ理由として残す。初期設定での実測値自体は未検証。
 comment,frontend/src/app/shell/app-background-music.ts,61,1,,違反,選ぶ場面を終えたと伝える意図はDESIGN.mdのBGMに置く。fade-outの値は名前付き定数で表す。聴感に関する追加の意図も設計文書へ移す。
 comment,frontend/src/app/shell/app-background-music.ts,63,1,,違反,ENTER_PLAY_SILENCE_SECの区切りの意図はDESIGN.mdに明記済み。重複を削除する。
 comment,frontend/src/app/shell/app-background-music.ts,65,1,,違反,解く場面で集中を妨げないという製品の音の決まりはDESIGN.mdのBGMに置く。fade-in時間は定数で示す。
@@ -124,7 +124,7 @@ comment,frontend/src/app/shell/app-background-music.ts,125,1,,違反,AppShellが
 comment,frontend/src/app/shell/app-background-music.ts,140,3,,適合,タイトルがホームの上に表示されるためpathnameでは曲を決められない。titleShownを優先してsilentとする理由として残す。
 comment,frontend/src/app/shell/app-background-music.ts,149,3,,一部違反,"prepareBackgroundMusicを画面遷移の前に呼ぶ理由は待ち時間防止として残せる。具体的な読み込み順は[home,play,result]で表せるので、順序の意図だけ残す。"
 comment,frontend/src/app/shell/app-background-music.ts,150,3,,適合,プレイ開始までにplay、プレイ終了までにresultが必要という先読みの優先順位の理由は配列の名前だけでは読めない。149行と一体で残す。
-file,frontend/src/app/shell/app-background-music.ts,,,,要追加確認,基準SHAの全164行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 11件。構文解析エラーなし。区切り文字の全出現を照合。個別行の追加確認事項あり。
+file,frontend/src/app/shell/app-background-music.ts,,,,適合,基準SHAの全164行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 11件。構文解析エラーなし。区切り文字の全出現を照合。個別行の規約判定を完了（適合は抽出確認の判定であり、コメント自体の適合を意味しない）。
 comment,frontend/src/app/shell/app-route-layout.test.tsx,7,1,,違反,renderAppAtが生成routesを使うことを述べるだけで、直下のvi.mockとも無関係。削除する。
 comment,frontend/src/app/shell/app-route-layout.test.tsx,16,1,,適合,jsdomが実レイアウトを計算しないため、盤面に必要なclientWidth/Heightをモックする理由は非自明。寸法モックの近くに移すとより明確。
 file,frontend/src/app/shell/app-route-layout.test.tsx,,,,適合,基準SHAの全106行を構文抽出で走査。TypeScript構文木のトークン間のコメント（JSDocを含む） 2件。構文解析エラーなし。区切り文字の全出現を照合。
