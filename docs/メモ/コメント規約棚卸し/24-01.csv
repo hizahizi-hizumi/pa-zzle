@@ -1,0 +1,178 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,.semantic-lint/config.yaml,4,1,,違反,evalRulesDirの用途はREADME「評価専用のruleset」とcli/context.tsのloadEvalRulesおよびbench/doctorの呼出で表現済み。削除候補。
+comment,.semantic-lint/config.yaml,17,3,,違反,requestのまとめ方はREADME「request」と予算による分割処理で表現済み。設定上の手順説明は削除候補。
+comment,.semantic-lint/config.yaml,18,3,,適合,"非公開上限とmax_tokens_exceededはREADMEの52,000を選ぶ理由と一致。外部制約の記録を残す。"
+comment,.semantic-lint/config.yaml,19,3,,適合,推定誤差±5%を見込む理由はtotal:52000だけでは読めずREADMEにも測定記録あり。残す。
+comment,.semantic-lint/config.yaml,26,3,,一部違反,版固定とcache keyの関係はdecisionCacheKeyとREADMEで裏付けるが、READMEは校正時のjev-latestと固定版の同一性未確認と明記。現行版で校正済みとの含意を除く。
+comment,.semantic-lint/config.yaml,27,3,,違反,版変更時の再校正手順はREADME「provider model」の正本と重複。停止済みなので実行せず、手順は文書に集約する候補。
+comment,.semantic-lint/eval-rules/naming.yaml,1,1,,違反,eval-rulesの用途はconfigとcli/context.ts・READMEで既に表現。削除候補。
+comment,.semantic-lint/eval-rules/naming.yaml,2,1,,適合,本番rulesetに入れない判断理由。READMEの評価専用ruleset契約と命名ruleの配置が裏付ける。残す。
+comment,.semantic-lint/eval-rules/naming.yaml,3,1,,一部違反,正本への参照は有用だが引用は現行self-documenting-code.mdの逐語ではない。正確な参照と次行の境界理由だけ残す候補。
+comment,.semantic-lint/eval-rules/naming.yaml,4,1,,適合,コメント規約と名前自体の評価を区別する理由。命名ruleを評価専用にした選択を説明するため残す。
+comment,.semantic-lint/eval-rules/naming.yaml,5,1,,適合,variable unit採用の評価目的はunit名だけでは読めない。naming goldenの列付きfindingが裏付ける。
+comment,.semantic-lint/eval-rules/naming.yaml,17,5,,適合,0.60の由来を記す過去のLOFO校正記録。READMEの校正方法と対応し値だけでは復元できない。保存。
+comment,.semantic-lint/eval-rules/naming.yaml,18,5,,適合,7件の正例はnaming goldenのfinding数と一致。P/Rと62件は当時の評価記録として保存し、現行モデルへの保証とはしない。
+comment,.semantic-lint/golden/component-styling/appearance-api.yaml,1,1,,適合,ScoreBadge/ResultTagの違反ラベルはコンポーネント単位で、公開APIにCSS値を出す箇所の判定粒度を記録。保存。
+comment,.semantic-lint/golden/component-styling/appearance-api.yaml,2,1,,適合,上流UI除外はcomponent-styling rulesetのexcludeに対応。ラベル付け時の規約出典と範囲を保存。
+file,.semantic-lint/golden/component-styling/fixtures/ResultTag.tsx,,,,候補なし,全8行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/component-styling/fixtures/ScoreBadge.tsx,,,,候補なし,全13行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/game-structure/fixtures/games/demo/problem/problem.ts,,,,候補なし,全14行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/game-structure/fixtures/games/demo/session/session.ts,,,,候補なし,全32行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/game-structure/position-responsibility.yaml,1,1,,適合,sessionとproblemのfindingをトップレベル文としてラベル化した意味は行範囲だけでは読めない。保存。
+comment,.semantic-lint/golden/game-structure/position-responsibility.yaml,2,1,,適合,規約出典とfixtureを正例に用いた選定理由。manifestはfixture3件と負例8ファイル。過去の選定記録を保存。
+comment,.semantic-lint/golden/game-structure/position-responsibility.yaml,3,1,,適合,water-sortのprofileの境界例を採用しなかった理由。manifestから除外の意図は復元できない。保存。
+file,.semantic-lint/golden/game-ui/fixtures/games/demo/ui/DemoBoard.tsx,,,,候補なし,全37行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/game-ui/fixtures/games/demo/ui/DemoResultScreen.tsx,,,,候補なし,全25行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/game-ui/no-game-logic-in-ui.yaml,1,1,,適合,DemoBoard/ResultScreenのfindingがUI内ロジックの文を対象とするラベル粒度。保存。
+comment,.semantic-lint/golden/game-ui/no-game-logic-in-ui.yaml,2,1,,適合,規約出典とfixtureによる正例補充の理由。manifestの正例2 fixtureと負例3ファイルに対応。保存。
+file,.semantic-lint/golden/naming/fixtures/ScoreBadge.tsx,,,,候補なし,全11行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/naming/fixtures/name-same-line.ts,,,,候補なし,全1行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/naming/fixtures/name-single.ts,,,,候補なし,全1行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/naming/fixtures/recent-score-summary.ts,,,,候補なし,全16行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/naming/meaningful-variable-name.yaml,1,1,,適合,評価専用ruleへの出典を記録。実行対象ではないというラベルの由来を保存。
+comment,.semantic-lint/golden/naming/meaningful-variable-name.yaml,2,1,,違反,findingsと両端を含むcolumnsの一般仕様はREADME「実repo golden」とcompileGoldenFindingのlastColumn+1に重複。削除候補。
+comment,.semantic-lint/golden/naming/meaningful-variable-name.yaml,3,1,,適合,fixtureで正例を補い実repoを負例に選んだ理由。manifestの4正例fixtureと5負例に対応。保存。
+comment,.semantic-lint/golden/naming/meaningful-variable-name.yaml,4,1,,適合,宣言名だけをラベルとする粒度は列範囲だけでは意味が読めない。name-single等のfindingに対応。保存。
+file,.semantic-lint/golden/pages/fixtures/pages/_404.tsx,,,,候補なし,全1行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/pages/fixtures/pages/_app.tsx,,,,候補なし,全17行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/pages/router-files-connect-only.yaml,1,1,,適合,ルーターに不要なトップレベル文というラベル粒度を記録。fixture _appの6～17行に対応。
+comment,.semantic-lint/golden/pages/router-files-connect-only.yaml,2,1,,適合,実repoの_appを負例としたルーター接続の境界判断と出典。空findingだけでは判断理由を復元できない。
+comment,.semantic-lint/golden/react-hooks-components/component-state-and-effect.yaml,1,1,,適合,state宣言と同期effectを別々にラベル化する粒度。PlayerNameFieldとScoreSummaryの各2 findingに対応。
+comment,.semantic-lint/golden/react-hooks-components/component-state-and-effect.yaml,2,1,,適合,react-hooks規約の出典と正例をfixtureから補った選定理由。負例5ファイルを含むmanifestに対応。
+file,.semantic-lint/golden/react-hooks-components/fixtures/PlayerNameField.tsx,,,,候補なし,全23行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/react-hooks-components/fixtures/ScoreSummary.tsx,,,,候補なし,全15行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/react-hooks/fixtures/use-cleared-records.ts,,,,候補なし,全18行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/react-hooks/fixtures/use-submit-answer.ts,,,,候補なし,全17行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/react-hooks/hook-state-and-effect.yaml,1,1,,適合,use-cleared-recordsのstate/effectとuse-submit-answerの操作迂回effectというラベル粒度。保存。
+comment,.semantic-lint/golden/react-hooks/hook-state-and-effect.yaml,2,1,,適合,出典とfixtureで正例を補った選定理由。manifestは2正例fixtureと2負例。保存。
+comment,.semantic-lint/golden/react-hooks/hook-state-and-effect.yaml,3,1,,適合,保存監視effectを境界例として対象から外した理由はmanifestの不在だけでは分からない。保存。
+comment,.semantic-lint/golden/self-documenting-code/comment-explains-why.yaml,1,1,,一部違反,コメント単位であることはラベル粒度だがlines/columns一般説明はREADMEと重複。粒度だけ残す候補。
+comment,.semantic-lint/golden/self-documenting-code/comment-explains-why.yaml,2,1,,適合,ラベル付け時の規約出典と対象種類を記録。inventoryの長文・手順・履歴等5 findingに対応。現行規約の追加とはしない。
+comment,.semantic-lint/golden/self-documenting-code/comment-explains-why.yaml,3,1,,適合,曖昧例を外してfixtureで補う選定理由。inventoryの5正例と実repo5負例が対応。保存。
+comment,.semantic-lint/golden/self-documenting-code/doc-comment-no-duplication.yaml,1,1,,一部違反,文書コメント単位のラベル粒度は有用、lines/columnsの一般説明はREADMEと重複。粒度だけ残す候補。
+comment,.semantic-lint/golden/self-documenting-code/doc-comment-no-duplication.yaml,2,1,,適合,JSDoc重複を対象とした出典とfixture選定理由。inventoryの14～19行のfindingと実repo4負例に対応。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,6,1,,対象外,comment-explains-why.yamlが同一blobの6～11行を明示的に違反ラベル化。長い運用方針を置く負のfixtureなので削除しない。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,14,1,,対象外,doc-comment-no-duplication.yamlが同一blobの14～19行を違反ラベル化。reserveStockの名前・型を言い換える負のfixtureなので保存。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,21,3,,対象外,comment-explains-why.yamlの21行の違反ラベル。findによる検索の言い換えを評価するため保存。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,23,3,,対象外,同goldenの23行の違反ラベル。ifとreturnの言い換えを評価するため保存。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,28,3,,対象外,同goldenの28行の違反ラベル。更新見出しの違反例として保存。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,29,3,,対象外,同goldenの29行の違反ラベル。変更履歴の違反例として保存。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,35,1,,対象外,同一blobのgoldenで違反ラベルなし。quantity>0の理由を示す対照例であり架空APIの真偽を製品規約として判定しない。fixtureとして保存。
+comment,.semantic-lint/golden/self-documenting-code/fixtures/inventory.ts,40,3,,対象外,同一blobのgoldenで違反ラベルなし。Setを使う理由を示す対照例。架空APIの契約はfixture内の設定として保存。
+file,.semantic-lint/golden/typescript-react/fixtures/DifficultyPicker.tsx,,,,候補なし,全28行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/typescript-react/fixtures/ScorePanel.tsx,,,,候補なし,全15行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/typescript-react/fixtures/SettingsPanel.tsx,,,,候補なし,全23行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/typescript-react/props-contract.yaml,1,1,,適合,props型に違反があってもコンポーネント全体をラベル化した粒度。3 fixtureの行範囲に対応。
+comment,.semantic-lint/golden/typescript-react/props-contract.yaml,2,1,,適合,props契約のラベル付け時の出典と対象観点。現行規約を置き換えず保存。
+comment,.semantic-lint/golden/typescript-react/props-contract.yaml,3,1,,適合,正例をfixtureで補った選定理由。3正例fixtureと3負例に対応。
+file,.semantic-lint/golden/typescript/fixtures/games/demo/personal-best.ts,,,,候補なし,全20行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/typescript/fixtures/games/demo/score.ts,,,,候補なし,全24行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/typescript/logic-returns-meaningful-values.yaml,1,1,,適合,型と関数を別々にラベル化した粒度。scoreとpersonal-bestの各2 findingに対応。
+comment,.semantic-lint/golden/typescript/logic-returns-meaningful-values.yaml,2,1,,適合,2規約を同じ観点でラベル化した由来。表示表現の責務を評価する資料として保存。
+comment,.semantic-lint/golden/typescript/logic-returns-meaningful-values.yaml,3,1,,適合,fixtureによる正例補充理由。2正例fixtureと7負例を記録したmanifestに対応。
+comment,.semantic-lint/golden/typescript/logic-returns-meaningful-values.yaml,4,1,,適合,water-sortの難易度ラベルの境界例を除いた理由。manifestの不在だけでは読めない。
+file,.semantic-lint/golden/views/fixtures/views/DemoPlayView.tsx,,,,候補なし,全26行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/views/no-domain-logic-in-view.yaml,1,1,,適合,View内のドメイン規則の文をラベル化した粒度。DemoPlayViewの3 findingに対応。
+comment,.semantic-lint/golden/views/no-domain-logic-in-view.yaml,2,1,,適合,views規約出典とfixture選定理由。1正例fixtureと3負例に対応。
+comment,.semantic-lint/golden/vitest/act-assert-separation.yaml,1,1,,適合,expect埋込みとAssert後Actの位置を対象にしたラベル粒度。cart等のfindingに対応。
+comment,.semantic-lint/golden/vitest/act-assert-separation.yaml,2,1,,適合,ラベル付け時のvitest規約出典。評価基準の由来として保存。
+comment,.semantic-lint/golden/vitest/act-assert-separation.yaml,3,1,,適合,補助関数とDOMクエリを除く境界判断。findingsだけでは負例の意味を復元できない。
+comment,.semantic-lint/golden/vitest/arrange-outside-test.yaml,1,1,,違反,実repoテストのgoldenであることはrule・files・READMEで表現済み。削除候補。
+comment,.semantic-lint/golden/vitest/arrange-outside-test.yaml,2,1,,違反,findingsと空配列の一般仕様はREADMEの実repo goldenの例と重複。削除候補。
+comment,.semantic-lint/golden/vitest/arrange-outside-test.yaml,3,1,,適合,Arrange statementごとのラベル粒度。solverやrulesの複数行findingに対応。
+comment,.semantic-lint/golden/vitest/before-each-arrange-only.yaml,1,1,,違反,実repoテストのgoldenであることはrule・files・READMEで表現済み。削除候補。
+comment,.semantic-lint/golden/vitest/before-each-arrange-only.yaml,2,1,,違反,findingsと空配列の一般仕様はREADMEの例と重複。削除候補。
+comment,.semantic-lint/golden/vitest/before-each-arrange-only.yaml,3,1,,適合,beforeEachの操作statementを対象にした粒度。submit-formの17行findingに対応。
+comment,.semantic-lint/golden/vitest/before-each-arrange-only.yaml,4,1,,適合,実repoで正例を得られずfixtureを追加したという過去の選定記録。1正例fixtureと6負例に対応。履歴全体の再検証はしていない。
+comment,.semantic-lint/golden/vitest/describe-title.yaml,1,1,,一部違反,describe名の文字列をラベル化する粒度は必要だがlines/columns一般説明はREADMEと重複。
+comment,.semantic-lint/golden/vitest/describe-title.yaml,2,1,,適合,vitest規約出典とラベル時の命名観点。評価記録として保存。
+comment,.semantic-lint/golden/vitest/describe-title.yaml,3,1,,適合,コンポーネント名でも同名describeを違反とする境界判断。実repo4正例とcart fixtureに対応。
+comment,.semantic-lint/golden/vitest/dom-observable-contract.yaml,1,1,,違反,実repoテストのgoldenであることはrule・files・READMEで表現済み。削除候補。
+comment,.semantic-lint/golden/vitest/dom-observable-contract.yaml,2,1,,違反,findingsと空配列の一般仕様はREADMEの例と重複。削除候補。
+comment,.semantic-lint/golden/vitest/dom-observable-contract.yaml,3,1,,適合,内部実装を観測するassertion/queryをラベル化した粒度。Gallery等の3 findingに対応。
+comment,.semantic-lint/golden/vitest/dom-query-matches-contract.yaml,1,1,,適合,契約に合わないクエリの文をラベル化する粒度。CouponFormの2 findingに対応。
+comment,.semantic-lint/golden/vitest/dom-query-matches-contract.yaml,2,1,,適合,vitest規約出典とgetByRoleの境界観点。ラベル判断の由来として保存。
+comment,.semantic-lint/golden/vitest/dom-query-matches-contract.yaml,3,1,,適合,NanpureBoardの境界例を除いた選定理由。manifestの不在とfixture採用だけでは復元できない。
+file,.semantic-lint/golden/vitest/fixtures/CouponForm.test.tsx,,,,候補なし,全42行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/vitest/fixtures/cart.test.ts,,,,候補なし,全70行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/vitest/fixtures/stopwatch.test.ts,,,,候補なし,全39行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/vitest/fixtures/submit-answer.test.ts,,,,候補なし,全65行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+file,.semantic-lint/golden/vitest/fixtures/submit-form.test.ts,,,,候補なし,全37行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。goldenの評価用fixture。
+comment,.semantic-lint/golden/vitest/immutable-data-as-const.yaml,1,1,,適合,不変データのbeforeEach内作り直しを文単位でラベル化。cartとstopwatchの各2 findingに対応。
+comment,.semantic-lint/golden/vitest/immutable-data-as-const.yaml,2,1,,適合,vitest規約出典を記録。評価用資料として保存。
+comment,.semantic-lint/golden/vitest/immutable-data-as-const.yaml,3,1,,適合,fixtureで正例を補った選定理由。2正例fixtureと4負例に対応。
+comment,.semantic-lint/golden/vitest/no-condition-in-test-title.yaml,1,1,,違反,実repoテストのgoldenであることはrule・files・READMEで表現済み。削除候補。
+comment,.semantic-lint/golden/vitest/no-condition-in-test-title.yaml,2,1,,違反,findingsと両端を含むcolumnsの一般仕様はREADMEとcompileGoldenFindingに重複。削除候補。
+comment,.semantic-lint/golden/vitest/no-condition-in-test-title.yaml,3,1,,適合,fixtureで正例を補う選定理由。submit-answerの4 findingと実repo3 findingに対応。
+comment,.semantic-lint/golden/vitest/no-condition-in-test-title.yaml,4,1,,適合,test/itの第1引数のみをラベル化する粒度。describe-titleとの境界を記録するため保存。
+comment,.semantic-lint/golden/vitest/no-condition-in-test-title.yaml,5,1,,適合,「場合」「時」の境界判断。manifestの開始時のnoteと対応し過去の判断を保存。
+comment,.semantic-lint/golden/vitest/per-test-state-in-before-each.yaml,1,1,,適合,describeで共有した可変状態の宣言をラベル化する粒度。cart2件とstopwatch1件に対応。
+comment,.semantic-lint/golden/vitest/per-test-state-in-before-each.yaml,2,1,,適合,vitest規約出典を記録。評価用資料として保存。
+comment,.semantic-lint/golden/vitest/per-test-state-in-before-each.yaml,3,1,,適合,fixtureで正例を補った選定理由。2正例fixtureと6負例に対応。
+comment,.semantic-lint/golden/vitest/table-driven-cases.yaml,1,1,,違反,実repoテストのgoldenであることはrule・files・READMEで表現済み。削除候補。
+comment,.semantic-lint/golden/vitest/table-driven-cases.yaml,2,1,,違反,findingsと空配列の一般仕様はREADMEの例と重複。削除候補。
+comment,.semantic-lint/golden/vitest/table-driven-cases.yaml,3,1,,適合,兄弟testの組を1ラベルとする粒度。water-sort/score.testの3行範囲に対応。
+comment,.semantic-lint/golden/vitest/test-title-describes-behavior.yaml,1,1,,一部違反,test名文字列単位のラベル粒度は必要だがlines/columns一般説明はREADMEと重複。
+comment,.semantic-lint/golden/vitest/test-title-describes-behavior.yaml,2,1,,適合,vitest規約出典とラベル付け時の観点を記録。評価用資料として保存。
+comment,.semantic-lint/golden/vitest/test-title-describes-behavior.yaml,3,1,,適合,fixtureの正例補充と他のruleとの境界判断。cart4 findingと負例8ファイルに対応。
+comment,.semantic-lint/rules/component-styling.yaml,1,1,,適合,READMEのruleset追加手順が正本へのリンクを先頭コメントに要求。component-styling規約への出典を残す。
+comment,.semantic-lint/rules/component-styling.yaml,15,5,,適合,threshold 0.85選択の過去のLOFO測定記録。0.86平均と範囲は設定値から復元不能。保存。
+comment,.semantic-lint/rules/component-styling.yaml,16,5,,適合,包含と厳密の差をProps型とJSX指摘位置で説明する評価記録。appearance-api goldenはcomponent単位のラベル。保存。
+comment,.semantic-lint/rules/game-structure.yaml,1,1,,適合,README指定の人間向け規約出典。game-structureへの参照を残す。
+comment,.semantic-lint/rules/game-structure.yaml,2,1,,違反,paths/excludeとgame-ui rulesetのpathsでUI以外を分担することが表現済み。削除候補。
+comment,.semantic-lint/rules/game-structure.yaml,24,5,,適合,threshold 0.60の過去のLOFO選択根拠。数値のみから再現できない評価記録を保存。
+comment,.semantic-lint/rules/game-structure.yaml,25,5,,適合,関係する定数・型の過剰指摘という厳密精度の差の説明。過去の測定記録として保存。
+comment,.semantic-lint/rules/game-ui.yaml,1,1,,適合,README指定の人間向け規約出典。game-structureへの参照を残す。
+comment,.semantic-lint/rules/game-ui.yaml,16,5,,適合,threshold 0.50とLOFO平均0.51の選択根拠。game-ui goldenの正例2 fixtureに対応する過去の測定記録を保存。
+comment,.semantic-lint/rules/pages.yaml,1,1,,適合,README指定の人間向け規約出典。pagesへの参照を残す。
+comment,.semantic-lint/rules/pages.yaml,12,5,,適合,threshold 0.60の過去のLOFO測定根拠。保存。
+comment,.semantic-lint/rules/pages.yaml,13,5,,適合,関係するimportの過剰指摘による厳密P低下という評価記録。保存。
+comment,.semantic-lint/rules/react-hooks-components.yaml,1,1,,適合,README指定の人間向け規約出典。react-hooksへの参照を残す。
+comment,.semantic-lint/rules/react-hooks-components.yaml,2,1,,違反,unit: componentと別rulesetのunit: hookに分担が明示済み。削除候補。
+comment,.semantic-lint/rules/react-hooks-components.yaml,3,1,,違反,pathsのfrontend/src/**/*.tsxを言い換える。対象をTSXに限る理由はunitカタログ側で表現。削除候補。
+comment,.semantic-lint/rules/react-hooks-components.yaml,16,5,,適合,threshold 0.60のLOFO包含・厳密測定記録。過去の選択根拠として保存。
+comment,.semantic-lint/rules/react-hooks.yaml,1,1,,適合,README指定の人間向け規約出典。react-hooksへの参照を残す。
+comment,.semantic-lint/rules/react-hooks.yaml,2,1,,違反,unit: hookと別rulesetのunit: componentで分担が表現済み。削除候補。
+comment,.semantic-lint/rules/react-hooks.yaml,16,5,,適合,threshold 0.55と平均0.56の過去のLOFO選択根拠。保存。
+comment,.semantic-lint/rules/react-hooks.yaml,17,5,,適合,関連stateや戻り値の過剰指摘による厳密P低下の評価記録。保存。
+comment,.semantic-lint/rules/self-documenting-code.yaml,1,1,,適合,README指定の人間向け規約出典。self-documenting-codeへの参照を残す。
+comment,.semantic-lint/rules/self-documenting-code.yaml,2,1,,適合,正本pathsより機械検査範囲が狭い理由はREADMEのquery対応言語の説明に一致。保存。
+comment,.semantic-lint/rules/self-documenting-code.yaml,3,1,,一部違反,excludeの列挙は設定で読めるが生成物・上流・fixtureという除外理由は非自明。理由だけ残す候補。機械検査の除外を人間向け規約の全体除外としない。
+comment,.semantic-lint/rules/self-documenting-code.yaml,19,5,,適合,severity: infoの選択理由となった過去のLOFOと実repoの誤指摘記録。保存。
+comment,.semantic-lint/rules/self-documenting-code.yaml,20,5,,一部違反,前行の誤指摘を受けたinfoの理由は必要だが将来の確認予定はコメントから外す候補。停止中のため実行しない。
+comment,.semantic-lint/rules/self-documenting-code.yaml,22,5,,適合,0.90を選んだ理由は不変条件等への誤指摘記録。過去の校正資料として保存。
+comment,.semantic-lint/rules/self-documenting-code.yaml,23,5,,適合,0.90時の包含・厳密P/Rは値だけでは読めない過去の評価記録。保存。
+comment,.semantic-lint/rules/self-documenting-code.yaml,49,5,,適合,0.60の過去のLOFO根拠。doc-comment goldenの正例はinventory fixtureのみ。保存。
+comment,.semantic-lint/rules/typescript-react.yaml,1,1,,適合,README指定の人間向け規約出典。typescript-reactへの参照を残す。
+comment,.semantic-lint/rules/typescript-react.yaml,14,5,,適合,0.60の過去のLOFO評価とrecall不足の記録。保存。
+comment,.semantic-lint/rules/typescript-react.yaml,15,5,,適合,DOMイベント名のcallback props取りこぼしとinstruction変更を退けた評価記録。保存。
+comment,.semantic-lint/rules/typescript.yaml,1,1,,適合,README指定の人間向け規約出典。typescriptへの参照を残す。
+comment,.semantic-lint/rules/typescript.yaml,2,1,,適合,game-structureのプレイ評価も同じruleに集約した判断理由。規約出典の補足として保存。
+comment,.semantic-lint/rules/typescript.yaml,3,1,,違反,pathsとexcludeのUI・テスト除外を言い換える。削除候補。
+comment,.semantic-lint/rules/typescript.yaml,19,5,,適合,0.60の過去のLOFO根拠。logic-returns goldenの正例2 fixtureに対応。保存。
+comment,.semantic-lint/rules/views.yaml,1,1,,適合,README指定の人間向け規約出典。viewsへの参照を残す。
+comment,.semantic-lint/rules/views.yaml,12,5,,適合,0.60の過去のLOFO根拠。views goldenの正例1 fixtureに対応。保存。
+comment,.semantic-lint/rules/vitest.yaml,1,1,,適合,README指定の人間向け規約出典。vitestへの参照を残す。
+comment,.semantic-lint/rules/vitest.yaml,14,5,,適合,arrange-outside-testの0.65とLOFO平均0.66の選択根拠。過去の測定記録を保存。
+comment,.semantic-lint/rules/vitest.yaml,15,5,,適合,0.35～0.60と0.70の精度差は設定値から復元できない過去の比較記録。保存。
+comment,.semantic-lint/rules/vitest.yaml,29,5,,違反,before-each-arrange-only.yamlにはsubmit-formの17行に正例があり、現存goldenに違反例がないとの説明は不正確。当時の測定値は来歴を明示した資料として保存し、現行goldenの説明から分離する候補。
+comment,.semantic-lint/rules/vitest.yaml,41,5,,適合,dom-observable-contractの内部data属性等を見逃すという過去の評価記録。goldenにはGalleryとNanpurePlayの正例あり。
+comment,.semantic-lint/rules/vitest.yaml,42,5,,適合,前行のrecall不足と非違反score最大約0.91の記録。0.95を選ぶ理由として保存。
+comment,.semantic-lint/rules/vitest.yaml,43,5,,適合,0.95で誤指摘回避を優先した判断は値だけでは読めない。過去の選択記録を保存。
+comment,.semantic-lint/rules/vitest.yaml,58,5,,適合,table-driven-casesの0.50を選んだLOFO中央値の記録。保存。
+comment,.semantic-lint/rules/vitest.yaml,59,5,,適合,goldenの正例はwater-sort/score.testの1ファイル。0.75と0.16は当時の分布記録として保存。
+comment,.semantic-lint/rules/vitest.yaml,73,5,,適合,no-condition-in-test-titleの0.90を選ぶ過去のLOFO範囲と平均の記録。保存。
+comment,.semantic-lint/rules/vitest.yaml,74,5,,適合,厳密P/Rと「中に」「ときは」の誤指摘という境界事例の測定記録。保存。
+comment,.semantic-lint/rules/vitest.yaml,88,5,,適合,test-title-describes-behaviorの0.60の過去のLOFO選択根拠。保存。
+comment,.semantic-lint/rules/vitest.yaml,89,5,,適合,識別子・機械識別子の言い換えを取りこぼすという過去のrecall低下記録。保存。
+comment,.semantic-lint/rules/vitest.yaml,112,5,,適合,describe-titleの0.60の過去のLOFO選択根拠。保存。
+comment,.semantic-lint/rules/vitest.yaml,113,5,,適合,同名describeを取りこぼす測定記録。goldenには実repoの同名describe正例がある。保存。
+comment,.semantic-lint/rules/vitest.yaml,114,5,,適合,instructionの別案で誤指摘が増えたという比較は現在の文面の選択理由。過去の測定記録を保存。
+comment,.semantic-lint/rules/vitest.yaml,137,5,,適合,act-assert-separationのinfoを選択した過去の実repo誤指摘記録。goldenだけではこの理由は読めない。
+comment,.semantic-lint/rules/vitest.yaml,138,5,,一部違反,前行の誤指摘に基づくinfoの理由は必要だが将来の精度確認予定はコメントから外す候補。停止中のため実行しない。
+comment,.semantic-lint/rules/vitest.yaml,140,5,,適合,0.60を選択したLOFO範囲とAssert後Actの見逃し記録。保存。
+comment,.semantic-lint/rules/vitest.yaml,158,5,,適合,dom-query-matches-contractの0.50とLOFO平均0.48の選択根拠。保存。
+comment,.semantic-lint/rules/vitest.yaml,159,5,,適合,label契約のgetByText取りこぼしを記録。CouponFormに2正例。過去の評価資料として保存。
+comment,.semantic-lint/rules/vitest.yaml,179,5,,適合,immutable-data-as-constの0.60のLOFO根拠。golden正例はcartとstopwatch fixture。保存。
+comment,.semantic-lint/rules/vitest.yaml,193,5,,適合,per-test-state-in-before-eachの0.60のLOFO根拠。golden正例はcartとstopwatch fixture。保存。
+file,tools/semantic-lint/cache/decision-cache.test.ts,,,,候補なし,全198行を構文確認。TypeScript構文木のトークン間にコメントなし。行・ブロックのマーカーも照合済み。
