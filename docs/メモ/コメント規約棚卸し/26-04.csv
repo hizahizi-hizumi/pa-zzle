@@ -1,0 +1,34 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/components/ui/dialog.tsx,48,1,,一部違反,全画面・中身だけのフェードは54–59・73–95行で表現済み。下画面との二重表示を避けるため地を不透明に保つ理由は残し54行直上へ移す。
+comment,frontend/src/components/ui/dialog.tsx,49,1,,一部違反,55・59行の同じduration-normalとfade-out-100/0は層と中身の退出を同期させる制約。理由は残し、centeredにも掛かる現在の位置から54行直上へ移す。
+comment,frontend/src/components/ui/dialog.tsx,50,1,,一部違反,55行の退出はmotion-safeで制限されず59行の中身はmotion-reduce:animate-none。減動時も層の退出を残す理由を49行とまとめ54行直上へ移す。
+comment,frontend/src/components/ui/dialog.tsx,147,1,,違反,149–150行のtext-headingとtruncate・HowToPlayOverlayのDialogTitle size=bannerで表現済み。削除。
+comment,frontend/src/components/ui/dialog.tsx,163,7,,適合,HowToPlayOverlayのhandleOpenAutoFocusが見出しをfocusし同testの見出しへの初期フォーカスとTab順で確認できる。非操作の見出しでoutline-noneにする理由を164行直上に維持。
+file,frontend/src/components/ui/dialog.tsx,,,,確認済み,全198行を目視しTypeScript構文木のトークン間抽出と照合。候補5件を全判定。再抽出間の漏れ・誤検出なし。
+comment,frontend/src/components/ui/dropdown-menu.tsx,53,1,,違反,DropdownMenuStaticSurfaceの名前と59–65行のdiv・41行と62行の共通の面のクラス、HowToPlayMenuOperationsの利用で静止図と用途が分かる。削除し共通外観は必要なら共通定数で表現。
+file,frontend/src/components/ui/dropdown-menu.tsx,,,,確認済み,全274行を目視しTypeScript構文木のトークン間抽出と照合。候補1件を全判定。再抽出間の漏れ・誤検出なし。
+file,frontend/src/components/ui/empty.tsx,,,,候補なし,全103行を目視しTypeScript構文木のトークン間抽出と照合。コメント記号もなく候補0件。
+comment,frontend/src/components/ui/item.tsx,33,1,,違反,35行のbutton:text-left相当のセレクタとリンク・ボタンのhoverクラス、PlayTimelineRowのItem asChild/buttonで表現済み。削除。
+file,frontend/src/components/ui/item.tsx,,,,確認済み,全194行を目視しTypeScript構文木のトークン間抽出と照合。候補1件を全判定。再抽出間の漏れ・誤検出なし。
+comment,frontend/src/components/ui/kbd.tsx,4,1,,違反,7行のtext-supporting・text-foregroundとglobals.cssのtext-supportingのfont-weight 400、HowToPlayKeyTableのKbd size=bodyで表現済み。削除。
+file,frontend/src/components/ui/kbd.tsx,,,,確認済み,全42行を目視しTypeScript構文木のトークン間抽出と照合。候補1件を全判定。再抽出間の漏れ・誤検出なし。
+file,frontend/src/components/ui/native-select.tsx,,,,候補なし,全61行を目視しTypeScript構文木のトークン間抽出と照合。コメント記号もなく候補0件。
+comment,frontend/src/components/ui/popover.tsx,27,3,,違反,sizeのwideと39–40行のw-72/w-96で幅の違いが分かりZukanFilterとGameHomePerformanceが使用。削除。
+file,frontend/src/components/ui/popover.tsx,,,,確認済み,全55行を目視しTypeScript構文木のトークン間抽出と照合。候補1件を全判定。再抽出間の漏れ・誤検出なし。
+file,frontend/src/components/ui/progress.tsx,,,,候補なし,全33行を目視しTypeScript構文木のトークン間抽出と照合。コメント記号もなく候補0件。
+file,frontend/src/components/ui/separator.tsx,,,,候補なし,全27行を目視しTypeScript構文木のトークン間抽出と照合。コメント記号もなく候補0件。
+comment,frontend/src/components/ui/sheet.tsx,55,3,,違反,74–77行のgap-0・上下時max-h-[85dvh]、ZukanFilterとGameHomePerformanceの見出し・overflow-y-auto本文・足元の構成で表現済み。本文のスクロールはSheet自身の実装ではない。削除。
+comment,frontend/src/components/ui/sheet.tsx,99,3,,違反,107行のflex-row items-center justify-betweenとZukanFilterのSheetHeaderに置く題名・閉じる操作で表現済み。削除。
+comment,frontend/src/components/ui/sheet.tsx,120,3,,違反,128–129行のborder-tとenv(safe-area-inset-bottom)、ZukanFilterのSheetFooter variant=barで表現済み。削除。
+file,frontend/src/components/ui/sheet.tsx,,,,確認済み,全172行を目視しTypeScript構文木のトークン間抽出と照合。候補3件を全判定。再抽出間の漏れ・誤検出なし。
+file,frontend/src/components/ui/slider.tsx,,,,候補なし,全62行を目視しTypeScript構文木のトークン間抽出と照合。コメント記号もなく候補0件。
+comment,frontend/src/components/ui/tabs.tsx,33,7,,違反,36・76・81行のw-full・flex-1・flex-colで表現済み。削除。
+comment,frontend/src/components/ui/tabs.tsx,37,9,,違反,38・76・82行のw-full・flex-1・text-bodyとsectionの名前で表現済み。削除。
+comment,frontend/src/components/ui/tabs.tsx,39,9,,違反,40行のgrid w-full auto-cols-fr grid-flow-colと84行の面のクラスで表現済み。削除。
+comment,frontend/src/components/ui/tabs.tsx,77,9,,適合,GameLevelCardsはTabsList layout=cardの中にZukanLevelMosaicのsvg（aspect-2/1 w-full）を描く。78行のSVGサイズ指定をdefault/stackedに限る非自明な理由として維持。
+comment,frontend/src/components/ui/tabs.tsx,83,9,,違反,84行のbg-background/70・active:bg-background・ring-2・rounded-mdの説明。選択の輪郭・角丸の方針はDESIGN.mdの状態表現・角丸の節にある。削除。
+file,frontend/src/components/ui/tabs.tsx,,,,確認済み,全106行を目視しTypeScript構文木のトークン間抽出と照合。候補5件を全判定。再抽出間の漏れ・誤検出なし。
+comment,frontend/src/components/ui/toggle-group.tsx,14,7,,違反,17行のwrap: flex-wrapの言い換え。削除。
+file,frontend/src/components/ui/toggle-group.tsx,,,,確認済み,全102行を目視しTypeScript構文木のトークン間抽出と照合。候補1件を全判定。再抽出間の漏れ・誤検出なし。
+comment,frontend/src/components/ui/toggle.tsx,22,7,,違反,9・25行のstate=onのaccent面とring-2で表現済み。境界幅を変えずringで選択を示す決まりはDESIGN.mdの状態表現に明記。削除。
+file,frontend/src/components/ui/toggle.tsx,,,,確認済み,全53行を目視しTypeScript構文木のトークン間抽出と照合。候補1件を全判定。再抽出間の漏れ・誤検出なし。
