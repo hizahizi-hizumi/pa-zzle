@@ -1,0 +1,75 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,65,3,,違反,playStart の有無から finish.entry を home/play に分ける303–309行と ParkingJamTutorial.test.tsx 646行のホーム開始テストで表現する。削除し必要なら入口を型で明示する。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,67,3,,違反,149行の初期化と277–291行の再開始処理で表現済み。ParkingJamTutorial.test.tsx 383・654行の開き直しと再開始テストもあるため削除。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,79,1,,適合,520という定数値だけではCSSとの同期制約が読めない。parking-jam-board.css 160行の pj-exit 520ms と一致するため参照理由を残す。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,84,1,,適合,DEPARTURE_START_MS の名前だけでは盤面が見えきるまで待つ選択理由が分からない。goalDepartures の初回遅延と ParkingJamTutorial.test.tsx 241・253行の入口の表示順が裏付ける。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,104,3,,違反,直下の solved: clearing と completed: result の対応で表現済み。190行台の進行状態と424–430行の完成演出の接続に加え ParkingJamTutorial.test.tsx 628行の完了テストがある。削除。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,156,3,,違反,rejectsOffStepVehicle 223–232行の recall 採番と ParkingJamTutorial.test.tsx 321・407行の印の再表示テストで表現済み。削除。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,157,3,,一部違反,印へ戻すだけという振る舞いは rejectsOffStepVehicle 223–232行と ParkingJamTutorial.test.tsx 321行で表現済み。本番で出られる手も拒むという非自明な理由は残すなら同関数の判定直前に移し、誘導方針ならパズル仕様へ。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,162,3,,適合,operationIdRef を restart 277–285行で初期化しない理由。play-sound-effects.ts 69–75行付近の useOperationSound は同一idを再生しないため、再開始時の衝突防止は参照値の型だけでは読めない。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,164,3,,違反,steppedHold の before/progress と shownProgress 176–184行、268–273行の保持解除で表現済み。ParkingJamTutorial.test.tsx 337・535行で表示と覆いの保持を確認しているため削除。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,176,3,,違反,shownProgress の before と violated:false が直下の式で明示される。ParkingJamTutorial.test.tsx 337行の前の一言を保持するテストと442行の違反表示テストで表現する。削除。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,185,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,187,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,234,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,235,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,287,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,311,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,328,7,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,333,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,424,13,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,23,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,36,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,38,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,46,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,50,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,59,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,62,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,65,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,119,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,142,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,201,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,233,5,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,238,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,265,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,284,9,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,292,9,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene.tsx,6,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene.tsx,8,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene.tsx,10,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene.tsx,12,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene.tsx,16,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene.tsx,28,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,42,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,50,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,52,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,54,3,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,151,7,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,153,7,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamBoardDefs.tsx,8,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+file,frontend/src/games/parking-jam/ui/board/ParkingJamCar.tsx,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+comment,frontend/src/games/parking-jam/ui/board/ParkingJamDirectionMark.tsx,68,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+file,frontend/src/games/parking-jam/ui/board/ParkingJamLot.tsx,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+file,frontend/src/games/parking-jam/ui/board/parking-jam-board-geometry.test.ts,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board-geometry.ts,12,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board-geometry.ts,300,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board-geometry.ts,361,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board-geometry.ts,376,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board-notation.ts,9,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board-paint.ts,18,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board.css,42,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board.css,200,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/parking-jam-board.css,204,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/use-vehicle-touch-lock.ts,3,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/use-vehicle-touch-lock.ts,7,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/board/use-vehicle-touch-lock.ts,35,5,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+file,frontend/src/games/parking-jam/ui/play-record-display.test.ts,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+file,frontend/src/games/parking-jam/ui/play-record-display.ts,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+file,frontend/src/games/parking-jam/ui/problem-features.test.ts,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+comment,frontend/src/games/parking-jam/ui/problem-features.ts,27,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+file,frontend/src/games/parking-jam/ui/result/ParkingJamResultScreen.tsx,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+file,frontend/src/games/parking-jam/ui/result/ParkingJamResultScreen/score-criteria.ts,,,,候補なし,基準ZIPのTypeScript構文木トークン間の抽出で0件。個別の目視による抽出漏れの最終確認は未実施。
+comment,frontend/src/games/parking-jam/ui/use-parking-jam-sound-effects.ts,19,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/use-parking-jam-sound-effects.ts,21,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/use-parking-jam-sound-effects.ts,30,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
+comment,frontend/src/games/parking-jam/ui/use-parking-jam-sound-effects.ts,39,1,,未確認,基準ZIPから抽出済み。周辺実装・テスト・文書との照合および個別判定は未実施。
