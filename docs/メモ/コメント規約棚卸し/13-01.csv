@@ -11,14 +11,6 @@ comment,frontend/src/games/magic-square/difficulty.test.ts,294,3,,一部違反,2
 comment,frontend/src/games/magic-square/difficulty.test.ts,295,3,,一部違反,前行と一続き。checked上限・lightClassifiedIdsの言い換えを削り全件を回さない理由だけ残す。
 comment,frontend/src/games/magic-square/difficulty.test.ts,296,3,,適合,analyze-magic-square-difficulty.tsのreference分岐がreference.cases全件を検査することを確認。テストで省く範囲の検証先を示すため残す。
 comment,frontend/src/games/magic-square/difficulty.test.ts,324,5,,適合,agreement_combosの結果とpartLevelsから最初の不一致を復元する非自明な前提を示す。調査側の部品不一致時の短絡と対応。
-file,frontend/src/games/magic-square/difficulty.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/display-name.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/play/use-magic-square-play.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/play/use-magic-square-play.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/play-attempt.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/play-attempt.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/play-record.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/play-record.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/difficulty-analysis.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/generation/answers.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
@@ -29,3 +21,61 @@ file,frontend/src/games/magic-square/problem/generation/pool-rules.test.ts,,,,�
 file,frontend/src/games/magic-square/problem/generation/pool-rules.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/generation/read-model.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/generation/read-model.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
+comment,frontend/src/games/magic-square/difficulty.ts,17,1,,違反,生成器と判定版を連結するgenerate-magic-square-problem-pool.tsとproblem-pool.test.tsの版一致契約。版を上げる条件は難易度・生成の管理文書へ。
+comment,frontend/src/games/magic-square/difficulty.ts,20,1,,違反,MAGIC_SQUARE_SWEEP_LIMITとclassifyのnull分岐で条件を表現。95〜98%の測定根拠は魔方陣難易度.md §4・5にあるため削除。
+comment,frontend/src/games/magic-square/difficulty.ts,26,1,,違反,hasMagicSquareDeepPlaceのtier3PlaceCountとtier2SweepsMaxで表現済み。深い所の定義は魔方陣難易度.md §2.2に置く。
+comment,frontend/src/games/magic-square/difficulty.ts,29,1,,違反,LONG_LINE_TIERと195行のlong-line分岐で表現済み。出題条件はPZL-014の難易度へ。
+comment,frontend/src/games/magic-square/difficulty.ts,32,1,,違反,magicSquareLevelReadingsとmatchesLevelReading、difficulty.test.tsの条件非重複テストで表現済み。梯子の定義は難易度文書へ。
+comment,frontend/src/games/magic-square/difficulty.ts,79,1,,違反,magicSquareLevelBoardSizesが割当を表現し、4×4の理由はPZL-014 111〜115行と難易度資料に記載済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,94,1,,違反,各条件はmagicSquareLevelBandsとisInMagicSquareLevelBandにある。境目から余裕を取る理由はPZL-014 109〜110行と難易度資料§4.2に置く。
+comment,frontend/src/games/magic-square/difficulty.ts,128,1,,違反,MagicSquareReadingOutOfRangeReasonと共用体の名前が表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,130,3,,違反,classifyMagicSquareReadingのstatus !== solvedによるrequires-trial分岐と重複。段4は読むモデルの契約へ。
+comment,frontend/src/games/magic-square/difficulty.ts,132,3,,違反,LONG_LINE_TIERとlong-line分岐で表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,134,3,,違反,sweepLimitとtier2SweepsMax・tier3SweepsMaxの比較で表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,136,3,,違反,magicSquareLevelReadingsの条件とunlisted-combination分岐、PZL-014の挑戦の理由に重複。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,138,3,,違反,size-not-allowedと229行の範囲検査で表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,140,3,,違反,virtual-shortcutの234〜237行の比較とPZL-014の仮想列の規則で表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,149,3,,違反,323〜324行のL1とtier1Minimalの判定で表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,151,3,,違反,326〜327行のisInMagicSquareLevelBandの分岐で表現済み。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,153,3,,違反,findMagicSquareDisagreeingReadingの呼出と難易度資料§2.3の組合せ契約に重複。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,187,1,,違反,classifyMagicSquareReadingの引数と199行のnull判定、盤面引数がないことから読める。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,211,1,,違反,classifyMagicSquareReadingOnBoardのboardSizeとmeasureVirtualの分岐で表現済み。4×4の制約はPZL-014にある。削除。
+comment,frontend/src/games/magic-square/difficulty.ts,268,1,,違反,listAlternativeReadingsの反復とsweepLimit:null・早期return・nullの戻りで表現済み。組合せ順は読み方一覧の契約へ。
+comment,frontend/src/games/magic-square/difficulty.ts,289,1,,違反,DifficultyAssessmentの共用体、analysis.statusの分岐、unsupported:neverで表現済み。無効の条件は解析の型・テストへ。
+comment,frontend/src/games/magic-square/difficulty.ts,303,1,,違反,308〜334行の直列分岐と呼出名で順序まで読める。出題の決まりはPZL-014へ。削除。
+comment,frontend/src/games/magic-square/display-name.ts,1,1,,違反,MAGIC_SQUARE_DISPLAY_NAMEの名前と参照構造で表示名の所在を表現。公開前商標確認の未確定事項は魔方陣導入判断調査の名称節にあるためコードから削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.test.ts,33,1,,一部違反,initialの問題データとsolvingEntriesで既知の答えは読める。例題を使う出所と問題集に採らない理由はfixtureの近くに短く残す。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.test.ts,43,1,,違反,leadingEntriesとlastCell・lastValueの分離及びplaceAllの引数名で表現済み。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.test.ts,54,1,,違反,solvingEntriesがleadingEntriesとlastCell・lastValueを連結し全解答を表す。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,56,1,,一部違反,operationの各種別・cellIndexのnullは共用体と入力処理で表現済み。idを効果音や反応の通知識別に使う理由のみ残し、採番契約はテストへ。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,101,5,,違反,givensとMagicSquareBoardで表現済み。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,103,5,,違反,boardとsession.puzzleStateの返却値で表現済み。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,106,5,,違反,listMagicSquareLineEvaluationsを305〜307行で直接呼ぶため並びは関数の契約・テストへ。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,109,5,,違反,valueStatesの型とlistMagicSquareSessionValueStatesの呼出が示す。範囲・順は返却関数のテストへ。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,114,5,,違反,enterValueとinputMagicSquareValue・session入力のテストで動作を表現。操作の決まりはPZL-014へ。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,116,5,,違反,toggleMemoInputと255〜264行の二択で表現済み。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,153,1,,違反,operateInPlayのnext===current分岐とoperation:nullで表現済み。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,165,1,,違反,入力・拒否の分岐183〜192行と戻り値の型で表現済み。削除。
+comment,frontend/src/games/magic-square/play/use-magic-square-play.ts,216,1,,違反,"initialProblem ?? selectProblem(difficulty, avoidedProblemId)の言い換え。削除。"
+comment,frontend/src/games/magic-square/play-attempt.test.ts,11,3,,一部違反,左上の空きと14は問題seedとenterMagicSquareSessionValueで読める。既知の例題を借りた出所のみ残す。
+comment,frontend/src/games/magic-square/play-attempt.test.ts,19,3,,違反,select・enter・undoの呼出順とexpectのcorrectionCount:1に重複。削除。
+comment,frontend/src/games/magic-square/play-attempt.ts,8,1,,違反,返却オブジェクトとPlayAttemptProgressで評価値等を含まないことを表現。保存の決まりは記録契約文書へ。
+comment,frontend/src/games/magic-square/play-record.test.ts,23,1,,適合,66秒の期待値を入力workloadと基準時間の式から独立に導く検算。単なる実装の言い換えでなく期待値の根拠。
+comment,frontend/src/games/magic-square/play-record.test.ts,52,1,,違反,workloadBeforeV4とemptyCellCountのリテラルで表現済み。削除。
+comment,frontend/src/games/magic-square/play-record.test.ts,55,1,,一部違反,版3・作業量はthirdVersionRecordとpayloadVersionで読める。旧版間の数え方の差は記録互換契約へ集約。
+comment,frontend/src/games/magic-square/play-record.test.ts,61,1,,一部違反,版2・項目はsecondVersionRecordと元のperformanceで表現済み。旧版で数え方が異なる理由は互換性の契約へ。
+comment,frontend/src/games/magic-square/play-record.test.ts,64,1,,一部違反,版1とwithdrawalCountはfirstVersionRecordのリテラルにある。数え方の相違は互換契約へ集約。
+comment,frontend/src/games/magic-square/play-record.test.ts,97,5,,適合,80点というexpectの内訳を独立した手計算で示しており失敗時の検算根拠になる。
+comment,frontend/src/games/magic-square/play-record.test.ts,229,3,,違反,readingProblem・listMagicSquarePoolEntries('4')とreadingWorkloadで示す。読み量が正のfixture条件はassertで保証。
+comment,frontend/src/games/magic-square/play-record.ts,35,1,,違反,payloadの型・復元関数・getMagicSquarePlayRecordScoreで表現し、問題集から外れても評価する意図はPZL-014 158〜159行にある。削除。
+comment,frontend/src/games/magic-square/play-record.ts,53,1,,適合,旧workloadが空きマス数だけで現行基準時間を導出できないという互換性の理由。MagicSquareWorkloadBeforeV4と現行評価関数で裏付け。
+comment,frontend/src/games/magic-square/play-record.ts,54,1,,一部違反,旧記録を評価等に使わない処理はisCurrentMagicSquarePlayRecordと復元・指標のテストにある。数え方非互換の理由のみ残す。
+comment,frontend/src/games/magic-square/play-record.ts,55,1,,要追加確認,旧版withdrawalCountの具体的な計数条件は現行型からは証明できない。版1の旧実装か当時の仕様を照合してから確定。
+comment,frontend/src/games/magic-square/play-record.ts,56,1,,要追加確認,55行と一続き。盤面通知を見た直しも数えなかったという旧計数の根拠を過去版で確認する。
+comment,frontend/src/games/magic-square/play-record.ts,57,1,,要追加確認,旧版correctionCountが最終値で数え直すという意味は現行型とテストの値から証明できない。版2の旧実装または仕様確認。
+comment,frontend/src/games/magic-square/play-record.ts,58,1,,要追加確認,57行と一続き。隣接数への置き直し除外条件の旧版根拠を確認する。
+comment,frontend/src/games/magic-square/play-record.ts,106,1,,違反,isMagicSquarePerformanceのpayloadVersion分岐がwithdrawalCountとcorrectionCountを直接選ぶ。削除。
+comment,frontend/src/games/magic-square/play-record.ts,139,1,,違反,isMagicSquareRecordedWorkloadの版分岐と型が同じ内容を表現。削除。
+comment,frontend/src/games/magic-square/play-record.ts,149,1,,違反,isWorkloadOfRecordedIdentityの早期returnとcellCount・emptyCellCountの比較で表現済み。削除。
+comment,frontend/src/games/magic-square/play-record.ts,184,1,,違反,RecognizedMagicSquarePlayRecord型とisCurrentMagicSquarePlayRecordで区別済み。削除。
+comment,frontend/src/games/magic-square/play-record.ts,252,1,,違反,restoreMagicSquareRecordedResultの二つのガードとnull戻り、play-record.test.ts 218〜225行で表現済み。削除。
