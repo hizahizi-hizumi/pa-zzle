@@ -164,7 +164,7 @@ comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-board
 file,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.test.ts,,,,候補なし,固定SHAのTypeScript構文木のトークン間を走査し、コメント記号の全行検索とも照合。コメント候補なし。
 comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,10,1,,違反,goalViewBoxとgoalWidthInCells/goalHeightInCellsの名前・割算で表現済み。削除。
 comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,18,1,,一部違反,サイズの値と式はclassName・getParkingJamGoalCellStyle、6マスはfigure-size.test.tsで表現。Tailwindの静的抽出のため文字列を動的に組まない制約のみ直上に残し、同じ車に見せる意図は遊び方の仕様へ。
-comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,28,1,,要追加確認,64pxの値は定数から読めるが、PCプレイ盤面と見比べたという測定・画面比較の具体的証跡は未同定。上限の意図の根拠を該当の画面確認資料・CSSと照合する。
+comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,28,1,,違反,FIGURE_CELL_MAX_PXは上限を表す。実際のプレイ盤面はparking-jam-board.cssのwidth/height 100%とmax-width 48rem・viewBoxの盤面寸法に依存するため64pxが常にプレイのマス以下とは保証されない。図を本番より大きく見せない製品上の意図は遊び方の仕様へ置き、比較条件を明記した画面検証で値を裏付ける。実測済みとは扱わない。
 comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,31,1,,違反,getParkingJamGoalCellStyleのmin式と変数名で表現済み。式が難読なら幅・高さ制約を名前付き値へ分離。
 comment,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,43,1,,違反,getParkingJamFigureBoxStyleのviewBox幅高さとCSSの乗算で表現済み。削除。
 file,frontend/src/games/parking-jam/ui/ParkingJamPlay.test.tsx,,,,候補なし,固定SHAのTypeScript構文木のトークン間を走査し、コメント記号の全行検索とも照合。コメント候補なし。
