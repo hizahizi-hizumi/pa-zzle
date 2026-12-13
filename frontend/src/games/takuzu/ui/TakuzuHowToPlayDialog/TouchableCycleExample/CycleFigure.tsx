@@ -12,7 +12,6 @@ import { HowToPlayFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPl
 import { cn } from "@/lib/utils";
 
 type CycleFigureProps = {
-
   cycle: TakuzuHowToPlayOperationFigures;
 
   returns?: boolean;
@@ -37,7 +36,6 @@ const directionNames = {
   backward: "右クリックでは",
 } as const satisfies Record<TakuzuCycleDirection, string>;
 
-
 function describeCycle(
   { direction, steps }: TakuzuHowToPlayOperationFigures,
   returns: boolean,
@@ -54,7 +52,6 @@ function describeCycle(
     .filter((sentence) => sentence !== null)
     .join("。");
 }
-
 
 const returnArrowheadEnds = {
   forward: "first",
@@ -95,12 +92,6 @@ function renderReturnLineSegment(
     </span>
   );
 }
-
-
-
-
-
-
 
 export function CycleFigure({
   cycle,

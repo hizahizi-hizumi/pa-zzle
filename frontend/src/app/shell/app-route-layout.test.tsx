@@ -4,7 +4,6 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 
-
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
   buildRevision: null,

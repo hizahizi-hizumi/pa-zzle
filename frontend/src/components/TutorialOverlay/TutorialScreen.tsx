@@ -618,10 +618,7 @@ export function TutorialScreen({
           )}
           style={rulesStyle}
         >
-          {
-
-
-}
+          {}
           <p
             key={`${message.headline}\n${message.detail ?? ""}`}
             {...{ [TUTORIAL_SPOTLIGHT_ATTRIBUTE]: "" }}
@@ -636,7 +633,7 @@ export function TutorialScreen({
           </p>
         </div>
 
-        { }
+        {}
         {nameCentered && (
           <div
             className={cn(

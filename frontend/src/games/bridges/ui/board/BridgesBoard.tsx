@@ -73,9 +73,6 @@ type BridgesBoardProps = {
 
   cues?: readonly BridgesBoardCue[];
 
-
-
-
   guidedEdges?: readonly number[];
   /**
    * 指で触れたときに、ページのスクロールを止める範囲。
@@ -86,17 +83,11 @@ type BridgesBoardProps = {
    */
   touchScrollLock?: "board" | "islands";
 
-
-
-
   spotlight?: BridgesBoardSpotlight | null;
 
   onCycleEdge: (edge: number, gesture: BridgesEdgeGesture) => void;
 
   onCycleEdgeBackward?: (edge: number) => void;
-
-
-
 
   onIneffectivePress?: (kind: "candidates" | "missed") => void;
 
@@ -109,19 +100,7 @@ type BridgesBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-
-
-
-
-
-
-
 export type BridgesEdgeGesture = "edge" | "drag" | "islands" | "keyboard";
-
-
-
-
-
 
 type Press =
   | {
@@ -140,11 +119,6 @@ type Press =
       aim: DragAim | null;
     };
 
-
-
-
-
-
 type Hover = {
   board: BridgesBoardState;
   edge: number | null;
@@ -159,7 +133,6 @@ type CandidatePress = {
 
 /** 板の横木を省いて板を太くする、マスの幅（px）。スマホの 9×9 以上の盤面がこれを下回る。 */
 export const COMPACT_CELL_PX = 37;
-
 
 const TOUCH_TARGET_MIN_PX = 44;
 
@@ -185,7 +158,6 @@ function findIslandButton(
   return boardElement.querySelector(`button[data-island="${island}"]`);
 }
 
-
 function findNearerEnd(
   board: BridgesBoardState,
   edge: number,
@@ -201,11 +173,6 @@ function findNearerEnd(
 
 /** 別の問題へ移った後は、前の盤面の島を今の盤面に当てはめない。 */
 type IslandsOnBoard = { board: BridgesBoardState; islands: readonly number[] };
-
-
-
-
-
 
 export function BridgesBoard({
   board,
@@ -386,7 +353,6 @@ export function BridgesBoard({
     );
     return () => window.clearTimeout(timer);
   }, [candidatePress]);
-
 
   // メニューやダイアログは盤面の外へ描かれるので、そこでの Esc（ダイアログを閉じる操作）は盤面へ流さない。
   const hasSelection = selectedIsland !== null;

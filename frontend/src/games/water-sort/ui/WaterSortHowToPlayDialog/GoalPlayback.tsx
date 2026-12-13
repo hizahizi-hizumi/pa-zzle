@@ -23,7 +23,6 @@ import { HowToPlayBoard } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/H
 import { onHowToPlayScroll } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll";
 import { prefersReducedMotion } from "@/lib/motion";
 
-
 const GOAL_START_HOLD_MS = 700;
 
 /**
@@ -31,7 +30,6 @@ const GOAL_START_HOLD_MS = 700;
  * 2本を同時に動かすと、傾いた試験管や戻る試験管が重なって、どこからどこへ注いだのか追えないため。
  */
 const GOAL_POUR_GAP_MS = 100;
-
 
 const goalStates: readonly WaterSortState[] = listGoalStates();
 
@@ -43,10 +41,6 @@ function listGoalStates(): WaterSortState[] {
   }
   return states;
 }
-
-
-
-
 
 const goalPourStartTimes: readonly number[] = listGoalPourStartTimes();
 
@@ -64,7 +58,6 @@ function listGoalPourStartTimes(): number[] {
 }
 
 const pourCount = goalFigure.moves.length;
-
 
 function getPourOperation(
   step: number,
@@ -96,13 +89,6 @@ const goalGroundOverhang = `calc(var(--water-sort-figure-bottle) * ${FIGURE_GROU
 const goalSizeStyle = {
   "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${FIGURE_GROUND_SIDE_OVERHANG_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${2 + 1 / WATER_SORT_BOTTLE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
 } as CSSProperties;
-
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);

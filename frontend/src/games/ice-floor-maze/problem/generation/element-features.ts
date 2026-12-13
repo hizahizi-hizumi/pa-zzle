@@ -33,7 +33,6 @@ import {
   withGoal,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-
 const NEAR_PATH_EXTRA_MOVES = 2;
 const DETOUR = 4;
 export const FALSE_LEAD_EXTRA_MOVES = 3;

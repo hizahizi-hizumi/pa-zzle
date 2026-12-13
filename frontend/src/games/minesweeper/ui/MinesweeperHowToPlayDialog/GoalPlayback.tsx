@@ -10,18 +10,9 @@ import { goalFigure } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/fi
 import { HowToPlayBoard } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-
 const GOAL_START_HOLD_MS = 1200;
 
-
 const GOAL_OPEN_INTERVAL_MS = 110;
-
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const start = useMemo(() => createMinesweeperExampleBoard(goalFigure), []);

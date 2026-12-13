@@ -4,17 +4,13 @@ import { Fragment, type ReactNode } from "react";
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 
-
 type HowToPlayFlowCount = {
-
   label: string;
 
   value: string;
 };
 
-
 type HowToPlayFlowFigure<Frame> = {
-
   frames: readonly Frame[];
   /**
    * コマの間の矢印に添える操作の名前。`frames` より1つ少なく並べる。
@@ -57,7 +53,6 @@ export function HowToPlayFlowFigures<Frame>({
   figures,
   renderFrame,
 }: HowToPlayFlowFiguresProps<Frame>) {
-
   const columnCount = Math.max(
     ...figures.map(({ frames }) => frames.length * 2 - 1),
   );
@@ -136,7 +131,7 @@ export function HowToPlayFlowFigures<Frame>({
                 </span>
               </Fragment>
             ))}
-            { }
+            {}
             {/* 言葉で列の幅を広げないよう、幅を取らずに図の幅いっぱいへ広げ、図の幅の中で折り返す。 */}
             <figcaption
               className="grid w-0 min-w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 text-supporting"

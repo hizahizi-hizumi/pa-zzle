@@ -233,7 +233,7 @@ export function TutorialStageScreen({
       tabIndex={-1}
       className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
     >
-      { }
+      {}
       <div
         aria-hidden="true"
         data-browser-surface="child"
@@ -245,7 +245,7 @@ export function TutorialStageScreen({
       <BrandIdentityHeader surface="game" pinned />
       <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <header className="flex h-11 shrink-0 items-center gap-2 pr-3 pl-4">
-          { }
+          {}
           <span
             ref={pictogramRef}
             className={cn("size-8 shrink-0", showsGoal && "opacity-0")}
@@ -407,7 +407,7 @@ export function TutorialStageScreen({
                     style={{ animationDelay: `${index * RECAP_STAGGER_MS}ms` }}
                   >
                     <Check aria-hidden="true" className="size-4 shrink-0" />
-                    { }
+                    {}
                     <span className="whitespace-pre-line [overflow-wrap:anywhere] [word-break:keep-all]">
                       <PhrasedText text={rule} renderPhrase={renderPhrase} />
                     </span>

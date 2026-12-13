@@ -13,11 +13,6 @@ import { UnitVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/To
 import { useTouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example";
 import { cn } from "@/lib/utils";
 
-
-
-
-
-
 type TouchableExampleCaption = "unit" | "given";
 
 type TouchableExampleProps = {

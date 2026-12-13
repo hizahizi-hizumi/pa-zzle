@@ -54,7 +54,6 @@ const game = { name: ICE_FLOOR_MAZE_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
-
 function renderSingleRule(text: string, example: IceFloorMazeHowToPlayExample) {
   return (
     <HowToPlayRule
@@ -64,7 +63,6 @@ function renderSingleRule(text: string, example: IceFloorMazeHowToPlayExample) {
     />
   );
 }
-
 
 function renderPairRule(
   text: string,
@@ -86,8 +84,6 @@ function renderPairRule(
 
 function ignoreFigurePress() {}
 
-
-
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -103,7 +99,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-
 const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
@@ -111,25 +106,18 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
 ];
 
-
 const scoreItems = Object.entries(ICE_FLOOR_MAZE_SCORE_MAXIMUMS) as [
   keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS,
   number,
 ][];
-
-
-
-
 
 const scoreLeads = {
   efficiency: `手数が/最短なら/満点です。/最短の2倍より/${ICE_FLOOR_MAZE_EFFICIENCY_SLACK_MOVES}手/多いと/${ICE_FLOOR_MAZE_SCORE_MAXIMUMS.efficiency / 2}点に/なり/それより/多くても/0点には/なりません。`,
   speed: `問題ごとの基準時間以内なら/満点です。/超えるほど/点が下がり/基準時間の${ICE_FLOOR_MAZE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS, string>;
 
-
 function renderScoreRows(item: keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS) {
   if (item === "speed") {
-
     return (
       <HowToPlayScoreRow
         measure="基準時間"
@@ -141,7 +129,6 @@ function renderScoreRows(item: keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS) {
     <>
       <HowToPlayScoreRow
         measure="手数"
-
         text={`駒が滑った/回数です。/「${undo}」で/取り消した手も/「${restart}」より/前に/滑った手も/数えます。`}
         figure={
           <MoveCountExamples
@@ -160,18 +147,11 @@ function renderScoreRows(item: keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS) {
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
-
         text="使った回数では/点が/下がりません。"
       />
     </>
   );
 }
-
-
-
-
-
-
 
 export function IceFloorMazeHowToPlayDialog({
   open,
@@ -237,7 +217,6 @@ export function IceFloorMazeHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
@@ -248,11 +227,10 @@ export function IceFloorMazeHowToPlayDialog({
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
           <HowToPlaySection
-
             title={TRAPPED_NOTICE_LABEL}
             lead={`ゴールに/止まれなくなったまま/何度か滑ると/盤面の下に/この知らせが/出ます。/「${undo}」か/「${restart}」で/まだ/ゴールに/止まれる/盤面まで/戻れます。`}
           >
-            { }
+            {}
             <li>
               <TrappedFigure />
             </li>

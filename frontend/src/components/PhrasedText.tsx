@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 
-
 // パッケージの exports に無い場所なので、相対パスで指す。
 // biome-ignore lint/style/noRestrictedImports: 上の理由で、パッケージの中のファイルを相対パスで読む。
 import { model } from "../../node_modules/budoux/module/data/models/ja.js";
@@ -8,7 +7,6 @@ import { model } from "../../node_modules/budoux/module/data/models/ja.js";
 import { Parser } from "../../node_modules/budoux/module/parser.js";
 
 type PhrasedTextProps = {
-
   text: string;
 
   renderPhrase?: (phrase: string) => ReactNode;

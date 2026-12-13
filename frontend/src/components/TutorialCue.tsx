@@ -107,7 +107,7 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
                   "animate-in zoom-in-300 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none",
               )}
             >
-              { }
+              {}
               <span
                 // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで薄く分かれないよう、指の所も丸く抜く。
                 {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}

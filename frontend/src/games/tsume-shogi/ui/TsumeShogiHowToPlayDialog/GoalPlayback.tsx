@@ -26,16 +26,11 @@ import { useTsumeShogiExampleView } from "@/games/tsume-shogi/ui/TsumeShogiHowTo
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-
 const GOAL_START_HOLD_MS = 1000;
 
 const GOAL_SELECT_HOLD_MS = 600;
 
 const GOAL_REPLY_HOLD_MS = 800;
-
-
-
-
 
 function listGoalFrames(): { session: TsumeShogiSession; holdMs: number }[] {
   const { problem } = goalFigure;
@@ -88,18 +83,11 @@ const lastStep = goalFrames.length - 1;
 const goalSquareClassName =
   "lg:[--tsume-shogi-figure-square:min(4rem,calc((100cqw-var(--tsume-shogi-goal-frame))/5.5),calc((100cqh-var(--tsume-shogi-goal-replay-row)-var(--how-to-play-goal-below,0px)-var(--komadai-height)-4px-var(--tsume-shogi-goal-frame))*352/386/4.5))]";
 
-
 const goalSizeStyle = {
   ...tsumeShogiBoardFrameStyle,
   "--tsume-shogi-goal-replay-row": `${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px`,
   "--tsume-shogi-goal-frame": `${TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX}px`,
 } as CSSProperties;
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);

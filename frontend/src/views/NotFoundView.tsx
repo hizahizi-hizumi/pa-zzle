@@ -50,7 +50,7 @@ export function NotFoundView() {
             outlinePath={layout.boardOutlinePath}
             width={layout.width}
           />
-          { }
+          {}
           <h1
             className="absolute inset-x-0 -translate-y-1/2 px-4 text-center text-screen-title text-foreground"
             style={{

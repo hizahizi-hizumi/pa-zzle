@@ -107,14 +107,8 @@ export type GameHomeScreenProps = {
   zukan: GameZukan;
   changes: ZukanChanges;
 
-
-
-
   onLevelChangesShown: (difficulty: DifficultyLevel) => void;
   initialSelectedProblemId: ProblemId | null;
-
-
-
 
   pickRandomProblemId: (difficulty: DifficultyLevel) => ProblemId | null;
   onPlayProblem: (problem: ZukanProblem) => void;
@@ -137,7 +131,6 @@ export type GameHomeScreenProps = {
   initialRevealedDifficulties?: readonly DifficultyLevel[];
   playRecordDisplay: PlayRecordDisplayDefinition;
 };
-
 
 export type GameHomeScreenInitialStateProps = Pick<
   GameHomeScreenProps,
@@ -271,7 +264,6 @@ function findProblemKey(
  */
 type LevelRevealStatus = "marked" | "done";
 
-
 function listChangeIndices(
   problems: readonly ZukanProblem[],
   changes: ReadonlyMap<ProblemId, ZukanProblemChange>,
@@ -315,7 +307,6 @@ function listChangeStages(
   );
 }
 
-
 function listPendingChanges(
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined,
   stages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined,
@@ -327,10 +318,6 @@ function listPendingChanges(
     }),
   );
 }
-
-
-
-
 
 export function GameHomeScreen({
   gameId,
@@ -637,7 +624,6 @@ export function GameHomeScreen({
   }, [location.state, navigate, setSearchParams, chosenDifficulty]);
 
   function closeDetail() {
-
     if (
       selected !== null &&
       detailRef.current?.contains(document.activeElement)
@@ -648,7 +634,6 @@ export function GameHomeScreen({
     }
     handleDeselect();
   }
-
 
   const focusOnOpen = useEffectEvent(() => {
     const target =
@@ -675,7 +660,6 @@ export function GameHomeScreen({
     document.addEventListener("keydown", closeDetailByEscape);
     return () => document.removeEventListener("keydown", closeDetailByEscape);
   }, [isDetailOpen]);
-
 
   function finishOpenLevelReveal() {
     if (openChanges !== undefined && openRevealStatus === undefined) {
@@ -735,10 +719,6 @@ export function GameHomeScreen({
   useEffect(() => {
     return () => cancelPlayEntryRef.current?.();
   }, []);
-
-
-
-
 
   function enterPlay(problem: ZukanProblem, spinsToPiece: boolean) {
     const square = findSquareElement(
@@ -861,8 +841,7 @@ export function GameHomeScreen({
         >
           <GameLevelCards levels={levelCards} />
 
-          {
-}
+          {}
           <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8">
             <div
               aria-hidden="true"

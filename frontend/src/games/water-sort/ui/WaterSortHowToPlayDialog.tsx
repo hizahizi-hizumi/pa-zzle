@@ -214,7 +214,7 @@ export function WaterSortHowToPlayDialog({
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
-          { }
+          {}
           <HowToPlaySection title={DEADLOCK_NOTICE_LABEL}>
             <li>
               <HowToPlayRule

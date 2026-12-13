@@ -20,7 +20,6 @@ const rankTexts = Array.from({ length: SOLITAIRE_RANK_COUNT }, (_, index) =>
   formatSolitaireRank(createSolitaireCard("spades", index + 1)),
 );
 
-
 const cardNamePattern = new RegExp(
   `((?:${rankTexts.join("|")})?[${Object.values(solitaireSuitSymbols).join("")}][ぁ-ゖ]*)`,
   "u",
@@ -41,7 +40,6 @@ export function SolitaireCardText({ text }: SolitaireCardTextProps) {
     index % 2 === 0 ? (
       part
     ) : (
-
       // biome-ignore lint/suspicious/noArrayIndexKey: 言葉の中の区切りの位置は変わらない。
       <span key={index} className="whitespace-nowrap">
         {[...part].map((character, characterIndex) => {

@@ -29,13 +29,11 @@ const GOAL_START_HOLD_MS = 700;
 /** 数字を1つずつ入れていく間。本番で入れるときの出方が重なって見える短さにする。 */
 const GOAL_PLACE_INTERVAL_MS = 45;
 
-
 function listPlacedCellIndices(goal: TakuzuExampleBoard): number[] {
   return goal.board.cells.flatMap((cell, cellIndex) =>
     cell !== null && goal.givens.cells[cellIndex] === null ? [cellIndex] : [],
   );
 }
-
 
 function revealPlacedTiles(
   goal: TakuzuExampleBoard,
@@ -53,13 +51,6 @@ function revealPlacedTiles(
     },
   };
 }
-
-
-
-
-
-
-
 
 export function GoalPlayback({ goal }: GoalPlaybackProps) {
   const goalExample = useMemo(() => createTakuzuExampleBoard(goal), [goal]);

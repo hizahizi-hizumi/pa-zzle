@@ -138,12 +138,12 @@ export function FukumenzanPlay({
         />
       )}
     >
-      { }
+      {}
       <div
         ref={playBodyRef}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
       >
-        { }
+        {}
         <main
           className="flex flex-1 items-center justify-center px-4 py-4 [container-type:size]"
           style={{ minHeight: getEquationAreaMinHeight(problem) }}
@@ -163,7 +163,7 @@ export function FukumenzanPlay({
           />
         </main>
         <footer className="mx-auto grid w-full max-w-sm shrink-0 gap-2 px-3 pb-2 sm:max-w-3xl">
-          { }
+          {}
           <div className="mx-auto grid w-full max-w-sm grid-cols-2">
             <PlayActionButton
               icon={<Undo2 />}

@@ -27,7 +27,6 @@ const { solution, order } = goalFigure;
 const clues = computeReflectionClues(solution);
 const pieceCount = order.length;
 
-
 function placeGoalPieces(count: number): ReflectionBoardState {
   const placed = new Set<number>(order.slice(0, count));
   return {
@@ -38,19 +37,11 @@ function placeGoalPieces(count: number): ReflectionBoardState {
   };
 }
 
-
-
-
-
 const goalSizeStyle = {
   "--reflection-figure-unit": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${getReflectionFigureExtent(solution.size)}), var(--reflection-goal-unit-max))`,
 } as CSSProperties;
 
 function ignoreBoardPress() {}
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);

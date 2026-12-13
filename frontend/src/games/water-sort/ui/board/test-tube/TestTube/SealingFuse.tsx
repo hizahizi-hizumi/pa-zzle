@@ -56,7 +56,7 @@ export function SealingFuse({ timing }: SealingFuseProps) {
         ref={brightenRef}
         className="absolute inset-0 bg-white/25 opacity-0"
       />
-      { }
+      {}
       <span
         ref={bandRef}
         className="absolute inset-x-0 bottom-0 h-[45%] opacity-0"

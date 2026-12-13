@@ -43,7 +43,6 @@ const { board, start, goal, solution } = goalFigure;
 
 type IceFloorMazeSlid = Extract<IceFloorMazeSlide, { status: "slid" }>;
 
-
 function createPlayback() {
   const states: IceFloorMazeState[] = [
     createIceFloorMazeInitialState(board, start),
@@ -63,7 +62,6 @@ function createPlayback() {
 
 const playback = createPlayback();
 
-
 function listSlideStartsMs() {
   const starts: number[] = [];
   let startMs = GOAL_START_HOLD_MS;
@@ -78,7 +76,6 @@ function listSlideStartsMs() {
 const slideStartsMs = listSlideStartsMs();
 
 const finalStep = playback.slides.length;
-
 
 const goalSizeStyle = {
   "--ice-floor-maze-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${getIceFloorMazeBoardViewBox(board).width}), var(--ice-floor-maze-goal-cell-max, 100cqw))`,
@@ -96,13 +93,6 @@ function createLastSlide(step: number, id: number): IceFloorMazeLastSlide {
 }
 
 function ignoreSlideAnimationActivity(): void {}
-
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);

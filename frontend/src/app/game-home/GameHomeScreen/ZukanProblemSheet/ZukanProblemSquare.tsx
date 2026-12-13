@@ -97,7 +97,7 @@ function ZukanProblemSquareContent({
       aria-current={isSelected ? "true" : undefined}
       className={`group relative aspect-square w-full scroll-m-3 outline-none ${layerClassName} ${stampClassName} ${filteredOutClassName}`}
     >
-      { }
+      {}
       <svg
         aria-hidden="true"
         viewBox={ZUKAN_PIECE_VIEW_BOX}
@@ -140,7 +140,7 @@ function ZukanProblemSquareContent({
           strokeLinejoin="round"
         />
       </svg>
-      { }
+      {}
       {hasStamp && (
         <svg
           aria-hidden="true"
@@ -162,7 +162,7 @@ function ZukanProblemSquareContent({
               d={path}
               fill={`url(#${getZukanSheetPieceFaceId(stamp.level)})`}
             />
-            { }
+            {}
             {change?.kind === "raised" && (
               <path
                 data-stamp-part="previous"
@@ -180,7 +180,7 @@ function ZukanProblemSquareContent({
           </svg>
         </span>
       )}
-      { }
+      {}
       {changeStage === "marked" && (
         <span
           aria-hidden="true"

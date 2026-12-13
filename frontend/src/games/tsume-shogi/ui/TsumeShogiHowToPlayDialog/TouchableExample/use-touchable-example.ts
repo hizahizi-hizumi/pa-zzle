@@ -68,7 +68,6 @@ export function useTouchableExample(
     setOperation({ id: operationIdRef.current, type });
   }
 
-
   const turnAwaitingReply = session.defenderReplyPending
     ? session.turns.at(-1)
     : undefined;
@@ -94,7 +93,6 @@ export function useTouchableExample(
     announce(performed.operation);
     reportChange(hasTsumeShogiExampleChanged(performed.board, example));
   }
-
 
   // 最初から駒を選んで見せる例は、触れる前の選びを図の一部として扱い、触れる前の Esc では遊び方を閉じる。
   useHowToPlayExampleSelection(

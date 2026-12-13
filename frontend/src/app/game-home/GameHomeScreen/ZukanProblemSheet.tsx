@@ -63,7 +63,6 @@ type ZukanProblemSheetProps = {
 
 type SquareRow = { start: number; length: number };
 
-
 function listSquareRows(
   squareCount: number,
   columnCount: number,
@@ -148,10 +147,6 @@ function listPositions(
   return new Map(problems.map(({ problemId }, index) => [problemId, index]));
 }
 
-
-
-
-
 function ZukanProblemSheetContent({
   difficulty,
   problemsInNumberOrder,
@@ -218,7 +213,6 @@ function ZukanProblemSheetContent({
     return () => observer.disconnect();
   }, []);
 
-
   // マスを描くまで台紙に高さが無いので、描いてから送る。問題を選んで開いたときは、選んだマスへ寄せるので送らない。
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -266,7 +260,6 @@ function ZukanProblemSheetContent({
       );
     }
   }, [coveredBottomHeight, scrollerRef]);
-
 
   // 下端を覆う高さは描いたあとに分かり、マスは後から描くことがあるので、選んだマスだけでなく、覆う高さが変わったときとマスを描いたときも寄せ直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 覆う高さはスクロールの余白として描かれ、寄せる先を変える。マスを描くまでは寄せる先が無い。
@@ -367,7 +360,6 @@ function ZukanProblemSheetContent({
             "--narrow-square-size": `${getNarrowZukanSquareSizePx(problemsInNumberOrder.length)}px`,
           } as CSSProperties
         }
-
         // 条件を変えるたびに多くのマスを置き直さないよう、マスは番号の順に置いたまま、当たらなかったマスを CSS の `order` で区切りの後ろへ並べて見せる。
         className="isolate grid grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
       >

@@ -29,7 +29,6 @@ const GOAL_EXIT_INTERVAL_MS = EXIT_ANIMATION_MS + 280;
 
 const initialGoalState = createParkingJamInitialState(goalFigure.board);
 
-
 const goalStates: readonly ParkingJamState[] = listGoalStates();
 
 function listGoalStates(): ParkingJamState[] {
@@ -44,7 +43,6 @@ function listGoalStates(): ParkingJamState[] {
 }
 
 const exitCount = goalFigure.moves.length;
-
 
 function getExitOperation(
   step: number,
@@ -61,12 +59,6 @@ function getExitOperation(
     ...move,
   };
 }
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);

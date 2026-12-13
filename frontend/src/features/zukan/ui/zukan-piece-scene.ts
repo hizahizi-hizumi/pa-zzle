@@ -17,7 +17,6 @@ import {
 
 /** 結果のピースを立体で描く場面。1つの WebGL の文脈を持ち、`dispose` で文脈ごと手放す。 */
 export type ZukanPieceScene = {
-
   render(turn: number): void;
 
   resize(sizePx: number, pixelRatio: number): void;
@@ -27,7 +26,6 @@ export type ZukanPieceScene = {
 };
 
 type ZukanPieceSceneOptions = {
-
   path: string;
 
   faceColor: string;
@@ -127,7 +125,6 @@ void main() {
 }
 `;
 
-
 function readCssColor(color: string): Vector3 {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
@@ -140,7 +137,6 @@ function readCssColor(color: string): Vector3 {
   const [r = 128, g = 128, b = 128] = context.getImageData(0, 0, 1, 1).data;
   return new Vector3(r / 255, g / 255, b / 255);
 }
-
 
 function deepen(color: Vector3, amount: number): Vector3 {
   const factor = (1 - amount) ** (1 / 2.2);

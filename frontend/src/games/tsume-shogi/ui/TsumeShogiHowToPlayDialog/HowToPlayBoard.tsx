@@ -156,7 +156,7 @@ export function HowToPlayBoard({
   return (
     // 成るかの選択肢や持ち上げた駒の重なり順を盤面の中に閉じ、遊び方の層が上に留めるタブの列の上に描かないようにする。
     <div className="relative isolate grid w-fit" style={gridStyle}>
-      { }
+      {}
       <div
         aria-hidden="true"
         className="pointer-events-none col-start-1 col-end-4 row-start-1 row-end-5 grid grid-cols-subgrid grid-rows-subgrid"
@@ -297,7 +297,7 @@ export function HowToPlayBoard({
             className="pointer-events-none absolute z-10 flex items-center justify-center"
             style={placeOnSquare(square)}
           >
-            { }
+            {}
             <span className="flex size-[52%]">
               <HowToPlayVerdictMark
                 verdict={allowed ? "allowed" : "disallowed"}

@@ -35,13 +35,6 @@ const noIndices: readonly number[] = [];
 const goalSizeClassName =
   "w-[min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))]";
 
-
-
-
-
-
-
-
 export function GoalPlayback() {
   const { clues, solution } = useMemo(
     () => createNanpureExampleSession(goalBoard).problem,

@@ -29,11 +29,7 @@ describe("listMagicSquareReadingCombinations", () => {
   });
 
   describe("除く組み合わせ", () => {
-    const excluded = [
-      "range1+viol2",
-      "range1+strong",
-      "mrange2+mrange1",
-    ];
+    const excluded = ["range1+viol2", "range1+strong", "mrange2+mrange1"];
 
     test("重ねられない組と、部品の1つと設定が変わらない組を含まないこと", () => {
       const ids = new Set(

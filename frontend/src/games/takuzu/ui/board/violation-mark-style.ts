@@ -1,6 +1,5 @@
 import type { TakuzuLine } from "@/games/takuzu/puzzle/board";
 
-
 export const runViolationCellClassName = "bg-(--terminal-run)";
 
 export const lineViolationTextClassName = "text-rose-500 dark:text-rose-400";

@@ -8,7 +8,6 @@ import {
   toTsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/search-position";
 
-
 export type TsumeShogiAttackerTurn = {
   matingCheckCount: number;
 };

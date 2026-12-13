@@ -67,7 +67,6 @@ const givenLabels = { allowed: "変えられる", disallowed: "変えられな�
 
 const valueLabels = { allowed: "まだ置ける", disallowed: "もう置いてある" };
 
-
 const valueUnitStyle = {
   "--how-to-play-unit": "2.75rem",
 } as CSSProperties;
@@ -96,7 +95,6 @@ const valueMarkStyle = {
   right: "-1px",
 } as const satisfies CSSProperties;
 
-
 function listRegionCellIndexes(region: MagicSquareBoardRegion): number[] {
   return Array.from({ length: region.rowCount }, (_, rowOffset) =>
     Array.from({ length: region.columnCount }, (_, columnOffset) =>
@@ -108,7 +106,6 @@ function listRegionCellIndexes(region: MagicSquareBoardRegion): number[] {
   ).flat();
 }
 
-
 const valueVerdicts = {
   available: "allowed",
   used: "disallowed",
@@ -117,11 +114,6 @@ const valueVerdicts = {
   MagicSquareValueState,
   HowToPlayVerdictMarkKind | null
 >;
-
-
-
-
-
 
 export function TouchableExample({
   example,
@@ -246,7 +238,6 @@ export function TouchableExample({
                       return null;
                     }
                     return (
-
                       <span className="pointer-events-none absolute inset-0 rounded-[inherit] [container-type:size]">
                         {mark !== undefined ? (
                           <CornerVerdictMark

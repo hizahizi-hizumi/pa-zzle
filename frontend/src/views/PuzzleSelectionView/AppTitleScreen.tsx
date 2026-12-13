@@ -81,7 +81,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
               <BrandMark size="title" />
             </DialogTitle>
 
-            { }
+            {}
             <ul className="flex max-w-68 flex-wrap justify-center gap-3 sm:max-w-92 sm:gap-4 lg:max-w-188">
               {games.map((game) => (
                 <li key={game.to} className="size-14 sm:size-20">

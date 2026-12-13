@@ -29,17 +29,9 @@ const GOAL_EXTEND_INTERVAL_MS = 45;
 
 const { board, solution } = goalFigure;
 
-
 const goalSizeStyle = {
   "--hitofude-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${board.size}), var(--hitofude-goal-cell-max, 100cqw))`,
 } as CSSProperties;
-
-
-
-
-
-
-
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);

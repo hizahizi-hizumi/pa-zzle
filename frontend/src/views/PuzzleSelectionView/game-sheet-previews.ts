@@ -63,7 +63,6 @@ function findOpenSheet(
   return sheet;
 }
 
-
 function markFramedProblemViewed(
   game: GameCatalogEntry,
   plays: Plays,
@@ -128,7 +127,6 @@ function subscribeViewportSize(onChange: () => void): () => void {
 function getViewportSize(): string {
   return `${window.innerWidth}x${window.innerHeight}`;
 }
-
 
 export type GameSheetPreview = ZukanSheetPreview & {
   gameId: string;

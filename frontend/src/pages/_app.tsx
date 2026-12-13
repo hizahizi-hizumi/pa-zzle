@@ -16,7 +16,6 @@ function isPagelessMatch(match: UIMatch | undefined): boolean {
   return match !== undefined && /^\d+(-\d+)*$/.test(match.id);
 }
 
-
 function isViewportRoute(match: UIMatch | undefined): boolean {
   return match?.id !== undefined && /^puzzles\/[^/]+\/index$/.test(match.id);
 }

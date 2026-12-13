@@ -112,7 +112,7 @@ export function ReflectionClueButton({
           !matched && "invisible",
         )}
       />
-      { }
+      {}
       <ReflectionCueLayer
         cues={cues}
         place={
@@ -168,7 +168,7 @@ export function ReflectionClueButton({
           )}
         >
           {laserCount}
-          { }
+          {}
           <TutorialSpotlight active={spotlit} className="inset-0" />
         </span>
       ) : null}

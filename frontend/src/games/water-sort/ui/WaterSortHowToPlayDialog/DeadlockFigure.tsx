@@ -18,7 +18,7 @@ export function DeadlockFigure() {
         <HowToPlayFigure frame={deadlockFigure} />
       </BottleSizeScope>
       {/* 知らせのボタンの面は例の面と同じ色で見えなくなるので、プレイ画面と同じ壁の色の上に置く。 */}
-      { }
+      {}
       <span
         aria-hidden="true"
         inert

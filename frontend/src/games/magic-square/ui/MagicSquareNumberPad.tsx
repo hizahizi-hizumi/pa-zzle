@@ -18,7 +18,6 @@ export type MagicSquareValueCue = {
   recallId: number | null;
 };
 
-
 export type MagicSquareValueRejection = {
   id: number;
   value: number;
@@ -34,9 +33,6 @@ type MagicSquareNumberPadProps = {
   onEnterValue: (value: number) => void;
 
   trailingActions?: readonly ReactNode[];
-
-
-
 
   besideBoardOnWideScreen?: boolean;
   rejection?: MagicSquareValueRejection | null;
@@ -54,19 +50,11 @@ const valueShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-
-
-
-
 const columnCountBySize: Readonly<Record<number, number>> = {
   4: 8,
   5: 7,
   6: 8,
 };
-
-
-
-
 
 const besideColumnCountBySize: Readonly<Record<number, number>> = {
   4: 3,
@@ -76,7 +64,6 @@ const besideColumnCountBySize: Readonly<Record<number, number>> = {
 
 /** 盤面の横に置くときの、数の札の幅。札の高さより少し広くし、待ったとメモの切り替えの丸いボタン（48px）が枠に収まる幅にする。 */
 const BESIDE_VALUE_WIDTH = "3.5rem";
-
 
 function getTrailingSlotCount(valueCount: number, columnCount: number): number {
   const remainder = valueCount % columnCount;
@@ -89,7 +76,6 @@ function getTrailingSlotCount(valueCount: number, columnCount: number): number {
  */
 const SHORT_SCREEN_COMPACT_ROW_COUNT = 5;
 const shortScreenCompactValueClassName = "[@media(max-height:600px)]:h-9";
-
 
 function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
   switch (state) {
@@ -113,10 +99,6 @@ function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
       };
   }
 }
-
-
-
-
 
 export function MagicSquareNumberPad({
   size,
@@ -234,7 +216,6 @@ export function MagicSquareNumberPad({
       })}
       {trailingActions.length > 0 && (
         // 待ったの丸いボタンは 48px で、狭い画面では1枠の幅より大きい。最後の数の後ろの空いた枠をまとめて取り、
-
 
         <div
           className="flex items-center justify-end gap-1"

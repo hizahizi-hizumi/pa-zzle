@@ -143,7 +143,7 @@ export function HowToPlayOverlay({
         <HowToPlayPhrases text={description} />
       </p>
       {/* 盤面の縁を本文と面の端にそろえるよう、盤面の置き場所を盤面に渡す。広い画面では残りの高さも渡す。 */}
-      { }
+      {}
       <div
         className={cn(
           "@container lg:min-h-0 lg:flex-1 lg:[container-type:size]",
@@ -170,7 +170,7 @@ export function HowToPlayOverlay({
       >
         <HowToPlayExampleSelectionsContext value={exampleSelections}>
           <div className="flex min-h-0 flex-1 flex-col text-pretty [text-spacing-trim:trim-start]">
-            { }
+            {}
             <header className="mx-auto flex min-h-14 w-full max-w-7xl shrink-0 items-center gap-2 px-4 pt-2 lg:px-8">
               <span className="size-8 shrink-0">
                 <GamePictogram svg={game.pictogramSvg} />

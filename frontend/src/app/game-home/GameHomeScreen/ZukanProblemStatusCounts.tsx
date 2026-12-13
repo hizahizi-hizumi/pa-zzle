@@ -17,7 +17,7 @@ export function ZukanProblemStatusCounts({
       aria-label="状態ごとの問題の数"
       className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta lg:w-full lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-y-2 lg:text-supporting"
     >
-      { }
+      {}
       {zukanProblemStatusOrder.map((status) => (
         <li
           key={status}

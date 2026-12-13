@@ -70,7 +70,7 @@ export function HowToPlayBoard({
         // 遊び方は送る画面なので、指でスクロールを止めるのは、スワイプが始まる車と矢印の上だけにする。
         touchLock="vehicles"
       />
-      { }
+      {}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [--how-to-play-unit:var(--parking-jam-figure-cell)]"

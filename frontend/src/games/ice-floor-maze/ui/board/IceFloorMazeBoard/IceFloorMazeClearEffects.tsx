@@ -37,10 +37,8 @@ const SWEEP_OVERRUN = 2;
 /** 光の帯は、岩場の上を渡っても岩が白く褪せて見えない薄さにする。 */
 const SWEEP_OPACITY = 0.3;
 
-
 const sparklePath =
   "M0 -0.1Q0.015 -0.015 0.1 0Q0.015 0.015 0 0.1Q-0.015 0.015 -0.1 0Q-0.015 -0.015 0 -0.1Z";
-
 
 export function IceFloorMazeClearEffects({
   ref,
