@@ -14,192 +14,106 @@ comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,199,3,,
 comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,200,3,,違反,HitofudePuzzleTutorial.test.tsx:582で引き直し時に応えを出さないことを明示し、performのstepIndex比較にも表現済み。削除。
 comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,203,3,,一部違反,handleTraceStrokeのstrokeSpentRef判定とhandleEndStrokeの解除で停止条件は表現済み。次の一言と印を見てから操作させる意図はPZL-008のチュートリアル仕様に置く候補とし、必要なら同一なぞりを止める理由だけを判定直上に残す。
 comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,217,3,,違反,lingeringの条件、遅延effect、getMarksの分岐とHitofudePuzzleTutorial.test.tsxの手順終了時の表示テストで表現済み。削除。
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,289,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 印の無い所へ延ばそうとしたら、赤は使わず、印の線を短く濃くして目を向けさせる。 */
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,328,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 先端を押すのはなぞり始めなので、印へ目を向けさせない。
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,363,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 本番と同じく、チュートリアルの中ではフォーカスがどこにあっても、矢印キーで先端を動かす。
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,364,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 閉じるボタンなどのどの部品よりも先に（捕捉の段階で）受ける。
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,388,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,289,3,,違反,recallMark・getCellCues・TutorialCueのrecallIdによる印の描画とHitofudePuzzleTutorial.test.tsx:292が挙動を表す。赤を使わず印へ誘導する決まりが必要ならPZL-008のチュートリアルへ置く。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,328,5,,違反,handleBeginStrokeのgetHeadとの一致でreturnする分岐とHitofudePuzzleTutorial.test.tsx:303の先端を押しても印を押し直さないテストに重複。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,363,3,,違反,moveHeadByArrowKeyのdialog.containsと修飾キー除外、HitofudePuzzlePlay.test.tsx:305・312の本番のキー操作契約で表現できる。チュートリアル内のフォーカス位置違いもテストへ。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,364,3,,適合,直後のwindow.addEventListenerのcapture:trueは閉じるボタン等の子の処理より先に矢印キーを受けるためで、捕捉指定の選択理由を説明している。17行側の仕様説明は切り離す。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,388,3,,違反,handleRestartのrestartとfinishTutorialIntroの連続呼出、GAME-010の「もう一度」では導入を見せない決まり、HitofudePuzzleTutorial.test.tsx:627に重複。削除。
 comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,412,3,,違反,getSpotlitCellsのnull分岐と重複。削除
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,440,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 印までなぞる道筋も、暗い所を通らせないよう元の明るさで残す。
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,457,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 押し直したときは、前の違反の一言を下げて、印のマスへ向かう手順の一言に戻す。
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,472,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 最初の手順の印は、始めの盤面に巻き戻し終えてから出す。 */
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind.tsx,6,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 巻き戻すゴールの道。始点から始まる。 */
-comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind.tsx,13,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 1マス縮めるごとの間隔。全体が名前を上部へ移す動きより短い間に収まるようにする。 */
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,440,7,,違反,getFocusedCellsが未通過routeCellsをhead・marks・reasonCellsと合わせる処理とHitofudePuzzleTutorial.test.tsx:416・469の覆いから道筋を抜くテストで表現済み。暗い所を通らせない決まりは必要ならGAME-010へ。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,457,5,,違反,getMessageのrecallIdとstepによるstep.messageの早期returnの言い換え。押し直し時の文言切替はテストで保証する。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial.tsx,472,3,,違反,renderBoardのonBoard条件とsceneがstartの間のRewind、GAME-010の導入、HitofudePuzzleTutorial.test.tsx:260・657で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind.tsx,6,3,,違反,"呼出側のgoalPathはtutorial/tutorial.tsのgoalが返すsolution（0から始まる21マス）で、path.slice(0,length)が始点を残す。goalPath等の名前・非空型・テストで表現。"
+comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind.tsx,13,1,,違反,getRewindDurationMs(21)は200+19*45+200=1255ms、TutorialScreenのNAME_MOVE_MSは400msであり、名前の移動より短いという理由は現実装と一致しない。場面もstartからheaderへ順に進む。誤った比較を削除し、時間契約が必要ならテストへ。
 comment,frontend/src/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind.tsx,26,1,,違反,shorteningsとpath.sliceで表現済み。削除
-file,frontend/src/games/hitofude-puzzle/ui/arrow-key-direction.ts,,,,候補なし,TypeScript構文木のトークン間抽出で0件。目視による抽出漏れ再確認は未確認。
+file,frontend/src/games/hitofude-puzzle/ui/arrow-key-direction.ts,,,,候補なし,基準SHAの対象ファイル全文とTypeScript構文木のトークン間のコメント抽出結果を照合。//・/*の生文字列も存在せず、コメント候補なし。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.test.tsx,11,1,,違反,boardとpathのリテラルの言い換え。削除
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.test.tsx,17,1,,違反,getCellCenterの計算と重複。削除
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,41,3,,違反,pathの型・名前と重複。削除
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,46,3,,違反,clearingの名前と呼出側のphase判定で表現。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,49,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** マスに重ねる合図。1マスに1つまで。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,51,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** チュートリアルで、盤面の中だけを薄く覆い、元の明るさで残すマス。`null` なら覆わない。通常のプレイでは渡さない。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,53,3,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
-   * 左から何列のマスを見せるか。遊び方の例で、穴だけの右の列を切り落として盤面を短く見せるときにだけ渡す。
-   * 見せない列のマスは見えなくし、盤面の外と同じく、押してもなぞっても受けない。渡さなければ全部の列を見せる。
-   */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,58,3,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
-   * 指でスクロールを止める範囲。渡さなければ `board`。
-   * - `board`: 盤面の全体で止め、指を置いたらすぐになぞり始める。プレイ画面とチュートリアルは送らない画面なのでこれにする。
-   * - `stroke-start`: なぞりが始まる所（道の先端と道のマス）だけで止め、ほかのマスの上では指で縦に送れるようにする。
-   *   遊び方の例のように送る画面に置く盤面で使う。止める所は、マスが小さくても指で始められるよう 44px 四方からにする。
-   *   止めないマスを指で押したときは、離したときに押した手として受け、送るために置いた指では道を変えない。
-   */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,74,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 指でスクロールを止める所の、指で始められる大きさ（px）。 */
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,49,3,,違反,cues.findは各マスにつき先頭1件だけを描画し、getCellCuesはmarksとの重複を除く。1マス1件という入力制約は配列型で保証されないため、必要ならマスをキーにした型・一意性テストで表しコメントを削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,51,3,,違反,spotlitCellsのnull既定値、TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTEの条件、includesによるspotlitとチュートリアルテストで表現済み。ゲーム構造規約にも共用盤面の任意props契約あり。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,53,3,,違反,visibleColumns=board.size、isCellShown、pointerDown・pointerMove・handleKeyDownの制限、Cellのvisibilityで実装を表す。遊び方だけで使う決まりはgame-structure.mdと呼出側の例に置く。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,58,3,,違反,touchScrollLockの既定値・touch-none・pendingTouchPress・getTouchLockStyleとHitofudePuzzleBoard.test.tsx:72・101・107・139・145・153が挙動を表す。送る画面と送らない画面の使い分け・操作対象の大きさの意図はGAME-010や遊び方の共通契約へ。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,74,1,,違反,TOUCH_TARGET_MIN_PXの名前とgetTouchLockStyle、HitofudePuzzleBoard.test.tsx:107の44px四方の検査で表現済み。削除。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,79,1,,違反,isTouchLockTargetとhasAttributeの言い換え。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,84,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** スクロールを止める所の置き場所。マスの中央を中心に、マスか 44px 四方の大きい方にする。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,96,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * キーボードで盤面に入ったときに止まるマス。盤面の Tab の止まり先は1つで、普段は道の先端にする。
- * Shift と矢印キーで先端以外のマスへ移せ、先端が動くと先端へ戻る。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,101,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 止まり先を決めたときの先端。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,106,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** スクロールを止めないマスに置いた指。離すまで、送るために置いた指か押した指かが決まらない。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,115,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 指が今いるとみなすマス。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,119,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 指・マウスでなぞると道が延び、直前のマスへ戻ると縮む。マスを押すと、道のマスならそこまで巻き戻し、
- * 先端の隣のマスなら延ばして、そのままなぞり続けられる。延ばせないマスを押しても、なぞりは始まる。
- * 押してから離すまでが待ったの1単位になる。
- * 盤面は Pointer Events だけで受け、スクロールを止める範囲（`touchScrollLock`）と長押しのメニューに指を奪わせない。
- * マスのボタンはキーボードと支援技術から押す受け口で、ポインターの押下は受けない。
- * 矢印キーは先端を動かす操作（プレイ画面が受ける）なので、Tab の止まり先は先端のマス1つにし、
- * マスの間を移るのは Shift と矢印キーにする。先端が動くと、盤面にあるフォーカスも先端へ移す。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,174,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 行き止まりになった瞬間にだけ先端を膨らませる。最初から行き止まりの盤面（遊び方の例）は、触る前は動かさない。
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,227,5,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 押したマスのボタンへ focus を移さず、マウスの選択やドラッグも始めない。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,84,1,,違反,getTouchLockStyleのrow/column+0.5、max式とabsolute -translate-1/2、HitofudePuzzleBoard.test.tsx:107で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,96,1,,違反,KeyboardFocus、focusableCellのhead比較、handleKeyDownのShift条件とHitofudePuzzlePlay.test.tsx:453・464・476が契約を表す。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,101,3,,違反,"setKeyboardFocus({head,cell})とkeyboardFocus.head===headの比較で読める。headAtFocus等の命名で表現。"
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,106,1,,違反,handlePointerDownのpendingTouchPressRefへの格納、pointerUpでpressCell、pointerCancelで破棄する処理とHitofudePuzzleBoard.test.tsx:139・145・153に重複。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,115,3,,違反,FingerDrag.cellはfindCellAtの初期値およびlistFingerStepsの返すcellで更新される。currentCell等の名前で表現。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,119,1,,違反,操作の成立・巻戻しはpuzzle/transitionsとplay/session、なぞりの一単位はonBeginStroke/onEndStrokeとHitofudePuzzlePlay.test.tsx:372、入力分担は同:419・426、TabとShiftは同:453・464・476、スクロールはBoard.test.tsxで表現済み。プロダクトの操作契約はPZL-008・GAMEの該当文書へ。各実装の説明をコンポーネント先頭に重ねない。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,174,3,,一部違反,wasDeadEndRefの初期値とbecameDeadEnd、HitofudePuzzlePlay.test.tsx:261が遷移時だけの演出を表す。初期状態が行き止まりの遊び方で触る前に動かさないという区別の理由が必要なら当該refの直上に短く残すか遊び方の決まりへ。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,227,5,,適合,pointerDownでpreventDefaultするのは盤面のマスボタンへの既定のフォーカス・選択・ドラッグを避け、盤面側がなぞりを所有するため。直後の呼出の理由として有用。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,267,3,,適合,pointercancelがスクロール開始で発生するため押下を確定しない理由。
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,319,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 受け付けない盤面（解き終えた例など）ではなぞりが始まらないので、指のスクロールを止めない。
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,6,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** `visited` は道が通ったマスで、始点と先端を含む。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,19,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** チュートリアルで、盤面の覆いからこのマスを抜く。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,21,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 見せるマスか。見せないマスは場所だけを取り、見えず、押せない。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,29,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 印と応えは、盤面の絵のマスと同じ四角に沿って囲む。マスの縁の格子線や外形の線と重ねると線に紛れるので、
- * マスの内側へ少し寄せて、格子線と離した四角にする。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,64,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * キーボードと支援技術からマスを押す受け口。地・道・印は盤面の絵が下の層に描き、チュートリアルの印と合図だけをこのマスの上に重ねる。
- * ポインターでの押下は盤面がなぞりとして受けるので、ポインターから届く click（`detail` が 1 以上）は受けない。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,103,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // フォーカスの枠は先端の輪（マス幅の8割強の円）と重ならないよう、マスの外側に沿わせる。穴の縁（マスの辺に沿う
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,104,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 角張った濃い線）とは、角の丸い ring の色の枠と、マスを ring の色で淡く染めることで見分けさせる。
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,123,12,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /* 下の縁から指すと、下の段の印では盤面の下の一言に指が重なるので、まだ何も無いマスの中を指す。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/animate-dead-end.test.ts,11,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 先端（2）から延ばせるマスが無い 3×3 の盤面。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/animate-dead-end.ts,4,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 先端が行き止まりになった瞬間に、輪を一度だけ膨らませて戻す。指に隠れた先端の変化にも気づけるようにする。 */
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard.tsx,319,3,,違反,touchLockCellsの!interactionDisabled条件とHitofudePuzzleBoard.test.tsx:178・183がstroke-start時の停止解除を明示。boardモードまで含める記述は不正確なので削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,6,1,,違反,Boardのvisited=new Set(path)、getCellStateおよびpathの始点・先端の取り方で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,19,3,,違反,spotlitの名前とTutorialSpotlight active={spotlit}、BoardのspotlitCells.includesによって表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,21,3,,違反,shownとvisibility:hiddenおよびBoardのisCellShownによるポインター・キー操作の制限で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,29,1,,適合,cuePlacementClassNameのinset-[7%]はFigureのマス境界・外形と印の輪郭を分離するため。数値を読むだけでは選択理由を失うため、直上の理由を維持。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,64,1,,一部違反,描画分担はBoardのFigureとCellの重ね方、click.detail===0の挙動はHitofudePuzzlePlay.test.tsx:419・426で表現済み。ポインター処理との二重実行を避ける理由だけ必要ならonClick直上に置く。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,103,7,,適合,FigureのHEAD_RING_RADIUS=.37、HEAD_RING_WIDTH=.09に対しCellのoutline-offset-1でマスの外を囲う。先端の輪との重なりを避ける幾何上の選択理由でありclassName直上にある。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,104,7,,適合,前行に続く理由。Figureの角張った外形とCellのrounded-[22%]・outline-ring・bg-ring/25による識別のための実装選択で、単なるクラス名の説明ではない。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell.tsx,123,12,,適合,TutorialCueのbelowは下の縁の外に指を置き、Tutorialの盤面下に一言がある。placement=centerを選ぶ非自明な配置理由で、当該分岐の直上にある。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/animate-dead-end.test.ts,11,1,,違反,"parseHitofudePuzzleBoardの盤面とpath=[0,1,4,5,2]で先端2の隣1・5は通過済み。deadEndBoard/deadEndPath等の名前とテストで表現する。"
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/animate-dead-end.ts,4,1,,一部違反,deadEndPulseKeyframesとanimateDeadEnd、BoardのbecameDeadEnd、Play.test.tsx:261が膨張の挙動を表す。指に隠れる先端の変化を知らせるという演出選択の意図はPZL-008のプレイ体験へ置くか、非自明な理由だけをkeyframes直上に置く。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,21,3,,違反,pathの型・名前と重複。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,25,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 最後に道を延ばせなかった操作が進もうとしたマス。×の印を置き、阻まれたときだけ盤面の反応で点ける。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,30,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 図の寸法はマス幅を 1 とした値。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,34,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 先端は指に隠れるので、マス幅に対して大きめの輪にする。道が始点だけのときも、輪の内に始点の印が見える。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,37,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 行き止まりの先端は、通れないものと同じ色で塗った円に、マスの地の色の横棒を通す（進入禁止の標識の形）。
- * 欠けた輪や回る形は読み込み中に見えるので使わない。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,44,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** クリアしたとき道をなぞる光の太さ。道の線の半分ほどにし、道の色の上で光として読める太さにする。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,46,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** クリアしたとき、先端の輪に代えて終点に置く印の半径。始点の印より一回り大きくし、道の両端を結ぶ。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,48,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 阻まれたマスの×の、中心から端までの長さと太さ。マスの半分ほどに広げ、短く点いても見落とされない大きさにする。
- * 下に敷くマスの地の色の縁で、道の上でも読めるようにする。
- */"
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,25,3,,違反,blockedCellの名前・getCellCenter・blockedMarkCenterのnull分岐・opacity=0とanimateBlockedMove.test.ts:76・113で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,30,1,,違反,viewBoxが0 0 size size、rect幅・高さが1であることから座標系は読める。必要なら幅定数の単位を名前や共通の座標型で表現。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,34,1,,一部違反,HEAD_RING_RADIUSとHEAD_RING_WIDTH、START_MARK_RADIUSの大小関係は数値で表せる。指で隠れやすい先端を大きくし、始点の印を同時に読ませる理由だけ残す。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,37,1,,違反,deadEndHeadとdeadEndBarの円・矩形、toneの色で標識形状は表現済み。読み込み中と紛れない形を選ぶプロダクト判断はPZL-008へ置き、実装先頭の形状説明を削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,44,1,,一部違反,CLEAR_TRACE_WIDTH=.15とPATH_LINE_WIDTH=.3の比はコードで表せる。下の道の色を残して光として読ませる理由だけ必要なら直上に残す。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,46,1,,一部違反,solved分岐、END_MARK_RADIUS=.26とSTART_MARK_RADIUS=.2で形・大小が読める。完成時に両端を結ぶ意図はPZL-008の体験へ置く。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,48,1,,一部違反,BLOCKED_MARK_REACH=.26、WIDTH=.13、OUTLINE_WIDTH=.25と重ねるgで寸法・縁取りは読める。短い表示でも見落とさせず、道と重なる場合も識別する理由だけ当該寸法の直上に残す。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,56,1,,違反,blockedMarkStrokesのJSXの言い換え。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,79,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 盤面の要素を、盤面の反応や演出から探すための印。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,88,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 盤面の絵。マスの塗り・盤面の外形・道・始点・先端を、下から順にこの層で描く。
- * 道が全マスを通り終えたら、先端の輪に代えて終点の印を置き、始点から終点へなぞる光を重ねる。
- * 穴は描かず、盤面の外と同じ地を見せる。外形が、外周の穴を盤面の欠けとして、内側の穴を盤面に開いた穴として縁取る。
- * 道とマスの塗りは、通った順に色を移す（`getPathColor`）。
- */"
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,79,1,,違反,hitofudePuzzleFigurePartsのdata-*の名前とanimateDeadEnd・animateBlockedMove・playClearTraceのquerySelectorで用途を表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,88,1,,違反,SVGの要素順、solved分岐、listHitofudePuzzleOpenCells・listHitofudePuzzleOutlineEdges・progressAt/getPathColorで記述内容を表現済み。見た目の設計判断だけPZL-008へ。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,158,9,,適合,独立した線分の角の継ぎ目を埋めるためsquareを選ぶ理由。
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,167,13,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 道の何本目の線かで、通った順の色が決まる。
-comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,168,13,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // biome-ignore lint/suspicious/noArrayIndexKey: 道の線は並び順そのものが識別になる
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,167,13,,違反,centers.slice(1).mapのindexとgetPathColor(progressAt(index+0.5))の言い換え。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,168,13,,対象外,biome-ignore lint/suspicious/noArrayIndexKeyは直後のkey={index}に対する静的解析の抑制指令。線分を並び順で識別する理由を指令に添えているため一般説明コメントと区別し、削除しない。
 comment,frontend/src/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure.tsx,213,12,,適合,位置のSVG transformとCSSアニメーションを分離する理由。
 comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.test.ts,12,1,,違反,parseHitofudePuzzleBoardの盤面文字列とpathの重複。削除
 comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.test.ts,24,1,,違反,readOffsetsの名前と変換処理で表現。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,11,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 先端が進もうとした向きへ小さく突き当たって戻る揺れの、動く距離（マス幅に対する割合）。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,13,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 向きの無い（先端から離れたマスを押した）ときの、左右の揺れの幅（マス幅に対する割合）。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,16,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 進もうとしたマスの×。すぐ点け、目を向けてから読める間（0.7秒ほど）を置いてゆっくり消す。
- * 次の操作の邪魔にならないよう、1秒で消し切る。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,36,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** SVG の中の要素の CSS の長さは、図の座標（マス幅 1）で読まれる。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,63,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 道を延ばせなかったことを盤面で返す。進もうとしたマスに×を短く点け、先端を進もうとした向きへ小さく揺らす。
- * 先端の揺れは動きを減らす設定では出さず（`playRejectionShake`）、×だけを返す。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.test.ts,8,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 向きに依らず比べられるよう、辺の両端を左上から右下の順にそろえた文字列にする。 */
+comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,11,1,,違反,HEAD_BUMP_DISTANCEとdirectionVectorsに乗算するcreateHeadShakeKeyframes、animate-blocked-move.test.ts:76で表現済み。必要なら単位を定数名に含める。
+comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,13,1,,違反,HEAD_SHAKE_DISTANCEとdirection===nullの左右のtranslate、animate-blocked-move.test.ts:95で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,16,1,,一部違反,BLOCKED_MARK_DURATION_MS=1000、opacity keyframesのoffset .05/.7で時系列は読める。操作の邪魔にならず印を読む時間を確保する意図はPZL-008へ、ローカル調整理由だけ必要ならkeyframes直上へ。
+comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,36,1,,適合,SVGのviewBoxの1単位が1マスであるのにtranslateがpxを受けるという非自明な単位契約。Chromiumの300px・viewBox 0 0 3 3のSVGでtranslate(0.14px)が14px移動することを確認。直上に維持。
+comment,frontend/src/games/hitofude-puzzle/ui/board/animate-blocked-move.ts,63,1,,違反,animateBlockedMoveのplayRejectionShakeとblockedMove.cellの条件、motion.mdおよびanimate-blocked-move.test.ts:76・113・137で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.test.ts,8,1,,違反,toEdgeKeysのx1/x2・y1/y2の比較とsort、期待値との比較から向きに依らない正規化が読める。toUndirectedEdgeKeys等の名前で表現。
 comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.test.ts,42,5,,違反,盤面文字列と重複。削除
 comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.test.ts,61,5,,違反,盤面文字列と重複。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.ts,10,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 図の座標（マス幅 1、枠の左上が原点）の線分。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.ts,18,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** マスの左上を原点とした、各向きの辺の両端。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.ts,26,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 道が通るマスの辺のうち、穴か枠の外に接する辺。
- * 外周の穴は外形の欠けとして、内側の穴は盤面に開いた穴の縁として、同じ規則で表れる。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/cell-cue.ts,1,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * マスに一時的に重ねる合図。チュートリアルで、手の結果を説明文に頼らず盤面の上で返すのに使う。
- * - `extended`: 手順のマスまで道を延ばしたことに、その瞬間だけ控えめに応える。`id` が変わると、同じマスでもやり直す。
- * - `mark`: 次に道を延ばす・戻すマスの印。`recallId` は印の無い所へ延ばそうとするたびに変え、変わると印の線を短く濃くして戻す。
- *   `pointed` なら、押すしぐさをする指でも指す。
- */"
-file,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.test.ts,,,,候補なし,TypeScript構文木のトークン間抽出で0件。目視による抽出漏れ再確認は未確認。
-comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,4,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 盤面の左上を原点に、マス幅を 1 とした座標。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,7,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 指の動きをたどる刻み（マス幅に対する割合）。前の位置から今の位置までをこの刻みでたどり、
- * 速く動いた指がイベントの間に通り越したマスも順に拾う。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,13,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 今のマスから隣のマスへ移ったとみなすのに、指が今のマスの縁から外へ出ていなければならない距離（マス幅に対する割合）。
- * 隣のマスの縁から幅のこの割合だけ内側へ入るまで今のマスに残り、手ぶれで縁を行き来しても道が伸び縮みしないようにする。
- * 横と縦で別々に測るので、なぞる向きと平行な縁の近くを動く指も、なぞる向きへは移る。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,45,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 盤面の外の指は盤面の縁にあるとみなし、外を滑らせた指も縁のマスを1マスずつ移る。
+comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.ts,10,1,,一部違反,"Edgeとx1,y1,x2,y2から線分であることは読める。マス幅1・左上原点という座標契約はFigureのviewBoxと辺座標の加算に対応するので共有座標型に表すか単位と原点だけ残す。"
+comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.ts,18,1,,違反,cellSidesのup/right/down/leftごとの0・1の座標とlistHitofudePuzzleOutlineEdgesのrow/column加算で表現済み。relativeCellSides等の命名で表す。
+comment,frontend/src/games/hitofude-puzzle/ui/board/board-outline.ts,26,1,,違反,listHitofudePuzzleOpenCells、neighbor===nullまたはholes.hasの条件、board-outline.test.tsの外周穴・内側穴の検査で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/cell-cue.ts,1,1,,違反,判別共用体のkind・id・recallId・pointed、HitofudePuzzleCellのTutorialCueへの接続、TutorialCueの再描画とTutorialの印のテストで表せる。盤面で返す決まりはGAME.md・DESIGN.md・GAME-010にあり、説明を型に重ねない。
+file,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.test.ts,,,,候補なし,基準SHAの対象ファイル全文とTypeScript構文木のトークン間のコメント抽出結果を照合。//・/*の生文字列も存在せず、コメント候補なし。
+comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,4,1,,適合,"BoardPointのx,yだけでは画面pxでなく左上原点・マス幅1という座標契約が読めない。Board.toBoardPointの変換とfindCellAtのfloorに対応し、型の直上に置かれている。"
+comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,7,1,,違反,FINGER_TRACE_STEPとsampleCount・sampleループ、finger-trace.test.ts:49の速い移動で全マスを拾う検査に重複。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,13,1,,違反,CELL_SWITCH_INSET=.15、findSwitchOffsetとrow/column別の適用、finger-trace.test.ts:61・75・108・124・152で閾値・手ぶれ・平行移動を保証。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,45,3,,違反,Math.min/Math.maxのclampとfinger-trace.test.ts:178・190の盤面外・縁の追跡テストで表現済み。削除。
 comment,frontend/src/games/hitofude-puzzle/ui/board/finger-trace.ts,78,9,,違反,horizontalFirstの比較式の言い換え。削除
-comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.test.ts,13,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 光でなぞる演出とその後の間を十分に超える時間。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,4,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 道を1マスなぞる時間。道の長さに比べて短すぎも長すぎもしないよう、全体の長さは下の範囲に収める。 */
-comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,14,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * なぞり終えた道を、結果へ進める前に見せておく時間。完成した道の形がこのゲームの報酬なので、
- * 道全体を見渡せる間を置く。
- * 終点の印を置いたときの音（`assets/sounds/cleared-end.flac`）は、印を置いてからこの間に鳴り終える長さで作っているので、変えるなら作り直す。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,20,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 動きを減らす設定で、完成した道を結果へ進める前に見せておく時間。光でなぞる時間が無い分を足し、
- * 動かす設定でなぞり始めてから結果へ進むまでと同じくらい、完成した道を見られるようにする。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,38,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * クリアした道を、始点から終点へ光でなぞり、着いた所で終点の印を膨らませて置いてから `onFinished` を呼ぶ。
- * 戻り値は演出を取り消す関数。動きを減らす設定では、なぞり終えた光と終点の印を出したまま見せる。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,1,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 一筆パズル固有の色。共通UIの意味色（`primary`・`success`・`error` など）は流用しない。
- * - 道は始点の青緑から、全マスを通り終える所の紫へ、通った順に色を移す。道が盤面を塗り進むほど色が変わり、
- *   蛇行して隣り合う道の列どうしも色の違いで追える。赤・橙はアプリ共通のエラー色と紛れるので使わない。
- * - 道が通ったマスは、そのマスを通ったときの道の色を淡く塗る。
- * - マスの地は、ライトでもダークでも盤面の外の地と分ける。穴は塗らずに盤面の外の地を見せ、外周の欠けと内側の穴を同じものに見せる。
- * - 盤面の外形（通れるマスと、穴・枠の外との境目）は、「この先へは通れない」ことを示す色の線で縁取る。
- *   格子は通常の境界幅、外形は強調の境界幅にし、角は丸めない（外形はマスの辺そのもの）。
- * - 道を延ばせなかったとき、進もうとしたマスに×を短く点ける。×は道の先端と同じ色にし、どの道の操作が阻まれたかを結ぶ。
- * - 行き止まりの先端は、道の色をやめ、外形と同じ「通れない」色で塗った円にマスの地の色の横棒を通す（進入禁止の標識の形）。
- *   灰色に沈めると見落とされ、欠けた輪は読み込み中に見える。
- * 色の値は `pathColorVariables` の CSS 変数として盤面の根に置き、マスと道の色は `getPathColor` などで混ぜて作る。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,22,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 阻まれたマスの×の縁取り。道の上でも×が読めるよう、マスの地の色で囲む。 */
-comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,24,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 始点の印の縁取り。道の上でも印として浮くよう、マスの地の色で囲む。 */
-comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,33,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 道の `progress`（始点 0 〜 全マスを通り終える所 1）での色。
- * 道の長さではなく全有効マスに対する位置で決め、道を延ばしても通ったマスの色は変わらない。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,43,3,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 無彩色の地と oklch で混ぜると色相が回って濁るので、地との混ぜ合わせは oklab で行う。
-file,frontend/src/games/hitofude-puzzle/ui/play-record-display.test.ts,,,,候補なし,TypeScript構文木のトークン間抽出で0件。目視による抽出漏れ再確認は未確認。
-file,frontend/src/games/hitofude-puzzle/ui/play-record-display.ts,,,,候補なし,TypeScript構文木のトークン間抽出で0件。目視による抽出漏れ再確認は未確認。
-file,frontend/src/games/hitofude-puzzle/ui/problem-features.test.ts,,,,候補なし,TypeScript構文木のトークン間抽出で0件。目視による抽出漏れ再確認は未確認。
-comment,frontend/src/games/hitofude-puzzle/ui/problem-features.ts,12,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 絞り込みでは、レベルにある値の種類が多いとき、穴の数は3マスごとにまとめる。 */
-comment,frontend/src/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen.tsx,22,1,,未確認,"構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /**
- * 内訳はこのプレイの点と操作の回数、基準時間だけにする。問題の作業の量（通るマス・分かれ道・先読み）は、
- * 成績と並べると自分の成績と読み違えられるので、採点基準の基準時間の式の中で、この問題の値として示す。
- */"
-comment,frontend/src/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen.tsx,48,7,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: // 待った・盤面を戻すの回数は点に入らないので内訳に置き、主な成績は時間と、正確さの元の引き直しにする。
-file,frontend/src/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen/score-criteria.ts,,,,候補なし,TypeScript構文木のトークン間抽出で0件。目視による抽出漏れ再確認は未確認。
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,28,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 道を1マス延ばす、ペン先が次の点に触れる小さく上がる音。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,30,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 道を巻き戻す、延ばす音より小さく下がる音。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,32,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 道を延ばせなかった、先端が突き当たる柔らかく低い音。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,35,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 完成した道を始点から光でなぞるのに合わせて、順に鳴らす上がっていく音。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,44,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 終点の印を置いたときの和音。続けて鳴る結果の報酬の音と同じ調の音で鳴らす。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,55,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** なぞる長さは道のマスの数で変わるので、なぞる時間を等分して音を並べ、なぞり終えて終点の印を置く時に和音を鳴らす。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,69,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 動きを減らす設定では先端を揺らさないので、×を点けるマスの無い阻まれた操作は画面が変わらない。 */
-comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,92,1,,未確認,構文抽出済み。周辺実装・テスト・仕様との照合と個別判定が未完了。候補: /** 動きを減らす設定では、光でなぞらず完成した道と終点の印を出したまま見せるので、終点の和音だけを鳴らす。 */
+comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.test.ts,13,1,,違反,longEnoughMsの名前と10_000、テストのfinishTraceとタイマー進行で読める。必要なら演出時間から求める名前付き値を使う。
+comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,4,1,,違反,CLEAR_TRACE_MS_PER_CELL、MIN/MAXとgetClearTraceDurationMsのclamp式に重複。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,14,1,,一部違反,holdMsとplay-clear-trace.test.tsの完了待ちテストが待機を表す。完成した道を報酬として見せる意図はPZL-008へ。cleared-end.flac実測0.92秒、hold=1秒（終点popの完了後）という音声と表示の時間制約だけは根拠のある形で残す。制作経緯としては書かない。
+comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,20,1,,一部違反,reducedMotionHoldMsとplay-clear-trace.test.tsで静止保持は読める。通常は640〜1400ms+360ms+1000ms、軽減時は2000msで、完全な同時間ではない。動かなくても完成盤面を見る時間を確保する意図はPZL-008または共通完成演出の決まりへ。
+comment,frontend/src/games/hitofude-puzzle/ui/board/play-clear-trace.ts,38,1,,違反,playAnimationsへのtrace/endMark、delay、completion、reducedMotionHoldMsとplay-clear-trace.test.tsの完了・取消・軽減時のテストが全記述を表す。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,1,1,,違反,色の具体値と輪郭・描画方法はtoneのクラス、FigureとgetPathColorから読める。ゲーム固有色の分離はDESIGN.mdに明記。道の識別、エラー色との区別、通れない形状・色の意味などパズル固有の決まりと意図はPZL-008へ移し、実装の言い換えは削除。
+comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,22,3,,適合,blockedMarkOutlineが道色でなく地色のstrokeを選ぶ理由を説明し、FigureではOUTLINE_WIDTH=.25を先に描きWIDTH=.13の道色を重ねる。局所的な選択理由として維持。
+comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,24,3,,適合,startMarkOutlineにマスの地色を選ぶ理由。Figureの始点・終点は道色でfillし地色のstrokeを重ね、道と区別する。定数直上の理由を維持。
+comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,33,1,,違反,getPathColorのclampと色混合はコードにあり、全有効マス基準はFigureのlastProgressIndexとprogressAtが所有する。既通過マスの色の不変性はFigureのテストで保証するかprogressAtの名前で表し、呼出条件をこの汎用関数のコメントに置かない。
+comment,frontend/src/games/hitofude-puzzle/ui/hitofude-puzzle-tone.ts,43,3,,適合,"道色の混合はoklchだが地との混合はoklabを選ぶ理由。Chromiumでcyan-600とstone-100を28%/72%で混ぜるとoklchの色相は138.708度へ回り、oklabの結果はa=-.0265355,b=-.0227893（約221度）となることを実測。直後の式に対応する選択理由。"
+file,frontend/src/games/hitofude-puzzle/ui/play-record-display.test.ts,,,,候補なし,基準SHAの対象ファイル全文とTypeScript構文木のトークン間のコメント抽出結果を照合。//・/*の生文字列も存在せず、コメント候補なし。
+file,frontend/src/games/hitofude-puzzle/ui/play-record-display.ts,,,,候補なし,基準SHAの対象ファイル全文とTypeScript構文木のトークン間のコメント抽出結果を照合。//・/*の生文字列も存在せず、コメント候補なし。
+file,frontend/src/games/hitofude-puzzle/ui/problem-features.test.ts,,,,候補なし,基準SHAの対象ファイル全文とTypeScript構文木のトークン間のコメント抽出結果を照合。//・/*の生文字列も存在せず、コメント候補なし。
+comment,frontend/src/games/hitofude-puzzle/ui/problem-features.ts,12,1,,違反,hole-countのrangeWidth:3とzukan-filter.tsのlistCountOptions（異なる値が8種類を超えるとMath.floor(count/rangeWidth)でまとめる）で表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen.tsx,22,1,,違反,listScoreBreakdownとscore-criteria.tsのlistSpeedFormula、HitofudePuzzlePlay.test.tsx:162・188が表示の分離を表す。問題の作業量を自分の成績と誤認させない意図は結果画面文書またはPZL-008の評価へ置く。
+comment,frontend/src/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen.tsx,48,7,,違反,metricsのelapsedTimeとbacktrackCount、listScoreBreakdownのundo/restart、PZL-008の評価（待った・戻すを追加減点しない）およびHitofudePuzzlePlay.test.tsx:124・162で表現済み。削除。
+file,frontend/src/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen/score-criteria.ts,,,,候補なし,基準SHAの対象ファイル全文とTypeScript構文木のトークン間のコメント抽出結果を照合。//・/*の生文字列も存在せず、コメント候補なし。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,28,1,,違反,pathExtendedSoundとplayPathNoticeSoundのextended分岐で用途を表す。FLACは0.054秒で区間の主周波数が約902→961→987Hzと上昇。音の題材・音色の設計判断はPZL-008へ置き、実装名の説明は削除。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,30,1,,違反,pathShortenedSoundとshortened分岐で用途を表す。FLACは0.052秒・RMS約.0086（extended約.0129）、区間主周波数約703→618→586Hz。相対的な音量・下降の音の決まりはPZL-008へ。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,32,1,,違反,blockedSoundとblocked分岐で用途を表す。FLACは0.13秒、主周波数約231Hzでextended/shortenedより低い。短く責めない不成立音はDESIGN.mdにもある。柔らかい音色の設計判断はPZL-008へ。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,35,1,,違反,clearedTraceSoundsの順序、createClearedSoundLayersのoffsetで再生順を表す。5つのFLACの主周波数は約1046、1175、1317、1567、1758Hzで上昇。完成音の表現方針はPZL-008へ。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,44,1,,違反,clearedEndSoundとcreateClearedSoundLayersのtraceDurationMs位置で用途が読める。FLACの主要ピーク約1047・1569・2094HzはC/G、共通結果報酬音の主要ピークもC/E/Gに対応。音の調を揃える決まりはDESIGN.mdまたはPZL-008へ置く。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,55,1,,違反,createClearedSoundLayersのgetClearTraceDurationMs、stepMsとindexの積、endのoffsetMs、playClearTraceのendMark delayが同期方法を表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,69,1,,違反,isBlockedWithoutVisibleChangeの名前とnotice.cell===null・prefersReducedMotion、animateBlockedMoveの条件、DESIGN.mdとgame-structure.mdの画面に変化がない操作は鳴らさない決まりで表現済み。削除。
+comment,frontend/src/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects.ts,92,1,,違反,playReducedMotionClearSoundのclearedEndSound単独再生、useClearSoundのオプション、playClearTraceのreducedMotionHoldMsとgame-structure.mdの完成盤面を保持する場合の効果音契約で表現済み。削除。
