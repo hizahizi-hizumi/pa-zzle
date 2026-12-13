@@ -1,0 +1,25 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/scripts/analyze-bridges-corpus.ts,116,1,,違反,117〜153行の順位変換と相関計算をspearmanRankCorrelation等の名前と同順位の平均化テストで表現し削除する。
+comment,frontend/scripts/analyze-bridges-corpus.ts,250,1,,一部違反,246〜247行のisReasonedと252行のfilterで対象集合を表現済み。B4の検査目的との対応は橋をかけろ難易度.md A.2.2の順位相関に裏付けがあるため残す。
+comment,frontend/scripts/analyze-hitofude-puzzle-corpus.ts,117,1,,一部違反,118〜130行の分岐はdescribeLookaheadBand等の名前とテストへ。157〜158行で帯とレベルを別々に出力しており独立して測る目的は残す。
+comment,frontend/scripts/analyze-magic-square-difficulty.ts,1,1,,違反,本番の分類・生成器のimportとusageのreference/timing/poolに計測内容が明示される。版8の選定は魔方陣難易度.md 627行に記録済み。削除する。
+comment,frontend/scripts/analyze-magic-square-difficulty.ts,75,7,,適合,76〜80行のboardSize:nullで盤面割当を適用せず基準と比較する選択理由。41〜45行の期待値照合とも整合する。
+comment,frontend/scripts/analyze-magic-square-difficulty.ts,109,1,,適合,110〜124行のtimingConditionsの値だけでは選定根拠が読めない。魔方陣難易度.md §6.2（651行以降）の収率と時間の測定を参照している。
+comment,frontend/scripts/analyze-magic-square-difficulty.ts,144,3,,適合,145行でlistAllMagicSquares4を151行の計測開始前に呼ぶ理由。answers.tsのenumerateAllMagicSquares4は結果をキャッシュしpickMagicSquare4が再利用する。
+comment,frontend/scripts/analyze-magic-square-difficulty.ts,192,1,,違反,193行のTRIAL_MOVE_LIMIT_PER_EMPTY_CELLと257行のemptyCountとの乗算が意味を表現済み。削除する。
+file,frontend/scripts/analyze-magic-square-difficulty.ts,208,,,未確認,208行以降のコメント個別判定と抽出漏れ・誤検出の照合が残る。
+file,frontend/scripts/analyze-minesweeper-corpus.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-minesweeper-difficulty-supply.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-nanpure-corpus.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-parking-jam-difficulty.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-reflection-corpus.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-slide-puzzle-corpus.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-takuzu-corpus.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/analyze-tsume-shogi-corpus.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/compare-tsume-shogi-oracle.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/dependency-rules.test.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/dependency-rules.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/generate-bridges-problem-pool.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/generate-dependency-rules.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/generate-fukumenzan-problem-pool.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
+file,frontend/scripts/generate-hitofude-puzzle-problem-pool.ts,1,,,未確認,ファイル全体の個別判定と構文抽出の照合が残る。
