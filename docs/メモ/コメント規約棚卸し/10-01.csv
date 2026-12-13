@@ -42,3 +42,20 @@ file,frontend/src/games/fukumenzan/problem/problem-pool.ts,,,,未確認,個別�
 file,frontend/src/games/fukumenzan/problem/problem.test.ts,,,,未確認,個別判定・構文抽出精度確認は未実施。先頭から確認する
 file,frontend/src/games/fukumenzan/problem/problem.ts,,,,未確認,個別判定・構文抽出精度確認は未実施。先頭から確認する
 file,frontend/src/games/fukumenzan/problem/workload.test.ts,,,,未確認,個別判定・構文抽出精度確認は未実施。先頭から確認する
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","18","1","","違反","score.ts の calculateFukumenzanSpeedFullScoreMs と定数、workload の固定値で式を表現済み。テストに期待基準時間を名前付き定数で示せばよい。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","21","1","","違反","elapsedMs と expectedScore、calculateSpeedScore の計算で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","52","1","","違反","performanceBeforeCandidates と crossPerformance の分割代入、crossToggleCount が旧形式を表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","59","1","","違反","version2Record と payloadVersion: 2・crossPerformance の値で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","66","1","","違反","createVersion1Record と payloadVersion: 1、splitCount のない workload が表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","133","7","","違反","splitCount: 1 と expect の155000、score.ts の30000の係数で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.test.ts","146","7","","違反","createVersion1Record(""5"") と expect の185000、問題集の補完処理で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","37","1","","違反","payloadVersion 3 の型と session result の noteToggleCount、readRecordedPerformance が現在形式を表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","39","1","","違反","WITH_CROSSES の版名と FukumenzanCrossPerformance、readRecordedPerformance の crossToggleCount 分岐で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","44","1","","違反","WITHOUT_SPLITS と FukumenzanWorkloadWithoutSplits、readRecordedWorkload の getFukumenzanPoolSplitCount 分岐で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","54","3","","違反","problemIdentity の型と再プレイの復元処理が役割を表す。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","57","3","","違反","評価に使わないことは score.ts の elapsedMs/workload のみの入力で表現済み。評価見直しのため保持する決まりは記録・採点の正本文書に置く。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","98","1","","違反","版によるフィールド分岐と undoCount <= placeCount + returnCount + noteToggleCount が契約を表す。旧版テストもあるため削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","132","1","","違反","readRecordedWorkload の版1補完と isCurrentFukumenzanProblemIdentity による分岐・測定値の比較で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","198","1","","違反","readRecordedWorkload を呼び copyWorkload するコードと版1のテストで表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","213","1","","違反","getRecordedPerformance の戻り値型と readRecordedPerformance の変換で表現済み。削除。"
+"comment","frontend/src/games/fukumenzan/play-record.ts","253","1","","違反","restoreFukumenzanRecordedResult 冒頭の版と identity の検査、および game-structure.md の記録契約と重複。削除。"
