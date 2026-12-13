@@ -11,12 +11,6 @@ comment,frontend/src/games/magic-square/difficulty.test.ts,294,3,,一部違反,2
 comment,frontend/src/games/magic-square/difficulty.test.ts,295,3,,一部違反,前行と一続き。checked上限・lightClassifiedIdsの言い換えを削り全件を回さない理由だけ残す。
 comment,frontend/src/games/magic-square/difficulty.test.ts,296,3,,適合,analyze-magic-square-difficulty.tsのreference分岐がreference.cases全件を検査することを確認。テストで省く範囲の検証先を示すため残す。
 comment,frontend/src/games/magic-square/difficulty.test.ts,324,5,,適合,agreement_combosの結果とpartLevelsから最初の不一致を復元する非自明な前提を示す。調査側の部品不一致時の短絡と対応。
-file,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/problem/difficulty-analysis.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/problem/generation/answers.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/problem/generation/answers.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/problem/generation/candidate.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
-file,frontend/src/games/magic-square/problem/generation/candidate.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/generation/pool-rules.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/generation/pool-rules.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
 file,frontend/src/games/magic-square/problem/generation/read-model.test.ts,,,,未確認,固定SHAの対象ファイル。候補抽出済み、個別判定と抽出照合は未完了。
@@ -79,3 +73,72 @@ comment,frontend/src/games/magic-square/play-record.ts,139,1,,違反,isMagicSqua
 comment,frontend/src/games/magic-square/play-record.ts,149,1,,違反,isWorkloadOfRecordedIdentityの早期returnとcellCount・emptyCellCountの比較で表現済み。削除。
 comment,frontend/src/games/magic-square/play-record.ts,184,1,,違反,RecognizedMagicSquarePlayRecord型とisCurrentMagicSquarePlayRecordで区別済み。削除。
 comment,frontend/src/games/magic-square/play-record.ts,252,1,,違反,restoreMagicSquareRecordedResultの二つのガードとnull戻り、play-record.test.ts 218〜225行で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,10,1,,適合,調査コードのread_features・count_solutionsを確認。JSONの期待値の出所はテストの実装だけでは読めず移植検証の根拠となる。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,11,1,,違反,94〜99行がreference.featureKeysとentry.featuresを添字で結び付けており順序を表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,13,1,,違反,readingFeatureKeysのキーと値及びRecord型で研究と製品の対応が読める。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,33,1,,適合,分類の特徴を解析の比較から除く理由とdifficulty.test.tsへの検証分担はSetの名前だけでは読めない。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,36,1,,一部違反,analyzeValidProblemとstatusガードが一意解の解析を表す。調査候補が全て一意解というfixture前提のみ残すかassertする。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,58,5,,適合,first_hard・is_deep・t1depthを製品に保持せず旧定義で再計算する理由。Python read_featuresの式と59〜66行が対応。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,77,3,,違反,analyzedCasesのmapがentryと解析結果を組にすることを明示。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,105,3,,適合,全盤面でなく4×4だけを比較する理由がfilterの条件だけでは読めない。調査期待値のtier1Minimalの測定対象を示す。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,154,3,,違反,casesのテスト名・maxTier===1・addBack条件で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.test.ts,155,3,,適合,同じ契約のゴールデンマスターを上位関数で確かめるというテスト分担の理由。108〜114行と対応。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,15,1,,一部違反,NODE_CAP名と202〜205行のsearch.capped分岐で上限とinvalidは表現済み。人の難易度でなく計算停止用という非自明な理由だけ残す。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,18,1,,違反,MagicSquareReadingFeaturesとsummarizeMagicSquareReadingが対象を表現。所・行き詰まりの定義は魔方陣難易度.md §2.2にあるため削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,24,3,,違反,entryCellCountと84行のfirst.tier===1・foundで表現。入口の定義は難易度資料§2.2へ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,26,3,,違反,firstTier・firstSweepsと85〜86行の??0が表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,29,3,,違反,tierMaxとmaximum(steps.map tier)で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,31,3,,違反,placeCountとsteps.lengthで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,33,3,,違反,stuckPlaceCountとtier>=2のfilterで表現済み。組の突き合わせの意味は難易度文書へ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,35,3,,違反,tier3PlaceCountとtier>=3のfilterで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,37,3,,違反,tier2SweepsMaxとtier===2のmaximumで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,39,3,,違反,tier3SweepsMaxとtier>=3のmaximumで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,41,3,,違反,stuckSweepsMaxとmaximum(stuck.map sweeps)に重複。依存の長さの定義は難易度資料へ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,43,3,,違反,stuckSweepTotalとreduceの加算で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,45,3,,違反,reworkedPlaceCountとstuck.filter(sweeps>=2)で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,47,3,,違反,threeSweepPlaceCountとstuck.filter(sweeps>=3)で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,49,3,,違反,hiddenOnlyPlaceCountとkinds.length===1・hidden判定で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,51,3,,違反,lockPlaceCountとstuck.filter(lock)で表現済み。用語定義は難易度資料へ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,53,3,,違反,chainLineCountMaxとstuck.map(chain)のmaximumで表現。1巡目の定義はread-modelの型・テストへ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,55,3,,違反,combinationCountsとmedian・maximumで表現済み。空き2以上の1巡目という集計契約は元のsteps.combosの型・テストへ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,111,1,,違反,measureMagicSquareReadingがoptionsを渡すreadMagicSquareをsummarizeすることを明示。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,120,1,,違反,size===4・extraLines・nullの分岐で表現済み。仮想列の採用理由はPZL-014。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,134,1,,違反,isMagicSquareTier1MinimalとsolvesByTier1・everyの判定及び対応テストで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,154,1,,一部違反,型とmeasureVirtualの関数型が読み方の内容・遅延を表す。比較時だけ必要なので遅延させる理由を実際のmeasureVirtual実装の直上へ。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,165,3,,違反,readingの型と218行のmeasureMagicSquareReadingで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,167,3,,違反,virtualReadingの型と219行のmeasureMagicSquareVirtualReadingで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,169,3,,違反,tier1Minimalと220〜223行の条件、isMagicSquareTier1Minimalのテストで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,171,3,,違反,solutionSearchNodeCountと224行のsearch.nodesで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/difficulty-analysis.ts,175,1,,一部違反,analyzed・invalidの意味は共用体とsearch分岐で表現。難易度資料§2.3の5507通りを一度に読まない理由だけgeneratorの直上へ移す。
+comment,frontend/src/games/magic-square/problem/generation/answers.test.ts,17,1,,適合,research-referenceのsquares4の由来を明示。元の調査期待値はコード・型から読めない。
+comment,frontend/src/games/magic-square/problem/generation/answers.test.ts,18,1,,適合,17行と一続き。all_squares4による節点数の出所を示しenumerationNodes比較の根拠となる。
+comment,frontend/src/games/magic-square/problem/generation/answers.ts,8,1,,違反,NODE_CAP定数・createRandomMagicSquareのforとcountMagicSquareSolutionsへのrandom引数で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/answers.ts,13,1,,一部違反,空盤面の数え上げとキャッシュは関数名・null分岐で表現。全列挙が重いためキャッシュする理由だけをキャッシュ初期化直上へ。
+comment,frontend/src/games/magic-square/problem/generation/answers.ts,25,1,,違反,listAllMagicSquares4とenumeration.solutionsが順序を表現。7040件はanswers.test.tsとresearch-referenceにある。削除。
+comment,frontend/src/games/magic-square/problem/generation/answers.ts,30,1,,違反,pickProblemValue(listAllMagicSquares4())で一様選択を表現。乱択探索の偏りを避ける設計理由は供給実験・難易度文書へ。
+comment,frontend/src/games/magic-square/problem/generation/answers.ts,35,1,,違反,createRandomMagicSquareのfor・countMagicSquareSolutionsのrandom引数・nodes加算で表現済み。サイズの契約は呼出側の型・テストへ。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,14,1,,適合,Python版8のreduce_givensの記録を期待値にした出所はfixtureだけからは読めない。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,15,1,,適合,Python randomとcreateProblemSeededRandomが異なるため乱数出力を直接比較しない非自明な理由。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,16,1,,一部違反,前行の理由は残す。removalOrderの指定とkeptCells・readCountの比較はreducedCasesとassertで表現済み。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,19,3,,違反,reducedCasesのmapとreduceMagicSquareGivensの呼出が示す。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,46,3,,違反,unfinishedCasesのaddBack===0とgivensの比較で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,84,3,,一部違反,全魔方陣から選ぶ動作は生成器とanswersのテストにある。ここで列挙を先に済ませる理由だけ残す。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,141,5,,適合,34点の内訳をfixtureから独立に導出する検算であり期待値の根拠。
+comment,frontend/src/games/magic-square/problem/generation/candidate.test.ts,166,5,,適合,35点の内訳をfixtureから独立に導出する検算であり期待値の根拠。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,26,1,,違反,MagicSquareCandidateConditionsの共用体とgenerateMagicSquareCandidateのreduce・finish分岐で表現。生成方針は難易度資料へ。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,47,1,,違反,formatMagicSquareCandidateConditionsのテンプレートとformatFinishから形式が読める。例はテストへ。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,56,1,,違反,formatMagicSquareCandidateIdのテンプレートとcreateMagicSquareCandidateRandomの呼出が示す。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,64,1,,違反,createProblemSeededRandomに条件とindexから作ったIDを渡す実装・再現テストで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,76,3,,違反,keptCellsと95〜98行の復元・pushで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,81,1,,違反,reduceMagicSquareGivensのforとstatus条件、候補削減のゴールデンマスターテストで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,103,1,,違反,POLISH_ITERATION_COUNTの名前とforで表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,105,1,,違反,POLISH_SWAP_RATIO・POLISH_SWAP_OR_REMOVE_RATIOと257〜269行の分岐で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,108,1,,違反,POLISH_DISAGREEMENT_PENALTYと221行の減点式で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,110,1,,違反,POLISH_REJECTED_SCOREの名前とisPolishable分岐で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,113,1,,一部違反,polishCheckReadingIdsの名前・evaluatePolishで使用範囲は読める。全組合せの分類を磨きのたびに行わず近似する意図は難易度資料に集約し必要なら局所理由のみ残す。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,135,1,,違反,scoreMagicSquarePolishForLevel5の各加減点式とcandidate.test.tsの検算で表現済み。選択意図は難易度文書へ。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,160,1,,違反,scoreMagicSquarePolishForLevel4のlightFirst・heavyFirstと加減点式及び対応テストで表現済み。選択意図は難易度文書へ。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,187,1,,違反,evaluatePolishの分類呼出に上限値とnullを指定しdisagreementsを数える処理及び戻り値で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,226,1,,違反,polishMagicSquareGivensのループ・入替等の分岐・solvedガードとscore比較で表現済み。必要なら関数分割で示す。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,294,3,,違反,MagicSquareCandidate.readCountと323・334行の合計で表現済み。削除。
+comment,frontend/src/games/magic-square/problem/generation/candidate.ts,298,1,,違反,generateMagicSquareCandidateの呼出順とcandidate.test.tsのrepeated一致テストで表現済み。削除。
