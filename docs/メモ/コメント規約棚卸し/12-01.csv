@@ -3,14 +3,14 @@ file,frontend/src/games/ice-floor-maze/assets/pictogram-showcase.svg,,,,候補�
 file,frontend/src/games/ice-floor-maze/assets/pictogram.svg,,,,候補なし,SVG/XMLと埋込CSSのコメントなし。xmlnsのURLは文字列。
 file,frontend/src/games/ice-floor-maze/diagnostics.test.ts,,,,候補なし,TypeScript構文木のコメント範囲に候補なし。
 comment,frontend/src/games/ice-floor-maze/diagnostics.ts,40,5,,一部違反,readDetailsの形検査は実装と重複。診断の写しを再計算せずidentityだけで復元する理由は残す候補。
-comment,frontend/src/games/ice-floor-maze/diagnostics.ts,63,1,,要追加確認,診断時のみ分析する呼出制約。呼出側と性能上の根拠を確認する。
+comment,frontend/src/games/ice-floor-maze/diagnostics.ts,63,1,,違反,Playable/RecordedIceFloorMazeのcreateDiagnosticSnapshotがuseInternalDiagnosticsDialogのopen内でのみ実行されることを確認。重い分析を遅延する理由は同フックの契約と難易度.md §12にあるため個別関数のJSDocを削除。
 comment,frontend/src/games/ice-floor-maze/difficulty.test.ts,117,7,,違反,直後のsplitReadingDepth: readingDepthと同義。床なしの性質はテストで表す。
 comment,frontend/src/games/ice-floor-maze/difficulty.test.ts,126,1,,違反,usefulFloorsの名前とfloorStopCount・decoyFloorCountの値を言い換え。
 comment,frontend/src/games/ice-floor-maze/difficulty.ts,22,1,,違反,型の項目説明と研究版の由来。読み深さ・近い別解の定義は難易度文書へ。
 comment,frontend/src/games/ice-floor-maze/difficulty.ts,41,1,,違反,難易度の段分け・床を置かない理由は難易度文書へ。各範囲の意味は型と計測関数へ。
 comment,frontend/src/games/ice-floor-maze/difficulty.ts,60,1,,違反,patternsとlargestBoardShapeの意味は分類関数・盤面形状の型・テストで表す。
-comment,frontend/src/games/ice-floor-maze/difficulty.ts,102,1,,要追加確認,試遊でのギブアップという根拠を試遊記録で確認し難易度文書への移動を判断。
-comment,frontend/src/games/ice-floor-maze/difficulty.ts,113,1,,要追加確認,withElementCountの説明は重複。塊の状態数と雪の個数調整の根拠を確認。
+comment,frontend/src/games/ice-floor-maze/difficulty.ts,102,1,,違反,上限14の根拠は難易度.md §22.1（点11〜17でギブアップ）とPZL-011の難易度方針に明記済み。定数を維持しコメントの根拠は正本・設計資料に集約。
+comment,frontend/src/games/ice-floor-maze/difficulty.ts,113,1,,違反,withElementCountの実装は置換を表す。塊の状態数と範囲の理由は難易度.md §22.1/22.2にあり、雪の止め役・通り道は実装前提調査§20.16と規則で確認できる。範囲はコード、比較根拠は難易度資料に置く。
 comment,frontend/src/games/ice-floor-maze/difficulty.ts,125,1,,違反,試遊で決め直す予定を記載。現在の基準と未検証事項は難易度文書へ。
 comment,frontend/src/games/ice-floor-maze/difficulty.ts,211,1,,違反,採用条件の定義は難易度文書へ。割合・丸め・上下限は判定関数とテストで表す。
 comment,frontend/src/games/ice-floor-maze/difficulty.ts,235,1,,違反,列挙値の意味と採用条件の詳細は難易度文書とlistIceFloorMazeTacticUnmetConditions等の判定関数・テストへ。
@@ -18,9 +18,9 @@ comment,frontend/src/games/ice-floor-maze/difficulty.ts,270,1,,違反,分類結�
 comment,frontend/src/games/ice-floor-maze/display-name.ts,1,1,,違反,DISPLAY_NAMEの名前と定数参照で表す。商標確認の予定と公開名の扱いはプロダクト文書へ。
 file,frontend/src/games/ice-floor-maze/play-attempt.test.ts,,,,候補なし,TypeScript構文木のコメント範囲に候補なし。
 comment,frontend/src/games/ice-floor-maze/play-attempt.ts,5,1,,違反,返却するPlayAttemptProgressの項目とplay-attempt.test.tsのtoEqualで表現済み。
-comment,frontend/src/games/ice-floor-maze/play-record.test.ts,16,1,,要追加確認,符号化されたfixtureの盤面と基準時間の由来。復号と評価式を照合する。
-comment,frontend/src/games/ice-floor-maze/play-record.test.ts,19,1,,要追加確認,版2と現行版の盤面同一性を復号して確認する。
-comment,frontend/src/games/ice-floor-maze/play-record.test.ts,204,3,,要追加確認,旧版の符号の由来と盤面・最短手数を確認する。
+comment,frontend/src/games/ice-floor-maze/play-record.test.ts,16,1,,違反,版3の3bit/base32復号で100マス・薄い氷7個・外なしを確認。15手と基準113500msはfixtureとscore.tsの式・timeDeltaテストで表現済み。現行problem-pool.jsonにseedは無く「問題集のレベル4」は現行の出典として不正確なので削除。
+comment,frontend/src/games/ice-floor-maze/play-record.test.ts,19,1,,違反,版2の5進2マス/base32復号と版3の3bit/base32復号を比較し100マス・start32・goal48の完全一致を確認。同じ盤面の契約は復号結果の等価性テストかfixture名で表せる。
+comment,frontend/src/games/ice-floor-maze/play-record.test.ts,204,3,,違反,版1のseedは33桁の16進で10×13の130ビット相当だが現行実装は版1を復号しない。旧記録は形・最短6手・要素0で評価する契約を直後のテストが保証。「代表問題」の過去の出典は現在の基準から確認できず、テストに不要な来歴なので削除。
 comment,frontend/src/games/ice-floor-maze/play-record.test.ts,205,3,,違反,直後の旧版fixtureと時間差のテストで基準時間を表現。計算式は評価実装・テストへ。
 comment,frontend/src/games/ice-floor-maze/play-record.ts,45,1,,一部違反,旧生成器の記録を読むが再プレイ不可とする契約は記録仕様・テストへ。保存項目は型で表現済み。最短手数を保存する理由は記録仕様へ。
 comment,frontend/src/games/ice-floor-maze/play-record.ts,71,1,,違反,undoCount <= moveCountとoptimalMoveCount <= moveCountの言い換え。プレイ規則とテストへ。
@@ -34,122 +34,122 @@ comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,2
 comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,29,1,,一部違反,右のゴール通過と停止19はpassedGoalテストに重複。19からの到達範囲とゴール不能は詰み通知用fixtureの非自明な前提なので、その部分だけ残すか到達性テストで表現する。
 comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,30,1,,違反,詰みfixtureで繰り返し滑れる経路の要約は盤面文字列だけでは読めない。各方向の遷移・不成立はfixtureの経路テストとして表現できるため、経路の説明をテストへ移す。
 comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,61,1,,違反,mazeProblemの盤面・start・goalはモックと同じリテラルで、固定identityもseed等の値で読める。共通fixtureで重複をなくしJSDocを削除。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,488,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,489,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,490,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,491,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,492,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,628,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,629,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,630,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,631,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,668,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,669,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,670,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,671,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,707,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,708,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,709,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,710,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,739,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,740,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,741,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,742,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,743,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,800,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,801,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,802,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,803,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,804,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,805,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,63,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,88,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,124,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,136,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,199,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,201,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,203,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,209,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,212,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,214,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,223,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,228,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,234,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,237,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,324,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,358,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,392,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,400,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-file,frontend/src/games/ice-floor-maze/problem-features.test.ts,,,,未確認,構文抽出0件。全文の目視確認は未実施。
-comment,frontend/src/games/ice-floor-maze/problem-features.ts,12,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem-features.ts,45,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,38,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,41,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,60,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,121,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem-selection.ts,11,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.test.ts,6,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.test.ts,7,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.test.ts,109,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,44,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,58,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,64,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,97,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,158,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.test.ts,17,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,36,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,43,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,45,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,48,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,63,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,72,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,121,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,135,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,158,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,209,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,219,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,240,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,248,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,303,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,328,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,385,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,400,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,470,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,492,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,612,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,651,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,710,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,718,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,740,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,847,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,867,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,910,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,991,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,1060,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,18,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,64,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,83,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,91,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,94,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,114,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,129,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,160,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,176,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,210,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,345,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,367,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,377,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,397,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,415,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,418,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,425,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,26,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,31,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,43,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,50,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,65,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,256,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,341,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,395,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/outside-cells.ts,19,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
-comment,frontend/src/games/ice-floor-maze/problem/generation/outside-cells.ts,22,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合が残る。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,488,5,,違反,confinedProblemの1行目 '..#' とgoal:0を図で再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,489,5,,違反,confinedProblemの2行目 '.#.' と添字で読める。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,490,5,,違反,confinedProblemの3行目 '...' とstart:8を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,491,5,,違反,confinedProblemの4行目 '##.' と添字で読める。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,492,5,,違反,下で11へ移り通知することは直後のテストで検証済み。左上で解けることと11・5だけの閉じ込めはfixtureの遷移・到達状態数のテストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,628,5,,違反,elementProblemの '..b' と添字を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,629,5,,違反,elementProblemの '.c.' と添字を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,630,5,,違反,elementProblemの '...' と添字を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,631,5,,違反,beforeEachの右入力と直後のdown・from:1・to:7・crackedIce:[4] の説明。岩2の崩壊はfixtureの状態検証へ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,668,5,,違反,floorProblemの '.o.' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,669,5,,違反,floorProblemの2行目 '...' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,670,5,,違反,floorProblemの3行目 '...' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,671,5,,違反,右to:1 stoppedOnFloor:true・下to:6 falseを直後の2テストで検証済み。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,707,5,,違反,pushedProblemの '.b.' と添字を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,708,5,,違反,pushedProblemの2行目 '...' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,709,5,,違反,pushedProblemの3行目 '...' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,710,5,,違反,右入力とblockedInput stopper:1を直後のテストで検証済み。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,739,5,,違反,snowProblemの '.s.' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,740,5,,違反,snowProblemの2行目 '...' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,741,5,,違反,snowProblemの 's..' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,742,5,,違反,"右入力・pushedSnow:{from:1,to:2}・position:1をテストで検証済み。"
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,743,5,,違反,下入力の復元fixtureとposition:3・stopper:6のテストで表現済み。外壁で押せない条件はルールのテストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,800,5,,違反,blockProblemの '..m.' と添字を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,801,5,,違反,blockProblemの2行目 '....' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,802,5,,違反,blockProblemの3行目 '....' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,803,5,,違反,blockProblemの4行目 '....' を再掲。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,804,5,,違反,"右入力・path:[1,2]・movedBlock:{from:2,to:3}・position:2のテストで表現済み。"
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,805,5,,違反,右入力でstopper:3を返す直後のテストで表現済み。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,63,1,,違反,IceFloorMazeLastSlideの型・createIceFloorMazeLastSlideの写し・slideInPlayとclearedInputsの遷移・対応テストに分けて表せる。盤面の規則は仕様へ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,88,1,,一部違反,goal !== null の分岐は実装と同義。共有理由はチュートリアル・遊び方の共通契約にあるため、必要なら共通化の設計文書へ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,124,1,,違反,blockedInputの型・getIceFloorMazeNeighbor・inputId採番・slideInPlayの分岐とテストで表現。外壁nullは型とテストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,136,1,,違反,createIceFloorMazeBlockedInputとblocked型の言い換え。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,199,5,,違反,positionとpuzzleState.positionの名前で表現済み。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,201,5,,違反,cellsとpuzzleState.cellsの型・要素変化規則の説明。規則は仕様とpuzzleのテストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,203,5,,違反,blocksの意味と昇順はstateの型・正規化とテストで表す。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,209,5,,違反,session.status === playing && play.trapNoticed と同義。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,212,5,,違反,blockedInputのnull型とslideInPlay・returnInPlay・clearedInputsで表現済み。遷移テストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,214,5,,違反,useCallbackから直接setPlayし、同一描画中の連続入力をテスト済み。操作契約は仕様へ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,223,3,,違反,deadlockedSlideCountのnullとnextCount・returnInPlayで表現済み。詰み通知の起算は仕様・境界テストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,228,3,,適合,同一盤面でも到達履歴で通知状態が異なるため独立した状態を保持する理由。noticeDeadlockAfterSlideとreturnInPlayが裏付ける。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,234,1,,違反,通知閾値とnextCount初回0は名前・式・テストで表現。通知のタイミングは仕様へ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,237,1,,違反,confinedDeadlockStateCountとreachableStateCount <= の条件に重複。閾値の意味は仕様・境界テストへ。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,324,1,,違反,returnInPlayのfindDeadlockとdeadlockedSlideCount:0・clearedInputsを言い換え。削除。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,358,1,,適合,探索コストのためのキャッシュと、状態オブジェクトをキーにして盤面・goalを別キーにしない前提を説明。findDeadlockとセッションの履歴再利用に対応。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,392,5,,適合,到達不能状態の後続も到達不能という不変条件がtrapNoticedをORで保持する理由。ゴール到達可能性で判定するdeadlockの定義と整合。
+comment,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,400,1,,違反,"initialProblem ?? selectProblem(difficulty, avoidedProblemId) と引数の言い換え。選択回避テストもある。"
+file,frontend/src/games/ice-floor-maze/problem-features.test.ts,,,,候補なし,全文39行を確認。import・describe/test・expect・盤面の各要素数の式のみでコメントなし。構文抽出0件と一致。
+comment,frontend/src/games/ice-floor-maze/problem-features.ts,12,1,,違反,rows/columnsと各要素数の型、findIceFloorMazePoolProblemFeaturesの実装と同テストで表現済み。最初の盤面で見える特徴という方針はGAME-009、外接形は盤面契約に置く。
+comment,frontend/src/games/ice-floor-maze/problem-features.ts,45,1,,違反,GAME-009「解かないと分からないこと（最短手数、要る手筋など）は特徴として示さない」に明記済み。軸の配列も最短手数を含まない。
+comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,38,1,,一部違反,classifiedSampleSizeとsliceで24件の意味を表現済み。全件検証の別経路の参照はpackage.jsonと難易度.md §22.2で確認できるため検証手順に集約。
+comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,41,1,,違反,compositionByKindsとkindNotationByCodeの対応表自体で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,60,1,,一部違反,listStructuralViolationsの列挙と全問/サンプルのテストで範囲を表現済み。分析を限定する理由は難易度.mdの生成検証の実測を参照し、必要なら検証手順へ。
+comment,frontend/src/games/ice-floor-maze/problem-selection.test.ts,121,3,,違反,plansPerCompositionの値とcountsByCompositionの差のテストに重複。割り振り方針は生成手順へ。
+comment,frontend/src/games/ice-floor-maze/problem-selection.ts,11,1,,一部違反,selectProblemPoolEntry・restoreIceFloorMazePoolEntryと保存済み最短手数はコードで読める。プレイ時に重い分析を避ける理由は難易度.md §8・§12、診断との分担はgame-structure.mdへ集約。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.test.ts,6,5,,適合,試遊ページv4.htmlのPROBLEMSとresearch-reference.json v4.candidatesのw01・w02の盤面・開始・ゴールがfixtureと一致。独立した期待値の出所を示す前半の行。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.test.ts,7,5,,適合,research-reference.test.tsと参照JSONのw01/w02が研究用の特徴量と一致する検証を持つ。hardness 40.3に読み深さ7/8×1.5を足した50.8/52.3も一致。前行と一続きの再現元。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.test.ts,109,5,,適合,research-reference.json v2.candidates q12の盤面・開始・ゴール・手筋タグ・humanDepth:4・nearPathCount:22が一致。独立した期待値の再現元として必要。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,44,1,,違反,findCompositionの??otherとdifficulty.tsのレベル型から表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,58,1,,違反,analyzeTacticsのfloorStopCount===0と上限比較、difficulty.test.tsの床なしテストで表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,64,1,,違反,各数値の名前とanalyzeTactics・static-tacticsの計測関数に重複。読みモデル・近い別解等の定義は難易度の設計資料と境界テストへ集約。研究版の来歴は難易度.md。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,97,1,,違反,analyzeElementsのmetricsからの写し・null分岐・各計測関数と重複。難易度の定義と試遊根拠はPZL-011と難易度.md §18・22。最短解複数の場合の全解最小との説明は実装の32本上限を反映していないため削除・契約精査。
+comment,frontend/src/games/ice-floor-maze/problem/difficulty-analysis.ts,158,1,,違反,analyzeTacticsの距離<=0・analyzeElementsのshortest===0とinvalid分岐、到達不能テストで表現。開始=ゴールもテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.test.ts,17,3,,違反,2本存在することと片方が通る結果は直後のテストで検証済み。具体的な方向列と崩れる箇所は各解の再生テストにしてfixtureの前提を保証する。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,36,1,,違反,モジュールの責務と参照元は難易度.mdの移植表・research-reference/persistent-reference.test.tsにある。氷岩だけも計測できる契約はテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,43,1,,違反,classifyLooksReadingのpassingMoveCount>=shortest+DETOURで表現済み。閾値の設計は難易度文書・境界テストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,45,1,,違反,listSolutionOptions内のafter+spent-remaining>=FALSE_LEAD_EXTRA_MOVESで表現済み。閾値は難易度文書・テストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,48,1,,違反,ElementRoleとmeasureElementMetricsのrelevant/usedMask/decoyPlausible/decoyAnyの判定に重複。役割の定義は難易度文書と分類テストに集約。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,63,1,,違反,neutralCodesとclassifyLooksReading・solveStaticの分岐で表現済み。見た目どおりの読みの定義は難易度資料§18.1へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,72,1,,違反,StaticSolutionのnullable型とsolveStaticのbudget・moved・goal分岐で表す。非自明な探索制約は991行目の実装側に集約し、境界テストを置く。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,121,1,,違反,traceSelfMadeUsesのgetBehavior・madeAtByCell・gap・kindとelement-features.test.tsで表現する。点の定義は実装前提調査§20.16と試遊記録の分析§3にある。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,135,1,,違反,SolutionMoveの項目はdescribeMove・listChangedCells・countElementActions・measureElementMetricsの代入で表現。数え方とlure/orderTrapの区別は各計測テスト・難易度資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,158,1,,違反,全項目をsummarizeSolutionMovesの式・isQuickReturn・isDistantStop・measureSpreadで定義済み。集計の意味はテストと難易度資料へ移す。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,209,1,,違反,hasStaticShortcutのclassifyLooksReading・other.passingMoveCountの比較とotherCodesの対応表で表現済み。削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,219,1,,違反,ElementContextのboard/start/free等とcreateElementContextがgoalを取らないことで表現。Contextとの対応は移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,240,1,,違反,neutralCodesの名前と4種類の対応表そのもの。研究名NEUTRALは移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,248,1,,違反,otherCodesの対応表で表現済み。研究名OTHERは移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,303,1,,一部違反,findVisibleSlideEndのKIND_STOPPER/BLOCKとkind!==KIND_PASSは実装で読める。物理遷移と異なり押せるかを調べない近似の理由はcreatePlausibilityと関係があるため、そちらに理由だけ残す。研究名は移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,328,1,,違反,createPlausibilityの名前とgap・sees・towardで定義済み。v2の参照は難易度資料と研究参照テストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,385,1,,違反,SolutionOptionのthenとlistSolutionOptionsの分岐を言い換え。kind:0/1/2は名前付き共用体にして区別する。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,400,1,,違反,listSolutionOptionsのnullable戻り値とgetTarget・positions[state]===goalの検査に重複。削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,470,1,,一部違反,formatOptionProfileのdirection/kind/plausibleとthenの符号化は実装で表現済み。中立化前後で状態番号が異なるため比較に使わない理由はmeasureElementMetricsのprofile比較に近い位置に残す。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,492,1,,一部違反,states/directionsとtraceSelfMadeUsesの名称は重複。Mapで同じマスを後勝ちにしstopをpassより優先する非自明な処理はuseの呼出順の近くに理由を置くか両方に該当するテストへ。研究名は移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,612,1,,一部違反,isConfinedは同じlayoutで往復可能かを逆向き探索で判定するので手続きの要約は有用。ただし詰みであることは関数自身の条件ではなく呼出側branch.kind===2の文脈。分離して説明し境界テストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,651,1,,違反,measureRockShareのused・isStopper・rules.beyondとrocks/drawnで定義済み。描くマスの契約はPZL-011の出題方針とmarkOutsideCellsのテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,710,1,,違反,selfMadeDependenceWeightsの意図は試遊記録の分析§2・3、PZL-011難易度に明記済み。式の詳細はscoreSelfMadeDependenceとテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,718,1,,違反,scoreSelfMadeDependenceの役割は名前と計算式で表現済み。試遊との相関は引用先の試遊記録の分析§2・3にあるためコードの重複を削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,740,1,,違反,DEPENDENCE_SOLUTION_CAPとmeasureLeastSelfMadeDependenceのfound上限・solutionCount===1分岐で表現済み。全最短解を測らない境界はテストで保証。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,847,1,,違反,classifyActionとACTION_*が役割を表す。研究用triggerとの対応はpersistent-reference.test.tsと移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,867,1,,違反,measureRepeatsの同directionのmiddle/lastとclassifyAction一致条件で表現済み。chainsの種類は名前付き型・テストへ。研究名は移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,910,1,,違反,measurePrecedenceのfirstChange順・遷移除外・reached/soft・chainOfで表す計測定義。順序依存の仕様と境界テストへ。研究名は移植資料へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,991,1,,一部違反,近い解を実規則で同時探索する手続きの要約と即時逆戻り以外の再訪が予算外という枝刈り根拠は必要。キーはprevious/current/realの3値なので「組」の説明は正確化し、最短+2の境界をテストで確かめる。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,1060,1,,違反,"withGoal(context.free!,goal)とtoGoal[0]<0のnull分岐の説明。型・名前・到達不能テストで表せる。"
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,18,1,,違反,ファイルの責務は名前とscoreElementHardness/evaluateElementBoard/listElementViolationsに重複。研究版の対応は難易度.mdの移植表にある。空行で対象からも離れている。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,64,1,,違反,challengeWeightsの値と難易度.md §18.4に重複。試遊の理由は同資料と分析§2に残し削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,83,1,,違反,SOLUTION_REPEAT_FACTORの値の意味は減点式で表現し、崩れた跡に山登りが留まる根拠は難易度.md §18.4（採用0/8から3/8）にある。設計資料に集約。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,91,1,,違反,STATE_READING_DEPTH_CAP:8とelementWeights.readCap:4の差は名前・定数と呼出コードで表現済み。候補分析と探索で上限が異なる契約はテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,94,1,,違反,ElementRecipeの項目名・countNeededDecoysのceil/max・recipe.poolの分岐で表現。生成条件は難易度文書とテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,114,1,,違反,ElementPoolConditionsとmeasurePoolExcess/scoreElementChallengeの式に重複。採用条件の方針はPZL-011・難易度.md §18/22へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,129,1,,違反,ElementTextureLimitsの項目とmeasurePoolExcessで表現済み。割合の境界・手触りの条件はテストと難易度文書へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,160,1,,違反,countScarceTileのcounts.length>1?min:InfinityとminimumEachの比較に重複。1種類で制約なしをテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,176,1,,違反,ElementViolationの名前と列挙・listElementViolationsの返り値で表現済み。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,210,1,,違反,"measurePoolExcessの名前と各Math.max(0,...)の式に重複。境界値はテストへ。"
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,345,1,,違反,scoreElementHardnessの名前・式と別関数scoreElementHardnessWithReadingで表現済み。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,367,1,,違反,加算式はscoreElementHardnessWithReadingにある。読み深さ上限と上限+1は呼出側measureStateReadingDepthの契約であり、この関数は任意の数を受ける。テストと呼出側へ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,377,1,,一部違反,挑戦点の重みの説明はscoreElementChallengeの式と難易度.md §18.4・22.1にある。上限で頭打ちにする理由は§22.1の試行結果に裏付けがあり、Math.minの近くに理由だけ残す。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,397,1,,違反,scoreElementProblemの名称・evaluateElementContextでの比較と式で表現済み。読み深さを別に足すことも呼出コードで読める。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,415,1,,違反,MAXIMUM_GOAL_CANDIDATESとcandidates.sliceの用途が同義。削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,418,1,,違反,ElementEvaluationの型とevaluateElementContextのgoal:-1の分岐に重複。-1とmetrics:nullの組を共用体とテストで表現する。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,425,1,,一部違反,候補の抽出と比較はevaluateElementContextの処理で表現済み。読み深さの計算を枝刈りする理由は非自明で、難易度.mdの実測とreadBonusの上界式を根拠にその比較の直上に残す。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,26,1,,違反,searchElementProblemとmutate等の名前・nextEvaluation.score>=current.scoreの分岐に重複。研究版の対応は難易度.mdにある。型の手前に離れた配置。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,31,1,,違反,ElementSearchSettingsとsearchElementProblemの停止条件・bestAccepted??bestで表す。打ち切り境界をテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,43,1,,違反,fullElementSearchのiterations:3000・stopWhenAccepted:falseで表現済み。研究版との同一性は難易度.mdと参照元のiterations既定値で確認でき、設計資料に集約。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,50,1,,一部違反,POLISH_EVERYの用途はiteration%POLISH_EVERY===0とpolishで表現済み。ランダム配置がほとんどおとりにならないとの定量根拠がコードに無いので、確認済みの生成資料に根拠を置けないなら理由を削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,65,1,,違反,isRockLikeTileとCELL_BRITTLE/CELL_BLOCKの比較・mutateの配置/除去処理で表現済み。後者は呼出側のテストへ。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,256,1,,一部違反,listLureSpotsの候補列挙は名前と処理に重複。決定的な列挙順はSPOT_RADIXとsortで表現できるためテストへ。2手までに限定する非自明な探索範囲はアルゴリズムの要約として対象箇所に置く。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,341,1,,違反,polishの候補ループ・best.score比較・whileの終了条件と同義。削除。
+comment,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,395,1,,一部違反,searchElementProblemの名前・nullable型と停止分岐は重複。外側の切り落とし前の盤面という処理境界はgenerator.tsでmarkOutsideCellsを呼ぶ契約と一致するので、型や名前で明示し必要なら境界に残す。
+comment,frontend/src/games/ice-floor-maze/problem/generation/outside-cells.ts,19,1,,一部違反,"完全探索が必要なのは未到達マスを誤って消さないためで妥当。ただし上限なしという説明は10,000,000のlimitと探索がnullを返す実装に反する。有限上限・失敗時の契約を正確にし理由だけ残す。"
+comment,frontend/src/games/ice-floor-maze/problem/generation/outside-cells.ts,22,1,,一部違反,findUsedCells・findTouchedElements・隣接判定・切り落とし・moveCellと研究参照テストが処理の詳細を表す。転置で到達性・解が保たれる根拠をmoveCell付近に残すか同型性テストへ。研究由来は資料へ。
