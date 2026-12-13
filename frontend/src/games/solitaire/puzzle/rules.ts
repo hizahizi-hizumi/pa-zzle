@@ -16,7 +16,6 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 
-/** 札を取り出せる山。組札はマークごとに別の山。 */
 export type SolitaireSource =
   | { pile: "column"; columnIndex: number }
   | { pile: "waste" }
@@ -27,10 +26,6 @@ export type SolitaireDestination =
   | { pile: "column"; columnIndex: number }
   | { pile: "foundation" };
 
-/**
- * 置き元の山の手前の札を、置き先の山へ動かす手。`cardCount` は動かす札の枚数で、列から列へ並びを動かすときだけ2以上になる。
- * 置き元の山と置き先の山の組で、動かせる札の枚数は1通りに決まる（`findSolitaireTransfer`）。
- */
 export type SolitaireTransfer = {
   kind: "transfer";
   source: SolitaireSource;
@@ -38,7 +33,6 @@ export type SolitaireTransfer = {
   cardCount: number;
 };
 
-/** 山札を押す手。山札が残っていれば1枚めくり（`draw`）、空なら捨て札を山札へ戻す（`recycle`）。 */
 export type SolitaireStockTurn = { kind: "draw" } | { kind: "recycle" };
 
 export type SolitaireMove = SolitaireTransfer | SolitaireStockTurn;
@@ -62,7 +56,6 @@ const solitaireDestinations: readonly SolitaireDestination[] = [
   { pile: "foundation" },
 ];
 
-/** 列の一番手前に `card` を置ける。空いた列には K だけを置ける。 */
 export function canPlaceSolitaireCardOnColumn(
   card: SolitaireCard,
   column: SolitaireColumn,
@@ -73,7 +66,6 @@ export function canPlaceSolitaireCardOnColumn(
     : canStackSolitaireCard(card, base);
 }
 
-/** 札のマークの組札に `card` を置ける。組札へは A から数の順に置く。 */
 export function canPlaceSolitaireCardOnFoundation(
   foundations: SolitaireFoundations,
   card: SolitaireCard,
@@ -83,7 +75,6 @@ export function canPlaceSolitaireCardOnFoundation(
   );
 }
 
-/** 置き元の山から1枚だけ動かせる札。列は一番手前、捨て札は一番上、組札は一番上の札。空なら `null`。 */
 function getSolitaireSourceTop(
   state: SolitaireState,
   source: SolitaireSource,
@@ -122,7 +113,6 @@ function countColumnToColumnCards(
   return 0;
 }
 
-/** 置き元の山と置き先の山の組で打てる手。打てなければ `null`。 */
 export function findSolitaireTransfer(
   state: SolitaireState,
   source: SolitaireSource,
@@ -165,21 +155,12 @@ export function findSolitaireTransfer(
     : { kind: "transfer", source, destination, cardCount };
 }
 
-/**
- * 列へ置けないわけ。置き元の山から列へ打てる手が無いとき（`findSolitaireTransfer`）、どの条件で外れたかを言う。
- * - `not-king`: 空いた列へ、K でない札を置こうとした（列から動かすなら、動かせる並びに K が無い）。
- * - `bottom-king`: 空いた列へ、いちばん奥の K から始まる列を丸ごと動かそうとした。
- * - `same-color`: 置き先のいちばん手前の札より数が1つ小さい札はあるが、色が同じ。
- * - `rank`: 置き先のいちばん手前の札より数が1つ小さい札が無い。
- * 列から動かすときは、動かせる並びのうち置き先に数の合う札（並びの中で高々1枚）で比べる。
- */
 export type SolitaireColumnRejection =
   | "not-king"
   | "bottom-king"
   | "same-color"
   | "rank";
 
-/** 置き元を選ぶと囲む札で、列へ重ねる候補の札。列は動かせる並びの札、捨て札と組札はいちばん上の札。 */
 export function listSolitaireSourceCandidates(
   state: SolitaireState,
   source: SolitaireSource,
@@ -192,7 +173,6 @@ export function listSolitaireSourceCandidates(
   return column.slice(findSolitaireRunStart(column));
 }
 
-/** `card` を列の札 `base` の上に重ねられないわけ。数が1つ小さくなければ `rank`、数は合うが色が同じなら `same-color`。重ねられれば `null`。 */
 export function findSolitaireStackRejection(
   card: SolitaireCard,
   base: SolitaireCard,
@@ -203,9 +183,6 @@ export function findSolitaireStackRejection(
   return canStackSolitaireCard(card, base) ? null : "same-color";
 }
 
-/**
- * 置き元の山から列 `columnIndex` へ置けないわけ。置ける・置き元に札が無い・置き元と置き先が同じ列のときは `null`。
- */
 export function findSolitaireColumnRejection(
   state: SolitaireState,
   source: SolitaireSource,
@@ -237,10 +214,6 @@ export function findSolitaireColumnRejection(
     : "rank";
 }
 
-/**
- * 置き元の山から組札へ運べないわけ。運ぶ札が札のマークの組札の次の数でないときに `rank`（数違い）を返す。
- * 運べる・置き元に札が無い・組札から組札へ運ぼうとしたときは `null`。
- */
 export function findSolitaireFoundationRejection(
   state: SolitaireState,
   source: SolitaireSource,
@@ -262,7 +235,6 @@ export function getSolitaireStockTurn(
   return state.waste.length > 0 ? { kind: "recycle" } : null;
 }
 
-/** 今の盤面で打てる手のすべて。置き元の山と置き先の山の組ごとに1つずつと、山札を押す手。 */
 export function listSolitaireMoves(state: SolitaireState): SolitaireMove[] {
   const moves: SolitaireMove[] = [];
   for (const source of solitaireSources) {
@@ -337,7 +309,6 @@ function applySolitaireTransfer(
   return { ...removed.state, columns };
 }
 
-/** 手を打った後の盤面。今の盤面で打てない手なら `null`。 */
 export function applySolitaireMove(
   state: SolitaireState,
   move: SolitaireMove,

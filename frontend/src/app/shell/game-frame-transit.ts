@@ -59,7 +59,6 @@ function resumeSharedPictogram(): void {
 const FRAMED_SHEET_SELECTOR = '[data-screen-shared="surface"]';
 const OPEN_SHEET_SELECTOR = '[data-screen-shared="sheet"]';
 
-/** ゲームのホームの台紙の、マスを並べている所と、見せている範囲の上端と下端、列の数。 */
 type OpenSheet = {
   left: number;
   top: number;
@@ -69,12 +68,10 @@ type OpenSheet = {
   columnCount: number;
 };
 
-/** 額の中の台紙の絵の位置と、額の上端より上に隠れている絵の高さ、額の中に見えている高さ。 */
 type FramedSheet = {
   rect: DOMRect;
   hiddenTop: number;
   shownHeight: number;
-  /** ゲームのホームが台紙を見せ始める行。額で見ている行か、台紙をそこまで送れないときは送れる最後の行。小数を含む。 */
   openingRow: number;
 };
 
@@ -155,7 +152,6 @@ function pointZoomAtSheet(
   const shownTop = opensAtOpeningRow
     ? open.top
     : Math.max(open.top, open.visibleTop);
-  // 台紙を見せる範囲。額の中では正方形、寄り切った所ではゲームのホームの台紙が見せている範囲。
   // 絵は大きさを変えながら動くので、範囲は絵ではなく、動かない箱（絵の元の位置）からの距離で渡す。
   const insets = {
     "top-framed": framed.hiddenTop,
@@ -173,7 +169,6 @@ function pointZoomAtSheet(
 let framedSheetBefore: FramedSheet | null = null;
 let openSheetBefore: OpenSheet | null = null;
 
-/** パズル選択の額からゲームのホームへ入る行き来。額の中の台紙を、ゲームのホームの台紙に重なるまで寄せる。 */
 export const gameFrameEnterCarrier: ScreenTransitionCarrier = {
   before() {
     holdSharedPictogram();
@@ -186,7 +181,6 @@ export const gameFrameEnterCarrier: ScreenTransitionCarrier = {
   },
 };
 
-/** ゲームのホームからパズル選択へ戻る行き来。ゲームのホームの台紙から、パズル選択の額の中の台紙へ引く。 */
 export const gameFrameLeaveCarrier: ScreenTransitionCarrier = {
   before() {
     holdSharedPictogram();

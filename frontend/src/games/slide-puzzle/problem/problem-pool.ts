@@ -62,14 +62,12 @@ const poolIndex = createProblemPoolIndex(
   (entry) => decodeSlidePuzzlePoolEntry(entry).identity,
 );
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listSlidePuzzlePoolProblemIds(
   difficulty: SlidePuzzleDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findSlidePuzzlePoolEntryByProblemId(
   difficulty: SlidePuzzleDifficulty,
   problemId: string,
@@ -77,7 +75,6 @@ export function findSlidePuzzlePoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/** 診断用。 */
 export function findSlidePuzzlePooledOptimalMoveCount(
   identity: SlidePuzzleProblemIdentity,
 ): number | null {

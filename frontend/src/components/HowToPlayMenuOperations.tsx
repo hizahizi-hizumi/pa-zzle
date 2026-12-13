@@ -7,13 +7,10 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuStaticSurface } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-/** プレイ中の「…」メニューの項目1つと、その操作の文。 */
 export type HowToPlayMenuOperation = {
-  /** 本番のメニューと同じ項目の定義。 */
   item: PlayMenuOperationItem;
   /** 何をする操作かの一文。ほかの操作との違いが分かるように言う。`/` で区切った所の間でだけ折り返す。 */
   text: string;
-  /** 一文に添える注記。`/` で区切った所の間でだけ折り返す。 */
   note?: string;
 };
 
@@ -53,7 +50,7 @@ export function HowToPlayMenuOperations({
           <HowToPlayPhrases text="画面の右上の「…」を/押すと/ここに並ぶ項目を/選べます。" />
         </p>
       </div>
-      {/* 面は列の幅いっぱいにし、右端をほかの面とそろえる。 */}
+      { }
       <DropdownMenuStaticSurface>
         {operations.map(({ item, text, note }) => (
           <div
@@ -61,7 +58,7 @@ export function HowToPlayMenuOperations({
             data-variant={item.destructive ? "destructive" : "default"}
             className={cn("py-2", menuItemColumnsClassName)}
           >
-            {/* アイコンの中央を、名前の1行目の中央にそろえる。 */}
+            { }
             <span
               aria-hidden="true"
               className={cn(

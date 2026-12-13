@@ -19,10 +19,8 @@ import {
 import type { MagicSquareBoardRegion } from "@/games/magic-square/ui/board/board-layout";
 import { magicSquareLineStatusPhrases } from "@/games/magic-square/ui/board/MagicSquareBoard";
 
-/** 例の盤面の一辺。どの例も、レベル1と同じ 4×4 の盤面か、その一部を見せる。 */
 export const MAGIC_SQUARE_EXAMPLE_SIZE = 4;
 
-/** 空きのマスに書いたメモ。`at` は盤面の行と列（0始まり）。 */
 type MagicSquareExampleMemo = {
   at: readonly [number, number];
   values: readonly number[];
@@ -41,12 +39,6 @@ export type MagicSquareHowToPlayBoard = {
   memos?: readonly MagicSquareExampleMemo[];
 };
 
-/**
- * 触れる例の判定。
- * - `allowed`: できる（✓）。
- * - `disallowed`: できない（✕）。
- * - `incomplete`: 形のルールで、列が埋まらず違反も無い途中の姿。
- */
 export type MagicSquareExampleVerdict = "allowed" | "disallowed" | "incomplete";
 
 type ParsedExampleCell = {
@@ -99,10 +91,6 @@ function createGivens(cells: readonly ParsedExampleCell[]): MagicSquareBoard {
   return { size: MAGIC_SQUARE_EXAMPLE_SIZE, cells: board };
 }
 
-/**
- * 例の盤面の、本番と同じプレイの状態。最初から置いてある数を問題にし、置いた数とメモは本番の session の操作で書き込む。
- * 書き込んだ後の盤面を、まだ何も操作していないプレイとして例の始まりにする。経過時間は使わない。
- */
 export function createMagicSquareExampleSession({
   rows,
   memos = [],
@@ -136,7 +124,6 @@ export function createMagicSquareExampleSession({
   return startMagicSquareSessionFromCurrentBoard(written);
 }
 
-/** 盤面の行と列（0始まり）のマスの番号。 */
 export function getMagicSquareExampleCellIndex([row, column]: readonly [
   number,
   number,
@@ -158,7 +145,6 @@ const lineVerdicts = {
   overreached: "disallowed",
 } as const satisfies Record<MagicSquareLineStatus, MagicSquareExampleVerdict>;
 
-/** 例の範囲の1行目の列の判定と、✕ のわけ。わけは、本番の盤面が読み上げで言う列の状態の言葉にする。 */
 export function judgeMagicSquareExampleRow(
   session: MagicSquareSession,
   region: MagicSquareBoardRegion,
@@ -175,7 +161,6 @@ export function judgeMagicSquareExampleRow(
   };
 }
 
-/** マスの数を変えられるか。最初から置いてある数は変えられず、置いた数は変えられる。空きのマスは `null`。 */
 export function judgeMagicSquareExampleCell(
   session: MagicSquareSession,
   cellIndex: number,

@@ -8,7 +8,6 @@ type ZukanFilterOptionProps = {
   sample?: ReactNode;
   isSelected: boolean;
   count: number;
-  /** `count` はこれを超えない。 */
   unfilteredCount: number;
 };
 
@@ -24,7 +23,6 @@ export function ZukanFilterOption({
   const isUnavailable = count === 0 && !isSelected;
 
   function ignoreUnavailablePress(event: MouseEvent<HTMLButtonElement>) {
-    // 押したことを並びへ伝える前に止め、選ばない。
     if (isUnavailable) {
       event.preventDefault();
     }

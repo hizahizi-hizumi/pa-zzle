@@ -5,7 +5,6 @@ const legendItems = [
   { given: false, label: "入れた" },
 ] as const;
 
-/** 最初からある数字と入れた数字の色の凡例。例の図と同じ色の 0 を頭に置く。 */
 export function TileLegend() {
   return (
     <span className="flex items-center gap-4">

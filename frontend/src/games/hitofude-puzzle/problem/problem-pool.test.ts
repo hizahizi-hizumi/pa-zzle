@@ -15,7 +15,6 @@ import { parseHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
 import { createProblemId } from "@/games/problem-id";
 
 describe("encodeHitofudePuzzlePoolHoles", () => {
-  // 9マスのビット列のうち、上の中央（1番）と右下（8番）が立つ。
   const board = parseHitofudePuzzleBoard(["S # .", ". . .", ". . #"]);
 
   test("枠の全マスの順のビット列を16進で表すこと", () => {

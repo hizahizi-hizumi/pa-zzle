@@ -9,7 +9,6 @@ type MinesweeperBoardGridProps = Pick<
 > & {
   columns: number;
   presentation?: "board" | "cover";
-  /** チュートリアルが、盤面の中だけを覆う範囲にする。 */
   spotlightArea?: boolean;
   children: ReactNode;
   ref?: Ref<HTMLDivElement>;

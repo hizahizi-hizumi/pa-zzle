@@ -23,7 +23,6 @@ type LoosePuzzlePieceProps = {
 };
 
 const looseTiltDegrees = 4;
-// フォーカスリングと傾きが要素の外へはみ出さない余白。
 const ringAllowance = 4;
 
 export function LoosePuzzlePiece({
@@ -57,7 +56,6 @@ export function LoosePuzzlePiece({
       : start.x < slot.x
         ? -looseTiltDegrees
         : looseTiltDegrees;
-  // はまったピースは盤面の継ぎ目と同じ線にして盤面に溶け込ませ、外れている間だけ太い輪郭で動かせることを示す。
   const strokeWidth = piece.isPlaced ? 1 : 3;
   const padding = tabExtent + ringAllowance;
   const boxSize = pieceSize + padding * 2;

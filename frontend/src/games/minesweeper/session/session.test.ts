@@ -127,7 +127,6 @@ describe("MinesweeperSession operations", () => {
 });
 
 describe("getMinesweeperSessionResult", () => {
-  // 0 1 * 1 0
   const problem: MinesweeperProblem = {
     board: { rows: 1, columns: 5, mineCellIndices: [2] },
     initialRevealedCellIndices: [0, 1],

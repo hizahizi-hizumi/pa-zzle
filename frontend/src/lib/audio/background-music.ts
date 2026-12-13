@@ -73,13 +73,11 @@ type MusicOutput = {
   volume: GainNode;
 };
 
-/** 曲の流し方1つと、それを流し方の切り替えで重ねるための音量。 */
 type VoiceSource<Source> = {
   source: Source;
   gain: GainNode;
 };
 
-/** ループ再生と、流している曲の中の位置を求めるための、流し始めた時刻と1ループの中の位置（秒）。 */
 type LoopSource = VoiceSource<AudioBufferSourceNode> & {
   track: DecodedTrack;
   startTime: number;
@@ -89,13 +87,11 @@ type LoopSource = VoiceSource<AudioBufferSourceNode> & {
 type MusicVoice = {
   url: string;
   fader: GainNode;
-  /** 曲に掛ける大きさ（`PlayBackgroundMusicOptions` の `gain`）を、フェードとは別に掛ける。 */
   level: GainNode;
   targetLevelGain: number;
   fadeInSec: number;
   /** 鳴り始める時刻（AudioContext の時刻）。ループ再生を後の時刻に始めるよう頼んであれば、その時刻。まだなら `null`。 */
   soundingFrom: number | null;
-  /** フェードアウトし終える時刻（AudioContext の時刻）。フェードアウトを始めていなければ `null`。 */
   fadedAt: number | null;
   stream: VoiceSource<StreamPlayer> | null;
   loop: LoopSource | null;
@@ -110,7 +106,6 @@ type MusicVoice = {
 const BACKGROUND_MUSIC_MAX_GAIN = 0.198;
 /** 急に変えて音にノイズが乗らないよう、音量を変えたときにわずかに時間を掛ける。 */
 const VOLUME_CHANGE_TIME_CONSTANT_SEC = 0.02;
-/** 流している曲に掛ける大きさは、曲を切り替えるフェードと同じくらいの時間で変える。 */
 const LEVEL_CHANGE_TIME_CONSTANT_SEC = 0.3;
 const FADE_IN_SEC = 1.2;
 const FADE_OUT_SEC = 0.8;
@@ -119,7 +114,6 @@ const FADE_OUT_SEC = 0.8;
  * 短く重ねて、つなぎ目に隙間も段差も作らない。重ねる長さを伸ばすと、誤差の分ずれた同じ音が重なって聞こえる時間が延びる。
  */
 const LOOP_HANDOFF_SEC = 0.05;
-/** 渡す時刻より前に、音源の開始を AudioContext へ確実に頼んでおく。 */
 const LOOP_HANDOFF_LEAD_SEC = 0.1;
 /**
  * MP3 を読み解いても詰め物を取り除かないブラウザで、読み解いた曲の先頭の詰め物と見なす無音の大きさの上限（約 -60 dBFS）。
@@ -127,7 +121,6 @@ const LOOP_HANDOFF_LEAD_SEC = 0.1;
  * 同梱する曲は、ループの頭からこれより大きな音が鳴っている。
  */
 const LEADING_PADDING_SILENCE_THRESHOLD = 0.001;
-/** 要素の曲の長さが1ループより長いと見なす差（秒）。これより長ければ、要素も先頭の詰め物を流している。 */
 const PADDED_DURATION_TOLERANCE_SEC = 0.001;
 /**
  * 取得中の曲を、届いた分だけ要素で流し始めるのに要る大きさ（バイト）。128 kbps の曲で約4秒分あり、流している間に残りが届く。
@@ -137,13 +130,11 @@ const RECEIVED_PART_MIN_BYTES = 64 * 1024;
 const RELEASE_MARGIN_MS = 100;
 
 let musicOutput: MusicOutput | null = null;
-/** 今の画面で流したい曲の音。まだ鳴り始めていないことがある。 */
 let currentVoice: MusicVoice | null = null;
 const previousVoices = new Set<MusicVoice>();
 let wantedUrl: string | null = null;
 let wantedGain = 1;
 let wantedFadeInSec = FADE_IN_SEC;
-/** 画面が見えなくなって止めた曲と、止めたときの1ループの中の位置（秒）。見えるようになったら、ここから流し直す。 */
 let resumePosition: { url: string; position: number } | null = null;
 let preparedUrls = new Set<string>();
 const trackFiles = new Map<string, Blob>();
@@ -154,7 +145,6 @@ const failedUrls = new Set<string>();
 const decodedTracks = new Map<string, DecodedTrack>();
 const knownTracks = new Map<string, BackgroundMusicTrack>();
 let decodingUrl: string | null = null;
-/** これから流し始める曲を、この時刻（`performance.now()`）まで流し始めない。 */
 let startHeldUntilMs = 0;
 let heldStartTimer: ReturnType<typeof setTimeout> | null = null;
 let unsubscribeUserGesture: (() => void) | null = null;
@@ -166,7 +156,6 @@ export function defineBackgroundMusicTrack(
   return track;
 }
 
-/** 流しうる曲を渡し、流すときに待たせないよう取得しておく。何度呼んでもよい。 */
 export function prepareBackgroundMusic(
   tracks: readonly BackgroundMusicTrack[],
 ): void {
@@ -204,7 +193,6 @@ export function playBackgroundMusic(
   syncBackgroundMusic();
 }
 
-/** 結果の報酬の音のように、BGM と重ねずに聞かせたい音を鳴らしたときに、その音の長さを渡す。 */
 export function holdBackgroundMusicStart(durationMs: number): void {
   startHeldUntilMs = Math.max(startHeldUntilMs, performance.now() + durationMs);
 }
@@ -386,7 +374,6 @@ function retireCurrentVoice() {
   if (!currentVoice) {
     return;
   }
-  // 後の時刻に鳴り始めるよう頼んだだけの曲も、聞こえる前に止め、切り替えた後の画面で鳴らさない。
   if (isAudible(currentVoice)) {
     previousVoices.add(currentVoice);
   } else {
@@ -490,7 +477,6 @@ function createVoice(
   };
 }
 
-/** 読み解いた曲のループする区間の、`position` 秒の位置からループ再生を始める。 */
 function startLoopSource(
   { context }: MusicOutput,
   destination: AudioNode,
@@ -582,7 +568,6 @@ function handOffToLoop(
   }
   voice.stream = null;
   const now = output.context.currentTime;
-  // まだ鳴っていなければ（要素の読み込みや再生の許可を待っていれば）、頭からループを始める。
   if (voice.soundingFrom === null) {
     disposeStream(stream);
     voice.loop = startLoopSource(output, voice.fader, track, now, 0);
@@ -718,7 +703,6 @@ function disposeLoop({ source, gain }: LoopSource) {
   gain.disconnect();
 }
 
-/** 流したい曲がまだ流れておらず、取得し終えて読み解いている間なら、要素に読み込ませておき、流し始めるときに待たせない。 */
 function preloadWantedTrack() {
   const url = getLoadingUrl();
   releaseIdleStreamPlayers(function isWantedStream(playerUrl) {
@@ -805,7 +789,6 @@ async function fetchTrackFile(url: string): Promise<Blob> {
     chunks: [],
     size: 0,
   };
-  // 届いた分は、取得し終える前に流し始められるよう `receivedPart` に溜める。
   receivedPart = part;
   try {
     const reader = response.body.getReader();

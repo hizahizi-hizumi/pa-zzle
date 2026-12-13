@@ -20,7 +20,6 @@ type PourDestinationProps = {
   clocks: PourClocks;
 };
 
-/** 栓を押し込み始めてから奥まで入るまでと、入ってからゴムの縮みが戻るまで。 */
 const STOPPER_PRESS_MS = 25;
 const STOPPER_RELEASE_MS = 70;
 
@@ -33,7 +32,6 @@ function easeInOut(value: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** 栓が上から下りて口に入り、押し込まれて縮み、戻る。 */
 function getStopperStyle(timing: PourTiming, elapsedMs: number) {
   const { stopperStartMs, stopperSeatedMs } = timing;
   const pressStartMs = stopperSeatedMs - STOPPER_PRESS_MS;
@@ -64,10 +62,6 @@ function getStopperStyle(timing: PourTiming, elapsedMs: number) {
   };
 }
 
-/**
- * 注ぎ先。流れが口から液面まで落ち、当たった所が乱れながら液面が上がる。1種類で満ちたらゴム栓をきゅっと差し込む。
- * 同じ注ぎ先へ続けて注いだときは、それぞれの注ぎの液を届いた順に積む。
- */
 export function PourDestination({ animations, clocks }: PourDestinationProps) {
   const stopperRef = useRef<SVGSVGElement>(null);
   const first = animations[0];

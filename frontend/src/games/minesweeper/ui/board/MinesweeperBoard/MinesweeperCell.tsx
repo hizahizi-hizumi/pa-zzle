@@ -12,7 +12,6 @@ import {
 } from "@/games/minesweeper/ui/board/MinesweeperCellFace";
 
 const LONG_PRESS_DELAY_MS = 450;
-/** 未開示マスを押すときだけ使う、色の反応の速さ。 */
 const HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME =
   "transition-[filter] duration-75";
 
@@ -144,7 +143,7 @@ export function MinesweeperCell({
       className={getCellClassName(view)}
     >
       <MinesweeperCellFace view={view} />
-      {/* 浮いたマスは下の縁まで含めた、見えるマスの形のまま覆いから抜く。 */}
+      { }
       <TutorialSpotlight
         active={spotlit}
         className={getMinesweeperBoardCellShapeClassName(view)}

@@ -11,7 +11,6 @@ import {
 
 const { calculateTsumeShogiSpeedFullScoreMs } = _private;
 
-// 誤王手の紛れの無い3手詰と、もっともらしい誤王手・深い紛れがどちらも上限を超える5手詰（問題集のレベル5 の最大）の作業の量。
 const lightWorkload: TsumeShogiSolveWorkload = {
   plies: 3,
   rootChecks: 3,
@@ -25,9 +24,7 @@ const heavyWorkload: TsumeShogiSolveWorkload = {
   deepDecoyCount: 26,
 };
 
-// 8秒 + 攻方2手 × 4秒 + 王手3 × 2秒。
 const lightFullScoreMs = 22_000;
-// 8秒 + 攻方3手 × 4秒 + 王手14 × 2秒 + もっともらしい誤王手20（上限） × 4秒 + 深い紛れ10（上限） × 6秒。
 const heavyFullScoreMs = 188_000;
 
 function scoreAt(

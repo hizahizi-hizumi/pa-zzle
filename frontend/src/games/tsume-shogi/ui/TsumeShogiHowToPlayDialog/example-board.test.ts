@@ -38,7 +38,6 @@ import {
   type TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 
-/** 例の盤面に、操作を順に行う。玉方の応手を待つ手は、本番と同じく間を置いた後の応手まで進める。 */
 function performAll(
   board: TsumeShogiExampleBoard,
   actions: readonly TsumeShogiExampleAction[],
@@ -49,14 +48,12 @@ function performAll(
   }, board);
 }
 
-/** 手がかりに従って押す操作。 */
 function toAction(
   hint: NonNullable<ReturnType<typeof getTsumeShogiExampleHint>>,
 ): TsumeShogiExampleAction {
   return hint;
 }
 
-/** 本番の session で、選んでいる駒を `to` へ指したときに、着手させるか（成るかを選ばせる手も含む）。 */
 function acceptsByProduction(
   session: TsumeShogiSession,
   to: TsumeShogiSquare,

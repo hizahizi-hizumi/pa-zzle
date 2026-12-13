@@ -21,7 +21,6 @@ export const clearWaveKeyframes: Keyframe[] = [
   { transform: "translateY(0)" },
 ];
 
-/** 完成演出の始まりから、`order` 番目（0 始まり）のタイルが持ち上がり始めるまでの時間。 */
 export function getClearWaveTileDelayMs(order: number): number {
   return CLEAR_WAVE_START_DELAY_MS + order * CLEAR_WAVE_STAGGER_MS;
 }

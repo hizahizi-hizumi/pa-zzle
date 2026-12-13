@@ -25,7 +25,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** 動かした要素を記録する、Web Animations API の動き。 */
 const animate = vi.fn();
 
 beforeEach(() => {
@@ -41,12 +40,10 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** 遊び方と同じく、元に戻すボタンを持つ面に置いて描く。 */
 function renderInPanel(example: ReactNode) {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
 
-/** 違反の印が出るのを待つ。 */
 function waitForMarks() {
   act(() => {
     vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
@@ -57,7 +54,6 @@ function press(name: RegExp) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
-/** 例の判定の言葉。図の名前は、見えている判定の言葉から付く。 */
 function readVerdict(): string | null {
   return (
     ["できない", "できる", "途中"].find(
@@ -79,7 +75,6 @@ function readHintedCells(): string[] {
   return readCellNames().filter((name) => name.includes("押すと"));
 }
 
-/** 鳴らした音の、音声ファイルの名前。 */
 function listPlayedSounds(): (string | undefined)[] {
   return vi
     .mocked(playSound)
@@ -88,7 +83,6 @@ function listPlayedSounds(): (string | undefined)[] {
     );
 }
 
-/** 現れる動き（数字が点くちらつき）を数字に掛けたマスの名前。 */
 function readAppearingCells(): string[] {
   const appearingDigits = animate.mock.contexts.filter(
     (element): element is Element =>

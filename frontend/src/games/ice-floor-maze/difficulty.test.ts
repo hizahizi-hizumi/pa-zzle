@@ -114,7 +114,6 @@ function tactics(
     features: {
       ...baseTactics,
       ...features,
-      // 床の無い盤面の、床で区切った読み深さは元の読み深さと同じ。
       floors: features.floors ?? {
         ...baseTactics.floors,
         splitReadingDepth: readingDepth,
@@ -123,7 +122,6 @@ function tactics(
   };
 }
 
-/** 床で止まる手とおとりの床が1つずつある、採用条件を満たす床の働き。 */
 const usefulFloors: IceFloorMazeTacticFeatures["floors"] = {
   floorCount: 2,
   usedFloorCount: 1,

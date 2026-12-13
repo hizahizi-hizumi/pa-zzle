@@ -17,7 +17,6 @@ type CollectionTowersProps = {
   onSelect: (id: string) => void;
 };
 
-/** 全ゲームの量と評価の分布。1片は一定数の問題ではなく、柱全体で各ゲームの量を表す。 */
 export function CollectionTowers({
   items,
   selectedId,

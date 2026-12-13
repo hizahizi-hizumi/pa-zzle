@@ -1,4 +1,3 @@
-/** 盤面の立体感に合わせ、布・支柱・台座を一つの駒として描く。 */
 export function RaisedFlag() {
   return (
     <svg viewBox="0 0 32 32" className="size-[74%]" aria-hidden="true">

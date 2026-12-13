@@ -80,12 +80,9 @@ export type BridgesPlay = GamePlay<
     board: BridgesProblem;
     bridges: readonly BridgeCount[];
     islandStatuses: readonly BridgesIslandStatus[];
-    /** どの島も数字とちょうどなのに全部の島がつながっていない間の、島の組の数。そうでない間は `null`。 */
     separatedGroupCount: number | null;
     undoCount: number;
-    /** 盤面を戻す・リセットの後は `null`。 */
     edgeNotice: BridgesEdgeNotice | null;
-    /** `direction` を省くと 1本 → 2本 → なし に回す。 */
     cycleEdge: (edge: number, direction?: BridgesCycleDirection) => void;
   };
 
@@ -111,7 +108,6 @@ function createPlayState(
   };
 }
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createBridgesResult(
   sessionResult: BridgesSessionResult,
   workload: BridgesSolveWorkload,

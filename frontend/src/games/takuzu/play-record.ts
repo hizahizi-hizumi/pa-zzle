@@ -38,7 +38,6 @@ type TakuzuPlayRecordPayload = {
   performance: TakuzuRecordedPerformance;
 };
 
-/** 待ったを入れる前の記録には待ったの回数が無い。その記録は待った0回として読む。 */
 type TakuzuRecordedPerformance = Omit<TakuzuSessionResult, "undoCount"> & {
   undoCount?: number;
 };
@@ -58,7 +57,6 @@ type CreateTakuzuPlayRecordInput = {
   result: TakuzuSessionResult;
 };
 
-/** 置き直しと待ったは、どちらも1回ごとに1回以上の入力を伴うので、入力回数を超えない。 */
 function isTakuzuPerformance(
   value: unknown,
 ): value is TakuzuRecordedPerformance {

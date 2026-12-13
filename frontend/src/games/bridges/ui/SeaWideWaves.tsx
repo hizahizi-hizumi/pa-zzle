@@ -12,7 +12,6 @@ const wideWaveTile = {
   ],
 } as const;
 
-/** 見せる範囲は置く側で決める。 */
 export function SeaWideWaves() {
   const id = useId();
   return (

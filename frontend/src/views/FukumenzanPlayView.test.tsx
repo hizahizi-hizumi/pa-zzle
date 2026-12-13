@@ -47,7 +47,6 @@ const problemId = createProblemId(identity);
 const playPath = `/puzzles/fukumenzan/play/${problemId}`;
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
-/** 文字に札を入れ、メモの切り替えと選びを持つプレイを、プレイ画面が読み戻す所へ保存する。 */
 function saveFukumenzanPlay({
   placements = [],
   notesMode = false,
@@ -137,7 +136,6 @@ describe("FukumenzanPlayView", () => {
     describe("指を離す位置の下に F がある場合", () => {
       beforeEach(() => {
         const [target] = getEquation().getAllByRole("button", { name: "F" });
-        // 指を離した位置の下だけに文字を置く。
         document.elementFromPoint = vi.fn((x: number, y: number) =>
           x === 10 && y === 100 ? target! : null,
         );

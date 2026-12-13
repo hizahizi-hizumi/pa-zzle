@@ -13,7 +13,6 @@ function countStepped(frame: HTMLElement | undefined): number {
   return frame?.querySelectorAll('[data-cell-state="steppedMine"]').length ?? 0;
 }
 
-/** コマの中で、前の操作で押したマスとして無彩の枠で囲んだマスの番号（0から数える）。 */
 function listPressedCells(frame: HTMLElement | undefined): number[] {
   return Array.from(
     frame?.querySelectorAll<HTMLElement>("[data-cell-index]") ?? [],

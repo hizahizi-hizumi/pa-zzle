@@ -5,16 +5,13 @@ import type {
 import { useRef } from "react";
 
 export type TakuzuCellSecondaryClick = {
-  /** マスの `onPointerDown` に渡し、押した入力の種類を覚える。 */
   handlePointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-  /** マスの `onContextMenu` から呼び、マウスの右クリックのときだけ `onSecondaryClick` を呼ぶ。 */
   handleContextMenu: (
     event: ReactMouseEvent<HTMLElement>,
     onSecondaryClick: () => void,
   ) => void;
 };
 
-/** マスの右クリックを、逆の向きに巡らせる操作として受ける。 */
 export function useTakuzuCellSecondaryClick(): TakuzuCellSecondaryClick {
   const lastPointerTypeRef = useRef<string | null>(null);
 

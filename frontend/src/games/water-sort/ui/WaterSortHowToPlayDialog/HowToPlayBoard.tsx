@@ -17,16 +17,10 @@ import { cn } from "@/lib/utils";
 
 type HowToPlayBoardProps = {
   bottles: WaterSortState;
-  /**
-   * - `example`: ルールと操作の例。ゴールの盤面と同じ大きさに見えるボトルで描く。
-   * - `goal`: 入口のゴールの盤面。ボトルの幅は置き場所が `--water-sort-figure-bottle` で決める。
-   */
   size: "example" | "goal";
   sourceBottleIndex: number | null;
   operation: WaterSortOperation | null;
-  /** 渡すと、ボトルを本番の盤面と同じく押せる。渡さない盤面は、本番の盤面と同じく押せないボトルにする（カーソルも普通の形）。 */
   onSelectBottle?: (bottleIndex: number) => void;
-  /** 押す所の手がかりを付けるボトル。ボトルの外に沿う破線の枠と、右下の外の指のアイコンを、動かさずに描く。 */
   hintedBottleIndex?: number | null;
   onClearAnimationComplete?: () => void;
   ref?: Ref<HTMLDivElement>;
@@ -34,14 +28,6 @@ type HowToPlayBoardProps = {
 
 function ignoreBottleSelection() {}
 
-/**
- * 本番の盤面部品で描く、遊び方の盤面。ボトルを1段に並べ、本番と同じく選んだボトルを持ち上げ、注ぐ動きと揺れで応える。
- * ボトルの間は、本番のプレイ画面と同じ、ボトルの幅に対する比にする。
- * 注ぐボトルは注ぎ先の口の上へ移って傾き、注ぎ先の上へボトルの幅の約2倍まで届く。
- * ゴールの盤面は、その高さを盤面の上に取り、一文に重ならないようにする。
- * 例は、動きの無いときに上が空かないよう、選んだ試験管の持ち上げ（本番の盤面と同じ量）だけを盤面の上に取り、面の上の余白をその上の余白にする。
- * 注ぐ間の傾いたボトルは面の上へはみ出して描き、遊び方の送る領域が帯の下で切る。周りの並びは動かさない。
- */
 export function HowToPlayBoard({
   bottles,
   size,
@@ -71,7 +57,6 @@ export function HowToPlayBoard({
       style={
         {
           width: getBottleRowWidth(bottles.length),
-          // 本番の盤面部品に、遊び方の図と同じボトルの間を渡す。
           [WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY]: gap,
         } as CSSProperties
       }

@@ -8,7 +8,6 @@ const CLEAR_GLINT_MS = 220;
 const CLEAR_SUM_POP_MS = 360;
 const CLEAR_FINISH_MS = 520;
 export const MAGIC_SQUARE_CLEAR_HOLD_MS = 280;
-/** 動きを減らす設定と動かせない環境で、そろった盤面を見せてから結果へ進むまでの時間。 */
 export const MAGIC_SQUARE_CLEAR_STILL_HOLD_MS = 600;
 
 const glintKeyframes: Keyframe[] = [
@@ -33,15 +32,12 @@ const markFlashKeyframes: Keyframe[] = [
 ];
 
 type ClearStage = {
-  /** マスの光の層。 */
   layer: "first" | "second";
-  /** その段でなぞるマスと、列の端から数えた位置。なぞらないマスは `null`。 */
   getSweepPosition: (
     row: number,
     column: number,
     size: number,
   ) => number | null;
-  /** その段で弾ませる合計の `data-line-kind`。 */
   lineKind: "row" | "column" | "diagonal";
 };
 

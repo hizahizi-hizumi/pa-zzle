@@ -6,13 +6,8 @@ import { cn } from "@/lib/utils";
 
 function ignoreFigurePress() {}
 
-/**
- * プレイ画面の下の帯と同じ並びで、待ったの丸の左に状態の知らせを出した、押しても何も起きない静止の図。
- * 知らせの言葉は卓の地の上に出るので、プレイ画面と同じ卓の地の上に置く。
- */
 export function StuckNoticeFigure() {
   return (
-    // 押せない1枚の絵として、読み上げでは名前だけを伝える。
     <div role="img" aria-label="盤面の下に出る知らせ">
       <div
         aria-hidden="true"

@@ -13,11 +13,11 @@ import { UnitVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/To
 import { useTouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example";
 import { cn } from "@/lib/utils";
 
-/**
- * 例の下に添える言葉。
- * - `unit`: 形のルールの判定（✓ できる / ✕ できない / 途中）。盤面の範囲の行・列・ブロックで判定する。
- * - `given`: 最初からある数字のルールの判定（✓ 変えられる / ✕ 変えられない）と、2つの数字の色の凡例。
- */
+
+
+
+
+
 type TouchableExampleCaption = "unit" | "given";
 
 type TouchableExampleProps = {

@@ -55,7 +55,6 @@ type Placement = { piece: ReflectionPiece; cellIndex: number };
 const size = solution.size;
 const entries = listReflectionEntries(size);
 
-/** ピースごとに、その働きを伝えるルール。向きの違う斜め鏡・両面鏡は同じ働き。 */
 const ruleByPiece = {
   slash: "mirror",
   backslash: "mirror",
@@ -121,7 +120,6 @@ function stockAt(board: ReflectionBoard): Record<ReflectionPiece, number> {
   });
 }
 
-/** 盤面の空きマスに、ストックに残るピースのどれかを1つ置く手。 */
 function listPlacements(
   board: ReflectionBoard,
   pieces: readonly ReflectionPiece[],
@@ -150,7 +148,6 @@ function listStockPieces(board: ReflectionBoard): ReflectionPiece[] {
   return reflectionPieces.filter((piece) => stock[piece] > 0);
 }
 
-/** 手順の始めの盤面で、手順で選べる置き方。選ばせないマスとピースは手順のものに限る。 */
 function listStepOptions(step: ReflectionTutorialStep): Placement[] {
   const start = getStepStartBoard(step);
   const choosesPiece = step.choice === "piece" || step.choice === "both";
@@ -162,7 +159,6 @@ function listStepOptions(step: ReflectionTutorialStep): Placement[] {
   );
 }
 
-/** 置き方のうち、外周ヒント `entry` を一致させるもの。 */
 function filterMatching(
   board: ReflectionBoard,
   placements: readonly Placement[],
@@ -173,7 +169,6 @@ function filterMatching(
   );
 }
 
-/** 手順の決め手の外周ヒントのうち、光を見せる最初のもの。 */
 function lightEntryOf(step: ReflectionTutorialStep): ReflectionEntry {
   const [entry] = step.reasonEntries;
   if (!entry) {
@@ -193,7 +188,6 @@ function performAll(
   );
 }
 
-/** ストックで種類を選んでからマスに置く。前の手で同じ種類を選んだままなら、選び直さない。 */
 function place(progress: Progress, { piece, cellIndex }: Placement): Progress {
   const { selection } = progress.boardState.session;
   const selected = selection?.type === "stock" && selection.piece === piece;
@@ -207,7 +201,6 @@ function startPlaying(): Progress {
   return finishTutorialIntro(startTutorial(reflectionTutorial));
 }
 
-/** 最初の `count` 個の手順を、手順どおりに置いて終える。 */
 function finishSteps(count: number): Progress {
   return steps.slice(0, count).reduce(place, startPlaying());
 }
@@ -576,7 +569,6 @@ describe("performTutorialAction", () => {
 });
 
 describe("手を離した後の盤面", () => {
-  /** 残りのピースごとに、手を離した直後の盤面と、もう一方を先に置いた盤面。どちらから置いても読みが要るか確かめる。 */
   const freeCases = freePlacements.flatMap((placement) => {
     const others = freePlacements.filter((other) => other !== placement);
     return [
@@ -857,7 +849,6 @@ describe("findReflectionTutorialHint", () => {
     type: "stock",
     piece: freePlacement.piece,
   });
-  // 縦の両面鏡を斜め鏡の置き場所に置いてふさぎ、ストックに置ける物を残さない。
   const wrongCellIndex = freePlacement.cellIndex;
   const wrong = place(freePlaying, {
     piece: otherFreePlacement.piece,
@@ -939,7 +930,6 @@ describe("一言", () => {
     pieceRuleMessages,
     describeLight,
   } = _private;
-  /** 光の行き先ごとに、盤面で起こりうるいちばん長い言い方。 */
   const longestLights = (["top", "left"] as const).map((side) =>
     describeLight(
       { size, cells: Array.from({ length: size * size }, () => null) },

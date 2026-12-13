@@ -18,7 +18,6 @@ type FukumenzanResultScreenProps = GamePlayResultScreenProps<
   FukumenzanResult
 >;
 
-/** 内訳はこのプレイの点と、点に入らない操作の回数だけにする。 */
 function listScoreBreakdown(result: FukumenzanResult) {
   return [
     ...listScoreBreakdownMetrics(result.score, FUKUMENZAN_SCORE_MAXIMUMS),
@@ -40,7 +39,6 @@ export function FukumenzanResultScreen({
     <GameResultScreen
       gameName={FUKUMENZAN_DISPLAY_NAME}
       difficultyLabel={getDifficultyLabel(difficulty)}
-      // 点は速さだけなので、主な成績は点を決める時間と基準時間だけにする。
       metrics={[
         createElapsedTimeMetric(result),
         createSpeedFullScoreMetric(result.speedRule),

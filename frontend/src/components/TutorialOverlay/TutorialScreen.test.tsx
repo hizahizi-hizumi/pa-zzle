@@ -17,10 +17,8 @@ const intro = {
   startCaption: "最初はこの形です",
 };
 
-/** 名前を上部へ戻し始めてから、ルールと一言を出し始めるまでの間。 */
 const revealAfterNameDelayMs = 350;
 
-/** 名前を上部へ戻し終え、ルールと一言を出し終えるまでに十分な間。 */
 const introFinishEnoughMs = 1000;
 
 afterEach(() => {
@@ -55,7 +53,6 @@ function pressNext(): void {
 
 describe("TutorialScreen", () => {
   let onIntroEnd: ReturnType<typeof vi.fn<() => void>>;
-  // 盤面に渡された導入の場面。
   let boardIntro: TutorialBoardIntro | undefined;
 
   beforeEach(() => {

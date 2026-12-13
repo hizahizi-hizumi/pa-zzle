@@ -32,16 +32,16 @@ const SPARKLE_COUNT = 8;
 const SPARKLE_REACH = 1.15;
 const SWEEP_DURATION_MS = 520;
 const SWEEP_DELAY_MS = 60;
-/** 光の帯が氷の面を渡りきって外へ抜けるまでの、余分な距離。 */
+
 const SWEEP_OVERRUN = 2;
 /** 光の帯は、岩場の上を渡っても岩が白く褪せて見えない薄さにする。 */
 const SWEEP_OPACITY = 0.3;
 
-/** 4つの先のとがった、小さなきらめき。 */
+
 const sparklePath =
   "M0 -0.1Q0.015 -0.015 0.1 0Q0.015 0.015 0 0.1Q-0.015 0.015 -0.1 0Q-0.015 -0.015 0 -0.1Z";
 
-/** 完成演出。ゴールの印から明かりが氷の下へ広がり、輪が3つ続けて広がり、きらめきが八方へ散り、氷の面を光の帯が1度だけ渡る。 */
+
 export function IceFloorMazeClearEffects({
   ref,
   board,

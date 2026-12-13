@@ -41,11 +41,6 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * 盤面が変わった操作の知らせ。`cellIndex` は押したマス。
- * - `cells-opened`: 安全なマスを開いた。数字マスを押して周りをまとめて開いたときも含む。`openedCellCount` は連鎖して開いた数も含む。
- * - `mine-stepped`: 地雷を踏んだ。同じ操作で安全なマスも開いたときは `openedCellCount` に数える。
- */
 export type MinesweeperOperation =
   | {
       id: number;
@@ -64,7 +59,6 @@ export type MinesweeperOperation =
 
 export type MinesweeperResultProblemFacts = {
   mineCount: number;
-  // 問題の初期開示状態から安全なマスをすべて開くのに要る、開く操作の最小回数。速さの基準時間に使う。
   minimumOpenCount: number;
 };
 
@@ -75,7 +69,6 @@ export type MinesweeperResult = MinesweeperSessionResult &
     score: MinesweeperPlayScore;
   };
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createMinesweeperResult(
   sessionResult: MinesweeperSessionResult,
   problemFacts: MinesweeperResultProblemFacts,

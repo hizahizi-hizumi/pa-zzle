@@ -16,11 +16,9 @@ type SlidePuzzleTileFaceProps = {
   tile: SlidePuzzleTile;
   boardSize: SlidePuzzleBoardSize;
   ref?: Ref<HTMLSpanElement>;
-  /** タイルの面に重ね、面と一緒に揺れ・持ち上がる物。 */
   children?: ReactNode;
 };
 
-/** 大きさは外側の要素に合わせ、押した・フォーカスした見え方は外側の `group` に従う。 */
 export function SlidePuzzleTileFace({
   tile,
   boardSize,

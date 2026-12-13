@@ -73,7 +73,6 @@ export function isExampleChanged(
   return !isSameState(createExamplePuzzleState(example), state);
 }
 
-/** 例の今の入力の姿。盤面のほかに、選んでいる物・運んでいる札・メモの切り替え。 */
 export type FukumenzanExampleInput = {
   selection: FukumenzanSelection;
   drag: FukumenzanCardDrag | null;
@@ -107,10 +106,6 @@ function isDragged(
     : drag.fromLetter === null && drag.digit === target.digit;
 }
 
-/**
- * 手を打った後の盤面。本番の入力が同じ手で呼ぶ遷移で求める。選ぶ・選ぶのをやめる・メモを押す手は盤面を変えない。
- * 文字から札への手は、文字に入っている札なら元の所へ戻し、ほかの札ならその札を文字に入れる。
- */
 function applyExampleMove(
   problem: FukumenzanEquation,
   state: FukumenzanPuzzleState,
@@ -162,10 +157,6 @@ function applyExampleMove(
   );
 }
 
-/**
- * 例が見せる手をどこまで打ったか。盤面が手を打っていった途中の形のどれかで、その手の前の手がメモを押す手ならメモがオンの
- * ままのときの、打ち終えた手の数。手の道から外れていれば `null`。
- */
 export function findExampleStep(
   example: FukumenzanHowToPlayExample,
   state: FukumenzanPuzzleState,
@@ -192,7 +183,6 @@ export function findExampleStep(
   return null;
 }
 
-/** 札と文字の間の手か。文字から文字・札から札の手、メモの切り替えを押す手は含めない。 */
 function isLetterCardPair(
   move: FukumenzanExampleMove & { to: FukumenzanExampleTarget },
 ): boolean {
@@ -200,11 +190,6 @@ function isLetterCardPair(
   return kinds.includes("letter") && kinds.includes("card");
 }
 
-/**
- * 1つの手の、次に押す所。押すか運ぶ手は、1つ目を押して選んでも運び始めても2つ目へ進める。運ぶだけの手は、運び始めたときだけ
- * 進める。札と文字の間の手は、2つ目を先に押して選んでも1つ目を示す。運んでいる間は、運んでいる札の元の所の手がかりを消して
- * 落とし先を示す。手を始める所は、何も選んでいないときに示す。
- */
 function findMoveHint(
   problem: FukumenzanEquation,
   move: FukumenzanExampleMove,
@@ -219,24 +204,18 @@ function findMoveHint(
       ? move.to
       : null;
   }
-  // 運ぶだけの手は、押して選んでも手にならないので、運び始めるまで1つ目を示す。
   if (move.gesture === "drag") {
     return move.from;
   }
   if (isSelected(problem, move.from, selection)) {
     return move.to;
   }
-  // 札と文字の間の手は、どちらを先に押しても同じ手になるので、2つ目を先に選んだら1つ目を示す。
   if (isLetterCardPair(move) && isSelected(problem, move.to, selection)) {
     return move.from;
   }
   return selection === null ? move.from : null;
 }
 
-/**
- * 次に押す所。触る前の姿から例の手を順に打っていく途中でだけ示し、手を打ち終えたら消す。
- * 付け外しの手は、1つ目を選んでいる間、付けた後も2つ目を示し続ける。
- */
 export function findExampleHint(
   example: FukumenzanHowToPlayExample,
   state: FukumenzanPuzzleState,
@@ -256,20 +235,13 @@ export function findExampleHint(
   return findMoveHint(problem, moves[step]!, input);
 }
 
-/** 判定。埋まるまで決まらない間は `incomplete`。 */
 export type FukumenzanExampleJudgement =
   | "allowed"
   | "disallowed"
   | "incomplete";
 
-/** 足し算の例で、合うと言うまでに埋める桁。一の位と十の位。 */
 const SUM_JUDGED_COLUMN_COUNT = 2;
 
-/**
- * 今の盤面の判定。どちらも本番の知らせと同じ関数で求める。
- * - 先頭の0: 先頭の文字のどれかが0ならできない。先頭の文字が全部埋まって0が無ければできる。
- * - 足し算: 本番が計算違いの印を付ける桁が1つでもあれば合わない。印が無く、一の位と十の位が埋まっていれば合う。
- */
 export function judgeExample(
   verdict: FukumenzanExampleVerdict,
   state: FukumenzanPuzzleState,
@@ -298,7 +270,6 @@ export function judgeExample(
     : "incomplete";
 }
 
-/** 例が教えるルールとは別のルールの印が盤面に出ているときに、判定の下に添えるわけ。出ていなければ `undefined`。 */
 export function describeOtherRuleMark(
   verdict: FukumenzanExampleVerdict,
   state: FukumenzanPuzzleState,
@@ -314,7 +285,6 @@ export function describeOtherRuleMark(
     : undefined;
 }
 
-/** 桁の呼び名。一の位から順に並べる。 */
 const placeNames = ["一", "十", "百", "千", "万"] as const;
 
 /**
@@ -338,7 +308,6 @@ export function describeRuleReason(
   return `${places.join("・")}の位が合わない`;
 }
 
-/** 桁の足し算の項と和。足す数の文字のどれかが空なら `null`。 */
 function sumColumn(
   problem: FukumenzanEquation,
   state: FukumenzanPuzzleState,
@@ -356,11 +325,6 @@ function sumColumn(
   return { terms, total: terms.reduce((sum, term) => sum + term, 0) };
 }
 
-/**
- * 繰り上がりが2になる例の下の言葉。どの手を打っても、その盤面の一の位と十の位の足し算を言う。
- * 十の位が埋まれば十の位の足し算と、合うか（解けたらそのこと）を、まだなら一の位の足し算と繰り上がりを言う。
- * 一の位も埋まっていなければ `undefined`。
- */
 export function describeCarrySum(
   state: FukumenzanPuzzleState,
   problem: FukumenzanEquation,

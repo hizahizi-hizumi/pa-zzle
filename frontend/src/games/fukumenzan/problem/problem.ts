@@ -20,7 +20,6 @@ export const FUKUMENZAN_PROBLEM_LETTERS = "ABCDEFGHJKLMNPRTUVWXY";
 /** identity の形を変えたら上げる。式の文字列だけで問題が決まるので、生成の手順を変えても同じ式は同じ問題になる。 */
 export const FUKUMENZAN_GENERATOR_VERSION = "1";
 
-/** 候補を作る条件。足す数の桁の数を上から並べる。 */
 export type FukumenzanGenerationConditions = {
   addendLengths: readonly number[];
 };
@@ -34,7 +33,6 @@ export type FukumenzanProblemIdentity = {
   conditions: FukumenzanGenerationConditions;
 };
 
-/** 記録に残した問題の識別情報。生成器の版が今と違う記録も読み込む。 */
 export type FukumenzanRecordedProblemIdentity = RecordedProblemIdentity;
 
 export type FukumenzanIdentifiedProblem = {
@@ -49,7 +47,6 @@ export function formatFukumenzanEquation({
   return `${addends.join("+")}=${result}`;
 }
 
-/** 形が読めない文字列には `null` を返す。盤面に描けるかは `assertFukumenzanProblem` で確かめる。 */
 export function parseFukumenzanEquation(
   text: string,
 ): FukumenzanEquation | null {
@@ -94,7 +91,6 @@ function isValidProblem(problem: FukumenzanProblem): boolean {
   }
 }
 
-/** 記録など外部から読み戻した値を確かめる。条件は式の文字列から求めたものと一致しなければならない。 */
 export function isCurrentFukumenzanProblemIdentity(
   value: unknown,
 ): value is FukumenzanProblemIdentity {

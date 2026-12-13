@@ -49,12 +49,10 @@ function cellAt(row: number, column: number): number {
   return (row - 1) * solution.size + (column - 1);
 }
 
-/** 1始まりの行の4マス。 */
 function rowCells(row: number): number[] {
   return [1, 2, 3, 4].map((column) => cellAt(row, column));
 }
 
-/** 1始まりの列の4マス。 */
 function columnCells(column: number): number[] {
   return [1, 2, 3, 4].map((row) => cellAt(row, column));
 }
@@ -109,7 +107,6 @@ function withCell(
   };
 }
 
-/** 空きマスをすべての組み合わせで埋め、3つのルールに合う埋め方を返す。 */
 function listSolutions(board: TakuzuBoard): string[] {
   const emptyCellIndices = getEmptyCellIndices(board);
   return Array.from(
@@ -173,7 +170,6 @@ function listTaughtLessons(stepCount: number): TakuzuTutorialLesson[] {
     .flatMap((taught) => (taught.lesson ? [taught.lesson] : []));
 }
 
-/** ルールを伝える手順ごとの、始めた盤面、使わせる見方、前の手順までに使わせた見方、印のマスの解。 */
 const lessonStepCases = takuzuTutorial.steps.flatMap(
   function createLessonStepCase(step, stepIndex) {
     return step.lesson
@@ -237,7 +233,6 @@ const midwayZeroCases = takuzuTutorial.steps.flatMap(
   },
 );
 
-/** 列の4マスが、盤面で3つ続くマスとして示されているか。 */
 function getColumnRunFlags(progress: Progress, column: number): boolean[] {
   const cellViews = getTakuzuTutorialCellViews(
     getTutorialSituation(takuzuTutorial, progress),

@@ -9,7 +9,6 @@ import type { MagicSquareHowToPlayFlowFigure } from "@/games/magic-square/ui/Mag
 
 type CorrectionCountExample = {
   figure: MagicSquareHowToPlayFlowFigure;
-  /** 図の下に、数え方の前に添える流れ。 */
   flow: string;
 };
 
@@ -33,12 +32,6 @@ function getFrameWidth(
   return `min(${columns} * ${MAGIC_SQUARE_EXAMPLE_CELL}, (100cqw - ${arrowCount} * ${arrowWidth} - ${gaps}) / ${frameCount})`;
 }
 
-/**
- * 置き直しに数える直し方と数えない直し方を、置く前から直した後までの姿の流れで並べる。
- * どの姿も、数を置くマスを含む縦の列と、その下の端の合計だけを見せる。数を置くマスは、本番と同じく選んだマスの縁と、
- * 通る列の帯で示す。
- * 図の下に、流れと、本番の数え方で数えた置き直しの回数を「→ 置き直し 1回」の形で添える。
- */
 export function CorrectionCountExamples({
   examples,
 }: CorrectionCountExamplesProps) {

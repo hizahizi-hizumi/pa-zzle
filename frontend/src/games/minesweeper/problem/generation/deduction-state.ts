@@ -18,7 +18,6 @@ export type MinesweeperDeductionState = {
   knownMineCellIndices: ReadonlySet<number>;
 };
 
-/** 開示済みの数字1つが未確定マスへ課す「この集合にちょうど mineCount 個の地雷がある」という制約。 */
 export type MinesweeperNumberConstraint = {
   cellIndices: readonly number[];
   mineCount: number;
@@ -139,7 +138,6 @@ function compareConstraints(
   return left.cellIndices.length - right.cellIndices.length;
 }
 
-/** 確定した安全マスを0連鎖込みで開示し、確定した地雷を既知地雷として記録した局面を返す。 */
 export function applyMinesweeperDeduction(
   state: MinesweeperDeductionState,
   deduction: MinesweeperDeduction,

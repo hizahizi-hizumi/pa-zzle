@@ -91,7 +91,6 @@ const completedProgress = completeTutorial(
 
 const exitStepHoldMs = 700;
 
-/** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 10000;
 
 const introEnoughMs = 8000;

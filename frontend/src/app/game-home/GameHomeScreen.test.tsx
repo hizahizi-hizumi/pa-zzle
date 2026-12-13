@@ -142,7 +142,6 @@ const featureAxes: readonly ZukanFeatureAxis[] = [
     display: { label: "初期数字", valueFormat: { kind: "count", unit: "個" } },
   },
 ];
-/** レベル 3 の問題だけ初期数字の数を変え、ほかのレベルは同じ数にする。 */
 const clueCounts: Record<string, number> = {
   "p-a": 24,
   "p-b": 25,
@@ -310,7 +309,6 @@ function openFromMenu(itemName: string | RegExp) {
   fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
 }
 
-/** 選択肢の読み上げ名は、名前に当たる問題の数を添えた「名前、数問」。 */
 function getFilterOption(
   panel: HTMLElement,
   groupName: string,
@@ -389,7 +387,6 @@ function readLevelCardCount(tab: Element): string | undefined {
     : `${solvedCount} / ${problemCount}`;
 }
 
-/** カードに見せている「解いた数/全問の数」。 */
 function readShownLevelCardCount(tab: Element): string | null | undefined {
   return tab.querySelector(
     '[aria-hidden="true"]:not([data-level-mosaic]):not([data-unseen-change-mark])',
@@ -933,7 +930,6 @@ describe("GameHomeScreen", () => {
     describe("詳細を台紙に重ねる幅で、マスを選んだ場合", () => {
       const detailHeight = 140;
       const playRandomRowHeight = 44;
-      /** 詳細が覆う「ランダムに遊ぶ」の行と、台紙との間の高さ。 */
       const playRandomRowCoverHeight = playRandomRowHeight + 8;
 
       beforeEach(() => {
@@ -1640,7 +1636,6 @@ describe("GameHomeScreen", () => {
       ).length;
     }
 
-    /** 押していく演出が台紙の外に重ねて描く効果の層。 */
     function queryStampEffectLayers(): NodeListOf<Element> {
       return document.querySelectorAll("[data-zukan-stamp-effects]");
     }

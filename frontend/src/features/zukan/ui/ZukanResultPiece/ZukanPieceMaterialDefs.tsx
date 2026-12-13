@@ -8,7 +8,6 @@ type ZukanPieceMaterialDefsProps = {
   clips: readonly { id: string; path: string }[];
 };
 
-/** ピースの質感が参照する、面の階調と、ピースの輪郭の切り抜き。SVG の中に置く。 */
 export function ZukanPieceMaterialDefs({
   lightId,
   clips,

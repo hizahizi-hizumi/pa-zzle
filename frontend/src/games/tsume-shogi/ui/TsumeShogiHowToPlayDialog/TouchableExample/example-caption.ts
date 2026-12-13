@@ -17,11 +17,6 @@ import type {
   TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 
-/**
- * 判定の下に添えるわけ。
- * - `ruleReason`: 例が教えるルールそのもののわけ（二歩・打歩詰・行き所の無い駒）。盤面から読み取りにくいので押す前から添える。
- * - `reason`: 例が教えるルールとは別のルールで指せなかったわけ。
- */
 export type TsumeShogiExampleCaptionReason = {
   reason: string | null;
   ruleReason: string | null;
@@ -52,7 +47,6 @@ const noReason: TsumeShogiExampleCaptionReason = {
   ruleReason: null,
 };
 
-/** 指せなかったわけの言葉。例の盤面の下に収まる短い言葉にする。本番とチュートリアルの「王手にならない手」にそろえる。 */
 const rejectionReasonLabels = {
   "not-check": "王手にならない",
   "double-pawn": "同じ列に歩がある",
@@ -61,13 +55,11 @@ const rejectionReasonLabels = {
   unreachable: "動けない升",
 } as const satisfies Record<TsumeShogiExampleRejectionReason, string>;
 
-/** 札の凡例の言葉。札は、その手を指せるか（`check`）と、指して詰むか（`mate`）。 */
 const candidateLabels = {
   check: { allowed: "指せる", disallowed: "指せない" },
   mate: { allowed: "詰む", disallowed: "詰まない" },
 } as const;
 
-/** 持駒を打つ手は「打つ」、盤上の駒の手は「指す」と言う。試す前と、着手させなかった後の言葉。 */
 const playableLabels = {
   drop: { allowed: "打てる", disallowed: "打てない" },
   board: { allowed: "指せる", disallowed: "指せない" },
@@ -82,16 +74,11 @@ const playedLabels = {
   board: { allowed: "指せた", disallowed: "指せない" },
 } as const satisfies Record<"drop" | "board", HowToPlayVerdictLabels>;
 
-/** 詰む札の例で、指した後の言葉。 */
 const matedLabels: HowToPlayVerdictLabels = {
   allowed: "詰んだ",
   disallowed: "詰まなかった",
 };
 
-/**
- * 指せなかったわけ。王手だけを指せるルールの例は、王手にならないことを盤面の札で読ませるので、そのわけは添えない。
- * 打てない手を教える例（二歩・打歩詰・行き所の無い駒）は、教えるルールそのもののわけを添える。ほかのわけは別のルールのわけとして添える。
- */
 function describeReason(
   reason: TsumeShogiExampleRejectionReason,
   caption: TsumeShogiExampleCaption,
@@ -129,10 +116,6 @@ function describeRejection(
   };
 }
 
-/**
- * 例の下の1行。どれも今の盤面と、最後に試した手から求め直す。
- * 盤面に何も添えない姿（操作の例と、詰まない筋で手数が尽きたあとなど）は `null` にし、行の高さだけを取る。
- */
 export function describeTsumeShogiExampleCaption(
   board: TsumeShogiExampleBoard,
   example: TsumeShogiHowToPlayExample,

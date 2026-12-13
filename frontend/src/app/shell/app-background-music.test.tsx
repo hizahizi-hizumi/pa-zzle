@@ -57,19 +57,16 @@ function renderPlayScreen(initialProps: PlayScreenMusicState) {
   );
 }
 
-/** 最後に流すよう頼んだ曲の URL と、掛ける大きさ。 */
 function getLastPlayedMusic() {
   const [track, options] = vi.mocked(playBackgroundMusic).mock.lastCall ?? [];
   return { url: track?.url ?? null, gain: options?.gain };
 }
 
-/** 最後に流すよう頼んだ曲の、切り替え方の種類。 */
 function getLastTransitionKind() {
   const [, options] = vi.mocked(playBackgroundMusic).mock.lastCall ?? [];
   return options?.transition?.kind;
 }
 
-/** 画面に合わせて BGM を流し、画面を移れるようにする。 */
 function renderAppBackgroundMusic(path: string) {
   return renderHook(
     () => {

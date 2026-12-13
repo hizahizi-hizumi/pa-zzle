@@ -4,7 +4,6 @@ import { Link } from "@/router";
 type BrandIdentityHeaderProps = {
   linkToHome?: boolean;
   size?: "compact" | "regular";
-  /** プレイ中はゲームの地を使い、それ以外ではブランドの反転面を使う。 */
   surface?: "brand" | "game";
   /** 全画面のプレイ・結果では、上端の面をブラウザが参照できるよう固定する。 */
   pinned?: boolean;

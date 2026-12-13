@@ -48,7 +48,6 @@ afterEach(() => {
   vi.mocked(playLayeredSound).mockClear();
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(
   example: ReflectionHowToPlayExample,
   caption?: TouchableExampleCaption,
@@ -75,7 +74,6 @@ function readClueLabels(): (string | null)[] {
     .map((clue) => clue.getAttribute("aria-label"));
 }
 
-/** 手がかりを付けた所の読み上げ名。 */
 function readHintedLabels(): (string | null)[] {
   return Array.from(
     document.querySelectorAll("[data-how-to-play-press-hint]"),

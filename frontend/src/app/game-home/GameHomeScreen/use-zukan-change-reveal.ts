@@ -36,9 +36,7 @@ const notStarted: ZukanStampProgress = {
   landedSlotCount: 0,
 };
 
-/** 台紙を寄せるスクロールの長さ。ブラウザのなめらかなスクロールより短く決まった長さにし、押す間を空けすぎない。 */
 const SHEET_SCROLL_DURATION_MS = 220;
-/** 押してから離すまでに動いた距離がこれ未満なら、スクロールではなくタップとみなす。 */
 const TAP_SLOP_PX = 10;
 const SKIP_TAP_CLICK_WAIT_MS = 600;
 
@@ -66,22 +64,15 @@ function readSpan(element: Element): ZukanVerticalSpan {
   return { top, bottom };
 }
 
-/** `MOTION_EASING.standard` と同じ向きの形を、スクロール位置の計算に使う。 */
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 type SheetScrollConditions = {
-  /** 寄せている途中でも、これが成り立ったら寄せ終えたものとする。 */
   isReached: () => boolean;
-  /** 利用者が台紙を触ったなど、寄せるのをやめて先へ進むか。 */
   isInterrupted: () => boolean;
 };
 
-/**
- * 台紙を `top` へ `SHEET_SCROLL_DURATION_MS` で寄せ、寄せ終えるか、途中で `isReached` か `isInterrupted` が成り立ったら `onSettled` を呼ぶ。
- * 動かす必要が無ければすぐ呼ぶ。戻り値は寄せるのをやめる関数で、やめたあとは呼ばない。
- */
 function scrollSheet(
   scroller: HTMLElement,
   top: number | null,
@@ -152,21 +143,10 @@ function findChangesScrollTop(
 
 type StampRunCallbacks = {
   onProgress: (progress: ZukanStampProgress) => void;
-  /** 最後のマスの動きが終わったか、飛ばしたとき。 */
   onEnd: () => void;
-  /** タップで飛ばしたとき。`target` はタップした要素。`onEnd` より先に呼ぶ。 */
   onSkippedByTap: (target: EventTarget | null) => void;
 };
 
-/**
- * 台紙 `scroller` の、押す順に並べた位置 `indices` のマスを押していく。
- * 変化したマス全体が見えるよう台紙をスクロールし、スクロールの終わりと前回の姿を見せる最短の時間を待ってから押し始める。
- * 押す回ごとに、次のマスが見えていなければ追ってスクロールし、次のマスが見えたところで押す。押す前に見えていないマスは動かさず、その回にマスの姿だけを変える。
- * 回ごとに、押したマスのうち最も重い変化のマスだけが音を鳴らす。押す前に見えていないマスは鳴らさない。
- * 利用者が台紙をスクロールし始めたら、追うスクロールはやめる。タップ（ほとんど動かさずに離す）かキーを押すと最後の姿まで飛ばす。
- * 粒や衝撃波は台紙の外に重ねた層に描き、飛ばしたときもやめたときも層ごと片付ける。
- * 戻り値は、`onEnd` を呼ばずにやめる関数。
- */
 function runZukanStamps(
   scroller: HTMLElement,
   indices: readonly number[],
@@ -390,31 +370,21 @@ function runZukanStamps(
 }
 
 type ZukanChangeRevealOptions = {
-  /** 今変化を見せるレベル。見せる変化が無いときと、ページが見えていないときは `null`。 */
   difficulty: DifficultyLevel | null;
   appearance: ZukanChangeAppearance;
-  /** 押す順に並べた、変化したマスの台紙の中の位置。 */
   changeIndices: readonly number[];
-  /** 開いている台紙のスクロール領域。マスは `data-index` に台紙の中の位置を持つ。 */
   scrollerRef: RefObject<HTMLElement | null>;
   /**
    * 演出を飛ばしたタップのクリックも届ける要素か。見方・絞り込みのように、押せば最後の姿まで飛ばしたうえで、そのまま開いてよい操作。
    * ほかの要素では、飛ばすためのタップでマスを選んだりリンクを開いたりしないよう、続くクリックを届けない。
    */
   isClickThroughTarget: (target: EventTarget | null) => boolean;
-  /**
-   * レベル `difficulty` の変化を見せ終えたとき。押していく演出では、最後まで押したときか飛ばしたとき。
-   * 動きを減らす設定では、印を載せた台紙を見せたとき。途中でやめたときは呼ばない。
-   */
   onShown: (
     difficulty: DifficultyLevel,
     appearance: ZukanChangeAppearance,
   ) => void;
 };
 
-/**
- * `difficulty` が変わったり `null` になったりしたときと、画面を離れたときは、`onShown` を呼ばずにやめ、進みを初めに戻す。
- */
 export function useZukanChangeReveal(
   options: ZukanChangeRevealOptions,
 ): ZukanStampProgress {

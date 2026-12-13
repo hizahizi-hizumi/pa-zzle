@@ -19,28 +19,16 @@ import type { IceFloorMazeHowToPlayExample } from "@/games/ice-floor-maze/ui/Ice
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type { GameProgress } from "@/games/play";
 
-/** 盤面へ渡す、例の今の姿と手。 */
 type IceFloorMazeTouchableExample = {
   board: IceFloorMazeExampleBoard;
-  /** 直前の成立した滑り。本番と同じく、動けなかった手では変えない。 */
   lastSlide: IceFloorMazeLastSlide | null;
-  /** 直前の手が動けなかったときだけ値を持つ。 */
   blockedInput: IceFloorMazeBlockedInput | null;
-  /** ゴールで止まってから、本番の完成演出を終えるまで `true`。 */
   clearing: boolean;
-  /** ゴールで止まった後は、本番と同じく受け付けない。 */
   playing: boolean;
   slide: (direction: IceFloorMazeDirection) => void;
   completeClearAnimation: () => void;
 };
 
-/**
- * 触れる例の状態。滑らせる手を本番の `puzzle/` の関数で打ち、本番の盤面部品へ本番のプレイと同じ形の直前の滑りと
- * 動けなかった手を渡すので、滑る・止まる・崩れる・割れる・押し出す・押し戻されるの動きと音が本番と同じになる。
- * ゴールで止まったら本番の完成演出を返し、それからは受け付けない。
- * 手を打つたびに、盤面が最初の姿と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- * `example` は最初の描画のときだけ読み、変わっても例を作り直さない。
- */
 export function useTouchableExample(
   example: IceFloorMazeHowToPlayExample,
 ): IceFloorMazeTouchableExample {
@@ -93,7 +81,6 @@ export function useTouchableExample(
           goal,
           slide: input.slide,
           isClearingMove: isIceFloorMazeExampleCleared(next),
-          // 例ではもうゴールに止まれないことを知らせない。
           entersTrap: false,
         }),
       );

@@ -61,21 +61,21 @@ type BridgesBoardProps = {
   bridges: readonly BridgeCount[];
   islandStatuses: readonly BridgesIslandStatus[];
   edgeNotice: BridgesEdgeNotice | null;
-  /** クリアしてから演出を終えるまで `true`。 */
+
   clearing: boolean;
   /**
    * 全部の島がつながった後か。完成演出を終えて結果へ移る間も、明るい木の色の橋で完成した姿のまま描く。
    */
   solved?: boolean;
   interactionDisabled: boolean;
-  /** 画面全体の海の上に置くプレイ画面では描かない。 */
+
   showsSea?: boolean;
-  /** 辺に一時的に重ねる合図。通常のプレイでは渡さない。 */
+
   cues?: readonly BridgesBoardCue[];
-  /**
-   * チュートリアルで手を引いている間に押させる辺。帯の中のどこを押しても、その辺として受ける。
-   * 交わる辺と重なる所でも、狙いはこの辺に決まる。通常のプレイと、手を離した後は渡さない。
-   */
+
+
+
+
   guidedEdges?: readonly number[];
   /**
    * 指で触れたときに、ページのスクロールを止める範囲。
@@ -85,21 +85,21 @@ type BridgesBoardProps = {
    * マウスとペンの振る舞いは変えない。
    */
   touchScrollLock?: "board" | "islands";
-  /**
-   * チュートリアルで決め手を見せている間、盤面の覆いから抜いて元の明るさで見せる島と辺。渡している間は盤面を覆う範囲にする。
-   * 通常のプレイでは渡さない。
-   */
+
+
+
+
   spotlight?: BridgesBoardSpotlight | null;
-  /** `gesture` は、どう押して回したか。遊び方の例が、文の言う手で回したかを見分けるのに使う。 */
+
   onCycleEdge: (edge: number, gesture: BridgesEdgeGesture) => void;
-  /** マウスの右クリックで使う。渡さなければ右クリックでは回さない。 */
+
   onCycleEdgeBackward?: (edge: number) => void;
-  /**
-   * 押したが、どの辺の橋も回さず、島も選ばなかった。`candidates` は線の交わる所のそばを押して候補の2辺を示したとき、
-   * `missed` はそれ以外（線から遠い所、なぞって相手の島の外で離した）。
-   */
+
+
+
+
   onIneffectivePress?: (kind: "candidates" | "missed") => void;
-  /** 2段階の操作の島の選びを置き直すたびに、選んでいる島（無ければ `null`）を受け取る。 */
+
   onSelectIsland?: (island: number | null) => void;
   /**
    * 渡すと、2段階の操作で選んでいる島を、盤面ではなく渡した側が持つ。盤面は選びを置き直すたびに `onSelectIsland` で知らせ、
@@ -109,20 +109,20 @@ type BridgesBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-/**
- * 辺の橋を回した押し方。
- * - `edge`: 島の間を押した。
- * - `drag`: 島から相手の島へなぞった。
- * - `islands`: 島を選んでから相手の島を押した。
- * - `keyboard`: Shift と矢印キーで回した。
- */
+
+
+
+
+
+
+
 export type BridgesEdgeGesture = "edge" | "drag" | "islands" | "keyboard";
 
-/**
- * - `edge`: 線の当たり範囲を押した。`origin` は板を伸ばし始める端の島。`armed` は今離せば回すか（指が同じ線の当たり範囲にあるか）。
- * - `island`: 島を押した。`pairedEdge` は、別の島を選んでいたときの、その島との間の辺。`left` は指が島の陸を出た（なぞりを始めた）か。
- *   `aim` はなぞる指の狙う辺と、今離せば橋を回すか。
- */
+
+
+
+
+
 type Press =
   | {
       kind: "edge";
@@ -140,11 +140,11 @@ type Press =
       aim: DragAim | null;
     };
 
-/**
- * - `edge`: 押せば回る辺。島の間に乗せたときと、選んだ島の相手に乗せたとき。
- * - `island`: 乗せている島。選んだ島が無いときに、その島から架けられる相手を示す。
- * - `candidates`: 最も近い2本の線までの距離がほとんど同じ所に乗せたときの、2辺。
- */
+
+
+
+
+
 type Hover = {
   board: BridgesBoardState;
   edge: number | null;
@@ -160,7 +160,7 @@ type CandidatePress = {
 /** 板の横木を省いて板を太くする、マスの幅（px）。スマホの 9×9 以上の盤面がこれを下回る。 */
 export const COMPACT_CELL_PX = 37;
 
-/** 指で操作を始める所の、最も小さい一辺（px）。 */
+
 const TOUCH_TARGET_MIN_PX = 44;
 
 const CANDIDATE_HINT_MS = 1_200;
@@ -185,7 +185,7 @@ function findIslandButton(
   return boardElement.querySelector(`button[data-island="${island}"]`);
 }
 
-/** 板をこの島から伸ばす。 */
+
 function findNearerEnd(
   board: BridgesBoardState,
   edge: number,
@@ -202,11 +202,11 @@ function findNearerEnd(
 /** 別の問題へ移った後は、前の盤面の島を今の盤面に当てはめない。 */
 type IslandsOnBoard = { board: BridgesBoardState; islands: readonly number[] };
 
-/**
- * 盤面全体の1要素で押した位置を受け、座標から島か辺を決める（`findBoardTarget`）。
- * - 盤面はスクロール・拡大・長押しのメニューに指を奪わせず、押している間はポインターを捕捉する。
- * - キーボードで止まる島は、島ごとのボタン（見えない読み上げの一覧）にする。
- */
+
+
+
+
+
 export function BridgesBoard({
   board,
   bridges,
@@ -229,7 +229,7 @@ export function BridgesBoard({
 }: BridgesBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<SVGSVGElement>(null);
-  /** 橋の変化や阻まれたことが盤面に届いたときに板を動かすのに使う。 */
+
   const [motionOrigin, setMotionOrigin] = useState<{
     edge: number;
     island: number;
@@ -387,7 +387,7 @@ export function BridgesBoard({
     return () => window.clearTimeout(timer);
   }, [candidatePress]);
 
-  // 盤面の外を押したときと Esc キーで、島の選びと候補の表示を解く。
+
   // メニューやダイアログは盤面の外へ描かれるので、そこでの Esc（ダイアログを閉じる操作）は盤面へ流さない。
   const hasSelection = selectedIsland !== null;
   const clearSelection = useEffectEvent(function clearSelection() {

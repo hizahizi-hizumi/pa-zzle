@@ -10,14 +10,11 @@ import {
 
 export type SlidePuzzleDifficultyFeatures = {
   boardSize: SlidePuzzleBoardSize;
-  /** 作業量の対照。 */
   optimalMoveCount: number;
   manhattanDistance: number;
   /** 1 手でマンハッタン距離総和は必ず ±1 変わるので、(最短手数 − マンハッタン距離総和) / 2 に等しい。 */
   detourMoveCount: number;
-  /** ゴール位置にないタイルの枚数。撹拌の広がりの対照。 */
   misplacedTileCount: number;
-  /** 同じ行・列にゴールがあり、ゴールの前後が逆になっているタイル対の数。観測用。 */
   linearConflictPairCount: number;
 };
 

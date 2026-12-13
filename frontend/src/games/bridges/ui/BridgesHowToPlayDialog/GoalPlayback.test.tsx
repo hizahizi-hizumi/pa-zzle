@@ -28,20 +28,16 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_PLANK_INTERVAL_MS, planks } = _private;
 
-/** 板を全部架け終える時刻。 */
 const filledAt =
   GOAL_START_HOLD_MS + (planks.length - 1) * GOAL_PLANK_INTERVAL_MS;
 
-/** クリア演出を始める時刻。 */
 const celebrateAt = GOAL_START_HOLD_MS + planks.length * GOAL_PLANK_INTERVAL_MS;
 
-/** 解の板の枚数。 */
 const solutionPlankCount = goalFigure.steps.reduce(
   (total, { count }) => total + count,
   0,
 );
 
-/** 動き。動かした要素を記録し、終わらせる関数を残す。 */
 let finishAnimations: () => void = () => {};
 const animate = vi.fn(function createPendingAnimation(): Animation {
   let resolve: () => void = () => {};
@@ -76,7 +72,6 @@ function getGoal(): HTMLElement {
   return screen.getByRole("img", { name: "ゴールの盤面" });
 }
 
-/** ゴールの盤面に描いた板の枚数。 */
 function countPlanks(): number {
   return getGoal().querySelectorAll(
     `[${bridgesFigureParts.bridgeEdge}] [${bridgesFigureParts.bridgePlank}]`,
@@ -103,7 +98,6 @@ function advance(ms: number): void {
   });
 }
 
-/** 動いた要素の印（data-*）。 */
 function listAnimatedParts(): string[] {
   return animate.mock.contexts.flatMap((element) =>
     Array.from((element as Element).attributes)

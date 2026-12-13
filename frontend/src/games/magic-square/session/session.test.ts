@@ -33,11 +33,6 @@ const secondRowRight = 7;
 const thirdRowLeft = 8;
 const givenCell = 1;
 
-/**
- * - `select`: マスを選ぶ。
- * - 数: 選んだマスに数の欄のその数を押す。
- * - `memo:<数>`: 選んだマスのメモにその数を書く。
- */
 type Operation =
   | { select: number }
   | number

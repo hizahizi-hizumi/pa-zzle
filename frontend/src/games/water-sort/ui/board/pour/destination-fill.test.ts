@@ -38,7 +38,6 @@ function pour(
 }
 
 describe("getDestinationFill", () => {
-  // 赤（0）が1段ある注ぎ先へ、2本の試験管から赤を1段ずつ続けて注ぐ。
   const first = pour(1, 0, [[3, 0], [0], [0], []], [[3], [0], [0, 0], []]);
   const second = pour(2, 1, [[3], [0], [0, 0], []], [[3], [], [0, 0, 0], []]);
   const animations = [first, second];

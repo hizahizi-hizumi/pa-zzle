@@ -12,7 +12,6 @@ type TsumeShogiBoardLetteringProps = {
   text: string;
 };
 
-/** 盤の筋・段と同じ書体の輪郭で書く短い札。 */
 export function TsumeShogiBoardLettering({
   text,
 }: TsumeShogiBoardLetteringProps) {

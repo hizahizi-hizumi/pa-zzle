@@ -21,7 +21,6 @@ const {
   walkHitofudePuzzleHolesTowardHardness,
 } = _private;
 
-/** 6×6 の焼きなましと難しさへの歩行は1回に数秒かかる。 */
 const GENERATION_TIMEOUT_MS = 60_000;
 
 describe("createHitofudePuzzleHoleBoard", () => {
@@ -103,7 +102,6 @@ describe("moveHoles", () => {
 });
 
 describe("estimateHitofudePuzzleHardness", () => {
-  /** 穴を回り込むしかない、局所の推論だけで決まる盤面。 */
   const forcedBoard = parseHitofudePuzzleBoard(["S . .", "# # .", ". . ."]);
   const { board } = createHitofudePuzzleHoleBoard(
     6,

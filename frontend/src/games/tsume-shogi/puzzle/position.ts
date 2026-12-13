@@ -8,7 +8,6 @@ import {
   Square,
 } from "tsshogi";
 
-/** 将棋のルールは `tsshogi` に任せ、このモジュールと `moves.ts` の外へ `tsshogi` の型を出さない。 */
 
 export type TsumeShogiSide = "attacker" | "defender";
 
@@ -51,16 +50,10 @@ export type TsumeShogiBoardPiece = {
 
 const enginePositionKey = Symbol("tsume-shogi-engine-position");
 
-/**
- * 詰将棋の局面。攻方は玉を持たず、玉方は玉を1枚持つ。
- * 玉方の持駒は駒箱（盤上と攻方の持駒以外の全駒）で、玉以外の全39枚が盤上・攻方の持駒・玉方の持駒のどこかにある。
- * 値は作った後に変わらない。
- */
 export type TsumeShogiPosition = {
   readonly [enginePositionKey]: ImmutablePosition;
 };
 
-/** 持駒を並べる順。 */
 export const tsumeShogiHandPieceTypes: readonly TsumeShogiHandPieceType[] = [
   "rook",
   "bishop",
@@ -110,14 +103,12 @@ const pieceTypeFromEngine: Record<PieceType, TsumeShogiPieceType> = {
   [PieceType.PROM_PAWN]: "promPawn",
 };
 
-/** 先手から見て、成らずに置けない段。後手は上下を反転する。 */
 const deadRanksForBlack: Partial<Record<PieceType, readonly number[]>> = {
   [PieceType.PAWN]: [1],
   [PieceType.LANCE]: [1],
   [PieceType.KNIGHT]: [1, 2],
 };
 
-/** `side` の `pieceType` の駒を `square` に置くと、成らずにはその先へ動けない（行き所のない駒になる）か。 */
 export function isTsumeShogiDeadSquare(
   side: TsumeShogiSide,
   pieceType: TsumeShogiPieceType,
@@ -130,7 +121,6 @@ export function isTsumeShogiDeadSquare(
   );
 }
 
-/** 盤面（SFEN の盤面部分）と攻方の持駒から、攻方の手番の局面を作る。玉方の持駒には駒箱を入れる。 */
 export function createTsumeShogiPosition(
   board: string,
   attackerHand: Partial<TsumeShogiHand>,
@@ -188,7 +178,6 @@ export function getTsumeShogiPieceAt(
   return piece === null ? null : fromEnginePiece(piece);
 }
 
-/** 並びは 9筋1段から 1筋9段へ、段ごとに左から右。 */
 export function listTsumeShogiBoardPieces(
   position: TsumeShogiPosition,
 ): TsumeShogiBoardPiece[] {
@@ -201,7 +190,6 @@ export function listTsumeShogiBoardPieces(
   });
 }
 
-/** 玉方の持駒は駒箱。 */
 export function getTsumeShogiHand(
   position: TsumeShogiPosition,
   side: TsumeShogiSide,

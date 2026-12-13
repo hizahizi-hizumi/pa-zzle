@@ -2,9 +2,6 @@ import { TsumeShogiBoardLettering } from "@/games/tsume-shogi/ui/TsumeShogiPiece
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
-/**
- * 駒箱は盤の脇に置く箱で駒台ではないので、木の台は置かず、盤の外の地に、盤の筋・段と同じ書体の小さな札として出す。
- */
 export function TsumeShogiPieceBox() {
   return (
     <p

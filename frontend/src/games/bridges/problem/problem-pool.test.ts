@@ -16,7 +16,6 @@ import { difficultyLevels } from "@/games/difficulty";
 import { createProblemId } from "@/games/problem-id";
 
 describe("encodeBridgesPoolIslands", () => {
-  // 3×3 の9ビットのうち、左上（0番）と右下（8番）が立つ。
   const board = parseBridgesBoard(["1..", "...", "..1"]);
 
   test("盤面の全マスの順のビット列を16進で表すこと", () => {
@@ -48,7 +47,6 @@ describe("decodeBridgesPoolProblem", () => {
     expect(decoded).toEqual(problem);
   });
 
-  // 7×7 は 49 ビットで13桁、末尾の3ビットは埋め草。
   test.each([
     ["盤面の大きさと合わない桁数", 7, "8".padEnd(12, "0"), "1"],
     ["16進でない文字", 7, `${"8".padEnd(12, "0")}g`, "1"],

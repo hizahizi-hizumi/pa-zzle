@@ -95,7 +95,6 @@ describe("useMinesweeperPlay", () => {
       );
     }
 
-    /** 安全なマスを順に開き、盤面が変わった最後の操作の前の session と、そのとき開いたマスを返す。 */
     function revealUntilLast(session: MinesweeperSession): {
       beforeLast: MinesweeperSession;
       lastCellIndex: number;

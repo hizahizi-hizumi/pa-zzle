@@ -28,16 +28,13 @@ vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_EXTEND_INTERVAL_MS } = _private;
 
-/** 道をすべてのマスまで延ばし終える時刻。 */
 const filledAt =
   GOAL_START_HOLD_MS +
   (goalFigure.solution.length - 1) * GOAL_EXTEND_INTERVAL_MS;
 
-/** クリア演出を始める時刻。 */
 const celebrateAt =
   GOAL_START_HOLD_MS + goalFigure.solution.length * GOAL_EXTEND_INTERVAL_MS;
 
-/** クリア演出の動き。光と終点の印の要素を記録し、終わらせる関数を残す。 */
 let finishAnimations: () => void = () => {};
 const animate = vi.fn(function createPendingAnimation(): Animation {
   let resolve: () => void = () => {};

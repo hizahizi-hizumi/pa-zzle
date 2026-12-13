@@ -141,7 +141,6 @@ export function ReflectionPlay({
       result={result}
       title={REFLECTION_DISPLAY_NAME}
       background={<ReflectionGround />}
-      // 置き直しは点に入らないので、プレイ中は時間だけを示す。置き直しの回数は結果と記録に出す。
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

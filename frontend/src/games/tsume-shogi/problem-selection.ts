@@ -25,7 +25,6 @@ export function selectTsumeShogiProblemForDifficulty(
   return toTsumeShogiPooledProblem(difficulty, entryIndex);
 }
 
-/** 問題集に無い identity（生成器の版や条件が今と違うものなど）は `null` を返す。 */
 export function restoreTsumeShogiProblem(
   identity: TsumeShogiProblemIdentity,
 ): TsumeShogiPooledProblem | null {

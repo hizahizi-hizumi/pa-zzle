@@ -2,7 +2,6 @@ import type { PlayAttemptProgress } from "@/features/records/play-attempt";
 import type { IceFloorMazeSession } from "@/games/ice-floor-maze/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 
-/** 評価値と、クリアの評価にだけ使う最短手数は保存しない。 */
 export function createIceFloorMazePlayAttemptProgress(
   session: IceFloorMazeSession,
   abandonedAt: number,

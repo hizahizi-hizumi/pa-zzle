@@ -17,7 +17,6 @@ export const PLAY_OPERATION_PHRASES = {
 
 export type PlayOperation = keyof typeof PLAY_OPERATION_PHRASES;
 
-/** プレイ中の操作の呼び名。メニュー、結果画面、採点基準、記録表示で同じ語を使う。文節の区切りを除いた `PLAY_OPERATION_PHRASES`。 */
 export const PLAY_OPERATION_LABELS = Object.fromEntries(
   Object.entries(PLAY_OPERATION_PHRASES).map(([operation, phrases]) => [
     operation,

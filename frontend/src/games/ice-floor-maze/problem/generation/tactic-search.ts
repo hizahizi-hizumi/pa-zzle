@@ -102,7 +102,6 @@ type TacticWeightName = Exclude<
   | `maximum${string}`
 >;
 
-/** タグを目的関数で強める・抑えるときに動かす重み。 */
 const weightByTag = {
   stopper: "stopper",
   "wrap-around": "wrap",
@@ -118,7 +117,6 @@ const weightByTag = {
 } as const satisfies Record<StaticTacticTag, TacticWeightName>;
 
 const REQUIRED_FACTOR = 2;
-/** 既定の重みが0のタグを必須にしたときの重み。 */
 const baseWeightOfZeroTag: Partial<Record<TacticWeightName, number>> = {
   stopper: 3,
   silentTrap: 4,
@@ -187,10 +185,6 @@ function scoreTactics(
   );
 }
 
-/**
- * 床を置く山登りの条件。床の数を `minimum`〜`maximum` に保ち、最短解で止まる床とおとりの床が1つ以上ずつあり、
- * 効かない床・同じ向きが続く手・連打が無く、床で区切った読み深さが `minimumReadingDepth` 以上の盤面を求める。
- */
 export type TacticFloorRecipe = {
   minimum: number;
   maximum: number;
@@ -229,7 +223,6 @@ function countFloorShortfalls(
   );
 }
 
-/** 範囲の最短手数で比べるゴールの数。 */
 const MAXIMUM_GOAL_CANDIDATES = 8;
 
 export type TacticEvaluation = {
@@ -333,7 +326,6 @@ function evaluateTacticBoard(
 const INITIAL_ROCK_DENSITY = 0.2;
 const MINIMUM_ROCK_DENSITY = 0.08;
 
-/** `floors` は床を置くときの条件で、`null` なら氷と岩だけ。 */
 export type TacticRecipe = {
   width: number;
   height: number;

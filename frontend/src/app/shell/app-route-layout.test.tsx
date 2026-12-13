@@ -4,7 +4,6 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 
-// 生成されたルート表をそのまま使い、ルートの一致からレイアウトと見つからない画面を選ぶ流れを通す。
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,

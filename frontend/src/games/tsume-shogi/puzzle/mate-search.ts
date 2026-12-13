@@ -17,9 +17,7 @@ import {
 export type TsumeShogiInterpositionRule = "counted" | "ignored";
 
 type BoundRecord = {
-  /** この手数以内なら詰むと分かった最小の手数。 */
   provenWithin: number;
-  /** この手数以内では詰まないと分かった最大の手数。 */
   disprovenWithin: number;
 };
 
@@ -47,10 +45,6 @@ export class TsumeShogiMateSearch {
     return this.#nodeCount;
   }
 
-  /**
-   * 手番側に関わらず、今の局面から残り `plies` 手以内に必ず詰むか。
-   * 攻方の手番なら攻方の王手から、玉方の手番なら玉方の受けから数える。
-   */
   isMateWithin(state: TsumeShogiSearchPosition, plies: number): boolean {
     return state.sideToMove === "attacker"
       ? this.#attackerMates(state, plies)
@@ -150,7 +144,6 @@ export class TsumeShogiMateSearch {
   }
 }
 
-/** 手番側に関わらず使える。玉方は合駒を含むすべての受けを使える。 */
 export function isTsumeShogiMateWithin(
   position: TsumeShogiPosition,
   plies: number,
@@ -161,11 +154,6 @@ export function isTsumeShogiMateWithin(
   );
 }
 
-/**
- * 攻方の王手の後（玉方の手番）で、残り `remainingPlies` 手（この玉方の手を含む）以内に詰まないことを示す玉方の応手。
- * 合駒でない受けを先に、玉の移動・王手した駒を取る手・合駒の順で最初に見つかった手を返す。
- * 残り手数以内に必ず詰む（その王手が正解の一つ）なら `null`。
- */
 export function findTsumeShogiRefutation(
   position: TsumeShogiPosition,
   remainingPlies: number,

@@ -10,7 +10,6 @@ import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
 
 type BacktrackExample = {
   flow: HitofudePuzzleHowToPlayBacktrackFlow;
-  /** 図の下に、数え方の前に添える流れ。 */
   caption: string;
 };
 
@@ -18,14 +17,12 @@ type BacktrackExamplesProps = {
   examples: readonly BacktrackExample[];
 };
 
-/** 矢印に添える操作の名前。やり直しはプレイ画面と同じ名前にする。 */
 function nameStep(step: HitofudePuzzleHowToPlayFlowStep): string {
   switch (step.kind) {
     case "press":
       return "押す";
     case "trace":
       return "なぞる";
-    // 道のマスを押したまま、そこから別のマスへなぞる手。押した所を言葉でも言う。
     // どの矢印の列も、いちばん長い行の幅にそろうので、文節で2行に分け、盤面を小さくしない。
     case "pressAndTrace":
       return "押して/なぞる";

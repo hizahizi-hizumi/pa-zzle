@@ -41,7 +41,6 @@ const placedPiece = solutionCells[placedCellIndex]!;
 const emptyCellIndex = solutionCells.indexOf(null);
 const placedOperation: ReflectionOperation = { id: 0, type: "piece-placed" };
 
-/** ストックで `piece` を選んだ session にする。既に選んでいれば、押し直して選択を解かない。 */
 function selectStock(
   session: ReflectionSession,
   piece: ReflectionPiece,

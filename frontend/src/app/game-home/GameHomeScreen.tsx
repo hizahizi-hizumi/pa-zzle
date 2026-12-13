@@ -102,25 +102,25 @@ export type GameHomeScreenProps = {
   gameId: string;
   gameTitle: string;
   pictogramSvg: string;
-  /** 色と動きのあるピクトグラム。無ければ `pictogramSvg` を見せる。 */
+
   pictogramShowcaseSvg?: string;
   zukan: GameZukan;
   changes: ZukanChanges;
-  /**
-   * レベルの変化を見せ終えたとき。最後まで押したとき・飛ばしたとき・押している途中で別のレベルへ切り替えたときと、
-   * 動きを減らす設定で印を載せた台紙を見せたとき。画面を離れて演出をやめたときは呼ばない。
-   */
+
+
+
+
   onLevelChangesShown: (difficulty: DifficultyLevel) => void;
   initialSelectedProblemId: ProblemId | null;
-  /**
-   * レベルの問題から、新しいプレイを始める問題をゲームが選ぶ。出題条件に合う問題が無ければ、そのことを知らせて `null` を返す。
-   * 選んだ問題は `onPlayProblem` で始める。
-   */
+
+
+
+
   pickRandomProblemId: (difficulty: DifficultyLevel) => ProblemId | null;
   onPlayProblem: (problem: ZukanProblem) => void;
-  /** 問題の、始めたときの盤面を見れば分かる特徴。詳細を出す1問についてだけ求める。求められなければ `null`。 */
+
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
-  /** 絞り込みに使う、問題の特徴の軸。示す順。 */
+
   featureAxes: readonly ZukanFeatureAxis[];
   /**
    * 問題の、絞り込みに使う特徴の値を軸の ID ごとに返す。求められなければ `null`。
@@ -129,16 +129,16 @@ export type GameHomeScreenProps = {
   findProblemFeatureValues: (
     problem: ZukanProblem,
   ) => ReadonlyMap<string, ProblemFeatureValue> | null;
-  /** 全記録。開いているレベルの成績（自己ベスト・推移）を、成績を開いたときにこの中から求める。 */
+
   records: readonly PlayRecord[];
-  /** 最初に開くレベルにかけておく絞り込みの条件。渡さなければ条件をかけずに始める。 */
+
   initialFilterConditions?: ZukanFilterConditions;
-  /** 変化を見せ終えたものとして始めるレベル。渡さなければどのレベルの変化もまだ見せていないものとして始める。 */
+
   initialRevealedDifficulties?: readonly DifficultyLevel[];
   playRecordDisplay: PlayRecordDisplayDefinition;
 };
 
-/** テストで、操作を重ねずに途中の状態から描くための初めの状態。 */
+
 export type GameHomeScreenInitialStateProps = Pick<
   GameHomeScreenProps,
   "initialFilterConditions" | "initialRevealedDifficulties"
@@ -271,7 +271,7 @@ function findProblemKey(
  */
 type LevelRevealStatus = "marked" | "done";
 
-/** 押していく順（番号の順）に並べた、台紙で変化したマスの番号の順の位置。 */
+
 function listChangeIndices(
   problems: readonly ZukanProblem[],
   changes: ReadonlyMap<ProblemId, ZukanProblemChange>,
@@ -315,7 +315,7 @@ function listChangeStages(
   );
 }
 
-/** まだマスに着いていない変化。今の数から引いて、前回の数から数え上げて見せるのに使う。 */
+
 function listPendingChanges(
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined,
   stages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined,
@@ -328,10 +328,10 @@ function listPendingChanges(
   );
 }
 
-/**
- * 画面の高さに収め、台紙だけをスクロールさせる。
- * 前回図鑑を見たときからの変化を見せるときは、台紙と数と縮図を前回の姿で描き始め、変化したマスを1つずつ押していき、押してマスに着くたびに、そのレベルのカードの数と縮図・状態ごとの数・解いた数を今の姿へ進める。
- */
+
+
+
+
 export function GameHomeScreen({
   gameId,
   gameTitle,
@@ -369,7 +369,7 @@ export function GameHomeScreen({
     initialSelectedKey,
   );
   // URLはブラウザ履歴の入力、選択stateは即時のユーザー操作と入場時の初期選択を所有する。
-  // 履歴移動や問題集更新時に、URLで指定された問題を画面内の選択へ反映する。
+
   const hasMountedRef = useRef(false);
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -403,7 +403,7 @@ export function GameHomeScreen({
         ),
       ),
   );
-  // 描いている間に動きを減らす設定が変わったり、ページが裏へ回ったり戻ったりしても追従する。
+
   const prefersReducedMotion = useSyncExternalStore(
     subscribePrefersReducedMotion,
     readPrefersReducedMotion,
@@ -412,7 +412,7 @@ export function GameHomeScreen({
     subscribeDocumentVisibility,
     readDocumentVisible,
   );
-  // 詳細が台紙を覆う高さ。開いてから一度も詳細の高さが分かっていない間は `null`。
+
   const [detailOverlayHeight, setDetailOverlayHeight] = useState<number | null>(
     null,
   );
@@ -569,7 +569,7 @@ export function GameHomeScreen({
       levelChanges !== undefined &&
       revealStatuses.get(difficulty) === undefined &&
       !isOpen;
-    // 見せていないレベルの解いた数は、そのレベルを開いて押していくまで前回の数で示す。動きを減らす設定では今の数で示す。
+
     const unshownNewlySolved = isOpen
       ? countZukanNewlySolved(pendingChanges)
       : hasUnseenChanges && !prefersReducedMotion
@@ -637,7 +637,7 @@ export function GameHomeScreen({
   }, [location.state, navigate, setSearchParams, chosenDifficulty]);
 
   function closeDetail() {
-    // 詳細の中の操作から閉じたときは、フォーカスを見失わないよう選んでいたマスへ戻す。
+
     if (
       selected !== null &&
       detailRef.current?.contains(document.activeElement)
@@ -649,7 +649,7 @@ export function GameHomeScreen({
     handleDeselect();
   }
 
-  // ほかの画面から移ってきたときにフォーカスを見失わないよう、選んでおいた問題があればそのマスへ、無ければ見出しへ置く。
+
   const focusOnOpen = useEffectEvent(() => {
     const target =
       selected === null
@@ -676,7 +676,7 @@ export function GameHomeScreen({
     return () => document.removeEventListener("keydown", closeDetailByEscape);
   }, [isDetailOpen]);
 
-  /** 押している途中でやめたときは、飛ばしたときと同じく見せ終えたものとする。 */
+
   function finishOpenLevelReveal() {
     if (openChanges !== undefined && openRevealStatus === undefined) {
       finishLevelReveal(openDifficulty, "done");
@@ -692,7 +692,7 @@ export function GameHomeScreen({
     setChosenDifficulty(difficulty);
     setSelectedKey(null);
     setSearchParams({ level: difficulty }, { replace: true });
-    // 特徴の選択肢はレベルの問題集にある値から作るので、レベルごとに選び直す。
+
     setLevelFilter(noLevelFilter);
   }
 
@@ -736,10 +736,10 @@ export function GameHomeScreen({
     return () => cancelPlayEntryRef.current?.();
   }, []);
 
-  /**
-   * 台紙の問題を始める。そのピースが解く画面になって広がる動きを見せて始め、動きの間に画面を押すと、すぐに始める。
-   * ゲームが選んだ問題は、台紙のどこのピースかが分かるよう、台紙を送ってから入る。
-   */
+
+
+
+
   function enterPlay(problem: ZukanProblem, spinsToPiece: boolean) {
     const square = findSquareElement(
       scrollerRef.current,
@@ -861,8 +861,8 @@ export function GameHomeScreen({
         >
           <GameLevelCards levels={levelCards} />
 
-          {/* スマートフォンでは、状態ごとの数と台紙を1枚の盤に載せ、その下に「ランダムに遊ぶ」を置く。
-            PC では、盤に台紙だけを載せ、横の列に「ランダムに遊ぶ」・状態ごとの数・選んだ問題の詳細を上から並べる。 */}
+          {
+}
           <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8">
             <div
               aria-hidden="true"

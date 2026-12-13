@@ -27,7 +27,6 @@ export type Digit404Glyphs = {
   glyphXs: readonly [number, number, number];
 };
 
-/** 横に連続したセルを結合した1枚のリンク用ピース。 */
 export type LinkPiece = {
   cellAreaHeight: number;
   cellAreaWidth: number;
@@ -42,11 +41,9 @@ export type NotFoundJigsawLayout = {
   headingCenterY: number;
   height: number;
   linkPiece: LinkPiece;
-  /** 見出しとリンクのラベルを等倍から拡大する比率。 */
   textScale: number;
   pieceSize: number;
   snapRadius: number;
-  /** ピースの頭がセルの外へ出る最大の長さ。 */
   tabExtent: number;
   width: number;
   zeroPieces: readonly [ZeroPiece, ZeroPiece];
@@ -74,7 +71,6 @@ type Grid = {
   link: {
     cellCount: number;
     firstColumn: number;
-    /** 凹みを入れてはならない、ラベルの字面に余白を足した範囲。 */
     labelKeepOut: Bounds;
     row: number;
   };
@@ -105,7 +101,6 @@ type PieceSide = {
   sign: SeamDirection;
 };
 
-/** 1枚のピース。`lastCell` は行優先で辿ったときにピースの中で最後に来るセル。 */
 type Piece = {
   lastCell: Cell;
   sides: readonly PieceSide[];
@@ -146,12 +141,10 @@ const digitAdvance = 0.6;
 
 // 文字を等倍で描くピースの大きさ。これより大きいピースでは、盤面に釣り合うよう文字も同じ比率で大きくする。
 const textScaleBasePieceSize = 72;
-// 等倍の text-screen-title の行の高さ。
 const headingBandHeight = 32;
 // 「パズル一覧へ戻る」を等倍の text-body・semibold で描いたときの字面の大きさ。
 const linkLabelInk = { width: 128, height: 18 } as const;
 const linkLabelSidePadding = 24;
-// 凹みと字面の間に最低限空ける距離。
 const linkLabelClearance = 3;
 
 const minimumGapInPieces = 0.08;
@@ -164,7 +157,6 @@ export function createJigsawSeed(): number {
   return Math.floor(Math.random() * 0x1_0000_0000);
 }
 
-/** 同じ領域とシードからは常に同じレイアウトを返す。 */
 export function createNotFoundJigsawLayout(
   area: AvailableArea,
   seed: number,
@@ -239,7 +231,6 @@ export function createNotFoundJigsawLayout(
   };
 }
 
-/** 0 の中心から下へ、外れピース・見出し・リンクピースを縦に並べ、リンクに揃えた格子を決める。 */
 function arrangeBoard({
   width,
   height: availableHeight,
@@ -268,7 +259,6 @@ function arrangeBoard({
 
   // 見出しは盤面に印刷した文字として継ぎ目線の下に描くため、横の継ぎ目が字面を貫かないよう、リンクのすぐ上の行の中央に置く。
   // 主要操作の色で塗ったリンクのピースは見出しより前に描くので、ピースが小さく頭の出っ張りが字面に掛かるときは、掛からない高さまで見出しを上げる。
-  // 外れピースは 0 と見出しの間の中央に置き、上下とも頭の出っ張り分の間隔を空ける。
   const minimumGap = pieceSize * minimumGapInPieces;
   const headingCenterAboveLink = Math.max(
     pieceSize / 2,
@@ -449,10 +439,6 @@ function cellOrigin(grid: Grid, { row, column }: Cell): BoardPoint {
   };
 }
 
-/**
- * 盤面の辺ごとに凸凹の向き・位置・深さを乱数で決める。そのうえで、どのピースも内側の辺が
- * すべて同じ向きにならないよう向きを揃え直し、リンクのラベルに掛かる凹みを浅くする。
- */
 function createBoardSeams(grid: Grid, seed: number): BoardSeams {
   const random = createSeededRandom(seed);
   function randomSeam(): JigsawSeam {
@@ -545,7 +531,6 @@ function mixDirectionsWithinPieces(
   }
 }
 
-/** 盤面のピースを、各ピースの最後のセルの行優先順に並べる。 */
 function listPiecesInBoardOrder(grid: Grid): Piece[] {
   const pieces: Piece[] = [];
   for (let row = 0; row < grid.rows; row += 1) {
@@ -624,7 +609,6 @@ function cellAcross({ axis, row, column, sign }: PieceSide): Cell {
   return { row: isOwnedByUpperLeft ? row + 1 : row, column };
 }
 
-/** 平らでない辺が2辺以上あり、そのすべてがピースから見て同じ向きか。 */
 function isOneWay(seams: BoardSeams, sides: readonly PieceSide[]): boolean {
   if (sides.length < 2) {
     return false;

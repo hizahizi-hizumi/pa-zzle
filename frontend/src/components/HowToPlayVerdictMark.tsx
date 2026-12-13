@@ -1,6 +1,5 @@
 import { Check, X } from "lucide-react";
 
-/** 記号が示す答え。✓ はできる・通る、✕ はできない・弾かれる。 */
 export type HowToPlayVerdictMarkKind = "allowed" | "disallowed";
 
 /**
@@ -21,10 +20,8 @@ const marks = {
   disallowed: X,
 } as const satisfies Record<HowToPlayVerdictMarkKind, typeof Check>;
 
-/** 判定の記号の線の太さ。 */
 const MARK_STROKE_WIDTH = 2.5;
 
-/** 盤面の印の下に敷く、地の色の縁取りの太さ。 */
 const HALO_STROKE_WIDTH = 7;
 
 /**

@@ -204,7 +204,6 @@ describe("HitofudePuzzlePlayView", () => {
 
       const dialog = within(screen.getByRole("dialog", { name: "検証情報" }));
 
-      // 出題した難易度と、分析し直した判定。
       expect(dialog.getAllByText("レベル 3")).toHaveLength(2);
       expect(dialog.getByText(/^一意（探索 \d+節点）$/)).toBeTruthy();
     });

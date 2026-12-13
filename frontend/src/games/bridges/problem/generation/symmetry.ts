@@ -9,9 +9,6 @@ function describeIslands(
     .join(";");
 }
 
-/**
- * 回転・反転（8通り）で同じ形になる盤面に同じ値を返す、正規化キー。問題集から同型の重複を除くのに使う。
- */
 export function getBridgesSymmetryKey(board: BridgesBoard): string {
   const { width, height, islands } = board;
   const variants: string[] = [];
@@ -41,9 +38,6 @@ export function getBridgesSymmetryKey(board: BridgesBoard): string {
   );
 }
 
-/**
- * 島の位置だけの正規化キー。数字を見ずに回転・反転（8通り）で同じ配置になる盤面に同じ値を返す。
- */
 export function getBridgesLayoutKey(board: BridgesBoard): string {
   return getBridgesSymmetryKey({
     ...board,

@@ -24,15 +24,12 @@ import {
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 export type HitofudePuzzleProblemPoolEntry = readonly [
-  // `size`・`targetLookaheadLoad`・`candidateIndex` から `createHitofudePuzzleProblemIdentity` で identity を再構成する。
   size: number,
   targetLookaheadLoad: number,
   candidateIndex: number,
-  // `start` と `encodedHoles`（`encodeHitofudePuzzlePoolHoles`）で盤面を表す。解の道は持たない。
   // 実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
   start: number,
   encodedHoles: string,
-  // 残りは生成時の分析結果（`HitofudePuzzleSolveWorkload`）。速さの基準時間に使う。
   // プレイ時に解法器を動かさずに済むよう、問題集に持たせる。なぞる長さは盤面から求まるので持たない。
   assumptionCount: number,
   refutationStepCount: number,
@@ -222,7 +219,6 @@ export function listHitofudePuzzlePoolProblemIds(
 }
 
 export type HitofudePuzzleProblemFeatures = {
-  /** 盤面の一辺のマスの数。 */
   size: number;
   holeCount: number;
 };

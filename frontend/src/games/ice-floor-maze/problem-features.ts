@@ -9,7 +9,6 @@ import {
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。盤面は盤面の外を切り落とした外接の長方形の行と列の数。 */
 export type IceFloorMazeProblemFeatures = {
   rows: number;
   columns: number;
@@ -42,7 +41,6 @@ export function findIceFloorMazePoolProblemFeatures(
   };
 }
 
-/** 最短手数は解かないと分からないので軸にしない。 */
 export const iceFloorMazeProblemFeatureAxes = [
   {
     id: "board-size",

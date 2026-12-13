@@ -1,7 +1,6 @@
 import { createSolitaireResult } from "@/games/solitaire/play/use-solitaire-play";
 import { getSolitaireScoreCriteria } from "@/games/solitaire/ui/result/SolitaireResultScreen/score-criteria";
 
-// 組札へ運ぶほかの手が20手の配り方は、基準時間が 15 + 52 × 2 + 24 × 2 + 20 × 5 = 267秒で、その3倍で速さが0点になる。
 const result = createSolitaireResult(
   {
     elapsedMs: 400_500,

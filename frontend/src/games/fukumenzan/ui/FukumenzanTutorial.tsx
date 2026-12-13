@@ -66,11 +66,8 @@ import {
 type FukumenzanTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: FukumenzanTutorialProgress;
-  /** 開いたときの選び。渡さなければ何も選ばずに始める。閉じる・もう一度では、渡した選びによらず外す。 */
   initialSelection?: FukumenzanSelection;
-  /** 開いたときのメモの切り替え。渡さなければオフで始める。閉じる・もう一度では、渡した値によらずオフにする。 */
   initialNotesMode?: boolean;
   onClose: () => void;
 };
@@ -80,27 +77,20 @@ type FukumenzanTutorialProgress = TutorialProgress<
   FukumenzanTutorialBoardState
 >;
 
-/**
- * 手を引いている間に印の無い所を押されたときの、印の押し直し。
- * `id` は押されるたびに増やし、続けて押されても押し直す。
- */
 type FukumenzanTutorialRecall = {
   id: number;
   progress: FukumenzanTutorialProgress;
 };
 
-/** 手を引いている間に、盤面を変えずに終わった手への一言。同じ進みの間だけ出す。 */
 type FukumenzanTutorialNotice = {
   message: TutorialMessage;
   progress: FukumenzanTutorialProgress;
 };
 
-/** 入れた文字と決め手の桁を残して見せてから、次の印とその決め手に替える。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
 const goalBoardState = fukumenzanTutorial.goal();
 
-/** 解けた式の演出の間を完成演出として、完成の音を鳴らす。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -163,7 +153,6 @@ export function FukumenzanTutorial({
   const { boardState } = progress;
   const playing = progress.phase === "playing";
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 手順を終えた手の後は、入れた文字と決め手を少し見せてから、次の手順か手を離した後の一言に替える。
   const cueDelayMs =
     playing && boardState.lastMove?.fitsStep ? NEXT_STEP_CUE_DELAY_MS : 0;
   const cueShown =
@@ -172,7 +161,6 @@ export function FukumenzanTutorial({
     playing && !cueShown
       ? (fukumenzanTutorial.steps[progress.stepIndex - 1] ?? null)
       : null;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   const hintRequestable = playing && !guiding && heldStep === null;
   const hint =
     hintRequestable && hintRequestedProgress === progress
@@ -187,7 +175,6 @@ export function FukumenzanTutorial({
   const mistake = playing
     ? describeFukumenzanTutorialMistake(situation, boardState)
     : null;
-  // 手を離した後に足し算が合わなくなったら、合わない桁の中で遊ぶ人が札を入れた文字の全部に、直す所の印を付ける。
   const violationLetters =
     playing && !guiding && progress.violated && hint === null
       ? getFukumenzanTutorialViolationLetters(situation, boardState)
@@ -199,8 +186,6 @@ export function FukumenzanTutorial({
       : hint !== null
         ? [hint.letter]
         : violationLetters;
-  // 指は、次に押す文字を選ぶまでだけ出す。選んだ後と、入れた札が合わない間は、札の選びや赤い線を隠さないよう輪郭だけにする。
-  // 手がかりも、足し算が合わない間は赤い線を隠さないよう輪郭だけにする。
   const pointedLetter = progress.violated
     ? null
     : (hint?.letter ??
@@ -259,7 +244,6 @@ export function FukumenzanTutorial({
 
   function perform(action: FukumenzanTutorialAction): void {
     const next = performTutorialAction(fukumenzanTutorial, progress, action);
-    // 手を引いている間に印の無い手を打たれたら、盤面も選びも変えず、印の線を短く濃くして目を向けさせ、要るときは一言を添える。
     // 札を運んだ手は、入力が先に選びを外しているので、打つ前の選びに戻す。
     if (next === progress) {
       recallCue();
@@ -282,13 +266,10 @@ export function FukumenzanTutorial({
     setOperation(
       createOperation(nextOperationIdRef.current++, action, next.boardState),
     );
-    // 手順を終えたら選びを外し、次の印へ目を向けさせる。
     if (next.stepIndex !== progress.stepIndex || next.phase !== "playing") {
       setSelection(null);
       return;
     }
-    // 手順の文字に答えと違う札を入れたときと、候補を書いたときは、その文字を選んだままにする。次に押した札で入れ替わり、
-    // 書いた候補はもう一度押すと消える。
     if (guiding && action.letter === step?.letter && action.type !== "return") {
       keepSelection();
       setSelection({ kind: "letter", letter: action.letter });
@@ -311,7 +292,6 @@ export function FukumenzanTutorial({
       keepsSelectionRef.current = false;
       return;
     }
-    // 手を引いている間に印の無い文字を押されたら、赤は使わず、印の線を短く濃くして目を向けさせる。
     if (
       nextSelection?.kind === "letter" &&
       !isFukumenzanTutorialLetterSelectable(situation, nextSelection.letter)
@@ -365,13 +345,11 @@ export function FukumenzanTutorial({
     setProgress(startTutorial(fukumenzanTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
   }
 
-  // 終えたかどうかは残さないので、閉じたら次に開いたとき入口から始まるようにする。
   function handleClose(): void {
     restart();
     onClose();
@@ -406,8 +384,8 @@ export function FukumenzanTutorial({
           active={spotlighting && (marked || spotlitPlaces.includes(place))}
           className="inset-[6%] rounded-[14%]"
         />
-        {/* 指は文字の最後（いちばん下）のマスにだけ添え、ほかのマスは輪郭だけにする。 */}
-        {/* 答えの行のマスでは、マスの中の候補と決め手の桁を隠さないよう、下の何も無い所から指す。 */}
+        { }
+        { }
         {marked &&
           (pointedLetter === letter &&
           (stepPointer === null ? last : stepPointer.place === place) ? (
@@ -480,7 +458,7 @@ export function FukumenzanTutorial({
           </TutorialCrossFadeIntroScene>
         </div>
         <div className="mx-auto grid w-full max-w-sm shrink-0 grid-cols-2">
-          {/* 本番と同じく、メモの切り替えは札の並びの上の右に置く。待ったはチュートリアルでは使わない。 */}
+          { }
           <div
             className="col-start-2 grid"
             {...fukumenzanSelectionKeeperAttributes}
@@ -539,7 +517,6 @@ export function FukumenzanTutorial({
       intro={fukumenzanTutorial.intro}
       recap={fukumenzanTutorial.rules.map((rule) => rule.label)}
       message={
-        // 手順を終えた手の決め手を残して見せる間は、一言も終えた手順のままにし、次の印と一緒に替える。
         heldStep?.message ??
         shownNotice ??
         (progress.violated ? null : mistake) ??

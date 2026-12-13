@@ -14,7 +14,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** 数字の揺れ。動かした要素と、揺れ方・長さを記録する。 */
 const animate = vi.fn();
 
 afterEach(() => {
@@ -24,7 +23,6 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** 例の判定の言葉。図の名前は、見えている判定の言葉と凡例から付く。 */
 function readVerdict(): string | null {
   if (screen.queryByRole("figure", { name: /^変えられない/ })) {
     return "変えられない";
@@ -46,7 +44,6 @@ function hasHint(): boolean {
   return document.querySelector(".border-dashed") !== null;
 }
 
-/** 鳴らした音の、音声ファイルの名前。 */
 function listPlayedSounds(): (string | undefined)[] {
   return vi
     .mocked(playSound)
@@ -56,7 +53,6 @@ function listPlayedSounds(): (string | undefined)[] {
 }
 
 describe("TouchableGivenTileExample", () => {
-  /** 本番の盤面で、最初からある数字を押して通らなかったときの揺れ方と長さ。 */
   let productionShake: unknown[] = [];
 
   beforeEach(() => {

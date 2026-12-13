@@ -8,31 +8,18 @@ import {
   toTsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/search-position";
 
-/**
- * 作意（攻方の最短の詰みに対する、玉方の最長抵抗の手順）を求める。
- *
- * 玉方の応手の選び方（詰将棋の一般的な規則のうち V1 で扱う部分）:
- * 1. 詰むまでの手数が最も長くなる応手を選ぶ。手数は合駒も1手として数える（無駄合を手数から除かない）。
- * 2. 同じ手数なら、詰め上がりで攻方の持駒が少なくなる応手を選ぶ（駒余りにならない方を作意とする）。
- * 3. それでも並ぶなら、合駒でない応手を選び、残りは列挙の順で最初の手を選ぶ。
- * 攻方の手は、最短で詰む王手のうち詰め上がりの持駒が少ない方を、並べば列挙の順で最初の手を選ぶ。
- */
 
 export type TsumeShogiAttackerTurn = {
-  /** 残りの手数以内に詰む王手の数。1 なら攻方の正解は一意、2 以上は余詰。 */
   matingCheckCount: number;
 };
 
 export type TsumeShogiDefenderTurn = {
   responseCount: number;
-  /** 詰むまでの手数が最も長くなる応手の数。2 以上は変化同手数。 */
   longestResponseCount: number;
-  /** `longestResponseCount` の応手のうちで数える。 */
   leftoverTiedResponseCount: number;
 };
 
 export type TsumeShogiMainLine = {
-  /** 攻方・玉方の順に交互に並ぶ。最後は詰めた攻方の手。 */
   moves: TsumeShogiMove[];
   attackerTurns: TsumeShogiAttackerTurn[];
   defenderTurns: TsumeShogiDefenderTurn[];
@@ -47,7 +34,6 @@ type Evaluation = {
   leftoverAttackerPieceCount: number;
 };
 
-/** 攻方の手番の局面から、`maximumPlies` 手以内で最短の詰み手数。 */
 export function findTsumeShogiShortestMate(
   position: TsumeShogiPosition,
   maximumPlies: number,

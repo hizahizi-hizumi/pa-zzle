@@ -23,7 +23,6 @@ import { playSound } from "@/lib/audio/sound-effects";
 import { soundEffectsVolumeSetting } from "@/lib/audio/sound-effects-setting";
 import { DEFAULT_VOLUME } from "@/lib/audio/stored-volume-setting";
 
-// ランダム出題の設定は本物を描いたまま、受け取った props を見る。
 vi.mock(
   "@/features/settings/SettingsDialog/RandomProblemSettingsPanel",
   async (importOriginal) => {

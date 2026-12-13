@@ -6,7 +6,6 @@ import { createZukanContinuations } from "@/features/zukan/zukan-continuation";
 
 type RecordedProblem = { difficulty: string; problemId: string };
 
-/** 問題 ID が `p-` で始まる問題だけを、今の問題集で引ける問題とする。 */
 function toTarget({ difficulty, problemId }: RecordedProblem) {
   return problemId.startsWith("p-") ? { difficulty, problemId } : null;
 }
@@ -102,7 +101,6 @@ describe("createZukanContinuations", () => {
       createRecord("first", 5_000, { difficulty: "2", problemId: "p-a" }),
       createRecord("second", 3_000, { difficulty: "1", problemId: "p-b" }),
       createRecord("third", 1_000, { difficulty: "5", problemId: "p-c" }),
-      // 今の問題集で引けないので、最も新しくても図鑑には使わない。
       createRecord("second", 9_000, { difficulty: "4", problemId: "gone" }),
     ];
     const attempts = [

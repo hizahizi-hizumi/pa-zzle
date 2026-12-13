@@ -3,9 +3,7 @@ import { WATER_SORT_BOTTLE_ASPECT_RATIO } from "@/games/water-sort/ui/board/Wate
 import { labSceneColorClassName } from "@/games/water-sort/ui/lab-scene-colors";
 import { cn } from "@/lib/utils";
 
-/** 地が、並べた試験管の左右の端から外へ張り出す幅（試験管の幅に対する比）。 */
 export const FIGURE_GROUND_SIDE_OVERHANG_RATIO = 0.3;
-/** 地が、試験管の箱の下の端から下へ出る高さと、持ち上げた試験管の箱の上の端から上に取る余白（試験管の幅に対する比）。 */
 const GROUND_BELOW_RATIO = 0.12;
 const GROUND_ABOVE_HELD_RATIO = 0.2;
 

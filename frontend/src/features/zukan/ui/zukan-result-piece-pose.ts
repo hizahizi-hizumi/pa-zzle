@@ -2,9 +2,6 @@ type FrontAligner = () => Promise<void>;
 
 let aligner: FrontAligner | null = null;
 
-/**
- * 結果のピースを立体で動かしている間、正面を向いた平面の姿へ戻す手続きを預ける。戻り値は、預けるのをやめる関数。
- */
 export function registerZukanResultPieceFrontAligner(
   align: FrontAligner,
 ): () => void {

@@ -4,7 +4,6 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 戻ったときに一覧を同じ所まで描き、同じ位置へ戻すのに使う。 */
 export type PlayRecordsLocationState = {
   shownEntryCount: number;
   scrollY: number;

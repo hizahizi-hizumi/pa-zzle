@@ -15,7 +15,6 @@ import {
   MAGIC_SQUARE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/magic-square/score";
 
-/** 4×4 の空き8マスで、1マス空きの列をたどるだけで解ける問題の作業の量。 */
 const workload = {
   cellCount: 16,
   emptyCellCount: 8,
@@ -28,7 +27,6 @@ const fullScoreMs =
   16 * MAGIC_SQUARE_SPEED_PER_CELL_MS +
   8 * MAGIC_SQUARE_SPEED_PER_EMPTY_CELL_MS;
 
-/** 5×5 の空き15マスで、組を3か所で突き合わせ、そのうち1か所で3マスの組を読み、1回絞り直す問題の作業の量。 */
 const readingWorkload = {
   cellCount: 25,
   emptyCellCount: 15,

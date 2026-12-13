@@ -7,7 +7,6 @@ export type BridgesIsland = {
 export type BridgesBoard = {
   width: number;
   height: number;
-  /** 行優先（上の行から、同じ行は左から）に並べ、島の番号はこの並びの位置。 */
   islands: readonly BridgesIsland[];
 };
 
@@ -21,16 +20,13 @@ export type BridgesDirection = (typeof bridgesDirections)[number];
 
 export type BridgesOrientation = "horizontal" | "vertical";
 
-/** 同じ行か列にあり、間に島の無い2島の組。橋を架けられる候補。 */
 export type BridgesEdge = {
-  /** `from` は左（縦なら上）の島、`to` は右（縦なら下）の島の番号。 */
   from: number;
   to: number;
   orientation: BridgesOrientation;
 };
 
 export type BridgesNetwork = {
-  /** 島の番号の順に、各島から右・下へ伸びる辺を並べる。 */
   edges: readonly BridgesEdge[];
   islandEdges: readonly (readonly number[])[];
   crossingEdges: readonly (readonly number[])[];
@@ -229,7 +225,6 @@ export function assertBridgesBoard(board: BridgesBoard): void {
 
 const emptyCellNotation = ".";
 
-/** 固定問題・テストで盤面を読みやすく書くための記法。 */
 export function formatBridgesBoard(board: BridgesBoard): string[] {
   const rows = Array.from({ length: board.height }, () =>
     Array.from({ length: board.width }, () => emptyCellNotation),

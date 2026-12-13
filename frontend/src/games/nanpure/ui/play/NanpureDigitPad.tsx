@@ -12,11 +12,9 @@ type NanpureDigitPadProps = {
   canEnterDigit: boolean;
   completedDigits: readonly NanpureDigit[];
   cuedDigit?: NanpureDigit | null;
-  /** 押させたい数字の印の線を短く濃くして戻す目印。変わるたびに戻し直す。`null` なら戻さない。 */
   cuedDigitRecallId?: number | null;
   /** ボタンの高さ。`compact` は、盤面に高さを譲るチュートリアルと遊び方の例で使う。 */
   size?: "play" | "compact";
-  /** 数字のボタンに重ねる物。遊び方の例が、押す所の手がかりを重ねる。 */
   renderDigitOverlay?: (digit: NanpureDigit) => ReactNode;
   onInputDigit: (digit: NanpureDigit) => void;
 };

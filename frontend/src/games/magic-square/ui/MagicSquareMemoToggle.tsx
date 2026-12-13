@@ -9,13 +9,9 @@ type MagicSquareMemoToggleProps = {
   active: boolean;
   disabled: boolean;
   onToggle: () => void;
-  /** 遊び方だけが渡す。ボタンの上に重ねる物（押す所の手がかり）。 */
   overlay?: ReactNode;
 };
 
-/**
- * 数を置く入れ方とメモを書く入れ方の切り替え。隣の待ったと同じ丸い形にし、メモを書く間はメモの字と同じ石墨の色で塗る。
- */
 export function MagicSquareMemoToggle({
   active,
   disabled,

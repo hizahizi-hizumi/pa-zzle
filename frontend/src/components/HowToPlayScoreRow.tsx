@@ -3,13 +3,9 @@ import type { ReactNode } from "react";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 
 type HowToPlayScoreRowProps = {
-  /** 数えるもの。プレイ画面の見出しや結果画面と同じ呼び名にする。`/` で区切った所の間でだけ折り返す。 */
   measure: string;
-  /** 1回ごとに下がる点など、数えるものが点にどう効くか（「1回 −5点」など）。名前の行の右端に置く。 */
   deduction?: string;
-  /** 何を1回と数えるかの文。`/` で区切った所の間でだけ折り返す。 */
   text?: string;
-  /** 文の下に添える図。数えない操作などを、本番と同じ見え方で見せる。 */
   figure?: ReactNode;
 };
 

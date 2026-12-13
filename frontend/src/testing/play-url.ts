@@ -2,7 +2,6 @@ import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ProblemId } from "@/games/problem-id";
 
-/** 以前のレベル指定や問題ID指定のテストケースから、実際の問題URLを作る。 */
 export function testPlayUrl(
   game: GameCatalogEntry,
   input: string,

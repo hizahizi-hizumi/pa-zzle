@@ -7,7 +7,6 @@ import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 
 /** 着いた音と最初の鐘を聞き分けられるだけ離す。 */
 const CLEAR_START_AFTER_LANDING_MS = 40;
-/** 最後に架けた橋が分からない（盤面を戻した後など）ときの、島0 が弾み始めるまでの間。 */
 const CLEAR_START_WITHOUT_ORIGIN_MS = 80;
 
 /**
@@ -24,10 +23,6 @@ export const islandPopKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
 ];
 
-/**
- * 最後に架けた橋 `originEdge` の両端の島から、架かった橋をたどったときの、島ごとの段数（両端の島が 0）。たどれない島は `null`。
- * クリアした盤面では全島がつながっているので、光が全島に届く。
- */
 export function listClearWaveDepths(
   board: BridgesBoard,
   bridges: readonly BridgeCount[],
@@ -58,12 +53,6 @@ export function getClearWaveStepMs(deepest: number): number {
   return Math.min(WAVE_STEP_MS, WAVE_MAX_SPREAD_MS / Math.max(1, deepest));
 }
 
-/**
- * 演出の時間割。どれも演出の始まり（最後の手）からの時間。
- * - `depthStartMs`: 段ごとの、その段の島に光が着いて島が弾み始める時間。添字が段数。段 d から段 d+1 への橋は、
- *   `depthStartMs[d]` から `depthStartMs[d + 1]` までの `stepMs` で光が渡る。
- * - `allLitMs`: 最も遠い島が最も膨らみ、全部の島に光が届いたと見える時間。演出の山で、締めの音をここで鳴らす。
- */
 export type ClearWaveTiming = {
   depthStartMs: readonly number[];
   stepMs: number;

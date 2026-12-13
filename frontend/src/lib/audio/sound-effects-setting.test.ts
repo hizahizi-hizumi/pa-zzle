@@ -3,7 +3,6 @@ type SoundEffectsSetting = typeof import("@/lib/audio/sound-effects-setting");
 const storageKey = "pa-zzle.sound-effects-volume.v1";
 const legacyEnabledStorageKey = "pa-zzle.sound-effects.v1";
 
-/** 読み込んだ設定を覚えておくモジュールの状態を、テストごとに作り直して読み込む。 */
 async function importSoundEffectsSetting(): Promise<SoundEffectsSetting> {
   vi.resetModules();
   return import("@/lib/audio/sound-effects-setting");

@@ -51,7 +51,6 @@ function pressEscape(): void {
   });
 }
 
-/** ルールのタブの最初の例（王手だけを指せるルール）の盤の升。 */
 function getCheckRuleSquare(panel: HTMLElement, name: string): HTMLElement {
   const [board] = within(panel).getAllByRole("group", { name: "盤" });
   return within(board as HTMLElement).getByRole("button", {

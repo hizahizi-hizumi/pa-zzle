@@ -117,7 +117,6 @@ describe("traceWithSeparateClosingTiers", () => {
 
 describe("traceBridgesHumanSolve", () => {
   describe("2島で閉じない読みで止まった手詰まりで、3島以上の組で閉じない読みも同じ局面で使える盤面の場合", () => {
-    // 最初のつながりの手詰まりで、C1p と同じ局面で C1g も (3,0)-(6,0) を1本までに狭められる。
     const board = parseBridgesBoard([
       ".1...2...2",
       "1.2.3.2.1.",
@@ -172,7 +171,6 @@ describe("traceBridgesHumanSolve", () => {
   });
 
   describe("架かると決まった橋が、両端の島がまだ足りない行き先と交わる盤面の場合", () => {
-    // 上の 2 は行き先が下の 3 だけで2本と決まり、左の 1 と右の 2 の間の行き先を塞ぐ。
     const board = parseBridgesBoard([
       "..2..",
       "1...2",
@@ -187,7 +185,6 @@ describe("traceBridgesHumanSolve", () => {
   });
 
   describe("数字の読みだけで決まる盤面の場合", () => {
-    // 真ん中の 3 は行き先が3つで、どれにも1本ずつ要る。
     const board = parseBridgesBoard(["1.3.1", ".....", "..1.."]);
 
     test("数字の読みで決まり、解いた橋を返すこと", () => {
@@ -201,7 +198,6 @@ describe("traceBridgesHumanSolve", () => {
   });
 
   describe("全辺の本数が決まっても全島がつながらない盤面の場合", () => {
-    // 1-1 の組が2つ。どちらの組も行き先が1つずつで数字の読みで決まるが、2組に分かれる。
     const board = parseBridgesBoard(["1.1...", "......", "...1.1"]);
 
     test("矛盾として返すこと", () => {
@@ -254,7 +250,6 @@ describe("failsAfterOneStep", () => {
   }
 
   test("両端の島を埋めて行き先が消え、隣の島の本数が足りなくなる手を退けること", () => {
-    // 左上の 1 を右の 3 へつなぐと 1 が足り、下の 3 は右の 4 への2本だけになる。
     const failure = tryAssumption(
       ["1.3.2", ".....", ".....", "....1", "3.4.."],
       [0, 0],

@@ -54,7 +54,6 @@ import {
 type BridgesTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: BridgesTutorialProgress;
   onClose: () => void;
 };
@@ -166,7 +165,6 @@ export function BridgesTutorial({
     useState<BridgesTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<BridgesTutorialProgress | null>(null);
-  // 手を引いている間に手順に無い辺を押したときの進行と、押した辺（盤面の外なら `null`）。
   const [offStepPress, setOffStepPress] = useState<{
     progress: BridgesTutorialProgress;
     edge: number | null;
@@ -192,7 +190,6 @@ export function BridgesTutorial({
     settledViolationProgress === progress ||
     boardState.lastMove?.kind === "blocked";
 
-  // 手順を終えたら、架けた橋と決め手と一言を少し残して見せてから、次の手順か手を離した後へ替える。
   const lingeringProgress =
     solving &&
     finishedStep?.progress === progress &&
@@ -272,7 +269,6 @@ export function BridgesTutorial({
     setProgress(finishTutorialIntro);
   }
 
-  // 阻まれた手は、本番と同じ阻まれた反応を返した後の進行で応える。
   function answerOffStepPress(
     edge: number | null,
     pressedProgress: BridgesTutorialProgress = progress,

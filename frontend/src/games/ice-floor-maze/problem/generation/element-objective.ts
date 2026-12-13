@@ -15,9 +15,6 @@ import {
   withGoal,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-/**
- * 要素のある問題の目的関数と採用条件（研究用の生成 v4 の `Weights`・`violations`・`hardness`・`evaluate`）。
- */
 
 export type ElementVariant =
   | "brittle-rock"
@@ -61,10 +58,6 @@ const elementWeights = {
   constraint: 6,
 } as const;
 
-/**
- * 問題集の山登りで最大にする挑戦の点の重み。試遊の記録で人の難しさと揃った自作依存の点を主にし、見た目どおりの読みは解なしを
- * 誤るより重くする。おとり・誘い・順序の依存・状態の読み深さは試遊の難しさと揃わなかったので、おとりを少し残すだけにする。
- */
 const challengeWeights = {
   dependence: 3,
   looks: {
@@ -80,23 +73,12 @@ const challengeWeights = {
   rock: 30,
 } as const;
 
-/**
- * 問題集の山登りで、最短解そのものに同じ向きが続く手を、近い道筋の分に加えて減点する倍率。崩れた跡を通る手は自作依存の点を
- * 上げるので、もろい岩を崩してそのまま同じ向きへ通り抜ける解に山登りが留まりやすい。
- */
 const SOLUTION_REPEAT_FACTOR = 2;
 
 const MAXIMUM_UNPENALIZED_ROCK_SHARE = 0.22;
 
-/** 山登りで比べる状態の読み深さの上限より、候補を比べるときの上限を深くする。 */
 export const STATE_READING_DEPTH_CAP = 8;
 
-/**
- * - `minimumEach`: 2種類を置く組み合わせで、それぞれの種類の下限。
- * - `minimumUses`: 最短解で要素を使う（崩す・押し出す・動かす・自分で作った地形を使う）回数の下限。
- * - `decoyShare`: おとりを要素の数のこの割合（切り上げ、最低1）以上置く。
- * - `pool`: 問題集の生成条件。`null` なら研究用の生成 v4 と同じ目的関数（難しさの点と状態の読み深さ）と採用条件。
- */
 export type ElementRecipe = {
   variant: ElementVariant;
   width: number;
@@ -111,13 +93,6 @@ export type ElementRecipe = {
   pool: ElementPoolConditions | null;
 };
 
-/**
- * 問題集の生成条件。挑戦の点（自作依存の点が主）を最大にし、次を採用条件に足す。
- * - `selfMadeDependence`: 自作依存の点の範囲。上限を超えた分も目的関数で減点する。
- * - `minimumDistantStops`: 2手以上前に作った止め役で止まる回数の下限。
- * - `maximumUsedElements`: 最短解で変化させる要素の数の上限。
- * - `maximumLingeringDecoys`: 変化させた直後が閉じ込めにならないおとりの数の上限。
- */
 export type ElementPoolConditions = {
   selfMadeDependence: { minimum: number; maximum: number };
   minimumDistantStops: number;
@@ -126,13 +101,6 @@ export type ElementPoolConditions = {
   texture: ElementTextureLimits;
 };
 
-/**
- * 最短解の手触りの条件（`SolutionTexture` の値に当てる）。
- * - `maximumShortSlideShare`: 1マスだけの滑りを最少手数のこの割合まで。
- * - `maximumChoicelessStair`: 選択肢の無い階段の長さの上限。
- * - `maximumQuickReturns` / `minimumVariedUses`: 作ってすぐ戻る手筋の回数の上限と、自分で作った地形のそれ以外の使い方の回数の下限。
- * - `maximumIdleRun`: 読みどころの無い区間の長さの上限。
- */
 export type ElementTextureLimits = {
   maximumShortSlideShare: number;
   maximumChoicelessStair: number;
@@ -157,7 +125,6 @@ const tileCounts = {
   (metrics: ElementMetrics) => readonly number[]
 >;
 
-/** 2種類を置く組み合わせで、少ない方の種類の数。1種類なら `Infinity`（内訳の下限を課さない）。 */
 function countScarceTile(
   metrics: ElementMetrics,
   variant: ElementVariant,
@@ -173,7 +140,6 @@ export function countNeededDecoys(
   return Math.max(1, Math.ceil(decoyShare * elementCount - 1e-9));
 }
 
-/** 採用条件（条件1・2を含む）を満たさない理由。 */
 export type ElementViolation =
   | "shortest"
   | "multiple-solutions"
@@ -207,7 +173,6 @@ type PoolViolation = Extract<
   | "distant-stops"
 >;
 
-/** 問題集の生成条件から外れた量。条件ごとに0なら満たす。 */
 function measurePoolExcess(
   metrics: ElementMetrics,
   pool: ElementPoolConditions | null,
@@ -342,7 +307,6 @@ function measureShortfall(
   );
 }
 
-/** 難しさの点（状態の読み深さを除く）。大きいほど難しいとみなす。 */
 export function scoreElementHardness(metrics: ElementMetrics): number {
   const w = elementWeights;
   const decoys = countRoles(metrics, "decoy");
@@ -364,7 +328,6 @@ export function scoreElementHardness(metrics: ElementMetrics): number {
   );
 }
 
-/** 難しさの点に、状態の読み深さ（`STATE_READING_DEPTH_CAP` まで。読めなければ上限+1）を足した、候補を比べる点。 */
 export function scoreElementHardnessWithReading(
   metrics: ElementMetrics,
   stateReadingDepth: number,
@@ -394,7 +357,6 @@ function scoreElementChallenge(
   );
 }
 
-/** 山登りで最大にする点（読み深さの点を除く）。 */
 function scoreElementProblem(
   metrics: ElementMetrics,
   recipe: ElementRecipe,
@@ -412,10 +374,8 @@ function scoreElementProblem(
   );
 }
 
-/** 範囲の最短手数で比べるゴールの数。 */
 const MAXIMUM_GOAL_CANDIDATES = 4;
 
-/** 盤面と開始位置の評価。`goal` が -1 なら範囲の最短手数で止まれる氷のマスが無い。 */
 export type ElementEvaluation = {
   score: number;
   goal: number;

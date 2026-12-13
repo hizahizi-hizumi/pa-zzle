@@ -16,13 +16,6 @@ import {
 
 const { listHintedBoards } = _private;
 
-/**
- * ```text
- * 5 1 3
- * 2 8 6
- * _ 4 7
- * ```
- */
 const board: SlidePuzzleBoard = [5, 1, 3, 2, 8, 6, 0, 4, 7];
 const example: SlidePuzzleHowToPlayExample = { board, hintTiles: [4, 8] };
 

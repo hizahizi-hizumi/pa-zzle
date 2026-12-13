@@ -14,14 +14,12 @@ import {
  */
 export type SlidePuzzleHeuristic = {
   boardSize: SlidePuzzleBoardSize;
-  /** 盤面全体から下界を求め、差分更新の内部状態を作り直す。 */
   reset(cells: Uint8Array): number;
   /** `cells` は移動後の盤面。`tile` が `from` から `to` へ動いた後の下界を返す。 */
   update(cells: Uint8Array, tile: number, from: number, to: number): number;
 };
 
 type SlidePuzzleSolveOptions = {
-  /** 展開するノード数の上限。正の整数で、超えたら `limit-exceeded` を返す。省略すると上限なし。 */
   nodeLimit?: number;
   heuristic?: SlidePuzzleHeuristic;
 };
@@ -37,7 +35,6 @@ type SlidePuzzleSolveResult =
 type SolverTables = {
   cellCount: number;
   neighborCells: readonly (readonly number[])[];
-  /** `tile * cellCount + cellIndex` で引く、タイルのゴールまでの距離。 */
   tileDistances: Uint8Array;
   goalRowOfTile: Int8Array;
   goalColumnOfTile: Int8Array;
@@ -290,7 +287,6 @@ export function solveSlidePuzzleOptimally(
     return { status: "solved", optimalMoveCount: 0, expandedNodeCount };
   }
 
-  // 上限を超えた f 値の最小値を返す。解に届いたら -1 を返す。
   function search(
     depth: number,
     bound: number,

@@ -27,12 +27,10 @@ export const reflectionFigureUnitClassName =
 export const reflectionGoalUnitMaxClassName =
   "[--reflection-goal-unit-max:56px] lg:[--reflection-goal-unit-max:48px]";
 
-/** `size` マス四方の盤面に、外周の数字の帯を含めた一辺。 */
 export function getReflectionFigureSide(size: number): string {
   return `calc(var(--reflection-figure-unit) * ${getReflectionFigureExtent(size)})`;
 }
 
-/** 外周の数字の帯と、盤面との隙間を合わせた幅（マス単位）。 */
 const CLUE_BAND_UNITS = getReflectionBoardOrigin().x;
 
 /**

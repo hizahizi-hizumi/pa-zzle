@@ -45,7 +45,6 @@ import { TouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDi
 type SlidePuzzleHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -53,7 +52,6 @@ const game = { name: SLIDE_PUZZLE_DISPLAY_NAME, pictogramSvg };
 
 const { restart } = PLAY_OPERATION_LABELS;
 
-/** 本番の session は、盤面を戻しても開始時刻と手数を残し、リセットと別の問題は新しいプレイを始める。待ったは無い。 */
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -76,7 +74,6 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
 ];
 
-/** 手数が最短の手数の `times` 倍のときの効率の点。本番の採点の式で求める。 */
 function getEfficiencyAt(times: number): number {
   const optimalMoveCount = 12;
   return calculateSlidePuzzlePlayScore({
@@ -91,14 +88,12 @@ function formatBoardSize(size: number): string {
   return `${size}×${size}`;
 }
 
-/** 例の盤面より大きい、レベルが上がると出る盤面。 */
 const largerBoardNames = SLIDE_PUZZLE_BOARD_SIZES.filter(
   (size) => size > getSlidePuzzleBoardSize(lineRuleExample.board),
 )
   .map(formatBoardSize)
   .join("・");
 
-/** score.ts の基準時間は、盤面の大きさで決まる時間に、最短の手数1手ごとの時間を足す。 */
 const speedFullScoreText = `盤面の/大きさで/決まる/時間/（${SLIDE_PUZZLE_BOARD_SIZES.map(
   (size) =>
     `${formatBoardSize(size)}は/${slidePuzzleSpeedInitialRecognitionMsByBoardSize[size] / 1000}秒`,
@@ -106,14 +101,12 @@ const speedFullScoreText = `盤面の/大きさで/決まる/時間/（${SLIDE_P
   "・/",
 )}）に/最短の手数/1手ごとに/${SLIDE_PUZZLE_SPEED_PER_OPTIMAL_MOVE_MS / 1000}秒を/足した/時間です。`;
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(SLIDE_PUZZLE_SCORE_MAXIMUMS) as [
   keyof typeof SLIDE_PUZZLE_SCORE_MAXIMUMS,
   number,
 ][];
 
 const scoreLeads = {
-  // 効率は最短の手数÷手数の比で配点するので、0点にはならず、倍になるごとの点を言う。
   efficiency: `手数が/最短の手数より/多いほど/下がります。/最短の手数の/2倍なら/${getEfficiencyAt(2)}点です。/3倍なら/${getEfficiencyAt(3)}点です。`,
   speed: `基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${SLIDE_PUZZLE_SPEED_ZERO_SCORE_RATIO}倍/かかると/0点です。`,
 } as const satisfies Record<keyof typeof SLIDE_PUZZLE_SCORE_MAXIMUMS, string>;
@@ -157,17 +150,12 @@ function renderScoreRows(item: keyof typeof SLIDE_PUZZLE_SCORE_MAXIMUMS) {
       />
       <HowToPlayScoreRow
         measure={`「${restart}」`}
-        // 本番の session は盤面を戻しても手数を残し、score.ts は戻した回数を使わない。
         text="戻す前の/手数も/足して/数えます。/戻した回数では/点は/下がりません。"
       />
     </>
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * ルールの例は本番の盤面と同じくスライドし、動かないタイルは揺れ、どのタイルがスライドするか・何枚スライドするか・完成かを、本番の判定から求めて添える。
- */
 export function SlidePuzzleHowToPlayDialog({
   open,
   onClose,

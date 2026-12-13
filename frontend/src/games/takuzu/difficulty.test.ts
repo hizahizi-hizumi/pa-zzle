@@ -18,10 +18,6 @@ const lineReadingTechniques: readonly TakuzuTechnique[] = [
   "general-line",
 ];
 
-/**
- * 手筋ごとのラウンド数から、つじつまの合う特徴量を作る。
- * 重複の回避が要った局面の数は D のラウンド数とする（E で重複の除外が要った局面は無いものとする）。
- */
 function createFeatures(
   roundCountByTechnique: Partial<Record<TakuzuTechnique, number>>,
 ): TakuzuHumanSolveFeatures {

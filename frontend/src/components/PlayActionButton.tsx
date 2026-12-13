@@ -20,16 +20,11 @@ type PlayActionButtonProps = {
   label: string;
   active?: boolean;
   disabled?: boolean;
-  /** ゲームの題材から作った色。渡さなければ既定の色にする。 */
   tone?: PlayActionButtonTone;
-  /** ボタンに重ねる物。遊び方の例が、押す所の手がかりを重ねる。 */
   overlay?: ReactNode;
   onClick: () => void;
 };
 
-/**
- * プレイ画面の入力の段の、アイコンと名前を縦に並べたボタン。`active` は切り替えのボタンのオンの姿で、押した状態として読み上げる。
- */
 export function PlayActionButton({
   icon,
   label,

@@ -20,7 +20,6 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-/** 遊び方の見出しにする、ゲームの名前とピクトグラム。 */
 export type HowToPlayGame = {
   name: string;
   pictogramSvg: string;
@@ -29,7 +28,6 @@ export type HowToPlayGame = {
 type HowToPlayOverlayProps = {
   open: boolean;
   game: HowToPlayGame;
-  /** 何をするパズルかの一文。`/` で区切った文節の間でだけ折り返す。 */
   description: string;
   /**
    * 一文と組にして見せる、解き終えた盤面。置き場所をコンテナにし、広い画面では高さも渡す。
@@ -37,17 +35,10 @@ type HowToPlayOverlayProps = {
    * 1列のときは `--how-to-play-goal-board-max` で盤面の縦横の大きさの上限も渡す。上限はタブの中身にも届く。
    */
   goal: ReactNode;
-  /** ルールのタブの中身。ルールを1つずつ `HowToPlayRule` で並べる。 */
   rules: ReactNode;
-  /** 操作のタブの中身。`HowToPlaySection` のまとまりで並べる。 */
   operations: ReactNode;
-  /** 採点のタブの中身。効く点ごとの `HowToPlaySection` に `HowToPlayScoreRow` を並べる。 */
   scoring: ReactNode;
   onClose: () => void;
-  /**
-   * 渡すと、ゴールの盤面の下に、チュートリアルを始めるボタンを置く。
-   * 1列のときは本文の幅いっぱいに置き、2列のときは盤面と同じ幅に置く。
-   */
   onOpenTutorial?: () => void;
 };
 
@@ -146,14 +137,13 @@ export function HowToPlayOverlay({
   }
 
   const purpose = (
-    // 一文は、帯の名前とルールの一文より退かせ、どの幅でも普通の太さの本文にする。
     // 広い画面では、一文と盤面の間を右のルールの一文と面の間と同じにし、ゴールの盤面の上端を右の最初の面の上端にそろえる。
     <div className="flex flex-col gap-6 lg:h-full lg:gap-3">
       <p className="text-balance text-body">
         <HowToPlayPhrases text={description} />
       </p>
       {/* 盤面の縁を本文と面の端にそろえるよう、盤面の置き場所を盤面に渡す。広い画面では残りの高さも渡す。 */}
-      {/* 1列のときは列を本文の幅いっぱいにして盤面を中央に置き、2列のときは列を盤面の幅にする。ボタンは列の幅いっぱいに置く。 */}
+      { }
       <div
         className={cn(
           "@container lg:min-h-0 lg:flex-1 lg:[container-type:size]",
@@ -180,7 +170,7 @@ export function HowToPlayOverlay({
       >
         <HowToPlayExampleSelectionsContext value={exampleSelections}>
           <div className="flex min-h-0 flex-1 flex-col text-pretty [text-spacing-trim:trim-start]">
-            {/* 帯の左右の端を、中身の格子の左右の端にそろえる。 */}
+            { }
             <header className="mx-auto flex min-h-14 w-full max-w-7xl shrink-0 items-center gap-2 px-4 pt-2 lg:px-8">
               <span className="size-8 shrink-0">
                 <GamePictogram svg={game.pictogramSvg} />

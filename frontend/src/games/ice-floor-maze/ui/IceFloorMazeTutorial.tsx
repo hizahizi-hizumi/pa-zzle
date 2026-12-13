@@ -61,9 +61,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 type IceFloorMazeTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中のメニューから開いたとする。 */
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: IceFloorMazeTutorialProgress;
   onClose: () => void;
 };
@@ -73,14 +71,11 @@ type IceFloorMazeTutorialProgress = TutorialProgress<
   IceFloorMazeTutorialBoardState
 >;
 
-// 駒の通ったマスと止まる位置を決めた物を、その手順の一言と一緒に残して見届けさせてから、次の一言と印に替える。
-// この間に次の手が来たら、見届けたとみなしてすぐ次の印に替え、その手を受け付ける。
 const GUIDED_SLIDE_SETTLE_MS = 900;
 
 const { board, goal } = iceFloorMazeTutorialPuzzle;
 const goalBoardState = iceFloorMazeTutorial.goal();
 
-/** 解けた盤面の演出の間が、本番の完成演出の間に当たる。 */
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -115,7 +110,6 @@ export function IceFloorMazeTutorial({
   const [progress, setProgress] = useState<IceFloorMazeTutorialProgress>(
     () => initialProgress ?? startTutorial(iceFloorMazeTutorial),
   );
-  // 手を引いている間に滑らせた手の進行と、その手の前の進行。滑りを見届ける間は、一言を滑らせる前の手順のままにする。
   const [guidedMove, setGuidedMove] = useState<{
     progress: IceFloorMazeTutorialProgress;
     previous: IceFloorMazeTutorialProgress;
@@ -128,7 +122,6 @@ export function IceFloorMazeTutorial({
     progress: IceFloorMazeTutorialProgress;
     id: number;
   } | null>(null);
-  // 本番の盤面と効果音は、入力ごとに変わる `id` の付いた直前の滑りと動けなかった入力で動く。
   const [lastSlide, setLastSlide] = useState<IceFloorMazeLastSlide | null>(
     null,
   );
@@ -136,7 +129,6 @@ export function IceFloorMazeTutorial({
     useState<IceFloorMazeBlockedInput | null>(null);
   // 効果音は同じ `id` の入力で一度しか鳴らないので、最初からやり直しても前の回と重ならない `id` を振る。
   const inputIdRef = useRef(0);
-  // 手を引いている間に最後に滑らせた時刻。駒が滑っている間の入力は受け付けない。
   const guidedMovedAtRef = useRef(0);
   const situation = getTutorialSituation(iceFloorMazeTutorial, progress);
   const guiding = situation.step !== null;
@@ -144,7 +136,6 @@ export function IceFloorMazeTutorial({
   const { boardState } = progress;
   const recallId = recall?.progress === progress ? recall.id : null;
   const settleDelayMs = getGuidedSettleDelayMs(progress);
-  // 手を引いている間に滑らせてから見届けるまでは、滑らせる前の手順の一言を残す。
   const settling = settleDelayMs !== null && settledProgress !== progress;
   const shownProgress =
     settling && guidedMove?.progress === progress
@@ -154,7 +145,6 @@ export function IceFloorMazeTutorial({
     iceFloorMazeTutorial,
     shownProgress,
   );
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは「ヒント」を押されたときだけ見せ、次の手で消す。
   const hint =
     playing && !guiding && !settling && hintRequestedProgress === progress
       ? findIceFloorMazeTutorialHint(boardState)
@@ -164,7 +154,6 @@ export function IceFloorMazeTutorial({
     : guiding
       ? getIceFloorMazeTutorialStepFocus(situation, boardState)
       : hint;
-  // スワイプの操作は、操作を教える手順でだけ指で見せる。ほかの手順と手がかりで向きを見せると、止めたいマスへの向きを自分で読まずに済んでしまう。
   const swipe =
     focus !== null && situation.step === iceFloorMazeTutorial.steps[0]
       ? {
@@ -174,7 +163,6 @@ export function IceFloorMazeTutorial({
       : null;
   const cue: IceFloorMazeCellCue | null =
     focus === null ? null : { cellIndex: focus.target, recallId, swipe };
-  // 操作を教える手順には、手を決める物を見せる読みが無いので、盤面を覆わない。
   const teachesOperation =
     shownSituation.step === iceFloorMazeTutorial.steps[0];
   const spotlitCells =
@@ -215,7 +203,6 @@ export function IceFloorMazeTutorial({
       return;
     }
     event.preventDefault();
-    // 押し続けたときの繰り返しは、止まった後に同じ向きへ押し戻しを重ねるだけなので滑らせない。
     if (!event.repeat) {
       slide(direction);
     }
@@ -251,7 +238,6 @@ export function IceFloorMazeTutorial({
       return;
     }
     if (settling && boardState.lastMove) {
-      // 駒が滑っている間は、次の一言と印を出す前の手を通さない。滑り終えた後の手は、見届けたとみなして受け付ける。
       if (
         Date.now() - guidedMovedAtRef.current <
         getSlideAnimationMs(boardState.lastMove)
@@ -271,7 +257,6 @@ export function IceFloorMazeTutorial({
         }));
       }
       const from = boardState.puzzleState.position;
-      // 1マスも動けない向きは、手を引いている間も本番と同じく押し戻す。滑れる向きは、印の線を濃くし直すだけにする。
       if (
         slideIceFloorMazePiece(board, boardState.puzzleState, direction)
           .status === "blocked"
@@ -317,7 +302,6 @@ export function IceFloorMazeTutorial({
     setProgress(startTutorial(iceFloorMazeTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);

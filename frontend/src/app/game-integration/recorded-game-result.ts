@@ -6,7 +6,6 @@ import {
 import type { GamePlayResultScreenProps } from "@/games/play";
 import { createProblemId, type ProblemIdentity } from "@/games/problem-id";
 
-/** `Recorded<Game>Result` の props。 */
 export type RecordedGameResultProps<Difficulty, Identity, Result> =
   RecordResultContext & {
     difficulty: Difficulty;

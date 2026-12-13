@@ -26,15 +26,6 @@ export type ReflectionTrialSolveInput = {
   clues: readonly ReflectionClue[];
 };
 
-/**
- * - `status`: `solved` は全ピースを置いて全外周ヒントが一致した。`stuck` はまだ通っていない盤面への手が無くなった。
- *   `move-limit-reached` は手数の上限に達した。
- * - `cleanFixCount`: 狙った外周ヒントを、一致していた外周ヒントを崩さずに一致させた手の数。
- * - `breakingFixCount` / `brokenMatchCount`: 狙った外周ヒントを一致させる代わりに一致を崩した手の数と、崩した一致の延べ数。
- * - `advanceCount`: 狙った外周ヒントは一致しないが、一致の数を増やした手の数。
- * - `detourCount`: 狙った外周ヒントを一致させる手も一致の数を増やす手も無く、別の置き方を試した手の数（一致を崩すこともある）。
- * - `retryCount`: `breakingFixCount + detourCount`。1本ずつ満たす進め方が行き詰まり、崩したり回り道をしたりした手の数。
- */
 export type ReflectionTrialSolveTrace = {
   status: "solved" | "stuck" | "move-limit-reached";
   moveCount: number;
@@ -50,13 +41,11 @@ type TraceResult = {
   outcome: ReflectionOutcome;
   distance: number;
   cells: readonly number[];
-  /** 光が出た外周位置の番号。吸収では `null`。 */
   exitIndex: number | null;
 };
 
 type CellChange = { cellIndex: number; code: ReflectionCellCode };
 
-/** 移動は2つの変更（移す先に置き、元を空ける）で表す。 */
 type Move = readonly CellChange[];
 
 type EvaluatedMove = {
@@ -279,7 +268,6 @@ export function traceReflectionTrialSolve({
     return advance === null ? null : { evaluated: advance, kind: "advance" };
   }
 
-  /** 一致の数を減らさない最初の手。無ければ、一致の数が最も多く残る最初の手（崩してでも別の置き方を試す）。 */
   function chooseDetour(
     targets: readonly (number | null)[],
   ): { evaluated: EvaluatedMove; kind: MoveKind } | null {

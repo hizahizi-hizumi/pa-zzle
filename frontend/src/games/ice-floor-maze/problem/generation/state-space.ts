@@ -22,19 +22,10 @@ export const CELL_FLOOR = 5;
 export const CELL_SNOW = 6;
 export const CELL_BLOCK = 7;
 
-/** 方向の番号。0=上、1=右、2=下、3=左（`iceFloorMazeDirections` の順）。 */
 export const DIRECTION_COUNT = 4;
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 
-/**
- * 配置の盤面でのマスのふるまい。
- * - `KIND_PASS`: 通れる（氷・割れていない薄い氷・崩れた跡・雪をどけた跡）。
- * - `KIND_FLOOR`: 入るとそこで止まる床。
- * - `KIND_SNOW`: まだ押し出していない雪。入ると押し出すか、押し出せなければ手前で止まる。
- * - `KIND_STOPPER`: 止め役（岩・盤面の外・崩れていないもろい岩・水面・雪山）。
- * - `KIND_BLOCK`: 滑る氷の塊のあるマス（止め役で、押せば動く）。
- */
 export const KIND_PASS = 0;
 export const KIND_FLOOR = 1;
 export const KIND_SNOW = 2;
@@ -60,7 +51,6 @@ export function getBehavior(kind: number): number {
   return behaviorByKind[kind]!;
 }
 
-/** `cells` はマスの種類の番号。 */
 export type GenerationBoard = {
   width: number;
   height: number;
@@ -275,7 +265,6 @@ function describeLayout({
     : `${mask}:${snowDirections}:${blocks.join(",")}`;
 }
 
-/** 押し出していなければ -1。 */
 export function getSnowDirection(
   rules: ElementRules,
   layout: Layout,
@@ -393,7 +382,6 @@ export function slideInLayout(
   return current;
 }
 
-/** 滑りの後の配置。何も変わらなければ `layout` を返す。 */
 export function applySlideToLayout(
   table: LayoutTable,
   layout: Layout,
@@ -503,10 +491,6 @@ class GrowableInt32 {
   }
 }
 
-/**
- * 起点の状態（駒の位置 `start`、初期の配置）から状態をたどる。`goal` で止まった状態の先はたどらない（-1 はゴール無し）。
- * 状態の数が `limit` を超えたら `null`。
- */
 export function exploreStateSpace(
   rules: ElementRules,
   start: number,
@@ -745,7 +729,6 @@ export function countShortestSolutions(
   return total;
 }
 
-/** 雪を押し出した滑りなら雪山になったマス、そうでなければ -1。 */
 function findMadeMound(
   space: StateSpace,
   source: number,
@@ -759,7 +742,6 @@ function findMadeMound(
     : space.rules.beyond[direction]![space.positions[target]!]!;
 }
 
-/** 塊を動かした滑りなら、動いた塊の元のマスと止まったマス。動かさなければ `null`。 */
 export function findMovedBlock(
   space: StateSpace,
   source: number,

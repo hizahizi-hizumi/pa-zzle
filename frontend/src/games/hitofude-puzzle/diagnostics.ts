@@ -31,7 +31,6 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 見つけた解そのものは `solution` に分けて持つ。 */
 type HitofudePuzzleUniquenessCheck = Pick<
   HitofudePuzzleSolutionSearchResult,
   "status" | "solutionCount" | "searchStepCount"
@@ -112,7 +111,6 @@ const hitofudePuzzleDiagnosticFormat: InternalDiagnosticFormat<HitofudePuzzleDia
     },
   };
 
-/** 解法器と描画視点の分析を走らせるので、検証情報を開いたときだけ呼ぶ。 */
 export function createHitofudePuzzleDiagnosticSnapshot({
   problem,
   ...input

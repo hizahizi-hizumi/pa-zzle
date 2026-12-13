@@ -27,15 +27,10 @@ import {
 const MINESWEEPER_PLAY_RECORD_PAYLOAD_VERSION = 1;
 const MINESWEEPER_GAME_ID = "minesweeper";
 
-/** 速さの基準に使う問題の `minimumOpenCount` も一緒に残す。 */
 type MinesweeperRecordedPerformance = MinesweeperSessionResult & {
   minimumOpenCount: number;
 };
 
-/**
- * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。
- * - `performance`: そのプレイで起きた事実。基準時間との差は保存せず、現在の評価規則で導出する。
- */
 type MinesweeperPlayRecordPayload = {
   difficulty: MinesweeperDifficulty;
   problemIdentity: MinesweeperRecordedProblemIdentity;

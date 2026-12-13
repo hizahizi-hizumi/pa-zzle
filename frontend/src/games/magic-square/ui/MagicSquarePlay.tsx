@@ -36,7 +36,6 @@ type MagicSquarePlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps &
   UndoableGamePlayScreenProps & {
     givens: MagicSquareBoardCells;
-    /** 最初から置いてある数を含む今の盤面と、マスごとのメモ。 */
     board: MagicSquareState;
     selectedCellIndex: number | null;
     lineEvaluations: readonly MagicSquareLineEvaluation[];
@@ -115,8 +114,8 @@ export function MagicSquarePlay({
         />
       )}
     >
-      {/* 横に余裕のある広い画面では、数の欄を盤面の横に置き、盤面に画面の高さを渡す。盤面の置き場所を盤面の縦横の比にし、
-          盤面と数の欄の組を画面の中央に置く。 */}
+      {
+}
       <div
         className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6"
         style={
@@ -148,7 +147,6 @@ export function MagicSquarePlay({
             interactionDisabled={!playing}
             rejection={rejection.value}
             onEnterValue={onEnterValue}
-            // 待ったは確認なしで直前の操作を取り消し、外れた置いた数は置き直しに数えるので、右端に置き、数の札との間にメモの切り替えを挟む。
             trailingActions={[
               <MagicSquareMemoToggle
                 key="memo"

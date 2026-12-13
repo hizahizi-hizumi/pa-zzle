@@ -17,19 +17,19 @@ import {
 
 /** 結果のピースを立体で描く場面。1つの WebGL の文脈を持ち、`dispose` で文脈ごと手放す。 */
 export type ZukanPieceScene = {
-  /** 縦の軸まわりに `turn`（ラジアン）だけ回した姿を描く。0 で正面。 */
+
   render(turn: number): void;
-  /** 描く大きさ（CSS の px）と、画素の細かさ。 */
+
   resize(sizePx: number, pixelRatio: number): void;
-  /** それまでに描いた姿を、GPU が描き終えたら解決する。 */
+
   drawn(): Promise<void>;
   dispose(): void;
 };
 
 type ZukanPieceSceneOptions = {
-  /** ピースの輪郭。マスの左上を原点、1辺を 1 とする SVG の座標。 */
+
   path: string;
-  /** 面の色。CSS の色の書き方なら何でもよい。 */
+
   faceColor: string;
 };
 
@@ -37,7 +37,7 @@ type ZukanPieceSceneOptions = {
 const FIELD_OF_VIEW_DEG = 16;
 /** 描く範囲の半分の大きさ。平面のピースの SVG と同じく、ピースの1辺の2倍の正方形を描く。 */
 const VIEW_HALF = 1;
-/** 曲がった辺を分ける細かさと、面のつながりを滑らかに見せる角度の上限。 */
+
 const CURVE_SEGMENTS = 20;
 const CREASE_ANGLE_RAD = Math.PI / 6;
 
@@ -127,7 +127,7 @@ void main() {
 }
 `;
 
-/** CSS の色を、sRGB の 0〜1 の値にする。 */
+
 function readCssColor(color: string): Vector3 {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
@@ -141,7 +141,7 @@ function readCssColor(color: string): Vector3 {
   return new Vector3(r / 255, g / 255, b / 255);
 }
 
-/** sRGB の色を、線形の明るさで `amount` だけ深くする。 */
+
 function deepen(color: Vector3, amount: number): Vector3 {
   const factor = (1 - amount) ** (1 / 2.2);
   return color.clone().multiplyScalar(factor);
@@ -266,7 +266,7 @@ export function createZukanPieceScene(
       uFace: { value: face },
       uSide: { value: deepen(face, material.sideDepth) },
       uBack: { value: deepen(face, material.backDepth) },
-      // 場面の座標は y が上向きなので、画面の座標の光の向きの y を返す。
+
       uLight: { value: sceneLight },
       uBevelToward: { value: bevelToward },
       uBevelAway: { value: bevelAway },

@@ -24,7 +24,6 @@ import {
  */
 
 export type TsumeShogiRetroStep = {
-  /** さかのぼった局面（攻方の手番）。 */
   position: TsumeShogiPosition;
   attackerMove: TsumeShogiMove;
   defenderMove: TsumeShogiMove;
@@ -188,7 +187,6 @@ function listPossibleSources(
   return sources;
 }
 
-/** 攻方の駒が成れる動きか（動く前か後が敵陣）。 */
 function isPromotionPossible(
   from: TsumeShogiSquare,
   to: TsumeShogiSquare,

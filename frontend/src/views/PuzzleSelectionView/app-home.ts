@@ -28,14 +28,12 @@ export type AppHome = {
   selectedGameIndex: number;
   selectedGameContinuation: ZukanContinuation | null;
   selectGame: (index: number) => void;
-  /** ホームを開いたときの完了記録と、離脱したプレイ。 */
   records: readonly PlayRecord[];
   attempts: readonly PlayAttempt[];
 };
 
 type AppHomeOptions = {
   opensCovered: boolean;
-  /** ゲームの画面からホームへ来たときの、そのゲーム。 */
   originGameId?: string | null;
   fallbackGameId?: string;
 };
@@ -62,7 +60,6 @@ function prefetchContinuations(
 type GameSelectionCandidates = {
   chosenGameId: string | null;
   originGameId?: string | null;
-  /** 選んだゲームも戻る前にいたゲームも並びに無いときだけ求める。 */
   findLatestPlayedGameId: () => string | null;
   fallbackGameId?: string;
 };

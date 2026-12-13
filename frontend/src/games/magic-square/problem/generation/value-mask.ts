@@ -48,7 +48,6 @@ export function uniteMasks(left: ValueMask, right: ValueMask): ValueMask {
   return low + (highWord(left) | highWord(right)) * WORD;
 }
 
-/** `left` から `right` の数を除いた集まり。 */
 export function subtractMask(left: ValueMask, right: ValueMask): ValueMask {
   const low = (lowWord(left) & ~lowWord(right)) >>> 0;
   if (left < WORD) {
@@ -91,7 +90,6 @@ export function isSingleValueMask(mask: ValueMask): boolean {
   return mask !== 0 && countMaskValues(mask) === 1;
 }
 
-/** 数 `from`〜`to` の集まり。1 と `maxValue` の外は切る。 */
 export function rangeMask(
   from: number,
   to: number,
@@ -102,7 +100,6 @@ export function rangeMask(
   return first > last ? 0 : valueBits[last + 1]! - valueBits[first]!;
 }
 
-/** 集まりの数を小さい順に並べる。 */
 export function listMaskValues(mask: ValueMask): number[] {
   const values: number[] = [];
   let low = lowWord(mask);
@@ -120,7 +117,6 @@ export function listMaskValues(mask: ValueMask): number[] {
   return values;
 }
 
-/** 数 1〜`maxValue` の全部。 */
 export function fullMask(maxValue: number): ValueMask {
   return rangeMask(1, maxValue, maxValue);
 }

@@ -41,10 +41,7 @@ type ParkingJamProblemFacts = {
   initialBlockedVehicleCount: number;
 };
 
-// payloadVersion 2 は play-quality-v1 で採点し、難易度モデル版・採点版を持たない。
 // 今の採点規則の基準時間を求める問題の事実を持たないので、記録一覧に残すだけで評価・自己ベストには使わない。
-// payloadVersion 2・3 は3段階（easy / normal / hard）の難易度で、レベル1〜5へ読み替えず旧区分のまま扱う。
-// problemIdentity は生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
 type ParkingJamPlayRecordPayloadV2 = {
   difficulty: LegacyDifficulty;
   problemIdentity: ParkingJamRecordedProblemIdentity;
@@ -225,7 +222,6 @@ export type ParkingJamRecordedResult = {
   result: ParkingJamResult;
 };
 
-/** 今の版（レベル1〜5の難易度）の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreParkingJamRecordedResult(
   record: PlayRecord,
 ): ParkingJamRecordedResult | null {
@@ -264,7 +260,6 @@ function getSpeedReference({
   };
 }
 
-/** 今の採点規則で求めた評価点。採点に要る問題の事実を持たない記録は `null`。 */
 export function getParkingJamPlayRecordScore(
   record: PlayRecord,
 ): number | null {
@@ -306,7 +301,6 @@ export const parkingJamPlayRecordDefinition = {
   getComparisonKey(record) {
     return isParkingJamPlayRecord(record) ? record.payload.difficulty : null;
   },
-  // 車は1回ずつ出すので、完成までの手数は問題の車の数で決まり、手数は持たない。
   getClearPerformance(record) {
     if (!isParkingJamPlayRecord(record)) {
       return null;

@@ -12,10 +12,6 @@ type TestTubeRackProps = {
   bottleRefs: RefObject<Array<HTMLElement | null>>;
 };
 
-/**
- * 試験管を立てる木の試験管立てと、そのまわりの理科室（実験台・流しの戸棚）。盤面の試験管の位置を測って合わせる。
- * 置いた入れ物いっぱいに盤面の後ろへ重ね、操作を受けない。
- */
 export function TestTubeRack({ bottleCount, bottleRefs }: TestTubeRackProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<RackLayout | null>(null);

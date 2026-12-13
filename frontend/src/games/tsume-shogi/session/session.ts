@@ -37,11 +37,8 @@ export type TsumeShogiSessionTurn = {
   line: TsumeShogiTurnLine;
   attackerMove: TsumeShogiMove;
   positionAfterAttack: TsumeShogiPosition;
-  /** 攻方の手で詰んだときは `null`。 */
   defenderMove: TsumeShogiMove | null;
-  /** 詰んだときは `positionAfterAttack` と同じ。 */
   positionAfterDefense: TsumeShogiPosition;
-  /** 応手の後に、攻方がこの筋を続けられるか。誤王手の筋で、残りの手数が尽きたか王手が無ければ `false`。 */
   canContinue: boolean;
 };
 
@@ -74,29 +71,20 @@ export type TsumeShogiSession = GameSession<
   TsumeShogiPosition
 > & {
   turns: readonly TsumeShogiSessionTurn[];
-  /** 最後の攻方の手への玉方の応手を、まだ盤面に指していない。 */
   defenderReplyPending: boolean;
   selection: TsumeShogiSelection | null;
   promotionChoice: TsumeShogiPromotionChoice | null;
-  /** 直前の入力を着手させなかったときの理由。次の入力で消える。 */
   rejection: TsumeShogiRejection | null;
-  /** 盤面・持駒を押して状態が変わった回数。 */
   inputCount: number;
   wrongCheckCount: number;
-  /** 誤王手に数えた手。判断地点までの手順と誤王手を USI で並べたもの（`formatWrongCheckKey`）。 */
   countedWrongChecks: readonly string[];
-  /** 玉方の反証の応手を盤面で見た回数。誤王手の筋を続けて見た反証も数える。 */
   refutationViewCount: number;
-  /** 待ったで誤王手の筋から判断地点へ戻った回数。待った（`undoCount`）の内数。 */
   returnCount: number;
   undoCount: number;
-  /** 盤面を初期局面へ戻した回数。 */
   restartCount: number;
-  /** 着手させなかった入力（王手にならない手・ルールで指せない手）の回数。 */
   illegalInputCount: number;
 };
 
-/** 評価に使うプレイ事実。採点はしない。 */
 export type TsumeShogiSessionResult = {
   elapsedMs: number;
   wrongCheckCount: number;
@@ -439,8 +427,6 @@ function moveSelectedPiece(
   const checkCandidates = candidates.flatMap(({ move, result }) =>
     typeof result === "string" ? [] : [{ move, result }],
   );
-  // 成・不成のうち王手になる方だけを候補にする。両方が王手になるときだけ選ばせ、1つなら選ばせずにその手を指す
-  // （王手にならない手は着手させない、という決まりに選択肢もそろえる）。
   if (checkCandidates.length === 2) {
     return {
       ...session,

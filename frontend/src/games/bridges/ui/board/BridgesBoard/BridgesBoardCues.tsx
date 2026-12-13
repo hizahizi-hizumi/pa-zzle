@@ -29,14 +29,9 @@ type BridgesBoardCuesProps = {
   bridges: readonly BridgeCount[];
   cues: readonly BridgesBoardCue[];
   spotlight: BridgesBoardSpotlight | null;
-  /** 印の太さを、その盤面で押せば架かる板の影にそろえる。 */
   compact: boolean;
 };
 
-/**
- * 辺の印は両端の島の間に架かる板の形（角の小さく丸い帯）に沿わせ、盤面が押せば架かる辺に置く板の影と同じ太さにする。
- * 抜く所は、島の丸と、辺の帯（両端の島の間に架かる板の幅）にする。
- */
 export function BridgesBoardCues({
   view,
   bridges,

@@ -24,12 +24,10 @@ import {
 export type ReflectionProblem = {
   size: number;
   inventory: ReflectionInventory;
-  /** 外周ヒントの並びは `listReflectionEntries` に従う。 */
   clues: readonly ReflectionClue[];
   solution: ReflectionBoard;
 };
 
-/** どのレベルでどの大きさを出すかは `reflectionLevelCombinations` が決める。 */
 export const reflectionBoardSizes = [5, 6, 7, 8, 9, 10, 11] as const;
 
 export type ReflectionBoardSize = (typeof reflectionBoardSizes)[number];
@@ -55,11 +53,6 @@ export type ReflectionIdentifiedProblem = {
   identity: ReflectionProblemIdentity;
 };
 
-/**
- * - `propagationRoundCount`: 人間向け解法器で、全外周ヒントへ照らし直して候補が変わった回数。
- * - `assumptionTestCount`: 人間向け解法器で、候補を仮に置いて確かめた回数（推論レベル5 でだけ増える）。
- * - `trialMoveCount`: 一致表示を見ながら1本ずつ満たす試し置きで解き切った手数。解き切れない問題は `null`。
- */
 export type ReflectionSolveWorkload = {
   pieceCount: number;
   clueCount: number;
@@ -151,7 +144,6 @@ export function isReflectionSolveWorkload(
     assumptionTestCount,
     trialMoveCount,
   } = value;
-  // 外周ヒントは一辺ごとに盤面の一辺と同じ本数あるので、4の倍数になる。
   if (
     !(trialMoveCount === null || isNonNegativeInteger(trialMoveCount)) ||
     !isNonNegativeInteger(pieceCount) ||

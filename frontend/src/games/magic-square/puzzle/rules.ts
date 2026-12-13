@@ -28,21 +28,12 @@ export type MagicSquareLineStatus =
   | "unmatched"
   | "overreached";
 
-/**
- * 数の欄の1つの数の今の状態。
- * - `available`: まだどこにも置いていない。
- * - `selected`: 選んだマスに入っている。数を入れるときは選んだマスに置いてある数、メモを書くときは選んだマスのメモにある数。
- *   押すとそのマスから外す・消す。
- * - `used`: 盤面のほかのマス（最初から置いてある数のマスを含む）に置いてある。メモを書くときは選んだマスに置いた数も含む。押せない。
- */
 export type MagicSquareValueState = "available" | "selected" | "used";
 
-/** 1マスのメモに書ける数の上限。6×6 の小さいマスにも、2桁の数を読める大きさで並べられるだけにする。 */
 export const MAGIC_SQUARE_MEMO_CAPACITY = 4;
 
 export type MagicSquareLineEvaluation = {
   line: MagicSquareLine;
-  /** 列に置いてある数の合計。空きは数えない。 */
   sum: number;
   emptyCount: number;
   status: MagicSquareLineStatus;
@@ -55,7 +46,6 @@ export function isMagicSquareGivenCell(
   return (givens.cells[cellIndex] ?? null) !== null;
 }
 
-/** その数を置いてあるマス。どこにも置いていなければ `null`。 */
 export function findMagicSquareValueCell(
   board: MagicSquareBoard,
   value: number,
@@ -64,7 +54,6 @@ export function findMagicSquareValueCell(
   return cellIndex < 0 ? null : cellIndex;
 }
 
-/** 盤面に置いてある数（最初から置いてある数を含む）。 */
 export function listMagicSquareUsedValues(
   board: MagicSquareBoard,
 ): ReadonlySet<number> {
@@ -82,7 +71,6 @@ function isEditableCell(
   );
 }
 
-/** 数を入れるときの、1 から n² までの数ごとの状態。並びは数の小さい順。 */
 export function listMagicSquareValueStates(
   givens: MagicSquareBoard,
   board: MagicSquareBoard,
@@ -108,7 +96,6 @@ export function listMagicSquareValueStates(
   );
 }
 
-/** メモを書くときの、1 から n² までの数ごとの状態。並びは数の小さい順。数を置いたマスに残したメモは数えない。 */
 export function listMagicSquareMemoValueStates(
   board: MagicSquareState,
   selectedCellIndex: number | null,
@@ -130,7 +117,6 @@ export function listMagicSquareMemoValueStates(
   );
 }
 
-/** 空いているか別の数を置いたマスに、まだどこにも置いていない数を置けるか。最初から置いてある数のマスは変えられない。 */
 export function canPlaceMagicSquareValue(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -154,7 +140,6 @@ function withCell(
   return next;
 }
 
-/** 数を1回しか使えないので、置いた数はどのマスの候補にも残らない。 */
 function removeValueFromMemos(
   memos: readonly MagicSquareMemo[],
   value: number,
@@ -166,10 +151,6 @@ function removeValueFromMemos(
     : memos;
 }
 
-/**
- * 数を置く。別の数を置いていたマスでは置き換える。置いた数は全部のマスのメモから消す。
- * 置けないとき（`canPlaceMagicSquareValue` が偽）は、受け取った状態をそのまま返す。
- */
 export function placeMagicSquareValue(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -186,7 +167,6 @@ export function placeMagicSquareValue(
   };
 }
 
-/** 置いた数を外す。空きマスと最初から置いてある数のマスでは、受け取った状態をそのまま返す。 */
 export function removeMagicSquareValue(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -201,10 +181,6 @@ export function removeMagicSquareValue(
   return { ...state, cells: withCell(state.cells, cellIndex, null) };
 }
 
-/**
- * 数の欄で押した数を入れる。そのマスに同じ数が置いてあれば外し、違えば置く（置き換える）。
- * 入れられないときは、受け取った状態をそのまま返す。
- */
 export function enterMagicSquareValue(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -216,15 +192,8 @@ export function enterMagicSquareValue(
     : placeMagicSquareValue(givens, state, cellIndex, value);
 }
 
-/**
- * メモに数を書けない・消せないわけ。
- * - `not-empty-cell`: 空きマスでない（最初から置いてある数か置いた数のあるマス）。メモは空きマスにだけ書く。
- * - `used-value`: 盤面に置いてある数。もうほかのマスの候補にならない。
- * - `full`: メモが上限まで埋まったマスに、まだ書いていない数を書こうとした。書いてある数を消すまで書けない。
- */
 export type MagicSquareMemoRejection = "not-empty-cell" | "used-value" | "full";
 
-/** 空きマスのメモに数を書けない・書いてある数を消せないわけ。書ける・消せるときは `null`。 */
 export function findMagicSquareMemoRejection(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -249,7 +218,6 @@ export function findMagicSquareMemoRejection(
     : "full";
 }
 
-/** 空きマスのメモに数を書けるか・書いてある数を消せるか（`findMagicSquareMemoRejection` のわけが無いか）。 */
 export function canToggleMagicSquareMemo(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -259,7 +227,6 @@ export function canToggleMagicSquareMemo(
   return findMagicSquareMemoRejection(givens, state, cellIndex, value) === null;
 }
 
-/** 空きマスのメモに数を書く。書いてあれば消す。書けないときは、受け取った状態をそのまま返す。 */
 export function toggleMagicSquareMemo(
   givens: MagicSquareBoard,
   state: MagicSquareState,
@@ -309,7 +276,6 @@ export function evaluateMagicSquareLine(
   };
 }
 
-/** 並びは `listMagicSquareLines` と同じ。 */
 export function listMagicSquareLineEvaluations(
   board: MagicSquareBoard,
 ): MagicSquareLineEvaluation[] {
@@ -324,7 +290,6 @@ export function isMagicSquareLineViolation(
   return status === "unmatched" || status === "overreached";
 }
 
-/** 列の状態の区分。一致、違反（`isMagicSquareLineViolation`）、どちらでもない、の3つ。 */
 function getLineVerdict(
   status: MagicSquareLineStatus,
 ): "matched" | "violation" | "none" {
@@ -334,10 +299,6 @@ function getLineVerdict(
   return isMagicSquareLineViolation(status) ? "violation" : "none";
 }
 
-/**
- * マスに置いてある数で、そのマスを通る列のどれかの端の数の見え方（一致・違反・どちらでもない）が、そのマスが空きのときと変わるか。
- * 列が埋まって一致・違反になった、空きがあるのに合計に届いたときに変わる。空きマスでは `false`。
- */
 export function changesMagicSquareLineVerdict(
   board: MagicSquareBoard,
   cellIndex: number,
@@ -353,7 +314,6 @@ export function changesMagicSquareLineVerdict(
   );
 }
 
-/** 全部のマスが埋まり、全部の列がそろえる合計と一致したか。 */
 export function isMagicSquareSolved(board: MagicSquareBoard): boolean {
   const filled = board.cells.every(
     (cell) => cell !== null && isMagicSquareValue(board.size, cell),

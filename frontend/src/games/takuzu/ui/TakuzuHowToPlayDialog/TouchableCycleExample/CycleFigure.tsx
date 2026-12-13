@@ -12,11 +12,11 @@ import { HowToPlayFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPl
 import { cn } from "@/lib/utils";
 
 type CycleFigureProps = {
-  /** 巡る順のマスと、巡る向き。 */
+
   cycle: TakuzuHowToPlayOperationFigures;
-  /** 最後のマスから最初のマスへ戻る線を引くか。 */
+
   returns?: boolean;
-  /** 今の姿にあたるマスの番号。そのマスの外枠をほかのマスより濃くして示す。 */
+
   currentFrame?: number;
 };
 
@@ -37,7 +37,7 @@ const directionNames = {
   backward: "右クリックでは",
 } as const satisfies Record<TakuzuCycleDirection, string>;
 
-/** 読み上げでは、巡る順の図を1枚の絵として、向き・巡る順・今の姿を伝える。 */
+
 function describeCycle(
   { direction, steps }: TakuzuHowToPlayOperationFigures,
   returns: boolean,
@@ -55,7 +55,7 @@ function describeCycle(
     .join("。");
 }
 
-/** 戻る線の矢じりを付ける端。戻った先のマスの側に付ける。 */
+
 const returnArrowheadEnds = {
   forward: "first",
   backward: "last",
@@ -96,12 +96,12 @@ function renderReturnLineSegment(
   );
 }
 
-/**
- * マスが巡る順の図。空き、0、1 を向きの矢印でつなぎ、最後のマスから最初のマスへ戻る線を下に引く。
- * 右クリックの図は、同じ並びのマスを逆向きの矢印でつなぎ、戻る線の矢じりを逆の端に付ける。
- * マスは、ルールの例と同じ大きさの、本番の盤面のマスで描く。
- * マスと矢印を格子の列に並べ、戻る線はその下の段に列ごとに引く。
- */
+
+
+
+
+
+
 export function CycleFigure({
   cycle,
   returns = true,

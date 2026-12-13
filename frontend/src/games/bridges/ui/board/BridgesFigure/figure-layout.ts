@@ -59,7 +59,6 @@ export function getFootprintHalfWidth(
   return Math.max(...offsets.map(Math.abs)) + getPlankWidth(count, layout) / 2;
 }
 
-/** 両端の島ごとに、板の外側の左右に1本ずつ立てる。 */
 export function listPostPoints(
   { start, end }: BoardSegment,
   count: BridgeCount,
@@ -95,10 +94,6 @@ export function getGhostBridgeWidth(
     ? getFootprintHalfWidth(current, layout) * 2 + REMOVAL_EXTRA_WIDTH
     : getFootprintHalfWidth(next, layout) * 2 + GHOST_EXTRA_WIDTH;
 }
-/**
- * 阻まれた辺の、押した端の島の中心から、その島に最も近い阻んだ橋の板の手前までの線分。
- * 阻んだ橋が無ければ、辺の全体。
- */
 export function getBlockedAttemptSegment(
   view: BoardView,
   { edge, island }: BridgesBlockedAttempt,

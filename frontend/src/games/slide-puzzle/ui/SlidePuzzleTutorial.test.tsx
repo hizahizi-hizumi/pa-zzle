@@ -39,16 +39,12 @@ const { intro, steps, freePlay, completion, rules } = slidePuzzleTutorial;
 
 const operationTiles = [4] as const;
 
-/** 行・列のルールを示す手順で、空白を動かしてから入れるタイル。 */
 const lineTiles = [7, 2] as const;
 
-/** 2を3の場所へずらし、3をその下に並べるタイル。 */
 const arrangeTiles = [2, 7, 5, 3] as const;
 
-/** 空白を2の左へ回し、2と3を続けて入れるタイル。7 をタップすると 5 と 7 がまとめて下りる。 */
 const insertTiles = [6, 7, 2, 3] as const;
 
-/** 手を離した後、4と7を組にして入れ、残りを回して完成させるタイル。 */
 const solvingTiles = [7, 5, 8, 4, 5, 7, 6, 8, 7, 5, 4, 7, 8] as const;
 
 const guidedTiles = [
@@ -62,10 +58,8 @@ const nextCueDelayMs = 450;
 
 const searchIdleCueDelayMs = 4000;
 
-/** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
 
-/** 完成の演出を終えて、解き終えた画面に替わるまでに十分な長さ。 */
 const clearEnoughMs = 3000;
 
 function tapAll(progress: Progress, tiles: readonly SlidePuzzleTile[]) {

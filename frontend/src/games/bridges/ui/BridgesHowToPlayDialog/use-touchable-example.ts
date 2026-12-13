@@ -18,13 +18,10 @@ import { BLOCKED_REACTION_MS } from "@/games/bridges/ui/board/flash-blocking-bri
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type { GameProgress } from "@/games/play";
 
-/** 盤面へ渡す、例の今の姿と手。 */
 export type BridgesTouchableExample = {
   example: BridgesExampleBoard;
   solved: boolean;
-  /** 完成してから、本番のクリア演出を終えるまで `true`。 */
   clearing: boolean;
-  /** 交わる橋に阻まれた手の、本番の反応を見せている間だけ持つ、押した辺。その辺の手ごとの印を消すのに使う。 */
   blockedReactionEdge: number | null;
   cycleEdge: (cycle: BridgesExampleCycle) => void;
   selectIsland: (island: number | null) => void;
@@ -73,7 +70,6 @@ export function useTouchableExample(
     example.bridges,
   );
 
-  // 阻まれた反応は短く点いて消えるので、点いている間だけ押した辺を渡す。消えた手の番号を覚え、時間が来たら渡すのをやめる。
   const [expiredNoticeId, setExpiredNoticeId] = useState<number | null>(null);
   const blockedNotice =
     example.edgeNotice?.change === "blocked" ? example.edgeNotice : null;

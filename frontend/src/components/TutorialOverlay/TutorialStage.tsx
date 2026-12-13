@@ -23,34 +23,21 @@ export type { TutorialStageBoardIntro } from "@/components/TutorialOverlay/Tutor
 export type TutorialStageProps = {
   open: boolean;
   title: string;
-  /** パズル選択と同じピクトグラム。上部で名前に添える。 */
   pictogramSvg: string;
-  /** 盤の周囲の地。プレイ画面と同じ地を渡す。 */
   background: ReactNode;
   intro: TutorialIntro;
-  /** 解き終えたときに振り返るルール。 */
   recap: readonly string[];
   message: TutorialMessage;
   phase: TutorialPhase;
-  /** 盤面が `TutorialSpotlight` で決め手を示している間 `true`。決め手を見せないゲームは渡さず、盤面を覆わない。 */
   spotlighting?: boolean;
-  /** 入口から完成までの進み具合（0〜1）。 */
   progress: number;
-  /** 入口から完成までの段の数。 */
   progressStepCount: number;
   finish: TutorialFinish;
-  /** 盤面の大きさは盤面の側が、この領域の大きさから決める。 */
   renderBoard: (intro: TutorialStageBoardIntro) => ReactNode;
   onIntroEnd: () => void;
   onRestart: () => void;
-  /** 手を離した後に手がかりを求める操作。渡している間だけ「ヒント」を出す。 */
   onRequestHint?: (() => void) | null;
-  /** 渡すと上部に「遊び方」を出し、押したときにこの説明をチュートリアルの上に開く。 */
   renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
-  /**
-   * 一言・補足・振り返りのルールを、文節ごとに描く。札のマークのように字のままでは本番と同じ形に描けない記号を、ゲームの描き方に替えるときに渡す。
-   * 渡さなければ字のまま描く。読み上げる文字は変えない。
-   */
   renderPhrase?: (phrase: string) => ReactNode;
   onClose: () => void;
 };
@@ -65,12 +52,6 @@ function getMusicState(
   return phase === "solved" || phase === "completed" ? "solved" : "solving";
 }
 
-/**
- * ゲームのチュートリアルの画面（`games/<game>/ui/<Game>Tutorial.tsx`）は、次のようにこの枠へつなぐ。
- * - 進行は `games/tutorial.ts` の `startTutorial`・`performTutorialAction`・`finishTutorialIntro`・`completeTutorial` で進め、`phase` と一言を渡す。
- * - `renderBoard` で本番の盤面部品を描き、次に押す所に `TutorialCue` の `pointer` を置く。入口の場面（`TutorialStageBoardIntro`）は盤面が受け持つ。
- * - `finish` は、ゲームのホームから開いたときは `home`、プレイ中のメニューから開いたときは `play` にする。
- */
 export function TutorialStage({
   open,
   title,

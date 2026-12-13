@@ -73,7 +73,6 @@ function performAll(
   );
 }
 
-/** 手順の手を指し、玉方が応じるまで進める。待ったの手順は待ったを押す。 */
 function playStep(progress: Progress, step: TsumeShogiTutorialStep): Progress {
   const { target } = step;
   if (target.type === "undo") {
@@ -107,13 +106,10 @@ function progressAfterSteps(count: number): Progress {
   return steps.slice(0, count).reduce(playStep, firstStepProgress);
 }
 
-/** 王手を伝える手順。銀を選んで行き先を自分で選ばせる。 */
 const checkStepProgress = progressAfterSteps(1);
 
-/** 王手した駒を取られて詰まなくなることを伝える手順。 */
 const captureStepProgress = progressAfterSteps(2);
 
-/** 持駒を伝え、金で取る王手を読ませる手順。 */
 const handStepProgress = progressAfterSteps(4);
 
 const replyPendingHandStepProgress = performAll(handStepProgress, [
@@ -172,7 +168,6 @@ function getUndo(): HTMLElement {
   return screen.getByRole("button", { name: "待った" });
 }
 
-/** 升の名前（例: `8三`）を押す。 */
 function tapSquare(name: string): void {
   fireEvent.click(getSquare(name));
 }

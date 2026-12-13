@@ -13,7 +13,6 @@ type PourAnimationLayerProps = {
   onFinish: (animationId: number) => void;
 };
 
-/** 試験管ばさみで持った試験管を傾け、口を注ぎ先の口に当てて細く流す。 */
 export function PourAnimationLayer({
   animations,
   onFinish,

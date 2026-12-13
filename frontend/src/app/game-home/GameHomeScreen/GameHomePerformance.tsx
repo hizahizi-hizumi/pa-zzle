@@ -22,7 +22,6 @@ import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-rec
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 
 type GameHomePerformanceProps = GameHomeLayerControl & {
-  /** 開いているレベルの記録は、成績を開いたときにこの中から選ぶ。 */
   allRecords: readonly PlayRecord[];
   playRecordDisplay: PlayRecordDisplayDefinition;
   difficulty: DifficultyLevel;

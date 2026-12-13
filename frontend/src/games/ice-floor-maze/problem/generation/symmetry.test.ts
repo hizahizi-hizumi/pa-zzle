@@ -7,9 +7,6 @@ import { parseIceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 
 describe("listIceFloorMazeSymmetries", () => {
   describe("正方形の盤面の場合", () => {
-    // #  1  2
-    // 3  4  5
-    // 6  7  8
     const problem: IceFloorMazeProblem = {
       board: parseIceFloorMazeBoard(["#..", "...", "..."]),
       start: 1,
@@ -41,10 +38,6 @@ describe("listIceFloorMazeSymmetries", () => {
   });
 
   describe("縦長の盤面の場合", () => {
-    // #  1  2
-    // 3  4  5
-    // 6  7  8
-    // 9  10 11
     const problem: IceFloorMazeProblem = {
       board: parseIceFloorMazeBoard(["#..", "...", "...", "..."]),
       start: 1,
@@ -76,7 +69,6 @@ describe("getIceFloorMazeSymmetryKey", () => {
   describe("研究用 Python の固定盤面の場合", () => {
     // docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_supply_experiment.py の random_board_candidates で作った盤面と開始位置に、
     // 最も遠い停止点をゴールにした問題。期待値は canonical_key の (盤面, 開始位置, ゴール) を、
-    // 形・盤面・3桁の開始位置・3桁のゴールの順に `:` でつないだもの。
     const researchCases = [
       {
         name: "8×8",

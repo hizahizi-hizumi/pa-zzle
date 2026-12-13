@@ -10,7 +10,6 @@ import {
   type HitofudePuzzlePuzzleState,
 } from "@/games/hitofude-puzzle/puzzle/state";
 
-/** `not-adjacent`: 先端の上下左右に隣り合わないマス（先端そのものを含む）。 */
 export type HitofudePuzzleExtensionRejection =
   | "outside-board"
   | "not-adjacent"
@@ -79,7 +78,6 @@ export function rewindHitofudePuzzle(
   return { path: state.path.slice(0, position + 1) };
 }
 
-/** ドラッグと矢印キーで道を引くときの1マスぶんの操作。道の途中のマスへの移動は巻き戻さない。 */
 export function moveHitofudePuzzleHead(
   board: HitofudePuzzleBoard,
   state: HitofudePuzzlePuzzleState,
@@ -91,26 +89,18 @@ export function moveHitofudePuzzleHead(
   return extendHitofudePuzzle(board, state, cell);
 }
 
-/**
- * - `extended`: 道が1マス以上延びた。
- * - `unchanged`: 道を変えない（先端・道の途中のマスに入った、道から外れた指が動いた、など）。
- * - `rejected`: 先端から進もうとした指が穴に阻まれた。
- */
 export type HitofudePuzzleTrace =
   | { kind: "extended"; state: HitofudePuzzlePuzzleState }
   | { kind: "retracted"; state: HitofudePuzzlePuzzleState }
   | { kind: "unchanged" }
   | { kind: "rejected"; reason: HitofudePuzzleExtensionRejection };
 
-/** 指が `from` から `to` へ移った向き。斜めや一直線に離れたマスをつなぐ順を決める。 */
 export type HitofudePuzzleTraceStep = {
   from: number;
   to: number;
-  /** 横の動きの方が大きいか。斜めに移ったとき、横に隣のマスを先に通る。 */
   horizontalFirst: boolean;
 };
 
-/** 先端から `to` まで、指が通り越したマスを順に並べる。斜め1マスは角のマスを、一直線なら間のマスを通る。 */
 function listCellsTowards(
   size: number,
   head: number,
@@ -158,16 +148,6 @@ function extendThrough(
   return current;
 }
 
-/**
- * なぞる指が `from` のマスから `to` のマスへ移ったときに道を変える。
- * - 直前のマスへ入ると1マス縮める。先端から2つ前のマスへ移ったときは、延ばすときに角や間のマスを通るのと同じく
- *   直前のマスを通って戻ったとみなし、2マス縮める。道の途中のそれ以外のマスへ入っても巻き戻さない。
- * - 先端に隣り合う未通過マスへ入ると延ばす。指が道から外れていても、先端の隣へ戻れば延ばす。
- * - 先端から離れたマスへは、指が先端から移ったときだけ、通り越したマスを通って延ばす。
- *   斜めは穴でない角のマスを通り、通れる道筋が無ければ延ばさない。
- * - 阻まれたことを返すのは、指が先端から穴へ移ったときだけ。
- *   道から外れた指が動き続けても、同じ障害を何度も返さない。
- */
 export function traceHitofudePuzzle(
   board: HitofudePuzzleBoard,
   state: HitofudePuzzlePuzzleState,

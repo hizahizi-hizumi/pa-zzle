@@ -15,7 +15,6 @@ export type { SolitaireTrapDepths } from "@/games/solitaire/problem/generation/t
 export type SolitaireNaturalTier = NaturalTier;
 
 export type SolitaireNaturalAnalysis = Omit<NaturalPlay, "graph"> & {
-  /** 素朴な手すべての網の局面の数。 */
   graphNodeCount: number;
 };
 
@@ -52,10 +51,6 @@ export function summarizeSolitaireTraps({
   return { all, safe, oracle };
 }
 
-/**
- * 段 T だけでは分類が決まらず、罠を調べる要る配り方か。4つの変種のどれかで網が大きすぎるか、段1・段3 が変種で変わる配り方は、
- * 罠を調べなくても評価不能か提供範囲外に決まる。
- */
 export function needsSolitaireTrapAnalysis(
   natural: SolitaireNaturalAnalysis,
 ): boolean {

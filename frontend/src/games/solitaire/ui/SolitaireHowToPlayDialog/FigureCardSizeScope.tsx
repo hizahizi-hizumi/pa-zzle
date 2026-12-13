@@ -24,7 +24,6 @@ export type SolitaireFigureCardSize = "example" | "goal" | "flowFrame";
 const exampleCardWidth =
   "[--solitaire-example-card:--spacing(11)] lg:[--solitaire-example-card:--spacing(18)]";
 
-/** ゴールの盤面の高さの、札の幅に対する比。上の段の札と、いちばん長い列。 */
 const goalHeightRatio =
   SOLITAIRE_CARD_ASPECT_RATIO *
   (2 + (goalFigure.columnCardCapacity - 1) * SOLITAIRE_CARD_OFFSET_RATIO);
@@ -41,7 +40,6 @@ type FigureCardSizeScopeProps = {
   children: ReactNode;
 };
 
-/** 中に置いた図に、札の幅を CSS 変数で渡す。自分では箱を作らず、中の図の並びを変えない。 */
 export function FigureCardSizeScope({
   size,
   children,

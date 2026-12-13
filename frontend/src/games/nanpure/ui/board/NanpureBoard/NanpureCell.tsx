@@ -31,7 +31,6 @@ type NanpureCellProps = {
   mistake: boolean;
   disabled: boolean;
   cue: NanpureCellCue | undefined;
-  /** チュートリアルで、盤面の覆いからこのマスを抜き、元の明るさで見せる。 */
   spotlit: boolean;
   onSelect: (cellIndex: number) => void;
 };
@@ -94,7 +93,7 @@ export function NanpureCell({
       )}
       onClick={() => onSelect(cellIndex)}
     >
-      {/* マスの形のまま、角の無い四角で覆いから抜く。 */}
+      { }
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span

@@ -24,7 +24,6 @@ const problemIdentity = createBridgesProblemIdentity(
   16,
 );
 
-// 基準時間は 10 + 24×1 + 26×1.5 + 3×15 + 3×40 + 26×1 = 264秒。0点は読みの割合 191/264 から 5.2倍の 1,372.8秒。
 const workload = {
   islandCount: 24,
   edgeCount: 32,
@@ -34,7 +33,6 @@ const workload = {
   countReasoningUndecidedEdgeCount: 26,
 };
 
-// 速さは 100 × (1 − 23秒 / 1,108.8秒) ≒ 98点。
 const performance = {
   elapsedMs: 287_000,
   undoCount: 2,
@@ -54,7 +52,6 @@ const record = createBridgesPlayRecord({
   result: performance,
 });
 
-/** 分割の生成条件を持たない。 */
 const version1ProblemIdentity = {
   generatorVersion: "1",
   seed: "br-10-d30-p10-e15-16",

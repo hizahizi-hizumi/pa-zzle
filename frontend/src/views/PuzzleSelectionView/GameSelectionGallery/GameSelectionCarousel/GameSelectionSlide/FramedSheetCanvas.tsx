@@ -15,12 +15,10 @@ type FramedSheetCanvasProps = {
   layer: ZukanSheetLayer;
 };
 
-/** 画素の細かさの上限。 */
 const MAX_PIXEL_RATIO = 3;
 // 額の中に置くキャンバスが持つ画素を抑えるため、1枚の画素の数と辺の長さに上限を置く。
 const MAX_CANVAS_PIXELS = 8_000_000;
 const MAX_CANVAS_SIDE_PX = 8192;
-/** 初めに見せる所より後に描く行を、1回の空いている時間に描く数。 */
 const ROWS_PER_IDLE_PAINT = 8;
 
 /**
@@ -44,7 +42,6 @@ function findPixelRatio(
   );
 }
 
-/** 描く行の範囲を、初めに見せる所（とその上下に額の4分の1ずつ）を先に、残りを上から順に並べる。 */
 function listRowBands(
   preview: Pick<
     GameSelectionSheetPreview,
@@ -72,15 +69,10 @@ function listRowBands(
 // ゲームのホームへ入る動きは額の中の台紙の全体を寄せるので、入る前に、まだ描いていない行を描き終える。
 const unfinishedPaints = new Set<() => void>();
 
-/** 止まった額の中の台紙の、まだ描いていない行を、今すぐ描き終える。 */
 export function finishFramedSheetPaints(): void {
   for (const finish of Array.from(unfinishedPaints)) finish();
 }
 
-/**
- * 額の中の台紙の全体を、置かれた箱いっぱいに描く。描くのは、台紙の絵か溝の絵が変わったときと、画面の大きさが変わったときだけ。
- * 送り終えて止まった直後に描くのは初めに見せる所だけにし、残りの行は空いている時間に少しずつ描く。
- */
 export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

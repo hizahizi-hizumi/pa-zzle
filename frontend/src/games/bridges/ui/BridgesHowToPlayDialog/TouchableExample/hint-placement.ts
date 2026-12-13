@@ -29,11 +29,8 @@ export type BridgesHintPlacement = {
 
 /** 島の間を押す手の箱の太さ（マス幅に対する比）。2本の橋の板より太くし、押す所が線の上の帯だと分かるようにする。 */
 const EDGE_BOX_THICKNESS = 0.66;
-/** 島の間を押す手の箱の、線に沿った長さ。 */
 const EDGE_BOX_LENGTH = 1;
-/** 島を囲む箱を、島の陸からどれだけ外へ広げるか。 */
 const ISLAND_BOX_OUTSET = 0.1;
-/** 交差する所を囲む箱の一辺。 */
 const CROSSING_BOX_SIDE = 0.7;
 
 function getCenter({ x, y, width, height }: BoardRect): BoardPoint {
@@ -75,7 +72,6 @@ function getEdgeBox(view: BoardView, edge: number): BoardRect {
     : getRectAround(center, EDGE_BOX_THICKNESS, EDGE_BOX_LENGTH);
 }
 
-/** なぞる手は、なぞり始める島から相手の島までを1つの箱で囲み、指をなぞり始める島の側の角の内側に置く。 */
 function getDragPlacement(
   view: BoardView,
   edge: number,
@@ -111,7 +107,6 @@ function getDragPlacement(
   };
 }
 
-/** 例が見せる手の、押す所の手がかりの置き方。 */
 export function getBridgesHintPlacement(
   view: BoardView,
   hint: BridgesHowToPlayHint,

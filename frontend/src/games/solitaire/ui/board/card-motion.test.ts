@@ -29,7 +29,6 @@ function snapshot(state: SolitaireState) {
   };
 }
 
-// 320px 幅では札は 40×56px、列の間は 4px、列の一番奥の札の上端は 64px、ずらし幅は 16.8px。
 const before: SolitaireState = {
   columns: [
     parseCards("5D 9C 8H 7S"),

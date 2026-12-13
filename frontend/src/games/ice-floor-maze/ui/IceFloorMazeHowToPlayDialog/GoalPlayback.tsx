@@ -43,7 +43,7 @@ const { board, start, goal, solution } = goalFigure;
 
 type IceFloorMazeSlid = Extract<IceFloorMazeSlide, { status: "slid" }>;
 
-/** 解き終えるまでの状態と滑り。`states[0]` が始まりで、`slides[k]` で `states[k]` から `states[k + 1]` へ移る。 */
+
 function createPlayback() {
   const states: IceFloorMazeState[] = [
     createIceFloorMazeInitialState(board, start),
@@ -63,7 +63,7 @@ function createPlayback() {
 
 const playback = createPlayback();
 
-/** 何手目を何ミリ秒後に始めるか（1手目から）。始まりの盤面を見せてから、前の滑りを終えて少し置いて次を始める。 */
+
 function listSlideStartsMs() {
   const starts: number[] = [];
   let startMs = GOAL_START_HOLD_MS;
@@ -79,7 +79,7 @@ const slideStartsMs = listSlideStartsMs();
 
 const finalStep = playback.slides.length;
 
-/** 盤面のマスの大きさ。置き場所の幅と、高さ（広い画面で渡される）から見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を除いた高さの、小さい方に盤面を合わせる。 */
+
 const goalSizeStyle = {
   "--ice-floor-maze-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${getIceFloorMazeBoardViewBox(board).width}), var(--ice-floor-maze-goal-cell-max, 100cqw))`,
 } as CSSProperties;
@@ -97,18 +97,18 @@ function createLastSlide(step: number, id: number): IceFloorMazeLastSlide {
 
 function ignoreSlideAnimationActivity(): void {}
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から最短の手を本番の盤面部品で1手ずつ滑らせ、ゴールで止まったら
- * 本番の完成演出を1回だけ返す。音は鳴らさない。
- * 滑らせている途中と完成演出の途中に盤面を押すと、残りを飛ばして、ゴールで止まった最後の姿をすぐ見せる。
- * 解き終えた後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を見せてから、ゴールで止まった盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   const [step, setStep] = useState(0);
   const [settled, setSettled] = useState(false);
-  // 飛ばしたときと動きを減らす設定では、最後の滑りの動きと完成演出を見せない。
+
   const [jumped, setJumped] = useState(false);
 
   // 滑らせていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。

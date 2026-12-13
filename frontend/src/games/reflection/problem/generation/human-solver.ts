@@ -34,17 +34,6 @@ export type ReflectionHumanSolveInput = {
   clues: readonly ReflectionClue[];
 };
 
-/**
- * - `solved`: 推論レベル1〜5のどこかで、手持ちの全ピースの置き場所が決まった。`highestLevel` はそこまでに使った最も深いレベル。
- * - `unresolved`: 5まで使っても置き場所が決まらないマスが残った（評価不能）。
- * - `assumption-limit-reached`: レベル5で候補を仮に置いて試す回数が上限に達し、まだ決まらないマスが残った（評価不能）。
- * - `contradiction`: 外周ヒントと手持ちに合う配置が無い。
- *
- * - `fixedPieceCountByLevel`: 各レベルの推論で新しく置き場所が決まったピースの数。添字0がレベル1。
- * - `propagationRoundCount`: 直接整合性・在庫の適用で候補が変わった回数（レベル2の1回を含む）。
- * - `assumptionTestCount` / `assumptionEliminationCount`: レベル5で仮に置いた回数と、矛盾で除いた候補の数。
- * - `unresolvedCellCount`: まだピースが入り得るのに決まらないマスの数。`contradiction` では全マス数。
- */
 export type ReflectionHumanSolveTrace = {
   status:
     | "solved"
@@ -59,10 +48,6 @@ export type ReflectionHumanSolveTrace = {
   unresolvedCellCount: number;
 };
 
-/**
- * - `observeDomains`: 候補を絞るたびに、各マスの候補（マスの番号 `code` を `1 << code` のビットで表す）を受け取る。
- *   既知の解を候補から落とさないことを確かめるために使う。
- */
 export type ReflectionHumanSolveOptions = {
   observeDomains?: (domains: Readonly<Uint8Array>) => void;
   /**
@@ -72,10 +57,8 @@ export type ReflectionHumanSolveOptions = {
   knownSolution?: ReflectionBoard;
 };
 
-/** マスごとの、まだ置ける可能性のあるマスの番号の集合（ビット）。 */
 type Domains = Uint8Array;
 
-/** 光の状態 `cellIndex * 4 + 進む向き`。 */
 type LaserState = number;
 
 const absorbed = -1;
@@ -217,7 +200,6 @@ function createContext(
   };
 }
 
-/** 遷移 `transition` が `depth` マス目で起きたとき、ヒントどおりに光路が終わるか。 */
 function endsAsClue(
   clue: SolverClue,
   transition: number,
@@ -237,7 +219,6 @@ function endsAsClue(
   return outcome === clue.outcome;
 }
 
-/** ヒントの距離に達する前に盤面の中を進むなら次の状態、そうでなければ `-1`。 */
 function continuesInside(
   clue: SolverClue,
   transition: number,
@@ -389,10 +370,6 @@ function canReuseClueAnalysis(
   );
 }
 
-/**
- * - `remainingByCode`: 番号ごとの、まだ置き場所の決まっていないマスへ使える残り数。指定すると、1本の光路が
- *   置き場所の決まっていないマスへ使う数をこの残り数までに限る（手持ちの残り数と光路を行き来する推論）。
- */
 function analyzeClue(
   context: SolverContext,
   domains: Domains,
@@ -414,7 +391,6 @@ function analyzeClue(
   return record.analysis;
 }
 
-/** 後ろ向きの印が付いた（光路の探索がたどり得る）状態のマス。 */
 function listTraversableCells(
   context: SolverContext,
   clue: SolverClue,
@@ -468,7 +444,6 @@ function searchCluePaths(
   const pathVisitCounts = new Uint8Array(cellCount);
   const pathCells: number[] = [];
   const pathCodeCounts = new Array<number>(codeCount).fill(0);
-  /** 見つけた光路の数と、マスごとの、そのマスを通った光路の数。全光路が通るマスが必ず通るマス。 */
   let pathCount = 0;
   const pathCountByCell = new Int32Array(cellCount);
   const lastPathByCell = new Int32Array(cellCount);
@@ -485,7 +460,6 @@ function searchCluePaths(
     }
   }
 
-  /** 探索量の上限に達したら `false`。 */
   function extendPath(depth: number, state: LaserState): boolean {
     searchSteps += 1;
     if (searchSteps > MAXIMUM_PATH_SEARCH_STEPS_PER_CLUE) {
@@ -560,7 +534,6 @@ function searchCluePaths(
   return toRecord({ usable: true, feasible: true, usedCodes, mustCells });
 }
 
-/** マスを番号に固定してもヒントを満たせるか。そのマスを通らない光路か、そのマスでその番号を使う光路があれば満たせる。 */
 function isConsistentWithClue(
   analysis: ClueAnalysis,
   cellIndex: number,
@@ -626,7 +599,6 @@ function countFixedCodes(domains: Domains): number[] {
   return fixed;
 }
 
-/** 番号ごとの、置き場所の決まっていないマスへまだ使える数。 */
 function countRemainingCodes(
   context: SolverContext,
   domains: Domains,
@@ -710,7 +682,6 @@ function isSameDomains(left: Domains, right: Domains): boolean {
   return left.every((domain, cellIndex) => domain === right[cellIndex]);
 }
 
-/** 仮定をせず、直接整合性と在庫を変化が無くなるまで繰り返す。`rounds` は候補が変わった回数。 */
 function propagateWithoutAssumption(
   context: SolverContext,
   start: Domains,
@@ -745,7 +716,6 @@ function countFixedPieces(domains: Domains): number {
   return count;
 }
 
-/** 手持ちの全ピースの置き場所が決まったか。空きマスが決まっているかは問わない。 */
 function isPlacementComplete(
   context: SolverContext,
   domains: Domains,
@@ -805,7 +775,6 @@ const MAXIMUM_ASSUMPTION_TESTS = 1000;
 
 type AssumptionCounter = { tests: number; limitReached: boolean };
 
-/** 仮定と矛盾で除ける最初の候補（マスの並び順・番号順）を除く。除ける候補が無いか、試す回数の上限に達したら `null`。 */
 function eliminateFirstContradictingAssumption(
   context: SolverContext,
   domains: Domains,

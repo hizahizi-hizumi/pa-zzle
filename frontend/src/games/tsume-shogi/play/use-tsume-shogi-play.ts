@@ -87,9 +87,7 @@ export const TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS = 600;
 export type TsumeShogiPlayedMove = {
   side: TsumeShogiSide;
   move: TsumeShogiMove;
-  /** 指した後の駒（成った手は成った駒）。 */
   pieceType: TsumeShogiPieceType;
-  /** 成ることを選べた手か（成った手と、成れたのに成らなかった手）。 */
   promotable: boolean;
   /** 持駒を打った手で、同じ升へ盤上の同じ種類の駒も動けたか（棋譜に「打」を付ける手）。 */
   dropAmbiguous: boolean;
@@ -114,10 +112,6 @@ export function formatTsumeShogiSquareKey(square: TsumeShogiSquare): string {
   return `${square.file}-${square.rank}`;
 }
 
-/**
- * 盤上の駒ごとの、指し手で変わらない識別。初期局面の駒に順に名前を付け、指した手で移動先へ持ち運ぶ。打った駒には新しい名前を付ける。
- * 盤面に指していない玉方の応手（応手を待つ間）は持ち運ばない。戻した手は手の並びから消えるので、識別も元に戻る。
- */
 export function listTsumeShogiBoardPieceIds(
   initialPosition: TsumeShogiPosition,
   turns: readonly TsumeShogiSessionTurn[],
@@ -222,14 +216,12 @@ export type TsumeShogiPlay = GamePlay<
     shownMoves: readonly TsumeShogiPlayedMove[];
     /** 盤上の駒ごとの、指し手で変わらない識別（升の key から）。駒ごとの木目の位置を決める。 */
     boardPieceIds: ReadonlyMap<string, string>;
-    /** `shownMoves` の最初の手の1つ前の手（前の組の玉方の応手）の移動先。棋譜の「同」に使う。無ければ `null`。 */
     precedingMoveTo: TsumeShogiSquare | null;
     /** 待った・盤面を戻すで、最後の組として盤面に戻ってきた手を見せている。指し直したときのように動かして見せない。 */
     shownMovesRestored: boolean;
     selection: TsumeShogiSelection | null;
     promotionChoice: TsumeShogiPromotionChoice | null;
     rejection: TsumeShogiRejection | null;
-    /** 効果音を鳴らす盤面の操作の知らせ。待った・盤面を戻すで消える。 */
     operation: TsumeShogiOperation | null;
     selectSquare: (square: TsumeShogiSquare) => void;
     selectHandPiece: (pieceType: TsumeShogiHandPieceType) => void;
@@ -253,10 +245,6 @@ function createPlayState(
   };
 }
 
-/**
- * 操作で変わった session を反映し、知らせる盤面の操作なら `operationId` を付けて知らせる。
- * 手を戻したなら盤面に戻ってきた最後の組を覚え、前の操作の知らせを消す。
- */
 function applySession(
   current: TsumeShogiPlayState,
   next: TsumeShogiSession,
@@ -289,7 +277,6 @@ function selectProblem(
   ).problem;
 }
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createTsumeShogiResult(
   sessionResult: TsumeShogiSessionResult,
   workload: TsumeShogiSolveWorkload,
@@ -308,10 +295,6 @@ export function createTsumeShogiResult(
   };
 }
 
-/**
- * `initialProblem` を渡すと、最初の1問だけその問題を出す。
- * 渡さなければ、最初の1問は `avoidedProblemId` の問題を避けて選ぶ。
- */
 export function useTsumeShogiPlay(
   difficulty: TsumeShogiDifficulty,
   initialProblem?: TsumeShogiPooledProblem,

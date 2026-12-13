@@ -14,10 +14,6 @@ import {
 } from "@/games/solitaire/puzzle/state";
 import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * 配った札。`columns` は左から7列で、左から i 番目（0始まり）の列に i + 1 枚。`stock` は残りの24枚の山札で、先頭が最初にめくる札。
- * 山札の並びも1問に含める（何周でもめくれるので解けるかには効かないが、めくって出てくる順が変わる）。
- */
 export type SolitaireProblem = {
   columns: readonly SolitaireColumn[];
   stock: readonly SolitaireCard[];
@@ -30,10 +26,8 @@ export const SOLITAIRE_STOCK_CARD_COUNT =
 /** 候補番号（`seed`）から配る仕方が変わり、同じ identity から別の配り方ができるようになったら上げる。 */
 export const SOLITAIRE_GENERATOR_VERSION = "2";
 
-/** どの問題も同じ規模（52枚・7列）なので、生成条件を持たない。 */
 export type SolitaireGenerationConditions = Readonly<Record<string, never>>;
 
-/** 同じ問題を再現するための情報。`seed` は候補番号（0 以上の整数を10進で書いた文字列）。 */
 export type SolitaireProblemIdentity = {
   generatorVersion: typeof SOLITAIRE_GENERATOR_VERSION;
   seed: ProblemSeed;
@@ -92,7 +86,6 @@ export function createSolitaireProblemIdentity(
   };
 }
 
-/** 記録・診断など外部から読み戻した値が、復元できる識別情報かを確かめる。 */
 export function isCurrentSolitaireProblemIdentity(
   value: unknown,
 ): value is SolitaireProblemIdentity {

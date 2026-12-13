@@ -1,4 +1,3 @@
-/** プレイ結果の画面へ渡す表示済みの指標。 */
 export type GameResultMetric = {
   label: string;
   recordMetricId?: string;

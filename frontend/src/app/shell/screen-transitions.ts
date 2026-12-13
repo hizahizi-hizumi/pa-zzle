@@ -23,7 +23,6 @@ const LEAVES_CONTENT_FIRST: ReadonlySet<ScreenTransitionKind> = new Set([
   "leave-game",
 ]);
 
-/** 額の中の明るい面の上端と下端を、動きが読む CSS 変数に写す。額の無い画面では画面いっぱいとして扱う。 */
 function measureFrame(): void {
   const frame = document.querySelector(FRAME_SELECTOR);
   const rect = frame?.getBoundingClientRect();
@@ -34,7 +33,6 @@ function measureFrame(): void {
   style.setProperty("--screen-frame-bottom", `${bottom}px`);
 }
 
-/** 運ばない表示を引く。戻り値は、引いた表示を元に戻す関数。 */
 async function leaveContent(): Promise<() => void> {
   const animations = Array.from(
     document.querySelectorAll(CONTENT_SELECTOR),
@@ -51,7 +49,6 @@ async function leaveContent(): Promise<() => void> {
   };
 }
 
-/** 種類ごとの、額を測る時機と運ばない表示を引く動きを、運ぶものの動きの前後に足す。 */
 function withFrameMotion(
   kind: ScreenTransitionKind,
   carrier: ScreenTransitionCarrier = {},
@@ -82,7 +79,6 @@ function pathnameOf(to: To | null): string | null {
   return to.pathname ?? window.location.pathname;
 }
 
-/** 行き来の種類ごとの、画面とは別に運ぶもの。 */
 export type ScreenTransitionCarriers = Partial<
   Record<ScreenTransitionKind, ScreenTransitionCarrier>
 >;

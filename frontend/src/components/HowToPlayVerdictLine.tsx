@@ -8,13 +8,11 @@ type HowToPlayVerdictLineProps = {
    * `null` は記号を置かずに場所だけを空け、言葉の頭を記号のある行とそろえる。渡さなければ場所も取らない。
    */
   mark?: ReactNode;
-  /** 言葉。 */
   children: ReactNode;
   /**
    * 言葉の下に、言葉の頭にそろえて添える物（わけなど）。行の高さを取らずに重ね、読み上げは言葉の後に「・」で続けて読む。
    */
   below?: ReactNode;
-  /** 置き場所いっぱいに広げたときの寄せ方。渡さなければ中身の幅で置く。 */
   align?: "start" | "center" | "end";
 };
 

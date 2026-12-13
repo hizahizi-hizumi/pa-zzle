@@ -18,10 +18,8 @@ export type MinesweeperBoardProps = {
   onToggleFlag: (cellIndex: number) => void;
   onChordCell: (cellIndex: number) => void;
   cues?: readonly MinesweeperCellCue[];
-  /** `null` でない間だけ、盤面を覆う範囲にする。 */
   spotlitCellIndices?: readonly number[] | null;
   onIneffectiveCellPress?: (cellIndex: number) => void;
-  /** 遊び方の例が、マスの面の上に重ねる見せ方を返す。渡さなければ本番と同じに描く。 */
   renderCellOverlay?: (cellIndex: number) => ReactNode;
 };
 

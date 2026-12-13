@@ -14,7 +14,6 @@ import {
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 
-/** 盤面の座標の点を、描く範囲の左上からの割合で置く。 */
 export function placeAt(
   viewBox: ParkingJamViewBox,
   x: number,
@@ -26,7 +25,6 @@ export function placeAt(
   };
 }
 
-/** 盤面の座標の矩形を、外へ `outset` だけ広げて、描く範囲に対する割合で置く。 */
 export function placeRect(
   viewBox: ParkingJamViewBox,
   rect: ParkingJamRectGeometry,
@@ -39,7 +37,6 @@ export function placeRect(
   };
 }
 
-/** 車体の `direction` の側の端の真ん中。 */
 export function getVehicleEndPoint(
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,
@@ -59,7 +56,6 @@ export function getVehicleEndPoint(
   }
 }
 
-/** 本番で車を押したときに、その向きの矢印が出る所。 */
 export function getDirectionControl(
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,

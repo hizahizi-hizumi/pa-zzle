@@ -22,13 +22,9 @@ type HowToPlayBoardProps = {
   solved: boolean;
   clearing: boolean;
   blockedMove: HitofudePuzzleBlockedMove | null;
-  /** 押す所の手がかりを付けるマス。マスの内側に沿う破線の枠と、マスの右下の角の内側の指のアイコンを、動かさずに描く。 */
   hintedCell: number | null;
-  /** 手ごとに通れるかの印を付ける、先端の隣のマス。 */
   candidates?: readonly HitofudePuzzleExampleCandidate[];
-  /** 残ったマスの印を付ける、まだ通っていないマス。判定の下で残りのマスの数を言う間だけ渡す。 */
   remainingCells?: readonly number[];
-  /** 今の道から弾かれた手の、本番の×が点いているマス。そのマスの手ごとの印を、×と重ねないよう消す。 */
   blockedMarkCell?: number | null;
   /** 盤面の左から何列を見せるか。見せない右の列は、どれも穴にする。渡さなければ全部の列を見せる。 */
   visibleColumns?: number;
@@ -67,7 +63,6 @@ const cornerMarkStyle: CSSProperties = {
   height: "calc(var(--hitofude-figure-cell) * 0.26)",
 };
 
-/** 残ったマスの印の大きさ。マスの中央に置く、手がかりの枠より小さな点。 */
 const remainingMarkStyle: CSSProperties = {
   width: "calc(var(--hitofude-figure-cell) * 0.2)",
   height: "calc(var(--hitofude-figure-cell) * 0.2)",

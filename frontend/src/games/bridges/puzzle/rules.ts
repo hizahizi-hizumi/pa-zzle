@@ -66,10 +66,6 @@ export function areBridgesIslandsConnected(
   return listBridgesIslandGroups(board, state).length <= 1;
 }
 
-/**
- * どの島も数字とちょうどなのに、全部の島が1つにつながっていない盤面の、島の組（`listBridgesIslandGroups`）の数。
- * そうでない盤面では `null`。
- */
 export function countBridgesSeparatedIslandGroups(
   board: BridgesBoard,
   state: BridgesPuzzleState,

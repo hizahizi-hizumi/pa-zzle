@@ -1,31 +1,19 @@
 import type { GameResultLevel } from "@/games/result";
 
-/**
- * ジグソーのピースの質感。上質な塗りを施した、木製の手挽きのピース。
- * 平面（ゲームのホームの台紙・運ぶピースの SVG）も立体（結果のピースの WebGL）も、この値から描く。
- * 長さはどれもピースの1辺に対する比、割合は 0〜1。
- */
 export const ZUKAN_PIECE_MATERIAL = {
   /** 光の来る向き。画面の右を x、下を y、手前を z とする単位ベクトル。全画面で同じ、左上の高い窓から。 */
   lightDirection: { x: -0.42, y: -0.66, z: 0.62 },
-  /** 面の広く淡い階調。光の側の端で白を、反対の端で黒を重ねる割合。 */
   faceLight: 0.06,
   faceShade: 0.04,
-  /** 縁の細く鋭い面取り。光の側に明るい稜線、反対側に細い陰を引く幅と、重ねる白・黒の割合。 */
   bevelWidth: 0.024,
   bevelLight: 0.22,
   bevelShade: 0.13,
-  /** 台紙に嵌まったピースの、光の側の溝に、台紙の窪みの縁が落とす陰の濃さ。 */
   contactShadow: 0.13,
-  /** 板の厚み。 */
   thickness: 0.1,
-  /** 木口（側面）と裏の色。面の色をこの割合だけ深くする。 */
   sideDepth: 0.3,
   backDepth: 0.1,
-  /** 立体の面の照り返し。斜めから見たときに部屋の白い壁を映す割合と、窓の柔らかい照り。 */
   sheen: 0.1,
   windowGlow: 0.3,
-  /** 浮かせたときの、淡く広い落ち影の濃さ。 */
   dropShadowOpacity: 0.1,
 } as const;
 
@@ -51,7 +39,6 @@ export function getZukanPieceLightAxis(): { from: Point; to: Point } {
   };
 }
 
-/** 面の階調の色の止まり。光の側で白、中ほどで素の色、反対の側で黒を重ねる。 */
 export const ZUKAN_PIECE_LIGHT_STOPS = [
   { offset: 0, color: "#fff", opacity: ZUKAN_PIECE_MATERIAL.faceLight },
   { offset: 0.5, color: "#fff", opacity: 0 },
@@ -82,13 +69,6 @@ function bevelBand(path: string, sign: 1 | -1) {
   return `${path} ${translatePath(path, dx, dy)}`;
 }
 
-/**
- * 台紙から出した平面のピースを描く層。下から順に重ね、どれもピースの輪郭で切り抜いて描く。
- * - `face`: 評価の色の面（`currentColor`）
- * - `light`: 面の広く淡い階調（`ZUKAN_PIECE_LIGHT_STOPS` の線形グラデーション）
- * - `bevel-light`: 光の側の縁の明るい稜線
- * - `bevel-shade`: 反対側の縁の細い陰
- */
 export type ZukanPieceLayer =
   | { kind: "face"; d: string }
   | { kind: "light"; d: string }
@@ -142,19 +122,16 @@ export function listZukanSheetPieceGrooveStops(
   ];
 }
 
-/** 台紙に嵌まったピースの面の階調の ID。 */
 export function getZukanSheetPieceFaceId(level: GameResultLevel): string {
   return `zukan-sheet-piece-face-${level}`;
 }
 
-/** 台紙に嵌まったピースの溝の線の階調の ID。 */
 export const ZUKAN_SHEET_PIECE_GROOVE_ID = "zukan-sheet-piece-groove";
 
 function escapeAttribute(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 }
 
-/** SVG の `<linearGradient>` の文字列。階調の線は、ピースの座標で引く。 */
 function drawZukanPieceLightGradient(id: string): string {
   const { from, to } = getZukanPieceLightAxis();
   const stops = ZUKAN_PIECE_LIGHT_STOPS.map(
@@ -164,10 +141,6 @@ function drawZukanPieceLightGradient(id: string): string {
   return `<linearGradient id="${escapeAttribute(id)}" gradientUnits="userSpaceOnUse" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}">${stops}</linearGradient>`;
 }
 
-/**
- * 台紙から出した1つのピースを描く SVG の中身の文字列。`face` は面の色。
- * 切り抜きと階調の ID は `idPrefix` から作る。
- */
 export function drawZukanPieceSvgContent({
   path,
   idPrefix,
@@ -185,7 +158,6 @@ export function drawZukanPieceSvgContent({
   return `<defs>${drawZukanPieceLightGradient(lightId)}<clipPath id="${escapeAttribute(clipId)}"><path d="${path}"/></clipPath></defs><g clip-path="url(#${escapeAttribute(clipId)})">${layers}</g>`;
 }
 
-/** 層の1つを、SVG の `<path>` の文字列にする。 */
 function drawLayer(
   layer: ZukanPieceLayer,
   paints: { face: string; light: string },

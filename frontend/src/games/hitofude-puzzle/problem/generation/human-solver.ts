@@ -5,19 +5,6 @@ import {
   listHitofudePuzzleOpenCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 
-/**
- * 人間が道を決めるときの推論の段階。数字が大きいほど深い。
- * - `1` 局所次数: 道の途中のマスは2本、端のマスは1本の辺を使う。残りの通り道が足りるだけしか無いマスは全部使い、
- *   使い切ったマスの残りは使わない。入れる隣が1つだけのマスは終点になる。
- * - `2` 閉路・端点連結禁止: 決まった道片の両端を結んで輪にしない。始点と終点の道片を、全マスを通る前に結ばない。
- * - `3` 分断・到達: 通れる辺だけで盤面がつながらなくなる辺（橋）は必ず使う。関節点で分かれる領域は高々2つで、
- *   端のない側は道が入って出られないので成り立たない。2本の辺だけで残りとつながる領域（2辺カット）は、端も終点候補も
- *   無ければ2本とも使って通り抜け、端が1つなら1本だけ使う。
- * - `4` パリティ: 市松模様の色の数から終点の色を決める。関節点で分かれる領域の色の数が、通り抜けられる数と合うかを見る。
- * - `5` 1段仮置き: 1本の辺を使う・使わないと仮に決め、1〜4を進めた先で矛盾が出たら逆に決める。
- *   止まった局面ごとに、矛盾が見える手数の上限の最も低い段で矛盾した仮置きをすべて逆に決め、局面1つを1回と数える。
- * - `6` 2段仮置き: 5の仮置きの中で、さらに5を重ねて矛盾を探す。
- */
 export const hitofudePuzzleReasoningStages = [1, 2, 3, 4, 5, 6] as const;
 
 export type HitofudePuzzleReasoningStage =
@@ -26,34 +13,15 @@ export type HitofudePuzzleReasoningStage =
 type StageCounts = [number, number, number, number, number, number];
 
 export type HitofudePuzzleHumanSolveTrace = {
-  /**
-   * - `solved`: 段階1〜6で全マスを通る道が決まった。
-   * - `unresolved`: 2段仮置きまで使っても決まらない辺が残った（評価不能）。
-   * - `work-limit-reached`: 推論を進めた回数が上限に達した（評価不能）。
-   * - `contradiction`: 盤面に解が無い。
-   */
   status: "solved" | "unresolved" | "work-limit-reached" | "contradiction";
-  /**
-   * `firingCountByStage` / `decidedEdgeCountByStage` は、仮置きの外で、各段階の推論を使った回数と、それで決めた辺の数。
-   * 添字0が段階1。段階5は局面1つで1回と数える。
-   */
   firingCountByStage: Readonly<StageCounts>;
   decidedEdgeCountByStage: Readonly<StageCounts>;
-  /** 段階1〜4で止まり、1段仮置きで進めた局面の数（先読みを要した回数）。 */
   assumptionCount: number;
-  /** 1段仮置きでも決まらず、2段仮置きで辺を1本決めた回数。 */
   deepAssumptionCount: number;
-  /** 仮置きで進めた局面ごとの、仮置きから矛盾が出るまでの推論の手数の最小。先読みの長さ。 */
   refutationLengths: readonly number[];
-  /** 段階1〜2だけでは進めなくなった回数。 */
   stallCount: number;
-  /**
-   * `firstStallDecidedEdgeRatio` / `firstAssumptionDecidedEdgeRatio` は、最初に段階1〜2で止まった時点と、最初に仮置きへ進んだ
-   * 時点で、使う・使わないが決まっていた辺の割合。止まらなかったら1。
-   */
   firstStallDecidedEdgeRatio: number;
   firstAssumptionDecidedEdgeRatio: number;
-  /** 道に使える辺（上下左右に隣り合う、穴でないマスの組）の数。 */
   edgeCount: number;
 };
 
@@ -65,10 +33,6 @@ export type HitofudePuzzleHumanSolveOptions = {
   workLimit?: number;
 };
 
-/**
- * 推論を進めた回数の既定の上限。問題集の盤面では、1回の解き進めも1本の道の反証も、この上限の数%以内で終わる。
- * 上限は人間の能力を測ったものではなく、分析が終わらない盤面を評価不能として扱うためのもの。
- */
 const HITOFUDE_PUZZLE_HUMAN_SOLVE_WORK_LIMIT = 200_000;
 
 const UNKNOWN = 0;
@@ -77,14 +41,12 @@ const UNUSED = -1;
 
 type EdgeState = typeof UNKNOWN | typeof USED | typeof UNUSED;
 
-/** 道の途中のマス・道の端と決まったマス・まだ終点になり得るマス。終点が決まるまで、全マスが終点の候補になる。 */
 const MIDDLE = 0;
 const END = 1;
 const END_CANDIDATE = 2;
 
 type CellRole = typeof MIDDLE | typeof END | typeof END_CANDIDATE;
 
-/** 関節点で分かれる領域の集計。マス数・色0の数・色1の数・端の数・終点候補の数。 */
 type RegionSummary = [number, number, number, number, number];
 
 const SIZE = 0;
@@ -92,15 +54,9 @@ const COLOR_ZERO = 1;
 const ENDS = 3;
 const END_CANDIDATES = 4;
 
-/** 単一辺の仮置きで矛盾を探す、推論の手数の上限の段階。短い先読みで見つかる仮置きから使う。 */
 const singleAssumptionBudgets = [3, 8, 20, 60] as const;
-/** 短い先読みとみなす手数の上限。この手数の段を超えて上限を広げた先読みを、長い先読みとして重く数える。 */
 const SHORT_LOOKAHEAD_STEP_LIMIT = 8;
 
-/**
- * 先読みの重さ。仮置きで進めた局面の数に、最も長い先読みが短い先読み（8手以内）に収まらず、手数の上限を広げた段の数
- * （9〜20手なら1、21手以上なら2）を足す。長い先読みが1回要ることを、短い先読みの局面が1つ増えるのと同じ重さに数える。
- */
 export function measureHitofudePuzzleLookaheadLoad(
   assumptionCount: number,
   longestRefutationLength: number,
@@ -112,13 +68,10 @@ export function measureHitofudePuzzleLookaheadLoad(
   return assumptionCount + widenedBudgetCount;
 }
 
-/** 2段仮置きの外側の仮置きに許す推論の手数と、試す辺の数。 */
 const DEEP_ASSUMPTION_BUDGET = 200;
 const DEEP_ASSUMPTION_EDGE_COUNT = 24;
-/** 2段仮置きの内側で、1段仮置きを重ねる回数と手数の上限の段階。 */
 const INNER_ASSUMPTION_ROUNDS = 3;
 const innerAssumptionBudgets = [4, 12] as const;
-/** 描画視点の反証で、1段仮置きを重ねる回数と手数の上限の段階。 */
 const REFUTATION_ASSUMPTION_ROUNDS = 8;
 const refutationAssumptionBudgets = [8, 30] as const;
 
@@ -131,7 +84,6 @@ type TwoEdgeCut = {
   endCandidateCount: number;
 };
 
-/** 2辺カットを探すときの辺。`below` は木の辺の下のマス（部分木の根）で、木でない辺は `null`。 */
 type TwoEdgeCutMember = { edge: number; below: number | null };
 
 class ContradictionSignal extends Error {}
@@ -290,7 +242,6 @@ class HumanSolver {
     return 1 - countUnknownEdges(state) / this.#edgeEnds.length;
   }
 
-  /** 道の順に並べた盤面のマスを、使う辺として置いた状態。 */
   stateWithPath(path: readonly number[]): SolverState {
     const state = this.initialState();
     const cellIds = path.map((cell) => this.#cellIdByBoardCell.get(cell)!);
@@ -303,7 +254,6 @@ class HumanSolver {
     return state;
   }
 
-  /** 使う・使わないと決まった辺を、両端の盤面のマスの組（小さい方が先）で挙げる。 */
   listDecidedEdges(
     state: SolverState,
     value: typeof USED | typeof UNUSED,
@@ -402,7 +352,6 @@ class HumanSolver {
     return progressed;
   }
 
-  /** 使う辺でつながった道片ごとの代表マス。使う辺が輪になったら矛盾。 */
   #segments(state: SolverState): Int32Array {
     const parents = Int32Array.from(
       { length: this.#cellCount },
@@ -481,7 +430,6 @@ class HumanSolver {
     return progressed;
   }
 
-  /** 全体の色の数から自由な終点の色を決め、色の合わない終点候補を外す。 */
   #applyGlobalParity(state: SolverState): boolean {
     if (state.freeEnd !== -1) {
       return false;
@@ -501,7 +449,6 @@ class HumanSolver {
     return changed;
   }
 
-  /** 関節点 `cut` で分かれた領域 `region` に含まれる、決まった端の色。 */
   #endColorIn(state: SolverState, region: RegionSummary, cut: number): number {
     const ends = this.#listEnds(state);
     if (ends.length === 1) {
@@ -530,7 +477,6 @@ class HumanSolver {
       : this.#colors[secondEnd]!;
   }
 
-  /** マスごとの、使わないと決まっていない辺でつながる隣のマスとその辺。 */
   #passableNeighbors(state: SolverState): [number, number][][] {
     const passable: [number, number][][] = Array.from(
       { length: this.#cellCount },
@@ -898,7 +844,6 @@ class HumanSolver {
       .map(([, edge]) => edge);
   }
 
-  /** 仮置きして矛盾すれば、矛盾までの推論の手数を返す。手数の上限に達するか矛盾しなければ `null`。 */
   #tryAssumption(
     state: SolverState,
     edge: number,
@@ -940,7 +885,6 @@ class HumanSolver {
     return null;
   }
 
-  /** 1段仮置きで辺を1本決める。決めたら矛盾までの手数を返し、決まらなければ `null`。 */
   singleAssumption(
     state: SolverState,
     tracker: StepTracker,
@@ -988,7 +932,6 @@ class HumanSolver {
     return null;
   }
 
-  /** 2段仮置きで辺を1本決める。決めたら矛盾までの手数を返し、決まらなければ `null`。 */
   deepAssumption(state: SolverState, tracker: StepTracker): number | null {
     const candidates = this.#assumptionCandidates(state).slice(
       0,
@@ -1098,14 +1041,9 @@ export function traceHitofudePuzzleHumanSolve(
   };
 }
 
-/** 道がもう全マスを通れないと示すのに要った推論の段階。1段仮置きを重ねて示せたら `5`。 */
 export type HitofudePuzzleRefutationStage = 2 | 3 | 4 | 5;
 
 export type HitofudePuzzleRefuter = {
-  /**
-   * 始点から引いた道 `path` がもう全マスを通れないと示せる最も浅い段階。段階2〜4の推論、
-   * 1段仮置きの重ね合わせの順に試し、示せなければ `null`。描画視点の分析で、誤った手を退けるのに要る段階として使う。
-   */
   findRefutationStage(
     path: readonly number[],
   ): HitofudePuzzleRefutationStage | null | "work-limit-reached";
@@ -1180,10 +1118,6 @@ export function createHitofudePuzzleRefuter(
   };
 }
 
-/**
- * 盤面に始点から道 `path` を引いた状態から、段階 `highestStage` までの推論（仮置き無し）を進め、使う・使わないと決まった辺を
- * 返す。矛盾したら `null`。推論ごとの導き方を小さな盤面で確かめるために使う。
- */
 function deduceHitofudePuzzleEdges(
   board: HitofudePuzzleBoard,
   path: readonly number[],

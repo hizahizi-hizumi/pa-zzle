@@ -71,7 +71,6 @@ describe("countHitofudePuzzleHoleLayoutViolations", () => {
     ". . . . . .",
     ". . . . . .",
   ]);
-  /** 2×2 のブロックの半分以上に穴が触れる、通路だらけの盤面。 */
   const corridorBoard = parseHitofudePuzzleBoard([
     "S . . . . .",
     ". # . # . .",

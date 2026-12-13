@@ -10,19 +10,19 @@ import { goalFigure } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/fi
 import { HowToPlayBoard } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。最初から開いているマスを読み取れる長さにする。 */
+
 const GOAL_START_HOLD_MS = 1200;
 
-/** マスを1つずつ開いていく間。本番で次々に開いていくように見える短さにする。 */
+
 const GOAL_OPEN_INTERVAL_MS = 110;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、右下だけが開いた始まりの盤面から、開いたマスに続く地雷ではないマスを本番の関数で1つずつ開いていき
- * （周りに地雷の無いマスは周りも続けて開く）、すべて開くと本番と同じく閉じたままの地雷を見せて、本番のクリア演出を1回だけ返す。音は鳴らさない。
- * 開いている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、開き終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 開き終えた後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback() {
   const start = useMemo(() => createMinesweeperExampleBoard(goalFigure), []);
   const steps = useMemo(() => listMinesweeperExampleSolveSteps(start), [start]);
@@ -32,7 +32,7 @@ export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
 
   // 開いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
-  // 最後の姿に落ち着いたら、残りのタイマーを止める。
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled) {

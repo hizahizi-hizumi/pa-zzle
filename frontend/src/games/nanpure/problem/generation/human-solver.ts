@@ -51,7 +51,6 @@ export type NanpureHumanSolveResult = {
 };
 
 export type NanpureHumanSolverOptions = {
-  /** 使ってよい手筋。省略するとすべての手筋を使う。 */
   techniques?: readonly NanpureTechnique[];
 };
 
@@ -102,7 +101,6 @@ const blockUnits = Array.from({ length: NANPURE_SIZE }, (_, index) =>
   listBlockCells(index),
 );
 const lineUnits = [...rowUnits, ...columnUnits];
-/** 数字の組・場所の組を探す単位の順。ブロック、行、列の順に見る。 */
 const allUnits = [...blockUnits, ...rowUnits, ...columnUnits];
 
 function rowOf(cellIndex: number): number {

@@ -22,10 +22,6 @@ export function defineSoundTakes(
   };
 }
 
-/**
- * `takeCount` 本のテイクから次に鳴らす1本の番号を、0 以上 1 未満の `random` で選ぶ。
- * 直前のテイクがあれば、それを除いた残りから同じ確からしさで選ぶ。テイクが1本だけなら、それを続けて選ぶ。
- */
 function pickTakeIndex(
   takeCount: number,
   previousIndex: number | null,

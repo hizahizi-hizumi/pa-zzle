@@ -25,29 +25,15 @@ import {
 } from "@/games/water-sort/puzzle/state";
 import { listWaterSortDistinctTransitions } from "@/games/water-sort/puzzle/transitions";
 
-/**
- * - `where`: 注げるのは、空のボトルか、上の色が同じで空きのあるボトル。
- * - `together`: 上に続く同じ色は、まとめて移る。
- */
 export type WaterSortTutorialRuleId = "where" | "together";
 
 export type WaterSortTutorialAction = { bottleIndex: number };
 
 export type WaterSortTutorialStep = TutorialStep<WaterSortTutorialRuleId> & {
   move: WaterSortMove;
-  /** 注ぎ元を選んだ後の一言。`null` なら `message` のまま。 */
   destinationMessage: TutorialMessage | null;
 };
 
-/**
- * 本番と同じく、選べないボトルや注げない注ぎ先をタップしたわけ。
- * - `empty`: 空のボトルを注ぎ元に選ぼうとした。
- * - `complete`: 1色で満杯になったボトルを注ぎ元に選ぼうとした。
- * - `no-destination`: 注げるボトルが無いボトルを注ぎ元に選ぼうとした。
- * - `no-room`: 同じ色が上にあるボトルはあるが、どれも満杯で、ほかに注げるボトルも無いボトルを注ぎ元に選ぼうとした。
- * - `full`: 満杯のボトルへ注ごうとした。
- * - `different-color`: 上の色が違うボトルへ注ごうとした。
- */
 export type WaterSortTutorialRejection = WaterSortRejection | "no-room";
 
 /**
@@ -62,7 +48,6 @@ export type WaterSortTutorialMove =
       type: "poured";
       move: WaterSortMove;
       stateBefore: WaterSortState;
-      /** 上に続く同じ色の一部が、注ぎ先に入りきらず注ぎ元に残った。 */
       leftover: boolean;
     }
   | {
@@ -71,7 +56,6 @@ export type WaterSortTutorialMove =
       rejection: WaterSortTutorialRejection;
     };
 
-/** `sourceBottleIndex` は、注ぎ元に選んでいるボトル。 */
 export type WaterSortTutorialBoardState = {
   bottles: WaterSortState;
   sourceBottleIndex: number | null;
@@ -108,7 +92,6 @@ const startState: WaterSortState = [
   [],
 ];
 
-/** 手順の後、最短の5手でそろえた盤面。導入で、始めの盤面より先に見せる。 */
 const goalState: WaterSortState = [
   [RED, RED, RED, RED],
   [],
@@ -151,7 +134,6 @@ const steps: readonly WaterSortTutorialStep[] = [
   },
 ];
 
-/** 本番で注ぎ元に選べないわけ。選べるなら `null`。 */
 function findSourceRejection(
   bottles: WaterSortState,
   bottleIndex: number,
@@ -189,10 +171,6 @@ function findPourRejection(
   return rejections.includes("different-color") ? "different-color" : "full";
 }
 
-/**
- * 注ぎ元と注ぎ先を選んだときに、注げるかと、何が移るかを決めるルール。
- * 空のボトルへ1つ移すだけなら、ボトルを選んで注ぐ操作のほかに要らない。
- */
 function listRulesForMove(
   bottles: WaterSortState,
   move: WaterSortMove,
@@ -308,11 +286,6 @@ function reject(
   };
 }
 
-/**
- * 手を引いている間は、印のボトルを、注ぎ元、注ぎ先の順にタップしたときだけ注ぐ。
- * 注げる先のルールを示した後は、注ぎ元を選んでから注げない注ぎ先をタップしたら、手を離した後と同じく、
- * ルールに合わない手として返して注ぎ元を選んだままにする。それ以外のタップには応えない。
- */
 function performStep(
   step: WaterSortTutorialStep,
   earnedRuleIds: readonly WaterSortTutorialRuleId[],
@@ -352,10 +325,6 @@ function performStep(
   };
 }
 
-/**
- * 手を離した後は本番と同じく応える。選べないボトルを注ぎ元にしようとしたときと、注げない先をタップしたときは、
- * 手に入れたルールに合わない手として返し、注げない先のときは注ぎ元を選んだままにする。
- */
 function performFreePlay(
   state: WaterSortTutorialBoardState,
   bottleIndex: number,
@@ -433,7 +402,6 @@ function describeRejection(
   return { headline: rejectionMessages[rejection], detail: null };
 }
 
-/** 選べないボトルや注げない注ぎ先をタップしたとき。手を引いている間は、注げる先のルールを示した後の注ぎ先でだけ起きる。 */
 function describeWaterSortTutorialViolation(
   _situation: WaterSortTutorialSituation,
   { lastMove }: WaterSortTutorialBoardState,
@@ -455,7 +423,6 @@ function countCompletedBottles(bottles: WaterSortState): number {
   return bottles.filter(isCompleteWaterSortBottle).length;
 }
 
-/** 色の数。ゴールでは、色ごとに1本ずつそろう。 */
 const COLOR_COUNT = countCompletedBottles(goalState);
 
 export const WATER_SORT_TUTORIAL_PROGRESS_STEP_COUNT =
@@ -510,7 +477,6 @@ export function getWaterSortTutorialStepBottleIndex(
     : step.move.sourceBottleIndex;
 }
 
-/** 手を離した後の手がかりのボトル。示せる注ぎが無ければ `null`。 */
 export function findWaterSortTutorialHintBottleIndex(
   state: WaterSortTutorialBoardState,
 ): number | null {

@@ -37,9 +37,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** 一筆の道を伸ばす高い音と紛れないよう、低い板の鳴り（G4）にする。 */
 const bridgePlacedSound = defineSoundEffect(bridgePlacedSoundUrl);
 const bridgeDoubledSound = defineSoundEffect(bridgeDoubledSoundUrl);
-/** 外した板が水に落ちる水の音にし、架ける木の音と素材で分ける。 */
 const bridgeRemovedSound = defineSoundEffect(bridgeRemovedSoundUrl);
-/** ほかのゲームの阻まれた音と同じ小ささにする。 */
 const blockedSound = defineSoundEffect(blockedSoundUrl);
 
 /**
@@ -74,10 +72,6 @@ const bridgeLandingSounds = {
   2: bridgeDoubledSound,
 } as const satisfies Record<Exclude<BridgeCount, 0>, SoundEffect>;
 
-/**
- * 光が島に着いて島が弾む段の時間に、上がっていく音を並べる。段が音の数より多ければ、最初と最後の段を含めて等間隔に選んだ段で鳴らす。
- * 最も遠い島が最も膨らみ、全部の島に光が届いた時（演出の山）に和音を鳴らす。
- */
 export function createClearedSoundLayers(
   board: BridgesBoard,
   bridges: readonly BridgeCount[],
@@ -104,11 +98,6 @@ export function createClearedSoundLayers(
   ];
 }
 
-/**
- * 架けたときは、板が相手の島に着く時に木の音を1つだけ鳴らす。
- * 板の渡る時間は辺の長さで変わるので、盤面の板の動きと同じ時間（`getBridgeExtendMs`）で着かせる。
- * 動きを減らす設定では板が渡らずすぐ置かれるので、着く音をすぐ鳴らす。
- */
 export function createBridgeSoundLayers(
   board: BridgesBoard,
   edge: number,

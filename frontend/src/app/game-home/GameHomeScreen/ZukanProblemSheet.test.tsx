@@ -51,7 +51,6 @@ describe("findNextSquareIndex", () => {
   });
 
   describe("絞り込んで、当たった問題を前に、当たらなかった問題を行を改めて後ろに並べた台紙の場合", () => {
-    // 当たった問題は位置 0〜11（2行目は2マス）、当たらなかった問題は位置 12〜34 で、行の頭から並ぶ。
     const squareCount = 35;
     const columnCount = 10;
     const matchedCount = 12;

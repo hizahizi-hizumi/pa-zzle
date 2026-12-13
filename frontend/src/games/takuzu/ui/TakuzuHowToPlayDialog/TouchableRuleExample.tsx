@@ -20,17 +20,12 @@ import { VerdictCaption } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictC
 
 type TouchableRuleExampleProps = {
   board: TakuzuHowToPlayFigureBoard;
-  /** 例が教える形のルール。触ってほかのルールに反したときは、判定の言葉に破ったルールを添える。 */
   rule: TakuzuHowToPlayViolation;
-  /** 1行の例で、行の 0 と 1 の数を判定の横に添えるか。 */
   showsTileCounts?: boolean;
-  /** 2行の例で、2つの行で違う列の真下に見比べる所の短い線を引き、判定の右にその凡例を添えるか。 */
   marksRowDifferences?: boolean;
-  /** 渡すと、盤面をこの行数の盤面と同じ高さの場所の縦の中央に置く。横に並べたほかの例と、盤面の縦の中央をそろえる。 */
   centeredInRowCount?: number;
 };
 
-/** 行・列を埋め切ってから決まるルールか。そうしたルールの例では、空きのある間は ✓ を出さずに途中とする。 */
 const waitsForFilledLines = {
   run: false,
   overfilled: true,
@@ -48,7 +43,6 @@ function describeViolation(violation: TakuzuExampleViolation): string {
   }
 }
 
-/** 例が教えるルールとは別に破ったルールを、すべて「・」でつなぐ。破っていなければ `undefined`。 */
 function describeOtherViolations(
   example: TakuzuExampleBoard,
   rule: TakuzuHowToPlayViolation,

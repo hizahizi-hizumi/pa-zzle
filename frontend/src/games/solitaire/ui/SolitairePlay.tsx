@@ -67,7 +67,6 @@ export function SolitairePlay({
 }: SolitairePlayProps) {
   const [cardsMoving, setCardsMoving] = useState(false);
   useSolitaireSoundEffects(operation, progress, selectedSource);
-  // 知らせ始める手では、札が置き先に着いてから知らせる。知らせた後の手では知らせを出したままにする。
   const showStuckNotice = isStuck && !(cardsMoving && becameStuckByLastMove);
   return (
     <GamePlayFrame

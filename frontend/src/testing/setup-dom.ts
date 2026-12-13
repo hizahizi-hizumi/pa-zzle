@@ -9,7 +9,6 @@ Object.defineProperty(Element.prototype, "getAnimations", {
   value: () => [],
 });
 
-// プレイ状態の永続化は実ブラウザの再読み込みと画面再訪で確認する。
 // テストケースごとは独立したタブに相当するため、その状態は引き継がない。
 afterEach(() => {
   for (let index = window.sessionStorage.length - 1; index >= 0; index--) {

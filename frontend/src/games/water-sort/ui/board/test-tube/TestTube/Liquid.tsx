@@ -6,7 +6,6 @@ import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
 
 type LiquidProps = {
   contents: WaterSortBottle;
-  /** 同じ試薬が上から注がれている間 `true`。いちばん上の液面を消し、注がれる液とひとつに見せる。 */
   receivingSameReagent?: boolean;
 };
 

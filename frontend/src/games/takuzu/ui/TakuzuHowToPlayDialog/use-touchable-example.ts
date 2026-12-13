@@ -15,12 +15,10 @@ import {
 import type { TakuzuHowToPlayFigureBoard } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 
-/** 最後に押したマスと、押して通らなかったか（最初からある数字を押したか）。 */
 export type TakuzuExampleTap = { figureIndex: number; rejected: boolean };
 
 export type TakuzuTouchableExample = {
   example: TakuzuExampleBoard;
-  /** 最後に押したマス。まだ押していなければ `null`。 */
   lastTap: TakuzuExampleTap | null;
   tap: (
     figureIndex: number,

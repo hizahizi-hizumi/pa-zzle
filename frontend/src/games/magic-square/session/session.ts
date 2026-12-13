@@ -20,10 +20,8 @@ import {
 } from "@/games/magic-square/puzzle/state";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-/** 数の欄で押した数を、選んだマスに置くか（`value`）、選んだマスのメモに書くか（`memo`）。 */
 export type MagicSquareInputMode = "value" | "memo";
 
-/** 待ったで戻れる1つ前の盤面と、その盤面から変えたマス。 */
 type MagicSquareSessionHistoryEntry = {
   puzzleState: MagicSquareState;
   cellIndex: number;
@@ -43,23 +41,14 @@ export type MagicSquareSession = GameSession<
   MagicSquareProblem,
   MagicSquareState
 > & {
-  /** 数の欄で押した数を入れるマス。どのマスも選んでいなければ `null`。最初から置いてある数のマスも選べる。 */
   selectedCellIndex: number | null;
-  /** 待ったで戻れる盤面。最後が直前の盤面。盤面を戻すと空になる。 */
   history: readonly MagicSquareSessionHistoryEntry[];
-  /** 置き直しの回数。置いた数がマスから外れたときに、その場で数える。減ることはない。 */
   correctionCount: number;
   editingCell: MagicSquareEditingCell | null;
   undoCount: number;
   restartCount: number;
 };
 
-/**
- * - `correctionCount`: 置いた数がそのマスから外れた回数（置き直し）。外す・置き換える・待った・盤面を戻すのどれで外れても同じに
- *   数える。ただし、ほかのマスを選ぶ前に同じマスで直した数のうち、その間にそのマスに入って、列の端の数の見え方を変えなかった数は、
- *   押し間違いの直しとして数えない。列の端の数の見え方を変えた数（列が埋まって一致・違反になった、合計に届いた）は、盤面の知らせを
- *   見てから直したので数える。盤面を戻すは同じマスを直す操作ではないので、盤面にあった置いた数をどれも数える。
- */
 export type MagicSquareSessionResult = {
   elapsedMs: number;
   correctionCount: number;
@@ -67,7 +56,6 @@ export type MagicSquareSessionResult = {
   restartCount: number;
 };
 
-/** そのマスを変える前に、ほかのマスを変えていた記録を終え、そのマスを変え始めた記録にする。 */
 function beginEditingCell(
   editingCell: MagicSquareEditingCell | null,
   cellIndex: number,
@@ -161,7 +149,6 @@ export function createMagicSquareSession(
   };
 }
 
-/** マスを選ぶ。置いた数のマスを押しても選ぶだけにする。ほかのマスを選んだので、変えていたマスの記録を終える。 */
 export function selectMagicSquareSessionCell(
   session: MagicSquareSession,
   cellIndex: number,
@@ -181,7 +168,6 @@ export function selectMagicSquareSessionCell(
   };
 }
 
-/** マスの選びを外す。どのマスも選んでいない姿にし、変えていたマスの記録を終える。 */
 export function deselectMagicSquareSessionCell(
   session: MagicSquareSession,
 ): MagicSquareSession {
@@ -190,10 +176,6 @@ export function deselectMagicSquareSessionCell(
     : { ...session, selectedCellIndex: null, editingCell: null };
 }
 
-/**
- * 選んだマスに、数の欄で押した数を入れる。選んだマスに同じ数が置いてあれば外し、別の数なら置き換える。
- * マスを選んでいない・最初から置いてある数のマス・ほかのマスに置いた数では、受け取った session をそのまま返す。
- */
 export function enterMagicSquareSessionValue(
   session: MagicSquareSession,
   value: number,
@@ -211,7 +193,6 @@ export function enterMagicSquareSessionValue(
   );
 }
 
-/** 選んだ空きマスのメモに数を書く。書いてあれば消す。書けないときは、受け取った session をそのまま返す。 */
 export function toggleMagicSquareSessionMemo(
   session: MagicSquareSession,
   value: number,
@@ -229,10 +210,6 @@ export function toggleMagicSquareSessionMemo(
   );
 }
 
-/**
- * 数の欄で数を押した結果。`placed`・`removed` は数を置いた・外した、`memo-written`・`memo-erased` はメモを書いた・消した、
- * `rejected` は受け付けなかった（マスを選んでいない・最初から置いてある数のマス・書けないメモなど）。
- */
 export type MagicSquareInputType =
   | "placed"
   | "removed"
@@ -253,10 +230,6 @@ function describeAcceptedInput(
   return cells[cellIndex] === value ? "placed" : "removed";
 }
 
-/**
- * 数の欄で数を押した後の session と、その結果。入れ方がメモならメモを書く・消し、数なら置く・置き換える・外す。
- * 受け付けなかったときは、受け取った session と `rejected` を返す。プレイ中と遊び方の例で同じに求める。
- */
 export function inputMagicSquareSessionValue(
   session: MagicSquareSession,
   inputMode: MagicSquareInputMode,
@@ -277,10 +250,6 @@ export function inputMagicSquareSessionValue(
   };
 }
 
-/**
- * 直前の盤面操作を取り消す。取り消しでそのマスから外れた置いた数も、ほかの操作で外れたときと同じに置き直しとして数え、
- * 戻った数は、そのマスに入った数として扱う。
- */
 export function undoMagicSquareSession(
   session: MagicSquareSession,
 ): MagicSquareSession {
@@ -299,10 +268,6 @@ export function undoMagicSquareSession(
   );
 }
 
-/**
- * 同じプレイのまま盤面を初期状態へ戻す（盤面を戻す）。経過時間と計数は引き継ぎ、盤面にあった置いた数はどれも置き直しとして数える。
- * 戻す前の操作は待ったで戻せない。
- */
 export function restartMagicSquareSession(
   session: MagicSquareSession,
 ): MagicSquareSession {
@@ -324,10 +289,6 @@ export function restartMagicSquareSession(
   };
 }
 
-/**
- * 盤面は今の姿のまま、待ったで戻れる盤面・置き直し・変えているマス・待ったと盤面を戻すの回数を始めからにし、マスの選びを外す。
- * 置いた数やメモを書き込んだ盤面を、まだ何も操作していないプレイとして始めるときに使う。
- */
 export function startMagicSquareSessionFromCurrentBoard(
   session: MagicSquareSession,
 ): MagicSquareSession {
@@ -366,7 +327,6 @@ export function getMagicSquareSessionCorrectionCount(
   return session.correctionCount;
 }
 
-/** 数の欄の 1 から n² までの、その入れ方での状態。並びは数の小さい順。 */
 export function listMagicSquareSessionValueStates(
   session: MagicSquareSession,
   inputMode: MagicSquareInputMode,

@@ -5,7 +5,6 @@ import { HowToPlayFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPl
 
 type ReplacementCountExample = {
   figure: TakuzuHowToPlayReplacementCountFigure;
-  /** 図の下に、数え方の前に添える押し方。 */
   howToPress: string;
 };
 
@@ -21,14 +20,8 @@ type ReplacementCountExamplesProps = {
 const figureCellSizeClassName =
   "[--takuzu-figure-cell:min(40px,calc((100cqw-100px)/6))] lg:[--takuzu-figure-cell:56px]";
 
-/** 矢印に添える、姿を進める操作。 */
 const pressWord = "押す";
 
-/**
- * 置き直しに数える押し方と数えない押し方を、ルールの例と同じ面に、押す前から押した後までの姿の流れで並べる。
- * 2つ目からの姿では、その前に押したマスを、本番のキーボードで選んだマスと同じ地と輪郭で示す。
- * 図の下に、押し方と、本番の数え方で数える置き直しの回数を「→ 置き直し 1回」の形で添える。
- */
 export function ReplacementCountExamples({
   examples,
 }: ReplacementCountExamplesProps) {

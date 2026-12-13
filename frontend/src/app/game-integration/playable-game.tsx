@@ -21,7 +21,6 @@ import type { GamePlay, GamePlayScreenProps } from "@/games/play";
 import { createProblemId, type ProblemIdentity } from "@/games/problem-id";
 import type { PlayScore, ScoreItem } from "@/games/score";
 
-/** 結果画面と報酬の音が評価段階を決めるのに使う、プレイの評価点。 */
 type ScoredResult = {
   score: Pick<PlayScore<ScoreItem>, "total">;
 };
@@ -145,7 +144,6 @@ export function usePlayableGame<
           { replacesHistory: true },
         );
       },
-      // やめた問題のプレイ画面は、ブラウザの戻るで開き直さないよう履歴に残さない。
       onOpenGameHome() {
         navigation.openGameHome(createProblemId(problemIdentity), {
           replacesHistory: true,

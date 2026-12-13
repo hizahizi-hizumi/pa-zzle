@@ -12,7 +12,6 @@ import type { SlidePuzzleBoardSize } from "@/games/slide-puzzle/puzzle/state";
 
 export type SlidePuzzleDifficulty = DifficultyLevel;
 
-/** 無作為に「近づける手」を選び続けるだけで 5% 以上完成してしまう層を外す値（難易度再設計調査 §6.2）。 */
 export const slidePuzzleMinimumOptimalMoveCountByBoardSize = {
   3: 12,
   4: 16,
@@ -20,10 +19,8 @@ export const slidePuzzleMinimumOptimalMoveCountByBoardSize = {
 } as const satisfies Record<SlidePuzzleBoardSize, number>;
 
 type SlidePuzzleDifficultyCriteria = {
-  /** 盤面の大きさを難易度の要因とすることは、人間の判断による仮決定。実プレイで検証する。 */
   boardSize: SlidePuzzleBoardSize;
   detourMoveCount: NumericRange;
-  /** 問題集を作るときに候補を生成する撹拌手数。分類には使わない。 */
   scrambleLengths: readonly number[];
 };
 

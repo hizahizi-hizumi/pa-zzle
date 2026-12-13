@@ -12,18 +12,11 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 
-/**
- * 今より多くの札を組札に置ける局面へ、どれかの規則の手順で行けるか。
- * - `reachable`: 行ける。
- * - `unreachable`: どの手順でも行けない。
- * - `unknown`: 調べる局面の数の上限までに決まらなかった。
- */
 export type SolitaireFoundationProgress =
   | "reachable"
   | "unreachable"
   | "unknown";
 
-/** 状態の知らせの判定で調べる局面の数の上限。上限で決まらなければ知らせない。 */
 // 判定は手を打つたびに走るので、上限まで探しても止まって見えない長さに収める。2万局面は bun（2.1GHz の Xeon）で約0.1〜0.2秒。
 // 調査コードの素朴な解き方が詰んだ局面で、組札を増やせないと決まった428局面のうち427局面は、2万局面までに決まった。
 const SOLITAIRE_FOUNDATION_PROGRESS_STATE_LIMIT = 20_000;
@@ -58,7 +51,6 @@ const kings = Array.from(
   { length: SOLITAIRE_CARD_COUNT },
   (_, card) => card,
 ).filter((card) => getSolitaireCardRank(card) === SOLITAIRE_KING_RANK);
-/** 札ごとに、その上に重ねられる2枚（番号の順）。 */
 const cardsStackableOn = Array.from(
   { length: SOLITAIRE_CARD_COUNT },
   (_, base) => stacksOnto.flatMap((bases, card) => (bases[base] ? [card] : [])),
@@ -135,18 +127,11 @@ class FoundationCountSearch {
     this.stack.push({ node, key: keyDecoder.decode(this.parentCodes) });
   }
 
-  /** 子の符号を親の符号から写す。続けて差分を書き込み、`offer` で鍵にする。 */
   private beginChild(): Uint8Array {
     this.childCodes.set(this.parentCodes);
     return this.childCodes;
   }
 
-  /**
-   * 子の符号の局面がまだ調べていない局面なら、その局面を作って積む。組札の枚数が目標に届いたら `true`。
-   * 子の局面は、`sourceColumnIndex` の列（−1 なら無し）の `cutIndex` から手前の札を取り除き、`destinationIndex` の列
-   * （−1 なら無し）の手前へ、取り除いた札か、列からでなければ `placedCard` を足し、`foundationSuitIndex` の組札を
-   * `foundationDelta` 枚増やした局面。
-   */
   private offer(
     parent: SearchNode,
     foundationSuitIndex: number,
@@ -186,7 +171,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 次の局面を積む。目標に届く手があれば `true` を返して、そこでやめる。 */
   expand(node: SearchNode): boolean {
     const { columns, foundations } = node;
     writeSearchKeyCodes(node, this.parentCodes);
@@ -218,7 +202,6 @@ class FoundationCountSearch {
     );
   }
 
-  /** 列の一番手前の札を組札へ。 */
   private expandTopsToFoundations(node: SearchNode): boolean {
     const { columns, foundations } = node;
     for (let columnIndex = 0; columnIndex < columns.length; columnIndex += 1) {
@@ -246,7 +229,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 山札・捨て札の札を組札へ。 */
   private expandPoolToFoundations(node: SearchNode): boolean {
     const { foundations } = node;
     for (let suitIndex = 0; suitIndex < foundations.length; suitIndex += 1) {
@@ -266,7 +248,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 列の並びの途中から上を、別の列へ。 */
   private expandRunsToColumns(
     node: SearchNode,
     firstEmptyColumnIndex: number,
@@ -318,7 +299,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 1枚の札を列の手前へ足した子の符号を書く。 */
   private writePlacedCard(card: number, destination: string): Uint8Array {
     const codes = this.beginChild();
     if (destination.length > 0) {
@@ -329,7 +309,6 @@ class FoundationCountSearch {
     return codes;
   }
 
-  /** 山札・捨て札の札を列へ。札の番号の順、同じ札なら列の順に打つ。 */
   private expandPoolToColumns(
     node: SearchNode,
     firstEmptyColumnIndex: number,
@@ -366,7 +345,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 組札の一番上の札を列へ。 */
   private expandFoundationsToColumns(
     node: SearchNode,
     firstEmptyColumnIndex: number,
@@ -407,7 +385,6 @@ class FoundationCountSearch {
 
 type SolitaireFoundationCountSearch = {
   outcome: "reached" | "unreachable" | "unknown";
-  /** 調べた局面の数。列の並び替えで同じになる局面は1つと数える。 */
   visitedStateCount: number;
 };
 
@@ -444,10 +421,6 @@ function searchSolitaireFoundationCount(
   return { outcome: "unreachable", visitedStateCount: seenKeys.size };
 }
 
-/**
- * 状態の知らせの判定。クリアした盤面は `reachable` とし、知らせない。
- * 組札から列へ戻して置き直すだけの手は札を増やさないので、そうした手が残っていても `unreachable` になる。
- */
 export function findSolitaireFoundationProgress(
   state: SolitaireState,
   maxVisitedStates = SOLITAIRE_FOUNDATION_PROGRESS_STATE_LIMIT,
@@ -463,7 +436,6 @@ export function findSolitaireFoundationProgress(
   return outcome === "reached" ? "reachable" : outcome;
 }
 
-/** 探すときに1手で行く次の局面の、列と組札。山札と捨て札の札は列にも組札にも無い札なので持たない。 */
 function listPooledNextStates(
   state: SolitaireState,
 ): Pick<SolitaireState, "columns" | "foundations">[] {

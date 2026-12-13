@@ -36,7 +36,6 @@ afterEach(() => {
   cleanup();
 });
 
-/** `selector` に当たる要素を中に持つマスの位置。 */
 function getCellPositions(board: HTMLElement, selector: string): string[] {
   return within(board)
     .getAllByRole("button")

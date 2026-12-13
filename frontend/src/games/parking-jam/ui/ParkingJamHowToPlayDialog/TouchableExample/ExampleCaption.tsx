@@ -10,11 +10,9 @@ import type { ParkingJamHowToPlayBlocker } from "@/games/parking-jam/ui/ParkingJ
 
 type ExampleCaptionProps = {
   caption: ParkingJamExampleCaption;
-  /** 例が教える出られないわけ。当たったわけがこれだけなら、ルールそのもののわけとして添える。 */
   taughtBlocker?: ParkingJamHowToPlayBlocker;
 };
 
-/** 車の端の印の意味。手の動詞で言う。 */
 const markLabels: HowToPlayVerdictLabels = {
   allowed: "出られる",
   disallowed: "出られない",
@@ -56,10 +54,6 @@ function describeBlockers(
   return blocker === undefined ? undefined : blockerNames[blocker];
 }
 
-/**
- * 当たったわけを、例が教えるルールそのもののわけ（`ruleReason`）と、別のルールのわけ（`reason`）に分ける。
- * 例が教えるわけのほかに当たった物があれば、当たった物をすべて別のルールのわけとして添える。
- */
 function splitReasons(
   blockers: readonly ParkingJamHowToPlayBlocker[],
   taughtBlocker: ParkingJamHowToPlayBlocker | undefined,

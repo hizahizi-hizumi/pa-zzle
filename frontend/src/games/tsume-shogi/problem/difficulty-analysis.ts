@@ -16,11 +16,6 @@ import {
   toTsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/search-position";
 
-/**
- * 人間が詰将棋を解くときの挑戦を、作意の各判断地点の特徴として観測する。用語と数え方は PZL-009 の「難易度」。
- * 名前とコメントの plausibleWrong（もっともらしい誤王手）は仕様の効いていそうな誤王手、deepDecoy（深い紛れ）は数手先まで続く紛れ。
- * `remainingPlies` は判断地点の残りの手数（この攻方の手を含む）。
- */
 
 export type TsumeShogiDecisionFeatures = {
   remainingPlies: number;
@@ -29,7 +24,6 @@ export type TsumeShogiDecisionFeatures = {
   deepDecoyCount: number;
 };
 
-/** 作意の攻方の手に現れた手筋の数。1手が複数の手筋を持てば、それぞれに数える。 */
 export type TsumeShogiMotifCounts = {
   drop: number;
   promotion: number;
@@ -49,10 +43,6 @@ export const tsumeShogiTesujiKinds = [
   "distantCheck",
 ] as const satisfies readonly (keyof TsumeShogiMotifCounts)[];
 
-/**
- * 難易度の特徴。`rootChecks` は初手の王手の数、`defenseBranching` は変化の幅、`tesujiKindCount` は作意の手筋の種類。
- * `decisions` は判断地点ごとの特徴で、作意の順。
- */
 export type TsumeShogiDifficultyFeatures = {
   rootChecks: number;
   plausibleWrong: number;
@@ -72,12 +62,6 @@ export const TSUME_SHOGI_DEEP_DECOY_MINIMUM_REMAINING_PLIES =
 /** 紛れの長さを数える探索は手数とともに重くなり、V1 の問題は5手までなので、それより長い問題は評価しない。 */
 export const TSUME_SHOGI_ANALYSIS_MAXIMUM_PLIES = 5;
 
-/**
- * - `analyzed`: strict validator が採用する問題で、特徴を求めた。
- * - `unsupported`: 問題としては成り立ちうるが、評価できない（`supported-subset`: strict validator の supported subset の外、
- *   `beyond-analysis-horizon`: 分析できる手数を超える）。
- * - `invalid`: 指定の手数の完全作として成り立たない、または問題の作意が strict validator の作意と違う。
- */
 export type TsumeShogiDifficultyAnalysis =
   | {
       status: "analyzed";
@@ -236,7 +220,6 @@ function emptyMotifCounts(): TsumeShogiMotifCounts {
   };
 }
 
-/** 攻方の手 `move`（指す前の局面 `state`）の手筋を `counts` に足す。`nextMove` は作意の次の玉方の手。 */
 function addAttackerMotifs(
   counts: TsumeShogiMotifCounts,
   state: TsumeShogiSearchPosition,

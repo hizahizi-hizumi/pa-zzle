@@ -46,7 +46,6 @@ type Progress = TutorialProgress<
 
 type CellPlacement = readonly [row: number, column: number, tile: TakuzuTile];
 
-/** 手順ごとに印を付けるマスと、その解。`a` が0、`b` が1。 */
 const stepPlacements: readonly (readonly CellPlacement[])[] = [
   [[4, 1, "b"]],
   [[1, 3, "b"]],
@@ -57,7 +56,6 @@ const stepPlacements: readonly (readonly CellPlacement[])[] = [
   ],
 ];
 
-/** 手順を終えた後に残る上と下の行のマスと、その解。最後の1マスで解き終える。 */
 const remainingPlacements: readonly CellPlacement[] = [
   [1, 1, "a"],
   [1, 2, "a"],
@@ -68,19 +66,14 @@ const remainingPlacements: readonly CellPlacement[] = [
 
 const violationReactionDelayMs = 500;
 
-/** 手順のマスを正しい手へ向かう途中にしたまま手が止まってから、盤面にルールに合わないところを示すまでの間。 */
 const towardStepRevealDelayMs = 1000;
 
-/** ルールの手順を終えてから、置いたマスと決め手を残して見せ、次の印を付けるまでの間。 */
 const nextStepCueDelayMs = 900;
 
-/** 2マスを自分で埋める手順で、手が止まってから指を出すまでの間。 */
 const idlePointerDelayMs = 4000;
 
-/** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
 
-/** 入口の動きを見せ終えるのに十分な間。 */
 const introEnoughMs = 2000;
 
 function getCellIndex(row: number, column: number): number {
@@ -126,7 +119,6 @@ function progressAfterSteps(count: number): Progress {
 
 const sameOrderStepProgress = progressAfterSteps(3);
 
-/** 同じ並びを示す手順で、3行目と見比べる上の行のマス。 */
 const comparedCells = [
   "2行1列",
   "2行2列",
@@ -232,7 +224,6 @@ function tapCell(row: number, column: number): void {
   fireEvent.click(getCell(row, column));
 }
 
-/** キーで直接置く。`0` が0、`1` が1。 */
 function pressKeyOnCell(row: number, column: number, key: "0" | "1"): void {
   act(() => {
     getCell(row, column).focus();
@@ -255,17 +246,14 @@ function getHintedCellPositions(): string[] {
   return getCuedCellPositions("hint");
 }
 
-/** 指で指しているマスの位置。 */
 function getPointedCellPositions(): string[] {
   return getCellPositions('[data-tutorial-cue="pointer"]');
 }
 
-/** 盤面の覆いから抜いて、元の明るさで見せているマスの位置。 */
 function getSpotlitCellPositions(): string[] {
   return getCellPositions("[data-tutorial-spotlight]");
 }
 
-/** 盤面の中を覆う覆い。覆っていなければ `null`。 */
 function getScrim(): Element | null {
   return document.querySelector("[data-tutorial-focus-scrim]");
 }

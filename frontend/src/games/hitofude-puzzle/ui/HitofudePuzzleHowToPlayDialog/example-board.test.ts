@@ -34,12 +34,6 @@ import {
   rewindOperationExample,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 
-/**
- * 例の盤面のマス番号（3×3）
- * 0 1 2
- * 3 4 5
- * 6 7 8
- */
 const [allCellsAllowed, allCellsDisallowed] = allCellsRuleExamples;
 const allExamples = [
   ["onceRuleExample", onceRuleExample],
@@ -50,18 +44,11 @@ const allExamples = [
   ["rewindOperationExample", rewindOperationExample],
 ] as const;
 
-/**
- * 指の操作1つ。
- * - `press`: マスを押す（なぞり始める）。
- * - `trace`: なぞる指が `from` から `to` へ移る。
- * - `release`: 指を離す。
- */
 type FingerOperation =
   | { kind: "press"; cell: number }
   | { kind: "trace"; from: number; to: number }
   | { kind: "release" };
 
-/** 操作1つの後の道と、弾かれたときの理由。 */
 type OperationOutcome = {
   path: readonly number[];
   rejection: HitofudePuzzleExtensionRejection | null;
@@ -71,7 +58,6 @@ function toTraceStep(from: number, to: number): HitofudePuzzleTraceStep {
   return { from, to, horizontalFirst: true };
 }
 
-/** 例の触る前の道を、本番の session で1回のなぞりで引いた姿。 */
 function createSessionAt({
   board,
   path,
@@ -91,7 +77,6 @@ function createSessionAt({
   return endHitofudePuzzleSessionStroke(session);
 }
 
-/** 本番の session で、触る前の道から操作を順に打ったときの、操作ごとの道と理由。 */
 function playOnSession(
   definition: HitofudePuzzleHowToPlayExample,
   operations: readonly FingerOperation[],
@@ -115,7 +100,6 @@ function playOnSession(
   });
 }
 
-/** 例で、触る前の姿から操作を順に打ったときの、操作ごとの道と理由。 */
 function playOnExample(
   initial: HitofudePuzzleExampleBoard,
   operations: readonly FingerOperation[],
@@ -146,7 +130,6 @@ function playOnExample(
   });
 }
 
-/** マスを順に押して離す。 */
 function pressAll(
   example: HitofudePuzzleExampleBoard,
   cells: readonly number[],

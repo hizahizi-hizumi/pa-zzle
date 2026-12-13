@@ -10,7 +10,6 @@ type PuzzleListLinkPieceProps = {
   y: number;
 };
 
-// フォーカスリングが要素の外へはみ出さない余白。
 const ringAllowance = 4;
 
 export function PuzzleListLinkPiece({

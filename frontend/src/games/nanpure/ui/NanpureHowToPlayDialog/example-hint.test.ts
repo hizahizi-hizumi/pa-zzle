@@ -194,7 +194,6 @@ describe("followNanpureExampleHint", () => {
   });
 });
 
-/** 例の最初の姿から手がかりの手を順に押していったときの、押す前ごとと、押し終えた後に示す手がかり。 */
 function listHintsShownWhileFollowing(
   example: NanpureHowToPlayExample,
 ): (NanpureExamplePress | null)[] {

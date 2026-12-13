@@ -21,11 +21,9 @@ export const hitofudePuzzleFigureCellClassNames = {
     "[--hitofude-figure-cell:min(calc((100vw-32px)/8),calc((100svh-100px)/8),72px,calc((100cqw-116px)/6))] lg:[--hitofude-figure-cell:min(70px,calc((100dvh-300px)/8*1.25),calc((100cqw-116px)/6))]",
 } as const;
 
-/** 広い画面で、ゴールの盤面のマスを 56px までにする。例のマスはこの 1.25 倍までにする。 */
 export const hitofudePuzzleGoalCellMaxClassName =
   "lg:[--hitofude-goal-cell-max:56px]";
 
-/** マス1つの置き場所。盤面の左上から、図のマスの大きさ（`--hitofude-figure-cell`）の倍数で置く。 */
 export function getHitofudePuzzleFigureCellBoxStyle(
   size: number,
   cell: number,
@@ -39,7 +37,6 @@ export function getHitofudePuzzleFigureCellBoxStyle(
   };
 }
 
-/** `size` マス四方の盤面の一辺。 */
 export function getHitofudePuzzleFigureSide(size: number): string {
   return `calc(var(--hitofude-figure-cell) * ${size})`;
 }

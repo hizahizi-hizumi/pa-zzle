@@ -8,7 +8,6 @@ export function getIceFloorMazeSlideDurationMs(distance: number): number {
   return Math.min(SLIDE_MAX_MS, SLIDE_BASE_MS + SLIDE_PER_CELL_MS * distance);
 }
 
-/** 滑り始めてから、駒が出発マスから `cells` マス進んだ位置に着くまでの時間。 */
 export function getIceFloorMazeSlideProgressMs(
   distance: number,
   cells: number,
@@ -16,10 +15,6 @@ export function getIceFloorMazeSlideProgressMs(
   return (getIceFloorMazeSlideDurationMs(distance) * cells) / distance;
 }
 
-/**
- * 滑りで割れる薄い氷が割れ始める時刻。駒がそのマスを離れて半マス進んだ時刻とする。
- * 出発マスは 0 マス目、`path` の `i` 番目は `i + 1` マス目。
- */
 export function getIceFloorMazeCrackDelayMs(
   { from, path }: { from: number; path: readonly number[] },
   cellIndex: number,
@@ -28,7 +23,6 @@ export function getIceFloorMazeCrackDelayMs(
   return getIceFloorMazeSlideProgressMs(path.length, cellsFromStart + 0.5);
 }
 
-/** 滑りで雪を押し出し始める時刻。駒が雪のマスに入り始める、最後の1マスを進み始めた時刻とする。 */
 export function getIceFloorMazeSnowPushDelayMs({
   path,
 }: {

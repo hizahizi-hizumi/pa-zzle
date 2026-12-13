@@ -30,7 +30,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 const { GOAL_START_HOLD_MS, goalPourStartTimes, getPourOperation } = _private;
 const { LONGEST_POUR_DURATION_MS } = pourTimingPrivate;
 
-/** 本番の盤面の読み上げ名と同じ書き方の、試験管の中身。 */
 function describeBottles(state: WaterSortState): string[] {
   return state.map((bottle, bottleIndex) => {
     const contents =
@@ -41,7 +40,6 @@ function describeBottles(state: WaterSortState): string[] {
   });
 }
 
-/** 始まりの盤面から、本番の遷移で `count` 手注いだ盤面。 */
 function pourGoalMoves(count: number): WaterSortState {
   return goalFigure.moves
     .slice(0, count)
@@ -51,7 +49,6 @@ function pourGoalMoves(count: number): WaterSortState {
     );
 }
 
-/** ゴールの盤面の絵に描かれている試験管。本番の盤面部品で描くので、本番と同じ読み上げ名を持つ。 */
 function readGoalBottles(): (string | null)[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .getAllByRole("button", { name: /^試験管/ })

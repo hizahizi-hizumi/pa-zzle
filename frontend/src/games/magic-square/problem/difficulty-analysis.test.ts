@@ -8,9 +8,7 @@ import reference from "@/games/magic-square/problem/generation/difficulty-refere
 import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 
 // 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の read_features と count_solutions。
-// difficulty-reference.json の features は featureKeys の並び。
 
-/** 調査コードの特徴の名前と、製品の特徴の名前。 */
 const readingFeatureKeys = {
   entry: "entryCellCount",
   first_tier: "firstTier",
@@ -74,7 +72,6 @@ function toReferenceFeatures(
 }
 
 describe("analyzeMagicSquareDifficulty", () => {
-  /** 調査コードの期待値と、同じ問題を解析した結果。 */
   const analyzedCases = reference.cases.map(
     (entry) =>
       [entry.id, entry, analyzeValidProblem(entry.size, entry.givens)] as const,
@@ -151,7 +148,6 @@ describe("analyzeMagicSquareDifficulty", () => {
 });
 
 describe("isMagicSquareTier1Minimal", () => {
-  // 段1まで読むモデルで空けられるだけ空け、戻さずに作った候補と、段1で極小にしてから1マスを戻した候補の代表。
   // 調査コードの極小との一致は、analyzeMagicSquareDifficulty の 4×4 の候補で確かめる。
   const cases = [
     [

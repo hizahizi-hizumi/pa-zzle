@@ -16,7 +16,6 @@ import { createProblemSeededRandom } from "@/games/problem-seed";
 // 記録した空ける順を与えて、戻すマスと読むモデルを呼んだ回数をなぞる。
 
 describe("reduceMagicSquareGivens", () => {
-  /** 調査コードの記録と、記録した順に空けて減らした結果。 */
   const reducedCases = reference.cases.map(
     (entry) =>
       [
@@ -43,7 +42,6 @@ describe("reduceMagicSquareGivens", () => {
     },
   );
 
-  // 戻さずに作った候補は、減らした盤面がそのまま問題になる。
   const unfinishedCases = reducedCases.filter(
     ([, entry]) => entry.addBack === 0,
   );

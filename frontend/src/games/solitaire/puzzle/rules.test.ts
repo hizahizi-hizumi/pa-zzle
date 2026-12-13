@@ -589,7 +589,6 @@ function dealRandomState(random: ProblemRandom): SolitaireState {
   return createSolitaireInitialState(columns, deck.slice(28));
 }
 
-/** 無作為に手を打ち進めた途中の盤面。並びを動かす手・組札へ送る手・組札から戻す手・空いた列が出るよう、毎手打てる手から選ぶ。 */
 function listRandomWalkStates(
   seed: string,
   walkCount: number,
@@ -615,7 +614,6 @@ function listRandomWalkStates(
 }
 
 describe("listSolitaireMoves", () => {
-  // 下の「途中の盤面に〜が含まれること」の手がどれも出る最小の道筋の数。
   const states = listRandomWalkStates("solitaire-rules", 14, 200);
 
   test("無作為な途中の盤面で、規則を札ごとに当てはめた総当たりと同じ手を並べること", () => {

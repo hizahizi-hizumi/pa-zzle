@@ -45,7 +45,6 @@ function isSamePress(
   }
 }
 
-/** 手がかりの列で `step` より前にある、最後に選ぶマス。手がかりの手はそのマスを選んだまま続ける。 */
 function findRequiredSelection(
   hints: readonly NanpureExamplePress[],
   step: number,
@@ -78,9 +77,6 @@ export function createNanpureExampleHintProgress(
   };
 }
 
-/**
- * 最初の盤面に戻ったときの進み具合。最初の手で選ぶマスをもう選んでいれば、その手は済んだものとして次の手から出し直す。
- */
 function restartHint(
   hints: readonly NanpureExamplePress[],
   initial: NanpureExampleGroupState,
@@ -93,11 +89,6 @@ function restartHint(
     : restarted;
 }
 
-/**
- * 押した後の手がかりの進み具合。手がかりの次の手を押したら進める。
- * ほかの手で盤面かメモの入れ方を変えたら進めず、手がかりを出さない。最初の盤面に戻ったら、最初の手から出し直す（最初の手のマスを選んだままなら次の手から）。
- * マスを選び直すだけでは、盤面は変わらないので外れない。
- */
 export function followNanpureExampleHint(
   hints: readonly NanpureExamplePress[],
   progress: NanpureExampleHintProgress,
@@ -129,10 +120,6 @@ export function followNanpureExampleHint(
   return progress;
 }
 
-/**
- * 今出す手がかり。手がかりの手から外れている間と、手がかりの手を押し終えた後は出さない。
- * 選ぶマスを選んだ後に別のマスを選んだときは、選ぶマスに手がかりを戻す。
- */
 export function findNanpureExampleHint(
   hints: readonly NanpureExamplePress[],
   progress: NanpureExampleHintProgress,

@@ -13,7 +13,6 @@ import {
   slideSlidePuzzleSessionTile,
 } from "@/games/slide-puzzle/session/session";
 
-// 最下段だけが 1 マスずつずれた盤面。右下のタイルをタップすると 3 枚まとめて滑って完成する。
 vi.mock("@/games/slide-puzzle/problem-selection", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("@/games/slide-puzzle/problem-selection")
@@ -192,7 +191,6 @@ describe("useSlidePuzzlePlay", () => {
 
   describe("タイルを動かした盤面の場合", () => {
     const movedSession = slideSlidePuzzleSessionTile(initialSession, 13, 2_000);
-    // 空白と同じ行にも同じ列にも無いタイル。
     const unmovableTileIndex = 0;
     const invalidTap: SlidePuzzleOperation = {
       id: 0,

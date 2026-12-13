@@ -13,10 +13,6 @@ import {
   toTakuzuPooledProblem,
 } from "@/games/takuzu/problem/problem-pool";
 
-/**
- * 問題集は生成時に難易度を判定済みで、解と基準時間に使う作業の量も持つため、
- * プレイ時には生成・解探索・難易度分析を走らせない。
- */
 export function selectTakuzuProblemForDifficulty(
   difficulty: TakuzuDifficulty,
   seed: ProblemSeed,
@@ -29,7 +25,6 @@ export function selectTakuzuProblemForDifficulty(
   return toTakuzuPooledProblem(entry);
 }
 
-/** 問題集に無い identity（生成器の版が今と違う記録など）は復元できないので `null` を返す。 */
 export function restoreTakuzuProblem(
   identity: TakuzuRecordedProblemIdentity,
 ): TakuzuPooledProblem | null {

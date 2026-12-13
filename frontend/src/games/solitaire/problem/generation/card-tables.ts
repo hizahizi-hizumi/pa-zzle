@@ -26,20 +26,16 @@ for (const card of cards) {
   }
 }
 
-/** 列で `card` を `base` の上に重ねられる（数が1つ小さく、色が違う）。 */
 export function canStack(card: number, base: number): boolean {
   return stackable[card * SOLITAIRE_CARD_COUNT + base] === 1;
 }
 
-/** 札ごとの、その札を乗せられる札（数が1つ大きく色の違う2枚）。 */
 export const ONTO: readonly (readonly number[])[] = cards.map((card) =>
   cards.filter((base) => canStack(card, base)),
 );
-/** 札ごとの、その札の上に乗せられる札。 */
 export const UNDER: readonly (readonly number[])[] = cards.map((base) =>
   cards.filter((card) => canStack(card, base)),
 );
-/** 札ごとの、同じ数・同じ色のもう1枚。 */
 export const TWIN: readonly number[] = cards.map(
   (card) =>
     cards.find(
@@ -81,7 +77,6 @@ export function cardSetOf(values: Iterable<number>): CardSet {
   return set;
 }
 
-/** 列の一番上から続く並び（赤黒交互・降順）の始まりの位置。 */
 export function runStart(column: readonly number[]): number {
   let index = column.length - 1;
   while (index > 0 && canStack(column[index]!, column[index - 1]!)) {
@@ -121,7 +116,6 @@ export function countFoundationCards(foundations: readonly number[]): number {
   return foundations[0]! + foundations[1]! + foundations[2]! + foundations[3]!;
 }
 
-/** 札ごとの1文字（札の番号 + 65 の字）。 */
 const CARD_CHARACTERS = Array.from({ length: 52 }, (_, card) =>
   String.fromCharCode(card + 65),
 );
@@ -152,7 +146,6 @@ function isColumnBefore(
   return left.length < right.length;
 }
 
-/** 鍵の字を並べる場所（52枚・列の区切り6つ・組札4つ）。 */
 const keyCodes = new Uint16Array(52 + 6 + 4);
 
 /** 列の区切りの字。札の字（65〜116）と重ならない。 */

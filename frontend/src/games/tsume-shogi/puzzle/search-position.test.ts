@@ -25,7 +25,6 @@ function play(position: TsumeShogiPosition, ...usiMoves: string[]) {
   }, position);
 }
 
-/** 王手と受けを交互に乱数で選び、手番ごとの局面を集める。王手か受けが尽きたら打ち切る。 */
 function collectRandomPlayPositions(
   starts: readonly TsumeShogiPosition[],
   playsPerStart: number,

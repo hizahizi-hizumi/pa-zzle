@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 
 type PlayHeaderProps = {
   title: string;
-  /** 2つまでは常に1行に並べる。3つ以上は、1行に収まらない幅で前から2つずつ行を分ける。 */
   metrics: readonly PlayHeaderMetric[];
   /** 渡すと、`null` で一時的に隠す間も見出しが動かないよう、両端の幅を広げて確保する。 */
   trailingAction?: ReactNode;

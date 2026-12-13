@@ -1,7 +1,7 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 
 type HowToPlayPhrasesProps = {
-  /** 文。`/` で区切った文節の間でだけ折り返す。`/` は描かない。 */
+
   text: string;
   /**
    * 最後の行に短い文節だけが残らないよう（「やり直します。」だけの行など）、文の終わりの短い文節を前の文節とまとめて折り返さないか。
@@ -19,7 +19,7 @@ type HowToPlayPhrasesProps = {
 const SHORT_LAST_LINE_CHARS = 8;
 const BOUND_PHRASE_MAX_CHARS = 14;
 
-/** まとめた文節の前の行が、文の列の幅のこの割合より短く折れるなら、まとめない。 */
+
 const MIN_PREVIOUS_LINE_RATIO = 0.8;
 
 /**
@@ -51,7 +51,7 @@ function countChars(phrase: string | undefined): number {
   return [...(phrase ?? "")].length;
 }
 
-/** 終わりの短い文節を、前の文節とまとめた並び。 */
+
 function bindLastPhrases(phrases: readonly string[]): string[] {
   let start = phrases.length - 1;
   let chars = countChars(phrases[start]);
@@ -66,10 +66,10 @@ function bindLastPhrases(phrases: readonly string[]): string[] {
   return [...phrases.slice(0, start), phrases.slice(start).join("")];
 }
 
-/**
- * まとめた文節（`bound`）が前の文節と別の行に送られ、前の行が文の列（文節を並べる要素の内側）の幅の
- * `MIN_PREVIOUS_LINE_RATIO` に届かずに折れているか。
- */
+
+
+
+
 function leavesShortPreviousLine(bound: HTMLElement): boolean {
   const previous = bound.previousElementSibling;
   const column = bound.parentElement;
@@ -106,14 +106,14 @@ export function HowToPlayPhrases({
   const split = text.split("/");
   const bound = avoidShortLastLine ? bindLastPhrases(split) : split;
   const binds = bound.length < split.length;
-  // まとめると前の行が短くなった文。文の列の幅が変わるまで、その文はまとめずに描く。
+
   const [unboundText, setUnboundText] = useState<string | null>(null);
   const unbinds = unboundText === text;
   const lastRef = useRef<HTMLSpanElement>(null);
   const phrases = binds && !unbinds ? bound : split;
 
   // 行の折れ方は描いた後にしか分からないので、まとめて描いた行を測り、前の行が短くなっていれば、まとめずに描き直す。
-  // 文の列の幅が変わったら、まとめて描き直して測り直す。
+
   useLayoutEffect(() => {
     const last = lastRef.current;
     const column = last?.parentElement;

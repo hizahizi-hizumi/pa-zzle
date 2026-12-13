@@ -21,7 +21,6 @@ export const tsumeShogiPieceCharacters = {
   promPawn: "と",
 } as const satisfies Record<TsumeShogiPieceType, string>;
 
-/** 読み上げや説明で使う駒の名前。 */
 export const tsumeShogiPieceNames = {
   king: "玉",
   rook: "飛車",
@@ -42,7 +41,6 @@ export const tsumeShogiPieceNames = {
 export const tsumeShogiHandPieceNames: Record<TsumeShogiHandPieceType, string> =
   tsumeShogiPieceNames;
 
-/** 棋譜で「成」と書くときに元の駒の名前を使う。 */
 export const tsumeShogiUnpromotedPieceTypes = {
   dragon: "rook",
   horse: "bishop",

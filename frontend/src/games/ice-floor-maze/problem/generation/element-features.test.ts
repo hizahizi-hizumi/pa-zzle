@@ -14,7 +14,6 @@ import {
 const { parseGenerationBoardRows } = stateSpace;
 
 describe("見た目どおりの盤面に最短解が2本あり、番号の小さい手を優先した解だけが元の規則で通らない場合", () => {
-  // 見た目どおり（もろい岩→岩）の最短解は 上左上左下右 と 下右上左上右 の2本。前者は元の規則では左上のもろい岩が崩れて通らない。
   const board = parseGenerationBoardRows([
     ".b...#",
     "....b#",

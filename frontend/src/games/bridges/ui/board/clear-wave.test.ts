@@ -7,7 +7,6 @@ import {
 } from "@/games/bridges/ui/board/clear-wave";
 
 describe("listClearWaveDepths", () => {
-  // 島: 0 (0,0)、1 (0,4)、2 (4,0)、3 (4,4)。辺0 = 0-1、辺1 = 0-2、辺2 = 1-3、辺3 = 2-3。
   const board = parseBridgesBoard([
     "3...3",
     ".....",
@@ -36,7 +35,6 @@ describe("listClearWaveDepths", () => {
 });
 
 describe("getClearWaveTiming", () => {
-  // 島0 から右へ1列に並んだ11島。橋をたどると最も遠い島は10段目。
   const chain = parseBridgesBoard(["1.2.2.2.2.2.2.2.2.2.1"]);
   const chainBridges = Array.from({ length: 10 }, (): BridgeCount => 1);
   const square = parseBridgesBoard([

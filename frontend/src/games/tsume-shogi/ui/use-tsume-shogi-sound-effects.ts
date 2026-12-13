@@ -42,7 +42,6 @@ const attackerMoveSounds = defineSoundTakes([
   defineSoundEffect(pieceMoved3SoundUrl),
 ]);
 
-/** 盤面で駒が動く同じ知らせなので同じ駒音の系統にし、利用者の操作ではないので一段控えめにする。 */
 const defenderReplySounds = defineSoundTakes([
   defineSoundEffect(pieceRepliedSoundUrl),
   defineSoundEffect(pieceReplied2SoundUrl),
@@ -52,10 +51,8 @@ const refutedSound = defineSoundEffect(refutedSoundUrl);
 
 const rejectedSound = defineSoundEffect(rejectedSoundUrl);
 
-/** 詰めた手の駒音に重ねて、最後の一手を強く重い駒音にする音。 */
 const clearedStrikeSound = defineSoundEffect(clearedStrikeSoundUrl);
 
-/** 照りの波が玉の升から盤の端へ広がるのに乗せて、順に鳴らす盤の響き。 */
 const clearedWaveSounds = [
   clearedWave1SoundUrl,
   clearedWave2SoundUrl,
@@ -64,7 +61,6 @@ const clearedWaveSounds = [
   clearedWave5SoundUrl,
 ].map(defineSoundEffect);
 
-/** 波が盤の端に届いたところで鳴らす、盤が響く余韻。 */
 const clearedResonanceSound = defineSoundEffect(clearedResonanceSoundUrl);
 
 const tsumeShogiSounds: readonly SoundEffect[] = [
@@ -99,7 +95,6 @@ function getClearedSoundLayers(reach: number): SoundLayer[] {
   ];
 }
 
-/** 波を立てずに詰み上がりを見せるときの、詰めた瞬間の強い駒音と盤が響く余韻。 */
 const heldClearedSoundLayers: readonly SoundLayer[] = [
   { sound: clearedStrikeSound, offsetMs: 0 },
   { sound: clearedResonanceSound, offsetMs: 0 },
@@ -131,9 +126,6 @@ function playHeldClearSound() {
   playLayeredSound(heldClearedSoundLayers);
 }
 
-/**
- * `kingSquare` は玉方の玉の升。照りの波が盤の端へ届くまでの長さを決める。
- */
 export function useTsumeShogiSoundEffects(
   operation: TsumeShogiOperation | null,
   progress: GameProgress,
@@ -141,7 +133,6 @@ export function useTsumeShogiSoundEffects(
 ) {
   usePrepareSoundEffects(tsumeShogiSounds);
   useOperationSound(operation, playOperationSound);
-  // 詰めた手の駒音と同じ瞬間に鳴らし始め、盤の響きは照りの波に合わせる。
   useClearSound(
     progress,
     function playClearSound() {

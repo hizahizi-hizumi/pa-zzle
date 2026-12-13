@@ -9,7 +9,6 @@ import {
   bridgesProblemFeatureAxes,
 } from "@/games/bridges/problem/problem-pool";
 
-/** 絞り込みでは、レベルにある値の種類が多いとき、島の数は3個ごとにまとめる。 */
 export const bridgesProblemFeatureAxisDisplays = {
   "board-size": { label: "盤面", valueFormat: { kind: "square-board-size" } },
   "island-count": {

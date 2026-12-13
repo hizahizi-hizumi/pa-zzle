@@ -23,12 +23,9 @@ import type {
 } from "@/games/hitofude-puzzle/problem/problem";
 import { listHitofudePuzzleOpenCells } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 難易度特徴と比べるための問題の規模。挑戦ではなく、なぞる長さと盤面の広さの側の値。 */
 export type HitofudePuzzleScaleMetrics = {
-  /** `size`・`cellCount` は、穴を含む枠の一辺とマスの数。 */
   size: number;
   cellCount: number;
-  /** 道が通るマスの数（なぞる長さ）。 */
   openCellCount: number;
   holeCount: number;
 };
@@ -38,45 +35,30 @@ export type HitofudePuzzleScaleMetrics = {
  * 最も上手に読めた向きの経過（`analyzeHitofudePuzzleDifficulty`）で、盤面の向きに依らない。
  */
 export type HitofudePuzzleReasoningFeatures = {
-  /** 局所の推論（段階1〜2）だけで道が決まり、一度も止まらなかった。 */
   localReasoningSuffices: boolean;
-  /** 分断・到達・パリティの推論（段階3〜4）で、仮置きの外の盤面を進めたことがある。 */
   regionalReasoningUsed: boolean;
-  /** 段階1〜4で止まり、1段仮置きで進めた局面の数（先読みを要した回数）。 */
   assumptionCount: number;
-  /** 2段仮置きで辺を1本決めた回数。 */
   deepAssumptionCount: number;
-  /** 局面ごとの先読みの手数の最大（最も長い先読み）。仮置きが無ければ0。 */
   longestRefutationLength: number;
-  /** 仮置きで進めた局面ごとの、仮置きから矛盾が出るまでの推論の手数の最小。 */
   refutationLengths: readonly number[];
-  /** 先読みの重さ（`measureHitofudePuzzleLookaheadLoad`）。局面の数に、長い先読みの段を足したもの。 */
   lookaheadLoad: number;
-  /** 段階1〜2だけでは進めなくなった回数。 */
   stallCount: number;
-  /** 最初に止まった時点で、使う・使わないが決まっていた辺の割合。強制の連鎖でどこまで進むか。 */
   firstStallDecidedEdgeRatio: number;
-  /** 仮置きの外で各段階の推論を使った回数。 */
   firingCountByStage: Readonly<Record<HitofudePuzzleReasoningStage, number>>;
 };
 
 export type HitofudePuzzleDifficultyAnalysis =
-  // 一意解で、段階1〜6の推論で道を決め切れた。
   | {
       status: "analyzed";
       scale: HitofudePuzzleScaleMetrics;
       reasoning: HitofudePuzzleReasoningFeatures;
-      // 始点から解の道を引き進める視点の分岐（診断と提供範囲の判断に使う）。
       drawing: HitofudePuzzleDrawingBranches;
     }
-  // 一意解だが、2段仮置きまで使っても決まらない辺が残る（`unresolved`）、または推論の作業量の上限に達した
-  // （`computation-limit`）。評価不能。
   | {
       status: "unsupported";
       reason: "unresolved" | "computation-limit";
       scale: HitofudePuzzleScaleMetrics;
     }
-  // 解が無い、2つ以上ある、または一意性を確かめる探索が上限に達した。
   | {
       status: "invalid";
       reason: "no-solution" | "multiple-solutions" | "search-limit-reached";
@@ -210,10 +192,6 @@ function readInEveryOrientation(
     : "computation-limit";
 }
 
-/**
- * 解の道は一意性の探索（`searchHitofudePuzzleSolutionsForAnalysis`）から求め、問題からは受け取らない。
- * 探索を済ませた呼び出し元は、その結果を `solutionSearch` に渡す。
- */
 export function analyzeHitofudePuzzleDifficulty(
   problem: HitofudePuzzleProblem,
   options: HitofudePuzzleHumanSolveOptions = {},

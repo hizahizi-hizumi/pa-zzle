@@ -21,7 +21,6 @@ type HowToPlayBoardProps = {
   state: ParkingJamState;
   selectedVehicleId: ParkingJamVehicleId | null;
   operation: ParkingJamOperation | null;
-  /** 渡すと、本番の盤面と同じく車と矢印を押せる。渡さない盤面（ゴールの盤面）は押せない。 */
   onSelectVehicle?: (vehicleId: ParkingJamVehicleId) => void;
   onMove?: (
     vehicleId: ParkingJamVehicleId,
@@ -29,7 +28,6 @@ type HowToPlayBoardProps = {
   ) => void;
   marks?: readonly ParkingJamExampleMoveMark[];
   hint?: ParkingJamExampleHint | null;
-  /** 手がかりで示す、例が見せる手の打ち方。 */
   gesture?: ParkingJamHowToPlayGesture;
   /** 最後の車を本番のクリアの動きで出すとき `true`。動きを終えた後も `true` のままにすると、最後の車を道路の外に置いたままにする。 */
   clearing?: boolean;
@@ -38,11 +36,6 @@ type HowToPlayBoardProps = {
 
 function ignoreBoardOperation() {}
 
-/**
- * 本番の盤面部品で描く、遊び方の盤面。描く範囲は遊び方の図の余白（`figure`）にし、大きさはマスの大きさ
- * （`--parking-jam-figure-cell`）の倍数にして、どの図でも車を同じ大きさに見せる。
- * 印と手がかりは盤面の上に重ね、押す操作は下の盤面へ通す。
- */
 export function HowToPlayBoard({
   board,
   state,
@@ -77,7 +70,7 @@ export function HowToPlayBoard({
         // 遊び方は送る画面なので、指でスクロールを止めるのは、スワイプが始まる車と矢印の上だけにする。
         touchLock="vehicles"
       />
-      {/* 共通の手がかりの大きさは、盤面のマスを単位にして決める。 */}
+      { }
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [--how-to-play-unit:var(--parking-jam-figure-cell)]"

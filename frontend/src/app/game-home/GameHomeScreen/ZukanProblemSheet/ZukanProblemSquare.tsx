@@ -28,7 +28,6 @@ import type { GameResultLevel } from "@/games/result";
 
 type ZukanProblemSquareProps = {
   problem: ZukanProblem;
-  /** 台紙に番号の順で置いた中の位置。押した・矢印で動いたマスと、変化を押すマスを台紙が見分けるのに使う。 */
   index: number;
   pieceShape: ZukanPieceShape;
   numberDigitCount: number;
@@ -39,7 +38,6 @@ type ZukanProblemSquareProps = {
   changeStage: ZukanChangeStage | null;
 };
 
-/** 選んだピースの周りを空ける幅と、その外を囲む線の太さ。ホバーとフォーカスの線の太さ。どれもピースの1辺に対する比。 */
 const SELECTION_HALO_WIDTH = 0.2;
 const SELECTION_LINE_WIDTH = 0.083;
 const HOVER_LINE_WIDTH = 0.11;
@@ -66,7 +64,6 @@ function ZukanProblemSquareContent({
   const isPending = changeStage === "waiting" || changeStage === "stamping";
   const hasStamp = isPending || changeStage === "landed";
   const isLifted = changeStage === "stamping" || changeStage === "landed";
-  // 前回からの変化は、マスに着くまで前回の姿で描く。
   const shownStatus =
     change !== null && isPending ? change.previousStatus : status;
   const path = getZukanPiecePath(pieceShape);
@@ -78,7 +75,6 @@ function ZukanProblemSquareContent({
     : "hover:z-10 focus-visible:z-10 data-zukan-play-entry-piece:z-20";
   // 押す姿はマスより大きく浮くので、選んだマスも含めて周りのマスより手前に重ねる。
   const stampClassName = isLifted ? "z-30" : "";
-  // 絞り込みの条件に当たらなかったマスは、色を変えずに薄くする。選んでいる間は、選んだことが分かるよう薄くしない。
   const filteredOutClassName = isFilteredOut && !isSelected ? "opacity-30" : "";
   const description = describeZukanProblem(problem, numberDigitCount, change);
   const stamp = change === null ? null : getZukanStamp(problem, change);
@@ -93,7 +89,6 @@ function ZukanProblemSquareContent({
       data-change-stage={changeStage ?? undefined}
       data-change-level={stamp?.level}
       data-change-raised={stamp?.isRaised ? "" : undefined}
-      // 台紙は、当たらなかったマスを `data-filtered-out` で見分けて後ろへ並べる。
       data-filtered-out={isFilteredOut ? "" : undefined}
       tabIndex={isTabStop ? 0 : -1}
       aria-label={
@@ -102,7 +97,7 @@ function ZukanProblemSquareContent({
       aria-current={isSelected ? "true" : undefined}
       className={`group relative aspect-square w-full scroll-m-3 outline-none ${layerClassName} ${stampClassName} ${filteredOutClassName}`}
     >
-      {/* ピースは SVG の図形で描く。画像で切り抜くと、画素の細かい画面でも等倍で描かれてぼやけるため。 */}
+      { }
       <svg
         aria-hidden="true"
         viewBox={ZUKAN_PIECE_VIEW_BOX}
@@ -136,7 +131,6 @@ function ZukanProblemSquareContent({
         <path
           d={path}
           fill="none"
-          // 選んだピースは、周りを背景の色で空けて前景色の線で囲む。`ring` の明るさの線は、小さなピースでは塗りに紛れるため。
           className={
             isSelected
               ? "stroke-foreground"
@@ -146,7 +140,7 @@ function ZukanProblemSquareContent({
           strokeLinejoin="round"
         />
       </svg>
-      {/* 押していく演出が動かす押す姿・浮いた影を、押し終えるまで重ねておく。 */}
+      { }
       {hasStamp && (
         <svg
           aria-hidden="true"
@@ -168,7 +162,7 @@ function ZukanProblemSquareContent({
               d={path}
               fill={`url(#${getZukanSheetPieceFaceId(stamp.level)})`}
             />
-            {/* 段階が上がったマスは、押す姿に前の段階の色を重ね、落ちながら今の色へ塗り替えられるようにする。 */}
+            { }
             {change?.kind === "raised" && (
               <path
                 data-stamp-part="previous"
@@ -186,7 +180,7 @@ function ZukanProblemSquareContent({
           </svg>
         </span>
       )}
-      {/* 動きを減らす設定では今の姿に印を載せる。 */}
+      { }
       {changeStage === "marked" && (
         <span
           aria-hidden="true"

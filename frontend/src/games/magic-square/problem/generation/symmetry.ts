@@ -37,7 +37,6 @@ function listPermutations(size: number): number[][] {
   );
 }
 
-/** 横の並べ替え `rowOrder`・縦の並べ替え `columnOrder`・転置で、マス (r, c) を写す先。 */
 function createCellMap(
   size: number,
   rowOrder: readonly number[],
@@ -112,7 +111,6 @@ function createLineGroup(size: number): CellMap[] {
   );
 }
 
-/** 回転（0〜3回）と、そのあと左右の裏返しをするかの8通り（辞書順）。 */
 function createD4Group(size: number): CellMap[] {
   return sortCellMaps(
     Array.from({ length: 8 }, (_, kind) =>
@@ -147,7 +145,6 @@ export function listMagicSquareSymmetries(
   return created;
 }
 
-/** `map` で写し、`complement` なら置いた数 v を n²+1−v にする。空き（0）は 0 のまま。 */
 export function transformMagicSquareGrid(
   cells: MagicSquareGrid,
   map: CellMap,
@@ -161,9 +158,6 @@ export function transformMagicSquareGrid(
   return out;
 }
 
-/**
- * 同型の類の代表。`group` の各元で写した盤面（`complement` なら補数も）を行優先の数の列にし、辞書順で最小のもの。
- */
 export function canonicalizeMagicSquareGrid(
   cells: MagicSquareGrid,
   group: MagicSquareSymmetryGroup,
@@ -182,12 +176,6 @@ export function canonicalizeMagicSquareGrid(
   return best ?? [...cells];
 }
 
-/**
- * 問題を見分けるキー。どれも同型の類の代表（行優先の数の列）。
- * - `problem`・`problemD4`: 与える数（空きは 0）の、G × 補数と、回転・裏返しだけでの代表。
- * - `solution`・`solutionD4`: 答えの魔方陣の、同じ2つの代表。
- * - `layout`: 与える数のある所（1）と空き（0）の、G での代表。
- */
 export type MagicSquareProblemKeys = {
   problem: readonly number[];
   problemD4: readonly number[];
@@ -213,10 +201,6 @@ export function createMagicSquareProblemKeys(
   };
 }
 
-/**
- * 答えが同じ類の2問の近さ。a の答えを b の答えへ写す変換（G × 補数）のうち、a の与える数のある所を写した集合と
- * b の与える数のある所の対称差の大きさの最小。答えが別の類なら `null`。
- */
 export function measureMagicSquareNearDistance(
   a: { givens: MagicSquareGrid; solution: MagicSquareGrid },
   b: { givens: MagicSquareGrid; solution: MagicSquareGrid },

@@ -32,7 +32,6 @@ type GameSelectionCarouselProps = {
   onSelect: (index: number) => void;
 };
 
-/** マウスで押してから離すまでに動いた距離がこれ以上なら、押す操作ではなく引く操作とみなす（px）。 */
 const MOUSE_DRAG_SLOP_PX = 6;
 
 type MouseGesture = {
@@ -46,9 +45,7 @@ type MouseGesture = {
 // iOS は指が触れている間に書き換えたスクロール位置を、指を離すと元へ戻す。周を移すのは指を離して止まってからにするので、ひと続きの操作で端に着かないだけの周を並べ、中央の周から始める。
 const LAP_COUNT = 15;
 const MIDDLE_LAP = Math.floor(LAP_COUNT / 2);
-/** スクロールの終わりの知らせが来ないときに、止まったとみなすまでの時間。 */
 const SCROLL_SETTLE_MS = 140;
-/** 指で触れてから、スクロールの終わりの知らせを「前のスクロールを指で止めた知らせ」とみなす時間。 */
 const TOUCH_INTERRUPT_MS = 300;
 
 // offsetLeft は整数に丸められる。隣どうしの差を間隔にすると、周の数だけ並んだ先で丸めの誤差が積み重なるので、両端の差を枚数で割る。
@@ -318,7 +315,6 @@ export function GameSelectionCarousel({
     mouseGesture.current = null;
     suppressClick.current = false;
     isNavigating.current = true;
-    // 指が触れている間は周を移せない。
     if (event.pointerType !== "mouse") return;
     const physicalIndex = recenterScroll(event.currentTarget);
     focusSlide(physicalIndex);

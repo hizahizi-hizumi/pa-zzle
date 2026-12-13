@@ -56,7 +56,6 @@ function toMask(digits: readonly FukumenzanDigit[]): number {
   return digits.reduce<number>((mask, digit) => mask | (1 << digit), 0);
 }
 
-/** 手順どおりの手。候補を書く手順は、書かせる候補を順に書く。 */
 function listStepActions(stepIndex: number): FukumenzanTutorialAction[] {
   const step = steps[stepIndex]!;
   return step.kind === "candidates"
@@ -72,7 +71,6 @@ function start(): Progress {
   return finishTutorialIntro(startTutorial(fukumenzanTutorial));
 }
 
-/** 最初から `count` 個の手順を、手順どおりに終えた進み。 */
 function playSteps(count: number): Progress {
   let progress = start();
   for (let stepIndex = 0; stepIndex < count; stepIndex += 1) {
@@ -90,7 +88,6 @@ function perform(
   return performTutorialAction(fukumenzanTutorial, progress, action);
 }
 
-/** 先頭の0を許して、式に合う札の入れ方を全部数える。 */
 function countSolutionsAllowingLeadingZero(): number {
   const { letters, columns } = getFukumenzanEquationStructure(
     FUKUMENZAN_TUTORIAL_PROBLEM,
@@ -329,7 +326,6 @@ describe("手を引く間", () => {
 describe("手を離した後", () => {
   const afterSteps = playSteps(steps.length);
 
-  /** 1つの桁で決まる文字を入れ、無ければ候補を書いて別の桁で決める読みを使って、残りを解き切る。 */
   function solveRest(): { solved: boolean; candidateReadingCount: number } {
     const placedDigits = [...afterSteps.boardState.puzzleState.placedDigits];
     let candidateReadingCount = 0;
@@ -395,7 +391,6 @@ describe("手を離した後", () => {
     expect(hint?.letter).toBe(letterOf("A"));
   });
 
-  /** 手を離した後に、札を順に入れた進み。 */
   function placeAfterSteps(
     moves: readonly (readonly [string, number])[],
   ): Progress {
@@ -448,7 +443,6 @@ describe("手を離した後", () => {
   });
 
   test("印は、合わない桁の中の文字にだけ付け、手順で入れたままの文字には付けないこと", () => {
-    // 十の位の A＋A＝14 が Y の 8 と合わない。十の位の Y は手順で入れたまま。
     const progress = placeAfterSteps([["A", 7]]);
     const situation = getTutorialSituation(fukumenzanTutorial, progress);
     const places = getFukumenzanTutorialMiscalculatedColumns(

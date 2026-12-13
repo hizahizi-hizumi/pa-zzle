@@ -68,7 +68,6 @@ type CreateIceFloorMazePlayRecordInput = {
   result: IceFloorMazePlayPerformance;
 };
 
-/** 待ったは止まった1手を取り消すので、総手数を超えない。クリアには最短手数以上の滑りが要る。 */
 function isIceFloorMazePerformance(
   value: unknown,
 ): value is IceFloorMazePlayPerformance {
@@ -159,7 +158,6 @@ export type IceFloorMazeRecordedResult = {
   result: IceFloorMazeResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreIceFloorMazeRecordedResult(
   record: PlayRecord,
 ): IceFloorMazeRecordedResult | null {

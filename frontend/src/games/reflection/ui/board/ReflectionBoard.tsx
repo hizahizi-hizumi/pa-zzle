@@ -38,28 +38,20 @@ import { cn } from "@/lib/utils";
 type ReflectionBoardProps = {
   board: ReflectionBoardState;
   clues: readonly ReflectionClue[];
-  /** 並びは `clues` と同じ。 */
   clueMatches: readonly boolean[];
   selection: ReflectionSelection | null;
   laser: ReflectionLaserView | null;
   interactionDisabled: boolean;
-  /** 盤面が揃った後の完成演出に使う。 */
   progress: GameProgress;
   onSelectCell: (cellIndex: number) => void;
   onSelectClue: (entry: ReflectionEntry) => void;
   onRemovePiece: (cellIndex: number) => void;
   onClearAnimationComplete: () => void;
   cues?: readonly ReflectionCue[];
-  /** 渡すと、この外周の位置の数字だけを描く（遊び方の例で、見せたい数字に絞る）。外周の帯の場所は取ったままにする。 */
   visibleEntries?: readonly ReflectionEntry[];
-  /** 描き始めたときから置いてあるピースを、現れる動き無しで描く（最初からピースを置いて始める遊び方の例）。 */
   initialPiecesStill?: boolean;
 };
 
-/**
- * キーボードで動く位置。外周ヒントと盤面を1つの格子として扱い、盤面の端から外へ進むと外周ヒントへ移る。
- * `row` / `column` は外周を含む格子上の位置で、四隅は使わない。
- */
 type FocusPosition = { row: number; column: number };
 
 const offsetByArrowKey: Readonly<
@@ -171,7 +163,6 @@ export function ReflectionBoard({
       row: Math.min(size + 1, Math.max(0, row + rowOffset)),
       column: Math.min(size + 1, Math.max(0, column + columnOffset)),
     });
-    // 描いていない外周の数字（`visibleEntries` の外）へは移らない。
     const element = next === null ? undefined : elementRefs.current.get(next);
     if (next === null || element === undefined) return;
     setFocusableKey(next);
@@ -196,7 +187,6 @@ export function ReflectionBoard({
 
   return (
     <div
-      // 覆いから抜く所を受け取っている間は、外周ヒントを含む盤面の中だけを薄く覆わせる。
       {...(cues.some((cue) => cue.kind === "spotlight") && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}

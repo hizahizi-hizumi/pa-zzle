@@ -6,10 +6,8 @@ import {
 } from "@/games/magic-square/puzzle/board";
 import { type ProblemRandom, shuffleProblemValues } from "@/games/problem-seed";
 
-/** 生成で扱う盤面。数を行優先に並べ、空きは 0 にする。 */
 export type MagicSquareGrid = readonly number[];
 
-/** 問題として採るかを確かめるときの、完全な解法器の止め方。2解で止め、200万節点で打ち切る。 */
 export const MAGIC_SQUARE_EXACT_SOLUTION_LIMIT = 2;
 export const MAGIC_SQUARE_EXACT_NODE_CAP = 2_000_000;
 
@@ -47,12 +45,10 @@ function singleValue(value: number): ValueSet {
     : { low: 0, high: (1 << (value - WORD_BITS)) >>> 0 };
 }
 
-/** 1語の中で、ビット `from` から `to` まで（両端を含む）を立てた値。 */
 function wordRange(from: number, to: number): number {
   return from > to ? 0 : (2 ** (to + 1) - 2 ** from) >>> 0;
 }
 
-/** 解法器が使う盤面の形。マスは行優先の番号、列は横・縦・斜め（左上から・右上から）の順。 */
 type SolverGeometry = {
   size: number;
   cellCount: number;
@@ -89,7 +85,6 @@ function getSolverGeometry(size: number): SolverGeometry {
   return geometry;
 }
 
-/** 数 `from`〜`to` の集まり。1 と n² の外は切る。 */
 function rangeOfValues(from: number, to: number, maxValue: number): ValueSet {
   const first = Math.max(from, 1);
   const last = Math.min(to, maxValue);
@@ -128,7 +123,6 @@ function createAllowedValues(geometry: SolverGeometry): AllowedValues {
   };
 }
 
-/** 集まりの数を、小さい順に `out` へ書き、書いた数を返す。 */
 function writeValues(low: number, high: number, out: Int32Array): number {
   let count = 0;
   let rest = low;
@@ -223,21 +217,12 @@ function writeLineAllowedValues(
 }
 
 export type MagicSquareSolverOptions = {
-  /** この数の解を見つけたら止める。 */
   limit?: number;
-  /** 調べた節点がこの数を超えたら打ち切る。`null` なら打ち切らない。 */
   nodeCap?: number | null;
-  /** 渡すと、分けるマスに入れる数の順を、この乱数で並べ替える。乱択の魔方陣を作るときに使う。 */
   random?: ProblemRandom;
-  /** 見つけた解を返すか。 */
   collect?: boolean;
 };
 
-/**
- * - `count`: 見つけた解の数（`limit` で止める）。
- * - `nodes`: 調べた節点の数。打ち切ったときは上限を1つ超えた数になる。
- * - `capped`: 節点の上限で打ち切ったか。打ち切ったときの `count` は、それまでに見つけた数。
- */
 export type MagicSquareSolverResult = {
   count: number;
   nodes: number;

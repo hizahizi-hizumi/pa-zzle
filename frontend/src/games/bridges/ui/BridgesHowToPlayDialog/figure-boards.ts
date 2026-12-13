@@ -5,15 +5,6 @@ import {
 } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 
-/**
- * 例が見せる手1つ。押す所の手がかりを付ける所と、そこでする手で表す。
- * - `edge`: 島の間を押して、その辺の橋を回す（本番で阻まれる手もこれで見せる）。
- * - `drag`: `island` から相手の島へなぞって、その辺の橋を回す。なぞったときだけ手を進める。
- * - `select`: 島を押して選ぶ。
- * - `pair`: 選んだ島の相手の `island` を押して、その間の辺の橋を回す。島を選んでから押したときだけ手を進める。
- * - `backward`: 島の間を右クリックして、その辺の橋を逆に回す。
- * - `crossing`: 2本の線が交わる所を押して、どちらの橋も回さずに2本の線を示させる。
- */
 export type BridgesHowToPlayHint =
   | { kind: "edge"; edge: number }
   | { kind: "drag"; edge: number; island: number }
@@ -22,10 +13,6 @@ export type BridgesHowToPlayHint =
   | { kind: "backward"; edge: number }
   | { kind: "crossing"; edges: readonly [number, number] };
 
-/**
- * 触れる例1つ。盤面と、触る前の橋と、例が見せる手（打つ順）。どの例も本番の盤面部品で、本番と同じに動く。
- * `markedIsland` は、手ごとに架けられるかの印を、その島から出る橋の無い線に付ける例で渡す。
- */
 export type BridgesHowToPlayExample = {
   board: BridgesBoard;
   bridges: readonly BridgeCount[];
@@ -33,7 +20,6 @@ export type BridgesHowToPlayExample = {
   markedIsland?: number;
 };
 
-/** ルールの例の対。左にできる形、右にできない形。 */
 export type BridgesHowToPlayExamplePair = readonly [
   BridgesHowToPlayExample,
   BridgesHowToPlayExample,
@@ -69,7 +55,6 @@ function findEdge(
   return edge;
 }
 
-/** 辺ごとの橋の本数を、両端の島の位置と本数の組から作る。挙げない辺は橋なし。 */
 function placeBridges(
   board: BridgesBoard,
   placed: readonly (readonly [CellPosition, CellPosition, BridgeCount])[],
@@ -127,7 +112,6 @@ const goalSteps = (
 
 export const goalFigure = {
   board: goalBoard,
-  /** 架ける順の辺と、その辺に架ける本数。 */
   steps: goalSteps,
 } as const satisfies {
   board: BridgesBoard;
@@ -245,7 +229,6 @@ const operationBoard = parseBridgesBoard(["3.2", "...", "1.."]);
 const operationEdge = findEdge(operationBoard, [0, 0], [0, 2]);
 const operationEmptyBridges = placeBridges(operationBoard, []);
 
-/** 島の間を押すたびに 1本 → 2本 → なし と回る。3回押して、なしに戻るまでを見せる。 */
 export const cycleOperationExample: BridgesHowToPlayExample = {
   board: operationBoard,
   bridges: operationEmptyBridges,
@@ -256,7 +239,6 @@ export const cycleOperationExample: BridgesHowToPlayExample = {
   ],
 };
 
-/** 右クリックでは なし → 2本 → 1本 と逆に回る。3回押して、なしに戻るまでを見せる。 */
 export const backwardCycleOperationExample: BridgesHowToPlayExample = {
   board: operationBoard,
   bridges: operationEmptyBridges,
@@ -316,16 +298,6 @@ export const pairOperationExample: BridgesHowToPlayExample = {
   ],
 };
 
-/**
- * 縦と横の橋が交差する所を押すと、どちらの橋も回さずに2本の線を示す。十字に並んだ4つの島の、縦の線と横の線が交わる真ん中を押させ、
- * 続けて、左の1から右の1へなぞって架けさせる。
- *
- * ```text
- * .1.
- * 1.1
- * .1.
- * ```
- */
 const crossingOperationBoard = parseBridgesBoard([".1.", "1.1", ".1."]);
 
 export const crossingOperationExample: BridgesHowToPlayExample = {

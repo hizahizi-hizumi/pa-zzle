@@ -25,7 +25,6 @@ type GameHomeMenuProps = {
   onChoose: (item: GameHomeMenuItem) => void;
 };
 
-/** 見出しの補助の操作は、どの画面幅でも同じ1つのボタンから開く。 */
 export function GameHomeMenu({
   buttonRef,
   filterConditionCount,
@@ -75,7 +74,6 @@ export function GameHomeMenu({
           const item = chosenItemRef.current;
           if (item !== null) {
             chosenItemRef.current = null;
-            // フォーカスはボタンへ戻さず、選んだ項目の先へ渡す。
             event.preventDefault();
             onChoose(item);
           }

@@ -29,18 +29,18 @@ const GOAL_EXTEND_INTERVAL_MS = 45;
 
 const { board, solution } = goalFigure;
 
-/** 盤面のマスの大きさ。置き場所の幅と、高さ（広い画面で渡される）から見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を除いた高さの、小さい方に盤面を合わせる。 */
+
 const goalSizeStyle = {
   "--hitofude-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${board.size}), var(--hitofude-goal-cell-max, 100cqw))`,
 } as CSSProperties;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始点だけの盤面から、道を1マスずつ延ばしてすべてのマスを通し、
- * 通し終えたら本番のクリア演出（光でなぞり、終点に印を置く）を1回だけ返す。音は鳴らさない。
- * 延ばしている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、通し終えた最後の姿をすぐ見せる。
- * 通し終えた後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、通し終えた盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   const [length, setLength] = useState(1);

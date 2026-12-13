@@ -6,7 +6,6 @@ export type LiquidRun = {
   slotCount: number;
 };
 
-/** 同じ試薬が続く段は、ひとつの液として境目を描かない。 */
 export function getLiquidRuns(contents: WaterSortBottle): LiquidRun[] {
   const runs: LiquidRun[] = [];
   contents.forEach((colorIndex, slotIndex) => {

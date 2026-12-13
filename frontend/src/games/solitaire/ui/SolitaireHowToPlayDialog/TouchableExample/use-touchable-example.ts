@@ -17,7 +17,6 @@ import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sou
 
 type SolitaireTouchableExample = {
   board: SolitaireExampleBoard;
-  /** 本番の盤面へ渡す、直前の操作の知らせ。札が移る・当てて戻る・揺れる動きに使う。 */
   operation: SolitaireOperation | null;
   press: (pile: SolitairePile) => void;
 };

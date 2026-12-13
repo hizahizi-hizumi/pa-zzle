@@ -21,17 +21,12 @@ type HowToPlayBoardProps = {
   columnCardCapacity: number;
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
-  /** 渡すと、山を本番の盤面と同じく押せる。渡さない盤面は、本番の盤面と同じく押せない山にする。 */
   onSelectPile?: (pile: SolitairePile) => void;
-  /** 押す所の手がかりを付ける山。山のいちばん上（列はいちばん手前）の札に付ける。 */
   hintedPile?: SolitairePile | null;
-  /** 押せない図で、次の操作で押した山。押す所の手がかりと見分けられるよう、山のいちばん上の札を無彩の枠で囲む。 */
   pressedPile?: SolitairePile;
-  /** 渡すと、置き元の列の手前から `cardCount` 枚が、置き先の列に動いた後の姿を、薄く重ねて先に見せる。 */
   landingPreview?: SolitaireLandingPreview | null;
   /** 卓の地の、盤面の周りの幅。採点の流れの図のコマは、狭い面に3つ並べるので詰める。 */
   groundPadding?: "regular" | "compact";
-  /** 渡すと、卓の地をこの幅（px）に広げ、盤面を真ん中に置く。盤面より狭い幅は無視する。 */
   groundWidth?: number | null;
   onClearAnimationComplete?: () => void;
 };
@@ -42,7 +37,6 @@ export type SolitaireLandingPreview = {
   cardCount: number;
 };
 
-/** 卓の地の、盤面の周りの幅（px）。図の札の幅を置き場所から決めるときに、この幅を除く。 */
 const HOW_TO_PLAY_GROUND_PADDING_PX = {
   regular: 8,
   compact: 4,
@@ -96,9 +90,6 @@ function renderLandingPreview(
   );
 }
 
-/**
- * 山に付ける印。押す所の手がかりがあれば手がかりを、無ければ押せない図で押した山の無彩の枠を、山のいちばん上の札に重ねる。
- */
 function renderPileMark(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,

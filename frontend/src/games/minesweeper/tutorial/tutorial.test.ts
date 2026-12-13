@@ -114,7 +114,6 @@ function solveByDeduction(
   };
 }
 
-/** 盤面の数字1つが、`cellIndex` を `mine` のとおりに、`knownMines` を使って決めるか。 */
 function decides(
   puzzle: MinesweeperPuzzleState,
   numberCellIndex: number,
@@ -143,7 +142,6 @@ const ruleStepCases = stepCases.filter(
   ([, step]) => step.introducedRuleId !== null,
 );
 
-/** ルールを伝える手順と、その手順を始めたときの切り替え（前の手順の操作）。 */
 const thoughtlessCases = ruleStepCases.map(
   ([stepIndex, step, progress]) =>
     [
@@ -154,7 +152,6 @@ const thoughtlessCases = ruleStepCases.map(
     ] as const,
 );
 
-/** 手順を終えるまでに受け付ける道筋ごとの、手を離した盤面。 */
 const releasedCases = [
   ["2つの旗を置き、3マスを1つずつ開いた", releasedProgress],
   [

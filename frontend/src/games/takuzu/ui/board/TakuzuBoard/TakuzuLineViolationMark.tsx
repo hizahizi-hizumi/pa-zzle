@@ -31,7 +31,6 @@ function getEdgeCellArea(
     : { gridRow: edgeTrack, gridColumn: lineTrack };
 }
 
-/** 個数超過・重複の違反がある行・列の印。マスには付けず、盤面の縁の外の両端に置く。 */
 export function TakuzuLineViolationMark({
   size,
   line,

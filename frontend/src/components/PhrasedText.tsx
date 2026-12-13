@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
-// `budoux` の入口から読むと HTML を扱う部品（linkedom）まで束に入るので、文節に分ける部品と日本語のモデルだけを直接読む。
+
 // パッケージの exports に無い場所なので、相対パスで指す。
 // biome-ignore lint/style/noRestrictedImports: 上の理由で、パッケージの中のファイルを相対パスで読む。
 import { model } from "../../node_modules/budoux/module/data/models/ja.js";
@@ -8,9 +8,9 @@ import { model } from "../../node_modules/budoux/module/data/models/ja.js";
 import { Parser } from "../../node_modules/budoux/module/parser.js";
 
 type PhrasedTextProps = {
-  /** 表示する文。`\n` は改行として残す。 */
+
   text: string;
-  /** 文節ごとの描き方。字のままでは描けない記号を描き替えるときに渡す。渡さなければ字のまま描く。 */
+
   renderPhrase?: (phrase: string) => ReactNode;
 };
 

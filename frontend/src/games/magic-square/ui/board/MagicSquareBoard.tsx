@@ -56,23 +56,23 @@ import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playAnimations, playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/**
- * チュートリアルで次に押すマスに付ける印。`recallId` は `TutorialCue` と同じ。
- * `pointer` は押すしぐさの指を添えるか。指がマスの周りの数（決め手）を隠す手順では添えない。
- */
+
+
+
+
 export type MagicSquareCellCue = {
   cellIndex: number;
   recallId: number | null;
   pointer: boolean;
 };
 
-/** チュートリアルで、手順を終えた手のマスに返す合図。`id` が変わるたびにやり直す。 */
+
 export type MagicSquareCellAcknowledgement = {
   cellIndex: number;
   id: number;
 };
 
-/** 受け付けなかった操作の知らせ。`id` が変わるたびに、そのマスを揺らす。 */
+
 export type MagicSquareCellRejection = {
   id: number;
   cellIndex: number;
@@ -80,11 +80,11 @@ export type MagicSquareCellRejection = {
 
 type MagicSquareBoardProps = {
   givens: MagicSquareBoardCells;
-  /** 最初から置いてある数を含む今の盤面。 */
+
   board: MagicSquareBoardCells;
-  /** マスごとのメモ。渡さなければ、どのマスにもメモを描かない。 */
+
   memos?: readonly MagicSquareMemo[];
-  /** 並びは `listMagicSquareLines` と同じ。 */
+
   lineEvaluations: readonly MagicSquareLineEvaluation[];
   selectedCellIndex: number | null;
   interactionDisabled: boolean;
@@ -92,35 +92,35 @@ type MagicSquareBoardProps = {
   onSelectCell: (cellIndex: number) => void;
   onClearAnimationComplete: () => void;
   rejection?: MagicSquareCellRejection | null;
-  /** チュートリアルだけが渡す。渡さなければ本番と同じに描く。 */
+
   cue?: MagicSquareCellCue | null;
-  /** チュートリアルだけが渡す。 */
+
   acknowledgement?: MagicSquareCellAcknowledgement | null;
-  /**
-   * チュートリアルで、覆いから抜いて元の明るさで見せる列（決め手）。列のマスと端の合計、そろえる合計を抜く。
-   * 渡さないか空なら覆わない。覆っている間は、選んだマスを通る列の薄い色を、抜いた列にだけ付ける。
-   */
+
+
+
+
   spotlightLines?: readonly MagicSquareLine[];
-  /**
-   * 遊び方だけが渡す。描くマスの範囲。範囲を描くときは、範囲の行の合計を右の帯に、範囲の縦の列の合計を下の帯に、
-   * そろえる合計を左の帯に、範囲がその端の列や行を含むときだけ描く（`getMagicSquareRegionBands`）。斜めの合計は、
-   * 置く角の帯を2つとも描くときだけ描く。渡さなければ盤面の全体を描く。
-   */
+
+
+
+
+
   region?: MagicSquareBoardRegion;
-  /** 遊び方だけが渡す。マスの上に重ねる物（押す所の手がかり）。マスのボタンの中に置く。 */
+
   renderCellOverlay?: (cellIndex: number) => ReactNode;
 };
 
-/** マスの一辺に対する、角丸と字の大きさ。 */
+
 const SLAB_RADIUS_RATIO = 0.16;
 const CELL_RADIUS_RATIO = 0.12;
-/** 選んだマスの縁の太さ。チュートリアルの印は、この内側に置く。 */
+
 const SELECTION_OUTLINE_WIDTH_PX = 3;
 const CELL_FONT_RATIO = 0.42;
 const SUM_FONT_RATIO = 0.34;
 const MAGIC_SUM_LABEL_FONT_RATIO = 0.22;
 const MAGIC_SUM_LABEL_MIN_FONT_PX = 10;
-/** 選んだ列の合計の下に敷く地の、枠からの退き。 */
+
 const SELECTED_SUM_INSET_RATIO = 0.1;
 /** 斜めの合計を、刻みの線の分だけ角の外へ寄せる幅。 */
 const DIAGONAL_SUM_OFFSET_RATIO = 0.07;
@@ -140,10 +140,10 @@ const lineSumColors = {
   overreached: magicSquareTone.violated,
 } as const satisfies Record<MagicSquareLineStatus, string>;
 
-/**
- * 読み上げで、色と波線の代わりに伝える列の状態。そろっていないだけの列には付けない。
- * 遊び方の例も、赤くなった列のわけをこの言葉で言う。
- */
+
+
+
+
 export const magicSquareLineStatusPhrases = {
   incomplete: null,
   matched: "そろった",
@@ -180,10 +180,10 @@ function getLineKey(line: MagicSquareLine): string {
     : `${line.kind}-${line.index}`;
 }
 
-/**
- * マスの面。空きはくぼみ、置いた数はくぼみに収めた札、最初から置いてある数は盤の面に刻んだ字で、面を持たない。
- * 選んだマスを通る列では、面にも列の薄い色を重ねる。
- */
+
+
+
+
 function getCellFaceStyle(
   kind: "empty" | "placed" | "given",
   onSelectedLine: boolean,
@@ -207,7 +207,7 @@ function getCellFaceStyle(
   }
 }
 
-/** 合計を置く枠のうち、盤の面に接する辺。 */
+
 type MagicSquareSlabSides = { top: boolean; right: boolean; left: boolean };
 
 const magicSumSlabSides: MagicSquareSlabSides = {
@@ -252,7 +252,7 @@ function getSelectedSumInset({
   return [inset(top), inset(right), inset(false), inset(left)].join(" ");
 }
 
-/** 斜めの合計と、その下に敷く選んだ列の色を寄せる向き。どちらも盤の角から離れる向きで、下へは同じ幅だけ寄せる。 */
+
 function getDiagonalSumOffset(from: "top-left" | "top-right"): string {
   const horizontal =
     from === "top-left"
@@ -591,7 +591,7 @@ export function MagicSquareBoard({
                 padding: getSumAreaPadding(slabSides),
               }}
             >
-              {/* 列の端の合計は、合計を置く枠ごと抜く。 */}
+              { }
               <TutorialSpotlight active={spotlit} className="inset-0" />
               {onSelectedLine && (
                 <span

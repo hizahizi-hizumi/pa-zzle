@@ -11,14 +11,6 @@ import { cn } from "@/lib/utils";
  */
 export type HowToPlayPressHintFrame = "inside" | "edge" | "outside";
 
-/**
- * 破線の枠の形。押す物の形に沿わせる。
- * - `square`: 角の立った四角（マス・ボタン）。
- * - `slightly-rounded`: 角を単位の 0.1 倍の半径で丸めた四角（トランプの札）。
- * - `rounded`: 角を丸めた四角（角の丸いマス・駒・車）。
- * - `round`: 丸（島・丸い印）。細長い物では両端を丸めた形。
- * - `round-bottom`: 上が四角く底の丸い形（ボトル）。
- */
 export type HowToPlayPressHintOutline =
   | "square"
   | "slightly-rounded"
@@ -56,19 +48,8 @@ export type HowToPlayPressHintCorner =
   | "top-right"
   | "top-left";
 
-/**
- * 押し方。
- * - `press`: 指で押す・なぞり始める。指のアイコン。
- * - `secondary-press`: マウスの右ボタンで押す。右のボタンを示したマウスのアイコン。
- */
 export type HowToPlayPressHintGesture = "press" | "secondary-press";
 
-/**
- * 手がかりを描く地。
- * - `theme`: テーマで色の変わる地（例の面・テーマに沿う盤面）。
- * - `light`: テーマによらず明るい地（木の盤など）。
- * - `dark`: テーマによらず暗い地（舗装など）。
- */
 export type HowToPlayPressHintGround = "theme" | "light" | "dark";
 
 type HowToPlayPressHintProps = {
@@ -138,7 +119,6 @@ const pointerPlacements = {
   },
 } as const satisfies Record<PlacedPointer, CSSProperties | null>;
 
-/** 角に置く指の、角からの間。内側は単位の 0.06 倍、外側は指の半分を外へ出す。 */
 const cornerOffsets = {
   "inside-corner": "calc(var(--how-to-play-hint-unit) * 0.06)",
   "outside-corner": halfPointerOutside,

@@ -29,13 +29,6 @@ type TouchableExampleProps = {
   example: TsumeShogiHowToPlayExample;
 };
 
-/**
- * 触れる例。本番のプレイ画面と同じ並び（玉方の持駒の札・盤・駒台・盤の下の行）のうち、例に要るものを本番の部品で描き、
- * 押すと本番と同じく駒を選び・指し・成るかを選ばせ・着手させない手で駒を揺らし、間を置いて玉方が応じ、詰めば詰みの演出を見せる。
- * 持駒の無い例でも本番の駒台は描かず、盤だけを見せる。
- * 押す所の手がかりは、例が見せる手を順に、駒・行き先・成るかの選択肢に付ける。
- * 例の下の言葉は、今の盤面と最後に試した手から求め直す。
- */
 export function TouchableExample({ example }: TouchableExampleProps) {
   const { board, progress, perform, completeClearAnimation } =
     useTouchableExample(example);
@@ -52,7 +45,6 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     getTsumeShogiHand(example.problem.initialPosition, "attacker"),
   ).some((count) => count > 0);
   const hint = getTsumeShogiExampleHint(board, example);
-  // 操作の例は言葉を添えない。言葉を添える例は、言葉の無い姿も言葉の行の場所を取る。
   const caption =
     example.caption.kind === "none" ? undefined : (
       <ExampleCaption

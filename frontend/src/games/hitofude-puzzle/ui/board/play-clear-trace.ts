@@ -1,7 +1,6 @@
 import { hitofudePuzzleFigureParts } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
-/** 道を1マスなぞる時間。道の長さに比べて短すぎも長すぎもしないよう、全体の長さは下の範囲に収める。 */
 const CLEAR_TRACE_MS_PER_CELL = 28;
 const CLEAR_TRACE_MIN_MS = 640;
 const CLEAR_TRACE_MAX_MS = 1_400;
@@ -35,10 +34,6 @@ export function getClearTraceDurationMs(cellCount: number): number {
   );
 }
 
-/**
- * クリアした道を、始点から終点へ光でなぞり、着いた所で終点の印を膨らませて置いてから `onFinished` を呼ぶ。
- * 戻り値は演出を取り消す関数。動きを減らす設定では、なぞり終えた光と終点の印を出したまま見せる。
- */
 export function playClearTrace(
   figure: SVGSVGElement | null,
   cellCount: number,

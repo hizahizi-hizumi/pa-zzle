@@ -30,22 +30,14 @@ export type TakuzuExampleBoard = {
   board: TakuzuBoard;
 };
 
-/** 例のマスに出す違反の印。本番の判定を、例の範囲のマスと行・列に移したもの。 */
 export type TakuzuExampleMarks = {
-  /** 3連続の印を付けるマス。例の中の行優先の番号。 */
   runCells: readonly number[];
   violatedRows: readonly number[];
   violatedColumns: readonly number[];
-  /** 個数超過の行・列。例の範囲のものだけ。 */
   overfilledLines: readonly TakuzuLine[];
-  /** 重複の行・列。例の範囲のものだけ。 */
   duplicateLines: readonly TakuzuLine[];
 };
 
-/**
- * 例の1つの行・列の 0 と 1 の数と、本番の判定でその行・列が入れられる数を超えたとされたときの、超えた方の数字。
- * 超えていなければ `overfilledTile` は `null`。
- */
 export type TakuzuExampleLineTileCounts = {
   counts: Record<TakuzuTile, number>;
   overfilledTile: TakuzuTile | null;
@@ -53,11 +45,8 @@ export type TakuzuExampleLineTileCounts = {
 
 export type TakuzuExampleTapResult = {
   example: TakuzuExampleBoard;
-  /** 押したマスの、例を置いた本番の大きさの盤面での番号。 */
   cellIndex: number;
-  /** 押した後のマスの中身。 */
   cell: TakuzuCell;
-  /** 最初からある数字を押して、何も変わらなかった。 */
   rejected: boolean;
 };
 
@@ -98,7 +87,6 @@ export function createTakuzuExampleBoard({
   };
 }
 
-/** 例のマスを、行優先で並べる。 */
 export function listTakuzuExampleCells(
   example: TakuzuExampleBoard,
 ): { cell: TakuzuCell; given: boolean }[] {
@@ -114,7 +102,6 @@ export function listTakuzuExampleCells(
   );
 }
 
-/** 本番と同じく、押したマスを巡回の順に1つ進める。最初からある数字は変えない。 */
 export function tapTakuzuExampleCell(
   example: TakuzuExampleBoard,
   figureIndex: number,
@@ -142,7 +129,6 @@ function isLineInExample(
   return index < (axis === "row" ? example.rowCount : example.columnCount);
 }
 
-/** 本番の判定で、例に出す違反の印を求める。 */
 export function getTakuzuExampleMarks(
   example: TakuzuExampleBoard,
 ): TakuzuExampleMarks {
@@ -179,12 +165,10 @@ export function getTakuzuExampleMarks(
   };
 }
 
-/** 本番の判定で、例の今の姿がどのルールにも反していないか。 */
 function isTakuzuExampleAllowed(example: TakuzuExampleBoard): boolean {
   return !hasTakuzuRuleViolation(findTakuzuRuleViolations(example.board));
 }
 
-/** 例の行・列の 0 と 1 の数を数え、超えた方の数字は本番の判定の `overfilledLines` から決める。 */
 export function getTakuzuExampleLineTileCounts(
   example: TakuzuExampleBoard,
   line: TakuzuLine,
@@ -206,9 +190,6 @@ export function getTakuzuExampleLineTileCounts(
   };
 }
 
-/**
- * 本番の判定で入れられる数を超えたとされた例の行・列にある、超えた方の数字のマス。例の中の行優先の番号で、小さい順に返す。
- */
 export function listTakuzuExampleOverfilledTileCells(
   example: TakuzuExampleBoard,
 ): number[] {
@@ -229,18 +210,11 @@ export function listTakuzuExampleOverfilledTileCells(
   return [...overfilledCells].sort((left, right) => left - right);
 }
 
-/**
- * 例の今の姿が反しているルール。本番の判定から求める。
- * - `run`: 同じ数字が3つ以上続いている。
- * - `overfilled`: 行・列の 0 か 1 が入れられる数を超えている。超えた数字とその数を添える。
- * - `duplicate`: 埋まった行・列が同じ並びになっている。
- */
 export type TakuzuExampleViolation =
   | { kind: "run" }
   | { kind: "overfilled"; tile: TakuzuTile; count: number }
   | { kind: "duplicate" };
 
-/** 例の今の姿が反しているルールを、3つ続く・数・同じ並びの順に、種類ごとに1つずつ返す。 */
 export function listTakuzuExampleViolations(
   example: TakuzuExampleBoard,
 ): TakuzuExampleViolation[] {
@@ -270,19 +244,8 @@ export function listTakuzuExampleViolations(
   return violations;
 }
 
-/**
- * 例の今の姿の判定。
- * - `allowed`: どのルールにも反していない。
- * - `incomplete`: どのルールにも反していないが、判定する行・列がまだ埋まっていない。
- * - `disallowed`: どれかのルールに反している。空きがあっても反していれば `disallowed`。
- */
 export type TakuzuExampleVerdict = "allowed" | "incomplete" | "disallowed";
 
-/**
- * 本番の判定で、例の今の姿を判定する。
- * `waitsForFilledLines` は、行・列を埋め切ってから決まるルール（4つずつ・違う並び）の例か。
- * そうした例では、空きのある間は ✓ を出さずに途中とする。
- */
 export function judgeTakuzuExample(
   example: TakuzuExampleBoard,
   waitsForFilledLines: boolean,
@@ -296,11 +259,6 @@ export function judgeTakuzuExample(
   return waitsForFilledLines && !filled ? "incomplete" : "allowed";
 }
 
-/**
- * 押す所の手がかりを付けるマス。`pressedCells` を1回ずつ押していく途中の姿なら、まだ押していない最初のマスを返す。
- * 押し終えた姿や、ほかのマスを押した姿、同じマスを2回以上押した姿では `null`。
- * 押す順は問わないので、後のマスを先に押しても、残りのマスに手がかりを移す。
- */
 export function findTakuzuExampleHintCell(
   figure: TakuzuHowToPlayFigureBoard,
   example: TakuzuExampleBoard,
@@ -328,9 +286,6 @@ export function findTakuzuExampleHintCell(
   );
 }
 
-/**
- * 2行の例で、上と下のマスがどちらも埋まっていて違う列。見比べる所の印を付ける列になる。2行でない例では空。
- */
 export function listTakuzuExampleDifferingColumns(
   example: TakuzuExampleBoard,
 ): number[] {

@@ -12,12 +12,9 @@ import { ScreenDigit } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/ScreenDigit
 import { cn } from "@/lib/utils";
 
 type VerdictCaptionProps = {
-  /** 出す判定。 */
   verdict: TakuzuExampleVerdict;
   labels?: HowToPlayVerdictLabels;
-  /** できない形のとき、例が教えるルールとは別に破ったルール。判定の下の2行目に、場所を取らずに重ねて添える。 */
   reason?: string;
-  /** 行の 0 と 1 の数を添えるときの、数と、違反の印と同じ色で示す超えた方の数字。見比べる所の凡例と一緒には添えない。 */
   tileCounts?: TakuzuExampleLineTileCounts;
   /**
    * 見比べる所の短い線の凡例（線と「違う所」）を、判定の右に添えるか。
@@ -37,7 +34,6 @@ const shapeLabels: HowToPlayVerdictLabels = {
  */
 const tileSymbolClassName = "size-[1.5cap] align-[-0.25cap]";
 
-/** 見比べる所の短い線の凡例（線と「違う所」）。 */
 function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
   return (
     // マスの読み上げ名が「もう1行と違う」を伝えるので、凡例は読み上げない。
@@ -54,7 +50,6 @@ function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
   );
 }
 
-/** 行の 0 と 1 の数。超えた方の数字の数を、違反の印と同じ色にする。 */
 function renderTileCounts(tileCounts: TakuzuExampleLineTileCounts) {
   return (
     <span

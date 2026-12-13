@@ -9,7 +9,6 @@ type GameHomeHeadingProps = {
   gameTitle: string;
   pictogramSvg: string;
   pictogramShowcaseSvg: string | undefined;
-  /** 各レベルのカードに示す数の合計。 */
   shownSolvedCount: number;
   problemCount: number;
   titleRef: Ref<HTMLHeadingElement>;
@@ -30,7 +29,6 @@ export function GameHomeHeading({
   children,
 }: GameHomeHeadingProps) {
   return (
-    // 台紙を広く見せるよう、どの画面幅でも1行に収める。
     <header className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 min-[390px]:gap-x-2 lg:gap-x-3">
       {/* アイコンの線を台紙の左端にそろえるよう、ボタンの内側の余白の分だけ外へ出す。 */}
       <span className="-ms-2 flex" data-screen-content="">

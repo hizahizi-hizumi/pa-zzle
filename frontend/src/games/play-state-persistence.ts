@@ -20,7 +20,6 @@ export type PlayStateCodec<State> = {
 
 const storagePrefix = "pa-zzle.active-play.v1.";
 
-/** 画面の戻る・進む・再読み込みで、同じタブの進行中の挑戦を復元する。 */
 export function restorePlayState<State extends PersistablePlayState>(
   gameId: string,
   problemId: ProblemId | undefined,
@@ -66,7 +65,6 @@ export function restorePlayState<State extends PersistablePlayState>(
   }
 }
 
-/** 入力、履歴、採点に必要な進行状態をタブ内に保存する。 */
 export function savePlayState<State extends PersistablePlayState>(
   gameId: string,
   problemId: ProblemId | undefined,
@@ -88,6 +86,5 @@ export function savePlayState<State extends PersistablePlayState>(
       );
     }
   } catch {
-    // 保存が利用できない環境でもプレイは継続する。
   }
 }

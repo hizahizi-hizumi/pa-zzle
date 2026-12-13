@@ -28,7 +28,6 @@ describe("getFukumenzanEquationStructure", () => {
     test("2桁以上の数の先頭の文字を、文字の番号の順に返すこと", () => {
       const { leadingLetters } = getFukumenzanEquationStructure(equation);
 
-      // N V U F T
       expect(leadingLetters).toEqual([0, 2]);
     });
 
@@ -53,7 +52,6 @@ describe("getFukumenzanEquationStructure", () => {
     test("1桁の数の文字は先頭の文字に数えないこと", () => {
       const { leadingLetters } = getFukumenzanEquationStructure(equation);
 
-      // A B C D E
       expect(leadingLetters).toEqual([0, 3]);
     });
   });

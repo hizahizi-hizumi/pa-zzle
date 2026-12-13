@@ -15,7 +15,6 @@ const problemIdentity = createTakuzuProblemIdentity(
   160,
 );
 
-// 基準時間は 10 + 46×2 + 18×3 + 2×10 = 176秒。
 const workload = {
   emptyCellCount: 46,
   roundCount: 18,

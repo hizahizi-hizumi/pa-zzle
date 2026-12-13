@@ -5,7 +5,6 @@ import { HowToPlayBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/HowToP
 
 type MistakeCountExample = {
   figure: NanpureHowToPlayFlowFigure;
-  /** 図の下に、数え方の前に添える流れ。 */
   flow: string;
 };
 
