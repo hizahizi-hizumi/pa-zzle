@@ -60,15 +60,6 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * 直前の成立した滑り。`id` は滑りごとに変わる。
- * `from` から `path` のマスを順に通り、最後のマス `to` で止まった。
- * `crumbledRock` はこの滑りで崩れたもろい岩、`crackedIce` は割れて水面になった薄い氷のマス。
- * `pushedSnow` は押し出した雪（雪のマスから雪山になったマスへ）で、駒は雪のマスで止まった。
- * `movedBlock` は押して動かした滑る氷の塊で、駒は塊の元のマスに入ってから塊と一緒に進み、塊の止まったマスの手前で止まった。
- * `entersTrap` はもうゴールに止まれないことを知らせていない状態から、知らせる状態へ入ったか。知らせた後の滑りでは `false`。
- * 成立しない向きの入力では変わらず、待った・盤面を戻す・リセット・別の問題で消える。
- */
 export type IceFloorMazeLastSlide = {
   id: number;
   direction: IceFloorMazeDirection;
@@ -85,10 +76,6 @@ export type IceFloorMazeLastSlide = {
   entersTrap: boolean;
 };
 
-/**
- * プレイ・チュートリアル・遊び方の例で、盤面の滑り・変化・音を同じ反応にするため共有する。
- * `goal` の無い盤面（遊び方の例）では、ゴールを通り過ぎたことにしない。
- */
 export function createIceFloorMazeLastSlide({
   id,
   board,
@@ -121,11 +108,6 @@ export function createIceFloorMazeLastSlide({
   };
 }
 
-/**
- * 直前の入力が、すぐ隣が止め役か外壁で1マスも動けなかったこと。盤面と直前の滑りは変わらない。
- * `stopper` は駒を阻んだ隣のマス（岩・もろい岩・水面・雪山・盤面の外・押し出せない雪・滑る氷の塊のあるマス）で、外周の外壁なら `null`。
- * `id` は入力ごとに変わり、同じ向きを続けて選んでも別の入力として見分けられる。
- */
 export type IceFloorMazeBlockedInput = {
   id: number;
   direction: IceFloorMazeDirection;
@@ -133,7 +115,6 @@ export type IceFloorMazeBlockedInput = {
   stopper: number | null;
 };
 
-/** 1マスも動けなかった向きを、盤面へ伝える動けなかった入力にする。 */
 export function createIceFloorMazeBlockedInput(
   board: IceFloorMazeBoard,
   { direction, from }: Extract<IceFloorMazeSlide, { status: "blocked" }>,
@@ -196,22 +177,16 @@ export type IceFloorMazePlay = GamePlay<
   UndoableGamePlay & {
     board: IceFloorMazeBoard;
     goal: number;
-    /** 駒のいるマス。 */
     position: number;
-    /** 今の盤面のマス。崩れたもろい岩は氷に、割れた薄い氷は水面に、押し出した雪は氷に、押し出した先は雪山に変わっている。 */
     cells: readonly IceFloorMazeStateCell[];
-    /** 滑る氷の塊のあるマス（昇順）。 */
     blocks: readonly number[];
     moveCount: number;
     undoCount: number;
     restartCount: number;
     optimalMoveCount: number;
-    /** もうゴールに止まれないことを知らせるプレイ中だけ `true`。 */
     isTrapped: boolean;
     lastSlide: IceFloorMazeLastSlide | null;
-    /** 直前の入力が成立しなかったときだけ値を持つ。次に滑ったときや盤面が戻ったときに消える。 */
     blockedInput: IceFloorMazeBlockedInput | null;
-    /** 入力した時点で駒を滑らせる。表示中の滑りの終わりを待たない。 */
     slide: (direction: IceFloorMazeDirection) => void;
   };
 
@@ -220,21 +195,14 @@ type IceFloorMazePlayState = {
   problemIdentity: IceFloorMazeProblemIdentity;
   optimalMoveCount: number;
   progress: GameProgress;
-  /**
-   * 詰みの状態から、待った・盤面を戻すを使わずに続けた滑りの数。詰みに入った時点と、待った・盤面を戻すで詰みの状態へ
-   * 戻った時点で 0 になる。詰みでない状態にいる間は `null`。
-   */
   deadlockedSlideCount: number | null;
-  /** もうゴールに止まれないことを知らせているか。どの状態から来たかで決まるので、盤面の状態とは別に持つ。 */
   trapNoticed: boolean;
   lastSlide: IceFloorMazeLastSlide | null;
   blockedInput: IceFloorMazeBlockedInput | null;
 };
 
-/** 詰みに入ってから、気づいていなさそうと見なして知らせるまでの滑りの数。詰みに入った滑りは数えない。 */
 const deadlockNoticeSlideCount = 10;
 
-/** 詰みの中で移れる状態（今の状態を含む）がこの数以下なら、滑りを数えずにすぐ知らせる。 */
 const confinedDeadlockStateCount = 3;
 
 const notDeadlocked = {
@@ -321,7 +289,6 @@ function slideInPlay(
   };
 }
 
-/** 待った・盤面を戻すで戻った後の状態。戻った先で知らせるかを決め直し、知らせまでの滑りを数え直す。 */
 function returnInPlay(
   current: IceFloorMazePlayState,
   returned: IceFloorMazeSession,
@@ -355,10 +322,6 @@ function replayInPlay(
   };
 }
 
-/**
- * 状態ごとの、詰みの判定。判定は状態のグラフをたどるので、同じ状態を何度も判定しない。
- * 状態のオブジェクトは滑るたびに作られ、待ったで戻る先として使い回され、別の問題の状態と共有されないので、状態だけを鍵にする。
- */
 const deadlockByState = new WeakMap<
   IceFloorMazeState,
   IceFloorMazeDeadlock | null
@@ -389,7 +352,6 @@ function noticeDeadlockAfterSlide(
     deadlockedSlideCount === null ? 0 : deadlockedSlideCount + 1;
   return {
     deadlockedSlideCount: nextCount,
-    // 詰みの状態からどう滑っても詰みのままなので、一度知らせたら滑っても消えない。
     trapNoticed:
       trapNoticed ||
       nextCount >= deadlockNoticeSlideCount ||
@@ -397,7 +359,6 @@ function noticeDeadlockAfterSlide(
   };
 }
 
-/** `initialProblem` を渡すと、その問題で始める。渡さなければ `avoidedProblemId` の問題を避けて選ぶ。 */
 export function useIceFloorMazePlay(
   difficulty: IceFloorMazeDifficulty,
   initialProblem?: IceFloorMazePooledProblem,

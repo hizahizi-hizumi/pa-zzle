@@ -107,7 +107,6 @@ export function classifyWaterSortDeadlock(
     }
 
     if (stateKey !== initialStateKey) {
-      // A separately completed SCC is reachable from, but cannot return to, the initial SCC.
       resolvedStatus = "playable";
     }
   }

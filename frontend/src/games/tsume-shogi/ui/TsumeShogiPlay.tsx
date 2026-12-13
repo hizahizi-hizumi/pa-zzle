@@ -67,9 +67,6 @@ type TsumeShogiPlayProps = GamePlayScreenProps<
     onClearSelection: () => void;
   };
 
-/**
- * 着手させなかった入力ごとの読み上げの key。同じ文でも入力ごとに読み上げ直すよう、入力ごとに要素を作り直す。
- */
 const rejectionAnnouncementKeys = new WeakMap<TsumeShogiRejection, number>();
 let nextRejectionAnnouncementKey = 0;
 
@@ -137,7 +134,6 @@ export function TsumeShogiPlay({
     if (!playing) return;
 
     function handleKeyDown(event: KeyboardEvent): void {
-      // 遊び方などのダイアログはプレイ画面の外へ描かれる。そこでの Esc はダイアログを閉じる操作なので、盤の選択には効かせない。
       const { target } = event;
       const targetsPlayArea =
         target === document.body ||

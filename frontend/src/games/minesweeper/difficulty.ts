@@ -15,7 +15,6 @@ export type MinesweeperDifficulty = DifficultyLevel;
 
 export type MinesweeperBoardSize = { rows: number; columns: number };
 
-/** 浮動小数の誤差を避けるため百分率の整数で持つ。 */
 type MinesweeperMineDensityPercentRange = NumericRange;
 
 export type MinesweeperDifficultyBoardRange = {
@@ -85,7 +84,6 @@ export type MinesweeperDifficultyBoardCondition = MinesweeperBoardSize & {
   mineCount: number;
 };
 
-/** 盤面サイズの定義順・地雷数の昇順で返す。 */
 export function listMinesweeperDifficultyBoardConditions(
   difficulty: MinesweeperDifficulty,
 ): MinesweeperDifficultyBoardCondition[] {
@@ -110,7 +108,6 @@ export function isInMinesweeperDifficultyBoardRange(
   );
 }
 
-/** `unsupported` は、分析で難易度を評価できないもの。 */
 export type MinesweeperDifficultyAssessment = DifficultyAssessment<{
   classified: NoAssessmentDetail;
   outOfRange:
@@ -143,7 +140,6 @@ function isTooLight(
   );
 }
 
-/** 盤面の大きさを見ずに、解くのに要る推論の種類だけで決まる難易度。 */
 export function classifyMinesweeperInferenceDifficulty(
   features: MinesweeperHumanSolveFeatures,
 ): MinesweeperDifficulty {

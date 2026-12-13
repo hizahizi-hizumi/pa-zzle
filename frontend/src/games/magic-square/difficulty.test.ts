@@ -19,9 +19,6 @@ import reference from "@/games/magic-square/problem/generation/difficulty-refere
 import { magicSquareReadingParts } from "@/games/magic-square/problem/generation/reading-parts";
 import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の level_v6_raw・single_level_v6・
-// band_reason・classify_v6 と、部品の2つ・3つの組み合わせで基準とレベルが違った最初の組（agreement_combos）。
-// レベルの文字列は部品の並びで、レベルが無ければ `-`。
 
 type ReferenceCase = (typeof reference.cases)[number];
 
@@ -38,7 +35,6 @@ function analyzeValidProblem(
   return analysis;
 }
 
-/** 調査コードの期待値と、同じ問題を解析した結果。 */
 const analyzedCases = reference.cases.map(
   (entry) =>
     [entry.id, entry, analyzeValidProblem(entry.size, entry.givens)] as const,
@@ -291,9 +287,6 @@ describe("classifyMagicSquareReadingOnBoard", () => {
 });
 
 describe("assessMagicSquareDifficulty", () => {
-  // 部品の組み合わせを全部確かめる前に決まる候補と、組み合わせの途中で違うレベルになる候補のうち確かめる組み合わせが
-  // 少ないものと、組み合わせの全部で一致する候補のうち読むのが軽いもの。
-  // ほかの範囲内の候補は scripts/analyze-magic-square-difficulty.ts の reference で確かめる。
   const MAXIMUM_CHECKED_COMBINATIONS = 500;
   const lightClassifiedIds = new Set(["ms4-T1-k0-1", "ms5-T2-k1-13"]);
   const assessedCases = analyzedCases
@@ -321,7 +314,6 @@ describe("assessMagicSquareDifficulty", () => {
     if (entry.reason !== "reading-dependent") {
       return null;
     }
-    // 部品の読みで基準と違えば、調査コードは組み合わせを読まないので、部品のレベルの並びから最初に違う部品を取る。
     const partIndex = [...entry.partLevels].findIndex(
       (level) => level !== String(entry.singleLevel),
     );

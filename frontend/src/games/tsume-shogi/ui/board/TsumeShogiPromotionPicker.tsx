@@ -24,15 +24,12 @@ const promotedPieceTypes: Partial<
 type TsumeShogiPromotionPickerProps = {
   to: TsumeShogiSquare;
   pieceType: TsumeShogiPieceType;
-  /** 成（`promote`）・不成（`keep`）を押したときの受け口。盤の升と同じ記録を共有し、続けて素早く押しても押した方で受ける。 */
   optionTapHandlers: { promote: TapHandlers; keep: TapHandlers };
-  /** 遊び方で選択肢のボタンに重ねて描く物（次に押す所の手がかり）。本番では渡さない。 */
   optionMarks?: { promote?: ReactNode; keep?: ReactNode };
 };
 
 const squarePercentOfBoard = 100 / 9;
 
-/** 移動先の升の真上（一段目なら真下）の升2つにちょうど重ね、移動先を隠さない（`promotion-picker-placement.ts`）。 */
 export function TsumeShogiPromotionPicker({
   to,
   pieceType,
@@ -51,7 +48,6 @@ export function TsumeShogiPromotionPicker({
     firstOptionRef.current?.focus();
 
     return () => {
-      // 選んだ・やめたあとは選択肢が消えるので、フォーカスが消えたままにならないよう元の升へ戻す。
       const focusLeft =
         document.activeElement === document.body ||
         group?.contains(document.activeElement);

@@ -13,19 +13,14 @@ type IceFloorMazeTrailProps = {
   direction: IceFloorMazeDirection;
   from: number;
   to: number;
-  /** 跡を滑り始めた端から伸ばす演出で、伸ばす対象にする。 */
   ref?: Ref<SVGGElement>;
 };
 
-/** 2本の擦り傷の、滑りの中心線からの距離と太さ。 */
 const SCRATCH_OFFSET = 0.13;
 const SCRATCH_WIDTH = 0.035;
-/** 滑り始めから、擦り傷がかすれずに見えるまでのマス数。 */
 const SCRATCH_FADE_CELLS = 1;
-/** 止まったマスの中心から、擦り傷の終わりまで。駒の下へ傷を入れない。 */
 const SCRATCH_GAP = 0.3;
 
-/** 滑り始めた端から伸ばすときの伸びる向きの起点。跡の外接矩形に対する位置。 */
 const growthOriginByDirection = {
   up: "center bottom",
   right: "left center",

@@ -21,7 +21,6 @@ export function selectProblemPoolEntry<Entry>(
   return entry;
 }
 
-// 問題集に避ける問題しか無いときにも選択を終えるための、選び直す回数の上限。
 const maximumAvoidingSelectionAttempts = 8;
 
 export type SeededProblemSelection<Problem> = {

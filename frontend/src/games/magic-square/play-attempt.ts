@@ -5,7 +5,6 @@ import {
 } from "@/games/magic-square/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 
-/** 評価値と、評価にだけ使う問題の作業の量は保存しない。 */
 export function createMagicSquarePlayAttemptProgress(
   session: MagicSquareSession,
   abandonedAt: number,

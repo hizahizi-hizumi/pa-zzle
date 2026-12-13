@@ -13,26 +13,8 @@ import {
 } from "@/games/bridges/puzzle/board";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-/**
- * 磨く向きごとに、盤面が届かせたい読みの量と、超えさせたくない上限。向きはレベルに当たりやすい盤面へ寄せるための目標で、
- * レベルを決めるのは分析と分類（難易度の基準表と同じ所に置くが、生成側は分類を参照しない）。
- * - `minimum`: 届くまでは1つにつき `TARGET_SCORE` を目標の数で割った点を足し、超えた分は1つ `SURPLUS_SCORE` 点だけ足す。
- * - `maximum`: 超えた分を1つ `EXCESS_PENALTY` 点引く。
- */
 type Target = { minimum?: number; maximum?: number };
 
-/**
- * 磨くときに数える読みと盤面の量。
- * - `countRounds`: 配分の読み（A2）が要った数字の読みのまとまり（`countBridgesCountReadingPhases`）。
- *   `closures`: 閉じない読みの一か所の気づき。`otherConnectivity`: それ以外の
- *   つながりの読み（3島以上の組・唯一の通り道・掃く手詰まり）。`connectivity`: つながりの読みの手詰まり（先読みはまとめて数える）。
- * - `readings`: ちょうど以外の読みの手詰まり。`passages`: 唯一の通り道。`crossings`: 交差で塞がる行き先。
- * - `lookaheads`・`groupLookaheads`・`spots`: 1手の先読みの数、組を見る先読みの数、場所の数（`summarizeBridgesLookaheads`）。
- * - `reasonKinds`: 1手の先読みで手を退けた理由（組が閉じる・孤立・本数の破れ・上限を下げる）の種類の数。
- * - `firstLookaheadLateness`: 最初の1手の先読みの前に決まっていた行き先の割合。
- * - `lateClimax`: 最後のつながりの読みの前に決まっていた行き先の割合。
- * - `loops`・`highClues`・`veryHighClues`: 解の輪、5以上・6以上の数字の島。
- */
 type Metrics = Record<
   | "countRounds"
   | "closures"
@@ -113,19 +95,16 @@ const targetsByGoal: Record<
 
 const TARGET_SCORE = 10;
 
-/** 超えた分も少しだけ点にして、読みの多い盤面を選ぶ。 */
 const SURPLUS_SCORE = 1;
 
 const EXCESS_PENALTY = 10;
 
-/** どちらも割合の目標。 */
 const metricsWithoutSurplusScore: ReadonlySet<keyof Metrics> = new Set([
   "lateClimax",
   "firstLookaheadLateness",
 ]);
 
 const MINIMUM_CLUE_MEAN = 2.8;
-/** 5以上の数字を目標にする向き（L3〜L5）の数字の平均の下限。L3〜L5 の分類と同じ。 */
 const MINIMUM_UPPER_CLUE_MEAN = 3.0;
 const MINIMUM_DOUBLE_BRIDGE_RATIO = 0.3;
 const MAXIMUM_TWO_CLUE_SHARE = 0.3;
@@ -136,22 +115,13 @@ const MAXIMUM_USED_EDGE_SHARE = 0.85;
 const QUALITY_SHORTFALL_WEIGHT = 60;
 const MISSING_LONG_BRIDGE_PENALTY = 10;
 
-/** 間が1マスの橋の割合が上限を超えた分に掛ける重み。ほかの質より強く引き、隣の島をつなぐだけの盤面を避ける。 */
 const SHORT_BRIDGE_WEIGHT = 200;
 
-/**
- * 7 か 8 の島があるときに足す点。上のレベルの札（7 か 8・8）を満たせるよう、大きい数字の島を作る変形を選ぶ。5以上の数字を
- * 目標にする向きだけに足す。L1 の向きにも足すと、7 か 8 のある問題が L1 の半分近くになり、どの問題も同じ決め打ちから始まる。
- */
 const SEVEN_SCORE = 2;
 const EIGHT_SCORE = 4;
 
 const REFINEMENT_PATIENCE = 700;
 
-/**
- * 焼きなましの温度の始めと終わり（点の差の尺度）。始めは数点下がる変形も時々採って山登りの行き止まりを抜け、
- * 終わりはほぼ下がる変形を採らない。
- */
 const INITIAL_TEMPERATURE = 4;
 const FINAL_TEMPERATURE = 0.2;
 
@@ -271,12 +241,6 @@ function scoreTargets(metrics: Metrics, goal: BridgesRefinementGoal): number {
   return value;
 }
 
-/**
- * 盤面を点にする。1手の先読みまでの推理で解き切れる盤面だけに点を付け、ほかは `null`。
- * 推理の段はどれも盤面から必ず言えることだけを決めるので、推理で全辺が決まり全島がつながれば解はそれだけで、一意解になる。
- * 磨く向きの目標に照らした点（`scoreTargets`）に、7 か 8 の島の点を足し、数字と形の質の下限・上限を外れた分と、長い橋の
- * 無いことを引く。
- */
 function scoreLayout(
   board: BridgesBoard,
   solution: readonly number[],
@@ -381,12 +345,6 @@ function mutate(
   return solution.with(edge, choice < 0.7 ? 1 : 0);
 }
 
-/**
- * 島の位置を変えずに、解の橋を1本ずつ変えて、人が読む量の多い盤面へ磨く（焼きなまし）。`steps` 回まで、辺1つの本数を1段変えた
- * 解を作り、全島がつながったまま推理だけで解ける盤面のうち、点が下がらないものと、温度に応じて点が少し下がるものを採る。
- * 途中で最も点の高かった盤面を返し、最も高い点が `REFINEMENT_PATIENCE` 回上がらなければ打ち切る。
- * 島の位置・候補の辺は変えないので、盤面の形の性質（外周・島の数）は広げたときのまま。推理だけで解ける盤面が1つも無ければ `null`。
- */
 export function refineBridgesLayout(
   layout: BridgesCompletedLayout,
   steps: number,

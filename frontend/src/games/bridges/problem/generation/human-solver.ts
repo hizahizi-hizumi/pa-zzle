@@ -17,16 +17,6 @@ import {
   getBridgesNetwork,
 } from "@/games/bridges/puzzle/board";
 
-/**
- * 人間向け解法器の推論の段。低い段から使い、止まったら次の段を使う。
- * - `A1` ちょうど: 足りた島の残りの行き先は0本。相手の島の残りより多くは架けない。行き先ごとの上限の合計が数字と同じなら全部上限。
- * - `A2` 少なくとも・多くとも: 他の行き先を上限まで使っても足りない分は、この行き先に要る。
- * - `C1p` 2島で閉じない: 架けると、2島だけの組の本数が足りて閉じるなら、その本数は架けない（1と1をつながない、2と2を2本にしない）。
- * - `C1g` 3島以上の組で閉じない: 同じことを、全島ではない3島以上の組で読む。
- * - `C3` 唯一の通り道: この行き先が無いと、架けられる橋だけでは全島がつながらないなら1本は要る。
- * - `D` 1手の先読み: 1手だけ仮に決め、両端の島が埋まった結果、本数が破れる・組が閉じる・数島が孤立するなら、その手は無い。
- * - `T` 試し置き: 1手を仮に決めて A1〜D で進めると矛盾するなら、その手は無い。推理の範囲の外で、提供しない問題を見分けるためにだけ使う。
- */
 export const bridgesReasoningTiers = [
   "A1",
   "A2",
@@ -39,7 +29,6 @@ export const bridgesReasoningTiers = [
 
 export type BridgesReasoningTier = (typeof bridgesReasoningTiers)[number];
 
-/** 「決め打ち」に数える島の数字の下限。 */
 const OPENING_SATURATION_MINIMUM_CLUE = 3;
 
 export const BRIDGES_SHARP_ROUND_EDGE_LIMIT = 2;
@@ -51,20 +40,6 @@ export const bridgesConnectivityTiers = [
   "D",
 ] as const satisfies readonly BridgesReasoningTier[];
 
-/**
- * 1回の手詰まりで使った段と、その段で範囲を狭めた辺。
- * - `edges`: 範囲を狭めた辺の番号。`edgeCount` はその数。
- * - `readsGroup`: 1手の先読み（D）で、3島以上の組が閉じるか数島が孤立するのを見て退けた手があったか。ほかの段では `false`。
- * - `readsCount`: 1手の先読みで、本数が破れるのを見て退けた手があったか。ほかの段では `false`。
- * - `lowersUpper`: 1手の先読みで、架けすぎる手（本数を多く仮に決める手）を退けて上限を下げたか。ほかの段では `false`。
- * - `readsIsolation`: 1手の先読みで、数島のまとまりが孤立するのを見て退けた手があったか。ほかの段では `false`。
- * - `readsClosure`: 1手の先読みで、2島か3島以上の組が閉じるのを見て退けた手があったか。ほかの段では `false`。
- * - `lowersUpperByReading`: 1手の先読みで、架けすぎる手を本数の破れか組の閉じるので退けて上限を下げたか（孤立だけで退けた
- *   ものは含まない）。ほかの段では `false`。
- * - `decidedRatio`: この手詰まりの前に、本数が決まっていた行き先の割合。読みが解き進みのどこで要ったか。
- * - `separated`: 1手の先読みで、同じ手詰まりに狭めた辺のうち、前の記録の辺から離れた所（両端の島もその隣の島も重ならない所）。
- *   別の記録にする。ほかの段では `false`。
- */
 export type BridgesReasoningRound = {
   tier: BridgesReasoningTier;
   edgeCount: number;
@@ -91,20 +66,8 @@ function isVisibleGroup(groupSize: number, islandCount: number): boolean {
   );
 }
 
-/**
- * - `solved`: 全辺の本数が決まった。
- * - `stuck`: 使える段では、決まらない辺が残った。
- * - `contradiction`: 範囲が成り立たなくなった、または全辺の本数が決まったのに全島がつながらない（規則を満たす橋が無い盤面）。
- */
 export type BridgesHumanSolveStatus = "solved" | "stuck" | "contradiction";
 
-/**
- * - `rounds`: 手詰まりごとに使った段の記録。順に並ぶ。
- * - `crossingBlockCount`: 交差で行き先が消えた所の数。
- * - `bridges`: 解き終えた（止まった）ときの、辺ごとの決まった本数の下限。`solved` なら解。
- * - `decidedEdgeRatio`・`undecidedEdgeRatio`: 本数が決まった辺・決まらない辺の割合。辺が無ければ 1・0。
- *   割り算の丸めを境界の比べに持ち込まないよう、両方を数から求める。
- */
 export type BridgesHumanSolveTrace = {
   status: BridgesHumanSolveStatus;
   rounds: readonly BridgesReasoningRound[];
@@ -114,7 +77,6 @@ export type BridgesHumanSolveTrace = {
   undecidedEdgeRatio: number;
 };
 
-/** 段が狭めた範囲。辺の番号ごとの新しい下限と上限。 */
 type Deductions = Map<number, readonly [number, number]>;
 
 function tighten(
@@ -294,18 +256,8 @@ function violatesCount(
   return sumOver(edges, lower) > clue || sumOver(edges, upper) < clue;
 }
 
-/**
- * 1手の先読みで手を退けた理由。
- * - `count`: 本数が破れる。
- * - `closed-pair`・`closed-group`: 2島・3島以上の組が閉じる。
- * - `isolated`: `BRIDGES_LOOKAHEAD_ISOLATION_LIMIT` 以下の島のまとまりが、架けられる橋だけでは残りとつながらなくなる。
- */
 type LookaheadFailure = "count" | "closed-pair" | "closed-group" | "isolated";
 
-/**
- * 架かると決まった橋で閉じた（全島ではなく、どの島も足りた）組のうち、見渡せる組（`BRIDGES_LOOKAHEAD_CLOSED_GROUP_LIMIT`
- * 以下の島か、外に残る島が `BRIDGES_LOOKAHEAD_REMAINING_LIMIT` 以下）の最も小さい組の島の数。無ければ `null`。
- */
 function findSmallestClosedGroup(
   context: BridgesSolverContext,
   lower: readonly number[],
@@ -336,7 +288,6 @@ function findSmallestClosedGroup(
   return smallest;
 }
 
-/** 架けられる橋（上限が1本以上の辺）でつながる島のまとまりのうち、最も小さいまとまりの島の数。全島が1つなら `null`。 */
 function findSmallestSeparatedPiece(
   { board, endpoints }: BridgesSolverContext,
   upper: readonly number[],
@@ -363,13 +314,6 @@ function findSmallestSeparatedPiece(
   return sizes.size > 1 ? Math.min(...sizes.values()) : null;
 }
 
-/**
- * 1手の先読み: 辺 `edge` の範囲を仮に `assumed` にし、交差と両端の島だけを1段進めて、本数・閉じた組・孤立が破れるか。
- * 1段進めるのは、両端の島が埋まる所だけ（足りた島の他の行き先は0本、行き先ごとの上限の合計が数字と同じなら全部上限）。
- * 本数の破れは、仮に決めた辺と1段で変わった辺の両端の島と、架かると決まった辺と交わる辺の両端の島で見る。
- * 閉じた組は、組か外に残る島の少ない側を見渡せるときだけ見る（`findSmallestClosedGroup`）。孤立は、残りとつながらなくなる
- * まとまりが `BRIDGES_LOOKAHEAD_ISOLATION_LIMIT` 以下の島のときだけ見る。破れなければ `null`。
- */
 function failsAfterOneStep(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -628,10 +572,6 @@ function listEffectiveDeductions(
   );
 }
 
-/**
- * 試し置き: 未決の辺を順に、その辺の各本数を仮に決めて A1〜D で進め、矛盾した本数を外す。
- * 外せる本数のある最初の辺だけを返し、試し置きは1手ずつ数える。
- */
 function deduceByTrial(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -693,12 +633,6 @@ function mergeDeductions(
   return [...merged];
 }
 
-/**
- * 解き方の選び方。
- * - `closingTiersTogether`: 2島で閉じない読み（C1p）で進める手詰まりでは、3島以上の組で閉じない読み（C1g）も同じ手詰まりで一緒に当てる。
- *   分けて当てると、低い段だけを当てる規則のせいで C1g で決まる所が次の手詰まりへ回り、つながりの読みの回数が増える。
- *   研究用の解法器との突き合わせでだけ `false` にする。
- */
 type BridgesHumanSolveOptions = {
   closingTiersTogether: boolean;
 };
@@ -707,10 +641,6 @@ const defaultHumanSolveOptions: BridgesHumanSolveOptions = {
   closingTiersTogether: true,
 };
 
-/**
- * 2島で閉じない読み（`own`）を当て、数字の読み（A1・A2）で止まるまで進めた盤面が、3島以上の組の読みを合わせた狭め方（`merged`）に
- * 届くか。届くなら、3島以上の組の読みはその手詰まりには要らない。
- */
 function isReachedByCountReasoning(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -745,12 +675,6 @@ function isReachedByCountReasoning(
   );
 }
 
-/**
- * `maximumTier` までの段で、全辺が決まるか手詰まるまで進める。全辺が決まれば `true`。
- * 各手詰まりでは、低い段から順に、範囲を狭められる最初の段を盤面全体へ同時に当てる。適用の順に依らない。
- * C1p で進める手詰まりでは、`options.closingTiersTogether` なら C1g も一緒に見る。C1p を当てて数字の読みで止まるまで進めても
- * 届かない狭め方が C1g にあるときだけ、両方を当てて段を C1g と記録する。届くなら C1p だけを当てる。
- */
 function runTiers(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -873,15 +797,6 @@ export function countBridgesCountReadingPhases(
   return phases;
 }
 
-/**
- * 1手の先読み（D）の手詰まりを、人が読む先読みの単位にまとめたもの。
- * - `lookaheads`: 先読みごとの、見た破れの種類と上限を下げたか。前の先読みから続けて要った手詰まりが、前の先読みと同じ行き先を
- *   狭めるなら、同じ手を読み進めた1つの先読みとしてまとめる。
- * - `mergedRoundCount`: 前の先読みにまとめた D の手詰まりの数。
- * - `spotCount`: 先読みの場所の数。前の先読みから `BRIDGES_LOOKAHEAD_CHAIN_GAP` を超える組を狭めた後の先読みと、同じ手詰まりで
- *   離れた所の先読み（`separated`）は、別の場所とする。
- * - `longestChain`: 1つの場所で続けて要った先読みの数の最大。
- */
 export type BridgesLookaheadSummary = {
   lookaheads: readonly Pick<
     BridgesReasoningRound,
@@ -958,7 +873,6 @@ export function summarizeBridgesLookaheads(
   return { lookaheads, mergedRoundCount, spotCount, longestChain };
 }
 
-/** 島の数字と盤面だけから（解を見ずに）、`maximumTier` までの段で解き進めた経過。 */
 export function traceBridgesHumanSolve(
   board: BridgesBoard,
   maximumTier: BridgesReasoningTier = "T",
@@ -1016,7 +930,6 @@ function traceHumanSolve(
   };
 }
 
-/** 解き始めの盤面で、数字の読み（A1・A2）だけで範囲を狭められる辺の数。入口の広さ。 */
 export function countBridgesOpeningEdges(board: BridgesBoard): number {
   const context = createBridgesSolverContext(board);
   const bounds = createInitialBridgeBounds(context);
@@ -1029,10 +942,6 @@ export function countBridgesOpeningEdges(board: BridgesBoard): number {
   return edges.size;
 }
 
-/**
- * 解き始めの盤面で、行き先ごとの上限（2本と相手の数字の小さい方）を足すと数字と同じになる、数字3以上の島の数。
- * 見ただけで全部の行き先の本数が決まる「決め打ち」（4 の島に行き先2つ、6 に3つ、8 に4つ、相手の数字で上限が下がる島など）。
- */
 export function countBridgesOpeningSaturatedIslands(
   board: BridgesBoard,
 ): number {
@@ -1046,9 +955,6 @@ export function countBridgesOpeningSaturatedIslands(
   }).length;
 }
 
-/**
- * 解き始めの決め打ちの島（`countBridgesOpeningSaturatedIslands`）のうち、盤面の四隅の島の数。
- */
 export function countBridgesCornerOpeningIslands(board: BridgesBoard): number {
   const context = createBridgesSolverContext(board);
   const { upper } = createInitialBridgeBounds(context);
@@ -1064,10 +970,6 @@ export function countBridgesCornerOpeningIslands(board: BridgesBoard): number {
   }).length;
 }
 
-/**
- * 数字の読み（A1・A2）だけで、決まるまで進める。止まったら `false`、範囲が成り立たなくなったら `BridgesContradiction` を投げる。
- * 素朴な解き方が1手ごとに使う。
- */
 export function propagateBridgesCountReasoning(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -1075,7 +977,6 @@ export function propagateBridgesCountReasoning(
   return runTiers(context, bounds, "A2", null);
 }
 
-/** 研究用の解法器と突き合わせるための、C1p と C1g を別の手詰まりで当てる経過。 */
 function traceWithSeparateClosingTiers(
   board: BridgesBoard,
   maximumTier: BridgesReasoningTier = "T",
@@ -1091,7 +992,6 @@ export function describeBridgesSolveFlow(board: BridgesBoard): string {
     .join(",");
 }
 
-/** 読む数字の並びまで含めた、解く手順の流れ。 */
 export function describeBridgesSolveFingerprint(board: BridgesBoard): string {
   const { edges } = getBridgesNetwork(board);
   const last = board.width - 1;

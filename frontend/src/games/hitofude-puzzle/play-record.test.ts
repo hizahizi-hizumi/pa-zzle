@@ -12,7 +12,6 @@ import { createHitofudePuzzleProblemIdentity } from "@/games/hitofude-puzzle/pro
 
 const problemIdentity = createHitofudePuzzleProblemIdentity(8, 4, 16);
 
-// 基準時間は 5 + 55×0.5 + 12×3 + 3×3 + 22×1 = 99.5秒。
 const workload = {
   openCellCount: 55,
   assumptionCount: 3,
@@ -21,7 +20,6 @@ const workload = {
   fatalBranchCount: 12,
 };
 
-// 速さは 60 × (1 − 29秒 / 199秒) ≒ 51点、正確さは 40 − 3×3 = 31点。
 const performance = {
   elapsedMs: 128_500,
   backtrackCount: 3,
@@ -42,7 +40,6 @@ const record = createHitofudePuzzlePlayRecord({
   result: performance,
 });
 
-// 今の生成器の版でない identity は生成条件を確かめないので、作業の量の形だけを確かめられる。
 const version1ProblemIdentity = {
   generatorVersion: "1",
   seed: "hp-8-0-16",

@@ -12,28 +12,13 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 
-/**
- * 今より多くの札を組札に置ける局面へ、どれかの規則の手順で行けるか。
- * - `reachable`: 行ける。
- * - `unreachable`: どの手順でも行けない。
- * - `unknown`: 調べる局面の数の上限までに決まらなかった。
- */
 export type SolitaireFoundationProgress =
   | "reachable"
   | "unreachable"
   | "unknown";
 
-/** 状態の知らせの判定で調べる局面の数の上限。上限で決まらなければ知らせない。 */
-// 判定は手を打つたびに走るので、上限まで探しても止まって見えない長さに収める。2万局面は bun（2.1GHz の Xeon）で約0.1〜0.2秒。
-// 調査コードの素朴な解き方が詰んだ局面で、組札を増やせないと決まった428局面のうち427局面は、2万局面までに決まった。
 const SOLITAIRE_FOUNDATION_PROGRESS_STATE_LIMIT = 20_000;
 
-/**
- * 探す局面。山札と捨て札は、何周でもめくれるのでどの札もいつでも取り出せ、並びは行ける局面を変えない。
- * そこで列と組札だけを持ち、山札と捨て札の札は、列にも組札にも無い札の集まりとして扱う。
- * 列は札ごとに1文字（文字の番号 − `cardCodeOffset` が札の番号）の文字列で、一番奥の札が先頭。
- * `foundations` は `solitaireSuits` の順のマークごとの組札の枚数。
- */
 type SearchNode = {
   columns: readonly string[];
   foundations: readonly number[];
@@ -58,7 +43,6 @@ const kings = Array.from(
   { length: SOLITAIRE_CARD_COUNT },
   (_, card) => card,
 ).filter((card) => getSolitaireCardRank(card) === SOLITAIRE_KING_RANK);
-/** 札ごとに、その上に重ねられる2枚（番号の順）。 */
 const cardsStackableOn = Array.from(
   { length: SOLITAIRE_CARD_COUNT },
   (_, base) => stacksOnto.flatMap((bases, card) => (bases[base] ? [card] : [])),
@@ -71,11 +55,6 @@ function createSearchNode(state: SolitaireState): SearchNode {
   };
 }
 
-/**
- * 列を入れ替えて同じになる局面に同じ鍵を付けるための、局面の符号。札ごとに、列でその上に重なる札の文字（列の一番手前なら
- * `columnTopCode`、列に無ければ `outsideColumnsCode`）を並べ、組札の枚数を足す。どの札も1つの列にしか無いので、
- * 上に重なる札をたどると、列の並びを問わず列の中身が決まる。1手で変わるのは高々3文字なので、次の局面の符号は差分で作る。
- */
 const keyLength = SOLITAIRE_CARD_COUNT + solitaireSuits.length;
 const columnTopCode = cardCodeOffset + SOLITAIRE_CARD_COUNT;
 const outsideColumnsCode = columnTopCode + 1;
@@ -115,11 +94,6 @@ function findRunStart(column: string): number {
   return start;
 }
 
-/**
- * 1つの局面から、規則の手をすべて1手ずつ打った次の局面を探す。次の局面は鍵を先に作り、まだ調べていない局面だけを作って積む。
- * 空いた列は列の並びを問わず同じなので、空いた列へ置く手は最初の空いた列への1つにまとめる。
- * 一番奥から K で始まる並びを空いた列へ動かす手は、列を入れ替えるだけなので打たない。
- */
 class FoundationCountSearch {
   readonly seenKeys = new Set<string>();
   readonly stack: { node: SearchNode; key: string }[] = [];
@@ -135,18 +109,11 @@ class FoundationCountSearch {
     this.stack.push({ node, key: keyDecoder.decode(this.parentCodes) });
   }
 
-  /** 子の符号を親の符号から写す。続けて差分を書き込み、`offer` で鍵にする。 */
   private beginChild(): Uint8Array {
     this.childCodes.set(this.parentCodes);
     return this.childCodes;
   }
 
-  /**
-   * 子の符号の局面がまだ調べていない局面なら、その局面を作って積む。組札の枚数が目標に届いたら `true`。
-   * 子の局面は、`sourceColumnIndex` の列（−1 なら無し）の `cutIndex` から手前の札を取り除き、`destinationIndex` の列
-   * （−1 なら無し）の手前へ、取り除いた札か、列からでなければ `placedCard` を足し、`foundationSuitIndex` の組札を
-   * `foundationDelta` 枚増やした局面。
-   */
   private offer(
     parent: SearchNode,
     foundationSuitIndex: number,
@@ -186,7 +153,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 次の局面を積む。目標に届く手があれば `true` を返して、そこでやめる。 */
   expand(node: SearchNode): boolean {
     const { columns, foundations } = node;
     writeSearchKeyCodes(node, this.parentCodes);
@@ -218,7 +184,6 @@ class FoundationCountSearch {
     );
   }
 
-  /** 列の一番手前の札を組札へ。 */
   private expandTopsToFoundations(node: SearchNode): boolean {
     const { columns, foundations } = node;
     for (let columnIndex = 0; columnIndex < columns.length; columnIndex += 1) {
@@ -246,7 +211,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 山札・捨て札の札を組札へ。 */
   private expandPoolToFoundations(node: SearchNode): boolean {
     const { foundations } = node;
     for (let suitIndex = 0; suitIndex < foundations.length; suitIndex += 1) {
@@ -266,7 +230,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 列の並びの途中から上を、別の列へ。 */
   private expandRunsToColumns(
     node: SearchNode,
     firstEmptyColumnIndex: number,
@@ -318,7 +281,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 1枚の札を列の手前へ足した子の符号を書く。 */
   private writePlacedCard(card: number, destination: string): Uint8Array {
     const codes = this.beginChild();
     if (destination.length > 0) {
@@ -329,7 +291,6 @@ class FoundationCountSearch {
     return codes;
   }
 
-  /** 山札・捨て札の札を列へ。札の番号の順、同じ札なら列の順に打つ。 */
   private expandPoolToColumns(
     node: SearchNode,
     firstEmptyColumnIndex: number,
@@ -366,7 +327,6 @@ class FoundationCountSearch {
     return false;
   }
 
-  /** 組札の一番上の札を列へ。 */
   private expandFoundationsToColumns(
     node: SearchNode,
     firstEmptyColumnIndex: number,
@@ -407,14 +367,9 @@ class FoundationCountSearch {
 
 type SolitaireFoundationCountSearch = {
   outcome: "reached" | "unreachable" | "unknown";
-  /** 調べた局面の数。列の並び替えで同じになる局面は1つと数える。 */
   visitedStateCount: number;
 };
 
-/**
- * 組札に `targetCount` 枚以上を置いた局面へ、規則の手順で行けるかを、枝刈りをせずに深さ優先で探す。
- * 調べた局面の数が `maxVisitedStates` を超えたら探すのをやめ、`unknown` を返す。
- */
 function searchSolitaireFoundationCount(
   state: SolitaireState,
   targetCount: number,
@@ -444,10 +399,6 @@ function searchSolitaireFoundationCount(
   return { outcome: "unreachable", visitedStateCount: seenKeys.size };
 }
 
-/**
- * 状態の知らせの判定。クリアした盤面は `reachable` とし、知らせない。
- * 組札から列へ戻して置き直すだけの手は札を増やさないので、そうした手が残っていても `unreachable` になる。
- */
 export function findSolitaireFoundationProgress(
   state: SolitaireState,
   maxVisitedStates = SOLITAIRE_FOUNDATION_PROGRESS_STATE_LIMIT,
@@ -463,7 +414,6 @@ export function findSolitaireFoundationProgress(
   return outcome === "reached" ? "reachable" : outcome;
 }
 
-/** 探すときに1手で行く次の局面の、列と組札。山札と捨て札の札は列にも組札にも無い札なので持たない。 */
 function listPooledNextStates(
   state: SolitaireState,
 ): Pick<SolitaireState, "columns" | "foundations">[] {

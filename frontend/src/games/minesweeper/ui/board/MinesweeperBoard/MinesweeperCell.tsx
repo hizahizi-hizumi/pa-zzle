@@ -12,14 +12,9 @@ import {
 } from "@/games/minesweeper/ui/board/MinesweeperCellFace";
 
 const LONG_PRESS_DELAY_MS = 450;
-/** 未開示マスを押すときだけ使う、色の反応の速さ。 */
 const HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME =
   "transition-[filter] duration-75";
 
-/**
- * 印と応えの線は、マスの面の上に、面の縁から少し内側へ引く。面の縁と浮いたマスの下の縁は線と近い明るさなので、縁に重ねると線が埋もれる。
- * 角丸は、面の角丸（4px）を同じだけ内側へずらした形なので角が立つ。
- */
 const cueOutlinePlacementClassName = "pointer-events-none absolute inset-[4px]";
 
 type MinesweeperCellProps = {
@@ -28,7 +23,6 @@ type MinesweeperCellProps = {
   disabled: boolean;
   cue?: MinesweeperCellCue;
   spotlit?: boolean;
-  /** 遊び方の例が面の上に重ねる見せ方（押す所の手がかりや札）。押す邪魔をしないよう、渡す側が `pointer-events-none` で描く。 */
   overlay?: ReactNode;
   onPress: (cellIndex: number) => void;
   onFlagPress: (cellIndex: number) => void;
@@ -144,7 +138,7 @@ export function MinesweeperCell({
       className={getCellClassName(view)}
     >
       <MinesweeperCellFace view={view} />
-      {/* 浮いたマスは下の縁まで含めた、見えるマスの形のまま覆いから抜く。 */}
+      { }
       <TutorialSpotlight
         active={spotlit}
         className={getMinesweeperBoardCellShapeClassName(view)}
@@ -165,7 +159,6 @@ export function MinesweeperCell({
           className={cueOutlinePlacementClassName}
         >
           {cue.pointed ? (
-            // 下のマスに決め手の数字があることが多いので、指はマスの中を指す。
             <TutorialCue
               kind="pointer"
               placement="center"

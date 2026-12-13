@@ -23,7 +23,6 @@ const generatedProblems = [
   createHitofudePuzzleProblemIdentity(7, 4, 3),
 ].map((identity) => generateHitofudePuzzleProblem(identity));
 
-/** 解が2つ以上ある盤面も含む。 */
 function createRandomBoard(seed: string): HitofudePuzzleBoard {
   const random = createProblemSeededRandom(seed);
   const size = random() < 0.5 ? 4 : 5;
@@ -47,7 +46,6 @@ function listPathEdges(path: readonly number[]): string[] {
     );
 }
 
-// 推論を壊した解法器で、性質ごとにそのテストが落ちる最小の盤面数。
 const contradictionCheckedRandomBoardCount = 77;
 const deductionCheckedRandomBoardCount = 33;
 const refutationCheckedRandomBoardCount = 6;
@@ -69,11 +67,6 @@ const solvableRandomCases = Array.from(
   },
 ).filter(([, , solutions]) => solutions.length > 0);
 
-/**
- * 製品の解法器が同じ盤面に返した推論の経過（回帰の確認）。推論や数え方を意図して変えたら取り直す。
- * 盤面は穴の問題から、局所の推論だけ・迷う分岐の無い問題・2辺カット・仮置きの局面の数・20手を超える先読みを含むように選び、
- * 同型の正規化キーの向きで書いた。
- */
 const regressionFixtures = [
   {
     name: "6×6・局所の推論だけで決まる",
@@ -347,7 +340,6 @@ describe("measureHitofudePuzzleLookaheadLoad", () => {
 
 describe("deduceHitofudePuzzleEdges", () => {
   describe("2本の辺だけで残りとつながる、端も終点候補も無い領域がある盤面の場合", () => {
-    // 右の袋小路（14・24 が穴）で終点が 19 に決まる。上の領域は 5-10 と 12-17 の2本だけで残りとつながり、端を含まない。
     const board = parseHitofudePuzzleBoard([
       ". . . . .",
       ". . . . .",
@@ -375,8 +367,6 @@ describe("deduceHitofudePuzzleEdges", () => {
   });
 
   describe("2本の辺だけで残りとつながる領域に終点があり、1本を使うと決まった盤面の場合", () => {
-    // 左下の袋小路（31 が穴）で終点が 30 に決まる。下の領域は 13-19 と 17-23 の2本だけで残りとつながり、終点を含む。
-    // 17 は隣が2つしかないので 17-23 を使う。
     const board = parseHitofudePuzzleBoard([
       ". . . . . .",
       ". . S . . .",
@@ -405,8 +395,6 @@ describe("deduceHitofudePuzzleEdges", () => {
   });
 
   describe("2辺カットの同じ集合に木の辺が3本以上並ぶ盤面の場合", () => {
-    // 始点から推論を進めると、使わない辺が決まって 13-14 と 11-16 が同じ集合の隣り合わない2本の組になり、
-    // 13-14 を使うことから 11-16 を使わないと決まる。2本の間の領域を取り違えると、端の数を誤って矛盾を導く。
     const board = parseHitofudePuzzleBoard([
       ". . . . .",
       "# . . . .",
@@ -506,7 +494,6 @@ describe("createHitofudePuzzleRefuter", () => {
   });
 
   describe("始点が関節点で、両側に領域が残る盤面の場合", () => {
-    // 残りの6マスは右上と左下の2つの領域に分かれ、始点だけでつながる。始点は道の端なので、両方へは出られない。
     const board = parseHitofudePuzzleBoard(["# . .", ". S .", ". . #"]);
 
     test("分断・到達（段階3）で初めて反証すること", () => {
@@ -519,8 +506,6 @@ describe("createHitofudePuzzleRefuter", () => {
   });
 
   describe("関節点で分かれた領域の色の数が、通り抜けに合わない盤面の場合", () => {
-    // 盤面全体の色の数は道に合う。始点の両隣はどちらも始点のほかに隣が1つしかなく、始点から出なかった側が終点に決まり、
-    // その手前のマスが関節点になる。関節点で分かれた領域の色の数が、領域を通り抜ける道に合わない。
     const board = parseHitofudePuzzleBoard([
       "# . S .",
       "# . # .",

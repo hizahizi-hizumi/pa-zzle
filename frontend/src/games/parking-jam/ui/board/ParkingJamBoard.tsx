@@ -39,7 +39,6 @@ type ParkingJamBoardProps = {
   selectedVehicleId: ParkingJamVehicleId | null;
   operation: ParkingJamOperation | null;
   interactionDisabled: boolean;
-  /** 最後の車が出ていく演出の間だけ `true`。 */
   clearing: boolean;
   onSelectVehicle: (vehicleId: ParkingJamVehicleId) => void;
   onMove: (
@@ -47,16 +46,8 @@ type ParkingJamBoardProps = {
     direction: ParkingJamDirection,
   ) => void;
   onClearAnimationComplete: () => void;
-  /** 盤面に残っていない車を、`delayMs` だけ待ってからそれぞれの向きへ出ていかせる。 */
   departures?: readonly ParkingJamDeparture[];
-  /** 盤面の外に取る余白。渡さなければプレイ画面の余白（`play`）にする。 */
   frame?: ParkingJamBoardFrame;
-  /**
-   * 指で触れたときにスクロールを止める範囲。
-   * - `board`（既定）: 盤面の全体。送らないプレイ画面とチュートリアルで使う。
-   * - `vehicles`: スワイプが始まる車と、車の両端の矢印の上だけ。送る画面に置く遊び方の例で使い、ほかの所では縦に送れるようにする。
-   *   指の入力では、車が小さくても指で始められるよう、車の周りに触れる範囲を足す。
-   */
   touchLock?: "board" | "vehicles";
 };
 
@@ -148,9 +139,7 @@ export function ParkingJamBoard({
     }
 
     return playAnimations({
-      // 出ていく動きは CSS アニメーションなので、要素に付いた Animation を待つ。
       animate: () => exitingCarRef.current?.getAnimations?.() ?? [],
-      // 出ていき終えたらすぐ結果へ進める。動きを減らす設定の CSS は 1ms で出ていき終える。
       completion: { type: "after-animations", holdMs: 0 },
       reducedMotionHoldMs: 0,
       unanimatedHoldMs: 0,

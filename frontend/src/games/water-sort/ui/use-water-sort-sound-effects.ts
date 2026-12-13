@@ -30,19 +30,14 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 細い流れが注ぎ先の液面に届く、短い水の音。続けて注いでも同じ音が並ばないよう、3つを順に使う。 */
 const pourDropSounds = [
   defineSoundEffect(pourDrop1SoundUrl),
   defineSoundEffect(pourDrop2SoundUrl),
   defineSoundEffect(pourDrop3SoundUrl),
 ] as const;
-/** ゴム栓が口に収まり、管が柔らかく鳴る音。 */
 const stopperPopSound = defineSoundEffect(stopperPopSoundUrl);
-/** 試験管立ての穴から試験管を抜く、ガラスと木の触れる音。クリアの後に、空の試験管を片付けるときに鳴らす。 */
 const tubeLiftSound = defineSoundEffect(tubeLiftSoundUrl);
-/** 注げない試験管が試験管立ての穴の中で木に当たる音。 */
 const tubeRattleSound = defineSoundEffect(tubeRattleSoundUrl);
-/** 栓をした試験管どうしが試験管立ての中で鳴り合う音。 */
 const rackChimeSound = defineSoundEffect(rackChimeSoundUrl);
 
 const waterSortSounds: readonly SoundEffect[] = [
@@ -53,12 +48,10 @@ const waterSortSounds: readonly SoundEffect[] = [
   rackChimeSound,
 ];
 
-/** 動きを減らす設定では注ぐ動きが無いので、注ぐ・栓をするを間を詰めて続けて鳴らす。 */
 function getPourSoundDelayMs(pourMs: number, reducedDelayMs: number): number {
   return prefersReducedMotion() ? reducedDelayMs : pourMs;
 }
 
-/** 注ぎ終えた注ぎ先の液面が1〜4段のときの、注ぐ音の高さ（半音の数）。満ちるほど管の空洞が短くなり、響きが高くなる。 */
 const pourDropSemitones = [0, 2, 4, 6] as const;
 
 function getPourDropPlaybackRate(filledSlotCount: number): number {
@@ -66,13 +59,11 @@ function getPourDropPlaybackRate(filledSlotCount: number): number {
   return 2 ** (semitones / 12);
 }
 
-/** 栓の音の、栓が奥まで収まって管が鳴る所までの長さ。 */
 const STOPPER_POP_SEATED_OFFSET_MS = 45;
 
 function playOperationSound(operation: WaterSortOperation) {
   switch (operation.type) {
     case "invalid":
-      // 動きを減らす設定でも、注げなかった試験管は一度暗くなって画面が変わるので、同じ音を鳴らす。
       playSound(tubeRattleSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "poured": {
@@ -98,19 +89,13 @@ function playOperationSound(operation: WaterSortOperation) {
       }
       return;
     }
-    // 注ぎ元を選ぶ・選ぶのをやめるのは、次の操作の対象を選ぶだけの操作なので鳴らさず、持ち上げと試験管ばさみの見た目だけで返す。
     default:
       return;
   }
 }
 
-/** そろった試験管の栓の音の高さ。長調の五音音階の段（半音の数）。 */
 const sealSemitones = [0, 2, 4, 7, 9, 12] as const;
 
-/**
- * そろった試験管の数が増えるほど、栓の音を高い段へ上げる。
- * 色が音階の段より多い盤面は、最後の1本が最も高い段になるよう、そろった割合で段を選ぶ。
- */
 function getSealPlaybackRate(state: WaterSortState): number {
   const colorCount = new Set(state.flat()).size;
   const sealedCount = state.filter(isCompleteWaterSortBottle).length;
@@ -130,7 +115,6 @@ function playSealSound(stateAfter: WaterSortState, delayMs: number) {
   });
 }
 
-/** 最後の注ぎを終えてから、空の試験管を1本ずつ抜いて片付ける音と、栓をした列が鳴り合う音を、片付ける演出に合わせて鳴らす。 */
 function playClearSound(clearingOperation: WaterSortOperation | null) {
   const isPoured = clearingOperation?.type === "poured";
   const emptyCount = isPoured
@@ -152,7 +136,6 @@ function playClearSound(clearingOperation: WaterSortOperation | null) {
   });
 }
 
-/** 動きを減らす設定では、片付いた姿を見せている間に、栓をした列が鳴り合う音だけを鳴らす。 */
 function playReducedMotionClearSound() {
   playSound(rackChimeSound, { delayMs: 500 });
 }

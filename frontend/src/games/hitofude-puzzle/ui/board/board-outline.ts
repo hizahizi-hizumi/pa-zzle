@@ -7,7 +7,6 @@ import {
   listHitofudePuzzleOpenCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 図の座標（マス幅 1、枠の左上が原点）の線分。 */
 export type HitofudePuzzleOutlineEdge = {
   x1: number;
   y1: number;
@@ -15,7 +14,6 @@ export type HitofudePuzzleOutlineEdge = {
   y2: number;
 };
 
-/** マスの左上を原点とした、各向きの辺の両端。 */
 const cellSides = {
   up: { x1: 0, y1: 0, x2: 1, y2: 0 },
   right: { x1: 1, y1: 0, x2: 1, y2: 1 },
@@ -23,10 +21,6 @@ const cellSides = {
   left: { x1: 0, y1: 0, x2: 0, y2: 1 },
 } as const satisfies Record<HitofudePuzzleDirection, HitofudePuzzleOutlineEdge>;
 
-/**
- * 道が通るマスの辺のうち、穴か枠の外に接する辺。
- * 外周の穴は外形の欠けとして、内側の穴は盤面に開いた穴の縁として、同じ規則で表れる。
- */
 export function listHitofudePuzzleOutlineEdges(
   board: HitofudePuzzleBoard,
 ): HitofudePuzzleOutlineEdge[] {

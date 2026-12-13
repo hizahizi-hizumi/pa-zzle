@@ -57,20 +57,16 @@ type SlidePuzzleTutorialProgress = TutorialProgress<
 type SlidePuzzleTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
   initialProgress?: SlidePuzzleTutorialProgress;
   onClose: () => void;
 };
 
-/** スライドしたタイルが収まるのを見届けてから、次の印を付けるまでの間。手順を終えた手では、この間は終えた手順の一言を残す。 */
 const NEXT_CUE_DELAY_MS = 450;
 
-/** 自分で探させる手順で、手が止まってから次に押すタイルに印を付けるまでの間。読みを考える間は割り込まない。 */
 const SEARCH_IDLE_CUE_DELAY_MS = 4000;
 
 const goalBoard = slidePuzzleTutorial.goal().board;
 
-/** 本番の効果音を鳴らすための進行。解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -101,7 +97,6 @@ function createOperation(
   }
 }
 
-/** 0 ならすぐ付け、`null` なら手が止まっても付けない。 */
 function getStepCueDelayMs(
   progress: SlidePuzzleTutorialProgress,
 ): number | null {
@@ -115,7 +110,6 @@ function getStepCueDelayMs(
   return progress.boardState.lastMove?.type === "slid" ? NEXT_CUE_DELAY_MS : 0;
 }
 
-/** `recallId` があれば、印の線を短く濃くして戻す。`recallId` が変わるたびにやり直す。 */
 function getTileCues(
   state: SlidePuzzleTutorialBoardState,
   acknowledged: boolean,
@@ -135,7 +129,6 @@ function getTileCues(
   return cueTile === null
     ? landedCues
     : [
-        // 印を付けるタイルには、印だけを重ねる。
         ...landedCues.filter((cue) => cue.tile !== cueTile),
         recallId === null
           ? { tile: cueTile, kind: "hint", id: 0, pointed }
@@ -153,19 +146,15 @@ export function SlidePuzzleTutorial({
     () => initialProgress ?? startTutorial(slidePuzzleTutorial),
   );
   const [operation, setOperation] = useState<SlidePuzzleOperation | null>(null);
-  // 効果音は同じ `id` の動きで一度しか鳴らないので、最初からやり直しても前の回と重ならない `id` を振る。
   const operationIdRef = useRef(0);
   const [idleProgress, setIdleProgress] =
     useState<SlidePuzzleTutorialProgress | null>(null);
-  // 手を引いている間に、手順に無いタイルを押されたら、押されるたびに次に押すタイルの印の線を短く濃くして戻す。
   const [recall, setRecall] = useState<{
     progress: SlidePuzzleTutorialProgress;
     id: number;
   } | null>(null);
-  // 手を引いている間にスライドさせた手の進行。収まった合図はこの進行の間だけ見せる。
   const [acknowledgedProgress, setAcknowledgedProgress] =
     useState<SlidePuzzleTutorialProgress | null>(null);
-  // 手順を終えた手の進行と、その手の前の進行。収まったタイルを見せる間は、一言も終えた手順のままにする。
   const [finishedStep, setFinishedStep] = useState<{
     progress: SlidePuzzleTutorialProgress;
     previous: SlidePuzzleTutorialProgress;
@@ -252,7 +241,6 @@ export function SlidePuzzleTutorial({
   }
 
   function handleSlideTile(cellIndex: number): void {
-    // 終えた手順の収まったタイルを見せている間に押されたら、見せるのを終えて、その手を次の手順の手として受ける。
     if (lingering) {
       setLingerEndedProgress(progress);
     }
@@ -299,7 +287,6 @@ export function SlidePuzzleTutorial({
     setProgress(startTutorial(slidePuzzleTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     reset();
     setProgress(finishTutorialIntro);
@@ -323,7 +310,6 @@ export function SlidePuzzleTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /** `null` なら覆わない。タイルが動く先の空白は、盤面が抜く。 */
   function getSpotlitTiles(): SlidePuzzleTile[] | null {
     if (!solving) {
       return null;
@@ -354,17 +340,12 @@ export function SlidePuzzleTutorial({
   }
   const spotlitTiles = getSpotlitTiles();
 
-  /**
-   * 次に押すタイルの印の線を濃くし直したときと、「ヒント」で印を出したときは、前の違反の一言を下げて、
-   * 手順の一言か、残りを並べる一言に戻す。
-   */
   function getMessage(): TutorialMessage {
     if (recallId !== null || requestedHintShown) {
       return situation.step?.message ?? slidePuzzleTutorial.freePlay;
     }
     return getTutorialMessage(slidePuzzleTutorial, shownProgress, {
       entry: finish.entry,
-      // 1回のタップで決まる手なので、一瞬だけ違反になる途中の状態は無い。
       violationSettled: true,
     });
   }
@@ -381,7 +362,6 @@ export function SlidePuzzleTutorial({
         onSceneEnd={onSceneEnd}
       >
         {(showsGoal) => (
-          // タイルの無い所を押したときに次に押すタイルへ目を向けさせるだけで、キーで押す物は無い。
           <div
             className="aspect-square w-[min(100cqw,100cqh,28rem)]"
             onClick={handleBoardAreaClick}
@@ -393,7 +373,6 @@ export function SlidePuzzleTutorial({
               spotlitTiles={showsGoal ? null : spotlitTiles}
               clearing={!showsGoal && progress.phase === "solved"}
               cues={
-                // 完成の波を、収まった合図と重ねずに見せる。
                 showsGoal || !solving
                   ? []
                   : getTileCues(

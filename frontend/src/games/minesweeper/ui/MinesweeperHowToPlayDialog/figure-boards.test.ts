@@ -17,7 +17,6 @@ import {
 
 describe("goalFigure", () => {
   const goal = createMinesweeperExampleBoard(goalFigure);
-  /** 問題集のレベル1の項目（行・列・地雷の数・候補の番号）。 */
   const poolEntry = [9, 9, 9, 8] as const;
 
   test("本番の問題と同じく、右下の角から続けて開いた姿で始まること", () => {

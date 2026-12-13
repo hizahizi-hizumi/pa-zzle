@@ -53,7 +53,6 @@ function cycle(progress: Progress, edge: number): Progress {
   });
 }
 
-/** 手順の辺を、前から順に手順の本数まで押す。押すたびに `onPress` を呼ぶ。 */
 function finishStep(
   start: Progress,
   step: BridgesTutorialStep,
@@ -77,7 +76,6 @@ function finishSteps(count: number): Progress {
   return progress;
 }
 
-/** `index` 番目の手順を始めた時点の盤面と手に入れたルール。 */
 function getStepStart(index: number): {
   bridges: readonly BridgeCount[];
   earnedRuleIds: readonly BridgesTutorialRuleId[];
@@ -100,7 +98,6 @@ function messageOf(progress: Progress) {
   });
 }
 
-/** 島 `island` から決まる、辺ごとの少なくとも要る本数。 */
 function deduceTargets(
   bridges: readonly BridgeCount[],
   ruleIds: readonly BridgesTutorialRuleId[],
@@ -126,10 +123,6 @@ function isStepDecided(
 
 const finishedSteps = finishSteps(steps.length);
 
-/**
- * 手を離した後の盤面から、伝えたルールで決まる手を、行き先が1つしかない島から先に打って解き切る。使った読みを返す。
- * 決まる手が無くなれば `null`。
- */
 function solveByDeductions(start: readonly BridgeCount[]): string[] | null {
   let bridges = start;
   const reads: string[] = [];
@@ -146,7 +139,6 @@ function solveByDeductions(start: readonly BridgeCount[]): string[] | null {
   return reads;
 }
 
-// 辺を順に 0〜2 本に決め、交わる橋と数字を超える島を枝刈りして、全部の島が数字とちょうどになる架け方を数え上げる。
 function listExactUncrossedBridges(): BridgeCount[][] {
   const found: BridgeCount[][] = [];
   const bridges: BridgeCount[] = network.edges.map(() => 0);

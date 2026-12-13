@@ -12,11 +12,6 @@ const maximumTakuzuRunLength = 2;
 
 const takuzuTiles = ["a", "b"] as const satisfies readonly TakuzuTile[];
 
-/**
- * 今の盤面だけから分かるルール違反。解答との照合は含めない。
- * - `overfilledLines`: どちらかの数字が一辺の半分を超えた行・列。
- * - `duplicateLines`: すべて埋まり、並びが別の行（列）と一致した行・列。
- */
 export type TakuzuRuleViolations = {
   runCellIndices: readonly number[];
   overfilledLines: readonly TakuzuLine[];
@@ -105,7 +100,6 @@ export function hasTakuzuRuleViolation(
   );
 }
 
-/** 各行・各列が半分を超えずに全マス埋まっていれば、2種類の数字はちょうど半分ずつになる。 */
 export function isTakuzuSolved(board: TakuzuBoard): boolean {
   return (
     isEveryCellFilled(board.cells) &&

@@ -26,7 +26,6 @@ export const MINESWEEPER_MINIMUM_BOARD_LENGTH = 5;
 export const MINESWEEPER_MAXIMUM_BOARD_ROWS = 16;
 export const MINESWEEPER_MAXIMUM_BOARD_COLUMNS = 12;
 
-// 開始マスの位置によらず同じ地雷数を置けるよう、開始の3×3が盤面に収まる場合の9マスを常に空けておく。
 const START_AREA_CELL_COUNT = 9;
 
 export type MinesweeperGeneratedProblem = MinesweeperIdentifiedProblem & {
@@ -195,7 +194,6 @@ function findCandidateAtAttempt(
   return problem;
 }
 
-/** 難易度分析を走らせないため、分類済みの問題を遊ぶときに使う。 */
 export function restoreMinesweeperProblemWithoutAnalysis(
   identity: MinesweeperProblemIdentity,
 ): MinesweeperIdentifiedProblem {
@@ -218,10 +216,6 @@ export function restoreMinesweeperProblem(
   };
 }
 
-/**
- * 条件に合う候補を seed から決定的に作り、難易度を分析して `acceptCandidate` が採用した最初の候補を返す。
- * 開始マスとその周囲には地雷を置かず、開始マスから0連鎖で開く範囲を初期開示とする。
- */
 export function generateMinesweeperProblem(
   options: MinesweeperGeneratorOptions,
 ): MinesweeperGeneratedProblem {

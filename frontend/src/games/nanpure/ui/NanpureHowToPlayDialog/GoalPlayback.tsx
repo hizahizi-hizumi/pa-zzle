@@ -17,31 +17,31 @@ import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlay
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。最初からある数字の並びを読み取れる長さにする。 */
+
 const GOAL_START_HOLD_MS = 700;
 
-/** 数字を1つずつ入れていく間。本番で入れるときの出方が続いて見える短さにする。 */
+
 const GOAL_ENTER_INTERVAL_MS = 45;
 
-/** 埋まり切ってからクリア演出を始めるまでの間。最後に入れた数字を読み取れる長さにする。 */
+
 const GOAL_CLEAR_DELAY_MS = 180;
 
 const noIndices: readonly number[] = [];
 
-/**
- * ゴールの盤面の大きさ。置き場所の幅と、置き場所の高さから盤面の下の段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。
- * 高さを渡さない置き場所では、高さは画面の高さになり、幅で決まる。
- */
+
+
+
+
 const goalSizeClassName =
   "w-[min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))]";
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から、空いたマスに答えの数字を読む順に1つずつ入れていき、
- * 埋まり切ったら本番のクリア演出を1回だけ返す。盤面は本番の盤面の部品で描き、音は鳴らさない。
- * 埋めている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、埋め終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 埋まり切った後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback() {
   const { clues, solution } = useMemo(
     () => createNanpureExampleSession(goalBoard).problem,
@@ -128,7 +128,7 @@ export function GoalPlayback() {
     <div
       style={
         {
-          // 広い画面では、置き場所の幅と高さの小さい方に盤面を合わせるので、見せ直すボタンの段の高さを盤面の高さから除く。
+
           "--nanpure-goal-reserved-block": `${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px`,
         } as CSSProperties
       }
@@ -136,7 +136,7 @@ export function GoalPlayback() {
       <HowToPlayGoalFrame
         board={
           <div role="img" aria-label="ゴールの盤面">
-            {/* 盤面は本番の部品で描くが押せないので、マスのボタンを読み上げとフォーカスから外し、1枚の絵として名前で伝える。 */}
+            { }
             <div aria-hidden="true" inert>
               <NanpureClearAnimation
                 active={celebrating}

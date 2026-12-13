@@ -473,11 +473,6 @@ describe("applySolitaireMove", () => {
   });
 });
 
-/**
- * 規則を札ごとに直に当てはめて、打てる手を総当たりで並べる。列のどの札からでも、置き先のどれへでも動かしてみて、
- * 動かす札が赤黒交互・降順に重なり、置き先に重なる（空いた列なら K で、その下に札がある）なら打てる手とする。
- * 組札へは1枚だけ、そのマークの次の数の札を置ける。
- */
 function listMovesByBruteForce(state: SolitaireState): string[] {
   function rank(card: SolitaireCard): number {
     return (card % 13) + 1;
@@ -589,7 +584,6 @@ function dealRandomState(random: ProblemRandom): SolitaireState {
   return createSolitaireInitialState(columns, deck.slice(28));
 }
 
-/** 無作為に手を打ち進めた途中の盤面。並びを動かす手・組札へ送る手・組札から戻す手・空いた列が出るよう、毎手打てる手から選ぶ。 */
 function listRandomWalkStates(
   seed: string,
   walkCount: number,
@@ -603,7 +597,6 @@ function listRandomWalkStates(
       states.push(state);
       const moves = listSolitaireMoves(state);
       const transfers = moves.filter((move) => move.kind === "transfer");
-      // 打てる手から一様に選ぶと山札ばかりめくるので、置く手があれば多くは置く手を選ぶ。
       const move =
         transfers.length > 0 && random() < 0.8
           ? pickProblemValue(transfers, random)
@@ -615,7 +608,6 @@ function listRandomWalkStates(
 }
 
 describe("listSolitaireMoves", () => {
-  // 下の「途中の盤面に〜が含まれること」の手がどれも出る最小の道筋の数。
   const states = listRandomWalkStates("solitaire-rules", 14, 200);
 
   test("無作為な途中の盤面で、規則を札ごとに当てはめた総当たりと同じ手を並べること", () => {

@@ -114,7 +114,6 @@ describe("MinesweeperHowToPlayDialog", () => {
         `${MINESWEEPER_SCORE_MAXIMUMS.accuracy}点から引いていきます。0点より下にはなりません。`,
         `問題ごとの基準時間以内なら満点です。超えると下がります。基準時間の${MINESWEEPER_SPEED_ZERO_SCORE_RATIO}倍で0点です。`,
       ].map((lead) =>
-        // 文は文節ごとに分けて描くので、段落の文字の全体で探す。
         within(panel).queryByText(
           (_, element) =>
             element?.tagName === "P" && element.textContent === lead,

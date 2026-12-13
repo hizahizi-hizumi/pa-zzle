@@ -11,7 +11,6 @@ import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-rec
 import { internalDiagnosticsAvailable } from "@/lib/internal-diagnostics";
 
 type PlayRecordsPerformanceProps = {
-  /** ゲームをまたいだ全記録。比較単位の記録はこの中から選ぶ。 */
   records: readonly PlayRecord[];
   display: PlayRecordDisplayDefinition;
   comparisonKey: string;

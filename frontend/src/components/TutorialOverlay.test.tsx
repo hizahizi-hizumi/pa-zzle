@@ -19,14 +19,12 @@ vi.mock("@/components/tutorial-music-state", () => ({
   useTutorialMusicState: vi.fn(),
 }));
 
-/** 盤面は場面の動きを終えないので、導入は「次へ」を押したときだけ進む。 */
 const intro = {
   purpose: "テスト用のパズルです",
   goalCaption: "この形がゴールです",
   startCaption: "最初はこの形です",
 };
 
-/** 盤面を読むのに十分すぎる間。導入はこれだけ待っても自動では進まない。 */
 const longWaitMs = 60_000;
 
 afterEach(() => {
@@ -80,7 +78,6 @@ describe("TutorialOverlay", () => {
   let onIntroEnd: ReturnType<typeof vi.fn<() => void>>;
   let onRestart: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
-  // 盤面に渡された導入の場面。盤面の代わりに場面の終わりを伝える。
   let boardIntro: TutorialBoardIntro | undefined;
 
   beforeEach(() => {

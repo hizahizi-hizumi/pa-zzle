@@ -13,11 +13,6 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 
-/**
- * 読むモデルの解き筋を、配った盤面から遊ぶ画面と同じ規則（`applySolitaireMove`）で1手ずつ打ち直し、52枚を組札に置けるかを確かめる。
- * 読むモデルは山札を「いつでも取れる札の集まり」として扱うので、山札の札を使う手の前には、その札が捨て札の一番上に出るまで山札を押す。
- * 足場（`chain`）の札は、動かす札より先に、動かす先の列へ下から順に置く。どこかで打てない手があれば `false`。
- */
 export function replaySolitaireSolution(
   { columns, stock }: SolitaireProblem,
   path: readonly ReadingMove[],
@@ -42,7 +37,6 @@ function apply(
   return state && applySolitaireMove(state, move);
 }
 
-/** 山札を押して、`card` を捨て札の一番上に出す。山札にも捨て札にも無ければ `null`。 */
 function bringToWaste(
   state: SolitaireState,
   card: number,
@@ -59,7 +53,6 @@ function bringToWaste(
   return null;
 }
 
-/** 山札か組札の一番上にある `card` を、列 `columnIndex` へ置く。 */
 function placeChainCard(
   state: SolitaireState | null,
   { card, source }: ReadingMove["chain"][number],

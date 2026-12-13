@@ -31,21 +31,14 @@ type HowToPlayBoardProps = {
   lastSlide: IceFloorMazeLastSlide | null;
   blockedInput: IceFloorMazeBlockedInput | null;
   clearing: boolean;
-  /** ゴールで止まった後は `false` にし、本番と同じく受け付けない。 */
   playing: boolean;
-  /** 次に滑らせる向きの手がかりと、その向きへ1マスも動けないか。付けないときは `null`。 */
   hint: { direction: IceFloorMazeDirection; blocked: boolean } | null;
   onSlide: (direction: IceFloorMazeDirection) => void;
   onClearAnimationComplete: () => void;
 };
 
-/** 指でスワイプを始められる所の、いちばん小さい一辺。指で始めやすい大きさにする。 */
 const SWIPE_START_MIN_PX = 44;
 
-/**
- * 駒のマスの中央を中心に、マスの大きさ（44px を下回るなら 44px）の正方形で、指でスワイプを始められる所を置く。
- * 盤面は外壁の厚さの分だけ内側から始まるので、その分をずらす。
- */
 function getSwipeStartStyle(
   board: IceFloorMazeBoardState,
   position: number,
@@ -61,17 +54,8 @@ function getSwipeStartStyle(
   };
 }
 
-/** 盤面は滑りの間の動きを自分で描くので、例は滑っている間を待たない。 */
 function ignoreSlideAnimationActivity(): void {}
 
-/**
- * 触れる例の盤面。本番の盤面部品と、本番と同じスワイプの受け方をそのまま使い、滑る・止まる・崩れる・割れる・押し出す・押し戻されるの
- * 動きを本番と同じにする。マスは、ゴールの盤面のマスと同じ物に見える大きさ（`iceFloorMazeFigureCellClassNames.example`）で描く。
- * 本番のプレイ画面は矢印キーを画面のどこでも受けるが、遊び方では矢印キーで中身を送るので、例は Tab で選んだときだけ矢印キーを受ける。
- * 次に滑らせる向きの手がかりは、盤面と同じ座標で、盤面の上に重ねる。
- * 遊び方は指で送る画面なので、指のスワイプは駒のマスから始めたときだけ受け、スクロールを止めるのもそこだけにする。
- * 盤面のほかの所に指を置いて縦に動かすと、層を送れる。マウスとペンは本番と同じく盤面のどこからでも受ける。
- */
 export function HowToPlayBoard({
   board,
   state,
@@ -96,7 +80,6 @@ export function HowToPlayBoard({
       return;
     }
     event.preventDefault();
-    // 押し続けたときの繰り返しは、本番と同じく滑らせない。
     if (playing && !event.repeat) {
       onSlide(direction);
     }

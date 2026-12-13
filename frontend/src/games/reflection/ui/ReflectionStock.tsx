@@ -25,7 +25,6 @@ type ReflectionStockProps = {
   cues?: readonly ReflectionCue[];
 };
 
-/** キーボードの数字キーもこの順に対応する。 */
 export function listReflectionStockPieces(
   inventory: ReflectionInventory,
 ): ReflectionPiece[] {

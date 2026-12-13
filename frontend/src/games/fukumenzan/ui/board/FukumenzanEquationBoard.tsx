@@ -33,46 +33,23 @@ type FukumenzanEquationBoardProps = {
   interactionDisabled: boolean;
   getLetterHandlers: (letter: number) => FukumenzanInputHandlers;
   onClearAnimationComplete: () => void;
-  /** 遊び方の例で、文字の最初のマス（上の行から読んだ順）に重ねる、押す所の手がかり。 */
   hint?: { letter: number; content: ReactNode } | null;
-  /**
-   * 指のスクロールを止める文字。渡さなければ全部の文字で止める。
-   * `placed-letters` は札を運び出せる札の入った文字だけで止め、押すだけの空の文字では止めない（遊び方の例）。
-   */
   scrollLock?: "all-letters" | "placed-letters";
-  /**
-   * チュートリアルの印・合図・覆いから抜く所。文字のマスごとに呼び、返した物をマスの中に描く。
-   * `place` は一の位を0として数えた桁、`last` はその文字の最後のマス（上の行から読んだ順）か、`result` は答えの行のマスか。
-   */
   renderTileCue?: (tile: {
     letter: number;
     place: number;
     last: boolean;
     result: boolean;
   }) => ReactNode;
-  /**
-   * チュートリアルの印でマスごとに囲む文字。選んでいる間も輪郭を続くマスでまとめず、マスごとの角丸で描いて印の内側に
-   * 収める。
-   */
   framedLetters?: readonly number[];
-  /** 覆いから抜く所を示している間 `true`。式を覆う範囲にする。 */
   spotlighting?: boolean;
 };
 
-/** 答えの桁を、一の位から順に1つずつ跳ねさせる間隔と長さ。筆算を右から確かめ終える手つき。 */
 export const CLEAR_STEP_MS = 110;
 export const CLEAR_HOP_MS = 360;
 const CLEAR_HOLD_MS = 450;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 700;
 
-/**
- * 筆算の形の式。足す数を右をそろえて上から並べ、最後の足す数の左に + を書き、線を引いて答えを書く。
- * 文字のマスは、空なら文字を、札を入れたら札の面だけを描く。同じ文字のマスは全部同じ札になる。
- * 空の文字は、マスの中央に札の数字とそろえて書く。候補を書いた文字は、その文字の全部のマスに淡い地を敷き、文字を上寄りに
- * 書いて下の帯に候補を書き、選んでいないときもメモを残す。
- * 選んでいる文字と、運んでいる札の下にある文字は、その文字の全部のマスを輪郭で示す。
- * 先頭の0は先頭のマスの札を赤く、計算違いの桁は答えのマスの下に赤い線を引く。
- */
 export function FukumenzanEquationBoard({
   problem,
   letters,
@@ -214,8 +191,6 @@ export function FukumenzanEquationBoard({
           <span
             className={cn(
               "font-sans font-semibold leading-none",
-              // 候補のある文字は、淡い地と同じ描画で上寄りに書き、下に候補を書く帯を空ける。候補の無い文字は、札の数字と
-              // そろうようマスの中央に書く。
               candidates.length > 0
                 ? "absolute inset-x-0 top-[4%] z-[1] flex h-[50%] items-center justify-center [font-size:42cqh]"
                 : "[font-size:58cqh]",
@@ -281,7 +256,6 @@ export function FukumenzanEquationBoard({
       aria-label="式"
       className="relative grid"
       style={{
-        // 罫線の行は細いので、マスの大きさは文字の行の数と + の列を含めた桁の数で決める。
         ["--fukumenzan-tile" as string]: `min(calc(100cqw / ${columnCount}), calc((100cqh - 1rem) / ${rowCount}), 6rem)`,
         gridTemplateColumns: `repeat(${columnCount}, var(--fukumenzan-tile))`,
         gridTemplateRows: `repeat(${addends.length}, var(--fukumenzan-tile)) 1rem var(--fukumenzan-tile)`,
@@ -305,7 +279,6 @@ export function FukumenzanEquationBoard({
       />
       {renderWord(result, addends.length + 1, true)}
       {spotlighting && (
-        // 計算違いの赤い線は答えのマスの下へはみ出すので、覆いから抜く範囲もその分だけ下へ広げる。
         <span
           aria-hidden="true"
           {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
@@ -323,7 +296,6 @@ function cellKey(row: number, column: number): string {
   return `${row}:${column}`;
 }
 
-/** 式の文字のマスを、格子の行と列で並べる。答えの行は罫線の行の次なので、最後の足す数の行と隣り合わない。 */
 function listLetterCells(
   addends: readonly string[],
   result: string,
@@ -339,16 +311,11 @@ function listLetterCells(
   });
 }
 
-/** 計算違いの赤い線が、答えのマスの下へはみ出す長さ。マスの高さに対する百分率。 */
 const NOTICE_LINE_OVERHANG_PERCENT = 4;
 
 const FRAME_WIDTH = "3px";
 const FRAME_RADIUS = "18%";
 
-/**
- * 選んでいる文字のマスの輪郭。上下左右に同じ文字のマスが続く辺は描かず、続くマスをまとめて1つの輪郭で囲む。
- * 角は両側の辺を描くときだけ丸め、2方向に続くのに斜めが続かない内側の角は、輪郭の幅の正方形で埋めてつなぐ。
- */
 function SelectionFrame({
   cell: { row, column },
   highlightedCells,

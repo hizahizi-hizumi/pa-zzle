@@ -15,13 +15,8 @@ type IceFloorMazeTutorialLayerProps = {
   spotlitCells: readonly number[];
 };
 
-/** マスの単位で表した、マスを並べた長方形。 */
 type CellRect = { x: number; y: number; width: number; height: number };
 
-/**
- * 抜くマスを、行ごとに続くマスの並びにまとめ、同じ幅の並びが縦に続けば1つの長方形にまとめる。
- * 隣り合うマスを1マスずつ抜くと、抜いた所の境目に覆いの細い線が残るので、続くマスは1つの長方形で抜く。
- */
 function mergeCellRects(
   board: IceFloorMazeBoard,
   cells: readonly number[],
@@ -58,7 +53,6 @@ function mergeCellRects(
   return merged;
 }
 
-/** 盤面の座標の長方形を、外壁を含めた盤面の描画範囲に対する割合で置く。 */
 function getRectStyle(board: IceFloorMazeBoard, rect: CellRect): CSSProperties {
   const viewBox = getIceFloorMazeBoardViewBox(board);
   return {
@@ -80,10 +74,6 @@ function getCellStyle(
   });
 }
 
-/**
- * チュートリアルで盤面の上に重ねる、駒を止めるマスの印と、駒を滑らせる向きへ滑る指と、盤面の覆いから抜くマス。
- * マスは角の無い正方形で並ぶので、印も抜く所もマスの形のまま角を付けない。
- */
 export function IceFloorMazeTutorialLayer({
   board,
   cue,
@@ -106,7 +96,7 @@ export function IceFloorMazeTutorialLayer({
           className="absolute"
           style={getCellStyle(board, cue.cellIndex)}
         >
-          {/* マスの縁は抜いた所と覆いの境目に重なり、印の線が覆いの縁に紛れるので、マスの内側に引く。 */}
+          { }
           <span className="absolute inset-1">
             <TutorialCue kind="mark" recallId={cue.recallId} />
           </span>
@@ -118,14 +108,13 @@ export function IceFloorMazeTutorialLayer({
           className="absolute"
           style={getCellStyle(board, cue.swipe.cellIndex)}
         >
-          {/* 駒のマスの下は盤面の外か別のマスなので、指は駒のマスの中から滑らせる。 */}
+          { }
           <span className="absolute inset-1">
             <TutorialCue
               kind="pointer"
               recallId={cue.recallId}
               placement="center"
               swipe={cue.swipe.direction}
-              // 印は止まるマスの1つだけにする。駒のマスにも輪郭を描くと、どちらが止まる所か見分けにくい。
               outlined={false}
             />
           </span>

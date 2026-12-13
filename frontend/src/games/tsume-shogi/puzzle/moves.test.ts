@@ -68,7 +68,6 @@ describe("parseTsumeShogiMoveUsi", () => {
 });
 
 describe("二歩", () => {
-  // 攻方の歩が5筋、攻方のと金が3筋、玉方の歩が1筋にある。
   const position = createTsumeShogiPosition("4k4/9/8p/9/9/9/4P1+P2/9/9", {
     pawn: 1,
   });
@@ -138,7 +137,6 @@ describe("行き所のない駒と成・不成", () => {
 
 describe("打歩詰", () => {
   describe("玉の逃げ道が無く、打った歩を取れない場合", () => {
-    // 玉1一。2三の金が1二・2二を、3三の桂が2一を押さえる。
     const position = createTsumeShogiPosition("8k/9/6NG1/9/9/9/9/9/9", {
       pawn: 1,
     });
@@ -160,7 +158,6 @@ describe("打歩詰", () => {
   });
 
   describe("玉に逃げ道がある場合", () => {
-    // 桂が無いので、玉は2一へ逃げられる。
     const position = createTsumeShogiPosition("8k/9/7G1/9/9/9/9/9/9", {
       pawn: 1,
     });
@@ -224,7 +221,6 @@ describe("listTsumeShogiAttackerChecks", () => {
   });
 
   describe("開き王手", () => {
-    // 5九の飛の利きを5五の銀が遮っている。
     const position = createTsumeShogiPosition("4k4/9/9/9/4S4/9/9/9/4R4", {});
 
     test("飛の筋から外れる銀の手だけを王手として返すこと", () => {
@@ -250,7 +246,6 @@ describe("listTsumeShogiAttackerChecks", () => {
 
 describe("listTsumeShogiDefenderResponses", () => {
   describe("両王手", () => {
-    // 5五の桂が4三へ跳ぶと、桂の王手と5九の飛の開き王手が同時にかかる。4二の金は桂を取れるが、飛の王手が残る。
     const position = play(
       createTsumeShogiPosition("4k4/5g3/9/9/4N4/9/9/9/4R4", {}),
       "5e4c",
@@ -264,7 +259,6 @@ describe("listTsumeShogiDefenderResponses", () => {
   });
 
   describe("飛の王手を合駒・駒取り・逃げで受けられる場合", () => {
-    // 攻方が金を4枚持つので、駒箱に金は無い。4四の玉方の銀は5五の飛を取れる。
     const position = play(
       createTsumeShogiPosition("4k4/9/9/5s3/3R5/9/9/9/9", { gold: 4 }),
       "6e5e",
@@ -315,7 +309,6 @@ describe("listTsumeShogiDefenderResponses", () => {
 });
 
 describe("自玉への王手の放置", () => {
-  // 5二の玉方の金は、5五へ出た飛と玉の間に挟まって動けない筋がある。
   const position = play(
     createTsumeShogiPosition("4k4/4g4/9/9/9/9/9/9/4R4", {}),
     "5i5e",

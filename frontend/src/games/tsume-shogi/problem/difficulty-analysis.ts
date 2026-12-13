@@ -16,11 +16,6 @@ import {
   toTsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/search-position";
 
-/**
- * 人間が詰将棋を解くときの挑戦を、作意の各判断地点の特徴として観測する。用語と数え方は PZL-009 の「難易度」。
- * 名前とコメントの plausibleWrong（もっともらしい誤王手）は仕様の効いていそうな誤王手、deepDecoy（深い紛れ）は数手先まで続く紛れ。
- * `remainingPlies` は判断地点の残りの手数（この攻方の手を含む）。
- */
 
 export type TsumeShogiDecisionFeatures = {
   remainingPlies: number;
@@ -29,7 +24,6 @@ export type TsumeShogiDecisionFeatures = {
   deepDecoyCount: number;
 };
 
-/** 作意の攻方の手に現れた手筋の数。1手が複数の手筋を持てば、それぞれに数える。 */
 export type TsumeShogiMotifCounts = {
   drop: number;
   promotion: number;
@@ -49,10 +43,6 @@ export const tsumeShogiTesujiKinds = [
   "distantCheck",
 ] as const satisfies readonly (keyof TsumeShogiMotifCounts)[];
 
-/**
- * 難易度の特徴。`rootChecks` は初手の王手の数、`defenseBranching` は変化の幅、`tesujiKindCount` は作意の手筋の種類。
- * `decisions` は判断地点ごとの特徴で、作意の順。
- */
 export type TsumeShogiDifficultyFeatures = {
   rootChecks: number;
   plausibleWrong: number;
@@ -65,19 +55,11 @@ export type TsumeShogiDifficultyFeatures = {
 
 const DEEP_DECOY_LENGTH = 4;
 
-/** 深い紛れが起きうる判断地点の残りの手数の下限。誤王手・逃れ・脅しのある王手・逃れの4手に、詰みを確かめる1手が残る。 */
 export const TSUME_SHOGI_DEEP_DECOY_MINIMUM_REMAINING_PLIES =
   DEEP_DECOY_LENGTH + 1;
 
-/** 紛れの長さを数える探索は手数とともに重くなり、V1 の問題は5手までなので、それより長い問題は評価しない。 */
 export const TSUME_SHOGI_ANALYSIS_MAXIMUM_PLIES = 5;
 
-/**
- * - `analyzed`: strict validator が採用する問題で、特徴を求めた。
- * - `unsupported`: 問題としては成り立ちうるが、評価できない（`supported-subset`: strict validator の supported subset の外、
- *   `beyond-analysis-horizon`: 分析できる手数を超える）。
- * - `invalid`: 指定の手数の完全作として成り立たない、または問題の作意が strict validator の作意と違う。
- */
 export type TsumeShogiDifficultyAnalysis =
   | {
       status: "analyzed";
@@ -114,7 +96,6 @@ class DecoyReader {
     this.#search = search;
   }
 
-  /** 王手の後（玉方の手番、残り `plies` 手は玉方の手を含む）、自然な応手の少なくとも1つが残りの手数以内に詰むか。 */
   threatens(plies: number): boolean {
     const state = this.#state;
     for (const response of state.listDefenderResponses()) {
@@ -131,10 +112,6 @@ class DecoyReader {
     return false;
   }
 
-  /**
-   * 誤王手の後（玉方の手番、残り `plies` 手）、玉方が最も早く崩れを見せる逃れを選んだときに、脅しのある王手で続けられる
-   * 手数（玉方の手を含む）。
-   */
   defenderLength(plies: number): number {
     if (plies <= 0) {
       return 0;
@@ -155,7 +132,6 @@ class DecoyReader {
     return shortest;
   }
 
-  /** 逃れの後（攻方の手番、残り `plies` 手）、脅しのある王手で最も長く続けられる手数。 */
   attackerLength(plies: number): number {
     if (plies <= 0) {
       return 0;
@@ -236,7 +212,6 @@ function emptyMotifCounts(): TsumeShogiMotifCounts {
   };
 }
 
-/** 攻方の手 `move`（指す前の局面 `state`）の手筋を `counts` に足す。`nextMove` は作意の次の玉方の手。 */
 function addAttackerMotifs(
   counts: TsumeShogiMotifCounts,
   state: TsumeShogiSearchPosition,
@@ -328,10 +303,6 @@ function isSameMainLine(
   );
 }
 
-/**
- * 問題を strict validator で確かめたうえで、作意の判断地点ごとの誤王手の紛れと、作意の手筋・玉方の応手の幅を特徴へまとめる。
- * 同じ問題からは同じ特徴を返す（王手・応手は決まった順に列挙し、作意は strict validator の作意と一致することを確かめる）。
- */
 export function analyzeTsumeShogiDifficulty(
   problem: TsumeShogiProblem,
 ): TsumeShogiDifficultyAnalysis {

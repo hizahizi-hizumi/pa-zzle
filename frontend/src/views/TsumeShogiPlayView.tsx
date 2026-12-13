@@ -22,7 +22,6 @@ export function TsumeShogiPlayView() {
       />
     );
   }
-  // 問題集を読み込むまでは何も描かない。読み込みは短く、仮の盤を出すと問題の盤に替わるときにちらつく。
   if (problemPoolStatus === "loading") {
     return null;
   }

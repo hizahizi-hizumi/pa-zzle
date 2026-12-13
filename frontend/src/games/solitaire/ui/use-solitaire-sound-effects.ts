@@ -34,7 +34,6 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 
 const cardPlacedSound = defineSoundEffect(cardPlacedSoundUrl);
-/** 組札へ運ぶ音は1局で52回、終盤には続けて鳴るので、2つのテイクを交互に鳴らす。 */
 const cardFoundedSounds = [
   defineSoundEffect(cardFounded1SoundUrl),
   defineSoundEffect(cardFounded2SoundUrl),
@@ -57,28 +56,16 @@ const solitaireSounds: readonly SoundEffect[] = [
   clearFinishSound,
 ];
 
-/** 組札が照り始めてから、その組札の音を鳴らすまで。照って大きくなりかけた所に合わせる。 */
 const CLEAR_CHIME_LEAD_MS = 60;
 
-/** 組札が順に照るたびに上げる音の高さ（全音ずつ）。 */
 function getClearChimePlaybackRate(index: number): number {
   return 2 ** ((index * 2) / 12);
 }
 
-/** 動きを減らす設定では札が移らないので、着くのを待たない。 */
 function getArrivalDelayMs(): number {
   return prefersReducedMotion() ? 0 : SOLITAIRE_CARD_MOVE_DURATION_MS;
 }
 
-/**
- * 盤面操作の音とクリアの音を鳴らす。選ぶ・選ぶのをやめる操作には鳴らさない。
- * - 札を列へ置く・組札へ運ぶ・捨て札を山札へ戻す音は、札が着いた時に鳴らす。2枚以上を動かしたときは、動き始めに束が擦れる層を重ねる。
- * - 山札をめくる音は、めくり始めた時に鳴らす。
- * - 置けない音は、選んだ札が置けない山に当たった時（選んでいなければ山が揺れ始めた時）に鳴らす。動きを減らす設定では動きが無いので鳴らさない。
- * - クリアは、組札が順に照るたびに高さを上げて4回鳴らし、照らし終えた所で仕上げの音を鳴らす。動きを減らす設定では、照らさずに
- *   揃った組札を見せるので、仕上げの音だけを鳴らす。
- * `selectedSource` は今選んでいる置き元で、置けない音を、選んだ札が当たる動きと山が揺れる動きのどちらに合わせるかに使う。
- */
 export function useSolitaireSoundEffects(
   operation: SolitaireOperation | null,
   progress: GameProgress,

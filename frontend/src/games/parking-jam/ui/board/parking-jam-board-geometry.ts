@@ -9,13 +9,6 @@ import type {
 export const PARKING_JAM_CELL = 100;
 export const PARKING_JAM_MARGIN = 90;
 
-/**
- * 盤面の外に取る余白。
- * - `play`: プレイ画面とチュートリアル。どの辺にも、道路を長く見せる余白を取る。
- * - `figure`: 遊び方の図。道路のある辺は道路が外へ続いて見える幅、ない辺は縁石が収まる幅だけを取り、余白の外は描かない。
- *   向かい合う辺の片方に道路があれば、もう片方も同じ幅を取る。
- *   小さく並べる図で、盤面のマスより余白が場所を取らないようにする。
- */
 export type ParkingJamBoardFrame = "play" | "figure";
 
 const FIGURE_ROAD_MARGIN = 50;
@@ -297,7 +290,6 @@ function getParkingBayLines(board: ParkingJamBoard): LineGeometry[] {
   return lines;
 }
 
-/** 車の車体が占める矩形。マスの縁から内側へ 10 寄せる。 */
 function getVehicleBody(vehicle: ParkingJamVehicle): ParkingJamRectGeometry {
   const horizontal = vehicle.orientation === "horizontal";
   return {
@@ -358,7 +350,6 @@ function hasRoadOpening(board: ParkingJamBoard, side: ParkingJamSide): boolean {
   return board.roadOpenings.some((opening) => opening.side === side);
 }
 
-/** 向かい合う辺の余白はそろえ、駐車場を描く範囲の真ん中に置く。 */
 function getFrameMargin(
   board: ParkingJamBoard,
   frame: ParkingJamBoardFrame,
@@ -373,7 +364,6 @@ function getFrameMargin(
     : FIGURE_CURB_MARGIN;
 }
 
-/** 盤面を描く範囲。駐車場の左上を原点にし、`frame` の余白を周りに取る。 */
 function getViewBox(
   board: ParkingJamBoard,
   frame: ParkingJamBoardFrame,

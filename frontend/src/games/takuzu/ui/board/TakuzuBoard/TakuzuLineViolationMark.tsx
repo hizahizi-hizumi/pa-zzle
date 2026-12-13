@@ -23,7 +23,6 @@ function getEdgeCellArea(
   { axis, index }: TakuzuLine,
   edge: LineEdge,
 ): CSSProperties {
-  // 絶対配置のグリッドの子は、終わりの線を省くとグリッドの端まで広がるため、1本分の範囲を明示する。
   const lineTrack = `${index + 1} / span 1`;
   const edgeTrack = `${edge === "start" ? 1 : size} / span 1`;
   return axis === "row"
@@ -31,7 +30,6 @@ function getEdgeCellArea(
     : { gridRow: edgeTrack, gridColumn: lineTrack };
 }
 
-/** 個数超過・重複の違反がある行・列の印。マスには付けず、盤面の縁の外の両端に置く。 */
 export function TakuzuLineViolationMark({
   size,
   line,

@@ -45,7 +45,6 @@ const { intro, steps, freePlay, completion } = minesweeperTutorial;
 
 const longIdleMs = 60_000;
 
-/** 完成の演出を終えて、解き終えた画面に替わるまでに十分な長さ。 */
 const clearEnoughMs = 3000;
 
 function getCellNumber([row, column]: CellPosition): number {
@@ -109,7 +108,6 @@ function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: MINESWEEPER_DISPLAY_NAME });
 }
 
-/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
 function queryShownText(text: string): HTMLElement | null {
   return within(getScreen()).queryByText(text.replaceAll("\n", " "));
 }

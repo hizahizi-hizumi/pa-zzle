@@ -12,7 +12,6 @@ import type { GameProgress } from "@/games/play";
 import type { SlidePuzzleResult } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import { SlidePuzzlePlay } from "@/games/slide-puzzle/ui/SlidePuzzlePlay";
 
-/** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }

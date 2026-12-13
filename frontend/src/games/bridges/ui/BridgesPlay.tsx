@@ -65,7 +65,6 @@ export function BridgesPlay({
   renderSettingsDialog,
 }: BridgesPlayProps) {
   useBridgesSoundEffects(edgeNotice, progress, board, bridges);
-  // 盤面ごとに待ち直すので、組の数ではなく今の盤面の橋の並びで、続いた盤面かを見分ける。
   const [settledBridges, setSettledBridges] = useState<
     readonly BridgeCount[] | null
   >(null);
@@ -84,7 +83,6 @@ export function BridgesPlay({
     );
     return () => {
       window.clearTimeout(timer);
-      // 待ったは前の盤面の配列をそのまま戻すので、知らせた盤面へ戻ったときも待ち直すよう、盤面を離れたら忘れる。
       setSettledBridges(null);
     };
   }, [bridges, separatedGroupCount]);
@@ -120,7 +118,7 @@ export function BridgesPlay({
         />
       )}
     >
-      {/* 盤面の絵は外周の島の周りに海の余白を持ち、画面端から始まるタッチ（ブラウザの戻る操作）から島を離すので、左右の余白は狭くてよい。 */}
+      { }
       <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-2 [container-type:size] sm:px-6">
         <div className="relative aspect-square w-[min(100cqw,100cqh)]">
           <BridgesBoard
@@ -131,7 +129,6 @@ export function BridgesPlay({
             clearing={progress === "clearing"}
             solved={progress !== "playing"}
             interactionDisabled={progress !== "playing"}
-            // 盤面は第2引数に押し方を渡すので、プレイの第2引数（回す向き）へ流さないよう包む。
             onCycleEdge={(edge) => onCycleEdge(edge)}
             onCycleEdgeBackward={(edge) => onCycleEdge(edge, "backward")}
             onClearAnimationComplete={onClearAnimationComplete}
@@ -145,7 +142,7 @@ export function BridgesPlay({
         />
       </main>
       <footer className="grid h-28 shrink-0 content-end px-4 pb-2">
-        {/* 一言の有無で待ったのボタンと盤面を動かさないよう、一言の場所を空けておく。 */}
+        { }
         <div className="flex h-12 items-end justify-center">
           {shownSeparatedGroupCount !== null && (
             <BridgesSeparationNotice groupCount={shownSeparatedGroupCount} />

@@ -15,10 +15,8 @@ import {
 type PlayRecordsScreenProps = {
   newestFirstEntries: readonly PlayTimelineEntry[];
   now: number;
-  /** 一覧に描く行の分だけ求める。 */
   describeEntry: (entry: PlayTimelineEntry) => PlayTimelineEntryDescription;
   onOpenEntry: (entry: PlayTimelineEntry) => void;
-  /** 一覧に新しいものから描くプレイの数。一覧の終わりが近づくと、描き足した数で `onShownEntryCountChange` を呼ぶ。 */
   shownEntryCount: number;
   onShownEntryCountChange: (count: number) => void;
   emptyAction: ReactNode;

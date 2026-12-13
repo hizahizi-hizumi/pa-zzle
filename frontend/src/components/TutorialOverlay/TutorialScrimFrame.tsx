@@ -63,7 +63,6 @@ export function TutorialScrimFrame({
   useTutorialMusicState(getMusicState(open, phase));
   const screenRef = useRef<HTMLDivElement>(null);
 
-  // 閉じるボタンに最初のフォーカスを置くと、導入の間ずっと枠が出るので、画面そのものに置く。
   function handleOpenAutoFocus(event: Event) {
     event.preventDefault();
     screenRef.current?.focus();

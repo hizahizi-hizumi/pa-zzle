@@ -4,7 +4,6 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 
-// 生成されたルート表をそのまま使い、ルートの一致からレイアウトと見つからない画面を選ぶ流れを通す。
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
@@ -13,7 +12,6 @@ vi.mock("@/lib/internal-diagnostics", () => ({
 
 type AppRouter = ReturnType<typeof createMemoryRouter>;
 
-// jsdom はレイアウトを計算しないため、見つからない画面の盤面を描ける寸法を返させる。
 const area = { width: 390, height: 796 };
 const notFoundHeading = "ページが見つかりません";
 const viewportClassName = "h-[calc(100dvh-2.5rem-env(safe-area-inset-top))]";

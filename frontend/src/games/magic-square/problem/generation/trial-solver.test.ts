@@ -6,8 +6,6 @@ import {
 } from "@/games/magic-square/problem/generation/trial-solver";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-// 盤面は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の候補。
-// 素朴な解き方は乱数列が調査コードと違うので値は突き合わせず、振る舞いを確かめる。
 
 const UNLIMITED_MOVES = 1_000_000;
 
@@ -66,7 +64,6 @@ describe("traceMagicSquareTrialSolve", () => {
 
   describe("試し置きが要る盤面の場合", () => {
     const { size, givens } = findReferenceCase("ms4-T2-k1-27");
-    // 表示の3つを1回ずつ通り、慣れた試し置きの有る無しをどちらも1回は通る組。
     const cases: readonly (readonly [MagicSquareTrialDisplay, boolean])[] = [
       ["remain", false],
       ["filled", true],

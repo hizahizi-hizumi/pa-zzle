@@ -17,9 +17,6 @@ import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 
 export type FukumenzanDifficulty = DifficultyLevel;
 
-/**
- * 読みの段。`E1`・`E2` は読みの組 E の1桁の重さ、`H1` は読みの組 H1、`B1`・`B2` は読みの組 H2 で場合分けが1回・2回。
- */
 export type FukumenzanReadingStage = "E1" | "E2" | "H1" | "B1" | "B2";
 
 export type FukumenzanLevelCombination = {
@@ -28,10 +25,6 @@ export type FukumenzanLevelCombination = {
   letterCount: NumericRange;
 };
 
-/**
- * レベルごとの規模と読みの段の組。どの段も読みが1つ上がり、規模は下がらない。同じ読みの段でもほかの規模はどのレベルにも
- * 入れない（規模だけが違う段を作らず、レベルの中で文字の数が難易度の写しにならないようにする）。
- */
 export const fukumenzanLevelCombinations = {
   "1": { scale: "2s", stage: "E1", letterCount: { minimum: 5, maximum: 7 } },
   "2": { scale: "3s", stage: "E2", letterCount: { minimum: 5, maximum: 9 } },
@@ -48,7 +41,6 @@ const readingStageSplitCounts = {
   B2: 2,
 } as const satisfies Record<FukumenzanReadingStage, number>;
 
-/** そのレベルの問題を、約束した読み手が解くのに要る場合分けの回数。問題集の問題はどれもこの回数で解ける。 */
 export function countFukumenzanLevelSplits(
   difficulty: FukumenzanDifficulty,
 ): number {
@@ -72,7 +64,6 @@ function listScalesOfStages(
   );
 }
 
-/** 1桁の重さと場合分けの回数は、それで分けるレベルの規模でだけ測る。 */
 export const fukumenzanAnalysisScope: FukumenzanAnalysisScope = {
   columnWeightScales: listScalesOfStages(columnWeightStages),
   splitScales: listScalesOfStages(splitStages),
@@ -85,13 +76,6 @@ export type FukumenzanAssessedFeatures = {
   letterCount: number;
 };
 
-/**
- * 提供範囲外の理由。
- * - `margin`: 読みの組の境（mE・mH）か、E1 と E2 の間。端の読み手で言い方が決まらない。
- * - `split-limit`: 場合分けが上限の回数を超えるか、枝が人の手18手より長い。
- * - `unlisted-combination`: 規模と読みの段の組がどのレベルにも無い。
- * - `letter-count`: 文字の数がそのレベルの範囲の外。
- */
 export type FukumenzanOutOfRangeReason =
   | "margin"
   | "split-limit"

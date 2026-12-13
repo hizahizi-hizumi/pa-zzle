@@ -7,7 +7,6 @@ import {
   calculateTakuzuTimeDeltaMs,
 } from "@/games/takuzu/score";
 
-// レベル 1 と レベル 5 の問題集の中央値に近い作業の量。
 const lightWorkload: TakuzuSolveWorkload = {
   emptyCellCount: 42,
   roundCount: 6,

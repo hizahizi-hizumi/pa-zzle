@@ -28,10 +28,8 @@ type SlidePuzzleBoardProps = {
   operation: SlidePuzzleOperation | null;
   interactionDisabled: boolean;
   clearing: boolean;
-  /** タイルに重ねる合図。1枚に1つまで。 */
   cues?: readonly SlidePuzzleTileCue[];
   spotlitTiles?: readonly SlidePuzzleTileNumber[] | null;
-  /** タイルの面に重ね、面と一緒にスライド・揺れ・持ち上がる、遊び方だけの見せ方（押す所の手がかりなど）。 */
   tileAdornments?: ReadonlyMap<SlidePuzzleTileNumber, ReactNode>;
   onSlideTile: (tileIndex: number) => void;
   onClearAnimationComplete: () => void;
@@ -127,7 +125,6 @@ export function SlidePuzzleBoard({
             cue={cues.find((cue) => cue.tile === tile)}
             spotlit={spotlitTiles?.includes(tile) ?? false}
             adornment={tileAdornments?.get(tile)}
-            // 盤面を戻す・別の問題などの置き換えでは、タイル同士が交差して滑らないよう即座に並べ替える。
             slideAnimated={operation !== null}
             faceRef={(element) => {
               if (element) {

@@ -7,7 +7,6 @@ type SettingStorage = Pick<Storage, "getItem" | "setItem">;
 
 type StoredVolumeSetting = {
   volume: number;
-  // 0 にする前に決めた音量。
   unmutedVolume: number;
 };
 
@@ -27,17 +26,13 @@ type StoredVolumeSettingOptions = {
 
 export type VolumeSetting = {
   getVolume: () => number;
-  /** スライダーを動かしている途中の値を渡してよい。 */
   setVolume: (next: number) => void;
-  /** スライダーを離したときや、キーで動かしたときに呼ぶ。 */
   commitVolume: (next: number) => void;
   toggleMuted: () => void;
   subscribe: (onChange: () => void) => () => void;
 };
 
 export function getVolumeGain(volume: number, maxGain: number): number {
-  // 耳は音の大きさを比で感じるので、スライダーの位置が音量の感じ方とおおよそ揃うよう、音量の二乗に比例させる
-  // （音量が半分の `DEFAULT_VOLUME` で -12 dB）。
   return maxGain * (volume / MAX_VOLUME) ** 2;
 }
 
@@ -130,7 +125,6 @@ function writeSetting(
   try {
     storage.setItem(storageKey, JSON.stringify(setting));
   } catch {
-    // 保存できない端末でも、開いている間は選んだ音量に従う。
   }
 }
 

@@ -28,19 +28,16 @@ export type AppHome = {
   selectedGameIndex: number;
   selectedGameContinuation: ZukanContinuation | null;
   selectGame: (index: number) => void;
-  /** ホームを開いたときの完了記録と、離脱したプレイ。 */
   records: readonly PlayRecord[];
   attempts: readonly PlayAttempt[];
 };
 
 type AppHomeOptions = {
   opensCovered: boolean;
-  /** ゲームの画面からホームへ来たときの、そのゲーム。 */
   originGameId?: string | null;
   fallbackGameId?: string;
 };
 
-/** 選んだときに待たせないよう、ゲームの続きを先に求めておく。 */
 function prefetchContinuations(
   gameIds: readonly string[],
   continuations: ZukanContinuations,
@@ -62,7 +59,6 @@ function prefetchContinuations(
 type GameSelectionCandidates = {
   chosenGameId: string | null;
   originGameId?: string | null;
-  /** 選んだゲームも戻る前にいたゲームも並びに無いときだけ求める。 */
   findLatestPlayedGameId: () => string | null;
   fallbackGameId?: string;
 };
@@ -101,7 +97,6 @@ export function useAppHome(
     readPlayAttemptsSnapshot,
   );
   const [chosenGameId, setChosenGameId] = useState<string | null>(null);
-  // 続きを求めるには問題集の索引が要り、作るのが重い。タイトルで覆われている間は、タイトルを描いたあとに求める。
   const defersContinuations = useDeferredValue(false, opensCovered);
   const continuations = useMemo(
     () =>
@@ -128,7 +123,6 @@ export function useAppHome(
   const selectedGameIndex = findSelectedGameIndex(games, {
     chosenGameId,
     originGameId,
-    // 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは求め直す。
     findLatestPlayedGameId() {
       return continuations?.findLatestPlayedGameId() ?? null;
     },

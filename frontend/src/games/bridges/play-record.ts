@@ -35,10 +35,8 @@ const BRIDGES_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
 type BridgesPlayRecordPayload = {
   difficulty: BridgesDifficulty;
-  /** 再プレイで問題集から同じ問題を引くのに使う。 */
   problemIdentity: BridgesRecordedProblemIdentity;
   workload: BridgesSolveWorkload;
-  /** 待った・盤面を戻した回数・入力回数・交差に阻まれた回数は評価に使わないが、評価規則を見直すときの材料として残す。 */
   performance: BridgesSessionResult;
 };
 
@@ -57,7 +55,6 @@ type CreateBridgesPlayRecordInput = {
   result: BridgesSessionResult;
 };
 
-/** 待ったは入力1回ぶんを取り消すので、入力回数を超えない。 */
 function isBridgesPerformance(value: unknown): value is BridgesSessionResult {
   return (
     isRecordObject(value) &&
@@ -103,7 +100,6 @@ export function isBridgesPlayRecord(
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
 function copyPerformance({
   elapsedMs,
   undoCount,
@@ -142,7 +138,6 @@ export type BridgesRecordedResult = {
   result: BridgesResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。 */
 export function restoreBridgesRecordedResult(
   record: PlayRecord,
 ): BridgesRecordedResult | null {

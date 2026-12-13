@@ -42,7 +42,6 @@ describe("TutorialStage", () => {
   let onRestart: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let onRequestHint: ReturnType<typeof vi.fn<() => void>>;
-  // 盤面に渡された入口の場面。盤面の代わりに場面の終わりを伝える。
   let boardIntro: TutorialStageBoardIntro | undefined;
 
   beforeEach(() => {

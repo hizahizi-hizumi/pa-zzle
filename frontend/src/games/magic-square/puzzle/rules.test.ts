@@ -38,7 +38,6 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/** 解法器で一意解と確かめた問題の答え。4×4 が2つ、5×5 が4つ、6×6 が3つ。 */
 const solutionRows = [
   ["14 4 5 11", "9 2 7 16", "8 13 12 1", "3 15 10 6"],
   ["4 6 11 13", "10 16 7 1", "15 9 2 8", "5 3 14 12"],
@@ -118,7 +117,6 @@ function mirror({ size, cells }: MagicSquareBoard): MagicSquareBoard {
   };
 }
 
-/** n²+1 から引いた数に替えても、どの列の合計も n(n²+1) − 合計 になり、魔方陣のままになる。 */
 function complement({ size, cells }: MagicSquareBoard): MagicSquareBoard {
   const complementBase = getMagicSquareMaxValue(size) + 1;
   return {
@@ -127,7 +125,6 @@ function complement({ size, cells }: MagicSquareBoard): MagicSquareBoard {
   };
 }
 
-/** 回転と裏返しの8通りと、それぞれの補数の、16通りの魔方陣。 */
 function listSymmetricSolutions(
   solution: MagicSquareBoard,
 ): MagicSquareBoard[] {
@@ -149,7 +146,6 @@ type NaiveJudgement = {
   solved: boolean;
 };
 
-/** 盤面を2次元の表にして、行・縦の列・斜めを添字で直接たどる判定。 */
 function judgeNaively({ size, cells }: MagicSquareBoard): NaiveJudgement {
   const magicSum = (size * (size * size + 1)) / 2;
   const grid: MagicSquareCell[][] = [];
@@ -194,10 +190,6 @@ function judgeNaively({ size, cells }: MagicSquareBoard): NaiveJudgement {
   };
 }
 
-/**
- * 答えの一部を残した盤面に、残っていない数をいくつか入れる。答えどおりの途中、合計に届いた列、
- * 答えと違う数でそろった列、埋まって合わない列が混ざるよう、残す割合と入れる数を毎回変える。
- */
 function createRandomPartialBoard(random: ProblemRandom): MagicSquareBoard {
   const solution = pickProblemValue(solutions, random);
   const keepRatio = random();
@@ -250,7 +242,6 @@ describe("正解の配置の場合", () => {
 
 describe("ランダムな途中の盤面の場合", () => {
   const random = createProblemSeededRandom("magic-square-rules");
-  // 合計にちょうど届いた空きのある列を届いていないとする実装と、空きが1つの列を埋まった列とする実装が落ちる数。
   const samples = Array.from({ length: 10 }, () => {
     const board = createRandomPartialBoard(random);
     return { board, naive: judgeNaively(board) };

@@ -16,7 +16,6 @@ type AnimateCall = {
   options: KeyframeAnimationOptions | undefined;
 };
 
-/** `animate` を呼んだ要素と、渡した動きを記録する。 */
 function recordAnimations() {
   const calls: AnimateCall[] = [];
   Object.defineProperty(HTMLElement.prototype, "animate", {
@@ -40,7 +39,6 @@ function getBottle(name: string): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
-/** 動かした要素が、その試験管のボタンか、その中の要素か。 */
 function isInside(target: Element, bottle: HTMLElement): boolean {
   return bottle.contains(target);
 }
@@ -257,7 +255,6 @@ describe("WaterSortBoard", () => {
         />,
       );
 
-      // 注ぐ動きは注ぎ元の試験管を動かす1つで、液と流れはその進み具合から描く。
       expect(animations.animate).toHaveBeenCalledTimes(2);
       expect(firstPourAnimations).toHaveLength(1);
       expect(firstPourAnimations[0]).not.toHaveBeenCalled();
@@ -360,7 +357,6 @@ describe("WaterSortBoard", () => {
 
       expect(notifiedBeforeHold).toBe(0);
       expect(onClearAnimationComplete).toHaveBeenCalledOnce();
-      // 空の試験管を動かさずに消すだけで、注ぐ動きと片付ける動きを再生しない。
       expect(animate.mock.calls.map(([keyframes]) => keyframes)).toEqual([
         [{ opacity: 0 }],
       ]);
@@ -590,7 +586,6 @@ describe("WaterSortBoard", () => {
 
     beforeEach(() => {
       installPendingAnimations();
-      // 注ぐ動きを省いて、すぐに片付ける演出へ進める。
       vi.stubGlobal(
         "matchMedia",
         vi.fn(() => ({ matches: true }) as MediaQueryList),

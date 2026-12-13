@@ -15,24 +15,10 @@ import {
   readFukumenzanTable,
 } from "@/games/fukumenzan/problem/generation/column-readers";
 
-/**
- * 場合分けの枝の読み方。
- * - `closure`: 枝を読み手の閉包で読み切る。
- * - `steps`: 枝を人の手で `stepLimit` 手まで追う。1手は1つの規則から1つの変数の候補を減らすこと（1つの事実）で、
- *   1つの桁と表から出す事実は1手、まとめて読む桁の組から出す事実はその桁の数の手。1つの規則から出る事実はまとめて出し、
- *   その数×重みを手に数える（要らない事実も数えるので、人が要る事実だけを選ぶ手より多いか同じ）。
- */
 export type FukumenzanBranchReading =
   | { kind: "closure" }
   | { kind: "steps"; stepLimit: number };
 
-/**
- * 場合分けの回数。
- * - 数: 二択も三択も1回と数えた、全部の文字が決まるまでの最短の回数。
- * - `exceeded`: 上限の回数まで調べ尽くしても決まらない。
- * - `stalled`: 許した場合分けがどれも何も消さず、進めない。
- * - `frontier-cap`: 最後の回より前に、調べる盤面が上限を超えて打ち切った。
- */
 export type FukumenzanSplitCount =
   | number
   | "exceeded"
@@ -127,7 +113,6 @@ function precedes(left: QueuedState, right: QueuedState): boolean {
     : left.order < right.order;
 }
 
-/** 手の少ない順（同じ手なら積んだ順）に取り出す二分ヒープへ積む。 */
 function pushState(queue: QueuedState[], item: QueuedState): void {
   queue.push(item);
   let index = queue.length - 1;
@@ -167,10 +152,6 @@ function popState(queue: QueuedState[]): QueuedState {
   }
 }
 
-/**
- * 値を1つ置いた枝を、手の少ない順に `stepLimit` 手まで追い、矛盾が見つかるかを返す。同じ盤面は少ない手で着いたものだけを残す。
- * 規則は、置く前の盤面（`base`）から変わった変数に触れるものだけを当てる。
- */
 function findsContradictionWithinSteps(
   reader: FukumenzanReader,
   rules: readonly Rule[],
@@ -245,7 +226,6 @@ function findsContradictionWithinSteps(
   return false;
 }
 
-/** 変数 `variable` を1回場合分けし、矛盾した値を消した盤面。何も消えなければ `null`。 */
 function splitOnce(
   search: FukumenzanSplitSearch,
   rules: readonly Rule[],
@@ -274,10 +254,6 @@ function splitOnce(
   return next.every((mask, index) => mask === domains[index]) ? null : next;
 }
 
-/**
- * 場合分けしてよい変数: 候補が2つの文字か繰り上がりと、候補が3つの繰り上がり（場合分けの弱い端。候補が3つの文字は
- * 読み比べる値が多く、1回の場合分けとして追いにくい）。
- */
 function canSplit(
   search: FukumenzanSplitSearch,
   variable: number,
@@ -289,10 +265,6 @@ function canSplit(
   );
 }
 
-/**
- * 読みの閉包から、1つの変数の場合分けの結論を入れて読み直すのを1回と数え、全部の文字が決まるまでの最短の回数を
- * 盤面の幅優先で求める。
- */
 export function countFukumenzanSplits(
   search: FukumenzanSplitSearch,
 ): FukumenzanSplitCount {

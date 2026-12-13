@@ -22,13 +22,11 @@ import {
   undoTsumeShogiSession,
 } from "@/games/tsume-shogi/session/session";
 
-/** 3手詰: ▲2二銀打 △1二玉 ▲1三龍。2一玉・1一銀（攻方）・4三龍、攻方の持駒は銀。 */
 const threePly = parseTsumeShogiProblemText({
   sfen: "7kS/9/5+R3/9/9/9/9/9/9 b Sr2b4g2s4n4l18p 1",
   mainLine: ["S*2b", "2a1b", "4c1c"],
 });
 
-/** `threePly` に、成・不成のどちらも指せる移動を持つ攻方の桂（4五）を足したもの。 */
 const threePlyWithKnight = parseTsumeShogiProblemText({
   sfen: "7kS/9/5+R3/9/5N3/9/9/9/9 b Sr2b4g2s3n4l18p 1",
   mainLine: ["S*2b", "2a1b", "4c1c"],
@@ -450,7 +448,6 @@ describe("restartTsumeShogiSession", () => {
 });
 
 describe("作意ではない詰み", () => {
-  // 1一玉、2三金・1三歩（攻方）、攻方の持駒は金。▲1二金打と▲2二金打のどちらでも詰む。
   const problemWithAlternative = parseTsumeShogiProblemText({
     sfen: "8k/9/7GP/9/9/9/9/9/9 b G2r2b2g4s4n4l17p 1",
     mainLine: ["G*1b"],

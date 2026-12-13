@@ -25,7 +25,6 @@ import {
   type SoundLayer,
 } from "@/lib/audio/sound-effects";
 
-/** ピースを盤面に置く音。移す・入れ替える・置き換えるときも、ピースが現れるので同じ音で鳴らす。 */
 const piecePlacedSound = defineSoundEffect(piecePlacedSoundUrl);
 
 const clearedSpreadSounds = [
@@ -66,7 +65,6 @@ function playClearSound() {
   playLayeredSound(clearedSoundLayers);
 }
 
-/** 動きを減らす設定では、光路を伸ばさず全光路を一度に出して見せておくので、点ききったときの音だけを鳴らす。 */
 function playReducedMotionClearSound() {
   playSound(clearedChordSound);
 }

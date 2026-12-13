@@ -28,9 +28,6 @@ if (!root) {
   throw new Error("#root element not found");
 }
 
-// 書体は使われたときに読まれるため、初回表示で使わなかったウェイトは遷移先で遅れて
-// 差し替わる。切り出したUI書体は起動時にすべて読み切る。後続の Fontsource は
-// 全文字分あり、まとめて読むと重いため、使われたときに読ませる。
 for (const fontFace of document.fonts) {
   if (
     unquoteFontFamily(fontFace.family) === __PA_ZZLE_UI_FONT_SUBSET_FAMILY__
@@ -39,12 +36,10 @@ for (const fontFace of document.fonts) {
   }
 }
 
-// CSS 由来の FontFace の family は、ブラウザによって引用符付きで返る。
 function unquoteFontFamily(family: string): string {
   return family.replace(/^"(.*)"$/, "$1");
 }
 
-// 同梱する効果音は、各画面が import する音声ファイルと同じ URL になり、同じ音として読み込む。
 const bundledSoundEffects = Object.values(
   import.meta.glob<string>("./**/*.flac", { eager: true, import: "default" }),
 ).map(defineSoundEffect);
@@ -54,7 +49,6 @@ startAppLaunch({
   allSounds: bundledSoundEffects,
 });
 
-// 遷移の `flushSync` を使えるよう、generouted の `<Routes />` ではなく react-router/dom の `RouterProvider` で描く。
 const router = createBrowserRouter(routes);
 followHomeOrigin(router);
 installScreenTransitions(router, {

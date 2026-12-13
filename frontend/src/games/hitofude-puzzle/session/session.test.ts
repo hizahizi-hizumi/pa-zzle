@@ -16,12 +16,6 @@ import {
   undoHitofudePuzzleSession,
 } from "@/games/hitofude-puzzle/session/session";
 
-/**
- * 左上が始点、右下が穴の 3×3 の盤面。
- * 0 1 2
- * 3 4 5
- * 6 7 #
- */
 const problem = parseHitofudePuzzleBoard(["S . .", ". . .", ". . #"]);
 const solution = [0, 1, 2, 5, 4, 3, 6, 7];
 const startedAt = 1_000;

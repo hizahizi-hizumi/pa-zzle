@@ -71,7 +71,6 @@ export type FukumenzanResult = FukumenzanSessionResult & {
   score: FukumenzanPlayScore;
 };
 
-/** 候補を書くか消した後の盤面から、書いたか消したかを決める。 */
 export function getFukumenzanCandidateOperationType(
   puzzleState: FukumenzanPuzzleState,
   letter: number,
@@ -91,16 +90,12 @@ export type FukumenzanPlay = GamePlay<
   RestartableGamePlay &
   UndoableGamePlay & {
     problem: FukumenzanProblem;
-    /** 式に出る文字。盤面の文字の番号はこの並びの位置。 */
     letters: readonly string[];
     puzzleState: FukumenzanPuzzleState;
     leadingZeroLetters: readonly number[];
-    /** 一の位から数えた位。 */
     miscalculatedColumns: readonly number[];
     undoCount: number;
-    /** 最後に盤面を変えた札・候補の操作。待った・盤面を戻すでは変わらない。 */
     operation: FukumenzanOperation | null;
-    /** メモの切り替え。オンの間は、文字と札を押すと、その文字に候補を書くか消す。 */
     notesMode: boolean;
     selection: FukumenzanSelection;
     placeDigit: (letter: number, digit: FukumenzanDigit) => void;
@@ -125,7 +120,6 @@ function createPlayState(
   };
 }
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createFukumenzanResult(
   sessionResult: FukumenzanSessionResult,
   workload: FukumenzanWorkload,
@@ -143,7 +137,6 @@ export function createFukumenzanResult(
   };
 }
 
-/** 盤面が変わった操作だけ、効果音の知らせを付ける。 */
 function withOperation(
   current: FukumenzanPlayState,
   next: FukumenzanPlayState,
@@ -170,7 +163,6 @@ export function useFukumenzanPlay(
   avoidedProblemId?: ProblemId,
   playProblemId?: ProblemId,
 ): FukumenzanPlay {
-  // 作業の量は、挑戦を始めたときも戻したときも、問題とレベルから数え直す。
   const [play, setPlay] = useState<FukumenzanPlayState>(() => {
     const restored = restorePlayState(
       "fukumenzan",

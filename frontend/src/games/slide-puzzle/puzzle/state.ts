@@ -1,12 +1,9 @@
-/** 遊べる盤面の一辺のマス数。 */
 export const SLIDE_PUZZLE_BOARD_SIZES = [3, 4, 5] as const;
 export type SlidePuzzleBoardSize = (typeof SLIDE_PUZZLE_BOARD_SIZES)[number];
 
 export const SLIDE_PUZZLE_BLANK = 0;
 
-/** 1〜（マス数 − 1）がタイル番号、`SLIDE_PUZZLE_BLANK` が空白。 */
 export type SlidePuzzleTile = number;
-/** 行優先で並べた、一辺 × 一辺のマス。盤面サイズはマス数から決まる。 */
 export type SlidePuzzleBoard = readonly SlidePuzzleTile[];
 
 export function isSlidePuzzleBoardSize(

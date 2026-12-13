@@ -39,39 +39,27 @@ export type TakuzuTutorialAction =
   | { type: "cycle"; cellIndex: number; direction: TakuzuCycleDirection }
   | { type: "place"; cellIndex: number; cell: TakuzuCell };
 
-/** 空きマスの数字を決める見方。どのルールを、行と列のどちらの並びに当てはめるか。 */
 export type TakuzuTutorialLesson = {
   ruleId: TakuzuTutorialRuleId;
   axis: TakuzuLine["axis"];
 };
 
 export type TakuzuTutorialStep = TutorialStep<TakuzuTutorialRuleId> & {
-  /** 印のマスに途中の数字を入れている間の一言。`null` なら `message` のまま。 */
   midwayMessage: TutorialMessage | null;
-  /** 印を付け、手順の間だけ操作を受け付けるマス。すべて解と同じ数字になったら次の手順へ進む。 */
   cellIndices: readonly number[];
-  /**
-   * この手順で初めて使わせる見方。
-   * 操作を教える手順と、使わせた見方をおさらいする手順では `null`。
-   */
   lesson: TakuzuTutorialLesson | null;
 };
 
 export type TakuzuTutorialMove = {
   cellIndex: number;
-  /** 手を引いている手順のマスを、正しい手へ向かう途中にした。 */
   towardStep: boolean;
-  /** 操作したマスが、見せているルールに合わないところ（3つ続いたマスか、違反の行・列）に入っている。 */
   violated: boolean;
-  /** 入れた数字が手前の盤面だけで決まっていたときの決め手のマス。決まっていなければ空。 */
   reasonCellIndices: readonly number[];
-  /** 手を引いている手順のマスに、解と同じ数字を入れた。手を離した後は常に `false`。 */
   fitsStep: boolean;
 };
 
 export type TakuzuTutorialBoardState = {
   board: TakuzuBoard;
-  /** 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。 */
   moveCount: number;
   lastMove: TakuzuTutorialMove | null;
 };
@@ -81,23 +69,11 @@ export type TakuzuTutorialSituation = TutorialSituation<
   TakuzuTutorialStep
 >;
 
-/** 空きマスに入る数字が、今の盤面とルールだけで決まるときの、その数字と決め手のマス。 */
 type TakuzuDeduction = {
   tile: TakuzuTile;
   reasonCellIndices: readonly number[];
 };
 
-/**
- * 最初に置かれたマスだけで、3つのルールの下で解はこの1つに決まる。
- *
- * ```text
- * 最初    手順の後  解
- * ....   ..B.     AABB
- * ABA.   ABAB     ABAB
- * .BA.   BBAA     BBAA
- * ...A   B..A     BABA
- * ```
- */
 const givens = parseTakuzuBoard(["....", "ABA.", ".BA.", "...A"]);
 const solution = parseTakuzuBoard(["AABB", "ABAB", "BBAA", "BABA"]);
 
@@ -105,13 +81,6 @@ function cellAt(row: number, column: number): number {
   return (row - 1) * givens.size + (column - 1);
 }
 
-/**
- * - 操作: 4行目の1列目に1を入れる。途中の0を入れた盤面は、どのルールにも当たらない。
- * - 3つ続かない: 3列目に縦に並んだ2つの0の上を1で埋める。
- * - 同じ数: 2行目の残りを1で埋める。2行目がそろう。
- * - 同じ並び: 3行目 `.BA.` を、真上でそろった2行目 `ABAB` と同じにしない入れ方で埋める。3行目の2マスは、3つ続かないことと同じ数だけでは決まらない。
- * 手を離した後に残る5マスは、列を見ないと解き切れない。
- */
 const steps: readonly TakuzuTutorialStep[] = [
   {
     message: {
@@ -160,7 +129,6 @@ const steps: readonly TakuzuTutorialStep[] = [
 
 const takuzuTiles = ["a", "b"] as const satisfies readonly TakuzuTile[];
 
-/** 並んだ2つ（左・右）と、挟む2つの位置。 */
 const runNeighborOffsets = [
   [-2, -1],
   [1, 2],
@@ -204,17 +172,12 @@ function deduceByCount(
   }
   return {
     tile: getOtherTile(filledTile),
-    // 行・列を通して数えるルールなので、もう入っている数字をすべて見せる。
     reasonCellIndices: cellIndices.filter(
       (_, position) => cells[position] !== null,
     ),
   };
 }
 
-/**
- * 残り2マスに0と1を1つずつ入れる行・列で、片方の入れ方が埋まった別の行・列と同じ並びになるなら、もう片方に決まる。
- * 決め手は、同じ並びになってしまう行・列のマス。
- */
 function deduceByDuplicate(
   board: TakuzuBoard,
   line: TakuzuLine,
@@ -248,7 +211,6 @@ function deduceByDuplicate(
     );
   }
 
-  // 見比べるのは、同じ並びになってしまう相手と、この行・列にもう入っている数字の両方。
   const ownFilledCellIndices = getTakuzuLineCellIndices(
     board.size,
     line,
@@ -319,7 +281,6 @@ function deduceCell(
   return null;
 }
 
-/** 解と違う数字のマスを示すときは、`reasonCellIndices` は空で、`ruleId` は `null`。 */
 export type TakuzuTutorialHint = {
   cellIndex: number;
   reasonCellIndices: readonly number[];
@@ -336,7 +297,6 @@ function isBetweenReasons({
   );
 }
 
-/** 見つけやすいルールで決まるマスほど先に返す。3つ続かない、同じ数、同じ並びの順。 */
 function findDeducibleHint(
   board: TakuzuBoard,
   ruleIds: readonly TakuzuTutorialRuleId[],
@@ -357,7 +317,6 @@ function findDeducibleHint(
           : [];
       },
     );
-    // 手順で見せた、並んだ2つの隣で決まるマスを、挟まれて決まるマスより先に示す。
     const hint = hints.find((found) => !isBetweenReasons(found)) ?? hints[0];
     if (hint) {
       return hint;
@@ -366,10 +325,6 @@ function findDeducibleHint(
   return null;
 }
 
-/**
- * ここまでに伝えた見方。ルールを行と列に分けて伝えるので、手を引いている間は今の手順までに使わせた見方だけにする。
- * 手を離した後は、手に入れたルールを行と列の両方に当てはめる。
- */
 function listTaughtLessons({
   step,
   earnedRuleIds,
@@ -417,7 +372,6 @@ function isInRunAlong(
   return end - start + 1 >= 3;
 }
 
-/** 伝えた見方のぶんだけの違反。 */
 function findVisibleViolations(
   board: TakuzuBoard,
   lessons: readonly TakuzuTutorialLesson[],
@@ -446,7 +400,6 @@ const noViolations: TakuzuRuleViolations = {
   duplicateLines: [],
 };
 
-/** 盤面に見せる違反。 */
 function findShownViolations(
   { board, lastMove }: TakuzuTutorialBoardState,
   lessons: readonly TakuzuTutorialLesson[],
@@ -486,7 +439,6 @@ function getPlacementReason(
   cellIndex: number,
   placed: TakuzuCell,
 ): readonly number[] {
-  // 解と違う数字には決め手を付けない。手順のほかのマスに残った解と違う数字も、決め手を探す前に空ける。
   if (placed !== solution.cells[cellIndex]) {
     return [];
   }
@@ -506,11 +458,6 @@ function getPlacementReason(
     : [];
 }
 
-/**
- * 手を引いている手順のマスを、正しい手へ向かう途中にしたか。
- * 解の数字にした手と、同じ向きにもう一度押せば解の数字になる手のうち、解の数字にすればルールに合わないところが無くなるものを、途中とみなす。
- * 途中でない手（別のマスの数字のせいでルールに合わないままになる手や、キーで違う数字を入れた手）は、ルールに合わないところを見せる。
- */
 function isTowardStep(
   situation: TakuzuTutorialSituation,
   board: TakuzuBoard,
@@ -657,7 +604,6 @@ export function getTakuzuTutorialLineViolations(
   );
 }
 
-/** 遊び方の説明と同じ、画面の数字の呼び方。 */
 const tileNames = { a: "0", b: "1" } as const satisfies Record<
   TakuzuTile,
   string
@@ -798,7 +744,6 @@ function describeViolationFix(
     : `${isLastCell ? "あと" : "印のマスを"}2回タップすると0に変わります`;
 }
 
-/** 手順のマスを正しい手へ向かう途中にしたまま手が止まったときの一言。ルールに合わないところが無ければ `null`。 */
 export function describeTakuzuTutorialMidwayViolation(
   situation: TakuzuTutorialSituation,
   state: TakuzuTutorialBoardState,
@@ -813,7 +758,6 @@ export function describeTakuzuTutorialMidwayViolation(
     : null;
 }
 
-/** 直前に置いたマスが当たっている違反を先に言う。古い違反が残っていても、今の手の結果を返すため。 */
 function describeTakuzuTutorialViolation(
   situation: TakuzuTutorialSituation,
   state: TakuzuTutorialBoardState,
@@ -834,7 +778,6 @@ function describeTakuzuTutorialViolation(
     headline: "ルールに合わないところがあります",
     detail: null,
   };
-  // 同じ並びは、手順の2マスの数字を入れ替えれば直る。1マスずつ直す言い方では、どちらのマスのことか分からない。
   const mistakenStepCellCount = (situation.step?.cellIndices ?? []).filter(
     (cellIndex) =>
       state.board.cells[cellIndex] !== null &&
@@ -868,7 +811,6 @@ export const TAKUZU_TUTORIAL_PROGRESS_STEP_COUNT = givens.cells.filter(
   (cell) => cell === null,
 ).length;
 
-/** 最初から入っていないマスのうち、解と同じ数字を入れたマスの割合。 */
 export function getTakuzuTutorialProgressRatio({
   board,
 }: TakuzuTutorialBoardState): number {
@@ -888,7 +830,6 @@ export function getTakuzuTutorialStepCellIndices(
   );
 }
 
-/** 手順で印を付けるマスの数字を決めるもの（決め手）のマス。決まらない操作の手順と、手を離した後は空。 */
 export function getTakuzuTutorialStepReasonCellIndices(
   situation: TakuzuTutorialSituation,
   state: TakuzuTutorialBoardState,
@@ -898,8 +839,6 @@ export function getTakuzuTutorialStepReasonCellIndices(
     ...(step?.lesson ? [step.lesson] : []),
     ...listLessons(earnedRuleIds),
   ];
-  // 手順の間は同じ決め手を見せ続けるため、手順のマスをすべて空けた盤面で探す。
-  // 1マス置いた後に、残りのマスが別のルールで決まるようになっても、教えているルールの決め手から替えない。
   const cleared = (step?.cellIndices ?? []).reduce(
     (current, cellIndex) => placeTakuzuCell(givens, current, cellIndex, null),
     state.board,
@@ -913,7 +852,6 @@ export function getTakuzuTutorialStepReasonCellIndices(
   return [...new Set(reasonCellIndices)];
 }
 
-/** 手を離した後に示す手がかり。無ければ `null`。 */
 export function findTakuzuTutorialHint(
   { earnedRuleIds }: TakuzuTutorialSituation,
   state: TakuzuTutorialBoardState,
@@ -930,7 +868,6 @@ export function findTakuzuTutorialHint(
     : null;
 }
 
-/** 手順の一言とは改行の位置だけを変えることがある。 */
 const ruleHintHeadlines = {
   run: "同じ数字は\n2つまで並べられます",
   count: "全ての行と列は0と1が同じ数ずつ入ります",

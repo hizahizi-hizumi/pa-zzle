@@ -6,7 +6,6 @@ type Box = { left: number; top: number; right: number; bottom: number };
 
 type Shape = Box & { fill: string };
 
-/** iPhone で14本を2段に並べたときの、盤面を置く入れ物と試験管の位置。 */
 const twoRowLayout: RackLayout = {
   width: 374,
   height: 424,
@@ -20,7 +19,6 @@ const twoRowLayout: RackLayout = {
   ],
 };
 
-/** iPhone で6本を2段に並べたときの、盤面を置く入れ物と試験管の位置。下の段が入れ物の下の端まで来る。 */
 const lowHeadroomLayout: RackLayout = {
   width: 374,
   height: 424,
@@ -34,7 +32,6 @@ const lowHeadroomLayout: RackLayout = {
   ],
 };
 
-/** チュートリアルで5本を1段に並べたときの、盤面を置く入れ物と試験管の位置。 */
 const singleRowLayout: RackLayout = {
   width: 366,
   height: 183,
@@ -87,7 +84,6 @@ function getTubeArea(layout: RackLayout): Box {
   };
 }
 
-/** どの盤面でも描く部品の色。 */
 const SCENE_FILLS = new Set([
   "--lab-cabinet",
   "--lab-wood-deep",

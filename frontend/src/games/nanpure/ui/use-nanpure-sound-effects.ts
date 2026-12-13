@@ -77,7 +77,6 @@ function playOperationSound(operation: NanpureOperation) {
   }
 }
 
-/** 盤面は数字を入れた瞬間から脈打ち始めるので、遅らせずに鳴らす。 */
 function playClearSound() {
   playLayeredSound(clearedSoundLayers);
 }

@@ -15,17 +15,10 @@ type IceFloorMazeGroundProps = {
   board: IceFloorMazeBoard;
 };
 
-/** 外壁の縁の明暗の幅。真上から見て、外側の上と左の縁が明るく、下と右の縁が暗い。 */
 const WALL_BEVEL = 0.04;
-/** 外壁が氷へ落とす影の幅。光が左上から当たるので、上と左の外壁の影だけが氷に載る。 */
 const WALL_CAST_SHADOW_WIDTH = 0.16;
-/** 目地は、氷の継ぎ目のごく薄い線にする。氷は1枚の面に見え、何マス滑るかは線で数えられる。 */
 const JOINT_WIDTH = 0.02;
 
-/**
- * 氷の奥行き。厚い氷の下に湖の水があり、岸の近くは浅く明るく、真ん中へ向かって青が深くなる。
- * 中心を少し右下へ寄せ、光の当たる左上を明るく見せる。位置と半径は盤面の大きさに対する割合。
- */
 const ICE_DEPTH = {
   center: { x: 0.52, y: 0.54 },
   radius: 0.74,
@@ -33,20 +26,12 @@ const ICE_DEPTH = {
   midOpacity: 0.1,
   shallowOpacity: 0.17,
 } as const;
-/**
- * 磨かれた氷の面に渡る光の帯。太い帯の脇に細い帯を添える。マスごとの模様ではなく、湖全体を左上から右下へ渡る。
- * `at` は位置、`band` は太さ（どちらも盤面の幅と高さの和に対する割合）。
- */
 const iceSheenBands = [
   { at: 0.3, band: 0.07, opacity: 0.16 },
   { at: 0.37, band: 0.012, opacity: 0.13 },
   { at: 0.72, band: 0.1, opacity: 0.12 },
 ] as const;
 
-/**
- * 雪原に開いた湖として、氷の面と、湖を囲む外壁（雪の土手）を描く。
- * 氷は、真ん中へ向かって深くなる青の上に、磨かれた面の淡い光が渡る。どちらも、マス目の線と要素の邪魔をしない薄さに留める。
- */
 export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
   const idPrefix = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const iceDepthId = `${idPrefix}-ice-depth`;
@@ -55,7 +40,6 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
   const { width, height } = board;
   const span = width + height;
   const drawnCellPath = createIceFloorMazeDrawnCellPath(board);
-  // 盤面に囲まれた盤面の外には岩場が載るので、その下も氷の面にする。
   const enclosed = listIceFloorMazeEnclosedOutsideCells(board);
   const icePath =
     drawnCellPath + createIceFloorMazeEnclosedOutsidePath(board, enclosed);

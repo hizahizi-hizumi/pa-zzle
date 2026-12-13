@@ -37,8 +37,6 @@ const { formatGenerationBoardRows, parseGenerationBoardRows } = stateSpace;
 const { defaultTacticWeights, evaluateTacticBoard, scoreTactics } =
   tacticSearch;
 
-// 期待値は docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py が研究用の生成 v2・v4 から書き出した値。
-// 研究用に無い特徴量（手触りなど）は比べない。
 
 function pickReferenceKeys<T extends object>(
   measured: T,
@@ -75,7 +73,6 @@ type ElementEntry = {
 };
 type OutsideEntry = (typeof reference.v4.boards)[number]["outside"];
 
-/** 研究用の置き換えは横長の盤面を残すが、こちらは縦横を入れ替えて縦長にする。 */
 function toPortrait(outside: OutsideEntry): OutsideEntry {
   const { width, rows, start, goal } = outside;
   const height = rows.length;
@@ -104,7 +101,6 @@ function measureElementEntry(entry: ElementEntry) {
   })!;
   return {
     ...metrics,
-    // 研究用 v4 は要素の連打をもろい岩の連鎖だけで数え、その名前で書き出している。
     brittleChainCount: metrics.elementChainCount,
     looksReading: classifyLooksReading(metrics),
     hardness: Number(scoreElementHardness(metrics).toFixed(6)),

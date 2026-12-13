@@ -6,22 +6,14 @@ import {
 } from "@/games/hitofude-puzzle/puzzle/board";
 
 export type HitofudePuzzleSolutionSearchResult = {
-  /** `search-limit-reached` なら探索量の上限で打ち切ったため、`solutionCount` は下限にすぎない。 */
   status: "complete" | "search-limit-reached";
-  /** 見つけた解の数。`solutionLimit` で頭打ちにする。 */
   solutionCount: number;
-  /** 最初に見つけた解を2本まで。 */
   firstSolutions: readonly (readonly number[])[];
   searchStepCount: number;
 };
 
 export type HitofudePuzzleSolutionSearchOptions = {
-  /** この数の解が見つかったら打ち切る。一意性の確認には2で足りる。 */
   solutionLimit?: number;
-  /**
-   * 探索の節点の数の上限。
-   * 時間ではなく探索量で打ち切るのは、同じ入力に同じ結果を返し、生成器が identity から同じ問題を再現できるようにするため。
-   */
   searchStepLimit?: number;
 };
 
@@ -49,14 +41,6 @@ function createSearchGraph(board: HitofudePuzzleBoard): SearchGraph {
   };
 }
 
-/**
- * 始点から道を延ばす全解探索。研究用 Python（`docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py` の `PathCounter.count`）と
- * 同じ枝刈り・同じ手順で、同じ盤面には同じ解の数と節点の数を返す。
- *
- * 枝刈り: 次へ進めないマスが残る（孤立）、終点にしかなれないマスが2つ以上残る（行き止まり）、
- * 残りのマスの色（市松模様）の数が交互にたどれない（パリティ）、残りのマスが先端から1つにつながらない（連結）、
- * 先端と残りのマスのつながりが関節点で切れ、切り離された側を通り切れない（関節点）。
- */
 class SolutionSearch {
   readonly #graph: SearchGraph;
   readonly #solutionLimit: number;
@@ -154,7 +138,6 @@ class SolutionSearch {
     }
   }
 
-  /** 打ち切ったときは探索の状態を戻さずに抜ける。結果を返した後は使わない。 */
   #extend(head: number, remaining: number, deadEndCount: number): void {
     this.#searchStepCount += 1;
     if (this.#searchStepCount > this.#searchStepLimit) {
@@ -180,7 +163,6 @@ class SolutionSearch {
       }
       const nextColor = colors[next]!;
       if (remainingAfter > 0) {
-        // 残りのマスは next の次のマスの色から交互に並ぶので、次の色が半分を切り上げた数だけ要る。
         const followingColorCount = colorCounts[1 - nextColor]!;
         const sameColorCountAfter = colorCounts[nextColor]! - 1;
         if (
@@ -262,12 +244,6 @@ class SolutionSearch {
     return reachedCount === remaining;
   }
 
-  /**
-   * 先端と未訪問マスがなすグラフを深さ優先でたどり、関節点で切り離される部分を調べる。
-   * 先端そのものが関節点なら、道はどちらか一方へしか進めない。先端以外の関節点で先端の側から切り離される部分は、
-   * 道がその関節点から入って終点まで通り切るしかない。そのため関節点ごとに切り離される部分は高々1つで、その部分の
-   * 市松模様の色の数と、関節点に着く順番の偶奇が合う必要がある。
-   */
   #isCutStructureSound(head: number, remaining: number): boolean {
     const { neighbors, colors } = this.#graph;
     const visited = this.#visited;

@@ -31,7 +31,6 @@ const lastSlideAt = slideStartsMs.at(-1)!;
 
 function finishNothing(): void {}
 
-/** 完成演出の動き。終わらせる関数を残す。 */
 let finishAnimations: () => void = finishNothing;
 const animate = vi.fn(function createPendingAnimation(): Animation {
   let resolve: () => void = finishNothing;

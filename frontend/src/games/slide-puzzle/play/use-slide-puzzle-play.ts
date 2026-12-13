@@ -66,7 +66,6 @@ export type SlidePuzzleResult = SlidePuzzleSessionResult & {
   score: SlidePuzzlePlayScore;
 };
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createSlidePuzzleResult(
   sessionResult: SlidePuzzleSessionResult,
   boardSize: SlidePuzzleBoardSize,

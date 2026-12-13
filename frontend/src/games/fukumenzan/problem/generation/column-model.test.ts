@@ -6,7 +6,6 @@ import { parseFukumenzanEquation } from "@/games/fukumenzan/problem/problem";
 
 describe("createFukumenzanColumnModel", () => {
   describe("答えが足す数より1桁長い場合", () => {
-    // 文字は B Y K T H の順。百の位は B＋K＋繰り上がり＝K＋10×T と読む。
     const model = createFukumenzanColumnModel(
       parseFukumenzanEquation("BYK+KTK=TKHH")!,
     );
@@ -35,7 +34,6 @@ describe("createFukumenzanColumnModel", () => {
   });
 
   test("3つの足し算では答えの先頭の文字を1か2から始めること", () => {
-    // 文字は N Y B C M の順。答えの先頭は C。
     const model = createFukumenzanColumnModel(
       parseFukumenzanEquation("NNY+YBC+NNY=CCMY")!,
     );
@@ -44,7 +42,6 @@ describe("createFukumenzanColumnModel", () => {
   });
 
   test("3つの足し算でも、最上位の桁で足す文字が違う2文字なら答えの先頭の文字を1から始めること", () => {
-    // 文字は N A T Y G の順。最上位は N＋A＋繰り上がり＝G＋10×T で、9＋8＋2＝19 まで。
     const model = createFukumenzanColumnModel(
       parseFukumenzanEquation("NATA+AYYN+AGY=TGNGY")!,
     );

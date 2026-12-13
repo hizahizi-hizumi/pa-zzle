@@ -11,17 +11,7 @@ import {
 } from "@/games/ice-floor-maze/problem/generation/static-tactics";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-/**
- * 氷と岩だけの問題の山登り（研究用の生成 v2 の目的関数 `tactic_score`・`evaluate_tactics` と、v1 の `Searcher` の山登り）。
- * 研究用と違い、駒が通らないマス（盤面の外になるマス）を v4 と同じく減点する。
- */
 
-/**
- * 手筋の重みと、効き目の上限（その数を超えても点が増えない）。研究用 v2 の `Weights` に、滑りの手触りを足した。
- * - `slide` / `slideCap`: 最短の道筋の滑りの長さの平均（`slideCap` まで）の重み。
- * - `maximumShortSlideShare` / `maximumChoicelessStair`: 1マスだけの滑りの割合と選択肢の無い階段の長さの上限。超えた分を
- *   `constraint` で減点する。既定の重みは研究用 v2 と同じ点になるよう、手触りを点にしない。
- */
 export type TacticWeights = {
   stopper: number;
   passLure: number;
@@ -102,7 +92,6 @@ type TacticWeightName = Exclude<
   | `maximum${string}`
 >;
 
-/** タグを目的関数で強める・抑えるときに動かす重み。 */
 const weightByTag = {
   stopper: "stopper",
   "wrap-around": "wrap",
@@ -118,14 +107,12 @@ const weightByTag = {
 } as const satisfies Record<StaticTacticTag, TacticWeightName>;
 
 const REQUIRED_FACTOR = 2;
-/** 既定の重みが0のタグを必須にしたときの重み。 */
 const baseWeightOfZeroTag: Partial<Record<TacticWeightName, number>> = {
   stopper: 3,
   silentTrap: 4,
 };
 const FORBIDDEN_WEIGHT = -4;
 
-/** 必須のタグの重みを強め、含めないタグの重みを負にする（研究用 v2 の `weights_for`）。 */
 export function createTacticWeights(
   required: readonly StaticTacticTag[],
   forbidden: readonly StaticTacticTag[],
@@ -187,17 +174,12 @@ function scoreTactics(
   );
 }
 
-/**
- * 床を置く山登りの条件。床の数を `minimum`〜`maximum` に保ち、最短解で止まる床とおとりの床が1つ以上ずつあり、
- * 効かない床・同じ向きが続く手・連打が無く、床で区切った読み深さが `minimumReadingDepth` 以上の盤面を求める。
- */
 export type TacticFloorRecipe = {
   minimum: number;
   maximum: number;
   minimumReadingDepth: number;
 };
 
-/** 床の採用条件を満たさない1つあたりの減点を、手触りの条件の何倍にするか。手筋の点で埋め合わせられないようにする。 */
 const FLOOR_SHORTFALL_FACTOR = 3;
 
 function countFloorShortfalls(
@@ -229,7 +211,6 @@ function countFloorShortfalls(
   );
 }
 
-/** 範囲の最短手数で比べるゴールの数。 */
 const MAXIMUM_GOAL_CANDIDATES = 8;
 
 export type TacticEvaluation = {
@@ -238,11 +219,6 @@ export type TacticEvaluation = {
   shortest: number;
 };
 
-/**
- * 範囲の最短手数で止まれるゴールのうち、手筋の点が最もよいもの（研究用 v2 の `evaluate_tactics`）。
- * 長さには点を与えず、範囲に届かない盤面は長さだけで比べて罰を与える。読み深さの点は重いので、
- * 手筋の点の高い順に、読み深さの点を足しても勝てないゴールは調べない。
- */
 function evaluateTacticBoard(
   width: number,
   height: number,
@@ -329,11 +305,9 @@ function evaluateTacticBoard(
   return best!;
 }
 
-/** 研究用 v1 の山登りの岩の密度。 */
 const INITIAL_ROCK_DENSITY = 0.2;
 const MINIMUM_ROCK_DENSITY = 0.08;
 
-/** `floors` は床を置くときの条件で、`null` なら氷と岩だけ。 */
 export type TacticRecipe = {
   width: number;
   height: number;
@@ -344,7 +318,6 @@ export type TacticRecipe = {
   floors?: TacticFloorRecipe | null;
 };
 
-/** 床の近傍（床の追加・削除・移動）を選ぶ割合。研究用の床の比べ直し（PoC §10.1）と同じ。 */
 const FLOOR_MOVE_SHARE = 0.2;
 
 export type TacticSearchResult = {
@@ -356,10 +329,6 @@ export type TacticSearchResult = {
   shortest: number;
 };
 
-/**
- * 悪くならなければ受理する山登りで、点が最もよかった盤面を返す（研究用 v1 の `Searcher` の `hc`）。
- * 範囲の最短手数で止まれる位置が一度も無ければ `null`。
- */
 export function searchTacticProblem(
   recipe: TacticRecipe,
   random: ProblemRandom,
@@ -441,10 +410,6 @@ export function searchTacticProblem(
   }
   let score = evaluate(rock, floor, start);
 
-  /**
-   * 床の追加・削除・移動（各1/3）。床の数を範囲に保ち、開始位置と岩には置かない。置く先は、今の盤面で到達できる滑りが
-   * 通り抜けるマス（そこに置けば止まり方が変わるマス）から選ぶ。
-   */
   function mutateFloor(range: TacticFloorRecipe): Uint8Array {
     const next = floor.slice();
     const placed = listIce(rock).filter((cell) => next[cell] === 1);

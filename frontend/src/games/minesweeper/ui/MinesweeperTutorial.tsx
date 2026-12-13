@@ -65,7 +65,6 @@ type MinesweeperTutorialProgress = TutorialProgress<
 type MinesweeperTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
   initialProgress?: MinesweeperTutorialProgress;
   onClose: () => void;
 };
@@ -85,7 +84,6 @@ const startCoveredCellIndices = Array.from(
   (_, cellIndex) => cellIndex,
 ).filter((cellIndex) => !startRevealedCellIndices.includes(cellIndex));
 
-/** 解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -93,7 +91,6 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<MinesweeperTutorialProgress["phase"], GameProgress>;
 
-/** 数字を押してまとめて開く手は、本番と同じく開く手として鳴らす。 */
 function createOperation(
   action: MinesweeperTutorialAction,
   previous: MinesweeperTutorialBoardState,
@@ -146,7 +143,6 @@ export function MinesweeperTutorial({
   );
   const [mode, setMode] = useState<MinesweeperInputMode>("reveal");
   const [operation, setOperation] = useState<MinesweeperOperation | null>(null);
-  // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<MinesweeperTutorialProgress | null>(null);
@@ -158,13 +154,11 @@ export function MinesweeperTutorial({
   const guiding = playing && step !== null;
   const recallId = recall?.progress === progress ? recall.id : null;
   const { boardState } = progress;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   const hintRequestable = playing && step === null;
   const hint: MinesweeperTutorialHint | null =
     hintRequestable && hintRequestedProgress === progress
       ? findMinesweeperTutorialHint(situation, boardState)
       : null;
-  // 決め手を見せる手順では、押す所と操作を自分で選ばせるため、助けるまで印を付けない。
   const choosing = guiding && step.reasonCellIndices.length > 0;
   const stepMarked =
     guiding && (!choosing || helpedStepIndex === progress.stepIndex);
@@ -177,7 +171,6 @@ export function MinesweeperTutorial({
     ? step.operation
     : (hint?.operation ?? null);
   const modeMismatched = requiredMode !== null && requiredMode !== mode;
-  // 切り替えが要るときは、次に押す所は切り替えなので、指は切り替えを指す。
   const toggleCue: MinesweeperTutorialToggleCue | null = modeMismatched
     ? { recallId, pointed: true }
     : null;
@@ -186,11 +179,6 @@ export function MinesweeperTutorial({
 
   useMinesweeperSoundEffects(operation, gameProgressByPhase[progress.phase]);
 
-  /**
-   * 盤面の覆いから抜いて元の明るさで見せるマス。見せる決め手が無ければ `null` で、覆わない。
-   * - 手順の間は、決めた数字と、その周りの開いていないマス。直前に手順どおりにしたマスと踏んだ地雷も抜き、その手への盤面の反応を見せる。操作を教える手順には決め手が無いので覆わない。
-   * - 手を離した後は、「ヒント」で示したマスとその決め手。
-   */
   function getSpotlitCellIndices(): number[] | null {
     if (choosing) {
       const { lastMove } = boardState;
@@ -212,7 +200,6 @@ export function MinesweeperTutorial({
     if (hint) {
       return describeMinesweeperTutorialHint(boardState, hint);
     }
-    // 印を付けた手順の操作に切り替えが合っていなければ、地雷を踏んだ後も含めて、補足で切り替えさせる。
     if (step !== null && stepMarked && modeMismatched) {
       return {
         ...tutorialMessage,
@@ -278,7 +265,6 @@ export function MinesweeperTutorial({
     setProgress(startTutorial(minesweeperTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -299,10 +285,8 @@ export function MinesweeperTutorial({
     playing: scenePlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
-    // 始めの盤面の場面では、解き終えた盤面に開いていないマスを閉じていき、閉じ終えたら始めの盤面に替える。
     const goalShown = scene === "goal" || (scene === "start" && scenePlaying);
     const shownBoardState = goalShown ? goalBoardState : boardState;
-    // 完成の演出と完成した盤面には、最後の手の応えを残さない。
     const cuesShown = scene === null && playing;
     return (
       <div className="flex w-[min(100cqw,calc(100cqh-3.25rem),28rem)] flex-col gap-2">
@@ -328,10 +312,10 @@ export function MinesweeperTutorial({
             startCoveredCellIndices={startCoveredCellIndices}
             onComplete={onSceneEnd}
           >
-            {/*
-              ゴールの盤面と解いている盤面は別の盤面として描き直す。同じマスのまま開いた面から閉じた面へ替えると、
-              マスの色の移り変わりで、閉じた面を重ねた覆いを外した瞬間に開いた面の白が透けて見える。
-            */}
+            {
+
+
+}
             <MinesweeperBoard
               key={goalShown ? "goal" : "play"}
               rows={MINESWEEPER_TUTORIAL_ROWS}

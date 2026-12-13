@@ -27,23 +27,16 @@ import type {
 
 export type NanpureTutorialRuleId = NanpureUnitKind;
 
-/** `index` は0始まりで、ブロックは左上から行優先に数える。 */
 export type NanpureTutorialUnit = {
   kind: NanpureTutorialRuleId;
   index: number;
 };
 
-/** マスを選ぶだけの操作は盤面を変えないので、ここでは扱わない。 */
 export type NanpureTutorialAction = {
   cellIndex: number;
   digit: NanpureDigit;
 };
 
-/**
- * - `cuedCellIndex`: 手順の間はこのマスだけを選べる。
- * - `reasonUnits`: 印のマスの数字を決める行・列・ブロック（決め手）。
- * - `cuedDigit`: 押させる数字。操作を教える手順でだけ、数字のボタンにも印を付ける。
- */
 export type NanpureTutorialMarkedCellStep =
   TutorialStep<NanpureTutorialRuleId> & {
     kind: "marked-cell";
@@ -72,7 +65,6 @@ export type NanpureTutorialMove = {
   reasonUnits: readonly NanpureTutorialUnit[];
 };
 
-/** `moveCount` は、同じマスへの合図をやり直す目印に使う。 */
 export type NanpureTutorialBoardState = {
   board: NanpureBoard;
   moveCount: number;
@@ -89,7 +81,6 @@ type NanpureLastEmptyDeduction = {
   unit: NanpureTutorialUnit;
 };
 
-/** `eliminatingCellIndices` は、ブロックの空きマスと同じ行・列にあり、そこに `digit` が入らないと分からせる `digit` のマス。 */
 export type NanpureTutorialPlacement = {
   digit: NanpureDigit;
   block: NanpureTutorialUnit;
@@ -106,7 +97,6 @@ function parseRows(rows: readonly string[]): NanpureCell[] {
   );
 }
 
-/** 本番の問題集の解を使う。 */
 const givens: NanpureBoard = parseRows([
   "658.29314",
   "3..456278",
@@ -250,10 +240,6 @@ function createPlacementStep(cellIndex: number): NanpureTutorialPlacementStep {
 const operationCellIndex = cellAt(3, 5);
 const operationDigit = getSolutionDigit(operationCellIndex);
 
-/**
- * 操作で入れる3行5列の8で、3行目の空きは3行3列だけになる。
- * ブロックの手順で入れた5行3列の2も、最後の手順で2の置き場所を絞る数字の1つになる。
- */
 const steps: readonly NanpureTutorialStep[] = [
   {
     kind: "marked-cell",
@@ -394,7 +380,6 @@ function getMoveReasonUnits(
   earnedRuleIds: readonly NanpureTutorialRuleId[],
   { cellIndex, digit }: NanpureTutorialAction,
 ): readonly NanpureTutorialUnit[] {
-  // 決め手は、正しく入れた数字と最初の数字だけから読む。
   const board = keepCorrectDigits(before);
   board[cellIndex] = null;
   const deduction = deduceLastEmptyCell(board, earnedRuleIds, cellIndex);
@@ -469,7 +454,6 @@ function performNanpureTutorialAction(
   if (isNanpureSolved(board)) {
     return { state: next, outcome: "solved" };
   }
-  // 前に入れた違う数字との重なりが残っていれば、正しい手でも、重なりを直させる一言を続ける。
   if (findVisibleConflictCellIndices(board, earnedRuleIds).length > 0) {
     return { state: next, outcome: "violated" };
   }
@@ -479,9 +463,6 @@ function performNanpureTutorialAction(
   return { state: next, outcome: "continued" };
 }
 
-/**
- * 直前の手は正しく、前に入れた違う数字との重なりが残っているなら、その違う数字のマスを直させる。マスには印を付ける。
- */
 function describeNanpureTutorialViolation(
   { earnedRuleIds }: NanpureTutorialSituation,
   state: NanpureTutorialBoardState,
@@ -503,7 +484,6 @@ function describeNanpureTutorialViolation(
   };
 }
 
-/** 直前に入れた数字が、どこにも重ならないのに答えと違うときの一言。そうでなければ `null`。 */
 export function describeNanpureTutorialMistake({
   lastMove,
 }: NanpureTutorialBoardState): TutorialMessage | null {
@@ -526,7 +506,6 @@ export const NANPURE_TUTORIAL_PROGRESS_STEP_COUNT = givens.filter(
   (cell) => cell === null,
 ).length;
 
-/** 空いていたマスのうち、解の数字を入れたマスの割合。 */
 export function getNanpureTutorialProgressRatio({
   board,
 }: NanpureTutorialBoardState): number {
@@ -659,7 +638,6 @@ export function getNanpureTutorialCuedDigit(
   return step.kind === "placement" ? step.digit : step.cuedDigit;
 }
 
-/** 重なった2つのマスのどちらが違うかは盤面だけでは分からないので、違反の一言と一緒に印で示す。 */
 export function findNanpureTutorialWrongCellIndex(
   { earnedRuleIds }: NanpureTutorialSituation,
   state: NanpureTutorialBoardState,

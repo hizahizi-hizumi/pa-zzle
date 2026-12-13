@@ -8,26 +8,16 @@ type RackSceneProps = {
   layout: RackLayout;
 };
 
-/** 試験管の底が底板に沈む深さと、底板の厚さ（試験管の高さに対する割合）。 */
 const BASE_SINK_RATIO = 0.03;
 const BASE_THICKNESS_RATIO = 0.05;
 const MIN_BASE_THICKNESS_PX = 4;
-/** 首の後ろを通る横板の上の端と厚さ（試験管の高さに対する割合）。 */
 const RAIL_TOP_RATIO = 0.17;
 const RAIL_THICKNESS_RATIO = 0.045;
-/** 側板の上の端（上の段の試験管の上の端からの、試験管の高さに対する割合）。 */
 const POST_TOP_RATIO = 0.12;
-/** 実験台の天板の縁の厚さ。 */
 const BENCH_EDGE_RATIO = 0.08;
 const MIN_BENCH_EDGE_PX = 10;
-/** 盤面の外の左右と下へ、画面の端を越えて描く広さ（入れ物の大きさに対する倍数）。 */
 const SCENE_SPREAD = 3;
 
-/**
- * 真横から見た理科室の試験管立て・実験台・流しの戸棚。どれも平らな面だけで描き、どの盤面でも同じ部品を描く。
- * 試験管立ての側板は両端の試験管の外へ張り出す幅の中に、実験台と戸棚は下の段の試験管より下に置き、
- * 試験管の後ろには、試験管立ての木の板のほかに何も置かない。実験台の下は、画面の下の端まで流しの戸棚の前の面で塗る。
- */
 export function RackScene({ layout }: RackSceneProps) {
   const { tubeWidth: w, tubeHeight: h, rows } = layout;
   const firstRow = rows[0];
@@ -66,7 +56,7 @@ export function RackScene({ layout }: RackSceneProps) {
       )}
       aria-hidden="true"
     >
-      {/* 流しの戸棚の前の面。上の端は実験台の縁の後ろに隠す。 */}
+      { }
       <rect
         x={sceneLeft}
         y={cabinetTop}
@@ -74,7 +64,7 @@ export function RackScene({ layout }: RackSceneProps) {
         height={sceneHeight}
         className="fill-(--lab-cabinet)"
       />
-      {/* 試験管立ての側板。下の端は実験台の縁の後ろに隠す。 */}
+      { }
       {[rackLeft, rackRight - overhang].map((x) => (
         <rect
           key={x}
@@ -86,7 +76,7 @@ export function RackScene({ layout }: RackSceneProps) {
           className="fill-(--lab-wood-deep)"
         />
       ))}
-      {/* 実験台の天板の前の縁 */}
+      { }
       <rect
         x={sceneLeft}
         y={benchTop}
@@ -96,14 +86,14 @@ export function RackScene({ layout }: RackSceneProps) {
       />
       {rows.map((row) => (
         <g key={row.top} className="fill-(--lab-wood)">
-          {/* 首の後ろを通る横板。試験管のガラスは透けないので、試験管の間にだけ見える。 */}
+          { }
           <rect
             x={rackLeft + overhang}
             y={row.top + h * RAIL_TOP_RATIO}
             width={innerWidth}
             height={h * RAIL_THICKNESS_RATIO}
           />
-          {/* 試験管の底を受ける底板 */}
+          { }
           <rect
             x={rackLeft + overhang}
             y={getBaseTop(row.top)}

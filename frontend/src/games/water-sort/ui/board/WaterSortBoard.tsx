@@ -44,33 +44,14 @@ type WaterSortBoardProps = {
   onSelectBottle: (bottleIndex: number) => void;
   interactionDisabled: boolean;
   onPourAnimationActivityChange?: (active: boolean) => void;
-  /** 盤面をそろえた手の注ぐ動きと、その後の片付ける演出を終えたときに呼ぶ。 */
   onClearAnimationComplete?: () => void;
-  /** チュートリアルだけが渡す。 */
   cues?: readonly WaterSortBottleCue[];
-  /**
-   * 試験管の並べ方。
-   * - `rows`: 本数に応じて段に分け、画面の幅に応じた幅にする。
-   * - `single-row`: 全部を1段に並べ、置いた場所の幅いっぱいにする。注ぐ動きと、選んだ試験管の持ち上げが盤面の外へはみ出さない余白を、置く側が上に取るときに使う。
-   */
   layout?: "rows" | "single-row";
-  /**
-   * 1段に並べるときの試験管の間。
-   * - `play`: チュートリアルの盤面。`WATER_SORT_SINGLE_ROW_GAP_PX` の間にする。
-   * - `howToPlay`: 遊び方の図。置き場所が CSS 変数 `WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY` で渡す、遊び方の図と同じ間にする。
-   */
   spacing?: "play" | "howToPlay";
-  /**
-   * 試験管を立てる所。
-   * - `rack`: 試験管立てに立てる。試験管立ては盤面の後ろに描く。
-   * - `none`: 試験管だけを並べる。遊び方の図が、まわりの説明の中に盤面だけを置くときに使う。
-   */
   stand?: "rack" | "none";
-  /** そろえた後の演出を、画面のどこかに触れて飛ばせるか。遊び方のゴールの盤面は、自分の飛ばすボタンを持つので外す。 */
   clearFinaleSkippableByTouch?: boolean;
 };
 
-/** 注げない試験管が、試験管立ての穴の中で底を支点にかたかたと揺れる。音の当たる所で少し跳ねる。 */
 const rattleKeyframes: Keyframe[] = [
   { transform: "rotate(0deg) translateY(0)", transformOrigin: "50% 100%" },
   {
@@ -101,11 +82,9 @@ const rattleTiming: RejectionShakeTiming = {
   easing: "linear",
 };
 
-/** 引き戻す動きの、注ぎ先へ素早く傾けかけて止まる所と、行き過ぎた所から元へ戻る所のイージング。 */
 const WITHDRAW_TILT_EASING = "cubic-bezier(.2,0,.4,1)";
 const WITHDRAW_SETTLE_EASING = "ease-in-out";
 
-/** 持っている試験管を注ぎ先へ傾けかけて、注げずに引き戻す。`direction` は注ぎ先のある向き（右が 1）。 */
 function getWithdrawKeyframes(direction: 1 | -1): Keyframe[] {
   const origin = "50% 8%";
   return [
@@ -132,34 +111,22 @@ const withdrawTiming: RejectionShakeTiming = {
 };
 
 const REDUCED_MOTION_REJECTION_EASING = "ease-out";
-/** 動きを減らす設定では、注げなかった試験管を動かさずに一度だけ暗くする。 */
 const reducedMotionRejectionKeyframes: Keyframe[] = [
   { filter: "brightness(1)" },
   { filter: "brightness(0.55)", offset: 0.25 },
   { filter: "brightness(1)" },
 ];
 
-/**
- * 上の段へ注ぐ試験管が、上の段の口より上へ出る高さ（試験管の幅に対する比）。
- * 注ぎ先の口の上で深く傾き、満ちた試験管を隣の空の試験管へ注ぎきるときに、底と試験管ばさみの柄がいちばん高く出る。
- */
 const TOP_ROW_POUR_REACH_RATIO = 0.75;
 
-/** プレイ画面が段に分けた盤面を置く `main` の、上の余白（`py-2`）。 */
 const PLAY_MAIN_PADDING_TOP_PX = 8;
-/** 注ぐ動きと見出しの文字の間に残す間。 */
 const HEADING_GAP_PX = 4;
-/**
- * 段に分けた盤面の上の端より上で、注ぐ動きがかかってよい高さ。プレイ画面の見出しの箱の下の、文字とボタンの無い余白と、
- * 盤面を置く `main` の上の余白から、注ぐ動きと見出しの文字の間に残す間を除く。
- */
 const ROOM_ABOVE_ROWS_PX =
   PLAY_HEADER_BOTTOM_CLEARANCE_PX + PLAY_MAIN_PADDING_TOP_PX - HEADING_GAP_PX;
 
 const heldTiltClassName =
   "transition-[rotate] duration-(--duration-normal) ease-standard motion-reduce:transition-none";
 
-/** 試験管の幅と高さの比。遊び方の図も、この比で本番と同じ形に描く。 */
 export const WATER_SORT_BOTTLE_ASPECT_RATIO = 0.36;
 
 export function WaterSortBoard({
@@ -182,7 +149,6 @@ export function WaterSortBoard({
   function setBoardArea(element: HTMLElement | null) {
     boardAreaRef.current = element;
   }
-  // 演出を終えるときに呼ぶ関数は描き直しで替わってよいので、注ぐ動きと演出には替わらない関数だけを渡す。
   const latestRef = useRef({
     state,
     onClearAnimationComplete,
@@ -210,8 +176,6 @@ export function WaterSortBoard({
     setClearFinale((current) => current && { ...current, settledState });
     complete?.();
   }, []);
-  // 演出の後、完了を受けて手の知らせが消えても、同じ盤面のうちは片付いた姿を保つ。
-  // リセット・待った・別の問題で手か盤面が替わったら、前の盤面の演出は残さない。
   const showsClearFinale =
     clearFinale !== null &&
     (clearFinale.operationId === operation?.id ||
@@ -261,8 +225,6 @@ export function WaterSortBoard({
       : `${layout.columnGap}px`;
   const rowCount = Math.ceil(state.length / layout.columnCount);
   const columnGaps = layout.columnGap * (layout.columnCount - 1);
-  // 段に分けるときは、試験管の縦横比と隙間を保ったまま、見出し・下端を除いた高さにも収める。
-  // 上の段の試験管は、持つと持ち上がり、注ぐと口より上へ出るので、そのどちらか高いほうを盤面の上に取っておく。
   const rowGaps = layout.rowGap * (rowCount - 1);
   const rowsHeightInTubeWidths = rowCount / WATER_SORT_BOTTLE_ASPECT_RATIO;
   const rowsTubeWidth = `min(calc((100cqw - ${columnGaps}px) / ${layout.columnCount}), calc((100cqh - var(--selected-bottle-lift) - ${rowGaps}px) / ${rowsHeightInTubeWidths}), calc((100cqh + ${ROOM_ABOVE_ROWS_PX - rowGaps}px) / ${rowsHeightInTubeWidths + TOP_ROW_POUR_REACH_RATIO}))`;
@@ -339,7 +301,6 @@ export function WaterSortBoard({
               </span>
             </span>
             {cue && (
-              // 印と合図は、持った試験管と一緒に傾けて、試験管の形からずらさない。
               <span
                 data-held={isSource ? "" : undefined}
                 className={cn(
@@ -363,7 +324,7 @@ export function WaterSortBoard({
 
   return (
     <>
-      {/* 1段に並べるときは、大きさを置く側が決めるので、高さに収める入れ物に入れない。 */}
+      { }
       {layoutKind === "single-row" ? (
         rack ? (
           <div ref={setBoardArea} className="relative w-full">
@@ -383,7 +344,7 @@ export function WaterSortBoard({
         </div>
       )}
 
-      {/* 注ぐ演出と片付ける演出はviewport座標を使うので、サイズを制約するコンテナの外へ置く。 */}
+      { }
       <PourAnimationLayer animations={animations} onFinish={finishAnimation} />
       {showsClearFinale && (
         <ClearFinale
@@ -398,10 +359,6 @@ export function WaterSortBoard({
   );
 }
 
-/**
- * 持った試験管の試験管ばさみの柄を出す向き。柄の先が盤面を置いた場所からはみ出すかを、置かれた試験管の位置で確かめる。
- * 持っている間に盤面の大きさが変わったら確かめ直す。
- */
 function useHeldClampSide(
   sourceBottleIndex: number | null,
   bottleRefs: RefObject<Array<HTMLButtonElement | null>>,
@@ -445,15 +402,12 @@ function useHeldClampSide(
 
 type ClearFinaleRun = {
   operationId: number;
-  /** 演出を終えたときの盤面。終える前は `null`。 */
   settledState: WaterSortState | null;
 };
 
-/** 遊び方の図が、1段に並べる試験管の間を渡す CSS 変数。 */
 export const WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY =
   "--water-sort-how-to-play-gap";
 
-/** 1段に並べるときの、既定の試験管の間。`WaterSortTutorial` の盤面の余白は、この間を前提に取る。 */
 export const WATER_SORT_SINGLE_ROW_GAP_PX = 8;
 
 function getSingleRowLayout(bottleCount: number) {
@@ -464,7 +418,6 @@ function getSingleRowLayout(bottleCount: number) {
   };
 }
 
-/** 段に分けるときの、1段の本数と試験管の間。大きさは置いた場所の幅と高さに収まるいっぱいにする。 */
 function getBoardLayout(bottleCount: number) {
   const columnCount = Math.max(3, Math.ceil(bottleCount / 2));
 
@@ -480,10 +433,6 @@ function getBoardLayout(bottleCount: number) {
   return { columnCount, columnGap: 18, rowGap: 22 };
 }
 
-/**
- * 注げなかった試験管を、試験管立ての中でかたかた揺らす。
- * 試験管を持っていて別の試験管へ注げなかったときは、持っている試験管も注ぎ先へ傾けかけて引き戻す。
- */
 function playRejection(
   bottles: readonly (HTMLElement | null)[],
   tubes: readonly (HTMLElement | null)[],

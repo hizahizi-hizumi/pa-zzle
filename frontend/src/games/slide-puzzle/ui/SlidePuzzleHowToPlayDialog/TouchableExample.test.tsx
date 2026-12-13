@@ -33,19 +33,11 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/**
- * ```text
- * 1 2 3
- * 4 5 6
- * 7 _ 8
- * ```
- */
 const oneMoveToSolveExample: SlidePuzzleHowToPlayExample = {
   board: [1, 2, 3, 4, 5, 6, 7, 0, 8],
   hintTiles: [8],
 };
 
-/** 揺れとクリアの波。終わったことにして、完了を待つ処理をすぐ進める。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -66,7 +58,6 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(example: ReactElement): void {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
@@ -83,7 +74,6 @@ function pressTile(tile: number): void {
   fireEvent.click(getTile(tile));
 }
 
-/** 本番の盤面部品がタイルを置いた位置から読む、今の盤面。 */
 function readBoard(): number[] {
   const tiles = within(getBoard()).getAllByRole("button");
   const size = Math.round(Math.sqrt(tiles.length + 1));
@@ -119,7 +109,6 @@ function readTileVerdicts(): Record<number, string | null> {
   );
 }
 
-/** 本番の判定で求めた、タイルごとのスライドするか。 */
 function judgeTiles(board: SlidePuzzleBoard): Record<number, string> {
   return Object.fromEntries(
     board.flatMap((tile, cellIndex) =>
@@ -198,7 +187,6 @@ describe("TouchableExample", () => {
       pressTile(stayingTile);
 
       const shownBoard = readBoard();
-      // 札は揺れるタイルの面の中に置き、面と一緒に揺らす。
       const shakenTile = (animate.mock.contexts[0] as Element | undefined)
         ?.querySelector("[data-how-to-play-verdict-mark]")
         ?.closest("button")?.textContent;

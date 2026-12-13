@@ -19,11 +19,6 @@ type InputControlsProps = {
   onToggleNotesMode: () => void;
 };
 
-/**
- * 例の下に置く、本番の入力の段のボタン。本番と同じ部品と、押せるかの決まりで描く。
- * 段の幅は9マスの盤面と同じにし、消す・メモは本番と同じく段を3つに分けた1つ分の幅にする。
- * 例は1つのボタンだけを置くので、本番の位置（消すは中央、メモは右）に寄せず、どちらも中央に置いて、片側に浮いて見えないようにする。
- */
 export function InputControls({
   controls,
   availability,

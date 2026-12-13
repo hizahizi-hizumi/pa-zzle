@@ -1,11 +1,9 @@
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 
 type DiagonalMarkProps = {
-  /** 斜めの列が始まる角。 */
   from: "top-left" | "top-right";
 };
 
-/** 斜めの合計の角に、盤の角から合計へ向かって刻む短い線。斜めの列の続きに見せ、縦の列の合計と見分ける。 */
 export function DiagonalMark({ from }: DiagonalMarkProps) {
   const [startX, endX] = from === "top-left" ? [0.1, 0.3] : [0.9, 0.7];
   return (

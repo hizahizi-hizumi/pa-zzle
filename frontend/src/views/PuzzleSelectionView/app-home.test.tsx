@@ -62,7 +62,6 @@ function selectSlidePuzzleIdentity(): ProblemIdentity {
   return problem.identity;
 }
 
-/** 詰将棋の問題集の本体はゲームの画面で読み込むので、ホームでも引ける索引の seed から identity を作る。 */
 function selectTsumeShogiIdentity(): ProblemIdentity {
   const seed = listTsumeShogiPoolSeeds("3")[0];
   if (!seed) {

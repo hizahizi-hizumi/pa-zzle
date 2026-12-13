@@ -8,7 +8,6 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import { selectProblemPoolEntry } from "@/games/problem-selection";
 
-/** 問題集は生成時に難易度を判定済みで、盤面そのものと最少手数を持つため、プレイ時には生成・難易度分析を走らせない。 */
 export function selectIceFloorMazeProblemForDifficulty(
   difficulty: IceFloorMazeDifficulty,
   seed: ProblemSeed,

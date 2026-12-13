@@ -13,10 +13,8 @@ const {
   getIceFloorMazePlayRecordTimeDelta,
 } = _private;
 
-// 問題集のレベル4 の問題（10×10、要素7個、最短15手）。基準時間は 100マス × 0.2秒 + 15手 × 2.5秒 + 7個 × 8秒 = 113.5秒。
 const seed =
   "0680g000100000000r0g3000cg80g10g01go0i00080g00204004i10200i0-32-48";
-// 同じ問題を床の前の版（版 2）の符号で記録したもの。
 const version2Seed = "0g050005000000i10f00g1051100ff15005100105016105060-32-48";
 const record = createIceFloorMazePlayRecord({
   difficulty: "4",
@@ -201,8 +199,6 @@ describe("床の前の版（版 2）の生成器の記録の場合", () => {
 });
 
 describe("初期版（氷と岩だけ）の生成器の記録の場合", () => {
-  // 初期版の問題集のレベル4 の代表問題（10×13、最短6手）を初期版の符号（岩を1ビットとした16進）で記録したもの。
-  // 基準時間は 130マス × 0.2秒 + 6手 × 2.5秒 = 41秒。
   const olderRecord: PlayRecord = {
     ...record,
     payload: {

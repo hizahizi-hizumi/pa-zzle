@@ -56,7 +56,6 @@ function getFirstBoard({
   return first;
 }
 
-/** 本番の触れる例と同じに、手がかりの手を面に順に押した後の、1つ目の盤面と、メモの入れ方。 */
 function followHints(example: NanpureHowToPlayExample): {
   session: NanpureSession;
   notesMode: boolean;

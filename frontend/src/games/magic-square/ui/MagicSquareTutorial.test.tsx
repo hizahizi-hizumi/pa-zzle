@@ -33,10 +33,8 @@ type Progress = TutorialProgress<
   MagicSquareTutorialBoardState
 >;
 
-/** 決め手の列を見せてから次の手順へ替えるまでの間より長い時間。 */
 const holdEnoughMs = 1_000;
 
-/** 解き終えた盤面を見せてから完成を伝えるまでの間より長い時間。 */
 const clearEnoughMs = 2_000;
 
 type Entry = readonly [row: number, column: number, value: number];
@@ -73,7 +71,6 @@ function performAll(
   );
 }
 
-/** 決め手の列を見せ終えた後の進行。見せ終えた後は、直前の手を持たない進行と同じに見せる。 */
 function settle(progress: Progress): Progress {
   return {
     ...progress,
@@ -110,7 +107,6 @@ function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: MAGIC_SQUARE_DISPLAY_NAME });
 }
 
-/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
 function queryShownText(text: string): HTMLElement | null {
   return within(getScreen()).queryByText(text.replaceAll("\n", " "));
 }
@@ -121,7 +117,6 @@ function queryMessage(
   return queryShownText(message?.headline ?? "");
 }
 
-/** マスの読み上げ名は「<行>行<列>列 <数か空き>」なので、名前の頭で引く。 */
 function getCell(row: number, column: number): HTMLElement {
   const cell = document.querySelector<HTMLElement>(
     `button[aria-label^="${row}行${column}列 "]`,
@@ -160,7 +155,6 @@ function getHintButton(): HTMLElement {
   return within(getScreen()).getByRole("button", { name: "ヒント" });
 }
 
-/** 盤面の中で覆いから抜いている所の数。 */
 function countSpotlights(): number {
   return screen
     .getByRole("group", { name: `${MAGIC_SQUARE_DISPLAY_NAME}の盤面` })
@@ -569,7 +563,6 @@ describe("MagicSquareTutorial", () => {
 
   describe("違反にならない違う数を置いてヒントを押した場合", () => {
     beforeEach(() => {
-      // 2行3列の数を外して3列目の空いたマスを2つにし、4行3列に違う数の1を置く。
       renderTutorial(
         performAll(freePlayProgress, [
           ...place([2, 3, 7]),

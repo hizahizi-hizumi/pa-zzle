@@ -61,7 +61,7 @@ export type AnimationCompletion =
   | { type: "after-duration"; durationMs: number };
 
 type PlayAnimationsOptions = {
-  /** 動かせない環境では空の配列を返す。 */
+
   animate: () => readonly Animation[];
   completion: AnimationCompletion;
   reducedMotionHoldMs: number;

@@ -4,13 +4,11 @@ import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import { reflectionPieceToneClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
-/** `cell` は盤面のマス、`stock` はストックのボタン。 */
 type ReflectionPieceIconSize = "cell" | "stock";
 
 type ReflectionPieceIconProps = {
   piece: ReflectionPiece;
   size: ReflectionPieceIconSize;
-  /** 描き始めたときに、その場で現れる動きを1回流す。現れ直させるときは `key` を替えて描き直す。 */
   appearing?: boolean;
 };
 
@@ -23,10 +21,8 @@ const appearingClassName =
   "animate-in fade-in-0 zoom-in-75 duration-(--duration-normal) motion-reduce:animate-none";
 
 const REFLECTION_PIECE_STROKE_WIDTH = 10;
-/** 光路の線の上に描くとき、ピースの周りに背景色の縁を取って形を切り離す幅。 */
 const REFLECTION_PIECE_HALO_WIDTH = 8;
 
-/** 7×7 を 320px 幅で表示すると1マスが約34pxになるため、線と面だけの単純な形で光学機能を表す。 */
 function renderReflectionPieceShape(
   piece: ReflectionPiece,
   extra = 0,

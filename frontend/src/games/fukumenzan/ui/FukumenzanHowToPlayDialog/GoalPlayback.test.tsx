@@ -28,11 +28,9 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_STEP_INTERVAL_MS } = _private;
 
-/** 札を全部入れ終えて、クリア演出を始める時刻。 */
 const celebrateAt =
   GOAL_START_HOLD_MS + goalSteps.length * GOAL_STEP_INTERVAL_MS;
 
-/** 動き。動かした要素を記録し、終わらせる関数を残す。 */
 let finishAnimations: () => void = () => {};
 const animate = vi.fn(function createPendingAnimation(): Animation {
   let resolve: () => void = () => {};
@@ -61,7 +59,6 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** ゴールの式で札の入った文字のマスの読み上げ名。式の文字のマスは 10 ある。 */
 function listPlacedTiles(): string[] {
   return within(screen.getByRole("img", { name: "ゴールの式" }))
     .getAllByRole("button")

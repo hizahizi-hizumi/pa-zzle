@@ -6,7 +6,6 @@ type BrandMarkProps = {
 };
 
 const brandMarkToneClassNames = {
-  // ブランド色は暗い配色の値を持たないので、暗い面では前景色で示す。
   default: "text-brand-foreground dark:text-foreground",
   inverse: "text-brand-inverse-foreground",
 } satisfies Record<NonNullable<BrandMarkProps["tone"]>, string>;

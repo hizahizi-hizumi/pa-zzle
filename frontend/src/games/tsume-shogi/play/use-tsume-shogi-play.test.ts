@@ -44,7 +44,6 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
   createProblemSeed: vi.fn(),
 }));
 
-// 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
 storeTsumeShogiProblemPool(problemPoolJson);
 
 type HookResult = { current: TsumeShogiPlay };
@@ -52,7 +51,6 @@ type HookResult = { current: TsumeShogiPlay };
 const difficulty = "2";
 const seed = "use-tsume-shogi-play-a";
 const pooled = selectTsumeShogiProblemForDifficulty(difficulty, seed);
-// 作意の初手（9f9e）は敵陣に入らないので、成・不成を選ばずに指せる。
 const fivePly = selectTsumeShogiProblemForDifficulty("3", seed);
 const fivePlyId = createProblemId(fivePly.identity);
 const fivePlyMainLine = fivePly.problem.mainLine;
@@ -68,7 +66,6 @@ function selectAttackerPiece(
     : tapTsumeShogiSessionSquare(session, move.from, operatedAt);
 }
 
-/** 作意の先頭から `plies` 手までを、玉方の応手も盤面に指した session にする。 */
 function playMainLine(plies: number): TsumeShogiSession {
   let session = createTsumeShogiSession(fivePly.problem, startedAt);
   for (const [index, move] of fivePlyMainLine.slice(0, plies).entries()) {
@@ -394,7 +391,6 @@ describe("applySession", () => {
 
 describe("isDropAmbiguous", () => {
   const { isDropAmbiguous } = _private;
-  // 2九に攻方の銀、持駒に銀。2八へは盤上の銀も動ける。
   const position = createTsumeShogiPosition("8k/9/9/9/9/9/9/9/7S1", {
     silver: 1,
   });
@@ -412,7 +408,6 @@ describe("isDropAmbiguous", () => {
 });
 
 describe("listTsumeShogiBoardPieceIds", () => {
-  // 1一に玉方の玉、2九に攻方の銀、持駒に金。
   const position = createTsumeShogiPosition("8k/9/9/9/9/9/9/9/7S1", {
     gold: 1,
   });

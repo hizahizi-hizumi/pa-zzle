@@ -1,13 +1,7 @@
 type SolitaireStockRecycleMarkProps = {
-  /** 一辺の長さ（px）。 */
   size: number;
 };
 
-/**
- * 空の山札の跡に出す、捨て札を山札へ戻せる印。重ねた札の束と、捨て札の側（右）から山札の側（左）へ向く矢印で描き、
- * アプリの操作の印（回る矢印の「もう一度」「リセット」など）と形で分ける。
- * 線は1つの形で描き、跡の印の半透明の色でも重なった所だけが濃くならないようにする。
- */
 export function SolitaireStockRecycleMark({
   size,
 }: SolitaireStockRecycleMarkProps) {

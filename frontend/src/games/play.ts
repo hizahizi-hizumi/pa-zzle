@@ -5,10 +5,6 @@ import {
   getSessionElapsedMs,
 } from "@/games/session";
 
-/**
- * `clearing` はクリアしてから完成演出を終えるまで。
- * 完成演出の間も session はクリア済みで、経過時間は止まっている。
- */
 export type GameProgress = "playing" | "clearing" | "result";
 
 export function getProgressAfterSessionChange(
@@ -106,7 +102,6 @@ export type RestartableGamePlay = {
 };
 
 export type UndoableGamePlay = {
-  /** 取り消せる盤面操作があるプレイ中だけ `true`。 */
   canUndo: boolean;
   undo: () => void;
 };
@@ -127,7 +122,6 @@ export type ResultRecordComparison = {
   delta: string;
 };
 
-/** 結果画面で使う表示値。記録の保存形式や表示定義を共通ゲームへ持ち込まない。 */
 export type ResultRecordFeedback =
   | { kind: "none"; comparisons?: readonly ResultRecordComparison[] }
   | { kind: "first-record" }
@@ -142,11 +136,9 @@ export type GamePlayResultScreenProps<Difficulty, Result> = {
   difficulty: Difficulty;
   result: Result;
   recordFeedback: ResultRecordFeedback;
-  /** 省略すると押せない状態で出す。 */
   onReplay?: () => void;
   onStartNewProblem: () => void;
   onOpenGameHome: () => void;
-  /** 省略すると検証情報を開く操作を出さない。 */
   onOpenDiagnostics?: () => void;
 };
 

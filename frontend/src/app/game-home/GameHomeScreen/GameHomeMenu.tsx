@@ -19,19 +19,16 @@ import {
 export type GameHomeMenuItem = "howToPlay" | GameHomeLayer;
 
 type GameHomeMenuProps = {
-  /** メニューのボタン。開いた層を寄せて出し、層を閉じたらフォーカスを戻すのに使う。 */
   buttonRef: RefObject<HTMLButtonElement | null>;
   filterConditionCount: number;
   onChoose: (item: GameHomeMenuItem) => void;
 };
 
-/** 見出しの補助の操作は、どの画面幅でも同じ1つのボタンから開く。 */
 export function GameHomeMenu({
   buttonRef,
   filterConditionCount,
   onChoose,
 }: GameHomeMenuProps) {
-  // 選んだ項目は、メニューが閉じ切ってから開く。閉じていくメニューがフォーカスを取り戻すと、開いたばかりのポップオーバーが外へのフォーカスで閉じるため。
   const chosenItemRef = useRef<GameHomeMenuItem | null>(null);
   const isFiltering = filterConditionCount > 0;
   const filterLabel = isFiltering
@@ -56,7 +53,7 @@ export function GameHomeMenu({
               : "メニュー"
           }
         >
-          {/* 条件を付け外ししてもボタンの大きさとアイコンの位置を変えないよう、条件の数の印はアイコンの前に常に置き、条件が無い間は見えなくする。 */}
+          { }
           <span
             aria-hidden="true"
             data-condition-count-mark=""
@@ -75,7 +72,6 @@ export function GameHomeMenu({
           const item = chosenItemRef.current;
           if (item !== null) {
             chosenItemRef.current = null;
-            // フォーカスはボタンへ戻さず、選んだ項目の先へ渡す。
             event.preventDefault();
             onChoose(item);
           }

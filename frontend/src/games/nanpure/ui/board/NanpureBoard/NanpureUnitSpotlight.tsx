@@ -8,7 +8,6 @@ type NanpureUnitSpotlightProps = {
   unit: NanpureBoardUnit;
 };
 
-/** 絶対配置のグリッドの子は終わりの線を省くと端まで広がるため、範囲を明示する。 */
 function getUnitArea({ kind, index }: NanpureBoardUnit): CSSProperties {
   switch (kind) {
     case "row":
@@ -29,7 +28,6 @@ function getUnitArea({ kind, index }: NanpureBoardUnit): CSSProperties {
   }
 }
 
-/** 行・列・ブロックを、そのマスが並ぶ角の無い四角のまま、盤面の覆いから抜く。 */
 export function NanpureUnitSpotlight({ unit }: NanpureUnitSpotlightProps) {
   return (
     <span

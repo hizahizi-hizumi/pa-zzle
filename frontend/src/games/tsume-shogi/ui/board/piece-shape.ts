@@ -1,23 +1,12 @@
 import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
 
-/**
- * 実物の駒と盤の比率。座標はすべて 0.1mm 単位で、実物の寸法をそのまま使う。
- * - 盤の1升は横 35.2mm・縦 38.6mm（縦/横 ≒ 1.097）。駒が縦長なので升も縦長にする。
- * - 駒は駒種ごとに高さと底辺の幅が違う（玉 31.5×28mm … 歩 27×22.5mm）。成った駒は元の駒の大きさのまま。
- * - 五角形は底角 81°・肩 117°・頂点 144°。高さと底辺の幅が決まると、肩の位置は角度から決まる。
- */
 export const TSUME_SHOGI_SQUARE_WIDTH = 352;
 export const TSUME_SHOGI_SQUARE_HEIGHT = 386;
 
 const BASE_ANGLE_DEGREES = 81;
 const APEX_ANGLE_DEGREES = 144;
-/** 面取りの幅。輪郭からこれだけ内側を平らな面にする。 */
 const CHAMFER = 9;
 
-/**
- * 手前に見える側面の高さ。盤と同じ、手前へわずかに傾けた向きから見える分で、駒は底が厚く頭が薄いので、
- * 底を手前に向けた攻方の駒は厚く、頭を手前に向けた玉方の駒は薄く見える。
- */
 export const TSUME_SHOGI_PIECE_SIDE_DEPTH = {
   attacker: 9,
   defender: 6,
@@ -49,15 +38,10 @@ const pieceBodies = {
   promPawn: pawnBody,
 } as const satisfies Record<TsumeShogiPieceType, PieceBody>;
 
-/**
- * 字の中心の、頂点からの高さの、駒の高さに対する比。頂点の側は幅が狭いので、中央より少し底へ寄せる
- * （字形は `piece-glyph-paths.ts`。書き出しの `scripts/assets/tsume_shogi_glyph_paths.py` と同じ値）。
- */
 const GLYPH_CENTER_RATIO = 0.55;
 
 type Point = readonly [x: number, y: number];
 
-/** 頂点を (0, 0)、底辺を y = 高さに置き、x = 0 を中心にした五角形。時計回り（y は下向き）。 */
 function createOutline({ height, width }: PieceBody): Point[] {
   const baseSlope = 1 / Math.tan((BASE_ANGLE_DEGREES * Math.PI) / 180);
   const roofSlope = Math.tan(
@@ -76,7 +60,6 @@ function createOutline({ height, width }: PieceBody): Point[] {
   ];
 }
 
-/** 凸多角形の各辺を `distance` だけ内側へ平行に移した多角形。 */
 function insetPolygon(points: readonly Point[], distance: number): Point[] {
   const edges = points.map(([x1, y1], index) => {
     const [x2, y2] = points[(index + 1) % points.length]!;
@@ -124,7 +107,6 @@ function convexHull(points: readonly Point[]): Point[] {
   return [...buildChain(sorted), ...buildChain(sorted.toReversed())];
 }
 
-/** 外形を手前（下）へ `depth` だけ押し出した、面と側面を合わせた形。 */
 function extrudeTowardViewer(points: readonly Point[], depth: number): Point[] {
   return convexHull([
     ...points,
@@ -140,10 +122,6 @@ function flip(points: readonly Point[], height: number): Point[] {
   return points.map(([x, y]) => [x, height - y]);
 }
 
-/**
- * 駒の形。`outline` は外形、`face` は面取りの内側の面、`solid` は手前の側面まで含めた形、`glyphCenterY` は字の中心の高さ。
- * `defender*` は玉方の向き（頂点を下）にした形。
- */
 export type TsumeShogiPieceShape = {
   height: number;
   outline: string;

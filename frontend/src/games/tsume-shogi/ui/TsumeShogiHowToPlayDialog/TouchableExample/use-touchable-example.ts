@@ -22,18 +22,18 @@ import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shog
 
 type TsumeShogiTouchableExample = {
   board: TsumeShogiExampleBoard;
-  /** 本番のプレイ画面と同じ進み方。詰ませると詰みの演出の間 `clearing`、演出を終えると `result` にする。 */
+
   progress: GameProgress;
   perform: (action: TsumeShogiExampleAction) => void;
   completeClearAnimation: () => void;
 };
 
-/**
- * 触れる例の状態。本番のプレイフックと同じく、攻方の手の後は間を置いて玉方の応手を盤面に指し、詰ませたら詰みの演出を見せる。
- * 音は本番と同じフックで、本番と同じ操作の知らせから鳴らす。詰ませた例では、本番と同じ詰みの音を鳴らす。
- * `example` から例を作るのは最初の描画のときだけで、変わっても例を作り直さない。
- * 押すたびに、指した手が最初の姿と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- */
+
+
+
+
+
+
 export function useTouchableExample(
   example: TsumeShogiHowToPlayExample,
 ): TsumeShogiTouchableExample {
@@ -68,7 +68,7 @@ export function useTouchableExample(
     setOperation({ id: operationIdRef.current, type });
   }
 
-  // 本番と同じく、攻方が指してから間を置いて、玉方の応手を盤面に指す。応手を待つ間は盤面を押しても変わらない。
+
   const turnAwaitingReply = session.defenderReplyPending
     ? session.turns.at(-1)
     : undefined;
@@ -95,15 +95,15 @@ export function useTouchableExample(
     reportChange(hasTsumeShogiExampleChanged(performed.board, example));
   }
 
-  // 本番のプレイ画面と同じく、駒を選んでいる間と成るかの選択肢を出している間の Esc は、遊び方を閉じずにそれを解く。
-  // 最初から駒を選んで見せる例は、触れる前の選びを図の一部として扱い、触れる前の Esc では遊び方を閉じる。
+
+
   useHowToPlayExampleSelection(
     (session.selection !== null || session.promotionChoice !== null) &&
       hasTsumeShogiExampleChanged(board, example),
     () => perform({ type: "cancel" }),
   );
 
-  // 詰みの演出は、受け取る関数が替わると始め直すので、同じ関数を渡し続ける。
+
   const completeClearAnimation = useCallback(() => setClearSettled(true), []);
 
   return { board, progress, perform, completeClearAnimation };

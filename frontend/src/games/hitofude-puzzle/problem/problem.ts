@@ -15,27 +15,17 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/**
- * 解の道は持たない。クリアは規則で判定し（`isHitofudePuzzleSolved`）、問題は一意解なので解との照合は要らない。
- */
 export type HitofudePuzzleProblem = HitofudePuzzleBoard;
 
-/** 盤面サイズは、穴を含む枠の一辺。どのレベルでどの大きさを出すかは難易度の組み合わせ定義が決める。 */
 export const hitofudePuzzleBoardSizes = [5, 6, 7, 8] as const;
 
 export type HitofudePuzzleBoardSize = (typeof hitofudePuzzleBoardSizes)[number];
 
-/**
- * 生成器へ渡す、先読みの重さ（`measureHitofudePuzzleLookaheadLoad`）の目標。一意解に着いた後も、人間向け解法器で
- * 測った先読みの重さがこれに届くまで穴を動かし続ける。0 なら一意解に着いた盤面をそのまま採る。
- * 難易度の判定条件ではなく、候補の分布を上のレベルへ寄せる生成条件。
- */
 export const hitofudePuzzleTargetLookaheadLoads = [0, 2, 4] as const;
 
 export type HitofudePuzzleTargetLookaheadLoad =
   (typeof hitofudePuzzleTargetLookaheadLoads)[number];
 
-/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。 */
 export const HITOFUDE_PUZZLE_GENERATOR_VERSION = "3";
 
 export type HitofudePuzzleGenerationConditions = {
@@ -49,7 +39,6 @@ export type HitofudePuzzleProblemIdentity = {
   conditions: HitofudePuzzleGenerationConditions;
 };
 
-/** 生成器の版が今と違う記録も読み込む。 */
 export type HitofudePuzzleRecordedProblemIdentity = RecordedProblemIdentity;
 
 export type HitofudePuzzleIdentifiedProblem = {
@@ -58,15 +47,10 @@ export type HitofudePuzzleIdentifiedProblem = {
 };
 
 export type HitofudePuzzleSolveWorkload = {
-  /** 道が通るマスの数（なぞる長さ）。 */
   openCellCount: number;
-  /** 人間向け解法器で、局所・分断・パリティの推論で止まり、1段仮置きで進めた局面の数（先読みの回数）。 */
   assumptionCount: number;
-  /** 局面ごとの、仮置きから矛盾が出るまでの推論の手数（最も短いもの）の合計（先読みの量）。 */
   refutationStepCount: number;
-  /** そのうち最も長い先読みの手数。仮置きが無ければ0。 */
   longestRefutationLength: number;
-  /** 始点から解の道を引き進めるときに、全マスを通れなくなる手を含む分岐の数（迷う地点の数）。 */
   fatalBranchCount: number;
 };
 
@@ -90,7 +74,6 @@ export function isHitofudePuzzleSolveWorkload(
     isNonNegativeInteger(refutationStepCount) &&
     isNonNegativeInteger(longestRefutationLength) &&
     isNonNegativeInteger(fatalBranchCount) &&
-    // 最も長い先読みは先読みの手数の合計の一部なので、合計を超えない。
     longestRefutationLength <= refutationStepCount
   );
 }
@@ -100,7 +83,6 @@ export function isHitofudePuzzleWorkloadOfIdentity(
   identity: HitofudePuzzleProblemIdentity,
 ): boolean {
   const { size } = identity.conditions;
-  // 穴の数は生成で決まるので、枠のマスの数を上限にする。
   return workload.openCellCount <= size * size;
 }
 
@@ -111,7 +93,6 @@ export function createHitofudePuzzleProblemIdentity(
 ): HitofudePuzzleProblemIdentity {
   return {
     generatorVersion: HITOFUDE_PUZZLE_GENERATOR_VERSION,
-    // 条件ごとに別の系列になるよう条件を含める。
     seed: `hp-${size}-t${targetLookaheadLoad}-${candidateIndex}`,
     conditions: { size, targetLookaheadLoad },
   };
@@ -129,9 +110,6 @@ export function isHitofudePuzzleTargetLookaheadLoad(
   return hitofudePuzzleTargetLookaheadLoads.some((count) => count === value);
 }
 
-/**
- * 一意解であることは探索を要するので、ここでは確かめない（問題集の生成と検証で確かめる）。
- */
 export function assertHitofudePuzzleProblem(
   problem: HitofudePuzzleProblem,
 ): void {

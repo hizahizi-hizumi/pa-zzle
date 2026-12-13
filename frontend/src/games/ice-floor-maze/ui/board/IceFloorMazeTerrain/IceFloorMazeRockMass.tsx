@@ -16,14 +16,9 @@ type IceFloorMazeRockMassProps = {
   cells: readonly IceFloorMazeStateCell[];
 };
 
-/** 岩場を、マスの縁から内へ寄せる量。角は同じ色の太い線で丸める。 */
 const MASS_INSET = 0.1;
 const MASS_ROUNDING = 0.14;
 
-/**
- * 岩を、隣り合うものをつないだ岩場として描く。1マスずつ同じ石を並べず、並んだ岩を尾根や岩棚の形にして、
- * 氷の通り道と塊を明暗の形で読めるようにする。
- */
 export function IceFloorMazeRockMass({
   board,
   cells,
@@ -51,7 +46,7 @@ export function IceFloorMazeRockMass({
           <path d={iceAreaPath} />
         </clipPath>
       </defs>
-      {/* 影は氷の面にだけ落とし、盤の端の岩場の影を外壁へはみ出させない。 */}
+      { }
       <g clipPath={`url(#${iceClipId})`}>
         <path
           {...outline}

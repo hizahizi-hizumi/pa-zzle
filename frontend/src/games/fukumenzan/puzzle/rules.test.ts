@@ -25,7 +25,6 @@ function parseEquation(text: string): FukumenzanEquation {
   return { addends: left!.split("+"), result: result! };
 }
 
-/** 式の文字列と、同じ形の数字の式（例 `985+515=1500`）を並べて、文字ごとの数字を読む。 */
 function readSolution(equationText: string, digitsText: string): Assignment {
   const solution = new Map<string, FukumenzanDigit>();
   for (const [index, letter] of [...equationText].entries()) {
@@ -55,11 +54,6 @@ function readNumber(word: string, assignment: Assignment): number {
   );
 }
 
-/**
- * 桁の一覧も繰り上がりも使わず、数として足して確かめる素朴な判定器。
- * 一の位から続けて埋まった桁の数 k を数え、足す数の下 k 桁の和の各桁を答えと比べる。
- * 答えの全部の桁が埋まっていれば、和が答えの桁に収まるかも確かめる。
- */
 function judgeNaively(equation: FukumenzanEquation, assignment: Assignment) {
   const words = [...equation.addends, equation.result];
   function isPlaced(letter: string): boolean {
@@ -113,7 +107,6 @@ function judgeNaively(equation: FukumenzanEquation, assignment: Assignment) {
   return { miscalculatedColumns, leadingZeroLetters, solved };
 }
 
-// 足す数が2つで同じ長さ・違う長さの式と、足す数が3つで同じ長さ・違う長さの式の代表。
 const solvedEquations = [
   ["BYK+KTK=TKHH", "985+515=1500"],
   ["LLJH+LHW=JAWCJ", "9913+938=10851"],
@@ -121,10 +114,6 @@ const solvedEquations = [
   ["DBRPR+UTTDR+UDDP=DDUURJ", "18636+92216+9113=119965"],
 ] as const;
 
-/**
- * 途中の対応を作る。半分は文字に無作為な違う数字を置き、半分は解から何文字かを入れ替えて、
- * 一の位から長く埋まって足し算が合う桁と合わない桁が混ざるようにする。どちらも空の文字を残すことがある。
- */
 function createRandomAssignment(
   letters: readonly string[],
   solution: Assignment,
@@ -183,7 +172,6 @@ describe("isFukumenzanSolved", () => {
 
 describe("listFukumenzanMiscalculatedColumns", () => {
   describe("一の位から2桁が埋まり、十の位だけ合わない場合", () => {
-    // 一の位は K + K = 5 + 5 = 10 で H の 0 と合う。十の位は Y + T と繰り上がりで 8 + 2 + 1 = 11 になり、H の 0 と合わない。
     const equation = parseEquation("BYK+KTK=TKHH");
     const state = createState(
       equation,
@@ -222,7 +210,6 @@ describe("listFukumenzanMiscalculatedColumns", () => {
   });
 
   describe("全部の桁が合い、いちばん左の桁から繰り上がる場合", () => {
-    // 56 + 47 = 103 は、どの桁の一の位も答えと合うが、答えの2桁に収まらない。
     const equation = parseEquation("AB+CD=EF");
     const state = createState(
       equation,
@@ -257,14 +244,11 @@ describe("listFukumenzanLeadingZeroLetters", () => {
   test("0 を入れた、2桁以上の数の先頭の文字だけを返すこと", () => {
     const letters = listFukumenzanLeadingZeroLetters(equation, state);
 
-    // N V U F T
     expect(letters).toEqual([2]);
   });
 });
 
 describe("無作為な途中の対応", () => {
-  // 1式2回で、繰り上がりを足さない実装は DBRPR 以外の3式で、空の文字がある桁より左も確かめる実装は NNV 以外の3式で落ちた。
-  // 1式1回では、空の文字がある桁より左も確かめる実装が1式でしか落ちなかった。
   const trialsPerEquation = 2;
   const cases = solvedEquations.map(
     ([equationText, digitsText]) =>

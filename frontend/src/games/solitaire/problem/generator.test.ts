@@ -6,7 +6,6 @@ import {
   type SolitaireProblemIdentity,
 } from "@/games/solitaire/problem/problem";
 
-// 候補番号 0 の配り方。問題集の項目はこの配り方を前提にするので、配り方が変わったら生成器の版を上げる。
 const candidateZeroProblem: SolitaireProblem = {
   columns: [
     [46],

@@ -155,8 +155,6 @@ describe("findSolitairePoolProblemFeatures", () => {
 });
 
 describe("measureSolitaireProblemFeatures", () => {
-  // 列4 は A が2枚あり、一番奥の A より手前に3枚。列5 は K が2枚あり、一番手前の K より奥に3枚。
-  // 列6 は A より手前に2枚。列7 は一番奥が A、一番手前が K で、A より手前と K より奥にどちらも6枚。
   const problem = {
     columns: [
       parseCards("2S"),

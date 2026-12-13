@@ -14,7 +14,6 @@ export type ZukanContinuations = {
   findLatestPlayedGameId: () => string | null;
 };
 
-/** 記録と試行を図鑑に使えるかは確かめない。 */
 function findNewestPlayTimes(
   records: readonly PlayRecord[],
   attempts: readonly PlayAttempt[],
@@ -52,8 +51,6 @@ export function createZukanContinuations(
     return continuation;
   }
 
-  // 履歴を図鑑に使えるかは問題集の索引で確かめ、索引を作るのは重いので、
-  // 最後に遊んだゲームは、記録と試行の最も新しい時刻が新しいゲームから順に、それより新しい続きが見つかったところまでだけ求める。
   function findLatestPlayedGame(): string | null {
     const newestTimes = findNewestPlayTimes(records, attempts);
     const candidates = games

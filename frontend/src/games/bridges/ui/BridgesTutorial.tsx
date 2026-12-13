@@ -54,7 +54,6 @@ import {
 type BridgesTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: BridgesTutorialProgress;
   onClose: () => void;
 };
@@ -64,7 +63,6 @@ type BridgesTutorialProgress = TutorialProgress<
   BridgesTutorialBoardState
 >;
 
-/** 手順を終えてから次の手順の一言と決め手に替えるまでの間。架けた橋が伸びきるのと、その手への応えを見せてから替える。 */
 const NEXT_STEP_DELAY_MS = 900;
 
 const goalBoardState = bridgesTutorial.goal();
@@ -74,10 +72,6 @@ const recap = [
   "全部の島を1つにつなぐと完成です",
 ];
 
-/**
- * 手を引いている間に印の無い所を押されたときの、印の押し直し。印の線を短く濃くして戻す。
- * - `id`: 押されるたびに増やし、続けて押されても押し直す。
- */
 type BridgesTutorialRecall = {
   id: number;
   progress: BridgesTutorialProgress;
@@ -112,12 +106,6 @@ function createEdgeNotice(
       };
 }
 
-/**
- * 辺に重ねる印と応え。
- * - 手順の辺を手順の本数まで架けたら、その辺に応える。
- * - 次に押す辺（操作の手順の辺、手がかりの辺、直す辺）に印を付け、押し直すとき（`recallId`）だけ印の線を濃くする。
- *   指は操作の手順だけに添える。手がかりと直す辺は、指がすぐ下の島の数字を隠すので、輪郭だけにする。
- */
 function getCues(
   { lastMove, moveCount }: BridgesTutorialBoardState,
   markedEdges: readonly number[],
@@ -166,13 +154,11 @@ export function BridgesTutorial({
     useState<BridgesTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<BridgesTutorialProgress | null>(null);
-  // 手を引いている間に手順に無い辺を押したときの進行と、押した辺（盤面の外なら `null`）。
   const [offStepPress, setOffStepPress] = useState<{
     progress: BridgesTutorialProgress;
     edge: number | null;
   } | null>(null);
   const [recall, setRecall] = useState<BridgesTutorialRecall | null>(null);
-  // 手順を終えた手の進行と、その手の前の進行。架けた橋と決め手を残して見せる間は、一言も終えた手順のままにする。
   const [finishedStep, setFinishedStep] = useState<{
     progress: BridgesTutorialProgress;
     previous: BridgesTutorialProgress;
@@ -180,19 +166,16 @@ export function BridgesTutorial({
   const [lingerEndedProgress, setLingerEndedProgress] =
     useState<BridgesTutorialProgress | null>(null);
   const [edgeNotice, setEdgeNotice] = useState<BridgesEdgeNotice | null>(null);
-  // 開き直しても同じ知らせとみなされないよう、もう一度始めても数え直さない。
   const noticeIdRef = useRef(0);
   const situation = getTutorialSituation(bridgesTutorial, progress);
   const guiding = situation.step !== null;
   const solving = progress.phase === "playing";
   const { boardState } = progress;
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 阻まれた手は一瞬だけの違反にならないので、待たずに応える。
   const violationSettled =
     settledViolationProgress === progress ||
     boardState.lastMove?.kind === "blocked";
 
-  // 手順を終えたら、架けた橋と決め手と一言を少し残して見せてから、次の手順か手を離した後へ替える。
   const lingeringProgress =
     solving &&
     finishedStep?.progress === progress &&
@@ -272,12 +255,10 @@ export function BridgesTutorial({
     setProgress(finishTutorialIntro);
   }
 
-  // 阻まれた手は、本番と同じ阻まれた反応を返した後の進行で応える。
   function answerOffStepPress(
     edge: number | null,
     pressedProgress: BridgesTutorialProgress = progress,
   ): void {
-    // 終えた手順を残して見せる間は、終えた手順の一言を保ち、次の手順のルールの一言を飛ばさないよう応えない。
     if (!guiding || !solving || lingeringProgress !== null) {
       return;
     }
@@ -306,7 +287,6 @@ export function BridgesTutorial({
       setFinishedStep({ progress: next, previous: progress });
     }
     setProgress(next);
-    // 交差のルールを伝える前に阻まれた手は違反にならないので、手順に無い手として返す。
     if (next.boardState.lastMove?.kind === "blocked" && !next.violated) {
       answerOffStepPress(edge, next);
     }
@@ -323,7 +303,6 @@ export function BridgesTutorial({
     setProgress(startTutorial(bridgesTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -400,7 +379,6 @@ export function BridgesTutorial({
     : { entry: "play", onReturnToPlay: handleClose };
 
   function getMessage(): TutorialMessage {
-    // 手順に無い手には、前の手で阻まれた一言が残っていても、今押した手への一言で返す。
     if (
       shownStep !== null &&
       lingeringProgress === null &&
@@ -418,7 +396,6 @@ export function BridgesTutorial({
       violationSettled: shownProgress === progress && violationSettled,
     });
     if (shownStep !== null && base === shownStep.message) {
-      // 終えた手順を残して見せる間も、途中の一言かどうかは架け終えた今の盤面で決める。
       return describeBridgesTutorialStep(shownStep, boardState);
     }
     if (hint && base === bridgesTutorial.freePlay) {

@@ -4,13 +4,10 @@ import { cn } from "@/lib/utils";
 
 type FukumenzanCardFaceProps = {
   digit: FukumenzanDigit;
-  /** 先頭の0の知らせ。 */
   noticed?: boolean;
-  /** 運んでいる間、元の場所に残す薄い姿。 */
   lifted?: boolean;
 };
 
-/** 0〜9 の札の面。列にある札・式の文字に入れた札・運んでいる札で同じ面を使う。 */
 export function FukumenzanCardFace({
   digit,
   noticed = false,

@@ -11,9 +11,7 @@ import {
   traceReflectionLaser,
 } from "@/games/reflection/puzzle/laser";
 
-/** 盤面の図の寸法。マス1辺を1とし、外周ヒントの帯・盤面との隙間・盤面を並べる。 */
 const CLUE_TRACK = 0.8;
-/** 隙間は、外周ヒントと端のマスを押し分けられるように取る。 */
 const GAP_TRACK = 0.2;
 const BOARD_OFFSET = CLUE_TRACK + GAP_TRACK;
 
@@ -86,7 +84,6 @@ function getCellCenter(size: number, cellIndex: number): ReflectionPoint {
   return { x: BOARD_OFFSET + column + 0.5, y: BOARD_OFFSET + row + 0.5 };
 }
 
-/** 光路はここから入り、ここへ出る。 */
 export function getReflectionClueInnerEdgeMidpoint(
   size: number,
   { side, index }: ReflectionEntry,
@@ -108,10 +105,6 @@ export function getReflectionBoardOrigin(): ReflectionPoint {
   return { x: BOARD_OFFSET, y: BOARD_OFFSET };
 }
 
-/**
- * 盤面の縁の、外周の位置 `entry` の列（行）の中点から、盤面の内側へ `inset`（マス単位）だけ入った点。
- * 盤面の外枠は盤面の外側に描くので、盤面の縁が外枠の内側の縁になる。
- */
 export function getReflectionLaserEnd(
   size: number,
   entry: ReflectionEntry,
@@ -123,18 +116,11 @@ export function getReflectionLaserEnd(
   return { x: anchor.x - dx * distance, y: anchor.y - dy * distance };
 }
 
-/** 光路の両端を盤面の縁からどれだけ内側に置くか（マス単位）。端の印の大きさに合わせて決める。 */
 export type ReflectionLaserEndInsets = {
-  /** 入った位置（入口の印を置く端）。 */
   entry: number;
-  /** 外へ出た位置（出口の矢印を置く端）。反射は入った位置から出るので、入った側の端もこれを使う。 */
   exit: number;
 };
 
-/**
- * 光路の折れ線。入った端・曲がる／はね返るマスの中心・出た端（吸収ならそのマスの中心）を結ぶ。
- * 両端は盤面の内側に置き、光路が外枠をまたいで外へ出ないようにする。
- */
 export function getReflectionLaserPoints(
   size: number,
   entry: ReflectionEntry,
@@ -160,9 +146,6 @@ export type ReflectionTracedEntry = {
   trace: ReflectionLaserTrace;
 };
 
-/**
- * 全外周からの光路。別の位置へ出る光路は両端から同じ線になるので、先に並ぶ端からの1本だけを残す。
- */
 export function listDistinctReflectionLaserTraces(
   board: ReflectionBoard,
 ): ReflectionTracedEntry[] {

@@ -1,20 +1,10 @@
 import { getHitofudePuzzleCellPosition } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/transitions";
 
-/** 盤面の左上を原点に、マス幅を 1 とした座標。 */
 export type BoardPoint = { x: number; y: number };
 
-/**
- * 指の動きをたどる刻み（マス幅に対する割合）。前の位置から今の位置までをこの刻みでたどり、
- * 速く動いた指がイベントの間に通り越したマスも順に拾う。
- */
 export const FINGER_TRACE_STEP = 1 / 6;
 
-/**
- * 今のマスから隣のマスへ移ったとみなすのに、指が今のマスの縁から外へ出ていなければならない距離（マス幅に対する割合）。
- * 隣のマスの縁から幅のこの割合だけ内側へ入るまで今のマスに残り、手ぶれで縁を行き来しても道が伸び縮みしないようにする。
- * 横と縦で別々に測るので、なぞる向きと平行な縁の近くを動く指も、なぞる向きへは移る。
- */
 export const CELL_SWITCH_INSET = 0.15;
 
 export function findCellAt(size: number, { x, y }: BoardPoint): number | null {
@@ -42,7 +32,6 @@ function findFingerCell(
   current: number,
 ): number {
   const { row, column } = getHitofudePuzzleCellPosition(size, current);
-  // 盤面の外の指は盤面の縁にあるとみなし、外を滑らせた指も縁のマスを1マスずつ移る。
   const x = Math.min(Math.max(point.x, 0), size);
   const y = Math.min(Math.max(point.y, 0), size);
   const nextRow = row + findSwitchOffset(y, row);
@@ -75,7 +64,6 @@ export function listFingerSteps(
       steps.push({
         from: cell,
         to: next,
-        // 斜めに移ったときにどちらの角を先に通るかは、その時点までの指の動きが横と縦のどちらに大きいかで決める。
         horizontalFirst: Math.abs(deltaX) >= Math.abs(deltaY),
       });
       cell = next;

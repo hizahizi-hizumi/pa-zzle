@@ -9,7 +9,6 @@ import { MemoryRouter } from "react-router";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import { MinesweeperPlay } from "@/games/minesweeper/ui/MinesweeperPlay";
 
-/** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }

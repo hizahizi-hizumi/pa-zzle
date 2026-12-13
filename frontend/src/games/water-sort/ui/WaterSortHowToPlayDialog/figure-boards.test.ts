@@ -35,7 +35,6 @@ import {
   type WaterSortHowToPlayFlowStep,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 
-/** 盤面に `moves` を順に注いだ姿。注げない手があれば `null`。 */
 function pourAll(
   state: WaterSortState,
   moves: readonly WaterSortMove[],
@@ -47,7 +46,6 @@ function pourAll(
   return current;
 }
 
-/** 本番で注げる手を `maxMoves` 手まで注いで作れる姿（注がない姿も含む）。 */
 function listReachableStates(
   state: WaterSortState,
   maxMoves: number,
@@ -66,7 +64,6 @@ function listReachableStates(
   return reached;
 }
 
-/** 2手が、どちらも注ぎ先にする試験管のほかに、同じ試験管を動かすか。 */
 function sharesMovingBottle(
   left: WaterSortMove,
   right: WaterSortMove,
@@ -175,7 +172,6 @@ describe("amountRuleExamples", () => {
   });
 });
 
-/** 図の盤面から始める、本番のプレイ。経過時間は使わない。 */
 function startSession(initialState: WaterSortState): WaterSortSession {
   return {
     status: "playing",
@@ -190,11 +186,6 @@ function startSession(initialState: WaterSortState): WaterSortSession {
   };
 }
 
-/**
- * 図の流れの後にそろえ終えたときの、本番の結果の手戻り。
- * 流れの後は、待ったも盤面を戻すも使わずにそろえれば、注ぐ手が総手数とクリア手数に同じだけ足されて手戻りは変わらないので、
- * 流れの直後にそろえ終えたとみなして、本番の結果を作る。手戻りのほかの値は使わない。
- */
 function countBacktrackMoves(session: WaterSortSession): number | null {
   const sessionResult = getWaterSortSessionResult({
     ...session,
@@ -206,7 +197,6 @@ function countBacktrackMoves(session: WaterSortSession): number | null {
     : createWaterSortResult(sessionResult, 1, 1).backtrackMoveCount;
 }
 
-/** 流れの操作を、本番のプレイで1つ行う。 */
 function playStep(
   session: WaterSortSession,
   step: WaterSortHowToPlayFlowStep,
@@ -224,7 +214,6 @@ function playStep(
   }
 }
 
-/** 図の流れのとおりに本番のプレイで操作し、操作ごとの盤面と、最後のプレイを返す。 */
 function playFlow(figure: WaterSortHowToPlayBacktrackFigure): {
   states: WaterSortState[];
   session: WaterSortSession;
@@ -246,7 +235,6 @@ const flows: readonly [string, WaterSortHowToPlayBacktrackFigure][] = [
 describe("backtrackFigures", () => {
   describe.each(flows)("%sの場合", (_, figure) => {
     const frameBottles = figure.frames.map(({ bottles }) => bottles);
-    /** 注ぐ元を選んで見せるコマと、その次の操作。 */
     const selectedFrames = figure.frames.flatMap((frame, index) =>
       frame.selectedBottleIndex === undefined
         ? []

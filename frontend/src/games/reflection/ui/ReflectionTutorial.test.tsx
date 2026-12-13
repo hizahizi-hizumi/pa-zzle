@@ -51,7 +51,6 @@ function performAll(
   );
 }
 
-/** ストックで種類を選んでからマスに置く。同じ種類を選んだままなら、選び直さない。 */
 function place(
   progress: Progress,
   { piece, cellIndex }: { piece: ReflectionPiece; cellIndex: number },
@@ -68,7 +67,6 @@ const playingProgress = finishTutorialIntro(startTutorial(reflectionTutorial));
 const operationSelectedProgress = performAll(playingProgress, [
   { type: "stock", piece: "black-hole" },
 ]);
-/** 操作を教える手順を終え、数字のルールで置くマスを選ばせる手順。 */
 const countingProgress = steps.slice(0, 1).reduce(place, playingProgress);
 const countingWrongCellIndex = cellAt(3, 1);
 const countingWrongSelectedProgress = performAll(countingProgress, [
@@ -80,7 +78,6 @@ const freeSelectedProgress = performAll(releasedProgress, [
   { type: "stock", piece: "backslash" },
 ]);
 const lastFreePlacement = freePlacements.at(-1)!;
-/** 手を離した後の残りを最後の1つの手前まで置き、最後に置くピースを選んだところ。 */
 const beforeSolvedProgress = performAll(
   freePlacements.slice(0, -1).reduce(place, releasedProgress),
   [{ type: "stock", piece: lastFreePlacement.piece }],
@@ -89,7 +86,6 @@ const completedProgress = completeTutorial(
   place(beforeSolvedProgress, lastFreePlacement),
 );
 
-/** 置いた結果を見せ終えて、次の手順の一言と印に替わるまでの間。 */
 const nextStepDelayMs = 1400;
 
 afterEach(() => {
@@ -145,7 +141,6 @@ function getCellAtIndex(cellIndex: number): HTMLElement {
   );
 }
 
-/** 印（`mark`）・指（`pointer`）・印の押し直し（`recall`）・応え（`acknowledgement`）のうち、重ねているもの。 */
 function getCueKinds(element: HTMLElement): string[] {
   return Array.from(
     element.querySelectorAll<HTMLElement>("[data-tutorial-cue]"),
@@ -153,12 +148,10 @@ function getCueKinds(element: HTMLElement): string[] {
   );
 }
 
-/** 盤面の覆いから抜いて、元の明るさで見せているか。 */
 function isSpotlit(element: HTMLElement): boolean {
   return element.querySelector("[data-tutorial-spotlight]") !== null;
 }
 
-/** 盤面の中だけを薄く覆う覆い。 */
 function getFocusScrim(): Element | null {
   return document.querySelector("[data-tutorial-focus-scrim]");
 }
@@ -186,14 +179,12 @@ function getProgressValue(): string | null {
     .getAttribute("aria-valuenow");
 }
 
-/** 完成のときに並べる、覚えたルール。 */
 function listRecap(): (string | null)[] {
   return within(within(getScreen()).getByRole("list", { name: "覚えたルール" }))
     .getAllByRole("listitem")
     .map((item) => item.textContent);
 }
 
-/** 一言。盤面の下の、一言を読み上げる欄にある。 */
 function getMessage(): string {
   const live = document.querySelector("[aria-live='polite']");
   return live?.textContent ?? "";
@@ -260,7 +251,6 @@ describe("ReflectionTutorial", () => {
 
   describe("入口の動きを見せる場合", () => {
     beforeEach(() => {
-      // 場面の動きを終えないままにして、動きの途中を描く。光路は SVG に描くので、SVG の要素も動かせる環境にする。
       Object.defineProperty(Element.prototype, "animate", {
         configurable: true,
         value: vi.fn(

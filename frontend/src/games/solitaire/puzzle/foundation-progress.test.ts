@@ -37,8 +37,6 @@ function toFoundations(counts: readonly number[]): SolitaireFoundations {
 }
 
 describe("findSolitaireFoundationProgress", () => {
-  // 調査コード solitaire_difficulty.py の naive_play（seed の配り方を Random(seed * 17 + 1) で、勝つか詰むまで32回まで）が
-  // 詰んだ局面と、同じ局面での foundation_progress_reachable（20万局面まで）の答え。山札と捨て札の札は `pool` にまとめてある。
   const researchCases = [
     {
       seed: 0,
@@ -177,8 +175,6 @@ describe("findSolitaireFoundationProgress", () => {
   );
 
   describe("組札から戻して置き直すだけの手が残る局面の場合", () => {
-    // 組札は ♠K・♥Q・♦K まで。♣A は ♣2 の下に、♥K は ♣5 の下にあり、空いた列が無いので、どちらの上の札も動かせない。
-    // 組札の ♥Q は列の ♣K の上へ戻せるが、戻しても組札は増えない。
     const state: SolitaireState = {
       columns: [
         [39, 40],
@@ -246,10 +242,6 @@ describe("findSolitaireFoundationProgress", () => {
   });
 });
 
-/**
- * 配った盤面から、無作為に手を打ち進めた途中の盤面を `recordInterval` 手おきに集める。置く手があれば多くは置く手を選び、
- * 組札・捨て札・空いた列のある盤面を作る。
- */
 function listRandomWalkStates(
   random: ProblemRandom,
   walkCount: number,
@@ -284,10 +276,6 @@ function listRandomWalkStates(
   return states;
 }
 
-/**
- * 列に札を無作為に積んだ盤面。組札はマークごとに0〜3枚、山札と捨て札に合わせて0〜6枚を置き、残りを無作為な列へ積む。
- * 列の札は並びになっていなくてよい。
- */
 function createRandomScatteredState(random: ProblemRandom): SolitaireState {
   const counts = solitaireSuits.map(() => Math.floor(random() * 4));
   const remaining = shuffleProblemValues(
@@ -323,10 +311,6 @@ function describeColumnsAndFoundations({
   ]);
 }
 
-/**
- * 山札と捨て札を並びのまま扱って、山札をめくる・戻すを何回か打ってから、山札を押す手でない手を1つ打って行ける局面の、列と組札。
- * めくる・戻すを続けると、山札と捨て札の並びは n + 1 回（n は山札と捨て札の枚数）で元に戻る。
- */
 function listOrderedNextColumnsAndFoundations(state: SolitaireState): string[] {
   const turned: SolitaireState[] = [state];
   const cycleLength = state.stock.length + state.waste.length;
@@ -346,7 +330,6 @@ function listOrderedNextColumnsAndFoundations(state: SolitaireState): string[] {
   );
 }
 
-/** 山札と捨て札を並びのまま扱い、規則の手（めくる・戻すを含む）を1手ずつ打って探す。 */
 function searchWithOrderedStock(
   state: SolitaireState,
   targetCount: number,
@@ -383,7 +366,6 @@ function searchWithOrderedStock(
 }
 
 describe("listPooledNextStates", () => {
-  // 山札の札・列の並び・空いた列・組札から戻す手の扱いを壊すと落ちる最小の道筋の数。
   const states = listRandomWalkStates(
     createProblemSeededRandom("solitaire-pooled-next"),
     4,
@@ -391,7 +373,6 @@ describe("listPooledNextStates", () => {
     3,
   );
 
-  // 1手ごとに行ける列と組札が同じなので、そこから先に行ける列と組札の全体も、解けるかも、組札を増やせるかも同じになる。
   test("無作為な途中の盤面で、山札を札の集まりとして1手で行ける列と組札が、並びのまま山札を押してから1手で行ける列と組札と同じであること", () => {
     const mismatched = states.filter(
       (state) =>
@@ -415,14 +396,11 @@ describe("listPooledNextStates", () => {
 
 describe("searchSolitaireFoundationCount", () => {
   const random = createProblemSeededRandom("solitaire-foundation-progress");
-  // 組札へ運ぶ手・列へ動かす手の扱いを壊すと落ちる最小の盤面の数。
   const states = Array.from({ length: 9 }, () =>
     createRandomScatteredState(random),
   );
   const maxVisitedStates = 5_000;
 
-  // 解けるかは、組札の札を列へ戻す手で調べる局面がすぐ上限を超え、無作為な盤面では答えがほとんど決まらないので、組札を増やせるかで突き合わせる。
-  // 解けるかも含めて答えが同じであることの根拠は、1手で行ける列と組札が同じこと（listPooledNextStates のテスト）。
   test("無作為に積んだ盤面で、山札を札の集まりとして扱っても、並びのまま扱っても、決まった組札を増やせるかの答えが同じであること", () => {
     const answers = states.map((state) => {
       const targetCount = countSolitaireFoundationCards(state.foundations) + 1;

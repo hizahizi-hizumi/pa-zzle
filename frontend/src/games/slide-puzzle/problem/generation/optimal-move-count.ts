@@ -10,16 +10,13 @@ import type {
 } from "@/games/slide-puzzle/puzzle/state";
 
 type SlidePuzzleOptimalMoveCounterOptions = {
-  /** 1 問あたりに展開するノード数の上限。3×3 は表を引くので使わない。 */
   nodeLimit?: number;
 };
 
-/** 探索が上限に達して最短手数を求められなかった盤面では `null` を返す。 */
 export type SlidePuzzleOptimalMoveCounter = (
   board: SlidePuzzleBoard,
 ) => number | null;
 
-/** 5×5 のパターンデータベースは構築に数分・数百 MB を使うので、問題集の事前生成と分析だけで作る。 */
 export function createSlidePuzzleOptimalMoveCounter(
   boardSize: SlidePuzzleBoardSize,
   { nodeLimit }: SlidePuzzleOptimalMoveCounterOptions = {},

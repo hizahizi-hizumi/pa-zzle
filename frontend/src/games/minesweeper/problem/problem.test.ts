@@ -5,7 +5,6 @@ import {
 } from "@/games/minesweeper/problem/problem";
 
 describe("countMinesweeperMinimumOpenCount", () => {
-  // 0 1 * 1 0
   const board = { rows: 1, columns: 5, mineCellIndices: [2] };
 
   test("未開示の0のマスは連鎖で開く範囲ごとに1回と数えること", () => {

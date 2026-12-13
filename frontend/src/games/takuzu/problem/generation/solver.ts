@@ -11,10 +11,6 @@ import {
   type TakuzuBoard,
 } from "@/games/takuzu/puzzle/board";
 
-/**
- * 初期配置に合う完成盤の数。`2` は「2つ以上」を表す。
- * 一意性の確認には 0 / 1 / 2以上 の区別で足りるので、2つ目を見つけた時点で探索を打ち切る。
- */
 export type TakuzuSolutionCount = 0 | 1 | 2;
 
 export type TakuzuSolutionSearchResult = {
@@ -68,9 +64,6 @@ function toBoard(
   return { size, cells };
 }
 
-/**
- * 行ごとに合法な並びを選び、列の個数・3連続・行の重複で枝を刈る。列の重複は全行が決まってから確かめる。
- */
 function searchSolutions(
   givens: TakuzuBoard,
   { solutionLimit, random }: SearchOptions,

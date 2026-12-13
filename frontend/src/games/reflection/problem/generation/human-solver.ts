@@ -19,10 +19,6 @@ import {
   stepReflectionPosition,
 } from "@/games/reflection/puzzle/laser";
 
-/**
- * 仕様の推論の深さ。`1` 単一ヒント、`2` 直接整合性、`3` 制約伝播、`4` 在庫、`5` 仮定と矛盾。
- * どのレベルでも、光路は通るマスごとに1つのピース（または空き）を決めた並びとして扱い、同じマスを2回通るなら同じピースとみなす。
- */
 export const reflectionReasoningLevels = [1, 2, 3, 4, 5] as const;
 
 export type ReflectionReasoningLevel =
@@ -34,17 +30,6 @@ export type ReflectionHumanSolveInput = {
   clues: readonly ReflectionClue[];
 };
 
-/**
- * - `solved`: 推論レベル1〜5のどこかで、手持ちの全ピースの置き場所が決まった。`highestLevel` はそこまでに使った最も深いレベル。
- * - `unresolved`: 5まで使っても置き場所が決まらないマスが残った（評価不能）。
- * - `assumption-limit-reached`: レベル5で候補を仮に置いて試す回数が上限に達し、まだ決まらないマスが残った（評価不能）。
- * - `contradiction`: 外周ヒントと手持ちに合う配置が無い。
- *
- * - `fixedPieceCountByLevel`: 各レベルの推論で新しく置き場所が決まったピースの数。添字0がレベル1。
- * - `propagationRoundCount`: 直接整合性・在庫の適用で候補が変わった回数（レベル2の1回を含む）。
- * - `assumptionTestCount` / `assumptionEliminationCount`: レベル5で仮に置いた回数と、矛盾で除いた候補の数。
- * - `unresolvedCellCount`: まだピースが入り得るのに決まらないマスの数。`contradiction` では全マス数。
- */
 export type ReflectionHumanSolveTrace = {
   status:
     | "solved"
@@ -59,23 +44,13 @@ export type ReflectionHumanSolveTrace = {
   unresolvedCellCount: number;
 };
 
-/**
- * - `observeDomains`: 候補を絞るたびに、各マスの候補（マスの番号 `code` を `1 << code` のビットで表す）を受け取る。
- *   既知の解を候補から落とさないことを確かめるために使う。
- */
 export type ReflectionHumanSolveOptions = {
   observeDomains?: (domains: Readonly<Uint8Array>) => void;
-  /**
-   * 手持ちと外周ヒントに合う配置（問題の解）。推論は解を候補から落とさないので、解と同じピースを仮に置く試しは矛盾しない。
-   * 渡すとその試しの伝播を省く（試した回数には数える）。結果は渡さないときと同じで、仮定を試す推論レベル5の分析が速くなる。
-   */
   knownSolution?: ReflectionBoard;
 };
 
-/** マスごとの、まだ置ける可能性のあるマスの番号の集合（ビット）。 */
 type Domains = Uint8Array;
 
-/** 光の状態 `cellIndex * 4 + 進む向き`。 */
 type LaserState = number;
 
 const absorbed = -1;
@@ -87,14 +62,6 @@ type SolverClue = {
   distance: number;
 };
 
-/**
- * - `transitions`: 状態とマスの番号から決まる遷移。吸収なら `absorbed`、盤面の外へ出るなら `-(2 + 出た外周位置の並び順)`、
- *   盤面の中へ進むなら次の状態。
- * - `required`: マスの番号ごとの必要数。空きマスも含む。
- * - `reached` / `viable` / `layers`: ヒント1本の光路を探す前に、届く状態と終われる状態を距離ごとに求める作業領域。
- *   距離と状態の組で引く。
- * - `clueAnalysisRecords`: ヒントごと（外周位置の並び順）の解析結果の控え。
- */
 type SolverContext = {
   cellCount: number;
   stateCount: number;
@@ -217,7 +184,6 @@ function createContext(
   };
 }
 
-/** 遷移 `transition` が `depth` マス目で起きたとき、ヒントどおりに光路が終わるか。 */
 function endsAsClue(
   clue: SolverClue,
   transition: number,
@@ -237,7 +203,6 @@ function endsAsClue(
   return outcome === clue.outcome;
 }
 
-/** ヒントの距離に達する前に盤面の中を進むなら次の状態、そうでなければ `-1`。 */
 function continuesInside(
   clue: SolverClue,
   transition: number,
@@ -246,7 +211,6 @@ function continuesInside(
   return transition >= 0 && depth < clue.distance ? transition : -1;
 }
 
-/** ヒントの入口から前向きに、距離ごとに光が届き得る状態を `layers` の距離 `depth` の区間へ並べ、距離ごとの個数を返す。 */
 function listReachedStates(
   context: SolverContext,
   domains: Domains,
@@ -284,10 +248,6 @@ function listReachedStates(
   return layerSizes;
 }
 
-/**
- * 後ろ向きに、ヒントどおりに終われる状態へ印を付ける。同じマスを2回通るときに別のピースとして扱う並びも含むので、
- * 光路を探すときの枝刈りにだけ使う（印の無い状態からは、どう置いてもヒントどおりに終われない）。
- */
 function markViableStates(
   context: SolverContext,
   domains: Domains,
@@ -319,14 +279,6 @@ function markViableStates(
   }
 }
 
-/**
- * 1本のヒントを満たす光路をすべて並べた結果。光路は、通るマスごとに1つのピース（または空き）を決めた並びで、
- * 同じマスを2回通るなら同じピースとして扱う。
- * - `usable`: 光路を並べ切れた。並べ切れないほど多いヒントは、人間もまだ使えないとみなし、候補を絞らない。
- * - `feasible`: ヒントを満たす光路が1つ以上ある。
- * - `usedCodes`: マスごとの、どれかの光路でそのマスに使われる番号。どの光路も通らないマスは0。
- * - `mustCells`: どの光路も必ず通るマス。
- */
 type ClueAnalysis =
   | { usable: false }
   | {
@@ -336,19 +288,8 @@ type ClueAnalysis =
       mustCells: Uint8Array;
     };
 
-/**
- * ヒント1本の光路を並べるときの探索量の上限。置き場所の決まっていないマスが多いうちは長いヒントの光路が膨大になるため。
- * 上限を10倍にしても、分析スクリプトの問題集合（3,300問）で最高推論レベルが変わるのは8問で、どれも1段浅くなるだけ。
- */
 const MAXIMUM_PATH_SEARCH_STEPS_PER_CLUE = 20_000;
 
-/**
- * ヒント1本の解析結果の控え。候補は推論が進むほど絞られる一方なので、控えた時の候補の部分集合で、光路の探索が
- * たどり得る状態（前向きに届き、後ろ向きにヒントどおり終われる状態）のマスの候補が同じなら、探索は同じ道筋をたどり、
- * 探索量の上限に達するかどうかも含めて同じ結果になる。
- * 残り数は、探索中に通した判定（光路の使う数 < 残り数）がすべて通り、止めた判定がすべて止まる範囲（控えた時以下で、
- * 通した判定の最大の数より大きい）なら同じ結果になる。
- */
 type ClueAnalysisRecord = {
   domains: Domains;
   traversableCells: readonly number[];
@@ -357,7 +298,6 @@ type ClueAnalysisRecord = {
   analysis: ClueAnalysis;
 };
 
-/** ヒント1本ごとに控えておく解析結果の数。仮定を試す間は、仮定を置く前の候補での控えが繰り返し使える。 */
 const CLUE_ANALYSIS_RECORDS_PER_CLUE = 8;
 
 function canReuseClueAnalysis(
@@ -389,10 +329,6 @@ function canReuseClueAnalysis(
   );
 }
 
-/**
- * - `remainingByCode`: 番号ごとの、まだ置き場所の決まっていないマスへ使える残り数。指定すると、1本の光路が
- *   置き場所の決まっていないマスへ使う数をこの残り数までに限る（手持ちの残り数と光路を行き来する推論）。
- */
 function analyzeClue(
   context: SolverContext,
   domains: Domains,
@@ -414,7 +350,6 @@ function analyzeClue(
   return record.analysis;
 }
 
-/** 後ろ向きの印が付いた（光路の探索がたどり得る）状態のマス。 */
 function listTraversableCells(
   context: SolverContext,
   clue: SolverClue,
@@ -468,7 +403,6 @@ function searchCluePaths(
   const pathVisitCounts = new Uint8Array(cellCount);
   const pathCells: number[] = [];
   const pathCodeCounts = new Array<number>(codeCount).fill(0);
-  /** 見つけた光路の数と、マスごとの、そのマスを通った光路の数。全光路が通るマスが必ず通るマス。 */
   let pathCount = 0;
   const pathCountByCell = new Int32Array(cellCount);
   const lastPathByCell = new Int32Array(cellCount);
@@ -485,7 +419,6 @@ function searchCluePaths(
     }
   }
 
-  /** 探索量の上限に達したら `false`。 */
   function extendPath(depth: number, state: LaserState): boolean {
     searchSteps += 1;
     if (searchSteps > MAXIMUM_PATH_SEARCH_STEPS_PER_CLUE) {
@@ -560,7 +493,6 @@ function searchCluePaths(
   return toRecord({ usable: true, feasible: true, usedCodes, mustCells });
 }
 
-/** マスを番号に固定してもヒントを満たせるか。そのマスを通らない光路か、そのマスでその番号を使う光路があれば満たせる。 */
 function isConsistentWithClue(
   analysis: ClueAnalysis,
   cellIndex: number,
@@ -573,11 +505,6 @@ function isConsistentWithClue(
   );
 }
 
-/**
- * 直接整合性（レベル2の1回分）。各マスの各候補を固定したとき、全ヒントのどれかが満たせなくなる候補を除く。
- * 全マスを呼び出し時の候補に照らしてから、まとめて更新する。
- * `limitsPathsByRemaining` を指定すると、光路が使えるピースを手持ちの残り数までに限る（レベル4以降）。
- */
 function applyCandidateConsistency(
   context: SolverContext,
   domains: Domains,
@@ -626,7 +553,6 @@ function countFixedCodes(domains: Domains): number[] {
   return fixed;
 }
 
-/** 番号ごとの、置き場所の決まっていないマスへまだ使える数。 */
 function countRemainingCodes(
   context: SolverContext,
   domains: Domains,
@@ -659,10 +585,6 @@ function isInventoryFeasible(
   );
 }
 
-/**
- * 在庫の推論。ある番号を必要数だけ置き終えたら他のマスから除き、置けるマスの数が必要数ちょうどならそこへ置く。
- * 変化が無くなるまで繰り返す。
- */
 function applyInventory(
   context: SolverContext,
   domains: Domains,
@@ -710,7 +632,6 @@ function isSameDomains(left: Domains, right: Domains): boolean {
   return left.every((domain, cellIndex) => domain === right[cellIndex]);
 }
 
-/** 仮定をせず、直接整合性と在庫を変化が無くなるまで繰り返す。`rounds` は候補が変わった回数。 */
 function propagateWithoutAssumption(
   context: SolverContext,
   start: Domains,
@@ -745,7 +666,6 @@ function countFixedPieces(domains: Domains): number {
   return count;
 }
 
-/** 手持ちの全ピースの置き場所が決まったか。空きマスが決まっているかは問わない。 */
 function isPlacementComplete(
   context: SolverContext,
   domains: Domains,
@@ -766,7 +686,6 @@ function countUnresolvedCells(domains: Domains): number {
   return count;
 }
 
-/** 単一ヒント: 各ヒントが単独で1つに絞った必ず通るマスをその番号に決める。別々のヒントが違う番号に絞ったら矛盾。 */
 function applySingleClueDeduction(
   context: SolverContext,
   domains: Domains,
@@ -797,15 +716,10 @@ function applySingleClueDeduction(
   return { feasible: true, domains: updated };
 }
 
-/**
- * 1問の分析で候補を仮に置いて試す回数の上限。これを超えても決まらない問題は、仮定の帰結を読む推論として人間の挑戦を
- * 見積もれないので評価不能にする。分析の時間の上限を回数で決めておく役も持つ。
- */
 const MAXIMUM_ASSUMPTION_TESTS = 1000;
 
 type AssumptionCounter = { tests: number; limitReached: boolean };
 
-/** 仮定と矛盾で除ける最初の候補（マスの並び順・番号順）を除く。除ける候補が無いか、試す回数の上限に達したら `null`。 */
 function eliminateFirstContradictingAssumption(
   context: SolverContext,
   domains: Domains,
@@ -1009,13 +923,6 @@ const levelSolvers = [
   context: SolverContext,
 ) => LevelOutcome)[];
 
-/**
- * 外周ヒントと手持ちから、人間の推論をレベル1から順に使って置き場所を決めていく。
- * 浅いレベルで決まり切ればそこで止め、決まり切らなければ次のレベルの推論を加える。
- * 仮定の順はマスの並び順・番号順、光路の探索量の上限は歩数で固定しているので、同じ入力には同じ結果を返す。
- * レベルの手順は研究用 Python（`docs/パズル/導入調査/リフレクション/調査コード/reflection_difficulty_experiment.py` の `analyze_problem`）と同じ。
- * 光路の扱いは Python より厳密で（同じマスを別のピースとして通る並びと、残り数を超える並びを除く）、推論レベルは浅く出る。
- */
 export function traceReflectionHumanSolve(
   input: ReflectionHumanSolveInput,
   { observeDomains, knownSolution }: ReflectionHumanSolveOptions = {},

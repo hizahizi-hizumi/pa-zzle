@@ -20,7 +20,6 @@ const zeroPieceOrdinals = {
 
 export function NotFoundView() {
   const [areaRef, area] = useElementSize<HTMLElement>();
-  // 凸凹の模様はページを開くたびに変え、リサイズや再レンダーではピースの位置と噛み合わせを保つため変えない。
   const [jigsawSeed] = useState(createJigsawSeed);
   const [pieceStatuses, setPieceStatuses] = useState<
     Record<ZeroPieceId, SnapPieceStatus>
@@ -34,7 +33,6 @@ export function NotFoundView() {
   return (
     <section ref={areaRef} className="relative flex-1 overflow-x-clip">
       {layout && (
-        // 領域の高さは利用可能な高さとして測るため、盤面は領域を押し広げない絶対配置にし、足りない分は縦スクロールで見せる。
         <div
           className="absolute inset-x-0 top-0 bg-background"
           style={{ height: layout.height }}
@@ -50,7 +48,7 @@ export function NotFoundView() {
             outlinePath={layout.boardOutlinePath}
             width={layout.width}
           />
-          {/* 見出しは盤面に印刷された文字として、背景の継ぎ目の上・前面の継ぎ目の下に描く。 */}
+          { }
           <h1
             className="absolute inset-x-0 -translate-y-1/2 px-4 text-center text-screen-title text-foreground"
             style={{

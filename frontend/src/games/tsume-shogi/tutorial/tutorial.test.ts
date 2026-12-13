@@ -65,7 +65,6 @@ function perform(progress: Progress, action: TsumeShogiTutorialAction) {
   return performTutorialAction(tsumeShogiTutorial, progress, action);
 }
 
-/** 駒（持駒）を選び、行き先の升を押す。成・不成を選ぶ所では手のとおりに選ぶ。 */
 function selectAndPlay(progress: Progress, move: TsumeShogiMove): Progress {
   const selected = perform(
     progress,
@@ -122,7 +121,6 @@ const captureStepIndex = getStepIndex(
 );
 const handStepIndex = getStepIndex((step) => step.introducedRuleId === "hand");
 
-/** 駒（持駒）から指せる手のうち、行き先の升ごとの手。成・不成は同じ行き先にまとめる。 */
 function groupBySource(
   moves: readonly TsumeShogiMove[],
   source: TsumeShogiMove,
@@ -143,7 +141,6 @@ function groupBySource(
   return groups;
 }
 
-/** 王手の後、玉方が王手した駒を取って逃れるか。 */
 function isRefutedByCapture(
   position: TsumeShogiPosition,
   check: TsumeShogiMove,
@@ -154,7 +151,6 @@ function isRefutedByCapture(
   return refutation !== null && isSameTsumeShogiSquare(refutation.to, check.to);
 }
 
-/** 作意の攻方の手番ごとの、指す前の局面と残りの手数。 */
 const attackerTurns = [0, 2, 4, 6].map((index) => ({
   position: problem.mainLine
     .slice(0, index)
@@ -191,7 +187,6 @@ function exploreFreePlay(
       if (undone !== progress) {
         nexts.push(undone);
       }
-      // 王手にならない手と指せない手は盤面を変えないので含めない。
       if (getTsumeShogiSessionPhase(session) === "attacker") {
         for (const check of listTsumeShogiAttackerChecks(session.puzzleState)) {
           nexts.push(

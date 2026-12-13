@@ -5,10 +5,6 @@ import {
 } from "@/games/solitaire/problem/generation/reading-model";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
-/**
- * 解けるかを確かめる解法器の手の範囲と上限。調査コードの `survey` と同じく狭い手の範囲から順に解き、
- * どれでも解き筋が見つからなければ、規則の手をすべて使う読むモデル（`resurvey5`）で解き直す。
- */
 const solutionSearches: readonly {
   options: ReadingModelOptions;
   limit: number;
@@ -75,7 +71,6 @@ const solutionSearches: readonly {
   },
 ];
 
-/** 配った盤面の解き筋（読むモデルの手）。どの解法器でも見つからなければ `null`。 */
 export function findSolitaireSolution(
   problem: SolitaireProblem,
 ): readonly ReadingMove[] | null {

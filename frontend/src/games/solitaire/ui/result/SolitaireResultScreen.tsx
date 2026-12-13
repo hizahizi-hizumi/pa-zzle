@@ -20,7 +20,6 @@ type SolitaireResultScreenProps = GamePlayResultScreenProps<
   SolitaireResult
 >;
 
-/** 主な成績は、打った運びを取り消さなかったことと速さ。内訳には、取り消した手が生じる待った・盤面を戻すの回数を添える。 */
 export function SolitaireResultScreen({
   difficulty,
   result,

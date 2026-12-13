@@ -15,29 +15,29 @@ import {
   ZUKAN_PIECE_MATERIAL,
 } from "@/features/zukan/ui/zukan-piece-material";
 
-/** 結果のピースを立体で描く場面。1つの WebGL の文脈を持ち、`dispose` で文脈ごと手放す。 */
+
 export type ZukanPieceScene = {
-  /** 縦の軸まわりに `turn`（ラジアン）だけ回した姿を描く。0 で正面。 */
+
   render(turn: number): void;
-  /** 描く大きさ（CSS の px）と、画素の細かさ。 */
+
   resize(sizePx: number, pixelRatio: number): void;
-  /** それまでに描いた姿を、GPU が描き終えたら解決する。 */
+
   drawn(): Promise<void>;
   dispose(): void;
 };
 
 type ZukanPieceSceneOptions = {
-  /** ピースの輪郭。マスの左上を原点、1辺を 1 とする SVG の座標。 */
+
   path: string;
-  /** 面の色。CSS の色の書き方なら何でもよい。 */
+
   faceColor: string;
 };
 
-/** 画面の縦に対する視野の角度（度）。遠くから狭く見て、平面のピースとほとんど同じ見え方にする。 */
+
 const FIELD_OF_VIEW_DEG = 16;
-/** 描く範囲の半分の大きさ。平面のピースの SVG と同じく、ピースの1辺の2倍の正方形を描く。 */
+
 const VIEW_HALF = 1;
-/** 曲がった辺を分ける細かさと、面のつながりを滑らかに見せる角度の上限。 */
+
 const CURVE_SEGMENTS = 20;
 const CREASE_ANGLE_RAD = Math.PI / 6;
 
@@ -54,7 +54,7 @@ void main() {
 }
 `;
 
-// 光と陰は線形の色で求め、面の階調と縁の稜線は、平面のピースと同じく sRGB の色の上で白と黒を重ねる。
+
 const FRAGMENT_SHADER = /* glsl */ `
 uniform vec3 uFace;
 uniform vec3 uSide;
@@ -127,12 +127,12 @@ void main() {
 }
 `;
 
-/** CSS の色を、sRGB の 0〜1 の値にする。 */
+
 function readCssColor(color: string): Vector3 {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
-  // 既定の画布は GPU に置かれ、そこから読み出す間は主スレッドが止まるので、読み出し用の画布にする。
+
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (context === null) return new Vector3(0.5, 0.5, 0.5);
   context.fillStyle = color;
@@ -141,13 +141,13 @@ function readCssColor(color: string): Vector3 {
   return new Vector3(r / 255, g / 255, b / 255);
 }
 
-/** sRGB の色を、線形の明るさで `amount` だけ深くする。 */
+
 function deepen(color: Vector3, amount: number): Vector3 {
   const factor = (1 - amount) ** (1 / 2.2);
   return color.clone().multiplyScalar(factor);
 }
 
-/** SVG の座標（y が下向き）の輪郭を、ピースの中心を原点とし y が上向きの形にする。 */
+
 function toShape(path: string): Shape {
   const shape = new Shape();
   const commands = path.matchAll(/([MLCZ])([^MLCZ]*)/g);
@@ -179,7 +179,7 @@ function createGeometry(path: string) {
     bevelEnabled: true,
     bevelThickness: bevelWidth,
     bevelSize: bevelWidth,
-    // 面取りを輪郭の内側に取り、横から見た縁を平面のピースの輪郭に合わせる。
+
     bevelOffset: -bevelWidth,
     bevelSegments: 1,
   });
@@ -189,10 +189,10 @@ function createGeometry(path: string) {
   return geometry;
 }
 
-/**
- * それまでに送った描画を GPU が終えたら解決する。終わりを問えない WebGL 1 では、次の描画の機会に解決する。
- * 待つ間も主スレッドを止めないよう、終わったかを描画の機会ごとに問う。
- */
+
+
+
+
 function gpuDrawn(
   gl: WebGLRenderingContext | WebGL2RenderingContext,
 ): Promise<void> {
@@ -221,10 +221,10 @@ function gpuDrawn(
   });
 }
 
-/**
- * ピースを立体で描く場面を作る。WebGL が使えなければ `null`。
- * 正面を向いた姿が、同じ大きさの平面のピース（`ZukanPieceSurface`）と重なるように見る。
- */
+
+
+
+
 export function createZukanPieceScene(
   canvas: HTMLCanvasElement,
   { path, faceColor }: ZukanPieceSceneOptions,
@@ -245,7 +245,7 @@ export function createZukanPieceScene(
   const material = ZUKAN_PIECE_MATERIAL;
   const camera = new PerspectiveCamera(FIELD_OF_VIEW_DEG, 1, 0.1, 100);
   const halfAngle = (FIELD_OF_VIEW_DEG * Math.PI) / 360;
-  // 正面の面（手前へ厚みの半分）が、描く範囲にちょうど収まる距離から見る。
+
   const distance = VIEW_HALF / Math.tan(halfAngle) + material.thickness / 2;
   camera.position.set(0, 0, distance);
   camera.lookAt(0, 0, 0);
@@ -253,7 +253,7 @@ export function createZukanPieceScene(
   const face = readCssColor(faceColor);
   const light = material.lightDirection;
   const sceneLight = new Vector3(light.x, -light.y, light.z).normalize();
-  // 上の辺と下の辺の、45度の面取りが光に向く度合い。
+
   const bevelToward =
     Math.SQRT1_2 * (Math.abs(sceneLight.y) + sceneLight.z) - sceneLight.z;
   const bevelAway =
@@ -266,7 +266,7 @@ export function createZukanPieceScene(
       uFace: { value: face },
       uSide: { value: deepen(face, material.sideDepth) },
       uBack: { value: deepen(face, material.backDepth) },
-      // 場面の座標は y が上向きなので、画面の座標の光の向きの y を返す。
+
       uLight: { value: sceneLight },
       uBevelToward: { value: bevelToward },
       uBevelAway: { value: bevelAway },

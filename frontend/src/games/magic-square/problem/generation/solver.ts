@@ -6,18 +6,11 @@ import {
 } from "@/games/magic-square/puzzle/board";
 import { type ProblemRandom, shuffleProblemValues } from "@/games/problem-seed";
 
-/** 生成で扱う盤面。数を行優先に並べ、空きは 0 にする。 */
 export type MagicSquareGrid = readonly number[];
 
-/** 問題として採るかを確かめるときの、完全な解法器の止め方。2解で止め、200万節点で打ち切る。 */
 export const MAGIC_SQUARE_EXACT_SOLUTION_LIMIT = 2;
 export const MAGIC_SQUARE_EXACT_NODE_CAP = 2_000_000;
 
-/**
- * 数 1〜n² の集まり。6×6 は 1〜36 で 37 ビット要り、JavaScript のビット演算（32 ビット）に収まらないので、
- * 数 v を、v が 32 未満なら `low` のビット v、32 以上なら `high` のビット v−32 に置く。
- * ビットの低い順が数の小さい順になり、調査コードの整数1つの集まりと同じ順に数を取り出せる。
- */
 type ValueSet = { low: number; high: number };
 
 const WORD_BITS = 32;
@@ -47,12 +40,10 @@ function singleValue(value: number): ValueSet {
     : { low: 0, high: (1 << (value - WORD_BITS)) >>> 0 };
 }
 
-/** 1語の中で、ビット `from` から `to` まで（両端を含む）を立てた値。 */
 function wordRange(from: number, to: number): number {
   return from > to ? 0 : (2 ** (to + 1) - 2 ** from) >>> 0;
 }
 
-/** 解法器が使う盤面の形。マスは行優先の番号、列は横・縦・斜め（左上から・右上から）の順。 */
 type SolverGeometry = {
   size: number;
   cellCount: number;
@@ -89,7 +80,6 @@ function getSolverGeometry(size: number): SolverGeometry {
   return geometry;
 }
 
-/** 数 `from`〜`to` の集まり。1 と n² の外は切る。 */
 function rangeOfValues(from: number, to: number, maxValue: number): ValueSet {
   const first = Math.max(from, 1);
   const last = Math.min(to, maxValue);
@@ -106,10 +96,6 @@ function rangeOfValues(from: number, to: number, maxValue: number): ValueSet {
   };
 }
 
-/**
- * 列ごとの、その列の空いたマスに入りうる数（緩めた上下限）を書く置き場。節点ごとに書き直す。
- * 分けるマスとその候補は、次の節点へ進む前に読み終えるので、どの深さでも同じ置き場を使える。
- */
 type AllowedValues = {
   low: Uint32Array;
   high: Uint32Array;
@@ -128,7 +114,6 @@ function createAllowedValues(geometry: SolverGeometry): AllowedValues {
   };
 }
 
-/** 集まりの数を、小さい順に `out` へ書き、書いた数を返す。 */
 function writeValues(low: number, high: number, out: Int32Array): number {
   let count = 0;
   let rest = low;
@@ -148,11 +133,6 @@ function writeValues(low: number, high: number, out: Int32Array): number {
   return count;
 }
 
-/**
- * 列ごとに、その列の空いたマスに入りうる数（緩めた上下限）を `allowed` に書く。成り立たない列があれば `false`。
- * 空いたマスが k 個の列は、残りの合計を、使っていない数の小さい方 k 個の和から大きい方 k 個の和までに収める。
- * 空いたマスが1つの列は、残りの合計そのものが使っていない数なら、その数だけにする。
- */
 function writeLineAllowedValues(
   geometry: SolverGeometry,
   grid: readonly number[],
@@ -223,21 +203,12 @@ function writeLineAllowedValues(
 }
 
 export type MagicSquareSolverOptions = {
-  /** この数の解を見つけたら止める。 */
   limit?: number;
-  /** 調べた節点がこの数を超えたら打ち切る。`null` なら打ち切らない。 */
   nodeCap?: number | null;
-  /** 渡すと、分けるマスに入れる数の順を、この乱数で並べ替える。乱択の魔方陣を作るときに使う。 */
   random?: ProblemRandom;
-  /** 見つけた解を返すか。 */
   collect?: boolean;
 };
 
-/**
- * - `count`: 見つけた解の数（`limit` で止める）。
- * - `nodes`: 調べた節点の数。打ち切ったときは上限を1つ超えた数になる。
- * - `capped`: 節点の上限で打ち切ったか。打ち切ったときの `count` は、それまでに見つけた数。
- */
 export type MagicSquareSolverResult = {
   count: number;
   nodes: number;
@@ -245,12 +216,6 @@ export type MagicSquareSolverResult = {
   solutions: number[][];
 };
 
-/**
- * 与える数から解を数える完全な解法器。各節点で、列ごとの上下限から空いたマスの候補を作り、
- * 候補の最も少ないマス（同数なら番号の小さいマス）に入れる数で分ける。
- * 調査コード（`magic_square_difficulty.py` の `count_solutions`）と同じ順に調べるので、節点の数も同じになる。
- * 同じ数が2つある盤面は、調べずに解なしとする。
- */
 export function countMagicSquareSolutions(
   size: number,
   givens: MagicSquareGrid,

@@ -22,16 +22,12 @@ const pieceTypes = [
   "promPawn",
 ] as const satisfies readonly TsumeShogiPieceType[];
 
-/** 柘植の柾目の濃さ。緻密な材で木目は目立たないので、面の色にごく淡く重ねる。 */
 const TSUGE_GRAIN_OPACITY = 0.06;
-/** 虎斑の濃さ。等倍では柄を主張させず、木地の揺らぎとして見える濃さに抑える。 */
 const TSUGE_FIGURE_OPACITY = 0.08;
 
-/** 柘植の木目の1枚の大きさ（駒の座標 0.1mm）。駒2枚分ほどにし、模様ごとに位置をずらして同じ模様が並ばないようにする。 */
 const TSUGE_TILE_WIDTH = 600;
 const TSUGE_TILE_HEIGHT = 660;
 
-/** 柘植の木目の模様の向き（度）と位置（0.1mm）。柾目がわずかに傾き、位相がずれて、同じ模様が並ばないようにする。 */
 const tsugeFaceVariants = [
   { rotate: -4, x: 0, y: 0 },
   { rotate: 2, x: 137, y: 61 },
@@ -45,35 +41,24 @@ const tsugeFaceVariants = [
 
 const liftedShadowKinds = ["ambient", "core"] as const;
 type LiftedShadowKind = (typeof liftedShadowKinds)[number];
-/** 持ち上げた駒の影のぼけ（駒の座標 0.1mm）。盤から遠い影ほど大きくぼける。 */
 const liftedShadowBlurs = {
   ambient: 16,
   core: 6,
 } as const satisfies Record<LiftedShadowKind, number>;
 
 export type TsumeShogiPieceDefIds = {
-  /** 柘植の面の木目（柾目と虎斑）。向きと位置の違う数組の模様で、駒ごとにどれかを選ぶ（`selectTsugeFace`）。駒ごとに画像を置かない。 */
   faces: readonly string[];
-  /**
-   * 面取りの斜面。光を受ける左上の辺を明るく、陰になる右下の辺を暗くし、駒を厚みのある板に見せる。
-   * 駒の向きによらず画面の左上から光を当てる。
-   */
   chamfer: string;
   shade: string;
   specular: string;
-  /** 手前の側面の明暗。光から遠い右へ向かって暗くする。 */
   side: string;
-  /** 持ち上げた駒の影のぼかし。遠く淡い影と近く濃い影で分ける。持ち上げる駒は1枚だけなので、ぼかしのフィルタを掛けてよい。 */
   liftedShadowBlurs: Record<LiftedShadowKind, string>;
   ink: string;
   vermilion: string;
-  /** 駒ごとに輪郭を書き写さず、`<use>` で参照する。 */
   glyphs: Record<TsumeShogiPieceType, string>;
-  /** 彫った溝の底の漆を、溝の内側にだけ描く。 */
   glyphClips: Record<TsumeShogiPieceType, string>;
 };
 
-/** 駒の識別から、その駒の木目の模様を選ぶ。同じ識別には同じ模様を返す。 */
 export function selectTsugeFace(
   ids: TsumeShogiPieceDefIds,
   seed: string,
@@ -111,7 +96,6 @@ const TsumeShogiPieceDefsContext = createContext<TsumeShogiPieceDefIds | null>(
   null,
 );
 
-/** `TsumeShogiPieceDefs` の外では `null`。 */
 export function useTsumeShogiPieceDefIds(): TsumeShogiPieceDefIds | null {
   return useContext(TsumeShogiPieceDefsContext);
 }
@@ -120,15 +104,12 @@ type TsumeShogiPieceDefsProps = {
   children: ReactNode;
 };
 
-/**
- * 駒の木目・塗り・字形を1組だけ置き、内側の駒から参照させる。盤の81升に駒が並んでも、模様と字形は1組で済む。
- */
 export function TsumeShogiPieceDefs({ children }: TsumeShogiPieceDefsProps) {
   const ids = createPieceDefIds(useId());
 
   return (
     <TsumeShogiPieceDefsContext value={ids}>
-      {/* 塗りを参照できるよう、描画はするが大きさを持たない svg に置く（display: none では参照できない端末がある）。 */}
+      { }
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute size-0 overflow-hidden"

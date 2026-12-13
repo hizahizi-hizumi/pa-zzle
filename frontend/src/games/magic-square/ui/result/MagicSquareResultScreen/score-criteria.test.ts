@@ -2,8 +2,6 @@ import type { MagicSquareResult } from "@/games/magic-square/play/use-magic-squa
 import { getMagicSquareScoreCriteria } from "@/games/magic-square/ui/result/MagicSquareResultScreen/score-criteria";
 
 describe("getMagicSquareScoreCriteria", () => {
-  // 5×5 の空き15マスで、組を3か所で突き合わせ、そのうち1か所で3マスの組を読み、1回絞り直す問題。
-  // 基準時間は 10秒 + 37.5秒 + 60秒 + 60秒 + 30秒 + 10秒 = 3分27.5秒。
   const readingResult: MagicSquareResult = {
     elapsedMs: 200_000,
     correctionCount: 1,
@@ -20,7 +18,6 @@ describe("getMagicSquareScoreCriteria", () => {
     timeDeltaMs: -7_500,
     score: { total: 97, breakdown: { speed: 70, accuracy: 27 } },
   };
-  // 4×4 の空き8マスで、1マス空きの列をたどるだけで解ける問題。基準時間は 10秒 + 24秒 + 32秒 = 1分6秒。
   const entryResult: MagicSquareResult = {
     ...readingResult,
     workload: {

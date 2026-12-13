@@ -22,7 +22,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 const { GOAL_START_HOLD_MS, GOAL_ENTER_INTERVAL_MS, GOAL_CLEAR_DELAY_MS } =
   _private;
 
-/** クリア演出の動きが終わってから完了するまでの間より長い時間。 */
 const CLEAR_ANIMATION_HOLD_MS = 1000;
 
 const { clues } = createNanpureExampleSession(goalBoard).problem;
@@ -30,7 +29,6 @@ const clueCount = clues.filter((cell) => cell !== null).length;
 const enteredCount = clues.length - clueCount;
 const fillMs = GOAL_START_HOLD_MS + enteredCount * GOAL_ENTER_INTERVAL_MS;
 
-/** ゴールの盤面に描かれている、最初からある数字と入れた数字の数。 */
 function countDrawnDigits(): { clue: number; entered: number } {
   const board = screen.getByRole("img", { name: "ゴールの盤面" });
   return {
@@ -45,7 +43,6 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }

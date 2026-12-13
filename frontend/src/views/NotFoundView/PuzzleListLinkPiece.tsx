@@ -10,7 +10,6 @@ type PuzzleListLinkPieceProps = {
   y: number;
 };
 
-// フォーカスリングが要素の外へはみ出さない余白。
 const ringAllowance = 4;
 
 export function PuzzleListLinkPiece({
@@ -29,7 +28,6 @@ export function PuzzleListLinkPiece({
   return (
     <Link
       to="/"
-      // 押せる範囲をピースの形に合わせるため、リンク自体はポインタを受けずピースの塗りだけが受ける。
       className="group pointer-events-none absolute z-10 flex items-center justify-center outline-none"
       style={{
         height: boxHeight,

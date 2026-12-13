@@ -19,7 +19,6 @@ export function GameHowToView() {
     if (returnTo !== null) navigate(-1);
     else navigate(homePath, { replace: true });
   }
-  // 遊び方とチュートリアルは、どちらも開いた画面へ閉じて戻るので、遊び方をチュートリアルに替え、開いた画面を引き継ぐ。
   function openTutorial() {
     navigate("/puzzles/:game/tutorial", {
       params: { game: gameId },

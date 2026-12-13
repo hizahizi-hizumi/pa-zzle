@@ -54,7 +54,6 @@ export function GameResultScreen({
 }: GameResultScreenProps) {
   const screenRef = useRef<HTMLElement>(null);
   const [skipReveal, setSkipReveal] = useState(false);
-  // 解き終えた画面がピースへ収まる行き来の間は、その後ろで演出を済ませてしまわないよう、始まりの姿で置いておく。
   const [waitsToReveal, setWaitsToReveal] = useState(isScreenTransitionRunning);
   const level = getGameResultLevel(score);
   const improvements =

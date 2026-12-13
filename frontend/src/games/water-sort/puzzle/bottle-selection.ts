@@ -9,25 +9,11 @@ import {
   type WaterSortState,
 } from "@/games/water-sort/puzzle/state";
 
-/**
- * ボトルを押したときに盤面が受け付けること。
- * - `source-selected` / `source-deselected`: 注ぐボトルを選んだ・選ぶのをやめた。
- * - `invalid`: 選べないボトルか、注げない注ぎ先を押した。
- * - `pour`: 選んでいるボトルから押したボトルへ注ぐ。
- */
 export type WaterSortBottleSelection =
   | { type: "source-selected" | "source-deselected"; bottleIndex: number }
   | { type: "invalid"; bottleIndex: number }
   | { type: "pour"; move: WaterSortMove };
 
-/**
- * 押したボトルを盤面が受け付けないわけ。
- * - `empty`: 空のボトルを注ぐボトルに選ぼうとした。
- * - `complete`: 1色で満杯のボトルを注ぐボトルに選ぼうとした。
- * - `no-destination`: 注げる先が無いボトルを注ぐボトルに選ぼうとした。
- * - `full`: 満杯のボトルへ注ごうとした。
- * - `different-color`: いちばん上の色が違うボトルへ注ごうとした。
- */
 export type WaterSortRejection =
   | "empty"
   | "complete"
@@ -35,7 +21,6 @@ export type WaterSortRejection =
   | "full"
   | "different-color";
 
-/** 注ぐボトルに選べないわけを返す。空・1色で満杯・注げる先が無いの順に調べ、最初に当てはまった1つだけにする。選べるなら空。 */
 export function listWaterSortSourceRejections(
   state: WaterSortState,
   bottleIndex: number,
@@ -54,10 +39,6 @@ export function listWaterSortSourceRejections(
     : ["no-destination"];
 }
 
-/**
- * 注ぎ先へ注げないわけを、当てはまるものすべて返す。注げるなら空。
- * 前提: `move` の注ぐボトルと注ぎ先は違うボトルで、どちらも `state` にある。注ぐボトルに選べるか（1色で満杯か・注げる先があるか）は見ない。
- */
 export function listWaterSortPourRejections(
   state: WaterSortState,
   move: WaterSortMove,
@@ -84,7 +65,6 @@ export function listWaterSortPourRejections(
   return rejections;
 }
 
-/** 注ぐボトルを `sourceBottleIndex` に選んでいる盤面で、`bottleIndex` のボトルを押す。 */
 export function selectWaterSortBottle(
   state: WaterSortState,
   sourceBottleIndex: number | null,

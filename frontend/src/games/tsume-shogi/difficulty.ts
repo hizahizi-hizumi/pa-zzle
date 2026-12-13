@@ -20,27 +20,19 @@ import {
 
 export type TsumeShogiDifficulty = DifficultyLevel;
 
-/**
- * 生成条件で初手の王手の数を上に絞らないときの上端。生成条件は identity と seed に残るので、無限大ではなく整数で表す。
- * 初手の王手の数がこれを超える問題は生成でも現れない。
- */
 const UNBOUNDED_GENERATION_ROOT_CHECKS = 99;
 
-/** 値は `analyzeTsumeShogiDifficulty` の特徴。 */
 export type TsumeShogiLevelCombination = {
   rootChecks: NumericRange;
-  /** もっともらしい誤王手は深い紛れを含むので、深い紛れの下限より小さくはならない。 */
   plausibleWrong: NumericRange;
   deepDecoyCount: NumericRange;
   lineComparison?: {
     minimumTesujiKindCount: number;
     minimumDefenseBranching: number;
   };
-  /** 問題の候補を作るときに初手の王手の数を絞る範囲（生成条件）。分類には使わない。 */
   generationRootChecks: TsumeShogiRootCheckRange;
 };
 
-/** 境界は人間の実プレイで確かめる前の暫定値。 */
 export const tsumeShogiLevelCombinations = {
   "1": {
     rootChecks: { minimum: 1, maximum: 4 },
@@ -144,11 +136,6 @@ const levelGenerationPlies = [3, 5] as const satisfies readonly Exclude<
   1
 >[];
 
-/**
- * レベルの候補を足すために、逆算の起点を絞った生成条件。この条件の候補は、条件を挙げたレベルにだけ採る。
- * レベル1 は起点の1手詰の多くが駒打ちで、最終手が駒打ちの問題に偏るので、盤上の駒を動かして詰める1手詰を起点にした
- * 3手詰を足す（同じ起点の5手詰は、レベル1 に分類される候補が少ない）。
- */
 const supplementalGenerationConditions: Partial<
   Record<TsumeShogiDifficulty, readonly TsumeShogiGenerationConditions[]>
 > = {
@@ -178,9 +165,6 @@ export function listTsumeShogiGenerationConditions(
       copyTsumeShogiGenerationConditions,
     ),
   ];
-  // どの条件も、起点の玉を盤の上の端に置くものと盤の中ほどに置くもの（`baseKingArea: "middle"`）の両方を挙げる。
-  // 上の端の詰み上がりから逆算した候補だけでは、玉から見た攻方の手順が同じ問題が多く、レベルの中で手順の重ならない問題が
-  // 足りないため。
   return [
     ...conditions,
     ...conditions.map((condition) => ({

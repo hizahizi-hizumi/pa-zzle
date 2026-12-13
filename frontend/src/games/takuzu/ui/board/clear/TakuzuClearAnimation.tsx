@@ -8,7 +8,6 @@ type TakuzuClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 波の中の順番を持つ数字。盤面のマスの数字が `data-clear-wave-step` に行の番号を置く。 */
 const waveCellSelector = "[data-clear-wave-step]";
 
 export const CLEAR_WAVE_STAGGER_MS = 70;
@@ -31,7 +30,6 @@ function getWaveStep(element: HTMLElement): number {
   return Number(element.dataset.clearWaveStep ?? 0);
 }
 
-/** 数字を上の行から1行ずつ明るく光らせてから結果へ進める。 */
 export function TakuzuClearAnimation({
   active,
   onComplete,

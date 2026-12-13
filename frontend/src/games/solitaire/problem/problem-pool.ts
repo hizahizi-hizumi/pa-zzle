@@ -19,11 +19,6 @@ import {
   SOLITAIRE_KING_RANK,
 } from "@/games/solitaire/puzzle/card";
 
-/**
- * 事前生成した問題集の1問。候補番号（identity の `seed` を数にしたもの）と、作業の量の `extraMoveCount` の組。
- * 配り方は候補番号から配り直せるので、問題を復元するのに分析を走らせない。作業の量は解き筋を探さないと求まらないので、
- * 生成のときに数えて持つ。各レベルの並びは候補番号の順（`scripts/generate-solitaire-problem-pool.ts`）。
- */
 export type SolitaireProblemPoolEntry = readonly [
   candidate: number,
   extraMoveCount: number,
@@ -67,14 +62,12 @@ const poolIndex = createProblemPoolIndex(
   decodeSolitairePoolEntry,
 );
 
-/** 問題集の並び順で返す。 */
 export function listSolitairePoolProblemIds(
   difficulty: SolitaireDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findSolitairePoolEntryByProblemId(
   difficulty: SolitaireDifficulty,
   problemId: string,
@@ -82,11 +75,6 @@ export function findSolitairePoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/**
- * 配った列の28枚を見れば分かる、問題の特徴。どちらも列ごとに数えて足し、同じ札は1回だけ数える。
- * - `cardsInFrontOfAce`: 列の一番奥の A より手前にある札の数。列に A が無ければ 0。
- * - `cardsBehindKing`: 列の一番手前の K より奥にある札の数。列に K が無ければ 0。
- */
 export type SolitaireProblemFeatures = {
   cardsInFrontOfAce: number;
   cardsBehindKing: number;

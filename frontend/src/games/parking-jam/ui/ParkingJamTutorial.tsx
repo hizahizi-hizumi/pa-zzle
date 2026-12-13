@@ -62,9 +62,7 @@ type ParkingJamTutorialProgress = TutorialProgress<
 
 type ParkingJamTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときだけ渡す。 */
   playStart?: TutorialPlayStart;
-  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
   initialProgress?: ParkingJamTutorialProgress;
   onClose: () => void;
 };
@@ -76,12 +74,10 @@ type BoardFocus = {
 
 const noFocus: BoardFocus = { spotlights: [], mark: null };
 
-/** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
 const EXIT_ANIMATION_MS = 520;
 
 const EXIT_STEP_HOLD_MS = EXIT_ANIMATION_MS + 180;
 
-// 入口のゴールの場面で、盤面が見えきってから車を動かす。
 const DEPARTURE_START_MS = 900;
 const DEPARTURE_INTERVAL_MS = 300;
 
@@ -101,7 +97,6 @@ const goalState = parkingJamTutorial.goal().puzzle;
 const soundProgresses = {
   intro: "playing",
   playing: "playing",
-  // 最後の車が出ていく間を完成演出とする。
   solved: "clearing",
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
@@ -153,15 +148,11 @@ export function ParkingJamTutorial({
     useState<ParkingJamVehicleId | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<ParkingJamTutorialProgress | null>(null);
-  // 手を引いている間に印の無い車を触られたら、触られるたびに印の線を短く濃くして戻す。
-  // 本番なら出られる手もあるので、揺れや違反の一言は返さず、印へ目を向けさせるだけにする。
   const [recall, setRecall] = useState<{
     progress: ParkingJamTutorialProgress;
     id: number;
   } | null>(null);
-  // 操作の `id` は、もう一度始めても前の手と重ならないよう、開いている間通して数える。
   const operationIdRef = useRef(0);
-  // 手順どおりの手で次の手順へ進んだときの、進む前の進行。車が出ていき終えて次の印を付けるまで、一言と覆いをこちらで見せる。
   const [steppedHold, setSteppedHold] = useState<{
     progress: ParkingJamTutorialProgress;
     before: ParkingJamTutorialProgress;
@@ -173,7 +164,6 @@ export function ParkingJamTutorial({
   const playing = progress.phase === "playing";
   const holdingStep = steppedHold?.progress === progress;
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 進む前の手順で出られなかった手があっても、見届ける間は進む前の手順の一言を見せる。
   const shownProgress =
     holdingStep && steppedHold
       ? { ...steppedHold.before, violated: false }
@@ -182,9 +172,7 @@ export function ParkingJamTutorial({
     parkingJamTutorial,
     shownProgress,
   );
-  // 最後の手順の車が出ていく間も手を引いている間とし、出ていき終えて手を離す一言を出すときに覆いを外す。
   const shownGuiding = playing && shownSituation.step !== null;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せ、次の手で消す。
   const hintRequestable = playing && !guiding && !holdingStep;
   const hint =
     hintRequestable && hintRequestedProgress === progress
@@ -231,8 +219,6 @@ export function ParkingJamTutorial({
     return true;
   }
 
-  // 手順の車が出ていく間は、出す前の手順の一言と覆いを見せているので、どの車も受け付けない。
-  // 最後の手順では手をもう離しているが、出ていき終えて手を離す一言を出すまでは、決め手として残している車も動かさせない。
   function handleSelectVehicle(vehicleId: ParkingJamVehicleId): void {
     if (!playing || holdingStep || rejectsOffStepVehicle(vehicleId)) {
       return;
@@ -284,7 +270,6 @@ export function ParkingJamTutorial({
     setProgress(startTutorial(parkingJamTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -308,11 +293,6 @@ export function ParkingJamTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /**
-   * 車が出ていく間は、動かす前の一言を残す。次の手順の一言は次の印と一緒に、完成の一言は最後の車が出ていき終えてから出す。
-   * 印の線を濃くし直したときと、手がかりを出したときは、前の違反の一言を下げて、
-   * 印の車へ向かう手順の一言か、手がかりの一言に戻す。
-   */
   function getMessage(): TutorialMessage {
     if (progress.phase === "solved") {
       return parkingJamTutorial.freePlay;
@@ -325,18 +305,10 @@ export function ParkingJamTutorial({
     }
     return getTutorialMessage(parkingJamTutorial, shownProgress, {
       entry: finish.entry,
-      // 1回のスワイプで決まる手なので、一瞬だけ違反になる途中の状態は無い。
       violationSettled: true,
     });
   }
 
-  /**
-   * 覆いの中で元の明るさで残す物。
-   * - 手を引く間は、印の車と、その車が前後へ出るときにぶつかるものと、決め手。操作を教える手順には決め手が無いので覆わない。
-   *   車が出ていく間は、出す前の手順のまま残す。出られない手をしたら、揺れとわけの一言が指す、その車とぶつかったものも残す。
-   * - 手を離した後に出られない手をしたら、その車とぶつかったものと、一言が先に出すよう言う車（直す所）。
-   * - 手がかりを出している間は、手がかりの車と、その車を出すと通れるようになる車。
-   */
   function getSpotlights(): ParkingJamTutorialFocusTarget[] {
     if (hint?.clearedMove) {
       return [
@@ -421,7 +393,6 @@ export function ParkingJamTutorial({
             operation={solving ? operation : null}
             departures={departing ? goalDepartures : []}
             interactionDisabled={!playing || !solving}
-            // 演出を終えた後も出ていった車を消したままにするため、解き終えた後は演出を止めずにおく。
             clearing={
               progress.phase === "solved" || progress.phase === "completed"
             }

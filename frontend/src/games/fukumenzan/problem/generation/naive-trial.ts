@@ -2,21 +2,12 @@ import { listFukumenzanSumColumns } from "@/games/fukumenzan/problem/generation/
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 import { type ProblemRandom, shuffleProblemValues } from "@/games/problem-seed";
 
-/**
- * 素朴な解き方を1回試した結果。`placementCount` は試し置きと答えの書き込みの合計。上限を超えたら `solved` は偽。
- */
 export type FukumenzanNaiveTrial = {
   solved: boolean;
   placementCount: number;
   backtrackCount: number;
 };
 
-/**
- * 読まずに、試し置きと盤面の知らせ（先頭の0・右から埋まった桁の計算違い）で押し切る解き方。
- * 一の位の桁から、足す側の文字にまだ札の残っている数字（先頭の文字は0以外）を無作為な順で置き、桁の足す側が埋まったら答えの
- * 文字を計算して置く。計算した数字の札が残っていないか、先頭が0になるか、答えの文字にすでに別の数字があれば、その桁の最後の
- * 試し置きを戻して次を試す。答えを当てずに計算で置くので、知らせを待って当て直すより置く数は少ないか同じになる。
- */
 export function tryFukumenzanNaively(
   equation: FukumenzanEquation,
   random: ProblemRandom,

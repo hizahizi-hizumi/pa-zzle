@@ -31,7 +31,6 @@ vi.mock("@/features/zukan/ui/zukan-sheet-preview", () => ({
     }),
 }));
 
-/** 描き始めた絵のうち、`appearanceKey` の姿のものを描き終えさせ、描き終えた後の処理を待つ。 */
 async function finishDraws(appearanceKey: string): Promise<void> {
   for (const draw of pendingDraws) {
     if (draw.appearanceKey === appearanceKey) draw.finish();

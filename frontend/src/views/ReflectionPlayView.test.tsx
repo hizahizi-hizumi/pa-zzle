@@ -94,7 +94,6 @@ describe("ReflectionPlayView", () => {
 
       const dialog = screen.getByRole("dialog", { name: "検証情報" });
 
-      // 出題した難易度と、分析し直した分類。
       expect(within(dialog).getAllByText("レベル 3")).toHaveLength(2);
       expect(within(dialog).getByText(/^rf-/)).toBeTruthy();
       expect(within(dialog).getByText(/^v4 \/ 3-\d+$/)).toBeTruthy();

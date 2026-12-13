@@ -2,7 +2,6 @@ import type { PlayCalendarWeek } from "@/features/records/play-timeline";
 import { getPlayCalendarDayClassName } from "@/views/PlayRecordsView/PlayRecordsScreen/play-calendar-appearance";
 
 type PlayCalendarProps = {
-  /** 各週は日曜から土曜。 */
   oldestFirstWeeks: readonly PlayCalendarWeek[];
   label: string;
 };

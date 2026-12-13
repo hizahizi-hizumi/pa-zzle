@@ -24,7 +24,6 @@ import {
   type SolitaireSession,
 } from "@/games/solitaire/session/session";
 
-/** 状態の知らせの判定の答えを、テストごとに決められるようにする。`null` なら本当の判定を使う。 */
 const progressOverride = vi.hoisted(() => ({
   value: null as "unreachable" | null,
 }));
@@ -55,7 +54,6 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
   createProblemSeed: vi.fn(),
 }));
 
-/** seed で選ぶ場合は、`otherSeed` ならレベル2 の先頭、それ以外はレベル1 の先頭の問題を選ぶ。選び方そのものは `problem-selection` のテストが確かめる。 */
 const { initialSeed, otherSeed } = vi.hoisted(() => ({
   initialSeed: "use-solitaire-play-a",
   otherSeed: "use-solitaire-play-b",
@@ -88,10 +86,8 @@ function column(columnIndex: number): SolitairePile & SolitaireSource {
   return { pile: "column", columnIndex };
 }
 
-/** 組札へ置く手は、どのマークの組札を押しても札のマークの組札へ置くので、♠ の組札を押す。 */
 const anyFoundation: SolitairePile = { pile: "foundation", suit: "spades" };
 
-// レベル1 の先頭の配り方の列3 は K♣ 6♣ K♦、列4 は 4♥ 5♠ 2♥ 5♦ で、山札の最初の札は A♣。
 const pooled = restoreSolitairePoolEntry(listSolitairePoolEntries("1")[0]!);
 const problemId = createProblemId(pooled.identity);
 const dealtState = createSolitaireInitialState(
@@ -113,7 +109,6 @@ const clubAceSentSession = applySolitaireSessionMove(
   3_000,
 );
 
-/** 最後の1枚（♣K）だけが列7に残った盤面。 */
 const lastCardSession: SolitaireSession = {
   ...dealtSession,
   puzzleState: {
@@ -125,10 +120,6 @@ const lastCardSession: SolitaireSession = {
 };
 const lastCardColumn: SolitaireSource = { pile: "column", columnIndex: 6 };
 
-/**
- * 同じタブに保存したプレイを読み戻して描く。判定は列と組札の配列ごとに覚えるので、判定の答えを変えるテストでも、
- * 読み戻すたびに配列を作り直したこの入口で始める。
- */
 function renderRestoredPlay(
   session: SolitaireSession,
   {

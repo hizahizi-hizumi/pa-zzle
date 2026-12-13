@@ -100,7 +100,6 @@ function playSteps(count: number): Progress {
 }
 
 function listReachableStates(from: ParkingJamState): ParkingJamState[] {
-  // 出庫は車を減らすだけなので、盤面を残る車の組で表す。
   const reached = new Map([[from.remainingVehicleIds.join(), from]]);
   const pending = [from];
   for (let current = pending.pop(); current; current = pending.pop()) {

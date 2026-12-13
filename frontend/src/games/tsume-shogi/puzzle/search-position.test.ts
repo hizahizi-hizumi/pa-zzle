@@ -25,7 +25,6 @@ function play(position: TsumeShogiPosition, ...usiMoves: string[]) {
   }, position);
 }
 
-/** 王手と受けを交互に乱数で選び、手番ごとの局面を集める。王手か受けが尽きたら打ち切る。 */
 function collectRandomPlayPositions(
   starts: readonly TsumeShogiPosition[],
   playsPerStart: number,
@@ -74,7 +73,6 @@ function listFastMoves(position: TsumeShogiPosition): string[] {
 
 describe("TsumeShogiSearchPosition", () => {
   describe("王手と受けの列挙", () => {
-    // 飛・角・香の長い利き、桂、成駒、玉方の盤上の駒と駒箱からの合駒を含む局面から、王手と受けを乱数で進める。
     const starts = [
       createTsumeShogiPosition("4k4/9/4P4/9/9/9/9/9/9", { gold: 1 }),
       createTsumeShogiPosition("6snl/5+Rgk1/6ppp/9/9/9/9/9/9", {
@@ -131,7 +129,6 @@ describe("TsumeShogiSearchPosition", () => {
   });
 
   describe("合駒の判定", () => {
-    // 9一の飛の王手に、玉方は玉の移動・合駒（駒箱の打ち、4二の銀の移動合）で受ける。
     const position = play(
       createTsumeShogiPosition("8k/5s3/7G1/9/9/9/9/9/9", { rook: 1 }),
       "R*9a",
@@ -158,7 +155,6 @@ describe("TsumeShogiSearchPosition", () => {
     });
   });
   describe("王手をかけている駒", () => {
-    // 2一の銀を1二へ引くと、1二の銀と9一の飛（開き王手）の両方が1一の玉に利く。
     const position = play(
       createTsumeShogiPosition("R6Sk/9/9/9/9/9/9/9/9", {}),
       "2a1b",

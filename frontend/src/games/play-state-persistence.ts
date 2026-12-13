@@ -20,7 +20,6 @@ export type PlayStateCodec<State> = {
 
 const storagePrefix = "pa-zzle.active-play.v1.";
 
-/** 画面の戻る・進む・再読み込みで、同じタブの進行中の挑戦を復元する。 */
 export function restorePlayState<State extends PersistablePlayState>(
   gameId: string,
   problemId: ProblemId | undefined,
@@ -49,13 +48,11 @@ export function restorePlayState<State extends PersistablePlayState>(
       candidate.session.startedAt <= 0 ||
       !["playing", "cleared"].includes(String(candidate.session.status)) ||
       !["playing", "clearing", "result"].includes(String(candidate.progress)) ||
-      // 問題集更新で異なる盤面になった場合は古い入力を復元しない。
       JSON.stringify(candidate.session.problem) !==
         JSON.stringify(initial.session.problem)
     ) {
       return initial;
     }
-    // クリア直後の再読み込みでは結果の確定をやり直せるようにする。
     return (
       candidate.session.status === "cleared"
         ? { ...candidate, progress: "result" }
@@ -66,7 +63,6 @@ export function restorePlayState<State extends PersistablePlayState>(
   }
 }
 
-/** 入力、履歴、採点に必要な進行状態をタブ内に保存する。 */
 export function savePlayState<State extends PersistablePlayState>(
   gameId: string,
   problemId: ProblemId | undefined,
@@ -88,6 +84,5 @@ export function savePlayState<State extends PersistablePlayState>(
       );
     }
   } catch {
-    // 保存が利用できない環境でもプレイは継続する。
   }
 }

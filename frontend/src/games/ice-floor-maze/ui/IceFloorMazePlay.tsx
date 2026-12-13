@@ -32,12 +32,9 @@ type IceFloorMazePlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps &
   UndoableGamePlayScreenProps & {
     board: IceFloorMazeBoardState;
-    /** 今の盤面のマス。 */
     cells: readonly IceFloorMazeStateCell[];
-    /** 滑る氷の塊のあるマス。 */
     blocks: readonly number[];
     goal: number;
-    /** 駒のいるマス。 */
     position: number;
     moveCount: number;
     isTrapped: boolean;
@@ -79,7 +76,6 @@ export function IceFloorMazePlay({
   const [slideAnimating, setSlideAnimating] = useState(false);
   const playing = progress === "playing";
   useIceFloorMazeSoundEffects(lastSlide, blockedInput, goal, progress);
-  // 知らせ始める滑りでは、駒が滑り着いてから知らせる。知らせた後の滑りでは知らせを出したままにする。
   const showTrappedNotice =
     isTrapped && !(slideAnimating && lastSlide?.entersTrap === true);
 
@@ -90,7 +86,6 @@ export function IceFloorMazePlay({
 
     function handleKeyDown(event: KeyboardEvent) {
       const direction = findArrowKeyDirection(event.key);
-      // メニューやダイアログはプレイ画面の外へ描画される。そこでの操作や、矢印キーを自分で扱う部品の操作は盤面へ流さない。
       const { target } = event;
       const targetsPlayArea =
         target === document.body ||
@@ -108,7 +103,6 @@ export function IceFloorMazePlay({
       }
 
       event.preventDefault();
-      // 押し続けたときの繰り返しは、止まった後に同じ向きへ押し戻しを重ねるだけなので滑らせない。
       if (!event.repeat) {
         onSlide(direction);
       }

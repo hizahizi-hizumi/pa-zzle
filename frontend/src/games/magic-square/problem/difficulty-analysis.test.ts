@@ -7,10 +7,7 @@ import {
 import reference from "@/games/magic-square/problem/generation/difficulty-reference.json";
 import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の read_features と count_solutions。
-// difficulty-reference.json の features は featureKeys の並び。
 
-/** 調査コードの特徴の名前と、製品の特徴の名前。 */
 const readingFeatureKeys = {
   entry: "entryCellCount",
   first_tier: "firstTier",
@@ -30,10 +27,8 @@ const readingFeatureKeys = {
   combos_max: "combinationCountMax",
 } as const satisfies Record<string, keyof MagicSquareReadingFeatures>;
 
-// 版 8 の深い所（`first_vdeep`・`is_vdeep`）は分類の方針なのでここでは比べず、difficulty.test.ts のレベルの一致で確かめる。
 const featureKeysOutsideAnalysis = new Set(["first_vdeep", "is_vdeep"]);
 
-/** 答えが1つの問題を解析する。調査の候補はどれも答えが1つ。 */
 function analyzeValidProblem(
   size: number,
   givens: MagicSquareGrid,
@@ -55,7 +50,6 @@ function toReferenceFeatures(
     n: boardSize,
     givens: givenCount,
     empties: emptyCellCount,
-    // 段2で2巡以上を深いとした前の版の量と、段1だけで解ける問題の所の数。製品は持たないので、調査コードの定義で求める。
     first_hard: Number(
       reading.firstTier >= 3 ||
         (reading.firstTier === 2 && reading.firstSweeps >= 2),
@@ -74,7 +68,6 @@ function toReferenceFeatures(
 }
 
 describe("analyzeMagicSquareDifficulty", () => {
-  /** 調査コードの期待値と、同じ問題を解析した結果。 */
   const analyzedCases = reference.cases.map(
     (entry) =>
       [entry.id, entry, analyzeValidProblem(entry.size, entry.givens)] as const,
@@ -102,7 +95,6 @@ describe("analyzeMagicSquareDifficulty", () => {
     },
   );
 
-  // 調査コードは L1 の盤面（4×4）だけで段1での極小を測った。
   const fourByFourCases = analyzedCases.filter(([, entry]) => entry.size === 4);
 
   test.each(fourByFourCases)(
@@ -151,8 +143,6 @@ describe("analyzeMagicSquareDifficulty", () => {
 });
 
 describe("isMagicSquareTier1Minimal", () => {
-  // 段1まで読むモデルで空けられるだけ空け、戻さずに作った候補と、段1で極小にしてから1マスを戻した候補の代表。
-  // 調査コードの極小との一致は、analyzeMagicSquareDifficulty の 4×4 の候補で確かめる。
   const cases = [
     [
       "段1で空けられるだけ空けた盤面を極小とすること",

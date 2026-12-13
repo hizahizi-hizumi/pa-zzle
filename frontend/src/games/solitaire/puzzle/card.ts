@@ -12,14 +12,12 @@ export const SOLITAIRE_CARD_COUNT =
   solitaireSuits.length * SOLITAIRE_RANK_COUNT;
 export const SOLITAIRE_KING_RANK = SOLITAIRE_RANK_COUNT;
 
-/** 札の番号。`solitaireSuits` の順のマークの番号 × 13 ＋ 数 − 1（♠A が 0、♣K が 51）。 */
 export type SolitaireCard = number;
 
 export function getSolitaireCardSuit(card: SolitaireCard): SolitaireSuit {
   return solitaireSuits[Math.floor(card / SOLITAIRE_RANK_COUNT)]!;
 }
 
-/** A が 1、J・Q・K が 11・12・13。 */
 export function getSolitaireCardRank(card: SolitaireCard): number {
   return (card % SOLITAIRE_RANK_COUNT) + 1;
 }
@@ -48,7 +46,6 @@ export function isSolitaireCard(value: unknown): value is SolitaireCard {
   );
 }
 
-/** 列で `card` を `base` の上に重ねられる（数が1つ小さく、色が違う）。 */
 export function canStackSolitaireCard(
   card: SolitaireCard,
   base: SolitaireCard,
@@ -76,12 +73,10 @@ const rankTexts = [
 ] as const;
 const suitTexts = ["S", "H", "D", "C"] as const;
 
-/** 札を `<数><マーク>` の字にする（`AS`・`10H`・`KC`）。導入調査の資料と同じ書き方。 */
 function formatSolitaireCard(card: SolitaireCard): string {
   return `${rankTexts[getSolitaireCardRank(card) - 1]}${suitTexts[Math.floor(card / SOLITAIRE_RANK_COUNT)]}`;
 }
 
-/** `formatSolitaireCard` の書き方の札を読む。読めなければ `null`。 */
 function parseSolitaireCard(text: string): SolitaireCard | null {
   const rankIndex = rankTexts.indexOf(
     text.slice(0, -1) as (typeof rankTexts)[number],

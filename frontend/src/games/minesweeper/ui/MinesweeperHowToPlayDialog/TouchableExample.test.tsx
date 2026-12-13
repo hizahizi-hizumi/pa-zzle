@@ -35,7 +35,6 @@ afterEach(() => {
   vi.mocked(playLayeredSound).mockClear();
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(example: ReactElement): void {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
@@ -44,14 +43,12 @@ function getBoard(): HTMLElement {
   return screen.getByRole("group", { name: "マインスイーパー盤面" });
 }
 
-/** 本番の盤面と同じ読み上げ名（マス N …）で、マスを探す。N は1から数える。 */
 function getCell(cellNumber: number): HTMLButtonElement {
   return within(getBoard()).getByRole<HTMLButtonElement>("button", {
     name: new RegExp(`^マス ${cellNumber} `),
   });
 }
 
-/** 押す所の手がかりを付けたマスの番号（1から数える）。 */
 function listHintedCellNumbers(): number[] {
   return Array.from(
     getBoard().querySelectorAll<HTMLElement>("[data-cell-index]"),
@@ -62,7 +59,6 @@ function listHintedCellNumbers(): number[] {
   );
 }
 
-/** マスの札。マスの番号（1から数える）と、✓（allowed: 地雷なし）か ✕（disallowed: 地雷あり）か。 */
 function listCandidates(): [number, string | undefined][] {
   return Array.from(
     getBoard().querySelectorAll<HTMLElement>("[data-how-to-play-verdict-mark]"),
@@ -73,7 +69,6 @@ function listCandidates(): [number, string | undefined][] {
   ]);
 }
 
-/** 例の下で入れ替える言葉の層のうち、見せている層の名前（隠した層の中の層は数えない）。外側の層から順に並べる。 */
 function listShownCaptionLayers(): (string | undefined)[] {
   return Array.from(
     document.querySelectorAll<HTMLElement>("[data-how-to-play-caption-layer]"),
@@ -234,7 +229,6 @@ describe("TouchableExample", () => {
       return screen.getByRole("button", { name: "旗モード" });
     }
 
-    /** 盤面の外（旗の切り替えのボタンの台）に付けた手がかり。 */
     function queryToggleHint(): Element | undefined {
       return Array.from(
         document.querySelectorAll("[data-how-to-play-press-hint]"),
@@ -343,7 +337,6 @@ describe("TouchableExample", () => {
     });
 
     test("旗を外すと、押しても開かない1の手がかりを消すこと", () => {
-      // 本番の右クリックと同じく、押し下げてから右クリックの知らせを送る。
       fireEvent.pointerDown(getCell(2), { button: 2 });
       fireEvent.contextMenu(getCell(2));
       const hinted = listHintedCellNumbers();

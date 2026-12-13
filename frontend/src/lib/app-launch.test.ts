@@ -33,7 +33,6 @@ const sounds: readonly SoundEffect[] = [
   { url: "/tap.flac" },
 ];
 
-/** 一度だけ始められるモジュールの状態を、テストごとに作り直して読み込む。 */
 async function importAppLaunch(): Promise<
   AppLaunch & Pick<SoundEffectsSetting, "soundEffectsVolumeSetting">
 > {
@@ -48,7 +47,6 @@ async function importAppLaunch(): Promise<
   };
 }
 
-/** 読み込みの終わりを受け取った後の状態まで進める。 */
 async function settle(): Promise<void> {
   await vi.advanceTimersByTimeAsync(0);
 }

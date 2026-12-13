@@ -1,8 +1,3 @@
-/**
- * 戻る導線のアイコン。lucide の chevron-left に、淡いパズルピースを寄り添わせる。
- * 線幅・座標・凸凹の比率は lucide の仕様と puzzle アイコンに合わせ、ピースの面だけを例外として塗る。
- * 線だけでは山形との隙間2pxを保ったままピースの凸凹を24×24に収められないため。
- */
 export function PuzzleBackIcon() {
   return (
     <svg

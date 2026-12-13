@@ -81,7 +81,6 @@ function listReflectionBoardSymmetries(
   return [...rotations, ...rotations.map(mirrorReflectionBoardLeftRight)];
 }
 
-/** 外周ヒントは盤面から決まるので、盤面が同型なら問題も同型になる。 */
 export function getReflectionSymmetryKey(board: ReflectionBoard): string {
   const keys = listReflectionBoardSymmetries(board).map((symmetry) =>
     symmetry.cells.map(toReflectionCellCode).join(""),

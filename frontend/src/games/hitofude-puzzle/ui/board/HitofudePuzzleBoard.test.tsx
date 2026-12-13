@@ -8,13 +8,11 @@ import {
 
 afterEach(cleanup);
 
-/** 3×3 の盤面。左上から始め、上の段を右端まで通った道。 */
 const board: HitofudePuzzleBoardState = { size: 3, holes: [8], start: 0 };
 const path = [0, 1, 2] as const;
 
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
-/** 3×3 の盤面を 300px 四方に置いたときの、マスの中央。 */
 function getCellCenter(cell: number) {
   return {
     clientX: ((cell % 3) + 0.5) * 100,

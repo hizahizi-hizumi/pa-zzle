@@ -1,6 +1,5 @@
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 
-/** 粒の色を 0〜1 の RGB で返す。`feColorMatrix` に渡す。 */
 function toUnitRgb(hex: string): [number, number, number] {
   const value = Number.parseInt(hex.slice(1), 16);
   return [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff].map(
@@ -8,10 +7,6 @@ function toUnitRgb(hex: string): [number, number, number] {
   ) as [number, number, number];
 }
 
-/**
- * 地の石の模様。ゆるやかなむらを全体に薄く敷き、その上に雑音の濃い所だけを残した細かい粒を重ねる。どちらも盤面より前へ出ない薄さにする。
- * 繰り返しの継ぎ目が出ないよう、雑音はタイルの端でつなぐ。
- */
 function createGrainImage(): string {
   const [red, green, blue] = toUnitRgb(magicSquareTone.groundGrain);
   const color = `0 0 0 0 ${red} 0 0 0 0 ${green} 0 0 0 0 ${blue}`;

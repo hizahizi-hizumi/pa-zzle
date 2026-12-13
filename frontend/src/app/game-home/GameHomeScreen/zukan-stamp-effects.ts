@@ -13,19 +13,13 @@ import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 import type { GameResultLevel } from "@/games/result";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
-/** 評価段階ごとの押し方の強さ。段階が高いほど大きく浮かせ、周りへの衝撃を強くする。 */
 export type ZukanStampTier = {
-  /** 浮いた姿の大きさ（マスの大きさに対する倍率）。 */
   liftedScale: number;
-  /** 着いたときに飛び散らせる、マスの色の粒の数。 */
   particleCount: number;
   shockwaveScale: number;
   shockwaveWidthPx: number;
-  /** 光はマスの色でにじませる。 */
   flashesOnLanding: boolean;
-  /** 浮いている間に光を帯び、着いたときに台紙を揺らして周りのマスを押し退け、金の粒を足すか。perfect だけ。 */
   isFinest: boolean;
-  /** 着いたときに状態ごとの数を弾ませる大きさ。 */
   countPopScale: number;
 };
 
@@ -72,21 +66,14 @@ export function getZukanStampTier(level: GameResultLevel): ZukanStampTier {
   return zukanStampTiers[level];
 }
 
-/** 浮き始めは、浮いた姿より少し大きい所から現れる。 */
 const APPEAR_EXTRA_SCALE = 0.2;
-/** 落とす長さのうち、現れ終えて浮いた姿になるまでの割合。 */
 const APPEARED_OFFSET = 0.4;
-/** 段階が上がったマスを、前の色のまま持ち上げる高さ。 */
 const RAISED_LIFT_PX = -6;
-/** マスに着いた瞬間の、押し付けて縮んだ大きさ。 */
 const PRESSED_SCALE = 0.8;
-/** 押し付けたあとに膨らむ大きさと、その山の位置。 */
 const REBOUND_SCALE = { finest: 1.3, other: 1.1 } as const;
 const REBOUND_OFFSET = 0.4;
-/** 段階が上がったマスで、前の色が今の色へ塗り替わり終える、落とす長さに対する割合。 */
 const PREVIOUS_COLOR_FADE_END_OFFSET = 0.85;
 
-/** 衝撃波は半分ほどの時間で大きさの多くを広げ、そこから薄れながら残りを広げる。 */
 const SHOCKWAVE_MIDWAY = { offset: 0.45, progress: 0.7, opacity: 0.7 } as const;
 const PARTICLE_SIZE_PX = 5;
 const PARTICLE_ANGLE_JITTER = 0.6;
@@ -94,10 +81,8 @@ const PARTICLE_DISTANCE_RANGE = { min: 0.6, spread: 0.5 } as const;
 const PARTICLE_END_SCALE = 0.4;
 const PARTICLE_SPIN_MAX_DEG = 180;
 const FLASH_OPACITY = 0.55;
-/** perfect の金色に重ねる、明るい金の粒。 */
 const FINEST_SPARKLE_COLOR = "rgb(253 224 71)";
 const FINEST_GLOW_OPACITY = 0.8;
-/** perfect の浮いた姿の周りの光の線の太さとぼかし（ピースの1辺に対する比）。 */
 const GLOW = { width: 0.3, blur: 0.12 } as const;
 const FINEST_EFFECTS = {
   innerShockwave: { scaleRatio: 0.6, durationRatio: 0.8, widthPx: 2 },
@@ -113,14 +98,11 @@ const OTHER_EFFECTS = {
   flash: { durationMs: 160, scale: 1.6 },
   countPopMs: 240,
 } as const;
-/** 台紙の揺れと周りのマスの押し退けの、行って戻る形。 */
 const SHAKE_OFFSETS = { push: 0.2, recoil: 0.5 } as const;
 const NUDGE_PUSH_OFFSET = 0.25;
 const COUNT_POP_PEAK_OFFSET = 0.3;
-/** 効果を描く層の重なり。台紙の外のヘッダーやレベルのカードより手前に出す。 */
 const EFFECT_LAYER_Z_INDEX = "60";
 
-/** 前の色の面は段階が上がったマスにだけある。 */
 export type ZukanStampParts = {
   face: Element;
   previous: Element | null;
@@ -139,15 +121,9 @@ export function findZukanStampParts(square: Element): ZukanStampParts | null {
     : null;
 }
 
-/**
- * 粒や衝撃波を、台紙のスクロール領域で切れないよう画面に重ねて描く層。
- * 層は台紙のスクロールに合わせて動き、描いた効果がマスから離れないようにする。
- */
 export type ZukanStampEffectLayer = {
   element: HTMLElement;
-  /** 画面の上下の位置を、`element` の中の上下の位置にする。 */
   toLayerY: (viewportY: number) => number;
-  /** 層を外し、描いている効果ごと片付ける。 */
   remove: () => void;
 };
 
@@ -191,10 +167,8 @@ export function createZukanStampEffectLayer(
 type Point = { x: number; y: number };
 type SquareBox = Point & { size: number };
 
-/** マスに `data-piece-shape` が無いときに描く、四角いピースの形。 */
 const SQUARE_PIECE_SHAPE = "0,0,0,0";
 
-/** マスの2倍の大きさの要素いっぱいに、マスと中心を揃えて描く。 */
 function createPieceSvg(
   path: string,
   attributes: Record<string, string>,
@@ -217,10 +191,6 @@ function createPieceSvg(
 
 let glowSequence = 0;
 
-/**
- * ピースの外側だけに光をにじませる SVG。ぼかした線をピースの形で外側だけに切り抜く。
- * 内側へにじむと、光の層の下にある浮いた押す面がぼやけて見えるため。
- */
 function createPieceGlowSvg(
   path: string,
   color: string,
@@ -257,7 +227,6 @@ function readSquareBox(element: Element): SquareBox {
   };
 }
 
-/** 1マスを押す間に作った動き・要素・時計をまとめて持ち、取り消すときに一度に片付ける。 */
 class StampMotion {
   private readonly animations: Animation[] = [];
   private readonly elements: HTMLElement[] = [];
@@ -279,7 +248,6 @@ class StampMotion {
     this.timers.push(window.setTimeout(then, delayMs));
   }
 
-  /** `animation` が描かれ終えたら `then` を呼ぶ。描くのが遅れても、音や数をマスに着いた姿と揃える。取り消したら呼ばない。 */
   whenFinished(animation: Animation, then: () => void) {
     animation.finished.then(then, function ignoreCancelled() {});
   }
@@ -400,7 +368,6 @@ function shockwave(
   );
 }
 
-/** 白い台紙の上でも見えるよう、白ではなくマスの色にする。 */
 function flash(
   motion: StampMotion,
   at: SquareBox,
@@ -480,7 +447,6 @@ function nudgeNeighbors(
       column < 0 || column >= columns
         ? null
         : grid.querySelector(`[data-index="${index + dx + dy * columns}"]`);
-    // 変化を見せているマスは動かさない。
     if (neighbor === null || neighbor.hasAttribute("data-change-stage")) {
       continue;
     }
@@ -557,11 +523,8 @@ export type ZukanStampTarget = {
 
 type ZukanStampOptions = {
   layer: ZukanStampEffectLayer;
-  /** その回の音を鳴らすマスか。まとめて押す回では、最も重い変化のマスだけが鳴らす。 */
   playsSound: boolean;
-  /** 押す姿がマスに着いたとき。マスを今の姿にし、数を数え上げる時機。 */
   onLanded: () => void;
-  /** 着いたあとの戻り・衝撃波・粒が終わったとき。 */
   onFinished: () => void;
 };
 
@@ -571,11 +534,6 @@ function canAnimate({ face, shadow, previous }: ZukanStampParts): boolean {
   );
 }
 
-/**
- * 変化したマスを押す。評価段階が高いほど大きく浮かせてから縮めてマスに着かせ、着いたら少し膨らんで戻しながら、段階に応じた衝撃波・光・粒を広げ、状態ごとの数を弾ませて音を鳴らす。
- * 段階が上がったマスは前の色で持ち上げ、落ちながら今の色へ塗り替える。perfect は浮いている間に光を帯び、着いたときに台紙を揺らして周りのマスを押し退ける。
- * 戻り値は動きを取り消して、重ねて描いた効果を片付ける関数。
- */
 export function playZukanStamp(
   { square, parts, stamp }: ZukanStampTarget,
   { layer, playsSound, onLanded, onFinished }: ZukanStampOptions,
@@ -592,7 +550,6 @@ export function playZukanStamp(
     ? ZUKAN_STAMP_DURATION_MS.perfectDrop
     : ZUKAN_STAMP_DURATION_MS.drop;
   const impactTailMs = getZukanStampDurationMs(stamp) - dropMs;
-  // 押す面は文字色を `currentColor` にしてピースを塗る。
   const color = getComputedStyle(parts.face).color;
   const piecePath = getZukanPiecePath(
     square.getAttribute("data-piece-shape") ?? SQUARE_PIECE_SHAPE,
@@ -641,7 +598,6 @@ export function playZukanStamp(
     });
   }
 
-  // 着いたことは時刻の見込みではなく落とす動きの終わりで知らせ、音と数をマスに着いた姿に揃える。
   motion.whenFinished(drop, function impact() {
     onLanded();
     motion.after(impactTailMs, onFinished);
@@ -661,7 +617,6 @@ export function playZukanStamp(
         easing: MOTION_EASING.celebrate,
       },
     );
-    // 着いた姿を保っていた動きは、戻りの動きが引き継いだので外す。
     drop.cancel();
     const at = readSquareBox(square);
     const effects = isFinest ? FINEST_EFFECTS : OTHER_EFFECTS;

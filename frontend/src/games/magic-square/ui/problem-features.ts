@@ -9,7 +9,6 @@ import {
   magicSquareProblemFeatureAxes,
 } from "@/games/magic-square/problem/problem-pool";
 
-/** 空きだけの列は 0〜3本と値の種類が少ないので、範囲にまとめない。 */
 export const magicSquareProblemFeatureAxisDisplays = {
   "board-size": {
     label: "盤面",

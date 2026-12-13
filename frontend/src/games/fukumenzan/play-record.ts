@@ -34,14 +34,8 @@ import {
 } from "@/lib/type-guards";
 
 const FUKUMENZAN_GAME_ID = "fukumenzan";
-/** メモが文字に候補を書く形の版。`performance.noteToggleCount` は候補を書いた回数と消した回数の合計。 */
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 3;
-/**
- * メモが × を付ける形の版。`performance.crossToggleCount` は × を付け外しした回数で、読むときはメモの付け外しの回数
- * （`noteToggleCount`）として読む。
- */
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITH_CROSSES = 2;
-/** 版2より前で、作業の量に場合分けの回数を持たない版。読むときは、記録のレベルの問題集の場合分けの回数で補う。 */
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION_WITHOUT_SPLITS = 1;
 
 type FukumenzanCrossPerformance = Omit<
@@ -51,10 +45,8 @@ type FukumenzanCrossPerformance = Omit<
 
 type FukumenzanPlayRecordPayload<Workload, Performance> = {
   difficulty: FukumenzanDifficulty;
-  /** 再プレイで問題集から同じ問題を引くのに使う。 */
   problemIdentity: FukumenzanRecordedProblemIdentity;
   workload: Workload;
-  /** 待った・盤面を戻した回数と、札・メモの操作の回数は評価に使わないが、評価規則を見直すときの材料として残す。 */
   performance: Performance;
 };
 
@@ -95,10 +87,6 @@ type CreateFukumenzanPlayRecordInput = {
   result: FukumenzanSessionResult;
 };
 
-/**
- * 記録の成績を読む。版3はメモの付け外しの回数を `noteToggleCount` で、それより前の版は × の付け外しの回数を
- * `crossToggleCount` で持つ。待ったは盤面操作1回ぶんを取り消すので、札とメモの操作の回数の合計を超えない。
- */
 function readRecordedPerformance(
   payloadVersion: number,
   value: unknown,
@@ -129,10 +117,6 @@ function readRecordedPerformance(
     : null;
 }
 
-/**
- * 記録の作業の量を読む。版2・版3は保存した場合分けの回数をそのまま使い、版1は記録のレベルの問題集の回数で補う。
- * 文字の数は、今の生成器の identity のときだけ式から数え直して照らす。
- */
 function readRecordedWorkload(
   payloadVersion: number,
   difficulty: FukumenzanDifficulty,
@@ -195,7 +179,6 @@ export function isFukumenzanPlayRecord(
   );
 }
 
-/** 版1の記録は、作業の量に記録のレベルの問題集の場合分けの回数を補って返す。 */
 function getRecordedWorkload({
   payloadVersion,
   payload,
@@ -210,7 +193,6 @@ function getRecordedWorkload({
   );
 }
 
-/** 版によらず、記録の成績を今の形で返す。 */
 function getRecordedPerformance({
   payloadVersion,
   payload,
@@ -250,7 +232,6 @@ export type FukumenzanRecordedResult = {
   result: FukumenzanResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。 */
 export function restoreFukumenzanRecordedResult(
   record: PlayRecord,
 ): FukumenzanRecordedResult | null {

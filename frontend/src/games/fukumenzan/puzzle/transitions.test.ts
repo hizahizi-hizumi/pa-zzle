@@ -15,7 +15,6 @@ import {
   pickProblemValue,
 } from "@/games/problem-seed";
 
-// 文字は B Y K T H の順。
 const equation: FukumenzanEquation = {
   addends: ["BYK", "KTK"],
   result: "TKHH",
@@ -144,7 +143,6 @@ describe("toggleFukumenzanCandidate", () => {
 
 describe("無作為な操作の列", () => {
   const random = createProblemSeededRandom("fukumenzan-transitions");
-  // 札を入れるときに同じ札の入った文字を空けない実装が落ちる回数。
   const operationCount = 10;
   const letterCount = initial.placedDigits.length;
   const letterIndices = Array.from(

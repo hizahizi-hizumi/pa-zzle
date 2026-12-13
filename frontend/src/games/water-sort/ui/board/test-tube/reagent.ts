@@ -3,8 +3,6 @@ type Reagent = {
   color: string;
 };
 
-// 並びは色番号（0〜11）。液は色だけで見分けるので、色相に加えて明るさを散らし、
-// どの2色も色差（CIEDE2000）が、正常の見え方で20以上、1型・2型・3型の見え方で10以上離れるようにしている。
 const reagents: readonly Reagent[] = [
   { name: "赤", color: "#ed0936" },
   { name: "青", color: "#0a71fd" },

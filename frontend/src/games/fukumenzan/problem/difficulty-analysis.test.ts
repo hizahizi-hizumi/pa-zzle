@@ -40,7 +40,6 @@ describe("analyzeFukumenzanDifficulty", () => {
   );
 
   describe("最上位の桁と隣でない桁が答えの先頭の文字を共有する場合", () => {
-    // 十の位 N＋H＋繰り上がり＝10 と、最上位 2N＋繰り上がり＝G＋10H を突き合わせると H＝2 が消える。
     const problem = parseFukumenzanEquation("NNKNL+NCDCK+CGHN=HGDHCD")!;
 
     test("まとめる読みの強い端が、場合分けなしで解くこと", () => {
@@ -57,7 +56,6 @@ describe("analyzeFukumenzanDifficulty", () => {
   });
 
   describe("隣り合わない3つの桁をまとめれば値を仮に置かずに決まる場合", () => {
-    // 一の位 T＋X＝10 と千の位 K＋X＋繰り上がり＝10 の差 T＝K＋繰り上がりを百の位へ入れると 3K＝G＋7 になる。
     const problem = parseFukumenzanEquation("BKTBT+LXTLK+BKKX=LJBGKK")!;
 
     test("まとめる読みの強い端が、場合分けなしで解くこと", () => {
@@ -104,8 +102,6 @@ describe("analyzeFukumenzanDifficulty", () => {
 });
 
 describe("読み手の閉包", () => {
-  // 読みのクラス E・H1・mH・H2 ごとに1つの式で、どの読み手も候補を絞る。規模の 2s・3s・2l・3l も1つずつ。
-  // H2 の式は、式を読む読み手がまとめる読みより多く絞る。
   const representativeEquations = new Set([
     "BYK+KTK=TKHH",
     "GHL+LGF+FFF=GHFW",
@@ -141,7 +137,6 @@ describe("読み手の閉包", () => {
 });
 
 describe("countFukumenzanOpeningLetters", () => {
-  // 千の位の T は繰り上がりの1に、百の位の B＋K＋繰り上がり＝K＋10 から B は9に決まる。
   const problem = parseFukumenzanEquation("BYK+KTK=TKHH")!;
 
   test("解き始めに各桁を1回ずつ読んで決まる文字を数えること", () => {

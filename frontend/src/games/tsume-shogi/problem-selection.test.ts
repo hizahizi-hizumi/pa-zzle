@@ -12,12 +12,10 @@ import {
   selectTsumeShogiProblemForDifficulty,
 } from "@/games/tsume-shogi/problem-selection";
 
-// 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
 storeTsumeShogiProblemPool(problemPoolJson);
 
 describe("selectTsumeShogiProblemForDifficulty", () => {
   const seed = "fixed-seed";
-  // 難易度は問題集を選ぶ鍵なので、端のレベルを代表にする。
   const difficulties = ["1", "5"] as const;
 
   test.each(difficulties)(

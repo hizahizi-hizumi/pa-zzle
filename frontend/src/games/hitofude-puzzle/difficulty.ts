@@ -25,7 +25,6 @@ export type HitofudePuzzleLevelCombination = {
   boardSize: NumericRange<HitofudePuzzleBoardSize>;
 };
 
-/** 境界は人間の実プレイで確かめる前の暫定値。 */
 export const hitofudePuzzleLevelCombinations = {
   "1": {
     localReasoningSuffices: true,
@@ -132,7 +131,6 @@ export function listHitofudePuzzleGenerationConditions(
   return hitofudePuzzleBoardSizes
     .filter((size) => isInNumericRange(size, boardSize))
     .flatMap((size) =>
-      // 先読みの重さの目標はレベルの判定条件ではなく、候補の分布を寄せる生成条件なので、どのレベルにも全ての値を挙げる。
       hitofudePuzzleTargetLookaheadLoads.map((targetLookaheadLoad) => ({
         size,
         targetLookaheadLoad,

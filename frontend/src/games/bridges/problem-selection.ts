@@ -13,7 +13,6 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import { selectProblemPoolEntry } from "@/games/problem-selection";
 
-/** 問題集は生成時に一意解と難易度を確かめ済みなので、プレイ時には生成・解探索・難易度分析を走らせない。 */
 export function selectBridgesProblemForDifficulty(
   difficulty: BridgesDifficulty,
   seed: ProblemSeed,
@@ -26,7 +25,6 @@ export function selectBridgesProblemForDifficulty(
   return toBridgesPooledProblem(entry);
 }
 
-/** 問題集に無い identity（生成器の版が今と違う記録など）は復元できないので `null` を返す。 */
 export function restoreBridgesProblem(
   identity: BridgesRecordedProblemIdentity,
 ): BridgesPooledProblem | null {

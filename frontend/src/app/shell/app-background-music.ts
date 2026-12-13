@@ -52,17 +52,12 @@ const appBackgroundMusicTracks: AppBackgroundMusicTracks = {
 
 const sceneGains = {
   home: 1,
-  // プレイ中は操作の効果音が頻繁に鳴るので、曲を -6 dB 下げる。下げた分で、操作の効果音の多くが曲の大きい箇所でも
-  // 自分の鳴る帯域で曲より 10 dB 以上大きく聞こえ、ホームの曲に対する遊ぶゲームを選ぶ・プレイを始める音と同じ聞こえ方になる。
   play: 0.5,
   result: 1,
 } as const satisfies Record<Exclude<AppBackgroundMusicScene, "silent">, number>;
 
-// 選んだ直後に素早く引き、選ぶ場面が終わったことをすぐ伝える。短すぎると曲が途切れたように聞こえるので、引いていると分かる長さは残す。
 const ENTER_PLAY_FADE_OUT_SEC = 0.7;
-// 前の曲の余韻を残さず、ここから解くという区切りを作る。
 const ENTER_PLAY_SILENCE_SEC = 0.5;
-// 盤面を見て解き始める間に、いつ鳴り始めたか気づかないほどゆっくり入れ、曲で注意を引かずに集中する場をつくる。
 const ENTER_PLAY_FADE_IN_SEC = 3;
 
 const enterPlayTransition: BackgroundMusicTransition = {
@@ -86,7 +81,6 @@ export function getAppBackgroundMusicScene(
   { progress, unsavedResultShown }: PlayScreenMusicState,
   tutorial: TutorialMusicState,
 ): AppBackgroundMusicScene {
-  // チュートリアルは開いた画面の上に重ねるので、開いた画面によらず決める。
   if (tutorial !== "closed") {
     return tutorial === "solving" ? "play" : "silent";
   }
@@ -112,7 +106,6 @@ export function selectAppBackgroundMusic(
   return { track: tracks[scene], gain: sceneGains[scene] };
 }
 
-/** `previousScene` は、まだ何も流していなければ `null`。 */
 export function selectAppBackgroundMusicTransition(
   previousScene: AppBackgroundMusicScene | null,
   scene: AppBackgroundMusicScene,
@@ -122,7 +115,6 @@ export function selectAppBackgroundMusicTransition(
     : crossfadeTransition;
 }
 
-/** アプリの全画面を包む部品で一度呼ぶ。 */
 export function useAppBackgroundMusic(): void {
   const { pathname } = useLocation();
   const playScreen = useSyncExternalStore(
@@ -137,7 +129,6 @@ export function useAppBackgroundMusic(): void {
     subscribeAppLaunchTitle,
     isAppLaunchTitleShown,
   );
-  // タイトルはホームの上に重ねるので、裏のホームの曲を流さない。
   const scene = titleShown
     ? "silent"
     : getAppBackgroundMusicScene(pathname, playScreen, tutorial);
@@ -146,8 +137,6 @@ export function useAppBackgroundMusic(): void {
   const gain = music?.gain;
   const previousScene = useRef<AppBackgroundMusicScene | null>(null);
 
-  // 流しうる曲は先に読み込み、画面を移ったときに待たせない。今の画面の曲のあとは、ホームから難易度を選んでプレイに入るときに
-  // 間に合うようプレイ中の曲を、最後にプレイを終えるまでに要る結果の曲を読み込む。
   useEffect(() => {
     const { home, play, result } = appBackgroundMusicTracks;
     prepareBackgroundMusic([home, play, result]);

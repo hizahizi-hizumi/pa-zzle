@@ -121,7 +121,6 @@ export function createCollectionJourney(
     [];
 
   for (const record of records) {
-    // プレイ記録の日時はUnixミリ秒。1970年より前の異常値で月列を肥大化させない。
     if (record.completedAt < 0 || record.completedAt > now.getTime()) continue;
     const month = monthNumber(record.completedAt);
     if (!Number.isFinite(month)) continue;

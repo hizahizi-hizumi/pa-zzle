@@ -42,7 +42,6 @@ const pooled: FukumenzanPooledProblem = selectFukumenzanProblemById(
   "1",
   problemId,
 )!;
-// 文字は M B D F L の順。121 + 981 = 1102 で解ける。
 const solution = [1, 2, 9, 8, 0] as const;
 const startedAt = 1_000;
 const emptyDigits = [null, null, null, null, null];
@@ -104,7 +103,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** レベル1の問題集から、その問題を選ぶ seed を探す。 */
 function findSeedSelecting(problemIdToSelect: string): string {
   for (let index = 0; ; index += 1) {
     const seed = `use-fukumenzan-play-${index}`;

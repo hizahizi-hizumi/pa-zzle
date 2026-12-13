@@ -26,7 +26,6 @@ describe("ReflectionClearLight", () => {
         "matchMedia",
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
-      // jsdom の SVG 要素には animate が無いので、動かせる環境として足す。
       Element.prototype.animate = animate;
       render(
         <svg aria-label="光路">

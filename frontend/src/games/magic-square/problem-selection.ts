@@ -8,7 +8,6 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import { selectProblemPoolEntry } from "@/games/problem-selection";
 
-/** 問題集はレベルごとに分けて持つので、プレイ時には難易度を判定しない。 */
 export function selectMagicSquareProblemForDifficulty(
   difficulty: MagicSquareDifficulty,
   seed: ProblemSeed,

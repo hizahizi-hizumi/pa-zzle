@@ -33,26 +33,11 @@ import {
   withGoal,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-/**
- * 要素（もろい岩・薄い氷・雪・滑る氷の塊）のある盤面の特徴量（研究用の生成 v4 `ice_floor_hardest_generation_experiment.py` の
- * `measure`。自分で作った地形の数え方は v5 `ice_floor_persistent_generation_experiment.py` の `dependency_trace`）。
- * 氷と岩だけの盤面にも当てられる（要素が無いだけ）。
- */
 
 const NEAR_PATH_EXTRA_MOVES = 2;
-/** 見た目どおりの読みの解が元の規則でも通るとき、元の規則での手数が最短よりこれ以上長ければ大きな遠回り。 */
 const DETOUR = 4;
-/** 選択肢の後の最短が、分かれた状態からの最短よりこの手数以上長ければ遠回り。 */
 export const FALSE_LEAD_EXTRA_MOVES = 3;
 
-/**
- * 要素の役割。
- * - `used`: 最短解で変化させる。
- * - `decoy`: おとり。最短解で変化させず、最短解から外れたもっともらしい1手目か続くもっともらしい2手目が変化させ、その後が詰みか遠回り。
- * - `weak-decoy`: おとりの条件を、もっともらしくない手で満たす。
- * - `other`: 効くが上のどれでもない。
- * - `irrelevant`: 効かない。中立の形にしても最短解・選択肢が変わらない。
- */
 export type ElementRole =
   | "used"
   | "decoy"
@@ -60,21 +45,8 @@ export type ElementRole =
   | "other"
   | "irrelevant";
 
-/**
- * 見た目どおり（もろい岩→岩、薄い氷→氷、雪→入ると止まる床、滑る氷の塊→岩）に読んだ盤面の結果。
- * - `unsolvable`: 解が無い。
- * - `misleading`: その盤面の最短+`NEAR_PATH_EXTRA_MOVES` 手以内のどの解も、元の規則では通らない。
- * - `detour`: 通る解はあるが、元の規則での手数が大きな遠回り。
- * - `shortcut`: 通り、遠回りでもない（静的な近道）。
- */
 export type LooksReading = "unsolvable" | "misleading" | "detour" | "shortcut";
 
-/**
- * 要素を変化しないマスに置き換えた盤面（静的な盤面）の解を、元の規則で試した結果。
- * - `shortest`: 静的な盤面の最少手数。`null` なら解なし。
- * - `passingMoveCount`: 静的な盤面の最短+`NEAR_PATH_EXTRA_MOVES` 手以内の解（同じ停止点を二度通らない）を元の規則で入力したとき、
- *   ゴールで止まるものの元の規則での最少手数。途中でゴールに止まればそこで数え、動かない入力は数えない。通るものが無ければ `null`。
- */
 export type StaticSolution = {
   shortest: number | null;
   passingMoveCount: number | null;
@@ -118,13 +90,6 @@ export type ElementMetrics = {
   rockShare: number;
 };
 
-/**
- * 最短解の1手で、それより前の自分の手が作った地形を使うこと。マスのふるまい（通れる・入ると止まる・止め役）が初期盤面と違う
- * マスを自分の手で作った地形とし、それを最後に変えた手を作った手とする。
- * - `stop`: 自分で作った止め役で止まる（水面・雪山・動かした塊）。前に動かした塊をもう一度押して運ぶのも含む。
- * - `pass`: 自分で空けたマスを通る・そこで止まる（崩れた跡・雪をどけた跡・塊が元あったマス）。
- * - `madeAt` / `gap`: 地形を作った手の番号（0始まり）と、作った手から使う手までの手数。
- */
 export type SelfMadeTerrainUse = {
   cell: number;
   kind: "stop" | "pass";
@@ -132,15 +97,6 @@ export type SelfMadeTerrainUse = {
   gap: number;
 };
 
-/**
- * 最短解の1手の様子。
- * - `slideLength`: 滑ったマスの数。
- * - `changedCells`: この手の後でふるまいが変わるマス（崩れる・割れる・雪をどける・雪山ができる・塊が動く）。
- * - `useEventCount`: 要素を使う出来事（崩す・雪を押し出す・塊を動かす、と自分で作った地形を使うこと）の数。
- * - `freshAlternativeCount` / `temptingAlternativeCount`: 解の手のほかに、まだ訪れていない状態へ移る手の数と、
- *   そのうちもっともらしい手の数。前者が0の手が一本道。
- * - `lure` / `orderTrap`: もっともらしいが詰みか遠回りになる手がある / 後で使う要素を先に変化させて詰みか遠回りになる手がある。
- */
 export type SolutionMove = {
   direction: number;
   from: number;
@@ -155,21 +111,6 @@ export type SolutionMove = {
   orderTrap: boolean;
 };
 
-/**
- * 最短解の手触りの集計。
- * - `shortSlideCount` / `averageSlideLength`: 1マスだけの滑りの数と、滑りの長さの平均。
- * - `longestStair`: 直交する2つの向きを交互に続けた手の最も長い連なり（階段）。
- * - `longestChoicelessStair`: 階段のうち、どの手にももっともらしい別の手が無い連なり。
- * - `longestIdleRun`: 要素を変えず使わず、誘い（もっともらしいが詰みか遠回りになる手）も無い手の最も長い連なり（読みどころの無い区間）。
- * - `selfMadeUseCount` / `selfMadeMaximumGap` / `selfMadeTotalGap`: 自分で作った地形を使う回数と、作ってから使うまでの手数の最大・合計。
- * - `quickReturnCount`: 止め役を作った直後の手で、それで止まる回数（作ってすぐ戻る手筋）。
- * - `variedUseCount`: 自分で作った地形を使ううち、作ってすぐ戻る手筋でないもの（遠くから水面で止まる・崩れた跡を通るなど）。
- * - `distantStopCount`: 2手以上前に作った止め役で止まる回数。
- * - `goalStopsOnSelfMade`: ゴールで止まる最後の手が、自分で作った止め役で止まる。
- * - `changedCellCount` / `maximumChangedPerMove` / `maximumChangeSpread`: 変わるマスの数の合計、1手の最大、1手で変わるマスどうしの
- *   マンハッタン距離の最大。
- * - `changedAreaSpan`: 解の全体で変わるマスを囲む長方形の幅と高さの和（マス数−1ずつ）。変わるマスが無ければ0。
- */
 export type SolutionTexture = {
   shortSlideCount: number;
   averageSlideLength: number;
@@ -206,7 +147,6 @@ export function classifyLooksReading(metrics: ElementMetrics): LooksReading {
     : "shortcut";
 }
 
-/** 見た目どおり、またはもう一方（もろい岩→氷、薄い氷→岩、雪→岩、滑る氷の塊→氷）の盤面の解が元の規則でも短く通る。 */
 export function hasStaticShortcut(metrics: ElementMetrics): boolean {
   const { other } = metrics;
   return (
@@ -216,7 +156,6 @@ export function hasStaticShortcut(metrics: ElementMetrics): boolean {
   );
 }
 
-/** 1つの盤面と開始位置について、ゴールによらない状態のグラフ（研究用の `Context`）。 */
 export type ElementContext = {
   board: GenerationBoard;
   start: number;
@@ -237,7 +176,6 @@ function replaceCells(
   };
 }
 
-/** 要素を変化しないとみなした見た目どおりの形（研究用 v5 の `NEUTRAL`）。 */
 const neutralCodes = new Map([
   [CELL_BRITTLE, CELL_ROCK],
   [CELL_THIN, CELL_ICE],
@@ -245,7 +183,6 @@ const neutralCodes = new Map([
   [CELL_BLOCK, CELL_ROCK],
 ]);
 
-/** 要素が変化した後の形（もう一方の静的な盤面。研究用 v5 の `OTHER`）。 */
 const otherCodes = new Map([
   [CELL_BRITTLE, CELL_ICE],
   [CELL_THIN, CELL_ROCK],
@@ -300,10 +237,6 @@ export function createElementContext(
   };
 }
 
-/**
- * 今の盤面を見たとおりに滑らせて止まるマス（研究用の滑りの表 `tables`）。止め役（塊を含む）の手前で止まり、床・雪に入ると
- * そこで止まる。雪を押し出せるか・塊を押せるかは見ない。
- */
 function findVisibleSlideEnd(
   rules: ElementRules,
   layout: Layout,
@@ -325,7 +258,6 @@ function findVisibleSlideEnd(
   return current;
 }
 
-/** もっともらしい手（v2 の定義を今の状態の盤面で測る）。 */
 function createPlausibility(
   space: StateSpace,
 ): (state: number, direction: number, target: number) => boolean {
@@ -382,10 +314,6 @@ function createPlausibility(
   };
 }
 
-/**
- * 最短解の上の状態から1手、または解でない手の後にもう1手指した選択肢。
- * `kind` は 0 が遠回りでない、1 が遠回り、2 が詰み。
- */
 type SolutionOption = {
   direction: number;
   source: number;
@@ -397,7 +325,6 @@ type SolutionOption = {
 
 type SolutionStep = { state: number; options: readonly SolutionOption[] };
 
-/** `solution` がこのグラフで通らなければ `null`。 */
 function listSolutionOptions(
   space: StateSpace,
   toGoal: Int32Array,
@@ -467,7 +394,6 @@ function listSolutionOptions(
   return positions[state] === goal ? steps : null;
 }
 
-/** 選択肢の性質（向き・詰みか遠回りか・もっともらしいか）を2手先まで並べた符号。状態の番号は盤面ごとに違うので使わない。 */
 function formatOptionProfile(
   steps: readonly SolutionStep[] | null,
 ): string | null {
@@ -489,10 +415,6 @@ function formatOptionProfile(
     .join("|");
 }
 
-/**
- * 解（状態の列 `states` と向きの列 `directions`）の各手で、それより前の自分の手が作った地形を使うこと（研究用 v5 の
- * `dependency_trace`）。同じ手で同じマスを2通りに使うときは、止め役として使う方を数える。
- */
 function traceSelfMadeUses(
   space: StateSpace,
   states: readonly number[],
@@ -609,7 +531,6 @@ function describeMove(
   };
 }
 
-/** 詰みの状態で、要素を変えない滑りだけで行けるどの状態からも、要素を変えない滑りでその状態へ戻れるか（閉じ込め）。 */
 function isConfined(space: StateSpace, state: number): boolean {
   const { layoutIds } = space;
   const layout = layoutIds[state]!;
@@ -648,7 +569,6 @@ function isConfined(space: StateSpace, state: number): boolean {
   return returnableCount === reached.length;
 }
 
-/** 盤面として描くマス（駒が通るか止まるマスと、それに接する岩・もろい岩・滑る氷の塊）のうち、岩の割合。 */
 function measureRockShare(
   board: GenerationBoard,
   rules: ElementRules,
@@ -707,7 +627,6 @@ function isDistantStop(use: SelfMadeTerrainUse): boolean {
   return use.kind === "stop" && use.gap >= 2;
 }
 
-/** 自作依存の点の重み。遠くに作った止め役で止まる・ゴールを自分で作った止め役で止めるほど、初期盤面から読めず覚えておく地形が増える。 */
 const selfMadeDependenceWeights = {
   distantStop: 2,
   otherVariedUse: 1,
@@ -715,10 +634,6 @@ const selfMadeDependenceWeights = {
   goalStop: 2,
 } as const;
 
-/**
- * 1本の解の自作依存の点（初期盤面に無く、前の自分の手が作った地形にどれだけ頼るか）。試遊の記録と最もよく揃った特徴量
- * （`docs/パズル/導入調査/氷の床迷路/氷の床迷路試遊記録の分析.md`）。
- */
 export function scoreSelfMadeDependence(
   texture: Pick<
     SolutionTexture,
@@ -737,7 +652,6 @@ export function scoreSelfMadeDependence(
   );
 }
 
-/** 自作依存の点を比べる最短解の数の上限。最短解が一意の問題（問題集の問題）では1本だけを測る。 */
 const DEPENDENCE_SOLUTION_CAP = 32;
 
 function measureLeastSelfMadeDependence(
@@ -844,7 +758,6 @@ const ACTION_CRUMBLE = 1;
 const ACTION_SNOW = 2;
 const ACTION_PUSH = 3;
 
-/** 研究用 v5 の `trigger` に当たる。 */
 function classifyAction(
   space: StateSpace,
   source: number,
@@ -864,10 +777,6 @@ function classifyAction(
   return (newly & rules.brittleBits) !== 0 ? ACTION_CRUMBLE : ACTION_NONE;
 }
 
-/**
- * 同じ向きが続く2手の数（研究用の `repeat_stats`）。`chains` は、要素を働かせた直後に同じ向きでもう一度同じ種類の要素を
- * 働かせる2手（もろい岩を続けて崩す・雪を続けて押し出す・塊を続けて動かす）。
- */
 function measureRepeats(
   space: StateSpace,
   toGoal: Int32Array,
@@ -907,10 +816,6 @@ function measureRepeats(
   return { near, chains, moves, live };
 }
 
-/**
- * 最短解で a を b より先に変化させる要素の組のうち、b より先に a を変化させる手を除くと解けなくなる組の数、
- * 遠回りになる組の数、解けなくなる順序の最も長い連なり（研究用の `precedence_of`）。
- */
 function measurePrecedence(
   space: StateSpace,
   firstChange: ReadonlyMap<number, number>,
@@ -988,11 +893,6 @@ function measurePrecedence(
   };
 }
 
-/**
- * 静的な盤面の近い解（最短+`NEAR_PATH_EXTRA_MOVES` 手以内）を、元の規則で入力して試す。静的な盤面の状態と元の規則の状態の組を
- * 手数の層ごとにたどり、組ごとに元の規則での最少手数を持つ。近い解は、すぐ前の停止点へ戻る手を除けば同じ停止点を二度通らない
- * （二度通る解は最短より3手以上長い）。
- */
 function solveStatic(
   free: StateSpace | null,
   goal: number,
@@ -1057,7 +957,6 @@ function solveStatic(
   return { shortest, passingMoveCount };
 }
 
-/** `space` は `goal` で止まった状態を終わりにした状態のグラフ。解けなければ `null`。 */
 export function measureElementMetrics(
   context: ElementContext,
   goal: number,

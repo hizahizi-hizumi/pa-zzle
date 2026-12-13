@@ -7,12 +7,10 @@ export type TsumeShogiOperationType =
   | "rejected";
 
 export type TsumeShogiOperation = {
-  /** 効果音のため、操作ごとに増える `id` を付ける。 */
   id: number;
   type: TsumeShogiOperationType;
 };
 
-/** 駒の選択・成 / 不成を選ぶ途中・待った・盤面を戻すは知らせない。 */
 export function describeTsumeShogiOperation(
   previous: TsumeShogiSession,
   next: TsumeShogiSession,

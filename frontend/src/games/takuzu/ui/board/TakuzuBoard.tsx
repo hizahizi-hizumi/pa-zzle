@@ -43,12 +43,7 @@ type TakuzuBoardProps = {
   lineViolations: readonly TakuzuLineViolationView[];
   operation: TakuzuOperation | null;
   interactionDisabled: boolean;
-  /** 通常のプレイでは渡さない。 */
   cues?: readonly TakuzuCellCue[];
-  /**
-   * チュートリアルで、盤面の覆いから抜いて元の明るさで見せるマス。
-   * 渡している間、盤面を覆う範囲として示す。通常のプレイでは渡さない。
-   */
   spotlitCellIndices?: readonly number[] | null;
   onCycleCell: (cellIndex: number, direction: TakuzuCycleDirection) => void;
   onPlaceCell: (cellIndex: number, cell: TakuzuCellValue) => void;
@@ -145,7 +140,6 @@ export function TakuzuBoard({
   }
 
   return (
-    // 行・列の違反の印を盤面の縁の外に置くため、盤面の周りに余白を取る。
     <div className={cn("size-full p-3", terminalSceneColorClassName)}>
       <div
         role="group"

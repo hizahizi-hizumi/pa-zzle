@@ -26,15 +26,6 @@ export type ReflectionTrialSolveInput = {
   clues: readonly ReflectionClue[];
 };
 
-/**
- * - `status`: `solved` は全ピースを置いて全外周ヒントが一致した。`stuck` はまだ通っていない盤面への手が無くなった。
- *   `move-limit-reached` は手数の上限に達した。
- * - `cleanFixCount`: 狙った外周ヒントを、一致していた外周ヒントを崩さずに一致させた手の数。
- * - `breakingFixCount` / `brokenMatchCount`: 狙った外周ヒントを一致させる代わりに一致を崩した手の数と、崩した一致の延べ数。
- * - `advanceCount`: 狙った外周ヒントは一致しないが、一致の数を増やした手の数。
- * - `detourCount`: 狙った外周ヒントを一致させる手も一致の数を増やす手も無く、別の置き方を試した手の数（一致を崩すこともある）。
- * - `retryCount`: `breakingFixCount + detourCount`。1本ずつ満たす進め方が行き詰まり、崩したり回り道をしたりした手の数。
- */
 export type ReflectionTrialSolveTrace = {
   status: "solved" | "stuck" | "move-limit-reached";
   moveCount: number;
@@ -50,13 +41,11 @@ type TraceResult = {
   outcome: ReflectionOutcome;
   distance: number;
   cells: readonly number[];
-  /** 光が出た外周位置の番号。吸収では `null`。 */
   exitIndex: number | null;
 };
 
 type CellChange = { cellIndex: number; code: ReflectionCellCode };
 
-/** 移動は2つの変更（移す先に置き、元を空ける）で表す。 */
 type Move = readonly CellChange[];
 
 type EvaluatedMove = {
@@ -119,18 +108,6 @@ function traceLaser(
   throw new Error("A Reflection laser must leave the board or be absorbed");
 }
 
-/**
- * 一致表示（`isReflectionClueMatch`）を見ながら試し置きで解く、推論をしない単純な戦略。難易度分析で「1本ずつ満たしていく試し置きで押し切れるか」を測る。
- *
- * 1. 一致していない外周ヒントのうち距離の短い順（同じなら外周の並び順）に1本を狙う。全て一致してピースが残っていれば、置き場所を探す。
- * 2. 狙った外周ヒントの今の光が通るマス（通る順）だけを動かす。空きマスには手持ちの各種類を置き（手持ちが無ければ光路の外の
- *    置いたピースを移し）、ピースのあるマスは手持ちの別の種類と入れ替えるか手持ちへ戻す。一度通った盤面に戻る手は打たない。
- * 3. 狙った外周ヒントを一致させ、一致を崩さない最初の手を打つ。無ければ、狙った外周ヒントを一致させる手のうち一致の数が最も多い
- *    最初の手、一致の数を増やす最初の手の順に探す。どれも無ければ次の外周ヒントを狙う。全て無ければ、一致の数を減らさない最初の手、
- *    それも無ければ一致の数が最も多く残る最初の手を打つ（崩してでも別の置き方を試す）。
- *
- * 手の順と狙う順を固定しているので、同じ入力には同じ結果を返す。
- */
 export function traceReflectionTrialSolve({
   size,
   inventory,
@@ -279,7 +256,6 @@ export function traceReflectionTrialSolve({
     return advance === null ? null : { evaluated: advance, kind: "advance" };
   }
 
-  /** 一致の数を減らさない最初の手。無ければ、一致の数が最も多く残る最初の手（崩してでも別の置き方を試す）。 */
   function chooseDetour(
     targets: readonly (number | null)[],
   ): { evaluated: EvaluatedMove; kind: MoveKind } | null {

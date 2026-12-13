@@ -21,10 +21,6 @@ function isRaisedBoardTile(view: MinesweeperVisibleCell): boolean {
   return view.state === "hidden" || view.state === "flagged";
 }
 
-/**
- * 盤面のマスが見える形の位置と角丸。マスの中に絶対配置で重ねる。
- * 浮いたマス（開いていない・旗）は、面の下に `BOARD_TILE_SURFACE_CLASS_NAME` の影の `0_2px_0` の縁が見えるので、その分を下へ含める。
- */
 export function getMinesweeperBoardCellShapeClassName(
   view: MinesweeperVisibleCell,
 ): string {

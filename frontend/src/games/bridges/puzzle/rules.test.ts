@@ -51,11 +51,6 @@ function createState(
   return { bridges };
 }
 
-/**
- * 橋をマス目に描いて、島の本数・交差・つながりを数える素朴な判定器。
- * 辺の一覧は、架けた橋の両端の島からマス目に線を描くためにだけ使う。交差の一覧・島ごとの辺・つながりの判定は使わず、
- * マスに書いた線と、島から4方向へ伸びる線だけを見る。
- */
 function judgeNaively(board: BridgesBoard, state: BridgesPuzzleState) {
   const { edges } = getBridgesNetwork(board);
   type Line = { horizontal: number; vertical: number };
@@ -193,10 +188,6 @@ function createRandomPlanarState(
   return { bridges };
 }
 
-/**
- * 島0から、交わらない橋で木を育てて閉路の橋を少し足し、橋のつながった島だけを残して本数を数字にした盤面と配置。
- * 島が1つしか残らなければ `null`。
- */
 function createRandomSolvedSample(
   random: ProblemRandom,
 ): { board: BridgesBoard; state: BridgesPuzzleState } | null {
@@ -290,7 +281,6 @@ describe("固定問題の場合", () => {
   ];
   const solved = createState(board, solution);
   const missingOne = createState(board, solution.slice(1));
-  // 島 (1,1) の橋を外し、島 (1,4) の3本を下の島への2本にまとめる。
   const isolated = createState(board, [
     ...solution.filter(([[row]]) => row !== 1),
     [[1, 4], [3, 4], 2],
@@ -472,7 +462,6 @@ describe("全部の島がちょうどでつながった場合", () => {
 });
 
 describe("交わる2本の橋がある場合", () => {
-  // 横 (2,0)-(2,4) と縦 (0,2)-(4,2) が (2,2) で交わる。交差を除けば、どの島もちょうどで全部つながる。
   const board = parseBridgesBoard([
     "2.2..",
     ".....",

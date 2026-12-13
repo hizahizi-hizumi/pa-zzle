@@ -53,13 +53,6 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * 数の欄を押した結果の知らせ。効果音と、受け付けなかったときの盤面の反応に使う。`id` は押すたびに増える。
- * - `placed`: 選んだマスに数を置いた（置き換えを含む）。
- * - `removed`: 選んだマスに置いてあった同じ数を外した。
- * - `memo-written`・`memo-erased`: 選んだマスのメモに数を書いた・消した。
- * - `rejected`: 受け付けなかった。`cellIndex` は選んでいたマスで、どのマスも選んでいなければ `null`。
- */
 export type MagicSquareOperation =
   | {
       id: number;
@@ -98,22 +91,16 @@ export type MagicSquarePlay = GamePlay<
 > &
   RestartableGamePlay &
   UndoableGamePlay & {
-    /** 最初から置いてある数。 */
     givens: MagicSquareBoard;
-    /** 最初から置いてある数を含む今の盤面。 */
     board: MagicSquareState;
     selectedCellIndex: number | null;
-    /** 列ごとの今の合計と状態。並びは `listMagicSquareLines` と同じ。 */
     lineEvaluations: readonly MagicSquareLineEvaluation[];
     inputMode: MagicSquareInputMode;
-    /** 数の欄の 1 から n² までの、今の入れ方での状態。 */
     valueStates: readonly MagicSquareValueState[];
     correctionCount: number;
     operation: MagicSquareOperation | null;
     selectCell: (cellIndex: number) => void;
-    /** 数の欄で押した数を、今の入れ方で選んだマスに入れる。同じ数が入っていれば外す・消す。 */
     enterValue: (value: number) => void;
-    /** 数を置く入れ方と、メモを書く入れ方を切り替える。 */
     toggleMemoInput: () => void;
   };
 
@@ -150,7 +137,6 @@ function selectProblem(
   ).problem;
 }
 
-/** 数の欄を押す以外の操作。盤面が変わったら、前の押した結果の知らせを消す。 */
 function operateInPlay(
   current: MagicSquarePlayState,
   operate: (session: MagicSquareSession) => MagicSquareSession,
@@ -162,10 +148,6 @@ function operateInPlay(
   return next === current ? current : { ...next, operation: null };
 }
 
-/**
- * 選んだマスに、今の入れ方で数を入れた結果。受け付けたら入れた後の session とその知らせ、受け付けなかったら元の session と
- * 受け付けなかった知らせを返す。マスを選んでいないときも受け付けない。
- */
 export function inputMagicSquareValue(
   session: MagicSquareSession,
   inputMode: MagicSquareInputMode,
@@ -213,7 +195,6 @@ function inputValueInPlay(
     : { ...applyPlaySession(current, session), operation };
 }
 
-/** `initialProblem` を渡すと、その問題で始める。渡さなければ `avoidedProblemId` の問題を避けて選ぶ。 */
 export function useMagicSquarePlay(
   difficulty: MagicSquareDifficulty,
   initialProblem?: MagicSquarePooledProblem,

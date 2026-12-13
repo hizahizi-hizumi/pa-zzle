@@ -1,4 +1,3 @@
-/** `items` の並びを輪とみなして、`selectedIndex` のものから近い順に並べる。カルーセルの両隣から先に用意するのに使う。 */
 export function orderFromSelected<T>(
   items: readonly T[],
   selectedIndex: number,

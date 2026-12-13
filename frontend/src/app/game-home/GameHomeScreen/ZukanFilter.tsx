@@ -31,7 +31,6 @@ import {
 type ZukanFilterProps = GameHomeLayerControl & {
   conditions: ZukanFilterConditions;
   matchedCount: number;
-  /** 条件を選ぶ並びを開いている間だけ求める。 */
   featureAxes: readonly ZukanFilterFeatureAxis[];
   performanceAxes: readonly ZukanPerformanceAxis[];
   optionCounts: ZukanFilterOptionCounts;
@@ -78,7 +77,7 @@ export function ZukanFilter({
           </>
         )}
       </p>
-      {/* 押した解除が押せなくなってもフォーカスを見失わないよう、条件が無い間も押せないことを示すだけにする。 */}
+      { }
       <Button
         variant="outline"
         size="sm"

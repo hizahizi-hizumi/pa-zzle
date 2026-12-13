@@ -24,13 +24,9 @@ import {
   stepReflectionPosition,
 } from "@/games/reflection/puzzle/laser";
 
-/**
- * 一意性の確認には 0 / 1 / 2以上 の区別で足りるので、2つ目を見つけた時点で探索を打ち切り、`2` で2つ以上を表す。
- */
 export type ReflectionCappedSolutionCount = 0 | 1 | 2;
 
 export type ReflectionSolutionSearchResult = {
-  /** `search-limit-reached` なら探索量の上限で打ち切ったため、`solutionCount` は下限にすぎない。 */
   status: "complete" | "search-limit-reached";
   solutionCount: ReflectionCappedSolutionCount;
   firstSolution: ReflectionBoard | null;
@@ -42,16 +38,11 @@ export type ReflectionSolutionSearchInput = {
   clues: readonly ReflectionClue[];
 };
 
-/**
- * - `searchStepLimit`: 探索量の上限。探索の節点と、ヒント1本の光路をたどった1マスをそれぞれ1と数える。
- *   時間ではなく探索量で打ち切るのは、同じ入力に同じ結果を返し、生成器が identity から同じ問題を再現できるようにするため。
- */
 export type ReflectionSolutionSearchOptions = {
   solutionLimit?: 1 | 2;
   searchStepLimit?: number;
 };
 
-/** マスごとに、まだ置ける可能性のあるマスの番号の集合。番号 `code` を `1 << code` のビットで表す。 */
 type Domains = Uint8Array;
 
 type SearchClue = {
@@ -67,7 +58,6 @@ const absorbingSlots = [
   absorbSlot,
 ] as const satisfies readonly TransitionSlot[];
 
-/** 進む向きと出る向き（または吸収）ごとの、その遷移を起こすマスの番号の集合。 */
 const transitionMasks: readonly (readonly number[])[] = leavingSlots.map(
   function listMasksForEntering(entering) {
     return [...leavingSlots, absorbSlot].map(function maskForSlot(slot) {
@@ -86,14 +76,12 @@ const transitionMasks: readonly (readonly number[])[] = leavingSlots.map(
   },
 );
 
-/** 外周ヒントを短い順に、同じ長さなら反射・吸収・退出の順に確かめると、候補を早く絞れる。 */
 const outcomeSearchRank = {
   reflect: 0,
   absorb: 1,
   exit: 2,
 } as const satisfies Record<ReflectionOutcome, number>;
 
-/** 手持ちの残りを割り当てている途中の状態。`remaining` と `assignment` は割り当てのたびに書き換えて戻す。 */
 type AssignmentState = {
   domains: Domains;
   remaining: number[];
@@ -104,7 +92,6 @@ class SearchLimitReached extends Error {}
 
 const domainValueCount = 1 << reflectionCellCodes.length;
 
-/** 候補の集合（ビット）ごとの、含まれる番号を昇順に並べたもの。探索の内側で配列を作らないよう先に求めておく。 */
 const codesByDomain: readonly (readonly ReflectionCellCode[])[] = Array.from(
   { length: domainValueCount },
   (_, domain) =>
@@ -123,10 +110,6 @@ function singletonCode(domain: number): ReflectionCellCode {
   return (31 - Math.clz32(domain)) as ReflectionCellCode;
 }
 
-/**
- * 番号ごとの、候補が1つに決まったマスの数（`fixed`）と、置く可能性のあるマスの数（`possible`）。
- * 手持ちの個数と比べて、光路で絞った候補がまだ手持ちを置き切れるかを確かめる。
- */
 type CodeCounts = { fixed: Int32Array; possible: Int32Array };
 
 function addDomainToCounts(counts: CodeCounts, domain: number, sign: 1 | -1) {
@@ -184,10 +167,6 @@ function sortSearchClues(
     );
 }
 
-/**
- * 外周ヒントを1本ずつ取り上げ、そのヒントを満たす光路ごとに各マスの候補を絞る分岐探索。
- * 全ヒントを通した後、候補が複数残るマスを手持ちの個数に合わせて割り当て、実際に光を通して確かめる。
- */
 class ReflectionSolutionSearch {
   private readonly size: number;
   private readonly clues: readonly ReflectionClue[];
@@ -259,11 +238,6 @@ class ReflectionSolutionSearch {
     }
   }
 
-  /**
-   * ヒント1本を満たす光路ごとに、光路上のマスをその遷移を起こすピースへ絞った候補を返す。
-   * 光路が違っても絞った結果が同じ候補は1つにまとめ、手持ちを置き切れない候補は除く。並びは光路を見つけた順。
-   * 絞った結果は元の候補と光路上のマスでだけ違うので、同じかどうかも手持ちの判定も、変わったマスだけで行う。
-   */
   private listCluePathDomains(domains: Domains, clue: SearchClue): Domains[] {
     const search = this;
     const { size, counts } = this;
@@ -386,7 +360,6 @@ class ReflectionSolutionSearch {
     return results;
   }
 
-  /** 候補が1つに決まったマスはそのまま置き、残りのマスへ手持ちの残りを割り当てる。 */
   private completeAssignments(domains: Domains): void {
     const remaining = [...this.counts];
     const assignment = new Array<ReflectionCellCode>(domains.length).fill(0);
@@ -466,7 +439,6 @@ class ReflectionSolutionSearch {
   }
 }
 
-/** そのマスから盤面の外へ出るまでに、少なくとも通るマスの数（そのマスを含む）。 */
 function countMinimumCellsToLeave(
   size: number,
   row: number,
@@ -522,10 +494,6 @@ function canFillRemaining(
   });
 }
 
-/**
- * 一意性の確認に使う探索量の上限。生成器と難易度分析で同じ値を使い、上限に達した候補は一意とみなさない。
- * 11×11・20ピースでも、上限に達する候補は生成器が作り直せる程度に少ない。
- */
 export const REFLECTION_UNIQUENESS_SEARCH_STEP_LIMIT = 4_000_000;
 
 export function countReflectionSolutions(

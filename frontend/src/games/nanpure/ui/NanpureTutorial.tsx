@@ -60,7 +60,6 @@ import {
 type NanpureTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: NanpureTutorialProgress;
   onClose: () => void;
 };
@@ -70,19 +69,13 @@ type NanpureTutorialProgress = TutorialProgress<
   NanpureTutorialBoardState
 >;
 
-/**
- * 手を引いている間に印の無いマスを押されたときの、印の押し直し。
- * `id` は押されるたびに増やし、続けて押されても押し直す。
- */
 type NanpureTutorialRecall = {
   id: number;
   progress: NanpureTutorialProgress;
 };
 
-/** 入れたマスと決め手を残して見せてから、次の印とその決め手に替える。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
-/** チュートリアルではメモを使わないので、どのマスにもメモは無い。 */
 const noNotes: NanpureNotes = Array.from(
   { length: NANPURE_TUTORIAL_GIVENS.length },
   () => [],
@@ -90,7 +83,6 @@ const noNotes: NanpureNotes = Array.from(
 
 const goalBoardState = nanpureTutorial.goal();
 
-/** 解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -98,7 +90,6 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-/** 印を付けるまでの間。0 ならすぐ付け、`null` なら付けない。 */
 function getCueDelayMs(
   progress: NanpureTutorialProgress,
   guiding: boolean,
@@ -162,10 +153,6 @@ function getHintMessage(
   return hint === null || hint.kind === "wrong-digit" ? null : hint.message;
 }
 
-/**
- * 重なりを示しているマスは、何と重なったかを読めるよう抜く。
- * 抜く行・列・ブロックに含まれるマスは、まとまりの形で抜けるので、マスとしては重ねて抜かない。
- */
 function getBoardSpotlight(
   focus: NanpureTutorialFocus,
   conflictCellIndices: readonly number[],
@@ -200,7 +187,6 @@ export function NanpureTutorial({
     useState<NanpureTutorialProgress | null>(null);
   const [idleProgress, setIdleProgress] =
     useState<NanpureTutorialProgress | null>(null);
-  // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const [operation, setOperation] = useState<NanpureOperation | null>(null);
   const nextOperationIdRef = useRef(1);
   const [recall, setRecall] = useState<NanpureTutorialRecall | null>(null);
@@ -215,17 +201,14 @@ export function NanpureTutorial({
     selectedCellIndex !== null &&
     isNanpureTutorialCellSelectable(situation, boardState, selectedCellIndex);
   const cueDelayMs = getCueDelayMs(progress, guiding);
-  // 印の無いマスを押されたときと、印を待たずに手順のマスを選んだときは、すぐ印を付ける。
   const cueShown =
     cueDelayMs === 0 ||
     (cueDelayMs !== null && idleProgress === progress) ||
     (playing && guiding && (recallId !== null || stepCellSelected));
-  // 正しい手が、前に入れた違う数字と重なったときは、直す数字のマスにすぐ印を付ける。
   const wrongCellIndex =
     playing && progress.violated && !boardState.lastMove?.violated
       ? findNanpureTutorialWrongCellIndex(situation, boardState)
       : null;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   const hintRequestable = wrongCellIndex === null && playing && !guiding;
   const idleHint =
     hintRequestable && hintRequestedProgress === progress
@@ -239,7 +222,6 @@ export function NanpureTutorial({
       )
     : null;
 
-  // 入れてから次の印を出すまでの間は、入れたマスとその決め手を見せる。前の手の決め手を、次の印の決め手と読み違えさせないため、印と一緒に替える。
   function getShownFocus(): NanpureTutorialFocus {
     if (!guiding) {
       return getHintFocus(idleHint);
@@ -252,7 +234,6 @@ export function NanpureTutorial({
           units: lastMove?.reasonUnits ?? [],
         };
   }
-  // 手順を終えた手の決め手を残して見せる間は、一言も終えた手順のままにし、次の印と一緒に替える。
   const heldStep =
     playing && guiding && !cueShown
       ? (nanpureTutorial.steps[progress.stepIndex - 1] ?? null)
@@ -291,7 +272,6 @@ export function NanpureTutorial({
     if (!playing) {
       return;
     }
-    // 印の無いマスを押されたら、赤は使わず、印の線を短く濃くして目を向けさせる。
     if (!isNanpureTutorialCellSelectable(situation, boardState, cellIndex)) {
       recallCue();
       return;
@@ -308,7 +288,6 @@ export function NanpureTutorial({
       cellIndex: selectedCellIndex,
       digit,
     });
-    // 手を引いている間に印の無い数字を押されたら、盤面は変えず、印の線を短く濃くして目を向けさせる。
     if (next === progress) {
       if (guiding) {
         recallCue();
@@ -316,7 +295,6 @@ export function NanpureTutorial({
       return;
     }
     setProgress(next);
-    // 本番と同じく、解と違う数字にはミスの音を鳴らす。チュートリアルはミスを数えない。
     setOperation(
       createNanpureDigitOperation(
         nextOperationIdRef.current++,
@@ -325,7 +303,6 @@ export function NanpureTutorial({
         ),
       ),
     );
-    // 手順を終えたら選択を外し、次の印のマスへ目を向けさせる。解けたら、完成した盤面だけを見せる。
     if (next.stepIndex !== progress.stepIndex || next.phase !== "playing") {
       setSelectedCellIndex(null);
     }
@@ -340,13 +317,11 @@ export function NanpureTutorial({
     setProgress(startTutorial(nanpureTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
   }
 
-  // 終えたかどうかは残さないので、閉じたら次に開いたとき入口から始まるようにする。
   function handleClose(): void {
     restart();
     onClose();
@@ -362,10 +337,8 @@ export function NanpureTutorial({
     playing: scenePlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
-    // 始めの盤面の場面では、解き終えた盤面から入れた数字を消していき、消し終えたら始めの盤面に替える。
     const goalShown = scene === "goal" || (scene === "start" && scenePlaying);
     const shownBoardState = goalShown ? goalBoardState : boardState;
-    // 入口を終えて盤面が解く盤面に替わったら、最初の手順の印を出す。
     const stepMarkShown = playing
       ? guiding && cueShown
       : step !== null && scene === null;
@@ -373,8 +346,6 @@ export function NanpureTutorial({
       ? getNanpureTutorialStepCellIndex(situation, boardState)
       : null;
     const hintCellIndex = stepCellIndex ?? freePlayHintCellIndex;
-    // 完成の演出と完成した盤面に、最後の手の合図を残さない。
-    // マスの印には指を添えない。指が、決め手になる隣の数字を隠すため。
     const cellCues: NanpureCellCue[] = playing
       ? [
           ...getMoveCues(boardState),
@@ -458,7 +429,6 @@ export function NanpureTutorial({
         (playing && !progress.violated
           ? describeNanpureTutorialMistake(boardState)
           : null) ??
-        // 手がかりには、そのマスを決める見方の一言を添える。
         getHintMessage(idleHint) ??
         (progress.violated
           ? null

@@ -3,7 +3,6 @@ import { TsumeShogiPieceGlyph } from "@/games/tsume-shogi/ui/board/TsumeShogiPie
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
-/** 駒から見た動き。`dx` は右、`dy` は下が正。`ranging` はその向きへ何升でも進める。 */
 type PieceMovement = { dx: number; dy: number; ranging: boolean };
 
 function steps(...vectors: readonly [number, number][]): PieceMovement[] {
@@ -28,7 +27,6 @@ const diagonal: [number, number][] = [
 ];
 const goldSteps = steps([-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [0, 1]);
 
-/** 成った銀・桂・香・歩は金と同じ動きなので、ここに含めず文で添える。 */
 export const pieceMovementFigureTypes = [
   "king",
   "rook",
@@ -69,10 +67,6 @@ type PieceMovementFigureProps = {
   type: (typeof pieceMovementFigureTypes)[number];
 };
 
-/**
- * 駒の動きの図1つ。5升四方の小さな盤の中央に駒を置き、動ける升に点を、何升でも進める向きに矢印を描く。
- * 駒の字が読める大きさにし、矢印は駒に重ならないよう、中央の升の縁の外から引く。
- */
 export function PieceMovementFigure({ type }: PieceMovementFigureProps) {
   const extent = gridSize * cellSize;
   return (

@@ -1,9 +1,5 @@
 import type { SoundEffect } from "@/lib/audio/sound-effects";
 
-/**
- * 同じ音を録り直した複数のテイク。鳴らすたびに `pick` で1本を選び、直前に選んだテイクは続けて選ばない。
- * 回数の多い操作の音を、共通の揺らぎだけでなく録音の違いでも変えるために使う。
- */
 export type SoundTakes = {
   readonly takes: readonly [SoundEffect, ...SoundEffect[]];
   pick(): SoundEffect;
@@ -22,10 +18,6 @@ export function defineSoundTakes(
   };
 }
 
-/**
- * `takeCount` 本のテイクから次に鳴らす1本の番号を、0 以上 1 未満の `random` で選ぶ。
- * 直前のテイクがあれば、それを除いた残りから同じ確からしさで選ぶ。テイクが1本だけなら、それを続けて選ぶ。
- */
 function pickTakeIndex(
   takeCount: number,
   previousIndex: number | null,

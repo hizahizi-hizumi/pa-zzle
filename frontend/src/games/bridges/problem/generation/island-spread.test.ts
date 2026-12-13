@@ -36,7 +36,6 @@ function countDiagonalNeighbors({ islands }: BridgesBoard): number {
   ).length;
 }
 
-/** 左右か上下の両側に橋が出ている島（橋が島を通り抜ける形）の数。 */
 function countPassThroughIslands({
   board,
   solution,

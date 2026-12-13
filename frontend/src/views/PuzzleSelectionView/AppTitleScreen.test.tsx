@@ -125,7 +125,6 @@ describe("AppTitleScreen", () => {
 
     describe("設定を開いた場合", () => {
       beforeEach(() => {
-        // 音量のスライダーが大きさを測るので、jsdom に無い ResizeObserver を置く。
         vi.stubGlobal(
           "ResizeObserver",
           class {

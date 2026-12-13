@@ -14,31 +14,31 @@ import {
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。最初から置いてある数の並びを読み取れる長さにする。 */
+
 const GOAL_START_HOLD_MS = 700;
 
-/** 数を1つずつ置いていく間。置いた数と、列の端の合計が変わるのを目で追える長さにする。 */
+
 const GOAL_PLACE_INTERVAL_MS = 260;
 
-/** 埋まり切ってからクリア演出を始めるまでの間。最後に置いた数でそろった列を読み取れる長さにする。 */
+
 const GOAL_CLEAR_DELAY_MS = 300;
 
 function ignore(): void {}
 
-/**
- * ゴールの盤面の大きさ。置き場所の幅・遊び方の層が渡す盤面の大きさの上限・置き場所の高さから盤面の下の段
- * （見せ直すボタンと遊び方の層が置くボタン）を除いた高さで決まる幅のうち、いちばん小さいものに合わせる。
- */
+
+
+
+
 const units = getMagicSquareFrameUnits(goalBoard.answer.size);
 const goalWidth = `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), (100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) * ${units.columns / units.rows})`;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から、1マスだけ空いた列の空きに答えの数を読む順に1つずつ置いていき、
- * 埋まり切ったら本番のクリア演出を1回だけ返す。盤面は本番の盤面の部品で描き、音は鳴らさない。
- * 置いている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、埋め終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 埋まり切った後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback() {
   const order = useMemo(
     () => listMagicSquareReadingOrder(goalBoard.givens),
@@ -122,7 +122,7 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div role="img" aria-label="ゴールの盤面">
-          {/* 盤面は本番の部品で描くが押せないので、マスのボタンを読み上げとフォーカスから外し、1枚の絵として名前で伝える。 */}
+          { }
           <div
             aria-hidden="true"
             inert

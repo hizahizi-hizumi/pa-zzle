@@ -13,7 +13,6 @@ type PourAnimationLayerProps = {
   onFinish: (animationId: number) => void;
 };
 
-/** 試験管ばさみで持った試験管を傾け、口を注ぎ先の口に当てて細く流す。 */
 export function PourAnimationLayer({
   animations,
   onFinish,
@@ -34,7 +33,6 @@ export function PourAnimationLayer({
         return (
           first && (
             <PourDestination
-              // 同じ注ぎ先へ続けて注いでも、先の注ぎの液を描き続けるよう、最初の注ぎで見分ける。
               key={`${first.destination.bottleIndex}-${first.id}`}
               animations={group}
               clocks={clocks}

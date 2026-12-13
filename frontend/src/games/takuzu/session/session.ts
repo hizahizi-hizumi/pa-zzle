@@ -20,9 +20,6 @@ import {
   type TakuzuCycleDirection,
 } from "@/games/takuzu/puzzle/transitions";
 
-/**
- * 同じマスを続けて押している間の記録。
- */
 type TakuzuEditingCell = {
   cellIndex: number;
   cellBeforeEditing: TakuzuCell;
@@ -35,13 +32,10 @@ type TakuzuSessionSnapshot = {
 };
 
 export type TakuzuSession = GameSession<TakuzuProblem, TakuzuBoard> & {
-  /** 固定マス以外のマスを押した回数。 */
   inputCount: number;
   restartCount: number;
   undoCount: number;
-  /** 待ったで戻せる盤面操作の履歴。古い順。 */
   history: readonly TakuzuSessionSnapshot[];
-  /** 押し終えたマスで確定した置き直しの回数。押している途中のマスは `editingCell` から数える。 */
   settledCorrectionCount: number;
   editingCell: TakuzuEditingCell | null;
 };
@@ -175,7 +169,6 @@ export function cycleTakuzuSessionCell(
   );
 }
 
-/** 盤面を戻す前の操作は待ったで戻せない。 */
 export function restartTakuzuSession(session: TakuzuSession): TakuzuSession {
   if (!canRestartTakuzuSession(session)) {
     return session;
@@ -198,7 +191,6 @@ export function canRestartTakuzuSession(session: TakuzuSession): boolean {
   );
 }
 
-/** 置き直しの記録は操作前へ戻し、入力回数は押した事実として戻さない。 */
 export function undoTakuzuSession(session: TakuzuSession): TakuzuSession {
   if (session.status !== "playing") {
     return session;
@@ -268,7 +260,6 @@ function isSameLine(left: TakuzuLine, right: TakuzuLine): boolean {
   return left.axis === right.axis && left.index === right.index;
 }
 
-/** 行（上から）、列（左から）の順に並べる。 */
 export function getTakuzuSessionLineViolations(
   session: TakuzuSession,
 ): TakuzuLineViolationView[] {

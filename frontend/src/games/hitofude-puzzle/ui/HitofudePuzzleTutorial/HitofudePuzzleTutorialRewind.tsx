@@ -3,14 +3,12 @@ import { type ReactNode, useEffect, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type HitofudePuzzleTutorialRewindProps = {
-  /** 巻き戻すゴールの道。始点から始まる。 */
   path: readonly number[];
   active: boolean;
   onComplete: () => void;
   children: (path: readonly number[] | null) => ReactNode;
 };
 
-/** 1マス縮めるごとの間隔。全体が名前を上部へ移す動きより短い間に収まるようにする。 */
 const REWIND_STEP_MS = 45;
 const REWIND_SETTLE_MS = 200;
 
@@ -23,7 +21,6 @@ function getRewindDurationMs(pathLength: number): number {
   return getShorteningDelayMs(lastShorteningIndex) + REWIND_SETTLE_MS;
 }
 
-/** 導入で、ゴールの道を終点から始点まで1マスずつ巻き戻し、始めの盤面へ移す。 */
 export function HitofudePuzzleTutorialRewind({
   path,
   active,

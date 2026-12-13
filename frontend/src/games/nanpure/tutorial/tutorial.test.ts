@@ -85,7 +85,6 @@ function performAll(
   );
 }
 
-/** 最初の `count` 個の手順を、手順のマスへ解の数字を入れて終える。 */
 function finishSteps(count: number): Progress {
   return nanpureTutorial.steps
     .slice(0, count)
@@ -119,7 +118,6 @@ function countSolutions(board: NanpureBoard): number {
 
 const blockIndices = Array.from({ length: 9 }, (_, index) => index);
 
-/** 盤面のすべての、ブロックの中で置き場所が1つに決まる数字。 */
 function findPlacements(board: NanpureBoard) {
   return blockIndices.flatMap((blockIndex) =>
     NANPURE_DIGITS.flatMap((digit) => {
@@ -129,10 +127,6 @@ function findPlacements(board: NanpureBoard) {
   );
 }
 
-/**
- * まとまりで最後に空いたマスを先に、無ければ（`usesPlacement` なら）ブロックの中の置き場所を、1つずつ埋める。
- * 埋めた後の盤面と、置き場所の読みを使った回数を返す。
- */
 function fillByReads(
   board: NanpureBoard,
   usesPlacement: boolean,
@@ -175,7 +169,6 @@ const operationStepCount = nanpureTutorial.steps.findIndex(
   (step) => step.introducedRuleId !== null,
 );
 
-/** 手順ごとの、始めた盤面と手に入れたルール、手順のマスの解。 */
 const stepCases = nanpureTutorial.steps.map(
   function createStepCase(step, stepIndex) {
     const progress = finishSteps(stepIndex);

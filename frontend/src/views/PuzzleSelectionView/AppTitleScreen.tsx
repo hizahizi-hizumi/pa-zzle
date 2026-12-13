@@ -51,7 +51,6 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
     }
   }
 
-  // 開いた直後に最初の操作部品へ枠を出さないよう、面そのものを選んでおく。Tab で面の中の操作へ進める。
   function focusSurface(event: Event) {
     event.preventDefault();
     surfaceRef.current?.focus();
@@ -68,7 +67,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
           onClick={enter}
           className="fixed inset-0 z-(--layer-overlay) flex flex-col bg-background pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
         >
-          {/* 設定のボタンと、開いた設定のダイアログの中の操作で入らないよう、押した操作を面へ伝えない。 */}
+          { }
           <div
             onClick={stopPropagation}
             className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 sm:right-6"
@@ -81,11 +80,11 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
               <BrandMark size="title" />
             </DialogTitle>
 
-            {/* ピクトグラムは、スマートフォンとタブレットでは4つずつ、PC では8つずつで折り返し、ゲームの数によらず画面の幅に収める。 */}
+            { }
             <ul className="flex max-w-68 flex-wrap justify-center gap-3 sm:max-w-92 sm:gap-4 lg:max-w-188">
               {games.map((game) => (
                 <li key={game.to} className="size-14 sm:size-20">
-                  {/* 読み込み中も同じ要素のまま押せなくし、入れるようになったときにピクトグラムを描き直さない。 */}
+                  { }
                   <Link
                     to={game.to}
                     aria-label={`${game.name}を遊ぶ`}

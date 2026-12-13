@@ -1,7 +1,6 @@
 import { useId } from "react";
 import { WavePattern } from "@/games/bridges/ui/WavePattern";
 
-/** 盤面の外の広い面が空き地に見えないよう、印の密度を上げる。 */
 const wideWaveTile = {
   width: 233,
   height: 181,
@@ -12,7 +11,6 @@ const wideWaveTile = {
   ],
 } as const;
 
-/** 見せる範囲は置く側で決める。 */
 export function SeaWideWaves() {
   const id = useId();
   return (

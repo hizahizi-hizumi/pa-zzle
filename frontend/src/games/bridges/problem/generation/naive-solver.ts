@@ -15,18 +15,8 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/**
- * 試す辺の選び方。
- * - `random`: 未決の辺から無作為に選ぶ（素朴な試し置き）。
- * - `most-constrained`: 未決の行き先が最も少ない島のまわりから選ぶ（慣れた試し置き）。
- */
 export type BridgesTrialEdgeChoice = "random" | "most-constrained";
 
-/**
- * - `backtrackCount`: 戻した回数。本数が破れたときと、全島がちょうどなのにつながっていないときに戻す。
- * - `disconnectedFullCount`: 全島の本数がちょうどになったのに、つながっていなかった回数。盤面では全島がちょうどの姿なのにクリアにならない。
- * - `exceededNodeLimit`: 試した局面の数が上限を超えて打ち切った。
- */
 export type BridgesNaiveTrialResult = {
   solved: boolean;
   backtrackCount: number;
@@ -34,7 +24,6 @@ export type BridgesNaiveTrialResult = {
   exceededNodeLimit: boolean;
 };
 
-/** 1回の試行で試す局面の数の上限。人の能力ではなく、計算を打ち切るための上限。 */
 const NAIVE_TRIAL_NODE_LIMIT = 20_000;
 
 function countUndecidedEdges(
@@ -71,12 +60,6 @@ function chooseTrialEdge(
   );
 }
 
-/**
- * 素朴な解き方（試し置き）。盤面が見せる島ごとの本数の知らせのもとで、数字の読み（A1・A2）で進め、
- * 止まったら未決の辺を選んで本数を無作為に仮に決める。本数が破れたら戻し、全島がちょうどなのにつながっていなければ戻す。
- * 交差する橋は置けないので、交わる辺に架かった橋のある辺には架けない。
- * 止める向きにだけ使う。解けないことや戻しが多いことは、熟練者に難しいことの根拠にならない。
- */
 export function tryBridgesNaively(
   board: BridgesBoard,
   random: ProblemRandom,

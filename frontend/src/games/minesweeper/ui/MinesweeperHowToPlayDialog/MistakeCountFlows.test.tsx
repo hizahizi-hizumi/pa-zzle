@@ -4,7 +4,6 @@ import { MistakeCountFlows } from "@/games/minesweeper/ui/MinesweeperHowToPlayDi
 
 afterEach(cleanup);
 
-/** 流れの図のコマの盤面。押せない図は読み上げから外してあるので、隠れた要素も含めて探す。左の流れから順に、コマを並べた順。 */
 function listFrames(): HTMLElement[] {
   return screen.getAllByRole("group", { name: /盤面$/, hidden: true });
 }
@@ -13,7 +12,6 @@ function countStepped(frame: HTMLElement | undefined): number {
   return frame?.querySelectorAll('[data-cell-state="steppedMine"]').length ?? 0;
 }
 
-/** コマの中で、前の操作で押したマスとして無彩の枠で囲んだマスの番号（0から数える）。 */
 function listPressedCells(frame: HTMLElement | undefined): number[] {
   return Array.from(
     frame?.querySelectorAll<HTMLElement>("[data-cell-index]") ?? [],

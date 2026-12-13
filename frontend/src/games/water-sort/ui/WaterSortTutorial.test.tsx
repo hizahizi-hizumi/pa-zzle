@@ -39,7 +39,6 @@ type Progress = TutorialProgress<
 
 const { intro, steps, freePlay, completion } = waterSortTutorial;
 
-/** 手順ごとに、注ぎ元、注ぎ先の順に印を付ける試験管（1始まり）。 */
 const stepBottles = steps.map(({ move }) => [
   move.sourceBottleIndex + 1,
   move.destinationBottleIndex + 1,
@@ -47,17 +46,14 @@ const stepBottles = steps.map(({ move }) => [
 const [firstSource = 0, firstDestination = 0] = stepBottles[0] ?? [];
 const [secondSource = 0, secondDestination = 0] = stepBottles[1] ?? [];
 
-/** 手を離した後、青を空の試験管へよけて、最短の5手でそろえる試験管（1始まり）。 */
 const solvingBottles = [3, 5, 3, 4, 3, 5, 1, 5, 2, 1] as const;
 const lastSolvingBottle = solvingBottles.at(-1) ?? 0;
 
-/** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
 
 const goalFirstBottle = "試験管 1: 赤、赤、赤、赤";
 const startFirstBottle = "試験管 1: 赤、赤、赤、青";
 
-/** 試験管（1始まり）を順にタップした進行。 */
 function tapAll(
   progress: Progress,
   bottleNumbers: readonly number[],
@@ -77,16 +73,13 @@ const secondStepProgress = tapAll(firstSourceSelectedProgress, [
   firstDestination,
 ]);
 const secondSourceSelectedProgress = tapAll(secondStepProgress, [secondSource]);
-/** 注げる先のルールを示した手順で、違う色の上を押してわけを言われた進行。 */
 const secondStepViolatedProgress = tapAll(secondSourceSelectedProgress, [4]);
 const releasedProgress = tapAll(playingProgress, stepBottles.flat());
-/** 手を離した後、注ぎ元を選んだまま違う色の上を押してわけを言われた進行。 */
 const releasedViolatedProgress = tapAll(releasedProgress, [2, 4]);
 const beforeOneColorProgress = tapAll(
   releasedProgress,
   solvingBottles.slice(0, 3),
 );
-/** 緑を4へ集め、そろった4に栓をした進行。 */
 const stopperedProgress = tapAll(beforeOneColorProgress, [4]);
 const beforeSolvedProgress = tapAll(
   releasedProgress,
@@ -104,7 +97,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
 function toShownText(text: string): string {
   return text.replaceAll("\n", " ");
 }
@@ -173,7 +165,6 @@ const pointerSelector =
 const recallSelector = '[data-tutorial-cue="recall"]';
 const completedSelector = '[data-bottle-cue="completed"]';
 
-/** 合図を重ねている試験管（1始まり）。 */
 function getCuedBottles(selector: string = pointerSelector): number[] {
   return [1, 2, 3, 4, 5].filter((bottleNumber) =>
     getBottle(bottleNumber).querySelector(selector),
@@ -186,7 +177,6 @@ function getProgressValue(): string | null {
     .getAttribute("aria-valuenow");
 }
 
-/** 流れが注ぎ先の液面に届く水の音は、1回の注ぎに1つ鳴らす。 */
 function countPouredSounds(): number {
   return vi
     .mocked(playSound)
@@ -204,7 +194,6 @@ function getPlayedSoundNames(): string[] {
   );
 }
 
-/** 注ぐ動きを、`finishAnimations` を呼ぶまで終えない。 */
 function installPendingAnimations(): () => void {
   const resolvers: (() => void)[] = [];
   Object.defineProperty(HTMLElement.prototype, "animate", {

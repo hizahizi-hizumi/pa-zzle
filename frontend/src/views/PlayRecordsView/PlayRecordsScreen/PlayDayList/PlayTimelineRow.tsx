@@ -85,5 +85,4 @@ function PlayTimelineRowContent({
   );
 }
 
-/** 一覧を描き足しても描いた行を描き直さないよう、同じプレイと操作のあいだは描き直さない。 */
 export const PlayTimelineRow = memo(PlayTimelineRowContent);

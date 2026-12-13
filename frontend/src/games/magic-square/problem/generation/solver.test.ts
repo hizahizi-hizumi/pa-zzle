@@ -9,8 +9,6 @@ import {
   listMagicSquareLines,
 } from "@/games/magic-square/puzzle/board";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py の count_solutions で数えた値。
-// 節点の数まで合わせるのは、節点の上限で打ち切るかが問題の採否を変えるため（難易度の資料 §2.6）。
 
 function isMagicSquare(size: number, grid: MagicSquareGrid): boolean {
   const values = [...grid].toSorted((left, right) => left - right);

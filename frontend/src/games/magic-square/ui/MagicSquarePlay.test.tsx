@@ -18,7 +18,6 @@ import type { MagicSquareState } from "@/games/magic-square/puzzle/state";
 import { MagicSquarePlay } from "@/games/magic-square/ui/MagicSquarePlay";
 import type { GameProgress } from "@/games/play";
 
-/** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
@@ -35,13 +34,11 @@ const cells = parseMagicSquareBoard([
   ". . 12 1",
   "3 . 10 6",
 ]);
-/** 1行4列の空きマスに、メモ 9・11 を書いた盤面。 */
 const board: MagicSquareState = {
   ...cells,
   memos: cells.cells.map((_, cellIndex) => (cellIndex === 3 ? [9, 11] : [])),
 };
 
-/** 基準時間 01:06（10秒 + 16 × 1.5秒 + 8 × 4秒）の問題を 01:19.2 で、置き直し2回で解いた結果。 */
 const result: MagicSquareResult = {
   elapsedMs: 79_200,
   correctionCount: 2,

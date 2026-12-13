@@ -27,7 +27,6 @@ export type ParkingJamSession = GameSession<
   restartCount: number;
 };
 
-/** `ignored` は受け付けなかった操作で、session は変わらない。 */
 export type ParkingJamSessionMoveAttempt =
   | {
       outcome: "ignored";
@@ -161,7 +160,6 @@ export function canUndoParkingJamSession(session: ParkingJamSession): boolean {
   return session.status === "playing" && session.history.length > 0;
 }
 
-/** 車は戻らないので、履歴があれば初期状態ではない。 */
 export function canRestartParkingJamSession(
   session: ParkingJamSession,
 ): boolean {

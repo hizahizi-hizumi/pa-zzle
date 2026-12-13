@@ -50,7 +50,6 @@ import {
 type FukumenzanHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -59,15 +58,12 @@ const game = { name: FUKUMENZAN_DISPLAY_NAME, pictogramSvg };
 const { undo, restart } = PLAY_OPERATION_LABELS;
 const { notes } = FUKUMENZAN_INPUT_LABELS;
 
-/** 基準時間に、数字を仮に置いて確かめる時間が加わるレベル。 */
 const splitLevels = difficultyLevels
   .map(({ id }) => id)
   .filter((id) => getFukumenzanPoolSplitCount(id) > 0);
 
-/** 例と図を並べる面に敷く地。式のマスは地を透かして描くので、面そのものを本番と同じ方眼の紙にする。 */
 const panelGround = <PanelGround />;
 
-/** 形のルール。できる形とできない形を、どちらも触れる例にして対で並べる。 */
 function renderPairRule(
   text: string,
   [allowed, disallowed]: readonly [
@@ -89,7 +85,6 @@ function renderPairRule(
   );
 }
 
-/** ルール1つの、触れる例1つ。 */
 function renderSingleRule(text: string, example: FukumenzanHowToPlayExample) {
   return (
     <HowToPlayRule
@@ -101,7 +96,6 @@ function renderSingleRule(text: string, example: FukumenzanHowToPlayExample) {
   );
 }
 
-/** 操作の例1つ。まとまりの見出しの下に、一文と触れる例を置く。 */
 function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
   return (
     <li>
@@ -116,8 +110,6 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
   );
 }
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、リセットと別の問題は新しい
-// プレイを始める。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -133,7 +125,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(FUKUMENZAN_SCORE_MAXIMUMS) as [
   keyof typeof FUKUMENZAN_SCORE_MAXIMUMS,
   number,
@@ -143,10 +134,6 @@ const scoreLeads = {
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間が/1分なら/${FUKUMENZAN_SPEED_ZERO_SCORE_RATIO}分で/0点です。`,
 } as const satisfies Record<keyof typeof FUKUMENZAN_SCORE_MAXIMUMS, string>;
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番の式と札の列の部品で描いた触れる例と話し言葉の一文を並べる。
- * 例は本番の遷移で動き、先頭の0と計算違いの知らせとクリア演出を本番と同じに返す。
- */
 export function FukumenzanHowToPlayDialog({
   open,
   onClose,
@@ -240,7 +227,6 @@ export function FukumenzanHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <PlayActionButton
                     icon={<Undo2 />}

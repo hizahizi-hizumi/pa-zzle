@@ -48,7 +48,6 @@ afterEach(() => {
   vi.mocked(playLayeredSound).mockClear();
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(
   example: ReflectionHowToPlayExample,
   caption?: TouchableExampleCaption,
@@ -68,14 +67,12 @@ function getClue(name: RegExp): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
-/** 描いている外周の数字の読み上げ名。外周の数字は盤面のマスの group の外に並ぶので、画面全体から名前の形で探す。 */
 function readClueLabels(): (string | null)[] {
   return screen
     .queryAllByRole("button", { name: /^(上|下|左|右)\d+(行|列) / })
     .map((clue) => clue.getAttribute("aria-label"));
 }
 
-/** 手がかりを付けた所の読み上げ名。 */
 function readHintedLabels(): (string | null)[] {
   return Array.from(
     document.querySelectorAll("[data-how-to-play-press-hint]"),

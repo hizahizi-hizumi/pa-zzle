@@ -6,10 +6,10 @@ import {
   type TsumeShogiExampleView,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board";
 
-/**
- * 例の盤面に見せる値を、session が変わったときだけ求め直す。
- * 盤の升は、渡された最後の手が替わるたびに駒の着地の動きを始めから流すので、最後の手の組が同じ間は同じ手を渡し続ける。
- */
+
+
+
+
 export function useTsumeShogiExampleView(
   session: TsumeShogiSession,
 ): TsumeShogiExampleView {

@@ -3,7 +3,6 @@ import { useId } from "react";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { cn } from "@/lib/utils";
 
-/** 方眼の目の一辺と、罫線の交わる点の1つの位置（紙の左上から、px）。 */
 export type FukumenzanGroundGrid = {
   cellPx: number;
   originXPx: number;
@@ -17,11 +16,9 @@ const defaultGrid = {
 } as const satisfies FukumenzanGroundGrid;
 
 type FukumenzanGroundProps = {
-  /** 方眼の目。渡さなければ、紙の左上から 24px の目にする。遊び方の図は、罫線を式のマスにそろえて渡す。 */
   grid?: FukumenzanGroundGrid;
 };
 
-/** 方眼の紙。罫線は動かさず、ブランドの帯と見出しの後ろまで同じ紙を敷く。 */
 export function FukumenzanGround({
   grid = defaultGrid,
 }: FukumenzanGroundProps) {

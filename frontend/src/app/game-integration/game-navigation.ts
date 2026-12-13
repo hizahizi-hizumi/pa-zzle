@@ -48,7 +48,6 @@ export function createGameNavigation(
               ? ""
               : createProblemIdSearch(selectedProblemId),
         },
-        // ゲームのホームは台紙のマスを一度に多く描くので、分けて描かずに一度に描き、開くまでの時間を縮める。
         { replace: options?.replacesHistory ?? false, flushSync: true },
       );
     },

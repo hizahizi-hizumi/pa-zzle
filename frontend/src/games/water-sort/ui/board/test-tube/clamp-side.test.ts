@@ -3,7 +3,6 @@ import { _private } from "@/games/water-sort/ui/board/test-tube/clamp-side";
 const { getHeldClampSide } = _private;
 
 describe("getHeldClampSide", () => {
-  // iPhone の幅に14本を2段に並べた盤面の、盤面を置いた場所と試験管の幅。
   const area = { left: 8, right: 382 };
   const width = 46.6;
 

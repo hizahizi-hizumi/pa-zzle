@@ -17,19 +17,11 @@ import { type CssColorRgba, readCssColorRgba } from "@/lib/css-color";
 import { cn } from "@/lib/utils";
 
 type TutorialFocusScrimProps = {
-  /** `true` の間、覆いを出す。 */
   active: boolean;
-  /** 抜く所を探す範囲。チュートリアルの画面そのもの。 */
   containerRef: RefObject<HTMLElement | null>;
-  /**
-   * 覆う範囲。
-   * - `screen`（既定）: 画面全体。
-   * - `area`: `TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE` の付いた要素（盤面）の形だけ。
-   */
   scope?: "screen" | "area";
 };
 
-/** 覆いの座標で表した、抜く所の角丸の四角。 */
 type Hole = {
   x: number;
   y: number;
@@ -50,18 +42,12 @@ const cornerRadiusProperties = [
   "borderBottomLeftRadius",
 ] as const;
 
-/** 画面全体を覆うときの塗り。暗い配色では `foreground` が明るい色になるので、`background` を濃く重ねる。 */
 const screenScrimFillClassName = "fill-foreground/55 dark:fill-background/75";
 
 const AREA_WASH_OPACITY = 0.6;
 
-/**
- * 薄める色を、盤面の色から中ほどの明るさへどれだけ寄せるか。明るい盤面は少し沈め、暗い盤面は少し持ち上げる。
- * 盤面の色そのままで薄めると、地だけの所（空白のマス・行の帯）を抜いたとき、抜いた所と覆った所に差ができないため。
- */
 const WASH_SHADE_RATIO = 0.3;
 
-/** これより明るい盤面は沈め、暗い盤面は持ち上げる相対輝度。明度のほぼ中ほど。 */
 const MIDDLE_RELATIVE_LUMINANCE = 0.18;
 
 const fallbackWashColor = "white";
@@ -70,7 +56,6 @@ type WashedArea = Hole & { washColor: string };
 
 type Rgb = readonly [red: number, green: number, blue: number];
 
-/** 覆いは描くたびに盤面の色を読み直すので、読んだ色を覚えておく。 */
 const readColorRgbaCache = new Map<string, CssColorRgba | null>();
 
 function readColorRgba(color: string): CssColorRgba | null {
@@ -80,7 +65,6 @@ function readColorRgba(color: string): CssColorRgba | null {
   return readColorRgbaCache.get(color) ?? null;
 }
 
-/** 盤面の色として採らない地。透けている地は、その下の地の色で薄める。 */
 function isSeeThroughColor(color: string): boolean {
   const rgba = readColorRgba(color);
   if (rgba === null) {
@@ -91,7 +75,6 @@ function isSeeThroughColor(color: string): boolean {
   return rgba[3] < 255;
 }
 
-/** 盤面の色。盤面部品が渡した色か、覆う範囲の要素の地の色。要素に地が無ければ、地のある祖先の色にする。 */
 function readAreaColor(element: HTMLElement): string {
   const areaColor = readTutorialSpotlightAreaColor(element);
   if (areaColor !== null) {
@@ -137,7 +120,6 @@ function shadeWashRgb(rgb: Rgb): Rgb {
   ];
 }
 
-/** 盤面の色を、薄める色にする。盤面の色を読めなければ、盤面の色のまま薄める。 */
 function getWashColor(areaColor: string): string {
   const rgba = readColorRgba(areaColor);
   if (rgba === null) {
@@ -151,7 +133,6 @@ function readWashColor(element: HTMLElement): string {
   return getWashColor(readAreaColor(element));
 }
 
-/** 指のまわりを抜く丸を、指の置き場所の四角からどれだけ広げるか。縁をぼかして抜くので、指の絵の端までぼかしの内側に入る広さにする。 */
 const HAND_HOLE_MARGIN_PX = 12;
 
 function round(value: number): number {
@@ -171,7 +152,6 @@ function getHoleKey({ x, y, width, height, radii }: Hole): string {
   ].join(",");
 }
 
-/** 底だけが丸いボトルのように、角ごとに違う角丸の物も、その形のまま抜く。 */
 function getHolePath({ x, y, width, height, radii }: Hole): string {
   const { topLeft, topRight, bottomRight, bottomLeft } = radii;
   const right = x + width;
@@ -211,7 +191,6 @@ function measureElements(
     if (rect.width === 0 && rect.height === 0) {
       return [];
     }
-    // 抜く物の形のまま抜く。角の無い物は角の無いまま、角丸の物はその角ごとの角丸で抜き、覆いのための余白は足さない。
     const style = getComputedStyle(element);
     const maxRadius = Math.min(rect.width, rect.height) / 2;
     const [topLeft, topRight, bottomRight, bottomLeft] =
@@ -236,7 +215,6 @@ function measureElements(
       },
     ];
   });
-  // スライドで空白へ入るタイルのように、抜く所が同じ形で重なったときは1つにまとめる。
   return [
     ...new Map(
       measured.map((entry) => [getHoleKey(entry.hole), entry]),
@@ -253,13 +231,6 @@ function measureWashedAreas(
   );
 }
 
-/**
- * 指（`TutorialCue`）のまわりを、覆いから淡く抜く。
- * 指は盤面の物の中に描かれて覆いより上へ出せないので、抜かないと、抜いた物の外へ出た指だけが覆いで薄く分かれる。
- * - 指は押す・滑るしぐさで動き続けるので、React の描き直しを通さず、読んだフレームのうちに丸を直接書き換える。
- * - 現れたり消えたりする指は、その濃さに合わせて抜き、指が消えている間に抜いた跡だけが残らないようにする。
- * - くっきりした穴に見えないよう、縁はぼかす（`fill`）。
- */
 function syncHandHoles(
   layer: SVGGElement,
   svg: SVGSVGElement,
@@ -293,10 +264,6 @@ function getHolesKey(holes: readonly Hole[]): string {
   return holes.map(getHoleKey).join(";");
 }
 
-/**
- * 同じ色で薄める範囲を、1つの形にまとめる。範囲を1つずつ塗ると、範囲どうしが重なった所が二重に薄まり、継ぎ目が見えるため。
- * 範囲はどれも同じ向きに回る形なので、1つのパスにつなげると重なった所も1度だけ塗られる。
- */
 function listWashes(
   areas: readonly WashedArea[],
 ): { washColor: string; path: string }[] {
@@ -317,15 +284,6 @@ function getAreasKey(areas: readonly WashedArea[]): string {
   return areas.map((area) => `${getHoleKey(area)}/${area.washColor}`).join(";");
 }
 
-/**
- * チュートリアルの盤面や画面の覆い。各ゲームは抜く所に `TutorialSpotlight` を置くか `TUTORIAL_SPOTLIGHT_ATTRIBUTE` を付けるだけにし、覆いを描かない。
- *
- * 覆いは画面の一番上に置いた1枚の SVG に描き、抜く所は `<mask>` の四角で空ける。四角の角丸は抜く物の角丸に合わせる。
- * - 盤面の物は transform・will-change・アニメーションで重なりの文脈が分かれているので、物を z-index で覆いの上へ持ち上げる作りは文脈を越えられない。
- * - 抜く所ごとに外側へ大きく広がる box-shadow で覆いを作ると、離れた2つ目の抜く所を1つ目の影が塗りつぶし、合成レイヤーに載った物では影が巨大なレイヤーになる。
- * - SVG の mask は重なりの文脈にも合成レイヤーにも左右されず、抜く所がいくつあっても、重なっても1枚の覆いのまま崩れない。
- * 覆いは押した手を通すので、盤面の操作は覆いが無いときと同じに届く。
- */
 export function TutorialFocusScrim({
   active,
   containerRef,
@@ -365,14 +323,12 @@ export function TutorialFocusScrim({
     }
   }, [containerRef, scope, softHoleId]);
 
-  // 描く前に読み、抜く所が替わった瞬間に一言や印が覆いに隠れないようにする。覆いを消す間は、最後に抜いた所のまま消す。
   useLayoutEffect(() => {
     if (active) {
       updateHoles();
     }
   });
 
-  // 動いている物（スライド・揺れ）にも追いつくよう、毎フレーム読む。
   useLayoutEffect(() => {
     if (!active || typeof window.requestAnimationFrame !== "function") {
       return;

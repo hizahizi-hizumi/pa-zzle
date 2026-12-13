@@ -72,7 +72,6 @@ function updateSettings(next: RandomProblemSettings): void {
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(next));
   } catch {
-    // 保存できない環境でも、この画面を開いている間の選択は保つ。
   }
   notify();
 }

@@ -21,7 +21,6 @@ describe("countFukumenzanSolutions", () => {
   });
 
   describe("解が2つ以上ある式の場合", () => {
-    // 12＋21＝33 と 21＋12＝33 のように、A と B を入れ替えても成り立つ。
     const problem = { addends: ["AB", "BA"], result: "CC" };
 
     test("上限の数まで数えて止まること", () => {
@@ -32,7 +31,6 @@ describe("countFukumenzanSolutions", () => {
   });
 
   describe("解の無い式の場合", () => {
-    // A は先頭なので1以上で、A＋A は2桁の AB（10×A＋B）に届かない。
     const problem = { addends: ["A", "A"], result: "AB" };
 
     test("0を返し、解を返さないこと", () => {

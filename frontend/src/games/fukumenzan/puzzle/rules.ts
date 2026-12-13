@@ -4,7 +4,6 @@ import {
 } from "@/games/fukumenzan/puzzle/equation";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
 
-/** 0 を入れた、2桁以上の数の先頭の文字。 */
 export function listFukumenzanLeadingZeroLetters(
   equation: FukumenzanEquation,
   state: FukumenzanPuzzleState,
@@ -14,11 +13,6 @@ export function listFukumenzanLeadingZeroLetters(
   );
 }
 
-/**
- * 一の位から続けて全部の文字が埋まった桁のうち、足し算が合わない桁（一の位から数えた位）。
- * 桁の足す数の和に右の桁からの繰り上がりを足した一の位が、答えの文字と違えば合わない。いちばん左の桁は、左へ繰り上がっても合わない。
- * 繰り上がりは足す数だけで決まるので、合わない桁の左の桁も続けて確かめる。空の文字がある桁から左は確かめない。
- */
 export function listFukumenzanMiscalculatedColumns(
   equation: FukumenzanEquation,
   state: FukumenzanPuzzleState,
@@ -51,10 +45,6 @@ export function listFukumenzanMiscalculatedColumns(
   return miscalculated;
 }
 
-/**
- * 全部の文字が埋まり、先頭に 0 が無く、全部の桁の足し算が合えばクリア。
- * 違う文字が違う数字であることは、札が1枚ずつしかない状態の作りで保たれる。
- */
 export function isFukumenzanSolved(
   equation: FukumenzanEquation,
   state: FukumenzanPuzzleState,

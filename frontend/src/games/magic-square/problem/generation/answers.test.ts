@@ -14,8 +14,6 @@ import {
 } from "@/games/magic-square/puzzle/board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_supply.expected.json の squares4 と、
-// magic_square_difficulty.py の all_squares4 が空の盤面を数え上げたときの節点の数。
 
 function isMagicSquare(size: number, grid: MagicSquareGrid): boolean {
   const values = [...grid].toSorted((left, right) => left - right);

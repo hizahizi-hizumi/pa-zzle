@@ -165,7 +165,6 @@ describe("BridgesBoard", () => {
   });
 
   describe("島を押す操作の場合", () => {
-    // 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。辺: 0 = 島0-島1、1 = 島0-島2、2 = 島1-島4、3 = 島2-島3。
     const islandsBoard = parseBridgesBoard([
       "1.1..",
       ".....",
@@ -308,7 +307,6 @@ describe("BridgesBoard", () => {
   });
 
   describe("交わる2本の線のどちらからもほとんど同じだけ離れた所を押した場合", () => {
-    // 8×8 の盤面。縦の 1–4（(1,1)-(5,1)）と横の 2–2（(3,0)-(3,2)）が、横の2島の真ん中 (1.5, 3.5) で交わる。
     const crossBoard = parseBridgesBoard([
       "3.3....2",
       ".1..1...",
@@ -405,7 +403,6 @@ describe("BridgesBoard", () => {
   });
 
   describe("ロープを張る相手", () => {
-    // 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。辺2（島1-島4、縦）は辺3（島2-島3、横）と交わる。
     const crossingBoard = parseBridgesBoard([
       "1.1..",
       ".....",
@@ -453,7 +450,6 @@ describe("BridgesBoard", () => {
   });
 
   describe("交わる2本の線の交点を押した場合", () => {
-    // 辺2（縦 x=2.5）と辺3（横 y=2.5）の交点 (2.5, 2.5) を押す。
     const crossingBoard = parseBridgesBoard([
       "1.1..",
       ".....",
@@ -502,7 +498,6 @@ describe("BridgesBoard", () => {
     });
   });
   describe("評価で取り違えが報告された局面", () => {
-    // 10×10 の盤面。横の 8(3,4)–6(3,7) と縦の 2(1,6)–3(6,6) が (6.5, 3.5) で交わる。1(0,0)–2(0,2) の斜め下に 3(1,1) がある。
     const wideBoard = parseBridgesBoard([
       "1.2....5.4",
       ".3..5.2...",
@@ -515,7 +510,6 @@ describe("BridgesBoard", () => {
       "......1...",
       "2...3..4.2",
     ]);
-    // 7×7 の盤面。6(0,4) の右に 3(0,6)、下に 6(2,4) がある。
     const smallBoard = parseBridgesBoard([
       ".2..6.3",
       ".......",
@@ -613,7 +607,6 @@ describe("BridgesBoard", () => {
     });
   });
   describe("押して離す操作の場合", () => {
-    // 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。辺: 0 = 島0-島1、1 = 島0-島2、2 = 島1-島4、3 = 島2-島3。
     const islandsBoard = parseBridgesBoard([
       "1.1..",
       ".....",

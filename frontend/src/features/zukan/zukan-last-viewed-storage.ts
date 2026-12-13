@@ -11,9 +11,6 @@ import {
 } from "@/lib/browser-storage";
 import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * 挑戦中の問題を残す前の保存は解いた問題の評価段階だけを持ち、同じ形のまま挑戦中の問題が無いものとして読める。
- */
 const ZUKAN_LAST_VIEWED_STORAGE_KEY = "pa-zzle.zukan-last-viewed.v1";
 
 function isZukanViewedStatus(value: unknown): value is ZukanViewedStatus {
@@ -91,7 +88,6 @@ export function writeZukanLastViewed(
   }
   const games = readStoredGames(storage) ?? {};
   const game = { ...readStoredGame(games, gameId), ...statuses };
-  // 保存できなくても図鑑を見るのを妨げないよう、失敗は無視する。
   try {
     storage.setItem(
       ZUKAN_LAST_VIEWED_STORAGE_KEY,

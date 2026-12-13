@@ -29,7 +29,7 @@ type Plays = {
   attempts: readonly PlayAttempt[];
 };
 
-// ホームへ戻るたびに求め直さないよう、同じ記録と試行から求めた台紙はアプリが開いている間持っておく。
+
 let sheetsPlays: Plays | null = null;
 const sheets = new Map<string, ZukanOpenSheet | null>();
 
@@ -63,7 +63,7 @@ function findOpenSheet(
   return sheet;
 }
 
-/** 額の台紙にはまった1問を、今の状態で見たことにして保存し、そのゲームの台紙を求め直させる。 */
+
 function markFramedProblemViewed(
   game: GameCatalogEntry,
   plays: Plays,
@@ -89,10 +89,10 @@ function hasSheet(game: GameCatalogEntry, plays: Plays): boolean {
   return sheets.has(game.id);
 }
 
-/**
- * 台紙を求めるには問題集の全問を並べるので、空いている時間に1ゲームずつ求め、1つ求めるたびに `onFound` を呼ぶ。
- * 送ったときに先に通る、選んでいるゲームの両隣から求める。
- */
+
+
+
+
 function findOpenSheetsWhenIdle(
   games: readonly GameCatalogEntry[],
   selectedGameId: string,
@@ -129,14 +129,14 @@ function getViewportSize(): string {
   return `${window.innerWidth}x${window.innerHeight}`;
 }
 
-/** パズル選択の額に敷く、そのゲームの台紙の絵の元と、台紙の難易度。 */
+
 export type GameSheetPreview = ZukanSheetPreview & {
   gameId: string;
   difficulty: DifficultyLevel;
   problemCount: number;
 };
 
-// 額は同じ元のあいだ絵を描き直さないので、元が同じなら同じものを返す。
+
 const gamePreviews = new Map<string, GameSheetPreview>();
 
 function toGameSheetPreview(
@@ -162,11 +162,11 @@ function toGameSheetPreview(
   return gamePreview;
 }
 
-/**
- * ゲームごとの、ゲームのホームを開いたときに開く台紙の絵の元。解いた問題のピースには評価の色が付き、最後に解いた問題のあたりを初めに見せる。
- * 選んでいるゲームの分はすぐ求め、ほかのゲームの分は空いている時間に1つずつ求め、求め終えたものから返す。
- * `games` はカルーセルに並べる順にする。`selectedGameId` が `undefined` の間は、何も求めない。
- */
+
+
+
+
+
 export function useGameSheetPreviews(
   games: readonly GameCatalogEntry[],
   selectedGameId: string | undefined,

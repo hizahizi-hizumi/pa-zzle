@@ -3,14 +3,9 @@ import type { IceFloorMazeState } from "@/games/ice-floor-maze/puzzle/state";
 import { exploreIceFloorMazeStates } from "@/games/ice-floor-maze/puzzle/state-graph";
 
 export type IceFloorMazeDeadlock = {
-  /** 詰みの状態から滑りを重ねて移れる状態の数。その状態自身を含む。どれも詰みの状態になる。 */
   reachableStateCount: number;
 };
 
-/**
- * プレイ中に現れる状態（問題の開始状態からゴールで止まらずに移れる状態）を判定する。そうした状態から移れる状態は
- * 開始状態から移れる状態に含まれるので、問題が状態の数の上限に収まっていれば（`assertIceFloorMazeProblem`）この判定も収まる。
- */
 export function findIceFloorMazeDeadlock(
   board: IceFloorMazeBoard,
   state: IceFloorMazeState,

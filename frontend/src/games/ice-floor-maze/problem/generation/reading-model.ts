@@ -4,13 +4,7 @@ import {
   type StateSpace,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-/**
- * 先を読む人のモデル（研究用 v2 の `lookahead_solves`、v3 の `dynamic_depth`）。
- * 今の位置から `depth` 手以内に目標があれば解け、無ければ各手の後 `depth − 1` 手以内で最もよい位置で手を比べて進む。
- * 戻らない・待ったを使わない。
- */
 
-/** 向きつきの辺を持つグラフ。ノード `node` の辺は `offsets[node]` から `offsets[node + 1]` の手前まで。 */
 export type ReadingGraph = {
   nodeCount: number;
   offsets: Int32Array;
@@ -18,7 +12,6 @@ export type ReadingGraph = {
   ends: Int32Array;
 };
 
-/** 同点の手を比べる順位（向きごとの順位）。研究用の `TIE_ORDERS`。 */
 export const TIE_ORDERS = [
   [0, 1, 2, 3],
   [3, 2, 1, 0],
@@ -62,7 +55,6 @@ function createStateReadingGraph(space: StateSpace): ReadingGraph {
   return createReadingGraph(space.count, edges);
 }
 
-/** ノードから `radius` 手以内のノード。同じグラフで何度も求めるので覚えておく。 */
 export type BallCache = {
   graph: ReadingGraph;
   balls: Map<number, Int32Array>;
@@ -103,10 +95,6 @@ function getBall(cache: BallCache, node: number, radius: number): Int32Array {
   return ball;
 }
 
-/**
- * `origin` から読みのモデルで進み、`limit` 手までに `depth` 手先の目標（`targets[node] === 1`）が見えれば真。
- * `score` は小さいほどよい位置。
- */
 export function lookaheadSolves(
   cache: BallCache,
   origin: number,
@@ -169,16 +157,10 @@ export function lookaheadSolves(
   return false;
 }
 
-/** 研究用の `tight_give_up` に当たる。 */
 export function getReadingMoveLimit(shortest: number): number {
   return shortest + Math.floor((shortest + 1) / 2) + 2;
 }
 
-/**
- * 規則を知って先を読む人が、状態のグラフで解ける最小の読み手数（研究用 v3 の `dynamic_depth`）。
- * ゴールへ近づく前向きの読みと、ゴールから `depth` 手以内の状態を目指す読みの小さい方。
- * `maximumDepth` でも読めなければ `maximumDepth + 1`。`space` はゴールつきの状態のグラフ。
- */
 export function measureStateReadingDepth(
   space: StateSpace,
   maximumDepth: number,

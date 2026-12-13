@@ -7,21 +7,14 @@ import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type ReflectionClearLightProps = {
   board: ReflectionBoard;
-  /** `true` の間に一度だけ、光路を伸ばす演出を再生する。 */
   active: boolean;
   onComplete: () => void;
 };
 
 const stepSelector = "[data-clear-light-step]";
 
-/** 全光路を伸ばし切るまでの時間。光路の本数によらず同じ長さにする。 */
 export const CLEAR_LIGHT_SPREAD_MS = 640;
 export const CLEAR_LIGHT_DRAW_MS = 420;
-/**
- * 全光路が点いた盤面を、結果画面へ切り替える前に見せておく時間。
- * 揃った光路の形がこのゲームの報酬なので、伸ばし終えた後や動きを減らす設定でも、静止した全光路を読める間を残す。
- * 全光路が点いたときの音（`assets/sounds/cleared-chord.flac`）は、この間に鳴り終える長さで作っているので、変えるなら作り直す。
- */
 const CLEAR_LIGHT_HOLD_MS = 700;
 const CLEAR_LIGHT_TOTAL_MS =
   CLEAR_LIGHT_SPREAD_MS + CLEAR_LIGHT_DRAW_MS + CLEAR_LIGHT_HOLD_MS;
@@ -36,10 +29,6 @@ function getStep(element: Element): number {
   return Number((element as HTMLElement).dataset.clearLightStep ?? 0);
 }
 
-/**
- * 揃った盤面の全光路を、外周ヒントの並び順（上・右・下・左）に少しずつずらして入口から伸ばし、結果へ進める。
- * 光路はピースの下に描くので、ピースの形は隠さない。動きを減らす設定では伸ばさずに全光路を出し、同じ間だけ見せてから結果へ進める。
- */
 export function ReflectionClearLight({
   board,
   active,

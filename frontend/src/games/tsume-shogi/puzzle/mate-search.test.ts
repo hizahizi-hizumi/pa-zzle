@@ -22,12 +22,10 @@ function play(position: TsumeShogiPosition, ...usiMoves: string[]) {
   }, position);
 }
 
-/** 3手詰: ▲3三銀打 △3一玉 ▲2二龍。 */
 const threePly = createTsumeShogiPosition("5s3/6k2/9/5P1+R1/9/9/9/9/9", {
   silver: 1,
 });
 
-/** 5手詰: ▲3二銀成 △1一玉 ▲1二歩打 △同玉 ▲1三香打。 */
 const fivePly = createTsumeShogiPosition("7k1/9/5S3/8+B/5P3/9/9/9/9", {
   lance: 1,
   pawn: 1,
@@ -139,7 +137,6 @@ describe("findTsumeShogiLongestResistance", () => {
 
 describe("TsumeShogiMateSearch", () => {
   describe("合駒の扱い", () => {
-    // 1一玉・1二歩（玉方）、3三桂・2三金（攻方）。▲3一飛打には2一への合駒があり、合駒は▲同飛で詰む無駄合。
     const position = createTsumeShogiPosition("8k/8p/6NG1/9/9/9/9/9/9", {
       rook: 1,
     });

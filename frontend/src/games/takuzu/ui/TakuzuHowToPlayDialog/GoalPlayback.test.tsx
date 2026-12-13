@@ -21,14 +21,12 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS } = _private;
 
-/** クリア演出の動きが終わってから完了するまでの間より長い時間。 */
 const CLEAR_ANIMATION_HOLD_MS = 1000;
 
 const goal = createTakuzuExampleBoard(goalFigure);
 const givenCount = goal.givens.cells.filter((cell) => cell !== null).length;
 const tileCount = goal.board.cells.filter((cell) => cell !== null).length;
 
-/** ゴールの盤面の絵に描かれている数字の数。空いたマスの絵は入力を待つ下線だけで、数字の画素のまとまりを持たない。 */
 function countDrawnTiles(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
@@ -41,10 +39,6 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/**
- * 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。
- * 指とマウスだけで受け、読み上げには出さないので、名前で探す。
- */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }
@@ -55,14 +49,12 @@ function advance(ms: number): void {
   });
 }
 
-/** クリア演出の動き。既定では終わらないまま、止められたことだけを記録する。 */
 const cancel = vi.fn();
 function createUnfinishedAnimation(): Animation {
   return { finished: new Promise(() => {}), cancel } as unknown as Animation;
 }
 const animate = vi.fn(createUnfinishedAnimation);
 
-/** 始めたクリア演出の動きの数。入れた数字が点くときのちらつきは数えない。 */
 function countClearWaveAnimations(): number {
   return animate.mock.contexts.filter(
     (element) =>

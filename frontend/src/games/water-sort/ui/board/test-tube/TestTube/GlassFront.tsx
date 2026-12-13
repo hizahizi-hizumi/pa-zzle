@@ -9,7 +9,6 @@ import {
 
 const outerRadiusY = TUBE_OUTER.bottom - TUBE_BOTTOM_ARC_TOP;
 const innerRadiusY = TUBE_INNER.bottomDepth;
-// 管の壁。外側を下って底を回り、内側を上って戻る、液の外にある帯。
 const WALL_PATH =
   `M${TUBE_OUTER.left} ${TUBE_RIM.bottom} V${TUBE_BOTTOM_ARC_TOP} ` +
   `A${(TUBE_OUTER.right - TUBE_OUTER.left) / 2} ${outerRadiusY} 0 0 0 ${TUBE_OUTER.right} ${TUBE_BOTTOM_ARC_TOP} ` +
@@ -21,10 +20,6 @@ const tickTops = [0, 1, 2, 3].map(
   (index) => TUBE_INNER.slotTop + TUBE_SLOT_HEIGHT * index,
 );
 
-/**
- * 管の壁と口の縁の平らな帯、焼き付けた目盛り。壁は液の外に置き、液の色を覆わない。
- * 壁の色は、どの液の色の横でも輪郭が消えないよう、いちばん近い薄い灰とも明るさで離す（CIELAB の明るさの差 11）。
- */
 export function GlassFront() {
   return (
     <svg

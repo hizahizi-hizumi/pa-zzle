@@ -6,11 +6,6 @@ import type {
   ParkingJamVehicle,
 } from "@/games/parking-jam/puzzle/board";
 
-/**
- * 図に描く小さな駐車場の記法。
- * `rows` の1文字が1マス。英小文字1字が1台の車で、同じ文字のマスが車の占める範囲になる。
- * `#` は植え込み、`.` は空き。
- */
 export type ParkingJamBoardNotation = {
   rows: readonly string[];
   roadOpenings: readonly ParkingJamRoadOpening[];

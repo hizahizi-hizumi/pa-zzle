@@ -1,7 +1,3 @@
-/**
- * 押すたびの音は短く小さくし、段階が上がったマスと perfect に至ったマスだけを強くする。
- * 図鑑の画面はゲームの音を使わないので、アプリが持つ選ぶ音・始める音・結果の報酬の音を、高さと大きさを変えて使う。
- */
 
 import type { ZukanStamp } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import { getGameResultSound } from "@/app/game-result-sound";
@@ -18,7 +14,6 @@ const tickSound = defineSoundEffect(gameSelectSoundUrl);
 const thudSound = defineSoundEffect(playStartSoundUrl);
 const perfectRewardSound = getGameResultSound("perfect");
 
-/** 押していく演出で鳴らしうる音すべて。台紙を開いたときに読み込んでおく。 */
 export const zukanStampSounds: readonly SoundEffect[] = [
   tickSound,
   thudSound,
@@ -26,16 +21,11 @@ export const zukanStampSounds: readonly SoundEffect[] = [
 ];
 
 const SEMITONE_RATE = 2 ** (1 / 12);
-/** 図鑑の画面の音は、プレイ中の音より控えめにする。 */
 const STAMP_VOLUME = 0.7;
-/** clear は good より一段小さくする。 */
 const CLEAR_VOLUME = STAMP_VOLUME * 0.75;
-/** good と great を、それぞれの素材を2半音上げて clear と聞き分ける。 */
 const STEP_UP_RATE = SEMITONE_RATE ** 2;
-/** 段階が上がったときの2音。1音目から完全4度上げて、少し遅らせて重ねる。 */
 const RAISED_SECOND_NOTE_RATE = SEMITONE_RATE ** 5;
 const RAISED_SECOND_NOTE_DELAY_MS = 80;
-/** perfect の報酬の音は、結果画面で受け取る音より短く明るく、小さく鳴らす。 */
 const PERFECT_REWARD_RATE = 1.25;
 const PERFECT_REWARD_VOLUME = 0.45;
 
@@ -44,7 +34,6 @@ export type ZukanStampSoundCue = {
   delayMs: number;
   playbackRate: number;
   volume: number;
-  /** 回数の多い音として、鳴らすたびに聞き分けられないほど揺らすか。 */
   varies: boolean;
 };
 
@@ -98,7 +87,6 @@ export function playZukanStampSound(stamp: ZukanStamp): void {
     volume,
     varies,
   } of listZukanStampSoundCues(stamp)) {
-    // 鳴らさない設定と鳴らせない環境では `playSound` が何もしない。
     playSound(sound, {
       delayMs,
       playbackRate,

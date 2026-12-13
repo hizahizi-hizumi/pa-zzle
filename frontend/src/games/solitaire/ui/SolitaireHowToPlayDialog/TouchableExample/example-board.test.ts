@@ -27,7 +27,6 @@ import {
   type SolitaireExampleBoard,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 
-/** 例の最初の姿から、`piles` を順に押した姿。 */
 function pressAll(
   example: SolitaireHowToPlayExample,
   piles: readonly SolitairePile[],
@@ -53,7 +52,6 @@ const heartFoundation = {
   suit: "hearts",
 } as const satisfies SolitairePile;
 
-/** 例と、その例で `piles` を押した姿。`test.each` に渡す。 */
 function pressCase(
   example: SolitaireHowToPlayExample,
   piles: readonly SolitairePile[],

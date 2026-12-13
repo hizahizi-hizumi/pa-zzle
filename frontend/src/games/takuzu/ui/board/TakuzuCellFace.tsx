@@ -5,7 +5,6 @@ import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** `board` は盤面のマスで、打った数字をその場で点ける。`figure` は遊び方の図のマスで、動かさない。 */
 export type TakuzuCellFaceSize = "board" | "figure";
 
 const toneClassNames = {
@@ -13,7 +12,6 @@ const toneClassNames = {
   typed: "text-(--terminal-typed)",
 } as const;
 
-/** 打った数字が、キーを叩いた瞬間にちらついて点く動き。 */
 const TYPED_DIGIT_FLICKER_MS = 180;
 
 const TYPED_DIGIT_FLICKER_EASING = "linear";
@@ -28,18 +26,9 @@ type TakuzuCellFaceProps = {
   cell: TakuzuCell;
   given: boolean;
   size: TakuzuCellFaceSize;
-  /**
-   * 描き始めから点き終えた姿で描くか。遊び方の例で、最初の姿からある数字を動かさないときに渡す。
-   * 読むのは描き始めだけで、数字が替わったら `key` を替えて描き直す。渡さなければ打った数字をちらつかせて点ける。
-   */
   settledOnMount?: boolean;
 };
 
-/**
- * マスの中の画面の文字。空いたマスには入力を待つ下線を、数字のマスには 5×7 の画素の 0 と 1 を描く。
- * 画素はにじみを外側の薄い四角で描き、画面の中から光って見せる。
- * 打った数字を点け直すときは、数字ごとに `key` を替えて描き直す。
- */
 export function TakuzuCellFace({
   cell,
   given,

@@ -22,7 +22,6 @@ import { IceFloorMazeRockMass } from "@/games/ice-floor-maze/ui/board/IceFloorMa
 type IceFloorMazeTerrainProps = {
   board: IceFloorMazeBoard;
   state?: Pick<IceFloorMazeState, "cells" | "blocks">;
-  /** ゴールへ押し出した雪山とゴールに載った滑る氷の塊は、この上に描いてゴールの印を覆う。 */
   beneathCellFaces?: ReactNode;
 };
 
@@ -49,20 +48,14 @@ function getCellFaceKind(
     : current;
 }
 
-/**
- * もろい岩・雪山・滑る氷の塊の姿（`data-cell-body`）は、隣から押されたときの揺れ・盛り上がり・止まるときのつぶれで動かせる。
- * 滑る氷の塊は、姿を包む `data-block-shift` を動かして、押されて滑る動きを描ける。
- */
 export function IceFloorMazeTerrain({
   board,
   state,
   beneathCellFaces,
 }: IceFloorMazeTerrainProps) {
   const clipIds = useIceFloorMazeCellClipIds();
-  // 初期盤面の駒の位置は描かないので、どのマスを渡しても同じ。
   const { cells, blocks } = state ?? createIceFloorMazeInitialState(board, 0);
   const cellFaces = listCellFaces(board, cells);
-  // 床は氷と同じく地の面なので、直前の滑りの跡の下に描き、床で止まった滑りの跡を隠さない。
   const floorFaces = cellFaces.filter(({ kind }) => kind === "floor");
   const raisedFaces = cellFaces.filter(({ kind }) => kind !== "floor");
 
@@ -101,7 +94,6 @@ export function IceFloorMazeTerrain({
   function renderCellFace({ cellIndex, kind, x, y }: IceFloorMazeCellFaceItem) {
     return (
       <g
-        // 崩れる・割れる・押し出すでマスの姿が変わったら描き直す。
         key={`${cellIndex}-${kind}`}
         transform={`translate(${x} ${y})`}
         {...{ [cellAttributeByKind[kind]]: cellIndex }}

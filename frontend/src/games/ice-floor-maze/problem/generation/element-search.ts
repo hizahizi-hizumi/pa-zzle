@@ -23,31 +23,19 @@ import {
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-/**
- * 要素のある問題の山登り（研究用の生成 v4・v5 の `Searcher`）。悪くならなければ受理し、
- * 近傍は岩の追加・削除・入れ替え、開始位置の移動、要素の追加・削除・移動、おとりの候補の置き方。
- */
 
-/**
- * 山登りの止め方。採用は、生成条件の採用条件をすべて満たすこと。
- * - `stopWhenAccepted`: 採用できる盤面になった時点で止める。止めないときは、採用できた盤面のうち点の最もよいもの
- *   （無ければ点の最もよい盤面）を返す。
- * - `giveUpAfter`: 打ち切る方式で、この回数までに採用できなければ諦める。
- */
 export type ElementSearchSettings = {
   iterations: number;
   stopWhenAccepted: boolean;
   giveUpAfter: number;
 };
 
-/** 研究用の v4 と同じ回数を最後まで回す山登り。 */
 export const fullElementSearch = {
   iterations: 3000,
   stopWhenAccepted: false,
   giveUpAfter: 3000,
 } as const satisfies ElementSearchSettings;
 
-/** 何回ごとにおとりの候補をすべて試すか。ランダムに置いた要素はほとんどおとりにならないため。 */
 const POLISH_EVERY = 400;
 const INITIAL_ROCK_DENSITY = 0.18;
 const MINIMUM_ROCK_DENSITY = 0.08;
@@ -62,7 +50,6 @@ const tilesByVariant = {
   "sliding-block-thin-ice": [CELL_BLOCK, CELL_THIN],
 } as const satisfies Record<ElementVariant, readonly number[]>;
 
-/** 岩の代わりに置ける要素（もろい岩・滑る氷の塊）。氷か岩のマスに置き、取り除くと氷か岩に戻す。 */
 function isRockLikeTile(tile: number): boolean {
   return tile === CELL_BRITTLE || tile === CELL_BLOCK;
 }
@@ -253,10 +240,6 @@ function mutate(searcher: Searcher, candidate: Candidate): Candidate {
   return { board: { ...candidate.board, cells }, start, goal: -1 };
 }
 
-/**
- * おとりになりうる置き方: 最短解から外れた1手目・2手目の滑りを止める岩をもろい岩・滑る氷の塊にする、その滑りが通る氷を要素にする。
- * 置き方は `マス × 8 + 種類` の昇順。
- */
 function listLureSpots(
   searcher: Searcher,
   candidate: Candidate,
@@ -338,7 +321,6 @@ function listLureSpots(
     .map((spot) => [Math.floor(spot / SPOT_RADIX), spot % SPOT_RADIX]);
 }
 
-/** おとりの候補をすべて試し、点が最も上がるものを受け入れる。上がらなくなるまで繰り返す。 */
 function polish(searcher: Searcher, current: Scored): Scored | null {
   let found: Scored | null = null;
   let candidate = current;
@@ -392,7 +374,6 @@ function isAccepted(scored: Scored, recipe: ElementRecipe): boolean {
   );
 }
 
-/** 山登りで問題を作る。打ち切る方式で諦めたら `null`。返す問題は盤面の外へ置き換える前の盤面。 */
 export function searchElementProblem(
   recipe: ElementRecipe,
   random: ProblemRandom,

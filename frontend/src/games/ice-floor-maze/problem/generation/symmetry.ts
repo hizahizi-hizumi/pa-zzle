@@ -17,7 +17,6 @@ function mirrorUpDown({ x, y }: Point, _width: number, height: number): Point {
   return { x, y: height - 1 - y };
 }
 
-/** 正方形の盤面だけで形を保つ。 */
 function rotateClockwise({ x, y }: Point, width: number): Point {
   return { x: width - 1 - y, y: x };
 }
@@ -35,7 +34,6 @@ function compose(
 
 const identity: ShapePreservingTransform = compose();
 
-/** 90度回転は縦横が入れ替わるので、長方形では含めない。 */
 const rectangleTransforms: readonly ShapePreservingTransform[] = [
   identity,
   mirrorLeftRight,
@@ -80,7 +78,6 @@ function transformProblem(
   };
 }
 
-/** 先頭は元の問題と同じ。 */
 export function listIceFloorMazeSymmetries(
   problem: IceFloorMazeProblem,
 ): IceFloorMazeProblem[] {
@@ -100,7 +97,6 @@ const cellCodes = {
   "sliding-block": "m",
 } as const satisfies Record<IceFloorMazeCell, string>;
 
-/** 盤面の大きさは最大168マスなので、マスの番号は3桁で辞書順と数の順が揃う。 */
 const cellIndexDigits = 3;
 
 function formatSymmetryKey(problem: IceFloorMazeProblem): string {
@@ -113,7 +109,6 @@ function formatSymmetryKey(problem: IceFloorMazeProblem): string {
   ].join(":");
 }
 
-/** 回転・反転で重なる問題に共通の正規化キー。 */
 export function getIceFloorMazeSymmetryKey(
   problem: IceFloorMazeProblem,
 ): string {

@@ -17,19 +17,14 @@ const gridClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
 
 type HowToPlayFigureProps = {
   board: SlidePuzzleBoard;
-  /** そのコマで押したタイル。押せる例の手がかりと見分けられるよう、タイルを無彩の枠で囲む。 */
   pressedTile: SlidePuzzleTile | null;
 };
 
-/**
- * 採点の流れの図の、押せない盤面1コマ。本番の盤面と同じトレイ・タイル・地で描く。
- * 地を合わせて、2コマと矢印が元に戻すボタンの無い面の幅に横に並ぶ大きさにし、触れる例の盤面より大きくしない。
- */
 export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
   const boardSize = getSlidePuzzleBoardSize(board);
   return (
     <SlidePuzzleGround shape="figure-frame">
-      {/* 本番の盤面部品の角丸（1rem）は固定の長さで、小さく描くと角のタイルがトレイの角からはみ出すので、触れる例の盤面（最大 14rem で角丸 1rem）と同じ比にする。 */}
+      { }
       <span
         className="@container block aspect-square rounded-[calc(100%/14)] bg-muted p-[1%]"
         style={{ width: "calc(min((100cqw - 5rem) / 2, 15rem) - 0.75rem)" }}

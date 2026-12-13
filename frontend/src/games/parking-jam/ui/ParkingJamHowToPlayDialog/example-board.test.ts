@@ -23,11 +23,8 @@ function moveAll(
   return moves.reduce(moveParkingJamExampleVehicle, example);
 }
 
-/** ほかの車のルールの例で、2マスの車を、塞いでいる3マスの車へ向けて出す手。 */
 const blockedMove: ParkingJamMove = { vehicleId: "a", direction: "right" };
-/** 道路のルールの例で、隣の車線にしか道路が無い右へ出す手。 */
 const blockedRoadMove: ParkingJamMove = { vehicleId: "a", direction: "right" };
-/** ほかの車のルールの例で、じゃまな3マスの車を上へ出す手。 */
 const blockerExit: ParkingJamMove = { vehicleId: "b", direction: "up" };
 
 const carInitial = createParkingJamExampleBoard(carRuleExample);

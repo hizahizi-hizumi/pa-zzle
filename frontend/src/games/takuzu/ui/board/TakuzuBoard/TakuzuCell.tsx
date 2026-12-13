@@ -21,9 +21,7 @@ type TakuzuCellProps = {
   view: TakuzuCellView;
   lineViolationNames: readonly string[];
   disabled: boolean;
-  /** 揺れの合図は盤面が掛けるので、マスは印と応えだけを描く。 */
   cue: TakuzuCellCue | undefined;
-  /** チュートリアルで、盤面の覆いからこのマスを抜き、元の明るさで見せる。 */
   spotlit: boolean;
   focusable: boolean;
   onElementChange: (
@@ -34,7 +32,6 @@ type TakuzuCellProps = {
   onFocus: (cellIndex: number) => void;
 };
 
-/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に、角の立ったマスの形で引く。 */
 const cueOutlinePlacementClassName = "pointer-events-none absolute inset-1";
 
 export function TakuzuCell({
@@ -127,12 +124,12 @@ export function TakuzuCell({
           )}
         </span>
       )}
-      {/*
-        固定マスを押したときの揺れと完成の波は、格子を崩さないよう中の数字だけに掛ける。
-        数字は常に独立した合成レイヤーに置く。動くときだけレイヤーに上がると、後ろに描くマスがまとめて
-        レイヤーに分け直され、ほかの数字が小数ピクセルずれて描き直されるため、動きの始まりと終わりに盤面全体が揺れて見える。
-        固定か打ったものかは、チュートリアルの導入で打った数字だけを消して始めの盤面へ戻すのに使う。
-      */}
+      {
+
+
+
+
+}
       <span
         data-takuzu-tile={view.given ? "given" : "placed"}
         data-clear-wave-step={row}

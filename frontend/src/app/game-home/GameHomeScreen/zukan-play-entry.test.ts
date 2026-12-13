@@ -43,7 +43,6 @@ function stubScroller(
   });
 }
 
-/** 台紙のスクロール領域と、入るマスを置く。マスは台紙の見えている範囲より下にある。 */
 function renderHome(): Pick<ZukanPlayEntry, "scroller" | "square"> {
   document.body.innerHTML = `
     <div data-testid="scroller">
@@ -67,7 +66,6 @@ const problemId = "problem-1";
 
 let onEnter: Mock<() => void>;
 let home: ReturnType<typeof renderHome>;
-/** 始めた演出を飛ばす関数。飛ばさずに終えたテストの演出が、window への操作を次のテストまで受け続けないよう、終わりに飛ばす。 */
 let skips: (() => void)[];
 
 function startEntry(

@@ -253,7 +253,6 @@ function hasGenerationCapacity(
   );
 }
 
-/** 要求難易度で条件を絞ると、深い依存が作られやすい大盤面に偏るため絞らない。 */
 export function listParkingJamProblemPoolCandidateConditions(): ParkingJamGenerationConditions[] {
   return listParkingJamDifficultyCandidateConditions().filter(
     hasGenerationCapacity,

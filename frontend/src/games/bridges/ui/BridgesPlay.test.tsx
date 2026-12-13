@@ -16,7 +16,6 @@ import type { BridgesSessionResult } from "@/games/bridges/session/session";
 import { BridgesPlay } from "@/games/bridges/ui/BridgesPlay";
 import { BOARD_MARGIN } from "@/games/bridges/ui/board/board-geometry";
 
-/** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
@@ -25,7 +24,6 @@ afterEach(() => {
   cleanup();
 });
 
-// 基準時間は 10 + 24×1 + 26×1.5 + 3×15 + 3×40 + 26×1 = 264秒。0点になる時間は、読みの割合 191/264 から 5.2倍の 1,372.8秒。
 const workload = {
   islandCount: 24,
   edgeCount: 32,
@@ -35,7 +33,6 @@ const workload = {
   countReasoningUndecidedEdgeCount: 26,
 };
 
-// 23秒超過で速さ98点。待った・盤面を戻す・阻まれた回数は点に入らない。
 const performance: BridgesSessionResult = {
   elapsedMs: 287_000,
   undoCount: 2,
@@ -46,8 +43,6 @@ const performance: BridgesSessionResult = {
 const result = createBridgesResult(performance, workload);
 
 describe("BridgesPlay", () => {
-  // 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。
-  // 辺: 0 = 島0-島1（横）、1 = 島0-島2（縦）、2 = 島1-島4（縦）、3 = 島2-島3（横）。辺2と辺3が交わる。
   const board = parseBridgesBoard([
     "1.1..",
     ".....",

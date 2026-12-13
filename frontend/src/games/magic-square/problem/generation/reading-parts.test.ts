@@ -7,8 +7,6 @@ import {
 } from "@/games/magic-square/problem/generation/reading-parts";
 import { hashProblemSeed } from "@/games/problem-seed";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の AGREE と
-// agree_combos(AGREE, 3, merge=True, dedupe=True)。組み合わせの並びは、名前を `,` でつないだ文字列の FNV-1a で持つ。
 
 describe("magicSquareReadingParts", () => {
   test("調査コードと同じ34の部品が同じ並びであること", () => {
@@ -30,11 +28,8 @@ describe("listMagicSquareReadingCombinations", () => {
 
   describe("除く組み合わせ", () => {
     const excluded = [
-      // 列の上下限を段1からと、違反の上限を段2から: 同じ設定に違う値が入る。
       "range1+viol2",
-      // strong は range1 を含むので、足しても設定が変わらない。
       "range1+strong",
-      // 段1からと段2からのメモの上下限は低い方を採り、mrange1 と同じになる。
       "mrange2+mrange1",
     ];
 

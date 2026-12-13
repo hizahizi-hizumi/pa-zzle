@@ -51,7 +51,6 @@ describe("SelectedGamePictogram", () => {
       const finished = new Promise<void>((resolve) => {
         finish = resolve;
       });
-      // jsdom は Web Animations API を持たないので、終わりを外から決められる動きを置く。
       cancelAnimation = vi.fn();
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,

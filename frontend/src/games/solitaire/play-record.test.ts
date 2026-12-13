@@ -18,9 +18,6 @@ const { getSolitairePlayRecordScore, getSolitairePlayRecordTimeDelta } =
 const { identity: problemIdentity } = restoreSolitairePoolEntry(
   listSolitairePoolEntries("2")[0]!,
 );
-// 問題集の作業の量（組札へ運ぶほかの手20手）とは別の値を記録に持たせ、記録の値で基準時間を求めることを確かめる。
-// 組札へ運ぶほかの手が30手の基準時間は 15 + 52 × 2 + 24 × 2 + 30 × 5 = 317秒で、0点の時間はその3倍の951秒。
-// 158.5秒超えたので速さは 40 × (1 − 158.5 ÷ 634) = 30点。取り消した手3手で安定性は 60 − 9 = 51点。
 const workload = { extraMoveCount: 30 };
 const record = createSolitairePlayRecord({
   difficulty: "2",

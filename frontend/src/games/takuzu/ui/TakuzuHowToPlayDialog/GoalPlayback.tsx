@@ -23,20 +23,20 @@ type GoalPlaybackProps = {
   goal: TakuzuHowToPlayFigureBoard;
 };
 
-/** 始まりの盤面を見せておく間。何が最初からあるかを読み取れる長さにする。 */
+
 const GOAL_START_HOLD_MS = 700;
 
-/** 数字を1つずつ入れていく間。本番で入れるときの出方が重なって見える短さにする。 */
+
 const GOAL_PLACE_INTERVAL_MS = 45;
 
-/** ゴールの盤面の、入れる数字のマスの番号を、盤面を読む順に並べる。 */
+
 function listPlacedCellIndices(goal: TakuzuExampleBoard): number[] {
   return goal.board.cells.flatMap((cell, cellIndex) =>
     cell !== null && goal.givens.cells[cellIndex] === null ? [cellIndex] : [],
   );
 }
 
-/** 入れた数字を先頭から `count` 個だけ残した盤面。 */
+
 function revealPlacedTiles(
   goal: TakuzuExampleBoard,
   placedCellIndices: readonly number[],
@@ -54,13 +54,13 @@ function revealPlacedTiles(
   };
 }
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から、入れた数字を本番で入れるときと同じ出方で1つずつ入れていき、
- * 埋まり切ったら本番のクリア演出を1回だけ返す。音は鳴らさない。
- * 埋めている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、埋め終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 埋まり切った後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback({ goal }: GoalPlaybackProps) {
   const goalExample = useMemo(() => createTakuzuExampleBoard(goal), [goal]);
   const placedCellIndices = useMemo(
@@ -130,7 +130,7 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
     setPlayCount((count) => count + 1);
   }
 
-  // 広い画面では、置き場所の幅と高さの小さい方に盤面を合わせるので、見せ直すボタンの段の高さを盤面の高さから除く。
+
   return (
     <div
       style={

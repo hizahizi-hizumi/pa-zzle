@@ -5,7 +5,6 @@ import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitair
 import type { DifficultyLevel } from "@/games/difficulty";
 import { SolitaireHomeView } from "@/views/SolitaireHomeView";
 
-// 画面のつなぎを確かめるのに問題集の全問は要らず、全問の台紙を描くと重いので、各レベルの先頭の数問に絞る。
 vi.mock(
   "@/app/game-integration/solitaire/solitaire-catalog-entry",
   async (importOriginal) => {
@@ -40,7 +39,6 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("SolitaireHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 

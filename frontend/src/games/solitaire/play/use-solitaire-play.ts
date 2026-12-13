@@ -61,12 +61,6 @@ import {
 } from "@/games/solitaire/session/session";
 import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * 直前の、山を押した操作の知らせ。`id` は押すたびに変わり、同じ山を続けて押しても別の操作として見分けられる。
- * - `source-selected` / `source-deselected`: 置き元を選んだ・選ぶのをやめた。
- * - `invalid`: 押した山を置き元に選べないか、選んだ置き元から押した山へ置けない。盤面は変わらない。
- * - `moved`: 手を打った。`stateBefore` は打つ前の盤面。
- */
 export type SolitaireOperation =
   | {
       id: number;
@@ -82,10 +76,6 @@ export type SolitaireOperation =
       isClearingMove: boolean;
     };
 
-/**
- * 山を押して盤面が受け付けたことから、直前の操作の知らせを作る。`stateBefore` は押す前の盤面、`isClearingMove` は打った手で
- * クリアしたか。
- */
 export function createSolitaireOperation(
   id: number,
   selection: SolitairePileSelection,
@@ -138,14 +128,10 @@ export type SolitairePlay = GamePlay<
   UndoableGamePlay & {
     state: SolitaireState;
     moveCount: number;
-    /** 採点に数える、取り消した手の数（`SolitaireSession.retractedMoveCount`）。 */
     retractedMoveCount: number;
-    /** 選んでいる置き元の山。選んでいなければ `null`。 */
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
-    /** どの手順でも今より多くの札を組札に置けないことを知らせる、プレイ中だけ `true`。 */
     isStuck: boolean;
-    /** 直前に打った手で、`isStuck` になったか。 */
     becameStuckByLastMove: boolean;
     selectPile: (pile: SolitairePile) => void;
   };
@@ -159,10 +145,6 @@ type SolitairePlayState = {
   operation: SolitaireOperation | null;
 };
 
-/**
- * 直前の操作の知らせは、押した時の動きと音を1回だけ出すためのものなので、保存しない。読み戻した盤面で、前の操作の動きを
- * もう一度出したり、読み戻した後に押した操作を前の操作と取り違えたりしないようにする。
- */
 const solitairePlayStateCodec: PlayStateCodec<SolitairePlayState> = {
   serialize({ operation: _operation, ...state }) {
     return state;
@@ -233,7 +215,6 @@ function selectPileInPlay(
   };
 }
 
-/** 待った・盤面を戻すで戻った後の状態。選んでいた置き元と直前の操作の知らせを消す。 */
 function returnInPlay(
   current: SolitairePlayState,
   returned: SolitaireSession,
@@ -244,10 +225,6 @@ function returnInPlay(
     : { ...next, selectedSource: null, operation: null };
 }
 
-/**
- * 列と組札ごとの、状態の知らせの判定。判定は山札と捨て札の並びに依らず、山札をめくる・捨て札を戻す手と待ったは
- * 列と組札の配列をそのまま引き継ぐので、列と組札の配列だけを鍵にして、同じ列と組札を何度も判定しない。
- */
 const progressByColumns = new WeakMap<
   readonly SolitaireColumn[],
   WeakMap<SolitaireFoundations, SolitaireFoundationProgress>
@@ -268,7 +245,6 @@ function findProgress(state: SolitaireState): SolitaireFoundationProgress {
   return progress;
 }
 
-/** `initialProblem` を渡すと、その問題で始める。渡さなければ `avoidedProblemId` の問題を避けて選ぶ。 */
 export function useSolitairePlay(
   difficulty: SolitaireDifficulty,
   initialProblem?: SolitairePooledProblem,

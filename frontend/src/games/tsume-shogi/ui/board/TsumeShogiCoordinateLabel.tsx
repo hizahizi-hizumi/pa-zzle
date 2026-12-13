@@ -4,7 +4,6 @@ type TsumeShogiCoordinateLabelProps = {
   text: string;
 };
 
-/** 盤図らしい明朝の輪郭で書き、端末の書体によらない。 */
 export function TsumeShogiCoordinateLabel({
   text,
 }: TsumeShogiCoordinateLabelProps) {

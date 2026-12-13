@@ -57,9 +57,7 @@ import {
 
 type TsumeShogiTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとする。 */
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: TsumeShogiTutorialProgress;
   onClose: () => void;
 };
@@ -69,10 +67,8 @@ type TsumeShogiTutorialProgress = TutorialProgress<
   TsumeShogiTutorialBoardState
 >;
 
-/** 玉方が応じて次の手順へ進んでから、次の印を付けるまでの間。玉が動き終えるのを見届けてから、次の印に替える。 */
 const NEXT_STEP_CUE_DELAY_MS = 450;
 
-/** 成・不成を選ぶ間の一言。銀で王手する手順で、成っても成らなくても王手になる。 */
 const promotionMessage: TutorialMessage = {
   headline: "成ると裏返って\n動きが変わります",
   detail: "成っても成らなくても王手です",
@@ -87,10 +83,6 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-/**
- * 盤の中を薄く覆い、元の明るさで残す升。決め手（王手をかける玉や、王手した駒を取る駒）と、押す升と、選んでいる駒。
- * 決め手の無い手順（操作を教える手順と待ったの手順）と、手を示していない間と、待ったへ向かわせる間は覆わない。
- */
 function getSpotlitSquares(
   state: TsumeShogiTutorialBoardState,
   keySquares: readonly TsumeShogiSquare[],
@@ -121,23 +113,18 @@ export function TsumeShogiTutorial({
   const [progress, setProgress] = useState<TsumeShogiTutorialProgress>(
     () => initialProgress ?? startTutorial(tsumeShogiTutorial),
   );
-  // 盤面の操作の知らせ。最初からやり直しても前の回と重ならない `id` を振る。
   const [operation, setOperation] = useState<TsumeShogiOperation | null>(null);
   const operationIdRef = useRef(0);
-  // 待ったで盤面に戻ってきた最後の組。指し直したときのように動かして見せない。
   const [restoredTurn, setRestoredTurn] =
     useState<TsumeShogiSessionTurn | null>(null);
   const [steppedProgress, setSteppedProgress] =
     useState<TsumeShogiTutorialProgress | null>(null);
   const [cueReadyProgress, setCueReadyProgress] =
     useState<TsumeShogiTutorialProgress | null>(null);
-  // 「ヒント」を押したときに盤面に指してあった手の組。駒を選ぶ間は手がかりを残し、次の手を指したら消す。
   const [hintRequestedTurns, setHintRequestedTurns] = useState<
     readonly TsumeShogiSessionTurn[] | null
   >(null);
-  // 行き先を自分で選ばせる手順で、ルールに合わない手を指した手順。
   const [missedStepIndex, setMissedStepIndex] = useState<number | null>(null);
-  // 手を引いている間に印の無い所を押されたら、押されるたびに印の線を短く濃くして戻す。
   const [recall, setRecall] = useState<{
     progress: TsumeShogiTutorialProgress;
     id: number;
@@ -152,7 +139,6 @@ export function TsumeShogiTutorial({
   const session = progress.boardState;
   const sessionPhase = getTsumeShogiSessionPhase(session);
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 手順を進めた直後は、玉が動き終えるのを見届けてから次の印を付ける。
   const cueWaiting =
     playing && progress === steppedProgress && cueReadyProgress !== progress;
   const hintShown = playing && !guiding && hintRequestedTurns === session.turns;
@@ -183,7 +169,6 @@ export function TsumeShogiTutorial({
     (hintShown ? getTsumeShogiTutorialHintKeySquares(session) : []);
   const spotlitSquares = getSpotlitSquares(session, keySquares, target, mark);
   const kingSquare = findTsumeShogiDefenderKing(session.puzzleState);
-  // 逃れられた王手を直す間は、待ったに印を付けているので、手がかりを求めさせない。
   const hintRequestable =
     playing &&
     !guiding &&
@@ -276,7 +261,6 @@ export function TsumeShogiTutorial({
     setProgress(startTutorial(tsumeShogiTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -300,11 +284,6 @@ export function TsumeShogiTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /**
-   * 印の線を濃くし直したときは、印の無い所を押されたときの一言か、印へ向かう手順の一言に戻す。逃れられた王手を待ったで直す間は、違反の一言を残す。
-   * 成・不成を選ぶ間は、成ることの一言を出す。行き先を自分で選ばせる手で駒を選んだら、行き先の印の代わりに、
-   * 王手の升を自分で選ぶことを伝える。
-   */
   function getMessage(): TutorialMessage {
     if (playing && guiding && session.promotionChoice !== null) {
       return promotionMessage;
@@ -321,7 +300,6 @@ export function TsumeShogiTutorial({
     }
     return getTutorialMessage(tsumeShogiTutorial, progress, {
       entry: finish.entry,
-      // 1回の押す操作で決まる手なので、一瞬だけ違反になる途中の状態は無い。
       violationSettled: true,
     });
   }

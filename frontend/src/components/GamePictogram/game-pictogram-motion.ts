@@ -1,7 +1,3 @@
-/**
- * 動きを再生し始めてから、静止した姿のまま見せる時間。
- * 選んだ瞬間は濃淡2色の姿から色だけが変わり、この時間の後に動きの周の頭へ切り替わる。
- */
 const SHOWCASE_ENTRY_REST_MS = 600;
 
 const TIMING_KEYS = new Set([
@@ -39,10 +35,6 @@ function restStartFraction(effect: KeyframeEffect): number {
   return start;
 }
 
-/**
- * 切り替えループ（cut）は周の終わりが静止した姿なので、選んだ瞬間に一覧と同じ姿のまま動きへ入れる。
- * 静止した姿の区間が `SHOWCASE_ENTRY_REST_MS` より長ければ、その終わりの部分だけを見せる。
- */
 export function startShowcaseAtRest(container: Element): void {
   if (typeof container.getAnimations !== "function") return;
 

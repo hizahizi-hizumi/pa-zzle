@@ -83,7 +83,6 @@ function setOrder(gameIds: readonly string[]): void {
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(currentOrder));
   } catch {
-    // 保存できない環境でも、今開いている画面では並び替えを反映する。
   }
   notify();
 }
@@ -93,7 +92,6 @@ function restoreDefault(): void {
   try {
     window.localStorage.removeItem(storageKey);
   } catch {
-    // 保存できない環境でも、今開いている画面では初期順に戻す。
   }
   notify();
 }
@@ -131,7 +129,6 @@ function setGameHidden(
       );
     }
   } catch {
-    // 保存できない環境でも、今開いている画面では表示設定を反映する。
   }
   notify();
 }
@@ -141,7 +138,6 @@ function showAllGames(): void {
   try {
     window.localStorage.removeItem(hiddenStorageKey);
   } catch {
-    // 保存できない環境でも、今開いている画面では表示設定を反映する。
   }
   notify();
 }

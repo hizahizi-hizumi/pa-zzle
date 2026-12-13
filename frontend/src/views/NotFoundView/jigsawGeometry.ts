@@ -1,17 +1,9 @@
-/**
- * ピースの1辺にある凸凹。長さはすべて辺の長さを1とした比率で表す。
- * `direction` が 1 のとき、辺を描くピースから外向きに頭が出る。
- */
 export type JigsawSeam = {
   center: number;
   depth: number;
   direction: 1 | -1;
 };
 
-/**
- * 横に連続したセルを1枚のピースとして囲む辺の凸凹。
- * `top` と `bottom` は左のセルから順に並べる。`null` は平らな辺を表す。
- */
 export type JigsawOutlineSeams = {
   top: readonly (JigsawSeam | null)[];
   right: JigsawSeam | null;
@@ -95,7 +87,6 @@ export function createJigsawOutlinePath(
   return path.join(" ");
 }
 
-/** 凸凹が辺に沿って占める幅の半分。頭の円の半径で、首はこれより細い。 */
 export function jigsawSeamHalfWidth(seam: JigsawSeam): number {
   return seam.depth * headRadiusPerDepth;
 }
@@ -114,7 +105,6 @@ function drawSide(path: string[], cellSide: CellSide, seam: JigsawSeam | null) {
     return;
   }
 
-  // 頭の円が辺の基線をまたがないよう、円の中心を基線から半径以上離し、首は頭より細く絞る。
   const headRadius = jigsawSeamHalfWidth(seam);
   const headCenter = { u: seam.center, v: seam.depth - headRadius };
   const neckHalfWidth = headRadius * neckHalfWidthPerHeadRadius;
@@ -174,7 +164,6 @@ function arcTo(
   startDegrees: number,
   endDegrees: number,
 ) {
-  // 90度以下の円弧は3次ベジェで十分近似できるため、角度を分割して描く。
   const segmentCount = Math.ceil(Math.abs(endDegrees - startDegrees) / 90);
   const stepDegrees = (endDegrees - startDegrees) / segmentCount;
 
@@ -235,8 +224,6 @@ function toBoardPoint(
   { side, x, y, size }: CellSide,
   { u, v }: LocalPoint,
 ): Point {
-  // u は辺を時計回りに辿る向き、v は全辺でピースの外向きを正にする。
-  // 隣接ピースは反転した seam で同じ曲線を逆向きに描く。
   if (side === "top") {
     return { x: x + u * size, y: y - v * size };
   }

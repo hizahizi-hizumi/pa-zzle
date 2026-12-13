@@ -14,28 +14,20 @@ import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animatio
 
 type PourImpactProps = {
   animation: PourAnimation;
-  /** 同じ注ぎ先への注ぎ。乱れは、それらが積んだ今の液面に出す。 */
   animations: readonly PourAnimation[];
   clocks: PourClocks;
 };
 
 const BUBBLE_IDS = [0, 1, 2, 3] as const;
-/** 泡1つが、流れに押し込まれてから液面へ戻るまでの長さと、泡どうしの生まれる間。 */
 const BUBBLE_LIFE_MS = 380;
 const BUBBLE_SPAWN_GAP_MS = 95;
-/** 泡を出すのに要る液の深さ（段）。浅いと泡が底に当たる。 */
 const BUBBLE_MIN_DEPTH_SLOTS = 0.3;
-/** 液面の細かな揺れの、横に伸び縮みする量（幅に対する割合）と、揺れの速さ（1 rad 進む ms）。 */
 const RIPPLE_PULSE_RATIO = 0.18;
 const RIPPLE_PULSE_MS_PER_RADIAN = 31;
-/** 流れが止んでから、液面の乱れが静まるまで。 */
 const RIPPLE_FADE_MS = 90;
-/** 空の試験管の底に当たった液が、底いっぱいに広がるまで。 */
 const SPREAD_MS = 200;
-/** 同じ試薬に当たった所が明るむ長さ。 */
 const MERGE_GLOW_MS = 420;
 
-/** 泡の大きさ・深さ・横のずれを決める、注ぎと泡ごとに決まった乱数（0〜1）。 */
 function getNoise(seed: number): number {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
@@ -45,12 +37,6 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-/**
- * 流れが液面（空なら底）に当たった所の小さな乱れを、平らな白い面で描く。
- * 液面が細かく揺れ（液面に沿う細い帯）、流れに押し込まれた泡（丸）が液面へ戻る。
- * 空の試験管では、底に当たった液が底いっぱいに広がる（底に沿う帯）。
- * 同じ試薬の上に注ぐと、それまでの液面がふっと明るんで（液面に沿う帯）、それまでの液と溶け合う。
- */
 export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
   const rippleRef = useRef<HTMLSpanElement>(null);
   const spreadRef = useRef<HTMLSpanElement>(null);

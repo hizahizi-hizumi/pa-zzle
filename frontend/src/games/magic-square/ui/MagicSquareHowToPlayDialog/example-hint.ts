@@ -11,20 +11,12 @@ import {
 } from "@/games/magic-square/session/session";
 import { isSameMagicSquareExampleBoard } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board";
 
-/**
- * 例で押す所。面に並べた盤面の番号で、どの盤面のマスか、どの盤面の下の数か、どの盤面の待ったかを指す。
- * `memo` はメモの切り替え（面に1つ）。
- */
 export type MagicSquareExamplePress =
   | { kind: "cell"; board: number; cellIndex: number }
   | { kind: "value"; board: number; value: number }
   | { kind: "memo" }
   | { kind: "undo"; board: number };
 
-/**
- * 例の面の、押して変わるもの全体。盤面ごとに、本番と同じく選んだマスを session に持つ（本番の画面を盤面の数だけ並べた形）。
- * 数を置く入れ方とメモを書く入れ方は面に1つ持つ。
- */
 export type MagicSquareExampleGroupState = {
   sessions: readonly MagicSquareSession[];
   inputMode: MagicSquareInputMode;
@@ -45,17 +37,11 @@ function replaceSession(
   };
 }
 
-/** 面で1つ押した結果。`operation` は数を押した結果の知らせで、数のほかを押したときは `null`。 */
 type MagicSquareExamplePressResult = {
   state: MagicSquareExampleGroupState;
   operation: MagicSquareOperation | null;
 };
 
-/**
- * 面で1つ押した後の状態と、数を押した結果の知らせ。マスの選び・数・待ったは、本番のプレイと同じ関数で、押した盤面に入れる。
- * 本番の画面で選べるマスは1つなので、マスを選ぶと、ほかの盤面の選びを外す。メモの切り替えは面の入れ方を替える。
- * 受け付けられない数と、戻せない待ったでは、受け取った状態をそのまま返す。知らせには `operationId` の番号を付ける。
- */
 export function pressMagicSquareExample(
   state: MagicSquareExampleGroupState,
   pressed: MagicSquareExamplePress,
@@ -116,10 +102,6 @@ export function pressMagicSquareExample(
   }
 }
 
-/**
- * 手がかりの進み具合。`step` は手がかりの列のうち押し終えた数、`baseline` はその時の盤面と入れ方。
- * 盤面か入れ方が `baseline` から離れたら、手がかりの手から外れたとして、手がかりを出さない。
- */
 export type MagicSquareExampleHintProgress = {
   step: number;
   baseline: MagicSquareExampleBoards;
@@ -164,7 +146,6 @@ function isSamePress(
   }
 }
 
-/** 手がかりの列で `step` より前にある、最後に選ぶマス。手がかりの手はそのマスを選んだまま続ける。 */
 function findRequiredSelection(
   hints: readonly MagicSquareExamplePress[],
   step: number,
@@ -197,7 +178,6 @@ export function createMagicSquareExampleHintProgress(
   return { step: 0, baseline: toBoards(initial) };
 }
 
-/** 最初の盤面に戻ったときの進み具合。最初の手で選ぶマスをもう選んでいれば、その手は済んだものとして次の手から出し直す。 */
 function restartHint(
   hints: readonly MagicSquareExamplePress[],
   initial: MagicSquareExampleGroupState,
@@ -210,12 +190,6 @@ function restartHint(
     : restarted;
 }
 
-/**
- * 押した後の手がかりの進み具合。手がかりの姿（`baseline`）のまま手がかりの次の手を押したら、盤面が変わっても受け付けられなくても
- * 進める（受け付けられない手も、手がかりで見せる手のうち）。手がかりの姿から離れた盤面で同じ所を押しても進めない。
- * ほかの手で盤面か入れ方を変えたら進めず、手がかりの姿に戻るまで手がかりを出さない。最初の盤面に戻ったら、最初の手から出し直す
- * （最初の手のマスを選んだままなら次の手から）。
- */
 export function followMagicSquareExampleHint(
   hints: readonly MagicSquareExamplePress[],
   progress: MagicSquareExampleHintProgress,
@@ -243,10 +217,6 @@ export function followMagicSquareExampleHint(
   return progress;
 }
 
-/**
- * 今出す手がかり。手がかりの手から外れている間・手がかりの手を押し終えた後は出さない。
- * 選ぶマスを選んだ後に別のマスを選んだときは、選ぶマスに手がかりを戻す。
- */
 export function findMagicSquareExampleHint(
   hints: readonly MagicSquareExamplePress[],
   progress: MagicSquareExampleHintProgress,

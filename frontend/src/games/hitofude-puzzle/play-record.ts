@@ -32,11 +32,6 @@ import {
 const HITOFUDE_PUZZLE_GAME_ID = "hitofude-puzzle";
 const HITOFUDE_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
-/**
- * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。
- * - `performance`: そのプレイで起きた事実。評価点・評価段階・基準時間との差は保存せず、現在の評価規則で導出する。
- *   戻したマスの数・待った・盤面を戻した回数・入力回数は評価に使わないが、評価規則を見直すときの材料として残す。
- */
 type HitofudePuzzlePlayRecordPayload = {
   difficulty: HitofudePuzzleDifficulty;
   problemIdentity: HitofudePuzzleRecordedProblemIdentity;
@@ -70,9 +65,7 @@ function isHitofudePuzzlePerformance(
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // 待ったは入力1回ぶんを取り消すので、入力回数を超えない。
     value.undoCount <= value.inputCount &&
-    // 引き直しは入力か待ったで道を変えたときに高々1回ずつ数えるので、その合計を超えない。
     value.backtrackCount <= value.inputCount + value.undoCount
   );
 }
@@ -109,7 +102,6 @@ export function isHitofudePuzzlePlayRecord(
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
 function copyPerformance({
   elapsedMs,
   backtrackCount,

@@ -25,24 +25,17 @@ import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type IceFloorMazeCellChangesProps = {
   board: IceFloorMazeBoard;
-  /** 滑りごとに描き直す（`key` に滑りの `id` を渡す）。 */
   slide: IceFloorMazeLastSlide;
 };
 
 const CRUMBLE_DURATION_MS = 300;
 const SHATTER_DURATION_MS = 280;
 const RIPPLE_DURATION_MS = 420;
-/** 破片が沈み始めてから、下の水面に波紋が広がり始めるまで。 */
 const RIPPLE_DELAY_MS = 120;
 const RIPPLE_RADIUS = 0.16;
 const RIPPLE_WIDTH = 0.06;
-/** 押し出した雪が、進む向きへすべりながら縮んで消えるまで。先のマスの雪山はこの途中から盛り上がる。 */
 const SNOW_PUSH_DURATION_MS = 180;
 
-/**
- * 直前の滑りで崩れたもろい岩・割れた薄い氷・押し出した雪の、変わる前の姿を盤面の上に重ね、崩れる・割れる・押し出される動きで消す。
- * 下の地形には変わった後の姿（氷・水面）が描いてある。
- */
 export function IceFloorMazeCellChanges({
   board,
   slide,
@@ -133,7 +126,6 @@ function animateCellChanges(
 ): Animation[] {
   const animations: (Animation | undefined)[] = [];
   const crumbling = layer.querySelector<SVGGElement>("[data-crumbling-rock]");
-  // もろい岩は、割れ目で2つに分かれてぶつかった向きへ傾きながら沈む。
   if (crumbling) {
     const delay = getIceFloorMazeSlideDurationMs(slide.path.length);
     const push = iceFloorMazeDirectionVectors[slide.direction];
@@ -171,7 +163,6 @@ function animateCellChanges(
     }
   }
 
-  // 薄い氷は、ひびの線で3つに割れて沈み、水面に波紋が広がる。
   for (const cracking of layer.querySelectorAll<SVGGElement>(
     "[data-cracking-ice]",
   )) {
@@ -232,7 +223,6 @@ function animateCellChanges(
   if (pushedSnow) {
     const delay = getIceFloorMazeSnowPushDelayMs(slide);
     const push = iceFloorMazeDirectionVectors[slide.direction];
-    // 押す向きには縮め、横にはわずかに広げて、押し寄せられた雪に見せる。
     const squeezeX = push.x === 0 ? 1.05 : 0.6;
     const squeezeY = push.y === 0 ? 1.05 : 0.6;
     animations.push(
@@ -263,7 +253,6 @@ function animateCellChanges(
   return animations.filter((animation) => animation !== undefined);
 }
 
-/** 重ねた姿を `durationMs` の間だけ見せる。終われば元の透明に戻る。 */
 function keepVisible(
   element: SVGGElement,
   durationMs: number,

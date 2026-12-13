@@ -46,7 +46,7 @@ import {
 type IceFloorMazeHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
+
   onOpenTutorial?: () => void;
 };
 
@@ -54,7 +54,7 @@ const game = { name: ICE_FLOOR_MAZE_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
-/** 1つの盤面で、手がかりの手を順に試すルール。 */
+
 function renderSingleRule(text: string, example: IceFloorMazeHowToPlayExample) {
   return (
     <HowToPlayRule
@@ -65,7 +65,7 @@ function renderSingleRule(text: string, example: IceFloorMazeHowToPlayExample) {
   );
 }
 
-/** 見比べる2つの盤面を、左と右の別の例として並べるルール。 */
+
 function renderPairRule(
   text: string,
   examples: readonly [
@@ -86,8 +86,8 @@ function renderPairRule(
 
 function ignoreFigurePress() {}
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と手数を引き継ぎ、
-// リセットと別の問題は新しいプレイを始める。数えるものは、プレイ画面の上部と同じ呼び名で言う。
+
+
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -103,7 +103,7 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** キーボードの表。矢印キーはプレイ画面のどこにフォーカスがあっても受け、その向きへ滑らせる。 */
+
 const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
@@ -111,25 +111,25 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
+
 const scoreItems = Object.entries(ICE_FLOOR_MAZE_SCORE_MAXIMUMS) as [
   keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS,
   number,
 ][];
 
-/**
- * 点ごとの、何で満点になり、どこまで下がるか。効率は (最短 + ゆとり) ÷ (手数 + ゆとり) の比で下がり、0点にはならないので、
- * 結果画面の採点基準と同じく、半分になる手数（最短の2倍にゆとりを足した手数）と、0点にはならないことを言う。速さは基準時間の倍で0点になる。
- */
+
+
+
+
 const scoreLeads = {
   efficiency: `手数が/最短なら/満点です。/最短の2倍より/${ICE_FLOOR_MAZE_EFFICIENCY_SLACK_MOVES}手/多いと/${ICE_FLOOR_MAZE_SCORE_MAXIMUMS.efficiency / 2}点に/なり/それより/多くても/0点には/なりません。`,
   speed: `問題ごとの基準時間以内なら/満点です。/超えるほど/点が下がり/基準時間の${ICE_FLOOR_MAZE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに、数えるものをプレイ画面と結果画面と同じ呼び名で並べる。速さには基準時間の決まり方を置く。 */
+
 function renderScoreRows(item: keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、盤面として描くマスの数・最短の手数・初期盤面の要素の数に応じた時間を足す。
+
     return (
       <HowToPlayScoreRow
         measure="基準時間"
@@ -141,7 +141,7 @@ function renderScoreRows(item: keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS) {
     <>
       <HowToPlayScoreRow
         measure="手数"
-        // 本番の session は、成立した滑りだけを数え、待った・盤面を戻すでは減らさない。
+
         text={`駒が滑った/回数です。/「${undo}」で/取り消した手も/「${restart}」より/前に/滑った手も/数えます。`}
         figure={
           <MoveCountExamples
@@ -160,19 +160,19 @@ function renderScoreRows(item: keyof typeof ICE_FLOOR_MAZE_SCORE_MAXIMUMS) {
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
-        // 効率は手数だけで決まり、待った・盤面を戻すを使った回数では点を引かない（score.ts）。
+
         text="使った回数では/点が/下がりません。"
       />
     </>
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * 例は本番の盤面部品とスワイプで動き、滑る・止まる・崩れる・割れる・押し出す・押し戻されるを本番と同じに返し、
- * 例の下には、その手で起きることを本番のルールから求めて言う。
- * 床・もろい岩・薄い氷・雪・氷の塊はどのレベルにも出るわけではないが、レベルによって出し分けずに同じ遊び方を示す。
- */
+
+
+
+
+
+
 export function IceFloorMazeHowToPlayDialog({
   open,
   onClose,
@@ -237,7 +237,7 @@ export function IceFloorMazeHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
+
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
@@ -248,11 +248,11 @@ export function IceFloorMazeHowToPlayDialog({
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
           <HowToPlaySection
-            // 見出しは、プレイ画面の知らせの言葉にそろえる。
+
             title={TRAPPED_NOTICE_LABEL}
             lead={`ゴールに/止まれなくなったまま/何度か滑ると/盤面の下に/この知らせが/出ます。/「${undo}」か/「${restart}」で/まだ/ゴールに/止まれる/盤面まで/戻れます。`}
           >
-            {/* 知らせの図は押せないので、触れる例の面に置かず、待ったのボタンの図と同じく地の上に置いて見分けられるようにする。 */}
+            { }
             <li>
               <TrappedFigure />
             </li>

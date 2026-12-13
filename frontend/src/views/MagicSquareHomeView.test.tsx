@@ -5,7 +5,6 @@ import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/mag
 import type { DifficultyLevel } from "@/games/difficulty";
 import { MagicSquareHomeView } from "@/views/MagicSquareHomeView";
 
-// 画面のつなぎを確かめるのに問題集の全問は要らないので、各レベルの先頭の数問に絞る。
 vi.mock(
   "@/app/game-integration/magic-square/magic-square-catalog-entry",
   async (importOriginal) => {
@@ -40,7 +39,6 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("MagicSquareHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 

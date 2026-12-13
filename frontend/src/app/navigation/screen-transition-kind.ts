@@ -1,4 +1,3 @@
-/** 画面の行き来の動きの種類。それぞれの動きは `app/shell/screen-transitions.css` が描く。 */
 export type ScreenTransitionKind =
   | "enter-game"
   | "leave-game"
@@ -28,7 +27,6 @@ const KINDS: Partial<
   result: { play: "open", "game-home": "return", home: "close" },
 };
 
-/** パス `fromPathname` の画面から `toPathname` の画面への行き来の動きの種類。動かさない行き来では `null`。 */
 export function screenTransitionKind(
   fromPathname: string,
   toPathname: string,

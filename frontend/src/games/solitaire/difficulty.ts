@@ -17,10 +17,6 @@ const solitaireTrapBands = [1, 2, 3] as const;
 
 export type SolitaireTrapBand = (typeof solitaireTrapBands)[number];
 
-/**
- * 罠の後の進み G の段ごとの範囲。1: 組札が2枚以下進むと行き詰まり得る、2: 3〜6枚隠れる、3: 7枚以上隠れる。
- * 境目は L2〜L5 の件数がおおよそ揃う所に置いた。
- */
 export const solitaireTrapBandRanges = {
   1: { minimum: 0, maximum: 2 },
   2: { minimum: 3, maximum: 6 },
@@ -37,14 +33,6 @@ function getSolitaireTrapBand(depth: number): SolitaireTrapBand {
   return band;
 }
 
-/**
- * レベルごとの基準表。段 T と、罠の後の進みの段 B の組。上のレベルはどちらも下げず、隣のレベルとは片方だけを1段上げる。
- * - 1: 置ける所に置いていけば、どう置いても解ける（段 T が1。B は問わない）。
- * - 2: 置いていくと詰む進め方があり、どの詰む手も、打った後に組札が2枚以下しか進まずに行き詰まることがある。
- * - 3: 置いていくと詰む進め方があり、その中に、打った後どう続けても組札が3枚以上進むまで行き詰まりが見えない手がある。
- * - 4: 置いていくだけでは、どの順でも詰む。どこかで「置けても置かない」判断が要る。
- * - 5: 置いていくだけではどの順でも詰み、打った後どう続けても組札が7枚以上進むまで行き詰まりが見えない詰む手がある。
- */
 export const solitaireLevelCriteria = {
   "1": { tier: 1, trapBand: null },
   "2": { tier: 2, trapBand: 1 },
@@ -56,15 +44,6 @@ export const solitaireLevelCriteria = {
   { tier: SolitaireNaturalTier; trapBand: SolitaireTrapBand | null }
 >;
 
-/**
- * 分類の結果。
- * - `invalid`: 解き筋が見つからない。
- * - `unsupported`: 素朴な解き方の網が大きすぎる（`natural-graph-too-large`）か、読むモデルの打ち切りで、罠があるか
- *   G の段が決まらない（`oracle-unresolved`）。
- * - `out-of-range`: 段1 か段3 だが素朴な手の変種で段が変わる（`natural-depends-on-move-types`）、罠が無い（`no-true-trap`）、
- *   1手の区切り方で G の段が変わる（`trap-depth-depends-on-grouping`）、安全な札をすぐ送る遊び方で G の段が変わるか
- *   その遊び方で罠が無い（`trap-depth-depends-on-play`）、どのレベルの組にも当たらない（`unlisted-combination`）。
- */
 export type SolitaireDifficultyAssessment = DifficultyAssessment<{
   classified: NoAssessmentDetail;
   outOfRange: {
@@ -79,10 +58,6 @@ export type SolitaireDifficultyAssessment = DifficultyAssessment<{
   invalid: NoAssessmentDetail;
 }>;
 
-/**
- * G の段。どの区切り方・どの打ち切りの札付けでも、本当の G は［規則の1手の端の下限, 本当の選ぶ所の端の上限］に入るので、
- * その両端の段が同じときだけ段が決まる。規則の1手の端の上限の段が、本当の選ぶ所の端の下限の段より低ければ、区切り方で段が変わる。
- */
 function findTrapBand(
   depths: SolitaireTrapDepths,
 ):

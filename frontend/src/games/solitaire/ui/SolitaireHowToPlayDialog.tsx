@@ -48,7 +48,6 @@ import { SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/solitaire/ui/stuck-notice"
 type SolitaireHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -56,10 +55,6 @@ const game = { name: SOLITAIRE_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
-/**
- * 組札から列へ置けるかの判定の言葉。置いた後は、試した手の結果として「置けた」と言う。置けないわけ（同じ色）は列に重ねるルールの
- * わけなので、例が教えるわけには入れず、別のルールで弾かれたわけとして添える。
- */
 const returnCaption = {
   kind: "verdict",
   labels: { allowed: "置ける", disallowed: "置けない" },
@@ -67,7 +62,6 @@ const returnCaption = {
   teaches: [],
 } as const satisfies TouchableExampleCaption;
 
-/** 組札へ運べるかの判定の言葉。運んだ後は、試した手の結果として「運べた」と言う。運べないわけ（数違い）は、例が教える数の順のわけ。 */
 const carryCaption = {
   kind: "verdict",
   labels: { allowed: "運べる", disallowed: "運べない" },
@@ -75,7 +69,6 @@ const carryCaption = {
   teaches: ["rank"],
 } as const satisfies TouchableExampleCaption;
 
-/** 空いた列へ置けるかの判定の言葉。置けないわけのうち、例が教えるのは言い足しの奥の K。 */
 const emptyColumnCaption = {
   kind: "verdict",
   labels: { allowed: "置ける", disallowed: "置けない" },
@@ -83,7 +76,6 @@ const emptyColumnCaption = {
   teaches: ["bottom-king"],
 } as const satisfies TouchableExampleCaption;
 
-/** 対の2つの例を、左と右の別の盤面として並べるルール。 */
 function renderPairRule(
   { text, note }: { text: string; note?: string },
   [left, right]: readonly [
@@ -106,7 +98,6 @@ function renderPairRule(
   );
 }
 
-/** 1つの盤面の例を、一文の下に置くルール。 */
 function renderSingleRule(
   { text, note }: { text: string; note?: string },
   example: SolitaireHowToPlayExample,
@@ -126,10 +117,6 @@ function renderSingleRule(
 
 function ignoreFigurePress() {}
 
-/**
- * やり直しの操作ごとに、何をするかと、時間と取り消した手の数がどうなるかを言う。盤面を戻すは同じプレイの続きなのでどちらも0に戻らず、
- * リセットは新しいプレイなのでどちらも0になる。別の問題も新しいプレイだが、同じ注記を繰り返さないよう、リセットの文だけで言う。
- */
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -145,24 +132,20 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(SOLITAIRE_SCORE_MAXIMUMS) as [
   keyof typeof SOLITAIRE_SCORE_MAXIMUMS,
   number,
 ][];
 
-/** 安定性が0点になる、取り消した手の数。安定性は0点より下がらない（score.ts）。 */
 const stabilityZeroScoreMoveCount = Math.ceil(
   SOLITAIRE_SCORE_MAXIMUMS.stability / SOLITAIRE_RETRACTED_MOVE_PENALTY,
 );
 
-/** 点ごとの決まり方。安定性は満点から取り消した手1手ごとに引き、速さは基準時間を超えた分だけ下がる（score.ts）。 */
 const scoreLeads = {
   stability: `満点から/引いていきます。/${stabilityZeroScoreMoveCount}手/取り消すと/0点です。`,
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/少しずつ/下がります。/基準時間の${SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍に/なると/0点です。`,
 } as const satisfies Record<keyof typeof SOLITAIRE_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。操作の名前は括ったまま1つのかたまりで折り返す。 */
 function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
   switch (item) {
     case "stability":
@@ -176,7 +159,6 @@ function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
       );
     case "speed":
       return (
-        // score.ts の基準時間は、どの配り方も同じ操作（52枚を組札へ運ぶ・山札の24枚を取り出す）の時間に、解き筋で組札へ運ぶほかに打つ手の数に応じた時間を足す。
         <HowToPlayScoreRow
           measure="基準時間"
           text="札を/組札へ/運ぶほかに/動かす手が/多い問題ほど/長くなります。"
@@ -185,10 +167,6 @@ function renderScoreRows(item: keyof typeof SOLITAIRE_SCORE_MAXIMUMS) {
   }
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ札の触れる例と話し言葉の一文を並べる。
- * ルールの例は、本番の盤面と同じく選び・札を移し・当てて戻し、置けるかの判定や動く枚数を、本番の判定から求めて添える。
- */
 export function SolitaireHowToPlayDialog({
   open,
   onClose,
@@ -219,7 +197,7 @@ export function SolitaireHowToPlayDialog({
             runAmountExamples,
             { kind: "amount" },
           )}
-          {/* 奥の K は、K から置ける決まりの例外なので、同じ項目の対の ✕ で見せる。 */}
+          { }
           {renderPairRule(
             {
               text: "空いた列には/Kか/Kから/始まる並びを/置けます。",
@@ -311,7 +289,6 @@ export function SolitaireHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
@@ -321,12 +298,12 @@ export function SolitaireHowToPlayDialog({
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
-          {/* 見出しは、プレイ画面の知らせの言葉にそろえる。 */}
+          { }
           <HowToPlaySection
             title={SOLITAIRE_STUCK_NOTICE_LABEL}
             lead={`どう動かしても/もう/組札へ/運べないと/分かったら/盤面の下に/「${SOLITAIRE_STUCK_NOTICE_LABEL}」と/出ます。/「${undo}」で/何手か/取り消すか/「${restart}」を/押すと/続けられます。`}
           >
-            {/* 知らせの図は押せないので、触れる例の面に置かず、待ったのボタンの図と同じく地の上に置いて見分けられるようにする。 */}
+            { }
             <li>
               <StuckNoticeFigure />
             </li>

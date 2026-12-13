@@ -35,10 +35,8 @@ import {
 import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
-/** 分析し直して分類を確かめる、各レベルの先頭の問題の数。全問は `generate:ice-floor-maze-pool -- --verify` で確かめる。 */
 const classifiedSampleSize = 24;
 
-/** 要素の種類の組（もろい岩・薄い氷・雪・滑る氷の塊の文字を並べたもの）ごとの、レベルの基準の組み合わせの名前。 */
 const compositionByKinds = new Map([
   ["", "none"],
   ["b", "brittle-rock"],
@@ -57,7 +55,6 @@ const kindNotationByCode = new Map([
   [CELL_BLOCK, "m"],
 ]);
 
-/** 全問で毎回確かめる軽い性質。分類の採用条件（条件1・2・おとり）は重いので、各レベルの先頭の問題だけで確かめる。 */
 function listStructuralViolations(
   difficulty: IceFloorMazeDifficulty,
   { problem, optimalMoveCount, identity }: IceFloorMazePooledProblem,
@@ -118,7 +115,6 @@ describe("問題集", () => {
       listIceFloorMazePoolEntries(difficulty).map(restoreIceFloorMazePoolEntry),
     ]),
   );
-  // 要素のあるレベルは、1つの要素の種類に盤面の違う生成条件が2つ並び、生成条件ごとの問題数を1問以内の差で割り振る。
   const plansPerComposition = {
     "1": 1,
     "2": 1,

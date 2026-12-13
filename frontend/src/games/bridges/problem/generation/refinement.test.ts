@@ -17,7 +17,6 @@ const conditions: BridgesSpreadConditions = {
   splitRate: 0.2,
 };
 
-/** 広げた盤面が島の数に届くまで、同じ乱数列で作り直す（生成器と同じ）。 */
 function spreadUntil(
   spreadConditions: BridgesSpreadConditions,
   random: ReturnType<typeof createProblemSeededRandom>,

@@ -30,7 +30,6 @@ const initialRevealedCount = start.puzzle.revealedCellIndices.length;
 const safeCellCount = 81 - start.board.mineCellIndices.length;
 const mineCount = start.board.mineCellIndices.length;
 
-/** ゴールの盤面の絵の中の、マスの見え方ごとの数。 */
 function countCells(state: string): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
@@ -43,7 +42,6 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 開いている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("開き終えた姿まで飛ばす");
 }
@@ -58,7 +56,6 @@ function advance(ms: number): void {
   });
 }
 
-/** クリア演出の動き。既定では終わらないまま、止められたことだけを記録する。 */
 const cancel = vi.fn();
 function createUnfinishedAnimation(): Animation {
   return { finished: new Promise(() => {}), cancel } as unknown as Animation;

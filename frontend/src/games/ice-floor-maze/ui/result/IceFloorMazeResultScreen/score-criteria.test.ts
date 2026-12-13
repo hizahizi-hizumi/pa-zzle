@@ -2,7 +2,6 @@ import type { IceFloorMazeResult } from "@/games/ice-floor-maze/play/use-ice-flo
 import { getIceFloorMazeScoreCriteria } from "@/games/ice-floor-maze/ui/result/IceFloorMazeResultScreen/score-criteria";
 
 describe("getIceFloorMazeScoreCriteria", () => {
-  // 描くマス99・もろい岩と薄い氷が7個・最短17手の問題。基準時間は 19.8秒 + 42.5秒 + 56秒 = 1分58.3秒。
   const elementResult: IceFloorMazeResult = {
     elapsedMs: 100_000,
     moveCount: 19,

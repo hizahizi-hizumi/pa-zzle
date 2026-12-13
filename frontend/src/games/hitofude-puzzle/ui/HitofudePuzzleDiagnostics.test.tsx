@@ -40,7 +40,6 @@ function createSnapshot(
 
 describe("HitofudePuzzleDiagnostics", () => {
   describe("迷う分岐の無い問題の場合", () => {
-    // hp-5-t0-4: 5×5 は問題集に無い盤面の大きさで、迷う分岐の無い問題になる。
     const identity = createHitofudePuzzleProblemIdentity(5, 0, 4);
     const snapshot = createSnapshot(
       { problem: generateHitofudePuzzleProblem(identity).problem, identity },
@@ -83,7 +82,6 @@ describe("HitofudePuzzleDiagnostics", () => {
   });
 
   describe("レベル5に分類できた問題の場合", () => {
-    // 問題集のレベル5 の先頭の問題。生成し直さずに問題集の盤面をそのまま使う。
     const snapshot = createSnapshot(
       toHitofudePuzzlePooledProblem(listHitofudePuzzlePoolEntries("5")[0]!),
       "5",

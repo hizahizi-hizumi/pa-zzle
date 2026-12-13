@@ -24,11 +24,6 @@ import {
 
 type IceFloorMazeSlid = Extract<IceFloorMazeSlide, { status: "slid" }>;
 
-/**
- * 例に打った手。`before` は手を打つ前の状態。
- * - `slid`: 1マス以上滑った。
- * - `blocked`: すぐ隣が止め役か壁で、1マスも動けなかった。盤面は変わらない。
- */
 type IceFloorMazeExampleInput =
   | { kind: "slid"; slide: IceFloorMazeSlid; before: IceFloorMazeState }
   | {
@@ -37,14 +32,12 @@ type IceFloorMazeExampleInput =
       before: IceFloorMazeState;
     };
 
-/** 触れる例の今の姿。`lastInput` は最後に打った手で、まだ打っていなければ `null`。 */
 export type IceFloorMazeExampleBoard = {
   example: IceFloorMazeHowToPlayExample;
   state: IceFloorMazeState;
   lastInput: IceFloorMazeExampleInput | null;
 };
 
-/** 例の下の言葉。`mark` は、判定を言う言葉（ゴール・崩す・押し出す・押す・ゴールをふさぐ）の ✓（`allowed`）と ✕（`disallowed`）で、ほかは `null`。 */
 export type IceFloorMazeExampleCaption = {
   mark: "allowed" | "disallowed" | null;
   text: string;
@@ -89,7 +82,6 @@ function attemptSlide(
     : { kind: "blocked", slide, before: state };
 }
 
-/** 本番と同じく、ゴールで止まった後は受け付けない。 */
 export function slideIceFloorMazeExample(
   current: IceFloorMazeExampleBoard,
   direction: IceFloorMazeDirection,
@@ -108,7 +100,6 @@ export function slideIceFloorMazeExample(
   };
 }
 
-/** 手がかりの各手を打つ前の状態。`hints` と同じ順に並ぶ。 */
 function listHintStates(
   example: IceFloorMazeHowToPlayExample,
 ): IceFloorMazeState[] {
@@ -122,10 +113,6 @@ function listHintStates(
   );
 }
 
-/**
- * 次に滑らせる向きの手がかり。今の姿が、手がかりの手を順に打っていく途中の姿のときだけ、その次の向きを返す。
- * 動けなかった手の後は、盤面が変わるまで返さない。ゴールで止まった後と、手がかりの手を打ち終えた後も返さない。
- */
 export function findIceFloorMazeExampleHint(
   board: IceFloorMazeExampleBoard,
 ): IceFloorMazeDirection | null {
@@ -144,7 +131,6 @@ export function findIceFloorMazeExampleHint(
   return null;
 }
 
-/** 今の姿から、その向きへ1マスも動けないか。手がかりの矢印を、すぐ隣の止め役に重ねずに描くのに使う。 */
 export function isIceFloorMazeExampleBlocked(
   board: IceFloorMazeExampleBoard,
   direction: IceFloorMazeDirection,
@@ -152,7 +138,6 @@ export function isIceFloorMazeExampleBlocked(
   return attemptSlide(board.example, board.state, direction).kind === "blocked";
 }
 
-/** 止め役の呼び名。外周の外壁と盤面の外は、どちらも壁と呼ぶ。 */
 function nameStopper(state: IceFloorMazeState, cell: number | null): string {
   if (cell === null) {
     return "壁";
@@ -176,7 +161,6 @@ function nameStopper(state: IceFloorMazeState, cell: number | null): string {
   }
 }
 
-/** 駒がどこでどう止まるか。 */
 function describeStop(
   example: IceFloorMazeHowToPlayExample,
   { slide, before }: Extract<IceFloorMazeExampleInput, { kind: "slid" }>,
@@ -201,10 +185,6 @@ function describeStop(
   return `${nameStopper(before, stopper)}の手前で止まる`;
 }
 
-/**
- * 止まる所のほかに、その滑りで盤面に起きる変化と、崩れた跡を通り抜けたこと。
- * ゴールを通り過ぎたことは、ゴールのルールの例だけが判定で言う。ほかの例では教えるルールと別のことで、言葉を長くするので言わない。
- */
 function listEffects(
   example: IceFloorMazeHowToPlayExample,
   { slide, before }: Extract<IceFloorMazeExampleInput, { kind: "slid" }>,
@@ -233,7 +213,6 @@ function listEffects(
   ];
 }
 
-/** 動けなかった手で、向けた先の物が動かないこと。崩れる・動くと思われる物だけを言う。 */
 function describeHeldStopper(
   example: IceFloorMazeHowToPlayExample,
   {
@@ -264,7 +243,6 @@ function describeHeldStopper(
   }
 }
 
-/** その手で起きること。`focus` の変化が起きた手では、その変化を先に言い、止まる所は言わない。 */
 function describeOutcome(
   example: IceFloorMazeHowToPlayExample,
   input: IceFloorMazeExampleInput,
@@ -285,10 +263,6 @@ function describeOutcome(
   return [...lead, ...others.map(({ text }) => text)].join("・");
 }
 
-/**
- * ゴールのルールの言葉。試す前は、手がかりの手がゴールで止まるか通り過ぎるかを言い、試した後は、ゴールで止まれば完成、
- * 通り過ぎたらそのことを言う。ゴールに関わらない手の後は、その手で起きることを言う。
- */
 function describeGoalInput(
   example: IceFloorMazeHowToPlayExample,
   input: IceFloorMazeExampleInput,
@@ -307,10 +281,6 @@ function describeGoalInput(
   return { mark: null, text: describeOutcome(example, input, undefined) };
 }
 
-/**
- * 対で見比べる手のルールの言葉。手の動詞で、試す前はできるか（崩せる・押し出せる・押せる）を、試した後は試した手の結果
- * （崩せた・押し出せた・押せた）を言う。できないことは、試す前も後も同じ言葉で言う。
- */
 const moveVerdictLabels = {
   crumble: { allowed: "崩せる", tried: "崩せた", disallowed: "崩せない" },
   "push-snow": {
@@ -324,7 +294,6 @@ const moveVerdictLabels = {
   { allowed: string; tried: string; disallowed: string }
 >;
 
-/** 止め役として向けた先か、止まった手前の物。動けなかった手ではすぐ隣、滑った手では止まったマスの先。 */
 function findFacedCell(
   example: IceFloorMazeHowToPlayExample,
   input: IceFloorMazeExampleInput,
@@ -334,12 +303,6 @@ function findFacedCell(
   return getIceFloorMazeNeighbor(example.board, from, input.slide.direction);
 }
 
-/**
- * その手で `move` ができたか。できた・できなかったのどちらでもない手（ルールに関わらない手）では `null`。
- * - もろい岩: 滑ってきて崩したらできた。すぐ隣のもろい岩へ向けたらできない。
- * - 雪: 押し出したらできた。押し出せない雪の手前で止まるか、すぐ隣の雪・雪山へ向けたらできない。
- * - 塊: 押して動かしたらできた。動かない塊の手前で止まるか、すぐ隣の塊へ向けたらできない。
- */
 function judgeMove(
   example: IceFloorMazeHowToPlayExample,
   move: IceFloorMazeExampleMove,
@@ -395,10 +358,6 @@ function describeMoveVerdict(
   };
 }
 
-/**
- * 雪山や塊をゴールへ載せるルールの言葉。試す前は載せることを言い、載せた後は、もうそのゴールに止まれないことを ✕ で言う。
- * 本番の盤面はゴールに載った物の下にゴールの印を描かないので、ゴールがふさがったことを言葉に残す。
- */
 function describeCover(
   example: IceFloorMazeHowToPlayExample,
   input: IceFloorMazeExampleInput,
@@ -434,10 +393,6 @@ function describeInput(
   }
 }
 
-/**
- * 例の下の言葉。手を打つ前は、手がかりの最初の手で起きることを言う。打った後は、最後に打った手で起きたことを言う。
- * 言葉を添えない例（操作の例）では `null`。
- */
 export function describeIceFloorMazeExample(
   board: IceFloorMazeExampleBoard,
 ): IceFloorMazeExampleCaption | null {
@@ -458,10 +413,6 @@ export function describeIceFloorMazeExample(
   );
 }
 
-/**
- * 例で出しうる言葉のすべて。最初の姿から移れるどの状態でどの向きへ滑らせたときの言葉も含む。
- * 言葉を入れ替えても周りを動かさないよう、いちばん長い言葉の場所を取るのに使う。
- */
 export function listIceFloorMazeExampleCaptions(
   example: IceFloorMazeHowToPlayExample,
 ): IceFloorMazeExampleCaption[] {

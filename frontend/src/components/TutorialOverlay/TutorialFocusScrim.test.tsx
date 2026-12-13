@@ -22,7 +22,6 @@ type SpotlightBox = {
 let container: HTMLElement;
 
 beforeEach(() => {
-  // jsdom はキャンバスに塗れないので、薄める色は盤面の色のままになる。
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   container = document.createElement("div");
   document.body.append(container);

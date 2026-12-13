@@ -24,7 +24,6 @@ const boundsSettings: FukumenzanReaderSettings = {
 
 describe("readFukumenzanColumn", () => {
   describe("和の大きさで読む桁の場合", () => {
-    // 文字は G M V Y U B X の順。最上位は G＋Y＋繰り上がり＝X＋10×U で、X は先頭でないので0にもなる。
     const model = createFukumenzanColumnModel(
       parseFukumenzanEquation("GMVG+YVUB+VUU=UXVBU")!,
     );

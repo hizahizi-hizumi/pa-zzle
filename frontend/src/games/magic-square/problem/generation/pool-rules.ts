@@ -8,13 +8,8 @@ import {
 } from "@/games/magic-square/problem/generation/symmetry";
 import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 
-/**
- * 答えが同じ類で、与える数のある所の違い（近さ）がこの値以下の問題は、先に採った問題と似すぎとして採らない。
- * 近さ 2 は与える数を1つ動かしただけの問題。6 以下まで避けると、4×4 で採れる問題が尽きかける（供給実験）。
- */
 export const MAGIC_SQUARE_NEAR_DISTANCE_LIMIT = 4;
 
-/** 問題集に採るかを決める1問。答えを持つのは、採るかを決める間だけ。 */
 export type MagicSquarePoolCandidate = {
   givens: MagicSquareGrid;
   solution: MagicSquareGrid;
@@ -34,7 +29,6 @@ export function createMagicSquarePoolCandidate(
 
 let exampleSolutionKeys: readonly (readonly number[])[] | null = null;
 
-/** 例の魔方陣の答えのキー（G × 補数）。例の魔方陣をそれぞれ G × 補数で写した64通りを、1つのキーで表す。 */
 export function listMagicSquareExampleSolutionKeys(): readonly (readonly number[])[] {
   if (exampleSolutionKeys === null) {
     exampleSolutionKeys = Object.values(magicSquareExampleSquares).map(
@@ -44,7 +38,6 @@ export function listMagicSquareExampleSolutionKeys(): readonly (readonly number[
   return exampleSolutionKeys;
 }
 
-/** 答えが例の魔方陣と同じ類か。 */
 export function isMagicSquareExampleAnswer(solution: MagicSquareGrid): boolean {
   const key = canonicalizeMagicSquareGrid(solution, "G", true);
   return listMagicSquareExampleSolutionKeys().some((exampleKey) =>
@@ -52,16 +45,6 @@ export function isMagicSquareExampleAnswer(solution: MagicSquareGrid): boolean {
   );
 }
 
-/**
- * 採否。上から当てる。
- * - `example`: 答えが例の魔方陣と同じ類。
- * - `duplicate`: 問題のキー（G × 補数）が、先に採った問題と同じ。
- * - `same-answer-d4`: 4×4 で、答えを回転・裏返しで同じとみなすと、先に採った問題と同じ。4×4 の答えは回転・裏返しを除くと
- *   880 通りしかないので、同じ答えを2度使わない。
- * - `near`: 答えが同じ類の先に採った問題との近さが `MAGIC_SQUARE_NEAR_DISTANCE_LIMIT` 以下。
- *
- * `partner` は当たった先に採った問題の、`accepted` での位置。
- */
 export type MagicSquarePoolDecision =
   | { kind: "accept" }
   | { kind: "example" }
@@ -69,7 +52,6 @@ export type MagicSquarePoolDecision =
   | { kind: "same-answer-d4"; partner: number }
   | { kind: "near"; partner: number; distance: number };
 
-/** 先に採った問題 `accepted` に、`candidate` を加えてよいか。レベルと盤面の件数は、問題集を組み立てる側で決める。 */
 export function judgeMagicSquarePoolCandidate(
   candidate: MagicSquarePoolCandidate,
   accepted: readonly MagicSquarePoolCandidate[],

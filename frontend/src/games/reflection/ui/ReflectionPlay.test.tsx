@@ -28,7 +28,6 @@ import type { ReflectionSessionResult } from "@/games/reflection/session/session
 import { reflectionOutcomeLabels } from "@/games/reflection/ui/outcome-label";
 import { ReflectionPlay } from "@/games/reflection/ui/ReflectionPlay";
 
-/** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
@@ -45,8 +44,6 @@ function openPlayMenu(): void {
 }
 
 function createResult(performance: ReflectionSessionResult): ReflectionResult {
-  // 読んで解く時間 28 × 0.5 + 8 × 3.5 + 8 × 1.25 + min(12, 10) × 3.5 = 87秒、試し置きの時間 28 × 0.5 + 13 × 5 = 79秒。
-  // 基準時間はその中間の83秒（01:23）、0点になる時間 04:09。
   const workload = {
     pieceCount: 8,
     clueCount: 28,
@@ -69,7 +66,6 @@ function createResult(performance: ReflectionSessionResult): ReflectionResult {
   };
 }
 
-// 12秒超過で93点。置き直し2回・盤面を戻した1回は点に入らない。
 const performance = {
   elapsedMs: 95_000,
   relocationCount: 2,
@@ -78,7 +74,6 @@ const performance = {
   inputCount: 20,
 };
 const result = createResult(performance);
-// 基準時間以内なら、置き直しや盤面を戻した回数があっても100点。
 const perfectResult = createResult({ ...performance, elapsedMs: 68_000 });
 
 describe("ReflectionPlay", () => {
@@ -282,7 +277,6 @@ describe("ReflectionPlay", () => {
       });
 
       test("隣のマスを続けて押すと、前に押したマスへ届く click ではなく指を離したマスを知らせること", () => {
-        // iOS Safari は近くを続けて押すと2回目をダブルタップとし、click を1回目の位置へ送る。
         fireEvent.pointerUp(getCell("2行2列 ブラックホール"), touch);
         fireEvent.click(getCell("2行2列 ブラックホール"), { detail: 1 });
         fireEvent.pointerUp(getCell("2行3列 空き"), touch);
@@ -310,7 +304,6 @@ describe("ReflectionPlay", () => {
     test("今の配置での光が一致している外周ヒントだけを一致として示すこと", () => {
       renderPlay({ board: emptyBoard });
 
-      // 空の盤面では、目標が「まっすぐ3マス抜ける」中央の4本だけが一致する。
       const matched = screen
         .getAllByRole("button", { name: matchedName })
         .map((button) => button.getAttribute("aria-label"));

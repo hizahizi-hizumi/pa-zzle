@@ -35,11 +35,8 @@ export type SpeedFormulaTerm =
 
 type LinearScoreCriterionInput = {
   maximum: number;
-  /** 満点になる条件。「最短12手」「基準時間01:10以内」など。 */
   fullScoreCondition: string;
-  /** 0点になる条件。「24手以上」など。 */
   zeroScoreCondition: string;
-  /** 間の点を決めるもの。「クリア手数」など。 */
   basis: string;
 };
 

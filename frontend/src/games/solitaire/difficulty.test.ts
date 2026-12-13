@@ -20,7 +20,6 @@ function createNatural(
   return { tiers, safeTier, graphNodeCount: 0 };
 }
 
-/** 規則の1手の端と本当の選ぶ所の端が、どちらも [low, high] の幅の G。 */
 function createDepths(
   fine: [low: number | null, high: number | null],
   choice: [low: number | null, high: number | null] = fine,

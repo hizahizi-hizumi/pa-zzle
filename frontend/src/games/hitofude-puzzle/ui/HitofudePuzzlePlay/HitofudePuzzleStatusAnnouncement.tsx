@@ -12,10 +12,6 @@ type HitofudePuzzleStatusAnnouncementProps = {
   notice: HitofudePuzzlePathNotice | null;
   isDeadEnd: boolean;
   solved: boolean;
-  /**
-   * 盤面のマスにフォーカスがあるか。あれば先端が動くとフォーカスが先端のマスへ移り、マスの読み上げ名が先端の位置を伝えるので、
-   * 読み上げ欄は何が起きたかだけを伝える。
-   */
   boardFocused: boolean;
 };
 
@@ -88,17 +84,12 @@ function describeNotice(
     .join("。");
 }
 
-/**
- * 盤面の印や動きで知らせていることを、見えない人にも同じ時に伝える。
- * マスの読み上げ名はマスの位置と状態を、この欄は操作で何が起きたかを伝える。
- */
 export function HitofudePuzzleStatusAnnouncement(
   props: HitofudePuzzleStatusAnnouncementProps,
 ) {
   const { board, notice } = props;
   const noticeId = notice?.id ?? null;
   const text = describeNotice(board, notice, props);
-  // 文は操作の時点の状態で決め、後でフォーカスが移っても書き換えない。書き換えると同じ操作を読み上げ直す。
   const [announcement, setAnnouncement] = useState({ noticeId, text });
   if (announcement.noticeId !== noticeId) {
     setAnnouncement({ noticeId, text });
@@ -108,7 +99,7 @@ export function HitofudePuzzleStatusAnnouncement(
 
   return (
     <p role="status" className="sr-only">
-      {/* 同じ文が続いても読み上げ直されるよう、操作ごとに文の要素を作り直す。 */}
+      { }
       <span key={noticeId}>{announcedText}</span>
     </p>
   );

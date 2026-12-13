@@ -39,7 +39,6 @@ import {
 export function PlayRecordsView() {
   const [records] = useState(() => readPlayRecords());
   const [now] = useState(() => Date.now());
-  // 直前のプレイ画面の離脱は、この画面を描画したあとに保存されるので、保存へ追従する。
   const attempts = useSyncExternalStore(
     subscribePlayAttempts,
     readPlayAttemptsSnapshot,
@@ -53,14 +52,12 @@ export function PlayRecordsView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const locationState = location.state;
-  // 一覧から開いたプレイから戻ったときは、一覧を同じ所まで描き、同じ位置へ戻す。
   const [returnedPosition] = useState(() =>
     readPlayRecordsLocationState(locationState),
   );
   const [shownEntryCount, setShownEntryCount] = useState(
     returnedPosition?.shownEntryCount ?? INITIAL_SHOWN_ENTRY_COUNT,
   );
-  // 描き足すたびに行の操作を作り直して全行を描き直さないよう、開くときに読む数は ref でも持つ。
   const shownEntryCountRef = useRef(shownEntryCount);
 
   useLayoutEffect(() => {

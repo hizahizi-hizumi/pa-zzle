@@ -27,43 +27,29 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/**
- * - `initialPosition`: 攻方の手番の初期局面。玉方の持駒は駒箱。
- * - `plies`: 詰むまでの手数（奇数）。
- * - `mainLine`: 作意。攻方・玉方の順に交互に並び、最後は詰めた攻方の手。攻方の手はどの手番でも、残りの手数以内に
- *   詰むただ1つの王手で、玉方の手は玉方が自動で指す最長抵抗の応手。
- */
 export type TsumeShogiProblem = {
   initialPosition: TsumeShogiPosition;
   plies: number;
   mainLine: readonly TsumeShogiMove[];
 };
 
-/** 問題を文字列だけで表す形。問題集・記録・診断に使う。 */
 export type TsumeShogiProblemText = {
   sfen: string;
   mainLine: readonly string[];
 };
 
-/** 生成器が扱う手数。1手詰は通常の難易度の手数としては扱わないが、逆算の起点として作る。 */
 export const tsumeShogiGenerationPlies = [1, 3, 5] as const;
 
 export type TsumeShogiGenerationPlies =
   (typeof tsumeShogiGenerationPlies)[number];
 
-/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。 */
 export const TSUME_SHOGI_GENERATOR_VERSION = "1";
 
-/** 初手の合法な王手の数の範囲（両端を含む）。 */
 export type TsumeShogiRootCheckRange = {
   minimum: number;
   maximum: number;
 };
 
-/**
- * 逆算の起点にする1手詰の詰め手の種類。`board-move` は盤上の駒を動かして詰める1手詰だけを起点にする
- * （乱数で作る起点の多くは駒打ちで詰むので、最終手が駒打ちの問題に偏らないようにする）。
- */
 export const tsumeShogiBaseMates = ["board-move"] as const;
 
 export type TsumeShogiBaseMate = (typeof tsumeShogiBaseMates)[number];
@@ -72,10 +58,6 @@ const baseMateSeedLabels = {
   "board-move": "move",
 } as const satisfies Record<TsumeShogiBaseMate, string>;
 
-/**
- * 逆算の起点にする1手詰で玉を置く範囲。省略すると玉を1〜3段目・1〜9筋に置く（盤の端や隅の詰み上がりが多くなる）。
- * `middle` は2〜5段目・2〜8筋に置き、盤の中ほどの詰み上がりから逆算する（玉から見た攻方の手順が同じ問題に偏らないようにする）。
- */
 export const tsumeShogiBaseKingAreas = ["middle"] as const;
 
 export type TsumeShogiBaseKingArea = (typeof tsumeShogiBaseKingAreas)[number];
@@ -84,11 +66,6 @@ const baseKingAreaSeedLabels = {
   middle: "mid",
 } as const satisfies Record<TsumeShogiBaseKingArea, string>;
 
-/**
- * - `rootChecks`: 初手の合法な王手の数をこの範囲に絞る。難易度のレベルごとに候補の領域を寄せるために使う。省略すると絞らない。
- * - `baseMate`: 逆算の起点にする1手詰の詰め手の種類。省略すると絞らない。
- * - `baseKingArea`: 逆算の起点にする1手詰で玉を置く範囲。省略すると盤の上の端（1〜3段目）に置く。
- */
 export type TsumeShogiGenerationConditions = {
   plies: TsumeShogiGenerationPlies;
   rootChecks?: TsumeShogiRootCheckRange;
@@ -96,14 +73,12 @@ export type TsumeShogiGenerationConditions = {
   baseKingArea?: TsumeShogiBaseKingArea;
 };
 
-/** 同じ問題を再現するための情報。 */
 export type TsumeShogiProblemIdentity = {
   generatorVersion: typeof TSUME_SHOGI_GENERATOR_VERSION;
   seed: ProblemSeed;
   conditions: TsumeShogiGenerationConditions;
 };
 
-/** 記録に残した問題の識別情報。生成器の版が今と違う記録も読み込む。 */
 export type TsumeShogiRecordedProblemIdentity = RecordedProblemIdentity;
 
 export type TsumeShogiIdentifiedProblem = {
@@ -111,14 +86,6 @@ export type TsumeShogiIdentifiedProblem = {
   identity: TsumeShogiProblemIdentity;
 };
 
-/**
- * 問題を読み切る作業の量。速さの基準時間を問題ごとに決めるために使い、難易度そのものは表さない。
- * 値は生成時の難易度分析（`analyzeTsumeShogiDifficulty`）の特徴で、問題集に持たせる。
- * - `plies`: 手数。攻方が指す手の数は `(plies + 1) / 2`。
- * - `rootChecks`: 初手の王手の数。
- * - `plausibleWrong`: 効いていそうな誤王手の数。
- * - `deepDecoyCount`: 数手先まで続く紛れの数。
- */
 export type TsumeShogiSolveWorkload = {
   plies: number;
   rootChecks: number;
@@ -126,12 +93,6 @@ export type TsumeShogiSolveWorkload = {
   deepDecoyCount: number;
 };
 
-/**
- * 生成条件と候補番号から identity を作る。seed は条件ごとに別の系列になるよう条件を含める。
- * 例: 5手・候補番号 3 は `ts-5-3`、5手・初手の王手 1〜4・候補番号 3 は `ts-5-c1-4-3`、
- * 3手・初手の王手 1〜4・盤上の駒を動かす1手詰を起点・候補番号 3 は `ts-3-c1-4-move-3`、
- * 5手・初手の王手 10 以上・起点の玉を盤の中ほどに置く・候補番号 3 は `ts-5-c10-99-mid-3`。
- */
 export function createTsumeShogiProblemIdentity(
   plies: TsumeShogiGenerationPlies,
   candidateIndex: number,
@@ -163,7 +124,6 @@ export function createTsumeShogiProblemIdentity(
   };
 }
 
-/** 生成条件の項目だけを写した新しい値を作る。記録や診断に残すときに、ほかの値を持ち込まないために使う。 */
 export function copyTsumeShogiGenerationConditions({
   plies,
   rootChecks,
@@ -178,11 +138,6 @@ export function copyTsumeShogiGenerationConditions({
   };
 }
 
-/**
- * 生成条件を1行の文字列にする（生成・分析スクリプトの引数と候補の記録に使う）。
- * 例: `5`、`5:1-4`（初手の王手 1〜4）、`3:1-4:board-move`（さらに起点の詰め手の種類）、
- * `5:10-99:middle`（起点の玉の範囲）、`3:1-4:board-move:middle`（起点の詰め手の種類と玉の範囲）。
- */
 export function formatTsumeShogiGenerationConditionsText({
   plies,
   rootChecks,
@@ -276,7 +231,6 @@ export function isTsumeShogiGenerationPlies(
   return tsumeShogiGenerationPlies.some((plies) => plies === value);
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentTsumeShogiProblemIdentity(
   value: unknown,
 ): value is TsumeShogiProblemIdentity {
@@ -295,7 +249,6 @@ export function isCurrentTsumeShogiProblemIdentity(
   );
 }
 
-/** 記録から読み戻した値が、問題の識別情報として読めるかを確かめる。 */
 export function isTsumeShogiRecordedProblemIdentity(
   value: unknown,
 ): value is TsumeShogiRecordedProblemIdentity {
@@ -305,12 +258,6 @@ export function isTsumeShogiRecordedProblemIdentity(
   });
 }
 
-/**
- * 記録から読み戻した値が、作業の量として読めるかを確かめる。
- * 手数は正の奇数で、初手の王手は作意の初手があるので1以上。深い紛れはもっともらしい誤王手に含まれ、
- * もっともらしい誤王手は誤王手なので、どの判断地点でも王手の数より少ない（初手以外の判断地点の王手の数は持たないので、
- * 和どうしの大小までは確かめない）。生成器の版が今と違う記録も読めるよう、手数は今の生成器の範囲に限らない。
- */
 export function isTsumeShogiSolveWorkload(
   value: unknown,
 ): value is TsumeShogiSolveWorkload {
@@ -352,10 +299,6 @@ export function isTsumeShogiRootCheckRange(
   );
 }
 
-/**
- * 問題として遊べるかを確かめる。
- * 攻方の正解が一意かなどの品質は生成時の strict validator が確かめる。
- */
 export function assertTsumeShogiProblem(problem: TsumeShogiProblem): void {
   const { initialPosition, plies, mainLine } = problem;
   if (!Number.isInteger(plies) || plies < 1 || plies % 2 === 0) {
@@ -404,7 +347,6 @@ export function formatTsumeShogiProblemText(
   };
 }
 
-/** 局面・着手として読めなければ `RangeError` を投げる。問題として成り立つかは見ない。 */
 export function parseTsumeShogiProblemText(
   text: TsumeShogiProblemText,
 ): TsumeShogiProblem {

@@ -11,7 +11,6 @@ import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
 
 type MoveCountExample = {
   flow: IceFloorMazeMoveCountFlow;
-  /** 図の下に、数え方の前に添える流れ。 */
   caption: string;
 };
 
@@ -26,11 +25,6 @@ const directionNames = {
   left: "左へ",
 } as const satisfies Record<IceFloorMazeDirection, string>;
 
-/**
- * 矢印に添える操作の名前。滑らせた手と動けなかった手は向きを添えて「左へ/滑る」「右へは/動けず」と言い、
- * 待ったはプレイ画面と同じ名前にする。どの行も3文字ほどにし、狭い画面でもコマを小さくしすぎない（矢印の列はいちばん長い行の幅を取る）。
- * 待ったは、図の下の流れの言葉で「待った」と括弧付きで言う。
- */
 function describeStep(step: IceFloorMazeMoveCountStep, moved: boolean): string {
   if (step.kind === "undo") {
     return PLAY_OPERATION_PHRASES.undo;
@@ -39,10 +33,6 @@ function describeStep(step: IceFloorMazeMoveCountStep, moved: boolean): string {
   return moved ? `${direction}/滑る` : `${direction}は/動けず`;
 }
 
-/**
- * 手数の数え方を、操作の前から後までの姿を左から順に、操作の名前を添えた矢印でつないだ押せない図で並べる。
- * 滑らせたコマには本番と同じ滑りの跡を描き、図の下には流れと、その右に本番と同じ数え方の手数を添える。
- */
 export function MoveCountExamples({ examples }: MoveCountExamplesProps) {
   return (
     <div className={iceFloorMazeFigureCellClassNames.flowFrame}>

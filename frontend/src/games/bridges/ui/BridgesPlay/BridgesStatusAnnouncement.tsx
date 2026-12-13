@@ -10,7 +10,6 @@ type BridgesStatusAnnouncementProps = {
   board: BridgesBoard;
   notice: BridgesEdgeNotice | null;
   solved: boolean;
-  /** 全島がちょうどなのにつながっていないことを盤面に見せている間の、島の組の数。通常のプレイだけが渡す。 */
   separatedGroupCount?: number | null;
 };
 
@@ -57,11 +56,11 @@ export function BridgesStatusAnnouncement({
 
   return (
     <p role="status" className="sr-only">
-      {/* 同じ文が続いても読み上げ直されるよう、操作ごとに文の要素を作り直す。 */}
+      { }
       {notice !== null && (
         <span key={notice.id}>{describeNotice(board, notice)}</span>
       )}
-      {/* 分かれている文は出し始めに1度だけ読み、知らせを出したまま阻まれた操作では操作の文だけを読む。 */}
+      { }
       {separatedGroupCount !== null && (
         <span key="separated">{describeSeparation(separatedGroupCount)}</span>
       )}

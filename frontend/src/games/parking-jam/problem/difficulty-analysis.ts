@@ -68,9 +68,7 @@ export type ParkingJamDifficultyFeatures = {
   maximumRequiredPredecessorCount: number | null;
   maximumPrerequisiteVehicleCount: number | null;
   adjacentLaneOpeningVehicleCount: number;
-  /** 両側に開口があり、初期盤面で片側だけが車に塞がれている車。 */
   directionChoiceVehicleCount: number;
-  /** 初期盤面で塞がれていて、最も塞がれ方の少ない進路で最初の遮断車が2マス以上先にある車。 */
   farBlockedVehicleCount: number;
   misreadInducingVehicleCount: number;
   vehicleCellOccupancyRatio: number;
@@ -606,11 +604,9 @@ function calculateExitPathFeatures(board: ParkingJamBoard): {
 
 type ParkingJamExitLane = {
   hasRoadOpening: boolean;
-  /** 開口はないが、同じ辺の隣の車線に開口がある。 */
   hasAdjacentLaneOpening: boolean;
   isFixedAreaBlocked: boolean;
   blockingVehicleCount: number;
-  /** 最も近い遮断車までのマス数。遮断車がなければ null。 */
   nearestBlockingVehicleGap: number | null;
 };
 
@@ -679,10 +675,6 @@ function describeExitLanes(
 
 const FAR_BLOCKING_VEHICLE_MINIMUM_GAP = 2;
 
-/**
- * 初期盤面で、出られそうに見えて不成立になる操作を誘う車を数える。
- * 車線・開口・遮断車の位置関係だけから決まり、解順や状態空間には依らない。
- */
 function countMisreadInducingVehicles(board: ParkingJamBoard): {
   adjacentLaneOpeningVehicleCount: number;
   directionChoiceVehicleCount: number;

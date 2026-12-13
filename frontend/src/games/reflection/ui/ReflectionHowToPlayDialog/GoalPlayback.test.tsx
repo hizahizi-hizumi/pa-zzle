@@ -33,7 +33,6 @@ const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS, placeGoalPieces } =
 
 const pieceCount = goalFigure.order.length;
 
-/** ゴールの盤面に置いてあるピースの数。本番の盤面部品で描くので、マスの読み上げ名で数える。 */
 function countPlacedPieces(): number {
   const labels = Object.values(reflectionPieceLabels);
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))

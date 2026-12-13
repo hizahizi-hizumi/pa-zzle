@@ -19,10 +19,6 @@ type BridgesResultScreenProps = GamePlayResultScreenProps<
   BridgesResult
 >;
 
-/**
- * 内訳はこのプレイの点と、点に入らない操作の回数だけにする。問題の作業の量（島・橋・読みの回数）は、
- * 成績と並べると自分の成績と読み違えられ、遊ぶ人が盤面から数えられない量も含むので示さない。
- */
 function listScoreBreakdown(result: BridgesResult) {
   return [
     ...listScoreBreakdownMetrics(result.score, BRIDGES_SCORE_MAXIMUMS),
@@ -45,7 +41,6 @@ export function BridgesResultScreen({
     <GameResultScreen
       gameName={BRIDGES_DISPLAY_NAME}
       difficultyLabel={getDifficultyLabel(difficulty)}
-      // 点は速さだけなので、主な成績は点を決める時間と基準時間だけにする。操作の回数を並べると、手数で採点するゲームと同じ形に見える。
       metrics={[
         createElapsedTimeMetric(result),
         createSpeedFullScoreMetric(result.speedRule),

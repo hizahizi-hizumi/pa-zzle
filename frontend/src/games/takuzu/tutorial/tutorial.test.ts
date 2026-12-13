@@ -49,12 +49,10 @@ function cellAt(row: number, column: number): number {
   return (row - 1) * solution.size + (column - 1);
 }
 
-/** 1始まりの行の4マス。 */
 function rowCells(row: number): number[] {
   return [1, 2, 3, 4].map((column) => cellAt(row, column));
 }
 
-/** 1始まりの列の4マス。 */
 function columnCells(column: number): number[] {
   return [1, 2, 3, 4].map((row) => cellAt(row, column));
 }
@@ -109,7 +107,6 @@ function withCell(
   };
 }
 
-/** 空きマスをすべての組み合わせで埋め、3つのルールに合う埋め方を返す。 */
 function listSolutions(board: TakuzuBoard): string[] {
   const emptyCellIndices = getEmptyCellIndices(board);
   return Array.from(
@@ -132,7 +129,6 @@ function listUnsolvedConsistentBoards(): TakuzuBoard[] {
   const freeCellIndices = getEmptyCellIndices(givens);
   const choices = [null, "a", "b"] as const satisfies readonly TakuzuCell[];
   function extend(board: TakuzuBoard, position: number): TakuzuBoard[] {
-    // 数字を足してもルールに合わないところは消えないので、合わなくなった所で先を数えない。
     if (hasTakuzuRuleViolation(findTakuzuRuleViolations(board))) {
       return [];
     }
@@ -173,7 +169,6 @@ function listTaughtLessons(stepCount: number): TakuzuTutorialLesson[] {
     .flatMap((taught) => (taught.lesson ? [taught.lesson] : []));
 }
 
-/** ルールを伝える手順ごとの、始めた盤面、使わせる見方、前の手順までに使わせた見方、印のマスの解。 */
 const lessonStepCases = takuzuTutorial.steps.flatMap(
   function createLessonStepCase(step, stepIndex) {
     return step.lesson
@@ -195,12 +190,6 @@ const lessonStepCases = takuzuTutorial.steps.flatMap(
   },
 );
 
-/**
- * 1はタップで空き→0→1と入れるので、1を入れる印のマスは途中で0になる。
- * 手順ごとに、印のマスの1つを途中の0にした盤面（ほかの印のマスは空きのままと、解を入れた後の両方）と、その手順でもまだ伝えていない見方。
- * ルールは行と列に分けて伝えるので、まだ伝えていない向き（行・列）も、まだ伝えていない見方に数える。
- * 3つ続かないことを教える手順の、同じ向きの個数超過は除く。4マスの並びでは、3つ続けば必ず個数も超えるため。
- */
 const midwayZeroCases = takuzuTutorial.steps.flatMap(
   function createMidwayZeroCases(step, stepIndex) {
     const taughtLessons = listTaughtLessons(stepIndex + 1);
@@ -237,7 +226,6 @@ const midwayZeroCases = takuzuTutorial.steps.flatMap(
   },
 );
 
-/** 列の4マスが、盤面で3つ続くマスとして示されているか。 */
 function getColumnRunFlags(progress: Progress, column: number): boolean[] {
   const cellViews = getTakuzuTutorialCellViews(
     getTutorialSituation(takuzuTutorial, progress),
@@ -248,10 +236,6 @@ function getColumnRunFlags(progress: Progress, column: number): boolean[] {
   );
 }
 
-/**
- * 1マスずつ入れさせるルールの手順ごとの、手順のマスに0を入れた盤面と、その手順で使わせる見方。
- * 考えずに1回押すと、教えているルールの違反を自分の手で見ることになる。
- */
 const zeroViolationCases = takuzuTutorial.steps.flatMap(
   function createZeroViolationCases(step, stepIndex) {
     const { lesson } = step;

@@ -7,10 +7,8 @@ import {
   TUBE_VIEW_WIDTH,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
-/** 口の縁を離れた液が、注ぐ向きへ少し飛び出してから落ちる量（注ぎ先の幅に対する割合）。 */
 const STREAM_THROW_RATIO = 0.03;
 
-/** 注ぎ先の、液の入る箱（viewport の px）。段は下から数える。 */
 export type LiquidBox = {
   left: number;
   width: number;
@@ -28,7 +26,6 @@ export function getLiquidBox(rect: BottleRect): LiquidBox {
   };
 }
 
-/** 流れが落ちる横の位置（viewport の px）。 */
 export function getStreamX(animation: PourAnimation): number {
   const { path, destination } = animation;
   return (
@@ -36,7 +33,6 @@ export function getStreamX(animation: PourAnimation): number {
   );
 }
 
-/** 液の入る箱の中での、流れの横の位置（箱の幅に対する割合、0〜1）。 */
 export function getStreamRatioInBox(animation: PourAnimation): number {
   const box = getLiquidBox(animation.destination.rect);
   return (getStreamX(animation) - box.left) / box.width;

@@ -24,16 +24,13 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { goalFrames, GOAL_START_HOLD_MS } = _private;
 
-/** 作意をすべて指した、詰んだ局面。 */
 const matedPosition = goalFigure.problem.mainLine.reduce(
   applyTsumeShogiMove,
   goalFigure.problem.initialPosition,
 );
 
-/** 始まりの盤面から最後の姿までにかかる時間。 */
 const playbackMs = goalFrames.reduce((total, { holdMs }) => total + holdMs, 0);
 
-/** ゴールの盤面に描かれている駒のある升の読み上げ名。本番の盤面部品で描くので、本番と同じ名前を持つ。 */
 function readGoalPieces(): string[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .getAllByRole("button")
@@ -99,7 +96,6 @@ describe("GoalPlayback", () => {
     });
 
     test("時間が経つと作意を指していき、詰んだ姿で止めること", () => {
-      // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
       act(() => {
         vi.advanceTimersByTime(playbackMs);
       });
@@ -141,7 +137,6 @@ describe("GoalPlayback", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
-      // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
       act(() => {
         vi.advanceTimersByTime(playbackMs);
       });

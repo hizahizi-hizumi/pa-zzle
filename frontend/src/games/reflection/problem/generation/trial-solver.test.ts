@@ -28,7 +28,6 @@ function countMoveKinds({
 }
 
 describe("traceReflectionTrialSolve", () => {
-  // 生成器の版 2 の問題集にあった問題の解（2つ目は小さく作った盤面）。
   const cases: readonly [string, ReflectionBoard, ReflectionTrialSolveTrace][] =
     [
       [

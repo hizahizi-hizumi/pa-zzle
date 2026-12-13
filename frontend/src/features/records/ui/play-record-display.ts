@@ -20,7 +20,6 @@ export type PlayRecordMetricDisplay = {
   id: string;
   label: string;
   formatValue: (value: number) => string;
-  /** 自己ベストを更新した幅。良くなった向きの差を0以上の値で受け取る。 */
   formatImprovement: (amount: number) => string;
   formatGap: (amount: number) => string;
   referenceValue?: number;
@@ -43,9 +42,6 @@ type PlayRecordDisplaySource<Definition extends PlayRecordDefinition> = Omit<
   metrics: Record<PlayRecordMetricId<Definition>, PlayRecordMetricPresentation>;
 };
 
-/**
- * 指標は記録定義の並び順で表示する。
- */
 export function createPlayRecordDisplay<
   Definition extends PlayRecordDefinition,
 >({
@@ -101,7 +97,6 @@ export const timeDeltaMetricPresentation: PlayRecordMetricPresentation = {
   axis: { kind: "duration-ms" },
 };
 
-/** 少ないほど良い回数。 */
 export function createCountMetricPresentation(
   label: string,
   unit: PlayRecordCountUnit,

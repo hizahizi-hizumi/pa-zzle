@@ -25,14 +25,10 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 道を1マス延ばす、ペン先が次の点に触れる小さく上がる音。 */
 const pathExtendedSound = defineSoundEffect(pathExtendedSoundUrl);
-/** 道を巻き戻す、延ばす音より小さく下がる音。 */
 const pathShortenedSound = defineSoundEffect(pathShortenedSoundUrl);
-/** 道を延ばせなかった、先端が突き当たる柔らかく低い音。 */
 const blockedSound = defineSoundEffect(blockedSoundUrl);
 
-/** 完成した道を始点から光でなぞるのに合わせて、順に鳴らす上がっていく音。 */
 const clearedTraceSounds = [
   clearedTrace1SoundUrl,
   clearedTrace2SoundUrl,
@@ -41,7 +37,6 @@ const clearedTraceSounds = [
   clearedTrace5SoundUrl,
 ].map(defineSoundEffect);
 
-/** 終点の印を置いたときの和音。続けて鳴る結果の報酬の音と同じ調の音で鳴らす。 */
 const clearedEndSound = defineSoundEffect(clearedEndSoundUrl);
 
 const hitofudePuzzleSounds: readonly SoundEffect[] = [
@@ -52,7 +47,6 @@ const hitofudePuzzleSounds: readonly SoundEffect[] = [
   clearedEndSound,
 ];
 
-/** なぞる長さは道のマスの数で変わるので、なぞる時間を等分して音を並べ、なぞり終えて終点の印を置く時に和音を鳴らす。 */
 function createClearedSoundLayers(cellCount: number): SoundLayer[] {
   const traceDurationMs = getClearTraceDurationMs(cellCount);
   const stepMs = traceDurationMs / clearedTraceSounds.length;
@@ -66,7 +60,6 @@ function createClearedSoundLayers(cellCount: number): SoundLayer[] {
   ];
 }
 
-/** 動きを減らす設定では先端を揺らさないので、×を点けるマスの無い阻まれた操作は画面が変わらない。 */
 function isBlockedWithoutVisibleChange(
   notice: Extract<HitofudePuzzlePathNotice, { change: "blocked" }>,
 ): boolean {
@@ -89,7 +82,6 @@ function playPathNoticeSound(notice: HitofudePuzzlePathNotice) {
   }
 }
 
-/** 動きを減らす設定では、光でなぞらず完成した道と終点の印を出したまま見せるので、終点の和音だけを鳴らす。 */
 function playReducedMotionClearSound() {
   playSound(clearedEndSound);
 }

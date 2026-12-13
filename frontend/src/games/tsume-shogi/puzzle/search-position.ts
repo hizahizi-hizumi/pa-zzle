@@ -30,7 +30,6 @@ import {
 
 const searchMoveKey = Symbol("tsume-shogi-search-move");
 
-/** `TsumeShogiSearchPosition` の局面でだけ意味を持つ。 */
 export type TsumeShogiSearchMove = {
   readonly [searchMoveKey]: Move;
 };
@@ -58,17 +57,12 @@ export function toTsumeShogiMove(move: TsumeShogiSearchMove): TsumeShogiMove {
   };
 }
 
-/** USI 形式。探索の結果を決まった順に並べるときの比較にも使う。 */
 export function formatTsumeShogiSearchMoveUsi(
   move: TsumeShogiSearchMove,
 ): string {
   return move[searchMoveKey].usi;
 }
 
-/**
- * 玉方の合駒（駒箱からの打ち、または玉以外の駒を王手の利きの間へ動かす手）。
- * 王手を受ける手のうち、玉が動かず王手した駒も取らない手は、利きの間を塞ぐ手に限られる。
- */
 export function isTsumeShogiInterposition(move: TsumeShogiSearchMove): boolean {
   const engineMove = move[searchMoveKey];
   return (
@@ -78,11 +72,6 @@ export function isTsumeShogiInterposition(move: TsumeShogiSearchMove): boolean {
   );
 }
 
-/**
- * 詰み探索のための、着手と戻しで書き換える局面。
- * `moves.ts` の列挙は全合法手を `tsshogi` の判定に通すため1局面約1msかかる。ここでは王手と王手の受けだけを
- * 利きの形から候補に絞ってから `tsshogi` の合法性判定に通し、同じ合法手を速く列挙する。
- */
 export class TsumeShogiSearchPosition {
   readonly #engine: Position;
 
@@ -94,7 +83,6 @@ export class TsumeShogiSearchPosition {
     return this.#engine.color === Color.BLACK ? "attacker" : "defender";
   }
 
-  /** 同じ局面なら同じ文字列。玉方の持駒（駒箱）は盤面と攻方の持駒から決まるので含めない。 */
   get key(): string {
     const engine = this.#engine;
     return `${engine.board.sfen} ${engine.color} ${engine.blackHand.sfenBlack}`;
@@ -121,7 +109,6 @@ export class TsumeShogiSearchPosition {
     return fromEngineSquare(this.#engine.board.findKing(Color.WHITE)!);
   }
 
-  /** 玉方の玉に王手をかけている攻方の駒のマス。両王手なら2つ。 */
   listCheckingSquares(): TsumeShogiSquare[] {
     const board = this.#engine.board;
     return listCheckers(this.#engine, board.findKing(Color.WHITE)!).map(
@@ -141,7 +128,6 @@ export class TsumeShogiSearchPosition {
     }
   }
 
-  /** 直前に `play` した手を戻す。 */
   undo(move: TsumeShogiSearchMove): void {
     this.#engine.undoMove(move[searchMoveKey]);
   }
@@ -167,7 +153,6 @@ export class TsumeShogiSearchPosition {
       : null;
   }
 
-  /** 盤上の駒の移動（成・不成を別の手とする）のあと、持駒の打ちを並べる。 */
   listAttackerChecks(): TsumeShogiSearchMove[] {
     const engine = this.#engine;
     if (engine.color !== Color.BLACK) {
@@ -209,7 +194,6 @@ export class TsumeShogiSearchPosition {
     return checks;
   }
 
-  /** 玉の移動、王手した駒を取る手、合駒（盤上の駒の移動、駒箱からの打ち）の順。 */
   *generateDefenderResponses(): Generator<
     TsumeShogiSearchMove,
     void,
@@ -267,7 +251,6 @@ export class TsumeShogiSearchPosition {
     return Array.from(this.generateDefenderResponses());
   }
 
-  /** 王手した駒が `to` へ動いた後、その駒自身が玉に利くか。動く前の位置は玉と同じ筋・段・斜めに無い前提。 */
   #attacksFrom(move: Move, king: Square): boolean {
     const piece = new Piece(
       Color.BLACK,
@@ -295,7 +278,6 @@ function isOnQueenLine(a: Square, b: Square): boolean {
   return dx === 0 || dy === 0 || dx === dy;
 }
 
-/** `from` にある `piece` が、今の盤面で `target` に利くか。 */
 function attacksSquare(
   engine: Position,
   piece: Piece,
@@ -326,7 +308,6 @@ function attacksSquare(
   return true;
 }
 
-/** 盤上の駒の、利きの先への移動（成・不成を別の手とする）。合法性はまだ見ない。 */
 function* listPseudoBoardMoves(
   engine: Position,
   from: Square,
@@ -414,7 +395,6 @@ function listCheckers(engine: Position, king: Square): Square[] {
   return checkers;
 }
 
-/** `from` と `to` の間のマス。同じ筋・段・斜めに無いか、隣なら空。 */
 function listSquaresBetween(from: Square, to: Square): Square[] {
   const { direction, distance, ok } = vectorToDirectionAndDistance(
     to.x - from.x,
@@ -432,7 +412,6 @@ function listSquaresBetween(from: Square, to: Square): Square[] {
   return squares;
 }
 
-/** `pieces` の駒が `to` へ動く合法手（成・不成を別の手とする）。 */
 function* generateMovesTo(
   engine: Position,
   pieces: readonly Square[],

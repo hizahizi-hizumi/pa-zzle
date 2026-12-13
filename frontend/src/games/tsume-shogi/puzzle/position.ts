@@ -8,7 +8,6 @@ import {
   Square,
 } from "tsshogi";
 
-/** 将棋のルールは `tsshogi` に任せ、このモジュールと `moves.ts` の外へ `tsshogi` の型を出さない。 */
 
 export type TsumeShogiSide = "attacker" | "defender";
 
@@ -36,7 +35,6 @@ export type TsumeShogiPiece = {
   type: TsumeShogiPieceType;
 };
 
-/** 筋（`file`）と段（`rank`）。どちらも 1〜9 で、攻方から見て右上が 1筋1段。 */
 export type TsumeShogiSquare = {
   file: number;
   rank: number;
@@ -51,16 +49,10 @@ export type TsumeShogiBoardPiece = {
 
 const enginePositionKey = Symbol("tsume-shogi-engine-position");
 
-/**
- * 詰将棋の局面。攻方は玉を持たず、玉方は玉を1枚持つ。
- * 玉方の持駒は駒箱（盤上と攻方の持駒以外の全駒）で、玉以外の全39枚が盤上・攻方の持駒・玉方の持駒のどこかにある。
- * 値は作った後に変わらない。
- */
 export type TsumeShogiPosition = {
   readonly [enginePositionKey]: ImmutablePosition;
 };
 
-/** 持駒を並べる順。 */
 export const tsumeShogiHandPieceTypes: readonly TsumeShogiHandPieceType[] = [
   "rook",
   "bishop",
@@ -110,14 +102,12 @@ const pieceTypeFromEngine: Record<PieceType, TsumeShogiPieceType> = {
   [PieceType.PROM_PAWN]: "promPawn",
 };
 
-/** 先手から見て、成らずに置けない段。後手は上下を反転する。 */
 const deadRanksForBlack: Partial<Record<PieceType, readonly number[]>> = {
   [PieceType.PAWN]: [1],
   [PieceType.LANCE]: [1],
   [PieceType.KNIGHT]: [1, 2],
 };
 
-/** `side` の `pieceType` の駒を `square` に置くと、成らずにはその先へ動けない（行き所のない駒になる）か。 */
 export function isTsumeShogiDeadSquare(
   side: TsumeShogiSide,
   pieceType: TsumeShogiPieceType,
@@ -130,7 +120,6 @@ export function isTsumeShogiDeadSquare(
   );
 }
 
-/** 盤面（SFEN の盤面部分）と攻方の持駒から、攻方の手番の局面を作る。玉方の持駒には駒箱を入れる。 */
 export function createTsumeShogiPosition(
   board: string,
   attackerHand: Partial<TsumeShogiHand>,
@@ -167,7 +156,6 @@ export function parseTsumeShogiPosition(sfen: string): TsumeShogiPosition {
   return wrapEnginePosition(engine);
 }
 
-/** 手数を 1 にそろえた SFEN。同じ局面は同じ文字列になる。 */
 export function formatTsumeShogiPosition(position: TsumeShogiPosition): string {
   return unwrapEnginePosition(position).getSFEN(1);
 }
@@ -188,7 +176,6 @@ export function getTsumeShogiPieceAt(
   return piece === null ? null : fromEnginePiece(piece);
 }
 
-/** 並びは 9筋1段から 1筋9段へ、段ごとに左から右。 */
 export function listTsumeShogiBoardPieces(
   position: TsumeShogiPosition,
 ): TsumeShogiBoardPiece[] {
@@ -201,7 +188,6 @@ export function listTsumeShogiBoardPieces(
   });
 }
 
-/** 玉方の持駒は駒箱。 */
 export function getTsumeShogiHand(
   position: TsumeShogiPosition,
   side: TsumeShogiSide,
@@ -233,20 +219,12 @@ export function isSameTsumeShogiSquare(
   return a.file === b.file && a.rank === b.rank;
 }
 
-/**
- * `puzzle/` のルール実装だけが使う。
- * 返した局面は変更しない。変更するときは `clone()` してから使う。
- */
 export function unwrapEnginePosition(
   position: TsumeShogiPosition,
 ): ImmutablePosition {
   return position[enginePositionKey];
 }
 
-/**
- * `puzzle/` のルール実装だけが使う。
- * 詰将棋として成り立つ局面から合法手で進めた局面だけを包み、包んだ後に `engine` を変更しない。
- */
 export function wrapEnginePosition(engine: Position): TsumeShogiPosition {
   return { [enginePositionKey]: engine };
 }

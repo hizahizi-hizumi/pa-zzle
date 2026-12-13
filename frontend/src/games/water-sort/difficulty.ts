@@ -11,7 +11,6 @@ import type { WaterSortGenerationConditions } from "@/games/water-sort/problem/p
 
 export type WaterSortDifficulty = DifficultyLevel;
 
-// 3段階の時代の記録を、旧区分のまま読み込み表示するためだけに残す。
 export type WaterSortRecordedDifficulty = RecordedDifficulty;
 
 type WaterSortGenerationProfile = Pick<

@@ -8,7 +8,6 @@ export const difficultyLevels = [
 
 export type DifficultyLevel = (typeof difficultyLevels)[number]["id"];
 
-// 5段階になる前の3段階の区分。その時代の記録を、旧区分のまま読み込み表示するためだけに残す。
 const legacyDifficulties = [
   { id: "easy", label: "かんたん" },
   { id: "normal", label: "ふつう" },
@@ -17,7 +16,6 @@ const legacyDifficulties = [
 
 export type LegacyDifficulty = (typeof legacyDifficulties)[number]["id"];
 
-/** 3段階の時代があったゲームの記録は、旧区分も持つ。 */
 export type RecordedDifficulty = DifficultyLevel | LegacyDifficulty;
 
 export function parseDifficultyLevel(
@@ -46,11 +44,6 @@ export function getDifficultyLabel(difficulty: RecordedDifficulty): string {
   );
 }
 
-/**
- * 難易度の基準に使う数値の範囲。両端を含む。
- * `excludesMinimum` のときは下限ちょうどの値を含まず、その値は下のレベルの上限に属する。
- * 片側に限りが無い範囲は、その端を無限大で表す。
- */
 export type NumericRange<T extends number = number> = {
   minimum: T;
   maximum: T;
@@ -66,10 +59,8 @@ export function isInNumericRange(
   );
 }
 
-/** 判定結果の状態に、状態名のほかに添える値が無いこと。 */
 export type NoAssessmentDetail = Record<never, never>;
 
-/** 各状態に添える値。 */
 type DifficultyAssessmentDetails = {
   classified: object;
   outOfRange: { reason: string };
@@ -77,13 +68,6 @@ type DifficultyAssessmentDetails = {
   invalid: object;
 };
 
-/**
- * 問題を難易度へ分類した結果。
- * - `classified`: 提供範囲内で、難易度が決まった。
- * - `out-of-range`: 評価できるが、どのレベルにも当たらないので提供しない。
- * - `unsupported`: 問題としては成立するが、挑戦の強さを評価できない。
- * - `invalid`: 問題として成立しない。
- */
 export type DifficultyAssessment<T extends DifficultyAssessmentDetails> =
   | ({ status: "classified"; difficulty: DifficultyLevel } & T["classified"])
   | ({ status: "out-of-range" } & T["outOfRange"])

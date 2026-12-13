@@ -37,38 +37,25 @@ import { cn } from "@/lib/utils";
 
 type TsumeShogiBoardProps = {
   boardPieces: readonly TsumeShogiBoardPiece[];
-  /** 盤上の駒ごとの、指し手で変わらない識別（`formatTsumeShogiSquareKey` の升から）。駒ごとの木目の位置を決める。 */
   boardPieceIds: ReadonlyMap<string, string>;
   selection: TsumeShogiSelection | null;
-  /** 盤面に見せている最後の組の手。 */
   shownMoves: readonly TsumeShogiPlayedMove[];
-  /** `shownMoves` が、待ったなどで盤面に戻ってきた手か。指した手ではないので駒を動かして見せない。 */
   shownMovesRestored: boolean;
   promotionChoice: TsumeShogiPromotionChoice | null;
   rejection: TsumeShogiRejection | null;
   mated: boolean;
   interactionDisabled: boolean;
-  /**
-   * チュートリアルで次に押す升の印。`recallId` は印の無い所が押されるたびに変え、印の線を短く濃くして戻す。
-   * 本番では渡さない。
-   */
   tutorialMark?: { square: TsumeShogiSquare; recallId: number | null } | null;
-  /**
-   * チュートリアルで決め手を見せる間、盤の升の中だけを薄く覆い、元の明るさで残す升。覆わないときと本番では `null`。
-   */
   spotlitSquares?: readonly TsumeShogiSquare[] | null;
   onSelectSquare: (square: TsumeShogiSquare) => void;
   onChoosePromotion: (promote: boolean) => void;
 };
 
-/** 左が9筋、上が1段目。攻方（利用者）から見た向き。 */
 const files = [9, 8, 7, 6, 5, 4, 3, 2, 1] as const;
 const ranks = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
-/** 選んだ駒の絵の、揺らす要素。 */
 export const TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR = `[data-selected-piece] ${pieceMotionSelector}`;
 
-/** 星。3筋と4筋・6筋と7筋の境、三段と四段・六段と七段の境が交わる4点。 */
 const starPoints = [
   { left: "33.333%", top: "33.333%" },
   { left: "66.667%", top: "33.333%" },
@@ -92,11 +79,9 @@ type TsumeShogiSquareHighlightSource = {
   selection: TsumeShogiSelection | null;
   lastMove: TsumeShogiPlayedMove | null;
   mated: boolean;
-  /** 動きを減らす設定で、着手させなかった入力を選んだ駒の地で返している間。 */
   rejectedPieceFlashing: boolean;
 };
 
-/** 盤の升の地が示す状態。盤の一部を切り出した遊び方の盤面も、本番と同じ決め方にする。 */
 export function getTsumeShogiSquareHighlight(
   {
     boardPieces,
@@ -179,7 +164,6 @@ export function TsumeShogiBoard({
         aria-label="盤"
         {...(spotlitSquares !== null && {
           [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-          // 盤の木はこの要素の外に敷いていて、地からは読めないので、木の色で薄めるよう渡す。
           style: getTutorialSpotlightAreaColorStyle(
             tsumeShogiBoardSurfaceColor,
           ),

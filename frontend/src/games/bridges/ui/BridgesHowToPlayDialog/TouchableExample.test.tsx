@@ -34,7 +34,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** 盤面の動き。動かした要素を記録し、すぐ終える。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -55,7 +54,6 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(example: ReactElement): void {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
@@ -64,7 +62,6 @@ function getFigure(): HTMLElement {
   return screen.getByRole("figure");
 }
 
-/** 例の図の、今見えている言葉。図は添えた言葉で呼ばれ、見せない言葉は読み上げから外している。 */
 function readCaption(): string {
   let caption = "";
   screen.getByRole("figure", {
@@ -80,7 +77,6 @@ function getBoardGroup(): HTMLElement {
   return within(getFigure()).getByRole("group", { name: /盤面/ });
 }
 
-/** 盤面の島のボタンの読み上げ名。本番の盤面部品が付ける。 */
 function listIslandNames(): string[] {
   return within(getBoardGroup())
     .getAllByRole("button")
@@ -89,7 +85,6 @@ function listIslandNames(): string[] {
 
 let placedBoard: BridgesBoard | null = null;
 
-/** 盤面を、マス1つ 100px で置く。 */
 function placeBoard(board: BridgesBoard): void {
   placedBoard = board;
   const view = createBoardView(board);
@@ -109,7 +104,6 @@ function toPointer([x, y]: readonly [number, number]) {
   };
 }
 
-/** 盤面の上の点（マス幅を 1、左上のマスの左上の角を原点）を押して離す。 */
 function press(at: readonly [number, number]): void {
   fireEvent.pointerDown(getBoardGroup(), toPointer(at));
   fireEvent.pointerUp(getBoardGroup(), toPointer(at));

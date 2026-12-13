@@ -42,7 +42,6 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
-/** 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。 */
 function hasWholeText(text: string) {
   return (_content: string, element: Element | null): boolean =>
     element !== null &&
@@ -56,7 +55,6 @@ function listHeadings(panel: HTMLElement, level: 3 | 4): (string | null)[] {
     .map((heading) => heading.textContent);
 }
 
-/** 手数が最短の手数の `times` 倍のときの効率の点。 */
 function getEfficiencyAt(times: number): number {
   return calculateSlidePuzzlePlayScore({
     elapsedMs: 0,
@@ -91,7 +89,6 @@ describe("SlidePuzzleHowToPlayDialog", () => {
   });
 
   test("何をするパズルかの一文を、目に見える段落に1つ置くこと", () => {
-    // 読み上げ用の説明にも同じ一文を置くので、目に見える段落を探す。
     const shownPurposes = within(getDialog())
       .getAllByText(hasWholeText(purpose))
       .filter((element) => element.closest("p:not(.sr-only)") !== null);

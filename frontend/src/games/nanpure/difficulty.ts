@@ -12,7 +12,6 @@ import type { NanpureTechnique } from "@/games/nanpure/problem/technique";
 
 export type NanpureDifficulty = DifficultyLevel;
 
-// 3段階（dependency-v1）時代の記録を、旧区分のまま読み込み表示するためだけに残す。
 export type NanpureRecordedDifficulty = RecordedDifficulty;
 
 export type NanpureDifficultyAssessment = DifficultyAssessment<{

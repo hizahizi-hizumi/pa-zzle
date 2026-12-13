@@ -15,7 +15,6 @@ type WavePatternProps = {
   unit: number;
 };
 
-/** 波の印を1つ置く、横に2つ山を持つ短い線。`x`・`y` は左端。 */
 function wavePath(x: number, y: number, size: number): string {
   const half = size / 2;
   return `M${x} ${y}q${half / 2} ${-half / 2} ${half} 0t${half} 0`;

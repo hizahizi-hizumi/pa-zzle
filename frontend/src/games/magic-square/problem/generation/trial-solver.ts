@@ -11,12 +11,6 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/**
- * 試し置きで見える知らせ。
- * - `remain`: 今の合計を出し、違反（埋まって合わない列、空きがあるのに合計に届いた・超えた列）を知らせる（ゲームの表示）。
- * - `filled`: 埋まった列の合否だけを知らせる。
- * - `none`: 何も知らせない。全部埋めて魔方陣にならなければ、最後の試し置きから戻す。
- */
 export type MagicSquareTrialDisplay = "remain" | "filled" | "none";
 
 export type MagicSquareTrialSolveInput = {
@@ -24,20 +18,10 @@ export type MagicSquareTrialSolveInput = {
   givens: MagicSquareGrid;
   random: ProblemRandom;
   display: MagicSquareTrialDisplay;
-  /** 慣れた試し置き: 空きが2マスの列のマスには、相手のマスに入る数が残っている数だけを試す。 */
   pairAware: boolean;
-  /** 置く回数の上限。 */
   moveLimit: number;
 };
 
-/**
- * - `solved`: 魔方陣にできた。
- * - `moveCount`: 置いた回数（試し置きと、空きが1マスの列を埋めた回数）。
- * - `trialCount`: 試し置きの回数。
- * - `undoCount`: 戻した回数。試し置きとそれに続いた空き1マスの列の埋めを、まとめて1回と数える。
- * - `stopReason`: 解けなかった理由。`bad-givens` は与える数だけで矛盾した、`move-limit` は置く回数の上限に届いた、
- *   `exhausted` は試す数が尽きた。
- */
 export type MagicSquareTrialSolveTrace = {
   solved: boolean;
   moveCount: number;
@@ -53,11 +37,6 @@ type TrialFrame = {
   placed: number[];
 };
 
-/**
- * 推理をしない素朴な解き方。空きが1マスの列はその数を入れ（引き算は読みに数えない）、入れた数が使用済みか範囲外ならその場で
- * 矛盾に気づく。ほかは、空きの最も少ない列（2マス以上）のマスを無作為に選び、残っている数を無作為な順に試す。違反が出たら戻し、
- * 試す数が尽きたら1つ前の試し置きまで戻す。難易度の分類には使わず、上のレベルが試し置きで押し切られないかを測るのに使う。
- */
 export function traceMagicSquareTrialSolve({
   size,
   givens,
@@ -105,7 +84,6 @@ export function traceMagicSquareTrialSolve({
     moveCount += 1;
   }
 
-  /** 空きが1マスの列を埋め続ける。矛盾したら `ok` が偽。 */
   function fillForced(): { placed: number[]; ok: boolean } {
     const placed: number[] = [];
     for (;;) {
@@ -139,7 +117,6 @@ export function traceMagicSquareTrialSolve({
     );
   }
 
-  /** 慣れた試し置きで、`cell` に `value` を試してよいか。 */
   function fitsPairs(cell: number, value: number) {
     return linesOfCell[cell]!.every((cells) => {
       const sum = lineSum(cells);

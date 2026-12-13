@@ -17,11 +17,11 @@ type IceFloorMazeClearEffectsProps = {
   goal: number;
 };
 
-/** 完成の音（約0.5秒）の鳴っている間に、輪ときらめきと光の帯が出きるようにする。 */
+
 const RING_DURATION_MS = 460;
 const RING_STAGGER_MS = 80;
 const RING_COUNT = 3;
-/** 明かりは輪より先に面で広がり、止まった所の氷が光ったと読ませる。色を重ねて岩や氷を濁らせない。 */
+
 const GLOW_RADIUS = 0.5;
 const GLOW_SPREAD = 5;
 const GLOW_DURATION_MS = 480;
@@ -32,16 +32,16 @@ const SPARKLE_COUNT = 8;
 const SPARKLE_REACH = 1.15;
 const SWEEP_DURATION_MS = 520;
 const SWEEP_DELAY_MS = 60;
-/** 光の帯が氷の面を渡りきって外へ抜けるまでの、余分な距離。 */
+
 const SWEEP_OVERRUN = 2;
-/** 光の帯は、岩場の上を渡っても岩が白く褪せて見えない薄さにする。 */
+
 const SWEEP_OPACITY = 0.3;
 
-/** 4つの先のとがった、小さなきらめき。 */
+
 const sparklePath =
   "M0 -0.1Q0.015 -0.015 0.1 0Q0.015 0.015 0 0.1Q-0.015 0.015 -0.1 0Q-0.015 -0.015 0 -0.1Z";
 
-/** 完成演出。ゴールの印から明かりが氷の下へ広がり、輪が3つ続けて広がり、きらめきが八方へ散り、氷の面を光の帯が1度だけ渡る。 */
+
 export function IceFloorMazeClearEffects({
   ref,
   board,
@@ -55,7 +55,7 @@ export function IceFloorMazeClearEffects({
     <g ref={ref} pointerEvents="none">
       <defs>
         <clipPath id={clipId}>
-          {/* 盤面に囲まれた盤面の外も岩場として地に含めるので、光も同じ範囲を渡す。 */}
+          { }
           <path
             d={
               createIceFloorMazeDrawnCellPath(board) +

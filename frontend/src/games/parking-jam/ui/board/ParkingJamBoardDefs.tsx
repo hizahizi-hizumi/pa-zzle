@@ -5,7 +5,6 @@ import {
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 import type { ParkingJamBoardPaint } from "@/games/parking-jam/ui/board/parking-jam-board-paint";
 
-/** 駐車場の路面の色。上から下へ少しずつ暗くする。 */
 export const parkingJamLotColors = {
   top: "#596267",
   middle: "#4d565b",

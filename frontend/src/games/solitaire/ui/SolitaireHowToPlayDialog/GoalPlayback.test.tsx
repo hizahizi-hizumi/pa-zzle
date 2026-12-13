@@ -31,10 +31,8 @@ const { GOAL_START_HOLD_MS, getMoveDelayMs, getMoveOperation } = _private;
 
 const moveCount = goalFigure.moves.length;
 
-/** 最後の札を動かし始めるまで。 */
 const lastMoveAtMs = getMoveDelayMs(moveCount);
 
-/** 盤面に描かれた組札。本番の盤面部品で描くので、本番と同じ読み上げ名を持つ。 */
 function readFoundations(): (string | null)[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .getAllByRole("button", { name: /の組札、/ })
@@ -60,7 +58,6 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 運んでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("運び終えた姿まで飛ばす");
 }
@@ -175,7 +172,6 @@ describe("GoalPlayback", () => {
   describe("札が移る動きを流す場合", () => {
     const keyframes: Keyframe[][] = [];
 
-    /** 札を組札へ運ぶ動き。クリアの動きと分けるため、札を位置から動かす動きだけを読む。 */
     function listMoveKeyframes(): Keyframe[][] {
       return keyframes.filter(([first]) =>
         /^translate\(-?[\d.]+px/.test(String(first?.transform)),

@@ -226,7 +226,6 @@ describe("runScreenTransition", () => {
 
         beforeEach(async () => {
           unhandledRejections.length = 0;
-          // ブラウザと同じく、動きが始まる前に飛ばすと `ready` を拒否する。
           Object.defineProperty(document, "startViewTransition", {
             configurable: true,
             value: (update: () => Promise<void>): ViewTransitionStub => {

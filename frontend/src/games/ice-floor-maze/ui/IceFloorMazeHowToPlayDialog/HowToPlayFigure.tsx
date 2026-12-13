@@ -14,16 +14,10 @@ import { getIceFloorMazeFigureSizeStyle } from "@/games/ice-floor-maze/ui/IceFlo
 type HowToPlayFigureProps = {
   board: IceFloorMazeBoard;
   state: IceFloorMazeState;
-  /** ゴールの無い図では `null`。 */
   goal: number | null;
-  /** そのコマへ移った滑りの跡。滑りで移ったのでなければ `null`。 */
   trail: { direction: IceFloorMazeDirection; from: number } | null;
 };
 
-/**
- * 押せない図の盤面1つ。本番の盤面部品と同じ地形・ゴールの印・駒・滑りの跡を、動かさずに描く。
- * 大きさは、置き場所が決める図のマスの大きさ（`--ice-floor-maze-figure-cell`）で決める。
- */
 export function HowToPlayFigure({
   board,
   state,
@@ -31,7 +25,6 @@ export function HowToPlayFigure({
   trail,
 }: HowToPlayFigureProps) {
   const viewBox = getIceFloorMazeBoardViewBox(board);
-  // 本番の盤面と同じく、雪山がゴールに載っている間はゴールの印を描かない。
   const goalCenter =
     goal === null || state.cells[goal] === "snow-mound"
       ? null

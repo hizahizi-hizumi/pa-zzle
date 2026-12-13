@@ -41,7 +41,6 @@ export function readPlayAttempts(
   return parsePlayAttempts(readStoredPlayAttempts(storage));
 }
 
-/** `subscribePlayAttempts` と組み合わせて、画面を保存内容へ追従させる。 */
 export function readPlayAttemptsSnapshot(): readonly PlayAttempt[] {
   const stored = readStoredPlayAttempts(getDefaultStorage());
   if (snapshot?.stored !== stored) {
@@ -76,7 +75,6 @@ function updatePlayAttempts(
   try {
     storage.setItem(PLAY_ATTEMPTS_STORAGE_KEY, JSON.stringify(updated));
   } catch {
-    // 保存できなくてもプレイを妨げないよう、失敗は無視する。
     return;
   }
   for (const listener of listeners) {
@@ -91,7 +89,6 @@ export function startPlayAttempt(
   updatePlayAttempts(storage, (attempts) => {
     const existing = attempts.find((entry) => isSamePlayStart(entry, attempt));
     if (!existing) return [...attempts, attempt];
-    // 戻る・再読み込みから同じ挑戦へ復帰した場合は離脱扱いを解除する。
     return existing.abandonment === null
       ? null
       : attempts.map((entry) =>
@@ -124,10 +121,6 @@ export function abandonPlayAttempt(
   });
 }
 
-/**
- * クリアした試行は完了記録から導出できるので保持しない。
- * 完了記録を保存したあとに呼ぶ。
- */
 export function removeClearedPlayAttempts(
   storage: PlayRecordStorage | null = getDefaultStorage(),
 ): void {

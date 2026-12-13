@@ -9,7 +9,6 @@ import {
   iceFloorMazeProblemFeatureAxes,
 } from "@/games/ice-floor-maze/problem-features";
 
-/** 盤面は正方形とは限らないので行と列で示す。要素の数は問題集の1レベルで値の種類が少ないので、範囲にまとめない。 */
 export const iceFloorMazeProblemFeatureAxisDisplays = {
   "board-size": { label: "盤面", valueFormat: { kind: "board-size" } },
   "floor-count": { label: "床", valueFormat: { kind: "count", unit: "マス" } },

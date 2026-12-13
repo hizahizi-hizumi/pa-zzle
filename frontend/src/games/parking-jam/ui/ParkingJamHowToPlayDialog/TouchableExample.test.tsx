@@ -38,7 +38,6 @@ afterEach(() => {
   vi.mocked(prefersReducedMotion).mockReturnValue(false);
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(
   example: ParkingJamHowToPlayExample,
   judged: boolean,
@@ -54,7 +53,6 @@ function getCar(name: string): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
-/** 本番の盤面と同じく、車を押したまま `dx`・`dy` だけ動かして離す。動かさなければ押しただけになる。 */
 function swipe(car: HTMLElement, dx: number, dy: number): void {
   fireEvent.pointerDown(car, { pointerId: 1, clientX: 100, clientY: 100 });
   fireEvent.pointerUp(car, {
@@ -64,7 +62,6 @@ function swipe(car: HTMLElement, dx: number, dy: number): void {
   });
 }
 
-/** 車の端の印。`車:向き` ごとに、出られるか。 */
 function readMarks(): Record<string, boolean> {
   return Object.fromEntries(
     screen
@@ -76,7 +73,6 @@ function readMarks(): Record<string, boolean> {
   );
 }
 
-/** 押す所の手がかり。付いていなければ `null`。 */
 function readHint(): {
   vehicle: string | null;
   target: string | null;
@@ -93,7 +89,6 @@ function readHint(): {
   };
 }
 
-/** 例の下に添えた、出られるかの言葉。添えていなければ `null`。 */
 function queryCaptionWords(): HTMLElement | null {
   return within(screen.getByRole("figure")).queryByText(/出られ/);
 }
@@ -102,7 +97,6 @@ function queryFigure(name: string): HTMLElement | null {
   return screen.queryByRole("figure", { name });
 }
 
-/** 鳴らした音ごとの、鳴らすまでの待ち。 */
 function readSounds(): { sound: string; delayMs: number | undefined }[] {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => {
     const { url } = sound as SoundEffect & { url: string };
@@ -375,7 +369,6 @@ describe("TouchableExample", () => {
   });
 
   describe("指で盤面を触る場合", () => {
-    /** 指を置いて動かし、動かした所で既定の働き（スクロール）を取り消されたか。 */
     function isScrollBlocked(start: Element): boolean {
       fireEvent.touchStart(start, { touches: [{ clientX: 0, clientY: 0 }] });
       const notCanceled = fireEvent.touchMove(start, {

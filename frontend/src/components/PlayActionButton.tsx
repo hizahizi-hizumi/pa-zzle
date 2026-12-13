@@ -2,10 +2,6 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * オンとオフの姿の色。オンの姿は、指やカーソルが乗ったままでもフォーカスがあっても保ち、押した直後にオフの色へ戻って見えない
- * ようにする。オフの姿は、乗ったときとフォーカスがあるときに地を付ける。
- */
 export type PlayActionButtonTone = { active: string; inactive: string };
 
 const defaultTone: PlayActionButtonTone = {
@@ -20,16 +16,11 @@ type PlayActionButtonProps = {
   label: string;
   active?: boolean;
   disabled?: boolean;
-  /** ゲームの題材から作った色。渡さなければ既定の色にする。 */
   tone?: PlayActionButtonTone;
-  /** ボタンに重ねる物。遊び方の例が、押す所の手がかりを重ねる。 */
   overlay?: ReactNode;
   onClick: () => void;
 };
 
-/**
- * プレイ画面の入力の段の、アイコンと名前を縦に並べたボタン。`active` は切り替えのボタンのオンの姿で、押した状態として読み上げる。
- */
 export function PlayActionButton({
   icon,
   label,

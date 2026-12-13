@@ -9,13 +9,10 @@ type DeadlockNoticeProps = {
   onRestart: () => void;
 };
 
-/** 手詰まりの知らせの言葉。遊び方の見出しと一文も、この言葉にそろえる。 */
 export const DEADLOCK_NOTICE_LABEL = "手詰まり";
 
-/** 盤面を戻すは、プレイ中のメニューと同じ印にする。 */
 const RestartIcon = playMenuOperationItems.restart.icon;
 
-/** 手詰まりの知らせ。プレイ画面の下端に出し、遊び方では同じ姿を押しても何も起きない図で見せる。 */
 export function DeadlockNotice({
   canUndo,
   onUndo,

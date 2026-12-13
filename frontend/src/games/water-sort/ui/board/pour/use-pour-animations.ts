@@ -27,12 +27,9 @@ import { prefersReducedMotion } from "@/lib/motion";
 type UsePourAnimationsOptions = {
   operation: WaterSortOperation | null;
   bottleRefs: RefObject<Array<HTMLButtonElement | null>>;
-  /** 盤面で持った試験管を傾ける箱。注ぐ動きを、盤面で持っていた傾きから始める。 */
   tubeRefs: RefObject<Array<HTMLElement | null>>;
-  /** 盤面を置いた場所。注ぎ元を持っていた試験管ばさみの柄の向きを、盤面と同じに求める。 */
   boardAreaRef: RefObject<HTMLElement | null>;
   onActivityChange?: (active: boolean) => void;
-  /** 盤面をそろえた手の注ぐ動きを終えたとき（動かせないときは、その手を受け取ったとき）に、その手の番号で呼ぶ。 */
   onClearingPourEnd: (operationId: number) => void;
 };
 
@@ -190,14 +187,8 @@ function captureRestingRect(
   return restingRect;
 }
 
-/** 画面の端から、傾けた試験管の柄までに残す間（px）。 */
 const POUR_EDGE_MARGIN_PX = 4;
 
-/**
- * 盤面を置く `main` より前に並ぶ要素（プレイ画面の見出し、チュートリアルの見出しと進み具合）の、文字とボタンの下の端（viewport の px）。
- * 見出しの箱の下の、何も描かない余白は含めない。地のように重ねて置いた要素は並びに入らないので除く。
- * `element` が `main` の外にあるとき（遊び方の図）と、`main` より前に何も無いときは、画面の上の端（0）。
- */
 function measureHeadingContentBottom(element: HTMLElement): number {
   const main = element.closest("main");
   const bottoms: number[] = [];
@@ -217,7 +208,6 @@ function measureHeadingContentBottom(element: HTMLElement): number {
   return bottoms.length > 0 ? Math.max(...bottoms) : 0;
 }
 
-/** 注ぐ動きを収める範囲。上は見出しの文字とボタンの下端、左右は画面の端。 */
 function capturePourBounds(element: HTMLElement): PourBounds {
   const viewportWidth = document.documentElement.clientWidth;
   return {

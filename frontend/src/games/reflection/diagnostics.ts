@@ -26,10 +26,6 @@ type ReflectionDiagnosticAssessment = Extract<
   { status: "classified" }
 >;
 
-/**
- * 問題集の問題は、生成時に分析してそのレベルに分類されたもの（`generate:reflection-pool -- --verify` で全問を確かめる）なので、
- * 問題集のレベルと、そのレベルの推論レベルを分類として返す。
- */
 function assessPooledProblem(
   poolReference: ReflectionProblemPoolReference,
 ): ReflectionDiagnosticAssessment {

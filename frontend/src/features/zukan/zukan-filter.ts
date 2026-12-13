@@ -14,7 +14,6 @@ export type ZukanFeatureAxisSource = {
   countRangeWidth?: number;
 };
 
-/** 数をまとめないときは `min` と `max` が同じ。 */
 export type ZukanFeatureOption =
   | { kind: "count"; min: number; max: number }
   | { kind: "board-size"; rows: number; columns: number };
@@ -27,7 +26,6 @@ export function getZukanFeatureOptionKey(option: ZukanFeatureOption): string {
 
 export type ZukanFeatureAxisOptions = {
   axisId: string;
-  /** 小さい値の順。 */
   options: readonly ZukanFeatureOption[];
 };
 
@@ -36,7 +34,6 @@ export type ZukanLevelFeatures = {
     ProblemId,
     ReadonlyMap<string, ProblemFeatureValue>
   >;
-  /** 選択肢が2つ以上ある軸だけを、軸の順に持つ。選択肢が1つの軸では問題を分けられない。 */
   axes: readonly ZukanFeatureAxisOptions[];
 };
 
@@ -109,7 +106,6 @@ export function collectZukanLevelFeatures(
   >();
   for (const problem of problems) {
     const values = findValues(problem);
-    // 特徴を求められない問題は、特徴の条件に当たらない。
     if (values !== null) {
       valuesByProblem.set(problem.problemId, values);
     }
@@ -139,7 +135,6 @@ export function createZukanLevelFeaturesCache(
   difficulty: DifficultyLevel,
   problems: readonly ZukanProblem[],
 ) => ZukanLevelFeatures {
-  // 問題集はゲームのホームを開いている間に変わらないので、絞り込みを閉じて開き直しても、離脱の保存で図鑑が導き直されても求め直さない。
   const cache = new Map<DifficultyLevel, ZukanLevelFeatures>();
   return function findLevelFeatures(difficulty, problems) {
     const cached = cache.get(difficulty);
@@ -245,7 +240,6 @@ type ZukanFeatureAxisId = string;
 
 type ZukanFeatureOptionKey = string;
 
-/** どの種類も、空なら条件をかけない。 */
 export type ZukanFilterConditions = {
   statuses: readonly ZukanProblemStatus[];
   features: Readonly<
@@ -290,7 +284,6 @@ function groupPerformanceConditions(
     .filter((axisConditions) => axisConditions.length > 0);
 }
 
-/** 特徴の条件は、レベルの特徴 `levelFeatures` の選択肢と値で判定し、求めていなければどの問題も当たらない。 */
 export function createZukanFilterMatcher(
   conditions: ZukanFilterConditions,
   levelFeatures: ZukanLevelFeatures | null,
@@ -413,7 +406,6 @@ function countPerformanceConditions(
   return counts;
 }
 
-/** 種類（特徴と成績は軸）の中はどれかに当たればよいので、選択肢を選ぶと、少なくともこの数の問題が当たる。 */
 export function countZukanFilterOptions(
   problems: readonly ZukanProblem[],
   conditions: ZukanFilterConditions,
@@ -441,12 +433,10 @@ export function countZukanFilterOptions(
 }
 
 export type ZukanArrangement = {
-  /** 当たった問題を番号の順に前へ、当たらなかった問題を番号の順に後ろへ並べる。 */
   problems: readonly ZukanProblem[];
   matchedCount: number;
 };
 
-/** 番号の順に並んだ問題を、当たった問題を前へ詰めて並べ替える。 */
 export function arrangeZukanProblems(
   problems: readonly ZukanProblem[],
   matches: (problem: ZukanProblem) => boolean,

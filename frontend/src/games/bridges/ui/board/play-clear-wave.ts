@@ -9,16 +9,10 @@ import {
 } from "@/games/bridges/ui/board/clear-wave";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
-/**
- * 全部の島に光が届いた盤面を、結果へ進める前に見せておく時間。明るい木の色になった橋と、ちょうどの緑の島がそろった姿を
- * 一拍止めて見せる。最後の手から結果へ移るまでを、ほかのゲームの完成演出の長さ（1〜2.5 秒ほど）に収める。
- */
 const CLEAR_HOLD_MS = 520;
-/** 光が渡る時間が無い分を足す。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
 const DECK_SPREAD_EASING = "linear";
 
-/** 段の違う島を結ぶ板は、段の浅い島の中心を起点に、相手の島へ向けて明るい木の色を伸ばす。 */
 function collapsedTransform(axis: string | null): string {
   return axis === "y" ? "scale(1, 0)" : "scale(0, 1)";
 }
@@ -39,7 +33,6 @@ function readNumber(element: Element, attribute: string): number {
   return Number(element.getAttribute(attribute));
 }
 
-/** 戻り値は演出を取り消す関数。 */
 export function playClearWave(
   figure: SVGSVGElement | null,
   board: BridgesBoard,

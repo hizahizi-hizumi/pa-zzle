@@ -20,7 +20,6 @@ const sfenLetters = {
   pawn: "P",
 } as const;
 
-/** 5筋の四段目か五段目から、上の3段の升へ1手で動ける手。 */
 const promotingMoves = {
   rook: { from: 5, to: { file: 5, rank: 3 } },
   bishop: { from: 5, to: { file: 3, rank: 3 } },
@@ -33,9 +32,6 @@ const promotingMoves = {
   { from: number; to: { file: number; rank: number } }
 >;
 
-/**
- * 攻方の駒を5筋に置き、上の3段へ成って動かした後の駒。玉方の玉は動きの線に乗らない2九に置く。
- */
 function promoteByProduction(type: keyof typeof sfenLetters) {
   const { from, to } = promotingMoves[type];
   const rows = Array.from({ length: 9 }, () => "9");

@@ -11,16 +11,11 @@ import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
-/**
- * 押して選んでいる文字か札。札と文字をどちらの順で押しても、札をその文字に入れる。進行中の挑戦と一緒に残し、遊び方の画面へ
- * 移ってから戻っても、選んだまま続けられるようにする。
- */
 export type FukumenzanSelection =
   | { kind: "card"; digit: FukumenzanDigit }
   | { kind: "letter"; letter: number }
   | null;
 
-/** 効果音を鳴らす盤面操作の知らせ。盤面が変わった操作だけを、操作ごとに変わる `id` で知らせる。 */
 export type FukumenzanOperation = {
   id: number;
   type: "placed" | "written" | "erased" | "returned";
@@ -40,7 +35,6 @@ function readDigit(value: unknown): FukumenzanDigit | undefined {
   return fukumenzanDigits.find((digit) => digit === value);
 }
 
-/** 選びは、今の問題の文字と札に当てはまるときだけ使う。 */
 function readSelection(
   value: unknown,
   letterCount: number,
@@ -69,10 +63,6 @@ function readDigits(value: unknown): FukumenzanDigit[] | null {
   return digits.every((digit) => digit !== undefined) ? digits : null;
 }
 
-/**
- * × を付けるメモの形（`candidateDigits` を持たない）で保存した盤面は、× を候補に読み替えられない（意味が逆）ので、
- * メモを空にして札だけを戻す。
- */
 function readPuzzleState(
   value: unknown,
   letterCount: number,
@@ -111,10 +101,6 @@ function readPuzzleState(
     : null;
 }
 
-/**
- * × を付けるメモの形で保存した挑戦は、× の付け外しの回数（`crossToggleCount`）をメモの付け外しの回数として読む。
- * 問題は保存した値を使わず、同じ問題 ID の今の問題を使う。
- */
 function readSession(
   value: unknown,
   initial: FukumenzanSession,
@@ -171,10 +157,6 @@ function readSession(
   };
 }
 
-/**
- * 操作の知らせはその操作のときだけ音が受けるので、戻した挑戦には持ち込まない。作業の量は問題とレベルから決まるので、
- * 保存した値を使わない。
- */
 export const fukumenzanPlayStateCodec: PlayStateCodec<FukumenzanPlayState> = {
   serialize: (state) => state,
   deserialize(value, initial) {

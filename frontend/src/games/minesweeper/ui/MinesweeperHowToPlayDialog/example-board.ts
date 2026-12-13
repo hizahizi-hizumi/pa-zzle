@@ -18,35 +18,18 @@ import {
   type MinesweeperVisibleCell,
 } from "@/games/minesweeper/session/session";
 
-/**
- * 遊び方の盤面を、1行を1文字ずつのマスで書いたもの。
- * - `.`: 閉じた、地雷ではないマス
- * - `*`: 閉じた地雷のマス
- * - `o`: 開いたマス（数字は地雷の置き場所から本番の関数で求める）
- * - `x`: 踏んだ地雷
- * - `F`: 旗を置いた地雷のマス
- * - `f`: 旗を置いた、地雷ではないマス
- */
 export type MinesweeperHowToPlayFigureRows = readonly string[];
 
-/** 遊び方の盤面。地雷の置き場所と、本番と同じ盤面の状態を持つ。 */
 export type MinesweeperExampleBoard = {
   board: MinesweeperBoard;
   puzzle: MinesweeperPuzzleState;
 };
 
-/**
- * 例が見せる手1つ。
- * - `reveal`: 閉じたマスを開く。
- * - `flag`: 閉じたマスに旗を置く。
- * - `chord`: 旗の数がそろった数字を押して、周りの残りを開く。
- */
 export type MinesweeperExampleMove = {
   cellIndex: number;
   action: "reveal" | "flag" | "chord";
 };
 
-/** 閉じたマスを開いたときに起きること。札（✓ / ✕）の答え。 */
 export type MinesweeperExampleCandidate = "safe" | "mine";
 
 const mineMarks = new Set(["*", "x", "F"]);
@@ -96,7 +79,6 @@ export function isMinesweeperExampleCleared(
   return isMinesweeperCleared(example.board, example.puzzle);
 }
 
-/** 本番と同じ見え方。地雷ではないマスをすべて開いたら、本番と同じく残りの地雷も見せる。 */
 export function listMinesweeperExampleVisibleCells(
   example: MinesweeperExampleBoard,
 ): MinesweeperVisibleCell[] {
@@ -114,7 +96,6 @@ function withPuzzle(
   return puzzle === example.puzzle ? example : { ...example, puzzle };
 }
 
-/** 本番のプレイと同じく、完成した盤面では何も変えない。 */
 export function revealMinesweeperExampleCell(
   example: MinesweeperExampleBoard,
   cellIndex: number,
@@ -154,10 +135,6 @@ export function chordMinesweeperExampleCell(
   );
 }
 
-/**
- * 閉じたまま見えているマスごとに、開くと何が起きるか（地雷ではない・地雷）。旗を置いたマスは押しても開かないので含めない。
- * 完成した盤面では、残りの地雷を本番の見え方で見せるので、何も返さない。
- */
 export function judgeMinesweeperExampleCandidates(
   example: MinesweeperExampleBoard,
 ): Map<number, MinesweeperExampleCandidate> {
@@ -197,7 +174,6 @@ function isMoveDone(
   }
 }
 
-/** 手を今の盤面で打つと盤面が変わるか。本番の関数で打って確かめる。 */
 function isMovePlayable(
   example: MinesweeperExampleBoard,
   { cellIndex, action }: MinesweeperExampleMove,
@@ -212,11 +188,6 @@ function isMovePlayable(
   }
 }
 
-/**
- * 例が見せる手のうち、まだ打っていない最初の手。すべて打ったか、盤面が完成していれば `null`。
- * その手を今の盤面では打てない（開いてしまったマスに旗を置く、旗の数がそろわない数字を押す、など）ときも `null` にし、
- * 盤面が変わって打てるようになるまで手がかりを出さない。
- */
 export function findMinesweeperExampleNextMove(
   example: MinesweeperExampleBoard,
   moves: readonly MinesweeperExampleMove[],
@@ -253,7 +224,6 @@ function getDistance(
   );
 }
 
-/** 最初から開いていたマスのうち、いちばん近いものまでの距離（斜めも1歩）。 */
 function getDistanceFromStart(
   start: MinesweeperExampleBoard,
   cellIndex: number,
@@ -265,11 +235,6 @@ function getDistanceFromStart(
   );
 }
 
-/**
- * ゴールの盤面を開いていく順の姿。開いたマスに続く地雷ではないマスを、最初から開いていたマスに近いものから1つずつ本番の関数で開き
- * （周りに地雷の無いマスは周りも続けて開く）、地雷ではないマスをすべて開くまで並べる。開いた所が始まりの所から外へ広がっていく。
- * 同じ近さのマスは、直前に開いたマスに近いものから開く。最初の姿は含めない。
- */
 export function listMinesweeperExampleSolveSteps(
   start: MinesweeperExampleBoard,
 ): MinesweeperExampleBoard[] {

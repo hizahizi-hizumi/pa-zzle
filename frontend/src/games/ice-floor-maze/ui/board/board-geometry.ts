@@ -4,10 +4,6 @@ import {
 } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 
-/**
- * 盤面は1マスを1単位とする座標で描く。左上のマスの左上が原点。
- * 外壁は盤面の外側を囲む枠で、その太さもマスの単位で表す。
- */
 export const ICE_FLOOR_MAZE_WALL_THICKNESS = 0.18;
 
 export type IceFloorMazePoint = { x: number; y: number };

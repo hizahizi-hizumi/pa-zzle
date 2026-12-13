@@ -5,14 +5,7 @@ import type {
 import { iceFloorMazeCells } from "@/games/ice-floor-maze/puzzle/board";
 import { ICE_FLOOR_MAZE_STATE_LIMIT } from "@/games/ice-floor-maze/puzzle/state-graph";
 
-/**
- * 生成と難易度分析で使う、型付き配列の盤面と状態のグラフ。研究用の生成 v4・v5
- * （`docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_hardest_generation_experiment.py`・`ice_floor_persistent_generation_experiment.py` の
- * `Rules`・`explore`）と同じ手と状態を求める。
- * プレイ中の規則（`puzzle/rules.ts`・`puzzle/state-graph.ts`）と同じ動きで、山登りで何万回も解くために数で持つ。
- */
 
-/** マスの種類の番号。`iceFloorMazeCells` の順。 */
 export const CELL_ICE = 0;
 export const CELL_ROCK = 1;
 export const CELL_BRITTLE = 2;
@@ -22,28 +15,16 @@ export const CELL_FLOOR = 5;
 export const CELL_SNOW = 6;
 export const CELL_BLOCK = 7;
 
-/** 方向の番号。0=上、1=右、2=下、3=左（`iceFloorMazeDirections` の順）。 */
 export const DIRECTION_COUNT = 4;
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 
-/**
- * 配置の盤面でのマスのふるまい。
- * - `KIND_PASS`: 通れる（氷・割れていない薄い氷・崩れた跡・雪をどけた跡）。
- * - `KIND_FLOOR`: 入るとそこで止まる床。
- * - `KIND_SNOW`: まだ押し出していない雪。入ると押し出すか、押し出せなければ手前で止まる。
- * - `KIND_STOPPER`: 止め役（岩・盤面の外・崩れていないもろい岩・水面・雪山）。
- * - `KIND_BLOCK`: 滑る氷の塊のあるマス（止め役で、押せば動く）。
- */
 export const KIND_PASS = 0;
 export const KIND_FLOOR = 1;
 export const KIND_SNOW = 2;
 export const KIND_STOPPER = 3;
 export const KIND_BLOCK = 4;
 
-/**
- * マスのふるまいの大分け（研究用 v5 の PASS・STOPIN・BLOCK）。初期盤面からこれが変わったマスを、自分の手で作った地形とみなす。
- */
 export const BEHAVIOR_PASS = 0;
 export const BEHAVIOR_STOP_IN = 1;
 export const BEHAVIOR_STOPPER = 2;
@@ -60,7 +41,6 @@ export function getBehavior(kind: number): number {
   return behaviorByKind[kind]!;
 }
 
-/** `cells` はマスの種類の番号。 */
 export type GenerationBoard = {
   width: number;
   height: number;
@@ -116,14 +96,6 @@ function parseGenerationBoardRows(rows: readonly string[]): GenerationBoard {
   return { width, height: rows.length, cells };
 }
 
-/**
- * 盤面の規則を数で持ったもの。要素（もろい岩・薄い氷・雪・滑る氷の塊の元のマス）にマスの順で番号を振る。
- * - `brittleBits` / `thinBits` / `snowBits` / `blockBits`: 種類ごとの要素のビット。
- * - `snowSlot[e]`: 雪の要素 `e` の押し出した向きを、配置の `snowDirections` の何番目の2ビットに持つか。雪でなければ -1。
- * - `homes`: 滑る氷の塊の元のマス（昇順）。
- * - `beyond[d][c]`: マス `c` の `d` 方向の隣のマス。外壁なら -1。
- * - `baseKinds[c]`: 初期盤面のマスのふるまい（塊のあるマスは `KIND_BLOCK`）。
- */
 export type ElementRules = {
   width: number;
   height: number;
@@ -143,9 +115,7 @@ export type ElementRules = {
   baseKinds: Uint8Array;
 };
 
-/** 状態を数で表せる要素の数（ビット演算を32ビットに収める）。 */
 const MAXIMUM_ELEMENT_COUNT = 30;
-/** 押し出した向きを1つの数に収められる雪の数（1つ2ビット）。 */
 const MAXIMUM_SNOW_COUNT = 15;
 
 const baseKindByCode: readonly number[] = [
@@ -228,13 +198,6 @@ export function createElementRules(board: GenerationBoard): ElementRules {
   };
 }
 
-/**
- * 盤面の要素の配置（駒の位置を除いた状態）。状態は駒の位置と配置で決まる。
- * - `mask`: 要素ごとの「変化した」ビット。薄い氷は割れた、もろい岩は崩れた、雪は押し出した、塊は元のマスに塊が無い。
- * - `snowDirections`: 押し出した雪の向き（雪ごとに2ビット）。
- * - `blocks`: 塊のあるマス（昇順）。
- * - `kinds`: マスのふるまい（`KIND_*`）。
- */
 export type Layout = {
   id: number;
   mask: number;
@@ -243,7 +206,6 @@ export type Layout = {
   kinds: Uint8Array;
 };
 
-/** 配置を番号で引けるようにした表。1つの盤面の状態のグラフどうしで共有する。 */
 export type LayoutTable = {
   rules: ElementRules;
   layouts: Layout[];
@@ -275,7 +237,6 @@ function describeLayout({
     : `${mask}:${snowDirections}:${blocks.join(",")}`;
 }
 
-/** 押し出していなければ -1。 */
 export function getSnowDirection(
   rules: ElementRules,
   layout: Layout,
@@ -286,11 +247,6 @@ export function getSnowDirection(
     : -1;
 }
 
-/**
- * 1手の滑りの結果。`end` は止まったマス（動けなければ出発マス）、`hit` は滑りを止めた止め役（外壁・床に入った・雪を
- * 押し出したなら -1）。`newlyChanged` は割れる薄い氷・崩れるもろい岩・押し出す雪の要素のビット、`snowElement` は押し出す雪、
- * `blockFrom` / `blockTo` は動かす塊の元のマスと止まるマス（動かさなければ -1）。呼ぶたびに書き換える作業用の値。
- */
 export type SlideOutcome = {
   end: number;
   hit: number;
@@ -311,10 +267,6 @@ export function createSlideOutcome(): SlideOutcome {
   };
 }
 
-/**
- * 配置 `layout` の盤面で、`position` から `direction` へ滑らせる（`puzzle/rules.ts` の `slideIceFloorMazePiece` と同じ規則）。
- * 止まったマスを返し、`outcome` を書き換える。
- */
 export function slideInLayout(
   rules: ElementRules,
   layout: Layout,
@@ -393,7 +345,6 @@ export function slideInLayout(
   return current;
 }
 
-/** 滑りの後の配置。何も変わらなければ `layout` を返す。 */
 export function applySlideToLayout(
   table: LayoutTable,
   layout: Layout,
@@ -457,13 +408,6 @@ export function applySlideToLayout(
   return next;
 }
 
-/**
- * 起点から幅優先でたどった状態のグラフ。状態の番号は幅優先の順で、0 が起点。
- * - `positions` / `layoutIds`: 状態の駒の位置と配置の番号（`layouts.layouts` の添字）。
- * - `masks`: 状態の配置の、要素ごとの「変化した」ビット。
- * - `distances`: 起点からの最少手数。
- * - `targets[4 * s + d]`: 状態 `s` から `d` 方向へ滑った先の状態。動けない向きとゴールで止まった状態は -1。
- */
 export type StateSpace = {
   rules: ElementRules;
   layouts: LayoutTable;
@@ -503,10 +447,6 @@ class GrowableInt32 {
   }
 }
 
-/**
- * 起点の状態（駒の位置 `start`、初期の配置）から状態をたどる。`goal` で止まった状態の先はたどらない（-1 はゴール無し）。
- * 状態の数が `limit` を超えたら `null`。
- */
 export function exploreStateSpace(
   rules: ElementRules,
   start: number,
@@ -577,7 +517,6 @@ export function exploreStateSpace(
   };
 }
 
-/** ゴールを持たない状態のグラフから、`goal` で止まった状態を終わりにしたグラフを作る（v3 の `with_goal`）。 */
 export function withGoal(free: StateSpace, goal: number): StateSpace {
   const newIndex = new Int32Array(free.count).fill(-1);
   const order = new GrowableInt32(free.count);
@@ -640,7 +579,6 @@ export function getTarget(
   return space.targets[state * DIRECTION_COUNT + direction]!;
 }
 
-/** 各状態からゴールで止まった状態までの最少手数。ゴールへ止まれない状態は -1（v3 の `reverse_layers`）。 */
 export function measureDistancesToGoal(space: StateSpace): Int32Array {
   const { count, targets, positions, goal } = space;
   const predecessorCounts = new Int32Array(count + 1);
@@ -691,7 +629,6 @@ export function measureDistancesToGoal(space: StateSpace): Int32Array {
   return toGoal;
 }
 
-/** 手の番号の小さい手を優先した最短解の向きの列（v3 の `canonical_solution`）。 */
 export function findCanonicalSolution(
   space: StateSpace,
   toGoal: Int32Array,
@@ -712,7 +649,6 @@ export function findCanonicalSolution(
   return moves;
 }
 
-/** 最短解の数（v3 の `count_plans`）。状態の番号は起点からの最少手数の順に並ぶ。 */
 export function countShortestSolutions(
   space: StateSpace,
   toGoal: Int32Array,
@@ -745,7 +681,6 @@ export function countShortestSolutions(
   return total;
 }
 
-/** 雪を押し出した滑りなら雪山になったマス、そうでなければ -1。 */
 function findMadeMound(
   space: StateSpace,
   source: number,
@@ -759,7 +694,6 @@ function findMadeMound(
     : space.rules.beyond[direction]![space.positions[target]!]!;
 }
 
-/** 塊を動かした滑りなら、動いた塊の元のマスと止まったマス。動かさなければ `null`。 */
 export function findMovedBlock(
   space: StateSpace,
   source: number,
@@ -775,10 +709,6 @@ export function findMovedBlock(
   return from === undefined || to === undefined ? null : [from, to];
 }
 
-/**
- * 到達できる全状態で、駒が通過・停止するマスと、雪を押し出してできた雪山のマス、滑る氷の塊が通過・停止するマス
- * （研究用 v5 の `used_cells`）。
- */
 export function findUsedCells(space: StateSpace): Uint8Array {
   const { rules, count, positions, targets } = space;
   const used = new Uint8Array(rules.cellCount);
@@ -814,7 +744,6 @@ export function findUsedCells(space: StateSpace): Uint8Array {
   return used;
 }
 
-/** 到達できるどこかの状態で変化する要素のビット列（v3 の `touched_elements`）。 */
 export function findTouchedElements(space: StateSpace): number {
   let touched = 0;
   for (let state = 0; state < space.count; state += 1) {
@@ -823,10 +752,6 @@ export function findTouchedElements(space: StateSpace): number {
   return touched;
 }
 
-/**
- * 手の向きの列のうち、`included` の手だけからなる階段（直交する2つの向きを交互に続けた手）の最も長い連なり。
- * 1手だけでも1と数える。
- */
 export function measureLongestStair(
   directions: readonly number[],
   included: readonly boolean[],

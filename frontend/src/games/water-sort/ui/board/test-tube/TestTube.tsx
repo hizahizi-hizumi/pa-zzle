@@ -13,21 +13,15 @@ import { LIQUID_BOX_STYLE } from "@/games/water-sort/ui/board/test-tube/test-tub
 
 type TestTubeProps = {
   contents: WaterSortBottle;
-  /** 試験管ばさみで持っているとき、その柄を出す向き。 */
   heldBy?: ClampSide;
-  /** 盤面で持った試験管ばさみを、注ぐ動きで持ったまま続けて見せるときに渡す。 */
   continuedClamp?: { swingRef: Ref<SVGGElement> };
   stoppered?: boolean;
-  /** 栓を差し込む動きを呼び出し側が動かすときの、栓の要素。 */
   stopperRef?: RefObject<SVGSVGElement | null>;
-  /** 注ぐ動きの中で栓を差すときに渡すと、栓が下りる前に、液がひとつの液に溶け合う様子をこの時刻で見せる。 */
   sealTiming?: TestTubeSealTiming;
-  /** 液に重ねる、移っている途中の液。 */
   liquidOverlay?: ReactNode;
   receivingSameReagent?: boolean;
 };
 
-/** 真横から見た、目盛りつきの試験管。輪郭線・グラデーション・陰影を持たず、平らな面だけで描く。 */
 export function TestTube({
   contents,
   heldBy,

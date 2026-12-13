@@ -27,7 +27,6 @@ afterEach(() => {
 
 const wholeBoard = { row: 0, column: 0, rowCount: 4, columnCount: 4 };
 
-/** 最後の空き（3行3列）に12を置くと解き終える盤面。 */
 const unsolved = selectMagicSquareSessionCell(
   createMagicSquareExampleSession({
     region: wholeBoard,

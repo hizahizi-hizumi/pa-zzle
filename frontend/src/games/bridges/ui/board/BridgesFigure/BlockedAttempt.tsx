@@ -13,7 +13,6 @@ type BlockedAttemptProps = {
   opacity: number;
 };
 
-/** `opacity` は盤面の反応で一瞬だけ点けるための濃さで、点いたときも板は半透明のままにする。 */
 export function BlockedAttempt({
   segment,
   layout,

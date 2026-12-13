@@ -10,7 +10,6 @@ import { MemoryRouter } from "react-router";
 import type { TsumeShogiResult } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
 import { TsumeShogiResultScreen } from "@/games/tsume-shogi/ui/result/TsumeShogiResultScreen";
 
-/** 結果画面はブランドの帯とパズル選択からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
@@ -26,7 +25,6 @@ const performance = {
   inputCount: 15,
 };
 
-// 誤王手の紛れの無い3手詰。基準時間は 8 + 2×4 + 3×2 = 22秒。
 const result: TsumeShogiResult = {
   ...performance,
   workload: { plies: 3, rootChecks: 3, plausibleWrong: 0, deepDecoyCount: 0 },

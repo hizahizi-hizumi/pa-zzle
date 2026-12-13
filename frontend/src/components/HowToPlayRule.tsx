@@ -7,22 +7,15 @@ import {
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 
 type HowToPlayRuleProps = {
-  /** 一文。`/` で区切った文節の間でだけ折り返す。 */
   text: string;
-  /** 一文に続けて言う文（例外・どれだけ動くかなどの言い足し）。一文のすぐ下に置き、`/` で区切った文節の間でだけ折り返す。 */
   note?: string;
-  /** 例を `HowToPlayExample` で、できる形、できない形の順に渡す。 */
   examples: ReactNode;
   arrangement?: HowToPlayExampleArrangement;
-  /** 文の見出しの段。まとまりの見出しの下に置くときは 4 にする。 */
   headingLevel?: 3 | 4;
-  /** 元に戻すボタンを置くか。押せない図だけを並べるときは `false` にする。 */
   resettable?: boolean;
-  /** 面に敷く地。`HowToPlayExamplePanel` の `ground`。 */
   ground?: ReactNode;
 };
 
-/** 遊び方のルールや操作の例1つ。一文の下に、触れる例か押せない図を背景差だけの面の中に並べる。 */
 export function HowToPlayRule({
   text,
   note,

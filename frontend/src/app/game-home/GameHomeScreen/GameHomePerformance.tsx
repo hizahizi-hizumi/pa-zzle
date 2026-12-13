@@ -22,7 +22,6 @@ import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-rec
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 
 type GameHomePerformanceProps = GameHomeLayerControl & {
-  /** 開いているレベルの記録は、成績を開いたときにこの中から選ぶ。 */
   allRecords: readonly PlayRecord[];
   playRecordDisplay: PlayRecordDisplayDefinition;
   difficulty: DifficultyLevel;
@@ -39,7 +38,6 @@ export function GameHomePerformance({
   const isSheet = useHeaderLayerSheet();
   const titleId = useId();
   const levelLabel = getDifficultyLabel(difficulty);
-  // 中身は開いたときだけ描き、ゲームのホームを開くまでの時間を延ばさない。
   const performance = (
     <PlayRecordsPerformance
       records={allRecords}

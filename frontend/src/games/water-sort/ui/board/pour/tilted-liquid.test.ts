@@ -21,7 +21,6 @@ function getDown(tiltDeg: number): TubePoint {
   return [Math.sin(radian), Math.cos(radian)];
 }
 
-/** 線の向きと、下（重力）の向きの内積。水平なら 0。 */
 function getVerticalComponent(
   [[x1, y1], [x2, y2]]: TubeSegment,
   tiltDeg: number,
@@ -161,7 +160,6 @@ describe("getVolume", () => {
       2 * radiusX * TUBE_INNER.bottomDepth -
       (Math.PI * radiusX * TUBE_INNER.bottomDepth) / 2;
 
-    // 底の丸みは折れ線で囲むので、楕円の面積とは 0.5% までの差を許す。
     expect(getVolume(1) / (slotArea - cornerArea)).toBeCloseTo(1, 2);
   });
 });

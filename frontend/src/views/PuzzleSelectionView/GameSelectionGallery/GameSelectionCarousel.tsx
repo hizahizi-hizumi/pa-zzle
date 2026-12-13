@@ -32,7 +32,6 @@ type GameSelectionCarouselProps = {
   onSelect: (index: number) => void;
 };
 
-/** マウスで押してから離すまでに動いた距離がこれ以上なら、押す操作ではなく引く操作とみなす（px）。 */
 const MOUSE_DRAG_SLOP_PX = 6;
 
 type MouseGesture = {
@@ -43,15 +42,11 @@ type MouseGesture = {
   dragged: boolean;
 };
 
-// iOS は指が触れている間に書き換えたスクロール位置を、指を離すと元へ戻す。周を移すのは指を離して止まってからにするので、ひと続きの操作で端に着かないだけの周を並べ、中央の周から始める。
 const LAP_COUNT = 15;
 const MIDDLE_LAP = Math.floor(LAP_COUNT / 2);
-/** スクロールの終わりの知らせが来ないときに、止まったとみなすまでの時間。 */
 const SCROLL_SETTLE_MS = 140;
-/** 指で触れてから、スクロールの終わりの知らせを「前のスクロールを指で止めた知らせ」とみなす時間。 */
 const TOUCH_INTERRUPT_MS = 300;
 
-// offsetLeft は整数に丸められる。隣どうしの差を間隔にすると、周の数だけ並んだ先で丸めの誤差が積み重なるので、両端の差を枚数で割る。
 function slideStep(scroller: HTMLDivElement): number {
   const first = scroller.firstElementChild as HTMLElement | null;
   const last = scroller.lastElementChild as HTMLElement | null;
@@ -80,7 +75,6 @@ function centeredSlide(
 
 const slidesNearFocus = new WeakMap<HTMLDivElement, Set<number>>();
 
-// 並び順が変わるとスライドの要素が別の位置へ移るので、前の位置で付けた近さを残さない。
 function clearVisualProximity(scroller: HTMLDivElement) {
   for (const index of slidesNearFocus.get(scroller) ?? []) {
     (scroller.children[index] as HTMLElement | undefined)?.style.removeProperty(
@@ -104,10 +98,8 @@ function updateVisualProximity(scroller: HTMLDivElement) {
   const firstCenter = first.offsetLeft + first.offsetWidth / 2;
   const focus =
     (scroller.scrollLeft + scroller.clientWidth / 2 - firstCenter) / step;
-  // 周を移す前後で見た目が変わらないよう、移す先になる中央の周の同じ位置にも同じ近さを付ける。
   const middleLapFocus =
     focus + middleLapShift(Math.round(focus), children.length / LAP_COUNT);
-  // 周の数だけ複製が並ぶので、中央に近いスライドと、前に近かったスライドだけを書き換える。
   const near = new Set<number>();
   for (const center of [focus, middleLapFocus]) {
     for (let index = Math.floor(center); index <= Math.ceil(center); index++) {
@@ -177,7 +169,6 @@ export function GameSelectionCarousel({
   const [activeSlide, setActiveSlide] = useState(
     middleLapSlide(selectedIndex, games.length),
   );
-  // 台紙の全体を描くのは、送り終えて止まった額だけにする。送る間に通り過ぎる額は描き置いた絵を貼る。390×844・dsf3 の計測で、額の見えている範囲を SVG から描き直すと 22ms、描き置いた絵を貼ると 0.4ms かかる。
   const [restingSlide, setRestingSlide] = useState(activeSlide);
   const [mouseDragging, setMouseDragging] = useState(false);
   const count = games.length;
@@ -282,7 +273,6 @@ export function GameSelectionCarousel({
     }
   }, [selectedIndex, count, orderKey, scrollToSlide, focusSlide]);
 
-  // iOS は指を離して端から戻ったときにスクロールの終わりを知らせないので、動きが止んだことでも止まったとみなす。
   function settleAfterScroll(scroller: HTMLDivElement) {
     window.clearTimeout(settleTimer.current);
     settleTimer.current = window.setTimeout(() => {
@@ -318,7 +308,6 @@ export function GameSelectionCarousel({
     mouseGesture.current = null;
     suppressClick.current = false;
     isNavigating.current = true;
-    // 指が触れている間は周を移せない。
     if (event.pointerType !== "mouse") return;
     const physicalIndex = recenterScroll(event.currentTarget);
     focusSlide(physicalIndex);
@@ -351,7 +340,6 @@ export function GameSelectionCarousel({
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     mouseGesture.current = null;
     if (!gesture.dragged) {
-      // 縦に引いて離した操作は、額を押した操作として受けない。額の中の台紙を縦に送ろうとした操作で、ゲームを開かない。
       suppressClick.current =
         Math.abs(event.clientY - gesture.startY) >= MOUSE_DRAG_SLOP_PX;
       return;
@@ -379,7 +367,6 @@ export function GameSelectionCarousel({
     scrollToSlide(target, "smooth");
   }
 
-  // ゲームのホームへ入る動きは、止まった額の台紙を寄せるので、止まり切る前に押されたら、中央の額をすぐに止まった姿にする。
   const openSlide = useCallback(function openSlide() {
     flushSync(() => setRestingSlide(focusedSlide.current));
   }, []);
@@ -405,11 +392,9 @@ export function GameSelectionCarousel({
         }}
         onScrollEnd={(event) => {
           if (isTouching.current) {
-            // iOS は動いている最中に指で触れると、触れた直後にスクロールの終わりを知らせる。指が触れている間は周を移せないので、止まった扱いにしない。
             const interruptedByTouch =
               performance.now() - touchStartedAt.current < TOUCH_INTERRUPT_MS;
             if (interruptedByTouch) return;
-            // Chromium の端末エミュレーションのタッチは、スクロールが始まると指を離した知らせを届けない。そこでは、スクロールの終わりで指が離れたとみなす。
             isTouching.current = false;
           }
           commitSlide(event.currentTarget);
@@ -467,7 +452,6 @@ export function GameSelectionCarousel({
           games.map((game, index) => {
             const physicalIndex = lap * count + index;
             const active = activeSlide === physicalIndex;
-            // 周を移す前後で描き替えが要らないよう、移す先になる中央の周の複製も選んでいる姿で描く。
             const selected =
               active ||
               physicalIndex ===

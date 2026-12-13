@@ -22,7 +22,6 @@ function canAnimate(): boolean {
   );
 }
 
-/** 盤面の動きで場面を見せないゲームが、`TutorialBoardIntro`・`TutorialStageBoardIntro` を受けて盤面を包むのに使う。 */
 export function TutorialCrossFadeIntroScene({
   scene,
   playing,
@@ -51,8 +50,6 @@ export function TutorialCrossFadeIntroScene({
     }
 
     let active = true;
-    // 上に重ねたゴールの盤面を、始まりの一言と同じく出だしから薄くし、下の始めの盤面をすぐ見せ始める。
-    // 2つの盤面の濃さは足して常に1になるよう、同じ間と緩急で替える。
     const timing = {
       duration: CROSS_FADE_MS,
       easing: MOTION_EASING.enter,
@@ -77,8 +74,6 @@ export function TutorialCrossFadeIntroScene({
     };
   }, [scene, playing, onSceneEnd]);
 
-  // 薄くした2つの盤面を重ねるだけでは、両方に同じく描くところも後ろが透けて一瞬白っぽくなる。
-  // 替える間はゴールの盤面を濃さを足し合わせて重ね、その重なりを周りから切り離して、同じところは同じ濃さのまま保つ。
   return (
     <div className={`relative size-full ${crossFading ? "isolate" : ""}`}>
       <div ref={startRef} className="size-full">

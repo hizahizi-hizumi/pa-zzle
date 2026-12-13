@@ -14,12 +14,6 @@ import {
   type ProblemRandom,
 } from "@/games/problem-seed";
 
-// 0 . 1
-// . . .
-// 2 . . . 3
-// . . .
-// . . 4
-// 辺: 0 = 島0-島1（横）、1 = 島0-島2（縦）、2 = 島1-島4（縦）、3 = 島2-島3（横）。辺2と辺3が交わる。
 const board = parseBridgesBoard(["1.1..", ".....", "1...1", ".....", "..1.."]);
 const initial = createInitialBridgesState(board);
 
@@ -128,7 +122,6 @@ function createRandomBoard(random: ProblemRandom): BridgesBoard {
   return { width, height, islands };
 }
 
-/** 橋をマス目に描き、横と縦の橋が同じマスを通るマスがあるか。 */
 function hasCrossingBridgesNaively(
   randomBoard: BridgesBoard,
   state: BridgesPuzzleState,

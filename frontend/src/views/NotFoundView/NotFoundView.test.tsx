@@ -15,7 +15,6 @@ const {
   sideDirection,
 } = _private;
 
-// generouted の Link はテスト環境で別の react-router 実体を参照するため、同じ実体の Link に差し替える。
 vi.mock("@/router", async () => ({
   Link: (await import("react-router")).Link,
 }));
@@ -25,9 +24,7 @@ type ScreenPoint = {
   y: number;
 };
 
-// jsdom はレイアウトを計算しないため、盤面の領域の寸法を固定して座標を決める。
 const area = { width: 390, height: 796 };
-// 画面はマウント時に Math.random からシードを作るため、同じシードになる値を返させて盤面を固定する。
 const jigsawSeed = 1;
 const layout = createNotFoundJigsawLayout(area, jigsawSeed);
 const [upperPiece] = layout.zeroPieces;

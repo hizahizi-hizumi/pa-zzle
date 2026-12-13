@@ -6,7 +6,6 @@ import type { PlayHeaderMetric } from "@/components/play-header-metric";
 import { formatElapsedTime } from "@/lib/format-elapsed-time";
 import { cn } from "@/lib/utils";
 
-/** 狭い幅で行を分けるときも、同じ行に残す計測値のまとまり。 */
 type PlayHeaderMetricGroup = readonly PlayHeaderMetric[];
 
 type PlayHeaderSummaryProps = {
@@ -16,12 +15,10 @@ type PlayHeaderSummaryProps = {
 
 const metricsPerGroup = 2;
 
-/** ゲームが桁数を渡さない回数は2桁分の幅を取り、10回目で周りの計測値が横へ動かないようにする。 */
 const defaultCountReservedDigits = 2;
 
 type MetricRowLayout = { row: string; groupSeparator: string };
 
-// 計測値が1行に収まる幅の目安は項目数で決まる。Tailwindが静的に読み取れるよう、クラス名を列挙する。
 const threeMetricsLayout: MetricRowLayout = {
   row: "flex-col @[14.5rem]:flex-row @[14.5rem]:justify-center @[14.5rem]:gap-2",
   groupSeparator: "hidden @[14.5rem]:inline",

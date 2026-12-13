@@ -3,10 +3,6 @@ type EdgeKnob = "tab" | "blank";
 
 export const JIGSAW_STRIP_CELL_COUNT = 5;
 
-/**
- * 凸凹の大きさ。頭の半径はマスの辺に対する比で決め、根元の丸みと頭の中心までの距離は
- * 戻るアイコン（lucide の puzzle と同じ比率）にそろえる。
- */
 const KNOB_HEAD_RATIO = 0.15;
 const KNOB_FILLET_TO_HEAD = 0.4;
 const KNOB_CENTER_TO_HEAD = 1.13;
@@ -23,7 +19,6 @@ export type JigsawStrip = {
   width: number;
   height: number;
   cellOutlines: readonly string[];
-  /** 隣り合うマスの境目。継ぎ目の凸は埋まっていく向き（右）にそろえる。 */
   seams: readonly string[];
 };
 
@@ -42,10 +37,6 @@ function add(point: Point, direction: Point, distance: number): Point {
   };
 }
 
-/**
- * 辺 from→to の中点に置く凸凹を、辺の始点の直後から終点の直前までのパスとして返す。
- * 輪郭は時計回りに辿るので、辺の進む向きの左手側が外側になる。凸は外側へ、凹は内側へ出す。
- */
 function knobPath(
   from: Point,
   to: Point,
@@ -61,7 +52,6 @@ function knobPath(
 
   const middle = add(from, along, length / 2);
   const headCenter = add(middle, outward, centerDistance * sign);
-  // 根元の丸みの円は、辺と頭の円の両方に接する。
   const filletOffset = Math.sqrt(
     (headRadius + filletRadius) ** 2 - (centerDistance - filletRadius) ** 2,
   );
@@ -89,10 +79,8 @@ function knobPath(
   ].join("");
 }
 
-/** 1マスの辺の長さ `cellSize` の帯を、1単位=1pxの座標で組み立てる。 */
 export function createJigsawStrip(cellSize: number): JigsawStrip {
   const headRadius = cellSize * KNOB_HEAD_RATIO;
-  // 上の辺の凸が収まるよう、帯の本体を凸の突き出しの分だけ下げる。
   const top = Math.ceil(headRadius * (KNOB_CENTER_TO_HEAD + 1));
   const bottom = top + cellSize;
   const lastIndex = JIGSAW_STRIP_CELL_COUNT - 1;

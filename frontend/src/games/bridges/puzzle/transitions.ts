@@ -9,7 +9,6 @@ import type {
 
 export type BridgesEdgeChange =
   | { kind: "changed"; state: BridgesPuzzleState }
-  // 交わる辺に橋があるので架けなかった。`crossingEdges` はその橋のある辺の番号。
   | { kind: "blocked"; crossingEdges: readonly number[] };
 
 export type BridgesCycleDirection = "forward" | "backward";

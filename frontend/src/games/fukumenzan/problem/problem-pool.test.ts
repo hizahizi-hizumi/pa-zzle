@@ -30,10 +30,6 @@ import {
 } from "@/games/fukumenzan/puzzle/state";
 import { createProblemId } from "@/games/problem-id";
 
-/**
- * 解を数える探索。一の位の桁から順に出た文字へ違う数字を割り当て、全部の文字が埋まったら規則で確かめる。
- * 途中では、一の位から続いて埋まった桁の足し算が合わない割り当てだけを打ち切る。
- */
 function countSolutions(equation: FukumenzanEquation, limit: number): number {
   const { letters, columns } = getFukumenzanEquationStructure(equation);
   const columnLetters = columns.map(({ addendLetters, resultLetter }) => [
@@ -41,8 +37,6 @@ function countSolutions(equation: FukumenzanEquation, limit: number): number {
     resultLetter,
   ]);
   const order = [...new Set(columnLetters.flat())];
-  // 一の位から続いて埋まった桁だけを確かめる。前の桁の繰り上がりが決まらない桁は確かめられないので、
-  // 埋まっていない桁より上は、その桁が埋まるまで確かめない。
   const filledColumnCounts = order.map((_, depth) => {
     const assigned = new Set(order.slice(0, depth + 1));
     const firstUnfilled = columnLetters.findIndex(

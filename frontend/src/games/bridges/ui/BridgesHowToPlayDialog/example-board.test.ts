@@ -54,7 +54,6 @@ function pressBackward(
   });
 }
 
-/** 例の盤面の、2島の間の辺。 */
 function edgeOf(
   definition: BridgesHowToPlayExample,
   from: number,
@@ -405,7 +404,6 @@ describe("島を選んでから相手の島を押す操作の例の場合", () =
   const source = selectHint?.kind === "select" ? selectHint.island : -1;
   const edge = pairHint?.kind === "pair" ? pairHint.edge : -1;
   const selected = selectBridgesExampleIsland(start, source);
-  // 盤面は、相手の島を押すと、選びを解いた知らせの後に橋を回す手を送る。
   const released = selectBridgesExampleIsland(selected, null);
 
   test("触る前は、選ぶ島に手がかりを付けること", () => {

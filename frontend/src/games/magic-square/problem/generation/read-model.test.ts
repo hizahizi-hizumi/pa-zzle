@@ -3,11 +3,7 @@ import { readMagicSquare } from "@/games/magic-square/problem/generation/read-mo
 import { magicSquareReadingParts } from "@/games/magic-square/problem/generation/reading-parts";
 import { hashProblemSeed } from "@/games/problem-seed";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の read_solve の記録。
-// difficulty-reference.json は、同じ場所の magic_square_difficulty.expected.json（88 候補）から、突き合わせる項目だけを残したもの。
-// 部品で読んだ記録は、[状態, [[段, 巡, 見つかったマスの数, 決まったマス], …]] の JSON の FNV-1a の上位 6 桁で持つ。
 
-/** [段, 巡, 決まったマス, 見つかったマスの数, 使った読み, 組の数を他で使ったか, 1巡目の組の数, 1巡目の鎖の列の数の最大] */
 type ReferenceStep = [
   number,
   number,
@@ -44,7 +40,6 @@ describe("readMagicSquare", () => {
   const cases = reference.cases.map((entry) => [entry.id, entry] as const);
 
   describe("基準の読み方の場合", () => {
-    /** 調査コードの記録と、同じ盤面を基準の読み方で読んだ結果。 */
     const readCases = reference.cases.map(
       (entry) =>
         [entry.id, entry, readMagicSquare(entry.size, entry.givens)] as const,
@@ -105,7 +100,6 @@ describe("readMagicSquare", () => {
   });
 
   describe("与える数が答えに合わない場合", () => {
-    // 1行目の残りが 34 − (1 + 2 + 3) = 28 で、16 を超える。
     const givens = [1, 2, 3, 0, ...Array(12).fill(0)];
 
     test("矛盾として止まること", () => {

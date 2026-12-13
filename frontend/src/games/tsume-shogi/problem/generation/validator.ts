@@ -10,47 +10,25 @@ import {
 import type { TsumeShogiPosition } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiSearchPosition } from "@/games/tsume-shogi/puzzle/search-position";
 
-/**
- * 詰将棋の strict validator。品質の状態を1つの真偽値に潰さず、項目ごとに持つ。
- *
- * - `accepted`: V1 で提供できる完全作。
- * - `unsupported`: 作品として成り立ちうるが、V1 の supported subset の外（合駒が作意に現れる、合駒の数え方や2手変長で解釈が割れる）。
- * - `invalid`: 指定の手数の完全作として成り立たない（不詰・早詰・作意線上の余詰・駒余り）。
- */
 export type TsumeShogiVerdict = "accepted" | "unsupported" | "invalid";
 
 export type TsumeShogiQualityIssue =
   | "noMate"
   | "prematureMate"
-  /** 作意の攻方の手番のどこかで、残りの手数以内に詰む王手が2つ以上ある。 */
   | "mainLineAlternative"
   | "leftoverPieces"
   | "interpositionInMainLine"
-  /**
-   * 玉方の合駒を逃れに数えないと、最短の詰み手数、作意の攻方の手番で残りの手数以内に詰む王手の数、
-   * または作意の手順が変わる（無駄合の解釈で答えが変わりうる）。
-   */
   | "interpositionSensitive"
-  /**
-   * 2手変長の規則（玉方が2手長く逃れる手順が駒余りなら、2手短い駒余りでない手順を作意とする）を玉方の手番1か所に当てはめると、
-   * より短く詰むか、作意の攻方の手番で別の王手でも詰む（2手変長の解釈で答えが変わりうる）。
-   * ほかの状態で `invalid` と決まる問題では調べない。
-   */
   | "longerVariationSensitive"
-  /** 作意の玉方の手番のどこかで、作意と同じ手数になる応手が2つ以上ある（変化同手数）。判定は変えない。 */
   | "equalLengthVariation";
 
 export type TsumeShogiValidation = {
   verdict: TsumeShogiVerdict;
   issues: TsumeShogiQualityIssue[];
   plies: number;
-  /** 指定の手数以内で最短の詰み手数。 */
   shortestMatePlies: number | null;
-  /** 最短の詰みの作意。 */
   mainLine: TsumeShogiMainLine | null;
-  /** 玉方の合駒を逃れに数えないときの、指定の手数以内で最短の詰み手数。 */
   shortestMatePliesIgnoringInterposition: number | null;
-  /** 玉方の合駒を逃れに数えないときの、作意の攻方の手番ごとの残りの手数以内に詰む王手の数。 */
   matingCheckCountsIgnoringInterposition: number[];
 };
 
@@ -137,7 +115,6 @@ export function validateTsumeShogiProblem(
     ) {
       issues.push("interpositionSensitive");
     }
-    // 2手変長の判定は重いので、ほかの状態で既に invalid と決まる問題では調べない。
     if (
       !issues.some((issue) => invalidIssues.includes(issue)) &&
       isLongerVariationSensitive(root, mainLine, strict)
@@ -214,10 +191,6 @@ function countMatingChecksAlongMainLine(
   return counts;
 }
 
-/**
- * 作意の攻方の手番ごとに、2手変長の規則で詰むとみなせる王手を数え、厳密な数と違うか、残りの手数より2手短く詰むとみなせる
- * 王手があるかを調べる。
- */
 function isLongerVariationSensitive(
   root: TsumeShogiSearchPosition,
   mainLine: TsumeShogiMainLine,
@@ -252,10 +225,6 @@ function isLongerVariationSensitive(
   return false;
 }
 
-/**
- * 玉方の手番の局面で、残り `plies` 手を超えて逃れる応手が、どれもちょうど2手長く詰んで作意が駒余りで終わるなら、
- * 2手変長の規則で `plies` 手以内に詰むとみなす。この手番より先の玉方の手番には規則を当てはめない。
- */
 function isMatedAllowingLongerVariation(
   state: TsumeShogiSearchPosition,
   plies: number,

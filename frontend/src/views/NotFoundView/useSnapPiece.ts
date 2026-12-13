@@ -2,7 +2,6 @@ import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
 
 import type { BoardPoint } from "@/views/NotFoundView/jigsawLayout";
 
-/** 外れている / 離せばはまる距離にある / はまった。 */
 export type SnapPieceStatus = "loose" | "near" | "placed";
 
 type UseSnapPieceOptions = {
@@ -20,7 +19,6 @@ type ActivePointer = {
 const primaryButton = 0;
 const snapVibrationMs = 12;
 
-/** 配置状態は利用側が所有し、このhookはドラッグ中の一時的な移動量だけを持つ。 */
 export function useSnapPiece({
   onStatusChange,
   snapRadius,
@@ -82,7 +80,6 @@ export function useSnapPiece({
     }
 
     event.preventDefault();
-    // jsdom など Pointer Capture を持たない環境でも、ドラッグ自体は要素上のイベントで成立させる。
     event.currentTarget.setPointerCapture?.(event.pointerId);
     activePointer.current = {
       origin: { x: event.clientX, y: event.clientY },
@@ -115,7 +112,6 @@ export function useSnapPiece({
     returnPiece();
   }
 
-  // ポインタ以外の起動（Enter / Space、スイッチコントロールなど）は detail が 0 の click になる。
   function handleClick(event: MouseEvent<HTMLElement>) {
     if (isPlaced || event.detail !== 0) return;
 

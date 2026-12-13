@@ -20,7 +20,6 @@ vi.mock("@/features/zukan/ui/zukan-piece-scene", () => ({
     createZukanPieceScene(...(args as [])),
 }));
 
-/** 動きを減らす設定を `reduced` にする。戻り値は、設定を変えて変化を知らせる関数。 */
 function stubReducedMotion(reduced: boolean): (next: boolean) => void {
   let matches = reduced;
   const listeners = new Set<() => void>();
@@ -52,7 +51,6 @@ function model(): HTMLCanvasElement | null {
   return document.querySelector("canvas[data-zukan-piece-model]");
 }
 
-/** 立体の場面の読み込みと、画面の行き来・結果の演出の終わりを待つ。 */
 async function settle() {
   await act(async () => {
     await vi.dynamicImportSettled();
@@ -127,7 +125,6 @@ describe("ZukanResultPiece", () => {
       let aligning: Promise<void> | null;
 
       beforeEach(() => {
-        // 揃える動きを進めず、隠れたことだけで揃え終えるかを見る。
         vi.stubGlobal(
           "requestAnimationFrame",
           vi.fn(() => 1),

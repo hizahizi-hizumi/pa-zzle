@@ -5,10 +5,6 @@ import {
   listHitofudePuzzleOpenCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 
-/**
- * 道を作った入力処理を信頼せず、規則だけで確かめる。
- * 問題は一意解なので、保存した解との一致は要らない。
- */
 export function isHitofudePuzzleSolved(
   board: HitofudePuzzleBoard,
   path: readonly number[],
@@ -59,10 +55,6 @@ export function isHitofudePuzzleDeadEnd(
   return listUnvisitedNeighbors(adjacency, new Set(path), head).length === 0;
 }
 
-/**
- * 今の道のまま延ばしても全マスを通れないと、盤面から機械的に分かる未通過マス。
- * - `deadEndCells`: 入れる隣が1つだけで、道の終点にしかなれないマス。
- */
 export type HitofudePuzzleStranding = {
   isolatedCells: readonly number[];
   deadEndCells: readonly number[];
@@ -120,7 +112,6 @@ export function findHitofudePuzzleStranding(
   const separatedCells = unvisitedCells.filter((cell) => !reachable.has(cell));
   const stranding = {
     isolatedCells,
-    // 終点は1つなので、2つ以上あるときだけ挙げる。
     deadEndCells: deadEndCells.length >= 2 ? deadEndCells : [],
     separatedCells,
   };

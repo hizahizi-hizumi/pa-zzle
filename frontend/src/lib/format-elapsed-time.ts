@@ -15,7 +15,6 @@ export function formatElapsedTime(elapsedMs: number): string {
   return `${padTwoDigits(minutes)}:${padTwoDigits(seconds)}`;
 }
 
-// 基準時間は秒未満を含む式から求まるため、切り捨てると基準の意味がずれる。
 export function formatElapsedTimeWithTenths(elapsedMs: number): string {
   const totalSeconds = elapsedMs / 1_000;
   const minutes = Math.floor(totalSeconds / 60);

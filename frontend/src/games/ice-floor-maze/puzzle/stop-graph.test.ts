@@ -5,10 +5,6 @@ const { exploreIceFloorMazeStops, listIceFloorMazeStopMoves } =
   stopGraphPrivate;
 
 describe("exploreIceFloorMazeStops", () => {
-  // 0  #  2
-  // 3  4  5
-  // 6  7  #
-  // 2 へは 0→6→7→4→5→2 と5手かかる。
   const board = parseIceFloorMazeBoard([".#.", "...", "..#"]);
   const origin = 0;
 
@@ -57,8 +53,6 @@ describe("exploreIceFloorMazeStops", () => {
   });
 
   describe("研究用 Python の固定盤面の場合", () => {
-    // docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_supply_experiment.py の random_board_candidates で作った盤面と開始位置。
-    // 期待値は同じ盤面に対する explore の dist。
     const cases = [
       {
         name: "8×8",

@@ -6,7 +6,6 @@ import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
 
 type LiquidProps = {
   contents: WaterSortBottle;
-  /** 同じ試薬が上から注がれている間 `true`。いちばん上の液面を消し、注がれる液とひとつに見せる。 */
   receivingSameReagent?: boolean;
 };
 
@@ -23,7 +22,6 @@ export function Liquid({
         className="absolute inset-x-0"
         style={{
           bottom: `${run.startSlot * 25}%`,
-          // 段の境目に地が透けないよう、上の段へわずかに重ねる。
           height: `calc(${run.slotCount * 25}% + 0.5px)`,
           backgroundColor: getReagentColor(run.colorIndex),
         }}

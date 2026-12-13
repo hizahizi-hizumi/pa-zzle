@@ -18,9 +18,6 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/**
- * 問題集の1問。問題の identity の `seed`（記法は `MagicSquareProblemIdentity`）と、読みの量（`MagicSquareReadingWorkload`）。
- */
 export type MagicSquareProblemPoolEntry = readonly [
   seed: string,
   stuckPlaceCount: number,
@@ -38,10 +35,6 @@ type MagicSquareProblemPool = {
   levels: Record<MagicSquareDifficulty, readonly MagicSquareProblemPoolEntry[]>;
 };
 
-/**
- * レベルごとの問題。`scripts/generate-magic-square-problem-pool.ts` で作り、どれも完全な解法器で答えが1つで、
- * 読み方の部品の1〜3つの組み合わせの全部でそのレベルになると確かめた。
- */
 const problemPool = problemPoolJson as unknown as MagicSquareProblemPool;
 
 export function toMagicSquarePoolIdentity([
@@ -86,14 +79,12 @@ const poolIndex = createProblemPoolIndex<
   MagicSquareProblemPoolEntry
 >(problemPool.levels, toMagicSquarePoolIdentity);
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listMagicSquarePoolProblemIds(
   difficulty: MagicSquareDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findMagicSquarePoolEntryByProblemId(
   difficulty: MagicSquareDifficulty,
   problemId: string,
@@ -101,17 +92,12 @@ export function findMagicSquarePoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/**
- * 始めたときの盤面を見れば分かる、問題の特徴。
- * - `emptyLineCount`: マスが全部空いている列（縦・横・斜め）の本数。
- */
 export type MagicSquareProblemFeatures = {
   size: number;
   givenCount: number;
   emptyLineCount: number;
 };
 
-/** 図鑑の絞り込みでレベルの全問について求めるので、問題を復元せず問題集の項目から数える。 */
 export function findMagicSquarePoolProblemFeatures(
   difficulty: MagicSquareDifficulty,
   problemId: string,

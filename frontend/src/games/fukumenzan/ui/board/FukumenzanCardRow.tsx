@@ -20,38 +20,18 @@ type FukumenzanCardRowProps = {
   selection: FukumenzanSelection;
   drag: FukumenzanCardDrag | null;
   interactionDisabled: boolean;
-  /** メモの切り替え。オンの間は、札を鉛筆で書く数字として描き、空いた所にも入っている数字を淡く書いて押せるようにする。 */
   notesMode: boolean;
   getCardHandlers: (digit: FukumenzanDigit) => FukumenzanInputHandlers;
   getEmptySlotHandlers: (digit: FukumenzanDigit) => FukumenzanInputHandlers;
-  /** 遊び方の例で、札かその札の空いた場所に重ねる、押す所の手がかり。 */
   hint?: { digit: FukumenzanDigit; content: ReactNode } | null;
-  /** 遊び方の例で見せる札。渡さなければ10枚を並べる。 */
   shownDigits?: readonly FukumenzanDigit[];
-  /**
-   * 指のスクロールを止める所。渡さなければ札と空いた場所の全部で止める。
-   * `cards` は運べる札だけで止め、押すだけの空いた場所では止めない（遊び方の例）。
-   */
   scrollLock?: "all-slots" | "cards";
-  /**
-   * 札の段の組み方。
-   * - `fit`: 画面の幅で決める（スマホの幅では2段、広い画面では1段）。
-   * - `example`: 遊び方の例と図。札の大きさと間は例の根が CSS 変数で渡し、見せる札を中央にそろえて並べる。
-   */
   layout?: "fit" | "example";
 };
 
 const slotClassName =
   "relative flex h-full min-w-0 select-none items-center justify-center [-webkit-touch-callout:none] [container-type:size] rounded-[14%] outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-solid";
 
-/**
- * 0〜9 の札を、数字の順に決まった場所へ並べる。スマホの幅では 0〜4 と 5〜9 の2段、広い画面では1段にする。
- * 文字に入れた札は列から抜け、その場所は空いた枠になる。
- * メモがオンの間は、札を厚紙の面でなく、点線の縁の中に細い字で書いた鉛筆の数字として描き、押すと候補を書くと分かるようにする。
- * 文字を選んでいれば、その文字に書いた候補の数字に盤面の候補と同じ地を敷く。ほかの文字に入っている数字は、空いた所に淡く
- * 書き、押して候補を書くか消せるようにする。札の入った文字を選んでいる間は候補を書けないので、鉛筆の札を淡くして押せない
- * 姿にする（押しても何もしない）。
- */
 export function FukumenzanCardRow({
   puzzleState,
   selection,
@@ -84,17 +64,15 @@ export function FukumenzanCardRow({
         layout === "fit"
           ? [
               "auto-rows-[3.25rem] grid-cols-5 gap-1.5",
-              // 1段に10枚だと 320px の幅で札が約26px と押しにくいので、狭い画面では2段にして札の幅を指の大きさに近づける。
               shownDigits.length > 5 &&
                 "sm:auto-rows-[4.5rem] sm:grid-cols-10 sm:gap-2",
             ]
-          : // 札の大きさと間は、遊び方の例の根（`--fukumenzan-example-card-*`）が決める。
+          : 
             "grid-cols-[repeat(var(--fukumenzan-card-columns),var(--fukumenzan-example-card-width))] auto-rows-(--fukumenzan-example-card-height) justify-center gap-(--fukumenzan-example-card-gap) sm:grid-cols-[repeat(var(--fukumenzan-card-columns-wide),var(--fukumenzan-example-card-width))]",
       )}
       style={
         layout === "example"
           ? ({
-              // スマホの幅では本番と同じく1段に5枚まで、広い画面では本番と同じく1段に並べる。
               "--fukumenzan-card-columns": Math.min(shownDigits.length, 5),
               "--fukumenzan-card-columns-wide": shownDigits.length,
             } as CSSProperties)
@@ -172,16 +150,12 @@ export function FukumenzanCardRow({
 
 type PencilDigitProps = {
   digit: FukumenzanDigit;
-  /** 選んだ文字に候補として書いてある数字。盤面の候補と同じ地を敷く。 */
   written: boolean;
-  /** ほかの文字に入っている数字。空いた所に淡く書く。 */
   used?: boolean;
   lifted?: boolean;
-  /** 札の入った文字を選んでいて、候補を書けない。縁ごと淡くする。 */
   blocked?: boolean;
 };
 
-/** メモの間の札。厚紙の面の代わりに、点線の縁の中に盤面の候補と同じ細い字で書いた、鉛筆の数字。 */
 function PencilDigit({
   digit,
   written,

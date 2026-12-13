@@ -132,7 +132,6 @@ describe("BridgesHowToPlayDialog", () => {
 
     test("採点のタブに、0点になる時間の幅を score.ts の倍率から出すこと", () => {
       const panel = openTab("採点");
-      // 文は文節ごとの要素に分けて描くので、まとまりの文字として確かめる。
       const scoringText = panel.textContent;
 
       expect(scoringText).toContain(
@@ -150,7 +149,6 @@ describe("BridgesHowToPlayDialog", () => {
       render(<BridgesHowToPlayDialog open onClose={onClose} />);
       const panel = openTab("操作");
       pairBoard = within(panel).getAllByRole("group", { name: /盤面/ })[2]!;
-      // 3×3 の盤面（周りに 0.4 マスの海）を、マス1つ 100px で置き、右上の3を押して離す。
       vi.spyOn(pairBoard, "getBoundingClientRect").mockReturnValue(
         new DOMRect(0, 0, 380, 380),
       );

@@ -5,7 +5,6 @@ import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/sli
 import type { DifficultyLevel } from "@/games/difficulty";
 import { SlidePuzzleHomeView } from "@/views/SlidePuzzleHomeView";
 
-// 画面のつなぎを確かめるのに問題集の全問は要らず、全問の台紙を描くと重いので、各レベルの先頭の数問に絞る。
 vi.mock(
   "@/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry",
   async (importOriginal) => {
@@ -40,7 +39,6 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("SlidePuzzleHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 

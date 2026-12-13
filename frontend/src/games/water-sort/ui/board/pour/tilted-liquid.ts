@@ -9,14 +9,12 @@ type Polygon = readonly TubePoint[];
 
 export type TubeSegment = readonly [TubePoint, TubePoint];
 
-/** 液が寄れる上の端。傾けると、立てたときの4段目より上の首にも液が寄る。 */
 const NECK_TOP = TUBE_MOUTH_RATIO * 100;
 const BOTTOM_ARC_SEGMENTS = 16;
 const SEARCH_STEPS = 30;
 
 const interior: Polygon = createInterior();
 
-/** 管の内側。底は浅い楕円で、立てたときの見え方（`LIQUID_BOX_STYLE` の丸み）と同じ形にする。 */
 function createInterior(): Polygon {
   const { left, right, bottom, bottomDepth } = TUBE_INNER;
   const centerX = (left + right) / 2;
@@ -35,7 +33,6 @@ function createInterior(): Polygon {
   return [[left, NECK_TOP], [right, NECK_TOP], ...arc];
 }
 
-/** 試験管の中で見た、下（重力）の向き。 */
 function getDown(tiltDeg: number): TubePoint {
   const radian = (tiltDeg * Math.PI) / 180;
   return [Math.sin(radian), Math.cos(radian)];
@@ -45,7 +42,6 @@ function depthOf([x, y]: TubePoint, down: TubePoint): number {
   return x * down[0] + y * down[1];
 }
 
-/** `keepDeeper` なら深さ `level` より深い側、そうでなければ浅い側を残す。 */
 function clipByLevel(
   polygon: Polygon,
   down: TubePoint,
@@ -84,13 +80,11 @@ function areaOf(polygon: Polygon): number {
 
 const UPRIGHT_DOWN: TubePoint = [0, 1];
 
-/** 立てたときに下から `slots` 段（小数も取る）まで満ちる液の量（面積）。 */
 function getVolume(slots: number): number {
   const surfaceY = TUBE_INNER.bottom - TUBE_SLOT_HEIGHT * slots;
   return areaOf(clipByLevel(interior, UPRIGHT_DOWN, surfaceY, true));
 }
 
-/** `slots` 段の液が溜まったときの液面の深さ。 */
 function getLevel(down: TubePoint, slots: number): number {
   const target = getVolume(slots);
   const depths = interior.map((point) => depthOf(point, down));
@@ -107,17 +101,12 @@ function getLevel(down: TubePoint, slots: number): number {
   return (shallow + deep) / 2;
 }
 
-/** 右へ `tiltDeg` 度傾けたとき、口の右の縁からこぼれずに残せる液の量（面積）。 */
 function getRetainedVolume(tiltDeg: number): number {
   const down = getDown(tiltDeg);
   const lip: TubePoint = [TUBE_INNER.right, NECK_TOP];
   return areaOf(clipByLevel(interior, down, depthOf(lip, down), true));
 }
 
-/**
- * 残っている `slots` 段の液が、ちょうど口の縁に届く傾き（度、向きを除いた大きさ）。
- * 満ちているほど浅く、残りが少ないほど深い。液が無ければ管が水平になる 90 度。
- */
 export function getLipReachingTiltDeg(slots: number): number {
   const target = getVolume(slots);
   let low = 0;
@@ -138,7 +127,6 @@ export function getLipReachingTiltDeg(slots: number): number {
 
 export type TiltedLiquidRun = {
   colorIndex: number;
-  /** 下から数えた段の始まりと終わり。 */
   fromSlot: number;
   toSlot: number;
 };
@@ -149,15 +137,11 @@ export type TiltedLiquidLayer = {
 };
 
 export type TiltedLiquid = {
-  /** `runs` と同じ順。注ぎ出して量の無い層は、点を持たない。 */
   layers: readonly TiltedLiquidLayer[];
-  /** 層と層の境目の線。 */
   boundaries: readonly TubeSegment[];
-  /** 液面の線。液が無ければ `null`。 */
   surface: TubeSegment | null;
 };
 
-/** 深さ `level` の水平な線が、管の内側を横切る区間。 */
 function getLevelSegment(down: TubePoint, level: number): TubeSegment | null {
   const across: TubePoint = [down[1], -down[0]];
   const onLevel = clipByLevel(interior, down, level, true).filter(
@@ -174,14 +158,6 @@ function getLevelSegment(down: TubePoint, level: number): TubeSegment | null {
   return first && last ? [first, last] : null;
 }
 
-/**
- * `tiltDeg` 度傾けた試験管の中で、`runs` の層が `amount` 段まで残っているときの形。液面と層の境目は水平にする。
- * 座標は試験管の形の座標（幅 36・高さ 100、上が y=0）で、試験管と一緒に傾く。
- * 傾きは試験管の回し方（CSS の rotate、時計回りが正）で、口のある上の端の中央を中心に回す。
- * `amount` より上の層は、もう注ぎ出している。
- * `outflowDepth` は、口から流れ出ている液の厚み（液面から測った深さ）。液面の層を少なくともこの厚みで描き、
- * 層の残りが薄くなっても、流れと同じ色の液が口まで続いて見えるようにする。その分は下の層から取る。
- */
 export function getTiltedLiquid(
   runs: readonly TiltedLiquidRun[],
   amount: number,
@@ -201,7 +177,6 @@ export function getTiltedLiquid(
   }
 
   const surfaceLevel = amount > 0 ? levelOf(amount) : null;
-  // 層の境目の深さは、液面から `outflowDepth` までの間には置かない。
   function boundaryLevelOf(slots: number): number {
     const level = levelOf(slots);
     return surfaceLevel === null || slots <= 0
@@ -246,7 +221,6 @@ export function getTiltedLiquid(
   };
 }
 
-/** 中身（下から順の色番号）を、同じ試薬が続く段をひとつの層にまとめる。 */
 export function getTiltedLiquidRuns(
   contents: readonly number[],
 ): TiltedLiquidRun[] {
@@ -262,7 +236,6 @@ export function getTiltedLiquidRuns(
   return runs;
 }
 
-/** 管の内側の形（試験管の形の座標）。傾けた液の線を、管の内側で切るのに使う。 */
 export const TUBE_INTERIOR_POINTS: readonly TubePoint[] = interior;
 
 export const _private = { getVolume, areaOf };

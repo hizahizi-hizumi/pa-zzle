@@ -11,15 +11,15 @@ import { goalFigure } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/f
 import { HowToPlayBoard } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。どのタイルがどこにあるかを読み取れる長さにする。 */
+
 const GOAL_START_HOLD_MS = 900;
 
-/** 1手ずつスライドさせる間。前の手のタイルが収まってから、どのタイルを押したかを目で追える長さにする。 */
+
 const GOAL_SLIDE_INTERVAL_MS = 550;
 
 type SlidOperation = Extract<SlidePuzzleOperation, { type: "slid" }>;
 
-/** 始まりの盤面から、本番のスライドで1手ずつ並べていく知らせ。最後の手で完成する。 */
+
 const goalOperations: readonly SlidOperation[] = listGoalOperations();
 
 function listGoalOperations(): SlidOperation[] {
@@ -46,17 +46,17 @@ function listGoalOperations(): SlidOperation[] {
 
 const goalBoard = goalOperations.at(-1)?.boardAfter ?? goalFigure.start;
 
-/** `step` 手目までスライドさせた盤面。 */
+
 function getBoardAt(step: number): SlidePuzzleBoard {
   return goalOperations[step - 1]?.boardAfter ?? goalFigure.start;
 }
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から本番と同じスライドで1手ずつ並べ、完成したら本番のクリアの波を返す。音は鳴らさない。
- * 並べている途中とクリアの波の途中に盤面を押すと、残りを飛ばして、完成した最後の姿をすぐ見せる。
- * 完成した後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、完成した盤面を動かさずに見せる。
- */
+
+
+
+
+
+
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   const [step, setStep] = useState(0);
@@ -119,7 +119,7 @@ export function GoalPlayback() {
           <HowToPlayBoard
             board={skipped ? goalBoard : getBoardAt(step)}
             size="goal"
-            // 見せ直しても本番の盤面が同じ知らせとみなさないよう、見せた回数ごとに番号を分ける。
+
             operation={
               operation === null
                 ? null

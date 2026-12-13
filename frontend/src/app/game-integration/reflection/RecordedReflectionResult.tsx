@@ -20,7 +20,6 @@ export function RecordedReflectionResult(props: RecordedReflectionResultProps) {
   const { screenProps, diagnostics } = useRecordedGameResult(
     props,
     function createDiagnosticSnapshot(buildRevision) {
-      // 検証情報は問題集の中の位置から難易度分析を引くので、問題集から問題を探して作る。
       const pooled = restoreReflectionProblem(props.problemIdentity);
       return pooled
         ? createReflectionDiagnosticSnapshot({

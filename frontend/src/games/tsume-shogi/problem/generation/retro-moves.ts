@@ -17,14 +17,8 @@ import {
   tsumeShogiHandPieceTypes,
 } from "@/games/tsume-shogi/puzzle/position";
 
-/**
- * 逆算の1段: 攻方の手番の局面 P から、攻方の王手 a と玉方の応手 d を1組さかのぼった局面 P' の候補を作る。
- * 盤面と攻方の持駒を書き換えて候補を作り、P' から a・d を順に指すと P に戻ることを合法手の判定で確かめる。
- * 駒の動きの形は書き換えの候補を絞るためだけに使い、合法かどうかは `puzzle/` の判定に任せる。
- */
 
 export type TsumeShogiRetroStep = {
-  /** さかのぼった局面（攻方の手番）。 */
   position: TsumeShogiPosition;
   attackerMove: TsumeShogiMove;
   defenderMove: TsumeShogiMove;
@@ -37,7 +31,6 @@ type EditablePosition = {
   attackerHand: Record<TsumeShogiHandPieceType, number>;
 };
 
-/** 玉方の駒が取る攻方の駒の候補。成駒は龍・馬・とだけにし、候補の数を抑える。 */
 const capturableAttackerTypes: readonly TsumeShogiPieceType[] = [
   "rook",
   "bishop",
@@ -161,7 +154,6 @@ const rangingTypes: ReadonlySet<TsumeShogiPieceType> = new Set([
   "horse",
 ]);
 
-/** `type` の駒が `to` へ1手で動く前にいた可能性のあるマス。向き（前後）は見ず、距離の形だけで絞る。 */
 function listPossibleSources(
   type: TsumeShogiPieceType,
   to: TsumeShogiSquare,
@@ -188,7 +180,6 @@ function listPossibleSources(
   return sources;
 }
 
-/** 攻方の駒が成れる動きか（動く前か後が敵陣）。 */
 function isPromotionPossible(
   from: TsumeShogiSquare,
   to: TsumeShogiSquare,
@@ -205,10 +196,6 @@ function cloneEditable(editable: EditablePosition): EditablePosition {
 
 type DefenderRetro = { editable: EditablePosition; move: TsumeShogiMove };
 
-/**
- * 玉方の応手 d をさかのぼった局面（玉方の手番になる前、攻方の王手の後の局面 Q）の盤面の候補。
- * 玉方の駒は成らずに動いたものとし、合駒（駒箱からの打ち）は作意に現れない範囲なので作らない。
- */
 function listDefenderRetros(editable: EditablePosition): DefenderRetro[] {
   const retros: DefenderRetro[] = [];
   for (const [index, piece] of editable.cells.entries()) {
@@ -296,10 +283,6 @@ function listAttackerRetros(editable: EditablePosition): AttackerRetro[] {
   return retros;
 }
 
-/**
- * 返す候補は、P' から攻方の王手 a・玉方の応手 d を順に指すと P になることを確かめてある。
- * P' が詰将棋として成り立つか（手数・余詰・駒余りなど）はまだ見ない。
- */
 export function* generateTsumeShogiRetroSteps(
   position: TsumeShogiPosition,
   shuffle: <T>(values: readonly T[]) => T[],

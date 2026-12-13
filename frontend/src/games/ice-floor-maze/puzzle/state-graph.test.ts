@@ -17,7 +17,6 @@ import {
   type IceFloorMazeStateGraph,
 } from "@/games/ice-floor-maze/puzzle/state-graph";
 
-/** ゴールで止まった状態への最短の手順のうち、各手で上・右・下・左の順に先の向きを選んだもの。 */
 function findFirstShortestSolution(
   graph: IceFloorMazeStateGraph,
   goal: number,
@@ -99,10 +98,6 @@ const stepByDirection = {
   left: [-1, 0],
 } as const satisfies Record<IceFloorMazeDirection, readonly [number, number]>;
 
-/**
- * 研究用 Python の slow_moves と同じ、盤面の文字と塊のあるマスを1マスずつ書き換える独立の実装。
- * 崩れたもろい岩は `.`、割れた薄い氷は `w`、押し出した雪は `.`、雪山は `P`。動けなければ `null`。
- */
 function slideOneCellAtATime(
   board: IceFloorMazeBoard,
   grid: readonly string[],
@@ -189,8 +184,6 @@ function slideOneCellAtATime(
 }
 
 describe("exploreIceFloorMazeStates", () => {
-  // 0 c 2 3 b 5
-  // 6 7 8 9 # 11
   const board = parseIceFloorMazeBoard([".c..b.", "....#."]);
   const origin = createIceFloorMazeInitialState(board, 0);
 
@@ -245,9 +238,6 @@ describe("exploreIceFloorMazeStates", () => {
   });
 
   describe("研究用 Python の生成 v4 の試遊候補の場合", () => {
-    // docs/パズル/導入調査/氷の床迷路/作り直し資料/試遊ページv4.html の9問。期待値は
-    // docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_hardest_generation_experiment.py の explore（ゴールつき）の状態の数と、
-    // reverse_layers・canonical_solution の最短解。
     const candidates = [
       {
         id: "w01",
@@ -634,8 +624,6 @@ describe("exploreIceFloorMazeStates", () => {
   });
 
   describe("研究用 Python の生成 v6 の試遊候補の場合", () => {
-    // 押し出す雪・滑る氷の塊の試遊候補（q01〜q04）。期待値は docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_persistent_generation_experiment.py の
-    // explore（ゴールつき）の状態の数と canonical_solution の最短解（persistent-reference.json と同じ値）。
     const candidates = [
       {
         id: "q01",

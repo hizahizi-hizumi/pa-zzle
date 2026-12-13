@@ -24,7 +24,6 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 export type NanpureProblemPoolEntry = readonly [
   removalTechniqueLimit: NanpureTechnique | null,
   candidateIndex: number,
-  // 実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
   encodedProblem: string,
 ];
 
@@ -39,7 +38,6 @@ const cellsPerHexDigit = 4;
 const maskHexDigitCount = Math.ceil(NANPURE_CELL_COUNT / cellsPerHexDigit);
 const encodedLength = NANPURE_CELL_COUNT + maskHexDigitCount;
 
-/** 行優先の81マスを4マスずつ16進1桁へ詰める。先頭のマスを最上位ビットにし、最後の桁の余りは 0 で埋める。 */
 function encodeMask(bits: readonly boolean[]): string {
   let encoded = "";
   for (let start = 0; start < bits.length; start += cellsPerHexDigit) {
@@ -67,7 +65,6 @@ function decodeMask(encoded: string): boolean[] {
     .slice(0, NANPURE_CELL_COUNT);
 }
 
-/** 解の81桁（数字 1〜9）と、ヒントのマスを 1 とした位置の16進21桁を並べる。 */
 export function encodeNanpurePoolProblem({
   clues,
   solution,
@@ -129,7 +126,6 @@ const poolIndex = createProblemPoolIndex(
   toNanpurePoolIdentity,
 );
 
-/** 難易度の問題集の全問の問題 ID を、問題集の並び順で返す。 */
 export function listNanpurePoolProblemIds(
   difficulty: NanpureDifficulty,
 ): readonly ProblemId[] {
@@ -171,14 +167,10 @@ export function findNanpurePoolEntry(
     : null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。盤面は全問 9×9 なので持たない。 */
 export type NanpureProblemFeatures = {
   clueCount: number;
 };
 
-/**
- * 図鑑の絞り込みでレベルの全問について求めるので、解の読み解きと問題の検査をしない。
- */
 export function findNanpurePoolProblemFeatures(
   difficulty: NanpureDifficulty,
   problemId: string,

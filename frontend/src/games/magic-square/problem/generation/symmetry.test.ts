@@ -6,7 +6,6 @@ import {
   transformMagicSquareGrid,
 } from "@/games/magic-square/problem/generation/symmetry";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_supply.expected.json の group_sizes・cases・transformed・near_pairs。
 
 const caseById = new Map(reference.cases.map((entry) => [entry.id, entry]));
 

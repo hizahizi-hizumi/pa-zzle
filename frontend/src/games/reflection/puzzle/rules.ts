@@ -19,7 +19,6 @@ export type ReflectionTarget = {
   clues: readonly ReflectionClue[];
 };
 
-/** 問題は一意解なので、正解配置とのマスごとの比較は要らない。 */
 export function isReflectionSolved(
   board: ReflectionBoard,
   target: ReflectionTarget,
@@ -32,15 +31,10 @@ export function isReflectionSolved(
   );
 }
 
-/**
- * 光路は逆にたどれるので、正解の盤面で A から入った光が B から n マスで出るなら、B の目標も「退出 n マス」になる。
- * 出た先の目標が違えば、数と種類がたまたま同じでも正解の光路ではないので一致としない。
- */
 export function isReflectionClueMatch(
   clues: readonly ReflectionClue[],
   index: number,
   actual: ReflectionClue,
-  /** 光が出た外周位置の `listReflectionEntries` での番号（吸収では `null`、反射では `index` と同じ）。 */
   exitIndex: number | null,
 ): boolean {
   const clue = clues[index];

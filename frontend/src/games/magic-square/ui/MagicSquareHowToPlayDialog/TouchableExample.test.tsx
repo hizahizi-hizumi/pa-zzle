@@ -53,7 +53,6 @@ afterEach(() => {
   vi.mocked(playRejectionShake).mockClear();
 });
 
-/** 受け付けなかった押し方で揺らした要素（マスか数の札）。 */
 function readShaken(): (Element | null | undefined)[] {
   return vi.mocked(playRejectionShake).mock.calls.map(([element]) => element);
 }
@@ -64,11 +63,6 @@ function readPlayedSounds(): string[] {
     .mock.calls.map(([sound]) => (sound as unknown as { url: string }).url);
 }
 
-/**
- * 例ごとの、見えている判定の言葉と、判定の下に添えたわけ。判定の言葉はどれも同じ場所に重ね、見えていない言葉は読み上げから外す。
- * 重ねた言葉の中にさらに重ねた言葉があるときは、いちばん内側の見えている言葉を読む。
- * わけは、判定の言葉の後ろに空白で区切って続ける。
- */
 function readCaptions(): string[] {
   return screen.getAllByRole("figure").map((figure) => {
     const caption = figure.querySelector("figcaption");
@@ -102,7 +96,6 @@ function getCell(board: number, row: number, column: number): HTMLElement {
   });
 }
 
-/** `board` 番目の盤面の下に並んだ数の札。 */
 function getValue(value: number, board = 0): HTMLButtonElement {
   const pad = screen.getAllByRole("group", { name: "盤面の下に並んだ数" })[
     board
@@ -119,14 +112,12 @@ function readRowSum(board: number): string | undefined {
     .map((label) => label.textContent ?? "")[0];
 }
 
-/** 手がかり（破線の枠と指）を付けた所の要素。 */
 function findHinted(): Element[] {
   return [...document.querySelectorAll("[data-how-to-play-press-hint]")].map(
     (hint) => hint.closest("button") ?? hint,
   );
 }
 
-/** ✓ / ✕ の印を付けた所（マスか数の札）の読み上げ名と、印の向き。 */
 function readMarks(): string[] {
   return [...document.querySelectorAll("[data-how-to-play-verdict-mark]")]
     .flatMap((mark) => {
@@ -158,7 +149,6 @@ function readCellLabel(board: number, row: number, column: number) {
   return getCell(board, row, column).getAttribute("aria-label");
 }
 
-/** 例の盤面から作った面で、1つ目の盤面の `at`（0始まりの行と列）のマスを選んだ状態。 */
 function selectCellState(
   example: MagicSquareHowToPlayExample,
   at: readonly [number, number],

@@ -6,13 +6,11 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 難易度と問題識別情報は完了記録と同じ意味で、難易度は完了記録の比較キーと同じ値になる。 */
 export type PlayAttemptStart = {
   difficulty: string;
   problemIdentity: ProblemIdentity;
 };
 
-/** 離れた時点までの実測値。経過時間や操作回数を、名前付きの0以上の数値で持つ。 */
 export type PlayAttemptProgress = Readonly<Record<string, number>>;
 
 export type PlayAttemptAbandonment = {
@@ -20,11 +18,6 @@ export type PlayAttemptAbandonment = {
   progress: PlayAttemptProgress;
 };
 
-/**
- * 始めたプレイ（プレイ試行）の記録。完了したかどうかは持たず、
- * 同じゲームで同じ時刻に始めた完了記録があるかから導出する。
- * `abandonment` は中断中の進み具合を表し、同じ挑戦への復帰で解除する。
- */
 export type PlayAttempt = {
   gameId: string;
   startedAt: number;
@@ -57,7 +50,6 @@ export function getAbandonedPlayAttempts(
   attempts: readonly PlayAttempt[],
   records: readonly PlayRecord[],
 ): AbandonedPlayAttempt[] {
-  // 記録が数千件あっても試行ごとに全記録を探さないよう、完了したプレイの開始を先にまとめる。
   const clearedStarts = new Set(records.map(toPlayStartKey));
   return attempts.filter(
     (attempt): attempt is AbandonedPlayAttempt =>

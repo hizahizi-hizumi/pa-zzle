@@ -34,7 +34,6 @@ import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool"
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
 import { createProblemId } from "@/games/problem-id";
 
-/** 台紙の先頭のマスになるよう、問題集の先頭の問題を引く。 */
 function selectFirstPoolProblem(difficulty: "2" | "4") {
   const problem = selectNanpureProblemById(
     difficulty,
@@ -50,7 +49,6 @@ function countClues(problem: ReturnType<typeof selectFirstPoolProblem>) {
   return problem.problem.clues.filter((cell) => cell !== null).length;
 }
 
-/** 全問の台紙を描くと重いので、ホームの導き方を確かめるのに足りる、問題集の各レベルの先頭の数問だけを持つゲームにする。 */
 function withLeadingPoolProblems(game: GameCatalogEntry): GameCatalogEntry {
   return {
     ...game,

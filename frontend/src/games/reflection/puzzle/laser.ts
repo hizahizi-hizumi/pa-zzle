@@ -3,7 +3,6 @@ import type {
   ReflectionCell,
 } from "@/games/reflection/puzzle/board";
 
-/** 光の進む向き。`0` が上、`1` が右、`2` が下、`3` が左。 */
 export type ReflectionDirection = 0 | 1 | 2 | 3;
 
 export const reflectionSides = ["top", "right", "bottom", "left"] as const;
@@ -12,7 +11,6 @@ export type ReflectionSide = (typeof reflectionSides)[number];
 
 export type ReflectionEntry = {
   side: ReflectionSide;
-  /** 上下の辺では左からの列、左右の辺では上からの行。 */
   index: number;
 };
 
@@ -20,20 +18,17 @@ export type ReflectionOutcome = "exit" | "reflect" | "absorb";
 
 export type ReflectionClue = {
   outcome: ReflectionOutcome;
-  /** 光が通ったマスの数。 */
   distance: number;
 };
 
 export type ReflectionLaserStep = {
   cellIndex: number;
   entering: ReflectionDirection;
-  /** 吸収されたマスでは `null`。 */
   leaving: ReflectionDirection | null;
 };
 
 export type ReflectionLaserTrace = ReflectionClue & {
   path: readonly ReflectionLaserStep[];
-  /** 吸収では `null`。 */
   exit: ReflectionEntry | null;
 };
 
@@ -44,7 +39,6 @@ type Transition = readonly [
   ReflectionDirection | null,
 ];
 
-/** 進む向きごとの、マスを出る向き。`null` は吸収。 */
 const transitionsByCell = {
   empty: [0, 1, 2, 3],
   slash: [1, 0, 3, 2],
@@ -139,7 +133,6 @@ export function traceReflectionLaser(
   const { size } = board;
   let { row, column, direction } = getReflectionEntryState(size, entry);
   const path: ReflectionLaserStep[] = [];
-  // 各ピースの遷移は向きの入れ替えなので、外周から入った光は必ず外へ出るか吸収され、盤面内で回り続けない。
   const maximumStepCount = size * size * 4;
 
   while (path.length < maximumStepCount) {

@@ -45,17 +45,8 @@ export type ReflectionTutorialAction =
   | { type: "remove"; cellIndex: number }
   | { type: "clear-selection" };
 
-/** 手順で、プレイヤーが自分で選ぶもの。`none` は操作を教える手順。 */
 export type ReflectionTutorialChoice = "none" | "cell" | "piece" | "both";
 
-/**
- * 1つのピースを置かせる手順。
- * - `piece` / `cellIndex`: 置くピースとマス。解と同じ。
- * - `reasonEntries`: 置く物を決める外周ヒント（決め手）。手順の間、最初の外周ヒントから入れた今の光を見せ続ける。
- * - `resultEntry`: 置いた後に光を見せる外周ヒント。
- * - `midwayMessage`: 印のピースを選んだ後の一言。操作を教える手順だけが持つ。
- * - `namedPieces`: 一言で名前を言うピース。
- */
 export type ReflectionTutorialStep = TutorialStep<ReflectionTutorialRuleId> & {
   piece: ReflectionPiece;
   cellIndex: number;
@@ -68,16 +59,12 @@ export type ReflectionTutorialStep = TutorialStep<ReflectionTutorialRuleId> & {
 
 export type ReflectionTutorialMove = {
   fittedCellIndex: number | null;
-  /** この手で手順を終えたときに光を見せる外周ヒント。次の手まで、その外周ヒントから入れた今の光を見せる。 */
   litEntry: ReflectionEntry | null;
-  /** 置いた・移した・入れ替えた・置き換えたのどれでも真。本番と同じく、置いた音を鳴らすのに使う。 */
   piecePlaced: boolean;
 };
 
-/** 本番と同じ操作で盤面を進めるため、本番の1回のプレイをそのまま持つ。経過時間や回数は使わない。 */
 export type ReflectionTutorialBoardState = {
   session: ReflectionSession;
-  /** 盤面かどこを選んでいるかを変えた手の数。同じ所への合図をやり直す目印に使う。 */
   moveCount: number;
   lastMove: ReflectionTutorialMove | null;
 };
@@ -88,11 +75,9 @@ export type ReflectionTutorialTarget =
 
 export type ReflectionTutorialMark = {
   target: ReflectionTutorialTarget;
-  /** 輪郭に加えて指で指す。 */
   pointed: boolean;
 };
 
-/** どちらも空なら盤面を覆わない。 */
 export type ReflectionTutorialSpotlight = {
   entries: readonly ReflectionEntry[];
   cellIndices: readonly number[];
@@ -100,7 +85,6 @@ export type ReflectionTutorialSpotlight = {
 
 export type ReflectionTutorialHint = {
   target: ReflectionTutorialTarget;
-  /** 解と違う所に置いたピースを示すときは空。 */
   reasonEntries: readonly ReflectionEntry[];
   message: TutorialMessage;
 };
@@ -122,7 +106,6 @@ function cellAt(oneBasedRow: number, oneBasedColumn: number): number {
   return (oneBasedRow - 1) * SIZE + (oneBasedColumn - 1);
 }
 
-/** 1始まりの位置で書いた外周ヒント。上下の辺は左からの列、左右の辺は上からの行。 */
 function entryAt(
   side: ReflectionEntry["side"],
   position: number,
@@ -130,18 +113,6 @@ function entryAt(
   return { side, index: position - 1 };
 }
 
-/**
- * ```text
- *       2•  4↗  5↗  5↩  1↩
- *  5•   .   \   .   .   =    4↗
- *  1•   @   .   .   .   .    5•
- *  5↗   .   .   /   o   .    3↩
- *  2•   .   @   .   .   @    1•
- *  2↗   .   \   .   .   .    5•
- *       4•  2↗  7↩  5↩  2•
- * ```
- * （↗ 退出、↩ 反射、• 吸収）
- */
 const solution: ReflectionBoard = parseReflectionBoard([
   ".\\..=",
   "@....",
@@ -264,7 +235,6 @@ const freePlacements: readonly ReflectionTutorialPlacement[] = [
   },
 ];
 
-/** 手がかりで示す順に並べる。 */
 const placements: readonly ReflectionTutorialPlacement[] = [
   ...steps.map(({ piece, cellIndex, reasonEntries }) => ({
     piece,
@@ -309,7 +279,6 @@ function applyAction(
   }
 }
 
-/** 手順を始めたときの盤面。それまでの手順のピースだけが置いてある。 */
 function getStepStartBoard(step: ReflectionTutorialStep): ReflectionBoard {
   const cells: ReflectionCell[] = Array.from(
     { length: SIZE * SIZE },
@@ -335,7 +304,6 @@ function findStepPlacedCellIndex(
   step: ReflectionTutorialStep,
   board: ReflectionBoard,
 ): number | null {
-  // 手順の中で置ける物は1つなので、変わったマスはこの手順で置いたピースのマスになる。
   return listChangedCellIndices(step, board)[0] ?? null;
 }
 
@@ -347,7 +315,6 @@ function choosesPiece(step: ReflectionTutorialStep): boolean {
   return step.choice === "piece" || step.choice === "both";
 }
 
-/** 手順を始めたときの盤面の空きマスに、選べるピースを1つ置いただけの盤面と、選べるピースかこの手順で置いたピースの選択に限る。 */
 function isWithinStep(
   step: ReflectionTutorialStep,
   session: ReflectionSession,
@@ -395,7 +362,6 @@ function countPlacedPieces(session: ReflectionSession): number {
   return session.puzzleState.cells.filter((cell) => cell !== null).length;
 }
 
-/** 本番のプレイと同じく、盤面が変わり、置いたピースが減っていない手を、ピースを置いた手とする。 */
 function isPiecePlaced(
   before: ReflectionSession,
   after: ReflectionSession,
@@ -455,7 +421,6 @@ function performReflectionTutorialAction(
 
   const stepped = step !== null && isStepDone(step, session);
   const litEntry = stepped ? step.resultEntry : null;
-  // 結果として見せる光は、本番でその外周ヒントを押したのと同じに扱い、押すと閉じるようにする。
   const next: ReflectionTutorialBoardState = {
     session: litEntry === null ? session : { ...session, laserEntry: litEntry },
     moveCount: state.moveCount + 1,
@@ -477,11 +442,9 @@ function performReflectionTutorialAction(
   return { state: next, outcome: misplaced ? "violated" : "continued" };
 }
 
-// 違反のときにだけ使うので、合っている光は言わない。
 function describeLight(board: ReflectionBoard, entry: ReflectionEntry): string {
   const trace = traceReflectionLaser(board, entry);
   const { outcome, distance } = trace;
-  // 数字どおりのマス数で出ても、出た先の数字が違えば合わない。数を言うだけでは何が違うか分からないので、出た先のことを言う。
   const clueIndex = getReflectionEntryIndex(SIZE, entry);
   const clue = problem.clues[clueIndex];
   const matched = listReflectionClueMatches(board, problem.clues)[clueIndex];
@@ -521,7 +484,6 @@ const fixDetails = {
   Record<"unselected" | "selected", string>
 >;
 
-/** 手順で違う物を置いたら、決め手のうち合っていない最初のものにし、何に当たったかを光で見せる。決め手の無い操作の手順では `null`。 */
 function getStepLightEntry(
   step: ReflectionTutorialStep,
   board: ReflectionBoard,
@@ -573,7 +535,6 @@ const unsolvedMessage: TutorialMessage = {
   detail: null,
 };
 
-/** 完成の一言は `games/tutorial.ts` の進行が出す。 */
 export function describeReflectionTutorialMessage(
   { step }: ReflectionTutorialSituation,
   { session }: ReflectionTutorialBoardState,
@@ -595,7 +556,6 @@ export function getReflectionTutorialProgressRatio({
   return placedCount / REFLECTION_TUTORIAL_PROGRESS_STEP_COUNT;
 }
 
-/** 手を離した直後は、最後の手順の結果の光を押したものとして見せる。 */
 export function getReflectionTutorialLaserEntry(
   { step }: ReflectionTutorialSituation,
   state: ReflectionTutorialBoardState,
@@ -617,11 +577,6 @@ function markNamedPieces(
   }));
 }
 
-/**
- * 手を離した後は空。
- * - 選ばせないピースは、選んだ後も、ほかを押されたときに目を向けさせるよう輪郭を残す。
- * - 解と違う物を置いたら、置いたピースを選ぶまで輪郭で示し、ピースを選ばせる手順では置き換え先の名前のピースにも輪郭を付ける。
- */
 export function listReflectionTutorialStepMarks(
   { step }: ReflectionTutorialSituation,
   { session }: ReflectionTutorialBoardState,
@@ -666,7 +621,6 @@ export function listReflectionTutorialStepMarks(
   return marks;
 }
 
-/** 抜くのは、決め手の外周ヒントと、光を見せる外周ヒントから入れた今の光が通るマスと、印のマス。 */
 function spotlightReasons(
   board: ReflectionBoard,
   reasonEntries: readonly ReflectionEntry[],
@@ -685,7 +639,6 @@ function spotlightReasons(
   };
 }
 
-/** 手を離した後と、決め手の無い操作の手順では空で、盤面を覆わない。 */
 export function getReflectionTutorialStepSpotlight(
   situation: ReflectionTutorialSituation,
   state: ReflectionTutorialBoardState,
@@ -702,7 +655,6 @@ export function getReflectionTutorialStepSpotlight(
   );
 }
 
-/** 解と違う所に置いたピースを示すときは決め手が無いので空。 */
 export function getReflectionTutorialHintSpotlight(
   hint: ReflectionTutorialHint,
   { session }: ReflectionTutorialBoardState,
@@ -757,12 +709,6 @@ function findMistakenCellIndex(board: ReflectionBoard): number | null {
   return cellIndex >= 0 ? cellIndex : null;
 }
 
-/**
- * 揃っていれば `null`。
- * - ストックの種類を選んでいる: その種類の解のマスが空いていればそこを、ふさがれていれば選んだ種類を押して選ぶのをやめさせる。
- * - 盤面のピースを選んでいる: 示すピースがそれなら、その解のマスを示す。そうでなければ、押して選ぶのをやめさせる。
- * - 何も選んでいない: ストックの種類か、示すピースを選ばせる。
- */
 export function findReflectionTutorialHint({
   session,
 }: ReflectionTutorialBoardState): ReflectionTutorialHint | null {

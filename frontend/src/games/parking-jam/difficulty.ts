@@ -14,27 +14,22 @@ import type {
 
 export type ParkingJamDifficulty = DifficultyLevel;
 
-// 3段階（visual-local-load-v1）時代の記録を、旧区分のまま読み込み表示するためだけに残す。
 export type ParkingJamRecordedDifficulty = RecordedDifficulty;
 
 export const PARKING_JAM_DIFFICULTY_MODEL_VERSION = "challenge-levers-v1";
 
-/** 挑戦を強めるレバーの強さ。1が最も弱い。 */
 export type ParkingJamLeverStrength = 1 | 2 | 3;
 
-/** 仕様の難易度の3つの観点（依存の深さ・広さ、読み違いの誘いやすさ、規模）の強さ。 */
 export type ParkingJamChallengeLevers = {
   dependency: ParkingJamLeverStrength;
   misread: ParkingJamLeverStrength;
   scale: ParkingJamLeverStrength;
 };
 
-// 段数（`dependencyDepth`）は出せる車をまとめて出す層の数で、仕様の「さかのぼる段数」より1多い。
 const MINIMUM_PROVIDED_DEPENDENCY_DEPTH = 2;
 const MINIMUM_PROVIDED_INITIAL_BLOCKED_VEHICLE_COUNT = 2;
 const MAXIMUM_PROVIDED_DEPENDENCY_DEPTH = 6;
 
-// 境界はすべて人間校正前の暫定値。
 const DEPENDENCY_DEEP_DEPTH = 4;
 const DEPENDENCY_BRANCHED_DEPTH = 3;
 const DEPENDENCY_MINIMUM_BRANCHING = 2;
@@ -48,11 +43,6 @@ const SCALE_MEDIUM_MAXIMUM_CELL_COUNT = 48;
 const SCALE_FEW_MAXIMUM_ELEMENT_COUNT = 8;
 const SCALE_MODERATE_MAXIMUM_ELEMENT_COUNT = 11;
 
-/**
- * 1: 塞いでいる車はすぐ出せる（段数2で、2台以上を先に出す車がない）。
- * 2: 2台以上を先に出す車がある、または塞いでいる車がさらに塞がれている（段数3で枝分かれ1以下）。
- * 3: 3段以上さかのぼる（段数4以上）、または2段の待ちが枝分かれする（段数3で枝分かれ2以上）。
- */
 function classifyDependencyLever(
   dependencyDepth: number,
   maximumPrerequisiteVehicleCount: number,
@@ -75,7 +65,6 @@ function classifyDependencyLever(
   return 1;
 }
 
-/** 読み違いを誘う車が4台に1台未満なら1、2台に1台未満なら2、それ以上なら3。車が多いだけでは上がらない。 */
 function classifyMisreadLever(
   misreadInducingVehicleCount: number,
   vehicleCount: number,
@@ -108,7 +97,6 @@ function classifyScaleLever(
   return Math.min(areaStrength, elementStrength) as ParkingJamLeverStrength;
 }
 
-/** 状態空間を解析できない問題（車両数が厳密解析の上限を超える）ではレバーを求められない。 */
 export function calculateParkingJamChallengeLevers(
   features: ParkingJamDifficultyFeatures,
 ): ParkingJamChallengeLevers | null {
@@ -144,10 +132,6 @@ export const parkingJamLevelLevers = {
   "5": { dependency: 3, misread: 3, scale: { minimum: 2, maximum: 3 } },
 } as const satisfies Record<ParkingJamDifficulty, ParkingJamLevelLevers>;
 
-/**
- * - `out-of-range`: 評価できるが、仕様の「難易度」で出さないとする問題。
- * - `unsupported`: 車両数が厳密解析の上限を超え、評価できない。
- */
 export type ParkingJamDifficultyAssessment = DifficultyAssessment<{
   classified: { levers: ParkingJamChallengeLevers };
   outOfRange:

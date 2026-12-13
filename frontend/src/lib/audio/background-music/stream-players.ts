@@ -1,26 +1,16 @@
-/**
- * iOS Safari は、利用者の操作の中で一度再生した要素でないと、操作の外での再生（画面が移ったときの曲の切り替えなど）を拒む。
- * そのため BGM の `<audio>` 要素は作り捨てず、最初の操作の中で全ての要素を一度再生させておく（`unlockStreamPlayers`）。
- * それでも再生を拒まれた要素は、次の操作の中で再生し直す。
- */
 
 export type StreamPlayer = {
   readonly element: HTMLAudioElement;
-  /** MediaElementAudioSourceNode は要素ごとに一度しか作れないので、作ったら使い回す。 */
   source: MediaElementAudioSourceNode | null;
   url: string | null;
   objectUrl: string | null;
   inUse: boolean;
   playing: boolean;
-  /** ネットワークからの読み込みが一区切りついたか（続けて再生できるだけ読み込んだか、読み込めなかったか）。 */
   settled: boolean;
-  /** 利用者の操作の中で再生を許されたか。`unlocking` は、許されたかの答えを待っている間。 */
   unlock: "locked" | "unlocking" | "unlocked";
-  /** 再生を頼んだが、利用者が操作していないために拒まれているか。 */
   blocked: boolean;
 };
 
-/** 曲を切り替えるときに、フェードアウトする曲とフェードインする曲を同時に流せるだけ持つ。 */
 const STREAM_PLAYER_COUNT = 2;
 
 const players: StreamPlayer[] = [];
@@ -34,11 +24,6 @@ function notifyChange() {
   changeListener?.();
 }
 
-/**
- * `url` の曲を読み込ませた要素を返す。読み込ませた要素が無ければ、使っていない要素に読み込ませる。
- * `file` を渡すと、ネットワークから読み込まず、そのファイルを読み込ませる。全ての要素を使っていれば `null`。
- * `partial` なら、`file` は取得中のファイルの届いた分なので、終わりまで流したら頭に戻らずに止める。
- */
 export function getStreamPlayer(
   url: string,
   file: Blob | null,
@@ -125,7 +110,6 @@ function loadStreamPlayer(
   const { element } = player;
   player.url = url;
   player.objectUrl = file ? URL.createObjectURL(file) : null;
-  // 読み解いてバッファのループへ渡すまでのつなぎ。読み解けなかったときも、要素のループで流し続ける。
   element.loop = !partial;
   element.preload = "auto";
   element.src = player.objectUrl ?? url;
@@ -208,13 +192,11 @@ export function streamPlayersNeedUserGesture(): boolean {
   );
 }
 
-/** 利用者の操作の中で呼ぶ。 */
 export function unlockStreamPlayers(context: AudioContext): void {
   while (players.length < STREAM_PLAYER_COUNT) {
     createStreamPlayer();
   }
   for (const player of players) {
-    // 要素の音は先に `context` へ通しておき、外へは出さない。
     connectStreamPlayer(player, context);
     if (player.blocked) {
       playStreamPlayer(player);

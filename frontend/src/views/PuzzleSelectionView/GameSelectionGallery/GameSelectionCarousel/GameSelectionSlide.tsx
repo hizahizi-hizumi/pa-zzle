@@ -27,21 +27,17 @@ type GameSelectionSlideProps = {
   count: number;
   active: boolean;
   selected: boolean;
-  /** 送り終えて額が止まっているか。止まっている額だけが、台紙の全体を描き、額の中で縦に送れる。 */
   resting: boolean;
   isCovered: boolean;
   colorsIn: boolean;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
   sheetPreview?: GameSelectionSheetPreview;
-  /** 額に初めに見せる所の絵。描き終えるまでは `undefined`。 */
   sheetPictures?: FramedSheetPictures;
   onChoose: (physicalIndex: number) => void;
-  /** 選んでいるゲームの額を押して、ゲームのホームを開くとき。 */
   onOpen: () => void;
 };
 
-/** 止まった額の中の台紙を、初めに見せる所まで送る。絵が替わったときと止まり直したときだけ送り直し、利用者が送った位置は保つ。 */
 function scrollPaperToFirstRow(
   paper: HTMLElement | null,
   preview: GameSelectionSheetPreview | undefined,
@@ -90,7 +86,6 @@ function GameSelectionSlideContent({
       tabIndex={active ? 0 : -1}
       draggable={false}
       onClick={(event) => {
-        // 位置を移した直後は、見えている複製がまだ中央の扱いになっていないことがあるので、選んでいる姿の複製はどれを押しても開く。
         if (selected) {
           playPlayStartSound();
           onOpen();
@@ -209,5 +204,4 @@ function GameSelectionSlideContent({
   );
 }
 
-// 周の数だけ複製が並ぶので、選択が移るたびに全部を描き直さないよう、変わったスライドだけを描き直す。
 export const GameSelectionSlide = memo(GameSelectionSlideContent);

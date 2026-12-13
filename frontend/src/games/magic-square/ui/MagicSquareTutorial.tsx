@@ -58,9 +58,7 @@ import {
 
 type MagicSquareTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中のメニューから開いたとする。 */
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: MagicSquareTutorialProgress;
   onClose: () => void;
 };
@@ -73,10 +71,8 @@ type MagicSquareTutorialProgress = TutorialProgress<
 const { givens } = magicSquareTutorialPuzzle;
 const goalBoardState = magicSquareTutorial.goal();
 
-/** 決め手の列で数を置いた後、その列がそろったのを見せてから、次の印と一言に替える。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
-/** 効果音のフックへ渡す、本番のプレイの進み方。解き終えたら本番と同じクリア演出とクリア音にする。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -86,7 +82,6 @@ const gameProgressByPhase = {
 
 function ignoreClearAnimation(): void {}
 
-/** 手順を終えた手が決め手の列で決まったなら、その列を見せる間を置く。 */
 function holdsFinishedStep(progress: MagicSquareTutorialProgress): boolean {
   const { lastMove } = progress.boardState;
   return (
@@ -118,7 +113,6 @@ export function MagicSquareTutorial({
   } | null>(null);
   const [heldProgress, setHeldProgress] =
     useState<MagicSquareTutorialProgress | null>(null);
-  // 手がかりは、マスを選び直しても残し、次に数を押して盤面が変わったら消す。
   const [hintRequestedBoard, setHintRequestedBoard] =
     useState<MagicSquareState | null>(null);
   const [undecidedProgress, setUndecidedProgress] =
@@ -127,7 +121,6 @@ export function MagicSquareTutorial({
     progress: MagicSquareTutorialProgress;
     cue: MagicSquareCellAcknowledgement;
   } | null>(null);
-  // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const [operation, setOperation] = useState<MagicSquareOperation | null>(null);
   const nextOperationIdRef = useRef(0);
   const situation = getTutorialSituation(magicSquareTutorial, progress);
@@ -135,7 +128,6 @@ export function MagicSquareTutorial({
   const { boardState } = progress;
   const playing = progress.phase === "playing";
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 手順を終えた手の決め手の列を見せている間は、一言も終えた手順のままにし、次の印と一緒に替える。
   const holding = holdsFinishedStep(progress) && heldProgress !== progress;
   const heldStep = holding
     ? (magicSquareTutorial.steps[progress.stepIndex - 1] ?? null)
@@ -144,7 +136,6 @@ export function MagicSquareTutorial({
     playing && progress.violated
       ? findMagicSquareTutorialWrongCellIndex(situation, boardState)
       : null;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   const hintRequestable =
     playing && step === null && !holding && wrongCellIndex === null;
   const hint =
@@ -180,15 +171,11 @@ export function MagicSquareTutorial({
     return () => window.clearTimeout(timer);
   }, [open, progress]);
 
-  // 印のマスを選んでいる間は、選んだ縁で分かるので印を外す。
-  // 印と違う所を押されたときは、今の印を濃くし直す。操作を教える手順では、選んだ後の印は押す数の指なので、マスには印を出さない。
-  // ほかの手順では、選んだマスの印を出し直す。印は選んだ縁の内側に描き、選んだ見え方を変えない。
   function getCellCue(): MagicSquareCellCue | null {
     if (!playing || holding) {
       return null;
     }
     const { selectedCellIndex } = boardState;
-    // 違う数を置いたマスは、選び直して直すまで印を付ける。
     if (wrongCellIndex !== null) {
       return selectedCellIndex === wrongCellIndex && recallId === null
         ? null
@@ -206,7 +193,6 @@ export function MagicSquareTutorial({
     if (stepCellSelected && (step.kind === "operation" || recallId === null)) {
       return null;
     }
-    // 列で決まる手順では、指がマスの周りの数を隠すので、輪郭だけにする。
     return {
       cellIndex: step.cellIndex,
       recallId,
@@ -225,7 +211,6 @@ export function MagicSquareTutorial({
     if (step.kind === "line") {
       return [step.line];
     }
-    // 探す手順では、空いたマスが1つの列のマスを選んだら、その列を見せる。
     if (step.kind === "search" && selectedCellIndex !== null) {
       const line = findMagicSquareTutorialDecidingLine(
         boardState.puzzleState,
@@ -241,7 +226,6 @@ export function MagicSquareTutorial({
     setProgress(completeTutorial);
   }, []);
 
-  // 印の無い所を押されたら、盤面は変えず、印の線を短く濃くして目を向けさせる。
   function recallCue(): void {
     setRecall((current) => ({
       progress,
@@ -249,7 +233,6 @@ export function MagicSquareTutorial({
     }));
   }
 
-  /** 盤面を変えなかった数の押し方に、黙らずに応える。 */
   function respondToRefusedEntry(value: number): void {
     switch (getMagicSquareTutorialEntryRefusal(situation, boardState)) {
       case "recall":
@@ -259,7 +242,6 @@ export function MagicSquareTutorial({
         setUndecidedProgress(progress);
         return;
       case "rejected":
-        // 本番と同じく、選んでいたマスか押した数の札を揺らし、受け付けない音を鳴らす。
         setOperation({
           id: nextOperationIdRef.current++,
           type: "rejected",
@@ -298,7 +280,6 @@ export function MagicSquareTutorial({
       cellIndex: selectedCellIndex,
       value: action.value,
     });
-    // 手順を終えた手には、置いたマスに合図を返す。
     if (next.boardState.lastMove?.fitsStep) {
       setAcknowledgement({
         progress: next,
@@ -316,7 +297,6 @@ export function MagicSquareTutorial({
     setProgress(startTutorial(magicSquareTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -349,7 +329,6 @@ export function MagicSquareTutorial({
       : describeMagicSquareTutorialSelection(situation, boardState)) ??
     getTutorialMessage(magicSquareTutorial, progress, {
       entry: finish.entry,
-      // 1回の操作で1つの数だけが変わり、途中で一瞬だけ違反になる手が無い。
       violationSettled: true,
     });
 

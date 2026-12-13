@@ -8,22 +8,16 @@ import { LiquidSurface } from "@/games/water-sort/ui/board/test-tube/LiquidSurfa
 import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
 
 type IncomingLiquidProps = {
-  /** 同じ注ぎ先への注ぎ。成り立った順。 */
   animations: readonly PourAnimation[];
   clocks: PourClocks;
 };
 
-/** 流れが届いてから、それまでの液面がほどけて消えるまでの長さ。 */
 const SURFACE_SETTLE_MS = 260;
 
 function easeOutCubic(value: number): number {
   return 1 - (1 - Math.min(1, Math.max(0, value))) ** 3;
 }
 
-/**
- * 注ぎ先に満ちていく液。注げるのは空の試験管か同じ試薬の上なので、注いだ液はそれまでの液とひとつの層として満ちる。
- * 流れが当たった瞬間、それまでの液面が当たった所から左右へほどけて消え、ひとつの液になる。
- */
 export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
   const liquidRef = useRef<HTMLSpanElement>(null);
   const formerSurfaceRef = useRef<HTMLSpanElement>(null);
@@ -50,7 +44,6 @@ export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
       clocks.getElapsedMs(first.id) - first.timing.landStartMs;
     const settled = easeOutCubic(sinceLanding / SURFACE_SETTLE_MS);
     if (formerSurfaceRef.current && sinceLanding >= 0) {
-      // 流れの当たる所から左右の壁へ向けて、液面がほどける。
       const gap = settled * 60;
       const center = getStreamRatioInBox(first) * 100;
       formerSurfaceRef.current.style.opacity = String(1 - settled);

@@ -50,9 +50,7 @@ type WaterSortTutorialProgress = TutorialProgress<
 
 type WaterSortTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。 */
   playStart?: TutorialPlayStart;
-  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
   initialProgress?: WaterSortTutorialProgress;
   onClose: () => void;
 };
@@ -62,18 +60,10 @@ const goalBottles = waterSortTutorial.goal().bottles;
 const BOTTLE_COUNT = waterSortTutorial.start().bottles.length;
 const BOTTLE_GAPS = `${WATER_SORT_SINGLE_ROW_GAP_PX * (BOTTLE_COUNT - 1)}px`;
 
-/** 試験管の下から指す指の場所。 */
 const POINTER_ROOM = "3rem";
 
-/** 横に並べた試験管の幅の和に足す、試験管立てが両端の外へ張り出す分と、その外の画面の端までの間（試験管の幅に対する比）。 */
 const RACK_WIDTH_RATIO = WATER_SORT_RACK_OVERHANG_RATIO * 2 + 0.1;
 
-/**
- * 盤面を1段に並べ、本番と同じく画面の幅いっぱいに大きく見せる。試験管立ての両端まで画面の中に収める。
- * 注ぐ試験管は注ぎ先の口の上（試験管の高さの0.55倍上）へ移って傾き、口から上へ試験管の幅の約2倍まで届くので、
- * 試験管の幅を `--bottle` とし、上に2.1倍の余白を取って、注ぐ動きと持った試験管の持ち上げを上の見出しにかけない。
- * 試験管の高さは幅の 1/0.36 倍（約2.78倍）。
- */
 const boardFrameStyle = {
   "--bottle": `min(calc((100cqw - ${BOTTLE_GAPS}) / ${BOTTLE_COUNT + RACK_WIDTH_RATIO}), calc((100cqh - ${POINTER_ROOM}) / 4.9), 6rem)`,
   width: `calc(var(--bottle) * ${BOTTLE_COUNT} + ${BOTTLE_GAPS})`,
@@ -82,7 +72,6 @@ const boardFrameStyle = {
   paddingBottom: POINTER_ROOM,
 } as CSSProperties;
 
-/** 本番の盤面と同じく、注ぐ動きを見せられるか。 */
 function canAnimatePour(): boolean {
   return (
     typeof HTMLElement.prototype.animate === "function" &&
@@ -90,7 +79,6 @@ function canAnimatePour(): boolean {
   );
 }
 
-/** 解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -137,7 +125,6 @@ function createOperation(
   }
 }
 
-/** `recallId` があれば、次にタップするボトルの印の線を短く濃くして戻し、指を出し直す。 */
 function getBottleCues(
   completedBottleIndices: readonly number[],
   hintBottleIndex: number | null,
@@ -172,16 +159,11 @@ export function WaterSortTutorial({
   );
   const [operation, setOperation] = useState<WaterSortOperation | null>(null);
   const [pouring, setPouring] = useState(false);
-  // 注ぐ動きを見せている間に、一言と進み具合を留めておく、注ぐ前の進行。
-  // 一言と進み具合が実際の動きより先に替わらないよう、注ぎ終えてから替える。
   const [progressBeforePour, setProgressBeforePour] =
     useState<WaterSortTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<WaterSortTutorialProgress | null>(null);
-  // 操作の `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
-  // 手を引いている間に、ルールに当たらない印の無いボトルを押されたら、押されるたびに印の線を短く濃くして戻す。
-  // 揺れと違反の一言はルールに当たった手にだけ返すので、ここでは印へ目を向けさせるだけにする。
   const [recall, setRecall] = useState<{
     progress: WaterSortTutorialProgress;
     id: number;
@@ -193,7 +175,6 @@ export function WaterSortTutorial({
   const requestedHintShown = !guiding && hintRequestedProgress === progress;
   const recallId = recall?.progress === progress ? recall.id : null;
   const shownProgress = progressBeforePour ?? progress;
-  // 手を引いている間は、注ぐ動きを終えるまで次の手を受け付けず、どの手順の一言も必ず見せる。
   const guidedPourShowing =
     progressBeforePour !== null &&
     getTutorialSituation(waterSortTutorial, progressBeforePour).step !== null;
@@ -206,8 +187,6 @@ export function WaterSortTutorial({
           ? findWaterSortTutorialHintBottleIndex(boardState)
           : null;
 
-  // ルールに合わない手のわけの一言を出しているか。印の線を濃くし直したときと、手を離した後に「ヒント」で印を出したときは、
-  // 違反の一言を下げて、印のボトルへ向かう手順の一言か、残りをそろえる一言に戻す。
   const violationShown =
     progress.violated &&
     recallId === null &&
@@ -215,7 +194,6 @@ export function WaterSortTutorial({
 
   useWaterSortSoundEffects(operation, gameProgressByPhase[progress.phase]);
 
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   function handleRequestHint(): void {
     setHintRequestedProgress(progress);
   }
@@ -250,7 +228,6 @@ export function WaterSortTutorial({
     }
     setProgress(next);
     if (next.boardState.lastMove?.type === "poured" && canAnimatePour()) {
-      // 注いだ手は、それまでのルールに合わない手を直した手なので、注ぐ間に前の違反の一言を残さない。
       setProgressBeforePour((held) => held ?? { ...progress, violated: false });
     }
     setOperation(createOperation(next, nextOperationIdRef.current++));
@@ -264,13 +241,11 @@ export function WaterSortTutorial({
     setProgress(startTutorial(waterSortTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     reset();
     setProgress(finishTutorialIntro);
   }
 
-  // 終えたかどうかは残さないので、閉じたら次に開いたとき入口から始まるようにする。
   function handleClose(): void {
     reset();
     onClose();
@@ -289,7 +264,6 @@ export function WaterSortTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /** `shown` の進行で出す一言。 */
   function describeProgress(
     shown: WaterSortTutorialProgress,
     violationOnScreen: boolean,
@@ -305,13 +279,11 @@ export function WaterSortTutorial({
       { ...shown, violated: violationOnScreen },
       {
         entry: finish.entry,
-        // 1回のタップで決まる手なので、一瞬だけ違反になる途中の状態は無い。
         violationSettled: true,
       },
     );
   }
 
-  // 注ぐ動きの間は、一言と進み具合が実際の動きより先に替わらないよう、注ぐ前の進行で出す。
   const message =
     progressBeforePour !== null
       ? describeProgress(progressBeforePour, false)
@@ -324,14 +296,12 @@ export function WaterSortTutorial({
           shownProgress.boardState,
         );
 
-  // そろった印は、注ぎ終えて盤面に見えてから出すよう、一言と同じく注ぐ前の進行で決める。
   const cues = getBottleCues(
     listWaterSortTutorialCompletedBottleIndices(shownProgress.boardState),
     hintBottleIndex,
     recallId,
   );
 
-  /** 入口ではゴールの盤面を見せ、始めるときに、ゴールの盤面を薄くしながら始めの盤面に替える。 */
   function renderBoard({
     scene,
     playing,

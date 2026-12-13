@@ -13,7 +13,6 @@ const { parseGenerationBoardRows } = _private;
 
 describe("exploreStateSpace", () => {
   const random = createProblemSeededRandom("ice-floor-maze:state-space-floor");
-  // 要素の組み合わせ（index % 3）がどれも出て、要素の規則を壊すと落ちる最小の数。
   const boards = Array.from({ length: 4 }, (_, index) =>
     Array.from({ length: 6 }, () =>
       Array.from({ length: 6 }, () => {

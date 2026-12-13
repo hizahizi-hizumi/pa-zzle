@@ -19,7 +19,6 @@ export const SLIDE_PUZZLE_GENERATOR_VERSION = "1";
 
 export type SlidePuzzleGenerationConditions = {
   size: SlidePuzzleBoardSize;
-  /** 完成盤面から打つランダムな合法手の数。 */
   scrambleLength: number;
 };
 

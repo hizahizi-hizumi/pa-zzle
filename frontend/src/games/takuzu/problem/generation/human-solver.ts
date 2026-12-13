@@ -22,13 +22,6 @@ export type TakuzuDeduction = {
   tile: TakuzuTile;
 };
 
-/**
- * ラウンドは、その局面で確定を与える最も浅い手筋を探し、その手筋で確定するマスをまとめて置く。
- * - `sourceCount`: 確定を与えた場所の数。隣接・挟みでは3マスの並び、それ以外では行・列を1か所と数える。
- *   局面のどこに次の一手があるかの多さで、見つけやすさを表す。
- * - `emptyCellCount`: ラウンドの前に残っていた空きマスの数。
- * - `requiresDuplicateAvoidance`: 完成済みの行・列との重複を除かないと確定しなかった。E のラウンドで D と同じ読みが要るかを表す。
- */
 export type TakuzuHumanSolveRound = {
   technique: TakuzuTechnique;
   deductions: readonly TakuzuDeduction[];
@@ -37,10 +30,6 @@ export type TakuzuHumanSolveRound = {
   requiresDuplicateAvoidance: boolean;
 };
 
-/**
- * - `solved`: 許した手筋だけで全マスを埋めた。手筋はどれも健全なので、解は唯一で推測も要らない。
- * - `contradiction`: ルールを満たす並びが入らない行・列か、同じ並びで完成した行どうし・列どうしが現れた。初期配置に解が無い。
- */
 export type TakuzuHumanSolveResult = {
   status: "solved" | "stalled" | "contradiction";
   rounds: readonly TakuzuHumanSolveRound[];
@@ -81,7 +70,6 @@ function createFindings(): FoundDeductions {
   };
 }
 
-/** 同じマスに反対の数字が求まったら `false` を返す。初期配置に解が無いときだけ起きる。 */
 function recordDeduction(
   findings: FoundDeductions,
   cellIndex: number,
@@ -330,10 +318,6 @@ function countEmptyCells(cells: readonly TakuzuCell[]): number {
   return cells.filter((cell) => cell === null).length;
 }
 
-/**
- * 初期配置から、各局面で最も浅い手筋を探して確定マスをまとめて置くことを繰り返す。
- * 解の一意性は確かめない。解き切れたときだけ、その盤面が唯一の解になる。
- */
 export function traceTakuzuHumanSolve(
   givens: TakuzuBoard,
   options: TakuzuHumanSolverOptions = {},

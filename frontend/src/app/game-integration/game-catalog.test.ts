@@ -25,7 +25,6 @@ vi.mock("@/lib/internal-diagnostics", () => ({
 }));
 
 describe("gameCatalog", () => {
-  // Vite は `new URL(..., import.meta.url)` を配信用の URL へ書き換え、jsdom では http の URL になるので、ファイルのパスから求める。
   const gamesDirectory = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../../games",

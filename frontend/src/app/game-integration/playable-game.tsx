@@ -21,7 +21,6 @@ import type { GamePlay, GamePlayScreenProps } from "@/games/play";
 import { createProblemId, type ProblemIdentity } from "@/games/problem-id";
 import type { PlayScore, ScoreItem } from "@/games/score";
 
-/** 結果画面と報酬の音が評価段階を決めるのに使う、プレイの評価点。 */
 type ScoredResult = {
   score: Pick<PlayScore<ScoreItem>, "total">;
 };
@@ -44,7 +43,6 @@ type PlayableGameSource<
   game: GameCatalogEntry;
   play: GamePlay<Difficulty, Identity, Session, Result>;
   playRecordDefinition: PlayRecordDefinition;
-  /** 記録を作り直さないよう、描画ごとに作り直さない関数を渡す。 */
   createPlayRecord: (
     completed: CompletedGamePlay<Difficulty, Identity, Result>,
   ) => PlayRecord;
@@ -145,7 +143,6 @@ export function usePlayableGame<
           { replacesHistory: true },
         );
       },
-      // やめた問題のプレイ画面は、ブラウザの戻るで開き直さないよう履歴に残さない。
       onOpenGameHome() {
         navigation.openGameHome(createProblemId(problemIdentity), {
           replacesHistory: true,

@@ -11,7 +11,6 @@ export type NanpureCellAccessibleNameInput = {
   mistake: boolean;
 };
 
-/** マスの読み上げ名。盤面と遊び方の例で同じ名前にする。`row`・`column` は1始まりで読み上げる行と列。 */
 export function getNanpureCellAccessibleName({
   row,
   column,

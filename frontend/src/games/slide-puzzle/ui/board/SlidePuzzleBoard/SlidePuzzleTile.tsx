@@ -81,7 +81,6 @@ export function SlidePuzzleTile({
           className={cuePlacementClassName}
         >
           {cue.pointed ? (
-            // タイルは隙間なく詰まっているので、指は下のタイルではなく、押すタイルの中を指す。
             <TutorialCue
               kind="pointer"
               placement="center"

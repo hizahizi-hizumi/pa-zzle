@@ -31,16 +31,13 @@ import { computeReflectionClues } from "@/games/reflection/puzzle/laser";
 
 export type ReflectionProblemPoolEntry = readonly [
   candidateIndex: number,
-  // 手持ちと外周ヒントは解から求まるので持たない。実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
   encodedSolution: string,
-  // 生成時の分析結果（`ReflectionSolveWorkload`）。プレイ時に解法器を動かさずに済むよう、問題集に持たせる。
   propagationRoundCount: number,
   assumptionTestCount: number,
   trialMoveCount: number | null,
 ];
 
 export type ReflectionProblemPoolReference = {
-  /** 問題集を作り直して問題の並びが変わったら上げる。 */
   poolVersion: string;
   problemId: string;
 };
@@ -242,7 +239,6 @@ export function findReflectionPooledProblem(
 
 export type ReflectionProblemFeatures = {
   size: number;
-  /** ピースの数は手持ちのピースの数。 */
   pieceCount: number;
 };
 

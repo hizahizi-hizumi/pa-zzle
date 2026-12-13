@@ -16,30 +16,12 @@ import {
   UNDER,
 } from "@/games/solitaire/problem/generation/card-tables";
 
-/**
- * 読むモデル（人間向けの解法器）。山札を「いつでも取れる札の集まり」（`pool`）として扱う。
- * 1枚ずつ何周でもめくれるので、山札と捨て札のどの札もめくり進めれば捨て札の一番上に出せ、1枚取っても残りの巡回の順は
- * 変わらない。列は全部表なので、山札の中身は見えている札の残りとして分かる。
- * 導入調査の調査コード `solitaire_difficulty.py` の `Solver`・`AliveOracle` を、手の並びと探索の順まで同じに移したもの。
- * 探索の順は打ち切り（局面数の上限）に効くので、変えると分類が変わる。
- */
 
 export type ReadingTab = readonly (readonly number[])[];
 export type ReadingFoundations = readonly number[];
 
-/**
- * 足場の札1枚。手で動かす札を乗せるために、先に列へ置く山札の札（`stock`）か組札の一番上（`foundation`）。
- */
 type ReadingChainCard = { card: number; source: "stock" | "foundation" };
 
-/**
- * 読むモデルの手。
- * - `F`: 列の一番上（`from` が列）か山札の札（`from` が -2）を組札へ。
- * - `R`: 並びの始まりから上を丸ごと動かす。`E`: 列の一番奥から始まる並び（K 以外）を丸ごと動かして列を空ける。
- * - `P`: 並びの途中から上を動かす。
- * - `B`: 組札の一番上を、足場なしで列へ戻す。`BC`: 組札の一番上を、山札・組札の札の足場の上へ戻す。
- * 動かす先 `to` の列には、`chain` の札を下から順に置いてから札を乗せる。
- */
 export type ReadingMove = {
   kind: "F" | "R" | "E" | "P" | "B" | "BC";
   card: number;
@@ -57,14 +39,6 @@ type ReadingSuccessor = {
   pool: CardSet;
 };
 
-/**
- * 解法器の手の範囲。
- * - `partial`: 並びの途中から動かす手を打つ。`back`: 組札から列へ戻す手を打つ。
- * - `eager`: 組札へ運べる札はすぐ運ぶ（運ぶのを待つ手を許さない）。
- * - `partialFilter`: 並びの途中から動かす手の枝刈り。`v2` は、出てくる札がほかの列へ動ける場合を外し、同じ数・同じ色の
- *   もう1枚が山札か組札にあるときは、その上に乗せる札が今あるときだけ打つ（遅延の議論で、使う直前まで遅らせた解き方が残る）。
- * - `backChain`: 組札の一番上を、山札・組札の札の足場の上へ戻す手（BC）も打つ。規則の手をすべて表すのに要る。
- */
 export type ReadingModelOptions = {
   partial: boolean;
   back: boolean;
@@ -73,14 +47,12 @@ export type ReadingModelOptions = {
   backChain: boolean;
 };
 
-/** 足場の長さの上限。 */
 const CHAIN_DEPTH = 12;
 
 function isComplete(foundations: ReadingFoundations): boolean {
   return foundations.every((count) => count === RANKS_PER_SUIT);
 }
 
-/** 列と組札に無い札（山札と捨て札の札）。 */
 export function getReadingPool(
   tab: ReadingTab,
   foundations: ReadingFoundations,
@@ -114,7 +86,6 @@ type AutoResult = {
   log: ReadingMove[];
 };
 
-/** 読むモデルの解法器。 */
 export class ReadingSolver {
   private readonly options: ReadingModelOptions;
   private foundationTops: CardSet = 0;
@@ -123,13 +94,11 @@ export class ReadingSolver {
     this.options = options;
   }
 
-  /** 安全な組札送り（`eager` なら組札へ運べる札すべて）を済ませる。 */
   auto(
     tab0: ReadingTab,
     foundations0: ReadingFoundations,
     pool0: CardSet,
   ): AutoResult {
-    // 送る札が無い局面が多いので、送る札が出るまで配列を写さない。
     let tab = tab0 as number[][];
     let foundations = foundations0 as number[];
     let copied = false;
@@ -183,10 +152,6 @@ export class ReadingSolver {
     return { tab, foundations, pool, log };
   }
 
-  /**
-   * 行き止まり: 並びの始まりの札 x（K 以外）が、同じ列のより奥に同じマークの小さい札を持ち、x を置ける2枚がどちらも
-   * 同じ列のより奥にある（組札から戻さないなら、組札にあるものも）局面は解けない。
-   */
   isDead(tab: ReadingTab, foundations: ReadingFoundations): boolean {
     for (const column of tab) {
       for (let index = 1; index < column.length; index += 1) {
@@ -225,7 +190,6 @@ export class ReadingSolver {
     return false;
   }
 
-  /** `card` をほかの列へ置く先と、その足場。足場の札は下から順。 */
   private listLandings(
     card: number,
     fromColumn: number,
@@ -276,7 +240,6 @@ export class ReadingSolver {
     return result;
   }
 
-  /** `card`（山札か組札の札）の上に、今動かせる列の札か、同じ条件を満たす山札・組札の札を乗せられるか。 */
   private hasUser(
     card: number,
     movable: CardSet,
@@ -312,7 +275,6 @@ export class ReadingSolver {
     return ok;
   }
 
-  /** 局面から打てる手と、打った後の局面。調査コードと同じく、優先度の順に並べる（同じ優先度の中は作った順）。 */
   listMoves(
     tab: ReadingTab,
     foundations: ReadingFoundations,
@@ -616,17 +578,12 @@ export class ReadingSolver {
       }
     }
 
-    // 調査コードの list.sort と同じく、優先度と sub の順に並べ、同じものは作った順のまま残す（Array.prototype.sort は安定）。
     out.sort(
       (left, right) => left.priority - right.priority || left.sub - right.sub,
     );
     return out;
   }
 
-  /**
-   * 組札から戻して役に立ち得る札: 今動かせる列の札を乗せられる札と、役に立ち得る山札・組札の札を乗せられる札を、
-   * 組札の重なり順を無視して広げた集まり（本当に役立つ札を必ず含む緩めた判定）。
-   */
   private findUsefulCards(
     foundations: ReadingFoundations,
     pool: CardSet,
@@ -665,9 +622,6 @@ export class ReadingSolver {
     return useful;
   }
 
-  /**
-   * 配った盤面から解く。`limit` 局面を調べても決まらなければ `unknown`。`win` なら解き筋（安全な組札送りも1手ずつ並べた手）を返す。
-   */
   solve(
     tab: ReadingTab,
     limit: number,
@@ -685,7 +639,6 @@ export class ReadingSolver {
     };
     const stack: Frame[] = [];
 
-    /** 局面を開く。勝ちなら `true`、行き止まり・調べ済みなら `false`、子を調べるなら `null`。 */
     function open(
       solver: ReadingSolver,
       tab0: ReadingTab,
@@ -770,11 +723,6 @@ export class ReadingSolver {
   }
 }
 
-/**
- * 解けるかの問い合わせ（規則で打てる手をすべて使う読むモデル）。同じ配り方の中で、解けないと確かめた局面
- * （探し切って勝ちが無かった探索で訪れた局面はすべて解けない）、勝ちへ続く道の上の局面、打ち切った局面を覚え、次の問い合わせに使う。
- * 1回の問い合わせは `limit` 局面で打ち切り、1問の合計が `budget` 局面を超えたら、それ以降は問い合わせずに打ち切りとする。
- */
 export class ReadingOracle {
   private readonly solver = new ReadingSolver({
     partial: true,
@@ -797,7 +745,6 @@ export class ReadingOracle {
     this.budget = budget;
   }
 
-  /** 解けるなら `true`、解けないなら `false`、打ち切ったら `null`。 */
   query(
     tab0: ReadingTab,
     foundations0: ReadingFoundations,
@@ -830,7 +777,6 @@ export class ReadingOracle {
     const stack: Frame[] = [];
     const { aliveKeys, deadKeys, limit } = this;
 
-    /** 局面を開く。勝ちに着いたら `true`（勝ちへ続く道の上の局面の鍵も返す）、行き止まりは `false`、子を調べるなら `null`。 */
     function open(
       tab: ReadingTab,
       foundations: ReadingFoundations,

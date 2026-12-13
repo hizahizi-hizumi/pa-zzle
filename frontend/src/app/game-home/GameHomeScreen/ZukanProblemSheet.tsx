@@ -38,32 +38,32 @@ import { isScreenTransitionRunning } from "@/lib/screen-transition";
 
 type ZukanProblemSheetProps = {
   difficulty: DifficultyLevel;
-  /** そのレベルの全問。マスはこの順に置き、絞り込んでも置き直さない。 */
+
   problemsInNumberOrder: readonly ZukanProblem[];
-  /** 台紙に並べて見せる順の全問。絞り込んでいなければ番号の順、絞り込んでいれば当たった問題が前。 */
+
   arrangedProblems: readonly ZukanProblem[];
-  /** 絞り込んでいるとき、前に並べた当たった問題の数。絞り込んでいなければ `null`。 */
+
   matchedCount: number | null;
   numberDigitCount: number;
   selectedProblemId: ProblemId | null;
-  /** 見せる変化が無ければ `undefined`。 */
+
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined;
-  /** 見せる変化が無ければ `undefined`。 */
+
   changeStages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined;
-  /** 台紙のスクロール領域。マスは `data-index` に番号の順の位置を持つ。 */
+
   scrollerRef: RefObject<HTMLDivElement | null>;
-  /** スクロール領域の下端に重なって覆っている高さ（px）。覆われたところのマスも、その上へスクロールして見られるようにする。 */
+
   coveredBottomHeight: number;
   onWidthChange: (widthPx: number) => void;
-  /** 選んでいないマスを押したときと、矢印キーなどで動いたとき。 */
+
   onSelect: (problem: ZukanProblem) => void;
-  /** 選んでいるマスをもう一度押したとき。 */
+
   onDeselect: () => void;
 };
 
 type SquareRow = { start: number; length: number };
 
-/** 当たった問題と当たらなかった問題は、それぞれ行の頭から並べる。 */
+
 function listSquareRows(
   squareCount: number,
   columnCount: number,
@@ -114,7 +114,7 @@ function findNextSquareIndex(
   }
 }
 
-/** 列の数は画面幅に合わせて決まるので、描かれた台紙の列から数える。 */
+
 function countGridColumns(grid: HTMLElement | null): number {
   if (grid === null) {
     return 1;
@@ -148,10 +148,10 @@ function listPositions(
   return new Map(problems.map(({ problemId }, index) => [problemId, index]));
 }
 
-/**
- * 難易度の名前と解いた数は、台紙を切り替えるレベルのカードが示す。
- * 絞り込んでいるときは、当たった問題を前に、当たらなかった問題を薄くして区切りの線の後ろに、それぞれ番号の順で並べる。当たった問題が無ければ、その旨を前に示す。
- */
+
+
+
+
 function ZukanProblemSheetContent({
   difficulty,
   problemsInNumberOrder,
@@ -170,7 +170,7 @@ function ZukanProblemSheetContent({
   const [lastSelectedProblemId, setLastSelectedProblemId] =
     useState<ProblemId | null>(null);
   const [columnCount, setColumnCount] = useState(1);
-  // 画面の行き来の動きの中で開いたときは、マスの描画が動き出しを止めないよう、マスを描かずに開き、後から描く。
+
   const drawsSquares = useDeferredValue(true, !isScreenTransitionRunning());
   const gridRef = useRef<HTMLDivElement>(null);
   const openingRowRef = useRef(peekOpeningZukanSheetRow());
@@ -197,7 +197,7 @@ function ZukanProblemSheetContent({
         ? lastSelectedProblemId
         : (arrangedProblems[0]?.problemId ?? null);
 
-  // ピースの形は並べた位置で決まり、列の数は画面幅で変わるので、台紙の幅を見張って数え直す。
+
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (grid === null) {
@@ -218,8 +218,8 @@ function ZukanProblemSheetContent({
     return () => observer.disconnect();
   }, []);
 
-  // パズル選択の額の中の台紙は縦に送れる。額から入ったときは、額で見ていた行から台紙を見せて開く。
-  // マスを描くまで台紙に高さが無いので、描いてから送る。問題を選んで開いたときは、選んだマスへ寄せるので送らない。
+
+
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     const grid = gridRef.current;
@@ -233,7 +233,7 @@ function ZukanProblemSheetContent({
       return;
     }
     openingRowRef.current = 0;
-    // 行の高さから求めると端数がずれるので、その行の最初のマスの位置から送る。
+
     const row = Math.floor(openingRow);
     const firstSquare = findSquare(grid, row * countGridColumns(grid));
     if (selectedIndex === null && firstSquare !== null) {
@@ -245,7 +245,7 @@ function ZukanProblemSheetContent({
     }
   }, [drawsSquares, selectedIndex, scrollerRef]);
 
-  // 覆うものが退いて末尾の余白が減ると、末尾まで送っていた台紙はスクロール位置が詰められて跳ぶので、元の位置から滑らせて下ろす。
+
   useLayoutEffect(() => {
     const isUncovered =
       coveredBottomHeight < previousCoveredBottomHeightRef.current;
@@ -341,16 +341,16 @@ function ZukanProblemSheetContent({
       style={
         { "--covered-bottom": `${coveredBottomHeight}px` } as CSSProperties
       }
-      // 押すときに大きく浮くマスが、台紙の端のマスでもスクロール領域で切れないよう、領域を盤の余白とページの余白へ広げ、内側に浮いたマスが収まる余白を取る。
+
       className="-mx-6 min-h-0 flex-1 scroll-pb-(--covered-bottom) overflow-y-auto overscroll-contain px-6 pt-4 pb-2 sm:-mx-7 sm:px-7 sm:pb-3 lg:pt-3 [scrollbar-width:none] lg:[scrollbar-width:thin]"
     >
-      {/* スクロールした行が台紙の上の数の真下で途切れて見えないよう、上端の余白の中で盤の色を重ねて薄れさせる。選んだマスはこの余白より内側へ寄せる。 */}
-      {/* 薄れは `mask-image` で作らない。iOS の Safari は mask をかけた要素の中身を低い解像度で描き、ピースの輪郭がぼやけるため。 */}
+      { }
+      { }
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -top-4 z-10 -mt-4 mb-1 h-3 bg-linear-to-b from-background"
       />
-      {/* 解いたピースが共有する質感の定義。`display: none` の中の定義は参照できないブラウザがあるので、大きさの無い SVG に置く。 */}
+      { }
       <svg aria-hidden="true" className="absolute size-0">
         <ZukanSheetPieceMaterialDefs />
       </svg>
@@ -367,8 +367,8 @@ function ZukanProblemSheetContent({
             "--narrow-square-size": `${getNarrowZukanSquareSizePx(problemsInNumberOrder.length)}px`,
           } as CSSProperties
         }
-        // 盤の幅をマスで埋め切るよう、マスは決めた大きさ以上で、列を等分して並べる。
-        // 条件を変えるたびに多くのマスを置き直さないよう、マスは番号の順に置いたまま、当たらなかったマスを CSS の `order` で区切りの後ろへ並べて見せる。
+
+
         className="isolate grid grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
       >
         {matchedCount === 0 && (
@@ -408,9 +408,9 @@ function ZukanProblemSheetContent({
           />
         )}
       </div>
-      {/* 覆われたところの余白は、領域の余白ではなく末尾の要素で取る。画面が低く、覆う高さが領域より高いときも、領域が縮めずにページをはみ出さないようにする。 */}
+      { }
       <div aria-hidden="true" className="h-(--covered-bottom)" />
-      {/* 盤の下端で途切れた行が、まだ続くと分かるよう、下端でも盤の色を重ねて薄れさせる。 */}
+      { }
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -bottom-2 z-10 -mt-3 h-3 bg-linear-to-t from-background sm:-bottom-3"

@@ -7,7 +7,6 @@ import {
 } from "@/games/hitofude-puzzle/score";
 import { getGameResultLevel } from "@/games/result";
 
-// レベル1 と レベル5 の問題集の中央値に近い作業の量。
 const lightWorkload: HitofudePuzzleSolveWorkload = {
   openCellCount: 31,
   assumptionCount: 0,

@@ -13,22 +13,16 @@ import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type IceFloorMazeImpactSprayProps = {
   board: IceFloorMazeBoard;
-  /** 滑りごとに描き直す（`key` に滑りの `id` を渡す）。 */
   slide: IceFloorMazeLastSlide;
 };
 
 const SPRAY_DURATION_MS = 420;
-/** 明るい氷や雪の上でも、かけらを見分けられるようにする。 */
 const CHIP_EDGE_WIDTH = 0.022;
-/** ぶつかった面に沿って一瞬走る、当たりの光。動かない岩場や外壁の側が勢いを受け止めたと読ませる。 */
 const FLASH_DURATION_MS = 180;
 const FLASH_HALF_LENGTH = 0.34;
 const FLASH_WIDTH = 0.1;
 const PIECE_CENTER_TO_IMPACT_FACE = 0.44;
 
-/**
- * 削れた氷のかけら。`side` はぶつかった面に沿って左右へ飛ぶ量、`back` は来た向きへ跳ね返る量（どちらもマスの単位）。
- */
 const chips = [
   { side: -0.7, back: 0.22, size: 0.16 },
   { side: -0.42, back: 0.52, size: 0.12 },
@@ -38,9 +32,6 @@ const chips = [
   { side: 0.74, back: 0.2, size: 0.15 },
 ] as const;
 
-/**
- * 駒が止め役にぶつかって止まった瞬間、ぶつかった面に沿って当たりの光が走り、削れた氷のかけらが左右へ散る。滑ってきた勢いが止め役に受け止められたと読ませる。
- */
 export function IceFloorMazeImpactSpray({
   board,
   slide,

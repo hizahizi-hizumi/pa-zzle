@@ -47,7 +47,6 @@ import { calculateSpeedScore } from "@/games/score";
 type NanpureHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -60,7 +59,6 @@ const MINUTE_MS = 60 * 1_000;
 
 const speedRule = calculateNanpureSpeedScoreRule();
 
-/** 基準時間・超えた時間を数える刻み・0点になる時間（分）と、1刻みで下がる点。score.ts の規則と採点の関数から出す。 */
 const speedFullScoreMinutes = speedRule.fullScoreMs / MINUTE_MS;
 const speedOvertimeStepMs = speedRule.overtimeStepMs ?? MINUTE_MS;
 const speedPenaltyIntervalMinutes = speedOvertimeStepMs / MINUTE_MS;
@@ -75,8 +73,6 @@ const speedPointsPerInterval =
 
 function ignoreFigurePress() {}
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継いでメモも消し、
-// リセットと別の問題は新しいプレイを始める。数えるものは、プレイ画面の上部と同じ呼び名で言う。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -92,26 +88,21 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(NANPURE_SCORE_MAXIMUMS) as [
   keyof typeof NANPURE_SCORE_MAXIMUMS,
   number,
 ][];
 
 const scoreLeads = {
-  // 何を数えて何点引くかは直後の行が言うので、引いていく元と下限だけを言う。
   accuracy: `${NANPURE_SCORE_MAXIMUMS.accuracy}点から/引いていきます。/0点より/下には/なりません。`,
-  // score.ts の速さは、基準時間を超えた時間を刻みで切り上げ、1刻みごとに1点引く。
   speed: `基準時間以内なら/満点です。/超えると/${speedPenaltyIntervalMinutes}分ごとに/${speedPointsPerInterval}点/下がって/${speedZeroScoreMinutes}分で/0点です。`,
   stability: `${NANPURE_SCORE_MAXIMUMS.stability}点から/引いていきます。/0点より/下には/なりません。`,
 } as const satisfies Record<keyof typeof NANPURE_SCORE_MAXIMUMS, string>;
 
-/** 1回ごとに引く点。score.ts の減点と同じ値から出す。 */
 function formatDeduction(penalty: number): string {
   return `1回 −${penalty}点`;
 }
 
-/** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。 */
 function renderScoreRows(item: keyof typeof NANPURE_SCORE_MAXIMUMS) {
   switch (item) {
     case "accuracy":
@@ -162,7 +153,6 @@ function renderScoreRows(item: keyof typeof NANPURE_SCORE_MAXIMUMS) {
           />
           <HowToPlayScoreRow
             measure={`${replay}・/${startNewProblem}`}
-            // 本番では新しい session を作るので、それまでの時間・ミス・回数は残らない。
             text="新しいプレイとして/時間も/回数も/0から/数え直します。"
           />
         </>
@@ -170,10 +160,6 @@ function renderScoreRows(item: keyof typeof NANPURE_SCORE_MAXIMUMS) {
   }
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面と入力の段の触れる例と、話し言葉の一文を並べる。
- * ルールの例は、本番と同じくマスを選んで数字を押すと変わり、行・列・ブロックで数字が重なると本番と同じ色と ✕ がその場で付く。
- */
 export function NanpureHowToPlayDialog({
   open,
   onClose,
@@ -292,7 +278,6 @@ export function NanpureHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <PlayActionButton
                     icon={<Undo2 />}
@@ -302,7 +287,6 @@ export function NanpureHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」で/数字も/メモも/1つ前に/戻します。`}
-              // 本番の session では、待ったは経過時間とミスを変えない。
               note={`時間・ミスは/そのままで/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

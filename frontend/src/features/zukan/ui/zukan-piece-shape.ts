@@ -1,10 +1,5 @@
-/** ピースの1辺の形。`1` は外へ出る凸、`-1` は内へ入る凹、`0` は平ら。 */
 type ZukanPieceEdge = -1 | 0 | 1;
 
-/**
- * ピースの上・右・下・左の辺の形を `,` でつないだもの。
- * マスの再描画を避けられるよう、比べやすい文字列で持つ。
- */
 export type ZukanPieceShape = string;
 
 function hashToUnit(values: readonly number[]): number {
@@ -21,7 +16,6 @@ function hashToUnit(values: readonly number[]): number {
 const HORIZONTAL_EDGE = 0;
 const VERTICAL_EDGE = 1;
 
-/** 区切りの中で隣り合う2つのピースの間の辺を、上または左のピースから見た形。 */
 function findInnerEdge(
   direction: typeof HORIZONTAL_EDGE | typeof VERTICAL_EDGE,
   section: number,
@@ -31,10 +25,6 @@ function findInnerEdge(
   return hashToUnit([direction, section, row, column]) < 0.5 ? 1 : -1;
 }
 
-/**
- * 絞り込みで分けた区切り（当たった問題と当たらなかった問題）を、それぞれ1枚のジグソーとして組む。
- * 区切りの外周だけを平らにし、ピースの間の辺は位置から凸か凹に決める。隣り合うピースは同じ辺を引くので、必ず噛み合う。
- */
 export function findZukanPieceShape(
   position: number,
   matchedCount: number,
@@ -71,10 +61,6 @@ export function findZukanPieceShape(
   ].join(",");
 }
 
-/**
- * 首のあるタブの輪郭。`u` は辺に沿った位置、`v` は外へ出る量（どちらもピースの1辺に対する比）。
- * タブが目立ちすぎないよう、外へ出る量を辺の 2 割強に抑える。
- */
 const TAB_POINTS = [
   [0.372, 0.0],
   [0.42, 0.0],
@@ -117,10 +103,8 @@ function edgePath(
   return `${path} L${formatPoint(bx, by)}`;
 }
 
-// 形は辺の組み合わせの数しかないので、同じ形には作り置いたパスを返す。
 const piecePaths = new Map<ZukanPieceShape, string>();
 
-/** マスの左上を原点、1辺を 1 とする座標で描く。 */
 export function getZukanPiecePath(shape: ZukanPieceShape): string {
   const cached = piecePaths.get(shape);
   if (cached !== undefined) {
@@ -134,11 +118,6 @@ export function getZukanPiecePath(shape: ZukanPieceShape): string {
   return path;
 }
 
-/**
- * タブと選んだピースの囲みが収まるよう、マスの周りに半マスずつ取る。
- * この SVG は、マスの2倍の大きさでマスと中心を揃えて置く。
- */
 export const ZUKAN_PIECE_VIEW_BOX = "-0.5 -0.5 2 2";
 
-/** ピースの間の溝の太さ（ピースの1辺に対する比）。ピースの面を背景の色の線で縁取って溝にする。 */
 export const ZUKAN_PIECE_GROOVE_WIDTH = 0.078;

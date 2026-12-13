@@ -42,7 +42,6 @@ const attackerMoveSounds = defineSoundTakes([
   defineSoundEffect(pieceMoved3SoundUrl),
 ]);
 
-/** 盤面で駒が動く同じ知らせなので同じ駒音の系統にし、利用者の操作ではないので一段控えめにする。 */
 const defenderReplySounds = defineSoundTakes([
   defineSoundEffect(pieceRepliedSoundUrl),
   defineSoundEffect(pieceReplied2SoundUrl),
@@ -52,10 +51,8 @@ const refutedSound = defineSoundEffect(refutedSoundUrl);
 
 const rejectedSound = defineSoundEffect(rejectedSoundUrl);
 
-/** 詰めた手の駒音に重ねて、最後の一手を強く重い駒音にする音。 */
 const clearedStrikeSound = defineSoundEffect(clearedStrikeSoundUrl);
 
-/** 照りの波が玉の升から盤の端へ広がるのに乗せて、順に鳴らす盤の響き。 */
 const clearedWaveSounds = [
   clearedWave1SoundUrl,
   clearedWave2SoundUrl,
@@ -64,7 +61,6 @@ const clearedWaveSounds = [
   clearedWave5SoundUrl,
 ].map(defineSoundEffect);
 
-/** 波が盤の端に届いたところで鳴らす、盤が響く余韻。 */
 const clearedResonanceSound = defineSoundEffect(clearedResonanceSoundUrl);
 
 const tsumeShogiSounds: readonly SoundEffect[] = [
@@ -77,10 +73,6 @@ const tsumeShogiSounds: readonly SoundEffect[] = [
   clearedResonanceSound,
 ];
 
-/**
- * 詰めた瞬間の強い駒音と、玉の升から `reach` 升先の盤の端まで、波が届く升の順に並べた盤の響き。
- * 盤の響きは、照りの波の升がいちばん明るく照るのに合わせる。
- */
 function getClearedSoundLayers(reach: number): SoundLayer[] {
   const waveStartMs = CLEAR_START_DELAY_MS + CLEAR_GLOW_PEAK_MS;
   return [
@@ -99,7 +91,6 @@ function getClearedSoundLayers(reach: number): SoundLayer[] {
   ];
 }
 
-/** 波を立てずに詰み上がりを見せるときの、詰めた瞬間の強い駒音と盤が響く余韻。 */
 const heldClearedSoundLayers: readonly SoundLayer[] = [
   { sound: clearedStrikeSound, offsetMs: 0 },
   { sound: clearedResonanceSound, offsetMs: 0 },
@@ -121,7 +112,6 @@ function playOperationSound(operation: TsumeShogiOperation) {
       playSound(refutedSound);
       return;
     case "rejected":
-      // 動きを減らす設定でも、駒を揺らす代わりに駒の地を変えて返すので鳴らす。
       playSound(rejectedSound);
       return;
   }
@@ -131,9 +121,6 @@ function playHeldClearSound() {
   playLayeredSound(heldClearedSoundLayers);
 }
 
-/**
- * `kingSquare` は玉方の玉の升。照りの波が盤の端へ届くまでの長さを決める。
- */
 export function useTsumeShogiSoundEffects(
   operation: TsumeShogiOperation | null,
   progress: GameProgress,
@@ -141,7 +128,6 @@ export function useTsumeShogiSoundEffects(
 ) {
   usePrepareSoundEffects(tsumeShogiSounds);
   useOperationSound(operation, playOperationSound);
-  // 詰めた手の駒音と同じ瞬間に鳴らし始め、盤の響きは照りの波に合わせる。
   useClearSound(
     progress,
     function playClearSound() {
@@ -153,7 +139,6 @@ export function useTsumeShogiSoundEffects(
         getClearedSoundLayers(measureTsumeShogiClearWaveReach(kingSquare)),
       );
     },
-    // 動きを減らす設定でも詰み上がりの盤を保持して見せるので、波を待たずに強い駒音と余韻を鳴らす。
     { playReducedMotionClearSound: playHeldClearSound },
   );
 }

@@ -12,23 +12,12 @@ import {
 } from "@/games/bridges/problem/generation/bridge-bounds";
 import type { BridgesBoard } from "@/games/bridges/puzzle/board";
 
-/**
- * - `limit`: ここまで見つけたら数えるのをやめる解の数。
- * - `ignoresConnectivity`: 全島のつながりを規則から外して数える（つながりを読まないと決まらない問題かを測る）。
- * - `nodeLimit`: 探索する局面の数の上限。人の能力ではなく、計算を打ち切るための上限。
- */
 export type BridgesSolutionCountOptions = {
   limit: number;
   ignoresConnectivity?: boolean;
   nodeLimit: number;
 };
 
-/**
- * - `solutionCount`: 見つけた解の数（`limit` まで）。
- * - `nodeCount`: 探索した局面の数。研究用の解法器と同じ数になる。
- * - `exceededNodeLimit`: 局面の数が上限を超えて打ち切った。解の数は確かでない。
- * - `firstSolution`: 最初に見つけた解の、辺ごとの橋の本数。
- */
 export type BridgesSolutionCount = {
   solutionCount: number;
   nodeCount: number;
@@ -36,7 +25,6 @@ export type BridgesSolutionCount = {
   firstSolution: readonly number[] | null;
 };
 
-/** 島ごとに、他の辺を上限まで使っても足りない分と、決まった分を除いた残りで、辺の範囲を締める。動かなくなるまで繰り返す。 */
 function propagateExactly(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -59,7 +47,6 @@ function propagateExactly(
       if (lowerSum > clue || upperSum < clue) {
         throw new BridgesContradiction();
       }
-      // 合計は島の締め始めの値のまま使う。研究用の解法器と同じ局面の数にするため。
       for (const edge of edges) {
         const atLeast = clue - (upperSum - upper[edge]!);
         const atMost = clue - (lowerSum - lower[edge]!);
@@ -110,10 +97,6 @@ function selectBranchEdge(
   return best;
 }
 
-/**
- * 交差・本数・つながりの規則で解を数える。辺ごとの本数の範囲を島の数字と交差で締め、
- * 架けうる辺でつながらない局面・閉じた組のある局面を枝刈りし、範囲の狭い辺から上限の本数の順に分ける。
- */
 export function countBridgesSolutions(
   board: BridgesBoard,
   {

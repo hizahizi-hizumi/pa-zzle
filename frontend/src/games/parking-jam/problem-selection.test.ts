@@ -19,8 +19,6 @@ const { getParkingJamProblemPoolDifficultyModelVersion } = problemPoolPrivate;
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の分析は1スレッドで数十秒かかるため、テストでは等間隔に抜き出した問題だけを分析する。
-// 全問の検証は `bun run generate:parking-jam-pool -- --verify` で行う。
 const sampledEntryCountPerDifficulty = 8;
 
 function listPoolIdentities(difficulty: ParkingJamDifficulty) {

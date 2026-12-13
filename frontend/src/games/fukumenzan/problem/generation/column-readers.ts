@@ -6,31 +6,15 @@ import {
   type FukumenzanColumnModel,
 } from "@/games/fukumenzan/problem/generation/column-model";
 
-/**
- * 1つの桁の読み方。決まっていない文字と組は、どれも両辺で消える文字を除いて数える。
- * - `all-tuples`: 桁の式に合う組（足す側の文字・答えの文字・繰り上がりの値の組）を全部書き出す。
- * - `bounds-when-many`: 決まっていない文字が3つ以上で組が `tupleLimit` より多い桁は、和の大きさ（最小と最大）だけで読む。
- * - `skip-when-many`: 決まっていない文字が3つ以上で組が `tupleLimit` より多い桁は読まない（組が1つも無いことだけは見る）。
- */
 export type FukumenzanColumnReading =
   | { kind: "all-tuples" }
   | { kind: "bounds-when-many"; tupleLimit: number }
   | { kind: "skip-when-many"; tupleLimit: number };
 
-/**
- * 2つ以上の桁をまとめて読む上限。どちらも上限を超えたら、その組の桁はまとめて読まない。組の数は、まとめる桁のどれでも
- * 両辺で消える文字を除いて数える。
- * - `joined`: つないだ後の組の数が `cap` まで。
- * - `small-product-or-joined`: 桁ごとの組の数の積が `productCap` までなら全部をつなぎ、多ければつないだ後の組の数が `joinedCap` まで。
- */
 export type FukumenzanGroupLimit =
   | { kind: "joined"; cap: number }
   | { kind: "small-product-or-joined"; productCap: number; joinedCap: number };
 
-/**
- * 桁の式を桁の重みでまとめた式（隣り合う `windows` の桁数ずつ・`includesAllColumns` なら全部の桁）と、共通の文字を持つ2つの桁の
- * 式の差（`includesDifferences`）を読む。決まっていない変数が `enumerationLimit` 個までなら書き出し、多ければ和の大きさで読む。
- */
 export type FukumenzanEquationReading = {
   windows: readonly number[];
   includesAllColumns: boolean;
@@ -38,12 +22,6 @@ export type FukumenzanEquationReading = {
   enumerationLimit: number;
 };
 
-/**
- * 読み手の強さ。どの軸も、強める向きに変えると閉包が狭くなる単調な規則にしてある。
- * - `hiddenSingles`: 10文字の式で、1つの文字にしか入らない数字を決める。
- * - `nakedSubsets`: 2つか3つの文字の候補の和がちょうどその数なら、ほかの文字からその数字を消す。
- * - `pairProductLimit`: 2つの桁をまとめて読むのを、桁ごとの組の数（消える文字を除く）の積がこれ以下のときだけにする。
- */
 export type FukumenzanReaderSettings = {
   column: FukumenzanColumnReading;
   hiddenSingles: boolean;
@@ -51,22 +29,16 @@ export type FukumenzanReaderSettings = {
   adjacentPairs: FukumenzanGroupLimit | null;
   adjacentTriples: FukumenzanGroupLimit | null;
   sharedLetterPairs: FukumenzanGroupLimit | null;
-  /** 隣り合わない3つの桁（一の位・百の位・千の位など）のまとめ。3つの中で隣り合う桁は繰り上がりでつなぐ。 */
   separatedTriples: FukumenzanGroupLimit | null;
   pairProductLimit: number | null;
   equations: FukumenzanEquationReading | null;
 };
 
-/**
- * まとめて読む桁の組。組の中で隣り合う桁の繰り上がりは合わせてつなぐ。読みからは、文字の値と、組の各桁に入る繰り上がり・
- * 出る繰り上がりの事実を出す。
- */
 export type FukumenzanColumnGroup = {
   columns: readonly number[];
   limit: FukumenzanGroupLimit;
 };
 
-/** `Σ 係数 × 変数 = 0` の式。 */
 type LinearEquation = {
   variables: readonly number[];
   coefficients: readonly number[];
@@ -75,17 +47,12 @@ type LinearEquation = {
 export type FukumenzanReader = {
   model: FukumenzanColumnModel;
   settings: FukumenzanReaderSettings;
-  /** 桁ごとの式。両辺に同じ係数で出る文字は係数が0になって消える。 */
   columnEquations: readonly LinearEquation[];
   groups: readonly FukumenzanColumnGroup[];
   algebraicEquations: readonly LinearEquation[];
   cancelledLettersCache: Map<string, ReadonlySet<number>>;
 };
 
-/**
- * 読みから出た事実。添字の変数の候補をこの集まりとの共通部分に狭める。何も言えない変数は `ANY_DIGIT_MASK`。
- * `null` は矛盾（組が1つも無い）。
- */
 export type FukumenzanFacts = readonly number[] | null;
 
 export type FukumenzanClosure = {
@@ -93,10 +60,6 @@ export type FukumenzanClosure = {
   domains: number[];
 };
 
-/**
- * 桁の組。値は4ビットずつ（`letters` の順。足す側・答え・左への繰り上がりが文字ならその文字の5つまで）、右から入る
- * 繰り上がりは20ビット目、左へ出る繰り上がりは24ビット目から。
- */
 type ColumnTuples = {
   letters: readonly number[];
   codes: readonly number[];
@@ -364,7 +327,6 @@ function listColumnTuples(
       tupleCode |= digit << (4 * termCount);
       tupleMask |= 1 << digit;
     }
-    // 答えの先頭の文字は左への繰り上がりそのものなので、桁のほかの文字と同じ文字ならその値に等しく、違う文字なら違う数字。
     if (carryOutPosition >= 0) {
       if (getTupleValue(tupleCode, carryOutPosition) !== carryOut) {
         return;
@@ -414,7 +376,6 @@ function collectTupleFacts(
   return facts;
 }
 
-/** 組を `keptLetters` の文字と繰り上がりだけに縮めたときの、違う組の数。 */
 function countProjectedTuples(
   { letters, codes }: ColumnTuples,
   keptLetters: ReadonlySet<number>,
@@ -430,10 +391,6 @@ function countProjectedTuples(
 
 type WeightedVariable = { variable: number; coefficient: number };
 
-/**
- * 違う文字は違う数字として、`Σ 係数 × 文字` の最小と最大を求める。`excluded` の数字はどの文字にも当てない。
- * 当てられる数字の並びが無ければ `null`。文字を順に当て、使った数字の集まりごとに和の最小と最大を持つ。
- */
 function boundDistinctSum(
   letters: readonly WeightedVariable[],
   domains: readonly number[],
@@ -469,11 +426,6 @@ function boundDistinctSum(
   return [low, high];
 }
 
-/**
- * 式 `Σ 係数 × 変数 = 0` を和の大きさで読み、合わない値を `domains` から消す。矛盾なら `false`。
- * 同じ側（係数の符号が同じ）の違う文字の最小と最大は違う数字で取る（足す文字が2つなら 9＋8 まで）。
- * 文字の値を調べるときは、その数字をほかのどの文字にも当てない。反対の側の文字どうしの違いと、繰り上がりは区間のまま読む。
- */
 function propagateSumBounds(
   equation: LinearEquation,
   domains: number[],
@@ -689,7 +641,6 @@ function listCombinations(values: readonly number[], size: number): number[][] {
   );
 }
 
-/** どの桁でも、その桁の式から消える文字（両辺に同じ係数で出る文字）。 */
 function getCancelledLetters(
   reader: FukumenzanReader,
   columns: readonly number[],
@@ -715,7 +666,6 @@ function getCancelledLetters(
   return cancelled;
 }
 
-/** つないだ組の途中。繰り上がりは、まとめる桁の並びの位置ごとに持ち、まだつないでいない桁は -1。 */
 type JoinedPart = {
   assigned: readonly number[];
   assignedCount: number;
@@ -724,7 +674,6 @@ type JoinedPart = {
   carryOuts: readonly number[];
 };
 
-/** 3つの桁は、どの順でつないでもよい。どの段もつないだ組が上限までに収まる順があれば、その順で読む。 */
 const TRIPLE_JOIN_ORDERS: readonly (readonly number[])[] = [
   [0, 1, 2],
   [0, 2, 1],
@@ -734,11 +683,6 @@ const TRIPLE_JOIN_ORDERS: readonly (readonly number[])[] = [
   [2, 1, 0],
 ];
 
-/**
- * まとめる桁の組を `order` の順につなぐ。組の中で隣り合う桁の繰り上がりは合わせる。2つ目の桁から、つないだ組
- * （消える文字を除いた文字の値・最初につないだ桁に入る繰り上がり・つないだ桁から出る繰り上がり）が `joinedCap` を
- * 超えたら `"exceeded"`。合う組が無ければ `null`。
- */
 function joinGroupTuples(
   model: FukumenzanColumnModel,
   columns: readonly number[],
@@ -915,7 +859,6 @@ export function readFukumenzanGroup(
   return facts;
 }
 
-/** 式 `Σ 係数 × 変数 = 0` を、決まっていない変数が少なければ書き出し（文字は互いに違う数字）、多ければ和の大きさで読む。 */
 function readAlgebraicEquation(
   reader: FukumenzanReader,
   equation: LinearEquation,
@@ -977,7 +920,6 @@ function readAlgebraicEquation(
   return facts;
 }
 
-/** 事実を候補へ入れる。何かが狭まったら `true`、矛盾したら `null`。 */
 function applyFacts(
   domains: number[],
   facts: readonly number[],
@@ -996,11 +938,6 @@ function applyFacts(
   return changed;
 }
 
-/**
- * 読みの閉包。桁を一の位から順に読み、何も変わらなくなったら表を読み、それでも変わらなければまとめて読む桁の組を順に読む。
- * どの規則も候補を減らすだけなので、読む順に依らず同じ盤面に止まる。式の読みを持つ読み手は、止まった盤面で式を順に読み、
- * 何かが狭まったら読み直す。
- */
 export function closeFukumenzanDomains(
   reader: FukumenzanReader,
   initial: readonly number[],
@@ -1073,7 +1010,6 @@ function closeWithoutEquations(
   }
 }
 
-/** 場合分けなしで、全部の文字が決まるか。 */
 export function solvesWithoutSplitting(
   reader: FukumenzanReader,
   initial: readonly number[],

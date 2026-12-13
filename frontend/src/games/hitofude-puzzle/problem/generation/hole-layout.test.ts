@@ -4,7 +4,6 @@ import {
 } from "@/games/hitofude-puzzle/problem/generation/hole-layout";
 import { parseHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 穴が4つの区画に1つずつ散らばった 6×6 の盤面。穴に触れる 2×2 のブロックは25のうち9。 */
 const scatteredBoard = parseHitofudePuzzleBoard([
   "# . . . . .",
   ". . . . . #",
@@ -71,7 +70,6 @@ describe("countHitofudePuzzleHoleLayoutViolations", () => {
     ". . . . . .",
     ". . . . . .",
   ]);
-  /** 2×2 のブロックの半分以上に穴が触れる、通路だらけの盤面。 */
   const corridorBoard = parseHitofudePuzzleBoard([
     "S . . . . .",
     ". # . # . .",

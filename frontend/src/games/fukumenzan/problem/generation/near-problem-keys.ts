@@ -14,7 +14,6 @@ function listPermutations<T>(values: readonly T[]): T[][] {
   );
 }
 
-/** 伏せた所はそのままに、ほかの文字を出た順に A・B・C… へ付け替えた式の文字列。 */
 function relabel(addends: readonly string[], result: string): string {
   const labels = new Map<string, string>();
   function relabelWord(word: string): string {
@@ -34,10 +33,6 @@ function relabel(addends: readonly string[], result: string): string {
   return `${relabeledAddends.join("+")}=${relabelWord(result)}`;
 }
 
-/**
- * 近い問題のキーの集まり。式の1か所の文字を伏せ、足す数の並べ替えのうち付け替えた文字列が最小のものを、伏せる所ごとに集める。
- * 2つの問題がキーを1つでも共有すれば、1か所の文字だけが違う近い問題になる。
- */
 export function listFukumenzanNearProblemKeys({
   addends,
   result,

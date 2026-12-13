@@ -142,7 +142,6 @@ const featureAxes: readonly ZukanFeatureAxis[] = [
     display: { label: "初期数字", valueFormat: { kind: "count", unit: "個" } },
   },
 ];
-/** レベル 3 の問題だけ初期数字の数を変え、ほかのレベルは同じ数にする。 */
 const clueCounts: Record<string, number> = {
   "p-a": 24,
   "p-b": 25,
@@ -256,10 +255,6 @@ function queryDetail(): HTMLElement | null {
   return screen.queryByRole("complementary", { name: "選んだ問題" });
 }
 
-/**
- * 台紙の要素を、見えている並びの順にする。台紙は要素を置き直さず、条件に当たらなかったマスを CSS の `order` で区切りの後ろへ並べる。
- * jsdom はクラスの `order` を計算しないので、台紙が並べる印で順を決める。
- */
 function listShownSheetChildren(sheetName: string): Element[] {
   function shownOrder(element: Element): number {
     if (element.hasAttribute("data-filtered-out")) {
@@ -310,7 +305,6 @@ function openFromMenu(itemName: string | RegExp) {
   fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
 }
 
-/** 選択肢の読み上げ名は、名前に当たる問題の数を添えた「名前、数問」。 */
 function getFilterOption(
   panel: HTMLElement,
   groupName: string,
@@ -354,7 +348,6 @@ function describeElementStructure(element: Element): string {
 
 function describeLevelCardStructure(tab: Element): string {
   const card = tab.cloneNode(true) as Element;
-  // 縮図の中の塗り分けはレベルの問題の状態で変わるので、縮図の中は除く。
   for (const mosaic of card.querySelectorAll("[data-level-mosaic]")) {
     mosaic.replaceChildren();
   }
@@ -389,7 +382,6 @@ function readLevelCardCount(tab: Element): string | undefined {
     : `${solvedCount} / ${problemCount}`;
 }
 
-/** カードに見せている「解いた数/全問の数」。 */
 function readShownLevelCardCount(tab: Element): string | null | undefined {
   return tab.querySelector(
     '[aria-hidden="true"]:not([data-level-mosaic]):not([data-unseen-change-mark])',
@@ -529,7 +521,6 @@ describe("GameHomeScreen", () => {
       const levelThreePaths = readLevelMosaicPaths("レベル 3");
 
       expect(mosaicCounts).toEqual([1, 1, 1, 1, 1]);
-      // jsdom は台紙の列を1列と数えるので、縮図も1列に並ぶ。
       expect(levelOnePaths).toEqual({
         untouched: "M0,0h1v1h-1zM0,1h1v1h-1zM0,2h1v1h-1z",
       });
@@ -933,7 +924,6 @@ describe("GameHomeScreen", () => {
     describe("詳細を台紙に重ねる幅で、マスを選んだ場合", () => {
       const detailHeight = 140;
       const playRandomRowHeight = 44;
-      /** 詳細が覆う「ランダムに遊ぶ」の行と、台紙との間の高さ。 */
       const playRandomRowCoverHeight = playRandomRowHeight + 8;
 
       beforeEach(() => {
@@ -1608,7 +1598,6 @@ describe("GameHomeScreen", () => {
       return Number(getSolvedCountText()?.match(/(\d+) \//)?.[1]);
     }
 
-    /** 偽の Animation は setTimeout で終わるので、この時間のうちに終わる Animation もタイマーと一緒に終わる。 */
     async function advanceStamps(durationMs: number) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(durationMs);
@@ -1640,7 +1629,6 @@ describe("GameHomeScreen", () => {
       ).length;
     }
 
-    /** 押していく演出が台紙の外に重ねて描く効果の層。 */
     function queryStampEffectLayers(): NodeListOf<Element> {
       return document.querySelectorAll("[data-zukan-stamp-effects]");
     }
@@ -1694,7 +1682,6 @@ describe("GameHomeScreen", () => {
       animate = vi.fn((_: Keyframe[], options?: KeyframeAnimationOptions) =>
         createTimedAnimation(options),
       );
-      // 押す姿の影と前の色の面は SVG の要素なので、HTML の要素に限らず動きを差し替える。
       Element.prototype.animate = animate as unknown as Element["animate"];
     });
 
@@ -1989,7 +1976,6 @@ describe("GameHomeScreen", () => {
         test("メニューのボタンを1回タップすると、最後の姿まで飛ばしてメニューを開くこと", () => {
           tap(getMenuButton(), { x: 10, y: 10 });
           const menu = screen.queryByRole("menu");
-          // 開いたメニューはほかの要素を読み上げから外すので、閉じてから台紙を確かめる。
           fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
           const stages = getChangeStages("レベル 3の問題");
 
@@ -2000,7 +1986,6 @@ describe("GameHomeScreen", () => {
 
         test("メニューから絞り込みを開くと、最後の姿まで飛ばし、見せ終えたと知らせること", async () => {
           openFromMenu(/^絞り込み/);
-          // メニューが閉じ切ってから絞り込みを開くので、閉じるのを待つ。
           await advanceStamps(20);
           const panel = screen.queryByRole("dialog", { name: "絞り込み" });
           const stages = getChangeStages("レベル 3の問題");

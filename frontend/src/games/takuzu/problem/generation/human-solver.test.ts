@@ -27,7 +27,6 @@ function listFoundTiles(findings: TechniqueFindings): [number, string][] {
     : [];
 }
 
-/** 初期配置から解いた経過を再生し、各ラウンドの直前の局面で、そのラウンドより浅い手筋が確定を見つけたものを返す。 */
 function listShallowerFindings(
   givens: TakuzuBoard,
   rounds: ReturnType<typeof traceTakuzuHumanSolve>["rounds"],
@@ -82,7 +81,6 @@ describe('findTechnique["count-completion"]', () => {
   });
 });
 
-/** 1行目が完成済みで、4行目の置き方の片方が1行目と同じ並びになる盤面。 */
 const rowsWithCompletedDuplicate = [
   "AABABB",
   "......",
@@ -175,7 +173,6 @@ describe('findTechnique["general-line"]', () => {
 });
 
 describe("traceTakuzuHumanSolve", () => {
-  // レベル2 の問題は、個数の完成（B）が要り、隣接・挟み（A）だけでは解き切れない。
   const { problem } = toTakuzuPooledProblem(listTakuzuPoolEntries("2")[0]!);
 
   describe("手筋で解き切れる問題", () => {
@@ -188,7 +185,6 @@ describe("traceTakuzuHumanSolve", () => {
   });
 
   describe("A〜E のすべての手筋が要る問題", () => {
-    // seed tk-general-line-0-1 で生成した問題の初期配置。
     const givens = parseTakuzuBoard([
       ".....AB.",
       ".A.B..A.",

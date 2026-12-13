@@ -10,7 +10,6 @@ import {
 } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
 
-// 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
 storeTsumeShogiProblemPool(problemPoolJson);
 
 const {

@@ -31,7 +31,6 @@ function createGraph(rows: readonly string[], start: number) {
 }
 
 describe("createStaticBoardGraph", () => {
-  // 床・岩・盤面の端の扱いを壊すと落ちる無作為な盤面。1つの盤面で、どの停止点からも4つの向きを確かめる。
   const random = createProblemSeededRandom("ice-floor-maze:static-floor");
   const rows = Array.from({ length: 7 }, () =>
     Array.from({ length: 6 }, () => {
@@ -66,14 +65,6 @@ describe("createStaticBoardGraph", () => {
 
 describe("measureStaticFloors", () => {
   describe("止まる床・おとりの床・効かない床が1つずつある場合", () => {
-    // 0  1  #  3  o  #
-    // 6  7  #  9  10 S
-    // o  13 14 #  #  17
-    // G  o  #  21 #  23
-    // 24 25 26 27 28 29
-    // 30 31 #  33 #  #
-    // 最短の道筋は 下・左・下・右・上・左。5手目の上は床 19 に入って止まる（氷なら 13・7・1 と上まで滑る）。
-    // 1手目の候補の左は床 12 に入って止まり、最短の道筋から外れる（おとり）。床 4 は上の外壁の手前で、氷でも同じに止まる。
     const rows = ["..#.o#", "..#...", "o..##.", ".o#.#.", "......", "..#.##"];
     const graph = createGraph(rows, 11);
 
@@ -93,8 +84,6 @@ describe("measureStaticFloors", () => {
   });
 
   describe("床が滑る向きに隣り合う場合", () => {
-    // S  1  o  o  G  #
-    // 右へ滑るたびに、床 2・床 3 で1マスずつ止まる。
     const graph = createGraph(["..oo.#"], 0);
 
     test("同じ向きが続く最短解と、1マスだけ進む同じ向きの手（連打）を数えること", () => {

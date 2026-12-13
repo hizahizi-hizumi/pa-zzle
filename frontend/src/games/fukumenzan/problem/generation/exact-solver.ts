@@ -4,18 +4,11 @@ import {
 } from "@/games/fukumenzan/problem/generation/column-model";
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 
-/**
- * 解の数を `limit` まで数えた結果。`firstSolution` は見つけた最初の解の、文字ごと（式に初めて出た順）の数字。
- */
 export type FukumenzanSolutionCount = {
   count: number;
   firstSolution: readonly number[] | null;
 };
 
-/**
- * 一の位の桁から、繰り上がりを持ち回りながら、足す側のまだ決まっていない文字に違う数字を当てる完全な探索。
- * 桁の足す側が埋まったら、答えの文字は和から決まる。
- */
 export function countFukumenzanSolutions(
   equation: FukumenzanEquation,
   limit: number,

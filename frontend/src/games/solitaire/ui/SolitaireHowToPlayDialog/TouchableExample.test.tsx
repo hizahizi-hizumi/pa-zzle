@@ -36,7 +36,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
 }));
 
-/** 札を動かした要素を記録する。 */
 const animated: HTMLElement[] = [];
 
 beforeEach(() => {
@@ -93,7 +92,6 @@ function column(columnIndex: number): SolitairePile {
 const stock = { pile: "stock" } as const satisfies SolitairePile;
 const waste = { pile: "waste" } as const satisfies SolitairePile;
 
-/** 例の最初の姿から、`piles` を順に押した姿。 */
 function pressAll(
   example: SolitaireHowToPlayExample,
   piles: readonly SolitairePile[],
@@ -104,17 +102,14 @@ function pressAll(
   );
 }
 
-/** 押す山。本番の盤面と同じ読み上げ名で探す。 */
 function getPile(name: RegExp): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
-/** 対の例のうち、左から `index` 番目（0始まり）の例の山。対の例は同じ読み上げ名の山を持つ。 */
 function getPairPile(name: RegExp, index: number): HTMLElement {
   return screen.getAllByRole("button", { name })[index]!;
 }
 
-/** 図の下に見えている言葉。入れ替える言葉の層のうち、見せている層だけを読む。 */
 function readShownCaptions(): string[] {
   return [
     ...document.querySelectorAll<HTMLElement>(
@@ -129,21 +124,18 @@ function readHintedPiles(): (string | null)[] {
   );
 }
 
-/** 盤面に薄く重ねた、動いた後の姿の予告が示す枚数。 */
 function readLandingPreviews(): (string | null)[] {
   return [...document.querySelectorAll("[data-landing-preview]")].map(
     (preview) => preview.getAttribute("data-landing-preview"),
   );
 }
 
-/** 手がかりを付けた列の番号（左から1始まり）。 */
 function readHintedColumns(): (string | null)[] {
   return [...document.querySelectorAll("[data-hinted-column]")].map((hint) =>
     hint.getAttribute("data-hinted-column"),
   );
 }
 
-/** 判定に添えたわけ。 */
 function readVerdictReasons(): string[] {
   return [
     ...document.querySelectorAll<HTMLElement>(
@@ -152,7 +144,6 @@ function readVerdictReasons(): string[] {
   ].map((reason) => reason.textContent ?? "");
 }
 
-/** 鳴らした音の名前。本番と同じフックで鳴らすので、本番と同じ音のファイルの名前になる。 */
 function listPlayedSounds(): (string | undefined)[] {
   return vi
     .mocked(playSound)
@@ -169,12 +160,10 @@ function isResetEnabled(): boolean {
   return !getResetButton().hasAttribute("disabled");
 }
 
-/** 列ごとの答え（読み上げの「列N: 答え」）。 */
 function readColumnAnswers(): (string | null)[] {
   return screen.getAllByText(/^列\d: /).map((answer) => answer.textContent);
 }
 
-/** 列ごとの答えのうち、✕ の真下に見えているわけ。わけは層に重ね、見せる層だけを読み上げる。 */
 function readShownColumnReasons(): string[] {
   return screen
     .getAllByText(/^・/, { exact: false })
@@ -712,7 +701,6 @@ describe("動きを減らす設定の場合", () => {
   });
 });
 
-/** 例の盤面に並べた山。 */
 function listLayoutPiles(example: SolitaireHowToPlayExample): SolitairePile[] {
   return [
     ...example.layout.topRow.filter((pile) => pile !== null),
@@ -722,7 +710,6 @@ function listLayoutPiles(example: SolitaireHowToPlayExample): SolitairePile[] {
   ];
 }
 
-/** 例の最初の姿から、並べた山をどう押しても届く姿のすべて。 */
 function listReachableBoards(
   example: SolitaireHowToPlayExample,
 ): SolitaireExampleBoard[] {

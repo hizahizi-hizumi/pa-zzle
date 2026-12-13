@@ -22,7 +22,6 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
-/** 文節に分けて描いた文のうち、`text` を含む文の要素。文節ごとの要素ではなく、文をまとめた要素を返す。 */
 function getSentences(container: HTMLElement, text: string): HTMLElement[] {
   return within(container).getAllByText(
     (_, element) =>
@@ -34,7 +33,6 @@ function getSentences(container: HTMLElement, text: string): HTMLElement[] {
   );
 }
 
-/** 操作のタブのメニューの図に並べた、項目の名前と文。読み上げと同じく、名前と文を「：」でつないで読む。 */
 function readMenuOperations(panel: HTMLElement): string[] {
   return within(panel)
     .getAllByRole("paragraph")
@@ -42,7 +40,6 @@ function readMenuOperations(panel: HTMLElement): string[] {
     .filter((text) => /^[^「：]+：/.test(text));
 }
 
-/** 図の下に見えている言葉。入れ替える言葉の層のうち、見せている層だけを読む。 */
 function readShownCaptions(panel: HTMLElement): string[] {
   return [
     ...panel.querySelectorAll<HTMLElement>(

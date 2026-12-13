@@ -32,16 +32,11 @@ import {
 } from "@/games/reflection/ui/board/cue";
 import type { ReflectionHowToPlayExample } from "@/games/reflection/ui/ReflectionHowToPlayDialog/figure-boards";
 
-/**
- * 触れる例の今の姿。本番の1回のプレイ（`ReflectionSession`）をそのまま持ち、本番の操作で進める。経過時間と回数は使わない。
- * `handStep` は、例が見せる手のうち次に押す所の番号。手から外れた手を打ったら `null` にし、始まりの姿に戻ったら 0 に戻す。
- */
 export type ReflectionExampleBoard = {
   session: ReflectionSession;
   handStep: number | null;
 };
 
-/** 例では時刻を使わないので、操作の時刻はどれも同じにする。 */
 const EXAMPLE_OPERATED_AT = 0;
 
 function createExampleProblem({
@@ -72,7 +67,6 @@ function isSameBoard(left: ReflectionBoard, right: ReflectionBoard): boolean {
   return left.cells.every((cell, index) => cell === right.cells[index]);
 }
 
-/** 盤面・選んでいる物・光路のどれも、例の始まりの姿と同じか。 */
 function isAtStart(
   session: ReflectionSession,
   example: ReflectionHowToPlayExample,
@@ -107,10 +101,6 @@ function applyTarget(
   }
 }
 
-/**
- * 手を打った後の、次に押す所の番号。始まりの姿に戻ったら最初から、例が見せる手のとおりなら次へ進め、
- * 手から外れたら、始まりの姿に戻るまで手がかりを出さない。
- */
 function getNextHandStep(
   board: ReflectionExampleBoard,
   session: ReflectionSession,
@@ -133,11 +123,6 @@ function getNextHandStep(
   return null;
 }
 
-/**
- * 完成を見せない例では、本番の判定で揃っても完成に入れず、プレイ中のまま触り続けられるようにする。
- * ルールと操作の例は、始まりの盤面が解き終えた形のものや、描く数字が無いものがあり、完成すると、
- * 動かして戻しただけで全光路と完成の音が出て押せなくなるため。
- */
 function keepPlayingUnlessCompletes(
   session: ReflectionSession,
   example: ReflectionHowToPlayExample,
@@ -145,7 +130,6 @@ function keepPlayingUnlessCompletes(
   return example.completes ? session : reopenReflectionSession(session);
 }
 
-/** 盤面・ストック・外周の数字を押す。本番と同じく、何も変わらない手では姿も手がかりも変えない。 */
 export function tapReflectionExample(
   board: ReflectionExampleBoard,
   example: ReflectionHowToPlayExample,
@@ -165,7 +149,6 @@ export function tapReflectionExample(
   };
 }
 
-/** 本番の盤面と同じく、Esc で選んでいる物を解く。例が見せる手ではない。 */
 export function clearReflectionExampleSelection(
   board: ReflectionExampleBoard,
   example: ReflectionHowToPlayExample,
@@ -180,7 +163,6 @@ export function clearReflectionExampleSelection(
   };
 }
 
-/** 本番の盤面と同じく、キーボードでマスのピースをストックに戻す。例が見せる手ではない。 */
 export function removeReflectionExamplePiece(
   board: ReflectionExampleBoard,
   example: ReflectionHowToPlayExample,
@@ -200,7 +182,6 @@ export function removeReflectionExamplePiece(
   };
 }
 
-/** 次に押す所。完成した後と、手から外れた後と、手を打ち終えた後は無い。 */
 export function getReflectionExampleHint(
   { session, handStep }: ReflectionExampleBoard,
   example: ReflectionHowToPlayExample,
@@ -221,9 +202,6 @@ function isSameLaserEntry(
   return isSameReflectionEntry(left, right);
 }
 
-/**
- * 例が、元に戻す先の最初の姿 `initial` から変わったか。盤面・光路・完成が変わった姿とし、選んだだけの姿は、もう一度押せば戻せるので変わったとみなさない。
- */
 export function hasReflectionExampleChanged(
   { session }: ReflectionExampleBoard,
   initial: ReflectionExampleBoard,
@@ -235,14 +213,12 @@ export function hasReflectionExampleChanged(
   );
 }
 
-/** 本番の盤面と同じく、どの外周の数字が今の盤面の光と合っているか。 */
 export function listReflectionExampleClueMatches({
   session,
 }: ReflectionExampleBoard): boolean[] {
   return listReflectionClueMatches(session.puzzleState, session.problem.clues);
 }
 
-/** `entry` の外周の数字が、今の盤面の光と合っているか。 */
 export function isReflectionExampleClueMatched(
   board: ReflectionExampleBoard,
   entry: ReflectionEntry,
@@ -251,9 +227,6 @@ export function isReflectionExampleClueMatched(
   return listReflectionExampleClueMatches(board)[index] ?? false;
 }
 
-/**
- * `entry` の数字が、数と印は今の光と同じなのに、光が出た先の数字が違って合わないときの、出た先の数字。それ以外は `null`。
- */
 export function findReflectionExampleUnmatchedExitClue(
   board: ReflectionExampleBoard,
   entry: ReflectionEntry,
@@ -275,10 +248,6 @@ export function findReflectionExampleUnmatchedExitClue(
   );
 }
 
-/**
- * 例のピースを1つずつ動かして作れる盤面。始まりの盤面、ピースを1つ空いたマスへ移した盤面、ピースを1つストックへ戻した盤面。
- * ピース1つの例では、例で作れる盤面がこれで尽きる。
- */
 export function listReflectionExampleReachableBoards(
   example: ReflectionHowToPlayExample,
 ): ReflectionBoard[] {
@@ -302,7 +271,6 @@ export function listReflectionExampleReachableBoards(
   return boards;
 }
 
-/** 今の盤面で光路を出している外周の位置と、その光路。 */
 export function getReflectionExampleLaser({
   session,
 }: ReflectionExampleBoard): {
@@ -315,9 +283,6 @@ export function getReflectionExampleLaser({
     : { entry, trace: traceReflectionLaser(session.puzzleState, entry) };
 }
 
-/**
- * 完成の判定。手持ちのピースが残っている間は途中、置き切って完成していれば完成、置き切って合わない数字が残れば合わない。
- */
 export type ReflectionExampleCompletion = "incomplete" | "solved" | "unsolved";
 
 export function judgeReflectionExampleCompletion({

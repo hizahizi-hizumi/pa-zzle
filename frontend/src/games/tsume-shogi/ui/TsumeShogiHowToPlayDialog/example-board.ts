@@ -48,26 +48,16 @@ import type {
   TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 
-/**
- * 例の盤面。本番の session をそのまま使い、選ぶ・指す・成るかを選ぶ・着手させない・玉方の応手を本番と同じ遷移で返す。
- * 経過時間は測らない（操作の時刻はどれも 0 にする）。
- * `attempt` は最後に試した手の結果。駒を選び直すと消える。例の下の言葉を、試した手の結果として言うときに使う。
- */
 export type TsumeShogiExampleBoard = {
   session: TsumeShogiSession;
   attempt: TsumeShogiExampleAttempt | null;
 };
 
-/**
- * - `played`: 指した手。
- * - `rejected`: 着手させなかった手。`move` は試した手（盤上の駒の手は成らない方）。
- */
 export type TsumeShogiExampleAttempt = {
   result: "played" | "rejected";
   move: TsumeShogiMove;
 };
 
-/** `cancel` は本番の Esc と同じく、成るかの選択肢を出していればそれを閉じ、出していなければ選んだ駒を選ぶ前に戻す。 */
 export type TsumeShogiExampleAction =
   | { type: "square"; square: TsumeShogiSquare }
   | { type: "hand"; pieceType: TsumeShogiHandPieceType }
@@ -76,7 +66,6 @@ export type TsumeShogiExampleAction =
 
 const operatedAt = 0;
 
-/** 攻方の手を、本番と同じく駒を選んでから行き先を押して指す。成るかを選べる手は `move.promote` の方を選ぶ。 */
 export function playTsumeShogiExampleMove(
   session: TsumeShogiSession,
   move: TsumeShogiMove,
@@ -95,7 +84,6 @@ export function playTsumeShogiExampleMove(
     : played;
 }
 
-/** 作意の頭から `turns` 組の手を、玉方の応手まで指した session。 */
 export function createTsumeShogiExampleSession(
   example: Pick<TsumeShogiHowToPlayExample, "problem" | "preludeTurns">,
 ): TsumeShogiSession {
@@ -126,7 +114,6 @@ export function createTsumeShogiExampleBoard(
   return { session: selected, attempt: null };
 }
 
-/** 選んでいる駒から `to` へ試した手。盤上の駒の手は成らない方にする。 */
 function toAttemptedMove(
   selection: TsumeShogiSelection,
   to: TsumeShogiSquare,
@@ -179,10 +166,6 @@ function performTsumeShogiExampleSessionAction(
   }
 }
 
-/**
- * 例の盤面を押す。本番の盤面と同じ session の操作で求め、効果音を鳴らす操作の知らせ（本番と同じ種類）を返す。
- * 試した手の結果は、手を指したか着手させなかったときに替え、駒を選び直したときに消す。
- */
 export function performTsumeShogiExampleAction(
   board: TsumeShogiExampleBoard,
   action: TsumeShogiExampleAction,
@@ -206,7 +189,6 @@ export function performTsumeShogiExampleAction(
   };
 }
 
-/** 玉方の応手を盤面に指す。応手を待っていなければ、受け取った盤面をそのまま返す。 */
 export function replyTsumeShogiExampleDefender(board: TsumeShogiExampleBoard): {
   board: TsumeShogiExampleBoard;
   operation: TsumeShogiOperationType | null;
@@ -221,11 +203,6 @@ export function replyTsumeShogiExampleDefender(board: TsumeShogiExampleBoard): {
   };
 }
 
-/**
- * 例が最初の姿から変わったか。手を指した、選んでいる駒が最初と違う（最初から選んでおいた駒を外した、ほかの駒を選んだ）、
- * 成るかの選択肢を出している、試した手が着手させなかった手として残っている、のどれかなら変わったとする。
- * 最初から選んでおいた駒は札と手がかりの元なので、外すと例が最初の形と違って見えるため。
- */
 export function hasTsumeShogiExampleChanged(
   board: TsumeShogiExampleBoard,
   example: TsumeShogiHowToPlayExample,
@@ -282,13 +259,6 @@ export type TsumeShogiCandidateMark = {
   allowed: boolean;
 };
 
-/**
- * 選んでいる駒の行き先ごとの札。本番の判定と同じ合法手から求め、切り出した範囲の升にだけ付ける。
- * - `check`: 動ける升（持駒なら王手になる升）ごとに、王手になるか。成・不成のどちらかで王手になれば王手とする。
- *   持駒は空いた升のどこにでも打てるので、王手にならない升まで札を付けると盤面が札で埋まる。持駒には王手になる升だけに付ける。
- * - `mate`: 王手になる升ごとに、残りの手数のうちに詰むか。
- * 攻方の番で駒を選んでいるときだけ付ける。
- */
 export function listTsumeShogiCandidateMarks(
   board: TsumeShogiExampleBoard,
   judge: "check" | "mate",
@@ -342,11 +312,6 @@ export type TsumeShogiExampleHint =
   | { type: "hand"; pieceType: TsumeShogiHandPieceType }
   | { type: "promotion"; promote: boolean };
 
-/**
- * 次に押す所。例が見せる攻方の手（`shownAttacks`）を順に、駒を選ぶ所・行き先の升・成るかの選択肢で示す。
- * 見せる手を指し終えたか、見せる手と違う手を指したか、玉方の応手を待つ間か、着手させなかった後は示さない。
- * 着手させなかった後は、駒を選び直すと（選んだ駒を押して選ぶのをやめても）また示す。
- */
 export function getTsumeShogiExampleHint(
   board: TsumeShogiExampleBoard,
   example: TsumeShogiHowToPlayExample,
@@ -388,14 +353,6 @@ export function getTsumeShogiExampleHint(
     : { type: "square", square: move.from };
 }
 
-/**
- * 着手させなかった手のわけ。本番の session は王手にならない手（`not-check`）とルールで指せない手（`illegal`）しか分けないので、
- * ルールで指せない手は、どのルールで指せないかを `puzzle/` の判定で求める。
- * - `double-pawn`: 歩のある筋に歩を打つ（二歩）。
- * - `pawn-drop-mate`: 歩を打って詰ませる（打歩詰）。
- * - `dead-piece`: 成らずには行き所の無い段に打つ。
- * - `unreachable`: その駒が動けない升か、駒のある升に打つ手。
- */
 export type TsumeShogiExampleRejectionReason =
   | "not-check"
   | "double-pawn"
@@ -432,7 +389,6 @@ export function findTsumeShogiExampleRejectionReason(
   return reason === null ? "unreachable" : illegalDropReasons[reason];
 }
 
-/** 盤面と駒台と盤の下の行に、本番のプレイ画面と同じ決め方で渡す値。 */
 export type TsumeShogiExampleView = {
   boardPieces: readonly TsumeShogiBoardPiece[];
   boardPieceIds: ReadonlyMap<string, string>;
@@ -442,7 +398,6 @@ export type TsumeShogiExampleView = {
   phase: TsumeShogiSessionPhase;
 };
 
-/** 本番のプレイフック（`useTsumeShogiPlay`）と同じ関数で、session から盤面に見せる値を求める。 */
 export function getTsumeShogiExampleView(
   session: TsumeShogiSession,
 ): TsumeShogiExampleView {
@@ -468,7 +423,6 @@ export function getTsumeShogiExampleView(
   };
 }
 
-/** 手がかりで示す最初の手が、今の盤面で指せるか（合法で王手になるか）。 */
 export function canPlayTsumeShogiExampleMove(
   position: TsumeShogiPosition,
   move: TsumeShogiMove,

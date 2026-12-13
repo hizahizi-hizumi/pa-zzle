@@ -16,7 +16,6 @@ export type BridgesSpreadConditions = {
 
 export type BridgesCompletedLayout = {
   board: BridgesBoard;
-  /** `getBridgesNetwork(board)` の辺ごとの橋の本数。 */
   solution: readonly number[];
 };
 
@@ -35,7 +34,6 @@ const directionSteps = [
   { row: 0, column: 1 },
 ] as const;
 
-/** 空でない `values` と、正の重みを受け取る。 */
 function pickWeighted<T>(
   values: readonly T[],
   random: ProblemRandom,
@@ -52,22 +50,16 @@ function pickWeighted<T>(
   return values.at(-1)!;
 }
 
-// 外周のマスは盤面の内側より多く、そのまま選ぶと外周に沿う橋が増えて、盤面の枠をなぞる問題になる。
 const BORDER_PLACEMENT_WEIGHT = 0.25;
 
-// 間が1マスの橋で島を広げると、島が1マスおきの格子に並びやすいので、多い組のマスを選びにくくして、間が偶数マスの橋も混ぜる。
 const CROWDED_PARITY_PLACEMENT_WEIGHT = 0.3;
 
-// 間が1マスの橋で広げると、島が斜めに並んで市松に固まり、行き先が隣の島ばかりの盤面になるので、斜め隣の空いたマスを選びやすくする。
 const DIAGONAL_PLACEMENT_WEIGHT = 0.1;
 
-// どのレベルもこの上限を求めるので、超える配置は磨く前に作り直す。
 const MAXIMUM_DIAGONAL_NEIGHBOR_SHARE = 0.5;
 
-// マスの重みを長さそのものにすると、長い橋が盤面を塞いで島の数が減る。
 const CELL_LENGTH_EXPONENT = 0.5;
 
-// 間が1マスの橋ばかりの盤面は、隣の島をつなぐだけの読みになるので、長い橋で広げる。
 const SHORT_BRIDGE_WEIGHT = 0.6;
 const ANCHOR_LENGTH_EXPONENT = 2;
 
@@ -77,12 +69,10 @@ export function countBridgesTargetIslands(
 ): number {
   return Math.max(
     2,
-    // 0.28 × 100 が 28.000000000000004 になるような小数の誤差では切り上げない。
     Math.ceil(Math.round(islandDensity * size * size * 1_000_000) / 1_000_000),
   );
 }
 
-// 差した島を橋の両端の島と隣り合わせない。
 const SPLIT_MARGIN = 2;
 
 function keyOf({ row, column }: CellPosition): number {
@@ -124,14 +114,12 @@ function reachesEveryBorder(
 
 class SpreadLayout {
   readonly cells: CellPosition[] = [];
-  /** `path` は `from` の島の側から `to` の島の側へ並べた、間のマス。 */
   readonly bridges: { from: number; to: number; path: CellPosition[] }[] = [];
   private readonly islandIndex = new Map<number, number>();
   private readonly bridgeCells = new Set<number>();
 
   constructor(readonly size: number) {}
 
-  /** 行と列の偶奇が `cell` と同じ島の数が、偶奇の4つの組の平均より多いか。 */
   isParityCrowded(cell: CellPosition): boolean {
     function parityOf({ row, column }: CellPosition) {
       return (row % 2) * 2 + (column % 2);
@@ -153,15 +141,10 @@ class SpreadLayout {
     );
   }
 
-  /** 盤面の中心について点対称のマス。 */
   mirrorOf({ row, column }: CellPosition): CellPosition {
     return { row: this.size - 1 - row, column: this.size - 1 - column };
   }
 
-  /**
-   * `placement` と、その点対称の置き方。点対称の置き方が今の盤面で置けなければ `null`。中心のマスなら置き方は1つ。
-   * 2つの島と2本の橋が互いに隣り合ったり交わったりしないことも確かめる。
-   */
   mirrorPlacement(placement: Placement): Placement[] | null {
     const cell = this.mirrorOf(placement.cell);
     if (keyOf(cell) === keyOf(placement.cell)) {
@@ -195,14 +178,12 @@ class SpreadLayout {
     return [placement, { cell, anchor, path }];
   }
 
-  /** 無ければ -1。 */
   findBridgeThrough(cell: CellPosition): number {
     return this.bridges.findIndex(({ path }) =>
       path.some((step) => keyOf(step) === keyOf(cell)),
     );
   }
 
-  /** 無ければ -1。 */
   findBridge(from: number, to: number): number {
     return this.bridges.findIndex(
       (bridge) =>
@@ -260,10 +241,6 @@ class SpreadLayout {
     this.bridges.push({ from, to, path });
   }
 
-  /**
-   * 空きマス `cell` から縦横にまっすぐ見て、橋の通るマスを横切らずに最初に出会う島と、その間のマス（`cell` の側から並べる）。
-   * 隣のマスの島（間が無い）は数えない。
-   */
   listAnchors(cell: CellPosition): Placement[] {
     return directionSteps.flatMap((step) => {
       const path: CellPosition[] = [];
@@ -285,7 +262,6 @@ class SpreadLayout {
     });
   }
 
-  /** 置くマスを選んでから架ける島を選ぶので、置き方を置くマスごとにまとめる。 */
   listPlacements(): Placement[][] {
     const placements: Placement[][] = [];
     for (let row = 0; row < this.size; row += 1) {
@@ -304,10 +280,6 @@ class SpreadLayout {
   }
 }
 
-/**
- * 架けた橋の途中（両端の島から2マス以上離れた、ほかの島と隣り合わないマス）に島を差し、橋を同じ本数の2本に分ける。
- * 島が橋の通り道になる形を作る。差せなければ何もしない。
- */
 function splitBridge(
   layout: SpreadLayout,
   random: ProblemRandom,
@@ -351,7 +323,6 @@ function splitBridge(
   splitAt(layout, layout.findBridgeThrough(mirror), mirror);
 }
 
-/** `middle` は橋 `index` の間のマスであること。 */
 function splitAt(
   layout: SpreadLayout,
   index: number,
@@ -370,9 +341,6 @@ function splitAt(
   );
 }
 
-/**
- * 選んだ辺 `chosen` で島がつながっていなければ、`canAdd` の辺を足してつなぐ。つなげなければ `false`。
- */
 function connectChosenEdges(
   islandCount: number,
   edges: readonly { from: number; to: number }[],
@@ -403,22 +371,6 @@ function connectChosenEdges(
   return groups === 1;
 }
 
-/**
- * 盤面全体に島を広げながら、全島をつなぐ橋を張る。
- * 1. 島を1つ置く。以降、既にある島へ縦横にまっすぐ、架けた橋を横切らずに橋を架けられる空きマスを盤面全体から1つ選んで島を置き、
- *    その間に橋を架ける。マスは、架けられる橋の間のマスの数の平方根と、架けられる向きの数に比べた重みで選び、外周のマス・
- *    島の多い偶奇の組のマス・斜め隣に島のあるマスは重みを下げる。選んだマスからどの島へ架けるかは、長い橋を
- *    優先して選ぶ。
- * 2. 島を置く代わりに、`splitRate` の確率で、架けた橋の途中に島を差して2本に分ける（同じ本数の橋が島を通り抜ける形）。
- *    置いた島から別の向きにも既にある島へ架けられるなら、その向きごとに `extraBridgeRate` の確率で橋を足して輪を作る。
- * 3. 島の数が `countBridgesTargetIslands` の目標に届くまで続ける。
- * 4. `pointSymmetric` なら、1〜3 の島と橋を、盤面の中心について点対称の位置にも同時に置く（置けない置き方は選ばない）。
- *    点対称の2つのまとまりは、つながっていなければ、交わらない辺でつなぐ。
- * 5. まだ架けていない辺のうち、架けた橋と交わらない辺を `extraBridgeRate` の確率で足して輪を作る。
- * 6. 橋を `doubleBridgeRate` の確率で2本にし、数字は島から出る橋の本数にする。
- * 置ける所が尽きて島の数に届かないか、外周の行・列に島の無いもの、斜め隣に島のある島が半分を超えるもの、全島をつなげない
- * ものは `null`。
- */
 export function spreadBridgesIslands(
   {
     size,
@@ -464,7 +416,6 @@ export function spreadBridgesIslands(
     if (placements.length === 0) {
       break;
     }
-    // 伸ばす元の島ではなく置くマスを選ぶので、外周・短い橋・行き先の少ない島に偏らない。
     const anchors = pickWeighted(
       placements,
       random,
@@ -522,9 +473,7 @@ export function spreadBridgesIslands(
   }
   if (
     layout.cells.length < targetIslandCount ||
-    // 点対称なら2つずつ置くので、1つ多くなることがある。
     layout.cells.length > targetIslandCount + (pointSymmetric ? 1 : 0) ||
-    // 島の無い外周の行・列があると、盤面の広さが見かけだけになる。
     !reachesEveryBorder(layout.cells, size) ||
     (pointSymmetric &&
       layout.cells.some(

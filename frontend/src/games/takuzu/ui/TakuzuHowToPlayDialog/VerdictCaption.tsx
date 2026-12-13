@@ -12,17 +12,10 @@ import { ScreenDigit } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/ScreenDigit
 import { cn } from "@/lib/utils";
 
 type VerdictCaptionProps = {
-  /** 出す判定。 */
   verdict: TakuzuExampleVerdict;
   labels?: HowToPlayVerdictLabels;
-  /** できない形のとき、例が教えるルールとは別に破ったルール。判定の下の2行目に、場所を取らずに重ねて添える。 */
   reason?: string;
-  /** 行の 0 と 1 の数を添えるときの、数と、違反の印と同じ色で示す超えた方の数字。見比べる所の凡例と一緒には添えない。 */
   tileCounts?: TakuzuExampleLineTileCounts;
-  /**
-   * 見比べる所の短い線の凡例（線と「違う所」）を、判定の右に添えるか。
-   * `reserved` は、盤面に線が無い間も凡例の場所を取って隠し、線が出入りしても判定を動かさない。
-   */
   differenceLegend?: "shown" | "reserved";
 };
 
@@ -31,16 +24,10 @@ const shapeLabels: HowToPlayVerdictLabels = {
   disallowed: "できない",
 };
 
-/**
- * 数に添える数字の大きさと縦の位置。数字の字の高さ（`cap`）で決め、記号の中央を数字の縦の中央にそろえる。
- * 記号の箱は画面の地の余白を含むので、箱の下端を、箱の高さの半分から字の高さの半分を引いた分だけ、ベースラインより下げる。
- */
 const tileSymbolClassName = "size-[1.5cap] align-[-0.25cap]";
 
-/** 見比べる所の短い線の凡例（線と「違う所」）。 */
 function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
   return (
-    // マスの読み上げ名が「もう1行と違う」を伝えるので、凡例は読み上げない。
     <span
       aria-hidden="true"
       className={cn(
@@ -54,7 +41,6 @@ function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
   );
 }
 
-/** 行の 0 と 1 の数。超えた方の数字の数を、違反の印と同じ色にする。 */
 function renderTileCounts(tileCounts: TakuzuExampleLineTileCounts) {
   return (
     <span
@@ -93,12 +79,6 @@ function renderAside(
     : renderDifferenceLegend(differenceLegend);
 }
 
-/**
- * 例の今の姿の判定。共通の判定（`HowToPlayVerdict`）で出す。
- * 数か見比べる所の凡例を添えるときは、判定の右に添える物として渡し、判定を盤面の中央に残す。
- * 数は判定が替わっても出し入れしない。凡例は盤面に線が無い間も場所を取って隠すので、判定は ✓ / ✕ / 途中 のどれでも動かない。
- * 例が教えるルールとは別のルールを破ったときは、なぜできないかが分かるよう、破ったルールを判定の下に重ねて添える。
- */
 export function VerdictCaption({
   verdict,
   labels = shapeLabels,

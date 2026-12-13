@@ -12,8 +12,6 @@ import {
 } from "@/games/magic-square/problem/generation/symmetry";
 import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_supply.expected.json の examples と near_pairs。
-// 採否の規則は、供給実験の推奨の規則（近さ 4 以下を除く、4×4 の答えを回転・裏返しで同じとみなして1度だけ使う）。
 
 const caseById = new Map(reference.cases.map((entry) => [entry.id, entry]));
 
@@ -25,7 +23,6 @@ function candidateOf(id: string) {
   );
 }
 
-/** 与える数を1つ、答えの数のまま別の空いたマスへ動かした問題。答えは同じで、近さは 2。 */
 function moveOneGiven(id: string) {
   const entry = caseById.get(id);
   const givens = [...(entry?.givens ?? [])];

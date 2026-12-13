@@ -49,7 +49,6 @@ describe("findResetButtonPosition", () => {
         captions: [{ left: 100, right: 200, top: 120, bottom: 140 }],
       });
 
-      // ボタンは空ける高さの下に 4px 空けて置くので、盤面の下端から 20px 下になる。
       expect(result).toEqual({
         placement: "below-examples",
         spaceBelowPx: 16,
@@ -58,10 +57,6 @@ describe("findResetButtonPosition", () => {
     });
   });
 
-  /**
-   * 面の内側。右端 300px、上端 0、下端 200px。ボタンは右端から 40px の列に置き、
-   * 下の角では下端から上へ 28px・下へ 8px、上の角では上端から下へ 20px・上へ 16px に届く。
-   */
   const content = { left: 0, right: 300, top: 0, bottom: 200 };
   const cases = [
     {
@@ -174,7 +169,6 @@ describe("findResetButtonPosition", () => {
 });
 
 describe("findResetButtonSpot", () => {
-  /** 面の内側。左右 0〜300px、上下 0〜400px。面の上下の余白は 32px。ボタンは右の縁の 264〜300px の列に置く。 */
   const content = { left: 0, right: 300, top: 0, bottom: 400 };
   const upper = { left: 60, right: 240, top: 0, bottom: 150 };
   const upperCaption = { left: 60, right: 240, top: 126, bottom: 150 };
@@ -195,7 +189,6 @@ describe("findResetButtonSpot", () => {
       boards,
     });
 
-    // 言葉の1行目（126〜150px）の中央 138px にボタン（36px）の中央をそろえ、面の内側の上端から測る。
     expect(spot).toEqual({ side: "right", top: 120 });
   });
 
@@ -231,7 +224,6 @@ describe("findResetButtonSpot", () => {
   });
 
   test("言葉の横と盤面の右下（駒台など）の間が押せる範囲で 16px に満たなければ、例の上端の横に置くこと", () => {
-    // 盤面の右下の 100〜120px だけが、ボタンの列の左 14px まで届く。
     const stand = { left: 180, right: 250, top: 100, bottom: 120 };
 
     const spot = findResetButtonSpot(content, upper, upperCaption, 120, {
@@ -254,7 +246,6 @@ describe("findResetButtonSpot", () => {
   });
 
   test("押せる範囲で 16px 離すことを求めなければ、言葉の横の盤面から 4px 離れた所に置くこと", () => {
-    // 盤面の右下の 100〜120px だけが、ボタンの列の左 14px まで届く。
     const stand = { left: 180, right: 250, top: 100, bottom: 120 };
 
     const spot = findResetButtonSpot(
@@ -287,7 +278,6 @@ describe("findResetButtonSpot", () => {
   });
 });
 
-/** 押すたびに、例の下に面の幅いっぱいの言葉を出し入れする例。例は面の中央の 60〜240px・0〜176px、言葉は 176〜200px に出る。 */
 function FlippableExample() {
   const [flipped, setFlipped] = useState(false);
   const reportChange = useReportHowToPlayExampleChange();
@@ -325,10 +315,6 @@ function readPlacement(): string | null | undefined {
     ?.getAttribute("data-reset-button-placement");
 }
 
-/**
- * 要素の `data-rect`（左,上,右,下）を、その要素の矩形として返す。面の内側（コンテナ）は `content` の矩形にし、
- * ほかは大きさの無い矩形にする。
- */
 function mockRects(content: string) {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function getRect(this: Element) {
@@ -346,7 +332,6 @@ function mockRects(content: string) {
   );
 }
 
-/** 押すと、面に変わったことを知らせる例。弾かれる手を押すと、変わっていないと知らせる。 */
 function TouchableFigure({ name, rect }: { name: string; rect: string }) {
   const report = useReportHowToPlayExampleChange();
   return (
@@ -361,7 +346,6 @@ function TouchableFigure({ name, rect }: { name: string; rect: string }) {
   );
 }
 
-/** 2つの図にまたがる1つの例と、図の外の入力の段（ナンプレの数字の段など）。図のマスを押すと選び、入力の段を押すと選んだマスを変える。 */
 function ExampleAcrossFigures() {
   const report = useReportHowToPlayExampleChange();
   return (
@@ -422,7 +406,6 @@ describe("HowToPlayExamplePanel", () => {
 
   describe("縦に積んだ2つの例の場合", () => {
     beforeEach(() => {
-      // 面の内側は 0〜300px・0〜400px。上の例は 0〜150px、下の例は 250〜400px で、どちらも面の中央に寄せる。
       mockRects("0,0,300,400");
       render(
         <HowToPlayExamplePanel resettable arrangement="stacked">
@@ -464,7 +447,6 @@ describe("HowToPlayExamplePanel", () => {
 
   describe("縦に積んだ2つの例の盤面が、どの横の所にもボタンの押せる範囲から 16px より近い場合", () => {
     beforeEach(() => {
-      // 面の内側は 0〜300px・0〜400px。盤面はボタンの列（264〜300px）の左 14px まで届き、上下の例の間は 50px。
       mockRects("0,0,300,400");
       render(
         <HowToPlayExamplePanel resettable arrangement="stacked">
@@ -531,7 +513,6 @@ describe("HowToPlayExamplePanel", () => {
 
   describe("横に並べた2つの例の場合", () => {
     beforeEach(() => {
-      // 面の内側は 0〜400px・0〜200px。左の例は 20〜180px、右の例は 220〜340px で、同じ行に並ぶ。
       mockRects("0,0,400,200");
       render(
         <HowToPlayExamplePanel resettable>
@@ -567,7 +548,6 @@ describe("HowToPlayExamplePanel", () => {
 
   describe("触った後に、ボタンに届く言葉が出る場合", () => {
     beforeEach(() => {
-      // 面の内側は 0〜300px・0〜200px。後から出る言葉だけが、面の右下の角まで届く。
       mockRects("0,0,300,200");
       render(
         <HowToPlayExamplePanel resettable>

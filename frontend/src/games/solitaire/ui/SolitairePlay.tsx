@@ -67,7 +67,6 @@ export function SolitairePlay({
 }: SolitairePlayProps) {
   const [cardsMoving, setCardsMoving] = useState(false);
   useSolitaireSoundEffects(operation, progress, selectedSource);
-  // 知らせ始める手では、札が置き先に着いてから知らせる。知らせた後の手では知らせを出したままにする。
   const showStuckNotice = isStuck && !(cardsMoving && becameStuckByLastMove);
   return (
     <GamePlayFrame
@@ -81,7 +80,6 @@ export function SolitairePlay({
           type: "count",
           label: SOLITAIRE_RETRACTED_MOVE_LABEL,
           count: retractedMoveCount,
-          // 盤面を戻すと戻していない手がまとめて加わり、100手に届くので、3桁の幅を取っておく。
           reservedDigits: 3,
         },
       ]}
@@ -106,7 +104,7 @@ export function SolitairePlay({
         />
       )}
     >
-      {/* 盤面は寸法を自分で測って札の大きさを決めるので、余白は盤面の側で取る。 */}
+      { }
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
         <SolitaireBoard
           state={state}

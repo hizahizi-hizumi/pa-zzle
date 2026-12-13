@@ -1,16 +1,10 @@
 import type { ProblemSeed } from "@/games/problem-seed";
 import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
 
-/** 一方向のハッシュなので、ID から問題へは問題集の索引（`createProblemPoolIndex`）で引く。 */
 export type ProblemId = string;
 
-/** 各ゲームの `<Game>ProblemIdentity` と、記録に残した identity の共通の形。 */
 export type ProblemIdentity = Readonly<Record<string, unknown>>;
 
-/**
- * 記録に残した問題の識別情報。生成器の版が今と違う記録も読み込めるよう、版と生成条件の形は今の生成器に限らない。
- * `RecordedConditions` は、記録の採点などで版を問わず読む生成条件。
- */
 export type RecordedProblemIdentity<
   RecordedConditions extends object = object,
 > = {
@@ -44,13 +38,8 @@ const lane1Seed = 0xdeadbeef;
 const lane2Seed = 0x41c6ce57;
 const base32DigitBits = 5;
 const problemIdDigitsPerLane = 5;
-// 1レーンの上位25ビットを base32 の5桁にする。2レーン分の50ビットなら、1ゲーム数千問の問題集でも衝突は実用上起きない。
 const discardedLaneBits = 32 - base32DigitBits * problemIdDigitsPerLane;
 
-/**
- * identity を、キーの順序に依らない JSON 文字列へ正規化する。
- * 記録から読み戻した identity でも、問題集から作った identity と同じ文字列になる。
- */
 function canonicalizeProblemIdentity(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map(canonicalizeProblemIdentity).join(",")}]`;
@@ -76,10 +65,6 @@ function canonicalizeProblemIdentity(value: unknown): string {
   throw new TypeError(`Problem identity cannot contain ${typeof value}`);
 }
 
-/**
- * 文字列を2本の32bitレーンへ写す（cyrb53 と同じ混合）。
- * 問題 ID は記録や URL に残るので、アルゴリズムを変えない。
- */
 function hashProblemIdentityText(text: string): readonly [number, number] {
   let lane1 = lane1Seed;
   let lane2 = lane2Seed;
@@ -101,7 +86,6 @@ function formatLane(lane: number): string {
     .padStart(problemIdDigitsPerLane, "0");
 }
 
-/** identity から問題 ID（`0-9a-v` の10桁）を求める。 */
 export function createProblemId(identity: ProblemIdentity): ProblemId {
   const [high, low] = hashProblemIdentityText(
     canonicalizeProblemIdentity(identity),
@@ -111,17 +95,14 @@ export function createProblemId(identity: ProblemIdentity): ProblemId {
 
 export type ProblemPoolPosition<Entry> = {
   entry: Entry;
-  /** 難易度の問題集の中の0始まりの並び順。 */
   entryIndex: number;
 };
 
 export type ProblemPoolIndex<Difficulty extends string, Entry> = {
-  /** 別の難易度の問題集にある ID や、問題集に無い ID には `null` を返す。 */
   findPositionById: (
     difficulty: Difficulty,
     problemId: string,
   ) => ProblemPoolPosition<Entry> | null;
-  /** 難易度の問題集の全問の問題 ID を、問題集の並び順で返す。 */
   listProblemIds: (difficulty: Difficulty) => readonly ProblemId[];
 };
 

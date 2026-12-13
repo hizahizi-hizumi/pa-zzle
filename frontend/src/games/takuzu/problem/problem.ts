@@ -25,15 +25,8 @@ export type TakuzuProblem = {
 
 export const TAKUZU_BOARD_SIZE = 8;
 
-/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。 */
 export const TAKUZU_GENERATOR_VERSION = "1";
 
-/**
- * - `removalTechniqueLimit`: 初期配置を減らすとき、解き切れることを保つのに使ってよい最も深い手筋。
- *   `null` なら手筋で解き切れることは保たず、一意解であることだけを保つ（評価可能範囲の外の問題も作る）。
- *   生成された問題の難易度はこの値で決めず、できた問題を分析して決める。
- * - `extraGivenCount`: 減らし切った初期配置へ、解から戻すマスの数。初期配置が多めの問題を作るのに使う。
- */
 export type TakuzuGenerationConditions = {
   size: typeof TAKUZU_BOARD_SIZE;
   removalTechniqueLimit: TakuzuTechnique | null;
@@ -46,11 +39,6 @@ export type TakuzuProblemIdentity = {
   conditions: TakuzuGenerationConditions;
 };
 
-/**
- * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
- * - `roundCount`: 人間向け解法器が解き切るまでの局面の数。次に確定できるマスを探し直す回数を表す。
- * - `lineReadingRoundCount`: そのうち、行・列全体を読む手筋（C 残り1個・D 重複の回避・E 一般の行候補）が要った局面の数。
- */
 export type TakuzuSolveWorkload = {
   emptyCellCount: number;
   roundCount: number;
@@ -64,10 +52,6 @@ export type TakuzuIdentifiedProblem = {
   identity: TakuzuProblemIdentity;
 };
 
-/**
- * 生成条件と候補番号から identity を作る。seed は条件ごとに別の系列になるよう条件を含める。
- * 例: 手筋の上限 `duplicate-avoidance`・戻す数 2・候補番号 160 は `tk-duplicate-avoidance-2-160`。
- */
 export function createTakuzuProblemIdentity(
   removalTechniqueLimit: TakuzuTechnique | null,
   extraGivenCount: number,
@@ -114,7 +98,6 @@ function isRemovalTechniqueLimit(
   );
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentTakuzuProblemIdentity(
   value: unknown,
 ): value is TakuzuProblemIdentity {
@@ -132,7 +115,6 @@ export function isCurrentTakuzuProblemIdentity(
   );
 }
 
-/** 記録から読み戻した値が、問題の識別情報として読めるかを確かめる。 */
 export function isTakuzuRecordedProblemIdentity(
   value: unknown,
 ): value is TakuzuRecordedProblemIdentity {

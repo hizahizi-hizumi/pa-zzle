@@ -38,14 +38,11 @@ export type BridgesDiagnosticSnapshot = InternalDiagnosticSnapshot<
   BridgesDifficulty,
   BridgesProblemIdentity
 > & {
-  /** 回転・反転で重なる盤面に共通の正規化キー。問題集の同型除外と、素朴な解き方の乱数に使うもの。 */
   symmetryKey: string;
   uniqueness: BridgesUniquenessCheck;
   solution: readonly number[] | null;
-  /** 人間向け解法器の手詰まりごとの段（`A1`〜`D`、`T`）。 */
   reasoningRounds: readonly string[];
   difficultyAnalysis: BridgesDifficultyAnalysis;
-  /** 出題した難易度とは別に、今の規則で分類し直したレベル（または提供範囲外の理由）。 */
   difficultyAssessment: BridgesDifficultyAssessment;
 };
 
@@ -77,7 +74,6 @@ const bridgesDiagnosticFormat: InternalDiagnosticFormat<BridgesDiagnosticSnapsho
     game: "bridges",
     parseDifficulty: parseDifficultyLevel,
     isProblemIdentity: isCurrentBridgesProblemIdentity,
-    // 解・分析・分類は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。
     readDetails({
       symmetryKey,
       uniqueness,
@@ -107,7 +103,6 @@ const bridgesDiagnosticFormat: InternalDiagnosticFormat<BridgesDiagnosticSnapsho
     },
   };
 
-/** 解法器と素朴な解き方を走らせるので、検証情報を開いたときだけ呼ぶ。 */
 export function createBridgesDiagnosticSnapshot({
   problem,
   ...input

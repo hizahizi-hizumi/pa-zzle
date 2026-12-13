@@ -8,7 +8,6 @@ type ZukanFilterOptionProps = {
   sample?: ReactNode;
   isSelected: boolean;
   count: number;
-  /** `count` はこれを超えない。 */
   unfilteredCount: number;
 };
 
@@ -24,7 +23,6 @@ export function ZukanFilterOption({
   const isUnavailable = count === 0 && !isSelected;
 
   function ignoreUnavailablePress(event: MouseEvent<HTMLButtonElement>) {
-    // 押したことを並びへ伝える前に止め、選ばない。
     if (isUnavailable) {
       event.preventDefault();
     }
@@ -34,7 +32,6 @@ export function ZukanFilterOption({
     <ToggleGroupItem
       value={value}
       aria-label={`${label}、${count}問`}
-      // 押して外した選択肢の数が0になっても、フォーカスを見失わないよう、フォーカスがある間は押せない姿にするだけで押しても何もしない。フォーカスが離れたら押せなくする。
       disabled={isUnavailable && !isFocused}
       aria-disabled={isUnavailable || undefined}
       onClick={ignoreUnavailablePress}
@@ -44,7 +41,7 @@ export function ZukanFilterOption({
       {sample}
       <span className="inline-flex items-baseline gap-1.5 tabular-nums">
         {label}
-        {/* 選んでも中身を足し引きせず、数には取りうる最大の桁の場所を取っておき、選んでも数が変わってもボタンの幅を変えない。 */}
+        { }
         <span className="inline-grid text-meta text-muted-foreground">
           <span
             aria-hidden="true"

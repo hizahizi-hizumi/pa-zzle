@@ -43,7 +43,6 @@ function cellAt(x: number, y: number): number {
 const start = cellAt(2, 5);
 const goal = cellAt(4, 4);
 
-/** 手順ごとの、印のマスへ最も少ない手数で止める向きと印のマス。 */
 const steps = [
   { directions: ["up"], target: cellAt(2, 2) },
   { directions: ["right"], target: cellAt(4, 2) },
@@ -54,14 +53,12 @@ const steps = [
   target: number;
 }[];
 
-/** 手を離した後に、ゴールで止めるまでの向き。最後の1手でゴールに止まる。 */
 const remainingDirections = ["left", "down", "right"] as const;
 
 const firstFreePlayStop = cellAt(0, 1);
 
 const nextStepCueEnoughMs = 1500;
 
-/** 最初の手順の滑り（3マス）を滑り終えるのに十分で、次の印に替わるまでの間より短い時間。 */
 const slideFinishedMs = 500;
 
 const longIdleMs = 10000;
@@ -206,14 +203,12 @@ describe("IceFloorMazeTutorial", () => {
     );
   }
 
-  /** 進行の最後の手が手順の滑りなら、それを見届け終えた後の、次の一言と印を出した状態にする。 */
   function renderSettledTutorial(initialProgress: Progress) {
     renderTutorial(initialProgress);
     advanceTime(nextStepCueEnoughMs);
   }
 
   beforeEach(() => {
-    // 駒が滑っている間かどうかを時刻で決めるので、Date も進める。
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     onClose = vi.fn<() => void>();
     playStart = { difficulty: "3", onStart: vi.fn<() => void>() };

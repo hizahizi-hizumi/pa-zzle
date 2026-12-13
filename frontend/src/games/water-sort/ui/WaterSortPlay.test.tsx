@@ -11,7 +11,6 @@ import type { WaterSortResult } from "@/games/water-sort/play/use-water-sort-pla
 import { CLEAR_FINALE_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
 import { WaterSortPlay } from "@/games/water-sort/ui/WaterSortPlay";
 
-/** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
@@ -23,7 +22,6 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-/** 動かした演出を、`finishRunning` を呼ぶまで終わらせない。呼んだ後に始めた演出は、次に呼ぶまで終わらない。 */
 function installStagedAnimations() {
   let finishStage: () => void = () => undefined;
   let stage = new Promise<void>((resolve) => {

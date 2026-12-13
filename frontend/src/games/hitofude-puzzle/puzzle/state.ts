@@ -1,6 +1,5 @@
 import type { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** `path` は始点から先端までに通ったマスの番号で、先頭は常に始点。 */
 export type HitofudePuzzlePuzzleState = {
   path: readonly number[];
 };

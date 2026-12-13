@@ -15,7 +15,6 @@ const problemIdentity = createTsumeShogiProblemIdentity(5, 50, {
 });
 const poolReference = { poolVersion: "1", problemId: "5-17" };
 
-// 基準時間は 8 + 攻方3手 × 4 + 王手12 × 2 + もっともらしい誤王手13 × 4 + 深い紛れ8 × 6 = 144秒。
 const workload = {
   plies: 5,
   rootChecks: 12,
@@ -23,7 +22,6 @@ const workload = {
   deepDecoyCount: 8,
 };
 
-// 基準時間の1.2倍（速さ72点）で、誤王手1回（正確さ15点）。
 const performance = {
   elapsedMs: 172_800,
   wrongCheckCount: 1,
@@ -45,7 +43,6 @@ const record = createTsumeShogiPlayRecord({
   result: performance,
 });
 
-// 今の生成器の版でない identity は生成条件を確かめないので、作業の量の形だけを確かめられる。
 const pastProblemIdentity = {
   generatorVersion: "0",
   seed: "ts-old",

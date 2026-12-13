@@ -41,7 +41,6 @@ import type {
   IceFloorMazeProblem,
 } from "@/games/ice-floor-maze/problem/problem";
 
-/** `other` は `compositionByTiles` に無い要素の組み合わせで、どのレベルにも当たらない。 */
 export type IceFloorMazeElementComposition =
   | "none"
   | "brittle-rock"
@@ -55,23 +54,11 @@ export type IceFloorMazeElementComposition =
 
 export type IceFloorMazeTacticTag = StaticTacticTag;
 
-/** `splitReadingDepth` は、止まる床が無ければ元の読み深さと同じ値で、上限まで読めなければ `null`。 */
 export type IceFloorMazeFloorFeatures = Omit<
   StaticFloorFeatures,
   "splitReadingDepth"
 > & { splitReadingDepth: number | null };
 
-/**
- * 氷と岩（と床）だけの盤面の特徴（研究用の生成 v2 の手筋）。
- * - `optimalMoveCount` / `optimalSolutionCount`: 最少手数と、最少手数で止まる向きの並びの数。
- * - `forcedMoveCount`: 最短の道筋のうち、戻らない選択肢が1つしかない手（一本道）。
- * - `reachableStopCount` / `deadStopCount`: 開始位置から止まれる停止点の数と、そのうちゴールへ止まれない停止点（詰み）の数。
- * - `readingDepth`: 前向き・逆向き・両方向の先読みのうち最も楽な方向で解ける読み手数。上限まで読めなければ `null`。
- * - `nearPathCount`: 最少手数+2手以内で、同じ停止点を二度通らない道筋の数（近い別解）。
- * - `shortSlideCount` / `averageSlideLength` / `longestChoicelessStair`: 最短の道筋の1マスだけの滑りの数、滑りの長さの平均、
- *   もっともらしい別の手が無い手だけで直交する2つの向きを交互に続けた最も長い連なり（選択肢の無い階段）。
- * - そのほかは手筋のタグの元になった数。
- */
 export type IceFloorMazeTacticFeatures = {
   optimalMoveCount: number;
   optimalSolutionCount: number;
@@ -94,31 +81,6 @@ export type IceFloorMazeTacticFeatures = {
   floors: IceFloorMazeFloorFeatures;
 };
 
-/**
- * 要素（もろい岩・薄い氷・雪・滑る氷の塊）のある盤面の特徴（研究用の生成 v4。自分で作った地形の数え方は v5）。
- * - `reachableStateCount` / `deadStateCount`: 開始状態から移れる状態の数と、そのうちゴールで止まれない状態（詰み）の数。
- * - `usedElementCount` / `decoyCount` / `weakDecoyCount` / `irrelevantElementCount`: 要素の役割ごとの数。
- *   おとりは最短解で変化させず、最短解から外れたもっともらしい手が変化させると詰みか遠回りになる要素。効かない要素は、
- *   中立の形（もろい岩→岩、薄い氷→氷、雪→入ると止まる床、滑る氷の塊→岩）にしても最短解ともっともらしい選択肢が変わらない要素。
- * - `useCount`: 最短解で要素を使う回数（崩す・雪を押し出す・塊を動かす・自分で作った地形を使う）。
- * - `orderDependencyCount` / `orderChain`: 最短解で使う順を入れ替えると解けなくなる要素の組の数と、その順序の最も長い連なり。
- * - `orderTrapCount`: 最短解が後で使う要素を先に変化させ、詰みか遠回りになる選択肢の数。
- * - `lureCount`: 最短解の上の、もっともらしいが詰みか遠回りになる選択肢の数。
- * - `solutionRepeatCount` / `nearRepeatCount` / `elementChainCount`: 同じ向きが続く手（条件1）。最短解で同じ向きが続く手、
- *   最短+2手以内の道筋に乗る同じ向きが続く2手、要素を働かせた直後に同じ向きでもう一度同じ種類の要素を働かせる2手（もろい岩を
- *   続けて崩す・雪を続けて押し出す・塊を続けて動かす。到達できる全状態で数える）。
- * - `looksReading`: 見た目どおりに読んだ盤面の結果。`staticShortcut` は、見た目どおりかもう一方の読みで短く解ける。
- *   `looksShortest` は見た目どおりの盤面の最少手数（解なしは `null`）、`looksPassingMoveCount` はその近い解のうちこの規則でも
- *   ゴールで止まるものの、この規則での最少手数（通るものが無ければ `null`）。
- * - `lingeringDecoyCount`: おとりのうち、もっともらしい手で変化させた直後が閉じ込めにならない（遠回りか、まだ動き回れる詰み）もの。
- * - `rockShare`: 盤面として描くマスのうち岩の割合。
- * - `texture`: 最短解の手触り（滑りの長さ・階段・読みどころの無い区間・自分で作った地形の使い方・変わるマスの散らばり）。
- * - `selfMadeDependence`: 自作依存の点（前の自分の手が作った止め役・通り道にどれだけ頼るか。最短解が複数あれば最も低い解の点）。
- *   試遊の記録で人の難しさと最もよく揃った特徴量で、レベル3〜5 の段を分ける。
- * - `hardness`: 研究用 v4 の難しさの点に状態の読み深さを足したもの。試遊の難しさとは揃わなかったので段には使わない（比べるために残す）。
- * - `stateReadingDepth`: 規則を知って先を読む人が状態のグラフで解ける読み手数。上限まで読めなければ `null`。
- * - `floorCount`: 床の数。要素のある盤面の床の働き（目印にならないか）は測らないので、レベルの基準で床を置かない。
- */
 export type IceFloorMazeElementFeatures = {
   optimalMoveCount: number;
   optimalSolutionCount: number;
@@ -155,7 +117,6 @@ export type IceFloorMazeElementFeatures = {
   floorCount: number;
 };
 
-/** `invalid` は、ゴールが開始位置と同じか、ゴールへ止まれない（問題として成立しない）。 */
 export type IceFloorMazeDifficultyAnalysis =
   | {
       status: "analyzed";

@@ -27,15 +27,6 @@ import {
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/example-board";
 import { useTouchableExample } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/use-touchable-example";
 
-/**
- * 図の下に添える言葉。
- * - `destinations`: 各ボトルの真下に、今選んでいるボトルからそのボトルへ注げるかの答え（✓ / ✕）と、その下に印の言葉。
- *   答えは今の盤面から求める。✕ のボトルには、押す前から ✕ の真下に注げないわけを1つ添える。
- *   注いだ後は、試した手の結果として、注いだボトルの真下に ✓ と「注げた」を添える。
- * - `selection`: 試した手で、注ぐボトルに選べたかの判定。試す前は、例の左のボトルを選べるかを判定する。
- *   `rule` は例が教えるルールで、ほかのわけで弾かれたときは、そのわけを添える。
- * - `amount`: 左から2本目へ注いで入る量と、上に続く同じ色が全部入るか空きの分だけ入るか。注いだ後は、注いだ量にする。
- */
 export type TouchableExampleCaption =
   | { kind: "destinations" }
   | { kind: "selection"; rule: WaterSortRejection }
@@ -43,14 +34,9 @@ export type TouchableExampleCaption =
 
 type TouchableExampleProps = {
   example: WaterSortHowToPlayExample;
-  /** 渡さない例（操作の例）は、言葉を添えず、元に戻すボタンを図の右に出す。 */
   caption?: TouchableExampleCaption;
 };
 
-/**
- * 注ぐ量の言葉。量は注ぎ先の空きで決まるので、上に続く同じ色が全部入るか、空きの分だけ入るかを言う。
- * 注いだ後は、注いだ量にする。
- */
 function describeAmount(board: WaterSortExampleBoard): string {
   const { bottles, lastPour } = board;
   const topColorUnits =
@@ -64,22 +50,16 @@ function describeAmount(board: WaterSortExampleBoard): string {
   return amount === 1 ? "1つ入る" : `${amount}つとも入る`;
 }
 
-/** 注ぐボトルに選べるかの判定の言葉。 */
 const selectionLabels: HowToPlayVerdictLabels = {
   allowed: "選べる",
   disallowed: "選べない",
 };
 
-/**
- * 注いだ後の判定の言葉。注いだ後の盤面では同じボトルを選べるとは限らないので、試した手の結果として「選べた」と言う。
- * 「選べる」と同じ字数にし、言葉が替わっても周りを動かさない。
- */
 const pouredSelectionLabels: HowToPlayVerdictLabels = {
   allowed: "選べた",
   disallowed: "選べない",
 };
 
-/** 最後に試した手が、注いだ手か。選んでいる間と、選ばずに押して弾かれた後は、試した手は注いだ手ではない。 */
 function hasPouredSinceTry(board: WaterSortExampleBoard): boolean {
   return (
     board.sourceBottleIndex === null &&
@@ -88,7 +68,6 @@ function hasPouredSinceTry(board: WaterSortExampleBoard): boolean {
   );
 }
 
-/** 弾かれたわけの言葉。判定の言葉の下に添える。 */
 const rejectionNames = {
   empty: "空っぽ",
   complete: "1色でいっぱい",
@@ -97,23 +76,18 @@ const rejectionNames = {
   "different-color": "色違い",
 } as const satisfies Record<WaterSortRejection, string>;
 
-/** 試験管の真下の答えの言葉。 */
 const destinationLabels = {
   allowed: "注げる",
   disallowed: "注げない",
   done: "注げた",
 };
 
-/** 注げないわけとして出しうる言葉（`listWaterSortPourRejections` が返すわけ）。 */
 const pourRejectionNames = [
   rejectionNames.empty,
   rejectionNames.full,
   rejectionNames["different-color"],
 ];
 
-/**
- * 注げないわけの言葉。ボトルの下に収まるよう1つだけにし、満杯なら色を比べるまでもないので「満杯」を先にする。
- */
 function describePourRejection(
   rejections: readonly WaterSortRejection[],
 ): string | null {
@@ -121,10 +95,6 @@ function describePourRejection(
   return rejection === undefined ? null : rejectionNames[rejection];
 }
 
-/**
- * 各ボトルの真下に付ける答え。選んでいる間は、今の盤面で選んでいるボトルから注げるか。
- * 注いだ後は、注いだ後の盤面で同じ手が通るとは限らないので、試した手の結果として注いだボトルにだけ付ける。
- */
 function listDestinationAnswers(
   board: WaterSortExampleBoard,
 ): (HowToPlayUnitAnswer | null)[] {
@@ -152,7 +122,6 @@ function listDestinationAnswers(
   });
 }
 
-/** 弾かれたわけのうち、例が教えるルールと別のもの。教えるルールで弾かれたときは添えない。 */
 function findOtherRejection(
   rejections: readonly WaterSortRejection[],
   rule: WaterSortRejection,
@@ -160,11 +129,6 @@ function findOtherRejection(
   return rejections.includes(rule) ? undefined : rejections[0];
 }
 
-/**
- * 触れる例。押すと本番と同じに選び・注ぎ・揺れ、図の下の言葉は、本番の判定で今の姿から求め直す。
- * 押す所の手がかりは、最初の形のときだけ、注ぐボトル、注ぎ先の順に付け、どのボトルで弾かれても、選び直すか元に戻すまで消す。
- * 例の面の高さは中身で決まる。盤面の上には選んだボトルの持ち上げだけを取り、下は言葉の段までにする。
- */
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { board, operation, boardRef, tap } = useTouchableExample(example);
 

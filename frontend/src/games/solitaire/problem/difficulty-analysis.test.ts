@@ -10,7 +10,6 @@ import {
 import reference from "@/games/solitaire/problem/generation/research-reference.json";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
-// 期待値は導入調査の調査コード solitaire_difficulty.py（版7）が書き出した値（research-reference.json の about）。
 
 type ReferenceCase = (typeof reference.cases)[number];
 
@@ -37,7 +36,6 @@ function toAssessment({
   }
 }
 
-// 網と罠の分析は重いので、調査コードの配り方ごとに1回だけ求めて、どの量の一致にも使う。
 const analyzedCases = reference.cases.map((item) => ({
   item,
   analysis: analyzeSolitaireDifficulty(toProblem(item)),
@@ -47,8 +45,6 @@ describe("analyzeSolitaireDifficulty", () => {
   const naturalCases = analyzedCases.flatMap(({ item, analysis }) =>
     item.natural === null ? [] : [[item.seed, analysis, item.natural] as const],
   );
-  // 調査コードは、段 T が変種で変わる配り方（分類が natural-depends-on-move-types）でも罠を調べて書き出している。
-  // 本番はその配り方を段 T だけで提供範囲外に決め、罠を調べないので、罠の量は比べずに null を期待する。
   const trapCases = analyzedCases.flatMap(({ item, analysis }) =>
     item.traps === null
       ? []

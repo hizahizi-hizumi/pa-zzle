@@ -38,16 +38,8 @@ const TSUME_SHOGI_PLAY_RECORD_PAYLOAD_VERSION = 1;
 type TsumeShogiPlayRecordPayload = {
   difficulty: TsumeShogiDifficulty;
   problemIdentity: TsumeShogiRecordedProblemIdentity;
-  /**
-   * 問題集を作り直すと別の問題を指すので再プレイには使わず、記録がどの問題集から出たかを後から確かめるためだけに残す。
-   */
   poolReference: TsumeShogiProblemPoolReference;
   workload: TsumeShogiSolveWorkload;
-  /**
-   * 基準時間との差は保存せず、現在の評価規則で導出する。
-   * 反証を見た回数・待ったの回数・そのうち判断地点へ戻った回数・盤面を戻した回数・非合法入力の回数・入力回数は評価に使わないが、
-   * 評価規則や操作の摩擦を見直すときの材料として残す。
-   */
   performance: TsumeShogiSessionResult;
 };
 
@@ -77,11 +69,6 @@ function isPoolReference(
   );
 }
 
-/**
- * 誤王手と非合法入力はそれぞれ別の入力で起きるので、合わせて入力回数を超えない。
- * 判断地点へ戻るのは誤王手の筋で待ったをしたときだけなので、戻った回数は待ったの回数を超えず、戻ったことがあれば
- * 誤王手も1回以上ある（同じ誤王手を指し直して戻っても誤王手は1回だけ数えるので、戻った回数は誤王手の回数を超えうる）。
- */
 function isTsumeShogiPerformance(
   value: unknown,
 ): value is TsumeShogiSessionResult {
@@ -141,7 +128,6 @@ export type TsumeShogiRecordedResult = {
   result: TsumeShogiResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreTsumeShogiRecordedResult(
   record: PlayRecord,
 ): TsumeShogiRecordedResult | null {
@@ -153,7 +139,6 @@ export function restoreTsumeShogiRecordedResult(
   }
 
   const { difficulty, problemIdentity, workload, performance } = record.payload;
-  // 記録に評価に使わない項目が増えても、結果へ持ち込まない。
   const sessionResult: TsumeShogiSessionResult = {
     elapsedMs: performance.elapsedMs,
     wrongCheckCount: performance.wrongCheckCount,
@@ -272,7 +257,6 @@ export const tsumeShogiPlayRecordDefinition = {
   getComparisonKey(record) {
     return isTsumeShogiPlayRecord(record) ? record.payload.difficulty : null;
   },
-  /** 手数は評価に使わないので読まない。 */
   getClearPerformance(record) {
     if (!isTsumeShogiPlayRecord(record)) {
       return null;

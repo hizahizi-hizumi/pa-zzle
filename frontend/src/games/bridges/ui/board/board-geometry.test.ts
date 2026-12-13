@@ -17,9 +17,6 @@ import {
   WIDE_BOARD_MARGIN,
 } from "@/games/bridges/ui/board/board-geometry";
 
-// 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。
-// 辺: 0 = 島0-島1（横 y=0.5）、1 = 島0-島2（縦 x=0.5）、2 = 島1-島4（縦 x=2.5）、3 = 島2-島3（横 y=2.5）。
-// 辺2と辺3が (2.5, 2.5) で交わる。
 const board = parseBridgesBoard(["1.1..", ".....", "1...1", ".....", "..1.."]);
 
 describe("getIslandCenter", () => {
@@ -234,7 +231,6 @@ describe("findIslandToward", () => {
 });
 
 describe("交わる2本の線のどちらからもほとんど同じだけ離れた所を押した場合", () => {
-  // 8×8 の盤面。縦の 1–4（(1,1)-(5,1)）と横の 2–2（(3,0)-(3,2)）が、横の2島の真ん中 (1.5, 3.5) で交わる。
   const crossBoard = parseBridgesBoard([
     "3.3....2",
     ".1..1...",
@@ -294,7 +290,6 @@ describe("誤操作が起きやすい形の当たり判定", () => {
   }
 
   describe("間が1マスの短い橋と、線のそばの斜め隣の島", () => {
-    // 島 (0,0)・(0,2) を結ぶ横の線（y=0.5）と、その線の斜め下の島 (1,1)（中心 (1.5, 1.5)）。
     const shortBoard = parseBridgesBoard(["1.1", ".1."]);
     const shortEdge = findBridgesEdgeToward(
       shortBoard,
@@ -333,7 +328,6 @@ describe("誤操作が起きやすい形の当たり判定", () => {
   });
 
   describe("隣り合う行で平行に並ぶ2本の線", () => {
-    // 上の線は (0,0)-(0,2)（y=0.5）、下の線は (1,1)-(1,3)（y=1.5）。x が 1.5〜2.5 の間で並ぶ。
     const parallelBoard = parseBridgesBoard(["1.1.", ".1.1"]);
     const upper = findBridgesEdgeToward(
       parallelBoard,

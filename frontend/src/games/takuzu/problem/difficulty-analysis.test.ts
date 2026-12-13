@@ -9,7 +9,6 @@ import { parseTakuzuBoard } from "@/games/takuzu/puzzle/board";
 
 const { findLongestStreak } = _private;
 
-/** 分析は初期配置だけを使うので、解には初期配置をそのまま入れる。 */
 function createProblemFromGivensOnly(rows: readonly string[]): TakuzuProblem {
   return {
     givens: parseTakuzuBoard(rows),
@@ -38,7 +37,6 @@ function swapTiles(rows: readonly string[]): string[] {
 
 describe("analyzeTakuzuDifficulty", () => {
   describe("手筋で解き切れる一意解の問題", () => {
-    // 難易度文書 §9 の問題の初期配置。
     const cases: readonly [
       string,
       readonly string[],

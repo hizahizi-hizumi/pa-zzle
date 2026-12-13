@@ -8,10 +8,6 @@ afterEach(cleanup);
 
 const operationLabels = ["盤面を戻す", "リセット", "別の問題"] as const;
 
-/**
- * 項目の見え方。名前・取り消しの色かどうか・アイコンを並べる。
- * 本番のメニューの項目と遊び方の図の項目は、同じ項目の定義から描くので、同じ印が付く。
- */
 function describeItem(name: string | null | undefined, item: Element): string {
   return [
     name,

@@ -40,7 +40,6 @@ import {
 type WaterSortHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -48,7 +47,6 @@ const game = { name: WATER_SORT_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
-/** 対の2つの例を、左と右の別の盤面として並べるルール。 */
 function renderRule(
   text: string,
   [left, right]: readonly [
@@ -72,7 +70,6 @@ function renderRule(
 
 function ignoreFigurePress() {}
 
-/** 3つの違い（時間と手数を残すか、0に戻すか、問題を変えるか）を一文ずつで言う。本番のセッションと同じく、盤面を戻すは時間と手数を残し、リセットと別の問題は0から数える。 */
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -88,17 +85,11 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(WATER_SORT_SCORE_MAXIMUMS) as [
   keyof typeof WATER_SORT_SCORE_MAXIMUMS,
   number,
 ][];
 
-/**
- * 点ごとの、何が多いと下がり、どこで0点になるか。score.ts の数え方と同じく、効率はクリア手数が最短の手数の2倍、
- * 正確さは手戻りが最短の手数と同じ数、速さは基準時間の `WATER_SORT_SPEED_ZERO_SCORE_RATIO` 倍で0点になる。
- * どれも最短の手数や基準時間との比で決まり、1回ごとに決まった点を引くものは無い。
- */
 const scoreLeads = {
   efficiency:
     "クリア手数が/最短の手数より/多いほど/下がります。/最短の手数の/2倍で/0点です。",
@@ -107,7 +98,6 @@ const scoreLeads = {
     "手戻りが/多いほど/下がります。/最短の手数と/同じ数に/なると/0点です。",
 } as const satisfies Record<keyof typeof WATER_SORT_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。 */
 function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
   switch (item) {
     case "efficiency":
@@ -151,7 +141,6 @@ function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
-            // 正確さは手戻りの手数だけで決まり、押した回数では点を引かない（score.ts）。
             text="押した回数では/下がりません。"
           />
         </>
@@ -159,10 +148,6 @@ function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
   }
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ試験管の触れる例と話し言葉の一文を並べる。
- * ルールの例は、本番の盤面と同じく選び・注ぎ・揺れ、どこに注げるかの答えや、選べるかの判定を、本番の判定から求めて添える。
- */
 export function WaterSortHowToPlayDialog({
   open,
   onClose,
@@ -220,7 +205,6 @@ export function WaterSortHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
@@ -230,7 +214,7 @@ export function WaterSortHowToPlayDialog({
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
-          {/* 見出しは、プレイ画面の知らせの言葉にそろえる。 */}
+          { }
           <HowToPlaySection title={DEADLOCK_NOTICE_LABEL}>
             <li>
               <HowToPlayRule

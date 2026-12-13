@@ -10,9 +10,6 @@ export function createProblemSeed(): ProblemSeed {
   ).join("");
 }
 
-/**
- * 問題集の選択と生成済み問題の再現がこの値に依存するため、アルゴリズムを変えない。
- */
 export function hashProblemSeed(seed: string): number {
   let hash = 0x811c9dc5;
   for (let index = 0; index < seed.length; index += 1) {
@@ -23,10 +20,6 @@ export function hashProblemSeed(seed: string): number {
   return hash >>> 0;
 }
 
-/**
- * 同じ文字列から同じ [0, 1) の乱数列を返す。
- * 問題集は seed からこの乱数列で復元されるため、アルゴリズムを変えない。
- */
 export function createProblemSeededRandom(seed: string): ProblemRandom {
   let state = hashProblemSeed(seed);
 
@@ -39,7 +32,6 @@ export function createProblemSeededRandom(seed: string): ProblemRandom {
   };
 }
 
-/** 空でない `values` から1つを、乱数を1つ使って選ぶ。 */
 export function pickProblemValue<T>(
   values: readonly T[],
   random: ProblemRandom,

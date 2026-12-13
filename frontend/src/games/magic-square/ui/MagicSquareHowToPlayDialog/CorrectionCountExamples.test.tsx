@@ -7,7 +7,6 @@ afterEach(() => {
   cleanup();
 });
 
-/** 図のコマごとの、数を置くマス（4行2列）の読み上げ名と縦の列の合計の読み上げ。押せない図の要素から読む。 */
 function readFrames(figure: HTMLElement): string[] {
   return [...figure.querySelectorAll('[role="group"]')].map((board) => {
     const cell = [...board.querySelectorAll("button")]

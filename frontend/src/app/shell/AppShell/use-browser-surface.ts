@@ -2,7 +2,6 @@ import { useEffect } from "react";
 
 import { readCssColorRgba } from "@/lib/css-color";
 
-/** CSS の色を、theme-color として Safari でも扱える sRGB にする（背景のトークンには OKLCH もある）。 */
 function toSrgb(color: string): string | null {
   if (color.startsWith("rgb")) {
     return color;
@@ -13,11 +12,6 @@ function toSrgb(color: string): string | null {
   return `rgb(${red}, ${green}, ${blue})`;
 }
 
-/**
- * 共通ヘッダー・プレイの地・タイトルのうち、最後に描かれた面をブラウザの色にも使う。
- * 面が CSS 変数 `--browser-bottom-paint` で下の端の色を別に示していれば、画面の下の端の面（`--browser-surface-bottom`）はその色にする。
- * 示す変数を書き出す変数と分けるのは、`html` に書き出した値が面へ継がれて、面の示した色に見えないようにするため。
- */
 export function useBrowserSurface() {
   useEffect(() => {
     const root = document.documentElement;

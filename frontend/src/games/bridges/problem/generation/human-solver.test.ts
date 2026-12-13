@@ -33,13 +33,10 @@ function countConnectivityRounds({ rounds }: BridgesHumanSolveTrace): number {
 
 describe("traceWithSeparateClosingTiers", () => {
   describe("研究用の解法器（docs/パズル/導入調査/橋をかけろ/調査コード/bridges_parity_cases.py）で解いた盤面の場合", () => {
-    // 研究用の解法器は、全辺の本数が決まれば全島がつながらなくても solved と返す。製品コードはそれを contradiction と返す。
     const traces = cases.map(({ parsed }) =>
       traceWithSeparateClosingTiers(parsed, "T"),
     );
 
-    // 1手の先読み（D）は、1段進めた後の本数の破れも見て、孤立は数島のまとまりに限る点で、3島以上の組の読み（C1g）は
-    // 閉じる組を見渡せる大きさに限る点で研究用の解法器と違うので、最初に C1g・D・T が要る手詰まりより前だけを比べる。
     function untilLookahead(rounds: readonly string[]): string {
       const first = rounds.findIndex(
         (round) =>
@@ -117,7 +114,6 @@ describe("traceWithSeparateClosingTiers", () => {
 
 describe("traceBridgesHumanSolve", () => {
   describe("2島で閉じない読みで止まった手詰まりで、3島以上の組で閉じない読みも同じ局面で使える盤面の場合", () => {
-    // 最初のつながりの手詰まりで、C1p と同じ局面で C1g も (3,0)-(6,0) を1本までに狭められる。
     const board = parseBridgesBoard([
       ".1...2...2",
       "1.2.3.2.1.",
@@ -172,7 +168,6 @@ describe("traceBridgesHumanSolve", () => {
   });
 
   describe("架かると決まった橋が、両端の島がまだ足りない行き先と交わる盤面の場合", () => {
-    // 上の 2 は行き先が下の 3 だけで2本と決まり、左の 1 と右の 2 の間の行き先を塞ぐ。
     const board = parseBridgesBoard([
       "..2..",
       "1...2",
@@ -187,7 +182,6 @@ describe("traceBridgesHumanSolve", () => {
   });
 
   describe("数字の読みだけで決まる盤面の場合", () => {
-    // 真ん中の 3 は行き先が3つで、どれにも1本ずつ要る。
     const board = parseBridgesBoard(["1.3.1", ".....", "..1.."]);
 
     test("数字の読みで決まり、解いた橋を返すこと", () => {
@@ -201,7 +195,6 @@ describe("traceBridgesHumanSolve", () => {
   });
 
   describe("全辺の本数が決まっても全島がつながらない盤面の場合", () => {
-    // 1-1 の組が2つ。どちらの組も行き先が1つずつで数字の読みで決まるが、2組に分かれる。
     const board = parseBridgesBoard(["1.1...", "......", "...1.1"]);
 
     test("矛盾として返すこと", () => {
@@ -254,7 +247,6 @@ describe("failsAfterOneStep", () => {
   }
 
   test("両端の島を埋めて行き先が消え、隣の島の本数が足りなくなる手を退けること", () => {
-    // 左上の 1 を右の 3 へつなぐと 1 が足り、下の 3 は右の 4 への2本だけになる。
     const failure = tryAssumption(
       ["1.3.2", ".....", ".....", "....1", "3.4.."],
       [0, 0],
@@ -297,10 +289,6 @@ describe("failsAfterOneStep", () => {
 });
 
 describe("failsAfterOneStep で閉じる組の大きさ", () => {
-  /**
-   * 上の行に `chained` 島の 1-2-…-2-1 の列、2行下の奇数列に `others` 島の列を置き、上の列の最後の1組を除く橋を架けた局面で、
-   * 最後の1組を架ける手を試す。架けると上の列が全島ではない閉じた組になる。
-   */
   function tryClosingChain(chained: number, others: number) {
     const width = chained * 2 - 1;
     const row = (count: number, offset: number) =>

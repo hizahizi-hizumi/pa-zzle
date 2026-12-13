@@ -1,7 +1,6 @@
 import { listHitofudePuzzleGridNeighbors } from "@/games/hitofude-puzzle/puzzle/board";
 import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 
-/** 道を混ぜる変形の回数を、盤面のマス数の何倍にするか。 */
 const MIXING_SWEEPS = 30;
 
 function createSerpentinePath(size: number): number[] {
@@ -12,12 +11,6 @@ function createSerpentinePath(size: number): number[] {
   }).flat();
 }
 
-/**
- * 道を1手だけ変形する。向きを無作為に選んだ道の末端から、無作為な隣のマスを選ぶ。
- * - 隣が道の上にあれば、末端をそのマスへつなぎ替え、その先を逆順にする（backbite）。直前のマスなら変えない。
- * - 隣が道の外にあり `allowsReptation` なら、末端をそのマスへ伸ばし、反対の端を1マス縮める（reptation）。
- *   道の長さを保ったまま道の外のマスへ動けるので、通らないマス（穴）の配置も混ざる。
- */
 function mutatePath(
   path: readonly number[],
   gridNeighbors: readonly (readonly number[])[],

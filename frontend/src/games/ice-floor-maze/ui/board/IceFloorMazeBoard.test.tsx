@@ -28,7 +28,6 @@ afterEach(() => {
 });
 
 describe("IceFloorMazeBoard", () => {
-  // 0 から右へ外壁まで滑って 3 で止まり、続けて右を選ぶと外壁で1マスも動けない。
   const board = parseIceFloorMazeBoard(["....", "....", "....", "...."]);
   const lastSlide: IceFloorMazeLastSlide = {
     id: 1,
@@ -102,7 +101,6 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("直前の滑りがある場合", () => {
-    // 0 から右へ滑り、3 の岩の手前の 2 で止まる。
     const rockBoard = parseIceFloorMazeBoard(["...#", "....", "....", "...."]);
     const rockSlide: IceFloorMazeLastSlide = {
       ...lastSlide,
@@ -259,10 +257,6 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("要素が変わった盤面の場合", () => {
-    // b c x
-    // 3 4 5
-    // 6 7 8
-    // もろい岩 0 が崩れて氷になり、薄い氷 1 が割れて水面になった。
     const elementBoard = parseIceFloorMazeBoard(["bcx", "...", "..."]);
     const cells: readonly IceFloorMazeStateCell[] = [
       "ice",
@@ -303,9 +297,6 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("床のある盤面で、床に入って止まった直後の場合", () => {
-    // 0 1 o
-    // 3 4 5
-    // 0 から右へ滑り、床 2 に入って止まった。
     const floorBoard = parseIceFloorMazeBoard(["..o", "..."]);
 
     beforeEach(() => {
@@ -345,10 +336,6 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("盤面の外がある盤面の場合", () => {
-    // x . .
-    // . x .
-    // . . .
-    // 左上の角と真ん中が盤面の外。
     const outsideBoard = parseIceFloorMazeBoard(["x..", ".x.", "..."]);
 
     beforeEach(() => {
@@ -388,17 +375,12 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("要素を変えた滑りの直後の場合", () => {
-    // 0  1  2  3
-    // c  c  6  7
-    // 8  9  10 11
-    // 12 13 14 b
     const changedBoard = parseIceFloorMazeBoard([
       "....",
       "cc..",
       "....",
       "...b",
     ]);
-    // 薄い氷 4 から右へ滑って 7 で止まり、出発マス 4 と通過した 5 が割れて水面になった。
     const crackingSlide: IceFloorMazeLastSlide = {
       id: 3,
       direction: "right",
@@ -414,7 +396,6 @@ describe("IceFloorMazeBoard", () => {
       isClearingMove: false,
       entersTrap: false,
     };
-    // 3 から下へ滑ってもろい岩 15 の手前の 11 で止まり、15 が崩れて氷になった。
     const crumblingSlide: IceFloorMazeLastSlide = {
       id: 4,
       direction: "down",
@@ -539,10 +520,6 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("隣のもろい岩へ押した場合", () => {
-    // 0 b 2
-    // 3 4 5
-    // 6 7 8
-    // 0 から右は隣のもろい岩 1 に阻まれて1マスも動けない。
     const pushedBoard = parseIceFloorMazeBoard([".b.", "...", "..."]);
     const pushedInput: IceFloorMazeBlockedInput = {
       id: 5,
@@ -611,10 +588,6 @@ describe("IceFloorMazeBoard", () => {
   ] as const)(
     "%sがゴールをふさいだ盤面の場合",
     (_, cells, blocks, coveringSelector, drawsGoalMark) => {
-      // s 1 2
-      // 3 G 5
-      // 6 7 8
-      // 雪 0 と、ゴール 4 をふさぐ雪山か塊がある。
       const coveredBoard = parseIceFloorMazeBoard(["s..", "...", "..."]);
 
       beforeEach(() => {
@@ -665,11 +638,6 @@ describe("IceFloorMazeBoard", () => {
   );
 
   describe("雪を押し出し、滑る氷の塊を押した滑りの直後の場合", () => {
-    // 0  1  2  3
-    // 4  5  6  7
-    // 0 から右へ2マス滑り、1 から塊 2 を押して 3 まで動かし、2 で止まった。
-    // 4 から右へ2マス滑り、雪 6 を 7 へ押し出して雪山にし、6 で止まった。
-    // どちらの滑りも2マスで 109 ミリ秒。1マス進んだ 54.5 ミリ秒に、駒が塊に触れ、雪のマスに入り始める。
     const movedBoard = parseIceFloorMazeBoard(["..m.", "..s."]);
     const blockSlide: IceFloorMazeLastSlide = {
       ...lastSlide,
@@ -809,9 +777,6 @@ describe("IceFloorMazeBoard", () => {
   });
 
   describe("隣の滑る氷の塊へ押した場合", () => {
-    // 0 m 2
-    // 3 4 5
-    // 0 から右は隣の塊 1 に阻まれて1マスも動けない。
     const pushedBoard = parseIceFloorMazeBoard([".m.", "..."]);
     const pushedInput: IceFloorMazeBlockedInput = {
       id: 6,

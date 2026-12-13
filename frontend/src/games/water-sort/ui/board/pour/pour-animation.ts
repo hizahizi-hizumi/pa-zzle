@@ -18,7 +18,6 @@ type PourAnimationBottle = {
   bottleIndex: number;
   before: WaterSortBottle;
   after: WaterSortBottle;
-  /** 置かれている位置。注ぎ元として持ち上げていても、持ち上げる前の位置にする。 */
   rect: BottleRect;
 };
 
@@ -30,29 +29,24 @@ export type PourAnimation = {
   isClearingMove: boolean;
   timing: PourTiming;
   path: PourPath;
-  /** 注ぎ始めるまで、盤面で注ぎ元の試験管ばさみの柄を出していた向き。 */
   heldClampSide: ClampSide;
 };
 
 export type PourPlacement = {
   sourceRect: BottleRect;
-  /** 注ぎ始めたときに注ぎ元を持ち上げていた量（px、上が負）。注ぐ動きはこの高さから始め、置かれている位置へ戻す。 */
   sourceLiftY: number;
-  /** 注ぎ始めたときに、盤面で持った注ぎ元を傾けていた角度（度）。注ぐ動きはこの傾きから始める。 */
   sourceTiltDeg: number;
   sourceHeldClampSide: ClampSide;
   destinationRect: BottleRect;
   bounds: PourBounds;
 };
 
-/** 1回の注ぎで移る段の数。 */
 export function getPouredSlotCount(operation: PourOperation): number {
   const before = operation.stateBefore[operation.destinationBottleIndex] ?? [];
   const after = operation.stateAfter[operation.destinationBottleIndex] ?? [];
   return after.length - before.length;
 }
 
-/** `active` は今動いている注ぎ。同じ注ぎ先へ注いでいる途中の試験管と重ならない側から注ぐ。 */
 export function createPourAnimation(
   operation: PourOperation,
   placement: PourPlacement,
@@ -123,7 +117,6 @@ export function interruptPourAnimationsForBottle(
   );
 }
 
-/** 同じ注ぎ先への注ぎを、成り立った順のまままとめる。注ぎ先は、まとめた注ぎの液を順に積んで描く。 */
 export function groupPourAnimationsByDestination(
   animations: readonly PourAnimation[],
 ): readonly (readonly PourAnimation[])[] {

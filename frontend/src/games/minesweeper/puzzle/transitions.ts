@@ -102,10 +102,6 @@ export function toggleMinesweeperFlag(
   };
 }
 
-/**
- * 開いた数字のマスの周囲で、旗と踏んだ地雷の合計が数字と一致していれば、
- * 残りの未開示マスをまとめて開く。旗が誤っていれば、周囲の地雷をすべて踏む。
- */
 export function chordMinesweeperCell(
   board: MinesweeperBoard,
   state: MinesweeperPuzzleState,

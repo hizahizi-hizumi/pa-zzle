@@ -2,7 +2,6 @@ import { isRecordObject } from "@/lib/type-guards";
 
 export const INTERNAL_DIAGNOSTIC_FORMAT_VERSION = 1;
 
-/** 内部診断でコピーする値の、全ゲームに共通する項目。ゲーム固有の項目はこの型に足す。 */
 export type InternalDiagnosticSnapshot<
   Game extends string,
   Difficulty extends string,
@@ -35,10 +34,6 @@ export type InternalDiagnosticFormat<
   game: Snapshot["game"];
   parseDifficulty: (value: string) => Snapshot["difficulty"] | undefined;
   isProblemIdentity: (value: unknown) => value is Snapshot["problemIdentity"];
-  /**
-   * 項目の形や、共通項目との整合（identity が難易度に合うかなど）が合わなければ `undefined` を返す。
-   * 共通項目だけを持ち、整合を確かめることもないゲームでは省く。
-   */
   readDetails?: (
     value: Record<string, unknown>,
     base: InternalDiagnosticSnapshotBase<Snapshot>,

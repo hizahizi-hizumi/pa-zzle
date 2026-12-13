@@ -12,11 +12,8 @@ type NanpureDigitPadProps = {
   canEnterDigit: boolean;
   completedDigits: readonly NanpureDigit[];
   cuedDigit?: NanpureDigit | null;
-  /** 押させたい数字の印の線を短く濃くして戻す目印。変わるたびに戻し直す。`null` なら戻さない。 */
   cuedDigitRecallId?: number | null;
-  /** ボタンの高さ。`compact` は、盤面に高さを譲るチュートリアルと遊び方の例で使う。 */
   size?: "play" | "compact";
-  /** 数字のボタンに重ねる物。遊び方の例が、押す所の手がかりを重ねる。 */
   renderDigitOverlay?: (digit: NanpureDigit) => ReactNode;
   onInputDigit: (digit: NanpureDigit) => void;
 };
@@ -34,7 +31,6 @@ export function NanpureDigitPad({
   const completedDigitSet = new Set(completedDigits);
 
   return (
-    // 狭い幅でも数字がボタンからはみ出さないよう、数字の大きさをボタンの並びの幅で抑える。
     <fieldset className="grid grid-cols-9 gap-x-1 [container-type:inline-size]">
       <legend className="sr-only">数字入力</legend>
       {NANPURE_DIGITS.map((digit) => {

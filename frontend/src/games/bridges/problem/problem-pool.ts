@@ -18,16 +18,6 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/**
- * 事前生成した問題集の1問。解の橋は持たない。
- * - `size`・`densityPercent`・`doubleBridgePercent`・`extraBridgePercent`・`splitPercent`・`refinementSteps`・`refinementGoal`・`candidateIndex` から
- *   `createBridgesProblemIdentity` で identity を再構成する。割合は百分率の整数。
- * - `encodedIslands`（`encodeBridgesPoolIslands`）と `clues`（島の数字を行優先に並べた数字の列）で盤面を表す。
- *   実行時に生成器・解法器を呼ばずに問題を復元するため、生成結果そのものを持つ。
- * - `countRoundCount` から `crossingBlockCount` までは生成時の分析結果（`BridgesPoolAnalysis`）。プレイ時に解法器を動かさずに
- *   済むよう、問題集に持たせる。
- * - `pointSymmetric`: 島の配置を点対称に置いた条件なら 1（生成条件の `layoutSymmetry`）。後から足したので末尾に置く。
- */
 export type BridgesProblemPoolEntry = readonly [
   size: number,
   densityPercent: number,
@@ -48,10 +38,6 @@ export type BridgesProblemPoolEntry = readonly [
   pointSymmetric: number,
 ];
 
-/**
- * 問題集が持つ、生成時の分析結果。意味は `BridgesReasoningFeatures`・`BridgesTrialFeatures` の同名の値。
- * `countReasoningUndecidedEdgeCount` は、数字の読みだけでは本数が決まらない行き先の数。
- */
 export type BridgesPoolAnalysis = {
   countRoundCount: number;
   connectivityRoundCount: number;
@@ -78,10 +64,6 @@ function countIslandHexDigits(size: number): number {
   return Math.ceil((size * size) / bitsPerHexDigit);
 }
 
-/**
- * 島のあるマスを、盤面の全マス（行優先）の順のビット列（島なら 1）にして16進で表す。先頭のビットを最上位にし、末尾は 0 で埋める。
- * 例: 10×10 は 100 ビットで 25 桁。
- */
 export function encodeBridgesPoolIslands(board: BridgesBoard): string {
   const occupied = new Set(
     board.islands.map(({ row, column }) => row * board.width + column),
@@ -101,7 +83,6 @@ export function encodeBridgesPoolIslands(board: BridgesBoard): string {
   return encoded;
 }
 
-/** 島の数字を、行優先の島の順に1文字ずつ並べる。 */
 export function encodeBridgesPoolClues(board: BridgesBoard): string {
   return board.islands.map(({ clue }) => String(clue)).join("");
 }
@@ -227,7 +208,6 @@ const poolIndex = createProblemPoolIndex(
   toBridgesPoolIdentity,
 );
 
-/** 難易度の問題集から問題 ID で1問を探す。問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findBridgesPoolEntryByProblemId(
   difficulty: BridgesDifficulty,
   problemId: string,
@@ -261,7 +241,6 @@ function isSameGenerationConditions(
   );
 }
 
-/** identity に一致する問題集の1問を探す。生成器の版や条件が違う identity・問題集に無い identity には `null` を返す。 */
 export function findBridgesPoolEntry(
   identity: BridgesProblemIdentity,
 ): BridgesProblemPoolEntry | null {
@@ -284,13 +263,11 @@ export function listBridgesPoolProblemIds(
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。`size` は盤面の一辺のマスの数。 */
 export type BridgesProblemFeatures = {
   size: number;
   islandCount: number;
 };
 
-/** 難易度の問題集の1問の特徴を、分析結果を使わず問題集の項目の盤面から求める。問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findBridgesPoolProblemFeatures(
   difficulty: BridgesDifficulty,
   problemId: string,
@@ -303,7 +280,6 @@ export function findBridgesPoolProblemFeatures(
   return { size, islandCount: clues.length };
 }
 
-/** 図鑑の絞り込みで問題を分ける特徴の軸。 */
 export const bridgesProblemFeatureAxes = [
   {
     id: "board-size",

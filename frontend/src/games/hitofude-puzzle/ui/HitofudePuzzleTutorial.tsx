@@ -63,40 +63,28 @@ type HitofudePuzzleTutorialProgress = TutorialProgress<
 
 type HitofudePuzzleTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとみなす。 */
   playStart?: TutorialPlayStart;
-  /** 省くと入口から始める。閉じたときと「もう一度」では、これを使わずに始めからにする。 */
   initialProgress?: HitofudePuzzleTutorialProgress;
   onClose: () => void;
 };
 
 type HitofudePuzzleTutorialReaction = {
-  /** `id` は手のたびに増やし、もう一度始めても前の回と重ならないようにする。 */
   id: number;
   move: HitofudePuzzleTutorialMove;
   head: number;
 };
 
-/** 手を引いている間に印の無い所へ延ばそうとしたときの、印の押し直し。印の線を短く濃くして戻す。 */
 type HitofudePuzzleTutorialRecall = {
-  /** 延ばそうとするたびに増やし、続けて延ばそうとしても押し直す。 */
   id: number;
-  /** 延ばそうとしたときの進行。手が進んだら押し直しを終える。 */
   progress: HitofudePuzzleTutorialProgress;
 };
 
-/** 手順の最後のマスまで延ばしてから、延ばしたマスと決め手を残して見せ、次の印に替えるまでの間。 */
 const NEXT_STEP_CUE_DELAY_MS = 700;
 
-/**
- * ルールに合わない道に、違反の一言と直す所の印で応えるまでの間。
- * なぞる指が、全マスを通れなくなるマスを一瞬通って戻る間に、一言と印がちらつかないようにする。
- */
 const VIOLATION_MESSAGE_DELAY_MS = 500;
 
 const goalPath = hitofudePuzzleTutorial.goal().path;
 
-/** 解けた盤面の演出の間が、本番の完成演出の間に当たる。 */
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -144,7 +132,6 @@ type HitofudePuzzleTutorialMarks = {
 
 const noMarks: HitofudePuzzleTutorialMarks = { cells: [], pointed: false };
 
-/** 印を付けるマスには、印だけを重ねる。 */
 function getCellCues(
   progress: HitofudePuzzleTutorialProgress,
   completedStep: HitofudePuzzleTutorialStep | null,
@@ -182,7 +169,6 @@ export function HitofudePuzzleTutorial({
   const [progress, setProgress] = useState<HitofudePuzzleTutorialProgress>(
     () => initialProgress ?? startTutorial(hitofudePuzzleTutorial),
   );
-  // 1回のなぞりで指が何マスも移ると、続けて手を受ける。描き直しを待たずに次の手を今の進行へ当てるため、進行を同時に持つ。
   const progressRef = useRef(progress);
   const [reaction, setReaction] =
     useState<HitofudePuzzleTutorialReaction | null>(null);
@@ -196,11 +182,8 @@ export function HitofudePuzzleTutorial({
   const [recall, setRecall] = useState<HitofudePuzzleTutorialRecall | null>(
     null,
   );
-  // 手順の最後のマスまで延ばした手の進行。次の手が来るまで、延ばしたマスに応え、決め手を残して見せる。
-  // 手を離した後に同じ道を引き直しても、手順を終えた手ではないので応えない。
   const [steppedProgress, setSteppedProgress] =
     useState<HitofudePuzzleTutorialProgress | null>(null);
-  // 手順を終えたなぞりは、指を離すまで次の手順へ延ばさない。次の一言と印を見てから、次のなぞりを始めさせる。
   const strokeSpentRef = useRef(false);
   const boardAreaRef = useRef<HTMLDivElement>(null);
   const situation = getTutorialSituation(hitofudePuzzleTutorial, progress);
@@ -214,7 +197,6 @@ export function HitofudePuzzleTutorial({
     steppedProgress === progress
       ? (hitofudePuzzleTutorial.steps[progress.stepIndex - 1] ?? null)
       : null;
-  // 手順を終えた直後は、延ばしたマスと決め手を少し残して見せてから、次の印に替える。
   const lingering =
     playing && completedStep !== null && cueShownProgress !== progress;
   const violationSettled = settledViolationProgress === progress;
@@ -286,7 +268,6 @@ export function HitofudePuzzleTutorial({
     changeProgress(finishTutorialIntro(progressRef.current));
   }
 
-  /** 印の無い所へ延ばそうとしたら、赤は使わず、印の線を短く濃くして目を向けさせる。 */
   function recallMark(current: HitofudePuzzleTutorialProgress): void {
     setRecall((previous) => ({
       id: previous?.progress === current ? previous.id + 1 : 0,
@@ -325,7 +306,6 @@ export function HitofudePuzzleTutorial({
   function handleBeginStroke(cell: number): void {
     strokeSpentRef.current = false;
     const current = progressRef.current;
-    // 先端を押すのはなぞり始めなので、印へ目を向けさせない。
     if (cell === getHead(current.boardState)) {
       return;
     }
@@ -360,8 +340,6 @@ export function HitofudePuzzleTutorial({
     perform({ type: "move", direction });
   });
 
-  // 本番と同じく、チュートリアルの中ではフォーカスがどこにあっても、矢印キーで先端を動かす。
-  // 閉じるボタンなどのどの部品よりも先に（捕捉の段階で）受ける。
   useEffect(() => {
     if (!open || progress.phase !== "playing") {
       return;
@@ -385,7 +363,6 @@ export function HitofudePuzzleTutorial({
     changeProgress(startTutorial(hitofudePuzzleTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     changeProgress(finishTutorialIntro(progressRef.current));
@@ -409,7 +386,6 @@ export function HitofudePuzzleTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /** 見せる決め手が無ければ `null` で、覆わない。 */
   function getSpotlitCells(): number[] | null {
     if (!playing) {
       return null;
@@ -437,7 +413,6 @@ export function HitofudePuzzleTutorial({
     }
     if (guiding) {
       const reasonCells = getHitofudePuzzleTutorialStepReasonCells(situation);
-      // 印までなぞる道筋も、暗い所を通らせないよう元の明るさで残す。
       const routeCells = step.route.filter(
         (cell) => !boardState.path.includes(cell),
       );
@@ -454,7 +429,6 @@ export function HitofudePuzzleTutorial({
     if (lingering) {
       return completedStep.message;
     }
-    // 押し直したときは、前の違反の一言を下げて、印のマスへ向かう手順の一言に戻す。
     if (recallId !== null && step !== null) {
       return step.message;
     }
@@ -469,7 +443,6 @@ export function HitofudePuzzleTutorial({
     );
   }
 
-  /** 最初の手順の印は、始めの盤面に巻き戻し終えてから出す。 */
   function renderBoard({
     scene,
     playing: scenePlaying,

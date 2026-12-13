@@ -21,7 +21,6 @@ type RecordedAnimation = {
 
 let recorded: RecordedAnimation[];
 
-/** 呼ばれた動きを記録し、`finish` で終えられる Animation を返す。取り消すと終わらない。 */
 function recordAnimate(
   this: Element,
   keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
@@ -57,10 +56,6 @@ async function land(face: Element) {
 
 const columnCount = 3;
 
-/**
- * 3列3行の台紙を作り、真ん中のマスを変化したマスにする。
- * 状態ごとの数の並びも置き、押したときに数を弾ませられるようにする。
- */
 function renderSheet({ isRaised }: { isRaised: boolean }) {
   document.body.innerHTML = `
     <ul aria-label="状態ごとの問題の数">

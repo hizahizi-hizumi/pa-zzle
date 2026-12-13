@@ -34,14 +34,8 @@ const REFLECTION_PLAY_RECORD_PAYLOAD_VERSION = 2;
 
 type ReflectionPlayRecordPayload = {
   difficulty: ReflectionDifficulty;
-  /**
-   * 問題集の版と番号は問題集を作り直すと変わるので保存せず、必要なら identity の seed から引く。
-   */
   problemIdentity: ReflectionRecordedProblemIdentity;
   workload: ReflectionSolveWorkload;
-  /**
-   * 置き直し・盤面を戻した回数・光路を確かめた回数・入力回数も、結果・記録画面に出し、評価規則を見直すときの材料として残す。
-   */
   performance: ReflectionSessionResult;
 };
 
@@ -60,7 +54,6 @@ type CreateReflectionPlayRecordInput = {
   result: ReflectionSessionResult;
 };
 
-/** 以前の記録にある `undoCount` のような評価に使わない項目は、読み込みで無視する。 */
 function isReflectionPerformance(
   value: unknown,
 ): value is ReflectionSessionResult {
@@ -71,7 +64,6 @@ function isReflectionPerformance(
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.laserCheckCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // 置き直しは盤面を変える入力で起きるので、入力回数を超えない。
     value.relocationCount <= value.inputCount
   );
 }
@@ -125,7 +117,6 @@ export function restoreReflectionRecordedResult(
   }
 
   const { difficulty, problemIdentity, workload, performance } = record.payload;
-  // 以前の記録にある評価に使わない項目を結果へ持ち込まない。
   const sessionResult: ReflectionSessionResult = {
     elapsedMs: performance.elapsedMs,
     relocationCount: performance.relocationCount,

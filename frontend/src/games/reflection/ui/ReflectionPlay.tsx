@@ -92,13 +92,10 @@ export function ReflectionPlay({
   const playAreaRef = useRef<HTMLElement>(null);
   useReflectionSoundEffects(operation, progress);
 
-  // 数字キーと Esc は盤面のどこにフォーカスがあっても効かせる。クリックでボタンへフォーカスが移らないブラウザや、
-  // 開いた直後のようにフォーカスが body にある場合も受けるため、window で受ける。
   useEffect(() => {
     if (!playing) return;
 
     function handleKeyDown(event: KeyboardEvent): void {
-      // メニューやダイアログはプレイ画面の外へ描かれる。そこでの操作は盤面へ流さない。
       const { target } = event;
       const targetsPlayArea =
         target === document.body ||
@@ -141,7 +138,6 @@ export function ReflectionPlay({
       result={result}
       title={REFLECTION_DISPLAY_NAME}
       background={<ReflectionGround />}
-      // 置き直しは点に入らないので、プレイ中は時間だけを示す。置き直しの回数は結果と記録に出す。
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

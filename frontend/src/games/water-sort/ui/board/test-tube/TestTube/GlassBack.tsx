@@ -8,10 +8,6 @@ import {
 const { left, right, bottomDepth } = TUBE_INNER;
 const GLASS_BACK_PATH = `M${left} ${TUBE_RIM.bottom} V${TUBE_BOTTOM_ARC_TOP} A${(right - left) / 2} ${bottomDepth} 0 0 0 ${right} ${TUBE_BOTTOM_ARC_TOP} V${TUBE_RIM.bottom} Z`;
 
-/**
- * 液の後ろに見えるガラス。地より少し明るい、不透明な1色の面。
- * 注ぐ試験管がほかの試験管の前を通るとき、後ろの液の色が透けて混ざった色の欠片に見えないよう、透かさない。
- */
 export function GlassBack() {
   return (
     <svg

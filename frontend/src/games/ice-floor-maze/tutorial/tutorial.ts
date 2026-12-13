@@ -40,13 +40,11 @@ export type IceFloorMazeTutorialSlide = Extract<
 
 export type IceFloorMazeTutorialMove = {
   slide: IceFloorMazeTutorialSlide;
-  // 手を引いている間の滑り。滑りを見届けてから次の印を出す。
   guided: boolean;
 };
 
 export type IceFloorMazeTutorialBoardState = {
   puzzleState: IceFloorMazeState;
-  // 盤面が変わった手の数。滑りごとの動きと音を見分ける目印に使う。
   moveCount: number;
   lastMove: IceFloorMazeTutorialMove | null;
 };
@@ -58,25 +56,10 @@ export type IceFloorMazeTutorialSituation = TutorialSituation<
 
 export type IceFloorMazeTutorialFocus = {
   target: number;
-  // 覆いから抜くマス。駒のいるマスと印のマスと、印のマスへ最後に滑り込む滑りを決める物（岩・床・通り過ぎるゴール）。
   cellIndices: readonly number[];
-  // 印のマスへ最も少ない手数で近づく、次の滑り。
   nextSlide: IceFloorMazeTutorialSlide;
 };
 
-/**
- * 6×6 の氷の盤面に、岩4つと床1つを置く。
- *
- * ```text
- * 始まり        ゴール
- * . # . . . .   . # . . . .
- * . . # . . .   . . # . . .
- * . . . . o .   . . . . o .
- * . . . . . .   . . . . . .
- * . . . . G #   . . . . P #
- * # . S . . .   # . . . . .
- * ```
- */
 const board: IceFloorMazeBoard = parseIceFloorMazeBoard([
   ".#....",
   "..#...",
@@ -95,10 +78,6 @@ const goal = cellAt(4, 4);
 
 export const iceFloorMazeTutorialPuzzle = { board, start, goal } as const;
 
-/**
- * 上へ滑らせて岩の手前、右へ滑らせて床、下へ滑らせてゴールを通り過ぎた先の壁の手前、の順に1回ずつ止めさせ、
- * 最後に、すぐ上に岩のある左から2列目・上から2行目のマスへ、左・上の2回で止めさせる。
- */
 const steps: readonly IceFloorMazeTutorialStep[] = [
   {
     message: {
@@ -145,11 +124,6 @@ function listSlides(state: IceFloorMazeState): IceFloorMazeTutorialSlide[] {
   });
 }
 
-/**
- * `from` から `target` で止まるまでの最も少ない手数。止まれなければ `null`。
- * ゴールで止まると完成して先へ進めないので、`target` でないゴールからは先をたどらない。
- * 盤面に要素が無く、滑っても盤面は変わらないので、駒の位置だけでたどる。
- */
 function measureMovesTo(from: number, target: number): number | null {
   const moveCounts = new Map([[from, 0]]);
   const queue = [from];
@@ -171,7 +145,6 @@ function measureMovesTo(from: number, target: number): number | null {
   return null;
 }
 
-/** `target` へ最も少ない手数で近づく滑り。`target` で止まる滑りと、`target` 以外のゴールで止まらずに近づく滑り。 */
 function listSlidesToward(
   state: IceFloorMazeState,
   target: number,
@@ -187,7 +160,6 @@ function listSlidesToward(
   );
 }
 
-/** 滑りの止まる位置を決める物。床で止まれば床、岩で止まればその岩、通り過ぎたゴール。壁で止まれば壁はマスではないので含めない。 */
 function listSlideReasonCellIndices(
   slide: IceFloorMazeTutorialSlide,
 ): number[] {
@@ -210,7 +182,6 @@ function getFocus(
   if (!slide) {
     return null;
   }
-  // 通り道や道筋を見せると、向きを自分で選ぶ読みが要らなくなるので、印のマスへ最後に滑り込む向きで駒を止める物だけを見せる。
   const lastSlide =
     slide.to === target ? slide : findLastSlideInto(state.position, target);
   return {
@@ -259,7 +230,6 @@ function listStepSlides(
   return slides;
 }
 
-/** 手順をすべて終えて手を離すときの状態。盤面は変わらないので、最後の手順の印のマスに駒がいる。 */
 const freePlayState = stateAt(steps.at(-1)!.target);
 
 const solvedState = stateAt(goal);
@@ -306,7 +276,6 @@ function performIceFloorMazeTutorialAction(
   };
 }
 
-/** どの滑りもルールに合うので、ルールに合わない手は起きない。契約を満たすため、今の手順か手を離した後の一言を返す。 */
 function describeIceFloorMazeTutorialViolation({
   step,
 }: IceFloorMazeTutorialSituation): TutorialMessage {
@@ -349,7 +318,6 @@ export function findIceFloorMazeTutorialHint({
       : stopper !== null && board.cells[stopper] === "rock"
         ? "stopper"
         : "slide";
-  // 滑るルールは、操作を教える最初の手順の一言で伝えている。
   const { message } =
     ruleId === "slide"
       ? steps[0]!

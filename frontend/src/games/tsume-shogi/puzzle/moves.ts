@@ -28,7 +28,6 @@ import {
   wrapEnginePosition,
 } from "@/games/tsume-shogi/puzzle/position";
 
-/** 合法性（二歩・打歩詰・行き所のない駒・自玉への王手放置）は `tsshogi` の判定に任せる。 */
 
 export type TsumeShogiMove =
   | {
@@ -56,7 +55,6 @@ function isInPromotionZone(side: TsumeShogiSide, rank: number): boolean {
   return side === "attacker" ? rank <= 3 : rank >= 7;
 }
 
-/** `pieceType` は動かす前の駒。 */
 export function canTsumeShogiMovePromote(
   side: TsumeShogiSide,
   pieceType: TsumeShogiPieceType,
@@ -70,7 +68,6 @@ export function canTsumeShogiMovePromote(
   );
 }
 
-/** USI 形式（例: `7g7f`、`8h2b+`、`G*5b`）。 */
 export function formatTsumeShogiMoveUsi(move: TsumeShogiMove): string {
   const to = toEngineSquare(move.to).usi;
   if (move.kind === "drop") {
@@ -79,7 +76,6 @@ export function formatTsumeShogiMoveUsi(move: TsumeShogiMove): string {
   return `${toEngineSquare(move.from).usi}${to}${move.promote ? "+" : ""}`;
 }
 
-/** 局面での合法性は見ない。 */
 export function parseTsumeShogiMoveUsi(usi: string): TsumeShogiMove {
   const parsed = parseUSIMove(usi);
   const move =
@@ -106,7 +102,6 @@ export function isSameTsumeShogiMove(
   return formatTsumeShogiMoveUsi(a) === formatTsumeShogiMoveUsi(b);
 }
 
-/** 盤上の駒の移動（成・不成を別の手とする）のあと、持駒の打ちを並べる。 */
 export function listTsumeShogiLegalMoves(
   position: TsumeShogiPosition,
 ): TsumeShogiMove[] {
@@ -125,23 +120,12 @@ export function isTsumeShogiLegalMove(
   return engineMove !== null && engine.isValidMove(engineMove);
 }
 
-/**
- * 持駒を打てないわけ。
- * - `occupied`: 駒のある升に打つ。
- * - `dead-piece`: 行き所のない段に打つ。
- * - `double-pawn`: 自分の歩のある筋に歩を打つ（二歩）。
- * - `pawn-drop-mate`: 歩を打って詰ませる（打歩詰）。
- */
 export type TsumeShogiIllegalDropReason =
   | "occupied"
   | "dead-piece"
   | "double-pawn"
   | "pawn-drop-mate";
 
-/**
- * 手番側が持駒を打てないわけ。打てる手と、ここに挙げないわけで打てない手（自玉への王手を残す手）は `null`。
- * わけが重なるときは、駒のある升・行き所のない段・二歩・打歩詰の順に1つを返す。
- */
 export function findTsumeShogiIllegalDropReason(
   position: TsumeShogiPosition,
   move: Extract<TsumeShogiMove, { kind: "drop" }>,
@@ -293,10 +277,6 @@ function fromEngineMove(move: Move): TsumeShogiMove {
   return drop;
 }
 
-/**
- * 手番側の駒の利きの先を候補に、`tsshogi` の合法性判定を通った手だけを返す。
- * `tsshogi` は合法手の列挙を持たないため、候補を利きで絞ってから1手ずつ判定する。
- */
 function* generateLegalEngineMoves(
   engine: ImmutablePosition,
 ): Generator<Move, void, undefined> {

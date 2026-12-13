@@ -30,7 +30,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 const { GOAL_START_HOLD_MS, goalPourStartTimes, getPourOperation } = _private;
 const { LONGEST_POUR_DURATION_MS } = pourTimingPrivate;
 
-/** 本番の盤面の読み上げ名と同じ書き方の、試験管の中身。 */
 function describeBottles(state: WaterSortState): string[] {
   return state.map((bottle, bottleIndex) => {
     const contents =
@@ -41,7 +40,6 @@ function describeBottles(state: WaterSortState): string[] {
   });
 }
 
-/** 始まりの盤面から、本番の遷移で `count` 手注いだ盤面。 */
 function pourGoalMoves(count: number): WaterSortState {
   return goalFigure.moves
     .slice(0, count)
@@ -51,7 +49,6 @@ function pourGoalMoves(count: number): WaterSortState {
     );
 }
 
-/** ゴールの盤面の絵に描かれている試験管。本番の盤面部品で描くので、本番と同じ読み上げ名を持つ。 */
 function readGoalBottles(): (string | null)[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .getAllByRole("button", { name: /^試験管/ })
@@ -64,7 +61,6 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 注いでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。指とマウスだけで受け、読み上げには出さないので、名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("そろえ終えた姿まで飛ばす");
 }
@@ -77,7 +73,6 @@ function advance(ms: number): void {
 
 const lastPourAt = goalPourStartTimes.at(-1) ?? GOAL_START_HOLD_MS;
 
-/** 最後の手を注ぎ、本番の片付ける演出を終えるまで進める。この環境では動きを再生できないので、演出は動かせない環境で見せる長さで終える。 */
 function advanceUntilSettled(): void {
   advance(lastPourAt);
   advance(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);

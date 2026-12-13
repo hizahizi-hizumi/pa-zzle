@@ -52,7 +52,6 @@ describe("countTakuzuSolutions", () => {
   });
 
   describe("列の重複を除くと解が1つに絞られる初期配置", () => {
-    // 行のルールと列の個数・3連続だけなら3通りに埋まり、そのうち2通りは同じ並びの列を含む。
     const givens = parseTakuzuBoard([
       "AA....",
       "AA....",

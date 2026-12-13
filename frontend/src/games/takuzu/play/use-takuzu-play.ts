@@ -52,9 +52,6 @@ import {
   undoTakuzuSession,
 } from "@/games/takuzu/session/session";
 
-/**
- * マスへの操作の知らせ。効果音と盤面の反応のため、操作ごとに増える `id` を付ける。
- */
 export type TakuzuOperation =
   | { id: number; type: "placed"; tile: TakuzuTile }
   | { id: number; type: "emptied" }
@@ -167,9 +164,6 @@ function clearOperationIfChanged(
   return next === current ? current : { ...next, operation: null };
 }
 
-/**
- * 問題集から引けない記録を再プレイできないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
- */
 export function useTakuzuPlay(
   difficulty: TakuzuDifficulty,
   initialProblem?: TakuzuPooledProblem,

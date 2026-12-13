@@ -29,7 +29,6 @@ afterEach(() => {
   vi.mocked(playSound).mockClear();
 });
 
-/** 例ごとの、見えている判定の言葉。判定の言葉はどれも同じ場所に重ね、見えていない言葉は読み上げから外す。 */
 function readVerdicts(): string[] {
   return screen
     .getAllByRole("figure")
@@ -56,7 +55,6 @@ function getDigit(digit: number): HTMLButtonElement {
   ) as HTMLButtonElement;
 }
 
-/** 手がかり（破線の枠と指）を付けた所の要素。 */
 function findHinted(): Element[] {
   return [...document.querySelectorAll("[data-how-to-play-press-hint]")].map(
     (hint) => hint.closest("button") ?? hint,

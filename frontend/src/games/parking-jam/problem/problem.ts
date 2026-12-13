@@ -44,7 +44,6 @@ export type ParkingJamProblemIdentity = {
   generationAttempt: number;
 };
 
-/** 可解性と難易度の解析を伴わない。 */
 export type ParkingJamIdentifiedProblem = {
   problem: ParkingJamProblem;
   identity: ParkingJamProblemIdentity;
@@ -82,7 +81,6 @@ export function isCurrentParkingJamProblemIdentity(
   );
 }
 
-/** 生成器の版が今と違う記録も、採点に使う車両数が読めれば読み込む。 */
 export type ParkingJamRecordedProblemIdentity = RecordedProblemIdentity<{
   vehicleCount: number;
 }>;

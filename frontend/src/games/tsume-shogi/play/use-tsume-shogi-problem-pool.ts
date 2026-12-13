@@ -7,7 +7,6 @@ import {
 
 export type TsumeShogiProblemPoolStatus = "loading" | "loaded" | "failed";
 
-/** 問題を選ぶ・復元するのは `loaded` になってから。 */
 export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolStatus {
   const [status, setStatus] = useState<TsumeShogiProblemPoolStatus>(() =>
     isTsumeShogiProblemPoolLoaded() ? "loaded" : "loading",
@@ -35,7 +34,6 @@ export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolStatus {
 
 export function usePreloadTsumeShogiProblemPool(): void {
   useEffect(() => {
-    // 読み込めなくても知らせず、プレイ画面を開いたときに読み込み直す。
     loadTsumeShogiProblemPool().catch(function ignorePreloadFailure() {});
   }, []);
 }

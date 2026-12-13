@@ -26,34 +26,26 @@ import { getGameResultLevel } from "@/games/result";
 import { formatElapsedTime } from "@/lib/format-elapsed-time";
 
 type ZukanProblemDetailProps = {
-  /** 詳細を描いている間の要素。閉じる動きの間も描き、閉じ終えると `null` になる。 */
   ref: RefObject<HTMLElement | null>;
   coveredSheetScrollerRef: RefObject<HTMLElement | null>;
-  /** 選んでいなければ `null` で、詳細を閉じる。 */
   problem: ZukanProblem | null;
   numberDigitCount: number;
-  /** 特徴を求められなければ `null`。 */
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
   onPlay: (problem: ZukanProblem) => void;
   onClose: () => void;
-  /** 台紙の下端に重ねている高さ（px）が変わったとき。重ねていないときは 0。 */
   onOverlayHeightChange: (height: number) => void;
 };
 
-/** クラスの `lg:` で台紙の横へ移すのと同じ境目にする。 */
 const OVERLAY_MEDIA_QUERY = "(width < 64rem)";
 
 export function isZukanDetailOverlayingSheet(): boolean {
   return window.matchMedia?.(OVERLAY_MEDIA_QUERY).matches ?? false;
 }
 
-/** 重ねるときに、台紙のスクロール領域の上端から覆わずに残す高さ（px）。台紙の上の余白と、選んだマスを含むマスの3行ほど。 */
 const UNCOVERED_SHEET_HEIGHT_PX = 64;
 
-/** 解いた問題の詳細が収まる高さで、選ぶ問題を変えても縁が動かないようにする。 */
 const MIN_OVERLAY_HEIGHT = "8rem";
 
-/** 低い画面で台紙を覆い尽くさないよう、重ねるときは台紙の上端からマスの数行を覆わない高さに収め、収まらない中身は詳細の中でスクロールさせる。 */
 function limitOverlayHeight(
   element: HTMLElement,
   coverLimit: HTMLElement | null,
@@ -63,14 +55,12 @@ function limitOverlayHeight(
     element.style.minHeight = "";
     return;
   }
-  // 出し入れの動きで要素自身は動くので、下端をそろえて置いている囲みの下端を使う。
   const bottom = (element.offsetParent ?? element).getBoundingClientRect()
     .bottom;
   const top =
     coverLimit.getBoundingClientRect().top + UNCOVERED_SHEET_HEIGHT_PX;
   const maxHeight = `${Math.max(bottom - top, 0)}px`;
   element.style.maxHeight = maxHeight;
-  // 選ぶ問題で縁を動かさないよう取っている最低の高さより、台紙を残す上限を優先する。
   element.style.minHeight = `min(${MIN_OVERLAY_HEIGHT}, ${maxHeight})`;
 }
 
@@ -146,13 +136,11 @@ export function ZukanProblemDetail({
   onClose,
   onOverlayHeightChange,
 }: ZukanProblemDetailProps) {
-  // 閉じる動きの間も中身を残すよう、最後に選んでいた問題を閉じ終えるまで持つ。
   const [shownProblem, setShownProblem] = useState(problem);
   if (problem !== null && problem !== shownProblem) {
     setShownProblem(problem);
   }
   const isClosing = problem === null;
-  // 画面を開いたときに選んでおいた問題は、画面と一緒に出ているものとして滑らせて出さない。一度閉じたら、次からは滑らせる。
   const [entersWithMotion, setEntersWithMotion] = useState(problem === null);
   if (isClosing && !entersWithMotion) {
     setEntersWithMotion(true);
@@ -163,7 +151,6 @@ export function ZukanProblemDetail({
   );
   const reportOverlayHeight = useEffectEvent(onOverlayHeightChange);
 
-  // 閉じる動きの無い幅や動きを減らす設定では、閉じたらすぐ描くのをやめる。
   useLayoutEffect(() => {
     const element = ref.current;
     if (isClosing && (element === null || !hasRunningAnimation(element))) {
@@ -171,8 +158,6 @@ export function ZukanProblemDetail({
     }
   }, [isClosing, ref]);
 
-  // 閉じ始めたら重ねていないものとし、閉じる動きと一緒に台紙を下ろせるようにする。
-  // 出した直後の高さは描く前に知らせ、台紙が選んだマスへ一度で寄せられるようにする。以後の高さの変わりは ResizeObserver で追う。
   useLayoutEffect(() => {
     const element = ref.current;
     if (isClosing || element === null) {
@@ -248,7 +233,7 @@ export function ZukanProblemDetail({
             遊ぶ
           </Button>
         </div>
-        {/* 閉じるボタンは始める操作と並べる。PC の狭い列では番号と難易度の行に並べると難易度が折り返すので、始める操作の横に置く。 */}
+        { }
         <div className="lg:order-last">
           <Button
             variant="ghost"
@@ -260,7 +245,6 @@ export function ZukanProblemDetail({
           </Button>
         </div>
         {shownProblem.kind === "solved" ? (
-          // 名前と値の組は、スマートフォンでは2組ずつ、PC では1組ずつの列に揃え、組の途中で折り返さない。値の補足（最短手数）は、収まらない幅では値の下へ送る。
           <dl className="col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground tabular-nums min-[360px]:grid-cols-[auto_auto_auto_minmax(0,1fr)] min-[360px]:gap-x-3 lg:grid-cols-[auto_minmax(0,1fr)]">
             {listSolvedProblemFacts(shownProblem).map(({ label, value }) => (
               <div

@@ -4,7 +4,6 @@ import { findSolitaireSolution } from "@/games/solitaire/problem/generation/solu
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
 describe("replaySolitaireSolution", () => {
-  // 調査コード solitaire_difficulty.py の deal(seed) のうち、段 T が1・2・3 で解き筋が見つかる配り方の代表。
   const sampledSeeds = new Set([3, 170, 53]);
   const solved = reference.cases.flatMap(({ seed, columns, stock }) => {
     if (!sampledSeeds.has(seed)) {

@@ -33,12 +33,6 @@ import type {
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/**
- * 入口のうち、盤面が受け持つ場面。
- * - `scene`: 今見せる場面。`goal` は解き終えた盤面、`start` は解き終えた盤面から始めの盤面へ替える動き。入口を終えた後は `null` で、解いている盤面を見せる。
- * - `playing`: 場面の動きを見せる間。
- * - `onSceneEnd`: 場面の動きを終えたら呼ぶ。
- */
 export type TutorialStageBoardIntro = {
   scene: TutorialIntroScene | null;
   playing: boolean;
@@ -52,7 +46,6 @@ type TutorialStageScreenProps = {
   intro: TutorialIntro;
   recap: readonly string[];
   message: TutorialMessage;
-  /** 作ったときの値が `intro` のときだけ入口を見せる。 */
   phase: TutorialPhase;
   spotlighting: boolean;
   progress: number;
@@ -64,7 +57,6 @@ type TutorialStageScreenProps = {
   onRequestHint: (() => void) | null;
   onOpenHowToPlay: (() => void) | null;
   renderPhrase?: (phrase: string) => ReactNode;
-  /** 画面そのもの。開いたときのフォーカスを置く。 */
   ref?: Ref<HTMLDivElement>;
 };
 
@@ -84,10 +76,6 @@ const RECAP_STAGGER_MS = 220;
 
 const INTRO_NAME_TO_HEADER_MS = 400;
 
-/**
- * 入口で大きく見せた名前の位置と大きさから、上部の名前へ移す変形。
- * 上部の要素そのものを、大きな名前に重なる変形から動かし始める（FLIP）。
- */
 function getMoveFromIntroName(target: HTMLElement, source: HTMLElement) {
   const targetRect = target.getBoundingClientRect();
   const sourceRect = source.getBoundingClientRect();
@@ -97,7 +85,6 @@ function getMoveFromIntroName(target: HTMLElement, source: HTMLElement) {
 
 const BOARD_SETTLE_ON_COMPLETE_MS = 400;
 
-/** 前の位置と大きさから、今の位置と大きさへ移す変形（FLIP）。 */
 function getMoveFromPreviousRect(current: DOMRect, previous: DOMRect): string {
   return `translate(${previous.left - current.left}px, ${previous.top - current.top}px) scale(${previous.width / current.width}, ${previous.height / current.height})`;
 }
@@ -161,7 +148,6 @@ export function TutorialStageScreen({
     setIntroScene((scene) => (scene === "start" ? null : scene));
   }, []);
 
-  // 完成で振り返りと操作が出ると、盤面の下の欄が伸びて盤面が縮む。盤面を飛ばさず、前の位置と大きさから滑らかに移す。
   useLayoutEffect(() => {
     const board = boardAreaRef.current?.firstElementChild;
     if (!(board instanceof HTMLElement)) {
@@ -196,7 +182,6 @@ export function TutorialStageScreen({
     );
   });
 
-  /** 大きな名前が消える前に位置を測り、上部の名前をそこから元の位置へ動かす。動きを減らす設定では、替えるだけにする。 */
   function moveNameToHeader(): void {
     if (prefersReducedMotion()) {
       return;
@@ -242,7 +227,7 @@ export function TutorialStageScreen({
       tabIndex={-1}
       className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
     >
-      {/* プレイ画面と同じ組み立てで、ブラウザの上端と下端の色をこの地につなげる（地・上端に留まるブランドの帯・下端の面）。 */}
+      { }
       <div
         aria-hidden="true"
         data-browser-surface="child"
@@ -254,7 +239,7 @@ export function TutorialStageScreen({
       <BrandIdentityHeader surface="game" pinned />
       <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <header className="flex h-11 shrink-0 items-center gap-2 pr-3 pl-4">
-          {/* 入口では名前を盤面の下の欄に大きく見せるので、上部の名前は伏せておき、始めるときに大きな名前の位置から動かして見せる。 */}
+          { }
           <span
             ref={pictogramRef}
             className={cn("size-8 shrink-0", showsGoal && "opacity-0")}
@@ -327,10 +312,9 @@ export function TutorialStageScreen({
           })}
         </main>
 
-        {/* 振り返るルールが多いと最低の高さに収まらないので、操作が画面の外へ出ないよう、欄を伸ばして盤面の側を縮める。 */}
+        { }
         <footer className="flex min-h-52 shrink-0 flex-col items-center justify-start gap-3 px-4 pt-2 pb-3">
           {showsGoal && (
-            // 上部と同じ並びを同じ比で大きくし、上部へ移すときにピクトグラムと名前が交差しないようにする。
             <div
               aria-hidden="true"
               className={cn(
@@ -341,7 +325,7 @@ export function TutorialStageScreen({
               <span ref={introPictogramRef} className="size-10 shrink-0">
                 <GamePictogram svg={pictogramSvg} />
               </span>
-              {/* 上部の名前へ移すときに字の太さが変わって見えないよう、上部と同じ太さで大きくする。 */}
+              { }
               <span
                 ref={introTitleRef}
                 className="font-semibold text-screen-title"
@@ -416,7 +400,7 @@ export function TutorialStageScreen({
                     style={{ animationDelay: `${index * RECAP_STAGGER_MS}ms` }}
                   >
                     <Check aria-hidden="true" className="size-4 shrink-0" />
-                    {/* 一言と同じく、ルールの文の `\n` の所で改行する。 */}
+                    { }
                     <span className="whitespace-pre-line [overflow-wrap:anywhere] [word-break:keep-all]">
                       <PhrasedText text={rule} renderPhrase={renderPhrase} />
                     </span>

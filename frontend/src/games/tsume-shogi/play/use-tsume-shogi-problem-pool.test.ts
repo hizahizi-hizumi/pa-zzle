@@ -6,7 +6,6 @@ import {
   loadTsumeShogiProblemPool,
 } from "@/games/tsume-shogi/problem/problem-pool";
 
-// 読み込みの失敗と読み込み直しは problem-pool のテストが確かめるので、ここでは読み込みの結果をフックの状態へつなぐことを見る。
 vi.mock("@/games/tsume-shogi/problem/problem-pool", () => ({
   isTsumeShogiProblemPoolLoaded: vi.fn(),
   loadTsumeShogiProblemPool: vi.fn(),

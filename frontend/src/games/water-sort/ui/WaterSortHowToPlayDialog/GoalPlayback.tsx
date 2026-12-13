@@ -23,16 +23,16 @@ import { HowToPlayBoard } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/H
 import { onHowToPlayScroll } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。どの色がどこに混ざっているかを読み取れる長さにする。 */
+
 const GOAL_START_HOLD_MS = 700;
 
-/**
- * 1手を注ぎ終えてから次の手を注ぎ始めるまでの間。前の手の試験管が元の場所へ戻り切ってから次の手を始め、動く試験管を1本ずつにする。
- * 2本を同時に動かすと、傾いた試験管や戻る試験管が重なって、どこからどこへ注いだのか追えないため。
- */
+
+
+
+
 const GOAL_POUR_GAP_MS = 100;
 
-/** 始まりの盤面から1手ずつ注いだ盤面。最後がゴールの盤面。 */
+
 const goalStates: readonly WaterSortState[] = listGoalStates();
 
 function listGoalStates(): WaterSortState[] {
@@ -44,10 +44,10 @@ function listGoalStates(): WaterSortState[] {
   return states;
 }
 
-/**
- * 各手を注ぎ始める時刻（開いてからの ms）。`index` 番目が `index + 1` 手目。
- * 本番の盤面は移る量で注ぐ長さを変えるので、前の手が実際に注ぎ終える時刻に間を足して、次の手を始める。
- */
+
+
+
+
 const goalPourStartTimes: readonly number[] = listGoalPourStartTimes();
 
 function listGoalPourStartTimes(): number[] {
@@ -65,7 +65,7 @@ function listGoalPourStartTimes(): number[] {
 
 const pourCount = goalFigure.moves.length;
 
-/** 盤面を `step` 手目まで注いだ姿にする、本番の盤面への操作の知らせ。0手目は知らせない。 */
+
 function getPourOperation(
   step: number,
   playCount: number,
@@ -77,7 +77,7 @@ function getPourOperation(
     return null;
   }
   return {
-    // 見せ直しても本番の盤面が同じ知らせとみなさないよう、見せた回数ごとに番号を分ける。
+
     id: playCount * (pourCount + 1) + step,
     type: "poured",
     ...move,
@@ -87,23 +87,23 @@ function getPourOperation(
   };
 }
 
-/**
- * 試験管の幅。置き場所の幅に5本と間と左右へ張り出す地が収まり、高さ（広い画面で渡される）に、注ぐ動きの余白・試験管・見せ直すボタンの段と、
- * 遊び方の層が盤面の下に置くボタンの段が収まる大きさにし、例の試験管より大きくしない。
- */
+
+
+
+
 const goalGroundOverhang = `calc(var(--water-sort-figure-bottle) * ${FIGURE_GROUND_SIDE_OVERHANG_RATIO})`;
 
 const goalSizeStyle = {
   "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${FIGURE_GROUND_SIDE_OVERHANG_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${2 + 1 / WATER_SORT_BOTTLE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
 } as CSSProperties;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から本番と同じ注ぐ動きで1手ずつ注いでそろえ、最後の手で本番の完成の動きを返す。音は鳴らさない。
- * 注いでいる途中に盤面を押すか、盤面を含む領域を送ると、残りを飛ばして、そろえ終えた最後の姿をすぐ見せる。
- * そろえ終えた後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 盤面の外枠を置き場所に直接置き、遊び方の層が下に置くボタンを盤面と同じ幅にする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
+
+
+
+
+
+
+
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   const [step, setStep] = useState(0);
@@ -143,7 +143,7 @@ export function GoalPlayback() {
     };
   }, [playCount, settled, skipped]);
 
-  // 注ぐ動きは画面の座標で描くので、盤面を送ると盤面から外れる。送ったら残りを飛ばし、そろえ終えた姿を見せる。
+
   useEffect(() => {
     const element = boardRef.current;
     if (settled || element === null) {
@@ -166,7 +166,7 @@ export function GoalPlayback() {
       <div style={goalSizeStyle}>
         <HowToPlayGoalFrame
           board={
-            // 試験管の左右へ張り出す地まで盤面の箱に含め、地の端を置き場所の端と、見せ直すボタンの右端にそろえる。
+
             <div
               role="img"
               aria-label="ゴールの盤面"

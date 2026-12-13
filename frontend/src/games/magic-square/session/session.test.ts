@@ -18,10 +18,6 @@ import {
   undoMagicSquareSession,
 } from "@/games/magic-square/session/session";
 
-/**
- * 答えは `14 4 5 11 / 9 2 7 16 / 8 13 12 1 / 3 15 10 6`。左上は右下がりの斜めの最後の空き、右上は1行目の最後の空きで、
- * 置くと列が埋まる。2行目の左端と右端は、始めの盤面ではどの列も埋めない。
- */
 const problem: MagicSquareProblem = {
   givens: parseMagicSquareBoard([". 4 5 .", ". 2 . .", ". . 12 1", "3 . 10 6"]),
 };
@@ -33,11 +29,6 @@ const secondRowRight = 7;
 const thirdRowLeft = 8;
 const givenCell = 1;
 
-/**
- * - `select`: マスを選ぶ。
- * - 数: 選んだマスに数の欄のその数を押す。
- * - `memo:<数>`: 選んだマスのメモにその数を書く。
- */
 type Operation =
   | { select: number }
   | number

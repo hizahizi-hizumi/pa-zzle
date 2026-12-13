@@ -27,10 +27,6 @@ type EquationFigureProps = {
 
 const letters = listFukumenzanLetters(howToPlayProblem);
 
-/**
- * 押せない図にする、本番の盤面部品で描いた式。何も選んでいない本番の姿で、書いた候補を見せる。
- * 先頭の0と計算違いの知らせは本番と同じ関数で求める。
- */
 export function EquationFigure({ figure, label }: EquationFigureProps) {
   const puzzleState = createExamplePuzzleState(figure);
 

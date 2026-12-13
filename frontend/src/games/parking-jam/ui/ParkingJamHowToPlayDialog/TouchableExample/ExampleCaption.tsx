@@ -10,11 +10,9 @@ import type { ParkingJamHowToPlayBlocker } from "@/games/parking-jam/ui/ParkingJ
 
 type ExampleCaptionProps = {
   caption: ParkingJamExampleCaption;
-  /** 例が教える出られないわけ。当たったわけがこれだけなら、ルールそのもののわけとして添える。 */
   taughtBlocker?: ParkingJamHowToPlayBlocker;
 };
 
-/** 車の端の印の意味。手の動詞で言う。 */
 const markLabels: HowToPlayVerdictLabels = {
   allowed: "出られる",
   disallowed: "出られない",
@@ -27,11 +25,6 @@ const directionNames = {
   left: "左",
 } as const satisfies Record<ParkingJamDirection, string>;
 
-/**
- * 試した手の結果。どの手の答えかが分かるよう、試した向きを添える。
- * 出た後の盤面で同じ車がまた出られるとは限らないので、試した手の結果として「出られた」と言う。
- * 向きはどれも1字なので、向きが替わっても言葉の幅は変わらない。
- */
 function getAttemptLabels(
   direction: ParkingJamDirection,
 ): HowToPlayVerdictLabels {
@@ -39,7 +32,6 @@ function getAttemptLabels(
   return { allowed: `${name}へ出られた`, disallowed: `${name}へ出られない` };
 }
 
-/** 当たった物の言葉。チュートリアルの一言と同じ言い方にし、車の幅の盤面の下に1行で収まる短さにする。 */
 const blockerNames = {
   wall: "進む先に道路がない",
   "fixed-area": "植え込みがある",
@@ -56,10 +48,6 @@ function describeBlockers(
   return blocker === undefined ? undefined : blockerNames[blocker];
 }
 
-/**
- * 当たったわけを、例が教えるルールそのもののわけ（`ruleReason`）と、別のルールのわけ（`reason`）に分ける。
- * 例が教えるわけのほかに当たった物があれば、当たった物をすべて別のルールのわけとして添える。
- */
 function splitReasons(
   blockers: readonly ParkingJamHowToPlayBlocker[],
   taughtBlocker: ParkingJamHowToPlayBlocker | undefined,
@@ -72,10 +60,6 @@ function splitReasons(
   return onlyTaught ? { ruleReason: text } : { reason: text };
 }
 
-/**
- * 例の下に添える言葉。盤面の印の凡例か、試した手の向きと結果（当たったときは当たった物）の、どちらか1つを出す。
- * どれも同じ場所に重ね、場所はいちばん大きいものの幅で取るので、入れ替えても周りは動かない。
- */
 export function ExampleCaption({
   caption,
   taughtBlocker,

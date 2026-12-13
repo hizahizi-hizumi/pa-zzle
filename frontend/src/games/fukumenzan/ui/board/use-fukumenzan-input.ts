@@ -15,13 +15,11 @@ import {
   fukumenzanDigits,
 } from "@/games/fukumenzan/puzzle/state";
 
-/** 運んでいる札。`x`・`y` は運んでいる札を描く中心の、画面上の位置。 */
 export type FukumenzanCardDrag = {
   digit: FukumenzanDigit;
   fromLetter: number | null;
   x: number;
   y: number;
-  /** 指の下にある文字。離すとこの文字に入る。 */
   overLetter: number | null;
 };
 
@@ -43,22 +41,13 @@ export type FukumenzanInputHandlers = {
   onClick: (event: ReactMouseEvent<HTMLElement>) => void;
 };
 
-/** 押すと運ぶを分ける、指が動いた距離。 */
 const DRAG_THRESHOLD_PX = 8;
-/**
- * 指で隠れないよう、タッチで運ぶ札を指より上に描く距離（札の中心まで）。落とし先は指の下で決め、その文字に輪郭を付けて示す。
- * 落とし先を描いた札の下で決めると、指で狙った文字の1段上の文字に入ってしまう。
- */
 const TOUCH_DRAG_LIFT_PX = 56;
 
 const LETTER_ATTRIBUTE = "data-fukumenzan-letter";
 const CARD_ROW_ATTRIBUTE = "data-fukumenzan-card-row";
 const SELECTION_KEEPER_ATTRIBUTE = "data-fukumenzan-keeps-selection";
 
-/**
- * 押しても選びを外さない所。メモの切り替えに付け、選んだ文字のまま切り替えて、続けて押した札をその文字に入れるか
- * 候補に書くかを選べるようにする。
- */
 export const fukumenzanSelectionKeeperAttributes = {
   [SELECTION_KEEPER_ATTRIBUTE]: "",
 } as const;
@@ -91,7 +80,6 @@ function findDropTarget(
     : null;
 }
 
-/** 選びを読み、札を入れる・戻す・候補を書く・消す手。札を押したときと、キーボードの操作とで共用する。 */
 type SelectionActions = {
   selection: FukumenzanSelection;
   notesMode: boolean;
@@ -103,10 +91,6 @@ type SelectionActions = {
   onPressUsedSlot?: (letter: number, digit: FukumenzanDigit) => void;
 };
 
-/**
- * 列の札を押す。文字を選んでいればその文字に入れ（メモがオンなら、その数字の候補を書くか消し、続けて書けるよう選んだままにし）、
- * 選んでいなければ札を選ぶ。
- */
 function pressCard(actions: SelectionActions, digit: FukumenzanDigit) {
   const { selection, notesMode, setSelection } = actions;
   if (selection?.kind === "letter") {
@@ -125,10 +109,6 @@ function pressCard(actions: SelectionActions, digit: FukumenzanDigit) {
   );
 }
 
-/**
- * 列の空いた所（ほかの文字に入っている札の場所）を押す。メモがオンで空の文字を選んでいれば、その数字の候補を書くか消す。
- * 入っている数字も候補に書け、書いた候補を消せるようにする。そうでなければ、選んだ文字の札を列へ戻す。
- */
 function pressEmptySlot(actions: SelectionActions, digit: FukumenzanDigit) {
   const { selection, notesMode, puzzleState } = actions;
   if (
@@ -151,7 +131,6 @@ function pressEmptySlot(actions: SelectionActions, digit: FukumenzanDigit) {
   returnSelectedDigit(actions);
 }
 
-/** 選んだ文字に札が入っていれば、その札を列へ戻す。列の空いた所を押したときと、Backspace・Delete で使う。 */
 function returnSelectedDigit({
   selection,
   puzzleState,
@@ -170,48 +149,18 @@ function returnSelectedDigit({
 type FukumenzanInputOptions = {
   puzzleState: FukumenzanPuzzleState;
   interactionDisabled: boolean;
-  /** メモの切り替え。オンの間は、文字と札を押すと、その文字に候補を書くか消す。運ぶ操作はオンの間も札を入れる。 */
   notesMode: boolean;
-  /**
-   * 押して選んでいる文字か札。札と文字をどちらの順で押しても、札をその文字に入れる。メモの切り替えがオンの間は、入れる代わりに
-   * その文字にその数字の候補を書くか消す。札の入った文字を選んでから列の空いた所を押すと札を列へ戻す。
-   */
   selection: FukumenzanSelection;
   onSelectionChange: (selection: FukumenzanSelection) => void;
   onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
   onReturnDigit: (letter: number) => void;
   onToggleCandidate: (letter: number, digit: FukumenzanDigit) => void;
-  /**
-   * メモがオフで空の文字を選んでいるときに、ほかの文字に入っている札の空いた所を押した。渡すと選びを外さずにこれを呼び、
-   * 渡さなければ選びを外す（チュートリアルが、何も起きなかった手に一言を返すのに使う）。
-   */
   onPressUsedSlot?: (letter: number, digit: FukumenzanDigit) => void;
-  /**
-   * 落とし先を探す範囲。渡さなければ画面全体から探す。同じ式を並べる遊び方の例が、ほかの例の文字へ札を落とさないよう渡す。
-   */
   dropScopeRef?: RefObject<HTMLElement | null>;
-  /**
-   * 押すと選びを外す範囲。渡すと、この中で式と札の列とメモの切り替えの外を押したときだけ外し、この外（プレイ画面の見出しや
-   * メニュー）を押しても選びを保つ。渡さなければ、式と札の列とメモの切り替えの外のどこを押しても外す。
-   */
   releaseAreaRef?: RefObject<HTMLElement | null>;
-  /**
-   * キーボードで受ける範囲。渡すと、この中かページ全体に向いたキーを、盤面を触れる間だけ受ける。数字キーは列のその数字の
-   * 札を押したのと同じに扱う（ほかの文字に入っている数字は、メモがオンで空の文字を選んでいるときだけ候補を書くか消し、
-   * ほかのときは受けない）。Backspace・Delete は選んだ文字の札を列へ戻して選びを外し、Escape は選びを外す。メニューやダイアログでのキー、修飾キー付きのキー、押し続けて繰り返したキーは受けない。
-   * 渡さなければキーボードでは受けない。
-   */
   keyboardAreaRef?: RefObject<HTMLElement | null>;
 };
 
-/**
- * 式の文字・列の札・列の空いた所への、押す操作と札を運ぶ操作と、キーボードの操作。選んでいる間に式と札の列とメモの切り替えの外を
- * 押すと、選びを外す（`releaseAreaRef` を渡したときは、その範囲の中で押したときだけ）。
- * 押すだけでは札は文字から文字へ移らない。札の入った文字を選んで別の文字を押すと、選びが移るだけにする。札を移すのは、運ぶ操作と、
- * 選んだ文字の札を列へ戻す操作だけで、押し間違いで札が動かないようにする。
- * 押す操作は、隣の札を続けて素早く押しても押した札で受けるよう `useTouchTap` で受ける。
- * 札は押したまま動かすと運べる。運んだ後に同じ押し方から届く click は捨てる。
- */
 export function useFukumenzanInput({
   puzzleState,
   interactionDisabled,
@@ -234,8 +183,6 @@ export function useFukumenzanInput({
   const shownSelection = interactionDisabled ? null : selection;
   const selecting = selection !== null;
 
-  // 式と札の列とメモの切り替えの外（例では、その例の式と札の列の外）を押したら、選びを外す。`releaseAreaRef` を
-  // 渡したときは、その範囲の外を押しても外さない。
   useEffect(() => {
     if (!selecting) {
       return;
@@ -360,7 +307,6 @@ export function useFukumenzanInput({
       () => {
         if (selection?.kind === "card") {
           if (notesMode) {
-            // 同じ数字を続けてほかの文字にも書けるよう、札を選んだままにする。
             onToggleCandidate(letter, selection.digit);
             return;
           }
@@ -396,15 +342,12 @@ export function useFukumenzanInput({
     });
   }
 
-  /** 列の空いた所。メモがオンなら選んだ空の文字にその数字の候補を書くか消し、そうでなければ選んだ文字の札を列へ戻す。 */
   function getEmptySlotHandlers(
     digit: FukumenzanDigit,
   ): FukumenzanInputHandlers {
     return getHandlers(() => pressEmptySlot(actions, digit), null);
   }
 
-  // キーは盤面のどこにフォーカスがあっても効かせる。クリックでボタンへフォーカスが移らないブラウザや、開いた直後のように
-  // フォーカスが body にある場合も受けるため、window で受ける。
   useEffect(() => {
     if (keyboardAreaRef === undefined || interactionDisabled) return;
     const keyActions: SelectionActions = {
@@ -418,7 +361,6 @@ export function useFukumenzanInput({
     };
 
     function handleKeyDown(event: KeyboardEvent) {
-      // メニューやダイアログはプレイ画面の外へ描かれる。そこでのキーは盤面へ流さない。
       const { target } = event;
       const targetsArea =
         target === document.body ||
@@ -453,7 +395,6 @@ export function useFukumenzanInput({
         pressCard(keyActions, digit);
         return;
       }
-      // 列に無い札（ほかの文字に入っている札）は、空の文字に候補を書くか消すときだけ受ける。
       if (
         notesMode &&
         selection?.kind === "letter" &&

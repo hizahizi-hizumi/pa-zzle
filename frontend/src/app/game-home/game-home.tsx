@@ -47,7 +47,6 @@ export type GameHome = {
 
 export function useGameHome(game: GameCatalogEntry): GameHome {
   const [records] = useState(() => readPlayRecords());
-  // 開いたときの変化を求めるよう、見たレベルを保存する前に前回の状態を読んでおく。別のゲームのホームへ移ったら読み直す。
   const [lastViewed, setLastViewed] = useState(() => ({
     gameId: game.id,
     statuses: readZukanLastViewed(game.id),
@@ -55,7 +54,6 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
   if (lastViewed.gameId !== game.id) {
     setLastViewed({ gameId: game.id, statuses: readZukanLastViewed(game.id) });
   }
-  // 直前のプレイ画面の離脱は、この画面を描画したあとに保存されるので、保存へ追従する。
   const attempts = useSyncExternalStore(
     subscribePlayAttempts,
     readPlayAttemptsSnapshot,
@@ -71,7 +69,6 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
     [zukan, lastViewed],
   );
 
-  // 変化の無いレベルは見せるものが無いので、開いたときに今の状態を保存する。変化のあるレベルは、見せ終えるまで前回の状態を残す。
   useEffect(() => {
     writeZukanLastViewed(
       game.id,

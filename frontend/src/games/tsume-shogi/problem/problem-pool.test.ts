@@ -31,7 +31,6 @@ import {
   listTsumeShogiBoardPieces,
 } from "@/games/tsume-shogi/puzzle/position";
 
-// 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
 storeTsumeShogiProblemPool(problemPoolJson);
 
 const fivePly = parseTsumeShogiProblemText({

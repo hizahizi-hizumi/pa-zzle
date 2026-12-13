@@ -15,7 +15,6 @@ type NanpureCellNotesProps = {
 
 const textSizeClassNames: Record<NanpureCellNotesSize, string> = {
   board: "text-[clamp(0.58rem,2.4vw,0.9rem)]",
-  // 遊び方の図は、マスの大きさ（`--nanpure-figure-cell`）に対して、盤面のメモと同じ割合の大きさにする。
   figure: "text-[calc(var(--nanpure-figure-cell)*0.24)]",
 };
 
@@ -28,7 +27,6 @@ export function NanpureCellNotes({
     <span
       aria-hidden="true"
       className={cn(
-        // 文字サイズのクラスは後ろに置くと cn が leading-none を外すため、先に置く。
         textSizeClassNames[size],
         "grid h-full w-full grid-cols-3 grid-rows-3 place-items-center leading-none font-normal text-muted-foreground/60",
       )}

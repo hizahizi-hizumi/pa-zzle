@@ -18,7 +18,6 @@ import { isRecordObject } from "@/lib/type-guards";
 
 export type TsumeShogiPlayState = {
   session: TsumeShogiSession;
-  /** 待った・盤面を戻すで戻ってきた最後の手。指し直したときのように動かして見せない。 */
   restoredTurn: TsumeShogiSessionTurn | null;
   operation: TsumeShogiOperation | null;
   progress: GameProgress;
@@ -53,19 +52,16 @@ function decodeTurn(value: unknown): TsumeShogiSessionTurn | null {
   };
 }
 
-/** 詰将棋の局面は Symbol に包んだ将棋エンジンなので、JSON にそのまま保存しない。 */
 export const tsumeShogiPlayStateCodec: PlayStateCodec<TsumeShogiPlayState> = {
   serialize(state) {
     const { problem: _problem, ...session } = state.session;
     return {
       ...state,
-      // 問題集にある初期局面を復元時の正本にする。
       session: {
         ...session,
         puzzleState: formatTsumeShogiPosition(state.session.puzzleState),
         turns: state.session.turns.map(encodeTurn),
       },
-      // オブジェクト同一性を保つため、最後の手を再シリアライズしない。
       restoredTurn: state.restoredTurn !== null,
     };
   },
@@ -99,7 +95,6 @@ export const tsumeShogiPlayStateCodec: PlayStateCodec<TsumeShogiPlayState> = {
     ) {
       return null;
     }
-    // 同じ問題IDの最新の問題を使い、保存データの問題オブジェクトを信用しない。
     const session: TsumeShogiSession = {
       ...(rawSession as Omit<
         TsumeShogiSession,

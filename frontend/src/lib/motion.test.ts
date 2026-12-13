@@ -34,7 +34,7 @@ function createFakeAnimation(): FakeAnimation {
     cancel: vi.fn(() => rejectFinished(new DOMException("", "AbortError"))),
     finish: () => resolveFinished(animation as unknown as Animation),
   };
-  // ブラウザと同じく、取り消しで拒否される finished を処理済みとして扱う。
+
   animation.finished.catch(() => {});
   return animation as unknown as FakeAnimation;
 }

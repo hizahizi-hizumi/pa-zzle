@@ -50,7 +50,6 @@ const stepEntries: readonly CellEntry[] = [
   [6, 8, 2],
 ];
 
-/** 手順を終えた後に残るマスと、その解。最後の1マスで解き終える。 */
 const remainingEntries: readonly CellEntry[] = [
   [1, 4, 7],
   [2, 2, 9],
@@ -69,7 +68,6 @@ const remainingEntries: readonly CellEntry[] = [
 
 const nextStepCueDelayMs = 900;
 
-/** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
 
 const introEnoughMs = 8000;
@@ -106,7 +104,6 @@ const completedProgress = completeTutorial(
   enterAll(beforeLastMoveProgress, remainingEntries.slice(-1)),
 );
 
-/** 手を離した後に6行4列に7を入れたときに、重なりを言う一言。 */
 const violationHeadline = "このブロックにはもう7があります";
 
 afterEach(() => {
@@ -139,7 +136,6 @@ function advanceTime(ms: number): void {
   });
 }
 
-/** 鳴らした効果音の音声ファイル名。 */
 function getPlayedSoundNames(): string[] {
   return vi
     .mocked(playSound)
@@ -153,7 +149,6 @@ function stubReducedMotion(): void {
   );
 }
 
-/** 81マスの名前を毎回すべて計算しないよう、名前の頭で引く。 */
 function getCell(row: number, column: number): HTMLElement {
   const cell = document.querySelector<HTMLElement>(
     `button[aria-label^="${row}行${column}列、"]`,
@@ -172,7 +167,6 @@ function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: NANPURE_DISPLAY_NAME });
 }
 
-/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
 function queryShownText(text: string): HTMLElement | null {
   return within(getScreen()).queryByText(text.replaceAll("\n", " "));
 }
@@ -187,7 +181,6 @@ function queryStartButton(): HTMLElement | null {
   return within(getScreen()).queryByRole("button", { name: "はじめる" });
 }
 
-/** 「ヒント」の操作。マスの読み上げ名にも「初期ヒント」が含まれるので、名前の完全一致で探す。 */
 function queryHintButton(): HTMLElement | null {
   return within(getScreen()).queryByRole("button", { name: "ヒント" });
 }
@@ -217,7 +210,6 @@ function enter([row, column, digit]: CellEntry): void {
   fireEvent.click(getDigitButton(digit));
 }
 
-/** 盤面のマスのうち、`selector` に当たる要素を中に持つマスの番号（0始まり）。 */
 function getCellIndicesContaining(selector: string): number[] {
   return Array.from(
     document.querySelectorAll<HTMLElement>('button[aria-label*="行"]'),
@@ -238,12 +230,10 @@ function getRecalledCellIndices(): number[] {
   return getCellIndicesContaining('[data-tutorial-cue="recall"]');
 }
 
-/** 指を添えているマスの番号。マスには指を添えないので、いつも空になる。 */
 function getPointedCellIndices(): number[] {
   return getCellIndicesContaining('[data-tutorial-cue="pointer"]');
 }
 
-/** 指が無ければ `null`。 */
 function getDigitPointerPlacement(digit: number): string | null {
   return (
     getDigitButton(digit)
@@ -270,7 +260,6 @@ function querySpotlightArea(): HTMLElement | null {
   return document.querySelector<HTMLElement>("[data-tutorial-spotlight-area]");
 }
 
-/** 盤面の中で、ルールに当たったときの赤を使っているか。 */
 function usesRuleViolationColor(): boolean {
   return (
     document.querySelector(

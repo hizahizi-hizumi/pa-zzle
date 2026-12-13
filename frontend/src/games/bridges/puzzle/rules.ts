@@ -66,10 +66,6 @@ export function areBridgesIslandsConnected(
   return listBridgesIslandGroups(board, state).length <= 1;
 }
 
-/**
- * どの島も数字とちょうどなのに、全部の島が1つにつながっていない盤面の、島の組（`listBridgesIslandGroups`）の数。
- * そうでない盤面では `null`。
- */
 export function countBridgesSeparatedIslandGroups(
   board: BridgesBoard,
   state: BridgesPuzzleState,
@@ -82,10 +78,6 @@ export function countBridgesSeparatedIslandGroups(
   return groupCount > 1 ? groupCount : null;
 }
 
-/**
- * どの島も数字とちょうどで、全部の島ではない、橋でたどれる島の組。ほかの島へ橋を足すと数字を超えるので、
- * この組があるうちは全部の島を1つにつなげられない。
- */
 export function findBridgesClosedGroups(
   board: BridgesBoard,
   state: BridgesPuzzleState,
@@ -118,10 +110,6 @@ function areBridgesPlacementsValid(
   );
 }
 
-/**
- * 橋を架けた入力処理を信頼せず、規則だけで確かめる。
- * 問題は一意解なので、保存した解との一致は要らない。
- */
 export function isBridgesSolved(
   board: BridgesBoard,
   state: BridgesPuzzleState,

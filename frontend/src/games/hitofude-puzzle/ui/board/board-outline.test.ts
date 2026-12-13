@@ -5,7 +5,6 @@ import {
   listHitofudePuzzleOutlineEdges,
 } from "@/games/hitofude-puzzle/ui/board/board-outline";
 
-/** 向きに依らず比べられるよう、辺の両端を左上から右下の順にそろえた文字列にする。 */
 function toEdgeKeys(edges: readonly HitofudePuzzleOutlineEdge[]): string[] {
   return edges
     .map(({ x1, y1, x2, y2 }) =>
@@ -39,12 +38,6 @@ describe("listHitofudePuzzleOutlineEdges", () => {
   });
 
   describe("外周に穴がある場合", () => {
-    /**
-     * 右上の角（2）が穴。
-     * S . #
-     * . . .
-     * . . .
-     */
     const board = parseHitofudePuzzleBoard(["S . #", ". . .", ". . ."]);
 
     test("穴の辺のうち、通れるマスに接する辺だけを外形の欠けとして縁取ること", () => {
@@ -58,12 +51,6 @@ describe("listHitofudePuzzleOutlineEdges", () => {
   });
 
   describe("内側に穴がある場合", () => {
-    /**
-     * 中央（4）が穴。
-     * S . .
-     * . # .
-     * . . .
-     */
     const board = parseHitofudePuzzleBoard(["S . .", ". # .", ". . ."]);
 
     test("枠の外周に加えて、穴の四辺を縁取ること", () => {

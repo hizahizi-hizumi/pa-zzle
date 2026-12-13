@@ -48,16 +48,13 @@ type Progress = TutorialProgress<
 const { steps } = waterSortTutorial;
 const allRuleIds = waterSortTutorial.rules.map(({ id }) => id);
 
-/** 手順の印を、注ぎ元、注ぎ先の順にタップするボトル。 */
 const stepTaps = steps.flatMap(({ move }) => [
   move.sourceBottleIndex,
   move.destinationBottleIndex,
 ]);
 
-/** 手を離した後、青を空のボトルへよけて、最短の5手でそろえるタップ。 */
 const solvingTaps = [2, 4, 2, 3, 2, 4, 0, 4, 1, 0] as const;
 
-/** 手順の注ぎを、先頭から `count` 手まで進めた盤面。 */
 function playSteps(count: number): WaterSortState {
   return steps
     .slice(0, count)
@@ -67,7 +64,6 @@ function playSteps(count: number): WaterSortState {
     );
 }
 
-/** 手順を始めた時点で伝えたルール。その手順で示すルールを含む。 */
 function listEarnedRuleIds(stepIndex: number): WaterSortTutorialRuleId[] {
   return steps
     .slice(0, stepIndex + 1)
@@ -92,7 +88,6 @@ function listReachableStates(bottles: WaterSortState): WaterSortState[] {
   return reachable;
 }
 
-/** 注ぎ元と注ぎ先に、違うボトルを選ぶすべての組。 */
 function listBottlePairs(bottles: WaterSortState): WaterSortMove[] {
   return bottles.flatMap((_, sourceBottleIndex) =>
     bottles.flatMap((__, destinationBottleIndex) =>
@@ -103,7 +98,6 @@ function listBottlePairs(bottles: WaterSortState): WaterSortMove[] {
   );
 }
 
-/** 今の盤面から最短の手数でそろえる、すべての解き方。手ごとに、注ぐ前の盤面と注ぎを並べる。 */
 function listShortestSolutions(
   bottles: WaterSortState,
 ): { bottles: WaterSortState; move: WaterSortMove }[][] {
@@ -623,7 +617,6 @@ describe("describeWaterSortTutorialFreePlay", () => {
   });
 
   describe("まとめて注いだ同じ色が、注ぎ先に入りきらずに残った場合", () => {
-    /** 2つ空いた緑の上へ、3つ続く緑を注ぐ。 */
     const leftoverTaps = [2, 4, 3, 2] as const;
     let leftover: Progress;
 
@@ -658,7 +651,6 @@ describe("describeWaterSortTutorialFreePlay", () => {
 describe("getWaterSortTutorialProgressRatio", () => {
   const releasedStates = listReachableStates(playSteps(steps.length));
 
-  /** 手順どおりに進めてから、最短でそろえるまでの、手ごとの進行。 */
   function listProgressesToSolve(): Progress[] {
     const progresses = [startPlaying()];
     for (const bottleIndex of [...stepTaps, ...solvingTaps]) {

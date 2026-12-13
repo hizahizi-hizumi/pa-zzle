@@ -26,24 +26,15 @@ type HowToPlayBoardProps = {
   board: NanpureBoard;
   clues: NanpureBoard;
   notes: NanpureNotes;
-  /** この盤面で選んでいるマス。本番と同じく、選んだマスと、同じ行・列・ブロックのマスと、同じ数字のマスの地を変える。 */
   selectedCellIndex: number | null;
   conflictCellIndices: readonly number[];
   mistakeCellIndices: readonly number[];
-  /** 次に押す所の手がかりを付けるマス。 */
   hintedCellIndex?: number | null;
-  /** 渡すと、マスを本番の盤面と同じく押して選べる。 */
   onSelectCell?: (cellIndex: number) => void;
 };
 
-/** 本番の盤面のマスの数字とマスの大きさの比（マス約 41px に数字約 19.5px）にそろえる。 */
 const digitSizeClassName = "text-[calc(var(--nanpure-figure-cell)*0.48)]";
 
-/**
- * 本番の盤面と同じマス・線・数字の色・地で描く、9×9 の盤面の一部。マスの大きさは、置き場所が `--nanpure-figure-cell` で渡す。
- * 範囲の中の線は、本番と同じく、ブロックの境目だけを太線にする。範囲の外枠は本番の盤面の外枠と同じにする。
- * 本番の盤面と同じく、行・列・ブロックで重なった数字と、答えと違う数字の色を、今の盤面から出す。
- */
 export function HowToPlayBoard({
   region,
   board,
@@ -65,13 +56,11 @@ export function HowToPlayBoard({
   const interactive = onSelectCell !== undefined;
 
   return (
-    // 押せない図は読み上げない。押せる例は、本番の盤面と同じ読み上げ名のマスを並べた1つのまとまりにする。
     <span
       aria-hidden={interactive ? undefined : true}
       role={interactive ? "group" : undefined}
       data-nanpure-example-board=""
       className={cn(
-        // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
         nanpureBoardFrameClassName,
       )}

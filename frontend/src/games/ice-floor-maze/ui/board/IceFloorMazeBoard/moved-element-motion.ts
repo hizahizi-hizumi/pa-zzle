@@ -11,20 +11,14 @@ import {
 } from "@/games/ice-floor-maze/ui/board/slide-timing";
 import { MOTION_EASING } from "@/lib/motion";
 
-/** 押し出した雪が縮み始めてから、先のマスで雪山が盛り上がり始めるまでと、盛り上がる長さ。 */
 const MOUND_RISE_DELAY_MS = 90;
 const MOUND_RISE_DURATION_MS = 240;
 
-/** 押された塊が止まった瞬間、進んだ向きに少しつぶれて戻る。駒のつぶれより浅く、重い塊が止まったと読ませる。 */
 const BLOCK_STOP_DURATION_MS = 180;
 const BLOCK_SLIDE_EASING = "linear";
 const BLOCK_STOP_SQUASH = 0.9;
 const BLOCK_STOP_STRETCH = 1.06;
 
-/**
- * 直前の滑りで動いた要素の、地形に描いた変わった後の姿を動かす。どれも滑りに合わせて遅らせ、それまでは前の姿を見せる。
- * 動きを止めると、地形に描いた変わった後の姿（雪山・止まったマスの塊）がそのまま見える。
- */
 export function animateIceFloorMazeMovedElements(
   svg: SVGSVGElement | null,
   slide: IceFloorMazeLastSlide,
@@ -36,7 +30,6 @@ export function animateIceFloorMazeMovedElements(
   const { pushedSnow, movedBlock } = slide;
   const animations: (Animation | undefined)[] = [];
 
-  // 押し出した先の雪山は、雪が縮み始めた少し後に、つぶれた姿から下を支点に盛り上がって現れる。
   if (pushedSnow) {
     animations.push(
       svg
@@ -59,7 +52,6 @@ export function animateIceFloorMazeMovedElements(
     );
   }
 
-  // 押した滑る氷の塊は、駒が触れた時刻から駒と同じ速さで元のマスから止まったマスへ滑り、止まった時刻に進んだ向きへつぶれて戻る。
   if (movedBlock) {
     const block = svg.querySelector(
       `[data-sliding-block-cell="${movedBlock.to}"]`,

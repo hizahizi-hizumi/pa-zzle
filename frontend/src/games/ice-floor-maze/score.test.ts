@@ -8,7 +8,6 @@ import {
   ICE_FLOOR_MAZE_SCORE_MAXIMUMS,
 } from "@/games/ice-floor-maze/score";
 
-// 盤面の外の無い 10×13 で、要素が無く最短6手の問題。基準時間は 130マス × 0.2秒 + 6手 × 2.5秒 = 41秒。
 const speedReference = { drawnCellCount: 130, elementCount: 0 };
 const optimalMoveCount = 6;
 const speedFullScoreMs = 41_000;
@@ -16,7 +15,6 @@ const speedFullScoreMs = 41_000;
 describe("getIceFloorMazeSpeedReference", () => {
   const cases = [
     [
-      // 3×4 の盤面 `#.b` `.c.` `..o` `x.x`。盤面の外が2マス、もろい岩と薄い氷が1つずつ、床が1マス。
       "今の版は盤面の外を除いたマスと、もろい岩・薄い氷（床は除く）を数える",
       {
         generatorVersion: "3",
@@ -26,7 +24,6 @@ describe("getIceFloorMazeSpeedReference", () => {
       { drawnCellCount: 10, elementCount: 2 },
     ],
     [
-      // 同じ形で床の無い盤面を、床の前の版（版 2）の符号で記録したもの。
       "版 2 は版 2 の符号で盤面を読んで数える",
       {
         generatorVersion: "2",

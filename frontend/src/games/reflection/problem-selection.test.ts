@@ -28,9 +28,6 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の一意性確認・分析・再生成には数十分かかるため、テストでは等間隔に抜き出した問題だけを確かめる。
-// 人間向け解法器の分析はレベル5 の 9×9〜10×10 で1問数秒〜数十秒かかるので、レベル1〜4 だけで行う。
-// 全問の検証は `bun run generate:reflection-pool -- --verify` で行う。
 const analyzedEntryCountByDifficulty = {
   "1": 20,
   "2": 20,
@@ -38,9 +35,7 @@ const analyzedEntryCountByDifficulty = {
   "4": 4,
 } as const satisfies Partial<Record<ReflectionDifficulty, number>>;
 const clueCheckedEntryCountPerDifficulty = 20;
-// 分析するレベルは分析の結果との一致で試し置きの手数と下限も確かめるので、試し置きだけで確かめるのは分析しないレベルにする。
 const trialCheckedEntryCount = 8;
-// 生成し直しは、盤面の大きいレベル5 で1問が重いので、レベル5 だけ数を減らす。
 const regeneratedEntryCountByDifficulty = {
   "1": 4,
   "2": 4,

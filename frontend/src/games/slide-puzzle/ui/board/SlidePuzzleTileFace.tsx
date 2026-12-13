@@ -5,7 +5,6 @@ import type {
   SlidePuzzleTile,
 } from "@/games/slide-puzzle/puzzle/state";
 
-/** 数字はタイル幅の約 3 分の 1 にする。`cqw` は盤面の container を基準にする。 */
 const tileNumberClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   3: "text-[10.6cqw]",
   4: "text-[8cqw]",
@@ -16,11 +15,9 @@ type SlidePuzzleTileFaceProps = {
   tile: SlidePuzzleTile;
   boardSize: SlidePuzzleBoardSize;
   ref?: Ref<HTMLSpanElement>;
-  /** タイルの面に重ね、面と一緒に揺れ・持ち上がる物。 */
   children?: ReactNode;
 };
 
-/** 大きさは外側の要素に合わせ、押した・フォーカスした見え方は外側の `group` に従う。 */
 export function SlidePuzzleTileFace({
   tile,
   boardSize,

@@ -162,7 +162,6 @@ function listBoardItems({
   difficultyAnalysis: { scale },
   straightRatio,
 }: HitofudePuzzleDiagnosticSnapshot): DiagnosticItems {
-  // 同型キーは盤面の記法（8×8 で8行）をつないだ長い文字列で、一覧では読めないので、再現用JSONにだけ収める。
   return [
     { label: "穴", value: `${scale.holeCount}マス`, mono: true },
     { label: "有効マス", value: `${scale.openCellCount}マス`, mono: true },

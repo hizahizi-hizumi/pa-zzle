@@ -5,7 +5,6 @@ import {
 
 export type ReflectionCellCode = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-/** 同型判定の正規化キーはマスの番号の並びの辞書順で最小のものを取るので、順序を変えると正規化キーも変わる。 */
 export const reflectionCellsByCode = [
   null,
   ...reflectionPieces,

@@ -5,7 +5,6 @@ import { fukumenzanCatalogEntry } from "@/app/game-integration/fukumenzan/fukume
 import type { DifficultyLevel } from "@/games/difficulty";
 import { FukumenzanHomeView } from "@/views/FukumenzanHomeView";
 
-// 画面のつなぎを確かめるのに問題集の全問は要らないので、各レベルの先頭の数問に絞る。
 vi.mock(
   "@/app/game-integration/fukumenzan/fukumenzan-catalog-entry",
   async (importOriginal) => {
@@ -40,7 +39,6 @@ afterEach(() => {
   Reflect.deleteProperty(window, "ResizeObserver");
 });
 
-// 見出し・レベルのカード・戻るリンク・遊び方への移動は GameHomeScreen.test.tsx が確かめるので、ここではこのゲームの問題集とプレイ画面へのつなぎを確かめる。
 describe("FukumenzanHomeView", () => {
   let router: ReturnType<typeof createMemoryRouter>;
 

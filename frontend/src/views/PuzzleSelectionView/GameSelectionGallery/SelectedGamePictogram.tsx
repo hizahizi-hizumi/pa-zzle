@@ -8,7 +8,6 @@ import {
   waitForAnimations,
 } from "@/lib/motion";
 
-/** ヒーローは大きく、色の戻り方が見えるよう、色が入りきるまでの時間を長くとる。 */
 const COLOR_IN_DURATION_MS = { list: 240, hero: 640 } as const;
 
 const COLOR_LAYER_KEYFRAMES: Keyframe[] = [
@@ -27,7 +26,6 @@ type SelectedGamePictogramProps = {
   pictogramShowcaseSvg?: string;
   size: keyof typeof COLOR_IN_DURATION_MS;
   motion?: "rest" | "play";
-  /** 遊ぶ人が選んだ直後として描くか。描き始めたときの値だけを使い、`true` なら濃淡2色の姿から色を入れる。 */
   colorsIn: boolean;
 };
 
@@ -53,7 +51,6 @@ export function SelectedGamePictogram({
   const monoLayerRef = useRef<HTMLSpanElement>(null);
   const durationMs = COLOR_IN_DURATION_MS[size];
 
-  // 色付きの姿が見える前に透明にしておくため、描画の前に動きを始める。
   useLayoutEffect(() => {
     const colorLayer = colorLayerRef.current;
     const monoLayer = monoLayerRef.current;

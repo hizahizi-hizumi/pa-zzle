@@ -12,10 +12,6 @@ const rejectedPieceShakeTiming: RejectionShakeTiming = {
   easing: "ease-in-out",
 };
 
-/**
- * 升の幅に対する揺れ幅。駒が隣の升へかからない最大の振れ幅（升と駒の幅の差の半分ほど）にとどめ、
- * 往復の回数を増やして時間で見えやすさを補う。
- */
 const rejectedPieceShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
   { transform: "translateX(-6%)" },
@@ -26,12 +22,8 @@ const rejectedPieceShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-/** 動きを減らす設定で、選んでいた駒の地を変えておく時間。揺れと同じくらいの短さにする。 */
 const REJECTED_PIECE_FLASH_MS = 240;
 
-/**
- * `container` の中の `selectedPieceSelector` が揺らす駒。戻り値は駒の地を変えている間 `true`。
- */
 export function useRejectedPieceFeedback(
   rejection: TsumeShogiRejection | null,
   container: RefObject<Element | null>,

@@ -8,9 +8,7 @@ import { Button } from "@/components/ui/button";
 
 type PlayHeaderProps = {
   title: string;
-  /** 2つまでは常に1行に並べる。3つ以上は、1行に収まらない幅で前から2つずつ行を分ける。 */
   metrics: readonly PlayHeaderMetric[];
-  /** 渡すと、`null` で一時的に隠す間も見出しが動かないよう、両端の幅を広げて確保する。 */
   trailingAction?: ReactNode;
   onRestart?: () => void;
   canRestart?: boolean;
@@ -23,11 +21,6 @@ type PlayHeaderProps = {
   onOpenDiagnostics?: () => void;
 };
 
-/**
- * 見出しの箱の下の、文字とボタンを置かない余白の高さ（px）。箱の高さ（4.5rem）から、上の余白（0.5rem）と、
- * 中身でいちばん高い戻るボタンとメニュー（`icon-lg`、2.5rem）を除いた分。見出しの下に置く盤面は、動きをこの余白にかけてよい。
- * 箱の高さ・上の余白・ボタンの大きさを変えたら、この値も合わせる。
- */
 export const PLAY_HEADER_BOTTOM_CLEARANCE_PX = 24;
 
 export function PlayHeader({

@@ -1,16 +1,7 @@
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
 
-/**
- * 1本の行・列の並びをビット列で表す。位置 `p` のビットが 1 なら `b`、0 なら `a`。
- * 解探索と人間向け解法器が、行・列の候補を速く照合するために使う。
- */
 export type TakuzuLinePattern = number;
 
-/**
- * 1本の行・列のうち、数字が入っている位置と、その並び。
- * - `knownMask`: 数字がある位置のビットが 1。
- * - `knownValue`: 数字がある位置のうち `b` のビットが 1。
- */
 export type TakuzuLineKnowledge = {
   knownMask: number;
   knownValue: number;
@@ -36,7 +27,6 @@ function hasRunOfThree(pattern: TakuzuLinePattern, size: number): boolean {
   return false;
 }
 
-/** 1本の行・列だけで見て完成として正しい並び。 */
 export function listLegalTakuzuLinePatterns(
   size: number,
 ): readonly TakuzuLinePattern[] {

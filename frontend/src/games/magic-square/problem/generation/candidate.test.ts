@@ -11,12 +11,8 @@ import reference from "@/games/magic-square/problem/generation/difficulty-refere
 import { readMagicSquare } from "@/games/magic-square/problem/generation/read-model";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-// 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の reduce_givens の記録。
-// 魔方陣と空ける順・戻すマス・磨きの乱数は Python の random で作ったもので製品の乱数と一致しないので、
-// 記録した空ける順を与えて、戻すマスと読むモデルを呼んだ回数をなぞる。
 
 describe("reduceMagicSquareGivens", () => {
-  /** 調査コードの記録と、記録した順に空けて減らした結果。 */
   const reducedCases = reference.cases.map(
     (entry) =>
       [
@@ -43,7 +39,6 @@ describe("reduceMagicSquareGivens", () => {
     },
   );
 
-  // 戻さずに作った候補は、減らした盤面がそのまま問題になる。
   const unfinishedCases = reducedCases.filter(
     ([, entry]) => entry.addBack === 0,
   );
@@ -81,7 +76,6 @@ describe("generateMagicSquareCandidate", () => {
     MagicSquareCandidateConditions,
   ])[];
 
-  // 4×4 の答えは、全部の魔方陣（1プロセスで1回だけ数える）から選ぶ。
   listAllMagicSquares4();
 
   test.each(conditionCases)(
@@ -138,7 +132,6 @@ const longLineFeatures: MagicSquareReadingFeatures = {
 
 describe("scoreMagicSquarePolishForLevel5", () => {
   test("最初の所が段3で2巡の盤面に、最初の所と深い所の点を足すこと", () => {
-    // 最初の所 6 + 6 × 2、巡 4 × 2、段3の所 3 × 1、絞り直し 2 × 1、行き詰まった所 3
     const score = scoreMagicSquarePolishForLevel5(polishFeatures);
 
     expect(score).toBe(34);
@@ -163,7 +156,6 @@ describe("scoreMagicSquarePolishForLevel4", () => {
   };
 
   test("最初の所が段2・1巡で、途中に段2で4巡の所がある盤面を高くすること", () => {
-    // 入口なし 10、最初の所が軽い 10、段3の所 5 × 1、段2で4巡 4、絞り直し 2 × 2、行き詰まった所 5、巡が3を超える分 −3
     const score = scoreMagicSquarePolishForLevel4(level4Features);
 
     expect(score).toBe(35);

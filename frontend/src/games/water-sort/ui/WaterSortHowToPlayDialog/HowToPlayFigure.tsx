@@ -16,12 +16,12 @@ type HowToPlayFigureProps = {
   frame: WaterSortHowToPlayFrame;
 };
 
-/**
- * 押せない図。本番と同じ試験管を1段に並べ、試験管の幅は置き場所が `--water-sort-figure-bottle` で決める。試験管の間は遊び方の盤面と同じにする。
- * 注ぐ元は、本番の持った姿と同じく持ち上げて傾けて示す。持ち上げる分は図の上へはみ出させ、図の箱を試験管の高さにそろえて、
- * 並べたコマや矢印を、試験管の高さの中央にそろえられるようにする。
- * 押せない図なので、押す所の手がかり（破線の枠と指）は付けない。
- */
+
+
+
+
+
+
 export function HowToPlayFigure({ frame }: HowToPlayFigureProps) {
   const { bottles, selectedBottleIndex } = frame;
   return (

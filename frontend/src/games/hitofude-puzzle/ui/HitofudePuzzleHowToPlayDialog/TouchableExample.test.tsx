@@ -33,7 +33,6 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-/** 盤面の動き（先端の揺れ・×・行き止まりの膨らみ・完成の光）。動かした要素の印を記録し、すぐ終える。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -53,17 +52,14 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(example: ReactElement): void {
   render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
 }
 
-/** 例の図。名前は図に添えた判定の言葉から付く。 */
 function getFigure(): HTMLElement {
   return screen.getByRole("figure");
 }
 
-/** 例の図の、今見えている判定の言葉。図は添えた言葉で呼ばれ、見せない言葉は読み上げから外しているので、図の名前に出る。 */
 function readVerdict(): string {
   let verdict = "";
   screen.getByRole("figure", {
@@ -75,10 +71,6 @@ function readVerdict(): string {
   return verdict;
 }
 
-/**
- * マスを押す。盤面のマスのボタンは、キーボードと支援技術から押す受け口で、本番と同じく押して離した1回の手になる。
- * マス番号（3×3）は行優先で、0 が1行1列。
- */
 function pressCell(cell: number): void {
   const row = Math.floor(cell / 3) + 1;
   const column = (cell % 3) + 1;
@@ -97,7 +89,6 @@ function getHintedCell(): string | null {
   );
 }
 
-/** 元に戻すボタンを出しているか。出さない間も場所は取り、押せなくしている。 */
 function isResetShown(): boolean {
   return !screen.getByRole<HTMLButtonElement>("button", {
     name: "例を元に戻す",
@@ -110,7 +101,6 @@ function listPlayedSoundUrls(): string[] {
     .mock.calls.map(([sound]) => (sound as SoundEffect & { url: string }).url);
 }
 
-/** 動かした要素の印（data-*）。 */
 function listAnimatedParts(): string[] {
   return animate.mock.contexts.flatMap((element) =>
     Array.from((element as Element).attributes)
@@ -119,7 +109,6 @@ function listAnimatedParts(): string[] {
   );
 }
 
-/** 手ごとの印を付けたマスと、その印。 */
 function listCandidateMarks(): string[] {
   return Array.from(
     getFigure().querySelectorAll("[data-candidate-cell]"),
@@ -128,7 +117,6 @@ function listCandidateMarks(): string[] {
   );
 }
 
-/** 残ったマスの印を付けたマス。 */
 function listRemainingMarks(): string[] {
   return Array.from(
     getFigure().querySelectorAll("[data-remaining-cell]"),
@@ -136,12 +124,10 @@ function listRemainingMarks(): string[] {
   );
 }
 
-/** 盤面に重ねた、指で押す・なぞる面。 */
 function getBoardGroup(): HTMLElement {
   return within(getFigure()).getByRole("group", { name: /盤面 3行\d列$/ });
 }
 
-/** 3×3 の盤面を 300px 四方に置いたときの、マスの中央。見せない列があっても、盤面部品は3列の幅で置く。 */
 function getCellCenter(cell: number) {
   return {
     clientX: ((cell % 3) + 0.5) * 100,
@@ -151,9 +137,6 @@ function getCellCenter(cell: number) {
 
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
-/**
- * 指を置く要素。道のマスにはスクロールを止める所が重なるので、指はそこに触れる。ほかのマスでは盤面に触れる。
- */
 function getTouchedElement(cell: number): HTMLElement {
   return (
     getBoardGroup().querySelector<HTMLElement>(
@@ -162,7 +145,6 @@ function getTouchedElement(cell: number): HTMLElement {
   );
 }
 
-/** 指で `from` のマスを押したまま、`to` のマスまでなぞって離す。 */
 function drag(from: number, to: number): void {
   vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 300, 300),

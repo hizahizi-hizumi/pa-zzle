@@ -17,23 +17,11 @@ import type {
   TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 
-/**
- * 判定の下に添えるわけ。
- * - `ruleReason`: 例が教えるルールそのもののわけ（二歩・打歩詰・行き所の無い駒）。盤面から読み取りにくいので押す前から添える。
- * - `reason`: 例が教えるルールとは別のルールで指せなかったわけ。
- */
 export type TsumeShogiExampleCaptionReason = {
   reason: string | null;
   ruleReason: string | null;
 };
 
-/**
- * 例の下に添える1行。
- * - `legend`: 盤面の札の ✓ / ✕ の意味。盤面に出ている札の記号だけを並べる。
- * - `verdict`: 試した手か、手がかりで示す手の判定。`labels` は、同じ場所に出しうる ✓ と ✕ の言葉の組で、
- *   共通の判定の部品がいちばん長い言葉の幅で場所を取るのに使う。
- * - `text`: その例で起きること。
- */
 export type TsumeShogiExampleCaptionLine =
   | {
       type: "legend";
@@ -52,7 +40,6 @@ const noReason: TsumeShogiExampleCaptionReason = {
   ruleReason: null,
 };
 
-/** 指せなかったわけの言葉。例の盤面の下に収まる短い言葉にする。本番とチュートリアルの「王手にならない手」にそろえる。 */
 const rejectionReasonLabels = {
   "not-check": "王手にならない",
   "double-pawn": "同じ列に歩がある",
@@ -61,37 +48,26 @@ const rejectionReasonLabels = {
   unreachable: "動けない升",
 } as const satisfies Record<TsumeShogiExampleRejectionReason, string>;
 
-/** 札の凡例の言葉。札は、その手を指せるか（`check`）と、指して詰むか（`mate`）。 */
 const candidateLabels = {
   check: { allowed: "指せる", disallowed: "指せない" },
   mate: { allowed: "詰む", disallowed: "詰まない" },
 } as const;
 
-/** 持駒を打つ手は「打つ」、盤上の駒の手は「指す」と言う。試す前と、着手させなかった後の言葉。 */
 const playableLabels = {
   drop: { allowed: "打てる", disallowed: "打てない" },
   board: { allowed: "指せる", disallowed: "指せない" },
 } as const satisfies Record<"drop" | "board", HowToPlayVerdictLabels>;
 
-/**
- * 指した後の言葉。指した後の盤面で同じ手が指せるとは限らないので、試した手の結果として言う。
- * ✕ の言葉は試す前と同じにし、言葉の組の幅を試す前とそろえる。
- */
 const playedLabels = {
   drop: { allowed: "打てた", disallowed: "打てない" },
   board: { allowed: "指せた", disallowed: "指せない" },
 } as const satisfies Record<"drop" | "board", HowToPlayVerdictLabels>;
 
-/** 詰む札の例で、指した後の言葉。 */
 const matedLabels: HowToPlayVerdictLabels = {
   allowed: "詰んだ",
   disallowed: "詰まなかった",
 };
 
-/**
- * 指せなかったわけ。王手だけを指せるルールの例は、王手にならないことを盤面の札で読ませるので、そのわけは添えない。
- * 打てない手を教える例（二歩・打歩詰・行き所の無い駒）は、教えるルールそのもののわけを添える。ほかのわけは別のルールのわけとして添える。
- */
 function describeReason(
   reason: TsumeShogiExampleRejectionReason,
   caption: TsumeShogiExampleCaption,
@@ -109,7 +85,6 @@ function describeReason(
     : { reason: text, ruleReason: null };
 }
 
-/** 着手させなかった手の判定。試した手は、着手させなかった直前の局面（盤面は変わらない）で、わけを求める。 */
 function describeRejection(
   board: TsumeShogiExampleBoard,
   caption: TsumeShogiExampleCaption,
@@ -129,10 +104,6 @@ function describeRejection(
   };
 }
 
-/**
- * 例の下の1行。どれも今の盤面と、最後に試した手から求め直す。
- * 盤面に何も添えない姿（操作の例と、詰まない筋で手数が尽きたあとなど）は `null` にし、行の高さだけを取る。
- */
 export function describeTsumeShogiExampleCaption(
   board: TsumeShogiExampleBoard,
   example: TsumeShogiHowToPlayExample,
@@ -242,7 +213,6 @@ export function describeTsumeShogiExampleCaption(
   }
 }
 
-/** 言葉の層で、同じ層に入れる行の名前。判定は言葉の組ごとに1つの層にし、✓ と ✕ は判定の部品が中で重ねる。 */
 export function getTsumeShogiExampleCaptionLineId(
   line: TsumeShogiExampleCaptionLine,
 ): string {
@@ -262,10 +232,6 @@ function toVerdictLine(
   return { type: "verdict", allowed: true, labels, ...noReason };
 }
 
-/**
- * 例の下に出しうる行。どの行に替えても周りを動かさないよう、言葉の層に重ねて、いちばん大きい行の場所を取るのに使う。
- * 着手させなかった手と指した手の判定は、どの例でも出しうる。
- */
 export function listTsumeShogiExampleCaptionLines(
   example: TsumeShogiHowToPlayExample,
 ): TsumeShogiExampleCaptionLine[] {
@@ -298,7 +264,6 @@ export function listTsumeShogiExampleCaptionLines(
     case "interposition":
       return [
         { type: "text", text: "間に打って防ぐ" },
-        // 持駒の名前はどれも2文字までなので、2文字の名前でいちばん長い言葉の場所を取る。
         { type: "text", text: "飛車を間に打って防いだ" },
         ...verdicts,
       ];

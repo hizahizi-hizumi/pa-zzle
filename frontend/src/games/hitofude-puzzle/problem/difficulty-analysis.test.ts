@@ -9,7 +9,6 @@ import { generateHitofudePuzzleProblem } from "@/games/hitofude-puzzle/problem/g
 import { createHitofudePuzzleProblemIdentity } from "@/games/hitofude-puzzle/problem/problem";
 import { parseHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 2辺カットで1度止まりを抜け、仮置き1局面（先読み5手）で決まる盤面。どの向きから読んでも同じ経過になる。 */
 const fixtureProblem = parseHitofudePuzzleBoard([
   ". . # . . . .",
   ". . . # . . .",
@@ -20,10 +19,6 @@ const fixtureProblem = parseHitofudePuzzleBoard([
   ". S . . . . .",
 ]);
 
-/**
- * 向きで読み方が変わる盤面（版 2 の問題集の `hp-7-t4-14` を同型の正規化キーの向きで書いたもの）。この向きでは仮置き2局面
- * （5手と10手）、最も上手な向きでは仮置き1局面（5手）で道を決める。
- */
 const orientationDependentProblem = parseHitofudePuzzleBoard([
   "# . . . . . .",
   ". . # . . . #",
@@ -147,7 +142,6 @@ describe("analyzeHitofudePuzzleDifficulty", () => {
   });
 
   describe("始点の色が多い側でない盤面の場合", () => {
-    // 3×3 は市松模様の色が5マスと4マスで、道は5マスの色から始まり5マスの色で終わる。
     const problem = parseHitofudePuzzleBoard([". S .", ". . .", ". . ."]);
 
     test("解が無いので成立しない問題とすること", () => {

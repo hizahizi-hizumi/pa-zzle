@@ -11,16 +11,9 @@ import { cn } from "@/lib/utils";
 type HowToPlayFigureProps = {
   board: HitofudePuzzleBoard;
   path: readonly number[];
-  /**
-   * そのコマへ進めた操作で押したマス。押した所を囲む無彩の枠で示し、押せる例の手がかり（破線の枠と指）とは見分ける。
-   */
   pressedCell?: number | null;
 };
 
-/**
- * 押せない図の盤面1つ。本番の盤面の絵をそのまま、置き場所が決めたマスの大きさ（`--hitofude-figure-cell`）で描く。
- * 盤面の下にプレイ画面と同じ地を敷き、穴と縁の欠けを本番と同じ色で見せる。行き止まりの先端は本番と同じ印にする。
- */
 export function HowToPlayFigure({
   board,
   path,
