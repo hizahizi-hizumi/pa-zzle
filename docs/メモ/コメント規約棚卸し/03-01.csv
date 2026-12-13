@@ -1,0 +1,6 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,backend/pyproject.toml,35,5,,違反,D（docstring規則群）の除外設定の言い換え。理由は記載されていない。コメントを削除する。
+comment,backend/pyproject.toml,38,5,,要追加確認,Ruff公式のFormatter文書（https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules）で12規則が競合回避の推奨対象と確認。ISC002は設定条件付きであり、現行設定に当該条件の指定はない。非自明な除外理由として妥当だが、固定版0.16.7の資料と現行のFormatter利用実態は未確認。基準SHAの文書・設定・実行スクリプトにruff formatの運用記述は見当たらず、併用を確認できれば残す。
+comment,backend/pyproject.toml,52,5,,違反,CPY001・RUF001を除外するプロジェクト特性が具体化されておらず、理由の根拠がない。曖昧なコメントを削除し、必要なら各除外の実際の理由を確認して記載する。
+comment,backend/pyproject.toml,56,5,,違反,将来の見直し予定であり現行コードの除外理由を説明しない。コメントを削除し、見直しが必要なら別途作業管理する。
+file,backend/pyproject.toml,,,,要追加確認,全72行確認。TOML構文解析成功、引用符とエスケープを考慮した走査と目視でコメント4件、初回件数4件と一致。抽出漏れ・誤検出なし（初回個別IDは未提供のため位置で記録）。38行の固定版資料とFormatter利用実態のみ要追加確認。
