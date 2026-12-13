@@ -1,341 +1,169 @@
 record_type,path,line,column,candidate_id,verdict,reason_and_action
-file,frontend/src/games/minesweeper/assets/pictogram-showcase.svg,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/assets/pictogram.svg,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/diagnostics.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/diagnostics.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
+file,frontend/src/games/minesweeper/assets/pictogram-showcase.svg,,,,候補なし,基準SHAのSVG原文とXMLコメント構文を確認。xmlnsのhttp://は属性文字列でありコメントではない。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/assets/pictogram.svg,,,,候補なし,基準SHAのSVG原文とXMLコメント構文を確認。xmlnsのhttp://は属性文字列でありコメントではない。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/diagnostics.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/diagnostics.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
 comment,frontend/src/games/minesweeper/difficulty.test.ts,36,1,,違反,analyzeCorpusProblemの名前と正規表現で形式・処理を表現済み。調査文書「マインスイーパー難易度」9.1にseed形式と再現条件があるため削除。
 comment,frontend/src/games/minesweeper/difficulty.ts,18,1,,適合,百分率整数を採る理由。isMineCountInDensityRange が mineCount*100 と境界*cellCount を比較し浮動小数の比率計算を避ける。
 comment,frontend/src/games/minesweeper/difficulty.ts,88,1,,違反,sizes.flatMap と listMineCountsInDensityRange の昇順ループで表現済み。順序契約はテストで保証する。
 comment,frontend/src/games/minesweeper/difficulty.ts,113,1,,違反,unsupportedの型とreason、assessMinesweeperDifficultyの分岐、difficulty.test.tsの評価不能テストで表現済み。削除。
 comment,frontend/src/games/minesweeper/difficulty.ts,146,1,,違反,classifyMinesweeperInferenceDifficultyの名前・引数・分岐および盤面範囲外テストで推論分類と提供範囲を区別済み。削除。
 comment,frontend/src/games/minesweeper/display-name.ts,1,1,,違反,MINESWEEPER_DISPLAY_NAMEの名前と値が内部IDとの区別を表現。命名方針は共通規約に置く。削除。
-file,frontend/src/games/minesweeper/play-attempt.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
+file,frontend/src/games/minesweeper/play-attempt.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
 comment,frontend/src/games/minesweeper/play-attempt.ts,5,1,,違反,createMinesweeperPlayAttemptProgressの返却値とplay-attempt.test.tsの完全一致検証で保存項目を表現。クリア評価用の問題の事実はgame-structure.mdの責務。削除。
-file,frontend/src/games/minesweeper/play-record.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
+file,frontend/src/games/minesweeper/play-record.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
 comment,frontend/src/games/minesweeper/play-record.ts,30,1,,違反,型のminimumOpenCountとcreateMinesweeperPlayRecordの保存処理、play-record.test.tsの完全一致検証、score.tsの基準時間計算で表現済み。削除。
 comment,frontend/src/games/minesweeper/play-record.ts,35,1,,違反,problemIdentityの用途はGAME-006と型、performanceの事実保存・現在の評価規則による再計算はplay-record.test.tsとgetMinesweeperPlayRecordTimeDeltaで表現済み。削除。
-comment,frontend/src/games/minesweeper/play/use-minesweeper-play.test.ts,98,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 安全なマスを順に開き、盤面が変わった最後の操作の前の session と、そのとき開いたマスを返す。 */
-comment,frontend/src/games/minesweeper/play/use-minesweeper-play.ts,44,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 盤面が変わった操作の知らせ。`cellIndex` は押したマス。
- * - `cells-opened`: 安全なマスを開いた。数字マスを押して周りをまとめて開いたときも含む。`openedCellCount` は連鎖して開いた数も含む。
- * - `mine-stepped`: 地雷を踏んだ。同じ操作で安全なマスも開いたときは `openedCellCount` に数える。
- */"
-comment,frontend/src/games/minesweeper/play/use-minesweeper-play.ts,67,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 問題の初期開示状態から安全なマスをすべて開くのに要る、開く操作の最小回数。速さの基準時間に使う。
-comment,frontend/src/games/minesweeper/play/use-minesweeper-play.ts,78,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** プレイ中の結果と、記録から作り直す結果で共用する。 */
-comment,frontend/src/games/minesweeper/problem-selection.test.ts,19,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 全問の分析は1スレッドで20秒前後かかるため、テストでは等間隔に抜き出した問題だけを分析する。
-comment,frontend/src/games/minesweeper/problem-selection.test.ts,20,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 全問の検証は `bun run generate:minesweeper-pool -- --verify` で行う。
-comment,frontend/src/games/minesweeper/problem-selection.ts,13,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 問題集は生成時に難易度を判定済みのため、プレイ時には難易度分析を走らせない。
-comment,frontend/src/games/minesweeper/problem/difficulty-analysis.test.ts,11,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 問題集合の分析で使った `ms-<rows>x<columns>-<mines>-<index>` 形式の seed から問題を復元する。 */
-comment,frontend/src/games/minesweeper/problem/difficulty-analysis.ts,12,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 難易度特徴と比べるための盤面規模の指標。 */
-comment,frontend/src/games/minesweeper/problem/difficulty-analysis.ts,22,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 人間向け推論モデルで解き切った経過から求めた特徴。
- * 発見数はラウンドごとの「その段階で確定を与える最小の制約集合」の数で、1のラウンドは進め方が1通りしかない隘路を表す。
- * 初期開示だけで解き終わっている問題ではラウンドが無いため、ラウンドから求める値は `null` になる。
- * `containmentEquivalentRoundCount` から `chainedGroupRoundCount` までは、PZL-003「難易度」の手の分け方で難易度2〜5の手に当たるラウンドの数。
- */"
-comment,frontend/src/games/minesweeper/problem/difficulty-analysis.ts,49,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * - `analyzed`: 人間向け推論モデルで推測なしに解き切れた。
- * - `unsupported`: 推測は不要だが人間向け推論モデルの範囲外（`technique-limit`）か、計算量上限で評価できない（`computation-limit`）。
- * - `invalid`: 可視情報だけでは確定できない局面が残り、推測が必要（問題として成立しない）。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/constraint-search.ts,3,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 数字制約の同時充足を列挙するための探索表現。
- * `cellIndices` は探索順で、制約が早く閉じるよう制約の重なりを幅優先でたどった順に並ぶ。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/constraint-search.ts,78,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 全制約を満たす地雷配置をバックトラッキングで列挙する。
- * 割り当てのたびに関係する制約の地雷数が不足・超過しえないかを確かめて枝を刈る。
- * 試した割り当て数が `maximumNodeCount` を超えたら `truncated` で打ち切る。
- */"
-file,frontend/src/games/minesweeper/problem/generation/deduction-state.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,9,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 推論に使える可視情報で表した局面。
- * 盤面の地雷配置は開示済みマスの数字と0連鎖の開示にだけ使い、未確定マスの中身は推論に使わない。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,21,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 開示済みの数字1つが未確定マスへ課す「この集合にちょうど mineCount 個の地雷がある」という制約。 */
-comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,92,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 未確定マスに隣接する開示済み数字ごとの制約を、未確定マス集合の昇順で返す。
- * 同じ未確定マス集合を持つ制約は同じ情報なので1つにまとめる。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,142,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 確定した安全マスを0連鎖込みで開示し、確定した地雷を既知地雷として記録した局面を返す。 */
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.test.ts,16,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** `*` は未開示の地雷、`#` は未開示の安全マス、`.` は開示済みの安全マス。行は `/` で区切る。 */
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,23,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 人間向け推論の段階。小さいほど易しい。
- * マスを確定させるのに同時に考える必要がある、重なりで連結した数字の最小個数 k で決める。
- * 1: k=1、2: k=2 で一方の未確定マスが他方に含まれる、3: k=2 で部分的に重なる、4: k≥3、
- * 5: 数字制約の連結成分ごとの地雷数の組合せと総地雷数を突き合わせて初めて確定する。
- * 残り地雷数が0、または残り地雷数が未確定マス数と等しいという総地雷数だけの自明な確定は1とする。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,36,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 総地雷数をどう使ったか。`trivial` は残り地雷数だけで全未確定マスが決まる場合。 */
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,39,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 段階4の発見を作る制約の組み方。
- * - `nested-sum`: 1つの数字の未確定マスの中に、残りの数字が未確定マスを共有せずに収まる（「2の中に1が2つ」）。
- * - `chain`: それ以外の、重なりを順にたどる組み方。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,46,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 段階5で総地雷数と突き合わせた数字の組み方。
- * - `one-number`: 1つの数字の残り地雷数が総残り地雷数と一致する、または、その数字の外側の未確定マスが全て地雷になる。
- * - `two-disjoint-numbers`: 未確定マスを共有しない2つの数字の残り地雷数の和が総残り地雷数と一致する。
- * - `three-or-more-disjoint-numbers`: 未確定マスを共有しない3つ以上の数字の残り地雷数の和が総残り地雷数と一致する。
- * - `component-combination`: 数字のまとまりごとに取りうる地雷数の組合せを突き合わせる必要がある。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,68,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 1ラウンドで同時に確定・適用したマスの記録。
- * 発見は、そのラウンドの段階で確定を与える最小の制約集合（総地雷数による確定は1つの発見）。
- * - `inferenceWidth`: 発見に使った制約の個数。総地雷数だけの発見しか無いラウンドでは `null`。
- * - `deductionLocationCount`: 確定マスを8近傍で連結したまとまりの数。
- * - `maximumDiscoveryRowSpan` / `maximumDiscoveryColumnSpan`: 発見に使った制約の未確定マス全体を囲む矩形の行数・列数の最大値。
- * - `connectedGroupShape`: 段階4のラウンドだけで値を持つ。いずれかの発見が `nested-sum` ならそのラウンドは `nested-sum`。
- * - `totalMineCountCombinationShape`: 段階5のラウンドだけで値を持つ。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,233,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 与えた数字制約を同時に満たす全配置で値が変わらないマスを求める。 */
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,309,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 重なりで連結した `size` 個の制約の組を、各組ちょうど1回ずつ列挙する（ESUアルゴリズム）。
- * 組の最小の制約を起点とし、起点より大きく、既存の組の近傍にない制約だけで拡張候補を広げる。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,462,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 段階の小さい順に発見を探し、最初に発見があった段階の発見を全て返す。
- * 段階4は同時に考える制約の個数の小さい順に探し、最小の個数での発見だけを返す。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,593,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 未確定マスを共有しない数字の組で、残り地雷数の和が `targetMineCount` になる最小の個数を返す。 */
-comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,719,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 人間向け推論モデルで初期局面から解き進め、ラウンドごとの段階と選択肢の記録を返す。
- * 各ラウンドでは最も易しい段階の発見による確定を全て同時に適用するため、結果は探索順に依存しない。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/solver.test.ts,12,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** `*` は未開示の地雷、`#` は未開示の安全マス、`.` は開示済みの安全マス。行は `/` で区切る。 */
-comment,frontend/src/games/minesweeper/problem/generation/solver.ts,26,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 可視情報から確実に言えるマス。
- * `withoutTotalMineCount` は数字制約だけから、`withTotalMineCount` は総地雷数も合わせて確定するマス。
- * 列挙が計算量上限を超えた場合は `truncated` になり、確定・未確定を判断しない。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/solver.ts,182,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 成分ごとの地雷数の組合せのうち、内部マス（数字に隣接しない未確定マス）へ残りを配れて
- * 総地雷数と整合するものだけを残す。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/solver.ts,283,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 数字制約を連結成分に分けて全解を列挙し、総地雷数の有無それぞれで確実に安全・地雷と言えるマスを求める。
- */"
-comment,frontend/src/games/minesweeper/problem/generation/solver.ts,360,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 初期状態から、確実に言えるマスを全て確定・開示することを繰り返し、推測なしで全安全マスを開けられるかを判定する。
- */"
-file,frontend/src/games/minesweeper/problem/generator.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/problem/generator.ts,29,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 開始マスの位置によらず同じ地雷数を置けるよう、開始の3×3が盤面に収まる場合の9マスを常に空けておく。
-comment,frontend/src/games/minesweeper/problem/generator.ts,198,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 難易度分析を走らせないため、分類済みの問題を遊ぶときに使う。 */
-comment,frontend/src/games/minesweeper/problem/generator.ts,221,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 条件に合う候補を seed から決定的に作り、難易度を分析して `acceptCandidate` が採用した最初の候補を返す。
- * 開始マスとその周囲には地雷を置かず、開始マスから0連鎖で開く範囲を初期開示とする。
- */"
-file,frontend/src/games/minesweeper/problem/problem-pool.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/problem/problem-pool.ts,17,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * seed は難易度・盤面条件・候補番号から `createMinesweeperPoolSeed` で再構成し、
- * 生成は各 seed の最初の候補だけを使うため、試行回数と開始マスの決め方は持たない。
- */"
-comment,frontend/src/games/minesweeper/problem/problem-pool.ts,83,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 難易度の問題集の全問の問題 ID を、問題集の並び順で返す。 */
-comment,frontend/src/games/minesweeper/problem/problem-pool.ts,90,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
-comment,frontend/src/games/minesweeper/problem/problem-pool.ts,98,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 始めたときの盤面を見れば分かる、問題の特徴。地雷の数は総地雷数として盤面に示す。 */
-comment,frontend/src/games/minesweeper/problem/problem-pool.ts,105,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 難易度の問題集の1問の特徴を、盤面を生成し直さずに問題集の項目から求める。問題集に無い ID・別の難易度の ID には `null` を返す。 */
-comment,frontend/src/games/minesweeper/problem/problem-pool.ts,118,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 図鑑の絞り込みで問題を分ける特徴の軸。 */
-comment,frontend/src/games/minesweeper/problem/problem.test.ts,8,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 0 1 * 1 0
-comment,frontend/src/games/minesweeper/problem/problem.ts,30,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * `random` は seed から盤面の全マスを一様に、`center` は盤面中央（偶数辺では中央寄りの左上）を選ぶ。
- */"
-comment,frontend/src/games/minesweeper/problem/problem.ts,49,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 問題と、それを再現するための情報。難易度分析を伴わない。 */
-comment,frontend/src/games/minesweeper/problem/problem.ts,60,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 記録・診断など外部から読み戻した値が、復元できる識別情報かを確かめる。 */
-comment,frontend/src/games/minesweeper/problem/problem.ts,112,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 初期開示状態から、旗もまとめて開く操作も使わずに安全なマスをすべて開くのに要る、開く操作の最小回数。
- * 未開示の0のマスは連鎖で開く範囲ごとに1回、どの連鎖にも含まれない数字のマスは1マスごとに1回と数える（いわゆる 3BV）。
- */"
-file,frontend/src/games/minesweeper/puzzle/board.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/puzzle/board.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/puzzle/rules.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/puzzle/rules.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/puzzle/state.ts,4,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 開いてしまった地雷のマス。地雷と確定した既知のマスとして盤面に残り、以後は操作できない。
-file,frontend/src/games/minesweeper/puzzle/transitions.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/puzzle/transitions.ts,105,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 開いた数字のマスの周囲で、旗と踏んだ地雷の合計が数字と一致していれば、
- * 残りの未開示マスをまとめて開く。旗が誤っていれば、周囲の地雷をすべて踏む。
- */"
-file,frontend/src/games/minesweeper/score.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/score.ts,22,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 速さが0点になる時間の、基準時間に対する倍率。 */
-comment,frontend/src/games/minesweeper/session/session.test.ts,130,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 0 1 * 1 0
-comment,frontend/src/games/minesweeper/session/session.ts,40,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** クリアしたプレイで記録する事実。 */
-comment,frontend/src/games/minesweeper/tutorial/tutorial.test.ts,117,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 盤面の数字1つが、`cellIndex` を `mine` のとおりに、`knownMines` を使って決めるか。 */
-comment,frontend/src/games/minesweeper/tutorial/tutorial.test.ts,146,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** ルールを伝える手順と、その手順を始めたときの切り替え（前の手順の操作）。 */
-comment,frontend/src/games/minesweeper/tutorial/tutorial.test.ts,157,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 手順を終えるまでに受け付ける道筋ごとの、手を離した盤面。 */
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,43,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 印のマスを決めるマス（決め手）。決めた数字と、その読みに使った、もう地雷と分かったマス。操作を教える手順では空。
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,50,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // この手で手順どおりになった、手順の印のマス。開いた数字を押してまとめて開いたときは、押した数字ではなく開いた印のマス。
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,56,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,66,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 開いていないマスが、開いた数字と分かった地雷から、数字1つを見るだけで地雷か地雷でないかに決まること。 */
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,72,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 何巡目の読みで決まったか。前に決まった地雷を使って決まるほど大きい。
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,80,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * ```text
- * 最初    解（*: 地雷）
- * #1.1#   *1.11
- * 11.1#   11.1*
- * ...2#   ...22
- * 1111#   1111*
- * #####   1*111
- * ```
- */"
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,109,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 開いたマスから数字が出ることを見せ、その2の周りに2つだけ残った閉じたマスに旗を置かせ、
- * 旗で地雷がそろった1の周りの残りを開かせる。
- * 手順を終えると、左上と下の地雷と、それぞれの地雷で決まる2マスが残る。
- */"
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,149,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * `ruleIds` の読みで、数字1つを見るだけで決まるマス。決まったマスを使ってさらに決まるマスも含む。
- * 分かった地雷は踏んだ地雷と、前に地雷と決まったマス。旗は自分用の印で正しいとは限らないので、決め手にしない。
- */"
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,289,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 地雷を踏む反応は1回だけ見せ、残りの地雷には旗を置かせる。踏んで通り抜けると、旗を使わずに手順を終えてしまう。
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,299,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 手を引いている間は、印のマスへの手だけを受け付ける。 */
-comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,417,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 地雷でないマスでも、旗があれば先に旗を外させるので `flag` にする。
-file,frontend/src/games/minesweeper/ui/MinesweeperDiagnostics.tsx,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-file,frontend/src/games/minesweeper/ui/MinesweeperGround.tsx,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.test.tsx,117,9,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 文は文節ごとに分けて描くので、段落の文字の全体で探す。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,37,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,43,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 採点の数えるもの。結果画面の採点基準と同じ呼び名にする。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,46,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 旗のマスの静止の図。本番の旗のマスと同じ見た目にする。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,49,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // プレイ中のメニューには待ったと盤面を戻すが無く、リセットと別の問題だけがある。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,50,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 何が0に戻るかは本番に合わせ、プレイ画面の上部と同じ呼び名で言う。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,62,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 結果画面と同じ順に、評価の項目を満点と並べる。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,69,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 何を数えて何点引くかは直後の行が言うので、引いていく元と下限だけを言う。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,74,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。速さには基準時間の決まり方を置く。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,80,9,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // score.ts の基準時間は、盤面把握の時間に、地雷の数と、地雷ではないマスをすべて開くのに要る開く操作の最小回数に応じた時間を足す。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,89,7,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 本番の session は、1回の操作で踏んだ地雷をすべてミスに足す。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,96,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * ルールの例は、閉じたマスごとに、開くと地雷ではないか（✓）地雷か（✕）の札を付け、本番と同じに開いたり踏んだりできる。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,174,17,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 切り替えて押すのも長押しも、同じ盤面の同じマスに旗を置く入力の違いなので、1つの例で両方を試せるようにする。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,198,17,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 本番の旗のマスそのままの、押しても何も起きない静止の図。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,33,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** ゴールの盤面の絵の中の、マスの見え方ごとの数。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,46,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 開いている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,61,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** クリア演出の動き。既定では終わらないまま、止められたことだけを記録する。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,13,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 始まりの盤面を見せておく間。最初から開いているマスを読み取れる長さにする。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,16,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** マスを1つずつ開いていく間。本番で次々に開いていくように見える短さにする。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,19,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 入口のゴールの盤面。開いたときに1回、右下だけが開いた始まりの盤面から、開いたマスに続く地雷ではないマスを本番の関数で1つずつ開いていき
- * （周りに地雷の無いマスは周りも続けて開く）、すべて開くと本番と同じく閉じたままの地雷を見せて、本番のクリア演出を1回だけ返す。音は鳴らさない。
- * 開いている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、開き終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 開き終えた後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,34,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 開いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,35,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 最後の姿に落ち着いたら、残りのタイマーを止める。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,36,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,20,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * - `goal`: 入口のゴールの盤面。置き場所の幅（広い画面では幅と高さの小さい方）いっぱいに描く。
- * - `example`: 触れる例。狭い画面では 40px、広い画面では 48px のマスにし、ゴールの盤面のマスと同じ物に見える大きさにそろえる。
- * - `inherited`: 置き場所がマスの大きさ（`--minesweeper-figure-cell`）を決めて渡す図。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,27,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 押す所の手がかりを付けるマスと、その押し方。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,37,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 閉じたマスごとの札（✓ / ✕）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,40,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 押せない図で、そのコマの前の操作で押したマス。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,42,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 押せない図を、読み上げで1枚の絵として伝えるときの名前。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,44,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 押せる例で、本番のプレイ中でない盤面と同じく、マスを押せなくするか（完成した後など）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,46,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 渡すと、マスを本番の盤面と同じく押せる（押す・長押し・右クリック）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,56,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 広い画面では、見せ直すボタンの段と遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,68,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 遊び方の盤面。本番の盤面部品（マス・旗・地雷・数字・押し方）をそのまま使い、遊び方だけの見せ方（札・手がかり・押したマスの枠）を重ねる。
- * ゴールの盤面と押せない図は、本番の操作を受け付けない盤面と同じに描き、読み上げでは1枚の絵として伝える。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,139,8,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /* 本番の盤面部品は押せないマスもボタンで描くので、絵の中身として読み上げない。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,11,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 押せない図で、そのコマの前の操作で押したマス。無彩の枠で囲み、押せる例の手がかり（破線と指）と見分ける。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,13,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** マスに数字や印があり、指のアイコンで隠さないよう隅に寄せるか。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,17,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 札の記号。地雷ではないマスは ✓、地雷のマスは ✕ にする。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,26,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 遊び方の盤面のマスに重ねる、遊び方だけの見せ方。押すのを邪魔しないよう、どれもポインターを受けない。
- * 札（✓ / ✕）はマスの中央に置き、閉じたマスの面の上でも記号だけを読ませる。
- * 手がかりは、閉じた空のマスでは指を中央に置き、札や数字があるマスでは中身を隠さないよう角の内側に置く。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.test.tsx,7,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 流れの図のコマの盤面。押せない図は読み上げから外してあるので、隠れた要素も含めて探す。左の流れから順に、コマを並べた順。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.test.tsx,16,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** コマの中で、前の操作で押したマスとして無彩の枠で囲んだマスの番号（0から数える）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,16,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 数えるものの呼び名（結果画面の採点基準と同じ）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,20,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 流れの1コマ。`move` は、このコマに至る手。最初のコマには無い。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,26,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 図のマスの大きさ。広い画面ではルールの例と同じ 48px にする。
- * 狭い画面でも、ルールの例と同じ大きさ（40px）を上限にし、2つの姿と矢印が1行に収まらない幅でだけ、収まる大きさまで小さくする。
- * 1行の幅は、6マスと、2つの盤面のマスの間と縁の内側の余白（2 × 24px）、矢印のまとまり（2文字の言葉より広い矢印の最小の 28px）、その間（2 × 8px）。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,47,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 踏んだ地雷の数え方を、同じ始まりの盤面から、地雷のマスを開く流れと、旗の場所が違う数字を押してまとめて開く流れで並べる押せない図。
- * 手は本番の関数で打ち、図に添える数は、手の後の盤面の踏んだ地雷の数から出す。
- * 2つ目の姿では、その前に押したマスを無彩の枠で囲む。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,66,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 図のマスの大きさを CSS 変数で渡す。自分では箱を作らず、図の並びを変えない。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,38,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,47,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 本番の盤面と同じ読み上げ名（マス N …）で、マスを探す。N は1から数える。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,54,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 押す所の手がかりを付けたマスの番号（1から数える）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,65,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** マスの札。マスの番号（1から数える）と、✓（allowed: 地雷なし）か ✕（disallowed: 地雷あり）か。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,76,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 例の下で入れ替える言葉の層のうち、見せている層の名前（隠した層の中の層は数えない）。外側の層から順に並べる。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,237,5,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 盤面の外（旗の切り替えのボタンの台）に付けた手がかり。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,346,7,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 本番の右クリックと同じく、押し下げてから右クリックの知らせを送る。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,18,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 例の下に添える言葉。
- * - `candidates`: 閉じたマスごとの札（✓ 地雷なし / ✕ 地雷あり）とその凡例。開くと何が起きるかを決める手のルールの例。
- * - `completion`: 完成したかの判定（途中 / ✓ 完成）。完成のルールの例。
- * - `none`: 言葉を添えない操作の例。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,29,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 盤面の上に、プレイ画面の上と同じ呼び名で、盤面全体の地雷の数を添えるか。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,31,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 盤面の右上に、本番と同じ旗の切り替えのボタンを置くか。旗を置く手の手がかりは、開くのままならボタンに付ける。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,33,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 最初の、開くか旗かの入れ方。省くと、本番の始まりと同じく開く。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,35,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 手がかりの押し方。旗を置く手を、長押しでは指、右クリックではマウスの右ボタンで示す。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,41,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 札の意味。開く手の答えではなく、マスに地雷があるかで言う（「✕ 踏む」は「ここを踏め」と読めるため）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,44,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 触れる例。本番の盤面部品と同じく、押すと開き（周りに地雷が無ければ続けて開き）、旗に切り替えて押す・長押し・右クリックで旗を置いて外し、
- * 開いた数字を押すと旗の数がそろっていれば周りの残りを開く。地雷を開くと本番と同じに踏んだ地雷が残り、地雷ではないマスをすべて開くと、
- * 本番と同じく閉じたままの地雷を見せて、それ以上は押せなくなる。
- * 押す所の手がかりは、例が見せる手のうちまだ打っていない最初の手に付け、手を打つと次の手へ移し、無くなれば消す。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,91,11,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 本番と同じく、旗の切り替えのボタンを盤面の右上に置く。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,101,11,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // チュートリアルと同じく、盤面全体の地雷の数を、プレイ画面の上と同じ呼び名で盤面の上に置く。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,114,11,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: // 地雷ではないマスをすべて開くと札が無くなるので、凡例の代わりに完成したことを同じ場所で言う。
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/ModeToggle.tsx,8,3,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 次に押す所としてボタンに手がかりを付けるか。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/ModeToggle.tsx,13,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 例の盤面の右上に置く、本番と同じ旗の切り替えのボタン。押すと本番と同じに旗と開くを切り替える。
- * 本番のボタンはプレイ画面の地の上にあり、旗に切り替えた姿の面は例を並べる面と同じ色で消えるので、プレイ画面と同じ地の台に載せる。
- * 次に押す所のときは、台の外側を手がかりの破線で囲む。開くのときのボタンは本番どおり指の絵なので、手がかりの指は置かず、指が2本並ばないようにする。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/use-touchable-example.ts,30,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 触れる例の状態。本番のプレイと同じ関数で、開く・旗を置く・外す・まとめて開くを行い、盤面が変わった手だけ本番と同じ音を鳴らす。
- * 盤面が変わらない手（旗のマスや開いたマスを押す、旗の数がそろわない数字を押す）は、本番と同じく何も返さない。
- * 例は時間と回数を持たず、完成しても本番のクリア音は鳴らさない。
- * `rows` と `initialMode` は最初の描画のときだけ読み、変わっても例を作り直さない。
- * 手を打つたびに、最初の姿（盤面と、開くか旗かの最初の入れ方）から変わったかを例を並べる面に知らせ、最初の姿に戻すときは面が例を作り直す。
- */"
-file,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.test.ts,,,,未確認,構文抽出候補なし。原文との照合・抽出漏れ確認未実施
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,21,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 遊び方の盤面を、1行を1文字ずつのマスで書いたもの。
- * - `.`: 閉じた、地雷ではないマス
- * - `*`: 閉じた地雷のマス
- * - `o`: 開いたマス（数字は地雷の置き場所から本番の関数で求める）
- * - `x`: 踏んだ地雷
- * - `F`: 旗を置いた地雷のマス
- * - `f`: 旗を置いた、地雷ではないマス
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,32,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 遊び方の盤面。地雷の置き場所と、本番と同じ盤面の状態を持つ。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,38,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 例が見せる手1つ。
- * - `reveal`: 閉じたマスを開く。
- * - `flag`: 閉じたマスに旗を置く。
- * - `chord`: 旗の数がそろった数字を押して、周りの残りを開く。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,49,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 閉じたマスを開いたときに起きること。札（✓ / ✕）の答え。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,99,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 本番と同じ見え方。地雷ではないマスをすべて開いたら、本番と同じく残りの地雷も見せる。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,117,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 本番のプレイと同じく、完成した盤面では何も変えない。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,157,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 閉じたまま見えているマスごとに、開くと何が起きるか（地雷ではない・地雷）。旗を置いたマスは押しても開かないので含めない。
- * 完成した盤面では、残りの地雷を本番の見え方で見せるので、何も返さない。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,200,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 手を今の盤面で打つと盤面が変わるか。本番の関数で打って確かめる。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,215,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * 例が見せる手のうち、まだ打っていない最初の手。すべて打ったか、盤面が完成していれば `null`。
- * その手を今の盤面では打てない（開いてしまったマスに旗を置く、旗の数がそろわない数字を押す、など）ときも `null` にし、
- * 盤面が変わって打てるようになるまで手がかりを出さない。
- */"
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,256,1,,未確認,構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /** 最初から開いていたマスのうち、いちばん近いものまでの距離（斜めも1歩）。 */
-comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,268,1,,未確認,"構文抽出済み。周辺実装・テスト・正本文書との照合未完了。候補: /**
- * ゴールの盤面を開いていく順の姿。開いたマスに続く地雷ではないマスを、最初から開いていたマスに近いものから1つずつ本番の関数で開き
- * （周りに地雷の無いマスは周りも続けて開く）、地雷ではないマスをすべて開くまで並べる。開いた所が始まりの所から外へ広がっていく。
- * 同じ近さのマスは、直前に開いたマスに近いものから開く。最初の姿は含めない。
- */"
+comment,frontend/src/games/minesweeper/play/use-minesweeper-play.test.ts,98,5,,違反,revealUntilLastの返却型beforeLast/lastCellIndexとhiddenSafeCellIndicesを走査してnext!==currentの時に更新する実装で表現済み。削除。
+comment,frontend/src/games/minesweeper/play/use-minesweeper-play.ts,44,1,,違反,MinesweeperOperationの判別共用体とcreateMinesweeperOpeningOperationの前後差分・steppedMineCount>0の分岐で全開示数と押したcellIndexを表現。両種の操作のテストで保証し削除。
+comment,frontend/src/games/minesweeper/play/use-minesweeper-play.ts,67,3,,違反,minimumOpenCountはcreatePlayStateのcountMinesweeperMinimumOpenCountとscore.tsの基準時間計算に表現済み。定義は計算側に集約し削除。
+comment,frontend/src/games/minesweeper/play/use-minesweeper-play.ts,78,1,,違反,createMinesweeperResultの呼出元（プレイ・記録）と返却値で共用が分かる。削除。
+comment,frontend/src/games/minesweeper/problem-selection.test.ts,19,1,,違反,sampleEvenlyとsampledEntryCountPerDifficultyおよび抽出問題の分析テストで抽出方法は明示。単一スレッド20秒の計測条件・結果が確認できないため数値を削除し、必要なら再計測を開発文書に記録。
+comment,frontend/src/games/minesweeper/problem-selection.test.ts,20,1,,違反,全問検証はpackage.jsonのgenerate:minesweeper-poolと生成スクリプトの--verifyヘルプ・処理に明示。手順として必要なら難易度開発文書へ移し削除。
+comment,frontend/src/games/minesweeper/problem-selection.ts,13,1,,適合,restoreMinesweeperProblemWithoutAnalysisを選ぶ理由が事前分類済みの問題集であることは名前だけでは分からない。problem-poolのレベル別項目と生成スクリプトの全問検証に裏付けあり。
+comment,frontend/src/games/minesweeper/problem/difficulty-analysis.test.ts,11,1,,違反,restoreCorpusProblemの名前、seedの正規表現と復元呼出で表現済み。調査seedの形式はマインスイーパー難易度の再現手順に集約し削除。
+comment,frontend/src/games/minesweeper/problem/difficulty-analysis.ts,12,1,,違反,MinesweeperScaleMetricsの名前とcellCount/mineDensity等の各フィールドで表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/difficulty-analysis.ts,22,1,,違反,発見単位と隘路はマインスイーパー難易度の発見単位の定義、nullはsummarizeRoundsの分岐、手の分類はisContainmentEquivalentRound等の判定で表現済み。定義は難易度文書・テストに集約。
+comment,frontend/src/games/minesweeper/problem/difficulty-analysis.ts,49,1,,違反,analyzeMinesweeperDifficultyのsolve.status別分岐、判別共用体のreasonとPZL-003の推測不要方針で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/generation/constraint-search.ts,3,1,,一部違反,探索用表現と幅優先順は型・createMinesweeperConstraintSystemのpendingConstraintIds走査にある。制約を早く閉じる目的だけをセル順を決めるループ直前へ移す。性能断定は不要。
+comment,frontend/src/games/minesweeper/problem/generation/constraint-search.ts,78,1,,適合,canAssignによる上下限枝刈りと再帰search、nodeCount上限が組み合わさる列挙手続きの要約。探索全体を読む負担を減らす。上限の型で読める説明は簡潔化可能。
+file,frontend/src/games/minesweeper/problem/generation/deduction-state.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,9,1,,一部違反,可視情報による推測不要はPZL-003の出題方針。型に実盤面が含まれる一方、制約収集は開示済み数字だけ、適用時に安全マスを開くという実装上の境界は重要。局所的なアクセス制約を型または該当処理に移す。
+comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,21,1,,違反,MinesweeperNumberConstraintのcellIndices/mineCountおよびcollectMinesweeperNumberConstraintsの残り地雷数計算と重複。削除。
+comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,92,1,,一部違反,昇順・Mapによる重複排除はsortとconstraintsByCellKeyで読める。同じ集合は同じ制約となる前提だけをMap.setの近くに残す。
+comment,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,142,1,,違反,collectMinesweeperRevealCellIndicesとrevealedCellIndices/knownMineCellIndicesの更新で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.test.ts,16,1,,違反,problemFromPicture内のsplitと文字別の抽出で記号の意味が読める。記号の名前付き定数か型で表現し削除。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,23,1,,違反,モデルの段階・推論幅の定義はマインスイーパー難易度の推論モデル節にある。discoverFromSingleConstraints等とfindEasiestDiscoveriesの段階別分岐で表現。製品の提供難易度とは別であることも正本文書に集約。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,36,1,,違反,discoverFromTrivialTotalMineCountとfindEasiestDiscoveriesのtrivial/none分岐で定義済み。削除。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,39,1,,違反,isNestedSumGroupの集合包含と重複無しの検査、classifyConnectedGroupShapeの二値分類で表現済み。分類の意図は難易度文書へ。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,46,1,,違反,countFewestDisjointConstraintsSummingToと総地雷数組合せの分類処理が各ケースの定義を持つ。難易度の分類契約は難易度文書とテストに集約。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,68,1,,違反,発見の定義は難易度調査文書。inferenceWidth等はrecordRound・countDeductionLocations・measureDiscoverySpan・classifyConnectedGroupShapeの計算とnull条件で表現済み。手法の定義は文書・テストへ。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,233,1,,違反,deduceFromJointConstraints内の制約解列挙と各位置の可能値の集計で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,309,1,,適合,ESUの重複なし列挙という非自明な手続きの要約。extendのremainingExtensionIds/closedNeighborhoodとrootIdの比較が根拠。単なる関数名の説明ではない。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,462,1,,違反,findEasiestDiscoveriesの早期returnとfindLocalDiscoveriesの組の大きさ別探索で表現。段階の定義は難易度調査文書。削除。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,593,1,,違反,countFewestDisjointConstraintsSummingToという名前、targetMineCountと探索の終了条件で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/generation/human-solver.ts,719,1,,一部違反,traceMinesweeperHumanSolveの名前・返却型・rounds更新は重複。mergeDeductionsで全発見をまとめてからapplyする順序非依存の理由だけを該当箇所に残す。
+comment,frontend/src/games/minesweeper/problem/generation/solver.test.ts,12,1,,違反,problemFromPictureのsplitと文字別抽出が記号の意味を表現。human-solver.test.tsと同じ形式は共通fixture関数・名前付き記号へ。
+comment,frontend/src/games/minesweeper/problem/generation/solver.ts,26,1,,違反,判別共用体のcomplete/truncated、withoutTotalMineCount/withTotalMineCountとfindMinesweeperCertainCellsの上限分岐で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/generation/solver.ts,182,1,,適合,prefix/suffixの到達可能和を合成し、内部マスへ配れる残数の範囲で選ぶ動的計画法の非自明な意味。hasReachableSumInRangeの上下限とinteriorMineCountsが根拠。
+comment,frontend/src/games/minesweeper/problem/generation/solver.ts,283,1,,適合,連結成分ごとの全解列挙と総数有無の二通りの確定を組み合わせる探索手続きの要約。成分構築・列挙・総数整合・確定セル集計が根拠。
+comment,frontend/src/games/minesweeper/problem/generation/solver.ts,360,1,,違反,solveMinesweeperLogicallyのwhileと確定セルの適用・終了状態、solver.test.tsの推測不要判定で表現済み。削除。
+file,frontend/src/games/minesweeper/problem/generator.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/problem/generator.ts,29,1,,適合,START_AREA_CELL_COUNTを実際の開始位置の近傍数でなく常に9とする理由。validateConditionsの上限とchooseStartCellIndex/createProblemCandidateの処理に裏付けあり。
+comment,frontend/src/games/minesweeper/problem/generator.ts,198,1,,違反,restoreMinesweeperProblemWithoutAnalysisという名前とfindCandidateAtAttemptだけを返す実装で表現済み。事前分類を使う理由はproblem-selection.tsに集約。
+comment,frontend/src/games/minesweeper/problem/generator.ts,221,1,,違反,seed付き乱数・acceptCandidateのループ・createProblemCandidateの開始近傍除外と連鎖、generator.test.tsの復元/初期状態検証で表現済み。削除。
+file,frontend/src/games/minesweeper/problem/problem-pool.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/problem/problem-pool.ts,17,1,,一部違反,seed再構成とattempt=1/randomはcreateMinesweeperPoolIdentityで明示。冗長な項目を保存しない設計の意図は問題集の生成・保存契約（GAME-006または難易度文書）へ移す。
+comment,frontend/src/games/minesweeper/problem/problem-pool.ts,83,1,,違反,listMinesweeperPoolProblemIdsとpoolIndex.listProblemIdsで表現済み。並び順は共通索引のテストへ。
+comment,frontend/src/games/minesweeper/problem/problem-pool.ts,90,1,,違反,findMinesweeperPoolEntryByProblemIdの難易度引数・nullable返却型とfindPositionById/?? nullで表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/problem-pool.ts,98,1,,違反,rows/columns/mineCountの型と実際のプレイ画面表示で表現済み。図鑑の特徴の採用方針は対応する文書へ。
+comment,frontend/src/games/minesweeper/problem/problem-pool.ts,105,1,,違反,findMinesweeperPoolEntryByProblemIdのnull分岐と項目の分解で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/problem-pool.ts,118,1,,違反,minesweeperProblemFeatureAxesとProblemFeatureAxis型・board-size等のidで表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/problem.test.ts,8,3,,違反,fixtureの1×5盤面とmineCellIndices、隣接数計算と期待値で表現できる。読みやすさが必要なら盤面文字列表現をfixture化する。
+comment,frontend/src/games/minesweeper/problem/problem.ts,30,1,,違反,chooseStartCellIndexのcenter分岐とfloor((rows-1)/2)、random()*全マス数で明示。境界条件はgenerator.test.tsで保証し削除。
+comment,frontend/src/games/minesweeper/problem/problem.ts,49,1,,違反,MinesweeperIdentifiedProblemのproblem/identityと難易度分析付きMinesweeperGeneratedProblemの型差で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/problem.ts,60,1,,違反,isCurrentMinesweeperProblemIdentityの型ガードと値の検査、復元・記録側の呼出で表現済み。削除。
+comment,frontend/src/games/minesweeper/problem/problem.ts,112,1,,一部違反,最小回数の名前・連鎖ごとの回数はcountMinesweeperMinimumOpenCountの処理とproblem.test.tsで表現済み。採点指標としての3BVとの関係は初期開示を除く差異も含め難易度・採点文書へ。
+file,frontend/src/games/minesweeper/puzzle/board.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/puzzle/board.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/puzzle/rules.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/puzzle/rules.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/puzzle/state.ts,4,3,,違反,steppedMineCellIndicesと遷移の操作不可条件・transitions.test.tsで表現済み。地雷を踏んでも続ける決まりはPZL-003へ集約。
+file,frontend/src/games/minesweeper/puzzle/transitions.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/puzzle/transitions.ts,105,1,,違反,chordMinesweeperCellの旗と踏んだ地雷の数比較、対象マスの選択とtransitions.test.tsの誤旗・複数地雷の検証で表現済み。
+file,frontend/src/games/minesweeper/score.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/score.ts,22,1,,違反,MINESWEEPER_SPEED_ZERO_SCORE_RATIOと基準時間との乗算、score.test.tsの境界値で表現済み。削除。
+comment,frontend/src/games/minesweeper/session/session.test.ts,130,3,,違反,fixtureの1×5盤面とmineCellIndices、初期開示と結果テストで表現可能。必要なら盤面文字列をfixture化。
+comment,frontend/src/games/minesweeper/session/session.ts,40,1,,違反,MinesweeperSessionResultの型、getMinesweeperSessionResultのクリア条件と結果テストで表現済み。削除。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.test.ts,117,1,,違反,decidesの引数と真偽値を返す検査で表現済み。名前を具体化して削除。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.test.ts,146,1,,違反,thoughtlessCasesのruleStepCasesからのmapと各tuple、利用するパラメータ化テストで表現可能。tupleを名前付きオブジェクトにして削除。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.test.ts,157,1,,違反,releasedCasesの各ケース名とperformによる操作列が道筋と盤面を表現。削除。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,43,5,,違反,reasonCellIndicesはstepsの定義、選択範囲の算出とtutorial.test.tsの決め手・操作手順検証で表現済み。削除。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,50,3,,違反,fittedCellIndicesの算出とtutorial.test.tsのまとめて開く操作後の配列期待値で表現済み。名前の改善が必要なら型で表す。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,56,3,,一部違反,moveCountの増分はperformMinesweeperTutorialActionに明示。getCellCuesでidにする理由（同じセルの合図を再発火）はその利用箇所に移す。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,66,1,,違反,MinesweeperTutorialDeduction型、deduceCellsの単一数字による分岐とPZL-003のチュートリアル規約で表現済み。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,72,3,,違反,deduceCellsのroundループとfoundの反復適用で表現済み。依存順の意味は必要ならテストで表す。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,80,1,,違反,盤面・解・初期開示はboardと初期状態から求められる二重表現。文字列fixtureから盤面と初期開示を生成して重複を解消する。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,109,1,,違反,stepsの各message/operation/cellIndicesとtutorial.test.tsの手順・自由操作開始盤面で表現済み。教育方針はPZL-003/GAME-010。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,149,1,,一部違反,反復推論はdeduceCellsのroundとfound適用で表現。旗を決め手にしない理由はPZL-003の自分用のメモという決まりに明示されるため参照に集約し、必要ならknownMines初期化直前に理由を短く残す。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,289,3,,違反,PZL-003に旗手順で初回のみ踏ませる理由が明記。firstStepOnMineの分岐とtutorial.test.tsで挙動を表現済み。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,299,1,,違反,performMinesweeperTutorialActionのstep有無・許可判定とtutorial.test.tsの対象外操作の検証で表現。決まりはGAME-010/PZL-003。
+comment,frontend/src/games/minesweeper/tutorial/tutorial.ts,417,3,,違反,findMinesweeperTutorialHintのoperation: deduction.mine || flagged ? flag : revealで表現済み。誤旗を外すケースをテストで保証。
+file,frontend/src/games/minesweeper/ui/MinesweeperDiagnostics.tsx,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+file,frontend/src/games/minesweeper/ui/MinesweeperGround.tsx,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.test.tsx,117,9,,適合,HowToPlayPhrasesの文節分割により単一テキストノードで検索できないため、P要素のtextContentを使う理由。queryByTextの特殊な述語の直前にあり実装に一致。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,37,3,,違反,onOpenTutorialの名前とHowToPlayOverlayへの受け渡し、GAME-007のチュートリアル入口規約で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,43,1,,違反,steppedMineMeasureの値と結果画面との一致は共通採点ラベル定数で表現すべき。呼称統一はgame-structure.mdへ集約。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,46,1,,違反,flagCellFigureの作成とHowToPlayBoardの非対話描画で表現。GAME-007に本番と同じ見た目が明記。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,49,1,,違反,menuOperationsの配列とPZL-003に待った・盤面を戻すを置かない決まりがある。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,50,1,,違反,menuOperationsの説明文とGAME-005のやり直しの決まり・プレイ画面のラベルに集約。用語は共通定数・テストで保証。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,62,1,,違反,Object.entries(MINESWEEPER_SCORE_MAXIMUMS)と結果画面の配点順で表現。共通の配点を参照しているため削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,69,3,,違反,scoreLeads.accuracyとrenderScoreRowsの減点行から読める。説明を重ねない方針は遊び方の文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,74,1,,違反,renderScoreRowsのspeed分岐、HowToPlayScoreRowと採点項目で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,80,9,,違反,score.tsの基準時間計算と直後のtextの言い換え。採点の意図はPZL-003へ集約。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,89,7,,違反,sessionのミス加算、直後のtextとMistakeCountFlowsの数値が表現。採点テストで保証。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,96,1,,違反,HowToPlayOverlayのtabsとTouchableExampleで表現済み。話し言葉・ルール/操作/採点・本番同等の決まりはGAME-007。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,174,17,,違反,showsModeToggle付きのflagOperationExampleと長押しを扱う同一盤面、TouchableExample.test.tsxの各操作で表現。例を分けない判断は遊び方の仕様文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,198,17,,違反,flagCellFigureと操作コールバックなしのHowToPlayBoard、GAME-007で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,33,1,,違反,countCellsの名前とゴールの盤面のimg・data-cell-state検索で表現済み。必要ならcountGoalCellsByStateへ改名。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,46,1,,一部違反,querySkipTargetの出現条件はHowToPlayGoalFrameのskippableとGoalPlayback.test.tsxの検証にある。aria-hiddenのためroleでなくlabelを使う理由だけを検索の直前に残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,61,1,,違反,createUnfinishedAnimationの名前、解決しないPromiseとcancel mockで表現済み。コメント位置もcancel定数とずれている。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,13,1,,違反,GOAL_START_HOLD_MSと1200で間隔は表現済み。読み取れる長さとする体験意図はGAME-007または対応する画面文書へ。読み取り時間を測ったとの根拠はない。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,16,1,,違反,GOAL_OPEN_INTERVAL_MSとタイマー式で間隔を表現。本番のような間合いという意図は遊び方の文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,19,1,,違反,listMinesweeperExampleSolveSteps・skipToGoal・replay・reduced motion分岐とGoalPlayback.test.tsxに挙動を表現。見せ方の決まりはGAME-007と共通HowToPlayGoalFrameの仕様へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,34,3,,一部違反,タイマーを刻むことはforとsetTimeoutで明示。playCountを処理値ではなくEffect再開始の合図に使う理由は直下のbiome-ignore理由と重複するのでそちらに集約。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,35,3,,違反,settledの早期returnとEffect cleanupのclearTimeoutで表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,36,3,,適合,Biomeの抑止指令に理由を添えている。playCountを値として参照せずreplay時に増やしてEffectを再実行するので依存指定を残す必要がある。理由を伴う指令として保持。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,20,1,,違反,sizeClassNames・getBoardWidth・goalBoardWidthとCSS変数で表現済み。マスの大きさをそろえる意図は遊び方の画面文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,27,1,,違反,MinesweeperHowToPlayHintのcellIndex/press型で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,37,3,,違反,candidatesのMap型、judgeMinesweeperExampleCandidatesとCellMarksによる記号描画で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,40,3,,違反,pressedCellIndexとrenderCellOverlayの比較、MistakeCountFlowsのframe.move.cellIndex渡しで表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,42,3,,違反,labelのrole=img/aria-label分岐で表現。accessibleImageLabel等の名前で契約を明確にして削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,44,3,,違反,interactionDisabledと!interactiveの式、TouchableExampleのcleared渡しおよび完成時テストで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,46,3,,違反,3操作コールバックの任意型とinteractive判定・MinesweeperBoard委譲で表現済み。必要なら操作可能/不可の判別共用体に整理。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,56,1,,違反,名前付きHOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PXとHowToPlayOverlayの--how-to-play-goal-belowが式の意味を表す。共有契約は共通側に集約。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,68,1,,違反,MinesweeperBoardの利用、renderCellOverlay、role=img/aria-hiddenとinteractive分岐で表現。GAME-007に本番の見た目を使う決まりあり。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard.tsx,139,8,,適合,静止図でも共通盤面がボタン要素を生成するため、外側をimgにし内側をaria-hiddenにする理由。MinesweeperBoardの描画と静止図の分岐で根拠を確認。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,11,3,,違反,pressedの渡し元と枠のclass、HowToPlayPressHintとの描画差で表現。区別する見た目の方針は画面文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,13,3,,違反,occupiedとcandidateの条件でinside-corner/centerを選択する処理に表現済み。隠さないという見せ方の意図は画面文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,17,1,,違反,candidateVerdictsのsafe/allowed・mine/disallowedとHowToPlayVerdictMarkの表示契約で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,26,1,,一部違反,pointer-events-none、中央配置・corner/center分岐は実装で表現済み。操作を妨げない/内容を覆わない見せ方の意図は画面文書へ。必要ならポインター制御の局所理由のみ残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.test.tsx,7,1,,一部違反,順序はgetAllByRoleのDOM順。hidden:trueが必要な理由はHowToPlayFlowFiguresのaria-hiddenに裏付けがあり、検索条件の直前に短く残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.test.tsx,16,1,,違反,listPressedCellsの名前とdata-pressed/data-cell-indexの検索、数値化で表現済み。0始まりは名前または型で明示。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,16,3,,違反,measureの名前と呼出元steppedMineMeasureで表現済み。結果との共通呼称は共有定数へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,20,1,,違反,MistakeCountFrameのmove?型とplayが作る2要素の配列で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,26,1,,一部違反,40px/48pxとminはCSSで明示。92pxの内訳はMinesweeperBoardGridの4px間隔・16px余白（3マスで24px）、HowToPlayFlowFiguresのmin-w-7/gap-x-2から裏付け。名前付き共有値による計算へ置換し、非自明な幅制約だけ残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,47,1,,違反,playの2種の操作、flowsとcountSteppedMines、renderFrameのpressedCellIndexおよびMistakeCountFlows.test.tsxで表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,66,5,,一部違反,CSS変数の受け渡しはclass名とsize=inheritedで表現。contentsを選ぶ理由（外側の箱で図の並びを変えない）だけ直前に残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,38,1,,違反,renderInPanelとHowToPlayExamplePanel resettableの呼出で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,47,1,,違反,getCellと正規表現、MinesweeperBoardの読み上げ契約にある。oneBasedCellNumber等で1始まりを明示して削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,54,1,,違反,listHintedCellNumbersとdata属性の探索・+1が表現。1始まりは名前で明示。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,65,1,,違反,listCandidatesのマーク検索とdataset、+1および期待値で表現済み。allowed/disallowedの定義はCellMarks側に集約。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,76,1,,違反,listShownCaptionLayersのaria-hidden祖先除外とDOM順のmapで表現済み。必要なら名前を具体化。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,237,5,,違反,queryToggleHintの名前と!getBoard().contains(hint)で表現済み。削除。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.test.tsx,346,7,,適合,contextMenuだけでなくpointerDownを先に送る理由。実盤面の入力ハンドラに沿うイベント順であり、テストの2イベントの直前にある。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,18,1,,違反,MinesweeperExampleCaptionの共用体とcaption分岐、HowToPlayMarkLegend/HowToPlayVerdictの描画が表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,29,3,,違反,showsMineCountと地雷数の表示コードで表現。呼称はプレイと共通化し、位置の決まりは遊び方の画面文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,31,3,,違反,showsModeToggle、togglesFirstとModeToggle描画、旗切替テストで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,33,3,,違反,initialMode引数とuseTouchableExampleのreveal既定値で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,35,3,,違反,hintPress型とHowToPlayPressHintへの委譲、長押し・右クリックの例とテストで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,41,1,,一部違反,candidateLabelsの値はそのまま読める。踏めという指示に誤読させないという文言選定の意図は遊び方の画面文書へ移す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,44,1,,違反,useTouchableExampleの操作、isMinesweeperExampleCleared、findMinesweeperExampleNextMoveとTouchableExample.test.tsxで表現。GAME-007に本番同等の規約がある。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,91,11,,違反,flex-col items-endとModeToggleの配置で表現。GAME-007に本番同等の見た目の規約がある。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,101,11,,違反,flex-col items-centerと地雷数の表示で表現。呼称は共通化し見せ方の決まりは文書へ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,114,11,,違反,judgeMinesweeperExampleCandidatesとclearedによるlegend/clearedのshown切替、完成時テストで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/ModeToggle.tsx,8,3,,違反,hintedとHowToPlayPressHintの条件描画で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/ModeToggle.tsx,13,1,,一部違反,InputModeToggle委譲と配置・破線はコードで明示。InputModeToggleのsecondary面とHowToPlayExamplePanelのbg-mutedがglobals.cssで同色、revealのPointerとヒント指の重複を避けるという非自明な理由はMinesweeperGroundとpointer=noneの直前へ分けて残す。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/use-touchable-example.ts,30,1,,違反,useTouchableExampleの初期useState、applyの同一参照判定・音通知・reportChange、mode変更、初期化するパネルの実装・テストで表現済み。例の時間/採点を持たない決まりはGAME-007等の文書へ。
+file,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.test.ts,,,,候補なし,基準SHAのTS/TSX原文とTypeScript構文木のトークン間を照合。コメントなし。抽出漏れ・誤検出なし。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,21,1,,違反,createMinesweeperExampleBoardの文字別判定で意味が決まる。記号の名前付き定数・文字の型で表現して重複を解消。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,32,1,,違反,MinesweeperExampleBoardのboard/puzzle型で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,38,1,,違反,MinesweeperExampleMoveの判別値とisMovePlayableのswitchで表現。操作仕様はPZL-003と本番の操作テストへ。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,49,1,,違反,MinesweeperExampleCandidateのsafe/mineとjudgeMinesweeperExampleCandidates、CellMarksで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,99,1,,違反,getMinesweeperVisibleCellsへの委譲とisMinesweeperExampleClearedの引数、example-board.test.tsの完成盤面で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,117,1,,違反,isMinesweeperExampleClearedの早期returnとexample-board.test.tsの完成後操作で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,157,1,,違反,listMinesweeperExampleVisibleCellsのhiddenだけを対象にする条件とisMineの分岐、完成時のテストで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,200,1,,違反,isMovePlayableの名前と各actionの遷移呼出・参照比較で表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,215,1,,違反,findMinesweeperExampleNextMoveの終了条件・未実行手の選択・isMovePlayableとexample-board.test.tsで表現済み。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,256,1,,違反,getDistanceFromStartのMath.minとgetDistanceのMath.maxで表現済み。必要ならチェビシェフ距離を関数名に明示。
+comment,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,268,1,,一部違反,絞り込み・距離順・直前マスによる同順位解消・steps.pushは関数本体とexample-board.test.tsに表現済み。開始点から外へ広がる見せ方の意図だけを並べ替え直前に残すか遊び方の画面文書へ。
