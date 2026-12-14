@@ -55,7 +55,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
+// 読み上げに出さないため、ラベルで探す。
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }

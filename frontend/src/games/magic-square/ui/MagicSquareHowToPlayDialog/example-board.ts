@@ -26,15 +26,10 @@ type MagicSquareExampleMemo = {
   values: readonly number[];
 };
 
-/**
- * 遊び方の例の盤面。4×4 の盤面のうち `region` の範囲を見せる。範囲の外のマスは空きにして、判定や印を変えないようにする。
- */
+// 表示範囲の外を空にして、見えている例の判定を変えないようにする。
 export type MagicSquareHowToPlayBoard = {
   region: MagicSquareBoardRegion;
-  /**
-   * 行ごとの中身。数は最初から置いてある数、`+` を前に付けた数は置いた数、`.` は空き。空白で区切る。
-   * 最初から置いてある数だけでは違反の列が無いようにする（本番の問題と同じ）。
-   */
+  // 最初から置いてある数だけで違反の列がないことを前提にする。
   rows: readonly string[];
   memos?: readonly MagicSquareExampleMemo[];
 };

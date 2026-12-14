@@ -30,10 +30,7 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 type HookResult = { current: ReturnType<typeof useMagicSquarePlay> };
 
 const difficulty = "1";
-/**
- * 答えの分かっている 4×4 の問題。答えはチュートリアルと遊び方の例の魔方陣（14 4 5 11 / 9 2 7 16 / 8 13 12 1 / 3 15 10 6）で、
- * 問題集には入らない。
- */
+// 答えはチュートリアルと遊び方の例の魔方陣で、問題集から除外している。
 const initial = restoreMagicSquarePoolEntry([
   "0.4.5.0.0.2.0.0.0.0.12.1.3.0.10.6",
   0,

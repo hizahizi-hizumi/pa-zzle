@@ -13,11 +13,6 @@ export function listFukumenzanLeadingZeroLetters(
   );
 }
 
-/**
- * 一の位から続けて全部の文字が埋まった桁のうち、足し算が合わない桁（一の位から数えた位）。
- * 桁の足す数の和に右の桁からの繰り上がりを足した一の位が、答えの文字と違えば合わない。いちばん左の桁は、左へ繰り上がっても合わない。
- * 繰り上がりは足す数だけで決まるので、合わない桁の左の桁も続けて確かめる。空の文字がある桁から左は確かめない。
- */
 export function listFukumenzanMiscalculatedColumns(
   equation: FukumenzanEquation,
   state: FukumenzanPuzzleState,
@@ -45,15 +40,13 @@ export function listFukumenzanMiscalculatedColumns(
     if (total % 10 !== resultDigit || (isLeftmost && total >= 10)) {
       miscalculated.push(place);
     }
+    // 繰り上がりは足す数だけで決まるため、不一致の桁でも次の桁へ渡す。
     carry = Math.floor(total / 10);
   }
   return miscalculated;
 }
 
-/**
- * 全部の文字が埋まり、先頭に 0 が無く、全部の桁の足し算が合えばクリア。
- * 違う文字が違う数字であることは、札が1枚ずつしかない状態の作りで保たれる。
- */
+// 異なる文字が異なる数字を持つことは、札の配置操作で保たれる。
 export function isFukumenzanSolved(
   equation: FukumenzanEquation,
   state: FukumenzanPuzzleState,

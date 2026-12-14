@@ -146,7 +146,6 @@ function isSamePress(
   }
 }
 
-/** 手がかりの列で `step` より前にある、最後に選ぶマス。手がかりの手はそのマスを選んだまま続ける。 */
 function findRequiredSelection(
   hints: readonly MagicSquareExamplePress[],
   step: number,
@@ -191,12 +190,7 @@ function restartHint(
     : restarted;
 }
 
-/**
- * 押した後の手がかりの進み具合。手がかりの姿（`baseline`）のまま手がかりの次の手を押したら、盤面が変わっても受け付けられなくても
- * 進める（受け付けられない手も、手がかりで見せる手のうち）。手がかりの姿から離れた盤面で同じ所を押しても進めない。
- * ほかの手で盤面か入れ方を変えたら進めず、手がかりの姿に戻るまで手がかりを出さない。最初の盤面に戻ったら、最初の手から出し直す
- * （最初の手のマスを選んだままなら次の手から）。
- */
+// 受け付けられない操作も、手がかりで見せる操作の一部なので進行対象にする。
 export function followMagicSquareExampleHint(
   hints: readonly MagicSquareExamplePress[],
   progress: MagicSquareExampleHintProgress,

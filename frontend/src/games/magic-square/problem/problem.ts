@@ -45,10 +45,7 @@ function hasViolatedLine(givens: MagicSquareBoard): boolean {
   );
 }
 
-/**
- * 盤面の形、置いてある数、空きがあること、最初から置いてある数だけで違反の列が無いことを確かめる。
- * 答えが1つで推理だけで解けることは、問題を作るときに確かめるので、ここでは確かめない。
- */
+// 一意解で推理だけで解けることは出題時に検証するため、復元時は探索しない。
 export function assertMagicSquareProblem(problem: MagicSquareProblem): void {
   const { givens } = problem;
   assertMagicSquareBoard(givens);
@@ -107,10 +104,7 @@ export function encodeMagicSquareSeed(
   return cells.map((cell) => cell ?? emptyCellNotation).join(cellSeparator);
 }
 
-/**
- * `seed` の記法だけから読める、盤面の一辺と最初から置いてある数の個数。問題を復号せずに数えるときに使い、
- * 数の範囲・重なりと、一辺が出す大きさかは確かめない。
- */
+// 検証済みseedを前提とし、復号も妥当性検査も行わない。
 export function summarizeMagicSquareSeed(seed: string): {
   size: number;
   givenCount: number;
@@ -123,7 +117,7 @@ export function summarizeMagicSquareSeed(seed: string): {
   };
 }
 
-/** `seed` の記法だけから数える、マスが全部空いている列（縦・横・斜め）の本数。数の範囲・重なりは確かめない。 */
+// 検証済みseedを前提とし、妥当性検査は行わない。
 export function countMagicSquareSeedEmptyLines(seed: string): number {
   const notations = seed.split(cellSeparator);
   const size = Math.sqrt(notations.length);
@@ -175,10 +169,7 @@ export function restoreMagicSquareProblem(
   return { problem, identity };
 }
 
-/**
- * 記録・診断など外部から読み戻した値が、今の生成器で復元できる識別情報かを確かめる。
- * `restoreMagicSquareProblem` が受け付けるもの（今の版で、`seed` を復号でき、空きがあり、最初から置いてある数だけで違反の列が無い）だけを真にする。
- */
+// restoreMagicSquareProblemと同じ識別情報だけを受け付ける。
 export function isCurrentMagicSquareProblemIdentity(
   value: unknown,
 ): value is MagicSquareProblemIdentity {
@@ -225,7 +216,7 @@ export function createMagicSquareSolveWorkload(
   };
 }
 
-/** 段3の所は組を突き合わせた所のうちの数で、組を突き合わせた所はどれも1巡以上なので、その大小も確かめる。 */
+// 段3の所は組を突き合わせた所の一部で、各所は1巡以上を要する。
 export function isMagicSquareSolveWorkload(
   value: unknown,
 ): value is MagicSquareSolveWorkload {

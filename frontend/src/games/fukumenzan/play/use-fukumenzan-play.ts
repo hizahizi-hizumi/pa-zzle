@@ -90,7 +90,7 @@ export type FukumenzanPlay = GamePlay<
   RestartableGamePlay &
   UndoableGamePlay & {
     problem: FukumenzanProblem;
-    /** 式に出る文字。盤面の文字の番号はこの並びの位置。 */
+    // 盤面の文字の番号はこの配列の添字。
     letters: readonly string[];
     puzzleState: FukumenzanPuzzleState;
     leadingZeroLetters: readonly number[];

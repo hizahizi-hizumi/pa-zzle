@@ -27,10 +27,7 @@ export const candidateFigureStyle = {
   "--fukumenzan-example-wide-unit": "4.5rem",
 } as CSSProperties;
 
-/**
- * 札の並びを描かない例（できない形）の下に、札の並びと同じ高さを空ける。対を横に並べたとき、2つの式の行をそろえるため。
- * スマホの幅では対を縦に積むので空けず、例を短くする。
- */
+// 対を横に並べるときだけ、札の有無で式の行がずれないようにする。
 export const cardlessExampleClassName =
   "@min-[35.75rem]:pb-[calc(var(--fukumenzan-example-card-height)_+_0.75rem)]";
 

@@ -8,7 +8,7 @@ import {
 } from "@/games/magic-square/session/session";
 
 describe("createMagicSquarePlayAttemptProgress", () => {
-  // 左上が空きで、答えが14の問題（答えはチュートリアルと遊び方の例の魔方陣）。
+  // 答えはチュートリアルと遊び方の例の魔方陣。
   const { problem } = restoreMagicSquarePoolEntry([
     "0.4.5.0.0.2.0.0.0.0.12.1.3.0.10.6",
     0,

@@ -22,12 +22,7 @@ export type FukumenzanEquationReading = {
   enumerationLimit: number;
 };
 
-/**
- * 読み手の強さ。どの軸も、強める向きに変えると閉包が狭くなる単調な規則にしてある。
- * - `hiddenSingles`: 10文字の式で、1つの文字にしか入らない数字を決める。
- * - `nakedSubsets`: 2つか3つの文字の候補の和がちょうどその数なら、ほかの文字からその数字を消す。
- * - `pairProductLimit`: 2つの桁をまとめて読むのを、桁ごとの組の数（消える文字を除く）の積がこれ以下のときだけにする。
- */
+// 読み手の強さを増す各軸で、閉包が狭くなるように規則を構成する。
 export type FukumenzanReaderSettings = {
   column: FukumenzanColumnReading;
   hiddenSingles: boolean;
@@ -35,7 +30,7 @@ export type FukumenzanReaderSettings = {
   adjacentPairs: FukumenzanGroupLimit | null;
   adjacentTriples: FukumenzanGroupLimit | null;
   sharedLetterPairs: FukumenzanGroupLimit | null;
-  /** 隣り合わない3つの桁（一の位・百の位・千の位など）のまとめ。3つの中で隣り合う桁は繰り上がりでつなぐ。 */
+  // 組の中で隣り合う桁だけを繰り上がりでつなぐ。
   separatedTriples: FukumenzanGroupLimit | null;
   pairProductLimit: number | null;
   equations: FukumenzanEquationReading | null;
@@ -55,7 +50,7 @@ type LinearEquation = {
 export type FukumenzanReader = {
   model: FukumenzanColumnModel;
   settings: FukumenzanReaderSettings;
-  /** 桁ごとの式。両辺に同じ係数で出る文字は係数が0になって消える。 */
+  // 両辺で相殺される文字は係数0として除く。
   columnEquations: readonly LinearEquation[];
   groups: readonly FukumenzanColumnGroup[];
   algebraicEquations: readonly LinearEquation[];
@@ -693,7 +688,7 @@ function getCancelledLetters(
   return cancelled;
 }
 
-/** つないだ組の途中。繰り上がりは、まとめる桁の並びの位置ごとに持ち、まだつないでいない桁は -1。 */
+// 繰り上がりの添字は組の中での位置。未結合の桁は-1。
 type JoinedPart = {
   assigned: readonly number[];
   assignedCount: number;
@@ -972,11 +967,7 @@ function applyFacts(
   return changed;
 }
 
-/**
- * 読みの閉包。桁を一の位から順に読み、何も変わらなくなったら表を読み、それでも変わらなければまとめて読む桁の組を順に読む。
- * どの規則も候補を減らすだけなので、読む順に依らず同じ盤面に止まる。式の読みを持つ読み手は、止まった盤面で式を順に読み、
- * 何かが狭まったら読み直す。
- */
+// 規則は候補を減らすだけなので、候補が変わらなくなるまで読む。
 export function closeFukumenzanDomains(
   reader: FukumenzanReader,
   initial: readonly number[],

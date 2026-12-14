@@ -3,7 +3,7 @@ import {
   getFukumenzanEquationStructure,
 } from "@/games/fukumenzan/puzzle/equation";
 
-/** 0〜9 のどれでもよい候補。候補は数字ごとの1ビットで表す。 */
+// 候補は数字ごとの1ビットで表す。
 export const ANY_DIGIT_MASK = 0b11_1111_1111;
 
 const NONZERO_DIGIT_MASK = 0b11_1111_1110;
@@ -33,7 +33,7 @@ export type FukumenzanSumColumn = {
 export type FukumenzanSumColumns = {
   letterCount: number;
   leadingLetters: ReadonlySet<number>;
-  /** 答えの桁の数だけ並ぶ。答えが1桁長いとき、最後の桁は足す側の文字を持たない。 */
+  // 答えが1桁長いと、最後の桁は足す側の文字を持たず繰り上がりだけを受ける。
   columns: readonly FukumenzanSumColumn[];
 };
 
@@ -80,7 +80,7 @@ export type FukumenzanColumnModel = {
   /** 一の位から順の桁。 */
   columns: readonly FukumenzanModelColumn[];
   leadingLetters: ReadonlySet<number>;
-  /** 桁ごとの、足す側と答えと左への繰り上がりの文字の集まり（繰り上がりの変数を含まない）。 */
+  // 繰り上がり変数は文字の集合に含めない。
   columnLetters: readonly ReadonlySet<number>[];
   zeroCarries: ReadonlySet<number>;
 };

@@ -59,10 +59,7 @@ export type MagicSquareTutorialSituation = TutorialSituation<
   MagicSquareTutorialStep
 >;
 
-/**
- * どの列も空いたマスが2つの盤面。左上に数を置くと、1行目・1列目・左上からの斜めの空いたマスが1つずつになり、
- * 横・縦・斜めの順に1つずつ決まる。
- */
+// 左上に数を置くと横・縦・斜めの各方向に空き1つの列ができ、3方向を順に教えられる。
 const givens = parseMagicSquareBoard([
   ". 4 5 .",
   "9 . . 16",
@@ -236,10 +233,6 @@ export function findMagicSquareTutorialDecidingLine(
   );
 }
 
-/**
- * 盤面に見せる列の状態。まだ伝えていない向きの列には、違反を出さない。
- * 伝えた向きの列の違反に必ず伴うものでもないので、その列だけを、そろっていない列として見せる。
- */
 export function listMagicSquareTutorialLineEvaluations(
   { earnedRuleIds }: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -436,10 +429,6 @@ export function findMagicSquareTutorialWrongCellIndex(
   );
 }
 
-/**
- * 違反の一言で言う列。直すマスを通る違反の列のうち、ルールを伝える手順で覆いから抜いている列を先にし、
- * それと同じ言い方になる列をまとめる。
- */
 function listDescribedViolations(
   situation: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -588,10 +577,7 @@ export type MagicSquareTutorialHint =
       message: TutorialMessage;
     };
 
-/**
- * 手を離した後に「ヒント」で見せる手がかり。違う数があればそのマス、無ければ空いたマスが1つだけ残った列。
- * 違う数は、列の合計に表れないまま残っていると、ほかのマスの読みを狂わせるので先に直させる。
- */
+// 列の合計に表れない誤数も、他のマスの推理を狂わせるため先に直させる。
 export function findMagicSquareTutorialHint(
   situation: MagicSquareTutorialSituation,
   state: MagicSquareTutorialBoardState,
@@ -650,10 +636,6 @@ const rules = (["row", "column", "diagonal"] as const).map((id) => ({
   label: describeLineRule(id),
 }));
 
-/**
- * 解き終えたときに振り返ること。伝えた3つの向きの列の決まりに、レベル1を進めるのに使った読みを添える。
- * 読みは、どのレベルでも成り立つ事実として言い、本番がそれだけで進められるとは言わない。
- */
 export const MAGIC_SQUARE_TUTORIAL_RECAP: readonly string[] = [
   ...rules.map(({ label }) => label),
   `空いたマスが1つだけ残った列には${magicSum}に足りない分が入ります`,

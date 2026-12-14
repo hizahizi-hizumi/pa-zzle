@@ -8,10 +8,7 @@ import {
 } from "@/games/problem-id";
 import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * 1問を遊ぶためのデータ。式だけを持ち、解は持たない。
- * クリアは規則で判定し（`isFukumenzanSolved`）、問題は一意解なので解との照合は要らない。
- */
+// 問題は一意解なので、クリア判定に保存した解との照合は要らない。
 export type FukumenzanProblem = FukumenzanEquation;
 
 /** 問題に使う文字。数字の 1・0・0・5・2 と見間違えやすい I・O・Q・S・Z を除く。 */

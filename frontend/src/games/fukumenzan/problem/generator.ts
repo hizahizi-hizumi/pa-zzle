@@ -15,11 +15,7 @@ export type FukumenzanCandidateConditions = {
   letterCount: number;
 };
 
-/**
- * 生成器が返す一意解の問題。
- * - `solution`: 文字ごと（式に初めて出た順）の数字。問題集の検証と分析に使い、プレイには渡さない。
- * - `regenerationCount`: 解が1つでなく作り直した回数。
- */
+// 解の配列は文字の初出順で、問題集の検証・分析にだけ使いプレイには渡さない。
 export type FukumenzanGeneratedProblem = FukumenzanIdentifiedProblem & {
   solution: readonly number[];
   regenerationCount: number;

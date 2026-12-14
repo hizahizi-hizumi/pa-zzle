@@ -51,16 +51,13 @@ function withPayload(overrides: Record<string, unknown>) {
 
 const workloadBeforeV4 = { emptyCellCount: 8 };
 
-/** 作業の量に空きマスの数だけを持ち、置き直しを今と同じ数え方で保存した版 3 の記録。 */
 const thirdVersionRecord = {
   ...withPayload({ workload: workloadBeforeV4 }),
   payloadVersion: 3,
 };
 
-/** 置き直しを、今と違う数え方で `correctionCount` として保存した版 2 の記録。 */
 const secondVersionRecord = { ...thirdVersionRecord, payloadVersion: 2 };
 
-/** 置き直しを `withdrawalCount` として、今と違う数え方で保存した版 1 の記録。 */
 const firstVersionRecord = {
   ...thirdVersionRecord,
   payloadVersion: 1,

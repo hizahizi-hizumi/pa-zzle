@@ -63,11 +63,7 @@ function readPlayedSounds(): string[] {
     .mock.calls.map(([sound]) => (sound as unknown as { url: string }).url);
 }
 
-/**
- * 例ごとの、見えている判定の言葉と、判定の下に添えたわけ。判定の言葉はどれも同じ場所に重ね、見えていない言葉は読み上げから外す。
- * 重ねた言葉の中にさらに重ねた言葉があるときは、いちばん内側の見えている言葉を読む。
- * わけは、判定の言葉の後ろに空白で区切って続ける。
- */
+// 判定の言葉が入れ子になっている場合は、読み上げ対象の最も内側の可視層を読む。
 function readCaptions(): string[] {
   return screen.getAllByRole("figure").map((figure) => {
     const caption = figure.querySelector("figcaption");

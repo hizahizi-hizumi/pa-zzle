@@ -96,10 +96,7 @@ const POLISH_SWAP_OR_REMOVE_RATIO = 0.9;
 const POLISH_DISAGREEMENT_PENALTY = 15;
 const POLISH_REJECTED_SCORE = -1e9;
 
-/**
- * 磨くときに一致を確かめる読み方。分類の一致で外れやすい問題を作りにくくするための目安で、分類そのものは部品の1〜3つの
- * 組み合わせの全部で確かめる。
- */
+// 磨くたびに全組み合わせで分類すると重いため、分類の不一致を避ける目安に使う。
 const polishCheckReadingIds = [
   "strong+jointk2_s2",
   "memo4+chain_late",

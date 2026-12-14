@@ -11,10 +11,7 @@ import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
-/**
- * 押して選んでいる文字か札。札と文字をどちらの順で押しても、札をその文字に入れる。進行中の挑戦と一緒に残し、遊び方の画面へ
- * 移ってから戻っても、選んだまま続けられるようにする。
- */
+// 遊び方から戻っても選んだまま続けられるよう、選択を挑戦と一緒に保存する。
 export type FukumenzanSelection =
   | { kind: "card"; digit: FukumenzanDigit }
   | { kind: "letter"; letter: number }

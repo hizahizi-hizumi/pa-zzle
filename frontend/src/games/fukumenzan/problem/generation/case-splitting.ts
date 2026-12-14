@@ -15,13 +15,7 @@ import {
   readFukumenzanTable,
 } from "@/games/fukumenzan/problem/generation/column-readers";
 
-/**
- * 場合分けの枝の読み方。
- * - `closure`: 枝を読み手の閉包で読み切る。
- * - `steps`: 枝を人の手で `stepLimit` 手まで追う。1手は1つの規則から1つの変数の候補を減らすこと（1つの事実）で、
- *   1つの桁と表から出す事実は1手、まとめて読む桁の組から出す事実はその桁の数の手。1つの規則から出る事実はまとめて出し、
- *   その数×重みを手に数える（要らない事実も数えるので、人が要る事実だけを選ぶ手より多いか同じ）。
- */
+// 不要な事実も数えるため、必要な事実だけを選ぶ人の手数の上界になる。
 export type FukumenzanBranchReading =
   | { kind: "closure" }
   | { kind: "steps"; stepLimit: number };
@@ -159,10 +153,7 @@ function popState(queue: QueuedState[]): QueuedState {
   }
 }
 
-/**
- * 値を1つ置いた枝を、手の少ない順に `stepLimit` 手まで追い、矛盾が見つかるかを返す。同じ盤面は少ない手で着いたものだけを残す。
- * 規則は、置く前の盤面（`base`）から変わった変数に触れるものだけを当てる。
- */
+// 枝では仮置き前の盤面から変わった変数に触れる規則だけを追う。
 function findsContradictionWithinSteps(
   reader: FukumenzanReader,
   rules: readonly Rule[],

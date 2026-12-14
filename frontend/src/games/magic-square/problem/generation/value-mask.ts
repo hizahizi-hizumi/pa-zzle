@@ -1,8 +1,4 @@
-/**
- * 数 1〜n² の集まり。数 v をビット v に置いた整数で表す（0 は空の集まり）。
- * 6×6 は 1〜36 で 37 ビット要り、JavaScript のビット演算（32 ビット）に収まらないので、2^53 未満の数のまま持ち、
- * 下の32ビット（`>>> 0`）と上の32ビット（2^32 で割った商）に分けて演算する。どの値も整数で、`===` で比べられる。
- */
+// 6×6では37ビットが必要。numberの安全な整数で保持し、32ビットを超える演算は2語に分ける。
 export type ValueMask = number;
 
 const WORD = 2 ** 32;
@@ -68,7 +64,7 @@ export function countMaskValues(mask: ValueMask): number {
     : countWordBits(lowWord(mask)) + countWordBits(highWord(mask));
 }
 
-/** 集まりの最も小さい数。空の集まりには使わない。 */
+// 空の集合は受け取らない。
 export function lowestMaskValue(mask: ValueMask): number {
   const low = lowWord(mask);
   if (low !== 0) {
@@ -78,7 +74,7 @@ export function lowestMaskValue(mask: ValueMask): number {
   return WORD_BITS + 31 - Math.clz32(high & -high);
 }
 
-/** 集まりの最も大きい数。空の集まりには使わない。 */
+// 空の集合は受け取らない。
 export function highestMaskValue(mask: ValueMask): number {
   const high = highWord(mask);
   return high !== 0

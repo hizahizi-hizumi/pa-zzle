@@ -44,15 +44,6 @@ import { MagicSquareMemoToggle } from "@/games/magic-square/ui/MagicSquareMemoTo
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
 
-/**
- * 例の下に添える言葉。
- * - `line`: 形のルールの判定（✓ そろう / ✕ そろわない / 途中）と ✕ のわけ。盤面ごとに、その行の列で判定する。
- * - `given`: 最初から置いてある数のルールの、数のあるマスごとの ✓ / ✕ の印と、その凡例（✓ 変えられる / ✕ 変えられない）。
- * - `used-values`: 盤面の下に並んだ数ごとの ✓ / ✕ の印と、その凡例（✓ まだ置ける / ✕ もう置いてある）。
- * - `memo`: メモを書こうとして受け付けられなかったときだけ、そのわけ（メモが上限まで書いてあるマスに新しい数・数のあるマス）を出す。
- * `given` と `used-values` では、最初から置いてある数のマスで数を押して受け付けられなかった間、凡例の場所にそのわけを出す。
- * 受け付けなかったわけは、本番の揺れが小さく音を切ると分からないので、例の下で言う。
- */
 type TouchableExampleCaption = "line" | "given" | "used-values" | "memo";
 
 type TouchableExampleProps = {

@@ -7,10 +7,7 @@ function toUnitRgb(hex: string): [number, number, number] {
   ) as [number, number, number];
 }
 
-/**
- * 地の石の模様。ゆるやかなむらを全体に薄く敷き、その上に雑音の濃い所だけを残した細かい粒を重ねる。どちらも盤面より前へ出ない薄さにする。
- * 繰り返しの継ぎ目が出ないよう、雑音はタイルの端でつなぐ。
- */
+// 繰り返しの継ぎ目が出ないよう、雑音をタイルの端でつなぐ。
 function createGrainImage(): string {
   const [red, green, blue] = toUnitRgb(magicSquareTone.groundGrain);
   const color = `0 0 0 0 ${red} 0 0 0 0 ${green} 0 0 0 0 ${blue}`;

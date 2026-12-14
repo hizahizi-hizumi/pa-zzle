@@ -20,7 +20,7 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/** 問題集の1問。式の文字列（例 `BYK+KTK=TKHH`）で、identity の `seed` と同じ。 */
+// identity.seedと同じ符号化を使う。
 export type FukumenzanProblemPoolEntry = string;
 
 export type FukumenzanPooledProblem = FukumenzanIdentifiedProblem & {

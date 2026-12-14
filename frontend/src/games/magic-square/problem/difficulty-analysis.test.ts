@@ -31,7 +31,7 @@ const readingFeatureKeys = {
 // 版 8 の深い所（`first_vdeep`・`is_vdeep`）は分類の方針なのでここでは比べず、difficulty.test.ts のレベルの一致で確かめる。
 const featureKeysOutsideAnalysis = new Set(["first_vdeep", "is_vdeep"]);
 
-/** 答えが1つの問題を解析する。調査の候補はどれも答えが1つ。 */
+// 調査の候補はすべて一意解であることを前提とする。
 function analyzeValidProblem(
   size: number,
   givens: MagicSquareGrid,

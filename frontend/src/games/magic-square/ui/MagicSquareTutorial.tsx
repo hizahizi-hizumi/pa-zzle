@@ -71,7 +71,6 @@ type MagicSquareTutorialProgress = TutorialProgress<
 const { givens } = magicSquareTutorialPuzzle;
 const goalBoardState = magicSquareTutorial.goal();
 
-/** 決め手の列で数を置いた後、その列がそろったのを見せてから、次の印と一言に替える。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
 const gameProgressByPhase = {

@@ -191,10 +191,7 @@ function judgeNaively({ size, cells }: MagicSquareBoard): NaiveJudgement {
   };
 }
 
-/**
- * 答えの一部を残した盤面に、残っていない数をいくつか入れる。答えどおりの途中、合計に届いた列、
- * 答えと違う数でそろった列、埋まって合わない列が混ざるよう、残す割合と入れる数を毎回変える。
- */
+// 答えの途中だけでなく、合計に届いた列・答えと違う数でそろった列・合わない列も標本に混ぜる。
 function createRandomPartialBoard(random: ProblemRandom): MagicSquareBoard {
   const solution = pickProblemValue(solutions, random);
   const keepRatio = random();

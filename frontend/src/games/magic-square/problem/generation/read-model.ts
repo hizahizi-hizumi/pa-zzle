@@ -21,26 +21,6 @@ import {
   listMagicSquareLines,
 } from "@/games/magic-square/puzzle/board";
 
-/*
- * 読むモデル（人間向けの解法器）。盤面に見える置いた数・列の今の合計と合計の定数・候補のメモだけから、空いたマスの候補を絞る。
- * 難易度の資料（`docs/パズル/導入調査/魔方陣/魔方陣難易度.md` §2.2）の基準の読むモデル。
- *
- * 読む単位は次の2つ。どちらも「その単位の空いたマスに、メモの候補の数を互いに違うように入れて、単位の列の合計を全部満たす入れ方」を
- * 全部考える。
- * - 列: 空きが e マスの列（段 e）。
- * - 鎖: 1つのマスの数を t と置くと、ほかの全部のマスが t の式で順に書けるまとまり（段2）。空きが2マスの列が同じマスでつながったもの
- *   （2本以上）から始め、空きのうち1マスを除く全部がまとまりの中にある列を足して、その列の残る1マスもまとまりに入れる。
- *   足した先のマスからも空き2の列をたどり、足せる列が無くなるまで続ける（全部のマスが中にある列は確かめの式として足す）。
- * 単位を読んだ結果は2つで、どちらもその巡の結果に入る。
- * - 台: 単位の各マスの候補を、どれかの入れ方で入る数に絞る。
- * - 組の数を他で使わない: どの入れ方でも単位の中で使う数を、その巡に読んだ単位のマスのうち単位の外のマスの候補から消す（段2以上）。
- * 1巡は、段 t 以下の単位を全部、巡の始めの候補（同じ写し）から読み、台を同じマスで、メモに書ける数に関わらず全部重ねること
- * （頭の中で重ねる。メモの上限は巡と巡の間にだけ当てる）。重ねた候補で、候補が1つのマスと、入る所が1マスだけになった数
- * （この数はここだけ）を、その巡で決まったマスとする。巡の数は、読みの依存の段数の最小になり、読む順に依らない。
- * 段1で置けなくなった盤面（行き詰まり）では、段2・段3・段4の順に、どの段も行き詰まりの始めの候補から巡を重ね、決まったマスが
- * 出たら止める。決まったマスが出た最も低い段と、そこまでの巡の数を、その「所」の値にする。決まったマスは全部置き、段1に戻る。
- */
-
 type ReadEquation = {
   cells: readonly number[];
   coefficients: readonly number[];
@@ -74,7 +54,7 @@ export type MagicSquareReadOptions = {
   hiddenMinTier: number;
   lockMinTier: number;
   extraLines: readonly MagicSquareReadLine[];
-  /** 空き4マス以上の列と鎖・組を読むときの節点の上限。計算を止めるためのもので、人の能力ではない。 */
+  // 人の能力ではなく、計算資源の制約で止めるための上限。
   enumCap: number;
   batch: boolean;
   lockNext: boolean;
@@ -577,7 +557,7 @@ function compareNumberLists(
   return left.length - right.length;
 }
 
-/** 空きが2マスの列が同じマスでつながったまとまり（2本以上）。`limit` 本より長い鎖は、つながった `limit` 本ずつに分ける。 */
+// 空き2の列の連結成分を求め、長い鎖はつながった部分集合に分ける。
 function listChainUnits(
   grid: readonly number[],
   lines: readonly MagicSquareReadLine[],
@@ -651,12 +631,7 @@ function listChainUnits(
   return units;
 }
 
-/**
- * 単位を、空きが2〜`maxEmpty` マスで、空きのうち1マスを除く全部が単位の中にある列で延ばす。全部のマスが中にある列は確かめの式として足す。
- * `steps` が 0 なら閉じるまで延ばし、延ばした先のマスから空き2の列もたどる（もとの鎖のマスに触れる空き2の列は足さない）。
- * `steps` が k なら空き3以上の列で k 回延ばす（回の間だけ、延ばした先のマスから空き2の列をたどる）。
- * `cells`・`equations`・`used` を書き換え、足した空き3以上の列の数を返す。
- */
+// 空きのうち1マスを除く全部が単位にある列を足し、元の鎖に触れる空き2の列を除いて閉包または指定回数まで延ばす。
 function extendUnit(
   states: readonly LineState[],
   cells: Set<number>,
@@ -858,7 +833,7 @@ function buildUnits(
   lines: readonly MagicSquareReadLine[],
 ): ReadUnit[] {
   const units = listLineUnits(grid, lines);
-  // 鎖と組をつなぐ列。斜めをつながない読み方は、斜めの2本（行と列の後の2本）を外す。
+  // listMagicSquareLinesは行・列・対角線の順なので、対角線の添字は2*sizeから始まる。
   const chainLines = options.diagChain
     ? lines
     : lines.filter(
@@ -1025,9 +1000,7 @@ export function readMagicSquare(
     return empties.every((cell) => left[cell] === right[cell]);
   }
 
-  /**
-   * 段 `tier` 以下の単位を、置けるか動かなくなるまで巡ごとに読む。`plain` なら、組が少ない単位を低い段で読む近道を読まない。
-   */
+  // 候補の写しから単位を巡ごとに読み、置けるか候補が変わらなくなるまで繰り返す。
   function runTier(
     tier: number,
     start: readonly ValueMask[],
@@ -1267,10 +1240,7 @@ export function readMagicSquare(
     }
   }
 
-  /**
-   * 段 `tier` を読む。近道を持つ読み方は、まず近道なしで読み、置けなければ近道も使う。近道で初めて置けた所は、使った単位の段
-   * （`tier` + 1）と数え、その所の巡は、段 `tier` + 1 を近道なしで読んだときの巡を超えない（近道は読みを軽くするだけで、深くしない）。
-   */
+  // 近道で初めて置ける場合は、実際に使った段の読み直しを基準に巡を数える。
   function tryTier(
     tier: number,
     start: readonly ValueMask[],

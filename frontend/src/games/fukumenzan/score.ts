@@ -16,12 +16,9 @@ export const FUKUMENZAN_SCORE_MAXIMUMS = {
 export const FUKUMENZAN_SPEED_INITIAL_RECOGNITION_MS = 20_000;
 export const FUKUMENZAN_SPEED_PER_LETTER_DECISION_MS = 10_000;
 export const FUKUMENZAN_SPEED_PER_LETTER_CELL_MS = 1_000;
-/** 数字を仮に置き、人の手18手まで枝を追って矛盾を見る、場合分け1回の時間（1手1.5秒と、置く値を選ぶ3秒）。 */
+// 枝18手×1.5秒と値の選択3秒の見積もり（覆面算実装前提調査D-07・§7）。
 export const FUKUMENZAN_SPEED_PER_SPLIT_MS = 30_000;
-/**
- * 1回押す時間。押す所を目で追って押す。ブリッジパズルの橋1本の操作（押して本数の知らせを確かめる）1.5秒の半分にした。
- * 札を運ぶ1回は、押す2回（札と文字）と同じ時間に数える。
- */
+// 橋1本の操作時間の半分を仮置きし、札を運ぶ操作は押す2回と同じに見積もる。
 export const FUKUMENZAN_SPEED_PRESS_MS = 750;
 export const FUKUMENZAN_SPEED_PRESSES_PER_LETTER = 12;
 export const FUKUMENZAN_SPEED_ZERO_SCORE_RATIO = 3;

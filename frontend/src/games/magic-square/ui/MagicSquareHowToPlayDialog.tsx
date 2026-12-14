@@ -59,7 +59,6 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 
 function ignoreFigurePress(): void {}
 
-// 外した数をどれも置き直しに数える。リセットと別の問題は新しいプレイを始める。時間が戻らないことは、待ったではなくここで言う
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,

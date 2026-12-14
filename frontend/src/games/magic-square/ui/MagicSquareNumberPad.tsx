@@ -12,7 +12,6 @@ import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** チュートリアルで次に押す数に付ける指の印。数の札が2行以上に詰まるので、指は札の中に置く。`recallId` は `TutorialCue` と同じ。 */
 export type MagicSquareValueCue = {
   value: number;
   recallId: number | null;
@@ -62,7 +61,7 @@ const besideColumnCountBySize: Readonly<Record<number, number>> = {
   6: 4,
 };
 
-/** 盤面の横に置くときの、数の札の幅。札の高さより少し広くし、待ったとメモの切り替えの丸いボタン（48px）が枠に収まる幅にする。 */
+// 横に並べる数の札の幅には丸い48pxの操作ボタンも収める。
 const BESIDE_VALUE_WIDTH = "3.5rem";
 
 function getTrailingSlotCount(valueCount: number, columnCount: number): number {
@@ -114,7 +113,7 @@ export function MagicSquareNumberPad({
 }: MagicSquareNumberPadProps) {
   const { getTapHandlers } = useTouchTap();
   const valueElementRefs = useRef(new Map<number, HTMLButtonElement>());
-  // 同じ知らせは描き直しても一度だけ揺らす。描き始めにある知らせは、再読み込みで戻した前の操作なので揺らさない。
+  // 復元された過去の操作の知らせでは揺らさない。
   const shownRejectionIdRef = useRef(rejection?.id ?? null);
   const columnCount = columnCountBySize[size] ?? size;
   const trailingSlotCount = getTrailingSlotCount(
@@ -206,6 +205,7 @@ export function MagicSquareNumberPad({
             {cue?.value === value && (
               <TutorialCue
                 kind="pointer"
+                // 札が複数行に詰まるため、指を札の外へ出さない。
                 placement="center"
                 recallId={cue.recallId}
               />
@@ -215,7 +215,7 @@ export function MagicSquareNumberPad({
         );
       })}
       {trailingActions.length > 0 && (
-        // 待ったの丸いボタンは 48px で、狭い画面では1枠の幅より大きい。最後の数の後ろの空いた枠をまとめて取り、
+        // 狭い画面でも丸い操作ボタンを潰さないため、空き枠をまとめる。
 
         <div
           className="flex items-center justify-end gap-1"

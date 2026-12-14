@@ -7,7 +7,6 @@ type FukumenzanDraggedCardProps = {
   size?: "play" | "compact";
 };
 
-/** 運んでいる札。押した所を受けないので、下にある文字を落とし先として探せる。 */
 export function FukumenzanDraggedCard({
   drag,
   size = "play",
@@ -16,6 +15,7 @@ export function FukumenzanDraggedCard({
     <div
       aria-hidden="true"
       className={cn(
+        // 落とし先をelementFromPointで取得できるよう、運搬中の札はポインターを受けない。
         "pointer-events-none fixed top-0 left-0 z-10 h-13 w-12 [container-type:size]",
         size === "play" && "sm:h-[4.5rem] sm:w-16",
       )}
