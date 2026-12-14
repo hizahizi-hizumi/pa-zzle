@@ -16,7 +16,7 @@ type MinesweeperBoardGridProps = Pick<
 
 const BOARD_GRID_CLASS_NAME = "grid w-full gap-[4px] p-[8px]";
 
-/** `BOARD_GRID_CLASS_NAME` のマスの間と、縁の内側の余白（両側の合計）。盤面の幅を外から求めるときに使う。 */
+// 盤面の幅を外から算出するため、BOARD_GRID_CLASS_NAMEのgapと左右paddingに合わせる。
 export const MINESWEEPER_BOARD_GAP_PX = 4;
 export const MINESWEEPER_BOARD_PADDING_INLINE_PX = 16;
 const BOARD_SURFACE_CLASS_NAME =

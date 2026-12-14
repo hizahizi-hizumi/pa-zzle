@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type SolitaireEmptySlotProps = {
   width: number;
   children?: ReactNode;
-  /** 細い縁を描くか。遊び方で押す所の手がかりの破線を跡の縁に重ねるときは描かず、線を二重にしない。 */
+  // 遊び方の手がかりの破線と跡の縁が二重にならないようにする。
   edge?: boolean;
 };
 

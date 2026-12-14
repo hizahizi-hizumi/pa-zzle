@@ -4,8 +4,8 @@ import { MistakeCountFlows } from "@/games/minesweeper/ui/MinesweeperHowToPlayDi
 
 afterEach(cleanup);
 
-/** 流れの図のコマの盤面。押せない図は読み上げから外してあるので、隠れた要素も含めて探す。左の流れから順に、コマを並べた順。 */
 function listFrames(): HTMLElement[] {
+  // 押せない図は読み上げから外してあるので、隠れた要素も探す。
   return screen.getAllByRole("group", { name: /盤面$/, hidden: true });
 }
 

@@ -12,16 +12,6 @@ import {
 } from "@/games/solitaire/problem/generation/card-tables";
 import type { SolitaireProblem } from "@/games/solitaire/problem/problem";
 
-/**
- * 試すモデル（素朴な解き方）の網。素朴な解き方は、置ける手だけを打ち、置ける手が無いときだけ実際の山札の順で1枚めくる。
- * 導入調査の調査コード `solitaire_difficulty.py` の `nat_candidates`・`natural_graph` ほかを、手の並びと網の作り方まで同じに移したもの。
- * 網の節点の順は、読むモデルへ問い合わせる順を決め、打ち切りに効くので、変えると分類が変わる。
- */
-
-/**
- * 素朴な局面。列は並べ替えて同じになる局面を同じとみなすので、網の節点では列を並べ替えた形（`createNaturalState`）で持つ。
- * `stockReversed` は山札を逆順に並べたもので、末尾が次にめくる札。`waste` は捨て札で、末尾が一番上。
- */
 export type NaturalState = {
   key: string;
   tab: readonly (readonly number[])[];
@@ -54,10 +44,6 @@ export type NaturalNode = {
   edges: readonly NaturalEdge[];
 };
 
-/**
- * 素朴な解き方で行ける局面の網。節点は、置ける手が1つ以上ある局面（めくりを済ませた後）。`nodes` の順は網を作った順。
- * `root` が勝ち・詰みのこともある。節点が上限を超えたら、作るのをやめて `complete` を偽にする。
- */
 export type NaturalGraph = {
   root: NaturalChild;
   nodes: ReadonlyMap<string, NaturalNode>;
@@ -74,6 +60,7 @@ function createNaturalState(
     column,
     code: encodeCards(column),
   }));
+  // 列の位置を局面の同一性に含めない。
   encoded.sort((left, right) =>
     left.code < right.code ? -1 : left.code > right.code ? 1 : 0,
   );
@@ -90,7 +77,7 @@ function isCompleteFoundations(foundations: readonly number[]): boolean {
   return foundations.every((count) => count === RANKS_PER_SUIT);
 }
 
-/** 素朴な解き方の置ける手。並びは組札へ・並びを動かす・捨て札を列へ、の順で、末尾に PF を足す。 */
+// 調査版7の探索を再現するため、手の生成順を揃える。
 export function listNaturalMoves(
   tab: readonly (readonly number[])[],
   foundations: readonly number[],
@@ -233,11 +220,6 @@ function applyNaturalMove(
   return { tab, foundations, stockReversed: state.stockReversed, waste };
 }
 
-/**
- * 置ける手が出るまでめくる。置ける手が無いまま1周したら詰み。
- * 1周の後さらに1回めくってから詰みとする（調査コードの `_nat_advance` と同じ。増えた局面は1周の中で調べた局面と同じなので、
- * 詰みかどうかは変わらない）。
- */
 function advanceNaturalState(
   state: RawNaturalState,
   variant: NaturalMoveVariant,
@@ -259,6 +241,7 @@ function advanceNaturalState(
       };
     }
     const total = stockReversed.length + waste.length;
+    // 調査コードの_nat_advanceに合わせて余分にめくる。巡回内で調べた局面が再び現れるだけなので詰み判定は変わらない。
     if (total === 0 || flips > total + 1) {
       return {
         state: { tab, foundations, stockReversed, waste },
@@ -297,10 +280,7 @@ function advanceToCanonical(
 
 export const NATURAL_GRAPH_NODE_LIMIT = 400_000;
 
-/**
- * 素朴な解き方で行ける局面の網を作る。同じ局面（列の並び替えで同じものを含む）へ進む手は1つの手として数える。
- * 素朴な手は打つたびに「組札の枚数×3 + 正しく重なった組 − 正しくない組 + 列の札の数」が増えるので、網は輪を持たない。
- */
+// 素朴な手では「組札の枚数×3＋正しく重なった組−正しくない組＋列の札の数」が増えるため、網は非循環になる。
 function buildNaturalGraph(
   columns: readonly (readonly number[])[],
   stock: readonly number[],
@@ -367,6 +347,7 @@ function buildNaturalGraph(
       reached.add(child.key);
       edges.push({ move, child });
     }
+    // めくりを済ませた局面だけを節点にし、調査版7の生成順を保つ。節点順は読むモデルの有限探索の打ち切りに影響し得る。
     nodes.set(state.key, { state, edges });
     if (nodes.size > limit) {
       complete = false;
@@ -380,7 +361,7 @@ function buildNaturalGraph(
   };
 }
 
-/** 根から行ける節点を、子が親より後に来る順で返す。 */
+// 網が非循環なので、親から子へ向かう位相順を取れる。
 export function orderNaturalGraph(graph: NaturalGraph): string[] {
   const { nodes, root } = graph;
   const order: string[] = [];
@@ -472,10 +453,6 @@ export function isSafeFoundationMove(
   return false;
 }
 
-/**
- * 安全な組札送りがある節点では、安全な組札送りだけを打つ網（2つ以上あれば、どれを先に打ってもよい）。
- * 安全な札を必ずすぐ組札へ送る人の道筋で、アプリが安全な札を自動で組札へ送るときの網と同じ。
- */
 export function restrictNaturalGraphToSafeFoundations(
   graph: NaturalGraph,
 ): NaturalGraph {

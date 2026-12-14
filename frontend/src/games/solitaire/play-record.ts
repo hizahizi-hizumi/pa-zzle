@@ -37,12 +37,6 @@ const SOLITAIRE_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
 type SolitairePlayPerformance = SolitaireSessionResult;
 
-/**
- * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
- * - `workload`: 遊んだ配り方の作業の量。速さの基準時間を求めるのに使う。問題集を作り直して作業の量の数え方が変わっても、
- *   記録したプレイの基準時間が変わらないように、問題集から引かずに記録に持つ。
- * - `performance`: そのプレイで起きた事実。評価点・評価段階・基準との差は保存せず、現在の評価規則で導出する。
- */
 type SolitairePlayRecordPayload = {
   difficulty: SolitaireDifficulty;
   problemIdentity: SolitaireRecordedProblemIdentity;
@@ -64,7 +58,6 @@ type CreateSolitairePlayRecordInput = {
   result: SolitairePlayPerformance & { workload: SolitaireSolveWorkload };
 };
 
-/** 待ったは打った1手を取り消すので、打った手の数を超えない。クリアには組札へ送る52手が要る。 */
 function isSolitairePerformance(
   value: unknown,
 ): value is SolitairePlayPerformance {
@@ -72,6 +65,7 @@ function isSolitairePerformance(
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
     isPositiveInteger(value.moveCount) &&
+    // クリアには52枚を組札に送る手が少なくとも52手要る。
     value.moveCount >= SOLITAIRE_CARD_COUNT &&
     isNonNegativeInteger(value.undoCount) &&
     value.undoCount <= value.moveCount &&

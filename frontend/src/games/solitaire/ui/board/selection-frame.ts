@@ -6,11 +6,7 @@ import {
 } from "@/games/solitaire/puzzle/state";
 import { solitaireTone } from "@/games/solitaire/ui/solitaire-tone";
 
-/**
- * 置き元に選んだ山の、動かせる札を囲む枠。札を持ち上げずに、札の外側へ縁を付ける。
- * 金の線の内と外を札の黒で挟む。金は卓の緑と明るさが近く、札の黒は札の面と暗い卓の上で沈むので、
- * 卓（明るい・暗い）と札の面のどの上でも、どちらかの色が 3:1 以上の差で見分けられるようにする。
- */
+// 明暗の卓と札の面のどこでも、金か黒の少なくとも一方が3:1以上の差になるよう二色を使う。
 export function getSolitaireSelectionFrameStyle(
   cardWidth: number,
 ): CSSProperties {

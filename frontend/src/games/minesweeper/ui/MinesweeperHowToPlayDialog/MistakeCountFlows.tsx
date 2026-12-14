@@ -21,11 +21,7 @@ type MistakeCountFrame = {
   move?: MinesweeperMistakeCountMove;
 };
 
-/**
- * 図のマスの大きさ。広い画面ではルールの例と同じ 48px にする。
- * 狭い画面でも、ルールの例と同じ大きさ（40px）を上限にし、2つの姿と矢印が1行に収まらない幅でだけ、収まる大きさまで小さくする。
- * 1行の幅は、6マスと、2つの盤面のマスの間と縁の内側の余白（2 × 24px）、矢印のまとまり（2文字の言葉より広い矢印の最小の 28px）、その間（2 × 8px）。
- */
+// 6マスのほか、盤面2つの間隔と余白（2×24px）、矢印（28px）、図と矢印の間（2×8px）を確保する。
 const figureCellSizeClassName =
   "[--minesweeper-figure-cell:min(40px,calc((100cqw-92px)/6))] lg:[--minesweeper-figure-cell:48px]";
 
@@ -56,7 +52,7 @@ export function MistakeCountFlows({ measure }: MistakeCountFlowsProps) {
     },
   ];
   return (
-    // 図のマスの大きさを CSS 変数で渡す。自分では箱を作らず、図の並びを変えない。
+    // 外側に箱を作ると図の並びが変わるため、contentsで渡す。
     <div className={`contents ${figureCellSizeClassName}`}>
       <HowToPlayFlowFigures
         renderFrame={(frame: MistakeCountFrame) => (

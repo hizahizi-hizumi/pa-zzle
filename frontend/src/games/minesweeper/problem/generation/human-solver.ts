@@ -681,10 +681,6 @@ function recordRound(
   };
 }
 
-/**
- * 人間向け推論モデルで初期局面から解き進め、ラウンドごとの段階と選択肢の記録を返す。
- * 各ラウンドでは最も易しい段階の発見による確定を全て同時に適用するため、結果は探索順に依存しない。
- */
 export function traceMinesweeperHumanSolve(
   problem: MinesweeperProblem,
   options: MinesweeperHumanSolverOptions = {},
@@ -700,6 +696,7 @@ export function traceMinesweeperHumanSolve(
         : { status: "unsupported", reason: search.reason, rounds };
     }
 
+    // 発見をすべてまとめてから局面に適用し、同じ段階での探索順に依存させない。
     const deduction = mergeDeductions(
       search.levelDiscoveries.discoveries.map(
         (discovery) => discovery.deduction,

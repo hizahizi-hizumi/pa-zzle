@@ -21,7 +21,7 @@ export type SolitaireSource =
   | { pile: "waste" }
   | { pile: "foundation"; suit: SolitaireSuit };
 
-/** 札を置ける山。組札へは札のマークの組札へ置くので、どのマークの組札かを持たない。 */
+// 組札のマークは置く札自身から決まるため、置き先にマークを持たせない。
 export type SolitaireDestination =
   | { pile: "column"; columnIndex: number }
   | { pile: "foundation" };
@@ -89,11 +89,6 @@ function getSolitaireSourceTop(
   }
 }
 
-/**
- * 列から別の列へ動かせる札の枚数。動かす並びの一番奥の札は、置き先の手前の札に重ねられる札か、置き先が空なら K に限る。
- * 並びの中の札は数がどれも違うので、置き先に重ねられる札は高々1枚に決まる。
- * 一番奥から K で始まる列を丸ごと空いた列へ動かす手は、列を入れ替えるだけで盤面が変わらないので打てない。
- */
 function countColumnToColumnCards(
   column: SolitaireColumn,
   destination: SolitaireColumn,
@@ -102,6 +97,7 @@ function countColumnToColumnCards(
   const base = destination.at(-1);
   for (let index = runStart; index < column.length; index += 1) {
     const card = column[index]!;
+    // 降順の並びでは置ける札は高々1枚。底のKを空列へ移すだけでは列の置換になる。
     const fits =
       base === undefined
         ? getSolitaireCardRank(card) === SOLITAIRE_KING_RANK && index > 0

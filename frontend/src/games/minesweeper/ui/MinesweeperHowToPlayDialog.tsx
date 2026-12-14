@@ -158,7 +158,6 @@ export function MinesweeperHowToPlayDialog({
                 headingLevel={4}
                 text="旗に/切り替えて/マスを押すか/マスを/長押しすると/旗を/置けます。/もう一度/同じように/押すと/外せます。"
                 arrangement="stacked"
-                // 切り替えて押すのも長押しも、同じ盤面の同じマスに旗を置く入力の違いなので、1つの例で両方を試せるようにする。
                 examples={
                   <TouchableExample
                     example={flagOperationExample}

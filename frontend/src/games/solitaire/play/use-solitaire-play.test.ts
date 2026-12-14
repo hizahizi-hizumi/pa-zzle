@@ -54,12 +54,12 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
   createProblemSeed: vi.fn(),
 }));
 
-/** seed で選ぶ場合は、`otherSeed` ならレベル2 の先頭、それ以外はレベル1 の先頭の問題を選ぶ。選び方そのものは `problem-selection` のテストが確かめる。 */
 const { initialSeed, otherSeed } = vi.hoisted(() => ({
   initialSeed: "use-solitaire-play-a",
   otherSeed: "use-solitaire-play-b",
 }));
 
+// 問題選択自体はproblem-selectionのテストに任せ、ここでは選択結果を固定する。
 vi.mock("@/games/solitaire/problem-selection", async () => {
   const { listSolitairePoolEntries, restoreSolitairePoolEntry } = await import(
     "@/games/solitaire/problem/problem-pool"
@@ -87,7 +87,6 @@ function column(columnIndex: number): SolitairePile & SolitaireSource {
   return { pile: "column", columnIndex };
 }
 
-/** 組札へ置く手は、どのマークの組札を押しても札のマークの組札へ置くので、♠ の組札を押す。 */
 const anyFoundation: SolitairePile = { pile: "foundation", suit: "spades" };
 
 // レベル1 の先頭の配り方の列3 は K♣ 6♣ K♦、列4 は 4♥ 5♠ 2♥ 5♦ で、山札の最初の札は A♣。
@@ -123,10 +122,7 @@ const lastCardSession: SolitaireSession = {
 };
 const lastCardColumn: SolitaireSource = { pile: "column", columnIndex: 6 };
 
-/**
- * 同じタブに保存したプレイを読み戻して描く。判定は列と組札の配列ごとに覚えるので、判定の答えを変えるテストでも、
- * 読み戻すたびに配列を作り直したこの入口で始める。
- */
+// 判定キャッシュが配列の参照をキーにするため、判定を差し替えたテストでも復元時に配列を作り直す。
 function renderRestoredPlay(
   session: SolitaireSession,
   {

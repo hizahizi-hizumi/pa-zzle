@@ -235,11 +235,6 @@ function getDistanceFromStart(
   );
 }
 
-/**
- * ゴールの盤面を開いていく順の姿。開いたマスに続く地雷ではないマスを、最初から開いていたマスに近いものから1つずつ本番の関数で開き
- * （周りに地雷の無いマスは周りも続けて開く）、地雷ではないマスをすべて開くまで並べる。開いた所が始まりの所から外へ広がっていく。
- * 同じ近さのマスは、直前に開いたマスに近いものから開く。最初の姿は含めない。
- */
 export function listMinesweeperExampleSolveSteps(
   start: MinesweeperExampleBoard,
 ): MinesweeperExampleBoard[] {
@@ -262,6 +257,7 @@ export function listMinesweeperExampleSolveSteps(
             revealed.has(neighbor),
           ),
       )
+      // 開いた所が最初のマスから外へ広がるようにする。
       .sort(
         (left, right) =>
           getDistanceFromStart(start, left) -

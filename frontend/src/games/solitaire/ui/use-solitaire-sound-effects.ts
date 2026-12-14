@@ -34,7 +34,7 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 
 const cardPlacedSound = defineSoundEffect(cardPlacedSoundUrl);
-/** 組札へ運ぶ音は1局で52回、終盤には続けて鳴るので、2つのテイクを交互に鳴らす。 */
+// 終盤に続けて鳴る組札の音を単調にしないため、異なるテイクを使う。
 const cardFoundedSounds = [
   defineSoundEffect(cardFounded1SoundUrl),
   defineSoundEffect(cardFounded2SoundUrl),

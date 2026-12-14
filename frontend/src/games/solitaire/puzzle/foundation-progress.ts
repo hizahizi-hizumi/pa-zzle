@@ -21,12 +21,7 @@ export type SolitaireFoundationProgress =
 // 調査コードの素朴な解き方が詰んだ局面で、組札を増やせないと決まった428局面のうち427局面は、2万局面までに決まった。
 const SOLITAIRE_FOUNDATION_PROGRESS_STATE_LIMIT = 20_000;
 
-/**
- * 探す局面。山札と捨て札は、何周でもめくれるのでどの札もいつでも取り出せ、並びは行ける局面を変えない。
- * そこで列と組札だけを持ち、山札と捨て札の札は、列にも組札にも無い札の集まりとして扱う。
- * 列は札ごとに1文字（文字の番号 − `cardCodeOffset` が札の番号）の文字列で、一番奥の札が先頭。
- * `foundations` は `solitaireSuits` の順のマークごとの組札の枚数。
- */
+// 何周でもめくれるため、山札と捨て札の並びを捨てても到達可能性は変わらない。
 type SearchNode = {
   columns: readonly string[];
   foundations: readonly number[];
@@ -63,11 +58,7 @@ function createSearchNode(state: SolitaireState): SearchNode {
   };
 }
 
-/**
- * 列を入れ替えて同じになる局面に同じ鍵を付けるための、局面の符号。札ごとに、列でその上に重なる札の文字（列の一番手前なら
- * `columnTopCode`、列に無ければ `outsideColumnsCode`）を並べ、組札の枚数を足す。どの札も1つの列にしか無いので、
- * 上に重なる札をたどると、列の並びを問わず列の中身が決まる。1手で変わるのは高々3文字なので、次の局面の符号は差分で作る。
- */
+// 札は一意なので、上に重なる札をたどるだけで列の置換に依らず各列を復元できる。1手で変わるのは高々3文字なので差分で鍵を作る。
 const keyLength = SOLITAIRE_CARD_COUNT + solitaireSuits.length;
 const columnTopCode = cardCodeOffset + SOLITAIRE_CARD_COUNT;
 const outsideColumnsCode = columnTopCode + 1;
@@ -107,11 +98,6 @@ function findRunStart(column: string): number {
   return start;
 }
 
-/**
- * 1つの局面から、規則の手をすべて1手ずつ打った次の局面を探す。次の局面は鍵を先に作り、まだ調べていない局面だけを作って積む。
- * 空いた列は列の並びを問わず同じなので、空いた列へ置く手は最初の空いた列への1つにまとめる。
- * 一番奥から K で始まる並びを空いた列へ動かす手は、列を入れ替えるだけなので打たない。
- */
 class FoundationCountSearch {
   readonly seenKeys = new Set<string>();
   readonly stack: { node: SearchNode; key: string }[] = [];
@@ -177,6 +163,7 @@ class FoundationCountSearch {
     this.parentFoundationCount = sumFoundations(foundations);
     const inPool = this.inPool;
     inPool.fill(1);
+    // 空列は列の位置を問わず同じ局面へ進むため、最初の空列だけを調べる。
     let firstEmptyColumnIndex = -1;
     for (let columnIndex = 0; columnIndex < columns.length; columnIndex += 1) {
       const column = columns[columnIndex]!;
@@ -388,10 +375,7 @@ type SolitaireFoundationCountSearch = {
   visitedStateCount: number;
 };
 
-/**
- * 組札に `targetCount` 枚以上を置いた局面へ、規則の手順で行けるかを、枝刈りをせずに深さ優先で探す。
- * 調べた局面の数が `maxVisitedStates` を超えたら探すのをやめ、`unknown` を返す。
- */
+// 枝刈りをせずに深さ優先で探す。
 function searchSolitaireFoundationCount(
   state: SolitaireState,
   targetCount: number,

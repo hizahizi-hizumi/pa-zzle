@@ -19,11 +19,7 @@ import {
   SOLITAIRE_KING_RANK,
 } from "@/games/solitaire/puzzle/card";
 
-/**
- * 事前生成した問題集の1問。候補番号（identity の `seed` を数にしたもの）と、作業の量の `extraMoveCount` の組。
- * 配り方は候補番号から配り直せるので、問題を復元するのに分析を走らせない。作業の量は解き筋を探さないと求まらないので、
- * 生成のときに数えて持つ。各レベルの並びは候補番号の順（`scripts/generate-solitaire-problem-pool.ts`）。
- */
+// 候補番号から配り直せるが、作業量は解法探索が要るため生成時に保存する。
 export type SolitaireProblemPoolEntry = readonly [
   candidate: number,
   extraMoveCount: number,

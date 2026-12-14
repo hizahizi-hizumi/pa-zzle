@@ -2,167 +2,167 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
 07-0001,frontend/src/games/minesweeper/problem/generation/constraint-search.ts,3,1,3,1,"/**
  * 数字制約の同時充足を列挙するための探索表現。
  * `cellIndices` は探索順で、制約が早く閉じるよう制約の重なりを幅優先でたどった順に並ぶ。
- */",一部違反,[14-01 / 一部違反] 探索用表現と幅優先順は型・createMinesweeperConstraintSystemのpendingConstraintIds走査にある。制約を早く閉じる目的だけをセル順を決めるループ直前へ移す。性能断定は不要。,14-01.csv:3:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 探索用表現と幅優先順は型・createMinesweeperConstraintSystemのpendingConstraintIds走査にある。制約を早く閉じる目的だけをセル順を決めるループ直前へ移す。性能断定は不要。,14-01.csv:3:1,照合済み,完了,不要な説明を削除し、理由をfor (let startId = 0の直前へ移動。
 07-0002,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,9,1,9,1,"/**
  * 推論に使える可視情報で表した局面。
  * 盤面の地雷配置は開示済みマスの数字と0連鎖の開示にだけ使い、未確定マスの中身は推論に使わない。
- */",一部違反,[14-01 / 一部違反] 可視情報による推測不要はPZL-003の出題方針。型に実盤面が含まれる一方、制約収集は開示済み数字だけ、適用時に安全マスを開くという実装上の境界は重要。局所的なアクセス制約を型または該当処理に移す。,14-01.csv:9:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 可視情報による推測不要はPZL-003の出題方針。型に実盤面が含まれる一方、制約収集は開示済み数字だけ、適用時に安全マスを開くという実装上の境界は重要。局所的なアクセス制約を型または該当処理に移す。,14-01.csv:9:1,照合済み,完了,不要な説明を削除し、理由をboard: MinesweeperBoardの直前へ移動。
 07-0003,frontend/src/games/minesweeper/problem/generation/deduction-state.ts,92,1,91,1,"/**
  * 未確定マスに隣接する開示済み数字ごとの制約を、未確定マス集合の昇順で返す。
  * 同じ未確定マス集合を持つ制約は同じ情報なので1つにまとめる。
- */",一部違反,[14-01 / 一部違反] 昇順・Mapによる重複排除はsortとconstraintsByCellKeyで読める。同じ集合は同じ制約となる前提だけをMap.setの近くに残す。,14-01.csv:92:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 昇順・Mapによる重複排除はsortとconstraintsByCellKeyで読める。同じ集合は同じ制約となる前提だけをMap.setの近くに残す。,14-01.csv:92:1,照合済み,完了,不要な説明を削除し、理由をconstraintsByCellKey.setの直前へ移動。
 07-0004,frontend/src/games/minesweeper/problem/generation/human-solver.ts,719,1,684,1,"/**
  * 人間向け推論モデルで初期局面から解き進め、ラウンドごとの段階と選択肢の記録を返す。
  * 各ラウンドでは最も易しい段階の発見による確定を全て同時に適用するため、結果は探索順に依存しない。
- */",一部違反,[14-01 / 一部違反] traceMinesweeperHumanSolveの名前・返却型・rounds更新は重複。mergeDeductionsで全発見をまとめてからapplyする順序非依存の理由だけを該当箇所に残す。,14-01.csv:719:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] traceMinesweeperHumanSolveの名前・返却型・rounds更新は重複。mergeDeductionsで全発見をまとめてからapplyする順序非依存の理由だけを該当箇所に残す。,14-01.csv:719:1,照合済み,完了,不要な説明を削除し、理由をconst deduction = mergeDeductionsの直前へ移動。
 07-0005,frontend/src/games/minesweeper/problem/problem-pool.ts,17,1,17,1,"/**
  * seed は難易度・盤面条件・候補番号から `createMinesweeperPoolSeed` で再構成し、
  * 生成は各 seed の最初の候補だけを使うため、試行回数と開始マスの決め方は持たない。
- */",一部違反,[14-01 / 一部違反] seed再構成とattempt=1/randomはcreateMinesweeperPoolIdentityで明示。冗長な項目を保存しない設計の意図は問題集の生成・保存契約（GAME-006または難易度文書）へ移す。,14-01.csv:17:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] seed再構成とattempt=1/randomはcreateMinesweeperPoolIdentityで明示。冗長な項目を保存しない設計の意図は問題集の生成・保存契約（GAME-006または難易度文書）へ移す。,14-01.csv:17:1,照合済み,要確認,要確認: GAME-006・マインスイーパー難易度文書へ、seedから復元できるため試行回数と開始条件を保存しない意図を引き継ぎ。
 07-0006,frontend/src/games/minesweeper/problem/problem.ts,112,1,107,1,"/**
  * 初期開示状態から、旗もまとめて開く操作も使わずに安全なマスをすべて開くのに要る、開く操作の最小回数。
  * 未開示の0のマスは連鎖で開く範囲ごとに1回、どの連鎖にも含まれない数字のマスは1マスごとに1回と数える（いわゆる 3BV）。
- */",一部違反,[14-01 / 一部違反] 最小回数の名前・連鎖ごとの回数はcountMinesweeperMinimumOpenCountの処理とproblem.test.tsで表現済み。採点指標としての3BVとの関係は初期開示を除く差異も含め難易度・採点文書へ。,14-01.csv:112:1,照合済み,未着手,
-07-0007,frontend/src/games/minesweeper/tutorial/tutorial.ts,56,3,54,3,// 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。,一部違反,[14-01 / 一部違反] moveCountの増分はperformMinesweeperTutorialActionに明示。getCellCuesでidにする理由（同じセルの合図を再発火）はその利用箇所に移す。,14-01.csv:56:3,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 最小回数の名前・連鎖ごとの回数はcountMinesweeperMinimumOpenCountの処理とproblem.test.tsで表現済み。採点指標としての3BVとの関係は初期開示を除く差異も含め難易度・採点文書へ。,14-01.csv:112:1,照合済み,要確認,要確認: PZL-003・難易度文書へ、初期開示を除いた3BVとの関係を引き継ぎ。
+07-0007,frontend/src/games/minesweeper/tutorial/tutorial.ts,56,3,54,3,// 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。,一部違反,[14-01 / 一部違反] moveCountの増分はperformMinesweeperTutorialActionに明示。getCellCuesでidにする理由（同じセルの合図を再発火）はその利用箇所に移す。,14-01.csv:56:3,照合済み,完了,"不要な説明を削除し、理由をmoveCount: state.moveCount + 1,の直前へ移動。"
 07-0008,frontend/src/games/minesweeper/tutorial/tutorial.ts,149,1,130,1,"/**
  * `ruleIds` の読みで、数字1つを見るだけで決まるマス。決まったマスを使ってさらに決まるマスも含む。
  * 分かった地雷は踏んだ地雷と、前に地雷と決まったマス。旗は自分用の印で正しいとは限らないので、決め手にしない。
- */",一部違反,[14-01 / 一部違反] 反復推論はdeduceCellsのroundとfound適用で表現。旗を決め手にしない理由はPZL-003の自分用のメモという決まりに明示されるため参照に集約し、必要ならknownMines初期化直前に理由を短く残す。,14-01.csv:149:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 反復推論はdeduceCellsのroundとfound適用で表現。旗を決め手にしない理由はPZL-003の自分用のメモという決まりに明示されるため参照に集約し、必要ならknownMines初期化直前に理由を短く残す。,14-01.csv:149:1,照合済み,完了,不要な説明を削除し、理由をconst knownMines =の直前へ移動。
 07-0009,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.tsx,174,17,161,17,// 切り替えて押すのも長押しも、同じ盤面の同じマスに旗を置く入力の違いなので、1つの例で両方を試せるようにする。,一部違反 / 違反,"[14-01 / 違反] showsModeToggle付きのflagOperationExampleと長押しを扱う同一盤面、TouchableExample.test.tsxの各操作で表現。例を分けない判断は遊び方の仕様文書へ。
 [14-02 / 一部違反] 2種類の旗入力の同一結果はMinesweeperBoardとMinesweeperCellの操作テストで表現済み。例を2つに分けない局所的な構成理由だけ残すか設計文書へ移す。","14-01.csv:174:17
-14-02.csv:174:17",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
-07-0010,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,46,1,45,1,/** 開いている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */,一部違反,[14-01 / 一部違反] querySkipTargetの出現条件はHowToPlayGoalFrameのskippableとGoalPlayback.test.tsxの検証にある。aria-hiddenのためroleでなくlabelを使う理由だけを検索の直前に残す。,14-01.csv:46:1,照合済み,未着手,
-07-0011,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,34,3,25,3,// 開いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。,一部違反,[14-01 / 一部違反] タイマーを刻むことはforとsetTimeoutで明示。playCountを処理値ではなくEffect再開始の合図に使う理由は直下のbiome-ignore理由と重複するのでそちらに集約。,14-01.csv:34:3,照合済み,未着手,
+14-02.csv:174:17",照合済み,要確認,要確認: 両判定比較。操作結果は同一盤面・操作テストで表現済み。2種の入力を同じ例で試す設計意図はGAME-007・遊び方の正本へ引き継ぎ。
+07-0010,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.test.tsx,46,1,45,1,/** 開いている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */,一部違反,[14-01 / 一部違反] querySkipTargetの出現条件はHowToPlayGoalFrameのskippableとGoalPlayback.test.tsxの検証にある。aria-hiddenのためroleでなくlabelを使う理由だけを検索の直前に残す。,14-01.csv:46:1,照合済み,完了,不要な説明を削除し、理由をreturn screen.queryByLabelTextの直前へ移動。
+07-0011,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback.tsx,34,3,25,3,// 開いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。,一部違反,[14-01 / 一部違反] タイマーを刻むことはforとsetTimeoutで明示。playCountを処理値ではなくEffect再開始の合図に使う理由は直下のbiome-ignore理由と重複するのでそちらに集約。,14-01.csv:34:3,照合済み,完了,削除。直下のbiome-ignoreの理由に集約済み。
 07-0012,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks.tsx,26,1,23,1,"/**
  * 遊び方の盤面のマスに重ねる、遊び方だけの見せ方。押すのを邪魔しないよう、どれもポインターを受けない。
  * 札（✓ / ✕）はマスの中央に置き、閉じたマスの面の上でも記号だけを読ませる。
  * 手がかりは、閉じた空のマスでは指を中央に置き、札や数字があるマスでは中身を隠さないよう角の内側に置く。
- */",一部違反,[14-01 / 一部違反] pointer-events-none、中央配置・corner/center分岐は実装で表現済み。操作を妨げない/内容を覆わない見せ方の意図は画面文書へ。必要ならポインター制御の局所理由のみ残す。,14-01.csv:26:1,照合済み,未着手,
-07-0013,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.test.tsx,7,1,7,1,/** 流れの図のコマの盤面。押せない図は読み上げから外してあるので、隠れた要素も含めて探す。左の流れから順に、コマを並べた順。 */,一部違反,[14-01 / 一部違反] 順序はgetAllByRoleのDOM順。hidden:trueが必要な理由はHowToPlayFlowFiguresのaria-hiddenに裏付けがあり、検索条件の直前に短く残す。,14-01.csv:7:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] pointer-events-none、中央配置・corner/center分岐は実装で表現済み。操作を妨げない/内容を覆わない見せ方の意図は画面文書へ。必要ならポインター制御の局所理由のみ残す。,14-01.csv:26:1,照合済み,要確認,要確認: pointer-events-noneと配置で表現済み。操作を妨げず内容を覆わない配置の意図は遊び方の正本へ引き継ぎ。
+07-0013,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.test.tsx,7,1,7,1,/** 流れの図のコマの盤面。押せない図は読み上げから外してあるので、隠れた要素も含めて探す。左の流れから順に、コマを並べた順。 */,一部違反,[14-01 / 一部違反] 順序はgetAllByRoleのDOM順。hidden:trueが必要な理由はHowToPlayFlowFiguresのaria-hiddenに裏付けがあり、検索条件の直前に短く残す。,14-01.csv:7:1,照合済み,完了,不要な説明を削除し、理由をreturn screen.getAllByRoleの直前へ移動。
 07-0014,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,26,1,24,1,"/**
  * 図のマスの大きさ。広い画面ではルールの例と同じ 48px にする。
  * 狭い画面でも、ルールの例と同じ大きさ（40px）を上限にし、2つの姿と矢印が1行に収まらない幅でだけ、収まる大きさまで小さくする。
  * 1行の幅は、6マスと、2つの盤面のマスの間と縁の内側の余白（2 × 24px）、矢印のまとまり（2文字の言葉より広い矢印の最小の 28px）、その間（2 × 8px）。
- */",一部違反,[14-01 / 一部違反] 40px/48pxとminはCSSで明示。92pxの内訳はMinesweeperBoardGridの4px間隔・16px余白（3マスで24px）、HowToPlayFlowFiguresのmin-w-7/gap-x-2から裏付け。名前付き共有値による計算へ置換し、非自明な幅制約だけ残す。,14-01.csv:26:1,照合済み,未着手,
-07-0015,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,66,5,59,5,// 図のマスの大きさを CSS 変数で渡す。自分では箱を作らず、図の並びを変えない。,一部違反,[14-01 / 一部違反] CSS変数の受け渡しはclass名とsize=inheritedで表現。contentsを選ぶ理由（外側の箱で図の並びを変えない）だけ直前に残す。,14-01.csv:66:5,照合済み,未着手,
-07-0016,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,41,1,31,1,/** 札の意味。開く手の答えではなく、マスに地雷があるかで言う（「✕ 踏む」は「ここを踏め」と読めるため）。 */,一部違反,[14-01 / 一部違反] candidateLabelsの値はそのまま読める。踏めという指示に誤読させないという文言選定の意図は遊び方の画面文書へ移す。,14-01.csv:41:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 40px/48pxとminはCSSで明示。92pxの内訳はMinesweeperBoardGridの4px間隔・16px余白（3マスで24px）、HowToPlayFlowFiguresのmin-w-7/gap-x-2から裏付け。名前付き共有値による計算へ置換し、非自明な幅制約だけ残す。,14-01.csv:26:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0015,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows.tsx,66,5,59,5,// 図のマスの大きさを CSS 変数で渡す。自分では箱を作らず、図の並びを変えない。,一部違反,[14-01 / 一部違反] CSS変数の受け渡しはclass名とsize=inheritedで表現。contentsを選ぶ理由（外側の箱で図の並びを変えない）だけ直前に残す。,14-01.csv:66:5,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0016,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample.tsx,41,1,31,1,/** 札の意味。開く手の答えではなく、マスに地雷があるかで言う（「✕ 踏む」は「ここを踏め」と読めるため）。 */,一部違反,[14-01 / 一部違反] candidateLabelsの値はそのまま読める。踏めという指示に誤読させないという文言選定の意図は遊び方の画面文書へ移す。,14-01.csv:41:1,照合済み,要確認,要確認: 「踏む」を操作指示と誤読させない文言選定の意図は遊び方の正本へ引き継ぎ。
 07-0017,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample/ModeToggle.tsx,13,1,12,1,"/**
  * 例の盤面の右上に置く、本番と同じ旗の切り替えのボタン。押すと本番と同じに旗と開くを切り替える。
  * 本番のボタンはプレイ画面の地の上にあり、旗に切り替えた姿の面は例を並べる面と同じ色で消えるので、プレイ画面と同じ地の台に載せる。
  * 次に押す所のときは、台の外側を手がかりの破線で囲む。開くのときのボタンは本番どおり指の絵なので、手がかりの指は置かず、指が2本並ばないようにする。
- */",一部違反,[14-01 / 一部違反] InputModeToggle委譲と配置・破線はコードで明示。InputModeToggleのsecondary面とHowToPlayExamplePanelのbg-mutedがglobals.cssで同色、revealのPointerとヒント指の重複を避けるという非自明な理由はMinesweeperGroundとpointer=noneの直前へ分けて残す。,14-01.csv:13:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] InputModeToggle委譲と配置・破線はコードで明示。InputModeToggleのsecondary面とHowToPlayExamplePanelのbg-mutedがglobals.cssで同色、revealのPointerとヒント指の重複を避けるという非自明な理由はMinesweeperGroundとpointer=noneの直前へ分けて残す。,14-01.csv:13:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0018,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board.ts,268,1,238,1,"/**
  * ゴールの盤面を開いていく順の姿。開いたマスに続く地雷ではないマスを、最初から開いていたマスに近いものから1つずつ本番の関数で開き
  * （周りに地雷の無いマスは周りも続けて開く）、地雷ではないマスをすべて開くまで並べる。開いた所が始まりの所から外へ広がっていく。
  * 同じ近さのマスは、直前に開いたマスに近いものから開く。最初の姿は含めない。
- */",一部違反,[14-01 / 一部違反] 絞り込み・距離順・直前マスによる同順位解消・steps.pushは関数本体とexample-board.test.tsに表現済み。開始点から外へ広がる見せ方の意図だけを並べ替え直前に残すか遊び方の画面文書へ。,14-01.csv:268:1,照合済み,未着手,
-07-0019,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus.tsx,20,1,19,1,/** チュートリアルの上部には本番の見出しが無いので、地雷と旗の数と旗の切り替えを、盤面と一緒に見える位置に置く。 */,一部違反,[14-02 / 一部違反] 地雷・旗・切替の配置はJSXで読める。本番見出しを持たないチュートリアルで必要な情報を盤面と共に見せる理由はGAME-010またはPZL-003のチュートリアル設計へ。コメントは削除。,14-02.csv:20:1,照合済み,未着手,
+ */",一部違反,[14-01 / 一部違反] 絞り込み・距離順・直前マスによる同順位解消・steps.pushは関数本体とexample-board.test.tsに表現済み。開始点から外へ広がる見せ方の意図だけを並べ替え直前に残すか遊び方の画面文書へ。,14-01.csv:268:1,照合済み,完了,不要な説明を削除し、理由を.sortの直前へ移動。
+07-0019,frontend/src/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus.tsx,20,1,19,1,/** チュートリアルの上部には本番の見出しが無いので、地雷と旗の数と旗の切り替えを、盤面と一緒に見える位置に置く。 */,一部違反,[14-02 / 一部違反] 地雷・旗・切替の配置はJSXで読める。本番見出しを持たないチュートリアルで必要な情報を盤面と共に見せる理由はGAME-010またはPZL-003のチュートリアル設計へ。コメントは削除。,14-02.csv:20:1,照合済み,要確認,要確認: 見出しのないチュートリアルでも地雷・旗・切替を盤面と一緒に見せる意図はGAME-010・PZL-003へ引き継ぎ。
 07-0020,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,19,1,18,1,"/**
  * 印と応えの線は、マスの面の上に、面の縁から少し内側へ引く。面の縁と浮いたマスの下の縁は線と近い明るさなので、縁に重ねると線が埋もれる。
  * 角丸は、面の角丸（4px）を同じだけ内側へずらした形なので角が立つ。
- */",一部違反,[14-02 / 一部違反] inset-[4px]とCellFaceのrounded-[4px]で内側配置・角の形は表現済み。縁で線が埋もれるという選択理由は実際の色・影との比較で確認した場合のみ残す。現行の明暗両テーマの色と配置だけでは視認性の実測は未確認。 同じ画面検証でタイムアウトしたため視認性の確認は残る。,14-02.csv:19:1,照合済み,未着手,
-07-0021,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,31,3,30,3,/** 遊び方の例が面の上に重ねる見せ方（押す所の手がかりや札）。押す邪魔をしないよう、渡す側が `pointer-events-none` で描く。 */,一部違反,[14-02 / 一部違反] overlayの用途はrenderCellOverlayとCellMarksの実装で読める。操作を妨げない制約はCellMarksのpointer-events-noneにあるため、盤面側で保証するかテストに置く。任意ReactNodeの呼出契約を保証できるまでは制約だけを残す。,14-02.csv:31:3,照合済み,未着手,
-07-0022,frontend/src/games/minesweeper/ui/board/MinesweeperBoardGrid.tsx,20,1,19,1,/** `BOARD_GRID_CLASS_NAME` のマスの間と、縁の内側の余白（両側の合計）。盤面の幅を外から求めるときに使う。 */,一部違反,[14-02 / 一部違反] gapと両側paddingは定数名とHowToPlayBoard.getBoardWidthで読める。CSSのgap-[4px]・p-[8px]との同期が必要なのは非自明な制約。値の単一化を優先し、できない間は同期理由を両定数に明示。,14-02.csv:20:1,照合済み,未着手,
+ */",一部違反,[14-02 / 一部違反] inset-[4px]とCellFaceのrounded-[4px]で内側配置・角の形は表現済み。縁で線が埋もれるという選択理由は実際の色・影との比較で確認した場合のみ残す。現行の明暗両テーマの色と配置だけでは視認性の実測は未確認。 同じ画面検証でタイムアウトしたため視認性の確認は残る。,14-02.csv:19:1,照合済み,要確認,要確認: insetと角丸で表現される説明を削除。縁で線が埋もれるという視認性の根拠は実測未確認のため断定しない。
+07-0021,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,31,3,30,3,/** 遊び方の例が面の上に重ねる見せ方（押す所の手がかりや札）。押す邪魔をしないよう、渡す側が `pointer-events-none` で描く。 */,一部違反,[14-02 / 一部違反] overlayの用途はrenderCellOverlayとCellMarksの実装で読める。操作を妨げない制約はCellMarksのpointer-events-noneにあるため、盤面側で保証するかテストに置く。任意ReactNodeの呼出契約を保証できるまでは制約だけを残す。,14-02.csv:31:3,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0022,frontend/src/games/minesweeper/ui/board/MinesweeperBoardGrid.tsx,20,1,19,1,/** `BOARD_GRID_CLASS_NAME` のマスの間と、縁の内側の余白（両側の合計）。盤面の幅を外から求めるときに使う。 */,一部違反,[14-02 / 一部違反] gapと両側paddingは定数名とHowToPlayBoard.getBoardWidthで読める。CSSのgap-[4px]・p-[8px]との同期が必要なのは非自明な制約。値の単一化を優先し、できない間は同期理由を両定数に明示。,14-02.csv:20:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0023,frontend/src/games/minesweeper/ui/board/MinesweeperCellFace.tsx,24,1,24,1,"/**
  * 盤面のマスが見える形の位置と角丸。マスの中に絶対配置で重ねる。
  * 浮いたマス（開いていない・旗）は、面の下に `BOARD_TILE_SURFACE_CLASS_NAME` の影の `0_2px_0` の縁が見えるので、その分を下へ含める。
- */",一部違反,[14-02 / 一部違反] 関数名・戻り値で位置と角丸を読める。BOARD_TILE_SURFACE_CLASS_NAMEの2pxの影と-bottom-[2px]を一致させる理由は非自明で根拠があるため第2文のみ残す。,14-02.csv:24:1,照合済み,未着手,
+ */",一部違反,[14-02 / 一部違反] 関数名・戻り値で位置と角丸を読める。BOARD_TILE_SURFACE_CLASS_NAMEの2pxの影と-bottom-[2px]を一致させる理由は非自明で根拠があるため第2文のみ残す。,14-02.csv:24:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0024,frontend/src/games/minesweeper/ui/board/cell-cue.ts,1,1,1,1,"/**
  * マスに一時的に重ねる合図。チュートリアルで、手の結果を説明文に頼らず盤面の上で返すのに使う。
  * - `fitted`: 手順の印のマスを手順どおりにしたことに、その瞬間だけ控えめに応える。
  * - `hint`: 次に操作するマスの印。
  * - `recall`: `hint` の印の線を短く濃くして戻す。印の無いマスを押されたときや、手順と違う操作をされたときに使う。
- */",一部違反,[14-02 / 一部違反] fitted/hint/recallの意味と応答はgetCellCues、MinesweeperCellの分岐、TutorialCueとテストで表現。盤面で応える意図はDESIGN.mdのチュートリアルの合図の決まり。用語の境界は型とテストへ移す。,14-02.csv:1:1,照合済み,未着手,
+ */",一部違反,[14-02 / 一部違反] fitted/hint/recallの意味と応答はgetCellCues、MinesweeperCellの分岐、TutorialCueとテストで表現。盤面で応える意図はDESIGN.mdのチュートリアルの合図の決まり。用語の境界は型とテストへ移す。,14-02.csv:1:1,照合済み,完了,削除。合図の種類は型・getCellCues・TutorialCue・テストで、盤面上で応える意図はDESIGN.mdで表現済み。
 07-0025,frontend/src/games/minesweeper/ui/board/cell-cue.ts,9,1,9,1,"/**
  * `id` が変わると、同じマスの同じ合図でもやり直す。
  * `pointed` は `hint`・`recall` で、輪郭に加えて押すしぐさをする指で指す。
- */",一部違反,[14-02 / 一部違反] id変更による再描画はTutorialCueのkeyと合図の再表示テストで保証し、pointedの意味はpointer/mark分岐で読める。idの採番契約を型・テストに表せない間はidの制約だけ残す。,14-02.csv:9:1,照合済み,未着手,
-07-0026,frontend/src/games/minesweeper/ui/use-minesweeper-sound-effects.ts,34,1,33,1,/** 粒を1つずつ足す、一度に開いたマスの数の下限。同じ瞬間に盤面で多く開いて見える分だけ音を豊かにする。 */,一部違反,[14-02 / 一部違反] thresholdsの値とfilterで下限は表現済み。開いた数に応じて豊かにする意図はDESIGN.mdの視覚と音の同じ意味の決まりに沿うパズル固有の音設計へ、局所的な閾値選択根拠だけ必要なら残す。,14-02.csv:34:1,照合済み,未着手,
+ */",一部違反,[14-02 / 一部違反] id変更による再描画はTutorialCueのkeyと合図の再表示テストで保証し、pointedの意味はpointer/mark分岐で読める。idの採番契約を型・テストに表せない間はidの制約だけ残す。,14-02.csv:9:1,照合済み,完了,不要な説明を削除し、理由をid: numberの直前へ移動。
+07-0026,frontend/src/games/minesweeper/ui/use-minesweeper-sound-effects.ts,34,1,33,1,/** 粒を1つずつ足す、一度に開いたマスの数の下限。同じ瞬間に盤面で多く開いて見える分だけ音を豊かにする。 */,一部違反,[14-02 / 一部違反] thresholdsの値とfilterで下限は表現済み。開いた数に応じて豊かにする意図はDESIGN.mdの視覚と音の同じ意味の決まりに沿うパズル固有の音設計へ、局所的な閾値選択根拠だけ必要なら残す。,14-02.csv:34:1,照合済み,要確認,要確認: 開示数に応じて音を豊かにする設計意図はPZL-003の音設計へ引き継ぎ。
 07-0027,frontend/src/games/solitaire/difficulty.ts,20,1,20,1,"/**
  * 罠の後の進み G の段ごとの範囲。1: 組札が2枚以下進むと行き詰まり得る、2: 3〜6枚隠れる、3: 7枚以上隠れる。
  * 境目は L2〜L5 の件数がおおよそ揃う所に置いた。
- */",一部違反,[19-01 / 一部違反] 範囲は直下の定数と境界テストで表現済み。件数を揃える設計意図は難易度文書へ移す候補。調査根拠は追加確認。 追確認済み: ソリティア難易度.md §4.2に境目2/6を採る理由と候補件数が明記済み。理由は既存資料参照とし、重複説明を削除する候補。,19-01.csv:20:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 範囲は直下の定数と境界テストで表現済み。件数を揃える設計意図は難易度文書へ移す候補。調査根拠は追加確認。 追確認済み: ソリティア難易度.md §4.2に境目2/6を採る理由と候補件数が明記済み。理由は既存資料参照とし、重複説明を削除する候補。,19-01.csv:20:1,照合済み,完了,削除。範囲は定数と境界テスト、選定根拠はソリティア難易度.md §4.2に記載済み。
 07-0028,frontend/src/games/solitaire/play-record.ts,40,1,40,1,"/**
  * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
  * - `workload`: 遊んだ配り方の作業の量。速さの基準時間を求めるのに使う。問題集を作り直して作業の量の数え方が変わっても、
  *   記録したプレイの基準時間が変わらないように、問題集から引かずに記録に持つ。
  * - `performance`: そのプレイで起きた事実。評価点・評価段階・基準との差は保存せず、現在の評価規則で導出する。
- */",一部違反,[19-01 / 一部違反] 各フィールドの用途・保存値の説明は型と実装で表現し、生成器の版違いの扱いと基準時間を固定する製品上の意図は記録仕様へ移す候補。 追確認済み: play-record.test.ts:69・195以降が保存作業量による再評価、旧生成器の記録の認識・評価と復元不可を検証する。PZL-016の採点とFR-020の記録再プレイを正本候補とする。,19-01.csv:40:1,照合済み,未着手,
-07-0029,frontend/src/games/solitaire/play-record.ts,67,1,67,1,/** 待ったは打った1手を取り消すので、打った手の数を超えない。クリアには組札へ送る52手が要る。 */,一部違反,[19-01 / 一部違反] 手数の上限・52手の条件はコードで表現済み。クリアに52手を要する理由は該当するmoveCount条件の直上に置く候補。 追確認済み: PZL-016の52枚を組札へ運ぶ目的、rules.tsの組札への移動制約、sessionの手数加算が根拠。,19-01.csv:67:1,照合済み,未着手,
-07-0030,frontend/src/games/solitaire/play/use-solitaire-play.test.ts,58,1,57,1,/** seed で選ぶ場合は、`otherSeed` ならレベル2 の先頭、それ以外はレベル1 の先頭の問題を選ぶ。選び方そのものは `problem-selection` のテストが確かめる。 */,一部違反,[19-01 / 一部違反] seed とレベルの対応は mock の条件式・配列参照で明らかなので削除。問題選択そのものは problem-selection.test.ts で検証し、このテストでは選択結果を固定するという分担だけを mock の直上に残す。,19-01.csv:58:1,照合済み,未着手,
-07-0031,frontend/src/games/solitaire/play/use-solitaire-play.test.ts,91,1,90,1,/** 組札へ置く手は、どのマークの組札を押しても札のマークの組札へ置くので、♠ の組札を押す。 */,一部違反,[19-01 / 一部違反] spades は直下の値で明らか。anyFoundation を clubs の A の移動に使う意味（押したマークと移動先が独立）は237〜245行の検証で表現できるので、テスト名に明示して削除。,19-01.csv:91:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 各フィールドの用途・保存値の説明は型と実装で表現し、生成器の版違いの扱いと基準時間を固定する製品上の意図は記録仕様へ移す候補。 追確認済み: play-record.test.ts:69・195以降が保存作業量による再評価、旧生成器の記録の認識・評価と復元不可を検証する。PZL-016の採点とFR-020の記録再プレイを正本候補とする。,19-01.csv:40:1,照合済み,完了,削除。保存作業量による再評価・旧版の復元不可はplay-record.test.ts、評価維持の意図はPZL-016、旧版を保持し現行版のみ復元する契約はgame-structure.mdに記載済み。
+07-0029,frontend/src/games/solitaire/play-record.ts,67,1,67,1,/** 待ったは打った1手を取り消すので、打った手の数を超えない。クリアには組札へ送る52手が要る。 */,一部違反,[19-01 / 一部違反] 手数の上限・52手の条件はコードで表現済み。クリアに52手を要する理由は該当するmoveCount条件の直上に置く候補。 追確認済み: PZL-016の52枚を組札へ運ぶ目的、rules.tsの組札への移動制約、sessionの手数加算が根拠。,19-01.csv:67:1,照合済み,完了,不要な説明を削除し、理由をvalue.moveCount >= SOLITAIRE_CARD_COUNT &&の直前へ移動。
+07-0030,frontend/src/games/solitaire/play/use-solitaire-play.test.ts,58,1,57,1,/** seed で選ぶ場合は、`otherSeed` ならレベル2 の先頭、それ以外はレベル1 の先頭の問題を選ぶ。選び方そのものは `problem-selection` のテストが確かめる。 */,一部違反,[19-01 / 一部違反] seed とレベルの対応は mock の条件式・配列参照で明らかなので削除。問題選択そのものは problem-selection.test.ts で検証し、このテストでは選択結果を固定するという分担だけを mock の直上に残す。,19-01.csv:58:1,照合済み,完了,"不要な説明を削除し、理由をvi.mock(""@/games/solitaire/problem-selection""の直前へ移動。"
+07-0031,frontend/src/games/solitaire/play/use-solitaire-play.test.ts,91,1,90,1,/** 組札へ置く手は、どのマークの組札を押しても札のマークの組札へ置くので、♠ の組札を押す。 */,一部違反,[19-01 / 一部違反] spades は直下の値で明らか。anyFoundation を clubs の A の移動に使う意味（押したマークと移動先が独立）は237〜245行の検証で表現できるので、テスト名に明示して削除。,19-01.csv:91:1,照合済み,完了,削除。anyFoundationと異なるマークの札を運ぶテストで表現済み。
 07-0032,frontend/src/games/solitaire/play/use-solitaire-play.test.ts,128,1,126,1,"/**
  * 同じタブに保存したプレイを読み戻して描く。判定は列と組札の配列ごとに覚えるので、判定の答えを変えるテストでも、
  * 読み戻すたびに配列を作り直したこの入口で始める。
- */",一部違反,[19-01 / 一部違反] 保存・再表示の手順は renderRestoredPlay と実装で明白。WeakMap が配列の参照をキーにするため mock 切替の際に復元を利用するという非自明なテスト隔離理由だけ残す。,19-01.csv:128:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 保存・再表示の手順は renderRestoredPlay と実装で明白。WeakMap が配列の参照をキーにするため mock 切替の際に復元を利用するという非自明なテスト隔離理由だけ残す。,19-01.csv:128:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0033,frontend/src/games/solitaire/play/use-solitaire-play.ts,64,1,64,1,"/**
  * 直前の、山を押した操作の知らせ。`id` は押すたびに変わり、同じ山を続けて押しても別の操作として見分けられる。
  * - `source-selected` / `source-deselected`: 置き元を選んだ・選ぶのをやめた。
  * - `invalid`: 押した山を置き元に選べないか、選んだ置き元から押した山へ置けない。盤面は変わらない。
  * - `moved`: 手を打った。`stateBefore` は打つ前の盤面。
- */",一部違反,[19-01 / 一部違反] 各 union の意味と stateBefore は型・selectPileInPlay の分岐から分かる。操作IDを毎回変えて同じ山への操作も識別する理由だけ nextOperationId の加算箇所へ移す。,19-01.csv:64:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 各 union の意味と stateBefore は型・selectPileInPlay の分岐から分かる。操作IDを毎回変えて同じ山への操作も識別する理由だけ nextOperationId の加算箇所へ移す。,19-01.csv:64:1,照合済み,完了,不要な説明を削除し、理由をconst operationId = nextOperationId.current++の直前へ移動。
 07-0034,frontend/src/games/solitaire/problem/difficulty-analysis.ts,24,1,23,1,"/**
  * 1問の難易度の分析。
  * - `invalid`: 解き筋が見つからない。
  * - `analyzed`: `traps` は、罠を調べたとき（`needsSolitaireTrapAnalysis`）だけある。段 T だけで分類が決まる配り方は、
  *   解法器も読むモデルも流さない（段が1の配り方は、素朴な解き方の勝ち筋がそのまま解き筋なので成立とする）。
  * 網が大きすぎて段が決まらないことは `natural.tiers` の `null` で表し、分類が評価不能にする。
- */",一部違反,[19-01 / 一部違反] invalid/analyzed と null の契約は union・analyzeSolitaireDifficulty の分岐で表現。段1の勝ち筋が成立性を保証するため解法器を省く理由は早期returnの直上に、分類方針は PZL-016 難易度に置く。,19-01.csv:24:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] invalid/analyzed と null の契約は union・analyzeSolitaireDifficulty の分岐で表現。段1の勝ち筋が成立性を保証するため解法器を省く理由は早期returnの直上に、分類方針は PZL-016 難易度に置く。,19-01.csv:24:1,照合済み,完了,不要な説明を削除し、理由をif (!needsSolitaireTrapAnalysis(natural))の直前へ移動。
 07-0035,frontend/src/games/solitaire/problem/difficulty-analysis.ts,72,1,67,1,"/**
  * 1問の難易度の特徴（段 T と、罠の後の進み G）を最初から求める。定義は導入調査の難易度の資料
  * （`docs/パズル/導入調査/ソリティア/ソリティア難易度.md` の版7）で、値は調査コードの期待値と一致させてある。
- */",一部違反,[19-01 / 一部違反] 段TとGを求めることは analyzeSolitaireDifficulty の呼出しと型で表現。版7との対応・期待値の出所は difficulty-analysis.test.ts:13 と research-reference.json に置く。重複説明を削除。,19-01.csv:72:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 段TとGを求めることは analyzeSolitaireDifficulty の呼出しと型で表現。版7との対応・期待値の出所は difficulty-analysis.test.ts:13 と research-reference.json に置く。重複説明を削除。,19-01.csv:72:1,照合済み,完了,削除。調査版との対応はdifficulty-analysis.test.ts・research-reference.jsonへ集約済み。
 07-0036,frontend/src/games/solitaire/problem/generation/card-tables.ts,93,1,88,1,"/**
  * 組札へ運んでも解ける見込みを失わない札（列へ戻す手があっても成り立つ条件）。
  * 数が2以下か、反対の色の2マークの組札がその1つ下まで、同じ色のもう1マークが2つ下まで進んでいる札。
  * このとき、その札の上に乗り得る札はすべて組札にあり、列に残す理由が無い。
- */",一部違反,[19-01 / 一部違反] 安全条件の数値は isSafeToFoundation の分岐にあるため重複。列へ戻す手を許しても解ける可能性が失われないこととその理由は難易度資料§3.3に裏付けがあり、理由のみ残す。,19-01.csv:93:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 安全条件の数値は isSafeToFoundation の分岐にあるため重複。列へ戻す手を許しても解ける可能性が失われないこととその理由は難易度資料§3.3に裏付けがあり、理由のみ残す。,19-01.csv:93:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0037,frontend/src/games/solitaire/problem/generation/card-tables.ts,129,1,123,1,"/**
  * 列の札を1文字ずつにした文字列。文字の順は札の番号の順なので、文字列の大小は札の並びの大小と同じ。
  * 読むモデルと素朴な解き方の網は局面ごとに鍵を作るので、配列を作らずに文字を足していく。
- */",一部違反,[19-01 / 一部違反] 文字列化は encodeCards の実装で分かる。札番号順と辞書順が一致する不変条件、局面ごとの中間配列を避ける理由だけ残す。,19-01.csv:129:1,照合済み,未着手,
-07-0038,frontend/src/games/solitaire/problem/generation/card-tables.ts,141,1,135,1,/** 列 `left` が列 `right` より前に並ぶか。札の番号を奥から順に比べ、短い方が先に尽きれば前（`encodeCards` の文字列の大小と同じ）。 */,一部違反,[19-01 / 一部違反] 比較の手順は関数のループと長さ比較にある。encodeCards の文字列比較と同順になることは createColumnsKey の正規化の前提なので残す。,19-01.csv:141:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 文字列化は encodeCards の実装で分かる。札番号順と辞書順が一致する不変条件、局面ごとの中間配列を避ける理由だけ残す。,19-01.csv:129:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0038,frontend/src/games/solitaire/problem/generation/card-tables.ts,141,1,135,1,/** 列 `left` が列 `right` より前に並ぶか。札の番号を奥から順に比べ、短い方が先に尽きれば前（`encodeCards` の文字列の大小と同じ）。 */,一部違反,[19-01 / 一部違反] 比較の手順は関数のループと長さ比較にある。encodeCards の文字列比較と同順になることは createColumnsKey の正規化の前提なので残す。,19-01.csv:141:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0039,frontend/src/games/solitaire/problem/generation/card-tables.ts,161,1,154,1,"/**
  * 列を並べ替えて同じになる局面を同じとみなす鍵。列の並びと組札で決まる（山札の中身は列と組札から決まる）。
  * 列を札の並びの小さい順に並べて札を1字ずつ区切りの字でつなぎ、組札の枚数を1字ずつ足す。
  * 読むモデルは局面ごとに鍵を作るので、列ごとの文字列を作らずに1つの文字列にする。
- */",一部違反,[19-01 / 一部違反] 同一視の根拠（列の並びを無視・山札の中身が残りで決まる）は難易度資料§2.2/3.3とコードで裏付けられる。文字列生成手順の言い換えは削除し、局面同一視と中間文字列を作らない理由だけ残す。,19-01.csv:161:1,照合済み,未着手,
-07-0040,frontend/src/games/solitaire/problem/generation/natural-graph.test.ts,8,3,8,3,// 4変種がどれも段1・変種で段が変わる・どれも段3 の配り方の代表。網を作るのは重いので、1つの配り方につき1回だけ作る。,一部違反,[19-01 / 一部違反] 代表seedの選定理由（段1・変種依存・段3）を保持する。高負荷ゆえ1回だけ生成する理由は必要だが、実行回数そのものは map で分かる。seedに意味のある名前を付ける。,19-01.csv:8:3,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 同一視の根拠（列の並びを無視・山札の中身が残りで決まる）は難易度資料§2.2/3.3とコードで裏付けられる。文字列生成手順の言い換えは削除し、局面同一視と中間文字列を作らない理由だけ残す。,19-01.csv:161:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0040,frontend/src/games/solitaire/problem/generation/natural-graph.test.ts,8,3,8,3,// 4変種がどれも段1・変種で段が変わる・どれも段3 の配り方の代表。網を作るのは重いので、1つの配り方につき1回だけ作る。,一部違反,[19-01 / 一部違反] 代表seedの選定理由（段1・変種依存・段3）を保持する。高負荷ゆえ1回だけ生成する理由は必要だが、実行回数そのものは map で分かる。seedに意味のある名前を付ける。,19-01.csv:8:3,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0041,frontend/src/games/solitaire/problem/generation/natural-graph.ts,15,1,15,1,"/**
  * 試すモデル（素朴な解き方）の網。素朴な解き方は、置ける手だけを打ち、置ける手が無いときだけ実際の山札の順で1枚めくる。
  * 導入調査の調査コード `solitaire_difficulty.py` の `nat_candidates`・`natural_graph` ほかを、手の並びと網の作り方まで同じに移したもの。
  * 網の節点の順は、読むモデルへ問い合わせる順を決め、打ち切りに効くので、変えると分類が変わる。
- */",一部違反,[19-01 / 一部違反] 試すモデルの定義はPZL-016段階設計と難易度資料§3.1にあり重複。版7の調査との比較を保つため手・節点の生成順を固定する理由はlistNaturalMovesとbuildNaturalGraphの該当箇所に残す。分類が必ず変わるとの断定は資料の順序感度試験（分類変化0・幅変化あり）に照らし「打ち切り結果に影響し得る」とする。,19-01.csv:15:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 試すモデルの定義はPZL-016段階設計と難易度資料§3.1にあり重複。版7の調査との比較を保つため手・節点の生成順を固定する理由はlistNaturalMovesとbuildNaturalGraphの該当箇所に残す。分類が必ず変わるとの断定は資料の順序感度試験（分類変化0・幅変化あり）に照らし「打ち切り結果に影響し得る」とする。,19-01.csv:15:1,照合済み,完了,削除し生成順の根拠を07-0044と07-0043へ集約。素朴な解き方はPZL-016・難易度資料§3.1に記載済み。
 07-0042,frontend/src/games/solitaire/problem/generation/natural-graph.ts,21,1,21,1,"/**
  * 素朴な局面。列は並べ替えて同じになる局面を同じとみなすので、網の節点では列を並べ替えた形（`createNaturalState`）で持つ。
  * `stockReversed` は山札を逆順に並べたもので、末尾が次にめくる札。`waste` は捨て札で、末尾が一番上。
- */",一部違反,[19-01 / 一部違反] 列の正規化はcreateNaturalStateと難易度資料§3.1で確認。stockReversed/wasteの末尾の説明は取り出し処理で表せる。鍵の同一視に列の位置を含めないという前提を正規化箇所に残す。,19-01.csv:21:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 列の正規化はcreateNaturalStateと難易度資料§3.1で確認。stockReversed/wasteの末尾の説明は取り出し処理で表せる。鍵の同一視に列の位置を含めないという前提を正規化箇所に残す。,19-01.csv:21:1,照合済み,完了,不要な説明を削除し、理由をencoded.sortの直前へ移動。
 07-0043,frontend/src/games/solitaire/problem/generation/natural-graph.ts,66,1,57,1,"/**
  * 素朴な解き方で行ける局面の網。節点は、置ける手が1つ以上ある局面（めくりを済ませた後）。`nodes` の順は網を作った順。
  * `root` が勝ち・詰みのこともある。節点が上限を超えたら、作るのをやめて `complete` を偽にする。
- */",一部違反,[19-01 / 一部違反] root・completeの説明は型とbuildNaturalGraphの早期return/上限判定で表現済み。めくり済みの局面だけを節点にする前提と節点順を保持する必要性だけを構築処理に残す。,19-01.csv:66:1,照合済み,未着手,
-07-0044,frontend/src/games/solitaire/problem/generation/natural-graph.ts,102,1,93,1,/** 素朴な解き方の置ける手。並びは組札へ・並びを動かす・捨て札を列へ、の順で、末尾に PF を足す。 */,一部違反,[19-01 / 一部違反] 列挙順は実装のpush順と略号で追える。版7の探索順の再現・打ち切り感度の理由だけ残す。,19-01.csv:102:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] root・completeの説明は型とbuildNaturalGraphの早期return/上限判定で表現済み。めくり済みの局面だけを節点にする前提と節点順を保持する必要性だけを構築処理に残す。,19-01.csv:66:1,照合済み,完了,"不要な説明を削除し、理由をnodes.set(state.key,の直前へ移動。"
+07-0044,frontend/src/games/solitaire/problem/generation/natural-graph.ts,102,1,93,1,/** 素朴な解き方の置ける手。並びは組札へ・並びを動かす・捨て札を列へ、の順で、末尾に PF を足す。 */,一部違反,[19-01 / 一部違反] 列挙順は実装のpush順と略号で追える。版7の探索順の再現・打ち切り感度の理由だけ残す。,19-01.csv:102:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0045,frontend/src/games/solitaire/problem/generation/natural-graph.ts,245,1,236,1,"/**
  * 置ける手が出るまでめくる。置ける手が無いまま1周したら詰み。
  * 1周の後さらに1回めくってから詰みとする（調査コードの `_nat_advance` と同じ。増えた局面は1周の中で調べた局面と同じなので、
  * 詰みかどうかは変わらない）。
- */",一部違反,[19-01 / 一部違反] 通常のめくりと詰みの条件はadvanceNaturalStateのループで表現済み。1周後の余分なめくりを調査に合わせる理由と結果を変えない根拠（難易度資料§3.1）はflipsの上限の直上に残す。,19-01.csv:245:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 通常のめくりと詰みの条件はadvanceNaturalStateのループで表現済み。1周後の余分なめくりを調査に合わせる理由と結果を変えない根拠（難易度資料§3.1）はflipsの上限の直上に残す。,19-01.csv:245:1,照合済み,完了,不要な説明を削除し、調査版と余分なめくりの根拠をflipsの上限判定直前へ移動。
 07-0046,frontend/src/games/solitaire/problem/generation/natural-graph.ts,311,1,300,1,"/**
  * 素朴な解き方で行ける局面の網を作る。同じ局面（列の並び替えで同じものを含む）へ進む手は1つの手として数える。
  * 素朴な手は打つたびに「組札の枚数×3 + 正しく重なった組 − 正しくない組 + 列の札の数」が増えるので、網は輪を持たない。
- */",一部違反,[19-01 / 一部違反] 網の生成と重複除去はbuildNaturalGraphとreachedで表現。非循環性は増加量による論証（難易度資料§3.1）であり、位相順に依存する後段を理解するのに必要なので残す。,19-01.csv:311:1,照合済み,未着手,
-07-0047,frontend/src/games/solitaire/problem/generation/natural-graph.ts,394,1,383,1,/** 根から行ける節点を、子が親より後に来る順で返す。 */,一部違反,[19-01 / 一部違反] 関数名だけでは順序の契約が曖昧。topologicalOrderFromRoot等の名前にし、非循環性に依拠する理由は311の根拠を参照させる。子が親より後という契約を名前で表せれば削除。,19-01.csv:394:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 網の生成と重複除去はbuildNaturalGraphとreachedで表現。非循環性は増加量による論証（難易度資料§3.1）であり、位相順に依存する後段を理解するのに必要なので残す。,19-01.csv:311:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0047,frontend/src/games/solitaire/problem/generation/natural-graph.ts,394,1,383,1,/** 根から行ける節点を、子が親より後に来る順で返す。 */,一部違反,[19-01 / 一部違反] 関数名だけでは順序の契約が曖昧。topologicalOrderFromRoot等の名前にし、非循環性に依拠する理由は311の根拠を参照させる。子が親より後という契約を名前で表せれば削除。,19-01.csv:394:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0048,frontend/src/games/solitaire/problem/generation/natural-graph.ts,489,1,475,1,"/**
  * 安全な組札送りがある節点では、安全な組札送りだけを打つ網（2つ以上あれば、どれを先に打ってもよい）。
  * 安全な札を必ずすぐ組札へ送る人の道筋で、アプリが安全な札を自動で組札へ送るときの網と同じ。
- */",一部違反,[19-01 / 一部違反] safe.lengthによる枝の絞り方はコードで表現。安全な札を先に送る遊び方を検証する意図はPZL-016段階設計に既記載。自動送りと同じという比喩は本番が自動送りしないため削除。,19-01.csv:489:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] safe.lengthによる枝の絞り方はコードで表現。安全な札を先に送る遊び方を検証する意図はPZL-016段階設計に既記載。自動送りと同じという比喩は本番が自動送りしないため削除。,19-01.csv:489:1,照合済み,完了,削除。枝の制限は実装、安全な札を先に送る意図はPZL-016段階設計に記載済み。実装と異なる自動送りの比喩も削除。
 07-0049,frontend/src/games/solitaire/problem/generation/reading-model.ts,19,1,19,1,"/**
  * 読むモデル（人間向けの解法器）。山札を「いつでも取れる札の集まり」（`pool`）として扱う。
  * 1枚ずつ何周でもめくれるので、山札と捨て札のどの札もめくり進めれば捨て札の一番上に出せ、1枚取っても残りの巡回の順は
  * 変わらない。列は全部表なので、山札の中身は見えている札の残りとして分かる。
  * 導入調査の調査コード `solitaire_difficulty.py` の `Solver`・`AliveOracle` を、手の並びと探索の順まで同じに移したもの。
  * 探索の順は打ち切り（局面数の上限）に効くので、変えると分類が変わる。
- */",一部違反,[19-01 / 一部違反] 山札のモデル化の理由はPZL-016出題方針と難易度資料§2.2にある。調査版7との同一順で有限探索を再現する必要性のみlistMoves/solve/queryの該当処理に残す。順序を変えると必ず分類が変わるとは資料から確定できず、打ち切り・幅への影響に表現を改める。,19-01.csv:19:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 山札のモデル化の理由はPZL-016出題方針と難易度資料§2.2にある。調査版7との同一順で有限探索を再現する必要性のみlistMoves/solve/queryの該当処理に残す。順序を変えると必ず分類が変わるとは資料から確定できず、打ち切り・幅への影響に表現を改める。,19-01.csv:19:1,照合済み,完了,削除。山札の抽象化はPZL-016と難易度資料§2.2、探索順の根拠は07-0053へ集約。
 07-0050,frontend/src/games/solitaire/problem/generation/reading-model.ts,60,1,49,1,"/**
  * 解法器の手の範囲。
  * - `partial`: 並びの途中から動かす手を打つ。`back`: 組札から列へ戻す手を打つ。
@@ -170,45 +170,45 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * - `partialFilter`: 並びの途中から動かす手の枝刈り。`v2` は、出てくる札がほかの列へ動ける場合を外し、同じ数・同じ色の
  *   もう1枚が山札か組札にあるときは、その上に乗せる札が今あるときだけ打つ（遅延の議論で、使う直前まで遅らせた解き方が残る）。
  * - `backChain`: 組札の一番上を、山札・組札の札の足場の上へ戻す手（BC）も打つ。規則の手をすべて表すのに要る。
- */",一部違反,[19-01 / 一部違反] 各オプションの挙動はlistMovesの分岐で表現できる。v2の遅延による探索完全性の理由とBCを含める理由（難易度資料§3.3）を枝刈り・BCの生成箇所に残す。,19-01.csv:60:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 各オプションの挙動はlistMovesの分岐で表現できる。v2の遅延による探索完全性の理由とBCを含める理由（難易度資料§3.3）を枝刈り・BCの生成箇所に残す。,19-01.csv:60:1,照合済み,完了,"不要な説明を削除し、理由をif (partialFilter === ""v1"")の直前へ移動。 関連箇所にも理由を分けて配置。"
 07-0051,frontend/src/games/solitaire/problem/generation/reading-model.ts,186,3,171,3,"/**
    * 行き止まり: 並びの始まりの札 x（K 以外）が、同じ列のより奥に同じマークの小さい札を持ち、x を置ける2枚がどちらも
    * 同じ列のより奥にある（組札から戻さないなら、組札にあるものも）局面は解けない。
-   */",一部違反,[19-01 / 一部違反] isDeadの条件はコードにある。奥の同スートの小さい札と両方の置き先が阻まれていると解けない論拠（難易度資料§3.3）を残す。back=falseで組札にある置き先を除く理由もその条件の直上に置く。,19-01.csv:186:3,照合済み,未着手,
-07-0052,frontend/src/games/solitaire/problem/generation/reading-model.ts,279,3,263,3,/** `card`（山札か組札の札）の上に、今動かせる列の札か、同じ条件を満たす山札・組札の札を乗せられるか。 */,一部違反,[19-01 / 一部違反] movable/reserve/hasUserの再帰が探索手順を表す。遅延枝刈りで「置いても使える札がない」手を除く理由はpartialFilterの呼出し箇所に残す（難易度資料§3.3）。,19-01.csv:279:3,照合済み,未着手,
-07-0053,frontend/src/games/solitaire/problem/generation/reading-model.ts,315,3,299,3,/** 局面から打てる手と、打った後の局面。調査コードと同じく、優先度の順に並べる（同じ優先度の中は作った順）。 */,一部違反,[19-01 / 一部違反] listMovesとReadingSuccessor型が手と後続局面を表す。生成順固定の理由は619のsort直上に集約。,19-01.csv:315:3,照合済み,未着手,
+   */",一部違反,[19-01 / 一部違反] isDeadの条件はコードにある。奥の同スートの小さい札と両方の置き先が阻まれていると解けない論拠（難易度資料§3.3）を残す。back=falseで組札にある置き先を除く理由もその条件の直上に置く。,19-01.csv:186:3,照合済み,完了,不要な説明を削り、非自明な理由に限定。 関連箇所にも理由を分けて配置。
+07-0052,frontend/src/games/solitaire/problem/generation/reading-model.ts,279,3,263,3,/** `card`（山札か組札の札）の上に、今動かせる列の札か、同じ条件を満たす山札・組札の札を乗せられるか。 */,一部違反,[19-01 / 一部違反] movable/reserve/hasUserの再帰が探索手順を表す。遅延枝刈りで「置いても使える札がない」手を除く理由はpartialFilterの呼出し箇所に残す（難易度資料§3.3）。,19-01.csv:279:3,照合済み,完了,削除。再帰の手順は実装、遅延枝刈りの根拠は07-0050に集約。
+07-0053,frontend/src/games/solitaire/problem/generation/reading-model.ts,315,3,299,3,/** 局面から打てる手と、打った後の局面。調査コードと同じく、優先度の順に並べる（同じ優先度の中は作った順）。 */,一部違反,[19-01 / 一部違反] listMovesとReadingSuccessor型が手と後続局面を表す。生成順固定の理由は619のsort直上に集約。,19-01.csv:315:3,照合済み,完了,不要な説明を削除し、理由をout.sortの直前へ移動。
 07-0054,frontend/src/games/solitaire/problem/generation/reading-model.ts,773,1,753,1,"/**
  * 解けるかの問い合わせ（規則で打てる手をすべて使う読むモデル）。同じ配り方の中で、解けないと確かめた局面
  * （探し切って勝ちが無かった探索で訪れた局面はすべて解けない）、勝ちへ続く道の上の局面、打ち切った局面を覚え、次の問い合わせに使う。
  * 1回の問い合わせは `limit` 局面で打ち切り、1問の合計が `budget` 局面を超えたら、それ以降は問い合わせずに打ち切りとする。
- */",一部違反,[19-01 / 一部違反] キャッシュの正当性（全探索で敗なら訪問全局面が敗、勝ちへの道上は勝ち）を残す。limit/budgetや各キャッシュの列挙は型とqueryの条件で表現できるため削除。,19-01.csv:773:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] キャッシュの正当性（全探索で敗なら訪問全局面が敗、勝ちへの道上は勝ち）を残す。limit/budgetや各キャッシュの列挙は型とqueryの条件で表現できるため削除。,19-01.csv:773:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0055,frontend/src/games/solitaire/problem/generation/solution-replay.ts,16,1,16,1,"/**
  * 読むモデルの解き筋を、配った盤面から遊ぶ画面と同じ規則（`applySolitaireMove`）で1手ずつ打ち直し、52枚を組札に置けるかを確かめる。
  * 読むモデルは山札を「いつでも取れる札の集まり」として扱うので、山札の札を使う手の前には、その札が捨て札の一番上に出るまで山札を押す。
  * 足場（`chain`）の札は、動かす札より先に、動かす先の列へ下から順に置く。どこかで打てない手があれば `false`。
- */",一部違反,[19-01 / 一部違反] applySolitaireMoveによる再生・false・52枚の検証は関数とテストが表す。抽象化した山札の取り出しと足場を実際の操作列へ展開する必要性はPZL-016出題方針と難易度資料§2.2に裏付けがある。bringToWasteとchain.reduceの直上に必要な理由のみ残す。,19-01.csv:16:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] applySolitaireMoveによる再生・false・52枚の検証は関数とテストが表す。抽象化した山札の取り出しと足場を実際の操作列へ展開する必要性はPZL-016出題方針と難易度資料§2.2に裏付けがある。bringToWasteとchain.reduceの直上に必要な理由のみ残す。,19-01.csv:16:1,照合済み,完了,不要な説明を削除し、理由をconst presses = state.stock.lengthの直前へ移動。 関連箇所にも理由を分けて配置。
 07-0056,frontend/src/games/solitaire/problem/generation/solution-search.ts,8,1,8,1,"/**
  * 解けるかを確かめる解法器の手の範囲と上限。調査コードの `survey` と同じく狭い手の範囲から順に解き、
  * どれでも解き筋が見つからなければ、規則の手をすべて使う読むモデル（`resurvey5`）で解き直す。
- */",一部違反,[19-01 / 一部違反] 候補ごとに狭い手から広い手へ探索する順は配列とfindSolitaireSolutionで表現済み。調査のsurvey/resurvey5と一致させる理由（難易度資料§5.1・旧モデルで見つからない候補の再探索）を残す。必要なら段ごとに名前を付ける。,19-01.csv:8:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 候補ごとに狭い手から広い手へ探索する順は配列とfindSolitaireSolutionで表現済み。調査のsurvey/resurvey5と一致させる理由（難易度資料§5.1・旧モデルで見つからない候補の再探索）を残す。必要なら段ごとに名前を付ける。,19-01.csv:8:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0057,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,18,1,18,1,"/**
  * 致命の手と、罠の後の進み G。導入調査の調査コード `solitaire_difficulty.py` の `label_graph`・`fatal_depths`・
  * `fatal_depths_grouping`・`real_choices`・`fatal_depths_v7`（分類に使う量だけ）を移したもの。
  * 札は、読むモデルで解ける（`true`）・解けない（`false`）・打ち切り（`null`）。
- */",一部違反,[19-01 / 一部違反] 関数の由来は版7のテスト・資料で確認できるがファイル冒頭の列挙は重複。true/false/nullは型とqueryで表せる。調査版との対応が必要な非自明なアルゴリズムに参照を局所化する。,19-01.csv:18:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 関数の由来は版7のテスト・資料で確認できるがファイル冒頭の列挙は重複。true/false/nullは型とqueryで表せる。調査版との対応が必要な非自明なアルゴリズムに参照を局所化する。,19-01.csv:18:1,照合済み,完了,削除。調査版との対応は難易度資料・research-referenceと検証テスト、札付けの手続きはlabelNaturalGraph直上の既存コメントに集約。
 07-0058,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,137,1,135,1,"/**
  * 罠の後の進み G の幅と、致命の手の数。区切り方の両端で求める。
  * - `fine`: 規則の1手で区切った G_f。下端は、確かな致命の手の G の最大と、確かな致命の選びの鎖からの下限の大きい方。
  * - `choice`: 本当の選ぶ所（手の行き先が違う所）から数えた G_b。
  * どちらも `sure` は確かな致命の手（選び）の数、`possible` はあり得る致命の手（選び）の数。
  * 本当の G は、どの区切り方・どの打ち切りの札付けでも［`fine.low`, `choice.high`］に入る。
- */",一部違反,[19-01 / 一部違反] 各フィールドの意味・集計式はmeasureTrapDepthsと名前付き型で表す。真のGがfine.low〜choice.highに収まる不変条件（難易度資料§3.5/3.6）は上下界を使う分類処理へ移し残す。Gの製品上の意味はPZL-016に置く。,19-01.csv:137:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 各フィールドの意味・集計式はmeasureTrapDepthsと名前付き型で表す。真のGがfine.low〜choice.highに収まる不変条件（難易度資料§3.5/3.6）は上下界を使う分類処理へ移し残す。Gの製品上の意味はPZL-016に置く。,19-01.csv:137:1,照合済み,完了,削除。fine.lowとchoice.highが真のGを挟む不変条件はdifficulty.tsのfindTrapBand直上に既記載。
 07-0059,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,186,1,183,1,"/**
  * 罠の後の進み G を求める。致命の手は、解ける局面から解けない局面へ移る素朴な手。G は、致命の手の後、素朴な解き方で
  * どう続けても詰むまでに組札に置かれる札の枚数の最小を、数え始めの局面から数えたもの。
- */",一部違反,[19-01 / 一部違反] 致命の手とGの製品上の定義はPZL-016段階設計と難易度資料§3.4に置く。手続きの要約が要るなら下界・上界と区切りの違いに絞り、該当処理へ。,19-01.csv:186:1,照合済み,未着手,
-07-0060,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,344,1,339,1,/** 読むモデルの1回の問い合わせと、1問の合計の局面数の上限（調査で決めた値。打ち切りは1回だけ流す）。 */,一部違反,[19-01 / 一部違反] 定数名が問い合わせ上限と合計上限を表すため説明は不要。版7の有限探索と一致させる必要性（難易度資料§3.3/3.6）のみ残し、打ち切りを再試行しない理由はReadingOracleのunknownKeysの処理側に置く。,19-01.csv:344:1,照合済み,未着手,
-07-0061,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,360,1,350,1,/** 解けると確かめた配り方の、段2・段3 の網に読むモデルで解けるかの札を付け、罠の後の進みを求める。 */,一部違反,[19-01 / 一部違反] 札付けとGの計算は関数の呼出しで表現。根が解けると確定済みで段2/3だけという入力前提はlabelNaturalGraphのroot=trueの直上に残す（analyzeSolitaireDifficultyが事前にfindSolitaireSolutionを検証）。,19-01.csv:360:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 致命の手とGの製品上の定義はPZL-016段階設計と難易度資料§3.4に置く。手続きの要約が要るなら下界・上界と区切りの違いに絞り、該当処理へ。,19-01.csv:186:1,照合済み,完了,削除。致命の手とGの定義はPZL-016段階設計と難易度資料§3.4に記載済み。
+07-0060,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,344,1,339,1,/** 読むモデルの1回の問い合わせと、1問の合計の局面数の上限（調査で決めた値。打ち切りは1回だけ流す）。 */,一部違反,[19-01 / 一部違反] 定数名が問い合わせ上限と合計上限を表すため説明は不要。版7の有限探索と一致させる必要性（難易度資料§3.3/3.6）のみ残し、打ち切りを再試行しない理由はReadingOracleのunknownKeysの処理側に置く。,19-01.csv:344:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。 関連箇所にも理由を分けて配置。
+07-0061,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,360,1,350,1,/** 解けると確かめた配り方の、段2・段3 の網に読むモデルで解けるかの札を付け、罠の後の進みを求める。 */,一部違反,[19-01 / 一部違反] 札付けとGの計算は関数の呼出しで表現。根が解けると確定済みで段2/3だけという入力前提はlabelNaturalGraphのroot=trueの直上に残す（analyzeSolitaireDifficultyが事前にfindSolitaireSolutionを検証）。,19-01.csv:360:1,照合済み,完了,"不要な説明を削除し、理由をconst label = new Map<string, booleanの直前へ移動。"
 07-0062,frontend/src/games/solitaire/problem/generation/trap-analysis.ts,387,1,377,1,"/**
  * 確かな致命の手の後の作業量（検査 A5 で、G が作業量の言い換えになっていないかを見るためのもの。分類には使わない）。
  * どれも、G が最大の確かな致命の手（規則の1手で区切る。鎖からの下限は含めない。同じ G なら詰むまでの手が多い方）の、
@@ -219,66 +219,66 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * - `safePlacements`: 組札へ置いた札のうち、安全な組札送りで置いた札の数。
  * - `chosenPlacements`: 組札へ置いた札のうち、強制手でも安全な組札送りでもない手で置いた札の数。
  * 確かな致命の手が無ければ `null`。
- */",一部違反,[19-01 / 一部違反] 各フィールドの数え方・同値時の比較・nullはextendTrapPathとmeasureTrapWorkの実装とテストで表す。A5用で分類に使わない用途と、同じ実在する続け方で計測する理由は難易度資料§16.6で裏付けられる。measureTrapWork側に理由だけ残す。,19-01.csv:387:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 各フィールドの数え方・同値時の比較・nullはextendTrapPathとmeasureTrapWorkの実装とテストで表す。A5用で分類に使わない用途と、同じ実在する続け方で計測する理由は難易度資料§16.6で裏付けられる。measureTrapWork側に理由だけ残す。,19-01.csv:387:1,照合済み,完了,不要な説明を削除し、理由をexport function measureTrapWorkの直前へ移動。
 07-0063,frontend/src/games/solitaire/problem/problem-pool.ts,22,1,22,1,"/**
  * 事前生成した問題集の1問。候補番号（identity の `seed` を数にしたもの）と、作業の量の `extraMoveCount` の組。
  * 配り方は候補番号から配り直せるので、問題を復元するのに分析を走らせない。作業の量は解き筋を探さないと求まらないので、
  * 生成のときに数えて持つ。各レベルの並びは候補番号の順（`scripts/generate-solitaire-problem-pool.ts`）。
- */",一部違反,[19-01 / 一部違反] タプルの要素と候補番号順は名前・テストで表現済み。配り直しだけで復元できるのに対して作業量は解法探索を必要とするため事前に保存する理由は残す。,19-01.csv:22:1,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] タプルの要素と候補番号順は名前・テストで表現済み。配り直しだけで復元できるのに対して作業量は解法探索を必要とするため事前に保存する理由は残す。,19-01.csv:22:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0064,frontend/src/games/solitaire/problem/workload.ts,3,1,3,1,"/**
  * 配り方を解き切る作業の量。速さの基準時間を配り方ごとに決めるために使い、難易度そのものは表さない。
  * - `extraMoveCount`: 問題集を作るときに見つけた解き筋で、52枚を組札へ運ぶ手のほかに打つ手の数。列から列へ動かして札を
  *   掘り出す手、山札の札を列へ置く手、組札の札を列へ戻す手と、戻した札をもう一度組札へ運ぶ手を数える。山札を押す手は数えない。
  *   解き筋は最短ではないが、どの配り方も同じ探し方で見つける（`generation/solution-workload.ts`）。
- */",一部違反,[19-01 / 一部違反] 基準時間と難易度を分ける意図はPZL-016評価に明記済み。手の列挙・山札操作除外はsolution-workloadとテストで表現する。最短解を要求せず同一の探索条件で比較する根拠は問題集生成の探索順とPZL-016評価に置く。説明の重複を削除。,19-01.csv:3:1,照合済み,未着手,
-07-0065,frontend/src/games/solitaire/puzzle/card.ts,79,1,76,1,/** 札を `<数><マーク>` の字にする（`AS`・`10H`・`KC`）。導入調査の資料と同じ書き方。 */,一部違反,[19-02 / 一部違反] 数とマークの連結はテンプレート式とrankTexts/suitTextsで読める。調査コードsolitaire_difficulty.pyのcard_textと同じ形式を使う外部資料との互換性だけ残す,19-02.csv:79:1,照合済み,未着手,
-07-0066,frontend/src/games/solitaire/puzzle/foundation-progress.test.ts,41,3,41,3,// 詰んだ局面と、同じ局面での foundation_progress_reachable（20万局面まで）の答え。山札と捨て札の札は `pool` にまとめてある。,一部違反,[19-02 / 一部違反] 20万局面の独立した判定による期待値の出所はPythonで8件すべて再現し一致。残す。poolの構造説明はfixtureとstock:poolの写像で読めるため削除,19-02.csv:41:3,照合済み,未着手,
+ */",一部違反,[19-01 / 一部違反] 基準時間と難易度を分ける意図はPZL-016評価に明記済み。手の列挙・山札操作除外はsolution-workloadとテストで表現する。最短解を要求せず同一の探索条件で比較する根拠は問題集生成の探索順とPZL-016評価に置く。説明の重複を削除。,19-01.csv:3:1,照合済み,完了,削除。基準時間と難易度を分ける意図はPZL-016評価、手の数え方はsolution-workloadとテストに記載済み。最短を求めない同一探索条件は難易度資料に集約。
+07-0065,frontend/src/games/solitaire/puzzle/card.ts,79,1,76,1,/** 札を `<数><マーク>` の字にする（`AS`・`10H`・`KC`）。導入調査の資料と同じ書き方。 */,一部違反,[19-02 / 一部違反] 数とマークの連結はテンプレート式とrankTexts/suitTextsで読める。調査コードsolitaire_difficulty.pyのcard_textと同じ形式を使う外部資料との互換性だけ残す,19-02.csv:79:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0066,frontend/src/games/solitaire/puzzle/foundation-progress.test.ts,41,3,41,3,// 詰んだ局面と、同じ局面での foundation_progress_reachable（20万局面まで）の答え。山札と捨て札の札は `pool` にまとめてある。,一部違反,[19-02 / 一部違反] 20万局面の独立した判定による期待値の出所はPythonで8件すべて再現し一致。残す。poolの構造説明はfixtureとstock:poolの写像で読めるため削除,19-02.csv:41:3,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0067,frontend/src/games/solitaire/puzzle/foundation-progress.test.ts,326,1,316,1,"/**
  * 山札と捨て札を並びのまま扱って、山札をめくる・戻すを何回か打ってから、山札を押す手でない手を1つ打って行ける局面の、列と組札。
  * めくる・戻すを続けると、山札と捨て札の並びは n + 1 回（n は山札と捨て札の枚数）で元に戻る。
- */",一部違反,[19-02 / 一部違反] listOrderedNextColumnsAndFoundationsの転送前のめくり・戻しと出力は実装に重複。n+1回で巡回するため初期局面とn回後までを調べれば十分という停止境界の理由だけcycleLengthの直上へ,19-02.csv:326:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] listOrderedNextColumnsAndFoundationsの転送前のめくり・戻しと出力は実装に重複。n+1回で巡回するため初期局面とn回後までを調べれば十分という停止境界の理由だけcycleLengthの直上へ,19-02.csv:326:1,照合済み,完了,不要な説明を削除し、理由をconst cycleLength =の直前へ移動。
 07-0068,frontend/src/games/solitaire/puzzle/foundation-progress.ts,31,1,24,1,"/**
  * 探す局面。山札と捨て札は、何周でもめくれるのでどの札もいつでも取り出せ、並びは行ける局面を変えない。
  * そこで列と組札だけを持ち、山札と捨て札の札は、列にも組札にも無い札の集まりとして扱う。
  * 列は札ごとに1文字（文字の番号 − `cardCodeOffset` が札の番号）の文字列で、一番奥の札が先頭。
  * `foundations` は `solitaireSuits` の順のマークごとの組札の枚数。
- */",一部違反,[19-02 / 一部違反] 何周でもめくれるため山札の順を捨てても到達可能性が変わらない理由はPZL-016と後継集合比較テストに裏付けがあり探索表現の選択理由として残す。文字コード・マーク順はencodeCard/decodeCard/createSearchNodeと型へ,19-02.csv:31:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 何周でもめくれるため山札の順を捨てても到達可能性が変わらない理由はPZL-016と後継集合比較テストに裏付けがあり探索表現の選択理由として残す。文字コード・マーク順はencodeCard/decodeCard/createSearchNodeと型へ,19-02.csv:31:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0069,frontend/src/games/solitaire/puzzle/foundation-progress.ts,74,1,66,1,"/**
  * 列を入れ替えて同じになる局面に同じ鍵を付けるための、局面の符号。札ごとに、列でその上に重なる札の文字（列の一番手前なら
  * `columnTopCode`、列に無ければ `outsideColumnsCode`）を並べ、組札の枚数を足す。どの札も1つの列にしか無いので、
  * 上に重なる札をたどると、列の並びを問わず列の中身が決まる。1手で変わるのは高々3文字なので、次の局面の符号は差分で作る。
- */",一部違反,[19-02 / 一部違反] 列の置換に不変な鍵と札の一意性から隣接関係で列が復元できる理由、転送で変更する位置が限られるため差分で作る理由は残す。符号の定義はwriteSearchKeyCodesと定数で表現し適切な関数直上へ,19-02.csv:74:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 列の置換に不変な鍵と札の一意性から隣接関係で列が復元できる理由、転送で変更する位置が限られるため差分で作る理由は残す。符号の定義はwriteSearchKeyCodesと定数で表現し適切な関数直上へ,19-02.csv:74:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0070,frontend/src/games/solitaire/puzzle/foundation-progress.ts,118,1,110,1,"/**
  * 1つの局面から、規則の手をすべて1手ずつ打った次の局面を探す。次の局面は鍵を先に作り、まだ調べていない局面だけを作って積む。
  * 空いた列は列の並びを問わず同じなので、空いた列へ置く手は最初の空いた列への1つにまとめる。
  * 一番奥から K で始まる並びを空いた列へ動かす手は、列を入れ替えるだけなので打たない。
- */",一部違反,[19-02 / 一部違反] 鍵を先に作って未訪問だけ積むことはofferに明示。空列の同値性から最初の空列だけ探索する理由はfirstEmptyColumnIndexの利用箇所へ。底のKを丸ごと移す制約はrules.tsと同じなので重複を削除,19-02.csv:118:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 鍵を先に作って未訪問だけ積むことはofferに明示。空列の同値性から最初の空列だけ探索する理由はfirstEmptyColumnIndexの利用箇所へ。底のKを丸ごと移す制約はrules.tsと同じなので重複を削除,19-02.csv:118:1,照合済み,完了,不要な説明を削除し、理由をlet firstEmptyColumnIndex = -1の直前へ移動。
 07-0071,frontend/src/games/solitaire/puzzle/foundation-progress.ts,414,1,391,1,"/**
  * 組札に `targetCount` 枚以上を置いた局面へ、規則の手順で行けるかを、枝刈りをせずに深さ優先で探す。
  * 調べた局面の数が `maxVisitedStates` を超えたら探すのをやめ、`unknown` を返す。
- */",一部違反,[19-02 / 一部違反] 枝刈りのない深さ優先探索という全体像は複雑な探索の短い要約として有用だが、到達条件・上限・unknownはtargetCount/maxVisitedStatesとwhile分岐・テストで読める。要約だけに絞る,19-02.csv:414:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 枝刈りのない深さ優先探索という全体像は複雑な探索の短い要約として有用だが、到達条件・上限・unknownはtargetCount/maxVisitedStatesとwhile分岐・テストで読める。要約だけに絞る,19-02.csv:414:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0072,frontend/src/games/solitaire/puzzle/rules.test.ts,476,1,476,1,"/**
  * 規則を札ごとに直に当てはめて、打てる手を総当たりで並べる。列のどの札からでも、置き先のどれへでも動かしてみて、
  * 動かす札が赤黒交互・降順に重なり、置き先に重なる（空いた列なら K で、その下に札がある）なら打てる手とする。
  * 組札へは1枚だけ、そのマークの次の数の札を置ける。
- */",一部違反,[19-02 / 一部違反] 独立した総当たりを照合用に用いる手続きの要約は有用。個別の赤黒・降順・K・組札条件はsitsOn/fitsColumnとループ・各規則テストで表現済みなので削る,19-02.csv:476:1,照合済み,未着手,
-07-0073,frontend/src/games/solitaire/puzzle/rules.ts,25,1,24,1,/** 札を置ける山。組札へは札のマークの組札へ置くので、どのマークの組札かを持たない。 */,一部違反,[19-02 / 一部違反] 置き先の型の言い換えは不要。foundationにsuitを持たせない理由は札自身のマークから決める契約にあり、pile-selection.test.tsで別マークを押す例を確認できる。型選択の理由だけ残す,19-02.csv:25:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 独立した総当たりを照合用に用いる手続きの要約は有用。個別の赤黒・降順・K・組札条件はsitsOn/fitsColumnとループ・各規則テストで表現済みなので削る,19-02.csv:476:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0073,frontend/src/games/solitaire/puzzle/rules.ts,25,1,24,1,/** 札を置ける山。組札へは札のマークの組札へ置くので、どのマークの組札かを持たない。 */,一部違反,[19-02 / 一部違反] 置き先の型の言い換えは不要。foundationにsuitを持たせない理由は札自身のマークから決める契約にあり、pile-selection.test.tsで別マークを押す例を確認できる。型選択の理由だけ残す,19-02.csv:25:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0074,frontend/src/games/solitaire/puzzle/rules.ts,101,1,92,1,"/**
  * 列から別の列へ動かせる札の枚数。動かす並びの一番奥の札は、置き先の手前の札に重ねられる札か、置き先が空なら K に限る。
  * 並びの中の札は数がどれも違うので、置き先に重ねられる札は高々1枚に決まる。
  * 一番奥から K で始まる列を丸ごと空いた列へ動かす手は、列を入れ替えるだけで盤面が変わらないので打てない。
- */",一部違反,[19-02 / 一部違反] 枚数・重ねられる条件はfindSolitaireRunStartとfitsで表現済み。降順により置ける札が高々1枚なので最初の一致で返せる理由、列置換だけになる底のKを除く理由を各条件直上へ,19-02.csv:101:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 枚数・重ねられる条件はfindSolitaireRunStartとfitsで表現済み。降順により置ける札が高々1枚なので最初の一致で返せる理由、列置換だけになる底のKを除く理由を各条件直上へ,19-02.csv:101:1,照合済み,完了,不要な説明を削除し、理由をconst fits =の直前へ移動。
 07-0075,frontend/src/games/solitaire/score.ts,21,1,20,1,"/**
  * 山札を押す手でない手を1手取り消すごとに減らす点。取り消さずに基準時間の2.5倍かけて運び切ったプレイと、基準時間で10手
  * 取り消したプレイが同じ点になる重さに置く。読み違いを待ったで戻すと、解けなくした手まで中央値9手戻る（導入調査の計測7）。
- */",一部違反,[19-02 / 一部違反] 1手3点と基準時間2.5倍対10手の関係は採点式から導けるのでテストで表す。中央値9手という導入調査の計測7に基づく係数選択の根拠は採点設計資料に置くか係数直上に絞る,19-02.csv:21:1,照合済み,未着手,
-07-0076,frontend/src/games/solitaire/session/session.test.ts,15,1,15,1,// 調査コード solitaire_difficulty.py の deal(3)。列1の ♥A は、最初から組札へ送れる。,一部違反,[19-02 / 一部違反] solitaire_difficulty.pyのdeal(3)を実行し全列・山札の一致を確認。fixture再現の出所は残す。♥Aを運べることはheartAceToFoundationと適用テストで表現済み,19-02.csv:15:1,照合済み,未着手,
-07-0077,frontend/src/games/solitaire/tutorial/tutorial.test.ts,287,1,272,1,/** 読みの手順を終えるどの道筋でも届く、手を離したときの進行。動かせる札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。 */,一部違反,[19-02 / 一部違反] listHandOffsが転送手ごとに進行を返すことはmapで読める。読みの開始盤面で1手だけ列挙すれば全終了経路を覆える前提はPZL-016と読み手順の終了テストに裏付けがあり残す,19-02.csv:287:1,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 1手3点と基準時間2.5倍対10手の関係は採点式から導けるのでテストで表す。中央値9手という導入調査の計測7に基づく係数選択の根拠は採点設計資料に置くか係数直上に絞る,19-02.csv:21:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0076,frontend/src/games/solitaire/session/session.test.ts,15,1,15,1,// 調査コード solitaire_difficulty.py の deal(3)。列1の ♥A は、最初から組札へ送れる。,一部違反,[19-02 / 一部違反] solitaire_difficulty.pyのdeal(3)を実行し全列・山札の一致を確認。fixture再現の出所は残す。♥Aを運べることはheartAceToFoundationと適用テストで表現済み,19-02.csv:15:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0077,frontend/src/games/solitaire/tutorial/tutorial.test.ts,287,1,272,1,/** 読みの手順を終えるどの道筋でも届く、手を離したときの進行。動かせる札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。 */,一部違反,[19-02 / 一部違反] listHandOffsが転送手ごとに進行を返すことはmapで読める。読みの開始盤面で1手だけ列挙すれば全終了経路を覆える前提はPZL-016と読み手順の終了テストに裏付けがあり残す,19-02.csv:287:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0078,frontend/src/games/solitaire/tutorial/tutorial.test.ts,385,1,366,1,"/**
  * 手を離した盤面から、組札から戻す手を含めて届く盤面。全部は数え切れないので、近い盤面から `limit` まで集め、
  * さらに、組札から戻せるときは半分の割合で戻す手を選ぶ道筋を `walkLength` 手たどって、組札を深く崩した盤面も集める。
- */",一部違反,[19-02 / 一部違反] 近傍探索と組札を崩す偏り付き標本を併用する目的は全探索でない検証の根拠として残す。limit/walkLength・0.5の説明は名前と実装で表現する,19-02.csv:385:1,照合済み,未着手,
-07-0079,frontend/src/games/solitaire/tutorial/tutorial.test.ts,1310,7,1262,7,// 手を離した盤面の近くの、組札から戻した盤面を含む標本。山札と捨て札が空の盤面は「山札にも捨て札にも札が無い場合」で確かめる。,一部違反,"[19-02 / 一部違反] 近傍の標本はsampleStatesWithReturns(10,0)とreturnedのexpectで読める。山札と捨て札が空のケースを別テストに委ねる検証分担だけ必要なら残す",19-02.csv:1310:7,照合済み,未着手,
+ */",一部違反,[19-02 / 一部違反] 近傍探索と組札を崩す偏り付き標本を併用する目的は全探索でない検証の根拠として残す。limit/walkLength・0.5の説明は名前と実装で表現する,19-02.csv:385:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0079,frontend/src/games/solitaire/tutorial/tutorial.test.ts,1310,7,1262,7,// 手を離した盤面の近くの、組札から戻した盤面を含む標本。山札と捨て札が空の盤面は「山札にも捨て札にも札が無い場合」で確かめる。,一部違反,"[19-02 / 一部違反] 近傍の標本はsampleStatesWithReturns(10,0)とreturnedのexpectで読める。山札と捨て札が空のケースを別テストに委ねる検証分担だけ必要なら残す",19-02.csv:1310:7,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0080,frontend/src/games/solitaire/tutorial/tutorial.ts,128,1,98,1,"/**
  * 組札を途中まで積み上げた盤面。列の J・Q・K と、山札の K♦、捨て札の 9♥・10♥ の11枚を組札へ運び切ると完成する。
  * 札を全部配った盤面から始めると、解き終えるまでに100手を超えるので、本番と同じ52枚の盤面のまま、組札へ運び終えた札を除いて小さくする。
@@ -293,7 +293,7 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * 列3: Q♦ K♣
  * 列4〜7: 空き
  * ```
- */",一部違反,[19-03 / 一部違反] 配札図・11枚・上札の制約はstartStateと手順テストで表す。途中まで積む理由はPZL-016に既記載、100手超の記載はソリティア実装前提調査125行にもあるが正本の定性的説明で足りる。並びを断つ配置と山札1枚のfixture設計理由は選択と山札復帰を成立させる制約として近くに簡潔に残す。,19-03.csv:128:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 配札図・11枚・上札の制約はstartStateと手順テストで表す。途中まで積む理由はPZL-016に既記載、100手超の記載はソリティア実装前提調査125行にもあるが正本の定性的説明で足りる。並びを断つ配置と山札1枚のfixture設計理由は選択と山札復帰を成立させる制約として近くに簡潔に残す。,19-03.csv:128:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0081,frontend/src/games/solitaire/tutorial/tutorial.ts,181,1,150,1,"/**
  * - 操作: 列1 の手前の Q♠ を、J♠ の載った組札へ運ぶ。運ぶと、Q♥ が列1 の手前に出る。
  * - 重ねる: Q♥ を列3 の K♣ の上に置く。K♥ が列1 の手前に出る。
@@ -308,38 +308,38 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
  * J♥ は、どの順に進めても2枚以上の並びのいちばん手前から組札へ運ぶので、並びを選んで組札を押すと手前の札だけを運ぶことを、
  * 手を離すときに伝える。手を引く間には、並びのいちばん手前の札を組札へ運べる盤面が無い。
- */",一部違反,[19-03 / 一部違反] 各手順の列番号・札・順はstepsとstartStateの言い換え、読み・手離しの方針はPZL-016とtutorial.test.tsの全経路確認に記載。具体的にJ♥を並びから運ぶ必要が生じるfixture選択理由のみstartState近くに残し、他を削除。,19-03.csv:181:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 各手順の列番号・札・順はstepsとstartStateの言い換え、読み・手離しの方針はPZL-016とtutorial.test.tsの全経路確認に記載。具体的にJ♥を並びから運ぶ必要が生じるfixture選択理由のみstartState近くに残し、他を削除。,19-03.csv:181:1,照合済み,完了,不要な説明を削除し、理由をconst startState:の直前へ移動。
 07-0082,frontend/src/games/solitaire/tutorial/tutorial.ts,330,1,298,1,"/**
  * 入口から完成までの段。どの手順も1つと、読みの手順を始めてから組札へ運ぶ札を、1枚目を除いて1枚ずつ数える。
  * 1枚目を除くのは、読みの手順を組札へ運んで終えたときに、その札と手順で2つ進まないようにするため。
- */",一部違反,[19-03 / 一部違反] 総段数の計算説明は式と名前で表す。読みの手順と最初の組札1枚を二重加算しないための-1は非自明な理由なのでその項の近くに残す。,19-03.csv:330:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 総段数の計算説明は式と名前で表す。読みの手順と最初の組札1枚を二重加算しないための-1は非自明な理由なのでその項の近くに残す。,19-03.csv:330:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0083,frontend/src/games/solitaire/tutorial/tutorial.ts,342,1,309,1,"/**
  * 印の山を押して、手順の手を打ったか。組札は本番ではどれを押しても札のマークの組札へ運ぶが、手を引いている間は印の組札だけを受け付ける。
- */",一部違反,[19-03 / 一部違反] 印の山と実際の手の照合は関数名・比較で表現済み。本番の組札押下と印付きの違いはtutorial.test.tsの組札押下テストで確認できるが、isSameSolitairePileを先に要求する理由は非自明。該当ifの上にその理由だけ残す。,19-03.csv:342:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 印の山と実際の手の照合は関数名・比較で表現済み。本番の組札押下と印付きの違いはtutorial.test.tsの組札押下テストで確認できるが、isSameSolitairePileを先に要求する理由は非自明。該当ifの上にその理由だけ残す。,19-03.csv:342:1,照合済み,完了,"不要な説明を削除し、理由をif (!isSameSolitairePile(pile, mark.pile))の直前へ移動。"
 07-0084,frontend/src/games/solitaire/tutorial/tutorial.ts,408,1,370,1,"/**
  * 手順で伝えた手か。選んで囲む札をそのまま動かす手で、組札へ運ぶ手、並びを丸ごと列へ動かす手（K から始まる並びを空いた列へ、を含む）、
  * 捨て札のいちばん上を動かす手。読みの手順で山札をめくらせない「動かせる札がある」を、この手で決める。
  * 並びの途中から動かす手は、同じ札を2つの列の間で行き来させ続けられ、入れるとめくれる時が来なくなるので入れない。
  * 並びのいちばん手前の札だけを組札へ運ぶ手は、手を離すときに伝えるので入れない。組札から戻す手も入れない。
- */",一部違反,[19-03 / 一部違反] isTaughtTransferの判定内容は実装で表現、手離しの時期はPZL-016へ。途中の並びを許すと往復できて山札をめくれなくなる理由はtutorial.test.tsの803行付近で確認でき、findTransferOperation除外条件の近くに残す。,19-03.csv:408:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] isTaughtTransferの判定内容は実装で表現、手離しの時期はPZL-016へ。途中の並びを許すと往復できて山札をめくれなくなる理由はtutorial.test.tsの803行付近で確認でき、findTransferOperation除外条件の近くに残す。,19-03.csv:408:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0085,frontend/src/games/solitaire/tutorial/tutorial.ts,928,1,828,1,"/**
  * 終えた手順と、読みの手順を始めてから組札へ運んだ札の数で進む。1手で進むのは1つまでにする。
  * 読みの手順は、組札へ運んで終えても列に置いて終えても1つ進む。読みの手順を始めてから組札へ運んだ1枚目は、組札へ運んで終えたときは
  * 読みの手順の1つに、列に置いて終えたときは手を離した後に運んだ1枚目として、進めずに数える。
  * 組札から戻しても下げず、戻した札をもう一度運んでも進めない。
- */",一部違反,[19-03 / 一部違反] stepIndexとmostFoundationCardCountの式および非減少テストで進捗説明は表せる。1手を二重に数えないために読み開始後の1枚目を除く理由は330行と重複するので式の近く1か所に集約。,19-03.csv:928:1,照合済み,未着手,
-07-0086,frontend/src/games/solitaire/tutorial/tutorial.ts,1022,1,917,1,/** 組札に無い札の数。1手で組札へ運べる札は1枚までなので、解き終えるまでの手数はこれより少なくならない。 */,一部違反,[19-03 / 一部違反] countLooseCardsの列・山札・捨て札の総数説明は実装の再掲。1手で最大1枚しか組札へ運べない下界の理由はfindShortestClearのestimate付近に残す（rules.tsの組札移動と対応）。,19-03.csv:1022:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] stepIndexとmostFoundationCardCountの式および非減少テストで進捗説明は表せる。1手を二重に数えないために読み開始後の1枚目を除く理由は330行と重複するので式の近く1か所に集約。,19-03.csv:928:1,照合済み,完了,削除。最初の1枚を除く理由は07-0082に集約。進捗の非減少はテストで表現済み。
+07-0086,frontend/src/games/solitaire/tutorial/tutorial.ts,1022,1,917,1,/** 組札に無い札の数。1手で組札へ運べる札は1枚までなので、解き終えるまでの手数はこれより少なくならない。 */,一部違反,[19-03 / 一部違反] countLooseCardsの列・山札・捨て札の総数説明は実装の再掲。1手で最大1枚しか組札へ運べない下界の理由はfindShortestClearのestimate付近に残す（rules.tsの組札移動と対応）。,19-03.csv:1022:1,照合済み,完了,削除。1手で最大1枚という下界の理由は07-0087へ集約。
 07-0087,frontend/src/games/solitaire/tutorial/tutorial.ts,1031,1,926,1,"/**
  * 組札から戻す手を除いて、`start` から解き終えるまでの最短の手順の、最初の手と手数。最初の手は `canStartWith` の手に限る。
  * 解き終えた盤面なら最初の手は `null`。解けなければ `null`。
  * 手数と組札に無い札の数の和が小さい盤面から順に調べる（A*）。組札に無い札の数は1手で1つまでしか減らないので、
  * 最初に解き終えた盤面に着いた手順が最短になる。手を離した後の盤面では、組札の札を列へ全部戻していても、調べる盤面がわずかで済む。
- */",一部違反,[19-03 / 一部違反] 引数・戻り値・除外条件は型とコードで表す。A*の評価値と下界が1手で最大1減るため最初のゴールが最短となる説明は探索の非自明な要約として残す。探索盤面がわずかという計測値のない主張は削除。,19-03.csv:1031:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 引数・戻り値・除外条件は型とコードで表す。A*の評価値と下界が1手で最大1減るため最初のゴールが最短となる説明は探索の非自明な要約として残す。探索盤面がわずかという計測値のない主張は削除。,19-03.csv:1031:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0088,frontend/src/games/solitaire/ui/SolitaireCardText.tsx,33,1,32,1,"/**
  * 札の名前を含む言葉。マークは本番の札と同じ描いた形で、字の高さに合わせて描き、読み上げには字のマークを渡す。
  * 字のマークは、書体によって大きさと形がそろわず、絵文字にもなるので描き替える。
  * 描いたマークの前後では行を折れるので、数とマークと直後の助詞を折らない1つの塊にし、札の名前を行の途中で分けない。
- */",一部違反,[19-03 / 一部違反] SVG利用と読み上げ、nowrapは実装とSolitaireCardText.test.tsxで表現。書体差と絵文字化を避ける理由はSolitaireSuitMarkとソリティア実装前提調査118行に既記載。インラインSVGの前後で札名が分断されないように助詞までまとめる理由だけnowrap付近に残す。,19-03.csv:33:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] SVG利用と読み上げ、nowrapは実装とSolitaireCardText.test.tsxで表現。書体差と絵文字化を避ける理由はSolitaireSuitMarkとソリティア実装前提調査118行に既記載。インラインSVGの前後で札名が分断されないように助詞までまとめる理由だけnowrap付近に残す。,19-03.csv:33:1,照合済み,完了,不要な説明を削除し、理由を// biome-ignore lint/suspicious/noArrayIndexKey: 言葉の中の区切りの直前へ移動。
 07-0089,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope.tsx,10,1,10,1,"/**
  * 遊び方の図の札の幅の決め方。
  * - `example`: ルールと操作の例。スマートフォンでは本番の札（幅 390px の画面で約 50px）と同じ物に見える大きさにし、
@@ -351,38 +351,38 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * - `flowFrame`: 採点の流れの図のコマ。2つの山の姿2つと矢印1つが面に収まる大きさにし、例の札より大きくしない。
  *   矢印の名前は3文字までの行なので矢印の列に 2.625rem、姿と矢印の間（2 × 8px）と、コマの中の山の間（2 × 4px）と、
  *   詰めた卓の地の縁（4 × 4px）で 40px を取る。
- */",一部違反,[19-03 / 一部違反] 各モードの目的は型名とGAME-007へ。式の値と上限はfigureCardWidthsを名前付き定数に分けて表す。幅40pxと高さ24pxの内訳および矢印・余白の幾何学制約は数値の根拠として式の上に残す。390px時の本番幅上限50pxはboard-geometryの(390-16-24)/7で確認、例の幅44pxは--spacing(11)で表現。,19-03.csv:10:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 各モードの目的は型名とGAME-007へ。式の値と上限はfigureCardWidthsを名前付き定数に分けて表す。幅40pxと高さ24pxの内訳および矢印・余白の幾何学制約は数値の根拠として式の上に残す。390px時の本番幅上限50pxはboard-geometryの(390-16-24)/7で確認、例の幅44pxは--spacing(11)で表現。,19-03.csv:10:1,照合済み,完了,不要な説明を削除し、理由をconst figureCardWidths =の直前へ移動。
 07-0090,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth.tsx,22,1,17,1,"/**
  * 置き場所の `FigureCardSizeScope` が決めた札の幅を測り、その幅で図を描く。盤面の部品は札の幅を数で受けるので、
  * 幅を CSS で決めたまま、場所を取らない見えない物の幅を測って渡す。置き場所のコンテナの幅で決まる大きさも、図を描く所で測る。
  * 描く前に測るので、最初の描画から測った幅で見せる。
  * 測った札の幅と山の間は、共通の部品が読む単位（`--how-to-play-unit`）と単位の間（`--how-to-play-unit-gap`）としても中の図に渡す。
- */",一部違反,[19-03 / 一部違反] 数値の盤面APIにCSSで決まった幅を渡すために不可視プローブを測る理由と初回描画前にuseLayoutEffectを使う理由は非自明。測定と変数設定の該当箇所に移す。変数名・コンテナ幅の再掲は削除。,19-03.csv:22:1,照合済み,未着手,
-07-0091,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/GoalPlayback.test.tsx,63,1,61,1,/** 運んでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */,一部違反,[19-03 / 一部違反] querySkipTargetのlabel検索と表示期間はテストで表現。読み上げから外した要素なのでrole検索ではなくlabelを使う理由はHowToPlayGoalFrameの実装に照らして近くに残す。,19-03.csv:63:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 数値の盤面APIにCSSで決まった幅を渡すために不可視プローブを測る理由と初回描画前にuseLayoutEffectを使う理由は非自明。測定と変数設定の該当箇所に移す。変数名・コンテナ幅の再掲は削除。,19-03.csv:22:1,照合済み,完了,不要な説明を削除し、理由をuseLayoutEffect(() => の直前へ移動。
+07-0091,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/GoalPlayback.test.tsx,63,1,61,1,/** 運んでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */,一部違反,[19-03 / 一部違反] querySkipTargetのlabel検索と表示期間はテストで表現。読み上げから外した要素なのでrole検索ではなくlabelを使う理由はHowToPlayGoalFrameの実装に照らして近くに残す。,19-03.csv:63:1,照合済み,完了,不要な説明を削除し、理由をreturn screen.queryByLabelTextの直前へ移動。
 07-0092,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/GoalPlayback.tsx,16,1,15,1,"/**
  * 手と手の間。52枚を運ぶ76手を、ほかのゲームのゴールの盤面と同じく数秒で見せるため、終盤ほど速く流す。
  * 最初の手は、札が移る動き（200ms）に、列や捨て札からどの組札へ運んだかを目で追える間を足した長さにし、手ごとに
  * `GOAL_MOVE_INTERVAL_DECAY` を掛けて縮め、`GOAL_MOVE_INTERVAL_MIN_MS` で止める。終盤は前の札が組札に着く前に次の札が動き出す。
- */",一部違反,[19-03 / 一部違反] 間隔減衰の式と定数、終盤短縮テストの再掲を削除。52枚の長い手順を数秒に収め、移動完了前にも次の札を動かす間隔を選んだ理由は実装の間合い制約として定数直上に残す。76手という固定値はgoalFigure.moves.lengthで表す。,19-03.csv:16:1,照合済み,未着手,
-07-0093,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard.tsx,32,3,28,3,/** 卓の地の、盤面の周りの幅。採点の流れの図のコマは、狭い面に3つ並べるので詰める。 */,一部違反,[19-03 / 一部違反] groundPaddingのregular/compactは型と定数で表す。狭い採点図を収める設計は採点図側の幅計算（FigureCardSizeScope）に集約、必要なら図の設計意図を文書へ。,19-03.csv:32:3,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 間隔減衰の式と定数、終盤短縮テストの再掲を削除。52枚の長い手順を数秒に収め、移動完了前にも次の札を動かす間隔を選んだ理由は実装の間合い制約として定数直上に残す。76手という固定値はgoalFigure.moves.lengthで表す。,19-03.csv:16:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0093,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard.tsx,32,3,28,3,/** 卓の地の、盤面の周りの幅。採点の流れの図のコマは、狭い面に3つ並べるので詰める。 */,一部違反,[19-03 / 一部違反] groundPaddingのregular/compactは型と定数で表す。狭い採点図を収める設計は採点図側の幅計算（FigureCardSizeScope）に集約、必要なら図の設計意図を文書へ。,19-03.csv:32:3,照合済み,完了,削除。幅の制約はFigureCardSizeScopeの式と07-0089に集約。
 07-0094,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard.tsx,53,1,47,1,"/**
  * 置き元の列の手前から動く札を、置き先の列に動いた後の位置へ薄く描く。本番の選んだ枠は動かせる並び全体を囲むので、
  * そのうち置く所で決まる動く札を、選んだ枠とは別の物（動いた後の姿の予告）として見せる。
  * 薄い札の下に卓の地を敷き、置き先の札が透けて二重に見えないようにする。
- */",一部違反,[19-03 / 一部違反] プレビューの描画手順はrenderLandingPreviewとTouchableExampleのamountテストで表す。選択枠と移動枚数を区別する方針はGAME-007に、半透明札の下に地色を敷いて重なりが二重に見えないようにする実装理由は地色指定の上に残す。,19-03.csv:53:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] プレビューの描画手順はrenderLandingPreviewとTouchableExampleのamountテストで表す。選択枠と移動枚数を区別する方針はGAME-007に、半透明札の下に地色を敷いて重なりが二重に見えないようにする実装理由は地色指定の上に残す。,19-03.csv:53:1,照合済み,完了,"不要な説明を削除し、理由をsolitaireToneClassNames.ground,の直前へ移動。"
 07-0095,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/HowToPlayBoard.tsx,151,1,142,1,"/**
  * 本番の盤面部品で描く、遊び方の盤面。例が使う山だけを、決まった大きさの札で並べ、本番と同じく選び・移し・当てて戻す。
  * 札の無い山の跡は卓の地を透かして描くので、プレイ画面と同じ卓の地を盤面の下に敷く。
  * 手がかりの破線の枠は札の縁と角の丸みに沿わせ、指は札の左下の内側に置く。札の左上には数とマーク、右下には大きなマークがあり、
  * 左下だけが空いているため。札の無い山に手がかりを付ける間は、跡の縁を描かず、破線と線を二重にしない。
  * 動く札を上に描く重なりは盤面の中に閉じ、ゴールの盤面に重ねる飛ばす面など、盤面の外に重ねた物より上に出さない。
- */",一部違反,[19-03 / 一部違反] 本番盤面の共用はGAME-007、印や跡の扱いはpropsとrenderPileMarkの実装で表す。札の数字・マークと重ならない左下を指の位置にする理由、跡の二重線を避けるedgelessPile、isolateで外部のskip面より上に出ない理由はそれぞれの指定の近くに残す。地色の説明はSolitaireBoardの跡の透過と対応する理由だけを地色指定の近くへ。,19-03.csv:151:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 本番盤面の共用はGAME-007、印や跡の扱いはpropsとrenderPileMarkの実装で表す。札の数字・マークと重ならない左下を指の位置にする理由、跡の二重線を避けるedgelessPile、isolateで外部のskip面より上に出ない理由はそれぞれの指定の近くに残す。地色の説明はSolitaireBoardの跡の透過と対応する理由だけを地色指定の近くへ。,19-03.csv:151:1,照合済み,完了,"不要な説明を削除し、理由をsolitaireToneClassNames.ground,の直前へ移動。 関連箇所にも理由を分けて配置。 関連箇所にも理由を分けて配置。 関連箇所にも理由を分けて配置。"
 07-0096,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/RetractionFlows.tsx,22,1,20,1,"/**
  * 取り消した手に数える流れを、始まりのコマから手を打った後のコマへの矢印と、待ったで始まりへ戻す逆向きの矢印でつないだ押せない図で並べる。
  * 待ったの後の姿は始まりのコマと同じなので並べ直さず、狭い画面でも札を例の札と同じ大きさに保つ。
  * 動かす前のコマは置き元を本番の選んだ姿で、めくる前のコマは押した山札を無彩の枠で示す。図の下には流れと、その右に本番の数え方で
  * 数えた取り消した手を添える。待ったの名前はプレイ画面と同じ名前にする。
- */",一部違反,[19-03 / 一部違反] 図の矢印、押せない設定、文言・カウントはHowToPlayFlowFiguresへのpropsで表現。開始と戻した姿が同じためコマを再利用して幅を確保する設計意図はGAME-007の採点図の設計へ、幅の制約はFigureCardSizeScopeの式の近くに残す。重複説明を削除。,19-03.csv:22:1,照合済み,未着手,
+ */",一部違反,[19-03 / 一部違反] 図の矢印、押せない設定、文言・カウントはHowToPlayFlowFiguresへのpropsで表現。開始と戻した姿が同じためコマを再利用して幅を確保する設計意図はGAME-007の採点図の設計へ、幅の制約はFigureCardSizeScopeの式の近くに残す。重複説明を削除。,19-03.csv:22:1,照合済み,要確認,要確認: 始まりと待った後のコマを共用して幅を確保する意図はGAME-007へ引き継ぎ。図の幅制約は07-0089に集約。
 07-0097,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board.ts,116,1,105,1,"/**
  * 山を押す。本番のプレイと同じく、置き元を選び、選ぶのをやめ、手を打ち、受け付けない押し方は盤面も選びも変えない。
  * 例が見せる手のとおりに押したら、手がかりを次の山へ進め、外れたら手がかりを消す。見せる手の途中で最初の形に戻る手（選ぶのを
@@ -391,7 +391,7 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * 盤面が受け付けたことも返し、本番と同じ動きと音に使う。
  */",一部違反 / 違反,"[19-03 / 一部違反] 選択・手がかり・selection返却の手順はapplyPressと条件式およびexample-board.test.tsで表す。invalidでhintStepを保持する理由（選択が残るので続く正しい押下で再開できる）はinvalid分岐の近くに残す。
 [19-04 / 違反] 本番と同じselectSolitairePile、invalid分岐、followedとnextStepの条件は実装・example-board.test.tsの契約。選びを残して続行する意図はPZL-016のプレイ体験とGAME-007の例の方針に置き、ここでは削除。","19-03.csv:116:1
-19-04.csv:116:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:116:1",照合済み,要確認,両判定比較。手順の再掲を削除し、invalidで進みを維持する局所理由のみ残した。遊び方の体験意図はGAME-007へ引き継ぎ（要確認）。
 07-0098,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board.ts,151,1,140,1,"/**
  * 押す所の手がかりを付ける山。例が見せる手を押していく途中なら、次に押す山に付ける。押し終えた後と、見せる手から外れた後は付けない。
  * 選んでいる間に受け付けない山を押した後は、次に受け付ける押し方（選ぶ・選ぶのをやめる・手を打つ）まで付けない。何も選ばずに
@@ -400,32 +400,32 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * 読めるため。
  */",一部違反 / 違反,"[19-03 / 一部違反] 次の印・選択時の無効押下・初期選択への復帰はgetSolitaireExampleHintPileの条件とテストで表す。✕の例を✓と同様に誘わない設計意図はGAME-007の例・印の方針に移し、無選択の無効押下で手がかりを残す非自明な理由のみ条件の近くに置く。
 [19-04 / 違反] rejectedExample・rejectedPile条件とexample.presses参照およびexample-board.test.tsのヒントケースで表現済み。✕の例を誘導しない体験上の意図はGAME-007またはPZL-016へ。","19-03.csv:151:1
-19-04.csv:151:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:151:1",照合済み,要確認,両判定比較。条件・手順の再掲を削除。無選択時の理由のみ残し、✕の例で誘導しない方針はGAME-007へ引き継ぎ（要確認）。
 07-0099,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board.ts,180,1,169,1,"/**
  * 例が見せる、札を動かす手の置き元と置き先。最初から選んでいる置き元か最初に押す山を置き元にし、その後に押す山のうち、山札でも置き元でも
  * ない最初の山を置き先にする（選ぶのをやめてから選び直す手は飛ばす）。札を動かす手を見せない例は `null`。
  */",一部違反 / 違反,"[19-03 / 一部違反] 最初の山・selectedSource・stock除外の説明はfindExampleTrialで明白。置き元と同じ山への押下は選択解除・再選択であって置き先ではないため除くという理由だけfind条件に添える。
 [19-04 / 違反] first/restとsource選択、findの除外条件が説明を表す。必要ならfindFirstTransferTrialに改名し選択解除のケースをテストへ。","19-03.csv:180:1
-19-04.csv:180:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:180:1",照合済み,完了,両判定比較。処理の再掲を削除し、置き元を除外する局所理由だけ残した。
 07-0100,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board.ts,274,1,252,1,"/**
  * 最後に打った手が、例が見せる手（置き元から置き先へ）か。打った後に別の山を選んだり弾かれたりしても、試した手の結果は変わらないので、
  * 別の手を打つ（打った札を元の所へ戻すなど）までは打った手とみなす。
  */",一部違反 / 違反,"[19-03 / 一部違反] lastMoveの比較は関数名・実装で表せる。選び直しや無効操作をしても試した手の結果を維持する理由はlastMove保持の設計に関わるのでapplyPressまたは方針文書に集約する。
 [19-04 / 違反] lastMoveの保持はapplyPressとexample-board.test.tsのhasPlayedExampleTrialのケースで表現済み。結果を保持する体験の決まりはGAME-007へ。","19-03.csv:274:1
-19-04.csv:274:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:274:1",照合済み,要確認,両判定比較。lastMoveの比較説明を削除し、保持の理由をapplyPressへ集約。体験の決まりはGAME-007へ引き継ぎ（要確認）。
 07-0101,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board.ts,293,1,271,1,"/**
  * 最後に打った手で札を置いた列。選んでいる間と最初の盤面に戻った後は `null`。何も選ばずに札の無い山を押して弾かれても、
  * 盤面は変わらないので、置いた列のまま返す（対の例の `hasPlayedExampleTrial` と同じく、試した手の結果を残す）。
  * 列ごとの答えでは、置いた列に試した手の結果を付ける。
  */",一部違反 / 違反,"[19-03 / 一部違反] findExamplePlacedColumnのnull条件は実装・テストで表せる。無効押下で結果を残す意図は274行と重複するので一箇所に集約し、列ごとの答えに使うことはlistColumnAnswersで表現済み。
 [19-04 / 違反] selectedSourceとlastMoveと初期盤面のガードおよびfindExamplePlacedColumnテストで表現。判定を付ける場所は呼出側の表示契約へ。","19-03.csv:293:1
-19-04.csv:293:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:293:1",照合済み,完了,両判定比較。条件と表示処理の再掲を削除。結果を保持する理由は07-0100でapplyPressへ集約。
 07-0102,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board.ts,351,1,325,1,"/**
  * 最初の形から変わったか。最初の盤面から変わったときと、例が見せる手から外れた山を選んでいるときに変わったとみなす。
  * 見せる手のとおりに選んだ・選ぶのをやめた・弾かれただけでは変わったとみなさない。同じ山をもう一度押せば戻せるため。
  */",一部違反 / 違反,"[19-03 / 一部違反] hasExampleBoardChangedの条件とテストで変化判定は表現。見せる手に沿う選択は再押下だけで元に戻せるのでリセットを有効にしないという意図は非自明。例のリセット方針をGAME-007に置き、実装理由を条件近くに集約。
 [19-04 / 違反] isSameSolitaireStateとhintStepの条件およびhasExampleBoardChangedテストに重複。リセットを出さない意図は遊び方の体験契約へ。","19-03.csv:351:1
-19-04.csv:351:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:351:1",照合済み,要確認,両判定比較。変化判定の再掲を削除し、リセットを有効にしない理由だけ残す。方針はGAME-007へ引き継ぎ（要確認）。
 07-0103,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/use-touchable-example.ts,25,1,24,1,"/**
  * 触れる例の状態。本番のプレイと同じく、押した山を選び、手を打ち、受け付けない山には当てて戻すか揺らす。
  * 音は本番と同じフックで鳴らすので、動きを減らす設定では本番と同じく置けない音を鳴らさない。
@@ -434,41 +434,41 @@ id,path,original_line,original_column,current_line,current_column,comment,verdic
  * 比べて手がかりを進め、盤面が最初の形から変わったかを例を並べる面に知らせる。最初の姿に戻すときは、面が例を作り直す。
  */",一部違反 / 違反,"[19-03 / 一部違反] 本番と同じ遷移と音はGAME-007とuseSolitaireSoundEffects、テストで表す。初期化を初回だけとするのは親のリセットによる再マウント契約（HowToPlayExamplePanel）に依存する理由なのでuseState近くに残す。操作通知とreportChangeの説明は削除。
 [19-04 / 違反] useStateの遅延初期化・press・reportChange・useSolitaireSoundEffects(operation,""playing"",...)に記述済み。再作成と音の共通契約はGAME-007・game-structure.mdおよびテストに置く。","19-03.csv:25:1
-19-04.csv:25:1",照合済み,未着手,同じ座標で判定衝突。根拠を突合して処置を決める
+19-04.csv:25:1",照合済み,完了,両判定比較。操作・音・状態の説明はコードとテストで表現済み。親の再マウントに依存する初期化理由のみ残した。
 07-0104,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards.ts,174,1,154,1,"/**
  * 組札の例の盤面。本番と同じく組札を右上に置き、列を左下に置く。例が使うマークの組札だけを並べる。ほかのマークの組札を並べると、
  * 押しても札のマークの組札へ運ばれて「運べた」と出て、例が教えるマークごとの順と食い違って見えるため。
- */",一部違反,[19-04 / 一部違反] topRow/columnsと単一suitは実装の言い換え。別マークを押しても正しい組札に移るため例を限定する理由はfoundationPressExampleとそのテストに裏付けがあり、レイアウト選択の理由だけ残す。,19-04.csv:174:1,照合済み,未着手,
+ */",一部違反,[19-04 / 一部違反] topRow/columnsと単一suitは実装の言い換え。別マークを押しても正しい組札に移るため例を限定する理由はfoundationPressExampleとそのテストに裏付けがあり、レイアウト選択の理由だけ残す。,19-04.csv:174:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0105,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards.ts,348,1,305,1,"/**
  * 運ぶ順の札ごとの配り先（山札か列の番号）。山札の24枚が運ぶ順の中に散らばるよう、山札の札は順の中に等しい間で置く。
  * 列の札は、運ぶ順に、7つの列のいちばん手前の段・手前から2枚目の段…の順に、段ごとに左の列から置く。
  * どの列も手前の札ほど先に運ぶので、列の札は列を動かす手を打たずに、いちばん手前から組札へ運べる。
- */",一部違反,[19-04 / 一部違反] 等間隔の山札配分・列スロットの生成は式の説明。各列を手前から組札へ直接運べるよう配るという生成方針は非自明で、dealGoalCardsのunshiftとクリアテストで裏付け。方針のみ残す。,19-04.csv:348:1,照合済み,未着手,
-07-0106,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards.ts,373,1,330,1,/** 配ったときの列（奥から手前の順）と山札（めくる順）。列の札は手前から奥へ置いたので、運ぶ順の逆に並べる。 */,一部違反,[19-04 / 一部違反] columns/stockは戻り型に重複。unshiftを選ぶ理由（運ぶ順と逆の配列）だけ該当行に移す。,19-04.csv:373:1,照合済み,未着手,
-07-0107,frontend/src/games/solitaire/ui/SolitairePlay.test.tsx,28,1,28,1,/** 結果画面は記録へのリンクを持つので、ルーターの中で描く。 */,一部違反,[19-04 / 一部違反] MemoryRouterで包む処理は明示。GameResultActionsのホームへのLinkがルーターを必要とする。記録リンクという説明は実装に合わず訂正し、依存の理由だけ残す。,19-04.csv:28:1,照合済み,未着手,
-07-0108,frontend/src/games/solitaire/ui/SolitaireTutorial.test.tsx,168,1,161,1,/** 文を画面に出している要素。札のマークは描いた形と読み上げの字に分けて描くので、要素の中の文字を合わせて読む。 */,一部違反,[19-04 / 一部違反] queryShownTextのreadTextと子要素除外は実装の説明。SolitaireCardTextがSVGと読み上げ字に分割するため要素の文字を結合する理由だけ残す。,19-04.csv:168:1,照合済み,未着手,
-07-0109,frontend/src/games/solitaire/ui/SolitaireTutorial.tsx,284,7,266,7,// 打った手は、それまでのルールに合わない手を直した手なので、動かす間に前の違反の一言を残さない。,一部違反,[19-04 / 一部違反] violated:falseの説明は実装にある。直前の違反を保持した進行から除く理由（成立した手と矛盾する表示防止）だけ残すか、当てて戻した後の移動テストで文言も保証する。,19-04.csv:284:7,照合済み,未着手,
-07-0110,frontend/src/games/solitaire/ui/board/SolitaireBoard.tsx,68,3,59,3,/** 札が無いときに跡の縁を描かない山。遊び方で、押す所の手がかりの破線を跡の縁に重ねる山。 */,一部違反,[19-04 / 一部違反] edgelessPileの型とisEdgeless/edgeで表現済み。遊び方で破線と二重になるのを防ぐ理由はSolitaireEmptySlotのedge適用行に集約。,19-04.csv:68:3,照合済み,未着手,
-07-0111,frontend/src/games/solitaire/ui/board/SolitaireBoard/SolitaireEmptySlot.tsx,12,3,10,3,/** 細い縁を描くか。遊び方で押す所の手がかりの破線を跡の縁に重ねるときは描かず、線を二重にしない。 */,一部違反,[19-04 / 一部違反] edgeの説明はedge&&emptySlotEdgeに重複。破線との二重描画を避ける理由はedgelessPileを渡す側またはedge適用行に残す。,19-04.csv:12:3,照合済み,未着手,
+ */",一部違反,[19-04 / 一部違反] 等間隔の山札配分・列スロットの生成は式の説明。各列を手前から組札へ直接運べるよう配るという生成方針は非自明で、dealGoalCardsのunshiftとクリアテストで裏付け。方針のみ残す。,19-04.csv:348:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0106,frontend/src/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards.ts,373,1,330,1,/** 配ったときの列（奥から手前の順）と山札（めくる順）。列の札は手前から奥へ置いたので、運ぶ順の逆に並べる。 */,一部違反,[19-04 / 一部違反] columns/stockは戻り型に重複。unshiftを選ぶ理由（運ぶ順と逆の配列）だけ該当行に移す。,19-04.csv:373:1,照合済み,完了,不要な説明を削除し、理由をcolumns[source]!.unshiftの直前へ移動。
+07-0107,frontend/src/games/solitaire/ui/SolitairePlay.test.tsx,28,1,28,1,/** 結果画面は記録へのリンクを持つので、ルーターの中で描く。 */,一部違反,[19-04 / 一部違反] MemoryRouterで包む処理は明示。GameResultActionsのホームへのLinkがルーターを必要とする。記録リンクという説明は実装に合わず訂正し、依存の理由だけ残す。,19-04.csv:28:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0108,frontend/src/games/solitaire/ui/SolitaireTutorial.test.tsx,168,1,161,1,/** 文を画面に出している要素。札のマークは描いた形と読み上げの字に分けて描くので、要素の中の文字を合わせて読む。 */,一部違反,[19-04 / 一部違反] queryShownTextのreadTextと子要素除外は実装の説明。SolitaireCardTextがSVGと読み上げ字に分割するため要素の文字を結合する理由だけ残す。,19-04.csv:168:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0109,frontend/src/games/solitaire/ui/SolitaireTutorial.tsx,284,7,266,7,// 打った手は、それまでのルールに合わない手を直した手なので、動かす間に前の違反の一言を残さない。,一部違反,[19-04 / 一部違反] violated:falseの説明は実装にある。直前の違反を保持した進行から除く理由（成立した手と矛盾する表示防止）だけ残すか、当てて戻した後の移動テストで文言も保証する。,19-04.csv:284:7,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0110,frontend/src/games/solitaire/ui/board/SolitaireBoard.tsx,68,3,59,3,/** 札が無いときに跡の縁を描かない山。遊び方で、押す所の手がかりの破線を跡の縁に重ねる山。 */,一部違反,[19-04 / 一部違反] edgelessPileの型とisEdgeless/edgeで表現済み。遊び方で破線と二重になるのを防ぐ理由はSolitaireEmptySlotのedge適用行に集約。,19-04.csv:68:3,照合済み,完了,削除。破線と跡の二重描画を避ける理由は07-0111に集約。
+07-0111,frontend/src/games/solitaire/ui/board/SolitaireBoard/SolitaireEmptySlot.tsx,12,3,10,3,/** 細い縁を描くか。遊び方で押す所の手がかりの破線を跡の縁に重ねるときは描かず、線を二重にしない。 */,一部違反,[19-04 / 一部違反] edgeの説明はedge&&emptySlotEdgeに重複。破線との二重描画を避ける理由はedgelessPileを渡す側またはedge適用行に残す。,19-04.csv:12:3,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0112,frontend/src/games/solitaire/ui/board/SolitaireBoard/SolitaireStockRecycleMark.tsx,6,1,5,1,"/**
  * 空の山札の跡に出す、捨て札を山札へ戻せる印。重ねた札の束と、捨て札の側（右）から山札の側（左）へ向く矢印で描き、
  * アプリの操作の印（回る矢印の「もう一度」「リセット」など）と形で分ける。
  * 線は1つの形で描き、跡の印の半透明の色でも重なった所だけが濃くならないようにする。
- */",一部違反,[19-04 / 一部違反] 印の形・用途はSolitaireStockRecycleMarkとpath・空山札の描画で表す。別操作と区別する体験意図はPZL-016/DESIGNへ。半透明の重なりを防ぐ単一pathの理由はpathの直前に残す。,19-04.csv:6:1,照合済み,未着手,
+ */",一部違反,[19-04 / 一部違反] 印の形・用途はSolitaireStockRecycleMarkとpath・空山札の描画で表す。別操作と区別する体験意図はPZL-016/DESIGNへ。半透明の重なりを防ぐ単一pathの理由はpathの直前に残す。,19-04.csv:6:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0113,frontend/src/games/solitaire/ui/board/SolitaireCardFace.tsx,19,1,18,1,"/**
  * 表向きの札1枚。列では手前の札が奥の札の下の方を覆うので、数とマークは上の帯に書き、奥の札でも読めるようにする。
  * 一番手前の札だけに見える下の方には、マークを大きく描く。
- */",一部違反,[19-04 / 一部違反] 上帯・下側の配置とマークサイズはJSXで表現。重なる札でも識別可能にする体験上の決まりはPZL-016へ、局所的には上帯配置の理由を該当行に残す。,19-04.csv:19:1,照合済み,未着手,
+ */",一部違反,[19-04 / 一部違反] 上帯・下側の配置とマークサイズはJSXで表現。重なる札でも識別可能にする体験上の決まりはPZL-016へ、局所的には上帯配置の理由を該当行に残す。,19-04.csv:19:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0114,frontend/src/games/solitaire/ui/board/SolitaireSuitMark.tsx,3,1,3,1,"/**
  * 札のマークの形（100 × 100 の枠）。書体の字で描くと、マークごとに別の書体へ落ちて大きさと太さがそろわず、iPhone では ♥ と ♦ が
  * 絵文字になることがあるので、4つとも同じ枠に収まる塗りの形で描く。
  * 1つのマークは1つの形にする。重なる形を別々に塗ると、跡の印のような半透明の色では重なった所だけが濃く見える。
  * クラブの3つの円と軸は、重なった所が抜けないように、どれも同じ回り（時計回り）で描く。
- */",一部違反,[19-04 / 一部違反] viewBox/単一pathという事実はコードにある。書体差・絵文字化を避ける方針とSVGで半透明の重なりを防ぐ理由、clubsの同方向パスの理由は具体的な実装制約。ソリティア実装前提調査.mdの118行目は書体差・絵文字化のリスクを記載しており実測結果ではない。リスクの記述に改め、残りの理由を該当pathの近くへ。,19-04.csv:3:1,照合済み,未着手,
-07-0115,frontend/src/games/solitaire/ui/board/SolitaireSuitMark.tsx,25,1,24,1,/** 札のマーク1つ。色は置き場所の文字の色を受け継ぐ。読み上げは札の名前が受け持つので、マークは読み上げない。 */,一部違反,[19-04 / 一部違反] fill=currentColorとaria-hiddenは実装に重複。SolitaireBoardのaria-labelおよびSolitaireCardTextのsr-onlyが札の名称を提供するため二重読み上げを避ける理由のみaria-hiddenの近くへ。,19-04.csv:25:1,照合済み,未着手,
+ */",一部違反,[19-04 / 一部違反] viewBox/単一pathという事実はコードにある。書体差・絵文字化を避ける方針とSVGで半透明の重なりを防ぐ理由、clubsの同方向パスの理由は具体的な実装制約。ソリティア実装前提調査.mdの118行目は書体差・絵文字化のリスクを記載しており実測結果ではない。リスクの記述に改め、残りの理由を該当pathの近くへ。,19-04.csv:3:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0115,frontend/src/games/solitaire/ui/board/SolitaireSuitMark.tsx,25,1,24,1,/** 札のマーク1つ。色は置き場所の文字の色を受け継ぐ。読み上げは札の名前が受け持つので、マークは読み上げない。 */,一部違反,[19-04 / 一部違反] fill=currentColorとaria-hiddenは実装に重複。SolitaireBoardのaria-labelおよびSolitaireCardTextのsr-onlyが札の名称を提供するため二重読み上げを避ける理由のみaria-hiddenの近くへ。,19-04.csv:25:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
 07-0116,frontend/src/games/solitaire/ui/board/selection-frame.ts,9,1,9,1,"/**
  * 置き元に選んだ山の、動かせる札を囲む枠。札を持ち上げずに、札の外側へ縁を付ける。
  * 金の線の内と外を札の黒で挟む。金は卓の緑と明るさが近く、札の黒は札の面と暗い卓の上で沈むので、
  * 卓（明るい・暗い）と札の面のどの上でも、どちらかの色が 3:1 以上の差で見分けられるようにする。
- */",一部違反,[19-04 / 一部違反] 枠の構成はoutline/boxShadowで表現。明暗の卓と札の面のコントラスト確保という二色採用の理由はsolitaire-tone.tsの実色での比は金/黒の順で明卓1.07/7.72、暗卓5.66/1.28、札2.12/15.35。配色要件はPZL-016に、具体色の選択理由は該当行に残す。,19-04.csv:9:1,照合済み,未着手,
-07-0117,frontend/src/games/solitaire/ui/use-solitaire-sound-effects.ts,37,1,37,1,/** 組札へ運ぶ音は1局で52回、終盤には続けて鳴るので、2つのテイクを交互に鳴らす。 */,一部違反,[19-05 / 一部違反] 52枚を運ぶことはPZL-016とカード数定数、交互再生はテストに重複。終盤の連続音を単調にしない選択理由に絞る。ただし組札から戻す手もあるため1局52回との断定は削除,19-05.csv:37:1,照合済み,未着手,
+ */",一部違反,[19-04 / 一部違反] 枠の構成はoutline/boxShadowで表現。明暗の卓と札の面のコントラスト確保という二色採用の理由はsolitaire-tone.tsの実色での比は金/黒の順で明卓1.07/7.72、暗卓5.66/1.28、札2.12/15.35。配色要件はPZL-016に、具体色の選択理由は該当行に残す。,19-04.csv:9:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。
+07-0117,frontend/src/games/solitaire/ui/use-solitaire-sound-effects.ts,37,1,37,1,/** 組札へ運ぶ音は1局で52回、終盤には続けて鳴るので、2つのテイクを交互に鳴らす。 */,一部違反,[19-05 / 一部違反] 52枚を運ぶことはPZL-016とカード数定数、交互再生はテストに重複。終盤の連続音を単調にしない選択理由に絞る。ただし組札から戻す手もあるため1局52回との断定は削除,19-05.csv:37:1,照合済み,完了,不要な説明を削り、非自明な理由に限定。

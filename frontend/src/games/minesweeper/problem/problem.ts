@@ -104,10 +104,6 @@ export function assertMinesweeperProblem(problem: MinesweeperProblem): void {
   }
 }
 
-/**
- * 初期開示状態から、旗もまとめて開く操作も使わずに安全なマスをすべて開くのに要る、開く操作の最小回数。
- * 未開示の0のマスは連鎖で開く範囲ごとに1回、どの連鎖にも含まれない数字のマスは1マスごとに1回と数える（いわゆる 3BV）。
- */
 export function countMinesweeperMinimumOpenCount(
   problem: MinesweeperProblem,
 ): number {

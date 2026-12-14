@@ -30,7 +30,6 @@ const openingTickSounds = [
 ].map(defineSoundEffect);
 const OPENING_TICK_STEP_MS = 28;
 
-/** 粒を1つずつ足す、一度に開いたマスの数の下限。同じ瞬間に盤面で多く開いて見える分だけ音を豊かにする。 */
 const OPENING_TICK_THRESHOLDS = [1, 2, 6, 16] as const;
 
 function getOpeningSoundLayers(openedCellCount: number): SoundLayer[] {

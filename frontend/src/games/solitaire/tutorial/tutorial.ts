@@ -95,21 +95,8 @@ export type SolitaireTutorialSituation = TutorialSituation<
 
 const card = createSolitaireCard;
 
-/**
- * 組札を途中まで積み上げた盤面。列の J・Q・K と、山札の K♦、捨て札の 9♥・10♥ の11枚を組札へ運び切ると完成する。
- * 札を全部配った盤面から始めると、解き終えるまでに100手を超えるので、本番と同じ52枚の盤面のまま、組札へ運び終えた札を除いて小さくする。
- * どの列も、手順で動かす並びのすぐ奥に、その並びと続かない札を置き、選んだときに囲む並びと、手順で動かす札をそろえる。
- * 山札は1枚だけにして、めくる手順で山札が空になり、めくった K♦ を捨て札から動かした後、続く手順で捨て札を山札へ戻せるようにする。
- * 戻す前の捨て札のいちばん上（10♥）は、どこにも置けない。
- *
- * ```text
- * 組札: ♠J ♥8 ♦J ♣J   山札: K♦   捨て札: 9♥ 10♥（下から上へ）
- * 列1: K♥ Q♥ Q♠      （奥から手前へ）
- * 列2: K♠ Q♣ J♥
- * 列3: Q♦ K♣
- * 列4〜7: 空き
- * ```
- */
+// 選択枠と手順で動かす札が一致するように並びを断ち、山札を1枚にしてめくった後に戻す手順を成立させる。
+// 手を離した後にJ♥を並びの手前から組札へ運ぶ必要があり、その操作を手順中には使わない配札にしている。
 const startState: SolitaireState = {
   columns: [
     [card("hearts", 13), card("hearts", 12), card("spades", 12)],
@@ -147,21 +134,6 @@ function transfer(
   return { kind: "transfer", source, destination, cardCount };
 }
 
-/**
- * - 操作: 列1 の手前の Q♠ を、J♠ の載った組札へ運ぶ。運ぶと、Q♥ が列1 の手前に出る。
- * - 重ねる: Q♥ を列3 の K♣ の上に置く。K♥ が列1 の手前に出る。
- * - 並び: 列2 の Q♣・J♥ の並びを、列1 の K♥ の上へまとめて動かす。
- * - 空いた列: 列3 の K♣・Q♥ の並びを列4 へ動かす。Q♦ が列3 の手前に出て、組札へ運べるようになる。
- * - 山札: 山札をめくって K♦ を出す。山札が空になる。
- * - 捨て札: 捨て札のいちばん上の K♦ を、いちばん左の空いた列（列5）に置く。
- * - 山札を戻す: 空の山札を押して、捨て札の 9♥・10♥ を山札へ戻す。
- * - 読み: 印を付けずに、K♠・Q♦ を組札へ運ぶか、Q♦・Q♥ を K♠ の上に、Q♣・J♥ を K♦ の上に置く手を自分で選ばせる。
- *   レベル1を進める読み（動かせる札を先に動かし、動かせる札が無くなったら山札をめくる）を使わせる。伝えたルールでは山札もめくれるが、
- *   動かせる札があるので、読みで札を動かす手に決まる。読みは本番の決まりではなく進め方なので、ルールの並び（振り返り）には入れない。
- * 手を離した後は、どの順に進めても完成する。9♥ と 10♥ は山札をめくると出てくる。
- * J♥ は、どの順に進めても2枚以上の並びのいちばん手前から組札へ運ぶので、並びを選んで組札を押すと手前の札だけを運ぶことを、
- * 手を離すときに伝える。手を引く間には、並びのいちばん手前の札を組札へ運べる盤面が無い。
- */
 const steps: readonly SolitaireTutorialStep[] = [
   {
     message: { headline: "運ぶ札をタップして選択します", detail: null },
@@ -295,10 +267,7 @@ const readingStartFoundationCardCount =
       step.move.destination.pile === "foundation",
   ).length;
 
-/**
- * 入口から完成までの段。どの手順も1つと、読みの手順を始めてから組札へ運ぶ札を、1枚目を除いて1枚ずつ数える。
- * 1枚目を除くのは、読みの手順を組札へ運んで終えたときに、その札と手順で2つ進まないようにするため。
- */
+// 読みの手順を組札へ運んで終えたときに、その札と手順を二重に数えない。
 export const SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT =
   steps.length + SOLITAIRE_CARD_COUNT - readingStartFoundationCardCount - 1;
 
@@ -306,9 +275,6 @@ function isReturnFromFoundation(move: SolitaireMove): boolean {
   return move.kind === "transfer" && move.source.pile === "foundation";
 }
 
-/**
- * 印の山を押して、手順の手を打ったか。組札は本番ではどれを押しても札のマークの組札へ運ぶが、手を引いている間は印の組札だけを受け付ける。
- */
 function isStepPress(
   board: SolitaireTutorialBoardState,
   expected: SolitaireMove,
@@ -316,6 +282,7 @@ function isStepPress(
   actual: SolitaireMove,
 ): boolean {
   const mark = getMoveMark(board.state, board.selectedSource, expected);
+  // 本番ではどの組札を押しても札のマークの組札へ運ぶが、手順中は印の組札だけを受け付ける。
   if (!isSameSolitairePile(pile, mark.pile)) {
     return false;
   }
@@ -367,12 +334,7 @@ export function listSolitaireTutorialMoveRequirements(
   ];
 }
 
-/**
- * 手順で伝えた手か。選んで囲む札をそのまま動かす手で、組札へ運ぶ手、並びを丸ごと列へ動かす手（K から始まる並びを空いた列へ、を含む）、
- * 捨て札のいちばん上を動かす手。読みの手順で山札をめくらせない「動かせる札がある」を、この手で決める。
- * 並びの途中から動かす手は、同じ札を2つの列の間で行き来させ続けられ、入れるとめくれる時が来なくなるので入れない。
- * 並びのいちばん手前の札だけを組札へ運ぶ手は、手を離すときに伝えるので入れない。組札から戻す手も入れない。
- */
+// 並びの途中から動かす手を含めると往復し続けられ、山札をめくる時が来なくなる。
 function isTaughtTransfer(
   state: SolitaireState,
   move: SolitaireMove,
@@ -825,12 +787,6 @@ export function describeSolitaireTutorialOffStep(
     : step.offStepMessage;
 }
 
-/**
- * 終えた手順と、読みの手順を始めてから組札へ運んだ札の数で進む。1手で進むのは1つまでにする。
- * 読みの手順は、組札へ運んで終えても列に置いて終えても1つ進む。読みの手順を始めてから組札へ運んだ1枚目は、組札へ運んで終えたときは
- * 読みの手順の1つに、列に置いて終えたときは手を離した後に運んだ1枚目として、進めずに数える。
- * 組札から戻しても下げず、戻した札をもう一度運んでも進めない。
- */
 export function getSolitaireTutorialProgressRatio(
   stepIndex: number,
   { mostFoundationCardCount }: SolitaireTutorialBoardState,
@@ -914,7 +870,6 @@ export function getSolitaireTutorialStepMark(
   return getMoveMark(board.state, board.selectedSource, step.move);
 }
 
-/** 組札に無い札の数。1手で組札へ運べる札は1枚までなので、解き終えるまでの手数はこれより少なくならない。 */
 function countLooseCards(state: SolitaireState): number {
   return (
     state.columns.reduce((count, cards) => count + cards.length, 0) +
@@ -923,12 +878,7 @@ function countLooseCards(state: SolitaireState): number {
   );
 }
 
-/**
- * 組札から戻す手を除いて、`start` から解き終えるまでの最短の手順の、最初の手と手数。最初の手は `canStartWith` の手に限る。
- * 解き終えた盤面なら最初の手は `null`。解けなければ `null`。
- * 手数と組札に無い札の数の和が小さい盤面から順に調べる（A*）。組札に無い札の数は1手で1つまでしか減らないので、
- * 最初に解き終えた盤面に着いた手順が最短になる。手を離した後の盤面では、組札の札を列へ全部戻していても、調べる盤面がわずかで済む。
- */
+// A*で、手数と組札に無い札の数の和が小さい局面から調べる。1手で組札へ送れるのは最大1枚なので、最初のゴールへの手順が最短になる。
 function findShortestClear(
   start: SolitaireState,
   canStartWith: (move: SolitaireMove) => boolean,
