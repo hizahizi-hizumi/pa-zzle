@@ -19,10 +19,6 @@ import {
   stepReflectionPosition,
 } from "@/games/reflection/puzzle/laser";
 
-/**
- * 仕様の推論の深さ。`1` 単一ヒント、`2` 直接整合性、`3` 制約伝播、`4` 在庫、`5` 仮定と矛盾。
- * どのレベルでも、光路は通るマスごとに1つのピース（または空き）を決めた並びとして扱い、同じマスを2回通るなら同じピースとみなす。
- */
 export const reflectionReasoningLevels = [1, 2, 3, 4, 5] as const;
 
 export type ReflectionReasoningLevel =
@@ -70,14 +66,7 @@ type SolverClue = {
   distance: number;
 };
 
-/**
- * - `transitions`: 状態とマスの番号から決まる遷移。吸収なら `absorbed`、盤面の外へ出るなら `-(2 + 出た外周位置の並び順)`、
- *   盤面の中へ進むなら次の状態。
- * - `required`: マスの番号ごとの必要数。空きマスも含む。
- * - `reached` / `viable` / `layers`: ヒント1本の光路を探す前に、届く状態と終われる状態を距離ごとに求める作業領域。
- *   距離と状態の組で引く。
- * - `clueAnalysisRecords`: ヒントごと（外周位置の並び順）の解析結果の控え。
- */
+/** 光路探索の前向き到達と後ろ向き終端を距離ごとに照合する作業領域。 */
 type SolverContext = {
   cellCount: number;
   stateCount: number;
@@ -300,14 +289,6 @@ function markViableStates(
   }
 }
 
-/**
- * 1本のヒントを満たす光路をすべて並べた結果。光路は、通るマスごとに1つのピース（または空き）を決めた並びで、
- * 同じマスを2回通るなら同じピースとして扱う。
- * - `usable`: 光路を並べ切れた。並べ切れないほど多いヒントは、人間もまだ使えないとみなし、候補を絞らない。
- * - `feasible`: ヒントを満たす光路が1つ以上ある。
- * - `usedCodes`: マスごとの、どれかの光路でそのマスに使われる番号。どの光路も通らないマスは0。
- * - `mustCells`: どの光路も必ず通るマス。
- */
 type ClueAnalysis =
   | { usable: false }
   | {
@@ -317,10 +298,7 @@ type ClueAnalysis =
       mustCells: Uint8Array;
     };
 
-/**
- * ヒント1本の光路を並べるときの探索量の上限。置き場所の決まっていないマスが多いうちは長いヒントの光路が膨大になるため。
- * 上限を10倍にしても、分析スクリプトの問題集合（3,300問）で最高推論レベルが変わるのは8問で、どれも1段浅くなるだけ。
- */
+/** 置き場所が未確定な長い光路では探索が膨大になるため、上限を設ける（リフレクション難易度.md §4.1）。 */
 const MAXIMUM_PATH_SEARCH_STEPS_PER_CLUE = 20_000;
 
 /**
@@ -466,6 +444,7 @@ function searchCluePaths(
       return false;
     }
     const cellIndex = state >> 2;
+    // 同じマスを再び通る場合も、最初に決めたピースを使う。
     const visitedCode = pathCodes[cellIndex]!;
     const isFirstVisit = visitedCode < 0;
     const countsTowardRemaining =
@@ -520,6 +499,7 @@ function searchCluePaths(
     return true;
   }
 
+  // 光路を網羅できなかったヒントは、候補の絞り込みには使わない。
   if (!extendPath(1, clue.startState)) {
     return toRecord({ usable: false });
   }
@@ -546,11 +526,7 @@ function isConsistentWithClue(
   );
 }
 
-/**
- * 直接整合性（レベル2の1回分）。各マスの各候補を固定したとき、全ヒントのどれかが満たせなくなる候補を除く。
- * 全マスを呼び出し時の候補に照らしてから、まとめて更新する。
- * `limitsPathsByRemaining` を指定すると、光路が使えるピースを手持ちの残り数までに限る（レベル4以降）。
- */
+/** 一巡の途中で候補を狭めた結果を混ぜないよう、呼出時の候補を基準に一括更新する。 */
 function applyCandidateConsistency(
   context: SolverContext,
   domains: Domains,
@@ -767,10 +743,6 @@ function applySingleClueDeduction(
   return { feasible: true, domains: updated };
 }
 
-/**
- * 1問の分析で候補を仮に置いて試す回数の上限。これを超えても決まらない問題は、仮定の帰結を読む推論として人間の挑戦を
- * 見積もれないので評価不能にする。分析の時間の上限を回数で決めておく役も持つ。
- */
 const MAXIMUM_ASSUMPTION_TESTS = 1000;
 
 type AssumptionCounter = { tests: number; limitReached: boolean };
@@ -978,13 +950,7 @@ const levelSolvers = [
   context: SolverContext,
 ) => LevelOutcome)[];
 
-/**
- * 外周ヒントと手持ちから、人間の推論をレベル1から順に使って置き場所を決めていく。
- * 浅いレベルで決まり切ればそこで止め、決まり切らなければ次のレベルの推論を加える。
- * 仮定の順はマスの並び順・番号順、光路の探索量の上限は歩数で固定しているので、同じ入力には同じ結果を返す。
- * レベルの手順は研究用 Python（`docs/パズル/導入調査/リフレクション/調査コード/reflection_difficulty_experiment.py` の `analyze_problem`）と同じ。
- * 光路の扱いは Python より厳密で（同じマスを別のピースとして通る並びと、残り数を超える並びを除く）、推論レベルは浅く出る。
- */
+/** 浅い推論から順に加え、決まり切った段で止める。 */
 export function traceReflectionHumanSolve(
   input: ReflectionHumanSolveInput,
   { observeDomains, knownSolution }: ReflectionHumanSolveOptions = {},

@@ -31,9 +31,9 @@ import { computeReflectionClues } from "@/games/reflection/puzzle/laser";
 
 export type ReflectionProblemPoolEntry = readonly [
   candidateIndex: number,
-  // 手持ちと外周ヒントは解から求まるので持たない。実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
+  // 実行時に生成器や解探索を呼ばずに復元するため、生成結果を保存する。
   encodedSolution: string,
-  // 生成時の分析結果（`ReflectionSolveWorkload`）。プレイ時に解法器を動かさずに済むよう、問題集に持たせる。
+  // プレイ時に解法器を動かさずに済むよう、生成時に分析しておく。
   propagationRoundCount: number,
   assumptionTestCount: number,
   trialMoveCount: number | null,

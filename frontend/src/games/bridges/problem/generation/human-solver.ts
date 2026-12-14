@@ -68,13 +68,6 @@ function isVisibleGroup(groupSize: number, islandCount: number): boolean {
 
 export type BridgesHumanSolveStatus = "solved" | "stuck" | "contradiction";
 
-/**
- * - `rounds`: 手詰まりごとに使った段の記録。順に並ぶ。
- * - `crossingBlockCount`: 交差で行き先が消えた所の数。
- * - `bridges`: 解き終えた（止まった）ときの、辺ごとの決まった本数の下限。`solved` なら解。
- * - `decidedEdgeRatio`・`undecidedEdgeRatio`: 本数が決まった辺・決まらない辺の割合。辺が無ければ 1・0。
- *   割り算の丸めを境界の比べに持ち込まないよう、両方を数から求める。
- */
 export type BridgesHumanSolveTrace = {
   status: BridgesHumanSolveStatus;
   rounds: readonly BridgesReasoningRound[];
@@ -321,13 +314,7 @@ function findSmallestSeparatedPiece(
   return sizes.size > 1 ? Math.min(...sizes.values()) : null;
 }
 
-/**
- * 1手の先読み: 辺 `edge` の範囲を仮に `assumed` にし、交差と両端の島だけを1段進めて、本数・閉じた組・孤立が破れるか。
- * 1段進めるのは、両端の島が埋まる所だけ（足りた島の他の行き先は0本、行き先ごとの上限の合計が数字と同じなら全部上限）。
- * 本数の破れは、仮に決めた辺と1段で変わった辺の両端の島と、架かると決まった辺と交わる辺の両端の島で見る。
- * 閉じた組は、組か外に残る島の少ない側を見渡せるときだけ見る（`findSmallestClosedGroup`）。孤立は、残りとつながらなくなる
- * まとまりが `BRIDGES_LOOKAHEAD_ISOLATION_LIMIT` 以下の島のときだけ見る。破れなければ `null`。
- */
+/** 仮定した辺から交差と両端の島へ一段だけ伝播させ、局所的な矛盾を探す。 */
 function failsAfterOneStep(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -586,10 +573,7 @@ function listEffectiveDeductions(
   );
 }
 
-/**
- * 試し置き: 未決の辺を順に、その辺の各本数を仮に決めて A1〜D で進め、矛盾した本数を外す。
- * 外せる本数のある最初の辺だけを返し、試し置きは1手ずつ数える。
- */
+/** 辺ごとに本数を仮定してA1〜Dを伝播させ、矛盾する候補を除く。 */
 function deduceByTrial(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -693,12 +677,7 @@ function isReachedByCountReasoning(
   );
 }
 
-/**
- * `maximumTier` までの段で、全辺が決まるか手詰まるまで進める。全辺が決まれば `true`。
- * 各手詰まりでは、低い段から順に、範囲を狭められる最初の段を盤面全体へ同時に当てる。適用の順に依らない。
- * C1p で進める手詰まりでは、`options.closingTiersTogether` なら C1g も一緒に見る。C1p を当てて数字の読みで止まるまで進めても
- * 届かない狭め方が C1g にあるときだけ、両方を当てて段を C1g と記録する。届くなら C1p だけを当てる。
- */
+/** 各手詰まりで最も浅い段を盤面全体に適用し、必要に応じて閉じる組の二段をまとめる。 */
 function runTiers(
   context: BridgesSolverContext,
   bounds: BridgeBounds,
@@ -948,6 +927,7 @@ function traceHumanSolve(
     rounds,
     crossingBlockCount: log.crossingBlockCount,
     bridges: bounds.lower,
+    // 境界の比較に差し引きの丸め誤差を持ち込まないため、両方の割合を個数から求める。
     decidedEdgeRatio: edgeCount === 0 ? 1 : decidedCount / edgeCount,
     undecidedEdgeRatio:
       edgeCount === 0 ? 0 : (edgeCount - decidedCount) / edgeCount,

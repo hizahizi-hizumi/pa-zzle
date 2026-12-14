@@ -21,7 +21,7 @@ const appearingClassName =
   "animate-in fade-in-0 zoom-in-75 duration-(--duration-normal) motion-reduce:animate-none";
 
 const REFLECTION_PIECE_STROKE_WIDTH = 10;
-/** 光路の線の上に描くとき、ピースの周りに背景色の縁を取って形を切り離す幅。 */
+/** 光路とピースの形を切り離して見せるため、背景色の縁を取る。 */
 const REFLECTION_PIECE_HALO_WIDTH = 8;
 
 function renderReflectionPieceShape(

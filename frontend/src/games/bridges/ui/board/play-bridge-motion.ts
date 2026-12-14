@@ -4,9 +4,7 @@ import type { BoardPoint } from "@/games/bridges/ui/board/board-geometry";
 import { BRIDGE_LANDING_MS } from "@/games/bridges/ui/board/bridge-extend";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
-/** 外す音（80ms ほど）に合わせ、架けるより短くする。 */
 const RETRACT_MS = 100;
-/** 渡っている間の板の影の、着いた後の位置からのずれ（マス幅を 1 とした値）。板が浮いて見える分だけ影を遠くへ落とす。 */
 const LIFTED_SHADOW_SHIFT = { x: 0.03, y: 0.07 } as const;
 
 function collapsedTransform(horizontal: boolean): string {
@@ -18,11 +16,6 @@ function toOrigin({ x, y }: BoardPoint): string {
   return `${x}px ${y}px`;
 }
 
-/**
- * - 1本・2本になった: 新しく足した板を、`origin`（押した島、または押した所に近い島）から相手の島へ `extendMs` で伸ばす。
- *   伸びる間は板を浮かせて影を遠くへ落とし、着いたら影を沈めて、置いた手応えにする。
- * - なしになった: 外した2枚の板を、相手の島から `origin` へ縮めて消す。
- */
 export function playBridgeMotion(
   figure: SVGSVGElement | null,
   edge: number,

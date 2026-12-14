@@ -105,10 +105,7 @@ export function getReflectionBoardOrigin(): ReflectionPoint {
   return { x: BOARD_OFFSET, y: BOARD_OFFSET };
 }
 
-/**
- * 盤面の縁の、外周の位置 `entry` の列（行）の中点から、盤面の内側へ `inset`（マス単位）だけ入った点。
- * 盤面の外枠は盤面の外側に描くので、盤面の縁が外枠の内側の縁になる。
- */
+/** 盤面の外枠は外側に描くため、盤面の縁が枠の内側の縁になる。 */
 export function getReflectionLaserEnd(
   size: number,
   entry: ReflectionEntry,

@@ -1,6 +1,6 @@
 import { ISLAND_RADIUS } from "@/games/bridges/ui/board/board-geometry";
 
-/** 演出が図の部品を探すための属性。明るい木の色の板の値は、その板へ光が渡り始める段数。 */
+/** 明るい木の色の板の属性値は、演出で光が渡り始める段数として読む。 */
 export const bridgesFigureParts = {
   island: "data-bridges-island",
   bridgeEdge: "data-bridges-edge",
@@ -17,17 +17,12 @@ export const bridgesFigureParts = {
 } as const;
 
 export const PLANK_RAIL_WIDTH = 0.035;
-/** 板の横木の太さと間隔。板の幅ほどの間を空けて間引き、梯子や線路の枕木に見せない。 */
 export const PLANK_SEAM_DASH = "0.025 0.155";
 export const SHADOW_OFFSET = { x: 0.02, y: 0.045 } as const;
-/** 杭の半径と、島の中心から杭までの距離。杭は島の輪郭線のすぐ外に立て、10×10 のスマホでも点でなく杭に見える太さにする。 */
 export const POST_RADIUS = 0.065;
 export const POST_DISTANCE = ISLAND_RADIUS + 0.1;
 export const GUIDE_BAND_WIDTH = 0.56;
 export const GRID_DOT_RADIUS = 0.05;
-/**
- * 島の輪郭線の太さ。10×10 のスマホでも 2px ほどの線にし、塗りが海や橋と近い明るさになる状態でも島の縁を切り出す。
- */
 export const ISLAND_OUTLINE_WIDTH = 0.06;
 export const OVER_RIM_RADIUS = ISLAND_RADIUS - 0.07;
 export const OVER_RIM_WIDTH = 0.07;
@@ -37,23 +32,18 @@ export const BLOCKING_CASING_SIDE = 0.03;
 export const ROPE_WIDTH = 0.12;
 export const ROPE_DASH = "0.15 0.07";
 export const PREVIEW_ROPE_WIDTH = 0.12;
-/** 板の影を、板より少し太く描く分。ロープを上に重ねても、ロープの両脇に影が見える。 */
 export const GHOST_EXTRA_WIDTH = 0.08;
 export const ROPE_CASING_EXTRA = 0.07;
 export const REMOVAL_EXTRA_WIDTH = 0.04;
 export const UNFOCUSED_ROPE_OPACITY = 0.35;
 export const HOVER_GHOST_OPACITY = 0.6;
 export const SELECTION_RING_RADIUS = ISLAND_RADIUS + 0.1;
-/** 離せば回す辺の相手の島を囲む輪。指で隠れても輪の外側が見える大きさにする。 */
 export const TARGET_RING_RADIUS = ISLAND_RADIUS + 0.16;
 export const TARGET_RING_WIDTH = 0.09;
 export const FOCUS_RING_RADIUS = ISLAND_RADIUS + 0.17;
 export const FOCUS_RING_WIDTH = 0.05;
 export const BLOCKED_ATTEMPT_OPACITY = 0.5;
 
-/**
- * 数字の字の大きさ。島の直径の6割ほどにし、10×10 のスマホで 20px ほど（ナンプレの盤面の数字と同じ大きさ）にする。
- */
 export const CLUE_FONT_SIZE = 0.55;
 /**
  * 数字を島の中心にそろえる、文字の大きさに対する基線の下げ幅。iOS の Safari は小さな文字の

@@ -26,10 +26,6 @@ const top2: ReflectionEntry = { side: "top", index: 1 };
 const top3: ReflectionEntry = { side: "top", index: 2 };
 const right2: ReflectionEntry = { side: "right", index: 1 };
 
-/**
- * 外周の数字の光が合うかや、どう進むかを見せる例。数字を押して、今の盤面での光路を出す手を見せる。
- * 盤面を変える手はピースを選んでから押す2回の手になるので、ルールの例では、合うかを確かめる手（光路を出す）を見せる。
- */
 function createLightExample(
   solutionRows: readonly string[],
   boardRows: readonly string[],
@@ -76,19 +72,11 @@ export const exitRuleExamples = [
   ]),
 ] as const satisfies ReflectionHowToPlayExamplePair;
 
-/**
- * 斜め鏡の例。上2列から入れた光が、中央の右上がりの鏡では左へ、右下がりの鏡では右へ曲がって、3マスで出る。
- * 2つの例の帯の辺をそろえ、横に並べたときに盤面の高さと位置が同じになるよう、どちらも上から入れる。
- */
 export const mirrorRuleExamples = [
   createPieceExample(["...", "./.", "..."], top2, [top2, left2]),
   createPieceExample(["...", ".\\.", "..."], top2, [top2, right2]),
 ] as const satisfies ReflectionHowToPlayExamplePair;
 
-/**
- * 反射鏡の例。左2行から入れた光が、中央では3マスで、2行3列では5マスで戻る。戻る分のマスも数えることを、数の違いで見せる。
- * どの向きの光もはね返すことは、反射鏡の上の数字も描き、押して確かめられるようにする。
- */
 export const reflectorRuleExamples = [
   createPieceExample(["...", ".o.", "..."], left2, [left2, top2]),
   createPieceExample(["...", "..o", "..."], left2, [left2, top3]),

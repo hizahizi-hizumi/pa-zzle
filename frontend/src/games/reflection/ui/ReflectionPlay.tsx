@@ -92,7 +92,6 @@ export function ReflectionPlay({
   const playAreaRef = useRef<HTMLElement>(null);
   useReflectionSoundEffects(operation, progress);
 
-  // 数字キーと Esc は盤面のどこにフォーカスがあっても効かせる。クリックでボタンへフォーカスが移らないブラウザや、
   // 開いた直後のようにフォーカスが body にある場合も受けるため、window で受ける。
   useEffect(() => {
     if (!playing) return;

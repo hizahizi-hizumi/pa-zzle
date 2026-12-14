@@ -17,10 +17,8 @@ import {
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/figure-size";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。外周の数字と、最初から合っている数字を読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 900;
 
-/** ピースを1つずつ置く間。置いたピースが現れ、合った数字が緑になるのを1つずつ追える長さにする。 */
 const GOAL_PLACE_INTERVAL_MS = 550;
 
 const { solution, order } = goalFigure;
@@ -49,7 +47,6 @@ export function GoalPlayback() {
   const [progress, setProgress] = useState<GameProgress>("playing");
   const settled = progress === "result";
 
-  // 置いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled) {

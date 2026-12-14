@@ -200,20 +200,13 @@ export function ReflectionBoard({
       }
       onKeyDown={handleKeyDown}
     >
-      {/*
-        重なり順は、盤面の地と外枠 < 罫線と光路 < マス（ピース・選択の印）とし、この要素の中の明示的な z-index で決める。
-        盤面の地と外枠: 外枠は outline で盤面の外側に描く。border にするとマスが枠の内側に詰められ、
-        外周ヒントと光路の座標（grid の列をそのまま等分した位置）からマスの中心がずれる。
-      */}
+      {/* borderで枠を描くとマスの中心が外周ヒントと光路の等分座標からずれるため、outlineで外側に描く。 */}
       <div
         aria-hidden="true"
         className="pointer-events-none relative z-0 bg-background outline-2 outline-foreground/55 outline-solid"
         style={getReflectionBoardGridArea(size)}
       />
-      {/*
-        罫線と光路は1つの図に、罫線・光路の順で描く。同じ SVG の中は文書順に描かれるので、罫線が光路の上に来ない。
-        マスはこの図より上に重ね、ピースは背景色の縁で光路を切るので、光路がピースの形を隠さない。
-      */}
+      {/* 光路がピースの形を隠さないよう、ピースを描く層を分ける。 */}
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${extent} ${extent}`}

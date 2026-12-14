@@ -78,10 +78,7 @@ export function countBridgesSeparatedIslandGroups(
   return groupCount > 1 ? groupCount : null;
 }
 
-/**
- * どの島も数字とちょうどで、全部の島ではない、橋でたどれる島の組。ほかの島へ橋を足すと数字を超えるので、
- * この組があるうちは全部の島を1つにつなげられない。
- */
+/** 数字を満たした組から外へ橋を足すと必ず数字を超える。 */
 export function findBridgesClosedGroups(
   board: BridgesBoard,
   state: BridgesPuzzleState,
@@ -114,10 +111,7 @@ function areBridgesPlacementsValid(
   );
 }
 
-/**
- * 橋を架けた入力処理を信頼せず、規則だけで確かめる。
- * 問題は一意解なので、保存した解との一致は要らない。
- */
+/** 入力処理に頼らず規則で検査する。一意解の問題なので保存した解と照合する必要はない。 */
 export function isBridgesSolved(
   board: BridgesBoard,
   state: BridgesPuzzleState,

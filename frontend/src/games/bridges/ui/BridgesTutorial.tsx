@@ -73,10 +73,7 @@ const recap = [
   "全部の島を1つにつなぐと完成です",
 ];
 
-/**
- * 手を引いている間に印の無い所を押されたときの、印の押し直し。印の線を短く濃くして戻す。
- * - `id`: 押されるたびに増やし、続けて押されても押し直す。
- */
+/** 同じ場所を続けて押しても印を押し直せるように、識別子を増やす。 */
 type BridgesTutorialRecall = {
   id: number;
   progress: BridgesTutorialProgress;
@@ -111,12 +108,7 @@ function createEdgeNotice(
       };
 }
 
-/**
- * 辺に重ねる印と応え。
- * - 手順の辺を手順の本数まで架けたら、その辺に応える。
- * - 次に押す辺（操作の手順の辺、手がかりの辺、直す辺）に印を付け、押し直すとき（`recallId`）だけ印の線を濃くする。
- *   指は操作の手順だけに添える。手がかりと直す辺は、指がすぐ下の島の数字を隠すので、輪郭だけにする。
- */
+/** 手がかりと修正する辺には、下の島の数字を指で隠さないよう輪郭だけを出す。 */
 function getCues(
   { lastMove, moveCount }: BridgesTutorialBoardState,
   markedEdges: readonly number[],

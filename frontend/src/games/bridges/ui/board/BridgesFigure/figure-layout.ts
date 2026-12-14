@@ -18,10 +18,7 @@ import {
   getEdgeViewSegment,
 } from "@/games/bridges/ui/board/board-geometry";
 
-/**
- * マスの大きい盤面の板と、マスの小さい盤面（`compact`）の板。マスの小さい盤面では横木が点の並びにつぶれるので刻まず、
- * その分だけ板を太くし、2本の板の間の海も広げる。どちらも寸法はマス幅に比例する。
- */
+/** 小さい盤面では横木が点につぶれるため省き、板の幅と間隔を広げる。 */
 export const plankLayouts = {
   regular: { single: 0.26, double: 0.18, spacing: 0.3, seams: true },
   compact: { single: 0.3, double: 0.2, spacing: 0.34, seams: false },
@@ -83,7 +80,6 @@ export function listPostPoints(
     }));
   });
 }
-/** 辺の橋を回した後の姿の予告が占める幅。チュートリアルの印を、予告の板の影に沿わせるのに使う。 */
 export function getGhostBridgeWidth(
   current: BridgeCount,
   compact = false,

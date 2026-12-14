@@ -30,13 +30,7 @@ export type BridgesTouchableExample = {
   completeClearAnimation: () => void;
 };
 
-/**
- * 触れる例の状態。盤面から届いた手を本番のルールの遷移で打つので、本番と同じに、押すたびに 1本 → 2本 → なし と回り、
- * 交わる橋があれば阻まれる。全部の島がちょうどで1つにつながったら、本番のクリア演出を返し、それからは受け付けない。
- * 音は本番と同じフックで鳴らすので、動きを減らす設定でも本番と同じ音になる。
- * 橋を回したか阻まれた手のたびに、橋が触る前と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- * `definition` は最初の描画のときだけ読み、変わっても例を作り直さない。
- */
+/** 最初の姿に戻すときは親が例を作り直すため、definitionは初期化にだけ使う。 */
 export function useTouchableExample(
   definition: BridgesHowToPlayExample,
 ): BridgesTouchableExample {

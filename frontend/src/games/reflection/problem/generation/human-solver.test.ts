@@ -65,7 +65,7 @@ function traceWithObservation(
 
 describe("traceReflectionHumanSolve", () => {
   describe("推論レベルごとの代表問題", () => {
-    // 難易度文書の代表問題（生成器の版 2 の seed）。
+    // 生成器版2の問題を含む代表ケース。
     const cases: readonly [
       string,
       ReflectionBoard,

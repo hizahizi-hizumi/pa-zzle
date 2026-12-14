@@ -122,10 +122,6 @@ const EIGHT_SCORE = 4;
 
 const REFINEMENT_PATIENCE = 700;
 
-/**
- * 焼きなましの温度の始めと終わり（点の差の尺度）。始めは数点下がる変形も時々採って山登りの行き止まりを抜け、
- * 終わりはほぼ下がる変形を採らない。
- */
 const INITIAL_TEMPERATURE = 4;
 const FINAL_TEMPERATURE = 0.2;
 
@@ -245,18 +241,13 @@ function scoreTargets(metrics: Metrics, goal: BridgesRefinementGoal): number {
   return value;
 }
 
-/**
- * 盤面を点にする。1手の先読みまでの推理で解き切れる盤面だけに点を付け、ほかは `null`。
- * 推理の段はどれも盤面から必ず言えることだけを決めるので、推理で全辺が決まり全島がつながれば解はそれだけで、一意解になる。
- * 磨く向きの目標に照らした点（`scoreTargets`）に、7 か 8 の島の点を足し、数字と形の質の下限・上限を外れた分と、長い橋の
- * 無いことを引く。
- */
 function scoreLayout(
   board: BridgesBoard,
   solution: readonly number[],
   goal: BridgesRefinementGoal,
 ): RefinementScore | null {
   const trace = traceBridgesHumanSolve(board, "D");
+  // 必然の推論だけで全辺が確定し連結したなら、一意解なので別の探索は要らない。
   if (trace.status !== "solved") {
     return null;
   }
@@ -355,12 +346,7 @@ function mutate(
   return solution.with(edge, choice < 0.7 ? 1 : 0);
 }
 
-/**
- * 島の位置を変えずに、解の橋を1本ずつ変えて、人が読む量の多い盤面へ磨く（焼きなまし）。`steps` 回まで、辺1つの本数を1段変えた
- * 解を作り、全島がつながったまま推理だけで解ける盤面のうち、点が下がらないものと、温度に応じて点が少し下がるものを採る。
- * 途中で最も点の高かった盤面を返し、最も高い点が `REFINEMENT_PATIENCE` 回上がらなければ打ち切る。
- * 島の位置・候補の辺は変えないので、盤面の形の性質（外周・島の数）は広げたときのまま。推理だけで解ける盤面が1つも無ければ `null`。
- */
+/** 島の位置を固定して解の辺を変形する焼きなまし。減点も受け入れて探索し、最高得点の盤面を保持する。 */
 export function refineBridgesLayout(
   layout: BridgesCompletedLayout,
   steps: number,
@@ -385,6 +371,7 @@ export function refineBridgesLayout(
     if (nextScore === null) {
       continue;
     }
+    // 序盤は減点も受け入れて局所最適から抜け、終盤は減点を抑える。
     const temperature =
       INITIAL_TEMPERATURE +
       ((FINAL_TEMPERATURE - INITIAL_TEMPERATURE) * step) / steps;

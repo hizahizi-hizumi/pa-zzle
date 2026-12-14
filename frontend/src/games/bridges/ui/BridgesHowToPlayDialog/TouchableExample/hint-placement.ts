@@ -14,16 +14,13 @@ import {
   getIslandViewRect,
 } from "@/games/bridges/ui/board/board-geometry";
 
-/**
- * 押す所の手がかりを重ねる箱（絵の座標）と、共通の手がかりの部品に渡す置き方。
- * `fingertip` は、指先を箱の中央に置く手（`fingertip-on-center`）での指先の所。本番の盤面でここを押すと、例が見せる手になる。
- */
 export type BridgesHintPlacement = {
   rect: BoardRect;
   outline: HowToPlayPressHintOutline;
   pointer: HowToPlayPressHintPointer;
   corner?: HowToPlayPressHintCorner;
   gesture: HowToPlayPressHintGesture;
+  /** 本番の入力位置と一致させる。 */
   fingertip: BoardPoint | null;
 };
 
@@ -56,10 +53,7 @@ function getIslandBox(view: BoardView, island: number): BoardRect {
   };
 }
 
-/**
- * 島の間を押す手の箱。線の終わりの島（右か下の島）から1マス手前を中央にした、線に沿った1マスの帯にする。
- * 隣り合う2マスの間の線なら島と島の間いっぱいになり、長い線では、途中でほかの線と交差する所（どちらの線か決まらない所）を避けられる。
- */
+/** 途中の交点ではどちらの辺を押したか曖昧になるため、交点を避ける。 */
 function getEdgeBox(view: BoardView, edge: number): BoardRect {
   const { start, end } = getEdgeViewSegment(view, edge);
   const horizontal = start.y === end.y;

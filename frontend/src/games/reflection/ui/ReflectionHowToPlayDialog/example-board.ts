@@ -124,11 +124,7 @@ function getNextHandStep(
   return null;
 }
 
-/**
- * 完成を見せない例では、本番の判定で揃っても完成に入れず、プレイ中のまま触り続けられるようにする。
- * ルールと操作の例は、始まりの盤面が解き終えた形のものや、描く数字が無いものがあり、完成すると、
- * 動かして戻しただけで全光路と完成の音が出て押せなくなるため。
- */
+/** 初期盤面へ戻しただけでも完成音や全光路が出て操作不能になる例があるため、完成を見せない例ではプレイを続ける。 */
 function keepPlayingUnlessCompletes(
   session: ReflectionSession,
   example: ReflectionHowToPlayExample,
@@ -208,9 +204,6 @@ function isSameLaserEntry(
   return isSameReflectionEntry(left, right);
 }
 
-/**
- * 例が、元に戻す先の最初の姿 `initial` から変わったか。盤面・光路・完成が変わった姿とし、選んだだけの姿は、もう一度押せば戻せるので変わったとみなさない。
- */
 export function hasReflectionExampleChanged(
   { session }: ReflectionExampleBoard,
   initial: ReflectionExampleBoard,
@@ -257,10 +250,7 @@ export function findReflectionExampleUnmatchedExitClue(
   );
 }
 
-/**
- * 例のピースを1つずつ動かして作れる盤面。始まりの盤面、ピースを1つ空いたマスへ移した盤面、ピースを1つストックへ戻した盤面。
- * ピース1つの例では、例で作れる盤面がこれで尽きる。
- */
+/** 1ピースの例では、この列挙だけで到達できる盤面を網羅できる。 */
 export function listReflectionExampleReachableBoards(
   example: ReflectionHowToPlayExample,
 ): ReflectionBoard[] {

@@ -123,10 +123,6 @@ function isStepDecided(
 
 const finishedSteps = finishSteps(steps.length);
 
-/**
- * 手を離した後の盤面から、伝えたルールで決まる手を、行き先が1つしかない島から先に打って解き切る。使った読みを返す。
- * 決まる手が無くなれば `null`。
- */
 function solveByDeductions(start: readonly BridgeCount[]): string[] | null {
   let bridges = start;
   const reads: string[] = [];

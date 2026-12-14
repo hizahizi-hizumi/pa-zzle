@@ -66,21 +66,7 @@ function placeBridges(
   return bridges;
 }
 
-/**
- * ゴールの盤面。レベル1の問題集の1問（7×7 に島11）で、解はこの1つ。
- * 架ける順は、左上の1から橋のつながりに沿って広げ、右の列の2本の後に、最後の橋（左下の2と右下の3の間）で全部の島をつなぎ、
- * そこから完成の光を渡す。
- *
- * ```text
- * 1.....2
- * ..4..2.
- * .......
- * 4.8..3.
- * .......
- * ..4..3.
- * 2.....3
- * ```
- */
+/** レベル1の問題集から選んだ盤面。最後の橋で全島がつながる順に架けて、完成の光へつなぐ。 */
 const goalBoard = parseBridgesBoard([
   "1.....2",
   "..4..2.",
@@ -118,18 +104,7 @@ export const goalFigure = {
   steps: readonly { edge: number; count: BridgeCount }[];
 };
 
-/**
- * 数字と同じ本数のルール。左上の2・右上の3・右下の1の3島で、行き先は2と3、3と1の2つ。
- * できる形は、2と3に2本、3と1に1本の、どの島もちょうどの完成した姿。本番と同じく完成した盤面は受け付けない。
- * できない形は、2と3に1本、3と1に2本で、2は足りない・3はちょうど・1は多すぎの、島の3つの姿が並ぶ。
- * 1から出る橋を減らすか、2と3の橋を足せば、本番と同じく完成する。
- *
- * ```text
- * 2.3
- * ...
- * ..1
- * ```
- */
+/** 不足・ちょうど・超過を一つの盤面で見比べられる例を選ぶ。 */
 const countBoard = parseBridgesBoard(["2.3", "...", "..1"]);
 
 export const countRuleExamples: BridgesHowToPlayExamplePair = [
@@ -151,17 +126,7 @@ export const countRuleExamples: BridgesHowToPlayExamplePair = [
   },
 ];
 
-/**
- * 全部の島をつなげるルール。四隅に2を置いた盤面で、行き先は上下左右の4つ。
- * できる形は4つの辺に1本ずつの輪で、どの島もちょうどで1つにつながった完成の姿。
- * できない形は上と下に2本ずつで、どの島もちょうどなのに、上の2島と下の2島の2組に分かれて閉じた姿。
- *
- * ```text
- * 2.2
- * ...
- * 2.2
- * ```
- */
+/** 全島の数字がちょうどでも分断されることを見せるための例。 */
 const connectionBoard = parseBridgesBoard(["2.2", "...", "2.2"]);
 
 export const connectionRuleExamples: BridgesHowToPlayExamplePair = [
@@ -185,21 +150,7 @@ export const connectionRuleExamples: BridgesHowToPlayExamplePair = [
   },
 ];
 
-/**
- * 交差のルール。左の1と右の3の間に1本架かり、上の1から下の1への線がその橋と交わる。
- * 上の1から出る線に、架けられるか（右の2へ ✓・下の1へ ✕）の印を付ける。
- * 手がかりは、本番で阻まれる下の1への線に付ける。
- * どの島の数字も、橋が交わらない解（上の1と右の2・右の2と右の3・右の3と左の1・右の3と右下の2・右下の2と下の1に1本ずつ）に
- * 合わせてあり、上の1から右の2へ架けても、2本目を架けるまで多すぎにならない。
- *
- * ```text
- * .1.2
- * ....
- * 1..3
- * ....
- * .1.2
- * ```
- */
+/** 交差以外の違反が混ざらないように島の数字を選ぶ。 */
 const crossingBoard = parseBridgesBoard([
   ".1.2",
   "....",
@@ -215,16 +166,7 @@ export const crossingRuleExample: BridgesHowToPlayExample = {
   markedIsland: findIsland(crossingBoard, [0, 1]),
 };
 
-/**
- * 操作の例の盤面。左上の3・右上の2・左下の1で、行き先は3と2、3と1の2つ。
- * 3と2の間を回しても、3は足りないままで、多すぎにも完成にもならない。
- *
- * ```text
- * 3.2
- * ...
- * 1..
- * ```
- */
+/** 操作の途中で完成や超過にならない盤面を選ぶ。 */
 const operationBoard = parseBridgesBoard(["3.2", "...", "1.."]);
 const operationEdge = findEdge(operationBoard, [0, 0], [0, 2]);
 const operationEmptyBridges = placeBridges(operationBoard, []);
@@ -249,16 +191,7 @@ export const backwardCycleOperationExample: BridgesHowToPlayExample = {
   ],
 };
 
-/**
- * なぞって架ける。左下の3・左上の2・右下の1で、操作の例ごとに盤面を変え、同じ盤面が続かないようにする。
- * 3から上の2へなぞって架ける。架けても、3は足りないままで、多すぎにも完成にもならない。
- *
- * ```text
- * 2..
- * ...
- * 3.1
- * ```
- */
+/** 同じ盤面が続かないようにし、操作の途中では完成や超過にならない例を選ぶ。 */
 const dragBoard = parseBridgesBoard(["2..", "...", "3.1"]);
 
 export const dragOperationExample: BridgesHowToPlayExample = {
@@ -273,16 +206,7 @@ export const dragOperationExample: BridgesHowToPlayExample = {
   ],
 };
 
-/**
- * 島を選んでから相手の島を押して架ける。左上の1・右上の3・右下の2で、3を押して選び、下の2を押して架ける。
- * 架けても、3は足りないままで、多すぎにも完成にもならない。
- *
- * ```text
- * 1.3
- * ...
- * ..2
- * ```
- */
+/** 操作の途中で完成や超過にならない盤面を選ぶ。 */
 const pairBoard = parseBridgesBoard(["1.3", "...", "..2"]);
 
 export const pairOperationExample: BridgesHowToPlayExample = {
