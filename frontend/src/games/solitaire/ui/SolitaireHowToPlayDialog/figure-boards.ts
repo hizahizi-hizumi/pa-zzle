@@ -224,6 +224,12 @@ export const stockDrawExample = {
   presses: [stock],
 } as const satisfies SolitaireHowToPlayExample;
 
+export const stockPreviewExample = {
+  ...stockDrawExample,
+  layout: { topRow: [stock, waste, null], columns: [] },
+  presses: [],
+} as const satisfies SolitaireHowToPlayExample;
+
 export const wasteTopExample = {
   state: createExampleState({
     columns: [[card("diamonds", 9)]],

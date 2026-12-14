@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { useTouchTap } from "@/components/touch-tap";
@@ -52,6 +53,7 @@ type SolitaireBoardProps = {
   operation: SolitaireOperation | null;
   interactionDisabled: boolean;
   onSelectPile: (pile: SolitairePile) => void;
+  stockPreview?: { visible: boolean; onToggle: () => void };
   onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
   fixedSize?: SolitaireFixedBoardSize;
@@ -121,6 +123,7 @@ export function SolitaireBoard({
   operation,
   interactionDisabled,
   onSelectPile,
+  stockPreview,
   onCardMotionActivityChange,
   onClearAnimationComplete,
   fixedSize,
@@ -143,6 +146,7 @@ export function SolitaireBoard({
   }
   const geometry = getGeometry(state.columns.map((column) => column.length));
   const { cardWidth, cardHeight } = geometry;
+  const stockPreviewSlot = geometry.layout.topRow.indexOf(null);
   const contentLeft =
     fixedSize === undefined
       ? Math.max(0, (size.width - geometry.contentWidth) / 2)
@@ -354,6 +358,25 @@ export function SolitaireBoard({
       >
         {geometry.layout.topRow.map((pile) =>
           pile === null ? null : renderTopRowPile(pile),
+        )}
+        {stockPreview && stockPreviewSlot >= 0 && (
+          <button
+            type="button"
+            aria-label="山札の一覧"
+            aria-pressed={stockPreview.visible}
+            disabled={interactionDisabled}
+            className="group absolute top-0 flex cursor-pointer touch-manipulation items-center justify-center rounded-md text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+            style={{
+              left: getSolitaireSlotLeft(geometry, stockPreviewSlot),
+              width: cardWidth,
+              height: cardHeight,
+            }}
+            {...getTapHandlers(stockPreview.onToggle)}
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-background/40 transition-colors group-hover:bg-background/70 group-aria-pressed:bg-background group-aria-pressed:ring-2 group-aria-pressed:ring-ring">
+              <Search className="size-5" aria-hidden="true" />
+            </span>
+          </button>
         )}
         {geometry.layout.columns.map(renderColumn)}
         {renderOverlay?.(geometry)}
