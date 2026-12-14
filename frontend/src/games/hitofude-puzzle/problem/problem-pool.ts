@@ -57,9 +57,7 @@ function countHoleHexDigits(size: number): number {
   return Math.ceil((size * size) / bitsPerHexDigit);
 }
 
-/**
- * 穴を、枠の全マス（行優先）の順のビット列（穴なら 1）にして16進で表す。先頭のビットを最上位にし、末尾は 0 で埋める。
- */
+// 問題集の永続化形式は行優先の穴ビットを上位から詰め、末尾を0で埋める。
 export function encodeHitofudePuzzlePoolHoles(
   board: HitofudePuzzleBoard,
 ): string {

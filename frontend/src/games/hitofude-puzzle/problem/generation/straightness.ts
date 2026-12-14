@@ -1,11 +1,7 @@
-/** 直進区間とみなす最小のマス数。研究用 Python の `straight_ratio` の `run` と同じ値。 */
+// 研究用 Python の straight_ratio の run と同じ値。
 const STRAIGHT_RUN_CELL_COUNT = 4;
 
-/**
- * 解の道の直進率。同じ向きに続けて進む区間のうち、4マス以上続くもの（直進区間）に含まれるマスの割合。
- * 蛇行するだけの単調な道ほど高い。研究用 Python の `straight_ratio` と同じ定義で、区間の両端のマスも含める。
- * 道は行優先のマス番号の並びで、隣り合うマスの番号の差が進む向きを表す。
- */
+// 研究用 Python の straight_ratio と同じ定義。行優先の番号で隣接マスをたどる道を前提とする。
 export function measureHitofudePuzzleStraightRatio(
   path: readonly number[],
 ): number {

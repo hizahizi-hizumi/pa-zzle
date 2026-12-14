@@ -65,18 +65,11 @@ export type HitofudePuzzleResult = HitofudePuzzleSessionResult & {
 };
 
 export type HitofudePuzzleBlockedMove = {
-  /** 操作ごとに変わり、同じ所で続けて阻まれても別の操作として返せるようにする。 */
   id: number;
   direction: HitofudePuzzleDirection | null;
   cell: number | null;
 };
 
-/**
- * プレイ画面が読み上げで知らせるために持つ。
- * `id` は操作ごとに変わり、同じ変化が続いても別の操作として知らせられるようにする。
- * - `shortened`: 道が縮んだ（来た向きへ戻った・道の途中のマスを押した）。
- * - `undone`: 待ったで1つ前の道へ戻した。`lengthChange` は道のマス数の増減。
- */
 export type HitofudePuzzlePathNotice = { id: number } & (
   | {
       change: "blocked";
@@ -268,6 +261,7 @@ export function useHitofudePuzzlePlay(
   const elapsedMs = useSessionElapsedMs(session);
   const { problem, puzzleState } = session;
 
+  // 同じ場所の拒否や同じ変化が続いても、別の操作として通知できるようにする。
   const nextOperationId = useRef(
     getNextOperationId(play.blockedMove, play.pathNotice),
   );

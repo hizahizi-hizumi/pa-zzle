@@ -2,10 +2,7 @@ import { analyzeHitofudePuzzleDrawingBranches } from "@/games/hitofude-puzzle/pr
 import { countHitofudePuzzleSolutions } from "@/games/hitofude-puzzle/problem/generation/solver";
 import { parseHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
 
-/**
- * 製品の分析が同じ盤面に返した分岐（回帰の確認）。人間向け解法器の推論を意図して変えたら取り直す。
- * 盤面は TypeScript の生成器で作った穴だけの問題を、同型の正規化キーの向きで書いた。
- */
+// 生成器で作った穴だけの盤面を同型の正規化キーの向きで書いた。
 const regressionFixtures = [
   {
     name: "5×5・迷う分岐が無い（提供範囲外）",

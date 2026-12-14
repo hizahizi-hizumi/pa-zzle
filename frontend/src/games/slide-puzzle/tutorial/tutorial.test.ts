@@ -63,10 +63,7 @@ function listSingleSlides(
   });
 }
 
-/**
- * `start` から `fixedTiles` を動かさずに、`isTarget` の盤面へ1枚ずつ最短でスライドさせる道すべて。道はスライドさせたタイルの並び。
- * 届かなければ空。3×3 の盤面なので、届く盤面をすべてたどる。
- */
+// 3×3の盤面なので、到達可能な全状態を探索する。
 function listShortestPaths(
   start: SlidePuzzleBoard,
   isTarget: (board: SlidePuzzleBoard) => boolean,

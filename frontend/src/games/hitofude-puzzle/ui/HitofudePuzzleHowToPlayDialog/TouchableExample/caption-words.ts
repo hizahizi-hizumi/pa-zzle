@@ -18,7 +18,6 @@ export const shapeLabels: HowToPlayVerdictLabels = {
   disallowed: "行き止まり",
 };
 
-/** 手のルールの例で、道のマスを押して道がそのマスまで戻ったときに言う、起きたこと。狭い画面でも1行に収まる短さにする。 */
 export const rewoundText = "押したマスまで道が戻った";
 
 export function describeRemainingCells(count: number): string {

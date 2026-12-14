@@ -42,7 +42,6 @@ const record = createHitofudePuzzlePlayRecord({
   result: performance,
 });
 
-// 今の生成器の版でない identity は生成条件を確かめないので、作業の量の形だけを確かめられる。
 const version1ProblemIdentity = {
   generatorVersion: "1",
   seed: "hp-8-0-16",

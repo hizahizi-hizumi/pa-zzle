@@ -13,10 +13,6 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import { selectProblemPoolEntry } from "@/games/problem-selection";
 
-/**
- * 問題集は生成時に一意解と難易度を確かめ済みで、基準時間に使う作業の量も持つため、
- * プレイ時には生成・解探索・難易度分析を走らせない。
- */
 export function selectHitofudePuzzleProblemForDifficulty(
   difficulty: HitofudePuzzleDifficulty,
   seed: ProblemSeed,

@@ -17,7 +17,7 @@ export type SlidePuzzleOptimalMoveCounter = (
   board: SlidePuzzleBoard,
 ) => number | null;
 
-/** 5×5 のパターンデータベースは構築に数分・数百 MB を使うので、問題集の事前生成と分析だけで作る。 */
+// 5×5のパターンデータベースは構築コストが大きいため、事前生成・分析に限って使う。
 export function createSlidePuzzleOptimalMoveCounter(
   boardSize: SlidePuzzleBoardSize,
   { nodeLimit }: SlidePuzzleOptimalMoveCounterOptions = {},

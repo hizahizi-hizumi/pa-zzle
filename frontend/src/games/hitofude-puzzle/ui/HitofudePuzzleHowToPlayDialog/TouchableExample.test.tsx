@@ -60,7 +60,7 @@ function getFigure(): HTMLElement {
   return screen.getByRole("figure");
 }
 
-/** 例の図の、今見えている判定の言葉。図は添えた言葉で呼ばれ、見せない言葉は読み上げから外しているので、図の名前に出る。 */
+// 見えない判定は読み上げから外れるので、図のアクセシブル名で取得できる。
 function readVerdict(): string {
   let verdict = "";
   screen.getByRole("figure", {
@@ -72,10 +72,7 @@ function readVerdict(): string {
   return verdict;
 }
 
-/**
- * マスを押す。盤面のマスのボタンは、キーボードと支援技術から押す受け口で、本番と同じく押して離した1回の手になる。
- * マス番号（3×3）は行優先で、0 が1行1列。
- */
+// 支援技術用ボタンから本番と同じ1回の押す操作を起こす。
 function pressCell(cell: number): void {
   const row = Math.floor(cell / 3) + 1;
   const column = (cell % 3) + 1;
@@ -133,7 +130,7 @@ function getBoardGroup(): HTMLElement {
   return within(getFigure()).getByRole("group", { name: /盤面 3行\d列$/ });
 }
 
-/** 3×3 の盤面を 300px 四方に置いたときの、マスの中央。見せない列があっても、盤面部品は3列の幅で置く。 */
+// 非表示列があっても盤面部品の座標は3列分の幅で決まる。
 function getCellCenter(cell: number) {
   return {
     clientX: ((cell % 3) + 0.5) * 100,

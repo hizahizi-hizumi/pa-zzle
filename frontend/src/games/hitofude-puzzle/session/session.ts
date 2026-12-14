@@ -33,10 +33,7 @@ export type HitofudePuzzleSession = GameSession<
   inputCount: number;
   backtrackCount: number;
   retractedCellCount: number;
-  /**
-   * 今の道を先頭に含む、これまでに引いた最も先までの道。引き直しを数える基準。
-   * 道を戻しても残り、ここから外れたマスへ引くと、引いた道に置き換わる。
-   */
+  // 引き直しを数えるため、道を戻しても以前の道筋を保持する。
   furthestPath: readonly number[];
   history: readonly HitofudePuzzlePuzzleState[];
   /**
@@ -104,10 +101,7 @@ type PathTransitionCounts = Pick<
   "backtrackCount" | "retractedCellCount" | "furthestPath"
 >;
 
-/**
- * 道が `before` から `after` へ変わった1単位（なぞり1回・矢印キー1回・待った・盤面を戻す）で、引き直しと戻したマスを数える。
- * なぞりの途中の行き来は数えず、押す前と離した後の道だけを比べるので、1回のなぞりの中の手ぶれは引き直しにならない。
- */
+// なぞりの途中の手ぶれを引き直しに数えないよう、操作の前後だけを比べる。
 function countPathTransition(
   session: HitofudePuzzleSession,
   before: readonly number[],

@@ -142,11 +142,7 @@ export function getSlidePuzzleKeyboardSlide(
   return slide?.direction === direction ? slide : null;
 }
 
-/**
- * 空白を除いたタイル列の転倒数で判定する。幅が奇数の盤面では転倒数が偶数のとき、
- * 幅が偶数の盤面では転倒数と空白が下から何行目にあるかの和が奇数のときに限って、
- * 完成盤面へ到達できる。
- */
+// 可解性は、空白を除く転倒数と盤面幅に応じた空白行の偶奇で決まる。
 export function isSolvableSlidePuzzleBoard(board: SlidePuzzleBoard): boolean {
   if (!isStandardSlidePuzzleBoard(board)) {
     return false;

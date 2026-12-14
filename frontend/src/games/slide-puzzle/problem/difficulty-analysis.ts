@@ -12,7 +12,6 @@ export type SlidePuzzleDifficultyFeatures = {
   boardSize: SlidePuzzleBoardSize;
   optimalMoveCount: number;
   manhattanDistance: number;
-  /** 1 手でマンハッタン距離総和は必ず ±1 変わるので、(最短手数 − マンハッタン距離総和) / 2 に等しい。 */
   detourMoveCount: number;
   misplacedTileCount: number;
   linearConflictPairCount: number;
@@ -93,6 +92,7 @@ export function analyzeSlidePuzzleDifficulty(
       boardSize: getSlidePuzzleBoardSize(board),
       optimalMoveCount,
       manhattanDistance,
+      // 1手でマンハッタン距離総和は必ず±1変わる。
       detourMoveCount: (optimalMoveCount - manhattanDistance) / 2,
       misplacedTileCount: countMisplacedTiles(board),
       linearConflictPairCount: countLinearConflictPairs(board),

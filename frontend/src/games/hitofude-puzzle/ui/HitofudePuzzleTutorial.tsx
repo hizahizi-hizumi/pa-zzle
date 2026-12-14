@@ -69,7 +69,6 @@ type HitofudePuzzleTutorialProps = {
 };
 
 type HitofudePuzzleTutorialReaction = {
-  /** `id` は手のたびに増やし、もう一度始めても前の回と重ならないようにする。 */
   id: number;
   move: HitofudePuzzleTutorialMove;
   head: number;
@@ -82,10 +81,6 @@ type HitofudePuzzleTutorialRecall = {
 
 const NEXT_STEP_CUE_DELAY_MS = 700;
 
-/**
- * ルールに合わない道に、違反の一言と直す所の印で応えるまでの間。
- * なぞる指が、全マスを通れなくなるマスを一瞬通って戻る間に、一言と印がちらつかないようにする。
- */
 const VIOLATION_MESSAGE_DELAY_MS = 500;
 
 const goalPath = hitofudePuzzleTutorial.goal().path;
@@ -178,6 +173,7 @@ export function HitofudePuzzleTutorial({
   const progressRef = useRef(progress);
   const [reaction, setReaction] =
     useState<HitofudePuzzleTutorialReaction | null>(null);
+  // 再開しても前の回と同じ反応の識別子にならないようにする。
   const reactionIdRef = useRef(0);
   const [cueShownProgress, setCueShownProgress] =
     useState<HitofudePuzzleTutorialProgress | null>(null);
@@ -190,7 +186,6 @@ export function HitofudePuzzleTutorial({
   );
   const [steppedProgress, setSteppedProgress] =
     useState<HitofudePuzzleTutorialProgress | null>(null);
-  // 手順を終えたなぞりは、指を離すまで次の手順へ延ばさない。次の一言と印を見てから、次のなぞりを始めさせる。
   const strokeSpentRef = useRef(false);
   const boardAreaRef = useRef<HTMLDivElement>(null);
   const situation = getTutorialSituation(hitofudePuzzleTutorial, progress);
@@ -254,6 +249,7 @@ export function HitofudePuzzleTutorial({
       return;
     }
     const timer = window.setTimeout(
+      // なぞりの途中の一瞬の違反で、一言と印がちらつかないようにする。
       () => setSettledViolationProgress(progress),
       VIOLATION_MESSAGE_DELAY_MS,
     );
@@ -320,6 +316,7 @@ export function HitofudePuzzleTutorial({
   }
 
   function handleTraceStroke(traceStep: HitofudePuzzleTraceStep): void {
+    // 次の一言と印を見てから次のなぞりを始めさせる。
     if (!strokeSpentRef.current) {
       perform({ type: "trace", step: traceStep });
     }

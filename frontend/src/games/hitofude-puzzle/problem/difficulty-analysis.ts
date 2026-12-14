@@ -30,10 +30,6 @@ export type HitofudePuzzleScaleMetrics = {
   holeCount: number;
 };
 
-/**
- * 人間向け解法器（段階1〜6）で、始点と盤面だけから道を決め切った経過から求めた特徴。回転・反転した8通りの盤面のうち、
- * 最も上手に読めた向きの経過（`analyzeHitofudePuzzleDifficulty`）で、盤面の向きに依らない。
- */
 export type HitofudePuzzleReasoningFeatures = {
   localReasoningSuffices: boolean;
   regionalReasoningUsed: boolean;
@@ -70,16 +66,10 @@ export type HitofudePuzzleAnalyzedDifficulty = Extract<
   { status: "analyzed" }
 >;
 
-/**
- * 分析で一意性を確かめる探索の節点数の上限。生成器（20,000）より大きくとり、生成器が一意と確かめた問題を
- * 上限で退けないようにする。研究用 Python が分析前の最終確認に使った値（`node_limit * 5`）と同じ。
- */
+// 生成器が一意と確かめた問題を分析の探索上限で退けないよう、余裕を持たせる。
 const UNIQUENESS_SEARCH_STEP_LIMIT = 100_000;
 
-/**
- * 分析の前に、解を2つまで数えて一意性を確かめる。内部診断が分析と同じ探索の結果を見せられるよう、
- * 分析とは別に呼べるようにしている。
- */
+// 診断で分析と同じ探索結果を再利用し、重複探索を避ける。
 export function searchHitofudePuzzleSolutionsForAnalysis(
   problem: HitofudePuzzleProblem,
 ): HitofudePuzzleSolutionSearchResult {
@@ -150,7 +140,7 @@ function compareReasoning(
     left.assumptionCount - right.assumptionCount ||
     sumRefutationLengths(left) - sumRefutationLengths(right) ||
     left.longestRefutationLength - right.longestRefutationLength ||
-    // それでも並ぶ読み方は特徴全体の表記の順で決め、どの向きの盤面から数えても同じ読み方を選ぶ。
+    // 同点でも盤面の向きに依存しない読み方を選ぶ。
     compareSerialized(left, right)
   );
 }

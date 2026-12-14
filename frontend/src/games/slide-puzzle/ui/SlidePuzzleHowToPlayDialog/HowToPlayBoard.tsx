@@ -24,15 +24,13 @@ type HowToPlayBoardProps = {
   onClearAnimationComplete?: () => void;
 };
 
-/** 盤面の下に敷く地の、盤面の左右の余白を合わせた幅（`SlidePuzzleGround` の `board-frame` の余白 0.5rem の2つ分）。 */
+// SlidePuzzleGround の board-frame の左右の余白に合わせる。
 const groundFrameInlinePadding = "1rem";
 
 const sizeStyles = {
-  // 面の幅に1枚が収まり、広い画面では2枚と対の間（40px）が右の列の面（内側 608px）に横に並ぶ大きさまでにする。
   example: {
     width: `calc(min(100cqw, 15rem) - ${groundFrameInlinePadding})`,
   },
-  // 置き場所の幅と、置き場所の高さから盤面の下の段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。
   goal: {
     width: `calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${groundFrameInlinePadding})`,
   },
@@ -82,10 +80,6 @@ function listTileAdornments(
   );
 }
 
-/**
- * 本番の盤面部品で描く、遊び方の盤面。本番と同じくタイルがスライドし、動かないタイルは揺れ、完成するとタイルの波で返す。
- * 盤面のトレイは例の面と同じ色なので、プレイ画面と同じ地を下に敷いて盤面の縁と空白を見せる。
- */
 export function HowToPlayBoard({
   board,
   size,
@@ -97,6 +91,7 @@ export function HowToPlayBoard({
   onClearAnimationComplete = ignore,
 }: HowToPlayBoardProps) {
   return (
+    // トレイと例の面が同色なので、盤面の縁と空白を見せるために地を敷く。
     <SlidePuzzleGround shape="board-frame">
       <div className="aspect-square" style={sizeStyles[size]}>
         <SlidePuzzleBoard

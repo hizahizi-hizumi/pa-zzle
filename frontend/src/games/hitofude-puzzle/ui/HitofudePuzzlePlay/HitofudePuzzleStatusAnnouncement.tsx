@@ -12,10 +12,6 @@ type HitofudePuzzleStatusAnnouncementProps = {
   notice: HitofudePuzzlePathNotice | null;
   isDeadEnd: boolean;
   solved: boolean;
-  /**
-   * 盤面のマスにフォーカスがあるか。あれば先端が動くとフォーカスが先端のマスへ移り、マスの読み上げ名が先端の位置を伝えるので、
-   * 読み上げ欄は何が起きたかだけを伝える。
-   */
   boardFocused: boolean;
 };
 
@@ -77,6 +73,7 @@ function describeNotice(
       ? reason
       : `${describeCellPosition(size, notice.cell)}、${reason}`;
   }
+  // マスのフォーカスが位置を読み上げるときは、二重に知らせない。
   const headPosition = boardFocused
     ? null
     : describeCellPosition(size, notice.head);

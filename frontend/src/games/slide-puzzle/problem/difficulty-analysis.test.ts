@@ -2,7 +2,7 @@ import { analyzeSlidePuzzleDifficulty } from "@/games/slide-puzzle/problem/diffi
 import type { SlidePuzzleBoard } from "@/games/slide-puzzle/puzzle/state";
 
 describe("analyzeSlidePuzzleDifficulty", () => {
-  // 1 行目で 1 と 2、3 と 4 が入れ替わっている。最短手数 28 手は solver で求めた値。
+  // 最短手数の期待値は solver で求めた。
   const swappedRowBoard: SlidePuzzleBoard = [
     2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0,
   ];
@@ -25,7 +25,7 @@ describe("analyzeSlidePuzzleDifficulty", () => {
 
   const sizedCases = [
     [
-      // 3×3 の全状態で遠回り手数が最大になる配置のひとつ。最短手数 22 手は全状態の幅優先探索で求めた値。
+      // 全状態の幅優先探索で遠回り手数が最大になる配置のひとつ。
       "3×3 で 1 と 2、7 と 8 が入れ替わった盤面",
       [2, 1, 3, 4, 5, 6, 8, 7, 0],
       22,

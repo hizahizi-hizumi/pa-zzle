@@ -1,4 +1,4 @@
-/** 一辺 `size` の正方形の枠に置いた盤面。マス番号は枠の行優先（`row * size + column`）。 */
+// マス番号は枠の行優先（row * size + column）。
 export type HitofudePuzzleBoard = {
   size: number;
   holes: readonly number[];
@@ -151,10 +151,7 @@ export function assertHitofudePuzzleBoard(board: HitofudePuzzleBoard): void {
 const cellNotation = { open: ".", hole: "#", start: "S" } as const;
 const cellSeparator = " ";
 
-/**
- * 固定問題・テスト・同型の正規化キーで盤面を読みやすく書くための記法。
- * 例: 2×2 で左上が始点、右下が穴 → `["S .", ". #"]`。
- */
+// 同型の正規化キーにも使うため、表記を変えるとキーの互換性に影響する。
 export function formatHitofudePuzzleBoard(
   board: HitofudePuzzleBoard,
 ): string[] {

@@ -38,7 +38,6 @@ const oneMoveToSolveExample: SlidePuzzleHowToPlayExample = {
   hintTiles: [8],
 };
 
-/** 揺れとクリアの波。終わったことにして、完了を待つ処理をすぐ進める。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),

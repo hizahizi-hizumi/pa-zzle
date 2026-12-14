@@ -58,10 +58,6 @@ function describeCell(
   return marks.length > 0 ? marks.join(" ") : cellStateLabels[state];
 }
 
-/**
- * キーボードと支援技術からマスを押す受け口。地・道・印は盤面の絵が下の層に描き、チュートリアルの印と合図だけをこのマスの上に重ねる。
- * ポインターでの押下は盤面がなぞりとして受けるので、ポインターから届く click（`detail` が 1 以上）は受けない。
- */
 export function HitofudePuzzleCell({
   size,
   cell,
@@ -92,6 +88,7 @@ export function HitofudePuzzleCell({
       style={shown ? undefined : { visibility: "hidden" }}
       tabIndex={isTabStop ? 0 : -1}
       onFocus={() => onFocus(cell)}
+      // ポインター入力は盤面で扱うため、押下を二重に実行しない。
       onClick={(event) => {
         if (event.detail === 0) {
           onPress(cell);

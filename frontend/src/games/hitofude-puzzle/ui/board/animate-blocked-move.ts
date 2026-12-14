@@ -11,12 +11,9 @@ const headShakeTiming: RejectionShakeTiming = {
 const HEAD_BUMP_DISTANCE = 0.14;
 const HEAD_SHAKE_DISTANCE = 0.08;
 
-/**
- * 進もうとしたマスの×。すぐ点け、目を向けてから読める間（0.7秒ほど）を置いてゆっくり消す。
- * 次の操作の邪魔にならないよう、1秒で消し切る。
- */
 export const BLOCKED_MARK_DURATION_MS = 1_000;
 const BLOCKED_MARK_EASING = "ease-out";
+// 印を読む間を確保しつつ、次の操作の邪魔になる前に消す。
 const blockedMarkKeyframes: Keyframe[] = [
   { opacity: 0 },
   { opacity: 1, offset: 0.05 },

@@ -54,7 +54,6 @@ export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
   const stepCount = goalOperations.length;
 
-  // スライドさせる間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled || skipped) {
