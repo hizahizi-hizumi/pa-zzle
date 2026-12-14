@@ -1,23 +1,4 @@
-/**
- * 覆面算の効果音を合成して書き出す。題材は、方眼の紙に厚紙の札を置き、鉛筆で候補の数字を書き、消しゴムで消す筆算。
- *
- * 書き出し先は frontend/src/games/fukumenzan/assets/sounds/ の次の8つ。
- *
- * - placed.flac: 札を文字に置く、厚紙が紙に当たる軽い音。
- * - written.flac: 文字に候補の数字を書く、鉛筆の短い2画。
- * - erased.flac: 候補を消す、消しゴムの柔らかい擦れ。
- * - returned.flac: 札を列へ戻す、厚紙が紙の上を滑って止まる音。
- * - cleared-step-1〜3.flac: 答えの桁が一の位から跳ねていく段ごとの、鉛筆の小さな印と澄んだ音。段ごとに音を上げる。
- * - cleared-chord.flac: 最後の桁が跳ねたときの、ド・ミ・ソ・ドの澄んだ和音。
- *
- * 録音は使わず、Chromium の OfflineAudioContext で、種を決めた乱数の雑音を帯域で絞った擦れと、ここで計算した減衰する正弦波から作る。
- * 同じ版の Chromium と ffmpeg なら同じ音になる。playwright（Chromium を入れたもの）と ffmpeg が要る。
- * playwright はリポジトリの依存に無いので、NODE_PATH か /opt/node* の全体インストールから読む。
- *
- *     bun scripts/assets/fukumenzan_sounds.ts
- *
- * 大きさは、50ms 窓の最大 RMS を、ほかのゲームの同じ役割・同じ頻度の音にそろえる。
- */
+/** 覆面算の紙・札・筆記の効果音を合成する。 再生成手順: docs/開発/素材再生成.md */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";

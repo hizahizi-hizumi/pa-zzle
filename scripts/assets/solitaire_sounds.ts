@@ -1,20 +1,4 @@
-/**
- * ソリティアの効果音（frontend/src/games/solitaire/assets/sounds/*.flac）を、札の録音を加工して書き出す。
- *
- * 素材は Kenney の Casino Audio 1.1（CC0 1.0）の札の録音。出典と加工の手順は、書き出し先の `KENNEY.CC0.txt` にある。
- * 録音はリポジトリに同梱しないので、次のように取り出して、そのディレクトリを渡す。ffmpeg（6.1）と、
- * 環境の全体インストールの playwright（Chromium）が要る。
- *
- *     mkdir kenney-casino
- *     for name in cardPlace1 cardPlace2 cardSlide1 cardSlide2 cardSlide3 cardSlide5 cardSlide8 cardShove3 cardShuffle; do
- *       curl -fsSL -o "kenney-casino/$name.ogg" \
- *         "https://raw.githubusercontent.com/pigdevstudio/assets/65228c9234b16ae842597b239a6f284ad7ce6a4a/sandbox/audio/cassino_sfx/$name.ogg"
- *     done
- *     bun scripts/assets/solitaire_sounds.ts --kenney kenney-casino
- *
- * 録音は SHA-256 で確かめ、食い違えば書き出さずに止める。音は Chromium の OfflineAudioContext で、録音の一部を切り出して
- * 速さ・フィルター・音量の形を付けて描く。乱数は使わない。
- */
+/** 札の録音から効果音を作る。 再生成手順: docs/開発/素材再生成.md */
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";

@@ -55,7 +55,6 @@ export function useTouchableExample(
             ...selection.move,
             stateBefore: board.bottles,
             stateAfter: next.bottles,
-            // 例は解き終える問題ではないのでクリア音を鳴らさない。
             isClearingMove: false,
           }
         : { id, ...selection },

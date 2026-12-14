@@ -50,6 +50,7 @@ paths:
 - `<Game>Problem` は、その1問を遊ぶのに要る情報だけを持つ。
 - seed・生成器の版・生成条件・生成試行回数など再現用の情報は `<Game>ProblemIdentity` に分ける。
 - 生成器は乱数を `@/games/problem-seed.ts` の `ProblemRandom` で受け、identity から同じ問題を作れるようにする。
+- 生成手順を変えて同じ identity から別の問題が生成されるようになるときは、生成器の版を上げる。
 - 解探索の手順や探索履歴は `problem/generation/` の中に閉じる。
   - 下流で要るときは `optimalMoveCount` のような意味のある派生値へ縮約して渡す。
 - `problem/generation/` を参照するのは、`problem/`・`difficulty.ts`・`diagnostics.ts`・テストと、`frontend/scripts/` の問題集の生成と分析のスクリプトだけにする。

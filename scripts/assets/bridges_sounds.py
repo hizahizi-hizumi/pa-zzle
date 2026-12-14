@@ -1,19 +1,6 @@
-"""ブリッジパズルの効果音のうち、橋を架ける・重ねる・外す・阻まれた音と、全島が灯り切ったときの和音を合成して書き出す。
+"""橋の操作音とクリアの和音を合成する。
 
-書き出し先は frontend/src/games/bridges/assets/sounds/ の次の5つ。島が灯る段ごとの音（cleared-light-*.flac）はこのスクリプトでは書き換えない。
-
-- bridge-placed.flac: 1本目の板が相手の島に着く、木の1打。
-- bridge-doubled.flac: 2本目の板が着く、木の2打。2打目は1打目より5半音高くし、1本目と形でも高さでも聞き分けられるようにする。
-- bridge-removed.flac: 外した板が水に落ちる、小さな水の音。
-- blocked.flac: 板が阻んだ橋に当たる、鈍い木の音。
-- cleared-chord.flac: ド・ミ・ソの鐘の和音に、寄せて返す波の層を重ねた音。
-
-録音は使わず、木の板と鐘は減衰する部分音の和で、水の音は高さの上がる泡と、低くこもった雑音で作る。
-雑音は種を決めた乱数で作るので、同じ版の numpy・ffmpeg なら同じ音になる。ffmpeg（6.1）が要る。
-
-    uv run --python 3.13 --with numpy==2.5.3 python scripts/assets/bridges_sounds.py
-
-大きさは、50ms 窓の最大 RMS を、同じ役割の今の音（ほかのゲームの同じ頻度の操作の音にそろえた値）に合わせる。
+再生成手順: docs/開発/素材再生成.md
 """
 
 from __future__ import annotations

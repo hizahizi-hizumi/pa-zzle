@@ -36,11 +36,13 @@ export function createProblemSeededRandom(seed: string): ProblemRandom {
   };
 }
 
-// values は空でないことが前提。
 export function pickProblemValue<T>(
   values: readonly T[],
   random: ProblemRandom,
 ): T {
+  if (values.length === 0) {
+    throw new RangeError("Cannot pick from an empty array");
+  }
   return values[Math.floor(random() * values.length)]!;
 }
 

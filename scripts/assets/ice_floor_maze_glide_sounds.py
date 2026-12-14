@@ -1,10 +1,6 @@
-"""アイスフロア迷路の、駒が氷の上を滑り続ける音（frontend/src/games/ice-floor-maze/assets/sounds/glided-*.flac）を書き出す。
+"""滑り出しの短い音とは別に、長く滑る間に重ねる氷の擦れの音を合成する。
 
-滑り出しの音（slid.flac）は滑る距離によらず同じ短い音なので、長く滑る手には、滑っている間じゅう続く擦れの音を重ねる。
-素材は使わず、乱数の雑音を氷の擦れの帯域に絞って作る。乱数の種を固定しているので、同じ版の numpy・ffmpeg なら同じ音になる。
-ffmpeg が要る。
-
-    uv run --python 3.13 --with numpy==2.5.3 python scripts/assets/ice_floor_maze_glide_sounds.py
+再生成手順: docs/開発/素材再生成.md
 """
 
 from __future__ import annotations

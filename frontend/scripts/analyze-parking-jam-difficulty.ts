@@ -1,6 +1,9 @@
 /** Issue #405 の難易度設計調査。 */
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
-import { listParkingJamDifficultyCandidateConditions } from "@/games/parking-jam/problem/generation/difficulty-candidate-space";
+import {
+  listParkingJamDifficultyCandidateConditions,
+  listParkingJamProblemPoolCandidateConditions,
+} from "@/games/parking-jam/problem/generation/difficulty-candidate-space";
 import {
   generateParkingJamProblem,
   ParkingJamGenerationExhaustedError,
@@ -921,18 +924,6 @@ function runReport(): void {
 
 const PRODUCTION_SUPPLY_VERSION = "candidate-space-v1";
 
-/** 本番 candidate-space-v1 と同じ条件で比較する。 */
-function hasSupplyGenerationCapacity(
-  conditions: ParkingJamGenerationConditions,
-): boolean {
-  const minimumOccupiedCellCount =
-    conditions.vehicleCount * 2 +
-    conditions.fixedAreaCount * conditions.fixedAreaLength;
-  return (
-    minimumOccupiedCellCount * 3 <= conditions.width * conditions.height * 2
-  );
-}
-
 /** 分類は変えず、収率を基に供給条件を寄せる比較実験。 */
 function isTargetedCondition(
   level: number,
@@ -957,12 +948,10 @@ function listSupplyConditions(
   const random = createProblemSeededRandom(
     `${PRODUCTION_SUPPLY_VERSION}:${seed}`,
   );
-  const candidates = listParkingJamDifficultyCandidateConditions()
-    .filter(hasSupplyGenerationCapacity)
-    .filter(
-      (conditions) =>
-        space !== "targeted" || isTargetedCondition(level, conditions),
-    );
+  const candidates = listParkingJamProblemPoolCandidateConditions().filter(
+    (conditions) =>
+      space !== "targeted" || isTargetedCondition(level, conditions),
+  );
   return shuffleProblemValues(candidates, random).slice(0, profiles);
 }
 
