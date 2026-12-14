@@ -28,14 +28,10 @@ type TiltedLiquidProps = {
 };
 
 const INNER_WIDTH = TUBE_INNER.right - TUBE_INNER.left;
-/** 液面の明るい帯の中ほどまでの深さ（px）。立てた試験管の液面と同じく、暗い線のすぐ下に明るい帯を置く。 */
+/** 立てた試験管と同じく、暗い線のすぐ下に明るい帯を置く。 */
 const SURFACE_HIGHLIGHT_DEPTH_PX =
   LIQUID_SURFACE.shadePx / 2 + LIQUID_SURFACE.highlightPx / 2;
 
-/**
- * 液面の暗い線と明るい帯が覆う深さ（px）。口から液が出ている間は、この下に口を離れる流れの太さを足した厚みまで液面の層を描き、
- * 層の残りが薄くなっても、流れと同じ色が液面の線に隠れずに口まで続いて見えるようにする。
- */
 const SURFACE_LINES_DEPTH_PX =
   LIQUID_SURFACE.shadePx + LIQUID_SURFACE.highlightPx;
 
@@ -43,7 +39,7 @@ const interiorPoints = TUBE_INTERIOR_POINTS.map(([x, y]) => `${x},${y}`).join(
   " ",
 );
 
-/** 層の塗りは管の内側の幅に掛けるので、点を内側の箱に対する割合にする。 */
+/** 層を描く要素は試験管全体ではなく内側の幅に配置する。 */
 function toClipPath(points: readonly TubePoint[]): string {
   if (points.length < 3) {
     return "polygon(0 0, 0 0, 0 0)";
@@ -75,10 +71,6 @@ function setLine(
   element.setAttribute("y2", String(y2 + shift[1]));
 }
 
-/**
- * 傾けた試験管の中の液。液は低い側に寄り、液面も層の境目も水平に保つ。
- * 試験管と一緒に傾く座標で、層の形を毎フレーム求め直す。
- */
 export function TiltedLiquid({ animation, getElapsedMs }: TiltedLiquidProps) {
   const { path, timing } = animation;
   const clipId = useId();
@@ -92,6 +84,7 @@ export function TiltedLiquid({ animation, getElapsedMs }: TiltedLiquidProps) {
     const elapsedMs = getElapsedMs();
     const pose = getSourcePose(path, elapsedMs);
     const unitPerPx = TUBE_VIEW_WIDTH / path.source.width;
+    // 薄い液面の層が線に隠れず、口を離れる流れとつながるようにする。
     const outflowDepth =
       elapsedMs >= timing.touchMs && elapsedMs < timing.flowEndMs
         ? (SURFACE_LINES_DEPTH_PX + getStreamWidthPx(animation, elapsedMs)) *

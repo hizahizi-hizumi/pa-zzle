@@ -197,11 +197,11 @@
   .parking-jam-direction-control__surface {
   stroke-width: 6;
 }
-/* 送る画面の盤面は、盤面の全体ではスクロールを止めない。車と矢印の上で始めた動きは、盤面の受け手が止める。 */
+/* 車と矢印で始めた指の動きだけは useVehicleTouchLock が止めるため、盤面全体では止めない。 */
 .parking-jam-board--vehicle-touch-lock {
   touch-action: auto;
 }
-/* 車の周りに、画面の上で一定の幅（片側 7px）の見えない縁を足し、細い車でも指で 44px ほどの所から始められるようにする。 */
+/* 小さな車でも指で操作を始められるよう、拡縮に依らない見えない縁を取る。 */
 .parking-jam-car__touch-area {
   fill: transparent;
   stroke: transparent;

@@ -24,7 +24,7 @@ import { playAnimations, prefersReducedMotion } from "@/lib/motion";
 
 type ClearFinaleProps = {
   state: WaterSortState;
-  /** 盤面の試験管の要素（並び順は番号順）。空の試験管はこの要素ごと片付ける。 */
+  /** state の試験管の添字と同じ順。 */
   bottleRefs: RefObject<Array<HTMLElement | null>>;
   boardAreaRef: RefObject<HTMLElement | null>;
   skippableByTouch: boolean;

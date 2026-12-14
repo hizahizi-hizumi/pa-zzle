@@ -15,7 +15,7 @@ const SEARCH_STEPS = 30;
 
 const interior: Polygon = createInterior();
 
-/** 管の内側。底は浅い楕円で、立てたときの見え方（`LIQUID_BOX_STYLE` の丸み）と同じ形にする。 */
+/** 立てた試験管の LIQUID_BOX_STYLE の丸みと内側の形を揃える。 */
 function createInterior(): Polygon {
   const { left, right, bottom, bottomDepth } = TUBE_INNER;
   const centerX = (left + right) / 2;
@@ -138,7 +138,7 @@ export type TiltedLiquidLayer = {
 };
 
 export type TiltedLiquid = {
-  /** `runs` と同じ順。注ぎ出して量の無い層は、点を持たない。 */
+  /** 描画側が runs の添字で参照するので、空になった層も残す。 */
   layers: readonly TiltedLiquidLayer[];
   boundaries: readonly TubeSegment[];
   surface: TubeSegment | null;
@@ -160,14 +160,7 @@ function getLevelSegment(down: TubePoint, level: number): TubeSegment | null {
   return first && last ? [first, last] : null;
 }
 
-/**
- * `tiltDeg` 度傾けた試験管の中で、`runs` の層が `amount` 段まで残っているときの形。液面と層の境目は水平にする。
- * 座標は試験管の形の座標（幅 36・高さ 100、上が y=0）で、試験管と一緒に傾く。
- * 傾きは試験管の回し方（CSS の rotate、時計回りが正）で、口のある上の端の中央を中心に回す。
- * `amount` より上の層は、もう注ぎ出している。
- * `outflowDepth` は、口から流れ出ている液の厚み（液面から測った深さ）。液面の層を少なくともこの厚みで描き、
- * 層の残りが薄くなっても、流れと同じ色の液が口まで続いて見えるようにする。その分は下の層から取る。
- */
+/** 試験管のローカル座標で、回転は CSS の rotate と同じ。outflowDepth は薄くなった液面の層の色を口元まで保つために下の層の描画面積を借りる深さ。 */
 export function getTiltedLiquid(
   runs: readonly TiltedLiquidRun[],
   amount: number,

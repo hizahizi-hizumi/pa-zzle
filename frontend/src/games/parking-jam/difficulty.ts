@@ -27,7 +27,7 @@ export type ParkingJamChallengeLevers = {
   scale: ParkingJamLeverStrength;
 };
 
-// 段数（`dependencyDepth`）は出せる車をまとめて出す層の数で、仕様の「さかのぼる段数」より1多い。
+// dependencyDepth は仕様の「さかのぼる段数」より1多い。
 const MINIMUM_PROVIDED_DEPENDENCY_DEPTH = 2;
 const MINIMUM_PROVIDED_INITIAL_BLOCKED_VEHICLE_COUNT = 2;
 const MAXIMUM_PROVIDED_DEPENDENCY_DEPTH = 6;

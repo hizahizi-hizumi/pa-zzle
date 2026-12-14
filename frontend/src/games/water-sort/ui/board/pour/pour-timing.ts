@@ -10,7 +10,7 @@ export type PourTiming = {
 };
 
 const TRAVEL_MS = 300;
-/** 口から液が出ている長さは、段の数に比例させ、出始めと出終わりの細い流れの分を足す。 */
+/** 出始めと出終わりの細い流れの時間を補う。 */
 const FLOW_BASE_MS = 60;
 const POUR_FLOW_PER_SLOT_MS = 240;
 export const POUR_FALL_MS = 70;
@@ -53,7 +53,7 @@ export function getFlowRate(progress: number): number {
   return Math.min(1, progress / FLOW_RAMP_IN, (1 - progress) / FLOW_RAMP_OUT);
 }
 
-/** 液が出ている間に、移る量のうち出終えた割合（0〜1）。流れの太さを積み上げたもの。 */
+/** 流量を時間で積分し、全区間の積分値で正規化する。 */
 function getFlowedRatio(progress: number): number {
   const p = clamp01(progress);
   const rampOutStart = 1 - FLOW_RAMP_OUT;

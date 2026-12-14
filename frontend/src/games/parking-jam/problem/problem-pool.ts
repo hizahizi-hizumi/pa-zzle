@@ -115,6 +115,7 @@ export function listParkingJamPoolEntries(
   return problemPool.levels[difficulty];
 }
 
+// seed は生成条件ごとの系列なので、問題集の中で一意ではない。
 const poolIndex = createProblemPoolIndex(problemPool.levels, (entry) =>
   toParkingJamPoolIdentity(entry),
 );
@@ -125,7 +126,6 @@ export function listParkingJamPoolProblemIds(
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** seed（`pj-pool-<候補番号>`）は生成条件ごとの系列なので問題集の中で一意でなく、問題 ID は生成条件も含む identity 全体から求める。 */
 export function findParkingJamPoolEntryByProblemId(
   difficulty: ParkingJamDifficulty,
   problemId: string,

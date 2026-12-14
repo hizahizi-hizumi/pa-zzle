@@ -11,11 +11,7 @@ export type DestinationFill = {
   surfaceSlots: number;
 };
 
-/**
- * 同じ注ぎ先へ続けて注いだ `animations`（成り立った順）が、それぞれの時刻までに届けた液を順に積む。
- * 後の注ぎは前の注ぎの液面に乗るので、後から注ぎ始めても前の注ぎの液が一度に入ったようには見えない。
- * 続けて同じ注ぎ先へ注げるのは前の注ぎと同じ試薬だけなので、注がれる液はひとつの層になる。
- */
+/** animations は同じ注ぎ先への注ぎを成立順に並べたもの。同色の試薬しか続けて注げないためひとつの層になる。 */
 export function getDestinationFill(
   animations: readonly PourAnimation[],
   getElapsedMs: (animationId: number) => number,

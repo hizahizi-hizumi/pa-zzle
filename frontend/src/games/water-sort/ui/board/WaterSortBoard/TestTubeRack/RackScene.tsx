@@ -16,7 +16,7 @@ const RAIL_THICKNESS_RATIO = 0.045;
 const POST_TOP_RATIO = 0.12;
 const BENCH_EDGE_RATIO = 0.08;
 const MIN_BENCH_EDGE_PX = 10;
-/** 盤面の外の左右と下へ、画面の端を越えて描く広さ（入れ物の大きさに対する倍数）。 */
+/** 画面の端で理科室の背景が途切れないようにする。 */
 const SCENE_SPREAD = 3;
 
 export function RackScene({ layout }: RackSceneProps) {

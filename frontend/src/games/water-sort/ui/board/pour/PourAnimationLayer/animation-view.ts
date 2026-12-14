@@ -2,10 +2,7 @@ import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animat
 import type { BottleRect } from "@/games/water-sort/ui/board/pour/pour-path";
 import { getFlowRate } from "@/games/water-sort/ui/board/pour/pour-timing";
 
-/**
- * 注ぐ演出の層の重なり順。プレイ画面の中で、盤面と操作部品より上に、注ぎ先・注ぎ元の順で重ねる。
- * 値はプレイ画面の重なりの中だけで使う。
- */
+/** プレイ画面内だけの重なり順。 */
 export const POUR_LAYER_ORDER = {
   destination: 1,
   source: 2,
@@ -21,10 +18,7 @@ export function getOverlayStyle(rect: BottleRect, zIndex: number) {
   };
 }
 
-/**
- * 注ぎごとの時計。注ぎ元を動かす Web Animation の進み具合を、注ぎ元の液・流れ・注ぎ先の液が同じ時刻で読む。
- * 止めた・巻き戻したときも、液は試験管と同じ時刻の姿になる。
- */
+/** Web Animation の currentTime を共有し、停止・巻き戻しでも液と試験管を同期する。 */
 export type PourClocks = {
   start: (animationId: number, animation: Animation) => void;
   stop: (animationId: number) => void;
@@ -62,10 +56,6 @@ export function getMaxStreamWidthPx(animation: PourAnimation): number {
   );
 }
 
-/**
- * `elapsedMs` の時点で口を離れる流れの太さ（px）。注ぐ勢いに合わせて変わる。
- * 液が出終えた後に落ちていく流れは、出終わりの細さのままにする。
- */
 export function getStreamWidthPx(
   animation: PourAnimation,
   elapsedMs: number,
@@ -73,6 +63,7 @@ export function getStreamWidthPx(
   const { timing } = animation;
   const flowProgress =
     (elapsedMs - timing.touchMs) / (timing.flowEndMs - timing.touchMs);
+  // 流出後も落ちている流れを出終わりの細さで維持する。
   const rate = getFlowRate(Math.min(flowProgress, 0.999));
   return (
     getMaxStreamWidthPx(animation) *

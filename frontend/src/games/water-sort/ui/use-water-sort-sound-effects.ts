@@ -53,7 +53,7 @@ function getPourSoundDelayMs(pourMs: number, reducedDelayMs: number): number {
   return prefersReducedMotion() ? reducedDelayMs : pourMs;
 }
 
-/** 注ぎ終えた注ぎ先の液面が1〜4段のときの、注ぐ音の高さ（半音の数）。満ちるほど管の空洞が短くなり、響きが高くなる。 */
+/** 液面が高くなるほど音高を上げ、空洞の短さを表現する。 */
 const pourDropSemitones = [0, 2, 4, 6] as const;
 
 function getPourDropPlaybackRate(filledSlotCount: number): number {

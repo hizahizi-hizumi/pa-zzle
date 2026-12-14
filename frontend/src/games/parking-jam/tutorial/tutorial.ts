@@ -32,7 +32,7 @@ export type ParkingJamTutorialBlocker = "road" | "planter" | "car";
 export type ParkingJamTutorialStep = TutorialStep<ParkingJamTutorialRuleId> & {
   vehicleId: ParkingJamVehicleId;
   exitDirection: ParkingJamDirection;
-  // 手順で示すルールで出られない手。その手の車と、その手でぶつかるものが、印の車をどう出すかを決める（決め手）。操作を教える手順では `null`。
+  // 手順の決め手を示すため、印の車を出す判断に関係する手を使う。
   ruledOutMove: ParkingJamMove | null;
 };
 
@@ -62,7 +62,7 @@ export type ParkingJamTutorialMove = ParkingJamMove &
 
 export type ParkingJamTutorialBoardState = {
   puzzle: ParkingJamState;
-  // 盤面に反応した手の数。同じ車への動きをやり直す目印に使う。
+  // 同じ車への反応を再始動する目印に使う。
   moveCount: number;
   lastMove: ParkingJamTutorialMove | null;
 };
@@ -72,27 +72,6 @@ type ParkingJamTutorialSituation = TutorialSituation<
   ParkingJamTutorialStep
 >;
 
-/**
- * 6×6の駐車場に8台（うち3台は3マスの長い車）と植え込み1つ。
- *
- * ```text
- *          上の道路: 2〜3列
- *        1 2 3 4 5 6
- *   1    . d . . f f
- *   2    . d . . e e     左の道路: 1〜5行
- *   3    g g g h h h
- *   4    . . . a a .     右の道路: 4〜6行
- *   5    c c c . # .
- *   6    . b b . . .
- *          下の道路: 2〜4列
- * ```
- *
- * - `a`: どちらへも出られる。最初に出させて、操作を教える。
- * - `b`: 左は道路がなく、右へ出る。
- * - `c`: 右は植え込みにぶつかり、左へ出る。
- * - `d`: 下は `g` にぶつかり、上へ出る。`e` の左を塞いでいるので、先に出させる。
- * - 手を離した後: `e`・`f`・`g` は左へ出られる。`h` は右に道路がなく、左は `g` に塞がれているので、`g` を先に出すと読ませる。
- */
 const board: ParkingJamBoard = {
   width: 6,
   height: 6,

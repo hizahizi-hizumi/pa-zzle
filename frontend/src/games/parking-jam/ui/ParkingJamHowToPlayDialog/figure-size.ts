@@ -14,13 +14,7 @@ const goalViewBox = parkingJamBoardGeometry.getViewBox(
 const goalWidthInCells = goalViewBox.width / PARKING_JAM_CELL;
 const goalHeightInCells = goalViewBox.height / PARKING_JAM_CELL;
 
-/**
- * 例の盤面のマスの大きさ（`--parking-jam-figure-cell`）。例の車は、ゴールの盤面の車と同じ物に見える大きさにする。
- * 狭い画面では、ゴールの盤面の置き場所（画面の幅から左右の余白 32px を除いた幅と、遊び方の層が渡す盤面の上限
- * `max(100svh - 24rem, 70vw)` の小さい方）に、ゴールの盤面を描く範囲の幅（6 マス）を並べる。ゴールの盤面と同じ式にする。
- * 広い画面では、ゴールの盤面と同じ上限の 64px にする。
- * Tailwind が組み立てた文字列を拾えないので、そのまま書く。6 はテストでゴールの盤面と照らす。
- */
+/** ゴールの盤面と車の大きさを揃える。Tailwind が組み立てた文字列を拾えないので式は静的に書く。 */
 export const parkingJamExampleCellClassName =
   "[--parking-jam-figure-cell:min(calc(min(100vw_-_32px,max(100svh_-_24rem,70vw))/6),64px)] lg:[--parking-jam-figure-cell:64px]";
 

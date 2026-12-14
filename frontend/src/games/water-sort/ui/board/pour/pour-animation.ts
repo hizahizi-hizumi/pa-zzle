@@ -18,7 +18,7 @@ type PourAnimationBottle = {
   bottleIndex: number;
   before: WaterSortBottle;
   after: WaterSortBottle;
-  /** 置かれている位置。注ぎ元として持ち上げていても、持ち上げる前の位置にする。 */
+  /** 持ち上げる前の位置。持ち上げ量は別に足す。 */
   rect: BottleRect;
 };
 
@@ -35,7 +35,7 @@ export type PourAnimation = {
 
 export type PourPlacement = {
   sourceRect: BottleRect;
-  /** 注ぎ始めたときに注ぎ元を持ち上げていた量（px、上が負）。注ぐ動きはこの高さから始め、置かれている位置へ戻す。 */
+  /** viewport の px、上が負。 */
   sourceLiftY: number;
   sourceTiltDeg: number;
   sourceHeldClampSide: ClampSide;

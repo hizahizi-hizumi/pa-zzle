@@ -16,7 +16,7 @@ const outlineHeight = TUBE_OUTER.bottom - TUBE_RIM.top;
 const bottomArcPercent =
   ((TUBE_OUTER.bottom - TUBE_BOTTOM_ARC_TOP) / outlineHeight) * 100;
 
-/** 印と合図で囲む形。試験管の口の縁から底の丸みまでを、ガラスに重ねず少し外側から囲む。 */
+/** ガラスと重ならないよう、外側から囲む。 */
 const tubeOutlineStyle = {
   left: `calc(${rimInsetPercent}% - 3px)`,
   right: `calc(${rimInsetPercent}% - 3px)`,

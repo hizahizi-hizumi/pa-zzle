@@ -25,10 +25,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 700;
 
-/**
- * 1手を注ぎ終えてから次の手を注ぎ始めるまでの間。前の手の試験管が元の場所へ戻り切ってから次の手を始め、動く試験管を1本ずつにする。
- * 2本を同時に動かすと、傾いた試験管や戻る試験管が重なって、どこからどこへ注いだのか追えないため。
- */
+/** 同時に動く試験管が重なると注ぎ元と注ぎ先を追いにくくなるため。 */
 const GOAL_POUR_GAP_MS = 100;
 
 const goalStates: readonly WaterSortState[] = listGoalStates();
@@ -80,10 +77,7 @@ function getPourOperation(
   };
 }
 
-/**
- * 試験管の幅。置き場所の幅に5本と間と左右へ張り出す地が収まり、高さ（広い画面で渡される）に、注ぐ動きの余白・試験管・見せ直すボタンの段と、
- * 遊び方の層が盤面の下に置くボタンの段が収まる大きさにし、例の試験管より大きくしない。
- */
+/** 地の張り出しと再生・下部ボタンの段まで置き場所に収める。 */
 const goalGroundOverhang = `calc(var(--water-sort-figure-bottle) * ${FIGURE_GROUND_SIDE_OVERHANG_RATIO})`;
 
 const goalSizeStyle = {
@@ -102,7 +96,6 @@ export function GoalPlayback() {
     setSettled(true);
   }, []);
 
-  // 注いでいく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled || skipped) {
@@ -152,7 +145,7 @@ export function GoalPlayback() {
       <div style={goalSizeStyle}>
         <HowToPlayGoalFrame
           board={
-            // 試験管の左右へ張り出す地まで盤面の箱に含め、地の端を置き場所の端と、見せ直すボタンの右端にそろえる。
+            // HowToPlayGoalFrame が盤面の箱の右端に再生ボタンを揃えるので、地の張り出しも箱に含める。
             <div
               role="img"
               aria-label="ゴールの盤面"

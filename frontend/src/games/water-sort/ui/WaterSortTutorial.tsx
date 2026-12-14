@@ -64,12 +64,7 @@ const POINTER_ROOM = "3rem";
 
 const RACK_WIDTH_RATIO = WATER_SORT_RACK_OVERHANG_RATIO * 2 + 0.1;
 
-/**
- * 盤面を1段に並べ、本番と同じく画面の幅いっぱいに大きく見せる。試験管立ての両端まで画面の中に収める。
- * 注ぐ試験管は注ぎ先の口の上（試験管の高さの0.55倍上）へ移って傾き、口から上へ試験管の幅の約2倍まで届くので、
- * 試験管の幅を `--bottle` とし、上に2.1倍の余白を取って、注ぐ動きと持った試験管の持ち上げを上の見出しにかけない。
- * 試験管の高さは幅の 1/0.36 倍（約2.78倍）。
- */
+/** 注ぐ動きと選んだ試験管の持ち上げが上の見出しにかからないよう、上に余白を取る。 */
 const boardFrameStyle = {
   "--bottle": `min(calc((100cqw - ${BOTTLE_GAPS}) / ${BOTTLE_COUNT + RACK_WIDTH_RATIO}), calc((100cqh - ${POINTER_ROOM}) / 4.9), 6rem)`,
   width: `calc(var(--bottle) * ${BOTTLE_COUNT} + ${BOTTLE_GAPS})`,

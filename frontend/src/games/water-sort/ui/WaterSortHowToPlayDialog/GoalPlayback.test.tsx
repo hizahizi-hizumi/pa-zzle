@@ -61,7 +61,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 注いでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。指とマウスだけで受け、読み上げには出さないので、名前で探す。 */
+/** 読み上げに出さない透明なボタンなので、role ではなく名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("そろえ終えた姿まで飛ばす");
 }
@@ -74,7 +74,7 @@ function advance(ms: number): void {
 
 const lastPourAt = goalPourStartTimes.at(-1) ?? GOAL_START_HOLD_MS;
 
-/** 最後の手を注ぎ、本番の片付ける演出を終えるまで進める。この環境では動きを再生できないので、演出は動かせない環境で見せる長さで終える。 */
+/** 動きを再生できない環境では ClearFinale の unanimatedHoldMs が使われる。 */
 function advanceUntilSettled(): void {
   advance(lastPourAt);
   advance(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);

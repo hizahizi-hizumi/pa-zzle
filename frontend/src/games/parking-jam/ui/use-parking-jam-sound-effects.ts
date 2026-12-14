@@ -36,7 +36,7 @@ const parkingJamSounds: readonly SoundEffect[] = [
   clearedSound,
 ];
 
-/** 動きを減らす設定では車がすぐ止まり・すぐ出ていくので待たない。 */
+/** 動きを減らす設定では CSS が出庫の動きを短縮するので、音の待ちもなくす。 */
 function getMotionDelayMs(delayMs: number): number {
   return prefersReducedMotion() ? 0 : delayMs;
 }

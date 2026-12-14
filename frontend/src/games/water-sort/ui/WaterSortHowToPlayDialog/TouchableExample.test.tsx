@@ -61,7 +61,7 @@ function readDestinationAnswers(): (string | null)[] {
     .map((answer) => answer.textContent);
 }
 
-/** 答えの下に添えた凡例のうち、見えている言葉。隠す言葉は場所を取ったまま `invisible` にする。 */
+/** 凡例は隠しても場所を取るので、文字の存在だけでは表示を判定できない。 */
 function readShownDestinationLegend(): string[] {
   return within(screen.getByRole("figure"))
     .queryAllByText(/^注げ(る|ない)$/)

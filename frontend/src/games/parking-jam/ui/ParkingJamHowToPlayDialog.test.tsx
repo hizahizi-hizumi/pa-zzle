@@ -43,7 +43,7 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
-/** 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。 */
+/** 文節ごとに分けた DOM でも文全体を探すために使う。 */
 function hasWholeText(text: string) {
   return function matchesWholeText(
     _content: string,

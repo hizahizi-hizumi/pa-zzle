@@ -101,10 +101,7 @@ export type WaterSortHowToPlayBacktrackFigure = {
   backtrackMoveCount: number;
 };
 
-/**
- * 手戻りの流れの、始まりの盤面。2つの流れを同じ盤面から始め、操作の違いだけを見比べられるようにする。
- * ボトル2本の盤面には、1手では作れず2手で作れる姿が無いので、3本にする。
- */
+/** 2本では1手で作れず2手で作れる姿がないため、3本にする。同じ初期盤面で操作だけを比べる。 */
 const backtrackStart = [
   [BLUE, RED],
   [RED, BLUE],

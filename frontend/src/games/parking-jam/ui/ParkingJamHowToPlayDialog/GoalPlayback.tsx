@@ -15,16 +15,13 @@ import { getParkingJamGoalCellStyle } from "@/games/parking-jam/ui/ParkingJamHow
 import { HowToPlayBoard } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。どの車がどこを塞いでいるかを目で追える長さにする。 */
+/** 最初に車どうしの依存を目で追えるようにする。 */
 const GOAL_START_HOLD_MS = 1500;
 
 /** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
 const EXIT_ANIMATION_MS = 520;
 
-/**
- * 1台ずつ出し始める間。前の車が道路へ消えきってから次の車を出し、動く車を1台ずつにする。
- * 2台を続けて動かすと、どの車が出たから次の車の道が開いたのかを追えないため。
- */
+/** どの車が出て次の道が開いたかを追えるよう、出庫を重ねない。 */
 const GOAL_EXIT_INTERVAL_MS = EXIT_ANIMATION_MS + 280;
 
 const initialGoalState = createParkingJamInitialState(goalFigure.board);
@@ -72,7 +69,6 @@ export function GoalPlayback() {
     setSettled(true);
   }, []);
 
-  // 出していく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled) {

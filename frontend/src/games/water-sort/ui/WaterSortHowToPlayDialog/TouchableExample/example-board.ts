@@ -162,11 +162,7 @@ export function judgeWaterSortExampleSelection(
   return { allowed: rejections.length === 0, rejections };
 }
 
-/**
- * 押す所の手がかりを付けるボトル。最初の形では注ぐボトル、注ぐボトルを選んだら注ぎ先に付ける。
- * どのボトルで弾かれても、選び直すか元に戻すまで付けない。弾かれた後も手がかりが残ると、弾かれたボトルと別の所を指したまま、
- * 押せば通るように読めるため。形が変わった後も付けない。
- */
+/** 弾かれた後も手がかりを残すと、別の所を押せば通ると読み違えるため。 */
 export function getWaterSortExampleHintBottleIndex(
   board: WaterSortExampleBoard,
   example: WaterSortHowToPlayExample,

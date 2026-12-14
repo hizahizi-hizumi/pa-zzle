@@ -36,12 +36,6 @@ export type WaterSortTutorialStep = TutorialStep<WaterSortTutorialRuleId> & {
 
 export type WaterSortTutorialRejection = WaterSortRejection | "no-room";
 
-/**
- * 直前の手。盤面の動きに使う。
- * - `selected` / `deselected`: 注ぎ元を選んだ・選び直した。
- * - `poured`: 注いだ。`stateBefore` は注ぐ前の盤面。
- * - `rejected`: 選べないボトルや注げない注ぎ先をタップし、盤面が揺れて応える。
- */
 export type WaterSortTutorialMove =
   | { type: "selected" | "deselected"; bottleIndex: number }
   | {
@@ -67,23 +61,10 @@ export type WaterSortTutorialSituation = TutorialSituation<
   WaterSortTutorialStep
 >;
 
-/** 色の番号。盤面と同じ並びで、赤・青・緑に見える。 */
 const RED = 0;
 const BLUE = 1;
 const GREEN = 2;
 
-/**
- * 3色と空のボトル2本。緑を4本目へ集める3手で、操作とルールを1つずつ使う。手順を終えると、最短5手でそろう。
- *
- * ```text
- * 最初（左が底）  手順の後        ゴール
- * 1 赤赤赤青      1 赤赤赤青      1 赤赤赤赤
- * 2 赤緑緑青      2 赤            2
- * 3 青緑青緑      3 青緑青青      3
- * 4               4 緑緑緑        4 緑緑緑緑
- * 5               5               5 青青青青
- * ```
- */
 const startState: WaterSortState = [
   [RED, RED, RED, BLUE],
   [RED, GREEN, GREEN, BLUE],
@@ -100,10 +81,7 @@ const goalState: WaterSortState = [
   [BLUE, BLUE, BLUE, BLUE],
 ];
 
-/**
- * 3本目の上の緑と2本目の上の青は1つずつなので、まとめて移るルールを示す前に、空のボトル・同じ色の上の順に注がせる。
- * 青をよけた2本目の上には緑が2つ続くので、4本目の緑の上へまとめて移す。
- */
+/** まとめて移すルールを示す前に、空の試験管、同じ色の上の順に1段ずつ注がせる。 */
 const steps: readonly WaterSortTutorialStep[] = [
   {
     message: { headline: "注ぐ試験管をタップして選択します", detail: null },
@@ -156,10 +134,6 @@ function countTopRun(bottle: readonly number[]): number {
   return bottle.length - 1 - firstOther;
 }
 
-/**
- * 選んだ注ぎ元から注げないわけ。注ぎ元は空でないので、満杯か上の色が違うかのどちらか。
- * 満杯で上の色も違うときは、先に示す、色が違うことをわけにする。注げるなら `null`。
- */
 function findPourRejection(
   bottles: WaterSortState,
   move: WaterSortMove,
@@ -168,6 +142,7 @@ function findPourRejection(
   if (rejections.length === 0) {
     return null;
   }
+  // 両方に当たる場合は、先に教える色の違いを理由にする。
   return rejections.includes("different-color") ? "different-color" : "full";
 }
 
@@ -190,7 +165,7 @@ function listRulesForMove(
   };
 }
 
-/** 今の盤面からそろえるまでの最短手数。どの盤面からも、数十の盤面をたどるだけで求まる。 */
+/** チュートリアル盤面は到達状態が少ないため、全探索で求める。 */
 function countShortestMovesToClear(bottles: WaterSortState): number | null {
   const seen = new Set([createWaterSortStateKey(bottles)]);
   let frontier: WaterSortState[] = [bottles];

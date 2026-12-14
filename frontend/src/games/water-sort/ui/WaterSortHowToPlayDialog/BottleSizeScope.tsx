@@ -3,25 +3,15 @@ import type { CSSProperties, ReactNode } from "react";
 import { getBottleRowGap } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
 import { cn } from "@/lib/utils";
 
-/**
- * 遊び方の図のボトルの大きさの決め方。
- * - `example`: ルールと操作の例。例のボトルの幅で描く。
- * - `flowFrame`: 手戻りの流れの図のコマ。2つの流れのコマを同じ列にそろえ、1段に3本のボトルの姿3つと矢印2つが面に収まる大きさにし、
- *   例のボトルより大きくしない。矢印の名前は3文字までの行に分けるので、矢印のまとまり2つ（2 × 42px）と間（4 × 8px）で 7.25rem を取る。
- * - `goal`: 入口のゴールの盤面。ボトルの幅は置き場所に合わせて盤面の側が決め、例のボトルの幅を上限に使う。
- */
 type BottleSize = "example" | "flowFrame" | "goal";
 
-/**
- * 例のボトルの幅（`--water-sort-example-bottle`）と、ボトルの間のボトルの幅に対する比（`--water-sort-figure-gap-ratio`）。
- * 間の比は、本番のプレイ画面の4列の盤面（スマートフォンでボトル約66px・間16px、PC でボトル約100px・間16px）に合わせる。
- * 本番より間を詰めると、注ぐ動きで傾いたボトルが隣のボトルに本番より深くかかるため。
- */
+/** 本番より隣のボトルに深くかからないよう、間隔の比を本番の4列に近づける。 */
 const exampleBottleWidth =
   "[--water-sort-example-bottle:--spacing(11)] [--water-sort-figure-gap-ratio:0.24] lg:[--water-sort-example-bottle:--spacing(18)] lg:[--water-sort-figure-gap-ratio:0.16]";
 
 const figureBottleWidths = {
   example: "[--water-sort-figure-bottle:var(--water-sort-example-bottle)]",
+  // 共通の流れの図の矢印2列と4つの間隔の幅を確保するため、7.25rem を除く。
   flowFrame:
     "[--water-sort-figure-bottle:min(var(--water-sort-example-bottle),calc((100cqw-7.25rem)/(9+6*var(--water-sort-figure-gap-ratio))))]",
   goal: "",
@@ -33,10 +23,6 @@ type BottleSizeScopeProps = {
   children: ReactNode;
 };
 
-/**
- * 中に置いた遊び方の図に、ボトルの大きさを渡す。自分では箱を作らず、中の図の並びを変えない。
- * 大きさは CSS 変数で渡すので、置き場所の幅（`cqw`）を使う決め方は、図を描く所の置き場所の幅で決まる。
- */
 export function BottleSizeScope({
   size,
   rowBottleCount,
@@ -44,6 +30,7 @@ export function BottleSizeScope({
 }: BottleSizeScopeProps) {
   return (
     <div
+      // cqw が図の置き場所のコンテナを参照するよう、ここでは箱を作らない。
       className={cn("contents", exampleBottleWidth, figureBottleWidths[size])}
       style={
         rowBottleCount === undefined

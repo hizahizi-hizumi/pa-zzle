@@ -11,17 +11,14 @@ export function getHeldTubeTiltStyle(held: boolean): CSSProperties {
   };
 }
 
-/**
- * 盤面の試験管を今持ち上げている量（px、上が負）。持ち上げは CSS の `translate` で行い、
- * 選択を外した直後は置かれている位置へ戻る遷移の途中にあるので、計算済みの値を読む。
- */
+/** 選択解除直後は元の位置へ戻る遷移の途中なので、計算済みの値を読む。 */
 export function readHeldTubeLiftY(bottle: HTMLElement): number {
   const translateY = getComputedStyle(bottle).translate.split(" ")[1];
   const value = translateY ? Number.parseFloat(translateY) : 0;
   return Number.isFinite(value) ? value : 0;
 }
 
-/** `getHeldTubeTiltStyle` を当てた箱を今傾けている角度（度）。持つ・離す遷移の途中でも、計算済みの値を読む。 */
+/** 持つ・離す遷移の途中でも実際の傾きを読む。 */
 export function readHeldTubeTiltDeg(tube: HTMLElement): number {
   const { rotate } = getComputedStyle(tube);
   const value = rotate.endsWith("deg") ? Number.parseFloat(rotate) : 0;

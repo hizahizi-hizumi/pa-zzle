@@ -9,7 +9,7 @@ import {
 
 const STREAM_THROW_RATIO = 0.03;
 
-/** 注ぎ先の、液の入る箱（viewport の px）。段は下から数える。 */
+/** viewport の px。段は下から数える。 */
 export type LiquidBox = {
   left: number;
   width: number;

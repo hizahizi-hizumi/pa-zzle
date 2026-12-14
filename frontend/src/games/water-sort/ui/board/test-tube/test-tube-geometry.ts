@@ -1,7 +1,4 @@
-/**
- * 試験管の形。試験管の箱（幅:高さ = 0.36）を、幅 36・高さ 100 の座標で描く。
- * 4段の層をどれも同じ高さで数えられるよう、底の丸みは浅い楕円にして、下の段だけが大きく見えないようにする。
- */
+/** 最下段だけ大きく見えず、同じ高さの層として数えられるよう底を浅い楕円にする。 */
 export const TUBE_VIEW_WIDTH = 36;
 export const TUBE_VIEW_HEIGHT = 100;
 export const TUBE_VIEW_BOX = `0 0 ${TUBE_VIEW_WIDTH} ${TUBE_VIEW_HEIGHT}`;
@@ -31,7 +28,7 @@ export const TUBE_RIM = {
 
 export const STOPPER_HEAD_TOP = -4.4;
 
-/** 底の丸みが始まる高さ。内側と外側の丸みは、同じ高さから始まる。 */
+/** 内側と外側の丸みの始点を揃えるため共用する。 */
 export const TUBE_BOTTOM_ARC_TOP = TUBE_INNER.bottom - TUBE_INNER.bottomDepth;
 
 export const TUBE_SLOT_HEIGHT = (TUBE_INNER.bottom - TUBE_INNER.slotTop) / 4;
@@ -44,14 +41,14 @@ export const LIQUID_BOX_STYLE = {
   borderRadius: `0 0 50% 50% / 0 0 ${(TUBE_INNER.bottomDepth / (TUBE_INNER.bottom - TUBE_INNER.slotTop)) * 100}% ${(TUBE_INNER.bottomDepth / (TUBE_INNER.bottom - TUBE_INNER.slotTop)) * 100}%`,
 } as const;
 
-/** 液面の高さ（箱の上端からの割合、0〜1）。`filledSlots` は満たした段の数。 */
+/** 箱の上端を0、下端を1とする割合。 */
 function getSurfaceRatio(filledSlots: number): number {
   return (
     (TUBE_INNER.bottom - TUBE_SLOT_HEIGHT * filledSlots) / TUBE_VIEW_HEIGHT
   );
 }
 
-/** 口の高さ（箱の上端からの割合）。傾けた液は、ここまで寄ってからあふれる。 */
+/** 傾けた液があふれ始める境界。 */
 export const TUBE_MOUTH_RATIO = (TUBE_RIM.top + TUBE_RIM.bottom) / 2 / 100;
 
 export const TUBE_OUTLINE_POINTS = [
@@ -67,10 +64,7 @@ export const CLAMP_JAW = {
   bottom: TUBE_INNER.slotTop - 1.6,
 } as const;
 
-/**
- * 右に柄を出した試験管ばさみの、柄の先の2つの角（下の角、上の角）。試験管ばさみは柄をこの2点へ描き、
- * 注ぐ動きは、この2点で見出しや画面の端にはみ出さないかを確かめる。
- */
+/** 描画と、注ぐ動きのはみ出し検査で同じ点を参照する。 */
 export const CLAMP_HANDLE_TIP_POINTS = [
   [50.4, 2.4],
   [48.8, -0.8],

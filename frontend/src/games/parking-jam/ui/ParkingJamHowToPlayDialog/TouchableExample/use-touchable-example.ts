@@ -26,12 +26,7 @@ type ParkingJamTouchableExample = {
   ) => void;
 };
 
-/**
- * 触れる例の状態。本番のプレイと同じく、車を押すと両端に矢印を出し入れし、スワイプか矢印で車を出し、出られない向きでは車を当てて揺らす。
- * 音は本番と同じフックで鳴らす。例は解き終える盤面ではないので、最後の車が出てもクリア音は鳴らさない。
- * 手を試すたびに、盤面が最初と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- * `definition` は最初の描画のときだけ読み、変わっても例を作り直さない。
- */
+/** 例は解き終える問題ではないので、最後の車でもクリア音は鳴らさない。 */
 export function useTouchableExample(
   definition: ParkingJamHowToPlayExample,
 ): ParkingJamTouchableExample {

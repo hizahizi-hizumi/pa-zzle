@@ -8,7 +8,7 @@ import {
 
 type TestTubeRackProps = {
   bottleCount: number;
-  /** 盤面の試験管の要素（並び順は番号順）。試験管立てと理科室の飾りを、その位置に合わせる。 */
+  /** 先頭 bottleCount 件が盤面の試験管に対応する。 */
   bottleRefs: RefObject<Array<HTMLElement | null>>;
 };
 
