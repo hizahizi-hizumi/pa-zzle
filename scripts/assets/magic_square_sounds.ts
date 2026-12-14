@@ -7,7 +7,7 @@
 //   bun scripts/assets/magic_square_sounds.ts [--output <書き出し先>]
 //
 // playwright（scripts/playwright-load.cjs が探す所にあるもの）と ffmpeg（6.1）が要る。
-// 雑音は種を決めた乱数で作る。同じ版の Chromium と ffmpeg でも、OfflineAudioContext の描画の浮動小数点の
+// 同じ版の Chromium と ffmpeg でも、OfflineAudioContext の描画の浮動小数点の
 // わずかな違いで、16bit にした標本の最下位ビットが実行ごとに変わることがある（試した範囲では cleared-diagonal の1標本）。
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -24,7 +24,7 @@ const DEFAULT_OUTPUT = path.join(
   REPOSITORY,
   "frontend/src/games/magic-square/assets/sounds",
 );
-/** 書き出す音のピークの上限。16bit にしたときに割れないよう、tsume_shogi_sounds.py と同じ値にする。 */
+/** 16bitにしたときの飽和を避ける。 */
 const PEAK_LIMIT = 0.95;
 
 /** 石の板を叩いたときの部分音の比。両端が自由な棒の振動の比で、磬や石琴の鳴りに近い。 */
@@ -339,10 +339,7 @@ type PlaywrightBrowser = {
   close: () => Promise<void>;
 };
 
-/**
- * ページの中で実行する。外の変数を参照できないので、使う値はすべて引数で受け取る。
- * 雑音は mulberry32 の乱数で作り、層ごとの種で同じ雑音を作り直せるようにする。
- */
+/** page.evaluate の別実行文脈で呼ぶため、外の変数を参照できない。 */
 async function renderInPage({
   definition,
   sampleRate,
@@ -483,7 +480,7 @@ function kWeight(signal: Float64Array): Float64Array {
   return biquad(biquad(signal, shelfB, shelfA), passB, passA);
 }
 
-/** 400ms 窓の最大ラウドネス（LUFS）。前後に 400ms の無音を足して測る（tsume_shogi_sounds.py と同じ）。 */
+/** 短い音でも窓が収まるように無音を足す。 */
 function momentaryLoudness(signal: Float64Array): number {
   const window = samples(400);
   const padded = new Float64Array(signal.length + window * 2);
@@ -557,7 +554,7 @@ function finishSound(
   return scaleToRms50(trimmed, definition.rms50Db);
 }
 
-/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため（tsume_shogi_sounds.py と同じ）。 */
+/** ffmpeg が追加する不要な8KBの容量を省く。 */
 function withoutPadding(flac: Uint8Array): Uint8Array {
   let position = 4;
   const blocks: Uint8Array[] = [];
@@ -633,10 +630,7 @@ function encodeFlac(filePath: string, signal: Float64Array, frameSize: number) {
   return withoutPadding(readFileSync(filePath));
 }
 
-/**
- * 16bit の FLAC にし、ブロックの長さの候補のうち最も小さくなるものを書く。
- * STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。
- */
+/** STREAMINFOに長さとMD5を書き戻せるよう、ffmpegの出力先はファイルにする。 */
 function writeFlac(filePath: string, signal: Float64Array): void {
   if (peakOf(signal) >= PEAK_LIMIT) {
     throw new Error(`ピークが大きすぎる: ${path.basename(filePath)}`);

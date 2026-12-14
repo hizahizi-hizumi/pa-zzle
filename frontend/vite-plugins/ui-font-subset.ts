@@ -22,7 +22,7 @@ type UiFontSubsetOptions = {
   root: string;
   /** 生成したフォントと `ui-font.css` を置くディレクトリ。 */
   outputDir: string;
-  /** 生成するフォントのファミリー名。`--font-ui` の先頭に置く名前と一致させる。 */
+  /** `--font-ui` の先頭の名前と一致させる。 */
   fontFamily: string;
 };
 
@@ -36,15 +36,7 @@ type Manifest = {
   files: FontFile[];
 };
 
-/**
- * UI書体 M PLUS 2 から、アプリのソースに現れる文字だけを切り出した
- * フォントを生成し、`index.html` で preload する。
- *
- * Fontsource の unicode-range 分割のままだと、ページ遷移で初めて出る文字のたびに
- * 分割ファイルを取りに行き、到着時に字形が差し替わる。切り出したフォントを
- * 別ファミリーとして `--font-ui` の先頭に置き、収録されない文字は後続の
- * Fontsource へ文字単位で委ねる。
- */
+/** unicode-range の分割取得による遷移時の字形差し替えを避ける。 */
 export function uiFontSubset({
   root,
   outputDir,
@@ -209,10 +201,7 @@ async function generateUiFont({
   );
 }
 
-/**
- * Fontsource の japanese ファイルは一部の記号を持たない。収録されない文字は
- * 切り出したフォントからも落ち、後続の Fontsource の分割ファイルが受け持つ。
- */
+/** 収録されない文字は後続のFontsourceへ委ねる。 */
 function sourceFontFileName(weight: number): string {
   return `m-plus-2-japanese-${weight}-normal.woff2`;
 }

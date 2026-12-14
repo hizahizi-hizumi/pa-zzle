@@ -94,8 +94,8 @@ jobs:
         id: upload-snapshot
         uses: actions/upload-artifact@v7.0.2
         with:
-          # With archive=false, upload-artifact uses this file name as the artifact name.
           name: ${{ steps.snapshot.outputs.archive }}
+          # archive=false uses the file name, not the name input, as the artifact name.
           path: ${{ steps.snapshot.outputs.archive }}
           archive: false
           retention-days: 30

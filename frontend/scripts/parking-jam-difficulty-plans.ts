@@ -1,8 +1,4 @@
-/**
- * パーキングジャム難易度5段階の分類案（Issue #405 の設計調査用）。
- * 採用した案 T3 は本番の判定（`challenge-levers-v1`）そのもので、ほかの案は比較用に残す。
- * レバーの強さは本番の `calculateParkingJamChallengeLevers` の値を使う。
- */
+/** Issue #405 の比較用分類案。 */
 import type { ParkingJamLeverStrength } from "@/games/parking-jam/difficulty";
 import type { ParkingJamStudyFeatures } from "./parking-jam-difficulty-features";
 
@@ -25,7 +21,7 @@ function level(value: 1 | 2 | 3 | 4 | 5): StudyAssessment {
   return { status: "classified", level: value };
 }
 
-/** 全車がすぐ出せる、または塞がれた車が1台だけの問題は、出す順序を読む挑戦がほぼない。 */
+/** 出す順序を読む挑戦がほぼない問題を除く。 */
 function isTooLight(features: ParkingJamStudyFeatures): boolean {
   return features.depth <= 1 || features.initialBlockedCount <= 1;
 }
@@ -161,15 +157,11 @@ function classifyByProduction(
 type LeverStep = {
   dependency: 1 | 2 | 3;
   misread: 1 | 2 | 3;
-  /** 規模レバーに許す範囲（両端を含む）。規模だけでレベルが決まらないよう、隣のレベルと範囲を重ねる。 */
+  /** 規模だけでレベルが決まらないよう隣のレベルと範囲を重ねる。 */
   scale?: readonly [1 | 2 | 3, 1 | 2 | 3];
 };
 
-/**
- * レベル1〜5で各レバーに求める強さ。どちらのレバーも下がらないので、上位は下位の挑戦を含む。
- * `strict` は条件の組合せにちょうど当たる問題だけを採り、他の組合せは提供しない。
- * そうでなければ、両方の条件を満たす最も高いレベルにする。
- */
+/** 上位レベルが下位レベルの挑戦を含むようにする。 */
 function classifyByLeverSteps(
   steps: readonly [LeverStep, LeverStep, LeverStep, LeverStep, LeverStep],
   strict: boolean,

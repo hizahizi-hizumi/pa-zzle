@@ -63,7 +63,7 @@ PIECE_CHARACTERS = {
 }
 LETTERING_CHARACTERS = "123456789一二三四五六七八九玉方の持駒残り全部"
 
-# 駒の高さと底辺の幅（0.1mm）。`piece-shape.ts` と同じ値。
+# piece-shape.ts の駒寸法と一致させる（0.1mm）。
 PIECE_BODIES = {
     "king": (315, 280),
     "rook": (305, 270),
@@ -80,15 +80,16 @@ PIECE_BODIES = {
     "pawn": (270, 225),
     "promPawn": (270, 225),
 }
-# 字の中心の、頂点からの高さの、駒の高さに対する比。`piece-shape.ts` の `GLYPH_CENTER_RATIO` と同じ値。
+# piece-shape.ts の GLYPH_CENTER_RATIO と一致させる。
 GLYPH_CENTER_RATIO = 0.55
-# 駒の字の座標の丸め（0.1 単位の数）。0.1mm より細かい差は画面で見えないので、丸めてパスを短くする。
+# パスを短くするため、座標を丸める。
 PIECE_COORDINATE_STEP = 10
 # 字の大きさ（1em の、駒の高さに対する比）と、横の詰め。
 GLYPH_EM_RATIO = 0.66
 HORIZONTAL_SQUEEZE = 0.9
-# 面取り 0.9mm と、その内側の余白 1mm。
-FACE_MARGIN = 19
+CHAMFER_TENTHS_MM = 9
+INNER_MARGIN_TENTHS_MM = 10
+FACE_MARGIN = CHAMFER_TENTHS_MM + INNER_MARGIN_TENTHS_MM
 SHRINK_STEP = 0.98
 LETTERING_EM = 100
 
@@ -175,7 +176,7 @@ def join_numbers(numbers: list[int]) -> str:
 
 
 class RelativePathPen(BasePen):
-    """座標を `step`（0.1 単位の数）に丸め、丸めた点からの相対座標でパスを書く。同じ命令が続くときは命令の文字を省く。"""
+    """丸めた点を次の相対座標の基準にして累積誤差を防ぐ。"""
 
     def __init__(self, transform: Callable[[tuple[float, float]], tuple[float, float]], step: int = 1):
         super().__init__(None)
@@ -271,7 +272,7 @@ def piece_glyph_path(glyph: Glyph, piece_type: str) -> str:
 
 
 def lettering_glyph_path(glyph: Glyph) -> str:
-    """1em を 100 にし、字送りの中心と、em の上下の中心を原点に置く。字ごとの位置の違いは書体のまま残す。"""
+    """字ごとの位置の違いを書体のまま残すため、外接矩形ではなく字送りとemの中心を使う。"""
     scale = LETTERING_EM / glyph.units_per_em
     middle_x = glyph.advance / 2
     middle_y = (glyph.ascender + glyph.descender) / 2

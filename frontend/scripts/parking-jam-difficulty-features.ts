@@ -1,9 +1,4 @@
-/**
- * パーキングジャム難易度5段階の設計調査（Issue #405）で使う分析用の特徴量。
- * 本番の盤面・ルール・難易度分析の関数をそのまま使い、盤面の幾何と単調削除の状態空間から、
- * 挑戦の候補特徴を観測する。本番の判定（`challenge-levers-v1`）が使う特徴は本番の分析結果から取り、
- * ここでは本番が使わない調査用の特徴だけを求める。
- */
+/** Issue #405 の設計調査。 */
 import {
   assessParkingJamDifficulty,
   calculateParkingJamChallengeLevers,
@@ -30,7 +25,7 @@ type DirectionGeometry = {
   direction: ParkingJamDirection;
   /** その辺の車線位置に道路開口がある。 */
   hasOpening: boolean;
-  /** 開口はないが、同じ辺の隣の車線に開口がある（1車線ずれの見誤りを誘う）。 */
+  /** 1車線ずれの見誤りを誘う条件。 */
   nearMissOpening: boolean;
   /** 進路上に固定領域がある。 */
   fixedBlocked: boolean;
@@ -202,7 +197,7 @@ function assessVisualLocalLoadV1({ features }: ParkingJamDifficultyAnalysis): {
 
 export type ParkingJamStudyFeatures = {
   // 本番の判定（challenge-levers-v1）
-  /** 本番の3レバー。状態空間を解析できない問題では null。 */
+  /** 状態空間を解析できない問題ではnull。 */
   levers: ParkingJamChallengeLevers | null;
   assessment: ParkingJamDifficultyAssessment;
   // 規模（対照指標）
@@ -220,14 +215,13 @@ export type ParkingJamStudyFeatures = {
   initialBlockedCount: number;
   initialAverageMinimumBlocking: number;
   averageExitPathLength: number;
-  // 依存構造（解順に依らない）
+  // 解順に依らない特徴量。
   /** 並列に出せる車を全部出す手順での段数（依存の深さ）。 */
   depth: number;
   /** 段ごとの車数。 */
   layerSizes: number[];
   /** 3段目以降にしか出せない車（2回以上待つ車）。 */
   deepVehicleCount: number;
-  /** 初期盤面で、どの方向も2台以上に塞がれている車。 */
   multiBlockedCount: number;
   /** 必ず先に出す必要がある順序対の数。 */
   requiredPrecedenceCount: number;
@@ -235,26 +229,26 @@ export type ParkingJamStudyFeatures = {
   maximumRequiredSuccessorCount: number;
   /** 両方向に開口があり、初期盤面で片方だけ塞がれている車（方向判断）。 */
   directionChoiceCount: number;
-  /** 開口のない方向が、同じ辺で1車線ずれた開口に接している車（見誤りを誘う）。 */
+  /** 1車線ずれの見誤りを誘う車。 */
   nearMissVehicleCount: number;
   /** 塞いでいる車までの距離（空きセル数）の平均と、2セル以上離れた遮断の数。 */
   averageBlockerGap: number;
   farBlockerCount: number;
-  // 読み違いの誘発（車両数で割った割合。車が多いだけでは増えない）
+  // 車数が多いだけでは増えないよう正規化する。
   /** 開口のない方向が1車線ずれた開口に接し、固定物にも塞がれない車の割合。 */
   nearMissRatio: number;
-  /** 開口のない方向の進路が初期盤面で空いている（出られそうに見える縁石）車の割合。 */
+  /** 出られそうに見える縁石。 */
   clearWallRatio: number;
   /** 両方向に開口があり、初期盤面で片方だけ塞がれている車の割合。 */
   directionChoiceRatio: number;
   /** 塞がれた車のうち、最も塞がれ方の少ない方向で最初の遮断車が2セル以上先にある車の割合。 */
   farBlockedRatio: number;
-  /** 1車線ずれの開口・方向判断・遠い遮断のいずれかに当たる車の割合（読み違いを誘う車）。出られそうな縁石は含めない。 */
+  /** 出られそうな縁石は含めない。 */
   misreadVehicleRatio: number;
   // 視覚探索
   /** 初期に出せる車のうち、出口まで2セル以上ある（縁に接していない）車の割合。 */
   hiddenLegalRatio: number;
-  /** 同じ向きの車が隣の車線で横に並んでいる車の割合（車線の取り違えを誘う並走）。 */
+  /** 車線の取り違えを誘う並走。 */
   sideBySideRatio: number;
   // 状態空間（一様ランダムに合法車を選ぶプレイでの期待値）
   /** 手番ごとの「残りの車から順に見て合法車に当たるまでに見る台数」の平均。 */
@@ -263,15 +257,15 @@ export type ParkingJamStudyFeatures = {
   meanLegalRatio: number;
   /** 2台以上残っているのに合法車が1台だけの手番数の期待値。 */
   expectedForcedSteps: number;
-  /** 合法車が2台以下で、残り4台以上の手番数の期待値（見つけにくい局面）。 */
+  /** 見つけにくい局面の指標。 */
   expectedScarceSteps: number;
-  /** 直前の出庫で新たに出せるようになった車がある手番の割合（連鎖解放で次が示される）。 */
+  /** 連鎖解放で次が示される局面の指標。 */
   cuedStepRatio: number;
-  /** 直前の出庫で新たに出せる車がなく、しかも合法車が残り車の1/3以下の手番数（手がかりのない探索）。 */
+  /** 手がかりのない探索の指標。 */
   expectedUncuedScarceSteps: number;
   /** 全到達状態の最小合法車率。 */
   minimumLegalRatio: number;
-  /** 各車を出せるようになるまでに最少で先に出す必要がある車の台数の最大値（最も奥に埋もれた車）。 */
+  /** 最も奥に埋もれた車の指標。 */
   maximumPrerequisiteCount: number;
   /** 先に2台以上を出さないと出せない車の数。 */
   buriedVehicleCount: number;
@@ -292,7 +286,6 @@ export function analyzeParkingJamStudyFeatures(
   const full = (1 << n) - 1;
   const geometry = describeVehicleGeometry(board);
 
-  // 本番ルールと幾何の一致を確認する（分析の前提）。
   const productionLegal = new Set(
     listParkingJamLegalMoves(board, createParkingJamInitialState(board)).map(
       (move) => move.vehicleId,
@@ -313,6 +306,7 @@ export function analyzeParkingJamStudyFeatures(
     return mask;
   }
 
+  // 本番ルールと幾何の一致が分析の前提。
   const initialLegal = legalMask(full);
   geometry.forEach((vehicleGeometry, index) => {
     const legal = (initialLegal & (1 << index)) !== 0;
@@ -573,7 +567,6 @@ export function analyzeParkingJamStudyFeatures(
   };
 }
 
-/** 生成器を通さない盤面（プレビュー配置、開口を変換した盤面）の特徴を求める。 */
 export function analyzeParkingJamBoardStudyFeatures(
   board: ParkingJamBoard,
 ): ParkingJamStudyFeatures {
@@ -584,6 +577,7 @@ export function analyzeParkingJamBoardStudyFeatures(
     problem: { board },
     identity: {
       generatorVersion: "2",
+      // 生成器を経ない盤面なので、調査用のidentityを使う。
       seed: "study-board",
       conditions: {
         width: board.width,
@@ -602,7 +596,7 @@ export function analyzeParkingJamBoardStudyFeatures(
   });
 }
 
-/** 盤面をテキスト図にする。外周の `=` は道路開口、`#` は縁石、`X` は固定領域。車は英字1字（横=小文字、縦=大文字）。 */
+/** 凡例: = 道路開口、# 縁石、X 固定領域、英小文字 横向き車、英大文字 縦向き車。 */
 export function renderParkingJamBoard(board: ParkingJamBoard): string {
   const grid = Array.from({ length: board.height }, () =>
     Array.from({ length: board.width }, () => "."),

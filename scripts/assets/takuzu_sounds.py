@@ -57,7 +57,7 @@ def attack(time: NDArray[np.float64], duration: float) -> NDArray[np.float64]:
 
 
 def key_press(body_pitch: float, rng: np.random.Generator, dullness: float = 1.0) -> Signal:
-    """キーの音。軸が底に当たるクリックと、キーの胴の短い鳴りと、筐体の低い響き。"""
+    """キー軸と筐体の物理的な音源を模す。"""
     time = seconds(0.075)
     click = highpass(lowpass(rng.standard_normal(len(time)), 6500 / dullness), 1800) * np.exp(-time / 0.0035)
     body = np.sin(2 * np.pi * body_pitch * time) * np.exp(-time / 0.012) * attack(time, 0.0006)
@@ -66,7 +66,7 @@ def key_press(body_pitch: float, rng: np.random.Generator, dullness: float = 1.0
 
 
 def speaker_tone(frequency: float, duration: float, release: float, cutoff: float) -> Signal:
-    """内蔵スピーカーの音。矩形波の角を低域通過で丸め、始まりと終わりを短くなだらかにする。"""
+    """内蔵スピーカーの音色を模すため、矩形波の角を丸める。"""
     time = seconds(duration)
     square = np.sign(np.sin(2 * np.pi * frequency * time))
     envelope = attack(time, 0.003) * np.minimum(1.0, (duration - time) / release)

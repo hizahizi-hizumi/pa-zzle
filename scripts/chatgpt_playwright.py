@@ -209,7 +209,7 @@ class ChatGPTBrowser:
     @staticmethod
     def _patch_router_base(body: bytes) -> bytes:
         # React Router uses about:blank as the URL base when location.origin is null.
-        # Use the Vite base URL instead, without changing the application or Chromium policy.
+        # Use the Vite base URL instead.
         return body.replace(
             b'windowImpl.location.origin : windowImpl.location.href;',
             b'windowImpl.location.origin : windowImpl.document.baseURI;',

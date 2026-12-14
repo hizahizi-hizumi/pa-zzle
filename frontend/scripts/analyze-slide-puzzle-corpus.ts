@@ -41,7 +41,7 @@ const corpusScrambleLengthsByBoardSize: Record<
   4: [10, 15, 20, 25, 30, 35, 40, 50, 60, 80, 100, 120, 160, 200, 300],
   5: [20, 30, 40, 50, 60, 70, 80],
 };
-// 順位相関を見る最短手数の帯（下端、幅 10 手）。3×3 は最短 31 手まで、5×5 は撹拌 80 手以下で 70 手前後までになる。
+// 盤面ごとに到達可能な最短手数の範囲に合わせる。
 const correlationBandLowsByBoardSize: Record<
   SlidePuzzleBoardSize,
   readonly number[]
@@ -70,7 +70,7 @@ function readBoardSize(): SlidePuzzleBoardSize {
   return value;
 }
 
-/** 問題集の候補と同じ seed（sp<一辺>-<撹拌手数>-<連番>）を使う。 */
+/** 問題集候補と同じ系列を比較する。 */
 function corpusSeedOf(
   boardSize: SlidePuzzleBoardSize,
   scrambleLength: number,

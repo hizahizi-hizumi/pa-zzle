@@ -1,13 +1,3 @@
-"""効果音の長さと大きさを、同じ測り方で表にする。
-
-大きさは 400ms 窓の最大ラウドネス（LUFS、EBU R128 の momentary）と最大サンプル値（dBFS）で測る。
-短い音でも窓が収まるよう、前後に無音を足して測る。
-400ms より短い音の最大ラウドネスは長さも込みの値になるので、長さと並べて読む。
-ffmpeg が要る。
-
-    python3 .claude/skills/brush-up-puzzle/scripts/measure-sounds.py <音のパス>...
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -17,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+CLI_DESCRIPTION = "効果音の長さと大きさを、同じ測り方で表にする。"
 PADDING_SECONDS = 0.5
 MOMENTARY = re.compile(r"\bM:\s*(-?[\d.]+|-inf)")
 MAX_VOLUME = re.compile(r"max_volume:\s*(-?[\d.]+|-inf) dB")
@@ -34,6 +25,8 @@ def run_ffmpeg(path: Path, audio_filter: str) -> str:
 
 
 def measure(path: Path) -> tuple[float, float, float]:
+    # 短い音でも計測窓が収まるように無音を足す。
+    # 400ms未満では長さも込みの値になるので、長さと並べて読む。
     padding_ms = int(PADDING_SECONDS * 1000)
     loudness_log = run_ffmpeg(
         path,
@@ -52,7 +45,7 @@ def measure(path: Path) -> tuple[float, float, float]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("paths", nargs="+", type=Path)
     arguments = parser.parse_args()
     if shutil.which("ffmpeg") is None:

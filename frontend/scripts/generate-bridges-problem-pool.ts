@@ -55,10 +55,7 @@ import { difficultyLevels } from "@/games/difficulty";
 
 const defaultPerLevel = 500;
 
-/**
- * 1つのレベルで、同じ解く手順の流れ（手詰まりごとの段と狭めた組の数）を持つ問題の数の上限（問題数に対する割合）。
- * どこで止まりどう抜けるかの流れが同じ問題が並ぶと、同じ手順の繰り返しになる。
- */
+/** 同じ手順の繰り返しになる問題の偏りを抑える。 */
 const MAXIMUM_FLOW_SHARE = 0.02;
 
 function getFlowLimit(perLevel: number): number {
@@ -78,10 +75,7 @@ function getOpeningLimit(perLevel: number): number {
   return Math.max(1, Math.ceil(perLevel * MAXIMUM_OPENING_SHARE));
 }
 
-/**
- * 1つのレベルで、始まりの形（最初の `OPENING_ROUND_COUNT` 回の手詰まりの、段と読む数字の組と外周に沿うか）が同じ問題の数の
- * 上限（問題数に対する割合）。流れが違っても、同じ数字の並びから同じ手で始まる問題が並ばないようにする。
- */
+/** 流れが違っても同じ手で始まる問題が並ばないようにする。 */
 const MAXIMUM_OPENING_SHAPE_SHARE = 0.02;
 
 function getOpeningShapeLimit(perLevel: number): number {
@@ -94,7 +88,7 @@ function getOpeningShapeLimit(perLevel: number): number {
  */
 const NEAR_LAYOUT_SHARE = 0.1;
 
-/** 近いとみなす位置の違う島の数の下限。島10前後の盤面でも、島を1つ動かしただけの配置を別の問題にしない。 */
+/** 小盤面でも島を1つ動かしただけの配置を別問題にしない。 */
 const MINIMUM_NEAR_LAYOUT_DIFFERENCE = 2;
 
 function getNearLayoutDifference(islandCount: number): number {
@@ -140,14 +134,10 @@ type TagShareRule = {
   maximum?: number;
 };
 
-/** L3〜L5 で、点対称の配置の問題の割合の上限。対称の盤面は見た目の見せ場だが、多いと同じ形に見える。 */
+/** 対称配置が多いと同じ形に見えるため。 */
 const POINT_SYMMETRIC_MAXIMUM_SHARE = 0.2;
 
-/**
- * L4 と L5 を分ける、問題を解き切る作業の量（速さ満点の基準時間）の境。L4 はこれ以下、L5 はこれより長い問題だけを採る。
- * 先読みの場所の数で分けても、島の数・橋・読みの手詰まりの多い L4 は、作業の量が L5 の少ない問題を上回る。上のレベルの
- * 作業の量が下のレベルを必ず上回るよう、境で分ける。
- */
+/** 先読みの場所の数だけでは、L4とL5の作業量の逆転を防げない。 */
 const LOOKAHEAD_LEVEL_WORKLOAD_BOUNDARY_MS = 500_000;
 
 function fitsWorkload(
@@ -167,11 +157,7 @@ function fitsWorkload(
   }
 }
 
-/**
- * 札の割合の決まり。上限は、問題の質の点（`scoreCandidate`）で上がりすぎる札を抑える。下限は、点だけでは届かない L1 の配分の
- * 読みに置き、下限の数までは点の高い順にその札の問題を先に採る。L1 の輪は、近い配置を2島違いまで除くと、当たった候補
- * 8,259 から輪のある問題を 91 問までしか採れないので、下限を置かず点で上げる。
- */
+/** L1の輪に下限を置かない理由は橋をかけろ難易度.mdの供給検査を参照。 */
 const tagShareRules = {
   "1": [
     { tag: "corner-opening", maximum: 0.5 },
@@ -192,21 +178,10 @@ const tagShareRules = {
   ],
 } as const satisfies Record<BridgesDifficulty, readonly TagShareRule[]>;
 
-/**
- * 唯一の通り道が要る候補に足す点。通り道は当たった候補の1割前後にしか出ず、ほかの手筋の点と同じ重さでは L5 で 3% まで
- * 減ったので、ほかの手筋より重くする。
- */
+/** 唯一の通り道が要る候補の出現率が低いため、他の手筋より重くする（橋をかけろ難易度.md §5・6）。 */
 const PASSAGE_SCORE = 5;
 
-/**
- * 同じレベルに当たった候補を並べる、問題の質の点。下限を満たしただけの候補より、次の候補を先に採る。
- * - 読みの余裕: そのレベルが求める読み（配分・つながり・閉じない読み・先読みと場所）が下限を超えた分。
- * - 手筋の種類: 唯一の通り道、3島以上の組、先読みで手を退けた理由の種類、孤立を見る先読み、交差で塞がる行き先。
- * - 山場の遅さ: 最後のつながりの読みと最初の先読みの前に、本数が決まっていた行き先の割合。
- * - 盤面の美しさ: 数字の平均、7・8 の島、長い橋、輪、点対称は足し、間が1マスの橋・外周の島・斜め隣の島・格子にそろう配置は引く。
- * L1 は読みを求めないので、配分の読みが1回あることと盤面の美しさで並べる。L5 は閉じない読みの一か所の気づきが2回以上の
- * 候補を上げ、L4 より組の読みの少ない問題を後に回す。
- */
+/** 下限を満たすだけでなく、読みの余裕・手筋の多様性・山場を考慮して選ぶ。 */
 function scoreCandidate(
   difficulty: BridgesDifficulty,
   {
@@ -523,7 +498,7 @@ type CandidateJob = {
   count: number;
 };
 
-/** 候補の調べを `jobCount` 個の子プロセスに分けて走らせ、生成条件ごとに候補番号の順で返す。 */
+/** 並列数によって採用順が変わらないようにする。 */
 async function evaluateInParallel(
   jobs: readonly CandidateJob[],
   jobCount: number,
@@ -665,34 +640,21 @@ type LevelSelection = {
   milliseconds: number[];
 };
 
-/**
- * 採る数に対して、レベルに当たった候補を集める数の倍率。集めた候補を質の点の高い順に並べて採るので、下限を満たしただけの
- * 候補で埋まらない。札の上限や重複で外れる分を見込んで、足りなければ集め足す。
- */
+/** 下限を満たすだけの候補で埋めず、質で選別できる余裕を確保する。 */
 const GATHER_FACTOR = 2;
 
 /** 作り直す回数の上限までに盤面を作れなかった候補の結果。 */
 const GENERATION_EXHAUSTED_OUTCOME = "generation-exhausted";
 
-/**
- * 盤面を作れない候補が多い生成条件を調べるのをやめる、作れなかった候補の数の下限と、調べた候補に対する割合。島の数の多い
- * 条件は盤面の形の上限に収まる広げ方がまれで、1候補ごとに作り直す回数の上限まで試して時間を使う。
- */
+/** 生成困難な条件で、候補ごとの作り直しに時間を使い過ぎないようにする。 */
 const EXHAUSTED_CONDITION_MINIMUM = 4;
 const EXHAUSTED_CONDITION_SHARE = 0.5;
 
-/**
- * 集めた候補のうち、それまでに集めた候補と島の配置が近くない候補（新しい配置）の割合がこれを下回った生成条件は、調べるのを
- * やめる。小さな盤面の条件は、早く同じ配置ばかりになり、集めても採れる問題が増えない。判断は、その条件で当たった候補が
- * `STALE_CONDITION_MINIMUM_HITS` 以上集まってからにする。
- */
+/** 小盤面で同じ配置ばかりになり、採れる問題が増えなくなるのを避ける。 */
 const STALE_CONDITION_NOVEL_SHARE = 0.1;
 const STALE_CONDITION_MINIMUM_HITS = 20;
 
-/**
- * 当たりが少ない生成条件を調べるのをやめる、調べた候補の数の下限と、レベル全体の当たりの割合に対する比。L3 の 8×8 のように、
- * 磨いても求める読みに届かない条件は、ほかの条件の何倍もの候補を使う。
- */
+/** 低収率条件に候補生成の計算資源を使い過ぎないようにする。 */
 const LOW_YIELD_MINIMUM_CANDIDATES = 60;
 const LOW_YIELD_RELATIVE_RATE = 0.25;
 
@@ -746,10 +708,7 @@ function listLayoutVariants(
   );
 }
 
-/**
- * 問題集に採った問題。回転・反転で同じ形の問題と、島の配置が近い問題（回転・反転をそろえて、位置の違う島が
- * `getNearLayoutDifference` 以下）を、レベルをまたいで除くのに使う。
- */
+/** レベルをまたいで配置が重複しないようにする。 */
 class TakenProblems {
   readonly keys = new Set<string>();
   private readonly layoutsBySize = new Map<number, Set<number>[]>();
@@ -819,10 +778,7 @@ type LevelProgress = {
   target: number;
 };
 
-/**
- * 集めた候補を質の点の高い順に並べ、重複と流れ・始まり・指紋の上限、札の上限、作業の量の境を守って採る。下限のある札は、
- * 下限の数までその札の候補を点の高い順に先に採ってから、残りを点の高い順に採る。採る数に届かなければ `null`。
- */
+/** 札の下限を先に確保し、その後に質の点で残りを選ぶ。 */
 function rankAndSelect(
   difficulty: BridgesDifficulty,
   perLevel: number,

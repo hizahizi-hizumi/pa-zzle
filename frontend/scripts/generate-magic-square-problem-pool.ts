@@ -88,7 +88,7 @@ const defaultOutputPath = new URL(
   import.meta.url,
 );
 
-/** 候補の記録の版。候補の作り方・分類・記録の形を変えたら、前の記録を使わない。 */
+/** 候補の作り方・分類・記録形式が変われば古い記録を使わない。 */
 const candidateRecordVersion = `${MAGIC_SQUARE_GENERATOR_VERSION}/${MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION}`;
 
 type LevelPlan = {
@@ -303,10 +303,7 @@ async function runWorker(): Promise<void> {
   }
 }
 
-/**
- * 仕事を `jobCount` 個の子プロセスに分けて走らせ、出力の行を返す（並びは仕事の並びと違う）。
- * 問題集の全問のように仕事が多いと引数の長さの上限を超えるので、仕事は標準入力で渡す。
- */
+/** 引数長の上限を超える仕事も渡せるよう、標準入力を使う。 */
 async function runInWorkers<Job, Output>(
   kind: WorkerTask["kind"],
   jobs: readonly Job[],
@@ -452,10 +449,7 @@ type AcceptedProblem = {
   reading: MagicSquareReadingFeatures;
 };
 
-/**
- * レベルごとに生成条件を巡回して候補を番号順に調べ、採る。採る条件はどれも「採る」の側で全部満たす必要があるので、
- * 採る問題は先読みの数・子プロセスの数に依らず、1つずつ調べたときと同じになる。
- */
+/** 先読み数や子プロセス数によって採用結果が変わらないようにする。 */
 async function assemblePool(
   perLevel: number,
   targetLevels: readonly MagicSquareDifficulty[],
@@ -810,10 +804,7 @@ type EntryVerification = {
   milliseconds: number;
 };
 
-/**
- * 1問を identity から作り直し、答えを数え直し、基準の読みで読み直し、分析・分類し直す。生成の途中結果と候補の記録は使わない。
- * 基準の読みは、単位の読みを打ち切らずに解き切り、読んだ盤面が答えと同じであること。
- */
+/** 生成時の途中結果や候補記録を信用せず、独立に検証する。 */
 function verifyEntry(
   difficulty: MagicSquareDifficulty,
   entry: MagicSquareProblemPoolEntry,

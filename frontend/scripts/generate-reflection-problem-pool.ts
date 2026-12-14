@@ -45,10 +45,7 @@ const defaultPerLevel = {
   "5": 300,
 } as const satisfies Record<ReflectionDifficulty, number>;
 
-/**
- * 問題集の版。問題の並び（問題番号 `<レベル>-<番号>` が指す問題）が変わる作り直しをしたら上げる。
- * 生成器の版（`REFLECTION_GENERATOR_VERSION`）が上がったときも並びは変わるので上げる。
- */
+/** 問題番号が指す問題が変わる作り直しや生成器の版更新では、この版も上げる。 */
 const poolVersion = "4";
 
 const usage = `Usage: bun run generate:reflection-pool -- [options]
@@ -296,12 +293,7 @@ type LevelSelection = {
   examinedLengths: Map<ConditionState, number>;
 };
 
-/**
- * 生成条件を巡回し、各条件の採れる候補を番号順に1つずつ採る。同型の重複は飛ばす。
- * 採る問題は各条件の候補の番号順の並びだけで決まり、ワーカー数や一度に調べる候補数に依存しない。
- * 巡回がまだ調べていない候補に届いたら、候補を増やす必要があるので `null` を返す。
- * 候補が上限まで尽きた条件は飛ばし、残りの条件で埋める。
- */
+/** ワーカー数や一度に調べる候補数によって採用問題が変わらないようにする。 */
 function selectLevel(
   difficulty: ReflectionDifficulty,
   states: readonly ConditionState[],

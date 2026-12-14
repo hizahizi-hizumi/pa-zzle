@@ -5,7 +5,6 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
-// 各ゲームの puzzle/・problem/・session/・tutorial/ とゲーム直下、scripts/ は画面に依存しないので DOM なしで動かす。
 const logicTestFiles = [
   "src/games/*/{puzzle,problem,session,tutorial}/**/*.test.ts",
   "src/games/*/*.test.ts",
@@ -38,7 +37,7 @@ export default defineConfig({
         test: {
           name: "logic",
           environment: "node",
-          // vm の中では計算の重い探索が数倍遅くなるので、vm を使わない。
+          // VM内の重い探索で既定の制限時間を超えないようにする。
           pool: "forks",
           include: logicTestFiles,
         },

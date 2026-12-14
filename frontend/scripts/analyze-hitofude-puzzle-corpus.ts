@@ -114,8 +114,10 @@ function analyzeTask({
   };
 }
 
-/** 先読みの重さの帯。盤面サイズを問わない分類で、分類（レベル）とは別に、条件ごとの分布を見るために出す。 */
-function describeBand(analysis: HitofudePuzzleDifficultyAnalysis): string {
+/** 分類とは独立に先読みの重さの分布を測る。 */
+function describeLookaheadBand(
+  analysis: HitofudePuzzleDifficultyAnalysis,
+): string {
   if (analysis.status !== "analyzed") {
     return analysis.status === "invalid" ? "invalid" : "x";
   }
@@ -154,7 +156,7 @@ function flattenRecord(record: CorpusRecord): FlatRecord {
     generationAttemptCount: record.generationAttemptCount,
     generationMilliseconds: record.generationMilliseconds,
     analysisMilliseconds: record.analysisMilliseconds,
-    band: describeBand(analysis),
+    band: describeLookaheadBand(analysis),
     level: describeAssessment(record.assessment),
   };
   if (analysis.status === "analyzed") {

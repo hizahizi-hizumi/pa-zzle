@@ -1,12 +1,12 @@
 // 詰将棋の盤・駒台・駒の木目の画像（frontend/src/games/tsume-shogi/assets/wood/*.webp）を作り直す。
 //
 // 木目は SVG の feTurbulence で、駒の虎斑は canvas で手続き生成し、Chromium で画素にして PNG に書き出し、Pillow で WebP にする。
-// 外部の画像素材は使わない。実行時に生成の描画を走らせないよう、表示の約2倍の大きさで画像に焼き込む。
+// 実行時に生成の描画を走らせないよう画像に焼き込む。
 //
 //   PLAYWRIGHT_CORE=<playwright-core のディレクトリ> CHROMIUM=<chrome の実行ファイル> \
 //     node scripts/assets/tsume_shogi_wood_textures.mjs [作り直す画像の名前...]
 //
-// 名前を渡さなければ全部を作り直す。Chromium の版で画素がわずかに変わるので、変えたい画像だけを名前で作り直せる。
+// 変えたい画像だけを作り直し、不要な画像差分を避ける。
 //
 // Pillow（WebP に対応したもの）を入れた python3 が要る。
 import { spawnSync } from "node:child_process";
@@ -40,7 +40,7 @@ function tintMatrix(hex, alphaRow) {
   return `0 0 0 0 ${red} 0 0 0 0 ${green} 0 0 0 0 ${blue} ${alphaRow}`;
 }
 
-/** 年輪8本分の濃さの表。早材の淡い色から晩材へ濃くなり、細い線で終わる。 */
+/** 早材から晩材への変化を模す。 */
 function ringProfile() {
   const values = [];
   for (let index = 0; index < RINGS_PER_RAMP; index++) {
@@ -127,7 +127,6 @@ function woodSvg(texture) {
 const kaya = { base: "#e9bd6c", light: "#f6d892", shade: "#c9913f", line: "#a8702e" };
 
 const textures = [
-  // 盤の天面（榧の天柾）。390px の画面で盤は約 360px なので、その約2倍で描く。
   {
     name: "kaya-board",
     quality: 88,
@@ -184,14 +183,11 @@ const textures = [
   },
 ];
 
-/**
- * 柘植の駒の虎斑（虎杢）。斜めの帯を低い周波数でうねらせ、帯ごとに濃さを変える。暗い帯は焦げ茶、その間の照りは淡い色で、
- * どちらも不透明度に濃さを持たせ、駒の面の色に重ねて使う。縦横とも整数回で繰り返すので、並べても継ぎ目が出ない。
- */
+/** 整数周期で繰り返し、並べても継ぎ目が出ないようにする。 */
 const tora = {
   name: "tsuge-tora",
-  // 帯はなめらかなので小さく描いて引き伸ばす。
   quality: 70,
+  // 低周波の帯模様なので、低い解像度で保存して使う。
   width: 120,
   height: 132,
   bands: 13,

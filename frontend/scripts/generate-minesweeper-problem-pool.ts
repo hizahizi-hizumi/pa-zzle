@@ -52,9 +52,8 @@ type ConditionState = {
   condition: Condition;
   results: Map<number, Candidate>;
   nextIndex: number;
-  /** 番号の連続した先頭部分で見つかった、重複を除いた採用候補。 */
-  prefixLength: number;
-  accepted: Candidate[];
+  contiguousPrefixLength: number;
+  uniqueAcceptedCandidates: Candidate[];
   seenKeys: Set<string>;
 };
 
@@ -223,14 +222,14 @@ async function runBatch(
 /** 番号の連続した先頭部分を伸ばし、同型の重複を除きながら採用候補を番号順に積む。 */
 function extendPrefix(state: ConditionState): void {
   for (;;) {
-    const candidate = state.results.get(state.prefixLength);
+    const candidate = state.results.get(state.contiguousPrefixLength);
     if (!candidate) {
       return;
     }
-    state.prefixLength += 1;
+    state.contiguousPrefixLength += 1;
     if (candidate.accepted && !state.seenKeys.has(candidate.accepted.key)) {
       state.seenKeys.add(candidate.accepted.key);
-      state.accepted.push(candidate);
+      state.uniqueAcceptedCandidates.push(candidate);
     }
   }
 }
@@ -247,8 +246,8 @@ function createSizeGroups(perLevel: number): SizeGroup[] {
         condition,
         results: new Map(),
         nextIndex: 0,
-        prefixLength: 0,
-        accepted: [],
+        contiguousPrefixLength: 0,
+        uniqueAcceptedCandidates: [],
         seenKeys: new Set(),
       });
       bySize.set(sizeKeyOf(condition), states);
@@ -275,26 +274,27 @@ function isSatisfied(
   rounds: number,
   budget: number,
 ): boolean {
-  return state.accepted.length >= rounds || state.prefixLength >= budget;
+  return (
+    state.uniqueAcceptedCandidates.length >= rounds ||
+    state.contiguousPrefixLength >= budget
+  );
 }
 
-/**
- * 全条件が今の周回数を満たしたら、巡回で目標数に届くかを確かめ、届かなければ周回数を増やす。
- * 採る問題は各条件の番号順の先頭部分だけで決まるため、ワーカーの完了順に依存しない。
- */
+/** ワーカーの完了順によって採用問題が変わらないようにする。 */
 function updateGroup(group: SizeGroup, budget: number): void {
   while (
     !group.done &&
     group.conditions.every((state) => isSatisfied(state, group.rounds, budget))
   ) {
     const available = group.conditions.reduce(
-      (sum, state) => sum + Math.min(state.accepted.length, group.rounds),
+      (sum, state) =>
+        sum + Math.min(state.uniqueAcceptedCandidates.length, group.rounds),
       0,
     );
     if (available >= group.target) {
       group.done = true;
     } else if (
-      group.conditions.every((state) => state.prefixLength >= budget)
+      group.conditions.every((state) => state.contiguousPrefixLength >= budget)
     ) {
       throw new Error(
         `Only ${available}/${group.target} level ${group.difficulty} problems were generated on ${group.sizeKey} within the budget`,
@@ -310,7 +310,7 @@ function selectGroupEntries(group: SizeGroup): Candidate[][] {
   let count = 0;
   for (let round = 0; round < group.rounds; round += 1) {
     group.conditions.forEach((state, conditionIndex) => {
-      const candidate = state.accepted[round];
+      const candidate = state.uniqueAcceptedCandidates[round];
       if (candidate && count < group.target) {
         selected[conditionIndex]!.push(candidate);
         count += 1;
@@ -394,7 +394,8 @@ async function runMain(): Promise<void> {
             .map((group) => {
               const accepted = group.conditions.reduce(
                 (sum, state) =>
-                  sum + Math.min(state.accepted.length, group.rounds),
+                  sum +
+                  Math.min(state.uniqueAcceptedCandidates.length, group.rounds),
                 0,
               );
               return `${group.difficulty}/${group.sizeKey}=${accepted}/${group.target}`;
@@ -427,7 +428,7 @@ async function runMain(): Promise<void> {
         })),
       ),
     );
-    // 盤面サイズと地雷数を交互に並べ、ファイル上でも偏りが見えるようにする。
+    // ファイル上でも条件の偏りが見えるようにする。
     const queues = selectedPerGroup.flat();
     const ordered: (typeof queues)[number] = [];
     for (let round = 0; queues.some((queue) => round < queue.length); ) {
@@ -463,9 +464,10 @@ async function runMain(): Promise<void> {
             inner +
             [...state.results.values()].filter(
               (candidate) =>
-                candidate.index < state.prefixLength && candidate.accepted,
+                candidate.index < state.contiguousPrefixLength &&
+                candidate.accepted,
             ).length -
-            state.accepted.length,
+            state.uniqueAcceptedCandidates.length,
           0,
         ),
       0,
@@ -483,7 +485,7 @@ async function runMain(): Promise<void> {
         .flatMap((group) =>
           group.conditions.map(
             (state) =>
-              `${sizeKeyOf(state.condition)}-${state.condition.mineCount}:${state.prefixLength}`,
+              `${sizeKeyOf(state.condition)}-${state.condition.mineCount}:${state.contiguousPrefixLength}`,
           ),
         )
         .join(" ")}`,

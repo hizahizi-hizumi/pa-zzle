@@ -73,9 +73,9 @@ function readPositiveInteger(name: string, fallback: number): number {
   return value;
 }
 
-/** 盤面外周の道路開口も1マスとして含めた座標で、盤面を回転・反転する。 */
 type CellTransform = (cell: ParkingJamCell) => ParkingJamCell;
 
+// 外周の道路開口を1マスとして含む座標にも適用する。
 function listBoardTransforms(board: ParkingJamBoard): CellTransform[] {
   const lastRow = board.height - 1;
   const lastColumn = board.width - 1;

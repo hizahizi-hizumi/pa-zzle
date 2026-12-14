@@ -3,16 +3,9 @@
 //   (a) the static state against the hold before the switch (cut), the seam (seam), or the start and
 //       end of the cycle (rest-cut), by computed style of every visible element, in light and dark; every
 //       animation must loop (infinite)
-//   (b) for cut, real frames around each cycle boundary (detected by currentIteration, so a delay is
-//       allowed): the frame before / after the switch and the number of in-between frames; for rest-cut,
-//       by paused time the closing rest, the switch into it and the payoff hold before it, and in real
-//       frames the frames before each return to the static state
 //   (c) real frames from the moment the SVG is inserted: an element that shows the static state while
 //       its animation is still in its delay, and (cut) a first frame equal to the static state
 //   (d) that the hero stays in the static state under prefers-reduced-motion: reduce, in light and dark
-//   (e) how far any visible shape goes outside the 0 0 120 120 viewBox over one cycle, by its drawn part:
-//       a part outside the clip of a nested <svg> viewport or a clip-path: url(#id) is not drawn, so it
-//       does not count (the overlap, clearance and bounds below cut shapes by their clip the same way)
 //   (f) speed continuity: every moving shape is scanned with paused time every 2ms and the jump of its
 //       velocity between neighbouring steps (relative to its peak speed) is reported (WARN only)
 //   (g) optional: overlap between the painted shapes (stroke width included) of two selectors over one
@@ -25,7 +18,6 @@
 //       played hero (no matched element, undefined @keyframes, or overridden)
 //   (j) optional: a filmstrip of real-time screenshots of the 138px hero over one cycle (--filmstrip)
 //   (k) optional: static / end screenshots and errors in WebKit when it can be launched (--webkit)
-// Each candidate is rendered alone in its own page (never in a srcdoc iframe; see references/self-review.md).
 // The host defines the color tokens of frontend/styles/globals.css (:root and .dark) like the app, so an
 // SVG may reference the app color tokens with var().
 'use strict';
@@ -82,8 +74,6 @@ const SEAM_SCAN_PAST_MS = 200;
 const FLASH_MIN_RECORD_MS = 300;
 const PIXEL_CHANNEL_THRESHOLD = 24;
 const OVERLAP_MIN_AREA = 0.25;
-// Clearance: outline points every CLEARANCE_STEP viewBox units; gaps of CLEARANCE_RANGE or more are
-// reported as at least that; below the default minimum the edges read as touching at hero size.
 const CLEARANCE_STEP = 0.2;
 const CLEARANCE_RANGE = 8;
 const CLEARANCE_DEFAULT_MIN = 0.5;
@@ -173,8 +163,7 @@ function loadThemes(file) {
   return themes;
 }
 
-// The host page: play attribute on an ancestor span, .dark on <html>, like the app. With deferred the
-// hosts are empty and the SVG is inserted later by __pz.live() so that its very first frames are seen.
+// Defer insertion to observe the very first animation frames.
 function hostPage(svg, { play, theme, themes, deferred }) {
   const colors = themes[theme];
   const motion = play ? ' data-pictogram-motion="play"' : '';
@@ -225,8 +214,7 @@ window.__pz = (() => {
     if (style.vectorEffect === 'non-scaling-stroke') return width / 2;
     return width / 2 * maxScale(matrix);
   };
-  // How far the painted stroke can reach beyond the geometry's bounding box (px): miter joins up to
-  // stroke-miterlimit, square caps by sqrt 2, plus a pixel for antialiasing.
+  // Include one pixel of allowance for antialiasing.
   const strokeReachPx = (el, style, matrix) => {
     const half = strokeHalfPx(el, style, matrix);
     if (!half) return 0;
@@ -313,8 +301,7 @@ window.__pz = (() => {
     }
     return clip;
   };
-  // Painted box of a visible shape on screen (px): its bounding box widened by reach px, cut by its
-  // clip; null when nothing of it is drawn.
+  // Measure only painted geometry, excluding the clipped portions.
   const drawnBox = (el, svg, reach) => {
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) return null;
@@ -403,8 +390,6 @@ window.__pz = (() => {
     return [...owners].map(([el, owner]) => ({ el, owner }));
   };
   const related = (a, b) => a === b || a.contains(b) || b.contains(a);
-  // The shapes of a selector pair: with the same selector on both sides, B is A (pairs of related owners
-  // are skipped by the caller); otherwise A's shapes are removed from B.
   const pairShapes = (svg, selectorA, selectorB) => {
     const groupA = shapesOf(svg, selectorA);
     if (selectorA === selectorB) return { groupA, groupB: groupA, sameSet: true };
@@ -618,8 +603,7 @@ window.__pz = (() => {
     const first = samples.find(Boolean);
     if (first) samples.forEach((sample) => { if (sample) sample.box = first.box; });
   };
-  // Speed continuity: positions (viewBox units) of the bounding-box corners and centre of every shape,
-  // through getScreenCTM (it includes the CSS transforms), at paused times from..to every step ms.
+  // Use getScreenCTM to include CSS transforms in the measurement.
   const smoothness = (from, to, step) => {
     const host = firstHero();
     const svg = host.querySelector('svg');
@@ -680,8 +664,6 @@ window.__pz = (() => {
     });
     return results;
   };
-  // Insert the SVG into every (empty) host and record real frames from the first one. Each frame keeps
-  // the reference animation time and iteration, the state, and which elements are still in their delay.
   const live = (svg, durationMs) => new Promise((resolve) => {
     document.querySelectorAll('.host').forEach((host) => { host.innerHTML = svg; });
     const frames = [];
@@ -699,8 +681,7 @@ window.__pz = (() => {
     };
     requestAnimationFrame(tick);
   });
-  // Per animation, where its last keyframe values start to hold (ms into the iteration), read from the
-  // keyframes like the app does (restStartFraction in game-pictogram-motion.ts).
+  // Match the app's restStartFraction in game-pictogram-motion.ts.
   const keyframeRests = () => animations(firstHero()).map((animation) => {
     const effect = animation.effect;
     const duration = Number(effect.getComputedTiming().duration) || 0;
@@ -891,8 +872,6 @@ async function restCutScan(at, reference, staticState) {
   };
 }
 
-// The start of the closing rest that the app reads from the keyframe values (restStartFraction in
-// game-pictogram-motion.ts) and the time it enters the cycle on selection, both from the cycle start.
 // Every element counts there, invisible ones included, so a keyframe value that changes inside a rest
 // that looks still moves the entry later than the picture allows.
 function appEntry(keyframeRests, duration) {
@@ -957,9 +936,7 @@ function delayFlashes(frames, startState, staticState) {
   return [...flashes.values()];
 }
 
-// Mean ink of the list-size static pictogram: per pixel, its colour distance from the background
-// relative to the foreground's (1 = a foreground pixel, 0 = background), averaged over the square.
-// Unlike the bounds, it reflects how much is drawn inside the outline, so board-like pictograms compare.
+// Unlike the bounds, ink coverage compares how much is drawn inside the outline.
 async function inkCoverage(page, themes) {
   const shot = await page.locator('.host.list').screenshot();
   return page.evaluate(async ([data, background, foreground]) => {

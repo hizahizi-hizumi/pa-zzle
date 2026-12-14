@@ -56,10 +56,7 @@ const ROUNDS_PER_BATCH = 100;
 const NAIVE_TRIAL_COUNT = 3;
 const NAIVE_PLACEMENT_LIMIT = 2000;
 
-/**
- * 場合分けを約束するレベルでは、素朴な解き方（知らせを見て試し置きし、戻す）が当てた回数のすべてで、文字の数のこの倍以内に
- * 置き切れる問題を採らない。場合分けを読まずに押し切れる問題が、場合分けのレベルに混ざらないようにする。
- */
+/** 場合分けを読まずに試し置きだけで押し切れる問題を除く。 */
 const NAIVE_GUARDED_LEVELS: ReadonlySet<FukumenzanDifficulty> = new Set([
   "4",
   "5",
@@ -187,7 +184,7 @@ const letterCountShares: Partial<
   "3": { 5: 0.4, 6: 0.4, 7: 0.2 },
 };
 
-/** 3+3 の L1 は全部で 644 問、近い問題を飛ばすと 222 問しかないので、L1 の 20% までにする。 */
+/** L1の3+3の供給制約は覆面算難易度.mdの供給検査を参照。 */
 const groupShareLimits: readonly {
   level: FukumenzanDifficulty;
   addendLengths: readonly number[];

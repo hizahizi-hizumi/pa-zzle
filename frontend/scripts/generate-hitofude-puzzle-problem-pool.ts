@@ -35,13 +35,7 @@ import { selectHitofudePuzzleProblemForDifficulty } from "@/games/hitofude-puzzl
 const defaultPerLevel = 500;
 const defaultRegeneratePerLevel = 3;
 
-/**
- * レベルごとに候補を作る生成条件。並びは1問あたりの計算の少ない順。
- * レベルの盤面サイズの範囲にある条件のうち、そのレベルの1問を安く作れる条件に寄せる
- * （`docs/パズル/導入調査/ハミルトン路/ハミルトン路難易度.md` §17）。レベル1 は同型の重なりが多い 5×5 を使わない。
- * 8×8・目標4 の候補はレベル5 のために多く作るので、その候補のうちレベル3・4 に分類されたものもそのレベルで使う。
- * 条件を巡回して1問ずつ採るので、レベルの中の盤面サイズ・目標の混ざり方もこの一覧で決まる。
- */
+/** 条件の選定根拠はハミルトン路難易度.md §17を参照。 */
 const poolConditionsByDifficulty = {
   "1": [{ size: 6, targetLookaheadLoad: 0 }],
   "2": [
@@ -62,14 +56,10 @@ const poolConditionsByDifficulty = {
   readonly HitofudePuzzleGenerationConditions[]
 >;
 
-/** 解の道の直進率がこれ以上の問題を、蛇行するだけの単調な道とみなす。研究用 Python の実験の目安と同じ値。 */
+/** 研究用Pythonの実験の目安に合わせる。 */
 const MONOTONOUS_STRAIGHT_RATIO = 0.6;
 
-/**
- * 各レベルで単調な道の問題が占めてよい割合の上限。問題集の先頭から数えたどの範囲でも超えないように採る。
- * 穴だけで一意にした候補では単調な道は数%しかないが、直進区間が読みの一部になっている問題まで落とさないよう、
- * 除き切らずに割合を抑えるだけにする。
- */
+/** 直進区間が読みの一部になる問題まで除かないよう、除き切らず割合を抑える。 */
 const MAXIMUM_MONOTONOUS_SHARE = 0.1;
 
 const usage = `Usage: bun run generate:hitofude-puzzle-pool -- [options]

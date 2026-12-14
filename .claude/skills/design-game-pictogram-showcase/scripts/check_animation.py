@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Check showcase pictogram SVGs against the receiving contract.
-
-The checks are deterministic only: SVG structure, naming prefix, CSS selector
-scope, play gating, dark-theme color switching, forbidden features, the
-structure of the declared playback form (cut / rest-cut / seam; every animation loops), and
-whether the stylesheet reaches the SVG (animation names against @keyframes,
-selector classes against the class attributes, class attributes missing a space).
-They do not judge
-whether the motion conveys the game, whether the rendered end, hold, or seam
-matches the static state, or whether it is good; observe_animation.cjs measures
-the rendered poses in a real browser.
-"""
+"""Structural checks only; rendered poses are measured by observe_animation.cjs."""
 
 from __future__ import annotations
 
@@ -31,15 +20,14 @@ ALLOWED_VARIABLES = {"--game-pictogram-strong", "--game-pictogram-soft"}
 # The SVG is inlined into the page, so var(--token) takes the page value and follows the theme.
 # Use them only where the play screen gives the token a game-specific meaning (e.g. a cell state);
 # a token that merely paints the board or pieces as a common-UI surface is not copied (contract.md 3).
-# observe_animation.cjs and make_review_gallery.py define them on their hosts from globals.css.
+# Keep the independent host in observe_animation.cjs in sync.
 APP_COLOR_TOKENS = (
     "background", "foreground", "card", "card-foreground", "popover", "popover-foreground",
     "primary", "primary-foreground", "secondary", "secondary-foreground", "muted",
     "muted-foreground", "accent", "accent-foreground", "destructive", "border", "input", "ring",
 )
 APP_COLOR_VARIABLES = {f"--{token}" for token in APP_COLOR_TOKENS}
-# Color syntax that older WebKit (Safari / the iOS app web view) does not parse; the paint is then
-# dropped. Literal colors are written as hex or rgb() (resolve_color.py converts oklch).
+# Older WebKit drops paints using the syntax listed in motion.md.
 WEBKIT_RISKY_COLOR = re.compile(
     r"(?<![\w-])(color-mix|oklch|oklab|lab|lch|color|light-dark)\(", re.IGNORECASE
 )
@@ -61,7 +49,7 @@ MOTION_ATTRIBUTE = re.compile(r"data-pictogram-motion", re.IGNORECASE)
 # followed only by the descendant combinator; `>`, `+`, `~` after them depend on the host markup.
 PLAY_ATTRIBUTE_NOT_DESCENDANT = re.compile(PLAY_ATTRIBUTE.pattern + r"\s*[>+~]", re.IGNORECASE)
 CLASS_TOKEN = re.compile(r"\.(-?[_a-zA-Z][\w-]*)")
-# Functional pseudo-classes whose argument does not have to hold on the compound itself.
+# Do not require classes inside these arguments on the compound itself.
 FUNCTIONAL_PSEUDO = re.compile(r":(?:not|is|where|has|matches)\(", re.IGNORECASE)
 VAR_REFERENCE = re.compile(r"var\(\s*(--[\w-]+)")
 CUSTOM_PROPERTY_DECLARATION = re.compile(r"^--[\w-]+$")
@@ -111,7 +99,7 @@ FRAME_MS = 1000 / 60
 # One-step easings change the value at one end of their segment (normalize_value form).
 STEP_AT_END = re.compile(r"^(?:step-end|steps\(1(?:,(?:end|jump-end))?\))$")
 STEP_AT_START = re.compile(r"^(?:step-start|steps\(1,(?:start|jump-start)\))$")
-# Many stops with no per-segment easing usually mean an easing sampled into linear pieces.
+# Flag possible sampling of an easing into linear pieces.
 SAMPLED_EASING_STOPS = 10
 
 
@@ -170,12 +158,12 @@ class StyleState:
     literal_keyframe_paints: list[str] = field(default_factory=list)
     variable_usages: list[tuple[str, str, str]] = field(default_factory=list)
     animations: list[AnimationUse] = field(default_factory=list)
-    # keyframes name -> {offset percent -> {property -> normalized value}}
+    # Offsets use percentages (0–100).
     keyframes: dict[str, dict[float, dict[str, str]]] = field(default_factory=dict)
     # keyframes name -> {(offset percent, property) -> normalized easing of the segment starting there}
     keyframe_easings: dict[str, dict[tuple[float, str], str]] = field(default_factory=dict)
     sampled_keyframes: list[str] = field(default_factory=list)
-    # every animation name a rule refers to (gated or not), with where it is written
+    # Include rules even without play gating.
     referenced_animations: list[tuple[str, str]] = field(default_factory=list)
     selector_classes: list[SelectorClasses] = field(default_factory=list)
 
@@ -527,8 +515,7 @@ def has_positive_delay(declared: list[tuple[str, str]]) -> bool:
     return False
 
 
-def split_spaces(text: str) -> list[str]:
-    """Split on whitespace outside parentheses, e.g. keep cubic-bezier(0.2, 0, 0, 1) whole."""
+def split_top_level_whitespace(text: str) -> list[str]:
     tokens: list[str] = []
     current: list[str] = []
     depth = 0
@@ -561,7 +548,7 @@ def animation_uses(declared: list[tuple[str, str]], where: str) -> list[Animatio
             for item in items:
                 times: list[float] = []
                 animation_name, count = "none", "1"
-                for token in split_spaces(item):
+                for token in split_top_level_whitespace(item):
                     lowered = token.lower()
                     time = time_in_ms(token)
                     if time is not None:
@@ -677,7 +664,6 @@ def check_css_values(value: str, state: StyleState, where: str, *, property_name
 
 
 def check_dark_variable_usage(state: StyleState) -> None:
-    """A variable switched by .dark must only feed colors, so .dark cannot change shape or motion."""
     color_variables = set(state.dark_variables)
     changed = True
     while changed:
@@ -845,7 +831,6 @@ STATIC = "(static)"
 
 
 def property_tracks(stops: dict[float, dict[str, str]]) -> dict[str, list[tuple[float, str]]]:
-    """Per property, its stops in order, with the implicit 0% / 100% filled by STATIC."""
     tracks: dict[str, list[tuple[float, str]]] = {}
     for offset in sorted(stops):
         for prop, value in stops[offset].items():
@@ -900,8 +885,7 @@ def value_changes(
 
 
 def check_rest_cut_timing(state: StyleState, duration: float) -> None:
-    """rest-cut: the last change of the cycle is the switch into the static state; it takes one frame,
-    the payoff pose holds before it, and the static state lasts to the end of the cycle."""
+    """Treat the last explicit value change as the switch into the static state."""
     report = state.report
     spans: list[tuple[float, float]] = []
     for name in sorted({use.name for use in state.animations}):

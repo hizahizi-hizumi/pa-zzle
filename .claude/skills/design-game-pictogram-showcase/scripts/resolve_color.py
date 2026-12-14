@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Resolve the colors a play screen uses into values a showcase SVG can write.
-
-Each argument is one of:
-  - a Tailwind class or palette name (bg-blue-600, dark:text-red-500/70, blue-600, white): the value
-    of --color-<name> in frontend/node_modules/tailwindcss/theme.css, converted to sRGB hex
-  - an app token or a class that uses it (bg-background, text-muted-foreground, --border, ring): the
-    :root (light) and .dark values in frontend/styles/globals.css, and whether var(--token) is allowed
-  - a color literal (oklch(...), #rrggbb, rgb(...)): converted to sRGB hex
-
-oklch values outside the sRGB gamut are clipped and marked, so the change can be noted in the manifest.
-"""
 
 from __future__ import annotations
 
@@ -30,8 +19,21 @@ OKLCH = re.compile(
 HEX = re.compile(r"^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$", re.IGNORECASE)
 
 
+CLI_DESCRIPTION = """Resolve the colors a play screen uses into values a showcase SVG can write.
+
+Each argument is one of:
+  - a Tailwind class or palette name (bg-blue-600, dark:text-red-500/70, blue-600, white): the value
+    of --color-<name> in frontend/node_modules/tailwindcss/theme.css, converted to sRGB hex
+  - an app token or a class that uses it (bg-background, text-muted-foreground, --border, ring): the
+    :root (light) and .dark values in frontend/styles/globals.css, and whether var(--token) is allowed
+  - a color literal (oklch(...), #rrggbb, rgb(...)): converted to sRGB hex
+
+oklch values outside the sRGB gamut are clipped and marked, so the change can be noted in the manifest.
+"""
+
+
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="+")
     parser.add_argument("--theme-css", type=Path, default=DEFAULT_THEME_CSS)
     parser.add_argument("--globals-css", type=Path, default=DEFAULT_GLOBALS_CSS)
