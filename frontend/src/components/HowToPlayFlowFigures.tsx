@@ -12,18 +12,8 @@ type HowToPlayFlowCount = {
 
 type HowToPlayFlowFigure<Frame> = {
   frames: readonly Frame[];
-  /**
-   * コマの間の矢印に添える操作の名前。`frames` より1つ少なく並べる。
-   * 名前は全角の文字で書き、折り返さずに1行で描き、`/` で区切れば、区切った所で行を分ける。
-   * どの矢印の列も、すべての名前のいちばん長い行の幅を取る。
-   */
   steps: readonly string[];
-  /**
-   * 最後のコマから1つ前のコマへ戻す操作の名前（取り消す操作など）。渡すと、最後の矢印の下に逆向きの矢印を添え、その下に名前を書く。
-   * 戻した後の姿が1つ前のコマと同じになる流れで、同じ姿のコマを並べ直さずに済ませる。名前の書き方は `steps` と同じ。
-   */
   returnStep?: string;
-  /** 図の下に添える流れ。流れごとに違う言葉にする。`/` で区切った所の間でだけ折り返す。 */
   caption: string;
 
   count: HowToPlayFlowCount;
@@ -31,24 +21,10 @@ type HowToPlayFlowFigure<Frame> = {
 
 type HowToPlayFlowFiguresProps<Frame> = {
   figures: readonly HowToPlayFlowFigure<Frame>[];
-  /**
-   * コマ1つを、押せない図で描く。押す所の手がかりや指のアイコンは付けない。
-   * `previous` は1つ前のコマで、その間の操作で押した所を、本番で押した所と同じ見た目で示すときに使う（バイナリパズルの選んだマス、
-   * 水のパズルの持ち上げた注ぐ元など）。最初のコマでは `undefined`。
-   */
+  // 直前の姿は、操作した所を本番と同じ見た目で示すために渡す。
   renderFrame: (frame: Frame, previous: Frame | undefined) => ReactNode;
 };
 
-/**
- * 採点の数え方を、操作の流れで見せる押せない図。ルールの例と同じ面に、流れを縦に並べる。押す所の手がかりや指のアイコンは付けない。
- * コマの盤面の大きさは、ゲームが図を置く所で CSS 変数として決め、コマはそれを読む。
- * どの流れも、操作の前から後までの姿を左から順に並べ、間に操作の名前を添えた矢印を、盤面の高さの中央にそろえて置く。
- * 流れどうしの姿と矢印は同じ列にそろえ、最初の姿の左端を合わせる。
- * 矢印の列は、どの列もすべての名前のいちばん長い行の幅にそろえ、姿が流れの中でも流れどうしでも等しい間隔で並ぶようにする。
- * 名前の行の数も、いちばん多い名前に合わせ、どの矢印も同じ高さに置く。名前と姿の間は 8px 空ける。
- * 図の下に、流れと、本番の数え方で数えた値を「→ 置き直し 1回」の形で添える。値は採点の項目名と同じ太字の本文にする。
- * 流れの言葉は図の左端にそろえて左寄せにし、数え方は図の右端にそろえた2列にして、どの流れでも行の頭と値を縦に見比べられるようにする。
- */
 export function HowToPlayFlowFigures<Frame>({
   figures,
   renderFrame,
@@ -66,6 +42,8 @@ export function HowToPlayFlowFigures<Frame>({
       step.split("/"),
     ),
   );
+  // 操作名は全角文字を前提に em で幅を求め、/ で区切った行数を高さに使う。
+  // 矢印の列で同じ名前の箱を使い、流れの中でも流れどうしでも姿の間隔をそろえる。
   const stepNameBox = {
     minWidth: `${Math.max(...stepLines.flat().map((line) => [...line].length))}em`,
     minHeight: `${Math.max(...stepLines.map((lines) => lines.length))}lh`,

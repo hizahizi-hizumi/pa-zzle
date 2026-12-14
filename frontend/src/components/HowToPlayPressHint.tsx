@@ -3,12 +3,6 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * 破線の枠を引く所。どれも押す物（置き場所）の縁を基準にする。
- * - `inside`: 押す物の内側（単位の 0.1 倍）。マスの縁や格子の線と重ねず、マスの中に収める。
- * - `edge`: 押す物の縁の上。中身が縁の近くまで並ぶ物（メモの数字が並ぶマス・ボタン）で、枠を中身にかけない。
- * - `outside`: 押す物の外（単位の 0.08 倍、4px から）。物の縁取りや動きと重ねない。
- */
 export type HowToPlayPressHintFrame = "inside" | "edge" | "outside";
 
 export type HowToPlayPressHintOutline =
@@ -18,16 +12,6 @@ export type HowToPlayPressHintOutline =
   | "round"
   | "round-bottom";
 
-/**
- * 指のアイコンを置く所。押す物の中身（数字・メモ・枚数・文字・駒）を隠さない所を選ぶ。
- * - `center`: 押す物の中央。中身の無い物（空きのマス・閉じたマス）。
- * - `fingertip-on-center`: 指先を押す物の中央にちょうど置く。押す点が決まっている物（線の交わる所・車の真ん中）。
- * - `inside-corner`: 押す物の角（`corner`）の内側に小さく置く。中身が中央にある物（タイルのあるマス・道の通るマス）。
- * - `outside-corner`: 押す物の角（`corner`）に、半分を外へ出して置く。物の形が中身そのものの物（ボトル・矢印の丸）。
- * - `bottom-edge`: 下の縁の中央に、半分を外へ出して置く。角まで中身が並ぶ物（メモの数字が並ぶマス）。
- * - `none`: 指を置かず、破線の枠だけを描く。押す物そのものが指の絵の物（指の絵のボタン。指を添えると指が2本並んで見える）と、
- *   中身が縁まで広がり、指をどの角に置いても中身か隣の物にかかる物（覆面算の札の入った文字）。
- */
 export type HowToPlayPressHintPointer =
   | "center"
   | "fingertip-on-center"
@@ -38,10 +22,6 @@ export type HowToPlayPressHintPointer =
 
 type PlacedPointer = Exclude<HowToPlayPressHintPointer, "none">;
 
-/**
- * 角に置く指（`inside-corner`・`outside-corner`）の角。渡さなければ右下にする。
- * 角に字や数のある物（持駒・ストックの右下の枚数）や、矢印など別の印が向かう側の角を避けるときに選ぶ。
- */
 export type HowToPlayPressHintCorner =
   | "bottom-right"
   | "bottom-left"
@@ -59,23 +39,19 @@ type HowToPlayPressHintProps = {
   corner?: HowToPlayPressHintCorner;
   gesture?: HowToPlayPressHintGesture;
   ground?: HowToPlayPressHintGround;
-  /**
-   * 押すとなる姿（押すと置かれるタイルなど）。細かいポインターを押す物に重ねている間だけ、枠の内側に淡く見せ、指のアイコンを隠す。
-   * 重ねたことは手がかりの親の要素で受けるので、渡すときは手がかりを押す物の要素の直下に置く。
-   */
+  // 親の :hover を使うため、押す物の要素の直下に置く。
   hoverPreview?: ReactNode;
 };
 
-/** 指のアイコンの大きさの、単位に対する比。角の内側では中身にかけないよう小さくする。 */
 const pointerRatios = {
   center: 0.4,
   "fingertip-on-center": 0.4,
+  // 角の内側の指は中身を隠さないよう小さくする。
   "inside-corner": 0.3,
   "outside-corner": 0.4,
   "bottom-edge": 0.4,
 } as const satisfies Record<PlacedPointer, number>;
 
-/** 指のアイコンの大きさの下限と上限（px）。下限は小さなマスでも指の形が読める大きさ、上限は大きな単位でも中身より目立たない大きさ。 */
 const POINTER_MIN_PX = 14;
 const POINTER_MAX_PX = 20;
 
@@ -175,13 +151,6 @@ const gestureIcons = {
   "secondary-press": MouseRight,
 } as const satisfies Record<HowToPlayPressHintGesture, typeof Pointer>;
 
-/**
- * 触れる例で次に押す所の手がかり。押す物を囲む破線の枠と押し方のアイコンを、動かさずに描く。押せない図には置かない。
- * 押す物の要素（`position: relative` にする）の中に置き、押す物いっぱいに重ねる。押しは下の物へ通し、読み上げない。
- * 枠と指の大きさは単位（マス・ボトルなど、例の中で押す物1つ）に比べて決める。単位は、置き場所の祖先が
- * `--how-to-play-unit` で渡し、渡さなければ押す物の短い辺を単位にする。指は単位の 0.3〜0.4 倍にし、14〜20px に収める。
- * 指は地の色で塗った形にし、輪郭の線の間も同じ色で埋めて、どの地の上でも読めるようにする。縁の外に出した指が隣の物の下に隠れないよう、押す物の並びの中で前に出す。
- */
 export function HowToPlayPressHint({
   frame = "inside",
   outline = "rounded",
@@ -214,6 +183,7 @@ export function HowToPlayPressHint({
       aria-hidden="true"
       data-how-to-play-press-hint=""
       // 手がかりは押しを通すので重ねたことを自分では受けない。押す物（手がかりの親）に重ねたことを、親の :hover で受ける。
+      // 祖先の --how-to-play-unit がなければ押す物の短辺を単位とするため、自身をサイズコンテナにする。縁から出た指が隣の物に隠れない重なり順にする。
       className="group/how-to-play-press-hint pointer-events-none absolute inset-0 z-10 [container-type:size]"
     >
       <span className="absolute inset-0" style={rootStyle}>
@@ -232,6 +202,7 @@ export function HowToPlayPressHint({
         {pointer === "none" ? null : (
           <>
             <Icon
+              // 指の輪郭の間から盤面が透けると読みにくいため、下に地の色を敷く。
               className={cn(
                 "absolute",
                 tones.pointerBacking,

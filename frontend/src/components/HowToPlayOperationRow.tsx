@@ -5,7 +5,6 @@ import { howToPlayOperationColumnsClassName } from "@/components/how-to-play-lay
 import { cn } from "@/lib/utils";
 
 type HowToPlayOperationRowProps = {
-  /** プレイ画面のボタンと同じ見た目の静止の図。プレイ画面の丸いボタン（48px）の幅までにする。 */
   visual: ReactNode;
   text: string;
   note?: string;

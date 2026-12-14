@@ -22,11 +22,7 @@ type PlayHeaderProps = {
   onOpenDiagnostics?: () => void;
 };
 
-/**
- * 見出しの箱の下の、文字とボタンを置かない余白の高さ（px）。箱の高さ（4.5rem）から、上の余白（0.5rem）と、
- * 中身でいちばん高い戻るボタンとメニュー（`icon-lg`、2.5rem）を除いた分。見出しの下に置く盤面は、動きをこの余白にかけてよい。
- * 箱の高さ・上の余白・ボタンの大きさを変えたら、この値も合わせる。
- */
+// 見出しの高さから上余白と icon-lg の高さを引いた空き。WaterSortBoard が盤面の動きをこの余白に掛けるため、寸法変更時は合わせて更新する。
 export const PLAY_HEADER_BOTTOM_CLEARANCE_PX = 24;
 
 export function PlayHeader({

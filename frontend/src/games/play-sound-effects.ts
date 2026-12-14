@@ -7,21 +7,14 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/**
- * 効果音を鳴らしうる画面を出したときに、その効果音の読み込みを始め、次の操作で音を出せるようにする。
- * ゲームの効果音のフック（`use<Game>SoundEffects`）は、そのゲームの効果音すべてを渡して呼ぶ。
- * アプリの画面の音と結果の報酬の音も、それを鳴らす画面の上位で呼ぶ。
- */
+// 初回の操作で音を出せるよう、効果音を先に読み込む。
 export function usePrepareSoundEffects(sounds: readonly SoundEffect[]): void {
   useEffect(() => {
     prepareSoundEffects(sounds);
   }, [sounds]);
 }
 
-/**
- * 効果音を鳴らす盤面操作の知らせ。プレイフックが操作ごとに増える `id` を付けて返す。
- * 同じ `id` の知らせは、何度描いても一度だけ鳴らす。
- */
+// 復元した操作と新しい操作を区別するため、id は操作ごとに増やす。
 export type SoundOperation = {
   id: number;
 };
@@ -38,31 +31,12 @@ export function getNextOperationId(
   );
 }
 
-/**
- * プレイ画面 `<Game>Play` で呼ぶ。
- *
- * - `operation` はプレイフックが返す今の操作の知らせ。
- * - `playOperationSound` は知らせの種類で音を選び、`@/lib/audio/sound-effects` の `playSound` で鳴らす。
- *   毎回作り直す関数を渡してよい。
- * - 知らせが複数の種類を持つなら、1つの関数の中で振り分ける。
- *
- * @example
- * useOperationSound(operation, function playOperationSound(operation) {
- *   switch (operation.type) {
- *     case "placed":
- *       playSound(placedSound, { variation: REPEATED_SOUND_VARIATION });
- *       return;
- *     case "invalid":
- *       playSound(invalidSound);
- *       return;
- *   }
- * });
- */
 export function useOperationSound<Operation extends SoundOperation>(
   operation: Operation | null,
   playOperationSound: (operation: Operation) => void,
 ): void {
   const playedOperationIdRef = useRef(operation?.id ?? null);
+  // 毎回作り直すコールバックでも操作の知らせを受ける effect を再実行しないため。
   const play = useEffectEvent(playOperationSound);
 
   // 操作が成立したかは、プレイフックが session を更新した後の描画で初めて分かるので、

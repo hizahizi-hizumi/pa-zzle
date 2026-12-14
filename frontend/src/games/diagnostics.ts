@@ -2,7 +2,6 @@ import { isRecordObject } from "@/lib/type-guards";
 
 export const INTERNAL_DIAGNOSTIC_FORMAT_VERSION = 1;
 
-/** 内部診断でコピーする値の、全ゲームに共通する項目。ゲーム固有の項目はこの型に足す。 */
 export type InternalDiagnosticSnapshot<
   Game extends string,
   Difficulty extends string,

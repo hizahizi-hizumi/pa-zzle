@@ -3,7 +3,6 @@ import { howToPlayLabelColumnsClassName } from "@/components/how-to-play-layout"
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
-/** キーボード操作1つ。押すキーと、その操作の短い説明（`/` で区切った文節の間でだけ折り返す）。 */
 export type HowToPlayKey = {
   keys: readonly string[];
   description: string;

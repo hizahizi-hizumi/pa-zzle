@@ -122,7 +122,7 @@ export type ResultRecordComparison = {
   delta: string;
 };
 
-/** 結果画面で使う表示値。記録の保存形式や表示定義を共通ゲームへ持ち込まない。 */
+// 共通ゲームが記録の保存形式・表示定義に依存しないための境界。
 export type ResultRecordFeedback =
   | { kind: "none"; comparisons?: readonly ResultRecordComparison[] }
   | { kind: "first-record" }

@@ -118,7 +118,7 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
                     : "animate-tutorial-tap",
                 )}
               >
-                {/* 押す物の中を指すときは波紋を出さない。丸い波紋が、盤面の物（丸いタイルなど）に見えるため。滑るしぐさにも出さない。 */}
+                {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
                 {props.placement !== "center" && !props.swipe && (
                   <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
                 )}

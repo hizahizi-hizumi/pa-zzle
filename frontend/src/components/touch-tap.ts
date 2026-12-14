@@ -5,9 +5,6 @@ import {
   useRef,
 } from "react";
 
-/**
- * タッチで押したあと、同じ押し方から届く click を捨てる時間。iOS Safari がダブルタップとして送る click は指を離した直後に届く。
- */
 const CLICK_AFTER_TOUCH_TAP_MS = 700;
 
 export type TapHandlers = {
@@ -30,13 +27,7 @@ function isInsideElement(event: ReactPointerEvent<HTMLElement>): boolean {
   );
 }
 
-/**
- * タッチ・ペンで押したボタンを、指を離した位置のボタンとして受ける。
- * iOS Safari は、近くを続けて素早く押すと2回目をダブルタップとして扱い、2回目の click を1回目に押した位置へ送る。
- * click だけで受けると、隣のマスを押しても前に押したマスを押したことになるため、タッチ・ペンは pointerup で受け、
- * 直後に届く click は捨てる。マウスとキーボード（`detail` が 0 の click）は click で受ける。
- * 返す `getTapHandlers` の受け口は同じ記録を共有するので、隣り合うボタンの集まりごとに1つ使う。
- */
+// iOS Safari は近接する連続タップをダブルタップと扱い、2回目の click を1回目の位置へ送る。隣接ボタン全体で記録を共有して、その誤配信を抑える。
 export function useTouchTap(): {
   getTapHandlers: (onTap: () => void) => TapHandlers;
 } {

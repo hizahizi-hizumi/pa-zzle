@@ -1,15 +1,3 @@
-/**
- * チュートリアルの、ゲームに依存しない契約。
- * 手順の進行、手に入れたルール、手順ごとの一言を扱い、盤面と判定はゲームが持つ。
- * - `RuleId`: ゲームのルールの識別子。
- * - `BoardState`: 盤面を解いている途中の状態。
- * - `Action`: 利用者の1回の操作。
- */
-
-/**
- * 手順ごとに出す一言。`detail` は見出しを補う短い一文。
- * 一言と導入の文は、`\n` の所で改行して見せ、それ以外は画面が文節の切れ目で折り返す。
- */
 export type TutorialMessage = {
   headline: string;
   detail: string | null;
@@ -20,21 +8,11 @@ export type TutorialRule<RuleId extends string> = {
   label: string;
 };
 
-/**
- * 手を引く1手順。ゲームは、手順で操作させるところと、そこを終えたとみなす盤面を、この型を広げて持つ。
- * - `message`: この手順の間の一言。
- * - `introducedRuleId`: この手順で示すルール。
- */
 export type TutorialStep<RuleId extends string> = {
   message: TutorialMessage;
   introducedRuleId: RuleId | null;
 };
 
-/**
- * ゲームが手を判定するときの、今の手順と手に入れたルール。
- * - `step`: 手を引いている手順。手順を終えて手を離した後は `null`。
- * - `earnedRuleIds`: 手に入れたルール。
- */
 export type TutorialSituation<
   RuleId extends string,
   Step extends TutorialStep<RuleId>,
@@ -43,14 +21,7 @@ export type TutorialSituation<
   earnedRuleIds: readonly RuleId[];
 };
 
-/**
- * ゲームが判定した1手の結果。
- * - `ignored`: 何も起きなかった。手を引いている間に、手順で操作させていないところを押した場合も含む。
- * - `continued`: 盤面が変わった。ルールに合わないところは無く、手順もまだ終えていない。
- * - `stepped`: 手順で操作させたところを、手順どおりにした。次の手順へ進む。
- * - `violated`: 手に入れたルールに合わない手だった。盤面にルールに合わないところができた手も、ルールで成り立たず盤面が変わらなかった手も含む。
- * - `solved`: 解けた。
- */
+// violated は盤面が変わった違反だけでなく、ルールにより操作が成り立たず盤面が変わらない違反も含む。手順外の操作は ignored。
 export type TutorialMoveOutcome =
   | "ignored"
   | "continued"
@@ -58,12 +29,6 @@ export type TutorialMoveOutcome =
   | "violated"
   | "solved";
 
-/**
- * 操作より先に見せる、パズルの入口。
- * - `purpose`: 何をするパズルかの一文。名前の下に出す。
- * - `goalCaption`: 解き終えた盤面に添える一言。
- * - `startCaption`: 始めの盤面に添える一言。`TutorialOverlay` の `scrim` でだけ使う。
- */
 export type TutorialIntro = {
   purpose: string;
   goalCaption: string;
@@ -79,7 +44,7 @@ export type Tutorial<
   Action,
 > = {
   intro: TutorialIntro;
-  /** ルールの並び。解き終えたときの振り返りにこの並びを使うゲームは、この順に見せる。 */
+  // 解き終えたときの振り返りにこの並びを使うゲームは、この順で見せる。
   rules: readonly TutorialRule<RuleId>[];
   steps: readonly Step[];
   freePlay: TutorialMessage;
@@ -99,10 +64,6 @@ export type Tutorial<
 
 export type TutorialPhase = "intro" | "playing" | "solved" | "completed";
 
-/**
- * - `stepIndex`: 今の手順の位置。手順の数と同じなら手を離している。
- * - `violated`: 最後の手が、手に入れたルールに合わなかった。違反の一言は、違反が続いたことを出す側が確かめてから出す。
- */
 export type TutorialProgress<RuleId extends string, BoardState> = {
   boardState: BoardState;
   stepIndex: number;

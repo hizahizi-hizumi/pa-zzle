@@ -48,13 +48,7 @@ export type TutorialFinish =
 
 export type TutorialIntroScene = "goal" | "start";
 
-/**
- * 導入のうち、盤面が受け持つ場面。
- * - `scene`: 今見せる場面。導入を終えた後は `null` で、解いている盤面を見せる。
- * - `playing`: 場面の動きを見せる間。盤面が見えるまでと、動きを終えた後は `false` で、場面の終わりの盤面を見せる。
- * - `onSceneEnd`: 場面の動きを終えたら呼ぶ。動かさずに見せる場面と、動きを減らす設定では、すぐ呼ぶ。
- * - `messageShown`: ルールと一言を出している。導入の終わりに、最初の手順の印を一言と同時に出すのに使う。
- */
+// 動きのない場面・動きを減らす設定では onSceneEnd をすぐ呼ぶ。
 export type TutorialBoardIntro = {
   scene: TutorialIntroScene | null;
   playing: boolean;
@@ -606,10 +600,7 @@ export function TutorialScreen({
           })}
         </ul>
 
-        {/*
-          一言が差し替わっても盤面が上下に動かないよう、見出し2行と補足1行、または見出し1行と補足2行が、ルールの行から離れて収まる高さに固定する。
-          上から詰めて、補足の行数で見出しの位置を動かさない。
-        */}
+        {/* 一言の差し替えで盤面と見出しの位置が上下に動かないようにする。 */}
         <div
           aria-live="polite"
           className={cn(
@@ -641,7 +632,7 @@ export function TutorialScreen({
               stageView.introNameClassName,
             )}
           >
-            {/* 上部の名前と同じ並びを1.5倍に見せる。大きさは見た目だけ変え、場所は拡大後の高さぶん空けておく。 */}
+            {/* transform はレイアウトの高さを変えないので、拡大した高さぶんの余白を確保する。 */}
             <div
               aria-hidden="true"
               className={cn(

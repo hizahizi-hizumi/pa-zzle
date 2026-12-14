@@ -12,10 +12,7 @@ export type HowToPlayVerdictLabels = { allowed: string; disallowed: string };
 type HowToPlayVerdictProps = {
   verdict: HowToPlayVerdictState;
   labels: HowToPlayVerdictLabels;
-  /**
-   * 例が教えるルールとは別に、手が弾かれた・盤面が崩れたわけ（別のルールの名前）。判定によらず判定の下に添える。
-   * `ruleReason` と両方あるときは、こちらを添える。
-   */
+  // 例が教えるルールとは別のルールに当たった理由。
   reason?: string;
   ruleReason?: string;
   aside?: ReactNode;
@@ -25,15 +22,6 @@ const verdictStates = ["allowed", "disallowed", "incomplete"] as const;
 
 const incompleteLabel = "途中";
 
-/**
- * 触れる例の今の姿の判定（✓ / ✕ と言葉、または途中）。記号と言葉の1行は `HowToPlayVerdictLine` で描き、
- * 判定の言葉は `HowToPlayCaptionLayers` で同じ場所に重ねて入れ替える。
- * 右に添える物があるときも、判定の言葉を例の盤面の中央に置き、添える物はその右に並べる。
- * 判定の下に添えるわけは、行の高さを取らずに判定の下に重ね、判定と周りを動かさない。例を並べる面が、その高さの分の間を例の下に取る。
- * わけの幅は場所に数え、例の幅をわけと盤面の広い方にして、隣の例の言葉と重ならないようにする。わけもまとまりの中央に置く。
- * ✓ と ✕ はどのゲームでも文字の色で描き、途中だけを淡い色にする。ゲームの不成立はアプリのエラーとして表さない（`DESIGN.md` の「操作への反応」）ので、
- * 本番の違反の印の色を判定の言葉へ移さない。違反の色は盤面の印に任せる。
- */
 export function HowToPlayVerdict({
   verdict,
   labels,
@@ -41,6 +29,7 @@ export function HowToPlayVerdict({
   ruleReason,
   aside,
 }: HowToPlayVerdictProps) {
+  // DESIGN.md「操作への反応」：ゲームの不成立をアプリのエラーの色で示さない。
   const toneClassNames = {
     allowed: "text-foreground",
     disallowed: "text-foreground",
@@ -91,6 +80,7 @@ export function HowToPlayVerdict({
       {below === null ? null : (
         <span
           data-how-to-play-verdict-reason
+          // 理由の幅を例の幅に含めながら、判定や周りの位置は動かさない。
           className={cn("h-0 whitespace-nowrap", below.className)}
         >
           <span className="sr-only">・</span>
