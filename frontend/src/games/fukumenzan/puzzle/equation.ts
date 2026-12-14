@@ -64,10 +64,7 @@ export function getFukumenzanEquationStructure(
   return { letters, leadingLetters, columns };
 }
 
-/**
- * 盤面に描ける形かを確かめる。答えは、足す数のいちばん長いものと同じか1桁長い（3つまでの足し算の繰り上がりは1桁に収まる）。
- * 解があるか・一意かは探索を要するので、ここでは確かめない。
- */
+// 解の存在と一意性の確認には探索が要るため、形状の検査とは分ける。
 export function assertFukumenzanEquation(equation: FukumenzanEquation): void {
   const { addends, result } = equation;
   const {

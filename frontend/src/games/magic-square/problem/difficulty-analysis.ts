@@ -12,7 +12,7 @@ import {
   type MagicSquareGrid,
 } from "@/games/magic-square/problem/generation/solver";
 
-/** 答えを数える完全な解法器の節点の上限。計算を止めるためのもので、届いた問題は成立しないとみなす。 */
+// 人の難易度ではなく、完全な解法器の計算を止めるための上限。
 export const MAGIC_SQUARE_SOLUTION_SEARCH_NODE_CAP = 2_000_000;
 
 export type MagicSquareReadingFeatures = {
@@ -128,7 +128,6 @@ export function isMagicSquareTier1Minimal(
   );
 }
 
-/** 部品やその組み合わせで読んだ特徴。仮想の列を足した読みは、レベルを比べる時にだけ要るので、求められた時に読む。 */
 export type MagicSquareAlternativeReading = {
   id: string;
   features: MagicSquareReadingFeatures;
@@ -145,11 +144,6 @@ export type MagicSquareDifficultyFeatures = {
   solutionSearchNodeCount: number;
 };
 
-/**
- * - `analyzed`: 答えが1つ。
- * - `invalid`: 答えが無いか2つ以上、または完全な解法器の上限に届いた。
- * 部品の読みは数が多く重い（部品の1〜3つの組み合わせで 5,507 通り）ので、`listAlternativeReadings` は読むたびに1つずつ返す。
- */
 export type MagicSquareDifficultyAnalysis =
   | {
       status: "analyzed";
@@ -194,11 +188,13 @@ export function analyzeMagicSquareDifficulty(
         isMagicSquareTier1Minimal(size, givens),
       solutionSearchNodeCount: search.nodes,
     },
+    // 部品の組み合わせは5,507通りあり重いため、読みを必要な分だけ計算する。
     *listAlternativeReadings() {
       for (const { id, options } of listMagicSquareAlternativeReadings()) {
         yield {
           id,
           features: measureMagicSquareReading(size, givens, options),
+          // 仮想の列を使う読みはレベル比較時だけ必要なため、要求されるまで計算しない。
           measureVirtual() {
             return measureMagicSquareVirtualReading(size, givens, options);
           },

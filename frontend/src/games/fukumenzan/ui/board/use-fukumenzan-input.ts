@@ -15,7 +15,7 @@ import {
   fukumenzanDigits,
 } from "@/games/fukumenzan/puzzle/state";
 
-/** 運んでいる札。`x`・`y` は運んでいる札を描く中心の、画面上の位置。 */
+// x・yは札の中心の画面座標。
 export type FukumenzanCardDrag = {
   digit: FukumenzanDigit;
   fromLetter: number | null;
@@ -43,10 +43,7 @@ export type FukumenzanInputHandlers = {
 };
 
 const DRAG_THRESHOLD_PX = 8;
-/**
- * 指で隠れないよう、タッチで運ぶ札を指より上に描く距離（札の中心まで）。落とし先は指の下で決め、その文字に輪郭を付けて示す。
- * 落とし先を描いた札の下で決めると、指で狙った文字の1段上の文字に入ってしまう。
- */
+// タッチでは指で札を隠さないよう持ち上げるが、落とし先は指の位置で判定する。
 const TOUCH_DRAG_LIFT_PX = 56;
 
 const LETTER_ATTRIBUTE = "data-fukumenzan-letter";
@@ -160,24 +157,13 @@ type FukumenzanInputOptions = {
   onPlaceDigit: (letter: number, digit: FukumenzanDigit) => void;
   onReturnDigit: (letter: number) => void;
   onToggleCandidate: (letter: number, digit: FukumenzanDigit) => void;
-  /**
-   * メモがオフで空の文字を選んでいるときに、ほかの文字に入っている札の空いた所を押した。渡すと選びを外さずにこれを呼び、
-   * 渡さなければ選びを外す（チュートリアルが、何も起きなかった手に一言を返すのに使う）。
-   */
+  // チュートリアルが、札を入れられなかった操作にも一言を返すために使う。
   onPressUsedSlot?: (letter: number, digit: FukumenzanDigit) => void;
   dropScopeRef?: RefObject<HTMLElement | null>;
   releaseAreaRef?: RefObject<HTMLElement | null>;
   keyboardAreaRef?: RefObject<HTMLElement | null>;
 };
 
-/**
- * 式の文字・列の札・列の空いた所への、押す操作と札を運ぶ操作と、キーボードの操作。選んでいる間に式と札の列とメモの切り替えの外を
- * 押すと、選びを外す（`releaseAreaRef` を渡したときは、その範囲の中で押したときだけ）。
- * 押すだけでは札は文字から文字へ移らない。札の入った文字を選んで別の文字を押すと、選びが移るだけにする。札を移すのは、運ぶ操作と、
- * 選んだ文字の札を列へ戻す操作だけで、押し間違いで札が動かないようにする。
- * 押す操作は、隣の札を続けて素早く押しても押した札で受けるよう `useTouchTap` で受ける。
- * 札は押したまま動かすと運べる。運んだ後に同じ押し方から届く click は捨てる。
- */
 export function useFukumenzanInput({
   puzzleState,
   interactionDisabled,
@@ -192,6 +178,7 @@ export function useFukumenzanInput({
   releaseAreaRef,
   keyboardAreaRef,
 }: FukumenzanInputOptions) {
+  // 隣の札を素早く続けて押しても、それぞれ押した札で受けるために使う。
   const { getTapHandlers } = useTouchTap();
   const [drag, setDrag] = useState<FukumenzanCardDrag | null>(null);
   const pendingRef = useRef<PendingDrag | null>(null);
@@ -380,7 +367,6 @@ export function useFukumenzanInput({
     };
 
     function handleKeyDown(event: KeyboardEvent) {
-      // メニューやダイアログはプレイ画面の外へ描かれる。そこでのキーは盤面へ流さない。
       const { target } = event;
       const targetsArea =
         target === document.body ||

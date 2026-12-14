@@ -7,7 +7,7 @@ type GoalGroundProps = {
   children: ReactNode;
 };
 
-/** 置き場所の幅いっぱい。盤面の幅の上限（`--how-to-play-goal-board-max`）は式のマスの大きさで守り、紙は狭めない。 */
+// 盤面の幅上限は式のマスで守るため、紙自体は狭めない。
 const groundStyle = { width: "100cqw" } satisfies CSSProperties;
 
 export function GoalGround({ children }: GoalGroundProps) {

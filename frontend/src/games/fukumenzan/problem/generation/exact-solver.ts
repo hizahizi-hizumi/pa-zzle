@@ -4,9 +4,7 @@ import {
 } from "@/games/fukumenzan/problem/generation/column-model";
 import type { FukumenzanEquation } from "@/games/fukumenzan/puzzle/equation";
 
-/**
- * 解の数を `limit` まで数えた結果。`firstSolution` は見つけた最初の解の、文字ごと（式に初めて出た順）の数字。
- */
+// countはlimitで打ち切る。解の配列は文字の初出順。
 export type FukumenzanSolutionCount = {
   count: number;
   firstSolution: readonly number[] | null;

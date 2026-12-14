@@ -119,10 +119,7 @@ const solvedEquations = [
   ["DBRPR+UTTDR+UDDP=DDUURJ", "18636+92216+9113=119965"],
 ] as const;
 
-/**
- * 途中の対応を作る。半分は文字に無作為な違う数字を置き、半分は解から何文字かを入れ替えて、
- * 一の位から長く埋まって足し算が合う桁と合わない桁が混ざるようにする。どちらも空の文字を残すことがある。
- */
+// 解の一部を入れ替えた標本も使い、一の位から長く埋まった一致桁・不一致桁を検査する。
 function createRandomAssignment(
   letters: readonly string[],
   solution: Assignment,

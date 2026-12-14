@@ -108,7 +108,6 @@ const MAGIC_SUM_LABEL_FONT_RATIO = 0.22;
 const MAGIC_SUM_LABEL_MIN_FONT_PX = 10;
 
 const SELECTED_SUM_INSET_RATIO = 0.1;
-/** 斜めの合計を、刻みの線の分だけ角の外へ寄せる幅。 */
 const DIAGONAL_SUM_OFFSET_RATIO = 0.07;
 
 const cellShakeKeyframes: Keyframe[] = [
@@ -215,7 +214,7 @@ function getSumAreaPadding({ top, right, left }: MagicSquareSlabSides): string {
   return [top ? rim : "0", right ? rim : "0", "0", left ? rim : "0"].join(" ");
 }
 
-/** 選んだ列の合計の下に敷く地の、枠からの退き。盤の面に接する辺では、盤の縁が張り出す分も退き、地を盤の縁に付けない。 */
+// 盤の面に接する辺では、地を盤の縁に付けないよう張り出し分も退く。
 function getSelectedSumInset({
   top,
   right,
@@ -271,7 +270,7 @@ export function MagicSquareBoard({
 }: MagicSquareBoardProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
-  // 同じ知らせは描き直しても一度だけ揺らす。描き始めにある知らせは、再読み込みで戻した前の操作なので揺らさない。
+  // 復元された過去の操作の知らせでは揺らさない。
   const shownRejectionIdRef = useRef(rejection?.id ?? null);
   const { getTapHandlers } = useTouchTap();
   const { size } = board;
@@ -468,7 +467,7 @@ export function MagicSquareBoard({
                     }
                   })}
                 >
-                  {/* キーボードの焦点は、ほかの押す物と同じく縁から間を空けた輪郭で示す。選んだ縁はマスの内側に描くので、選んだマスでも重ならない。 */}
+                  {/* 選択の輪郭はマスの内側にあるため、焦点の輪郭は外に離して重ねない。 */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 hidden rounded-[inherit] outline-2 outline-offset-2 outline-ring group-focus-visible:block"

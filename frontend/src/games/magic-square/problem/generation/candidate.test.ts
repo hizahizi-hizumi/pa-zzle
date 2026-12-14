@@ -13,7 +13,6 @@ import { createProblemSeededRandom } from "@/games/problem-seed";
 
 // 期待値は docs/パズル/導入調査/魔方陣/調査コード/magic_square_difficulty.py（版 8）の reduce_givens の記録。
 // 魔方陣と空ける順・戻すマス・磨きの乱数は Python の random で作ったもので製品の乱数と一致しないので、
-// 記録した空ける順を与えて、戻すマスと読むモデルを呼んだ回数をなぞる。
 
 describe("reduceMagicSquareGivens", () => {
   const reducedCases = reference.cases.map(
@@ -79,7 +78,7 @@ describe("generateMagicSquareCandidate", () => {
     MagicSquareCandidateConditions,
   ])[];
 
-  // 4×4 の答えは、全部の魔方陣（1プロセスで1回だけ数える）から選ぶ。
+  // 重い全列挙を各テストの前に一度だけ済ませる。
   listAllMagicSquares4();
 
   test.each(conditionCases)(

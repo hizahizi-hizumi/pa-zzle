@@ -76,13 +76,6 @@ export type FukumenzanAssessedFeatures = {
   letterCount: number;
 };
 
-/**
- * 提供範囲外の理由。
- * - `margin`: 読みの組の境（mE・mH）か、E1 と E2 の間。端の読み手で言い方が決まらない。
- * - `split-limit`: 場合分けが上限の回数を超えるか、枝が人の手18手より長い。
- * - `unlisted-combination`: 規模と読みの段の組がどのレベルにも無い。
- * - `letter-count`: 文字の数がそのレベルの範囲の外。
- */
 export type FukumenzanOutOfRangeReason =
   | "margin"
   | "split-limit"

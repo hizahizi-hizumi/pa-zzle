@@ -16,11 +16,7 @@ type CorrectionCountExamplesProps = {
   examples: readonly CorrectionCountExample[];
 };
 
-/**
- * 姿1つの幅。ルールの例と同じマスの大きさを上限にし、姿と矢印が1行に収まらない幅でだけ、収まる大きさまで小さくする。
- * 1行の幅は、姿と、姿の間の矢印（`HowToPlayFlowFigures` は、矢印の名前のいちばん長い行の字数を、補いの文字の大きさで取り、
- * 1.75rem を下回らない）と、姿と矢印の間（0.5rem）。
- */
+// 矢印幅・間隔はHowToPlayFlowFiguresの配置と一致させる。
 function getFrameWidth(
   columns: number,
   frameCount: number,

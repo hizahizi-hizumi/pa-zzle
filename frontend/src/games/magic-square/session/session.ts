@@ -27,11 +27,6 @@ type MagicSquareSessionHistoryEntry = {
   cellIndex: number;
 };
 
-/**
- * ほかのマスを選ばずに同じマスを変え続けている間の記録。`quietValues` は、その間にそのマスに入った数（置いた数と、待ったで戻った数）
- * のうち、その数でそのマスを通る列の端の数の見え方が変わらなかった数（`changesMagicSquareLineVerdict`）。
- * 同じマスを変えている間はほかのマスが変わらないので、同じ数ならいつ入っても同じになる。
- */
 type MagicSquareEditingCell = {
   cellIndex: number;
   quietValues: readonly number[];
@@ -65,10 +60,6 @@ function beginEditingCell(
     : { cellIndex, quietValues: [] };
 }
 
-/**
- * そのマスの盤面を `puzzleState` に替える。外れた置いた数を置き直しに数え（変えている間に入って列の見え方を変えなかった数を除く）、
- * 入った数が列の見え方を変えなかったなら、変えている間に入った数として覚える。
- */
 function changeCell(
   session: MagicSquareSession,
   cellIndex: number,
@@ -82,6 +73,7 @@ function changeCell(
   }
   const counted =
     departed !== null && !editingCell.quietValues.includes(departed) ? 1 : 0;
+  // 同じマスを変える間は他のマスが変わらないため、同じ数で列の判定が変わるかを再利用できる。
   const quiet =
     entered !== null &&
     !editingCell.quietValues.includes(entered) &&

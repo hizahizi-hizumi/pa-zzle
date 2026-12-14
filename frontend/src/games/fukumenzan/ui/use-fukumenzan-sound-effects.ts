@@ -70,11 +70,6 @@ function playOperationSound(operation: FukumenzanOperation): void {
   });
 }
 
-/**
- * プレイ画面と遊び方の例で、札を入れる・候補を書く・消す・札を元の所へ戻す音と、クリアの音を鳴らす。
- * 動きを減らす設定では、完成した式をそのまま見せる間に和音だけを鳴らす。
- * 音は `scripts/assets/fukumenzan_sounds.ts` で合成する。
- */
 export function useFukumenzanSoundEffects(
   operation: FukumenzanOperation | null,
   progress: GameProgress,

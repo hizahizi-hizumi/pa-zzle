@@ -23,10 +23,8 @@ import { getStaticLetterHandlers } from "@/games/fukumenzan/ui/FukumenzanHowToPl
 import { getExampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの式を見せておく間。式の文字と並びを読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 800;
 
-/** 札を1文字ずつ入れる間。入った札の数字を読んでから次の文字へ移る長さにする。 */
 const GOAL_STEP_INTERVAL_MS = 450;
 
 const letters = listFukumenzanLetters(howToPlayProblem);
@@ -43,12 +41,6 @@ function getStateAfter(stepCount: number): FukumenzanPuzzleState {
     );
 }
 
-/**
- * 式のマスの一辺。置き場所の幅と、高さ（広い画面で渡される）から見せ直すボタンの段と遊び方の層が盤面の下に置くボタンの段を除いた高さの、
- * 小さい方に合わせる。スマホの幅では遊び方の層が渡す盤面の幅の上限（iPhone 13 で 280px、マスは約53px）と 4rem までにし、
- * 例のマスはこのマスを超えない（`figure-size.ts`）。広い画面では 3.75rem までにし、右の列の例のマス（約55px）の約1.1倍にして、
- * 例と同じ物に見せる。
- */
 const goalTileStyle = {
   "--fukumenzan-goal-tile": `min((min(100cqw, var(--how-to-play-goal-board-max, 100cqw)) - ${GOAL_GROUND_PADDING_PX}px) / ${columnCount}, (100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX + GOAL_GROUND_PADDING_PX}px - var(--how-to-play-goal-below, 0px) - 1rem) / ${rowCount}, var(--fukumenzan-goal-tile-max))`,
 } as CSSProperties;

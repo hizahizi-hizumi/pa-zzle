@@ -53,13 +53,7 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * 数の欄を押した結果の知らせ。効果音と、受け付けなかったときの盤面の反応に使う。`id` は押すたびに増える。
- * - `placed`: 選んだマスに数を置いた（置き換えを含む）。
- * - `removed`: 選んだマスに置いてあった同じ数を外した。
- * - `memo-written`・`memo-erased`: 選んだマスのメモに数を書いた・消した。
- * - `rejected`: 受け付けなかった。`cellIndex` は選んでいたマスで、どのマスも選んでいなければ `null`。
- */
+// 操作のidは効果音と拒否時の反応を操作ごとに識別するために使う。
 export type MagicSquareOperation =
   | {
       id: number;

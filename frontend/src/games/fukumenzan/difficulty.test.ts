@@ -96,7 +96,6 @@ describe("fukumenzanLevelCombinations", () => {
   });
 });
 
-/** 3桁＋3桁の全部の式から、文字の並びが同じ式の答えが1つだけの並びを、同じ問題をそろえて集める（研究用の `space2` と同じ数え方）。 */
 function listThreeDigitPairProblems(): {
   equationCount: number;
   patternCount: number;

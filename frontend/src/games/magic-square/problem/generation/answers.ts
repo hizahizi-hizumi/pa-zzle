@@ -9,7 +9,7 @@ export const MAGIC_SQUARE_RANDOM_SEARCH_NODE_CAP = 200_000;
 
 let allSquares4Enumeration: MagicSquareSolverResult | null = null;
 
-/** 空の 4×4 の盤面を解法器で数え上げた結果。重いので、1回だけ数え上げて使い回す。 */
+// 全列挙は重いため、結果を使い回す。
 function enumerateAllMagicSquares4(): MagicSquareSolverResult {
   if (allSquares4Enumeration === null) {
     allSquares4Enumeration = countMagicSquareSolutions(4, Array(16).fill(0), {

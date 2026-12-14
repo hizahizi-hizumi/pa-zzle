@@ -104,7 +104,6 @@ describe("analyzeFukumenzanDifficulty", () => {
 });
 
 describe("読み手の閉包", () => {
-  // 読みのクラス E・H1・mH・H2 ごとに1つの式で、どの読み手も候補を絞る。規模の 2s・3s・2l・3l も1つずつ。
   // H2 の式は、式を読む読み手がまとめる読みより多く絞る。
   const representativeEquations = new Set([
     "BYK+KTK=TKHH",

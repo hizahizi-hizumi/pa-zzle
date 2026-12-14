@@ -287,10 +287,6 @@ export function describeOtherRuleMark(
 
 const placeNames = ["一", "十", "百", "千", "万"] as const;
 
-/**
- * 例が教えるルールで ✕ になったわけ。✕ が「入れられない」と読まれないよう、どこがルールに合わないかを言う。✕ でなければ `undefined`。
- * 足し算は、本番が線を引いた桁を左から全部言う。
- */
 export function describeRuleReason(
   verdict: FukumenzanExampleVerdict,
   state: FukumenzanPuzzleState,

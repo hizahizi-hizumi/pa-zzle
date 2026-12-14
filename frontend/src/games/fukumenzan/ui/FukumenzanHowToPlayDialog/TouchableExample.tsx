@@ -81,10 +81,7 @@ const verdictLabels = {
   sum: { allowed: "合う", disallowed: "合わない" },
 } as const satisfies Record<FukumenzanExampleVerdict, HowToPlayVerdictLabels>;
 
-/**
- * 空の文字の手がかり。枠はマスの外に、マスと同じ角の丸い形で引き、マスの角から少し外へ出る × の数の丸と、
- * 選んだ文字の輪郭にかけない。指は、マスの中央の文字を避けて角に置く。
- */
+// 違反の丸印と選択の輪郭に枠を重ねず、中央の文字を指で隠さない。
 const emptyLetterHint = (
   <HowToPlayPressHint
     frame="outside"
@@ -93,30 +90,22 @@ const emptyLetterHint = (
   />
 );
 
-/**
- * 札の入った文字の手がかり。札の面はマスいっぱいに広がり、指をマスのどの角に置いても、札の数字・札の縁・隣の文字の札・
- * 線・札の並びのどれかにかかるので、指を置かず枠だけにする。
- */
+// 札の数字・縁や隣の要素を指で隠さないため、枠だけを使う。
 const placedLetterHint = (
   <HowToPlayPressHint frame="outside" outline="rounded" pointer="none" />
 );
 
-/**
- * メモの切り替えの手がかり。オンの姿もボタンの縁を点線で囲むので、枠はボタンの外に引いてオンの姿と紛れないようにする。
- * 指はアイコンと名前を避けて角に置く。
- */
+// メモのオン状態の点線と紛れず、アイコンや名前も隠さない位置にする。
 const notesHint = (
   <HowToPlayPressHint frame="outside" pointer="inside-corner" />
 );
 
-/** 札の手がかり。枠は札の内側に引き、札の縁取りにかけない。 */
+// 札の縁取りに手がかりの枠を重ねない。
 function renderCardHint(pointer: HowToPlayPressHintPointer) {
   return <HowToPlayPressHint frame="inside" pointer={pointer} />;
 }
 
-/**
- * 札の手がかりの指。空いた場所は中央に置く。ほかの札は、札いっぱいの数字に触れないよう、角に半分を外へ出して置く。
- */
+// 札いっぱいの数字を指で隠さない。
 function getCardHintPointer(
   puzzleState: FukumenzanPuzzleState,
   digit: FukumenzanDigit,

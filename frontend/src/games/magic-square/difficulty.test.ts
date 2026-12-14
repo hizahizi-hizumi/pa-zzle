@@ -289,8 +289,7 @@ describe("classifyMagicSquareReadingOnBoard", () => {
 });
 
 describe("assessMagicSquareDifficulty", () => {
-  // 部品の組み合わせを全部確かめる前に決まる候補と、組み合わせの途中で違うレベルになる候補のうち確かめる組み合わせが
-  // 少ないものと、組み合わせの全部で一致する候補のうち読むのが軽いもの。
+  // 全組み合わせの検査が重いため、テストでは検査量を制限する。
   // ほかの範囲内の候補は scripts/analyze-magic-square-difficulty.ts の reference で確かめる。
   const MAXIMUM_CHECKED_COMBINATIONS = 500;
   const lightClassifiedIds = new Set(["ms4-T1-k0-1", "ms5-T2-k1-13"]);

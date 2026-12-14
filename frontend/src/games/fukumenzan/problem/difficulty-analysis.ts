@@ -67,7 +67,6 @@ export type FukumenzanDifficultyAnalysis =
       splitCount: number | "exceeded" | null;
     };
 
-/** 提供する場合分けの回数の上限。二択も三択も1回と数える。 */
 export const FUKUMENZAN_SPLIT_LIMIT = 2;
 
 const SPLIT_FRONTIER_LIMIT = 300;
@@ -315,9 +314,6 @@ export function analyzeFukumenzanDifficulty(
   };
 }
 
-/**
- * 入口の広さ。解き始めの盤面で、1桁ずつの読みの弱い端が各桁を1回ずつ読むだけで決まる文字の数。分類には使わず、分布を見る。
- */
 export function countFukumenzanOpeningLetters(
   problem: FukumenzanProblem,
 ): number {

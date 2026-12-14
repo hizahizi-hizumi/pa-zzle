@@ -1,6 +1,5 @@
 import { MOTION_EASING } from "@/lib/motion";
 
-/** 3段がそれぞれ始まる間隔と、仕上げが始まる時刻。効果音もこの時刻に合わせて鳴らす。 */
 export const MAGIC_SQUARE_CLEAR_STAGE_INTERVAL_MS = 300;
 export const MAGIC_SQUARE_CLEAR_FINISH_DELAY_MS = 1_000;
 const CLEAR_SWEEP_MS = 180;
@@ -41,6 +40,7 @@ type ClearStage = {
   lineKind: "row" | "column" | "diagonal";
 };
 
+// 同じ層の光が重なると後のアニメーションが前の光を消してちらつくため、段と仕上げを2層に振り分ける。
 const clearStages: readonly ClearStage[] = [
   {
     layer: "first",
@@ -75,21 +75,6 @@ function readCellPosition(element: HTMLElement): {
   };
 }
 
-/**
- * `frame` の中の印を使って、クリアの演出を始める。行・縦の列・斜めの3段で、それぞれの向きの列のマスを端から光でなぞり、
- * 光が列の端に着いたときに合計を弾ませる。3段の後に、盤全体を一度光らせ、そろえる合計を弾ませて仕上げる。
- * 段は盤面の大きさによらず同じ間隔で始まる。
- *
- * マスごとに光の層を2枚持ち、同じ層の光が重ならないように振り分ける（重なると後の光が前の光を途中で消してちらつく）。
- * - 1枚目: 行の段と斜めの段。行の光が消えてから斜めの段が始まる。
- * - 2枚目: 縦の列の段と仕上げ。縦の光が消えてから仕上げが始まる。
- *
- * 使う印:
- * - マスの光の層: `[data-clear-glint="first"|"second"]` と、マスの位置の `data-row`・`data-column`
- * - 列の端の合計: `[data-line-kind]`
- * - 斜めの合計へ向かう刻み: `[data-diagonal-mark]`
- * - そろえる合計: `[data-magic-sum]`
- */
 export function animateMagicSquareClear(
   frame: HTMLElement,
   size: number,

@@ -38,7 +38,7 @@ type MagicSquarePlayScoreInput = MagicSquareTimeDeltaInput & {
   correctionCount: number;
 };
 
-/** 組を突き合わせた所で候補を絞り直した回数。巡は所ごとに、絞り直した回数に1を足した数。 */
+// 各所の巡には初回の突き合わせも含まれる。
 export function countMagicSquareReworkSweeps({
   stuckPlaceCount,
   stuckSweepTotal,

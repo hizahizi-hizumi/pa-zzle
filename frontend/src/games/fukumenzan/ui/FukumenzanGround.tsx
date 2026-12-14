@@ -19,7 +19,6 @@ type FukumenzanGroundProps = {
   grid?: FukumenzanGroundGrid;
 };
 
-/** 方眼の紙。罫線は動かさず、ブランドの帯と見出しの後ろまで同じ紙を敷く。 */
 export function FukumenzanGround({
   grid = defaultGrid,
 }: FukumenzanGroundProps) {

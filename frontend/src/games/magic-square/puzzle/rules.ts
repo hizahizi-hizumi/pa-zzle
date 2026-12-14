@@ -15,13 +15,6 @@ import type {
   MagicSquareState,
 } from "@/games/magic-square/puzzle/state";
 
-/**
- * 今の盤面だけから決まる列の状態。答えとは照合しない。
- * - `incomplete`: 空きがあり、今の合計はそろえる合計に届いていない。
- * - `matched`: 埋まって、そろえる合計と一致した。
- * - `unmatched`: 埋まったのに、そろえる合計と違う。
- * - `overreached`: 空きがあるのに、今の合計がそろえる合計に届いた・超えた。空きには1以上が入るので、もうそろわない。
- */
 export type MagicSquareLineStatus =
   | "incomplete"
   | "matched"
@@ -256,6 +249,7 @@ function getLineStatus(
   if (emptyCount === 0) {
     return sum === magicSum ? "matched" : "unmatched";
   }
+  // 空きには1以上の数が入るため、合計に届いていても空きがあればそろわない。
   return sum >= magicSum ? "overreached" : "incomplete";
 }
 

@@ -4,14 +4,9 @@ import {
   listMagicSquareLines,
 } from "@/games/magic-square/puzzle/board";
 
-/**
- * マスの並べ替え。`map[マス] = 写した先のマス`。写した盤面は `out[map[c]] = cells[c]`。
- * - `G`: 縦・横・斜めの列の集まりを列の集まりへ移す並べ替え（列の構造の自己同型）。4×4・5×5 は32、6×6 は192。
- *   回転・裏返しの8通りを含む。どの列の合計も変えないので、魔方陣は魔方陣に、問題は同じ解き方の問題に移る。
- * - `D4`: 回転・裏返しの8通り。
- */
 export type MagicSquareSymmetryGroup = "G" | "D4";
 
+// map[c]はマスcの写し先。
 type CellMap = readonly number[];
 
 function compareGrids(left: MagicSquareGrid, right: MagicSquareGrid): number {

@@ -25,7 +25,7 @@ import type {
 
 export type FukumenzanTutorialRuleId = "same" | "sum" | "different";
 
-/** 文字や札を選ぶだけの操作とメモの切り替えは盤面を変えないので、ここでは扱わない。 */
+// 盤面を変えない選択やメモの切り替えは、チュートリアルの進行とは分ける。
 export type FukumenzanTutorialAction =
   | { type: "place"; letter: number; digit: FukumenzanDigit }
   | { type: "return"; letter: number }
@@ -47,9 +47,9 @@ export type FukumenzanTutorialMove = {
   reasonPlaces: readonly number[];
 };
 
-/** `moveCount` は、同じ文字への合図をやり直す目印に使う。 */
 export type FukumenzanTutorialBoardState = {
   puzzleState: FukumenzanPuzzleState;
+  // 同じ文字への合図も操作ごとに再生できるようにする。
   moveCount: number;
   lastMove: FukumenzanTutorialMove | null;
 };
@@ -121,23 +121,13 @@ function countMaskDigits(mask: number): number {
   return listMaskDigits(mask).length;
 }
 
-/**
- * 盤面から読めること。
- * - `letters`: 文字ごとの入りうる数字（数字のビットの集まり）。札の入った文字は1つだけ。
- * - `carries`: 桁ごとの、右の桁から入る繰り上がりの値の集まり。添字は一の位を0とし、最後はいちばん左の桁から左へ出る繰り上がり。
- */
+// 文字・繰り上がりの候補はビット集合。carries[0]は一の位への入力、末尾は最上位からの出力。
 type FukumenzanTutorialKnowledge = {
   letters: readonly number[];
   carries: readonly number[];
 };
 
-/**
- * 読むときに使うルール。使わない読みは、手順で示すルールがその手の決め手になることを確かめるのに使う。
- * - `different`: 違う文字には違う数字が入る。
- * - `sameLetter`: 同じ文字には同じ数字が入る。使わない読みは、1つの桁に同じ文字が2つ以上あるとき、2つ目からを何も分からない
- *   別の数字として読む。既定は使う。
- * - `sum`: 桁の足し算。使わない読みは、桁から何も絞らない。既定は使う。
- */
+// ルールを無効にするのは、そのルールが手の決め手であることを検査するため。
 type FukumenzanTutorialReading = {
   different: boolean;
   sameLetter?: boolean;
@@ -150,10 +140,6 @@ type FukumenzanColumnReading = {
   carryOut: number;
 };
 
-/**
- * 札の入った文字（と、`assumed` で絞った文字）から読み始める。答えが1桁長いので、答えのいちばん左の桁へ入る繰り上がりは1とする。
- * ほかの繰り上がりは、2つの数の足し算なので0か1。
- */
 function createKnowledge(
   placedDigits: readonly (FukumenzanDigit | null)[],
   { different }: FukumenzanTutorialReading,
@@ -176,6 +162,7 @@ function createKnowledge(
       if (place === 0 || place === columns.length) {
         return 0b1;
       }
+      // 固定の式は2つの数の足し算で答えが1桁長いため、最上位への繰り上がりは1になる。
       return place === columns.length - 1 ? 0b10 : carryMask;
     }),
   };
@@ -302,10 +289,7 @@ type FukumenzanDecidedLetter = {
   place: number;
 };
 
-/**
- * 決まっていない文字のうち、繰り上がりを読んだうえで、1つの桁だけで数字が1つに決まる文字。桁は一の位から順に探す。
- * 候補を覚えずに読む人の読みで、文字の候補は `knowledge` のまま使う。
- */
+// 候補を覚えずに読む人を表すため、桁をまたいで文字の候補は絞らない。
 function findDecidedLetters(
   knowledge: FukumenzanTutorialKnowledge,
   reading: FukumenzanTutorialReading,
@@ -356,10 +340,6 @@ type FukumenzanCandidateReading = {
   digit: FukumenzanDigit;
 };
 
-/**
- * レベル1の読み: 1つの桁で文字に入りうる数字を2つか3つに絞って覚え（メモに書き）、別の桁でその中から1つに決める。
- * 1つの桁だけで決まる文字が無いときに使う。
- */
 function findCandidateReading(
   knowledge: FukumenzanTutorialKnowledge,
 ): FukumenzanCandidateReading | null {
@@ -522,10 +502,6 @@ function fulfillsStep(
     : placedDigits[step.letter] === solution[step.letter];
 }
 
-/**
- * 手を引いている手順で受け付ける操作。印の文字への操作だけを受け、ほかの文字に入っている札を運び込む手は受けない
- * （運び出された文字が空になるため）。
- */
 function acceptsStepAction(
   step: FukumenzanTutorialStep,
   { placedDigits }: FukumenzanPuzzleState,
@@ -537,6 +513,7 @@ function acceptsStepAction(
   switch (step.kind) {
     case "operation":
       return action.type === "place" && action.digit === step.cuedDigit;
+    // ほかの文字から札を運ぶと、その文字が空になり手順の前提が崩れる。
     case "placement":
       return (
         action.type === "return" ||
