@@ -32,10 +32,7 @@ const ANNEALING_ITERATIONS = {
 const START_TEMPERATURE = 2;
 const END_TEMPERATURE = 0.05;
 
-/**
- * 解の数を数える上限。これより多い盤面は同じ多さとみなす。探索量の上限で打ち切った盤面も上限の数とみなす。
- * 解の数は対数で目的に入れるので、32 解で頭打ちにしても 1 解へ向かう勾配は残る。
- */
+// 解数を頭打ちにしても対数評価で一意解へ向かう勾配を残せる。
 const SOLUTION_COUNT_CAP = 32;
 
 const LAYOUT_VIOLATION_WEIGHT = 1.5;
@@ -49,10 +46,7 @@ const HARDENING_TEMPERATURE = 0.3;
 /** 難しさを見積もる人間向け解法器の、推論を進めた回数の上限。分析（200,000）より小さくとり、歩く1歩を軽くする。 */
 const HARDNESS_ESTIMATE_WORK_LIMIT = 50_000;
 
-/**
- * 難しさの見積もりで、同じ先読みの重さの盤面を比べる最も長い先読みの手数の上限と重み。先読みの重さの1段より
- * 重くならないようにし、長い先読みの段に近い盤面へ寄せる。
- */
+// 補助評価が先読みの重さの1段を逆転させないようにする。
 const LONGEST_REFUTATION_SCORE_CAP = 20;
 const LONGEST_REFUTATION_SCORE_SCALE = 40;
 

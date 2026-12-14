@@ -1,9 +1,9 @@
 import { hitofudePuzzleFigureParts } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 先端が行き止まりになった瞬間に、輪を一度だけ膨らませて戻す。指に隠れた先端の変化にも気づけるようにする。 */
 const DEAD_END_PULSE_DURATION_MS = 360;
 const DEAD_END_PULSE_EASING = "ease-out";
+// 指に隠れた先端の変化にも気づけるようにする。
 const deadEndPulseKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
   { transform: "scale(1.3)", offset: 0.35 },

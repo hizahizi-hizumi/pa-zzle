@@ -25,10 +25,6 @@ export type HitofudePuzzleHowToPlayExamplePair = readonly [
 
 const openBoard = parseHitofudePuzzleBoard(["S . .", ". . .", ". . ."]);
 
-/**
- * ゴールの盤面。8×8 に内側の穴と縁の欠けがあり、始点から全マスを通る道はこの1本だけ。
- * 狭い画面の幅いっぱいに描き、例のマスもこの盤面のマスと同じ物に見える大きさにする（`figure-size.ts`）。
- */
 export const goalFigure = {
   board: parseHitofudePuzzleBoard([
     ". . . . . . . .",
@@ -50,50 +46,20 @@ export const goalFigure = {
   solution: readonly number[];
 };
 
-/**
- * 同じマスは2回通れない。左下の始点から下の行を右へまっすぐ通り、右の列を上がって、真ん中に先端があり、右から来ている。
- * 先端の下は道がまっすぐ通り抜けたマス（通れない）で、曲がり角でないので、道がもう通ったマスだとひと目で分かる。
- * 先端の上と左はまだ空いたマス（通れる）。1つの盤面で、3つの候補のマスに通れるかの印を付ける。
- * 手がかりは左の通れるマスに付ける。延ばした後も、左の列の始点が通ったマスとして隣に残り、印を付け直して見比べられる。
- * 通ったマスは、本番では押すとそこまで戻るだけで弾かれないので、手がかりを付けない。
- * 通れるマスへ延ばしても、上の行の3マスが残って完成も行き止まりもしない。
- *
- * ```text
- * . . .
- * . . .
- * S . .
- * ```
- */
+// 曲がり角でなく通過済みと見分けやすいマスを置き、押すと戻るマスは手がかりにしない。
 export const onceRuleExample: HitofudePuzzleHowToPlayExample = {
   board: parseHitofudePuzzleBoard([". . .", ". . .", "S . ."]),
   path: [6, 7, 8, 5, 4],
   hints: [3],
 };
 
-/**
- * 穴は通れない。真ん中に内側の穴がある盤面で、下の縁の真ん中に先端があり、右から来ている。
- * 先端の上は穴（通れない）、左はまだ空いたマス（通れる）で、下は盤面の端。
- * 穴は本番でも押すと×で弾かれるので、手がかりを穴に付ける。
- * 3×3 の盤面で縁の欠けでない内側の穴を置けるのは真ん中だけなので、同じマスのルールの例と同じ並び（先端が真ん中）にはしない。
- */
+// 3×3では内側の穴を置けるのは中央だけなので、先端を中央にした例とは揃えられない。
 export const holeRuleExample: HitofudePuzzleHowToPlayExample = {
   board: parseHitofudePuzzleBoard(["S . .", ". # .", ". . ."]),
   path: [0, 1, 2, 5, 8, 7],
   hints: [4],
 };
 
-/**
- * すべてのマスを通れば完成。2列3行で右下の角が欠けた盤面（3×3 の右の列を穴にして、左の2列だけを見せる）。
- * 狭い画面でもマスを小さくせずに2つを横に並べられるよう、盤面を短くする。
- * できる形はすべてのマスを通って完成した姿、できない形は右上へ抜けて行き止まりになり、左下の1マスを残した姿。
- * どちらも触る前は動かさない。
- *
- * ```text
- * 0 1 #
- * 3 S #
- * 6 # #
- * ```
- */
 const shortNotchedBoard = parseHitofudePuzzleBoard([". . #", ". S #", ". # #"]);
 
 export const allCellsRuleExamples: HitofudePuzzleHowToPlayExamplePair = [
@@ -111,11 +77,7 @@ export const allCellsRuleExamples: HitofudePuzzleHowToPlayExamplePair = [
   },
 ];
 
-/**
- * 道の延ばし方と縮め方。真ん中の始点から、手がかりを順になぞって3マス延ばし、来た道を1マスなぞって戻ると縮む。
- * 文が言う2つの手（延ばす・なぞって戻る）を、手がかりで順に試せるようにする。
- * 来た道のマスを押しても同じ道に縮むが、押して縮めるのは次の操作の例の手なので、戻る手はなぞったときだけ進める。
- */
+// 押して戻す操作の例と区別するため、戻る手はなぞりだけで進める。
 export const extendOperationExample: HitofudePuzzleHowToPlayExample = {
   board: parseHitofudePuzzleBoard([". . .", ". S .", ". . ."]),
   path: [4],

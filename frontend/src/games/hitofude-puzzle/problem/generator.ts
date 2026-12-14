@@ -15,7 +15,7 @@ export type HitofudePuzzleGeneratedProblem = HitofudePuzzleIdentifiedProblem & {
   generationAttemptCount: number;
 };
 
-/** 焼きなましを始め直す回数の上限。8×8 でも1回で一意解に着く割合は8割を超えるので、届けば生成器の不具合とみなす。 */
+// 難易度資料§16.2・16.3の生成実験を根拠に、再試行を使い切ったら生成器の不具合として扱う。
 const MAXIMUM_GENERATION_ATTEMPTS = 20;
 
 function validateIdentity(identity: HitofudePuzzleProblemIdentity): void {

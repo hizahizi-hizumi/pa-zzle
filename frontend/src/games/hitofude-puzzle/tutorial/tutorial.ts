@@ -59,7 +59,7 @@ export type HitofudePuzzleTutorialMove =
 
 export type HitofudePuzzleTutorialBoardState = {
   path: readonly number[];
-  /** 盤面が反応した手の数。同じマスへの反応をやり直す目印に使う。 */
+  // 同じマスへの反応も再実行できるようにする識別子。
   moveCount: number;
   lastMove: HitofudePuzzleTutorialMove | null;
 };
@@ -470,11 +470,7 @@ export function findHitofudePuzzleTutorialHint({
   return { kind: "extend", cell: next, ...findForkReason(path, next) };
 }
 
-/**
- * 先端からほかへ進む手を、どのルールが退けるか。すべてのルールを伝えた後に出す手がかりなので、すべてのルールで見る。
- * ほかの手がすべて退けられるときだけ、退けたルールと、そのとき入れなくなる・道の終わりになるマスを返す。
- * 一本道と、ルールでは決まらない分かれ道（手順の道筋まで戻したときに出る）では、決め手を添えない。
- */
+// すべてのルールを伝えた後の手がかりなので、全ルールで候補を判定する。
 function findForkReason(
   path: readonly number[],
   next: number,

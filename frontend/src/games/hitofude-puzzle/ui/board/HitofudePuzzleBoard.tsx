@@ -137,7 +137,7 @@ export function HitofudePuzzleBoard({
     }
   }, [blockedMove]);
 
-  // 行き止まりになった瞬間にだけ先端を膨らませる。最初から行き止まりの盤面（遊び方の例）は、触る前は動かさない。
+  // 最初から行き止まりの遊び方の例は、触る前に動かさない。
   const wasDeadEndRef = useRef(isDeadEnd);
   useLayoutEffect(() => {
     const becameDeadEnd = isDeadEnd && !wasDeadEndRef.current;

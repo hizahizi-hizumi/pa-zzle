@@ -45,7 +45,7 @@ export type SlidePuzzleTutorialMove =
 export type SlidePuzzleTutorialBoardState = {
   board: SlidePuzzleBoard;
   guidedMoveIndex: number;
-  /** 盤面に反応した手の数。同じタイルへの合図をやり直す目印に使う。 */
+  // 同じタイルへの合図も再実行するための識別子。
   moveCount: number;
   lastMove: SlidePuzzleTutorialMove | null;
 };
@@ -181,10 +181,7 @@ function listSettledTiles(board: SlidePuzzleBoard): SlidePuzzleTile[] {
     : [...topRowTiles];
 }
 
-/**
- * 完成していれば `null`。
- * 3×3 の盤面は、タイルと自分の場所との距離の和を下限にした反復深化で、どこからでもすぐ求まる。
- */
+// 3×3の探索では、距離の和を下界とする反復深化を使う。
 function findNextShortestMoveCellIndex(
   board: SlidePuzzleBoard,
   fixedTiles: readonly SlidePuzzleTile[],

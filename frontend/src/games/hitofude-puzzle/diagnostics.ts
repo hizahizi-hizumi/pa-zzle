@@ -36,13 +36,6 @@ type HitofudePuzzleUniquenessCheck = Pick<
   "status" | "solutionCount" | "searchStepCount"
 >;
 
-/**
- * 検証情報を開いたときに、遊んでいる問題を解き直し・分析し直して求めた値。プレイ中は求めない。
- * - `symmetryKey`: 回転・反転で重なる盤面に共通の正規化キー（問題集の同型除外に使うもの）。
- * - `uniqueness`: 難易度の分析と同じ探索（探索量の上限も同じ）で、解を2つまで数えた結果。
- * - `solution`: 正解の道（始点からのマス番号）。
- * - `difficultyAssessment`: 出題した難易度とは別に、今の規則で分類し直す。
- */
 export type HitofudePuzzleDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "hitofude-puzzle",
   HitofudePuzzleDifficulty,
@@ -111,6 +104,7 @@ const hitofudePuzzleDiagnosticFormat: InternalDiagnosticFormat<HitofudePuzzleDia
     },
   };
 
+// 診断を開いたときだけ問題を解き直し・分析し直す。
 export function createHitofudePuzzleDiagnosticSnapshot({
   problem,
   ...input

@@ -30,21 +30,17 @@ type HitofudePuzzleFigureProps = {
 const PATH_LINE_WIDTH = 0.3;
 const START_MARK_RADIUS = 0.2;
 const START_MARK_OUTLINE_WIDTH = 0.07;
-/** 先端は指に隠れるので、マス幅に対して大きめの輪にする。道が始点だけのときも、輪の内に始点の印が見える。 */
+// 指に隠れやすい先端を見失わず、始点の印も同時に読めるようにする。
 const HEAD_RING_RADIUS = 0.37;
 const HEAD_RING_WIDTH = 0.09;
 
 const DEAD_END_HEAD_RADIUS = HEAD_RING_RADIUS + HEAD_RING_WIDTH / 2;
 const DEAD_END_BAR_HALF_LENGTH = 0.24;
 const DEAD_END_BAR_WIDTH = 0.12;
-/** クリアしたとき道をなぞる光の太さ。道の線の半分ほどにし、道の色の上で光として読める太さにする。 */
+// 下の道の色を残して光として読めるようにする。
 const CLEAR_TRACE_WIDTH = 0.15;
-/** クリアしたとき、先端の輪に代えて終点に置く印の半径。始点の印より一回り大きくし、道の両端を結ぶ。 */
 const END_MARK_RADIUS = 0.26;
-/**
- * 阻まれたマスの×の、中心から端までの長さと太さ。マスの半分ほどに広げ、短く点いても見落とされない大きさにする。
- * 下に敷くマスの地の色の縁で、道の上でも読めるようにする。
- */
+// 短い表示でも見落とさず、道と重なっても識別できるようにする。
 const BLOCKED_MARK_REACH = 0.26;
 const BLOCKED_MARK_WIDTH = 0.13;
 const BLOCKED_MARK_OUTLINE_WIDTH = 0.25;

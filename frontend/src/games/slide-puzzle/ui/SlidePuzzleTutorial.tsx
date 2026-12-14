@@ -61,7 +61,7 @@ type SlidePuzzleTutorialProps = {
   onClose: () => void;
 };
 
-/** スライドしたタイルが収まるのを見届けてから、次の印を付けるまでの間。手順を終えた手では、この間は終えた手順の一言を残す。 */
+// スライドしたタイルが収まるのを見届けてから次の印を出す。
 const NEXT_CUE_DELAY_MS = 450;
 
 const SEARCH_IDLE_CUE_DELAY_MS = 4000;

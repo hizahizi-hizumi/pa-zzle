@@ -42,8 +42,7 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
-/** 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。 */
-function hasWholeText(text: string) {
+function hasWholeSegmentedText(text: string) {
   return (_content: string, element: Element | null): boolean =>
     element !== null &&
     element.textContent === text &&
@@ -90,9 +89,8 @@ describe("SlidePuzzleHowToPlayDialog", () => {
   });
 
   test("何をするパズルかの一文を、目に見える段落に1つ置くこと", () => {
-    // 読み上げ用の説明にも同じ一文を置くので、目に見える段落を探す。
     const shownPurposes = within(getDialog())
-      .getAllByText(hasWholeText(purpose))
+      .getAllByText(hasWholeSegmentedText(purpose))
       .filter((element) => element.closest("p:not(.sr-only)") !== null);
 
     expect(shownPurposes).toHaveLength(1);
@@ -117,7 +115,7 @@ describe("SlidePuzzleHowToPlayDialog", () => {
     );
     const undoItem = within(panel).queryByText(new RegExp(undo));
     const keyboardDescription = within(panel).queryByText(
-      hasWholeText(keyboardText),
+      hasWholeSegmentedText(keyboardText),
     );
 
     expect(headings).toEqual(["動かし方", "やり直し", "キーボード"]);
@@ -131,7 +129,7 @@ describe("SlidePuzzleHowToPlayDialog", () => {
 
     const headings = listHeadings(panel, 3);
     const leads = [efficiencyLead, speedLead].map((lead) =>
-      within(panel).queryByText(hasWholeText(lead)),
+      within(panel).queryByText(hasWholeSegmentedText(lead)),
     );
 
     expect(headings).toEqual([
@@ -144,7 +142,9 @@ describe("SlidePuzzleHowToPlayDialog", () => {
   test("基準時間を、score.ts の盤面ごとの時間と1手ごとの時間で言うこと", () => {
     const panel = openTab("採点");
 
-    const text = within(panel).queryByText(hasWholeText(speedFullScoreText));
+    const text = within(panel).queryByText(
+      hasWholeSegmentedText(speedFullScoreText),
+    );
 
     expect(text).not.toBeNull();
   });
@@ -152,7 +152,9 @@ describe("SlidePuzzleHowToPlayDialog", () => {
   test("手数の行で、スライドしなかったタップを数えないと言うこと", () => {
     const panel = openTab("採点");
 
-    const text = within(panel).queryByText(hasWholeText(moveCountText));
+    const text = within(panel).queryByText(
+      hasWholeSegmentedText(moveCountText),
+    );
 
     expect(text).not.toBeNull();
   });

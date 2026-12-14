@@ -15,20 +15,13 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/**
- * 解の道は持たない。クリアは規則で判定し（`isHitofudePuzzleSolved`）、問題は一意解なので解との照合は要らない。
- */
+// 一意解の問題だけを扱うため、クリア判定に解との照合は要らない。
 export type HitofudePuzzleProblem = HitofudePuzzleBoard;
 
 export const hitofudePuzzleBoardSizes = [5, 6, 7, 8] as const;
 
 export type HitofudePuzzleBoardSize = (typeof hitofudePuzzleBoardSizes)[number];
 
-/**
- * 生成器へ渡す、先読みの重さ（`measureHitofudePuzzleLookaheadLoad`）の目標。一意解に着いた後も、人間向け解法器で
- * 測った先読みの重さがこれに届くまで穴を動かし続ける。0 なら一意解に着いた盤面をそのまま採る。
- * 難易度の判定条件ではなく、候補の分布を上のレベルへ寄せる生成条件。
- */
 export const hitofudePuzzleTargetLookaheadLoads = [0, 2, 4] as const;
 
 export type HitofudePuzzleTargetLookaheadLoad =

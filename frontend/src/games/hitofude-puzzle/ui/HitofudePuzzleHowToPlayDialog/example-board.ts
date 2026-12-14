@@ -237,31 +237,23 @@ export function findHitofudePuzzleExampleHintCell(
   return hint === undefined ? null : getHitofudePuzzleHowToPlayHintCell(hint);
 }
 
-/**
- * 手の後に盤面へ渡す阻まれた手。
- * 本番のプレイと同じく、阻まれた手は次に阻まれるまで同じものを渡し続け、×と揺れを途中で消さず、動き直させない。
- * 例には待った・盤面を戻すが無く、元に戻すときは面が例を作り直すので、ほかに替える時は無い。
- */
 export function followHitofudePuzzleExampleBlockedMove(
   currentBlockedMove: HitofudePuzzleBlockedMove | null,
   move: HitofudePuzzleExampleMove | null,
   moveId: number,
 ): HitofudePuzzleBlockedMove | null {
+  // ×と揺れを途中で消したり再始動させない。例のリセットは面が作り直す。
   return move?.change === "blocked"
     ? { id: moveId, direction: move.direction, cell: move.cell }
     : currentBlockedMove;
 }
 
-/**
- * 今の道から弾かれた手の、本番の×が点いているマス。そのマスの手ごとの印を消すのに使う。
- * ×が消えた手（`expiredBlockedMoveId`）と、弾かれた後に道を変えた姿では、×はその前の先端から弾かれた手のものなので、
- * ×が消える前でも `null`。
- */
 export function findHitofudePuzzleExampleBlockedMarkCell(
   example: HitofudePuzzleExampleBoard,
   blockedMove: HitofudePuzzleBlockedMove | null,
   expiredBlockedMoveId: number | null,
 ): number | null {
+  // 前の先端から弾かれた×で、新しい先端の候補を隠さない。
   return example.lastMove?.change === "blocked" &&
     blockedMove !== null &&
     blockedMove.id !== expiredBlockedMoveId
@@ -313,17 +305,6 @@ export function judgeHitofudePuzzleExampleShape(
   return isDeadEnd ? "disallowed" : "incomplete";
 }
 
-/**
- * 手のルール（同じマス・穴）の例の下に出す言葉。どれも今の盤面と直前の手から、本番の判定で出し直す。
- * - `candidates`: 先端の隣の手ごとの印の凡例。触る前の姿と、ほかの言葉に当たらない間。
- * - `solved`: すべてのマスを通った（完成）。
- * - `deadEnd`: すべてのマスを通る前に行き止まりになった。`remaining` は残ったマスの数。
- * - `rejected`: 弾かれて、本番の×が点いている間（`blockedMarkShown`）。`reason` は本番の理由で、例が教えるルールで
- *   弾かれたときも、別の理由のときも同じに言う。×が消えたら、弾かれる前の言葉に戻す。
- * - `rewound`: 道のマスを押して、道がそのマスまで戻った。押したマスへ進んだように見える（✕ の印の通ったマスに先端が乗る、
- *   道の始点を押すと道が消える）ので、進んだのではなく道が戻ったことを言う。来た道をなぞって縮めた手は、先端が来たマスへ
- *   戻るだけなので、凡例のままにする。
- */
 export type HitofudePuzzleExampleMoveCaption =
   | { kind: "candidates" }
   | { kind: "solved" }
@@ -365,11 +346,6 @@ export type HitofudePuzzleExampleCandidate = {
   rejection: HitofudePuzzleExtensionRejection | null;
 };
 
-/**
- * 手のルールの例で、手ごとの印を付ける候補のマス。今の先端の上下左右の隣のうち来たマスを除き、本番の延ばす判定で
- * 通れるマスと、例が教えるルール（`rule`）で通れないマスを返す。別の理由で通れないマスと、盤面の端の向きは候補にしない。
- * 完成か行き止まりの盤面では、判定がその姿を言うので空にする。
- */
 export function listHitofudePuzzleExampleCandidates(
   example: HitofudePuzzleExampleBoard,
   rule: HitofudePuzzleExtensionRejection,

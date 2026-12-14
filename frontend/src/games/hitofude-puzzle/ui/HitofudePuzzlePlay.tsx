@@ -107,8 +107,7 @@ export function HitofudePuzzlePlay({
       onMoveHeadToward(direction);
     }
 
-    // プレイ画面の中では、フォーカスがどこにあっても矢印キーを常に盤面が受け、先端を動かす。見出しのメニューのボタンは
-    // 下向きの矢印キーでメニューを開くので、どの部品よりも先に（捕捉の段階で）受けて既定の動作を止める。
+    // 見出しのメニューボタンが下向き矢印キーで開くため、捕捉段階で既定の動作を止める。
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () =>
       window.removeEventListener("keydown", handleKeyDown, { capture: true });
@@ -121,7 +120,6 @@ export function HitofudePuzzlePlay({
       result={result}
       title={HITOFUDE_PUZZLE_DISPLAY_NAME}
       background={<HitofudePuzzleGround />}
-      // 引き直しは正確さの元なので、バイナリパズルの置き直しと同じく見出しの先頭に置き、待ったを添える。
       metrics={[
         { type: "count", label: "引き直し", count: backtrackCount },
         { type: "elapsed-time", elapsedMs },

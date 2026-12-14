@@ -26,10 +26,7 @@ export type HitofudePuzzleHumanSolveTrace = {
 };
 
 export type HitofudePuzzleHumanSolveOptions = {
-  /**
-   * 推論を進めた回数（段階1〜4を1つ適用した回数。仮置きの中を含む）の上限。
-   * 時間ではなく作業量で打ち切るのは、実行環境の速さで結果が変わらないようにするため。
-   */
+  // 実行環境の速さで結果が変わらないよう、時間でなく伝播の作業量で打ち切る。
   workLimit?: number;
 };
 
@@ -75,9 +72,7 @@ const innerAssumptionBudgets = [4, 12] as const;
 const REFUTATION_ASSUMPTION_ROUNDS = 8;
 const refutationAssumptionBudgets = [8, 30] as const;
 
-/**
- * 取り除くと盤面が2つに分かれる2本の辺と、始点を含まない側の端・終点候補の数。
- */
+// 端と終点候補の数は始点を含まない側について数える。
 type TwoEdgeCut = {
   edges: readonly [number, number];
   endCount: number;
@@ -161,11 +156,6 @@ class StepTracker {
   }
 }
 
-/**
- * 辺ごとに「使う・使わない・未定」を決めていく、人間向けの解法器。終点は与えず、始点だけから推論する。
- * 研究用 Python（`docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py` の `HumanSolver`）は2辺カットと局面ごとの仮置きを
- * 持たない解法器として凍結しており、この解法器とは経過が一致しない。
- */
 class HumanSolver {
   readonly #cellCount: number;
   readonly #colors: Uint8Array;
@@ -720,7 +710,7 @@ class HumanSolver {
 
     const cuts: TwoEdgeCut[] = [];
     for (const members of groups.values()) {
-      // 木の辺を根に近い順に並べ、木でない辺（高々1本）を最後に置く。
+      // このグループの非木辺は高々1本。
       members.sort(
         (left, right) =>
           (left.below === null ? cellCount : discovery[left.below]!) -
@@ -825,10 +815,7 @@ class HumanSolver {
     }
   }
 
-  /**
-   * 未定の辺を、両端のマスの未定の辺が少ない順（同じなら辺の番号順）に並べる。辺の番号はマスの番号から決まるので、
-   * 同じ盤面でも向きによって仮置きの結果が変わる。難易度の分析は8通りの向きで読み比べる（`analyzeHitofudePuzzleDifficulty`）。
-   */
+  // 辺番号はマス番号から決まるため、同じ盤面でも向きによって仮置きの結果が変わる。
   #assumptionCandidates(state: SolverState): number[] {
     const candidates: [number, number][] = [];
     for (const [edge, [left, right]] of this.#edgeEnds.entries()) {
@@ -906,11 +893,7 @@ class HumanSolver {
     return null;
   }
 
-  /**
-   * 止まった局面を1段仮置きで進める。手数の上限の低い段から、未定の辺を両方の向きに仮置きし、ある段で矛盾した仮置きが
-   * 見つかったら、その段で矛盾した仮置きをすべて逆に決める。局面1つを1回と数え、矛盾までの手数の最小を返す。
-   * 決まらなければ `null`。辺を1本ずつ決めると、回数が候補を試す順の副産物になり盤面の向きで変わるので、局面でまとめる。
-   */
+  // 矛盾した仮置きを局面ごとにまとめ、試す順によって仮置きの回数が変わることを抑える。
   assumeAtStall(state: SolverState, tracker: StepTracker): number | null {
     const candidates = this.#assumptionCandidates(state);
     for (const budget of singleAssumptionBudgets) {

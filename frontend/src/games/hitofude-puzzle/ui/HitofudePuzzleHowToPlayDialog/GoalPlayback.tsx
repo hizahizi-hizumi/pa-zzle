@@ -21,10 +21,8 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** 始まりの盤面を見せておく間。始点と穴の形を読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 700;
 
-/** 道を1マスずつ延ばす間。指でなぞって引いていく速さに見える短さにする。 */
 const GOAL_EXTEND_INTERVAL_MS = 45;
 
 const { board, solution } = goalFigure;
@@ -41,7 +39,6 @@ export function GoalPlayback() {
   const figureRef = useRef<SVGSVGElement>(null);
   const filled = length === solution.length;
 
-  // 延ばしていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled) {

@@ -53,11 +53,7 @@ function countPathsByBruteForce(board: HitofudePuzzleBoard): number {
   return countFrom(board.start);
 }
 
-/**
- * 研究用 Python（`docs/パズル/導入調査/ハミルトン路/調査コード/hamiltonian_path_experiment.py`）の `PathCounter.count` が、穴だけの盤面に返した結果。
- * 解の数・探索の節点の数・最初の解が一致することで移植を確かめる。
- * 一意解の盤面は TypeScript の生成器で作った問題を同型の正規化キーの向きで書き、2解目まで（20,000節点まで）探した。
- */
+// 研究用 Python の PathCounter.count の結果。唯一解の盤面は生成器の出力を同型の正規化キーの向きで書いた。
 const pythonUniqueFixtures = [
   {
     name: "5×5・穴5",
@@ -140,11 +136,7 @@ const pythonUniqueFixtures = [
   },
 ] as const;
 
-/**
- * 研究用 Python の `PathCounter.count` が、解の多い穴だけの盤面に返した結果。
- * - `upTo64`: 64解まで（200,000節点まで）探したとき。
- * - `allSolutions`: 全解を数えたとき（6×6 以下だけ）。
- */
+// 研究用 Python の PathCounter.count が穴だけの盤面に返した結果。
 const pythonMultipleSolutionFixtures = [
   {
     name: "5×5・穴なし",

@@ -7,7 +7,7 @@ import {
   listHitofudePuzzleOpenCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 図の座標（マス幅 1、枠の左上が原点）の線分。 */
+// 座標はマス幅1、枠の左上を原点とする。
 export type HitofudePuzzleOutlineEdge = {
   x1: number;
   y1: number;
