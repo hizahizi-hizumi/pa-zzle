@@ -1,0 +1,333 @@
+id,path,original_line,original_column,current_line,current_column,comment,verdict,reason_and_action,source_records,position_status,status,notes
+10-0001,frontend/src/app/game-home/GameHomeScreen.test.tsx,259,1,258,1,"/**
+ * 台紙の要素を、見えている並びの順にする。台紙は要素を置き直さず、条件に当たらなかったマスを CSS の `order` で区切りの後ろへ並べる。
+ * jsdom はクラスの `order` を計算しないので、台紙が並べる印で順を決める。
+ */",一部違反,[25-01 / 一部違反] shownOrderの0/1/2の並べ方は実装と重複。jsdomがCSS orderを計算しないため属性で代用する理由は残す。,25-01.csv:259:1,照合済み,未着手,
+10-0002,frontend/src/app/game-home/GameHomeScreen.tsx,125,3,119,3,"/**
+   * 問題の、絞り込みに使う特徴の値を軸の ID ごとに返す。求められなければ `null`。
+   * 絞り込みを開いたときか特徴の条件をかけたときに、開いているレベルの全問について、レベルごとに一度だけ求める。
+   */",一部違反,[25-01 / 一部違反] Mapとnullの説明は型と重複。評価時期はneedsLevelFeaturesとcreateZukanLevelFeaturesCacheに依存するのでキャッシュの契約をそちらのテストで表す。propsから削除。,25-01.csv:125:3,照合済み,未着手,
+10-0003,frontend/src/app/game-home/GameHomeScreen.tsx,161,1,154,1,"/**
+ * 離脱の保存で図鑑が導き直されても、絞り込みで並びが変わっても選んだ問題を保つよう、選択は問題 ID で持ち、今の台紙の問題から引き直す。
+ * 位置は台紙に番号の順で置いた中の位置。
+ */",一部違反,[25-01 / 一部違反] SelectedProblemKeyのIDとfindIndexはコードで表現。離脱保存でデータが変わるためIDから引き直す理由は残し、番号順のindex説明は名前で表す。,25-01.csv:161:1,照合済み,未着手,
+10-0004,frontend/src/app/game-home/GameHomeScreen.tsx,239,1,232,1,"/**
+ * 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは図鑑から求め直す。
+ */",一部違反,[25-01 / 一部違反] findOpenSectionのラッパーではなくchosenDifficultyがnullの間だけ最新zukanから決める呼出側に理由を置く。離脱後の更新を扱うテストと照合。,25-01.csv:239:1,照合済み,未着手,
+10-0005,frontend/src/app/game-home/GameHomeScreen.tsx,247,3,240,3,// どのゲームも難易度1〜5のそれぞれに問題を供給するので（難易度提供の採用条件）、問題のあるレベルが無いのは問題集の誤りである。,一部違反,[25-01 / 一部違反] 全難易度提供の契約は難易度規約へ。nullを許さずthrowする理由だけ例外の直上に残すか型で保証。,25-01.csv:247:3,照合済み,未着手,
+10-0006,frontend/src/app/game-home/GameHomeScreen.tsx,266,1,259,1,"/**
+ * レベルの変化を見せたあとの扱い。
+ * - `marked`: 動きを減らす設定で印を載せて見せた。開いている間は印を残し、設定が変わっても押していく演出はしない。
+ * - `done`: 見せ終えた。今の姿で描く。
+ * 持たないレベルは、まだ変化を見せていない。
+ */",一部違反,[25-01 / 一部違反] marked/doneと未登録の意味はrevealStatusesとopenAppearanceの分岐で表現できる。設定を戻しても再演出しない制約はテストで固定し、必要な理由のみ残す。,25-01.csv:266:1,照合済み,未着手,
+10-0007,frontend/src/app/game-home/GameHomeScreen.tsx,728,5,712,5,// 並びの途中を見ていても、条件で前に集めた問題から見られるようにする。選んだマスへは寄せ直さない。,一部違反,[25-01 / 一部違反] scrollTop=0と条件変更時に選択へ寄せない契約はテストで表す。絞り込み後の先頭から見せる意図が必要ならSCR-002へ。,25-01.csv:728:5,照合済み,未着手,
+10-0008,frontend/src/app/game-home/GameHomeScreen.tsx,807,8,787,8,/* 開いたときは、壁の上に表示を短く浮かび上がらせる。動きの間は、動きを飛ばす操作だけを受け、画面の操作は受けない。 */,一部違反,[25-01 / 一部違反] fade-inとinertはJSXで表現。飛ばす操作の契約はplayZukanPlayEntryに置く。画面の出現とプレイ入場中の操作制限は別の条件なので説明を分ける。,25-01.csv:807:8,照合済み,未着手,
+10-0009,frontend/src/app/game-home/GameHomeScreen/GameHomeHeading.tsx,16,3,15,3,/** 層を開くメニューと設定のボタンの範囲。変化を見せている間に押されたときに、そのまま開くのに使う。 */,一部違反,[25-01 / 一部違反] actionsRefの型と配置はJSXで読める。スタンプ中のclick-through対象にする理由はGameHomeScreenのisClickThroughTarget側に置く。,25-01.csv:16:3,照合済み,未着手,
+10-0010,frontend/src/app/game-home/GameHomeScreen/GameHomeMenu.tsx,22,3,22,3,/** メニューのボタン。開いた層を寄せて出し、層を閉じたらフォーカスを戻すのに使う。 */,一部違反,[25-01 / 一部違反] buttonRefは型とDropdownMenuTriggerで表現。anchorとフォーカス復帰はuseGameHomeLayersや各層の契約に置き、props説明から削除。,25-01.csv:22:3,照合済み,未着手,
+10-0011,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail.tsx,50,1,46,1,/** 重ねるときに、台紙のスクロール領域の上端から覆わずに残す高さ（px）。台紙の上の余白と、選んだマスを含むマスの3行ほど。 */,一部違反,[25-01 / 一部違反] UNCOVERED_SHEET_HEIGHT_PXの名称は単位と意味を表現。選択マスを含む数行を残す値の根拠だけ残す。,25-01.csv:50:1,照合済み,未着手,
+10-0012,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail.tsx,56,1,52,1,/** 低い画面で台紙を覆い尽くさないよう、重ねるときは台紙の上端からマスの数行を覆わない高さに収め、収まらない中身は詳細の中でスクロールさせる。 */,一部違反,[25-01 / 一部違反] maxHeightとoverflow-y-autoはコードに重複。台紙を覆い尽くさないための上限を設ける理由だけ残す。,25-01.csv:56:1,照合済み,未着手,
+10-0013,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail.tsx,155,3,151,3,// 画面を開いたときに選んでおいた問題は、画面と一緒に出ているものとして滑らせて出さない。一度閉じたら、次からは滑らせる。,一部違反,[25-01 / 一部違反] entersWithMotionの初期値と更新の説明はコード・テストに置く。入場時は既に画面とともに現れているので二重の登場演出を避ける理由を残す。,25-01.csv:155:3,照合済み,未着手,
+10-0014,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail.tsx,175,3,170,3,// 出した直後の高さは描く前に知らせ、台紙が選んだマスへ一度で寄せられるようにする。以後の高さの変わりは ResizeObserver で追う。,一部違反,[25-01 / 一部違反] useLayoutEffectで初回の高さを通知する理由は選択マスへのスクロールを一度で済ませるため残す。ResizeObserverを用いる説明はコードと重複。,25-01.csv:175:3,照合済み,未着手,
+10-0015,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail.tsx,251,10,246,10,/* 閉じるボタンは始める操作と並べる。PC の狭い列では番号と難易度の行に並べると難易度が折り返すので、始める操作の横に置く。 */,一部違反,[25-01 / 一部違反] ボタンを横に置く説明はJSXと重複。PCの狭い列で難易度表示が折り返すことを避ける理由だけ残す。,25-01.csv:251:10,照合済み,未着手,
+10-0016,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail/DifficultyLevelPieces/jigsaw-strip.ts,6,1,6,1,"/**
+ * 凸凹の大きさ。頭の半径はマスの辺に対する比で決め、根元の丸みと頭の中心までの距離は
+ * 戻るアイコン（lucide の puzzle と同じ比率）にそろえる。
+ */",一部違反,[25-01 / 一部違反] マスに対する半径は定数・式の説明なので削除。戻るアイコンと比率を揃える理由は残す。PuzzleBackIcon.tsx の弧半径0.75/1.875=0.4、頭中心と辺の距離/半径は約1.13。PR #475・#490 に意匠の共通化の根拠あり。,25-01.csv:6:1,照合済み,未着手,
+10-0017,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail/DifficultyLevelPieces/jigsaw-strip.ts,26,3,26,3,/** 隣り合うマスの境目。継ぎ目の凸は埋まっていく向き（右）にそろえる。 */,一部違反,[25-01 / 一部違反] seamsという名前で隣接境界は表現済み。右向きに揃える意図は難易度の埋まる向きとの関係なので残すかデザインの決まりへ。,25-01.csv:26:3,照合済み,未着手,
+10-0018,frontend/src/app/game-home/GameHomeScreen/ZukanProblemDetail/DifficultyLevelPieces/jigsaw-strip.ts,45,1,45,1,"/**
+ * 辺 from→to の中点に置く凸凹を、辺の始点の直後から終点の直前までのパスとして返す。
+ * 輪郭は時計回りに辿るので、辺の進む向きの左手側が外側になる。凸は外側へ、凹は内側へ出す。
+ */",一部違反,[25-01 / 一部違反] knobPathの引数と中点の計算はコードに重複。時計回りを前提にoutwardを求める座標上の約束は非自明なので残す。,25-01.csv:45:1,照合済み,未着手,
+10-0019,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,41,3,41,3,/** そのレベルの全問。マスはこの順に置き、絞り込んでも置き直さない。 */,一部違反,[25-01 / 一部違反] problemsInNumberOrderの名前で順序は表現。DOMを置き直さない理由は371行目のorder採用理由に集約しpropsコメント削除。,25-01.csv:41:3,照合済み,未着手,
+10-0020,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,55,3,55,3,/** スクロール領域の下端に重なって覆っている高さ（px）。覆われたところのマスも、その上へスクロールして見られるようにする。 */,一部違反,[25-01 / 一部違反] coveredBottomHeightの名称とCSS値で高さは読める。覆われたマスへスクロール可能にする意図は末尾余白の理由にまとめる。,25-01.csv:55:3,照合済み,未着手,
+10-0021,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,200,3,195,3,// ピースの形は並べた位置で決まり、列の数は画面幅で変わるので、台紙の幅を見張って数え直す。,一部違反,[25-01 / 一部違反] ResizeObserverで列数を更新する手段はコードで表現。ピース形状が列数で変わるため実測を追う理由だけ残す。,25-01.csv:200:3,照合済み,未着手,
+10-0022,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,347,8,340,8,/* スクロールした行が台紙の上の数の真下で途切れて見えないよう、上端の余白の中で盤の色を重ねて薄れさせる。選んだマスはこの余白より内側へ寄せる。 */,一部違反,[25-01 / 一部違反] sticky gradientの描画方法はコードで表現。上端で突然切れないようにする意図はデザインの決まりへ、選択を寄せる範囲はコード・テストへ。,25-01.csv:347:8,照合済み,未着手,
+10-0023,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,353,8,346,8,/* 解いたピースが共有する質感の定義。`display: none` の中の定義は参照できないブラウザがあるので、大きさの無い SVG に置く。 */,一部違反,[25-01 / 一部違反] 共有defsの用途・配置はコンポーネント名とsize-0で表現済み。Chromiumで別SVGのlinearGradientを参照する最小再現を実行し、display:noneでは塗りなし、幅高さ0では塗りありを確認。非表示にしない技術的理由だけ残す。,25-01.csv:353:8,照合済み,未着手,
+10-0024,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,413,8,405,8,/* 盤の下端で途切れた行が、まだ続くと分かるよう、下端でも盤の色を重ねて薄れさせる。 */,一部違反,[25-01 / 一部違反] gradientの実装説明はコードにあり、続きが分かるようにする意図は上端の扱いと合わせてデザインの決まりに置く。,25-01.csv:413:8,照合済み,未着手,
+10-0025,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanProblemSquare.tsx,91,7,87,7,// 押していく演出が押し方を決められるよう、変化したマスに今の段階と段階が上がったか、ピースの形を持たせる。,一部違反,[25-02 / 一部違反] 属性の列挙はコードに重複。readZukanStamp・playZukanStampがDOMから取得する契約だけに絞り属性群の直上に残す。,25-02.csv:91:7,照合済み,未着手,
+10-0026,frontend/src/app/game-home/GameHomeScreen/use-game-home-layers.ts,28,1,26,1,"/**
+ * 見出しのメニューから開く層を1つずつ開き、閉じたらメニューのボタンへフォーカスを戻す。
+ * 層はメニューのボタンを引き金として持たず、閉じても自分ではフォーカスを戻さないので、閉じた姿を描いたあとに戻す。
+ */",一部違反,[25-02 / 一部違反] openLayerの単一stateとフォーカス復帰はコードで読める。PopoverAnchor virtualRefを使いTriggerを持たないため明示復帰が必要な理由はuseEffect直上へ。,25-02.csv:28:1,照合済み,未着手,
+10-0027,frontend/src/app/game-home/GameHomeScreen/use-zukan-change-reveal.ts,400,3,377,3,"/**
+   * 演出を飛ばしたタップのクリックも届ける要素か。見方・絞り込みのように、押せば最後の姿まで飛ばしたうえで、そのまま開いてよい操作。
+   * ほかの要素では、飛ばすためのタップでマスを選んだりリンクを開いたりしないよう、続くクリックを届けない。
+   */",一部違反,[25-02 / 一部違反] isClickThroughTargetの意味と対象例はGameHomeScreenのheaderActionsRef等と重複。スキップのクリックが誤って別操作になるため抑止する理由をsuppressNextClick使用箇所へ。,25-02.csv:400:3,照合済み,未着手,
+10-0028,frontend/src/app/game-home/GameHomeScreen/zukan-change-reveal.ts,122,1,92,1,/** 押すマスを見えているものとする、台紙の見える範囲の端からの距離。浮いた姿と衝撃波が端で切れない幅。 */,一部違反,[25-02 / 一部違反] marginの意味は定数名とisZukanStampTargetVisibleで読める。はみ出す演出のための余白という選択理由は残せるが、切れない幅との断定は実際の効果寸法との照合根拠がない。,25-02.csv:122:1,照合済み,未着手,
+10-0029,frontend/src/app/game-home/GameHomeScreen/zukan-play-entry.test.ts,70,1,69,1,/** 始めた演出を飛ばす関数。飛ばさずに終えたテストの演出が、window への操作を次のテストまで受け続けないよう、終わりに飛ばす。 */,一部違反,[25-02 / 一部違反] windowのイベント購読を開始するplayZukanPlayEntryのstopWaitingとafterEachのskipが対応する。後続テストへの漏れを防ぐ理由として残し、afterEach直上へ移す。,25-02.csv:70:1,照合済み,未着手,
+10-0030,frontend/src/app/game-home/GameHomeScreen/zukan-stamp-effects.ts,142,1,124,1,"/**
+ * 粒や衝撃波を、台紙のスクロール領域で切れないよう画面に重ねて描く層。
+ * 層は台紙のスクロールに合わせて動き、描いた効果がマスから離れないようにする。
+ */",一部違反,[25-02 / 一部違反] bodyに固定層を置くのは台紙のclipを避けるためで、scrollイベントでtranslateYするのは座標ずれを防ぐため。実装選択理由として残しcreateZukanStampEffectLayer直上へ。,25-02.csv:142:1,照合済み,未着手,
+10-0031,frontend/src/app/game-home/GameHomeScreen/zukan-stamp-effects.ts,220,1,198,1,"/**
+ * ピースの外側だけに光をにじませる SVG。ぼかした線をピースの形で外側だけに切り抜く。
+ * 内側へにじむと、光の層の下にある浮いた押す面がぼやけて見えるため。
+ */",一部違反,[25-02 / 一部違反] 外だけのmaskはcreatePieceGlowSvgの処理に重複。内側をぼかさない意図はマスクの直上に残すなら外側のみ切り抜く選択理由に絞り、光の見せ方はDESIGNへ。,25-02.csv:220:1,照合済み,未着手,
+10-0032,frontend/src/app/game-home/GameHomeScreen/zukan-stamp-effects.ts,282,3,259,3,/** `animation` が描かれ終えたら `then` を呼ぶ。描くのが遅れても、音や数をマスに着いた姿と揃える。取り消したら呼ばない。 */,一部違反,[25-02 / 一部違反] whenFinishedの呼出とcancel時に呼ばないことはPromiseとテストで表現済み。時刻でなく描画完了に同期する理由だけ644行の呼出に集約。,25-02.csv:282:3,照合済み,未着手,
+10-0033,frontend/src/app/game-integration/bridges/RecordedBridgesResult.tsx,23,7,23,7,// 検証情報は盤面を解き直して作るので、問題集から問題を探して作る。問題集に無い問題は検証情報を開かない。,一部違反,[25-02 / 一部違反] restoreBridgesProblemのnull分岐はコードで表現済み。createBridgesDiagnosticSnapshotがcountBridgesSolutionsとtraceBridgesHumanSolveを呼ぶため盤面が必要な理由だけ残す。,25-02.csv:23:7,照合済み,未着手,
+10-0034,frontend/src/app/game-integration/game-catalog-entry.ts,70,3,67,3,"/**
+   * 問題集に無い ID・別の難易度の ID には `null` を返す。
+   * 図鑑で開いているレベルの全問について求めるので、問題を復元せず問題集の項目から求める。
+   */",一部違反,[25-02 / 一部違反] nullの条件はGAME-009と各pool lookupで表現済み。全問に対する呼出はcollectZukanLevelFeaturesから確認できるため、生成・解析を避ける性能上の契約だけ型名または呼出側の理由に残す。,25-02.csv:70:3,照合済み,未着手,
+10-0035,frontend/src/app/game-integration/game-catalog-entry.ts,101,3,93,3,"/**
+   * 問題集に無い ID・別の難易度の ID には `null` を返す。
+   * 図鑑で選んだ1問について求めるので、重い生成・解析をせず問題集の項目から求める。
+   */",一部違反,[25-02 / 一部違反] null条件はgame-catalog.test.tsと具体pool lookupに重複。GameHomeScreenで選択問題の特徴を扱うため生成・解析を避ける契約は必要ならpool由来の名前・型と呼出側の理由へ。,25-02.csv:101:3,照合済み,未着手,
+10-0036,frontend/src/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult.tsx,25,7,25,7,// 検証情報は盤面を解き直して作るので、問題集から問題を探して作る。問題集に無い問題は検証情報を開かない。,一部違反,[25-03 / 一部違反] diagnostics.tsのsearchHitofudePuzzleSolutionsForAnalysisは盤面を必要とするため問題を復元する理由は妥当。pooledが無ければnullを返す説明は条件式と重複するので削除する。,25-03.csv:25:7,照合済み,未着手,
+10-0037,frontend/src/app/navigation/home-origin.ts,14,1,13,1,"/**
+ * 画面を行き来するたびに、ホームへ来たのなら、来る前にいたゲームの画面のゲームを覚える。
+ * ブラウザの戻る・進むで来たときも同じに覚えるよう、ルーターの遷移を見る。戻り値は、見るのをやめる関数。
+ */",一部違反,[25-03 / 一部違反] router.subscribeを選ぶ理由はブラウザの戻る・進むも捉えるためでhome-origin.test.tsに戻るケースがある。記憶する処理と戻り値の説明は名前・コード・型に委ねる。,25-03.csv:14:1,照合済み,未着手,
+10-0038,frontend/src/app/shell/AppShell/use-browser-surface.ts,16,1,16,1,"/**
+ * 共通ヘッダー・プレイの地・タイトルのうち、最後に描かれた面をブラウザの色にも使う。
+ * 面が CSS 変数 `--browser-bottom-paint` で下の端の色を別に示していれば、画面の下の端の面（`--browser-surface-bottom`）はその色にする。
+ * 示す変数を書き出す変数と分けるのは、`html` に書き出した値が面へ継がれて、面の示した色に見えないようにするため。
+ */",一部違反,[25-03 / 一部違反] 最後のsurfaceとbottom変数の取得はupdateに現れているので削除する。入力--browser-bottom-paintと出力--browser-surface-bottomを分けるのはhtmlから継承した値を再読しないためという理由を、変数読出しの直上へ移す。,25-03.csv:16:1,照合済み,未着手,
+10-0039,frontend/src/app/shell/app-background-music.ts,55,3,55,3,// プレイ中は操作の効果音が頻繁に鳴るので、曲を -6 dB 下げる。下げた分で、操作の効果音の多くが曲の大きい箇所でも,一部違反,[25-03 / 一部違反] play:0.5が約-6dBであることは式で確認できる。プレイ時の音を前に出す決まりはDESIGN.mdのBGMにあるため削除。具体的な利得を選んだ理由は導入PR #587でも効果音を前に出す意図までしか確認できず、56行の数値には比較計測の根拠がない。利得の説明を残すなら現行の根拠に限定する。,25-03.csv:55:3,照合済み,未着手,
+10-0040,frontend/src/app/shell/app-background-music.ts,149,3,142,3,// 流しうる曲は先に読み込み、画面を移ったときに待たせない。今の画面の曲のあとは、ホームから難易度を選んでプレイに入るときに,一部違反,"[25-03 / 一部違反] prepareBackgroundMusicを画面遷移の前に呼ぶ理由は待ち時間防止として残せる。具体的な読み込み順は[home,play,result]で表せるので、順序の意図だけ残す。",25-03.csv:149:3,照合済み,未着手,
+10-0041,frontend/src/app/shell/game-frame-transit.ts,18,1,18,1,"/**
+ * 運ぶピクトグラムを、今の姿で止める。運ぶ間は止めた姿の絵を運ぶので、止めた時点を覚えておく。
+ * 静止した姿へ戻してから運ぶと、押した瞬間にピクトグラムの姿が跳ぶ。
+ */",一部違反,[25-03 / 一部違反] pauseとcurrentTimeを保持する処理の説明は削除。静止姿へ戻すと押下時に跳ぶため現在の姿を保存する理由だけ残す。,25-03.csv:18:1,照合済み,未着手,
+10-0042,frontend/src/app/shell/game-frame-transit.ts,30,1,30,1,"/**
+ * 遷移先のピクトグラムを、運んできた姿と同じ時点で止めておき、行き来の動きが終わったら続きから動かす。
+ * 遷移先のピクトグラムは、描いたあとに自分で動きの始まりを決め直すので、決め直された後にも同じ時点へ合わせ直す。
+ * 遷移元と遷移先で動きの数が違うとき（色と動きの無い絵へ替わるとき）は、何もしない。
+ */",一部違反,[25-03 / 一部違反] hold・afterScreenTransition・長さ不一致時の分岐はコードで読める。描画後の開始時点の再設定に合わせて再度holdする理由だけ残す。,25-03.csv:30:1,照合済み,未着手,
+10-0043,frontend/src/app/shell/game-frame-transit.ts,135,1,132,1,"/**
+ * 額に寄る・額から引く動きの、寄り方を渡す。額の中の台紙のピースが、ゲームのホームの台紙のピースにぴったり重なる所まで、額と壁を一緒に大きくする。
+ * 額の中の台紙の絵は額の上下へ続いていて、額の中では正方形に、寄り切った所ではゲームのホームの台紙が見せている範囲に切る。
+ */",一部違反,[25-03 / 一部違反] 額・壁と台紙の演出内容はDESIGN.md及び画面の文書に置く。位置・倍率・切り抜き変数を計算する理由が必要なら座標計算の近くに限定する。,25-03.csv:135:1,照合済み,未着手,
+10-0044,frontend/src/app/shell/screen-transitions.css,1,1,1,1,"/*
+ * 画面の行き来の動き。種類は app/navigation/screen-transition-kind.ts が決める。
+ * 入っていく・収まるところが見える長さにし、共通UIの遷移時間に合わせて縮めない。
+ * keyframes の中の animation-timing-function は var() の値では効かないので、keyframes の中だけはイージングを値で書く。
+ */",一部違反,[25-03 / 一部違反] 種類の所在はimportとセレクタで読め、遷移時間の決まりはDESIGN.mdにある。Chromium 144.0.7559.96でkeyframes内のanimation-timing-function:var(--e)が指定したcubic-bezierでなくeaseになり、同じ値の直接指定は正しく反映されることを確認。対象ブラウザを限定した制約だけ残す。,25-03.csv:1:1,照合済み,未着手,
+10-0045,frontend/src/app/shell/screen-transitions.css,20,3,20,3,/* 額に寄り切る時点と、額と壁を遷移先の画面へ替え始める時点（どちらも動きの長さに対する比）。寄り切る時点は keyframes の 75% と合わせる。 */,一部違反,[25-03 / 一部違反] 変数の意味は名前と利用箇所で表す。75%のkeyframesと同期させる必要は非自明な重複制約なので残す。,25-03.csv:20:3,照合済み,未着手,
+10-0046,frontend/src/app/shell/screen-transitions.css,64,1,64,1,"/*
+ * 額。縁は引き伸ばさずに描き直すので、写した絵は使わず、動く箱そのものに縁を描く。
+ * 額の中の面（マット）は、遷移元と遷移先の中身が入れ替わる間だけ塗っておく。
+ */",一部違反,[25-03 / 一部違反] スナップショットで縁を伸ばさずgroup自体にborderを描く理由を残す。マットの塗る期間の説明はscreen-frame-mat-in/outで表す。,25-03.csv:64:1,照合済み,未着手,
+10-0047,frontend/src/app/shell/screen-transitions.css,159,1,159,1,/* 運ぶものは、大きい側の絵だけを運ぶ。小さい側の絵を引き伸ばすと、運んでいる間ぼやける。 */,一部違反,[25-03 / 一部違反] 小さいスナップショットの拡大でぼやけるため大きい側を使う理由を残す。ただし直下の共通指定ではなく実際に片側を隠す指定の近くに置く。,25-03.csv:159:1,照合済み,未着手,
+10-0048,frontend/src/app/shell/screen-transitions.css,207,1,207,1,"/*
+ * 額の中の台紙は、額と壁と同じ寄り方で動かす。額の外へ続く行は、寄るにつれて、ゲームのホームの台紙が見せる範囲まで見せる。
+ * 画面と同じ原点で大きくするため、原点を画面の左上に置く。
+ */",一部違反,[25-03 / 一部違反] 台紙を額・壁と同時に拡大する振る舞いはコード・文書で表す。画面左上を原点にそろえるため負の座標を使う理由を残す。,25-03.csv:207:1,照合済み,未着手,
+10-0049,frontend/src/app/shell/screen-transitions.css,290,1,290,1,"/*
+ * 台紙を見せる範囲は、額と同じ間・同じ緩急で、額の中の正方形からゲームのホームの台紙が見せている範囲へ広げる。
+ * 絵と一緒に大きさを変えると額の動きとずれるので、動かない箱の側で切る。
+ */",一部違反,[25-03 / 一部違反] 同じ時間・緩急で表示範囲を広げる処理はキーフレームと変数で示す。絵でなく静止箱側で切る理由を残す。,25-03.csv:290:1,照合済み,未着手,
+10-0050,frontend/src/app/shell/zukan-piece-transit.ts,38,1,29,1,/** はめたピースを、マスに色が入るのを待って置いておく長さの上限（ms）。前回からの変化を見せる演出が始まらなかったときに、ピースを残さない。 */,一部違反,[25-03 / 一部違反] 定数名とdeadlineが上限を示す部分は削除。変化演出が始まらずピースが残ることを防ぐ理由を残す。,25-03.csv:38:1,照合済み,未着手,
+10-0051,frontend/src/app/shell/zukan-piece-transit.ts,160,1,138,1,"/**
+ * はめたピースを、台紙のマスへ替える。
+ * マスの色は問題ごとの最高評価で、ピースの色は今回の評価。初めて解いたときと最高評価を上げたときは、
+ * 前回からの変化を見せる演出がそのマスを押し始めるまで、マスは前の姿のままなので、ピースを置いておく。
+ * 押し始めたら、押す姿が同じ場所から持ち上がるので、ピースをそこで引き、置いたピースがそのまま押されるように見せる。
+ * 最高評価を上げなかったときは、マスの色は変わらないので、はめたらすぐマスへ替える。
+ */",一部違反,[25-03 / 一部違反] 最高評価と今回の評価の違いはGAME-009等の製品仕様に置く。変化演出のwaiting状態を待ち、押す姿と置いたピースを同じ位置で引き継ぐ理由は非自明なので残す。条件自体はテストで表す。,25-03.csv:160:1,照合済み,未着手,
+10-0052,frontend/src/app/shell/zukan-piece-transit.ts,241,1,219,1,"/**
+ * 運ぶ先が動いたら、動いた分だけピースをずらし続ける。ピースを消すまで続け、戻り値は追い始めたときの運ぶ先。
+ * 台紙は、選んだ問題の詳細が出るときや、前回からの変化を見せるときに自分でスクロールする。運んでいる間も、置いた後も、ピースをマスから離さない。
+ */",一部違反,[25-03 / 一部違反] followLandingの追従・終了・戻り値は関数名と実装に委ねる。詳細表示や変化演出でスクロールするので着地後も追従が必要という理由を残す。,25-03.csv:241:1,照合済み,未着手,
+10-0053,frontend/src/app/shell/zukan-piece-transit.ts,283,1,261,1,"/**
+ * ピースを、台紙の中の場所へ運ぶ。持ち上げて、運んで、置く。運んでいる間に台紙が描き直されても止まらないよう、描画と別に進む動きで運ぶ。
+ */",一部違反,[25-03 / 一部違反] 持ち上げて運び置く処理はflyToLandingとpressIntoSheetから読める。描画と別のWeb Animations APIで進める理由を残す。,25-03.csv:283:1,照合済み,未着手,
+10-0054,frontend/src/app/shell/zukan-piece-transit.ts,370,1,346,1,"/**
+ * 結果のピースを立体で回していれば、正面を向いた平面の姿へ揃えてから写す。姿が跳ばないようにする。
+ * 揃える必要が無ければ、その場で写す。
+ */",一部違反,[25-03 / 一部違反] 正面へ揃える処理と不要なら即時に写す分岐は関数名と実装・テストで表す。姿が跳ばないよう揃える理由だけ残す。,25-03.csv:370:1,照合済み,未着手,
+10-0055,frontend/src/app/shell/zukan-piece-transit.ts,584,1,549,1,"/**
+ * 結果・プレイからパズル選択へ戻る行き来。結果から戻るときは、結果のピースを、額の台紙の元の場所へ運んではめる。
+ * 運ぶピースがある間は、額と壁を動かさずに入れ替え、ピースが動く額を追わないようにする。
+ */",一部違反,[25-03 / 一部違反] 結果から戻るときの運ぶ処理はcarrierのbefore/afterで表す。額と壁を止める属性の理由は動く額を追わせないためでCSSと対応するので属性設定の近くに残す。,25-03.csv:584:1,照合済み,未着手,
+10-0056,frontend/src/features/records/play-attempt-storage.ts,127,1,125,1,"/**
+ * クリアした試行は完了記録から導出できるので保持しない。
+ * 完了記録を保存したあとに呼ぶ。
+ */",一部違反,[27-01 / 一部違反] 完了記録から導出する理由はisPlayAttemptClearedと保存の重複防止として残す。呼出順はsave-play-recordの処理とテストで表す。,27-01.csv:127:1,照合済み,未着手,
+10-0057,frontend/src/features/records/play-attempt.ts,23,1,21,1,"/**
+ * 始めたプレイ（プレイ試行）の記録。完了したかどうかは持たず、
+ * 同じゲームで同じ時刻に始めた完了記録があるかから導出する。
+ * `abandonment` は中断中の進み具合を表し、同じ挑戦への復帰で解除する。
+ */",一部違反,[27-01 / 一部違反] 完了状態を重複保持しない理由はisPlayAttemptClearedの照合から残す。開始記録・復帰解除の説明は型とstartPlayAttemptのテストで表す。,27-01.csv:23:1,照合済み,未着手,
+10-0058,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,280,7,264,7,// GPU が初めて描き終えるまでは、描いた姿が画面に出ず、回し始めた立体が止まってから跳ぶ。描き終えてから立体に替える。,一部違反,[27-01 / 一部違反] drawn完了後に切替える制約はGPUフェンスとGPU未完了のテストで確認できる。跳びの実測は未提示なので断定を除き制約のみ残す。,27-01.csv:280:7,照合済み,未着手,
+10-0059,frontend/src/features/zukan/ui/use-zukan-piece-model.ts,284,5,268,5,// WebGL の文脈を作って最初に描くまでは主スレッドを止め、その間は画面の行き来も結果の演出も進まない。,一部違反,[27-01 / 一部違反] 基準Snapshotと同runの依存artifact 16582938927、three 0.187.0 のWebGLRenderer.js setProgram（2585行）からWebGLProgram.js getUniforms（921行）・onFirstUse（822行）で同期的なシェーダ情報取得が行われる。MDN https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices の同期停止の説明とも整合。初期化・初回描画の同期処理を演出から外す理由は残す。ただしGPU完了まで常に主スレッドが止まるという表現は過大（scene.drawnは非同期）。同期停止し得る処理に限定して書く。,27-01.csv:284:5,照合済み,未着手,
+10-0060,frontend/src/features/zukan/ui/zukan-piece-material.ts,9,3,4,3,/** 光の来る向き。画面の右を x、下を y、手前を z とする単位ベクトル。全画面で同じ、左上の高い窓から。 */,一部違反,[27-01 / 一部違反] 座標軸の向きはscene側のy反転の前提として残す。窓と全画面の照明の決まりはDESIGN.mdへ。単位ベクトルという断定は正規化前の値に対し不正確なので除く。,27-01.csv:9:3,照合済み,未着手,
+10-0061,frontend/src/features/zukan/ui/zukan-piece-material.ts,40,1,28,1,"/**
+ * 面の階調を引く線。マスの左上を原点、1辺を 1 とする座標で、光の側の端から反対の端まで。
+ * 面の上の位置の、この線の上での割合が階調の位置になる。
+ */",一部違反,[27-01 / 一部違反] 座標系は平面・立体の共有前提。線上の割合はシェーダの射影式で表し、座標系は共通型または必要箇所に集約。,27-01.csv:40:1,照合済み,未着手,
+10-0062,frontend/src/features/zukan/ui/zukan-piece-material.ts,114,1,94,1,"/**
+ * 台紙に嵌まったピースの面の色の止まり。評価の色 `color` に、面の広く淡い階調を混ぜておく。
+ * 面と階調を重ねて塗るとピースごとの塗りが2つになるので、混ぜた1つの塗りで描く。
+ */",一部違反,[27-01 / 一部違反] 色の混合は関数本体で明白。二重描画ではなく単一塗りにする理由は残す。,27-01.csv:114:1,照合済み,未着手,
+10-0063,frontend/src/features/zukan/ui/zukan-piece-material.ts,129,1,109,1,"/**
+ * 台紙に嵌まったピースの溝の線の色の止まり。溝の色 `grooveColor` に、光の側で、台紙の窪みの縁が落とす陰を混ぜる。
+ * 溝は隣り合う2つのピースの線が重なってできる。台紙は後に並ぶ右下のピースの線を手前に重ねるので、各ピースの線の光の側（左上）が溝の色を決める。
+ */",一部違反,[27-01 / 一部違反] 前半はgrooveColorとmixColor、zukan-piece-material.test.tsで表す。ZukanProblemSheet.tsx 372–395行のグリッドと並べ替え、ZukanProblemSquare.tsx 123–125行の溝strokeにより隣の線が重なる。光側の線が見える描画順依存の理由だけ残す。,27-01.csv:129:1,照合済み,未着手,
+10-0064,frontend/src/features/zukan/ui/zukan-piece-scene.ts,18,1,18,1,/** 結果のピースを立体で描く場面。1つの WebGL の文脈を持ち、`dispose` で文脈ごと手放す。 */,一部違反,[27-01 / 一部違反] 型名とdisposeは名前で表す。WebGL文脈を専有しforceContextLossする契約はdisposeの直上へ。,27-01.csv:18:1,照合済み,未着手,
+10-0065,frontend/src/features/zukan/ui/zukan-piece-scene.ts,36,1,34,1,/** 画面の縦に対する視野の角度（度）。遠くから狭く見て、平面のピースとほとんど同じ見え方にする。 */,一部違反,[27-01 / 一部違反] FIELD_OF_VIEW_DEGは単位を含む。平面と近い見え方にするため視野を狭くする光学的理由は残す。,27-01.csv:36:1,照合済み,未着手,
+10-0066,frontend/src/features/zukan/ui/zukan-piece-scene.ts,113,3,111,3,// 面の広く淡い階調。窓の光は画面に対して決まっているので、画面の上の位置で引く。,一部違反,[27-01 / 一部違反] 初回TS抽出漏れ（テンプレート内GLSLの実コメント）。淡い階調は式で表す。画面固定の光のためvViewPosを使う理由を残す。,27-01.csv:113:3,要確認（原文一致）,未着手,
+10-0067,frontend/src/features/zukan/ui/zukan-piece-scene.ts,120,3,118,3,// 面取りは、光へ向く側に明るい稜線、背く側に細い陰。上の辺と下の辺の面取りで、平面のピースの帯と同じ濃さになる。,一部違反,[27-01 / 一部違反] 初回TS抽出漏れ（テンプレート内GLSLの実コメント）。明暗の向きはmix式で表す。上下辺で平面の帯の濃さと一致させる正規化の理由は残す。,27-01.csv:120:3,要確認（原文一致）,未着手,
+10-0068,frontend/src/features/zukan/ui/zukan-piece-scene.ts,135,3,132,3,// 既定の画布は GPU に置かれ、そこから読み出す間は主スレッドが止まるので、読み出し用の画布にする。,一部違反,[27-01 / 一部違反] 直後のgetImageDataとwillReadFrequently:true、およびHTML Standard https://html.spec.whatwg.org/dev/canvas.html のreadback最適化の説明から指定理由を確認。既定canvasが常にGPUに置かれるという保証はないため、その断定を削り、GPUからの同期読出しを避けるためのヒントであることだけ残す。,27-01.csv:135:3,照合済み,未着手,
+10-0069,frontend/src/features/zukan/ui/zukan-piece-scene.ts,224,1,220,1,"/**
+ * ピースを立体で描く場面を作る。WebGL が使えなければ `null`。
+ * 正面を向いた姿が、同じ大きさの平面のピース（`ZukanPieceSurface`）と重なるように見る。
+ */",一部違反,[27-01 / 一部違反] 作成失敗nullは型とcatchで表す。平面との重なりを保証するカメラ条件は距離計算の直上へ集約。,27-01.csv:224:1,照合済み,未着手,
+10-0070,frontend/src/features/zukan/ui/zukan-piece-shape.ts,4,1,3,1,"/**
+ * ピースの上・右・下・左の辺の形を `,` でつないだもの。
+ * マスの再描画を避けられるよう、比べやすい文字列で持つ。
+ */",一部違反,[27-01 / 一部違反] 辺順・区切りは名前付きtupleまたはエンコード関数で表す。文字列を保持する理由はZukanProblemSheet.tsx 381–387行で毎回生成してpieceShapeを渡しZukanProblemSquare.tsx 201行がmemoであるため、同値の文字列でprops比較が成立することを確認。再描画抑制の理由だけ残す。,27-01.csv:4:1,照合済み,未着手,
+10-0071,frontend/src/features/zukan/ui/zukan-piece-shape.ts,137,1,126,1,"/**
+ * タブと選んだピースの囲みが収まるよう、マスの周りに半マスずつ取る。
+ * この SVG は、マスの2倍の大きさでマスと中心を揃えて置く。
+ */",一部違反,[27-01 / 一部違反] viewBox値は定数が表す。タブと囲みを収容する余裕の理由はSVG利用箇所と一致するため残す。,27-01.csv:137:1,照合済み,未着手,
+10-0072,frontend/src/features/zukan/ui/zukan-result-piece-pose.ts,17,1,14,1,"/**
+ * 結果のピースを、正面を向いた平面の姿へ戻す。画面の行き来でピースを平面の写しにして運ぶ前に、姿が跳ばないよう揃える。
+ * 立体で動かしていなければ、揃える必要が無いので `null`。
+ */",一部違反,[27-01 / 一部違反] nullは型で表す。平面写しを運ぶ前に正面へ揃える理由はzukan-piece-transitの呼出直上へ、体験の決まりは画面文書へ。,27-01.csv:17:1,照合済み,未着手,
+10-0073,frontend/src/features/zukan/ui/zukan-sheet-layout.ts,70,1,60,1,"/**
+ * 画面の高さ `viewportHeightPx` でゲームのホームを開いたときに、台紙が見せられる高さ（px）の上限。
+ * 台紙をどの行から見せて開けるかを、開く前に求めるのに使う。実際より低く見積もると、開いたときに台紙をその行まで送れない。
+ */",一部違反,[27-01 / 一部違反] 高さ上限は関数名と式で表す。zukan-sheet-preview.ts 361–366行ではrowCountから見える行数を引いてlastOpenableRowを求めるため、高さを過小推定すると開いた台紙の実際の最大スクロール行を超え得る。過小推定を避ける理由を残す。,27-01.csv:70:1,照合済み,未着手,
+10-0074,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,22,3,20,3,/** 初めに見せる行。最後に解いた問題のあたりが見える所。台紙の上から数えた 0 始まりの位置。 */,一部違反,[27-02 / 一部違反] firstRowの意味は名前で表せる。focusIndexから算出する位置はgetZukanSheetPreviewで表現済み。0始まりの座標契約は必要なら型・テストで明示する。説明を削除し座標契約を表現する。,27-02.csv:22:3,照合済み,未着手,
+10-0075,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,24,3,22,3,/** ゲームのホームが台紙を見せ始められる、最後の行。台紙は、末尾の行を見せる範囲の下端より上へは送れない。 */,一部違反,[27-02 / 一部違反] lastOpenableRowの意味は名前の言い換え。末尾を越えて開かない理由はgame-frame-transit.tsの上限処理と対応する非自明な制約。上限計算の直上へ理由だけ移す。,27-02.csv:24:3,照合済み,未着手,
+10-0076,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,41,1,36,1,// 台紙のピースの間の溝の色と、解いていないピースの色。台紙の背景の色と、`untouched`・`attempted` の塗りに合わせる。,一部違反,[27-02 / 一部違反] 色の名称説明は定数名で読める。zukan-problem-appearance.tsとglobals.cssの明色時の値に一致するが暗色の値は異なる。別描画の色を一致させる制約は共有定数等で表現し、無条件に一致するとの説明を削除する。,27-02.csv:41:1,照合済み,未着手,
+10-0077,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,53,1,47,1,/** 状態ごとの色。解いた問題の色は評価段階のトークンで、キャンバスには値を渡すので、今の値を読む。 */,一部違反,[27-02 / 一部違反] 状態別の色という説明は名前で読める。キャンバス用にCSSトークンの実値が要る理由は非自明で、getComputedStyleとgetPropertyValueの呼出が裏付ける。後者の理由だけを値取得の直上に残す。,27-02.csv:53:1,照合済み,未着手,
+10-0078,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,106,1,99,1,"/**
+ * 台紙の `area` を、`context` のキャンバスいっぱいに描く。範囲の縦と横の比がキャンバスと違えば、絵を縦か横に伸ばす。
+ * `rows` を渡すと、その行（0 始まり、`end` は含まない）のピースだけを描く。キャンバスは空けずに重ねて描くので、行を分けて何回かで描ける。
+ * 隣り合うピースは同じ線で接するので、ピースを1枚ずつ塗って溝を引いても、全部を塗ってから全部の溝を引いても、行を分けて描いても同じ絵になる。描く回数を減らすため、同じ色のピースをまとめて塗り、溝はまとめて引く。
+ */",一部違反,[27-02 / 一部違反] 107行の拡縮と108行の行範囲はsetTransform・境界比較で表現可能。109行の同一境界を利用して色単位に描画をまとめる理由はfindZukanPieceShapeの共有辺とfills/groovesの処理に基づくため残す。描画同値性はテストで補い、前2文を削除する。,27-02.csv:106:1,照合済み,未着手,
+10-0079,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,160,1,153,1,/** 絵を描いて画像のデータにするのに要るもの。別のスレッドへ渡せる値だけで持つ。 */,一部違反,[27-02 / 一部違反] 描画要求という説明は型名で読める。Workerへ送れる値に限る制約はencodeInWorkerのpostMessageに根拠がある。構造化複製可能な契約だけ残す。,27-02.csv:160:1,照合済み,未着手,
+10-0080,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,211,1,203,1,/** 絵を描くスレッドの数の上限。全ゲームの絵を手分けして描き、早く揃える。 */,一部違反,[27-02 / 一部違反] 数の上限はMAX_RASTER_WORKER_COUNTで読める。複数Workerに分配する理由はencodeInWorkerの巡回分配で裏付けられるが3という上限の根拠はない。分配の理由だけ適切な位置に残し上限の言い換えは削除する。,27-02.csv:211:1,照合済み,未着手,
+10-0081,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,278,1,267,1,"/**
+ * 台紙の `area` を、幅 `widthPx`・高さ `heightPx` の画像に描く。描けなければ `null`。
+ * 描いて PNG にするのは、画面を動かすスレッドを止めないよう、別のスレッドで行う。別のスレッドを使えない環境では、空いている時間に行う。
+ * 同じ URL の画像は、画面のどこに何枚並べても、ここで読み解いた1枚を使い回す。読み解き終えてから返すので、並べた画像が読み解くまで空に見えることが無い。
+ */",一部違反,[27-02 / 一部違反] 279行は引数・戻り値の説明。280行の主スレッドを塞がない理由はWorkerとscheduleIdleTaskに根拠あり。281行はdecodeを待つ理由を残すが同一URLなら常に復号を再利用するとの保証はコードで立証されないため削除する。,27-02.csv:278:1,照合済み,未着手,
+10-0082,frontend/src/features/zukan/ui/zukan-sheet-preview.ts,331,1,320,1,/** 作り置く絵の元の数の上限。ゲームの数と、画面の向きを変えたときの分を持てる数にする。 */,一部違反,[27-02 / 一部違反] 上限の説明は定数名で読める。game-catalog.tsの14ゲーム×2向き=28に対して32を確保する容量設計の理由は残す。ただし異なる画面寸法や状態もキーに含むため全向きを必ず保持する保証とはしない。,27-02.csv:331:1,照合済み,未着手,
+10-0083,frontend/src/features/zukan/zukan-open-sheet.ts,80,1,73,1,/** `zukan` は `game` の `records` から導いた図鑑。`lastViewed` は前回図鑑を見たときの状態。 */,一部違反,[27-02 / 一部違反] lastViewedの説明は名前で読める。zukanとgame/recordsが同じ履歴由来という引数間の不変条件は型だけで分からずgame-sheet-previews.tsのfindOpenSheetが実際に同じrecordsを渡す。前提だけ残すか引数構成で保証する。,27-02.csv:80:1,照合済み,未着手,
+10-0084,frontend/src/features/zukan/zukan-open-sheet.ts,105,1,98,1,"/**
+ * 台紙 `difficulty` の番号の順で `index` 番目の1問だけを、今の状態で見たことにした、前回図鑑を見たときの状態。
+ * 同じ難易度のほかの問題の状態は変えない。
+ * 前回の状態が無いとき（`lastViewed` が `null`）は、1問だけを書くとほかの解いた問題がすべて変化になるので、`null` を返して書かせない。
+ * 見たことにする問題が無いときと、まだ触れていない問題のときも `null`。
+ */",一部違反,[27-02 / 一部違反] 106・107行と109行の処理は返却マップとガードおよびopen-sheet.test.tsの148行目で表現可能。108行のnull時に書かない理由はfindZukanChangesがnull時は変化なしとする一方で部分保存時は他の解いた問題が新規扱いになるため必要。理由のみ該当ガードの直上に残す。,27-02.csv:105:1,照合済み,未着手,
+10-0085,frontend/src/features/zukan/zukan-sheet-opening.ts,1,1,1,1,"/**
+ * パズル選択の額から入るときに、ゲームのホームの台紙へ渡す、見せ始める行。
+ * 額の中の台紙は縦に送れるので、額で見ていた所からそのまま開くよう、入る直前の位置を渡す。行の途中から見せることもあるので、小数で持つ。
+ */",一部違反,[27-02 / 一部違反] 2行目の役割と3行目の画面連続性はSCR-001・SCR-002およびgame-frame-transit.tsのhand呼出で表現可能。小数の行を持つ理由はZukanProblemSheet.tsxの237-244行の端数スクロールに根拠があるため残す。,27-02.csv:1:1,照合済み,未着手,
+10-0086,frontend/src/frontend.tsx,32,1,32,1,// 差し替わる。切り出したUI書体は起動時にすべて読み切る。後続の Fontsource は,一部違反,[29-01 / 一部違反] 31行の続きとFontsourceを区別する前提は残す。ただし38行はvoid fontFace.load()で完了を待たず、52行以降へ進む。「読み切る」を「読み込みを開始する」に直す。,29-01.csv:32:1,照合済み,未着手,
+10-0087,frontend/src/lib/audio/audio-context.ts,1,1,1,1,"/**
+ * 効果音と BGM が共有する、音を出す AudioContext と、全ての音が通る最後の出口と、音声ファイルの読み解き。
+ * どちらも同じ AudioContext から鳴らし、音量を掛ける出口（GainNode）はそれぞれが持って `getAudioOutput` につなぐ。
+ *
+ * ブラウザは利用者が操作するまで音を出させないため、AudioContext は利用者の操作の中で作り動かす。
+ * 音を出したい側は `requestAudioContextUnlock` で操作を待ち、動き出したことは `subscribeAudioContextRunning` で受け取る。
+ * メディア要素の再生のように操作の中でしか許されないことは、`subscribeUserGesture` で同じ操作の中で行う。
+ */",一部違反,[28-01 / 一部違反] 共有AudioContext・出力・購読方法の列挙はgetAudioContext/getAudioOutputと各利用側から読めるため削除。操作内での生成・メディア再生という制約はaudio-context.ts 173–188行とsound-effects.test.ts 457–481行で裏付け、54行と173行の該当処理に集約する。MDN Autoplay guide https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay,28-01.csv:1:1,照合済み,未着手,
+10-0088,frontend/src/lib/audio/audio-context.ts,130,1,129,1,"/**
+ * 何度呼んでもよい。
+ * 操作のときに `wantsAudio` が偽を返せば、その操作では作らない（鳴らさない設定の間に AudioContext を作らないため）。
+ */",一部違反,[28-01 / 一部違反] 複数登録可はSetとlistenForUnlockのガードで分かるため削除。消音時に生成しない理由は191–198行とsound-effects.test.ts 282–302行、background-music.test.ts 995–1015行で裏付け。判定は個々のfalseでなく全wantsAudioがfalseの場合なのでその点を明確にして173行側に残す。,28-01.csv:130:1,照合済み,未着手,
+10-0089,frontend/src/lib/audio/background-music.test.ts,139,1,138,1,"/**
+ * `paddingLength` を決めると、MP3 の詰め物を取り除かないブラウザのように、1ループよりその分だけ長くし、
+ * 先頭の `leadingPaddingLength` を無音、それより後を音のあるサンプルにする。
+ */",一部違反,[28-01 / 一部違反] paddingLength・leadingPaddingLengthの挙動はFakeOfflineAudioContext.decodeAudioDataと542行以降のテストに重複。詰め物を除去しない復号環境を模すという目的だけ残し、サンプルの作り方は削除。,28-01.csv:139:1,照合済み,未着手,
+10-0090,frontend/src/lib/audio/background-music.test.ts,203,5,202,5,/** 要素で流し始められるだけの分を届ける。中身は空白で、読み解くと取り除かれる。 */,一部違反,[28-01 / 一部違反] deliverPartと64KiBはコードで表現済み。空白0x20を入れる理由は151行のtrimと208行のURL識別に関わるため、空白の定数化またはその理由だけ残す。,28-01.csv:203:5,照合済み,未着手,
+10-0091,frontend/src/lib/audio/background-music.test.ts,208,5,207,5,/** 残りを届けて取得を終え、読み解き終えるのを待つ。読み解いた曲を見分けられるよう、中身の終わりに URL を置く。 */,一部違反,[28-01 / 一部違反] finish/close/settleの説明は実装の言い換え。末尾URLでFakeOfflineAudioContextのbuffer.urlを識別するためというテストデータ設計の理由だけ残す。,28-01.csv:208:5,照合済み,未着手,
+10-0092,frontend/src/lib/audio/background-music.ts,1,1,1,1,"/**
+ * 曲のファイルは一度だけ取得する。取得し終える前に流すときは、届いた分を `<audio>` 要素で流し始め、取得し終えたら読み解いて、
+ * 読み解いた曲の継ぎ目のないループ再生へ短いクロスフェードで渡す。要素のループは継ぎ目に隙間が出るブラウザがあるので、渡すまでのつなぎにだけ使う。
+ * 要素の音も AudioContext へ通し、音量は BGM の出口で掛ける。モバイルのブラウザには、要素の `volume` をプログラムから変えられないものがある。
+ */",一部違反,[28-01 / 一部違反] 取得・ストリーム→ループの概要はstartVoice/handOffToLoopとテスト524–538行で表現できる。一方、モバイルの要素音量制約はApple資料 https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/Using_HTML5_Audio_Video/Device-SpecificConsiderations/Device-SpecificConsiderations.html と接続実装で裏付け、453–454行に移す。継ぎ目のないループが必要という理由はhandoff付近に置き、実装概要と重複する説明を削る。,28-01.csv:1:1,照合済み,未着手,
+10-0093,frontend/src/lib/audio/background-music.ts,37,3,37,3,"/**
+   * 1ループのサンプル数（48 kHz）。読み解いた曲がこれより長ければ、MP3 の詰め物が残っているので、
+   * 詰め物を除いた区間だけをループする。
+   */",一部違反,[28-01 / 一部違反] loopLengthの単位はloopLengthSamplesAt48kHz等の名前で表す。余剰サンプルをMP3の詰め物として扱う非自明な前提はtoDecodedTrackと542行以降のテストで裏付け、520行に移す。,28-01.csv:37:3,照合済み,未着手,
+10-0094,frontend/src/lib/audio/background-music.ts,96,3,93,3,/** 鳴り始める時刻（AudioContext の時刻）。ループ再生を後の時刻に始めるよう頼んであれば、その時刻。まだなら `null`。 */,一部違反,[28-01 / 一部違反] soundingFromのnullや時刻は型・isAudibleで表現できるが、再生予定時刻も含む点は区別が重要。soundingFromAudioTimeSec等の名前と型に表し、必要なら予定時刻の契約だけ残す。,28-01.csv:96:3,照合済み,未着手,
+10-0095,frontend/src/lib/audio/background-music.ts,104,1,100,1,"/**
+ * 音量が最大のときに BGM の出口で掛ける大きさ。曲は -18.5 LUFS 前後で作ってあり、
+ * 初期の音量では約 0.05 倍（-26 dB）にして、最後の出口の持ち上げ（`@/lib/audio/audio-context`）と合わせて -40 LUFS 前後で流す。
+ * 初期の音量どうしで効果音（`@/lib/audio/sound-effects`）より約 20 dB 小さくし、効果音を曲に埋もれさせない。
+ * 音量が最大では -28 LUFS 前後になり、曲のピークに最後の出口の圧縮は掛からない。
+ */",一部違反,[28-01 / 一部違反] 素材3曲のffmpeg ebur128計測は−18.4LUFS、gain0.198×0.25と仕様上の約4.56dB補償で約−40LUFS、最大約−28LUFS。最大時ピークも素材のtrue peak−2.4dBFS以下と減衰から閾値−8dBより小さい。効果音より奥に置く製品意図はDESIGN.md 254行に正本あり。gain比約20.76dBと設定算出の技術的根拠だけ残し、聴感の保証と重複方針を削除。,28-01.csv:104:1,照合済み,未着手,
+10-0096,frontend/src/lib/audio/background-music.ts,132,1,125,1,"/**
+ * 取得中の曲を、届いた分だけ要素で流し始めるのに要る大きさ（バイト）。128 kbps の曲で約4秒分あり、流している間に残りが届く。
+ */",一部違反,[28-01 / 一部違反] 128kbpsはffprobeで全3曲確認、64KiBは4.096秒分。最初の取得量の設計根拠として残す。「流している間に残りが届く」は通信速度依存で保証できず削除・期待と区別。,28-01.csv:132:1,照合済み,未着手,
+10-0097,frontend/src/lib/audio/background-music.ts,715,1,700,1,/** ループ再生は、フェードアウトの終わりに止めるよう頼んである。 */,一部違反,[28-01 / 一部違反] fadeOutVoiceが停止予約する一方、retireCurrentVoiceでは即停止する。disposeLoopが停止を行わない理由として「呼出元で停止済みまたは予約済み」に修正して残す。フェード時のみという説明を削除。,28-01.csv:715:1,照合済み,未着手,
+10-0098,frontend/src/lib/audio/background-music/stream-players.ts,1,1,1,1,"/**
+ * iOS Safari は、利用者の操作の中で一度再生した要素でないと、操作の外での再生（画面が移ったときの曲の切り替えなど）を拒む。
+ * そのため BGM の `<audio>` 要素は作り捨てず、最初の操作の中で全ての要素を一度再生させておく（`unlockStreamPlayers`）。
+ * それでも再生を拒まれた要素は、次の操作の中で再生し直す。
+ */",一部違反,[28-01 / 一部違反] 利用者操作を要する制約はWebKitのiOS資料 https://webkit.org/blog/6784/new-video-policies-for-ios/ 、要素単位の制約はSafariのmacOS資料 https://webkit.org/blog/7734/auto-play-policy-changes-for-macos/ で裏付け。全要素の再利用・再生拒否の再試行はstream-players.test.ts 125–181行と実装に重複。制約をunlockStreamPlayers/primeStreamPlayerの近くに集約し概要を削る。iOSの要素単位の実機再検証は未実施。,28-01.csv:1:1,照合済み,未着手,
+10-0099,frontend/src/lib/css-color.ts,9,1,9,1,"/**
+ * CSS の色を、キャンバスに塗って sRGB の成分と不透明度で読む。`oklch()` などの書き方の色も同じ形にそろう。
+ * キャンバスの無い環境では `null`。
+ */",一部違反,[28-01 / 一部違反] Canvasを使う理由はoklch等の複数CSS表記を統一して読み取ること。fillStyle/getImageDataとCssColorRgbaから一般動作は分かるので削除し、この理由だけを該当実装近くに残す。null条件は型と分岐で表現済み。,28-01.csv:9:1,照合済み,未着手,
+10-0100,frontend/src/lib/screen-transition.ts,9,3,6,3,/** 動きを飛ばされたとき。運んでいるものを、最後の姿にするか取り除いて、`after` をすぐ終える。 */,一部違反,[28-01 / 一部違反] skipという名前と呼出順はコードにある。最後の姿にする製品契約はDESIGN.md 206行に正本あり。ただしafterを待たせないための完了責務は型のみでは読めない。skipの契約をその点に絞るかテスト化し、姿の説明は削除。,28-01.csv:9:3,照合済み,未着手,
+10-0101,frontend/src/lib/screen-transition.ts,76,3,64,3,// touch のイベントは既定の動作を止められない形で届く。続く click を捨てるので、止めなくてよい。,一部違反,[28-01 / 一部違反] touchstart等のWindow上のpassive既定値はMDN addEventListener https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener で確認。ただしtouchend等全touchイベントが止められないとはいえない。passiveの制約とclick抑止で十分という理由を限定して残す。,28-01.csv:76:3,照合済み,未着手,
+10-0102,frontend/src/views/FukumenzanPlayView.test.tsx,41,1,41,1,// レベル1の問題。文字は M B D F L の順で、121 + 981 = 1102 で解ける。,一部違反,[30-01 / 一部違反] identityのaddendsとresultから文字式は読める。数値解121+981=1102はM=1 B=2 D=9 F=8 L=0を代入して確認できるが、解のfixtureを名前付きで表し、レベルは分類のテストに置く。,30-01.csv:41:1,照合済み,未着手,
+10-0103,frontend/src/views/GameHowToView.tsx,22,3,22,3,// 遊び方とチュートリアルは、どちらも開いた画面へ閉じて戻るので、遊び方をチュートリアルに替え、開いた画面を引き継ぐ。,一部違反,[30-01 / 一部違反] replace:trueとlocation.state継承の理由は閉じる先を保持すること。共通の画面遷移の決まりは仕様へ、履歴置換を選ぶ理由だけ該当navigateへ残す。,30-01.csv:22:3,照合済み,未着手,
+10-0104,frontend/src/views/NotFoundView.tsx,23,3,23,3,// 凸凹の模様はページを開くたびに変え、リサイズや再レンダーではピースの位置と噛み合わせを保つため変えない。,一部違反,[30-01 / 一部違反] 初回だけseed生成するstateの理由である配置と噛み合わせの維持は残す。ページを開くたび変えることはseed生成・再描画テスト又は画面仕様で表す。,30-01.csv:23:3,照合済み,未着手,
+10-0105,frontend/src/views/NotFoundView/LoosePuzzlePiece.tsx,11,3,11,3,/** ピースに印刷された絵柄。盤面と同じ座標で描く。 */,一部違反,[30-01 / 一部違反] childrenの絵柄という役割は名前で表す。盤面と同じ座標系という契約は型または描画処理側で表し、表せない座標制約だけ残す。,30-01.csv:11:3,照合済み,未着手,
+10-0106,frontend/src/views/NotFoundView/jigsawGeometry.ts,1,1,1,1,"/**
+ * ピースの1辺にある凸凹。長さはすべて辺の長さを1とした比率で表す。
+ * `direction` が 1 のとき、辺を描くピースから外向きに頭が出る。
+ */",一部違反,[30-01 / 一部違反] JigsawSeamの役割説明は型名で表す。辺長=1の座標単位とdirection=1の外向き規約は型だけで読めず、各フィールド近くに残す。,30-01.csv:1:1,照合済み,未着手,
+10-0107,frontend/src/views/NotFoundView/jigsawGeometry.ts,11,1,11,1,"/**
+ * 横に連続したセルを1枚のピースとして囲む辺の凸凹。
+ * `top` と `bottom` は左のセルから順に並べる。`null` は平らな辺を表す。
+ */",一部違反,[30-01 / 一部違反] 横長ピースの型説明は名前で表す。top/bottomの左からの並びとnullの平坦辺の契約は型・テストで明確化し、必要な座標規約だけ残す。,30-01.csv:11:1,照合済み,未着手,
+10-0108,frontend/src/views/NotFoundView/jigsawGeometry.ts,117,3,116,3,// 頭の円が辺の基線をまたがないよう、円の中心を基線から半径以上離し、首は頭より細く絞る。,一部違反,[30-01 / 一部違反] 円を基線から離す理由はheadCenter式の根拠として残す。首が頭より細い説明はneckHalfWidthPerHeadRadiusから読めるため削除。,30-01.csv:117:3,照合済み,未着手,
+10-0109,frontend/src/views/NotFoundView/jigsawLayout.ts,16,1,16,1,/** 404の0から外れた1枚のピース。`slot` は盤面の穴、`start` は外れて置かれている位置の左上。 */,一部違反,[30-01 / 一部違反] ZeroPieceの説明は型名で表す。slot/startがどちらもBoardPointで左上座標という契約は名前・型で明示し、必要なら各項目近くへ。,30-01.csv:16:1,照合済み,未着手,
+10-0110,frontend/src/views/NotFoundView/jigsawLayout.ts,100,1,96,1,/** ピースの1辺。`sign` は辺の向きをこのピースから見た向きへ変換する符号。 */,一部違反,[30-01 / 一部違反] PieceSideの説明は型名で表す。signは所有側から対象ピース側への向き変換の規約なので項目直上へ残す。,30-01.csv:100:1,照合済み,未着手,
+10-0111,frontend/src/views/NotFoundView/jigsawLayout.ts,134,1,129,1,// 縦に並ぶ要素がこのピース数ぶんの高さに収まるとき、スクロールせずに表示できる。,一部違反,[30-01 / 一部違反] stackHeightInPiecesは高さ比を示す。スクロール不要を狙う理由は残せるが7.1で必ず収まるとは限らず、実際のstackHeight分岐に即して限定する。,30-01.csv:134:1,照合済み,未着手,
+10-0112,frontend/src/views/NotFoundView/jigsawLayout.ts,139,1,134,1,// 0 を縦の2セルで覆うときは、0 の字面の幅がセルの幅に収まる文字サイズにする。,一部違反,[30-01 / 一部違反] verticalPairInkInsetは幅調整の余白であり文字サイズ自体ではない。幅をセルに収める理由をfontSizeのMath.min側へ移す。,30-01.csv:139:1,照合済み,未着手,
+10-0113,frontend/src/views/NotFoundView/jigsawLayout.ts,147,1,142,1,// 文字を等倍で描くピースの大きさ。これより大きいピースでは、盤面に釣り合うよう文字も同じ比率で大きくする。,一部違反,[30-01 / 一部違反] textScaleBasePieceSizeは等倍基準と読める。盤面に釣り合うという選択理由はtextScale計算へ、画面方針ならSCR-007へ。,30-01.csv:147:1,照合済み,未着手,
+10-0114,frontend/src/views/NotFoundView/jigsawLayout.ts,662,1,646,1,"/**
+ * リンクの外周で、リンクへ食い込む凹みがラベルの字面へ掛かる場合だけ、字面の手前で止まる深さまで浅くする。
+ * 隣接ピースも同じ辺をこの結果から描くため、噛み合わせは保たれる。
+ */",一部違反,[30-01 / 一部違反] keepClearOfLinkLabelの深さ調整は名前と実装で表す。隣接ピースで共有したseamを変更して噛み合わせを保つ理由だけ残す。,30-01.csv:662:1,照合済み,未着手,
+10-0115,frontend/src/views/NotFoundView/jigsawLayout.ts,714,1,698,1,"/** シードから [0, 1) の一様な乱数列を作る mulberry32。 */",一部違反,[30-01 / 一部違反] 乱数の範囲は型・テストで表し、識別可能なmulberry32というアルゴリズム名は実装の出所の手掛かりとして残すか関数名にする。,30-01.csv:714:1,照合済み,未着手,
+10-0116,frontend/src/views/NotFoundView/seamStroke.ts,1,1,1,1,"/**
+ * 継ぎ目の線の色。数字・見出し・導線より前へ出ないよう、1px の淡い線にする。
+ * - `back`: 絵柄の下に敷く線。白地で目的の濃さになる不透明色にし、濃い字面の上でも線が埋もれないようにする。
+ * - `front`: 絵柄の上に重ねる線。同じ色を半透明にし、白地では `back` と同じ見え方のまま、字面の上だけ淡く切れ目を見せる。
+ */",一部違反,[30-01 / 一部違反] 継ぎ目を文字より目立たせない画面方針はSCR-007等の正本へ。JigsawBoardとJigsawSeamOverlayは同じ位置に不透明なbackと半透明のfrontを重ねる。白地ではbackと同じ色のまま字面上だけ淡くする実装理由はPR #442でも確認できるため残す。濃い字面での説明はfront側にまとめる。,30-01.csv:1:1,照合済み,未着手,
+10-0117,frontend/src/views/PlayRecordsView/PlayRecordsScreen/PlayDayList.tsx,18,1,18,1,/** 記録が数千件あっても、開いたときは画面の数枚分だけを描く。 */,一部違反,[30-01 / 一部違反] 40件に制限する理由は全件初期描画を避けること。画面数枚分は実際の表示高次第で保証できず、初期件数側へ理由を移す。,30-01.csv:18:1,照合済み,未着手,
+10-0118,frontend/src/views/PuzzleSelectionView.test.tsx,107,1,107,1,/** 効果音の読み込みを待ち終える。テストの環境には Web Audio API が無いので、待たずに済む。 */,一部違反,[30-01 / 一部違反] launchAppの処理は名前で表せる。Web Audio非対応環境で待たないという制約だけ残す。allSounds:[]で待たないことも明示する。,30-01.csv:107:1,照合済み,未着手,
+10-0119,frontend/src/views/PuzzleSelectionView/GameSelectionGallery.css,140,1,140,1,"/*
+ * 初めに見せる所の絵を描き終えるまでは、同じ列の数で、解いていないピースの面と溝だけを軽く敷く。
+ * 色は `paintZukanSheet` の解いていないピースの面と溝の色に、溝の太さはマスの両端に `ZUKAN_PIECE_GROOVE_WIDTH` の半分ずつに合わせる。
+ */",一部違反,[30-01 / 一部違反] pending時の見え方の説明はCSSで表す。0.039がZUKAN_PIECE_GROOVE_WIDTH=0.078の半分でpaintZukanSheetと合わせる制約は共有値にできなければ残す。,30-01.csv:140:1,照合済み,未着手,
+10-0120,frontend/src/views/PuzzleSelectionView/GameSelectionGallery.css,190,1,190,1,"/*
+ * ピクトグラムは、台紙に載せた別の絵ではなく、ジグソーに刷った絵として見せる。ピースの間の溝を、ピクトグラムの上にも通す。
+ * 絵柄を読みにくくしないよう、絵柄の上の溝は台紙の溝より細く見える濃さに抑える。
+ */",一部違反,[30-01 / 一部違反] 刷った絵として見せる決まりはSCR-001と重複。opacity:0.6を選ぶ理由である絵柄の可読性は該当指定に残す。,30-01.csv:190:1,照合済み,未着手,
+10-0121,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,110,3,107,3,// 周の数だけ複製が並ぶので、中央に近いスライドと、前に近かったスライドだけを書き換える。,一部違反,[30-01 / 一部違反] 近い要素と以前近かった要素だけを更新する手順はnear集合で表す。15周の複製全部を更新しない理由だけ残す。,30-01.csv:110:3,照合済み,未着手,
+10-0122,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide.tsx,30,3,30,3,/** 送り終えて額が止まっているか。止まっている額だけが、台紙の全体を描き、額の中で縦に送れる。 */,一部違反,[30-01 / 一部違反] restingの意味は名前で表す。全体の描画と縦スクロールの選択はwholeSheet分岐・CSSとテストに表し、プロダクト方針はSCR-001へ。,30-01.csv:30:3,照合済み,未着手,
+10-0123,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide.tsx,44,1,42,1,/** 止まった額の中の台紙を、初めに見せる所まで送る。絵が替わったときと止まり直したときだけ送り直し、利用者が送った位置は保つ。 */,一部違反,[30-01 / 一部違反] 初期行に送る処理はscrollPaperToFirstRowとdatasetキーで表す。利用者が手動で送った位置を上書きしない理由だけキー比較の直上に残す。,30-01.csv:44:1,照合済み,未着手,
+10-0124,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures.ts,22,1,21,1,"/**
+ * 額の中のピクトグラムの置き場所。額の中の幅と高さに対する比。`.game-selection__picture` の位置と大きさに合わせる。
+ * 溝の絵は、ピクトグラムの上にだけ重ねるので、この範囲だけを描く。
+ */",一部違反,[30-02 / 一部違反] CSS GameSelectionGallery.css:177の16%・68%と描画範囲を同期する制約は残す。比率・溝の描画範囲の説明は定数とdrawPicturesの引数で表す。台紙に絵を馴染ませる意図はSCR-001にある。,30-02.csv:22:1,照合済み,未着手,
+10-0125,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures.ts,52,1,48,1,/** 額の中の範囲を、台紙の中の範囲にする。台紙が額より低いときは、台紙を額の高さまで伸ばして敷くので、行の高さも伸ばす。 */,一部違反,[30-02 / 一部違反] 座標変換自体はtoSheetAreaと戻り値で表せる。行高の伸長はCSSの台紙描画との同期制約としてrowHeightの直上へ移す。比率計算の言い換えは削除。,30-02.csv:52:1,照合済み,未着手,
+10-0126,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures.ts,162,3,156,3,// 持っている絵へ戻ったときも最後に求めたものとして覚え、それより前に描き始めた途中の絵を捨てる。,一部違反,[30-02 / 一部違反] キー更新の説明は代入で明らか。キャッシュ一致で早期returnする前にキーを更新する理由は非同期競合の制約として残す。framed-sheet-pictures.test.tsが順序の必要性を裏付ける。,30-02.csv:162:3,照合済み,未着手,
+10-0127,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures.ts,208,1,202,1,"/**
+ * 額ごとの、初めに見せる所の絵。送っている間に通り過ぎる額にも中身を見せるため、全ゲームの分を、選んでいるゲームから近い順に描いておく。
+ * 描き終えた絵は、同じゲームの額のすべての複製が使い回す。
+ */",一部違反,[30-02 / 一部違反] SCR-001の次の候補が分かる方針とカルーセルの先行描画の理由は区別する。通過する額の空白を避ける理由をorderFromSelectedの直上に残し、近い順・共有の処理説明はコードに委ねる。,30-02.csv:208:1,照合済み,未着手,
+10-0128,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/SelectedGamePictogram.tsx,30,3,29,3,/** 遊ぶ人が選んだ直後として描くか。描き始めたときの値だけを使い、`true` なら濃淡2色の姿から色を入れる。 */,一部違反,[30-02 / 一部違反] colorsInの真偽による表示はテストと初期化で表せる。後続propsの変更で再開始しない契約は初期値を示す名前へ変更し、残る初期化制約のみ必要ならその箇所へ移す。,30-02.csv:30:3,照合済み,未着手,
+10-0129,frontend/src/views/PuzzleSelectionView/carousel-order.ts,1,1,1,1,/** `items` の並びを輪とみなして、`selectedIndex` のものから近い順に並べる。カルーセルの両隣から先に用意するのに使う。 */,一部違反,[30-02 / 一部違反] 輪上の距離による順序はcarousel-order.test.tsのケース名と期待配列で明示済み。隣の額を先に用意する選択理由は実際に利用する描画側へ移す。,30-02.csv:1:1,照合済み,未着手,
+10-0130,frontend/src/views/PuzzleSelectionView/game-sheet-previews.ts,92,1,91,1,"/**
+ * 台紙を求めるには問題集の全問を並べるので、空いている時間に1ゲームずつ求め、1つ求めるたびに `onFound` を呼ぶ。
+ * 送ったときに先に通る、選んでいるゲームの両隣から求める。
+ */",一部違反,[30-02 / 一部違反] 全問からの台紙導出をidleに分割する理由と先に通る額を優先する理由を残す。onFound呼出頻度・順序はfindNext/orderFromSelectedで表す。,30-02.csv:92:1,照合済み,未着手,
+10-0131,frontend/src/views/PuzzleSelectionView/game-sheet-previews.ts,165,1,163,1,"/**
+ * ゲームごとの、ゲームのホームを開いたときに開く台紙の絵の元。解いた問題のピースには評価の色が付き、最後に解いた問題のあたりを初めに見せる。
+ * 選んでいるゲームの分はすぐ求め、ほかのゲームの分は空いている時間に1つずつ求め、求め終えたものから返す。
+ * `games` はカルーセルに並べる順にする。`selectedGameId` が `undefined` の間は、何も求めない。
+ */",一部違反,[30-02 / 一部違反] 評価色・初期表示・ホームと同じ台紙は画面の決まりとしてSCR-001/002および台紙仕様に置く。即時/idle処理とundefined条件は実装で表す。gamesの並び順はorderFromSelectedの入力制約として当該箇所へ移す。,30-02.csv:165:1,照合済み,未着手,
+10-0132,frontend/src/views/TsumeShogiPlayView.tsx,25,3,25,3,// 問題集を読み込むまでは何も描かない。読み込みは短く、仮の盤を出すと問題の盤に替わるときにちらつく。,一部違反,[30-02 / 一部違反] loading時にnullはテスト278行と実装が表す。仮盤を描かない意図は画面文書へ。読み込みが短いという計測根拠は確認できないため断定を削る。,30-02.csv:25:3,照合済み,未着手,
