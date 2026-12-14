@@ -26,22 +26,14 @@ const { left, top, size, radius, bevel, shadow } = ICE_FLOOR_MAZE_RAISED;
 const right = left + size;
 const bottom = top + size;
 
-/**
- * もろい岩を、角から角へ通るひびで分けた左右の塊。輪郭は岩と同じで、上の面の色だけが違う。
- * ひびのすき間から下の氷が見える。
- */
+/** 割れ目から下の氷が見えるよう、左右の多角形を離して描く。 */
 const brittleHalves = [
   `${left},${top} ${left + size * 0.52},${top} ${left + size * 0.4},${top + size * 0.34} ${left + size * 0.56},${top + size * 0.56} ${left + size * 0.42},${bottom} ${left},${bottom}`,
   `${left + size * 0.62},${top} ${right},${top} ${right},${bottom} ${left + size * 0.52},${bottom} ${left + size * 0.66},${top + size * 0.56} ${left + size * 0.5},${top + size * 0.34}`,
 ] as const;
 const BRITTLE_ROUNDING = 0.06;
-/** 割れ目から左右へ伸びる、細いひび。岩と同じ石が割れかけていると読ませる。 */
 const brittleCrack = `M${left + size * 0.42} ${top + size * 0.3}L${left + size * 0.2} ${top + size * 0.38}M${left + size * 0.6} ${top + size * 0.52}L${left + size * 0.82} ${top + size * 0.46}M${left + size * 0.46} ${top + size * 0.76}L${left + size * 0.26} ${top + size * 0.82}`;
 
-/**
- * 薄い氷と水面は、氷より低い面。真上から見て、立ち上がるものとは逆に、上と左の内側の縁が陰になり、
- * 下と右の内側の縁が光る。縁の幅が深さで、薄い氷は浅く、割れてできた水面は深い。どちらも氷から何も立ち上げない。
- */
 const THIN_ICE_DEPTH = 0.05;
 const WATER_DEPTH = 0.13;
 const NEAR_EDGE = 0.04;
@@ -58,10 +50,7 @@ const floorGrit = [
 ] as const;
 const FLOOR_INSET = 0.05;
 
-/**
- * 雪山。押し寄せた雪が、岩や氷の塊と同じ大きさに盛り上がった止め役。角を大きく丸めて硬い塊と見分ける。
- * 押せる雪（高さの無い、粒の載った面）と一目で分かれるよう、粒は載せず、下と右に幅のある陰と影を付ける。
- */
+/** 押せる雪と固定の雪山が見分けられるよう、雪山は丸みを大きくする。 */
 const MOUND_ROUNDING = 0.3;
 const MOUND_SHADE = 0.13;
 const thinIceTurns = [
@@ -74,13 +63,6 @@ const thinIceTurns = [
 /** 滑る氷の塊の上の面は少し透かし、下のゴールが塊越しに見えるようにする。 */
 const ICE_BLOCK_FACE_OPACITY = 0.9;
 
-/**
- * マスの左上を原点に描き、親がマスの位置へ置く。
- * 盤面と同じく真上から見た絵にし、手前の側面は描かない。滑っていった先で何が起きるかを、高さで読ませる。
- * 氷から立ち上がるもの（もろい岩・雪山・滑る氷の塊）は、下と右の縁が暗く、右下へ影を落とす。硬い塊（もろい岩・滑る氷の塊）は上と左の縁も明るい。
- * 入って止まるもの（床・雪）は縁取りも影も持たない。薄い氷と水面は、縁取りの明暗が逆の、氷より低い面。
- * もろい岩の左右の塊（`data-brittle-half`）と薄い氷の破片（`data-thin-ice-shard`）は、1つずつ動かせる。
- */
 export function IceFloorMazeCellFace({
   kind,
   clipIds,
@@ -94,6 +76,7 @@ export function IceFloorMazeCellFace({
       return (
         <>
           {renderRaisedShadow()}
+          {/* 左右の塊を崩れるときに別々に動かす。 */}
           {brittleHalves.map((points, index) => (
             <g key={points} data-brittle-half={index} style={splitPieceStyle}>
               <polygon
@@ -139,6 +122,7 @@ export function IceFloorMazeCellFace({
         <g
           transform={`translate(${turn.mirrorX ? 1 : 0} ${turn.mirrorY ? 1 : 0}) scale(${turn.mirrorX ? -1 : 1} ${turn.mirrorY ? -1 : 1})`}
         >
+          {/* 割れた破片を個別に動かす。 */}
           {clipIds.thinIceShards.map((clipId, index) => (
             <g
               key={clipId}
@@ -322,7 +306,10 @@ function renderRaisedBlock(
   );
 }
 
-/** 親が裏返して置くときは `turn` を渡し、裏返した後に陰が上と左へ来るよう、逆の縁に描く。 */
+/**
+ * 氷より低い面は立ち上がるものと逆に上・左を陰にする。
+ * 親が裏返すときも光源が変わらないよう、turn に応じて縁を反転する。
+ */
 function renderSunken(
   surface: string,
   shaded: string,

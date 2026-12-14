@@ -20,7 +20,7 @@ import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
-// 右はゴールを通り過ぎて 19 で止まり、19 から行ける 15・5・7 のどこからもゴールで止まれない（詰み）。
+// 停止点19から到達できる15・5・7のどこからもゴールに止まれない詰み通知用の盤面。
 vi.mock("@/games/ice-floor-maze/problem-selection", async () => {
   const { parseIceFloorMazeBoard } = await import(
     "@/games/ice-floor-maze/puzzle/board"

@@ -167,11 +167,7 @@ export const slideOperationExample = defineExample(
   ["right", "down"],
 );
 
-/**
- * もうゴールに止まれないことを知らせる盤面。ゴールの先にも隣にも止め役が無く、どう滑ってもゴールを通り過ぎる。
- * ルールの例（`goalRuleExamples` の右）を右へ滑らせ、ゴールを通り過ぎた後の姿。
- * ゴールが雪山で埋まった盤面では、本番と同じくゴールの印を描かず、止まれないわけが図から読めないので使わない。
- */
+/** 雪山でゴールが埋まると印が消えて詰みの理由を図から読めないため、ゴールを通過した盤面を使う。 */
 function createTrappedFigure() {
   const { board, start, goal } = goalRuleExamples[1];
   const direction = "right";

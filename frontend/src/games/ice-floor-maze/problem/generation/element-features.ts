@@ -236,10 +236,6 @@ export function createElementContext(
   };
 }
 
-/**
- * 今の盤面を見たとおりに滑らせて止まるマス（研究用の滑りの表 `tables`）。止め役（塊を含む）の手前で止まり、床・雪に入ると
- * そこで止まる。雪を押し出せるか・塊を押せるかは見ない。
- */
 function findVisibleSlideEnd(
   rules: ElementRules,
   layout: Layout,
@@ -261,6 +257,7 @@ function findVisibleSlideEnd(
   return current;
 }
 
+// 物理的に押せるかではなく、見た目から予想される止まり先だけを読むための近似。
 function createPlausibility(
   space: StateSpace,
 ): (state: number, direction: number, target: number) => boolean {
@@ -397,7 +394,6 @@ function listSolutionOptions(
   return positions[state] === goal ? steps : null;
 }
 
-/** 選択肢の性質（向き・詰みか遠回りか・もっともらしいか）を2手先まで並べた符号。状態の番号は盤面ごとに違うので使わない。 */
 function formatOptionProfile(
   steps: readonly SolutionStep[] | null,
 ): string | null {
@@ -419,10 +415,6 @@ function formatOptionProfile(
     .join("|");
 }
 
-/**
- * 解（状態の列 `states` と向きの列 `directions`）の各手で、それより前の自分の手が作った地形を使うこと（研究用 v5 の
- * `dependency_trace`）。同じ手で同じマスを2通りに使うときは、止め役として使う方を数える。
- */
 function traceSelfMadeUses(
   space: StateSpace,
   states: readonly number[],
@@ -454,6 +446,7 @@ function traceSelfMadeUses(
     if (getBehavior(initial[end]!) !== getBehavior(before.kinds[end]!)) {
       use("pass", end);
     }
+    // 同じ手で同じマスを通過と止め役の両方に使った場合は、止め役として数える。 後の use("stop", ...) で上書きする。
     if (getBehavior(before.kinds[end]!) !== BEHAVIOR_STOP_IN) {
       const stopper = rules.beyond[direction]![end]!;
       if (stopper >= 0 && getBehavior(initial[stopper]!) !== BEHAVIOR_STOPPER) {
@@ -539,7 +532,7 @@ function describeMove(
   };
 }
 
-/** 詰みの状態で、要素を変えない滑りだけで行けるどの状態からも、要素を変えない滑りでその状態へ戻れるか（閉じ込め）。 */
+/** 同じ配置のまま行ける全状態から元の状態へ戻れるか、逆向きの探索で確かめる。 */
 function isConfined(space: StateSpace, state: number): boolean {
   const { layoutIds } = space;
   const layout = layoutIds[state]!;
@@ -902,11 +895,7 @@ function measurePrecedence(
   };
 }
 
-/**
- * 静的な盤面の近い解（最短+`NEAR_PATH_EXTRA_MOVES` 手以内）を、元の規則で入力して試す。静的な盤面の状態と元の規則の状態の組を
- * 手数の層ごとにたどり、組ごとに元の規則での最少手数を持つ。近い解は、すぐ前の停止点へ戻る手を除けば同じ停止点を二度通らない
- * （二度通る解は最短より3手以上長い）。
- */
+/** 静的な近い解を元の規則で同時に探索する。直前・現在の静的状態と実状態の組ごとに、実際の最少手数を持つ。直前への逆戻り以外の再訪は最短+2手の範囲外となる。 */
 function solveStatic(
   free: StateSpace | null,
   goal: number,
@@ -1086,6 +1075,7 @@ export function measureElementMetrics(
   );
   const useCount = moves.reduce((sum, item) => sum + item.useEventCount, 0);
 
+  // 地形を中立化した前後の状態番号は一致しないため、選択肢の比較に状態番号を使わない。
   const profile = formatOptionProfile(steps);
   const roles = Array.from(
     { length: elementCount },

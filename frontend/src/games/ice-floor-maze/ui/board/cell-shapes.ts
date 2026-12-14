@@ -1,10 +1,7 @@
 import type { IceFloorMazePoint } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import { roundIceFloorMazeCoordinate } from "@/games/ice-floor-maze/ui/board/path-coordinate";
 
-/**
- * マスに載る形。どれもマスの左上を原点とする1マス=1単位の座標で表す。
- * 盤面は真上から見た絵で、光は左上から当たる。形ごとの高さの読ませ方は `IceFloorMazeCellFace` に書く。
- */
+/** 各形の座標もマスの左上を原点とし、1マスを1単位とする。 */
 
 export const iceFloorMazeBrittleHalfTiltSigns = [-1, 1] as const;
 
@@ -39,7 +36,6 @@ export const iceFloorMazeThinIceShardPolygons = crackBranches.map(
   },
 );
 
-/** 割れるときに、各破片が沈みながら離れる向き。 */
 export const iceFloorMazeThinIceShardDirections = [
   { x: 0.8, y: -0.4 },
   { x: 0, y: 1 },
@@ -84,7 +80,6 @@ function createIceFloorMazeBlobPath(points: readonly Point[]): string {
   return `M${roundIceFloorMazeCoordinate(start[0])} ${roundIceFloorMazeCoordinate(start[1])}${segments.join("")}Z`;
 }
 
-/** 崩れた跡の石くず。影を落とさない低いかけら。 */
 export const iceFloorMazeRubbleChips: readonly string[] = [
   createIceFloorMazeBlobPath([
     [0.18, 0.24],
@@ -128,7 +123,6 @@ export const iceFloorMazeSnowDrift = createIceFloorMazeBlobPath([
   [0.16, 0.86],
   [0.06, 0.52],
 ]);
-/** 雪の粒。高さの無いざらついた面だと読ませる、小さな点。`[x, y]`。 */
 export const iceFloorMazeSnowGrains = [
   [0.3, 0.28],
   [0.52, 0.22],
@@ -151,6 +145,5 @@ export const ICE_FLOOR_MAZE_RAISED = {
   shadow: 0.09,
 } as const;
 
-/** 水面のさざ波。氷ではなく水だと読ませる、2本の短い波。沈んだ面の中に収める。 */
 export const iceFloorMazeWaves =
   "M0.3 0.46q0.07 -0.07 0.14 0t0.14 0M0.48 0.7q0.07 -0.07 0.14 0t0.14 0";

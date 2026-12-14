@@ -26,16 +26,13 @@ export type IceFloorMazeMoveCountFlow = {
   moveCount: number;
 };
 
-/**
- * 流れの図の盤面。本番のセッションが受ける最も小さい形（3マス四方）の氷にし、駒は右上から始める。
- * 左へは滑り、右へは壁で動けない。ゴールは問題の形に要るだけで、手数の数え方には関わらないので、図には描かない。
- */
 export const moveCountFlowBoard: IceFloorMazeBoard = parseIceFloorMazeBoard([
   "...",
   "...",
   "...",
 ]);
 
+// ゴールは本番の問題型に必須だが、手数の数え方の図には描かない。
 const flowProblem = { board: moveCountFlowBoard, start: 2, goal: 6 };
 
 function createMoveCountFlow(

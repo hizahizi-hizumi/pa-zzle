@@ -132,21 +132,18 @@ describe("assertIceFloorMazeProblem", () => {
   });
 });
 
-// 開始位置 3 から下・右の2手でゴール 8 に止まる。
 const elementProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.b", ".c.", "...", "x.x"]),
   start: 3,
   goal: 8,
 };
 
-// 開始位置 3 から右へ滑らせると薄い氷を抜けて 5 で止まり、下へ滑らせると床 8 に入って止まる。
 const floorProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.b", ".c.", "..o", "x.x"]),
   start: 3,
   goal: 7,
 };
 
-// 開始位置 3 から右は隣に接した塊を押すので動かず、下・右の2手でゴール 8 に止まる。
 const snowBlockProblem: IceFloorMazeProblem = {
   board: parseIceFloorMazeBoard(["#.s", ".m.", "...", "x.x"]),
   start: 3,

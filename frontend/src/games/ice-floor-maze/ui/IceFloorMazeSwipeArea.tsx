@@ -3,13 +3,6 @@ import { type PointerEvent, type ReactNode, useRef } from "react";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 import { cn } from "@/lib/utils";
 
-/**
- * 指のスワイプを受ける範囲。
- * - `whole`: 領域の全体で受け、領域の全体で画面のスクロールを止める。送らない画面（プレイ画面・チュートリアル）で使う。
- * - `start-targets`: 指のスワイプは、子に置いた `SWIPE_START_TARGET_ATTRIBUTE` の付いた要素の上で始めたときだけ受ける。
- *   その要素がスクロールを止め（`touch-action: none`）、ほかの所では指で画面を送れるようにする。送る画面（遊び方）で使う。
- *   マウスとペンは `whole` と同じく全体で受ける。
- */
 type IceFloorMazeSwipeTouchArea = "whole" | "start-targets";
 
 type IceFloorMazeSwipeAreaProps = {
@@ -50,7 +43,7 @@ function startsOnTapControl(target: EventTarget): boolean {
   );
 }
 
-/** `start-targets` の領域で、指のスワイプを始められる所に付ける属性。付けた要素は、自分でスクロールを止める。 */
+/** start-targets では親がスクロールを止めないため、この属性を付ける側で touch-action: none を指定する。 */
 export const SWIPE_START_TARGET_ATTRIBUTE = "data-swipe-start-target";
 
 function startsOnSwipeStartTarget(target: EventTarget): boolean {

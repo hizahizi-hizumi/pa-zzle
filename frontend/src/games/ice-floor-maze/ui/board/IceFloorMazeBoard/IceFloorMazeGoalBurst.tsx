@@ -8,10 +8,6 @@ type IceFloorMazeGoalBurstProps = {
   ref: Ref<SVGCircleElement>;
 };
 
-/**
- * 親がゴールのマスの中心へ置く。
- * 広がる輪は周りのマスの要素の上に重ねて見せるので、ゴールの印とは別に、マスに載る要素より上の層に描く。
- */
 export function IceFloorMazeGoalBurst({ ref }: IceFloorMazeGoalBurstProps) {
   return (
     <circle

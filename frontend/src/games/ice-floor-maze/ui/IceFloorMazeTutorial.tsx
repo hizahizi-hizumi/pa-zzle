@@ -83,7 +83,6 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-/** 盤面は滑りの間の動きを自分で描くので、チュートリアルは滑っている間を待たない。 */
 function ignoreSlideAnimationActivity(): void {}
 
 function getSlideAnimationMs({ slide }: IceFloorMazeTutorialMove): number {
@@ -208,7 +207,7 @@ export function IceFloorMazeTutorial({
     }
   });
 
-  // 本番と同じく矢印キーでも滑らせる。チュートリアルは画面全体を覆うので、開いて解いている間はどこにフォーカスがあっても受ける。
+  // チュートリアルは画面全体を覆うため、盤面のフォーカスに限定しない。
   useEffect(() => {
     if (!open || !playing) {
       return;
@@ -285,7 +284,6 @@ export function IceFloorMazeTutorial({
             goal,
             slide: move.slide,
             isClearingMove: next.phase === "solved",
-            // どう滑ってもゴールに止まれなくなる所の無い盤面なので、もう止まれないことを知らせる場面は無い。
             entersTrap: false,
           })
         : null,
@@ -362,6 +360,7 @@ export function IceFloorMazeTutorial({
                   clearing={!showsGoal && progress.phase === "solved"}
                   cue={solving ? cue : null}
                   spotlitCells={solving ? spotlitCells : []}
+                  // 手を引く間の入力抑止は時刻で管理するため、盤面の滑り完了通知を使わない。
                   onSlideAnimationActivityChange={ignoreSlideAnimationActivity}
                   onClearAnimationComplete={handleClearAnimationComplete}
                 />

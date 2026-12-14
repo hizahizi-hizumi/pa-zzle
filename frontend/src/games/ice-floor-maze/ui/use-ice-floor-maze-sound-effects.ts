@@ -35,14 +35,9 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 駒が氷の上を滑り出す、軽いこすれの音。1プレイで何十回も鳴るので短く小さくし、滑る距離によらず同じ音にする。 */
 const slidSound = defineSoundEffect(slidSoundUrl);
 
-/**
- * 駒が氷の上を滑り続ける、乾いた擦れの音。滑り出しの音は短いので、長く滑る手ではこれを重ね、滑っている間じゅう音が続くようにする。
- * 滑る時間に近い長さの方を選び、再生の速さで滑りが止まる時刻のあたりに鳴り終わらせる（揺らぎの分だけ前後する）。
- * 滑り出しの音より小さくする。`durationMs` は音声ファイルの長さで、`scripts/assets/ice_floor_maze_glide_sounds.py` の `duration` と同じ値。
- */
+/** durationMs は scripts/assets/ice_floor_maze_glide_sounds.py の音声生成時間と同期させる。 */
 const glideSounds = [
   { sound: defineSoundEffect(glidedShortSoundUrl), durationMs: 170 },
   { sound: defineSoundEffect(glidedLongSoundUrl), durationMs: 300 },
@@ -51,33 +46,19 @@ const GLIDE_SOUND_MIN_DISTANCE = 3;
 
 const stoppedSound = defineSoundEffect(stoppedSoundUrl);
 
-/**
- * 駒が床に入って止まる、ざらついた面に擦れて止まる短い音。何にもぶつからずに止まるので、止まる音（こつん）の代わりに鳴らし、
- * 岩の手前で止まったのか床で止まったのかを耳でも分ける。
- */
 const floorStoppedSound = defineSoundEffect(floorStoppedSoundUrl);
 
 const blockedSound = defineSoundEffect(blockedSoundUrl);
 
 const rockCrumbledSound = defineSoundEffect(rockCrumbledSoundUrl);
 
-/**
- * 雪を押し寄せる、くぐもったざくっという音。駒が雪のマスに入り、雪が押し出され始める時刻に、止まる音の代わりに鳴らす。
- * 駒は雪のあったマスで柔らかく止まるので、こつんとは鳴らさない。
- */
 const snowPushedSound = defineSoundEffect(snowPushedSoundUrl);
 
-/**
- * 押された滑る氷の塊が氷の上を擦って滑り、止め役に当たって止まる音。駒は塊と一緒に止まるので、止まる音の代わりに鳴らす。
- * 音声ファイルは短い擦れから始まり `BLOCK_STOPPED_SOUND_LEAD_MS` 後に当たるので、塊が止まる時刻よりその分だけ早く鳴らし始める。
- * 駒が塊に触れる前には鳴らし始めない。
- */
 const blockStoppedSound = defineSoundEffect(blockStoppedSoundUrl);
 const BLOCK_STOPPED_SOUND_LEAD_MS = 40;
 
 const iceCrackedSound = defineSoundEffect(iceCrackedSoundUrl);
 
-/** ゴールの上を止まらずに通り過ぎた音。クリアの音より小さく短い。 */
 const goalPassedSound = defineSoundEffect(goalPassedSoundUrl);
 
 const clearedSound = defineSoundEffect(clearedSoundUrl);
@@ -97,8 +78,7 @@ const iceFloorMazeSounds: readonly SoundEffect[] = [
 ];
 
 function playSlideSounds(slide: IceFloorMazeLastSlide, goal: number | null) {
-  // 動きを減らす設定では駒が終点へ飛び、変わったマスも変わった後の姿ですぐ描かれるので、
-  // 滑る音・擦れの音とゴールの通過の音は鳴らさず、止まり方の音と、割れた薄い氷の音1つだけをすぐ鳴らす。
+  // 動きを減らす設定では駒が終点へ飛び、地形もすぐ変化後の姿になるため、途中の音を省く。
   const reducedMotion = prefersReducedMotion();
   const distance = slide.path.length;
   const stopDelayMs = reducedMotion

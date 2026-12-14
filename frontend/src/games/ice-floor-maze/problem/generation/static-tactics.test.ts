@@ -31,7 +31,6 @@ function createGraph(rows: readonly string[], start: number) {
 }
 
 describe("createStaticBoardGraph", () => {
-  // 床・岩・盤面の端の扱いを壊すと落ちる無作為な盤面。1つの盤面で、どの停止点からも4つの向きを確かめる。
   const random = createProblemSeededRandom("ice-floor-maze:static-floor");
   const rows = Array.from({ length: 7 }, () =>
     Array.from({ length: 6 }, () => {
@@ -66,8 +65,8 @@ describe("createStaticBoardGraph", () => {
 
 describe("measureStaticFloors", () => {
   describe("止まる床・おとりの床・効かない床が1つずつある場合", () => {
-    // 最短の道筋は 下・左・下・右・上・左。5手目の上は床 19 に入って止まる（氷なら 13・7・1 と上まで滑る）。
-    // 1手目の候補の左は床 12 に入って止まり、最短の道筋から外れる（おとり）。床 4 は上の外壁の手前で、氷でも同じに止まる。
+    // 床19は最短経路で使う床。
+    // 床12はおとり、床4は外壁の手前なので氷でも止まり方が変わらない。
     const rows = ["..#.o#", "..#...", "o..##.", ".o#.#.", "......", "..#.##"];
     const graph = createGraph(rows, 11);
 

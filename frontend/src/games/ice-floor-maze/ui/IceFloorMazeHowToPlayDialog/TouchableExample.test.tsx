@@ -308,7 +308,7 @@ describe("TouchableExample", () => {
     test("ゴールで止まると完成と言い、本番の完成の音へ進むこと", () => {
       swipe(40, 0);
       const shown = [getPieceCell(), getHint(), getCaption()];
-      // 動けない環境では完成演出がすぐ終わるので、完成の音を鳴らす進み（clearing）を通ったことを確かめる。
+      // 動きを減らす環境では完成演出がすぐ終わるため、最終状態ではなく履歴で確認する。
       const soundProgresses = vi
         .mocked(useIceFloorMazeSoundEffects)
         .mock.calls.map(([, , , progress]) => progress);

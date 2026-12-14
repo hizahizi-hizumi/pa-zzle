@@ -8,7 +8,6 @@ import {
 import problemPoolJson from "@/games/ice-floor-maze/problem/problem-pool.json";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/** `seed` は盤面そのものの符号なので、実行時に生成器・難易度分析を走らせずに問題を復元できる。 */
 export type IceFloorMazeProblemPoolEntry = readonly [
   seed: string,
   width: number,

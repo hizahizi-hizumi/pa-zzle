@@ -35,7 +35,6 @@ import {
 import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
-/** 分析し直して分類を確かめる、各レベルの先頭の問題の数。全問は `generate:ice-floor-maze-pool -- --verify` で確かめる。 */
 const classifiedSampleSize = 24;
 
 const compositionByKinds = new Map([
@@ -56,7 +55,6 @@ const kindNotationByCode = new Map([
   [CELL_BLOCK, "m"],
 ]);
 
-/** 全問で毎回確かめる軽い性質。分類の採用条件（条件1・2・おとり）は重いので、各レベルの先頭の問題だけで確かめる。 */
 function listStructuralViolations(
   difficulty: IceFloorMazeDifficulty,
   { problem, optimalMoveCount, identity }: IceFloorMazePooledProblem,

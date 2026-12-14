@@ -11,17 +11,6 @@ import {
 } from "@/games/ice-floor-maze/problem/generation/static-tactics";
 import type { ProblemRandom } from "@/games/problem-seed";
 
-/**
- * 氷と岩だけの問題の山登り（研究用の生成 v2 の目的関数 `tactic_score`・`evaluate_tactics` と、v1 の `Searcher` の山登り）。
- * 研究用と違い、駒が通らないマス（盤面の外になるマス）を v4 と同じく減点する。
- */
-
-/**
- * 手筋の重みと、効き目の上限（その数を超えても点が増えない）。研究用 v2 の `Weights` に、滑りの手触りを足した。
- * - `slide` / `slideCap`: 最短の道筋の滑りの長さの平均（`slideCap` まで）の重み。
- * - `maximumShortSlideShare` / `maximumChoicelessStair`: 1マスだけの滑りの割合と選択肢の無い階段の長さの上限。超えた分を
- *   `constraint` で減点する。既定の重みは研究用 v2 と同じ点になるよう、手触りを点にしない。
- */
 export type TacticWeights = {
   stopper: number;
   passLure: number;
@@ -123,7 +112,6 @@ const baseWeightOfZeroTag: Partial<Record<TacticWeightName, number>> = {
 };
 const FORBIDDEN_WEIGHT = -4;
 
-/** 必須のタグの重みを強め、含めないタグの重みを負にする（研究用 v2 の `weights_for`）。 */
 export function createTacticWeights(
   required: readonly StaticTacticTag[],
   forbidden: readonly StaticTacticTag[],
@@ -191,7 +179,6 @@ export type TacticFloorRecipe = {
   minimumReadingDepth: number;
 };
 
-/** 床の採用条件を満たさない1つあたりの減点を、手触りの条件の何倍にするか。手筋の点で埋め合わせられないようにする。 */
 const FLOOR_SHORTFALL_FACTOR = 3;
 
 function countFloorShortfalls(
@@ -231,11 +218,6 @@ export type TacticEvaluation = {
   shortest: number;
 };
 
-/**
- * 範囲の最短手数で止まれるゴールのうち、手筋の点が最もよいもの（研究用 v2 の `evaluate_tactics`）。
- * 長さには点を与えず、範囲に届かない盤面は長さだけで比べて罰を与える。読み深さの点は重いので、
- * 手筋の点の高い順に、読み深さの点を足しても勝てないゴールは調べない。
- */
 function evaluateTacticBoard(
   width: number,
   height: number,
@@ -292,6 +274,7 @@ function evaluateTacticBoard(
   let best: TacticEvaluation | null = null;
   for (const candidate of scored) {
     let { score } = candidate;
+    // 重い読み深さの評価を加えても最高点を超えない候補は省く。
     if (best && score + readBonus <= best.score) {
       break;
     }
@@ -348,10 +331,6 @@ export type TacticSearchResult = {
   shortest: number;
 };
 
-/**
- * 悪くならなければ受理する山登りで、点が最もよかった盤面を返す（研究用 v1 の `Searcher` の `hc`）。
- * 範囲の最短手数で止まれる位置が一度も無ければ `null`。
- */
 export function searchTacticProblem(
   recipe: TacticRecipe,
   random: ProblemRandom,
@@ -433,13 +412,10 @@ export function searchTacticProblem(
   }
   let score = evaluate(rock, floor, start);
 
-  /**
-   * 床の追加・削除・移動（各1/3）。床の数を範囲に保ち、開始位置と岩には置かない。置く先は、今の盤面で到達できる滑りが
-   * 通り抜けるマス（そこに置けば止まり方が変わるマス）から選ぶ。
-   */
   function mutateFloor(range: TacticFloorRecipe): Uint8Array {
     const next = floor.slice();
     const placed = listIce(rock).filter((cell) => next[cell] === 1);
+    // 床を置いて止まり方が変わる位置だけを候補にする。
     const free = listPassedStaticCells(
       createStaticBoardGraph(width, height, rock, start, null, floor),
     ).filter((cell) => next[cell] === 0);

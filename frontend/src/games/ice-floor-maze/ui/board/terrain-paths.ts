@@ -22,7 +22,6 @@ function formatCellSquare(x: number, y: number): string {
   return `M${x} ${y}h1v1h-1Z`;
 }
 
-/** 外壁はこの形の縁を太く描いて、マスの外側へはみ出させる。 */
 export function createIceFloorMazeDrawnCellPath(
   board: IceFloorMazeBoard,
 ): string {
@@ -140,10 +139,7 @@ export function createIceFloorMazeBoundaryPath(
     .join("");
 }
 
-/**
- * 隣り合うマスをつないだ、ひと続きの塊の形。各マスを `inset` だけ内へ寄せた四角にし、上下左右に隣り合うマスの間を埋める。
- * 2×2 に固まったマスの真ん中のすき間も埋める。丸い角は、描く側が同じ色の太い線で付ける。
- */
+/** 各マスを内側へ寄せた矩形にし、上下左右の隣接間と2×2の中央の隙間を埋めて連結形状を作る。 */
 export function createIceFloorMazeMassPath(
   board: Pick<IceFloorMazeBoard, "width" | "height">,
   isMassCell: (cellIndex: number) => boolean,

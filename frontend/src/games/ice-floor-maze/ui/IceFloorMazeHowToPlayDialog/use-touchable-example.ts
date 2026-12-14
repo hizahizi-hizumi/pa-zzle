@@ -37,7 +37,7 @@ export function useTouchableExample(
   );
   // 1回の描画の間に続けて手を受けても、次の手を今の姿へ当てるため、姿を同時に持つ。
   const boardRef = useRef(board);
-  // 手の番号。本番と同じく、手ごとに変え、盤面の動きと効果音に別の手として渡す。
+  // 盤面と効果音が同じ操作を二重に処理しないよう、操作ごとに別の id を渡す。
   const inputIdRef = useRef(0);
   const [lastSlide, setLastSlide] = useState<IceFloorMazeLastSlide | null>(
     null,

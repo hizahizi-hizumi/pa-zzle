@@ -59,7 +59,7 @@ const firstFreePlayStop = cellAt(0, 1);
 
 const nextStepCueEnoughMs = 1500;
 
-/** 最初の手順の滑り（3マス）を滑り終えるのに十分で、次の印に替わるまでの間より短い時間。 */
+/** 滑り完了と次の印への切り替えの間を検査するため、その間の時刻を選ぶ。 */
 const slideFinishedMs = 500;
 
 const longIdleMs = 10000;

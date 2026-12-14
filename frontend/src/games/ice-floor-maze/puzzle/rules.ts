@@ -46,7 +46,7 @@ const stopperCells: ReadonlySet<IceFloorMazeStateCell> = new Set([
   "snow-mound",
 ]);
 
-/** 滑る氷の塊はマスではなく状態の `blocks` で持つので、`isIceFloorMazeBlockedCell` で確かめる。 */
+/** 滑る氷の塊は盤面のマスではなく状態に載るため、塊も含む判定には isIceFloorMazeBlockedCell を使う。 */
 export function isIceFloorMazeStopperCell(
   cell: IceFloorMazeStateCell,
 ): boolean {

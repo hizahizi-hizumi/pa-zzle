@@ -32,7 +32,7 @@ export function IceFloorMazeCellClipPaths({
         <clipPath
           key={ids.thinIceShards[index]}
           id={ids.thinIceShards[index]}
-          // 形の外接矩形を 0〜1 とした `clipPath`。切り出す形の大きさによらず使える。
+          // 切り出す形の大きさと独立に使うため、外接矩形を基準にする。
           clipPathUnits="objectBoundingBox"
         >
           <polygon points={formatIceFloorMazePolygon(polygon)} />
