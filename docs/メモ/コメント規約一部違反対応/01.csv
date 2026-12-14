@@ -1,0 +1,484 @@
+id,path,original_line,original_column,current_line,current_column,comment,verdict,reason_and_action,source_records,position_status,status,notes
+01-0001,frontend/src/games/ice-floor-maze/diagnostics.ts,40,5,40,5,// 分類と特徴は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。,一部違反,[12-01 / 一部違反] readDetailsの形検査は実装と重複。診断の写しを再計算せずidentityだけで復元する理由は残す候補。,12-01.csv:40:5,照合済み,未着手,
+01-0002,frontend/src/games/ice-floor-maze/play-record.ts,45,1,45,1,"/**
+ * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
+ *   速さの基準時間に使う描くマスと要素（もろい岩・薄い氷）の数も、ここから数え直す（版 `""1""` は幅 × 高さのマスと要素0）。
+ * - `performance`: そのプレイで起きた事実と、問題集から外れても評価できるよう残す最短手数。
+ *   評価点・評価段階・基準との差は保存せず、現在の評価規則で導出する。
+ */",一部違反,[12-01 / 一部違反] 旧生成器の記録を読むが再プレイ不可とする契約は記録仕様・テストへ。保存項目は型で表現済み。最短手数を保存する理由は記録仕様へ。,12-01.csv:45:1,照合済み,未着手,
+01-0003,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.test.ts,29,1,23,1,// 右はゴールを通り過ぎて 19 で止まり、19 から行ける 15・5・7 のどこからもゴールで止まれない（詰み）。,一部違反,[12-01 / 一部違反] 右のゴール通過と停止19はpassedGoalテストに重複。19からの到達範囲とゴール不能は詰み通知用fixtureの非自明な前提なので、その部分だけ残すか到達性テストで表現する。,12-01.csv:29:1,照合済み,未着手,
+01-0004,frontend/src/games/ice-floor-maze/play/use-ice-floor-maze-play.ts,88,1,79,1,"/**
+ * プレイ・チュートリアル・遊び方の例で、盤面の滑り・変化・音を同じ反応にするため共有する。
+ * `goal` の無い盤面（遊び方の例）では、ゴールを通り過ぎたことにしない。
+ */",一部違反,[12-01 / 一部違反] goal !== null の分岐は実装と同義。共有理由はチュートリアル・遊び方の共通契約にあるため、必要なら共通化の設計文書へ。,12-01.csv:88:1,照合済み,未着手,
+01-0005,frontend/src/games/ice-floor-maze/problem-selection.test.ts,38,1,38,1,/** 分析し直して分類を確かめる、各レベルの先頭の問題の数。全問は `generate:ice-floor-maze-pool -- --verify` で確かめる。 */,一部違反,[12-01 / 一部違反] classifiedSampleSizeとsliceで24件の意味を表現済み。全件検証の別経路の参照はpackage.jsonと難易度.md §22.2で確認できるため検証手順に集約。,12-01.csv:38:1,照合済み,未着手,
+01-0006,frontend/src/games/ice-floor-maze/problem-selection.test.ts,60,1,59,1,/** 全問で毎回確かめる軽い性質。分類の採用条件（条件1・2・おとり）は重いので、各レベルの先頭の問題だけで確かめる。 */,一部違反,[12-01 / 一部違反] listStructuralViolationsの列挙と全問/サンプルのテストで範囲を表現済み。分析を限定する理由は難易度.mdの生成検証の実測を参照し、必要なら検証手順へ。,12-01.csv:60:1,照合済み,未着手,
+01-0007,frontend/src/games/ice-floor-maze/problem-selection.ts,11,1,11,1,/** 問題集は生成時に難易度を判定済みで、盤面そのものと最少手数を持つため、プレイ時には生成・難易度分析を走らせない。 */,一部違反,[12-01 / 一部違反] selectProblemPoolEntry・restoreIceFloorMazePoolEntryと保存済み最短手数はコードで読める。プレイ時に重い分析を避ける理由は難易度.md §8・§12、診断との分担はgame-structure.mdへ集約。,12-01.csv:11:1,照合済み,未着手,
+01-0008,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,303,1,239,1,"/**
+ * 今の盤面を見たとおりに滑らせて止まるマス（研究用の滑りの表 `tables`）。止め役（塊を含む）の手前で止まり、床・雪に入ると
+ * そこで止まる。雪を押し出せるか・塊を押せるかは見ない。
+ */",一部違反,[12-01 / 一部違反] findVisibleSlideEndのKIND_STOPPER/BLOCKとkind!==KIND_PASSは実装で読める。物理遷移と異なり押せるかを調べない近似の理由はcreatePlausibilityと関係があるため、そちらに理由だけ残す。研究名は移植資料へ。,12-01.csv:303:1,照合済み,未着手,
+01-0009,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,470,1,400,1,/** 選択肢の性質（向き・詰みか遠回りか・もっともらしいか）を2手先まで並べた符号。状態の番号は盤面ごとに違うので使わない。 */,一部違反,[12-01 / 一部違反] formatOptionProfileのdirection/kind/plausibleとthenの符号化は実装で表現済み。中立化前後で状態番号が異なるため比較に使わない理由はmeasureElementMetricsのprofile比較に近い位置に残す。,12-01.csv:470:1,照合済み,未着手,
+01-0010,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,492,1,422,1,"/**
+ * 解（状態の列 `states` と向きの列 `directions`）の各手で、それより前の自分の手が作った地形を使うこと（研究用 v5 の
+ * `dependency_trace`）。同じ手で同じマスを2通りに使うときは、止め役として使う方を数える。
+ */",一部違反,[12-01 / 一部違反] states/directionsとtraceSelfMadeUsesの名称は重複。Mapで同じマスを後勝ちにしstopをpassより優先する非自明な処理はuseの呼出順の近くに理由を置くか両方に該当するテストへ。研究名は移植資料へ。,12-01.csv:492:1,照合済み,未着手,
+01-0011,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,612,1,542,1,/** 詰みの状態で、要素を変えない滑りだけで行けるどの状態からも、要素を変えない滑りでその状態へ戻れるか（閉じ込め）。 */,一部違反,[12-01 / 一部違反] isConfinedは同じlayoutで往復可能かを逆向き探索で判定するので手続きの要約は有用。ただし詰みであることは関数自身の条件ではなく呼出側branch.kind===2の文脈。分離して説明し境界テストへ。,12-01.csv:612:1,照合済み,未着手,
+01-0012,frontend/src/games/ice-floor-maze/problem/generation/element-features.ts,991,1,905,1,"/**
+ * 静的な盤面の近い解（最短+`NEAR_PATH_EXTRA_MOVES` 手以内）を、元の規則で入力して試す。静的な盤面の状態と元の規則の状態の組を
+ * 手数の層ごとにたどり、組ごとに元の規則での最少手数を持つ。近い解は、すぐ前の停止点へ戻る手を除けば同じ停止点を二度通らない
+ * （二度通る解は最短より3手以上長い）。
+ */",一部違反,[12-01 / 一部違反] 近い解を実規則で同時探索する手続きの要約と即時逆戻り以外の再訪が予算外という枝刈り根拠は必要。キーはprevious/current/realの3値なので「組」の説明は正確化し、最短+2の境界をテストで確かめる。,12-01.csv:991:1,照合済み,未着手,
+01-0013,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,377,1,339,1,"/**
+ * 問題集の挑戦の点。自作依存の点と見た目どおりの読みを主にし、おとりを少し足す。長く滑る解と、岩の少ない盤面を良しとする。
+ * 自作依存の点は帯の上限で頭打ちにする（上限を超えた分は採用条件の不足として減点するだけでは、滑る氷の塊のように点を上げやすい
+ * 要素で山登りが帯の上へ抜けたまま戻らないため）。
+ */",一部違反,[12-01 / 一部違反] 挑戦点の重みの説明はscoreElementChallengeの式と難易度.md §18.4・22.1にある。上限で頭打ちにする理由は§22.1の試行結果に裏付けがあり、Math.minの近くに理由だけ残す。,12-01.csv:377:1,照合済み,未着手,
+01-0014,frontend/src/games/ice-floor-maze/problem/generation/element-objective.ts,425,1,384,1,"/**
+ * 範囲の最短手数で駒が止まれる氷のマスのうち、点が最もよいゴール（研究用の `evaluate`）。
+ * 研究用の目的関数では状態の読み深さを点に足す。読み深さは重いので、足しても `floor` に届かないゴールでは求めない。
+ */",一部違反,[12-01 / 一部違反] 候補の抽出と比較はevaluateElementContextの処理で表現済み。読み深さの計算を枝刈りする理由は非自明で、難易度.mdの実測とreadBonusの上界式を根拠にその比較の直上に残す。,12-01.csv:425:1,照合済み,未着手,
+01-0015,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,50,1,38,1,/** 何回ごとにおとりの候補をすべて試すか。ランダムに置いた要素はほとんどおとりにならないため。 */,一部違反,[12-01 / 一部違反] POLISH_EVERYの用途はiteration%POLISH_EVERY===0とpolishで表現済み。ランダム配置がほとんどおとりにならないとの定量根拠がコードに無いので、確認済みの生成資料に根拠を置けないなら理由を削除。,12-01.csv:50:1,照合済み,未着手,
+01-0016,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,256,1,243,1,"/**
+ * おとりになりうる置き方: 最短解から外れた1手目・2手目の滑りを止める岩をもろい岩・滑る氷の塊にする、その滑りが通る氷を要素にする。
+ * 置き方は `マス × 8 + 種類` の昇順。
+ */",一部違反,[12-01 / 一部違反] listLureSpotsの候補列挙は名前と処理に重複。決定的な列挙順はSPOT_RADIXとsortで表現できるためテストへ。2手までに限定する非自明な探索範囲はアルゴリズムの要約として対象箇所に置く。,12-01.csv:256:1,照合済み,未着手,
+01-0017,frontend/src/games/ice-floor-maze/problem/generation/element-search.ts,395,1,381,1,/** 山登りで問題を作る。打ち切る方式で諦めたら `null`。返す問題は盤面の外へ置き換える前の盤面。 */,一部違反,[12-01 / 一部違反] searchElementProblemの名前・nullable型と停止分岐は重複。外側の切り落とし前の盤面という処理境界はgenerator.tsでmarkOutsideCellsを呼ぶ契約と一致するので、型や名前で明示し必要なら境界に残す。,12-01.csv:395:1,照合済み,未着手,
+01-0018,frontend/src/games/ice-floor-maze/problem/generation/outside-cells.ts,19,1,19,1,/** 盤面の外を決めるために、上限なしでたどる状態の数（探索の打ち切りで盤面の外を誤らないため）。 */,一部違反,"[12-01 / 一部違反] 完全探索が必要なのは未到達マスを誤って消さないためで妥当。ただし上限なしという説明は10,000,000のlimitと探索がnullを返す実装に反する。有限上限・失敗時の契約を正確にし理由だけ残す。",12-01.csv:19:1,照合済み,未着手,
+01-0019,frontend/src/games/ice-floor-maze/problem/generation/outside-cells.ts,22,1,22,1,"/**
+ * 到達できるどの状態でも駒が通らない・止まらないマス（雪山ができるマスと、滑る氷の塊が通る・止まるマスは通るマスに含める）を
+ * 盤面の外にし、外周の盤面の外だけの行・列を切り落とす（研究用の生成 v4・v5 の `outside_marked`）。
+ * 通るマスに接する岩・もろい岩・滑る氷の塊は残す。どの状態でも崩れないもろい岩と、どの状態でも動かない塊は岩にする。
+ * 切り落とした盤面が横長なら、縦横を入れ替えて縦長にする。入れ替えは同じ問題の写しで、解は変わらない。
+ */",一部違反,[12-01 / 一部違反] findUsedCells・findTouchedElements・隣接判定・切り落とし・moveCellと研究参照テストが処理の詳細を表す。転置で到達性・解が保たれる根拠をmoveCell付近に残すか同型性テストへ。研究由来は資料へ。,12-01.csv:22:1,照合済み,未着手,
+01-0020,frontend/src/games/ice-floor-maze/problem/generation/persistent-reference.test.ts,14,1,14,1,// 研究用 v5 の見た目どおりの読み（静的な盤面の解）は v4 の直す前の判定なので比べない。自作依存の点は、研究用と同じく,一部違反,[12-02 / 一部違反] 静的盤面の比較を省くことはmeasureEntryの比較項目で表現済み。v4の判定が未修正という経緯は調査文書へ。次行の比較条件は別に扱う。,12-02.csv:14:1,照合済み,未着手,
+01-0021,frontend/src/games/ice-floor-maze/problem/generation/persistent-reference.test.ts,15,1,15,1,// 手の番号の小さい手を優先した最短解の点を比べる（製品は最短解が複数あれば最も低い解の点を使う）。,一部違反,[12-02 / 一部違反] measureEntryはmetrics.solutionとtextureを比較するため参照値の選択条件は重要。製品側の最低点採用という契約は生成仕様・テストへ。研究側の手順の説明は参照値生成元への参照に絞る。,12-02.csv:15:1,照合済み,未着手,
+01-0022,frontend/src/games/ice-floor-maze/problem/generation/persistent-reference.test.ts,19,1,19,1,/** 研究用の置き換えは横長の盤面を残すが、こちらは縦横を入れ替えて縦長にする。 */,一部違反,[12-02 / 一部違反] 縦長への転置はtoPortraitとwidth<=heightで表現済み。研究側の出力との差を吸収する理由は非自明なので残す。,12-02.csv:19:1,照合済み,未着手,
+01-0023,frontend/src/games/ice-floor-maze/problem/generation/reading-model.ts,7,1,7,1,"/**
+ * 先を読む人のモデル（研究用 v2 の `lookahead_solves`、v3 の `dynamic_depth`）。
+ * 今の位置から `depth` 手以内に目標があれば解け、無ければ各手の後 `depth − 1` 手以内で最もよい位置で手を比べて進む。
+ * 戻らない・待ったを使わない。
+ */",一部違反,[12-02 / 一部違反] 7〜11行のモデル要約はlookaheadSolvesの探索手続きの理解に役立つが、戻らない条件はvisitedで表現済み。研究版の出所は必要な対応関係に絞り、モデルの仕様は難易度文書へ。,12-02.csv:7:1,照合済み,未着手,
+01-0024,frontend/src/games/ice-floor-maze/problem/generation/reading-model.ts,21,1,21,1,/** 同点の手を比べる順位（向きごとの順位）。研究用の `TIE_ORDERS`。 */,一部違反,[12-02 / 一部違反] 同点順位はTIE_ORDERSとtieOrder参照で表現済み。ice_floor_difficulty_experiment.pyの同一配列との対応だけ必要なら残す。,12-02.csv:21:1,照合済み,未着手,
+01-0025,frontend/src/games/ice-floor-maze/problem/generation/reading-model.ts,106,1,105,1,"/**
+ * `origin` から読みのモデルで進み、`limit` 手までに `depth` 手先の目標（`targets[node] === 1`）が見えれば真。
+ * `score` は小さいほどよい位置。
+ */",一部違反,[12-02 / 一部違反] origin・limit・targetsの条件はlookaheadSolvesのループとsomeで表現済み。scoreの大小は比較式にあるが関数型だけでは方向が読めないため名前をminimizeScore等にする。,12-02.csv:106:1,照合済み,未着手,
+01-0026,frontend/src/games/ice-floor-maze/problem/generation/reading-model.ts,177,1,176,1,"/**
+ * 規則を知って先を読む人が、状態のグラフで解ける最小の読み手数（研究用 v3 の `dynamic_depth`）。
+ * ゴールへ近づく前向きの読みと、ゴールから `depth` 手以内の状態を目指す読みの小さい方。
+ * `maximumDepth` でも読めなければ `maximumDepth + 1`。`space` はゴールつきの状態のグラフ。
+ */",一部違反,[12-02 / 一部違反] depthの昇順探索・二つのattempts・上限+1は実装にある。dynamic_depthとの対応は研究v3の同名関数で確認できるので残し、読み深さの定義はPZL-011の難易度とテストへ。,12-02.csv:177:1,照合済み,未着手,
+01-0027,frontend/src/games/ice-floor-maze/problem/generation/research-reference.test.ts,78,1,77,1,/** 研究用の置き換えは横長の盤面を残すが、こちらは縦横を入れ替えて縦長にする。 */,一部違反,[12-02 / 一部違反] width<=heightとtransposeCellで縦長への変換は明示済み。研究の横長出力との互換のためという理由だけ残す。,12-02.csv:78:1,照合済み,未着手,
+01-0028,frontend/src/games/ice-floor-maze/problem/generation/state-space.test.ts,16,3,16,3,// 要素の組み合わせ（index % 3）がどれも出て、要素の規則を壊すと落ちる最小の数。,一部違反,[12-02 / 一部違反] index%3の分岐とlength:4はコードから読める。規則の破壊で落ちる最小数という主張は変異検証の証跡がなく断定不可。組み合わせはケース名や入力表、最小性は実測根拠へ。,12-02.csv:16:3,照合済み,未着手,
+01-0029,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,8,1,8,1,"/**
+ * 生成と難易度分析で使う、型付き配列の盤面と状態のグラフ。研究用の生成 v4・v5
+ * （`docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_hardest_generation_experiment.py`・`ice_floor_persistent_generation_experiment.py` の
+ * `Rules`・`explore`）と同じ手と状態を求める。
+ * プレイ中の規則（`puzzle/rules.ts`・`puzzle/state-graph.ts`）と同じ動きで、山登りで何万回も解くために数で持つ。
+ */",一部違反,[12-02 / 一部違反] GenerationBoard・StateSpaceの型、state-space.test.tsのプレイ規則との同順・同遷移比較で概要は表現済み。研究v4・v5のRules/exploreとの対応は実物にある。型付き配列を選ぶ性能理由は計測・呼出根拠を添え該当箇所へ。,12-02.csv:8:1,照合済み,未着手,
+01-0030,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,15,1,15,1,/** マスの種類の番号。`iceFloorMazeCells` の順。 */,一部違反,[12-02 / 一部違反] CELL_*の名前で種類は明示。iceFloorMazeCellsの順との一致はtoGenerationBoard/fromGenerationBoardのindexOf・添字アクセスに依存するので、対応表を単一の正本にするか一致の制約を残す。,12-02.csv:15:1,照合済み,未着手,
+01-0031,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,44,1,35,1,"/**
+ * マスのふるまいの大分け（研究用 v5 の PASS・STOPIN・BLOCK）。初期盤面からこれが変わったマスを、自分の手で作った地形とみなす。
+ */",一部違反,[12-02 / 一部違反] behaviorByKindで大分けを表現済み。研究v5のPASS/STOPIN/BLOCKとの対応は確認済み。初期との差を自作地形とみなす評価契約はelement-features.tsのgetBehavior比較とPZL-011へ。,12-02.csv:44:1,照合済み,未着手,
+01-0032,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,119,1,109,1,"/**
+ * 盤面の規則を数で持ったもの。要素（もろい岩・薄い氷・雪・滑る氷の塊の元のマス）にマスの順で番号を振る。
+ * - `brittleBits` / `thinBits` / `snowBits` / `blockBits`: 種類ごとの要素のビット。
+ * - `snowSlot[e]`: 雪の要素 `e` の押し出した向きを、配置の `snowDirections` の何番目の2ビットに持つか。雪でなければ -1。
+ * - `homes`: 滑る氷の塊の元のマス（昇順）。
+ * - `beyond[d][c]`: マス `c` の `d` 方向の隣のマス。外壁なら -1。
+ * - `baseKinds[c]`: 初期盤面のマスのふるまい（塊のあるマスは `KIND_BLOCK`）。
+ */",一部違反,[12-02 / 一部違反] brittleBits等の項目名・homesの生成順は実装で表現済み。snowSlotの2ビット割当、beyondの-1、baseKindsの添字契約は数配列の型から読めない。型・定数・アクセサへ寄せ残る表現制約を各項目に置く。,12-02.csv:119:1,照合済み,未着手,
+01-0033,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,231,1,221,1,"/**
+ * 盤面の要素の配置（駒の位置を除いた状態）。状態は駒の位置と配置で決まる。
+ * - `mask`: 要素ごとの「変化した」ビット。薄い氷は割れた、もろい岩は崩れた、雪は押し出した、塊は元のマスに塊が無い。
+ * - `snowDirections`: 押し出した雪の向き（雪ごとに2ビット）。
+ * - `blocks`: 塊のあるマス（昇順）。
+ * - `kinds`: マスのふるまい（`KIND_*`）。
+ */",一部違反,[12-02 / 一部違反] 状態キーafter.id*cellCount+end、mask更新・blocksのsort・kinds更新が意味を表現。maskの塊ビットは元マスの占有有無という非自明な契約で、snowDirectionsのビット幅とともに該当項目へ。,12-02.csv:231:1,照合済み,未着手,
+01-0034,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,246,1,236,1,/** 配置を番号で引けるようにした表。1つの盤面の状態のグラフどうしで共有する。 */,一部違反,[12-02 / 一部違反] LayoutTableのlayouts/idByKeyで番号検索は表現済み。withGoalがfree.layoutsを共有する制約だけは型から読めず残すか共有型で表す。,12-02.csv:246:1,照合済み,未着手,
+01-0035,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,289,1,278,1,"/**
+ * 1手の滑りの結果。`end` は止まったマス（動けなければ出発マス）、`hit` は滑りを止めた止め役（外壁・床に入った・雪を
+ * 押し出したなら -1）。`newlyChanged` は割れる薄い氷・崩れるもろい岩・押し出す雪の要素のビット、`snowElement` は押し出す雪、
+ * `blockFrom` / `blockTo` は動かす塊の元のマスと止まるマス（動かさなければ -1）。呼ぶたびに書き換える作業用の値。
+ */",一部違反,[12-02 / 一部違反] end・snowElement・blockFrom/Toは名前と代入で分かる。hitの複数の-1意味とnewlyChangedのマスク、再利用される可変outcomeの制約は型・フィールド近傍へ。,12-02.csv:289:1,照合済み,未着手,
+01-0036,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,314,1,303,1,"/**
+ * 配置 `layout` の盤面で、`position` から `direction` へ滑らせる（`puzzle/rules.ts` の `slideIceFloorMazePiece` と同じ規則）。
+ * 止まったマスを返し、`outcome` を書き換える。
+ */",一部違反,[12-02 / 一部違反] slideInLayoutの引数と戻り値・outcomeへの代入は重複。プレイ側slideIceFloorMazePieceとの同じ規則を守る契約はstate-space.test.tsでグラフを照合しており、そのテストへ集約。,12-02.csv:314:1,照合済み,未着手,
+01-0037,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,460,1,448,1,"/**
+ * 起点から幅優先でたどった状態のグラフ。状態の番号は幅優先の順で、0 が起点。
+ * - `positions` / `layoutIds`: 状態の駒の位置と配置の番号（`layouts.layouts` の添字）。
+ * - `masks`: 状態の配置の、要素ごとの「変化した」ビット。
+ * - `distances`: 起点からの最少手数。
+ * - `targets[4 * s + d]`: 状態 `s` から `d` 方向へ滑った先の状態。動けない向きとゴールで止まった状態は -1。
+ */",一部違反,[12-02 / 一部違反] positions/layoutIds/masks/distancesの列挙は型名で重複。幅優先の番号順はcountShortestSolutionsの計算の前提。targetsの添字式と-1の意味はgetTargetと表現型へ、残る順序不変条件だけ残す。,12-02.csv:460:1,照合済み,未着手,
+01-0038,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,580,1,564,1,/** ゴールを持たない状態のグラフから、`goal` で止まった状態を終わりにしたグラフを作る（v3 の `with_goal`）。 */,一部違反,[12-02 / 一部違反] withGoalのゴール終端・探索し直す処理は名前とループから分かる。研究v3のwith_goalの対応名は同名関数を確認できるので必要なら残す。,12-02.csv:580:1,照合済み,未着手,
+01-0039,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,643,1,627,1,/** 各状態からゴールで止まった状態までの最少手数。ゴールへ止まれない状態は -1（v3 の `reverse_layers`）。 */,一部違反,[12-02 / 一部違反] measureDistancesToGoalとtoGoalの-1初期化・逆辺探索で最少手数と未到達を表現。研究v3のreverse_layersとの対応だけ残す。,12-02.csv:643:1,照合済み,未着手,
+01-0040,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,694,1,678,1,/** 手の番号の小さい手を優先した最短解の向きの列（v3 の `canonical_solution`）。 */,一部違反,[12-02 / 一部違反] findCanonicalSolutionの方向昇順とremaining-1の選択で優先規則を表す。v3のcanonical_solutionとの対応名だけ必要に応じ残す。,12-02.csv:694:1,照合済み,未着手,
+01-0041,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,715,1,699,1,/** 最短解の数（v3 の `count_plans`）。状態の番号は起点からの最少手数の順に並ぶ。 */,一部違反,[12-02 / 一部違反] countShortestSolutionsは名前と一致。waysを番号昇順に伝播できる理由はexploreStateSpaceの幅優先採番で確認できる。研究対応・順序の前提だけ残す。,12-02.csv:715:1,照合済み,未着手,
+01-0042,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,778,1,760,1,"/**
+ * 到達できる全状態で、駒が通過・停止するマスと、雪を押し出してできた雪山のマス、滑る氷の塊が通過・停止するマス
+ * （研究用 v5 の `used_cells`）。
+ */",一部違反,[12-02 / 一部違反] findUsedCellsのmarkPath・findMadeMound・findMovedBlockが対象を示す。研究v5のused_cellsとの対応名だけ残し、何を使用地形とするかはPZL-011とテストへ。,12-02.csv:778:1,照合済み,未着手,
+01-0043,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,817,1,799,1,/** 到達できるどこかの状態で変化する要素のビット列（v3 の `touched_elements`）。 */,一部違反,[12-02 / 一部違反] findTouchedElementsの全状態maskのORと名前が説明を表す。研究v3のtouched_elementsとの対応名のみ残す。,12-02.csv:817:1,照合済み,未着手,
+01-0044,frontend/src/games/ice-floor-maze/problem/generation/state-space.ts,826,1,808,1,"/**
+ * 手の向きの列のうち、`included` の手だけからなる階段（直交する2つの向きを交互に続けた手）の最も長い連なり。
+ * 1手だけでも1と数える。
+ */",一部違反,[12-02 / 一部違反] included条件と直交・交互の判定・length=1はループで表現済み。階段の定義は手筋のテストと名前で表し、非自明な手続きの要約を残すなら条件列挙を簡潔化。,12-02.csv:826:1,照合済み,未着手,
+01-0045,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.test.ts,34,3,34,3,// 床・岩・盤面の端の扱いを壊すと落ちる無作為な盤面。1つの盤面で、どの停止点からも4つの向きを確かめる。,一部違反,[12-02 / 一部違反] graph.order×iceFloorMazeDirectionsで全停止点・全方向を検査することはコードにある。床・岩・外壁の扱いの破壊で落ちるとの主張は検証証跡がないため、入力・期待値と明示的な境界ケースへ。,12-02.csv:34:3,照合済み,未着手,
+01-0046,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.test.ts,75,5,69,5,// 最短の道筋は 下・左・下・右・上・左。5手目の上は床 19 に入って止まる（氷なら 13・7・1 と上まで滑る）。,一部違反,[12-02 / 一部違反] 研究供給コードexploreで11→29→24→30→31→19→18の6手を再現。経路は期待値の配列・テストで表せる。床19が停止を変える根拠は床の役割テストに明示する。,12-02.csv:75:5,照合済み,未着手,
+01-0047,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.test.ts,76,5,70,5,// 1手目の候補の左は床 12 に入って止まり、最短の道筋から外れる（おとり）。床 4 は上の外壁の手前で、氷でも同じに止まる。,一部違反,[12-02 / 一部違反] 床12が別経路を止め、床4の上が外壁であることは盤面・createStaticPlausibility・stopsByFloorで確認できる。3種の床の区別がテスト目的なので各床の番号と期待役割を入力・期待値にする。,12-02.csv:76:5,照合済み,未着手,
+01-0048,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,18,1,18,1,"/**
+ * 氷と岩だけの盤面の手筋の特徴量（研究用の生成 v2 `ice_floor_tactic_generation_experiment.py` の `board_graph`・`tactics_of`・
+ * `shallow_depth`）と、v1 の近い別解（`near_path_count`）。盤面の外は岩と同じ止め役として扱う。
+ */",一部違反,[12-02 / 一部違反] createStaticStopperが岩・外を同じ1にする。v2のboard_graph/tactics_of/shallow_depthとv1のnear_path_countの実物は確認済み。責務概要と外壁の言い換えを削り研究対応のみ該当関数へ。,12-02.csv:18:1,照合済み,未着手,
+01-0049,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,35,1,32,1,"/**
+ * 各マスから上・右・下・左へ滑って止まるマス。すぐ止め役・外壁なら自分自身、隣が床ならその床（`stopper` のマスの値は使わない）。
+ * 隣が氷なら、その氷から同じ向きへ滑って止まるマスと同じ。
+ */",一部違反,[12-02 / 一部違反] fillの3分岐は説明と同じ。stopperセルを埋めず隣の計算済み値を再利用する走査順の不変条件は名前だけで読めないので、再利用の理由をfillと走査順の近くに残す。,12-02.csv:35:1,照合済み,未着手,
+01-0050,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,96,1,93,1,"/**
+ * 1つの盤面と開始位置について、ゴールによらない量。マスの番号がそのままノードの番号。
+ * - `distances`: 開始位置からの最少手数。到達できなければ -1。
+ * - `order`: 到達できる停止点を幅優先の順に並べたもの。
+ * - `ends[4 * c + d]`: 停止点 `c` から `d` へ滑って止まるマス。動けなければ -1。
+ * - `globalTables` / `globalPredecessors`: 盤面全体（到達できるかを問わない）の滑り。関係する岩と盤面の外だけを止め役にする。
+ * - `floor`: 床のマス（入ると止まる）。床の無い盤面では `null`。
+ * - `startBall`: 開始位置と、そこから1手で止まる停止点。
+ */",一部違反,[12-02 / 一部違反] distances/order/floor/startBallの生成と型は説明を表す。endsの添字・-1とglobalの関連岩だけを使う制約は配列型から分からない。専用アクセサ・型で表し残る不変条件をフィールドへ。,12-02.csv:96:1,照合済み,未着手,
+01-0051,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,310,1,306,1,"/**
+ * 最短の道筋（方向番号の小さい手を優先）と盤面から測る手筋。「もっともらしい手」は `createStaticPlausibility` の定義による。
+ * `shortSlideCount`・`averageSlideLength`・`longestChoicelessStair` は最短の道筋の滑りの手触り（1マスだけの滑りの数、滑りの長さの平均、
+ * もっともらしい別の手が無い手だけで直交する2つの向きを交互に続けた最も長い連なり）。研究用 v2 には無い。
+ */",一部違反,[12-02 / 一部違反] 最短方向の選択、plausible、3つの手触り値はmeasureStaticTacticsの計算で読める。v2に無い特徴はresearch-reference.test.tsの比較対象と研究Tacticsで確認し参照境界へ。,12-02.csv:310:1,照合済み,未着手,
+01-0052,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,677,1,663,1,/** 盤面の読みのグラフ（到達できる停止点の前向きと、盤面全体の逆向き）と、それぞれの `ball` の覚え。 */,一部違反,[12-02 / 一部違反] forward/backwardのBallCacheは型で表現済み。forwardはgraph.order、backwardはglobalPredecessorsと対象範囲が非対称である点を各フィールド名・型へ、残る制約のみ記す。,12-02.csv:677:1,照合済み,未着手,
+01-0053,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,709,1,695,1,"/**
+ * v1 の読み深さ（前向き・逆向き・両方向の先読みのうち最も楽な方向で解ける読み手数）を `maximumDepth` まで求める。
+ * `maximumDepth` でも読めなければ `maximumDepth + 1`。
+ */",一部違反,[12-02 / 一部違反] attemptsに前向き・逆向き・両方向相当があり、depth昇順と上限+1も実装で表現済み。研究のモデルとの対応だけ残し、読み深さの定義はPZL-011と比較テストへ。,12-02.csv:709:1,照合済み,未着手,
+01-0054,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,797,1,783,1,/** 最少手数+`NEAR_PATH_EXTRA_MOVES` 手以内で、同じ停止点を二度通らない道筋の数（v1 の `near_path_count`。上限 `NEAR_PATH_CAP`）。 */,一部違反,[12-02 / 一部違反] budget/onPath/NEAR_PATH_CAPで条件を表現済み。研究v1のnear_path_countとの対応は実物を確認できるので残す。,12-02.csv:797:1,照合済み,未着手,
+01-0055,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,833,1,819,1,/** 到達できる滑りが止まらずに通り抜けるマス（床を置くと、その滑りが止まるようになるマス）。開始位置は除く。 */,一部違反,[12-02 / 一部違反] 途中マス列挙とpassed[order[0]]=0はコードで表現。床を置いたとき停止を変える候補に限定する理由はtactic-search.tsのmutateFloorとPZL-011の出題方針に裏付けられるので、呼出側に残す。,12-02.csv:833:1,照合済み,未着手,
+01-0056,frontend/src/games/ice-floor-maze/problem/generation/static-tactics.ts,965,1,934,1,/** 床を氷にしたときに比べる、最短の道筋・もっともらしい選択肢・選択肢ごとの詰み。 */,一部違反,[12-02 / 一部違反] describeStaticSolutionがdirection/end/deadを直列化することはコードで読める。床の中立化時に何を同一とみなすかはneutralStepsとの比較に関係するため、signature名・型・比較テストへ寄せる。,12-02.csv:965:1,照合済み,未着手,
+01-0057,frontend/src/games/ice-floor-maze/problem/generation/symmetry.test.ts,77,5,70,5,// docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_supply_experiment.py の random_board_candidates で作った盤面と開始位置に、,一部違反,[12-02 / 一部違反] random_board_candidatesの実物と固定盤面を確認。生成元を示す意義はあるが乱数seed・密度等が無く生成の再現条件を欠く。研究参照の来歴は再現可能なfixture生成手順へ。,12-02.csv:77:5,照合済み,未着手,
+01-0058,frontend/src/games/ice-floor-maze/problem/generation/symmetry.test.ts,78,5,71,5,"// 最も遠い停止点をゴールにした問題。期待値は canonical_key の (盤面, 開始位置, ゴール) を、",一部違反,[12-02 / 一部違反] 供給コードexploreで8×8は距離7、9×12は距離11が各最大と確認。ゴール選択の来歴は残せるがcanonical_keyの戻り値の形は同名関数・テストで表す。,12-02.csv:78:5,照合済み,未着手,
+01-0059,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,14,1,14,1,"/**
+ * 氷と岩だけの問題の山登り（研究用の生成 v2 の目的関数 `tactic_score`・`evaluate_tactics` と、v1 の `Searcher` の山登り）。
+ * 研究用と違い、駒が通らないマス（盤面の外になるマス）を v4 と同じく減点する。
+ */",一部違反,[12-02 / 一部違反] tactic_score/evaluate_tacticsとSearcher.runのhc→annealを確認。研究との対応は残す余地があるが、山登り概要とunused減点はscoreTacticsで明示し、使わない地形を避ける意図はPZL-011。,12-02.csv:14:1,照合済み,未着手,
+01-0060,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,19,1,19,1,"/**
+ * 手筋の重みと、効き目の上限（その数を超えても点が増えない）。研究用 v2 の `Weights` に、滑りの手触りを足した。
+ * - `slide` / `slideCap`: 最短の道筋の滑りの長さの平均（`slideCap` まで）の重み。
+ * - `maximumShortSlideShare` / `maximumChoicelessStair`: 1マスだけの滑りの割合と選択肢の無い階段の長さの上限。超えた分を
+ *   `constraint` で減点する。既定の重みは研究用 v2 と同じ点になるよう、手触りを点にしない。
+ */",一部違反,[12-02 / 一部違反] 各重み・上限・減点はscoreTacticsとdefaultTacticWeightsにある。v2のWeightsとの互換目的はresearch-reference.test.tsの手触りを除いた比較で裏付けられるのでその境界へ。,12-02.csv:19:1,照合済み,未着手,
+01-0061,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,128,1,126,1,/** 必須のタグの重みを強め、含めないタグの重みを負にする（研究用 v2 の `weights_for`）。 */,一部違反,[12-02 / 一部違反] requiredの倍率・ゼロ補正とforbiddenの負値はコードにある。研究v2 weights_forとの対応名だけ残す。,12-02.csv:128:1,照合済み,未着手,
+01-0062,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,200,1,194,1,/** 床の採用条件を満たさない1つあたりの減点を、手触りの条件の何倍にするか。手筋の点で埋め合わせられないようにする。 */,一部違反,[12-02 / 一部違反] 係数の適用はevaluateTacticBoardに明示。手筋の得点で相殺できないとの保証はscoreTacticsの上界で証明されておらず、単なる重み付けと区別して根拠が無い断定を削る。,12-02.csv:200:1,照合済み,未着手,
+01-0063,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,241,1,234,1,"/**
+ * 範囲の最短手数で止まれるゴールのうち、手筋の点が最もよいもの（研究用 v2 の `evaluate_tactics`）。
+ * 長さには点を与えず、範囲に届かない盤面は長さだけで比べて罰を与える。読み深さの点は重いので、
+ * 手筋の点の高い順に、読み深さの点を足しても勝てないゴールは調べない。
+ */",一部違反,[12-02 / 一部違反] inRange・longest-100・score順・readBonus枝刈りで処理を表現。研究v2 evaluate_tacticsの同じ上界枝刈りを確認。重い評価を省く理由と上界条件を枝刈り箇所に残す。,12-02.csv:241:1,照合済み,未着手,
+01-0064,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,359,1,351,1,"/**
+ * 悪くならなければ受理する山登りで、点が最もよかった盤面を返す（研究用 v1 の `Searcher` の `hc`）。
+ * 範囲の最短手数で止まれる位置が一度も無ければ `null`。
+ */",一部違反,[12-02 / 一部違反] score>=旧score、best更新、found.shortest>0の返却で説明を表現。研究v1のSearcher.run→anneal（temperature=0）の対応だけ残す。,12-02.csv:359:1,照合済み,未着手,
+01-0065,frontend/src/games/ice-floor-maze/problem/generation/tactic-search.ts,444,3,436,3,"/**
+   * 床の追加・削除・移動（各1/3）。床の数を範囲に保ち、開始位置と岩には置かない。置く先は、今の盤面で到達できる滑りが
+   * 通り抜けるマス（そこに置けば止まり方が変わるマス）から選ぶ。
+   */",一部違反,[12-02 / 一部違反] mutateFloorのrollと範囲チェック・listPassedStaticCellsで候補を表す。条件でフォールバックするため実行比率が各1/3とは限らない。停止を変える位置だけを候補にする意図はPZL-011、必要ならfreeの生成箇所に残す。,12-02.csv:444:3,照合済み,未着手,
+01-0066,frontend/src/games/ice-floor-maze/problem/generator.ts,36,1,36,1,"/**
+ * 1問の生成条件。
+ * - `tactics`: 氷と岩（と床）だけの盤面で、手筋の点を最大にする山登り（研究用の生成 v2。床は PoC §10 の近傍を足した）。
+ * - `elements`: 要素（もろい岩・薄い氷・雪・滑る氷の塊）を置き、難しさの点を最大にする山登り（研究用の生成 v4・v5）。`search` は山登りの止め方。
+ */",一部違反,[12-02 / 一部違反] IceFloorMazeGenerationRecipeの判別共用体とsearchの分岐がtactics/elements/searchを表す。研究v2・v4・v5との対応とPoC §10の床追加は実装元で確認できるので必要な対応のみ各探索関数の近くに残す。,12-02.csv:36:1,照合済み,未着手,
+01-0067,frontend/src/games/ice-floor-maze/problem/problem-pool.ts,11,1,11,1,/** `seed` は盤面そのものの符号なので、実行時に生成器・難易度分析を走らせずに問題を復元できる。 */,一部違反,[12-02 / 一部違反] restoreIceFloorMazePoolEntryがrestoreIceFloorMazeProblemを呼びseedを復号し、最短手数を格納値から受け取る。生成・難易度分析を実行時に呼ばない設計意図は名前だけでは読めないが、盤面の符号はproblem.tsのcodec契約に集約。,12-02.csv:11:1,照合済み,未着手,
+01-0068,frontend/src/games/ice-floor-maze/problem/problem.test.ts,144,1,135,1,// 開始位置 3 から下・右の2手でゴール 8 に止まる。,一部違反,[12-02 / 一部違反] 盤面とslideIceFloorMazePieceの規則から3→6→8で到達できる。符号化fixtureを復元可能にする意図は有用だが、具体経路と到達性は名前付き期待値・テストで表す。,12-02.csv:144:1,照合済み,未着手,
+01-0069,frontend/src/games/ice-floor-maze/problem/problem.test.ts,155,1,142,1,// 開始位置 3 から右へ滑らせると薄い氷を抜けて 5 で止まり、下へ滑らせると床 8 に入って止まる。,一部違反,[12-02 / 一部違反] slideIceFloorMazePieceでは3→5で薄氷を通り5→8はfloor停止。符号化fixtureの床を実際に利用できる根拠だが、手順は期待遷移のテストで表現する。,12-02.csv:155:1,照合済み,未着手,
+01-0070,frontend/src/games/ice-floor-maze/problem/problem.test.ts,166,1,149,1,// 開始位置 3 から右は隣に接した塊を押すので動かず、下・右の2手でゴール 8 に止まる。,一部違反,[12-02 / 一部違反] rules.tsのpath.length===0で右はblockedになり塊は動かない。下・右で到達する経路は盤面から確認。fixtureの成立性はテストへ、押して動かないという説明を実際のblocked契約と区別する。,12-02.csv:166:1,照合済み,未着手,
+01-0071,frontend/src/games/ice-floor-maze/problem/problem.ts,40,1,39,1,"/**
+ * 同じ問題を再現するための情報。問題集に盤面そのものを持つので、`seed` は乱数の種ではなく、
+ * 盤面と開始位置・ゴールの符号化（`createIceFloorMazeProblemIdentity`）。
+ */",一部違反,[12-02 / 一部違反] identity型とcreateIceFloorMazeProblemIdentityのseed文字列が再現手段を表す。共通ProblemSeedを乱数種でなく盤面符号として用いる非自明な設計差だけ残すか専用型へ。,12-02.csv:40:1,照合済み,未着手,
+01-0072,frontend/src/games/ice-floor-maze/problem/problem.ts,137,1,131,1,"/**
+ * 盤面のマスの符号の版ごとの形。マスの種類の番号は `iceFloorMazeCells` の順。
+ * - 版 `""2""`: 5種類（氷・岩・もろい岩・薄い氷・盤面の外）。2マスを `5 × 先のマス + 後のマス` として base32 の1桁にする。
+ * - 版 `""3""`: 1マスを3ビット（8種類まで）とし、行優先のビット列を先頭から5ビットずつ base32 の1桁にする。
+ *   種類を `iceFloorMazeCells` の末尾に足しても、それまでの seed の意味は変わらない（雪・滑る氷の塊を足して8種類を使い切った）。
+ */",一部違反,[12-02 / 一部違反] pairCellKindCount=5、cellBits=3、digitBits=5と各codec、旧版の復号テストで符号化手順は読める。iceFloorMazeCellsの順序固定と3ビット容量を超える追加には版変更が要るという互換制約だけcodec/定義近傍に残す。,12-02.csv:137:1,照合済み,未着手,
+01-0073,frontend/src/games/ice-floor-maze/problem/problem.ts,234,1,228,1,/** 今の版の符号と、記録を読むために残す前の版の符号。 */,一部違反,[12-02 / 一部違反] cellCodecByVersionのキーと対応するcodecで今版・旧版は分かる。旧版を保存記録の読み込み専用に残す目的はGAME-006とdecodeRecordedProblemの呼出に関係するので、互換契約に集約し必要な理由のみ残す。,12-02.csv:234:1,照合済み,未着手,
+01-0074,frontend/src/games/ice-floor-maze/problem/problem.ts,240,1,234,1,"/**
+ * 盤面の形と `seed` から問題を復号する。形・符号化・開始位置とゴールの置き場所が正しくなければ `null`。
+ * 盤面の切り落としとゴールへ到達できるかは確かめない。
+ */",一部違反,[12-02 / 一部違反] decodeIceFloorMazeProblemのshape/seed/ice位置判定は実装と拒否テストにある。切り落としと到達性を検査しないことはrestore側のassertIceFloorMazeProblemとの分担なので、decodeとvalidateの契約・個別テストに表す。,12-02.csv:240:1,照合済み,未着手,
+01-0075,frontend/src/games/ice-floor-maze/problem/problem.ts,285,1,275,1,/** identity の `seed` から問題を復号する。生成器は走らせない。 */,一部違反,[12-02 / 一部違反] restoreIceFloorMazeProblemの名前とdecode呼出で復号は表現済み。問題生成器を実行せず復元する設計の理由はproblem-pool.tsと重複するので、盤面符号の契約に一度だけ置く。,12-02.csv:285:1,照合済み,未着手,
+01-0076,frontend/src/games/ice-floor-maze/puzzle/deadlock.test.ts,37,3,37,3,// 8×8 の研究用盤面（下の Python 一致の8×8と同じ）。開始位置 12、ゴール 29。,一部違反,[12-03 / 一部違反] 研究用盤面との同一性は固定盤面の出所として残す。8×8・開始12・ゴール29は直下のboard・cases・goalに重複。,12-03.csv:37:3,照合済み,未着手,
+01-0077,frontend/src/games/ice-floor-maze/puzzle/rules.ts,55,1,49,1,/** 滑る氷の塊はマスではなく状態の `blocks` で持つので、`isIceFloorMazeBlockedCell` で確かめる。 */,一部違反,[12-03 / 一部違反] blocksで持つことはstate.tsの型にあり、isIceFloorMazeBlockedCellへの誘導は誤ってstopper判定だけを使わないための注意。名前・呼出側の契約を明確にし必要な注意だけ残す。,12-03.csv:55:1,照合済み,未着手,
+01-0078,frontend/src/games/ice-floor-maze/puzzle/state-graph.test.ts,102,1,101,1,"/**
+ * 研究用 Python の slow_moves と同じ、盤面の文字と塊のあるマスを1マスずつ書き換える独立の実装。
+ * 崩れたもろい岩は `.`、割れた薄い氷は `w`、押し出した雪は `.`、雪山は `P`。動けなければ `null`。
+ */",一部違反,[12-03 / 一部違反] Pythonのslow_movesを参照する独立オラクルである点は残す。文字の変化とnullは関数内の代入・戻り型に重複。,12-03.csv:102:1,照合済み,未着手,
+01-0079,frontend/src/games/ice-floor-maze/puzzle/state-graph.ts,11,1,11,1,"/**
+ * 状態のグラフでたどる状態の数の上限。要素を崩す・割る・押し出す・動かす順序の組み合わせで状態は増えるが、
+ * 研究用の生成 v4 の試遊候補では最大 3,173 状態で、v4 と同じ上限で打ち切る。
+ */",一部違反,[12-03 / 一部違反] 上限は定数名に重複。v4最大3173はstate-graph.test.tsのw05と実装前提調査に根拠あり、上限選定の理由だけ出所とともに残す。,12-03.csv:11:1,照合済み,未着手,
+01-0080,frontend/src/games/ice-floor-maze/puzzle/state-graph.ts,40,1,33,1,"/**
+ * 盤面のマスと塊の位置の組（配置）を表す文字列。状態は駒の位置と配置で決まる。要素が変わらない滑りでは配置も変わらないので、
+ * 要素が変わる滑りでだけ作る。
+ */",一部違反,[12-03 / 一部違反] 文字列の構造はdescribeLayoutの式に明示。配置を変えない滑りでキー生成を省ける根拠はchanges分岐の直上に残す。,12-03.csv:40:1,照合済み,未着手,
+01-0081,frontend/src/games/ice-floor-maze/puzzle/stop-graph.ts,17,1,17,1,"/**
+ * 要素の無い盤面で、起点から滑りを重ねて止まれる位置（停止点）と、その間の移動。
+ * 盤面が変わらないので、状態は駒の位置だけで決まる。要素のある盤面は状態のグラフ（`state-graph.ts`）でたどる。
+ * - `stops`: 起点を含む到達できる停止点。起点からの最少手数の昇順。
+ * - `moveCounts`: 停止点ごとの、起点から止まるまでの最少手数。
+ * - `slides`: 停止点ごとの、上・右・下・左の4方向の滑り。成立しない方向も含む。
+ */",一部違反,[12-03 / 一部違反] stops/moveCounts/slidesは型・テストと重複。静的盤面なら位置だけが状態となる理由とstate-graphとの使い分けを必要な箇所に残す。,12-03.csv:17:1,照合済み,未着手,
+01-0082,frontend/src/games/ice-floor-maze/score.test.ts,19,7,18,7,// 3×4 の盤面 `#.b` `.c.` `..o` `x.x`。盤面の外が2マス、もろい岩と薄い氷が1つずつ、床が1マス。,一部違反,[12-03 / 一部違反] seedに符号化された盤面の具体形はfixtureの可読性に寄与。マス数・要素の数はケース名と期待値に重複。可能なら盤面からseedを作るテストデータに置換。,12-03.csv:19:7,照合済み,未着手,
+01-0083,frontend/src/games/ice-floor-maze/score.test.ts,29,7,28,7,// 同じ形で床の無い盤面を、床の前の版（版 2）の符号で記録したもの。,一部違反,[12-03 / 一部違反] 版2の符号はgeneratorVersionとケース名に重複。直前の版3と同形で床無しという比較の前提はseedから読めないため残すかfixture名にする。,12-03.csv:29:7,照合済み,未着手,
+01-0084,frontend/src/games/ice-floor-maze/tutorial/tutorial.ts,43,3,43,3,// 手を引いている間の滑り。滑りを見届けてから次の印を出す。,一部違反,[12-03 / 一部違反] guidedは名前とstep!==nullで表現。次の印を遅らせる理由・タイミングはIceFloorMazeTutorial.tsxのguidedMove/settlingの責務へ。,12-03.csv:43:3,照合済み,未着手,
+01-0085,frontend/src/games/ice-floor-maze/tutorial/tutorial.ts,148,1,128,1,"/**
+ * `from` から `target` で止まるまでの最も少ない手数。止まれなければ `null`。
+ * ゴールで止まると完成して先へ進めないので、`target` でないゴールからは先をたどらない。
+ * 盤面に要素が無く、滑っても盤面は変わらないので、駒の位置だけでたどる。
+ */",一部違反,[12-03 / 一部違反] 最短手数/null/ゴール終端はmeasureMovesToとテストに明示。位置だけで探索できる静的盤面の前提は残す。,12-03.csv:148:1,照合済み,未着手,
+01-0086,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/GoalPlayback.tsx,36,1,36,1,/** 始まりの盤面を見せておく間。遊び方の層が開き切ってから、駒・ゴール・岩の場所を読み取れる長さにする。 */,一部違反,[12-03 / 一部違反] 開始保持時間はGOAL_START_HOLD_MSに明示。層が開いた後に盤面を読ませるための間合いという理由は画面仕様へ。,12-03.csv:36:1,照合済み,未着手,
+01-0087,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/GoalPlayback.tsx,39,1,39,1,/** 滑り終えてから次に滑らせるまでの間。止まった所と跡を目で追える長さにする。 */,一部違反,[12-03 / 一部違反] 滑り間隔はGOAL_SLIDE_GAP_MSで表現。止まり先と跡を追う意図はPZL-011プレイ体験・遊び方仕様へ。,12-03.csv:39:1,照合済み,未着手,
+01-0088,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample.test.tsx,315,7,311,7,// 動けない環境では完成演出がすぐ終わるので、完成の音を鳴らす進み（clearing）を通ったことを確かめる。,一部違反,[12-04 / 一部違反] clearing を通ることは321行の検証で表現済み。use-touchable-example.ts の clearing→result の遷移と即時完了を考慮して履歴を調べる理由だけ残す。,12-04.csv:315:7,照合済み,未着手,
+01-0089,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample.tsx,26,1,26,1,"/**
+ * 触れる例。本番の盤面部品で、本番と同じスワイプ（Tab で選んだときは矢印キー）で滑らせ、本番の `puzzle/` の関数で動かす。
+ * 図の下の言葉は、手を打つ前は手がかりの最初の手で起きることを、打った後は最後の手で起きたことを、本番のルールから求めて言う。
+ * 言葉は出しうるものをすべて共通の言葉の層に重ね、今の言葉だけを見せる。✓ / ✕ は判定と同じ記号で言葉の前に置く。
+ * 次に滑らせる向きの手がかりは、手がかりの手を順に打っていく途中の姿でだけ付け、動けなかった手の後は盤面が変わるまで消す。
+ */",一部違反,[12-04 / 一部違反] 本番部品の利用と表示の組み立ては実装で表現済み。表示・入力の決まりは遊び方の画面文書へ移す。,12-04.csv:26:1,照合済み,未着手,
+01-0090,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard.tsx,42,1,40,1,/** 指でスワイプを始められる所の、いちばん小さい一辺。指で始めやすい大きさにする。 */,一部違反,[12-04 / 一部違反] 最小辺は定数名で表現済み。44pxを選んだ根拠を確認し、必要なら残す。,12-04.csv:42:1,照合済み,未着手,
+01-0091,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard.tsx,45,1,43,1,"/**
+ * 駒のマスの中央を中心に、マスの大きさ（44px を下回るなら 44px）の正方形で、指でスワイプを始められる所を置く。
+ * 盤面は外壁の厚さの分だけ内側から始まるので、その分をずらす。
+ */",一部違反,[12-04 / 一部違反] 正方形と中心の計算は実装で表現済み。外壁分の座標補正の理由のみ該当式に残す。,12-04.csv:45:1,照合済み,未着手,
+01-0092,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard.tsx,67,1,65,1,"/**
+ * 触れる例の盤面。本番の盤面部品と、本番と同じスワイプの受け方をそのまま使い、滑る・止まる・崩れる・割れる・押し出す・押し戻されるの
+ * 動きを本番と同じにする。マスは、ゴールの盤面のマスと同じ物に見える大きさ（`iceFloorMazeFigureCellClassNames.example`）で描く。
+ * 本番のプレイ画面は矢印キーを画面のどこでも受けるが、遊び方では矢印キーで中身を送るので、例は Tab で選んだときだけ矢印キーを受ける。
+ * 次に滑らせる向きの手がかりは、盤面と同じ座標で、盤面の上に重ねる。
+ * 遊び方は指で送る画面なので、指のスワイプは駒のマスから始めたときだけ受け、スクロールを止めるのもそこだけにする。
+ * 盤面のほかの所に指を置いて縦に動かすと、層を送れる。マウスとペンは本番と同じく盤面のどこからでも受ける。
+ */",一部違反,[12-04 / 一部違反] 部品構成は実装で表現済み。遊び方の入力・スクロールの決まりは画面文書へ、必要な局所理由は該当箇所へ。,12-04.csv:67:1,照合済み,未着手,
+01-0093,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,23,3,22,3,/** その向きへ1マスも動けないか。動けない手では、矢印をすぐ隣の止め役に重ねず、駒の枠の内側の短い矢じりにする。 */,一部違反,[12-04 / 一部違反] blocked の意味は名前・型で表現し、止め役を指さない意図は矢じりの分岐に移す。,12-04.csv:23:3,照合済み,未着手,
+01-0094,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,27,1,26,1,"/**
+ * 向きの矢印の色。盤面はテーマで色を変えない明るい氷なので、共通の手がかりを明るい地（`ground=""light""`）で描き、
+ * 矢印もその破線の枠と同じ色にして、枠と矢印を1つの手がかりとして読ませる。
+ */",一部違反,[12-04 / 一部違反] ice-floor-maze-tone.ts の固定色 ice=#b9e0f4、HowToPlayPressHint.tsx の light.frame=border-black/70 と ARROW_COLOR が一致することを確認。色そのものの説明を削り、同じ手がかりとして読ませるための色選択の理由だけを該当定数に残す。共通色の表現を一元化できるか検討する。,12-04.csv:27:1,照合済み,未着手,
+01-0095,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,33,1,32,1,"/**
+ * 滑らせる向きの矢印。駒のマスの縁から、隣のマスの中ほどまで伸ばす。
+ * 動けない手では、隣のマスの止め役（岩・もろい岩・塊など）を指して「押せ」と読めないよう、駒と枠の間に矢じりだけを置く。
+ */",一部違反,[12-04 / 一部違反] 長さは定数で表現済み。押せと誤読させない意図は blocked の描画分岐へ移す。,12-04.csv:33:1,照合済み,未着手,
+01-0096,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,43,1,42,1,"/**
+ * 指を置く角。駒のマスの、矢印と反対の側の角に、半分を外へ出して置く。右へは左下、左と上へは右下、下へは右上。
+ * マスの内側の角に置くと、狭い画面では下限の大きさ（14px）の指が駒の玉にかかるので、外の角に置く。
+ * 角の外へ出るのは指の半分だけで、隣のマスの角に少しかかるだけなので、例の盤面の物（岩・雪・塊・ゴールの印）は、
+ * 手がかりを出す姿で駒のマスの、矢印と反対の側の角の隣に置かない。
+ */",一部違反,[12-04 / 一部違反] HowToPlayPressHint.tsx の POINTER_MIN_PX=14 と outside-corner の半分外出し、TouchableExample.test.tsx の配置検査、example-board.test.ts の全手がかり姿の隣接・斜めマス検査を確認。角一覧と配置禁止は定数・テストに委ね、駒との重なりを避ける外側配置の意図だけを該当propsに残す。,12-04.csv:43:1,照合済み,未着手,
+01-0097,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample/HowToPlayBoard/SwipeHint.tsx,71,1,69,1,"/**
+ * 次に滑らせる向きの手がかり。駒のマスを共通の手がかり（破線の枠と指）で囲み、枠の縁から滑らせる向きへ矢印を伸ばす。
+ * 盤面と同じ座標で、盤面の上に重ねる。押す物ではないので、指やマウスの操作は下の盤面へ通す。
+ * 手がかりの大きさは、例のマスの大きさ（`--ice-floor-maze-figure-cell`）を単位にして決める。
+ */",一部違反,[12-04 / 一部違反] 描画内容・単位は実装で表現済み。操作を透過する理由のみ pointer-events-none の直上に残す。,12-04.csv:71:1,照合済み,未着手,
+01-0098,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TrappedFigure.tsx,13,1,13,1,"/**
+ * もうゴールに止まれない盤面と、その下にプレイ画面と同じ知らせを、押しても何も起きない静止の図で並べる。
+ * 盤面は例と同じ大きさのマスで描く。知らせのボタンの面は例の面と見分けにくいので、プレイ画面と同じ雪原の地の上に置く。
+ */",一部違反,[12-04 / 一部違反] HowToPlayFigure・TrappedNotice・example クラスで構成と寸法を表現済み。静止図の決まりはGAME-007等の画面文書へ、雪原色を選ぶ識別上の理由は根拠を確認して背景指定直上へ。,12-04.csv:13:1,照合済み,未着手,
+01-0099,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,147,1,134,1,/** 今の姿から、その向きへ1マスも動けないか。手がかりの矢印を、すぐ隣の止め役に重ねずに描くのに使う。 */,一部違反,[12-04 / 一部違反] attemptSlide の blocked 判定は名前と実装で表現済み。隣の止め役を押す印と誤読させない理由は SwipeHint の短い矢じり分岐に置き、ここでは削除。,12-04.csv:147:1,照合済み,未着手,
+01-0100,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,398,1,362,1,"/**
+ * 雪山や塊をゴールへ載せるルールの言葉。試す前は載せることを言い、載せた後は、もうそのゴールに止まれないことを ✕ で言う。
+ * 本番の盤面はゴールに載った物の下にゴールの印を描かないので、ゴールがふさがったことを言葉に残す。
+ */",一部違反,[12-04 / 一部違反] covered と tried の判定・文言は実装で表現済み。IceFloorMazeBoard.tsx の isGoalBuried と Board.test.tsx の検査では雪山だけ印を描かず動かせる塊の下には印を残すため、物全般で印を描かない説明は誤り。雪山で印が隠れるときの文言の意図だけを該当分岐又はPZL-011へ。,12-04.csv:398:1,照合済み,未着手,
+01-0101,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/example-board.ts,461,1,421,1,"/**
+ * 例で出しうる言葉のすべて。最初の姿から移れるどの状態でどの向きへ滑らせたときの言葉も含む。
+ * 言葉を入れ替えても周りを動かさないよう、いちばん長い言葉の場所を取るのに使う。
+ */",一部違反,[12-04 / 一部違反] 列挙内容は exploreIceFloorMazeStates と iceFloorMazeDirections、重複排除で表現済み。HowToPlayCaptionLayers.tsx が全候補を同じグリッド位置に重ねるため外側の配置を動かさないという全候補列挙の理由だけを残す。,12-04.csv:461:1,照合済み,未着手,
+01-0102,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards.ts,209,1,170,1,"/**
+ * もうゴールに止まれないことを知らせる盤面。ゴールの先にも隣にも止め役が無く、どう滑ってもゴールを通り過ぎる。
+ * ルールの例（`goalRuleExamples` の右）を右へ滑らせ、ゴールを通り過ぎた後の姿。
+ * ゴールが雪山で埋まった盤面では、本番と同じくゴールの印を描かず、止まれないわけが図から読めないので使わない。
+ */",一部違反,[12-04 / 一部違反] goalRuleExamples[1] と right の適用、figure-boards.test.ts の deadlock 検査で前2文を表現済み。雪山ではゴールの印を描かないことは IceFloorMazeBoard の isGoalBuried とテストで確認でき、詰みの理由を図で読ませるため雪山の例を避ける理由だけを残す。,12-04.csv:209:1,照合済み,未着手,
+01-0103,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size.ts,6,1,6,1,"/**
+ * 遊び方の図のマスの大きさ（`--ice-floor-maze-figure-cell`）。触れる例のマスは、ゴールの盤面のマスと同じ物に見える大きさにする。
+ * ゴールの盤面は 6×6 で、外壁を含めた幅はマス 6.36 個分（外壁の厚さ 0.18 マスの両側）。
+ * - 狭い画面: ゴールの盤面は、本文の幅（画面の幅から左右の余白 32px を除いた幅）と、遊び方の層が渡す盤面の大きさの上限
+ *   （画面の高さから 24rem を除いた高さか、幅の7割の大きい方）の小さい方に収まる。例も同じ式でマスを決め、64px までにする。
+ * - 広い画面: ゴールの盤面は、左の列の高さ（画面の高さから帯・タブ・一文・ボタンの段の約 300px を除いた高さ）に収まり、
+ *   マスを 55px までにする（`iceFloorMazeGoalCellMaxClassName`）。例も同じ式でマスを決める。4列の盤面（マス 4.36 個分）の対は、
+ *   例の面の内側 608px から対の間 40px を除いた幅に2枚が収まるので、横に並ぶ。
+ * スマートフォンでは、4列の盤面の対が面の内側の幅に収まらないので、マスを小さくせずに縦に並べる（並べ方は例の面が決める）。
+ * 採点の流れの押せない図（3×3 の3コマ）は、同じ大きさを上限に、3つのコマ（マス 3.36 個分ずつ）と2つの矢印
+ * （いちばん長い行の「動けず」「待った」の 3 文字ほどの 42px）と間（4 × 8px）が1行に収まらないときだけ、収まる大きさまで小さくする。
+ * Tailwind が組み立てた文字列を拾えないので、どの値もそのまま書く。
+ */",一部違反,[12-04 / 一部違反] クラス文字列に幅・高さ・マス数の式と上限があり、GoalPlayback の上限指定と照合できる。具体寸法・配置説明は名前・定数・検証に委ね、例とゴールの縮尺を揃える意図は GAME-007 の正本へ。Tailwind の静的クラス検出のため式を文字列として保持する技術上の制約だけを定数直上に残す。幅608px等の計測は未実施なので実測済みとはしない。,12-04.csv:6:1,照合済み,未着手,
+01-0104,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/move-count-flow.ts,32,1,29,1,"/**
+ * 流れの図の盤面。本番のセッションが受ける最も小さい形（3マス四方）の氷にし、駒は右上から始める。
+ * 左へは滑り、右へは壁で動けない。ゴールは問題の形に要るだけで、手数の数え方には関わらないので、図には描かない。
+ */",一部違反,[12-04 / 一部違反] problem/problem.ts の minimumBoardSide=3 と session の問題検証から3×3を選んだ制約は確認済み。盤面・出発位置・向きの説明はコードと move-count-flow.test.ts に委ねる。ゴールが本番の問題型の必須項目だが手数例では表示不要である理由は flowProblem または表示側の該当行に残す。,12-04.csv:32:1,照合済み,未着手,
+01-0105,frontend/src/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/use-touchable-example.ts,52,3,40,3,// 手の番号。本番と同じく、手ごとに変え、盤面の動きと効果音に別の手として渡す。,一部違反,[12-04 / 一部違反] inputIdRef の加算はコードで明らか。games/play-sound-effects.ts の useOperationSound が同じ id を再生しないため盤面・音で別操作と識別させる理由だけを残す。,12-04.csv:52:3,照合済み,未着手,
+01-0106,frontend/src/games/ice-floor-maze/ui/IceFloorMazePlay.tsx,93,7,89,7,// メニューやダイアログはプレイ画面の外へ描画される。そこでの操作や、矢印キーを自分で扱う部品の操作は盤面へ流さない。,一部違反,[12-04 / 一部違反] target の包含・defaultPrevented 判定は実装で表現済み。GamePlayFrame と外側に描画するメニュー・ダイアログを分離しているため window listener を範囲で絞る理由だけを targetsPlayArea の直上に残す。,12-04.csv:93:7,照合済み,未着手,
+01-0107,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,6,1,6,1,"/**
+ * 指のスワイプを受ける範囲。
+ * - `whole`: 領域の全体で受け、領域の全体で画面のスクロールを止める。送らない画面（プレイ画面・チュートリアル）で使う。
+ * - `start-targets`: 指のスワイプは、子に置いた `SWIPE_START_TARGET_ATTRIBUTE` の付いた要素の上で始めたときだけ受ける。
+ *   その要素がスクロールを止め（`touch-action: none`）、ほかの所では指で画面を送れるようにする。送る画面（遊び方）で使う。
+ *   マウスとペンは `whole` と同じく全体で受ける。
+ */",一部違反,[12-04 / 一部違反] whole/start-targets の分岐・touch-none と pointerType 条件は実装、TouchableExample.test.tsx の指とマウスの入力検査で表現できる。スクロールする遊び方では開始要素だけが touch-action:none を担うというブラウザ上の利用側との契約を該当prop/属性に残し、画面ごとの使い分けは GAME-007 の正本へ。,12-04.csv:6:1,照合済み,未着手,
+01-0108,frontend/src/games/ice-floor-maze/ui/IceFloorMazeSwipeArea.tsx,54,1,53,1,/** `start-targets` の領域で、指のスワイプを始められる所に付ける属性。付けた要素は、自分でスクロールを止める。 */,一部違反,[12-04 / 一部違反] 属性名と startsOnSwipeStartTarget は開始位置を表す。親が touch-none を付けない start-targets では属性を付ける側がスクロールを抑止する必要があるという実装契約だけを残す。HowToPlayBoard の touch-none 指定を参照。,12-04.csv:54:1,照合済み,未着手,
+01-0109,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.test.tsx,64,1,62,1,/** 最初の手順の滑り（3マス）を滑り終えるのに十分で、次の印に替わるまでの間より短い時間。 */,一部違反,[12-04 / 一部違反] slide-timing.ts の3マス141msと GUIDED_SLIDE_SETTLE_MS=900 から500msは滑り完了後かつ次の印の前である。slideFinishedMs をより明示的な名前又は計算にし、二つの時刻の間に置くテスト上の制約だけを残す。,12-04.csv:64:1,照合済み,未着手,
+01-0110,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,91,1,86,1,/** 盤面は滑りの間の動きを自分で描くので、チュートリアルは滑っている間を待たない。 */,一部違反,[12-04 / 一部違反] ignoreSlideAnimationActivity の空実装は名前で表現済み。IceFloorMazeBoard が動きを所有し、guided の入力抑止は時刻で判定するためコールバックを消費しないという理由だけを renderBoard の該当props付近に置く。,12-04.csv:91:1,照合済み,未着手,
+01-0111,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,224,3,211,3,// 本番と同じく矢印キーでも滑らせる。チュートリアルは画面全体を覆うので、開いて解いている間はどこにフォーカスがあっても受ける。,一部違反,[12-04 / 一部違反] open/playing と window の listener で入力範囲は表現済み。TutorialOverlay が全画面を所有し盤面のフォーカスに限定しない実装上の理由だけを listener の直上に残す。,12-04.csv:224:3,照合済み,未着手,
+01-0112,frontend/src/games/ice-floor-maze/ui/IceFloorMazeTutorial.tsx,303,13,288,13,// どう滑ってもゴールに止まれなくなる所の無い盤面なので、もう止まれないことを知らせる場面は無い。,一部違反,[12-04 / 一部違反] tutorial/tutorial.test.ts の自由プレイ開始位置から到達する停止位置すべてにゴールへの経路がある検査を確認。詰みを知らせない方針・盤面の設計意図は PZL-011 のチュートリアルへ、entersTrap=false の言い換えは削除。,12-04.csv:303:13,照合済み,未着手,
+01-0113,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,66,1,58,1,"/**
+ * 成立しない向きへの押し戻し。駒が止め役へ2度ぶつかって跳ね返り、動けなかったとはっきり分かる量と長さにする。
+ * 押す距離はマスの割合で決め、マスの小さい狭い画面でも画面上で `BLOCKED_PUSH_MIN_PX` より小さくしない。
+ */",一部違反,[12-05 / 一部違反] 2回押し戻す形・最小8pxはblockedPushStepsと229〜244行の式で表現済み。小さいマスでも不成立が読めるよう最小値を設ける理由だけBLOCKED_PUSH_MIN_PX直上に残す。,12-05.csv:66:1,照合済み,未着手,
+01-0114,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,84,1,75,1,"/**
+ * 隣のもろい岩へ押したときは、押された岩が小さく揺れて持ちこたえる。崩れるのは離れたところから滑ってきて
+ * ぶつかったときだけで、隣から押しても崩れないことを返す。駒の押し戻しが岩に届く時刻から揺らす。
+ */",一部違反,[12-05 / 一部違反] 隣接岩が崩れず揺れることは247〜254行とBoard.test 580〜594行で検証済み。離れて滑ったときだけ崩れる規則はpuzzle層へ、押し戻しと揺れの同期理由は547行付近へ。,12-05.csv:84:1,照合済み,未着手,
+01-0115,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,95,1,86,1,"/**
+ * 隣の滑る氷の塊へ押したときは、塊が押された向きへわずかにずれて戻り、動かない。滑ってきてぶつかったときだけ動くことを返す。
+ * もろい岩と同じく、駒の押し戻しが塊に届く時刻から動かす。
+ */",一部違反,[12-05 / 一部違反] 隣接塊が移動せず揺れることは256〜264行とBoard.test 849〜865行で検証済み。接触との同期意図は571行付近に寄せ、規則の説明はpuzzle層へ。,12-05.csv:95:1,照合済み,未着手,
+01-0116,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,113,1,103,1,/** ゴールの上を止まらずに通り過ぎた瞬間、ゴールの輪が小さく一度だけ広がる。クリアの輪より小さく短い。 */,一部違反,[12-05 / 一部違反] passedGoal分岐・delay・goalPassKeyframesとclearBurstKeyframesの値で表現済み。通過をクリアと混同させない体験の意図はPZL-011のプレイ体験へ。,12-05.csv:113:1,照合済み,未着手,
+01-0117,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,174,3,159,3,// 雪山は動かないので、ゴールに載ったら二度と止まれない。ゴールの印が雪山の外に見えると「まだ入れる」と読めるので描かない。,一部違反,[12-05 / 一部違反] 雪山がゴールをふさいだ場合の印の有無はisGoalBuriedとBoard.test 637〜649行で検証済み。恒久的に入れない状態と動く塊の違いを見せる体験の決まり・意図はPZL-011へ。,12-05.csv:174:3,照合済み,未着手,
+01-0118,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,177,3,162,3,// 次の滑りが来たら、表示中の滑りを止めて駒を終点（次の滑りの始点）へ飛ばしてから次の滑りを始める。,一部違反,[12-05 / 一部違反] lastSlide変更時にcleanupでcancelし終点を基準に再生することは179〜219行と409行以降で表現できる。次の滑りの始点が現在の描画終点になるというアニメーション合成の前提のみ近くに残す。,12-05.csv:177:3,照合済み,未着手,
+01-0119,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,335,18,319,18,/* 雪山と滑る氷の塊はゴールの印の上に描き、ゴールをふさいでいると読ませる。 */,一部違反,[12-05 / 一部違反] BoardのbeneathCellFacesとTerrain 74〜77行、Board.test 637〜649行で重なり順を検証済み。ふさがれた状態を読ませる意図はPZL-011へ。雪山は印を描かないので実際の分岐に合わせる。,12-05.csv:335:18,照合済み,未着手,
+01-0120,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,409,1,393,1,"/**
+ * 駒を始点から終点まで等速で動かし、跡を同じ速さで伸ばす。
+ * 駒は終点に描いてあるので、始点までの差から 0 へ戻す。SVG の要素では CSS の px は盤面の座標の単位（マス）になる。
+ */",一部違反,[12-05 / 一部違反] 等速・同速は共有timingで表現済み。終点のDOMに差分を適用する理由とSVG座標でCSSのpxを使う非自明な単位の前提だけ残す。,12-05.csv:409:1,照合済み,未着手,
+01-0121,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,442,1,426,1,"/**
+ * 滑りに合わせた反応。止め役にぶつかって（床と雪を押し出したときは浅く）止まった時刻に駒が進んだ向きへつぶれ、ゴールを通り過ぎた時刻にゴールの輪が小さく広がる。
+ * ゴールで止まった滑りは完成演出が駒をふくらませるので、つぶさない。
+ */",一部違反,[12-05 / 一部違反] 停止時の拡縮と通過時の輪は452〜487行で表現済み。完成演出の拡大と競合させないためisClearingMoveを除く理由は463行の直上に残す。,12-05.csv:442:1,照合済み,未着手,
+01-0122,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,522,1,503,1,"/**
+ * 滑っている間、駒が進む向きへ伸びて横に細くなり、止まる手前で元に戻る。長く滑るほど大きく伸び、勢いの差が見える。
+ * 滑り出してすぐに伸びきるので、短い滑りでも勢いよく出たと読める。
+ */",一部違反,[12-05 / 一部違反] 伸びの方向・距離・上限と0.2/0.85の時刻は530〜543行で表現済み。短い滑りにも勢いを見せるため早く伸ばす理由だけ残す。,12-05.csv:522:1,照合済み,未着手,
+01-0123,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,547,1,528,1,/** 押された向きへ少し傾いて揺れ戻る。駒の押し戻しが届くまでは動かさない。 */,一部違反,[12-05 / 一部違反] 傾く・揺れ戻る形はcreateBrittleRockHoldKeyframesと各transformで表現済み。駒の到達前に動かさないため初期静止を設ける理由を557行の直上に残す。,12-05.csv:547:1,照合済み,未着手,
+01-0124,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard.tsx,571,1,552,1,/** 押された向きへわずかにずれて戻る。駒の押し戻しが届くまでは動かさない。 */,一部違反,[12-05 / 一部違反] ずれと戻りはcreateSlidingBlockHoldKeyframesで表現済み。到達前に静止する同期意図は580行の直上へ。,12-05.csv:571:1,照合済み,未着手,
+01-0125,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,20,1,20,1,/** 完成の音（約0.5秒）の鳴っている間に、輪ときらめきと光の帯が出きるようにする。 */,一部違反,[12-05 / 一部違反] cleared.flac実測518ms、音と演出は同じ滑り時間を遅延に使う。輪の開始は0/80/160ms、最終終了620ms、帯終了580msであり、音との同期意図と実際の時刻を区別しテストへ。,12-05.csv:20:1,照合済み,未着手,
+01-0126,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeClearEffects.tsx,24,1,24,1,/** 明かりは輪より先に面で広がり、止まった所の氷が光ったと読ませる。色を重ねて岩や氷を濁らせない。 */,一部違反,[12-05 / 一部違反] Board.test.tsx 230行付近で明かりと輪の開始時刻を検証済み（最初の輪と明かりは同時）。氷が光る体験の意図はPZL-011、色の濁りを避ける局所的理由は対応する塗り・不透明度の直上へ。,12-05.csv:24:1,照合済み,未着手,
+01-0127,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeGoalBurst.tsx,12,1,11,1,"/**
+ * 親がゴールのマスの中心へ置く。
+ * 広がる輪は周りのマスの要素の上に重ねて見せるので、ゴールの印とは別に、マスに載る要素より上の層に描く。
+ */",一部違反,[12-05 / 一部違反] 親Board 360〜362行のtranslateはコードで表現済み。地形と別の層にする理由は有用だが配置の判断は親Board 358行付近の該当描画直上に移す。,12-05.csv:12:1,照合済み,未着手,
+01-0128,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeImpactSpray.tsx,23,1,22,1,/** ぶつかった面に沿って一瞬走る、当たりの光。動かない岩場や外壁の側が勢いを受け止めたと読ませる。 */,一部違反,[12-05 / 一部違反] FLASH_DURATION_MSとline・animateで光の形と時間は表現済み。止め役が勢いを受け止めたと読ませるゲーム固有の意図はPZL-011のプレイ体験に置く。,12-05.csv:23:1,照合済み,未着手,
+01-0129,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,21,1,20,1,"/**
+ * 抜くマスを、行ごとに続くマスの並びにまとめ、同じ幅の並びが縦に続けば1つの長方形にまとめる。
+ * 隣り合うマスを1マスずつ抜くと、抜いた所の境目に覆いの細い線が残るので、続くマスは1つの長方形で抜く。
+ */",一部違反,[12-05 / 一部違反] 横・縦の結合はmergeCellRectsの実装とTutorialLayer.testの3ケースで検証済み。隣接マスを個別に抜かない継ぎ目対策の理由は残す。,12-05.csv:21:1,照合済み,未着手,
+01-0130,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,83,1,81,1,"/**
+ * チュートリアルで盤面の上に重ねる、駒を止めるマスの印と、駒を滑らせる向きへ滑る指と、盤面の覆いから抜くマス。
+ * マスは角の無い正方形で並ぶので、印も抜く所もマスの形のまま角を付けない。
+ */",一部違反,[12-05 / 一部違反] cueとspotlitCells及び94〜132行のJSXで描画対象を表現済み。角丸を付けないのはTutorialCue/TutorialSpotlightが置き場所の形を継承する契約によるので、必要なら100・110行の置き場所直上に理由だけ残す。,12-05.csv:83:1,照合済み,未着手,
+01-0131,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeTutorialLayer.tsx,128,15,126,15,// 印は止まるマスの1つだけにする。駒のマスにも輪郭を描くと、どちらが止まる所か見分けにくい。,一部違反,[12-05 / 一部違反] outlined=falseは実装で明示。操作対象と止まる所の二重の印を避けるのはTutorialCueの共通契約とSCR-008の印の意味に沿うため、その契約を参照し重複記述を削る。,12-05.csv:128:15,照合済み,未着手,
+01-0132,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeBoard/moved-element-motion.ts,18,1,17,1,/** 押された塊が止まった瞬間、進んだ向きに少しつぶれて戻る。駒のつぶれより浅く、重い塊が止まったと読ませる。 */,一部違反,[12-05 / 一部違反] 止まった時刻と拡縮は72〜101行とBoard.test 781〜794行で表現済み。駒の0.8/1.1に対する0.9/1.06という差を選ぶ重さの表現理由だけ定数付近に残す。,12-05.csv:18:1,照合済み,未着手,
+01-0133,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths.tsx,36,11,35,11,// 形の外接矩形を 0〜1 とした `clipPath`。切り出す形の大きさによらず使える。,一部違反,[12-05 / 一部違反] objectBoundingBoxの指定で0〜1座標は表現済み。形状の大きさと独立に破片を切り出すための選択理由だけ残す。,12-05.csv:36:11,照合済み,未着手,
+01-0134,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,30,1,29,1,"/**
+ * もろい岩を、角から角へ通るひびで分けた左右の塊。輪郭は岩と同じで、上の面の色だけが違う。
+ * ひびのすき間から下の氷が見える。
+ */",一部違反,[12-05 / 一部違反] 左右の多角形と共通のICE_FLOOR_MAZE_RAISED寸法、色は実装で表現済み。割れ目の隙間から氷を見せるため別々の多角形にする理由のみ残す。,12-05.csv:30:1,照合済み,未着手,
+01-0135,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,39,1,38,1,/** 割れ目から左右へ伸びる、細いひび。岩と同じ石が割れかけていると読ませる。 */,一部違反,[12-05 / 一部違反] brittleCrackのパスで細いひびの形状は表現済み。崩れる前の岩を識別させる意図はPZL-011の地形表現へ。,12-05.csv:39:1,照合済み,未着手,
+01-0136,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,42,1,41,1,"/**
+ * 薄い氷と水面は、氷より低い面。真上から見て、立ち上がるものとは逆に、上と左の内側の縁が陰になり、
+ * 下と右の内側の縁が光る。縁の幅が深さで、薄い氷は浅く、割れてできた水面は深い。どちらも氷から何も立ち上げない。
+ */",一部違反,[12-05 / 一部違反] THIN_ICE_DEPTH/WATER_DEPTHとrenderSunkenで深さは表現済み。高さと明暗で通過・停止・地形変化を読み分ける統一的な表現の決まりはPZL-011へ。反転する縁の実装理由はrenderSunken付近へ。,12-05.csv:42:1,照合済み,未着手,
+01-0137,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,63,1,61,1,"/**
+ * 雪山。押し寄せた雪が、岩や氷の塊と同じ大きさに盛り上がった止め役。角を大きく丸めて硬い塊と見分ける。
+ * 押せる雪（高さの無い、粒の載った面）と一目で分かれるよう、粒は載せず、下と右に幅のある陰と影を付ける。
+ */",一部違反,[12-05 / 一部違反] 丸み・陰・影と粒の有無は233〜259行及び218〜231行に明示。押せる雪と固定の雪山を区別する意図はPZL-011へ、MOUND_ROUNDING選択の局所的理由だけ必要に応じ残す。,12-05.csv:63:1,照合済み,未着手,
+01-0138,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeCellFace.tsx,79,1,77,1,"/**
+ * マスの左上を原点に描き、親がマスの位置へ置く。
+ * 盤面と同じく真上から見た絵にし、手前の側面は描かない。滑っていった先で何が起きるかを、高さで読ませる。
+ * 氷から立ち上がるもの（もろい岩・雪山・滑る氷の塊）は、下と右の縁が暗く、右下へ影を落とす。硬い塊（もろい岩・滑る氷の塊）は上と左の縁も明るい。
+ * 入って止まるもの（床・雪）は縁取りも影も持たない。薄い氷と水面は、縁取りの明暗が逆の、氷より低い面。
+ * もろい岩の左右の塊（`data-brittle-half`）と薄い氷の破片（`data-thin-ice-shard`）は、1つずつ動かせる。
+ */",一部違反,[12-05 / 一部違反] 座標の配置・描画手順・data属性は実装で表現済み。高さを用いた地形識別と真上からの表現はPZL-011へ。別々に動かす必要があるという構造上の制約は99・144行の要素付近に残す。,12-05.csv:79:1,照合済み,未着手,
+01-0139,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeGoalMark.tsx,3,1,3,1,/** 四隅の印が囲む枠の1辺と、角から伸びる線の長さ。枠は駒より外にあり、駒が止まっても見える。 */,一部違反,[12-05 / 一部違反] GOAL_BAY・ARMは名前とpathで表現済み。駒の半径0.33/0.29に対して印を外に出して見えるようにする設計理由のみ残す。,12-05.csv:3:1,照合済み,未着手,
+01-0140,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeGoalMark.tsx,9,1,9,1,"/**
+ * 親がゴールのマスの中心へ置く。
+ * ゴールは地形ではなく、通り過ぎることもできる印なので、沈めも立ち上げもしない。線で囲まないので、選択の輪郭にも見えない。
+ * 氷に描いた印なので、ゴールへ押し出した雪山やゴールに載った滑る氷の塊はこの上に描く。
+ */",一部違反,[12-05 / 一部違反] 親のtranslate及び地形の重ね順はBoard 336〜339行、Terrainとテストで表現済み。通り過ぎられる地形でない印・選択輪郭との識別という決まりはPZL-011の表現へ。,12-05.csv:9:1,照合済み,未着手,
+01-0141,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazePieceMark.tsx,8,1,8,1,"/**
+ * 親が駒のいるマスの中心へ置く。
+ * 氷の上を滑って、何かに当たるまで止まらない、磨いた平らな石。取っ手や印は付けず、左上に小さな光を1つだけ入れる。
+ * 盤面と同じく真上から見た絵にし、手前の側面は描かない。縁の暗い輪と影は回さず、上の面（`data-piece-spin`）だけを回して、
+ * 滑っている間の回転を描ける。
+ */",一部違反,[12-05 / 一部違反] 位置・光・回転対象はBoardのtranslate及び26〜37行のJSXで表現済み。真上からの磨いた石という題材の決まりはPZL-011へ。影と輪を回転させない理由・層の分離はdata-piece-spinの直上に残す。,12-05.csv:8:1,照合済み,未着手,
+01-0142,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,25,3,25,3,/** ゴールへ押し出した雪山とゴールに載った滑る氷の塊は、この上に描いてゴールの印を覆う。 */,一部違反,[12-05 / 一部違反] beneathCellFacesと74〜77行の描画順、Board.test 637〜649行で表現済み。ふさがれていることの視覚上の意図はPZL-011へ。,12-05.csv:25:3,照合済み,未着手,
+01-0143,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,52,1,52,1,"/**
+ * もろい岩・雪山・滑る氷の塊の姿（`data-cell-body`）は、隣から押されたときの揺れ・盛り上がり・止まるときのつぶれで動かせる。
+ * 滑る氷の塊は、姿を包む `data-block-shift` を動かして、押されて滑る動きを描ける。
+ */",一部違反,[12-05 / 一部違反] data-cell-bodyとdata-block-shiftの構造は89〜96・109〜117行、利用側のmoved-element-motionとBoardのセレクタで表現済み。移動と拡縮を別層にする理由だけ89行付近に残す。,12-05.csv:52:1,照合済み,未着手,
+01-0144,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain.tsx,65,3,65,3,// 床は氷と同じく地の面なので、直前の滑りの跡の下に描き、床で止まった滑りの跡を隠さない。,一部違反,[12-05 / 一部違反] floorFacesとbeneathCellFacesの順序及びBoard.test 333〜343行で重ね順を検証済み。地面の床で止まった痕跡を隠さない理由だけ描画順の直上に残す。,12-05.csv:65:3,照合済み,未着手,
+01-0145,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,18,1,18,1,/** 外壁の縁の明暗の幅。真上から見て、外側の上と左の縁が明るく、下と右の縁が暗い。 */,一部違反,[12-05 / 一部違反] WALL_BEVELと98〜108行の明暗の変換は実装で表現済み。左上光源を一貫させるゲーム固有の表現の決まりはPZL-011へ。,12-05.csv:18:1,照合済み,未着手,
+01-0146,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,20,1,20,1,/** 外壁が氷へ落とす影の幅。光が左上から当たるので、上と左の外壁の影だけが氷に載る。 */,一部違反,[12-05 / 一部違反] 幅は定数名で表現済み。143行で右下にずらしてclipする理由は137行の影の描画直上に残し、左上光源の決まりはPZL-011へ。,12-05.csv:20:1,照合済み,未着手,
+01-0147,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,25,1,25,1,"/**
+ * 氷の奥行き。厚い氷の下に湖の水があり、岸の近くは浅く明るく、真ん中へ向かって青が深くなる。
+ * 中心を少し右下へ寄せ、光の当たる左上を明るく見せる。位置と半径は盤面の大きさに対する割合。
+ */",一部違反,[12-05 / 一部違反] 半径・中心の単位と色の分布は74〜92行の式・stopで表現済み。中心を右下へ寄せる局所的な光源の補正理由だけ残し、湖の題材の決まりはPZL-011へ。,12-05.csv:25:1,照合済み,未着手,
+01-0148,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround.tsx,36,1,36,1,"/**
+ * 磨かれた氷の面に渡る光の帯。太い帯の脇に細い帯を添える。マスごとの模様ではなく、湖全体を左上から右下へ渡る。
+ * `at` は位置、`band` は太さ（どちらも盤面の幅と高さの和に対する割合）。
+ */",一部違反,[12-05 / 一部違反] at/bandの単位と線の本数・傾きはspan・mapで表現済み。マス単位ではなく湖全体に連続した帯を使う意図はPZL-011の描画方針へ。,12-05.csv:36:1,照合済み,未着手,
+01-0149,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeRockMass.tsx,23,1,22,1,"/**
+ * 岩を、隣り合うものをつないだ岩場として描く。1マスずつ同じ石を並べず、並んだ岩を尾根や岩棚の形にして、
+ * 氷の通り道と塊を明暗の形で読めるようにする。
+ */",一部違反,[12-05 / 一部違反] 隣接岩の合成はcreateIceFloorMazeMassPathとisRockMassCellで表現済み。一つずつの石でなく岩棚として通路を読ませる体験の決まりはPZL-011へ。,12-05.csv:23:1,照合済み,未着手,
+01-0150,frontend/src/games/ice-floor-maze/ui/board/IceFloorMazeTrail.tsx,25,1,22,1,/** 止まったマスの中心から、擦り傷の終わりまで。駒の下へ傷を入れない。 */,一部違反,[12-05 / 一部違反] SCRATCH_GAPとscratchEndBeforePieceで位置は表現済み。駒の下に傷を入れないための値の選択理由だけ残す。,12-05.csv:25:1,照合済み,未着手,
+01-0151,frontend/src/games/ice-floor-maze/ui/board/board-geometry.ts,7,1,7,1,"/**
+ * 盤面は1マスを1単位とする座標で描く。左上のマスの左上が原点。
+ * 外壁は盤面の外側を囲む枠で、その太さもマスの単位で表す。
+ */",一部違反,[12-05 / 一部違反] 外壁の厚さとviewBoxの計算は定数・23〜31行に明示。全SVG部品にまたがる1マス=1座標単位と原点の契約は重要なのでモジュールの座標型付近に集約し、厚さの説明を削る。,12-05.csv:7:1,照合済み,未着手,
+01-0152,frontend/src/games/ice-floor-maze/ui/board/cell-shapes.ts,4,1,4,1,"/**
+ * マスに載る形。どれもマスの左上を原点とする1マス=1単位の座標で表す。
+ * 盤面は真上から見た絵で、光は左上から当たる。形ごとの高さの読ませ方は `IceFloorMazeCellFace` に書く。
+ */",一部違反,[12-06 / 一部違反] 座標の原点・単位は型名で表現できるか検討。光源と高さの表現はゲームの外観の決まりとして正本へ移す。,12-06.csv:4:1,照合済み,未着手,
+01-0153,frontend/src/games/ice-floor-maze/ui/board/cell-shapes.ts,46,1,42,1,/** 割れるときに、各破片が沈みながら離れる向き。 */,一部違反,[12-06 / 一部違反] 方向は名前とベクトルで表現済み。沈む演出の意図はCellChanges側または演出仕様へ。,12-06.csv:46:1,照合済み,未着手,
+01-0154,frontend/src/games/ice-floor-maze/ui/board/cell-shapes.ts,91,1,87,1,/** 崩れた跡の石くず。影を落とさない低いかけら。 */,一部違反,[12-06 / 一部違反] 石くずは名前で表現済み。影を落とさない高さの決まりは外観仕様へ。,12-06.csv:91:1,照合済み,未着手,
+01-0155,frontend/src/games/ice-floor-maze/ui/board/cell-shapes.ts,136,1,131,1,"/** 雪の粒。高さの無いざらついた面だと読ませる、小さな点。`[x, y]`。 */",一部違反,[12-06 / 一部違反] SnowGrainsと座標配列の説明は重複。ざらついた低い面に見せる意図は外観仕様へ。,12-06.csv:136:1,照合済み,未着手,
+01-0156,frontend/src/games/ice-floor-maze/ui/board/cell-shapes.ts,164,1,154,1,/** 水面のさざ波。氷ではなく水だと読ませる、2本の短い波。沈んだ面の中に収める。 */,一部違反,[12-06 / 一部違反] 波の数・形はSVGと名前で表現済み。水面と氷を区別する意図は外観仕様へ。,12-06.csv:164:1,照合済み,未着手,
+01-0157,frontend/src/games/ice-floor-maze/ui/board/slide-impact.ts,3,1,3,1,"/**
+ * 滑ってきた駒が、勢いのまま止め役（岩・もろい岩・水面・雪山・塊・外壁）にぶつかって止まったか。
+ * 床に入って止まった滑りと雪を押し出した滑りは柔らかく止まり、塊を押した滑りは塊が止まる動きが、
+ * ゴールで止まった滑りは完成演出が止まりを返すので、含めない。
+ */",一部違反,[12-06 / 一部違反] 除外条件はdoesIceFloorMazeSlideHitStopperの論理式と重複。柔らかい停止や完成演出による反応の分担は演出仕様へ。,12-06.csv:3:1,照合済み,未着手,
+01-0158,frontend/src/games/ice-floor-maze/ui/board/slide-timing.ts,1,1,1,1,/** 滑りは距離に比例する時間で、等速で動かす。 */,一部違反,[12-06 / 一部違反] 距離依存は定数と式で表現済み（固定項と上限もある）。等速の決まりは演出仕様または描画側の契約へ。,12-06.csv:1:1,照合済み,未着手,
+01-0159,frontend/src/games/ice-floor-maze/ui/board/slide-timing.ts,4,1,4,1,/** 上限は12×14の盤面の最も長い滑り（13マス）が収まる長さに近く、それより長い滑りでもこれを超えない。 */,一部違反,[12-06 / 一部違反] problem/problem.ts の maximumBoardShape と isIceFloorMazeBoardShape で許容上限12×14を確認。直線の最大変位は13マス、上限なしの式は461ms、実際は400ms（slide-timing.test.ts の13マスの期待値）。上限適用の説明は式・テストと重複するので削除し、許容最大盤面を基準とする選択理由だけ残す。400msを選んだ定量的な意図は未確認。現行問題集の最大は10×12。,12-06.csv:4:1,照合済み,未着手,
+01-0160,frontend/src/games/ice-floor-maze/ui/board/slide-timing.ts,40,1,34,1,"/**
+ * 滑りで押した滑る氷の塊に駒が触れる時刻。駒は塊の元のマス `blockFrom` の手前まで進んだところで触れ、
+ * そこから塊と同じ速さで一緒に進む。`path` の `i` 番目は `i + 1` マス目なので、塊の元のマスの番号がそのまま触れるまでのマス数。
+ */",一部違反,[12-06 / 一部違反] 接触時刻と添字は式とテストで表現済み。同速で進む演出の決まりは描画側・仕様へ。,12-06.csv:40:1,照合済み,未着手,
+01-0161,frontend/src/games/ice-floor-maze/ui/board/terrain-paths.ts,25,1,25,1,/** 外壁はこの形の縁を太く描いて、マスの外側へはみ出させる。 */,一部違反,[12-06 / 一部違反] 外壁の描画方法はIceFloorMazeGroundのstrokeWidthとdrawnCellPathで表現済み。外側にはみ出す設計意図は描画側または仕様へ。,12-06.csv:25:1,照合済み,未着手,
+01-0162,frontend/src/games/ice-floor-maze/ui/board/terrain-paths.ts,144,1,143,1,"/**
+ * 隣り合うマスをつないだ、ひと続きの塊の形。各マスを `inset` だけ内へ寄せた四角にし、上下左右に隣り合うマスの間を埋める。
+ * 2×2 に固まったマスの真ん中のすき間も埋める。丸い角は、描く側が同じ色の太い線で付ける。
+ */",一部違反,[12-06 / 一部違反] 複数矩形で連結形状を作る手続きの要約は有用。丸い角を描画側で付ける契約は呼出側の名前・型または仕様へ。,12-06.csv:144:1,照合済み,未着手,
+01-0163,frontend/src/games/ice-floor-maze/ui/problem-features.ts,12,1,12,1,/** 盤面は正方形とは限らないので行と列で示す。要素の数は問題集の1レベルで値の種類が少ないので、範囲にまとめない。 */,一部違反,[12-06 / 一部違反] 行列表示はboard-sizeと12行×10列のテストで表現済み。値の種類が少ないという範囲非採用の根拠は問題集で要確認し表示仕様へ。,12-06.csv:12:1,照合済み,未着手,
+01-0164,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,38,1,38,1,/** 駒が氷の上を滑り出す、軽いこすれの音。1プレイで何十回も鳴るので短く小さくし、滑る距離によらず同じ音にする。 */,一部違反,[12-06 / 一部違反] 滑り出しの音は名前で表現済み。頻繁な反復を考慮した短さ・音量は効果音仕様へ。実音の確認は未実施。,12-06.csv:38:1,照合済み,未着手,
+01-0165,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,41,1,41,1,"/**
+ * 駒が氷の上を滑り続ける、乾いた擦れの音。滑り出しの音は短いので、長く滑る手ではこれを重ね、滑っている間じゅう音が続くようにする。
+ * 滑る時間に近い長さの方を選び、再生の速さで滑りが止まる時刻のあたりに鳴り終わらせる（揺らぎの分だけ前後する）。
+ * 滑り出しの音より小さくする。`durationMs` は音声ファイルの長さで、`scripts/assets/ice_floor_maze_glide_sounds.py` の `duration` と同じ値。
+ */",一部違反,[12-06 / 一部違反] 選択・再生速度はplayGlideSoundとテストで表現済み。音声長の生成元との同期はscripts/assets/ice_floor_maze_glide_sounds.pyの0.17/0.30で裏付けられるため残すか生成データに統合。音量の決まりは仕様へ。,12-06.csv:41:1,照合済み,未着手,
+01-0166,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,56,1,54,1,"/**
+ * 駒が床に入って止まる、ざらついた面に擦れて止まる短い音。何にもぶつからずに止まるので、止まる音（こつん）の代わりに鳴らし、
+ * 岩の手前で止まったのか床で止まったのかを耳でも分ける。
+ */",一部違反,[12-06 / 一部違反] floorStoppedSoundと分岐はコードで表現済み。耳でも停止の種類を区別する意図は効果音仕様へ。,12-06.csv:56:1,照合済み,未着手,
+01-0167,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,68,1,64,1,"/**
+ * 雪を押し寄せる、くぐもったざくっという音。駒が雪のマスに入り、雪が押し出され始める時刻に、止まる音の代わりに鳴らす。
+ * 駒は雪のあったマスで柔らかく止まるので、こつんとは鳴らさない。
+ */",一部違反,[12-06 / 一部違反] snowPushedSound、遅延関数とテストで表現済み。柔らかい停止の音色は効果音仕様へ。,12-06.csv:68:1,照合済み,未着手,
+01-0168,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,74,1,70,1,"/**
+ * 押された滑る氷の塊が氷の上を擦って滑り、止め役に当たって止まる音。駒は塊と一緒に止まるので、止まる音の代わりに鳴らす。
+ * 音声ファイルは短い擦れから始まり `BLOCK_STOPPED_SOUND_LEAD_MS` 後に当たるので、塊が止まる時刻よりその分だけ早く鳴らし始める。
+ * 駒が塊に触れる前には鳴らし始めない。
+ */",一部違反,[12-06 / 一部違反] 代替音と接触前に鳴らさない条件は分岐・Math.max・テストで表現済み。40msの音源内の先行擦れは音源の実測根拠を確認し、遅延計算の直上へ。,12-06.csv:74:1,照合済み,未着手,
+01-0169,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,85,1,80,1,/** ゴールの上を止まらずに通り過ぎた音。クリアの音より小さく短い。 */,一部違反,[12-06 / 一部違反] goalPassedSoundは名前で表現済み。クリア音との差は効果音仕様へ。実音の確認は未実施。,12-06.csv:85:1,照合済み,未着手,
+01-0170,frontend/src/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects.ts,107,3,101,3,// 滑る音・擦れの音とゴールの通過の音は鳴らさず、止まり方の音と、割れた薄い氷の音1つだけをすぐ鳴らす。,一部違反,[12-06 / 一部違反] 前行の理由に続くが、鳴らす音の列挙は分岐とcrackDelaysMsで表現済み。理由だけ残す。,12-06.csv:107:3,照合済み,未着手,

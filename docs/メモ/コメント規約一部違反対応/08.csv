@@ -1,0 +1,355 @@
+id,path,original_line,original_column,current_line,current_column,comment,verdict,reason_and_action,source_records,position_status,status,notes
+08-0001,frontend/src/games/nanpure/play/use-nanpure-play.ts,50,1,50,1,"/**
+ * 効果音を鳴らすため、操作ごとに増える `id` を付ける。
+ * `mistake-entered` は完成解と異なる数字を入れてミスに数えた入力、`digit-entered` はそれ以外の数字の入力。
+ */",一部違反,[15-01 / 一部違反] 操作idの目的は効果音の同一通知識別であり共通play-sound-effects.tsのgetNextOperationIdに根拠あり。採番契約は共通側に集約し、mistake-entered等はcreateNanpureDigitOperation・mistakeCount比較・use-nanpure-play.test.tsに表現済みのため削除。,15-01.csv:50:1,照合済み,未着手,
+08-0002,frontend/src/games/nanpure/problem-selection.test.ts,24,1,24,1,// 全問の分析と再生成は数十秒かかるため、テストでは等間隔に抜き出した問題だけを確かめる。,一部違反,[15-01 / 一部違反] sampleEvenlyと分析30件・再生成3件の指定により抽出方法は表現済み。全件検証と通常テストを分ける理由のみ残す。数十秒という計測値は根拠未確認のため除くか計測資料で裏付ける。,15-01.csv:24:1,照合済み,未着手,
+08-0003,frontend/src/games/nanpure/problem-selection.ts,16,1,16,1,"/**
+ * 問題集は生成時に難易度を判定済みで解も持つため、プレイ時には生成・解探索・難易度分析を走らせない。
+ */",一部違反,[15-01 / 一部違反] 選択・復元の実装はlistNanpurePoolEntriesとtoNanpurePooledProblemで読める。実行時に生成・探索しない設計理由はproblem-pool.tsのencodedProblemの説明に集約し、出題契約は仕様へ。,15-01.csv:16:1,照合済み,未着手,
+08-0004,frontend/src/games/nanpure/problem/difficulty-analysis.ts,17,1,17,1,/** 難易度特徴と比べるための問題の規模。挑戦ではなく作業量・生成条件の側の値。 */,一部違反,[15-01 / 一部違反] clueCount/emptyCellCountはmeasureScaleと型で表現済み。初期数字の量を挑戦にしない理由はPZL-001難易度に明記済み。比較の意図は正本へ集約しJSDocを削る。,15-01.csv:17:1,照合済み,未着手,
+08-0005,frontend/src/games/nanpure/problem/difficulty-analysis.ts,23,1,23,1,"/**
+ * - `deepestTechnique`: 使わざるを得なかった最も深い手筋。ヒントだけで埋まっている問題では `null`。
+ * - `eliminationRoundCount`: 候補を消す手筋が要ったラウンド数。数字を置く手筋では進めなくなった局面の数を表す。
+ * - `longestEliminationStreak`: 候補を消す手筋が要るラウンドが続いた最長の回数。消しても次の一手がまだ見えない連続を表す。
+ * - `meanAvailablePlacementCount` / `minimumAvailablePlacementCount`: 数字を置くラウンドの前に置けた異なる「マスと数字」の数の平均・最小。次の一手の見つけやすさを表す。
+ * - `firstEliminationEmptyCellRatio`: 最初に候補を消す手筋が要った時点の空きマスの割合。深い読みが序盤に要るほど大きい。
+ */",一部違反,[15-01 / 一部違反] 各特徴量の計算はsummarizeRoundsとdifficulty-analysis.test.tsで表現。deepestTechnique=null、消去回数、最長連続、平均最小、空き比の意味は型・テストへ。次の一手の見つけやすさ等の評価上の解釈は難易度設計文書へ移す。,15-01.csv:23:1,照合済み,未着手,
+08-0006,frontend/src/games/nanpure/problem/generation/human-solver.test.ts,85,1,84,1,// 生成器の問題集合から、各手筋が最も深い手筋になる問題を1問ずつ取った（seed は np-<条件>-<候補番号>）。,一部違反,[15-01 / 一部違反] problemsByDeepestTechniqueとdescribe.eachで各最深手筋の例と分かる。固定poolを復号照合すると11例中6例は一致するが5例は未収録。生成候補集合の出所・seed形式は各fixtureに具体的なseedを持たせて検証できるようにし、未立証の一括説明は削除。,15-01.csv:85:1,照合済み,未着手,
+08-0007,frontend/src/games/nanpure/problem/generation/human-solver.ts,26,1,26,1,"/**
+ * 1ラウンドの記録。ラウンドは、その局面で進められる最も浅い手筋を探して適用する。
+ * - 数字を置く手筋では、その手筋で置ける数字をまとめて置く（`placements`）。
+ * - 候補を消す手筋では、見つけた最初の1か所の形だけを使って候補を消す（`eliminations`）。
+ *   消したあとは、また最も浅い手筋から探し直す。
+ * - `availablePlacementCount`: ラウンドの前に、使ってよい数字を置く手筋のどれかで置けた異なる「マスと数字」の数。
+ *   次の一手の見つけやすさを表す。候補を消す手筋のラウンドでは 0（置ける数字が無いから深い手筋に進んだ）。
+ * - `emptyCellCount`: ラウンドの前に残っていた空きマスの数。
+ */",一部違反,[15-01 / 一部違反] technique/placements/eliminations/emptyCellCountの内容は型とtraceNanpureHumanSolveのラウンド作成で表現。浅い手筋へ戻る・一形のみ消すのは手筋順とfind関数で読める。availablePlacementCountの重複除去や消去時0はcountAvailablePlacementsとテストへ。見つけやすさの評価意図は難易度資料へ。,15-01.csv:26:1,照合済み,未着手,
+08-0008,frontend/src/games/nanpure/problem/generation/human-solver.ts,43,1,43,1,"/**
+ * - `solved`: 許した手筋だけで全マスを埋めた。手筋はどれも健全なので、解は唯一で推測も要らない。
+ * - `contradiction`: 同じ単位に同じ数字が重なるか、候補が無くなるマスや置き場所が無くなる数字が現れた。初期配置に解が無い。
+ */",一部違反,[15-01 / 一部違反] solved/contradictionの成立条件はtraceNanpureHumanSolveとhasContradiction、矛盾テストで表現。健全な推論だけで一意解になる論理はgenerator.tsの一意性を別探索しない選択の直上に集約し、結果型の説明を削る。,15-01.csv:43:1,照合済み,未着手,
+08-0009,frontend/src/games/nanpure/problem/generation/human-solver.ts,169,1,167,1,/** 大きさ `size` の組み合わせを、添字の辞書順に列挙する。 */,一部違反,[15-01 / 一部違反] sizeは引数とcombination.lengthで表現済み。添字辞書順を使う非自明な契約はextendの昇順探索と最初の発見で停止する呼出側に依存するため、順序が再現性に必要ならテストで固定する。,15-01.csv:169:1,照合済み,未着手,
+08-0010,frontend/src/games/nanpure/problem/generation/human-solver.ts,671,1,669,1,"/**
+ * 盤面を、局面ごとに最も浅い手筋から試して解き進める。推測（仮置きと後戻り）はしない。
+ * 同じ盤面と手筋からは同じ経過になる。
+ */",一部違反,[15-01 / 一部違反] 浅い手筋順・推測しない方針はPZL-001出題方針とorderTechniques/forループ、stalledテストで表現。同じ経過を再現することもhuman-solver.test.tsに専用テストがある。手続き要約として必要なら最初の適用後に浅い手筋から再開する点だけをループ直上に残す。,15-01.csv:671:1,照合済み,未着手,
+08-0011,frontend/src/games/nanpure/problem/problem-pool.ts,42,1,42,1,/** 行優先の81マスを4マスずつ16進1桁へ詰める。先頭のマスを最上位ビットにし、最後の桁の余りは 0 で埋める。 */,一部違反,[15-01 / 一部違反] 4ビット・16進・MSB順・余り0はencodeMaskとdecodeMaskの式で表現済み。外部保存形式のビット順を固定する必要があるならproblem-pool.test.tsの具体的な期待文字列に集約する。,15-01.csv:42:1,照合済み,未着手,
+08-0012,frontend/src/games/nanpure/problem/problem-pool.ts,174,1,172,1,/** 始めたときの盤面を見れば分かる、問題の特徴。盤面は全問 9×9 なので持たない。 */,一部違反,[15-01 / 一部違反] NanpureProblemFeaturesのclueCountだけを持つ点は型に明示。9×9で盤面サイズを軸にしない設計はPZL-001の難易度設計・図鑑の軸の契約へ。,15-01.csv:174:1,照合済み,未着手,
+08-0013,frontend/src/games/nanpure/problem/problem.ts,39,1,39,1,"/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。版 ""1"" はヒント数を指定した3段階の生成器で、その記録の問題は復元できない。 */",一部違反,[15-01 / 一部違反] 生成器の版を上げる条件は再現契約として共通の記録規約・仕様へ。旧版1の具体形式はproblem.test.tsのclueCount付きidentityとproblem-selection.test.tsの復元不能テストにある。削除または版管理の非自明な理由だけを正本へ。,15-01.csv:39:1,照合済み,未着手,
+08-0014,frontend/src/games/nanpure/problem/problem.ts,43,3,43,3,"/**
+   * ヒントを減らすとき、解き切れることを保つのに使ってよい最も深い手筋。
+   * `null` なら手筋で解き切れることは保たず、一意解であることだけを保つ（評価可能範囲の外の問題も作る）。
+   * 生成された問題の難易度はこの値で決めず、できた問題を分析して決める。
+   */",一部違反,[15-01 / 一部違反] removalTechniqueLimitの意味は名前とcreateCluesAcceptanceのnull分岐、generator.test.tsの手筋指定・一意解だけの各ケースで表現。出題難易度は生成条件ではなく必要手筋で分類する意図はPZL-001難易度とdifficulty.tsに集約する。,15-01.csv:43:3,照合済み,未着手,
+08-0015,frontend/src/games/nanpure/problem/technique.ts,1,1,1,1,"/**
+ * 並び順が浅い順で、解法器は局面ごとに最も浅い手筋から試す。PZL-001 の手筋とは次のように対応する。
+ * - `full-house`: 残り1マス
+ * - `hidden-single-block`: ブロックのシングル
+ * - `hidden-single-line`: 行・列のシングル
+ * - `naked-single`: マスのシングル
+ * - `locked-candidates`: ブロックと行・列の重なり
+ * - `naked-pair` / `naked-triple`: 数字の組
+ * - `hidden-pair` / `hidden-triple`: 場所の組
+ * - `x-wing` / `swordfish`: 行・列の組み合わせ
+ * - `xy-wing` / `xyz-wing`: 3マスの候補のつながり
+ *
+ * 手筋の推論は `generation/human-solver.ts` が持ち、ここは難易度の特徴量や生成条件でも使う名前だけを持つ。
+ */",一部違反,[15-01 / 一部違反] 浅い順はcompareNanpureTechniqueDepth・listNanpureTechniquesUpToと解法器で表現。手筋の日本語対応は難易度文書へ、推論実装と名前の責務分離はimportとモジュール構造で読める。,15-01.csv:1:1,照合済み,未着手,
+08-0016,frontend/src/games/nanpure/tutorial/tutorial.test.ts,132,1,130,1,"/**
+ * まとまりで最後に空いたマスを先に、無ければ（`usesPlacement` なら）ブロックの中の置き場所を、1つずつ埋める。
+ * 埋めた後の盤面と、置き場所の読みを使った回数を返す。
+ */",一部違反,[15-01 / 一部違反] fillByReadsのdeduceLastEmptyCell優先・usesPlacement分岐・戻り値board/placementCountは実装にある。テスト用の複数読みの手続きを要約するなら、最後の空き優先で一手ずつ進める点だけを残す。,15-01.csv:132:1,照合済み,未着手,
+08-0017,frontend/src/games/nanpure/tutorial/tutorial.ts,42,1,40,1,"/**
+ * - `cuedCellIndex`: 手順の間はこのマスだけを選べる。
+ * - `reasonUnits`: 印のマスの数字を決める行・列・ブロック（決め手）。
+ * - `cuedDigit`: 押させる数字。操作を教える手順でだけ、数字のボタンにも印を付ける。
+ */",一部違反,[15-01 / 一部違反] cuedCellIndex/reasonUnits/cuedDigitの用途は型とisNanpureTutorialCellSelectable・getNanpureTutorialCuedDigit・stepCasesテストで表現。操作手順だけボタンに印を付ける設計はPZL-001チュートリアルまたはUI契約へ。,15-01.csv:42:1,照合済み,未着手,
+08-0018,frontend/src/games/nanpure/tutorial/tutorial.ts,109,1,106,1,/** 本番の問題集の解を使う。 */,一部違反,[15-01 / 一部違反] solutionの81桁は固定problem-pool.jsonのレベル1・hidden-single-block・3の解と一致。コメントはgivensの直上で対象がずれている。出所が必要ならsolution直上へ具体的identityを示すかfixtureとして参照し、盤面の出典を追跡可能にする。,15-01.csv:109:1,照合済み,未着手,
+08-0019,frontend/src/games/nanpure/tutorial/tutorial.ts,662,1,648,1,/** 重なった2つのマスのどちらが違うかは盤面だけでは分からないので、違反の一言と一緒に印で示す。 */,一部違反,[15-01 / 一部違反] 誤りの位置を優先する必要性はfindVisibleConflictCellIndicesとwrongCellIndicesの差分、tutorial.test.tsの違う数字のマスの検証で裏付け。印で示すUI契約はPZL-001/消費側へ移し、局所の選択理由だけ残す。,15-01.csv:662:1,照合済み,未着手,
+08-0020,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.test.tsx,25,1,25,1,/** クリア演出の動きが終わってから完了するまでの間より長い時間。 */,一部違反,[15-01 / 一部違反] 1000msを選んだ理由はNanpureClearAnimationの完了後holdMs=200との関係で裏付けられるが、固定値による暗黙依存。CLEAR_ANIMATION_HOLD_MSを実際の完了待機定数から導く等、コードで表現する。,15-01.csv:25:1,照合済み,未着手,
+08-0021,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.test.tsx,48,1,47,1,/** 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */,一部違反,[15-01 / 一部違反] 表示期間は各skipのテストで表現済み。HowToPlayGoalFrameのaria-hidden/tabIndex=-1からrole検索でなくqueryByLabelTextを選ぶ理由だけを残す。,15-01.csv:48:1,照合済み,未着手,
+08-0022,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.tsx,20,1,20,1,/** 始まりの盤面を見せておく間。最初からある数字の並びを読み取れる長さにする。 */,一部違反,[15-01 / 一部違反] GOAL_START_HOLD_MSが初期表示の間である点は名前とテストで表現。最初の数字の並びを読ませるために間を置く意図のみ残す。,15-01.csv:20:1,照合済み,未着手,
+08-0023,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.tsx,23,1,23,1,/** 数字を1つずつ入れていく間。本番で入れるときの出方が続いて見える短さにする。 */,一部違反,[15-01 / 一部違反] GOAL_ENTER_INTERVAL_MSが入力間隔である点は名前とtimer処理で表現。本番の入力が連続するように見せるための間隔という意図のみ残す。,15-01.csv:23:1,照合済み,未着手,
+08-0024,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.tsx,26,1,26,1,/** 埋まり切ってからクリア演出を始めるまでの間。最後に入れた数字を読み取れる長さにする。 */,一部違反,[15-01 / 一部違反] GOAL_CLEAR_DELAY_MSの用途は名前・timer計算とテストで表現。最後の数字を読ませるため演出前に間を置く理由だけ残す。,15-01.csv:26:1,照合済み,未着手,
+08-0025,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.tsx,31,1,31,1,"/**
+ * ゴールの盤面の大きさ。置き場所の幅と、置き場所の高さから盤面の下の段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。
+ * 高さを渡さない置き場所では、高さは画面の高さになり、幅で決まる。
+ */",一部違反,[15-01 / 一部違反] goalSizeClassNameのmin/cqw/cqhと2つの予約高さがサイズ算出を表現。高さが指定されない場合のcqhの挙動はHowToPlayOverlayのlg:container-type:sizeの条件に依存するため、非自明なフォールバック前提のみ残す。,15-01.csv:31:1,照合済み,未着手,
+08-0026,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.tsx,61,3,54,3,// 入れていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。,一部違反,[15-01 / 一部違反] timerで刻むことはsetTimeoutのループから読める。playCountを値として使わず依存配列だけで再開する理由は直下のbiome-ignoreと重複するためそちらへ集約。,15-01.csv:61:3,照合済み,未着手,
+08-0027,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback.tsx,131,11,124,11,// 広い画面では、置き場所の幅と高さの小さい方に盤面を合わせるので、見せ直すボタンの段の高さを盤面の高さから除く。,一部違反,[15-01 / 一部違反] 予約高さの算出はgoalSizeClassNameとHOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PXの契約で表現済み。幅ではなく高さが制約になるときにボタン段を除外する非自明な理由は共通定数の説明へ集約。,15-01.csv:131:11,照合済み,未着手,
+08-0028,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/HowToPlayBoard.tsx,39,1,36,1,/** 本番の盤面のマスの数字とマスの大きさの比（マス約 41px に数字約 19.5px）にそろえる。 */,一部違反,"[15-01 / 一部違反] 0.48を使う理由は本番との比率統一。NanpureCell.tsxのmin(clamp(1rem,5vw,2rem),6.5cqw)とNanpureBoardの幅式では比は幅によって変わり、約41px/19.5pxは特定幅の値。測定幅を明記するか共有サイズ契約で表現し、揃える理由のみ残す。",15-01.csv:39:1,照合済み,未着手,
+08-0029,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/HowToPlayBoard.tsx,68,5,60,5,// 押せない図は読み上げない。押せる例は、本番の盤面と同じ読み上げ名のマスを並べた1つのまとまりにする。,一部違反,[15-01 / 一部違反] interactiveに応じたaria-hidden/role=groupとgetNanpureCellAccessibleNameで表現済み。静止図を重複読み上げさせないというアクセシビリティ上の理由が必要ならそこだけ残す。,15-01.csv:68:5,照合済み,未着手,
+08-0030,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples.test.tsx,10,1,10,1,/** 図のコマの、マスの数字と答えと違うかの別。押せない図は読み上げないので、描いた要素から読む。 */,一部違反,[15-01 / 一部違反] readFramesのdata-nanpure-digit/mistake取得と期待文字列が内容を表現。HowToPlayBoardが静止図をaria-hiddenにするためDOMを直接読む理由だけ残す。,15-01.csv:10:1,照合済み,未着手,
+08-0031,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples.tsx,16,1,15,1,"/**
+ * 図のマスの大きさ。広い画面ではルールの例と同じ 52px にする。
+ * 狭い画面でも、ルールの例と同じ大きさ（40px）を上限にし、3つの姿と2つの矢印が1行に収まらない幅でだけ、収まる大きさまで小さくする。
+ * 1行の幅は、3マスと、姿の外枠（3 × 4px）、矢印のまとまり（2 × 3文字 × 14px）、その間（4 × 8px）。
+ */",一部違反,[15-01 / 一部違反] 52px/40pxの値はCSS変数にある。128pxの内訳は共通HowToPlayFlowFiguresの3コマ・2矢印・最大文字幅・gap-x-2に対応する局所制約であり必要だが、固定値の重複を避けて名前付き式または共通サイズ契約へ。,15-01.csv:16:1,照合済み,未着手,
+08-0032,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples.tsx,24,1,23,1,"/**
+ * ミスの数え方を、答えと違う数字を入れてから直すまでの姿の流れで並べる押せない図。
+ * 姿は本番の盤面と同じ色で描く。どの姿も1つのマスだけなので、操作したマスは矢印の言葉で示し、選んだマスの地は付けない。
+ * 選んだ地を付けると、取り消して空きに戻った姿が、入れ終えた姿のように見えるため。
+ * 図の下に、流れと、本番の数え方で数えたミスの回数を「→ ミス 1回」の形で添える。
+ */",一部違反,[15-01 / 一部違反] 押せない図・色・frames/steps/flow/countはHowToPlayFlowFiguresとHowToPlayBoard、MistakeCountExamples.test.tsxで表現。選択色を付けない理由（取り消し後の空きを明確にする）はselectedCellIndex=nullの直上に残す。,15-01.csv:24:1,照合済み,未着手,
+08-0033,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples.tsx,32,5,31,5,// 図のマスの大きさを CSS 変数で渡す。自分では箱を作らず、図の並びを変えない。,一部違反,[15-01 / 一部違反] CSS変数の受け渡しはfigureCellSizeClassNameにある。display:contentsでラッパーの箱を作らない理由は直下の共通部品の配置を変えないためであり、その理由のみ残す。,15-01.csv:32:5,照合済み,未着手,
+08-0034,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample.test.tsx,32,1,32,1,/** 例ごとの、見えている判定の言葉。判定の言葉はどれも同じ場所に重ね、見えていない言葉は読み上げから外す。 */,一部違反,[15-01 / 一部違反] readVerdictsの関数名とfigcaption内のaria-hidden=false検索で取得対象は明示。HowToPlayCaptionLayersによる重ね表示があるため表示層だけを読む理由は残すかアクセシブルなクエリへ。,15-01.csv:32:1,照合済み,未着手,
+08-0035,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample.tsx,28,1,23,1,"/**
+ * 例のマスの大きさ。狭い画面では 40px（9マスが面に収まらない幅では収まる大きさ）、広い画面では 52px にし、
+ * ゴールの盤面のマスと見比べて同じ物に見える大きさにする。入力の段の数字のボタンも、9マスの盤面と同じ幅に並べる。
+ * 押す所の手がかりの大きさは、マスを単位にして決める。
+ */",一部違反,[15-01 / 一部違反] 40/52px・9マスで割る式・unit変数はコードで表現。ゴールの盤面と同じ物に見せる理由はGAME-007の本番同等の契約と共通化を検討し、局所のサイズ調整理由のみ残す。,15-01.csv:28:1,照合済み,未着手,
+08-0036,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample.tsx,36,1,31,1,"/**
+ * 触れる例の面の中身。盤面を `HowToPlayExample` で並べ、その後に本番と同じ入力の段（数字・消す・メモ）から例に要るボタンを置く。
+ * 盤面の並べ方は例を並べる面に任せ、入力の段は面の幅いっぱいの行にして、どの並べ方でも盤面の下に来るようにする。
+ * 入力の段も面の子として並べ、面が元に戻すボタンの置き場所を決めるときに、段の大きさも測れるようにする。
+ * 本番と同じく、マスを押して選び、ボタンを押して入れる。重なりと答えと違う数字の色は、本番と同じく今の盤面から出す。
+ * 次に押す所には、盤面のマスかボタンに手がかりを付ける。
+ */",一部違反,[15-01 / 一部違反] HowToPlayExample、InputControls、useTouchableExample、getNanpureExampleMarks、hintの描画および操作テストで説明の大部分を表現済み。面の直下に入力段を置く理由はHowToPlayExamplePanelのlistExamplePartsが非figure子も計測対象にすることから確認できるため、入力段の直上へその理由だけ移す。,15-01.csv:36:1,照合済み,未着手,
+08-0037,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/GivenVerdictCaption.tsx,19,1,16,1,"/**
+ * 最初からある数字のルールの例の判定（✓ 変えられる / ✕ 変えられない）と、その下の2つの数字の色の凡例。
+ * 判定は、選んだマスの数字を変えられるかを言う。選ぶ前は、手がかりのマスを選んだときの答えを言う。
+ * 入れた数字を変えて行・列・ブロックで重なったときは、変えられる判定のままでも、重なったまとまりを判定の下に添える。
+ * 添える言葉は高さを取らずに判定の下に重なるので、凡例はその1行の分を空けた下に置き、出し入れで凡例を動かさない。
+ */",一部違反,[15-01 / 一部違反] changeableの判定・初期hint・別ルールのreasonは呼出とTouchableExample.test.tsxに表現。凡例を動かさないために1行予約する理由はHowToPlayVerdictのh-0のreason配置で裏付けられるので、凡例のmt指定の直上へ移す。,15-01.csv:19:1,照合済み,未着手,
+08-0038,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/InputControls.tsx,22,1,22,1,"/**
+ * 例の下に置く、本番の入力の段のボタン。本番と同じ部品と、押せるかの決まりで描く。
+ * 段の幅は9マスの盤面と同じにし、消す・メモは本番と同じく段を3つに分けた1つ分の幅にする。
+ * 例は1つのボタンだけを置くので、本番の位置（消すは中央、メモは右）に寄せず、どちらも中央に置いて、片側に浮いて見えないようにする。
+ */",一部違反,[15-01 / 一部違反] 本番の部品利用・availability・9マス幅・grid-cols-3はコードで表現。消す/メモを中央に寄せる理由（片側へ浮かせない）はcol-start-2の直上に残し、製品の共通方針はGAME-007へ。,15-01.csv:22:1,照合済み,未着手,
+08-0039,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/example-board.ts,38,1,36,1,"/**
+ * 遊び方の例の盤面。どの例も、チュートリアルと同じ完成した盤面を答えにした 9×9 の盤面の一部を見せる。
+ * 見せる範囲の外のマスは空きにするので、範囲の外が判定や印を変えることはない。
+ */",一部違反,[15-01 / 一部違反] regionとrows、createNanpureExampleSessionの範囲外null初期化、example-board.test.tsの範囲外を空きにする検証で表現済み。共通の解を使うことで図同士の整合性を保つ理由は共通fixture化またはその定義直上へ。,15-01.csv:38:1,照合済み,未着手,
+08-0040,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/example-board.ts,44,3,42,3,"/**
+   * 範囲の行ごとの中身。数字は最初からある数字、`+` を前に付けた数字は入れた数字、`.` は空き。空白は読みやすさのために置き、読まない。
+   * 最初からある数字は答えと同じにする。入れた数字は答えと違ってもよい。
+   */",一部違反,[15-01 / 一部違反] 文字列の文法はtokenPattern・parse処理とfixtureのテストで裏付けられる。単なる型の説明を削り、文字列DSLを維持する場合は記号の読み方だけを残すか構造化されたfixture型にする。,15-01.csv:44:3,照合済み,未着手,
+08-0041,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/example-board.ts,74,1,69,1,/** 例の答え。チュートリアルの盤面と同じ完成した盤面にし、遊び方とチュートリアルで同じ数字の並びを見せる。 */,一部違反,[15-01 / 一部違反] exampleSolutionRowsの値がtutorial/tutorial.tsの解と一致する。重複した81桁を共有データまたは一致検証で表現し、同じ盤面を選んだ理由だけを残す。,15-01.csv:74:1,照合済み,未着手,
+08-0042,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/example-hint.ts,7,1,7,1,"/**
+ * 手がかりの進み具合。`step` は手がかりの列のうち押し終えた数、`baseline` はその時の盤面とメモの入れ方。
+ * 盤面かメモの入れ方が `baseline` から離れたら、手がかりの手から外れたとして、手がかりを出さない。
+ */",一部違反,[15-01 / 一部違反] stepとbaselineの型およびfollowNanpureExampleHint/findNanpureExampleHintで進捗と非表示条件を表現済み。selectionをbaselineから除外して選び直しを逸脱と見なさない設計理由が必要ならPickの直上に残す。,15-01.csv:7:1,照合済み,未着手,
+08-0043,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,35,3,29,3,/** コマの間の操作の名前。`/` の所で行を分ける。 */,一部違反,[15-02 / 一部違反] stepsの意味は名前と利用側で表す。区切り文字の契約は表示側の型・テストへ,15-02.csv:35:3,照合済み,未着手,
+08-0044,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards.ts,137,1,124,1,"/**
+ * 入れた数字のマスを選んで、別の数字に入れ替える。入れてある数字は答えと違い、ブロックのもう1つの空きの答えなので、
+ * ブロックの中では重ならずに赤い。入れ替える数字は、ブロックで足りない数字のうち、そのマスの答えにする。
+ */",一部違反,[15-02 / 一部違反] 入れ替え操作はrows・hintsとexample-board.test.tsの369・375行で表現済み。重なりではなく誤答を見せるために4を選ぶ理由だけ残すか検証に移す,15-02.csv:137:1,照合済み,未着手,
+08-0045,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/press-hint-placement.ts,7,1,7,1,"/**
+ * ナンプレの例の、押す所の手がかりの置き方。マスとボタンのどちらにも同じ置き方をする。
+ * メモの数字はマスの縁の近くまで並び、角にも並ぶので、枠は縁の上に引いてメモの段に入れず、指は下の縁の中央に半分を外へ出す。
+ */",一部違反,[15-02 / 一部違反] 共通配置はnanpurePressHintPlacementの利用側HowToPlayBoardとInputControlsに明示。メモを隠さないためedgeとbottom-edgeを選ぶ非自明な理由だけ残す。NanpureCellNotesの3×3配置が根拠,15-02.csv:7:1,照合済み,未着手,
+08-0046,frontend/src/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example.ts,54,1,53,1,"/**
+ * 触れる例の面の状態。面に並べた盤面と、本番と同じ入力の段（数字・消す・メモ）を1組で持つ。
+ * 本番と同じく、マスを選んでから数字を押して入れる。選べるマスは面の中で1つだけにし、入力の段は選んでいる盤面に効く。
+ * 遷移と音は本番のプレイと同じ session の関数と効果音のフックで求める。例は解き終える盤面ではないので、クリア音は鳴らさない。
+ * 押すたびに、最初の姿から変わったか（マスを選んだことも含む）を面に知らせ、最初の姿に戻すときは、面が例を作り直す。
+ */",一部違反,"[15-02 / 一部違反] 状態・入力・通知はpressNanpureExampleGroup・differsFromInitial・reportChangeで表現済み。本番と同じ判定遷移はGAME-007に既記載。例は完成を扱わずクリア音を鳴らさない理由だけuseNanpureSoundEffects(operation, playing)の直上に残す",15-02.csv:54:1,照合済み,未着手,
+08-0047,frontend/src/games/nanpure/ui/NanpureTutorial.test.tsx,175,1,170,1,/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */,一部違反,[15-02 / 一部違反] replaceAllによる改行の空白化は実装に明示。折返し文字列とDOM照合の正規化の差という理由だけ残す,15-02.csv:175:1,照合済み,未着手,
+08-0048,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,165,1,156,1,"/**
+ * 重なりを示しているマスは、何と重なったかを読めるよう抜く。
+ * 抜く行・列・ブロックに含まれるマスは、まとまりの形で抜けるので、マスとしては重ねて抜かない。
+ */",一部違反,[15-02 / 一部違反] 重なりを抜く目的はPZL-001の違反と説明の一致および634行のテストへ。unitCellIndicesで二重に抜かない理由はまとまりの形で抜くためと限定してfilter直上に残す,15-02.csv:165:1,照合済み,未着手,
+08-0049,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,242,3,230,3,// 入れてから次の印を出すまでの間は、入れたマスとその決め手を見せる。前の手の決め手を、次の印の決め手と読み違えさせないため、印と一緒に替える。,一部違反,[15-02 / 一部違反] getShownFocusのcueShown分岐と589行のテストで保持の挙動を表現済み。前の手の決め手を次の手と誤認させない体験の意図はPZL-001へ,15-02.csv:242:3,照合済み,未着手,
+08-0050,frontend/src/games/nanpure/ui/NanpureTutorial.tsx,377,5,355,5,// マスの印には指を添えない。指が、決め手になる隣の数字を隠すため。,一部違反,[15-02 / 一部違反] 指を添えないことはNanpureCellのTutorialCue kind=markとNanpureBoard.test.tsxの191行で表現済み。隣の数字が決め手となる体験の意図はPZL-001へ、または指を省く描画行へ移す,15-02.csv:377:5,照合済み,未着手,
+08-0051,frontend/src/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind.tsx,23,1,22,1,"/**
+ * 解き終えた盤面から、入れた数字を左上から右下へ順に消して、始めの盤面へ戻す。
+ * 消した数字は、盤面が始めの盤面に替わるまで消したまま保つ。
+ */",一部違反,[15-02 / 一部違反] DOM順のdelayとrewindKeyframes・1020行のテストで順次消去を表現済み。盤面交換まで表示を消したままにする理由だけfill:bothの直上へ移す,15-02.csv:23:1,照合済み,未着手,
+08-0052,frontend/src/games/nanpure/ui/board/NanpureBoard/NanpureCell.tsx,39,1,38,1,/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に、角の立ったマスの形で引く。 */,一部違反,[15-02 / 一部違反] inset-0.5と角の立った形はclassNameとTutorialCueの配置で読める。隣接線と重ねないためにinsetを選ぶ理由だけ定数の直上に残す,15-02.csv:39:1,照合済み,未着手,
+08-0053,frontend/src/games/nanpure/ui/board/board-spotlight.ts,1,1,1,1,/** `index` は0始まりで、ブロックは左上から行優先に数える。 */,一部違反,[15-02 / 一部違反] getUnitAreaでindex+1とブロックの除算・剰余を使うため0始まり・行優先の契約が必要。意味のある名前/型またはテストで表せる部分を移し非自明な座標契約だけ残す,15-02.csv:1:1,照合済み,未着手,
+08-0054,frontend/src/games/nanpure/ui/board/clear/NanpureClearAnimation.tsx,13,1,13,1,/** 動かせない環境でも、脈打つ演出と同じ間を置いてから結果へ進める。 */,一部違反,[15-02 / 一部違反] CLEAR_UNANIMATED_HOLD_MSの加算は実装に明示。動きを減らす設定ではreducedMotionHoldMs=0で即完了しテストも確認するため『動かせない環境でも』は広すぎる。Web Animations非対応時だけ保持する理由が必要ならその分岐へ限定,15-02.csv:13:1,照合済み,未着手,
+08-0055,frontend/src/games/nanpure/ui/board/nanpure-cell-tone.ts,69,1,63,1,/** マスの地と数字の色のクラス。後に並べたものほど強く、重なりと答えと違う数字の色を選んだ地より前に出す。 */,一部違反,[15-02 / 一部違反] 地と数字の色は関数名とクラス群で表現。cnの後勝ちによりmistake/conflictを選択色より優先する順序の理由は必要。GAME-008の表示優先度とテストで保証し順序依存だけ残す,15-02.csv:69:1,照合済み,未着手,
+08-0056,frontend/src/games/nanpure/ui/play/NanpureDigitPad.tsx,17,3,16,3,/** ボタンの高さ。`compact` は、盤面に高さを譲るチュートリアルと遊び方の例で使う。 */,一部違反,[15-02 / 一部違反] sizeの型・h-14/h-11・チュートリアルとInputControlsのcompact指定はコードで読める。盤面の高さを優先する体験の意図はSCR-008/GAME-007へ,15-02.csv:17:3,照合済み,未着手,
+08-0057,frontend/src/games/takuzu/problem/generation/human-solver.ts,25,1,25,1,"/**
+ * ラウンドは、その局面で確定を与える最も浅い手筋を探し、その手筋で確定するマスをまとめて置く。
+ * - `sourceCount`: 確定を与えた場所の数。隣接・挟みでは3マスの並び、それ以外では行・列を1か所と数える。
+ *   局面のどこに次の一手があるかの多さで、見つけやすさを表す。
+ * - `emptyCellCount`: ラウンドの前に残っていた空きマスの数。
+ * - `requiresDuplicateAvoidance`: 完成済みの行・列との重複を除かないと確定しなかった。E のラウンドで D と同じ読みが要るかを表す。
+ */",一部違反,[20-01 / 一部違反] 各フィールドの定義は型と計算で確認可能。sourceCount の手筋別の単位は推論手順の規約なので難易度文書に集約し、見つけやすさの指標という意味も同文書へ。型に重複説明は不要。,20-01.csv:25:1,照合済み,未着手,
+08-0058,frontend/src/games/takuzu/problem/generation/human-solver.ts,40,1,40,1,"/**
+ * - `solved`: 許した手筋だけで全マスを埋めた。手筋はどれも健全なので、解は唯一で推測も要らない。
+ * - `contradiction`: ルールを満たす並びが入らない行・列か、同じ並びで完成した行どうし・列どうしが現れた。初期配置に解が無い。
+ */",一部違反,[20-01 / 一部違反] status の意味の繰り返しは削除。健全な推論だけで埋め切れた場合に一意解といえる根拠は traceTakuzuHumanSolve の契約に集約する。,20-01.csv:40:1,照合済み,未着手,
+08-0059,frontend/src/games/takuzu/problem/generation/human-solver.ts,84,1,84,1,/** 同じマスに反対の数字が求まったら `false` を返す。初期配置に解が無いときだけ起きる。 */,一部違反,[20-01 / 一部違反] false を返す条件は直後の比較で明示。健全な推論間の矛盾が解の不存在を示すという非自明な前提は短く保持。,20-01.csv:84:1,照合済み,未着手,
+08-0060,frontend/src/games/takuzu/problem/generation/line-patterns.ts,3,1,3,1,"/**
+ * 1本の行・列の並びをビット列で表す。位置 `p` のビットが 1 なら `b`、0 なら `a`。
+ * 解探索と人間向け解法器が、行・列の候補を速く照合するために使う。
+ */",一部違反,[20-01 / 一部違反] ビット位置と a/b の対応は readTakuzuLineKnowledge と getTakuzuLinePatternTile で確認可能。ビット表現採用の理由（候補照合を高速化）だけを保持。,20-01.csv:3:1,照合済み,未着手,
+08-0061,frontend/src/games/takuzu/problem/generation/solver.ts,14,1,14,1,"/**
+ * 初期配置に合う完成盤の数。`2` は「2つ以上」を表す。
+ * 一意性の確認には 0 / 1 / 2以上 の区別で足りるので、2つ目を見つけた時点で探索を打ち切る。
+ */",一部違反,[20-01 / 一部違反] 0|1|2 と Math.min、solutionLimit で表現は確認できる。2が2以上を含む契約と一意性判定に十分なため打ち切る理由だけを残す。,20-01.csv:14:1,照合済み,未着手,
+08-0062,frontend/src/games/takuzu/problem/generator.ts,107,1,107,1,"/**
+ * 同じ identity からは同じ問題を作る。難易度を指定して作る機能は持たず、
+ * 問題集の生成スクリプトが、できた問題を分類して各難易度へ振り分ける。
+ */",一部違反,[20-01 / 一部違反] 同一 identity から生成することは seeded random と関数の引数、テストで確認できる。生成器と分類スクリプトの責務分離はゲーム構造・難易度文書に集約する。,20-01.csv:107:1,照合済み,未着手,
+08-0063,frontend/src/games/takuzu/problem/problem-pool.ts,40,1,40,1,"/**
+ * 事前生成した問題集の1問。
+ * - `encodedProblem` は解と初期配置を16進で並べた32文字（`encodeTakuzuPoolProblem`）。
+ *   実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
+ * - `roundCount` / `lineReadingRoundCount` は生成時の分析結果（`TakuzuSolveWorkload`）。
+ *   速さの基準時間に使う。プレイ時に解法器を動かさずに済むよう、問題集に持たせる。
+ */",一部違反,[20-01 / 一部違反] タプルの各要素、16進の桁数は encodeTakuzuPoolProblem で確認可能。生成結果と作業量を保存することで実行時の探索・分析を不要にする理由に絞るか、ゲーム構造規約へ集約する。,20-01.csv:40:1,照合済み,未着手,
+08-0064,frontend/src/games/takuzu/problem/problem-pool.ts,226,1,222,1,/** 始めたときの盤面を見れば分かる、問題の特徴。盤面は全問 8×8 なので持たない。 */,一部違反,[20-01 / 一部違反] givenCount は型から明確。盤面サイズを特徴量に含めない理由（全問固定サイズ）は残せるが、冒頭の説明は削除。,20-01.csv:226:1,照合済み,未着手,
+08-0065,frontend/src/games/takuzu/problem/problem.ts,31,1,31,1,"/**
+ * - `removalTechniqueLimit`: 初期配置を減らすとき、解き切れることを保つのに使ってよい最も深い手筋。
+ *   `null` なら手筋で解き切れることは保たず、一意解であることだけを保つ（評価可能範囲の外の問題も作る）。
+ *   生成された問題の難易度はこの値で決めず、できた問題を分析して決める。
+ * - `extraGivenCount`: 減らし切った初期配置へ、解から戻すマスの数。初期配置が多めの問題を作るのに使う。
+ */",一部違反,[20-01 / 一部違反] extraGivenCount の処理と null 分岐は generator.ts にある。生成条件を難易度そのものとしない設計は難易度文書へ集約する。,20-01.csv:31:1,照合済み,未着手,
+08-0066,frontend/src/games/takuzu/problem/technique.ts,1,1,1,1,"/**
+ * 人間向けの手筋。浅い順に、PZL-005 の推論の段階 A〜E に当たる。
+ * 手筋の推論は `generation/human-solver.ts` が持ち、ここは難易度の特徴量や生成条件でも使う名前だけを持つ。
+ */",一部違反,[20-01 / 一部違反] 配列と型から手筋の順序・名前の定義と分かる。PZL-005 の段階 A〜E との対応だけを保持。,20-01.csv:1:1,照合済み,未着手,
+08-0067,frontend/src/games/takuzu/puzzle/board.ts,7,1,6,1,/** 一辺 `size` の正方形盤面。`cells` は行優先で並べる。 */,一部違反,[20-01 / 一部違反] 正方形の size と cells は型と parse の検証で表現済み。行優先の配列契約だけは座標変換規約として残せる。,20-01.csv:7:1,照合済み,未着手,
+08-0068,frontend/src/games/takuzu/tutorial/tutorial.test.ts,198,1,194,1,"/**
+ * 1はタップで空き→0→1と入れるので、1を入れる印のマスは途中で0になる。
+ * 手順ごとに、印のマスの1つを途中の0にした盤面（ほかの印のマスは空きのままと、解を入れた後の両方）と、その手順でもまだ伝えていない見方。
+ * ルールは行と列に分けて伝えるので、まだ伝えていない向き（行・列）も、まだ伝えていない見方に数える。
+ * 3つ続かないことを教える手順の、同じ向きの個数超過は除く。4マスの並びでは、3つ続けば必ず個数も超えるため。
+ */",一部違反,[20-01 / 一部違反] 途中の0を作る盤面の構成はコードと重複する。4マスの3連続は必ず個数超過になるため除外する理由だけはテスト条件のそばに保持。,20-01.csv:198:1,照合済み,未着手,
+08-0069,frontend/src/games/takuzu/tutorial/tutorial.ts,74,3,63,3,/** 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。 */,一部違反,[20-01 / 一部違反] moveCount の説明は名前と加算で明らか。同一セルへの合図再実行に用いる意図は利用箇所に移動する。,20-01.csv:74:3,照合済み,未着手,
+08-0070,frontend/src/games/takuzu/tutorial/tutorial.ts,90,1,78,1,"/**
+ * 最初に置かれたマスだけで、3つのルールの下で解はこの1つに決まる。
+ *
+ * ```text
+ * 最初    手順の後  解
+ * ....   ..B.     AABB
+ * ABA.   ABAB     ABAB
+ * .BA.   BBAA     BBAA
+ * ...A   B..A     BABA
+ * ```
+ */",一部違反,[20-01 / 一部違反] 初期・解盤面の図は定数と重複。唯一解であることはテストで検証されるべき条件であり、図の重複を削除。,20-01.csv:90:1,照合済み,未着手,
+08-0071,frontend/src/games/takuzu/tutorial/tutorial.ts,108,1,96,1,"/**
+ * - 操作: 4行目の1列目に1を入れる。途中の0を入れた盤面は、どのルールにも当たらない。
+ * - 3つ続かない: 3列目に縦に並んだ2つの0の上を1で埋める。
+ * - 同じ数: 2行目の残りを1で埋める。2行目がそろう。
+ * - 同じ並び: 3行目 `.BA.` を、真上でそろった2行目 `ABAB` と同じにしない入れ方で埋める。3行目の2マスは、3つ続かないことと同じ数だけでは決まらない。
+ * 手を離した後に残る5マスは、列を見ないと解き切れない。
+ */",一部違反,[20-01 / 一部違反] 各手順の操作内容は steps のデータと重複。列を見なければ残りを解けない等の盤面選定理由は難易度・チュートリアル設計またはテストに集約。,20-01.csv:108:1,照合済み,未着手,
+08-0072,frontend/src/games/takuzu/tutorial/tutorial.ts,251,3,238,3,// 見比べるのは、同じ並びになってしまう相手と、この行・列にもう入っている数字の両方。,一部違反,[20-01 / 一部違反] ownFilledCellIndices と withTwin の組立てで対象は確認できる。比較対象双方を理由表示する設計意図に絞る。,20-01.csv:251:3,照合済み,未着手,
+08-0073,frontend/src/games/takuzu/tutorial/tutorial.ts,509,1,487,1,"/**
+ * 手を引いている手順のマスを、正しい手へ向かう途中にしたか。
+ * 解の数字にした手と、同じ向きにもう一度押せば解の数字になる手のうち、解の数字にすればルールに合わないところが無くなるものを、途中とみなす。
+ * 途中でない手（別のマスの数字のせいでルールに合わないままになる手や、キーで違う数字を入れた手）は、ルールに合わないところを見せる。
+ */",一部違反,[20-01 / 一部違反] 各分岐の説明は isTowardStep の条件とテストに重複する。タップ途中の状態を誤操作と扱わない設計上の理由に絞るか仕様に集約。,20-01.csv:509:1,照合済み,未着手,
+08-0074,frontend/src/games/takuzu/tutorial/tutorial.ts,902,3,876,3,// 1マス置いた後に、残りのマスが別のルールで決まるようになっても、教えているルールの決め手から替えない。,一部違反,[20-01 / 一部違反] 901 行の理由の補足。同じ不変条件を説明する二つのコメントを一つに集約。,20-01.csv:902:3,照合済み,未着手,
+08-0075,frontend/src/games/takuzu/ui/TakuzuDiagnostics.tsx,18,3,18,3,// 手筋の上限は PZL-005 の推論の段階 A〜E で示す。上限なしは、一意解であることだけを保って初期配置を減らした生成。,一部違反,[20-01 / 一部違反] null の表示と getTakuzuRemovalTechniqueLimitCode は実装で確認できる。PZL-005 の段階表記との関連のみ残す。,20-01.csv:18:3,照合済み,未着手,
+08-0076,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog.tsx,121,1,118,1,// リセットと別の問題は新しいプレイを始める。数えるものは、プレイ画面の上部と同じ呼び名で言う。,一部違反,[20-01 / 一部違反] 新規プレイを開始する操作は定義と重複。共通ラベルを使う制約は表示部品の共通化で担保。削除。,20-01.csv:121:1,照合済み,未着手,
+08-0077,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog.tsx,150,1,147,1,"/**
+ * キーボードの表。盤面のキーは本番の盤面の入力と同じ定義から組む。
+ * Tab と Enter・Space は、盤面のマスがボタンなので、ブラウザのボタンの操作そのもの。
+ */",一部違反,[20-01 / 一部違反] takuzuArrowKeys の map とキーの列挙はコードから明確。Tab/Enter/Space を独自実装しない理由（ボタンの標準操作）だけを残す。,20-01.csv:150:1,照合済み,未着手,
+08-0078,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/GoalPlayback.test.tsx,44,1,44,1,"/**
+ * 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。
+ * 指とマウスだけで受け、読み上げには出さないので、名前で探す。
+ */",一部違反,[20-01 / 一部違反] 表示時期はテストで検証し、名前で検索する理由（読み上げに出ない）だけ保持。,20-01.csv:44:1,照合済み,未着手,
+08-0079,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/GoalPlayback.tsx,75,3,66,3,// 置いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。,一部違反,[20-01 / 一部違反] タイマー処理自体はコードで読める。見せ直し回数を依存に含める理由は biome-ignore の説明に集約。,20-01.csv:75:3,照合済み,未着手,
+08-0080,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,56,3,51,3,"/**
+   * 違反の印を求める姿。渡すと、印と読み上げ名の違反をこの姿から求め、待たずに出す。
+   * 判定の言葉と同じ姿を渡し、印と言葉を同じ描画で替える。渡さなければ `example` から求め、本番と同じく待ってから出す。
+   */",一部違反,[20-02 / 一部違反] markedExample の優先と即時表示は marks と markTimingClassName で読める。判定文と同一の姿を共有して同期させる理由は残し、TouchableRuleExample の渡し方の近くへ,20-02.csv:56:3,照合済み,未着手,
+08-0081,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,62,3,57,3,"/**
+   * 押す所の手がかりを付けるマス。マスの内側の破線の枠と、押し方のアイコン（押す向きでは指、逆の向きではマウスの右ボタン）を、動かさずに描く。
+   * 空きのマスでは、押すと入る数字の形は入れた数字に見えるので描かず、マウスを重ねたときだけ、その薄い姿を見せる。
+   */",一部違反,[20-02 / 一部違反] 枠・アイコン・静止表示は HowToPlayPressHint の props で表現済み。空きのプレビューを常時出さない理由（入力済みに見える）は hoverPreview の選択箇所へ,20-02.csv:62:3,照合済み,未着手,
+08-0082,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,67,3,62,3,"/**
+   * 押せない図で、そのコマで押したマス。本番の盤面でキーボードで選んでいるマスと同じ地と輪郭で示す。
+   * 押せる例の手がかり（破線の枠と指）とは見分けられ、押せそうには見せない。
+   */",一部違反,[20-02 / 一部違反] currentCells と takuzuCurrentCellClassName の説明は削除。押せる手がかりと静止図の選択表示を混同させない意図は GAME-007 の遊び方設計へ,20-02.csv:67:3,照合済み,未着手,
+08-0083,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,74,3,68,3,"/**
+   * 2行の例で、2つの行で違う列の真下（盤面の縁の外）に、見比べる所の短い線を引くか。
+   * 本番の列の違反の印と同じ形と置き場所にし、色だけを文字の色にして、違反と見分けられるようにする。
+   */",一部違反,[20-02 / 一部違反] 配置・形は RowDifferenceBar と marksRowDifferences の分岐で読める。違反の印と区別する意図は GAME-007 の補助表示の決まりへ,20-02.csv:74:3,照合済み,未着手,
+08-0084,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,118,5,99,5,// 置き場所の幅と、置き場所の高さから盤面の下に取る段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。,一部違反,[20-02 / 一部違反] min の計算は式にある。予約領域が見せ直すボタンと層のボタン用であることは変数名・設定側で表し、必要な制約のみ式の直前に残す,20-02.csv:118:5,照合済み,未着手,
+08-0085,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,119,5,100,5,// 高さを渡さない置き場所では、高さは画面の高さになり、幅で決まる。,一部違反,[20-02 / 一部違反] 高さ方向の適格なコンテナがない場合の cqh のビューポート基準へのフォールバックは非自明。幅で決まるとは限らず min の各上限によるため断定を削り、CSS の前提だけ残す,20-02.csv:119:5,照合済み,未着手,
+08-0086,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,233,3,206,3,// 最初の姿から変わったマスを覚える。変わったことのあるマスの数字だけを現れさせ、最初の姿からある数字は、,一部違反,[20-02 / 一部違反] initialCells/changedCells の更新説明は重複。初期数字を動かさない理由と再マウント時の契約を settledOnMount の箇所・テストに整理,20-02.csv:233:3,照合済み,未着手,
+08-0087,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ReplacementCountExamples.tsx,16,1,15,1,"/**
+ * 図のマスの大きさ。広い画面ではルールの例と同じ 56px にする。
+ * 狭い画面でも、ルールの例と同じ大きさ（40px）を上限にし、3つの姿と2つの矢印が1行に収まらない幅でだけ、収まる大きさまで小さくする。
+ * 1行の幅は、6マスと、姿の外枠（3 × 4px）、矢印のまとまり（2 × 28px）、その間（4 × 8px）。
+ */",一部違反,[20-02 / 一部違反] 40/56px と縮小条件は CSS に明示。100px の内訳は式だけでは読めないため名前付き定数・計算で表すか内訳のみ残す,20-02.csv:16:1,照合済み,未着手,
+08-0088,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ScreenDigit.tsx,11,1,11,1,"/**
+ * 文の中に添える、画面の数字1つ。画面の緑の文字は明るい地では読めないので、画面の地を小さく敷いて描く。
+ * 大きさは置き場所の要素が決める。
+ */",一部違反,[20-02 / 一部違反] ScreenDigit・size-full・背景色クラスの説明は重複。terminalSceneColorClassName の明るい地 #d9d0bc と緑 #6fe398 の近い明度が背景選択の理由。局所の配色理由を背景指定の近くに残し、視認性の決まりは PZL-005 へ,20-02.csv:11:1,照合済み,未着手,
+08-0089,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,67,1,64,1,"/**
+ * 戻る線の、格子の1列ぶんの区切り。最初と最後のマスの列ではマスの中央から立ち上げ、間の列では下の線だけを引く。
+ * 区切りを列ごとに置くので、線の両端はマスの大きさを知らずにマスの中央にそろう。
+ */",一部違反,[20-02 / 一部違反] 区切りごとの幅と形状は position 分岐で明示。マス寸法への依存なく両端を中央にそろえるため格子ごとに分ける理由のみ残す,20-02.csv:67:1,照合済み,未着手,
+08-0090,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.tsx,19,1,18,1,"/**
+ * 「最初からある数字は変えられない」を手のルールとして見せる触れる例。
+ * 判定は、最後に押した数字を変えられたか（✓ 変えられる / ✕ 変えられない）を出す。
+ * 押す前は、手がかりを付けた最初からある数字を押す手の答え（✕ 変えられない）を出す。
+ * 最初からある数字は本番と同じく揺れて変わらず、入れた数字は本番と同じ順に変わる。
+ * 手がかりは、何か押したら消す。手の続きが無いため。最初からある数字と入れた数字の色の凡例を判定の下に添える。
+ */",一部違反,[20-02 / 一部違反] 初期判定・揺れ・巡回・凡例は lastTap/rejected と JSX および対応テストで表現済み。押した後は次の手がないため手がかりを消す設計意図は GAME-007 の例の設計へ,20-02.csv:19:1,照合済み,未着手,
+08-0091,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,62,1,56,1,"/**
+ * 形のルールの触れる例。押すと本番と同じに変わり、違反の印と判定（✓ できる / ✕ できない / 途中）が、本番の判定から求めた今の姿で替わる。
+ * 違反の印と、判定の言葉・添える数・破ったルールは、待つ時間を判定の側で数えた同じ姿から出し、同じ描画で替える。
+ * 数を添える例では、超えた方の数字に盤面でも下線を引き、判定の数と盤面の数字を結び付ける。
+ * 押す所の手がかりは、押す所を1回ずつ押していく途中の姿でだけ、まだ押していないマスに付ける。押して最初の形に戻ったときも付け直す。
+ */",一部違反,[20-02 / 一部違反] 本番共有・ヒントの動作は GAME-007・各関数・テストで表現済み。印と判定を同じ描画で替えるため shown.example を共有する理由のみ関連する変数の近くに残し、数と数字の結び付けの意図は遊び方の設計へ,20-02.csv:62:1,照合済み,未着手,
+08-0092,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,22,3,19,3,"/**
+   * 見比べる所の短い線の凡例（線と「違う所」）を、判定の右に添えるか。
+   * `reserved` は、盤面に線が無い間も凡例の場所を取って隠し、線が出入りしても判定を動かさない。
+   */",一部違反,[20-02 / 一部違反] shown/reserved と invisible の説明は重複。凡例の有無で判定が動かないよう場所を残す理由は invisible の行に置く,20-02.csv:22:3,照合済み,未着手,
+08-0093,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,34,1,31,1,"/**
+ * 数に添える数字の大きさと縦の位置。数字の字の高さ（`cap`）で決め、記号の中央を数字の縦の中央にそろえる。
+ * 記号の箱は画面の地の余白を含むので、箱の下端を、箱の高さの半分から字の高さの半分を引いた分だけ、ベースラインより下げる。
+ */",一部違反,[20-02 / 一部違反] size/align の値の言い換えは削除。余白を含む箱を字の高さの中央に合わせるための差の計算根拠のみ、定数または式の近くに残す,20-02.csv:34:1,照合済み,未着手,
+08-0094,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,96,1,91,1,"/**
+ * 例の今の姿の判定。共通の判定（`HowToPlayVerdict`）で出す。
+ * 数か見比べる所の凡例を添えるときは、判定の右に添える物として渡し、判定を盤面の中央に残す。
+ * 数は判定が替わっても出し入れしない。凡例は盤面に線が無い間も場所を取って隠すので、判定は ✓ / ✕ / 途中 のどれでも動かない。
+ * 例が教えるルールとは別のルールを破ったときは、なぜできないかが分かるよう、破ったルールを判定の下に重ねて添える。
+ */",一部違反,[20-02 / 一部違反] 共通部品と aside/reason への渡し方は実装済み。判定位置が動かない理由は reserved の処理へ集約し、別ルールの説明を添える設計は GAME-007 へ,20-02.csv:96:1,照合済み,未着手,
+08-0095,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,21,1,21,1,"/**
+ * 遊び方の例の盤面。本番と同じ大きさの盤面の左上に例を置き、残りを空きにして持つ。
+ * 空きはどのルールにも反しないので、例の外のマスが判定を変えることはない。
+ * 遷移と判定は本番の `puzzle/` の関数をそのままかけ、遊び方の中で作り直さない。
+ */",一部違反,[20-02 / 一部違反] 左上への配置と本番関数共有は createTakuzuExampleBoard と GAME-007 で表現。空きで埋めることが判定に影響しない理由（rules.ts は空きを連続とせず、個数超過は数字だけを数え、重複は全埋めのみ）は残して配置処理へ,20-02.csv:21:1,照合済み,未着手,
+08-0096,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,355,3,351,3,/** 固定マスの無い問題。例の盤面は左上を切り出したものなので、本番の大きさの盤面で押す。 */,一部違反,[20-02 / 一部違反] 空の givens は定義で読める。例を本番サイズに埋める必要性は toBoardIndex の座標系の理由として残すか共通変換を使う,20-02.csv:355:3,照合済み,未着手,
+08-0097,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,3,1,3,1,"/**
+ * 遊び方の図に描く盤面。本番の盤面の一部を、左上を揃えて切り出したものとして扱う。
+ * 違反の印は図に書かず、本番の判定から求める。
+ * - `rows`: 1文字が1マス。`A` / `B` は最初からある 0 / 1、`a` / `b` は入れた 0 / 1、`.` は空き。
+ * - `pressedCells`: 押すマス。触れる例では、押す順に並べ、まだ押していない最初のマスに押す所の手がかりを付ける。
+ *   押せない図では、次のコマでこのマスを押したことを示す。
+ * - `pressDirection`: 触れる例で押す所を押す向き。右クリックで逆に巡る例だけ `backward` にする。
+ */",一部違反,[20-02 / 一部違反] 左上配置・本番判定・pressDirection は createTakuzuExampleBoard と型・テストで表現済み。rows の文字符号と pressedCells の2用途は文字列型だけでは読めないため、専用型や名前付き構築関数で表すか必要な符号の契約のみ残す,20-02.csv:3:1,照合済み,未着手,
+08-0098,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/use-touchable-example.ts,42,1,40,1,"/**
+ * 触れる例の状態。本番の盤面と同じく、押したマスを巡回させ、最初からある数字は揺らして変えない。
+ * 揺れと音は本番と同じ関数で鳴らすので、動きを減らす設定では本番と同じく揺らさず、通らない音も鳴らさない。
+ * 例は解き終える盤面ではないので、クリア音は鳴らさない。
+ * 押すたびに、最初の姿から変わったかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
+ * `changedBy` は、最初の姿から変わったとみなすもの。
+ * - `board`: 盤面が最初と違う間。押して最初の形に戻れば、変わっていないとみなす。
+ * - `tap`: 一度でも押した後。押しても盤面の変わらない手を見せる例で、押した後の判定と手がかりを戻せるようにする。
+ */",一部違反,[20-02 / 一部違反] 本番関数・音・変更通知・モードの実装はコードとテストおよび GAME-007 に重複。盤面が変わらない拒否操作でも tap モードでリセットを有効にする理由は changedBy 分岐の直前に、クリア音を流さない契約は進行状態の指定箇所か遊び方の設計へ,20-02.csv:42:1,照合済み,未着手,
+08-0099,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,196,1,188,1,/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */,一部違反,[20-02 / 一部違反] replaceAll の処理はコードで読める。改行が見た目の折返しでありテストのテキスト照合では空白になるという正規化の理由のみ残す,20-02.csv:196:1,照合済み,未着手,
+08-0100,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuCell.tsx,130,8,128,8,"/*
+        固定マスを押したときの揺れと完成の波は、格子を崩さないよう中の数字だけに掛ける。
+        数字は常に独立した合成レイヤーに置く。動くときだけレイヤーに上がると、後ろに描くマスがまとめて
+        レイヤーに分け直され、ほかの数字が小数ピクセルずれて描き直されるため、動きの始まりと終わりに盤面全体が揺れて見える。
+        固定か打ったものかは、チュートリアルの導入で打った数字だけを消して始めの盤面へ戻すのに使う。
+      */",一部違反,[20-03 / 一部違反] 数字だけを動かすことはanimateGivenCellRejectionのセレクタと313行の盤面テスト、given/placedの用途はRewindのセレクタで表現済み。will-change-transformを常時付ける理由は導入前提調査§9.1「盤面とヘッダーを動かさない」に裏付けがあり、その理由だけ対象クラスの直上に残す。,20-03.csv:130:8,照合済み,未着手,
+08-0101,frontend/src/games/takuzu/ui/board/TakuzuCellFace.tsx,31,3,29,3,"/**
+   * 描き始めから点き終えた姿で描くか。遊び方の例で、最初の姿からある数字を動かさないときに渡す。
+   * 読むのは描き始めだけで、数字が替わったら `key` を替えて描き直す。渡さなければ打った数字をちらつかせて点ける。
+   */",一部違反,[20-03 / 一部違反] settledOnMountの既定値とflickers条件、点灯テストは重複。keyによる再描画の契約はTakuzuCell/HowToPlayFigureの呼出しが裏付けるが、必要なら再描画テストにし、非自明な再点灯の理由だけ残す。,20-03.csv:31:3,照合済み,未着手,
+08-0102,frontend/src/games/takuzu/ui/board/board-surface-style.ts,3,1,1,1,"/**
+ * 画面のまわりの生成りの 4px の縁。盤面の箱の外へ影で描き、盤面の箱は画面の地だけにする。
+ * チュートリアルの覆いは盤面の箱を覆う範囲にするので、縁を箱の中に描くと、覆った間だけ縁の内側が画面の色で薄まるため。
+ */",一部違反,[20-03 / 一部違反] 4pxの影と色はクラスで表現済み。TutorialSpotlightが盤面の箱を覆うため縁を外へ描く理由はTakuzuBoardの覆い範囲と整合し残す。,20-03.csv:3:1,照合済み,未着手,
+08-0103,frontend/src/games/takuzu/ui/board/board-surface-style.ts,10,1,8,1,"/**
+ * 遊び方の図の、盤面と同じ見え方の縁。図は置き場所の中に収めるので、縁の内側 2px を図の箱の中に、外側 2px を影で描く。
+ */",一部違反,[20-03 / 一部違反] border-2と2pxの影はクラスの言い換え。図の置き場所に収める制約は図のレイアウトとの関係として必要なら残す。,20-03.csv:10:1,照合済み,未着手,
+08-0104,frontend/src/games/takuzu/ui/board/terminal-glyph.ts,48,1,46,1,// 画素ごとに要素を置くと盤面1枚が約1000要素になり、チュートリアルのテストの時間が倍以上になるので、層ごとに1本のパスにまとめる。,一部違反,[20-03 / 一部違反] 画素中心を結合し層ごとに一つのpathにする構造はglyphPathとTakuzuCellFaceで確認でき、要素数抑制の理由は実装から裏付けられる。約1000要素・テスト時間倍以上の計測記録は基準の文書・テストに見当たらず、測定根拠を残せない数値は削除し、要素数削減の理由だけにする。,20-03.csv:48:1,照合済み,未着手,
+08-0105,frontend/src/games/takuzu/ui/board/use-cell-secondary-click.ts,30,5,27,5,// タッチの長押しでも contextmenu が届く環境があるため、マウスの右クリックに限る。,一部違反,[20-03 / 一部違反] タッチの長押しから逆巡回させない理由は129行のテストがcontextmenu発火を再現し裏付ける。実装が除外するのはtouchのみで「マウスに限る」は過剰な説明。理由だけ残す。,20-03.csv:30:5,照合済み,未着手,
+08-0106,frontend/src/games/takuzu/ui/board/violation-mark-timing.ts,8,1,3,1,"/**
+ * 違反の印の出し方。印を持つ要素の祖先（`group`）に `data-violated` を置くと、`VIOLATION_MARK_DELAY_MS` 待ってから出る。
+ * Tailwind がクラス名を静的に読めるよう、待つ時間をクラス名に直に書く。
+ */",一部違反,[20-03 / 一部違反] data-violatedの条件・待ち時間はクラスと同期テストで表現済み。Tailwindの静的抽出のため定数の文字列展開でなくリテラルが必要という理由は残す。,20-03.csv:8:1,照合済み,未着手,

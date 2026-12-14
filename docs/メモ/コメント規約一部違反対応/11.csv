@@ -1,0 +1,530 @@
+id,path,original_line,original_column,current_line,current_column,comment,verdict,reason_and_action,source_records,position_status,status,notes
+11-0001,.claude/skills/add-puzzle/assets/alignment-sample.html,87,3,87,3,// sol: 解。state: 0 空白・1 塗り・2 ×。done: 行・列の数字を薄くするか。,一部違反,[01-01 / 一部違反] 前回判定維持。sol/stateは命名・状態定数へ。doneは96–97行のopt.dimと不一致。,01-01.csv:87:3,照合済み,未着手,
+11-0002,.claude/skills/add-puzzle/assets/alignment-sample.html,135,3,135,3,// L5: 縦長の模様（ひし形の重なり）。どの行も、数字だけでは一目で決まらない。,一部違反,[01-01 / 一部違反] 136行と同じ式で10×15盤面を生成し、行の手掛かりごとに10マスの2^10通りを全探索した。全15行に10または21通りの配置があり、各行単独では一意に決まらない。ただし4・8・12行の中央2マスは確定でき、論理難度L5の根拠ではない。模様の説明は生成式・figcaptionで表現済み。行単独で完答不能な比較用盤面を選ぶ意図のみ必要なら保持。,01-01.csv:135:3,照合済み,未着手,
+11-0003,.claude/skills/add-puzzle/assets/final-review-sample.html,171,3,171,3,// sol: 解。state: 0 空白・1 塗り・2 ×。done: 行・列の数字を薄くするか。,一部違反,[01-01 / 一部違反] 172–185行のsol/stateを明確な名前・状態定数で表現。doneは実際のopt.dimと異なるため削除。,01-01.csv:171:3,照合済み,未着手,
+11-0004,.claude/skills/brush-up-puzzle/scripts/measure-sounds.py,1,1,1,1,"""""""効果音の長さと大きさを、同じ測り方で表にする。
+
+大きさは 400ms 窓の最大ラウドネス（LUFS、EBU R128 の momentary）と最大サンプル値（dBFS）で測る。
+短い音でも窓が収まるよう、前後に無音を足して測る。
+400ms より短い音の最大ラウドネスは長さも込みの値になるので、長さと並べて読む。
+ffmpeg が要る。
+
+    python3 .claude/skills/brush-up-puzzle/scripts/measure-sounds.py <音のパス>...
+""""""",一部違反,[01-01 / 一部違反] 計測概要と指標は63行の出力とSKILL.md 37行に重複。1行目は55行のCLI説明として利用されるため消さずCLI用定数へ。4–5行の無音追加の理由・短音の読み方は計測条件として残し36–41行付近へ。ffmpeg依存と使用例はSKILL.md 180行・58–59行の検査に委ねる。,01-01.csv:1:1,照合済み,未着手,
+11-0005,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,2,1,2,1,"""""""Check showcase pictogram SVGs against the receiving contract.
+
+The checks are deterministic only: SVG structure, naming prefix, CSS selector
+scope, play gating, dark-theme color switching, forbidden features, the
+structure of the declared playback form (cut / rest-cut / seam; every animation loops), and
+whether the stylesheet reaches the SVG (animation names against @keyframes,
+selector classes against the class attributes, class attributes missing a space).
+They do not judge
+whether the motion conveys the game, whether the rendered end, hold, or seam
+matches the static state, or whether it is good; observe_animation.cjs measures
+the rendered poses in a real browser.
+""""""",一部違反,[01-01 / 一部違反] 検査項目の列挙は関数群・contract.mdと重複。決定的検査と実ブラウザ観察・人間による質評価の境界はSKILL.mdの検査手順に集約し、CLI利用箇所を確認して必要な概要のみ残す。,01-01.csv:2:1,照合済み,未着手,
+11-0006,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,34,1,34,1,# observe_animation.cjs and make_review_gallery.py define them on their hosts from globals.css.,一部違反,[01-01 / 一部違反] observe_animation.cjsとmake_review_gallery.pyの参照先は保守時の探索に有用だが後者は30行でAPP_COLOR_TOKENSをimportしておりコードで追える。前者の独立したホスト定義との同期が必要ならその理由だけ残す。,01-01.csv:34:1,照合済み,未着手,
+11-0007,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,41,1,41,1,# Color syntax that older WebKit (Safari / the iOS app web view) does not parse; the paint is then,一部違反,[01-01 / 一部違反] 古いWebKitでの非対応はcontract.md 6節と671行以降のWARNに重複。実際に描画が欠落する条件の根拠が必要ならmotion.mdへの参照を残す。,01-01.csv:41:1,照合済み,未着手,
+11-0008,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,64,1,64,1,# Functional pseudo-classes whose argument does not have to hold on the compound itself.,一部違反,[01-01 / 一部違反] 対象の擬似クラス一覧はFUNCTIONAL_PSEUDOで表現済み。own_partで引数のクラスを一つの要素への必須条件から除外する保守的検査の意味に絞る。,01-01.csv:64:1,照合済み,未着手,
+11-0009,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,114,1,114,1,# Many stops with no per-segment easing usually mean an easing sampled into linear pieces.,一部違反,[01-01 / 一部違反] 多数のstopを警告するヒューリスティックはコードとmotion.mdに重複。区間イージングを細分化した疑いを検出する理由のみ残し、一般的な頻度の断定を避ける。,01-01.csv:114:1,照合済み,未着手,
+11-0010,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,173,5,173,5,# keyframes name -> {offset percent -> {property -> normalized value}},一部違反,[01-01 / 一部違反] dictの階層は型に表れる。offsetの単位を0〜100の百分率とする契約をnamed type等で明示。,01-01.csv:173:5,照合済み,未着手,
+11-0011,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,178,5,178,5,"# every animation name a rule refers to (gated or not), with where it is written",一部違反,[01-01 / 一部違反] 参照するアニメーション名・場所はreferenced_animationsの名前と型で表現可能。再生属性で制限しない規則も集める検査範囲のみ残す。,01-01.csv:178:5,照合済み,未着手,
+11-0012,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,531,5,531,5,"""""""Split on whitespace outside parentheses, e.g. keep cubic-bezier(0.2, 0, 0, 1) whole.""""""",一部違反,[01-01 / 一部違反] split_spacesをsplit_top_level_whitespace等にすれば処理は読める。cubic-bezier内の空白で分割しない境界は入力テストで表す。,01-01.csv:531:5,照合済み,未着手,
+11-0013,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,680,5,680,5,"""""""A variable switched by .dark must only feed colors, so .dark cannot change shape or motion.""""""",一部違反,[01-01 / 一部違反] 色以外への使用を拒否することは検査処理で表現済み。形と動きをテーマで変えない意図はcontract.md §3へ集約。,01-01.csv:680:5,照合済み,未着手,
+11-0014,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,848,5,848,5,"""""""Per property, its stops in order, with the implicit 0% / 100% filled by STATIC.""""""",一部違反,[01-01 / 一部違反] property_tracksの実装でプロパティ別の順序は読める。省略端点をSTATICで扱う理由は843行に集約。,01-01.csv:848:5,照合済み,未着手,
+11-0015,.claude/skills/design-game-pictogram-showcase/scripts/check_animation.py,903,5,903,5,"""""""rest-cut: the last change of the cycle is the switch into the static state; it takes one frame,
+    the payoff pose holds before it, and the static state lasts to the end of the cycle.""""""",一部違反,[01-01 / 一部違反] rest-cutの要件はcontract.md §2・check_rest_cut_timingの条件・エラーに重複。明示的な値変化の最後を切替とみなす静的検査の仮定だけ残す。,01-01.csv:903:5,照合済み,未着手,
+11-0016,.claude/skills/design-game-pictogram-showcase/scripts/check_gallery.cjs,43,1,43,1,// Screenshots every visible hero <img> repeatedly and returns those that never differ from their first,一部違反,[01-01 / 一部違反] 表示中heroの反復撮影と静止候補の返却はstillHeroesの処理に表れる。アニメーションを画像の画素変化で検査する方式の説明に絞る。,01-01.csv:43:1,照合済み,未着手,
+11-0017,.claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py,2,1,2,1,"""""""Generate a self-review or human-review gallery for showcase pictograms.
+
+self:  one sandboxed srcdoc iframe per candidate (candidates share class names, so they are never
+       inlined into one document), with replay, pause, a time scrubber and a play-attribute toggle.
+       It has no decision UI: the agent records its review in self-review.json.
+human: a mobile-first single column page. Every SVG is shown through <img src=""data:image/svg+xml..."">
+       wrapped in an outer <svg> that carries the host context (color variables, .dark,
+       data-pictogram-motion) as an ancestor, as the app does, so candidates stay isolated without
+       iframes. Each <img> has data-view (hero / list / other / base / previous-hero / previous-list) and
+       data-theme; a candidate's <img> also has data-candidate (its id), and a previous-round design's
+       <img> data-previous (its based_on id). Previous-round designs that the candidates are based on are
+       shown first, without decision UI. Decisions and notes are kept in localStorage and, with --db-doc,
+       in the artifact database.
+""""""",一部違反,[01-01 / 一部違反] データ属性・再生UI・判断保存先の列挙はCLI・各生成関数・SKILLの手順に重複。候補間CSS衝突回避のためselfはiframe、humanは独立したSVG画像文書を選ぶ理由を該当生成処理へ残す。,01-01.csv:2:1,照合済み,未着手,
+11-0018,.claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py,153,9,153,9,"# Every custom property of the block, keyed with its leading ""--"", so the hosts define the app",一部違反,[01-01 / 一部違反] 正規表現とdictで--付きの全変数取得は表現済み。ホストが候補SVGの参照変数を提供する必要性は154行に集約。,01-01.csv:153:9,照合済み,未着手,
+11-0019,.claude/skills/design-game-pictogram-showcase/scripts/make_review_gallery.py,628,5,628,5,"""""""One <img> per theme; view is hero / previous-hero (played), list / previous-list (still), other,
+    base or base-revision.""""""",一部違反,[01-01 / 一部違反] themeの反復とPLAYED_VIEWSで表示の区別は表現済み。viewの列挙は名前付き型・定数にし説明を削る。,01-01.csv:628:5,照合済み,未着手,
+11-0020,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,6,1,6,1,"//   (b) for cut, real frames around each cycle boundary (detected by currentIteration, so a delay is",一部違反,[01-02 / 一部違反] 切替検査の一覧はself-review.mdと重複。currentIterationを用いて遅延の影響を避ける理由は805行付近に集約,01-02.csv:6:1,照合済み,未着手,
+11-0021,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,7,1,7,1,"//       allowed): the frame before / after the switch and the number of in-between frames; for rest-cut,",一部違反,[01-02 / 一部違反] 切替検査の一覧はself-review.mdと重複。currentIterationを用いて遅延の影響を避ける理由は805行付近に集約,01-02.csv:7:1,照合済み,未着手,
+11-0022,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,8,1,8,1,"//       by paused time the closing rest, the switch into it and the payoff hold before it, and in real",一部違反,[01-02 / 一部違反] 切替検査の一覧はself-review.mdと重複。currentIterationを用いて遅延の影響を避ける理由は805行付近に集約,01-02.csv:8:1,照合済み,未着手,
+11-0023,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,9,1,9,1,//       frames the frames before each return to the static state,一部違反,[01-02 / 一部違反] 切替検査の一覧はself-review.mdと重複。currentIterationを用いて遅延の影響を避ける理由は805行付近に集約,01-02.csv:9:1,照合済み,未着手,
+11-0024,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,13,1,13,1,"//   (e) how far any visible shape goes outside the 0 0 120 120 viewBox over one cycle, by its drawn part:",一部違反,[01-02 / 一部違反] 検査項目はself-review.mdと重複。クリップの近似制約は236行付近へ集約,01-02.csv:13:1,照合済み,未着手,
+11-0025,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,14,1,14,1,"//       a part outside the clip of a nested <svg> viewport or a clip-path: url(#id) is not drawn, so it",一部違反,[01-02 / 一部違反] 検査項目はself-review.mdと重複。クリップの近似制約は236行付近へ集約,01-02.csv:14:1,照合済み,未着手,
+11-0026,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,15,1,15,1,"//       does not count (the overlap, clearance and bounds below cut shapes by their clip the same way)",一部違反,[01-02 / 一部違反] 検査項目はself-review.mdと重複。クリップの近似制約は236行付近へ集約,01-02.csv:15:1,照合済み,未着手,
+11-0027,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,28,1,28,1,// Each candidate is rendered alone in its own page (never in a srcdoc iframe; see references/self-review.md).,一部違反,[01-02 / 一部違反] 単独ページはself-review.md 1.1と重複。iframe内の待機不成立を避ける理由はhostPage付近に限定,01-02.csv:28:1,照合済み,未着手,
+11-0028,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,85,1,85,1,// Clearance: outline points every CLEARANCE_STEP viewBox units; gaps of CLEARANCE_RANGE or more are,一部違反,[01-02 / 一部違反] 刻み幅・範囲は定数で表現済み。接触と見なす0.5の視覚的根拠は計測を確認して残す,01-02.csv:85:1,照合済み,未着手,
+11-0029,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,86,1,86,1,// reported as at least that; below the default minimum the edges read as touching at hero size.,一部違反,[01-02 / 一部違反] 刻み幅・範囲は定数で表現済み。接触と見なす0.5の視覚的根拠は計測を確認して残す,01-02.csv:86:1,照合済み,未着手,
+11-0030,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,176,1,176,1,"// The host page: play attribute on an ancestor span, .dark on <html>, like the app. With deferred the",一部違反,[01-02 / 一部違反] ホスト構造はhostPageで読める。遅延挿入が初回フレーム観測に必要な理由だけ残す,01-02.csv:176:1,照合済み,未着手,
+11-0031,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,177,1,177,1,// hosts are empty and the SVG is inserted later by __pz.live() so that its very first frames are seen.,一部違反,[01-02 / 一部違反] ホスト構造はhostPageで読める。遅延挿入が初回フレーム観測に必要な理由だけ残す,01-02.csv:177:1,照合済み,未着手,
+11-0032,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,228,3,228,3,// How far the painted stroke can reach beyond the geometry's bounding box (px): miter joins up to,一部違反,[01-02 / 一部違反] 埋込み実行JS。strokeの到達範囲の要約は有用。定数・式の言い換えを除きアンチエイリアス余裕の根拠を確認,01-02.csv:228:3,照合済み,未着手,
+11-0033,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,229,3,229,3,"// stroke-miterlimit, square caps by sqrt 2, plus a pixel for antialiasing.",一部違反,[01-02 / 一部違反] 埋込み実行JS。strokeの到達範囲の要約は有用。定数・式の言い換えを除きアンチエイリアス余裕の根拠を確認,01-02.csv:229:3,照合済み,未着手,
+11-0034,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,316,3,316,3,"// Painted box of a visible shape on screen (px): its bounding box widened by reach px, cut by its",一部違反,[01-02 / 一部違反] 埋込み実行JS。描画矩形の名前・null分岐は重複。strokeとclipの合成が測定上必要な理由に絞る,01-02.csv:316:3,照合済み,未着手,
+11-0035,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,317,3,317,3,// clip; null when nothing of it is drawn.,一部違反,[01-02 / 一部違反] 埋込み実行JS。描画矩形の名前・null分岐は重複。strokeとclipの合成が測定上必要な理由に絞る,01-02.csv:317:3,照合済み,未着手,
+11-0036,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,406,3,406,3,"// The shapes of a selector pair: with the same selector on both sides, B is A (pairs of related owners",一部違反,[01-02 / 一部違反] 埋込み実行JS。同一セレクタの分岐はコードにある。関連所有者を除く理由を必要なら呼出側に残す,01-02.csv:406:3,照合済み,未着手,
+11-0037,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,407,3,407,3,// are skipped by the caller); otherwise A's shapes are removed from B.,一部違反,[01-02 / 一部違反] 埋込み実行JS。同一セレクタの分岐はコードにある。関連所有者を除く理由を必要なら呼出側に残す,01-02.csv:407:3,照合済み,未着手,
+11-0038,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,621,3,621,3,"// Speed continuity: positions (viewBox units) of the bounding-box corners and centre of every shape,",一部違反,[01-02 / 一部違反] 埋込み実行JS。smoothnessの測定点・間隔は実装にある。CSS変換を含める座標系の理由だけ残す,01-02.csv:621:3,照合済み,未着手,
+11-0039,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,622,3,622,3,"// through getScreenCTM (it includes the CSS transforms), at paused times from..to every step ms.",一部違反,[01-02 / 一部違反] 埋込み実行JS。smoothnessの測定点・間隔は実装にある。CSS変換を含める座標系の理由だけ残す,01-02.csv:622:3,照合済み,未着手,
+11-0040,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,683,3,683,3,// Insert the SVG into every (empty) host and record real frames from the first one. Each frame keeps,一部違反,[01-02 / 一部違反] 埋込み実行JS。liveの挿入と記録項目はコードで読める。最初のフレームを欠かさない理由だけ残す,01-02.csv:683:3,照合済み,未着手,
+11-0041,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,684,3,684,3,"// the reference animation time and iteration, the state, and which elements are still in their delay.",一部違反,[01-02 / 一部違反] 埋込み実行JS。liveの挿入と記録項目はコードで読める。最初のフレームを欠かさない理由だけ残す,01-02.csv:684:3,照合済み,未着手,
+11-0042,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,702,3,702,3,"// Per animation, where its last keyframe values start to hold (ms into the iteration), read from the",一部違反,[01-02 / 一部違反] 埋込み実行JS。keyframeRestsの処理説明は重複。アプリのrestStartFractionとの同期制約は共通化または契約テストへ,01-02.csv:702:3,照合済み,未着手,
+11-0043,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,703,3,703,3,// keyframes like the app does (restStartFraction in game-pictogram-motion.ts).,一部違反,[01-02 / 一部違反] 埋込み実行JS。keyframeRestsの処理説明は重複。アプリのrestStartFractionとの同期制約は共通化または契約テストへ,01-02.csv:703:3,照合済み,未着手,
+11-0044,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,894,1,894,1,// The start of the closing rest that the app reads from the keyframe values (restStartFraction in,一部違反,[01-02 / 一部違反] アプリと同じ時刻計算という制約は有用。restStartFractionとの共通化・テストを検討,01-02.csv:894:1,照合済み,未着手,
+11-0045,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,895,1,895,1,"// game-pictogram-motion.ts) and the time it enters the cycle on selection, both from the cycle start.",一部違反,[01-02 / 一部違反] アプリと同じ時刻計算という制約は有用。restStartFractionとの共通化・テストを検討,01-02.csv:895:1,照合済み,未着手,
+11-0046,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,960,1,960,1,"// Mean ink of the list-size static pictogram: per pixel, its colour distance from the background",一部違反,[01-02 / 一部違反] インク量の定義はmotion.md 5節と重複。外接矩形で比較できない内部描画量を測る理由のみ残す,01-02.csv:960:1,照合済み,未着手,
+11-0047,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,961,1,961,1,"// relative to the foreground's (1 = a foreground pixel, 0 = background), averaged over the square.",一部違反,[01-02 / 一部違反] インク量の定義はmotion.md 5節と重複。外接矩形で比較できない内部描画量を測る理由のみ残す,01-02.csv:961:1,照合済み,未着手,
+11-0048,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,962,1,962,1,"// Unlike the bounds, it reflects how much is drawn inside the outline, so board-like pictograms compare.",一部違反,[01-02 / 一部違反] インク量の定義はmotion.md 5節と重複。外接矩形で比較できない内部描画量を測る理由のみ残す,01-02.csv:962:1,照合済み,未着手,
+11-0049,.claude/skills/design-game-pictogram-showcase/scripts/resolve_color.py,2,1,2,1,"""""""Resolve the colors a play screen uses into values a showcase SVG can write.
+
+Each argument is one of:
+  - a Tailwind class or palette name (bg-blue-600, dark:text-red-500/70, blue-600, white): the value
+    of --color-<name> in frontend/node_modules/tailwindcss/theme.css, converted to sRGB hex
+  - an app token or a class that uses it (bg-background, text-muted-foreground, --border, ring): the
+    :root (light) and .dark values in frontend/styles/globals.css, and whether var(--token) is allowed
+  - a color literal (oklch(...), #rrggbb, rgb(...)): converted to sRGB hex
+
+oklch values outside the sRGB gamut are clipped and marked, so the change can be noted in the manifest.
+""""""",一部違反,[01-02 / 一部違反] argparse description=__doc__として実行時helpに使うため利用契約は必要。変換の内部説明・manifestへの記録方針は実装またはmotion.mdへ整理,01-02.csv:2:1,照合済み,未着手,
+11-0050,.claude/skills/share/playtest-driver.mjs,7,1,7,1,// 画像は scale: 'css'（画像の1px = CSS の1px）なので、画像から読んだ座標をそのまま tap に使える。,一部違反,[01-02 / 一部違反] 画像座標をCSS座標にそのまま使うためscale:cssを選ぶ理由。撮影箇所へ移すと配置改善,01-02.csv:7:1,照合済み,未着手,
+11-0051,.claude/skills/share/playtest-driver.mjs,243,3,243,3,// 前に撮った画像と今の画像で違う画素の割合（%）。PNG の読み解きはブラウザの別のページの canvas に任せる。,一部違反,[01-02 / 一部違反] changedPercentの戻り値は名前・式で読める。別ページcanvasを使う理由だけ必要なら残す,01-02.csv:243:3,照合済み,未着手,
+11-0052,.claude/skills/share/playtest-driver.mjs,282,3,282,3,// clip は文書の座標なので、ビューポートの座標にスクロール量を足す。,一部違反,[01-02 / 一部違反] CDPの文書座標と入力のビューポート座標の差という非自明な前提。ただしzoomShotの加算直上へ移す,01-02.csv:282:3,照合済み,未着手,
+11-0053,.github/dependabot.yml,4,5,4,5,"# ""/"" はワークフローだけを見るため、composite action の置き場所も指定する。",一部違反,[02-01 / 一部違反] GitHub Docsでは / はworkflowsとルートのaction.yml/action.yamlを探索する。基準SHAにはルートのaction定義がなく別ディレクトリに3つある。一般仕様としてworkflowsだけとの記述を訂正しcomposite actionの別ディレクトリ指定理由を残す。https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference,02-01.csv:4:5,照合済み,未着手,
+11-0054,.github/workflows/repository-snapshot.yml,97,11,97,11,"# With archive=false, upload-artifact uses this file name as the artifact name.",一部違反,[02-01 / 一部違反] コメントの内容自体は正しい。upload-artifact v7の仕様ではarchive:falseでpathのファイル名を採用しnameを無視する。98行目のname直上より99〜100行目のpath/archiveに結び付けて制約を明示する。https://github.com/actions/upload-artifact/releases/tag/v7.0.0 と基準Snapshotの実Artifact名で確認。,02-01.csv:97:11,照合済み,未着手,
+11-0055,frontend/scripts/analyze-bridges-corpus.ts,250,1,250,1,/** 分類する前の、推理で解ける一意解の候補全体で、系統どうしが独立かを見る（B4）。 */,一部違反,[07-01 / 一部違反] 246〜247行のisReasonedと252行のfilterで対象集合を表現済み。B4の検査目的との対応は橋をかけろ難易度.md A.2.2の順位相関に裏付けがあるため残す。,07-01.csv:250:1,照合済み,未着手,
+11-0056,frontend/scripts/analyze-hitofude-puzzle-corpus.ts,117,1,117,1,/** 先読みの重さの帯。盤面サイズを問わない分類で、分類（レベル）とは別に、条件ごとの分布を見るために出す。 */,一部違反,[07-01 / 一部違反] 118〜130行の分岐はdescribeLookaheadBand等の名前とテストへ。157〜158行で帯とレベルを別々に出力しており独立して測る目的は残す。,07-01.csv:117:1,照合済み,未着手,
+11-0057,frontend/scripts/analyze-magic-square-difficulty.ts,217,3,217,3,"/** 表示と試し置きの組ごとの、3回の [解けたか, 戻した回数, 置いた回数]。 */",一部違反,[07-01 / 一部違反] trialModes と回数定数は自明。無名タプルを named tuple にして成功・戻し・置く回数を表す。,07-01.csv:217:3,照合済み,未着手,
+11-0058,frontend/scripts/analyze-magic-square-difficulty.ts,338,1,338,1,/** 独立した確かめ（F1）に渡す、与える数と答えの格子。 */,一部違反,[07-01 / 一部違反] 格子出力は関数で明示。独立検査F1への受け渡しという用途は調査手順へ集約。,07-01.csv:338:1,照合済み,未着手,
+11-0059,frontend/scripts/analyze-magic-square-difficulty.ts,481,3,481,3,// 境界: 同じ盤面で隣のレベルに分かれた対のうち、空きと組の突き合わせの回数が最も近い対。,一部違反,[07-01 / 一部違反] 盤面サイズとレベル対はコードで明示。比較指標を近づけることで難易度境界を独立評価する目的を残す。,07-01.csv:481:3,照合済み,未着手,
+11-0060,frontend/scripts/analyze-nanpure-corpus.ts,126,1,126,1,/** 帯・帯の中の行・柱・柱の中の列の入れ替え、転置、数字の付け替えを乱数で組み合わせる。どれも手筋の成否を変えない同型変換。 */,一部違反,[07-01 / 一部違反] 変換の列挙は関数内にある。手筋の成否を変えない同型変換として選ぶ理由を残す。,07-01.csv:126:1,照合済み,未着手,
+11-0061,frontend/scripts/analyze-nanpure-corpus.ts,442,1,442,1,"/**
+ * 5段階の分け方の候補。評価不能・提供範囲外は分け直さない。
+ * P1 は `difficulty.ts` の分類そのもの（手筋の系統で分ける）。
+ */",一部違反,[07-01 / 一部違反] P1 と各案の条件は plans の実装で表す。既存の提供範囲を変えず分類案だけ比較する意図を調査文書へ。,07-01.csv:442:1,照合済み,未着手,
+11-0062,frontend/scripts/analyze-parking-jam-difficulty.ts,1,1,1,1,"/**
+ * パーキングジャム難易度5段階の設計調査（Issue #405）用の分析スクリプト。
+ * 本番の生成器・ルール・判定をそのまま使い、本番挙動は変えない。
+ */",一部違反,[07-01 / 一部違反] 本番の利用は import で明示。Issue #405 の出典は調査文書に集約し、過去の設計調査コードとして移置するか継続用途を確認する。,07-01.csv:1:1,照合済み,未着手,
+11-0063,frontend/scripts/analyze-parking-jam-difficulty.ts,143,3,143,3,/** 開口を変換した盤面など、identity から復元できない盤面の場合だけ持つ。 */,一部違反,[07-01 / 一部違反] board の任意型は自明。identity で復元できない派生盤面だけ保持する制約を残す。,07-01.csv:143:3,照合済み,未着手,
+11-0064,frontend/scripts/analyze-parking-jam-difficulty.ts,927,1,927,1,/** 本番 `candidate-space-v1` と同じ、生成余白のない条件を除く規則。 */,一部違反,[07-01 / 一部違反] 除外式は実装で明示。本番と同じ条件を比較する契約は共通関数化して保証し、版の対応を調査文書に残す。,07-01.csv:927:1,照合済み,未着手,
+11-0065,frontend/scripts/analyze-parking-jam-difficulty.ts,939,1,939,1,"/**
+ * 段数の深い問題が出やすかった候補領域（corpus の条件別収率から選ぶ）。
+ * レベルごとに候補領域を寄せる供給が成り立つかを見るための仮置きで、判定には使わない。
+ */",一部違反,[07-01 / 一部違反] 対象条件は関数にある。収率から仮置きした候補領域で分類には使わない比較実験の意図は調査文書へ。,07-01.csv:939:1,照合済み,未着手,
+11-0066,frontend/scripts/analyze-slide-puzzle-corpus.ts,44,1,44,1,// 順位相関を見る最短手数の帯（下端、幅 10 手）。3×3 は最短 31 手まで、5×5 は撹拌 80 手以下で 70 手前後までになる。,一部違反,[07-01 / 一部違反] 帯の下端と幅は配列・集計式で明示。盤面ごとに到達可能な手数範囲に合わせる理由は調査文書に集約。,07-01.csv:44:1,照合済み,未着手,
+11-0067,frontend/scripts/analyze-slide-puzzle-corpus.ts,73,1,73,1,/** 問題集の候補と同じ seed（sp<一辺>-<撹拌手数>-<連番>）を使う。 */,一部違反,[07-01 / 一部違反] seed の書式は実装で明示。問題集候補と同じ系列を比較する契約は共通関数化して保証する。,07-01.csv:73:1,照合済み,未着手,
+11-0068,frontend/scripts/analyze-takuzu-corpus.ts,370,1,370,1,/** 空きマスの数がちょうど同じ問題の中で比べる。規模をそろえてもレベルの差が残るかを見る。 */,一部違反,[07-01 / 一部違反] 空きマス数でグループ化することはコードで明示。規模を揃えてもレベル差が残るかという検証目的は保持。,07-01.csv:370:1,照合済み,未着手,
+11-0069,frontend/scripts/analyze-takuzu-corpus.ts,444,1,444,1,"/**
+ * レベル4 と 5 の分け方の候補。どの案も、D 以上が要る問題（分類上 4 か 5）だけを分け直す。
+ * P1 は `difficulty.ts` の分類そのもの（E、または重複の回避が2局面以上）。
+ */",一部違反,[07-01 / 一部違反] 分け直すレベルとP1の条件はコードにある。D以上の範囲内で分類案を比較する設計意図は調査文書へ。,07-01.csv:444:1,照合済み,未着手,
+11-0070,frontend/scripts/dependency-rules.ts,4,1,4,1,"/**
+ * biome.json の overrides のうち、frontend/src の依存方向を表す部分を組み立てる。
+ * 具体ゲームごとの規則は、`src/games/` 直下のゲームディレクトリ一覧から全ゲームに同じ形で作る。
+ */",一部違反,[07-01 / 一部違反] overrides と具体ゲーム一覧の生成はコードで明示。全ゲームに共通の依存境界を適用する規約は source-ownership.md と game-structure.md に集約。,07-01.csv:4:1,照合済み,未着手,
+11-0071,frontend/scripts/generate-bridges-problem-pool.ts,58,1,58,1,"/**
+ * 1つのレベルで、同じ解く手順の流れ（手詰まりごとの段と狭めた組の数）を持つ問題の数の上限（問題数に対する割合）。
+ * どこで止まりどう抜けるかの流れが同じ問題が並ぶと、同じ手順の繰り返しになる。
+ */",一部違反,[07-01 / 一部違反] 上限の値・定義は定数と流れの生成処理で明示。同じ手順ばかり並ぶのを避ける意図は難易度文書へ。,07-01.csv:58:1,照合済み,未着手,
+11-0072,frontend/scripts/generate-bridges-problem-pool.ts,81,1,81,1,"/**
+ * 1つのレベルで、始まりの形（最初の `OPENING_ROUND_COUNT` 回の手詰まりの、段と読む数字の組と外周に沿うか）が同じ問題の数の
+ * 上限（問題数に対する割合）。流れが違っても、同じ数字の並びから同じ手で始まる問題が並ばないようにする。
+ */",一部違反,[07-01 / 一部違反] 上限の定義はコード。異なる流れでも同じ数字配置から始まる反復を抑える意図は難易度文書へ。,07-01.csv:81:1,照合済み,未着手,
+11-0073,frontend/scripts/generate-bridges-problem-pool.ts,97,1,97,1,/** 近いとみなす位置の違う島の数の下限。島10前後の盤面でも、島を1つ動かしただけの配置を別の問題にしない。 */,一部違反,[07-01 / 一部違反] 下限の値は定数。小盤面でも島一つの移動を別問題と数えない選択理由を難易度文書へ。,07-01.csv:97:1,照合済み,未着手,
+11-0074,frontend/scripts/generate-bridges-problem-pool.ts,107,1,107,1,"/**
+ * 問題の手筋と見せ場の札。レベルの中で、札のある問題の割合に下限・上限を置き、どのレベルにも同じ形の問題が並ばないようにする。
+ * - `corner-opening`: 盤面の四隅の島の決め打ちがある（どの盤面でも同じ始まりになりやすい）。レベル1 の 6×6 は、決め打ちの島の
+ *   多くが四隅になるので、上限を半分にする。
+ * - `passage`: 唯一の通り道の読みが要る。
+ * - `seven-plus`: 7 か 8 の島がある。
+ * - `loop`: 解に輪がある。
+ * - `chained-lookahead`: 1手の先読みの結果から、すぐ次の1手の先読みが要る。
+ * - `deep-lookahead`: 1手の先読みが3回以上要る。
+ * - `capping-lookahead`: 架けすぎる手を退けて上限を下げる1手の先読みが要る。
+ * - `isolating-lookahead`: 数島のまとまりが孤立するのを見て退ける1手の先読みが要る。
+ * - `reading-capping-lookahead`: 架けすぎる手を本数の破れか組の閉じるので退けて上限を下げる1手の先読みが要る。
+ * - `eight`: 8 の島がある（4方向に2本ずつ）。
+ * - `point-symmetric`: 島の配置が点対称。
+ * - `count-reading`: 「少なくとも1本」の配分の読みが要る。
+ */",一部違反,[07-01 / 一部違反] タグ定義の長い列挙は union・listConditionTags 等の判定と難易度文書に集約。四隅に偏る理由のみ難易度文書へ移す。,07-01.csv:107:1,照合済み,未着手,
+11-0075,frontend/scripts/generate-bridges-problem-pool.ts,143,1,143,1,/** L3〜L5 で、点対称の配置の問題の割合の上限。対称の盤面は見た目の見せ場だが、多いと同じ形に見える。 */,一部違反,[07-01 / 一部違反] 上限は定数。対称配置が多いと同形に見えるという選定意図は難易度文書へ。,07-01.csv:143:1,照合済み,未着手,
+11-0076,frontend/scripts/generate-bridges-problem-pool.ts,146,1,146,1,"/**
+ * L4 と L5 を分ける、問題を解き切る作業の量（速さ満点の基準時間）の境。L4 はこれ以下、L5 はこれより長い問題だけを採る。
+ * 先読みの場所の数で分けても、島の数・橋・読みの手詰まりの多い L4 は、作業の量が L5 の少ない問題を上回る。上のレベルの
+ * 作業の量が下のレベルを必ず上回るよう、境で分ける。
+ */",一部違反,[07-01 / 一部違反] 境界値と判定はコード。推理の深さだけで作業量の逆転を防げないため境界を導入する理由は難易度文書に集約。,07-01.csv:146:1,照合済み,未着手,
+11-0077,frontend/scripts/generate-bridges-problem-pool.ts,170,1,170,1,"/**
+ * 札の割合の決まり。上限は、問題の質の点（`scoreCandidate`）で上がりすぎる札を抑える。下限は、点だけでは届かない L1 の配分の
+ * 読みに置き、下限の数までは点の高い順にその札の問題を先に採る。L1 の輪は、近い配置を2島違いまで除くと、当たった候補
+ * 8,259 から輪のある問題を 91 問までしか採れないので、下限を置かず点で上げる。
+ */",一部違反,[07-01 / 一部違反] 優先採用規則は rankAndSelect にある。L1 の輪91/8259の根拠は橋をかけろ難易度.md 512行にあるので参照のみ残す。,07-01.csv:170:1,照合済み,未着手,
+11-0078,frontend/scripts/generate-bridges-problem-pool.ts,195,1,195,1,"/**
+ * 唯一の通り道が要る候補に足す点。通り道は当たった候補の1割前後にしか出ず、ほかの手筋の点と同じ重さでは L5 で 3% まで
+ * 減ったので、ほかの手筋より重くする。
+ */",一部違反,[07-01 / 一部違反] PASSAGE_SCORE は定数。出現率と重みを上げる理由は難易度文書 §5・6 に集約。L5 3%の旧計測条件は明確にする。,07-01.csv:195:1,照合済み,未着手,
+11-0079,frontend/scripts/generate-bridges-problem-pool.ts,201,1,201,1,"/**
+ * 同じレベルに当たった候補を並べる、問題の質の点。下限を満たしただけの候補より、次の候補を先に採る。
+ * - 読みの余裕: そのレベルが求める読み（配分・つながり・閉じない読み・先読みと場所）が下限を超えた分。
+ * - 手筋の種類: 唯一の通り道、3島以上の組、先読みで手を退けた理由の種類、孤立を見る先読み、交差で塞がる行き先。
+ * - 山場の遅さ: 最後のつながりの読みと最初の先読みの前に、本数が決まっていた行き先の割合。
+ * - 盤面の美しさ: 数字の平均、7・8 の島、長い橋、輪、点対称は足し、間が1マスの橋・外周の島・斜め隣の島・格子にそろう配置は引く。
+ * L1 は読みを求めないので、配分の読みが1回あることと盤面の美しさで並べる。L5 は閉じない読みの一か所の気づきが2回以上の
+ * 候補を上げ、L4 より組の読みの少ない問題を後に回す。
+ */",一部違反,[07-01 / 一部違反] 各加減点とレベル別の条件は計算式にある。質を高める指標の選定意図は難易度文書へ、複合処理の短い要約のみ残す。,07-01.csv:201:1,照合済み,未着手,
+11-0080,frontend/scripts/generate-bridges-problem-pool.ts,526,1,526,1,/** 候補の調べを `jobCount` 個の子プロセスに分けて走らせ、生成条件ごとに候補番号の順で返す。 */,一部違反,[07-01 / 一部違反] 並列数・戻り順はコードで明示。並列数に依存しない採用順を保証する目的は保持。,07-01.csv:526:1,照合済み,未着手,
+11-0081,frontend/scripts/generate-bridges-problem-pool.ts,668,1,668,1,"/**
+ * 採る数に対して、レベルに当たった候補を集める数の倍率。集めた候補を質の点の高い順に並べて採るので、下限を満たしただけの
+ * 候補で埋まらない。札の上限や重複で外れる分を見込んで、足りなければ集め足す。
+ */",一部違反,[07-01 / 一部違反] 倍率と集め足す処理はコード。質で選別する余裕を確保するため多めに集める理由を残す。,07-01.csv:668:1,照合済み,未着手,
+11-0082,frontend/scripts/generate-bridges-problem-pool.ts,677,1,677,1,"/**
+ * 盤面を作れない候補が多い生成条件を調べるのをやめる、作れなかった候補の数の下限と、調べた候補に対する割合。島の数の多い
+ * 条件は盤面の形の上限に収まる広げ方がまれで、1候補ごとに作り直す回数の上限まで試して時間を使う。
+ */",一部違反,[07-01 / 一部違反] 停止の閾値は定数。生成困難条件で再生成上限まで時間を消費するため打ち切る理由を残す。,07-01.csv:677:1,照合済み,未着手,
+11-0083,frontend/scripts/generate-bridges-problem-pool.ts,684,1,684,1,"/**
+ * 集めた候補のうち、それまでに集めた候補と島の配置が近くない候補（新しい配置）の割合がこれを下回った生成条件は、調べるのを
+ * やめる。小さな盤面の条件は、早く同じ配置ばかりになり、集めても採れる問題が増えない。判断は、その条件で当たった候補が
+ * `STALE_CONDITION_MINIMUM_HITS` 以上集まってからにする。
+ */",一部違反,[07-01 / 一部違反] 最低件数・割合は定数と判定に明示。小盤面で重複候補が増え供給が停滞するため打ち切る理由を残す。,07-01.csv:684:1,照合済み,未着手,
+11-0084,frontend/scripts/generate-bridges-problem-pool.ts,692,1,692,1,"/**
+ * 当たりが少ない生成条件を調べるのをやめる、調べた候補の数の下限と、レベル全体の当たりの割合に対する比。L3 の 8×8 のように、
+ * 磨いても求める読みに届かない条件は、ほかの条件の何倍もの候補を使う。
+ */",一部違反,[07-01 / 一部違反] 停止式は定数・判定で明示。低収率条件に計算資源を使い過ぎない理由は保持し、8×8の例の計測は調査文書に置く。,07-01.csv:692:1,照合済み,未着手,
+11-0085,frontend/scripts/generate-bridges-problem-pool.ts,749,1,749,1,"/**
+ * 問題集に採った問題。回転・反転で同じ形の問題と、島の配置が近い問題（回転・反転をそろえて、位置の違う島が
+ * `getNearLayoutDifference` 以下）を、レベルをまたいで除くのに使う。
+ */",一部違反,[07-01 / 一部違反] 同型と近い配置の除外はメソッドにある。レベル横断で重複させない採用契約に絞る。,07-01.csv:749:1,照合済み,未着手,
+11-0086,frontend/scripts/generate-bridges-problem-pool.ts,822,1,822,1,"/**
+ * 集めた候補を質の点の高い順に並べ、重複と流れ・始まり・指紋の上限、札の上限、作業の量の境を守って採る。下限のある札は、
+ * 下限の数までその札の候補を点の高い順に先に採ってから、残りを点の高い順に採る。採る数に届かなければ `null`。
+ */",一部違反,[07-01 / 一部違反] 返却値と個々の上限はコードで表現。下限札を優先してから質順に採る複合選別の短い要約は保持。,07-01.csv:822:1,照合済み,未着手,
+11-0087,frontend/scripts/generate-fukumenzan-problem-pool.ts,59,1,59,1,"/**
+ * 場合分けを約束するレベルでは、素朴な解き方（知らせを見て試し置きし、戻す）が当てた回数のすべてで、文字の数のこの倍以内に
+ * 置き切れる問題を採らない。場合分けを読まずに押し切れる問題が、場合分けのレベルに混ざらないようにする。
+ */",一部違反,[07-01 / 一部違反] 採用除外条件はコード。場合分けせず試し置きだけで押し切れる問題を除くという難易度設計意図は難易度文書へ。,07-01.csv:59:1,照合済み,未着手,
+11-0088,frontend/scripts/generate-fukumenzan-problem-pool.ts,190,1,190,1,/** 3+3 の L1 は全部で 644 問、近い問題を飛ばすと 222 問しかないので、L1 の 20% までにする。 */,一部違反,[07-01 / 一部違反] 644問・222問は覆面算難易度.md 703行に記載。上限20%の値と重複する説明を削り、選定理由の参照に絞る。,07-01.csv:190:1,照合済み,未着手,
+11-0089,frontend/scripts/generate-hitofude-puzzle-problem-pool.ts,38,1,38,1,"/**
+ * レベルごとに候補を作る生成条件。並びは1問あたりの計算の少ない順。
+ * レベルの盤面サイズの範囲にある条件のうち、そのレベルの1問を安く作れる条件に寄せる
+ * （`docs/パズル/導入調査/ハミルトン路/ハミルトン路難易度.md` §17）。レベル1 は同型の重なりが多い 5×5 を使わない。
+ * 8×8・目標4 の候補はレベル5 のために多く作るので、その候補のうちレベル3・4 に分類されたものもそのレベルで使う。
+ * 条件を巡回して1問ずつ採るので、レベルの中の盤面サイズ・目標の混ざり方もこの一覧で決まる。
+ */",一部違反,[07-01 / 一部違反] 条件の値・巡回はコード。計算量・同型重複を考慮した選定の根拠はハミルトン路難易度.md §17を参照し、列挙部分を削る。,07-01.csv:38:1,照合済み,未着手,
+11-0090,frontend/scripts/generate-hitofude-puzzle-problem-pool.ts,65,1,65,1,/** 解の道の直進率がこれ以上の問題を、蛇行するだけの単調な道とみなす。研究用 Python の実験の目安と同じ値。 */,一部違反,[07-01 / 一部違反] 閾値は定数。研究用Pythonの実験の目安との一致という出典のみ保持。,07-01.csv:65:1,照合済み,未着手,
+11-0091,frontend/scripts/generate-hitofude-puzzle-problem-pool.ts,68,1,68,1,"/**
+ * 各レベルで単調な道の問題が占めてよい割合の上限。問題集の先頭から数えたどの範囲でも超えないように採る。
+ * 穴だけで一意にした候補では単調な道は数%しかないが、直進区間が読みの一部になっている問題まで落とさないよう、
+ * 除き切らずに割合を抑えるだけにする。
+ */",一部違反,[07-01 / 一部違反] 上限と接頭辞の判定はコード。直進が読みの一部となる良問まで除外しない設計意図は難易度文書へ。,07-01.csv:68:1,照合済み,未着手,
+11-0092,frontend/scripts/generate-ice-floor-maze-problem-pool.ts,69,1,69,1,"/**
+ * レベル（`3`）か、レベルと要素の種類（`3-brittle-rock`）ごとの山登りの止め方。種類の指定がレベルの指定より優先する。
+ * もろい岩だけの L3 は条件1（同じ向きが続く手）を満たしにくく、打ち切る方式では 1,000 回までに採用条件を満たす回がほとんど無いので、
+ * 最後まで回す。雪・滑る氷の塊を置く L3・L4 と L5 は、1,000 回までに採用条件を満たさない回が多いが、最後まで回すと自作依存の点が
+ * 帯の上限まで上がるので、採用条件を満たした時点で打ち切り、最後まで諦めない。
+ */",一部違反,"[07-02 / 一部違反] findSearchModeの優先順はコードと重複。氷の床迷路難易度.md:425,441,732の比較（もろい岩early 1〜2/16、full 4〜6/16、雪・塊earlyの低採用率、L5上限14への集中）が探索方式の理由を裏付ける。優先順の説明を削除し、理由をdefaultSearchModes直上へ移す。 今回確定判定。",07-02.csv:69:1,照合済み,未着手,
+11-0093,frontend/scripts/generate-ice-floor-maze-problem-pool.ts,120,1,120,1,/** L3 は要素の入門なので、同じ盤面で短めの手数を求める。 */,一部違反,[07-02 / 一部違反] 短い手数はshortElementShapesの値で表現済み。入門の意図はPZL-011-アイスフロア迷路.md:64にあり、難易度検討記録:576に9〜14手の基準がある。重複説明を削除し、同じ盤面で手数を抑える選択理由だけ必要に応じ残す。 今回確定判定。,07-02.csv:120:1,照合済み,未着手,
+11-0094,frontend/scripts/generate-ice-floor-maze-problem-pool.ts,163,1,163,1,"/**
+ * 1つの生成条件。`build` は seed の番号から山登りの条件を作る。氷と岩だけの条件は、研究用の v2 と同じく
+ * 最少手数の上限を番号ごとに範囲内で回し、手数を範囲に散らす。
+ */",一部違反,[07-02 / 一部違反] GenerationPlan.buildの型とbuildTacticPlanのcap剰余計算で表現済み。氷の床迷路難易度.md:453に研究v2との対応がある。手数を範囲に散らす選択理由のみcap直上へ移し、型の説明と過去版参照を削除。 今回確定判定。,07-02.csv:163:1,照合済み,未着手,
+11-0095,frontend/scripts/generate-ice-floor-maze-problem-pool.ts,195,3,195,3,// 読みの浅い問題を求める型では、読み深さを点にしない（易しい問題を作るため。研究用 v2 の L1 と同じ）。,一部違反,[07-02 / 一部違反] readsShallowlyとweightsのread:0で処理は表現済み。difficulty.ts:135の読み深さ1〜2、氷の床迷路難易度.md:453、research-reference.test.ts:192のread:0が根拠。易しい型で深い読みを奨励しない理由だけ重み設定直上へ残し、研究版参照は削除。 今回確定判定。,07-02.csv:195:3,照合済み,未着手,
+11-0096,frontend/scripts/generate-ice-floor-maze-problem-pool.ts,444,1,444,1,/** seed の番号順に、届いた結果を先頭から採る。番号が飛んでいるところで止まる。 */,一部違反,[07-02 / 一部違反] sortとcursorの条件は重複。並列完了順に依存させない契約はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:444:1,照合済み,未着手,
+11-0097,frontend/scripts/generate-ice-floor-maze-problem-pool.ts,551,1,551,1,/** 1問あたりに試す seed の上限。採れる割合がこれより低い生成条件は、条件を見直す。 */,一部違反,[07-02 / 一部違反] 上限は定数名で表現。条件を見直す運用は生成手順へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:551:1,照合済み,未着手,
+11-0098,frontend/scripts/generate-magic-square-problem-pool.ts,91,1,91,1,/** 候補の記録の版。候補の作り方・分類・記録の形を変えたら、前の記録を使わない。 */,一部違反,[07-02 / 一部違反] 版の意味は定数名とキャッシュ照合で表現。記録形式変更時の無効化契約をテスト・生成手順へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:91:1,照合済み,未着手,
+11-0099,frontend/scripts/generate-magic-square-problem-pool.ts,306,1,306,1,"/**
+ * 仕事を `jobCount` 個の子プロセスに分けて走らせ、出力の行を返す（並びは仕事の並びと違う）。
+ * 問題集の全問のように仕事が多いと引数の長さの上限を超えるので、仕事は標準入力で渡す。
+ */",一部違反,[07-02 / 一部違反] 並列分割と戻り値の説明は重複。引数長制限を避ける理由は標準入力の処理近傍へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:306:1,照合済み,未着手,
+11-0100,frontend/scripts/generate-magic-square-problem-pool.ts,455,1,455,1,"/**
+ * レベルごとに生成条件を巡回して候補を番号順に調べ、採る。採る条件はどれも「採る」の側で全部満たす必要があるので、
+ * 採る問題は先読みの数・子プロセスの数に依らず、1つずつ調べたときと同じになる。
+ */",一部違反,[07-02 / 一部違反] 巡回の説明は実装と重複。並列数に依存しない契約はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:455:1,照合済み,未着手,
+11-0101,frontend/scripts/generate-magic-square-problem-pool.ts,813,1,813,1,"/**
+ * 1問を identity から作り直し、答えを数え直し、基準の読みで読み直し、分析・分類し直す。生成の途中結果と候補の記録は使わない。
+ * 基準の読みは、単位の読みを打ち切らずに解き切り、読んだ盤面が答えと同じであること。
+ */",一部違反,[07-02 / 一部違反] 検証手順は実装で表現。キャッシュ非依存と読みの検証契約はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:813:1,照合済み,未着手,
+11-0102,frontend/scripts/generate-minesweeper-problem-pool.ts,55,3,55,3,/** 番号の連続した先頭部分で見つかった、重複を除いた採用候補。 */,一部違反,[07-02 / 一部違反] prefixLengthとacceptedの意味を分けて名前・型で表現。配置も見直す。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:55:3,照合済み,未着手,
+11-0103,frontend/scripts/generate-minesweeper-problem-pool.ts,281,1,281,1,"/**
+ * 全条件が今の周回数を満たしたら、巡回で目標数に届くかを確かめ、届かなければ周回数を増やす。
+ * 採る問題は各条件の番号順の先頭部分だけで決まるため、ワーカーの完了順に依存しない。
+ */",一部違反,[07-02 / 一部違反] 周回の説明は実装と重複。完了順非依存の契約はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:281:1,照合済み,未着手,
+11-0104,frontend/scripts/generate-minesweeper-problem-pool.ts,430,5,430,5,// 盤面サイズと地雷数を交互に並べ、ファイル上でも偏りが見えるようにする。,一部違反,[07-02 / 一部違反] 交互配置はループで表現。偏りを見えるようにする理由だけ残す。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:430:5,照合済み,未着手,
+11-0105,frontend/scripts/generate-nanpure-problem-pool.ts,206,1,206,1,"/**
+ * 生成条件を巡回し、各条件の採れる候補を番号順に1つずつ採る。同じ問題の重複は飛ばす。
+ * 採る問題は各条件の候補の番号順の並びだけで決まり、ワーカー数や一度に調べる候補数に依存しない。
+ * 巡回がまだ調べていない候補に届いたら、候補を増やす必要があるので `null` を返す。
+ * 他のレベルが採った問題は、分類が違うので重ならない。
+ */",一部違反,[07-02 / 一部違反] 巡回・null・重複除外は実装で表現。並列数非依存はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:206:1,照合済み,未着手,
+11-0106,frontend/scripts/generate-parking-jam-problem-pool.ts,76,1,76,1,/** 盤面外周の道路開口も1マスとして含めた座標で、盤面を回転・反転する。 */,一部違反,[07-02 / 一部違反] 外周開口を含む座標の前提は必要。型宣言ではなく変換実装の該当箇所へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:76:1,照合済み,未着手,
+11-0107,frontend/scripts/generate-reflection-problem-pool.ts,48,1,48,1,"/**
+ * 問題集の版。問題の並び（問題番号 `<レベル>-<番号>` が指す問題）が変わる作り直しをしたら上げる。
+ * 生成器の版（`REFLECTION_GENERATOR_VERSION`）が上がったときも並びは変わるので上げる。
+ */",一部違反,[07-02 / 一部違反] 版の更新契約は生成器版と問題IDのテスト・運用文書へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:48:1,照合済み,未着手,
+11-0108,frontend/scripts/generate-reflection-problem-pool.ts,299,1,299,1,"/**
+ * 生成条件を巡回し、各条件の採れる候補を番号順に1つずつ採る。同型の重複は飛ばす。
+ * 採る問題は各条件の候補の番号順の並びだけで決まり、ワーカー数や一度に調べる候補数に依存しない。
+ * 巡回がまだ調べていない候補に届いたら、候補を増やす必要があるので `null` を返す。
+ * 候補が上限まで尽きた条件は飛ばし、残りの条件で埋める。
+ */",一部違反,[07-02 / 一部違反] 巡回・null・上限処理は実装で表現。並列数非依存はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:299:1,照合済み,未着手,
+11-0109,frontend/scripts/generate-solitaire-problem-pool.ts,230,1,230,1,/** 作業量（検査 A5）を今の数え方で数えた記録か。作業量の無い記録（分類されなかった候補・確かな致命の手の無い候補）も含める。 */,一部違反,[07-02 / 一部違反] hasCurrentWorkの条件は実装で表現。旧記録互換の理由と検査A5の契約を確認。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:230:1,照合済み,未着手,
+11-0110,frontend/scripts/generate-solitaire-problem-pool.ts,272,1,272,1,/** 番号が `limit` より小さい候補で埋まったレベルだけから成る段（罠を調べなくてよい段）。 */,一部違反,[07-02 / 一部違反] listFilledTiersの条件は実装で表現。罠検査省略の理由のみ必要なら残す。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:272:1,照合済み,未着手,
+11-0111,frontend/scripts/generate-takuzu-problem-pool.ts,150,1,150,1,"/**
+ * 回転・反転（8通り）と A/B の入れ替え（2通り）で得られる初期配置の表記のうち最小のもの。
+ * 一意解の問題は初期配置で決まるので、同じ鍵の問題は同型とみなす。
+ */",一部違反,[07-02 / 一部違反] 変換列挙と最小値選択は実装で表現。一意解ゆえ初期配置で同型判定できる理由を残す。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:150:1,照合済み,未着手,
+11-0112,frontend/scripts/generate-takuzu-problem-pool.ts,292,1,292,1,"/**
+ * 生成条件を巡回し、各条件の採れる候補を番号順に1つずつ採る。同型の重複は飛ばす。
+ * 採る問題は各条件の候補の番号順の並びだけで決まり、ワーカー数や一度に調べる候補数に依存しない。
+ * 巡回がまだ調べていない候補に届いたら、候補を増やす必要があるので `null` を返す。
+ */",一部違反,[07-02 / 一部違反] 巡回・null・重複除外は実装で表現。並列数非依存はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:292:1,照合済み,未着手,
+11-0113,frontend/scripts/generate-tsume-shogi-problem-pool.ts,55,1,55,1,"/**
+ * 問題集の版。問題の並び（問題番号 `<レベル>-<番号>` が指す問題）が変わる作り直しをしたら上げる。
+ * 生成器の版（`TSUME_SHOGI_GENERATOR_VERSION`）が上がったときも並びは変わるので上げる。
+ */",一部違反,[07-02 / 一部違反] 版の更新契約は問題IDのテストと生成手順へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:55:1,照合済み,未着手,
+11-0114,frontend/scripts/generate-tsume-shogi-problem-pool.ts,61,1,61,1,"/**
+ * 1つのレベルの中で、同じ手筋の列（`motif` の指紋）の問題が占めてよい割合の上限。逆算で作りやすい筋に偏らないようにする。
+ */",一部違反,[07-02 / 一部違反] 上限は定数名で表現。逆算で作りやすい筋への偏り防止はパズル仕様へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:61:1,照合済み,未着手,
+11-0115,frontend/scripts/generate-tsume-shogi-problem-pool.ts,66,1,66,1,/** 1つのレベルの中で、初手の捨駒を玉で取らせる筋（逆算で作りやすい）が占めてよい割合の上限。 */,一部違反,[07-02 / 一部違反] 上限は定数名で表現。逆算で作りやすい根拠と偏り防止はパズル仕様へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:66:1,照合済み,未着手,
+11-0116,frontend/scripts/generate-tsume-shogi-problem-pool.ts,178,1,178,1,/** 全レベルの生成条件を、レベル1の条件から順に重複なく並べる。この順が問題集で採る順の一部になる。 */,一部違反,[07-02 / 一部違反] 重複除外と順序は実装で表現。採用順の固定契約はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:178:1,照合済み,未着手,
+11-0117,frontend/scripts/generate-tsume-shogi-problem-pool.ts,484,1,484,1,"/**
+ * 1つのレベルに分類された候補を、候補番号の順（同じ番号は生成条件の順）に1つずつ見て採る。起点を絞った生成条件の
+ * 候補は、その条件を挙げたレベルにだけ採る（ほかのレベルの候補の並びを変えないため）。局面・作意の指紋が
+ * 先に採った問題（下のレベルを含む）と同じ候補、攻方の手順の指紋が同じレベルで先に採った問題と同じ候補（同じレベルを
+ * 続けて遊んだときに、玉への迫り方が同じ問題に当たらないようにする）、手筋の列・捨駒を玉で取らせる筋・最終手の駒打ちの
+ * 上限を超える候補は飛ばす。
+ * 採る問題は候補の JSONL の中身だけで決まり、ワーカー数や生成の順に依存しない。
+ */",一部違反,[07-02 / 一部違反] 選択手順は実装と重複。偏り防止はパズル仕様、並列非依存はテストへ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:484:1,照合済み,未着手,
+11-0118,frontend/scripts/generate-tsume-shogi-problem-pool.ts,646,1,646,1,"/**
+ * 問題集の形の JSON。1問を1行に書き、作り直したときの差分を読みやすくする。各問を `formatEntry` で JSON の1行にする。
+ */",一部違反,[07-02 / 一部違反] 1行形式とformatEntryは実装で表現。差分を読みやすくする理由のみ残す。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:646:1,照合済み,未着手,
+11-0119,frontend/scripts/generate-tsume-shogi-problem-pool.ts,670,1,670,1,"/**
+ * 問題集の索引（各問の seed と始めたときの局面の駒の数を問題集と同じ並びで持つ）。問題集の本体を読み込まずに問題 ID を
+ * 引き、図鑑で問題の特徴を求めるのに使う。
+ */",一部違反,[07-02 / 一部違反] 索引の形は型で表現。本体を読み込まない理由は索引の利用側・契約へ。周辺実装による暫定判定。関連テスト・文書の網羅照合は未確認。,07-02.csv:670:1,照合済み,未着手,
+11-0120,frontend/scripts/parking-jam-difficulty-features.ts,1,1,1,1,"/**
+ * パーキングジャム難易度5段階の設計調査（Issue #405）で使う分析用の特徴量。
+ * 本番の盤面・ルール・難易度分析の関数をそのまま使い、盤面の幾何と単調削除の状態空間から、
+ * 挑戦の候補特徴を観測する。本番の判定（`challenge-levers-v1`）が使う特徴は本番の分析結果から取り、
+ * ここでは本番が使わない調査用の特徴だけを求める。
+ */",一部違反,[07-03 / 一部違反] 調査用途とIssue番号は調査文書へ。本番分析を再利用する設計意図だけを該当呼出しに残す（505行等）。,07-03.csv:1:1,照合済み,未着手,
+11-0121,frontend/scripts/parking-jam-difficulty-features.ts,33,3,33,3,/** 開口はないが、同じ辺の隣の車線に開口がある（1車線ずれの見誤りを誘う）。 */,一部違反,[07-03 / 一部違反] 135〜138行の隣接条件は名前・型で表す。見誤り誘発という仮説は難易度調査文書へ。,07-03.csv:33:3,照合済み,未着手,
+11-0122,frontend/scripts/parking-jam-difficulty-features.ts,205,3,205,3,/** 本番の3レバー。状態空間を解析できない問題では null。 */,一部違反,[07-03 / 一部違反] 3レバーは型の言い換え。nullの条件はdifficulty.ts:114で確認できるが型・判別可能な結果で表す。必要なら解析不能条件のみ残す。,07-03.csv:205:3,照合済み,未着手,
+11-0123,frontend/scripts/parking-jam-difficulty-features.ts,223,3,223,3,// 依存構造（解順に依らない）,一部違反,[07-03 / 一部違反] 依存構造は型で分類。解順に依存しないという非自明な性質は計算箇所へ移す。,07-03.csv:223:3,照合済み,未着手,
+11-0124,frontend/scripts/parking-jam-difficulty-features.ts,230,3,230,3,/** 初期盤面で、どの方向も2台以上に塞がれている車。 */,一部違反,[07-03 / 一部違反] 345行は利用可能な方向だけを対象とする。全方向という不正確な説明を削除し名前・テストで条件を表す。,07-03.csv:230:3,照合済み,未着手,
+11-0125,frontend/scripts/parking-jam-difficulty-features.ts,238,3,238,3,/** 開口のない方向が、同じ辺で1車線ずれた開口に接している車（見誤りを誘う）。 */,一部違反,[07-03 / 一部違反] 135〜138行と351行の条件は名前・テストで表す。見誤りの仮説は調査文書へ。,07-03.csv:238:3,照合済み,未着手,
+11-0126,frontend/scripts/parking-jam-difficulty-features.ts,243,3,243,3,// 読み違いの誘発（車両数で割った割合。車が多いだけでは増えない）,一部違反,[07-03 / 一部違反] 分類見出しは型で表す。車数の影響を抑える正規化の意図は調査文書またはratioOf付近へ。,07-03.csv:243:3,照合済み,未着手,
+11-0127,frontend/scripts/parking-jam-difficulty-features.ts,246,3,246,3,/** 開口のない方向の進路が初期盤面で空いている（出られそうに見える縁石）車の割合。 */,一部違反,[07-03 / 一部違反] 358〜366行の条件は名前・テストで表す。出られそうという仮説は調査文書へ。,07-03.csv:246:3,照合済み,未着手,
+11-0128,frontend/scripts/parking-jam-difficulty-features.ts,252,3,252,3,/** 1車線ずれの開口・方向判断・遠い遮断のいずれかに当たる車の割合（読み違いを誘う車）。出られそうな縁石は含めない。 */,一部違反,[07-03 / 一部違反] 本番difficulty-analysis.ts:740〜742の和集合はテストで表す。縁石を除く設計意図は調査文書へ。,07-03.csv:252:3,照合済み,未着手,
+11-0129,frontend/scripts/parking-jam-difficulty-features.ts,257,3,257,3,/** 同じ向きの車が隣の車線で横に並んでいる車の割合（車線の取り違えを誘う並走）。 */,一部違反,[07-03 / 一部違反] 382〜396行の条件は名前・テストで表す。車線取り違えの仮説は調査文書へ。,07-03.csv:257:3,照合済み,未着手,
+11-0130,frontend/scripts/parking-jam-difficulty-features.ts,266,3,266,3,/** 合法車が2台以下で、残り4台以上の手番数の期待値（見つけにくい局面）。 */,一部違反,[07-03 / 一部違反] 428行の条件は名前・テストで表す。見つけにくいという仮説は調査文書へ。,07-03.csv:266:3,照合済み,未着手,
+11-0131,frontend/scripts/parking-jam-difficulty-features.ts,268,3,268,3,/** 直前の出庫で新たに出せるようになった車がある手番の割合（連鎖解放で次が示される）。 */,一部違反,[07-03 / 一部違反] 437〜439・561行の計算は名前・テストで表す。連鎖解放の認知上の意図は調査文書へ。,07-03.csv:268:3,照合済み,未着手,
+11-0132,frontend/scripts/parking-jam-difficulty-features.ts,270,3,270,3,/** 直前の出庫で新たに出せる車がなく、しかも合法車が残り車の1/3以下の手番数（手がかりのない探索）。 */,一部違反,[07-03 / 一部違反] 430行の条件は名前・テストで表す。探索の仮説は調査文書へ。,07-03.csv:270:3,照合済み,未着手,
+11-0133,frontend/scripts/parking-jam-difficulty-features.ts,274,3,274,3,/** 各車を出せるようになるまでに最少で先に出す必要がある車の台数の最大値（最も奥に埋もれた車）。 */,一部違反,[07-03 / 一部違反] 564〜566行と482〜492行の計算は名前・テストで表す。埋もれた車という解釈は調査文書へ。,07-03.csv:274:3,照合済み,未着手,
+11-0134,frontend/scripts/parking-jam-difficulty-features.ts,295,3,295,3,// 本番ルールと幾何の一致を確認する（分析の前提）。,一部違反,[07-03 / 一部違反] 316〜320行の照合の説明が離れている。分析の前提という理由だけを照合直前へ移す。,07-03.csv:295:3,照合済み,未着手,
+11-0135,frontend/scripts/parking-jam-difficulty-features.ts,576,1,576,1,/** 生成器を通さない盤面（プレビュー配置、開口を変換した盤面）の特徴を求める。 */,一部違反,[07-03 / 一部違反] 盤面を受け取ることは名前・型で表せる。生成器を経ない用途とダミーidentityの理由は585行付近へ。,07-03.csv:576:1,照合済み,未着手,
+11-0136,frontend/scripts/parking-jam-difficulty-features.ts,605,1,605,1,/** 盤面をテキスト図にする。外周の `=` は道路開口、`#` は縁石、`X` は固定領域。車は英字1字（横=小文字、縦=大文字）。 */,一部違反,[07-03 / 一部違反] テキスト図の出力は関数名・型で表す。記号の凡例は出力契約としてテストまたは利用者向け文書に置く。,07-03.csv:605:1,照合済み,未着手,
+11-0137,frontend/scripts/parking-jam-difficulty-openings.ts,1,1,1,1,"/**
+ * 依存構造を変えずに「読み違いの誘発」だけを動かす、調査用の道路開口の変換。
+ * 右・左の開口は同じ行の横向きの車、上・下の開口は同じ列の縦向きの車の出庫にしか効かないので、
+ * そうした車がいない車線の開口を足しても削っても、どの車がいつ出せるかは変わらない。
+ * 本番生成器には入れていない（採用するなら生成器版の更新が要る）。
+ */",一部違反,[07-03 / 一部違反] 3〜4行の車線不変性は26〜30行の条件で裏付けられる非自明な制約。該当変換へ残す。調査用途・採用時の版更新は調査文書へ。,07-03.csv:1:1,照合済み,未着手,
+11-0138,frontend/scripts/parking-jam-difficulty-openings.ts,83,1,83,1,/** どの車の出庫にも使われない開口を取り除く（読み違いの誘発を減らす）。 */,一部違反,[07-03 / 一部違反] removeUnusedOpeningsの言い換えは削除。読み違いを減らす目的は難易度調査文書へ。,07-03.csv:83:1,照合済み,未着手,
+11-0139,frontend/scripts/parking-jam-difficulty-plans.ts,1,1,1,1,"/**
+ * パーキングジャム難易度5段階の分類案（Issue #405 の設計調査用）。
+ * 採用した案 T3 は本番の判定（`challenge-levers-v1`）そのもので、ほかの案は比較用に残す。
+ * レバーの強さは本番の `calculateParkingJamChallengeLevers` の値を使う。
+ */",一部違反,[07-03 / 一部違反] T3の採用経緯と比較案の説明は難易度5段階調査23章へ。本番値を共有する理由だけを118〜120行付近へ。,07-03.csv:1:1,照合済み,未着手,
+11-0140,frontend/scripts/parking-jam-difficulty-plans.ts,28,1,28,1,/** 全車がすぐ出せる、または塞がれた車が1台だけの問題は、出す順序を読む挑戦がほぼない。 */,一部違反,[07-03 / 一部違反] 30行の条件は名前・テストで表す。挑戦がほぼないという提供範囲の設計意図は難易度文書へ。,07-03.csv:28:1,照合済み,未着手,
+11-0141,frontend/scripts/parking-jam-difficulty-plans.ts,164,3,164,3,/** 規模レバーに許す範囲（両端を含む）。規模だけでレベルが決まらないよう、隣のレベルと範囲を重ねる。 */,一部違反,[07-03 / 一部違反] 両端包含は186〜187行と範囲型で表す。規模単独で決めない設計意図は難易度調査18章・難易度文書へ。,07-03.csv:164:3,照合済み,未着手,
+11-0142,frontend/scripts/parking-jam-difficulty-plans.ts,168,1,168,1,"/**
+ * レベル1〜5で各レバーに求める強さ。どちらのレバーも下がらないので、上位は下位の挑戦を含む。
+ * `strict` は条件の組合せにちょうど当たる問題だけを採り、他の組合せは提供しない。
+ * そうでなければ、両方の条件を満たす最も高いレベルにする。
+ */",一部違反,[07-03 / 一部違反] strict分岐と降順走査は183〜195行の言い換え。名前・テストで表す。上位が下位の挑戦を含むという設計意図は難易度調査18章へ。,07-03.csv:168:1,照合済み,未着手,
+11-0143,frontend/vite-plugins/ui-font-subset.ts,25,3,25,3,/** 生成するフォントのファミリー名。`--font-ui` の先頭に置く名前と一致させる。 */,一部違反,[06-01 / 一部違反] fontFamilyの説明は名前と重複。CSS先頭と一致させる契約は共通定数または検証で表現し、残る制約のみ記述,06-01.csv:25:3,照合済み,未着手,
+11-0144,frontend/vite-plugins/ui-font-subset.ts,39,1,39,1,"/**
+ * UI書体 M PLUS 2 から、アプリのソースに現れる文字だけを切り出した
+ * フォントを生成し、`index.html` で preload する。
+ *
+ * Fontsource の unicode-range 分割のままだと、ページ遷移で初めて出る文字のたびに
+ * 分割ファイルを取りに行き、到着時に字形が差し替わる。切り出したフォントを
+ * 別ファミリーとして `--font-ui` の先頭に置き、収録されない文字は後続の
+ * Fontsource へ文字単位で委ねる。
+ */",一部違反,[06-01 / 一部違反] 生成・preloadの説明は関数名とbuildStart/transformIndexHtmlに重複。unicode-rangeによる字形差し替え回避の理由は非自明。90–91行との重複を整理し理由のみ残す,06-01.csv:39:1,照合済み,未着手,
+11-0145,frontend/vite-plugins/ui-font-subset.ts,212,1,212,1,"/**
+ * Fontsource の japanese ファイルは一部の記号を持たない。収録されない文字は
+ * 切り出したフォントからも落ち、後続の Fontsource の分割ファイルが受け持つ。
+ */",一部違反,[06-01 / 一部違反] 3e68e080678c1680774f5497df200eef2b2cc216でM PLUS 2へ変更。globals.cssのfont-uiとsrc/index.cssの全ウェイトimportでfallbackは確認済み。japaneseファイルにない記号の実測は未確認なので断定を除き、後続書体に委ねる設計理由だけ残す。,06-01.csv:212:1,照合済み,未着手,
+11-0146,frontend/vitest.config.ts,8,1,8,1,// 各ゲームの puzzle/・problem/・session/・tutorial/ とゲーム直下、scripts/ は画面に依存しないので DOM なしで動かす。,一部違反,[06-01 / 一部違反] 対象ディレクトリ列挙はlogicTestFilesと重複。DOM非依存の区分は名前・テスト配置規約で表現し残る理由のみ記述,06-01.csv:8:1,照合済み,未着手,
+11-0147,frontend/vitest.config.ts,41,11,41,11,// vm の中では計算の重い探索が数倍遅くなるので、vm を使わない。,一部違反,[06-01 / 一部違反] c585afc2c2f8d26d6b543414e6a51a3857056e61の本文にVM内の探索が遅く既定制限時間を超えた記録あり。数倍の計測値は未確認なので削り、制限時間超過回避の理由のみ残す。,06-01.csv:41:11,照合済み,未着手,
+11-0148,scripts/assets/bridges_sounds.py,1,1,1,1,"""""""ブリッジパズルの効果音のうち、橋を架ける・重ねる・外す・阻まれた音と、全島が灯り切ったときの和音を合成して書き出す。
+
+書き出し先は frontend/src/games/bridges/assets/sounds/ の次の5つ。島が灯る段ごとの音（cleared-light-*.flac）はこのスクリプトでは書き換えない。
+
+- bridge-placed.flac: 1本目の板が相手の島に着く、木の1打。
+- bridge-doubled.flac: 2本目の板が着く、木の2打。2打目は1打目より5半音高くし、1本目と形でも高さでも聞き分けられるようにする。
+- bridge-removed.flac: 外した板が水に落ちる、小さな水の音。
+- blocked.flac: 板が阻んだ橋に当たる、鈍い木の音。
+- cleared-chord.flac: ド・ミ・ソの鐘の和音に、寄せて返す波の層を重ねた音。
+
+録音は使わず、木の板と鐘は減衰する部分音の和で、水の音は高さの上がる泡と、低くこもった雑音で作る。
+雑音は種を決めた乱数で作るので、同じ版の numpy・ffmpeg なら同じ音になる。ffmpeg（6.1）が要る。
+
+    uv run --python 3.13 --with numpy==2.5.3 python scripts/assets/bridges_sounds.py
+
+大きさは、50ms 窓の最大 RMS を、同じ役割の今の音（ほかのゲームの同じ頻度の操作の音にそろえた値）に合わせる。
+""""""",一部違反,[23-01 / 一部違反] mainの出力名・SOUND_DIRECTORY・合成式・固定seedはコードにある。橋2本目を聞き分ける意図と題材はPZL-010、実行方法と依存版は生成手順へ移す。島の段音を更新しない範囲は出力リストで表す。,23-01.csv:1:1,照合済み,未着手,
+11-0149,scripts/assets/bridges_sounds.py,67,5,67,5,"""""""木の板を軽く打った音。板の部分音（1・2.6・4.3 倍）を短く減らし、打った瞬間の乾いた雑音を重ねる。""""""",一部違反,[23-01 / 一部違反] wood_knockのbody・clickと2.6/4.3の式の説明は重複。非自明な木の板の模擬という設計意図だけを該当する部分音定義に残す。,23-01.csv:67:5,照合済み,未着手,
+11-0150,scripts/assets/bridges_sounds.py,80,5,80,5,"""""""小さなものが水に落ちる音。水面を打つこもった雑音のあとに、高さの上がる泡を鳴らす。""""""",一部違反,[23-01 / 一部違反] water_plopのsplash・bubble_time・pitchで手順を表現済み。水面の衝撃と気泡を模す理由だけ残し、時間順の説明は削除。,23-01.csv:80:5,照合済み,未着手,
+11-0151,scripts/assets/bridges_sounds.py,102,5,102,5,"""""""鐘の音。基音と、鐘らしい高めの部分音（2・2.76・5.4 倍）を、高いものほど早く減らす。""""""",一部違反,[23-01 / 一部違反] partialsの比・shareの数値はコードにある。鐘の音色を作る非整数部分音の意図は比の定義の直上に残す。,23-01.csv:102:5,照合済み,未着手,
+11-0152,scripts/assets/fukumenzan_sounds.ts,1,1,1,1,"/**
+ * 覆面算の効果音を合成して書き出す。題材は、方眼の紙に厚紙の札を置き、鉛筆で候補の数字を書き、消しゴムで消す筆算。
+ *
+ * 書き出し先は frontend/src/games/fukumenzan/assets/sounds/ の次の8つ。
+ *
+ * - placed.flac: 札を文字に置く、厚紙が紙に当たる軽い音。
+ * - written.flac: 文字に候補の数字を書く、鉛筆の短い2画。
+ * - erased.flac: 候補を消す、消しゴムの柔らかい擦れ。
+ * - returned.flac: 札を列へ戻す、厚紙が紙の上を滑って止まる音。
+ * - cleared-step-1〜3.flac: 答えの桁が一の位から跳ねていく段ごとの、鉛筆の小さな印と澄んだ音。段ごとに音を上げる。
+ * - cleared-chord.flac: 最後の桁が跳ねたときの、ド・ミ・ソ・ドの澄んだ和音。
+ *
+ * 録音は使わず、Chromium の OfflineAudioContext で、種を決めた乱数の雑音を帯域で絞った擦れと、ここで計算した減衰する正弦波から作る。
+ * 同じ版の Chromium と ffmpeg なら同じ音になる。playwright（Chromium を入れたもの）と ffmpeg が要る。
+ * playwright はリポジトリの依存に無いので、NODE_PATH か /opt/node* の全体インストールから読む。
+ *
+ *     bun scripts/assets/fukumenzan_sounds.ts
+ *
+ * 大きさは、50ms 窓の最大 RMS を、ほかのゲームの同じ役割・同じ頻度の音にそろえる。
+ */",一部違反,[23-01 / 一部違反] finishes・recipes・mainが出力と処理を表現する。題材と操作音の意味はPZL-013、依存と実行コマンドは生成手順へ。固定seedだけでChromiumの完全再現を保証する記述は検証に置く。,23-01.csv:1:1,照合済み,未着手,
+11-0153,scripts/assets/fukumenzan_sounds.ts,52,1,52,1,/** 50ms 窓の最大 RMS（dBFS）の目標。同じ役割の今の音の値（コメントの値）にそろえる。 */,一部違反,[23-01 / 一部違反] maxRms50とrms50Dbが単位・測り方を示す。DESIGN.mdの同じ役割・頻度でそろえる意図は音量根拠の文書へ、具体比較は各値の直上に集約する。,23-01.csv:52:1,照合済み,未着手,
+11-0154,scripts/assets/fukumenzan_sounds.ts,56,3,56,3,// いちばん回数の多い操作。ナンプレのメモ（-44.6）と数字（-37.0）の間。,一部違反,[23-01 / 一部違反] note-added -44.6（50msゼロ詰め）、digit-entered -37.0を実測。-42の選択理由は残すが、最多操作との断定は覆面算音.mdの調査条件付きの回数に基づくため設計資料に限定して記す。,23-01.csv:56:3,照合済み,未着手,
+11-0155,scripts/assets/fukumenzan_sounds.ts,72,1,72,1,/** ブラウザの中で、音ごとに OfflineAudioContext で描いた波形を返す。playwright がこの関数を文字列にしてページで呼ぶので、外の名前を使わない。 */,一部違反,[23-01 / 一部違反] renderInBrowserの型・OfflineAudioContextは実装にある。page.evaluateで別実行文脈に送るため外側の変数を参照しない制約だけ残す。,23-01.csv:72:1,照合済み,未着手,
+11-0156,scripts/assets/fukumenzan_sounds.ts,407,1,407,1,/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */,一部違反,[23-01 / 一部違反] withoutPaddingは処理名で表現。ffmpegの8192バイトPADDINGによる不要容量（魔方陣音の調査.mdと基準FLACで確認）だけを残す。,23-01.csv:407:1,照合済み,未着手,
+11-0157,scripts/assets/ice_floor_maze_glide_sounds.py,1,1,1,1,"""""""アイスフロア迷路の、駒が氷の上を滑り続ける音（frontend/src/games/ice-floor-maze/assets/sounds/glided-*.flac）を書き出す。
+
+滑り出しの音（slid.flac）は滑る距離によらず同じ短い音なので、長く滑る手には、滑っている間じゅう続く擦れの音を重ねる。
+素材は使わず、乱数の雑音を氷の擦れの帯域に絞って作る。乱数の種を固定しているので、同じ版の numpy・ffmpeg なら同じ音になる。
+ffmpeg が要る。
+
+    uv run --python 3.13 --with numpy==2.5.3 python scripts/assets/ice_floor_maze_glide_sounds.py
+""""""",一部違反,[23-01 / 一部違反] GLIDES・render・mainで生成物と手順を表現。長い滑走に擦れを重ねる意図はPZL-011へ、use-ice-floor-maze-sound-effectsの分岐とテストで確認。実行方法と依存は生成手順へ。,23-01.csv:1:1,照合済み,未着手,
+11-0158,scripts/assets/ice_floor_maze_glide_sounds.py,28,5,28,5,"""""""`duration`: 音の長さ（秒）。`peak_db`: 最大振幅（dBFS）。滑り出しの音（−25dBFS）より小さくする。""""""",一部違反,[23-01 / 一部違反] duration・peak_dbの単位は名前で表す。slidのピーク-25.0dBFSを実測し、-31/-30とする理由はGLIDESの直上へ移す。,23-01.csv:28:5,照合済み,未着手,
+11-0159,scripts/assets/ice_floor_maze_glide_sounds.py,41,1,41,1,# 氷を石が擦る、乾いた高い擦れ（3〜8kHz）に、石の重みの低い転がり（120〜320Hz）を少し足す。,一部違反,[23-01 / 一部違反] HISS_BAND_HZ・RUMBLE_BAND_HZ・RUMBLE_RATIOの数値は重複。石の重みを模すため低域を加える意図だけ残す。,23-01.csv:41:1,照合済み,未着手,
+11-0160,scripts/assets/ice_floor_maze_glide_sounds.py,47,1,47,1,# 滑っている間、擦れはわずかに弱まっていく。止まる音の直前で消える。,一部違反,[23-01 / 一部違反] sustainの線形減衰とRELEASE_SECONDSはenvelopeが示す。停止音に重ねない理由を残すなら再生側のタイミングとテストへ移す。,23-01.csv:47:1,照合済み,未着手,
+11-0161,scripts/assets/magic_square_sounds.ts,10,1,10,1,// 雑音は種を決めた乱数で作る。同じ版の Chromium と ffmpeg でも、OfflineAudioContext の描画の浮動小数点の,一部違反,[23-01 / 一部違反] randomとseedの説明は重複。11行と一続きの浮動小数点差という再現条件は生成・検証手順に移す。,23-01.csv:10:1,照合済み,未着手,
+11-0162,scripts/assets/magic_square_sounds.ts,27,1,27,1,/** 書き出す音のピークの上限。16bit にしたときに割れないよう、tsume_shogi_sounds.py と同じ値にする。 */,一部違反,[23-01 / 一部違反] PEAK_LIMITは名前にある。詰将棋と同じ0.95で16bitの飽和を避ける意図は残すか共通の検査・定数へ。,23-01.csv:27:1,照合済み,未着手,
+11-0163,scripts/assets/magic_square_sounds.ts,60,1,60,1,"/**
+ * 1本の音の定義と仕上げ。`rms50Db` は 50ms 窓の最大 RMS（bridges_sounds.py の `rms50` と同じ定義）で、
+ * 音の調査で決めた役割ごとの目安にそろえる。`floorDb` はピークからここまで下がったところで切る深さ。
+ */",一部違反,[23-01 / 一部違反] SoundDefinitionとrms50Db・floorDb・finishSoundで値の意味を表現可能。役割別目安は魔方陣音の調査.mdに実測があり、仕様・生成手順へ移す。bridgesのrms50との一致は単位変換・走査のテストへ。,23-01.csv:60:1,照合済み,未着手,
+11-0164,scripts/assets/magic_square_sounds.ts,342,1,342,1,"/**
+ * ページの中で実行する。外の変数を参照できないので、使う値はすべて引数で受け取る。
+ * 雑音は mulberry32 の乱数で作り、層ごとの種で同じ雑音を作り直せるようにする。
+ */",一部違反,[23-01 / 一部違反] page.evaluateで外部変数を参照できない制約は残す。乱数の固定seedはrandomとlayer.seedで表現、mulberry32は関数名へ。,23-01.csv:342:1,照合済み,未着手,
+11-0165,scripts/assets/magic_square_sounds.ts,486,1,486,1,/** 400ms 窓の最大ラウドネス（LUFS）。前後に 400ms の無音を足して測る（tsume_shogi_sounds.py と同じ）。 */,一部違反,[23-01 / 一部違反] momentaryLoudnessの400ms窓・前後ゼロ詰めはコードで表現済み。詰将棋との比較条件が必要なら共通測定テストへ。,23-01.csv:486:1,照合済み,未着手,
+11-0166,scripts/assets/magic_square_sounds.ts,560,1,560,1,/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため（tsume_shogi_sounds.py と同じ）。 */,一部違反,[23-01 / 一部違反] withoutPaddingは名前で表す。8192バイトの不要容量は魔方陣音の調査.mdと基準FLACの実測で確認できるため、理由のみ残す。,23-01.csv:560:1,照合済み,未着手,
+11-0167,scripts/assets/magic_square_sounds.ts,636,1,636,1,"/**
+ * 16bit の FLAC にし、ブロックの長さの候補のうち最も小さくなるものを書く。
+ * STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。
+ */",一部違反,[23-01 / 一部違反] 最小のFLACを選ぶ処理はmap/reduceにある。STREAMINFOを書き戻すためファイルへ書く理由はencodeFlacのspawn直上へ移す。,23-01.csv:636:1,照合済み,未着手,
+11-0168,scripts/assets/solitaire_sounds.ts,1,1,1,1,"/**
+ * ソリティアの効果音（frontend/src/games/solitaire/assets/sounds/*.flac）を、札の録音を加工して書き出す。
+ *
+ * 素材は Kenney の Casino Audio 1.1（CC0 1.0）の札の録音。出典と加工の手順は、書き出し先の `KENNEY.CC0.txt` にある。
+ * 録音はリポジトリに同梱しないので、次のように取り出して、そのディレクトリを渡す。ffmpeg（6.1）と、
+ * 環境の全体インストールの playwright（Chromium）が要る。
+ *
+ *     mkdir kenney-casino
+ *     for name in cardPlace1 cardPlace2 cardSlide1 cardSlide2 cardSlide3 cardSlide5 cardSlide8 cardShove3 cardShuffle; do
+ *       curl -fsSL -o ""kenney-casino/$name.ogg"" \
+ *         ""https://raw.githubusercontent.com/pigdevstudio/assets/65228c9234b16ae842597b239a6f284ad7ce6a4a/sandbox/audio/cassino_sfx/$name.ogg""
+ *     done
+ *     bun scripts/assets/solitaire_sounds.ts --kenney kenney-casino
+ *
+ * 録音は SHA-256 で確かめ、食い違えば書き出さずに止める。音は Chromium の OfflineAudioContext で、録音の一部を切り出して
+ * 速さ・フィルター・音量の形を付けて描く。乱数は使わない。
+ */",一部違反,[23-01 / 一部違反] RECORDINGSのSHA検査・renderRecipes・出力先はコードにある。出典と加工手順はKENNEY.CC0.txtにあるため重複削除。取得と実行方法・依存は生成手順へ。,23-01.csv:1:1,照合済み,未着手,
+11-0169,scripts/assets/solitaire_sounds.ts,107,1,107,1,/** 組札へ運ぶ音。揃った札の山にぴたりと載る、立ち上がりの鋭い明るい音。1局で52回鳴るので2テイクにする。 */,一部違反,[23-01 / 一部違反] 52枚はPZL-016、2テイクの理由はソリティア音調査.mdの連続回数にある。foundedFiltersに2テイクの話は離れている。音色の意図は設計へ、2本の選択はsound-effectsのテストと設計資料へ。,23-01.csv:107:1,照合済み,未着手,
+11-0170,scripts/assets/solitaire_sounds.ts,281,1,281,1,/** playwright はリポジトリの依存に無く、環境の全体インストール（NODE_PATH や /opt/node*\/lib/node_modules）から読む。 */,一部違反,[23-01 / 一部違反] 検索先はloadPlaywrightの実装にある。依存に含めない方針はfrontend/package.jsonと共通ローダーの利用方法に合わせ生成手順へ。,23-01.csv:281:1,照合済み,未着手,
+11-0171,scripts/assets/solitaire_sounds.ts,454,1,454,1,/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */,一部違反,[23-01 / 一部違反] withoutPaddingの処理は名前にある。ffmpegの不要な8192バイトを省く理由はソリティア音調査.mdの計測に根拠があり残す。,23-01.csv:454:1,照合済み,未着手,
+11-0172,scripts/assets/solitaire_sounds.ts,481,1,481,1,/** 16bit の FLAC にする。STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。 */,一部違反,[23-01 / 一部違反] s16の指定はコードにある。STREAMINFOを書き戻すためseek可能な出力先にする理由だけspawnの直上に残す。,23-01.csv:481:1,照合済み,未着手,
+11-0173,scripts/assets/takuzu_sounds.py,1,1,1,1,"""""""バイナリパズルの効果音を、80年代のパソコンのキーボードと内蔵スピーカーの音として合成して書き出す。
+
+書き出し先は frontend/src/games/takuzu/assets/sounds/ の次の13個。
+
+- tile-a-placed.flac / tile-b-placed.flac: 0 と 1 を打つキーの音。軸が底に当たる短いクリックと、キーの胴の鳴り。
+  1 は胴の鳴りを高くし、0 と聞き分けられるようにする。
+- emptied.flac: 数字を消すキーの音。打つ音より軽くこもらせる。
+- invalid.flac: 最初からある数字は変えられないことを返す、内蔵スピーカーの低い短いブザー。
+- cleared-wave-1〜8.flac: 打ち上がった表を上の行から1行ずつ読んでいくときの、内蔵スピーカーの短い電子音。1 から順に高くなる。
+- cleared-chord.flac: 表を読み終えて、プログラムが走り出すことを知らせる和音。
+
+録音は使わず、キーの音は雑音と減衰する正弦波、スピーカーの音は角を丸めた矩形波で作る。
+雑音は種を決めた乱数で作るので、同じ版の numpy・ffmpeg なら同じ音になる。ffmpeg（6.1）が要る。
+
+    uv run --python 3.13 --with numpy==2.5.3 python scripts/assets/takuzu_sounds.py
+
+大きさは、50ms 窓の最大 RMS を、ほかのゲームの同じ種類の音（数字を入れる・通らない・クリア）にそろえる。
+""""""",一部違反,[23-01 / 一部違反] main・write・SOUND_DIRECTORYで出力と合成を表現済み。80年代PCという題材と音の意味はPZL-005へ、コマンド・依存版・再現条件は生成手順へ、比較音量は設計へ。,23-01.csv:1:1,照合済み,未着手,
+11-0174,scripts/assets/takuzu_sounds.py,60,5,60,5,"""""""キーの音。軸が底に当たるクリックと、キーの胴の短い鳴りと、筐体の低い響き。""""""",一部違反,[23-01 / 一部違反] click/body/thockの和はコードにある。キー軸・筐体の物理的な音源を模す意図だけ対応する層の直上に残す。,23-01.csv:60:5,照合済み,未着手,
+11-0175,scripts/assets/takuzu_sounds.py,69,5,69,5,"""""""内蔵スピーカーの音。矩形波の角を低域通過で丸め、始まりと終わりを短くなだらかにする。""""""",一部違反,[23-01 / 一部違反] square・lowpass・envelopeの処理はコードにある。角を丸めるのがスピーカーの音色を模すためという非自明な理由だけ残す。,23-01.csv:69:5,照合済み,未着手,
+11-0176,scripts/assets/tsume_shogi_glyph_paths.py,1,1,1,1,"""""""詰将棋の駒の字と、盤の筋・段・札の字の輪郭を、書体から SVG のパスとして書き出す。
+
+駒は Zen Old Mincho Black（900）、筋・段・札は同じ書体の Medium（500）。@fontsource/zen-old-mincho（5.3.0）の
+woff2 から読む。パッケージは次のように取り出して、そのディレクトリを渡す。
+
+    npm pack @fontsource/zen-old-mincho@5.3.0
+    mkdir -p zen-old-mincho
+    tar -xzf fontsource-zen-old-mincho-5.3.0.tgz -C zen-old-mincho
+    uv run --with 'fonttools[woff]' python scripts/assets/tsume_shogi_glyph_paths.py \\
+        --zen-old-mincho zen-old-mincho/package
+
+字形を見ても書体を見分けられないことがある（Yuji Syuku・Yuji Boku・Yuji Mai は配布元の TTF でも漢字の字形が同一で、
+違うのは「と」だけ）。そのため書き出した字形からは、どの書体のファイルを読んだかを確かめられない。読み込んだ woff2 ごとに、
+パッケージの名前と版、書体の PostScript 名と太さを確かめ、食い違えば書き出さずに止める。
+""""""",一部違反,[23-01 / 一部違反] FontSource・read_package/check_font・mainが手順とチェックを表現。書体間で字形が同じことがあるため入力を検証する意図はcheck_fontの直上へ、フォント取得と版は生成手順へ。Yujiの比較は調査記録へ。,23-01.csv:1:1,照合済み,未着手,
+11-0177,scripts/assets/tsume_shogi_glyph_paths.py,66,1,66,1,# 駒の高さと底辺の幅（0.1mm）。`piece-shape.ts` と同じ値。,一部違反,[23-01 / 一部違反] PIECE_BODIESとpiece-shape.tsの各駒寸法が一致。単位とタプル項目は名前・型で表し、生成側と描画側を一致させる制約は共通データまたは照合テストへ。,23-01.csv:66:1,照合済み,未着手,
+11-0178,scripts/assets/tsume_shogi_glyph_paths.py,83,1,83,1,# 字の中心の、頂点からの高さの、駒の高さに対する比。`piece-shape.ts` の `GLYPH_CENTER_RATIO` と同じ値。,一部違反,[23-01 / 一部違反] GLYPH_CENTER_RATIO=0.55はpiece-shape.tsと一致。比の説明を削り両者の同期は共通値・照合テストへ。,23-01.csv:83:1,照合済み,未着手,
+11-0179,scripts/assets/tsume_shogi_glyph_paths.py,85,1,85,1,# 駒の字の座標の丸め（0.1 単位の数）。0.1mm より細かい差は画面で見えないので、丸めてパスを短くする。,一部違反,[23-01 / 一部違反] PIECE_COORDINATE_STEP=10とtenthsで丸め単位は分かる。描画上識別できないとの断定は表示寸法ごとの測定がないため削り、容量と精度の選択根拠は検証に置く。,23-01.csv:85:1,照合済み,未着手,
+11-0180,scripts/assets/tsume_shogi_glyph_paths.py,90,1,90,1,# 面取り 0.9mm と、その内側の余白 1mm。,一部違反,[23-01 / 一部違反] piece-shape.tsのCHAMFER=9とFACE_MARGIN=19から面取り9+余白10の内訳を確認。別の名前付き定数と加算で表現し削除。,23-01.csv:90:1,照合済み,未着手,
+11-0181,scripts/assets/tsume_shogi_glyph_paths.py,178,5,178,5,"""""""座標を `step`（0.1 単位の数）に丸め、丸めた点からの相対座標でパスを書く。同じ命令が続くときは命令の文字を省く。""""""",一部違反,[23-01 / 一部違反] RelativePathPenのtenthsとemitで丸め・相対座標・命令省略を表現。丸めた点を次の基準にすることは累積誤差を防ぐ契約としてテストへ、必要なら理由のみ残す。,23-01.csv:178:5,照合済み,未着手,
+11-0182,scripts/assets/tsume_shogi_glyph_paths.py,274,5,274,5,"""""""1em を 100 にし、字送りの中心と、em の上下の中心を原点に置く。字ごとの位置の違いは書体のまま残す。""""""",一部違反,[23-01 / 一部違反] LETTERING_EMとmiddle_x/yで1emと原点は表現。外接矩形ごとではなく字送りとem中心を使い字間の位置差を保つ理由は残す。,23-01.csv:274:5,照合済み,未着手,
+11-0183,scripts/assets/tsume_shogi_sounds.py,1,1,1,1,"""""""詰将棋の効果音（frontend/src/games/tsume-shogi/assets/sounds/*.flac）を、VCSL の録音を加工して書き出す。
+
+素材は sgossner/VCSL（CC0 1.0）のコミット c1ea7bcc の、スラップスティック・カホン・スリットドラムの録音。
+出典と加工の手順は、書き出し先の `VCSL.CC0.txt` にある。録音はリポジトリに同梱しないので、次のように取り出して、
+そのディレクトリを渡す。ffmpeg（6.1）が要る。
+
+    git clone --filter=blob:none --no-checkout https://github.com/sgossner/VCSL.git vcsl
+    git -C vcsl checkout c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e -- \\
+        ""Idiophones/Struck Idiophones/Slapstick"" ""Idiophones/Struck Idiophones/Cajon"" \\
+        ""Idiophones/Struck Idiophones/Slit Drum""
+    uv run --python 3.13 --with numpy==2.5.3 --with scipy==1.18.1 \\
+        python scripts/assets/tsume_shogi_sounds.py --vcsl vcsl
+
+録音は SHA-256 で確かめ、食い違えば書き出さずに止める。乱数は使わないので、同じ版の numpy・scipy・ffmpeg なら同じ音になる。
+""""""",一部違反,[23-01 / 一部違反] VCSL.CC0.txtが出典と素材を示し、RECORDINGS・SHA照合・mainが処理を表現。取得コマンドと依存版・再現条件は生成手順へ、CLI descriptionで使う先頭の用途はヘルプ文字列に分離。,23-01.csv:1:1,照合済み,未着手,
+11-0184,scripts/assets/tsume_shogi_sounds.py,171,5,171,5,"""""""録音どうしを畳み込み、打音を木の胴の鳴りに通した音にする。""""""",一部違反,[23-01 / 一部違反] convolveとfftconvolveで処理は表現済み。録音を木の胴の応答として使う意図だけboard_resonanceの該当呼出へ移す。,23-01.csv:171:5,照合済み,未着手,
+11-0185,scripts/assets/tsume_shogi_sounds.py,208,5,208,5,"""""""400ms 窓の最大ラウドネス（LUFS）。短い音でも窓が収まるよう、前後に無音を足して測る。""""""",一部違反,[23-01 / 一部違反] 400msとゼロ詰めはコードにあるが、短い音でも計測窓を確保する理由は非自明。理由のみsilence直上へ。,23-01.csv:208:5,照合済み,未着手,
+11-0186,scripts/assets/tsume_shogi_sounds.py,272,5,272,5,"""""""駒を打つ音。スラップスティックの「パシッ」の下に、カホンの胴の鳴りを 110〜900Hz に絞って重ねる。""""""",一部違反,[23-01 / 一部違反] piece_hitの110〜900Hzとmixはコードにある。カホンで駒の胴鳴りを補う意図だけbody直上に残す。,23-01.csv:272:5,照合済み,未着手,
+11-0187,scripts/assets/tsume_shogi_sounds.py,280,5,280,5,"""""""打音をくり抜いた木やカホンの胴の録音に畳み込んで、盤が響く音にする。打撃が立たないよう立ち上がりを丸める。""""""",一部違反,[23-01 / 一部違反] convolve・filter・fade_inは実装の言い換え。打撃を再発させず盤の余韻を作るという理由のみfade_inの直上へ。,23-01.csv:280:5,照合済み,未着手,
+11-0188,scripts/assets/tsume_shogi_sounds.py,356,5,356,5,"""""""FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。""""""",一部違反,[23-01 / 一部違反] without_paddingは名前で表現。ffmpegの8192バイトPADDINGの容量削減理由は魔方陣音の調査.mdで計測済みなので残す。,23-01.csv:356:5,照合済み,未着手,
+11-0189,scripts/assets/tsume_shogi_sounds.py,374,5,374,5,"""""""16bit の FLAC にする。STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。""""""",一部違反,[23-01 / 一部違反] 16bit指定はコードにある。STREAMINFOの長さとMD5を書き戻すためファイルへ出力する理由だけspawn直上に残す。,23-01.csv:374:5,照合済み,未着手,
+11-0190,scripts/assets/tsume_shogi_wood_textures.mjs,4,1,4,1,// 外部の画像素材は使わない。実行時に生成の描画を走らせないよう、表示の約2倍の大きさで画像に焼き込む。,一部違反,[23-01 / 一部違反] 外部素材を使わないことは生成処理から読め、wood-texture.tsにも記載。実行時描画を避ける理由と表示倍率は描画資産の設計または生成手順の一箇所に集約する。,23-01.csv:4:1,照合済み,未着手,
+11-0191,scripts/assets/tsume_shogi_wood_textures.mjs,9,1,9,1,// 名前を渡さなければ全部を作り直す。Chromium の版で画素がわずかに変わるので、変えたい画像だけを名前で作り直せる。,一部違反,[23-01 / 一部違反] isRequestedの分岐はコードで表現。Chromium版差で不要な画像差分を避ける意図は生成手順へ。画素差の断定は比較計測で裏付ける。,23-01.csv:9:1,照合済み,未着手,
+11-0192,scripts/assets/tsume_shogi_wood_textures.mjs,43,1,43,1,/** 年輪8本分の濃さの表。早材の淡い色から晩材へ濃くなり、細い線で終わる。 */,一部違反,[23-01 / 一部違反] RINGS_PER_RAMPとvaluesの数値はコードにある。早材から晩材への年輪内の意味はvaluesの要素名・定数で表し、自然な木目を模す意図だけ残す。,23-01.csv:43:1,照合済み,未着手,
+11-0193,scripts/assets/tsume_shogi_wood_textures.mjs,130,3,130,3,// 盤の天面（榧の天柾）。390px の画面で盤は約 360px なので、その約2倍で描く。,一部違反,[23-01 / 一部違反] kaya-boardと画像寸法はコードにある。表示倍率の意図はwood-texture.tsの記述と重複するため生成設計に集約。390px時の盤幅の固定値は画面寸法の検証へ。,23-01.csv:130:3,照合済み,未着手,
+11-0194,scripts/assets/tsume_shogi_wood_textures.mjs,187,1,187,1,"/**
+ * 柘植の駒の虎斑（虎杢）。斜めの帯を低い周波数でうねらせ、帯ごとに濃さを変える。暗い帯は焦げ茶、その間の照りは淡い色で、
+ * どちらも不透明度に濃さを持たせ、駒の面の色に重ねて使う。縦横とも整数回で繰り返すので、並べても継ぎ目が出ない。
+ */",一部違反,[23-01 / 一部違反] toraとdrawToraの色・濃度・帯の説明は離れている。整数周期を使って継ぎ目を作らない理由だけdrawToraのsin式の直上に残す。,23-01.csv:187:1,照合済み,未着手,
+11-0195,scripts/assets/tsume_shogi_wood_textures.mjs,193,3,193,3,// 帯はなめらかなので小さく描いて引き伸ばす。,一部違反,[23-01 / 一部違反] 低周波の模様を低解像度で保存する理由は寸法にないが、なめらかさの比較根拠は画像の検証に置く。コメントを残すならwidth/heightの直上に移す。,23-01.csv:193:3,照合済み,未着手,
+11-0196,scripts/chatgpt_playwright.py,212,9,212,9,"# Use the Vite base URL instead, without changing the application or Chromium policy.",一部違反,[23-01 / 一部違反] ViteのbaseURIへ置換する理由は211行と一続きで残す。製品コードやChromiumポリシーを変えない環境全体の制約はChatGPT画面確認.mdにあるため重複を削る。,23-01.csv:212:9,照合済み,未着手,
+11-0197,scripts/playwright-load.cjs,1,1,1,1,// Playwright を、リポジトリの依存に入れずに環境の全体インストールから読み込むためのローダー。,一部違反,[23-01 / 一部違反] loadPlaywrightの役割は名前で表現済み。環境側の依存にする方針はfrontend/package.jsonとスキルの呼出で確認。開発手順に置く。,23-01.csv:1:1,照合済み,未着手,

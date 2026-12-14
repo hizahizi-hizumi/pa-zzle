@@ -1,0 +1,462 @@
+id,path,original_line,original_column,current_line,current_column,comment,verdict,reason_and_action,source_records,position_status,status,notes
+04-0001,frontend/src/games/parking-jam/diagnostics.ts,45,5,41,5,// 判定と特徴は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。,一部違反,[16-01 / 一部違反] readDetailsの形の検査は実装で読める。診断時の判定と特徴は写しで再現には使わない理由はrestoreParkingJamProblemFromDiagnosticSnapshotがidentityのみ渡すこととdiagnostics.test.tsの再現テストに裏付けられる。理由だけ残す。,16-01.csv:45:5,照合済み,未着手,
+04-0002,frontend/src/games/parking-jam/difficulty.ts,32,1,30,1,// 段数（`dependencyDepth`）は出せる車をまとめて出す層の数で、仕様の「さかのぼる段数」より1多い。,一部違反,[16-01 / 一部違反] 層数はdifficulty-analysis.ts:767のremovalLayers.lengthで読める。仕様のさかのぼる段数との差1は非自明な対応として残す。,16-01.csv:32:1,照合済み,未着手,
+04-0003,frontend/src/games/parking-jam/play-record.ts,45,1,44,1,// 今の採点規則の基準時間を求める問題の事実を持たないので、記録一覧に残すだけで評価・自己ベストには使わない。,一部違反,[16-01 / 一部違反] problemFacts欠落はV2型、評価対象外はisEvaluableParkingJamPlayRecordと旧記録の評価点・自己ベストのテストにある。欠落する基準時間の事実が評価不能の理由という互換性の意図だけを判定箇所または採点文書に残す。,16-01.csv:45:1,照合済み,未着手,
+04-0004,frontend/src/games/parking-jam/problem-selection.test.ts,22,1,22,1,// 全問の分析は1スレッドで数十秒かかるため、テストでは等間隔に抜き出した問題だけを分析する。,一部違反,[16-01 / 一部違反] sampleEvenlyで抜取方法は明示。全問分析の重さを避ける理由は残す価値があるが数十秒という具体値は測定根拠を同定できないため削るか測定資料へ。難易度文書に抜取と全問検証の分担がある。,16-01.csv:22:1,照合済み,未着手,
+04-0005,frontend/src/games/parking-jam/problem/difficulty-analysis.ts,682,1,678,1,"/**
+ * 初期盤面で、出られそうに見えて不成立になる操作を誘う車を数える。
+ * 車線・開口・遮断車の位置関係だけから決まり、解順や状態空間には依らない。
+ */",一部違反,[16-01 / 一部違反] 数える対象は名前とPZL-007・関数内の3分類にある。解順・状態空間に依存しない設計上の性質は難易度文書または分析関数の契約として残す。,16-01.csv:682:1,照合済み,未着手,
+04-0006,frontend/src/games/parking-jam/problem/generator.ts,463,1,463,1,"/**
+ * 可解性と難易度の解析は生成時に済んでいるため、
+ * 問題集から選んだ問題や記録の問題を遊ぶときはこちらを使い、プレイ時に重い解析を走らせない。
+ */",一部違反,[16-01 / 一部違反] WithoutAnalysisという名前とrestoreBoardで処理は明示。生成時検証済みのためプレイ時の重い解析を避ける選択理由を残す。,16-01.csv:463:1,照合済み,未着手,
+04-0007,frontend/src/games/parking-jam/problem/problem-pool.ts,130,1,128,1,/** seed（`pj-pool-<候補番号>`）は生成条件ごとの系列なので問題集の中で一意でなく、問題 ID は生成条件も含む identity 全体から求める。 */,一部違反,[16-01 / 一部違反] seedの書式はcreateParkingJamPoolSeedで明示。条件ごとの系列でseed単独が一意でない制約は保持し、poolIndex生成の行に移す。全identityで索引することはcreateProblemPoolIndexで表現済み。,16-01.csv:130:1,照合済み,未着手,
+04-0008,frontend/src/games/parking-jam/problem/problem.ts,85,1,84,1,/** 生成器の版が今と違う記録も、採点に使う車両数が読めれば読み込む。 */,一部違反,[16-01 / 一部違反] 旧版を受ける型とチェックはRecordedProblemIdentity・isParkingJamRecordedProblemIdentityにある。採点に車両数が必要な互換性の理由は型の近くに限定するか記録仕様へ。,16-01.csv:85:1,照合済み,未着手,
+04-0009,frontend/src/games/parking-jam/puzzle/rules.ts,156,1,155,1,"/**
+ * 出られない手で、出られないわけとして示すもの。
+ * - `wall`: 進む先の外周が、その車線で道路につながっていない。途中に何があっても、これを先に示す。
+ * - `fixed-area` / `vehicle`: 車線は道路につながっているが、途中で最初に当たる植え込みのマスか車。
+ */",一部違反,[16-01 / 一部違反] blocker種別は型とfindParkingJamExitContactで表現済み。道路なしを優先する意図はPZL-007のチュートリアル説明と対応するが優先順の契約はrules.test.tsに置く。理由が別途必要なら判定行に置く。,16-01.csv:156:1,照合済み,未着手,
+04-0010,frontend/src/games/parking-jam/tutorial/tutorial.ts,36,3,35,3,// 手順で示すルールで出られない手。その手の車と、その手でぶつかるものが、印の車をどう出すかを決める（決め手）。操作を教える手順では `null`。,一部違反,[16-01 / 一部違反] ruledOutMoveの型とnullはコードで読める。決め手の意味は手順・getTutorialHintの関係を表す名称またはパズル仕様で明示する。意味を残す場合は決め手との関係だけ。,16-01.csv:36:3,照合済み,未着手,
+04-0011,frontend/src/games/parking-jam/tutorial/tutorial.ts,66,3,65,3,// 盤面に反応した手の数。同じ車への動きをやり直す目印に使う。,一部違反,[16-01 / 一部違反] moveCountの加算で数の意味は読める。同じ車への反応を再始動する用途は動き側の契約と命名で表現し、必要なら連携箇所に理由を残す。,16-01.csv:66:3,照合済み,未着手,
+04-0012,frontend/src/games/parking-jam/tutorial/tutorial.ts,76,1,75,1,"/**
+ * 6×6の駐車場に8台（うち3台は3マスの長い車）と植え込み1つ。
+ *
+ * ```text
+ *          上の道路: 2〜3列
+ *        1 2 3 4 5 6
+ *   1    . d . . f f
+ *   2    . d . . e e     左の道路: 1〜5行
+ *   3    g g g h h h
+ *   4    . . . a a .     右の道路: 4〜6行
+ *   5    c c c . # .
+ *   6    . b b . . .
+ *          下の道路: 2〜4列
+ * ```
+ *
+ * - `a`: どちらへも出られる。最初に出させて、操作を教える。
+ * - `b`: 左は道路がなく、右へ出る。
+ * - `c`: 右は植え込みにぶつかり、左へ出る。
+ * - `d`: 下は `g` にぶつかり、上へ出る。`e` の左を塞いでいるので、先に出させる。
+ * - 手を離した後: `e`・`f`・`g` は左へ出られる。`h` は右に道路がなく、左は `g` に塞がれているので、`g` を先に出すと読ませる。
+ */",一部違反,[16-01 / 一部違反] 盤面図・台数・手順はboardと手順配列およびtutorial.test.tsの全ルール・手を離した後の検証で表現済み。先に塞ぐ車を出させ自由操作で再度読む教育意図はPZL-007へ。図が必要なら盤面記法で直接定義する。,16-01.csv:76:1,照合済み,未着手,
+04-0013,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog.test.tsx,46,1,46,1,/** 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。 */,一部違反,[16-01 / 一部違反] 最内側の一致はhasWholeTextの述語で読める。文節分割をまたぐ文字一致が必要な理由だけは名称または共通テストhelperに残す。,16-01.csv:46:1,照合済み,未着手,
+04-0014,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/GoalPlayback.tsx,18,1,18,1,/** 始まりの盤面を見せておく間。どの車がどこを塞いでいるかを目で追える長さにする。 */,一部違反,[16-01 / 一部違反] 時間の名称はGOAL_START_HOLD_MSで明示。依存を読むために初期盤面を保持する意図は遊び方の仕様へ置き、具体時間の根拠は測定できる形にする。,16-01.csv:18:1,照合済み,未着手,
+04-0015,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/GoalPlayback.tsx,24,1,24,1,"/**
+ * 1台ずつ出し始める間。前の車が道路へ消えきってから次の車を出し、動く車を1台ずつにする。
+ * 2台を続けて動かすと、どの車が出たから次の車の道が開いたのかを追えないため。
+ */",一部違反,[16-01 / 一部違反] EXIT_ANIMATION_MS+280で時間関係は読める。どの出庫が次の道を開いたか見分けるため重ねないという意図はパズルの遊び方の文書へ、必要ならローカルの制約だけ残す。,16-01.csv:24:1,照合済み,未着手,
+04-0016,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/GoalPlayback.tsx,83,3,75,3,// 出していく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。,一部違反,[16-01 / 一部違反] タイマーで進める処理は直下の実装と重複。playCountを依存に含める理由は84行の抑制理由に集約。,16-01.csv:83:3,照合済み,未着手,
+04-0017,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard.tsx,34,3,32,3,/** 最後の車を本番のクリアの動きで出すとき `true`。動きを終えた後も `true` のままにすると、最後の車を道路の外に置いたままにする。 */,一部違反,[16-01 / 一部違反] clearingの意味は名前とParkingJamBoardへの受渡しで読める。終了後もtrueを維持する理由はGoalPlaybackの使用行にあるため重複を削る。,16-01.csv:34:3,照合済み,未着手,
+04-0018,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard/BoardHint.tsx,43,1,43,1,"/**
+ * 押す所の手がかり。押す物（車体か本番の矢印の丸）の箱を盤面の上に置き、共通の手がかりをその箱いっぱいに重ねる。
+ * 盤面は暗い舗装なので、手がかりはテーマによらず暗い地の色で描く。
+ * - 車に付けるとき: 車体の外を角の丸い枠で囲み、指先を車の真ん中に当てる。スワイプで見せる例では、出す向きの矢印を、
+ *   車を押すと本番の矢印が出る所（車体の内側の端）に添える。車の端の外の札には重ねない。
+ * - 矢印に付けるとき: 本番の矢印の丸を丸い枠で囲み、指は丸の右下の角に半分外へ出して、矢印の向きを隠さない。
+ */",一部違反,[16-01 / 一部違反] 形状・配置の列挙はHowToPlayPressHintのprops・placeRect/placeAtで表現。暗い舗装を基準にground=darkを選ぶ理由と矢印を隠さない意図は該当行または仕様に限定する。,16-01.csv:43:1,照合済み,未着手,
+04-0019,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard/MoveMark.tsx,19,1,19,1,"/**
+ * 札を、車体の端から出す向きへ押し出す並べ方。札の内側の縁を車体の端から、共通の手がかりの破線の枠
+ * （車体の外 `max(4px, マス×0.08)`）より 2px 外に置き、車体・車体の内側の端に出る本番の矢印とスワイプの向きの矢印・
+ * 手がかりの枠のどれにも重ねない。札の大きさに下限（16px）があるので、盤面の座標ではなく画面の上の長さでずらす。
+ */",一部違反,[16-01 / 一部違反] MARK_GAPとmarkTransforms・size下限で数値と配置は読める。画面長でずらす必要（16px下限と手がかり枠との非重複）だけを式の直上に残す。,16-01.csv:19:1,照合済み,未着手,
+04-0020,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard/MoveMark.tsx,33,1,33,1,"/**
+ * 車の端に付ける、その向きへ出られるかの札。車体の端の外側（出す向きの側）に置き、どの向きの答えかを位置で示す。
+ * 車体の外に置くので、車を押して本番の矢印が出ている間も札を残す。
+ * 本番の矢印（暗い丸に白い向き）と見分けられるよう、判定と同じ ✓ / ✕ を地の色の丸い札で描く。札の大きさはマスの大きさに比べて決める。
+ */",一部違反,[16-01 / 一部違反] 位置・記号・大きさはgetVehicleEndPoint、HowToPlayVerdictMarkとCSSで表現。操作矢印と判定を混同させず同時に残す設計意図は遊び方仕様に置く。,16-01.csv:33:1,照合済み,未着手,
+04-0021,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample/ExampleCaption.tsx,30,1,28,1,"/**
+ * 試した手の結果。どの手の答えかが分かるよう、試した向きを添える。
+ * 出た後の盤面で同じ車がまた出られるとは限らないので、試した手の結果として「出られた」と言う。
+ * 向きはどれも1字なので、向きが替わっても言葉の幅は変わらない。
+ */",一部違反,[16-01 / 一部違反] 方向名と結果文の組立はgetAttemptLabelsに明示。成立した手を過去形にする区別は試行結果の契約として名前・テスト・仕様に置く。1字幅が同じという前提は方向名から読める。,16-01.csv:30:1,照合済み,未着手,
+04-0022,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample/ExampleCaption.tsx,42,1,40,1,/** 当たった物の言葉。チュートリアルの一言と同じ言い方にし、車の幅の盤面の下に1行で収まる短さにする。 */,一部違反,[16-01 / 一部違反] blockerNamesの表示値とチュートリアル文言の関係は共有契約またはテストに置く。盤面幅に収める表示制約は遊び方の文書・画面検証へ。,16-01.csv:42:1,照合済み,未着手,
+04-0023,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample/ExampleCaption.tsx,75,1,69,1,"/**
+ * 例の下に添える言葉。盤面の印の凡例か、試した手の向きと結果（当たったときは当たった物）の、どちらか1つを出す。
+ * どれも同じ場所に重ね、場所はいちばん大きいものの幅で取るので、入れ替えても周りは動かない。
+ */",一部違反,[16-01 / 一部違反] caption.kindの切替は実装とexample-board.test.tsにある。入替で周囲を動かさない理由はHowToPlayCaptionLayersの共通契約に置く。,16-01.csv:75:1,照合済み,未着手,
+04-0024,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample/use-touchable-example.ts,30,1,29,1,"/**
+ * 触れる例の状態。本番のプレイと同じく、車を押すと両端に矢印を出し入れし、スワイプか矢印で車を出し、出られない向きでは車を当てて揺らす。
+ * 音は本番と同じフックで鳴らす。例は解き終える盤面ではないので、最後の車が出てもクリア音は鳴らさない。
+ * 手を試すたびに、盤面が最初と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
+ * `definition` は最初の描画のときだけ読み、変わっても例を作り直さない。
+ */",一部違反,[16-01 / 一部違反] 操作・音・reportChange・初期化は実装とテストで表現。最後の車でクリア音を鳴らさない理由は遊び方の例が解き終える問題ではないという仕様に置き、definitionの初期化契約は呼出側の再生成を含むテストで表現。,16-01.csv:30:1,照合済み,未着手,
+04-0025,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/example-board.ts,40,3,34,3,/** 最後に試した手。車を押して矢印を出し入れしたら、試した手の後に盤面を見直したとして消す。 */,一部違反,[16-01 / 一部違反] lastAttemptの型と選択時のnull設定で動作は読める。盤面を見直したとみなす製品判断は遊び方の仕様に置く。,16-01.csv:40:3,照合済み,未着手,
+04-0026,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/example-board.ts,217,1,185,1,"/**
+ * 例の下に添える言葉。当たった手があれば、その向きと当たった物を言う。
+ * 出た後は、盤面に印が残っていれば印の意味を言い、残っていなければ出た向きを言う。
+ * 出た手の結果より盤面に残る印の意味を先にするのは、出たことは車が走り去る動きで見えるのに対し、
+ * 残る印は凡例が無いとどの車の何の答えかを読み違えるため。
+ */",一部違反,[16-01 / 一部違反] caption種別と優先は実装・example-board.test.ts:201-262で表現。走り去る動きで成功が見える一方で残る印には凡例が要るという表示判断は遊び方の仕様へ置く。,16-01.csv:217:1,照合済み,未着手,
+04-0027,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/example-board.ts,249,1,217,1,/** 盤面が最初の姿と違うか。矢印を出し入れしただけでは変わったとみなさない。押し直せば戻せるため。 */,一部違反,[16-01 / 一部違反] 車の組だけを比較することはisParkingJamExampleChangedとテストで表現済み。選択は押し直せるためリセット対象にしない意図は遊び方仕様に置く。,16-01.csv:249:1,照合済み,未着手,
+04-0028,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,24,3,17,3,/** 例が見せる手。押す所の手がかりは、この順に付ける。出られない手を見せるときは、その手を最後に置く。 */,一部違反,[16-01 / 一部違反] movesの順はfindParkingJamExampleHintで読める。出られない手を最後に置くデータの不変条件はfigure-boards.test.ts:63で保証されるのでコメントではなくテスト契約へ集約。,16-01.csv:24:3,照合済み,未着手,
+04-0029,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,27,3,20,3,/** ルールの例で、車の端に出られるかの印を付けない手。例が教えるルールと別のルールで出られない手の ✕ を混ぜないために使う。 */,一部違反,[16-01 / 一部違反] unmarkedMovesの意味と除外動作は名前・filter・figure-boards.test.ts:127で表現済み。別ルールの印を混ぜない教育上の意図は遊び方の仕様へ。,16-01.csv:27:3,照合済み,未着手,
+04-0030,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,39,1,30,1,"/**
+ * 前か後ろへのルール。縦向きの車1台が、上にも下にも出られる。
+ * 下へ出すと、空いたマスで止まらずに一度で道路まで走り抜けるので、下へ出す手を見せる。
+ */",一部違反,[16-01 / 一部違反] 盤面と上下出庫・下方向のmovesは記法とfigure-boards.test.ts:71で表現。空いたマスで止まらず道路まで進むことを見せる選択理由はパズルの遊び方の仕様へ。,16-01.csv:39:1,照合済み,未着手,
+04-0031,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,55,1,46,1,"/**
+ * 道路のルール。右の辺にも道路はあるが、車の車線ではなく隣の車線にあるので、右へは出られない。
+ * 同じ辺の隣の車線の道路を、出られそうに見えて出られない読み違いとして見せる（PZL-007）。
+ * ルールの肝は出られない手なので、手がかりで右へ出す手を試させる。
+ */",一部違反,[16-01 / 一部違反] 開口のずれ・右への失敗は盤面記法とfigure-boards.test.ts:84で表現。読み違いの挑戦はPZL-007にある。例で失敗を試させる判断は遊び方の仕様へ。,16-01.csv:55:1,照合済み,未着手,
+04-0032,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,73,1,64,1,/** 植え込みのルール。右は同じ車線に道路があるが、手前の植え込みに当たる。植え込みとの間に1マス空け、車の端の札を植え込みに重ねない。手がかりで右へ出す手を試させる。 */,一部違反,[16-01 / 一部違反] 盤面・右の失敗はfigure-boards.test.ts:99・117で表現。札を植え込みに重ねないため空きを設ける理由は盤面定義の近くに残す。,16-01.csv:73:1,照合済み,未着手,
+04-0033,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,87,1,78,1,"/**
+ * ほかの車のルール。2マスの車は、右を3マスの車に塞がれ、左には道路がない。
+ * 3マスの車を先に出すと、2マスの車が右へ出られるようになる。3マスの車も同じルールで出られることを、ここで見せる。
+ * 2マスの車の左は道路のルールで出られないので、印を付けない。2マスの車と3マスの車の間に1マス空け、車の端の札を3マスの車に重ねない。
+ */",一部違反,[16-01 / 一部違反] 車の依存と左の印の除外は記法・moves・unmarkedMovesとfigure-boards.test.ts:127-152で表現。長い車も同じルールで教える意図は仕様へ、札の重なり回避の1マスの理由は局所に限定して残す。,16-01.csv:87:1,照合済み,未着手,
+04-0034,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards.ts,136,1,125,1,"/**
+ * ゴールの盤面。3マスの車 `b` を右へ出すと `c` が上へ出られ、`c` と `e` が出ると `d` が右へ、`d` が出ると `a` が下へ出られる。
+ * 植え込みは最後まで残り、動かない物として見える。
+ *
+ * ```text
+ *      上の道路: 2〜3列
+ *      1 2 3 4 5
+ *   1  a b b b .   右の道路: 1行
+ *   2  a . c # .
+ *   3  d d c e e   右の道路: 3〜4行
+ *   4  . . . f f
+ *      下の道路: 1〜2列
+ * ```
+ */",一部違反,[16-01 / 一部違反] 盤面図・依存順はparseParkingJamBoardNotationのrowsとmoves、figure-boards.test.ts:173・180で表現済み。植え込みを動かない物として残す教育意図は遊び方の仕様へ。,16-01.csv:136:1,照合済み,未着手,
+04-0035,frontend/src/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size.ts,18,1,17,1,"/**
+ * 例の盤面のマスの大きさ（`--parking-jam-figure-cell`）。例の車は、ゴールの盤面の車と同じ物に見える大きさにする。
+ * 狭い画面では、ゴールの盤面の置き場所（画面の幅から左右の余白 32px を除いた幅と、遊び方の層が渡す盤面の上限
+ * `max(100svh - 24rem, 70vw)` の小さい方）に、ゴールの盤面を描く範囲の幅（6 マス）を並べる。ゴールの盤面と同じ式にする。
+ * 広い画面では、ゴールの盤面と同じ上限の 64px にする。
+ * Tailwind が組み立てた文字列を拾えないので、そのまま書く。6 はテストでゴールの盤面と照らす。
+ */",一部違反,[16-01 / 一部違反] サイズの値と式はclassName・getParkingJamGoalCellStyle、6マスはfigure-size.test.tsで表現。Tailwindの静的抽出のため文字列を動的に組まない制約のみ直上に残し、同じ車に見せる意図は遊び方の仕様へ。,16-01.csv:18:1,照合済み,未着手,
+04-0036,frontend/src/games/parking-jam/ui/ParkingJamTutorial.tsx,157,3,153,3,// 本番なら出られる手もあるので、揺れや違反の一言は返さず、印へ目を向けさせるだけにする。,一部違反,[16-02 / 一部違反] 印へ戻すだけという振る舞いは rejectsOffStepVehicle 223–232行と ParkingJamTutorial.test.tsx 321行で表現済み。本番で出られる手も拒むという非自明な理由は残すなら同関数の判定直前に移し、誘導方針ならパズル仕様へ。,16-02.csv:157:3,照合済み,未着手,
+04-0037,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,59,1,49,1,/** 車体は、マスの縁からこの幅だけ内側に、この角丸で描く（`ParkingJamCar` の車体と同じ値）。 */,一部違反,[16-02 / 一部違反] inset と radius の説明は定数名で表現済み。ParkingJamCar.tsx の車体の10とrx20と一致させる制約は非自明だが、共通の車体形状定数を参照すれば重複ごと除去できる。,16-02.csv:59:1,照合済み,未着手,
+04-0038,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,62,1,52,1,/** 植え込みは、マスの縁からこの幅だけ内側に、この角丸で描く（`ParkingJamLot` の植え込みと同じ値）。 */,一部違反,[16-02 / 一部違反] 定数の説明は重複。ParkingJamLot.tsx 77–81行の植え込みの inset 10・rx8 と同期させる必要がある。形状の共有を優先。,16-02.csv:62:1,照合済み,未着手,
+04-0039,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,65,1,55,1,/** 外周の縁石の半分の太さ。縁石は端の丸い線なので、角丸もこの値になる（`parking-jam-board.css` の縁石の線幅の半分）。 */,一部違反,[16-02 / 一部違反] 半幅の意味は CURB_HALF_WIDTH にある。CSS の stroke-width 14 と stroke-linecap:round に同期して角丸を決める制約は非自明。形状定数を共有し残る理由だけを保持。,16-02.csv:65:1,照合済み,未着手,
+04-0040,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,142,1,131,1,/** 手の車線が外周に当たる所を通る縁石。縁石は道路の口の間ごとに1本の線なので、その1本の形にする。 */,一部違反,[16-02 / 一部違反] 車線と外周の交点に当たる線を求める説明は getCurbShape の laneCenter/edge/find で表現可能。道路開口間の連続した縁石全体を示す判断は SCR-008 の決め手の扱いと照合し、具体的な形状テストへ。,16-02.csv:142:1,照合済み,未着手,
+04-0041,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,238,1,223,1,"/**
+ * 盤面に描いた物（駐車場・道路・縁石）の外形をすべて合わせ、盤面の外の地は覆わない。
+ * 駐車場の四角だけを覆うと、駐車場の角から道路へ続く1本の縁石や、道路の口のアスファルトが、覆いの縁で途中から明るさを変えるため、道路と道路の縁石も覆う。
+ */",一部違反,[16-02 / 一部違反] 覆う形状の列挙は listCoveredShapes の roads/curbs/矩形で表現済み。道路や縁石の途中で色を切らない選択理由は連続形状の実装・SCR-008 の本番と同じ物に見せる方針で裏付けられるので、その理由だけ残す。,16-02.csv:238:1,照合済み,未着手,
+04-0042,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,265,1,250,1,"/**
+ * チュートリアルの盤面を、盤面と同じ縦横比の枠に収め、その上に覆いから抜く所と印を盤面の物と同じ位置・形で重ねる。
+ * 抜く物があるときは、盤面に描いた物の外形を覆う範囲として示し、盤面だけを薄く覆わせる。
+ * 盤面は SVG で描くので、覆いが位置と角丸を読めるよう、抜く所と印は盤面の上に重ねた HTML の要素に置く。
+ * 車は車体の形、植え込みは植え込みの形、縁石は端の丸い線の形のまま抜き、覆いのための余白や角丸は足さない。
+ */",一部違反,[16-02 / 一部違反] 枠・穴・印の位置と形状は描画構造と SCR-008 に重複する。SVG の物の形を共通 TutorialFocusScrim が読む HTML の計測要素に写す必要性だけ該当する要素直前に残す。,16-02.csv:265:1,照合済み,未着手,
+04-0043,frontend/src/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus.tsx,284,9,269,9,// 盤面の SVG の幅の上限（`parking-jam-board.css` の 48rem）と揃え、縦横どちらにも収まる大きさにする。,一部違反,"[16-02 / 一部違反] 縦横への収まりは min(100cqw,100cqh×比,48rem) に明示。盤面 CSS の max-width:48rem と同期させる制約は非自明だが上限値の共通化を優先。",16-02.csv:284:9,照合済み,未着手,
+04-0044,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,54,3,51,3,"/**
+   * 指で触れたときにスクロールを止める範囲。
+   * - `board`（既定）: 盤面の全体。送らないプレイ画面とチュートリアルで使う。
+   * - `vehicles`: スワイプが始まる車と、車の両端の矢印の上だけ。送る画面に置く遊び方の例で使い、ほかの所では縦に送れるようにする。
+   *   指の入力では、車が小さくても指で始められるよう、車の周りに触れる範囲を足す。
+   */",一部違反,[16-02 / 一部違反] touchLock の列挙値・既定値・useVehicleTouchLock と CSS・TouchableExample.test.tsx 394–419行に説明が重複する。スクロールする例だけ車と矢印に限定する設計理由は遊び方の画面契約に置き、非スケーリングの縁の理由は CSS に残す。,16-02.csv:54:3,照合済み,未着手,
+04-0045,frontend/src/games/parking-jam/ui/board/ParkingJamBoard.tsx,153,7,150,7,// 出ていき終えたらすぐ結果へ進める。動きを減らす設定の CSS は 1ms で出ていき終える。,一部違反,[16-02 / 一部違反] 待ち時間ゼロは holdMs/reducedMotionHoldMs/unanimatedHoldMs で表現済み。CSS の prefers-reduced-motion が1msにするため別の待ちを加えないという制約のみ残す。,16-02.csv:153:7,照合済み,未着手,
+04-0046,frontend/src/games/parking-jam/ui/board/parking-jam-board-geometry.ts,12,1,12,1,"/**
+ * 盤面の外に取る余白。
+ * - `play`: プレイ画面とチュートリアル。どの辺にも、道路を長く見せる余白を取る。
+ * - `figure`: 遊び方の図。道路のある辺は道路が外へ続いて見える幅、ない辺は縁石が収まる幅だけを取り、余白の外は描かない。
+ *   向かい合う辺の片方に道路があれば、もう片方も同じ幅を取る。
+ *   小さく並べる図で、盤面のマスより余白が場所を取らないようにする。
+ */",一部違反,[16-02 / 一部違反] play/figure の余白の規則は getFrameMargin と getViewBox、geometry.test.ts 81・92行で表現済み。小さな図で余白が盤面より場所を取らないという設計意図は遊び方の表示仕様に置く。,16-02.csv:12:1,照合済み,未着手,
+04-0047,frontend/src/games/parking-jam/ui/board/parking-jam-board-notation.ts,9,1,9,1,"/**
+ * 図に描く小さな駐車場の記法。
+ * `rows` の1文字が1マス。英小文字1字が1台の車で、同じ文字のマスが車の占める範囲になる。
+ * `#` は植え込み、`.` は空き。
+ */",一部違反,[16-02 / 一部違反] rows の文字と FIXED_AREA_MARK/EMPTY_MARK、cellsByVehicleId の集約で解釈は表現済み。英小文字の制約は実装が検証していないので型またはパーサーのテストで保証する。文字列で盤面を定義する記法の非自明な契約のみ必要なら入力型の近くに残す。,16-02.csv:9:1,照合済み,未着手,
+04-0048,frontend/src/games/parking-jam/ui/board/parking-jam-board.css,200,1,200,1,/* 送る画面の盤面は、盤面の全体ではスクロールを止めない。車と矢印の上で始めた動きは、盤面の受け手が止める。 */,一部違反,[16-02 / 一部違反] touch-action:auto はコードで明示。車・矢印だけを useVehicleTouchLock が止めるという CSS と JS の連携制約は非自明で、TouchableExample.test.tsx 394–419行に裏付けがある。連携理由だけ残す。,16-02.csv:200:1,照合済み,未着手,
+04-0049,frontend/src/games/parking-jam/ui/board/parking-jam-board.css,204,1,204,1,/* 車の周りに、画面の上で一定の幅（片側 7px）の見えない縁を足し、細い車でも指で 44px ほどの所から始められるようにする。 */,一部違反,[16-02 / 一部違反] 14px の非スケーリング stroke と coarse の条件で片側7pxは表現済み。小さい車のタッチ対象拡大の理由は残せるが、44px程度は figure-size.ts の可変縮尺に依存し一律に保証されない。対象幅の計測またはテストで条件を示す。,16-02.csv:204:1,照合済み,未着手,
+04-0050,frontend/src/games/parking-jam/ui/board/use-vehicle-touch-lock.ts,7,1,6,1,"/**
+ * 盤面の上で、車か矢印に指を置いて始めた動きでだけスクロールを止め、ほかの所から始めた動きでは送れるようにする。
+ * SVG の中の要素（車の `g`）に付けた `touch-action` は Chromium がスクロールの判定に使わなかったので、
+ * 盤面に置いた受け手で、指の動きの既定の働きを取り消す。
+ * 押す操作（矢印を押す）は指を動かさないので、止めても押せる。マウスとペンは指の動きを出さないので、変わらない。
+ */",一部違反,[16-02 / 一部違反] 車と矢印だけを止める動作は23–36行と TouchableExample.test.tsx 394–419行に重複。Chromiumでの過去の試行は現行の再現条件を伴わないためそのまま保持せず、SVG の要素単位のスクロール制御を touchmove の非 passive リスナーで実現する現在の制約を該当する登録箇所へ。押す操作・マウスとペンの説明はイベント種別とテストで表す。,16-02.csv:7:1,照合済み,未着手,
+04-0051,frontend/src/games/parking-jam/ui/use-parking-jam-sound-effects.ts,39,1,39,1,/** 動きを減らす設定では車がすぐ止まり・すぐ出ていくので待たない。 */,一部違反,[16-02 / 一部違反] prefersReducedMotion ? 0 : delayMs はコードで明示。CSS の1msへの短縮に合わせて音の待ちをなくす制約だけを具体的に残す。,16-02.csv:39:1,照合済み,未着手,
+04-0052,frontend/src/games/water-sort/play-attempt.ts,9,3,9,3,// クリアの評価にだけ使うクリアまでの手数・最短手数は保存しない。,一部違反,[22-01 / 一部違反] 保存項目は戻り値と型で明示。クリア評価専用という除外理由は記録契約へ。,22-01.csv:9:3,照合済み,未着手,
+04-0053,frontend/src/games/water-sort/puzzle/bottle-selection.ts,57,1,42,1,"/**
+ * 注ぎ先へ注げないわけを、当てはまるものすべて返す。注げるなら空。
+ * 前提: `move` の注ぐボトルと注ぎ先は違うボトルで、どちらも `state` にある。注ぐボトルに選べるか（1色で満杯か・注げる先があるか）は見ない。
+ */",一部違反,[22-01 / 一部違反] 複数理由と空配列はテストで表現済み。異なる有効な添字という前提は型・呼出契約で表せるか追加確認。,22-01.csv:57:1,照合済み,未着手,
+04-0054,frontend/src/games/water-sort/tutorial/tutorial.test.ts,57,1,56,1,/** 手を離した後、青を空のボトルへよけて、最短の5手でそろえるタップ。 */,一部違反,[22-01 / 一部違反] 最短5手は271行のテストで表現済み。青を空瓶へよける具体的なfixtureの意味は数値列から読めないため、必要ならその部分のみ残す。,22-01.csv:57:1,照合済み,未着手,
+04-0055,frontend/src/games/water-sort/tutorial/tutorial.test.ts,626,5,621,5,/** 2つ空いた緑の上へ、3つ続く緑を注ぐ。 */,一部違反,[22-01 / 一部違反] leftoverは後続テストのassertionで表現済み。数値タップ列が作る具体的な緑の配置は非自明なfixture前提なので必要なら残す。,22-01.csv:626:5,照合済み,未着手,
+04-0056,frontend/src/games/water-sort/tutorial/tutorial.ts,53,1,39,1,"/**
+ * 直前の手。盤面の動きに使う。
+ * - `selected` / `deselected`: 注ぎ元を選んだ・選び直した。
+ * - `poured`: 注いだ。`stateBefore` は注ぐ前の盤面。
+ * - `rejected`: 選べないボトルや注げない注ぎ先をタップし、盤面が揺れて応える。
+ */",一部違反,[22-01 / 一部違反] selected/deselected/poured/rejectedとstateBeforeは共用体で表現済み。盤面の揺れという表示仕様は画面文書へ。,22-01.csv:53:1,照合済み,未着手,
+04-0057,frontend/src/games/water-sort/tutorial/tutorial.ts,86,1,70,1,/** 色の番号。盤面と同じ並びで、赤・青・緑に見える。 */,一部違反,[22-01 / 一部違反] RED/BLUE/GREENの番号は定数そのもの。盤面表示の色対応という外部契約は型・表示テストに置く。,22-01.csv:86:1,照合済み,未着手,
+04-0058,frontend/src/games/water-sort/tutorial/tutorial.ts,91,1,75,1,"/**
+ * 3色と空のボトル2本。緑を4本目へ集める3手で、操作とルールを1つずつ使う。手順を終えると、最短5手でそろう。
+ *
+ * ```text
+ * 最初（左が底）  手順の後        ゴール
+ * 1 赤赤赤青      1 赤赤赤青      1 赤赤赤赤
+ * 2 赤緑緑青      2 赤            2
+ * 3 青緑青緑      3 青緑青青      3
+ * 4               4 緑緑緑        4 緑緑緑緑
+ * 5               5               5 青青青青
+ * ```
+ */",一部違反,[22-01 / 一部違反] 盤面図はstartState/goalStateとplayStepsで再現可能、最短5手も271行のテストにある。3手で操作・規則を順に示す意図はチュートリアル仕様へ。,22-01.csv:91:1,照合済み,未着手,
+04-0059,frontend/src/games/water-sort/tutorial/tutorial.ts,120,1,103,1,"/**
+ * 3本目の上の緑と2本目の上の青は1つずつなので、まとめて移るルールを示す前に、空のボトル・同じ色の上の順に注がせる。
+ * 青をよけた2本目の上には緑が2つ続くので、4本目の緑の上へまとめて移す。
+ */",一部違反,[22-01 / 一部違反] 各手の色配置・移動はstartStateとstepsで表現済み。規則を段階的に示すための盤面選択の意図はチュートリアル仕様へ。,22-01.csv:120:1,照合済み,未着手,
+04-0060,frontend/src/games/water-sort/tutorial/tutorial.ts,177,1,159,1,"/**
+ * 選んだ注ぎ元から注げないわけ。注ぎ元は空でないので、満杯か上の色が違うかのどちらか。
+ * 満杯で上の色も違うときは、先に示す、色が違うことをわけにする。注げるなら `null`。
+ */",一部違反,[22-01 / 一部違反] 戻り値型と分岐は重複。different-colorを優先する教育上の理由は手順のwhere導入順と対応するため、優先理由だけを分岐直上に残すか仕様に記載。,22-01.csv:177:1,照合済み,未着手,
+04-0061,frontend/src/games/water-sort/tutorial/tutorial.ts,215,1,193,1,/** 今の盤面からそろえるまでの最短手数。どの盤面からも、数十の盤面をたどるだけで求まる。 */,一部違反,[22-01 / 一部違反] 最短手数は関数名と幅優先探索に明示。基準盤面を同じ正規化・遷移で全探索すると到達96状態、自由操作開始後22状態であり、小規模探索を採る理由はある。任意のWaterSortStateについての主張にはせずチュートリアル盤面に限定して残す。,22-01.csv:215:1,照合済み,未着手,
+04-0062,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog.test.tsx,39,1,39,1,"/**
+ * 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。
+ */",一部違反,[22-01 / 一部違反] 完全一致と最内側条件はtextContent比較とchildren.everyに明示。文節で分かれたDOMでも文全体を探すため通常の文字検索でなくこの条件を使う理由だけを残す。,22-01.csv:39:1,照合済み,未着手,
+04-0063,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/BacktrackExamples.tsx,20,1,19,1,"/**
+ * 矢印に添える操作の名前。1手を注ぐときは「注ぐ」、まとめて注ぐときは手数を添え、やり直しはプレイ画面と同じ名前にする。
+ * どの矢印の列も、いちばん長い行の幅にそろうので、やり直しの名前は文節で行を分けた呼び名を使い、ボトルを小さくしない。
+ */",一部違反,[22-01 / 一部違反] 操作名の分岐・手数は関数と同テスト194行で表現済み。共通HowToPlayFlowFiguresの列幅が最長行で決まるため文節区切りを使う制約は非自明。理由を残す。,22-01.csv:20:1,照合済み,未着手,
+04-0064,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope.tsx,6,1,6,1,"/**
+ * 遊び方の図のボトルの大きさの決め方。
+ * - `example`: ルールと操作の例。例のボトルの幅で描く。
+ * - `flowFrame`: 手戻りの流れの図のコマ。2つの流れのコマを同じ列にそろえ、1段に3本のボトルの姿3つと矢印2つが面に収まる大きさにし、
+ *   例のボトルより大きくしない。矢印の名前は3文字までの行に分けるので、矢印のまとまり2つ（2 × 42px）と間（4 × 8px）で 7.25rem を取る。
+ * - `goal`: 入口のゴールの盤面。ボトルの幅は置き場所に合わせて盤面の側が決め、例のボトルの幅を上限に使う。
+ */",一部違反,[22-01 / 一部違反] 各variantの意味は型とfigureBottleWidths、呼出箇所で表現済み。flowFrameの7.25remは共通HowToPlayFlowFiguresの矢印2列と4間隔に対応する外部寸法制約なので定数化し計算根拠だけを該当式直上へ。42pxという実測値の裏付けは別途必要なので断定しない。,22-01.csv:6:1,照合済み,未着手,
+04-0065,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope.tsx,15,1,15,1,"/**
+ * 例のボトルの幅（`--water-sort-example-bottle`）と、ボトルの間のボトルの幅に対する比（`--water-sort-figure-gap-ratio`）。
+ * 間の比は、本番のプレイ画面の4列の盤面（スマートフォンでボトル約66px・間16px、PC でボトル約100px・間16px）に合わせる。
+ * 本番より間を詰めると、注ぐ動きで傾いたボトルが隣のボトルに本番より深くかかるため。
+ */",一部違反,[22-01 / 一部違反] CSS変数名・値はコードで表現済み。WaterSortBoardの4列16pxと比0.24/0.16、注ぐ際に隣へ掛かる量を揃える理由は非自明だが66/100pxは実行時コンテナ寸法依存。固定実測としては書かず、比を近似する理由のみ残す。,22-01.csv:15:1,照合済み,未着手,
+04-0066,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope.tsx,41,1,36,1,"/**
+ * 中に置いた遊び方の図に、ボトルの大きさを渡す。自分では箱を作らず、中の図の並びを変えない。
+ * 大きさは CSS 変数で渡すので、置き場所の幅（`cqw`）を使う決め方は、図を描く所の置き場所の幅で決まる。
+ */",一部違反,[22-01 / 一部違反] contentsクラスとCSS変数代入はコードで表現済み。cqwが使用箇所のコンテナに依存するため実体の箱を作らない理由を該当classNameの直上に残す。,22-01.csv:41:1,照合済み,未着手,
+04-0067,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/DeadlockFigure.tsx,25,8,20,8,/* 知らせのボタンの面は例の面と同じ色で見えなくなるので、プレイ画面と同じ壁の色の上に置く。 */,一部違反,[22-01 / 一部違反] labSceneColorClassNameとbg指定は実装で表現済み。例の面とボタンの面の同色化を避ける理由だけ必要だが見えなくなるとの断定は色トークン・テーマごとの確認が必要。現行の地を使う設計はGAME-007・PZL-002を参照し、不確かな断定は除く。,22-01.csv:25:8,照合済み,未着手,
+04-0068,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/FigureGround.tsx,15,1,13,1,"/**
+ * 遊び方の図の試験管の後ろに敷く、プレイ画面と同じ理科室の壁と実験台の天板の縁。試験管のガラスはプレイ画面の地に合わせた色なので、
+ * 遊び方の白い面の上では見分けにくい。
+ * 試験管を1段に並べた図の箱（下の端が試験管の箱の下の端）の中で、最初の子に置く。試験管の幅は `--water-sort-figure-bottle` から読む。
+ * 本番と同じだけ持ち上げた試験管と試験管ばさみも地の中に収まるよう、試験管の上と左右に余白を取る。
+ */",一部違反,[22-01 / 一部違反] 配置順・CSS変数・余白寸法は実装と呼出で表現済み。ガラス輪郭と背景の明度を合わせる意図はlab-scene-colors.tsとPZL-002に根拠がある。ゲームの視認性の設計はPZL-002に集約し、持ち上げ量を高さに足す非自明な理由だけheight直上に残す。,22-01.csv:15:1,照合済み,未着手,
+04-0069,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/GoalPlayback.test.tsx,67,1,64,1,/** 注いでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。指とマウスだけで受け、読み上げには出さないので、名前で探す。 */,一部違反,[22-01 / 一部違反] queryByLabelTextの名前とnullは実装で表現済み。HowToPlayGoalFrameの透明ボタンはaria-hiddenかつtabIndex=-1なのでrole検索しない理由だけ残す。,22-01.csv:67:1,照合済み,未着手,
+04-0070,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/GoalPlayback.test.tsx,80,1,77,1,/** 最後の手を注ぎ、本番の片付ける演出を終えるまで進める。この環境では動きを再生できないので、演出は動かせない環境で見せる長さで終える。 */,一部違反,[22-01 / 一部違反] advanceUntilSettledと2回のadvanceで表現済み。vitest.config.tsのjsdom環境、ClearFinaleのunanimatedHoldMs指定が短縮時間を選ぶ理由。後者だけ残す。,22-01.csv:80:1,照合済み,未着手,
+04-0071,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/GoalPlayback.tsx,29,1,28,1,"/**
+ * 1手を注ぎ終えてから次の手を注ぎ始めるまでの間。前の手の試験管が元の場所へ戻り切ってから次の手を始め、動く試験管を1本ずつにする。
+ * 2本を同時に動かすと、傾いた試験管や戻る試験管が重なって、どこからどこへ注いだのか追えないため。
+ */",一部違反,[22-01 / 一部違反] gapの意味は名前とlistGoalPourStartTimesのdurationMs加算、同テストの順次注ぎ検査で表現済み。同時に動かすと注ぎ元と先を追いにくくなる意図はGAME-007へ、コードには重ねない。,22-01.csv:29:1,照合済み,未着手,
+04-0072,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/GoalPlayback.tsx,90,1,83,1,"/**
+ * 試験管の幅。置き場所の幅に5本と間と左右へ張り出す地が収まり、高さ（広い画面で渡される）に、注ぐ動きの余白・試験管・見せ直すボタンの段と、
+ * 遊び方の層が盤面の下に置くボタンの段が収まる大きさにし、例の試験管より大きくしない。
+ */",一部違反,[22-01 / 一部違反] minの3制約はgoalSizeStyleの式と共通定数で表現済み。地・再生ボタン・下部ボタンが別所有のためそれらの空間も確保する理由をgoalSizeStyle直上に限定して残す。5本という固定値はstart.lengthに従うので削除。,22-01.csv:90:1,照合済み,未着手,
+04-0073,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/GoalPlayback.tsx,119,3,105,3,// 注いでいく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。,一部違反,[22-01 / 一部違反] タイマー利用は直後のコードで明示。playCountは値の参照でなく再実行の合図という理由は次のbiome-ignoreと重複するためそちらに集約。,22-01.csv:119:3,照合済み,未着手,
+04-0074,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/GoalPlayback.tsx,169,13,155,13,// 試験管の左右へ張り出す地まで盤面の箱に含め、地の端を置き場所の端と、見せ直すボタンの右端にそろえる。,一部違反,[22-01 / 一部違反] paddingInlineの指定はコードに明示。HowToPlayGoalFrameがboardの箱の右端に再生ボタンを揃えるため、地の張り出しを箱に含める理由だけ残す。,22-01.csv:169:13,照合済み,未着手,
+04-0075,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard.tsx,66,9,52,9,// 注ぐボトルは注ぎ先の口の上で傾き、傾いた角が口からボトルの幅の約2倍上まで届く。その高さに 8px を足した分を、面の上の余白と合わせて取り、,一部違反,[22-01 / 一部違反] 幅2倍・8px・面の余白の差は式で明示。注ぎの傾いた管を上に収める意図は固定座標のアニメーションと対応するため残す。約2倍という到達量は実測根拠未提示なので保証値とは書かない。,22-01.csv:66:9,照合済み,未着手,
+04-0076,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayFigure.tsx,19,1,19,1,"/**
+ * 押せない図。本番と同じ試験管を1段に並べ、試験管の幅は置き場所が `--water-sort-figure-bottle` で決める。試験管の間は遊び方の盤面と同じにする。
+ * 注ぐ元は、本番の持った姿と同じく持ち上げて傾けて示す。持ち上げる分は図の上へはみ出させ、図の箱を試験管の高さにそろえて、
+ * 並べたコマや矢印を、試験管の高さの中央にそろえられるようにする。
+ * 押せない図なので、押す所の手がかり（破線の枠と指）は付けない。
+ */",一部違反,[22-01 / 一部違反] 静止・一段・幅・持ち上げ・手がかり無しは描画と型で表現済み。箱の高さを試験管の高さに保つことで共通HowToPlayFlowFiguresの中央揃えを維持する理由だけをtranslate指定近くに残す。,22-01.csv:19:1,照合済み,未着手,
+04-0077,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample.test.tsx,71,1,64,1,/** 答えの下に添えた凡例のうち、見えている言葉。隠す言葉は場所を取ったまま `invisible` にする。 */,一部違反,[22-01 / 一部違反] readShownDestinationLegendとinvisible除外はコードで表現済み。HowToPlayMarkLegendでは隠しても場所を取るため文字列の存在だけでは表示を判定できないというクエリ選択の理由だけ残す。,22-01.csv:71:1,照合済み,未着手,
+04-0078,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample.tsx,73,1,58,1,"/**
+ * 注いだ後の判定の言葉。注いだ後の盤面では同じボトルを選べるとは限らないので、試した手の結果として「選べた」と言う。
+ * 「選べる」と同じ字数にし、言葉が替わっても周りを動かさない。
+ */",一部違反,[22-01 / 一部違反] 選べたという結果表示はpouredSelectionLabels・hasPouredSinceTryと同テスト399行で表現済み。同字数にして文言変更による配置ずれを避ける理由は文字列だけでは読めない。後者のみ残す。,22-01.csv:73:1,照合済み,未着手,
+04-0079,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample.tsx,114,1,95,1,"/**
+ * 注げないわけの言葉。ボトルの下に収まるよう1つだけにし、満杯なら色を比べるまでもないので「満杯」を先にする。
+ */",一部違反,[22-01 / 一部違反] 1つだけ選びfullを優先する挙動はコードと同テスト332行で表現済み。瓶下の限られた幅と満杯時に色比較が不要な理由は非自明な表示判断。理由はパズル仕様の遊び方へ、残すなら局所の幅制約のみ。,22-01.csv:114:1,照合済み,未着手,
+04-0080,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample.tsx,124,1,105,1,"/**
+ * 各ボトルの真下に付ける答え。選んでいる間は、今の盤面で選んでいるボトルから注げるか。
+ * 注いだ後は、注いだ後の盤面で同じ手が通るとは限らないので、試した手の結果として注いだボトルにだけ付ける。
+ */",一部違反,[22-01 / 一部違反] 選択中の判定と注いだ先だけにdoneを返す処理はコード・同テスト210行で表現済み。注いだ後の盤面では同じ手が通るとは限らないため履歴の結果を表示する理由だけを最初の分岐直上に残す。,22-01.csv:124:1,照合済み,未着手,
+04-0081,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/example-board.ts,194,1,165,1,"/**
+ * 押す所の手がかりを付けるボトル。最初の形では注ぐボトル、注ぐボトルを選んだら注ぎ先に付ける。
+ * どのボトルで弾かれても、選び直すか元に戻すまで付けない。弾かれた後も手がかりが残ると、弾かれたボトルと別の所を指したまま、
+ * 押せば通るように読めるため。形が変わった後も付けない。
+ */",一部違反,[22-01 / 一部違反] 手がかりの表示条件は分岐とexample-board.test.tsの173行以降で表現済み。拒否後も印を残すと別の場所を押せば通ると誤解させる非自明な理由は製品の判断としてパズル仕様へ、処理の重複説明は削除。,22-01.csv:194:1,照合済み,未着手,
+04-0082,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/use-touchable-example.ts,30,1,28,1,"/**
+ * 触れる例の状態。本番の盤面と同じく、押したボトルを選び、注ぎ、受け付けないボトルは揺らす。
+ * 音は本番と同じフックで鳴らすので、動きを減らす設定では本番と同じく通らない音を鳴らさない。
+ * 例は解き終える盤面ではないので、クリア音は鳴らさない。
+ * `example` は最初の描画のときだけ読み、変わっても例を作り直さない。
+ * 押すたびに、ボトルの中身が最初と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
+ * 注ぐボトルを選んだ・選ぶのをやめただけでは変わったとみなさない。選ぶかどうかは、そのボトルをもう一度押せば戻せるため。
+ */",一部違反,[22-01 / 一部違反] 共通の選択遷移・音・isClearingMove=false・useState初期化・reportChangeはコードに明示。軽減設定で拒否音を鳴らさない記述はuse-water-sort-sound-effects.tsのinvalid分岐とTouchableExample.test.tsxの501行に反するため削除。選択だけで変更と見なさない理由はreportChangeの直上に残し、初期値契約はinitialExample等の名前で表す。,22-01.csv:30:1,照合済み,未着手,
+04-0083,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample/use-touchable-example.ts,84,1,82,1,"/**
+ * 注いでいる間だけ、盤面を含む領域が送られたら `onStop` を呼ぶ。
+ * 注ぐ動きは画面の座標で描くので、盤面を送ると盤面から外れる。送ったら動きを止め、注いだ後の姿を見せるのに使う。
+ */",一部違反,[22-01 / 一部違反] pouring条件とonHowToPlayScroll、同テスト44・62行で挙動は表現済み。use-pour-animationsのgetBoundingClientRectとPourSourceのfixed座標に起因する停止理由だけを残す。,22-01.csv:84:1,照合済み,未着手,
+04-0084,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size.ts,5,1,4,1,"/**
+ * ボトルを1段に並べたときの、ボトルの間。本番の比にし、ボトルの幅を変えずに置き場所に収まらない狭い画面（幅 320px など）でだけ、
+ * 収まるところまで詰める。置き場所の幅は、一番近いコンテナの幅（例の面の内側か、ゴールの盤面の置き場所）にする。
+ */",一部違反,[22-01 / 一部違反] min/max式とbottleCount条件で幅不足時だけ間を詰めることは表現済み。幅を維持して狭い画面へ収める制約と100cqwの参照コンテナ前提は局所の式の意図として残す。320px例は保証する実測ではなく例示。,22-01.csv:5:1,照合済み,未着手,
+04-0085,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards.test.ts,193,1,189,1,"/**
+ * 図の流れの後にそろえ終えたときの、本番の結果の手戻り。
+ * 流れの後は、待ったも盤面を戻すも使わずにそろえれば、注ぐ手が総手数とクリア手数に同じだけ足されて手戻りは変わらないので、
+ * 流れの直後にそろえ終えたとみなして、本番の結果を作る。手戻りのほかの値は使わない。
+ */",一部違反,[22-01 / 一部違反] countBacktrackMovesの目的は関数名で表現済み。未完成のsessionをclearedにしても手戻りだけは変わらない理由はcreateWaterSortResultのmoveCount-completionMoveCountとsessionの注ぎで両方が1増える契約に裏付けがある。このテスト上の短絡の根拠を残す。,22-01.csv:193:1,照合済み,未着手,
+04-0086,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards.ts,135,1,104,1,"/**
+ * 手戻りの流れの、始まりの盤面。2つの流れを同じ盤面から始め、操作の違いだけを見比べられるようにする。
+ * ボトル2本の盤面には、1手では作れず2手で作れる姿が無いので、3本にする。
+ */",一部違反,[22-02 / 一部違反] 同一盤面を比較する意図は遊び方の設計文書へ。3本が必要な理由は現行の容量・上色・完成管の選択制約に依存し、2本では逆方向に再注水しても初期または初期から1手で到達する状態になる。これを理由として残し、figure-boards.test.tsの到達可能状態の検査で具体例を保証する。,22-02.csv:135:1,照合済み,未着手,
+04-0087,frontend/src/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll.ts,1,1,1,1,"/**
+ * `target` を含む領域が送られたときに呼ぶ。遊び方の層は中身を送る要素を持ち、送る要素の scroll は伝わらないので、文書で捕まえる。
+ * 注ぐ動きは画面の座標で描き、盤面を送ると盤面から外れるので、送られたら動きを止めるのに使う。
+ * 広い画面で隣の列を送っても盤面は動かないので、`target` を含まない領域の scroll では呼ばない。止める関数を返す。
+ */",一部違反,[22-02 / 一部違反] documentのcaptureが必要なのは非バブリングのscrollとviewport座標の演出停止のため（GoalPlayback/use-touchable-example）。この理由を登録行へ移し、contains条件と解除関数の説明はテスト・型で表す。,22-02.csv:1:1,照合済み,未着手,
+04-0088,frontend/src/games/water-sort/ui/WaterSortTutorial.tsx,71,1,67,1,"/**
+ * 盤面を1段に並べ、本番と同じく画面の幅いっぱいに大きく見せる。試験管立ての両端まで画面の中に収める。
+ * 注ぐ試験管は注ぎ先の口の上（試験管の高さの0.55倍上）へ移って傾き、口から上へ試験管の幅の約2倍まで届くので、
+ * 試験管の幅を `--bottle` とし、上に2.1倍の余白を取って、注ぐ動きと持った試験管の持ち上げを上の見出しにかけない。
+ * 試験管の高さは幅の 1/0.36 倍（約2.78倍）。
+ */",一部違反,[22-02 / 一部違反] 上部余白を注ぎ・持ち上げに確保する理由は必要だが、pour-path.tsのHOVER_RATIOは0.14で口の位置は動的に決まるため0.55倍の説明は現行コードと不一致。2.1/4.9の幾何制約は名前と検査で表し、盤面を大きくする体験方針はPZL-002へ。,22-02.csv:71:1,照合済み,未着手,
+04-0089,frontend/src/games/water-sort/ui/board/WaterSortBoard.test.tsx,260,7,258,7,// 注ぐ動きは注ぎ元の試験管を動かす1つで、液と流れはその進み具合から描く。,一部違反,[22-02 / 一部違反] 2回のanimate呼出しの期待値の理由はPourAnimationLayerが注ぎ元を動かし液をframeから描く構造にある。注ぎ元のアニメーション回数を示すassertion/変数へ変更し、必要ならAPI呼出し回数に依存する検査の理由だけ残す。,22-02.csv:260:7,照合済み,未着手,
+04-0090,frontend/src/games/water-sort/ui/board/WaterSortBoard.tsx,51,3,49,3,"/**
+   * 試験管の並べ方。
+   * - `rows`: 本数に応じて段に分け、画面の幅に応じた幅にする。
+   * - `single-row`: 全部を1段に並べ、置いた場所の幅いっぱいにする。注ぐ動きと、選んだ試験管の持ち上げが盤面の外へはみ出さない余白を、置く側が上に取るときに使う。
+   */",一部違反,[22-02 / 一部違反] rows/single-rowの意味は型名とlayoutの分岐で表す。single-row利用側が上部余白を負担する非自明な契約はWaterSortTutorialのboardFrameStyleを根拠に該当prop直上へ残す。,22-02.csv:51:3,照合済み,未着手,
+04-0091,frontend/src/games/water-sort/ui/board/WaterSortBoard.tsx,57,3,55,3,"/**
+   * 1段に並べるときの試験管の間。
+   * - `play`: チュートリアルの盤面。`WATER_SORT_SINGLE_ROW_GAP_PX` の間にする。
+   * - `howToPlay`: 遊び方の図。置き場所が CSS 変数 `WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY` で渡す、遊び方の図と同じ間にする。
+   */",一部違反,[22-02 / 一部違反] play/howToPlayの値の説明はcolumnGap分岐で表す。howToPlayのCSS変数を呼出し側が設定する契約はHowToPlayBoardのstyleを根拠に残す。,22-02.csv:57:3,照合済み,未着手,
+04-0092,frontend/src/games/water-sort/ui/board/WaterSortBoard.tsx,69,3,62,3,/** そろえた後の演出を、画面のどこかに触れて飛ばせるか。遊び方のゴールの盤面は、自分の飛ばすボタンを持つので外す。 */,一部違反,[22-02 / 一部違反] skippableの意味はprop名とClearFinaleのbuttonで表す。GoalPlaybackが専用スキップを持つ理由はfalseを渡すHowToPlayBoard側に移す。,22-02.csv:69:3,照合済み,未着手,
+04-0093,frontend/src/games/water-sort/ui/board/WaterSortBoard.tsx,142,1,131,1,"/**
+ * 上の段へ注ぐ試験管が、上の段の口より上へ出る高さ（試験管の幅に対する比）。
+ * 注ぎ先の口の上で深く傾き、満ちた試験管を隣の空の試験管へ注ぎきるときに、底と試験管ばさみの柄がいちばん高く出る。
+ */",一部違反,[22-02 / 一部違反] 上段の注ぎに必要な余白の理由はpour-path.tsの境界計算と上段の経路テストに裏付けがある。最も高く出る条件は全組合せの幾何検査で表し、定数直上には口とばさみの柄の余白という理由だけ残す。,22-02.csv:142:1,照合済み,未着手,
+04-0094,frontend/src/games/water-sort/ui/board/WaterSortBoard.tsx,264,3,245,3,// 段に分けるときは、試験管の縦横比と隙間を保ったまま、見出し・下端を除いた高さにも収める。,一部違反,[22-02 / 一部違反] 幅・高さのmin計算を説明するだけの部分はrowsTubeWidth等の名前で表す。盤面の縦横比を変えずに収める複合幾何の要約は計算式直上にまとめる。,22-02.csv:264:3,照合済み,未着手,
+04-0095,frontend/src/games/water-sort/ui/board/WaterSortBoard/BottleCue.tsx,19,1,19,1,/** 印と合図で囲む形。試験管の口の縁から底の丸みまでを、ガラスに重ねず少し外側から囲む。 */,一部違反,[22-02 / 一部違反] outlineの口から底までの形は式で表す。ガラスと重ねない3pxの理由は必要なのでその理由だけを残す。,22-02.csv:19:1,照合済み,未着手,
+04-0096,frontend/src/games/water-sort/ui/board/WaterSortBoard/ClearFinale.tsx,28,3,27,3,/** 盤面の試験管の要素（並び順は番号順）。空の試験管はこの要素ごと片付ける。 */,一部違反,[22-02 / 一部違反] bottleRefsが要素である点は型で明白。stateの添字との対応順は配列型で強制されないため、対応順だけ契約として残す。,22-02.csv:28:3,照合済み,未着手,
+04-0097,frontend/src/games/water-sort/ui/board/WaterSortBoard/TestTubeRack.tsx,11,3,11,3,/** 盤面の試験管の要素（並び順は番号順）。試験管立てと理科室の飾りを、その位置に合わせる。 */,一部違反,[22-02 / 一部違反] bottleRefsの用途はmeasureRackLayoutで明白。番号順の対応は型で表せないがこの実装はslice後に位置をソートするので、順序保証が必要なのは先頭bottleCount件という契約。そこを明示する。,22-02.csv:11:3,照合済み,未着手,
+04-0098,frontend/src/games/water-sort/ui/board/WaterSortBoard/TestTubeRack/RackScene.tsx,23,1,19,1,/** 盤面の外の左右と下へ、画面の端を越えて描く広さ（入れ物の大きさに対する倍数）。 */,一部違反,[22-02 / 一部違反] SCENE_SPREADの倍率とsceneLeft/Width/Heightで表す。overflow-visibleで画面端を越えて塗る必要性は背景を途切れさせない理由だけ残す。,22-02.csv:23:1,照合済み,未着手,
+04-0099,frontend/src/games/water-sort/ui/board/clear-finale-timing.ts,1,1,1,1,/** 空の試験管を1本ずつ試験管立てから抜いて片付ける間合いと、1本にかける時間。抜く音もこの間合いで鳴らす。 */,一部違反,[22-02 / 一部違反] STAGGER/DURATIONの意味は名前で表す。use-water-sort-sound-effects.tsのplayClearSoundも同じSTAGGERを使う同期の理由だけを残す。,22-02.csv:1:1,照合済み,未着手,
+04-0100,frontend/src/games/water-sort/ui/board/clear-finale-timing.ts,7,1,6,1,"/**
+ * 片付け終わる頃から、栓をした試験管の列を白い帯が端から順に撫でていく。撫で始めに試験管どうしが鳴り合う。
+ * 本数が多くても列を撫で終える時間が延びないよう、撫で始めの間合いは列全体で `CLEAR_FINALE_GLEAM_SPREAD_MS` に収める。
+ */",一部違反,[22-02 / 一部違反] 白帯の時刻と音の同期はplayClearSound/getClearFinaleGleamStartMsに依存し、本数による延長を抑える理由はclear-finale-timing.test.tsで確認できる。描画の説明は削り同期と上限の理由を各定数に分ける。,22-02.csv:7:1,照合済み,未着手,
+04-0101,frontend/src/games/water-sort/ui/board/held-tube.ts,17,1,14,1,"/**
+ * 盤面の試験管を今持ち上げている量（px、上が負）。持ち上げは CSS の `translate` で行い、
+ * 選択を外した直後は置かれている位置へ戻る遷移の途中にあるので、計算済みの値を読む。
+ */",一部違反,[22-02 / 一部違反] 単位・符号は名前・型で表す。選択解除中の実位置を使うためgetComputedStyleが必要な理由はuse-pour-animations/rack-layoutの計測に直結するので残す。,22-02.csv:17:1,照合済み,未着手,
+04-0102,frontend/src/games/water-sort/ui/board/held-tube.ts,27,1,24,1,/** `getHeldTubeTiltStyle` を当てた箱を今傾けている角度（度）。持つ・離す遷移の途中でも、計算済みの値を読む。 */,一部違反,[22-02 / 一部違反] 角度の説明はreadHeldTubeTiltDegの名前で表す。遷移中の実値を読む理由は前の関数と共通化して残す。,22-02.csv:27:1,照合済み,未着手,
+04-0103,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/IncomingLiquid.tsx,23,1,22,1,"/**
+ * 注ぎ先に満ちていく液。注げるのは空の試験管か同じ試薬の上なので、注いだ液はそれまでの液とひとつの層として満ちる。
+ * 流れが当たった瞬間、それまでの液面が当たった所から左右へほどけて消え、ひとつの液になる。
+ */",一部違反,[22-02 / 一部違反] 空か同色に注ぐ規則により単一層として描ける前提はgetDestinationFillと合法手判定から確認できるので該当計算へ残す。液面がほどける動作はframeのコードと設計文書へ。,22-02.csv:23:1,照合済み,未着手,
+04-0104,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,17,3,17,3,/** 同じ注ぎ先への注ぎ。乱れは、それらが積んだ今の液面に出す。 */,一部違反,"[22-03 / 一部違反] getDestinationFill(animations, clocks.getElapsedMs) で合成液面を得る。配列が同一注ぎ先限定なのは型から読めないので同一先という前提だけ残し、描画内容の説明は削除。",22-03.csv:17:3,照合済み,未着手,
+04-0105,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,26,1,25,1,/** 泡を出すのに要る液の深さ（段）。浅いと泡が底に当たる。 */,一部違反,[22-03 / 一部違反] fill.surfaceSlots が閾値未満なら泡を非表示にし、深さを surfaceBottom-2 で制限する。底に当たるのを防ぐ理由を条件の直上に移すべきなので定数の単位説明は削除。,22-03.csv:26:1,照合済み,未着手,
+04-0106,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,38,1,33,1,/** 泡の大きさ・深さ・横のずれを決める、注ぎと泡ごとに決まった乱数（0〜1）。 */,一部違反,[22-03 / 一部違反] getNoise の sin と floor が0以上1未満、呼出側seedが注ぎID・泡番号・周期から決まる。再描画で同一の値になる前提だけ必要なら seed の直上へ、用途と範囲は名前・型で表現。,22-03.csv:38:1,照合済み,未着手,
+04-0107,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,19,3,19,3,/** 同じ注ぎ先への注ぎ。流れは、それらが積んだ今の液面まで落ちる。 */,一部違反,[22-03 / 一部違反] getDestinationFill で合成液面を計算するため同一注ぎ先という配列の前提は残す。流れの終点は surface/head の式で表すので削除。,22-03.csv:19:3,照合済み,未着手,
+04-0108,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,24,1,24,1,/** 落ちながら速まって細る流れの、液面での太さ（口での太さに対する割合）。 */,一部違反,[22-03 / 一部違反] STREAM_LANDING_WIDTH_RATIO は割合を表す。落下の加速と流れが細る関係は head/tail の二乗と landingWidth の縮小が根拠なので、縮小式直上に理由だけ残す。,22-03.csv:24:1,照合済み,未着手,
+04-0109,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry.ts,13,1,12,1,/** 注ぎ先の、液の入る箱（viewport の px）。段は下から数える。 */,一部違反,[22-03 / 一部違反] LiquidBox の left/width/bottom/slotHeight で箱を表すが viewport px と下基準の座標契約は型から不明。座標契約のみ残すか単位付き型にする。,22-03.csv:13:1,照合済み,未着手,
+04-0110,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource.tsx,27,1,27,1,"/**
+ * 注ぐ動きの時計にする Web Animation の動き。見た目を変えない。
+ * 試験管の姿は、傾けた液の形と同じフレームで描くよう、この時計の時刻から毎フレーム求めて当てる。
+ * 試験管だけを compositor で動かすと、描き直しが遅れた間に液の形と試験管の傾きがずれる。
+ */",一部違反,[22-03 / 一部違反] CLOCK_KEYFRAMES の opacity が不変で時計であることは名前・値で表す。compositor と毎フレーム描画の時刻差で液と管がずれる制約は drawSource と TiltedLiquid の共有時刻実装に対応するので理由だけ残す。,22-03.csv:27:1,照合済み,未着手,
+04-0111,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,31,1,31,1,/** 液面の明るい帯の中ほどまでの深さ（px）。立てた試験管の液面と同じく、暗い線のすぐ下に明るい帯を置く。 */,一部違反,[22-03 / 一部違反] SURFACE_HIGHLIGHT_DEPTH_PX の式が深さを表す。立位の LiquidSurface と同じ暗線・明帯の位置関係を維持する理由だけ残す。,22-03.csv:31:1,照合済み,未着手,
+04-0112,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,35,1,35,1,"/**
+ * 液面の暗い線と明るい帯が覆う深さ（px）。口から液が出ている間は、この下に口を離れる流れの太さを足した厚みまで液面の層を描き、
+ * 層の残りが薄くなっても、流れと同じ色が液面の線に隠れずに口まで続いて見えるようにする。
+ */",一部違反,[22-03 / 一部違反] SURFACE_LINES_DEPTH_PX の和は名前と式で表す。薄い層が線に隠れず流れとつながるため outflowDepth に流れの幅を加える理由は95行目の計算直上へ移す。,22-03.csv:35:1,照合済み,未着手,
+04-0113,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,46,1,46,1,/** 層の塗りは管の内側の幅に掛けるので、点を内側の箱に対する割合にする。 */,一部違反,[22-03 / 一部違反] toClipPath の式で内側幅への正規化が分かる。描画要素が管全体ではなく内幅に配置される前提（span の左右）だけ残す。,22-03.csv:46:1,照合済み,未着手,
+04-0114,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,78,1,78,1,"/**
+ * 傾けた試験管の中の液。液は低い側に寄り、液面も層の境目も水平に保つ。
+ * 試験管と一緒に傾く座標で、層の形を毎フレーム求め直す。
+ */",一部違反,[22-03 / 一部違反] getTiltedLiquid と useAnimationFrame で毎フレームの描画が分かる。管のローカル座標で水平面を表す制約は getTiltedLiquid の契約に寄せ、描画説明を削除。,22-03.csv:78:1,照合済み,未着手,
+04-0115,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,5,1,5,1,"/**
+ * 注ぐ演出の層の重なり順。プレイ画面の中で、盤面と操作部品より上に、注ぎ先・注ぎ元の順で重ねる。
+ * 値はプレイ画面の重なりの中だけで使う。
+ */",一部違反,[22-03 / 一部違反] POUR_LAYER_ORDER の値で注ぎ先・注ぎ元の順は表す。プレイ画面内の重なりに限定するスコープは名前・型で表現し、盤面や操作部品との契約が製品の決まりなら画面文書へ移す。,22-03.csv:5:1,照合済み,未着手,
+04-0116,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,24,1,24,1,"/**
+ * 注ぎごとの時計。注ぎ元を動かす Web Animation の進み具合を、注ぎ元の液・流れ・注ぎ先の液が同じ時刻で読む。
+ * 止めた・巻き戻したときも、液は試験管と同じ時刻の姿になる。
+ */",一部違反,[22-03 / 一部違反] PourClocks の start/stop/getElapsedMs は時計を表す。共有する Web Animation の currentTime が停止・巻戻しにも追従するという時間基準の制約は残し、利用先列挙は削除。,22-03.csv:24:1,照合済み,未着手,
+04-0117,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,69,1,65,1,"/**
+ * `elapsedMs` の時点で口を離れる流れの太さ（px）。注ぐ勢いに合わせて変わる。
+ * 液が出終えた後に落ちていく流れは、出終わりの細さのままにする。
+ */",一部違反,[22-03 / 一部違反] getStreamWidthPx と flowProgress/rate で幅の変化は分かる。流出後も残る流れを細く維持するため 0.999 で上限を設ける理由は80行目の直上に移す。,22-03.csv:69:1,照合済み,未着手,
+04-0118,frontend/src/games/water-sort/ui/board/pour/destination-fill.ts,17,1,14,1,"/**
+ * 同じ注ぎ先へ続けて注いだ `animations`（成り立った順）が、それぞれの時刻までに届けた液を順に積む。
+ * 後の注ぎは前の注ぎの液面に乗るので、後から注ぎ始めても前の注ぎの液が一度に入ったようには見えない。
+ * 続けて同じ注ぎ先へ注げるのは前の注ぎと同じ試薬だけなので、注がれる液はひとつの層になる。
+ */",一部違反,[22-03 / 一部違反] 成立順・同一先の前提は型から不明なので契約として残す。前の液が一度に入らないこと・同色結合は destination-fill.test.ts に明示されるため説明は削除。同色しか注げない制約は水ソートの合法手判定に基づく。,22-03.csv:17:1,照合済み,未着手,
+04-0119,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,21,3,21,3,/** 置かれている位置。注ぎ元として持ち上げていても、持ち上げる前の位置にする。 */,一部違反,[22-03 / 一部違反] rect は置かれた位置という名前にできる。持ち上げ前の基準を使うのは liftY を別に足す getSourcePose の座標契約なので必要なら基準だけ残す。,22-03.csv:21:3,照合済み,未着手,
+04-0120,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,39,3,38,3,/** 注ぎ始めたときに注ぎ元を持ち上げていた量（px、上が負）。注ぐ動きはこの高さから始め、置かれている位置へ戻す。 */,一部違反,[22-03 / 一部違反] sourceLiftY と getSourcePose の start/end が移動の始終を表す。上が負・pxという座標契約は単位付き型またはコメントに残す。,22-03.csv:39:3,照合済み,未着手,
+04-0121,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,24,1,24,1,/** 注ぐ動きがはみ出してはいけない範囲（viewport の px）。上は見出しの下端、左右は画面の端。 */,一部違反,[22-03 / 一部違反] PourBounds の top/left/right が境界を表す。viewport px は座標契約として残すか型にする。見出し・画面端の具体的取得は getPourBounds に委ねる。,22-03.csv:24:1,照合済み,未着手,
+04-0122,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,38,1,38,1,"/**
+ * 注ぎ元の試験管の道筋。盤面で持った姿から傾けながら注ぎ先の口へ運び、口の縁を注ぎ先の口に当てたまま、
+ * 残りの液がちょうど口に届く角度（空にするときは少し深く）で傾け続け、注ぎ終えたら起こして置かれていた所へ戻す。
+ * 位置は viewport の px。試験管は上の端の中央を中心に回す（CSS の `transform-origin: top`）。
+ */",一部違反,[22-03 / 一部違反] getSourcePose と pour-path.test.ts で移動・傾斜・復帰を表す。viewport px と transform-origin:top の座標契約は PourSource の描画と一致が必要なので残す。,22-03.csv:38:1,照合済み,未着手,
+04-0123,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,46,3,45,3,/** 注ぐ間、注ぎ元の口の縁を当てておく所。流れはここから落ちる。 */,一部違反,[22-03 / 一部違反] lip と getTouchingTranslate/getStreamX で固定点を表す。注ぎ元の口の縁を合わせる viewport 座標という契約のみ必要なら残す。,22-03.csv:46:3,照合済み,未着手,
+04-0124,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,69,1,64,1,/** 試験管の形の座標（幅 36・高さ 100）での、右へ傾けたときにいちばん低くなる口の縁の外側。 */,一部違反,[22-03 / 一部違反] RIM_LIP の座標は TUBE_RIM から算出する。右傾き基準で反対側は getRimLip が鏡映するという座標前提だけ残し、寸法の重複を削除。,22-03.csv:69:1,照合済み,未着手,
+04-0125,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,73,1,67,1,/** 口の縁を当てる高さ（注ぎ先の高さに対する割合、上の端から）。注ぎ先の口の縁にわずかに重ねて、触れて見せる。 */,一部違反,[22-03 / 一部違反] LIP_DROP_RATIO と y の式で高さ比を表す。口の縁が触れて見えるようわずかに重ねる意図は lip.y の計算に残す。,22-03.csv:73:1,照合済み,未着手,
+04-0126,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,75,1,69,1,"/**
+ * 注ぎ元を空にするときに、残りが口に届く角度より深く傾ける量と、最後のしずくまで落とすよう注ぎ終わりへ向けて足す傾き。
+ * 液を残す注ぎは、残りがちょうど口に届く角度で傾ける。
+ */",一部違反,[22-03 / 一部違反] EMPTYING_OVER_TILT_DEG/EMPTYING_EXTRA_TILT_DEG と sourceSlotsAfter 分岐で区別を表す。最後のしずくを落とす意図だけ overTilt の式に残し、残液の説明はテストへ。,22-03.csv:75:1,照合済み,未着手,
+04-0127,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,82,1,76,1,/** 注ぎ終えて流れを切るのに起こす角度と長さ。最後のしずくが注ぎ先へ落ちきる間、口を注ぎ先に当てておく。 */,一部違反,[22-03 / 一部違反] FLOW_CUT_TILT_DEG と FLOW_CUT_MS は名前で分かる。末尾の流れが届くまで口を合わせる理由は getSourcePose の cut 分岐に集約。ただし POUR_FALL_MS=70 と FLOW_CUT_MS=60 は等しくないので時間保証はテストで確かめる。,22-03.csv:82:1,照合済み,未着手,
+04-0128,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,85,1,79,1,"/**
+ * 見出しにかからないよう口の縁を注ぎ先の口の中へ下ろすときの、下ろす量の上限（注ぎ先の高さに対する割合）。
+ * 注ぎ先は満ちていないので4段目は空いており、口の縁をその半ばまでに収める。
+ */",一部違反,[22-03 / 一部違反] MAX_EXTRA_DROP_RATIO と top/extraDrop の式が上限を表す。未満杯で最上段が空く制約とその半ばを限界とする理由は式直上に残す。,22-03.csv:85:1,照合済み,未着手,
+04-0129,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,97,1,90,1,/** 持った試験管ばさみの柄を、注ぐ向きと逆の側へ振り終える所（持って行く長さに対する割合）。はみ出しを確かめ始める所より前にする。 */,一部違反,[22-03 / 一部違反] CLAMP_SWING_END_RATIO と getClampSwingScale で終点は表す。getOverflow の startMs と同じ0.5で柄の確認開始時に振り終わる必要がある制約は残す。前という表現は同時に修正する。,22-03.csv:97:1,照合済み,未着手,
+04-0130,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,185,1,175,1,/** 注ぐ間、試験管ばさみの柄を出す向き。傾けたときに柄が上を向くよう、傾ける向きと逆の側に出す。 */,一部違反,[22-03 / 一部違反] getPouringClampSide の左右分岐が向きを表す。傾斜時に柄を上へ向ける理由だけ残す。,22-03.csv:185:1,照合済み,未着手,
+04-0131,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,190,1,180,1,"/**
+ * 盤面で `heldSide` に柄を出して持っていた試験管ばさみの、注ぐ間の柄の向きを、注ぐ側に出した柄を横に縮めた倍率（-1〜1）で返す。
+ * 持っていた側が注ぐ側と逆なら、持って行き始めに柄を試験管の後ろを回して振り、-1 から 1 へ移る。
+ */",一部違反,[22-03 / 一部違反] getClampSwingScale の -1+2*easeInOutCubic とテストで倍率と反転時の動きを表す。反転を柄の横スケールで表す座標上の前提だけ必要なら残す。,22-03.csv:190:1,照合済み,未着手,
+04-0132,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,238,3,226,3,// 注ぎ終えたら、口を注ぎ先に当てたまま少し起こして流れを切り、最後のしずくが落ちてから離す。,一部違反,[22-03 / 一部違反] sinceFlowEnd/FLOW_CUT_MS と getTouchingTranslate が口を保った動きを表す。最後のしずくを待つ理由は残すが 60ms と落下70ms の差は保証とせず実装に合わせた記述にする。,22-03.csv:238:3,照合済み,未着手,
+04-0133,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,258,3,246,3,// 注ぎ先の口から、注ぎ元の側へ離れながら戻す。注ぎ先の上を通らず、栓を差す口を空けておく。,一部違反,[22-03 / 一部違反] sideRetreatPx と retreat の式で離れ方を表す。栓を入れる口を空ける制約は stopperStartMs と PourDestination の栓描画と対応するので理由だけ残す。,22-03.csv:258:3,照合済み,未着手,
+04-0134,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,275,1,261,1,"/**
+ * 道筋で、試験管と試験管ばさみが `bounds` からはみ出す量。
+ * 持ち上げた所の姿は盤面の持ち上げた試験管と同じなので、運び始めの半分と、試験管ばさみを離した後は数えない。
+ */",一部違反,[22-03 / 一部違反] getOverflow・bounds・points で検査内容は分かる。開始を touchMs/2、終了を clampReleaseMs とする理由のうち持った姿・柄の移行を除く制約を残す。離した後の除外は実装範囲に即して説明する。,22-03.csv:275:1,照合済み,未着手,
+04-0135,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,24,1,13,1,/** 口から液が出ている長さは、段の数に比例させ、出始めと出終わりの細い流れの分を足す。 */,一部違反,[22-03 / 一部違反] slotCount に比例する式は getPourTiming が示す。流量ランプ部分に固定時間を加える理由だけ FLOW_BASE_MS か式に残す。,22-03.csv:24:1,照合済み,未着手,
+04-0136,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,74,1,56,1,/** 液が出ている間に、移る量のうち出終えた割合（0〜1）。流れの太さを積み上げたもの。 */,一部違反,[22-03 / 一部違反] 0〜1の範囲は clamp01 とテストで表す。区分的な面積計算を流量の時間積分として読むための非自明な手続きの要約は getFlowedRatio の二乗・区間・FLOW_AREA 正規化に対応するので積分の説明だけ残す。,22-03.csv:74:1,照合済み,未着手,
+04-0137,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,19,1,18,1,/** 管の内側。底は浅い楕円で、立てたときの見え方（`LIQUID_BOX_STYLE` の丸み）と同じ形にする。 */,一部違反,[22-03 / 一部違反] createInterior の楕円弧の式で形は表す。立位の LIQUID_BOX_STYLE と形を一致させる非自明な依存は理由として残す。,22-03.csv:19:1,照合済み,未着手,
+04-0138,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,152,3,141,3,/** `runs` と同じ順。注ぎ出して量の無い層は、点を持たない。 */,一部違反,[22-03 / 一部違反] runs と layers の添字が対応するのは TiltedLiquid.tsx が layerRefs[index] で描く契約。空の層も保持する理由として残す。点が空という具体表現は実装に委ねる。,22-03.csv:152:3,照合済み,未着手,
+04-0139,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,177,1,163,1,"/**
+ * `tiltDeg` 度傾けた試験管の中で、`runs` の層が `amount` 段まで残っているときの形。液面と層の境目は水平にする。
+ * 座標は試験管の形の座標（幅 36・高さ 100、上が y=0）で、試験管と一緒に傾く。
+ * 傾きは試験管の回し方（CSS の rotate、時計回りが正）で、口のある上の端の中央を中心に回す。
+ * `amount` より上の層は、もう注ぎ出している。
+ * `outflowDepth` は、口から流れ出ている液の厚み（液面から測った深さ）。液面の層を少なくともこの厚みで描き、
+ * 層の残りが薄くなっても、流れと同じ色の液が口まで続いて見えるようにする。その分は下の層から取る。
+ */",一部違反,[22-03 / 一部違反] 水平面・量・空層は tilted-liquid.test.ts と実装で示す。管ローカルの寸法・時計回りの座標契約は TiltedLiquid.tsx と一致が必要。outflowDepth が薄い層の口元の色を維持するため下層の描画面積を借りる理由は残す。,22-03.csv:177:1,照合済み,未着手,
+04-0140,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,196,1,192,1,"/**
+ * 盤面を置く `main` より前に並ぶ要素（プレイ画面の見出し、チュートリアルの見出しと進み具合）の、文字とボタンの下の端（viewport の px）。
+ * 見出しの箱の下の、何も描かない余白は含めない。地のように重ねて置いた要素は並びに入らないので除く。
+ * `element` が `main` の外にあるとき（遊び方の図）と、`main` より前に何も無いときは、画面の上の端（0）。
+ */",一部違反,[22-03 / 一部違反] measureHeadingContentBottom の main/previousElementSibling/children と position 判定が処理を示す。見出しの空白余白ではなく描かれた内容を避けるため子の境界だけを採用する理由は残し、地の除外と0へのフォールバックはコード・テストで示す。,22-03.csv:196:1,照合済み,未着手,
+04-0141,frontend/src/games/water-sort/ui/board/test-tube/TestTube/GlassBack.tsx,11,1,11,1,"/**
+ * 液の後ろに見えるガラス。地より少し明るい、不透明な1色の面。
+ * 注ぐ試験管がほかの試験管の前を通るとき、後ろの液の色が透けて混ざった色の欠片に見えないよう、透かさない。
+ */",一部違反,[22-03 / 一部違反] GlassBack の不透明な fill と配置が描画を表す。注ぎ元が手前を通る時に別色が透けて試薬の欠片に見えるのを防ぐ理由は非自明で、TestTube の背景の上に Liquid を描く構成と PourSource の高い重なり順に整合。理由だけ fill の直上に残す。,22-03.csv:11:1,照合済み,未着手,
+04-0142,frontend/src/games/water-sort/ui/board/test-tube/TestTube/GlassFront.tsx,24,1,23,1,"/**
+ * 管の壁と口の縁の平らな帯、焼き付けた目盛り。壁は液の外に置き、液の色を覆わない。
+ * 壁の色は、どの液の色の横でも輪郭が消えないよう、いちばん近い薄い灰とも明るさで離す（CIELAB の明るさの差 11）。
+ */",一部違反,[22-03 / 一部違反] 壁・縁・目盛りの描画は WALL_PATH/tickTops/rect が示す。輪郭と色の識別という製品の決まりはPZL-002へ。実際の色をsRGB D65→CIELABで換算するとライト壁#94a9b4のL*=68.00、薄灰#c4c4c4との差11.16だが緑#01bd6eとの差0.33、ダーク壁#5b6f77は薄灰との差33.63・紫との差3.49。薄灰が明度で最近接という説明は成立せず削除または指標と条件を明示した計測に置き換える。,22-03.csv:24:1,照合済み,未着手,
+04-0143,frontend/src/games/water-sort/ui/board/test-tube/TestTube/TestTubeClamp.tsx,22,3,20,3,/** 柄を試験管の後ろを回して反対の側へ振る動きを、呼び出し側が動かすときの要素。 */,一部違反,[22-04 / 一部違反] Ref<SVGGElement>と44行は要素の型と位置を示す。PourSourceの60行以降が外部から振る操作の根拠。後ろを回す用途のみ公開契約として残し型の説明を削除。,22-04.csv:22:3,照合済み,未着手,
+04-0144,frontend/src/games/water-sort/ui/board/test-tube/seal-timing.ts,1,1,1,1,/** 注ぐ動きの中で栓を差すときの時刻（注ぐ動きの始まりからの ms）。 */,一部違反,[22-04 / 一部違反] TestTubeSealTimingとMs接尾辞は栓と単位を表す。PourDestinationの107〜108行がlandEndMsとstopperStartMsを渡すため注ぐ動きの開始を基準とする契約のみ残す。,22-04.csv:1:1,照合済み,未着手,
+04-0145,frontend/src/games/water-sort/ui/board/test-tube/test-tube-geometry.ts,1,1,1,1,"/**
+ * 試験管の形。試験管の箱（幅:高さ = 0.36）を、幅 36・高さ 100 の座標で描く。
+ * 4段の層をどれも同じ高さで数えられるよう、底の丸みは浅い楕円にして、下の段だけが大きく見えないようにする。
+ */",一部違反,[22-04 / 一部違反] 幅36高さ100は定数で表現済み。浅い楕円にする理由は層の数えやすさというプレイ体験の設計判断でPZL-002へ移し数値説明を削除。,22-04.csv:1:1,照合済み,未着手,
+04-0146,frontend/src/games/water-sort/ui/board/test-tube/test-tube-geometry.ts,41,1,34,1,/** 底の丸みが始まる高さ。内側と外側の丸みは、同じ高さから始まる。 */,一部違反,[22-04 / 一部違反] TUBE_BOTTOM_ARC_TOPの式は開始高さを表す。GlassFrontの内外パスが同じ値を使うという幾何制約のみ当該共有定数に残す。,22-04.csv:41:1,照合済み,未着手,
+04-0147,frontend/src/games/water-sort/ui/board/test-tube/test-tube-geometry.ts,56,1,47,1,/** 液面の高さ（箱の上端からの割合、0〜1）。`filledSlots` は満たした段の数。 */,一部違反,[22-04 / 一部違反] filledSlotsは名前が表す。上端基準の0〜1という座標契約は名前に含めるか残し引数説明を削除。,22-04.csv:56:1,照合済み,未着手,
+04-0148,frontend/src/games/water-sort/ui/board/test-tube/test-tube-geometry.ts,63,1,54,1,/** 口の高さ（箱の上端からの割合）。傾けた液は、ここまで寄ってからあふれる。 */,一部違反,[22-04 / 一部違反] 口の割合はTUBE_MOUTH_RATIOの名前と式で読める。tilted-liquid.tsのNECK_TOPとtilted-liquid.test.tsの口到達確認が境界の用途を示す。物理モデル上の流出境界という意味だけ残す。,22-04.csv:63:1,照合済み,未着手,
+04-0149,frontend/src/games/water-sort/ui/board/test-tube/test-tube-geometry.ts,81,1,70,1,"/**
+ * 右に柄を出した試験管ばさみの、柄の先の2つの角（下の角、上の角）。試験管ばさみは柄をこの2点へ描き、
+ * 注ぐ動きは、この2点で見出しや画面の端にはみ出さないかを確かめる。
+ */",一部違反,[22-04 / 一部違反] 下・上の順序はTestTubeClampの分割代入で明示可能。描画とpour-path.tsのgetOverflowが同じ点を参照するため両者の幾何契約を残し位置説明を削除。,22-04.csv:81:1,照合済み,未着手,
+04-0150,frontend/src/games/water-sort/ui/lab-scene-colors.ts,1,1,1,1,"/**
+ * 理科室の地と飾りの色。壁・試験管立て・実験台・流しの戸棚は、地・盤面の後ろ・遊び方の図と別々の要素に描くので、
+ * それぞれの一番外の要素にこのクラスを付けて同じ色を読む。
+ * どの色も彩度を低く抑える。試験管の後ろとまわりに来る壁・木・戸棚の色は、明るさを試験管の壁（`GlassFront`）より明るく
+ * ガラス（`GlassBack`）より暗い間に収め、試験管の輪郭が地から浮くようにする。試験管より下に置く実験台の縁だけは、盤面の下の端を締めるために暗くする。
+ * 実験台の下の戸棚の前の面は、壁と見分けられるよう壁より少しだけ暗くし、その上に置く補助の文字も読める明るさに留める。
+ */",一部違反,[22-04 / 一部違反] WaterSortGround・RackScene・FigureGround・DeadlockFigureの参照から共通CSS変数を使う理由が確認できる。低彩度と背景・ガラスの明度関係はPZL-002のプレイ体験の設計基準へ移す。色の説明と変数使用手順を整理する。,22-04.csv:1:1,照合済み,未着手,
+04-0151,frontend/src/games/water-sort/ui/use-water-sort-sound-effects.ts,61,1,56,1,/** 注ぎ終えた注ぎ先の液面が1〜4段のときの、注ぐ音の高さ（半音の数）。満ちるほど管の空洞が短くなり、響きが高くなる。 */,一部違反,[22-04 / 一部違反] 配列とgetPourDropPlaybackRate及び音高テストが段数・半音を表す。空洞の短さを音高へ反映する設計意図はPZL-002へ移す。実際の素材が物理的な共鳴であるとは断定しない。,22-04.csv:61:1,照合済み,未着手,
