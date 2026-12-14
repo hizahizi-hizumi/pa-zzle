@@ -35,7 +35,7 @@ ignore = [
     # Docstring は強制しない
     "D",
 
-    # Ruff Formatter と併用するため除外
+    # Ruff Formatter と重複・競合しうる規則
     "W191",
     "E111",
     "E114",

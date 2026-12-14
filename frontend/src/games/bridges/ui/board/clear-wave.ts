@@ -5,7 +5,6 @@ import {
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 
-/** 着いた音と最初の鐘を聞き分けられるだけ離す。 */
 const CLEAR_START_AFTER_LANDING_MS = 40;
 const CLEAR_START_WITHOUT_ORIGIN_MS = 80;
 

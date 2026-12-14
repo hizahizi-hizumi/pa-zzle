@@ -8,7 +8,7 @@ comment,frontend/styles/globals.css,7,3,,適合,生成書体とFontsourceの文�
 comment,frontend/styles/globals.css,14,3,,適合,roundによる整数px化を選ぶ理由。式の言い換えではなく画素境界との関係。維持
 comment,frontend/styles/globals.css,109,3,,違反,keyframes内のvar参照とTutorialCue.tsxの方向別クラスで表現済み。削除
 comment,frontend/styles/globals.css,226,3,,違反,額の用途はDESIGN.mdの額節とframe-edge/frame-matの名前に置かれている。具体画面間の共通化の意図は画面文書へ、コメント削除
-comment,frontend/styles/globals.css,314,1,,要追加確認,固定SHAのCSSはdata-dnd-draggingとfixedを使用しPortal側と整合。mobile Safariで非同期適用される事実は再現記録未確認。Safariの実機記録を確認し理由のみ維持。
+comment,frontend/styles/globals.css,314,1,,一部違反,固定SHAのCSSはdata-dnd-draggingとfixedを使用しPortal側と整合。mobile Safariで非同期適用される事実は再現記録未確認。Safariの実機記録を確認し理由のみ維持。 2026-12-14 最終処置: 91720f84の導入差分、GameSelectionOrderPanel.tsxのdocument.bodyへのPortal、CSSのfixedと位置変数を確認。mobile Safariの非同期適用を再現できる環境はないため断定を除き、配置をライブラリの注入スタイルから独立させる理由を残す。
 comment,frontend/tsconfig.json,3,5,,違反,lib/target/module等の設定群の見出しであり設定名から読める。削除
 comment,frontend/tsconfig.json,12,5,,違反,moduleResolution bundler等の設定の言い換え。削除
 comment,frontend/tsconfig.json,18,5,,違反,strict等の設定をBest practicesと分類するだけで理由なし。削除
@@ -32,5 +32,5 @@ comment,frontend/vitest.config.ts,8,1,,一部違反,対象ディレクトリ列�
 comment,frontend/vitest.config.ts,17,3,,違反,defineのfalseとvite.config.tsの同名定義で表現済み。削除
 comment,frontend/vitest.config.ts,32,9,,適合,f59278b3f4d92fb25cf3fabd193c6c0ef32807efの本文・設定差分に外部化時にViewを描画できない根拠あり。現行BridgesPlayView.test.tsxもreact-routerのMemoryRouterを使用。inline採用の非自明な理由なので維持。再現試験は未実施。
 comment,frontend/vitest.config.ts,41,11,,一部違反,c585afc2c2f8d26d6b543414e6a51a3857056e61の本文にVM内の探索が遅く既定制限時間を超えた記録あり。数倍の計測値は未確認なので削り、制限時間超過回避の理由のみ残す。
-comment,frontend/vitest.config.ts,51,11,,要追加確認,c585afc2c2f8d26d6b543414e6a51a3857056e61でdomをvmForksへ分離した事実は確認。jsdom初期化が時間の大半を占める測定値は本文にない。計測ログまたは比較計測を確認し理由を確定。
+comment,frontend/vitest.config.ts,51,11,,一部違反,c585afc2c2f8d26d6b543414e6a51a3857056e61でdomをvmForksへ分離した事実は確認。jsdom初期化が時間の大半を占める測定値は本文にない。計測ログまたは比較計測を確認し理由を確定。 2026-12-14 最終処置: 初期化負荷を抑えるための採用理由だけに短縮。未確認の時間割合は廃棄。
 file,frontend/wrangler.jsonc,,,,候補なし,構文確認でコメントなし。

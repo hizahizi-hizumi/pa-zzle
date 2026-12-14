@@ -12,10 +12,7 @@ const rejectedPieceShakeTiming: RejectionShakeTiming = {
   easing: "ease-in-out",
 };
 
-/**
- * 升の幅に対する揺れ幅。駒が隣の升へかからない最大の振れ幅（升と駒の幅の差の半分ほど）にとどめ、
- * 往復の回数を増やして時間で見えやすさを補う。
- */
+/** 隣の升へのはみ出しを抑え、往復の回数で見えやすさを補う。 */
 const rejectedPieceShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
   { transform: "translateX(-6%)" },

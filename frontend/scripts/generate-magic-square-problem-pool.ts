@@ -122,11 +122,6 @@ function polish(
   };
 }
 
-/**
- * レベルごとの盤面の内訳と、巡回する生成条件。2つの盤面を許すレベルは半分ずつ。生成条件は、難易度の調査でそのレベルに
- * 当たる割合が高かったもの（L2 は 4×4 の T2 add0・T3 add1・T2 add1 と 5×5 の T2 add1・add2・add0、L3 は T2 の磨き、
- * L4 は T3 の L4 向けの磨き、L5 は T3 の L5 向けの磨き）。
- */
 const levelPlans = {
   "1": { shares: { 4: 1 }, conditions: [addBack(4, 1, 0)] },
   "2": {
@@ -366,10 +361,7 @@ function jobIdOf({ conditions, index }: Job) {
   return formatMagicSquareCandidateId(conditions, index);
 }
 
-/**
- * 磨く候補は1つ 0.2〜0.5 秒かかるので子プロセスで作る。戻す候補は数ミリ秒で、子プロセスを立ち上げる時間
- * （4×4 は全部の魔方陣を数える時間も）の方が長いので、このプロセスで作る。
- */
+/** 磨く候補だけを子プロセスへ分け、軽い候補では起動の負荷を避ける。 */
 async function ensureGenerated(
   jobs: readonly Job[],
   cache: CandidateCache,

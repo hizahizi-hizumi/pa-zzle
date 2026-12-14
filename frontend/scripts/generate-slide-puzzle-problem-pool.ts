@@ -19,11 +19,7 @@ const outputPath = new URL(
   "../src/games/slide-puzzle/problem/problem-pool.json",
   import.meta.url,
 );
-/**
- * 1 問あたりの探索上限。4×4 は一様ランダムに近い盤面でも数秒で解けるので、評価不能を実質的に出さない大きさにする。
- * 5×5 は撹拌 80 手以下でも長く掛かる候補があるので、数十秒で打ち切り、評価不能として捨てる（難易度再設計調査 §4.3）。
- * 3×3 は全配置の表を引くので上限を使わない。
- */
+/** 5×5 の長い探索を打ち切り、候補生成が滞らないようにする（難易度再設計調査 §4.3）。 */
 const nodeLimitByBoardSize: Record<SlidePuzzleBoardSize, number | undefined> = {
   3: undefined,
   4: 500_000_000,

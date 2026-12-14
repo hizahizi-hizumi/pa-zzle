@@ -35,7 +35,7 @@
 "comment","frontend/src/games/tsume-shogi/ui/tsume-shogi-tone.ts","107","3","","違反","白札を使わず駒を浮かせる外観方針はPZL-009へ。覆った駒が透けないことは不透明な背景とPromotionPickerの描画で表す。"
 "comment","frontend/src/games/tsume-shogi/ui/tsume-shogi-tone.ts","115","3","","違反","clearGlowの用途と一度の照りはSquareButtonとクリア演出の実装で読める。削除。"
 "comment","frontend/src/games/tsume-shogi/ui/tsume-shogi-tone.ts","118","3","","違反","matedPieceTiltの名前とSquareButtonのmated条件の言い換え。削除。"
-"comment","frontend/src/games/tsume-shogi/ui/use-rejected-piece-feedback.ts","15","1","","要追加確認","隣の升にかからないという振幅の制約は有用だが、幅の差の半分ほどが最大との記述と6%の関係を全表示寸法で未検証。盤・持駒・遊び方の選択駒の寸法と照合し、根拠が成立すれば理由のみ残す。"
+comment,frontend/src/games/tsume-shogi/ui/use-rejected-piece-feedback.ts,15,1,,一部違反,隣の升にかからないという振幅の制約は有用だが、幅の差の半分ほどが最大との記述と6%の関係を全表示寸法で未検証。盤・持駒・遊び方の選択駒の寸法と照合し、根拠が成立すれば理由のみ残す。 2026-12-14 最終処置: 隣の升へのはみ出しを抑える意図と往復の理由だけ残し、最大振幅の保証を削除。
 "comment","frontend/src/games/tsume-shogi/ui/use-rejected-piece-feedback.ts","29","1","","一部違反","低減時の点滅時間は名前と分岐で読めるため削る。揺れ520msに対して240msを同程度とする理由は根拠不足で、必要なら確認して時間の選択理由のみ残す。"
 "comment","frontend/src/games/tsume-shogi/ui/use-rejected-piece-feedback.ts","32","1","","違反","引数の役割はquerySelector呼び出し、戻り値はflashingの名前と型で表せる。削除。"
 "comment","frontend/src/games/tsume-shogi/ui/use-tsume-shogi-sound-effects.ts","45","1","","違反","玉方の応手音を攻方より控えめにする体験上の決まりはPZL-009へ。音の生成元tsume_shogi_sounds.pyの応手音のフィルタ処理とも対応。"

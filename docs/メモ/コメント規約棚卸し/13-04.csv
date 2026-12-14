@@ -56,8 +56,8 @@ record_type,path,line,column,candidate_id,verdict,reason_and_action
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","61","3","","違反","startStateの初期化・再生成の契約はuseTouchableExampleとテストへ"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","67","1","","違反","まだ・もうの文言選択の意図は遊び方の文言仕様へ"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","70","1","","違反","valueUnitStyleの値と本番の札の寸法契約は共通定数で表す"
-"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","75","1","","要追加確認","clamp(12px, 28cqmin, 18px) と bottom: calc(100% + 4px) はコードで表現済み。狭幅での2桁表示・指との非重複の根拠は実画面確認または既存証跡が必要。理由部分を未確定とする。"
-"comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","88","1","","要追加確認","12px・top/right の値はコードで表現済み。札幅29pxや隣の札との重複回避は実画面・計測証跡の確認が必要。理由部分を未確定とする。"
+comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,75,1,,一部違反,"clamp(12px, 28cqmin, 18px) と bottom: calc(100% + 4px) はコードで表現済み。狭幅での2桁表示・指との非重複の根拠は実画面確認または既存証跡が必要。理由部分を未確定とする。 2026-12-14 最終処置: 数字や操作の手がかりに重ねない配置意図だけ残し、寸法・未測定の比較を削除。"
+comment,frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx,88,1,,違反,12px・top/right の値はコードで表現済み。札幅29pxや隣の札との重複回避は実画面・計測証跡の確認が必要。理由部分を未確定とする。 2026-12-14 最終処置: 寸法と配置はコードで表現済み、旧字面測定値を維持しないため削除。
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","99","1","","違反","listRegionCellIndexesの名前と二重Array.fromで表現済み"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","111","1","","違反","valueVerdictsの対応表と型で表現済み"
 "comment","frontend/src/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample.tsx","121","1","","違反","盤面ごとの操作と手がかりの表示はGAME-007、描画・TouchableExample.test.tsxへ"
@@ -141,7 +141,7 @@ record_type,path,line,column,candidate_id,verdict,reason_and_action
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","67","1","","違反","besideColumnCountBySize の表、列数テストで表現済み。盤面と区別する設計判断は正本文書へ。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","77","1","","一部違反","BESIDE_VALUE_WIDTH=3.5rem と札の高さはコードで読める。48pxの丸い操作ボタンを収める制約は MagicSquareMemoToggle の size-12 と対応するため理由だけ残す。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","80","1","","違反","getTrailingSlotCount の名前と remainder===0 ? columnCount : columnCount-remainder が説明する。削除。"
-"comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","86","1","","要追加確認","rowCount>=5 とmax-height:600pxのh-9で縮小条件は読める。320pxで29.3pxを下回らないという比較の実測・レイアウト証跡は未確認。値の説明を削り理由を確認する。"
+comment,frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx,86,1,,一部違反,rowCount>=5 とmax-height:600pxのh-9で縮小条件は読める。320pxで29.3pxを下回らないという比較の実測・レイアウト証跡は未確認。値の説明を削り理由を確認する。 2026-12-14 最終処置: 盤面に高さを回す理由のみ残し、具体寸法の比較を削除。
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","93","1","","違反","getValueFaceStyle の switch と tone・shadow、PZL-014の使用済みの数の契約で表現済み。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","117","1","","違反","index+1、state別の描画と aria-pressed/disabled、本番 onEnterValue の操作規則、PZL-014とテストに重複。削除。"
 "comment","frontend/src/games/magic-square/ui/MagicSquareNumberPad.tsx","135","3","","一部違反","id比較による一度だけの揺れは実装から読める。復元された過去の通知で揺らさないため初期値を rejection?.id にする理由だけ残す。"

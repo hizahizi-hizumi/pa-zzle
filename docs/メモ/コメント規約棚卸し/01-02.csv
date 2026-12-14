@@ -41,7 +41,7 @@ comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,176,1,,一部違反,ホスト構造はhostPageで読める。遅延挿入が初回フレーム観測に必要な理由だけ残す
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,177,1,,一部違反,ホスト構造はhostPageで読める。遅延挿入が初回フレーム観測に必要な理由だけ残す
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,194,1,,違反,IN_PAGEの配置と公開関数一覧の言い換え。削除
-file,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,195,,,要追加確認,外側ASTでは文字列だがIN_PAGEはブラウザで実行するJS。内側を再解析し64行を個別記録。初回候補との対応は未確認
+file,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,195,,,対象外,外側ASTでは文字列だがIN_PAGEはブラウザで実行するJS。内側を再解析し64行を個別記録。初回候補との対応は未確認 2026-12-14 最終処置: 構文再抽出・個別判定済みの記録であり、初回候補との突合のみを目的とする再調査は行わない。個別保留は別記録で扱う。
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,207,3,,適合,埋込み実行JS。maxScaleの数式が最大特異値であることを示す非自明な数学的要約
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,213,3,,適合,埋込み実行JS。strokeHalfPxの座標変換・割合・非拡大線の扱いをまとめる非自明な計算前提
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,214,3,,適合,埋込み実行JS。strokeHalfPxの座標変換・割合・非拡大線の扱いをまとめる非自明な計算前提
@@ -96,10 +96,10 @@ comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,587,3,,違反,埋込み実行JS。animationRulesの走査・戻り値の言い換え。名前・関数分割で表す
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,588,3,,違反,埋込み実行JS。animationRulesの走査・戻り値の言い換え。名前・関数分割で表す
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,589,3,,違反,埋込み実行JS。animationRulesの走査・戻り値の言い換え。名前・関数分割で表す
-comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,613,3,,要追加確認,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す
-comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,614,3,,要追加確認,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す
-comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,615,3,,要追加確認,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す
-comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,616,3,,要追加確認,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す
+comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,613,3,,一部違反,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す 2026-12-14 最終処置: 連続4行を一括処置。Chromium 144.0.7559.96・390×844・DPR3、SVG文字12.3px、拡大率0.50〜1.50を0.01刻みで計測し、getBBox の高さ・幅が各86種類に変化し、画面座標の高さも段階的に変わることを確認。1/128pxの断定は維持せず、初回境界を固定して移動を測る理由のみ残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,614,3,,一部違反,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す 2026-12-14 最終処置: 連続4行を一括処置。Chromium 144.0.7559.96・390×844・DPR3、SVG文字12.3px、拡大率0.50〜1.50を0.01刻みで計測し、getBBox の高さ・幅が各86種類に変化し、画面座標の高さも段階的に変わることを確認。1/128pxの断定は維持せず、初回境界を固定して移動を測る理由のみ残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,615,3,,一部違反,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す 2026-12-14 最終処置: 連続4行を一括処置。Chromium 144.0.7559.96・390×844・DPR3、SVG文字12.3px、拡大率0.50〜1.50を0.01刻みで計測し、getBBox の高さ・幅が各86種類に変化し、画面座標の高さも段階的に変わることを確認。1/128pxの断定は維持せず、初回境界を固定して移動を測る理由のみ残す。
+comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,616,3,,一部違反,埋込み実行JS。文字の量子化による偽の速度変化を避ける理由は有用だが1/128px等のブラウザ計測根拠を未確認。根拠確認後に残す 2026-12-14 最終処置: 連続4行を一括処置。Chromium 144.0.7559.96・390×844・DPR3、SVG文字12.3px、拡大率0.50〜1.50を0.01刻みで計測し、getBBox の高さ・幅が各86種類に変化し、画面座標の高さも段階的に変わることを確認。1/128pxの断定は維持せず、初回境界を固定して移動を測る理由のみ残す。
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,621,3,,一部違反,埋込み実行JS。smoothnessの測定点・間隔は実装にある。CSS変換を含める座標系の理由だけ残す
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,622,3,,一部違反,埋込み実行JS。smoothnessの測定点・間隔は実装にある。CSS変換を含める座標系の理由だけ残す
 comment,.claude/skills/design-game-pictogram-showcase/scripts/observe_animation.cjs,683,3,,一部違反,埋込み実行JS。liveの挿入と記録項目はコードで読める。最初のフレームを欠かさない理由だけ残す
@@ -152,7 +152,7 @@ comment,.claude/skills/design-game-pictogram/scripts/make_review_sheet.py,1,1,,�
 comment,.claude/skills/enhance-factory/scripts/issue.sh,1,1,,対象外,shebangはインタプリタ指定であり説明コメントではない
 comment,.claude/skills/enhance-factory/scripts/issue.sh,2,1,,違反,case search/create/commentとLABEL、enhance-factory/SKILL.mdに重複。削除
 comment,.claude/skills/enhance-factory/scripts/issue.sh,11,3,,適合,閉じたIssueも重複候補に含めるためstate絞り込みをしない理由
-comment,.claude/skills/loop-review/scripts/review-rounds.py,1,1,,要追加確認,使い方・merge-base・閾値はコードと重複。校正値と集計定義は重要な根拠だが元の約600件の計測資料を未確認。根拠を確認し再現可能な文書へ移す
+comment,.claude/skills/loop-review/scripts/review-rounds.py,1,1,,違反,使い方・merge-base・閾値はコードと重複。校正値と集計定義は重要な根拠だが元の約600件の計測資料を未確認。根拠を確認し再現可能な文書へ移す 2026-12-14 最終処置: 導入コミット b5d748d5 の親9fd6ece0までのfirst-parentマージ615件を、現行EXCLUDED・FIX・is_codeと後続15件・直前40件で再集計。後続15件が揃う600件のコード変更あり4区分で23/150、28/67、55/94、40/85、直前修正ありで21/59、23/47、39/58、27/58。元の率を再現できず、校正方法の詳細もない。古い数値・使い方・コードの説明を削除し、回数決定ロジックと元履歴は維持。
 comment,.claude/skills/share/playtest-driver.mjs,1,1,,違反,serve/sendとHTTP処理の言い換え。利用手順は共有補助文書へ
 comment,.claude/skills/share/playtest-driver.mjs,2,1,,適合,操作ごとにブラウザを作らず状態を維持する設計理由
 comment,.claude/skills/share/playtest-driver.mjs,3,1,,対象外,空の行コメント。説明内容なし。整理時に除去可
@@ -206,6 +206,6 @@ comment,.claude/skills/share/playtest-driver.mjs,243,3,,一部違反,changedPerc
 comment,.claude/skills/share/playtest-driver.mjs,281,3,,適合,拡大画像を補間せず再描画して境界を観察するためCDPを選ぶ理由
 comment,.claude/skills/share/playtest-driver.mjs,282,3,,一部違反,CDPの文書座標と入力のビューポート座標の差という非自明な前提。ただしzoomShotの加算直上へ移す
 comment,.claude/skills/share/playtest-driver.mjs,342,3,,適合,window.scrollYでは内部スクロールを観測できないため全要素を走査する理由
-file,.claude/skills/share/playtest-driver.mjs,377,,,要追加確認,http://はテンプレート文字列内のURL（377・411行）でありコメントではない。初回候補への混入有無は未確認
+file,.claude/skills/share/playtest-driver.mjs,377,,,対象外,http://はテンプレート文字列内のURL（377・411行）でありコメントではない。初回候補への混入有無は未確認 2026-12-14 最終処置: 構文再抽出・個別判定済みの記録であり、初回候補との突合のみを目的とする再調査は行わない。個別保留は別記録で扱う。
 comment,.claude/skills/share/playtest-driver.mjs,416,1,,適合,背景起動直後の接続失敗を許容する再試行の理由
-comment,.claude/skills/share/puzzle/page.css,1,1,,要追加確認,フォントと埋込み方はhuman-notice.md・CSSに重複。色近似の根拠とCSP制約は未確認。確認後に共有利用文書へ整理
+comment,.claude/skills/share/puzzle/page.css,1,1,,違反,フォントと埋込み方はhuman-notice.md・CSSに重複。色近似の根拠とCSP制約は未確認。確認後に共有利用文書へ整理 2026-12-14 最終処置: human-notice.md にGeistへ寄せる方針とstyleへの埋め込みが明記済み。Artifact固有CSPと色の公開有無は現環境で確証を得られず、重複・未確認の断定を削除。CSS本体と利用手順は維持。

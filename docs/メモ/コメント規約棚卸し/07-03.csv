@@ -64,7 +64,7 @@ comment,frontend/scripts/parking-jam-difficulty-plans.ts,1,1,,一部違反,T3の
 comment,frontend/scripts/parking-jam-difficulty-plans.ts,13,3,,違反,unplacedの意味は判別子をunlistedLeverCombination等に改名して表す。153〜155行で対応を確認。
 comment,frontend/scripts/parking-jam-difficulty-plans.ts,15,3,,違反,unsupportedの意味は判別子と型で表す。156〜157行で対応を確認。
 comment,frontend/scripts/parking-jam-difficulty-plans.ts,28,1,,一部違反,30行の条件は名前・テストで表す。挑戦がほぼないという提供範囲の設計意図は難易度文書へ。
-comment,frontend/scripts/parking-jam-difficulty-plans.ts,33,1,,要追加確認,35行の閾値はコードで確認。0.3%未満の元集計と代表未確認の根拠を調査文書・候補空間集計で追加照合し、根拠を文書へ移す。
+comment,frontend/scripts/parking-jam-difficulty-plans.ts,33,1,,違反,35行の閾値はコードで確認。0.3%未満の元集計と代表未確認の根拠を調査文書・候補空間集計で追加照合し、根拠を文書へ移す。 2026-12-14 最終処置: 未検証の深い依存関係を出さない方針は PZL-007、深さ閾値はコードを正とし、旧集計値を削除。
 comment,frontend/scripts/parking-jam-difficulty-plans.ts,65,1,,違反,未検証の仮説であり規約の事実要件を満たさない。難易度5段階調査7章・D+gの仮説として保持しコードから移す。
 comment,frontend/scripts/parking-jam-difficulty-plans.ts,123,1,,違反,dependencyLeverOfと127行の言い換え。削除。
 comment,frontend/scripts/parking-jam-difficulty-plans.ts,130,1,,違反,misreadLeverOfと134行の言い換え。削除。

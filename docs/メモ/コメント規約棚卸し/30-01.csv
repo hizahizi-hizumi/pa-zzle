@@ -76,10 +76,10 @@ comment,frontend/src/views/NotFoundView/jigsawLayout.ts,108,1,,違反,lastCell�
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,134,1,,一部違反,stackHeightInPiecesは高さ比を示す。スクロール不要を狙う理由は残せるが7.1で必ず収まるとは限らず、実際のstackHeight分岐に即して限定する。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,137,1,,適合,2.74という比率は0の字面を斜め2セルで覆う幾何の理由。fontSizeとzeroCenterの式に対応し、単なる値の説明ではない。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,139,1,,一部違反,verticalPairInkInsetは幅調整の余白であり文字サイズ自体ではない。幅をセルに収める理由をfontSizeのMath.min側へ移す。
-comment,frontend/src/views/NotFoundView/jigsawLayout.ts,141,1,,要追加確認,Digit404.tsxでZen Kaku Gothic New Boldを確認。PR #442は画面寸法別の成立検証を報告するが、字面比率0.41等の原測定値は記載していない。フォント実測または計測記録が必要。
+comment,frontend/src/views/NotFoundView/jigsawLayout.ts,141,1,,一部違反,Digit404.tsxでZen Kaku Gothic New Boldを確認。PR #442は画面寸法別の成立検証を報告するが、字面比率0.41等の原測定値は記載していない。フォント実測または計測記録が必要。 2026-12-14 最終処置: フォント依存の局所前提のみ残し、実測保証を求めない。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,147,1,,一部違反,textScaleBasePieceSizeは等倍基準と読める。盤面に釣り合うという選択理由はtextScale計算へ、画面方針ならSCR-007へ。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,149,1,,違反,headingBandHeightは行高の値。text-screen-titleの等倍行高との依存を名前または共有値で表す。
-comment,frontend/src/views/NotFoundView/jigsawLayout.ts,151,1,,要追加確認,linkLabelInkの128×18は実際のラベルとtext-body semiboldに対応。PR #442は凹みが字面に入らない確認を報告するが、字面寸法そのものの原測定値は記載していない。フォント実測または計測記録が必要。
+comment,frontend/src/views/NotFoundView/jigsawLayout.ts,151,1,,一部違反,linkLabelInkの128×18は実際のラベルとtext-body semiboldに対応。PR #442は凹みが字面に入らない確認を報告するが、字面寸法そのものの原測定値は記載していない。フォント実測または計測記録が必要。 2026-12-14 最終処置: 文字列・書体変更時の字面寸法の依存を残し、実測保証を求めない。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,154,1,,違反,linkLabelClearanceの用途は名前とkeepOutの計算で表す。削除。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,167,1,,違反,純粋なseed付きレイアウトの決定性はNotFoundView.test.tsxの同じ領域とシードのテストが直接保証する。
 comment,frontend/src/views/NotFoundView/jigsawLayout.ts,242,1,,違反,arrangeBoard内のzeroCenterY・looseTop・headingCenterY・linkTop・gridの計算の言い換え。レイアウト手順の名前付き分割で表す。
@@ -158,7 +158,7 @@ comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectio
 comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,83,1,,適合,物理indexをWeakMapに保持するため並べ替え時に旧位置の近さを消す必要がある。clearVisualProximityの呼出と整合。
 comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,107,3,,適合,中央の周への再配置の前後で視覚近接値を等しくする理由。middleLapShiftを足す式の制約。
 comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,110,3,,一部違反,近い要素と以前近かった要素だけを更新する手順はnear集合で表す。15周の複製全部を更新しない理由だけ残す。
-comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,180,3,,要追加確認,restingSlideとGameSelectionSlideのwholeSheet分岐、aee40342の台紙SVGによる描画負荷と描き置き採用の経緯を確認。390×844・dsf3の22ms/0.4msの原計測値は確認できないため要追加確認。過去の経緯ではなく現行の選択理由を残し、計測記録へ接続する。
+comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,180,3,,一部違反,restingSlideとGameSelectionSlideのwholeSheet分岐、aee40342の台紙SVGによる描画負荷と描き置き採用の経緯を確認。390×844・dsf3の22ms/0.4msの原計測値は確認できないため要追加確認。過去の経緯ではなく現行の選択理由を残し、計測記録へ接続する。 2026-12-14 最終処置: 再描画を避ける現行の実装理由だけ残し、未確認の旧計測値を削除。
 comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,285,3,,適合,PR #880のiPhone実機記録と35c263feに端から戻るときscrollendが通知されないことが明記される。settleAfterScrollのタイマーによる代替判定の理由として残す。
 comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,321,5,,違反,mouse以外を早期returnする条件とrecenterScrollの呼出で表す。指が触れている間の制約は実機根拠が確認できた箇所に集約。
 comment,frontend/src/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel.tsx,354,7,,適合,縦操作を額内スクロール意図として扱うためクリック抑止する理由。suppressClickのY方向閾値に対応。

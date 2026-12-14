@@ -311,9 +311,7 @@
   }
 }
 
-/* The sortable overlay lives in the viewport, outside the transformed dialog.
-   Keep its placement independent of dnd-kit's dynamically injected styles,
-   which may be applied asynchronously on mobile Safari. */
+/* Keep the portaled overlay in viewport coordinates, independently of dnd-kit's injected styles. */
 .game-selection-drag-overlay:not([data-dnd-dragging]) {
   display: none;
 }

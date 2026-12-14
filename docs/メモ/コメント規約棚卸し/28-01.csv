@@ -6,13 +6,13 @@ comment,frontend/src/lib/app-launch.ts,104,1,,違反,resetAppLaunchと_private�
 file,frontend/src/lib/app-launch.ts,,,,確認済み,基準SHAの区分内2番、全112行。TypeScript構文木のトークン間コメント1件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。
 comment,frontend/src/lib/audio/audio-context.ts,1,1,,一部違反,共有AudioContext・出力・購読方法の列挙はgetAudioContext/getAudioOutputと各利用側から読めるため削除。操作内での生成・メディア再生という制約はaudio-context.ts 173–188行とsound-effects.test.ts 457–481行で裏付け、54行と173行の該当処理に集約する。MDN Autoplay guide https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
 comment,frontend/src/lib/audio/audio-context.ts,11,1,,違反,48kHz固定の理由は全BGMのloopLengthの単位との一致にあるが、同梱全音源と同じという説明は不正確。BGM3本は48kHz、FLAC134本のSTREAMINFOは48kHz127本・44.1kHz7本（水ソートのpour-drop-1等）。decodeAudioDataは再標本化する（https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData）。BGMのサンプル数契約を根拠に書き直す。
-comment,frontend/src/lib/audio/audio-context.ts,13,1,,要追加確認,コンプレッサの選択と音割れ防止の理由は必要。W3C Web Audio 1.0 https://www.w3.org/TR/webaudio-1.0/ のmakeup gainから0.6×8×(1−1/20)=4.56dBを確認。単位と全音経由はコードで表現済み。最大音量・同時発音でピーク−1dBFS以下を保証する計測資料が確認できない（attack=1msもある）。最大条件の実出力を確認し、保証できない記述を除く。
+comment,frontend/src/lib/audio/audio-context.ts,13,1,,一部違反,コンプレッサの選択と音割れ防止の理由は必要。W3C Web Audio 1.0 https://www.w3.org/TR/webaudio-1.0/ のmakeup gainから0.6×8×(1−1/20)=4.56dBを確認。単位と全音経由はコードで表現済み。最大音量・同時発音でピーク−1dBFS以下を保証する計測資料が確認できない（attack=1msもある）。最大条件の実出力を確認し、保証できない記述を除く。 2026-12-14 最終処置: 圧縮・補償ゲインの理由を残し、未計測のピーク保証などを削除。
 comment,frontend/src/lib/audio/audio-context.ts,54,1,,適合,生成タイミングに対するブラウザの自動再生制約を呼出側に伝える必要がある。sound-effects.test.ts 457–481行の生成遅延、background-music.test.ts 381–405行の操作前後とMDN自動再生ガイドで裏付け。残す。
 comment,frontend/src/lib/audio/audio-context.ts,117,1,,適合,statechangeを購読してresumeの明示呼出以外のrunning遷移も知らせる理由。68行と100–122行で確認。単なるnotifyIfRunningの言い換えではなく自発的状態遷移も対象とする契約を残す。
 comment,frontend/src/lib/audio/audio-context.ts,130,1,,一部違反,複数登録可はSetとlistenForUnlockのガードで分かるため削除。消音時に生成しない理由は191–198行とsound-effects.test.ts 282–302行、background-music.test.ts 995–1015行で裏付け。判定は個々のfalseでなく全wantsAudioがfalseの場合なのでその点を明確にして173行側に残す。
 comment,frontend/src/lib/audio/audio-context.ts,153,1,,適合,callbackのAudioContextがrunningとは限らないことは型から読めず、resumeAudioContextが非同期で173–188行が直後にgestureListenersを呼ぶことから確認。wantsUnlockによる通知条件もAPIの前提として必要。残す。
 comment,frontend/src/lib/audio/audio-context.ts,253,3,,適合,OfflineAudioContextを使う非自明な理由。操作前の取得・復号をaudio-context.ts 217–255行とbackground-music.test.ts 390–403行で確認。音声出力の自動再生制約を避けるという説明を残す（作成そのものが禁止ではなく出力開始の制約と正確化）。
-file,frontend/src/lib/audio/audio-context.ts,,,,要追加確認,基準SHAの区分内3番、全256行。TypeScript構文木のトークン間コメント8件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。個別の要追加確認1件。
+file,frontend/src/lib/audio/audio-context.ts,,,,対象外,基準SHAの区分内3番、全256行。TypeScript構文木のトークン間コメント8件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。個別の要追加確認1件。 2026-12-14 最終処置: 個別コメントの判定に統合し、ファイル単位の重複確認を終了。
 comment,frontend/src/lib/audio/background-music-setting.test.ts,7,1,,違反,importBackgroundMusicSettingのresetModulesと設定モジュールのcreateStoredVolumeSettingおよび保存値別テストで表現済み。削除。
 file,frontend/src/lib/audio/background-music-setting.test.ts,,,,確認済み,基準SHAの区分内4番、全51行。TypeScript構文木のトークン間コメント1件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。
 file,frontend/src/lib/audio/background-music-setting.ts,,,,候補なし,基準SHAの区分内5番、全14行。TypeScript構文木のトークン間コメント0件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。
@@ -39,7 +39,7 @@ comment,frontend/src/lib/audio/background-music.ts,98,3,,違反,fadedAtとfadeOu
 comment,frontend/src/lib/audio/background-music.ts,104,1,,一部違反,素材3曲のffmpeg ebur128計測は−18.4LUFS、gain0.198×0.25と仕様上の約4.56dB補償で約−40LUFS、最大約−28LUFS。最大時ピークも素材のtrue peak−2.4dBFS以下と減衰から閾値−8dBより小さい。効果音より奥に置く製品意図はDESIGN.md 254行に正本あり。gain比約20.76dBと設定算出の技術的根拠だけ残し、聴感の保証と重複方針を削除。
 comment,frontend/src/lib/audio/background-music.ts,111,1,,適合,瞬時変更を避ける理由は名前だけでは分からない。applyBackgroundMusicVolumeのsetTargetAtTimeと連続音のgain平滑化に対応する。残す。
 comment,frontend/src/lib/audio/background-music.ts,113,1,,違反,setTargetAtTimeの時定数0.3とFADE_IN/OUTの値を述べるだけで、選択の理由がない。必要なら共通定数化し削除。
-comment,frontend/src/lib/audio/background-music.ts,117,1,,要追加確認,50msの短い重ね合わせはhandOffToLoop/crossfadeで確認、位置誤差と長さの選択理由は残す価値がある。数msという実測値、50msが隙間・段差を防ぐ範囲の計測資料は未確認。実ブラウザの再生位置精度・音声の比較を確認し、保証を必要な理由だけに絞る。
+comment,frontend/src/lib/audio/background-music.ts,117,1,,一部違反,50msの短い重ね合わせはhandOffToLoop/crossfadeで確認、位置誤差と長さの選択理由は残す価値がある。数msという実測値、50msが隙間・段差を防ぐ範囲の計測資料は未確認。実ブラウザの再生位置精度・音声の比較を確認し、保証を必要な理由だけに絞る。 2026-12-14 最終処置: つなぎ目を目立たせない目的のみ残し、誤差の具体値と保証を削除。
 comment,frontend/src/lib/audio/background-music.ts,122,1,,違反,LOOP_HANDOFF_LEAD_SECと592–603行の開始予約で表現済み。「確実に」の0.1秒の根拠は示さない。予約余裕の必要性を実測で裏付けられなければ削除。
 comment,frontend/src/lib/audio/background-music.ts,124,1,,適合,閾値0.001は−60dBFS、ffmpeg復号した全3曲の先頭で絶対値0.001超を確認。先頭無音を可変長で調べる前提はcountLeadingSilenceと542行以降のテストが裏付け。ブラウザの復号差を固定値にしない理由を残す。
 comment,frontend/src/lib/audio/background-music.ts,130,1,,違反,PADDED_DURATION_TOLERANCE_SECとgetStreamPosition、607–622行のテストで条件・処置は表現済み。0.001秒の選択理由がないため削除、必要な詰め物の前提は619行に集約。
@@ -62,7 +62,7 @@ comment,frontend/src/lib/audio/background-music.ts,736,1,,適合,prepare/playが
 comment,frontend/src/lib/audio/background-music.ts,754,3,,適合,逐次取得はfetchingUrlのガードだけで読めるが、現在曲の取得帯域を他曲と取り合わない理由はコードから自明でない。findTrackFileToFetchの優先順位と1095–1108行のテストで裏付け。残す。
 comment,frontend/src/lib/audio/background-music.ts,808,3,,違反,receivedPart/getReceivedPart、receiveChunkと420–451行の途中再生テストで表現済み。削除。
 comment,frontend/src/lib/audio/background-music.ts,887,3,,適合,復号PCMの容量を抑える理由。48kHz・2ch・Float32は60秒で23.04MB、実素材の復号は24.576–57.344MBと確認。残す。
-file,frontend/src/lib/audio/background-music.ts,,,,要追加確認,基準SHAの区分内7番、全893行。TypeScript構文木のトークン間コメント34件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。個別の要追加確認1件。
+file,frontend/src/lib/audio/background-music.ts,,,,対象外,基準SHAの区分内7番、全893行。TypeScript構文木のトークン間コメント34件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。個別の要追加確認1件。 2026-12-14 最終処置: 個別コメントの判定に統合し、ファイル単位の重複確認を終了。
 comment,frontend/src/lib/audio/background-music/stream-players.test.ts,40,1,,違反,settleとsetTimeout(0)、play結果を待つテストから読める。flushPlayResult等の名前で表し削除。
 file,frontend/src/lib/audio/background-music/stream-players.test.ts,,,,確認済み,基準SHAの区分内8番、全214行。TypeScript構文木のトークン間コメント1件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。
 comment,frontend/src/lib/audio/background-music/stream-players.ts,1,1,,一部違反,利用者操作を要する制約はWebKitのiOS資料 https://webkit.org/blog/6784/new-video-policies-for-ios/ 、要素単位の制約はSafariのmacOS資料 https://webkit.org/blog/7734/auto-play-policy-changes-for-macos/ で裏付け。全要素の再利用・再生拒否の再試行はstream-players.test.ts 125–181行と実装に重複。制約をunlockStreamPlayers/primeStreamPlayerの近くに集約し概要を削る。iOSの要素単位の実機再検証は未実施。
@@ -83,8 +83,8 @@ comment,frontend/src/lib/audio/sound-effects.test.ts,81,1,,違反,stubFetchのfa
 comment,frontend/src/lib/audio/sound-effects.test.ts,101,1,,違反,resetModulesとimportSoundEffects、モジュールの共有AudioContext/設定で表現済み。削除。
 file,frontend/src/lib/audio/sound-effects.test.ts,,,,確認済み,基準SHAの区分内12番、全619行。TypeScript構文木のトークン間コメント2件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。
 comment,frontend/src/lib/audio/sound-effects.ts,25,3,,適合,ピッチを再生速度で変えるため音の長さにも影響する非自明なAPI前提。pickVariationScaleとgetLayersDurationMsのplaybackRate除算、382–416行の揺らぎテストに整合。残す。
-comment,frontend/src/lib/audio/sound-effects.ts,30,1,,要追加確認,pitchCents=30、volumeRatio=0.12は小さい幅だが「聞き分けられない」は聴取条件と個人差に依存する。DESIGN.md 238行に機械的反復を避ける意図はあるが、不可聴の根拠は未確認。聴取評価の裏付けを確認し、小さい揺らぎの目的だけに限定する。
-comment,frontend/src/lib/audio/sound-effects.ts,48,1,,要追加確認,初期gain=2.16×0.25=0.54、−5.35dBとW3Cの補償約4.56dB、BGMとのgain比約20.76dBを確認。DESIGN.md 254行の方針は文書に正本あり。ホームBGMに対する帯域別10dB以上と最大音量同時発音の音割れ防止の実測は未確認。音源・時間窓・周波数帯を特定した計測を確認し、算出根拠のみ残す。
+comment,frontend/src/lib/audio/sound-effects.ts,30,1,,違反,pitchCents=30、volumeRatio=0.12は小さい幅だが「聞き分けられない」は聴取条件と個人差に依存する。DESIGN.md 238行に機械的反復を避ける意図はあるが、不可聴の根拠は未確認。聴取評価の裏付けを確認し、小さい揺らぎの目的だけに限定する。 2026-12-14 最終処置: 不可聴の保証を削除。揺らぎは既存定数と DESIGN.md の意図で表現済み。
+comment,frontend/src/lib/audio/sound-effects.ts,48,1,,一部違反,初期gain=2.16×0.25=0.54、−5.35dBとW3Cの補償約4.56dB、BGMとのgain比約20.76dBを確認。DESIGN.md 254行の方針は文書に正本あり。ホームBGMに対する帯域別10dB以上と最大音量同時発音の音割れ防止の実測は未確認。音源・時間窓・周波数帯を特定した計測を確認し、算出根拠のみ残す。 2026-12-14 最終処置: 補償ゲインと初期音量を合わせる意図のみ残し、未計測の帯域差・音割れ保証を削除。
 comment,frontend/src/lib/audio/sound-effects.ts,56,1,,適合,音量の瞬時変化によるノイズを避けるための時定数。applySoundEffectsVolumeのsetTargetAtTimeと対応。残す。
 comment,frontend/src/lib/audio/sound-effects.ts,60,1,,違反,"Map<string,Promise<void>|null>、requestSoundEffectsの消音分岐、forgetFailedRequestと508–522行の再試行テストで全条件を表現済み。必要なら待機状態を型で表して削除。"
 comment,frontend/src/lib/audio/sound-effects.ts,76,1,,違反,defineSoundEffectはURLのみ作りprepareSoundEffectsがrequestSoundEffectsすることを名前・実装・テストで表現済み。なおplaySound/loadSoundEffectsも取得を始める。説明削除。
@@ -92,7 +92,7 @@ comment,frontend/src/lib/audio/sound-effects.ts,81,1,,違反,prepareSoundEffects
 comment,frontend/src/lib/audio/sound-effects.ts,86,3,,違反,requestSoundEffectsとprepareSoundEffectsのテスト、DESIGN.md 227行の待たない方針から分かる。削除。
 comment,frontend/src/lib/audio/sound-effects.ts,88,3,,適合,ユーザー操作前に出力を始められないブラウザ制約と、先にロードする処理を分ける理由。sound-effects.test.ts 457–481行とMDN自動再生ガイドに整合。audio-context.ts側と重複を整理して該当箇所に必要な理由を残す。
 comment,frontend/src/lib/audio/sound-effects.ts,92,1,,違反,loadSoundEffectsのreportSettledとsettledCount/loads.length、562–619行の進捗・消音テストに表現済み。progressRatioなどに改名して削除。
-file,frontend/src/lib/audio/sound-effects.ts,,,,要追加確認,基準SHAの区分内13番、全311行。TypeScript構文木のトークン間コメント10件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。個別の要追加確認2件。
+file,frontend/src/lib/audio/sound-effects.ts,,,,対象外,基準SHAの区分内13番、全311行。TypeScript構文木のトークン間コメント10件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。個別の要追加確認2件。 2026-12-14 最終処置: 個別コメントの判定に統合し、ファイル単位の重複確認を終了。
 comment,frontend/src/lib/audio/stored-volume-setting.test.ts,10,1,,違反,createSettingがcreateStoredVolumeSettingを呼び、保存値別のテストで初回読込を示す。削除。
 file,frontend/src/lib/audio/stored-volume-setting.test.ts,,,,確認済み,基準SHAの区分内14番、全242行。TypeScript構文木のトークン間コメント1件。全コメント開始位置とソース中の//・/*を照合し、抽出外のマーカーなし。初回個別ID・位置一覧は未提供のためID空欄、枠合計118件と一致。
 comment,frontend/src/lib/audio/stored-volume-setting.ts,10,3,,違反,unmutedVolume、toggleMuted/commitVolumeと132–201行のテストで意味を表現済み。削除。

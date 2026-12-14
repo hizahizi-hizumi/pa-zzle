@@ -69,10 +69,7 @@ function getTrailingSlotCount(valueCount: number, columnCount: number): number {
   return remainder === 0 ? columnCount : columnCount - remainder;
 }
 
-/**
- * 高さの足りない画面（320×568 など）で、数の欄が5行になる 6×6 は、数の札を幅より低くして盤面に高さを回す。
- * 低くしても、札の幅と高さはナンプレの数字の欄の幅（320px で 29.3px）を下回らない。
- */
+/** 縦に並ぶ札を低くし、盤面に高さを回す。 */
 const SHORT_SCREEN_COMPACT_ROW_COUNT = 5;
 const shortScreenCompactValueClassName = "[@media(max-height:600px)]:h-9";
 

@@ -132,7 +132,7 @@ const stackHeightInPieces = 7.1;
 // 0 の字面の高さがセル2つ分になる文字サイズ。0 の中心をセルの頂点に合わせると、斜めの2セルが0を4分の1ずつ覆う。
 const digitFontSizePerPiece = 2.74;
 const verticalPairInkInset = 8;
-// Zen Kaku Gothic New Bold の数字の字面比率。
+// 字面比率は Zen Kaku Gothic New Bold に対応する。
 const digitInkWidth = 0.41;
 const digitInkCenterFromOrigin = 0.245;
 const digitInkCenterFromBaseline = 0.345;
@@ -140,7 +140,7 @@ const digitAdvance = 0.6;
 
 const textScaleBasePieceSize = 72;
 const headingBandHeight = 32;
-// 「パズル一覧へ戻る」を等倍の text-body・semibold で描いたときの字面の大きさ。
+// ラベルの書体・文字列を変えるときは字面寸法も見直す。
 const linkLabelInk = { width: 128, height: 18 } as const;
 const linkLabelSidePadding = 24;
 const linkLabelClearance = 3;

@@ -14,7 +14,7 @@ record_type,path,line,column,candidate_id,verdict,reason_and_action
 "comment","frontend/src/games/takuzu/play/use-takuzu-play.test.ts","40","1","","違反","lastCellProblem と firstEmptyCellIndex を使う givens の作成処理で表現済み。削除。"
 "comment","frontend/src/games/takuzu/play/use-takuzu-play.ts","55","1","","違反","TakuzuOperation の判別共用体と nextOperationId.current++ が通知の連番を表す。効果音と盤面側の利用もコードで読める。削除。"
 "comment","frontend/src/games/takuzu/play/use-takuzu-play.ts","170","1","","適合","引数が TakuzuPooledProblem である理由（未復元の identity をフックに入れず呼び出し側で扱う）を説明する。代替案を退ける境界の理由として残す。"
-"comment","frontend/src/games/takuzu/problem-selection.test.ts","25","1","","要追加確認","sampleEvenly と40・4件の定数で抽出は表現済み。全問で数十秒という計測証跡は未確認。時間根拠を確認する。"
+comment,frontend/src/games/takuzu/problem-selection.test.ts,25,1,,違反,sampleEvenly と40・4件の定数で抽出は表現済み。全問で数十秒という計測証跡は未確認。時間根拠を確認する。 2026-12-14 最終処置: 標本抽出はコードに表現済み。未確認の所要時間を削除し、全問検証コマンドの説明は維持。
 "comment","frontend/src/games/takuzu/problem-selection.test.ts","26","1","","適合","全問の代替検証コマンドはこの標本テストからは読めない。生成スクリプトの --verify による補完を示すため残す。"
 "comment","frontend/src/games/takuzu/problem-selection.ts","16","1","","違反","問題集の entry 選択と復元だけを行う実装で確認できる。生成・分析しないという全ゲーム共通の責務はゲーム構造の規約へ集約し、この説明は削除する。"
 "comment","frontend/src/games/takuzu/problem-selection.ts","32","1","","違反","isCurrentTakuzuProblemIdentity と findTakuzuPoolEntry の条件分岐、戻り値の null 型で明示済み。削除。"

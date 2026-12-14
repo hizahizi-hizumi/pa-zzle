@@ -19,7 +19,7 @@ comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,237,3,,�
 comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,238,3,,違反,前行と一続き。releaseAreaのcontains条件とテストで表現済み
 comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,363,13,,違反,プレイテスト:614が同じ目的と選択保持を明示
 comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,399,3,,違反,pressEmptySlotへの委譲と同関数の分岐で表現済み
-comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,406,3,,要追加確認,次行と一続き。windowを選ぶ非自明な理由だがクリックでフォーカスが移らないブラウザの根拠未確認
+comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,406,3,,一部違反,次行と一続き。windowを選ぶ非自明な理由だがクリックでフォーカスが移らないブラウザの根拠未確認 2026-12-14 最終処置: MDN https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#clicking_and_focus はSafariがクリックでボタンにフォーカスを移さない仕様を明記。handleKeyDownがbodyまたは盤面内に限定してwindowで受ける現行実装を確認し理由だけ残す。
 comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,407,3,,適合,bodyを対象に含めるためwindowで購読する理由。handleKeyDownのtarget条件が裏付け
 comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,421,7,,一部違反,盤面外キーを除く契約はプレイテスト:516で表現。メニュー等の描画位置の前提は実際の配置確認後必要なら残す
 comment,frontend/src/games/fukumenzan/ui/board/use-fukumenzan-input.ts,456,7,,違反,直後のnotesMode・selection・placedDigits条件とプレイテスト:753で表現済み
