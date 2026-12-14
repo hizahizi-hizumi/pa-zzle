@@ -18,7 +18,6 @@ import { isRecordObject } from "@/lib/type-guards";
 
 export type TsumeShogiPlayState = {
   session: TsumeShogiSession;
-  /** 待った・盤面を戻すで戻ってきた最後の手。指し直したときのように動かして見せない。 */
   restoredTurn: TsumeShogiSessionTurn | null;
   operation: TsumeShogiOperation | null;
   progress: GameProgress;
@@ -98,7 +97,7 @@ export const tsumeShogiPlayStateCodec: PlayStateCodec<TsumeShogiPlayState> = {
     ) {
       return null;
     }
-    // 同じ問題IDの最新の問題を使い、保存データの問題オブジェクトを信用しない。
+    // 保存データ内の問題は現在の問題の正本ではない。
     const session: TsumeShogiSession = {
       ...(rawSession as Omit<
         TsumeShogiSession,

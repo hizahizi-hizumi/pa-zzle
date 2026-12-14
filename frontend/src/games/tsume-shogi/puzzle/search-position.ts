@@ -58,7 +58,6 @@ export function toTsumeShogiMove(move: TsumeShogiSearchMove): TsumeShogiMove {
   };
 }
 
-/** USI 形式。探索の結果を決まった順に並べるときの比較にも使う。 */
 export function formatTsumeShogiSearchMoveUsi(
   move: TsumeShogiSearchMove,
 ): string {
@@ -78,11 +77,7 @@ export function isTsumeShogiInterposition(move: TsumeShogiSearchMove): boolean {
   );
 }
 
-/**
- * 詰み探索のための、着手と戻しで書き換える局面。
- * `moves.ts` の列挙は全合法手を `tsshogi` の判定に通すため1局面約1msかかる。ここでは王手と王手の受けだけを
- * 利きの形から候補に絞ってから `tsshogi` の合法性判定に通し、同じ合法手を速く列挙する。
- */
+/** 全合法手を列挙せず、利きで候補を絞ってから合法性を検査することで探索コストを抑える。 */
 export class TsumeShogiSearchPosition {
   readonly #engine: Position;
 
@@ -206,7 +201,6 @@ export class TsumeShogiSearchPosition {
     return checks;
   }
 
-  /** 玉の移動、王手した駒を取る手、合駒（盤上の駒の移動、駒箱からの打ち）の順。 */
   *generateDefenderResponses(): Generator<
     TsumeShogiSearchMove,
     void,

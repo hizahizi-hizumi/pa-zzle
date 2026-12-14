@@ -31,16 +31,7 @@ import {
   type TsumeShogiPosition,
 } from "@/games/tsume-shogi/puzzle/position";
 
-/**
- * - `seed`: 生成器の identity の seed（例: `ts-5-c6-99-12`、`ts-3-c1-4-move-7`）。手数と生成条件（初手の王手の数の範囲、
- *   起点の詰め手の種類）を含むので、ここから identity を再構成する。
- * - `position`: 初期局面の盤面（SFEN の盤面の部分）と攻方の持駒（SFEN の持駒の書き方、無ければ `-`）を空白で区切ったもの。
- *   玉方の持駒（駒箱）は盤面と攻方の持駒から決まるので持たない。
- * - `mainLine`: 作意の USI を空白で区切ったもの。
- * - `rootChecks` / `plausibleWrong` / `deepDecoyCount`: 生成時の難易度分析の特徴。速さの基準時間に使う作業の量
- *   （`TsumeShogiSolveWorkload`。手数は作意の長さから求める）。
- * 実行時に生成器・探索・難易度分析を呼ばずに問題と作業の量を復元するため、生成結果そのものを持つ。
- */
+/** 実行時に生成・探索・難易度分析を行わず復元できるよう、生成結果を保存する。 */
 export type TsumeShogiProblemPoolEntry = readonly [
   seed: string,
   position: string,
@@ -72,11 +63,7 @@ export type TsumeShogiProblemPoolIndexEntry = readonly [
   boardPieceCount: number,
 ];
 
-/**
- * 問題集の索引。問題集の版と、レベルごとの各問を問題集と同じ並びで持つ（`problem-pool-index.json`）。
- * 問題集の本体（`problem-pool.json`）は詰将棋の画面を開いたときに初めて読み込むので、記録や図鑑の画面などで、
- * 問題を復元せずに問題 ID・identity が問題集の問題を指すかを確かめるときや、問題の特徴を求めるときは索引を引く。
- */
+/** 問題集本体を遅延読込しても、記録や図鑑から同期的に問題を照会できるよう索引を分ける。 */
 export type TsumeShogiProblemPoolIndex = {
   poolVersion: string;
   generatorVersion: typeof TSUME_SHOGI_GENERATOR_VERSION;
@@ -92,10 +79,7 @@ const problemPoolIndex =
 let loadedProblemPool: TsumeShogiProblemPool | undefined;
 let problemPoolLoading: Promise<void> | undefined;
 
-/**
- * 問題集の本体を読み込む。最初の読み込みに含めず、別のファイルとして fetch で読む。読み込んだら読み込み直さず、
- * 失敗したら次に呼んだときに読み込み直す。動的 import は失敗した結果をブラウザが覚えていて読み直せないので使わない。
- */
+/** 読み込み失敗後も再取得できるよう、動的importではなくfetchを使う。 */
 export function loadTsumeShogiProblemPool(): Promise<void> {
   problemPoolLoading ??= fetchProblemPool().then(
     storeTsumeShogiProblemPool,

@@ -15,16 +15,12 @@ import { wrongCheckFlowFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlay
 
 export type TsumeShogiWrongCheckFlow = {
   frames: readonly TsumeShogiSession[];
-  /** コマの間の矢印に添える操作の名前。`/` で行を分ける。 */
   steps: readonly string[];
   caption: string;
   wrongCheckCount: number;
 };
 
-/**
- * 王手の矢印の名前。矢印1つで、攻方の王手と、玉方が間を置いて指す応手の2手を進めるので、両方を言う。
- * 応手は本番の盤の下の行の「で逃れる」にそろえる。
- */
+/** 1コマの矢印で王手と玉方の応手を進めるため、両方の操作を示す。 */
 const checkStep = "王手/逃れる";
 
 function check(

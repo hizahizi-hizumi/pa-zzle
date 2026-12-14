@@ -7,7 +7,7 @@ export type TsumeShogiOperationType =
   | "rejected";
 
 export type TsumeShogiOperation = {
-  /** 効果音のため、操作ごとに増える `id` を付ける。 */
+  /** 同じ操作の効果音を重複して鳴らさないための識別子。 */
   id: number;
   type: TsumeShogiOperationType;
 };

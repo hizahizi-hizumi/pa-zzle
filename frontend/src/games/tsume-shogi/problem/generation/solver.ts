@@ -43,10 +43,7 @@ export function findTsumeShogiShortestMate(
   );
 }
 
-/**
- * 攻方の手番の局面の作意。最短の詰みがちょうど `plies` 手でなければ `RangeError` を投げる。
- * `search` を渡すと、同じ局面を調べた置換表を使い回す。合駒を逃れに数えない `search` では、玉方の合駒を応手に含めない。
- */
+/** 呼出側から探索器を渡せば、検証で構築した置換表を再利用できる。 */
 export function solveTsumeShogiMainLine(
   position: TsumeShogiPosition,
   plies: number,

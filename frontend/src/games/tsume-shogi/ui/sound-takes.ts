@@ -1,9 +1,6 @@
 import type { SoundEffect } from "@/lib/audio/sound-effects";
 
-/**
- * 同じ音を録り直した複数のテイク。鳴らすたびに `pick` で1本を選び、直前に選んだテイクは続けて選ばない。
- * 回数の多い操作の音を、共通の揺らぎだけでなく録音の違いでも変えるために使う。
- */
+/** 回数の多い操作音を共通の揺らぎだけでなく録音の違いでも変えるために使う。 */
 export type SoundTakes = {
   readonly takes: readonly [SoundEffect, ...SoundEffect[]];
   pick(): SoundEffect;

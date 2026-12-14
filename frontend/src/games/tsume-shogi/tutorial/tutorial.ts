@@ -55,11 +55,6 @@ export type TsumeShogiTutorialStep = TutorialStep<TsumeShogiTutorialRuleId> & {
   strayMessage: TutorialMessage | null;
 };
 
-/**
- * 盤面の反応（選んだ駒、着手させなかった手の揺れ、玉方の応手と反証、
- * 待った）を本番と同じ遷移で返すため、`session/` の状態をそのまま使う。
- * 経過時間は測らない。
- */
 export type TsumeShogiTutorialBoardState = TsumeShogiSession;
 
 export type TsumeShogiTutorialSituation = TutorialSituation<
@@ -110,7 +105,7 @@ const capturedCheck = parseTsumeShogiMoveUsi("7c8b");
 
 const defenderRookSquare: TsumeShogiSquare = { file: 7, rank: 2 };
 
-/** 銀で王手をかける玉の升。玉は5手目の前もこの升にいる。 */
+/** 5手目の前にも同じ升に玉がいるため、複数の手順で使う。 */
 const kingSquareBeforeSilverCheck: TsumeShogiSquare = { file: 7, rank: 1 };
 
 const steps: readonly TsumeShogiTutorialStep[] = [
@@ -371,12 +366,6 @@ function replyAsDefender(
   return { state: next, outcome: "violated" };
 }
 
-/**
- * 手を引いている間は、印の駒を選び、印の升へ指す操作と、待ったの手順の待ったを受け付ける。
- * 行き先を自分で選ばせる手では、印の駒をどの升へ指す操作も受け付け、本番と同じく盤面が応える。
- * 王手を伝えた後は、王手にならない手を本番と同じく着手させず、違反として返す。ほかの王手を逃れられたら、待ったで戻させる。
- * それ以外の操作は盤面を変えない。
- */
 function performGuided(
   step: TsumeShogiTutorialStep,
   earnedRuleIds: readonly TsumeShogiTutorialRuleId[],

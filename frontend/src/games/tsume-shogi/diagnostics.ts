@@ -38,7 +38,6 @@ export type TsumeShogiDiagnosticSnapshot = InternalDiagnosticSnapshot<
   TsumeShogiProblemIdentity
 > & {
   problemPool: TsumeShogiProblemPoolReference;
-  /** 初期局面（SFEN）と作意（USI）。人間のレビューで盤面を確かめ、外部の将棋ソフトへ渡せるよう文字列で持つ。 */
   problem: TsumeShogiProblemText;
   difficultyFeatures: TsumeShogiDifficultyFeatures | null;
   difficultyAssessment: TsumeShogiDifficultyAssessment;
@@ -70,7 +69,7 @@ function isProblemText(value: unknown): value is TsumeShogiProblemText {
   );
 }
 
-/** 診断として見せる値なので、分類に使う数と内訳の形だけを確かめる。 */
+/** 診断情報なので分類に必要な形だけを検査する。 */
 function isDifficultyFeatures(
   value: unknown,
 ): value is TsumeShogiDifficultyFeatures {

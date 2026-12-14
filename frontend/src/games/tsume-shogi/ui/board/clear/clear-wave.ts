@@ -20,7 +20,6 @@ export type TsumeShogiClearWaveStep = {
 
 export type TsumeShogiClearWavePlan = {
   steps: TsumeShogiClearWaveStep[];
-  /** 演出を始めてから、詰み上がりを見せ終えるまで。動きを減らす設定でも、この間だけ詰み上がりを見せる。 */
   totalMs: number;
 };
 

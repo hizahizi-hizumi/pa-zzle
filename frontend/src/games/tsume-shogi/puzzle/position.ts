@@ -220,10 +220,7 @@ export function isSameTsumeShogiSquare(
   return a.file === b.file && a.rank === b.rank;
 }
 
-/**
- * `puzzle/` のルール実装だけが使う。
- * 返した局面は変更しない。変更するときは `clone()` してから使う。
- */
+/** 元の局面を保持するため、書き換えるときはcloneしてから使う。 */
 export function unwrapEnginePosition(
   position: TsumeShogiPosition,
 ): ImmutablePosition {

@@ -18,11 +18,7 @@ import {
 import { tsumeShogiToneClassNames as tone } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
-/**
- * 置いた駒の影。駒の厚み（約 8mm）の分だけ右下へ伸ばし、縁のすぐ下は濃く、先へ向かって淡くする。
- * 影が短いと駒が紙の札に見える。ぼかしのフィルタを駒ごとに掛けず、少しずつずらして重ねた半透明の形で
- * 柔らかく見せる（0.1mm と不透明度）。
- */
+/** 駒ごとにぼかしフィルタを掛けず、半透明の形をずらして重ねる。座標は0.1mm単位。 */
 const restingShadows = [
   { x: 3, y: 3, opacity: 0.34 },
   { x: 7, y: 7, opacity: 0.2 },
@@ -37,16 +33,11 @@ const liftedShadows = [
   { kind: "ambient", x: 20, y: 46, opacity: 0.26 },
   { kind: "core", x: 9, y: 20, opacity: 0.3 },
 ] as const;
-/**
- * 彫りの深さの見え方（0.1mm、画面の右下向き）。溝の左上の壁の陰の幅と、溝の右下の縁が光を受ける幅。
- * 3倍の画面で 1 画素ほど。
- */
+/** 彫りの陰と縁の光の座標は0.1mm単位、右下が正。 */
 const grooveWallShade = { x: 2.8, y: 3.6 } as const;
 const grooveRimLight = { x: 2.2, y: 2.8 } as const;
 const GROOVE_RIM_LIGHT_OPACITY = 0.6;
-/**
- * 字の線に足す太さ（0.1mm）。明朝の横線は細く、盤の大きさでは途切れて見えるので、溝と縁を外へ同じ幅だけ広げる。
- */
+/** 太さは駒の座標0.1mm単位。 */
 const GLYPH_STROKE_GAIN = 2;
 
 export function DetailedPieceGlyph({

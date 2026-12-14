@@ -48,7 +48,6 @@ type TsumeShogiSquareButtonProps = {
   highlight: TsumeShogiSquareHighlight | null;
   tutorialMarkRecallId: number | null | undefined;
   spotlit: boolean;
-  /** 押しても何もしない。応手を待つ間などに押せなくしても、フォーカスは升に残す。 */
   disabled: boolean;
   tapHandlers: TapHandlers;
   onLeftEdge: boolean;
@@ -119,6 +118,7 @@ export function TsumeShogiSquareButton({
       type="button"
       aria-label={`${formatTsumeShogiSquare(square)}${pieceLabel}`}
       aria-pressed={selectable ? selected : undefined}
+      // 操作を受け付けない間も升にフォーカスを残す。
       aria-disabled={disabled || undefined}
       data-file={square.file}
       data-rank={square.rank}
@@ -128,7 +128,7 @@ export function TsumeShogiSquareButton({
       className={cn(
         "relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 aria-disabled:cursor-default",
         tsumeShogiToneClassNames.boardLine,
-        // 外枠も升の線で描く。盤に別の枠線を重ねると、枠と升の線の間が画素の丸めで途切れて見える。
+        // 盤と升の線を別々に重ねず、外枠も升の線で一体に描く。
         "border-r border-b",
         onLeftEdge && "border-l",
         onTopEdge && "border-t",
@@ -147,7 +147,7 @@ export function TsumeShogiSquareButton({
       )}
       {piece && (
         <span
-          // 指した手ごとに作り直し、到着の動きを1回だけ流す。
+          // 着手ごとに到着演出の対象を作り直すため、手をキーにする。
           key={arrivedMove ? JSON.stringify(arrivedMove.move) : "still"}
           ref={pieceRef}
           data-piece=""

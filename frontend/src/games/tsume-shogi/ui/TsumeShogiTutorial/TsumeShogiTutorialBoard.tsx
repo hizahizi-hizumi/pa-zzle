@@ -142,7 +142,6 @@ export function TsumeShogiTutorialBoard({
         />
       }
       status={
-        // 逃れられたわけは一言で伝えるので、手数の知らせは出さない。狭い盤でも棋譜を切らずに見せる。
         <TsumeShogiPlayStatus
           phase={goalShown ? "cleared" : sessionPhase}
           shownMoves={goalShown ? [] : shownMoves}

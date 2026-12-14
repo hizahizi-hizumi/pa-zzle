@@ -55,7 +55,7 @@ type HowToPlayBoardProps = {
   operatedSquare?: TsumeShogiSquare | null;
 };
 
-/** 升の幅（`--tsume-shogi-figure-square`）から決める、升の高さと縁の幅。升は本番と同じ縦長（横 35.2 : 縦 38.6）。 */
+/** 本番の盤面と升の縦横比をそろえる。 */
 const squareHeight = "calc(var(--tsume-shogi-figure-square) * 386 / 352)";
 export const TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX = 21;
 
@@ -64,9 +64,7 @@ const frameWidths = {
   plain: "clamp(3px, calc(var(--tsume-shogi-figure-square) * 0.16), 6px)",
 } as const;
 
-/**
- * 切り出した左と下の端に見せる、淡く消えていく升の幅の、升の幅に対する比。小さな図は、コマを並べる幅を取るよう細くする。
- */
+/** 小さな図はコマを横に並べる幅を確保するため、消える端を細くする。 */
 const fadeRatios = { labeled: 0.5, plain: 0.25 } as const;
 
 function createFadeMaskStyle(fadeWidth: string, fadeHeight: string) {
@@ -81,12 +79,6 @@ function ignoreSquare() {}
 
 function ignorePromotion() {}
 
-/**
- * 遊び方の盤面。本番の盤の右上の隅を切り出し、本番の升・駒・木・筋と段の字・成るかの選択肢・揺れ・指した駒の動き・詰みの姿で描く。
- * 盤の本当の端（上と右）には本番と同じ縁と筋・段を置き、切り出した左と下の端は、升を半分だけ淡く消して盤が続くことを見せる。
- * 消えていく升は飾りで、押せない。手がかりと行き先の札は、盤面の升の上に重ね、周りの並びを動かさない。
- * 詰みの演出（`TsumeShogiClearAnimation`）は、本番と同じく `data-board-squares` の升のボタンを探すので、包めば同じに動く。
- */
 export function HowToPlayBoard({
   crop,
   coordinates,
@@ -234,6 +226,7 @@ export function HowToPlayBoard({
       ) : null}
       <div
         ref={squaresRef}
+        // 詰み演出は本番と同じくこの要素の中の升ボタンを探す。
         data-board-squares=""
         role="group"
         aria-label="盤"

@@ -9,14 +9,10 @@ type TsumeShogiPlayStatusProps = {
   plies?: number;
   phase: TsumeShogiSessionPhase;
   shownMoves: readonly TsumeShogiPlayedMove[];
-  /** `shownMoves` の最初の手の1つ前の手の移動先。棋譜の「同」に使う。 */
+  /** 表示する最初の手でも、直前の手と同じ升なら棋譜を「同」と表記するために使う。 */
   precedingMoveTo: TsumeShogiSquare | null;
 };
 
-/**
- * 盤の下の1行。行の高さは変えず、盤を動かさない。
- * 盤が狭くて収まらないときは、この手数では詰まないという知らせを残し、棋譜の方を省いて見せる。
- */
 export function TsumeShogiPlayStatus({
   plies,
   phase,

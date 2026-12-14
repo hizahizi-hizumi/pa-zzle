@@ -48,20 +48,11 @@ import type {
   TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 
-/**
- * 例の盤面。本番の session をそのまま使い、選ぶ・指す・成るかを選ぶ・着手させない・玉方の応手を本番と同じ遷移で返す。
- * 経過時間は測らない（操作の時刻はどれも 0 にする）。
- * `attempt` は最後に試した手の結果。駒を選び直すと消える。例の下の言葉を、試した手の結果として言うときに使う。
- */
 export type TsumeShogiExampleBoard = {
   session: TsumeShogiSession;
   attempt: TsumeShogiExampleAttempt | null;
 };
 
-/**
- * - `played`: 指した手。
- * - `rejected`: 着手させなかった手。`move` は試した手（盤上の駒の手は成らない方）。
- */
 export type TsumeShogiExampleAttempt = {
   result: "played" | "rejected";
   move: TsumeShogiMove;
@@ -73,6 +64,7 @@ export type TsumeShogiExampleAction =
   | { type: "promotion"; promote: boolean }
   | { type: "cancel" };
 
+// 遊び方の例では経過時間を測らない。
 const operatedAt = 0;
 
 export function playTsumeShogiExampleMove(
@@ -127,6 +119,7 @@ function toAttemptedMove(
   selection: TsumeShogiSelection,
   to: TsumeShogiSquare,
 ): TsumeShogiMove {
+  // 着手できなかった盤上の手は不成の手で代表させる。
   return selection.type === "hand"
     ? { kind: "drop", pieceType: selection.pieceType, to }
     : { kind: "board", from: selection.square, to, promote: false };
@@ -212,11 +205,7 @@ export function replyTsumeShogiExampleDefender(board: TsumeShogiExampleBoard): {
   };
 }
 
-/**
- * 例が最初の姿から変わったか。手を指した、選んでいる駒が最初と違う（最初から選んでおいた駒を外した、ほかの駒を選んだ）、
- * 成るかの選択肢を出している、試した手が着手させなかった手として残っている、のどれかなら変わったとする。
- * 最初から選んでおいた駒は札と手がかりの元なので、外すと例が最初の形と違って見えるため。
- */
+/** 初期選択は札と手がかりの元なので、選択を外しただけでも初期状態とは異なる。 */
 export function hasTsumeShogiExampleChanged(
   board: TsumeShogiExampleBoard,
   example: TsumeShogiHowToPlayExample,
@@ -273,13 +262,6 @@ export type TsumeShogiCandidateMark = {
   allowed: boolean;
 };
 
-/**
- * 選んでいる駒の行き先ごとの札。本番の判定と同じ合法手から求め、切り出した範囲の升にだけ付ける。
- * - `check`: 動ける升（持駒なら王手になる升）ごとに、王手になるか。成・不成のどちらかで王手になれば王手とする。
- *   持駒は空いた升のどこにでも打てるので、王手にならない升まで札を付けると盤面が札で埋まる。持駒には王手になる升だけに付ける。
- * - `mate`: 王手になる升ごとに、残りの手数のうちに詰むか。
- * 攻方の番で駒を選んでいるときだけ付ける。
- */
 export function listTsumeShogiCandidateMarks(
   board: TsumeShogiExampleBoard,
   judge: "check" | "mate",
@@ -309,6 +291,7 @@ export function listTsumeShogiCandidateMarks(
     );
     const checks = variants.filter((variant) => givesCheck(position, variant));
     if (judge === "check") {
+      // 持駒の非王手の升まで札を付けると盤面を覆ってしまう。
       if (selection.type === "hand" && checks.length === 0) continue;
       marks.push({ square: move.to, allowed: checks.length > 0 });
       continue;
@@ -374,14 +357,6 @@ export function getTsumeShogiExampleHint(
     : { type: "square", square: move.from };
 }
 
-/**
- * 着手させなかった手のわけ。本番の session は王手にならない手（`not-check`）とルールで指せない手（`illegal`）しか分けないので、
- * ルールで指せない手は、どのルールで指せないかを `puzzle/` の判定で求める。
- * - `double-pawn`: 歩のある筋に歩を打つ（二歩）。
- * - `pawn-drop-mate`: 歩を打って詰ませる（打歩詰）。
- * - `dead-piece`: 成らずには行き所の無い段に打つ。
- * - `unreachable`: その駒が動けない升か、駒のある升に打つ手。
- */
 export type TsumeShogiExampleRejectionReason =
   | "not-check"
   | "double-pawn"
@@ -399,6 +374,7 @@ const illegalDropReasons = {
   TsumeShogiExampleRejectionReason
 >;
 
+// sessionの拒否区分だけでは例に必要な理由を伝えられないため、パズルの判定で補う。
 export function findTsumeShogiExampleRejectionReason(
   position: TsumeShogiPosition,
   move: TsumeShogiMove,

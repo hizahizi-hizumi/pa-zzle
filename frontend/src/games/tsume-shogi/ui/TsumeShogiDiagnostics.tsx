@@ -64,7 +64,6 @@ function formatAssessment(assessment: TsumeShogiDifficultyAssessment): string {
   }
 }
 
-/** 判断地点ごとの「王手 / もっともらしい誤王手 / 深い紛れ」を、残りの手数の多い順（初手から）に並べる。 */
 function formatDecisions(
   decisions: TsumeShogiDifficultyFeatures["decisions"],
 ): string {

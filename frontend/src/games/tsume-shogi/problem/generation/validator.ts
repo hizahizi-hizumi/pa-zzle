@@ -19,11 +19,6 @@ export type TsumeShogiQualityIssue =
   | "leftoverPieces"
   | "interpositionInMainLine"
   | "interpositionSensitive"
-  /**
-   * 2手変長の規則（玉方が2手長く逃れる手順が駒余りなら、2手短い駒余りでない手順を作意とする）を玉方の手番1か所に当てはめると、
-   * より短く詰むか、作意の攻方の手番で別の王手でも詰む（2手変長の解釈で答えが変わりうる）。
-   * ほかの状態で `invalid` と決まる問題では調べない。
-   */
   | "longerVariationSensitive"
   | "equalLengthVariation";
 
