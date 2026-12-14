@@ -5,7 +5,6 @@ type BrandIdentityHeaderProps = {
   linkToHome?: boolean;
   size?: "compact" | "regular";
   surface?: "brand" | "game";
-  /** 全画面のプレイ・結果では、上端の面をブラウザが参照できるよう固定する。 */
   pinned?: boolean;
 };
 
@@ -40,6 +39,7 @@ export function BrandIdentityHeader({
   return (
     <header
       data-browser-surface={surface === "brand" ? "self" : undefined}
+      // ブラウザの採色に上端の面を残すため、プレイ・結果では固定する。
       className={`${brandIdentityHeaderClassNames[size]} ${surface === "brand" ? "bg-brand-inverse" : "bg-[var(--browser-surface,var(--background))]"} ${pinned ? "sticky top-0 z-20" : ""}`}
     >
       {linkToHome ? (

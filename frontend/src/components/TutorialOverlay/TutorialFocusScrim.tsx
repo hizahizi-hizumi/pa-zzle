@@ -42,15 +42,12 @@ const cornerRadiusProperties = [
   "borderBottomLeftRadius",
 ] as const;
 
-/** 画面全体を覆うときの塗り。暗い配色では `foreground` が明るい色になるので、`background` を濃く重ねる。 */
+// 暗い配色では foreground が明るい色になるため、覆いには background を使う。
 const screenScrimFillClassName = "fill-foreground/55 dark:fill-background/75";
 
 const AREA_WASH_OPACITY = 0.6;
 
-/**
- * 薄める色を、盤面の色から中ほどの明るさへどれだけ寄せるか。明るい盤面は少し沈め、暗い盤面は少し持ち上げる。
- * 盤面の色そのままで薄めると、地だけの所（空白のマス・行の帯）を抜いたとき、抜いた所と覆った所に差ができないため。
- */
+// 地色そのままでは空白のマスなどを抜いても覆った所と差ができないため、盤面色を中ほどの明るさへ寄せる。
 const WASH_SHADE_RATIO = 0.3;
 
 const MIDDLE_RELATIVE_LUMINANCE = 0.18;
@@ -222,7 +219,7 @@ function measureElements(
       },
     ];
   });
-  // スライドで空白へ入るタイルのように、抜く所が同じ形で重なったときは1つにまとめる。
+  // スライドで空白へ入るタイルなど、別の対象が同じ位置と形を持つことがある。
   return [
     ...new Map(
       measured.map((entry) => [getHoleKey(entry.hole), entry]),
@@ -239,13 +236,7 @@ function measureWashedAreas(
   );
 }
 
-/**
- * 指（`TutorialCue`）のまわりを、覆いから淡く抜く。
- * 指は盤面の物の中に描かれて覆いより上へ出せないので、抜かないと、抜いた物の外へ出た指だけが覆いで薄く分かれる。
- * - 指は押す・滑るしぐさで動き続けるので、React の描き直しを通さず、読んだフレームのうちに丸を直接書き換える。
- * - 現れたり消えたりする指は、その濃さに合わせて抜き、指が消えている間に抜いた跡だけが残らないようにする。
- * - くっきりした穴に見えないよう、縁はぼかす（`fill`）。
- */
+// 指は盤面の物の中に描かれ、覆いの上へ出せない。動き続ける指は描き直しを待たず、そのフレームで穴を更新する。
 function syncHandHoles(
   layer: SVGGElement,
   svg: SVGSVGElement,
@@ -270,7 +261,9 @@ function syncHandHoles(
     circle.setAttribute("cx", String(rect.left + rect.width / 2 - origin.left));
     circle.setAttribute("cy", String(rect.top + rect.height / 2 - origin.top));
     circle.setAttribute("r", String(radius));
+    // 縁をぼかし、くっきりした穴に見えないようにする。
     circle.setAttribute("fill", fill);
+    // 指が消えている間に穴の跡だけが残らないようにする。
     circle.setAttribute("fill-opacity", getComputedStyle(hand).opacity);
   });
 }
@@ -303,15 +296,6 @@ function getAreasKey(areas: readonly WashedArea[]): string {
   return areas.map((area) => `${getHoleKey(area)}/${area.washColor}`).join(";");
 }
 
-/**
- * チュートリアルの盤面や画面の覆い。各ゲームは抜く所に `TutorialSpotlight` を置くか `TUTORIAL_SPOTLIGHT_ATTRIBUTE` を付けるだけにし、覆いを描かない。
- *
- * 覆いは画面の一番上に置いた1枚の SVG に描き、抜く所は `<mask>` の四角で空ける。四角の角丸は抜く物の角丸に合わせる。
- * - 盤面の物は transform・will-change・アニメーションで重なりの文脈が分かれているので、物を z-index で覆いの上へ持ち上げる作りは文脈を越えられない。
- * - 抜く所ごとに外側へ大きく広がる box-shadow で覆いを作ると、離れた2つ目の抜く所を1つ目の影が塗りつぶし、合成レイヤーに載った物では影が巨大なレイヤーになる。
- * - SVG の mask は重なりの文脈にも合成レイヤーにも左右されず、抜く所がいくつあっても、重なっても1枚の覆いのまま崩れない。
- * 覆いは押した手を通すので、盤面の操作は覆いが無いときと同じに届く。
- */
 export function TutorialFocusScrim({
   active,
   containerRef,
@@ -385,6 +369,7 @@ export function TutorialFocusScrim({
           <stop offset="55%" stopColor="black" />
           <stop offset="100%" stopColor="black" stopOpacity="0" />
         </radialGradient>
+        {/* 盤面の transform などで重なりの文脈が分かれ、z-index で覆いの上に出せない。複数の box-shadow は互いの穴を覆うため、SVG mask を使う。 */}
         <mask
           id={maskId}
           maskUnits="userSpaceOnUse"

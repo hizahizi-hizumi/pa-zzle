@@ -2,12 +2,9 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * オンとオフの姿の色。オンの姿は、指やカーソルが乗ったままでもフォーカスがあっても保ち、押した直後にオフの色へ戻って見えない
- * ようにする。オフの姿は、乗ったときとフォーカスがあるときに地を付ける。
- */
 export type PlayActionButtonTone = { active: string; inactive: string };
 
+// 押した直後も指やカーソルが乗ったままなので、オンの姿を保つ色を選ぶ。
 const defaultTone: PlayActionButtonTone = {
   active:
     "bg-violet-100 text-violet-700 hover:bg-violet-200/70 focus-visible:bg-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:focus-visible:bg-violet-900/50 dark:hover:bg-violet-900/40",

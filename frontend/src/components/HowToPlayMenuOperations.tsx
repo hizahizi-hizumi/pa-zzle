@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 
 export type HowToPlayMenuOperation = {
   item: PlayMenuOperationItem;
-  /** 何をする操作かの一文。ほかの操作との違いが分かるように言う。`/` で区切った所の間でだけ折り返す。 */
   text: string;
   note?: string;
 };
@@ -25,13 +24,6 @@ type HowToPlayMenuOperationsProps = {
 const menuItemColumnsClassName =
   "grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-5";
 
-/**
- * プレイ中の「…」メニューから使う操作の一覧。本番の「…」ボタンと、その下に開くメニューの面1枚を、
- * 押しても何も起きない静止の図で描き、面の中に項目ごとの名前と説明を並べる。
- * 「…」ボタンの右には、ボタンの置き場所と本番のボタンの名前で、面に並ぶ項目をそこから選ぶことを一文で言う。
- * 項目の名前は本番と同じアイコンと色（取り消しの色を含む）で示し、遊び方の文字の段に合わせて太字の本文にする。
- * 説明は普通の太さの本文にする。「…」ボタン・項目のアイコン・名前と説明の書き出しは、待ったの行と同じ2列にそろえる。
- */
 export function HowToPlayMenuOperations({
   operations,
 }: HowToPlayMenuOperationsProps) {

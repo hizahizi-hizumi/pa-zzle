@@ -11,7 +11,7 @@ type BrandLogoArtwork = {
   heightClassName: string;
 };
 
-// SVGは重心が中央に来るよう余白を含む。シンボルの高さがヘッダー高さの約39%（大48px中18.9px・小28px中11px）になる値
+// SVGは重心を中央に置く余白を含む（viewBoxの高さは2段組118.38、1行100.24）ため、シンボルの実高を基に表示高を換算する。
 const brandLogoArtworks = {
   default: { svg: logoStackedSvg, heightClassName: "h-[22.34px]" },
   // 小さいヘッダーでは2段組の下段が潰れるため、1行の版に切り替える。

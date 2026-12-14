@@ -2,11 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { TabsContent } from "@/components/ui/tabs";
 
-/**
- * タブの中身。広い画面では右の列で中身だけを送り、下にまだ見えていない中身がある間は、下端の 96px を地の色へ薄めて、
- * 続きがあると分かるようにする（最初の画面が面の下端でちょうど切れても、終わりに見えないようにする）。
- * 薄める高さは、中身の中のいちばん広い間（まとまりどうしの 64px）より高くし、どこで切れても薄めた所に中身がかかるようにする。
- */
+// フェードをまとまり間の最大の余白より高くし、空白だけが薄まって続きが見えないことを防ぐ。非表示時もアニメーションを保持するため display: none にしない。
 const tabContentClassName =
   "@container isolate data-[state=inactive]:invisible data-[state=inactive]:absolute data-[state=inactive]:inset-x-0 data-[state=inactive]:top-0 data-[state=inactive]:h-0 data-[state=inactive]:overflow-hidden px-4 pt-6 pb-12 lg:col-start-2 lg:row-start-2 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto lg:px-0 lg:pt-8 lg:[clip-path:inset(0)] lg:data-[content-below]:[mask-image:linear-gradient(to_bottom,black_calc(100%-6rem),transparent)]";
 

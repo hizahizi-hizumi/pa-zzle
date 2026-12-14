@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 
 // パッケージの exports に無い場所なので、相対パスで指す。
-// biome-ignore lint/style/noRestrictedImports: 上の理由で、パッケージの中のファイルを相対パスで読む。
+// biome-ignore lint/style/noRestrictedImports: パッケージの exports にない日本語モデルを参照するため。
 import { model } from "../../node_modules/budoux/module/data/models/ja.js";
-// biome-ignore lint/style/noRestrictedImports: 同上。
+// biome-ignore lint/style/noRestrictedImports: パッケージの exports にない Parser 実装を参照するため。
 import { Parser } from "../../node_modules/budoux/module/parser.js";
 
 type PhrasedTextProps = {
@@ -14,12 +14,7 @@ type PhrasedTextProps = {
 
 const parser = new Parser(model);
 
-/**
- * 日本語の文を、文節の切れ目でだけ折り返せるようにして描く。
- * CSS の `word-break: auto-phrase` は iOS の Safari に無く、そのままでは「同／じ色」のように語の途中で折り返す。
- * 文節の間に `<wbr>` を挟み、親の要素に `word-break: keep-all` を付けることで、どのブラウザでも文節の切れ目で折り返す。
- * 文字は同じ要素の中に並べるので、要素の文字としては元の文のまま読める。
- */
+// iOS Safari は word-break: auto-phrase に対応しないため、文節の切れ目を明示する。親は word-break: keep-all を指定する。
 export function PhrasedText({ text, renderPhrase }: PhrasedTextProps) {
   const phrases = parser.parse(text);
   return (

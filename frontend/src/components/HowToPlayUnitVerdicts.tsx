@@ -6,11 +6,7 @@ import type { HowToPlayVerdictLabels } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { cn } from "@/lib/utils";
 
-/**
- * 1つの単位（試験管・列など）の真下に付ける答え。
- * - `allowed` / `disallowed`: 選んでいる間の、選んでいる物からその単位へ手を打てるか。`reason` は打てないわけ（`reasons` の1つ）。
- * - `done`: 打った後の、試した手で打った先の単位。今の盤面の答えではなく、試した手の結果。
- */
+// done は現在の盤面からの候補判定ではなく、試した手の結果を示す。
 export type HowToPlayUnitAnswer =
   | { result: "allowed" }
   | { result: "disallowed"; reason: string | null }
@@ -25,21 +21,9 @@ type HowToPlayUnitVerdictsProps = {
   labels: HowToPlayUnitVerdictLabels;
   reasons: readonly string[];
   getUnitName: (position: number) => string;
-  /**
-   * 3つの段の強さ。
-   * - `even`: 記号・わけ・凡例を同じ強さで並べる。
-   * - `marks`: 記号を主にし、わけと凡例を一段小さく淡く添える。単位が狭くわけが隣のわけと近づく盤面や、記号の段と盤面の間が
-   *   空く盤面で、どの単位の答えかを記号で先に読ませる。
-   */
   emphasis?: "even" | "marks";
 };
 
-/**
- * 1つの盤面で手ごとに付ける答え。各単位の真下に ✓ / ✕ を並べ、その下の言葉の段に、✕ には打てないわけ（`reason`）を、
- * 打った単位の ✓ には打った後の言葉を添え、さらにその下の1行に、付けた答えの記号だけの凡例を盤面の真ん中に添える。
- * 打った後は凡例の行を消す。言葉の段と凡例の行は、答えが1つも無いときも同じ高さを取る。
- * 単位の幅と単位の間は、置き場所の祖先が `--how-to-play-unit` と `--how-to-play-unit-gap` で渡し、例の盤面の単位の並びにそろえる。
- */
 export function HowToPlayUnitVerdicts({
   answers,
   labels,
@@ -49,6 +33,7 @@ export function HowToPlayUnitVerdicts({
 }: HowToPlayUnitVerdictsProps) {
   const supportingClassName =
     emphasis === "marks" ? "text-meta text-muted-foreground" : undefined;
+  // 盤面の単位と列の幅・間隔をそろえるため、祖先から同じCSS変数を受け取る。
   const columns: CSSProperties = {
     width: `calc(var(--how-to-play-unit) * ${answers.length} + var(--how-to-play-unit-gap) * ${Math.max(0, answers.length - 1)})`,
     gridTemplateColumns: `repeat(${answers.length}, minmax(0, 1fr))`,
@@ -69,6 +54,7 @@ export function HowToPlayUnitVerdicts({
         return (
           <span
             key={position}
+            // 答えの出入りで盤面の下の高さを変えない。
             className="row-start-1 grid grid-rows-[1rem_1lh] justify-items-center gap-1"
           >
             {answer === null ? (

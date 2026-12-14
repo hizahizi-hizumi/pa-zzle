@@ -15,10 +15,6 @@ import {
 export type HowToPlayDialogControl = {
   open: boolean;
   onClose: () => void;
-  /**
-   * 遊び方を閉じて、そのゲームのチュートリアルを開く。チュートリアルの無いゲームでは渡さない。
-   * チュートリアルを終えた後の行き先は、遊び方を開いた画面からチュートリアルを開いたときと同じにする。
-   */
   onOpenTutorial?: () => void;
 };
 
@@ -40,7 +36,7 @@ export function HowToPlayDialog({
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   // 開いた直後に閉じるボタンへフォーカスを入れると、その枠が右上に大きく出るので、見出しへ置く。
-  // 見出しは押す所ではないので枠を出さず、Tab で閉じるボタンへ進める。
+  // 見出しは操作する所ではないので、開いた直後のフォーカス輪郭を出さない。
   function handleOpenAutoFocus(event: Event) {
     event.preventDefault();
     titleRef.current?.focus();

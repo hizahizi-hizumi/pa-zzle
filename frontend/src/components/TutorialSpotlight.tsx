@@ -9,10 +9,7 @@ export const TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE = "data-tutorial-spotlight-area";
 const TUTORIAL_SPOTLIGHT_AREA_COLOR_PROPERTY =
   "--tutorial-spotlight-area-color";
 
-/**
- * 覆う範囲の盤面の色を、`TutorialFocusScrim` に渡す style。覆いはこの色で盤面を薄める。
- * 盤面の色を CSS の地で塗っていない盤面部品（SVG で塗る、盤面の要素の外に敷く）が、範囲の印の付いた要素かその祖先に付ける。
- */
+// SVGで塗る盤面や地を外へ敷く盤面はCSSの背景色から盤面色を取得できない。
 export function getTutorialSpotlightAreaColorStyle(
   color: string,
 ): CSSProperties {

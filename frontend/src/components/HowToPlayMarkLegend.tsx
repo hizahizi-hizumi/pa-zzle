@@ -6,7 +6,6 @@ import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 export type HowToPlayShownMarks = { allowed: boolean; disallowed: boolean };
 
 type HowToPlayMarkLegendProps = {
-  /** 記号の意味。手のルールでは手の動詞で言う（✓ 通れる・✕ 通れない など）。 */
   labels: HowToPlayVerdictLabels;
   shownMarks: HowToPlayShownMarks;
 };

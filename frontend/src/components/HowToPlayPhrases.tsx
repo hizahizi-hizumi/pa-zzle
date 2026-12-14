@@ -2,20 +2,12 @@ import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 
 type HowToPlayPhrasesProps = {
   text: string;
-  /**
-   * 最後の行に短い文節だけが残らないよう（「やり直します。」だけの行など）、文の終わりの短い文節を前の文節とまとめて折り返さないか。
-   * まとめた文節が次の行へ送られ、前の行が文の列の幅の8割に届かずに折れるときは、まとめない。
-   * 渡すときは、文節を並べる要素の組み方を `text-wrap: wrap` にし、書体の組み方で行を詰め直させない。
-   * 渡さなければ、どの文節の間でも折り返せる。
-   */
+  // 呼び出し元は text-wrap: wrap を指定する。書体による行の詰め直しがあると短い行の計測が変わる。
   avoidShortLastLine?: boolean;
 };
 
-/**
- * 終わりの文節をまとめるときの字数。まとめた文節が `SHORT_LAST_LINE_CHARS` 字に届くまで前の文節を足し、
- * `BOUND_PHRASE_MAX_CHARS` 字を超えるなら足さない（長い塊で前の行を早く折り返させない）。
- */
 const SHORT_LAST_LINE_CHARS = 8;
+// 長い塊で前の行を早く折らないため、まとめる字数に上限を設ける。
 const BOUND_PHRASE_MAX_CHARS = 14;
 
 const MIN_PREVIOUS_LINE_RATIO = 0.8;
@@ -85,13 +77,6 @@ function leavesShortPreviousLine(bound: HTMLElement): boolean {
   );
 }
 
-/**
- * 文を、区切った文節の途中で折り返さないよう、文節ごとにまとめて描く。
- * 幅に余裕があれば1行に並び、足りなければ文節の切れ目で折り返す。
- * 始め括弧で始まる文節は、括弧の左の空きを詰めて、行の頭でも括弧を本文の列にそろえる。
- * 前の文節の後ろに同じ幅を足して打ち消すので、詰まるのは折り返した行の頭と文の頭だけになる。
- * 書体が詰める仕組み（`text-spacing-trim`）を持つ環境で二重に詰めないよう、括弧の文節ではその仕組みを止める。
- */
 export function HowToPlayPhrases({
   text,
   avoidShortLastLine = false,
@@ -138,6 +123,7 @@ export function HowToPlayPhrases({
   return phrases.map((phrase, index) => {
     const indent = findOpeningBracketIndent(phrase);
     const nextIndent = findOpeningBracketIndent(phrases[index + 1]);
+    // 括弧の負の余白を直前の文節の正の余白で相殺し、行頭だけを詰める。text-spacing-trim との二重適用は避ける。
     const style: CSSProperties = {
       ...(indent === null
         ? {}

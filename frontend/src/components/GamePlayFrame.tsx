@@ -29,7 +29,7 @@ type GamePlayFrameProps<Result> = Pick<
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
-    /** プレイ画面の範囲。盤面の外へ描かれるメニューやダイアログでの操作と見分けるために使う。 */
+    // 盤面の外へ描くメニューやダイアログの操作をプレイ領域内の操作と区別するために使う。
     ref?: Ref<HTMLElement>;
     children: ReactNode;
   };

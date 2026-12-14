@@ -348,7 +348,6 @@ function TouchableFigure({ name, rect }: { name: string; rect: string }) {
   );
 }
 
-/** 2つの図にまたがる1つの例と、図の外の入力の段（ナンプレの数字の段など）。図のマスを押すと選び、入力の段を押すと選んだマスを変える。 */
 function ExampleAcrossFigures() {
   const report = useReportHowToPlayExampleChange();
   return (

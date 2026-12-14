@@ -187,7 +187,7 @@ export function TutorialStageScreen({
     );
   });
 
-  /** 大きな名前が消える前に位置を測り、上部の名前をそこから元の位置へ動かす。動きを減らす設定では、替えるだけにする。 */
+  // 大きな名前のDOMが消える前に位置を測っておく必要がある。
   function moveNameToHeader(): void {
     if (prefersReducedMotion()) {
       return;

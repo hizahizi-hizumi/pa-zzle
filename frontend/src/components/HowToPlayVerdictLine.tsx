@@ -3,15 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type HowToPlayVerdictLineProps = {
-  /**
-   * 言葉の前に置く記号（✓ / ✕ や、それと同じ働きの小さな印）。記号は 16px の場所の中央に置く。
-   * `null` は記号を置かずに場所だけを空け、言葉の頭を記号のある行とそろえる。渡さなければ場所も取らない。
-   */
   mark?: ReactNode;
   children: ReactNode;
-  /**
-   * 言葉の下に、言葉の頭にそろえて添える物（わけなど）。行の高さを取らずに重ね、読み上げは言葉の後に「・」で続けて読む。
-   */
   below?: ReactNode;
   align?: "start" | "center" | "end";
 };
@@ -22,10 +15,6 @@ const alignClassNames = {
   end: "w-full justify-end",
 } as const;
 
-/**
- * 遊び方の例の下に添える、記号と言葉の1行。記号の場所と、記号と言葉の間をどの行でも同じにし、
- * 同じ場所で入れ替える行どうし（判定・凡例・起きたこと）の言葉の頭がそろうようにする。
- */
 export function HowToPlayVerdictLine({
   mark,
   children,
@@ -35,10 +24,12 @@ export function HowToPlayVerdictLine({
   return (
     <span
       className={cn(
+        // 同じ場所で入れ替える判定・凡例・起きたことの言葉の頭をそろえる。
         "flex items-center gap-1 whitespace-nowrap",
         align === undefined ? null : alignClassNames[align],
       )}
     >
+      {/* null は記号のある行と言葉の頭をそろえるため空の枠を使う。 */}
       {mark === undefined ? null : (
         <span
           aria-hidden="true"
@@ -49,6 +40,7 @@ export function HowToPlayVerdictLine({
       )}
       {below === undefined ? null : (
         // 言葉の頭に幅の無い置き場所を置き、その下に添える物を重ねる。置き場所の後の間は打ち消し、記号と言葉の間を変えない。
+        // 理由の出入りで判定行の高さを変えない。
         <span className="relative -mr-1 w-0 self-stretch">
           <span
             aria-hidden="true"
