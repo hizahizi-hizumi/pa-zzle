@@ -1,17 +1,6 @@
-"""詰将棋の効果音（frontend/src/games/tsume-shogi/assets/sounds/*.flac）を、VCSL の録音を加工して書き出す。
+"""録音素材から詰将棋の効果音を作る。
 
-素材は sgossner/VCSL（CC0 1.0）のコミット c1ea7bcc の、スラップスティック・カホン・スリットドラムの録音。
-出典と加工の手順は、書き出し先の `VCSL.CC0.txt` にある。録音はリポジトリに同梱しないので、次のように取り出して、
-そのディレクトリを渡す。ffmpeg（6.1）が要る。
-
-    git clone --filter=blob:none --no-checkout https://github.com/sgossner/VCSL.git vcsl
-    git -C vcsl checkout c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e -- \\
-        "Idiophones/Struck Idiophones/Slapstick" "Idiophones/Struck Idiophones/Cajon" \\
-        "Idiophones/Struck Idiophones/Slit Drum"
-    uv run --python 3.13 --with numpy==2.5.3 --with scipy==1.18.1 \\
-        python scripts/assets/tsume_shogi_sounds.py --vcsl vcsl
-
-録音は SHA-256 で確かめ、食い違えば書き出さずに止める。乱数は使わないので、同じ版の numpy・scipy・ffmpeg なら同じ音になる。
+再生成手順: docs/開発/素材再生成.md
 """
 
 from __future__ import annotations

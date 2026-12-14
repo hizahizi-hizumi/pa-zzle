@@ -57,10 +57,7 @@ type NoiseLayer = {
 
 type SoundLayer = PartialsLayer | NoiseLayer;
 
-/**
- * 1本の音の定義と仕上げ。`rms50Db` は 50ms 窓の最大 RMS（bridges_sounds.py の `rms50` と同じ定義）で、
- * 音の調査で決めた役割ごとの目安にそろえる。`floorDb` はピークからここまで下がったところで切る深さ。
- */
+/** `floorDb` はピークからここまで下がったところで切る深さ。音量の比較は docs/開発/素材再生成.md を参照。 */
 type SoundDefinition = {
   name: string;
   lengthMs: number;

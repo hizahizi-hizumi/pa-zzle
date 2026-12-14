@@ -32,7 +32,7 @@ Idiophones/Struck Idiophones/Slit Drum/（スリットドラム。くり抜い�
 
 ■ 加工
 
-録音の取り出し方と加工は scripts/assets/tsume_shogi_sounds.py にある。乱数は使わず、同じ版の numpy・scipy・ffmpeg なら
+録音の取り出し方は docs/開発/素材再生成.md、加工は scripts/assets/tsume_shogi_sounds.py にある。乱数は使わず、同じ版の numpy・scipy・ffmpeg なら
 同じ音を書き出す。発振器や雑音で音を足さず、どの音も録音の切り出し・重ね・畳み込み・フィルタ・速さの変更だけで作る。
 以下、フィルタは特記のない限り 2 次のバターワース、棚は RBJ の式（S=0.8）、山・谷は RBJ のピーキング、
 「切る」は先頭から指定の長さで切り、最後の指定の長さを cos² で閉じること。

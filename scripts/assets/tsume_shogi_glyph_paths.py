@@ -1,17 +1,6 @@
-"""詰将棋の駒の字と、盤の筋・段・札の字の輪郭を、書体から SVG のパスとして書き出す。
+"""駒・筋・段・札の字形を SVG パスへ書き出す。字形だけでは書体を特定できないため、入力の書体名と版を検証する。
 
-駒は Zen Old Mincho Black（900）、筋・段・札は同じ書体の Medium（500）。@fontsource/zen-old-mincho（5.3.0）の
-woff2 から読む。パッケージは次のように取り出して、そのディレクトリを渡す。
-
-    npm pack @fontsource/zen-old-mincho@5.3.0
-    mkdir -p zen-old-mincho
-    tar -xzf fontsource-zen-old-mincho-5.3.0.tgz -C zen-old-mincho
-    uv run --with 'fonttools[woff]' python scripts/assets/tsume_shogi_glyph_paths.py \\
-        --zen-old-mincho zen-old-mincho/package
-
-字形を見ても書体を見分けられないことがある（Yuji Syuku・Yuji Boku・Yuji Mai は配布元の TTF でも漢字の字形が同一で、
-違うのは「と」だけ）。そのため書き出した字形からは、どの書体のファイルを読んだかを確かめられない。読み込んだ woff2 ごとに、
-パッケージの名前と版、書体の PostScript 名と太さを確かめ、食い違えば書き出さずに止める。
+再生成手順: docs/開発/素材再生成.md
 """
 
 from __future__ import annotations
