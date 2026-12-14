@@ -25,6 +25,29 @@ describe("encodeNanpurePoolProblem", () => {
   });
 });
 
+describe("問題集のヒントの保存形式", () => {
+  const clueIndices = [0, 2, 3, 4, 79, 80];
+  const fixedProblem = {
+    solution: problem.solution,
+    clues: problem.solution.map((digit, index) =>
+      clueIndices.includes(index) ? digit : null,
+    ),
+  };
+  const encoded = `${problem.solution.join("")}b80000000000000000018`;
+
+  test("先頭のマスを最上位ビットとし末尾の余りを0で埋めること", () => {
+    const actual = encodeNanpurePoolProblem(fixedProblem);
+
+    expect(actual).toBe(encoded);
+  });
+
+  test("保存済みのビット順からヒントを復元すること", () => {
+    const decoded = decodeNanpurePoolProblem(encoded);
+
+    expect(decoded).toEqual(fixedProblem);
+  });
+});
+
 describe("decodeNanpurePoolProblem", () => {
   describe("encodeNanpurePoolProblem で表した問題", () => {
     const encoded = encodeNanpurePoolProblem(problem);
