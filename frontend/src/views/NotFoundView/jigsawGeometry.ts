@@ -1,17 +1,11 @@
-/**
- * ピースの1辺にある凸凹。長さはすべて辺の長さを1とした比率で表す。
- * `direction` が 1 のとき、辺を描くピースから外向きに頭が出る。
- */
+/** 長さは辺の長さを 1 とした比率で表し、`direction` の 1 はピースの外向き。 */
 export type JigsawSeam = {
   center: number;
   depth: number;
   direction: 1 | -1;
 };
 
-/**
- * 横に連続したセルを1枚のピースとして囲む辺の凸凹。
- * `top` と `bottom` は左のセルから順に並べる。`null` は平らな辺を表す。
- */
+/** `top` と `bottom` は左のセルから順に並べ、`null` は平らな辺を表す。 */
 export type JigsawOutlineSeams = {
   top: readonly (JigsawSeam | null)[];
   right: JigsawSeam | null;
@@ -113,8 +107,8 @@ function drawSide(path: string[], cellSide: CellSide, seam: JigsawSeam | null) {
     return;
   }
 
-  // 頭の円が辺の基線をまたがないよう、円の中心を基線から半径以上離し、首は頭より細く絞る。
   const headRadius = jigsawSeamHalfWidth(seam);
+  // 頭の円が辺の基線をまたがないよう、中心を基線から半径以上離す。
   const headCenter = { u: seam.center, v: seam.depth - headRadius };
   const neckHalfWidth = headRadius * neckHalfWidthPerHeadRadius;
   const direction = seam.direction;

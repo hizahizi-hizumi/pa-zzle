@@ -19,7 +19,6 @@ import {
 export type GameHomeMenuItem = "howToPlay" | GameHomeLayer;
 
 type GameHomeMenuProps = {
-  /** メニューのボタン。開いた層を寄せて出し、層を閉じたらフォーカスを戻すのに使う。 */
   buttonRef: RefObject<HTMLButtonElement | null>;
   filterConditionCount: number;
   onChoose: (item: GameHomeMenuItem) => void;

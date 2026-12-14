@@ -261,11 +261,11 @@ export function useZukanPieceModel(
         intersectionObserver.observe(body);
       }
       document.addEventListener("visibilitychange", handleVisibilityChange);
-      // GPU が初めて描き終えるまでは、描いた姿が画面に出ず、回し始めた立体が止まってから跳ぶ。描き終えてから立体に替える。
+      // 初回の GPU 描画が完了する前に平面のピースを消さないよう、描画完了を待つ。
       void scene.drawn().then(showModel);
     }
 
-    // WebGL の文脈を作って最初に描くまでは主スレッドを止め、その間は画面の行き来も結果の演出も進まない。
+    // WebGL の文脈作成と初回描画には主スレッドを同期的に止め得る処理があるため、画面遷移や結果の演出と重ねない。
     // 動くものが無くなってから読み込んで作り、それまでは同じ姿の平面のピースを見せておく。
     cancelAfterTransition = afterScreenTransition(() => {
       void animationsSettled(flat)

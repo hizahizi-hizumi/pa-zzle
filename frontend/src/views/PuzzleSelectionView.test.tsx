@@ -104,7 +104,7 @@ function getCenterLapLinks(): Element[] {
   );
 }
 
-/** 効果音の読み込みを待ち終える。テストの環境には Web Audio API が無いので、待たずに済む。 */
+/** テスト環境には Web Audio API がないので、効果音の読み込みを待たない。 */
 async function launchApp(showTitle: boolean) {
   await act(async () => {
     startAppLaunch({ showTitle, allSounds: [] });

@@ -15,7 +15,7 @@ type PlayDayListProps = {
   onShownEntryCountChange: (count: number) => void;
 };
 
-/** 記録が数千件あっても、開いたときは画面の数枚分だけを描く。 */
+/** 記録が数千件ある場合でも全件を初期描画しないため。 */
 export const PLAY_DAY_LIST_BATCH_SIZE = 40;
 
 const PRELOAD_MARGIN = "800px";

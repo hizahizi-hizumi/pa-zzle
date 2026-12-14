@@ -137,10 +137,7 @@
   width: 100%;
   height: 100%;
 }
-/*
- * 初めに見せる所の絵を描き終えるまでは、同じ列の数で、解いていないピースの面と溝だけを軽く敷く。
- * 色は `paintZukanSheet` の解いていないピースの面と溝の色に、溝の太さはマスの両端に `ZUKAN_PIECE_GROOVE_WIDTH` の半分ずつに合わせる。
- */
+/* `paintZukanSheet` の未解答色と溝色に合わせ、溝の幅は `ZUKAN_PIECE_GROOVE_WIDTH` の半分ずつにする。 */
 .game-selection__sheet[data-pending="true"] {
   --square: calc(100cqw / var(--sheet-columns, 1));
   --groove: calc(var(--square) * 0.039);
@@ -187,12 +184,9 @@
   left: auto;
   margin-inline: auto;
 }
-/*
- * ピクトグラムは、台紙に載せた別の絵ではなく、ジグソーに刷った絵として見せる。ピースの間の溝を、ピクトグラムの上にも通す。
- * 絵柄を読みにくくしないよう、絵柄の上の溝は台紙の溝より細く見える濃さに抑える。
- */
 .game-selection__grooves,
 .game-selection__view--grooves {
+  /* 絵柄を読みにくくしないよう、絵柄の上の溝を淡くする。 */
   opacity: 0.6;
   pointer-events: none;
 }

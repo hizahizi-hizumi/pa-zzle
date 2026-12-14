@@ -43,13 +43,12 @@ export function isZukanDetailOverlayingSheet(): boolean {
   return window.matchMedia?.(OVERLAY_MEDIA_QUERY).matches ?? false;
 }
 
-/** 重ねるときに、台紙のスクロール領域の上端から覆わずに残す高さ（px）。台紙の上の余白と、選んだマスを含むマスの3行ほど。 */
+/** 選んだマスを含む数行を覆わず残せる高さにする。 */
 const UNCOVERED_SHEET_HEIGHT_PX = 64;
 
 /** 解いた問題の詳細が収まる高さで、選ぶ問題を変えても縁が動かないようにする。 */
 const MIN_OVERLAY_HEIGHT = "8rem";
 
-/** 低い画面で台紙を覆い尽くさないよう、重ねるときは台紙の上端からマスの数行を覆わない高さに収め、収まらない中身は詳細の中でスクロールさせる。 */
 function limitOverlayHeight(
   element: HTMLElement,
   coverLimit: HTMLElement | null,
@@ -148,7 +147,7 @@ export function ZukanProblemDetail({
     setShownProblem(problem);
   }
   const isClosing = problem === null;
-  // 画面を開いたときに選んでおいた問題は、画面と一緒に出ているものとして滑らせて出さない。一度閉じたら、次からは滑らせる。
+  // 初めから選ばれている問題は画面と一緒に現れるので、詳細の登場演出を重ねない。
   const [entersWithMotion, setEntersWithMotion] = useState(problem === null);
   if (isClosing && !entersWithMotion) {
     setEntersWithMotion(true);
@@ -167,7 +166,7 @@ export function ZukanProblemDetail({
   }, [isClosing, ref]);
 
   // 閉じ始めたら重ねていないものとし、閉じる動きと一緒に台紙を下ろせるようにする。
-  // 出した直後の高さは描く前に知らせ、台紙が選んだマスへ一度で寄せられるようにする。以後の高さの変わりは ResizeObserver で追う。
+  // 台紙が選んだマスへ一度で寄せられるよう、初回の高さは描画前に知らせる。
   useLayoutEffect(() => {
     const element = ref.current;
     if (isClosing || element === null) {
@@ -243,7 +242,7 @@ export function ZukanProblemDetail({
             遊ぶ
           </Button>
         </div>
-        {/* 閉じるボタンは始める操作と並べる。PC の狭い列では番号と難易度の行に並べると難易度が折り返すので、始める操作の横に置く。 */}
+        {/* PC の狭い列では番号の横に置くと難易度が折り返すため。 */}
         <div className="lg:order-last">
           <Button
             variant="ghost"

@@ -122,10 +122,7 @@ export function abandonPlayAttempt(
   });
 }
 
-/**
- * クリアした試行は完了記録から導出できるので保持しない。
- * 完了記録を保存したあとに呼ぶ。
- */
+/** クリアした試行は完了記録から導出できるので、重複して保持しない。 */
 export function removeClearedPlayAttempts(
   storage: PlayRecordStorage | null = getDefaultStorage(),
 ): void {

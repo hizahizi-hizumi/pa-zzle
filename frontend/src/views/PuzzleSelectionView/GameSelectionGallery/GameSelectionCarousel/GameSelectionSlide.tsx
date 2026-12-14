@@ -27,7 +27,6 @@ type GameSelectionSlideProps = {
   count: number;
   active: boolean;
   selected: boolean;
-  /** 送り終えて額が止まっているか。止まっている額だけが、台紙の全体を描き、額の中で縦に送れる。 */
   resting: boolean;
   isCovered: boolean;
   colorsIn: boolean;
@@ -39,7 +38,6 @@ type GameSelectionSlideProps = {
   onOpen: () => void;
 };
 
-/** 止まった額の中の台紙を、初めに見せる所まで送る。絵が替わったときと止まり直したときだけ送り直し、利用者が送った位置は保つ。 */
 function scrollPaperToFirstRow(
   paper: HTMLElement | null,
   preview: GameSelectionSheetPreview | undefined,
@@ -50,6 +48,7 @@ function scrollPaperToFirstRow(
     return;
   }
   const key = `${preview.columnCount}:${preview.rowCount}:${preview.firstRow}`;
+  // 同じ絵の描画し直しで、利用者が送った位置を上書きしないようにする。
   if (paper.dataset.sheetKey === key) return;
   paper.dataset.sheetKey = key;
   const { width, height } = paper.getBoundingClientRect();

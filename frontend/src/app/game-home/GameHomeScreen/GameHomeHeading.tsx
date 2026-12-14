@@ -12,7 +12,6 @@ type GameHomeHeadingProps = {
   shownSolvedCount: number;
   problemCount: number;
   titleRef: Ref<HTMLHeadingElement>;
-  /** 層を開くメニューと設定のボタンの範囲。変化を見せている間に押されたときに、そのまま開くのに使う。 */
   actionsRef: Ref<HTMLDivElement>;
   children: ReactNode;
 };

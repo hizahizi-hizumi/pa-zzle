@@ -23,15 +23,12 @@ function isFocusLeftByLayer(): boolean {
   );
 }
 
-/**
- * 見出しのメニューから開く層を1つずつ開き、閉じたらメニューのボタンへフォーカスを戻す。
- * 層はメニューのボタンを引き金として持たず、閉じても自分ではフォーカスを戻さないので、閉じた姿を描いたあとに戻す。
- */
 export function useGameHomeLayers(): GameHomeLayers {
   const [openLayer, setOpenLayer] = useState<GameHomeLayer | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const returnsFocusRef = useRef(false);
 
+  // 層はメニューのボタンを Trigger として持たないため、閉じた姿を描いたあとにフォーカスを戻す。
   useEffect(() => {
     if (openLayer === null && returnsFocusRef.current) {
       returnsFocusRef.current = false;

@@ -26,7 +26,7 @@ const LIFT_PX = 18;
 const LIFT_SCALE = 0.16;
 const PRESS_SCALE = 0.88;
 const SQUARE_SETTLE_WAIT_MS = 400;
-/** はめたピースを、マスに色が入るのを待って置いておく長さの上限（ms）。前回からの変化を見せる演出が始まらなかったときに、ピースを残さない。 */
+/** 前回からの変化を見せる演出が始まらなかったときに、はめたピースを残さないための上限。 */
 const SQUARE_COLOR_WAIT_MS = 1600;
 const STOW_EASING = "cubic-bezier(0.45, 0, 0.2, 1)";
 const STOW_SCALE = 0.3;
@@ -135,13 +135,7 @@ function awaitsChangeStamp(square: HTMLElement): boolean {
   return square.dataset.changeStage === "waiting";
 }
 
-/**
- * はめたピースを、台紙のマスへ替える。
- * マスの色は問題ごとの最高評価で、ピースの色は今回の評価。初めて解いたときと最高評価を上げたときは、
- * 前回からの変化を見せる演出がそのマスを押し始めるまで、マスは前の姿のままなので、ピースを置いておく。
- * 押し始めたら、押す姿が同じ場所から持ち上がるので、ピースをそこで引き、置いたピースがそのまま押されるように見せる。
- * 最高評価を上げなかったときは、マスの色は変わらないので、はめたらすぐマスへ替える。
- */
+/** 変化を見せる演出が押し始めるまでマスは前の姿なので、押す姿と置いたピースを同じ場所で引き継げるよう待つ。 */
 async function releaseOntoSquare(
   layer: SVGSVGElement,
   square: HTMLElement,
@@ -216,10 +210,7 @@ function flightTo(
   return { dx: x - fromX, dy: y - fromY, scale: width / size };
 }
 
-/**
- * 運ぶ先が動いたら、動いた分だけピースをずらし続ける。ピースを消すまで続け、戻り値は追い始めたときの運ぶ先。
- * 台紙は、選んだ問題の詳細が出るときや、前回からの変化を見せるときに自分でスクロールする。運んでいる間も、置いた後も、ピースをマスから離さない。
- */
+/** 詳細表示や変化を見せる演出で台紙がスクロールするので、置いた後もピースをマスから離さない。 */
 function followLanding(
   layer: SVGSVGElement,
   readLanding: () => Landing,
@@ -258,9 +249,7 @@ async function pressIntoSheet(
   );
 }
 
-/**
- * ピースを、台紙の中の場所へ運ぶ。持ち上げて、運んで、置く。運んでいる間に台紙が描き直されても止まらないよう、描画と別に進む動きで運ぶ。
- */
+/** 台紙が描き直されても運ぶ動きを止めないよう、描画と別に進む動きにする。 */
 async function flyToLanding(
   layer: SVGSVGElement,
   readLanding: () => Landing,
@@ -343,15 +332,12 @@ function drawCarried(layer: SVGSVGElement, path: string): void {
   });
 }
 
-/**
- * 結果のピースを立体で回していれば、正面を向いた平面の姿へ揃えてから写す。姿が跳ばないようにする。
- * 揃える必要が無ければ、その場で写す。
- */
 function liftAlignedResultPiece():
   | Promise<CarriedPiece | null>
   | CarriedPiece
   | null {
   carryingSkipped = false;
+  // 立体の結果ピースをそのまま平面の写しに替えると姿が跳ぶため、先に正面へ揃える。
   const aligning = alignZukanResultPieceToFront();
   if (aligning === null) return liftResultPiece();
   return aligning.then(() => (carryingSkipped ? null : liftResultPiece()));
@@ -546,14 +532,11 @@ export const zukanPieceReturnCarrier: ScreenTransitionCarrier = {
   skip: skipCarrying,
 };
 
-/**
- * 結果・プレイからパズル選択へ戻る行き来。結果から戻るときは、結果のピースを、額の台紙の元の場所へ運んではめる。
- * 運ぶピースがある間は、額と壁を動かさずに入れ替え、ピースが動く額を追わないようにする。
- */
 export const zukanPieceHomeCarrier: ScreenTransitionCarrier = {
   before() {
     function markCarried(piece: CarriedPiece | null) {
       if (piece?.place != null) {
+        // ピースに動く額を追わせないよう、運ぶ間は額と壁の動きを止める。
         document.documentElement.setAttribute(CARRIES_TO_FRAME_ATTRIBUTE, "");
       }
     }

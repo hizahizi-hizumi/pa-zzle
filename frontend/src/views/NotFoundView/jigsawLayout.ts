@@ -13,7 +13,7 @@ export type BoardPoint = {
 
 export type ZeroPieceId = "upper" | "lower";
 
-/** 404の0から外れた1枚のピース。`slot` は盤面の穴、`start` は外れて置かれている位置の左上。 */
+/** `slot` と `start` は、それぞれ盤面の穴と外れて置かれた位置の左上座標。 */
 export type ZeroPiece = {
   id: ZeroPieceId;
   path: string;
@@ -93,11 +93,11 @@ type BoardSeams = {
 
 type SeamAxis = keyof BoardSeams;
 
-/** ピースの1辺。`sign` は辺の向きをこのピースから見た向きへ変換する符号。 */
 type PieceSide = {
   axis: SeamAxis;
   column: number;
   row: number;
+  // 辺の向きをこのピースから見た向きへ変換する符号。
   sign: SeamDirection;
 };
 
@@ -126,12 +126,11 @@ const maxSeamDepth = seamDepthRange.max;
 
 const pieceSizeRange = { min: 44, max: 96 } as const;
 const pieceSizePerWidth = 0.134;
-// 縦に並ぶ要素がこのピース数ぶんの高さに収まるとき、スクロールせずに表示できる。
+// 縦に並ぶ要素をスクロールなしで収めるためのピース寸法の目安。
 const stackHeightInPieces = 7.1;
 
 // 0 の字面の高さがセル2つ分になる文字サイズ。0 の中心をセルの頂点に合わせると、斜めの2セルが0を4分の1ずつ覆う。
 const digitFontSizePerPiece = 2.74;
-// 0 を縦の2セルで覆うときは、0 の字面の幅がセルの幅に収まる文字サイズにする。
 const verticalPairInkInset = 8;
 // Zen Kaku Gothic New Bold の数字の字面比率。
 const digitInkWidth = 0.41;
@@ -139,7 +138,6 @@ const digitInkCenterFromOrigin = 0.245;
 const digitInkCenterFromBaseline = 0.345;
 const digitAdvance = 0.6;
 
-// 文字を等倍で描くピースの大きさ。これより大きいピースでは、盤面に釣り合うよう文字も同じ比率で大きくする。
 const textScaleBasePieceSize = 72;
 const headingBandHeight = 32;
 // 「パズル一覧へ戻る」を等倍の text-body・semibold で描いたときの字面の大きさ。
@@ -183,6 +181,7 @@ export function createNotFoundJigsawLayout(
     }
   }
 
+  // 0 を縦の2セルで覆う場合は字面の幅もセルの幅に収める。
   const fontSize = isDiagonalZeroPair(grid)
     ? pieceSize * digitFontSizePerPiece
     : Math.min(
@@ -246,6 +245,7 @@ function arrangeBoard({
     ),
   );
   const tabExtent = pieceSize * maxSeamDepth;
+  // 盤面が大きくなったときに文字の大きさも釣り合わせる。
   const textScale = Math.max(1, pieceSize / textScaleBasePieceSize);
   const scaledHeadingBandHeight = headingBandHeight * textScale;
   const labelInk = {
@@ -643,10 +643,7 @@ function isLinkCell(grid: Grid, { row, column }: Cell): boolean {
   );
 }
 
-/**
- * リンクの外周で、リンクへ食い込む凹みがラベルの字面へ掛かる場合だけ、字面の手前で止まる深さまで浅くする。
- * 隣接ピースも同じ辺をこの結果から描くため、噛み合わせは保たれる。
- */
+/** 隣接ピースも共有する辺の形を変えるため、噛み合わせが保たれる。 */
 function keepClearOfLinkLabel(
   grid: Grid,
   seam: JigsawSeam,
@@ -695,7 +692,7 @@ function limitDepth(seam: JigsawSeam, maxDepth: number): JigsawSeam {
   return seam.depth <= maxDepth ? seam : { ...seam, depth: maxDepth };
 }
 
-/** シードから [0, 1) の一様な乱数列を作る mulberry32。 */
+/** mulberry32。 */
 function createSeededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

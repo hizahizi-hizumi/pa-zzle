@@ -89,7 +89,7 @@ const REVEAL_DURATION_MAX_MS = 1700;
 const PERFECT_PAUSE_MS = 180;
 const PAUSED_SLOT_LIMIT = 2;
 const INDIVIDUAL_STAMP_LIMIT = 12;
-/** 押すマスを見えているものとする、台紙の見える範囲の端からの距離。浮いた姿と衝撃波が端で切れない幅。 */
+/** 浮いたマスや衝撃波のために、台紙の見える範囲の端に余裕を取る。 */
 const REVEAL_SCROLL_MARGIN_PX = 32;
 
 export function getZukanStampSlot(order: number): number {

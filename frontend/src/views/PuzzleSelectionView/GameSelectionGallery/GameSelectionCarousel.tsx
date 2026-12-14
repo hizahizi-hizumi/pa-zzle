@@ -104,7 +104,7 @@ function updateVisualProximity(scroller: HTMLDivElement) {
   // 周を移す前後で見た目が変わらないよう、移す先になる中央の周の同じ位置にも同じ近さを付ける。
   const middleLapFocus =
     focus + middleLapShift(Math.round(focus), children.length / LAP_COUNT);
-  // 周の数だけ複製が並ぶので、中央に近いスライドと、前に近かったスライドだけを書き換える。
+  // カルーセルには周の数だけ複製があるので、毎回全スライドを書き換えないようにする。
   const near = new Set<number>();
   for (const center of [focus, middleLapFocus]) {
     for (let index = Math.floor(center); index <= Math.ceil(center); index++) {

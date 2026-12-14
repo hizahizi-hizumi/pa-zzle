@@ -18,11 +18,7 @@ export type PlayAttemptAbandonment = {
   progress: PlayAttemptProgress;
 };
 
-/**
- * 始めたプレイ（プレイ試行）の記録。完了したかどうかは持たず、
- * 同じゲームで同じ時刻に始めた完了記録があるかから導出する。
- * `abandonment` は中断中の進み具合を表し、同じ挑戦への復帰で解除する。
- */
+/** 完了したかどうかは、同じゲームで同じ時刻に始めた完了記録から導出し、重複して持たない。 */
 export type PlayAttempt = {
   gameId: string;
   startedAt: number;

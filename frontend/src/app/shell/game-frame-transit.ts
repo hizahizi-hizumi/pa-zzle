@@ -15,10 +15,7 @@ function listPictogramAnimations(): Animation[] {
 
 let heldPictogramTimes: (number | null)[] = [];
 
-/**
- * 運ぶピクトグラムを、今の姿で止める。運ぶ間は止めた姿の絵を運ぶので、止めた時点を覚えておく。
- * 静止した姿へ戻してから運ぶと、押した瞬間にピクトグラムの姿が跳ぶ。
- */
+/** 静止した姿へ戻してから運ぶと、押した瞬間にピクトグラムの姿が跳ぶため、今の時点を保つ。 */
 function holdSharedPictogram(): void {
   const animations = listPictogramAnimations();
   for (const animation of animations) animation.pause();
@@ -27,11 +24,7 @@ function holdSharedPictogram(): void {
   );
 }
 
-/**
- * 遷移先のピクトグラムを、運んできた姿と同じ時点で止めておき、行き来の動きが終わったら続きから動かす。
- * 遷移先のピクトグラムは、描いたあとに自分で動きの始まりを決め直すので、決め直された後にも同じ時点へ合わせ直す。
- * 遷移元と遷移先で動きの数が違うとき（色と動きの無い絵へ替わるとき）は、何もしない。
- */
+/** 遷移先のピクトグラムが描画後に動きの始まりを決め直すため、その後も運んできた時点へ合わせ直す。 */
 function resumeSharedPictogram(): void {
   const times = heldPictogramTimes;
   function hold(): Animation[] {
@@ -129,10 +122,6 @@ function findOverlapTop(
     : open.top;
 }
 
-/**
- * 額に寄る・額から引く動きの、寄り方を渡す。額の中の台紙のピースが、ゲームのホームの台紙のピースにぴったり重なる所まで、額と壁を一緒に大きくする。
- * 額の中の台紙の絵は額の上下へ続いていて、額の中では正方形に、寄り切った所ではゲームのホームの台紙が見せている範囲に切る。
- */
 function pointZoomAtSheet(
   framed: FramedSheet | null,
   open: OpenSheet | null,

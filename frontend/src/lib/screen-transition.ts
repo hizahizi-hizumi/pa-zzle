@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 export type ScreenTransitionCarrier = {
   before?: () => Promise<void> | void;
   after?: () => Promise<void> | void;
-  /** 動きを飛ばされたとき。運んでいるものを、最後の姿にするか取り除いて、`after` をすぐ終える。 */
+  /** 動きを飛ばした後は `after` の完了を待たせない。 */
   skip?: () => void;
 };
 
@@ -61,7 +61,7 @@ const SKIP_PRESS_SWALLOW_MS = 500;
 
 function swallow(event: Event) {
   event.stopPropagation();
-  // touch のイベントは既定の動作を止められない形で届く。続く click を捨てるので、止めなくてよい。
+  // タッチのイベントは passive で届く場合がある。続く click を捨てるので、既定の動作を止める必要はない。
   if (event.cancelable && !event.type.startsWith("touch")) {
     event.preventDefault();
   }

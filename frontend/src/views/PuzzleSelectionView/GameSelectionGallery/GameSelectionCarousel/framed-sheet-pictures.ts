@@ -18,10 +18,7 @@ export type FramedSheetPictures = {
   groovesUrl: string;
 };
 
-/**
- * 額の中のピクトグラムの置き場所。額の中の幅と高さに対する比。`.game-selection__picture` の位置と大きさに合わせる。
- * 溝の絵は、ピクトグラムの上にだけ重ねるので、この範囲だけを描く。
- */
+/** `.game-selection__picture` の位置と大きさに合わせる。 */
 const FRAMED_PICTURE_INSET = 0.16;
 const FRAMED_PICTURE_SIZE = 1 - FRAMED_PICTURE_INSET * 2;
 
@@ -45,7 +42,6 @@ export function findFramedSheetOffsetPx(
   );
 }
 
-/** 額の中の範囲を、台紙の中の範囲にする。台紙が額より低いときは、台紙を額の高さまで伸ばして敷くので、行の高さも伸ばす。 */
 function toSheetArea(
   preview: GameSelectionSheetPreview,
   { width, height }: PaperSize,
@@ -55,6 +51,7 @@ function toSheetArea(
   areaHeight: number,
 ): ZukanSheetArea {
   const columnWidth = width / preview.columnCount;
+  // 台紙が額より低い場合は CSS で額の高さまで伸ばすので、行の高さも合わせる。
   const rowHeight = Math.max(columnWidth, height / preview.rowCount);
   const offset = findFramedSheetOffsetPx(preview, width, height);
   return {
@@ -153,7 +150,7 @@ function requestPictures(
 ): void {
   const key = findPicturesKey(preview, size);
   if (latestRequestedKeys.get(preview.gameId) === key) return;
-  // 持っている絵へ戻ったときも最後に求めたものとして覚え、それより前に描き始めた途中の絵を捨てる。
+  // キャッシュ済みの絵に戻った場合も、それより前に始めた非同期描画の結果を捨てられるようにする。
   latestRequestedKeys.set(preview.gameId, key);
   if (cachedPictures.get(preview.gameId)?.key === key) return;
   void drawPictures(preview, size).then((drawn) => {
@@ -199,10 +196,6 @@ function readCurrentPictures(
   return current;
 }
 
-/**
- * 額ごとの、初めに見せる所の絵。送っている間に通り過ぎる額にも中身を見せるため、全ゲームの分を、選んでいるゲームから近い順に描いておく。
- * 描き終えた絵は、同じゲームの額のすべての複製が使い回す。
- */
 export function useFramedSheetPictures(
   scrollerRef: RefObject<HTMLDivElement | null>,
   previews: readonly (GameSelectionSheetPreview | undefined)[],
@@ -244,6 +237,7 @@ export function useFramedSheetPictures(
   // biome-ignore lint/correctness/useExhaustiveDependencies: 選んでいるゲームが変わっても、描き直しはしない。描き始める順だけに使う。
   useEffect(() => {
     if (size === null) return;
+    // 送っている間に通り過ぎる額が空白にならないよう、選んでいる額の近くから描く。
     for (const preview of orderFromSelected(previews, selectedIndex)) {
       if (preview !== undefined) requestPictures(preview, size);
     }

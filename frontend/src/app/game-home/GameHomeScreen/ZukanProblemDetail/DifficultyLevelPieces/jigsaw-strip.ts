@@ -3,10 +3,7 @@ type EdgeKnob = "tab" | "blank";
 
 export const JIGSAW_STRIP_CELL_COUNT = 5;
 
-/**
- * 凸凹の大きさ。頭の半径はマスの辺に対する比で決め、根元の丸みと頭の中心までの距離は
- * 戻るアイコン（lucide の puzzle と同じ比率）にそろえる。
- */
+/** 根元の丸みと頭の中心までの距離は、戻るアイコン（lucide の puzzle と同じ比率）にそろえる。 */
 const KNOB_HEAD_RATIO = 0.15;
 const KNOB_FILLET_TO_HEAD = 0.4;
 const KNOB_CENTER_TO_HEAD = 1.13;
@@ -23,7 +20,7 @@ export type JigsawStrip = {
   width: number;
   height: number;
   cellOutlines: readonly string[];
-  /** 隣り合うマスの境目。継ぎ目の凸は埋まっていく向き（右）にそろえる。 */
+  /** 凸の向きは難易度が埋まる向き（右）にそろえる。 */
   seams: readonly string[];
 };
 
@@ -42,10 +39,7 @@ function add(point: Point, direction: Point, distance: number): Point {
   };
 }
 
-/**
- * 辺 from→to の中点に置く凸凹を、辺の始点の直後から終点の直前までのパスとして返す。
- * 輪郭は時計回りに辿るので、辺の進む向きの左手側が外側になる。凸は外側へ、凹は内側へ出す。
- */
+/** 輪郭を時計回りに辿るため、辺の進む向きの左手側が外側になる。 */
 function knobPath(
   from: Point,
   to: Point,

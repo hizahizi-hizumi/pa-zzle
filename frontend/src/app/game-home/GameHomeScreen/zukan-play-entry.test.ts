@@ -66,7 +66,6 @@ const problemId = "problem-1";
 
 let onEnter: Mock<() => void>;
 let home: ReturnType<typeof renderHome>;
-/** 始めた演出を飛ばす関数。飛ばさずに終えたテストの演出が、window への操作を次のテストまで受け続けないよう、終わりに飛ばす。 */
 let skips: (() => void)[];
 
 function startEntry(
@@ -98,6 +97,7 @@ beforeEach(() => {
   skips = [];
 });
 
+// 演出の window への購読が次のテストまで残らないよう、終わりに飛ばす。
 afterEach(() => {
   for (const skip of skips) {
     skip();

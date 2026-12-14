@@ -70,7 +70,7 @@ function findLatestSolvedIndex(
   return index === -1 ? null : index;
 }
 
-/** `zukan` は `game` の `records` から導いた図鑑。`lastViewed` は前回図鑑を見たときの状態。 */
+/** `zukan` は同じ `game` と `records` から導いた図鑑を渡す。 */
 export function findZukanOpenSheet(
   game: ZukanRecordSource,
   zukan: GameZukan,
@@ -95,12 +95,6 @@ export function findZukanOpenSheet(
   };
 }
 
-/**
- * 台紙 `difficulty` の番号の順で `index` 番目の1問だけを、今の状態で見たことにした、前回図鑑を見たときの状態。
- * 同じ難易度のほかの問題の状態は変えない。
- * 前回の状態が無いとき（`lastViewed` が `null`）は、1問だけを書くとほかの解いた問題がすべて変化になるので、`null` を返して書かせない。
- * 見たことにする問題が無いときと、まだ触れていない問題のときも `null`。
- */
 export function markZukanProblemViewed(
   zukan: GameZukan,
   lastViewed: ZukanViewedStatuses | null,
@@ -111,6 +105,7 @@ export function markZukanProblemViewed(
     (candidate) => candidate.difficulty === difficulty,
   );
   const problem = section?.problems[index];
+  // 前回の状態がないまま1問だけを保存すると、ほかの解いた問題がすべて変化として扱われるため、書かせない。
   if (lastViewed === null || section === undefined || problem === undefined) {
     return null;
   }

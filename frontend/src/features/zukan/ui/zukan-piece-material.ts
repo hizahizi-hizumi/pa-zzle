@@ -1,7 +1,7 @@
 import type { GameResultLevel } from "@/games/result";
 
 export const ZUKAN_PIECE_MATERIAL = {
-  /** 光の来る向き。画面の右を x、下を y、手前を z とする単位ベクトル。全画面で同じ、左上の高い窓から。 */
+  /** 画面の右を x、下を y、手前を z とする。 */
   lightDirection: { x: -0.42, y: -0.66, z: 0.62 },
   faceLight: 0.06,
   faceShade: 0.04,
@@ -25,10 +25,7 @@ function lightOnScreen(): Point {
   return { x: x / length, y: y / length };
 }
 
-/**
- * 面の階調を引く線。マスの左上を原点、1辺を 1 とする座標で、光の側の端から反対の端まで。
- * 面の上の位置の、この線の上での割合が階調の位置になる。
- */
+/** 平面と立体で揃えるため、マスの左上を原点、1辺を 1 とする座標を使う。 */
 export function getZukanPieceLightAxis(): { from: Point; to: Point } {
   const light = lightOnScreen();
   // 1辺 1 の正方形の角まで届く長さ。
@@ -91,10 +88,7 @@ function mixColor(color: string, other: string, ratio: number): string {
   return `color-mix(in srgb, ${color}, ${other} ${Number((ratio * 100).toFixed(2))}%)`;
 }
 
-/**
- * 台紙に嵌まったピースの面の色の止まり。評価の色 `color` に、面の広く淡い階調を混ぜておく。
- * 面と階調を重ねて塗るとピースごとの塗りが2つになるので、混ぜた1つの塗りで描く。
- */
+/** 面と階調を重ねるとピースごとの塗りが2つになるため、混ぜた1つの塗りにする。 */
 export function listZukanSheetPieceFaceStops(
   color: string,
 ): ZukanPieceGradientStop[] {
@@ -106,10 +100,7 @@ export function listZukanSheetPieceFaceStops(
   ];
 }
 
-/**
- * 台紙に嵌まったピースの溝の線の色の止まり。溝の色 `grooveColor` に、光の側で、台紙の窪みの縁が落とす陰を混ぜる。
- * 溝は隣り合う2つのピースの線が重なってできる。台紙は後に並ぶ右下のピースの線を手前に重ねるので、各ピースの線の光の側（左上）が溝の色を決める。
- */
+/** 台紙では後に並ぶ右下のピースの線が重なるため、各ピースの光の側（左上）が溝の色を決める。 */
 export function listZukanSheetPieceGrooveStops(
   grooveColor: string,
 ): ZukanPieceGradientStop[] {

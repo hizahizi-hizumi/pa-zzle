@@ -6,10 +6,7 @@ export type CssColorRgba = readonly [
   alpha: number,
 ];
 
-/**
- * CSS の色を、キャンバスに塗って sRGB の成分と不透明度で読む。`oklch()` などの書き方の色も同じ形にそろう。
- * キャンバスの無い環境では `null`。
- */
+/** `oklch()` など複数の CSS の色表記を sRGB の成分に揃えるため、キャンバスを使う。 */
 export function readCssColorRgba(color: string): CssColorRgba | null {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1;

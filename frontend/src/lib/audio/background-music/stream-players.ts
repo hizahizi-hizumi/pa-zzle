@@ -1,9 +1,3 @@
-/**
- * iOS Safari は、利用者の操作の中で一度再生した要素でないと、操作の外での再生（画面が移ったときの曲の切り替えなど）を拒む。
- * そのため BGM の `<audio>` 要素は作り捨てず、最初の操作の中で全ての要素を一度再生させておく（`unlockStreamPlayers`）。
- * それでも再生を拒まれた要素は、次の操作の中で再生し直す。
- */
-
 export type StreamPlayer = {
   readonly element: HTMLAudioElement;
   /** MediaElementAudioSourceNode は要素ごとに一度しか作れないので、作ったら使い回す。 */
@@ -200,6 +194,7 @@ export function streamPlayersNeedUserGesture(): boolean {
   );
 }
 
+// Safari の自動再生制限に備え、利用者の操作中に各メディア要素を再生しておく。
 export function unlockStreamPlayers(context: AudioContext): void {
   while (players.length < STREAM_PLAYER_COUNT) {
     createStreamPlayer();

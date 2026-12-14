@@ -38,7 +38,6 @@ import { isScreenTransitionRunning } from "@/lib/screen-transition";
 
 type ZukanProblemSheetProps = {
   difficulty: DifficultyLevel;
-  /** そのレベルの全問。マスはこの順に置き、絞り込んでも置き直さない。 */
   problemsInNumberOrder: readonly ZukanProblem[];
 
   arrangedProblems: readonly ZukanProblem[];
@@ -52,7 +51,6 @@ type ZukanProblemSheetProps = {
   changeStages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined;
 
   scrollerRef: RefObject<HTMLDivElement | null>;
-  /** スクロール領域の下端に重なって覆っている高さ（px）。覆われたところのマスも、その上へスクロールして見られるようにする。 */
   coveredBottomHeight: number;
   onWidthChange: (widthPx: number) => void;
 
@@ -192,7 +190,7 @@ function ZukanProblemSheetContent({
         ? lastSelectedProblemId
         : (arrangedProblems[0]?.problemId ?? null);
 
-  // ピースの形は並べた位置で決まり、列の数は画面幅で変わるので、台紙の幅を見張って数え直す。
+  // ピースの形が列数によって変わるため、台紙の実測幅を追う。
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (grid === null) {
@@ -337,13 +335,12 @@ function ZukanProblemSheetContent({
       // 押すときに大きく浮くマスが、台紙の端のマスでもスクロール領域で切れないよう、領域を盤の余白とページの余白へ広げ、内側に浮いたマスが収まる余白を取る。
       className="-mx-6 min-h-0 flex-1 scroll-pb-(--covered-bottom) overflow-y-auto overscroll-contain px-6 pt-4 pb-2 sm:-mx-7 sm:px-7 sm:pb-3 lg:pt-3 [scrollbar-width:none] lg:[scrollbar-width:thin]"
     >
-      {/* スクロールした行が台紙の上の数の真下で途切れて見えないよう、上端の余白の中で盤の色を重ねて薄れさせる。選んだマスはこの余白より内側へ寄せる。 */}
       {/* 薄れは `mask-image` で作らない。iOS の Safari は mask をかけた要素の中身を低い解像度で描き、ピースの輪郭がぼやけるため。 */}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -top-4 z-10 -mt-4 mb-1 h-3 bg-linear-to-b from-background"
       />
-      {/* 解いたピースが共有する質感の定義。`display: none` の中の定義は参照できないブラウザがあるので、大きさの無い SVG に置く。 */}
+      {/* Chromium では `display: none` の SVG 内の定義を別の SVG から参照できないため、非表示にしない。 */}
       <svg aria-hidden="true" className="absolute size-0">
         <ZukanSheetPieceMaterialDefs />
       </svg>
@@ -401,8 +398,8 @@ function ZukanProblemSheetContent({
         )}
       </div>
       {/* 覆われたところの余白は、領域の余白ではなく末尾の要素で取る。画面が低く、覆う高さが領域より高いときも、領域が縮めずにページをはみ出さないようにする。 */}
+      {/* 覆われたマスも詳細の上までスクロールして見られるようにする。 */}
       <div aria-hidden="true" className="h-(--covered-bottom)" />
-      {/* 盤の下端で途切れた行が、まだ続くと分かるよう、下端でも盤の色を重ねて薄れさせる。 */}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -bottom-2 z-10 -mt-3 h-3 bg-linear-to-t from-background sm:-bottom-3"
