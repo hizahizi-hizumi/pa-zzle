@@ -31,7 +31,7 @@ type ParkingJamExampleAttempt =
 export type ParkingJamExampleBoard = {
   session: ParkingJamSession;
   selectedVehicleId: ParkingJamVehicleId | null;
-  /** 最後に試した手。車を押して矢印を出し入れしたら、試した手の後に盤面を見直したとして消す。 */
+  /** 車を選び直したら、試した手の後に盤面を見直したとみなす。 */
   lastAttempt: ParkingJamExampleAttempt | null;
 };
 
@@ -182,12 +182,7 @@ export function findParkingJamExampleHint(
   return null;
 }
 
-/**
- * 例の下に添える言葉。当たった手があれば、その向きと当たった物を言う。
- * 出た後は、盤面に印が残っていれば印の意味を言い、残っていなければ出た向きを言う。
- * 出た手の結果より盤面に残る印の意味を先にするのは、出たことは車が走り去る動きで見えるのに対し、
- * 残る印は凡例が無いとどの車の何の答えかを読み違えるため。
- */
+/** 出庫の成功は動きで見えるが、残る印は凡例がないと読み違えるため。 */
 export function describeParkingJamExampleCaption(
   example: ParkingJamExampleBoard,
   definition: ParkingJamHowToPlayExample,
@@ -214,7 +209,7 @@ export function describeParkingJamExampleCaption(
   };
 }
 
-/** 盤面が最初の姿と違うか。矢印を出し入れしただけでは変わったとみなさない。押し直せば戻せるため。 */
+/** 選択は押し直せば戻せるので、リセットの対象にしない。 */
 export function isParkingJamExampleChanged(
   example: ParkingJamExampleBoard,
   definition: ParkingJamHowToPlayExample,

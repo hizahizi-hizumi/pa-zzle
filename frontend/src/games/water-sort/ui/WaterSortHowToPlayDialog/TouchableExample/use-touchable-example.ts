@@ -25,14 +25,6 @@ type WaterSortTouchableExample = {
   tap: (bottleIndex: number) => void;
 };
 
-/**
- * 触れる例の状態。本番の盤面と同じく、押したボトルを選び、注ぎ、受け付けないボトルは揺らす。
- * 音は本番と同じフックで鳴らすので、動きを減らす設定では本番と同じく通らない音を鳴らさない。
- * 例は解き終える盤面ではないので、クリア音は鳴らさない。
- * `example` は最初の描画のときだけ読み、変わっても例を作り直さない。
- * 押すたびに、ボトルの中身が最初と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- * 注ぐボトルを選んだ・選ぶのをやめただけでは変わったとみなさない。選ぶかどうかは、そのボトルをもう一度押せば戻せるため。
- */
 export function useTouchableExample(
   example: WaterSortHowToPlayExample,
 ): WaterSortTouchableExample {
@@ -63,11 +55,13 @@ export function useTouchableExample(
             ...selection.move,
             stateBefore: board.bottles,
             stateAfter: next.bottles,
+            // 例は解き終える問題ではないのでクリア音を鳴らさない。
             isClearingMove: false,
           }
         : { id, ...selection },
     );
     setBoard(next);
+    // 選択は押し直せば戻せるため変更とみなさない。
     reportChange(!isSameWaterSortState(next.bottles, example.bottles));
   }
 
@@ -79,10 +73,7 @@ export function useTouchableExample(
   };
 }
 
-/**
- * 注いでいる間だけ、盤面を含む領域が送られたら `onStop` を呼ぶ。
- * 注ぐ動きは画面の座標で描くので、盤面を送ると盤面から外れる。送ったら動きを止め、注いだ後の姿を見せるのに使う。
- */
+/** 注ぐ動きは viewport の座標で描くため、盤面が送られると位置がずれる。 */
 function useStopPouringOnScroll(
   operation: WaterSortOperation | null,
   boardRef: RefObject<HTMLDivElement | null>,

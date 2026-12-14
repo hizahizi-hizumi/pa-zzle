@@ -19,7 +19,7 @@ const { getParkingJamProblemPoolDifficultyModelVersion } = problemPoolPrivate;
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の分析は1スレッドで数十秒かかるため、テストでは等間隔に抜き出した問題だけを分析する。
+// 全問の分析は高コストなので、テストでは抜き取りで確かめる。
 const sampledEntryCountPerDifficulty = 8;
 
 function listPoolIdentities(difficulty: ParkingJamDifficulty) {

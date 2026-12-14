@@ -81,7 +81,7 @@ export function isCurrentParkingJamProblemIdentity(
   );
 }
 
-/** 生成器の版が今と違う記録も、採点に使う車両数が読めれば読み込む。 */
+/** 旧版の記録でも採点に必要な車両数を保持する。 */
 export type ParkingJamRecordedProblemIdentity = RecordedProblemIdentity<{
   vehicleCount: number;
 }>;

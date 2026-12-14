@@ -14,7 +14,7 @@ import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animatio
 
 type PourImpactProps = {
   animation: PourAnimation;
-  /** 同じ注ぎ先への注ぎ。乱れは、それらが積んだ今の液面に出す。 */
+  /** すべて同じ注ぎ先への注ぎ。 */
   animations: readonly PourAnimation[];
   clocks: PourClocks;
 };
@@ -22,7 +22,6 @@ type PourImpactProps = {
 const BUBBLE_IDS = [0, 1, 2, 3] as const;
 const BUBBLE_LIFE_MS = 380;
 const BUBBLE_SPAWN_GAP_MS = 95;
-/** 泡を出すのに要る液の深さ（段）。浅いと泡が底に当たる。 */
 const BUBBLE_MIN_DEPTH_SLOTS = 0.3;
 const RIPPLE_PULSE_RATIO = 0.18;
 const RIPPLE_PULSE_MS_PER_RADIAN = 31;
@@ -30,7 +29,6 @@ const RIPPLE_FADE_MS = 90;
 const SPREAD_MS = 200;
 const MERGE_GLOW_MS = 420;
 
-/** 泡の大きさ・深さ・横のずれを決める、注ぎと泡ごとに決まった乱数（0〜1）。 */
 function getNoise(seed: number): number {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
@@ -90,6 +88,7 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
       const cycle = Math.floor(sinceSpawn / BUBBLE_LIFE_MS);
       const age = sinceSpawn - cycle * BUBBLE_LIFE_MS;
       const spawnedAt = timing.landStartMs + sinceSpawn - age;
+      // 浅い液では泡が底に当たるため、泡を描かない。
       if (
         sinceSpawn < 0 ||
         spawnedAt > timing.landEndMs ||
@@ -98,6 +97,7 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
         bubble.style.opacity = "0";
         return;
       }
+      // 再描画しても同じ seed の泡の形を変えない。
       const seed = animation.id * 31 + index * 7 + cycle * 13;
       const progress = age / BUBBLE_LIFE_MS;
       const maxDepth = Math.min(

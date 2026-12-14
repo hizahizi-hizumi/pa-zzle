@@ -1,4 +1,4 @@
-/** 注ぐ動きの中で栓を差すときの時刻（注ぐ動きの始まりからの ms）。 */
+/** 注ぐ動きの開始を基準とした時刻。 */
 export type TestTubeSealTiming = {
   filledMs: number;
   stopperStartMs: number;

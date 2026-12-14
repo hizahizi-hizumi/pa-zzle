@@ -49,8 +49,7 @@ export function HowToPlayBoard({
       className={cn(
         "relative box-content shrink-0",
         size === "goal" && "pt-[calc(var(--water-sort-figure-bottle)*2)]",
-        // 注ぐボトルは注ぎ先の口の上で傾き、傾いた角が口からボトルの幅の約2倍上まで届く。その高さに 8px を足した分を、面の上の余白と合わせて取り、
-        // 動きを面の中に収める（選んだボトルの持ち上げもこの高さに収まる）。
+        // 傾いた試験管と持ち上げた試験管を例の面の中に収める。
         size === "example" &&
           "pt-[calc(var(--water-sort-figure-bottle)*2+8px-var(--how-to-play-panel-padding-block,0px))]",
       )}
@@ -72,6 +71,7 @@ export function HowToPlayBoard({
         layout="single-row"
         spacing="howToPlay"
         stand="none"
+        // ゴールの盤面は専用のスキップを持つ。
         clearFinaleSkippableByTouch={false}
       />
       {hintedBottleIndex === null ? null : (

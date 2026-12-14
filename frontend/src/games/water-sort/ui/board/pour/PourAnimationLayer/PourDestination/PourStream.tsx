@@ -16,12 +16,11 @@ import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
 
 type PourStreamProps = {
   animation: PourAnimation;
-  /** 同じ注ぎ先への注ぎ。流れは、それらが積んだ今の液面まで落ちる。 */
+  /** すべて同じ注ぎ先への注ぎ。 */
   animations: readonly PourAnimation[];
   clocks: PourClocks;
 };
 
-/** 落ちながら速まって細る流れの、液面での太さ（口での太さに対する割合）。 */
 const STREAM_LANDING_WIDTH_RATIO = 0.7;
 const STREAM_SWAY_PX = 0.25;
 const STREAM_SWAY_MS_PER_RADIAN = 47;
@@ -53,6 +52,7 @@ export function PourStream({ animation, animations, clocks }: PourStreamProps) {
       return;
     }
     const width = getStreamWidthPx(animation, elapsedMs);
+    // 落ちながら速まる流れを細く見せる。
     const landingWidth = width * STREAM_LANDING_WIDTH_RATIO;
     const sway =
       Math.sin(elapsedMs / STREAM_SWAY_MS_PER_RADIAN) * STREAM_SWAY_PX;

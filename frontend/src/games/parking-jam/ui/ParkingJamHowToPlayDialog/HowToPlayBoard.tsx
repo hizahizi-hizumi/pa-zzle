@@ -29,7 +29,6 @@ type HowToPlayBoardProps = {
   marks?: readonly ParkingJamExampleMoveMark[];
   hint?: ParkingJamExampleHint | null;
   gesture?: ParkingJamHowToPlayGesture;
-  /** 最後の車を本番のクリアの動きで出すとき `true`。動きを終えた後も `true` のままにすると、最後の車を道路の外に置いたままにする。 */
   clearing?: boolean;
   onClearAnimationComplete?: () => void;
 };

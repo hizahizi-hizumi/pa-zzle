@@ -21,7 +21,7 @@ export type BottleRect = {
   height: number;
 };
 
-/** 注ぐ動きがはみ出してはいけない範囲（viewport の px）。上は見出しの下端、左右は画面の端。 */
+/** viewport の px。 */
 export type PourBounds = {
   top: number;
   left: number;
@@ -35,14 +35,10 @@ type ScreenPoint = {
   y: number;
 };
 
-/**
- * 注ぎ元の試験管の道筋。盤面で持った姿から傾けながら注ぎ先の口へ運び、口の縁を注ぎ先の口に当てたまま、
- * 残りの液がちょうど口に届く角度（空にするときは少し深く）で傾け続け、注ぎ終えたら起こして置かれていた所へ戻す。
- * 位置は viewport の px。試験管は上の端の中央を中心に回す（CSS の `transform-origin: top`）。
- */
+/** 位置は viewport の px、回転の中心は CSS の transform-origin: top と同じ。 */
 export type PourPath = {
   direction: PourDirection;
-  /** 注ぐ間、注ぎ元の口の縁を当てておく所。流れはここから落ちる。 */
+  /** 注ぎ元の口の縁を合わせる viewport 座標。 */
   lip: ScreenPoint;
   source: BottleRect;
   liftY: number;
@@ -61,25 +57,16 @@ export type SourcePose = {
   amount: number;
 };
 
-/** 試験管の形の座標（幅 36・高さ 100）での、右へ傾けたときにいちばん低くなる口の縁の外側。 */
+/** 右へ傾ける場合の座標。逆向きでは鏡映する。 */
 const RIM_LIP = { x: TUBE_RIM.right - 0.6, y: TUBE_RIM.bottom } as const;
 const LIP_INSET_RATIO = 0.1;
-/** 口の縁を当てる高さ（注ぎ先の高さに対する割合、上の端から）。注ぎ先の口の縁にわずかに重ねて、触れて見せる。 */
 const LIP_DROP_RATIO = 0.03;
-/**
- * 注ぎ元を空にするときに、残りが口に届く角度より深く傾ける量と、最後のしずくまで落とすよう注ぎ終わりへ向けて足す傾き。
- * 液を残す注ぎは、残りがちょうど口に届く角度で傾ける。
- */
 const EMPTYING_OVER_TILT_DEG = 4;
 const EMPTYING_EXTRA_TILT_DEG = 8;
 const HOVER_RATIO = 0.14;
-/** 注ぎ終えて流れを切るのに起こす角度と長さ。最後のしずくが注ぎ先へ落ちきる間、口を注ぎ先に当てておく。 */
 const FLOW_CUT_TILT_DEG = 10;
 const FLOW_CUT_MS = 60;
-/**
- * 見出しにかからないよう口の縁を注ぎ先の口の中へ下ろすときの、下ろす量の上限（注ぎ先の高さに対する割合）。
- * 注ぎ先は満ちていないので4段目は空いており、口の縁をその半ばまでに収める。
- */
+/** 注ぎ先は満杯でないので最上段が空いている。口の縁はその半ばまでに収める。 */
 const MAX_EXTRA_DROP_RATIO =
   (TUBE_INNER.slotTop + TUBE_SLOT_HEIGHT / 2) / 100 - LIP_DROP_RATIO;
 const RETREAT_RATIO = 0.1;
@@ -87,7 +74,7 @@ const SIDE_RETREAT_RATIO = 0.7;
 const BOUNDS_SAMPLE_COUNT = 48;
 const OVERFLOW_TOLERANCE_PX = 0.5;
 
-/** 持った試験管ばさみの柄を、注ぐ向きと逆の側へ振り終える所（持って行く長さに対する割合）。はみ出しを確かめ始める所より前にする。 */
+/** はみ出しを確かめ始める時点までに、ばさみの柄を振り終える。 */
 const CLAMP_SWING_END_RATIO = 0.5;
 
 function clamp01(value: number): number {
@@ -166,21 +153,19 @@ function getPouringTilt(path: PourPath, elapsedMs: number) {
   if (sourceSlotsAfter > 0) {
     return { tiltDeg: direction * lipReachingTiltDeg, amount };
   }
+  // 空にするときは最後のしずくまで落ちるよう深く傾ける。
   const overTilt =
     EMPTYING_OVER_TILT_DEG * smoothstep(flowProgress / 0.15) +
     EMPTYING_EXTRA_TILT_DEG * smoothstep(flowProgress);
   return { tiltDeg: direction * (lipReachingTiltDeg + overTilt), amount };
 }
 
-/** 注ぐ間、試験管ばさみの柄を出す向き。傾けたときに柄が上を向くよう、傾ける向きと逆の側に出す。 */
+/** 傾けたときにばさみの柄が上を向くようにする。 */
 export function getPouringClampSide(direction: PourDirection): ClampSide {
   return direction > 0 ? "left" : "right";
 }
 
-/**
- * 盤面で `heldSide` に柄を出して持っていた試験管ばさみの、注ぐ間の柄の向きを、注ぐ側に出した柄を横に縮めた倍率（-1〜1）で返す。
- * 持っていた側が注ぐ側と逆なら、持って行き始めに柄を試験管の後ろを回して振り、-1 から 1 へ移る。
- */
+/** 柄を試験管の後ろへ回す動きを横方向の倍率で表す。 */
 export function getClampSwingScale(
   path: Pick<PourPath, "direction" | "timing">,
   heldSide: ClampSide,
@@ -223,7 +208,7 @@ export function getSourcePose(path: PourPath, elapsedMs: number): SourcePose {
     return { ...translate, tiltDeg, amount };
   }
 
-  // 注ぎ終えたら、口を注ぎ先に当てたまま少し起こして流れを切り、最後のしずくが落ちてから離す。
+  // 最後のしずくが落ちる間、口を合わせた姿を保つために起こして流れを切る。
   const sinceFlowEnd = elapsedMs - timing.flowEndMs;
   const endTilt = getPouringTilt(path, timing.flowEndMs).tiltDeg;
   const cutTilt = endTilt - path.direction * FLOW_CUT_TILT_DEG;
@@ -243,7 +228,7 @@ export function getSourcePose(path: PourPath, elapsedMs: number): SourcePose {
   const cut = getTouchingTranslate(path, cutTilt);
   // 起こすと試験管が回す中心の下へ垂れるので、起こすのと同じく初めに速く持ち上げ、ほかの試験管に重ねない。
   const remaining = (1 - progress) ** 2;
-  // 注ぎ先の口から、注ぎ元の側へ離れながら戻す。注ぎ先の上を通らず、栓を差す口を空けておく。
+  // 栓を差す注ぎ先の口を空けるため、注ぎ元側へ離れる。
   const retreat = Math.sin(Math.PI * progress);
   return {
     x: cut.x * remaining - path.direction * path.sideRetreatPx * retreat,
@@ -258,10 +243,7 @@ type Overflow = {
   top: number;
 };
 
-/**
- * 道筋で、試験管と試験管ばさみが `bounds` からはみ出す量。
- * 持ち上げた所の姿は盤面の持ち上げた試験管と同じなので、運び始めの半分と、試験管ばさみを離した後は数えない。
- */
+/** 持ち上げた姿から柄を振り終えるまでと、ばさみを離した後は検査範囲に含めない。 */
 function getOverflow(
   path: PourPath,
   bounds: PourBounds,
@@ -331,6 +313,7 @@ function createPath(
         destination.left +
         destination.width / 2 -
         direction * destination.width * LIP_INSET_RATIO,
+      // 注ぎ先の口の縁にわずかに重ね、触れて見せる。
       y: destination.top + destination.height * LIP_DROP_RATIO + extraDropPx,
     },
     source: input.source,

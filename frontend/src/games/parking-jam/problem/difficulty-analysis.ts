@@ -675,10 +675,7 @@ function describeExitLanes(
 
 const FAR_BLOCKING_VEHICLE_MINIMUM_GAP = 2;
 
-/**
- * 初期盤面で、出られそうに見えて不成立になる操作を誘う車を数える。
- * 車線・開口・遮断車の位置関係だけから決まり、解順や状態空間には依らない。
- */
+/** 解順や状態空間に依存せず、初期盤面の位置関係だけで決まる。 */
 function countMisreadInducingVehicles(board: ParkingJamBoard): {
   adjacentLaneOpeningVehicleCount: number;
   directionChoiceVehicleCount: number;

@@ -41,7 +41,6 @@ type ParkingJamProblemFacts = {
   initialBlockedVehicleCount: number;
 };
 
-// 今の採点規則の基準時間を求める問題の事実を持たないので、記録一覧に残すだけで評価・自己ベストには使わない。
 type ParkingJamPlayRecordPayloadV2 = {
   difficulty: LegacyDifficulty;
   problemIdentity: ParkingJamRecordedProblemIdentity;
@@ -248,6 +247,7 @@ type EvaluableParkingJamPlayRecord =
 function isEvaluableParkingJamPlayRecord(
   record: PlayRecord,
 ): record is EvaluableParkingJamPlayRecord {
+  // 現行の基準時間を求める問題の事実がないため、V2は評価対象にできない。
   return isParkingJamPlayRecord(record) && record.payloadVersion !== 2;
 }
 

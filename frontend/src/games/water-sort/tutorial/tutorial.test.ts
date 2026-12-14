@@ -53,7 +53,7 @@ const stepTaps = steps.flatMap(({ move }) => [
   move.destinationBottleIndex,
 ]);
 
-/** 手を離した後、青を空のボトルへよけて、最短の5手でそろえるタップ。 */
+/** 手を離した後、青を空のボトルへよける手順。 */
 const solvingTaps = [2, 4, 2, 3, 2, 4, 0, 4, 1, 0] as const;
 
 function playSteps(count: number): WaterSortState {

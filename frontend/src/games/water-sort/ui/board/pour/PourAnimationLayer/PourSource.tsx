@@ -24,11 +24,7 @@ type PourSourceProps = {
   onFinish: (animationId: number) => void;
 };
 
-/**
- * 注ぐ動きの時計にする Web Animation の動き。見た目を変えない。
- * 試験管の姿は、傾けた液の形と同じフレームで描くよう、この時計の時刻から毎フレーム求めて当てる。
- * 試験管だけを compositor で動かすと、描き直しが遅れた間に液の形と試験管の傾きがずれる。
- */
+/** 試験管だけを compositor で動かすと液の描き直しが遅れたときにずれるため、同じ時計で描く。 */
 const CLOCK_KEYFRAMES: Keyframe[] = [{ opacity: 1 }, { opacity: 1 }];
 
 function toTransform(path: PourPath, elapsedMs: number): string {

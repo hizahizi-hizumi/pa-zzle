@@ -16,10 +16,7 @@ type BacktrackExamplesProps = {
   examples: readonly BacktrackExample[];
 };
 
-/**
- * 矢印に添える操作の名前。1手を注ぐときは「注ぐ」、まとめて注ぐときは手数を添え、やり直しはプレイ画面と同じ名前にする。
- * どの矢印の列も、いちばん長い行の幅にそろうので、やり直しの名前は文節で行を分けた呼び名を使い、ボトルを小さくしない。
- */
+/** 共通の矢印の列幅は最長行で決まるので、文節で行を分けてボトルの幅を保つ。 */
 function describeBacktrackStep(step: WaterSortHowToPlayFlowStep): string {
   if (step.kind !== "pour") {
     return PLAY_OPERATION_PHRASES[step.kind];

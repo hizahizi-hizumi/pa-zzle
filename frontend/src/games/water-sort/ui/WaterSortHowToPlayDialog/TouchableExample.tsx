@@ -55,10 +55,7 @@ const selectionLabels: HowToPlayVerdictLabels = {
   disallowed: "選べない",
 };
 
-/**
- * 注いだ後の判定の言葉。注いだ後の盤面では同じボトルを選べるとは限らないので、試した手の結果として「選べた」と言う。
- * 「選べる」と同じ字数にし、言葉が替わっても周りを動かさない。
- */
+/** 「選べる」と同じ字数にし、言葉の入れ替えで周りを動かさない。 */
 const pouredSelectionLabels: HowToPlayVerdictLabels = {
   allowed: "選べた",
   disallowed: "選べない",
@@ -92,9 +89,7 @@ const pourRejectionNames = [
   rejectionNames["different-color"],
 ];
 
-/**
- * 注げないわけの言葉。ボトルの下に収まるよう1つだけにし、満杯なら色を比べるまでもないので「満杯」を先にする。
- */
+/** 満杯なら色を比べるまでもなく、ボトルの下には複数の理由を並べる幅がない。 */
 function describePourRejection(
   rejections: readonly WaterSortRejection[],
 ): string | null {
@@ -102,10 +97,7 @@ function describePourRejection(
   return rejection === undefined ? null : rejectionNames[rejection];
 }
 
-/**
- * 各ボトルの真下に付ける答え。選んでいる間は、今の盤面で選んでいるボトルから注げるか。
- * 注いだ後は、注いだ後の盤面で同じ手が通るとは限らないので、試した手の結果として注いだボトルにだけ付ける。
- */
+/** 注いだ後の盤面では同じ手が通るとは限らないので、試した手の結果として示す。 */
 function listDestinationAnswers(
   board: WaterSortExampleBoard,
 ): (HowToPlayUnitAnswer | null)[] {

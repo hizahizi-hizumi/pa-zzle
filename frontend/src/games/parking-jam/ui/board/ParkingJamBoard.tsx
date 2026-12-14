@@ -48,12 +48,7 @@ type ParkingJamBoardProps = {
   onClearAnimationComplete: () => void;
   departures?: readonly ParkingJamDeparture[];
   frame?: ParkingJamBoardFrame;
-  /**
-   * 指で触れたときにスクロールを止める範囲。
-   * - `board`（既定）: 盤面の全体。送らないプレイ画面とチュートリアルで使う。
-   * - `vehicles`: スワイプが始まる車と、車の両端の矢印の上だけ。送る画面に置く遊び方の例で使い、ほかの所では縦に送れるようにする。
-   *   指の入力では、車が小さくても指で始められるよう、車の周りに触れる範囲を足す。
-   */
+  /** 送る画面の例では、車と矢印以外からスクロールできるようにする。 */
   touchLock?: "board" | "vehicles";
 };
 
@@ -147,7 +142,7 @@ export function ParkingJamBoard({
     return playAnimations({
       // 出ていく動きは CSS アニメーションなので、要素に付いた Animation を待つ。
       animate: () => exitingCarRef.current?.getAnimations?.() ?? [],
-      // 出ていき終えたらすぐ結果へ進める。動きを減らす設定の CSS は 1ms で出ていき終える。
+      // 動きを減らす設定では CSS が出庫を1msにするので、別の待ちを加えない。
       completion: { type: "after-animations", holdMs: 0 },
       reducedMotionHoldMs: 0,
       unanimatedHoldMs: 0,

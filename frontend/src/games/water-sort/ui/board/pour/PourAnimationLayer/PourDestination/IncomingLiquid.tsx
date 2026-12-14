@@ -19,10 +19,6 @@ function easeOutCubic(value: number): number {
   return 1 - (1 - Math.min(1, Math.max(0, value))) ** 3;
 }
 
-/**
- * 注ぎ先に満ちていく液。注げるのは空の試験管か同じ試薬の上なので、注いだ液はそれまでの液とひとつの層として満ちる。
- * 流れが当たった瞬間、それまでの液面が当たった所から左右へほどけて消え、ひとつの液になる。
- */
 export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
   const liquidRef = useRef<HTMLSpanElement>(null);
   const formerSurfaceRef = useRef<HTMLSpanElement>(null);
@@ -32,6 +28,7 @@ export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
   const base = first?.destination.before ?? [];
 
   useAnimationFrame(function drawIncomingLiquid() {
+    // 空か同じ試薬の上にしか注げないので、注いだ液をひとつの層として扱える。
     const fill = getDestinationFill(animations, clocks.getElapsedMs);
     if (!fill || !first) {
       return;

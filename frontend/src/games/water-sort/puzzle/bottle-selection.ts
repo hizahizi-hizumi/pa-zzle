@@ -39,10 +39,7 @@ export function listWaterSortSourceRejections(
     : ["no-destination"];
 }
 
-/**
- * 注ぎ先へ注げないわけを、当てはまるものすべて返す。注げるなら空。
- * 前提: `move` の注ぐボトルと注ぎ先は違うボトルで、どちらも `state` にある。注ぐボトルに選べるか（1色で満杯か・注げる先があるか）は見ない。
- */
+/** 前提: 注ぎ元と注ぎ先は state 内の異なるボトル。注ぎ元を選択できるかは判定しない。 */
 export function listWaterSortPourRejections(
   state: WaterSortState,
   move: WaterSortMove,

@@ -38,7 +38,7 @@ const parkingJamDiagnosticFormat: InternalDiagnosticFormat<ParkingJamDiagnosticS
     game: "parking-jam",
     parseDifficulty: parseDifficultyLevel,
     isProblemIdentity: isCurrentParkingJamProblemIdentity,
-    // 判定と特徴は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。
+    // 診断時の判定と特徴は写しであり、問題の再現には identity だけを使う。
     readDetails({
       difficultyModelVersion,
       difficultyAssessment,

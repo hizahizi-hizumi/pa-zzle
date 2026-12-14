@@ -255,7 +255,7 @@ describe("WaterSortBoard", () => {
         />,
       );
 
-      // 注ぐ動きは注ぎ元の試験管を動かす1つで、液と流れはその進み具合から描く。
+      // 液と流れは注ぎ元のアニメーションの時刻から描くので、別のアニメーションを作らない。
       expect(animations.animate).toHaveBeenCalledTimes(2);
       expect(firstPourAnimations).toHaveLength(1);
       expect(firstPourAnimations[0]).not.toHaveBeenCalled();

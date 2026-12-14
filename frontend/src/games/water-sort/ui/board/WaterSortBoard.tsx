@@ -46,20 +46,11 @@ type WaterSortBoardProps = {
   onPourAnimationActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
   cues?: readonly WaterSortBottleCue[];
-  /**
-   * 試験管の並べ方。
-   * - `rows`: 本数に応じて段に分け、画面の幅に応じた幅にする。
-   * - `single-row`: 全部を1段に並べ、置いた場所の幅いっぱいにする。注ぐ動きと、選んだ試験管の持ち上げが盤面の外へはみ出さない余白を、置く側が上に取るときに使う。
-   */
+  /** single-row の利用側が注ぐ動きと持ち上げのための上部余白を確保する。 */
   layout?: "rows" | "single-row";
-  /**
-   * 1段に並べるときの試験管の間。
-   * - `play`: チュートリアルの盤面。`WATER_SORT_SINGLE_ROW_GAP_PX` の間にする。
-   * - `howToPlay`: 遊び方の図。置き場所が CSS 変数 `WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY` で渡す、遊び方の図と同じ間にする。
-   */
+  /** howToPlay の間隔は置き場所が WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY で渡す。 */
   spacing?: "play" | "howToPlay";
   stand?: "rack" | "none";
-  /** そろえた後の演出を、画面のどこかに触れて飛ばせるか。遊び方のゴールの盤面は、自分の飛ばすボタンを持つので外す。 */
   clearFinaleSkippableByTouch?: boolean;
 };
 
@@ -128,10 +119,7 @@ const reducedMotionRejectionKeyframes: Keyframe[] = [
   { filter: "brightness(1)" },
 ];
 
-/**
- * 上の段へ注ぐ試験管が、上の段の口より上へ出る高さ（試験管の幅に対する比）。
- * 注ぎ先の口の上で深く傾き、満ちた試験管を隣の空の試験管へ注ぎきるときに、底と試験管ばさみの柄がいちばん高く出る。
- */
+/** 上の段に注ぐときの試験管の底と試験管ばさみの柄を見出しにかけないための余白。 */
 const TOP_ROW_POUR_REACH_RATIO = 0.75;
 
 /** プレイ画面が段に分けた盤面を置く `main` の、上の余白（`py-2`）。 */
@@ -242,7 +230,7 @@ export function WaterSortBoard({
       : `${layout.columnGap}px`;
   const rowCount = Math.ceil(state.length / layout.columnCount);
   const columnGaps = layout.columnGap * (layout.columnCount - 1);
-  // 段に分けるときは、試験管の縦横比と隙間を保ったまま、見出し・下端を除いた高さにも収める。
+  // 段に分けた盤面は試験管の縦横比と隙間を保って収める。
   // 上の段の試験管は、持つと持ち上がり、注ぐと口より上へ出るので、そのどちらか高いほうを盤面の上に取っておく。
   const rowGaps = layout.rowGap * (rowCount - 1);
   const rowsHeightInTubeWidths = rowCount / WATER_SORT_BOTTLE_ASPECT_RATIO;

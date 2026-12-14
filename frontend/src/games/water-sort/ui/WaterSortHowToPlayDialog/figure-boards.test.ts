@@ -186,11 +186,7 @@ function startSession(initialState: WaterSortState): WaterSortSession {
   };
 }
 
-/**
- * 図の流れの後にそろえ終えたときの、本番の結果の手戻り。
- * 流れの後は、待ったも盤面を戻すも使わずにそろえれば、注ぐ手が総手数とクリア手数に同じだけ足されて手戻りは変わらないので、
- * 流れの直後にそろえ終えたとみなして、本番の結果を作る。手戻りのほかの値は使わない。
- */
+/** 待った・盤面を戻すを使わずに続けると総手数とクリア手数が同じだけ増えるため、手戻りはこの時点で確定する。 */
 function countBacktrackMoves(session: WaterSortSession): number | null {
   const sessionResult = getWaterSortSessionResult({
     ...session,

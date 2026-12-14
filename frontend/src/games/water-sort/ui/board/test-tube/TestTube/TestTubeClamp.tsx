@@ -17,7 +17,7 @@ const SPRING_CENTER = { x: 42, y: 4.9 } as const;
 type TestTubeClampProps = {
   side: ClampSide;
   appears?: boolean;
-  /** 柄を試験管の後ろを回して反対の側へ振る動きを、呼び出し側が動かすときの要素。 */
+  /** 呼び出し側がばさみの柄を試験管の後ろへ回して振るために使う。 */
   swingRef?: Ref<SVGGElement>;
 };
 

@@ -14,10 +14,9 @@ export type ParkingJamHowToPlayBlocker = Exclude<
 
 export type ParkingJamHowToPlayExample = {
   board: ParkingJamBoard;
-  /** 例が見せる手。押す所の手がかりは、この順に付ける。出られない手を見せるときは、その手を最後に置く。 */
   moves: readonly ParkingJamMove[];
   gesture: ParkingJamHowToPlayGesture;
-  /** ルールの例で、車の端に出られるかの印を付けない手。例が教えるルールと別のルールで出られない手の ✕ を混ぜないために使う。 */
+  /** 例が教えるルールとは別のルールで出られない手の印を混ぜない。 */
   unmarkedMoves?: readonly ParkingJamMove[];
   taughtBlocker?: ParkingJamHowToPlayBlocker;
 };
@@ -27,10 +26,7 @@ type ParkingJamHowToPlayGoal = {
   moves: readonly ParkingJamMove[];
 };
 
-/**
- * 前か後ろへのルール。縦向きの車1台が、上にも下にも出られる。
- * 下へ出すと、空いたマスで止まらずに一度で道路まで走り抜けるので、下へ出す手を見せる。
- */
+/** 空いたマスで止まらず道路まで走り抜けることを見せる。 */
 export const straightRuleExample: ParkingJamHowToPlayExample = {
   board: parseParkingJamBoardNotation({
     rows: [".a.", ".a.", "..."],
@@ -43,11 +39,7 @@ export const straightRuleExample: ParkingJamHowToPlayExample = {
   gesture: "swipe",
 };
 
-/**
- * 道路のルール。右の辺にも道路はあるが、車の車線ではなく隣の車線にあるので、右へは出られない。
- * 同じ辺の隣の車線の道路を、出られそうに見えて出られない読み違いとして見せる（PZL-007）。
- * ルールの肝は出られない手なので、手がかりで右へ出す手を試させる。
- */
+/** 読み違えやすい方向を実際に試させる。 */
 export const roadRuleExample: ParkingJamHowToPlayExample = {
   taughtBlocker: "wall",
   board: parseParkingJamBoardNotation({
@@ -61,7 +53,7 @@ export const roadRuleExample: ParkingJamHowToPlayExample = {
   gesture: "swipe",
 };
 
-/** 植え込みのルール。右は同じ車線に道路があるが、手前の植え込みに当たる。植え込みとの間に1マス空け、車の端の札を植え込みに重ねない。手がかりで右へ出す手を試させる。 */
+/** 車の端の札が植え込みに重ならないよう、間を空ける。 */
 export const planterRuleExample: ParkingJamHowToPlayExample = {
   taughtBlocker: "fixed-area",
   board: parseParkingJamBoardNotation({
@@ -75,11 +67,7 @@ export const planterRuleExample: ParkingJamHowToPlayExample = {
   gesture: "swipe",
 };
 
-/**
- * ほかの車のルール。2マスの車は、右を3マスの車に塞がれ、左には道路がない。
- * 3マスの車を先に出すと、2マスの車が右へ出られるようになる。3マスの車も同じルールで出られることを、ここで見せる。
- * 2マスの車の左は道路のルールで出られないので、印を付けない。2マスの車と3マスの車の間に1マス空け、車の端の札を3マスの車に重ねない。
- */
+/** 長い車も同じルールで出られることを見せる。札が車に重ならないよう、間を空ける。 */
 export const carRuleExample: ParkingJamHowToPlayExample = {
   taughtBlocker: "vehicle",
   board: parseParkingJamBoardNotation({
@@ -122,20 +110,7 @@ export const tapOperationExample: ParkingJamHowToPlayExample = {
   gesture: "tap",
 };
 
-/**
- * ゴールの盤面。3マスの車 `b` を右へ出すと `c` が上へ出られ、`c` と `e` が出ると `d` が右へ、`d` が出ると `a` が下へ出られる。
- * 植え込みは最後まで残り、動かない物として見える。
- *
- * ```text
- *      上の道路: 2〜3列
- *      1 2 3 4 5
- *   1  a b b b .   右の道路: 1行
- *   2  a . c # .
- *   3  d d c e e   右の道路: 3〜4行
- *   4  . . . f f
- *      下の道路: 1〜2列
- * ```
- */
+/** 植え込みは最後まで動かない物として見せる。 */
 export const goalFigure: ParkingJamHowToPlayGoal = {
   board: parseParkingJamBoardNotation({
     rows: ["abbb.", "a.c#.", "ddcee", "...ff"],

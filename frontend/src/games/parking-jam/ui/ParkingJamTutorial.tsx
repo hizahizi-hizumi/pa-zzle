@@ -150,7 +150,6 @@ export function ParkingJamTutorial({
     useState<ParkingJamVehicleId | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<ParkingJamTutorialProgress | null>(null);
-  // 本番なら出られる手もあるので、揺れや違反の一言は返さず、印へ目を向けさせるだけにする。
   const [recall, setRecall] = useState<{
     progress: ParkingJamTutorialProgress;
     id: number;
@@ -212,6 +211,7 @@ export function ParkingJamTutorial({
     setHintRequestedProgress(progress);
   }
 
+  // 本番なら出られる手もあるので、手順外の操作は違反として扱わない。
   function rejectsOffStepVehicle(vehicleId: ParkingJamVehicleId): boolean {
     if (!guiding || vehicleId === stepVehicleId) {
       return false;

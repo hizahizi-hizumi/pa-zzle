@@ -152,11 +152,6 @@ export function applyParkingJamMove(
   };
 }
 
-/**
- * 出られない手で、出られないわけとして示すもの。
- * - `wall`: 進む先の外周が、その車線で道路につながっていない。途中に何があっても、これを先に示す。
- * - `fixed-area` / `vehicle`: 車線は道路につながっているが、途中で最初に当たる植え込みのマスか車。
- */
 export type ParkingJamExitContact = {
   blocker:
     | { kind: "wall" }

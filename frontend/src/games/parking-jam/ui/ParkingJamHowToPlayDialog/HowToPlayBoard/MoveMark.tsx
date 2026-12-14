@@ -16,11 +16,7 @@ type MoveMarkProps = {
   mark: ParkingJamExampleMoveMark;
 };
 
-/**
- * 札を、車体の端から出す向きへ押し出す並べ方。札の内側の縁を車体の端から、共通の手がかりの破線の枠
- * （車体の外 `max(4px, マス×0.08)`）より 2px 外に置き、車体・車体の内側の端に出る本番の矢印とスワイプの向きの矢印・
- * 手がかりの枠のどれにも重ねない。札の大きさに下限（16px）があるので、盤面の座標ではなく画面の上の長さでずらす。
- */
+/** 札には大きさの下限があるので、手がかりの枠と重ならない距離を画面上の長さで取る。 */
 const MARK_GAP = "calc(max(4px, var(--parking-jam-figure-cell) * 0.08) + 2px)";
 
 const markTransforms = {
@@ -30,11 +26,7 @@ const markTransforms = {
   left: `translate(calc(-100% - ${MARK_GAP}), -50%)`,
 } as const satisfies Record<ParkingJamDirection, string>;
 
-/**
- * 車の端に付ける、その向きへ出られるかの札。車体の端の外側（出す向きの側）に置き、どの向きの答えかを位置で示す。
- * 車体の外に置くので、車を押して本番の矢印が出ている間も札を残す。
- * 本番の矢印（暗い丸に白い向き）と見分けられるよう、判定と同じ ✓ / ✕ を地の色の丸い札で描く。札の大きさはマスの大きさに比べて決める。
- */
+/** 本番の操作矢印と判定を混同させず、矢印が出ても判定を残す。 */
 export function MoveMark({ viewBox, vehicle, mark }: MoveMarkProps) {
   const point = getVehicleEndPoint(vehicle, mark.direction);
   return (

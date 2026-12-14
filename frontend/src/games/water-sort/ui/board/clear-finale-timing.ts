@@ -1,12 +1,9 @@
-/** 空の試験管を1本ずつ試験管立てから抜いて片付ける間合いと、1本にかける時間。抜く音もこの間合いで鳴らす。 */
+/** 抜く動きと抜く音の間合いを揃えるため、音もこの時刻を使う。 */
 export const CLEAR_FINALE_PUT_AWAY_STAGGER_MS = 60;
 export const CLEAR_FINALE_PUT_AWAY_DURATION_MS = 380;
 export const CLEAR_FINALE_PUT_AWAY_EASING = "cubic-bezier(.4,0,.6,1)";
 
-/**
- * 片付け終わる頃から、栓をした試験管の列を白い帯が端から順に撫でていく。撫で始めに試験管どうしが鳴り合う。
- * 本数が多くても列を撫で終える時間が延びないよう、撫で始めの間合いは列全体で `CLEAR_FINALE_GLEAM_SPREAD_MS` に収める。
- */
+/** 動きと音を同期し、本数が増えても列全体を撫で終える時間を延ばさない。 */
 const CLEAR_FINALE_GLEAM_DELAY_MS = 300;
 const CLEAR_FINALE_GLEAM_MAX_STAGGER_MS = 45;
 const CLEAR_FINALE_GLEAM_SPREAD_MS = 360;

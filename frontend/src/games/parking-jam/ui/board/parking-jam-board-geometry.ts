@@ -9,13 +9,7 @@ import type {
 export const PARKING_JAM_CELL = 100;
 export const PARKING_JAM_MARGIN = 90;
 
-/**
- * 盤面の外に取る余白。
- * - `play`: プレイ画面とチュートリアル。どの辺にも、道路を長く見せる余白を取る。
- * - `figure`: 遊び方の図。道路のある辺は道路が外へ続いて見える幅、ない辺は縁石が収まる幅だけを取り、余白の外は描かない。
- *   向かい合う辺の片方に道路があれば、もう片方も同じ幅を取る。
- *   小さく並べる図で、盤面のマスより余白が場所を取らないようにする。
- */
+/** 小さな図で盤面のマスより余白が場所を取らないようにする。 */
 export type ParkingJamBoardFrame = "play" | "figure";
 
 const FIGURE_ROAD_MARGIN = 50;
