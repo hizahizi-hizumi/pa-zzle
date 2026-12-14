@@ -4,7 +4,6 @@
 // 端末（--device）: iphone-16・iphone-6・pc。iphone-16 と iphone-6 はタッチ、pc はマウスで操作する。
 //   どの端末をいつ使うかは docs/開発/画面レビュー手順.md の「2. 実ブラウザで描画する」を正とする。
 // 動きを減らす設定（--reduced-motion）: 付けると prefers-reduced-motion: reduce で開く。
-// 画像は scale: 'css'（画像の1px = CSS の1px）なので、画像から読んだ座標をそのまま tap に使える。
 //
 // 使い方:
 //   起動（背景で。リポジトリのルートから）: node .claude/skills/share/playtest-driver.mjs serve --url <アプリの URL> --device <iphone-16|iphone-6|pc> [--reduced-motion] --out <画像の出力先> --port <ポート>
@@ -233,6 +232,7 @@ async function serve(args) {
     const lines = [];
     for (let index = 1; index <= shots; index++) {
       const file = path.join(values.out, `${String(shotNumber + 1).padStart(3, "0")}-frames-${String(index).padStart(2, "0")}.png`);
+      // 画像の座標をそのまま tap のCSS座標として使えるようにする。
       await page.screenshot({ path: file, scale: "css" });
       lines.push(`frame ${index} ${file} +${Date.now() - startedAtMs}ms`);
       if (index < shots) await page.waitForTimeout(gap);
@@ -240,13 +240,13 @@ async function serve(args) {
     return lines.join("\n");
   }
 
-  // 前に撮った画像と今の画像で違う画素の割合（%）。PNG の読み解きはブラウザの別のページの canvas に任せる。
   let diffPage = null;
   let previousShot = null;
   async function changedPercent(current) {
     const before = previousShot;
     previousShot = current;
     if (!before) return null;
+    // 操作中のページを変えずにPNGをcanvasで比較する。
     diffPage ??= await context.newPage();
     return diffPage.evaluate(
       async ({ a, b }) => {
@@ -279,7 +279,6 @@ async function serve(args) {
   }
 
   // 縮小した画像を引き伸ばすのではなく、CDP の clip.scale でその倍率で描き直すので、細い線・重なり・境界が見える。
-  // clip は文書の座標なので、ビューポートの座標にスクロール量を足す。
   function zoomClip(x, y, width, height, magnification = DEFAULT_ZOOM) {
     const [left, top, w, h, scale] = [x, y, width, height, magnification].map(Number);
     if (![left, top, w, h].every(Number.isFinite) || w <= 0 || h <= 0) {
@@ -293,6 +292,7 @@ async function serve(args) {
     const scrolled = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
+      // CDPのclipは文書座標なので、ビューポート座標から変換する。
       clip: { ...clip, x: clip.x + scrolled.x, y: clip.y + scrolled.y },
     });
     writeFileSync(file, Buffer.from(data, "base64"));

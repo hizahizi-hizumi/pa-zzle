@@ -227,7 +227,7 @@ function readCache(path: string): Map<number, CandidateRecord> {
   return records;
 }
 
-/** 作業量（検査 A5）を今の数え方で数えた記録か。作業量の無い記録（分類されなかった候補・確かな致命の手の無い候補）も含める。 */
+/** 旧記録の作業量をA5の検査に混ぜない。 */
 function hasCurrentWork(record: CandidateRecord): boolean {
   const work = record.traps?.work;
   return (
@@ -269,7 +269,7 @@ function countLevelsBelow(
   return counts;
 }
 
-/** 番号が `limit` より小さい候補で埋まったレベルだけから成る段（罠を調べなくてよい段）。 */
+/** 埋まった段は罠を追加で調べなくてよい。 */
 function listFilledTiers(
   records: ReadonlyMap<number, CandidateRecord>,
   limit: number,

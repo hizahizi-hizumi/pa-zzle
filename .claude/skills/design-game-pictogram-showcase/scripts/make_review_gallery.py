@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""Generate a self-review or human-review gallery for showcase pictograms.
-
-self:  one sandboxed srcdoc iframe per candidate (candidates share class names, so they are never
-       inlined into one document), with replay, pause, a time scrubber and a play-attribute toggle.
-       It has no decision UI: the agent records its review in self-review.json.
-human: a mobile-first single column page. Every SVG is shown through <img src="data:image/svg+xml...">
-       wrapped in an outer <svg> that carries the host context (color variables, .dark,
-       data-pictogram-motion) as an ancestor, as the app does, so candidates stay isolated without
-       iframes. Each <img> has data-view (hero / list / other / base / previous-hero / previous-list) and
-       data-theme; a candidate's <img> also has data-candidate (its id), and a previous-round design's
-       <img> data-previous (its based_on id). Previous-round designs that the candidates are based on are
-       shown first, without decision UI. Decisions and notes are kept in localStorage and, with --db-doc,
-       in the artifact database.
-"""
 
 from __future__ import annotations
 
@@ -150,8 +136,7 @@ def load_themes(path: Path) -> dict[str, dict[str, str]]:
     themes: dict[str, dict[str, str]] = {}
     for theme, selector in THEME_SELECTORS.items():
         block = css_block(css, selector) or ""
-        # Every custom property of the block, keyed with its leading "--", so the hosts define the app
-        # color tokens that an SVG may reference with var().
+        # Provide the app color tokens that an SVG may reference with var().
         values: dict[str, str] = {
             name: value.strip() for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block)
         }
@@ -378,6 +363,7 @@ def preview_document(
 
 
 def preview_frame(title: str, document: str, height: int) -> str:
+    # Candidates share class names; isolate their CSS in separate documents.
     return (
         f'<iframe class="preview" title="{html.escape(title)}" sandbox="allow-same-origin" '
         f'style="height:{height}px" srcdoc="{html.escape(document, quote=True)}"></iframe>'
@@ -625,14 +611,13 @@ def themed_images(
     *,
     previous_id: str | None = None,
 ) -> str:
-    """One <img> per theme; view is hero / previous-hero (played), list / previous-list (still), other,
-    base or base-revision."""
     play = view in PLAYED_VIEWS
     candidate = f' data-candidate="{html.escape(candidate_id)}"' if candidate_id else ""
     if previous_id:
         candidate += f' data-previous="{html.escape(previous_id)}"'
     images = []
     for theme, values in themes.items():
+        # Isolate candidate CSS in an image document without an iframe.
         uri = data_uri(hosted(svg, values, theme, play))
         classes = f"th-{theme}{' anim' if play else ''}"
         source = f' data-src="{uri}"' if play else ""

@@ -1,9 +1,4 @@
-/**
- * 依存構造を変えずに「読み違いの誘発」だけを動かす、調査用の道路開口の変換。
- * 右・左の開口は同じ行の横向きの車、上・下の開口は同じ列の縦向きの車の出庫にしか効かないので、
- * そうした車がいない車線の開口を足しても削っても、どの車がいつ出せるかは変わらない。
- * 本番生成器には入れていない（採用するなら生成器版の更新が要る）。
- */
+/** 車のいない車線の開口は出庫順を変えないため、読み違いの誘発だけを動かせる。 */
 import type {
   ParkingJamBoard,
   ParkingJamRoadOpening,
@@ -80,7 +75,7 @@ export function addDecoyOpenings(
   return { ...board, roadOpenings: openings };
 }
 
-/** どの車の出庫にも使われない開口を取り除く（読み違いの誘発を減らす）。 */
+/** 読み違いの誘発を減らすため。 */
 export function removeUnusedOpenings(board: ParkingJamBoard): ParkingJamBoard {
   return {
     ...board,

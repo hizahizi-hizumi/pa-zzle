@@ -147,10 +147,7 @@ function listSymmetryTransforms(size: number): CellTransform[] {
   ];
 }
 
-/**
- * 回転・反転（8通り）と A/B の入れ替え（2通り）で得られる初期配置の表記のうち最小のもの。
- * 一意解の問題は初期配置で決まるので、同じ鍵の問題は同型とみなす。
- */
+/** 一意解なので、初期配置で同型判定できる。 */
 function createCanonicalProblemKey({ givens }: TakuzuProblem): string {
   const { size, cells } = givens;
   const keys: string[] = [];
@@ -289,11 +286,7 @@ type LevelSelection = {
   examinedLengths: Map<ConditionState, number>;
 };
 
-/**
- * 生成条件を巡回し、各条件の採れる候補を番号順に1つずつ採る。同型の重複は飛ばす。
- * 採る問題は各条件の候補の番号順の並びだけで決まり、ワーカー数や一度に調べる候補数に依存しない。
- * 巡回がまだ調べていない候補に届いたら、候補を増やす必要があるので `null` を返す。
- */
+/** ワーカー数や一度に調べる候補数によって採用問題が変わらないようにする。 */
 function selectLevel(
   difficulty: TakuzuDifficulty,
   states: readonly ConditionState[],

@@ -40,8 +40,7 @@ function parseArgs(argv) {
   return args;
 }
 
-// Screenshots every visible hero <img> repeatedly and returns those that never differ from their first
-// screenshot within the window. A hero is dropped from the watch as soon as it changes.
+// Compare rendered pixels rather than the presence of CSS animation declarations.
 async function stillHeroes(page, windowMs) {
   const heroes = [];
   for (const handle of await page.$$('img[data-view="hero"]')) {

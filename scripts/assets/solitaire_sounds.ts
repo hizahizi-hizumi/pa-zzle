@@ -104,7 +104,7 @@ type Recipe = {
   layers: readonly Layer[];
 };
 
-/** 組札へ運ぶ音。揃った札の山にぴたりと載る、立ち上がりの鋭い明るい音。1局で52回鳴るので2テイクにする。 */
+/** 組札へ運ぶ音の連続回数が多いため2テイクにする（ソリティア音調査.md）。 */
 const foundedFilters: readonly Filter[] = [
   { type: "highpass", frequencyHz: 300 },
   { type: "highshelf", frequencyHz: 3500, gainDb: 4 },
@@ -278,7 +278,6 @@ const recipes: readonly Recipe[] = [
   },
 ];
 
-/** playwright はリポジトリの依存に無く、環境の全体インストール（NODE_PATH や /opt/node*\/lib/node_modules）から読む。 */
 function loadPlaywright(): typeof import("playwright") {
   const globalModuleDirectories = [
     ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
@@ -451,7 +450,7 @@ function normalize(samples: Float32Array, loudnessDbfs: number): Float32Array {
   return samples.map((sample) => sample * scale);
 }
 
-/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */
+/** ffmpeg が追加する不要な8KBの容量を省く。 */
 function withoutPadding(flac: Buffer): Buffer {
   let position = 4;
   const blocks: Buffer[] = [];
@@ -478,7 +477,7 @@ function withoutPadding(flac: Buffer): Buffer {
   ]);
 }
 
-/** 16bit の FLAC にする。STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。 */
+/** STREAMINFOに長さとMD5を書き戻せるよう、ffmpegの出力先はファイルにする。 */
 function writeFlac(file: string, samples: Float32Array): void {
   const peak = samples.reduce(
     (max, sample) => Math.max(max, Math.abs(sample)),

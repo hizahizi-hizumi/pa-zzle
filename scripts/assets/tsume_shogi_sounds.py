@@ -168,7 +168,7 @@ def mix(*layers: tuple[Signal, float, float]) -> Signal:
 
 
 def convolve(*signals: Signal) -> Signal:
-    """録音どうしを畳み込み、打音を木の胴の鳴りに通した音にする。"""
+    """録音を木の胴の応答として使う。"""
     result = signals[0]
     for signal in signals[1:]:
         result = fftconvolve(result, signal)
@@ -205,7 +205,7 @@ def k_weight(signal: Signal) -> Signal:
 
 
 def momentary_loudness(signal: Signal) -> float:
-    """400ms 窓の最大ラウドネス（LUFS）。短い音でも窓が収まるよう、前後に無音を足して測る。"""
+    """短い音でも計測窓が収まるように無音を足す。"""
     silence = np.zeros(samples(400))
     weighted = k_weight(np.concatenate([silence, signal, silence]))
     window = samples(400)
@@ -269,7 +269,7 @@ class Recordings:
 
 
 def piece_hit(slapstick: Signal, cajon: Signal, cajon_db: float = -17) -> Signal:
-    """駒を打つ音。スラップスティックの「パシッ」の下に、カホンの胴の鳴りを 110〜900Hz に絞って重ねる。"""
+    """カホンで駒の胴鳴りを補う。"""
     body = cut(high_pass(low_pass(cajon, 900), 110), 140, 50)
     return mix((cut(slapstick, 160, 40), 0, 0), (body, cajon_db, 0.4))
 
@@ -277,7 +277,7 @@ def piece_hit(slapstick: Signal, cajon: Signal, cajon_db: float = -17) -> Signal
 def board_resonance(
     hit: Signal, wood: Signal, *, low_cut: float, high_cut: float, speed: float, attack_ms: float, low_shelf_db: float
 ) -> Signal:
-    """打音をくり抜いた木やカホンの胴の録音に畳み込んで、盤が響く音にする。打撃が立たないよう立ち上がりを丸める。"""
+    """打撃を再発させず盤の余韻を作る。"""
     resonance = convolve(hit, wood)
     resonance = high_pass(high_pass(resonance, low_cut), low_cut)
     resonance = low_pass(low_pass(resonance, high_cut), high_cut)
@@ -353,7 +353,7 @@ def cleared_sounds(recordings: Recordings) -> dict[str, Signal]:
 
 
 def without_padding(flac: bytes) -> bytes:
-    """FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。"""
+    """ffmpegが追加する不要な8KBの容量を省く。"""
     position = 4
     blocks: list[bytearray] = []
     while True:
@@ -371,7 +371,7 @@ def without_padding(flac: bytes) -> bytes:
 
 
 def write_flac(path: Path, signal: Signal) -> None:
-    """16bit の FLAC にする。STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。"""
+    """STREAMINFOに長さとMD5を書き戻せるよう、ffmpegの出力先はファイルにする。"""
     if np.abs(signal).max() >= 0.95:
         raise SystemExit(f"ピークが大きすぎる: {path.name}")
     subprocess.run(

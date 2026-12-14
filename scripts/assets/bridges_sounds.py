@@ -64,7 +64,7 @@ def attack(time: NDArray[np.float64], duration: float) -> NDArray[np.float64]:
 
 
 def wood_knock(frequency: float, decay: float, rng: np.random.Generator, brightness: float = 1.0) -> Signal:
-    """木の板を軽く打った音。板の部分音（1・2.6・4.3 倍）を短く減らし、打った瞬間の乾いた雑音を重ねる。"""
+    """木の板の部分音と乾いた打撃を模す。"""
     time = seconds(0.09)
     body = (
         np.sin(2 * np.pi * frequency * time) * np.exp(-time / decay)
@@ -77,7 +77,7 @@ def wood_knock(frequency: float, decay: float, rng: np.random.Generator, brightn
 
 
 def water_plop(rng: np.random.Generator) -> Signal:
-    """小さなものが水に落ちる音。水面を打つこもった雑音のあとに、高さの上がる泡を鳴らす。"""
+    """水面の衝撃と気泡を模す。"""
     time = seconds(0.11)
     splash = lowpass(highpass(rng.standard_normal(len(time)), 300), 2200) * np.exp(-time / 0.012)
     bubble_time = time - 0.012
@@ -99,7 +99,7 @@ def dull_thud(rng: np.random.Generator) -> Signal:
 
 
 def bell(frequency: float, duration: float, decay: float) -> Signal:
-    """鐘の音。基音と、鐘らしい高めの部分音（2・2.76・5.4 倍）を、高いものほど早く減らす。"""
+    """鐘の響きを模すため非整数の部分音を重ねる。"""
     time = seconds(duration)
     partials = [(1.0, 1.0, 1.0), (2.0, 0.35, 0.55), (2.76, 0.22, 0.35), (5.4, 0.08, 0.15)]
     tone = sum(

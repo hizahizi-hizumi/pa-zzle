@@ -25,26 +25,25 @@ Signal = NDArray[np.float64]
 
 @dataclass(frozen=True)
 class Glide:
-    """`duration`: 音の長さ（秒）。`peak_db`: 最大振幅（dBFS）。滑り出しの音（−25dBFS）より小さくする。"""
 
     name: str
-    duration: float
-    peak_db: float
+    duration_seconds: float
+    peak_dbfs: float
     seed: int
 
 
+# 滑り出しの音（−25dBFS）より小さくする。
 GLIDES = (
-    Glide(name="glided-short", duration=0.17, peak_db=-31.0, seed=7091),
-    Glide(name="glided-long", duration=0.30, peak_db=-30.0, seed=7092),
+    Glide(name="glided-short", duration_seconds=0.17, peak_dbfs=-31.0, seed=7091),
+    Glide(name="glided-long", duration_seconds=0.30, peak_dbfs=-30.0, seed=7092),
 )
 
-# 氷を石が擦る、乾いた高い擦れ（3〜8kHz）に、石の重みの低い転がり（120〜320Hz）を少し足す。
+# 石の重みを模すため、擦れに低い転がりを足す。
 HISS_BAND_HZ = (3000.0, 8000.0)
 RUMBLE_BAND_HZ = (120.0, 320.0)
 RUMBLE_RATIO = 0.35
 ATTACK_SECONDS = 0.012
 RELEASE_SECONDS = 0.05
-# 滑っている間、擦れはわずかに弱まっていく。止まる音の直前で消える。
 SUSTAIN_END_RATIO = 0.7
 
 
@@ -67,12 +66,12 @@ def envelope(length: int) -> Signal:
 
 
 def render(glide: Glide) -> Signal:
-    length = round(glide.duration * SAMPLE_RATE)
+    length = round(glide.duration_seconds * SAMPLE_RATE)
     random = np.random.default_rng(glide.seed)
     hiss = band_noise(length, HISS_BAND_HZ, random)
     rumble = band_noise(length, RUMBLE_BAND_HZ, random)
     signal = (hiss / np.abs(hiss).max() + RUMBLE_RATIO * rumble / np.abs(rumble).max()) * envelope(length)
-    return signal / np.abs(signal).max() * 10 ** (glide.peak_db / 20)
+    return signal / np.abs(signal).max() * 10 ** (glide.peak_dbfs / 20)
 
 
 def write_flac(signal: Signal, path: Path) -> None:

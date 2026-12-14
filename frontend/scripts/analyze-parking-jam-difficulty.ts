@@ -1,7 +1,4 @@
-/**
- * パーキングジャム難易度5段階の設計調査（Issue #405）用の分析スクリプト。
- * 本番の生成器・ルール・判定をそのまま使い、本番挙動は変えない。
- */
+/** Issue #405 の難易度設計調査。 */
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { listParkingJamDifficultyCandidateConditions } from "@/games/parking-jam/problem/generation/difficulty-candidate-space";
 import {
@@ -140,7 +137,7 @@ type CorpusRecord = {
   space: string;
   milliseconds: number;
   features: ParkingJamStudyFeatures | null;
-  /** 開口を変換した盤面など、identity から復元できない盤面の場合だけ持つ。 */
+  /** identity から復元できない派生盤面だけを持つ。 */
   board?: ParkingJamBoard;
   variant?: string;
 };
@@ -924,7 +921,7 @@ function runReport(): void {
 
 const PRODUCTION_SUPPLY_VERSION = "candidate-space-v1";
 
-/** 本番 `candidate-space-v1` と同じ、生成余白のない条件を除く規則。 */
+/** 本番 candidate-space-v1 と同じ条件で比較する。 */
 function hasSupplyGenerationCapacity(
   conditions: ParkingJamGenerationConditions,
 ): boolean {
@@ -936,10 +933,7 @@ function hasSupplyGenerationCapacity(
   );
 }
 
-/**
- * 段数の深い問題が出やすかった候補領域（corpus の条件別収率から選ぶ）。
- * レベルごとに候補領域を寄せる供給が成り立つかを見るための仮置きで、判定には使わない。
- */
+/** 分類は変えず、収率を基に供給条件を寄せる比較実験。 */
 function isTargetedCondition(
   level: number,
   conditions: ParkingJamGenerationConditions,

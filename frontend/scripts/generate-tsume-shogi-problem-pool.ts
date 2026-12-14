@@ -52,18 +52,13 @@ const defaultPerLevel = {
   "5": 500,
 } as const satisfies Record<TsumeShogiDifficulty, number>;
 
-/**
- * 問題集の版。問題の並び（問題番号 `<レベル>-<番号>` が指す問題）が変わる作り直しをしたら上げる。
- * 生成器の版（`TSUME_SHOGI_GENERATOR_VERSION`）が上がったときも並びは変わるので上げる。
- */
+/** 問題番号が指す問題が変わる作り直しや生成器の版更新では、この版も上げる。 */
 const poolVersion = "1";
 
-/**
- * 1つのレベルの中で、同じ手筋の列（`motif` の指紋）の問題が占めてよい割合の上限。逆算で作りやすい筋に偏らないようにする。
- */
+/** 逆算で作りやすい筋に偏らないようにする。 */
 const MOTIF_SHARE_LIMIT = 0.1;
 
-/** 1つのレベルの中で、初手の捨駒を玉で取らせる筋（逆算で作りやすい）が占めてよい割合の上限。 */
+/** 逆算で作りやすい初手の捨駒に偏らないようにする。 */
 const SACRIFICE_KING_CAPTURE_SHARE_LIMIT = 0.5;
 
 /**
@@ -175,7 +170,7 @@ function readPositiveNumber(name: string, fallback: number): number {
   return value;
 }
 
-/** 全レベルの生成条件を、レベル1の条件から順に重複なく並べる。この順が問題集で採る順の一部になる。 */
+/** この順が問題集の採用順の一部になる。 */
 function listAllConditions(): string[] {
   return [
     ...new Set(
@@ -481,14 +476,7 @@ function limitOf(perLevel: number, share: number): number {
   return Math.ceil(perLevel * share);
 }
 
-/**
- * 1つのレベルに分類された候補を、候補番号の順（同じ番号は生成条件の順）に1つずつ見て採る。起点を絞った生成条件の
- * 候補は、その条件を挙げたレベルにだけ採る（ほかのレベルの候補の並びを変えないため）。局面・作意の指紋が
- * 先に採った問題（下のレベルを含む）と同じ候補、攻方の手順の指紋が同じレベルで先に採った問題と同じ候補（同じレベルを
- * 続けて遊んだときに、玉への迫り方が同じ問題に当たらないようにする）、手筋の列・捨駒を玉で取らせる筋・最終手の駒打ちの
- * 上限を超える候補は飛ばす。
- * 採る問題は候補の JSONL の中身だけで決まり、ワーカー数や生成の順に依存しない。
- */
+/** 起点を絞った条件は他レベルの候補の並びを変えないため対象レベルだけに採る。 */
 function selectLevel(
   difficulty: TsumeShogiDifficulty,
   store: CandidateStore,
@@ -643,9 +631,7 @@ function formatCounts(values: readonly (string | number)[]): string {
     .join(" ");
 }
 
-/**
- * 問題集の形の JSON。1問を1行に書き、作り直したときの差分を読みやすくする。各問を `formatEntry` で JSON の1行にする。
- */
+/** 作り直したときの差分を読みやすくするため、1問を1行にする。 */
 function formatPoolLevelsJson(
   levels: Record<TsumeShogiDifficulty, readonly TsumeShogiProblemPoolEntry[]>,
   formatEntry: (entry: TsumeShogiProblemPoolEntry) => string,
@@ -667,10 +653,7 @@ function formatPoolJson(
   return formatPoolLevelsJson(levels, (entry) => JSON.stringify(entry));
 }
 
-/**
- * 問題集の索引（各問の seed と始めたときの局面の駒の数を問題集と同じ並びで持つ）。問題集の本体を読み込まずに問題 ID を
- * 引き、図鑑で問題の特徴を求めるのに使う。
- */
+/** 問題集本体を読み込まずに問題IDと図鑑の特徴を引くための索引。 */
 function formatPoolIndexJson(
   levels: Record<TsumeShogiDifficulty, readonly TsumeShogiProblemPoolEntry[]>,
 ): string {

@@ -49,11 +49,10 @@ function loadPlaywright(): Playwright {
   );
 }
 
-/** 50ms 窓の最大 RMS（dBFS）の目標。同じ役割の今の音の値（コメントの値）にそろえる。 */
 const finishes = {
   // ナンプレの数字・タクズのタイル・マインスイーパーの旗が -37 前後。
   placed: { seconds: 0.065, rms50Db: -37.0 },
-  // いちばん回数の多い操作。ナンプレのメモ（-44.6）と数字（-37.0）の間。
+  // ナンプレのメモ（-44.6）と数字（-37.0）の間にする。
   written: { seconds: 0.06, rms50Db: -42.0 },
   // 外す向き。ナンプレのメモを消す音（-43.9）にそろえる。
   erased: { seconds: 0.055, rms50Db: -43.5 },
@@ -69,7 +68,7 @@ const finishes = {
 
 type SoundName = keyof typeof finishes;
 
-/** ブラウザの中で、音ごとに OfflineAudioContext で描いた波形を返す。playwright がこの関数を文字列にしてページで呼ぶので、外の名前を使わない。 */
+/** page.evaluate の別実行文脈で呼ぶため、外の名前を参照しない。 */
 async function renderInBrowser({
   specs,
   sampleRate,
@@ -404,7 +403,7 @@ function finish(samples: readonly number[], rms50Db: number): Float32Array {
   return signal.map((value) => value * scale);
 }
 
-/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */
+/** ffmpeg が追加する不要な8KBの容量を省く。 */
 function withoutPadding(flac: Uint8Array): Uint8Array {
   const kept: Uint8Array[] = [];
   let position = 4;

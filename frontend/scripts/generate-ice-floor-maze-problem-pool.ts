@@ -66,14 +66,10 @@ function isSearchMode(value: string | undefined): value is SearchMode {
   return searchModes.some((mode) => mode === value);
 }
 
-/**
- * レベル（`3`）か、レベルと要素の種類（`3-brittle-rock`）ごとの山登りの止め方。種類の指定がレベルの指定より優先する。
- * もろい岩だけの L3 は条件1（同じ向きが続く手）を満たしにくく、打ち切る方式では 1,000 回までに採用条件を満たす回がほとんど無いので、
- * 最後まで回す。雪・滑る氷の塊を置く L3・L4 と L5 は、1,000 回までに採用条件を満たさない回が多いが、最後まで回すと自作依存の点が
- * 帯の上限まで上がるので、採用条件を満たした時点で打ち切り、最後まで諦めない。
- */
 type SearchModes = Readonly<Record<string, SearchMode>>;
 
+// もろい岩だけのL3は採用条件に届きにくいため最後まで回す。
+// 雪・滑る氷の塊を置くL3・L4とL5は、最後まで回すと自作依存の点が帯の上限に寄るため、採用条件を満たした時点で止める。
 const defaultSearchModes: SearchModes = {
   "3": "early",
   "3-brittle-rock": "full",
@@ -117,7 +113,6 @@ const elementShapes = {
   large: { width: 10, height: 12, shortest: { minimum: 17, maximum: 22 } },
 } as const;
 
-/** L3 は要素の入門なので、同じ盤面で短めの手数を求める。 */
 const shortElementShapes = {
   small: { width: 8, height: 8, shortest: { minimum: 9, maximum: 12 } },
   medium: { width: 10, height: 10, shortest: { minimum: 11, maximum: 14 } },
@@ -160,10 +155,6 @@ const TACTIC_SLIDE_WEIGHT = 1;
 const TACTIC_MAXIMUM_ROCK_DENSITY = 0.34;
 const ELEMENT_MAXIMUM_ROCK_DENSITY = 0.3;
 
-/**
- * 1つの生成条件。`build` は seed の番号から山登りの条件を作る。氷と岩だけの条件は、研究用の v2 と同じく
- * 最少手数の上限を番号ごとに範囲内で回し、手数を範囲に散らす。
- */
 type GenerationPlan = {
   label: string;
   build: (index: number) => IceFloorMazeGenerationRecipe;
@@ -192,11 +183,12 @@ function buildTacticPlan(
     maximumShortSlideShare: iceFloorMazeCommonConditions.maximumShortSlideShare,
     maximumChoicelessStair: iceFloorMazeCommonConditions.maximumChoicelessStair,
   };
-  // 読みの浅い問題を求める型では、読み深さを点にしない（易しい問題を作るため。研究用 v2 の L1 と同じ）。
+  // 易しい型で深い読みを奨励しない。
   const readsShallowly = pattern.readingDepth.maximum <= 2;
   return {
     label: `L${difficulty} 氷と岩${floors ? `と床${floors.minimum}〜${floors.maximum}` : ""} ${shape.width}×${shape.height} ${minimum}〜${maximum}手 +${pattern.required.join("+")}`,
     build(index) {
+      // 最少手数の上限を候補ごとに変え、手数を範囲に散らす。
       const cap = minimum + (index % (maximum - minimum + 1));
       return {
         kind: "tactics",
@@ -441,7 +433,7 @@ async function runBatch(
     .map((line) => JSON.parse(line) as TaskResult);
 }
 
-/** seed の番号順に、届いた結果を先頭から採る。番号が飛んでいるところで止まる。 */
+/** 並列の完了順によって採用順が変わらないようにする。 */
 function absorbResults(
   state: PlanState,
   isAccepted: (result: TaskResult) => boolean,
@@ -548,7 +540,7 @@ async function runPlans(
   await Promise.all(running);
 }
 
-/** 1問あたりに試す seed の上限。採れる割合がこれより低い生成条件は、条件を見直す。 */
+/** 1問を得るのにこの上限を超える生成条件は見直す。 */
 const MAXIMUM_SEEDS_PER_QUOTA = 40;
 
 function readOption(name: string): string | undefined {

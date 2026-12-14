@@ -203,12 +203,7 @@ type LevelSelection = {
   examinedLengths: Map<ConditionState, number>;
 };
 
-/**
- * 生成条件を巡回し、各条件の採れる候補を番号順に1つずつ採る。同じ問題の重複は飛ばす。
- * 採る問題は各条件の候補の番号順の並びだけで決まり、ワーカー数や一度に調べる候補数に依存しない。
- * 巡回がまだ調べていない候補に届いたら、候補を増やす必要があるので `null` を返す。
- * 他のレベルが採った問題は、分類が違うので重ならない。
- */
+/** ワーカー数や一度に調べる候補数によって採用問題が変わらないようにする。 */
 function selectLevel(
   difficulty: NanpureDifficulty,
   states: readonly ConditionState[],

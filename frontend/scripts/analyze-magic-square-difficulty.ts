@@ -214,10 +214,9 @@ type PoolProblem = {
   emptyCount: number;
   givenCount: number;
   reading: MagicSquareReadingFeatures;
-  /** 表示と試し置きの組ごとの、3回の [解けたか, 戻した回数, 置いた回数]。 */
   trials: Record<
     (typeof trialModes)[number]["id"],
-    [boolean, number, number][]
+    [solved: boolean, backtracks: number, placements: number][]
   >;
 };
 
@@ -335,7 +334,7 @@ function formatGrid(size: number, values: readonly number[]): string {
   ).join("\n");
 }
 
-/** 独立した確かめ（F1）に渡す、与える数と答えの格子。 */
+/** 独立した確かめ（F1）へ渡す。 */
 function printProblemGrid(label: string, problem: PoolProblem): void {
   const givens = problem.seed.split(".").map(Number);
   const [solution] = countMagicSquareSolutions(problem.size, givens, {
@@ -374,7 +373,11 @@ function runPool(): void {
         (problem) => problem.trials["remain-pair"],
       );
       function rate(
-        runs: readonly [boolean, number, number][],
+        runs: readonly [
+          solved: boolean,
+          backtracks: number,
+          placements: number,
+        ][],
         predicate: (run: [boolean, number, number]) => boolean,
       ) {
         return (runs.filter(predicate).length / runs.length).toFixed(2);
@@ -478,7 +481,7 @@ function runPool(): void {
       );
     }
   }
-  // 境界: 同じ盤面で隣のレベルに分かれた対のうち、空きと組の突き合わせの回数が最も近い対。
+  // 規模と作業量を近づけ、レベル境界を比較する。
   for (const [lower, upper] of [
     ["2", "3"],
     ["3", "4"],

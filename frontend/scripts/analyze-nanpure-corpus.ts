@@ -123,7 +123,7 @@ function shuffled<T>(values: readonly T[], random: () => number): T[] {
   return result;
 }
 
-/** 帯・帯の中の行・柱・柱の中の列の入れ替え、転置、数字の付け替えを乱数で組み合わせる。どれも手筋の成否を変えない同型変換。 */
+/** 手筋の成否を変えない同型変換に限る。 */
 function transformBoard(
   board: NanpureBoard,
   random: () => number,
@@ -439,10 +439,7 @@ function depthOf(record: FlatRecord): number {
   return nanpureTechniques.indexOf(record.deepestTechnique as NanpureTechnique);
 }
 
-/**
- * 5段階の分け方の候補。評価不能・提供範囲外は分け直さない。
- * P1 は `difficulty.ts` の分類そのもの（手筋の系統で分ける）。
- */
+/** 既存の提供範囲を変えずに分類案を比較する。 */
 const plans = [
   {
     id: "P1",

@@ -247,7 +247,7 @@ function isReasoned(row: Row): row is ReasonedRow {
   return row.analysis.status === "analyzed" && !row.analysis.requiresTrial;
 }
 
-/** 分類する前の、推理で解ける一意解の候補全体で、系統どうしが独立かを見る（B4）。 */
+/** B4（系統どうしの独立性）を検査する。 */
 function printSystemCorrelations(rows: readonly Row[]): void {
   const reasoned = rows.filter(isReasoned);
   const series: readonly [string, (row: ReasonedRow) => number][] = [

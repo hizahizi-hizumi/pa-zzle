@@ -367,7 +367,7 @@ const withinConditionGrouping: AucGrouping = {
   groupKey: (record) => `${record.removalLimit}:${record.extraGivenCount}`,
 };
 
-/** 空きマスの数がちょうど同じ問題の中で比べる。規模をそろえてもレベルの差が残るかを見る。 */
+/** 規模をそろえてもレベルの差が残るかを見る。 */
 const sameEmptyCellCountGrouping: AucGrouping = {
   label: "同じ空きマス数",
   groupKey: (record) => String(record.emptyCellCount),
@@ -441,10 +441,7 @@ function printAdjacentLevelAuc(records: readonly FlatRecord[]): void {
   }
 }
 
-/**
- * レベル4 と 5 の分け方の候補。どの案も、D 以上が要る問題（分類上 4 か 5）だけを分け直す。
- * P1 は `difficulty.ts` の分類そのもの（E、または重複の回避が2局面以上）。
- */
+/** 既存の提供範囲を変えずに分類案を比較する。 */
 const difficulty5Plans = [
   {
     id: "P1",

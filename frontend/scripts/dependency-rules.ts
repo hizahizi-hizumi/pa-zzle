@@ -1,11 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-/**
- * biome.json の overrides のうち、frontend/src の依存方向を表す部分を組み立てる。
- * 具体ゲームごとの規則は、`src/games/` 直下のゲームディレクトリ一覧から全ゲームに同じ形で作る。
- */
-
 type RestrictedImportPattern = {
   group: string[];
   message: string;
