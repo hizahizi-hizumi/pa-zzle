@@ -34,7 +34,6 @@ function listOrientations(board: BridgesBoard): BridgesBoard[] {
 
 describe("analyzeBridgesDifficulty", () => {
   describe("つながりの1手の先読みが要る一意解の問題の場合", () => {
-    // 研究用の解法器では A2:2 A1:2 A2:2 A1:1 D:3 A1:6 A1:1（research-solver-cases.json の先頭）。D の前の数字の読みは、
     const problem = parseBridgesBoard([
       "3.3.1.",
       "......",

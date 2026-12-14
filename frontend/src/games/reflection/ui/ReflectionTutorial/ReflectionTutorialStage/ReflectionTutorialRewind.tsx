@@ -24,10 +24,6 @@ const rewindKeyframes: Keyframe[] = [
   { opacity: 0, transform: "scale(0.6)" },
 ];
 
-/**
- * 解き終えた盤面のピースを、始めの盤面（何も置いていない盤面）の上に重ね、上の行から順に消して、始めの盤面へ戻す。
- * 重ねるピースは盤面のマスと同じ格子に並べ、消し終えても盤面が始めの盤面に替わるまで消えたまま保つ。
- */
 export function ReflectionTutorialRewind({
   active,
   goal,
@@ -55,6 +51,7 @@ export function ReflectionTutorialRewind({
               delay:
                 Number(element.dataset.rewindStep ?? 0) * REWIND_STAGGER_MS,
               easing: MOTION_EASING.exit,
+              // 親が場面を切り替えるまで消えた姿を保つ。
               fill: "both",
             }) ?? []
           );

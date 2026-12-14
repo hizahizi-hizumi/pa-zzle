@@ -278,7 +278,6 @@ describe("ReflectionPlay", () => {
       });
 
       test("隣のマスを続けて押すと、前に押したマスへ届く click ではなく指を離したマスを知らせること", () => {
-        // iOS Safari は近くを続けて押すと2回目をダブルタップとし、click を1回目の位置へ送る。
         fireEvent.pointerUp(getCell("2行2列 ブラックホール"), touch);
         fireEvent.click(getCell("2行2列 ブラックホール"), { detail: 1 });
         fireEvent.pointerUp(getCell("2行3列 空き"), touch);

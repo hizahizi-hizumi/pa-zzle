@@ -67,7 +67,7 @@ function getClue(name: RegExp): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
-/** 描いている外周の数字の読み上げ名。外周の数字は盤面のマスの group の外に並ぶので、画面全体から名前の形で探す。 */
+/** 外周の数字は盤面のgroupの外にあるため、検索範囲を画面全体にする。 */
 function readClueLabels(): (string | null)[] {
   return screen
     .queryAllByRole("button", { name: /^(上|下|左|右)\d+(行|列) / })

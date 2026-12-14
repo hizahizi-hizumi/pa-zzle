@@ -24,9 +24,6 @@ import {
   stepReflectionPosition,
 } from "@/games/reflection/puzzle/laser";
 
-/**
- * 一意性の確認には 0 / 1 / 2以上 の区別で足りるので、2つ目を見つけた時点で探索を打ち切り、`2` で2つ以上を表す。
- */
 export type ReflectionCappedSolutionCount = 0 | 1 | 2;
 
 export type ReflectionSolutionSearchResult = {
@@ -221,6 +218,7 @@ class ReflectionSolutionSearch {
   }
 
   private hasEnoughSolutions(): boolean {
+    // 一意性の確認では二つ目の解が見つかれば十分。
     return this.solutions.length >= this.solutionLimit;
   }
 
@@ -511,10 +509,6 @@ function canFillRemaining(
   });
 }
 
-/**
- * 一意性の確認に使う探索量の上限。生成器と難易度分析で同じ値を使い、上限に達した候補は一意とみなさない。
- * 11×11・20ピースでも、上限に達する候補は生成器が作り直せる程度に少ない。
- */
 export const REFLECTION_UNIQUENESS_SEARCH_STEP_LIMIT = 4_000_000;
 
 export function countReflectionSolutions(

@@ -79,10 +79,7 @@ function describeLight(
   }
 }
 
-/**
- * 光の進み方の言葉として出しうるものすべて。描く数字のどれかから入れた光を、例のピースをどのマスへ動かした盤面でも言い、
- * 同じ言葉は1つにまとめる。言葉の層は、いちばん長い言葉の幅で場所を取る。
- */
+/** 表示文の変化で幅が変わらないように、例で出しうる文を列挙しておく。 */
 function listLightDescriptions(
   example: ReflectionHowToPlayExample,
 ): { outcome: ReflectionOutcome; text: string }[] {

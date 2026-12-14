@@ -86,10 +86,6 @@ type BridgesFigureProps = {
   retractingEdge?: number | null;
   lit?: boolean;
   clearOriginEdge?: number | null;
-  /**
-   * マスが小さい盤面か（スマホの 9×9 以上ほど）。板の横木の刻みを省いて板を太くし、2本の板の間を広げて、
-   * 1本と2本を形で見分けられる幅を保つ。
-   */
   compact?: boolean;
   ref?: Ref<SVGSVGElement>;
 };
@@ -99,13 +95,7 @@ const centerOrigin = {
   transformOrigin: "center",
 } as const;
 
-/**
- * 下から、海・マスの中心の点・架けられる相手までの帯・板の予告・
- * 阻まれた辺の板・橋（阻んだ橋の縁取り、板、明るい木の色の板、杭）・外す板・ロープ・交点の候補のロープ・島（平らな真円の塗りと輪郭線）と数字・
- * 選んだ島とキーボードの輪の順に重ねる。
- * 阻まれた辺の板の影は橋の下に置き、阻んだ橋がその上を渡って見えるようにする。
- * 橋は島の中心から中心へ描き、端を島で覆う。
- */
+/** 阻んだ橋を上に見せるため影を下に置き、橋の端は島で覆う。 */
 export function BridgesFigure({
   board,
   view = createBoardView(board),
@@ -150,7 +140,6 @@ export function BridgesFigure({
       : { depth: toDepth, origin: islandCenters[to]! };
   }
   const previewEdge = guide?.previewEdge ?? null;
-  // 阻まれる辺には架かった後の姿を見せず、ロープだけで押した辺を示す。
   const pressedGhostEdge =
     pressedEdge !== null &&
     (bridges[pressedEdge] !== 0 ||

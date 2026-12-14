@@ -5,7 +5,6 @@ import {
 
 const EXTEND_BASE_MS = 90;
 const EXTEND_PER_CELL_MS = 15;
-/** 長い板でも次の操作を待たせない上限。 */
 const EXTEND_MAX_MS = 220;
 export const BRIDGE_LANDING_MS = 90;
 

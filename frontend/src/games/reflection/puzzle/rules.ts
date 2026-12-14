@@ -32,10 +32,7 @@ export function isReflectionSolved(
   );
 }
 
-/**
- * 光路は逆にたどれるので、正解の盤面で A から入った光が B から n マスで出るなら、B の目標も「退出 n マス」になる。
- * 出た先の目標が違えば、数と種類がたまたま同じでも正解の光路ではないので一致としない。
- */
+/** 光路は逆にもたどれるため、出た先の目標も照合する必要がある。 */
 export function isReflectionClueMatch(
   clues: readonly ReflectionClue[],
   index: number,

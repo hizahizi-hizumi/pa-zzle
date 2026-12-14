@@ -63,13 +63,9 @@ type ReflectionTutorialProps = {
   onClose: () => void;
 };
 
-/** 置いた音の知らせの番号を、回ごとに重ならないようにずらす幅。1回の手の数はこれより十分少ない。 */
+/** 各回の音の通知IDが同じにならないように、回ごとにずらす。 */
 const RUN_OPERATION_ID_STRIDE = 100_000;
 
-/**
- * 手順どおりに置いてから、次の手順の一言と印に替えるまでの間。
- * 置いた結果の光と緑になった数字を、置いた手順の一言のまま見て取れるだけ残す。
- */
 const NEXT_STEP_DELAY_MS = 1400;
 
 type ReflectionTutorialRecall = {
@@ -365,10 +361,6 @@ export function ReflectionTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /**
-   * 置いた結果を見せる間は、終えた手順の一言のままにする。
-   * ただし操作を教える手順の結果は、次の手順で伝える数字の例になるので、その間から次の手順の一言を出す。
-   */
   function getPlayingMessage(): TutorialMessage {
     if (hint !== null) {
       return hint.message;

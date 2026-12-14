@@ -293,10 +293,6 @@ export function tapReflectionSessionClue(
   };
 }
 
-/**
- * 揃って完成したプレイを、盤面はそのままにプレイ中へ戻す。完成していなければ何もしない。
- * 完成を教えない遊び方の例で、揃っても触り続けられるようにするのに使う。
- */
 export function reopenReflectionSession(
   session: ReflectionSession,
 ): ReflectionSession {

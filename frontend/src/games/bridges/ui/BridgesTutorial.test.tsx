@@ -42,7 +42,7 @@ type Progress = TutorialProgress<
   BridgesTutorialBoardState
 >;
 
-/** 1始まりの行・列で書いた島。 */
+/** 座標は1始まり。 */
 type IslandAt = readonly [row: number, column: number];
 
 type EdgeTaps = readonly [from: IslandAt, to: IslandAt, count: number];
@@ -76,7 +76,6 @@ const nextStepDelayMs = 900;
 /** 手を離した後に止まっていても、手がかりを勝手に出さないことを確かめる長さ。 */
 const longIdleMs = 60_000;
 
-/** 解き終えた盤面の演出を見せ終えるのに十分な間。 */
 const clearEnoughMs = 5000;
 
 const crossingHeadline = "ここに架けるとほかの橋と交差します";
@@ -176,10 +175,7 @@ function toPointer(x: number, y: number) {
   };
 }
 
-/**
- * 2島の間を押して離す。押す所は、交わる線と島の陸から離れた、2島の中心の間の 3/10 の所にする。
- * 盤面の点は、左上のマスの左上の角を原点にしたマス単位。
- */
+/** 交わる線と島の陸を避けるため、島の中心間の3/10を押す。 */
 function tapBetween(
   [fromRow, fromColumn]: IslandAt,
   [toRow, toColumn]: IslandAt,

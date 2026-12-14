@@ -63,9 +63,6 @@ type BridgesBoardProps = {
   edgeNotice: BridgesEdgeNotice | null;
 
   clearing: boolean;
-  /**
-   * 全部の島がつながった後か。完成演出を終えて結果へ移る間も、明るい木の色の橋で完成した姿のまま描く。
-   */
   solved?: boolean;
   interactionDisabled: boolean;
 
@@ -74,13 +71,6 @@ type BridgesBoardProps = {
   cues?: readonly BridgesBoardCue[];
 
   guidedEdges?: readonly number[];
-  /**
-   * 指で触れたときに、ページのスクロールを止める範囲。
-   * - `board`: 盤面の全体。送らない画面（プレイ画面・チュートリアル）で使う。
-   * - `islands`: なぞりが始まる島の上だけ。送る画面（遊び方）に置く盤面で使い、島の外の盤面の上では指で縦に送れるようにする。
-   *   島の間を押すのは押すだけなので、スクロールと両立する。
-   * マウスとペンの振る舞いは変えない。
-   */
   touchScrollLock?: "board" | "islands";
 
   spotlight?: BridgesBoardSpotlight | null;
@@ -92,10 +82,6 @@ type BridgesBoardProps = {
   onIneffectivePress?: (kind: "candidates" | "missed") => void;
 
   onSelectIsland?: (island: number | null) => void;
-  /**
-   * 渡すと、2段階の操作で選んでいる島を、盤面ではなく渡した側が持つ。盤面は選びを置き直すたびに `onSelectIsland` で知らせ、
-   * 渡した側がこの値を置き直す。遊び方の例が、遊び方の層の Esc で選びを解くのに使う。渡さなければ盤面が持つ。
-   */
   selectedIsland?: number | null;
   onClearAnimationComplete: () => void;
 };
@@ -131,7 +117,6 @@ type CandidatePress = {
   edges: readonly [number, number];
 };
 
-/** 板の横木を省いて板を太くする、マスの幅（px）。スマホの 9×9 以上の盤面がこれを下回る。 */
 export const COMPACT_CELL_PX = 37;
 
 const TOUCH_TARGET_MIN_PX = 44;
@@ -222,7 +207,7 @@ export function BridgesBoard({
   const compact =
     boardWidth !== null && boardWidth / view.width < COMPACT_CELL_PX;
   const network = getBridgesNetwork(board);
-  // 島の陸（輪郭線の外まで）を覆い、指で始められるよう 44px より小さくしない。
+  // 島の陸の輪郭まで指の入力範囲で覆う。
   const islandScrollLockSize = `${Math.max(
     TOUCH_TARGET_MIN_PX,
     boardWidth === null ? 0 : (boardWidth / view.width) * ISLAND_HIT_RADIUS * 2,

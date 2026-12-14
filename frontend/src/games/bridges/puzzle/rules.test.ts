@@ -193,10 +193,7 @@ function createRandomPlanarState(
   return { bridges };
 }
 
-/**
- * 島0から、交わらない橋で木を育てて閉路の橋を少し足し、橋のつながった島だけを残して本数を数字にした盤面と配置。
- * 島が1つしか残らなければ `null`。
- */
+/** 交わらない木を育て、閉路を足してから連結成分の橋の本数を数字にする。 */
 function createRandomSolvedSample(
   random: ProblemRandom,
 ): { board: BridgesBoard; state: BridgesPuzzleState } | null {
@@ -471,7 +468,7 @@ describe("全部の島がちょうどでつながった場合", () => {
 });
 
 describe("交わる2本の橋がある場合", () => {
-  // 横 (2,0)-(2,4) と縦 (0,2)-(4,2) が (2,2) で交わる。交差を除けば、どの島もちょうどで全部つながる。
+  // 本数と連結だけでは交差する配置も通ることを確かめるための盤面。
   const board = parseBridgesBoard([
     "2.2..",
     ".....",

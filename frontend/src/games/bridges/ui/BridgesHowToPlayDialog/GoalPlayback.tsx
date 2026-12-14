@@ -31,7 +31,7 @@ import { playBridgeMotion } from "@/games/bridges/ui/board/play-bridge-motion";
 import { playClearWave } from "@/games/bridges/ui/board/play-clear-wave";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。島の数字と並びを読み取れる長さにする。 */
+/** 島の数字と並びを読む間を取る。 */
 const GOAL_START_HOLD_MS = 800;
 
 /** 板を1枚ずつ架ける間。板が渡り切ってから次の板を架ける長さにし、架けていく速さに見せる。 */
@@ -58,10 +58,7 @@ function getBridgesAfter(plankCount: number): BridgeCount[] {
   return bridges;
 }
 
-/**
- * 盤面の一辺。置き場所の幅と、高さ（広い画面で渡される）から見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を除いた高さの、
- * 小さい方に合わせ、広い画面ではマスを 60px までにする。
- */
+/** 盤面の下の操作要素が圧迫されないようにする。 */
 const goalSideStyle = {
   "--bridges-goal-side": `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${BRIDGES_GOAL_CELL_MAX_PX * BRIDGES_GOAL_VIEW_WIDTH}px)`,
 } as CSSProperties;
@@ -90,7 +87,7 @@ export function GoalPlayback() {
     return () => observer.disconnect();
   }, []);
 
-  // 架けていく間合いはタイマーで刻む。見せ直すボタンは見せ終えた後にだけ押せ、見せ終えたことを下げるので、そこで刻み直す。
+  // 見せ直すとsettledが戻るため、そこでタイマーを張り直す。
   useEffect(() => {
     if (settled) {
       return;

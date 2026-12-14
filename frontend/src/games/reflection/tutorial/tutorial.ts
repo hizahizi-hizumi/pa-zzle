@@ -45,7 +45,6 @@ export type ReflectionTutorialAction =
   | { type: "remove"; cellIndex: number }
   | { type: "clear-selection" };
 
-/** 手順で、プレイヤーが自分で選ぶもの。`none` は操作を教える手順。 */
 export type ReflectionTutorialChoice = "none" | "cell" | "piece" | "both";
 
 export type ReflectionTutorialStep = TutorialStep<ReflectionTutorialRuleId> & {
@@ -64,7 +63,6 @@ export type ReflectionTutorialMove = {
   piecePlaced: boolean;
 };
 
-/** 本番と同じ操作で盤面を進めるため、本番の1回のプレイをそのまま持つ。経過時間や回数は使わない。 */
 export type ReflectionTutorialBoardState = {
   session: ReflectionSession;
   moveCount: number;
@@ -108,7 +106,7 @@ function cellAt(oneBasedRow: number, oneBasedColumn: number): number {
   return (oneBasedRow - 1) * SIZE + (oneBasedColumn - 1);
 }
 
-/** 1始まりの位置で書いた外周ヒント。上下の辺は左からの列、左右の辺は上からの行。 */
+/** 外周ヒントは1始まりで、上下は左から、左右は上から数える。 */
 function entryAt(
   side: ReflectionEntry["side"],
   position: number,
@@ -425,7 +423,7 @@ function performReflectionTutorialAction(
 
   const stepped = step !== null && isStepDone(step, session);
   const litEntry = stepped ? step.resultEntry : null;
-  // 結果として見せる光は、本番でその外周ヒントを押したのと同じに扱い、押すと閉じるようにする。
+  // 結果の光を本番と同じ押し直しで閉じられるようにする。
   const next: ReflectionTutorialBoardState = {
     session: litEntry === null ? session : { ...session, laserEntry: litEntry },
     moveCount: state.moveCount + 1,
@@ -583,11 +581,6 @@ function markNamedPieces(
   }));
 }
 
-/**
- * 手を離した後は空。
- * - 選ばせないピースは、選んだ後も、ほかを押されたときに目を向けさせるよう輪郭を残す。
- * - 解と違う物を置いたら、置いたピースを選ぶまで輪郭で示し、ピースを選ばせる手順では置き換え先の名前のピースにも輪郭を付ける。
- */
 export function listReflectionTutorialStepMarks(
   { step }: ReflectionTutorialSituation,
   { session }: ReflectionTutorialBoardState,

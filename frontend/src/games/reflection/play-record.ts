@@ -34,9 +34,7 @@ const REFLECTION_PLAY_RECORD_PAYLOAD_VERSION = 2;
 
 type ReflectionPlayRecordPayload = {
   difficulty: ReflectionDifficulty;
-  /**
-   * 問題集の版と番号は問題集を作り直すと変わるので保存せず、必要なら identity の seed から引く。
-   */
+  /** 問題集を作り直すと版と番号が変わるため、記録の識別には使わない。 */
   problemIdentity: ReflectionRecordedProblemIdentity;
   workload: ReflectionSolveWorkload;
   performance: ReflectionSessionResult;

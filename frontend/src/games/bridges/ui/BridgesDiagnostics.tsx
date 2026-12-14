@@ -186,7 +186,7 @@ function listLevelConditions(
   );
 }
 
-/** そのレベルが問う条件だけを並べる。問わない項目まで並べると、どの読みでレベルが決まったかが埋もれる。 */
+/** レベル判定に使った読みを埋もれさせないため、不要な条件は並べない。 */
 function listReadingConditions<Key extends keyof BridgesLevelRequirement>(
   assessment: BridgesDifficultyAssessment,
   labels: Record<Key, string>,

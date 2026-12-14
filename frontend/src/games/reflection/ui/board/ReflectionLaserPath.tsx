@@ -22,10 +22,7 @@ const ENTRY_MARK_HALF_LENGTH = 0.2;
 const ENTRY_MARK_WIDTH = 0.1;
 const ARROW_LENGTH = 0.17;
 const ARROW_HALF_WIDTH = 0.11;
-/**
- * 端の印は盤面の内側に置く。入口の印は外側の縁を、出口の矢印は先を盤面の縁（外枠の内側の縁）にそろえる。
- * 光路の端は印の中に隠れる位置に置き、線の丸い端が印から出ないようにする。
- */
+/** 丸い線端が印からはみ出さないように、印の中まで光路の端を入れる。 */
 const LASER_END_INSETS: ReflectionLaserEndInsets = {
   entry: ENTRY_MARK_WIDTH / 2,
   exit: ARROW_LENGTH / 2,

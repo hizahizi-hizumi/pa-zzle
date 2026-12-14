@@ -37,11 +37,6 @@ export function measureBridgesSolveWorkload({
   };
 }
 
-/**
- * 記録など外部から読み戻した値が、作業の量として読めるかを確かめる。
- * 全島が1つにつながるので、行き先と橋の本数は島の数 − 1 以上。決まらない行き先は行き先の数を超えない。
- * 1手の先読みの回数は、つながりの読みの手詰まりの回数を超えない。交差で消えた行き先は行き先の数を超えない。
- */
 export function isBridgesSolveWorkload(
   value: unknown,
 ): value is BridgesSolveWorkload {
@@ -65,6 +60,7 @@ export function isBridgesSolveWorkload(
     isNonNegativeInteger(countRoundCount) &&
     isNonNegativeInteger(connectivityRoundCount) &&
     isNonNegativeInteger(countReasoningUndecidedEdgeCount) &&
+    // 連結グラフには島の数より1少ない数以上の辺が必要になる。
     edgeCount >= islandCount - 1 &&
     bridgeCount >= islandCount - 1 &&
     countReasoningUndecidedEdgeCount <= edgeCount &&

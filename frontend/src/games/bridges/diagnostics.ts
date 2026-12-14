@@ -41,7 +41,6 @@ export type BridgesDiagnosticSnapshot = InternalDiagnosticSnapshot<
   symmetryKey: string;
   uniqueness: BridgesUniquenessCheck;
   solution: readonly number[] | null;
-  /** 人間向け解法器の手詰まりごとの段（`A1`〜`D`、`T`）。 */
   reasoningRounds: readonly string[];
   difficultyAnalysis: BridgesDifficultyAnalysis;
   difficultyAssessment: BridgesDifficultyAssessment;
@@ -75,7 +74,7 @@ const bridgesDiagnosticFormat: InternalDiagnosticFormat<BridgesDiagnosticSnapsho
     game: "bridges",
     parseDifficulty: parseDifficultyLevel,
     isProblemIdentity: isCurrentBridgesProblemIdentity,
-    // 解・分析・分類は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。
+    // 診断時の写しは復元に使わないため、詳細は外形だけを検査する。
     readDetails({
       symmetryKey,
       uniqueness,
@@ -105,7 +104,6 @@ const bridgesDiagnosticFormat: InternalDiagnosticFormat<BridgesDiagnosticSnapsho
     },
   };
 
-/** 解法器と素朴な解き方を走らせるので、検証情報を開いたときだけ呼ぶ。 */
 export function createBridgesDiagnosticSnapshot({
   problem,
   ...input

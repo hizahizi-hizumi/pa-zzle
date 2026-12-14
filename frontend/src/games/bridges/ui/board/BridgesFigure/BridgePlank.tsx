@@ -16,10 +16,7 @@ type BridgePlankProps = {
   litWave?: LitDeckWave | null;
 };
 
-/**
- * `litWave` を渡すと、全島がつながった盤面の明るい木の色の面を、板の面と横木の間に重ねる。渡り切った姿で描き、
- * 演出がその姿へ向けて光を渡す。
- */
+/** 演出が光を渡し切る先の姿として、完成時の板を先に描く。 */
 export function BridgePlank({
   segment,
   width,

@@ -59,10 +59,6 @@ export type BridgesResult = BridgesSessionResult & {
   score: BridgesPlayScore;
 };
 
-/**
- * 最後の盤面操作で、橋に起きた変化。盤面が阻まれた操作を返し、プレイ画面が読み上げで知らせるために持つ。
- * `id` は操作ごとに変わり、同じ変化が続いても別の操作として知らせられるようにする。
- */
 export type BridgesEdgeNotice = { id: number } & (
   | { change: "changed"; edge: number; count: BridgeCount }
   | { change: "blocked"; edge: number; crossingEdges: readonly number[] }
@@ -157,6 +153,7 @@ export function useBridgesPlay(
   const elapsedMs = useSessionElapsedMs(session);
   const { problem, puzzleState } = session;
 
+  // 同じ変化が連続しても別々に通知するため、操作ごとに識別子を変える。
   const nextOperationId = useRef(getNextOperationId(play.edgeNotice));
 
   const cycleEdge = useCallback(

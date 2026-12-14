@@ -46,7 +46,6 @@ export type BridgesTutorialMove =
 
 export type BridgesTutorialBoardState = {
   bridges: readonly BridgeCount[];
-  /** 同じ辺への合図をやり直す目印に使う。 */
   moveCount: number;
   lastMove: BridgesTutorialMove | null;
 };
@@ -256,10 +255,6 @@ type BridgesDeduction = {
   read: BridgesTutorialRead;
 };
 
-/**
- * 島 `island` の数字の残りから、ほかの辺に架けられる分を引いて足りない分を、それぞれの辺に要る本数とみなす。
- * 数字と同じ本数のルールを手に入れるまでは、何も決まらない。
- */
 function deduceFromIsland(
   bridges: readonly BridgeCount[],
   ruleIds: readonly BridgesTutorialRuleId[],
@@ -280,6 +275,7 @@ function deduceFromIsland(
   const total = rooms.reduce((sum, room) => sum + room, 0);
   const openCount = rooms.filter((room) => room > 0).length;
   return edges.flatMap((edge, index) => {
+    // 他の辺の余地を全部使っても不足する分は、この辺に必ず架ける必要がある。
     const added = Math.min(need - (total - rooms[index]!), rooms[index]!);
     return added > 0
       ? [
@@ -534,11 +530,6 @@ export type BridgesTutorialHint = {
   tapCount: number;
 };
 
-/**
- * 手を離した後に求められたとき示す手がかり。無ければ `null`。
- * 解より多く架けた橋があれば、行き止まりへ導かないよう、その橋を外す手がかりを先に示す。
- * 無ければ、今の盤面と手に入れたルールだけで橋が要ると決まる辺を、行き先が1つしかない島から先に示す。
- */
 export function findBridgesTutorialHint(
   { earnedRuleIds }: BridgesTutorialSituation,
   { bridges }: BridgesTutorialBoardState,

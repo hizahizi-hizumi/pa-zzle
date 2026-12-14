@@ -2,10 +2,7 @@ import type { PlayAttemptProgress } from "@/features/records/play-attempt";
 import type { BridgesSession } from "@/games/bridges/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 
-/**
- * 架けていた橋の本数と解に要る橋の本数を並べ、どこまで架けていたかを残す。
- * 架けた本数は解と照らさない数なので、正しい橋かどうかは表さない。
- */
+/** 正解と照合しない本数なので、誤った橋も途中の作業量に含む。 */
 export function createBridgesPlayAttemptProgress(
   session: BridgesSession,
   abandonedAt: number,

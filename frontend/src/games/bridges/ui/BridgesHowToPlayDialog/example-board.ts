@@ -73,10 +73,7 @@ function listHintSituations(
   return situations;
 }
 
-/**
- * 今の姿が、例が見せる手の `step` 番目を打つ前の姿か。`comparesSelection` が偽なら橋だけを比べる
- * （盤面は、選んだ島の相手を押して橋を回す前に選びを解いて知らせるので、橋を回す手は橋だけで比べる）。
- */
+/** 橋を回す前に盤面から選択解除が届くため、その手では橋だけを比較する。 */
 function isAtHint(
   example: BridgesExampleBoard,
   step: number,
@@ -306,10 +303,6 @@ export type BridgesExampleCandidate = {
   allowed: boolean;
 };
 
-/**
- * 印を付ける島から出る、橋の無い線ごとに、本番のルールで今架けられるか。
- * 橋のある線は、押すと本数を変える（2本なら外す）手になるので、印を付けない。
- */
 export function listBridgesExampleCandidates(
   example: BridgesExampleBoard,
 ): BridgesExampleCandidate[] {
@@ -317,6 +310,7 @@ export function listBridgesExampleCandidates(
   if (markedIsland === undefined) {
     return [];
   }
+  // 既存の橋を押すと新規の架橋ではなく増減になるため、候補の印を付けない。
   return getBridgesNetwork(board)
     .islandEdges[markedIsland]!.filter((edge) => example.bridges[edge] === 0)
     .map((edge) => ({

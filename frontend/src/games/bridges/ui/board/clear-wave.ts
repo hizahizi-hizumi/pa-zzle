@@ -9,10 +9,6 @@ import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 const CLEAR_START_AFTER_LANDING_MS = 40;
 const CLEAR_START_WITHOUT_ORIGIN_MS = 80;
 
-/**
- * 光が1本の橋を渡り、隣の段の島に着くまでの時間。島から島へ順に渡るのが目で追える遅さにし、段の多い盤面では、
- * 光が全部の島に届くまでを下の上限に収めて、最後の手から結果へ移るまでをほかのゲームの完成演出の長さに収める。
- */
 const WAVE_STEP_MS = 120;
 const WAVE_MAX_SPREAD_MS = 720;
 export const ISLAND_POP_MS = 360;

@@ -57,7 +57,6 @@ export function ReflectionTutorialStage({
   onClearAnimationComplete,
 }: ReflectionTutorialStageProps) {
   const goalShown = scene === "goal";
-  // 入口のゴールの場面は動きを待たずに「はじめる」を待つので、場面に入ったら全光路を伸ばし、伸ばし終えたら出したまま見せる。
   const [goalLightSpread, setGoalLightSpread] = useState(false);
   const view = goalShown ? goal : solvingView;
   const boardProgress: GameProgress = goalShown
