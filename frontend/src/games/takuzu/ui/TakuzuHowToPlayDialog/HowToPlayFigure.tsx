@@ -48,27 +48,11 @@ export type HowToPlayFigureSize = "goal" | "example" | "inherited";
 
 type HowToPlayFigureProps = {
   example: TakuzuExampleBoard;
-  /**
-   * 違反の印を求める姿。渡すと、印と読み上げ名の違反をこの姿から求め、待たずに出す。
-   * 判定の言葉と同じ姿を渡し、印と言葉を同じ描画で替える。渡さなければ `example` から求め、本番と同じく待ってから出す。
-   */
   markedExample?: TakuzuExampleBoard;
   size: HowToPlayFigureSize;
-  /**
-   * 押す所の手がかりを付けるマス。マスの内側の破線の枠と、押し方のアイコン（押す向きでは指、逆の向きではマウスの右ボタン）を、動かさずに描く。
-   * 空きのマスでは、押すと入る数字の形は入れた数字に見えるので描かず、マウスを重ねたときだけ、その薄い姿を見せる。
-   */
   pressedCells?: readonly number[];
-  /**
-   * 押せない図で、そのコマで押したマス。本番の盤面でキーボードで選んでいるマスと同じ地と輪郭で示す。
-   * 押せる例の手がかり（破線の枠と指）とは見分けられ、押せそうには見せない。
-   */
   currentCells?: readonly number[];
   pressDirection?: TakuzuCycleDirection;
-  /**
-   * 2行の例で、2つの行で違う列の真下（盤面の縁の外）に、見比べる所の短い線を引くか。
-   * 本番の列の違反の印と同じ形と置き場所にし、色だけを文字の色にして、違反と見分けられるようにする。
-   */
   marksRowDifferences?: boolean;
   marksOverfilledTiles?: boolean;
   centeredInRowCount?: number;
@@ -96,8 +80,7 @@ function getCellSizeStyle(
   columnCount: number,
 ): CSSProperties {
   if (size === "goal") {
-    // 置き場所の幅と、置き場所の高さから盤面の下に取る段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。
-    // 高さを渡さない置き場所では、高さは画面の高さになり、幅で決まる。
+    // 高さ方向のコンテナがない場合、cqh は小さいビューポートの高さを基準にする。
     const gapsPx = outerBorderWidthPx;
     return {
       "--takuzu-figure-cell": `calc((min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - var(--takuzu-goal-reserved-block, 0px) - var(--how-to-play-goal-below, 0px)) - ${gapsPx}px) / ${columnCount})`,
@@ -203,7 +186,7 @@ export function HowToPlayFigure({
       : violationMarkImmediateTimingClassName;
   const cells = listTakuzuExampleCells(example);
   const interactive = onTapCell !== undefined;
-  // 最初の姿から変わったマスを覚える。変わったことのあるマスの数字だけを現れさせ、最初の姿からある数字は、
+  // 最初からある数字を動かさず、変わったことのあるマスだけを点灯させる。
   const [initialCells] = useState(cells);
   const [changedCells, setChangedCells] = useState<ReadonlySet<number>>(
     () => new Set(),
@@ -247,6 +230,7 @@ export function HowToPlayFigure({
         const hinted = pressedCells.includes(figureIndex);
         const hintTile =
           hinted && !given ? getNextTakuzuCell(cell, pressDirection) : null;
+        // 空きマスに常時薄い数字を出すと入力済みに見える。
         const previewsHintTile = interactive && cell === null;
         const content = (
           <>

@@ -185,7 +185,7 @@ function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: TAKUZU_DISPLAY_NAME });
 }
 
-/** 一言は改行（`\n`）で折り返して見せるので、画面の文字としては空白に読む。 */
+/** 画面の折り返しは DOM の文字照合では空白として扱われる。 */
 function queryShownText(text: string): HTMLElement | null {
   return within(getScreen()).queryByText(text.replaceAll("\n", " "));
 }

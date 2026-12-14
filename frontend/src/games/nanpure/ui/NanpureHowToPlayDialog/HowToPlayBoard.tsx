@@ -33,7 +33,7 @@ type HowToPlayBoardProps = {
   onSelectCell?: (cellIndex: number) => void;
 };
 
-/** 本番の盤面のマスの数字とマスの大きさの比（マス約 41px に数字約 19.5px）にそろえる。 */
+/** 本番の盤面と数字の大きさの比を近づける。 */
 const digitSizeClassName = "text-[calc(var(--nanpure-figure-cell)*0.48)]";
 
 export function HowToPlayBoard({
@@ -57,7 +57,6 @@ export function HowToPlayBoard({
   const interactive = onSelectCell !== undefined;
 
   return (
-    // 押せない図は読み上げない。押せる例は、本番の盤面と同じ読み上げ名のマスを並べた1つのまとまりにする。
     <span
       aria-hidden={interactive ? undefined : true}
       role={interactive ? "group" : undefined}

@@ -17,21 +17,18 @@ import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlay
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。最初からある数字の並びを読み取れる長さにする。 */
+/** 最初からある数字の並びを読み取るための間を置く。 */
 const GOAL_START_HOLD_MS = 700;
 
-/** 数字を1つずつ入れていく間。本番で入れるときの出方が続いて見える短さにする。 */
+/** 本番の入力が続いて見える間合いにする。 */
 const GOAL_ENTER_INTERVAL_MS = 45;
 
-/** 埋まり切ってからクリア演出を始めるまでの間。最後に入れた数字を読み取れる長さにする。 */
+/** 最後に入れた数字を読み取ってから演出を見せる。 */
 const GOAL_CLEAR_DELAY_MS = 180;
 
 const noIndices: readonly number[] = [];
 
-/**
- * ゴールの盤面の大きさ。置き場所の幅と、置き場所の高さから盤面の下の段（見せ直すボタンと、遊び方の層が置くボタン）を除いた高さの、小さい方に合わせる。
- * 高さを渡さない置き場所では、高さは画面の高さになり、幅で決まる。
- */
+/** 高さ方向のコンテナがない場合、cqh は小さいビューポートの高さを基準にする。 */
 const goalSizeClassName =
   "w-[min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))]";
 
@@ -50,8 +47,6 @@ export function GoalPlayback() {
   const [revealedCount, setRevealedCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
   const [settled, setSettled] = useState(false);
-
-  // 入れていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
@@ -121,7 +116,6 @@ export function GoalPlayback() {
     <div
       style={
         {
-          // 広い画面では、置き場所の幅と高さの小さい方に盤面を合わせるので、見せ直すボタンの段の高さを盤面の高さから除く。
           "--nanpure-goal-reserved-block": `${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px`,
         } as CSSProperties
       }

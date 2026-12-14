@@ -115,7 +115,6 @@ function renderRule(
 
 function ignoreFigurePress() {}
 
-// リセットと別の問題は新しいプレイを始める。数えるものは、プレイ画面の上部と同じ呼び名で言う。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -144,10 +143,7 @@ const placementDescriptions = [
   { cell: null, description: "空きに/します。" },
 ] as const satisfies readonly { cell: TakuzuCell; description: string }[];
 
-/**
- * キーボードの表。盤面のキーは本番の盤面の入力と同じ定義から組む。
- * Tab と Enter・Space は、盤面のマスがボタンなので、ブラウザのボタンの操作そのもの。
- */
+/** Tab・Enter・Space は盤面のボタンの標準操作であり、独自に実装しない。 */
 const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Tab"], description: "盤面まで/進みます。" },
   {

@@ -104,10 +104,6 @@ function validateIdentity(identity: TakuzuProblemIdentity): void {
   }
 }
 
-/**
- * 同じ identity からは同じ問題を作る。難易度を指定して作る機能は持たず、
- * 問題集の生成スクリプトが、できた問題を分類して各難易度へ振り分ける。
- */
 export function generateTakuzuProblem(
   identity: TakuzuProblemIdentity,
 ): TakuzuGeneratedProblem {

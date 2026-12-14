@@ -26,10 +26,7 @@ type TakuzuCellFaceProps = {
   cell: TakuzuCell;
   given: boolean;
   size: TakuzuCellFaceSize;
-  /**
-   * 描き始めから点き終えた姿で描くか。遊び方の例で、最初の姿からある数字を動かさないときに渡す。
-   * 読むのは描き始めだけで、数字が替わったら `key` を替えて描き直す。渡さなければ打った数字をちらつかせて点ける。
-   */
+  /** 数字が替わったら key を替えて描き直し、点灯の初期状態を決め直す。 */
   settledOnMount?: boolean;
 };
 

@@ -6,6 +6,7 @@ import {
   screen,
 } from "@testing-library/react";
 
+import { nanpureTutorial } from "@/games/nanpure/tutorial/tutorial";
 import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import {
@@ -22,10 +23,7 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 const { GOAL_START_HOLD_MS, GOAL_ENTER_INTERVAL_MS, GOAL_CLEAR_DELAY_MS } =
   _private;
 
-/** クリア演出の動きが終わってから完了するまでの間より長い時間。 */
-const CLEAR_ANIMATION_HOLD_MS = 1000;
-
-const { clues } = createNanpureExampleSession(goalBoard).problem;
+const { clues, solution } = createNanpureExampleSession(goalBoard).problem;
 const clueCount = clues.filter((cell) => cell !== null).length;
 const enteredCount = clues.length - clueCount;
 const fillMs = GOAL_START_HOLD_MS + enteredCount * GOAL_ENTER_INTERVAL_MS;
@@ -44,7 +42,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
+/** 読み上げ対象外なので role ではなくラベルで検索する。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }
@@ -75,6 +73,12 @@ afterEach(() => {
 });
 
 describe("GoalPlayback", () => {
+  test("遊び方のゴールはチュートリアルと同じ解を使うこと", () => {
+    const tutorialSolution = nanpureTutorial.goal().board;
+
+    expect(solution).toEqual(tutorialSolution);
+  });
+
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -118,7 +122,9 @@ describe("GoalPlayback", () => {
         );
         advance(fillMs + GOAL_CLEAR_DELAY_MS);
         await act(async () => {});
-        advance(CLEAR_ANIMATION_HOLD_MS);
+        act(() => {
+          vi.runOnlyPendingTimers();
+        });
       });
 
       test("埋め終えた姿のまま、盤面を押す所を消し、見せ直すボタンだけを残すこと", () => {

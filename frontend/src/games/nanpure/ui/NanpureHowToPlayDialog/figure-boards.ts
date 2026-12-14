@@ -26,7 +26,6 @@ export type NanpureHowToPlayExample = {
 export type NanpureHowToPlayFlowFigure = {
   region: NanpureExampleRegion;
   frames: readonly NanpureSession[];
-  /** コマの間の操作の名前。`/` の所で行を分ける。 */
   steps: readonly string[];
 };
 
@@ -121,10 +120,7 @@ export const enterOperationExample: NanpureHowToPlayExample = {
   hints: [cellAt(0, firstBlock, [1, 1]), digit(9)],
 };
 
-/**
- * 入れた数字のマスを選んで、別の数字に入れ替える。入れてある数字は答えと違い、ブロックのもう1つの空きの答えなので、
- * ブロックの中では重ならずに赤い。入れ替える数字は、ブロックで足りない数字のうち、そのマスの答えにする。
- */
+/** 重なりではなく誤答を見せるため、ブロック内の別の空きマスの正解を初めに入れる。 */
 export const replaceOperationExample: NanpureHowToPlayExample = {
   boards: [{ region: firstBlock, rows: ["6 5 8", "3 +4 1", "7 2 ."] }],
   arrangement: "stacked",

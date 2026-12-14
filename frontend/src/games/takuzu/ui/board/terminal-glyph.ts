@@ -43,7 +43,7 @@ function glyphPath(tile: TakuzuTile, size: number, radius: number): string {
     .join("");
 }
 
-// 画素ごとに要素を置くと盤面1枚が約1000要素になり、チュートリアルのテストの時間が倍以上になるので、層ごとに1本のパスにまとめる。
+// 画素ごとに要素を作らず、盤面の描画要素数を抑えるため、層ごとに1本のパスにまとめる。
 export const terminalGlyphPaths = {
   a: { glow: glyphPath("a", 16, 4), core: glyphPath("a", 11, 1) },
   b: { glow: glyphPath("b", 16, 4), core: glyphPath("b", 11, 1) },

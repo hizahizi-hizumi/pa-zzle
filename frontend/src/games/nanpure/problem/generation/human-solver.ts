@@ -23,15 +23,6 @@ export type NanpureElimination = {
   digit: NanpureDigit;
 };
 
-/**
- * 1ラウンドの記録。ラウンドは、その局面で進められる最も浅い手筋を探して適用する。
- * - 数字を置く手筋では、その手筋で置ける数字をまとめて置く（`placements`）。
- * - 候補を消す手筋では、見つけた最初の1か所の形だけを使って候補を消す（`eliminations`）。
- *   消したあとは、また最も浅い手筋から探し直す。
- * - `availablePlacementCount`: ラウンドの前に、使ってよい数字を置く手筋のどれかで置けた異なる「マスと数字」の数。
- *   次の一手の見つけやすさを表す。候補を消す手筋のラウンドでは 0（置ける数字が無いから深い手筋に進んだ）。
- * - `emptyCellCount`: ラウンドの前に残っていた空きマスの数。
- */
 export type NanpureHumanSolveRound = {
   technique: NanpureTechnique;
   placements: readonly NanpurePlacement[];
@@ -40,10 +31,6 @@ export type NanpureHumanSolveRound = {
   emptyCellCount: number;
 };
 
-/**
- * - `solved`: 許した手筋だけで全マスを埋めた。手筋はどれも健全なので、解は唯一で推測も要らない。
- * - `contradiction`: 同じ単位に同じ数字が重なるか、候補が無くなるマスや置き場所が無くなる数字が現れた。初期配置に解が無い。
- */
 export type NanpureHumanSolveResult = {
   status: "solved" | "stalled" | "contradiction";
   rounds: readonly NanpureHumanSolveRound[];
@@ -164,7 +151,7 @@ function lowestDigitOf(mask: number): NanpureDigit {
   return digitsOf(mask)[0]!;
 }
 
-/** 大きさ `size` の組み合わせを、添字の辞書順に列挙する。 */
+/** 最初の形だけを採用する探索の結果が再現できるよう、添字の辞書順に列挙する。 */
 function forEachCombination<T>(
   values: readonly T[],
   size: number,
@@ -666,10 +653,6 @@ function orderTechniques(
   return nanpureTechniques.filter((technique) => allowed.has(technique));
 }
 
-/**
- * 盤面を、局面ごとに最も浅い手筋から試して解き進める。推測（仮置きと後戻り）はしない。
- * 同じ盤面と手筋からは同じ経過になる。
- */
 export function traceNanpureHumanSolve(
   initialBoard: NanpureBoard,
   options: NanpureHumanSolverOptions = {},

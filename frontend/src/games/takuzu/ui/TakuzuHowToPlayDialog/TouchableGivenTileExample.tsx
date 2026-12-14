@@ -15,13 +15,6 @@ const changeLabels: HowToPlayVerdictLabels = {
   disallowed: "変えられない",
 };
 
-/**
- * 「最初からある数字は変えられない」を手のルールとして見せる触れる例。
- * 判定は、最後に押した数字を変えられたか（✓ 変えられる / ✕ 変えられない）を出す。
- * 押す前は、手がかりを付けた最初からある数字を押す手の答え（✕ 変えられない）を出す。
- * 最初からある数字は本番と同じく揺れて変わらず、入れた数字は本番と同じ順に変わる。
- * 手がかりは、何か押したら消す。手の続きが無いため。最初からある数字と入れた数字の色の凡例を判定の下に添える。
- */
 export function TouchableGivenTileExample({
   board,
 }: TouchableGivenTileExampleProps) {

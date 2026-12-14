@@ -21,7 +21,6 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の分析と再生成は数十秒かかるため、テストでは等間隔に抜き出した問題だけを確かめる。
 // 全問の検証は `bun run generate:nanpure-pool -- --verify` で行う。
 const analyzedEntryCountPerDifficulty = 30;
 const regeneratedEntryCountPerDifficulty = 3;

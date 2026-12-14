@@ -81,7 +81,6 @@ function deepestTechniqueOf(
   return nanpureTechniques[depth] ?? null;
 }
 
-// 生成器の問題集合から、各手筋が最も深い手筋になる問題を1問ずつ取った（seed は np-<条件>-<候補番号>）。
 const problemsByDeepestTechnique = [
   [
     "hidden-single-block",

@@ -60,7 +60,7 @@ export type TakuzuTutorialMove = {
 
 export type TakuzuTutorialBoardState = {
   board: TakuzuBoard;
-  /** 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。 */
+  /** 同じマスへの合図をやり直す目印に使う。 */
   moveCount: number;
   lastMove: TakuzuTutorialMove | null;
 };
@@ -75,17 +75,6 @@ type TakuzuDeduction = {
   reasonCellIndices: readonly number[];
 };
 
-/**
- * 最初に置かれたマスだけで、3つのルールの下で解はこの1つに決まる。
- *
- * ```text
- * 最初    手順の後  解
- * ....   ..B.     AABB
- * ABA.   ABAB     ABAB
- * .BA.   BBAA     BBAA
- * ...A   B..A     BABA
- * ```
- */
 const givens = parseTakuzuBoard(["....", "ABA.", ".BA.", "...A"]);
 const solution = parseTakuzuBoard(["AABB", "ABAB", "BBAA", "BABA"]);
 
@@ -93,13 +82,6 @@ function cellAt(row: number, column: number): number {
   return (row - 1) * givens.size + (column - 1);
 }
 
-/**
- * - 操作: 4行目の1列目に1を入れる。途中の0を入れた盤面は、どのルールにも当たらない。
- * - 3つ続かない: 3列目に縦に並んだ2つの0の上を1で埋める。
- * - 同じ数: 2行目の残りを1で埋める。2行目がそろう。
- * - 同じ並び: 3行目 `.BA.` を、真上でそろった2行目 `ABAB` と同じにしない入れ方で埋める。3行目の2マスは、3つ続かないことと同じ数だけでは決まらない。
- * 手を離した後に残る5マスは、列を見ないと解き切れない。
- */
 const steps: readonly TakuzuTutorialStep[] = [
   {
     message: {
@@ -235,7 +217,7 @@ function deduceByDuplicate(
     );
   }
 
-  // 見比べるのは、同じ並びになってしまう相手と、この行・列にもう入っている数字の両方。
+  // 重複を理解できるよう、比較する両方の行・列を決め手として見せる。
   const ownFilledCellIndices = getTakuzuLineCellIndices(
     board.size,
     line,
@@ -484,11 +466,7 @@ function getPlacementReason(
     : [];
 }
 
-/**
- * 手を引いている手順のマスを、正しい手へ向かう途中にしたか。
- * 解の数字にした手と、同じ向きにもう一度押せば解の数字になる手のうち、解の数字にすればルールに合わないところが無くなるものを、途中とみなす。
- * 途中でない手（別のマスの数字のせいでルールに合わないままになる手や、キーで違う数字を入れた手）は、ルールに合わないところを見せる。
- */
+/** タップで解へ向かう途中の数字を、誤操作として扱わない。 */
 function isTowardStep(
   situation: TakuzuTutorialSituation,
   board: TakuzuBoard,
@@ -873,7 +851,6 @@ export function getTakuzuTutorialStepReasonCellIndices(
     ...listLessons(earnedRuleIds),
   ];
   // 手順の間は同じ決め手を見せ続けるため、手順のマスをすべて空けた盤面で探す。
-  // 1マス置いた後に、残りのマスが別のルールで決まるようになっても、教えているルールの決め手から替えない。
   const cleared = (step?.cellIndices ?? []).reduce(
     (current, cellIndex) => placeTakuzuCell(givens, current, cellIndex, null),
     state.board,

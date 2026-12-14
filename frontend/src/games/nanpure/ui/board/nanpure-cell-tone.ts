@@ -60,7 +60,7 @@ type NanpureCellToneInput = NanpureCellSelectionRelation & {
   conflict: boolean;
 };
 
-/** マスの地と数字の色のクラス。後に並べたものほど強く、重なりと答えと違う数字の色を選んだ地より前に出す。 */
+/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に置く。 */
 export function getNanpureCellToneClassName({
   selected,
   sameUnitAsSelected,

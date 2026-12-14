@@ -8,10 +8,7 @@ type ScreenDigitProps = {
   given: boolean;
 };
 
-/**
- * 文の中に添える、画面の数字1つ。画面の緑の文字は明るい地では読めないので、画面の地を小さく敷いて描く。
- * 大きさは置き場所の要素が決める。
- */
+/** 画面の緑の文字は明るい地では読みにくいため、画面の地を敷く。 */
 export function ScreenDigit({ tile, given }: ScreenDigitProps) {
   return (
     <span

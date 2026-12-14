@@ -13,7 +13,6 @@ type NanpureDigitPadProps = {
   completedDigits: readonly NanpureDigit[];
   cuedDigit?: NanpureDigit | null;
   cuedDigitRecallId?: number | null;
-  /** ボタンの高さ。`compact` は、盤面に高さを譲るチュートリアルと遊び方の例で使う。 */
   size?: "play" | "compact";
   renderDigitOverlay?: (digit: NanpureDigit) => ReactNode;
   onInputDigit: (digit: NanpureDigit) => void;

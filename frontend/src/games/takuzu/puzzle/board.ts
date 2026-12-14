@@ -3,7 +3,7 @@ export type TakuzuTile = "a" | "b";
 
 export type TakuzuCell = TakuzuTile | null;
 
-/** 一辺 `size` の正方形盤面。`cells` は行優先で並べる。 */
+/** `cells` は行優先。 */
 export type TakuzuBoard = {
   size: number;
   cells: readonly TakuzuCell[];

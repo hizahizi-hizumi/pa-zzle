@@ -13,9 +13,6 @@ import {
 import type { ProblemSeed } from "@/games/problem-seed";
 import { selectProblemPoolEntry } from "@/games/problem-selection";
 
-/**
- * 問題集は生成時に難易度を判定済みで解も持つため、プレイ時には生成・解探索・難易度分析を走らせない。
- */
 export function selectNanpureProblemForDifficulty(
   difficulty: NanpureDifficulty,
   seed: ProblemSeed,
