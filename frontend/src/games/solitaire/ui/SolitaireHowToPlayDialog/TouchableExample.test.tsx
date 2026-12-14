@@ -13,6 +13,7 @@ import {
   type SolitaireHowToPlayExample,
   stackDestinationExample,
   stockDrawExample,
+  stockPreviewExample,
   stockRecycleExample,
   stockWhileSelectedExample,
   wasteTopExample,
@@ -154,6 +155,10 @@ function listPlayedSounds(): (string | undefined)[] {
 
 function getResetButton(): HTMLElement {
   return screen.getByRole("button", { name: "例を元に戻す" });
+}
+
+function getStockPreviewButton(): HTMLElement {
+  return screen.getByRole("button", { name: "山札の中身を見る" });
 }
 
 function isResetEnabled(): boolean {
@@ -609,6 +614,40 @@ describe("選んでいる間に山札を押す例の場合", () => {
     expect(listPlayedSounds()).toEqual(["card-drawn"]);
     expect(readHintedPiles()).toEqual(["column"]);
     expect(isResetEnabled()).toBe(true);
+  });
+});
+
+describe("山札の中身を見る例の場合", () => {
+  beforeEach(() => {
+    render(
+      <HowToPlayExamplePanel resettable>
+        <TouchableExample example={stockPreviewExample} stockPreview />
+      </HowToPlayExamplePanel>,
+    );
+  });
+
+  test("虫眼鏡を押すと山札の中身を出し、元に戻すボタンを使えるようにすること", () => {
+    fireEvent.click(getStockPreviewButton());
+    const list = screen.queryByRole("list", { name: "山札の中身" });
+    const resetEnabled = isResetEnabled();
+
+    expect(list).not.toBeNull();
+    expect(resetEnabled).toBe(true);
+  });
+
+  describe("山札の中身を出している場合", () => {
+    beforeEach(() => {
+      fireEvent.click(getStockPreviewButton());
+    });
+
+    test("虫眼鏡を押すと閉じ、元に戻すボタンを使えなくすること", () => {
+      fireEvent.click(getStockPreviewButton());
+      const list = screen.queryByRole("list", { name: "山札の中身" });
+      const resetEnabled = isResetEnabled();
+
+      expect(list).toBeNull();
+      expect(resetEnabled).toBe(false);
+    });
   });
 });
 

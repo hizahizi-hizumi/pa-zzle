@@ -98,7 +98,7 @@ type SolitaireBoardMotionOptions = {
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
   geometry: SolitaireBoardGeometry;
-  getGeometry: (columnLengths: readonly number[]) => SolitaireBoardGeometry;
+  getGeometry: (state: SolitaireState) => SolitaireBoardGeometry;
   getCardElement: (key: SolitaireCardMotionKey) => HTMLElement | undefined;
   getPileElement: (pile: SolitairePile) => HTMLElement | undefined;
   getHeldCardsUnderlayElement: () => HTMLElement | undefined;
@@ -308,9 +308,7 @@ export function useSolitaireBoardMotion({
     }
     const before = {
       state: current.stateBefore,
-      geometry: getGeometry(
-        current.stateBefore.columns.map((column) => column.length),
-      ),
+      geometry: getGeometry(current.stateBefore),
     };
     const startLift = getStartLift(
       current.move,

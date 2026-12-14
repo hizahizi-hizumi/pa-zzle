@@ -197,7 +197,7 @@ const steps: readonly SolitaireTutorialStep[] = [
   {
     message: {
       headline: "山札をタップすると1枚めくれて\n右隣の捨て札に重なります",
-      detail: null,
+      detail: "虫眼鏡をタップすると山札の中身が見えます",
     },
     destinationMessage: null,
     offStepMessage: {

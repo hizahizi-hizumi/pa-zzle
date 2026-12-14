@@ -283,6 +283,12 @@ describe("SolitaireTutorial", () => {
       expect(spades).toBe("♠の組札、♠K");
     });
 
+    test("山札の中身を見るボタンを出さないこと", () => {
+      const button = screen.queryByRole("button", { name: "山札の中身を見る" });
+
+      expect(button).toBeNull();
+    });
+
     test("はじめるを押すと、始めの盤面に替え、最初の手順の一言と、運ぶ札の印を出すこと", () => {
       pressStart();
 
@@ -309,6 +315,16 @@ describe("SolitaireTutorial", () => {
       expect(getColumn(2).getAttribute("aria-pressed")).toBe("false");
       expect(offStep).not.toBeNull();
       expect(recall).not.toBeNull();
+    });
+
+    test("虫眼鏡を押すと、手順の一言を変えずに山札の中身を出すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "山札の中身を見る" }));
+
+      const list = screen.queryByRole("list", { name: "山札の中身" });
+      const headline = queryShownText(steps[0]!.message.headline);
+
+      expect(list).not.toBeNull();
+      expect(headline).not.toBeNull();
     });
 
     test("印の札を選ぶと、組札に印を移し、置き先を押す一言に替えること", () => {

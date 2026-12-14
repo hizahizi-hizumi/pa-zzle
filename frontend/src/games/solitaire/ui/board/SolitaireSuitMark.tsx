@@ -26,7 +26,8 @@ export function SolitaireSuitMark({ suit, size }: SolitaireSuitMarkProps) {
       width={size}
       height={size}
       fill="currentColor"
-      className="inline-block shrink-0"
+      // 端数の位置に置かれても、丸めた枠で端を切らせない。
+      className="inline-block shrink-0 overflow-visible"
     >
       <path d={suitPaths[suit]} />
     </svg>

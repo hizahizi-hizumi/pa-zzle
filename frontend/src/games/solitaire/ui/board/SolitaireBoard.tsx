@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import {
   Fragment,
   type ReactNode,
@@ -5,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-
+import { PlayToolButton } from "@/components/PlayToolButton";
 import { useTouchTap } from "@/components/touch-tap";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
 import {
@@ -28,6 +29,7 @@ import {
   getSolitaireFixedBoardGeometry,
   getSolitairePileSlotIndex,
   getSolitaireSlotLeft,
+  SOLITAIRE_GROUP_GAP_PX,
   type SolitaireBoardGeometry,
   type SolitaireBoardLayout,
   type SolitaireTopRowPile,
@@ -48,6 +50,8 @@ import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireBoard/So
 import { SolitaireFoundationSlotMark } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireFoundationSlotMark";
 import { SolitaireStockRecycleMark } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireStockRecycleMark";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
+import { SolitaireStockPreview } from "@/games/solitaire/ui/board/SolitaireStockPreview";
+import { getSolitaireStockPreviewLayout } from "@/games/solitaire/ui/board/stock-preview-layout";
 import { useSolitaireBoardMotion } from "@/games/solitaire/ui/board/use-solitaire-board-motion";
 import { cn } from "@/lib/utils";
 
@@ -58,12 +62,18 @@ export type SolitaireFixedBoardSize = {
   cardOffsetRatio?: number;
 };
 
+export type SolitaireStockPreviewControl = {
+  visible: boolean;
+  onToggle: () => void;
+};
+
 type SolitaireBoardProps = {
   state: SolitaireState;
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
   interactionDisabled: boolean;
   onSelectPile: (pile: SolitairePile) => void;
+  stockPreview?: SolitaireStockPreviewControl;
   onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
   fixedSize?: SolitaireFixedBoardSize;
@@ -127,12 +137,17 @@ function useBoardSize(measured: boolean) {
   return { ref, size };
 }
 
+function hasStockCards({ stock, waste }: SolitaireState): boolean {
+  return stock.length + waste.length > 0;
+}
+
 export function SolitaireBoard({
   state,
   selectedSource,
   operation,
   interactionDisabled,
   onSelectPile,
+  stockPreview,
   onCardMotionActivityChange,
   onClearAnimationComplete,
   fixedSize,
@@ -148,12 +163,28 @@ export function SolitaireBoard({
   const heldCardsUnderlayRef = useRef<HTMLSpanElement>(null);
   const { getTapHandlers } = useTouchTap();
 
-  function getGeometry(columnLengths: readonly number[]) {
+  function isStockPreviewShown(target: SolitaireState): boolean {
+    return stockPreview?.visible === true && hasStockCards(target);
+  }
+  const stockPreviewShown = isStockPreviewShown(state);
+  const stockPreviewLayout = getSolitaireStockPreviewLayout(
+    getSolitaireBoardGeometry({ ...size, columnLengths: [] }).contentWidth,
+  );
+
+  function getGeometry(target: SolitaireState) {
     return fixedSize === undefined
-      ? getSolitaireBoardGeometry({ ...size, columnLengths })
+      ? getSolitaireBoardGeometry({
+          ...size,
+          columnLengths: target.columns.map((column) => column.length),
+          reservedBottomHeight:
+            SOLITAIRE_GROUP_GAP_PX +
+            (isStockPreviewShown(target)
+              ? stockPreviewLayout.height + SOLITAIRE_GROUP_GAP_PX
+              : 0),
+        })
       : getSolitaireFixedBoardGeometry(fixedSize);
   }
-  const geometry = getGeometry(state.columns.map((column) => column.length));
+  const geometry = getGeometry(state);
   const { cardWidth, cardHeight } = geometry;
   const contentLeft =
     fixedSize === undefined
@@ -445,11 +476,49 @@ export function SolitaireBoard({
         className="absolute inset-y-0"
         style={{ left: contentLeft, width: geometry.contentWidth }}
       >
+        {stockPreview && (
+          <div
+            className="absolute top-0 flex items-center px-1"
+            style={{
+              left: getSolitaireSlotLeft(
+                geometry,
+                geometry.layout.topRow.indexOf(null),
+              ),
+              width: cardWidth,
+              height: cardHeight,
+            }}
+          >
+            <PlayToolButton
+              accessibleName="山札の中身を見る"
+              active={stockPreviewShown}
+              disabled={!hasStockCards(state)}
+              onClick={stockPreview.onToggle}
+            >
+              <Search className="size-5" aria-hidden="true" />
+            </PlayToolButton>
+          </div>
+        )}
         {geometry.layout.topRow.map((pile) =>
           pile === null ? null : renderTopRowPile(pile),
         )}
         {geometry.layout.columns.map(renderColumn)}
         {renderOverlay?.(geometry)}
+        {fixedSize === undefined && stockPreviewShown && (
+          <div
+            className="absolute left-0"
+            // 1段に減っても、残った札が下へ動かないようにする。
+            style={{
+              bottom: SOLITAIRE_GROUP_GAP_PX,
+              height: stockPreviewLayout.height,
+            }}
+          >
+            <SolitaireStockPreview
+              stock={state.stock}
+              waste={state.waste}
+              layout={stockPreviewLayout}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

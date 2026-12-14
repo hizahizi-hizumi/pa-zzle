@@ -46,6 +46,28 @@ describe("getSolitaireBoardGeometry", () => {
     });
   });
 
+  describe("盤面の下を空ける場合", () => {
+    const input = {
+      width: 393,
+      height: 420,
+      columnLengths: [2, 7],
+      reservedBottomHeight: 71,
+    };
+
+    test("札の大きさを変えずに、入りきらない列だけを詰めること", () => {
+      const { cardWidth, columnTop, columnOffsets } =
+        getSolitaireBoardGeometry(input);
+      const lastCardBottom =
+        columnTop + 6 * (columnOffsets[1] ?? 0) + cardHeight;
+
+      expect(cardWidth).toBe(50);
+      expect(columnOffsets[0]).toBe(columnOffset);
+      expect(lastCardBottom).toBeLessThanOrEqual(
+        input.height - input.reservedBottomHeight,
+      );
+    });
+  });
+
   describe("縦に余裕の無い盤面に長い列がある場合", () => {
     const input = {
       width: 393,
@@ -110,8 +132,8 @@ describe("getSolitairePileSlotIndex", () => {
       columnLengths: shortColumns,
     });
     const cases = [
-      ["山札", { pile: "stock" }, 0],
-      ["捨て札", { pile: "waste" }, 1],
+      ["山札", { pile: "stock" }, 1],
+      ["捨て札", { pile: "waste" }, 2],
       ["♠ の組札", { pile: "foundation", suit: "spades" }, 3],
       ["♣ の組札", { pile: "foundation", suit: "clubs" }, 6],
       ["列5", { pile: "column", columnIndex: 4 }, 4],
@@ -198,7 +220,7 @@ describe("getSolitairePileTopPosition", () => {
       slotPitch,
       cardHeight + 16,
     ],
-    ["捨て札は上の段の2番目", { pile: "waste" }, slotPitch, 0],
+    ["捨て札は上の段の3番目", { pile: "waste" }, slotPitch * 2, 0],
     [
       "♥ の組札は上の段の5番目",
       { pile: "foundation", suit: "hearts" },

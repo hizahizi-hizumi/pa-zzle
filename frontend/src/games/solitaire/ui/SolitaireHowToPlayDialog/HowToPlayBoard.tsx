@@ -15,7 +15,10 @@ import {
 } from "@/games/solitaire/ui/board/board-geometry";
 import { getSolitaireCardRadius } from "@/games/solitaire/ui/board/card-layout";
 import { getSolitaireHeldCardLift } from "@/games/solitaire/ui/board/held-cards";
-import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
+import {
+  SolitaireBoard,
+  type SolitaireStockPreviewControl,
+} from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
 import { SOLITAIRE_GROUND_EDGE_GAP_PX } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/ground-edge-gap";
 import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
@@ -30,6 +33,7 @@ type HowToPlayBoardProps = {
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
   onSelectPile?: (pile: SolitairePile) => void;
+  stockPreview?: SolitaireStockPreviewControl;
   hintedPile?: SolitairePile | null;
   pressedPile?: SolitairePile;
   landingPreview?: SolitaireLandingPreview | null;
@@ -225,6 +229,7 @@ export function HowToPlayBoard({
   selectedSource,
   operation,
   onSelectPile,
+  stockPreview,
   hintedPile = null,
   pressedPile,
   landingPreview = null,
@@ -258,6 +263,7 @@ export function HowToPlayBoard({
         operation={operation}
         interactionDisabled={onSelectPile === undefined}
         onSelectPile={onSelectPile ?? ignorePileSelection}
+        stockPreview={stockPreview}
         onClearAnimationComplete={onClearAnimationComplete}
         fixedSize={{
           layout,

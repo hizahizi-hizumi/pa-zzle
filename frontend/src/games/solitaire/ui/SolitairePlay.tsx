@@ -67,6 +67,7 @@ export function SolitairePlay({
   renderSettingsDialog,
 }: SolitairePlayProps) {
   const [cardsMoving, setCardsMoving] = useState(false);
+  const [stockPreviewVisible, setStockPreviewVisible] = useState(false);
   useSolitaireSoundEffects(operation, progress, selectedSource);
   const showStuckNotice = isStuck && !(cardsMoving && becameStuckByLastMove);
   return (
@@ -116,6 +117,10 @@ export function SolitairePlay({
           operation={operation}
           interactionDisabled={progress !== "playing"}
           onSelectPile={onSelectPile}
+          stockPreview={{
+            visible: stockPreviewVisible,
+            onToggle: () => setStockPreviewVisible((visible) => !visible),
+          }}
           onCardMotionActivityChange={setCardsMoving}
           onClearAnimationComplete={onClearAnimationComplete}
         />
