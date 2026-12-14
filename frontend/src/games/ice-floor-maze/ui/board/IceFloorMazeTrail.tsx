@@ -19,7 +19,7 @@ type IceFloorMazeTrailProps = {
 const SCRATCH_OFFSET = 0.13;
 const SCRATCH_WIDTH = 0.035;
 const SCRATCH_FADE_CELLS = 1;
-/** 止まったマスの中心から、擦り傷の終わりまで。駒の下へ傷を入れない。 */
+/** 駒の下に擦り傷が入らないように空ける。 */
 const SCRATCH_GAP = 0.3;
 
 const growthOriginByDirection = {

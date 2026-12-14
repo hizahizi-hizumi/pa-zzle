@@ -76,10 +76,6 @@ export type IceFloorMazeLastSlide = {
   entersTrap: boolean;
 };
 
-/**
- * プレイ・チュートリアル・遊び方の例で、盤面の滑り・変化・音を同じ反応にするため共有する。
- * `goal` の無い盤面（遊び方の例）では、ゴールを通り過ぎたことにしない。
- */
 export function createIceFloorMazeLastSlide({
   id,
   board,

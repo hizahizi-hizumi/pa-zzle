@@ -336,11 +336,6 @@ export function scoreElementHardnessWithReading(
   );
 }
 
-/**
- * 問題集の挑戦の点。自作依存の点と見た目どおりの読みを主にし、おとりを少し足す。長く滑る解と、岩の少ない盤面を良しとする。
- * 自作依存の点は帯の上限で頭打ちにする（上限を超えた分は採用条件の不足として減点するだけでは、滑る氷の塊のように点を上げやすい
- * 要素で山登りが帯の上へ抜けたまま戻らないため）。
- */
 function scoreElementChallenge(
   metrics: ElementMetrics,
   pool: ElementPoolConditions,
@@ -348,6 +343,7 @@ function scoreElementChallenge(
   const w = challengeWeights;
   return (
     w.dependence *
+      // 採用条件の超過を減点するだけでは帯の上へ抜けて戻らないため、自作依存の加点は帯の上限で止める。
       Math.min(metrics.selfMadeDependence, pool.selfMadeDependence.maximum) +
     w.looks[classifyLooksReading(metrics)] +
     w.decoy * Math.min(countRoles(metrics, "decoy"), w.decoyCap) +
@@ -381,10 +377,6 @@ export type ElementEvaluation = {
   metrics: ElementMetrics | null;
 };
 
-/**
- * 範囲の最短手数で駒が止まれる氷のマスのうち、点が最もよいゴール（研究用の `evaluate`）。
- * 研究用の目的関数では状態の読み深さを点に足す。読み深さは重いので、足しても `floor` に届かないゴールでは求めない。
- */
 export function evaluateElementBoard(
   board: GenerationBoard,
   start: number,
@@ -451,6 +443,7 @@ function evaluateElementContext(
     if (best && score + readBonus <= best.score) {
       break;
     }
+    // 読み深さは計算が重いので、上界を加えても floor に届かない候補では求めない。
     if (readBonus > 0 && score + readBonus >= floor) {
       score += w.read * measureStateReadingDepth(candidate.space, w.readCap);
     }

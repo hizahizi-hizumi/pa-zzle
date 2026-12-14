@@ -55,11 +55,8 @@ type IceFloorMazeBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-/**
- * 成立しない向きへの押し戻し。駒が止め役へ2度ぶつかって跳ね返り、動けなかったとはっきり分かる量と長さにする。
- * 押す距離はマスの割合で決め、マスの小さい狭い画面でも画面上で `BLOCKED_PUSH_MIN_PX` より小さくしない。
- */
 const BLOCKED_PUSH_CELLS = 0.26;
+// 狭い画面の小さいマスでも、動けないことを押し戻しで読み取れるようにする。
 const BLOCKED_PUSH_MIN_PX = 8;
 const blockedShakeTiming: RejectionShakeTiming = {
   durationMs: 340,
@@ -72,10 +69,6 @@ const blockedPushSteps = [
   { ratio: -0.12, offset: 0.8 },
 ] as const;
 
-/**
- * 隣のもろい岩へ押したときは、押された岩が小さく揺れて持ちこたえる。崩れるのは離れたところから滑ってきて
- * ぶつかったときだけで、隣から押しても崩れないことを返す。駒の押し戻しが岩に届く時刻から揺らす。
- */
 const BRITTLE_ROCK_HOLD_DEGREES = 8;
 const BRITTLE_ROCK_HOLD_PUSH = 0.08;
 const brittleRockHoldTiming: RejectionShakeTiming = {
@@ -83,10 +76,6 @@ const brittleRockHoldTiming: RejectionShakeTiming = {
   easing: "ease-out",
 };
 
-/**
- * 隣の滑る氷の塊へ押したときは、塊が押された向きへわずかにずれて戻り、動かない。滑ってきてぶつかったときだけ動くことを返す。
- * もろい岩と同じく、駒の押し戻しが塊に届く時刻から動かす。
- */
 const SLIDING_BLOCK_HOLD_PUSH = 0.06;
 const slidingBlockHoldTiming: RejectionShakeTiming = {
   durationMs: 260,
@@ -100,7 +89,6 @@ const IMPACT_STRETCH = 1.1;
 const FLOOR_STOP_SQUASH = 0.92;
 const FLOOR_STOP_STRETCH = 1.04;
 
-/** ゴールの上を止まらずに通り過ぎた瞬間、ゴールの輪が小さく一度だけ広がる。クリアの輪より小さく短い。 */
 const GOAL_PASS_DURATION_MS = 280;
 const goalPassKeyframes: Keyframe[] = [
   { transform: "scale(1)", opacity: 0.7 },
@@ -156,10 +144,9 @@ export function IceFloorMazeBoard({
   const piece = getIceFloorMazeCellCenter(board, position);
   const goalCenter =
     goal === null ? null : getIceFloorMazeCellCenter(board, goal);
-  // 雪山は動かないので、ゴールに載ったら二度と止まれない。ゴールの印が雪山の外に見えると「まだ入れる」と読めるので描かない。
   const isGoalBuried = goal !== null && cells[goal] === "snow-mound";
 
-  // 次の滑りが来たら、表示中の滑りを止めて駒を終点（次の滑りの始点）へ飛ばしてから次の滑りを始める。
+  // 連続入力では前の滑りの終点が次の始点になるため、前のアニメーションを打ち切れる。
   useLayoutEffect(() => {
     if (!lastSlide || prefersReducedMotion()) {
       return;
@@ -316,7 +303,6 @@ export function IceFloorMazeBoard({
                     to={lastSlide.to}
                   />
                 ) : null}
-                {/* 雪山と滑る氷の塊はゴールの印の上に描き、ゴールをふさいでいると読ませる。 */}
                 {goalCenter === null || isGoalBuried ? null : (
                   <g transform={`translate(${goalCenter.x} ${goalCenter.y})`}>
                     <IceFloorMazeGoalMark />
@@ -341,6 +327,7 @@ export function IceFloorMazeBoard({
           ) : null}
           {goalCenter === null || goal === null ? null : (
             <>
+              {/* 輪が周りの地形に隠れないよう、ゴールの印とは別の上の層に描く。 */}
               <g transform={`translate(${goalCenter.x} ${goalCenter.y})`}>
                 <IceFloorMazeGoalBurst ref={goalBurstRef} />
               </g>
@@ -390,10 +377,7 @@ export function IceFloorMazeBoard({
   );
 }
 
-/**
- * 駒を始点から終点まで等速で動かし、跡を同じ速さで伸ばす。
- * 駒は終点に描いてあるので、始点までの差から 0 へ戻す。SVG の要素では CSS の px は盤面の座標の単位（マス）になる。
- */
+/** 駒は終点に描画済みなので、始点との差を適用してから0に戻す。SVG 要素の CSS px は盤面座標の単位になる。 */
 function animateSlide(
   piece: SVGGElement | null,
   trail: SVGGElement | null,
@@ -423,10 +407,6 @@ function animateSlide(
   ].filter((animation) => animation !== undefined);
 }
 
-/**
- * 滑りに合わせた反応。止め役にぶつかって（床と雪を押し出したときは浅く）止まった時刻に駒が進んだ向きへつぶれ、ゴールを通り過ぎた時刻にゴールの輪が小さく広がる。
- * ゴールで止まった滑りは完成演出が駒をふくらませるので、つぶさない。
- */
 function animateSlideReactions(
   piece: SVGGElement | null,
   goalBurst: SVGCircleElement | null,
@@ -444,6 +424,7 @@ function animateSlideReactions(
     : `scale(${stretchRatio}, ${squashRatio})`;
 
   return [
+    // 完成演出の駒の拡大と競合させない。
     slide.isClearingMove
       ? undefined
       : piece?.animate?.(
@@ -500,10 +481,7 @@ function animateGlideReactions(
   ].filter((animation) => animation !== undefined);
 }
 
-/**
- * 滑っている間、駒が進む向きへ伸びて横に細くなり、止まる手前で元に戻る。長く滑るほど大きく伸び、勢いの差が見える。
- * 滑り出してすぐに伸びきるので、短い滑りでも勢いよく出たと読める。
- */
+/** 短い滑りでも勢いよく出たと読めるよう、滑り出しですぐに伸ばす。 */
 function createGlideStretchKeyframes(
   horizontal: boolean,
   distance: number,
@@ -525,7 +503,6 @@ function createGlideStretchKeyframes(
   ];
 }
 
-/** 押された向きへ少し傾いて揺れ戻る。駒の押し戻しが届くまでは動かさない。 */
 function createBrittleRockHoldKeyframes(vector: {
   x: number;
   y: number;
@@ -535,6 +512,7 @@ function createBrittleRockHoldKeyframes(vector: {
   const pushY = vector.y * BRITTLE_ROCK_HOLD_PUSH;
   return [
     { transform: "translate(0px, 0px) rotate(0deg)" },
+    // 駒の押し戻しが岩に届くまで静止させる。
     { transform: "translate(0px, 0px) rotate(0deg)", offset: 0.15 },
     {
       transform: `translate(${pushX}px, ${pushY}px) rotate(${tilt}deg)`,
@@ -549,7 +527,6 @@ function createBrittleRockHoldKeyframes(vector: {
   ];
 }
 
-/** 押された向きへわずかにずれて戻る。駒の押し戻しが届くまでは動かさない。 */
 function createSlidingBlockHoldKeyframes(vector: {
   x: number;
   y: number;
@@ -558,6 +535,7 @@ function createSlidingBlockHoldKeyframes(vector: {
   const pushY = vector.y * SLIDING_BLOCK_HOLD_PUSH;
   return [
     { transform: "translate(0px, 0px)" },
+    // 駒の押し戻しが塊に届くまで静止させる。
     { transform: "translate(0px, 0px)", offset: 0.15 },
     { transform: `translate(${pushX}px, ${pushY}px)`, offset: 0.35 },
     {

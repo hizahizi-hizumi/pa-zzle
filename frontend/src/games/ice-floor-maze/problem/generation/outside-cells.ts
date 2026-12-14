@@ -16,15 +16,9 @@ export type GenerationProblem = {
   goal: number;
 };
 
-/** 盤面の外を決めるために、上限なしでたどる状態の数（探索の打ち切りで盤面の外を誤らないため）。 */
+/** 探索が打ち切られた盤面で未到達のマスを誤って外にしないため、通常の状態数上限より大きい有限上限を使う。 */
 const UNBOUNDED_STATE_LIMIT = 10_000_000;
 
-/**
- * 到達できるどの状態でも駒が通らない・止まらないマス（雪山ができるマスと、滑る氷の塊が通る・止まるマスは通るマスに含める）を
- * 盤面の外にし、外周の盤面の外だけの行・列を切り落とす（研究用の生成 v4・v5 の `outside_marked`）。
- * 通るマスに接する岩・もろい岩・滑る氷の塊は残す。どの状態でも崩れないもろい岩と、どの状態でも動かない塊は岩にする。
- * 切り落とした盤面が横長なら、縦横を入れ替えて縦長にする。入れ替えは同じ問題の写しで、解は変わらない。
- */
 export function markOutsideCells(
   problem: GenerationProblem,
 ): GenerationProblem {
@@ -71,6 +65,7 @@ export function markOutsideCells(
   const croppedHeight = keptRows.at(-1)! - top + 1;
   const transposes = croppedWidth > croppedHeight;
   const nextWidth = transposes ? croppedHeight : croppedWidth;
+  // 縦横の入れ替えは座標の転置なので、同じ解法を保つ。
   function moveCell(cell: number): number {
     const x = (cell % width) - left;
     const y = Math.floor(cell / width) - top;

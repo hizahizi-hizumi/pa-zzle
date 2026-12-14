@@ -35,7 +35,6 @@ export const fullElementSearch = {
   giveUpAfter: 3000,
 } as const satisfies ElementSearchSettings;
 
-/** 何回ごとにおとりの候補をすべて試すか。ランダムに置いた要素はほとんどおとりにならないため。 */
 const POLISH_EVERY = 400;
 const INITIAL_ROCK_DENSITY = 0.18;
 const MINIMUM_ROCK_DENSITY = 0.08;
@@ -240,10 +239,7 @@ function mutate(searcher: Searcher, candidate: Candidate): Candidate {
   return { board: { ...candidate.board, cells }, start, goal: -1 };
 }
 
-/**
- * おとりになりうる置き方: 最短解から外れた1手目・2手目の滑りを止める岩をもろい岩・滑る氷の塊にする、その滑りが通る氷を要素にする。
- * 置き方は `マス × 8 + 種類` の昇順。
- */
+/** おとりの候補を、最短解から外れる2手先までに絞る。 */
 function listLureSpots(
   searcher: Searcher,
   candidate: Candidate,
@@ -378,7 +374,7 @@ function isAccepted(scored: Scored, recipe: ElementRecipe): boolean {
   );
 }
 
-/** 山登りで問題を作る。打ち切る方式で諦めたら `null`。返す問題は盤面の外へ置き換える前の盤面。 */
+/** 返す盤面は generator.ts で盤面の外を切り落とす前の形。 */
 export function searchElementProblem(
   recipe: ElementRecipe,
   random: ProblemRandom,

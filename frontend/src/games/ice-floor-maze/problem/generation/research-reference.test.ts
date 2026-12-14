@@ -74,7 +74,7 @@ type ElementEntry = {
 };
 type OutsideEntry = (typeof reference.v4.boards)[number]["outside"];
 
-/** 研究用の置き換えは横長の盤面を残すが、こちらは縦横を入れ替えて縦長にする。 */
+/** 研究用参照値との比較のため、製品の縦長への正規化に合わせる。 */
 function toPortrait(outside: OutsideEntry): OutsideEntry {
   const { width, rows, start, goal } = outside;
   const height = rows.length;

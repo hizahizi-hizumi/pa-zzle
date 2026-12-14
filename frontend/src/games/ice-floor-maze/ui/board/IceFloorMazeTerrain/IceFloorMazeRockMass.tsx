@@ -19,10 +19,6 @@ type IceFloorMazeRockMassProps = {
 const MASS_INSET = 0.1;
 const MASS_ROUNDING = 0.14;
 
-/**
- * 岩を、隣り合うものをつないだ岩場として描く。1マスずつ同じ石を並べず、並んだ岩を尾根や岩棚の形にして、
- * 氷の通り道と塊を明暗の形で読めるようにする。
- */
 export function IceFloorMazeRockMass({
   board,
   cells,

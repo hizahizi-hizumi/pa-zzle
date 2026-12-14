@@ -17,10 +17,7 @@ type IceFloorMazeTutorialLayerProps = {
 
 type CellRect = { x: number; y: number; width: number; height: number };
 
-/**
- * 抜くマスを、行ごとに続くマスの並びにまとめ、同じ幅の並びが縦に続けば1つの長方形にまとめる。
- * 隣り合うマスを1マスずつ抜くと、抜いた所の境目に覆いの細い線が残るので、続くマスは1つの長方形で抜く。
- */
+/** 隣り合うマスを個別に抜くと覆いの細い継ぎ目が残るため、連続したマスを1つの長方形にまとめる。 */
 function mergeCellRects(
   board: IceFloorMazeBoard,
   cells: readonly number[],
@@ -78,10 +75,6 @@ function getCellStyle(
   });
 }
 
-/**
- * チュートリアルで盤面の上に重ねる、駒を止めるマスの印と、駒を滑らせる向きへ滑る指と、盤面の覆いから抜くマス。
- * マスは角の無い正方形で並ぶので、印も抜く所もマスの形のまま角を付けない。
- */
 export function IceFloorMazeTutorialLayer({
   board,
   cue,
@@ -123,7 +116,6 @@ export function IceFloorMazeTutorialLayer({
               recallId={cue.recallId}
               placement="center"
               swipe={cue.swipe.direction}
-              // 印は止まるマスの1つだけにする。駒のマスにも輪郭を描くと、どちらが止まる所か見分けにくい。
               outlined={false}
             />
           </span>

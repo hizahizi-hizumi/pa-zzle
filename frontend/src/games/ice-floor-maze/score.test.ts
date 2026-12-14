@@ -15,7 +15,7 @@ const speedFullScoreMs = 41_000;
 describe("getIceFloorMazeSpeedReference", () => {
   const cases = [
     [
-      // 3×4 の盤面 `#.b` `.c.` `..o` `x.x`。盤面の外が2マス、もろい岩と薄い氷が1つずつ、床が1マス。
+      // 符号化した盤面は `#.b` `.c.` `..o` `x.x`。
       "今の版は盤面の外を除いたマスと、もろい岩・薄い氷（床は除く）を数える",
       {
         generatorVersion: "3",
@@ -25,7 +25,7 @@ describe("getIceFloorMazeSpeedReference", () => {
       { drawnCellCount: 10, elementCount: 2 },
     ],
     [
-      // 同じ形で床の無い盤面を、床の前の版（版 2）の符号で記録したもの。
+      // 直前の版3と同じ形で、床の無い盤面を符号化した記録。
       "版 2 は版 2 の符号で盤面を読んで数える",
       {
         generatorVersion: "2",

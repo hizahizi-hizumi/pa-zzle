@@ -40,7 +40,6 @@ export type IceFloorMazeTutorialSlide = Extract<
 
 export type IceFloorMazeTutorialMove = {
   slide: IceFloorMazeTutorialSlide;
-  // 手を引いている間の滑り。滑りを見届けてから次の印を出す。
   guided: boolean;
 };
 
@@ -125,11 +124,7 @@ function listSlides(state: IceFloorMazeState): IceFloorMazeTutorialSlide[] {
   });
 }
 
-/**
- * `from` から `target` で止まるまでの最も少ない手数。止まれなければ `null`。
- * ゴールで止まると完成して先へ進めないので、`target` でないゴールからは先をたどらない。
- * 盤面に要素が無く、滑っても盤面は変わらないので、駒の位置だけでたどる。
- */
+/** チュートリアルの盤面には変化する要素がないため、駒の位置だけで探索できる。 */
 function measureMovesTo(from: number, target: number): number | null {
   const moveCounts = new Map([[from, 0]]);
   const queue = [from];

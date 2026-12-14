@@ -14,13 +14,7 @@ export type IceFloorMazeStopMove = Extract<
   { status: "slid" }
 >;
 
-/**
- * 要素の無い盤面で、起点から滑りを重ねて止まれる位置（停止点）と、その間の移動。
- * 盤面が変わらないので、状態は駒の位置だけで決まる。要素のある盤面は状態のグラフ（`state-graph.ts`）でたどる。
- * - `stops`: 起点を含む到達できる停止点。起点からの最少手数の昇順。
- * - `moveCounts`: 停止点ごとの、起点から止まるまでの最少手数。
- * - `slides`: 停止点ごとの、上・右・下・左の4方向の滑り。成立しない方向も含む。
- */
+/** 要素の無い盤面では駒の位置だけで状態が決まる。要素のある盤面は state-graph.ts でたどる。 */
 export type IceFloorMazeStopGraph = {
   origin: number;
   stops: readonly number[];

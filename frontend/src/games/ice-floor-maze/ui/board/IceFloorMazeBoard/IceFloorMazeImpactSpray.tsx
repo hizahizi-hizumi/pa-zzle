@@ -19,7 +19,6 @@ type IceFloorMazeImpactSprayProps = {
 const SPRAY_DURATION_MS = 420;
 /** 明るい氷や雪の上でも、かけらを見分けられるようにする。 */
 const CHIP_EDGE_WIDTH = 0.022;
-/** ぶつかった面に沿って一瞬走る、当たりの光。動かない岩場や外壁の側が勢いを受け止めたと読ませる。 */
 const FLASH_DURATION_MS = 180;
 const FLASH_HALF_LENGTH = 0.34;
 const FLASH_WIDTH = 0.1;

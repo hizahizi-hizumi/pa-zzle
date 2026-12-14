@@ -131,7 +131,6 @@ export function findIceFloorMazeExampleHint(
   return null;
 }
 
-/** 今の姿から、その向きへ1マスも動けないか。手がかりの矢印を、すぐ隣の止め役に重ねずに描くのに使う。 */
 export function isIceFloorMazeExampleBlocked(
   board: IceFloorMazeExampleBoard,
   direction: IceFloorMazeDirection,
@@ -359,10 +358,6 @@ function describeMoveVerdict(
   };
 }
 
-/**
- * 雪山や塊をゴールへ載せるルールの言葉。試す前は載せることを言い、載せた後は、もうそのゴールに止まれないことを ✕ で言う。
- * 本番の盤面はゴールに載った物の下にゴールの印を描かないので、ゴールがふさがったことを言葉に残す。
- */
 function describeCover(
   example: IceFloorMazeHowToPlayExample,
   input: IceFloorMazeExampleInput,
@@ -371,6 +366,7 @@ function describeCover(
   const covered =
     input.kind === "slid" &&
     listEffects(example, input).some(({ effect }) => effect === "cover");
+  // 雪山の下ではゴールの印が隠れるため、ふさがったことを言葉にも残す。
   if (covered && tried) {
     return { mark: "disallowed", text: "ゴールに止まれない" };
   }
@@ -418,10 +414,7 @@ export function describeIceFloorMazeExample(
   );
 }
 
-/**
- * 例で出しうる言葉のすべて。最初の姿から移れるどの状態でどの向きへ滑らせたときの言葉も含む。
- * 言葉を入れ替えても周りを動かさないよう、いちばん長い言葉の場所を取るのに使う。
- */
+/** 文言が切り替わっても周りが動かないよう、共通の言葉の層に渡す候補をすべて求める。 */
 export function listIceFloorMazeExampleCaptions(
   example: IceFloorMazeHowToPlayExample,
 ): IceFloorMazeExampleCaption[] {

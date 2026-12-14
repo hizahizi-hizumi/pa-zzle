@@ -36,10 +36,7 @@ const maximumBoardShape = {
 /** 盤面の中身（マスの種類・開始位置・ゴール）の符号化が変わり、同じ identity から別の問題ができるようになったら上げる。 */
 export const ICE_FLOOR_MAZE_GENERATOR_VERSION = "3";
 
-/**
- * 同じ問題を再現するための情報。問題集に盤面そのものを持つので、`seed` は乱数の種ではなく、
- * 盤面と開始位置・ゴールの符号化（`createIceFloorMazeProblemIdentity`）。
- */
+/** 共通の seed は乱数の種ではなく、盤面・開始位置・ゴールそのものの符号として使う。 */
 export type IceFloorMazeProblemIdentity = {
   generatorVersion: typeof ICE_FLOOR_MAZE_GENERATOR_VERSION;
   seed: ProblemSeed;
@@ -128,12 +125,7 @@ function isCroppedToDrawnCells(board: IceFloorMazeBoard): boolean {
   );
 }
 
-/**
- * 盤面のマスの符号の版ごとの形。マスの種類の番号は `iceFloorMazeCells` の順。
- * - 版 `"2"`: 5種類（氷・岩・もろい岩・薄い氷・盤面の外）。2マスを `5 × 先のマス + 後のマス` として base32 の1桁にする。
- * - 版 `"3"`: 1マスを3ビット（8種類まで）とし、行優先のビット列を先頭から5ビットずつ base32 の1桁にする。
- *   種類を `iceFloorMazeCells` の末尾に足しても、それまでの seed の意味は変わらない（雪・滑る氷の塊を足して8種類を使い切った）。
- */
+/** 既存 seed の意味を保つため iceFloorMazeCells の順序を変えない。3ビットで表せる8種類を使い切っているため、種類を増やすなら符号の版を変える。 */
 type CellCodec = {
   encode: (cells: readonly IceFloorMazeCell[]) => string;
   decode: (encoded: string, cellCount: number) => IceFloorMazeCell[] | null;
@@ -225,16 +217,13 @@ const packedCellCodec: CellCodec = {
   },
 };
 
-/** 今の版の符号と、記録を読むために残す前の版の符号。 */
+/** 旧版の codec は保存記録の読み込みに必要なため残す。 */
 const cellCodecByVersion: Readonly<Record<string, CellCodec>> = {
   "2": pairedCellCodec,
   [ICE_FLOOR_MAZE_GENERATOR_VERSION]: packedCellCodec,
 };
 
-/**
- * 盤面の形と `seed` から問題を復号する。形・符号化・開始位置とゴールの置き場所が正しくなければ `null`。
- * 盤面の切り落としとゴールへ到達できるかは確かめない。
- */
+/** 到達性や盤面の切り落としは復号ではなく、問題として復元する側で確かめる。 */
 function decodeIceFloorMazeProblem(
   seed: string,
   shape: IceFloorMazeBoardShape,
@@ -272,7 +261,6 @@ export function createIceFloorMazeProblemIdentity(
   };
 }
 
-/** identity の `seed` から問題を復号する。生成器は走らせない。 */
 export function restoreIceFloorMazeProblem(
   identity: IceFloorMazeProblemIdentity,
 ): IceFloorMazeIdentifiedProblem {

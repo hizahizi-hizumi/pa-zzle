@@ -17,11 +17,9 @@ type IceFloorMazeClearEffectsProps = {
   goal: number;
 };
 
-/** 完成の音（約0.5秒）の鳴っている間に、輪ときらめきと光の帯が出きるようにする。 */
 const RING_DURATION_MS = 460;
 const RING_STAGGER_MS = 80;
 const RING_COUNT = 3;
-/** 明かりは輪より先に面で広がり、止まった所の氷が光ったと読ませる。色を重ねて岩や氷を濁らせない。 */
 const GLOW_RADIUS = 0.5;
 const GLOW_SPREAD = 5;
 const GLOW_DURATION_MS = 480;

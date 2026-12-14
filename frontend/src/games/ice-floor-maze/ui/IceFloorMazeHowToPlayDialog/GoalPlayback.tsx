@@ -33,10 +33,8 @@ import {
 } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。遊び方の層が開き切ってから、駒・ゴール・岩の場所を読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 1400;
 
-/** 滑り終えてから次に滑らせるまでの間。止まった所と跡を目で追える長さにする。 */
 const GOAL_SLIDE_GAP_MS = 600;
 
 const { board, start, goal, solution } = goalFigure;

@@ -15,11 +15,6 @@ import {
   measureLongestStair,
 } from "@/games/ice-floor-maze/problem/generation/state-space";
 
-/**
- * 氷と岩だけの盤面の手筋の特徴量（研究用の生成 v2 `ice_floor_tactic_generation_experiment.py` の `board_graph`・`tactics_of`・
- * `shallow_depth`）と、v1 の近い別解（`near_path_count`）。盤面の外は岩と同じ止め役として扱う。
- */
-
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 
@@ -29,10 +24,7 @@ const FALSE_LEAD_EXTRA_MOVES = 3;
 export const MAXIMUM_READING_DEPTH = 12;
 const NEAR_PATH_CAP = 5000;
 
-/**
- * 各マスから上・右・下・左へ滑って止まるマス。すぐ止め役・外壁なら自分自身、隣が床ならその床（`stopper` のマスの値は使わない）。
- * 隣が氷なら、その氷から同じ向きへ滑って止まるマスと同じ。
- */
+/** 隣の氷の計算済みの停止点を再利用するため、向きごとに走査順を変える。 */
 function createStopTables(
   width: number,
   height: number,
@@ -90,15 +82,6 @@ function createStopTables(
   return tables;
 }
 
-/**
- * 1つの盤面と開始位置について、ゴールによらない量。マスの番号がそのままノードの番号。
- * - `distances`: 開始位置からの最少手数。到達できなければ -1。
- * - `order`: 到達できる停止点を幅優先の順に並べたもの。
- * - `ends[4 * c + d]`: 停止点 `c` から `d` へ滑って止まるマス。動けなければ -1。
- * - `globalTables` / `globalPredecessors`: 盤面全体（到達できるかを問わない）の滑り。関係する岩と盤面の外だけを止め役にする。
- * - `floor`: 床のマス（入ると止まる）。床の無い盤面では `null`。
- * - `startBall`: 開始位置と、そこから1手で止まる停止点。
- */
 export type StaticBoardGraph = {
   width: number;
   height: number;
@@ -109,8 +92,10 @@ export type StaticBoardGraph = {
   tables: Int32Array[];
   distances: Int32Array;
   order: Int32Array;
+  // ends[4 * マス + 方向] で引く。動けない方向は -1。
   ends: Int32Array;
   predecessors: number[][];
+  // 到達可否を問わず、関係する岩と盤面の外だけを止め役とする盤面全体の滑り。
   globalTables: Int32Array[];
   globalPredecessors: [direction: number, from: number][][];
   startBall: Set<number>;
@@ -303,11 +288,6 @@ function isConfined(graph: StaticBoardGraph, state: number): boolean {
   return [...ahead].every((cell) => back[cell]! >= 0);
 }
 
-/**
- * 最短の道筋（方向番号の小さい手を優先）と盤面から測る手筋。「もっともらしい手」は `createStaticPlausibility` の定義による。
- * `shortSlideCount`・`averageSlideLength`・`longestChoicelessStair` は最短の道筋の滑りの手触り（1マスだけの滑りの数、滑りの長さの平均、
- * もっともらしい別の手が無い手だけで直交する2つの向きを交互に続けた最も長い連なり）。研究用 v2 には無い。
- */
 export type StaticTactics = {
   shortest: number;
   optimalPathCount: number;
@@ -660,8 +640,12 @@ export function listStaticTacticTags(
   return staticTacticTags.filter((tag) => tagRules[tag](tactics));
 }
 
-/** 盤面の読みのグラフ（到達できる停止点の前向きと、盤面全体の逆向き）と、それぞれの `ball` の覚え。 */
-export type StaticReadingCaches = { forward: BallCache; backward: BallCache };
+export type StaticReadingCaches = {
+  /** 到達できる停止点だけを読む。 */
+  forward: BallCache;
+  /** 到達可否を問わず盤面全体から逆向きに読む。 */
+  backward: BallCache;
+};
 
 function createStaticReadingCaches(
   graph: StaticBoardGraph,
@@ -692,10 +676,6 @@ function createStaticReadingCaches(
 /** 見通しで揃っていない位置の点を、揃った位置のどれよりも悪くする。 */
 const ALIGNMENT_PENALTY = 1000;
 
-/**
- * v1 の読み深さ（前向き・逆向き・両方向の先読みのうち最も楽な方向で解ける読み手数）を `maximumDepth` まで求める。
- * `maximumDepth` でも読めなければ `maximumDepth + 1`。
- */
 export function measureStaticReadingDepth(
   graph: StaticBoardGraph,
   start: number,
@@ -780,7 +760,6 @@ export function measureStaticReadingDepth(
   return maximumDepth + 1;
 }
 
-/** 最少手数+`NEAR_PATH_EXTRA_MOVES` 手以内で、同じ停止点を二度通らない道筋の数（v1 の `near_path_count`。上限 `NEAR_PATH_CAP`）。 */
 export function countNearPaths(
   graph: StaticBoardGraph,
   start: number,
@@ -816,7 +795,6 @@ export function countNearPaths(
   return count;
 }
 
-/** 到達できる滑りが止まらずに通り抜けるマス（床を置くと、その滑りが止まるようになるマス）。開始位置は除く。 */
 export function listPassedStaticCells(graph: StaticBoardGraph): number[] {
   const { width, cellCount, order, ends } = graph;
   const steps = DX.map((dx, direction) => DY[direction]! * width + dx);
@@ -931,7 +909,6 @@ function traceStaticSolution(
   return steps;
 }
 
-/** 床を氷にしたときに比べる、最短の道筋・もっともらしい選択肢・選択肢ごとの詰み。 */
 function describeStaticSolution(steps: readonly StaticSolutionStep[]): string {
   return steps
     .map(

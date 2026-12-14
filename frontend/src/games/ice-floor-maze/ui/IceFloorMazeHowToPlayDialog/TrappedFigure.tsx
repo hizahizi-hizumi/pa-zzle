@@ -10,10 +10,6 @@ import { cn } from "@/lib/utils";
 
 function ignoreNoticePress() {}
 
-/**
- * もうゴールに止まれない盤面と、その下にプレイ画面と同じ知らせを、押しても何も起きない静止の図で並べる。
- * 盤面は例と同じ大きさのマスで描く。知らせのボタンの面は例の面と見分けにくいので、プレイ画面と同じ雪原の地の上に置く。
- */
 export function TrappedFigure() {
   return (
     <div

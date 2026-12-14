@@ -1,7 +1,5 @@
-/** 滑りは距離に比例する時間で、等速で動かす。 */
 const SLIDE_BASE_MS = 45;
 const SLIDE_PER_CELL_MS = 32;
-/** 上限は12×14の盤面の最も長い滑り（13マス）が収まる長さに近く、それより長い滑りでもこれを超えない。 */
 const SLIDE_MAX_MS = 400;
 
 export function getIceFloorMazeSlideDurationMs(distance: number): number {
@@ -31,10 +29,6 @@ export function getIceFloorMazeSnowPushDelayMs({
   return getIceFloorMazeSlideProgressMs(path.length, path.length - 1);
 }
 
-/**
- * 滑りで押した滑る氷の塊に駒が触れる時刻。駒は塊の元のマス `blockFrom` の手前まで進んだところで触れ、
- * そこから塊と同じ速さで一緒に進む。`path` の `i` 番目は `i + 1` マス目なので、塊の元のマスの番号がそのまま触れるまでのマス数。
- */
 export function getIceFloorMazeBlockContactMs(
   { path }: { path: readonly number[] },
   blockFrom: number,
