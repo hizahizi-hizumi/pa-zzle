@@ -591,7 +591,6 @@ function describeWork(
   return lines;
 }
 
-/** レベルごとの特徴の分布（検査 B1・C1 と、下流に渡す量）。G_f は規則の1手の端の下端、G_b は本当の選ぶ所の端の上端。 */
 function describeLevelFeatures(
   records: readonly CandidateRecord[],
   pool: Record<SolitaireDifficulty, number[]> | null,
@@ -626,7 +625,6 @@ function describeLevelFeatures(
         ),
       ],
     ] as const;
-    // 分類は、安全な札をすぐ送る網の段が全体の段と同じときだけ、その網の G の段を比べる。段が違う問題は G を比べずに分類する。
     const safeTierDiffers = items.filter(
       ({ tiers, safeTier }) => safeTier !== tiers.full,
     ).length;

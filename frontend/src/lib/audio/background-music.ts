@@ -95,10 +95,7 @@ const VOLUME_CHANGE_TIME_CONSTANT_SEC = 0.02;
 const LEVEL_CHANGE_TIME_CONSTANT_SEC = 0.3;
 const FADE_IN_SEC = 1.2;
 const FADE_OUT_SEC = 0.8;
-/**
- * ストリーミング再生からループ再生へ渡すときに重ねる長さ。要素の再生位置から決めるループの再生位置には数ミリ秒の誤差があり、
- * 短く重ねて、つなぎ目に隙間も段差も作らない。重ねる長さを伸ばすと、誤差の分ずれた同じ音が重なって聞こえる時間が延びる。
- */
+/** 再生位置のずれによるつなぎ目を目立たせないため、短く重ねる。 */
 const LOOP_HANDOFF_SEC = 0.05;
 const LOOP_HANDOFF_LEAD_SEC = 0.1;
 /**

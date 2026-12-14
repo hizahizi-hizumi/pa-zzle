@@ -595,10 +595,8 @@ window.__pz = (() => {
         running: matched.filter((el) => el.getAnimations().some((animation) => animation.animationName === name)).length })) };
     });
   };
-  // Text is laid out at screen scale: its box edges snap to 1/128px and its ascent / descent to whole
-  // pixels, so its own box jumps while a transform scales it although the glyphs move smoothly. Its
-  // motion is measured by moving its first visible box with the transforms (a change of its own size is
-  // not measured).
+  // Text bounds can jump as the transform scales the glyphs. Measure motion
+  // using the first visible bounds, not changes in the measured text size.
   const holdFirstBox = (samples) => {
     const first = samples.find(Boolean);
     if (first) samples.forEach((sample) => { if (sample) sample.box = first.box; });

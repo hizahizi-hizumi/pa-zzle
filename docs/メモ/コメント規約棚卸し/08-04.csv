@@ -68,7 +68,7 @@ comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,4
 comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,50,1,,一部違反,輪の対象は描画で表現し指で隠れない意図は操作仕様へ
 comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,55,1,,違反,BLOCKED_ATTEMPT_OPACITYと描画・表示仕様へ
 comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,58,1,,一部違反,比率は定数へ。文字の視認性と他ゲームとの整合は表示仕様へ。実測未確認
-comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,62,1,,要追加確認,CLUE_BASELINE_OFFSET=0.36は0.72emの半分と整合。iOS Safariのcentralのずれは実機再現未確認。再現資料があれば回避理由だけを定数直上に残す
+comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,62,1,,一部違反,CLUE_BASELINE_OFFSET=0.36は0.72emの半分と整合。iOS Safariのcentralのずれは実機再現未確認。再現資料があれば回避理由だけを定数直上に残す 2026-12-14 最終処置: 導入86b13ccfと現在のCLUE_FONT_SIZE×CLUE_BASELINE_OFFSETを確認。WebKit https://bugs.webkit.org/show_bug.cgi?id=217564 にSVG基線差の報告（後に重複として解決）があるが現iOSでの上ずれは未再現。ブラウザ間差を避ける意図のみ残す。
 comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-appearance.ts,67,1,,違反,FIGURE_WAVE_UNIT=1/40で比率が明示される。名前と利用箇所で表現し削除
 comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-contract.ts,3,1,,違反,edges/aimEdge/previewEdgeの意味とnullは型・判定テストへ。表示の決まりは仕様へ
 comment,frontend/src/games/bridges/ui/board/BridgesFigure/figure-contract.ts,15,1,,違反,BlockedAttemptの型と描画で表現する
@@ -110,7 +110,7 @@ comment,frontend/src/games/bridges/ui/board/bridge-extend.ts,12,1,,違反,BRIDGE
 comment,frontend/src/games/bridges/ui/board/bridge-extend.ts,22,1,,適合,音と描画が同じ時間を共有するための配置理由
 comment,frontend/src/games/bridges/ui/board/clear-wave.test.ts,10,3,,違反,fixtureの島と辺を名前・期待値で表現する
 comment,frontend/src/games/bridges/ui/board/clear-wave.test.ts,39,3,,違反,fixtureの生成と段数の期待値で表現する
-comment,frontend/src/games/bridges/ui/board/clear-wave.ts,8,1,,要追加確認,clear-wave.test.ts:69-73で着地後40msの契約を確認。聞き分けの根拠は試聴未確認のため適合にしない。時間の契約自体はテストに置く
+comment,frontend/src/games/bridges/ui/board/clear-wave.ts,8,1,,違反,clear-wave.test.ts:69-73で着地後40msの契約を確認。聞き分けの根拠は試聴未確認のため適合にしない。時間の契約自体はテストに置く 2026-12-14 最終処置: 間隔は定数と既存テストで保持し、聴き分けの未検証記述は削除。
 comment,frontend/src/games/bridges/ui/board/clear-wave.ts,10,1,,違反,CLEAR_START_WITHOUT_ORIGIN_MS=80とoriginなしの分岐で表現できる。復元時の例は呼出側のテストへ
 comment,frontend/src/games/bridges/ui/board/clear-wave.ts,13,1,,一部違反,stepと上限は式に重複。追える速度と全体時間の決まりは演出仕様へ
 comment,frontend/src/games/bridges/ui/board/clear-wave.ts,27,1,,違反,BFSの起点・null・接続条件はコードとclear-wave.test.tsへ

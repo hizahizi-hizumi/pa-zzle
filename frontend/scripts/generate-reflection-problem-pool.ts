@@ -33,10 +33,7 @@ import {
 import { selectReflectionProblemForDifficulty } from "@/games/reflection/problem-selection";
 import { reflectionPieces } from "@/games/reflection/puzzle/board";
 
-/**
- * レベルごとの問題数。レベル4・5 は 8×8〜10×10 の盤面で1候補の生成と分析に数秒〜数十秒かかり、事前生成が4並列で
- * 数時間に収まるよう少なくしている。
- */
+/** 高難度の候補の生成・分析にかかる負荷を抑えるため、供給数を少なくする。 */
 const defaultPerLevel = {
   "1": 500,
   "2": 500,
@@ -246,7 +243,7 @@ async function runBatch({ state, start, count }: Batch): Promise<Candidate[]> {
     .map((line) => JSON.parse(line) as Candidate);
 }
 
-/** 1つのワーカーに渡す候補数の上限。重い条件を細かく分け、ワーカーの手が空かないようにする。 */
+/** 重い条件を分割してワーカー間の負荷を分散する。 */
 const maximumBatchSize = 25;
 
 async function runBatches(

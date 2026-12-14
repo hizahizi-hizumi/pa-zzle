@@ -98,7 +98,7 @@ comment,frontend/src/components/TutorialOverlay/TutorialStage.tsx,48,3,,違反,r
 comment,frontend/src/components/TutorialOverlay/TutorialStage.tsx,50,3,,違反,renderPhraseの名前とPhrasedTextへの引き渡し・テスト401行で描画と読み上げを検証できる。記号の本番との統一はGAME-010/SCR-008へ。
 comment,frontend/src/components/TutorialOverlay/TutorialStage.tsx,68,1,,違反,ゲーム側の接続手順と利用例はdesign-puzzle-tutorialの実装手引きに集約する。finishの入口別契約は判別unionで読める。
 comment,frontend/src/components/TutorialOverlay/TutorialStage.tsx,99,3,,適合,自動フォーカスをpreventDefaultして画面に置く非自明な理由が、閉じるボタンのフォーカス枠を出さないためと明確。残す。
-comment,frontend/src/components/TutorialOverlay/TutorialStage.tsx,113,8,,要追加確認,全画面・不透明の説明は直後のclassNameとSCR-008で読めるため違反。暗幕を置かない実装は確認済みだが、Safariが上端の色を暗幕から採る理由はBrowserBottomSurface.tsxやuse-browser-surface.ts、基準SHAの文書と関連履歴を調べても独立した裏付けが得られない。実機Safariの上端採色または当時の計測記録を確認し、理由を残すか決める。
+comment,frontend/src/components/TutorialOverlay/TutorialStage.tsx,113,8,,一部違反,全画面・不透明の説明は直後のclassNameとSCR-008で読めるため違反。暗幕を置かない実装は確認済みだが、Safariが上端の色を暗幕から採る理由はBrowserBottomSurface.tsxやuse-browser-surface.ts、基準SHAの文書と関連履歴を調べても独立した裏付けが得られない。実機Safariの上端採色または当時の計測記録を確認し、理由を残すか決める。 2026-12-14 最終処置: DESIGN.mdのブラウザ周辺の色を接する画面の背景につなげる方針、現在の不透明なContentと暗幕なしの構造を確認。Safari上端の採色元を実機で断定せず、背景色をつなげる理由のみ残す。
 comment,frontend/src/components/TutorialOverlay/TutorialStage/TutorialStageScreen.tsx,36,1,,違反,sceneのunionとintroSceneの初期値・renderBoardのplaying条件・handleSceneEndが契約を表す。名前・型とテストで表現し、導入の手引きはGAME-010/SCR-008へ。
 comment,frontend/src/components/TutorialOverlay/TutorialStage/TutorialStageScreen.tsx,55,3,,違反,phaseをuseStateの初期値にだけ使う142〜144行で読める。必要なら初期値と現在値を別の型で表現する。
 comment,frontend/src/components/TutorialOverlay/TutorialStage/TutorialStageScreen.tsx,67,3,,違反,refの型とTutorialStageのhandleOpenAutoFocusが役割を表す。screenRefへ改名する。

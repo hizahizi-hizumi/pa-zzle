@@ -46,10 +46,6 @@ type ExampleBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-/**
- * 手ごとの印の大きさ。マス幅の 0.42 倍にし、2本の橋の板の幅を覆える大きさにする。マスの小さい幅 320px の画面でも記号が読めるよう、
- * 18px より小さくしない。印は島の中心から1マス先に置くので、18px でも島の陸（中心から 0.46 マス）と重ならない。
- */
 const CANDIDATE_MARK_SIZE =
   "max(18px, calc(var(--bridges-figure-cell) * 0.42))";
 

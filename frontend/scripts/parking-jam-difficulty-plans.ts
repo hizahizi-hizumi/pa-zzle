@@ -26,7 +26,6 @@ function isTooLight(features: ParkingJamStudyFeatures): boolean {
   return features.depth <= 1 || features.initialBlockedCount <= 1;
 }
 
-/** 深さ7以上は候補空間で0.3%未満しか現れず、代表を確かめていないため仮に範囲外とする。 */
 function isTooHeavy(features: ParkingJamStudyFeatures): boolean {
   return features.depth >= 7;
 }

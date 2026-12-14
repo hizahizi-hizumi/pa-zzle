@@ -174,7 +174,7 @@ export function GameSelectionCarousel({
   const [activeSlide, setActiveSlide] = useState(
     middleLapSlide(selectedIndex, games.length),
   );
-  // 台紙の全体を描くのは、送り終えて止まった額だけにする。送る間に通り過ぎる額は描き置いた絵を貼る。390×844・dsf3 の計測で、額の見えている範囲を SVG から描き直すと 22ms、描き置いた絵を貼ると 0.4ms かかる。
+  // 送り中の台紙の再描画を避けるため、停止した額だけを詳細に描く。
   const [restingSlide, setRestingSlide] = useState(activeSlide);
   const [mouseDragging, setMouseDragging] = useState(false);
   const count = games.length;

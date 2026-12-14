@@ -167,7 +167,7 @@ export function TouchableExample({
   const [puzzleState, setPuzzleState] = useState(() =>
     createExamplePuzzleState(example),
   );
-  // 盤面は、運んだ札を離すと選びを解く知らせと札を入れる手を続けて送る。次の手を今の姿へ当てるため、姿を同時に持つ。
+  // 再描画を待たずに次の操作を受けても、直前の盤面に適用する。
   const puzzleStateRef = useRef(puzzleState);
   const [notesMode, setNotesMode] = useState(initialNotesMode);
   const [selection, setSelection] =

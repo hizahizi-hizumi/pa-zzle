@@ -313,10 +313,7 @@ export function MinesweeperTutorial({
             startCoveredCellIndices={startCoveredCellIndices}
             onComplete={onSceneEnd}
           >
-            {/*
-              ゴールの盤面と解いている盤面は別の盤面として描き直す。同じマスのまま開いた面から閉じた面へ替えると、
-              マスの色の移り変わりで、閉じた面を重ねた覆いを外した瞬間に開いた面の白が透けて見える。
-            */}
+            {/* 導入からプレイへ切り替えるとき、開いたマスの表示を引き継がない。 */}
             <MinesweeperBoard
               key={goalShown ? "goal" : "play"}
               rows={MINESWEEPER_TUTORIAL_ROWS}

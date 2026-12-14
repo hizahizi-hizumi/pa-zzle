@@ -91,9 +91,7 @@ export function TutorialStage({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {/*
-        プレイ画面と同じ、画面いっぱいの不透明な面にする。後ろに暗幕を敷くと、Safari が上端の色を暗幕から採るので敷かない。
-      */}
+      {/* ブラウザ上端の色をプレイ画面の背景につなげるため、暗幕を敷かない。 */}
       <DialogPortal>
         <DialogPrimitive.Content
           onOpenAutoFocus={handleOpenAutoFocus}

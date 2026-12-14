@@ -47,7 +47,7 @@ export default defineConfig({
           name: "dom",
           environment: "jsdom",
           setupFiles: ["src/testing/setup-dom.ts"],
-          // forks ではファイルごとに jsdom の環境を用意する時間が大半を占めるので、それが軽い vm を使う。
+          // ファイルごとの jsdom 初期化負荷を抑えるため vmForks を使う。
           pool: "vmForks",
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
           exclude: [...configDefaults.exclude, ...logicTestFiles],

@@ -62,11 +62,7 @@ const valueUnitStyle = {
   "--how-to-play-unit": "2.75rem",
 } as CSSProperties;
 
-/**
- * マスの上の、マスの外に置く ✓ / ✕ の印。大きさは単位（マスの短い辺）の 0.28 倍にし、12〜18px に収める。
- * 2桁の数は狭い画面でマスの幅いっぱいに近づき、角の内側に置くと字にかかるので、マスの中央の真上に、マスの縁から 4px 離して置く。
- * 押す所の手がかりの枠（マスの縁の上）と指（下の縁）にもかからない。単位は、マスの箱をコンテナにして受け取る。
- */
+/** 数字や操作の手がかりに重ねないため、印をマスの外に置く。 */
 const cellMarkStyle = {
   width: "clamp(12px, 28cqmin, 18px)",
   height: "clamp(12px, 28cqmin, 18px)",
@@ -75,10 +71,6 @@ const cellMarkStyle = {
   transform: "translateX(-50%)",
 } as const satisfies CSSProperties;
 
-/**
- * 数の札の右上の角に置く ✓ / ✕ の印。札は狭い画面で幅が 29px まで狭まり、2桁の数が札の幅いっぱいに近づくので、
- * 印を札の上端に掛けて数の字より上に置く。上と右へのはみ出しは、札どうしの間（4px）に収める。
- */
 const valueMarkStyle = {
   width: "12px",
   height: "12px",

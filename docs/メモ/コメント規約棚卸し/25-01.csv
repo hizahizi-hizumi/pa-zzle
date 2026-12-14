@@ -146,7 +146,7 @@ comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,271,3,,�
 comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,272,3,,適合,Biome抑制指令。effect本文には使わない依存であってもDOM上の寄せ先を変えるため必要。指令と根拠を保持。 指令本体は規約対象外、付随する理由文を判定。
 comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,344,7,,適合,負のmarginとpaddingでスクロール領域を広げる理由は端のスタンプ拡大がクリップされないようにするため。残す。
 comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,347,8,,一部違反,sticky gradientの描画方法はコードで表現。上端で突然切れないようにする意図はデザインの決まりへ、選択を寄せる範囲はコード・テストへ。
-comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,348,8,,要追加確認,PR #623 に mask-image を避けた理由の記載があるが、同PRも実機Safari未確認と明記。iOS Safari/WebKitが利用できず、低解像度化の実証は未確認。実機で比較し、根拠が得られれば技術的制約だけ残す。
+comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,348,8,,一部違反,PR #623 に mask-image を避けた理由の記載があるが、同PRも実機Safari未確認と明記。iOS Safari/WebKitが利用できず、低解像度化の実証は未確認。実機で比較し、根拠が得られれば技術的制約だけ残す。 2026-12-14 最終処置: 9d5ac768でmask-imageを除き、ピース輪郭の鮮明さを優先して背景の重ね合わせへ変更した差分と本文を確認。現iOSでの低解像度描画は未再現。具体的原因を断定せず回避目的だけ残す。
 comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,353,8,,一部違反,共有defsの用途・配置はコンポーネント名とsize-0で表現済み。Chromiumで別SVGのlinearGradientを参照する最小再現を実行し、display:noneでは塗りなし、幅高さ0では塗りありを確認。非表示にしない技術的理由だけ残す。
 comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,370,9,,違反,grid-template-columnsのauto-fill/minmaxと1frを説明している。削除。
 comment,frontend/src/app/game-home/GameHomeScreen/ZukanProblemSheet.tsx,371,9,,適合,DOM順を固定しCSS orderにする理由は多くのマスの再配置を避けるため。問題IDをkeyとするmapとdata-filtered-outに対応。残す。

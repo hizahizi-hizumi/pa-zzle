@@ -39,11 +39,7 @@ import {
 } from "@/games/tsume-shogi/problem/problem-pool";
 import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
 
-/**
- * レベルごとの問題数。同じレベルの中では玉から見た攻方の手順（`attack` の指紋）が重ならない問題だけを採るので、
- * 問題数はレベルごとに手順の重ならない候補を集められる数で決める。レベル1 は3手詰で初手の王手が少なく、
- * 手順の種類そのものが少ない。レベル5 は5手詰で初手の王手が多い候補しか当たらず、1候補の生成に数秒〜1分かかる。
- */
+/** 重複しない詰み筋を集められる数に応じて供給数を決める。 */
 const defaultPerLevel = {
   "1": 500,
   "2": 1000,
@@ -61,11 +57,6 @@ const MOTIF_SHARE_LIMIT = 0.1;
 /** 逆算で作りやすい初手の捨駒に偏らないようにする。 */
 const SACRIFICE_KING_CAPTURE_SHARE_LIMIT = 0.5;
 
-/**
- * 1つのレベルの中で、最終手が駒打ちの問題が占めてよい割合の上限。逆算の起点の1手詰の多くが駒打ちなので上限を置く。
- * レベル1 は起点を限らない候補のほぼすべてが最終手の駒打ちなので、盤上の駒を動かす1手詰を起点にした候補を足し、
- * 駒打ちと盤上の駒の移動が半々になるまで寄せる。
- */
 const finalDropShareLimits = {
   "1": 0.5,
   "2": 0.85,
@@ -323,7 +314,7 @@ function runWorker(args: readonly string[]): void {
 
 type Batch = { condition: string; start: number; count: number };
 
-/** 1つのワーカーに渡す候補数。5手詰は1候補の時間のばらつきが大きいので細かく分ける。 */
+/** 候補ごとの処理時間の差をならすため、細かく分ける。 */
 const batchSize = 10;
 
 async function runBatch({

@@ -45,9 +45,6 @@ export const FOCUS_RING_WIDTH = 0.05;
 export const BLOCKED_ATTEMPT_OPACITY = 0.5;
 
 export const CLUE_FONT_SIZE = 0.55;
-/**
- * 数字を島の中心にそろえる、文字の大きさに対する基線の下げ幅。iOS の Safari は小さな文字の
- * dominant-baseline="central" を上へずらして描くので使わず、数字の高さ（約 0.72em）の半分だけ基線を下げる。
- */
+/** SVG の文字基線のブラウザ間差を避け、数字を島の中央へ寄せる。 */
 export const CLUE_BASELINE_OFFSET = 0.36;
 export const FIGURE_WAVE_UNIT = 1 / 40;

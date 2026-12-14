@@ -36,7 +36,7 @@ comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,215,5,,違反,
 comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,281,3,,違反,GAME-010のもう一度では導入を省く決まりとrestart後finishTutorialIntro、同名の期待動作テストに重複。削除。
 comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,302,5,,違反,goalShownのscene分岐とMinesweeperTutorialCoverのactive/onCompleteで表現される遷移。開始盤面に替えるテストへ。削除。
 comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,305,5,,違反,cuesShown = scene === null && playingと各cue propsへの条件適用で表現済み。完成後の合図なしはテストで保証し削除。
-comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,331,14,,要追加確認,keyでgoal/playを別要素にする実装は確認したが、白が透ける理由は現行MinesweeperCellのtransition-[filter]だけでは確認できない。実際の盤面切替の描画または測定で検証し、成立なら理由を残す。根拠なしでは適合にしない。 基準SHAの依存Artifact 16582938927を展開してVite/ChatGPTBrowserで確認を試みたが、初回はAPIRequestContext.fetchの10000msタイムアウト、サーバー応答を確認した後の再試行も30秒制限に達し描画未確認。
+comment,frontend/src/games/minesweeper/ui/MinesweeperTutorial.tsx,331,14,,一部違反,keyでgoal/playを別要素にする実装は確認したが、白が透ける理由は現行MinesweeperCellのtransition-[filter]だけでは確認できない。実際の盤面切替の描画または測定で検証し、成立なら理由を残す。根拠なしでは適合にしない。 基準SHAの依存Artifact 16582938927を展開してVite/ChatGPTBrowserで確認を試みたが、初回はAPIRequestContext.fetchの10000msタイムアウト、サーバー応答を確認した後の再試行も30秒制限に達し描画未確認。 2026-12-14 最終処置: 導入168a2229のコミット本文で盤面を分けて白抜けを避ける意図を確認。現在も当時も非開示セルのtransitionはfilterのみで、色の移り変わりという原因の断定は裏付け不足。導入の表示状態を引き継がない目的だけ残しkeyは維持。既存のチュートリアルテスト成功。
 file,frontend/src/games/minesweeper/ui/board/InputModeToggle.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
 file,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.test.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
 comment,frontend/src/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell.tsx,15,1,,違反,HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAMEとhidden分岐、transition-[filter] duration-75が同義。削除。
@@ -65,4 +65,4 @@ file,frontend/src/games/minesweeper/ui/result/MinesweeperResultScreen/score-crit
 file,frontend/src/games/minesweeper/ui/result/MinesweeperResultScreen.tsx,,,,候補なし,基準SHAのTS/TSX構文木のトークン間とコメント記号の全文検索で0件。parseDiagnosticsなし。
 comment,frontend/src/games/minesweeper/ui/use-minesweeper-sound-effects.ts,25,1,,違反,openingTickSoundsとgetOpeningSoundLayersのslice・offsetMsで粒を足す構造が読める。1粒目と押したマスの対応は音の設計・テストで表す。削除。
 comment,frontend/src/games/minesweeper/ui/use-minesweeper-sound-effects.ts,34,1,,一部違反,thresholdsの値とfilterで下限は表現済み。開いた数に応じて豊かにする意図はDESIGN.mdの視覚と音の同じ意味の決まりに沿うパズル固有の音設計へ、局所的な閾値選択根拠だけ必要なら残す。
-file,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.test.tsx,,,,要追加確認,担当枠全体の初回54件に対して再抽出56件（27ファイル、候補なし10）。初回候補の個別一覧・IDが保存されていないため、差分2件の位置や初回誤検出の有無は特定不能。構文木トークン間と全文のコメント記号検索は全27ファイルで一致し、56件をすべて収録。
+file,frontend/src/games/minesweeper/ui/MinesweeperHowToPlayDialog.test.tsx,,,,対象外,担当枠全体の初回54件に対して再抽出56件（27ファイル、候補なし10）。初回候補の個別一覧・IDが保存されていないため、差分2件の位置や初回誤検出の有無は特定不能。構文木トークン間と全文のコメント記号検索は全27ファイルで一致し、56件をすべて収録。 2026-12-14 最終処置: 構文再抽出・個別判定済みのため、初回候補との突合のみを目的とする再調査は行わない。個別保留は別記録で扱う。

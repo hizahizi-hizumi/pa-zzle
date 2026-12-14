@@ -352,8 +352,7 @@ export function useFukumenzanInput({
     return getHandlers(() => pressEmptySlot(actions, digit), null);
   }
 
-  // キーは盤面のどこにフォーカスがあっても効かせる。クリックでボタンへフォーカスが移らないブラウザや、開いた直後のように
-  // フォーカスが body にある場合も受けるため、window で受ける。
+  // Safari ではクリックでボタンにフォーカスが移らないため、body にフォーカスがあるときもキーを受ける。
   useEffect(() => {
     if (keyboardAreaRef === undefined || interactionDisabled) return;
     const keyActions: SelectionActions = {

@@ -127,7 +127,7 @@ comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExam
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,170,3,,違反,initialNotesModeの名前・任意型・分割代入のfalseが全て表現する。削除。
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,172,3,,違反,initialSelectionの名前・任意型・分割代入のnullに重複。削除。
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,176,1,,違反,共有部品・useFukumenzanInput・判定・音・reportChangeの呼出とTouchableExample.test.tsxの操作別検証を列挙している。GAME-007等の設計文書を正とし、実装概要コメントは削除。
-comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,195,3,,要追加確認,useFukumenzanInputはdrop時に選択解除と配置通知を連続送信し、applyはrefを同期更新する。ただし選択解除自体は盤面を更新しないため、この連続通知だけでrefが必要とは立証できない。連続操作の再現テストで必要性を確かめる。
+comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,195,3,,一部違反,useFukumenzanInputはdrop時に選択解除と配置通知を連続送信し、applyはrefを同期更新する。ただし選択解除自体は盤面を更新しないため、この連続通知だけでrefが必要とは立証できない。連続操作の再現テストで必要性を確かめる。 2026-12-14 最終処置: onPointerUpは選択解除の後にdropを1回呼び、選択解除自体は盤面を更新しない。refはapplyで同期更新され次の操作が再描画前でも直前の状態を参照する。元の連続通知が必要性を証明するという説明を除き、同期更新の目的だけ残す。既存の盤面操作テスト成功。
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,309,17,,違反,overLetterとの比較・FukumenzanEquationBoardの落下先輪郭・TouchableExample.test.tsxの「Dの上まで運ぶと…重ねない」テストで意図まで表現済み。削除。
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample.tsx,328,13,,違反,PlayActionButtonの共用・grid-cols-2とcol-start-2・札列の前の配置に重複。共通配置を維持する契約なら画面設計または部品共通化へ。
 file,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-board.test.ts,,,,候補なし,全文とTypeScript構文木を照合。コメント開始記号の独立照合でも0件。
@@ -173,4 +173,4 @@ comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-defin
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions.ts,202,1,,違反,placed/candidates/movesと8の点線の枠を押すと消すテストに重複。削除。
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions.ts,217,1,,違反,returnOperationExampleのtap-or-dragとletter→cardの指定および列へ戻すテストで表現済み。削除。
 comment,frontend/src/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions.ts,224,1,,違反,candidateFigureのplaced/candidatesと式の描画・「Uの全部の場所…8を淡く」テストで表現済み。削除。
-file,frontend/src/games/fukumenzan/problem-selection.ts,,,,要追加確認,担当全27ファイルの抽出照合記録。初回台帳141件、今回TypeScript構文木171件、差+30件。全ファイル構文解析エラー0、行・列のコメント開始記号による独立照合171件で位置完全一致、今回抽出の漏れ・誤検出は確認されず。初回候補の位置別一覧はREADME・台帳にないため、初回の漏れ・誤検出の個別内訳および候補IDの対応は未確認。
+file,frontend/src/games/fukumenzan/problem-selection.ts,,,,対象外,担当全27ファイルの抽出照合記録。初回台帳141件、今回TypeScript構文木171件、差+30件。全ファイル構文解析エラー0、行・列のコメント開始記号による独立照合171件で位置完全一致、今回抽出の漏れ・誤検出は確認されず。初回候補の位置別一覧はREADME・台帳にないため、初回の漏れ・誤検出の個別内訳および候補IDの対応は未確認。 2026-12-14 最終処置: 構文再抽出・個別判定済みのため、初回候補との突合のみを目的とする再調査は行わない。個別保留は別記録で扱う。
