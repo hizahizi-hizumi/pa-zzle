@@ -1,13 +1,6 @@
 import type { TakuzuCycleDirection } from "@/games/takuzu/puzzle/transitions";
 
-/**
- * 遊び方の図に描く盤面。本番の盤面の一部を、左上を揃えて切り出したものとして扱う。
- * 違反の印は図に書かず、本番の判定から求める。
- * - `rows`: 1文字が1マス。`A` / `B` は最初からある 0 / 1、`a` / `b` は入れた 0 / 1、`.` は空き。
- * - `pressedCells`: 押すマス。触れる例では、押す順に並べ、まだ押していない最初のマスに押す所の手がかりを付ける。
- *   押せない図では、次のコマでこのマスを押したことを示す。
- * - `pressDirection`: 触れる例で押す所を押す向き。右クリックで逆に巡る例だけ `backward` にする。
- */
+/** `rows`: `A` / `B` は最初からある0 / 1、`a` / `b` は入れた0 / 1、`.` は空き。`pressedCells`: 触れる例では操作順、静止図では次のコマで押したマス。 */
 export type TakuzuHowToPlayFigureBoard = {
   rows: readonly string[];
   pressedCells?: readonly number[];

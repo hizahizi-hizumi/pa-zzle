@@ -29,7 +29,7 @@ afterEach(() => {
   vi.mocked(playSound).mockClear();
 });
 
-/** 例ごとの、見えている判定の言葉。判定の言葉はどれも同じ場所に重ね、見えていない言葉は読み上げから外す。 */
+/** 判定は同じ位置に重ねて表示するため、読み上げ対象の層だけを取得する。 */
 function readVerdicts(): string[] {
   return screen
     .getAllByRole("figure")

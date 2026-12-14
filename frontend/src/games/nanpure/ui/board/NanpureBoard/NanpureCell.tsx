@@ -35,7 +35,7 @@ type NanpureCellProps = {
   onSelect: (cellIndex: number) => void;
 };
 
-/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に、角の立ったマスの形で引く。 */
+/** 隣り合うマスの印や応えの線が重ならないよう、縁から離す。 */
 const cueOutlinePlacementClassName = "pointer-events-none absolute inset-0.5";
 
 export function NanpureCell({

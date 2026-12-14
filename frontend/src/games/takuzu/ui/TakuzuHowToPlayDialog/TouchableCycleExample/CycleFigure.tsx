@@ -61,10 +61,7 @@ const returnArrowheadEnds = {
 const returnLineClassName =
   "relative mt-2 h-4 self-start border-muted-foreground border-b-2";
 
-/**
- * 戻る線の、格子の1列ぶんの区切り。最初と最後のマスの列ではマスの中央から立ち上げ、間の列では下の線だけを引く。
- * 区切りを列ごとに置くので、線の両端はマスの大きさを知らずにマスの中央にそろう。
- */
+/** マスの寸法に依存せず、戻る線の両端をマスの中央にそろえるため、格子ごとに分ける。 */
 function renderReturnLineSegment(
   position: "first" | "middle" | "last",
   arrowheadEnd: "first" | "last",

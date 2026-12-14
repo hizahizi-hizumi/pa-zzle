@@ -20,21 +20,10 @@ type TouchableExampleProps = {
   caption?: TouchableExampleCaption;
 };
 
-/**
- * 例のマスの大きさ。狭い画面では 40px（9マスが面に収まらない幅では収まる大きさ）、広い画面では 52px にし、
- * ゴールの盤面のマスと見比べて同じ物に見える大きさにする。入力の段の数字のボタンも、9マスの盤面と同じ幅に並べる。
- * 押す所の手がかりの大きさは、マスを単位にして決める。
- */
+/** ゴールの盤面と見比べても同じ物に見える大きさにする。 */
 const figureCellSizeClassName =
   "[--nanpure-figure-cell:min(40px,calc((100cqw-4px)/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
 
-/**
- * 触れる例の面の中身。盤面を `HowToPlayExample` で並べ、その後に本番と同じ入力の段（数字・消す・メモ）から例に要るボタンを置く。
- * 盤面の並べ方は例を並べる面に任せ、入力の段は面の幅いっぱいの行にして、どの並べ方でも盤面の下に来るようにする。
- * 入力の段も面の子として並べ、面が元に戻すボタンの置き場所を決めるときに、段の大きさも測れるようにする。
- * 本番と同じく、マスを押して選び、ボタンを押して入れる。重なりと答えと違う数字の色は、本番と同じく今の盤面から出す。
- * 次に押す所には、盤面のマスかボタンに手がかりを付ける。
- */
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const {
     state,
@@ -110,6 +99,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           />
         );
       })}
+      {/* 元に戻すボタンの置き場所を決める際に入力段も計測できるよう、面の直下に置く。 */}
       <div
         className={cn(
           "flex w-full basis-full justify-center",

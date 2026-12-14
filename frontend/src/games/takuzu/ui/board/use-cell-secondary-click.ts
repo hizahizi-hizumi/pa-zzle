@@ -24,7 +24,7 @@ export function useTakuzuCellSecondaryClick(): TakuzuCellSecondaryClick {
     onSecondaryClick: () => void,
   ): void {
     event.preventDefault();
-    // タッチの長押しでも contextmenu が届く環境があるため、マウスの右クリックに限る。
+    // タッチの長押しでも contextmenu が届く環境があるため、逆巡回させない。
     if (lastPointerTypeRef.current !== "touch") {
       onSecondaryClick();
     }

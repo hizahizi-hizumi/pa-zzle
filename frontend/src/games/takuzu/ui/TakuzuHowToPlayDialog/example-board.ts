@@ -18,11 +18,7 @@ import {
 } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuHowToPlayFigureBoard } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 
-/**
- * 遊び方の例の盤面。本番と同じ大きさの盤面の左上に例を置き、残りを空きにして持つ。
- * 空きはどのルールにも反しないので、例の外のマスが判定を変えることはない。
- * 遷移と判定は本番の `puzzle/` の関数をそのままかけ、遊び方の中で作り直さない。
- */
+/** 例の外を空きにしても、空きはどのルールにも反しないので判定に影響しない。 */
 export type TakuzuExampleBoard = {
   rowCount: number;
   columnCount: number;

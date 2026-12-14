@@ -41,10 +41,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/**
- * 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。
- * 指とマウスだけで受け、読み上げには出さないので、名前で探す。
- */
+/** 読み上げ対象外なので role ではなくラベルで検索する。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }

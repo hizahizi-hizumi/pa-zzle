@@ -33,16 +33,9 @@ type NanpureExampleNote = {
   digits: readonly NanpureDigit[];
 };
 
-/**
- * 遊び方の例の盤面。どの例も、チュートリアルと同じ完成した盤面を答えにした 9×9 の盤面の一部を見せる。
- * 見せる範囲の外のマスは空きにするので、範囲の外が判定や印を変えることはない。
- */
 export type NanpureHowToPlayBoard = {
   region: NanpureExampleRegion;
-  /**
-   * 範囲の行ごとの中身。数字は最初からある数字、`+` を前に付けた数字は入れた数字、`.` は空き。空白は読みやすさのために置き、読まない。
-   * 最初からある数字は答えと同じにする。入れた数字は答えと違ってもよい。
-   */
+  /** 数字は最初からある数字、`+` を前に付けた数字は入力した数字、`.` は空き。空白は区切り。 */
   rows: readonly string[];
   notes?: readonly NanpureExampleNote[];
 };
@@ -66,7 +59,6 @@ export type NanpureExampleInputAvailability = {
 
 export type NanpureExampleVerdict = "allowed" | "disallowed" | "incomplete";
 
-/** 例の答え。チュートリアルの盤面と同じ完成した盤面にし、遊び方とチュートリアルで同じ数字の並びを見せる。 */
 const exampleSolutionRows = [
   "658729314",
   "391456278",

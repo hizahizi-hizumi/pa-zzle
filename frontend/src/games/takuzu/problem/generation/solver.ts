@@ -11,10 +11,7 @@ import {
   type TakuzuBoard,
 } from "@/games/takuzu/puzzle/board";
 
-/**
- * 初期配置に合う完成盤の数。`2` は「2つ以上」を表す。
- * 一意性の確認には 0 / 1 / 2以上 の区別で足りるので、2つ目を見つけた時点で探索を打ち切る。
- */
+/** `2` は2つ以上。解の一意性には2つ目以降の個数が不要なので探索を打ち切る。 */
 export type TakuzuSolutionCount = 0 | 1 | 2;
 
 export type TakuzuSolutionSearchResult = {

@@ -50,12 +50,6 @@ function differsFromInitial(
   );
 }
 
-/**
- * 触れる例の面の状態。面に並べた盤面と、本番と同じ入力の段（数字・消す・メモ）を1組で持つ。
- * 本番と同じく、マスを選んでから数字を押して入れる。選べるマスは面の中で1つだけにし、入力の段は選んでいる盤面に効く。
- * 遷移と音は本番のプレイと同じ session の関数と効果音のフックで求める。例は解き終える盤面ではないので、クリア音は鳴らさない。
- * 押すたびに、最初の姿から変わったか（マスを選んだことも含む）を面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- */
 export function useTouchableExample(
   boards: readonly NanpureHowToPlayBoard[],
   hints: readonly NanpureExamplePress[],
@@ -71,6 +65,7 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
+  // 例は解き終える盤面ではないので、クリア音は鳴らさない。
   useNanpureSoundEffects(operation, "playing");
 
   function press(pressed: NanpureExamplePress) {

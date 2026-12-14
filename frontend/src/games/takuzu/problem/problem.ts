@@ -28,12 +28,6 @@ export const TAKUZU_BOARD_SIZE = 8;
 /** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。 */
 export const TAKUZU_GENERATOR_VERSION = "1";
 
-/**
- * - `removalTechniqueLimit`: 初期配置を減らすとき、解き切れることを保つのに使ってよい最も深い手筋。
- *   `null` なら手筋で解き切れることは保たず、一意解であることだけを保つ（評価可能範囲の外の問題も作る）。
- *   生成された問題の難易度はこの値で決めず、できた問題を分析して決める。
- * - `extraGivenCount`: 減らし切った初期配置へ、解から戻すマスの数。初期配置が多めの問題を作るのに使う。
- */
 export type TakuzuGenerationConditions = {
   size: typeof TAKUZU_BOARD_SIZE;
   removalTechniqueLimit: TakuzuTechnique | null;

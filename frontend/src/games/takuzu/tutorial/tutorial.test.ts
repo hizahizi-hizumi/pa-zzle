@@ -191,12 +191,6 @@ const lessonStepCases = takuzuTutorial.steps.flatMap(
   },
 );
 
-/**
- * 1はタップで空き→0→1と入れるので、1を入れる印のマスは途中で0になる。
- * 手順ごとに、印のマスの1つを途中の0にした盤面（ほかの印のマスは空きのままと、解を入れた後の両方）と、その手順でもまだ伝えていない見方。
- * ルールは行と列に分けて伝えるので、まだ伝えていない向き（行・列）も、まだ伝えていない見方に数える。
- * 3つ続かないことを教える手順の、同じ向きの個数超過は除く。4マスの並びでは、3つ続けば必ず個数も超えるため。
- */
 const midwayZeroCases = takuzuTutorial.steps.flatMap(
   function createMidwayZeroCases(step, stepIndex) {
     const taughtLessons = listTaughtLessons(stepIndex + 1);
@@ -206,6 +200,7 @@ const midwayZeroCases = takuzuTutorial.steps.flatMap(
           (taught) =>
             taught.ruleId === lesson.ruleId && taught.axis === lesson.axis,
         ) &&
+        // 4マスの並びでは3つ続けば必ず個数も超える。
         !(
           step.lesson?.ruleId === "run" &&
           lesson.ruleId === "count" &&

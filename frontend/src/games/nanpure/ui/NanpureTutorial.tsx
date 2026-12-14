@@ -153,10 +153,6 @@ function getHintMessage(
   return hint === null || hint.kind === "wrong-digit" ? null : hint.message;
 }
 
-/**
- * 重なりを示しているマスは、何と重なったかを読めるよう抜く。
- * 抜く行・列・ブロックに含まれるマスは、まとまりの形で抜けるので、マスとしては重ねて抜かない。
- */
 function getBoardSpotlight(
   focus: NanpureTutorialFocus,
   conflictCellIndices: readonly number[],
@@ -168,6 +164,7 @@ function getBoardSpotlight(
     focus.units.flatMap(getNanpureTutorialUnitCellIndices),
   );
   return {
+    // まとまりの形で抜くマスを、マスとして重ねて抜かない。
     cellIndices: [...focus.cellIndices, ...conflictCellIndices].filter(
       (cellIndex) => !unitCellIndices.has(cellIndex),
     ),
@@ -227,7 +224,7 @@ export function NanpureTutorial({
       )
     : null;
 
-  // 入れてから次の印を出すまでの間は、入れたマスとその決め手を見せる。前の手の決め手を、次の印の決め手と読み違えさせないため、印と一緒に替える。
+  // 前の手の決め手を次の手の決め手と読み違えないよう、印と同じ時に切り替える。
   function getShownFocus(): NanpureTutorialFocus {
     if (!guiding) {
       return getHintFocus(idleHint);
@@ -352,7 +349,7 @@ export function NanpureTutorial({
       ? getNanpureTutorialStepCellIndex(situation, boardState)
       : null;
     const hintCellIndex = stepCellIndex ?? freePlayHintCellIndex;
-    // マスの印には指を添えない。指が、決め手になる隣の数字を隠すため。
+    // 指が決め手になる隣の数字を隠すため。
     const cellCues: NanpureCellCue[] = playing
       ? [
           ...getMoveCues(boardState),

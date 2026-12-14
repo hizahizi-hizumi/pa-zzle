@@ -348,7 +348,7 @@ describe("cycleFigures", () => {
 });
 
 describe("replacementCountFigures", () => {
-  /** 固定マスの無い問題。例の盤面は左上を切り出したものなので、本番の大きさの盤面で押す。 */
+  /** 例は本番の盤面の左上を切り出したものなので、本番の座標系で操作する。 */
   const problem: TakuzuProblem = {
     givens: {
       size: TAKUZU_BOARD_SIZE,

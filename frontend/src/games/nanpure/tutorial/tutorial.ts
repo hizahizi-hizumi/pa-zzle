@@ -37,11 +37,6 @@ export type NanpureTutorialAction = {
   digit: NanpureDigit;
 };
 
-/**
- * - `cuedCellIndex`: 手順の間はこのマスだけを選べる。
- * - `reasonUnits`: 印のマスの数字を決める行・列・ブロック（決め手）。
- * - `cuedDigit`: 押させる数字。操作を教える手順でだけ、数字のボタンにも印を付ける。
- */
 export type NanpureTutorialMarkedCellStep =
   TutorialStep<NanpureTutorialRuleId> & {
     kind: "marked-cell";
@@ -103,7 +98,6 @@ function parseRows(rows: readonly string[]): NanpureCell[] {
   );
 }
 
-/** 本番の問題集の解を使う。 */
 const givens: NanpureBoard = parseRows([
   "658.29314",
   "3..456278",
@@ -115,6 +109,7 @@ const givens: NanpureBoard = parseRows([
   "8..6421.9",
   "91.578..2",
 ]);
+// 本番の問題集のレベル1・hidden-single-block・候補番号3と同じ解を使う。
 const solution: NanpureBoard = parseRows([
   "658729314",
   "391456278",
@@ -645,7 +640,7 @@ export function getNanpureTutorialCuedDigit(
   return step.kind === "placement" ? step.digit : step.cuedDigit;
 }
 
-/** 重なった2つのマスのどちらが違うかは盤面だけでは分からないので、違反の一言と一緒に印で示す。 */
+/** 重なったマスのどちらが誤答かは盤面の重なりだけでは判断できない。 */
 export function findNanpureTutorialWrongCellIndex(
   { earnedRuleIds }: NanpureTutorialSituation,
   state: NanpureTutorialBoardState,

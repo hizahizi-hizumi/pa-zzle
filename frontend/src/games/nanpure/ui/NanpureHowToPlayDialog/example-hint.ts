@@ -4,10 +4,7 @@ import type {
   NanpureExamplePress,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 
-/**
- * 手がかりの進み具合。`step` は手がかりの列のうち押し終えた数、`baseline` はその時の盤面とメモの入れ方。
- * 盤面かメモの入れ方が `baseline` から離れたら、手がかりの手から外れたとして、手がかりを出さない。
- */
+/** マスの選び直しだけで手がかりから外れたとみなさないため、選択位置を基準に含めない。 */
 export type NanpureExampleHintProgress = {
   step: number;
   baseline: Pick<NanpureExampleGroupState, "sessions" | "notesMode">;

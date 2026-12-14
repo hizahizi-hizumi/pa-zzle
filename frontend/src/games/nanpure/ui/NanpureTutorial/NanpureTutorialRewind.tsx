@@ -19,10 +19,6 @@ const rewindKeyframes: Keyframe[] = [
   { opacity: 0, transform: "scale(0.6)" },
 ];
 
-/**
- * 解き終えた盤面から、入れた数字を左上から右下へ順に消して、始めの盤面へ戻す。
- * 消した数字は、盤面が始めの盤面に替わるまで消したまま保つ。
- */
 export function NanpureTutorialRewind({
   active,
   onComplete,
@@ -48,6 +44,7 @@ export function NanpureTutorialRewind({
                 duration: REWIND_DURATION_MS,
                 delay: order * REWIND_STAGGER_MS,
                 easing: MOTION_EASING.exit,
+                // 始まりの盤面へ替わるまで、消した数字を出し直さない。
                 fill: "both",
               }) ?? []
             );

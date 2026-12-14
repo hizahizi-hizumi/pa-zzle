@@ -127,10 +127,6 @@ function findPlacements(board: NanpureBoard) {
   );
 }
 
-/**
- * まとまりで最後に空いたマスを先に、無ければ（`usesPlacement` なら）ブロックの中の置き場所を、1つずつ埋める。
- * 埋めた後の盤面と、置き場所の読みを使った回数を返す。
- */
 function fillByReads(
   board: NanpureBoard,
   usesPlacement: boolean,

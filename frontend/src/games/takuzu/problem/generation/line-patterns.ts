@@ -1,9 +1,6 @@
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
 
-/**
- * 1本の行・列の並びをビット列で表す。位置 `p` のビットが 1 なら `b`、0 なら `a`。
- * 解探索と人間向け解法器が、行・列の候補を速く照合するために使う。
- */
+/** 解探索と人間向け解法器で候補の照合をビット演算にできるようにする。 */
 export type TakuzuLinePattern = number;
 
 export type TakuzuLineKnowledge = {

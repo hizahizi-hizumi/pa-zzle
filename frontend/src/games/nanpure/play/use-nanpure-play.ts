@@ -47,10 +47,6 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * 効果音を鳴らすため、操作ごとに増える `id` を付ける。
- * `mistake-entered` は完成解と異なる数字を入れてミスに数えた入力、`digit-entered` はそれ以外の数字の入力。
- */
 export type NanpureOperation = {
   id: number;
   type: "digit-entered" | "mistake-entered" | "note-added" | "note-removed";

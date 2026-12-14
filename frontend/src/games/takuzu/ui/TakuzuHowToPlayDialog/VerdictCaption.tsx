@@ -16,10 +16,6 @@ type VerdictCaptionProps = {
   labels?: HowToPlayVerdictLabels;
   reason?: string;
   tileCounts?: TakuzuExampleLineTileCounts;
-  /**
-   * 見比べる所の短い線の凡例（線と「違う所」）を、判定の右に添えるか。
-   * `reserved` は、盤面に線が無い間も凡例の場所を取って隠し、線が出入りしても判定を動かさない。
-   */
   differenceLegend?: "shown" | "reserved";
 };
 
@@ -28,10 +24,7 @@ const shapeLabels: HowToPlayVerdictLabels = {
   disallowed: "できない",
 };
 
-/**
- * 数に添える数字の大きさと縦の位置。数字の字の高さ（`cap`）で決め、記号の中央を数字の縦の中央にそろえる。
- * 記号の箱は画面の地の余白を含むので、箱の下端を、箱の高さの半分から字の高さの半分を引いた分だけ、ベースラインより下げる。
- */
+/** 地の余白を含む記号の箱を字の高さの中央に合わせるため、両者の半分の差だけベースラインから下げる。 */
 const tileSymbolClassName = "size-[1.5cap] align-[-0.25cap]";
 
 function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
@@ -41,6 +34,7 @@ function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
       aria-hidden="true"
       className={cn(
         "flex items-center gap-1.5 whitespace-nowrap",
+        // 凡例が出入りしても判定を動かさないよう場所を残す。
         differenceLegend === "reserved" && "invisible",
       )}
     >
@@ -88,12 +82,6 @@ function renderAside(
     : renderDifferenceLegend(differenceLegend);
 }
 
-/**
- * 例の今の姿の判定。共通の判定（`HowToPlayVerdict`）で出す。
- * 数か見比べる所の凡例を添えるときは、判定の右に添える物として渡し、判定を盤面の中央に残す。
- * 数は判定が替わっても出し入れしない。凡例は盤面に線が無い間も場所を取って隠すので、判定は ✓ / ✕ / 途中 のどれでも動かない。
- * 例が教えるルールとは別のルールを破ったときは、なぜできないかが分かるよう、破ったルールを判定の下に重ねて添える。
- */
 export function VerdictCaption({
   verdict,
   labels = shapeLabels,

@@ -39,7 +39,7 @@ const cellsPerHexDigit = 4;
 const maskHexDigitCount = Math.ceil(NANPURE_CELL_COUNT / cellsPerHexDigit);
 const encodedLength = NANPURE_CELL_COUNT + maskHexDigitCount;
 
-/** 行優先の81マスを4マスずつ16進1桁へ詰める。先頭のマスを最上位ビットにし、最後の桁の余りは 0 で埋める。 */
+/** 保存形式のビット順は、先頭のマスが最上位ビットになる順とする。 */
 function encodeMask(bits: readonly boolean[]): string {
   let encoded = "";
   for (let start = 0; start < bits.length; start += cellsPerHexDigit) {
@@ -169,7 +169,6 @@ export function findNanpurePoolEntry(
     : null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。盤面は全問 9×9 なので持たない。 */
 export type NanpureProblemFeatures = {
   clueCount: number;
 };

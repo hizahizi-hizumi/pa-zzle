@@ -1,9 +1,6 @@
 export const VIOLATION_MARK_DELAY_MS = 240;
 
-/**
- * 違反の印の出し方。印を持つ要素の祖先（`group`）に `data-violated` を置くと、`VIOLATION_MARK_DELAY_MS` 待ってから出る。
- * Tailwind がクラス名を静的に読めるよう、待つ時間をクラス名に直に書く。
- */
+/** Tailwind がクラス名を静的に抽出できるよう、待ち時間をクラス名に直接書く。 */
 export const violationMarkTimingClassName =
   "opacity-0 transition-opacity duration-0 group-data-violated:opacity-100 group-data-violated:delay-[240ms] group-data-violated:duration-(--duration-normal) motion-reduce:group-data-violated:duration-0";
 
