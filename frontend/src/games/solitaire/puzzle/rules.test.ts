@@ -473,11 +473,7 @@ describe("applySolitaireMove", () => {
   });
 });
 
-/**
- * 規則を札ごとに直に当てはめて、打てる手を総当たりで並べる。列のどの札からでも、置き先のどれへでも動かしてみて、
- * 動かす札が赤黒交互・降順に重なり、置き先に重なる（空いた列なら K で、その下に札がある）なら打てる手とする。
- * 組札へは1枚だけ、そのマークの次の数の札を置ける。
- */
+// 本体の手の列挙と照合するため、規則を札ごとに直接適用して総当たりする。
 function listMovesByBruteForce(state: SolitaireState): string[] {
   function rank(card: SolitaireCard): number {
     return (card % 13) + 1;

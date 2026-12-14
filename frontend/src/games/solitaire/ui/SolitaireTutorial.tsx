@@ -263,7 +263,7 @@ export function SolitaireTutorial({
     }
     const moved = next.boardState.lastPress?.selection.type === "move";
     if (moved && canAnimateCards()) {
-      // 打った手は、それまでのルールに合わない手を直した手なので、動かす間に前の違反の一言を残さない。
+      // 成立した手の移動中に、前の違反と矛盾する表示を残さない。
       setProgressBeforeMove((held) => held ?? { ...progress, violated: false });
       awaitingCardMotionRef.current = true;
     }

@@ -73,7 +73,7 @@ const rankTexts = [
 ] as const;
 const suitTexts = ["S", "H", "D", "C"] as const;
 
-/** 札を `<数><マーク>` の字にする（`AS`・`10H`・`KC`）。導入調査の資料と同じ書き方。 */
+// 導入調査のcard_textと同じ表記を使う。
 function formatSolitaireCard(card: SolitaireCard): string {
   return `${rankTexts[getSolitaireCardRank(card) - 1]}${suitTexts[Math.floor(card / SOLITAIRE_RANK_COUNT)]}`;
 }

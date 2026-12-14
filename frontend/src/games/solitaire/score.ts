@@ -17,10 +17,7 @@ export const SOLITAIRE_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"stability" | "speed">;
 
-/**
- * 山札を押す手でない手を1手取り消すごとに減らす点。取り消さずに基準時間の2.5倍かけて運び切ったプレイと、基準時間で10手
- * 取り消したプレイが同じ点になる重さに置く。読み違いを待ったで戻すと、解けなくした手まで中央値9手戻る（導入調査の計測7）。
- */
+// 導入調査の計測7では、読み違いを待ったで戻すと中央値9手戻った。
 export const SOLITAIRE_RETRACTED_MOVE_PENALTY = 3;
 
 export const SOLITAIRE_SPEED_INITIAL_RECOGNITION_MS = 15_000;

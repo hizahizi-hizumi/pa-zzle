@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 結果画面は記録へのリンクを持つので、ルーターの中で描く。 */
+// 結果画面のホームへのリンクがルーターを必要とする。
 function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }

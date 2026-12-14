@@ -158,7 +158,7 @@ function readText(element: Element): string {
   return (element.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
-/** 文を画面に出している要素。札のマークは描いた形と読み上げの字に分けて描くので、要素の中の文字を合わせて読む。 */
+// SolitaireCardTextはマークをSVGと読み上げの字に分けるため、要素内の文字を合わせて読む。
 function queryShownText(text: string): Element | null {
   const shown = toShownText(text);
   return (

@@ -1,9 +1,5 @@
 import type { MinesweeperNumberConstraint } from "@/games/minesweeper/problem/generation/deduction-state";
 
-/**
- * 数字制約の同時充足を列挙するための探索表現。
- * `cellIndices` は探索順で、制約が早く閉じるよう制約の重なりを幅優先でたどった順に並ぶ。
- */
 export type MinesweeperConstraintSystem = {
   cellIndices: readonly number[];
   constraintIdsByPosition: readonly (readonly number[])[];
@@ -36,6 +32,7 @@ export function createMinesweeperConstraintSystem(
   const cellIndices: number[] = [];
   const orderedCells = new Set<number>();
   const visitedConstraints = new Set<number>();
+  // 制約が早く閉じるように、重なりのある制約からセル順を決める。
   for (let startId = 0; startId < constraints.length; startId += 1) {
     if (visitedConstraints.has(startId)) {
       continue;

@@ -14,10 +14,6 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/**
- * seed は難易度・盤面条件・候補番号から `createMinesweeperPoolSeed` で再構成し、
- * 生成は各 seed の最初の候補だけを使うため、試行回数と開始マスの決め方は持たない。
- */
 export type MinesweeperProblemPoolEntry = readonly [
   rows: number,
   columns: number,

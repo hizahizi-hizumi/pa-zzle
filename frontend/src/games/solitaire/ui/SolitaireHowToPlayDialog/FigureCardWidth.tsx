@@ -14,18 +14,13 @@ type FigureCardWidthProps = {
   children: (cardWidth: number, areaWidth: number | null) => ReactNode;
 };
 
-/**
- * 置き場所の `FigureCardSizeScope` が決めた札の幅を測り、その幅で図を描く。盤面の部品は札の幅を数で受けるので、
- * 幅を CSS で決めたまま、場所を取らない見えない物の幅を測って渡す。置き場所のコンテナの幅で決まる大きさも、図を描く所で測る。
- * 描く前に測るので、最初の描画から測った幅で見せる。
- * 測った札の幅と山の間は、共通の部品が読む単位（`--how-to-play-unit`）と単位の間（`--how-to-play-unit-gap`）としても中の図に渡す。
- */
 export function FigureCardWidth({ children }: FigureCardWidthProps) {
   const probeRef = useRef<HTMLSpanElement>(null);
   const areaProbeRef = useRef<HTMLSpanElement>(null);
   const [cardWidth, setCardWidth] = useState(FALLBACK_CARD_WIDTH_PX);
   const [areaWidth, setAreaWidth] = useState<number | null>(null);
 
+  // 盤面APIは幅を数値で受けるのでCSSの幅を不可視要素で測り、初回描画前に反映する。
   useLayoutEffect(() => {
     const probe = probeRef.current;
     const areaProbe = areaProbeRef.current;

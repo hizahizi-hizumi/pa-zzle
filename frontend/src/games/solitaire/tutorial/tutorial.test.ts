@@ -269,7 +269,7 @@ function listMovePresses(
   ];
 }
 
-/** 読みの手順を終えるどの道筋でも届く、手を離したときの進行。動かせる札があるうちは山札をめくれないので、読みを始めた盤面から1手で終える。 */
+// 動かせる札があるうちは山札をめくれないため、読みの終了経路は開始盤面からの1手で覆える。
 function listHandOffs(reading: Progress): Progress[] {
   return listForwardTransfers(reading.boardState.state).map((move) =>
     listMovePresses(reading.boardState.state, move).reduce(tap, reading),
@@ -363,10 +363,7 @@ function createRandom(seed: number): () => number {
   };
 }
 
-/**
- * 手を離した盤面から、組札から戻す手を含めて届く盤面。全部は数え切れないので、近い盤面から `limit` まで集め、
- * さらに、組札から戻せるときは半分の割合で戻す手を選ぶ道筋を `walkLength` 手たどって、組札を深く崩した盤面も集める。
- */
+// 全探索はできないため、近傍探索と組札を深く崩す偏り付き標本を併用する。
 function sampleStatesWithReturns(
   starts: readonly SolitaireState[],
   limit: number,
@@ -1259,7 +1256,7 @@ describe("solitaireTutorial", () => {
       const handOffStates = listHandOffs(reading).map(
         (progress) => progress.boardState.state,
       );
-      // 手を離した盤面の近くの、組札から戻した盤面を含む標本。山札と捨て札が空の盤面は「山札にも捨て札にも札が無い場合」で確かめる。
+      // 山札と捨て札が空の盤面は別のテストで確かめる。
       const states = sampleStatesWithReturns(handOffStates, 10, 0);
       const returned = states.filter(
         (state) =>

@@ -28,7 +28,6 @@ type TouchableExampleProps = {
 
 const completionLabels = { allowed: "完成", disallowed: "未完成" };
 
-/** 札の意味。開く手の答えではなく、マスに地雷があるかで言う（「✕ 踏む」は「ここを踏め」と読めるため）。 */
 const candidateLabels = { allowed: "地雷なし", disallowed: "地雷あり" };
 
 export function TouchableExample({

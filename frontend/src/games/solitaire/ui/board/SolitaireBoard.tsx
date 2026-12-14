@@ -56,7 +56,6 @@ type SolitaireBoardProps = {
   onClearAnimationComplete?: () => void;
   fixedSize?: SolitaireFixedBoardSize;
   renderOverlay?: (geometry: SolitaireBoardGeometry) => ReactNode;
-  /** 札が無いときに跡の縁を描かない山。遊び方で、押す所の手がかりの破線を跡の縁に重ねる山。 */
   edgelessPile?: SolitairePile | null;
 };
 

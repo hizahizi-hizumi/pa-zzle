@@ -20,13 +20,6 @@ export type SolitaireNaturalAnalysis = Omit<NaturalPlay, "graph"> & {
 
 export type SolitaireTrapAnalysis = Omit<NaturalTraps, "labels">;
 
-/**
- * 1問の難易度の分析。
- * - `invalid`: 解き筋が見つからない。
- * - `analyzed`: `traps` は、罠を調べたとき（`needsSolitaireTrapAnalysis`）だけある。段 T だけで分類が決まる配り方は、
- *   解法器も読むモデルも流さない（段が1の配り方は、素朴な解き方の勝ち筋がそのまま解き筋なので成立とする）。
- * 網が大きすぎて段が決まらないことは `natural.tiers` の `null` で表し、分類が評価不能にする。
- */
 export type SolitaireDifficultyAnalysis =
   | { status: "invalid"; natural: SolitaireNaturalAnalysis }
   | {
@@ -64,15 +57,12 @@ export function needsSolitaireTrapAnalysis(
   );
 }
 
-/**
- * 1問の難易度の特徴（段 T と、罠の後の進み G）を最初から求める。定義は導入調査の難易度の資料
- * （`docs/パズル/導入調査/ソリティア/ソリティア難易度.md` の版7）で、値は調査コードの期待値と一致させてある。
- */
 export function analyzeSolitaireDifficulty(
   problem: SolitaireProblem,
 ): SolitaireDifficultyAnalysis {
   const play = analyzeNaturalPlay(problem);
   const natural = summarizeSolitaireNaturalPlay(play);
+  // 段1の素朴な勝ち筋はそのまま解き筋になるため、段だけで分類できるときは解法探索を省ける。
   if (!needsSolitaireTrapAnalysis(natural)) {
     return { status: "analyzed", natural, traps: null };
   }

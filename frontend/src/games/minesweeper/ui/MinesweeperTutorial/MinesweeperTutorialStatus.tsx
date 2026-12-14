@@ -16,7 +16,6 @@ type MinesweeperTutorialStatusProps = {
   onModeChange: (mode: MinesweeperInputMode) => void;
 };
 
-/** チュートリアルの上部には本番の見出しが無いので、地雷と旗の数と旗の切り替えを、盤面と一緒に見える位置に置く。 */
 export function MinesweeperTutorialStatus({
   mineCount,
   flagCount,

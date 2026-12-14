@@ -5,7 +5,7 @@ import reference from "@/games/solitaire/problem/generation/research-reference.j
 // 調査コードの全部の配り方との一致は analyzeSolitaireDifficulty のテストで確かめる。
 
 describe("analyzeNaturalPlay", () => {
-  // 4変種がどれも段1・変種で段が変わる・どれも段3 の配り方の代表。網を作るのは重いので、1つの配り方につき1回だけ作る。
+  // 段1・変種依存・段3の代表を選ぶ。網の構築は重いため使い回す。
   const representativeSeeds = new Set([3, 363, 53]);
   const cases = reference.cases.flatMap(({ seed, columns, stock, natural }) =>
     natural === null || !representativeSeeds.has(seed)

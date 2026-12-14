@@ -15,10 +15,7 @@ type SolitaireCardFaceProps = {
   width: number;
 };
 
-/**
- * 表向きの札1枚。列では手前の札が奥の札の下の方を覆うので、数とマークは上の帯に書き、奥の札でも読めるようにする。
- * 一番手前の札だけに見える下の方には、マークを大きく描く。
- */
+// 手前の札が奥の札の下を覆っても数とマークを読めるよう、上の帯に置く。
 export function SolitaireCardFace({ card, width }: SolitaireCardFaceProps) {
   const suit = getSolitaireCardSuit(card);
   return (

@@ -96,19 +96,13 @@ function applyPress(
       ? (applySolitaireMove(board.state, selection.move) ?? board.state)
       : board.state,
     selectedSource,
+    // 選び直しや無効操作では試した手の結果が変わらないため、別の手を打つまで保持する。
     lastMove: moved ? selection.move : board.lastMove,
     lastAccepted: acceptedPresses[selection.type],
     rejectedPile: null,
   };
 }
 
-/**
- * 山を押す。本番のプレイと同じく、置き元を選び、選ぶのをやめ、手を打ち、受け付けない押し方は盤面も選びも変えない。
- * 例が見せる手のとおりに押したら、手がかりを次の山へ進め、外れたら手がかりを消す。見せる手の途中で最初の形に戻る手（選ぶのを
- * やめる手）は、見せる手のとおりなら進める。見せる手を押し終えたときと、外れたときに最初の形に戻れば、手がかりを最初から付け直す。
- * 受け付けない押し方では、手がかりの進みを変えずに押した山を残す。選びが残るので、続けて見せる手の山を押せばそのまま続けられるため。
- * 盤面が受け付けたことも返し、本番と同じ動きと音に使う。
- */
 export function pressSolitaireExamplePile(
   board: SolitaireExampleBoard,
   pile: SolitairePile,
@@ -121,6 +115,7 @@ export function pressSolitaireExamplePile(
   );
   const next = applyPress(board, selection, pile);
   if (selection.type === "invalid") {
+    // 無効な押下でも選択が残るので、続く正しい押下から手がかりを再開できる。
     return { board: { ...next, hintStep: board.hintStep }, selection };
   }
   const expected =
@@ -137,13 +132,7 @@ export function pressSolitaireExamplePile(
   return { board: { ...next, hintStep }, selection };
 }
 
-/**
- * 押す所の手がかりを付ける山。例が見せる手を押していく途中なら、次に押す山に付ける。押し終えた後と、見せる手から外れた後は付けない。
- * 選んでいる間に受け付けない山を押した後は、次に受け付ける押し方（選ぶ・選ぶのをやめる・手を打つ）まで付けない。何も選ばずに
- * 押して受け付けなかったときは、押す所が変わらないので付けたままにする。最初から選んでおく例で、最初の盤面のまま選ぶのをやめたときは、
- * 置き元を選び直す所に付ける。最初の盤面で見せる手を打てない例（✕ の例）には付けない。✓ の例と同じ誘い方に見え、押せば通るように
- * 読めるため。
- */
+// 何も選んでいないときは無効な押下でも次に押す所は変わらない。
 export function getSolitaireExampleHintPile(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -166,10 +155,6 @@ export function getSolitaireExampleHintPile(
     : (example.presses[board.hintStep] ?? null);
 }
 
-/**
- * 例が見せる、札を動かす手の置き元と置き先。最初から選んでいる置き元か最初に押す山を置き元にし、その後に押す山のうち、山札でも置き元でも
- * ない最初の山を置き先にする（選ぶのをやめてから選び直す手は飛ばす）。札を動かす手を見せない例は `null`。
- */
 function findExampleTrial(example: SolitaireHowToPlayExample): {
   source: SolitaireSource;
   destination: SolitairePile;
@@ -179,6 +164,7 @@ function findExampleTrial(example: SolitaireHowToPlayExample): {
   if (source === undefined || source.pile === "stock") {
     return null;
   }
+  // 置き元を再び押すのは選択解除・再選択であり、置き先ではない。
   const destination = (example.selectedSource ? example.presses : rest).find(
     (pile) => pile.pile !== "stock" && !isSameSolitairePile(pile, source),
   );
@@ -249,10 +235,6 @@ function isSameDestination(
     : pile.pile === "column" && pile.columnIndex === destination.columnIndex;
 }
 
-/**
- * 最後に打った手が、例が見せる手（置き元から置き先へ）か。打った後に別の山を選んだり弾かれたりしても、試した手の結果は変わらないので、
- * 別の手を打つ（打った札を元の所へ戻すなど）までは打った手とみなす。
- */
 export function hasPlayedExampleTrial(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -268,11 +250,6 @@ export function hasPlayedExampleTrial(
   );
 }
 
-/**
- * 最後に打った手で札を置いた列。選んでいる間と最初の盤面に戻った後は `null`。何も選ばずに札の無い山を押して弾かれても、
- * 盤面は変わらないので、置いた列のまま返す（対の例の `hasPlayedExampleTrial` と同じく、試した手の結果を残す）。
- * 列ごとの答えでは、置いた列に試した手の結果を付ける。
- */
 export function findExamplePlacedColumn(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,
@@ -322,10 +299,7 @@ export function judgeSolitaireExampleColumns(
   });
 }
 
-/**
- * 最初の形から変わったか。最初の盤面から変わったときと、例が見せる手から外れた山を選んでいるときに変わったとみなす。
- * 見せる手のとおりに選んだ・選ぶのをやめた・弾かれただけでは変わったとみなさない。同じ山をもう一度押せば戻せるため。
- */
+// 見せる手に沿う選択は再押下だけで戻せるため、リセットを有効にしない。
 export function hasExampleBoardChanged(
   board: SolitaireExampleBoard,
   example: SolitaireHowToPlayExample,

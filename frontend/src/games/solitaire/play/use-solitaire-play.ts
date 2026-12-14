@@ -61,12 +61,6 @@ import {
 } from "@/games/solitaire/session/session";
 import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * 直前の、山を押した操作の知らせ。`id` は押すたびに変わり、同じ山を続けて押しても別の操作として見分けられる。
- * - `source-selected` / `source-deselected`: 置き元を選んだ・選ぶのをやめた。
- * - `invalid`: 押した山を置き元に選べないか、選んだ置き元から押した山へ置けない。盤面は変わらない。
- * - `moved`: 手を打った。`stateBefore` は打つ前の盤面。
- */
 export type SolitaireOperation =
   | {
       id: number;
@@ -288,6 +282,7 @@ export function useSolitairePlay(
 
   const selectPile = useCallback((pile: SolitairePile) => {
     const selectedAt = Date.now();
+    // 同じ山を連続で押しても別の操作として識別する。
     const operationId = nextOperationId.current++;
     setPlay((current) =>
       selectPileInPlay(current, pile, selectedAt, operationId),

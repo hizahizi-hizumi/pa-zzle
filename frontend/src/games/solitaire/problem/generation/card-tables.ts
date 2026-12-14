@@ -85,11 +85,7 @@ export function runStart(column: readonly number[]): number {
   return index;
 }
 
-/**
- * 組札へ運んでも解ける見込みを失わない札（列へ戻す手があっても成り立つ条件）。
- * 数が2以下か、反対の色の2マークの組札がその1つ下まで、同じ色のもう1マークが2つ下まで進んでいる札。
- * このとき、その札の上に乗り得る札はすべて組札にあり、列に残す理由が無い。
- */
+// その札の上に乗り得る札はすべて組札にあるので、列に残す理由がない。組札から戻せる場合にも成り立つ。
 export function isSafeToFoundation(
   card: number,
   foundations: readonly number[],
@@ -120,10 +116,7 @@ const CARD_CHARACTERS = Array.from({ length: 52 }, (_, card) =>
   String.fromCharCode(card + 65),
 );
 
-/**
- * 列の札を1文字ずつにした文字列。文字の順は札の番号の順なので、文字列の大小は札の並びの大小と同じ。
- * 読むモデルと素朴な解き方の網は局面ごとに鍵を作るので、配列を作らずに文字を足していく。
- */
+// 札番号順と文字列の辞書順が一致する。局面ごとの中間配列を避ける。
 export function encodeCards(column: readonly SolitaireCard[]): string {
   let code = "";
   for (let index = 0; index < column.length; index += 1) {
@@ -132,7 +125,7 @@ export function encodeCards(column: readonly SolitaireCard[]): string {
   return code;
 }
 
-/** 列 `left` が列 `right` より前に並ぶか。札の番号を奥から順に比べ、短い方が先に尽きれば前（`encodeCards` の文字列の大小と同じ）。 */
+// encodeCardsの文字列比較と同じ順になることが鍵の正規化の前提。
 function isColumnBefore(
   left: readonly number[],
   right: readonly number[],
@@ -151,11 +144,7 @@ const keyCodes = new Uint16Array(52 + 6 + 4);
 /** 列の区切りの字。札の字（65〜116）と重ならない。 */
 const COLUMN_SEPARATOR_CODE = 124;
 
-/**
- * 列を並べ替えて同じになる局面を同じとみなす鍵。列の並びと組札で決まる（山札の中身は列と組札から決まる）。
- * 列を札の並びの小さい順に並べて札を1字ずつ区切りの字でつなぎ、組札の枚数を1字ずつ足す。
- * 読むモデルは局面ごとに鍵を作るので、列ごとの文字列を作らずに1つの文字列にする。
- */
+// 列の置換で同じ局面を同一視でき、山札の中身も残りの札から決まる。局面ごとの中間文字列を避ける。
 export function createColumnsKey(
   tab: readonly (readonly number[])[],
   foundations: readonly number[],

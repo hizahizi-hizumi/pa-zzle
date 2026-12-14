@@ -58,8 +58,8 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 運んでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
+  // 読み上げから外された要素なので、roleではなくラベルで探す。
   return screen.queryByLabelText("運び終えた姿まで飛ばす");
 }
 

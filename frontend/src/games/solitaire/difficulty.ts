@@ -17,10 +17,6 @@ const solitaireTrapBands = [1, 2, 3] as const;
 
 export type SolitaireTrapBand = (typeof solitaireTrapBands)[number];
 
-/**
- * 罠の後の進み G の段ごとの範囲。1: 組札が2枚以下進むと行き詰まり得る、2: 3〜6枚隠れる、3: 7枚以上隠れる。
- * 境目は L2〜L5 の件数がおおよそ揃う所に置いた。
- */
 export const solitaireTrapBandRanges = {
   1: { minimum: 0, maximum: 2 },
   2: { minimum: 3, maximum: 6 },

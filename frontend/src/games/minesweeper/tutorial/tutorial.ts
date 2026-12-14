@@ -51,7 +51,6 @@ export type MinesweeperTutorialMove = {
 
 export type MinesweeperTutorialBoardState = {
   puzzle: MinesweeperPuzzleState;
-  // 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。
   moveCount: number;
   lastMove: MinesweeperTutorialMove | null;
 };
@@ -127,15 +126,12 @@ export const minesweeperTutorialModeSwitchDetails = {
   reveal: "右上のボタンで旗の切り替えを戻して開きます",
 } as const satisfies Record<MinesweeperTutorialOperation, string>;
 
-/**
- * `ruleIds` の読みで、数字1つを見るだけで決まるマス。決まったマスを使ってさらに決まるマスも含む。
- * 分かった地雷は踏んだ地雷と、前に地雷と決まったマス。旗は自分用の印で正しいとは限らないので、決め手にしない。
- */
 function deduceCells(
   puzzle: MinesweeperPuzzleState,
   ruleIds: readonly MinesweeperTutorialRuleId[],
 ): Map<number, MinesweeperTutorialDeduction> {
   const revealed = new Set(puzzle.revealedCellIndices);
+  // 旗は正しいとは限らないメモなので、推論の根拠に含めない。
   const knownMines = new Set(puzzle.steppedMineCellIndices);
   const deductions = new Map<number, MinesweeperTutorialDeduction>();
   for (let round = 1; ; round += 1) {
@@ -298,6 +294,7 @@ function performMinesweeperTutorialAction(
     state.puzzle.steppedMineCellIndices.length;
   const next: MinesweeperTutorialBoardState = {
     puzzle,
+    // 同じマスの合図を再発火できるよう、盤面を変えた手ごとに識別子を変える。
     moveCount: state.moveCount + 1,
     lastMove: {
       cellIndex: action.cellIndex,

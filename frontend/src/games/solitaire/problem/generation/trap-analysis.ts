@@ -15,12 +15,6 @@ import {
 } from "@/games/solitaire/problem/generation/natural-graph";
 import { ReadingOracle } from "@/games/solitaire/problem/generation/reading-model";
 
-/**
- * 致命の手と、罠の後の進み G。導入調査の調査コード `solitaire_difficulty.py` の `label_graph`・`fatal_depths`・
- * `fatal_depths_grouping`・`real_choices`・`fatal_depths_v7`（分類に使う量だけ）を移したもの。
- * 札は、読むモデルで解ける（`true`）・解けない（`false`）・打ち切り（`null`）。
- */
-
 /** 札を読む。札の無い節点（問い合わせなかった節点）は解けないとみなす。打ち切りの札（`null`）はそのまま返す。 */
 function readLabel(
   labels: ReadonlyMap<string, boolean | null>,
@@ -61,6 +55,7 @@ function labelNaturalGraph(
         ),
     );
   }
+  // 呼び出し前に解き筋を検証済みなので根には解ける札を付けられる。
   const label = new Map<string, boolean | null>([[root.key, true]]);
   const stuck = new Map<string, boolean | null>();
   for (const key of order) {
@@ -132,13 +127,6 @@ function labelNaturalGraph(
   return { nodes: label, stuck };
 }
 
-/**
- * 罠の後の進み G の幅と、致命の手の数。区切り方の両端で求める。
- * - `fine`: 規則の1手で区切った G_f。下端は、確かな致命の手の G の最大と、確かな致命の選びの鎖からの下限の大きい方。
- * - `choice`: 本当の選ぶ所（手の行き先が違う所）から数えた G_b。
- * どちらも `sure` は確かな致命の手（選び）の数、`possible` はあり得る致命の手（選び）の数。
- * 本当の G は、どの区切り方・どの打ち切りの札付けでも［`fine.low`, `choice.high`］に入る。
- */
 export type SolitaireTrapDepths = {
   fine: {
     sure: number;
@@ -180,10 +168,6 @@ function findLowestEnds(
   return lowest;
 }
 
-/**
- * 罠の後の進み G を求める。致命の手は、解ける局面から解けない局面へ移る素朴な手。G は、致命の手の後、素朴な解き方で
- * どう続けても詰むまでに組札に置かれる札の枚数の最小を、数え始めの局面から数えたもの。
- */
 function measureTrapDepths(
   graph: NaturalGraph,
   labels: NaturalLabels,
@@ -336,7 +320,7 @@ function measureTrapDepths(
   };
 }
 
-/** 読むモデルの1回の問い合わせと、1問の合計の局面数の上限（調査で決めた値。打ち切りは1回だけ流す）。 */
+// 調査版7の有限探索と同じ上限を使う。
 const SOLITAIRE_ORACLE_QUERY_LIMIT = 40_000;
 const SOLITAIRE_ORACLE_BUDGET = 2_000_000;
 
@@ -347,7 +331,6 @@ export type NaturalTraps = {
   oracle: { queries: number; nodes: number; unknown: number };
 };
 
-/** 解けると確かめた配り方の、段2・段3 の網に読むモデルで解けるかの札を付け、罠の後の進みを求める。 */
 export function analyzeNaturalTraps({
   graph,
   safeTier,
@@ -374,17 +357,6 @@ export function analyzeNaturalTraps({
   };
 }
 
-/**
- * 確かな致命の手の後の作業量（検査 A5 で、G が作業量の言い換えになっていないかを見るためのもの。分類には使わない）。
- * どれも、G が最大の確かな致命の手（規則の1手で区切る。鎖からの下限は含めない。同じ G なら詰むまでの手が多い方）の、
- * G を与える続け方（組札が G だけ進んで詰む続け方のうち手の最も少ないもの）の上で数える。
- * - `depth`: その手の G。
- * - `moves`: その手を含めて詰むまでに打つ素朴な手の数。めくりは数えない。
- * - `forcedPlacements`: 組札へ置いた札のうち、強制手（違う局面へ進む手が1つだけの局面の手）で置いた札の数。
- * - `safePlacements`: 組札へ置いた札のうち、安全な組札送りで置いた札の数。
- * - `chosenPlacements`: 組札へ置いた札のうち、強制手でも安全な組札送りでもない手で置いた札の数。
- * 確かな致命の手が無ければ `null`。
- */
 export type SolitaireTrapWork = {
   depth: number;
   moves: number;
@@ -416,6 +388,7 @@ function extendTrapPath(
   };
 }
 
+// 分類に使わない検査A5用。作業量とGを比較するため同じ実在する続け方の上で数える。
 export function measureTrapWork(
   graph: NaturalGraph,
   labels: NaturalLabels,

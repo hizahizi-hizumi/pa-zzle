@@ -151,10 +151,7 @@ export const emptyColumnExamples = [
   SolitaireHowToPlayExample,
 ];
 
-/**
- * 組札の例の盤面。本番と同じく組札を右上に置き、列を左下に置く。例が使うマークの組札だけを並べる。ほかのマークの組札を並べると、
- * 押しても札のマークの組札へ運ばれて「運べた」と出て、例が教えるマークごとの順と食い違って見えるため。
- */
+// 別のマークの組札を押しても札のマークの組札へ運べるので、マークごとの順を教える例では組札を限定する。
 function createFoundationLayout(suit: SolitaireSuit): SolitaireBoardLayout {
   return {
     topRow: [null, foundation(suit)],
@@ -302,11 +299,7 @@ const goalCarryOrder: readonly SolitaireCard[] = Array.from(
   (_, index) => index + 1,
 ).flatMap((rank) => solitaireSuits.map((suit) => card(suit, rank)));
 
-/**
- * 運ぶ順の札ごとの配り先（山札か列の番号）。山札の24枚が運ぶ順の中に散らばるよう、山札の札は順の中に等しい間で置く。
- * 列の札は、運ぶ順に、7つの列のいちばん手前の段・手前から2枚目の段…の順に、段ごとに左の列から置く。
- * どの列も手前の札ほど先に運ぶので、列の札は列を動かす手を打たずに、いちばん手前から組札へ運べる。
- */
+// 各列を動かさずに手前から組札へ運び切れるように配る。
 function listGoalCardSources(): readonly ("stock" | number)[] {
   const stockCount = SOLITAIRE_STOCK_CARD_COUNT;
   const columnSlots = Array.from(
@@ -327,7 +320,6 @@ function listGoalCardSources(): readonly ("stock" | number)[] {
 
 const goalCardSources = listGoalCardSources();
 
-/** 配ったときの列（奥から手前の順）と山札（めくる順）。列の札は手前から奥へ置いたので、運ぶ順の逆に並べる。 */
 function dealGoalCards(): {
   columns: SolitaireColumn[];
   stock: SolitaireCard[];
@@ -342,6 +334,7 @@ function dealGoalCards(): {
     if (source === "stock") {
       stock.push(goalCard);
     } else if (source !== undefined) {
+      // 運ぶ順と逆に並べるため、列の札は先頭に足す。
       columns[source]!.unshift(goalCard);
     }
   });

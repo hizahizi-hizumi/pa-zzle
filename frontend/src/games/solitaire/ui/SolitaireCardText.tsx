@@ -29,17 +29,13 @@ type SolitaireCardTextProps = {
   text: string;
 };
 
-/**
- * 札の名前を含む言葉。マークは本番の札と同じ描いた形で、字の高さに合わせて描き、読み上げには字のマークを渡す。
- * 字のマークは、書体によって大きさと形がそろわず、絵文字にもなるので描き替える。
- * 描いたマークの前後では行を折れるので、数とマークと直後の助詞を折らない1つの塊にし、札の名前を行の途中で分けない。
- */
 export function SolitaireCardText({ text }: SolitaireCardTextProps) {
   // 札の名前で区切ると、奇数番目が札の名前になる。
   return text.split(cardNamePattern).map((part, index) =>
     index % 2 === 0 ? (
       part
     ) : (
+      // インラインSVGの前後で札名が分かれないように、直後の助詞まで改行しない塊にする。
       // biome-ignore lint/suspicious/noArrayIndexKey: 言葉の中の区切りの位置は変わらない。
       <span key={index} className="whitespace-nowrap">
         {[...part].map((character, characterIndex) => {

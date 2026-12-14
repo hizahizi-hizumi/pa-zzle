@@ -12,11 +12,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 900;
 
-/**
- * 手と手の間。52枚を運ぶ76手を、ほかのゲームのゴールの盤面と同じく数秒で見せるため、終盤ほど速く流す。
- * 最初の手は、札が移る動き（200ms）に、列や捨て札からどの組札へ運んだかを目で追える間を足した長さにし、手ごとに
- * `GOAL_MOVE_INTERVAL_DECAY` を掛けて縮め、`GOAL_MOVE_INTERVAL_MIN_MS` で止める。終盤は前の札が組札に着く前に次の札が動き出す。
- */
+// 多数の手を数秒で見せるため、終盤は前の札の移動が終わる前に次の札を動かす。
 const GOAL_MOVE_INTERVAL_START_MS = 360;
 const GOAL_MOVE_INTERVAL_DECAY = 0.85;
 const GOAL_MOVE_INTERVAL_MIN_MS = 50;

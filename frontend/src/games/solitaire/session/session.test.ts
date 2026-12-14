@@ -12,7 +12,7 @@ import {
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
 
-// 調査コード solitaire_difficulty.py の deal(3)。列1の ♥A は、最初から組札へ送れる。
+// 調査コードsolitaire_difficulty.pyのdeal(3)。
 const problem: SolitaireProblem = {
   columns: [
     [13],

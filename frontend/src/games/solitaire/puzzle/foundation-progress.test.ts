@@ -38,7 +38,7 @@ function toFoundations(counts: readonly number[]): SolitaireFoundations {
 
 describe("findSolitaireFoundationProgress", () => {
   // 調査コード solitaire_difficulty.py の naive_play（seed の配り方を Random(seed * 17 + 1) で、勝つか詰むまで32回まで）が
-  // 詰んだ局面と、同じ局面での foundation_progress_reachable（20万局面まで）の答え。山札と捨て札の札は `pool` にまとめてある。
+  // 独立した調査コードfoundation_progress_reachable（20万局面まで）の期待値。
   const researchCases = [
     {
       seed: 0,
@@ -313,12 +313,9 @@ function describeColumnsAndFoundations({
   ]);
 }
 
-/**
- * 山札と捨て札を並びのまま扱って、山札をめくる・戻すを何回か打ってから、山札を押す手でない手を1つ打って行ける局面の、列と組札。
- * めくる・戻すを続けると、山札と捨て札の並びは n + 1 回（n は山札と捨て札の枚数）で元に戻る。
- */
 function listOrderedNextColumnsAndFoundations(state: SolitaireState): string[] {
   const turned: SolitaireState[] = [state];
+  // めくる・戻すをn+1回繰り返すと元の並びに戻るため、初期局面からn回後までで十分。
   const cycleLength = state.stock.length + state.waste.length;
   for (let turn = 0; turn < cycleLength; turn += 1) {
     const current = turned.at(-1)!;
