@@ -58,7 +58,7 @@ const DEEP_DECOY_LENGTH = 4;
 export const TSUME_SHOGI_DEEP_DECOY_MINIMUM_REMAINING_PLIES =
   DEEP_DECOY_LENGTH + 1;
 
-/** 紛れの長さを数える探索は手数とともに重くなり、V1 の問題は5手までなので、それより長い問題は評価しない。 */
+/** 紛れの長さを調べる探索は手数とともに分岐が増えるため、分析する手数を制限する。 */
 export const TSUME_SHOGI_ANALYSIS_MAXIMUM_PLIES = 5;
 
 export type TsumeShogiDifficultyAnalysis =
@@ -97,7 +97,7 @@ class DecoyReader {
     this.#search = search;
   }
 
-  /** 王手の後（玉方の手番、残り `plies` 手は玉方の手を含む）、自然な応手の少なくとも1つが残りの手数以内に詰むか。 */
+  /** 玉方の手番で呼び、pliesには玉方の手を含める。 */
   threatens(plies: number): boolean {
     const state = this.#state;
     for (const response of state.listDefenderResponses()) {
@@ -310,10 +310,6 @@ function isSameMainLine(
   );
 }
 
-/**
- * 問題を strict validator で確かめたうえで、作意の判断地点ごとの誤王手の紛れと、作意の手筋・玉方の応手の幅を特徴へまとめる。
- * 同じ問題からは同じ特徴を返す（王手・応手は決まった順に列挙し、作意は strict validator の作意と一致することを確かめる）。
- */
 export function analyzeTsumeShogiDifficulty(
   problem: TsumeShogiProblem,
 ): TsumeShogiDifficultyAnalysis {

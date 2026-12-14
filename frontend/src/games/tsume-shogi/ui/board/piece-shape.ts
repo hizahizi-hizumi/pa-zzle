@@ -1,11 +1,6 @@
 import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
 
-/**
- * 実物の駒と盤の比率。座標はすべて 0.1mm 単位で、実物の寸法をそのまま使う。
- * - 盤の1升は横 35.2mm・縦 38.6mm（縦/横 ≒ 1.097）。駒が縦長なので升も縦長にする。
- * - 駒は駒種ごとに高さと底辺の幅が違う（玉 31.5×28mm … 歩 27×22.5mm）。成った駒は元の駒の大きさのまま。
- * - 五角形は底角 81°・肩 117°・頂点 144°。高さと底辺の幅が決まると、肩の位置は角度から決まる。
- */
+/** 盤と駒の寸法・座標は0.1mm単位。 */
 export const TSUME_SHOGI_SQUARE_WIDTH = 352;
 export const TSUME_SHOGI_SQUARE_HEIGHT = 386;
 
@@ -44,15 +39,12 @@ const pieceBodies = {
   promPawn: pawnBody,
 } as const satisfies Record<TsumeShogiPieceType, PieceBody>;
 
-/**
- * 字の中心の、頂点からの高さの、駒の高さに対する比。頂点の側は幅が狭いので、中央より少し底へ寄せる
- * （字形は `piece-glyph-paths.ts`。書き出しの `scripts/assets/tsume_shogi_glyph_paths.py` と同じ値）。
- */
+/** 幅の狭い頂点側を避けるため字を底へ寄せる。字形生成のscripts/assets/tsume_shogi_glyph_paths.pyと同じ値にする。 */
 const GLYPH_CENTER_RATIO = 0.55;
 
 type Point = readonly [x: number, y: number];
 
-/** 頂点を (0, 0)、底辺を y = 高さに置き、x = 0 を中心にした五角形。時計回り（y は下向き）。 */
+/** insetPolygonで内側を求めるため、頂点は時計回り（yは下向き）に並べる。 */
 function createOutline({ height, width }: PieceBody): Point[] {
   const baseSlope = 1 / Math.tan((BASE_ANGLE_DEGREES * Math.PI) / 180);
   const roofSlope = Math.tan(

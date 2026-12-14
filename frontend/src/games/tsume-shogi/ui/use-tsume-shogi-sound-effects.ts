@@ -73,11 +73,8 @@ const tsumeShogiSounds: readonly SoundEffect[] = [
   clearedResonanceSound,
 ];
 
-/**
- * 詰めた瞬間の強い駒音と、玉の升から `reach` 升先の盤の端まで、波が届く升の順に並べた盤の響き。
- * 盤の響きは、照りの波の升がいちばん明るく照るのに合わせる。
- */
 function getClearedSoundLayers(reach: number): SoundLayer[] {
+  // 盤の響きを、照りの波の升が最も明るくなる時点に合わせる。
   const waveStartMs = CLEAR_START_DELAY_MS + CLEAR_GLOW_PEAK_MS;
   return [
     { sound: clearedStrikeSound, offsetMs: 0 },

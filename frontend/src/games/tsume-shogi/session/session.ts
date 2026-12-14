@@ -26,11 +26,6 @@ import {
   type TsumeShogiSquare,
 } from "@/games/tsume-shogi/puzzle/position";
 
-/**
- * - `alternative`: 作意ではないが、残りの手数以内に詰む王手。strict validator が採用した問題（攻方の正解が一意）では
- *   起きないが、安全側に詰みへ向かう手として受け、玉方は最も長く逃れる応手を指す。
- * - `wrong`: 残りの手数以内に詰まない王手（誤王手）と、その筋を続けた王手。玉方は詰まなくなる応手（反証）を指す。
- */
 export type TsumeShogiTurnLine = "main" | "alternative" | "wrong";
 
 export type TsumeShogiSessionTurn = {
@@ -166,10 +161,7 @@ export function isTsumeShogiSessionOnWrongLine(
   return session.turns.some((turn) => turn.line === "wrong");
 }
 
-/**
- * 詰むまでに残っている手数（問題の手数から盤面に指した手を引いたもの）。誤王手の筋で最後の手に王手を続けると、
- * 玉方の応手の分だけ問題の手数を超えるので、0 で止める。
- */
+/** 誤王手の筋では玉方の応手によって指定手数を超えることがあるため、残り手数の下限を0にする。 */
 export function getTsumeShogiSessionRemainingPlies(
   session: TsumeShogiSession,
 ): number {
@@ -179,10 +171,6 @@ export function getTsumeShogiSessionRemainingPlies(
   );
 }
 
-/**
- * 盤面に指した手の数。玉方の応手を待っている手と、詰めた手には玉方の手が無い。
- * 誤王手の筋で最後の手に王手を続けると、玉方の応手の分だけ問題の手数を超える。
- */
 export function countTsumeShogiSessionPlayedPlies(
   session: TsumeShogiSession,
 ): number {
@@ -256,12 +244,6 @@ function reject(
   };
 }
 
-/**
- * 王手を指す。詰めばクリアにする。詰まなければ玉方の応手を決め、盤面に指すのは `playTsumeShogiSessionDefenderReply` に任せる。
- * - 作意の筋で作意どおりの手なら、玉方は作意の応手を指す。
- * - 残りの手数以内に詰まない手なら誤王手とし、玉方は反証の応手を指す。作意・詰み筋の上から外れた手だけを誤王手に数える。
- * - それ以外（作意ではないが詰む手）は詰み筋として受け、玉方は最も長く逃れる応手を指す。
- */
 function playAttackerCheck(
   session: TsumeShogiSession,
   move: TsumeShogiMove,
@@ -343,7 +325,7 @@ function playAttackerCheck(
   };
 }
 
-/** 判断地点までの手順と、そこで指した誤王手を1つの文字列にする。手順が同じなら判断地点の局面も同じ。 */
+/** 判断地点までの手順が同じなら局面も同じなので、手順を誤王手の重複判定に使える。 */
 function formatWrongCheckKey(
   turnsBeforeDecision: readonly TsumeShogiSessionTurn[],
   wrongCheck: TsumeShogiMove,
@@ -385,6 +367,7 @@ function decideDefenderReply(
   );
   if (refutation) return { line: "wrong", defenderMove: refutation };
 
+  // 作意が一意な問題では通常ここに来ないが、作意外でも詰む手は安全側に最長抵抗を返す。
   const resistance = findTsumeShogiLongestResistance(
     positionAfterAttack,
     remainingAfterAttack,

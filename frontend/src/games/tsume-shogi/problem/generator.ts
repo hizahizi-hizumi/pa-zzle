@@ -161,7 +161,7 @@ function sampleNearMatePosition(
   }
 }
 
-/** 攻方の手番の局面で、`plies` 手より短く詰まず、`plies` 手で詰み、初手で詰む王手が1つだけか。strict validator の前の安い絞り込み。 */
+/** 重い品質検査の前に候補を安価に絞る。 */
 function hasUniqueFirstMove(
   position: TsumeShogiPosition,
   plies: number,
@@ -308,13 +308,7 @@ function validateIdentity(identity: TsumeShogiProblemIdentity): void {
   }
 }
 
-/**
- * identity の seed から逆算で問題を作る。乱数で作った詰み上がり近くの局面から strict validator が採用する1手詰を探し、
- * 王手と応手を1組ずつさかのぼって、各段で strict validator が採用する局面だけを残す。生成条件に初手の王手の数の範囲が
- * あれば、最後の段ではその範囲の局面だけを採る。起点の詰め手の種類があれば、その種類の手で詰める1手詰だけを起点にし、
- * 起点の玉の範囲があれば、その範囲に玉を置いた局面から起点を探す。
- * 同じ identity からは同じ問題を作る。上限までに作れなければ `TsumeShogiGenerationExhaustedError` を投げる。
- */
+/** 乱数で作った1手詰から王手と応手を逆算し、各段で品質検査を通った候補だけを次の起点にする。 */
 export function generateTsumeShogiProblem(
   identity: TsumeShogiProblemIdentity,
 ): TsumeShogiGeneratedProblem {

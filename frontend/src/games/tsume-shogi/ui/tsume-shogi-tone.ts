@@ -2,7 +2,6 @@
 export const tsumeShogiBoardSurfaceColor = "#e5b86a";
 
 export const tsumeShogiToneClassNames = {
-  /** 盤の天面の、木目の画像の平均の色（`tsumeShogiBoardSurfaceColor`）。画像が読み込まれる前の盤と、木目を省く小さな図の盤に使う。 */
   boardSurface: "bg-[#e5b86a]",
   boardShadow:
     "shadow-[0_1px_1px_rgb(50_28_8/0.4),0_6px_10px_-2px_rgb(45_22_5/0.35),0_22px_40px_-6px_rgb(45_22_5/0.45)] dark:shadow-[0_1px_1px_rgb(0_0_0/0.8),0_8px_14px_rgb(0_0_0/0.7),0_26px_48px_rgb(0_0_0/0.8)]",
@@ -55,7 +54,7 @@ export const tsumeShogiToneClassNames = {
   handRejected: "bg-[#8a3a18]/25",
   handHover: "not-aria-disabled:not-aria-pressed:hover:bg-[#3b230b]/10",
   refutationText: "text-[#6b5a48] dark:text-[#b8a690]",
-  /** キーボード操作の枠。暗い線と明るい線の二重線にし、どの木目の上でも見えるようにする。升の地は上書きしない。 */
+  /** 明暗のある木目の上でもフォーカスを見分けられるようにする。 */
   focusRing:
     "focus-visible:outline-[#1a1410] focus-visible:shadow-[0_0_0_2px_rgb(255_248_232)]",
   promotionPicker:

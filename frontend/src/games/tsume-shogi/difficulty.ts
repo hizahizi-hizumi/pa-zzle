@@ -20,10 +20,7 @@ import {
 
 export type TsumeShogiDifficulty = DifficultyLevel;
 
-/**
- * 生成条件で初手の王手の数を上に絞らないときの上端。生成条件は identity と seed に残るので、無限大ではなく整数で表す。
- * 初手の王手の数がこれを超える問題は生成でも現れない。
- */
+/** 生成条件はidentityとseedに残るため、上限を無限大ではなく整数で表す。 */
 const UNBOUNDED_GENERATION_ROOT_CHECKS = 99;
 
 export type TsumeShogiLevelCombination = {
@@ -140,11 +137,7 @@ const levelGenerationPlies = [3, 5] as const satisfies readonly Exclude<
   1
 >[];
 
-/**
- * レベルの候補を足すために、逆算の起点を絞った生成条件。この条件の候補は、条件を挙げたレベルにだけ採る。
- * レベル1 は起点の1手詰の多くが駒打ちで、最終手が駒打ちの問題に偏るので、盤上の駒を動かして詰める1手詰を起点にした
- * 3手詰を足す（同じ起点の5手詰は、レベル1 に分類される候補が少ない）。
- */
+/** 最終手の駒打ちへの偏りを抑える。5手詰はレベル1に分類された候補が27件中2件だったため足さない（詰将棋難易度.md §9）。 */
 const supplementalGenerationConditions: Partial<
   Record<TsumeShogiDifficulty, readonly TsumeShogiGenerationConditions[]>
 > = {

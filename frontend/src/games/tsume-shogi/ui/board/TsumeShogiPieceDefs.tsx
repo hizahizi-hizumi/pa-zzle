@@ -25,11 +25,11 @@ const pieceTypes = [
 const TSUGE_GRAIN_OPACITY = 0.06;
 const TSUGE_FIGURE_OPACITY = 0.08;
 
-/** 柘植の木目の1枚の大きさ（駒の座標 0.1mm）。駒2枚分ほどにし、模様ごとに位置をずらして同じ模様が並ばないようにする。 */
+/** 駒の座標は0.1mm単位。 */
 const TSUGE_TILE_WIDTH = 600;
 const TSUGE_TILE_HEIGHT = 660;
 
-/** 柘植の木目の模様の向き（度）と位置（0.1mm）。柾目がわずかに傾き、位相がずれて、同じ模様が並ばないようにする。 */
+/** 回転角は度、位置は駒の座標0.1mm単位。 */
 const tsugeFaceVariants = [
   { rotate: -4, x: 0, y: 0 },
   { rotate: 2, x: 137, y: 61 },
@@ -43,7 +43,7 @@ const tsugeFaceVariants = [
 
 const liftedShadowKinds = ["ambient", "core"] as const;
 type LiftedShadowKind = (typeof liftedShadowKinds)[number];
-/** 持ち上げた駒の影のぼけ（駒の座標 0.1mm）。盤から遠い影ほど大きくぼける。 */
+/** ぼけの幅は駒の座標0.1mm単位。 */
 const liftedShadowBlurs = {
   ambient: 16,
   core: 6,
@@ -112,7 +112,7 @@ export function TsumeShogiPieceDefs({ children }: TsumeShogiPieceDefsProps) {
 
   return (
     <TsumeShogiPieceDefsContext value={ids}>
-      {/* 塗りを参照できるよう、描画はするが大きさを持たない svg に置く（display: none では参照できない端末がある）。 */}
+      {/* 画面に出さず、描画側から塗りの定義を参照できるようにする。 */}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute size-0 overflow-hidden"

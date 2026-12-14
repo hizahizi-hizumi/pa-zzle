@@ -38,15 +38,12 @@ const alternativeOnLastTurn = createTsumeShogiPosition(
   { gold: 1 },
 );
 
-/** ▲2一飛打で詰む。▲3一飛打も、2一への合駒を ▲同飛と取れば詰むので、無駄合を数えなければ詰む。 */
+/** 合駒を取って詰む筋があるため、合駒の扱いによって余詰になる局面を選ぶ。 */
 const futileInterposition = createTsumeShogiPosition("8k/8p/6NG1/9/9/9/9/9/9", {
   rook: 1,
 });
 
-/**
- * ▲6三角成 △5一玉 ▲4一飛打 の3手詰。2手目の △6一玉 も3手で詰むが、合駒を逃れに数えると駒余りになるので作意は △5一玉。
- * 合駒を逃れに数えなければ △6一玉 ▲8一飛打 も駒余りにならず、作意が入れ替わる。
- */
+/** 合駒の扱いによって駒余りの優先順位が変わり、作意が入れ替わる局面を選ぶ。 */
 const mainLineSwapsIgnoringInterposition = createTsumeShogiPosition(
   "4B4/4k4/2Gr1g3/9/5B3/9/9/9/9",
   {},

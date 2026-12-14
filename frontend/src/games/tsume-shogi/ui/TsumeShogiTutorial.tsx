@@ -58,7 +58,6 @@ import {
 type TsumeShogiTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
-  /** 開いたときの進行。渡さなければ入口から始める。閉じる・もう一度では、渡した進行によらず始めからにする。 */
   initialProgress?: TsumeShogiTutorialProgress;
   onClose: () => void;
 };
@@ -68,7 +67,7 @@ type TsumeShogiTutorialProgress = TutorialProgress<
   TsumeShogiTutorialBoardState
 >;
 
-/** 玉方が応じて次の手順へ進んでから、次の印を付けるまでの間。玉が動き終えるのを見届けてから、次の印に替える。 */
+/** 玉の移動が終わる前に次の印を出さないための間合い。 */
 const NEXT_STEP_CUE_DELAY_MS = 450;
 
 const promotionMessage: TutorialMessage = {
@@ -115,10 +114,8 @@ export function TsumeShogiTutorial({
   const [progress, setProgress] = useState<TsumeShogiTutorialProgress>(
     () => initialProgress ?? startTutorial(tsumeShogiTutorial),
   );
-  // 盤面の操作の知らせ。最初からやり直しても前の回と重ならない `id` を振る。
   const [operation, setOperation] = useState<TsumeShogiOperation | null>(null);
   const operationIdRef = useRef(0);
-  // 待ったで盤面に戻ってきた最後の組。指し直したときのように動かして見せない。
   const [restoredTurn, setRestoredTurn] =
     useState<TsumeShogiSessionTurn | null>(null);
   const [steppedProgress, setSteppedProgress] =
@@ -143,7 +140,6 @@ export function TsumeShogiTutorial({
   const session = progress.boardState;
   const sessionPhase = getTsumeShogiSessionPhase(session);
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 手順を進めた直後は、玉が動き終えるのを見届けてから次の印を付ける。
   const cueWaiting =
     playing && progress === steppedProgress && cueReadyProgress !== progress;
   const hintShown = playing && !guiding && hintRequestedTurns === session.turns;
@@ -229,6 +225,7 @@ export function TsumeShogiTutorial({
         next.boardState,
       );
       if (operationType) {
+        // やり直しても前の回の操作IDと重ならないようにする。
         operationIdRef.current += 1;
         setOperation({ id: operationIdRef.current, type: operationType });
       }

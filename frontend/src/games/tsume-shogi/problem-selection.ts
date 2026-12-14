@@ -11,7 +11,7 @@ import {
   toTsumeShogiPooledProblem,
 } from "@/games/tsume-shogi/problem/problem-pool";
 
-/** 問題集は生成時に strict validator・難易度分析・分類を済ませてあるので、プレイ時には生成・探索・分析を走らせない。 */
+/** 問題選択時の探索コストを避けるため、検証・分析済みの問題集を使う。 */
 export function selectTsumeShogiProblemForDifficulty(
   difficulty: TsumeShogiDifficulty,
   seed: ProblemSeed,

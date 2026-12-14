@@ -38,7 +38,6 @@ export type TsumeShogiProblemText = {
   mainLine: readonly string[];
 };
 
-/** 生成器が扱う手数。1手詰は通常の難易度の手数としては扱わないが、逆算の起点として作る。 */
 export const tsumeShogiGenerationPlies = [1, 3, 5] as const;
 
 export type TsumeShogiGenerationPlies =
@@ -260,12 +259,7 @@ export function isTsumeShogiRecordedProblemIdentity(
   });
 }
 
-/**
- * 記録から読み戻した値が、作業の量として読めるかを確かめる。
- * 手数は正の奇数で、初手の王手は作意の初手があるので1以上。深い紛れはもっともらしい誤王手に含まれ、
- * もっともらしい誤王手は誤王手なので、どの判断地点でも王手の数より少ない（初手以外の判断地点の王手の数は持たないので、
- * 和どうしの大小までは確かめない）。生成器の版が今と違う記録も読めるよう、手数は今の生成器の範囲に限らない。
- */
+/** 旧版の生成器の記録も読めるよう手数の範囲を限定しない。初手以外の王手数を持たないので、王手数と誤王手数の合計同士は比較できない。 */
 export function isTsumeShogiSolveWorkload(
   value: unknown,
 ): value is TsumeShogiSolveWorkload {
@@ -307,10 +301,7 @@ export function isTsumeShogiRootCheckRange(
   );
 }
 
-/**
- * 問題として遊べるかを確かめる。
- * 攻方の正解が一意かなどの品質は生成時の strict validator が確かめる。
- */
+/** 攻方の正解の一意性など、出題の品質検査は生成時のstrict validatorに委ねる。 */
 export function assertTsumeShogiProblem(problem: TsumeShogiProblem): void {
   const { initialPosition, plies, mainLine } = problem;
   if (!Number.isInteger(plies) || plies < 1 || plies % 2 === 0) {

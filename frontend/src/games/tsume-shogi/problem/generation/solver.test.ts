@@ -16,10 +16,7 @@ const fivePly = createTsumeShogiPosition("7k1/9/5S3/8+B/5P3/9/9/9/9", {
   pawn: 1,
 });
 
-/**
- * ▲2三飛成の後、玉方のどの応手も次の1手で詰む（同じ3手）。△1一玉の後だけ ▲1二銀打で持駒を使い切って詰められ、
- * ほかの応手では持駒の銀が残る。
- */
+/** 同じ手数で逃れる応手の中から、持駒を使い切る作意を選ぶための局面。 */
 const leftoverTieBreak = createTsumeShogiPosition("7k1/9/5R2B/9/5L3/9/9/9/9", {
   silver: 1,
 });

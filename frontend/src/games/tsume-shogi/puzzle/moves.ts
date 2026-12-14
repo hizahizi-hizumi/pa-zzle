@@ -28,8 +28,6 @@ import {
   wrapEnginePosition,
 } from "@/games/tsume-shogi/puzzle/position";
 
-/** 合法性（二歩・打歩詰・行き所のない駒・自玉への王手放置）は `tsshogi` の判定に任せる。 */
-
 export type TsumeShogiMove =
   | {
       kind: "board";
@@ -128,10 +126,6 @@ export type TsumeShogiIllegalDropReason =
   | "double-pawn"
   | "pawn-drop-mate";
 
-/**
- * 手番側が持駒を打てないわけ。打てる手と、ここに挙げないわけで打てない手（自玉への王手を残す手）は `null`。
- * わけが重なるときは、駒のある升・行き所のない段・二歩・打歩詰の順に1つを返す。
- */
 export function findTsumeShogiIllegalDropReason(
   position: TsumeShogiPosition,
   move: Extract<TsumeShogiMove, { kind: "drop" }>,

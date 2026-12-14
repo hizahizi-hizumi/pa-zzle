@@ -32,13 +32,11 @@ const promotingMoves = {
   { from: number; to: { file: number; rank: number } }
 >;
 
-/**
- * 攻方の駒を5筋に置き、上の3段へ成って動かした後の駒。玉方の玉は動きの線に乗らない2九に置く。
- */
 function promoteByProduction(type: keyof typeof sfenLetters) {
   const { from, to } = promotingMoves[type];
   const rows = Array.from({ length: 9 }, () => "9");
   rows[from - 1] = `4${sfenLetters[type]}4`;
+  // テスト対象の駒の動きを妨げない位置に玉を置く。
   rows[8] = "7k1";
   const position = createTsumeShogiPosition(rows.join("/"), {});
   const move: TsumeShogiMove = {

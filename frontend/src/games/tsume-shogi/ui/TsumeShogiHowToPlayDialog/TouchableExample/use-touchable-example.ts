@@ -28,12 +28,7 @@ type TsumeShogiTouchableExample = {
   completeClearAnimation: () => void;
 };
 
-/**
- * 触れる例の状態。本番のプレイフックと同じく、攻方の手の後は間を置いて玉方の応手を盤面に指し、詰ませたら詰みの演出を見せる。
- * 音は本番と同じフックで、本番と同じ操作の知らせから鳴らす。詰ませた例では、本番と同じ詰みの音を鳴らす。
- * `example` から例を作るのは最初の描画のときだけで、変わっても例を作り直さない。
- * 押すたびに、指した手が最初の姿と違うかを例を並べる面に知らせ、最初の姿に戻すときは、面が例を作り直す。
- */
+/** 例は初期描画で作り、親が初期状態に戻すときは再マウントする。 */
 export function useTouchableExample(
   example: TsumeShogiHowToPlayExample,
 ): TsumeShogiTouchableExample {

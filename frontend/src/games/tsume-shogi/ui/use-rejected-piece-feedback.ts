@@ -26,7 +26,6 @@ const rejectedPieceShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-/** 動きを減らす設定で、選んでいた駒の地を変えておく時間。揺れと同じくらいの短さにする。 */
 const REJECTED_PIECE_FLASH_MS = 240;
 
 export function useRejectedPieceFeedback(

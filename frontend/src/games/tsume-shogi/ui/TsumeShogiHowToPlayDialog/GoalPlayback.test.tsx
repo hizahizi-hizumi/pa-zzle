@@ -96,7 +96,7 @@ describe("GoalPlayback", () => {
     });
 
     test("時間が経つと作意を指していき、詰んだ姿で止めること", () => {
-      // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
+      // 詰み演出の長さは詰んだ姿を描いてから決まるため、actを分ける。
       act(() => {
         vi.advanceTimersByTime(playbackMs);
       });
@@ -138,7 +138,7 @@ describe("GoalPlayback", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
-      // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
+      // 詰み演出の長さは詰んだ姿を描いてから決まるため、actを分ける。
       act(() => {
         vi.advanceTimersByTime(playbackMs);
       });

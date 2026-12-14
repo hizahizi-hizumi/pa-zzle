@@ -182,7 +182,6 @@ function getCueOwners(cue: string): string[] {
   );
 }
 
-/** 盤の中を覆う間、覆いから抜いている盤の升。盤の外の抜く所（一言の欄など）は除く。 */
 function getSpotlit(): string[] {
   return Array.from(
     document.querySelectorAll("[data-tutorial-spotlight]"),

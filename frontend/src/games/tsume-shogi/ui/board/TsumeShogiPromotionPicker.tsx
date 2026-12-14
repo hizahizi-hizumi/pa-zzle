@@ -24,7 +24,6 @@ const promotedPieceTypes: Partial<
 type TsumeShogiPromotionPickerProps = {
   to: TsumeShogiSquare;
   pieceType: TsumeShogiPieceType;
-  /** 成（`promote`）・不成（`keep`）を押したときの受け口。盤の升と同じ記録を共有し、続けて素早く押しても押した方で受ける。 */
   optionTapHandlers: { promote: TapHandlers; keep: TapHandlers };
   optionMarks?: { promote?: ReactNode; keep?: ReactNode };
 };

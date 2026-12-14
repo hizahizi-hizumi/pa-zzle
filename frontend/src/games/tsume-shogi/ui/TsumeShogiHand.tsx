@@ -27,10 +27,6 @@ type TsumeShogiHandProps = {
   rejection: TsumeShogiRejection | null;
   leadingAction?: ReactNode;
   layout?: "standard" | "wide";
-  /**
-   * チュートリアルで次に押す持駒の印。駒台の駒は盤の升より大きく、指が盤の駒を隠さないので、輪郭に指を添える。
-   * `recallId` は印の線を短く濃くし直す合図。本番では渡さない。
-   */
   tutorialMark?: {
     pieceType: TsumeShogiHandPieceType;
     recallId: number | null;
@@ -104,7 +100,7 @@ export function TsumeShogiHand({
                 size="hand"
                 lifted={selected}
               />
-              {/* 枚数は駒に重ねず、駒の右下の外に添える。1枚でも欄の幅を取り、枚数が変わっても並びをずらさない。 */}
+              {/* 枚数が変わっても駒の並びがずれないよう、1枚でも欄を確保する。 */}
               <span
                 className={cn(
                   "w-[1ch] self-end text-play-meta tabular-nums",

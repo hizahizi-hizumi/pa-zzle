@@ -89,7 +89,6 @@ export type TsumeShogiPlayedMove = {
   move: TsumeShogiMove;
   pieceType: TsumeShogiPieceType;
   promotable: boolean;
-  /** 持駒を打った手で、同じ升へ盤上の同じ種類の駒も動けたか（棋譜に「打」を付ける手）。 */
   dropAmbiguous: boolean;
   line: TsumeShogiTurnLine;
 };
@@ -214,10 +213,8 @@ export type TsumeShogiPlay = GamePlay<
     boardPieces: readonly TsumeShogiBoardPiece[];
     attackerHand: TsumeShogiHand;
     shownMoves: readonly TsumeShogiPlayedMove[];
-    /** 盤上の駒ごとの、指し手で変わらない識別（升の key から）。駒ごとの木目の位置を決める。 */
     boardPieceIds: ReadonlyMap<string, string>;
     precedingMoveTo: TsumeShogiSquare | null;
-    /** 待った・盤面を戻すで、最後の組として盤面に戻ってきた手を見せている。指し直したときのように動かして見せない。 */
     shownMovesRestored: boolean;
     selection: TsumeShogiSelection | null;
     promotionChoice: TsumeShogiPromotionChoice | null;
@@ -338,7 +335,6 @@ export function useTsumeShogiPlay(
   );
 
   // 攻方の着手は玉方の応手を決める探索を伴い重いので、updater（StrictMode では2回呼ばれる）の中では求めない。
-  // 操作のときに表示中の session から1回だけ求め、その間に session が変わっていなければ反映する。
   const playAttackerOperation = useCallback(
     (operate: (current: TsumeShogiSession) => TsumeShogiSession) => {
       const next = operate(session);

@@ -29,11 +29,7 @@ export const glyphSizeClassNames = {
   movement: "aspect-[352/386] h-6",
 } as const;
 
-/**
- * 駒の絵の中の、動かす対象の要素。指した駒の移動や、着手させなかったときの揺れは、駒を囲む HTML の要素ではなくこの要素を動かす。
- * HTML の要素を動かすと、動いている間だけ別の層で描かれ、動き終えた瞬間に画素の丸めの分だけ位置が飛ぶ端末がある。
- * 座標は駒の絵の単位（升の幅が `TSUME_SHOGI_SQUARE_WIDTH`、高さが `TSUME_SHOGI_SQUARE_HEIGHT`）で、原点は升の中心。
- */
+/** 座標は駒の絵の単位（升の幅・高さはTSUME_SHOGI_SQUARE_WIDTH/HEIGHT）、原点は升の中心。 */
 export const pieceMotionAttribute = "data-piece-motion";
 export const pieceMotionSelector = `[${pieceMotionAttribute}]`;
 

@@ -22,13 +22,6 @@ export type TsumeShogiExampleCaptionReason = {
   ruleReason: string | null;
 };
 
-/**
- * 例の下に添える1行。
- * - `legend`: 盤面の札の ✓ / ✕ の意味。盤面に出ている札の記号だけを並べる。
- * - `verdict`: 試した手か、手がかりで示す手の判定。`labels` は、同じ場所に出しうる ✓ と ✕ の言葉の組で、
- *   共通の判定の部品がいちばん長い言葉の幅で場所を取るのに使う。
- * - `text`: その例で起きること。
- */
 export type TsumeShogiExampleCaptionLine =
   | {
       type: "legend";
@@ -65,10 +58,7 @@ const playableLabels = {
   board: { allowed: "指せる", disallowed: "指せない" },
 } as const satisfies Record<"drop" | "board", HowToPlayVerdictLabels>;
 
-/**
- * 指した後の言葉。指した後の盤面で同じ手が指せるとは限らないので、試した手の結果として言う。
- * ✕ の言葉は試す前と同じにし、言葉の組の幅を試す前とそろえる。
- */
+/** 試す前後で言葉の組の幅をそろえるため、✕側の文言は変えない。 */
 const playedLabels = {
   drop: { allowed: "打てた", disallowed: "打てない" },
   board: { allowed: "指せた", disallowed: "指せない" },
@@ -96,7 +86,7 @@ function describeReason(
     : { reason: text, ruleReason: null };
 }
 
-/** 着手させなかった手の判定。試した手は、着手させなかった直前の局面（盤面は変わらない）で、わけを求める。 */
+/** 着手失敗では盤面が変わらないので、現在の局面から拒否理由を求められる。 */
 function describeRejection(
   board: TsumeShogiExampleBoard,
   caption: TsumeShogiExampleCaption,
@@ -245,10 +235,7 @@ function toVerdictLine(
   return { type: "verdict", allowed: true, labels, ...noReason };
 }
 
-/**
- * 例の下に出しうる行。どの行に替えても周りを動かさないよう、言葉の層に重ねて、いちばん大きい行の場所を取るのに使う。
- * 着手させなかった手と指した手の判定は、どの例でも出しうる。
- */
+/** 言葉を替えても周囲が動かないよう、最大の行の場所を先に確保するために使う。 */
 export function listTsumeShogiExampleCaptionLines(
   example: TsumeShogiHowToPlayExample,
 ): TsumeShogiExampleCaptionLine[] {

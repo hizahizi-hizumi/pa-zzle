@@ -9,10 +9,7 @@ import {
 } from "@/games/tsume-shogi/puzzle/position";
 import type { TsumeShogiSelection } from "@/games/tsume-shogi/session/session";
 
-/**
- * 盤の右上の隅から切り出して見せる範囲。1筋から `files` 筋まで、一段目から `ranks` 段目まで。
- * 切り出した左と下の端は、盤が続くことが分かるよう、升を半分だけ淡く消えていく形で見せる（`HowToPlayBoard`）。
- */
+/** 範囲は1筋・一段目を起点とする。 */
 export type TsumeShogiFigureCrop = { files: number; ranks: number };
 
 export type TsumeShogiExampleCaption =
@@ -23,19 +20,12 @@ export type TsumeShogiExampleCaption =
   | { kind: "forced-promotion" }
   | { kind: "none" };
 
-/**
- * 触れる例。どの例も本番と同じ詰将棋の1問で、本番の session の遷移で動く。
- * - `preludeTurns`: 例を始める前に、作意の頭から指しておく攻方と玉方の手の組の数。
- * - `selection`: 最初から選んでおく駒。選んだ駒の行き先に札を付ける例で使う。
- * - `shownAttacks`: 手がかりで順に示す攻方の手。指せない手も含む。
- * - `showsPieceBox`: 盤の上に、玉方の持駒の札を本番と同じに出す。
- * - `showsStatus`: 盤の下に、本番と同じ直前の手と、この手数では詰まないという知らせの行を出す。
- */
 export type TsumeShogiHowToPlayExample = {
   problem: TsumeShogiProblem;
   crop: TsumeShogiFigureCrop;
   preludeTurns: number;
   selection: TsumeShogiSelection | null;
+  // 着手できない手も手がかりに含める。
   shownAttacks: readonly TsumeShogiMove[];
   showsPieceBox: boolean;
   showsStatus: boolean;
@@ -74,7 +64,7 @@ type ExampleSource = ProblemSource &
 
 const cornerCrop: TsumeShogiFigureCrop = { files: 4, ranks: 4 };
 
-/** 対で並べる例の範囲。2つの盤面を横に並べられるよう、3筋に切り出す。 */
+/** 2つの盤面を横に並べるため、切り出す幅を絞る。 */
 const pairCrop: TsumeShogiFigureCrop = { files: 3, ranks: 4 };
 
 function createExample({
@@ -99,11 +89,7 @@ function createExample({
   };
 }
 
-/**
- * 玉を1二に置き、3三の金を選んだ盤。金の行き先のうち、玉の隣の2つ（2二・2三）は王手になり、
- * ほかの4つ（4二・3二・4三・3四）は王手にならない。王手の升は4四の角と2四の飛が守るので、玉は金を取らずに逃げる。
- * 手がかりは、王手にならない後ろの升で弾かれるところを見せる。
- */
+/** 王手した金を玉に取らせず逃がすため、角と飛で金を守る局面にする。 */
 export const checkRuleExample = createExample({
   board: "9/8k/6G2/5B1R1/9/9/9/9/9",
   attackerHand: { gold: 1 },
@@ -142,7 +128,7 @@ export const interpositionExample = createExample({
   caption: { kind: "interposition" },
 });
 
-/** 1一の玉の頭に歩を打つ王手。2三の銀が歩を守り、玉は2一へ逃げられる。 */
+/** 打った歩を銀で守り、玉が逃げられる局面を比較の起点にする。 */
 const pawnDropSource = {
   crop: pairCrop,
   board: "8k/9/7S1/9/9/9/9/9/9",
@@ -171,7 +157,7 @@ export const doublePawnRuleExamples = [
   }),
 ] as const;
 
-/** 左は玉が2一へ逃げられ打てる。右は3二の銀が2一もふさぎ、歩を打つと詰むので打てない（打歩詰）。 */
+/** 右の例だけ銀を追加して玉の逃げ道をふさぎ、打歩詰との違いを作る。 */
 export const pawnDropMateRuleExamples = [
   createExample({ ...pawnDropSource, caption: pawnDropMateCaption }),
   createExample({
@@ -219,10 +205,7 @@ export const dropOperationExample = createExample({
   caption: { kind: "none" },
 });
 
-/**
- * 3三の飛を1三へ動かす王手。成っても成らなくても王手になるので、成るかを選ぶ。成るかの選択肢は2二・1二に出て、1一の玉を隠さない。
- * 龍に成って玉を2一へ追い、2二に金を打って詰む（入口のゴールの盤面と同じ詰み方）。
- */
+/** 成・不成の選択肢が玉を隠さない位置に出るよう、飛の移動元と移動先を選ぶ。 */
 export const promotionOperationExample = createExample({
   board: "8k/9/6R2/9/9/9/9/9/9",
   attackerHand: { gold: 1 },
@@ -240,13 +223,7 @@ export const goalFigure = {
   }),
   crop: { files: 5, ranks: 4 },
 } as const;
-/**
- * 採点の誤王手の数え方の流れ。1一の玉を3三の龍と持駒の銀2枚で攻める3手詰（▲2二銀打 △1二玉 …）の、始まりの盤面から始める。
- * どの王手も龍を動かす手にし、王手した龍が盤に残り、玉と龍が3筋×3段に収まって、どこへ王手して玉がどこへ逃れたかを盤面で読めるようにする。
- * - `wrongCheck`: 誤王手（▲3一龍 △1二玉）。
- * - `continuedCheck`: 誤王手の筋で続けた王手（▲1一龍）。
- * - `otherWrongCheck`: 待ったで戻した盤面からの、別の誤王手（▲1三龍 △2一玉）。
- */
+/** 王手した龍を盤に残し、玉と龍が小さなコマに収まる局面で反証を見比べられるようにする。 */
 export const wrongCheckFlowFigure = {
   problem: createProblem({
     board: "8k/9/6+R2/9/9/9/9/9/9",
