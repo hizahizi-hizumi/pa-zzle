@@ -26,7 +26,6 @@ type ParkingJamTouchableExample = {
   ) => void;
 };
 
-/** 例は解き終える問題ではないので、最後の車でもクリア音は鳴らさない。 */
 export function useTouchableExample(
   definition: ParkingJamHowToPlayExample,
 ): ParkingJamTouchableExample {
