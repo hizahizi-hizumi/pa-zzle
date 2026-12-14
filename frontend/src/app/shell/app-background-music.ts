@@ -52,7 +52,6 @@ const appBackgroundMusicTracks: AppBackgroundMusicTracks = {
 
 const sceneGains = {
   home: 1,
-  // プレイ中は操作の効果音が頻繁に鳴るので、曲を -6 dB 下げる。下げた分で、操作の効果音の多くが曲の大きい箇所でも
   play: 0.5,
   result: 1,
 } as const satisfies Record<Exclude<AppBackgroundMusicScene, "silent">, number>;
@@ -139,8 +138,7 @@ export function useAppBackgroundMusic(): void {
   const gain = music?.gain;
   const previousScene = useRef<AppBackgroundMusicScene | null>(null);
 
-  // 流しうる曲は先に読み込み、画面を移ったときに待たせない。今の画面の曲のあとは、ホームから難易度を選んでプレイに入るときに
-  // 間に合うようプレイ中の曲を、最後にプレイを終えるまでに要る結果の曲を読み込む。
+  // 画面を移ったときに曲の読み込みを待たせないよう、必要になる順に先に読み込み始める。
   useEffect(() => {
     const { home, play, result } = appBackgroundMusicTracks;
     prepareBackgroundMusic([home, play, result]);

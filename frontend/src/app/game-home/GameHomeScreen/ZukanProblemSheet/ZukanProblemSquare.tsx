@@ -84,7 +84,7 @@ function ZukanProblemSquareContent({
       // 押す・矢印キーの操作は台紙がまとめて受けるので、マス自身はイベントを持たない。
       type="button"
       data-index={index}
-      // 押していく演出が押し方を決められるよう、変化したマスに今の段階と段階が上がったか、ピースの形を持たせる。
+      // `readZukanStamp` と `playZukanStamp` が押す演出に必要な情報を DOM から読むため。
       data-piece-shape={pieceShape}
       data-change-stage={changeStage ?? undefined}
       data-change-level={stamp?.level}

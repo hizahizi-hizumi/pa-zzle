@@ -57,10 +57,7 @@ const WIDE_SHEET_WIDTH_PX = 664;
 
 const SHEET_SURROUNDINGS_MIN_HEIGHT_PX = 240;
 
-/**
- * 画面の高さ `viewportHeightPx` でゲームのホームを開いたときに、台紙が見せられる高さ（px）の上限。
- * 台紙をどの行から見せて開けるかを、開く前に求めるのに使う。実際より低く見積もると、開いたときに台紙をその行まで送れない。
- */
+/** 見える高さを実際より低く見積もると、開いた台紙で到達できない行から開くことになるため、過小評価を避ける。 */
 export function estimateZukanSheetMaxVisibleHeightPx(
   viewportHeightPx: number,
 ): number {

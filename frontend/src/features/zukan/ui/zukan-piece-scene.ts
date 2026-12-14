@@ -15,7 +15,6 @@ import {
   ZUKAN_PIECE_MATERIAL,
 } from "@/features/zukan/ui/zukan-piece-material";
 
-/** 結果のピースを立体で描く場面。1つの WebGL の文脈を持ち、`dispose` で文脈ごと手放す。 */
 export type ZukanPieceScene = {
   render(turn: number): void;
 
@@ -31,7 +30,7 @@ type ZukanPieceSceneOptions = {
   faceColor: string;
 };
 
-/** 画面の縦に対する視野の角度（度）。遠くから狭く見て、平面のピースとほとんど同じ見え方にする。 */
+/** 平面のピースに近い見え方にするため、遠くから狭く見る。 */
 const FIELD_OF_VIEW_DEG = 16;
 /** 描く範囲の半分の大きさ。平面のピースの SVG と同じく、ピースの1辺の2倍の正方形を描く。 */
 const VIEW_HALF = 1;
@@ -108,14 +107,14 @@ void main() {
 
   vec3 srgb = toSrgb(color);
 
-  // 面の広く淡い階調。窓の光は画面に対して決まっているので、画面の上の位置で引く。
+  // 窓の光は画面に対して固定されるため、視点座標で階調を引く。
   vec2 p = vViewPos.xy - uCenter.xy;
   vec2 axis = uAxisTo - uAxisFrom;
   float t = clamp(dot(p - uAxisFrom, axis) / dot(axis, axis), 0.0, 1.0);
   srgb = mix(srgb, vec3(1.0), uFaceLight * max(0.0, 1.0 - 2.0 * t));
   srgb = mix(srgb, vec3(0.0), uFaceShade * max(0.0, 2.0 * t - 1.0));
 
-  // 面取りは、光へ向く側に明るい稜線、背く側に細い陰。上の辺と下の辺の面取りで、平面のピースの帯と同じ濃さになる。
+  // 上下辺の面取りが平面のピースの帯と同じ濃さになるよう正規化する。
   if (!cap && !wall) {
     float toward = ndl - uLight.z;
     srgb = mix(srgb, vec3(1.0), uBevelLight * clamp(toward / uBevelToward, 0.0, 1.0));
@@ -129,7 +128,7 @@ function readCssColor(color: string): Vector3 {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
-  // 既定の画布は GPU に置かれ、そこから読み出す間は主スレッドが止まるので、読み出し用の画布にする。
+  // GPU からの同期読み出しを避けるため、頻繁に読み出すことを示す。
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (context === null) return new Vector3(0.5, 0.5, 0.5);
   context.fillStyle = color;
@@ -217,10 +216,6 @@ function gpuDrawn(
   });
 }
 
-/**
- * ピースを立体で描く場面を作る。WebGL が使えなければ `null`。
- * 正面を向いた姿が、同じ大きさの平面のピース（`ZukanPieceSurface`）と重なるように見る。
- */
 export function createZukanPieceScene(
   canvas: HTMLCanvasElement,
   { path, faceColor }: ZukanPieceSceneOptions,
@@ -298,6 +293,7 @@ export function createZukanPieceScene(
       geometry.dispose();
       shader.dispose();
       renderer.dispose();
+      // この場面が専有する WebGL の文脈も手放す。
       renderer.forceContextLoss();
     },
   };

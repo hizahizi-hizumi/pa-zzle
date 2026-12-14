@@ -13,11 +13,6 @@ function toSrgb(color: string): string | null {
   return `rgb(${red}, ${green}, ${blue})`;
 }
 
-/**
- * 共通ヘッダー・プレイの地・タイトルのうち、最後に描かれた面をブラウザの色にも使う。
- * 面が CSS 変数 `--browser-bottom-paint` で下の端の色を別に示していれば、画面の下の端の面（`--browser-surface-bottom`）はその色にする。
- * 示す変数を書き出す変数と分けるのは、`html` に書き出した値が面へ継がれて、面の示した色に見えないようにするため。
- */
 export function useBrowserSurface() {
   useEffect(() => {
     const root = document.documentElement;
@@ -49,6 +44,7 @@ export function useBrowserSurface() {
       const paintStyle = getComputedStyle(paint);
       const color = toSrgb(paintStyle.backgroundColor);
       if (!color) return;
+      // 入力と出力の CSS 変数を分け、`html` に書き出した値が面へ継がれても再び入力として読まないようにする。
       const declaredBottom = paintStyle
         .getPropertyValue("--browser-bottom-paint")
         .trim();

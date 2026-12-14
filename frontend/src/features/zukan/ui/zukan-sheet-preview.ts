@@ -17,9 +17,8 @@ export type ZukanSheetPreview = {
   statuses: readonly ZukanProblemStatus[];
   columnCount: number;
   rowCount: number;
-  /** 初めに見せる行。最後に解いた問題のあたりが見える所。台紙の上から数えた 0 始まりの位置。 */
+  /** 台紙の先頭を 0 とする行の位置。 */
   firstRow: number;
-  /** ゲームのホームが台紙を見せ始められる、最後の行。台紙は、末尾の行を見せる範囲の下端より上へは送れない。 */
   lastOpenableRow: number;
   appearanceKey: string;
 };
@@ -33,7 +32,6 @@ export type ZukanSheetArea = {
 
 export type ZukanSheetLayer = "sheet" | "grooves";
 
-// 台紙のピースの間の溝の色と、解いていないピースの色。台紙の背景の色と、`untouched`・`attempted` の塗りに合わせる。
 const GROOVE_COLOR = "oklch(1 0 0)";
 const UNSOLVED_COLORS = {
   untouched: "oklch(0.95 0 0)",
@@ -44,13 +42,13 @@ export type ZukanSheetColors = Readonly<
   Partial<Record<ZukanProblemStatus, string>>
 >;
 
-/** 状態ごとの色。解いた問題の色は評価段階のトークンで、キャンバスには値を渡すので、今の値を読む。 */
 export function readZukanSheetColors(
   statuses: readonly ZukanProblemStatus[],
 ): ZukanSheetColors {
   const colors: Partial<Record<ZukanProblemStatus, string>> = {
     ...UNSOLVED_COLORS,
   };
+  // キャンバスに渡す評価色には CSS トークンの実値が必要なので、現在の値を読む。
   const style = getComputedStyle(document.documentElement);
   for (const status of new Set(statuses)) {
     colors[status] ??= style.getPropertyValue(`--grade-${status}`).trim();
@@ -96,11 +94,7 @@ function listPiecesInArea(
   return positions;
 }
 
-/**
- * 台紙の `area` を、`context` のキャンバスいっぱいに描く。範囲の縦と横の比がキャンバスと違えば、絵を縦か横に伸ばす。
- * `rows` を渡すと、その行（0 始まり、`end` は含まない）のピースだけを描く。キャンバスは空けずに重ねて描くので、行を分けて何回かで描ける。
- * 隣り合うピースは同じ線で接するので、ピースを1枚ずつ塗って溝を引いても、全部を塗ってから全部の溝を引いても、行を分けて描いても同じ絵になる。描く回数を減らすため、同じ色のピースをまとめて塗り、溝はまとめて引く。
- */
+/** 隣り合うピースは同じ線で接するので、同じ色の塗りと溝をまとめて描き、描く回数を減らす。 */
 export function paintZukanSheet(
   context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   preview: Pick<ZukanSheetPreview, "statuses" | "columnCount">,
@@ -150,7 +144,7 @@ export function paintZukanSheet(
   context.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/** 絵を描いて画像のデータにするのに要るもの。別のスレッドへ渡せる値だけで持つ。 */
+/** Worker に渡すため、構造化複製できる値だけで持つ。 */
 export type ZukanSheetRasterRequest = {
   statuses: readonly ZukanProblemStatus[];
   columnCount: number;
@@ -200,7 +194,6 @@ export async function encodeZukanSheet(
 
 type RasterReply = { id: number; blob: Blob | null };
 
-/** 絵を描くスレッドの数の上限。全ゲームの絵を手分けして描き、早く揃える。 */
 const MAX_RASTER_WORKER_COUNT = 3;
 
 let rasterWorkers: Worker[] | null | undefined;
@@ -255,6 +248,7 @@ function encodeInWorker(
   const id = nextRequestId++;
   return new Promise((resolve) => {
     pendingReplies.set(id, resolve);
+    // 全ゲームの絵を早く揃えるため、複数の Worker に分けて描く。
     workers[id % workers.length]?.postMessage({ id, request });
   });
 }
@@ -264,11 +258,7 @@ export type ZukanSheetPicture = {
   release: () => void;
 };
 
-/**
- * 台紙の `area` を、幅 `widthPx`・高さ `heightPx` の画像に描く。描けなければ `null`。
- * 描いて PNG にするのは、画面を動かすスレッドを止めないよう、別のスレッドで行う。別のスレッドを使えない環境では、空いている時間に行う。
- * 同じ URL の画像は、画面のどこに何枚並べても、ここで読み解いた1枚を使い回す。読み解き終えてから返すので、並べた画像が読み解くまで空に見えることが無い。
- */
+/** 画面を動かすスレッドを塞がないよう、描画と PNG 化は Worker で行う。使えなければ空いている時間に行う。 */
 export async function rasterizeZukanSheet(
   preview: Pick<ZukanSheetPreview, "statuses" | "columnCount">,
   area: ZukanSheetArea,
@@ -303,6 +293,7 @@ export async function rasterizeZukanSheet(
   let image: HTMLImageElement | null = new Image();
   image.src = url;
   try {
+    // 並べた画像が読み解くまで空に見えないよう、復号完了を待つ。
     await image.decode();
   } catch {
     URL.revokeObjectURL(url);
@@ -317,7 +308,7 @@ export async function rasterizeZukanSheet(
   };
 }
 
-/** 作り置く絵の元の数の上限。ゲームの数と、画面の向きを変えたときの分を持てる数にする。 */
+/** 14ゲームそれぞれについて画面の向きが変わった場合の分も持てる程度の容量を取る。 */
 const MAX_PREVIEW_COUNT = 32;
 const previews = new Map<string, ZukanSheetPreview>();
 
@@ -342,6 +333,7 @@ export function getZukanSheetPreview(
             rowCount - columnCount,
           ),
         );
+  // 台紙の末尾が見える範囲の下端より上に来ないよう、開ける行を制限する。
   const lastOpenableRow = Math.max(
     0,
     rowCount -

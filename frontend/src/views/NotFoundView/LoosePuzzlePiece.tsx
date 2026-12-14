@@ -8,7 +8,7 @@ import {
 } from "@/views/NotFoundView/useSnapPiece";
 
 type LoosePuzzlePieceProps = {
-  /** ピースに印刷された絵柄。盤面と同じ座標で描く。 */
+  /** 絵柄は盤面と同じ座標系で描く。 */
   children: ReactNode;
   label: string;
   onStatusChange: (status: SnapPieceStatus) => void;

@@ -38,7 +38,6 @@ afterEach(() => {
   Reflect.deleteProperty(document, "elementFromPoint");
 });
 
-// レベル1の問題。文字は M B D F L の順で、121 + 981 = 1102 で解ける。
 const identity = createFukumenzanProblemIdentity({
   addends: ["MBM", "DFM"],
   result: "MMLB",

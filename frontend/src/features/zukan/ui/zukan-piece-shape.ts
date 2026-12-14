@@ -1,9 +1,6 @@
 type ZukanPieceEdge = -1 | 0 | 1;
 
-/**
- * ピースの上・右・下・左の辺の形を `,` でつないだもの。
- * マスの再描画を避けられるよう、比べやすい文字列で持つ。
- */
+/** 同じ形を文字列の値で比較できるようにして、マスの再描画を抑える。 */
 export type ZukanPieceShape = string;
 
 function hashToUnit(values: readonly number[]): number {
@@ -123,10 +120,7 @@ export function getZukanPiecePath(shape: ZukanPieceShape): string {
   return path;
 }
 
-/**
- * タブと選んだピースの囲みが収まるよう、マスの周りに半マスずつ取る。
- * この SVG は、マスの2倍の大きさでマスと中心を揃えて置く。
- */
+/** タブと選んだピースの囲みが収まる余裕を取る。 */
 export const ZUKAN_PIECE_VIEW_BOX = "-0.5 -0.5 2 2";
 
 export const ZUKAN_PIECE_GROOVE_WIDTH = 0.078;

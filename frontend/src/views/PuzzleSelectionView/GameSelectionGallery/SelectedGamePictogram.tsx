@@ -26,7 +26,6 @@ type SelectedGamePictogramProps = {
   pictogramShowcaseSvg?: string;
   size: keyof typeof COLOR_IN_DURATION_MS;
   motion?: "rest" | "play";
-  /** 遊ぶ人が選んだ直後として描くか。描き始めたときの値だけを使い、`true` なら濃淡2色の姿から色を入れる。 */
   colorsIn: boolean;
 };
 
@@ -45,6 +44,7 @@ export function SelectedGamePictogram({
   colorsIn,
 }: SelectedGamePictogramProps) {
   const [isColoring, setIsColoring] = useState(
+    // 描き始めたときの値だけで色を入れるか決め、後続の props 変更では演出を始め直さない。
     () => colorsIn && pictogramShowcaseSvg !== undefined && canColorIn(),
   );
   const startsColoringRef = useRef(isColoring);

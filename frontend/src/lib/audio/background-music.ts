@@ -1,9 +1,3 @@
-/**
- * 曲のファイルは一度だけ取得する。取得し終える前に流すときは、届いた分を `<audio>` 要素で流し始め、取得し終えたら読み解いて、
- * 読み解いた曲の継ぎ目のないループ再生へ短いクロスフェードで渡す。要素のループは継ぎ目に隙間が出るブラウザがあるので、渡すまでのつなぎにだけ使う。
- * 要素の音も AudioContext へ通し、音量は BGM の出口で掛ける。モバイルのブラウザには、要素の `volume` をプログラムから変えられないものがある。
- */
-
 import {
   canPlayAudio,
   decodeAudioBlob,
@@ -34,10 +28,7 @@ import { getVolumeGain } from "@/lib/audio/stored-volume-setting";
 /** 曲は頭から終わりまでで1ループになるよう作り、継ぎ目に無音を入れない。 */
 export type BackgroundMusicTrack = {
   readonly url: string;
-  /**
-   * 1ループのサンプル数（48 kHz）。読み解いた曲がこれより長ければ、MP3 の詰め物が残っているので、
-   * 詰め物を除いた区間だけをループする。
-   */
+  /** 48 kHz でのループのサンプル数。 */
   readonly loopLength: number;
 };
 
@@ -90,19 +81,14 @@ type MusicVoice = {
   level: GainNode;
   targetLevelGain: number;
   fadeInSec: number;
-  /** 鳴り始める時刻（AudioContext の時刻）。ループ再生を後の時刻に始めるよう頼んであれば、その時刻。まだなら `null`。 */
+  /** AudioContext の時刻。再生の予定時刻も含む。 */
   soundingFrom: number | null;
   fadedAt: number | null;
   stream: VoiceSource<StreamPlayer> | null;
   loop: LoopSource | null;
 };
 
-/**
- * 音量が最大のときに BGM の出口で掛ける大きさ。曲は -18.5 LUFS 前後で作ってあり、
- * 初期の音量では約 0.05 倍（-26 dB）にして、最後の出口の持ち上げ（`@/lib/audio/audio-context`）と合わせて -40 LUFS 前後で流す。
- * 初期の音量どうしで効果音（`@/lib/audio/sound-effects`）より約 20 dB 小さくし、効果音を曲に埋もれさせない。
- * 音量が最大では -28 LUFS 前後になり、曲のピークに最後の出口の圧縮は掛からない。
- */
+/** 素材は約 -18.5 LUFS。初期音量では約 -26 dB の減衰と出口の約 4.5 dB の補償で約 -40 LUFS、最大では約 -28 LUFS になる設定。 */
 const BACKGROUND_MUSIC_MAX_GAIN = 0.198;
 /** 急に変えて音にノイズが乗らないよう、音量を変えたときにわずかに時間を掛ける。 */
 const VOLUME_CHANGE_TIME_CONSTANT_SEC = 0.02;
@@ -122,9 +108,7 @@ const LOOP_HANDOFF_LEAD_SEC = 0.1;
  */
 const LEADING_PADDING_SILENCE_THRESHOLD = 0.001;
 const PADDED_DURATION_TOLERANCE_SEC = 0.001;
-/**
- * 取得中の曲を、届いた分だけ要素で流し始めるのに要る大きさ（バイト）。128 kbps の曲で約4秒分あり、流している間に残りが届く。
- */
+/** 128 kbps の曲で約4秒分の音を確保する。 */
 const RECEIVED_PART_MIN_BYTES = 64 * 1024;
 /** フェードを終えてから要素を止めるまでの余裕。タイマーが早く来ても、鳴っている要素を止めない。 */
 const RELEASE_MARGIN_MS = 100;
@@ -437,6 +421,7 @@ function startVoice(output: MusicOutput, url: string): MusicVoice | null {
   }
   const voice = createVoice(output, url);
   const gain = output.context.createGain();
+  // モバイルのブラウザにはメディア要素の `volume` を変更できないものがあるため、音量は AudioContext 側で掛ける。
   connectStreamPlayer(player, output.context).connect(gain);
   gain.connect(voice.fader);
   voice.stream = { source: player, gain };
@@ -503,6 +488,7 @@ function toDecodedTrack(
   buffer: AudioBuffer,
   { loopLength }: BackgroundMusicTrack,
 ): DecodedTrack {
+  // ループのサンプル数を超えた分は MP3 の詰め物として扱う。
   const paddingLength = buffer.length - loopLength;
   if (paddingLength <= 0) {
     return { buffer, loopStartSec: 0, loopDurationSec: buffer.duration };
@@ -557,6 +543,7 @@ function advanceCurrentVoice() {
   }
 }
 
+// メディア要素のループは継ぎ目に隙間が出るブラウザがあるため、復号した音へ渡す。
 function handOffToLoop(
   output: MusicOutput,
   voice: MusicVoice,
@@ -697,7 +684,7 @@ function disposeStream({ source, gain }: VoiceSource<StreamPlayer>) {
   releaseStreamPlayer(source);
 }
 
-/** ループ再生は、フェードアウトの終わりに止めるよう頼んである。 */
+/** 呼出元でループ再生を停止済み、または停止予約済み。 */
 function disposeLoop({ source, gain }: LoopSource) {
   source.disconnect();
   gain.disconnect();

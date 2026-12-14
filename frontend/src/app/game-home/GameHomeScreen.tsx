@@ -116,10 +116,6 @@ export type GameHomeScreenProps = {
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
 
   featureAxes: readonly ZukanFeatureAxis[];
-  /**
-   * 問題の、絞り込みに使う特徴の値を軸の ID ごとに返す。求められなければ `null`。
-   * 絞り込みを開いたときか特徴の条件をかけたときに、開いているレベルの全問について、レベルごとに一度だけ求める。
-   */
   findProblemFeatureValues: (
     problem: ZukanProblem,
   ) => ReadonlyMap<string, ProblemFeatureValue> | null;
@@ -151,10 +147,7 @@ const noLevelFilter: LevelFilter = {
   conditions: noZukanFilterConditions,
 };
 
-/**
- * 離脱の保存で図鑑が導き直されても、絞り込みで並びが変わっても選んだ問題を保つよう、選択は問題 ID で持ち、今の台紙の問題から引き直す。
- * 位置は台紙に番号の順で置いた中の位置。
- */
+/** 離脱の保存で図鑑が導き直されても、絞り込みで並びが変わっても選んだ問題を保つため、ID から引き直す。 */
 function findSelectedProblem(
   difficulty: DifficultyLevel,
   problems: readonly ZukanProblem[],
@@ -229,15 +222,11 @@ function listFilterFeatureAxes(
   });
 }
 
-/**
- * 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは図鑑から求め直す。
- */
 function findOpenSection(
   zukan: GameZukan,
   chosenDifficulty: DifficultyLevel | null,
 ): ZukanDifficultySection {
   const openSection = findZukanOpenSection(zukan, chosenDifficulty);
-  // どのゲームも難易度1〜5のそれぞれに問題を供給するので（難易度提供の採用条件）、問題のあるレベルが無いのは問題集の誤りである。
   if (openSection === null) {
     throw new Error("ゲームのホームを開くには、問題のあるレベルが要る");
   }
@@ -256,12 +245,6 @@ function findProblemKey(
     : null;
 }
 
-/**
- * レベルの変化を見せたあとの扱い。
- * - `marked`: 動きを減らす設定で印を載せて見せた。開いている間は印を残し、設定が変わっても押していく演出はしない。
- * - `done`: 見せ終えた。今の姿で描く。
- * 持たないレベルは、まだ変化を見せていない。
- */
 type LevelRevealStatus = "marked" | "done";
 
 function listChangeIndices(
@@ -415,8 +398,10 @@ export function GameHomeScreen({
   const playRandomRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sections = zukan.sections.filter(({ problems }) => problems.length > 0);
+  // 離脱はこの画面を描いたあとに保存されることがあるので、難易度を選ぶまでは図鑑から求め直す。
   const openSection = findOpenSection(zukan, chosenDifficulty);
   const openDifficulty = openSection.difficulty;
+  // 動きを減らす設定で印を載せて見せたレベルは、設定が変わっても押す演出を始め直さない。
   const openRevealStatus = revealStatuses.get(openDifficulty);
   const openChanges =
     openRevealStatus === "done"
@@ -495,6 +480,7 @@ export function GameHomeScreen({
     appearance: openAppearance,
     changeIndices,
     scrollerRef,
+    // 印を押す演出を飛ばす操作でも、見出しのボタンやランダム開始はそのまま開けるようにする。
     isClickThroughTarget(target) {
       return (
         target instanceof Node &&
@@ -709,7 +695,6 @@ export function GameHomeScreen({
   function handleFilterConditionsChange(conditions: ZukanFilterConditions) {
     finishOpenLevelReveal();
     setLevelFilter({ difficulty: openDifficulty, conditions });
-    // 並びの途中を見ていても、条件で前に集めた問題から見られるようにする。選んだマスへは寄せ直さない。
     if (scrollerRef.current !== null) {
       scrollerRef.current.scrollTop = 0;
     }
@@ -784,7 +769,6 @@ export function GameHomeScreen({
         data-browser-surface="self"
         className="pointer-events-none fixed inset-0 -z-10 bg-brand"
       />
-      {/* 開いたときは、壁の上に表示を短く浮かび上がらせる。動きの間は、動きを飛ばす操作だけを受け、画面の操作は受けない。 */}
       <div
         ref={screenRef}
         inert={isEnteringPlay}

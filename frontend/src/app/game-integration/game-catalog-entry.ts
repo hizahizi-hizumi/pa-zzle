@@ -64,10 +64,7 @@ export type ProblemFeatureFilterAxis = {
 
 export type ProblemFeatureFilter = {
   axes: readonly ProblemFeatureFilterAxis[];
-  /**
-   * 問題集に無い ID・別の難易度の ID には `null` を返す。
-   * 図鑑で開いているレベルの全問について求めるので、問題を復元せず問題集の項目から求める。
-   */
+  /** 図鑑の全問を対象にするので、問題の生成・解析をせず問題集の項目から求める。 */
   findPoolProblemValues: (
     difficulty: DifficultyLevel,
     problemId: ProblemId,
@@ -90,10 +87,7 @@ export type GameCatalogEntry = {
     attempt: PlayAttempt,
   ) => RecordProblemPlayTarget | null;
   listPoolProblemIds: (difficulty: DifficultyLevel) => readonly ProblemId[];
-  /**
-   * 問題集に無い ID・別の難易度の ID には `null` を返す。
-   * 図鑑で選んだ1問について求めるので、重い生成・解析をせず問題集の項目から求める。
-   */
+  /** 図鑑で選んだ問題の表示時に重い生成・解析を行わないため、問題集の項目から求める。 */
   describePoolProblem: (
     difficulty: DifficultyLevel,
     problemId: ProblemId,

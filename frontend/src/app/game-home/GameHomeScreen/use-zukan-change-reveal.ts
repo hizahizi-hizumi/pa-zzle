@@ -374,10 +374,6 @@ type ZukanChangeRevealOptions = {
   appearance: ZukanChangeAppearance;
   changeIndices: readonly number[];
   scrollerRef: RefObject<HTMLElement | null>;
-  /**
-   * 演出を飛ばしたタップのクリックも届ける要素か。見方・絞り込みのように、押せば最後の姿まで飛ばしたうえで、そのまま開いてよい操作。
-   * ほかの要素では、飛ばすためのタップでマスを選んだりリンクを開いたりしないよう、続くクリックを届けない。
-   */
   isClickThroughTarget: (target: EventTarget | null) => boolean;
   onShown: (
     difficulty: DifficultyLevel,
@@ -454,6 +450,7 @@ export function useZukanChangeReveal(
         onEnd: notifyShown,
         onSkippedByTap(target) {
           stopSuppressingClick.current();
+          // 演出を飛ばすためのタップで別の操作が誤って起きないよう、必要な場合は続くクリックを捨てる。
           stopSuppressingClick.current = latest.current.isClickThroughTarget(
             target,
           )

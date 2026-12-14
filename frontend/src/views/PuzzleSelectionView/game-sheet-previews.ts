@@ -88,16 +88,14 @@ function hasSheet(game: GameCatalogEntry, plays: Plays): boolean {
   return sheets.has(game.id);
 }
 
-/**
- * 台紙を求めるには問題集の全問を並べるので、空いている時間に1ゲームずつ求め、1つ求めるたびに `onFound` を呼ぶ。
- * 送ったときに先に通る、選んでいるゲームの両隣から求める。
- */
+/** 問題集の全問から台紙を導く処理で描画を塞がないよう、空いている時間に分ける。送ったときに先に通る額を優先する。 */
 function findOpenSheetsWhenIdle(
   games: readonly GameCatalogEntry[],
   selectedGameId: string,
   plays: Plays,
   onFound: () => void,
 ): () => void {
+  // `games` はカルーセルに並べる順に渡す。
   const pending = orderFromSelected(
     games,
     games.findIndex(({ id }) => id === selectedGameId),
@@ -160,11 +158,6 @@ function toGameSheetPreview(
   return gamePreview;
 }
 
-/**
- * ゲームごとの、ゲームのホームを開いたときに開く台紙の絵の元。解いた問題のピースには評価の色が付き、最後に解いた問題のあたりを初めに見せる。
- * 選んでいるゲームの分はすぐ求め、ほかのゲームの分は空いている時間に1つずつ求め、求め終えたものから返す。
- * `games` はカルーセルに並べる順にする。`selectedGameId` が `undefined` の間は、何も求めない。
- */
 export function useGameSheetPreviews(
   games: readonly GameCatalogEntry[],
   selectedGameId: string | undefined,

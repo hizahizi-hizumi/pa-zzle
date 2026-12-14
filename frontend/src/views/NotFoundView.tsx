@@ -20,7 +20,7 @@ const zeroPieceOrdinals = {
 
 export function NotFoundView() {
   const [areaRef, area] = useElementSize<HTMLElement>();
-  // 凸凹の模様はページを開くたびに変え、リサイズや再レンダーではピースの位置と噛み合わせを保つため変えない。
+  // リサイズや再レンダーでピースの配置と噛み合わせが変わらないよう、シードを保持する。
   const [jigsawSeed] = useState(createJigsawSeed);
   const [pieceStatuses, setPieceStatuses] = useState<
     Record<ZeroPieceId, SnapPieceStatus>

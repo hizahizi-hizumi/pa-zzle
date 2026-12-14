@@ -11,10 +11,6 @@ export function registerZukanResultPieceFrontAligner(
   };
 }
 
-/**
- * 結果のピースを、正面を向いた平面の姿へ戻す。画面の行き来でピースを平面の写しにして運ぶ前に、姿が跳ばないよう揃える。
- * 立体で動かしていなければ、揃える必要が無いので `null`。
- */
 export function alignZukanResultPieceToFront(): Promise<void> | null {
   return aligner?.() ?? null;
 }

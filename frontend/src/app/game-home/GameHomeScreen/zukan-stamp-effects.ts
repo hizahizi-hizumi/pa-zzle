@@ -121,16 +121,13 @@ export function findZukanStampParts(square: Element): ZukanStampParts | null {
     : null;
 }
 
-/**
- * 粒や衝撃波を、台紙のスクロール領域で切れないよう画面に重ねて描く層。
- * 層は台紙のスクロールに合わせて動き、描いた効果がマスから離れないようにする。
- */
 export type ZukanStampEffectLayer = {
   element: HTMLElement;
   toLayerY: (viewportY: number) => number;
   remove: () => void;
 };
 
+// 台紙のスクロール領域で効果が切れず、スクロールしてもマスから離れないようにする。
 export function createZukanStampEffectLayer(
   scroller: HTMLElement,
 ): ZukanStampEffectLayer {
@@ -195,10 +192,6 @@ function createPieceSvg(
 
 let glowSequence = 0;
 
-/**
- * ピースの外側だけに光をにじませる SVG。ぼかした線をピースの形で外側だけに切り抜く。
- * 内側へにじむと、光の層の下にある浮いた押す面がぼやけて見えるため。
- */
 function createPieceGlowSvg(
   path: string,
   color: string,
@@ -218,6 +211,7 @@ function createPieceGlowSvg(
   const defs = document.createElementNS(namespace, "defs");
   defs.innerHTML = `<filter id="${filterId}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${blur}"/></filter><mask id="${maskId}" maskUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3"><rect x="-1" y="-1" width="3" height="3" fill="#fff"/><path d="${path}" fill="#000"/></mask>`;
   const group = document.createElementNS(namespace, "g");
+  // 光が内側へにじむと、下にある押す面がぼやけて見えるため、外側だけを残す。
   group.setAttribute("mask", `url(#${maskId})`);
   if (glow) {
     group.append(glow);
@@ -256,7 +250,6 @@ class StampMotion {
     this.timers.push(window.setTimeout(then, delayMs));
   }
 
-  /** `animation` が描かれ終えたら `then` を呼ぶ。描くのが遅れても、音や数をマスに着いた姿と揃える。取り消したら呼ばない。 */
   whenFinished(animation: Animation, then: () => void) {
     animation.finished.then(then, function ignoreCancelled() {});
   }
@@ -608,6 +601,7 @@ export function playZukanStamp(
   }
 
   // 着いたことは時刻の見込みではなく落とす動きの終わりで知らせ、音と数をマスに着いた姿に揃える。
+  // 描画が遅れても、音や数をマスに着いた姿と揃えるため、描画完了に同期する。
   motion.whenFinished(drop, function impact() {
     onLanded();
     motion.after(impactTailMs, onFinished);

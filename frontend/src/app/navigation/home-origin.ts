@@ -10,10 +10,7 @@ function findGameIdOfPath(pathname: string): string | null {
   return /^\/puzzles\/([^/]+)/.exec(pathname)?.[1] ?? null;
 }
 
-/**
- * 画面を行き来するたびに、ホームへ来たのなら、来る前にいたゲームの画面のゲームを覚える。
- * ブラウザの戻る・進むで来たときも同じに覚えるよう、ルーターの遷移を見る。戻り値は、見るのをやめる関数。
- */
+/** ブラウザの戻る・進むでホームへ来たときも捉えるため、ルーターの遷移を見る。 */
 export function followHomeOrigin(
   router: Pick<DataRouter, "state" | "subscribe">,
 ): () => void {

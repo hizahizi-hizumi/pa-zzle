@@ -255,10 +255,7 @@ function queryDetail(): HTMLElement | null {
   return screen.queryByRole("complementary", { name: "選んだ問題" });
 }
 
-/**
- * 台紙の要素を、見えている並びの順にする。台紙は要素を置き直さず、条件に当たらなかったマスを CSS の `order` で区切りの後ろへ並べる。
- * jsdom はクラスの `order` を計算しないので、台紙が並べる印で順を決める。
- */
+/** jsdom は CSS の `order` を計算しないので、台紙の並びを示す属性で順を決める。 */
 function listShownSheetChildren(sheetName: string): Element[] {
   function shownOrder(element: Element): number {
     if (element.hasAttribute("data-filtered-out")) {
