@@ -30,16 +30,15 @@ paths:
 
 ## 共通の契約
 
-- `@/games/` 直下に共通のものがある責務はそれを使う。
-  - ゲームから使う `@/components/`・`@/lib/`・`@/features/records/` の共通の部品とモジュールも同じに扱う。
-  - どの責務に共通のものがあるかは、手本が import する `@/games/`・`@/components/`・`@/lib/`・`@/features/records/` のモジュールで確かめる。
+- `@/games/` 直下・`@/components/`・`@/lib/`・`@/features/records/` に共通のものがある責務はそれを使う。
+  - どの責務に共通のものがあるかは、手本がそれらから import するモジュールで確かめる。
 - 2つ以上のゲームで同じ意味を持つ契約は `@/games/` 直下へ置く。
 - `@/games/` 直下のモジュールは仕組みだけを持ち、採点の係数のようなゲームの表現に属する値はゲームから受け取る。
 - 利用者に見せるゲーム名（盤面の読み上げ名を含む）は `display-name.ts` の `<GAME>_DISPLAY_NAME` から出す。
 
 ## 依存方向
 
-- `puzzle/`・`problem/`・`session/`・`tutorial/`・`play/` とゲーム共通の契約の依存方向は、層を決める・変えるときに `frontend/scripts/dependency-rules.ts` を読んで確かめる。
+- `puzzle/`・`problem/`・`session/`・`tutorial/`・`play/` とゲーム共通の契約の依存方向は、層を決める・変えるときに `frontend/scripts/dependency-rules.ts` で確かめる。
 - `score.ts` は、評価に要る事実の契約とゲーム共通の契約にだけ依存する。
 - `ui/` が依存するゲームの中のものは、`play/`・`tutorial/`・`puzzle/`・`session/`・`problem/problem.ts`・`problem/problem-pool.ts`・`problem/difficulty-analysis.ts`・`difficulty.ts`・`score.ts`・`play-record.ts`・`diagnostics.ts`・`display-name.ts`・`assets/` だけにする。
   - 問題生成・session の更新・採点規則は `ui/` の外に置く。
