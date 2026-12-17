@@ -20,7 +20,7 @@ allowed-tools: Bash(git fetch origin *), Bash(python3 .claude/skills/loop-review
 
 ## 手順
 
-1. `git fetch origin main` と、`baseBranch` が `main` でなければ `git fetch origin <baseBranch>` を実行する
+1. `git fetch origin main` を、`baseBranch` が `main` でなければ `git fetch origin main <baseBranch>` を実行する
    - 失敗したら、base が origin に無いことを伝えて終える
    - 以下 `<baseRef>` は `origin/<baseBranch>` を指す
 2. 回数を決め、回数と根拠を控える
