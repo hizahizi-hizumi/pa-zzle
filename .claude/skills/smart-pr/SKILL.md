@@ -1,8 +1,7 @@
 ---
 name: smart-pr
 description: >
-  手元の差分（未コミットの変更と、作業ブランチの base に無いコミット）を `loop-review` でレビューして直し、コミットと PR の境界を決めて、`commit` と `pr` でオープンな PR にする。
-  既定ではその後 `enhance-factory` でセッションを振り返り、改善を Issue に起票する。
+  手元の差分を `loop-review` でレビューして直し、境界を決めてオープンな PR にし、既定では振り返りを Issue に起票する。
   手元の変更を PR にしたいと頼まれたとき（「PRにして」「create PR」）に使う。
   レビューせずに PR だけ作るときは `pr` を使う。
 argument-hint: "baseBranch=main reviews=auto preview=false enhance=on [本文に載せること]"

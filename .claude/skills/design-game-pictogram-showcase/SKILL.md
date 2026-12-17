@@ -1,8 +1,7 @@
 ---
 name: design-game-pictogram-showcase
 description: >
-  Designs, refines, or reviews the showcase pictogram of the pa-zzle game selection screen: the colored,
-  animated pictogram of the selected puzzle (pictogram-showcase.svg).
+  Designs, refines, or reviews the colored, animated showcase pictogram (pictogram-showcase.svg) of the pa-zzle game selection screen.
   Use when asked to make or revise it ("動くピクトグラムを作って", "design the showcase pictogram").
   For the monochrome pictogram.svg, use design-game-pictogram.
 argument-hint: <game-id>

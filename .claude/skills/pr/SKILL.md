@@ -1,9 +1,8 @@
 ---
 name: pr
 description: >
-  今のブランチのコミット済みの変更を push し、指定した base（既定 `main`）へのオープンな PR を1つ作る。
-  ブランチは作らず、レビューもしない。
-  `smart-pr` やほかのスキルの手順から起動するほか、レビューせずに PR だけ作るよう頼まれたとき（「レビューせずにPRだけ作って」「create PR without review」）に使う。
+  今のブランチのコミット済みの変更を push し、オープンな PR を1つ作る。
+  レビューせずに PR だけ作るよう頼まれたとき（「レビューせずにPRだけ作って」「create PR without review」）に使う。
   レビューも含めて PR を作るよう頼まれたときは `smart-pr` を使う。
 argument-hint: "[baseBranch=main] [本文に載せること]"
 allowed-tools: Read, Bash(bash .claude/skills/pr/scripts/state.sh *), Bash(bash .claude/skills/pr/scripts/mergeable.sh *), Bash(git log *), Bash(git diff *), Bash(git push --set-upstream origin *), Bash(git push --force-with-lease), Bash(git fetch origin *), Bash(git rebase origin/main), Bash(git rebase --continue), Bash(git rebase --abort), Bash(git rev-parse HEAD), Bash(gh api repos/{owner}/{repo}/commits/*/check-runs *), Bash(gh api repos/{owner}/{repo}/pulls --method POST *)

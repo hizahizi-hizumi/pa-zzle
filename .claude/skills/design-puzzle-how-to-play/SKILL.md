@@ -1,9 +1,7 @@
 ---
 name: design-puzzle-how-to-play
 description: >
-  Designs, implements, revises, or reviews the how-to-play overlay (help) of a pa-zzle puzzle: a full-screen layer
-  that opens with the goal board filling in, splits rules, operations, and scoring into tabs, and lets players touch
-  rule and operation examples judged by the real game logic, aiming at top-tier commercial quality.
+  Designs, implements, revises, or reviews the how-to-play overlay (help) of a pa-zzle puzzle.
   Use when asked to make, change, or review a puzzle's help ("遊び方を見直して", "revise the how-to-play").
   For the interactive tutorial, use design-puzzle-tutorial.
 argument-hint: <game>

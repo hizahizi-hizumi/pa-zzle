@@ -1,8 +1,7 @@
 ---
 name: adr-reference
 description: >
-  Looks up existing Any Decision Records under docs/adr/ by ADR-NNNN identifier or keyword,
-  searching docs/adr/index.csv first and reading bodies as needed.
+  Looks up existing Any Decision Records under docs/adr/ by ADR-NNNN identifier or keyword.
   Use when asked to find past decisions or why something was decided ("過去の意思決定を確認して", "look up ADR").
   To record a new decision, use adr-create.
 argument-hint: "<ADR-NNNN | keyword>"

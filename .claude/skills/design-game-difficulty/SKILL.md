@@ -1,10 +1,8 @@
 ---
 name: design-game-difficulty
 description: >
-  Designs, redesigns, or recalibrates the 5-level difficulty of a pa-zzle puzzle (levers, solvers,
-  problem pool, checks, ripple).
-  Use when asked to make or rework a puzzle's difficulty, including from /add-puzzle, from human play-record JSON,
-  and after rules or assist displays change ("難易度を作り直して", "recalibrate difficulty from play records").
+  Designs, redesigns, or recalibrates the 5-level difficulty of a pa-zzle puzzle.
+  Use when asked to make or rework a puzzle's difficulty, including from human play-record JSON and after rules or assist displays change ("難易度を作り直して", "recalibrate difficulty from play records").
 argument-hint: "<パズル名かゲーム ID> [作り直す理由 | プレイ記録 JSON かそれを置いたディレクトリのパス]"
 ---
 

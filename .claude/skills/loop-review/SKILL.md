@@ -1,8 +1,8 @@
 ---
 name: loop-review
 description: >
-  今のブランチの変更を、差分の大きさと変えたコードの過去の直しから決めた回数だけ `review-changes` でレビューして直すことを繰り返し、回数と根拠・直したこと・直さなかった指摘を報告する。
-  レビューと直しを繰り返すよう頼まれたとき（「レビューして直して」「review and fix my changes」）と、`smart-pr` の手順から起動されたときに使う。
+  今のブランチの変更を、決めた回数だけ `review-changes` でレビューして直す。
+  レビューと直しを繰り返すよう頼まれたとき（「レビューして直して」「review and fix my changes」）に使う。
   レビューの指摘を報告するだけのときは `review-changes` を使う。
 argument-hint: "baseBranch=main reviews=auto preview=false [変更の意図]"
 allowed-tools: Bash(git fetch origin *), Bash(python3 .claude/skills/loop-review/scripts/review-rounds.py *), Skill(review-changes)

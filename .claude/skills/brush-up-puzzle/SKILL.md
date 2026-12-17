@@ -1,7 +1,7 @@
 ---
 name: brush-up-puzzle
 description: >
-  pa-zzle の既存パズルのプレイ画面を、本質の言語化から PR まで、要所で PO の判断を受けながらブラッシュアップする。
+  pa-zzle の既存パズルのプレイ画面を、要所で PO の判断を受けながらブラッシュアップする。
   プレイ画面の質感・題材・見た目・演出・効果音を全体として作り変えるよう頼まれたときに使う（「パズルをブラッシュアップして」「brush up the play screen」）。
   新しいパズルを追加するときは `add-puzzle` を使う。
 argument-hint: <game>

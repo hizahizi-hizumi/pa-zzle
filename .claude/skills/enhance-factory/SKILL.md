@@ -1,8 +1,9 @@
 ---
 name: enhance-factory
 description: >
-  現在の開発セッションから、将来の開発の質・効率・自律性を高める改善機会を見つけ、根拠と反映先をラベル `factory` の Issue に起票する。
-  開発の振り返りや開発の仕組みの改善を頼まれたとき（「今回の開発を振り返って」「reflect on this session」）と、smart-pr の手順から起動されたときに使う。
+  開発セッションを振り返り、開発の仕組みの改善をラベル `factory` の Issue に起票する。
+  開発の振り返りや、開発の仕組みの改善点を Issue に残すよう頼まれたとき（「今回の開発を振り返って」「reflect on this session」）に使う。
+  スキル・ルール・エージェントをその場で直すときは `add-skill`・`add-rule`・`add-agent` を使う。
 allowed-tools: Read, Glob, Grep, Bash(bash .claude/skills/enhance-factory/scripts/issue.sh *)
 ---
 

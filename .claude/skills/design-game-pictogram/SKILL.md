@@ -1,9 +1,7 @@
 ---
 name: design-game-pictogram
 description: >
-  Designs, refines, reviews, or validates the monochrome pictogram (pictogram.svg) that identifies a game
-  in the pa-zzle game list: explores many low-cost concepts before SVG production, filters candidates in
-  stages, compares SVGs at real display sizes, and refines the strongest directions into a final pictogram.
+  Designs, refines, reviews, or validates the monochrome pictogram (pictogram.svg) that identifies a game in the pa-zzle game list.
   Use when asked to make or revise a game's pictogram or icon ("ゲームのピクトグラムを作って", "design a game pictogram").
   For the colored, animated showcase pictogram, use design-game-pictogram-showcase.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design-game-pictogram/scripts/check_svg.py *), Bash(python3 .claude/skills/design-game-pictogram/scripts/make_review_sheet.py *)

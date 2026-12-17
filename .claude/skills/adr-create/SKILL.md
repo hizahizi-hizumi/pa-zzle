@@ -1,9 +1,7 @@
 ---
 name: adr-create
 description: >
-  Creates a new ADR (Any Decision Record) under docs/adr/, assigns the next NNNN sequence
-  number, and appends a searchable summary to docs/adr/index.csv.
-  The optional title is Japanese and the filename uses an ASCII slug.
+  Creates a new ADR (Any Decision Record) under docs/adr/ and registers it in docs/adr/index.csv.
   Use when asked to record a decision as a new ADR ("意思決定を ADR に残して", "record a decision").
   To look up existing ADRs, use adr-reference.
 argument-hint: "<日本語タイトル>?"
