@@ -1,7 +1,7 @@
 ---
 name: add-skill
 description: >
-  会話の流れから .claude/skills/ にスキルを作り（同じ作業を扱うスキルがあればそれを直し）、slim-skill で軽くし、skill-reviewer と context-reviewer の指摘を直してから報告する。
+  会話の流れから .claude/skills/ にスキルを作る（同じ作業を扱うスキルがあればそれを直す）。
   スキルを作るか直すよう頼まれたとき（「スキルを追加して」「add a skill」）に使う。
   手順や結果を変えずにスキルを軽くするだけのときは `slim-skill` を使う。
 ---
