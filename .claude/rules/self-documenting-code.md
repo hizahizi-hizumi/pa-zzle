@@ -18,11 +18,6 @@ paths:
   NG:
   /** 今示す状態。 */
   statuses: readonly ZukanProblemStatus[];
-  OK: 1 に当たり、名前が表している
-  export type GameLevelCard = {
-  NG:
-  /** カードに示す、1つのレベルの台紙の進み具合。 */
-  export type GameLevelCard = {
   ```
 
   ```
@@ -59,14 +54,6 @@ paths:
   ```
 
 - 理由にはコード・文書・計測で確かめた事実だけを書く
-
-  ```
-  OK:
-  // 文字サイズのクラスは後ろに置くと cn が leading-none を外すため、先に置く。
-  NG:
-  // 数千のマスを要素にすると描画が重いはずなので、状態ごとに1つのパスで塗る。
-  ```
-
 - コメントには今のコードに当てはまることだけを書く
 
   ```
