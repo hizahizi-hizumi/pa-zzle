@@ -12,7 +12,7 @@ paths:
 ## 置き場所
 
 - 毎セッション必要な指示は、ChatGPT など Claude Code 以外のエージェントも従うものを `AGENTS.md` に置く。
-- `@AGENTS.md` の取り込みと、Claude Code だけが従う毎セッションの指示（サブエージェントのモデル指定など）だけを `CLAUDE.md` に置く。
+- `@AGENTS.md` の取り込みと、Claude Code だけが従う毎セッションの指示だけを `CLAUDE.md` に置く。
 - 対象パスで決まる規約は `.claude/rules/` に置き、`paths` で適用範囲を限定する。
 - 特定の作業の実行手順、補助資料、検査スクリプトは `.claude/skills/<name>/` に置く。
 - 独立した文脈で作業させる役割は `.claude/agents/<name>.md` に置く。
@@ -32,4 +32,3 @@ paths:
 - 同じ決まりは、`AGENTS.md`・`CLAUDE.md`・ルール・スキル・エージェント・`docs/` のうち1か所にだけ書く。
 - `CLAUDE.md` と `paths` のないルールを分割する前に、毎セッション必要な指示だけが残っているか確かめる。
 - `CLAUDE.md`・ルール・Skill・Agent の定義は人がレビューして確定する。
-  - 生成物をそのまま採用しない。
