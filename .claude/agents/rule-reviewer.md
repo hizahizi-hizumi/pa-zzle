@@ -1,6 +1,6 @@
 ---
 name: rule-reviewer
-description: ルールファイルのパスを受け取り、.claude/rules/rules.md に照らした指摘を重さごとに返す。ルールを作ったとき・変えたときに使う。
+description: ルールファイルのパスを受け取り、.claude/rules/rules.md に照らした指摘を重さごとに返す。`/review-changes` スキルで、変えたルールをレビューするときに使う。
 tools: Read, Grep, Glob
 ---
 
