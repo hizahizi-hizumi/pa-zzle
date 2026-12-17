@@ -36,7 +36,7 @@ paths:
 
 ## テストの層
 
-- 状態の遷移・判定・採点・記録の計算は、テストピラミッドの土台にあたる、描画しないユニットテストで確かめる。
+- 状態の遷移・判定・採点・記録の計算は、描画しないユニットテストで確かめる。
 - 描画するテストと `renderHook` のテストは、コンポーネントテストとして、1つの状態の見え方か、1つの操作への応答を確かめる。
   - 1つの操作は、押す・キーを打つ・ドラッグするなどの1回の意図と、それに応える反応の終わりまでとする。
 - コンポーネントテストの状態は、props・保存した記録・問題などのテストデータから直接作る。
@@ -106,39 +106,14 @@ paths:
 - Act ではテスト対象を明示的に実行し、戻り値や観測結果を変数へ受ける。
   - テスト対象の呼び出しを `expect` へ直接埋め込まない。
   - 重い計算の結果を共有するテストは、共有した結果から確かめる値を取り出す処理を Act とする。
-
-  ```ts
-  // OK:
-  describe("getUser", () => {
-    const userId = 1;
-
-    test("ユーザーを取得できること", () => {
-      const result = getUser(userId);
-
-      expect(result.id).toBe(userId);
-    });
-  });
-
-  // NG: テスト対象の実行を expect へ埋め込む
-  test("ユーザーが存在すること", () => {
-    expect(userExists(1)).toBe(true);
-  });
-  ```
-
 - Act と Assert の間は空行で分ける。
 - 例外送出自体が期待動作なら、テスト対象を呼び出すアロー関数を Act で作り、Assert で `toThrow` を確かめる。
 
   ```ts
   // OK:
-  describe("parseUser", () => {
-    const invalidInput = "";
+  const act = () => parseUser(invalidInput);
 
-    test("不正な入力を拒否すること", () => {
-      const act = () => parseUser(invalidInput);
-
-      expect(act).toThrow();
-    });
-  });
+  expect(act).toThrow();
   ```
 
 - DOM を確かめるときは、role・accessible name・表示内容・ユーザー操作後の観測結果など、利用者から観測できる契約を優先する。
@@ -170,19 +145,3 @@ paths:
 - 同じ期待動作を入力違いで確かめるときは `test.each` を使う。
   - `test.each` のコールバック引数として受け取った値を Act へ渡す。
   - `test.each` のケース名には、条件やケース内容を表す日本語の散文を入れる。
-
-  ```ts
-  // OK:
-  describe("parseNumber", () => {
-    const cases = [
-      ["1", 1],
-      ["2", 2],
-    ] as const;
-
-    test.each(cases)("文字列を数値へ変換できること: %s", (input, expected) => {
-      const result = parseNumber(input);
-
-      expect(result).toBe(expected);
-    });
-  });
-  ```
