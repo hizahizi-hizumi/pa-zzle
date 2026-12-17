@@ -10,8 +10,6 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 
 # brush-up-puzzle
 
-`/brush-up-puzzle <game>`
-
 既存パズルのプレイ画面を、そのパズルの本質に合った手触りへ作り変える
 
 - `<game>`（`$ARGUMENTS`）は `frontend/src/games/` のディレクトリ名にする
@@ -36,7 +34,6 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
   - 5 で、動きの途中のコマを `frames`・`trace` で撮る
 - `scripts/measure-sounds.py`: 効果音の長さ・400ms 窓の最大ラウドネス・最大サンプル値を表にする
   - 5.3 で使う
-  - ffmpeg が要る
 - `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md`: チュートリアルと遊び方の文の決まりと、PO が決めた言い回し（【PO】）の引き継ぎ方
   - 5.4 で、チュートリアルと遊び方の文を直す前に読む
 - `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/ripple.md`: 変えた所から遊び方・チュートリアルなどへの波及を引く連鎖
@@ -97,10 +94,8 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 ### 進め方の決まり
 
 - 画面を遊ぶ・撮る・確かめる前に `docs/開発/画面レビュー手順.md` を読む
-- 文書を書く・直す前に `.claude/rules/documents.md` と `docs/プロダクト/パズル/README.md` を読む
-  - 書いた後は `AGENTS.md` の「文書」に従って読み直させる
+- 文書を書く・直す前に `docs/プロダクト/パズル/README.md` も読む
 - 作業ブランチの push は `git push --set-upstream origin <作業ブランチ>` で行う
-- push した後の PO への返信は、`AGENTS.md` の「検証」と「作業報告」に従う
 - PO が前の段階へ戻すと決めたら、その段階からやり直す
   - 案を混ぜたいと言われたら 2 に戻る
   - 4.4 の後に 3 へ戻るときは、作業ブランチの履歴から試作を戻す
@@ -226,10 +221,9 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    - 6 から戻ってきたときは、この回を受け直さない
 3. 未コミットの変更があれば、`commit` スキルを起動して作業ブランチにコミットし、push する
 4. 試作のコミットを履歴に残さないよう、作業ブランチの最終の中身から PR 用のブランチを作り直す
-   1. `git fetch origin main` の後に `git switch -c <PR 用のブランチ> $(git merge-base origin/main <作業ブランチ>)` を実行する
-   2. リポジトリのルートで `git restore --source=<作業ブランチ> --worktree -- :/` を実行する
-   3. `commit` スキルを起動して、論理的なまとまりごとにコミットする
-   4. `git diff <作業ブランチ> HEAD` が空であることを確かめる
+   1. リポジトリのルートで `git fetch origin main && git switch -c <PR 用のブランチ> $(git merge-base origin/main <作業ブランチ>) && git restore --source=<作業ブランチ> --worktree -- :/` を実行する
+   2. `commit` スキルを起動して、論理的なまとまりごとにコミットする
+   3. `git diff <作業ブランチ> HEAD` が空であることを確かめる
 5. `./scripts/verify.sh` を実行する
    - 通らないときは作業ブランチに戻って直してコミットし、`git branch -D <PR 用のブランチ>` の後に 7.4 からやり直す
      - 回数は `AGENTS.md` の「進め方」の測り直しの上限に従う
