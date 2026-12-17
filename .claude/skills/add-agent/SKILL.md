@@ -1,7 +1,7 @@
 ---
 name: add-agent
 description: >
-  会話の流れから .claude/agents/ にエージェント定義を作り（同じ作業を扱うエージェントがあればそれを直し）、agent-reviewer と context-reviewer の指摘を直してから報告する。
+  会話の流れから .claude/agents/ にエージェント定義を作る（同じ作業を扱うエージェントがあればそれを直す）。
   エージェントを作るか直すよう頼まれたとき（「エージェントを追加して」「add an agent」）に使う。
 ---
 

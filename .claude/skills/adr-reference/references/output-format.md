@@ -1,11 +1,10 @@
-# adr-reference 出力フォーマット仕様
+# adr-reference の出力の形
 
-メインコンテキストに Markdown で表示する。
-一時ファイルへは書き出さない。
+メインの文脈に Markdown で示す。
 
-## A. ID 指定 (`ADR-NNNN`)
+## ID 指定
 
-ヒット1件:
+1件:
 
 ```markdown
 ### ADR-0001: API境界をHTTPで統一する
@@ -17,19 +16,16 @@
 <ADR 本文を全文展開>
 ```
 
-ヒット0件:
+0件:
 
 ```text
 ADR-<NNNN> は見つかりません。docs/adr/ 配下に該当ファイルなし。
 連番の typo または欠番を確認してください。
 ```
 
-ヒット2件以上は連番重複の仕様違反として停止し、該当パスを列挙する。
+## キーワード検索
 
-## B. キーワード検索
-
-最大10件まで、各ADRを次の形式で返す。
-`summary` は必ず表示する。
+各 ADR を次の形で返し、`summary` は必ず示す。
 
 ```markdown
 ### マッチ <N> 件 (キーワード: "<keyword>")
@@ -40,7 +36,7 @@ ADR-<NNNN> は見つかりません。docs/adr/ 配下に該当ファイルな�
   - ヒット位置: index.csv (本文 Read 省略)
 ```
 
-本文 fallback でのみヒットした場合:
+本文でだけ当たった場合:
 
 ```markdown
 - **ADR-0007** (status: accepted, date: <date>): <タイトル>
@@ -50,7 +46,7 @@ ADR-<NNNN> は見つかりません。docs/adr/ 配下に該当ファイルな�
   - 該当箇所: "..."
 ```
 
-ヒット0件:
+0件:
 
 ```text
 キーワード "<keyword>" でマッチする ADR は見つかりません。
@@ -59,11 +55,11 @@ ADR-<NNNN> は見つかりません。docs/adr/ 配下に該当ファイルな�
 の両方を検索しました。別キーワードを試してください。
 ```
 
-10件超の場合は連番が新しい順で上位10件のみ表示し、絞り込みを促す。
+## 置き換え
 
-## supersede 状態
+ID 指定で全文を示すときも、本文の前にこの形で示す。
 
-`status` が `superseded by ADR-<NNNN>` の場合は必ず置き換え先を明示する。
+`status` が `superseded by ADR-<NNNN>`:
 
 ```markdown
 - **ADR-0003** (status: SUPERSEDED → ADR-0006, date: <date>): <旧タイトル>
@@ -72,8 +68,7 @@ ADR-<NNNN> は見つかりません。docs/adr/ 配下に該当ファイルな�
   - ⚠ ADR-0006 で置き換え済み。今の判断は置き換え先を参照すること。
 ```
 
-front matter に `partially_superseded_by` がある場合は、置き換え先と、表題直後の注記に書かれた置き換えた部分を必ず明示する。
-`status` はそのまま表示する。
+front matter に `partially_superseded_by` がある（`status` はそのまま示す）:
 
 ```markdown
 - **ADR-0003** (status: accepted, 一部置き換え → ADR-0005, date: <date>): <タイトル>
@@ -81,10 +76,3 @@ front matter に `partially_superseded_by` がある場合は、置き換え先�
   - 概要: <summary>
   - ⚠ 一部を ADR-0005 で置き換え済み。置き換えた部分: <表題直後の注記の要点>。この部分の今の判断は置き換え先を参照し、それ以外は有効。
 ```
-
-ID 指定で全文を展開する場合も、本文の前にこの形式で置き換えを示す。
-
-## 今の決まりとの関係
-
-ADR は意思決定の記録であり、今の決まりの正本ではない。
-ユーザーが「今どうなっているか」を尋ねている場合、ADRだけで回答を確定せず、関連するコード・設定・該当する文書も確認する。

@@ -1,14 +1,11 @@
 # 最終レビュー
 
-作り切ったものを人間に渡し、指摘を反映する。
-
 ## 資料
 
 人間がこのページだけで、遊んで確かめ、問いに答え、マージするか直しを頼むかを決められるようにする。
 所要は遊ぶ時間を含めて20〜25分。
-`.claude/skills/share/puzzle/human-notice.md` を読んでそれに従い、`assets/final-review-sample.html` を見本にして作る。
 
-見本の HTML を複製して中身を置き換えて Artifact にし、回ごとに同じ URL で更新する。
+見本 `assets/final-review-sample.html` を複製して中身を置き換えて Artifact にし、回ごとに同じ URL で更新する。
 画像は Artifact の files で一緒に出す。
 Artifact が使えないときは、同じ中身を導入調査 Issue のコメントに画像つきで書く。
 記入欄は作らず、指摘は会話かページへのコメントで受ける。

@@ -1,8 +1,7 @@
 ---
 name: design-puzzle-tutorial
 description: >
-  Designs, implements, revises, or reviews the interactive tutorial of a pa-zzle puzzle, where players learn
-  its rules and operation by solving one small real board.
+  Designs, implements, revises, or reviews the interactive tutorial of a pa-zzle puzzle.
   Use when asked to make, change, or review a puzzle's tutorial ("チュートリアルを作って", "add a tutorial to a puzzle").
   For the how-to-play help, use design-puzzle-how-to-play.
 argument-hint: <game>
@@ -104,9 +103,9 @@ argument-hint: <game>
 - 改めずに見直した結果だけを求められた: 6の「作る側」と「遊ぶ側」を新しいサブエージェントに頼み、結果を報告する。
   - PR は開かない。
 - `/add-puzzle` から: 新しく作るなら1から進める。
-  - 見直しの結果か、直しの作業カードを受けて起動されたときは、「`/add-puzzle` から起動されたとき」のその場面の項目から始める。
+  - 見直しの結果か、直しの作業カードを受けて起動されたときは、`references/add-puzzle.md` のその場面の項目から始める。
 
-1. パズルを知る: 該当パズルの仕様から体験の意図を確かめ、遊び方の説明と `frontend/src/games/<game>/puzzle/` の実装からルールを書き出す。
+1. パズルを知る: GAME-010 と SCR-008 を読み、`docs/プロダクト/パズル/` の該当パズルの仕様から体験の意図を確かめ、遊び方の説明（`frontend/src/games/<game>/ui/<Game>HowToPlayDialog.tsx`）と `frontend/src/games/<game>/puzzle/` の実装からルールを書き出す。
    - 仕様の「段階設計」にある難易度1の挑戦を読み、レベル1を進めるのに要る読みを書き出す。
    - 書き出したルールを、レベル1を進めるのに要る教えるルールと、遊び方の説明に任せるルールに分ける（基本の形の「教える範囲」）。
    - 開発サーバーでレベル1と2を1問ずつ解き、ゲームでの操作と、その読みで実際に進むことを確かめる。
@@ -155,10 +154,9 @@ argument-hint: <game>
 進め直し:
 
 - 6で直したら、盤面かステップを作り直したときは2から、言葉を変えたときは4から、それ以外は5から、5まで進め直す。
-  - 5を通すための直しの回数は `AGENTS.md` の「進め方」の測り直しに従う。
 - 大原則の違反か不具合を直したときだけ、もう一度6を行う。
-  - 6の回数と最後の回は `AGENTS.md` の「進め方」の見直しに従う。
   - 最後の回の後は5まで進め直して7へ進む。
+- 5を通すための直しは `AGENTS.md` の「進め方」の測り直しに、6の回数と最後の回は見直しに数える。
 
 PO から指摘を受けたとき:
 
@@ -170,38 +168,7 @@ PO から指摘を受けたとき:
 ### `/add-puzzle` から起動されたとき
 
 `/add-puzzle` の実装役（サブエージェント）の中で動くので、人間を待たず、サブエージェントも起動しない。
-手順を次のように読み替える。
-
-- スクラッチのディレクトリは、実装役の作業ディレクトリにする。
-- 開発サーバーは、作業カードで渡されたポートで動いていればそれを使い、動いていなければそのポートで起動する。
-- パズル仕様がまだ無いとき（`/add-puzzle` の spec の項目より前）は、1で仕様の代わりに、brief の合意節の写しと実装前提調査の仮決定一覧から体験の意図を、難易度の資料の「パズル仕様の難易度の節の案」から段階設計を読む。
-- 4の編集者役と6の作る側・遊ぶ側は自分で起動しない。
-  - `references/review-requests.md` と `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording-editor.md` で、差し込むものを入れた依頼文を作り、依頼ごとに作業ディレクトリのファイルに書く。
-    - 依頼文のパスは絶対パスにし、`.claude/skills/` の下のファイルは brief の Skill の場所から、コード・`docs/`・`.claude/rules/` は worktree から求める。
-    - 作る側の依頼文の「決まり」の行にある「中の `${CLAUDE_PROJECT_DIR}` はリポジトリのルートです。」は、「中の `${CLAUDE_PROJECT_DIR}` は <brief の Skill の場所にある `.claude/` の親ディレクトリ>、そのほかの相対パスは <worktree> から読んでください。」に替える。
-    - ゲームのホームの URL は作業カードのポートのものにする（開発サーバーはメインが起動する）。
-  - 4は「言葉を整える流れ」の1だけを行って5へ進み、5を通したら、編集者役と6の依頼文のパスを起動側への報告の「頼むこと」に書く。
-    - 結果を待たずに報告する。
-- 見直しの結果を受けて起動されたら、編集者役の結果で「言葉を整える流れ」の3と4を行い、作る側と遊ぶ側の結果を6の各項目に従って直し、「進め直し」に従って5まで進め直す。
-  - 編集者役の結果で直したことは、「進め直し」の「言葉を変えたとき」に数えない。
-  - 6の結果で言葉を変えて4から行うときと、遊ぶ側の言葉の感想を編集者役に渡すときは、編集者役の依頼をもう一度「頼むこと」に書く。
-  - 「進め直し」でもう一度6を行うときは、6の依頼も書く。
-  - 6の回数は報告に書き、作業カードか前の報告にある回数から数える。
-- 直しの作業カードで起動されたら、カードで分ける。
-  - 波及のカード（波及元の直しと当たる段が載ったカード）は、出どころによらず、「既存のチュートリアルを改める」と同じく1を行い、今の盤面が2-3の条件を満たすかを確かめる。
-    - 満たさなければ2から、満たせば変わった所から進め直す。
-    - 6を行うかとその回数は「進め直し」に従う。
-  - 最終レビューの人間の指摘は、PO の指摘として「PO から指摘を受けたとき」の1と2を行い、3の代わりに起動側への報告を書く。
-  - AI の所見（作り込みの試遊・体験レビューなど）は、6の結果と同じように直して「進め直し」に従う。
-- 作業ディレクトリに表が無いとき（`/add-puzzle` を再開した後）は、2-2の表を `assets/step-table.md` の形で今の画面とコードから書き起こし、worktree の「言い方の見本」の右側と同じ文のうち、このパズルの最終レビューで人間が決めた文（brief の合意節の写しにある、人間の指摘の原文から引ける文）に【PO】を付ける。
-- 7を行わない。
-  - コミットは実装役が作業カードに従って行い、PR は `/add-puzzle` が切り出す。
-- 8で PO に見せる場面と、PO から指摘を受ける場面は、`/add-puzzle` の最終レビューで人間が行う。
-  - 8で渡すものと添えるものは、起動側への報告に書く。
-  - プレビュー URL は渡さない。
-- 新しく作るので、【PO】は引き継がない。
-  - 最終レビューで人間が言い回しを決めたときは、「【PO】の付け方と引き継ぎ」の表を作業ディレクトリの表にし、「言い方の見本」には `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` ではなく worktree の同じパスのファイルに足す。
-- 起動側へ返すもの（実装役が伝える報告の書き先に書く）: 表のパス、5の「確かめたこと」と「確かめられなかったこと」、6の回数、「決めたこと」（8で添える自分で決めたこと）、「頼むこと」（編集者役と6の依頼文のパス）、「人間に残す候補」（8で添える、直さなかった指摘と、遊び方・プレイ画面と揺れていてチュートリアルの側だけでは揃えられなかった語）、「最終レビューに出すもの」（表の各一言とその場面のスクリーンショットのパス、人間に確かめてほしい点）。
+始める前に `references/add-puzzle.md` を読み、動作フローをそれに従って読み替える。
 
 ## 出力先
 
@@ -214,6 +181,7 @@ PO から指摘を受けたとき:
 |---|---|
 | `assets/step-table.md` | 2-2で表を作るとき・`/add-puzzle` から起動されて作業ディレクトリに表が無いときに書き起こすとき |
 | `references/review-requests.md` | 4と6でサブエージェントに頼むとき・`/add-puzzle` から起動されたときに4と6の依頼文を作るとき |
+| `references/add-puzzle.md` | `/add-puzzle` から起動されたとき、始める前に |
 | `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording.md` | 2-2で一言を書くとき・4で言葉を整えるとき・改めるときと PO が言い回しを決めたとき |
 | `${CLAUDE_PROJECT_DIR}/.claude/skills/share/puzzle/explanation-wording-editor.md` | 4で編集者役のサブエージェントに頼むとき・`/add-puzzle` から起動されたときに編集者役の依頼文を作るとき |
 
@@ -221,12 +189,10 @@ PO から指摘を受けたとき:
 
 | 正本 | 使う場面 |
 |---|---|
-| `docs/プロダクト/ゲーム/GAME-010-チュートリアル.md`、`docs/プロダクト/画面/SCR-008-チュートリアル.md` | 動作フローの1の前に読み、2・3・5・6で守っているかを確かめるとき |
-| `docs/プロダクト/パズル/` の該当パズルの仕様 | 動作フローの1で固有の体験と教え方の意図を確かめるとき |
-| `frontend/src/games/<game>/ui/<Game>HowToPlayDialog.tsx` | 動作フローの1でルールを書き出すとき。ステップで教えない操作の任せ先。4で呼び名と動詞を突き合わせるとき |
-| `frontend/src/games/<game>/puzzle/` | 動作フローの1でルールの実装を読むとき。2で盤面を探し、手を判定するとき |
+| `docs/プロダクト/ゲーム/GAME-010-チュートリアル.md`、`docs/プロダクト/画面/SCR-008-チュートリアル.md` | 動作フローの2・3・5・6で守っているかを確かめるとき |
+| `frontend/src/games/<game>/ui/<Game>HowToPlayDialog.tsx` | ステップで教えない操作の任せ先。4で呼び名と動詞を突き合わせるとき |
+| `frontend/src/games/<game>/puzzle/` | 動作フローの2で盤面を探し、手を判定するとき |
 | `.claude/rules/game-structure.md` の「チュートリアルと遊び方」節と「依存方向」の `ui/`、`frontend/scripts/dependency-rules.ts` の `tutorial/` の規則 | 動作フローの3でコードを置くとき |
-| `docs/開発/画面レビュー手順.md` | 動作フローの5で画面を確かめるとき |
 | `frontend/src/games/tutorial.ts` | 動作フローの3でステップの進行と違反の一言を作るとき |
 | `frontend/src/components/TutorialOverlay.tsx`、`frontend/src/components/TutorialOverlay/TutorialStage.tsx` | 動作フローの3で画面を作るとき（`presentation="stage"` と、その props） |
 | `frontend/src/components/TutorialCrossFadeIntroScene.tsx` | 動作フローの3で入口のゴールの盤面から始まりの盤面へ替えるとき |
