@@ -1,6 +1,6 @@
 ---
 name: agent-reviewer
-description: エージェント定義ファイルのパスを受け取り、.claude/rules/agents.md・skill-share.md に照らした指摘を重さごとに返す。エージェントを作ったとき・変えたときに使う。
+description: エージェント定義ファイルのパスを受け取り、.claude/rules/agents.md・skill-share.md に照らした指摘を重さごとに返す。`/review-changes` スキルで、変えたエージェントをレビューするときに使う。
 tools: Read, Grep, Glob
 ---
 

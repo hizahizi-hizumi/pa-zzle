@@ -14,7 +14,6 @@ allowed-tools: Bash(bash .claude/skills/review-changes/scripts/prepare.sh), Bash
 ## 手順
 
 1. `bash .claude/skills/review-changes/scripts/prepare.sh` を実行する
-   - `origin/main` との merge-base を比較の基準（`base`）にし、未追跡のファイルを `git add -N` で差分に載せ、作業ディレクトリ（`work`）に `diff.patch` と `files.txt` を書く
    - `fetch: failed` なら、手元の `origin/main` で比べたことを報告に書く
    - `files: 0` なら、レビューする変更が無いことを伝えて終える
 2. 変更の意図を決める
@@ -29,12 +28,14 @@ allowed-tools: Bash(bash .claude/skills/review-changes/scripts/prepare.sh), Bash
    - 開発サーバーを `bun run --cwd frontend dev -- --port <ポート> --strictPort` で `run_in_background` で起動し、出力に出た URL を控える
      - ポートが使われていて起動に失敗したら、別のポートで起動し直す
    - 出力先 `<work>/playtest/` を作る
-   - 端末の一覧の項目ごとに、開発サーバーのポートと重ならない driver のポートを決める
-     - `change-playtester` が `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs` の起動に使う
+   - 端末の一覧の項目ごとに、`change-playtester` が driver を起動するポートを、開発サーバーのポートと重ならないように決める
 4. 次のエージェントを同時に起動する
    - 起動するエージェントと渡すもの
      - `rule-compliance-reviewer`: `diff.patch` と `files.txt` の絶対パス
+       - `skill-reviewer`・`rule-reviewer`・`agent-reviewer`・`context-reviewer` のどれかを起動したときは、`== skills` のスキルのディレクトリ配下のファイルと `== rules`・`== agents`・`== dev-info` のファイルには、`.claude/rules/` の skills.md・skill-share.md・rules.md・agents.md・context-engineering.md を当てないよう添える
      - `code-quality-reviewer`（出力が `non-md: yes` のときだけ）: `diff.patch` と `files.txt` の絶対パスと、2 の変更の意図
+     - `skill-reviewer`・`rule-reviewer`・`agent-reviewer`・`context-reviewer`（1 の出力の `== skills`・`== rules`・`== agents`・`== dev-info` にファイルがあるときだけ、それぞれ1つ）: その見出しのすべてのファイルの絶対パスと `diff.patch` の絶対パス
+       - 差分で足した・変えた行が起こした問題だけを指摘にし、差分の外の問題は「ほかの気づき」に書くよう添える
      - `change-playtester`（3 で試遊の準備をしたときだけ）: 開発サーバーの URL、入口パス、遊ぶ人から見て変わったこと、端末の一覧（動きを減らす設定で開く項目はそう添える）、項目ごとの driver のポート、出力先の絶対パス
    - エージェントには会話の経緯を渡さない
 5. 4 のエージェントがすべて返った後に、3 で起動した開発サーバーを TaskStop で止める
@@ -60,5 +61,5 @@ allowed-tools: Bash(bash .claude/skills/review-changes/scripts/prepare.sh), Bash
 
 | ファイル | 使う場面 |
 |---|---|
-| `scripts/prepare.sh` | 1 で差分を用意し、画面に関わるファイルと `.md` 以外のファイルを見分けるとき |
+| `scripts/prepare.sh` | 1 で差分を用意し、画面に関わるファイル・`.md` 以外のファイル・開発情報のレビュアーに渡すファイルを見分けるとき |
 | `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs` | 4 で `change-playtester` が試遊に使う |
