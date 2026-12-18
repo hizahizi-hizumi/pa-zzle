@@ -22,6 +22,7 @@ type HowToPlayBoardProps = {
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
   onSelectPile?: (pile: SolitairePile) => void;
+  stockPreview?: { visible: boolean; onToggle: () => void };
   hintedPile?: SolitairePile | null;
   pressedPile?: SolitairePile;
   landingPreview?: SolitaireLandingPreview | null;
@@ -143,6 +144,7 @@ export function HowToPlayBoard({
   selectedSource,
   operation,
   onSelectPile,
+  stockPreview,
   hintedPile = null,
   pressedPile,
   landingPreview = null,
@@ -170,6 +172,7 @@ export function HowToPlayBoard({
         operation={operation}
         interactionDisabled={onSelectPile === undefined}
         onSelectPile={onSelectPile ?? ignorePileSelection}
+        stockPreview={stockPreview}
         onClearAnimationComplete={onClearAnimationComplete}
         fixedSize={{ layout, cardWidth, columnCardCapacity }}
         // 空の山の跡と手がかりの破線が二重にならないようにする。

@@ -19,6 +19,7 @@ import type { SolitaireState } from "@/games/solitaire/puzzle/state";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResultScreen";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
+import { SolitaireStockPreview } from "@/games/solitaire/ui/SolitaireStockPreview";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
 import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
@@ -66,6 +67,7 @@ export function SolitairePlay({
   renderSettingsDialog,
 }: SolitairePlayProps) {
   const [cardsMoving, setCardsMoving] = useState(false);
+  const [showStock, setShowStock] = useState(false);
   useSolitaireSoundEffects(operation, progress, selectedSource);
   const showStuckNotice = isStuck && !(cardsMoving && becameStuckByLastMove);
   return (
@@ -113,11 +115,20 @@ export function SolitairePlay({
           operation={operation}
           interactionDisabled={progress !== "playing"}
           onSelectPile={onSelectPile}
+          stockPreview={{
+            visible: showStock,
+            onToggle: () => setShowStock((visible) => !visible),
+          }}
           onCardMotionActivityChange={setCardsMoving}
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="shrink-0 px-2 pb-2">
+      <footer className="relative shrink-0 px-2 pb-2">
+        {showStock && progress === "playing" && (
+          <div className="absolute inset-x-2 bottom-full z-10 mb-2">
+            <SolitaireStockPreview stock={state.stock} waste={state.waste} />
+          </div>
+        )}
         <SolitaireUndoBar notice={showStuckNotice && <SolitaireStuckNotice />}>
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </SolitaireUndoBar>
