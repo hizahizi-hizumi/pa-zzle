@@ -77,12 +77,4 @@ paths:
 
 - SKILL.md から `share/` のファイルを参照するときは `${CLAUDE_PROJECT_DIR}/.claude/skills/share/<パス>` と書く
 - ほかのスキルの手順はそのスキルを起動して使う
-
-  ```
-  OK:
-  - `commit` スキルを起動してコミットを作る
-  NG:
-  - `.claude/skills/commit/SKILL.md` を読んで同じ手順でコミットを作る
-  ```
-
 - 手順の中で起動するほかのスキルは `disable-model-invocation: true` でないものに限る
