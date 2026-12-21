@@ -1,6 +1,6 @@
 ---
 name: skill-reviewer
-description: スキルの SKILL.md か .claude/skills/share/ のファイルのパスを受け取り、.claude/rules/skills.md・skill-share.md に照らした指摘を重さごとに返す。スキルを作ったとき・変えたときに使う。
+description: スキルの SKILL.md か .claude/skills/share/ のファイルのパスを受け取り、.claude/rules/skills.md・skill-share.md に照らした指摘を重さごとに返す。`/review-changes` スキルで、変えたスキルをレビューするときに使う。
 tools: Read, Grep, Glob
 ---
 

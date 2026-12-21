@@ -1,6 +1,6 @@
 ---
 name: context-reviewer
-description: 開発情報のファイル（AGENTS.md・CLAUDE.md・.claude/ のルール・スキル・エージェント・docs/開発/ の文書）のパスを受け取り、.claude/rules/context-engineering.md に照らした置き場所とファイル間の分担の指摘を重さごとに返す。開発情報のファイルを作ったとき・変えたとき・棚卸しするときに使う。
+description: 開発情報のファイル（AGENTS.md・CLAUDE.md・.claude/ のルール・スキル・エージェント・docs/開発/ の文書）のパスを受け取り、.claude/rules/context-engineering.md に照らした置き場所とファイル間の分担の指摘を重さごとに返す。`/review-changes` スキルで変えた開発情報のファイルをレビューするときと、開発情報のファイルを棚卸しするときに使う。
 tools: Read, Grep, Glob
 model: opus
 ---
@@ -17,7 +17,7 @@ model: opus
    - SKILL.md を受け取ったときは、そのディレクトリ配下の `.md` を Glob で探して読む
 3. 受け取ったファイルの項目・節ごとに context-engineering.md の「判断の順序」を上から当て、最初に当たる置き場所と今の置き場所が違うものを探す
    - 「決定的な検査・処理として実装できる内容は…」は、`scripts/`・`frontend/package.json` の `scripts`・`frontend/biome.json`・`backend/pyproject.toml`・`.github/workflows/`・`.claude/skills/*/scripts/` を Grep し、その手順や決まりを検査する仕組みが既にあるか、文に書いたとおりに機械で判定できるかを確かめる
-   - 「毎セッション必要な共通指示なら `AGENTS.md` に置き…」は、`AGENTS.md`・`CLAUDE.md` の項目が特定のパスか特定の作業でしか使わないものでないかと、`paths` 付きルール・スキル・エージェントの項目がすべての作業で要るものでないかを確かめる
+   - 「毎セッション必要な指示なら `AGENTS.md` か `CLAUDE.md` に置き…」は、`AGENTS.md`・`CLAUDE.md` の項目が特定のパスか特定の作業でしか使わないものでないかと、`paths` 付きルール・スキル・エージェントの項目がすべての作業で要るものでないかを確かめる
    - 「特定の作業を開始して使う手順なら Skill に置く。」は、ルール・`docs/開発/` に書いた手順がどこからも読まれていないかを、`AGENTS.md`・`CLAUDE.md`・`.claude/rules/*.md`・`.claude/skills/**/*.md`・`.claude/agents/*.md`・`docs/開発/*.md` を Grep し、参照をたどって確かめる
 4. context-engineering.md の「置き場所」と「配置の制約」の各項目で、受け取ったファイルを検査する
    - 「`CLAUDE.md` と `paths` のないルールを分割する前に…」と「`CLAUDE.md`・ルール・Skill・Agent の定義は人がレビューして確定する。」は、ファイルからは確かめられないので検査しない
