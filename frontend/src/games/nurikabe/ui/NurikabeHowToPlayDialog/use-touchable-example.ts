@@ -1,0 +1,124 @@
+import { useRef, useState } from "react";
+
+import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
+import {
+  type NurikabeOperation,
+  operateNurikabeStrokeEnd,
+  operateNurikabeStrokeExtension,
+  operateNurikabeStrokeStart,
+} from "@/games/nurikabe/play/stroke-operation";
+import { useNurikabeNoticeClock } from "@/games/nurikabe/play/use-nurikabe-notice-clock";
+import type { NurikabeBoard } from "@/games/nurikabe/puzzle/board";
+import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
+import {
+  cancelNurikabeSessionStroke,
+  getNurikabeSessionCellViews,
+  getNurikabeSessionNoticedBoard,
+  type NurikabeCellView,
+  type NurikabeSession,
+} from "@/games/nurikabe/session/session";
+import {
+  createNurikabeExampleSession,
+  isSameNurikabeExampleBoard,
+  keepNurikabeExamplePlaying,
+} from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
+import type { NurikabeHowToPlayExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-boards";
+import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
+
+export type NurikabeTouchableExample = {
+  session: NurikabeSession;
+  changed: boolean;
+  noticedBoard: NurikabeBoard;
+  cells: readonly NurikabeCellView[];
+  operation: NurikabeOperation | null;
+  startStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
+  extendStroke: (enteredCellIndices: readonly number[]) => void;
+  endStroke: () => void;
+  cancelStroke: () => void;
+};
+
+export function useTouchableExample(
+  example: NurikabeHowToPlayExample,
+): NurikabeTouchableExample {
+  const [initial] = useState(() => createNurikabeExampleSession(example));
+  const [session, setSession] = useState(initial);
+  // 1回のなぞりで指が何マスも移ると、描き直しを待たずに続けて操作を受けるので、今の姿を同時に持つ。
+  const sessionRef = useRef(session);
+  const [operation, setOperation] = useState<NurikabeOperation | null>(null);
+  const operationIdRef = useRef(0);
+  const reportChange = useReportHowToPlayExampleChange();
+  const noticeClock = useNurikabeNoticeClock(session);
+  const { width, height, cells } = session.puzzleState;
+
+  useNurikabeSoundEffects(operation, "playing", width, height, cells);
+
+  function apply(operated: {
+    session: NurikabeSession;
+    operation: NurikabeOperation | null;
+  }): void {
+    const next = keepNurikabeExamplePlaying(operated.session);
+    sessionRef.current = next;
+    setSession(next);
+    if (operated.operation === null) {
+      return;
+    }
+    setOperation(operated.operation);
+    // 盤面が変わらない拒否された操作でも、判定と手がかりを元に戻せるようにする。
+    reportChange(
+      operated.operation.type === "rejected" ||
+        !isSameNurikabeExampleBoard(next.puzzleState, initial.puzzleState),
+    );
+  }
+
+  function takeOperationId(): number {
+    operationIdRef.current += 1;
+    return operationIdRef.current;
+  }
+
+  return {
+    session,
+    changed: !isSameNurikabeExampleBoard(
+      session.puzzleState,
+      initial.puzzleState,
+    ),
+    noticedBoard: getNurikabeSessionNoticedBoard(session, noticeClock),
+    cells: getNurikabeSessionCellViews(session, noticeClock),
+    operation,
+    startStroke(cellIndex, direction) {
+      apply(
+        operateNurikabeStrokeStart(
+          sessionRef.current,
+          cellIndex,
+          direction,
+          Date.now(),
+          takeOperationId(),
+        ),
+      );
+    },
+    extendStroke(enteredCellIndices) {
+      apply(
+        operateNurikabeStrokeExtension(
+          sessionRef.current,
+          enteredCellIndices,
+          Date.now(),
+          takeOperationId(),
+        ),
+      );
+    },
+    endStroke() {
+      apply(
+        operateNurikabeStrokeEnd(
+          sessionRef.current,
+          Date.now(),
+          takeOperationId(),
+        ),
+      );
+    },
+    cancelStroke() {
+      apply({
+        session: cancelNurikabeSessionStroke(sessionRef.current),
+        operation: null,
+      });
+    },
+  };
+}

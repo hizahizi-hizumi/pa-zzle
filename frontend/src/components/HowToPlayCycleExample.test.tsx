@@ -4,13 +4,20 @@ import { HowToPlayCycleExample } from "@/components/HowToPlayCycleExample";
 
 afterEach(cleanup);
 
-function renderCycle({ returns }: { returns: boolean }) {
+function renderCycle({
+  returns,
+  frameNames,
+}: {
+  returns: boolean;
+  frameNames?: readonly string[];
+}) {
   render(
     <HowToPlayCycleExample
       frameCount={3}
       renderFrame={(index, current) => (
         <span data-frame={index} data-current={current || undefined} />
       )}
+      frameNames={frameNames}
       currentFrame={1}
       arrowDirection="right"
       returns={returns}
@@ -49,5 +56,13 @@ describe("HowToPlayCycleExample", () => {
     const figure = screen.getByRole("img");
 
     expect(figure.className).toContain("grid-rows-[auto_auto]");
+  });
+
+  test("姿の名前を渡すと、姿と同じ順に見せること", () => {
+    renderCycle({ returns: true, frameNames: ["空き", "0", "1"] });
+
+    const shown = screen.getByRole("img").textContent;
+
+    expect(shown).toBe("空き01");
   });
 });
