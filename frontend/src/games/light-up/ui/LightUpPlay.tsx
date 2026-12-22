@@ -16,13 +16,6 @@ import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
-import { WorldBoardScene } from "@/games/light-up/ui/world-trials/WorldBoardScene";
-import {
-  getWorldFrameShadow,
-  WorldGround,
-} from "@/games/light-up/ui/world-trials/WorldGround";
-import { WorldSwitcher } from "@/games/light-up/ui/world-trials/WorldSwitcher";
-import { useLightUpWorld } from "@/games/light-up/ui/world-trials/world-selection";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -65,7 +58,6 @@ export function LightUpPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LightUpPlayProps) {
-  const world = useLightUpWorld();
   const clearStepCount = listLightUpClearSteps(size, cells).stepCount;
   useLightUpSoundEffects(operation, progress, clearStepCount);
 
@@ -74,9 +66,7 @@ export function LightUpPlay({
       progress={progress}
       result={result}
       title={LIGHT_UP_DISPLAY_NAME}
-      background={
-        world === "now" ? <LightUpGround /> : <WorldGround world={world} />
-      }
+      background={<LightUpGround drawingTools />}
       metrics={[
         {
           type: "count",
@@ -107,15 +97,7 @@ export function LightUpPlay({
       )}
     >
       <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 [container-type:size]">
-        <div
-          className="relative aspect-square w-[min(100cqw,100cqh,42rem)] data-world:[&>div]:shadow-none!"
-          data-world={world === "now" ? undefined : world}
-          style={
-            world === "now"
-              ? undefined
-              : { boxShadow: getWorldFrameShadow(world) }
-          }
-        >
+        <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
           <LightUpClearAnimation
             active={progress === "clearing"}
             stepCount={clearStepCount}
@@ -125,18 +107,7 @@ export function LightUpPlay({
               size={size}
               cells={cells}
               operation={operation}
-              scene={
-                world === "now" ? undefined : (
-                  <WorldBoardScene
-                    key={world}
-                    world={world}
-                    size={size}
-                    cells={cells}
-                    operation={operation}
-                    complete={progress !== "playing"}
-                  />
-                )
-              }
+              completed={progress !== "playing"}
               interactionDisabled={progress !== "playing"}
               onCycleCell={onCycleCell}
               onPlaceCell={onPlaceCell}
@@ -144,10 +115,7 @@ export function LightUpPlay({
           </LightUpClearAnimation>
         </div>
       </main>
-      <footer className="relative grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="absolute inset-x-0 top-0 flex">
-          <WorldSwitcher />
-        </div>
+      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
         <div className="flex h-14 items-center justify-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>

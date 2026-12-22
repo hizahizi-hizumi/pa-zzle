@@ -106,13 +106,13 @@ describe("GoalPlayback", () => {
     ).toBe(false);
   });
 
-  test("置いた電球ごとに、ふくらむ動きを一度だけ流すこと", () => {
+  test("置いたカメラごとに、置く動きを一度だけ流すこと", () => {
     playUntilCelebration();
 
-    // 置いた電球がふくらむ動きは、小さい姿から始まる。完成演出の動きは数えない。
+    // カメラを置く動きは、大きい姿から始まる。完成演出の動きは数えない。
     const bulbAnimations = animate.mock.calls.filter(
       ([keyframes], index) =>
-        keyframes?.[0]?.transform === "scale(0.6)" &&
+        keyframes?.[0]?.transform === "scale(1.35)" &&
         (animate.mock.contexts[index] as Element).matches("[data-bulb]"),
     );
 

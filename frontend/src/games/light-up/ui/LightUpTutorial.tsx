@@ -392,7 +392,7 @@ export function LightUpTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
+      <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
         <LightUpClearAnimation
           active={progress.phase === "solved"}
           stepCount={clearStepCount}
@@ -408,6 +408,11 @@ export function LightUpTutorial({
                 size={LIGHT_UP_TUTORIAL_BOARD_SIZE}
                 cells={showsGoal ? goalCellViews : cellViews}
                 operation={showsGoal ? null : operation}
+                completed={
+                  showsGoal ||
+                  progress.phase === "solved" ||
+                  progress.phase === "completed"
+                }
                 interactionDisabled={progress.phase !== "playing"}
                 cellOverlays={
                   // 完成の波と完成した盤面に、最後の手の合図を残さない。

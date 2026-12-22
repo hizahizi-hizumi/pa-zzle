@@ -17,4 +17,4 @@ export const violationMarkTimingClassName =
  * どちらも `VIOLATION_MARK_DELAY_MS` 待ってから一度に替わり、戻すときは待たない。状態の切り替わりなので、色の途中を見せない。
  */
 export const clueStateTimingClassName =
-  "transition-[color,opacity] duration-0 group-data-violated:text-(--gallery-violation) group-data-violated:delay-[240ms] group-data-exact:opacity-35 group-data-exact:delay-[240ms]";
+  "transition-[color,opacity] duration-0 group-data-violated:text-(--blueprint-violated-clue) group-data-violated:delay-[240ms] group-data-exact:opacity-45 group-data-exact:delay-[240ms]";

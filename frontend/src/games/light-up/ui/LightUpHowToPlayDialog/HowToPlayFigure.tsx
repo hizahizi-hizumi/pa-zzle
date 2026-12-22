@@ -28,6 +28,7 @@ type HowToPlayFigureProps = {
   label?: string;
   /** 光を伸ばす、直前の操作。 */
   operation?: LightUpOperation | null;
+  completed?: boolean;
   /** 押す所の手がかりを付けるマス。 */
   hintCell?: number | null;
   /** 手がかりのマスを押す向き。 */
@@ -47,9 +48,11 @@ const cellSizeVariables = {
   inherited: "var(--light-up-figure-cell)",
 } as const satisfies Record<Exclude<HowToPlayFigureSize, "goal">, string>;
 
-/** 盤面の外枠（2px × 2）と目地（1px）を足した幅。 */
+/** ゴールの盤面の両側に付く図面の枠の幅。 */
+const GOAL_FRAME_WIDTH_PX = 16;
+
 function getBoardWidth(size: number, cell: string): string {
-  return `calc(${size} * ${cell} + ${size - 1 + 4}px)`;
+  return `calc(${size} * ${cell})`;
 }
 
 /**
@@ -57,7 +60,7 @@ function getBoardWidth(size: number, cell: string): string {
  * マスを例のマスと同じ物に見える大きさまでにとどめる。
  */
 function getGoalBoardWidth(size: number): string {
-  return `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${getBoardWidth(size, "var(--light-up-goal-cell-max, 100cqw)")})`;
+  return `min(100cqw - ${GOAL_FRAME_WIDTH_PX}px, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${GOAL_FRAME_WIDTH_PX}px - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${getBoardWidth(size, "var(--light-up-goal-cell-max, 100cqw)")})`;
 }
 
 const goalCellMaxClassName = "lg:[--light-up-goal-cell-max:64px]";
@@ -84,7 +87,7 @@ function renderOutline() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-[8%] border-2 border-(--gallery-frame)"
+      className="pointer-events-none absolute inset-[8%] border-2 border-(--blueprint-line)"
     />
   );
 }
@@ -101,6 +104,7 @@ export function HowToPlayFigure({
   size,
   label,
   operation = null,
+  completed = false,
   hintCell = null,
   hintDirection = "forward",
   outlinedCell,
@@ -132,6 +136,7 @@ export function HowToPlayFigure({
       size={boardSize}
       cells={cells}
       operation={operation}
+      completed={completed}
       interactionDisabled={label !== undefined}
       cellOverlays={overlays}
       onCycleCell={onCycleCell}

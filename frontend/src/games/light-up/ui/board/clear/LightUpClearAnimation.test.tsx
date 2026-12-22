@@ -39,20 +39,18 @@ describe("LightUpClearAnimation", () => {
       );
       render(
         <LightUpClearAnimation active stepCount={3} onComplete={onComplete}>
-          <span data-clear-bulb-step={0} />
+          <span data-clear-part="camera" data-clear-step={0} />
         </LightUpClearAnimation>,
       );
     });
 
-    test("動かさずに、電球と盤面を演出の終わりの姿へその場で切り替えること", () => {
-      const durations = animate.mock.calls.map(([, options]) =>
-        typeof options === "object" ? options.duration : options,
-      );
+    test("動きを当てないこと", () => {
+      const called = animate.mock.calls.length;
 
-      expect(durations).toEqual([0, 0]);
+      expect(called).toBe(0);
     });
 
-    test("照らし終えた盤面を見せている間は、完了を通知しないこと", () => {
+    test("完成した盤面を見せている間は、完了を通知しないこと", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);
       });
@@ -60,7 +58,7 @@ describe("LightUpClearAnimation", () => {
       expect(onComplete).not.toHaveBeenCalled();
     });
 
-    test("照らし終えた盤面を見せてから、完了を通知すること", () => {
+    test("完成した盤面を見せてから、完了を通知すること", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS);
       });
@@ -77,7 +75,7 @@ describe("LightUpClearAnimation", () => {
           stepCount={3}
           onComplete={onComplete}
         >
-          <span data-clear-bulb-step={0} />
+          <span data-clear-part="camera" data-clear-step={0} />
         </LightUpClearAnimation>,
       );
     });
@@ -88,7 +86,7 @@ describe("LightUpClearAnimation", () => {
       expect(called).toBe(0);
     });
 
-    test("電球のマスを前へ出す印を外側に置かないこと", () => {
+    test("カメラのマスを前へ出す印を外側に置かないこと", () => {
       const clearing = document.querySelector("[data-clearing]");
 
       expect(clearing).toBeNull();
@@ -99,12 +97,12 @@ describe("LightUpClearAnimation", () => {
     beforeEach(() => {
       render(
         <LightUpClearAnimation active stepCount={3} onComplete={onComplete}>
-          <span data-clear-bulb-step={0} />
+          <span data-clear-part="camera" data-clear-step={0} />
         </LightUpClearAnimation>,
       );
     });
 
-    test("電球のマスを前へ出す印を外側に置くこと", () => {
+    test("カメラのマスを前へ出す印を外側に置くこと", () => {
       const clearing = document.querySelector("[data-clearing]");
 
       expect(clearing).not.toBeNull();
@@ -116,7 +114,7 @@ describe("getClearFinishOffsetMs", () => {
   const cases = [3, 4, 5] as const;
 
   test.each(cases)(
-    "%s 段のとき、最後の段がともり始めた後に仕上げを始めること",
+    "%s 段のとき、最後の段が点き始めた後に仕上げを始めること",
     (stepCount) => {
       const offset = getClearFinishOffsetMs(stepCount);
 
