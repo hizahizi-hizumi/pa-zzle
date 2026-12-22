@@ -17,6 +17,8 @@ import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHo
 import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
+import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
+import { NurikabeTutorial } from "@/games/nurikabe/ui/NurikabeTutorial";
 import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
@@ -63,6 +65,7 @@ const guides: Record<string, GuideComponents> = {
     Tutorial: MinesweeperTutorial,
   },
   nanpure: { HowToPlay: NanpureHowToPlayDialog, Tutorial: NanpureTutorial },
+  nurikabe: { HowToPlay: NurikabeHowToPlayDialog, Tutorial: NurikabeTutorial },
   "parking-jam": {
     HowToPlay: ParkingJamHowToPlayDialog,
     Tutorial: ParkingJamTutorial,
