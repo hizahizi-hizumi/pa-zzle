@@ -42,6 +42,8 @@ type LightUpBoardProps = {
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルで覆いから抜く所を重ねている間 `true`。盤面を覆う範囲にする。 */
   spotlightArea?: boolean;
+  /** 試作の世界の絵。渡すと、マスは押す所だけになり、見た目はこの絵が持つ。 */
+  scene?: ReactNode;
   onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
 };
@@ -76,6 +78,7 @@ export function LightUpBoard({
   interactionDisabled,
   cellOverlays,
   spotlightArea = false,
+  scene,
   onCycleCell,
   onPlaceCell,
 }: LightUpBoardProps) {
@@ -173,7 +176,11 @@ export function LightUpBoard({
       role="group"
       aria-label={`${LIGHT_UP_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
-      className="grid size-full gap-px border-2 border-(--gallery-frame) bg-(--gallery-frame) [container-type:inline-size]"
+      className={
+        scene
+          ? "relative grid size-full [container-type:inline-size]"
+          : "grid size-full gap-px border-2 border-(--gallery-frame) bg-(--gallery-frame) [container-type:inline-size]"
+      }
       style={
         {
           ...gallerySceneColorStyle,
@@ -184,6 +191,7 @@ export function LightUpBoard({
       }
       onKeyDown={handleKeyDown}
     >
+      {scene}
       {cells.map(function renderCell(view, cellIndex) {
         const { row, column } = getLightUpCellPosition(size, cellIndex);
         return (
@@ -193,6 +201,7 @@ export function LightUpBoard({
             column={column}
             cellIndex={cellIndex}
             view={view}
+            bare={scene !== undefined}
             bulbClearStep={clearSteps.bulbSteps[cellIndex] ?? null}
             floorClearStep={clearSteps.floorSteps[cellIndex] ?? null}
             disabled={interactionDisabled}

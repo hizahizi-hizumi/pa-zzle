@@ -16,6 +16,7 @@ type LightUpCellProps = {
   column: number;
   cellIndex: number;
   view: LightUpCellView;
+  bare?: boolean;
   /** 完成演出で、このマスの電球がともる段。電球の無いマスでは `null`。 */
   bulbClearStep: number | null;
   /** 完成演出で、このマスの床が明るくなる段。照らされていない床と柱では `null`。 */
@@ -55,6 +56,7 @@ export function LightUpCell({
   column,
   cellIndex,
   view,
+  bare = false,
   bulbClearStep,
   floorClearStep,
   disabled,
@@ -100,12 +102,13 @@ export function LightUpCell({
       className={cn(
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         cellButtonClassName,
-        black ? "bg-(--gallery-pillar)" : "bg-(--gallery-dark-floor)",
+        !bare &&
+          (black ? "bg-(--gallery-pillar)" : "bg-(--gallery-dark-floor)"),
         // 完成演出で電球の光がマスの外へ広がるので、演出の間は電球のマスを隣のマスより前に描く。
         view.placement === "bulb" && "in-data-clearing:z-10",
       )}
     >
-      {view.lit && (
+      {!bare && view.lit && (
         <span
           aria-hidden="true"
           data-lit-layer=""
@@ -120,7 +123,7 @@ export function LightUpCell({
           view.lit ? "bg-(--gallery-press-lit)" : "bg-(--gallery-press)",
         )}
       />
-      {clue !== null && (
+      {!bare && clue !== null && (
         <span
           aria-hidden="true"
           className={cn(
@@ -131,7 +134,7 @@ export function LightUpCell({
           {clue}
         </span>
       )}
-      {view.placement === "bulb" && (
+      {!bare && view.placement === "bulb" && (
         <span
           data-bulb=""
           data-clear-bulb-step={bulbClearStep ?? undefined}
@@ -151,7 +154,7 @@ export function LightUpCell({
           </span>
         </span>
       )}
-      {view.placement === "mark" && (
+      {!bare && view.placement === "mark" && (
         <span
           aria-hidden="true"
           className={cn(
