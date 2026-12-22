@@ -105,7 +105,7 @@ describe("calculateLightUpPlayScore", () => {
     });
   });
 
-  test("外した電球1個につき5点を減らし、0点より下げないこと", () => {
+  test("外したカメラ1台につき5点を減らし、0点より下げないこと", () => {
     const results = [2, 13].map((removedBulbCount) =>
       calculateLightUpPlayScore({
         elapsedMs: lightFullScoreMs,
@@ -143,17 +143,17 @@ describe("代表的なプレイ例", () => {
   const levelCases = [
     ["速く、外さずに読んで置いた", plays.fastReading, "perfect"],
     ["少し遅いが、外さずに読んで置いた", plays.slightlySlowReading, "great"],
-    ["押し間違いに後で気づいて1個外した", plays.oneMistapNoticedLater, "great"],
+    ["押し間違いに後で気づいて1台外した", plays.oneMistapNoticedLater, "great"],
     [
-      "押し間違いに後で気づいて2個外した",
+      "押し間違いに後で気づいて2台外した",
       plays.twoMistapsNoticedLater,
       "great",
     ],
     ["遅いが、外さずに読んで置いた", plays.slowReading, "good"],
-    ["ほかのマスに試し置きして3個外した", plays.threeTrialBulbs, "good"],
-    ["速いが、試し置きで6個外した", plays.fastTrialAndError, "clear"],
+    ["ほかのマスに試し置きして3台外した", plays.threeTrialBulbs, "good"],
+    ["速いが、試し置きで6台外した", plays.fastTrialAndError, "clear"],
     ["とても遅い", plays.verySlowReading, "clear"],
-    ["電球を5個置いた後で盤面を戻した", plays.restartWithFiveBulbs, "clear"],
+    ["カメラを5台置いた後で盤面を戻した", plays.restartWithFiveBulbs, "clear"],
   ] as const;
 
   test.each(levelCases)("%s プレイを %s にすること", (_, play, level) => {
@@ -166,13 +166,13 @@ describe("代表的なプレイ例", () => {
     [
       "外さずに少し遅い",
       plays.slightlySlowReading,
-      "速いが試し置きで何個も外した",
+      "速いが試し置きで何台も外した",
       plays.fastTrialAndError,
     ],
     [
       "外さずに遅い",
       plays.slowReading,
-      "速いが試し置きで何個も外した",
+      "速いが試し置きで何台も外した",
       plays.fastTrialAndError,
     ],
     [
@@ -193,10 +193,10 @@ describe("代表的なプレイ例", () => {
     },
   );
 
-  describe("同じ速さで外した電球の数だけが違う場合", () => {
+  describe("同じ速さで外したカメラの数だけが違う場合", () => {
     const removedBulbCounts = [0, 1, 2, 3, 6, 12];
 
-    test("外した電球が多いほど評価を下げること", () => {
+    test("外したカメラが多いほど評価を下げること", () => {
       const scores = removedBulbCounts.map((removedBulbCount) =>
         scorePlay({ elapsedRatio: 1, removedBulbCount }),
       );

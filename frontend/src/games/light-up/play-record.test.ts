@@ -90,7 +90,7 @@ describe("isLightUpPlayRecord", () => {
     ["作った記録", record, true],
     ["未定義の難易度", withPayload({ difficulty: "9" }), false],
     [
-      "押した回数より多く電球を外した",
+      "押した回数より多くカメラを外した",
       withPayload({ performance: { ...performance, removedBulbCount: 15 } }),
       false,
     ],

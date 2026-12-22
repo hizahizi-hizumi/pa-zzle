@@ -7,7 +7,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
@@ -17,6 +20,17 @@ import {
 } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
+import {
+  blueprintColorStyle,
+  blueprintColors,
+} from "@/games/light-up/ui/blueprint-colors";
+import {
+  type CellSightBands,
+  listCameraSightCells,
+  listSightBands,
+  SIGHT_STEP_MS,
+  sightClipKeyframes,
+} from "@/games/light-up/ui/board/camera-sight";
 import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import {
   type LightUpArrowKeyMove,
@@ -24,24 +38,19 @@ import {
   lightUpPlacementKeys,
 } from "@/games/light-up/ui/board/keyboard-input";
 import { LightUpCell } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell";
-import {
-  LIGHT_BEAM_STEP_MS,
-  lightBeamClipKeyframes,
-  listLightBeamCells,
-} from "@/games/light-up/ui/board/light-beam";
-import { gallerySceneColorStyle } from "@/games/light-up/ui/gallery-scene-colors";
+import { LightUpFloorPlan } from "@/games/light-up/ui/board/LightUpBoard/LightUpFloorPlan";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type LightUpBoardProps = {
   size: number;
   cells: readonly LightUpCellView[];
-  /** 置いた電球の光を伸ばすのに使う。プレイ画面と、遊び方の触れる例とゴールの盤面で渡し、押せない図では渡さない。 */
   operation?: LightUpOperation | null;
   interactionDisabled: boolean;
-  /** マスの上に重ねる物（遊び方の例の手がかりや押した所の枠、チュートリアルの印・合図・覆いから抜く所）。マスの番号ごとに渡す。 */
+  /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
-  /** チュートリアルで覆いから抜く所を重ねている間 `true`。盤面を覆う範囲にする。 */
+  /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
+  completed?: boolean;
   onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
 };
@@ -58,17 +67,15 @@ function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-/** 置いた電球がふくらんで灯る動き。 */
-const bulbLitKeyframes: Keyframe[] = [
-  { transform: "scale(0.6)" },
-  { transform: "scale(1)" },
+const cameraPlacedKeyframes: Keyframe[] = [
+  { transform: "scale(1.35)", opacity: 0.4 },
+  { transform: "scale(1)", opacity: 1 },
 ];
-const BULB_LIT_DURATION_MS = 120;
+const CAMERA_PLACED_DURATION_MS = 120;
+const CAMERA_PLACED_EASING = "ease-out";
 
-/**
- * 夜の展示室の見取り図。白いマスは床、黒いマスは光をさえぎる柱で、電球の光が届いた床だけが明るくなる。
- * マスの間は目地の細い線で区切る。
- */
+const noSights: CellSightBands = { horizontal: null, vertical: null };
+
 export function LightUpBoard({
   size,
   cells,
@@ -76,6 +83,7 @@ export function LightUpBoard({
   interactionDisabled,
   cellOverlays,
   spotlightArea = false,
+  completed = false,
   onCycleCell,
   onPlaceCell,
 }: LightUpBoardProps) {
@@ -83,14 +91,15 @@ export function LightUpBoard({
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const { getTapHandlers } = useTouchTap();
   const clearSteps = listLightUpClearSteps(size, cells);
-  const litBeforeRef = useRef(cells.map(({ lit }) => lit));
+  const sights = listSightBands(size, cells);
+  const cellsBeforeRef = useRef(cells);
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
 
-  // 照らされた床は待たずに出し、新しく照らした床だけ、電球から遠いマスほど遅れて光が入ってくる向きに広げる。
+  // 映った床は待たずに出し、新しく映った床と視界の帯だけを、カメラから遠いマスほど遅らせて広げる。
   useLayoutEffect(() => {
-    const litBefore = litBeforeRef.current;
-    litBeforeRef.current = cells.map(({ lit }) => lit);
+    const cellsBefore = cellsBeforeRef.current;
+    cellsBeforeRef.current = cells;
     if (!operation || animatedOperationIdRef.current === operation.id) {
       return;
     }
@@ -98,25 +107,35 @@ export function LightUpBoard({
     if (operation.type !== "bulb-lit" || prefersReducedMotion()) {
       return;
     }
-    const bulbCell = cellElementRefs.current.get(operation.cellIndex);
-    bulbCell?.querySelector("[data-bulb]")?.animate?.(bulbLitKeyframes, {
-      duration: BULB_LIT_DURATION_MS,
-      easing: "ease-out",
-    });
-    for (const { cellIndex, direction, distance } of listLightBeamCells(
+    cellElementRefs.current
+      .get(operation.cellIndex)
+      ?.querySelector("[data-bulb]")
+      ?.animate?.(cameraPlacedKeyframes, {
+        duration: CAMERA_PLACED_DURATION_MS,
+        easing: CAMERA_PLACED_EASING,
+      });
+    const sightsBefore = listSightBands(size, cellsBefore);
+    for (const { cellIndex, axis, direction, distance } of listCameraSightCells(
       size,
       cells,
       operation.cellIndex,
-      litBefore,
     )) {
-      cellElementRefs.current
-        .get(cellIndex)
-        ?.querySelector("[data-lit-layer]")
-        ?.animate?.(lightBeamClipKeyframes[direction], {
-          duration: LIGHT_BEAM_STEP_MS,
-          delay: (distance - 1) * LIGHT_BEAM_STEP_MS,
-          fill: "backwards",
-        });
+      const cellElement = cellElementRefs.current.get(cellIndex);
+      const extended = [
+        cellsBefore[cellIndex]?.lit ? null : "[data-lit-layer]",
+        sightsBefore[cellIndex]?.[axis] ? null : `[data-sight="${axis}"]`,
+      ];
+      for (const selector of extended) {
+        if (selector !== null) {
+          cellElement
+            ?.querySelector(selector)
+            ?.animate?.(sightClipKeyframes[direction], {
+              duration: SIGHT_STEP_MS,
+              delay: (distance - 1) * SIGHT_STEP_MS,
+              fill: "backwards",
+            });
+        }
+      }
     }
   }, [operation, cells, size]);
 
@@ -173,10 +192,12 @@ export function LightUpBoard({
       role="group"
       aria-label={`${LIGHT_UP_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
-      className="grid size-full gap-px border-2 border-(--gallery-frame) bg-(--gallery-frame) [container-type:inline-size]"
+      data-completed={completed || undefined}
+      className="relative grid size-full bg-(--blueprint-line) [container-type:inline-size]"
       style={
         {
-          ...gallerySceneColorStyle,
+          ...blueprintColorStyle,
+          ...getTutorialSpotlightAreaColorStyle(blueprintColors.wall),
           gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
           "--light-up-cell-size": `calc(100cqw / ${size})`,
@@ -193,6 +214,7 @@ export function LightUpBoard({
             column={column}
             cellIndex={cellIndex}
             view={view}
+            sights={sights[cellIndex] ?? noSights}
             bulbClearStep={clearSteps.bulbSteps[cellIndex] ?? null}
             floorClearStep={clearSteps.floorSteps[cellIndex] ?? null}
             disabled={interactionDisabled}
@@ -207,6 +229,7 @@ export function LightUpBoard({
           />
         );
       })}
+      <LightUpFloorPlan size={size} cells={cells} />
     </div>
   );
 }

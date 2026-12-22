@@ -14,8 +14,8 @@ import type { LightUpReadingBoard } from "@/games/light-up/problem/generation/re
 
 /**
  * 先読みの種類。
- * - `clue`: 数字の先読み。ここに電球を置くと、ある数字の電球が多すぎるか、照らされて置けなくなるマスのせいで足りなくなる。
- * - `light`: 照らしの先読み。ここに電球を置くと、照らせなくなるマス（候補がすべて照らされる）ができる。
+ * - `clue`: 数字の先読み。ここにカメラを置くと、ある数字に接するカメラが多すぎるか、映って置けなくなるマスのせいで足りなくなる。
+ * - `light`: 視界の先読み。ここにカメラを置くと、映せなくなるマス（候補がすべて映って置けなくなる）ができる。
  *   数字の先読みが無い手詰まりでだけ当てる。
  * - `chain`: 仮に置く（置かない）と決め、基本の読みを `depth` 回（盤面全体に同時に）当てると矛盾する。
  *   深さ1が2手先、深さ2が3手先。手詰まりでは最も浅い深さだけを当てる（`LightUpChainApplication`）。
@@ -24,7 +24,7 @@ export type LightUpLookaheadKind = "clue" | "light" | "chain";
 
 /**
  * 基本の読みで止まった所（手詰まり）で、1つ上の読みを当てた記録。
- * - `depth`: 1手先の先読み（数字・照らし）は 0。
+ * - `depth`: 1手先の先読み（数字・視界）は 0。
  * - `cellCount`: その手詰まりで、先読みで決まったマスの数。
  * - `candidateCount`: 手詰まりの時点で未定のマスの数。
  */
@@ -40,7 +40,7 @@ export type LightUpLookaheadStall = {
  * - `entryRatio`: 最初の基本の読み1回で決まるマスの割合（白いマスに対する）。
  * - `firstStallDecidedRatio`: 最初の手詰まりまでに（または解き終わるまでに）決まるマスの割合。
  * - `basicRoundCount`: 基本の読みを当てた回数の合計。
- * - `clueBulbCount` / `lightBulbCount`: 基本の読みの数字・照らしで決まった電球の数。
+ * - `clueBulbCount` / `lightBulbCount`: 基本の読みの数字・視界で決まったカメラの数。
  */
 export type LightUpBasicReadingSummary = {
   entryRatio: number;
@@ -107,8 +107,8 @@ function readLookaheadZero(
 }
 
 /**
- * 連鎖の先読み: `cellIndex` を電球（`placesBulb`）か置かないと仮に決め、基本の読みを1回ずつ当てて、何回目で矛盾するか。
- * 仮に決めて照らしを入れただけの矛盾は深さ0。`maximumDepth` 回まで当てても矛盾しなければ `null`。
+ * 連鎖の先読み: `cellIndex` に置く（`placesBulb`）か置かないと仮に決め、基本の読みを1回ずつ当てて、何回目で矛盾するか。
+ * 仮に決めて映るマスを求めただけの矛盾は深さ0。`maximumDepth` 回まで当てても矛盾しなければ `null`。
  */
 export function readLightUpChainDepth(
   board: LightUpReadingBoard,
@@ -206,7 +206,7 @@ function findChainRefutations(
 }
 
 /**
- * 人間向けの読むモデル。低い段（基本 → 数字の先読み → 照らしの先読み → 連鎖の先読み）から使い切り、
+ * 人間向けの読むモデル。低い段（基本 → 数字の先読み → 視界の先読み → 連鎖の先読み）から使い切り、
  * 止まった所（手詰まり）で次の段を使う。段の中では、言えることを盤面全体へ同時に当てるので、当てる順に依らない。
  */
 export function traceLightUpHumanSolve(
@@ -302,7 +302,7 @@ export function traceLightUpHumanSolve(
     const bulbs = state.bulbs.slice();
     const blocked = state.blocked.slice();
     for (const { cellIndex, placesBulb } of chosen) {
-      // 電球と仮定して矛盾したら置かない、置かないと仮定して矛盾したら電球。
+      // 置くと仮定して矛盾したら置かない、置かないと仮定して矛盾したら置く。
       (placesBulb ? blocked : bulbs)[cellIndex] = 1;
     }
     state = normalizeLightUpReading(board, bulbs, blocked);

@@ -2,16 +2,16 @@ import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-ste
 import { createLightUpFigureCells } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
 describe("listLightUpClearSteps", () => {
-  describe("電球の数ごとの場合", () => {
+  describe("カメラの数ごとの場合", () => {
     const cases = [
-      ["電球3個", ["*#*", "###", "*##"], 3],
+      ["カメラ3台", ["*#*", "###", "*##"], 3],
       [
-        "電球9個",
+        "カメラ9台",
         [".*2*..", "*.#..0", "..*2..", "..3*..", "1.*#*.", "*..0.*"],
         3,
       ],
       [
-        "電球21個",
+        "カメラ21台",
         [
           ".*#.*.....",
           "*...12*1.*",
@@ -48,14 +48,14 @@ describe("listLightUpClearSteps", () => {
     ]);
     const steps = listLightUpClearSteps(size, cells);
 
-    test("電球を上の行から順に、段の番号が下がらないように割り当てること", () => {
+    test("カメラを上の行から順に、段の番号が下がらないように割り当てること", () => {
       const bulbSteps = steps.bulbSteps.filter((step) => step !== null);
 
       expect(bulbSteps).toEqual([...bulbSteps].sort((a, b) => a - b));
       expect(new Set(bulbSteps)).toEqual(new Set([0, 1, 2]));
     });
 
-    test("床を、それを照らす電球のうちいちばん早い段で明るくし、柱には段を付けないこと", () => {
+    test("床を、それを映すカメラのうちいちばん早い段で明るくし、壁には段を付けないこと", () => {
       const floorSteps = steps.floorSteps;
 
       expect(floorSteps[0]).toBe(0);

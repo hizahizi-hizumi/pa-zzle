@@ -1,4 +1,4 @@
-/** 数字のある黒いマス。`neighbors` は上下左右に接する白いマスの番号。 */
+/** `neighbors` は上下左右に接する白いマスの番号。 */
 export type LightUpReadingClue = {
   neighbors: readonly number[];
   count: number;
@@ -6,8 +6,7 @@ export type LightUpReadingClue = {
 
 /**
  * 読みと解探索のための盤面。白いマスに行優先で 0 から番号を振る。
- * - `sights`: 各白いマスから見える白いマス（自分を含む）の番号を小さい順に並べたもの。そこに電球を置くと照らされる範囲。
- * - `clues`: 数字のある黒いマスを行優先で並べたもの。
+ * - `sights`: 各白いマスから見える白いマス（自分を含む）の番号を小さい順に並べたもの。そこにカメラを置くと映る範囲。
  *
  * 調査の盤面は長方形も含むので、行の文字列（`parseLightUpBoard` と同じ記法）から作る。
  */

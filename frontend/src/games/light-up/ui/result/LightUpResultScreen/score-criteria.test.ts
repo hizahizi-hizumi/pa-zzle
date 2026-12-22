@@ -18,19 +18,19 @@ function createResult(workload: {
 }
 
 describe("getLightUpScoreCriteria", () => {
-  test("正確さは外した電球だけを減点し、ほかの床か盤面を戻すを押した後に消えた電球を数え、その前に電球へ戻せば数えないと言うこと", () => {
+  test("正確さは外したカメラだけを減点し、ほかの床か盤面を戻すを押した後に消えたカメラを数え、その前にカメラへ戻せば数えないと言うこと", () => {
     const [accuracy] = getLightUpScoreCriteria(
       createResult({ singleLookaheadStallCount: 0, chainStallCount: 0 }),
     );
 
     expect(accuracy?.description).toContain(
-      "60点から、外した電球1個につき5点を減らす。",
+      "60点から、外したカメラ1台につき5点を減らす。",
     );
     expect(accuracy?.description).toContain(
-      "電球を置いてほかの床か「盤面を戻す」を押した後に消えた電球の数",
+      "カメラを置いてほかの床か「盤面を戻す」を押した後に消えたカメラの数",
     );
     expect(accuracy?.description).toContain(
-      "ほかの床を押す前に続けて押すか「待った」で電球に戻せば数えない",
+      "ほかの床を押す前に続けて押すか「待った」でカメラに戻せば数えない",
     );
     expect(accuracy?.description).toContain(
       "「待った」と「盤面を戻す」の回数そのものは減点しない",

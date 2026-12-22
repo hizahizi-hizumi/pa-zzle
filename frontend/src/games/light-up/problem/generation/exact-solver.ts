@@ -7,25 +7,19 @@ import {
 } from "@/games/light-up/problem/generation/basic-reading";
 import type { LightUpReadingBoard } from "@/games/light-up/problem/generation/reading-board";
 
-/**
- * 解の数を `solutionLimit` まで数えた結果。
- * - `nodeCount`: 調べた局面の数。
- * - `exceededNodeLimit`: 局面の数が上限を超えて打ち切ったか。打ち切ったら解の数は数え切れていない。
- */
+/** `solutionCount` は `solutionLimit` で数え止め、`exceededNodeLimit` なら数え切れていない。 */
 export type LightUpSolutionCount = {
   solutionCount: number;
   nodeCount: number;
   exceededNodeLimit: boolean;
 };
 
-/**
- * 一意性を確かめる探索の局面の数の上限。問題集の盤面は数百局面で決まり、上限は人の能力ではなく計算の打ち切り。
- */
+// 問題集の盤面は数百局面で決まる。上限は人の能力ではなく計算の打ち切り。
 export const LIGHT_UP_EXACT_NODE_LIMIT = 200_000;
 
 /**
- * 完全な解探索。基本の読みで止まるまで進め、照らせる候補が最も少ない照らされていないマスについて、
- * 候補のどれに電球を置くかで分ける（前の候補は置かないと決めて次の候補を試す）。
+ * 完全な解探索。基本の読みで止まるまで進め、まだ映っていないマスのうち映せる候補が最も少ないマスについて、
+ * 候補のどれにカメラを置くかで分ける（前の候補は置かないと決めて次の候補を試す）。
  */
 export function countLightUpSolutions(
   board: LightUpReadingBoard,

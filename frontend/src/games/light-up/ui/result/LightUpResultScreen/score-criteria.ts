@@ -21,7 +21,6 @@ import {
   LIGHT_UP_REMOVED_BULB_LABEL,
 } from "@/games/light-up/ui/score-vocabulary";
 
-/** 読む所が無い問題では、その項を出さない。 */
 function listSpeedFormula({
   whiteCellCount,
   basicRoundCount,
@@ -71,12 +70,12 @@ export function getLightUpScoreCriteria(
         [
           {
             subject: LIGHT_UP_REMOVED_BULB_LABEL,
-            unit: "個",
+            unit: "台",
             points: LIGHT_UP_REMOVED_BULB_PENALTY,
           },
         ],
         [
-          `${LIGHT_UP_REMOVED_BULB_LABEL}は、電球を置いてほかの床か${formatOperationName("restart")}を押した後に消えた電球の数。ほかの床を押す前に続けて押すか${formatOperationName("undo")}で電球に戻せば数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
+          `${LIGHT_UP_REMOVED_BULB_LABEL}は、カメラを置いてほかの床か${formatOperationName("restart")}を押した後に消えたカメラの数。ほかの床を押す前に続けて押すか${formatOperationName("undo")}でカメラに戻せば数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
         ],
       ),
     ),

@@ -42,7 +42,6 @@ type Progress = TutorialProgress<
 
 type CellPosition = readonly [row: number, column: number];
 
-/** 手順ごとに電球を置くマス。 */
 const stepCells: readonly (readonly CellPosition[])[] = [
   [[2, 2]],
   [[1, 5]],
@@ -53,16 +52,13 @@ const stepCells: readonly (readonly CellPosition[])[] = [
   [[1, 1]],
 ];
 
-/** 手順を終えた後に残る電球のマス。最後の1マスで解き終える。 */
 const remainingCells: readonly CellPosition[] = [
   [4, 2],
   [5, 1],
 ];
 
-/** 手順を終えてから、置いた電球の光を見せて次の一言に替えるまでの間。 */
 const nextStepCueDelayMs = 900;
 
-/** 置く所を探させる手順で、手が止まってから指を出すまでの間。 */
 const idlePointerDelayMs = 4000;
 
 function tapAction([row, column]: CellPosition): LightUpTutorialAction {
@@ -185,7 +181,7 @@ describe("LightUpTutorial", () => {
       const disabled = (getCell(5, 5) as HTMLButtonElement).disabled;
 
       expect(purpose).not.toBeNull();
-      expect(label).toContain("電球");
+      expect(label).toContain("カメラ");
       expect(disabled).toBe(true);
     });
 
@@ -218,7 +214,7 @@ describe("LightUpTutorial", () => {
       expect(getRecallCue()).not.toBeNull();
     });
 
-    test("印のマスに電球を置くと、置いた電球を見せる間は今の一言を保つこと", () => {
+    test("印のマスにカメラを置くと、置いたカメラを見せる間は今の一言を保つこと", () => {
       tapCell(2, 2);
 
       const message = queryMessage(steps[0]?.message);
@@ -248,7 +244,7 @@ describe("LightUpTutorial", () => {
       ).length;
     }
 
-    test("置いた電球を見せ終えると、照らし合わないことの一言と2つの候補の印に替えること", () => {
+    test("置いたカメラを見せ終えると、映り合わないことの一言と2つの候補の印に替えること", () => {
       advanceTime(nextStepCueDelayMs);
 
       const message = queryMessage(steps[1]?.message);
@@ -257,7 +253,7 @@ describe("LightUpTutorial", () => {
       expect(listCuedCells()).toEqual(["1行5列", "2行5列"]);
     });
 
-    test("次の一言に替えて描き直しても、置いた電球をふくらませ直さないこと", () => {
+    test("次の一言に替えて描き直しても、カメラを置く動きを流し直さないこと", () => {
       const placed = countBulbAnimations();
       advanceTime(nextStepCueDelayMs);
 
@@ -268,28 +264,28 @@ describe("LightUpTutorial", () => {
     });
   });
 
-  describe("照らし合わないことを伝える手順の場合", () => {
+  describe("映り合わないことを伝える手順の場合", () => {
     beforeEach(() => {
       renderTutorial(progressAfterSteps(1));
     });
 
-    test("照らされた床を選ぶと、照らし合う電球を本番と同じに赤くし、何に当たったかと直し方を返すこと", () => {
+    test("映っている床を選ぶと、映り合うカメラを本番と同じに赤くし、何に当たったかと直し方を返すこと", () => {
       tapCell(2, 5);
 
       const violated = getCell(2, 5).hasAttribute("data-violated");
 
       expect(violated).toBe(true);
-      expect(queryText("照らし合う電球があります")).not.toBeNull();
+      expect(queryText("映り合うカメラがあります")).not.toBeNull();
     });
 
-    test("数字の柱にちょうどの薄さをまだ付けないこと", () => {
+    test("数字の壁にちょうどの薄さをまだ付けないこと", () => {
       const exact = getCell(1, 4).hasAttribute("data-exact");
 
       expect(exact).toBe(false);
     });
   });
 
-  describe("照らし合いを残したまま手順の床に置いた場合", () => {
+  describe("映り合いを残したまま手順の床に置いた場合", () => {
     beforeEach(() => {
       renderTutorial(
         tapAll(progressAfterSteps(1), [
@@ -299,14 +295,14 @@ describe("LightUpTutorial", () => {
       );
     });
 
-    test("照らし合いを直して手順を終えると、結果を見せる間は終えた手順の一言を見せること", () => {
+    test("映り合いを直して手順を終えると、結果を見せる間は終えた手順の一言を見せること", () => {
       tapCell(2, 5);
 
       const label = getCellLabel(2, 5);
 
       expect(label).toContain("置かない印");
       expect(queryMessage(steps[1]?.message)).not.toBeNull();
-      expect(queryText("照らし合う電球があります")).toBeNull();
+      expect(queryText("映り合うカメラがあります")).toBeNull();
     });
   });
 
@@ -346,18 +342,18 @@ describe("LightUpTutorial", () => {
     });
   });
 
-  describe("置く所を探させる手順で照らし合う電球を置いた場合", () => {
+  describe("置く所を探させる手順で映り合うカメラを置いた場合", () => {
     beforeEach(() => {
       renderTutorial(tapAll(progressAfterSteps(3), [[1, 2]]));
     });
 
-    test("手順に無い所を押すと、置かずに照らし合いの直し方を見せ続け、直す電球の指を濃くし直すこと", () => {
+    test("手順に無い所を押すと、置かずに映り合いの直し方を見せ続け、直すカメラの指を濃くし直すこと", () => {
       tapCell(5, 1);
 
       const label = getCellLabel(5, 1);
 
       expect(label).toContain("空白");
-      expect(queryText("照らし合う電球があります")).not.toBeNull();
+      expect(queryText("映り合うカメラがあります")).not.toBeNull();
       expect(queryMessage(steps[3]?.offStepMessage ?? undefined)).toBeNull();
       expect(getRecallCue()).not.toBeNull();
     });

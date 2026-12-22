@@ -9,16 +9,12 @@ import {
   createLightUpCellViews,
   type LightUpCellView,
 } from "@/games/light-up/session/session";
+import { LIGHT_UP_BOARD_FRAME_WIDTH_PX } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import type { LightUpFigureState } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { cn } from "@/lib/utils";
 
-/**
- * 盤面の大きさの決め方。
- * - `goal`: ゴールの盤面。置き場所に合わせて決める。
- * - `example`: 触れる例と巡る順の図。マスを `--light-up-example-cell` の大きさにする。
- * - `inherited`: 数え方の流れのコマ。マスを、図を置く所が決める `--light-up-figure-cell` の大きさにする。
- */
+/** `inherited` のマスの大きさは、図を置く所が `--light-up-figure-cell` で決める。 */
 type HowToPlayFigureSize = "goal" | "example" | "inherited";
 
 type HowToPlayFigureProps = {
@@ -26,19 +22,16 @@ type HowToPlayFigureProps = {
   size: HowToPlayFigureSize;
   /** 渡すと、押せない図として描き、読み上げではこの名前の1枚の絵として伝える。 */
   label?: string;
-  /** 光を伸ばす、直前の操作。 */
   operation?: LightUpOperation | null;
-  /** 押す所の手がかりを付けるマス。 */
+  completed?: boolean;
   hintCell?: number | null;
-  /** 手がかりのマスを押す向き。 */
   hintDirection?: LightUpCycleDirection;
-  /** 押した所を無彩の枠で囲むマス。数え方の流れで、その前に押した床を示す。 */
   outlinedCell?: number;
   onCycleCell?: (cellIndex: number, direction: LightUpCycleDirection) => void;
   onPlaceCell?: (cellIndex: number, placement: LightUpPlacement) => void;
 };
 
-/** 例のマスの大きさ。狭い画面でも、3マスの盤面を2つ横に並べて面に収め、広い画面ではゴールの盤面のマスに近づける。 */
+/** 狭い画面では3マスの盤面を2つ横に並べて面に収め、広い画面ではゴールの盤面のマスに近づける。 */
 export const lightUpExampleCellClassName =
   "[--light-up-example-cell:44px] lg:[--light-up-example-cell:56px]";
 
@@ -47,17 +40,19 @@ const cellSizeVariables = {
   inherited: "var(--light-up-figure-cell)",
 } as const satisfies Record<Exclude<HowToPlayFigureSize, "goal">, string>;
 
-/** 盤面の外枠（2px × 2）と目地（1px）を足した幅。 */
+/** 盤面の両側に付く 8px の枠の合計。 */
+const GOAL_FRAME_WIDTH_PX = LIGHT_UP_BOARD_FRAME_WIDTH_PX * 2;
+
 function getBoardWidth(size: number, cell: string): string {
-  return `calc(${size} * ${cell} + ${size - 1 + 4}px)`;
+  return `calc(${size} * ${cell})`;
 }
 
 /**
- * ゴールの盤面の幅。広い画面では、見せ直すボタンの段と遊び方の層が盤面の下に置くボタンの段を置き場所の高さから除き、
- * マスを例のマスと同じ物に見える大きさまでにとどめる。
+ * 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。
+ * 広い画面では、マスを例のマスと同じ物に見える大きさまでにとどめる。
  */
 function getGoalBoardWidth(size: number): string {
-  return `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${getBoardWidth(size, "var(--light-up-goal-cell-max, 100cqw)")})`;
+  return `min(100cqw - ${GOAL_FRAME_WIDTH_PX}px, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${GOAL_FRAME_WIDTH_PX}px - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${getBoardWidth(size, "var(--light-up-goal-cell-max, 100cqw)")})`;
 }
 
 const goalCellMaxClassName = "lg:[--light-up-goal-cell-max:64px]";
@@ -68,7 +63,7 @@ const pressGestures = {
 } as const;
 
 function renderHint(view: LightUpCellView, direction: LightUpCycleDirection) {
-  // 電球や印のある床では、中身を隠さないよう指を右下の角に半分外へ出して置く。床の明るさに合わせて、読める地の手がかりにする。
+  // カメラや印のある床では、中身を隠さないよう指を右下の角に半分外へ出して置く。
   return (
     <HowToPlayPressHint
       ground={view.lit ? "light" : "dark"}
@@ -84,23 +79,19 @@ function renderOutline() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-[8%] border-2 border-(--gallery-frame)"
+      className="pointer-events-none absolute inset-[8%] border-2 border-(--blueprint-lens) border-dashed"
     />
   );
 }
 
 function ignorePress() {}
 
-/**
- * 遊び方の盤面。本番の盤面部品に、本番の判定で求めたマスの見え方を渡して描く。
- * `label` を渡した押せない図は、操作を受け付けず、読み上げでは1枚の絵として伝える。
- * 触れる例では、押す所の手がかりを手がかりのマスに重ねる。
- */
 export function HowToPlayFigure({
   figure,
   size,
   label,
   operation = null,
+  completed = false,
   hintCell = null,
   hintDirection = "forward",
   outlinedCell,
@@ -132,6 +123,7 @@ export function HowToPlayFigure({
       size={boardSize}
       cells={cells}
       operation={operation}
+      completed={completed}
       interactionDisabled={label !== undefined}
       cellOverlays={overlays}
       onCycleCell={onCycleCell}

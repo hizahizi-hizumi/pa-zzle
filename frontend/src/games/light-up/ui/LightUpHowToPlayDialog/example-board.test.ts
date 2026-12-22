@@ -34,7 +34,7 @@ const ruleExamples = [
   readonly LightUpHowToPlayBoard[],
 ])[];
 
-/** できる形とできない形の、押す前と手がかりを押した後の判定。暗い床は違反ではないので、全部照らすの崩れた姿は途中になる。 */
+/** 例ごとに、押す前と手がかりを押した後の判定を並べる。 */
 const expectedVerdicts = {
   coverage: [
     ["allowed", "incomplete"],
@@ -79,8 +79,8 @@ describe("ルールの例", () => {
   );
 });
 
-describe("光の届き方の例", () => {
-  test("手がかりの床に電球を置いても、照らし合う電球と多すぎる数字が出ないこと", () => {
+describe("視界の届き方の例", () => {
+  test("手がかりの床にカメラを置いても、映り合うカメラと多すぎる数字が出ないこと", () => {
     const { board, placements } = pressHint(lightingExample);
 
     const violations = findLightUpRuleViolations(board, placements);
@@ -93,7 +93,7 @@ describe("光の届き方の例", () => {
 });
 
 describe("listLightUpExampleOtherViolations", () => {
-  test("ルールを渡さない例では、照らし合う電球も多すぎる数字も挙げること", () => {
+  test("ルールを渡さない例では、映り合うカメラも多すぎる数字も挙げること", () => {
     const example = createLightUpExampleBoard({ rows: [".*.", "*1.", "..."] });
 
     const violations = listLightUpExampleOtherViolations(
@@ -105,7 +105,7 @@ describe("listLightUpExampleOtherViolations", () => {
 });
 
 describe("judgeLightUpExample", () => {
-  test("数字の柱に接する電球がまだ足りない間は、数字のルールを途中とすること", () => {
+  test("数字の壁に接するカメラがまだ足りない間は、数字のルールを途中とすること", () => {
     const example = createLightUpExampleBoard({ rows: ["...", ".2.", "..."] });
 
     const verdict = judgeLightUpExample(
@@ -155,7 +155,7 @@ describe("findLightUpExampleHintCell", () => {
 });
 
 describe("hasLightUpExampleDelayedMarkAppeared", () => {
-  test("置いた電球がその場で照らし合うと、盤面はすぐ赤くするので待たないこと", () => {
+  test("置いたカメラが映り合うと、赤が出るのを待つこと", () => {
     const figure = conflictExamples[0];
     const before = createLightUpExampleBoard(figure);
 
@@ -164,10 +164,10 @@ describe("hasLightUpExampleDelayedMarkAppeared", () => {
       pressHint(figure),
     );
 
-    expect(appeared).toBe(false);
+    expect(appeared).toBe(true);
   });
 
-  test("置いた電球で数字が多すぎになると、あった数字の赤を待つこと", () => {
+  test("置いたカメラで数字が多すぎになると、あった数字の赤を待つこと", () => {
     const figure = clueExamples[0];
     const before = createLightUpExampleBoard(figure);
 

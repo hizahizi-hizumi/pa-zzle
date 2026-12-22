@@ -30,12 +30,6 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-/**
- * - `cover`: 床を全部照らす。入口で何をするパズルかとして伝え、手順では示さない。
- * - `light`: 電球は上下左右の床を柱か盤面の端まで照らす。
- * - `conflict`: 電球どうしが照らし合わない。
- * - `clue`: 数字の柱の上下左右の隣に、数字と同じ数の電球を置く。
- */
 export type LightUpTutorialRuleId = "cover" | "light" | "conflict" | "clue";
 
 export type LightUpTutorialAction =
@@ -43,25 +37,20 @@ export type LightUpTutorialAction =
   | { type: "place"; cellIndex: number; placement: LightUpPlacement };
 
 export type LightUpTutorialStep = TutorialStep<LightUpTutorialRuleId> & {
-  /** 印を付け、手順の間だけ操作を受け付けるマス。空なら、置く所を自分で探させる手順で、どの床も受け付ける。 */
+  /** 空なら、置く所を自分で探させる手順。 */
   markedCellIndices: readonly number[];
-  /** 電球を置けば手順を終えるマス。どれも答えの電球のマス。 */
   targetCellIndices: readonly number[];
-  /** 手順の手を決めるもの（決め手）のマス。覆いから抜いて見せる。 */
   reasonCellIndices: readonly number[];
-  /** 置く所を探させる手順で、ルールに合うが手順の所ではない床に置こうとしたときの一言。 */
   offStepMessage: TutorialMessage | null;
 };
 
 export type LightUpTutorialMove = {
   cellIndex: number;
-  /** 手を引いている手順の、電球を置けば手順を終えるマスに電球を置いた。 */
   fitsStep: boolean;
 };
 
 export type LightUpTutorialBoardState = {
   placements: LightUpPlacements;
-  /** 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。 */
   moveCount: number;
   lastMove: LightUpTutorialMove | null;
 };
@@ -72,8 +61,6 @@ export type LightUpTutorialSituation = TutorialSituation<
 >;
 
 /**
- * 数字と光の届き方だけで答えが1つに決まる盤面。
- *
  * ```text
  * 始まり  解
  * ...1.   *..1*
@@ -96,17 +83,17 @@ function cellAt(row: number, column: number): number {
 }
 
 /**
- * - 操作: 2行2列に電球を置く。2行目の全部と2列目の上の床が照らされ、下は2の柱で止まる。
- * - 照らし合わない: 右上の暗い床を照らせるのは、そこと真下の床だけ。真下は照らされているので、置くと照らし合う。
- * - 数字: 右の2の柱の隣で空いている床は3つ。真上は照らされているので、残りの2つに置く。
- * - 読み: 左上の暗い床を照らせるのは、そことその2つ右の床だけ。2つ右は、数字どおりになった1の柱の隣なので置かない。
- * 手を離した後に残る2つは、左の2の柱の隣で置ける床が1つだけ残ることと、左下の暗い床を照らせる所が1つだけ残ることで決まる。
+ * - 操作: 2行2列にカメラを置く。2行目の全部と2列目の上の床が映り、下は2の壁で止まる。
+ * - 映り合わない: 右上の死角を映せるのは、そこと真下の床だけ。真下は映っているので、置くと映り合う。
+ * - 数字: 右の2の壁の隣で空いている床は3つ。真上は映っているので、残りの2つに置く。
+ * - 読み: 左上の死角を映せるのは、そことその2つ右の床だけ。2つ右は、数字どおりになった1の壁の隣なので置かない。
+ * 手を離した後に残る2つは、左の2の壁の隣で置ける床が1つだけ残ることと、左下の死角を映せる所が1つだけ残ることで決まる。
  */
 const steps: readonly LightUpTutorialStep[] = [
   {
     message: {
-      headline: "このマスを押して電球を置きます",
-      detail: "電球は上下左右の床を柱か盤面の端まで照らします",
+      headline: "このマスを押してカメラを置きます",
+      detail: "カメラは上下左右の床を壁か盤面の端まで映します",
     },
     introducedRuleId: "light",
     markedCellIndices: [cellAt(2, 2)],
@@ -116,13 +103,13 @@ const steps: readonly LightUpTutorialStep[] = [
   },
   {
     message: {
-      headline: "電球どうしが照らし合わないように置きます",
-      detail: "この2つの床のどちらかに置いて\n右上の暗い床を照らします",
+      headline: "カメラどうしが映り合わないように置きます",
+      detail: "この2つの床のどちらかに置いて\n右上の死角を映します",
     },
     introducedRuleId: "conflict",
     markedCellIndices: [cellAt(1, 5), cellAt(2, 5)],
     targetCellIndices: [cellAt(1, 5)],
-    // 置いた電球と、その光が届いた床。右上の床の真下も照らされていることが読めるよう、光の届いた所をすべて見せる。
+    // 右上の床の真下も映っていることが読めるよう、置いたカメラの視界が届いた所をすべて見せる。
     reasonCellIndices: [
       cellAt(2, 2),
       cellAt(1, 2),
@@ -134,8 +121,8 @@ const steps: readonly LightUpTutorialStep[] = [
   },
   {
     message: {
-      headline: "数字の柱には上下左右の隣に置く\n電球の数が書かれています",
-      detail: "右端の2の柱の隣にあるこの3つの床から\n2つ選んで電球を置きます",
+      headline: "数字の壁には上下左右の隣に置く\nカメラの数が書かれています",
+      detail: "右端の2の壁の隣にあるこの3つの床から\n2つ選んでカメラを置きます",
     },
     introducedRuleId: "clue",
     markedCellIndices: [cellAt(2, 5), cellAt(3, 4), cellAt(4, 5)],
@@ -145,16 +132,16 @@ const steps: readonly LightUpTutorialStep[] = [
   },
   {
     message: {
-      headline: "数字どおりになった柱の隣には\nもう電球を置きません",
-      detail: "左上の暗い床を照らせる所を探して置きます",
+      headline: "数字どおりになった壁の隣には\nもうカメラを置きません",
+      detail: "左上の死角を映せる所を探して置きます",
     },
     introducedRuleId: null,
     markedCellIndices: [],
     targetCellIndices: [cellAt(1, 1)],
     reasonCellIndices: [],
     offStepMessage: {
-      headline: "まず左上の暗い床を照らします",
-      detail: "数字どおりになった柱の隣には置きません",
+      headline: "まず左上の死角を映します",
+      detail: "数字どおりになった壁の隣には置きません",
     },
   },
 ];
@@ -175,7 +162,6 @@ const noViolations: LightUpRuleViolations = {
   overfilledClueIndices: [],
 };
 
-/** 伝えたルールのぶんだけの違反。まだ伝えていないルールの違反は見せない。 */
 function findVisibleViolations(
   situation: LightUpTutorialSituation,
   placements: LightUpPlacements,
@@ -191,9 +177,6 @@ function findVisibleViolations(
   };
 }
 
-/**
- * 盤面のマスの見え方。本番と同じ判定から作り、まだ伝えていないルールの知らせ（照らし合う電球の赤、数字の比べ）は消す。
- */
 export function getLightUpTutorialCellViews(
   situation: LightUpTutorialSituation,
   { placements }: LightUpTutorialBoardState,
@@ -207,7 +190,6 @@ export function getLightUpTutorialCellViews(
   }));
 }
 
-/** 解き終えた盤面の見え方。本番の完成と同じに、すべての知らせを出す。 */
 export function getLightUpTutorialGoalCellViews(): LightUpCellView[] {
   return createLightUpCellViews(board, solution);
 }
@@ -242,11 +224,6 @@ function getLightUpTutorialGoal(): LightUpTutorialBoardState {
   return { placements: solution, moveCount: 0, lastMove: null };
 }
 
-/**
- * 手を引いている間は、印のある手順では印のマスだけを受け付ける。
- * 置く所を探させる手順では、電球を置く手のうち、手順の所でもルールに合わない所でもないものを受け付けない（手順に無い手）。
- * ルールに合わない所への電球は置いて、違反を本番と同じに見せる。
- */
 function performLightUpTutorialAction(
   situation: LightUpTutorialSituation,
   state: LightUpTutorialBoardState,
@@ -303,7 +280,6 @@ function performLightUpTutorialAction(
   return { state: next, outcome: "continued" };
 }
 
-/** 置いた電球が、伝えたルールに合わないところ（照らし合う電球、多すぎる数字の隣）に入っているか。 */
 function isInViolation(
   situation: LightUpTutorialSituation,
   placements: LightUpPlacements,
@@ -319,13 +295,6 @@ function isInViolation(
   );
 }
 
-/**
- * 置く所を探させる手順で、受け付けない手（手順に無い手）。受け付けるのは次の手だけにする。
- * - 手順の所を押す。
- * - 置かない印か答えに無い電球を押して、外す（違反を直す手を含む）。
- * - ルールに合わない所に電球を置く。違反は本番と同じに見せて、何に当たったかを返す。
- * 前の手順で置いた電球は外させない。外すと、手順の所が伝えたルールで決まらなくなるため。
- */
 function isOffStepMove(
   situation: LightUpTutorialSituation,
   before: LightUpPlacements,
@@ -341,6 +310,7 @@ function isOffStepMove(
     return false;
   }
   const current = before[cellIndex] ?? null;
+  // 前の手順で置いたカメラは外させない。外すと、手順の所が伝えたルールで決まらなくなるため。
   const removing =
     current === "mark" ||
     (current === "bulb" && solution[cellIndex] !== "bulb");
@@ -349,10 +319,6 @@ function isOffStepMove(
   return !removing && !violating;
 }
 
-/**
- * 置く所を探させる手順で、押した手が手順に無い手として受け付けられなかったか。
- * 受け付けなかった手にも、今の手順で何をするかを一言で返すために使う。
- */
 export function isLightUpTutorialOffStepMove(
   situation: LightUpTutorialSituation,
   state: LightUpTutorialBoardState,
@@ -377,20 +343,17 @@ export function isLightUpTutorialOffStepMove(
   );
 }
 
-/** 電球が決まる見方。 */
 export type LightUpTutorialReading =
   | {
-      /** 数字の柱の隣で置ける床が、足りない電球の数だけ残っている。 */
+      /** 数字の壁の隣で置ける床が、足りないカメラの数だけ残っている。 */
       kind: "clue";
       clueCellIndex: number;
     }
   | {
-      /**
-       * 照らされていない床を照らせる所が、1つだけ残っている。
-       * `settledClueCellIndices` は、隣に置かないことで照らせる所を減らした、数字どおりになった数字の柱。
-       */
+      /** 死角を映せる所が、1つだけ残っている。 */
       kind: "only";
       darkCellIndex: number;
+      /** 隣に置かないことで、死角を映せる所を減らした壁。 */
       settledClueCellIndices: readonly number[];
     };
 
@@ -418,7 +381,6 @@ function listSettledClueCellIndices(placements: LightUpPlacements): number[] {
   );
 }
 
-/** 数字どおりになった数字の柱の隣の、電球の無い床。もう電球を置かない。 */
 function listSettledClueNeighborIndices(
   placements: LightUpPlacements,
 ): Set<number> {
@@ -433,10 +395,7 @@ function listSettledClueNeighborIndices(
   );
 }
 
-/**
- * 盤面と、伝えたルールだけで電球に決まる床。手がかりと、テストで手順の手が決まることを確かめるのに使う。
- * 照らし合わないことを伝えた後は、照らされた床を置ける所から除く。数字を伝えた後は、数字どおりになった柱の隣も除き、数字の柱の隣で置ける所を数える。
- */
+/** 伝えたルールだけでカメラに決まる床を、数字で決まるもの、死角を映せる所が1つなので決まるものの順に挙げる。 */
 export function deduceLightUpTutorialBulbs(
   placements: LightUpPlacements,
   ruleIds: readonly LightUpTutorialRuleId[],
@@ -511,7 +470,6 @@ export function deduceLightUpTutorialBulbs(
   return deductions;
 }
 
-/** 照らし合う電球か多すぎる数字に当たっている、答えに無い電球。直す所として示す。 */
 function listMistakenViolatingBulbs(
   placements: LightUpPlacements,
   violations: LightUpRuleViolations,
@@ -531,7 +489,6 @@ function listMistakenViolatingBulbs(
   );
 }
 
-/** ルールに合わないところを直すために押す電球。直前に置いた電球を先にする。無ければ `null`。 */
 export function findLightUpTutorialViolationFixCellIndex(
   situation: LightUpTutorialSituation,
   { placements, lastMove }: LightUpTutorialBoardState,
@@ -547,7 +504,6 @@ export function findLightUpTutorialViolationFixCellIndex(
   );
 }
 
-/** ルールに合わないところのマス。照らし合う電球と、多すぎる数字とその隣の電球。覆いから抜いて見せる。 */
 export function listLightUpTutorialViolatingCellIndices(
   situation: LightUpTutorialSituation,
   { placements }: LightUpTutorialBoardState,
@@ -576,10 +532,10 @@ function describeFix(
   }
   return fixCellIndex === lastCellIndex
     ? "もう一度押すと置かない印に変わります"
-    : "この電球を押すと置かない印に変わります";
+    : "このカメラを押すと置かない印に変わります";
 }
 
-/** 直前に置いた電球が当たっている違反を先に言う。古い違反が残っていても、今の手の結果を返すため。 */
+/** 直前に置いたカメラが当たっている違反を先に言う。古い違反が残っていても、今の手の結果を返すため。 */
 function describeLightUpTutorialViolation(
   situation: LightUpTutorialSituation,
   state: LightUpTutorialBoardState,
@@ -602,8 +558,8 @@ function describeLightUpTutorialViolation(
   const headline =
     overClueIndex !== undefined &&
     (!lastConflicts || conflictingBulbIndices.length === 0)
-      ? `${getClue(overClueIndex)}の柱の隣に電球が多すぎます`
-      : "照らし合う電球があります";
+      ? `${getClue(overClueIndex)}の壁の隣にカメラが多すぎます`
+      : "映り合うカメラがあります";
   return {
     headline,
     detail: describeFix(
@@ -613,7 +569,6 @@ function describeLightUpTutorialViolation(
   };
 }
 
-/** 手順で印を付けるマスのうち、まだ電球を置いていないマス。 */
 export function getLightUpTutorialStepCellIndices(
   { step }: LightUpTutorialSituation,
   { placements }: LightUpTutorialBoardState,
@@ -635,7 +590,6 @@ export function getLightUpTutorialStepCellIndices(
       );
 }
 
-/** 手を離した後に示す手がかり。`reasonCellIndices` は決め手のマスで、`message` はそのマスを決める見方の一言。 */
 export type LightUpTutorialHint = {
   cellIndex: number;
   reasonCellIndices: readonly number[];
@@ -644,16 +598,15 @@ export type LightUpTutorialHint = {
 
 const readingMessages = {
   clue: {
-    headline: "数字の柱の隣で電球を置ける床が\n足りない数だけ残っています",
-    detail: "この床に電球を置きます",
+    headline: "数字の壁の隣でカメラを置ける床が\n足りない数だけ残っています",
+    detail: "この床にカメラを置きます",
   },
   only: {
-    headline: "暗い床を照らせる床が\n1つだけ残っています",
-    detail: "この床に電球を置きます",
+    headline: "死角を映せる所が\n1つだけ残っています",
+    detail: "この床にカメラを置きます",
   },
 } as const satisfies Record<LightUpTutorialReading["kind"], TutorialMessage>;
 
-/** 手がかりの決め手のマス。数字の読みはその数字の柱、照らせる所が1つの読みはその暗い床と、置かない床を決めた数字の柱。 */
 function listReadingReasonCellIndices(
   cellIndex: number,
   reading: LightUpTutorialReading,
@@ -667,7 +620,6 @@ function listReadingReasonCellIndices(
   ];
 }
 
-/** 手がかり。答えに無い電球があればそれを先に示し、無ければ伝えたルールで決まる床を示す。 */
 export function findLightUpTutorialHint(
   { earnedRuleIds }: LightUpTutorialSituation,
   { placements }: LightUpTutorialBoardState,
@@ -681,8 +633,8 @@ export function findLightUpTutorialHint(
       cellIndex: mistakenCellIndex,
       reasonCellIndices: [],
       message: {
-        headline: "この電球は答えにありません",
-        detail: "この電球を押すと置かない印に変わります",
+        headline: "このカメラは答えにありません",
+        detail: "このカメラを押すと置かない印に変わります",
       },
     };
   }
@@ -698,10 +650,10 @@ export function findLightUpTutorialHint(
       deduction.cellIndex,
       reading,
     ),
-    // 置かない印の床は、1回押すと空白に戻るだけなので、電球になるまでの押し方を言う。
+    // 置かない印の床は、1回押すと空白に戻るだけなので、カメラになるまでの押し方を言う。
     message:
       placements[deduction.cellIndex] === "mark"
-        ? { ...message, detail: "この床を2回押すと電球に変わります" }
+        ? { ...message, detail: "この床を2回押すとカメラに変わります" }
         : message,
   };
 }
@@ -709,7 +661,6 @@ export function findLightUpTutorialHint(
 export const LIGHT_UP_TUTORIAL_PROGRESS_STEP_COUNT =
   solutionBulbCellIndices.length;
 
-/** 答えの電球のうち、置いた電球の割合。 */
 export function getLightUpTutorialProgressRatio({
   placements,
 }: LightUpTutorialBoardState): number {
@@ -728,27 +679,27 @@ export const lightUpTutorial: Tutorial<
   LightUpTutorialAction
 > = {
   intro: {
-    purpose: "電球を置いて床を全部照らすパズルです",
-    goalCaption: "電球の光で\n全部の床が照らされています",
+    purpose: "カメラを置いて床を全部映すパズルです",
+    goalCaption: "死角がなくなり\n全部の床が映っています",
   },
   rules: [
-    { id: "cover", label: "床を全部照らします" },
-    { id: "light", label: "電球は上下左右の床を柱か盤面の端まで照らします" },
-    { id: "conflict", label: "電球どうしが照らし合わないように置きます" },
+    { id: "cover", label: "床を全部映します" },
+    { id: "light", label: "カメラは上下左右の床を壁か盤面の端まで映します" },
+    { id: "conflict", label: "カメラどうしが映り合わないように置きます" },
     {
       id: "clue",
-      label: "数字の柱には上下左右の隣に置く電球の数が書かれています",
+      label: "数字の壁には上下左右の隣に置くカメラの数が書かれています",
     },
   ],
   steps,
   freePlay: {
-    headline: "残りの暗い床も照らしてみましょう",
+    headline: "残りの死角も映してみましょう",
     detail: null,
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番はもっと大きな盤面です\n外した電球が少ないほど高評価です",
+      detail: "本番はもっと大きな盤面です\n外したカメラが少ないほど高評価です",
     },
     play: {
       headline: "完成です",
