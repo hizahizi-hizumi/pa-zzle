@@ -7,9 +7,14 @@ import type {
 export type NurikabeCycleDirection = "forward" | "backward";
 
 export type NurikabeStroke = {
-  from: NurikabeCell;
-  to: NurikabeCell;
+  cellIndex: number;
+  /** なぞって入った空白を、この状態に塗る。 */
+  paint: NurikabeCell;
+  /** なぞりは海も印も消さないので、押したマスの海と印は、ほかのマスへ入らずに離したときだけこの状態に変える。 */
+  pendingPress: NurikabeCell | null;
 };
+
+type StrokedBoard = { board: NurikabeBoard; stroke: NurikabeStroke };
 
 const cycleOrder = [
   "blank",
@@ -58,16 +63,18 @@ export function startNurikabeStroke(
   board: NurikabeBoard,
   cellIndex: number,
   direction: NurikabeCycleDirection,
-): { board: NurikabeBoard; stroke: NurikabeStroke } | null {
-  const from = board.cells[cellIndex];
-  if (from === undefined || isNurikabeClueCell(clueGrid, cellIndex)) {
+): StrokedBoard | null {
+  const cell = board.cells[cellIndex];
+  if (cell === undefined || isNurikabeClueCell(clueGrid, cellIndex)) {
     return null;
   }
-  const to = getNextNurikabeCell(from, direction);
-  return {
-    board: paintNurikabeCell(clueGrid, board, cellIndex, to),
-    stroke: { from, to },
-  };
+  const nextCell = getNextNurikabeCell(cell, direction);
+  return cell === "blank"
+    ? {
+        board: paintNurikabeCell(clueGrid, board, cellIndex, nextCell),
+        stroke: { cellIndex, paint: nextCell, pendingPress: null },
+      }
+    : { board, stroke: { cellIndex, paint: cell, pendingPress: nextCell } };
 }
 
 export function extendNurikabeStroke(
@@ -75,8 +82,25 @@ export function extendNurikabeStroke(
   board: NurikabeBoard,
   stroke: NurikabeStroke,
   cellIndex: number,
+): StrokedBoard {
+  return {
+    board:
+      board.cells[cellIndex] === "blank"
+        ? paintNurikabeCell(clueGrid, board, cellIndex, stroke.paint)
+        : board,
+    stroke:
+      stroke.pendingPress === null || cellIndex === stroke.cellIndex
+        ? stroke
+        : { ...stroke, pendingPress: null },
+  };
+}
+
+export function endNurikabeStroke(
+  clueGrid: NurikabeClueGrid,
+  board: NurikabeBoard,
+  { cellIndex, pendingPress }: NurikabeStroke,
 ): NurikabeBoard {
-  return board.cells[cellIndex] === stroke.from
-    ? paintNurikabeCell(clueGrid, board, cellIndex, stroke.to)
-    : board;
+  return pendingPress === null
+    ? board
+    : paintNurikabeCell(clueGrid, board, cellIndex, pendingPress);
 }

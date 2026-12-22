@@ -15,6 +15,8 @@ type HowToPlayCycleExampleProps = {
    * （外枠を濃くする・外側に輪郭を引くなど）。
    */
   renderFrame: (index: number, current: boolean) => ReactNode;
+  /** 姿ごとに、その真下へ添える名前。姿と同じ順に並べる。図だけでは見分けにくい姿があるときに渡す。 */
+  frameNames?: readonly string[];
   /** 触れる例の今の姿にあたる姿の番号。どれにもあたらないときは渡さない。 */
   currentFrame?: number;
   arrowDirection: HowToPlayCycleArrowDirection;
@@ -39,6 +41,13 @@ const returnArrowheadEnds = {
   right: "first",
   left: "last",
 } as const satisfies Record<HowToPlayCycleArrowDirection, "first" | "last">;
+
+// 姿・名前・戻る線のうち、置く段の数だけ行を作る。
+const gridRowClassNames: Record<number, string> = {
+  1: "grid-rows-1",
+  2: "grid-rows-[auto_auto]",
+  3: "grid-rows-[auto_auto_auto]",
+};
 
 const returnLineClassName =
   "relative mt-2 h-4 self-start border-muted-foreground border-b-2";
@@ -83,6 +92,7 @@ function renderReturnLineSegment(
 export function HowToPlayCycleExample({
   frameCount,
   renderFrame,
+  frameNames,
   currentFrame,
   arrowDirection,
   returns = false,
@@ -100,7 +110,9 @@ export function HowToPlayCycleExample({
         aria-label={label}
         className={cn(
           "inline-grid grid-flow-col items-center",
-          returns ? "grid-rows-[auto_auto]" : "grid-rows-1",
+          gridRowClassNames[
+            (frameNames === undefined ? 1 : 2) + (returns ? 1 : 0)
+          ],
         )}
       >
         {Array.from({ length: frameCount }, (_, index) => (
@@ -113,6 +125,7 @@ export function HowToPlayCycleExample({
                   className="mx-2 size-5 shrink-0 text-muted-foreground"
                   strokeWidth={2.5}
                 />
+                {frameNames === undefined ? null : <span />}
                 {returns
                   ? renderReturnLineSegment("middle", arrowheadEnd)
                   : null}
@@ -121,6 +134,14 @@ export function HowToPlayCycleExample({
             <span aria-hidden="true" inert className="flex">
               {renderFrame(index, index === currentFrame)}
             </span>
+            {frameNames === undefined ? null : (
+              <span
+                aria-hidden="true"
+                className="mt-3 text-center text-supporting"
+              >
+                {frameNames[index]}
+              </span>
+            )}
             {returns
               ? renderReturnLineSegment(
                   index === 0

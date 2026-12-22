@@ -2,10 +2,8 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
-import type {
-  NurikabeOperation,
-  NurikabeResult,
-} from "@/games/nurikabe/play/use-nurikabe-play";
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
+import type { NurikabeResult } from "@/games/nurikabe/play/use-nurikabe-play";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
@@ -37,6 +35,7 @@ type NurikabePlayProps = GamePlayScreenProps<
     ) => void;
     onExtendStroke: (enteredCellIndices: readonly number[]) => void;
     onEndStroke: () => void;
+    onCancelStroke: () => void;
   };
 
 export function NurikabePlay({
@@ -54,6 +53,7 @@ export function NurikabePlay({
   onStartStroke,
   onExtendStroke,
   onEndStroke,
+  onCancelStroke,
   onUndo,
   canRestart,
   onRestart,
@@ -134,6 +134,7 @@ export function NurikabePlay({
               onStartStroke={onStartStroke}
               onExtendStroke={onExtendStroke}
               onEndStroke={onEndStroke}
+              onCancelStroke={onCancelStroke}
             />
           </NurikabeClearAnimation>
         </div>

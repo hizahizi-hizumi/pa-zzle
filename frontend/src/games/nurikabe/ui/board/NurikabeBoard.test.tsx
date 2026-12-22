@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 
-import type { NurikabeOperation } from "@/games/nurikabe/play/use-nurikabe-play";
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
@@ -50,6 +50,7 @@ describe("NurikabeBoard", () => {
     typeof vi.fn<(cellIndices: readonly number[]) => void>
   >;
   let onEndStroke: ReturnType<typeof vi.fn<() => void>>;
+  let onCancelStroke: ReturnType<typeof vi.fn<() => void>>;
 
   function renderBoard(
     operation: NurikabeOperation | null,
@@ -67,6 +68,7 @@ describe("NurikabeBoard", () => {
         onStartStroke={onStartStroke}
         onExtendStroke={onExtendStroke}
         onEndStroke={onEndStroke}
+        onCancelStroke={onCancelStroke}
       />
     );
   }
@@ -76,6 +78,7 @@ describe("NurikabeBoard", () => {
       vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>();
     onExtendStroke = vi.fn<(cellIndices: readonly number[]) => void>();
     onEndStroke = vi.fn<() => void>();
+    onCancelStroke = vi.fn<() => void>();
   });
 
   describe("操作できる場合", () => {
@@ -201,21 +204,35 @@ describe("NurikabeBoard", () => {
       });
 
       const endEvents = [
-        ["指を離した", fireEvent.pointerUp],
-        ["ブラウザに指を取られた", fireEvent.pointerCancel],
-        ["ポインターの捕捉が外れた", fireEvent.lostPointerCapture],
+        ["指を離した", fireEvent.pointerUp, { ended: 1, cancelled: 0 }],
+        [
+          "ブラウザに指を取られた",
+          fireEvent.pointerCancel,
+          { ended: 0, cancelled: 1 },
+        ],
+        [
+          "ポインターの捕捉が外れた",
+          fireEvent.lostPointerCapture,
+          { ended: 0, cancelled: 1 },
+        ],
       ] as const;
 
-      test.each(endEvents)("%sら、なぞりを終えること", (_, fire) => {
-        fire(getBoardGroup(), touch);
-        fireEvent.pointerMove(getBoardGroup(), {
-          ...touch,
-          ...getCellCenter(5),
-        });
+      test.each(endEvents)(
+        "%sら、離したかやめたかを分けて、なぞりを終えること",
+        (_, fire, expected) => {
+          fire(getBoardGroup(), touch);
+          fireEvent.pointerMove(getBoardGroup(), {
+            ...touch,
+            ...getCellCenter(5),
+          });
 
-        expect(onEndStroke).toHaveBeenCalledOnce();
-        expect(onExtendStroke).not.toHaveBeenCalled();
-      });
+          expect({
+            ended: onEndStroke.mock.calls.length,
+            cancelled: onCancelStroke.mock.calls.length,
+          }).toEqual(expected);
+          expect(onExtendStroke).not.toHaveBeenCalled();
+        },
+      );
     });
 
     test("キーボードから押したマスを、押して離したなぞりとして渡すこと", () => {
@@ -272,6 +289,61 @@ describe("NurikabeBoard", () => {
           "1行1列 数字2 閉じた島",
         );
       });
+    });
+  });
+
+  describe("指のスクロールを止めない場合", () => {
+    beforeEach(() => {
+      render(
+        <NurikabeBoard
+          width={3}
+          height={3}
+          cells={cells}
+          operation={null}
+          solved={false}
+          interactionDisabled={false}
+          touchScrollLock="none"
+          onStartStroke={onStartStroke}
+          onExtendStroke={onExtendStroke}
+          onEndStroke={onEndStroke}
+          onCancelStroke={onCancelStroke}
+        />,
+      );
+      vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
+        boardRect,
+      );
+      fireEvent.pointerDown(getBoardGroup(), { ...touch, ...getCellCenter(4) });
+    });
+
+    test("盤面の上から指で画面を送れるようにすること", () => {
+      const { className } = getBoardGroup();
+
+      expect(className).not.toContain("touch-none");
+    });
+
+    const releaseCases = [
+      ["同じマスで離す", 4, [[4, "forward"]]],
+      ["ほかのマスで離す", 5, []],
+    ] as const;
+
+    test.each(releaseCases)(
+      "指を%sと、同じマスのときだけ、押して離したなぞりとして渡すこと",
+      (_, releasedCell, expected) => {
+        fireEvent.pointerUp(getBoardGroup(), {
+          ...touch,
+          ...getCellCenter(releasedCell),
+        });
+
+        expect(onStartStroke.mock.calls).toEqual(expected);
+        expect(onEndStroke).toHaveBeenCalledTimes(expected.length);
+      },
+    );
+
+    test("ブラウザが画面を送り始めて指を取ると、押しとして受けないこと", () => {
+      fireEvent.pointerCancel(getBoardGroup(), touch);
+      fireEvent.pointerUp(getBoardGroup(), { ...touch, ...getCellCenter(4) });
+
+      expect(onStartStroke).not.toHaveBeenCalled();
     });
   });
 

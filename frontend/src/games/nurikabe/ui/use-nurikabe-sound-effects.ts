@@ -7,7 +7,7 @@ import emptiedSoundUrl from "@/games/nurikabe/assets/sounds/emptied.flac";
 import islandMarkedSoundUrl from "@/games/nurikabe/assets/sounds/island-marked.flac";
 import seaPainted1SoundUrl from "@/games/nurikabe/assets/sounds/sea-painted-1.flac";
 import seaPainted2SoundUrl from "@/games/nurikabe/assets/sounds/sea-painted-2.flac";
-import type { NurikabeOperation } from "@/games/nurikabe/play/use-nurikabe-play";
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import type { NurikabeCell } from "@/games/nurikabe/puzzle/board";
 import { getNurikabeClearWavePeakDelayMs } from "@/games/nurikabe/ui/board/clear/clear-wave-timing";
 import { listSeaWaveSteps } from "@/games/nurikabe/ui/board/clear/sea-wave";

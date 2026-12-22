@@ -1,44 +1,167 @@
-import { parseNurikabePosition } from "@/games/nurikabe/puzzle/board";
-import { createNurikabeCellViews } from "@/games/nurikabe/session/session";
-import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
+import type { CSSProperties } from "react";
 
-type HowToPlayFigureProps = {
-  /** 盤面の記法（`parseNurikabePosition`）で書いた盤面。 */
-  rows: readonly string[];
-  /** 盤面の幅。CSS の長さで渡す。 */
-  boardWidth: string;
-  /** 解き終えた盤面として、海を水が満ちた色で描くか。 */
-  solved?: boolean;
+import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
+import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
+import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
+import type { NurikabeCellView } from "@/games/nurikabe/session/session";
+import {
+  NurikabeBoard,
+  type NurikabeTouchScrollLock,
+} from "@/games/nurikabe/ui/board/NurikabeBoard";
+import type { NurikabeExampleHint } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
+import {
+  getNurikabeFigureSpan,
+  type HowToPlayFigureSize,
+  nurikabeFigureCellClassNames,
+} from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-size";
+import { cn } from "@/lib/utils";
+
+export type HowToPlayFigureInput = {
+  touchScrollLock: NurikabeTouchScrollLock;
+  onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
+  onExtendStroke: (enteredCellIndices: readonly number[]) => void;
+  onEndStroke: () => void;
+  onCancelStroke: () => void;
 };
 
-function ignoreBoardInput() {}
+type HowToPlayFigureProps = {
+  width: number;
+  height: number;
+  cells: readonly NurikabeCellView[];
+  size: HowToPlayFigureSize;
+  operation?: NurikabeOperation | null;
+  solved?: boolean;
+  hint?: NurikabeExampleHint | null;
+  pressedCell?: number | null;
+  /** 渡さない図は、押せない図にする。 */
+  input?: HowToPlayFigureInput;
+};
 
-/** 本番の盤面部品で描く、触れない図。違反の赤とちょうどで閉じた数字も本番と同じ判定で付ける。 */
+const pressGestures = {
+  forward: "press",
+  backward: "secondary-press",
+} as const satisfies Record<NurikabeCycleDirection, string>;
+
+const inertInput: HowToPlayFigureInput = {
+  touchScrollLock: "none",
+  onStartStroke() {},
+  onExtendStroke() {},
+  onEndStroke() {},
+  onCancelStroke() {},
+};
+
+function getCellsBoxStyle(
+  width: number,
+  firstCell: number,
+  cellCount: number,
+): CSSProperties {
+  const { row, column } = getNurikabeCellPosition(width, firstCell);
+  return {
+    left: getNurikabeFigureSpan(column),
+    top: getNurikabeFigureSpan(row),
+    width: getNurikabeFigureSpan(cellCount),
+    height: getNurikabeFigureSpan(1),
+  };
+}
+
 export function HowToPlayFigure({
-  rows,
-  boardWidth,
+  width,
+  height,
+  cells,
+  size,
+  operation = null,
   solved = false,
+  hint = null,
+  pressedCell = null,
+  input,
 }: HowToPlayFigureProps) {
-  const { clueGrid, board } = parseNurikabePosition(rows);
+  const {
+    touchScrollLock,
+    onStartStroke,
+    onExtendStroke,
+    onEndStroke,
+    onCancelStroke,
+  } = input ?? inertInput;
+
+  function renderHint(shown: NurikabeExampleHint) {
+    if (shown.kind === "trace") {
+      const [firstCell = 0] = shown.cells;
+      return (
+        <span
+          data-traced-cells={shown.cells.join(",")}
+          className="pointer-events-none absolute"
+          style={getCellsBoxStyle(width, firstCell, shown.cells.length)}
+        >
+          <HowToPlayTraceHint
+            ground={
+              shown.cells.some((cell) => cells[cell]?.cell === "sea")
+                ? "mixed"
+                : "light"
+            }
+          />
+        </span>
+      );
+    }
+    const view = cells[shown.cell];
+    const onSea = view?.cell === "sea";
+    return (
+      <span
+        data-hinted-cell={shown.cell}
+        className="pointer-events-none absolute"
+        style={getCellsBoxStyle(width, shown.cell, 1)}
+      >
+        <HowToPlayPressHint
+          ground={onSea ? "dark" : "light"}
+          frame="inside"
+          outline="slightly-rounded"
+          pointer={
+            view?.cell === "island" ? "inside-corner" : "fingertip-on-center"
+          }
+          gesture={pressGestures[shown.direction]}
+        />
+      </span>
+    );
+  }
+
   return (
-    <div
-      inert
-      style={{
-        width: boardWidth,
-        aspectRatio: `${board.width} / ${board.height}`,
-      }}
+    <span
+      className={cn(
+        "relative block shrink-0",
+        nurikabeFigureCellClassNames[size],
+      )}
+      style={
+        {
+          width: getNurikabeFigureSpan(width),
+          height: getNurikabeFigureSpan(height),
+        } as CSSProperties
+      }
+      inert={input === undefined}
     >
       <NurikabeBoard
-        width={board.width}
-        height={board.height}
-        cells={createNurikabeCellViews(clueGrid, board)}
-        operation={null}
+        width={width}
+        height={height}
+        cells={cells}
+        operation={operation}
         solved={solved}
-        interactionDisabled
-        onStartStroke={ignoreBoardInput}
-        onExtendStroke={ignoreBoardInput}
-        onEndStroke={ignoreBoardInput}
+        interactionDisabled={input === undefined}
+        touchScrollLock={touchScrollLock}
+        onStartStroke={onStartStroke}
+        onExtendStroke={onExtendStroke}
+        onEndStroke={onEndStroke}
+        onCancelStroke={onCancelStroke}
       />
-    </div>
+      {hint === null ? null : renderHint(hint)}
+      {pressedCell === null ? null : (
+        <span
+          data-pressed-cell={pressedCell}
+          className="absolute"
+          style={getCellsBoxStyle(width, pressedCell, 1)}
+        >
+          <span className="absolute inset-[-3px] rounded-sm border-(length:--border-width-strong) border-muted-foreground" />
+        </span>
+      )}
+    </span>
   );
 }

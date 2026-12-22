@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
-import type { NurikabeOperation } from "@/games/nurikabe/play/use-nurikabe-play";
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
@@ -26,6 +26,8 @@ import {
 import { nurikabeSceneColorClassName } from "@/games/nurikabe/ui/nurikabe-scene-colors";
 import { cn } from "@/lib/utils";
 
+export type NurikabeTouchScrollLock = "board" | "none";
+
 type NurikabeBoardProps = {
   width: number;
   height: number;
@@ -33,10 +35,14 @@ type NurikabeBoardProps = {
   operation: NurikabeOperation | null;
   solved: boolean;
   interactionDisabled: boolean;
+  touchScrollLock?: NurikabeTouchScrollLock;
   onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
   onExtendStroke: (enteredCellIndices: readonly number[]) => void;
   onEndStroke: () => void;
+  onCancelStroke: () => void;
 };
+
+type PendingTouchPress = { pointerId: number; cell: number };
 
 type PointerStroke = {
   pointerId: number;
@@ -67,12 +73,15 @@ export function NurikabeBoard({
   operation,
   solved,
   interactionDisabled,
+  touchScrollLock = "board",
   onStartStroke,
   onExtendStroke,
   onEndStroke,
+  onCancelStroke,
 }: NurikabeBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const strokeRef = useRef<PointerStroke | null>(null);
+  const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
   const [focusableCell, setFocusableCell] = useState(0);
   const size = { width, height };
   const clearWaveSteps = solved
@@ -117,6 +126,11 @@ export function NurikabeBoard({
     if (cell === null) {
       return;
     }
+    // 指が盤面を押すのか画面を送るのかは離すまで分からないので、離したときに押しとして受ける。
+    if (event.pointerType === "touch" && touchScrollLock === "none") {
+      pendingTouchPressRef.current = { pointerId: event.pointerId, cell };
+      return;
+    }
     // 押したマスのボタンへ focus を移さず、マウスの選択やドラッグも始めない。
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -146,12 +160,32 @@ export function NurikabeBoard({
     }
   }
 
-  function handlePointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const pending = pendingTouchPressRef.current;
+    if (pending?.pointerId === event.pointerId) {
+      pendingTouchPressRef.current = null;
+      if (findCellAt(size, toBoardPoint(event)) === pending.cell) {
+        pressCell(pending.cell);
+      }
+      return;
+    }
+    endPointerStroke(event, onEndStroke);
+  }
+
+  function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
+    pendingTouchPressRef.current = null;
+    endPointerStroke(event, onCancelStroke);
+  }
+
+  function endPointerStroke(
+    event: ReactPointerEvent<HTMLDivElement>,
+    notifyEnd: () => void,
+  ) {
     if (strokeRef.current?.pointerId !== event.pointerId) {
       return;
     }
     strokeRef.current = null;
-    onEndStroke();
+    notifyEnd();
   }
 
   function pressCell(cellIndex: number) {
@@ -193,7 +227,10 @@ export function NurikabeBoard({
         ref={boardRef}
         role="group"
         aria-label={`${NURIKABE_DISPLAY_NAME}盤面 ${height}行${width}列`}
-        className="grid size-full touch-none select-none gap-px bg-(--nurikabe-rule) shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [-webkit-touch-callout:none]"
+        className={cn(
+          "grid size-full select-none gap-px bg-(--nurikabe-rule) shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [-webkit-touch-callout:none]",
+          touchScrollLock === "board" ? "touch-none" : "touch-manipulation",
+        )}
         style={{
           gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
@@ -201,9 +238,9 @@ export function NurikabeBoard({
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-        onLostPointerCapture={handlePointerEnd}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onLostPointerCapture={handlePointerCancel}
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={handleKeyDown}
       >

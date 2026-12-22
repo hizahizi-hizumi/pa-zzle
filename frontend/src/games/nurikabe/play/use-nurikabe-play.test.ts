@@ -1,8 +1,8 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import {
   _private,
-  type NurikabeOperation,
   useNurikabePlay,
 } from "@/games/nurikabe/play/use-nurikabe-play";
 import {
@@ -55,6 +55,7 @@ function createSessionAt(rows: readonly string[]): NurikabeSession {
 function tap(session: NurikabeSession, cellIndex: number, operatedAt: number) {
   return endNurikabeSessionStroke(
     startNurikabeSessionStroke(session, cellIndex, "forward", operatedAt),
+    operatedAt,
   );
 }
 
@@ -142,23 +143,12 @@ describe("useNurikabePlay", () => {
       });
     });
 
-    test("数字のマスを押すと、盤面を変えずに通らない操作として知らせること", () => {
-      act(() => result.current.startStroke(clueCellIndex, "forward"));
-      const { operation, canUndo } = result.current;
-
-      expect(operation).toMatchObject({
-        type: "rejected",
-        cellIndex: clueCellIndex,
-      });
-      expect(canUndo).toBe(false);
-    });
-
     describe("空白を押してなぞり始めた場合", () => {
       beforeEach(() => {
         act(() => result.current.startStroke(3, "forward"));
       });
 
-      test("1回の指の動きで入った空白を海に塗り、変わったマスの数をまとめて知らせること", () => {
+      test("続けて入った空白を海に塗って知らせること", () => {
         act(() => result.current.extendStroke([4, 5]));
         const { cells, operation } = result.current;
 
@@ -167,12 +157,7 @@ describe("useNurikabePlay", () => {
           "sea",
           "sea",
         ]);
-        expect(operation).toMatchObject({
-          type: "painted",
-          cell: "sea",
-          lastCellIndex: 5,
-          cellCount: 2,
-        });
+        expect(operation).toMatchObject({ type: "painted", lastCellIndex: 5 });
       });
 
       test("なぞりを終えた後は、入ったマスを塗らないこと", () => {
@@ -208,6 +193,27 @@ describe("useNurikabePlay", () => {
 
       expect(operation).toMatchObject({ type: "painted", lastCellIndex: 2 });
       expect(operation?.id).not.toBe(painted.id);
+    });
+
+    test("海を押すと、離したときに印に変えて知らせること", () => {
+      act(() => result.current.startStroke(blankCellIndex, "forward"));
+      const pressed = result.current;
+      act(() => result.current.endStroke());
+      const { cells, operation } = result.current;
+
+      expect(pressed.cells[blankCellIndex]?.cell).toBe("sea");
+      expect(pressed.operation).toEqual(painted);
+      expect(cells[blankCellIndex]?.cell).toBe("island");
+      expect(operation).toMatchObject({ type: "painted", cell: "island" });
+    });
+
+    test("海を押している間に指を取られると、海のまま残すこと", () => {
+      act(() => result.current.startStroke(blankCellIndex, "forward"));
+      act(() => result.current.cancelStroke());
+      const { cells, operation } = result.current;
+
+      expect(cells[blankCellIndex]?.cell).toBe("sea");
+      expect(operation).toEqual(painted);
     });
 
     test("待ったでなぞりを取り消し、消した海を数えて操作の知らせを消すこと", () => {

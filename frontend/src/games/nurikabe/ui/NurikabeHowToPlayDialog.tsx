@@ -1,4 +1,7 @@
-import { HowToPlayExample } from "@/components/HowToPlayExample";
+import {
+  type HowToPlayKey,
+  HowToPlayKeyTable,
+} from "@/components/HowToPlayKeyTable";
 import {
   type HowToPlayMenuOperation,
   HowToPlayMenuOperations,
@@ -19,7 +22,23 @@ import {
   NURIKABE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/nurikabe/score";
 import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
-import { HowToPlayFigure } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/HowToPlayFigure";
+import type { NurikabeExampleRule } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
+import {
+  clueCellRuleExample,
+  connectedSeaRuleExamples,
+  islandSizeRuleExamples,
+  type NurikabeHowToPlayExamplePair,
+  numberlessIslandRuleExamples,
+  seaBlockRuleExamples,
+  singleClueRuleExamples,
+  traceOperationExample,
+  undecidedMistakeExamples,
+} from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-boards";
+import { GoalPlayback } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/GoalPlayback";
+import { SeaErasureExamples } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/SeaErasureExamples";
+import { seaErasureFlows } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/sea-erasure-flow";
+import { TouchableCycleExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableCycleExample";
+import { TouchableExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableExample";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -29,7 +48,6 @@ import {
 type NurikabeHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -39,67 +57,42 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 
 const consecutivePressSeconds = NURIKABE_CONSECUTIVE_PRESS_MS / 1_000;
 
-const goalRows = ["2+#2+", "#####", "1#3+#", "###+#", "2+###"];
+/** 画面の上に出る数を指すとき。 */
+const seaErasure = `「${NURIKABE_SEA_ERASURE_LABEL}」`;
 
-const goalBoardWidth =
-  "min(100cqw, var(--how-to-play-goal-board-max, 100cqw), calc(100cqh - var(--how-to-play-goal-below, 0px)), 24rem)";
+type RuleText = { text: string; note?: string };
 
-/** 例の盤面の幅。3列の盤で1マスを 36px にする。 */
-const exampleBoardWidth = "6.75rem";
-
-type RuleExample = {
-  rows: readonly string[];
-  verdict: "OK" | "NG";
-};
-
-const ruleExamples = {
-  clueSize: [
-    { rows: ["2+#", "###", "..."], verdict: "OK" },
-    { rows: ["2++", "###", "..."], verdict: "NG" },
-  ],
-  oneClue: [
-    { rows: ["2+#", "##.", "1##"], verdict: "OK" },
-    { rows: ["2+1", "###", "..."], verdict: "NG" },
-    { rows: ["+.#", "###", "..."], verdict: "NG" },
-  ],
-  connectedSea: [
-    { rows: ["##1", "1##", "..."], verdict: "OK" },
-    { rows: ["#1#", "1##", "..."], verdict: "NG" },
-  ],
-  noSeaBlock: [
-    { rows: ["#1.", "##.", "..."], verdict: "OK" },
-    { rows: ["##1", "##.", "..."], verdict: "NG" },
-  ],
-} as const satisfies Record<string, readonly RuleExample[]>;
-
-const verdictLabels = {
-  OK: "○ 決まりどおり",
-  NG: "× 決まりに反する",
-} as const satisfies Record<RuleExample["verdict"], string>;
-
-function renderExamples(examples: readonly RuleExample[]) {
-  return examples.map(({ rows, verdict }) => (
-    <HowToPlayExample
-      key={rows.join("/")}
-      figure={<HowToPlayFigure rows={rows} boardWidth={exampleBoardWidth} />}
-      caption={verdictLabels[verdict]}
+function renderRule(
+  { text, note }: RuleText,
+  rule: NurikabeExampleRule,
+  examples: NurikabeHowToPlayExamplePair,
+) {
+  return (
+    <HowToPlayRule
+      text={text}
+      note={note}
+      examples={examples.map((example) => (
+        <TouchableExample
+          key={example.rows.join("/")}
+          example={example}
+          caption={{ kind: "rule", rule }}
+        />
+      ))}
     />
-  ));
+  );
 }
 
 function ignoreFigurePress() {}
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と回数を引き継ぎ、
-// リセットと別の問題は新しいプレイを始める。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `時間と/${NURIKABE_SEA_ERASURE_LABEL}は/そのままで/数字だけの/盤面に/戻します。`,
-    note: `戻して/消えた海も/${NURIKABE_SEA_ERASURE_LABEL}に/数えます。`,
+    text: `数字だけの盤面に/戻します。/塗っていた/海のマスの数だけ/${seaErasure}が/増えます。`,
+    note: `時間は/そのままです。/戻した盤面は/「${undo}」では/取り消せません。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `時間と/${NURIKABE_SEA_ERASURE_LABEL}も/0に戻して/同じ問題を/最初から/やり直します。`,
+    text: `時間と/${seaErasure}を/0に戻して/同じ問題を/最初から/やり直します。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -107,15 +100,27 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
+const keyboardKeys: readonly HowToPlayKey[] = [
+  { keys: ["Tab"], description: "盤面まで/進みます。" },
+  { keys: ["↑", "↓", "←", "→"], description: "マスを/選びます。" },
+  {
+    keys: ["Enter", "Space"],
+    description: "選んだマスを/海・島の印・空白の順に/変えます。",
+  },
+];
+
 const scoreItems = Object.entries(NURIKABE_SCORE_MAXIMUMS) as [
   keyof typeof NURIKABE_SCORE_MAXIMUMS,
   number,
 ][];
 
+const accuracyZeroSeaErasures = Math.ceil(
+  NURIKABE_SCORE_MAXIMUMS.accuracy / NURIKABE_SEA_ERASURE_PENALTY,
+);
+
 const scoreLeads = {
-  accuracy: `${NURIKABE_SCORE_MAXIMUMS.accuracy}点から/引いていきます。/0点より/下には/なりません。`,
-  speed: `問題ごとの/基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${NURIKABE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
+  accuracy: `${seaErasure}が/増えるほど/下がります。/${accuracyZeroSeaErasures}マスで/0点です。`,
+  speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${NURIKABE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof NURIKABE_SCORE_MAXIMUMS, string>;
 
 function renderScoreRows(item: keyof typeof NURIKABE_SCORE_MAXIMUMS) {
@@ -123,20 +128,43 @@ function renderScoreRows(item: keyof typeof NURIKABE_SCORE_MAXIMUMS) {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="塗る海の/マスが/多い問題ほど/長くなります。"
+        text="塗る海が/多い問題ほど/長くなります。/海か島かを/考えて/決める所や/盤面を/広く/見渡さないと/決まらない所が/多い問題も/長くなります。"
       />
     );
   }
   return (
-    <HowToPlayScoreRow
-      measure={NURIKABE_SEA_ERASURE_LABEL}
-      deduction={`1マス −${NURIKABE_SEA_ERASURE_PENALTY}点`}
-      text={`塗った海を/押す・なぞる・/「${undo}」・「${restart}」で/海でなくすと/数えます。/空白から/島の印へ/同じマスを/${consecutivePressSeconds}秒以内に/続けて押す間の/海は/数えません。`}
-    />
+    <>
+      <HowToPlayScoreRow
+        measure={NURIKABE_SEA_ERASURE_LABEL}
+        deduction={`1マス −${NURIKABE_SEA_ERASURE_PENALTY}点`}
+        text={`塗った海を/島の印か/空白に/変えると/数えます。/${consecutivePressSeconds}秒以内に/続けて押して/島の印に/したマスと/「${undo}」で/海に/戻したマスは/数えません。`}
+        figure={
+          <SeaErasureExamples
+            examples={[
+              {
+                flow: seaErasureFlows.pressSoon,
+                caption: `${consecutivePressSeconds}秒以内に/続けて押す`,
+              },
+              {
+                flow: seaErasureFlows.pressLater,
+                caption: `${consecutivePressSeconds}秒を/過ぎてから/押す`,
+              },
+              {
+                flow: seaErasureFlows.undo,
+                caption: `「${undo}」で/海を/空白に戻す`,
+              },
+            ]}
+          />
+        }
+      />
+      <HowToPlayScoreRow
+        measure={`「${restart}」`}
+        text={`数字だけの盤面に/戻すと/塗っていた/海のマスの数だけ/${seaErasure}が/増えます。`}
+      />
+    </>
   );
 }
 
-/** 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の図と話し言葉の一文を並べる。 */
 export function NurikabeHowToPlayDialog({
   open,
   onClose,
@@ -146,31 +174,60 @@ export function NurikabeHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="数字の/ぶんだけ/島を残して、/ほかのマスを/海に塗る/パズルです。"
-      goal={
-        <HowToPlayFigure rows={goalRows} boardWidth={goalBoardWidth} solved />
-      }
+      description="数字と/同じ数のマスを/島に残して/ほかのマスを/海に塗る/パズルです。"
+      goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
+          {renderRule(
+            {
+              text: "数字のマスも/入れて/数字と/同じ数のマスを/縦か横に/つなげて/島に残します。",
+              note: "島に/残すマスには/点で/島の印を/付けられます。/数字と/同じ数のマスを/海で囲むと/数字が/薄くなります。",
+            },
+            "islandSize",
+            islandSizeRuleExamples,
+          )}
+          {renderRule(
+            {
+              text: "どの島にも/数字が/1つだけ/入るように/海で区切ります。",
+            },
+            "singleClue",
+            singleClueRuleExamples,
+          )}
+          {renderRule(
+            { text: "数字の無い島が/残らないように/海に塗ります。" },
+            "numberlessIsland",
+            numberlessIslandRuleExamples,
+          )}
+          {renderRule(
+            { text: "すべての海を/縦か横に/つなげて/1つに/します。" },
+            "connectedSea",
+            connectedSeaRuleExamples,
+          )}
+          {renderRule(
+            { text: "海が/2×2の四角に/ならないように/塗ります。" },
+            "seaBlock",
+            seaBlockRuleExamples,
+          )}
+          {renderRule(
+            {
+              text: "ルールに/合わない形が/できた所は/赤くなります。",
+              note: "空白を/海に塗れば/直る所は/赤くなりません。/赤い所が/無くても/間違っていることが/あります。",
+            },
+            "islandSize",
+            undecidedMistakeExamples,
+          )}
           <HowToPlayRule
-            text="数字は/その島の/マスの数です。"
-            note="塗らずに/残した/縦横に/つながる/マスが/島です。"
-            examples={renderExamples(ruleExamples.clueSize)}
-          />
-          <HowToPlayRule
-            text="どの島にも/数字は/ちょうど1つです。"
-            note="数字の無い/島も/作りません。"
-            examples={renderExamples(ruleExamples.oneClue)}
-          />
-          <HowToPlayRule
-            text="海は/全部/縦横に/つながります。"
-            examples={renderExamples(ruleExamples.connectedSea)}
-          />
-          <HowToPlayRule
-            text="海は/2×2に/固まりません。"
-            examples={renderExamples(ruleExamples.noSeaBlock)}
+            text="数字のマスは/変えられません。"
+            note="数字のマスから/なぞっても/ほかのマスは/変わりません。"
+            arrangement="stacked"
+            examples={
+              <TouchableExample
+                example={clueCellRuleExample}
+                caption={{ kind: "clueCell" }}
+              />
+            }
           />
         </>
       }
@@ -180,51 +237,49 @@ export function NurikabeHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを/押すたびに/海・島の印・空白の/順に/変わります。"
-                note="島の印は/付けなくても/クリアできます。"
+                text="マスを/押すたびに/海・島の印・空白の順に/変わります。"
+                note="海に/塗らないマスに/島の印を/付けておくと/目印に/なります。/付けなくても/クリアできます。"
                 arrangement="stacked"
-                examples={
-                  <HowToPlayExample
-                    figure={
-                      <HowToPlayFigure rows={["#+2."]} boardWidth="9rem" />
-                    }
-                  />
-                }
+                examples={<TouchableCycleExample direction="forward" />}
+              />
+            </li>
+            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
+              <HowToPlayRule
+                headingLevel={4}
+                text="マスを/右クリックすると/島の印・海・空白の順に/変わります。"
+                arrangement="stacked"
+                examples={<TouchableCycleExample direction="backward" />}
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="押したまま/なぞると、/押したマスと/同じに/続けて/塗れます。"
-                note="押す前に/押したマスと/同じだった/マスだけを/塗り替えます。"
+                text="空白を/押したまま/なぞると/通った空白を/まとめて/海に塗れます。"
+                note="海から/なぞると/海が/伸びます。/島の印から/なぞると/島の印が/続けて/付きます。/途中の海と/島の印は/そのまま/残ります。"
                 arrangement="stacked"
-                examples={
-                  <HowToPlayExample
-                    figure={
-                      <HowToPlayFigure
-                        rows={["###.", "1#.."]}
-                        boardWidth="9rem"
-                      />
-                    }
-                  />
-                }
+                examples={<TouchableExample example={traceOperationExample} />}
               />
             </li>
-            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
-              <p className="text-heading">右クリックでは逆の順に変わります。</p>
-            </li>
           </HowToPlaySection>
-          <HowToPlaySection title="やり直し">
+          <HowToPlaySection
+            title="やり直し"
+            lead={`塗った海を/島の印か/空白に/変えると/画面の上の${seaErasure}が/増えます。`}
+          >
             <HowToPlayOperationRow
               visual={
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/押してから/離すまでの/1回を/取り消します。`}
-              note={`取り消して/消えた海も/${NURIKABE_SEA_ERASURE_LABEL}に/数えます。`}
+              text={`「${undo}」を/押すと/最後に/変えたマスが/元に戻ります。/なぞって/変えたマスと/${consecutivePressSeconds}秒以内に/続けて押した分は/まとめて/戻ります。`}
+              note={`時間は/そのままです。/塗った海を/取り消すと/${seaErasure}が/増えます。/島の印や/空白を/海に/戻すと/${seaErasure}が/減ります。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
+          </HowToPlaySection>
+          <HowToPlaySection title="キーボード" availability="fine-pointer">
+            <li>
+              <HowToPlayKeyTable keys={keyboardKeys} />
+            </li>
           </HowToPlaySection>
         </>
       }

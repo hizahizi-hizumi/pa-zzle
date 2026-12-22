@@ -46,6 +46,7 @@ describe("NurikabePlay", () => {
     onStartStroke: vi.fn(),
     onExtendStroke: vi.fn(),
     onEndStroke: vi.fn(),
+    onCancelStroke: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),

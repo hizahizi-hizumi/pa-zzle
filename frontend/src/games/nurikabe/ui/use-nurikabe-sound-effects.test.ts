@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 
-import type { NurikabeOperation } from "@/games/nurikabe/play/use-nurikabe-play";
+import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import type { NurikabeCell } from "@/games/nurikabe/puzzle/board";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type { GameProgress } from "@/games/play";

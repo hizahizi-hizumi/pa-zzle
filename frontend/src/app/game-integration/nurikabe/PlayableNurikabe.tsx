@@ -79,6 +79,7 @@ export function PlayableNurikabe({
         onStartStroke={play.startStroke}
         onExtendStroke={play.extendStroke}
         onEndStroke={play.endStroke}
+        onCancelStroke={play.cancelStroke}
         onUndo={play.undo}
         canRestart={play.canRestart}
         onRestart={play.restart}

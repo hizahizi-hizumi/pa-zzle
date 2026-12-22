@@ -1,5 +1,6 @@
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
+import { nurikabeCellNames } from "@/games/nurikabe/ui/board/cell-names";
 import { cn } from "@/lib/utils";
 
 type NurikabeCellProps = {
@@ -22,7 +23,7 @@ function describeCell({ cell, clue, violating, settled }: NurikabeCellView) {
   const state =
     clue !== null
       ? `数字${clue}${settled ? " 閉じた島" : ""}`
-      : { blank: "空白", sea: "海", island: "島の印" }[cell];
+      : nurikabeCellNames[cell];
   return violating ? `${state} 違反` : state;
 }
 

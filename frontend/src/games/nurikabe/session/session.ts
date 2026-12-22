@@ -14,6 +14,7 @@ import {
   listNurikabeViolatingCells,
 } from "@/games/nurikabe/puzzle/rules";
 import {
+  endNurikabeStroke,
   extendNurikabeStroke,
   type NurikabeCycleDirection,
   type NurikabeStroke,
@@ -29,19 +30,23 @@ type NurikabeEditingCell = {
   cellIndex: number;
   cellBeforeEditing: NurikabeCell;
   lastPressedAt: number;
+  /** 続けて押した分をまとめて取り消せるよう、押し始める前の盤面を待ったの対象に入れたかを残す。 */
+  undoable: boolean;
 };
 
-type NurikabeHistoryEntry = {
-  board: NurikabeBoard;
-  seaErasureCount: number;
+type NurikabeSessionStroke = NurikabeStroke & {
+  /** 盤面を変えずに終わるなぞりを、操作の数にも待ったの対象にも入れない。 */
+  counted: boolean;
+  undoable: boolean;
 };
 
 export type NurikabeSession = GameSession<NurikabeProblem, NurikabeBoard> & {
-  stroke: NurikabeStroke | null;
+  stroke: NurikabeSessionStroke | null;
   strokeCount: number;
   restartCount: number;
   undoCount: number;
-  history: readonly NurikabeHistoryEntry[];
+  /** 待ったで戻る盤面を、古い順に持つ。 */
+  history: readonly NurikabeBoard[];
   /** 続けて押している途中の `editingCell` のマスを含まない。 */
   settledSeaErasureCount: number;
   editingCell: NurikabeEditingCell | null;
@@ -101,6 +106,65 @@ function clearIfSolved(
   };
 }
 
+type UndoableStep = Pick<NurikabeSession, "history" | "editingCell"> & {
+  strokeUndoable: boolean;
+};
+
+/** 1回のなぞりと、続けて押した分は、それぞれ1回の待ったで取り消す。 */
+function recordUndoableStep(
+  session: NurikabeSession,
+  stroke: NurikabeSessionStroke,
+  board: NurikabeBoard,
+): UndoableStep {
+  const { history, editingCell } = session;
+  if (stroke.undoable) {
+    return { history, editingCell, strokeUndoable: true };
+  }
+  if (editingCell?.undoable) {
+    const { cellIndex, cellBeforeEditing } = editingCell;
+    // 続けて押して元の状態に戻ったら、取り消しても何も変わらない待ったを残さない。
+    return board.cells[cellIndex] === cellBeforeEditing
+      ? {
+          history: history.slice(0, -1),
+          editingCell: { ...editingCell, undoable: false },
+          strokeUndoable: false,
+        }
+      : { history, editingCell, strokeUndoable: true };
+  }
+  return {
+    history: [...history, session.puzzleState],
+    editingCell: editingCell && { ...editingCell, undoable: true },
+    strokeUndoable: true,
+  };
+}
+
+function changeBoardByStroke(
+  session: NurikabeSession,
+  stroke: NurikabeSessionStroke,
+  board: NurikabeBoard,
+  operatedAt: number,
+): NurikabeSession {
+  if (board === session.puzzleState) {
+    return { ...session, stroke };
+  }
+  const { history, editingCell, strokeUndoable } = recordUndoableStep(
+    session,
+    stroke,
+    board,
+  );
+  return clearIfSolved(
+    {
+      ...session,
+      puzzleState: board,
+      stroke: { ...stroke, counted: true, undoable: strokeUndoable },
+      strokeCount: session.strokeCount + (stroke.counted ? 0 : 1),
+      history,
+      editingCell,
+    },
+    operatedAt,
+  );
+}
+
 export function createNurikabeSession(
   problem: NurikabeProblem,
   startedAt: number,
@@ -147,26 +211,21 @@ export function startNurikabeSessionStroke(
     editingCell?.cellIndex === cellIndex &&
     operatedAt - editingCell.lastPressedAt <= NURIKABE_CONSECUTIVE_PRESS_MS;
   const beforeStroke = continuesEditing ? session : settleEditingCell(session);
-  return clearIfSolved(
+  return changeBoardByStroke(
     {
       ...beforeStroke,
-      puzzleState: started.board,
-      stroke: started.stroke,
-      strokeCount: session.strokeCount + 1,
-      history: [
-        ...session.history,
-        {
-          board: session.puzzleState,
-          seaErasureCount: getNurikabeSessionSeaErasureCount(session),
-        },
-      ],
       editingCell: {
         cellIndex,
         cellBeforeEditing:
-          beforeStroke.editingCell?.cellBeforeEditing ?? started.stroke.from,
+          beforeStroke.editingCell?.cellBeforeEditing ??
+          session.puzzleState.cells[cellIndex] ??
+          "blank",
         lastPressedAt: operatedAt,
+        undoable: beforeStroke.editingCell?.undoable ?? false,
       },
     },
+    { ...started.stroke, counted: false, undoable: false },
+    started.board,
     operatedAt,
   );
 }
@@ -179,30 +238,43 @@ export function extendNurikabeSessionStroke(
   if (session.status !== "playing" || session.stroke === null) {
     return session;
   }
-  const board = extendNurikabeStroke(
+  const { board, stroke } = extendNurikabeStroke(
     session.problem,
     session.puzzleState,
     session.stroke,
     cellIndex,
   );
-  if (board === session.puzzleState) {
+  if (board === session.puzzleState && stroke === session.stroke) {
     return session;
   }
   // ほかのマスへ塗り広げたら、続けて同じマスを押しているとはみなさない。
-  const settled = settleEditingCell(session);
-  return clearIfSolved(
-    {
-      ...settled,
-      puzzleState: board,
-      settledSeaErasureCount:
-        settled.settledSeaErasureCount +
-        countErasedSea(session.puzzleState, board),
-    },
+  return changeBoardByStroke(
+    settleEditingCell(session),
+    { ...session.stroke, ...stroke },
+    board,
     operatedAt,
   );
 }
 
 export function endNurikabeSessionStroke(
+  session: NurikabeSession,
+  operatedAt: number,
+): NurikabeSession {
+  const { stroke } = session;
+  if (stroke === null) {
+    return session;
+  }
+  const ended = changeBoardByStroke(
+    session,
+    stroke,
+    endNurikabeStroke(session.problem, session.puzzleState, stroke),
+    operatedAt,
+  );
+  return { ...ended, stroke: null };
+}
+
+/** 指を取られて終わったなぞりでは、離すまで待っていた塗り替えをしない。 */
+export function cancelNurikabeSessionStroke(
   session: NurikabeSession,
 ): NurikabeSession {
   return session.stroke === null ? session : { ...session, stroke: null };
@@ -243,21 +315,23 @@ export function undoNurikabeSession(session: NurikabeSession): NurikabeSession {
     return session;
   }
 
-  const previous = session.history.at(-1);
-  if (!previous) {
+  const { puzzleState: board } = session;
+  const previousBoard = session.history.at(-1);
+  if (!previousBoard) {
     return session;
   }
 
   return {
     ...session,
-    puzzleState: previous.board,
+    puzzleState: previousBoard,
     stroke: null,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
-    // 取り消すなぞりで消した海は海に戻るので、なぞりを始める前の数から数え直す。
+    // 取り消す操作で消した海は、海に戻るので数から外す。
     settledSeaErasureCount:
-      previous.seaErasureCount +
-      countErasedSea(session.puzzleState, previous.board),
+      getNurikabeSessionSeaErasureCount(session) -
+      countErasedSea(previousBoard, board) +
+      countErasedSea(board, previousBoard),
     editingCell: null,
   };
 }
@@ -339,17 +413,28 @@ export function getNurikabeSessionNoticeHeldUntil(
   return editingCell.lastPressedAt + NURIKABE_CONSECUTIVE_PRESS_MS;
 }
 
-export function getNurikabeSessionCellViews(
+export function getNurikabeSessionNoticedBoard(
   session: NurikabeSession,
   now: number,
-): NurikabeCellView[] {
-  const { problem, puzzleState: board, editingCell } = session;
+): NurikabeBoard {
+  const { puzzleState: board, editingCell } = session;
   const heldUntil = getNurikabeSessionNoticeHeldUntil(session);
   if (heldUntil === null || now >= heldUntil || editingCell === null) {
-    return createCellViews(problem, board, board);
+    return board;
   }
   // 続けて押して印にするかもしれない海で知らせがちらつかないよう、空白とみなして知らせを求める。
   const cells = [...board.cells];
   cells[editingCell.cellIndex] = "blank";
-  return createCellViews(problem, board, { ...board, cells });
+  return { ...board, cells };
+}
+
+export function getNurikabeSessionCellViews(
+  session: NurikabeSession,
+  now: number,
+): NurikabeCellView[] {
+  return createCellViews(
+    session.problem,
+    session.puzzleState,
+    getNurikabeSessionNoticedBoard(session, now),
+  );
 }
