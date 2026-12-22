@@ -12,9 +12,7 @@ import { useTouchableExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/
 import { cn } from "@/lib/utils";
 
 type TouchableCycleExampleProps = {
-  /** 巡る順の図。押すときの順か、右クリックのときの逆の順。 */
   cycle: LightUpCycleFigure;
-  /** 触れる床1つ。巡る順の最初の姿から始め、図と同じ向きに押す所を示す。 */
   figure: LightUpHowToPlayBoard;
 };
 
@@ -28,7 +26,6 @@ const directionLeads = {
   backward: "右クリックでは",
 } as const satisfies Record<LightUpCycleDirection, string>;
 
-/** 読み上げでは、巡る順の図を1枚の絵として、向き・巡る順・今の姿を伝える。 */
 function describeCycle(
   { direction, steps }: LightUpCycleFigure,
   currentFrame: number | undefined,
@@ -37,13 +34,6 @@ function describeCycle(
   return `${directionLeads[direction]}${names.join("、")}の順に変わる。今は${names[currentFrame ?? 0]}`;
 }
 
-/**
- * 巡る順の図と、本番の床1つの触れる例。図は床1つの姿を左から順に右向きの矢印でつなぎ、最後に最初の姿へ戻った床を置く。
- * 右クリックの図も左から右へ読み、並ぶ姿の順で逆に巡ることを示す。図の床は触れる例と同じ大きさの本番の盤面のマスで描き、
- * 触れる床の今の姿にあたる床の外側に輪郭を引く。
- * 触れる床は本番と同じく、押すと押す順に、右クリックで逆の順に変わる。押すたびに次の姿へ進む手が続くので、
- * 押す所の手がかりは床に置いたままにする。
- */
 export function TouchableCycleExample({
   cycle,
   figure,
@@ -87,6 +77,7 @@ export function TouchableCycleExample({
           figure={example}
           size="example"
           operation={operation}
+          // 押すたびに次の姿へ進む手が続くので、手がかりは床に置いたままにする。
           hintCell={figure.pressedCell}
           hintDirection={figure.pressDirection}
           onCycleCell={press}

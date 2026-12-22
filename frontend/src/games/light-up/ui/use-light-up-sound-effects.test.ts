@@ -93,7 +93,7 @@ describe("useLightUpSoundEffects", () => {
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("クリアで、段ごとに高くなる電球の音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、段ごとに高くなるランプの音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
@@ -118,7 +118,7 @@ describe("useLightUpSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("クリアで、照らし終えた盤面に和音だけを鳴らすこと", () => {
+    test("クリアで、映し終えた盤面に和音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([

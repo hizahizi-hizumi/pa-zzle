@@ -40,7 +40,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(goals).toHaveLength(1);
     });
 
-    test("ルールのタブで、照らし方・照らし合わない置き方・数字の意味・全部照らすことの順に言うこと", () => {
+    test("ルールのタブで、映し方・映り合わない置き方・数字の意味・全部映すことの順に言うこと", () => {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "ルール",
       });
@@ -50,10 +50,10 @@ describe("LightUpHowToPlayDialog", () => {
         .map((heading) => heading.textContent);
 
       expect(rules).toEqual([
-        "電球は上下左右の床を柱か盤面の端まで照らします。",
-        "電球どうしが照らし合わないように置きます。",
-        "数字の柱には上下左右の隣に置く電球の数が書かれています。",
-        "床を全部照らします。",
+        "カメラは上下左右の床を壁か盤面の端まで映します。",
+        "カメラどうしが映り合わないように置きます。",
+        "数字の壁には上下左右の隣に置くカメラの数が書かれています。",
+        "床を全部映します。",
       ]);
     });
 
@@ -65,21 +65,21 @@ describe("LightUpHowToPlayDialog", () => {
       const text = panel.textContent ?? "";
 
       expect(text).toContain(
-        "0以外の数字は隣の電球の数が数字どおりになると薄くなります。",
+        "0以外の数字は隣のカメラの数が数字どおりになると薄くなります。",
       );
     });
 
-    test("ルールの例は、できる形とできない形（全部照らすは途中の形）の判定を添えること", () => {
+    test("ルールの例は、できる形とできない形（全部映すは途中の形）の判定を添えること", () => {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "ルール",
       });
 
       const verdicts = [
-        "照らし合わない",
-        "照らし合う",
+        "映り合わない",
+        "映り合う",
         "数字どおり",
         "数字より多い",
-        "全部照らした",
+        "全部映した",
         "途中",
       ].map((name) => within(panel).queryAllByRole("figure", { name }).length);
 
@@ -96,16 +96,16 @@ describe("LightUpHowToPlayDialog", () => {
       expect(titles).toEqual(["置き方", "やり直し", "キーボード"]);
     });
 
-    test("採点のタブで、満点と減点を score.ts の値から示し、待ったと盤面を戻すで消した電球も数えると言うこと", () => {
+    test("採点のタブで、満点と減点を score.ts の値から示し、待ったと盤面を戻すで消したカメラも数えると言うこと", () => {
       const panel = openTab("採点");
 
       const text = panel.textContent ?? "";
 
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.accuracy}点`);
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.speed}点`);
-      expect(text).toContain(`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
+      expect(text).toContain(`1台 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
       expect(text).toContain(
-        "電球を置いてほかの床か「盤面を戻す」を押した後にその電球が消えると1個と数えます。ほかの床を押す前に続けて押すか「待った」で電球に戻せば数えません。",
+        "カメラを置いてほかの床か「盤面を戻す」を押した後にそのカメラが消えると1台と数えます。ほかの床を押す前に続けて押すか「待った」でカメラに戻せば数えません。",
       );
       expect(text).toContain("使った回数では点は下がりません。");
       expect(
@@ -113,12 +113,12 @@ describe("LightUpHowToPlayDialog", () => {
           .getAllByRole("figure")
           .map((figure) => figure.querySelector("figcaption")?.textContent),
       ).toEqual([
-        "同じ床を続けて押す → 外した電球 0個",
-        "ほかの床を押してから戻って押す → 外した電球 1個",
-        "戻って押してから続けて押して電球に戻す → 外した電球 0個",
-        "ほかの床を押してから「待った」で消す → 外した電球 1個",
-        "置いてすぐ「待った」 → 外した電球 0個",
-        "置いてすぐ「盤面を戻す」 → 外した電球 1個",
+        "同じ床を続けて押す → 外したカメラ 0台",
+        "ほかの床を押してから戻って押す → 外したカメラ 1台",
+        "戻って押してから続けて押してカメラに戻す → 外したカメラ 0台",
+        "ほかの床を押してから「待った」で消す → 外したカメラ 1台",
+        "置いてすぐ「待った」 → 外したカメラ 0台",
+        "置いてすぐ「盤面を戻す」 → 外したカメラ 1台",
       ]);
     });
   });

@@ -2,10 +2,8 @@ import type { LightUpReadingBoard } from "@/games/light-up/problem/generation/re
 
 /**
  * 読みの途中の盤面。どれも白いマスの番号ごとの 0/1。
- * - `bulbs`: 電球と決まったマス。
- * - `blocked`: 置かないと決まったマス。照らされたマスには電球を置けない（照らし合う）ので、照らされた電球でないマスは常に含める。
- *   盤面が照らしを見せる補助に当たる。
- * - `lit`: 照らされたマス。
+ * - `blocked`: 置かないと決まったマス。映っているマスに置くと映り合うので、カメラの無い映っているマスは常に含める。
+ *   盤面が映っている床を見せる補助に当たる。
  */
 export type LightUpReadingState = {
   bulbs: Uint8Array;
@@ -13,14 +11,13 @@ export type LightUpReadingState = {
   lit: Uint8Array;
 };
 
-/** 基本の読み1回で決まるマス。 */
 export type LightUpBasicRound = {
   clueBulbs: Uint8Array;
   clueBlocked: Uint8Array;
   lightBulbs: Uint8Array;
 };
 
-/** 基本の読み1回で新たに決まったマスの数。照らしで決まる電球は、数字でも決まるものを除いて数える。 */
+/** 新たに決まったマスの数。視界で決まるカメラは、数字でも決まるものを除いて数える。 */
 export type LightUpBasicRoundCount = {
   clueBulbCount: number;
   clueBlockedCount: number;
@@ -56,7 +53,7 @@ export function countLightUpUndecided(state: LightUpReadingState): number {
   return count;
 }
 
-/** 電球から照らしを求め、照らされたマスを置かないマスに入れる。電球と置かないが重なれば `null`。 */
+/** カメラから映っているマスを求め、置かないマスに入れる。カメラと置かないが重なれば `null`。 */
 export function normalizeLightUpReading(
   board: LightUpReadingBoard,
   bulbs: Uint8Array,
@@ -94,7 +91,7 @@ export function createInitialLightUpReading(
   );
 }
 
-/** 電球が照らし合う、数字の電球が多すぎるか足りなくなる、照らせる候補の無いマスがある、のどれか。 */
+/** カメラが映り合う、数字に接するカメラが多すぎるか足りなくなる、映せる候補の無いマスがある、のどれか。 */
 export function isLightUpReadingContradiction(
   board: LightUpReadingBoard,
   state: LightUpReadingState,
@@ -140,8 +137,8 @@ export function isLightUpReadingContradiction(
 
 /**
  * 基本の読みを盤面全体へ同時に当てる。
- * - 数字: 足りた数字の残りの隣は置かない。残りの隣の数と足りない数が同じなら全部電球。
- * - 照らし: まだ照らされていないマスを照らせる候補（自分を含め、見える範囲の未定のマス）が1つだけなら、そこが電球。
+ * - 数字: 足りた数字の残りの隣は置かない。残りの隣の数と足りない数が同じなら全部に置く。
+ * - 視界: まだ映っていないマスを映せる候補（自分を含め、見える範囲の未定のマス）が1つだけなら、そこに置く。
  */
 export function readLightUpBasicRound(
   board: LightUpReadingBoard,
@@ -197,7 +194,6 @@ type BasicRoundAdvance = {
   decidedCount: number;
 };
 
-/** 基本の読み1回の結論を今の盤面に足したものと、新たに決まったマスの数。 */
 export function advanceLightUpBasicRound(
   state: LightUpReadingState,
   { clueBulbs, clueBlocked, lightBulbs }: LightUpBasicRound,

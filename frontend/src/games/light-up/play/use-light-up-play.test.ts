@@ -32,13 +32,13 @@ const initialSeed = "use-light-up-play";
 const initial = selectLightUpProblemForDifficulty(difficulty, initialSeed);
 const startedAt = 1_000;
 
-/** seed で選ばれる L1 の問題（7×7）の答えの電球。 */
+/** seed で選ばれる L1 の問題（7×7）の答えのカメラ。 */
 const solvingCells = [2, 6, 7, 12, 16, 18, 24, 30, 35, 41, 43, 46] as const;
 const lastSolvingCell = solvingCells.at(-1) ?? 0;
 const unlitWhiteCell = 1;
 const blackCell = 4;
 
-/** 答えの電球を最後の1つだけ残して置いた盤面。 */
+/** 答えのカメラを最後の1つだけ残して置いた盤面。 */
 const lastBulbSession = solvingCells
   .slice(0, -1)
   .reduce(
@@ -89,7 +89,7 @@ describe("useLightUpPlay", () => {
       expect(operation).toBeNull();
     });
 
-    test("白いマスを押すと、電球を置いて照らしたことを知らせること", () => {
+    test("白いマスを押すと、カメラを置いて映したことを知らせること", () => {
       act(() => result.current.cycleCell(unlitWhiteCell, "forward"));
       const { operation, cells } = result.current;
 
@@ -119,7 +119,7 @@ describe("useLightUpPlay", () => {
     });
   });
 
-  describe("電球を1つ置いた盤面を開き直した場合", () => {
+  describe("カメラを1つ置いた盤面を開き直した場合", () => {
     const placedSession = cycleLightUpSessionCell(
       createLightUpSession(initial.problem, startedAt),
       unlitWhiteCell,
@@ -145,7 +145,7 @@ describe("useLightUpPlay", () => {
       expect(operation?.id).not.toBe(placed.id);
     });
 
-    test("待ったで置いた電球を取り消し、知らせを消すこと", () => {
+    test("待ったで置いたカメラを取り消し、知らせを消すこと", () => {
       act(() => result.current.undo());
       const { cells, session, operation } = result.current;
 
@@ -173,7 +173,7 @@ describe("useLightUpPlay", () => {
       result = renderRestoredPlay(initial, movedSession);
     });
 
-    test("戻って電球を外すと、外した電球を数えること", () => {
+    test("戻ってカメラを外すと、外したカメラを数えること", () => {
       act(() => result.current.cycleCell(unlitWhiteCell, "forward"));
       const { removedBulbCount } = result.current;
 
@@ -189,14 +189,14 @@ describe("useLightUpPlay", () => {
     });
   });
 
-  describe("答えの電球が残り1つの盤面を開き直した場合", () => {
+  describe("答えのカメラが残り1つの盤面を開き直した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
       result = renderRestoredPlay(initial, lastBulbSession);
     });
 
-    test("最後の電球を置くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
+    test("最後のカメラを置くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
       act(() => result.current.cycleCell(lastSolvingCell, "forward"));
       const { progress, status, result: playResult } = result.current;
 

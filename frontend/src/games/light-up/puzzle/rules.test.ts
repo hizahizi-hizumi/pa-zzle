@@ -18,7 +18,7 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/** 盤面の記法に、電球 `*` と印 `x` を足した記法。電球と印のマスは白いマス。 */
+/** 盤面の記法に、カメラ `*` と印 `x` を足した記法。カメラと印のマスは白いマス。 */
 function parseSample(rows: readonly string[]): {
   board: LightUpBoard;
   placements: LightUpPlacement[];
@@ -57,7 +57,7 @@ const solvedSamples = [
 describe("listLightUpLitCells", () => {
   const { board, placements } = parseSample(["*.#.", "x...", "#...", "...."]);
 
-  test("電球のマスと、黒いマスに当たるまでの縦と横の白いマスを照らし、印は照らさないこと", () => {
+  test("カメラのマスと、黒いマスに当たるまでの縦と横の白いマスを映し、印は映さないこと", () => {
     const result = listLightUpLitCells(board, placements);
 
     expect(result).toEqual([
@@ -91,9 +91,9 @@ describe("getLightUpClueState", () => {
   ]);
 
   const cases = [
-    ["接する電球が数字より多い", 6, "over"],
-    ["接する電球が数字とちょうど", 14, "exact"],
-    ["接する電球が数字より少ない", 21, "short"],
+    ["接するカメラが数字より多い", 6, "over"],
+    ["接するカメラが数字とちょうど", 14, "exact"],
+    ["接するカメラが数字より少ない", 21, "short"],
     ["数字の無い黒いマス", 3, null],
     ["白いマス", 0, null],
   ] as const satisfies readonly (readonly [
@@ -110,27 +110,27 @@ describe("getLightUpClueState", () => {
 });
 
 describe("findLightUpRuleViolations", () => {
-  describe("間に黒いマスの無い電球が同じ行にある場合", () => {
+  describe("間に黒いマスの無いカメラが同じ行にある場合", () => {
     const { board, placements } = parseSample(["*..*", "....", "....", "...."]);
 
-    test("照らし合う電球を両方返すこと", () => {
+    test("映り合うカメラを両方返すこと", () => {
       const result = findLightUpRuleViolations(board, placements);
 
       expect(result.conflictingBulbIndices).toEqual([0, 3]);
     });
   });
 
-  describe("同じ列の電球の間に黒いマスがある場合", () => {
+  describe("同じ列のカメラの間に黒いマスがある場合", () => {
     const { board, placements } = parseSample(["*...", "#...", "*...", "...."]);
 
-    test("照らし合うとしないこと", () => {
+    test("映り合うとしないこと", () => {
       const result = findLightUpRuleViolations(board, placements);
 
       expect(result.conflictingBulbIndices).toEqual([]);
     });
   });
 
-  describe("数字より多い電球が接する場合", () => {
+  describe("数字より多いカメラが接する場合", () => {
     const { board, placements } = parseSample(["*1*.", "....", ".2..", "...."]);
 
     test("多すぎる数字のマスを返し、足りない数字は返さないこと", () => {
@@ -146,8 +146,8 @@ describe("isLightUpSolved", () => {
     ["L1 の答え", parseSample(solvedSamples[0]), true],
     ["L5 の答え", parseSample(solvedSamples[1]), true],
     ["印が残っていても決まりを満たす盤面", parseSample(["*x", "x#"]), true],
-    ["照らされていない白いマスが残る盤面", parseSample(["*#", "#."]), false],
-    ["照らし合う電球がある盤面", parseSample(["**", "##"]), false],
+    ["死角が残る盤面", parseSample(["*#", "#."]), false],
+    ["映り合うカメラがある盤面", parseSample(["**", "##"]), false],
     ["数字が足りない盤面", parseSample(["*.", ".2"]), false],
   ] as const;
 
@@ -278,7 +278,7 @@ function createRandomPlacements(
   });
 }
 
-/** 照らし合わずに全部照らす電球の置き方を作り、数字をその置き方にちょうど合わせる。 */
+/** 映り合わずに全部映すカメラの置き方を作り、数字をその置き方にちょうど合わせる。 */
 function createRandomSolvedSample(random: ProblemRandom): {
   board: LightUpBoard;
   placements: LightUpPlacement[];
@@ -324,7 +324,7 @@ describe("ランダムな盤面と置き方の判定", () => {
     return { board, placements, naive: judgeNaively(board, placements) };
   });
 
-  test("照らし合う電球のある盤面と、全部の数字の比べを含むこと", () => {
+  test("映り合うカメラのある盤面と、全部の数字の比べを含むこと", () => {
     const kinds = new Set(
       samples.flatMap(({ naive }) => [
         `conflicting:${naive.conflicting.length > 0}`,
@@ -341,7 +341,7 @@ describe("ランダムな盤面と置き方の判定", () => {
     ]);
   });
 
-  test("照らされたマスが素朴な判定器と一致すること", () => {
+  test("映っているマスが素朴な判定器と一致すること", () => {
     const lit = samples.map(({ board, placements }) =>
       listLightUpLitCells(board, placements),
     );
@@ -349,7 +349,7 @@ describe("ランダムな盤面と置き方の判定", () => {
     expect(lit).toEqual(samples.map(({ naive }) => naive.lit));
   });
 
-  test("照らし合う電球と多すぎる数字が素朴な判定器と一致すること", () => {
+  test("映り合うカメラと多すぎる数字が素朴な判定器と一致すること", () => {
     const violations = samples.map(({ board, placements }) =>
       findLightUpRuleViolations(board, placements),
     );
@@ -389,7 +389,7 @@ describe("答えの置き方の判定", () => {
     createRandomSolvedSample(random),
   );
 
-  test("どの答えでも全部照らし、照らし合わず、数字が全部ちょうどになること", () => {
+  test("どの答えでも全部映し、映り合わず、数字が全部ちょうどになること", () => {
     const judgements = samples.map(({ board, placements }) => {
       const lit = listLightUpLitCells(board, placements);
       return {
@@ -415,7 +415,7 @@ describe("答えの置き方の判定", () => {
     );
   });
 
-  test("答えから電球を1つ外すとクリアにならないこと", () => {
+  test("答えからカメラを1つ外すとクリアにならないこと", () => {
     const solved = samples.flatMap(({ board, placements }) => {
       const bulb = placements.indexOf("bulb");
       if (bulb < 0) {

@@ -26,7 +26,6 @@ export function selectLightUpProblemForDifficulty(
   return toLightUpPooledProblem(entry);
 }
 
-/** 問題集に無い identity（生成器の版が今と違う記録など）は復元できないので `null` を返す。 */
 export function restoreLightUpProblem(
   identity: LightUpRecordedProblemIdentity,
 ): LightUpPooledProblem | null {

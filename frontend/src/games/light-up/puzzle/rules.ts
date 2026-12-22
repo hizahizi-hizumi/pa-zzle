@@ -5,19 +5,8 @@ import {
   listLightUpSightIndices,
 } from "@/games/light-up/puzzle/board";
 
-/**
- * 数字に接する電球の数と数字の比べ。
- * - `short`: 足りない
- * - `exact`: ちょうど
- * - `over`: 多すぎる
- */
 export type LightUpClueState = "short" | "exact" | "over";
 
-/**
- * 今の盤面だけから分かるルール違反。答えとの照合は含めない。
- * - `conflictingBulbIndices`: 間に黒いマスを挟まずに同じ行か列にあり、照らし合う電球。
- * - `overfilledClueIndices`: 接する電球が数字より多い黒いマス。
- */
 export type LightUpRuleViolations = {
   conflictingBulbIndices: readonly number[];
   overfilledClueIndices: readonly number[];
@@ -27,7 +16,6 @@ function hasBulb(placements: LightUpPlacements, cellIndex: number): boolean {
   return placements[cellIndex] === "bulb";
 }
 
-/** 照らされた白いマス。電球を置いたマスも照らされている。黒いマスはいつも `false`。 */
 export function listLightUpLitCells(
   board: LightUpBoard,
   placements: LightUpPlacements,
@@ -55,7 +43,6 @@ export function countLightUpClueBulbs(
   ).length;
 }
 
-/** 数字のある黒いマスだけ比べ、それ以外のマスには `null` を返す。 */
 export function getLightUpClueState(
   board: LightUpBoard,
   placements: LightUpPlacements,
@@ -107,7 +94,6 @@ export function hasLightUpRuleViolation(
   );
 }
 
-/** 白いマスが全部照らされ、照らし合う電球が無く、数字が全部ちょうどならクリア。印は判定に効かない。 */
 export function isLightUpSolved(
   board: LightUpBoard,
   placements: LightUpPlacements,

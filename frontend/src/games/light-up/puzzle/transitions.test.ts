@@ -29,10 +29,10 @@ describe("placeLightUpPlacement", () => {
   const placements = ["bulb", null, null, null] as const;
 
   const placementCases = [
-    ["空白のマスへ電球", 3, "bulb"],
+    ["空白のマスへカメラ", 3, "bulb"],
     ["空白のマスへ印", 3, "mark"],
-    ["電球のマスへ印", 0, "mark"],
-    ["電球のマスを空白", 0, null],
+    ["カメラのマスへ印", 0, "mark"],
+    ["カメラのマスを空白", 0, null],
   ] as const;
 
   test.each(placementCases)(

@@ -20,7 +20,7 @@ import {
  * . # .
  * . . 2
  * ```
- * 答えは 0・5・7 の3つの電球だけ。
+ * 答えは 0・5・7 の3つのカメラだけ。
  */
 const problem: LightUpProblem = {
   board: parseLightUpBoard([".1.", ".#.", "..2"]),
@@ -53,7 +53,7 @@ describe("createLightUpSession", () => {
 describe("cycleLightUpSessionCell", () => {
   const session = createLightUpSession(problem, 100);
 
-  test("白いマスを押すと電球を置いて押した回数を数えること", () => {
+  test("白いマスを押すとカメラを置いて押した回数を数えること", () => {
     const result = cycleLightUpSessionCell(session, 3, "forward", 200);
 
     expect(result.puzzleState[3]).toBe("bulb");
@@ -77,7 +77,7 @@ describe("cycleLightUpSessionCell", () => {
     expect(result).toBe(session);
   });
 
-  describe("答えのとおりに電球を置いた場合", () => {
+  describe("答えのとおりにカメラを置いた場合", () => {
     test("クリアして終了時刻を記録すること", () => {
       const result = pressCells(session, solvingCells, 5_100);
 
@@ -86,7 +86,7 @@ describe("cycleLightUpSessionCell", () => {
     });
   });
 
-  describe("答えの電球のほかに印が残っている場合", () => {
+  describe("答えのカメラのほかに印が残っている場合", () => {
     const presses = [3, 3, 2, 2, ...solvingCells];
 
     test("印は判定に効かずクリアすること", () => {
@@ -129,27 +129,27 @@ describe("getLightUpSessionRemovedBulbCount", () => {
 
   const cases = [
     [
-      "同じマスを続けて押して電球を通り過ぎて印にした",
+      "同じマスを続けて押してカメラを通り過ぎて印にした",
       pressCells(session, [3, 3], 200),
       0,
     ],
     [
-      "同じマスを続けて押して電球・印・空白と回した",
+      "同じマスを続けて押してカメラ・印・空白と回した",
       pressCells(session, [3, 3, 3], 200),
       0,
     ],
     [
-      "電球を置いて、ほかのマスを押してから戻って印にした",
+      "カメラを置いて、ほかのマスを押してから戻って印にした",
       pressCells(session, [3, 5, 3], 200),
       1,
     ],
     [
-      "戻って押している途中で、まだ電球を通り過ぎていない",
+      "戻って押している途中で、まだカメラを通り過ぎていない",
       pressCells(session, [3, 5, 3, 3, 3], 200),
       0,
     ],
     [
-      "電球を置き、別のマスを押した後に戻って外し、また別のマスへ移った",
+      "カメラを置き、別のマスを押した後に戻って外し、また別のマスへ移った",
       pressCells(session, [3, 5, 3, 3, 6], 200),
       1,
     ],
@@ -159,14 +159,14 @@ describe("getLightUpSessionRemovedBulbCount", () => {
       0,
     ],
     [
-      "2つの電球を、それぞれほかのマスを押した後に外した",
+      "2つのカメラを、それぞれほかのマスを押した後に外した",
       pressCells(session, [3, 5, 3, 5], 200),
       2,
     ],
   ] as const;
 
   test.each(cases)(
-    "%s 盤面で、電球を外した回数を数えること",
+    "%s 盤面で、カメラを外した回数を数えること",
     (_, pressed, expected) => {
       const result = getLightUpSessionRemovedBulbCount(pressed);
 
@@ -178,10 +178,10 @@ describe("getLightUpSessionRemovedBulbCount", () => {
 describe("undoLightUpSession", () => {
   const session = createLightUpSession(problem, 100);
 
-  describe("ほかのマスを押した後で戻って電球を外し、まだそのマスを押している場合", () => {
+  describe("ほかのマスを押した後で戻ってカメラを外し、まだそのマスを押している場合", () => {
     const removing = pressCells(session, [3, 5, 3], 200);
 
-    test("外す前の盤面へ戻し、続けて押して電球へ戻したのと同じく外した電球に数えないこと", () => {
+    test("外す前の盤面へ戻し、続けて押してカメラへ戻したのと同じく外したカメラに数えないこと", () => {
       const result = undoLightUpSession(removing);
 
       expect(result.puzzleState[3]).toBe("bulb");
@@ -190,24 +190,24 @@ describe("undoLightUpSession", () => {
       expect(result.inputCount).toBe(3);
     });
 
-    test("戻した電球をもう一度外すと、外した電球を1個と数えること", () => {
+    test("戻したカメラをもう一度外すと、外したカメラを1台と数えること", () => {
       const result = pressCells(undoLightUpSession(removing), [3, 6], 300);
 
       expect(getLightUpSessionRemovedBulbCount(result)).toBe(1);
     });
   });
 
-  describe("電球を外してほかのマスへ移った後の場合", () => {
+  describe("カメラを外してほかのマスへ移った後の場合", () => {
     const removed = pressCells(session, [3, 5, 3, 6], 200);
 
-    test("待ったで電球が戻っても、外した記録を残すこと", () => {
+    test("待ったでカメラが戻っても、外した記録を残すこと", () => {
       const result = undoLightUpSession(undoLightUpSession(removed));
 
       expect(result.puzzleState[3]).toBe("bulb");
       expect(getLightUpSessionRemovedBulbCount(result)).toBe(1);
     });
 
-    test("待ったで戻った同じ電球をもう一度外しても、数え直さないこと", () => {
+    test("待ったで戻った同じカメラをもう一度外しても、数え直さないこと", () => {
       const result = pressCells(
         undoLightUpSession(undoLightUpSession(removed)),
         [3, 6],
@@ -218,10 +218,10 @@ describe("undoLightUpSession", () => {
     });
   });
 
-  describe("置いた電球を、ほかのマスを押した後で待ったで消した場合", () => {
+  describe("置いたカメラを、ほかのマスを押した後で待ったで消した場合", () => {
     const placed = pressCells(session, [3, 5], 200);
 
-    test("押して外したのと同じく、外した電球に数えること", () => {
+    test("押して外したのと同じく、外したカメラに数えること", () => {
       const result = undoLightUpSession(undoLightUpSession(placed));
 
       expect(result.puzzleState[3]).toBeNull();
@@ -230,7 +230,7 @@ describe("undoLightUpSession", () => {
   });
 
   describe("置いた直後に待ったで消した場合", () => {
-    test("押し間違いの直しとして、外した電球に数えないこと", () => {
+    test("押し間違いの直しとして、外したカメラに数えないこと", () => {
       const result = undoLightUpSession(pressCells(session, [3], 200));
 
       expect(result.puzzleState[3]).toBeNull();
@@ -265,7 +265,7 @@ describe("canUndoLightUpSession", () => {
 describe("restartLightUpSession", () => {
   const session = createLightUpSession(problem, 100);
 
-  describe("電球と印を置いた後の場合", () => {
+  describe("カメラと印を置いた後の場合", () => {
     const placed = pressCells(session, [0, 3, 3, 3, 3, 5], 200);
 
     test("何も置いていない盤面へ戻し、盤面を戻した回数を数え、待ったの履歴を消すこと", () => {
@@ -276,7 +276,7 @@ describe("restartLightUpSession", () => {
       expect(result.history).toEqual([]);
     });
 
-    test("置いていた電球を、押している途中のマスの電球も含めて外した電球に数え、押した回数を引き継ぐこと", () => {
+    test("置いていたカメラを、押している途中のマスのカメラも含めて外したカメラに数え、押した回数を引き継ぐこと", () => {
       const result = restartLightUpSession(placed);
 
       expect(getLightUpSessionRemovedBulbCount(result)).toBe(3);
@@ -285,7 +285,7 @@ describe("restartLightUpSession", () => {
   });
 
   describe("印だけを付けた場合", () => {
-    test("外した電球に数えないこと", () => {
+    test("外したカメラに数えないこと", () => {
       const result = restartLightUpSession(
         pressCells(session, [3, 3, 5, 5], 200),
       );
@@ -357,7 +357,7 @@ describe("getLightUpSessionCellViews", () => {
     200,
   );
 
-  test("照らされたマス・照らし合う電球・数字の比べを返すこと", () => {
+  test("映っているマス・映り合うカメラ・数字の比べを返すこと", () => {
     const result = getLightUpSessionCellViews(session);
 
     expect(

@@ -7,7 +7,6 @@ import {
 
 export type LightUpCycleDirection = "forward" | "backward";
 
-/** マスを押すたびに 空白 → 電球 → 印 → 空白 と回す。印を付けない人は、どの電球も1回で置ける。 */
 const cycleOrder = [
   null,
   "bulb",
@@ -24,7 +23,6 @@ export function getNextLightUpPlacement(
   return cycleOrder[nextPosition] ?? null;
 }
 
-/** 黒いマス・盤面の外・同じものを置くときは、受け取った置き方をそのまま返す。 */
 export function placeLightUpPlacement(
   board: LightUpBoard,
   placements: LightUpPlacements,

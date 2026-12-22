@@ -1,8 +1,8 @@
 import {
-  type GallerySceneColorName,
-  gallerySceneColorStyle,
-  gallerySceneColors,
-} from "@/games/light-up/ui/gallery-scene-colors";
+  type BlueprintColorName,
+  blueprintColorStyle,
+  blueprintColors,
+} from "@/games/light-up/ui/blueprint-colors";
 
 /** WCAG の相対輝度。`#rrggbb` だけを読む。 */
 function getRelativeLuminance(hex: string): number {
@@ -16,25 +16,27 @@ function getRelativeLuminance(hex: string): number {
 }
 
 function getContrastRatio(
-  foreground: GallerySceneColorName,
-  background: GallerySceneColorName,
+  foreground: BlueprintColorName,
+  background: BlueprintColorName,
 ): number {
   const [lighter, darker] = [
-    getRelativeLuminance(gallerySceneColors[foreground]),
-    getRelativeLuminance(gallerySceneColors[background]),
+    getRelativeLuminance(blueprintColors[foreground]),
+    getRelativeLuminance(blueprintColors[background]),
   ].sort((left, right) => right - left);
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
 }
 
-describe("gallerySceneColors", () => {
+describe("blueprintColors", () => {
   const cases = [
-    ["照らされていない床と柱", "dark-floor", "pillar", 3],
-    ["照らされた床と照らされていない床", "lit-floor", "dark-floor", 3],
-    ["柱の数字と柱", "pillar-ink", "pillar", 7],
-    ["多すぎる数字の赤と柱", "violation", "pillar", 3],
-    ["照らし合う電球の赤と照らされた床", "violation", "lit-floor", 3],
-    ["暗い床の印と暗い床", "mark-dark", "dark-floor", 3],
-    ["照らされた床の印と照らされた床", "mark-lit", "lit-floor", 3],
+    ["映っている床と死角", "covered-floor", "blind-floor", 3],
+    ["壁の線と死角", "line", "blind-floor", 4.5],
+    ["壁と映っている床", "wall", "covered-floor", 7],
+    ["壁の数字と壁", "line", "wall", 7],
+    ["多すぎる数字の赤と壁", "violated-clue", "wall", 4.5],
+    ["映り合うカメラの赤とカメラの台", "violated-camera", "line", 3],
+    ["カメラとカメラの台", "camera", "line", 7],
+    ["死角の印と死角", "mark-blind", "blind-floor", 3],
+    ["映っている床の印と映っている床", "mark-covered", "covered-floor", 3],
   ] as const;
 
   test.each(cases)(
@@ -74,15 +76,15 @@ function getHexContrastRatio(foreground: string, background: string): number {
 
 describe("押した層の色", () => {
   const cases = [
-    ["照らされていない床", "press", "dark-floor"],
-    ["照らされた床", "press-lit", "lit-floor"],
+    ["死角", "press", "blind-floor"],
+    ["映っている床", "press-covered", "covered-floor"],
   ] as const;
 
   test.each(cases)(
     "%s に %s を重ねると、輝度比 1.3 以上で見分けられること",
     (_, press, floor) => {
-      const floorColor = gallerySceneColors[floor];
-      const pressed = compositeOver(gallerySceneColors[press], floorColor);
+      const floorColor = blueprintColors[floor];
+      const pressed = compositeOver(blueprintColors[press], floorColor);
 
       const ratio = getHexContrastRatio(pressed, floorColor);
 
@@ -91,12 +93,12 @@ describe("押した層の色", () => {
   );
 });
 
-describe("gallerySceneColorStyle", () => {
-  test("表のすべての色を、--gallery- で始まる CSS 変数として持たせること", () => {
-    const names = Object.keys(gallerySceneColorStyle);
+describe("blueprintColorStyle", () => {
+  test("表のすべての色を、--blueprint- で始まる CSS 変数として持たせること", () => {
+    const names = Object.keys(blueprintColorStyle);
 
     expect(names).toEqual(
-      Object.keys(gallerySceneColors).map((name) => `--gallery-${name}`),
+      Object.keys(blueprintColors).map((name) => `--blueprint-${name}`),
     );
   });
 });

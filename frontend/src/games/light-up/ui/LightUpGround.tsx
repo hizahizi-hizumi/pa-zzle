@@ -1,11 +1,10 @@
-import { gallerySceneColorStyle } from "@/games/light-up/ui/gallery-scene-colors";
+import { blueprintColorStyle } from "@/games/light-up/ui/blueprint-colors";
 
-/** プレイ画面とチュートリアルの地。 */
 export function LightUpGround() {
   return (
     <div
-      className="size-full bg-(--gallery-wall)"
-      style={gallerySceneColorStyle}
+      className="size-full bg-(--blueprint-ground)"
+      style={blueprintColorStyle}
     />
   );
 }

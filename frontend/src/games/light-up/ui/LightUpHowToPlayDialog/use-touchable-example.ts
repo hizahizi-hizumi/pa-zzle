@@ -20,17 +20,11 @@ import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-e
 
 export type LightUpTouchableExample = {
   example: LightUpExampleBoard;
-  /** 直前の操作。本番の盤面と同じく、置いた電球の光を伸ばすのに使う。 */
   operation: LightUpOperation | null;
   cycle: (cellIndex: number, direction: LightUpCycleDirection) => void;
   place: (cellIndex: number, placement: LightUpPlacement) => void;
 };
 
-/**
- * 触れる例の状態。本番の盤面と同じく、押した床を巡る順に変え、柱は押しても変えず音も鳴らさない。
- * 音は本番と同じ関数で鳴らす。例は解き終える盤面ではないので、クリア音は鳴らさない。
- * 変えるたびに最初の姿から変わったかを例を並べる面に知らせ、最初の姿に戻すときは面が例を作り直す。
- */
 export function useTouchableExample(
   figure: LightUpHowToPlayBoard,
 ): LightUpTouchableExample {

@@ -97,7 +97,7 @@ export function LightUpPlay({
       )}
     >
       <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 [container-type:size]">
-        <div className="relative aspect-square w-[min(100cqw,100cqh,42rem)]">
+        <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
           <LightUpClearAnimation
             active={progress === "clearing"}
             stepCount={clearStepCount}
@@ -107,6 +107,7 @@ export function LightUpPlay({
               size={size}
               cells={cells}
               operation={operation}
+              completed={progress !== "playing"}
               interactionDisabled={progress !== "playing"}
               onCycleCell={onCycleCell}
               onPlaceCell={onPlaceCell}

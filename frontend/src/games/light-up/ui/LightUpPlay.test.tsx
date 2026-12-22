@@ -32,7 +32,7 @@ const cells: LightUpCellView[] = [
   whiteCell,
 ];
 
-/** 基準時間 01:21（10秒 + 床28 × 2秒 + 探し直す5回 × 3秒）の問題を 02:00 で、外した電球1個・待った1回・盤面を戻す1回で解いた結果。 */
+/** 基準時間 01:21（10秒 + 床28 × 2秒 + 探し直す5回 × 3秒）の問題を 02:00 で、外したカメラ1台・待った1回・盤面を戻す1回で解いた結果。 */
 const result: LightUpResult = {
   elapsedMs: 120_000,
   removedBulbCount: 1,
@@ -53,6 +53,12 @@ const result: LightUpResult = {
 afterEach(() => {
   cleanup();
 });
+
+function isBoardCompleted(): boolean {
+  return screen
+    .getByRole("group", { name: "美術館盤面" })
+    .hasAttribute("data-completed");
+}
 
 describe("LightUpPlay", () => {
   const callbacks = {
@@ -107,17 +113,23 @@ describe("LightUpPlay", () => {
       renderPlay("playing");
     });
 
-    test("表示名と、採点に入る外した電球と経過時間を見出しに表示すること", () => {
+    test("表示名と、採点に入る外したカメラと経過時間を見出しに表示すること", () => {
       const header = screen.getByRole("heading", { name: "美術館" })
         .parentElement as HTMLElement;
 
-      expect(within(header).getByText("外した電球")).toBeTruthy();
+      expect(within(header).getByText("外したカメラ")).toBeTruthy();
       expect(within(header).getByText("3")).toBeTruthy();
       expect(within(header).getByText("01:05")).toBeTruthy();
       expect(within(header).queryByText("待った")).toBeNull();
     });
 
-    test("盤面の白いマスのタップを巡回として通知すること", () => {
+    test("盤面を完成した姿にしないこと", () => {
+      const completed = isBoardCompleted();
+
+      expect(completed).toBe(false);
+    });
+
+    test("盤面の床のタップを巡回として通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
 
       expect(callbacks.onCycleCell).toHaveBeenCalledWith(0, "forward");
@@ -166,6 +178,12 @@ describe("LightUpPlay", () => {
       renderPlay("clearing", result);
     });
 
+    test("盤面を完成した姿にすること", () => {
+      const completed = isBoardCompleted();
+
+      expect(completed).toBe(true);
+    });
+
     test("盤面のタップを通知しないこと", () => {
       fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
 
@@ -178,12 +196,12 @@ describe("LightUpPlay", () => {
       renderPlay("result", result);
     });
 
-    test("結果画面で外した電球を主な成績に示すこと", () => {
+    test("結果画面で外したカメラを主な成績に示すこと", () => {
       const definitions = screen
         .getAllByRole("definition")
         .map((definition) => definition.textContent);
 
-      expect(definitions.slice(2)).toEqual(["1個"]);
+      expect(definitions.slice(2)).toEqual(["1台"]);
     });
 
     test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {

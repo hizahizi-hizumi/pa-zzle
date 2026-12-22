@@ -5,7 +5,7 @@ import {
 import { createLightUpReadingBoard } from "@/games/light-up/problem/generation/reading-board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-// 答えは (0,0)・(2,2) の2つの電球。
+// 答えは (0,0)・(2,2) の2つのカメラ。
 const board = createLightUpReadingBoard(["..#", "#1.", "#.."]);
 
 describe("playLightUpByPlacing", () => {

@@ -52,7 +52,6 @@ import {
 type LightUpHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
@@ -62,7 +61,6 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 
 function ignoreFigurePress() {}
 
-/** できる形とできない形の対を、本番の判定で判定する触れる例にして並べる。 */
 function renderRule(
   text: string,
   rule: LightUpExampleRule,
@@ -84,16 +82,15 @@ function renderRule(
   );
 }
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と待ったの回数を引き継ぎ、置いていた電球を外した電球に数え、
-// リセットと別の問題は新しいプレイを始めるので、時間・外した電球・待ったの回数が0から数え直しになる。
+// 何が残り何が0に戻るかは、本番の session に合わせる。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `何も置いていない/盤面に/戻して/置いていた電球を/外した電球に/加えます。/時間と/「${undo}」の回数は/戻りません。`,
+    text: `何も置いていない/盤面に/戻して/置いていたカメラを/外したカメラに/加えます。/時間と/「${undo}」の回数は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `同じ問題を/最初から/やり直します。/時間・/外した電球・/「${undo}」の回数は/0に/戻ります。`,
+    text: `同じ問題を/最初から/やり直します。/時間・/外したカメラ・/「${undo}」の回数は/0に/戻ります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -108,10 +105,7 @@ const arrowKeyLabels = {
   ArrowRight: "→",
 } as const satisfies Record<LightUpArrowKeyMove["key"], string>;
 
-/**
- * キーボードの表。盤面のキーは本番の盤面の入力と同じ定義から組む。
- * Tab と Enter・Space は、盤面のマスがボタンなので、ブラウザのボタンの操作そのもの。
- */
+// Tab と Enter・Space は、盤面のマスがボタンなのでブラウザが受け、本番の盤面の入力の定義には無い。
 const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Tab"], description: "盤面まで/進みます。" },
   {
@@ -120,7 +114,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスを/電球・置かない印・空白の順に/変えます。",
+    description: "選んだマスを/カメラ・置かない印・空白の順に/変えます。",
   },
   {
     keys: lightUpPlacementKeys
@@ -130,7 +124,6 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(LIGHT_UP_SCORE_MAXIMUMS) as [
   keyof typeof LIGHT_UP_SCORE_MAXIMUMS,
   number,
@@ -138,14 +131,12 @@ const scoreItems = Object.entries(LIGHT_UP_SCORE_MAXIMUMS) as [
 
 const scoreLeads = {
   // 何を数えて何点引くかは直後の行が言うので、引いていく元と下限だけを言う。
-  accuracy: `${LIGHT_UP_SCORE_MAXIMUMS.accuracy}点から/外した電球の分を/引きます。/0点より/下には/なりません。`,
+  accuracy: `${LIGHT_UP_SCORE_MAXIMUMS.accuracy}点から/外したカメラの分を/引きます。/0点より/下には/なりません。`,
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${LIGHT_UP_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof LIGHT_UP_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに、数えるものを結果画面の採点基準と同じ順に並べる。速さには基準時間の決まり方を置く。 */
 function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // score.ts の基準時間は、照らす床のマスと、決められる所を探し直す回数と、先を読む所の数で長くなる。
     // 探し直す・先を読む所の呼び名は、結果画面の採点基準の式に合わせる。
     return (
       <HowToPlayScoreRow
@@ -158,25 +149,19 @@ function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
     <>
       <HowToPlayScoreRow
         measure={LIGHT_UP_REMOVED_BULB_LABEL}
-        deduction={`1個 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
-        // 本番の session は、ほかの床か盤面を戻すを押して離れた時点の電球を置いたものとし、それが盤面から消えたら数える。
-        // 柱を押しても離れたことにならない。離れる前に続けて押すか待ったで電球へ戻せば数えない。
-        text={`電球を/置いて/ほかの床か/「${restart}」を/押した後に/その電球が/消えると/1個と/数えます。/ほかの床を/押す前に/続けて押すか/「${undo}」で/電球に/戻せば/数えません。`}
+        deduction={`1台 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
+        // 数え方は、本番の session に合わせる。
+        text={`カメラを/置いて/ほかの床か/「${restart}」を/押した後に/そのカメラが/消えると/1台と/数えます。/ほかの床を/押す前に/続けて押すか/「${undo}」で/カメラに/戻せば/数えません。`}
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
-        // 正確さは外した電球の数だけで決まり、待った・盤面を戻すを使った回数では点を引かない（score.ts）。
         text="使った回数では/点は下がりません。"
       />
     </>
   );
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じ盤面の触れる例と話し言葉の一文を並べる。
- * 例は本番の盤面部品で描き、本番の判定と遷移で動き、ルールに反すると本番と同じ赤と ✕ が付く。
- */
 export function LightUpHowToPlayDialog({
   open,
   onClose,
@@ -186,30 +171,30 @@ export function LightUpHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="電球を/置いて/床を/全部/照らす/パズルです。"
+      description="カメラを/置いて/床を/全部/映す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <div className={`contents ${lightUpExampleCellClassName}`}>
           <HowToPlayRule
-            text="電球は/上下左右の床を/柱か/盤面の端まで/照らします。"
+            text="カメラは/上下左右の床を/壁か/盤面の端まで/映します。"
             arrangement="stacked"
             examples={<TouchableRuleExample figure={lightingExample} />}
           />
           {renderRule(
-            "電球どうしが/照らし合わないように/置きます。",
+            "カメラどうしが/映り合わないように/置きます。",
             "conflict",
             conflictExamples,
           )}
           {renderRule(
-            "数字の柱には/上下左右の隣に/置く/電球の数が/書かれています。",
+            "数字の壁には/上下左右の隣に/置く/カメラの数が/書かれています。",
             "clue",
             clueExamples,
             // 0 は最初からちょうどなので、薄くするのは 1 以上の数字だけ（盤面のマスと同じ）。
-            "0以外の数字は/隣の電球の数が/数字どおりに/なると/薄く/なります。",
+            "0以外の数字は/隣のカメラの数が/数字どおりに/なると/薄く/なります。",
           )}
-          {renderRule("床を/全部/照らします。", "coverage", coverageExamples)}
+          {renderRule("床を/全部/映します。", "coverage", coverageExamples)}
         </div>
       }
       operations={
@@ -218,8 +203,8 @@ export function LightUpHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="床のマスは/押すたびに/電球・置かない印・空白の順に/変わります。"
-                note="電球を/置かないと/決めた/床には/置かない印を/付けておけます。"
+                text="床のマスは/押すたびに/カメラ・置かない印・空白の順に/変わります。"
+                note="カメラを/置かないと/決めた/床には/置かない印を/付けておけます。"
                 arrangement="stacked"
                 examples={
                   <TouchableCycleExample
@@ -232,7 +217,7 @@ export function LightUpHowToPlayDialog({
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="床のマスを/右クリックすると/置かない印・電球・空白の順に/変わります。"
+                text="床のマスを/右クリックすると/置かない印・カメラ・空白の順に/変わります。"
                 arrangement="stacked"
                 examples={
                   <TouchableCycleExample
@@ -246,13 +231,11 @@ export function LightUpHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
               text={`「${undo}」で/1つ前の盤面に/戻します。`}
-              // 本番の session では、待ったは経過時間を変えず、待ったの回数を数える。
               note={`時間は/戻らず/「${undo}」の回数が/1回/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

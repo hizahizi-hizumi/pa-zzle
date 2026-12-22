@@ -16,9 +16,9 @@ import {
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
 
-/** 流れの1コマ。`pressedCell` は、このコマへ進めるのに押した床。最初のコマには無い。 */
 export type LightUpRemovalCountFrame = {
   figure: LightUpFigureState;
+  /** このコマへ進めるのに押した床。 */
   pressedCell?: number;
 };
 
@@ -26,9 +26,7 @@ export type LightUpRemovalCountFigure = {
   frames: LightUpRemovalCountFrame[];
   /** コマの間の矢印に添える、手の名前。 */
   steps: string[];
-  /** 最後のコマから1つ前のコマへ戻す手の名前。 */
   returnStep?: string;
-  /** 本番の数え方で数えた外した電球の数。 */
   removedBulbCount: number;
 };
 
@@ -80,10 +78,6 @@ function toFrame(
   };
 }
 
-/**
- * 数え方の流れを、本番の session で手を進めて作る。どの流れも同じ始まりの手を打った後の姿から図を始め、
- * 外した電球の数は、本番が数える数をそのまま使う。
- */
 export function createLightUpRemovalCountFigure({
   moves,
   returnMove,

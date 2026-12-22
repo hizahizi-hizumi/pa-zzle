@@ -14,7 +14,7 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 1問。答えは持たず、クリアは決まりを全部満たしたかで決める（どの問題も答えは1つ）。 */
+/** どの問題も答えは1つなので、答えは持たず、決まりを全部満たしたかでクリアを決める。 */
 export type LightUpProblem = {
   board: LightUpBoard;
 };
@@ -24,7 +24,6 @@ export const LIGHT_UP_GENERATOR_VERSION = "2";
 
 export const LIGHT_UP_MAXIMUM_BOARD_SIZE = 10;
 
-/** 問題集の盤面の一辺。 */
 export const lightUpBoardSizes = [6, 7, 8, 9, 10] as const;
 
 export type LightUpBoardSize = (typeof lightUpBoardSizes)[number];
@@ -49,10 +48,7 @@ export const lightUpClueRemovalChecks = [
 
 export type LightUpClueRemovalCheck = (typeof lightUpClueRemovalChecks)[number];
 
-/**
- * 候補を作る条件。どれも問題の難易度ではなく、候補が現れる領域を決める。
- * - `pointSymmetric`: 黒いマスを点対称に置くか。
- */
+/** どれも問題の難易度ではなく、候補が現れる領域を決める。採るかどうかは分析と分類で決める。 */
 export type LightUpGenerationConditions = {
   size: LightUpBoardSize;
   blackDensity: (typeof lightUpBlackDensities)[number];
@@ -78,9 +74,8 @@ export type LightUpIdentifiedProblem = {
 /**
  * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
  * 白いマスの数のほかは、生成時に読むモデルで解いた量（終盤の手詰まりを除く）。
- * - `whiteCellCount`: 照らす白いマスの数。
  * - `basicRoundCount`: 基本の読みを当てた回数。流れが止まり、次に決められる所を探し直す回数を表す。
- * - `singleLookaheadStallCount`: 1手先の読み（数字の先読み・照らしの先読み）が要った手詰まりの回数。
+ * - `singleLookaheadStallCount`: 1手先の読み（数字の先読み・視界の先読み）が要った手詰まりの回数。
  * - `chainStallCount`: 2手先以上の読みが要った手詰まりの回数。
  */
 export type LightUpSolveWorkload = {
@@ -135,7 +130,6 @@ function isOneOf<T>(values: readonly T[], value: unknown): value is T {
   return values.includes(value as T);
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentLightUpProblemIdentity(
   value: unknown,
 ): value is LightUpProblemIdentity {
@@ -154,7 +148,6 @@ export function isCurrentLightUpProblemIdentity(
   );
 }
 
-/** 記録から読み戻した値が、問題の識別情報として読めるかを確かめる。 */
 export function isLightUpRecordedProblemIdentity(
   value: unknown,
 ): value is LightUpRecordedProblemIdentity {

@@ -39,7 +39,7 @@ export function LightUpResultScreen({
         createCountMetric(
           LIGHT_UP_REMOVED_BULB_LABEL,
           result.removedBulbCount,
-          "個",
+          "台",
           "removed-bulb-count",
         ),
       ]}
