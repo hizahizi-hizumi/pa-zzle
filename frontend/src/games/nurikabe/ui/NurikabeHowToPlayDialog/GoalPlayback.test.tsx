@@ -26,6 +26,8 @@ const CLEAR_ANIMATION_HOLD_MS = 1_000;
 const seaCount = goalPaintOrder.length;
 const paintingMs = GOAL_START_HOLD_MS + seaCount * GOAL_PAINT_INTERVAL_MS;
 
+const clearStepSelector = "[data-clear-wave-step], [data-bloom-step]";
+
 const cancel = vi.fn();
 const animate = vi.fn<() => Animation>();
 
@@ -33,6 +35,12 @@ function countPaintedSea(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
     .querySelectorAll("[data-nurikabe-sea]").length;
+}
+
+function countAnimated(selector: string): number {
+  return animate.mock.contexts.filter((element) =>
+    (element as unknown as Element).matches(selector),
+  ).length;
 }
 
 function getReplayButton(): HTMLButtonElement {
@@ -86,7 +94,7 @@ describe("GoalPlayback", () => {
       advance(GOAL_START_HOLD_MS + GOAL_PAINT_INTERVAL_MS);
 
       expect(countPaintedSea()).toBe(1);
-      expect(animate).not.toHaveBeenCalled();
+      expect(countAnimated(clearStepSelector)).toBe(0);
     });
 
     describe("塗り終えてクリア演出が流れている場合", () => {
@@ -95,7 +103,7 @@ describe("GoalPlayback", () => {
       });
 
       test("塗った海のすべてに、本番のクリア演出を流すこと", () => {
-        const animated = animate.mock.calls.length;
+        const animated = countAnimated("[data-clear-wave-step]");
 
         expect(animated).toBe(seaCount);
         expect(getReplayButton().disabled).toBe(true);
@@ -104,7 +112,7 @@ describe("GoalPlayback", () => {
       test("盤面を押すと、演出を止め、塗り終えた姿のまま見せ直すボタンを出すこと", () => {
         fireEvent.click(querySkipTarget() as HTMLElement);
 
-        expect(cancel).toHaveBeenCalledTimes(seaCount);
+        expect(cancel).toHaveBeenCalledTimes(countAnimated(clearStepSelector));
         expect(countPaintedSea()).toBe(seaCount);
         expect(querySkipTarget()).toBeNull();
         expect(getReplayButton().disabled).toBe(false);
@@ -147,7 +155,7 @@ describe("GoalPlayback", () => {
         fireEvent.click(querySkipTarget() as HTMLElement);
 
         expect(countPaintedSea()).toBe(seaCount);
-        expect(animate).not.toHaveBeenCalled();
+        expect(countAnimated(clearStepSelector)).toBe(0);
         expect(getReplayButton().disabled).toBe(false);
       });
     });

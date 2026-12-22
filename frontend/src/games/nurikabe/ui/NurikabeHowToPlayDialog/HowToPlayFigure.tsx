@@ -16,7 +16,6 @@ import {
   type HowToPlayFigureSize,
   nurikabeFigureCellClassNames,
 } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-size";
-import { darkSeaWorlds, useWorld } from "@/games/nurikabe/ui/prototype/world";
 import { cn } from "@/lib/utils";
 
 export type HowToPlayFigureInput = {
@@ -78,7 +77,6 @@ export function HowToPlayFigure({
   pressedCell = null,
   input,
 }: HowToPlayFigureProps) {
-  const world = useWorld();
   const {
     touchScrollLock,
     onStartStroke,
@@ -107,7 +105,6 @@ export function HowToPlayFigure({
       );
     }
     const view = cells[shown.cell];
-    const onSea = view?.cell === "sea";
     return (
       <span
         data-hinted-cell={shown.cell}
@@ -115,7 +112,7 @@ export function HowToPlayFigure({
         style={getCellsBoxStyle(width, shown.cell, 1)}
       >
         <HowToPlayPressHint
-          ground={onSea && darkSeaWorlds.has(world) ? "dark" : "light"}
+          ground="light"
           frame="inside"
           outline="slightly-rounded"
           pointer={

@@ -502,7 +502,7 @@ describe("getNurikabeSessionCellViews", () => {
       [5, 3_000],
     ]);
 
-    test("ちょうどの広さで閉じた島の数字だけを薄くし、違反を示さないこと", () => {
+    test("ちょうどの広さで閉じた島の数字だけを読み終えた所とし、違反を示さないこと", () => {
       const views = getNurikabeSessionCellViews(session, 10_000);
 
       expect(listViolatingCells(views)).toEqual([]);

@@ -4,17 +4,18 @@ import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
 import { nurikabeCellNames } from "@/games/nurikabe/ui/board/cell-names";
+import { ClueStone } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueStone";
+import { MossBlooms } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/MossBlooms";
 import { cn } from "@/lib/utils";
 
 type NurikabeCellProps = {
   width: number;
-  height: number;
   cellIndex: number;
   view: NurikabeCellView;
-  bare: boolean;
-  seaGround: "dark" | "light";
+  inClosedIsland: boolean;
   solved: boolean;
   clearWaveStep: number | null;
+  bloomStep: number | null;
   disabled: boolean;
   cue: NurikabeCellCue | undefined;
   spotlit: boolean;
@@ -25,6 +26,8 @@ type NurikabeCellProps = {
 
 export const CELL_ATTRIBUTE = "data-cell";
 export const CLUE_ATTRIBUTE = "data-nurikabe-clue";
+export const RAKE_COVER_ATTRIBUTE = "data-rake-cover";
+export const ISLAND_MARK_ATTRIBUTE = "data-island-mark";
 const SEA_ATTRIBUTE = "data-nurikabe-sea";
 
 function describeCell({ cell, clue, violating, settled }: NurikabeCellView) {
@@ -35,25 +38,19 @@ function describeCell({ cell, clue, violating, settled }: NurikabeCellView) {
   return violating ? `${state} 違反` : state;
 }
 
-function getSeaColorClassName(violating: boolean, solved: boolean): string {
-  if (solved) return "bg-(--nurikabe-sea)";
-  return violating ? "bg-(--nurikabe-shu)" : "bg-(--nurikabe-ink)";
-}
-
-function getInkColorClassName(view: NurikabeCellView): string {
-  if (view.violating) return "text-(--nurikabe-shu)";
-  return view.settled ? "text-(--nurikabe-ink-faded)" : "text-(--nurikabe-ink)";
+function getSproutColorClassName(violating: boolean, onMoss: boolean): string {
+  if (violating) return "bg-(--nurikabe-shu)";
+  return onMoss ? "bg-(--nurikabe-sprout-on-moss)" : "bg-(--nurikabe-sprout)";
 }
 
 export function NurikabeCell({
   width,
-  height,
   cellIndex,
   view,
-  bare,
-  seaGround,
+  inClosedIsland,
   solved,
   clearWaveStep,
+  bloomStep,
   disabled,
   cue,
   spotlit,
@@ -63,13 +60,6 @@ export function NurikabeCell({
 }: NurikabeCellProps) {
   const { row, column } = getNurikabeCellPosition(width, cellIndex);
   const { cell, clue, violating } = view;
-  // 隣り合う海を罫で切らずに1つの墨のまとまりに見せるため、右と下の罫（マスの間の 1px）の上まで塗る。盤面の端では枠に重ねない。
-  const seaAreaClassName = cn(
-    "top-0 left-0",
-    column === width - 1 ? "right-0" : "-right-px",
-    row === height - 1 ? "bottom-0" : "-bottom-px",
-  );
-
   return (
     <button
       type="button"
@@ -84,54 +74,49 @@ export function NurikabeCell({
           onPress(cellIndex);
         }
       }}
-      className={cn(
-        "relative flex min-h-0 min-w-0 items-center justify-center outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-default",
-        !bare &&
-          (violating && cell !== "sea"
-            ? "bg-(--nurikabe-shu-wash)"
-            : "bg-(--nurikabe-paper)"),
-      )}
+      className="relative flex min-h-0 min-w-0 items-center justify-center outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-default"
     >
-      {!bare && cell === "sea" && clue === null ? (
+      {cell === "sea" && clue === null ? (
         <span
           aria-hidden="true"
           {...{ [SEA_ATTRIBUTE]: "" }}
           data-clear-wave-step={clearWaveStep ?? undefined}
           className={cn(
-            "absolute",
-            seaAreaClassName,
-            getSeaColorClassName(violating, solved),
+            "absolute inset-0",
+            solved && "bg-(--nurikabe-raked-lit)",
           )}
-        />
+        >
+          <span
+            {...{ [RAKE_COVER_ATTRIBUTE]: "" }}
+            className="absolute inset-[2%] bg-(--nurikabe-sand) opacity-0"
+          />
+        </span>
       ) : null}
-      {!bare && clue !== null ? (
+      {bloomStep === null ? null : <MossBlooms step={bloomStep} />}
+      {clue === null ? null : (
         <span
           aria-hidden="true"
           {...{ [CLUE_ATTRIBUTE]: "" }}
-          className={cn(
-            "font-bold tabular-nums leading-none",
-            getInkColorClassName(view),
-          )}
+          className="relative flex size-full items-center justify-center"
         >
-          {clue}
+          <ClueStone
+            clue={clue}
+            violating={violating}
+            onMoss={inClosedIsland}
+          />
         </span>
-      ) : null}
-      {!bare && clue === null && cell === "island" ? (
+      )}
+      {clue === null && cell === "island" && !solved ? (
         <span
           aria-hidden="true"
+          {...{ [ISLAND_MARK_ATTRIBUTE]: "" }}
           className={cn(
-            "size-[20%] rounded-full",
-            violating ? "bg-(--nurikabe-shu)" : "bg-(--nurikabe-ink)",
+            "relative size-[24%] rounded-full",
+            getSproutColorClassName(violating, inClosedIsland),
           )}
         />
       ) : null}
-      <TutorialSpotlight
-        active={spotlit}
-        className={
-          // 隣り合う海の間の罫だけが覆われて残らないよう、海が塗る範囲と同じにする。
-          cell === "sea" ? seaAreaClassName : "inset-0"
-        }
-      />
+      <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue === undefined ? null : (
         <span
           aria-hidden="true"
@@ -139,11 +124,7 @@ export function NurikabeCell({
           className="pointer-events-none absolute inset-1 z-10"
         >
           {cue.kind === "fitted" ? (
-            <TutorialCue
-              kind="acknowledgement"
-              id={cue.id}
-              ground={cell === "sea" ? seaGround : "light"}
-            />
+            <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />
           ) : (
             <TutorialCue
               kind="pointer"
