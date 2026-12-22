@@ -22,28 +22,29 @@ const rakedSandClassNames = {
 } as const;
 
 type RakedSandProps = {
-  /** 筋の沿う岸。 */
-  shorePath: string;
-  /** 塗る範囲。 */
-  areaPath: string;
+  rippleShorePath: string;
+  filledAreaPath: string;
   tone: keyof typeof rakedSandClassNames;
 };
 
-/** 岸に沿って熊手の筋を引いた砂。 */
-export function RakedSand({ shorePath, areaPath, tone }: RakedSandProps) {
+export function RakedSand({
+  rippleShorePath,
+  filledAreaPath,
+  tone,
+}: RakedSandProps) {
   const areaClipId = `${useId()}area`;
   const classNames = rakedSandClassNames[tone];
   return (
     <>
       <clipPath id={areaClipId}>
-        <path d={areaPath} />
+        <path d={filledAreaPath} />
       </clipPath>
-      <path d={areaPath} className={classNames.fill} />
+      <path d={filledAreaPath} className={classNames.fill} />
       <g clipPath={`url(#${areaClipId})`} fill="none">
         {rippleReaches.map(({ reach, part }) => (
           <path
             key={reach}
-            d={shorePath}
+            d={rippleShorePath}
             strokeWidth={reach * 2}
             strokeLinejoin="round"
             className={classNames[part]}

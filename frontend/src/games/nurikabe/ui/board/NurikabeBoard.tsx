@@ -116,7 +116,7 @@ export function NurikabeBoard({
     : [];
   const bloomSteps = listBloomSteps(width, height, seaWaveSteps);
 
-  useGardenMotion(gardenRef, width, cells, solved);
+  const { noteStrokeStart } = useGardenMotion(gardenRef, width, cells, solved);
   useLayoutEffect(() => {
     if (operation?.type === "rejected") {
       animateClueRejection(
@@ -163,6 +163,7 @@ export function NurikabeBoard({
       point,
       currentCell: cell,
     };
+    noteStrokeStart(cell);
     onStartStroke(cell, direction);
   }
 
@@ -213,6 +214,7 @@ export function NurikabeBoard({
   }
 
   function pressCell(cellIndex: number) {
+    noteStrokeStart(cellIndex);
     onStartStroke(cellIndex, "forward");
     onEndStroke();
   }

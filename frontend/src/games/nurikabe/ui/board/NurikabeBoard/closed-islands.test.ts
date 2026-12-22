@@ -34,10 +34,4 @@ describe("listClosedIslands", () => {
       },
     ]);
   });
-
-  test("閉じた島の中を海にして、知らせが追いつくまでの間は、数の足りない島を含めないこと", () => {
-    const islands = listClosedIslands(3, 3, cells.with(4, sea));
-
-    expect(islands).toEqual([]);
-  });
 });

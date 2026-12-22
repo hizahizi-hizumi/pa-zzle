@@ -384,8 +384,12 @@ function createCellViews(
       findNurikabeRuleViolations(problem, noticedBoard),
     ),
   );
+  // 続けて押している間は、空白とみなした盤面で閉じていても、いま海にした所で数が足りなくなった島を含めない。
+  const settledOnBoard = new Set(findNurikabeSettledClueCells(problem, board));
   const settledClueCells = new Set(
-    findNurikabeSettledClueCells(problem, noticedBoard),
+    findNurikabeSettledClueCells(problem, noticedBoard).filter((cellIndex) =>
+      settledOnBoard.has(cellIndex),
+    ),
   );
 
   return board.cells.map(function createCellView(cell, cellIndex) {

@@ -32,7 +32,6 @@ export function listSeaWaveSteps(
   return steps;
 }
 
-/** 波が岸に着いてから、島の中へ1マス進むごとに順番を1増やす。海のマスは `null` にする。 */
 export function listBloomSteps(
   width: number,
   height: number,

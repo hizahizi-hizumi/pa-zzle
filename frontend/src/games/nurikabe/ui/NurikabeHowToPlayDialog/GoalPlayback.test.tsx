@@ -106,6 +106,7 @@ describe("GoalPlayback", () => {
         const animated = countAnimated("[data-clear-wave-step]");
 
         expect(animated).toBe(seaCount);
+        expect(countAnimated("[data-bloom-step]")).toBeGreaterThan(0);
         expect(getReplayButton().disabled).toBe(true);
       });
 

@@ -378,31 +378,36 @@ describe("NurikabeBoard", () => {
     });
   });
 
-  test("閉じた島の中でも、島の印を見せること", () => {
+  describe("閉じた島の中に島の印がある場合", () => {
     const closedIsland: NurikabeCellView[] = [
       { cell: "island", clue: 2, violating: false, settled: true },
       { cell: "island", clue: null, violating: false, settled: false },
       { cell: "sea", clue: null, violating: false, settled: false },
     ];
-    render(
-      <NurikabeBoard
-        width={3}
-        height={1}
-        cells={closedIsland}
-        operation={null}
-        solved={false}
-        interactionDisabled={false}
-        onStartStroke={onStartStroke}
-        onExtendStroke={onExtendStroke}
-        onEndStroke={onEndStroke}
-        onCancelStroke={onCancelStroke}
-      />,
-    );
-    const marked = screen.getByRole("button", { name: "1行2列 島の印" });
+    beforeEach(() => {
+      render(
+        <NurikabeBoard
+          width={3}
+          height={1}
+          cells={closedIsland}
+          operation={null}
+          solved={false}
+          interactionDisabled={false}
+          onStartStroke={onStartStroke}
+          onExtendStroke={onExtendStroke}
+          onEndStroke={onEndStroke}
+          onCancelStroke={onCancelStroke}
+        />,
+      );
+    });
 
-    const mark = marked.querySelector("[data-island-mark]");
+    test("島の印を見せること", () => {
+      const marked = screen.getByRole("button", { name: "1行2列 島の印" });
 
-    expect(mark).not.toBeNull();
+      const mark = marked.querySelector("[data-island-mark]");
+
+      expect(mark).not.toBeNull();
+    });
   });
 
   describe("動かせる環境で盤面が変わった場合", () => {
@@ -459,6 +464,38 @@ describe("NurikabeBoard", () => {
       ).toEqual(["4"]);
     });
 
+    describe("塗ってある海から左へなぞり始めた場合", () => {
+      const seaAtRight = openCells.with(5, { ...openCells[5]!, cell: "sea" });
+
+      beforeEach(() => {
+        rerender(renderCells(seaAtRight));
+        vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
+          boardRect,
+        );
+        animatedElements.length = 0;
+        fireEvent.pointerDown(getBoardGroup(), {
+          ...touch,
+          ...getCellCenter(5),
+        });
+      });
+
+      test("一度に何マスも塗れても、なぞった順に筋を引くこと", () => {
+        rerender(
+          renderCells(
+            seaAtRight.map((view, index) =>
+              index === 3 || index === 4 ? { ...view, cell: "sea" } : view,
+            ),
+          ),
+        );
+
+        expect(
+          animatedElements.map((element) =>
+            element.closest("[data-cell]")?.getAttribute("data-cell"),
+          ),
+        ).toEqual(["4", "3"]);
+      });
+    });
+
     test("島が閉じると、島のマスの数だけ苔を生やすこと", () => {
       rerender(
         renderCells(
@@ -476,25 +513,33 @@ describe("NurikabeBoard", () => {
       ).toHaveLength(2);
     });
 
-    test("完成した盤面に変わったときは、途中の動きを止め、新しく動かさないこと", () => {
-      rerender(renderCells(seaPainted));
-      animatedElements.length = 0;
+    describe("塗った動きの途中の場合", () => {
+      beforeEach(() => {
+        rerender(renderCells(seaPainted));
+        animatedElements.length = 0;
+      });
 
-      rerender(renderCells(cells, true));
+      test("完成した盤面に変わると、途中の動きを止め、新しく動かさないこと", () => {
+        rerender(renderCells(cells, true));
 
-      expect(cancel).toHaveBeenCalledOnce();
-      expect(animatedElements).toEqual([]);
+        expect(cancel).toHaveBeenCalledOnce();
+        expect(animatedElements).toEqual([]);
+      });
     });
 
-    test("動きを減らす設定では、変わったマスを動かさないこと", () => {
-      vi.stubGlobal(
-        "matchMedia",
-        vi.fn(() => ({ matches: true }) as MediaQueryList),
-      );
+    describe("動きを減らす設定の場合", () => {
+      beforeEach(() => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true }) as MediaQueryList),
+        );
+      });
 
-      rerender(renderCells(seaPainted));
+      test("変わったマスを動かさないこと", () => {
+        rerender(renderCells(seaPainted));
 
-      expect(animatedElements).toEqual([]);
+        expect(animatedElements).toEqual([]);
+      });
     });
   });
 
@@ -522,6 +567,26 @@ describe("NurikabeBoard", () => {
       );
 
       expect(steps).toEqual(["0"]);
+    });
+
+    test("海でないマスのすべてに花を咲かせること", () => {
+      const bloomingCells = new Set(
+        Array.from(
+          getBoardGroup().querySelectorAll("[data-bloom-step]"),
+          (bloom) => bloom.closest("[data-cell]")?.getAttribute("data-cell"),
+        ),
+      );
+
+      expect([...bloomingCells]).toEqual([
+        "0",
+        "1",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+      ]);
     });
   });
 

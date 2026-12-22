@@ -10,7 +10,7 @@ type RegionOutlineOptions = {
   /** 輪郭を内側へ寄せる長さ。 */
   inset?: number;
   radius: number;
-  /** 盤の縁の角を丸めない。 */
+  /** 盤の縁の角を丸めず、斜めに向き合う角の丸みも抑える。岸をそのまま描く輪郭に使う。 */
   flushToBoard?: boolean;
 };
 

@@ -7,7 +7,6 @@ const mossGrainUrl = createGrainTextureUrl({
   frequency: 0.4,
 });
 
-/** 石庭のまわりの苔。上下の端は、画面の帯の無地につながるよう粒を消していく。 */
 export function NurikabeGround() {
   return (
     <div
@@ -16,6 +15,7 @@ export function NurikabeGround() {
         nurikabeSceneColorClassName,
       )}
     >
+      {/* 画面の帯の無地につながるよう、上下の端は粒を消していく。 */}
       <div
         className="size-full opacity-50 [mask-image:linear-gradient(transparent,black_72px,black_calc(100%-72px),transparent)]"
         style={{ backgroundImage: `url("${mossGrainUrl}")` }}

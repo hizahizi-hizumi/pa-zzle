@@ -24,10 +24,6 @@ export function listClosedIslands(
         }
       }
     }
-    // 続けて押している間の海は、閉じた島かどうかの知らせに遅れて加わるので、いま数がそろう島だけを選ぶ。
-    if (steps.size !== view.clue) {
-      return [];
-    }
     return [
       {
         clueCell,

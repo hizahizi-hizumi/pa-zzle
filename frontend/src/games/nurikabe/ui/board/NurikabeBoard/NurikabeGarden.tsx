@@ -98,10 +98,14 @@ export function NurikabeGarden({
         className="fill-(--nurikabe-sand)"
       />
       <path d={violatingIslandPath} className="fill-(--nurikabe-shu-sand)" />
-      <RakedSand shorePath={seaPath} areaPath={seaPath} tone="calm" />
       <RakedSand
-        shorePath={seaPath}
-        areaPath={violatingSeaPath}
+        rippleShorePath={seaPath}
+        filledAreaPath={seaPath}
+        tone="calm"
+      />
+      <RakedSand
+        rippleShorePath={seaPath}
+        filledAreaPath={violatingSeaPath}
         tone="violating"
       />
       <rect

@@ -1,15 +1,16 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
+import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
+import {
+  CLOSED_ISLAND_ATTRIBUTE,
+  MOSS_STEP_ATTRIBUTE,
+} from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import {
   CELL_ATTRIBUTE,
   ISLAND_MARK_ATTRIBUTE,
   RAKE_COVER_ATTRIBUTE,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell";
-import {
-  CLOSED_ISLAND_ATTRIBUTE,
-  MOSS_STEP_ATTRIBUTE,
-} from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeGarden/MossIsland";
 import {
   findRakeHeading,
   type RakeHeading,
@@ -79,17 +80,17 @@ function animateMossGrowing(island: Element | null) {
   return [kerbAnimation, ...mossAnimations];
 }
 
-/** 直前に変えたマスから、縦横に数えて近い順。なぞりでは、進んだ順になる。 */
+/** なぞり始めのマスか、直前に変えたマスから、縦横に数えて近い順。まっすぐ進むなぞりでは、進んだ順になる。 */
 function sortByDistance(
   width: number,
   fromCell: number,
   cellIndices: readonly number[],
 ): number[] {
+  const from = getNurikabeCellPosition(width, fromCell);
+
   function getDistance(cellIndex: number): number {
-    return (
-      Math.abs((cellIndex % width) - (fromCell % width)) +
-      Math.abs(Math.floor(cellIndex / width) - Math.floor(fromCell / width))
-    );
+    const { row, column } = getNurikabeCellPosition(width, cellIndex);
+    return Math.abs(row - from.row) + Math.abs(column - from.column);
   }
   return cellIndices.toSorted((a, b) => getDistance(a) - getDistance(b));
 }
@@ -100,7 +101,7 @@ export function useGardenMotion(
   width: number,
   cells: readonly NurikabeCellView[],
   solved: boolean,
-) {
+): { noteStrokeStart: (cellIndex: number) => void } {
   const previousRef = useRef({ cells, lastChangedCell: 0 });
   const animationsRef = useRef<Animation[]>([]);
 
@@ -128,11 +129,7 @@ export function useGardenMotion(
       return;
     }
     const container = containerRef.current;
-    if (
-      container === null ||
-      before.length !== cells.length ||
-      prefersReducedMotion()
-    ) {
+    if (container === null || prefersReducedMotion()) {
       return;
     }
 
@@ -178,4 +175,14 @@ export function useGardenMotion(
       ),
     ];
   }, [containerRef, width, cells, solved]);
+
+  return {
+    // 塗ってある海からなぞり始めると盤面が変わらないので、引く向きの起点を別に受け取る。
+    noteStrokeStart(cellIndex) {
+      previousRef.current = {
+        ...previousRef.current,
+        lastChangedCell: cellIndex,
+      };
+    },
+  };
 }

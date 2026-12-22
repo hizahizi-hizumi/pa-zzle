@@ -6,12 +6,12 @@ type ClueStoneProps = {
   onMoss: boolean;
 };
 
-/** 数字を彫った石。苔の上では、まわりの苔が見えるよう小さくする。 */
 export function ClueStone({ clue, violating, onMoss }: ClueStoneProps) {
   return (
     <span
       className={cn(
         "relative flex size-full items-center justify-center",
+        // まわりの苔が見えるよう小さくする。
         onMoss && "scale-[0.82]",
       )}
     >

@@ -2,13 +2,14 @@ import { useId } from "react";
 
 import type { ClosedIsland } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
+  CLOSED_ISLAND_ATTRIBUTE,
+  MOSS_STEP_ATTRIBUTE,
+} from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
+import {
   CELL_LENGTH,
   createRegionOutline,
   SHORE_RADIUS,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
-
-export const CLOSED_ISLAND_ATTRIBUTE = "data-closed-island";
-export const MOSS_STEP_ATTRIBUTE = "data-moss-step";
 
 const KERB_WIDTH = 9;
 const MOSS_BED_RADIUS = 6;
@@ -19,7 +20,6 @@ type MossIslandProps = {
   island: ClosedIsland;
 };
 
-/** 石の縁で囲んだ、1マスずつの苔。 */
 export function MossIsland({ width, height, island }: MossIslandProps) {
   const bedClipId = `${useId()}bed`;
   const islandCells = new Set(island.cells.map(({ cellIndex }) => cellIndex));

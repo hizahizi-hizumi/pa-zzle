@@ -518,6 +518,20 @@ describe("getNurikabeSessionCellViews", () => {
     });
   });
 
+  test("閉じた島の中を海にすると、続けて押す間合いの間も、数の足りない島の数字を読み終えた所としないこと", () => {
+    const session = tapAll(initial, [
+      [2, 0],
+      [3, 1_000],
+      [4, 2_000],
+      [5, 3_000],
+      [1, 10_000],
+    ]);
+
+    const views = getNurikabeSessionCellViews(session, 10_100);
+
+    expect(views[0]?.settled).toBe(false);
+  });
+
   describe("空白から海にしたマスで決まりに反した場合", () => {
     // 2 の右の 1 を最後に海にして、2 を1マスに閉じ込める。
     const session = tapAll(initial, [
