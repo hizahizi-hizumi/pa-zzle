@@ -6,12 +6,17 @@ import {
   useState,
 } from "react";
 
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { animateClueRejection } from "@/games/nurikabe/ui/board/animate-clue-rejection";
+import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
 import { listSeaWaveSteps } from "@/games/nurikabe/ui/board/clear/sea-wave";
 import {
   CELL_ATTRIBUTE,
@@ -36,6 +41,8 @@ type NurikabeBoardProps = {
   solved: boolean;
   interactionDisabled: boolean;
   touchScrollLock?: NurikabeTouchScrollLock;
+  cues?: readonly NurikabeCellCue[];
+  spotlitCells?: readonly number[] | null;
   onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
   onExtendStroke: (enteredCellIndices: readonly number[]) => void;
   onEndStroke: () => void;
@@ -74,6 +81,8 @@ export function NurikabeBoard({
   solved,
   interactionDisabled,
   touchScrollLock = "board",
+  cues = [],
+  spotlitCells = null,
   onStartStroke,
   onExtendStroke,
   onEndStroke,
@@ -219,7 +228,7 @@ export function NurikabeBoard({
   return (
     <div
       className={cn(
-        "size-full [container-type:inline-size]",
+        "relative size-full [container-type:inline-size]",
         nurikabeSceneColorClassName,
       )}
     >
@@ -250,11 +259,14 @@ export function NurikabeBoard({
             <NurikabeCell
               key={`${row}:${column}`}
               width={width}
+              height={height}
               cellIndex={cellIndex}
               view={view}
               solved={solved}
               clearWaveStep={clearWaveSteps[cellIndex] ?? null}
               disabled={interactionDisabled}
+              cue={cues.find((cue) => cue.cellIndex === cellIndex)}
+              spotlit={spotlitCells?.includes(cellIndex) ?? false}
               isTabStop={cellIndex === focusableCell}
               onPress={pressCell}
               onFocus={setFocusableCell}
@@ -262,6 +274,14 @@ export function NurikabeBoard({
           );
         })}
       </div>
+      {spotlitCells === null ? null : (
+        <span
+          aria-hidden="true"
+          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+          className="pointer-events-none absolute inset-0"
+          style={getTutorialSpotlightAreaColorStyle("var(--nurikabe-paper)")}
+        />
+      )}
     </div>
   );
 }
