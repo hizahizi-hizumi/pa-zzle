@@ -5,6 +5,8 @@ import { BridgesHowToPlayDialog } from "@/games/bridges/ui/BridgesHowToPlayDialo
 import { BridgesTutorial } from "@/games/bridges/ui/BridgesTutorial";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
 import { FukumenzanTutorial } from "@/games/fukumenzan/ui/FukumenzanTutorial";
+import { HakoiriMusumeHowToPlayDialog } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog";
+import { HakoiriMusumeTutorial } from "@/games/hakoiri-musume/ui/HakoiriMusumeTutorial";
 import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog";
 import { HitofudePuzzleTutorial } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial";
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
@@ -44,6 +46,10 @@ const guides: Record<string, GuideComponents> = {
   fukumenzan: {
     HowToPlay: FukumenzanHowToPlayDialog,
     Tutorial: FukumenzanTutorial,
+  },
+  "hakoiri-musume": {
+    HowToPlay: HakoiriMusumeHowToPlayDialog,
+    Tutorial: HakoiriMusumeTutorial,
   },
   "hitofude-puzzle": {
     HowToPlay: HitofudePuzzleHowToPlayDialog,

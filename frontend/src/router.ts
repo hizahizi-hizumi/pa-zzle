@@ -12,6 +12,8 @@ export type Path =
   | `/puzzles/bridges/play/:problemId`
   | `/puzzles/fukumenzan`
   | `/puzzles/fukumenzan/play/:problemId`
+  | `/puzzles/hakoiri-musume`
+  | `/puzzles/hakoiri-musume/play/:problemId`
   | `/puzzles/hitofude-puzzle`
   | `/puzzles/hitofude-puzzle/play/:problemId`
   | `/puzzles/ice-floor-maze`
@@ -46,6 +48,7 @@ export type Params = {
   '/puzzles/:game/tutorial': { game: string }
   '/puzzles/bridges/play/:problemId': { problemId: string }
   '/puzzles/fukumenzan/play/:problemId': { problemId: string }
+  '/puzzles/hakoiri-musume/play/:problemId': { problemId: string }
   '/puzzles/hitofude-puzzle/play/:problemId': { problemId: string }
   '/puzzles/ice-floor-maze/play/:problemId': { problemId: string }
   '/puzzles/light-up/play/:problemId': { problemId: string }
