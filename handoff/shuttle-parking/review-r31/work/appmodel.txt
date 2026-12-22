@@ -1,0 +1,30 @@
+L1-1 {"status":"out-of-range","reason":"freePathEscapes"} 保存の重さ 7 今の分析の重さ 7-7 free 0 | 規則の最良 any:1 small:1 big:1 | 基準時間 119 | 生成条件外: 駐車場の大きさ 7・車の台数 10
+L1-2 {"status":"classified","difficulty":"2"} 保存の重さ 2 今の分析の重さ 2-2 free 0 | 規則の最良 deepDig:1 deepCommit:1 untangle:1 | 基準時間 117 | 生成条件外: 駐車場の大きさ 7・車の台数 11
+L1-3 {"status":"classified","difficulty":"2"} 保存の重さ 2 今の分析の重さ 2-2 free 0 | 規則の最良 deepDig:1 deepCommit:1 untangle:1 | 基準時間 108 | 生成条件外: 駐車場の大きさ 7・車の台数 10
+L1-4 {"status":"unsupported","reason":"pathDependent"} 保存の重さ 0 今の分析の重さ 0-2 free 0 | 規則の最良 any:1 big:1 deepDig:1 | 基準時間 114 | 生成条件外: 駐車場の大きさ 7・車の台数 11
+L1-5 {"status":"classified","difficulty":"2"} 保存の重さ 2 今の分析の重さ 2-2 free 0 | 規則の最良 any:1 small:1 big:1 | 基準時間 123 | 生成条件外: 駐車場の大きさ 7
+L2-1 {"status":"unsupported","reason":"pathDependent"} 保存の重さ 11 今の分析の重さ 11-11 free 11 | 規則の最良 big:0.5 any:0.25 small:0 | 基準時間 160 | 生成条件外: 車の台数 14
+L2-2 {"status":"unsupported","reason":"playStylesDisagree"} 保存の重さ 9 今の分析の重さ 9-9 free 3 | 規則の最良 deepCommit:1 deepDig:0.125 any:0 | 基準時間 167 | 生成条件外: 車の台数 15
+L2-3 {"status":"out-of-range","reason":"naiveCeiling"} 保存の重さ 12 今の分析の重さ 12-12 free 12 | 規則の最良 deepDig:1 deepCommit:1 any:0 | 基準時間 166 | 生成条件外: 車の台数 14
+L2-4 {"status":"classified","difficulty":"5"} 保存の重さ 10 今の分析の重さ 10-10 free 10 | 規則の最良 deepCommit:0.5 any:0.25 small:0.25 | 基準時間 174 | 生成条件外: 車の台数 16
+L2-5 {"status":"unsupported","reason":"playStylesDisagree"} 保存の重さ 8 今の分析の重さ 8-8 free 0 | 規則の最良 deepCommit:1 deepDig:0.166667 any:0.111111 | 基準時間 162 | 生成条件外: 車の台数 15
+L3-1 {"status":"classified","difficulty":"5"} 保存の重さ 22 今の分析の重さ 22-22 free 22 | 規則の最良 deepDig:0.25 any:0 small:0 | 基準時間 224 | 生成条件外: 駐車場の大きさ 9・車の台数 20
+L3-2 {"status":"out-of-range","reason":"freePathEscapes"} 保存の重さ 14 今の分析の重さ 14-14 free 0 | 規則の最良 any:0 small:0 big:0 | 基準時間 218 | 生成条件外: 駐車場の大きさ 9・車の台数 21
+L3-3 {"status":"classified","difficulty":"5"} 保存の重さ 20 今の分析の重さ 20-20 free 20 | 規則の最良 deepDig:0.0625 any:0 small:0 | 基準時間 211 | 生成条件外: 駐車場の大きさ 9・車の台数 18
+L3-4 {"status":"classified","difficulty":"5"} 保存の重さ 15 今の分析の重さ 15-20 free 15 | 規則の最良 deepDig:0.125 any:0 small:0 | 基準時間 205 | 生成条件外: 駐車場の大きさ 9・車の台数 19
+L3-5 {"status":"classified","difficulty":"5"} 保存の重さ 18 今の分析の重さ 18-18 free 18 | 規則の最良 any:0 small:0 big:0 | 基準時間 208 | 生成条件外: 駐車場の大きさ 9・車の台数 18
+L4-1 {"status":"classified","difficulty":"5"} 保存の重さ 25 今の分析の重さ 25-25 free 19 | 規則の最良 any:0.027778 deepDig:0.020833 small:0 | 基準時間 230 | 生成条件外: 駐車場の大きさ 10・車の台数 21
+L4-2 {"status":"classified","difficulty":"5"} 保存の重さ 19 今の分析の重さ 19-19 free 19 | 規則の最良 any:0 small:0 big:0 | 基準時間 223 | 生成条件外: 駐車場の大きさ 10・車の台数 20
+L4-3 {"status":"out-of-range","reason":"naiveCeiling"} 保存の重さ 18 今の分析の重さ 18-18 free 18 | 規則の最良 deepDig:1 deepCommit:1 any:0 | 基準時間 222 | 生成条件外: 駐車場の大きさ 10・車の台数 21
+L4-4 {"status":"classified","difficulty":"5"} 保存の重さ 23 今の分析の重さ 23-23 free 18 | 規則の最良 any:0 small:0 big:0 | 基準時間 224 | 生成条件外: 駐車場の大きさ 10・車の台数 20
+L4-5 {"status":"out-of-range","reason":"freePathEscapes"} 保存の重さ 18 今の分析の重さ 18-18 free 0 | 規則の最良 any:0 small:0 big:0 | 基準時間 216 | 生成条件外: 駐車場の大きさ 10・車の台数 20
+L5-1 {"status":"out-of-range","reason":"naiveCeiling"} 保存の重さ 29 今の分析の重さ 29-29 free 27 | 規則の最良 deepCommit:1 deepDig:0.166667 any:0 | 基準時間 219 | 生成条件外: 駐車場の大きさ 11・車の台数 19
+L5-2 {"status":"out-of-range","reason":"freePathEscapes"} 保存の重さ 23 今の分析の重さ 23-23 free 0 | 規則の最良 deepDig:1 any:0 small:0 | 基準時間 213 | 生成条件外: 駐車場の大きさ 11・車の台数 19
+L5-3 {"status":"classified","difficulty":"5"} 保存の重さ 32 今の分析の重さ 32-32 free 32 | 規則の最良 any:0 small:0 big:0 | 基準時間 236 | 生成条件外: 駐車場の大きさ 11・車の台数 22
+L5-4 {"status":"classified","difficulty":"5"} 保存の重さ 24 今の分析の重さ 24-24 free 10 | 規則の最良 any:0 small:0 big:0 | 基準時間 224 | 生成条件外: 駐車場の大きさ 11・車の台数 20
+L5-5 {"status":"classified","difficulty":"5"} 保存の重さ 27 今の分析の重さ 27-27 free 27 | 規則の最良 any:0 small:0 big:0 | 基準時間 228 | 生成条件外: 駐車場の大きさ 11・車の台数 21
+L2以上で0.3以上の問題数（規則ごと、同点は最良） {
+  big: 1,
+  deepCommit: 6,
+  deepDig: 3,
+}
