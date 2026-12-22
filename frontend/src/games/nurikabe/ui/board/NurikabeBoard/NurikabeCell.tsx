@@ -11,6 +11,8 @@ type NurikabeCellProps = {
   height: number;
   cellIndex: number;
   view: NurikabeCellView;
+  bare: boolean;
+  seaGround: "dark" | "light";
   solved: boolean;
   clearWaveStep: number | null;
   disabled: boolean;
@@ -48,6 +50,8 @@ export function NurikabeCell({
   height,
   cellIndex,
   view,
+  bare,
+  seaGround,
   solved,
   clearWaveStep,
   disabled,
@@ -82,12 +86,13 @@ export function NurikabeCell({
       }}
       className={cn(
         "relative flex min-h-0 min-w-0 items-center justify-center outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-default",
-        violating && cell !== "sea"
-          ? "bg-(--nurikabe-shu-wash)"
-          : "bg-(--nurikabe-paper)",
+        !bare &&
+          (violating && cell !== "sea"
+            ? "bg-(--nurikabe-shu-wash)"
+            : "bg-(--nurikabe-paper)"),
       )}
     >
-      {cell === "sea" && clue === null ? (
+      {!bare && cell === "sea" && clue === null ? (
         <span
           aria-hidden="true"
           {...{ [SEA_ATTRIBUTE]: "" }}
@@ -99,7 +104,7 @@ export function NurikabeCell({
           )}
         />
       ) : null}
-      {clue !== null ? (
+      {!bare && clue !== null ? (
         <span
           aria-hidden="true"
           {...{ [CLUE_ATTRIBUTE]: "" }}
@@ -111,7 +116,7 @@ export function NurikabeCell({
           {clue}
         </span>
       ) : null}
-      {clue === null && cell === "island" ? (
+      {!bare && clue === null && cell === "island" ? (
         <span
           aria-hidden="true"
           className={cn(
@@ -137,7 +142,7 @@ export function NurikabeCell({
             <TutorialCue
               kind="acknowledgement"
               id={cue.id}
-              ground={cell === "sea" ? "dark" : "light"}
+              ground={cell === "sea" ? seaGround : "light"}
             />
           ) : (
             <TutorialCue

@@ -29,6 +29,8 @@ import {
   listEnteredCells,
 } from "@/games/nurikabe/ui/board/pointer-cells";
 import { nurikabeSceneColorClassName } from "@/games/nurikabe/ui/nurikabe-scene-colors";
+import { WorldBoardArt } from "@/games/nurikabe/ui/prototype/WorldBoardArt";
+import { darkSeaWorlds, useWorld } from "@/games/nurikabe/ui/prototype/world";
 import { cn } from "@/lib/utils";
 
 export type NurikabeTouchScrollLock = "board" | "none";
@@ -88,6 +90,7 @@ export function NurikabeBoard({
   onEndStroke,
   onCancelStroke,
 }: NurikabeBoardProps) {
+  const world = useWorld();
   const boardRef = useRef<HTMLDivElement>(null);
   const strokeRef = useRef<PointerStroke | null>(null);
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
@@ -105,8 +108,8 @@ export function NurikabeBoard({
   useLayoutEffect(() => {
     if (operation?.type === "rejected") {
       animateClueRejection(
-        boardRef.current?.querySelector(
-          `[${CELL_ATTRIBUTE}="${operation.cellIndex}"] [${CLUE_ATTRIBUTE}]`,
+        boardRef.current?.parentElement?.querySelector(
+          `:is([${CELL_ATTRIBUTE}="${operation.cellIndex}"], [data-art-cell="${operation.cellIndex}"]) [${CLUE_ATTRIBUTE}]`,
         ) ?? null,
       );
     }
@@ -232,12 +235,23 @@ export function NurikabeBoard({
         nurikabeSceneColorClassName,
       )}
     >
+      {world === "now" ? null : (
+        <WorldBoardArt
+          world={world}
+          width={width}
+          height={height}
+          cells={cells}
+          solved={solved}
+        />
+      )}
       <div
         ref={boardRef}
         role="group"
         aria-label={`${NURIKABE_DISPLAY_NAME}盤面 ${height}行${width}列`}
         className={cn(
-          "grid size-full select-none gap-px bg-(--nurikabe-rule) shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [-webkit-touch-callout:none]",
+          "relative grid size-full select-none [-webkit-touch-callout:none]",
+          world === "now" &&
+            "gap-px bg-(--nurikabe-rule) shadow-[0_0_0_1.5px_var(--nurikabe-frame)]",
           touchScrollLock === "board" ? "touch-none" : "touch-manipulation",
         )}
         style={{
@@ -262,6 +276,8 @@ export function NurikabeBoard({
               height={height}
               cellIndex={cellIndex}
               view={view}
+              seaGround={darkSeaWorlds.has(world) ? "dark" : "light"}
+              bare={world !== "now"}
               solved={solved}
               clearWaveStep={clearWaveSteps[cellIndex] ?? null}
               disabled={interactionDisabled}

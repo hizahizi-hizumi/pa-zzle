@@ -5,6 +5,7 @@ import {
   NURIKABE_CLEAR_WAVE_DURATION_MS,
   NURIKABE_CLEAR_WAVE_PEAK_OFFSET,
 } from "@/games/nurikabe/ui/board/clear/clear-wave-timing";
+import { useWorld } from "@/games/nurikabe/ui/prototype/world";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type NurikabeClearAnimationProps = {
@@ -38,6 +39,7 @@ export function NurikabeClearAnimation({
   onComplete,
   children,
 }: NurikabeClearAnimationProps) {
+  const world = useWorld();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,12 +69,15 @@ export function NurikabeClearAnimation({
           );
         });
       },
-      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
+      completion: {
+        type: "after-animations",
+        holdMs: world === "now" ? CLEAR_HOLD_MS : 2_000,
+      },
       reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
-      unanimatedHoldMs: 0,
+      unanimatedHoldMs: world === "now" ? 0 : 2_000,
       onFinished: onComplete,
     });
-  }, [active, onComplete]);
+  }, [active, onComplete, world]);
 
   return (
     <div ref={containerRef} className="size-full">
