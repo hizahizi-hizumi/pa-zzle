@@ -4,7 +4,7 @@ import type {
 } from "react";
 import { useRef } from "react";
 
-export type TakuzuCellSecondaryClick = {
+export type CellSecondaryClick = {
   handlePointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
   handleContextMenu: (
     event: ReactMouseEvent<HTMLElement>,
@@ -12,7 +12,7 @@ export type TakuzuCellSecondaryClick = {
   ) => void;
 };
 
-export function useTakuzuCellSecondaryClick(): TakuzuCellSecondaryClick {
+export function useCellSecondaryClick(): CellSecondaryClick {
   const lastPointerTypeRef = useRef<string | null>(null);
 
   function handlePointerDown(event: ReactPointerEvent<HTMLElement>): void {
