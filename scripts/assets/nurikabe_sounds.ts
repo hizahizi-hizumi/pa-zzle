@@ -1,4 +1,4 @@
-/** ぬりかべの墨と紙の効果音を合成する。 再生成手順: docs/開発/素材再生成.md */
+/** ぬりかべの石庭の効果音を合成する。 再生成手順: docs/開発/素材再生成.md */
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -59,34 +59,30 @@ type Recipe = {
   layers: readonly Layer[];
 };
 
-/** 筆に含ませた墨を紙に置く、柔らかく短い「とっ」。紙が机に当たる低い胴鳴りを下に敷く。 */
-function createSeaPaintedLayers(
-  seed: number,
-  centerHz: number,
-  bodyHz: number,
-): Layer[] {
+/** 熊手の歯が砂を引く、乾いた短い「さっ」。 */
+function createSeaPaintedLayers(seed: number, centerHz: number): Layer[] {
   return [
     {
       kind: "noise",
       seed,
       atMs: 0,
-      attackMs: 2,
-      decayMs: 11,
-      gain: 0.6,
+      attackMs: 12,
+      decayMs: 20,
+      gain: 0.7,
       filters: [
-        { type: "bandpass", frequencyHz: centerHz, q: 0.9 },
-        { type: "lowpass", frequencyHz: 3200 },
+        { type: "bandpass", frequencyHz: centerHz, q: 0.7 },
+        { type: "lowpass", frequencyHz: 5200 },
       ],
     },
     {
-      kind: "tone",
-      frequencyHz: bodyHz * 1.25,
-      endFrequencyHz: bodyHz,
-      glideMs: 12,
+      // 砂の下の土に歯が触れる、低いざらつき。
+      kind: "noise",
+      seed: seed + 1,
       atMs: 0,
-      attackMs: 1.5,
-      decayMs: 13,
+      attackMs: 6,
+      decayMs: 14,
       gain: 0.5,
+      filters: [{ type: "bandpass", frequencyHz: 480, q: 0.8 }],
     },
   ];
 }
@@ -95,63 +91,65 @@ const recipes: readonly Recipe[] = [
   // 1問で60回を超えて鳴り、なぞると続けて鳴るので、2つのテイクを交互に鳴らす。
   {
     name: "sea-painted-1",
-    durationMs: 60,
-    loudnessDbfs: -41,
-    layers: createSeaPaintedLayers(11, 820, 190),
+    durationMs: 90,
+    loudnessDbfs: -42,
+    layers: createSeaPaintedLayers(11, 2300),
   },
   {
     name: "sea-painted-2",
-    durationMs: 60,
-    loudnessDbfs: -41,
-    layers: createSeaPaintedLayers(23, 940, 172),
+    durationMs: 90,
+    loudnessDbfs: -42,
+    layers: createSeaPaintedLayers(23, 2700),
   },
   {
-    // 筆先で点を打つ、小さく高い「ちょん」。
+    // 砂から芽が顔を出す、小さく丸い「ぽ」。
     name: "island-marked",
-    durationMs: 50,
+    durationMs: 60,
     loudnessDbfs: -43,
     layers: [
+      {
+        kind: "tone",
+        frequencyHz: 560,
+        endFrequencyHz: 860,
+        glideMs: 14,
+        atMs: 0,
+        attackMs: 2,
+        decayMs: 11,
+        gain: 0.5,
+      },
       {
         kind: "noise",
         seed: 37,
         atMs: 0,
         attackMs: 1,
-        decayMs: 6,
-        gain: 0.5,
-        filters: [{ type: "bandpass", frequencyHz: 2600, q: 1.4 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 980,
-        atMs: 0,
-        attackMs: 1,
-        decayMs: 9,
-        gain: 0.35,
+        decayMs: 5,
+        gain: 0.2,
+        filters: [{ type: "bandpass", frequencyHz: 1900, q: 1 }],
       },
     ],
   },
   {
-    // 乾いた紙を指で払う、こもった短いこすれ。
+    // 砂をならして平らに戻す、こもった短いこすれ。
     name: "emptied",
-    durationMs: 60,
-    loudnessDbfs: -42,
+    durationMs: 80,
+    loudnessDbfs: -43,
     layers: [
       {
         kind: "noise",
         seed: 53,
         atMs: 0,
-        attackMs: 9,
-        decayMs: 16,
+        attackMs: 14,
+        decayMs: 18,
         gain: 0.7,
         filters: [
-          { type: "bandpass", frequencyHz: 1700, q: 0.6 },
-          { type: "lowpass", frequencyHz: 2600 },
+          { type: "bandpass", frequencyHz: 1300, q: 0.6 },
+          { type: "lowpass", frequencyHz: 2200 },
         ],
       },
     ],
   },
   {
-    // 筆の軸が硯の縁に当たる、鈍く短い「こつ」。責めないよう、低く丸くする。
+    // 据えた石に熊手の柄が当たる、鈍く短い「こつ」。責めないよう、低く丸くする。
     name: "clue-rejected",
     durationMs: 120,
     loudnessDbfs: -41,
@@ -161,125 +159,131 @@ const recipes: readonly Recipe[] = [
         seed: 71,
         atMs: 0,
         attackMs: 0.5,
-        decayMs: 5,
-        gain: 0.35,
+        decayMs: 4,
+        gain: 0.3,
         filters: [
-          { type: "bandpass", frequencyHz: 1400, q: 1.2 },
+          { type: "bandpass", frequencyHz: 1700, q: 1.2 },
           { type: "lowpass", frequencyHz: 3000 },
         ],
       },
       {
         kind: "tone",
-        frequencyHz: 236,
+        frequencyHz: 312,
         atMs: 0,
         attackMs: 1,
-        decayMs: 32,
+        decayMs: 24,
         gain: 0.55,
       },
       {
         kind: "tone",
-        frequencyHz: 371,
+        frequencyHz: 742,
         atMs: 0,
         attackMs: 1,
-        decayMs: 18,
+        decayMs: 10,
         gain: 0.25,
       },
     ],
   },
   {
-    // 墨の海に水が満ちていく、水の滴の「ぽ」。段ごとに高さを上げて鳴らすので、基の高さは低めに置く。
+    // 庭の石を軽く打つ、澄んだ「きん」。段ごとに高さを上げて鳴らすので、基の高さは低めに置く。
     name: "cleared-step",
-    durationMs: 260,
-    loudnessDbfs: -35,
+    durationMs: 300,
+    loudnessDbfs: -36,
     layers: [
       {
         kind: "tone",
-        frequencyHz: 420,
-        endFrequencyHz: 700,
-        glideMs: 28,
+        frequencyHz: 392,
         atMs: 0,
         attackMs: 2,
-        decayMs: 70,
+        decayMs: 85,
         gain: 0.6,
       },
       {
         kind: "tone",
-        frequencyHz: 1400,
-        atMs: 6,
-        attackMs: 2,
-        decayMs: 30,
-        gain: 0.12,
+        frequencyHz: 1080,
+        atMs: 0,
+        attackMs: 1.5,
+        decayMs: 38,
+        gain: 0.16,
       },
       {
         kind: "noise",
         seed: 89,
         atMs: 0,
         attackMs: 1,
-        decayMs: 6,
-        gain: 0.12,
-        filters: [{ type: "bandpass", frequencyHz: 2200, q: 1 }],
+        decayMs: 5,
+        gain: 0.1,
+        filters: [{ type: "bandpass", frequencyHz: 2400, q: 1 }],
       },
     ],
   },
   {
-    // 落款を紙に押す「とん」に、水が満ちた海の静かな響き（ハ長調の三和音）を重ねる。
+    // ししおどしの「こん」に、花の咲いた庭の静かな響き（ハ長調の三和音）を重ねる。
     name: "cleared-finish",
-    durationMs: 900,
+    durationMs: 1000,
     loudnessDbfs: -28,
     layers: [
       {
         kind: "noise",
         seed: 97,
         atMs: 0,
-        attackMs: 2,
-        decayMs: 18,
-        gain: 0.5,
+        attackMs: 1,
+        decayMs: 8,
+        gain: 0.35,
         filters: [
-          { type: "bandpass", frequencyHz: 600, q: 0.8 },
-          { type: "lowpass", frequencyHz: 2400 },
+          { type: "bandpass", frequencyHz: 900, q: 1 },
+          { type: "lowpass", frequencyHz: 2600 },
         ],
       },
       {
         kind: "tone",
-        frequencyHz: 150,
-        endFrequencyHz: 120,
-        glideMs: 30,
+        frequencyHz: 420,
+        endFrequencyHz: 392,
+        glideMs: 20,
         atMs: 0,
-        attackMs: 2,
-        decayMs: 40,
+        attackMs: 1.5,
+        decayMs: 48,
         gain: 0.6,
       },
       {
         kind: "tone",
+        frequencyHz: 905,
+        atMs: 0,
+        attackMs: 1,
+        decayMs: 16,
+        gain: 0.22,
+      },
+      {
+        kind: "tone",
         frequencyHz: 523.25,
-        atMs: 40,
-        attackMs: 12,
-        decayMs: 260,
-        gain: 0.3,
+        atMs: 60,
+        attackMs: 14,
+        decayMs: 270,
+        gain: 0.28,
       },
       {
         kind: "tone",
         frequencyHz: 659.25,
-        atMs: 70,
-        attackMs: 12,
-        decayMs: 240,
-        gain: 0.24,
+        atMs: 95,
+        attackMs: 14,
+        decayMs: 250,
+        gain: 0.22,
       },
       {
         kind: "tone",
         frequencyHz: 783.99,
-        atMs: 100,
-        attackMs: 12,
-        decayMs: 220,
-        gain: 0.2,
+        atMs: 130,
+        attackMs: 14,
+        decayMs: 230,
+        gain: 0.18,
       },
       {
         kind: "tone",
         frequencyHz: 1046.5,
-        atMs: 130,
-        attackMs: 12,
-        decayMs: 180,
-        gain: 0.1,
+        atMs: 165,
+        attackMs: 14,
+        decayMs: 190,
+        gain: 0.09,
       },
     ],
   },
