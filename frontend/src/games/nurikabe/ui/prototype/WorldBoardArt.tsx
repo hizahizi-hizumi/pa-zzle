@@ -28,7 +28,11 @@ type ArtProps = Omit<Props, "world"> & {
   violatedSeaPath: string;
   violatedIslandPath: string;
   settled: ReadonlySet<number>;
-  settledPath: (inset: number, radius: number) => string;
+  settledPath: (
+    inset: number,
+    radius: number,
+    flushToBoard?: boolean,
+  ) => string;
   islandPath: (inset: number, radius: number) => string;
 };
 
@@ -131,6 +135,7 @@ function findSettledCells(
 }
 
 export function WorldBoardArt({ world, width, height, cells, solved }: Props) {
+  const hasCells = world === "sandgrid" || world === "sandcheck";
   const uid = useId().replaceAll(":", "");
   const laying = useLaying(world, width, cells, solved);
   const indexOf = (x: number, y: number) => y * width + x;
@@ -144,7 +149,7 @@ export function WorldBoardArt({ world, width, height, cells, solved }: Props) {
     solved,
     settled,
     seaPath: createRegionPath(width, height, isSea, {
-      radius: world === "plaster" ? 12 : 26,
+      radius: seaRadii[world] ?? 26,
       flushToBoard: true,
       overscan: world === "ink" ? 14 : 0,
     }),
@@ -152,18 +157,27 @@ export function WorldBoardArt({ world, width, height, cells, solved }: Props) {
       width,
       height,
       (x, y) => isSea(x, y) && (cells[indexOf(x, y)]?.violating ?? false),
-      { radius: 20, flushToBoard: true, overscan: world === "ink" ? 14 : 0 },
+      {
+        radius: seaRadii[world] ?? 20,
+        flushToBoard: true,
+        overscan: world === "ink" ? 14 : 0,
+      },
     ),
     violatedIslandPath: createRegionPath(
       width,
       height,
       (x, y) => !isSea(x, y) && (cells[indexOf(x, y)]?.violating ?? false),
-      { radius: 16, inset: 4 },
+      {
+        radius: seaRadii[world] ?? 16,
+        inset: hasCells ? 0 : 4,
+        flushToBoard: hasCells,
+      },
     ),
-    settledPath: (inset, radius) =>
+    settledPath: (inset, radius, flushToBoard = false) =>
       createRegionPath(width, height, (x, y) => settled.has(indexOf(x, y)), {
         inset,
         radius,
+        flushToBoard,
       }),
     islandPath: (inset, radius) =>
       createRegionPath(width, height, (x, y) => !isSea(x, y), {
@@ -217,9 +231,17 @@ export function WorldBoardArt({ world, width, height, cells, solved }: Props) {
   );
 }
 
+const seaRadii: Partial<Record<World, number>> = {
+  plaster: 12,
+  sandgrid: 10,
+  sandcheck: 10,
+};
+
 const frames: Record<Exclude<World, "now">, string> = {
   ink: "#8f8a78",
   sand: "#8d8a74",
+  sandgrid: "#6f7069",
+  sandcheck: "#6f7069",
   isles: "#7fb4b0",
   plaster: "#7a5a36",
   block: "#7a4a22",
@@ -270,6 +292,20 @@ const covers: Record<Exclude<World, "now">, (heading: Heading) => ReactNode> = {
     </svg>
   ),
   sand: (heading) => (
+    <Wipe
+      fill="#f0e9da"
+      heading={heading}
+      timing="200ms cubic-bezier(.3,.2,.2,1)"
+    />
+  ),
+  sandgrid: (heading) => (
+    <Wipe
+      fill="#f0e9da"
+      heading={heading}
+      timing="200ms cubic-bezier(.3,.2,.2,1)"
+    />
+  ),
+  sandcheck: (heading) => (
     <Wipe
       fill="#f0e9da"
       heading={heading}
@@ -503,6 +539,190 @@ function SandArt(art: ArtProps) {
         strokeLinecap="round"
       />
       <Violations {...art} sea="rgb(196 58 34 / 0.82)" island="#eeb3a3" />
+    </>
+  );
+}
+
+/** 1マスごとに同じ苔の株と石の縁を敷き、島の広さを数えられるようにする。 */
+function MossTiles({ uid, width, height, settledPath }: ArtProps) {
+  return (
+    <>
+      <defs>
+        <pattern
+          id={`${uid}moss`}
+          width="100"
+          height="100"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect width="100" height="100" fill="#3f5a2b" />
+          <rect x="3" y="3" width="94" height="94" rx="12" fill="#6b8b45" />
+          <path
+            d="M14 26q6-9 12 0M74 24q6-9 12 0M14 84q6-9 12 0M74 86q6-9 12 0M44 18q6-9 12 0"
+            fill="none"
+            stroke="#95b368"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        </pattern>
+        <clipPath id={`${uid}island`}>
+          <path d={settledPath(9, 6)} />
+        </clipPath>
+      </defs>
+      <path d={settledPath(0, 10, true)} fill="#4d5350" />
+      <rect
+        width={width * 100}
+        height={height * 100}
+        fill={`url(#${uid}moss)`}
+        clipPath={`url(#${uid}island)`}
+      />
+    </>
+  );
+}
+
+function SandGridCompletion({
+  uid,
+  width,
+  height,
+  seaPath,
+  islandPath,
+}: ArtProps) {
+  return (
+    <>
+      <path d={seaPath} fill="rgb(255 250 235 / 0.3)" />
+      <defs>
+        <pattern
+          id={`${uid}flower`}
+          width="100"
+          height="100"
+          patternUnits="userSpaceOnUse"
+        >
+          {[
+            [20, 22, 11],
+            [80, 24, 7],
+            [79, 79, 10],
+          ].map(([x = 0, y = 0, r = 0]) => (
+            <g key={`${x}:${y}`}>
+              <circle cx={x} cy={y} r={r} fill="#f6bccb" />
+              <circle cx={x} cy={y} r={r * 0.35} fill="#fff4c9" />
+            </g>
+          ))}
+        </pattern>
+        <clipPath id={`${uid}bloom`}>
+          <path d={islandPath(9, 6)} />
+        </clipPath>
+      </defs>
+      <rect
+        width={width * 100}
+        height={height * 100}
+        fill={`url(#${uid}flower)`}
+        clipPath={`url(#${uid}bloom)`}
+      />
+    </>
+  );
+}
+
+/** 違反の赤の上にも升目を通し、足りない数や余った数を数えられるようにする。 */
+function CountableViolations(art: ArtProps) {
+  const { uid, width, height, solved, violatedSeaPath, violatedIslandPath } =
+    art;
+  if (solved) return null;
+  return (
+    <>
+      <clipPath id={`${uid}violated`}>
+        <path d={violatedSeaPath + violatedIslandPath} />
+      </clipPath>
+      <Violations {...art} sea="rgb(196 58 34 / 0.82)" island="#eeb3a3" />
+      <g clipPath={`url(#${uid}violated)`}>
+        <Grid width={width} height={height} stroke="#8f2a16" strokeWidth={4} />
+      </g>
+    </>
+  );
+}
+
+function SandGridArt(art: ArtProps) {
+  const { uid, width, height, seaPath } = art;
+  return (
+    <>
+      <defs>
+        <clipPath id={`${uid}sea`}>
+          <path d={seaPath} />
+        </clipPath>
+      </defs>
+      <rect width={width * 100} height={height * 100} fill="#f3ecdd" />
+      <path d={seaPath} fill="#8b918c" />
+      <CoastRings
+        path={seaPath}
+        clip={`url(#${uid}sea)`}
+        rings={[
+          [68, "#b0b4ad"],
+          [54, "#8b918c"],
+          [36, "#b0b4ad"],
+          [22, "#8b918c"],
+        ]}
+      />
+      <Texture
+        image={noise(darkNoise, "0.8", 2)}
+        width={width}
+        height={height}
+        opacity={0.35}
+      />
+      <Grid width={width} height={height} stroke="#a69c84" strokeWidth={4} />
+      <g clipPath={`url(#${uid}sea)`}>
+        <Grid width={width} height={height} stroke="#6b716c" strokeWidth={4} />
+      </g>
+      <path d={seaPath} fill="none" stroke="#5d635f" strokeWidth="7" />
+      <MossTiles {...art} />
+      <CountableViolations {...art} />
+    </>
+  );
+}
+
+function SandCheckArt(art: ArtProps) {
+  const { uid, width, height, seaPath } = art;
+  const across = [14, 32, 50, 68, 86].map(
+    (y) => `M0 ${y}h100M100 ${y + 100}h100`,
+  );
+  const down = [14, 32, 50, 68, 86].map(
+    (x) => `M${x + 100} 0v100M${x} 100v100`,
+  );
+  return (
+    <>
+      <defs>
+        <pattern
+          id={`${uid}rake`}
+          width="200"
+          height="200"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect width="200" height="200" fill="#8f958f" />
+          <path d="M100 0h100v100h-100zM0 100h100v100h-100z" fill="#878d87" />
+          <path d={across.join("")} stroke="#b3b8b0" strokeWidth="7" />
+          <path d={down.join("")} stroke="#b3b8b0" strokeWidth="7" />
+        </pattern>
+        <clipPath id={`${uid}sea`}>
+          <path d={seaPath} />
+        </clipPath>
+      </defs>
+      <rect width={width * 100} height={height * 100} fill="#f3ecdd" />
+      <rect
+        width={width * 100}
+        height={height * 100}
+        fill={`url(#${uid}rake)`}
+        clipPath={`url(#${uid}sea)`}
+      />
+      <Texture
+        image={noise(darkNoise, "0.8", 2)}
+        width={width}
+        height={height}
+        opacity={0.35}
+      />
+      <Grid width={width} height={height} stroke="#a69c84" strokeWidth={4} />
+      <g clipPath={`url(#${uid}sea)`}>
+        <Grid width={width} height={height} stroke="#59605b" strokeWidth={5} />
+      </g>
+      <path d={seaPath} fill="none" stroke="#5d635f" strokeWidth="7" />
+      <MossTiles {...art} />
+      <CountableViolations {...art} />
     </>
   );
 }
@@ -767,6 +987,8 @@ function Violations({
 const arts: Record<Exclude<World, "now">, (props: ArtProps) => ReactNode> = {
   ink: InkArt,
   sand: SandArt,
+  sandgrid: SandGridArt,
+  sandcheck: SandCheckArt,
   isles: IslesArt,
   plaster: PlasterArt,
   block: BlockArt,
@@ -781,6 +1003,26 @@ type ClueLook = {
   plate?: (settled: boolean, violating: boolean) => ReactNode;
 };
 
+const sandClueLook: ClueLook = {
+  open: "#ffffff",
+  settled: "#ffffff",
+  violating: "#ffffff",
+  violatingMark: "#a82a12",
+  mark: "#5d7b3b",
+  plate: (settled, violating) => (
+    <g transform={settled ? "translate(11 11) scale(.78)" : undefined}>
+      <path
+        d="M50 14C74 12 88 30 86 52C85 76 68 87 48 86C26 86 13 72 15 49C16 28 28 15 50 14Z"
+        fill={violating ? "#a82a12" : "#4d5350"}
+      />
+      <path
+        d="M50 14C74 12 88 30 86 52C70 40 40 38 16 46C18 27 30 15 50 14Z"
+        fill={violating ? "#bb3d22" : "#646b67"}
+      />
+    </g>
+  ),
+};
+
 const clueLooks: Record<Exclude<World, "now">, ClueLook> = {
   ink: {
     open: "#24211f",
@@ -788,25 +1030,9 @@ const clueLooks: Record<Exclude<World, "now">, ClueLook> = {
     violating: "#c9391f",
     mark: "#24211f",
   },
-  sand: {
-    open: "#ffffff",
-    settled: "#ffffff",
-    violating: "#ffffff",
-    violatingMark: "#a82a12",
-    mark: "#5d7b3b",
-    plate: (settled, violating) => (
-      <g transform={settled ? "translate(11 11) scale(.78)" : undefined}>
-        <path
-          d="M50 14C74 12 88 30 86 52C85 76 68 87 48 86C26 86 13 72 15 49C16 28 28 15 50 14Z"
-          fill={violating ? "#a82a12" : "#4d5350"}
-        />
-        <path
-          d="M50 14C74 12 88 30 86 52C70 40 40 38 16 46C18 27 30 15 50 14Z"
-          fill={violating ? "#bb3d22" : "#646b67"}
-        />
-      </g>
-    ),
-  },
+  sand: sandClueLook,
+  sandgrid: sandClueLook,
+  sandcheck: sandClueLook,
   isles: {
     open: "#5b3a17",
     settled: "#ffffff",
@@ -873,7 +1099,7 @@ function Clues({
               {look.plate?.(view.settled, view.violating)}
               <text
                 x="50"
-                y="52"
+                y="50"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={view.clue > 9 ? 46 : 56}
@@ -926,6 +1152,8 @@ function Completion(art: ArtProps & { world: Exclude<World, "now"> }) {
         />
       </>
     ),
+    sandgrid: <SandGridCompletion {...art} />,
+    sandcheck: <SandGridCompletion {...art} />,
     isles: (
       <>
         <path d={seaPath} fill="rgb(120 240 228 / 0.42)" />

@@ -20,6 +20,14 @@ export const worldGroundStyles: Record<Exclude<World, "now">, CSSProperties> = {
     backgroundColor: "#d3d9bd",
     backgroundImage: noise("0.35 0 0 0 0 0.45 0 0 0 0 0.2", "0.4", 2),
   },
+  sandgrid: {
+    backgroundColor: "#d3d9bd",
+    backgroundImage: noise("0.35 0 0 0 0 0.45 0 0 0 0 0.2", "0.4", 2),
+  },
+  sandcheck: {
+    backgroundColor: "#d3d9bd",
+    backgroundImage: noise("0.35 0 0 0 0 0.45 0 0 0 0 0.2", "0.4", 2),
+  },
   isles: {
     backgroundColor: "#c4e6e6",
     backgroundImage: noise(light, "0.008 0.03", 2),

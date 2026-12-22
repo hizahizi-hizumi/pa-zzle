@@ -4,10 +4,21 @@ export const worlds = [
   { id: "now", label: "今" },
   { id: "ink", label: "水墨画" },
   { id: "sand", label: "枯山水" },
+  { id: "sandgrid", label: "升目" },
+  { id: "sandcheck", label: "市松" },
   { id: "isles", label: "群島" },
   { id: "plaster", label: "左官" },
   { id: "block", label: "版木" },
 ] as const;
+
+/** 画面の下のボタンで切り替える世界。ほかの案は URL の world で開く。 */
+export const comparedWorlds: readonly World[] = [
+  "now",
+  "sand",
+  "sandgrid",
+  "sandcheck",
+  "plaster",
+];
 
 export type World = (typeof worlds)[number]["id"];
 
