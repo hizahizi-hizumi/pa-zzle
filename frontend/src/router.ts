@@ -16,6 +16,8 @@ export type Path =
   | `/puzzles/hitofude-puzzle/play/:problemId`
   | `/puzzles/ice-floor-maze`
   | `/puzzles/ice-floor-maze/play/:problemId`
+  | `/puzzles/light-up`
+  | `/puzzles/light-up/play/:problemId`
   | `/puzzles/magic-square`
   | `/puzzles/magic-square/play/:problemId`
   | `/puzzles/minesweeper`
@@ -46,6 +48,7 @@ export type Params = {
   '/puzzles/fukumenzan/play/:problemId': { problemId: string }
   '/puzzles/hitofude-puzzle/play/:problemId': { problemId: string }
   '/puzzles/ice-floor-maze/play/:problemId': { problemId: string }
+  '/puzzles/light-up/play/:problemId': { problemId: string }
   '/puzzles/magic-square/play/:problemId': { problemId: string }
   '/puzzles/minesweeper/play/:problemId': { problemId: string }
   '/puzzles/nanpure/play/:problemId': { problemId: string }
