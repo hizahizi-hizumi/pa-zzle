@@ -42,7 +42,7 @@ export function getClearFinishOffsetMs(stepCount: number): number {
 const stepKeyframesByPart = {
   camera: [
     { transform: "scale(1)" },
-    { transform: "scale(1.22)", offset: CLEAR_STEP_PEAK_OFFSET },
+    { transform: "scale(1.14)", offset: CLEAR_STEP_PEAK_OFFSET },
     { transform: "scale(1)" },
   ],
   lamp: [

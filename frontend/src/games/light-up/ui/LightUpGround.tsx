@@ -4,7 +4,6 @@ type LightUpGroundProps = {
   drawingTools?: boolean;
 };
 
-/** 警備計画の図面を広げた机。 */
 export function LightUpGround({ drawingTools = false }: LightUpGroundProps) {
   return (
     <div
