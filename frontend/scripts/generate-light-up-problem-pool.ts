@@ -382,12 +382,12 @@ function describeDistribution(values: readonly number[]): string {
 
 const featureLabels = {
   whiteCellCount: "白いマス",
-  bulbCount: "電球",
+  bulbCount: "カメラ",
   clueCount: "数字",
   unnumberedBlackShare: "数字の無い割合",
   lookaheadStallCount: "先読み",
   clueLookaheadStallCount: "数字の先読み",
-  lightLookaheadStallCount: "照らしの先読み",
+  lightLookaheadStallCount: "視界の先読み",
   chainStallCount: "2手先以上",
   deepChainStallCount: "3手先",
   deepestChainDepth: "最も深い先読み",
@@ -396,7 +396,7 @@ const featureLabels = {
   narrowestStallRatio: "見つけにくさ narrow",
   entryRatio: "入口 entry",
   firstStallDecidedRatio: "最初の手詰まりまで",
-  lightBulbShare: "照らしで決まる電球",
+  lightBulbShare: "視界で決まるカメラ",
   exactNodeCount: "一意性の局面",
 } as const satisfies Record<keyof CandidateFeatures, string>;
 
@@ -646,10 +646,10 @@ function runNaivePlays(
   const tries = 3;
   const budgetFactor = 5;
   console.log(
-    `\n## 素朴な解き方（D1。各レベルの先頭から ${problemsPerLevel} 問 × ${tries} 回、手数の上限は解の電球の数 × ${budgetFactor}）`,
+    `\n## 素朴な解き方（D1。各レベルの先頭から ${problemsPerLevel} 問 × ${tries} 回、手数の上限は解のカメラの数 × ${budgetFactor}）`,
   );
   console.log(
-    "| L | 解き方 | 解けた割合 | 1回目で解けた割合 | 戻した回数（全回） | 手数 ÷ 電球（解けた回） |",
+    "| L | 解き方 | 解けた割合 | 1回目で解けた割合 | 戻した回数（全回） | 手数 ÷ カメラ（解けた回） |",
   );
   console.log("|---|---|---|---|---|---|");
   for (const [difficulty, entries] of entriesByLevel) {
@@ -705,7 +705,7 @@ function toSolutionPlacements(
   return placements;
 }
 
-/** 照らしの読みだけで決まった（数字の読みで何も決まらなかった）基本の読みの回が続いた最長。 */
+/** 視界の読みだけで決まった（数字の読みで何も決まらなかった）基本の読みの回が続いた最長。 */
 function countLongestLightOnlyRun(
   rounds: readonly {
     clueBulbCount: number;
@@ -783,7 +783,7 @@ function measureSolutionsAndMonotony(): string[] {
   const failures: string[] = [];
   console.log("\n## 解の判定と単調さ（E3）");
   console.log(
-    "| L | 解がプレイ側の判定を通らない | 手筋の指紋の重複（問題の数） | 照らしの読みだけで続く回の最長 | 最初の手詰まりまでに決まる割合 |",
+    "| L | 解がプレイ側の判定を通らない | 手筋の指紋の重複（問題の数） | 視界の読みだけで続く回の最長 | 最初の手詰まりまでに決まる割合 |",
   );
   console.log("|---|---|---|---|---|");
   for (const { id } of difficultyLevels) {

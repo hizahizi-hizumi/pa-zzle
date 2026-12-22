@@ -20,16 +20,16 @@ const { size, cells } = createLightUpFigureCells([
 ]);
 
 describe("listSightCells", () => {
-  test("壁に当たるまでの縦と横の床を、カメラから近い順に、視界が入ってくる向きと一緒に返すこと", () => {
+  test("壁に当たるまでの縦と横の床を、視界が入ってくる向きとカメラからの距離と一緒に返すこと", () => {
     const sight = listSightCells(size, cells, 5);
 
-    expect(sight).toEqual([
+    expect(sight.toSorted((a, b) => a.cellIndex - b.cellIndex)).toEqual([
       { cellIndex: 1, axis: "vertical", direction: "up", distance: 1 },
-      { cellIndex: 9, axis: "vertical", direction: "down", distance: 1 },
       { cellIndex: 4, axis: "horizontal", direction: "left", distance: 1 },
       { cellIndex: 6, axis: "horizontal", direction: "right", distance: 1 },
-      { cellIndex: 13, axis: "vertical", direction: "down", distance: 2 },
       { cellIndex: 7, axis: "horizontal", direction: "right", distance: 2 },
+      { cellIndex: 9, axis: "vertical", direction: "down", distance: 1 },
+      { cellIndex: 13, axis: "vertical", direction: "down", distance: 2 },
     ]);
   });
 });
@@ -49,16 +49,15 @@ describe("listCellSights", () => {
     expect(vertical).toEqual([1, 5, 9, 13]);
   });
 
-  test("帯の両端のマスだけを、壁や盤面の端の手前で止めること", () => {
-    const sights = listCellSights(size, cells);
+  test("同じ通路に2台あるとき、帯を1本につなぐこと", () => {
+    const corridor = createLightUpFigureCells(["*.*", "###", "..."]);
 
-    const row = [4, 5, 6, 7].map((index) => sights[index]?.horizontal);
+    const sights = listCellSights(corridor.size, corridor.cells);
 
-    expect(row).toEqual([
-      { start: "stop", end: "reach" },
-      { start: "reach", end: "reach" },
-      { start: "reach", end: "reach" },
-      { start: "reach", end: "stop" },
+    expect(sights.slice(0, 3).map(({ horizontal }) => horizontal)).toEqual([
+      { start: "camera", end: "through" },
+      { start: "through", end: "through" },
+      { start: "through", end: "camera" },
     ]);
   });
 
@@ -68,7 +67,7 @@ describe("listCellSights", () => {
     const sights = listCellSights(corridor.size, corridor.cells);
 
     expect(sights[0]).toEqual({
-      horizontal: { start: "camera", end: "reach" },
+      horizontal: { start: "camera", end: "through" },
       vertical: null,
     });
   });

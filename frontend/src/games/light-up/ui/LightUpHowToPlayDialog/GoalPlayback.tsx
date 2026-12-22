@@ -13,6 +13,7 @@ import { HowToPlayFigure } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowT
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 600;
+const GOAL_PLACE_INTERVAL_MS = 380;
 
 const goalBulbCount = goalBulbCells.length;
 const goalFigure = createGoalFigure(goalBulbCount);
@@ -21,20 +22,13 @@ const goalClearStepCount = listLightUpClearSteps(
   createLightUpCellViews(goalFigure.board, goalFigure.placements),
 ).stepCount;
 
-/** `count` 個目の電球を置いた操作。本番の盤面と同じく、置いた電球の光を伸ばす。音は鳴らさない。 */
 function createPlacedOperation(count: number): LightUpOperation | null {
   const cellIndex = goalBulbCells[count - 1];
   return cellIndex === undefined
     ? null
     : { id: count, type: "bulb-lit", cellIndex };
 }
-const GOAL_PLACE_INTERVAL_MS = 380;
 
-/**
- * 入口のゴールの盤面。暗い展示室に電球を1つずつ置き、本番と同じく置いた電球から光が伸びて床が照らされていく様子を見せ、
- * 全部照らしたら本番の完成演出でともす。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、照らし終えた姿を動かさずに見せる。見せ直したときも同じにする。
- */
 export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
   const [placedCount, setPlacedCount] = useState(0);
@@ -70,7 +64,7 @@ export function GoalPlayback() {
     };
   }, [settled]);
 
-  // 完成演出を始めるなどで描き直しても最後の電球の動きを流し直さないよう、置いた数が変わるときだけ作る。
+  // 完成演出を始めるなどで描き直しても最後のカメラの動きを流し直さないよう、置いた数が変わるときだけ作る。
   const figure = useMemo(() => createGoalFigure(placedCount), [placedCount]);
   const operation = useMemo(
     () => (settled ? null : createPlacedOperation(placedCount)),
@@ -114,7 +108,7 @@ export function GoalPlayback() {
         </div>
       }
       skippable={!settled}
-      skipLabel="照らし終えた姿まで飛ばす"
+      skipLabel="映し終えた姿まで飛ばす"
       onSkip={skipToGoal}
       replayable={placedCount === goalBulbCount && settled}
       onReplay={replay}

@@ -13,7 +13,6 @@ type LightUpClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 次の段が点き始めるまでの間。 */
 const CLEAR_STEP_INTERVAL_MS = 260;
 const CLEAR_STEP_DURATION_MS = 520;
 const CLEAR_STEP_PEAK_OFFSET = 0.3;
@@ -22,14 +21,13 @@ export const CLEAR_STEP_PEAK_MS =
   CLEAR_STEP_DURATION_MS * CLEAR_STEP_PEAK_OFFSET;
 const CLEAR_FINISH_DURATION_MS = 760;
 const CLEAR_HOLD_MS = 320;
-/** 動きを減らす設定で、演出の終わりの姿を見せる時間。 */
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
 export function getClearStepOffsetMs(step: number): number {
   return step * CLEAR_STEP_INTERVAL_MS;
 }
 
-/** 最後の段のランプが点き切った後、図面の枠がつながる仕上げを始める時刻。 */
+/** 最後の段のランプが点き切った後、図面の枠が緑に変わる仕上げを始める時刻。 */
 export function getClearFinishOffsetMs(stepCount: number): number {
   return (
     getClearStepOffsetMs(Math.max(0, stepCount - 1)) +
@@ -98,7 +96,7 @@ function animateSteps(container: HTMLElement): Animation[] {
   });
 }
 
-/** カメラのランプを上の行から段ごとに点け、最後に図面の枠を緑でつないで結果へ進める。 */
+/** カメラのランプを上の行から段ごとに点け、最後に図面の枠を緑に変えて結果へ進める。 */
 export function LightUpClearAnimation({
   active,
   stepCount,
@@ -137,7 +135,6 @@ export function LightUpClearAnimation({
   return (
     <div
       ref={containerRef}
-      data-clearing={active || undefined}
       className="size-full shadow-[0_0_0_8px_var(--blueprint-frame)] has-data-completed:shadow-[0_0_0_8px_var(--blueprint-online-lamp)]"
       style={blueprintColorStyle}
     >

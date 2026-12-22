@@ -85,28 +85,6 @@ describe("LightUpClearAnimation", () => {
 
       expect(called).toBe(0);
     });
-
-    test("カメラのマスを前へ出す印を外側に置かないこと", () => {
-      const clearing = document.querySelector("[data-clearing]");
-
-      expect(clearing).toBeNull();
-    });
-  });
-
-  describe("完成演出の間", () => {
-    beforeEach(() => {
-      render(
-        <LightUpClearAnimation active stepCount={3} onComplete={onComplete}>
-          <span data-clear-part="camera" data-clear-step={0} />
-        </LightUpClearAnimation>,
-      );
-    });
-
-    test("カメラのマスを前へ出す印を外側に置くこと", () => {
-      const clearing = document.querySelector("[data-clearing]");
-
-      expect(clearing).not.toBeNull();
-    });
   });
 });
 

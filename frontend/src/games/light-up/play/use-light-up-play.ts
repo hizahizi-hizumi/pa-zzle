@@ -47,10 +47,7 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/**
- * マスへの操作の知らせ。効果音と盤面の反応のため、操作ごとに増える `id` を付ける。
- * 黒いマスを押しても盤面は変わらないので、知らせを出さない。
- */
+/** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
 export type LightUpOperation = {
   id: number;
   type: "bulb-lit" | "mark-placed" | "emptied";
@@ -110,7 +107,6 @@ const operationTypeByPlacement = {
   LightUpOperation["type"]
 >;
 
-/** 床に置いたものから、その操作の種類を決める。本番・遊び方の触れる例・チュートリアルで同じ種類にし、同じ音と動きを流す。 */
 export function getLightUpOperationType(
   placement: LightUpPlacement,
 ): LightUpOperation["type"] {
@@ -172,11 +168,9 @@ function clearOperationIfChanged(
   return next === current ? current : { ...next, operation: null };
 }
 
-/**
- * 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
- */
 export function useLightUpPlay(
   difficulty: LightUpDifficulty,
+  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
   initialProblem?: LightUpPooledProblem,
   avoidedProblemId?: ProblemId,
   playProblemId?: ProblemId,

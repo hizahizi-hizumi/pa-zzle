@@ -25,7 +25,6 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 const rowSeparator = "/";
 
-/** 問題集で使う、数字を外してよいかの確かめ方の1文字表記。 */
 const clueRemovalCheckByCode = {
   r: "reading",
   u: "uniqueness",
@@ -82,7 +81,6 @@ export function decodeLightUpPoolProblem(encodedBoard: string): LightUpProblem {
   return problem;
 }
 
-/** 盤面を作り直さずに一辺を求める。行の数が一辺。 */
 function getEncodedBoardSize(encodedBoard: string): number {
   return encodedBoard.split(rowSeparator).length;
 }
@@ -109,7 +107,6 @@ export function toLightUpPoolEntry(
   ];
 }
 
-/** 白いマスの数は盤面から数え、読みの量は生成時の分析結果を読む。 */
 function toLightUpPoolWorkload(
   problem: LightUpProblem,
   [
@@ -179,14 +176,12 @@ const poolIndex = createProblemPoolIndex(
   toLightUpPoolIdentity,
 );
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listLightUpPoolProblemIds(
   difficulty: LightUpDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findLightUpPoolEntryByProblemId(
   difficulty: LightUpDifficulty,
   problemId: string,
@@ -222,7 +217,6 @@ export function findLightUpPoolEntry(
   return matches ? entry : null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。 */
 export type LightUpProblemFeatures = {
   size: number;
   clueCount: number;

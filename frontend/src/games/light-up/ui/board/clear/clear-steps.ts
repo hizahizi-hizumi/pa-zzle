@@ -1,11 +1,6 @@
 import { listLightUpSightIndices } from "@/games/light-up/puzzle/board";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 
-/**
- * 完成演出で、電球と床がともる段。
- * - `bulbSteps`: 電球のマスの段。電球の無いマスは `null`。
- * - `floorSteps`: 床のマスの段。そのマスを照らす電球のうち、いちばん早い段。
- */
 export type LightUpClearSteps = {
   stepCount: number;
   bulbSteps: readonly (number | null)[];
@@ -14,12 +9,10 @@ export type LightUpClearSteps = {
 
 const MINIMUM_CLEAR_STEP_COUNT = 3;
 const MAXIMUM_CLEAR_STEP_COUNT = 5;
-/** 1段にまとめる電球の数の目安。7〜26個の電球を3〜5段にする。 */
+/** 7〜26台のカメラを3〜5段にする。 */
 const BULBS_PER_CLEAR_STEP = 5;
 
-/**
- * 電球を上の行から順に、3〜5段にまとめる。電球ごとに1段にすると 10×10 では20段を超え、ともる動きと音が機械的に続くため。
- */
+/** カメラごとに1段にすると 10×10 では20段を超え、ランプの点く動きと音が機械的に続くので、3〜5段にまとめる。 */
 export function listLightUpClearSteps(
   size: number,
   cells: readonly LightUpCellView[],

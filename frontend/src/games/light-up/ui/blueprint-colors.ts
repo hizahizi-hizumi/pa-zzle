@@ -2,7 +2,11 @@ import type { CSSProperties } from "react";
 
 export const blueprintColors = {
   desk: "#e8d9bd",
-  "desk-edge": "#d6c19b",
+  ruler: "#d3b988",
+  "ruler-scale": "#8f7647",
+  pencil: "#5f7893",
+  "pencil-wood": "#f3e6cd",
+  "pencil-eraser": "#a9b8c8",
   frame: "#123f7c",
   "blind-floor": "#1f5ca8",
   "covered-floor": "#b4d9f6",

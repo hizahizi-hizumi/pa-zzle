@@ -7,8 +7,8 @@ import {
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 
 /**
- * 判定の言葉に使う例の姿。盤面は違反の赤とちょうどの数字の薄さを出すときだけ `VIOLATION_MARK_DELAY_MS` 待つので、
- * 新しく出る姿では同じだけ待ってから替え、ほかの姿ではすぐに替えて、言葉と盤面の印をそろえる。
+ * 盤面は違反の赤とちょうどの数字の薄さを出すときだけ `VIOLATION_MARK_DELAY_MS` 待つので、
+ * 判定の言葉に使う姿も同じだけ待って替え、言葉と盤面の印をそろえる。
  */
 export function useShownExample(
   example: LightUpExampleBoard,

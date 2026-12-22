@@ -21,11 +21,6 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-/**
- * 1つの identity から作った結果。
- * - `no-white-square`: 黒いマスで埋まった。
- * - `ambiguous-with-all-clues`: 黒いマスすべてに数字を付けても、数字を外す確かめ方を満たさない。
- */
 export type LightUpGenerationResult =
   | (LightUpIdentifiedProblem & {
       status: "generated";
@@ -71,7 +66,7 @@ function placeBlacks(
   return notation;
 }
 
-/** 白いマスを無作為の順に見て、照らされていなければ電球にした解から、黒いマスすべてに数字を付ける。 */
+/** 白いマスを無作為の順に見て、まだ映っていなければカメラを置いた解から、黒いマスすべてに数字を付ける。 */
 function numberBlacks(notation: Notation, random: ProblemRandom): void {
   const board = createLightUpReadingBoard(toRows(notation));
   const bulbPositions = new Set<string>();
@@ -159,10 +154,7 @@ function removeClues(
   }
 }
 
-/**
- * 同じ identity からは同じ問題を作る。難易度を指定して作る機能は持たず、
- * 問題集の生成スクリプトが、できた問題を分類して各難易度へ振り分ける。
- */
+/** 難易度は指定できない。問題集の生成スクリプトが、できた問題を分類して各難易度へ振り分ける。 */
 export function generateLightUpProblem(
   identity: LightUpProblemIdentity,
 ): LightUpGenerationResult {

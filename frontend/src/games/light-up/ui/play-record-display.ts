@@ -19,7 +19,7 @@ export const lightUpPlayRecordDisplay = createPlayRecordDisplay({
     "time-delta-ms": timeDeltaMetricPresentation,
     "removed-bulb-count": createCountMetricPresentation(
       LIGHT_UP_REMOVED_BULB_LABEL,
-      "個",
+      "台",
     ),
   },
 });

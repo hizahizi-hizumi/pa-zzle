@@ -23,16 +23,13 @@ import {
 } from "@/games/light-up/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-/**
- * 同じマスを続けて押している間の記録。続けて押した間は1回の置き直しとして扱う。
- * - `reusableBulbId`: このマスに最後に置いていた電球の番号。続けて押す間に電球へ戻したら、同じ電球として扱う。
- */
 type LightUpEditingCell = {
   cellIndex: number;
+  /** 続けて押している間にカメラへ戻したら同じカメラとして扱うため、このマスに最後に置いていた番号を残す。 */
   reusableBulbId: number | null;
 };
 
-/** 待ったで戻すもの。外した電球の記録は戻さない。 */
+/** 外したカメラの記録は待ったで戻さないので、ここに含めない。 */
 type LightUpSessionSnapshot = {
   puzzleState: LightUpPlacements;
   bulbIds: readonly (number | null)[];
@@ -40,23 +37,18 @@ type LightUpSessionSnapshot = {
 };
 
 /**
- * 電球は置くたびに番号を持ち、ほかのマスを押すか盤面を戻すかクリアして離れた時点で置いてあった電球を「置いた」とする。
- * 置いた電球が盤面から消えたら、押して外しても、待ったや盤面を戻すで消しても、外した電球に数える。
- * 外した記録は待ったで戻さず、待ったで戻った同じ電球をもう一度外しても数え直さない。
+ * 同じカメラを二重に数えないよう、カメラを番号で追う。押していたマスを離れた時点で置いてあった番号を `settledBulbIds` に入れ、
+ * そこから盤面に無くなった番号を `removedBulbIds` に入れる。押している途中のマスで消えた番号は、離れるまで入れない。
  */
 export type LightUpSession = GameSession<LightUpProblem, LightUpPlacements> & {
-  /** 白いマスを押した回数。 */
   inputCount: number;
   restartCount: number;
   undoCount: number;
-  /** 待ったで戻せる盤面操作の履歴。古い順。 */
   history: readonly LightUpSessionSnapshot[];
-  /** マスごとの、置いてある電球の番号。電球が無ければ `null`。 */
+  /** `puzzleState` と同じ並び。 */
   bulbIds: readonly (number | null)[];
   nextBulbId: number;
-  /** 置いた電球の番号。 */
   settledBulbIds: readonly number[];
-  /** 外した電球の番号。押している途中のマスで消えている電球は、離れるまでここに入れない。 */
   removedBulbIds: readonly number[];
   editingCell: LightUpEditingCell | null;
 };
@@ -69,12 +61,6 @@ export type LightUpSessionResult = {
   inputCount: number;
 };
 
-/**
- * 盤面の1マスの見え方。
- * - `lit`: 電球に照らされた白いマス。
- * - `conflicting`: ほかの電球と照らし合う電球。
- * - `clueState`: 数字のある黒いマスの比べ。それ以外は `null`。
- */
 export type LightUpCellView = {
   square: LightUpSquare;
   placement: LightUpPlacement;
@@ -101,7 +87,6 @@ function recordRemovedBulbs(session: LightUpSession): LightUpSession {
       };
 }
 
-/** 押していたマスを離れる。そのマスの電球を置いたものにし、消えた電球を外した電球に記録する。 */
 function settleEditingCell(session: LightUpSession): LightUpSession {
   const editingBulbId =
     session.editingCell === null
@@ -151,7 +136,6 @@ export function createLightUpSession(
   };
 }
 
-/** 置いたマスの電球の番号を決める。続けて押す間に電球へ戻したら、前の番号を使う。 */
 function assignBulbId(
   session: LightUpSession,
   cellIndex: number,
@@ -240,7 +224,6 @@ export function cycleLightUpSessionCell(
   );
 }
 
-/** 置いた電球は全部外した電球になる。盤面を戻す前の操作は待ったで戻せない。 */
 export function restartLightUpSession(session: LightUpSession): LightUpSession {
   if (!canRestartLightUpSession(session)) {
     return session;
@@ -256,7 +239,6 @@ export function restartLightUpSession(session: LightUpSession): LightUpSession {
   });
 }
 
-/** 電球も印も無い盤面は、最初の盤面と同じなので戻せない。 */
 export function canRestartLightUpSession(session: LightUpSession): boolean {
   return (
     session.status === "playing" &&
@@ -264,7 +246,6 @@ export function canRestartLightUpSession(session: LightUpSession): boolean {
   );
 }
 
-/** 盤面と押していたマスを操作前へ戻す。置いた電球が消えたら外した電球に数え、外した記録と押した回数は戻さない。 */
 export function undoLightUpSession(session: LightUpSession): LightUpSession {
   if (session.status !== "playing") {
     return session;
@@ -287,12 +268,12 @@ export function canUndoLightUpSession(session: LightUpSession): boolean {
   return session.status === "playing" && session.history.length > 0;
 }
 
-/** 押している途中のマスで消えている、置いた電球も数える。続けて押して電球へ戻せば数えなくなる。 */
 export function getLightUpSessionRemovedBulbCount(
   session: LightUpSession,
 ): number {
   return new Set([
     ...session.removedBulbIds,
+    // 押している途中のマスで消えたカメラは、まだ `removedBulbIds` に入っていない。
     ...listMissingSettledBulbIds(session),
   ]).size;
 }
@@ -314,7 +295,6 @@ export function getLightUpSessionResult(
   };
 }
 
-/** 本番の判定で、照らされたマス・照らし合う電球・数字の比べを求める。遊び方の図も同じ見え方にするため、この関数から作る。 */
 export function createLightUpCellViews(
   board: LightUpBoard,
   placements: LightUpPlacements,

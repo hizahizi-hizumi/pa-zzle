@@ -60,7 +60,6 @@ function listPlayedSounds(): (string | undefined)[] {
     );
 }
 
-/** 違反の印を付けたマスの位置。 */
 function readViolatedCells(): string[] {
   return screen
     .getAllByRole("button")
@@ -82,11 +81,11 @@ function isResetDisabled(): boolean {
   }).disabled;
 }
 
-const conflictLabels = ["照らし合わない", "照らし合う"] as const;
+const conflictLabels = ["映り合わない", "映り合う"] as const;
 const clueLabels = ["数字どおり", "数字より多い"] as const;
 
 describe("TouchableRuleExample", () => {
-  describe("照らし合わないルールのできる形の場合", () => {
+  describe("映り合わないルールのできる形の場合", () => {
     beforeEach(() => {
       render(
         <HowToPlayExamplePanel resettable>
@@ -95,37 +94,41 @@ describe("TouchableRuleExample", () => {
       );
     });
 
-    test("触る前は ✓ 照らし合わない を添え、押す所に手がかりを1つ示し、元に戻せないこと", () => {
+    test("触る前は ✓ 映り合わない を添え、押す所に手がかりを1つ示し、元に戻せないこと", () => {
       const verdict = readVerdict(conflictLabels);
 
-      expect(verdict).toBe("照らし合わない");
+      expect(verdict).toBe("映り合わない");
       expect(countPressHints()).toBe(1);
       expect(isResetDisabled()).toBe(true);
     });
 
-    test("手がかりの床を押すと、電球を置いて本番と同じ音を鳴らし、手がかりを消すこと", () => {
+    test("手がかりの床を押すと、カメラを置いて本番と同じ音を鳴らし、手がかりを消すこと", () => {
       press(/^3行1列/);
 
       const sounds = listPlayedSounds();
 
       expect(
-        screen.getByRole("button", { name: /^3行1列 電球/ }),
+        screen.getByRole("button", { name: /^3行1列 カメラ/ }),
       ).toBeDefined();
       expect(sounds).toEqual(["bulb-lit"]);
       expect(countPressHints()).toBe(0);
       expect(isResetDisabled()).toBe(false);
     });
 
-    test("置いた電球が照らし合うと、盤面がその場で赤くするのと同時に ✕ 照らし合う に替えること", () => {
+    test("置いたカメラが映り合うと、赤くなるのを待ってから ✕ 映り合う に替えること", () => {
       press(/^3行1列/);
+      const beforeDelay = readVerdict(conflictLabels);
+      act(() => {
+        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+      });
 
-      const verdict = readVerdict(conflictLabels);
+      const afterDelay = readVerdict(conflictLabels);
 
-      expect(verdict).toBe("照らし合う");
+      expect([beforeDelay, afterDelay]).toEqual(["映り合わない", "映り合う"]);
       expect(readViolatedCells()).toEqual(["1行1列", "3行1列"]);
     });
 
-    test("柱を押しても、変えず音も鳴らさないこと", () => {
+    test("壁を押しても、変えず音も鳴らさないこと", () => {
       press(/^1行2列/);
 
       const sounds = listPlayedSounds();
@@ -134,7 +137,7 @@ describe("TouchableRuleExample", () => {
       expect(isResetDisabled()).toBe(true);
     });
 
-    describe("照らし合う電球を置いた後の場合", () => {
+    describe("映り合うカメラを置いた後の場合", () => {
       beforeEach(() => {
         press(/^3行1列/);
       });
@@ -144,7 +147,7 @@ describe("TouchableRuleExample", () => {
 
         const verdict = readVerdict(conflictLabels);
 
-        expect(verdict).toBe("照らし合わない");
+        expect(verdict).toBe("映り合わない");
         expect(
           screen.getByRole("button", { name: /^3行1列 空白/ }),
         ).toBeDefined();
@@ -168,13 +171,13 @@ describe("TouchableRuleExample", () => {
       expect(verdict).toBe("数字より多い");
     });
 
-    test("触る前は数字の柱を赤くし、薄くしないこと", () => {
+    test("触る前は数字の壁を赤くし、薄くしないこと", () => {
       const marks = readClueMarks();
 
       expect(marks).toEqual({ violated: true, exact: false });
     });
 
-    test("手がかりの電球を押すと印に変わり、数字が薄くなるのを待ってから ✓ 数字どおり に替えること", () => {
+    test("手がかりのカメラを押すと印に変わり、数字が薄くなるのを待ってから ✓ 数字どおり に替えること", () => {
       press(/^1行2列/);
       const beforeDelay = readVerdict(clueLabels);
       act(() => {
@@ -198,19 +201,19 @@ describe("TouchableRuleExample", () => {
       );
     });
 
-    test("電球どうしが照らし合うと、判定の下にそのわけを添えること", () => {
+    test("カメラどうしが映り合うと、判定の下にそのわけを添えること", () => {
       press(/^1行1列/);
       act(() => {
         vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
       });
 
-      const reason = screen.queryByText("照らし合う電球");
+      const reason = screen.queryByText("映り合うカメラ");
 
       expect(reason).not.toBeNull();
     });
   });
 
-  describe("判定の無い光の届き方の例の場合", () => {
+  describe("判定の無い視界の届き方の例の場合", () => {
     beforeEach(() => {
       render(
         <HowToPlayExamplePanel resettable>
@@ -219,20 +222,23 @@ describe("TouchableRuleExample", () => {
       );
     });
 
-    test("判定の言葉を添えず、押すと置いた電球の光で床を照らすこと", () => {
+    test("判定の言葉を添えず、押すと置いたカメラが床を映すこと", () => {
       press(/^1行4列/);
 
       const lit = screen.getByRole("button", { name: /^2行4列/ });
 
-      expect(screen.queryByText(/照らし合わない|照らし合う$/)).toBeNull();
-      expect(lit.getAttribute("aria-label")).toContain("照らされている");
+      expect(screen.queryByText(/映り合わない|映り合う$/)).toBeNull();
+      expect(lit.getAttribute("aria-label")).toContain("映っている");
     });
 
-    test("触って照らし合う電球を作ったときだけ、例の下にそのわけを出すこと", () => {
-      const before = screen.queryByRole("figure", { name: "照らし合う電球" });
+    test("触って映り合うカメラを作ったときだけ、例の下にそのわけを出すこと", () => {
+      const before = screen.queryByRole("figure", { name: "映り合うカメラ" });
       press(/^3行1列/);
+      act(() => {
+        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+      });
 
-      const after = screen.queryByRole("figure", { name: "照らし合う電球" });
+      const after = screen.queryByRole("figure", { name: "映り合うカメラ" });
 
       expect([before, after !== null]).toEqual([null, true]);
     });

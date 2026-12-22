@@ -53,7 +53,6 @@ type CreateLightUpPlayRecordInput = {
   result: LightUpSessionResult;
 };
 
-/** 外した電球は置くときに、待ったは戻す操作が履歴に残るときに、それぞれ1回以上の入力を伴うので、押した回数を超えない。 */
 function isLightUpPerformance(value: unknown): value is LightUpSessionResult {
   return (
     isRecordObject(value) &&
@@ -62,6 +61,7 @@ function isLightUpPerformance(value: unknown): value is LightUpSessionResult {
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.inputCount) &&
+    // 外したカメラは置くときに、待ったは戻す操作が履歴に残るときに、それぞれ1回以上押しているので、押した回数を超えない。
     value.removedBulbCount <= value.inputCount &&
     value.undoCount <= value.inputCount
   );

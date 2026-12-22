@@ -12,19 +12,19 @@ import {
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
 describe("createGoalFigure", () => {
-  test("答えの電球を全部置くと、本番の判定で解けた盤面になること", () => {
+  test("答えのカメラを全部置くと、本番の判定で解けた盤面になること", () => {
     const { board, placements } = createGoalFigure(goalBulbCells.length);
 
     expect(isLightUpSolved(board, placements)).toBe(true);
   });
 
-  test("答えの電球を全部置いた姿が、ゴールの盤面の記法と同じになること", () => {
+  test("答えのカメラを全部置いた姿が、ゴールの盤面の記法と同じになること", () => {
     const goal = createGoalFigure(goalBulbCells.length);
 
     expect(goal).toEqual(parseLightUpFigure(goalRows));
   });
 
-  test("電球を置く前は、どの床も照らされていないこと", () => {
+  test("カメラを置く前は、どの床も映っていないこと", () => {
     const { board, placements } = createGoalFigure(0);
 
     const lit = createLightUpCellViews(board, placements).some(
@@ -34,7 +34,7 @@ describe("createGoalFigure", () => {
     expect(lit).toBe(false);
   });
 
-  test("最後の電球の1つ前までは、解けていないこと", () => {
+  test("最後のカメラの1つ前までは、解けていないこと", () => {
     const { board, placements } = createGoalFigure(goalBulbCells.length - 1);
 
     expect(isLightUpSolved(board, placements)).toBe(false);

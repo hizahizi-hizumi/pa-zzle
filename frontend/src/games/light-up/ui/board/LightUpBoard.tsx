@@ -7,7 +7,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
@@ -17,7 +20,10 @@ import {
 } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
-import { blueprintColorStyle } from "@/games/light-up/ui/blueprint-colors";
+import {
+  blueprintColorStyle,
+  blueprintColors,
+} from "@/games/light-up/ui/blueprint-colors";
 import {
   type CellSights,
   listCellSights,
@@ -38,12 +44,11 @@ import { prefersReducedMotion } from "@/lib/motion";
 type LightUpBoardProps = {
   size: number;
   cells: readonly LightUpCellView[];
-  /** 置いたカメラの視界を伸ばすのに使う。押せない図では渡さない。 */
   operation?: LightUpOperation | null;
   interactionDisabled: boolean;
-  /** マスの上に重ねる物（遊び方の例の手がかりや押した所の枠、チュートリアルの印・合図・覆いから抜く所）。マスの番号ごとに渡す。 */
+  /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
-  /** チュートリアルで覆いから抜く所を重ねている間 `true`。盤面を覆う範囲にする。 */
+  /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
   completed?: boolean;
   onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
@@ -187,10 +192,11 @@ export function LightUpBoard({
       aria-label={`${LIGHT_UP_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       data-completed={completed || undefined}
-      className="relative grid size-full bg-(--blueprint-wall) [container-type:inline-size]"
+      className="relative grid size-full bg-(--blueprint-line) [container-type:inline-size]"
       style={
         {
           ...blueprintColorStyle,
+          ...getTutorialSpotlightAreaColorStyle(blueprintColors.wall),
           gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
           "--light-up-cell-size": `calc(100cqw / ${size})`,

@@ -9,7 +9,7 @@ import {
 } from "@/games/light-up/ui/problem-features";
 
 describe("formatLightUpProblemFeatures", () => {
-  test("数字のある黒いマスの数と盤面の大きさを示すこと", () => {
+  test("数字の壁の数と盤面の大きさを示すこと", () => {
     const features = formatLightUpProblemFeatures({ size: 6, clueCount: 7 });
 
     expect(features).toEqual([

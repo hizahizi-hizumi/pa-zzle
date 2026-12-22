@@ -14,9 +14,7 @@ import type {
 import { formatLightUpBoard } from "@/games/light-up/puzzle/board";
 
 /**
- * 盤面の規模と手がかり。
  * - `size`: 盤面の一辺（調査の長方形の盤面では長い辺）。
- * - `unnumberedBlackShare`: 黒いマスのうち数字の無いものの割合。
  * - `exactNodeCount`: 一意性を確かめた探索の局面の数。
  */
 export type LightUpScaleFeatures = {
@@ -29,10 +27,7 @@ export type LightUpScaleFeatures = {
   exactNodeCount: number;
 };
 
-/**
- * 読むモデルで解いたときの読みの量。
- * - `lightBulbShare`: 基本の読みの照らしで決まった電球の割合（解の電球に対する）。
- */
+/** `lightBulbShare` は、解のカメラのうち、基本の読みの視界で決まったものの割合。 */
 export type LightUpReadingFeatures = LightUpLookaheadSummary &
   LightUpBasicReadingSummary & {
     lightBulbShare: number;
@@ -53,7 +48,7 @@ export type LightUpDifficultyAnalysis =
       reading: LightUpReadingFeatures;
     };
 
-/** 盤面の行（`parseLightUpBoard` の記法）を分析する。調査の盤面と突き合わせるために長方形も受ける。 */
+/** 調査の長方形の盤面とも突き合わせるため、`LightUpProblem` ではなく `parseLightUpBoard` の記法の行を受ける。 */
 export function analyzeLightUpBoardRows(
   rows: readonly string[],
 ): LightUpDifficultyAnalysis {
@@ -108,7 +103,6 @@ export function analyzeLightUpDifficulty(
   return analyzeLightUpBoardRows(formatLightUpBoard(problem.board));
 }
 
-/** 分析した問題の作業の量。問題集に持たせ、速さの基準時間に使う。 */
 export function createLightUpSolveWorkload({
   scale,
   reading,

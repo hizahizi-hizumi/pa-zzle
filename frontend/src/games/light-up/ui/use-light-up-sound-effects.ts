@@ -37,7 +37,7 @@ const lightUpSounds: readonly SoundEffect[] = [
   clearChordSound,
 ];
 
-/** 段ごとに上げる高さ（半音）。ド・レ・ミ・ソ・ラと上がり、仕上げの和音へつなぐ。 */
+/** ド・レ・ミ・ソ・ラと上がり、仕上げの和音へつなぐ。 */
 const clearStepSemitones = [0, 2, 4, 7, 9] as const;
 
 function playOperationSound(operation: LightUpOperation) {
@@ -50,10 +50,6 @@ function playClearChord(delayMs: number) {
   playSound(clearChordSound, { delayMs });
 }
 
-/**
- * 盤面操作の音と、完成演出に合わせたクリアの音を鳴らす。
- * 照らし合う・多すぎる・ちょうどの知らせ、柱のタップ、待った・盤面を戻すには鳴らさない。照らした量で音を変えない。
- */
 export function useLightUpSoundEffects(
   operation: LightUpOperation | null,
   progress: GameProgress,
@@ -73,7 +69,7 @@ export function useLightUpSoundEffects(
       playClearChord(getClearFinishOffsetMs(clearStepCount));
     },
     {
-      // 動きを減らす設定では、照らし終えた盤面をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、映し終えた盤面をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playClearChord(0);
       },

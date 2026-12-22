@@ -19,14 +19,10 @@ import {
 export type LightUpDifficulty = DifficultyLevel;
 
 /**
- * レベルごとの基準。読みの量は、終盤（未定のマスが6以下）の手詰まりを除いて数える。
- * - `boardSize`: 盤面の一辺。規模はレベルを決めず、隣のレベルと1つ重ねて許す範囲にだけ使う。
- * - `lookaheadStallCount`: 先読みが要った手詰まりの数。
- * - `clueLookaheadStallCount` / `lightLookaheadStallCount`: 数字の先読み・照らしの先読みが要った手詰まりの数。
- * - `chainStallCount`: 2手先以上の読みが要った手詰まりの数（2手先と3手先の合計。マスの数ではない）。
+ * 手詰まりの数は、終盤（未定のマスが6以下）を除いて数える。
+ * - `chainStallCount`: 2手先以上の読みが要った手詰まりの数（3手先以上も含む）。
  * - `deepChainStallCount`: 3手先以上の読みが要った手詰まりの数。
  * - `deepestChainDepth`: 終盤も含めた先読みの深さの最大（先読みが無ければ -1、2手先が 1、3手先が 2）。
- * - `unnumberedBlackShare`: 数字の無い黒いマスの割合。
  * - `entryRatio`: 最初の基本の読み1回で決まるマスの割合。
  */
 export type LightUpLevelCombination = {
@@ -56,11 +52,10 @@ function between(minimum: number, maximum: number): NumericRange {
   return { minimum, maximum };
 }
 
-/** 先読みの深さが3手先（深さ2）まで。先読みが無ければ -1。 */
 const withinThreeSteps = between(-1, 2);
 
 /**
- * 上のレベルへ1つずつ新しい読みの種類を足す（基本 → 数字の先読み → 照らしの先読み → 2手先 → 2手先以上を何回も）。
+ * 上のレベルへ1つずつ新しい読みの種類を足す（基本 → 数字の先読み → 視界の先読み → 2手先 → 2手先以上を何回も）。
  * - L1〜L3 は要る読みの種類で分ける。
  * - L4 は2手先の手詰まりが1〜2回で3手先が無いもの、L5 は2手先以上（2手先と3手先を合わせた）の手詰まりが3回以上のもの。
  *   3手先が要るが2手先以上の手詰まりが1〜2回の盤面は、どちらにも当たらず提供範囲外になる。
@@ -212,10 +207,6 @@ const clueRemovalsByLevel = {
   "5": listClueRemovals(["reading", "uniqueness"], [0, 0.3]),
 } as const satisfies Record<LightUpDifficulty, readonly ClueRemoval[]>;
 
-/**
- * そのレベルの問題集を作るときに巡回する生成条件。盤面はそのレベルが許す一辺だけにする。
- * 生成条件は候補が現れる領域を決めるだけで、採るかどうかは分析と分類で決める。
- */
 export function listLightUpGenerationConditions(
   difficulty: LightUpDifficulty,
 ): LightUpGenerationConditions[] {

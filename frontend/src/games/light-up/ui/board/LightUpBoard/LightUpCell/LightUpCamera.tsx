@@ -33,7 +33,6 @@ export function LightUpCamera({ tone, lampStep }: LightUpCameraProps) {
           className="fill-(--blueprint-online-lamp) opacity-0 in-data-completed:opacity-100"
         />
       )}
-      <circle cx={45} cy={45} r={4} fill="white" />
     </svg>
   );
 }

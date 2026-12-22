@@ -1,24 +1,19 @@
-/** 黒いマスの数字。上下左右に接する電球の数。 */
 export type LightUpClue = 0 | 1 | 2 | 3 | 4;
 
-/** 盤面の1マス。白いマスには電球を置け、黒いマスは光をさえぎる。 */
 export type LightUpSquare =
   | { kind: "white" }
   | { kind: "black"; clue: LightUpClue | null };
 
-/** 一辺 `size` の正方形の盤面。`squares` は行優先で並べる。 */
+/** `squares` は行優先で並べる。 */
 export type LightUpBoard = {
   size: number;
   squares: readonly LightUpSquare[];
 };
 
-/**
- * 白いマスに置くもの。`mark` は電球を置かないと決めた印で、判定には効かないメモ。`null` は何も置いていない。
- * 黒いマスはいつも `null`。
- */
+/** `mark` はカメラを置かないと決めた印。黒いマスはいつも `null`。 */
 export type LightUpPlacement = "bulb" | "mark" | null;
 
-/** マスごとの置いたもの。`LightUpBoard` の `squares` と同じ並び。 */
+/** `LightUpBoard` の `squares` と同じ並び。 */
 export type LightUpPlacements = readonly LightUpPlacement[];
 
 export type LightUpCellPosition = { row: number; column: number };
@@ -55,9 +50,6 @@ export function assertLightUpBoard(board: LightUpBoard): void {
   }
 }
 
-/**
- * 問題集・固定問題・テストで盤面を書く記法。`.` は白いマス、`#` は数字の無い黒いマス、`0`〜`4` は数字のある黒いマス。
- */
 export function parseLightUpBoard(rows: readonly string[]): LightUpBoard {
   const isSquare = rows.every((row) => row.length === rows.length);
   if (!isSquare) {
@@ -84,7 +76,6 @@ function formatSquare(square: LightUpSquare): string {
   return square.clue === null ? "#" : String(square.clue);
 }
 
-/** `parseLightUpBoard` の逆。 */
 export function formatLightUpBoard(board: LightUpBoard): string[] {
   return Array.from({ length: board.size }, function formatRow(_, row) {
     return board.squares
@@ -121,7 +112,6 @@ const directions = [
   { rowOffset: 0, columnOffset: 1 },
 ] as const;
 
-/** 上下左右に接するマス。盤面の外は含めない。 */
 export function listLightUpNeighborIndices(
   size: number,
   cellIndex: number,
@@ -136,10 +126,7 @@ export function listLightUpNeighborIndices(
   });
 }
 
-/**
- * 白いマスから縦と横に、黒いマスか盤面の端に当たるまでに並ぶ白いマス。そのマス自身は含めない。
- * 電球はこのマスを照らし、ここにある電球とは照らし合う。
- */
+/** `cellIndex` に置いたカメラの視界に入る白いマス。そのマス自身は含めない。 */
 export function listLightUpSightIndices(
   board: LightUpBoard,
   cellIndex: number,

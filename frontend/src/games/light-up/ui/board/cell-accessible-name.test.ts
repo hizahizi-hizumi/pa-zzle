@@ -14,21 +14,21 @@ function createClueView(
 }
 
 describe("getLightUpCellAccessibleName", () => {
-  test("数字の柱は、比べがあれば数字と比べを読むこと", () => {
+  test("数字の壁は、比べがあれば数字と比べを読むこと", () => {
     const name = getLightUpCellAccessibleName(
       { row: 0, column: 1 },
       createClueView("exact"),
     );
 
-    expect(name).toBe("1行2列 柱 数字2 ちょうど");
+    expect(name).toBe("1行2列 壁 数字2 ちょうど");
   });
 
-  test("比べを出さない盤面でも、数字の柱の数字を読むこと", () => {
+  test("比べを出さない盤面でも、数字の壁の数字を読むこと", () => {
     const name = getLightUpCellAccessibleName(
       { row: 0, column: 1 },
       createClueView(null),
     );
 
-    expect(name).toBe("1行2列 柱 数字2");
+    expect(name).toBe("1行2列 壁 数字2");
   });
 });

@@ -53,7 +53,6 @@ function pressAll(
   return cellIndices.reduce(press, progress);
 }
 
-/** 手順の目当ての電球だけを置いて、`count` 個の手順を終えた進行。 */
 function finishSteps(count: number): Progress {
   return steps
     .slice(0, count)
@@ -71,7 +70,6 @@ function getStep(index: number): LightUpTutorialStep {
   return step;
 }
 
-/** 手順を始めたときに、その手順までに伝えたルール。 */
 function listRulesAt(index: number): LightUpTutorialRuleId[] {
   return getTutorialSituation(lightUpTutorial, finishSteps(index))
     .earnedRuleIds as LightUpTutorialRuleId[];
@@ -82,7 +80,7 @@ function deducedCells(progress: Progress, ruleIds: LightUpTutorialRuleId[]) {
 }
 
 describe("lightUpTutorial の盤面と手順", () => {
-  test("どの手順の目当ても、解き終えた盤面の電球であること", () => {
+  test("どの手順の目当ても、解き終えた盤面のカメラであること", () => {
     const targets = steps.flatMap((step) => step.targetCellIndices);
 
     expect(targets.every((cellIndex) => solution[cellIndex] === "bulb")).toBe(
@@ -104,7 +102,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(undecided).toEqual([]);
   });
 
-  test("照らし合わないことが右上の床の決め手になり、それを伝える前は決まらないこと", () => {
+  test("映り合わないことが右上の床の決め手になり、それを伝える前は決まらないこと", () => {
     const progress = finishSteps(1);
 
     const before = deducedCells(progress, ["cover", "light"]);
@@ -121,7 +119,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     });
   });
 
-  test("数字の手順の目当ては、数字の柱の隣で置ける床が足りない電球の数だけ残ることで決まること", () => {
+  test("数字の手順の目当ては、数字の壁の隣で置ける床が足りないカメラの数だけ残ることで決まること", () => {
     const deduced = deducedCells(finishSteps(2), listRulesAt(2));
 
     const byClue = deduced
@@ -133,7 +131,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     );
   });
 
-  test("読みの手順の目当ては、数字どおりになった柱の隣を除いて初めて決まること", () => {
+  test("読みの手順の目当ては、数字どおりになった壁の隣を除いて初めて決まること", () => {
     const progress = finishSteps(3);
     const [target] = getStep(3).targetCellIndices;
 
@@ -162,7 +160,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(choices).toEqual([true, true]);
   });
 
-  test("印の候補の外れを選ぶと、伝えたルール（照らし合わない）にだけ当たり、まだ伝えていない数字には当たらないこと", () => {
+  test("印の候補の外れを選ぶと、伝えたルール（映り合わない）にだけ当たり、まだ伝えていない数字には当たらないこと", () => {
     const outcomes = [1, 2].map((index) => {
       const step = getStep(index);
       const progress = finishSteps(index);
@@ -217,7 +215,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(decided).toEqual([]);
   });
 
-  test("置く所を探させる手順には、照らされていない床が2つ以上あり、自分で選べること", () => {
+  test("置く所を探させる手順には、死角が2つ以上あり、自分で選べること", () => {
     const { placements } = finishSteps(3).boardState;
     const lit = listLightUpLitCells(board, placements);
 
@@ -229,7 +227,7 @@ describe("lightUpTutorial の盤面と手順", () => {
     expect(darkFloors.length).toBeGreaterThanOrEqual(2);
   });
 
-  test("手を離した後は、伝えたルールを当てはめるだけで残りが解き切れ、数字の読みと、数字どおりの柱の隣を除いて照らせる所が1つになる読みがどちらも要ること", () => {
+  test("手を離した後は、伝えたルールを当てはめるだけで残りが解き切れ、数字の読みと、数字どおりの壁の隣を除いて死角を映せる所が1つになる読みがどちらも要ること", () => {
     let progress = finishSteps(steps.length);
     const readings = new Set<string>();
     for (let round = 0; round < board.squares.length; round += 1) {
@@ -266,14 +264,14 @@ describe("lightUpTutorial の手の受け付け", () => {
     expect(next).toBe(progress);
   });
 
-  test("操作の手順の印を押すと、電球を置いて次の手順へ進むこと", () => {
+  test("操作の手順の印を押すと、カメラを置いて次の手順へ進むこと", () => {
     const next = press(begin(), cellAt(2, 2));
 
     expect(next.boardState.placements[cellAt(2, 2)]).toBe("bulb");
     expect(next.stepIndex).toBe(1);
   });
 
-  test("照らし合う電球を置いた後、もう一度押して置かない印にすると、違反が消えて手順を続けられること", () => {
+  test("映り合うカメラを置いた後、もう一度押して置かない印にすると、違反が消えて手順を続けられること", () => {
     const violated = press(finishSteps(1), cellAt(2, 5));
     const fixed = press(violated, cellAt(2, 5));
 
@@ -285,7 +283,7 @@ describe("lightUpTutorial の手の受け付け", () => {
     expect(done.stepIndex).toBe(2);
   });
 
-  test("照らし合う電球を置くと、何に当たったかと直し方を一言で返すこと", () => {
+  test("映り合うカメラを置くと、何に当たったかと直し方を一言で返すこと", () => {
     const violated = press(finishSteps(1), cellAt(2, 5));
 
     const message = getTutorialMessage(lightUpTutorial, violated, {
@@ -294,12 +292,12 @@ describe("lightUpTutorial の手の受け付け", () => {
     });
 
     expect(message).toEqual({
-      headline: "照らし合う電球があります",
+      headline: "映り合うカメラがあります",
       detail: "もう一度押すと置かない印に変わります",
     });
   });
 
-  test("置く所を探させる手順で、数字どおりの柱の隣に置くと、多すぎる数字として返すこと", () => {
+  test("置く所を探させる手順で、数字どおりの壁の隣に置くと、多すぎる数字として返すこと", () => {
     const violated = press(finishSteps(3), cellAt(1, 3));
 
     const message = getTutorialMessage(lightUpTutorial, violated, {
@@ -308,7 +306,7 @@ describe("lightUpTutorial の手の受け付け", () => {
     });
 
     expect(violated.violated).toBe(true);
-    expect(message.headline).toBe("1の柱の隣に電球が多すぎます");
+    expect(message.headline).toBe("1の壁の隣にカメラが多すぎます");
   });
 
   test("置く所を探させる手順で、ルールに合うが手順の所ではない床に置こうとすると、受け付けずに手順に無い手として扱うこと", () => {
@@ -344,7 +342,7 @@ describe("lightUpTutorial の手の受け付け", () => {
     expect(clueStates).toEqual([false, true]);
   });
 
-  test("印のある手順では、電球を置き終えていない印のマスを返すこと", () => {
+  test("印のある手順では、カメラを置き終えていない印のマスを返すこと", () => {
     const progress = press(finishSteps(2), cellAt(3, 4));
 
     const cells = getLightUpTutorialStepCellIndices(
@@ -366,7 +364,7 @@ describe("置く所を探させる手順の受け付け", () => {
     expect(next).toBe(violated);
   });
 
-  test("前の手順で置いた電球は、押しても外さないこと", () => {
+  test("前の手順で置いたカメラは、押しても外さないこと", () => {
     const progress = finishSteps(3);
     const action = {
       type: "cycle",
@@ -385,7 +383,7 @@ describe("置く所を探させる手順の受け付け", () => {
     expect(offStep).toBe(true);
   });
 
-  test("違反を作った電球は、押して置かない印にでき、もう一度押して空白に戻せること", () => {
+  test("違反を作ったカメラは、押して置かない印にでき、もう一度押して空白に戻せること", () => {
     const violated = press(finishSteps(3), cellAt(1, 3));
     const marked = press(violated, cellAt(1, 3));
 
@@ -409,7 +407,7 @@ describe("findLightUpTutorialHint", () => {
     expect(hint?.reasonCellIndices).toEqual([cellAt(3, 2)]);
   });
 
-  test("答えに無い電球があれば、先にそれを示すこと", () => {
+  test("答えに無いカメラがあれば、先にそれを示すこと", () => {
     const progress = press(finishSteps(steps.length), cellAt(4, 1));
 
     const hint = findLightUpTutorialHint(
@@ -420,7 +418,7 @@ describe("findLightUpTutorialHint", () => {
     expect(hint?.cellIndex).toBe(cellAt(4, 1));
   });
 
-  test("照らせる所が1つの読みの手がかりは、置かない床を決めた数字の柱も決め手として示すこと", () => {
+  test("死角を映せる所が1つの読みの手がかりは、置かない床を決めた数字の壁も決め手として示すこと", () => {
     const progress = press(finishSteps(steps.length), cellAt(4, 2));
 
     const hint = findLightUpTutorialHint(
@@ -432,7 +430,7 @@ describe("findLightUpTutorialHint", () => {
     expect(hint?.reasonCellIndices).toEqual([cellAt(4, 3)]);
   });
 
-  test("置かない印の付いた床を示すときは、電球になるまで押す回数を言うこと", () => {
+  test("置かない印の付いた床を示すときは、カメラになるまで押す回数を言うこと", () => {
     const marked = press(
       press(finishSteps(steps.length), cellAt(4, 2)),
       cellAt(4, 2),
@@ -447,7 +445,7 @@ describe("findLightUpTutorialHint", () => {
 
     expect(marked.boardState.placements[cellAt(4, 2)]).toBe("mark");
     expect(hint?.cellIndex).toBe(cellAt(4, 2));
-    expect(hint?.message.detail).toBe("この床を2回押すと電球に変わります");
+    expect(hint?.message.detail).toBe("この床を2回押すとカメラに変わります");
     expect(once.boardState.placements[cellAt(4, 2)]).toBeNull();
     expect(twice.boardState.placements[cellAt(4, 2)]).toBe("bulb");
   });

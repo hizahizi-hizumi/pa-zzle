@@ -6,8 +6,8 @@ import type { LightUpCellView } from "@/games/light-up/session/session";
 
 export type SightAxis = "horizontal" | "vertical";
 
-/** マスの中での帯の端。`reach` は隣のマスへ続く、`stop` は壁の手前で止まる、`camera` はカメラから先へは伸びない。 */
-type SightBandEnd = "reach" | "stop" | "camera";
+/** 通路の端に置いたカメラのマスでは、帯をカメラから始める（`camera`）。 */
+type SightBandEnd = "through" | "camera";
 
 export type SightBand = { start: SightBandEnd; end: SightBandEnd };
 
@@ -35,10 +35,9 @@ function getBandEnd(
   cellIndex: number,
   isRunEnd: boolean,
 ): SightBandEnd {
-  if (!isRunEnd) {
-    return "reach";
-  }
-  return cells[cellIndex]?.placement === "bulb" ? "camera" : "stop";
+  return isRunEnd && cells[cellIndex]?.placement === "bulb"
+    ? "camera"
+    : "through";
 }
 
 export function listCellSights(
@@ -89,7 +88,7 @@ export type SightCell = {
   distance: number;
 };
 
-/** 10マスの通路の端まで 300ms ほどで届き、続けて押す間隔より長く伸び続けない。 */
+/** 10マスの通路の端まで 300ms ほどで届く。 */
 export const SIGHT_STEP_MS = 32;
 
 export function listSightCells(
@@ -99,8 +98,8 @@ export function listSightCells(
 ): SightCell[] {
   const board = { size, squares: cells.map(({ square }) => square) };
   const origin = getLightUpCellPosition(size, cameraIndex);
-  return listLightUpSightIndices(board, cameraIndex)
-    .map(function locate(cellIndex): SightCell {
+  return listLightUpSightIndices(board, cameraIndex).map(
+    function locate(cellIndex): SightCell {
       const target = getLightUpCellPosition(size, cellIndex);
       const rows = target.row - origin.row;
       const columns = target.column - origin.column;
@@ -117,8 +116,8 @@ export function listSightCells(
             direction: rows > 0 ? "down" : "up",
             distance: Math.abs(rows),
           };
-    })
-    .sort((left, right) => left.distance - right.distance);
+    },
+  );
 }
 
 export const sightClipKeyframes = {

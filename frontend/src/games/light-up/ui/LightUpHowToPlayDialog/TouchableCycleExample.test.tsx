@@ -59,7 +59,7 @@ describe("TouchableCycleExample", () => {
       const description = readCycleDescription();
 
       expect(description).toBe(
-        "押すたびに空白、電球、置かない印、空白の順に変わる。今は空白",
+        "押すたびに空白、カメラ、置かない印、空白の順に変わる。今は空白",
       );
     });
 
@@ -68,7 +68,7 @@ describe("TouchableCycleExample", () => {
 
       const current = readCycleDescription()?.split("今は")[1];
 
-      expect(current).toBe("電球");
+      expect(current).toBe("カメラ");
       expect(listPlayedSounds()).toEqual(["bulb-lit"]);
     });
 
@@ -113,7 +113,7 @@ describe("TouchableCycleExample", () => {
       const description = readCycleDescription();
 
       expect(description).toBe(
-        "右クリックでは空白、置かない印、電球、空白の順に変わる。今は空白",
+        "右クリックでは空白、置かない印、カメラ、空白の順に変わる。今は空白",
       );
     });
 

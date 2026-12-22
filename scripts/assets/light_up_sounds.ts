@@ -1,9 +1,9 @@
 /**
  * 美術館の効果音（frontend/src/games/light-up/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は夜の展示室の照明。電球を置く音は小さなスイッチの当たりに、ガラスの電球がふっと灯る短い響きを添える。
- * 印は紙に鉛筆で点を打つ乾いた音、空白に戻す音は置く音より軽くこもったスイッチの音にする。
- * クリアは、段ごとにともる電球のガラスの響き（1本を高さを変えて鳴らす）と、展示室が照らし切られる温かい和音。
+ * 素材は、机に広げた警備計画の図面。カメラを置く音は紙越しに机へ当たる小さな駒の音に、レンズの合う短い響きを添える。
+ * 印は鉛筆で × を2画で書く擦れ、空白に戻す音は駒を紙から持ち上げるこもった音にする。
+ * クリアは、カメラのランプが段ごとに点く澄んだ合図（1本を高さを変えて鳴らす）と、計画が全部つながる和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -35,8 +35,8 @@ type Filter = {
 
 /**
  * 音に重ねる層。
- * - `noise`: 種 `seed` の白色雑音を `atMs` から鳴らし、`decayMs` で 1/e まで減らす。当たりや紙の擦れ。
- * - `tone`: `atMs` から鳴らし、`decayMs` で 1/e まで減る正弦波。ガラスの響き。`attackMs` で立ち上がりをやわらげる。
+ * - `noise`: 種 `seed` の白色雑音を `atMs` から鳴らし、`decayMs` で 1/e まで減らす。
+ * - `tone`: `atMs` から鳴らし、`decayMs` で 1/e まで減る正弦波。`attackMs` で立ち上がりをやわらげる。
  */
 type Layer =
   | {
@@ -64,72 +64,65 @@ type Recipe = {
   layers: readonly Layer[];
 };
 
-/** 温かい和音の音。C5・E5・G5・C6 に、低い C4 を添える。 */
 const chordFrequencies = [523.25, 659.25, 783.99, 1046.5] as const;
 
 const recipes: readonly Recipe[] = [
   {
-    // 電球を置く。小さなスイッチの「かちっ」と、ガラスの電球が灯る温かく短い響き。3つの中でいちばんはっきりした音。
     name: "bulb-lit",
-    durationMs: 110,
+    durationMs: 120,
     loudnessDbfs: -38,
     layers: [
       {
         kind: "noise",
         seed: 11,
         atMs: 0,
-        decayMs: 2.5,
-        gain: 0.9,
-        filters: [
-          { type: "highpass", frequencyHz: 1800 },
-          { type: "bandpass", frequencyHz: 4200, q: 1.2 },
-        ],
+        decayMs: 3,
+        gain: 0.7,
+        filters: [{ type: "bandpass", frequencyHz: 1500, q: 0.9 }],
       },
+      { kind: "tone", frequencyHz: 196, atMs: 0, decayMs: 14, gain: 0.5 },
       {
         kind: "noise",
         seed: 12,
-        atMs: 14,
-        decayMs: 2,
+        atMs: 26,
+        decayMs: 1.8,
         gain: 0.35,
-        filters: [{ type: "bandpass", frequencyHz: 3000, q: 1.5 }],
+        filters: [{ type: "bandpass", frequencyHz: 4200, q: 1.6 }],
       },
       {
         kind: "tone",
-        frequencyHz: 660,
-        atMs: 10,
-        attackMs: 4,
-        decayMs: 38,
-        gain: 0.32,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 990,
-        atMs: 10,
-        attackMs: 4,
-        decayMs: 26,
-        gain: 0.16,
+        frequencyHz: 1174.66,
+        atMs: 28,
+        attackMs: 3,
+        decayMs: 22,
+        gain: 0.13,
       },
     ],
   },
   {
-    // 印を付ける。紙に鉛筆で点を打つ、乾いた最小の音。回数が多いので3つの中でいちばん小さく短い。
     name: "mark-placed",
-    durationMs: 50,
+    durationMs: 60,
     loudnessDbfs: -44,
     layers: [
       {
         kind: "noise",
         seed: 21,
         atMs: 0,
-        decayMs: 4,
-        gain: 0.8,
-        filters: [{ type: "bandpass", frequencyHz: 2600, q: 1.4 }],
+        decayMs: 6,
+        gain: 0.6,
+        filters: [{ type: "bandpass", frequencyHz: 3000, q: 1.2 }],
       },
-      { kind: "tone", frequencyHz: 1400, atMs: 0, decayMs: 6, gain: 0.12 },
+      {
+        kind: "noise",
+        seed: 22,
+        atMs: 24,
+        decayMs: 7,
+        gain: 0.7,
+        filters: [{ type: "bandpass", frequencyHz: 2500, q: 1.2 }],
+      },
     ],
   },
   {
-    // 空白に戻す。スイッチを戻す、置く音より軽くこもった音。
     name: "emptied",
     durationMs: 75,
     loudnessDbfs: -40,
@@ -138,18 +131,24 @@ const recipes: readonly Recipe[] = [
         kind: "noise",
         seed: 31,
         atMs: 0,
-        decayMs: 3,
-        gain: 0.8,
+        decayMs: 7,
+        gain: 0.6,
         filters: [
           { type: "highpass", frequencyHz: 300 },
-          { type: "lowpass", frequencyHz: 1500, q: 0.7 },
+          { type: "lowpass", frequencyHz: 1400, q: 0.7 },
         ],
       },
-      { kind: "tone", frequencyHz: 392, atMs: 2, decayMs: 22, gain: 0.25 },
+      {
+        kind: "tone",
+        frequencyHz: 246.94,
+        atMs: 2,
+        attackMs: 4,
+        decayMs: 16,
+        gain: 0.2,
+      },
     ],
   },
   {
-    // クリアで電球が段ごとにともるたびに、高さを変えて鳴らす。ガラスの電球が澄んで灯る響き。
     name: "clear-step",
     durationMs: 280,
     loudnessDbfs: -35,
@@ -158,30 +157,29 @@ const recipes: readonly Recipe[] = [
         kind: "noise",
         seed: 41,
         atMs: 0,
-        decayMs: 2,
-        gain: 0.3,
-        filters: [{ type: "bandpass", frequencyHz: 5000, q: 1.2 }],
+        decayMs: 1.8,
+        gain: 0.25,
+        filters: [{ type: "bandpass", frequencyHz: 3600, q: 1.4 }],
       },
       {
         kind: "tone",
         frequencyHz: 1046.5,
-        atMs: 2,
-        attackMs: 3,
-        decayMs: 80,
+        atMs: 4,
+        attackMs: 6,
+        decayMs: 70,
         gain: 0.4,
       },
       {
         kind: "tone",
-        frequencyHz: 2093,
-        atMs: 2,
-        attackMs: 3,
-        decayMs: 30,
-        gain: 0.12,
+        frequencyHz: 1567.98,
+        atMs: 4,
+        attackMs: 6,
+        decayMs: 45,
+        gain: 0.14,
       },
     ],
   },
   {
-    // クリアの仕上げ。展示室が照らし切られる、温かくやわらかい和音。
     name: "clear-chord",
     durationMs: 800,
     loudnessDbfs: -28,

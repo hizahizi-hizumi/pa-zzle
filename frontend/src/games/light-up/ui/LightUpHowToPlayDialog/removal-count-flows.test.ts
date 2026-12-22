@@ -49,7 +49,7 @@ const flows = removalCountFlows.map(
 );
 
 describe("createLightUpRemovalCountFigure", () => {
-  test("どの流れも、右上に電球・左下に印のある同じ姿から始めること", () => {
+  test("どの流れも、右上にカメラ・左下に印のある同じ姿から始めること", () => {
     const firstFrames = flows.map(([, figure]) =>
       writeRows(
         figure.frames[0]?.figure ?? { board: { size: 0 }, placements: [] },
@@ -71,7 +71,7 @@ describe("createLightUpRemovalCountFigure", () => {
       1,
     ],
     [
-      "戻って押してから/続けて押して/電球に戻す",
+      "戻って押してから/続けて押して/カメラに戻す",
       [
         ["#*", ".#"],
         ["#x", ".#"],
@@ -91,7 +91,7 @@ describe("createLightUpRemovalCountFigure", () => {
     ["置いてすぐ/「待った」", [["#.", "x#"]], ["待った"], 0],
     ["置いてすぐ/「盤面を戻す」", [["#.", ".#"]], ["盤面を/戻す"], 1],
   ] as const)(
-    "%s の流れのコマ・矢印の言葉・外した電球の数が、本番の session で手を進めた結果と合うこと",
+    "%s の流れのコマ・矢印の言葉・外したカメラの数が、本番の session で手を進めた結果と合うこと",
     (caption, expectedFrames, expectedSteps, expectedCount) => {
       const figure = flows.find(([name]) => name === caption)?.[1];
 
@@ -136,13 +136,13 @@ describe("createLightUpRemovalCountFigure", () => {
     ]);
   });
 
-  describe("電球を置いてからほかの床を押した後の場合", () => {
+  describe("カメラを置いてからほかの床を押した後の場合", () => {
     const pressedOther = pressAll(
       createLightUpSession(parseLightUpFigure(removalCountRows), 0),
       [2, 2, 1, 2],
     );
 
-    test("戻って印にした床を続けて2回押すと、最後の1つ前のコマと同じ姿に戻り、外した電球を数えないこと", () => {
+    test("戻って印にした床を続けて2回押すと、最後の1つ前のコマと同じ姿に戻り、外したカメラを数えないこと", () => {
       const returned = pressAll(pressedOther, [1, 1, 1]);
 
       expect(returned.puzzleState).toEqual(pressedOther.puzzleState);
@@ -151,10 +151,10 @@ describe("createLightUpRemovalCountFigure", () => {
   });
 });
 
-describe("柱を押した場合", () => {
+describe("壁を押した場合", () => {
   const opened = createLightUpSession(parseLightUpFigure(removalCountRows), 0);
 
-  test("柱を押しても離れたことにならず、続けて押して外した電球は数えないこと", () => {
+  test("壁を押しても離れたことにならず、続けて押して外したカメラは数えないこと", () => {
     const session = pressAll(opened, [2, 2, 1, 0, 1]);
 
     expect(session.puzzleState[1]).toBe("mark");

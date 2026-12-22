@@ -26,7 +26,7 @@ type LightUpCellProps = {
   floorClearStep: number | null;
   disabled: boolean;
   focusable: boolean;
-  /** マスの上に重ねる物。押しを通す物にする。 */
+  /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
   tapHandlers: TapHandlers;
   onElementChange: (
@@ -38,21 +38,21 @@ type LightUpCellProps = {
 };
 
 const cellButtonClassName =
-  "touch-manipulation select-none outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-3 disabled:cursor-default aria-disabled:cursor-default";
+  "touch-manipulation select-none outline-none disabled:cursor-default aria-disabled:cursor-default";
 
 const pressLayerClassName =
-  "pointer-events-none absolute inset-0 opacity-0 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
+  "pointer-events-none absolute inset-0 opacity-0 inset-ring-(--blueprint-line) group-focus-visible:inset-ring-6 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
 
 const sightBandClassNames = {
   horizontal: {
     base: "inset-y-[18%]",
-    start: { reach: "left-0", stop: "left-[10%]", camera: "left-1/2" },
-    end: { reach: "right-0", stop: "right-[10%]", camera: "right-1/2" },
+    start: { through: "left-0", camera: "left-1/2" },
+    end: { through: "right-0", camera: "right-1/2" },
   },
   vertical: {
     base: "inset-x-[18%]",
-    start: { reach: "top-0", stop: "top-[10%]", camera: "top-1/2" },
-    end: { reach: "bottom-0", stop: "bottom-[10%]", camera: "bottom-1/2" },
+    start: { through: "top-0", camera: "top-1/2" },
+    end: { through: "bottom-0", camera: "bottom-1/2" },
   },
 } as const satisfies Record<
   SightAxis,
@@ -64,6 +64,27 @@ const sightBandClassNames = {
 >;
 
 const sightAxes = ["horizontal", "vertical"] as const;
+
+const gridClassName = "pointer-events-none absolute inset-0 border-r border-b";
+
+function NoCameraMark({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-0 size-full",
+        className,
+      )}
+    >
+      <path
+        d="M39 39 61 61M61 39 39 61"
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 export function LightUpCell({
   row,
@@ -87,6 +108,7 @@ export function LightUpCell({
     [cellIndex, onElementChange],
   );
   const black = view.square.kind === "black";
+  const marked = view.placement === "mark";
   const clue = view.square.kind === "black" ? view.square.clue : null;
   const violated = view.conflicting || view.clueState === "over";
   // 0 はちょうどのまま始まるので、薄くするのは 1 以上の数字だけ。
@@ -117,53 +139,53 @@ export function LightUpCell({
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         cellButtonClassName,
         black ? "bg-(--blueprint-wall)" : "bg-(--blueprint-blind-floor)",
-        view.lit
-          ? "outline-(--blueprint-camera)"
-          : "outline-(--blueprint-line)",
-        // 完成演出でカメラがふくらみ、隣のマスへはみ出す。
-        view.placement === "bulb" && "in-data-clearing:z-10",
       )}
     >
+      {!black && (
+        <span
+          aria-hidden="true"
+          className={cn(gridClassName, "border-(--blueprint-blind-grid)")}
+        />
+      )}
+      {marked && <NoCameraMark className="stroke-(--blueprint-mark-blind)" />}
       {view.lit && (
         <span
           aria-hidden="true"
           data-lit-layer=""
-          data-clear-part="floor"
-          data-clear-step={floorClearStep ?? undefined}
-          className="pointer-events-none absolute inset-0 bg-(--blueprint-covered-floor) in-data-completed:bg-(--blueprint-completed-floor)"
-        />
-      )}
-      {sightAxes.map(function renderSight(axis) {
-        const band = sights[axis];
-        const classNames = sightBandClassNames[axis];
-        return (
-          band && (
-            <span
-              key={axis}
-              aria-hidden="true"
-              data-sight={axis}
-              data-clear-part="sight"
-              data-clear-step={floorClearStep ?? undefined}
-              className={cn(
-                "pointer-events-none absolute bg-(--blueprint-sight) in-data-completed:opacity-0",
-                classNames.base,
-                classNames.start[band.start],
-                classNames.end[band.end],
-              )}
-            />
-          )
-        );
-      })}
-      {!black && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 border-r border-b",
-            view.lit
-              ? "border-(--blueprint-covered-grid)"
-              : "border-(--blueprint-blind-grid)",
+          className="pointer-events-none absolute inset-0"
+        >
+          <span
+            data-clear-part="floor"
+            data-clear-step={floorClearStep ?? undefined}
+            className="absolute inset-0 bg-(--blueprint-covered-floor) in-data-completed:bg-(--blueprint-completed-floor)"
+          />
+          {sightAxes.map(function renderSight(axis) {
+            const band = sights[axis];
+            const classNames = sightBandClassNames[axis];
+            return (
+              band && (
+                <span
+                  key={axis}
+                  data-sight={axis}
+                  data-clear-part="sight"
+                  data-clear-step={floorClearStep ?? undefined}
+                  className={cn(
+                    "absolute bg-(--blueprint-sight) in-data-completed:opacity-0",
+                    classNames.base,
+                    classNames.start[band.start],
+                    classNames.end[band.end],
+                  )}
+                />
+              )
+            );
+          })}
+          <span
+            className={cn(gridClassName, "border-(--blueprint-covered-grid)")}
+          />
+          {marked && (
+            <NoCameraMark className="stroke-(--blueprint-mark-covered)" />
           )}
-        />
+        </span>
       )}
       <span
         aria-hidden="true"
@@ -178,7 +200,7 @@ export function LightUpCell({
         <span
           aria-hidden="true"
           className={cn(
-            "relative font-bold font-mono text-(--blueprint-line) text-[calc(var(--light-up-cell-size)*0.58)] leading-none",
+            "relative font-bold font-sans text-(--blueprint-line) text-[calc(var(--light-up-cell-size)*0.56)] leading-none",
             clueStateTimingClassName,
           )}
         >
@@ -199,24 +221,6 @@ export function LightUpCell({
             <LightUpCamera tone="violated" />
           </span>
         </span>
-      )}
-      {view.placement === "mark" && (
-        <svg
-          viewBox="0 0 100 100"
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 size-full",
-            view.lit
-              ? "stroke-(--blueprint-mark-covered)"
-              : "stroke-(--blueprint-mark-blind)",
-          )}
-        >
-          <path
-            d="M39 39 61 61M61 39 39 61"
-            strokeWidth={6}
-            strokeLinecap="round"
-          />
-        </svg>
       )}
       {overlay}
     </button>
