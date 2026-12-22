@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 /** 詰んだときの知らせの言葉。遊び方の見出しも、この言葉にそろえる。 */
-export const STUCK_NOTICE_LABEL = "出せる車がありません";
+export const STUCK_NOTICE_LABEL = "この先は詰みです";
 
 /** 罠に入る前の盤面まで戻すボタンの名前。知らせを1行に収めるよう短くする。 */
 export const REWIND_BEFORE_TRAP_LABEL = "罠の前へ";

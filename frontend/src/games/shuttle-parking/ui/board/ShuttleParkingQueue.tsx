@@ -16,16 +16,12 @@ type PassengerRun = {
   length: number;
 };
 
-/** 1人ぶんの区切りの幅（rem）。人数の数字を、まだ乗っていない区切りの上にそろえるのに使う。 */
-const SLOT_REM = 0.5;
+/** 1人ぶんの区切りを細くする人数。長い列も幅320の端末で3行に収め、盤面の広さを残す。 */
+const LONG_QUEUE_LENGTH = 55;
+/** 1人だけの塊の幅（rem）。区切りを細くしても、人数の数字が入る幅を残す。 */
+const SINGLE_RUN_REM = 0.5;
 /** 2桁の人数は暗い札に載せ、1桁の数字（9 など）と桁の数で読み違えないようにする。 */
 const TWO_DIGIT_RUN_LENGTH = 10;
-/**
- * 塊が多い列では、5塊ごとに先頭から何塊目かを帯の下に書く。列が数行に折り返しても、行の切れ目で数え直さずに済む。
- * 番号は乗った塊も含めた位置で決め、遊ぶ途中で動かさない。
- */
-const RUN_MARK_EVERY = 5;
-
 function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
   const runs: PassengerRun[] = [];
   passengers.forEach((color, index) => {
@@ -34,10 +30,6 @@ function listRuns(passengers: readonly ShuttleParkingColor[]): PassengerRun[] {
     else runs.push({ color, start: index, length: 1 });
   });
   return runs;
-}
-
-function toRem(slots: number): string {
-  return `${slots * SLOT_REM}rem`;
 }
 
 /**
@@ -51,7 +43,7 @@ export function ShuttleParkingQueue({
 }: ShuttleParkingQueueProps) {
   const waiting = passengers.slice(boardedCount);
   const runs = listRuns(passengers);
-  const showRunMarks = runs.length >= RUN_MARK_EVERY * 2;
+  const slotRem = passengers.length > LONG_QUEUE_LENGTH ? 0.375 : 0.5;
   return (
     <ol
       aria-label={
@@ -63,12 +55,13 @@ export function ShuttleParkingQueue({
       }
       className="flex flex-wrap justify-start gap-x-1 gap-y-1"
     >
-      {runs.map((run, runIndex) => {
+      {runs.map((run) => {
         const boardedInRun = Math.min(
           run.length,
           Math.max(0, boardedCount - run.start),
         );
         const remaining = run.length - boardedInRun;
+        const personRem = run.length === 1 ? SINGLE_RUN_REM : slotRem;
         return (
           <li
             key={run.start}
@@ -89,10 +82,11 @@ export function ShuttleParkingQueue({
                           : "waiting"
                     }
                     className={cn(
-                      "h-4 w-2 border-black/35 border-l first:border-l-0",
+                      "h-4 border-black/35 border-l first:border-l-0",
                       index < boardedCount && "opacity-20",
                     )}
                     style={{
+                      width: `${personRem}rem`,
                       backgroundColor: shuttleParkingColorFills[run.color],
                     }}
                   />
@@ -102,8 +96,8 @@ export function ShuttleParkingQueue({
                 <span
                   className="absolute inset-y-0 flex items-center justify-center"
                   style={{
-                    left: toRem(boardedInRun),
-                    width: toRem(remaining),
+                    left: `${boardedInRun * personRem}rem`,
+                    width: `${remaining * personRem}rem`,
                   }}
                 >
                   <span
@@ -129,26 +123,15 @@ export function ShuttleParkingQueue({
                   // biome-ignore lint/suspicious/noArrayIndexKey: 印は帯の中の位置で決まる
                   key={offset}
                   className={cn(
-                    "h-0.5 w-2 rounded-full",
+                    "h-0.5 rounded-full",
                     run.start + offset === boardedCount
                       ? "bg-foreground"
                       : "bg-transparent",
                   )}
+                  style={{ width: `${personRem}rem` }}
                 />
               ))}
             </span>
-            {showRunMarks ? (
-              <span
-                data-run-mark={
-                  (runIndex + 1) % RUN_MARK_EVERY === 0
-                    ? runIndex + 1
-                    : undefined
-                }
-                className="h-2.5 whitespace-nowrap text-[9px] text-muted-foreground tabular-nums leading-none"
-              >
-                {(runIndex + 1) % RUN_MARK_EVERY === 0 ? runIndex + 1 : ""}
-              </span>
-            ) : null}
           </li>
         );
       })}

@@ -166,7 +166,7 @@ describe("詰んだ場合", () => {
   test("出せる車が無いことを知らせること", () => {
     const notice = screen.getByRole("status");
 
-    expect(notice.textContent).toBe("出せる車がありません盤面を戻す");
+    expect(notice.textContent).toBe("この先は詰みです盤面を戻す");
   });
 
   test("罠に入る前の盤面が分からなければ、戻すボタンを出さないこと", () => {
