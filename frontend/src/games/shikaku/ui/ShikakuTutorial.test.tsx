@@ -37,7 +37,9 @@ const { steps, freePlay, intro } = shikakuTutorial;
 
 const nextStepDelayMs = 900;
 const violationReactionDelayMs = 500;
-const idleHintDelayMs = 4000;
+const idleHintDelayMs = 10_000;
+const offStepReplyMs = 6000;
+const placementCompareIntervalMs = 1000;
 
 const misplacedRectangle = { top: 4, left: 1, height: 1, width: 3 };
 
@@ -70,7 +72,9 @@ const completedProgress = completeTutorial(
 const playStart: TutorialPlayStart = { difficulty: "1", onStart: vi.fn() };
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.useFakeTimers({
+    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+  });
 });
 
 afterEach(() => {
@@ -126,6 +130,10 @@ function listCuedCells(cue: "mark" | "pointer" | "recall"): string[] {
         ?.getAttribute("aria-label")
         ?.match(/^\d+行\d+列/)?.[0] ?? "",
   );
+}
+
+function getFrameStyle(): string | null {
+  return document.querySelector("[data-draft]")?.getAttribute("style") ?? null;
 }
 
 /** 一言は文節ごとに分けて描かれるので、画面の文字の並びで比べる。 */
@@ -184,6 +192,14 @@ describe("ShikakuTutorial", () => {
       ).toBe(true);
     });
 
+    test("手順に無い手への返しは、しばらくすると手順の一言へ戻ること", () => {
+      draw([1, 1], [2, 2]);
+
+      wait(offStepReplyMs);
+
+      expect(isMessageShown(steps[0]!.message)).toBe(true);
+    });
+
     test("引いている間の Escape では、チュートリアルを閉じずに引くのをやめること", () => {
       press([1, 1]);
 
@@ -209,6 +225,13 @@ describe("ShikakuTutorial", () => {
 
     test("四角を見せた後に、次の一言と、なぞり始めるマスの印へ替えること", () => {
       wait(nextStepDelayMs);
+
+      expect(isMessageShown(steps[1]!.message)).toBe(true);
+      expect(listCuedCells("mark")).toEqual(["1行5列"]);
+    });
+
+    test("四角を見せている間に盤面を押すと、すぐに次の一言と印へ替えること", () => {
+      fireEvent.keyDown(getCell([1, 1]), { key: "Delete" });
 
       expect(isMessageShown(steps[1]!.message)).toBe(true);
       expect(listCuedCells("mark")).toEqual(["1行5列"]);
@@ -245,22 +268,86 @@ describe("ShikakuTutorial", () => {
       expect(marked).toEqual([]);
     });
 
-    test("手が止まると、なぞり始めるマスに印を付けること", () => {
-      wait(idleHintDelayMs);
+    test.each([
+      ["手が止まる", () => wait(idleHintDelayMs)],
+      ["「ヒント」を押す", requestHint],
+    ])(
+      "%s と、どの数字の四角をどのマスから引くかを、印と一緒に言うこと",
+      (_, askForHint) => {
+        askForHint();
 
-      expect(listCuedCells("mark")).toEqual(["1行4列"]);
+        expect(listCuedCells("mark")).toEqual(["1行4列"]);
+        expect(
+          isMessageShown({
+            headline: "印のマスから3の四角を引きます",
+            detail: null,
+          }),
+        ).toBe(true);
+      },
+    );
+  });
+
+  describe("引く数字を探す手順で、引き方が2通りある数字を引いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(4));
+      draw([5, 2], [5, 4]);
     });
 
-    test("引き方が2つある数字を引くと、盤面に残して、ほかの引き方もあると言うこと", () => {
-      draw([5, 2], [5, 4]);
+    test("四角を残さず、引き方がいくつあるかを言うこと", () => {
+      const label = getCell([5, 4]).getAttribute("aria-label");
 
-      expect(getCell([5, 4]).getAttribute("aria-label")).toMatch(/の四角$/);
+      expect(label).not.toMatch(/の四角$/);
       expect(
         isMessageShown({
-          headline: "今引いた3は別の引き方もできます",
+          headline: "今引いた3には\n引き方が2通りあります",
           detail: null,
         }),
       ).toBe(true);
+    });
+
+    test("引いた形ともう1つの引き方を、枠で代わる代わる見せること", () => {
+      const drawnFrame = getFrameStyle();
+
+      wait(placementCompareIntervalMs);
+      const otherFrame = getFrameStyle();
+      wait(placementCompareIntervalMs);
+
+      expect(otherFrame).not.toBe(drawnFrame);
+      expect(getFrameStyle()).toBe(drawnFrame);
+    });
+
+    test("しばらくすると、枠を消して手順の一言へ戻ること", () => {
+      wait(offStepReplyMs);
+
+      expect(getFrameStyle()).toBeNull();
+      expect(isMessageShown(steps[3]!.message)).toBe(true);
+    });
+  });
+
+  describe("赤い四角を残したまま、引き方が2通りある数字を引いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(4));
+      draw([5, 4], [5, 5]);
+      wait(violationReactionDelayMs);
+      draw([3, 3], [4, 3]);
+    });
+
+    test("引いた数字のことを言っている間は、赤い四角を指さないこと", () => {
+      const pointed = listCuedCells("pointer");
+
+      expect(pointed).toEqual([]);
+    });
+
+    test("しばらくすると、赤い四角のことを言い、その四角を指すこと", () => {
+      wait(offStepReplyMs);
+
+      expect(
+        isMessageShown({
+          headline: "四角に数字が入っていません",
+          detail: null,
+        }),
+      ).toBe(true);
+      expect(listCuedCells("pointer")).toEqual(["5行4列"]);
     });
   });
 
@@ -276,7 +363,7 @@ describe("ShikakuTutorial", () => {
       expect(listCuedCells("mark")).toEqual([]);
     });
 
-    test("「ヒント」を押すと、引き方が1つだけの数字のなぞり始めるマスに印を付けること", () => {
+    test("「ヒント」を押すと、引き方が1通りだけの数字のなぞり始めるマスに印を付けること", () => {
       requestHint();
 
       expect(listCuedCells("mark")).toEqual(["3行3列"]);
@@ -290,7 +377,7 @@ describe("ShikakuTutorial", () => {
     });
   });
 
-  describe("包まれた四角の場所が違う場合", () => {
+  describe("数字とマスの数が同じ四角の場所が違う場合", () => {
     beforeEach(() => {
       renderTutorial(drawAll(freePlayProgress, [misplacedRectangle]));
     });

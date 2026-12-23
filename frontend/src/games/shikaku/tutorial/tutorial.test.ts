@@ -11,9 +11,9 @@ import {
 } from "@/games/shikaku/puzzle/rules";
 import {
   _private,
-  describeShikakuTutorialOffStepMove,
   findShikakuTutorialHint,
   findShikakuTutorialViolationFixCellIndex,
+  getShikakuTutorialOffStepReply,
   getShikakuTutorialProgressRatio,
   getShikakuTutorialStepTraceCells,
   type ShikakuTutorialAction,
@@ -145,7 +145,7 @@ function listOpenClueCellIndices(
   return clueCellIndices.filter((cellIndex) => !covered.includes(cellIndex));
 }
 
-/** 引き方が1つだけの数字が無くなるまで引いた四角。 */
+/** 引き方が1通りだけの数字が無くなるまで引いた四角。 */
 function drawSinglePlacements(
   rectangles: readonly ShikakuRectangle[],
 ): readonly ShikakuRectangle[] {
@@ -194,7 +194,7 @@ describe("shikakuTutorial の盤面と手順", () => {
     ).toEqual([steps[2]?.target]);
   });
 
-  test("引き方を読む手順では、引き方が1つだけの数字は目当ての数字だけで、ほかの数字には2つあること", () => {
+  test("引き方を読む手順では、引き方が1通りだけの数字は目当ての数字だけで、ほかの数字には2通りあること", () => {
     const counts = listPlacementCounts(readingStep);
 
     expect(counts).toEqual(
@@ -207,7 +207,7 @@ describe("shikakuTutorial の盤面と手順", () => {
     );
   });
 
-  test("手を離した盤面では、引き方が2つある数字を残して、引き方が1つだけの数字があること", () => {
+  test("手を離した盤面では、引き方が2通りある数字を残して、引き方が1通りだけの数字があること", () => {
     const counts = [...listPlacementCounts(freePlay).values()];
 
     expect(counts).toContain(1);
@@ -218,7 +218,7 @@ describe("shikakuTutorial の盤面と手順", () => {
     ["始まり", tracedStep],
     ["手を離したとき", freePlay],
   ])(
-    "%s の盤面から、引き方が1つだけの数字を順に引くだけで解き切れること",
+    "%s の盤面から、引き方が1通りだけの数字を順に引くだけで解き切れること",
     (_, progress) => {
       const rectangles = drawSinglePlacements(progress.boardState.rectangles);
 
@@ -234,6 +234,7 @@ describe("shikakuTutorial.perform", () => {
     ["印の無いマスからなぞる", areaStep, draw([3, 2], [3, 4])],
     ["先に引いた四角に重ねて引く", areaStep, draw([1, 5], [1, 3])],
     ["先に引いた四角を押す", readingStep, remove(1, 1)],
+    ["引き方が2通りある数字を引く", readingStep, draw([5, 1], [5, 3])],
   ] as const;
 
   test.each(ignoredCases)(
@@ -271,11 +272,13 @@ describe("shikakuTutorial.perform", () => {
     expect(result.boardState.rectangles).toHaveLength(2);
   });
 
-  test("引き方を読む手順で、引き方が2つある数字を引くと、盤面に残して手順は進めないこと", () => {
-    const result = performAll(readingStep, [draw([5, 2], [5, 4])]);
+  test("引き方を読む手順では、赤い四角が残っていても、引き方が1通りだけの数字を引くと手を離すこと", () => {
+    const result = performAll(readingStep, [
+      draw([5, 4], [5, 5]),
+      draw([1, 4], [3, 4]),
+    ]);
 
-    expect(result.boardState.rectangles).toHaveLength(4);
-    expect(result.stepIndex).toBe(3);
+    expect(result.stepIndex).toBe(steps.length);
   });
 
   test("残りを切り分けると、解き終えること", () => {
@@ -288,16 +291,16 @@ describe("shikakuTutorial.perform", () => {
   });
 });
 
-describe("describeShikakuTutorialOffStepMove", () => {
+describe("getShikakuTutorialOffStepReply", () => {
   function describeMove(
     progress: Progress,
     action: ShikakuTutorialAction,
   ): string | undefined {
-    return describeShikakuTutorialOffStepMove(
+    return getShikakuTutorialOffStepReply(
       getTutorialSituation(shikakuTutorial, progress),
       progress.boardState,
       action,
-    )?.headline;
+    )?.message.headline;
   }
 
   const offStepCases = [
@@ -311,7 +314,7 @@ describe("describeShikakuTutorialOffStepMove", () => {
       "印の無いマスからなぞった",
       areaStep,
       draw([3, 2], [3, 4]),
-      "印のマスを押したまま\n反対の角のマスまでなぞります",
+      "印のマスを押したまま\n引きたい四角の反対の角のマスまでなぞります",
     ],
     [
       "先に引いた四角に重ねて引いた",
@@ -320,16 +323,16 @@ describe("describeShikakuTutorialOffStepMove", () => {
       "先に引いた四角はそのままにします",
     ],
     [
-      "引き方が2つある数字を引いた",
+      "引き方が2通りある数字を引いた",
       readingStep,
       draw([3, 3], [3, 4]),
-      "包まれた四角でも\n場所が違うことがあります",
+      "今引いた2には\n引き方が2通りあります",
     ],
     [
       "数字を探す手順で、マスを押した",
       readingStep,
       remove(5, 5),
-      "角のマスを押したまま\n反対の角のマスまでなぞります",
+      "引きたい四角の角のマスを押したまま\n反対の角のマスまでなぞります",
     ],
   ] as const;
 
@@ -342,13 +345,29 @@ describe("describeShikakuTutorialOffStepMove", () => {
     },
   );
 
+  test("引き方が2通りある数字を引いた手に、引いた形から順に、見比べる引き方を返すこと", () => {
+    const drawn = draw([5, 2], [5, 4]);
+    const other = draw([5, 1], [5, 3]);
+
+    const reply = getShikakuTutorialOffStepReply(
+      getTutorialSituation(shikakuTutorial, readingStep),
+      readingStep.boardState,
+      drawn,
+    );
+
+    expect(reply?.placements).toEqual([
+      drawn.type === "draw" && drawn.rectangle,
+      other.type === "draw" && other.rectangle,
+    ]);
+  });
+
   const otherCases = [
     ["目当ての四角を引く", readingStep, draw([1, 4], [3, 4])],
     ["赤い四角を引く", readingStep, draw([5, 4], [5, 5])],
     [
       "引いた四角を消す",
-      performAll(readingStep, [draw([5, 2], [5, 4])]),
-      remove(5, 2),
+      performAll(readingStep, [draw([5, 4], [5, 5])]),
+      remove(5, 4),
     ],
     ["手を離した後に四角を引く", freePlay, draw([5, 2], [5, 4])],
   ] as const;
@@ -388,7 +407,7 @@ describe("shikakuTutorial.describeViolation", () => {
       freePlay,
       draw([5, 4], [5, 5]),
       "四角に数字が入っていません",
-      "印の四角は押すと消えます",
+      "印のマスを押すと四角が消えます",
     ],
   ] as const;
 
@@ -433,17 +452,17 @@ describe("findShikakuTutorialViolationFixCellIndex", () => {
 });
 
 describe("findShikakuTutorialHint", () => {
-  test("引き方が1つだけの数字と、なぞり始める角のマスを示すこと", () => {
+  test("引き方が1通りだけの数字と、なぞり始める角のマスを示すこと", () => {
     const hint = findShikakuTutorialHint(freePlay.boardState);
 
     expect(hint).toMatchObject({
       kind: "draw",
       cellIndex: cellAt(3, 3),
-      message: { headline: "今は2の引き方が1つだけです" },
+      message: { headline: "印のマスから2の四角を引きます" },
     });
   });
 
-  test("包まれていても場所が違う四角があれば、消す四角を示すこと", () => {
+  test("数字とマスの数が同じでも場所が違う四角があれば、消す四角を示すこと", () => {
     const { boardState } = performAll(freePlay, [draw([5, 2], [5, 4])]);
 
     const hint = findShikakuTutorialHint(boardState);

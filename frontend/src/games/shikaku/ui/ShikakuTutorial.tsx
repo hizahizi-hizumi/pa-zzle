@@ -9,7 +9,7 @@ import {
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   TutorialCue,
-  type TutorialCueSwipeDirection,
+  type TutorialCueTraceOffset,
 } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
@@ -21,19 +21,25 @@ import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
-import { listShikakuRectangleCellIndices } from "@/games/shikaku/puzzle/board";
 import {
-  describeShikakuTutorialOffStepMove,
+  getShikakuCellPosition,
+  listShikakuRectangleCellIndices,
+  type ShikakuRectangle,
+} from "@/games/shikaku/puzzle/board";
+import {
   findShikakuTutorialHint,
   findShikakuTutorialViolationFixCellIndex,
+  getShikakuTutorialOffStepReply,
   getShikakuTutorialProgressRatio,
   getShikakuTutorialStepTraceCells,
   hasShikakuTutorialViolation,
   SHIKAKU_TUTORIAL_PROGRESS_STEP_COUNT,
   type ShikakuTutorialAction,
   type ShikakuTutorialBoardState,
+  type ShikakuTutorialOffStepReply,
   type ShikakuTutorialRuleId,
   type ShikakuTutorialStep,
+  type ShikakuTutorialTraceCells,
   shikakuTutorial,
   shikakuTutorialBoard,
   shikakuTutorialRecap,
@@ -44,6 +50,7 @@ import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
+import { useAlternatingItem } from "@/games/shikaku/ui/ShikakuTutorial/use-alternating-item";
 import { useHasSettled } from "@/games/shikaku/ui/ShikakuTutorial/use-has-settled";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
@@ -57,6 +64,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type ShikakuTutorialProgress = TutorialProgress<
   ShikakuTutorialRuleId,
@@ -74,7 +82,7 @@ type ShikakuTutorialProps = {
 type OffStepNotice = {
   progress: ShikakuTutorialProgress;
   id: number;
-  message: TutorialMessage | null;
+  reply: ShikakuTutorialOffStepReply | null;
 };
 
 type FinishedStep = {
@@ -85,7 +93,7 @@ type FinishedStep = {
 type CellCue = {
   cellIndex: number;
   pointed: boolean;
-  swipe?: TutorialCueSwipeDirection;
+  traceTo?: TutorialCueTraceOffset;
 };
 
 type CancelDraft = () => void;
@@ -94,7 +102,14 @@ const NEXT_STEP_DELAY_MS = 900;
 
 const VIOLATION_REACTION_DELAY_MS = 500;
 
-const IDLE_HINT_DELAY_MS = 4000;
+/** 自分で探す時間を残してから、「ヒント」と同じ手がかりを出す。 */
+const IDLE_HINT_DELAY_MS = 10_000;
+
+const OFF_STEP_REPLY_MS = 6000;
+
+const PLACEMENT_COMPARE_INTERVAL_MS = 1000;
+
+const noPlacements: readonly ShikakuRectangle[] = [];
 
 const { rectangles: goalRectangles } = shikakuTutorial.goal();
 
@@ -105,25 +120,35 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-function listStepCues(
-  step: ShikakuTutorialStep,
-  { drafting, idle }: { drafting: boolean; idle: boolean },
-): CellCue[] {
-  const { startCellIndex, endCellIndex } =
-    getShikakuTutorialStepTraceCells(step);
+/** 印の置き場所の幅と高さに、両側の余白を足してマスの辺にする。 */
+function getTraceOffset({
+  startCellIndex,
+  endCellIndex,
+}: ShikakuTutorialTraceCells): TutorialCueTraceOffset {
+  const start = getShikakuCellPosition(shikakuTutorialBoard, startCellIndex);
+  const end = getShikakuCellPosition(shikakuTutorialBoard, endCellIndex);
+  return {
+    x: `calc(${end.column - start.column} * (100cqw + 0.5rem))`,
+    y: `calc(${end.row - start.row} * (100cqh + 0.5rem))`,
+  };
+}
+
+function listStepCues(step: ShikakuTutorialStep, drafting: boolean): CellCue[] {
+  const cells = getShikakuTutorialStepTraceCells(step);
+  const { startCellIndex, endCellIndex } = cells;
   const start = { cellIndex: startCellIndex, pointed: false };
   switch (step.kind) {
     case "traced":
       return [
         ...(drafting
           ? []
-          : [{ ...start, pointed: true, swipe: "right" } as const]),
+          : [{ ...start, pointed: true, traceTo: getTraceOffset(cells) }]),
         { cellIndex: endCellIndex, pointed: false },
       ];
     case "sized":
       return drafting ? [] : [start];
     case "searched":
-      return idle && !drafting ? [start] : [];
+      return [];
   }
 }
 
@@ -146,16 +171,20 @@ function renderCues(
   recallId: number | null,
 ): Map<number, ReactNode> {
   return new Map(
-    cues.map(({ cellIndex, pointed, swipe }) => [
+    cues.map(({ cellIndex, pointed, traceTo }) => [
       cellIndex,
       <span
         key={cellIndex}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-1"
+        className={cn(
+          "pointer-events-none absolute inset-1 [container-type:size]",
+          // 行き先のマスの印に、なぞって着いた指を隠されないようにする。
+          pointed && "z-10",
+        )}
       >
         <TutorialCue
           {...(pointed
-            ? { kind: "pointer", placement: "center", swipe }
+            ? { kind: "pointer", placement: "center", traceTo }
             : { kind: "mark" })}
           recallId={recallId}
           ground={isWrappedCell(boardState, cellIndex) ? "light" : "dark"}
@@ -178,6 +207,8 @@ export function ShikakuTutorial({
   const [offStepNotice, setOffStepNotice] = useState<OffStepNotice | null>(
     null,
   );
+  const [lingerEndedProgress, setLingerEndedProgress] =
+    useState<ShikakuTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<ShikakuTutorialProgress | null>(null);
   const [cancelDraft, setCancelDraft] = useState<CancelDraft | null>(null);
@@ -202,21 +233,32 @@ export function ShikakuTutorial({
     progress,
     stepJustFinished ? NEXT_STEP_DELAY_MS : null,
   );
-  const lingering = stepJustFinished && !nextStepShown;
+  const lingering =
+    stepJustFinished && !nextStepShown && lingerEndedProgress !== progress;
   const violationSettled = useHasSettled(
     progress,
     violated && !lingering ? VIOLATION_REACTION_DELAY_MS : null,
   );
-  const idle = useHasSettled(
-    progress,
-    playing && !lingering && step?.kind === "searched"
-      ? IDLE_HINT_DELAY_MS
-      : null,
+  const lastOffStepNotice =
+    playing && offStepNotice?.progress === progress ? offStepNotice : null;
+  const replyExpired = useHasSettled(
+    lastOffStepNotice ?? progress,
+    lastOffStepNotice ? OFF_STEP_REPLY_MS : null,
   );
-  const notice = offStepNotice?.progress === progress ? offStepNotice : null;
-  const hintRequestable = playing && !lingering && !violated && step === null;
+  const notice = replyExpired ? null : lastOffStepNotice;
+  const outlinedPlacement = useAlternatingItem(
+    notice?.reply?.placements ?? noPlacements,
+    PLACEMENT_COMPARE_INTERVAL_MS,
+  );
+  const searching = step?.kind === "searched";
+  const idle = useHasSettled(
+    lastOffStepNotice ?? progress,
+    playing && !lingering && searching ? IDLE_HINT_DELAY_MS : null,
+  );
+  const hintRequestable =
+    playing && !lingering && !violated && (step === null || searching);
   const hint =
-    hintRequestable && hintRequestedProgress === progress
+    hintRequestable && (idle || hintRequestedProgress === progress)
       ? findShikakuTutorialHint(boardState)
       : null;
 
@@ -249,41 +291,42 @@ export function ShikakuTutorial({
       situation,
       boardState,
     );
+    // 一言が今の手への返しを言っている間は、別の四角を指さない。
+    const replying = notice?.reply != null;
     if (fixCellIndex !== null) {
-      return violationSettled && !drafting
+      return violationSettled && !drafting && !replying
         ? [{ cellIndex: fixCellIndex, pointed: true }]
         : [];
     }
-    if (step !== null) {
-      return listStepCues(step, { drafting, idle });
+    if (step !== null && !searching) {
+      return listStepCues(step, drafting);
     }
-    return hint && !drafting
+    return hint && !drafting && !replying
       ? [{ cellIndex: hint.cellIndex, pointed: hint.kind === "remove" }]
       : [];
   }
 
-  function noticeOffStep(
-    next: ShikakuTutorialProgress,
-    message: TutorialMessage | null,
-  ): void {
+  function noticeOffStep(reply: ShikakuTutorialOffStepReply | null): void {
     setOffStepNotice((current) => ({
-      progress: next,
+      progress,
       id: (current?.id ?? 0) + 1,
-      message,
+      reply,
     }));
   }
 
   function perform(action: ShikakuTutorialAction): void {
-    const next = performTutorialAction(shikakuTutorial, progress, action);
-    const offStepMessage = describeShikakuTutorialOffStepMove(
-      situation,
-      boardState,
-      action,
-    );
-    if (offStepMessage !== null || (next === progress && step !== null)) {
-      noticeOffStep(next, offStepMessage);
+    // 次の手順の一言を読む前の手は受けずに、すぐ一言と印を見せる。
+    if (lingering && step !== null) {
+      setLingerEndedProgress(progress);
+      return;
     }
+    const next = performTutorialAction(shikakuTutorial, progress, action);
     if (next === progress) {
+      if (step !== null) {
+        noticeOffStep(
+          getShikakuTutorialOffStepReply(situation, boardState, action),
+        );
+      }
       return;
     }
     operationIdRef.current += 1;
@@ -334,7 +377,7 @@ export function ShikakuTutorial({
       );
     }
     return (
-      notice?.message ??
+      notice?.reply?.message ??
       hint?.message ??
       getTutorialMessage(
         shikakuTutorial,
@@ -376,6 +419,7 @@ export function ShikakuTutorial({
                   boardState,
                   notice?.id ?? null,
                 )}
+                outlinedRectangle={outlinedPlacement}
                 onDrawRectangle={(rectangle) =>
                   perform({ type: "draw", rectangle })
                 }

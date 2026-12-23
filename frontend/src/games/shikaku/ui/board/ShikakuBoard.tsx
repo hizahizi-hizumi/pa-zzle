@@ -35,6 +35,7 @@ import { ShikakuBlocks } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBloc
 import { ShikakuCell } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuCell";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
 import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft";
+import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
 import { ShikakuUnwrapping } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuUnwrapping";
 import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
@@ -48,6 +49,8 @@ type ShikakuBoardProps = {
   completed?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
+  /** 四角の引き方の1つを、引く前の枠で見せる。 */
+  outlinedRectangle?: ShikakuRectangle | null;
   onDrawRectangle: (rectangle: ShikakuRectangle) => void;
   onRemoveRectangle: (cellIndex: number) => void;
   /** 指のスクロールを、このマスから始まるときだけ止める。渡さないときは盤面の全体で止める。 */
@@ -89,6 +92,7 @@ export function ShikakuBoard({
   interactionDisabled,
   completed = false,
   cellOverlays,
+  outlinedRectangle = null,
   touchLockCells,
   onDrawRectangle,
   onRemoveRectangle,
@@ -426,6 +430,9 @@ export function ShikakuBoard({
           data-clear-part="box"
           className="pointer-events-none absolute -inset-2.5 border-10 border-t-(--chocolate-box-top) border-r-(--chocolate-box-right) border-b-(--chocolate-box-bottom) border-l-(--chocolate-box-left) inset-ring-2 inset-ring-(--chocolate-box-lining)"
         />
+      )}
+      {outlinedRectangle && !draft && (
+        <ShikakuDraftFrame board={board} rectangle={outlinedRectangle} />
       )}
       {draft && draftRectangle && (
         <ShikakuDraft

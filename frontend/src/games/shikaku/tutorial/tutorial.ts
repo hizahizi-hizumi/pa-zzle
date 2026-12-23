@@ -72,8 +72,9 @@ const steps: readonly ShikakuTutorialStep[] = [
   {
     kind: "traced",
     message: {
-      headline: "角のマスから反対の角のマスまで\nなぞって離すと四角が引けます",
-      detail: "印のマスから印のマスまでなぞります",
+      headline:
+        "引きたい四角の角のマスから反対の角のマスまで\nなぞって離すと四角が引けます",
+      detail: "印のマスからもう1つの印のマスまでなぞります",
     },
     introducedRuleId: null,
     target: { top: 0, left: 0, height: 2, width: 3 },
@@ -82,7 +83,7 @@ const steps: readonly ShikakuTutorialStep[] = [
     kind: "sized",
     message: {
       headline: "数字と同じ数のマスを四角で囲みます",
-      detail: "6の四角は6マスです\n次は印の3から引きます",
+      detail: "6なら6マスを囲みます\n次は印の3から四角を引きます",
     },
     introducedRuleId: "area",
     target: { top: 0, left: 4, height: 3, width: 1 },
@@ -91,7 +92,7 @@ const steps: readonly ShikakuTutorialStep[] = [
     kind: "sized",
     message: {
       headline: "全ての四角に数字が1つだけ\n入るように引きます",
-      detail: "印の4から引きます",
+      detail: "印の4から四角を引きます",
     },
     introducedRuleId: "single-clue",
     target: { top: 2, left: 0, height: 2, width: 2 },
@@ -99,8 +100,8 @@ const steps: readonly ShikakuTutorialStep[] = [
   {
     kind: "searched",
     message: {
-      headline: "引き方が1つだけの数字を探して\n四角を引きます",
-      detail: "ほかの数字には引き方が2つあります",
+      headline: "四角の引き方が1通りだけの\n数字を探して引きます",
+      detail: "ほかの数字には引き方が2通りあります",
     },
     introducedRuleId: null,
     target: { top: 0, left: 3, height: 3, width: 1 },
@@ -113,6 +114,9 @@ const solution: readonly ShikakuRectangle[] = [
   { top: 3, left: 3, height: 2, width: 2 },
   { top: 4, left: 0, height: 1, width: 3 },
 ];
+
+const misplacedCaution =
+  "数字とマスの数が同じ四角でも\n場所が違うことがあります";
 
 const boardCellIndices = [...shikakuTutorialBoard.clues.keys()];
 
@@ -196,8 +200,26 @@ function breaksFinishedTarget(
   );
 }
 
+/** 今の盤面で、囲んだ数字が合う四角になる引き方。合わない四角には `null` を返す。 */
+function listPlacementsLike(
+  state: ShikakuTutorialBoardState,
+  rectangle: ShikakuRectangle,
+): readonly ShikakuRectangle[] | null {
+  if (!isShikakuRectangleFitting(shikakuTutorialBoard, rectangle)) {
+    return null;
+  }
+  const clueCellIndex = listShikakuRectangleCellIndices(
+    shikakuTutorialBoard,
+    rectangle,
+  ).find((cellIndex) => getClue(cellIndex) !== null);
+  return clueCellIndex === undefined
+    ? null
+    : listPlacements(listWrapped(state), clueCellIndex);
+}
+
 function followsStep(
   step: ShikakuTutorialStep,
+  state: ShikakuTutorialBoardState,
   action: ShikakuTutorialAction,
 ): boolean {
   if (breaksFinishedTarget(step, action)) {
@@ -217,8 +239,27 @@ function followsStep(
         )
       );
     case "searched":
-      return true;
+      return (
+        action.type === "remove" ||
+        (listPlacementsLike(state, action.rectangle)?.length ?? 1) === 1
+      );
   }
+}
+
+function listWrapped({
+  rectangles,
+}: ShikakuTutorialBoardState): ShikakuDrawnRectangle[] {
+  return rectangles.filter(({ wrapIndex }) => wrapIndex !== null);
+}
+
+/** 引く数字を探す手順は、引き方が1通りだった数字ならどれを引いても終える。 */
+function isStepDone(
+  step: ShikakuTutorialStep,
+  state: ShikakuTutorialBoardState,
+): boolean {
+  return step.kind === "searched"
+    ? listWrapped(state).length > listFinishedTargets(step).length
+    : includesRectangle(state.rectangles, step.target);
 }
 
 export function hasShikakuTutorialViolation({
@@ -234,7 +275,7 @@ function getOutcome(
   if (isShikakuSolved(shikakuTutorialBoard, state.rectangles)) {
     return "solved";
   }
-  if (step !== null && includesRectangle(state.rectangles, step.target)) {
+  if (step !== null && isStepDone(step, state)) {
     return "stepped";
   }
   return hasShikakuTutorialViolation(state) ? "violated" : "continued";
@@ -249,7 +290,7 @@ function performShikakuTutorialAction(
   const rectangles = applyAction(state, action);
   if (
     rectangles === state.rectangles ||
-    (step !== null && !followsStep(step, action))
+    (step !== null && !followsStep(step, state, action))
   ) {
     return { state, outcome: "ignored" };
   }
@@ -257,64 +298,79 @@ function performShikakuTutorialAction(
   return { state: next, outcome: getOutcome(situation, next) };
 }
 
-/** 手順に無い手への一言。手順どおりの手と、違反として伝える手と、四角を消した手には `null` を返す。 */
-export function describeShikakuTutorialOffStepMove(
+/** 手順に無い手への返し。`placements` は、盤面の上で見比べる引き方で、今引いた形から並べる。 */
+export type ShikakuTutorialOffStepReply = {
+  message: TutorialMessage;
+  placements: readonly ShikakuRectangle[];
+};
+
+/** 手順どおりの手と、違反として伝える手と、四角を消した手には `null` を返す。 */
+export function getShikakuTutorialOffStepReply(
   { step }: ShikakuTutorialSituation,
   state: ShikakuTutorialBoardState,
   action: ShikakuTutorialAction,
-): TutorialMessage | null {
+): ShikakuTutorialOffStepReply | null {
   if (step === null) {
     return null;
   }
   if (breaksFinishedTarget(step, action)) {
-    return {
+    return replyWith({
       headline: "先に引いた四角はそのままにします",
       detail:
         step.kind === "searched"
-          ? "引き方が1つだけの数字を探します"
-          : "印のマスから引き直します",
-    };
+          ? "引き方が1通りだけの数字を探します"
+          : "印のマスから次の四角を引きます",
+    });
   }
-  switch (step.kind) {
-    case "traced":
-      return followsStep(step, action)
-        ? null
-        : {
-            headline: "印のマスを押したまま\nもう1つの印のマスまでなぞります",
-            detail: null,
-          };
-    case "sized":
-      return followsStep(step, action) ? null : describeTrace("印のマス");
-    case "searched":
-      return action.type === "draw"
-        ? describeOtherPlacement(step, action.rectangle)
-        : applyAction(state, action) === state.rectangles
-          ? describeTrace("角のマス")
+  if (!followsStep(step, state, action)) {
+    switch (step.kind) {
+      case "traced":
+        return replyWith({
+          headline: "印のマスを押したまま\nもう1つの印のマスまでなぞります",
+          detail: null,
+        });
+      case "sized":
+        return replyWith({
+          headline:
+            "印のマスを押したまま\n引きたい四角の反対の角のマスまでなぞります",
+          detail: null,
+        });
+      case "searched":
+        return action.type === "draw"
+          ? comparePlacements(state, action.rectangle)
           : null;
+    }
   }
+  return step.kind === "searched" &&
+    action.type === "remove" &&
+    applyAction(state, action) === state.rectangles
+    ? replyWith({
+        headline:
+          "引きたい四角の角のマスを押したまま\n反対の角のマスまでなぞります",
+        detail: null,
+      })
+    : null;
 }
 
-function describeOtherPlacement(
-  { target }: ShikakuTutorialStep,
+function replyWith(message: TutorialMessage): ShikakuTutorialOffStepReply {
+  return { message, placements: [] };
+}
+
+function comparePlacements(
+  state: ShikakuTutorialBoardState,
   rectangle: ShikakuRectangle,
-): TutorialMessage | null {
-  if (
-    !isShikakuRectangleFitting(shikakuTutorialBoard, rectangle) ||
-    areSameShikakuRectangles(rectangle, target)
-  ) {
-    return null;
-  }
+): ShikakuTutorialOffStepReply {
   const [clue] = listRectangleClues(rectangle);
+  const others = (listPlacementsLike(state, rectangle) ?? []).filter(
+    (placement) => !areSameShikakuRectangles(placement, rectangle),
+  );
+  const placements = [rectangle, ...others];
   return {
-    headline: "包まれた四角でも\n場所が違うことがあります",
-    detail: `今引いた${clue}は別の引き方もできます\n引き方が1つだけの数字を探します`,
-  };
-}
-
-function describeTrace(startCellName: string): TutorialMessage {
-  return {
-    headline: `${startCellName}を押したまま\n反対の角のマスまでなぞります`,
-    detail: null,
+    message: {
+      headline: `今引いた${clue}には\n引き方が${placements.length}通りあります`,
+      detail: misplacedCaution,
+    },
+    placements,
   };
 }
 
@@ -350,7 +406,7 @@ function describeShikakuTutorialViolation(
     detail:
       step?.kind === "sized"
         ? "印のマスから引き直します"
-        : "印の四角は押すと消えます",
+        : "印のマスを押すと四角が消えます",
   };
 }
 
@@ -425,8 +481,8 @@ export function findShikakuTutorialHint({
       kind: "remove",
       cellIndex: getRemovalCellIndex(misplaced),
       message: {
-        headline: "包まれた四角でも\n場所が違うことがあります",
-        detail: "印の四角は押すと消えます",
+        headline: misplacedCaution,
+        detail: "印のマスを押すと四角が消えます",
       },
     };
   }
@@ -439,8 +495,8 @@ export function findShikakuTutorialHint({
         kind: "draw",
         cellIndex: getTraceCells(placement).startCellIndex,
         message: {
-          headline: `今は${clue}の引き方が1つだけです`,
-          detail: "印のマスから引きます",
+          headline: `印のマスから${clue}の四角を引きます`,
+          detail: "今は引き方が1通りだけです",
         },
       };
     }
@@ -478,17 +534,18 @@ export const shikakuTutorial: Tutorial<
   ],
   steps,
   freePlay: {
-    headline: "残りも余りなく切り分けます",
-    detail: "四角を引くたびに\nほかの数字の引き方が減ります",
+    headline: "残りのマスも四角に切り分けます",
+    detail:
+      "引くたびにほかの数字の引き方が減ります\n引いた四角は押すと消えます",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番も引き方が1つだけの数字から\n引くと進められます",
+      detail: "本番でも引き方が1通りだけの\n数字を探して引いていきます",
     },
     play: {
       headline: "完成です",
-      detail: "プレイ中の盤面と同じルールです",
+      detail: "プレイ中の盤面も同じルールで切り分けます",
     },
   },
   start() {
@@ -506,7 +563,7 @@ export const shikakuTutorial: Tutorial<
 /** 解き終えた後に振り返る、覚えたこと。 */
 export const shikakuTutorialRecap: readonly string[] = [
   ...shikakuTutorial.rules.map(({ label }) => label),
-  "盤面を余りなく切り分けます",
+  "盤面を余りなく四角に切り分けます",
 ];
 
 export const _private = { listPlacements };
