@@ -106,7 +106,7 @@ function findNearestEdge(grid: LoopPuzzleGrid, point: BoardPoint): number {
  * マスの中央から、どの辺とも言えないとみなす距離。
  * 点の間隔 39.5px（iPhone 16 相当の 8×10）で、辺の中央を狙う指が標準偏差 8px でぶれても、何も選ばない割合が 1% に収まる最大の値。
  */
-export const CELL_CENTER_NEUTRAL_RADIUS = 0.088;
+const CELL_CENTER_NEUTRAL_RADIUS = 0.088;
 
 function isAroundCellCenter(
   { columns, rows }: LoopPuzzleGrid,
@@ -123,9 +123,22 @@ function isAroundCellCenter(
   );
 }
 
+/**
+ * 点から、どの辺とも言えないとみなす距離。
+ * `CELL_CENTER_NEUTRAL_RADIUS` と同じ指のぶれで、マスの中央と合わせて何も選ばない割合が 1.5% に収まる最大の値。
+ */
+const DOT_NEUTRAL_RADIUS = 0.065;
+
+function isOnDot(grid: LoopPuzzleGrid, point: BoardPoint): boolean {
+  const { x, y } = getDotPoint(grid, findNearestDot(grid, point));
+  return Math.hypot(point.x - x, point.y - y) < DOT_NEUTRAL_RADIUS;
+}
+
 export function findPressedEdge(
   grid: LoopPuzzleGrid,
   point: BoardPoint,
 ): number | null {
-  return isAroundCellCenter(grid, point) ? null : findNearestEdge(grid, point);
+  return isAroundCellCenter(grid, point) || isOnDot(grid, point)
+    ? null
+    : findNearestEdge(grid, point);
 }

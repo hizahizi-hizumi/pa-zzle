@@ -68,12 +68,12 @@ function getInput(): Element {
 }
 
 /** 点の間隔を 1 とした座標を、画面の座標へ直す。押せる範囲は端の点から 0.5 だけ外側まである。 */
-function at(x: number, y: number) {
+function at(x: number, y: number, spacing = SPACING_PX) {
   return {
     pointerId: 1,
     isPrimary: true,
-    clientX: (x + 0.5) * SPACING_PX,
-    clientY: (y + 0.5) * SPACING_PX,
+    clientX: (x + 0.5) * spacing,
+    clientY: (y + 0.5) * spacing,
   };
 }
 
@@ -110,11 +110,15 @@ function listClues(): string[] {
   );
 }
 
+function setSpacing(spacing: number) {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 4 * spacing, 3 * spacing),
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
-    new DOMRect(0, 0, 4 * SPACING_PX, 3 * SPACING_PX),
-  );
+  setSpacing(SPACING_PX);
 });
 
 afterEach(() => {
@@ -174,6 +178,53 @@ describe("LoopPuzzleBoard", () => {
       expect(callbacks.onMoveStroke.mock.calls).toEqual([[1], [2], [6]]);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
       expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      ["狭い盤", 39.5, 0.55],
+      ["広い盤", 63, 0.48],
+    ])(
+      "%s で、隣の点に届く前に離しても、押した辺ではなく、なぞった向きの辺に引くこと",
+      (_, spacing, distance) => {
+        setSpacing(spacing);
+        fireEvent.pointerDown(getInput(), at(1, 0.95, spacing));
+        fireEvent.pointerMove(getInput(), at(1 + distance, 1, spacing));
+        const highlightedEdge = getHighlightedEdge();
+        fireEvent.pointerUp(getInput(), at(1 + distance, 1, spacing));
+
+        expect(highlightedEdge).toBe("4");
+        expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(5);
+        expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(6);
+        expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
+        expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      },
+    );
+
+    test("斜めに動いて離したら、どの辺も変えないこと", () => {
+      fireEvent.pointerDown(getInput(), at(1, 1));
+      fireEvent.pointerUp(getInput(), at(1.45, 1.4));
+
+      expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+    });
+
+    test("押している間に指が少しずれても、押した辺を進めること", () => {
+      fireEvent.pointerDown(getInput(), at(1.5, 1));
+      fireEvent.pointerUp(getInput(), at(1.9, 1.2));
+
+      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        4,
+        "forward",
+      );
+    });
+
+    test("点の真上から始めても、なぞった線を引くこと", () => {
+      fireEvent.pointerDown(getInput(), at(1, 1));
+      fireEvent.pointerMove(getInput(), at(1.7, 1));
+      fireEvent.pointerUp(getInput(), at(2, 1));
+
+      expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(5);
+      expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(6);
     });
 
     test("なぞりの途中で指を取られたら、そこまでで終えること", () => {

@@ -28,9 +28,11 @@ import {
   toBoardPoint,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import {
+  findSwipedDots,
   hasLeftDot,
   listDotsToward,
   listTracedDots,
+  SWIPE_DISTANCE_PX,
   TRACE_RELEASE_ADVANCE,
   TRACE_START_DISTANCE_PX,
 } from "@/games/loop-puzzle/ui/board/finger-trace";
@@ -78,7 +80,7 @@ type Press = {
   pointerId: number;
   clientX: number;
   clientY: number;
-  /** 最後に見た指の位置。 */
+  /** なぞりとみなすまでは押した所。みなした後は、最後に見た指の位置。 */
   point: BoardPoint;
   startDot: number;
   /** 続けて押した2回目を同じ辺に向けた後の、離すと変わる辺。 */
@@ -197,6 +199,28 @@ export function LoopPuzzleBoard({
     );
   }
 
+  function hasSwiped(
+    press: Press,
+    { clientX, clientY }: ReactPointerEvent<HTMLDivElement>,
+  ): boolean {
+    return (
+      Math.hypot(clientX - press.clientX, clientY - press.clientY) >=
+      SWIPE_DISTANCE_PX
+    );
+  }
+
+  function finishSwipe(press: Press, point: BoardPoint) {
+    previousTapRef.current = null;
+    const dots = findSwipedDots(board, press.point, point);
+    if (dots === null) {
+      return;
+    }
+    const [start, end] = dots;
+    onBeginStroke(start);
+    onMoveStroke(end);
+    onEndStroke();
+  }
+
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const press = pressRef.current;
     if (press === null) {
@@ -211,6 +235,12 @@ export function LoopPuzzleBoard({
     const point = readPoint(event);
     if (press.tracedDot === null) {
       if (!hasStartedTrace(press, point, event)) {
+        if (hasSwiped(press, event)) {
+          const dots = findSwipedDots(board, press.point, point);
+          setHighlightedEdge(dots && findLoopPuzzleEdgeBetween(board, ...dots));
+        } else {
+          setHighlightedEdge(press.tappedEdge);
+        }
         return;
       }
       setHighlightedEdge(null);
@@ -257,7 +287,12 @@ export function LoopPuzzleBoard({
     if (event.pointerType !== "mouse") {
       setHighlightedEdge(null);
     }
-    if (!interactionDisabled && press.tappedEdge !== null) {
+    if (interactionDisabled) {
+      return;
+    }
+    if (hasSwiped(press, event)) {
+      finishSwipe(press, readPoint(event));
+    } else if (press.tappedEdge !== null) {
       onCycleEdge(press.tappedEdge, "forward");
     }
   }

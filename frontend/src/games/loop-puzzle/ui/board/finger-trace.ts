@@ -6,6 +6,7 @@ import {
 import {
   type BoardPoint,
   clampToDots,
+  findNearestDot,
   getDotPoint,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 
@@ -18,14 +19,54 @@ export const TRACE_RELEASE_ADVANCE = 0.5;
 /** 押した所からこの長さだけ動くまでは、押している途中の指のずれとみなす。 */
 export const TRACE_START_DISTANCE_PX = 16;
 
+/**
+ * 隣の点に届かずに離しても、これだけ動いていれば、押したのではなく動いた向きへ引いたとみなす。
+ * 押している間に縦横それぞれ標準偏差 6px で指が動く人が、引いたことになる割合を 1% 以内に保つ値。
+ */
+export const SWIPE_DISTANCE_PX = 19;
+
+/** 縦横の小さい方の動きが、大きい方のこの割合を超えたら、向きが決まらないとみなす。 */
+const SWIPE_DIAGONAL_RATIO = 0.7;
+
 /** 速く動いた指が間の点を飛ばさないよう、前の位置からの動きをこの間隔で補う。 */
 const TRACE_SAMPLE_STEP = 1 / 6;
+
+const unitByDirection = {
+  up: { x: 0, y: -1 },
+  right: { x: 1, y: 0 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+} as const satisfies Record<LoopPuzzleDirection, BoardPoint>;
 
 function getDominantDirection(dx: number, dy: number): LoopPuzzleDirection {
   if (Math.abs(dx) >= Math.abs(dy)) {
     return dx > 0 ? "right" : "left";
   }
   return dy > 0 ? "down" : "up";
+}
+
+/** 短く動いた指がなぞった1本を、始めの点と終わりの点で返す。向きが決まらなければ `null`。 */
+export function findSwipedDots(
+  grid: LoopPuzzleGrid,
+  from: BoardPoint,
+  to: BoardPoint,
+): readonly [number, number] | null {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distances = [Math.abs(dx), Math.abs(dy)];
+  if (Math.min(...distances) > Math.max(...distances) * SWIPE_DIAGONAL_RATIO) {
+    return null;
+  }
+  const direction = getDominantDirection(dx, dy);
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  const { x: unitX, y: unitY } = unitByDirection[direction];
+  // 引く辺の始めの点は、動きの真ん中から、動いた向きの逆へ半間隔戻った所の近くにある。
+  const start = findNearestDot(grid, {
+    x: middle.x - unitX / 2,
+    y: middle.y - unitY / 2,
+  });
+  const end = getLoopPuzzleNeighborDot(grid, start, direction);
+  return end === null ? null : [start, end];
 }
 
 export function hasLeftDot(

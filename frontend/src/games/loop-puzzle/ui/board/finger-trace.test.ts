@@ -1,4 +1,5 @@
 import {
+  findSwipedDots,
   hasLeftDot,
   listDotsToward,
   listTracedDots,
@@ -25,6 +26,21 @@ describe("listDotsToward", () => {
     ["盤の外", { x: 0, y: -0.9 }, TRACE_ADVANCE, []],
   ])("%s まで動いたときに進む点を返すこと", (_, point, advance, expected) => {
     const dots = listDotsToward(grid, 0, point, advance);
+
+    expect(dots).toEqual(expected);
+  });
+});
+
+describe("findSwipedDots", () => {
+  test.each([
+    ["点から右へ短く", { x: 1, y: 1 }, { x: 1.48, y: 1.1 }, [5, 6]],
+    ["点から上へ短く", { x: 1.1, y: 1 }, { x: 1, y: 0.6 }, [5, 1]],
+    ["辺の途中から左へ", { x: 0.45, y: 0 }, { x: 0.05, y: 0.1 }, [1, 0]],
+    ["辺の終わり寄りから右へ", { x: 0.55, y: 0 }, { x: 0.9, y: 0 }, [0, 1]],
+    ["斜めに動いて向きが決まらない", { x: 1, y: 1 }, { x: 1.4, y: 1.3 }, null],
+    ["盤の外へ", { x: 0, y: 1 }, { x: -0.45, y: 1 }, null],
+  ] as const)("%s なぞった1本を返すこと", (_, from, to, expected) => {
+    const dots = findSwipedDots(grid, from, to);
 
     expect(dots).toEqual(expected);
   });

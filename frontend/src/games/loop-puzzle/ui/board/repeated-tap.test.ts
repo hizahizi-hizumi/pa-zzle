@@ -23,7 +23,16 @@ describe("resolveTappedEdge", () => {
     expect(edge).toBe(3);
   });
 
-  test("最初の1回は、いちばん近い辺にすること", () => {
+  test("前がどの辺とも言えない所なら、続けて押した辺をそのまま返すこと", () => {
+    const edge = resolveTappedEdge(
+      { ...previous, edge: null },
+      { ...previous, edge: 7, timeStamp: 1_150 },
+    );
+
+    expect(edge).toBe(7);
+  });
+
+  test("最初の1回は、押した辺をそのまま返すこと", () => {
     const edge = resolveTappedEdge(null, { ...previous, edge: 7 });
 
     expect(edge).toBe(7);
