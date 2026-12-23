@@ -20,6 +20,9 @@ type KotobaAteInputOptions = {
 
 export type KotobaAteInput = {
   pendingRomaji: string;
+  erasable: boolean;
+  /** 「決定」を押せば、文字の足りた言葉になるか。 */
+  complete: boolean;
   pressKana: (kana: string) => void;
   erase: () => void;
   changeForm: () => void;
@@ -177,6 +180,10 @@ export function useKotobaAteInput({
 
   return {
     pendingRomaji,
+    erasable: draft !== "" || pendingRomaji !== "",
+    complete:
+      draft.length + finishKotobaAteRomaji(pendingRomaji).length ===
+      KOTOBA_ATE_WORD_LENGTH,
     pressKana,
     erase,
     changeForm,

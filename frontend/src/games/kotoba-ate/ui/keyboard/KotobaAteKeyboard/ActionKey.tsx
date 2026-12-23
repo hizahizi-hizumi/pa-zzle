@@ -3,7 +3,7 @@ import type { KeyPressHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press"
 import { cn } from "@/lib/utils";
 
 type ActionKeyProps = {
-  tone: "edit" | "edit-idle" | "submit" | "submit-ready" | "start";
+  tone: "edit" | "edit-idle" | "submit" | "submit-ready";
   disabled?: boolean;
   handlers: KeyPressHandlers;
   children: ReactNode;
@@ -17,7 +17,6 @@ const toneClassNames = {
     "bg-[#6d727a] text-[#d9dbde] shadow-[0_1px_0_#565a61] active:brightness-90",
   "submit-ready":
     "bg-[#23262b] text-white shadow-[0_1px_0_#000] active:brightness-90",
-  start: "bg-[#23262b] text-white shadow-[0_1px_0_#000] active:brightness-90",
 } as const satisfies Record<ActionKeyProps["tone"], string>;
 
 export function ActionKey({
@@ -33,7 +32,7 @@ export function ActionKey({
       disabled={disabled}
       aria-disabled={tone === "edit-idle" || undefined}
       className={cn(
-        "relative flex h-(--action-height) min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-[4px] font-bold font-sans text-[1rem] [&>svg]:size-4",
+        "relative flex h-(--action-height) min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-[4px] font-bold font-sans text-(length:--key-text) [&>svg]:size-[1em]",
         toneClassNames[tone],
       )}
       {...handlers}

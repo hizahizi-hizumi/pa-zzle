@@ -7,8 +7,8 @@ import {
 import {
   FlapFace,
   type FlapFaceTone,
-} from "@/games/kotoba-ate/ui/board/KotobaAteWordRow/KotobaAteFlap/FlapFace";
-import { turnFlap } from "@/games/kotoba-ate/ui/board/KotobaAteWordRow/KotobaAteFlap/turn-flap";
+} from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWordRow/KotobaAteFlap/FlapFace";
+import { turnFlap } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWordRow/KotobaAteFlap/turn-flap";
 import { cn } from "@/lib/utils";
 
 type KotobaAteFlapProps = {
@@ -47,7 +47,12 @@ export function KotobaAteFlap({
 
   if (shown.kana !== kana || shown.mark !== mark) {
     setShown({ kana, mark, tone });
-    setTurn({ id: (turn?.id ?? 0) + 1, from: shown });
+    // 色が付く板は、最後の文字を入れるのと同時に決定しても、入れた文字の面からめくる。
+    const marksWord = shown.mark === undefined && mark !== undefined;
+    setTurn({
+      id: (turn?.id ?? 0) + 1,
+      from: marksWord ? { kana, tone: "input" } : shown,
+    });
   } else if (shown.tone !== tone) {
     setShown({ kana, mark, tone });
   }
@@ -77,7 +82,7 @@ export function KotobaAteFlap({
     <span
       role="img"
       aria-label={label}
-      className="relative block rounded-[3px] h-(--flap-height) w-(--flap-width) font-bold font-sans text-[length:calc(var(--flap-height)*0.74)] leading-none [perspective:12rem]"
+      className="relative block rounded-[3px] h-(--flap-height) w-(--flap-width) font-bold font-sans text-[length:calc(var(--flap-height)*0.74)] leading-none [perspective:calc(var(--flap-height)*3.7)]"
     >
       <FlapFace
         kana={kana === "" ? pendingRomaji : kana}

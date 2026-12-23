@@ -42,10 +42,12 @@ export function KanaKey({
   const [sharedMark] = formMarks.size === 1 ? formMarks : [];
   const keySurface = getAppearance(sharedMark).surface;
 
+  // 丸は「ぽ」のように幅のある字の濁点・半濁点も収まる大きさにし、背の低いキーでは、キーの縁で欠けない大きさまで縮める。
   function renderKana(
     form: KotobaAteKana,
     className: string,
     discKanaClassName: string,
+    discClassName: string,
   ) {
     const mark = kanaMarks.get(form);
     const appearance = getAppearance(mark);
@@ -64,8 +66,8 @@ export function KanaKey({
         {appearance.disc ? (
           <span
             className={cn(
-              // 「ぽ」のように幅のある字の濁点・半濁点も収まる大きさ。背の低いキーでは、キーの縁で欠けない大きさにする。
-              "absolute size-[min(1.38em,calc(var(--key-height)*0.6))] rounded-full",
+              "absolute rounded-full",
+              discClassName,
               appearance.disc,
             )}
           />
@@ -91,16 +93,18 @@ export function KanaKey({
     >
       {renderKana(
         kana,
-        "h-[54%] w-[1.625rem] font-bold text-[1.0625rem]",
-        "text-[1rem]",
+        "h-[54%] w-[calc(var(--key-text)*1.625)] font-bold text-[length:calc(var(--key-text)*1.0625)]",
+        "text-(length:--key-text)",
+        "size-[min(1.38em,calc(var(--key-height)*0.6))]",
       )}
       {otherForms.length > 0 ? (
         <span className="flex h-[38%] gap-px">
           {otherForms.map((form) =>
             renderKana(
               form,
-              "w-[0.9375rem] font-semibold text-[0.8125rem]",
-              "text-[0.71875rem]",
+              "w-[calc(var(--key-text)*0.9375)] font-semibold text-[length:calc(var(--key-text)*0.8125)]",
+              "text-[length:calc(var(--key-text)*0.71875)]",
+              "size-[min(1.38em,calc(var(--key-height)*0.42))]",
             ),
           )}
         </span>

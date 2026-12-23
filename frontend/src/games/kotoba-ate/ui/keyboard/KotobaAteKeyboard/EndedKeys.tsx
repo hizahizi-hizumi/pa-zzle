@@ -21,11 +21,11 @@ export function EndedKeys({ onReplay, onStartNewProblem }: EndedKeysProps) {
       className="grid grid-cols-2 gap-2"
       onPointerDownCapture={ignoreUnsettledPress}
     >
-      <ActionKey tone="start" handlers={replayHandlers}>
+      <ActionKey tone="edit" handlers={replayHandlers}>
         <replay.icon />
         {replay.label}
       </ActionKey>
-      <ActionKey tone="start" handlers={startNewProblemHandlers}>
+      <ActionKey tone="edit" handlers={startNewProblemHandlers}>
         <startNewProblem.icon />
         {startNewProblem.label}
       </ActionKey>

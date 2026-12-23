@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import { ChangeFormKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormKey";
 import { EndedKeys } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/EndedKeys";
@@ -39,6 +38,8 @@ type KotobaAteKeyboardProps = {
   draft: string;
   /** 「消す」で消せる文字があるか。 */
   erasable: boolean;
+  /** 「決定」を押せば、文字の足りた言葉になるか。 */
+  complete: boolean;
   interactionDisabled: boolean;
   ended: boolean;
   onPressKana: (kana: KotobaAteKana) => void;
@@ -66,6 +67,7 @@ export function KotobaAteKeyboard({
   kanaMarks,
   draft,
   erasable,
+  complete,
   interactionDisabled,
   ended,
   onPressKana,
@@ -123,11 +125,7 @@ export function KotobaAteKeyboard({
         return (
           <ActionKey
             key={name}
-            tone={
-              draft.length === KOTOBA_ATE_WORD_LENGTH
-                ? "submit-ready"
-                : "submit"
-            }
+            tone={complete ? "submit-ready" : "submit"}
             disabled={interactionDisabled}
             handlers={submitHandlers}
             overlay={overlay}
@@ -150,7 +148,11 @@ export function KotobaAteKeyboard({
               "--action-height": figure.size.actionHeight,
             } as CSSProperties)
       }
-      className="grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [@media(max-height:600px)]:[--action-height:2.25rem] [@media(max-height:600px)]:[--key-height:2rem]"
+      className={cn(
+        "grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [--key-text:1rem] [@media(max-height:600px)]:[--action-height:2.25rem] [@media(max-height:600px)]:[--key-height:2rem]",
+        figure === undefined &&
+          "lg:landscape:[--action-height:3.5rem] lg:landscape:[--key-height:3.25rem] lg:landscape:[--key-text:1.1875rem] 2xl:landscape:[--action-height:4.5rem] 2xl:landscape:[--key-height:4.25rem] 2xl:landscape:[--key-text:1.5rem]",
+      )}
     >
       {columns.length === 0 ? null : (
         <div

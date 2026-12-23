@@ -12,9 +12,15 @@ import {
   type KotobaAteMarkedWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
+import {
+  BOARD_FRAME_WIDTH,
+  boardFrameStyle,
+  FLAP_ASPECT_RATIO,
+  getBoardFrameHeight,
+} from "@/games/kotoba-ate/ui/board/board-frame";
 import type { KotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 import { AnswerSpellingPlate } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/AnswerSpellingPlate";
-import { KotobaAteWordRow } from "@/games/kotoba-ate/ui/board/KotobaAteWordRow";
+import { KotobaAteWordRow } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWordRow";
 import {
   liftRejectedFlaps,
   listRejectedFlaps,
@@ -45,15 +51,16 @@ type KotobaAteBoardProps = {
 
 const rowCount = KOTOBA_ATE_GUESS_LIMIT + 1;
 
-const boardStyle = {
-  "--board-rows": rowCount,
-  "--board-columns": KOTOBA_ATE_WORD_LENGTH,
-} as CSSProperties;
+const playFlapHeight = `min(var(--flap-height-limit), (100cqh - ${getBoardFrameHeight(rowCount, true)}) / ${rowCount})`;
 
 function getBoardStyle(figure: KotobaAteBoardFigure | undefined) {
-  return figure === undefined
-    ? boardStyle
-    : ({ ...boardStyle, "--flap-height": figure.flapHeight } as CSSProperties);
+  return {
+    ...boardFrameStyle,
+    "--flap-height": figure?.flapHeight ?? playFlapHeight,
+    // 横に並べた盤面では、幅が狭いときも板を横長に保つ。
+    "--flap-height-in-shape": `calc((100cqw - ${BOARD_FRAME_WIDTH}) / ${KOTOBA_ATE_WORD_LENGTH * FLAP_ASPECT_RATIO})`,
+    "--flap-width": `min(var(--flap-height) * ${FLAP_ASPECT_RATIO}, (100cqw - ${BOARD_FRAME_WIDTH}) / ${KOTOBA_ATE_WORD_LENGTH})`,
+  } as CSSProperties;
 }
 
 const rowIndexes = Array.from({ length: rowCount }, (_, index) => index);
@@ -125,7 +132,11 @@ export function KotobaAteBoard({
       {...(figure?.spotlighting && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className="flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--board-padding:0.375rem] [--flap-gap:3px] [--flap-height:min(3.25rem,calc((100cqh-2*var(--board-padding)-var(--notice-height)-var(--board-rows)*var(--flap-gap))/var(--board-rows)))] [--flap-width:min(calc(var(--flap-height)*1.6),calc((100cqw-2*var(--board-padding)-2*var(--label-width)-(var(--board-columns)+1)*var(--flap-gap))/var(--board-columns)))] [--label-width:1.75rem] [--notice-height:1.5rem] [--word-width:calc(var(--board-columns)*(var(--flap-width)+var(--flap-gap))-var(--flap-gap))]"
+      className={cn(
+        "flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--flap-height-limit:3.25rem] [--word-width:calc(var(--board-columns)*(var(--flap-width)+var(--flap-gap))-var(--flap-gap))]",
+        figure === undefined &&
+          "sm:landscape:[--flap-height-limit:var(--flap-height-in-shape)]",
+      )}
     >
       <div className="relative flex flex-col gap-(--flap-gap)">
         {rowIndexes
@@ -143,6 +154,7 @@ export function KotobaAteBoard({
                   aria-hidden="true"
                   className={cn(
                     "w-(--label-width) text-center font-sans text-[0.75rem] tabular-nums",
+                    figure === undefined && "lg:landscape:text-[0.875rem]",
                     isInputRow ? "text-[#f4f1e8]" : "text-[#9aa0a8]",
                   )}
                 >
@@ -181,8 +193,8 @@ export function KotobaAteBoard({
         role="status"
         aria-label="お知らせ"
         className={cn(
-          "flex h-(--notice-height) items-center justify-center whitespace-nowrap font-bold font-sans text-[0.9375rem] leading-none",
-          notice?.tone === "ended" ? "text-[#f4f1e8]" : "text-[#ffc069]",
+          "flex h-(--notice-height) items-center justify-center whitespace-nowrap font-bold font-sans text-[#f4f1e8] text-[0.9375rem] leading-none",
+          figure === undefined && "lg:landscape:text-[1.125rem]",
           figure?.showsNotice === false && "sr-only",
         )}
       >

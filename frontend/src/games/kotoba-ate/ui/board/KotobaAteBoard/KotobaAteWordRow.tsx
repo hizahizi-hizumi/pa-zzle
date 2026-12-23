@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from "react";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { getRevealStartMs } from "@/games/kotoba-ate/ui/board/board-timing";
-import { KotobaAteFlap } from "@/games/kotoba-ate/ui/board/KotobaAteWordRow/KotobaAteFlap";
+import { KotobaAteFlap } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWordRow/KotobaAteFlap";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 
 type KotobaAteWordRowProps = {

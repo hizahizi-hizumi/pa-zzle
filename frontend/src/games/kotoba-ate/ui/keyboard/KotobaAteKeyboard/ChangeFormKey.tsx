@@ -45,9 +45,12 @@ export function ChangeFormKey({
       handlers={handlers}
       overlay={overlay}
     >
-      <span className="flex flex-col items-center gap-0.5 text-[0.9375rem] leading-none">
+      <span className="flex flex-col items-center gap-0.5 text-[length:calc(var(--key-text)*0.9375)] leading-none">
         <ChangeFormLabel />
-        <span aria-hidden="true" className="font-normal text-[0.8125rem]">
+        <span
+          aria-hidden="true"
+          className="font-normal text-[length:calc(var(--key-text)*0.8125)]"
+        >
           {shownKana}→{getNextKotobaAteKanaForm(shownKana)}
         </span>
       </span>

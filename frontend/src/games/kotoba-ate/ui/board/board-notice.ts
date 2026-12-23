@@ -8,7 +8,6 @@ export const EXHAUSTED_NOTICE_LABEL = "回数切れ";
 
 export type KotobaAteBoardNotice = {
   text: string;
-  tone: "input" | "ended";
   conveyedByMotion: boolean;
 };
 
@@ -30,19 +29,14 @@ export function getKotobaAteBoardNotice({
   ended: boolean;
 }): KotobaAteBoardNotice | null {
   if (ended) {
-    return {
-      text: EXHAUSTED_NOTICE_LABEL,
-      tone: "ended",
-      conveyedByMotion: false,
-    };
+    return { text: EXHAUSTED_NOTICE_LABEL, conveyedByMotion: false };
   }
   if (waitingForDictionary) {
-    return { text: "辞書を読み込み中", tone: "input", conveyedByMotion: false };
+    return { text: "辞書を読み込み中", conveyedByMotion: false };
   }
   return operation?.type === "rejected"
     ? {
         text: rejectionNotices[operation.reason],
-        tone: "input",
         // 空いた板か、埋まった板だけが動くので、足りないことと入りきらないことは動きで分かる。
         conveyedByMotion:
           operation.reason === "incomplete" || operation.reason === "full",

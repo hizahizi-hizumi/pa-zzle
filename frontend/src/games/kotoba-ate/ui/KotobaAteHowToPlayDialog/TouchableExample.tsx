@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
+import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
@@ -97,6 +98,7 @@ export function TouchableExample({
             kanaMarks={kanaMarks}
             draft={draft}
             erasable={draft !== ""}
+            complete={draft.length === KOTOBA_ATE_WORD_LENGTH}
             interactionDisabled={interactionDisabled}
             ended={false}
             onPressKana={input.appendKana}

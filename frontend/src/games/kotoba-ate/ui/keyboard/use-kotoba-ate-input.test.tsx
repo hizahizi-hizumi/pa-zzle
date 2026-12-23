@@ -164,6 +164,20 @@ describe("useKotobaAteInput", () => {
     });
   });
 
+  test.each([
+    ["4文字目が n のまま", ["n"], true],
+    ["4文字目が k のまま", ["k"], false],
+  ])("%sの言葉を、決定できるかで見分けること", (_, keys, expected) => {
+    const result = renderInput({
+      draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH - 1),
+    });
+    pressKeys(keys);
+
+    const { complete } = result.current;
+
+    expect(complete).toBe(expected);
+  });
+
   describe("打ちかけの英字が無い場合", () => {
     beforeEach(() => {
       renderInput({ draft: "か" });

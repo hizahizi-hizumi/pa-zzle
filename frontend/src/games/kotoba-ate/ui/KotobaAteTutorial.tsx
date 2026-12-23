@@ -20,12 +20,11 @@ import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import { everyWord } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { loadKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words-loader";
+import { useKotobaAteDictionary } from "@/games/kotoba-ate/play/use-kotoba-ate-dictionary";
 import {
   findKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
 } from "@/games/kotoba-ate/puzzle/rules";
-import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
   describeKotobaAteTutorialFreePlay,
   findKotobaAteTutorialHint,
@@ -36,10 +35,12 @@ import {
   type KotobaAteTutorialBoardState,
   type KotobaAteTutorialFlap,
   type KotobaAteTutorialKey,
+  type KotobaAteTutorialMove,
   type KotobaAteTutorialRuleId,
   kotobaAteTutorial,
   listKotobaAteTutorialMarkedWords,
 } from "@/games/kotoba-ate/tutorial/tutorial";
+import { getBoardFrameHeight } from "@/games/kotoba-ate/ui/board/board-frame";
 import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
@@ -116,18 +117,16 @@ const keyboardSize = {
 /** 下のキーを指す指が一言に重ならないよう、キーの下に空ける高さ。 */
 const KEYBOARD_BOTTOM_ROOM = "0.5rem";
 
-/** 盤面のうち、板のほかが取る高さ（上下の余白とすき間）。 */
-const BOARD_FRAME_HEIGHT = "1.5rem";
-
 function getFlapHeight(showsKeyboard: boolean): string {
   const keyboardRoom = showsKeyboard
     ? `var(--tutorial-keyboard-height) + 0.75rem + ${KEYBOARD_BOTTOM_ROOM}`
     : "0px";
-  return `min(3.25rem, calc((100cqh - (${keyboardRoom}) - ${BOARD_FRAME_HEIGHT}) / ${SHOWN_ROW_COUNT}))`;
+  return `min(3.25rem, calc((100cqh - (${keyboardRoom}) - ${getBoardFrameHeight(SHOWN_ROW_COUNT, false)}) / ${SHOWN_ROW_COUNT}))`;
 }
 
 function createOperation(
   { boardState }: KotobaAteTutorialProgress,
+  previousMove: KotobaAteTutorialMove | null,
   id: number,
 ): KotobaAteOperation | null {
   const { lastMove } = boardState;
@@ -140,7 +139,9 @@ function createOperation(
         id,
         type: "rejected",
         reason: lastMove.reason,
-        changesNotice: true,
+        changesNotice:
+          previousMove?.type !== "rejected" ||
+          previousMove.reason !== lastMove.reason,
       };
     case "submitted":
     case "exhausted":
@@ -229,7 +230,7 @@ export function KotobaAteTutorial({
   const [returnCount, setReturnCount] = useState(0);
   // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
-  const acceptedWordsRef = useRef<KotobaAteAcceptedWords | null>(null);
+  const dictionary = useKotobaAteDictionary();
   const keyboardAreaRef = useRef<HTMLElement | null>(null);
 
   const finish: TutorialFinish = playStart
@@ -286,14 +287,9 @@ export function KotobaAteTutorial({
     if (!open) {
       return;
     }
-    loadKotobaAteAcceptedWords().then(
-      (acceptedWords) => {
-        acceptedWordsRef.current = acceptedWords;
-      },
-      // 決定した時に、もう一度読み込む。
-      function ignoreUntilSubmitted() {},
-    );
-  }, [open]);
+    // 読めなければ、決定した時にもう一度読み込む。
+    dictionary.load().catch(function ignoreUntilSubmitted() {});
+  }, [open, dictionary]);
 
   useEffect(() => {
     if (held === null) {
@@ -406,7 +402,11 @@ export function KotobaAteTutorial({
       next,
       moved || submitted ? { progress: next, shown: latest, message } : null,
     );
-    const nextOperation = createOperation(next, nextOperationIdRef.current++);
+    const nextOperation = createOperation(
+      next,
+      latest.boardState.lastMove,
+      nextOperationIdRef.current++,
+    );
     setOperation(nextOperation);
     if (nextOperation?.type === "submitted") {
       setLatestSubmissionId(nextOperation.id);
@@ -425,21 +425,20 @@ export function KotobaAteTutorial({
       !awaitingStep &&
       (latestStep === null || latestStep.answer.type === "submit") &&
       findKotobaAteDraftRejection(problem, puzzleState, everyWord) === null;
-    if (acceptedWordsRef.current !== null || !needsDictionary) {
+    const loadedWords = dictionary.getLoaded();
+    if (loadedWords !== null || !needsDictionary) {
       perform({
         type: "submit",
-        acceptedWords: acceptedWordsRef.current ?? everyWord,
+        acceptedWords: loadedWords ?? everyWord,
       });
       return;
     }
     setWaitingForDictionary(true);
     setDictionaryFailedProgress(null);
-    loadKotobaAteAcceptedWords()
+    dictionary
+      .load()
       .then(
-        (loadedWords) => {
-          acceptedWordsRef.current = loadedWords;
-          perform({ type: "submit", acceptedWords: loadedWords });
-        },
+        (acceptedWords) => perform({ type: "submit", acceptedWords }),
         function tellFailure() {
           setDictionaryFailedProgress(latest);
         },
@@ -524,13 +523,21 @@ export function KotobaAteTutorial({
 
   // 文字のキーは小さく、指が中の小さい文字と隣のキーを隠すので、輪郭だけにする。
   function renderCue({ type }: KotobaAteTutorialKey): ReactNode {
+    if (type !== "kana") {
+      return (
+        <TutorialCue
+          kind="pointer"
+          placement="center"
+          recallId={recallId}
+          ground="light"
+        />
+      );
+    }
+    // キーの中の小さい文字と色の丸に枠を重ねないよう、キーの外側に描く。
     return (
-      <TutorialCue
-        kind={type === "kana" ? "mark" : "pointer"}
-        placement="center"
-        recallId={recallId}
-        ground="light"
-      />
+      <span className="pointer-events-none absolute -inset-0.5 z-10 rounded-[6px]">
+        <TutorialCue kind="mark" recallId={recallId} ground="light" />
+      </span>
     );
   }
 
@@ -603,10 +610,8 @@ export function KotobaAteTutorial({
                   <KotobaAteKeyboard
                     kanaMarks={kanaMarks}
                     draft={boardState.puzzleState.draft}
-                    erasable={
-                      boardState.puzzleState.draft !== "" ||
-                      input.pendingRomaji !== ""
-                    }
+                    erasable={input.erasable}
+                    complete={input.complete}
                     interactionDisabled={interactionDisabled}
                     ended={false}
                     onPressKana={input.pressKana}

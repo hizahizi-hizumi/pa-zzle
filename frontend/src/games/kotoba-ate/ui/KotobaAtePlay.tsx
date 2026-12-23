@@ -116,45 +116,49 @@ export function KotobaAtePlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
-        <KotobaAteClearAnimation
-          active={progress === "clearing"}
-          startDelayMs={REVEAL_SETTLED_MS}
-          onComplete={onClearAnimationComplete}
-        >
-          <KotobaAteBoard
-            markedWords={markedWords}
-            latestWordRevealed={reveal.settled}
+      {/* 広い画面の main の縦横比は、高さいっぱいの盤面の縦横比に合わせる。 */}
+      <div className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row sm:landscape:items-center sm:landscape:justify-center sm:landscape:gap-4 sm:landscape:px-4 sm:landscape:pb-2 lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6">
+        <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size] sm:landscape:aspect-[24/25] sm:landscape:h-full sm:landscape:min-w-0 sm:landscape:flex-[0_1_auto] sm:landscape:px-0">
+          <KotobaAteClearAnimation
+            active={progress === "clearing"}
+            startDelayMs={REVEAL_SETTLED_MS}
+            onComplete={onClearAnimationComplete}
+          >
+            <KotobaAteBoard
+              markedWords={markedWords}
+              latestWordRevealed={reveal.settled}
+              draft={draft}
+              pendingRomaji={input.pendingRomaji}
+              interactionDisabled={interactionDisabled}
+              operation={operation}
+              notice={getKotobaAteBoardNotice({
+                operation,
+                waitingForDictionary,
+                ended,
+              })}
+              clearedAnswerSpelling={
+                progress === "playing" ? null : answerSpelling
+              }
+            />
+          </KotobaAteClearAnimation>
+        </main>
+        <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-2 pb-1 sm:landscape:mx-0 sm:landscape:w-1/2 sm:landscape:p-0 lg:landscape:w-[44%] lg:landscape:max-w-lg 2xl:landscape:max-w-2xl">
+          <KotobaAteKeyboard
+            kanaMarks={kanaMarks}
             draft={draft}
-            pendingRomaji={input.pendingRomaji}
+            erasable={input.erasable}
+            complete={input.complete}
             interactionDisabled={interactionDisabled}
-            operation={operation}
-            notice={getKotobaAteBoardNotice({
-              operation,
-              waitingForDictionary,
-              ended,
-            })}
-            clearedAnswerSpelling={
-              progress === "playing" ? null : answerSpelling
-            }
+            ended={ended}
+            onPressKana={input.pressKana}
+            onChangeForm={input.changeForm}
+            onErase={input.erase}
+            onSubmit={input.submit}
+            onReplay={handleReplay}
+            onStartNewProblem={onStartNewProblem}
           />
-        </KotobaAteClearAnimation>
-      </main>
-      <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-2 pb-1">
-        <KotobaAteKeyboard
-          kanaMarks={kanaMarks}
-          draft={draft}
-          erasable={draft !== "" || input.pendingRomaji !== ""}
-          interactionDisabled={interactionDisabled}
-          ended={ended}
-          onPressKana={input.pressKana}
-          onChangeForm={input.changeForm}
-          onErase={input.erase}
-          onSubmit={input.submit}
-          onReplay={handleReplay}
-          onStartNewProblem={onStartNewProblem}
-        />
-      </footer>
+        </footer>
+      </div>
     </GamePlayFrame>
   );
 }

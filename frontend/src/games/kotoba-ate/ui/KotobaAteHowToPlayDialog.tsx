@@ -53,6 +53,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
+import { formatDurationInWords } from "@/lib/format-elapsed-time";
 
 type KotobaAteHowToPlayDialogProps = {
   open: boolean;
@@ -84,11 +85,9 @@ const targetGuessCountMax = Math.max(...targetGuessCounts);
 
 const exampleSpeedTargetGuessCount = 3;
 
-function formatReferenceTime(targetGuessCount: number): string {
-  const { fullScoreMs } = calculateKotobaAteSpeedScoreRule(targetGuessCount);
-  const seconds = fullScoreMs / 1_000;
-  return `${Math.floor(seconds / 60)}分${seconds % 60}秒`;
-}
+const exampleReferenceTime = formatDurationInWords(
+  calculateKotobaAteSpeedScoreRule(exampleSpeedTargetGuessCount).fullScoreMs,
+);
 
 function isSubmitted({ session }: KotobaAteDraftInputState): boolean {
   return session.puzzleState.guesses.length > 0;
@@ -396,7 +395,7 @@ export function KotobaAteHowToPlayDialog({
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text={`目安の回数が/多い問題ほど/長く/なります。/目安が/${exampleSpeedTargetGuessCount}回なら/${formatReferenceTime(exampleSpeedTargetGuessCount)}です。`}
+              text={`目安の回数が/多い問題ほど/長く/なります。/目安が/${exampleSpeedTargetGuessCount}回なら/${exampleReferenceTime}です。`}
             />
           </HowToPlaySection>
         </>

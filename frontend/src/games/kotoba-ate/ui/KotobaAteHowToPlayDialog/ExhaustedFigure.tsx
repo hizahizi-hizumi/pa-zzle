@@ -46,6 +46,7 @@ export function ExhaustedFigure() {
             kanaMarks={noKanaMarks}
             draft=""
             erasable={false}
+            complete={false}
             interactionDisabled
             ended
             onPressKana={ignorePress}
