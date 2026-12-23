@@ -160,7 +160,7 @@ describe("Make24Tutorial", () => {
       );
       wait(1000);
 
-      const message = screen.queryByText(/計算の前に戻します/);
+      const message = screen.queryByText(/15を8と7に戻します/);
       const pointed = readPointed();
 
       expect(heldMessage).not.toBeNull();
@@ -179,7 +179,7 @@ describe("Make24Tutorial", () => {
     test("押す所を示さず、手が止まったときだけ、次に押す所を示すこと", () => {
       const before = readPointed();
       wait(7000);
-      press("card-1");
+      press("card-0");
       wait(7000);
       const whileTrying = readPointed();
       wait(2000);
@@ -191,12 +191,35 @@ describe("Make24Tutorial", () => {
       expect(idle).toBe("card-3");
     });
 
+    test("7と−を選んで手が止まったら、続けて押す1を示すこと", () => {
+      press("card-1", "operator-1");
+      wait(8000);
+
+      const pointed = readPointed();
+
+      expect(pointed).toBe("card-0");
+    });
+
+    test("何か選んでいる間の Esc は選びだけを外し、選んでいなければチュートリアルを閉じること", () => {
+      press("card-1");
+      pressKeys("Escape");
+      const pressed = listPressedNames();
+      const closedWhileSelecting = onClose.mock.calls.length;
+      pressKeys("Escape");
+
+      const closed = onClose.mock.calls.length;
+
+      expect(pressed).toEqual([]);
+      expect(closedWhileSelecting).toBe(0);
+      expect(closed).toBe(1);
+    });
+
     test("外れた手の後は、待ったへ印を付け、数を押しても選ばないこと", () => {
       press("card-1", "operator-0", "card-2");
       wait(1000);
       press("card-0");
 
-      const message = screen.queryByText("7+8は15になりました");
+      const message = screen.queryByText(/7\+8は15になるので/);
       const pointed = readPointed();
       const pressed = listPressedNames();
 
@@ -210,7 +233,7 @@ describe("Make24Tutorial", () => {
       wait(1000);
       fireEvent.click(getUndoButton());
 
-      const message = screen.queryByText(/まず4を作ります/);
+      const message = screen.queryByText(/4に6を掛けると/);
       const pressed = listPressedNames();
 
       expect(message).not.toBeNull();
@@ -236,16 +259,44 @@ describe("Make24Tutorial", () => {
       expect(message).not.toBeNull();
     });
 
-    test("別の数と記号を選んでいるときのヒントは、選んだ記号を外す所から示すこと", () => {
+    test("別の数と記号を選んでいるときのヒントは、選びを外し、示す手の1つ目から示すこと", () => {
       press("card-0", "operator-0");
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      const first = readPointed();
-      press("operator-0");
 
-      const second = readPointed();
+      const pointed = readPointed();
+      const pressed = listPressedNames();
 
-      expect(first).toBe("operator-0");
-      expect(second).toBe("card-1");
+      expect(pointed).toBe("card-1");
+      expect(pressed).toEqual([]);
+    });
+
+    test("ヒントと違う数を押すと、ヒントを消し、もう一度求められるようにすること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+      press("card-0");
+
+      const pointed = readPointed();
+      const hintButton = screen.queryByRole("button", { name: "ヒント" });
+
+      expect(pointed).toBeNull();
+      expect(hintButton).not.toBeNull();
+    });
+
+    test("最後の1つが24でないときに数を押すと、本番と同じく待ったを跳ねさせること", () => {
+      const animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation);
+      press("card-1", "operator-1", "card-0", "operator-0", "card-2");
+      wait(1000);
+      Element.prototype.animate = animate;
+      press("card-2");
+
+      const animated = animate.mock.contexts;
+
+      expect(
+        animated.some(
+          (element) =>
+            element instanceof HTMLElement &&
+            element.dataset.onlyWayForward === "true",
+        ),
+      ).toBe(true);
     });
 
     test("24へ届かなくなった後のヒントは、待ったを示すこと", () => {
@@ -302,6 +353,25 @@ describe("Make24Tutorial", () => {
       expect(pointed).toBe("card-2");
       expect(names).toEqual(["1", "7", "8", "12"]);
     });
+  });
+
+  test("プレイ中のメニューから開いたときは、完成の後にプレイへ戻れること", () => {
+    render(
+      <Make24Tutorial
+        open
+        initialProgress={perform(demonstrate, undoDemonstration, makeFour)}
+        onClose={onClose}
+      />,
+    );
+    press("card-1", "operator-1", "card-0", "operator-2", "card-2");
+    wait(5000);
+    const message = screen.queryByText("プレイ中の問題と同じルールです");
+    fireEvent.click(screen.getByRole("button", { name: "プレイに戻る" }));
+
+    const closed = onClose.mock.calls.length;
+
+    expect(message).not.toBeNull();
+    expect(closed).toBe(1);
   });
 
   test("計算でフォーカスのある札が無くなった後も、キーで完成まで進められること", () => {

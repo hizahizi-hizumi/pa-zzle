@@ -3,7 +3,10 @@ import {
   createMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
-import { make24Operators } from "@/games/make-24/puzzle/operator";
+import {
+  make24OperatorSymbols,
+  make24Operators,
+} from "@/games/make-24/puzzle/operator";
 import {
   isLastMake24CardLeft,
   isMake24Solved,
@@ -31,8 +34,8 @@ export type Make24TutorialRuleId = "order";
  */
 export type Make24TutorialStep = TutorialStep<Make24TutorialRuleId> &
   (
-    | { kind: "combine" | "search"; combination: Make24Combination }
-    | { kind: "undo" }
+    | { kind: "combine"; combination: Make24Combination }
+    | { kind: "undo" | "search" }
   );
 
 export type Make24TutorialMove = {
@@ -55,6 +58,8 @@ export type Make24TutorialSituation = TutorialSituation<
 >;
 
 const { undo: UNDO_LABEL } = PLAY_OPERATION_LABELS;
+const ORDER_RULE_TEXT = "引き算と割り算は押す順で答えが変わります";
+const MAKE_FOUR_TEXT = "まず12と8で4を作ります";
 
 const makeFour = {
   firstIndex: 3,
@@ -75,19 +80,18 @@ const steps: readonly Make24TutorialStep[] = [
   {
     kind: "undo",
     message: {
-      headline: `「${UNDO_LABEL}」を押して\n計算の前に戻します`,
-      detail: null,
+      headline: `矢印の「${UNDO_LABEL}」を押して\n15を8と7に戻します`,
+      detail: "計算を間違えても戻せます",
     },
     introducedRuleId: null,
   },
   {
     kind: "search",
     message: {
-      headline: "4に6を掛けると24です\nまず4を作ります",
-      detail: "引き算は押す順で答えが変わります",
+      headline: `4に6を掛けると24になります\n${MAKE_FOUR_TEXT}`,
+      detail: ORDER_RULE_TEXT,
     },
     introducedRuleId: "order",
-    combination: makeFour,
   },
 ];
 
@@ -278,8 +282,8 @@ function describeViolation(
     describeMake24Calculation(lastMove.cardsBefore, lastMove.combination);
   if (!lastMove || !text || step === null) {
     return {
-      headline: `24ではなく${text?.result ?? "別の数"}になりました`,
-      detail: `「${UNDO_LABEL}」を押して戻します\n別の計算を試します`,
+      headline: `24ではなく${text?.result ?? "別の数"}になったので\n「${UNDO_LABEL}」を押して戻します`,
+      detail: "戻したら別の計算を試します",
     };
   }
   const { cardsBefore, combination } = lastMove;
@@ -290,23 +294,30 @@ function describeViolation(
     secondIndex: firstIndex,
   });
   return {
-    headline: `${text.operation}は${text.result}になりました`,
+    headline: `${text.operation}は${text.result}になるので\n「${UNDO_LABEL}」を押して戻します`,
     detail: reversed
-      ? `「${UNDO_LABEL}」を押して戻します\n${formatNumber(cardsBefore, firstIndex)}と${formatNumber(cardsBefore, secondIndex)}を押す順を入れ替えます`
-      : `「${UNDO_LABEL}」を押して戻します\nまず4を作ります`,
+      ? `次は${formatNumber(cardsBefore, secondIndex)}・${make24OperatorSymbols[operator]}・${formatNumber(cardsBefore, firstIndex)}の順に押します`
+      : MAKE_FOUR_TEXT,
   };
 }
 
-/** 「ヒント」で示す手。24へ届く手が無ければ `null` を返す。選んでいる数から続けられる手、4か6を作る手の順に選ぶ。 */
+/**
+ * 手がかりとして示す手。24へ届く手が無ければ `null` を返す。
+ * 24から考えさせた4×6から外れないよう、4か6を作る手を先に選ぶ。
+ */
 export function findMake24TutorialHint(
-  cards: Make24Cards,
+  { step }: Make24TutorialSituation,
+  { cards }: Make24TutorialBoardState,
   selectedCardIndex: number | null,
 ): Make24Combination | null {
   const reaching = listMake24TutorialReachingCombinations(cards);
+  const factors = factorCombinations.filter((factor) =>
+    reaching.some((combination) => isSameCombination(factor, combination)),
+  );
+  const candidates = step === null && factors.length === 0 ? reaching : factors;
   return (
-    reaching.find(({ firstIndex }) => firstIndex === selectedCardIndex) ??
-    reaching.find(makesFactor) ??
-    reaching[0] ??
+    candidates.find(({ firstIndex }) => firstIndex === selectedCardIndex) ??
+    candidates[0] ??
     null
   );
 }
@@ -319,7 +330,7 @@ export function describeMake24TutorialHint(
   return {
     headline: text
       ? `${text.operation}を計算して\n${text.result}を作ります`
-      : `残りの数では24にならないので\n「${UNDO_LABEL}」を押して戻します`,
+      : `残った数では24にならないので\n「${UNDO_LABEL}」を押して戻します`,
     detail: null,
   };
 }
@@ -332,18 +343,19 @@ export const make24Tutorial: Tutorial<
 > = {
   intro: {
     purpose: "4つの数を全部使って24を作るパズルです",
-    goalCaption: "足し算・引き算・掛け算・割り算で\n4つの数を1回ずつ使います",
+    goalCaption:
+      "4つの数を1回ずつ使って\n足し算・引き算・掛け算・割り算をします",
   },
-  rules: [{ id: "order", label: "引き算と割り算は押す順で答えが変わります" }],
+  rules: [{ id: "order", label: ORDER_RULE_TEXT }],
   steps,
   freePlay: {
-    headline: "残りの数で24を作りましょう",
+    headline: "残った数を全部使って\n24を作りましょう",
     detail: null,
   },
   completion: {
     home: {
       headline: "24ができました",
-      detail: "本番には3×8や足し算で24になる問題もあります",
+      detail: "4×6のほかに3×8や足し引きで作る問題もあります",
     },
     play: {
       headline: "24ができました",
@@ -364,5 +376,5 @@ export const make24Tutorial: Tutorial<
 export const make24TutorialRecap: readonly string[] = [
   ...make24Tutorial.rules.map(({ label }) => label),
   "4つの数を全部1回ずつ使って24を作ります",
-  "24になる計算を考えて足りない数を作ります",
+  "4×6のように24になる2つの数を作ります",
 ];

@@ -82,6 +82,8 @@ const combined = combine(started, 2, "add", 1);
 const searching = undo(combined);
 /** 4ができ、手を離した所。残りは1・7・4。 */
 const freed = combine(searching, 3, "subtract", 2);
+/** 6を先に作って手を離した所。残りは6・8・12。 */
+const sixFirst = combine(searching, 1, "subtract", 0);
 const sixMade = combine(freed, 1, "subtract", 0);
 const solved = combine(sixMade, 0, "multiply", 2);
 
@@ -155,16 +157,16 @@ describe("make24Tutorial", () => {
         name: "使う数の違う手",
         progress: combine(searching, 1, "add", 2),
         expected: {
-          headline: "7+8は15になりました",
-          detail: "「待った」を押して戻します\nまず4を作ります",
+          headline: "7+8は15になるので\n「待った」を押して戻します",
+          detail: "まず12と8で4を作ります",
         },
       },
       {
         name: "4を作る手と順が逆の手",
         progress: combine(searching, 2, "subtract", 3),
         expected: {
-          headline: "8−12は−4になりました",
-          detail: "「待った」を押して戻します\n8と12を押す順を入れ替えます",
+          headline: "8−12は−4になるので\n「待った」を押して戻します",
+          detail: "次は12・−・8の順に押します",
         },
       },
     ])("$name の後に、次にすることを言うこと", ({ progress, expected }) => {
@@ -190,7 +192,7 @@ describe("make24Tutorial", () => {
       },
       {
         name: "6を先に作ると、残りの8と12から4か、6と8から2",
-        progress: combine(searching, 1, "subtract", 0),
+        progress: sixFirst,
         expected: [
           { firstIndex: 2, operator: "subtract", secondIndex: 0 },
           { firstIndex: 3, operator: "subtract", secondIndex: 2 },
@@ -212,18 +214,25 @@ describe("make24Tutorial", () => {
       expect(violated).toEqual([]);
     });
 
-    test("どの手を重ねても、待ったで手を離した所まで戻れること", () => {
-      const afterTwo = performAll(freed)
-        .flatMap(performAll)
-        .filter(({ phase }) => phase === "playing");
+    test.each([
+      { name: "4を先に作った", progress: freed },
+      { name: "6を先に作った", progress: sixFirst },
+    ])(
+      "$name ときも、どの手を重ねても、待ったで手を離した所まで戻れること",
+      ({ progress }) => {
+        const afterTwo = performAll(progress)
+          .flatMap(performAll)
+          .filter(({ phase }) => phase === "playing");
 
-      const undone = afterTwo.map((progress) => undo(undo(progress)));
+        const undone = afterTwo.map((moved) => undo(undo(moved)));
 
-      expect(new Set(undone.map(({ boardState }) => boardState.cards))).toEqual(
-        new Set([freed.boardState.cards]),
-      );
-      expect(isUndoable(freed).can).toBe(false);
-    });
+        expect(afterTwo.length).toBeGreaterThan(0);
+        expect(
+          new Set(undone.map(({ boardState }) => boardState.cards)),
+        ).toEqual(new Set([progress.boardState.cards]));
+        expect(isUndoable(progress).can).toBe(false);
+      },
+    );
 
     test("最後の数が24でなければ、できた数と戻し方を言うこと", () => {
       const wrong = combine(sixMade, 0, "add", 2);
@@ -232,54 +241,76 @@ describe("make24Tutorial", () => {
 
       expect(isUndoable(wrong).must).toBe(true);
       expect(message).toEqual({
-        headline: "24ではなく10になりました",
-        detail: "「待った」を押して戻します\n別の計算を試します",
+        headline: "24ではなく10になったので\n「待った」を押して戻します",
+        detail: "戻したら別の計算を試します",
       });
     });
   });
 });
 
 describe("findMake24TutorialHint", () => {
-  test("選んでいる数から続けられる手を先に選ぶこと", () => {
-    const fromFour = findMake24TutorialHint(sixMade.boardState.cards, 2);
-    const fromSix = findMake24TutorialHint(sixMade.boardState.cards, 0);
+  function findHint(progress: Progress, selectedCardIndex: number | null) {
+    return findMake24TutorialHint(
+      getTutorialSituation(make24Tutorial, progress),
+      progress.boardState,
+      selectedCardIndex,
+    );
+  }
 
-    expect(fromFour?.firstIndex).toBe(2);
-    expect(fromSix?.firstIndex).toBe(0);
-  });
+  test.each([
+    {
+      name: "4を作る手順で7を選んでいる場合",
+      progress: searching,
+      selected: 1,
+      expected: { firstIndex: 1, operator: "subtract", secondIndex: 0 },
+    },
+    {
+      name: "4を作る手順で8を選んでいる場合",
+      progress: searching,
+      selected: 2,
+      expected: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
+    },
+    {
+      name: "6を先に作った後に8を選んでいる場合",
+      progress: sixFirst,
+      selected: 2,
+      expected: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
+    },
+    {
+      name: "4と6を作り終えて4を選んでいる場合",
+      progress: sixMade,
+      selected: 2,
+      expected: { firstIndex: 2, operator: "multiply", secondIndex: 0 },
+    },
+    {
+      name: "24へ届かない盤面の場合",
+      progress: combine(freed, 1, "add", 0),
+      selected: null,
+      expected: null,
+    },
+  ])(
+    "$name に、4×6から外れない手だけを示すこと",
+    ({ progress, selected, expected }) => {
+      const hint = findHint(progress, selected);
 
-  test("続けられる数を選んでいなければ、4か6を作る手を示すこと", () => {
-    const { cards } = combine(searching, 1, "subtract", 0).boardState;
-
-    const hint = findMake24TutorialHint(cards, null);
-
-    expect(hint).toEqual({
-      firstIndex: 3,
-      operator: "subtract",
-      secondIndex: 2,
-    });
-  });
+      expect(hint).toEqual(expected);
+    },
+  );
 
   test("次に作る数を言うこと", () => {
-    const { cards } = freed.boardState;
-
     const message = describeMake24TutorialHint(
-      cards,
-      findMake24TutorialHint(cards, null),
+      freed.boardState.cards,
+      findHint(freed, null),
     );
 
     expect(message.headline).toBe("7−1を計算して\n6を作ります");
   });
 
-  test("24へ届かなくなった盤面では、待ったで戻すと言うこと", () => {
-    const { cards } = combine(freed, 1, "add", 0).boardState;
+  test("示す手が無ければ、待ったで戻すと言うこと", () => {
+    const message = describeMake24TutorialHint(freed.boardState.cards, null);
 
-    const hint = findMake24TutorialHint(cards, null);
-    const message = describeMake24TutorialHint(cards, hint);
-
-    expect(hint).toBeNull();
     expect(message.headline).toBe(
-      "残りの数では24にならないので\n「待った」を押して戻します",
+      "残った数では24にならないので\n「待った」を押して戻します",
     );
   });
 });
