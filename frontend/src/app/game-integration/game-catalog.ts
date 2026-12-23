@@ -24,8 +24,9 @@ import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 import type { PlayAttempt } from "@/features/records/play-attempt";
 import type { PlayRecord } from "@/features/records/play-record";
+import { isFeatureEnabled } from "@/lib/feature-flags";
 
-export const gameCatalog = [
+const allGames: readonly GameCatalogEntry[] = [
   waterSortCatalogEntry,
   nanpureCatalogEntry,
   minesweeperCatalogEntry,
@@ -46,7 +47,11 @@ export const gameCatalog = [
   nurikabeCatalogEntry,
   loopPuzzleCatalogEntry,
   shikakuCatalogEntry,
-] as const satisfies readonly [GameCatalogEntry, ...GameCatalogEntry[]];
+];
+
+export const gameCatalog = allGames.filter(({ homePath }) =>
+  isFeatureEnabled(homePath),
+);
 
 export function findGameCatalogEntry(
   gameId: string,
