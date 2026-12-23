@@ -27,6 +27,7 @@ function renderKeyboard(
         ])
       }
       draft=""
+      erasable
       interactionDisabled={false}
       ended={false}
       onPressKana={onPressKana}

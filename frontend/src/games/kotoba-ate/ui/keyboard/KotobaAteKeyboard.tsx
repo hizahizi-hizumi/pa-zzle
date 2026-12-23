@@ -37,6 +37,8 @@ export type KotobaAteKeyboardFigure = {
 type KotobaAteKeyboardProps = {
   kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
   draft: string;
+  /** 「消す」で消せる文字があるか。 */
+  erasable: boolean;
   interactionDisabled: boolean;
   ended: boolean;
   onPressKana: (kana: KotobaAteKana) => void;
@@ -63,6 +65,7 @@ const actionWidths = {
 export function KotobaAteKeyboard({
   kanaMarks,
   draft,
+  erasable,
   interactionDisabled,
   ended,
   onPressKana,
@@ -108,7 +111,7 @@ export function KotobaAteKeyboard({
         return (
           <ActionKey
             key={name}
-            tone={idle ? "edit-idle" : "edit"}
+            tone={idle || !erasable ? "edit-idle" : "edit"}
             disabled={interactionDisabled}
             handlers={eraseHandlers}
             overlay={overlay}

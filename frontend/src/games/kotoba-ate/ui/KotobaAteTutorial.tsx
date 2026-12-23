@@ -3,6 +3,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -17,9 +18,13 @@ import {
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
+import { everyWord } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { loadKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words-loader";
-import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
+import {
+  findKotobaAteDraftRejection,
+  KOTOBA_ATE_GUESS_LIMIT,
+} from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
   describeKotobaAteTutorialFreePlay,
@@ -204,6 +209,8 @@ export function KotobaAteTutorial({
     () => initialProgress ?? startTutorial(kotobaAteTutorial),
   );
   const [held, setHeld] = useState<HeldView | null>(null);
+  // 描き直しを待たずに続けて受けた手も、直前の盤面に順に当てる。
+  const latestRef = useRef({ progress, held });
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<KotobaAteTutorialProgress | null>(null);
   const [idleProgress, setIdleProgress] =
@@ -292,10 +299,10 @@ export function KotobaAteTutorial({
     if (held === null) {
       return;
     }
-    const timer = window.setTimeout(
-      () => setHeld(null),
-      getHoldMs(held.progress),
-    );
+    const timer = window.setTimeout(() => {
+      latestRef.current = { ...latestRef.current, held: null };
+      setHeld(null);
+    }, getHoldMs(held.progress));
     return () => window.clearTimeout(timer);
   }, [held]);
 
@@ -310,22 +317,27 @@ export function KotobaAteTutorial({
     return () => window.clearTimeout(timer);
   }, [open, searching, holding, progress]);
 
+  const returnToHandOff = useEffectEvent(function returnToHandOff() {
+    updateView(
+      performTutorialAction(kotobaAteTutorial, progress, {
+        type: "returnToHandOff",
+      }),
+      null,
+    );
+  });
+
   useEffect(() => {
     if (!open || !exhausted || holding) {
       return;
     }
     const timer = window.setTimeout(() => {
-      setProgress(
-        performTutorialAction(kotobaAteTutorial, progress, {
-          type: "returnToHandOff",
-        }),
-      );
+      returnToHandOff();
       setOperation(null);
       setLatestSubmissionId(null);
       setReturnCount((current) => current + 1);
     }, EXHAUSTED_READ_MS);
     return () => window.clearTimeout(timer);
-  }, [open, exhausted, holding, progress]);
+  }, [open, exhausted, holding]);
 
   function describe(shown: KotobaAteTutorialProgress): TutorialMessage {
     if (shown.phase === "playing" && step === null && !shown.violated) {
@@ -348,25 +360,51 @@ export function KotobaAteTutorial({
   }
   const message = getMessage();
 
+  function updateView(
+    nextProgress: KotobaAteTutorialProgress,
+    nextHeld: HeldView | null,
+  ): void {
+    latestRef.current = { progress: nextProgress, held: nextHeld };
+    setProgress(nextProgress);
+    setHeld(nextHeld);
+  }
+
+  function getLatestSituation() {
+    const { progress: latest, held: latestHeld } = latestRef.current;
+    const { step: latestStep } = getTutorialSituation(
+      kotobaAteTutorial,
+      latest,
+    );
+    return {
+      latest,
+      latestStep,
+      // 次の手順の一言を見せる前の手を、その手順の手として受けない。
+      awaitingStep: latestHeld?.progress === latest && latestStep !== null,
+    };
+  }
+
   function perform(action: KotobaAteTutorialAction): void {
-    // 次の手順の一言を見せる前の手を、その手順の手として受けない。
-    if (holding && step !== null) {
+    const { latest, latestStep, awaitingStep } = getLatestSituation();
+    if (awaitingStep) {
       return;
     }
-    const next = performTutorialAction(kotobaAteTutorial, progress, action);
-    if (next === progress) {
-      if (step !== null) {
-        setRecall((current) => ({ id: (current?.id ?? 0) + 1, progress }));
+    const next = performTutorialAction(kotobaAteTutorial, latest, action);
+    if (next === latest) {
+      if (latestStep !== null) {
+        setRecall((current) => ({
+          id: (current?.id ?? 0) + 1,
+          progress: latest,
+        }));
       }
       return;
     }
-    setProgress(next);
-    const moved = next.stepIndex !== progress.stepIndex;
+    const moved = next.stepIndex !== latest.stepIndex;
     const lastMoveType = next.boardState.lastMove?.type;
     const submitted =
       lastMoveType === "submitted" || lastMoveType === "exhausted";
-    setHeld(
-      moved || submitted ? { progress: next, shown: progress, message } : null,
+    updateView(
+      next,
+      moved || submitted ? { progress: next, shown: latest, message } : null,
     );
     const nextOperation = createOperation(next, nextOperationIdRef.current++);
     setOperation(nextOperation);
@@ -380,9 +418,18 @@ export function KotobaAteTutorial({
   }
 
   function submit(): void {
-    const acceptedWords = acceptedWordsRef.current;
-    if (acceptedWords !== null) {
-      perform({ type: "submit", acceptedWords });
+    const { latest, latestStep, awaitingStep } = getLatestSituation();
+    const { problem, puzzleState } = latest.boardState;
+    // 今の手順の手でない「決定」と、文字が足りない言葉や入れ直しは、辞書を待たずに返す。
+    const needsDictionary =
+      !awaitingStep &&
+      (latestStep === null || latestStep.answer.type === "submit") &&
+      findKotobaAteDraftRejection(problem, puzzleState, everyWord) === null;
+    if (acceptedWordsRef.current !== null || !needsDictionary) {
+      perform({
+        type: "submit",
+        acceptedWords: acceptedWordsRef.current ?? everyWord,
+      });
       return;
     }
     setWaitingForDictionary(true);
@@ -394,7 +441,7 @@ export function KotobaAteTutorial({
           perform({ type: "submit", acceptedWords: loadedWords });
         },
         function tellFailure() {
-          setDictionaryFailedProgress(progress);
+          setDictionaryFailedProgress(latest);
         },
       )
       .finally(() => setWaitingForDictionary(false));
@@ -414,24 +461,30 @@ export function KotobaAteTutorial({
   });
 
   const handleClearAnimationComplete = useCallback(() => {
-    setProgress(completeTutorial);
+    const { progress: latest, held: latestHeld } = latestRef.current;
+    const completed = completeTutorial(latest);
+    latestRef.current = { progress: completed, held: latestHeld };
+    setProgress(completed);
   }, []);
 
   function restart(): void {
     input.discardPending();
-    setHeld(null);
     setHintRequestedProgress(null);
     setIdleProgress(null);
     setRecall(null);
     setOperation(null);
     setLatestSubmissionId(null);
     setDictionaryFailedProgress(null);
-    setProgress(startTutorial(kotobaAteTutorial));
+    updateView(startTutorial(kotobaAteTutorial), null);
+  }
+
+  function finishIntro(): void {
+    updateView(finishTutorialIntro(latestRef.current.progress), null);
   }
 
   function handleRestart(): void {
     restart();
-    setProgress(finishTutorialIntro);
+    finishIntro();
   }
 
   function handleClose(): void {
@@ -469,15 +522,17 @@ export function KotobaAteTutorial({
     );
   }
 
-  // 印を付けた中から選ばせるときは、押すしぐさの指を出さない。
-  const cue = (
-    <TutorialCue
-      kind={cuedKeys.length === 1 ? "pointer" : "mark"}
-      placement="center"
-      recallId={recallId}
-      ground="light"
-    />
-  );
+  // 文字のキーは小さく、指が中の小さい文字と隣のキーを隠すので、輪郭だけにする。
+  function renderCue({ type }: KotobaAteTutorialKey): ReactNode {
+    return (
+      <TutorialCue
+        kind={type === "kana" ? "mark" : "pointer"}
+        placement="center"
+        recallId={recallId}
+        ground="light"
+      />
+    );
+  }
 
   function renderBoard({
     scene,
@@ -548,6 +603,10 @@ export function KotobaAteTutorial({
                   <KotobaAteKeyboard
                     kanaMarks={kanaMarks}
                     draft={boardState.puzzleState.draft}
+                    erasable={
+                      boardState.puzzleState.draft !== "" ||
+                      input.pendingRomaji !== ""
+                    }
                     interactionDisabled={interactionDisabled}
                     ended={false}
                     onPressKana={input.pressKana}
@@ -559,7 +618,10 @@ export function KotobaAteTutorial({
                     figure={{
                       columns: allColumns,
                       actions: ["changeForm", "erase", "submit"],
-                      hints: cuedKeys.map((key) => ({ key, content: cue })),
+                      hints: cuedKeys.map((key) => ({
+                        key,
+                        content: renderCue(key),
+                      })),
                       size: keyboardSize,
                       idleActions: step === null ? [] : ["changeForm", "erase"],
                     }}
@@ -595,7 +657,7 @@ export function KotobaAteTutorial({
       progressStepCount={KOTOBA_ATE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
-      onIntroEnd={() => setProgress(finishTutorialIntro)}
+      onIntroEnd={finishIntro}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
         <KotobaAteHowToPlayDialog {...control} />

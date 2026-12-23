@@ -45,6 +45,7 @@ export function ExhaustedFigure() {
           <KotobaAteKeyboard
             kanaMarks={noKanaMarks}
             draft=""
+            erasable={false}
             interactionDisabled
             ended
             onPressKana={ignorePress}

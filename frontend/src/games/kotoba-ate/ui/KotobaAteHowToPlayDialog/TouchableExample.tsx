@@ -96,6 +96,7 @@ export function TouchableExample({
           <KotobaAteKeyboard
             kanaMarks={kanaMarks}
             draft={draft}
+            erasable={draft !== ""}
             interactionDisabled={interactionDisabled}
             ended={false}
             onPressKana={input.appendKana}

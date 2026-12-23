@@ -144,6 +144,7 @@ export function KotobaAtePlay({
         <KotobaAteKeyboard
           kanaMarks={kanaMarks}
           draft={draft}
+          erasable={draft !== "" || input.pendingRomaji !== ""}
           interactionDisabled={interactionDisabled}
           ended={ended}
           onPressKana={input.pressKana}
