@@ -301,10 +301,13 @@ describe("beginLineConnectStroke", () => {
     ]);
   });
 
-  test("選んだ先端から離れた空いたマスでは、選びを変えないこと", () => {
+  test("選んだ先端から離れた空いたマスでは、選びを変えずに届かないことを返すこと", () => {
     const change = beginLineConnectStroke(board, selected, 15);
 
-    expect(change).toEqual({ drawing: selected, blockedStep: null });
+    expect(change).toEqual({
+      drawing: selected,
+      blockedStep: { cell: 15, reason: "not-adjacent" },
+    });
   });
 
   test("線を選んでいなければ、空いたマスでは何もしないこと", () => {

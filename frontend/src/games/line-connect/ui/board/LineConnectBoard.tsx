@@ -100,8 +100,8 @@ export function LineConnectBoard({
   }, []);
 
   useLayoutEffect(() => {
-    if (blockedStep !== null && blockedStep.cell !== null) {
-      animateBlockedStep(figureRef.current, blockedStep.cell);
+    if (blockedStep !== null) {
+      animateBlockedStep(figureRef.current, blockedStep);
     }
   }, [blockedStep]);
 
@@ -221,6 +221,7 @@ export function LineConnectBoard({
         )}
         heldHead={interactionDisabled ? null : heldHead}
         leftoverCells={listLineConnectLeftoverCells(board, lines)}
+        blockedCell={blockedStep?.cell ?? null}
         solved={solved}
       />
       <div

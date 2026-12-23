@@ -20,6 +20,7 @@ export const lineConnectFigureParts = {
   terminal: "data-terminal",
   clearTrace: "data-clear-trace",
   heldHead: "data-held-head",
+  unreachedMark: "data-unreached-mark",
 } as const;
 
 type LineConnectFigureProps = {
@@ -29,6 +30,8 @@ type LineConnectFigureProps = {
   suspendedLines?: LineConnectLines;
   heldHead?: LineConnectHeldHead | null;
   leftoverCells?: readonly number[];
+  /** 進めなかったマス。離れたマスを押したときに、一瞬だけ沈めて見せる。 */
+  blockedCell?: number | null;
   solved?: boolean;
   ref?: Ref<SVGSVGElement>;
 };
@@ -63,10 +66,13 @@ export function LineConnectFigure({
   suspendedLines = [],
   heldHead = null,
   leftoverCells = [],
+  blockedCell = null,
   solved = false,
   ref,
 }: LineConnectFigureProps) {
   const { width, height } = board;
+  const blockedCenter =
+    blockedCell === null ? null : getCellCenter(board, blockedCell);
   const heldCenter =
     heldHead === null ? null : getCellCenter(board, heldHead.cell);
 
@@ -108,6 +114,18 @@ export function LineConnectFigure({
           />
         );
       })}
+      {blockedCenter === null ? null : (
+        <rect
+          {...{ [lineConnectFigureParts.unreachedMark]: blockedCell }}
+          x={blockedCenter.x - 0.47}
+          y={blockedCenter.y - 0.47}
+          width={0.94}
+          height={0.94}
+          rx={0.08}
+          fill="#c9bb9f"
+          opacity={0}
+        />
+      )}
       {leftoverCells.map(function renderLeftover(cell) {
         const { x, y } = getCellCenter(board, cell);
         return (

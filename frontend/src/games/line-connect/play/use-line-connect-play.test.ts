@@ -189,6 +189,16 @@ describe("useLineConnectPlay", () => {
       expect(result.current.drawing.lines[0]).toEqual([[0, 5], []]);
       expect(result.current.drawing.selectedCell).toBeNull();
     });
+
+    test("離れた空いたマスを押すと、届かないマスを知らせること", () => {
+      act(() => result.current.beginStroke(20));
+
+      expect(result.current.notice).toMatchObject({
+        change: "blocked",
+        cell: 20,
+        reason: "not-adjacent",
+      });
+    });
   });
 
   describe("保存した線の形が違う場合", () => {

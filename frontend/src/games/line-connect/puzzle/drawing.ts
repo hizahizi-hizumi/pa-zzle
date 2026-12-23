@@ -202,7 +202,7 @@ export function beginLineConnectStroke(
   }
   return canLineConnectSelectionReach(board, drawing, cell)
     ? advanceSelection(board, drawing, selectedCell, cell)
-    : { drawing, blockedStep: null };
+    : { drawing, blockedStep: { cell, reason: "not-adjacent" } };
 }
 
 function advanceSelection(
