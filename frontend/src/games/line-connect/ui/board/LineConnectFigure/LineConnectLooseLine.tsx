@@ -1,8 +1,6 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
-import {
-  describeLineConnectThread,
-  getLineConnectCellCenter,
-} from "@/games/line-connect/ui/board/figure-geometry";
+import { getLineConnectCellCenter } from "@/games/line-connect/ui/board/figure-geometry";
+import { LineConnectRunningStitch } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectRunningStitch";
 import {
   getLineConnectLineColor,
   LINE_CONNECT_CLOTH_COLOR,
@@ -25,19 +23,20 @@ export function LineConnectLooseLine({
   const color = getLineConnectLineColor(line);
   const head = getLineConnectCellCenter(board, path.at(-1)!);
   return (
-    <g data-line={line} data-cells={path.join("-")} stroke={color}>
-      <path
-        d={describeLineConnectThread(board, path)}
-        strokeWidth={0.24}
-        strokeLinecap="round"
-        strokeDasharray="0.22 0.28"
-        strokeDashoffset={0.36}
+    <g data-line={line} data-cells={path.join("-")}>
+      <LineConnectRunningStitch
+        board={board}
+        path={path}
+        color={color}
+        // 先端のマスでは、針に通した糸だけを見せる。
+        endInset={held ? 0.5 : 0}
       />
       {held ? null : (
         <circle
           cx={head.x}
           cy={head.y}
           r={0.15}
+          stroke={color}
           strokeWidth={0.09}
           fill={LINE_CONNECT_CLOTH_COLOR}
         />

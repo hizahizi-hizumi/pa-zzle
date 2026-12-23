@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef } from "react";
+
 import blockedSoundUrl from "@/games/line-connect/assets/sounds/blocked.flac";
 import clearFinishSoundUrl from "@/games/line-connect/assets/sounds/clear-finish.flac";
 import clearPluckSoundUrl from "@/games/line-connect/assets/sounds/clear-pluck.flac";
@@ -82,7 +84,20 @@ export function useLineConnectSoundEffects(
   notice: LineConnectPlayNotice | null,
   progress: GameProgress,
   lineCount: number,
-) {
+): {
+  /** 完成の演出を飛ばしたとき、まだ鳴っていない音を、仕上げの和音だけにしてすぐ鳴らす。 */
+  skipClearSound: () => void;
+} {
+  // 飛ばしたときに取り消せるよう、音の側で先に予約せず、鳴らす時刻まで待つ。
+  const waitingClearSoundsRef = useRef<readonly number[]>([]);
+  const cancelClearSounds = useCallback(function cancelWaitingSounds() {
+    for (const timer of waitingClearSoundsRef.current) {
+      window.clearTimeout(timer);
+    }
+    waitingClearSoundsRef.current = [];
+  }, []);
+  useEffect(() => cancelClearSounds, [cancelClearSounds]);
+
   usePrepareSoundEffects(lineConnectSounds);
   useOperationSound(notice, playNoticeSound);
   useClearSound(
@@ -91,13 +106,22 @@ export function useLineConnectSoundEffects(
       const finishMs = getClearFinishMs(lineCount);
       // つながった音の余韻に重ならないよう、最初の1音も1歩遅らせる。
       const stepMs = finishMs / (clearPluckSemitones.length + 1);
-      for (const [index, semitones] of clearPluckSemitones.entries()) {
-        playSound(clearPluckSound, {
-          delayMs: (index + 1) * stepMs,
-          playbackRate: 2 ** (semitones / 12),
-        });
-      }
-      playSound(clearFinishSound, { delayMs: finishMs });
+      waitingClearSoundsRef.current = [
+        ...clearPluckSemitones.map((semitones, index) =>
+          window.setTimeout(
+            function playPluck() {
+              playSound(clearPluckSound, {
+                playbackRate: 2 ** (semitones / 12),
+              });
+            },
+            (index + 1) * stepMs,
+          ),
+        ),
+        window.setTimeout(function playFinish() {
+          waitingClearSoundsRef.current = [];
+          playSound(clearFinishSound);
+        }, finishMs),
+      ];
     },
     {
       // 動きを減らす設定では、刺し上がった布をそのまま見せるので、仕上げの和音だけを添える。
@@ -106,4 +130,16 @@ export function useLineConnectSoundEffects(
       },
     },
   );
+
+  const skipClearSound = useCallback(
+    function playFinishAtOnce() {
+      if (waitingClearSoundsRef.current.length === 0) {
+        return;
+      }
+      cancelClearSounds();
+      playSound(clearFinishSound);
+    },
+    [cancelClearSounds],
+  );
+  return { skipClearSound };
 }

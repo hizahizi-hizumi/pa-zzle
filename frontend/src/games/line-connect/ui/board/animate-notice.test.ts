@@ -1,5 +1,11 @@
 import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
-import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
+import {
+  LINE_CONNECT_CUT_DISTANCE_ATTRIBUTE,
+  LINE_CONNECT_PART_CELL_ATTRIBUTE,
+  lineConnectFigureParts,
+} from "@/games/line-connect/ui/board/figure-parts";
+
+const cut = { line: 2, route: [6, 7, 8], brokenCells: [7] };
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 
@@ -21,7 +27,18 @@ const parts = {
   unreachedMark: { [lineConnectFigureParts.unreachedMark]: "7" },
   connectedThread: { [lineConnectFigureParts.connectedThread]: "1" },
   connectedStitches: { [lineConnectFigureParts.connectedStitches]: "1" },
+  tighteningThread: { [lineConnectFigureParts.tighteningThread]: "1" },
   finishedCloth: { [lineConnectFigureParts.finishedCloth]: "1" },
+  cutLine: { [lineConnectFigureParts.unravelingLine]: "2" },
+  cutCloth: {
+    [lineConnectFigureParts.unravelingCloth]: "2",
+    [LINE_CONNECT_CUT_DISTANCE_ATTRIBUTE]: "1",
+  },
+  cutStitches: {
+    [lineConnectFigureParts.unravelingStitches]: "2",
+    [LINE_CONNECT_CUT_DISTANCE_ATTRIBUTE]: "-1",
+  },
+  uncutLine: { [lineConnectFigureParts.unravelingLine]: "3" },
   leftoverCell: { [lineConnectFigureParts.leftoverCell]: "8" },
 };
 
@@ -71,11 +88,12 @@ describe("animateLineConnectNotice", () => {
       ["heldHead", "refusalRing", "unreachedMark"],
     ],
     [
-      "つながったとき、その線の帯と布と両端のボタン、余りの印",
+      "つながったとき、その線の縫い目と布と両端のボタン、余りの印",
       { change: "connected", line: 1 },
       [
-        "connectedThread",
+        "tighteningThread",
         "connectedStitches",
+        "connectedThread",
         "finishedCloth",
         "blockedButton",
         "partnerButton",
@@ -83,9 +101,24 @@ describe("animateLineConnectNotice", () => {
       ],
     ],
     [
-      "離す前から見せていた姿でつながったとき、帯と両端のボタン、余りの印だけ",
+      "離す前から見せていた姿でつながったとき、縫い目と両端のボタン、余りの印だけ",
       { change: "connected", line: 1, previewed: true },
-      ["connectedThread", "blockedButton", "partnerButton", "leftoverCell"],
+      ["connectedStitches", "blockedButton", "partnerButton", "leftoverCell"],
+    ],
+    [
+      "ほかの線を切ったとき、切れた線のほどける縫い目と布",
+      { change: "cut", cuts: [cut], line: 0, head: 7 },
+      ["cutLine", "cutCloth", "cutStitches"],
+    ],
+    [
+      "離す前につながった姿を見せ始めたとき、その線の縫い目と布",
+      { change: "extended", line: 1, head: 9, previewedFrom: 8 },
+      [
+        "tighteningThread",
+        "connectedStitches",
+        "connectedThread",
+        "finishedCloth",
+      ],
     ],
     ["延びたとき、無し", { change: "extended", line: 1, head: 7 }, []],
   ] as const;
@@ -94,6 +127,42 @@ describe("animateLineConnectNotice", () => {
     animateLineConnectNotice(figure, notice);
 
     expect(animatedParts).toEqual(expected);
+  });
+
+  describe("線の途中でつないだ場合", () => {
+    const delays = new Map<number, number>();
+
+    beforeEach(() => {
+      delays.clear();
+      for (const cell of [4, 5, 6, 7]) {
+        const stitches = document.createElementNS(svgNamespace, "path");
+        stitches.setAttribute(lineConnectFigureParts.connectedStitches, "0");
+        stitches.setAttribute(LINE_CONNECT_PART_CELL_ATTRIBUTE, String(cell));
+        stitches.animate = vi.fn(function recordDelay(_keyframes, timing) {
+          delays.set(
+            cell,
+            Number((timing as KeyframeAnimationOptions).delay ?? 0),
+          );
+          return {} as Animation;
+        });
+        figure.append(stitches);
+      }
+    });
+
+    test("つないだ先端から離れるマスほど、遅れて締まること", () => {
+      animateLineConnectNotice(figure, {
+        change: "connected",
+        line: 0,
+        from: 6,
+      });
+      const cells = [...delays]
+        .toSorted(([, left], [, right]) => left - right)
+        .map(([cell]) => cell);
+
+      expect(cells[0]).toBe(6);
+      expect(cells.at(-1)).toBe(4);
+      expect(delays.get(5)).toBe(delays.get(7));
+    });
   });
 
   describe("動きを減らす設定の場合", () => {
@@ -108,6 +177,11 @@ describe("animateLineConnectNotice", () => {
         ["refusalRing"],
       ],
       ["つながったとき、動かさない", { change: "connected", line: 1 }, []],
+      [
+        "ほかの線を切ったとき、動かさない",
+        { change: "cut", cuts: [cut], line: 0, head: 7 },
+        [],
+      ],
     ] as const;
 
     test.each(reducedCases)("%sこと", (_, notice, expected) => {

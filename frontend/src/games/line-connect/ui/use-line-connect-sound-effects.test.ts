@@ -21,22 +21,26 @@ type SoundProps = {
 const LINE_COUNT = 4;
 
 function listPlayedSounds() {
-  return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
-    name: (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
-    delayMs: options?.delayMs,
-  }));
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(
+      ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
+    );
 }
 
 describe("useLineConnectSoundEffects", () => {
   let rerender: (props: SoundProps) => void;
+  let skipClearSound: () => void;
 
   function renderSoundEffects(reduced: boolean) {
     vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
-    ({ rerender } = renderHook(
+    const rendered = renderHook(
       ({ notice, progress }: SoundProps) =>
         useLineConnectSoundEffects(notice, progress, LINE_COUNT),
       { initialProps: { notice: null, progress: "playing" } as SoundProps },
-    ));
+    );
+    rerender = rendered.rerender;
+    skipClearSound = rendered.result.current.skipClearSound;
   }
 
   afterEach(() => {
@@ -60,7 +64,11 @@ describe("useLineConnectSoundEffects", () => {
         { id: 1, change: "shortened", line: 0, head: 1 },
         ["thread-pulled"],
       ],
-      ["切った", { id: 1, change: "cut", line: 0, head: 1 }, ["thread-cut"]],
+      [
+        "切った",
+        { id: 1, change: "cut", cuts: [], line: 0, head: 1 },
+        ["thread-cut"],
+      ],
       ["つながった", { id: 1, change: "connected", line: 0 }, ["thread-tied"]],
       [
         "進めない",
@@ -75,21 +83,55 @@ describe("useLineConnectSoundEffects", () => {
       (_, notice, expected) => {
         rerender({ notice, progress: "playing" });
 
-        expect(listPlayedSounds().map(({ name }) => name)).toEqual(expected);
+        expect(listPlayedSounds()).toEqual(expected);
       },
     );
 
-    test("クリアで、糸をはじく音を順に鳴らし、布が埋まる時刻に和音で終えること", () => {
-      rerender({ notice: null, progress: "clearing" });
-      const sounds = listPlayedSounds();
-      const delays = sounds.map(({ delayMs }) => delayMs!);
+    describe("クリアした場合", () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        rerender({ notice: null, progress: "clearing" });
+      });
 
-      expect(sounds.map(({ name }) => name)).toEqual([
-        ...Array.from({ length: 5 }, () => "clear-pluck"),
-        "clear-finish",
-      ]);
-      expect(delays).toEqual(delays.toSorted((left, right) => left - right));
-      expect(delays.at(-1)).toBe(getClearFinishMs(LINE_COUNT));
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      test("糸をはじく音を順に鳴らし、布の縁が閉じる時刻に和音で終えること", () => {
+        vi.advanceTimersByTime(getClearFinishMs(LINE_COUNT) - 1);
+        const beforeFinish = listPlayedSounds();
+        vi.advanceTimersByTime(1);
+
+        expect(beforeFinish).toEqual(
+          Array.from({ length: 5 }, () => "clear-pluck"),
+        );
+        expect(listPlayedSounds()).toEqual([...beforeFinish, "clear-finish"]);
+      });
+
+      test("演出を飛ばすと、残りのはじく音を鳴らさず、すぐ和音で終えること", () => {
+        skipClearSound();
+        const atSkip = listPlayedSounds();
+        vi.runAllTimers();
+
+        expect(atSkip).toEqual(["clear-finish"]);
+        expect(listPlayedSounds()).toEqual(atSkip);
+      });
+
+      describe("和音まで鳴り終えている場合", () => {
+        let playedSounds: ReturnType<typeof listPlayedSounds>;
+
+        beforeEach(() => {
+          vi.runAllTimers();
+          playedSounds = listPlayedSounds();
+        });
+
+        test("演出を飛ばしても、もう一度鳴らさないこと", () => {
+          skipClearSound();
+          const afterSkip = listPlayedSounds();
+
+          expect(afterSkip).toEqual(playedSounds);
+        });
+      });
     });
   });
 
@@ -109,15 +151,13 @@ describe("useLineConnectSoundEffects", () => {
         progress: "playing",
       });
 
-      expect(listPlayedSounds().map(({ name }) => name)).toEqual(expected);
+      expect(listPlayedSounds()).toEqual(expected);
     });
 
     test("クリアで、刺し上がった布に和音だけを鳴らすこと", () => {
       rerender({ notice: null, progress: "clearing" });
 
-      expect(listPlayedSounds()).toEqual([
-        { name: "clear-finish", delayMs: undefined },
-      ]);
+      expect(listPlayedSounds()).toEqual(["clear-finish"]);
     });
   });
 });

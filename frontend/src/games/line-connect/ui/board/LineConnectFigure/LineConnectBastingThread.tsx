@@ -12,7 +12,7 @@ type LineConnectBastingThreadProps = {
 };
 
 /** 1つの針目と、次の針目までの間。丸い端の分だけ、見える針目は長く、間は短くなる。 */
-const STITCH_DASH = "0.2 0.3";
+const STITCH_DASH = "0.22 0.28";
 
 /** 色の糸より細く、間の空いた、色の付かない縫い目。 */
 export function LineConnectBastingThread({
@@ -23,16 +23,20 @@ export function LineConnectBastingThread({
     d: describeLineConnectThread(board, basting),
     strokeLinecap: "round",
     strokeDasharray: STITCH_DASH,
-    strokeDashoffset: -0.15,
+    strokeDashoffset: -0.14,
   } as const;
   return (
     <g data-basting={basting.join("-")}>
       <path
         {...thread}
         stroke={LINE_CONNECT_BASTING_EDGE_COLOR}
-        strokeWidth={0.17}
+        strokeWidth={0.21}
       />
-      <path {...thread} stroke={LINE_CONNECT_BASTING_COLOR} strokeWidth={0.1} />
+      <path
+        {...thread}
+        stroke={LINE_CONNECT_BASTING_COLOR}
+        strokeWidth={0.13}
+      />
     </g>
   );
 }
