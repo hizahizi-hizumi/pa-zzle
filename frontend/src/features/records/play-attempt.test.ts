@@ -1,4 +1,5 @@
 import {
+  getPlayAttemptUpdatedAt,
   isPlayAttempt,
   isPlayAttemptCleared,
   type PlayAttempt,
@@ -30,6 +31,28 @@ function createRecord(gameId: string, startedAt: number): PlayRecord {
     payload: {},
   };
 }
+
+describe("getPlayAttemptUpdatedAt", () => {
+  const cases = [
+    ["更新時刻を持たない始めたままの試行", attempt, 1_000],
+    ["更新時刻を持たない離脱した試行", abandoned, 5_000],
+    ["更新時刻を持つ試行", { ...abandoned, updatedAt: 6_000 }, 6_000],
+    [
+      "更新時刻を知らない版が離脱を書いた試行",
+      { ...abandoned, updatedAt: 1_000 },
+      5_000,
+    ],
+  ] as const;
+
+  test.each(cases)(
+    "%sの最後に変わった時刻を返すこと",
+    (_, target, expected) => {
+      const updatedAt = getPlayAttemptUpdatedAt(target);
+
+      expect(updatedAt).toBe(expected);
+    },
+  );
+});
 
 describe("isPlayAttemptCleared", () => {
   const cases = [

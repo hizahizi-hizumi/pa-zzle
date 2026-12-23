@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { usePlayPresence } from "@/features/records/hooks/use-play-presence";
 import {
   isSamePlayStart,
   type PlayAttempt,
@@ -11,11 +12,20 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
+import {
+  capturePlayContext,
+  type PlayContext,
+} from "@/features/records/play-context";
 
 type PlayAttemptSource = Pick<PlayAttempt, "gameId" | "startedAt"> & {
   start: PlayAttemptStart;
   finished: boolean;
   getProgress: (abandonedAt: number) => PlayAttemptProgress;
+};
+
+type CapturedAbandonment = {
+  abandonment: PlayAttemptAbandonment;
+  context: PlayContext;
 };
 
 type PendingAbandonment = {
@@ -35,6 +45,8 @@ export function usePlayAttemptRecord(source: PlayAttemptSource): void {
   });
 
   const { gameId, startedAt } = source;
+  // 試行があるのに数えた値が無いプレイを見分けるので、試行を保存する effect より先に置く。
+  usePlayPresence(source, source.finished);
   useEffect(() => {
     const play = { gameId, startedAt };
     const pending = pendingAbandonment.current;
@@ -47,22 +59,27 @@ export function usePlayAttemptRecord(source: PlayAttemptSource): void {
         ...play,
         start: latest.current.start,
         abandonment: null,
+        context: capturePlayContext(play, Date.now()),
       });
     }
     resumeAttempt();
 
-    function captureAbandonment(): PlayAttemptAbandonment | null {
+    function captureAbandonment(): CapturedAbandonment | null {
       const { finished, getProgress } = latest.current;
       const abandonedAt = Date.now();
       return finished
         ? null
-        : { abandonedAt, progress: getProgress(abandonedAt) };
+        : {
+            abandonment: { abandonedAt, progress: getProgress(abandonedAt) },
+            context: capturePlayContext(play, abandonedAt),
+          };
     }
     function handlePageHide(event: PageTransitionEvent) {
       if (event.persisted) return;
-      const abandonment = captureAbandonment();
-      if (abandonment) {
-        abandonPlayAttempt(play, abandonment);
+      const captured = captureAbandonment();
+      if (captured) {
+        const { abandonment, context } = captured;
+        abandonPlayAttempt({ ...play, context }, abandonment);
       }
     }
     function handlePageShow(event: PageTransitionEvent) {
@@ -77,10 +94,11 @@ export function usePlayAttemptRecord(source: PlayAttemptSource): void {
       window.removeEventListener("pagehide", handlePageHide);
       window.removeEventListener("pageshow", handlePageShow);
 
-      const abandonment = captureAbandonment();
-      if (!abandonment) {
+      const captured = captureAbandonment();
+      if (!captured) {
         return;
       }
+      const { abandonment, context } = captured;
 
       // StrictMode の開発時は effect を外してすぐ張り直すので、張り直されなかったときだけ保存する。
       const pending: PendingAbandonment = { play, cancelled: false };
@@ -90,7 +108,7 @@ export function usePlayAttemptRecord(source: PlayAttemptSource): void {
           pendingAbandonment.current = null;
         }
         if (!pending.cancelled) {
-          abandonPlayAttempt(play, abandonment);
+          abandonPlayAttempt({ ...play, context }, abandonment);
         }
       });
     };

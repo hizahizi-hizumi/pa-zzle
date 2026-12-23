@@ -1,5 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import {
+  enterPlay,
+  readPlayPresence,
+} from "@/features/records/play-presence-storage";
 import { GameHowToView } from "@/views/GameHowToView";
 import { GameTutorialView } from "@/views/GameTutorialView";
 
@@ -32,6 +36,23 @@ describe("GameHowToView", () => {
     const dialog = screen.getByRole("dialog", { name: "ナンプレの遊び方" });
 
     expect(dialog).toBeTruthy();
+  });
+
+  describe("プレイの途中で開いた場合", () => {
+    const play = { gameId: "nanpure", startedAt: 1_000 };
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      const leavePlay = enterPlay(play);
+      leavePlay();
+    });
+
+    test("開いている間を、そのプレイの遊び方の時間として数えること", () => {
+      renderGuide("/puzzles/nanpure/how-to", { returnTo: playPath }, playPath);
+      const presence = readPlayPresence(play);
+
+      expect(presence?.current.place).toBe("how-to-play");
+    });
   });
 
   test("ゲームホームから開いて閉じると元の画面へ戻ること", () => {

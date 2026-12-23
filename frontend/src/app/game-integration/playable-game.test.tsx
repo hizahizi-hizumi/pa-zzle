@@ -13,6 +13,7 @@ import {
 } from "@/app/game-integration/playable-game";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
+import { enterPlay } from "@/features/records/play-presence-storage";
 import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { readPlayRecords } from "@/features/records/storage";
@@ -212,6 +213,34 @@ describe("usePlayableGame", () => {
     });
   });
 
+  describe("途中で離れたプレイへ戻った場合", () => {
+    let rendered: RenderedPlayableGame;
+
+    beforeEach(() => {
+      const now = vi.spyOn(Date, "now").mockReturnValue(startedAt);
+      const leavePlay = enterPlay({ gameId: "takuzu", startedAt });
+      now.mockReturnValue(10_000);
+      leavePlay();
+      now.mockReturnValue(30_000);
+      rendered = renderHook(usePlayableGameWithLocation, {
+        initialProps: createPlayingPlay(),
+        wrapper: RouterWrapper,
+      });
+      now.mockReturnValue(61_000);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("解き終えると、離れていた時間を完了記録に残すこと", () => {
+      rendered.rerender(createCompletedPlay());
+      const [record] = readPlayRecords();
+
+      expect(record?.context).toMatchObject({ awayMs: 20_000, howToPlayMs: 0 });
+    });
+  });
+
   describe("結果に着いた場合", () => {
     let rendered: RenderedPlayableGame;
 
@@ -222,17 +251,25 @@ describe("usePlayableGame", () => {
       });
     });
 
-    test("完了したプレイの事実からゲームが作った記録を保存すること", () => {
+    test("完了したプレイの事実からゲームが作った記録に、遊んだ時の状況を添えて保存すること", () => {
       const records = readPlayRecords();
 
       expect(records).toEqual([
-        createPlayRecord({
-          difficulty: "1",
-          problemIdentity,
-          startedAt,
-          completedAt: 61_000,
-          result,
-        }),
+        {
+          ...createPlayRecord({
+            difficulty: "1",
+            problemIdentity,
+            startedAt,
+            completedAt: 61_000,
+            result,
+          }),
+          context: {
+            clientId: expect.any(String),
+            appRevision: null,
+            awayMs: null,
+            howToPlayMs: null,
+          },
+        },
       ]);
     });
 
