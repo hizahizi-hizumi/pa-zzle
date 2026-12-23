@@ -56,6 +56,7 @@ function between(minimum: number, maximum: number): NumericRange {
  * 上がるたびに、要る読みの種類が1つ増える（見て分かる → 1個先 → 2個先 → 一本道 → 枝分かれ）。
  * - レベル3〜5 は、見落とさずに先まで追う人が読んでも同じ種類の読みが要る盤面だけにする。
  * - レベル5 は、始めから枝分かれを比べないと何も決まらず、1つ見つけてもまた止まる盤面だけにする。
+ * - ピースの残った置き場所がどれも通るマスに気づいた人には、下のレベルの読みで解ける盤面を外す（`readsAsLowerLevel`）。
  * - 枠の広さは許す範囲で、隣のレベルと1つ重ねる。
  * - 重さの上限は、1か所に何十通りも調べる所のある盤面と、同じレベルの中で飛び抜けて長くかかる盤面を外すために置く。
  * - 誤りの期待値は、読まなくても試すだけで早く埋まる盤面を上のレベルに入れず、試しにくすぎる盤面を下のレベルに入れないために幅を置く。
@@ -152,7 +153,7 @@ export type PackingPuzzleAssessedFeatures = Record<
 export type PackingPuzzleDifficultyAssessment = DifficultyAssessment<{
   classified: { features: PackingPuzzleAssessedFeatures };
   outOfRange: {
-    reason: "unlisted-combination";
+    reason: "unlisted-combination" | "reads-as-lower-level";
     features: PackingPuzzleAssessedFeatures;
   };
   unsupported: NoAssessmentDetail;
@@ -171,6 +172,32 @@ function matchesCombination(
     (Object.keys(ranges) as (keyof PackingPuzzleLevelRanges)[]).every((key) =>
       isInNumericRange(features[key], ranges[key]),
     )
+  );
+}
+
+/**
+ * ピースの残った置き場所がどれも通るマスに気づいた人には、下のレベルの読みで解けるか。
+ * 枠が広いだけの問題を上のレベルに入れないよう、枠の広さと誤りの多さは比べない。重さは、下のレベルより軽い読みも当てるので上限だけを比べる。
+ */
+function readsAsLowerLevel(
+  {
+    unavoidableCellReadings,
+  }: Extract<PackingPuzzleDifficultyAnalysis, { status: "analyzed" }>,
+  difficulty: PackingPuzzleDifficulty,
+): boolean {
+  const lowerLevels = difficultyLevels
+    .slice(
+      0,
+      difficultyLevels.findIndex(({ id }) => id === difficulty),
+    )
+    .map(({ id }) => packingPuzzleLevelCombinations[id]);
+  return unavoidableCellReadings.some((reading) =>
+    lowerLevels.some(
+      ({ deepestReading, heaviestSpotWeight, imaginedPlacementCount }) =>
+        isInNumericRange(reading.deepestReading, deepestReading) &&
+        reading.heaviestSpotWeight <= heaviestSpotWeight.maximum &&
+        reading.imaginedPlacementCount <= imaginedPlacementCount.maximum,
+    ),
   );
 }
 
@@ -199,9 +226,12 @@ export function assessPackingPuzzleDifficulty(
   const difficulty = difficultyLevels.find(({ id }) =>
     matchesCombination(features, packingPuzzleLevelCombinations[id]),
   )?.id;
-  return difficulty
-    ? { status: "classified", difficulty, features }
-    : { status: "out-of-range", reason: "unlisted-combination", features };
+  if (difficulty === undefined) {
+    return { status: "out-of-range", reason: "unlisted-combination", features };
+  }
+  return readsAsLowerLevel(analysis, difficulty)
+    ? { status: "out-of-range", reason: "reads-as-lower-level", features }
+    : { status: "classified", difficulty, features };
 }
 
 /**

@@ -918,6 +918,31 @@ function printLevelDifferences(
   }
 }
 
+/** ピースの残った置き場所がどれも通るマスまで使って読むと、要る読みが浅くなる問題（A3）。 */
+function printUnavoidableCellSensitivity(
+  problemsByLevel: ReadonlyMap<
+    PackingPuzzleDifficulty,
+    readonly AnalyzedProblem[]
+  >,
+): void {
+  console.log(
+    "\n## どの置き場所も通るマスまで使って読む（A3。基準の読み方 / 見落とさない人の読み方）",
+  );
+  for (const [id, problems] of problemsByLevel) {
+    const shallowerCounts = [0, 1].map(
+      (readerIndex) =>
+        problems.filter(({ analysis }) => {
+          const reading = analysis.unavoidableCellReadings[readerIndex];
+          return (
+            reading !== undefined &&
+            reading.deepestReading < analysis.reading.deepestReading
+          );
+        }).length,
+    );
+    console.log(`L${id}: 要る読みが浅くなる ${shallowerCounts.join(" / ")}問`);
+  }
+}
+
 /** 枠を回す・裏返すだけで、分類が変わる問題（A3）。 */
 function printOrientationSensitivity(
   problemsByLevel: ReadonlyMap<
@@ -1059,6 +1084,7 @@ function verifyPool(): void {
   }
 
   printLevelDifferences(problemsByLevel);
+  printUnavoidableCellSensitivity(problemsByLevel);
   printOrientationSensitivity(problemsByLevel);
   const trialProblemCount = readOption("naive");
   if (trialProblemCount !== undefined) {

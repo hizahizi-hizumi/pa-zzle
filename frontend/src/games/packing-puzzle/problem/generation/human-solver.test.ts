@@ -4,6 +4,7 @@ import {
   keenPackingPuzzleReader,
   standardPackingPuzzleReader,
   tracePackingPuzzleHumanSolve,
+  unavoidableCellReaders,
 } from "@/games/packing-puzzle/problem/generation/human-solver";
 import {
   createInitialReadingPosition,
@@ -21,6 +22,14 @@ describe("createPackingPuzzleReader", () => {
   const readers = [
     ["基準の読み方", standardPackingPuzzleReader],
     ["見落とさずに先まで追う読み方", keenPackingPuzzleReader],
+    [
+      "基準の読み方に、どの置き場所も通るマスを足した読み方",
+      unavoidableCellReaders[0]!,
+    ],
+    [
+      "先まで追う読み方に、どの置き場所も通るマスを足した読み方",
+      unavoidableCellReaders[1]!,
+    ],
   ] as const;
 
   test.each(readers)(
@@ -56,4 +65,21 @@ describe("createPackingPuzzleReader", () => {
       );
     },
   );
+});
+
+describe("tracePackingPuzzleHumanSolve", () => {
+  test("どの置き場所も通るマスを使うと、2個先まで追う所を1個先で決めること", () => {
+    const board = createBoard("AAAABB/CDABBB/CDDBEE/CDDF#E/C#DF#E/###FFF");
+
+    const depths = [standardPackingPuzzleReader, ...unavoidableCellReaders].map(
+      (reader) =>
+        Math.max(
+          ...tracePackingPuzzleHumanSolve(board, reader).steps.map(
+            ({ depth }) => depth,
+          ),
+        ),
+    );
+
+    expect(depths).toEqual([2, 1, 1]);
+  });
 });

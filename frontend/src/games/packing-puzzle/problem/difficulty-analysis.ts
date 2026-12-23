@@ -3,6 +3,7 @@ import {
   keenPackingPuzzleReader,
   type PackingPuzzleReadingTrace,
   tracePackingPuzzleHumanSolve,
+  unavoidableCellReaders,
 } from "@/games/packing-puzzle/problem/generation/human-solver";
 import { estimatePackingPuzzleMistakes } from "@/games/packing-puzzle/problem/generation/mistake-estimate";
 import {
@@ -48,8 +49,15 @@ export type PackingPuzzleReadingFeatures = {
   glanceRatio: number;
 };
 
+type PackingPuzzleReadingEffort = Pick<
+  PackingPuzzleReadingFeatures,
+  "deepestReading" | "heaviestSpotWeight" | "imaginedPlacementCount"
+>;
+
 /**
  * - `analyzed`: `expectedMistakeCount` は、先を読まずにくぼみから試す人が、正しくない置き方を置く数の期待値。
+ *   `unavoidableCellReadings` は、`unavoidableCellReaders` のそれぞれで読んだときの読み。マスに気づくまでの手間は重さに数えない。
+ *   1個先までの読みで解ける盤面では、深さが変わらないので空にする。
  * - `unsupported`: 答えは1つだが、上限まで読んでも置き場所を絞れないか、期待値の計算を打ち切った。
  * - `invalid`: 答えが1つでないか、1つであることを確かめる探索を打ち切った。
  */
@@ -58,6 +66,7 @@ export type PackingPuzzleDifficultyAnalysis =
       status: "analyzed";
       scale: PackingPuzzleScale;
       reading: PackingPuzzleReadingFeatures;
+      unavoidableCellReadings: readonly PackingPuzzleReadingEffort[];
       expectedMistakeCount: number;
     }
   | { status: "unsupported" }
@@ -117,6 +126,26 @@ function getKeenDeepestReading(
       );
 }
 
+function listUnavoidableCellReadings(
+  board: PackingPuzzleReadingBoard,
+  deepestReading: number,
+): PackingPuzzleReadingEffort[] {
+  if (deepestReading <= 1) {
+    return [];
+  }
+  return unavoidableCellReaders.map((reader) => {
+    const reading = summarizePackingPuzzleReading(
+      tracePackingPuzzleHumanSolve(board, reader),
+      board.pieceCount,
+    );
+    return {
+      deepestReading: reading.deepestReading,
+      heaviestSpotWeight: reading.heaviestSpotWeight,
+      imaginedPlacementCount: reading.imaginedPlacementCount,
+    };
+  });
+}
+
 /** 答えの格子だけから、答えの数を数え直して読み解く。 */
 export function analyzePackingPuzzleDifficulty(
   solvedGrid: PackingPuzzleSolvedGrid,
@@ -155,6 +184,10 @@ export function analyzePackingPuzzleDifficulty(
       ...reading,
       keenDeepestReading: getKeenDeepestReading(board, reading.deepestReading),
     },
+    unavoidableCellReadings: listUnavoidableCellReadings(
+      board,
+      reading.deepestReading,
+    ),
     expectedMistakeCount,
   };
 }

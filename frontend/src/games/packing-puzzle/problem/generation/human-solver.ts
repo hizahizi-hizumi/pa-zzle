@@ -31,6 +31,8 @@ type PackingPuzzleReader = {
   branchLimit: number;
   /** 頭の中の局面でも、1個のピースしか入らない所を見つけ、そのピースをほかの置き場所から除いていくか。 */
   tracksReservedPieces: boolean;
+  /** 頭の中の局面で、あるピースの残った置き場所がどれも通るマスを見つけ、ほかのピースをそのマスに置かないか。 */
+  tracksUnavoidableCells: boolean;
 };
 
 /** レベルを決める基準の読み方。上限は計算を止めるための値で、人の能力を表さない。 */
@@ -38,6 +40,7 @@ export const standardPackingPuzzleReader: PackingPuzzleReader = {
   followLimit: 3,
   branchLimit: 3,
   tracksReservedPieces: false,
+  tracksUnavoidableCells: false,
 };
 
 /** 見落とさずに先まで追う人の読み方。基準の読み方で深く見えるだけの盤面を見分けるために使う。 */
@@ -45,7 +48,17 @@ export const keenPackingPuzzleReader: PackingPuzzleReader = {
   followLimit: 5,
   branchLimit: 3,
   tracksReservedPieces: true,
+  tracksUnavoidableCells: false,
 };
+
+/**
+ * ピースの残った置き場所がどれも通るマスまで使う読み方。残った置き場所を全部見比べないと気づけないので、レベルを決める読み方には入れず、
+ * 気づいた人には下のレベルの読みで解けてしまう盤面を見分けるために使う。
+ */
+export const unavoidableCellReaders: readonly PackingPuzzleReader[] = [
+  { ...standardPackingPuzzleReader, tracksUnavoidableCells: true },
+  { ...keenPackingPuzzleReader, tracksUnavoidableCells: true },
+];
 
 /**
  * 1つの所を絞る読み。`weight` は頭の中で置くピースの数、`lookaheadCount` は頭の中で置いてみる置き方の数、
@@ -99,7 +112,12 @@ function compareSpotReadings(
 
 export function createPackingPuzzleReader(
   board: PackingPuzzleReadingBoard,
-  { followLimit, branchLimit, tracksReservedPieces }: PackingPuzzleReader,
+  {
+    followLimit,
+    branchLimit,
+    tracksReservedPieces,
+    tracksUnavoidableCells,
+  }: PackingPuzzleReader,
 ) {
   const { placementPieces, placementLows, placementHighs, answerPlacements } =
     board;
@@ -153,6 +171,33 @@ export function createPackingPuzzleReader(
     });
   }
 
+  /**
+   * 残った置き場所がどれも同じマスを通るピースを見つけ、ほかのピースの、そのマスを覆う置き方を除く。
+   * 置き場所が1つだけのピースは、続けて置く読みで扱うので除く。
+   */
+  function dropPlacementsOnUnavoidableCells(
+    candidates: Uint16Array,
+  ): Uint16Array {
+    const placementCounts = new Uint16Array(board.pieceCount);
+    const unavoidableLows = new Int32Array(board.pieceCount).fill(-1);
+    const unavoidableHighs = new Int32Array(board.pieceCount).fill(-1);
+    for (const candidate of candidates) {
+      const piece = placementPieces[candidate]!;
+      placementCounts[piece]! += 1;
+      unavoidableLows[piece]! &= placementLows[candidate]!;
+      unavoidableHighs[piece]! &= placementHighs[candidate]!;
+    }
+    return candidates.filter((candidate) =>
+      placementCounts.every(
+        (count, piece) =>
+          count < 2 ||
+          piece === placementPieces[candidate] ||
+          ((unavoidableLows[piece]! & placementLows[candidate]!) === 0 &&
+            (unavoidableHighs[piece]! & placementHighs[candidate]!) === 0),
+      ),
+    );
+  }
+
   function hasDeadSpot({
     low,
     high,
@@ -194,8 +239,14 @@ export function createPackingPuzzleReader(
     }
     const placed = placeOnPosition(board, position, placement);
     let candidates = listGaplessCandidates(placed);
-    while (tracksReservedPieces) {
-      const rest = dropPlacementsOfReservedPieces(candidates);
+    while (tracksReservedPieces || tracksUnavoidableCells) {
+      let rest = candidates;
+      if (tracksReservedPieces) {
+        rest = dropPlacementsOfReservedPieces(rest);
+      }
+      if (tracksUnavoidableCells) {
+        rest = dropPlacementsOnUnavoidableCells(rest);
+      }
       if (rest.length === candidates.length) {
         break;
       }

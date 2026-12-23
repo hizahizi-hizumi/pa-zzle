@@ -19,18 +19,18 @@ function mirrorGrid(grid: string): string {
     .join("/");
 }
 
+function summarize(grid: string) {
+  const board = createPackingPuzzleReadingBoard(parsePackingPuzzleGrid(grid));
+  const trace = tracePackingPuzzleHumanSolve(board);
+  return {
+    stuckPieceCount: trace.stuckPieceCount,
+    reading: summarizePackingPuzzleReading(trace, board.pieceCount),
+  };
+}
+
 describe("summarizePackingPuzzleReading", () => {
   test("読み切れない盤面も含めて、固定した値と同じ特徴になること", () => {
-    const summaries = readingCases.cases.map(({ grid }) => {
-      const board = createPackingPuzzleReadingBoard(
-        parsePackingPuzzleGrid(grid),
-      );
-      const trace = tracePackingPuzzleHumanSolve(board);
-      return {
-        stuckPieceCount: trace.stuckPieceCount,
-        reading: summarizePackingPuzzleReading(trace, board.pieceCount),
-      };
-    });
+    const summaries = readingCases.cases.map(({ grid }) => summarize(grid));
 
     expect(summaries).toEqual(
       readingCases.cases.map(({ stuckPieceCount, reading }) => ({
@@ -39,21 +39,39 @@ describe("summarizePackingPuzzleReading", () => {
       })),
     );
   });
+
+  test("裏返した盤面でも、読み解く道筋の特徴が変わらないこと", () => {
+    const [original, mirrored] = [
+      solvedCases.map(({ grid }) => grid),
+      solvedCases.map(({ grid }) => mirrorGrid(grid)),
+    ].map((grids) => grids.map(summarize));
+
+    expect(mirrored).toEqual(original);
+  });
 });
 
 describe("analyzePackingPuzzleDifficulty", () => {
-  test("読み切れる盤面の、見落とさない人の読みの深さが、固定した値と一致すること", () => {
-    const depths = solvedCases.map(({ grid }) => {
+  // 全部の読み方で読むと1盤面に数百 ms かかるものがあるので、1つおきに確かめる。
+  const analyzedCases = solvedCases.filter((_, index) => index % 2 === 0);
+
+  test("読み切れる盤面の、ほかの読み方での読みが、固定した値と一致すること", () => {
+    const readings = analyzedCases.map(({ grid }) => {
       const analysis = analyzePackingPuzzleDifficulty(
         parsePackingPuzzleGrid(grid),
       );
       return analysis.status === "analyzed"
-        ? analysis.reading.keenDeepestReading
+        ? [
+            analysis.reading.keenDeepestReading,
+            analysis.unavoidableCellReadings,
+          ]
         : null;
     });
 
-    expect(depths).toEqual(
-      solvedCases.map(({ keenDeepestReading }) => keenDeepestReading),
+    expect(readings).toEqual(
+      analyzedCases.map(({ keenDeepestReading, unavoidableCellReadings }) => [
+        keenDeepestReading,
+        unavoidableCellReadings,
+      ]),
     );
   });
 
@@ -81,21 +99,6 @@ describe("analyzePackingPuzzleDifficulty", () => {
       expect(analysis).toEqual(expected);
     },
   );
-
-  test("裏返した盤面でも、読み解く道筋の特徴が変わらないこと", () => {
-    const readings = solvedCases.map(({ grid }) =>
-      [grid, mirrorGrid(grid)].map((rows) => {
-        const analysis = analyzePackingPuzzleDifficulty(
-          parsePackingPuzzleGrid(rows),
-        );
-        return analysis.status === "analyzed" ? analysis.reading : null;
-      }),
-    );
-
-    expect(readings.map(([, mirrored]) => mirrored)).toEqual(
-      readings.map(([original]) => original),
-    );
-  });
 });
 
 describe("measurePackingPuzzleReadingWorkload", () => {

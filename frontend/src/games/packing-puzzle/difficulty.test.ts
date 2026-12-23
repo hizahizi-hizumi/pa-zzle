@@ -32,6 +32,13 @@ const levelFive: Analyzed = {
     widestSpotCandidateCount: 26,
     glanceRatio: 0.3,
   },
+  unavoidableCellReadings: [
+    {
+      deepestReading: 4,
+      heaviestSpotWeight: 28,
+      imaginedPlacementCount: 44,
+    },
+  ],
   expectedMistakeCount: 63,
 };
 
@@ -46,6 +53,13 @@ const levelFour: Analyzed = {
     heaviestSpotWeight: 20,
     imaginedPlacementCount: 26,
   },
+  unavoidableCellReadings: [
+    {
+      deepestReading: 3,
+      heaviestSpotWeight: 18,
+      imaginedPlacementCount: 24,
+    },
+  ],
   expectedMistakeCount: 28,
 };
 
@@ -121,6 +135,29 @@ describe("assessPackingPuzzleDifficulty", () => {
       reason: "unlisted-combination",
     });
   });
+
+  const unavoidableCellCases = [
+    ["レベル4の重さに収まる", 3, 28, 48, "out-of-range"],
+    ["レベル2より軽い", 1, 1, 1, "out-of-range"],
+    ["1か所の重さがレベル4の上限を超える", 3, 29, 48, "classified"],
+    ["重さの合計がレベル4の上限を超える", 3, 28, 49, "classified"],
+    ["同じ枝分かれが要る", 4, 12, 28, "classified"],
+  ] as const;
+
+  test.each(unavoidableCellCases)(
+    "どの置き場所も通るマスに気づいた人の読みが、%sレベル5の盤面を、$4 とすること",
+    (_, deepestReading, heaviestSpotWeight, imaginedPlacementCount, expected) => {
+      const assessment = assessPackingPuzzleDifficulty({
+        ...levelFive,
+        unavoidableCellReadings: [
+          ...levelFive.unavoidableCellReadings,
+          { deepestReading, heaviestSpotWeight, imaginedPlacementCount },
+        ],
+      });
+
+      expect(assessment.status).toBe(expected);
+    },
+  );
 
   const unassessedCases = [
     [{ status: "unsupported" }, "unsupported"],
