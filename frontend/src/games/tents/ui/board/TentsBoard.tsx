@@ -25,6 +25,7 @@ import {
   getTentsBoardSpan,
   getTentsGridTemplate,
   type TentsBoardPoint,
+  type TentsLineNumbers,
   toTentsGridPoint,
 } from "@/games/tents/ui/board/board-geometry";
 import { listTentsClearLights } from "@/games/tents/ui/board/clear/clear-steps";
@@ -48,12 +49,19 @@ import {
 import { TentsLineNumber } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
 import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
 import { campColorStyle } from "@/games/tents/ui/camp-colors";
+import { cn } from "@/lib/utils";
 
 type TentsBoardProps = {
   board: TentsBoardView;
   operation?: TentsOperation | null;
   interactionDisabled: boolean;
   completed?: boolean;
+  lineNumbers?: TentsLineNumbers;
+  /**
+   * 指で触れたときに画面を送らせない所。`board` は盤面の全体、`sweep-start` はなぞり始められる空き地だけ。
+   * `none` は、押すだけの盤面を、画面を送る指のじゃまにならないように置く所で使う。
+   */
+  touchScrollLock?: "board" | "sweep-start" | "none";
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
@@ -91,6 +99,8 @@ export function TentsBoard({
   operation = null,
   interactionDisabled,
   completed = false,
+  lineNumbers = "shown",
+  touchScrollLock = "board",
   cellOverlays,
   onCycleCell,
   onPlaceCell,
@@ -144,6 +154,7 @@ export function TentsBoard({
       size,
       event.currentTarget.getBoundingClientRect(),
       event,
+      lineNumbers,
     );
   }
 
@@ -253,25 +264,34 @@ export function TentsBoard({
     }
   }
 
-  const lineNumbers = [
-    ...columns.map((view, line) => ({ axis: "column", line, view }) as const),
-    ...rows.map((view, line) => ({ axis: "row", line, view }) as const),
-  ];
-  const gridTemplate = getTentsGridTemplate(size);
+  const numberedLines =
+    lineNumbers === "hidden"
+      ? []
+      : [
+          ...columns.map(
+            (view, line) => ({ axis: "column", line, view }) as const,
+          ),
+          ...rows.map((view, line) => ({ axis: "row", line, view }) as const),
+        ];
+  const gridTemplate = getTentsGridTemplate(size, lineNumbers);
   return (
     <div className="size-full [container-type:inline-size]">
       <div
         role="group"
         aria-label={`${TENTS_DISPLAY_NAME}盤面`}
         data-completed={completed || undefined}
+        data-marks-settled={operation === null || undefined}
         // 盤面をなぞる間に、ページを送ったり、文字を選んだり、長押しのメニューを出したりさせない。
-        className="relative isolate grid size-full touch-none select-none [-webkit-touch-callout:none]"
+        className={cn(
+          "relative isolate grid size-full select-none [-webkit-touch-callout:none]",
+          touchScrollLock === "board" && "touch-none",
+        )}
         style={
           {
             ...campColorStyle,
             gridTemplateColumns: gridTemplate,
             gridTemplateRows: gridTemplate,
-            "--tents-cell-size": `calc(100cqw / ${getTentsBoardSpan(size)})`,
+            "--tents-cell-size": `calc(100cqw / ${getTentsBoardSpan(size, lineNumbers)})`,
           } as CSSProperties
         }
         onPointerDown={handlePointerDown}
@@ -282,7 +302,7 @@ export function TentsBoard({
         onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
       >
-        {lineNumbers.map(({ axis, line, view }) => (
+        {numberedLines.map(({ axis, line, view }) => (
           <TentsLineNumber
             key={`${axis}:${line}`}
             axis={axis}
@@ -303,6 +323,11 @@ export function TentsBoard({
               lanternDelayMs={lanternDelayByTent.get(cellIndex) ?? null}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
+              touchScrollLocked={
+                touchScrollLock === "sweep-start" &&
+                view.square === "ground" &&
+                view.placement === null
+              }
               overlay={cellOverlays?.get(cellIndex)}
               onElementChange={handleCellElementChange}
               onKeyPress={cycleForward}

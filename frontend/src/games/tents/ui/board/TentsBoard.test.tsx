@@ -5,6 +5,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import type { ComponentProps } from "react";
 
 import {
   parseTentsSolvedLayout,
@@ -55,6 +56,70 @@ describe("TentsBoard", () => {
   function getCell(name: RegExp): HTMLElement {
     return within(getBoard()).getByRole("button", { name });
   }
+
+  function renderBoard(props: Partial<ComponentProps<typeof TentsBoard>>) {
+    render(
+      <TentsBoard
+        board={placedView}
+        interactionDisabled={false}
+        onCycleCell={onCycleCell}
+        onPlaceCell={onPlaceCell}
+        onSweepGrass={onSweepGrass}
+        onSweepEnd={onSweepEnd}
+        onSweepCancel={onSweepCancel}
+        {...props}
+      />,
+    );
+  }
+
+  test("外の数字を出さない盤面では、マスだけを描くこと", () => {
+    renderBoard({ lineNumbers: "hidden" });
+
+    const numbers = within(getBoard()).queryAllByRole("img");
+
+    expect(numbers).toEqual([]);
+    expect(within(getBoard()).getAllByRole("button")).toHaveLength(9);
+  });
+
+  test("画面を送る指を止める所を、盤面の全体・空き地だけ・無しから選べること", () => {
+    const lockedParts = (["board", "sweep-start", "none"] as const).map(
+      (touchScrollLock) => {
+        renderBoard({ touchScrollLock });
+        const parts = [
+          getBoard().classList.contains("touch-none"),
+          within(getBoard())
+            .getAllByRole("button")
+            .flatMap((cell, cellIndex) =>
+              cell.classList.contains("touch-none") ? [cellIndex] : [],
+            ),
+        ];
+        cleanup();
+        return parts;
+      },
+    );
+
+    expect(lockedParts).toEqual([
+      [true, []],
+      [false, [3, 4, 5, 8]],
+      [false, []],
+    ]);
+  });
+
+  test("赤と数字の薄さを、操作の無い間は済んだ姿として、操作の後は待って出すこと", () => {
+    const settled = [
+      null,
+      { id: 1, type: "emptied", cellIndices: [] },
+    ] as const;
+
+    const marks = settled.map((operation) => {
+      renderBoard({ operation });
+      const mark = getBoard().hasAttribute("data-marks-settled");
+      cleanup();
+      return mark;
+    });
+
+    expect(marks).toEqual([true, false]);
+  });
 
   describe("操作できる場合", () => {
     beforeEach(() => {
