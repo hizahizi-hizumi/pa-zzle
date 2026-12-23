@@ -1,74 +1,42 @@
-import type { TentsBoardView } from "@/games/tents/session/session";
+import { isTentsSolved } from "@/games/tents/puzzle/rules";
 import {
-  adjacencyFigures,
-  countFigures,
   createGoalFigure,
   goalTentCount,
-  spacingFigures,
+  parseTentsFigure,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 
-/** 赤くなるマスの番号と、多すぎる行・列の数。 */
-function listReds({ cells, rows, columns }: TentsBoardView) {
-  return {
-    cells: cells.flatMap(({ violations }, cellIndex) =>
-      violations.length > 0 ? [cellIndex] : [],
-    ),
-    overfilledLineCount: [...rows, ...columns].filter(
-      ({ state }) => state === "over",
-    ).length,
-  };
-}
+describe("parseTentsFigure", () => {
+  test("見せる置き方と、答えのテントから数えた外の数字を分けて読むこと", () => {
+    const figure = parseTentsFigure(["Tx", ".A"], ["T.", "A."]);
 
-describe("ルールの図", () => {
-  const none = { cells: [], overfilledLineCount: 0 };
-  const cases = [
-    ["木の隣に張った図", adjacencyFigures.adjacent, none],
-    [
-      "木の斜めに張った図",
-      adjacencyFigures.diagonal,
-      { cells: [2], overfilledLineCount: 0 },
-    ],
-    ["離して張った図", spacingFigures.apart, none],
-    [
-      "くっつけて張った図",
-      spacingFigures.touching,
-      { cells: [1, 5], overfilledLineCount: 0 },
-    ],
-    ["数字どおりに張った図", countFigures.exact, none],
-    [
-      "数字より多く張った図",
-      countFigures.over,
-      { cells: [], overfilledLineCount: 1 },
-    ],
-  ] as const;
-
-  test.each(cases)(
-    "%s は、伝える所だけが赤くなること",
-    (_, figure, expected) => {
-      const reds = listReds(figure);
-
-      expect(reds).toEqual(expected);
-    },
-  );
+    expect(figure).toEqual({
+      board: {
+        size: 2,
+        squares: ["tree", "ground", "ground", "ground"],
+        rowTentCounts: [0, 1],
+        columnTentCounts: [1, 0],
+      },
+      placements: [null, "grass", null, "tent"],
+    });
+  });
 });
 
 describe("createGoalFigure", () => {
-  test("全部張ると、どの行と列も数字どおりで赤い所が無いこと", () => {
-    const figure = createGoalFigure(goalTentCount);
+  test("渡した数だけ、上の行から張ること", () => {
+    const { placements } = createGoalFigure(2);
 
-    const states = [...figure.rows, ...figure.columns].map(
-      ({ state }) => state,
+    const tentCells = placements.flatMap((placement, cellIndex) =>
+      placement === "tent" ? [cellIndex] : [],
     );
-    expect(new Set(states)).toEqual(new Set(["exact"]));
-    expect(listReds(figure).cells).toEqual([]);
+    expect(tentCells).toEqual([1, 3]);
   });
 
-  test("渡した数だけ張ること", () => {
-    const figure = createGoalFigure(2);
+  test("最後の1つを張ったときに、初めて解けること", () => {
+    const solved = Array.from({ length: goalTentCount + 1 }, (_, count) => {
+      const { board, placements } = createGoalFigure(count);
+      return isTentsSolved(board, placements);
+    });
 
-    const tentCount = figure.cells.filter(
-      ({ placement }) => placement === "tent",
-    ).length;
-    expect(tentCount).toBe(2);
+    expect(solved.indexOf(true)).toBe(goalTentCount);
   });
 });

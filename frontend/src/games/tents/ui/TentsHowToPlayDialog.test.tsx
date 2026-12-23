@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 
 import {
+  TENTS_CHAINED_REMOVED_TENT_PENALTY,
   TENTS_REMOVED_TENT_PENALTY,
   TENTS_SCORE_MAXIMUMS,
 } from "@/games/tents/score";
@@ -39,7 +40,7 @@ describe("TentsHowToPlayDialog", () => {
     expect(goals).toHaveLength(1);
   });
 
-  test("ルールのタブで、木とテントの組・くっつけないこと・外の数字の順に言うこと", () => {
+  test("ルールのタブで、木とテントの組・2本の木の隣のテント・離すこと・外の数字・赤い木の順に言うこと", () => {
     const panel = within(getDialog()).getByRole("tabpanel", {
       name: "ルール",
     });
@@ -49,9 +50,11 @@ describe("TentsHowToPlayDialog", () => {
       .map((heading) => heading.textContent);
 
     expect(rules).toEqual([
-      "どの木にも上下左右のどこかにその木のテントを1つ張ります。",
-      "テントどうしは斜めにもくっつけません。",
-      "外の数字はその行や列に張るテントの数です。",
+      "どの木にも上下左右のどこかにテントを1つ張ります。",
+      "テントが2本の木の隣にあるときはどちらか1本とだけ組にします。",
+      "テントどうしは縦・横・斜めとも1マス以上離します。",
+      "どの行と列にも外の数字と同じ数のテントを張ります。",
+      "テントを張る所が無い木は赤くなります。",
     ]);
   });
 
@@ -65,6 +68,20 @@ describe("TentsHowToPlayDialog", () => {
     expect(titles).toEqual(["張り方", "やり直し", "キーボード"]);
   });
 
+  test("操作のタブで、押す・右クリックする・なぞるの順に、置き方を言うこと", () => {
+    const panel = openTab("操作");
+
+    const operations = within(panel)
+      .getAllByRole("heading", { level: 4 })
+      .map((heading) => heading.textContent);
+
+    expect(operations).toEqual([
+      "空き地を押すたびにテント・草・空き地の順に変わります。",
+      "右クリックでは逆の順に変わります。",
+      "空き地からなぞると通った空き地が草になります。",
+    ]);
+  });
+
   test("採点のタブで、満点と減点を score.ts の値から示すこと", () => {
     const panel = openTab("採点");
 
@@ -73,5 +90,6 @@ describe("TentsHowToPlayDialog", () => {
     expect(text).toContain(`${TENTS_SCORE_MAXIMUMS.accuracy}点`);
     expect(text).toContain(`${TENTS_SCORE_MAXIMUMS.speed}点`);
     expect(text).toContain(`1個 −${TENTS_REMOVED_TENT_PENALTY}点`);
+    expect(text).toContain(`1個 −${TENTS_CHAINED_REMOVED_TENT_PENALTY}点`);
   });
 });

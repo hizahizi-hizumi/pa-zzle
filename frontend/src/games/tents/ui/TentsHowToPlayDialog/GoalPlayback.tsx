@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import { createTentsOperation } from "@/games/tents/play/use-tents-play";
 import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import {
@@ -50,6 +51,19 @@ export function GoalPlayback() {
 
   const figure = useMemo(() => createGoalFigure(pitchedCount), [pitchedCount]);
 
+  // 飛ばしたときと動きを減らす設定では、張る動きを流さずに完成の姿を見せる。
+  const operation = useMemo(
+    () =>
+      settled || pitchedCount === 0
+        ? null
+        : createTentsOperation(
+            pitchedCount,
+            createGoalFigure(pitchedCount - 1).placements,
+            createGoalFigure(pitchedCount).placements,
+          ),
+    [settled, pitchedCount],
+  );
+
   const finishCelebration = useCallback(() => {
     setCelebrating(false);
     setSettled(true);
@@ -76,8 +90,10 @@ export function GoalPlayback() {
           onComplete={finishCelebration}
         >
           <HowToPlayFigure
-            board={figure}
+            figure={figure}
             size="goal"
+            lineNumbers="shown"
+            operation={operation}
             label="ゴールの盤面"
             completed={celebrating || settled}
           />
