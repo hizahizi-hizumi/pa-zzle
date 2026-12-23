@@ -1,9 +1,9 @@
 import type { BoardTraceStep } from "@/games/board-finger-trace";
+import type { LineConnectProblem } from "@/games/line-connect/problem/problem";
 import {
-  assertLineConnectProblem,
-  type LineConnectProblem,
-} from "@/games/line-connect/problem/problem";
-import type { LineConnectDirection } from "@/games/line-connect/puzzle/board";
+  assertLineConnectBoard,
+  type LineConnectDirection,
+} from "@/games/line-connect/puzzle/board";
 import {
   beginLineConnectStroke,
   cancelLineConnectStroke,
@@ -61,7 +61,7 @@ export function createLineConnectSession(
   problem: LineConnectProblem,
   startedAt: number,
 ): LineConnectSession {
-  assertLineConnectProblem(problem);
+  assertLineConnectBoard(problem.board);
   return {
     status: "playing",
     problem,
