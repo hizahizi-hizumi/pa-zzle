@@ -1,3 +1,4 @@
+import type { Make24Selection } from "@/games/make-24/play/press";
 import type { Make24Problem } from "@/games/make-24/problem/problem";
 import {
   createMake24Cards,
@@ -12,15 +13,19 @@ import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examp
 /**
  * 例の下に添える言葉。
  * - `target`: 残った数が1つで24になったか。
- * - `equation`: 手がかりの手か、試した手の式と、24になるか。
+ * - `outcome`: 手がかりの手か、試した手の式と答え。
+ * - `calculation`: 手がかりの手か、試した手の式と、計算できるか。
  */
-export type Make24ExampleCaption = "target" | "equation";
+export type Make24ExampleCaption = "target" | "outcome" | "calculation";
 
 export type Make24HowToPlayExample = {
   label: string;
   cards: Make24Cards;
+  initialSelection?: Make24Selection;
   /** 手がかりで順に見せる手。 */
   moves: readonly Make24Combination[];
+  /** 例の盤面の1手前。渡すと「待った」を置き、1つだけ残ったら「待った」へ手がかりを付ける。 */
+  previousCards?: Make24Cards;
   caption?: Make24ExampleCaption;
 };
 
@@ -71,13 +76,13 @@ export const orderExamples: readonly Make24HowToPlayExample[] = [
     label: "30から6を引く例",
     cards: orderCards,
     moves: [{ firstIndex: 0, operator: "subtract", secondIndex: 1 }],
-    caption: "equation",
+    caption: "outcome",
   },
   {
     label: "6から30を引く例",
     cards: orderCards,
     moves: [{ firstIndex: 1, operator: "subtract", secondIndex: 0 }],
-    caption: "equation",
+    caption: "outcome",
   },
 ];
 
@@ -90,7 +95,7 @@ export const valueExamples: readonly Make24HowToPlayExample[] = [
       { firstIndex: 2, operator: "multiply", secondIndex: 3 },
     ),
     moves: [{ firstIndex: 0, operator: "add", secondIndex: 1 }],
-    caption: "equation",
+    caption: "calculation",
   },
   {
     label: "2分の1に48を掛ける例",
@@ -100,34 +105,59 @@ export const valueExamples: readonly Make24HowToPlayExample[] = [
       { firstIndex: 2, operator: "multiply", secondIndex: 3 },
     ),
     moves: [{ firstIndex: 0, operator: "multiply", secondIndex: 1 }],
-    caption: "equation",
+    caption: "calculation",
   },
 ];
 
+// 計算できる手を試したときに、最後の1枚が残って行き止まりの色にならないよう、ほかの数を残す。
 export const zeroExample: Make24HowToPlayExample = {
-  label: "24を0で割る例",
-  cards: createLastPair(
-    make24GuideExampleProblems.zero,
-    { firstIndex: 0, operator: "multiply", secondIndex: 3 },
-    { firstIndex: 1, operator: "subtract", secondIndex: 2 },
+  label: "8を0で割る例",
+  cards: combineExampleCards(
+    createMake24Cards(make24GuideExampleProblems.zero.numbers),
+    [{ firstIndex: 1, operator: "subtract", secondIndex: 2 }],
   ),
-  moves: [{ firstIndex: 0, operator: "divide", secondIndex: 1 }],
-  caption: "equation",
+  moves: [{ firstIndex: 3, operator: "divide", secondIndex: 2 }],
+  caption: "calculation",
 };
 
 export const pressExample: Make24HowToPlayExample = {
-  label: "12から2を引いて1を足す例",
-  cards: createMake24Cards(make24GuideExampleProblems.press.numbers),
+  label: "8と3で計算する例",
+  cards: createLastPair(
+    make24GuideExampleProblems.tutorial,
+    { firstIndex: 3, operator: "subtract", secondIndex: 1 },
+    { firstIndex: 2, operator: "subtract", secondIndex: 0 },
+  ),
+  moves: [{ firstIndex: 0, operator: "multiply", secondIndex: 1 }],
+};
+
+export const chainExample: Make24HowToPlayExample = {
+  label: "できた10で計算を続ける例",
+  cards: combineExampleCards(
+    createMake24Cards(make24GuideExampleProblems.chain.numbers),
+    [{ firstIndex: 3, operator: "add", secondIndex: 2 }],
+  ),
+  initialSelection: { cardIndex: 2, operator: null },
   moves: [
-    { firstIndex: 3, operator: "subtract", secondIndex: 2 },
-    { firstIndex: 2, operator: "add", secondIndex: 1 },
+    { firstIndex: 2, operator: "subtract", secondIndex: 0 },
+    { firstIndex: 0, operator: "multiply", secondIndex: 1 },
   ],
 };
 
-/** 最後に残った数が24でなく、戻すほかに進めない盤面。 */
-export const stuckFigureCards = combineExampleCards(orderCards, [
-  { firstIndex: 0, operator: "add", secondIndex: 1 },
-]);
+export const reselectExample: Make24HowToPlayExample = {
+  label: "選んだ6を30に選び直す例",
+  cards: orderCards,
+  initialSelection: { cardIndex: 1, operator: null },
+  moves: [{ firstIndex: 0, operator: "subtract", secondIndex: 1 }],
+};
+
+export const stuckExample: Make24HowToPlayExample = {
+  label: "36だけが残った例",
+  cards: combineExampleCards(orderCards, [
+    { firstIndex: 0, operator: "add", secondIndex: 1 },
+  ]),
+  moves: [{ firstIndex: 0, operator: "subtract", secondIndex: 1 }],
+  previousCards: orderCards,
+};
 
 export const goalStartCards = createMake24Cards(
   make24GuideExampleProblems.tutorial.numbers,

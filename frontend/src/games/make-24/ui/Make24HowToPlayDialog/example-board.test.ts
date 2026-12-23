@@ -1,13 +1,17 @@
+import type { Make24Selection } from "@/games/make-24/play/press";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
 import {
+  describeMake24ExampleMove,
   findMake24ExampleHint,
   judgeMake24Example,
+  listMake24PairEquations,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-board";
 import {
   combineExampleCards,
   type Make24HowToPlayExample,
   orderExamples,
   pressExample,
+  stuckExample,
   targetExample,
   valueExamples,
   zeroExample,
@@ -34,25 +38,60 @@ function judgeAfter(
   );
 }
 
-describe("judgeMake24Example", () => {
+describe("describeMake24ExampleMove", () => {
   const [subtractExample, reversedExample] = orderExamples;
-  const [negativeExample, fractionExample] = valueExamples;
 
   test.each([
     {
       name: "30から6を引く例",
       example: subtractExample!,
-      expected: { verdict: "allowed", label: "30−6 = 24" },
+      expected: "30−6 = 24",
     },
     {
       name: "6から30を引く例",
       example: reversedExample!,
-      expected: {
-        verdict: "disallowed",
-        label: "6−30 = −24",
-        ruleReason: "24にならない",
-      },
+      expected: "6−30 = −24",
     },
+  ])(
+    "$nameは、触る前と見せる手を打った後で、同じ式と答えにすること",
+    ({ example, expected }) => {
+      const before = describeMake24ExampleMove(example, []);
+      const after = describeMake24ExampleMove(example, example.moves);
+
+      expect(before.equation).toBe(expected);
+      expect(after.equation).toBe(expected);
+    },
+  );
+
+  test("続けて手を打つと、最後の手の式と答えにすること", () => {
+    const { equation } = describeMake24ExampleMove(zeroExample, [
+      { firstIndex: 3, operator: "multiply", secondIndex: 2 },
+      { firstIndex: 0, operator: "subtract", secondIndex: 2 },
+    ]);
+
+    expect(equation).toBe("3−0 = 3");
+  });
+});
+
+test("2枚で試せる手の式を、順と記号の組ごとに出すこと", () => {
+  const equations = listMake24PairEquations(orderExamples[0]!.cards);
+
+  expect(equations).toEqual([
+    "30+6 = 36",
+    "30−6 = 24",
+    "30×6 = 180",
+    "30÷6 = 5",
+    "6+30 = 36",
+    "6−30 = −24",
+    "6×30 = 180",
+    "6÷30 = 1/5",
+  ]);
+});
+
+describe("judgeMake24Example", () => {
+  const [negativeExample, fractionExample] = valueExamples;
+
+  test.each([
     {
       name: "マイナスの例",
       example: negativeExample!,
@@ -64,7 +103,7 @@ describe("judgeMake24Example", () => {
       expected: { verdict: "allowed", label: "1/2×48 = 24" },
     },
   ])(
-    "$nameは、触る前と見せる手を打った後で、同じ式と答えにすること",
+    "$nameは、触る前と見せる手を打った後で、同じ式を計算できると答えること",
     ({ example, expected }) => {
       const before = judgeAfter(example, []);
       const after = judgeAfter(example, example.moves);
@@ -79,21 +118,31 @@ describe("judgeMake24Example", () => {
 
     expect(judgement).toEqual({
       verdict: "disallowed",
-      label: "24÷0",
+      label: "8÷0",
       ruleReason: "0では割れない",
     });
   });
 
-  test("見せる手と違う手を打つと、その手の式と答えにすること", () => {
+  test.each([
+    { firstIndex: 3, operator: "add", secondIndex: 2, label: "8+0 = 8" },
+    { firstIndex: 3, operator: "subtract", secondIndex: 2, label: "8−0 = 8" },
+    { firstIndex: 3, operator: "multiply", secondIndex: 2, label: "8×0 = 0" },
+    { firstIndex: 2, operator: "divide", secondIndex: 3, label: "0÷8 = 0" },
+  ] as const)(
+    "0を使う計算でも $label は、計算できると答えること",
+    ({ label, ...combination }) => {
+      const judgement = judgeAfter(zeroExample, [combination]);
+
+      expect(judgement).toEqual({ verdict: "allowed", label });
+    },
+  );
+
+  test("24にならない手を打っても、計算できると答え、右のマイナスを括弧で囲むこと", () => {
     const judgement = judgeAfter(negativeExample!, [
       { firstIndex: 1, operator: "subtract", secondIndex: 0 },
     ]);
 
-    expect(judgement).toEqual({
-      verdict: "disallowed",
-      label: "25−(−1) = 26",
-      ruleReason: "24にならない",
-    });
+    expect(judgement).toEqual({ verdict: "allowed", label: "25−(−1) = 26" });
   });
 
   test("分数で割る式は、分数を括弧で囲むこと", () => {
@@ -144,48 +193,60 @@ describe("judgeMake24Example", () => {
 });
 
 describe("findMake24ExampleHint", () => {
-  const [firstMove] = pressExample.moves;
+  function findHint(
+    example: Make24HowToPlayExample,
+    performed: readonly Make24Combination[],
+    selection: Make24Selection | null,
+  ) {
+    return findMake24ExampleHint(example, {
+      cards: combineExampleCards(example.cards, performed),
+      performed,
+      selection,
+    });
+  }
+
+  const [firstMove] = targetExample.moves;
 
   test.each([
     {
       name: "何も選んでいない",
       selection: null,
-      expected: { kind: "card", index: 3 },
+      expected: { kind: "card", index: 0 },
     },
     {
       name: "別の数を選んだ",
-      selection: { cardIndex: 0, operator: null },
-      expected: { kind: "card", index: 3 },
+      selection: { cardIndex: 3, operator: null },
+      expected: { kind: "card", index: 0 },
     },
     {
       name: "見せる数を選んだ",
-      selection: { cardIndex: 3, operator: null },
+      selection: { cardIndex: 0, operator: null },
       expected: { kind: "operator", index: 1 },
     },
     {
       name: "見せる数と別の記号を選んだ",
-      selection: { cardIndex: 3, operator: "add" },
+      selection: { cardIndex: 0, operator: "add" },
       expected: { kind: "operator", index: 1 },
     },
     {
       name: "見せる数と記号を選んだ",
-      selection: { cardIndex: 3, operator: "subtract" },
-      expected: { kind: "card", index: 2 },
+      selection: { cardIndex: 0, operator: "subtract" },
+      expected: { kind: "card", index: 1 },
     },
     {
       name: "別の数と記号を選んだ",
-      selection: { cardIndex: 0, operator: "subtract" },
+      selection: { cardIndex: 3, operator: "subtract" },
       expected: null,
     },
   ] as const)("$nameとき、次に押す所を返すこと", ({ selection, expected }) => {
-    const hint = findMake24ExampleHint(pressExample, [], selection);
+    const hint = findHint(targetExample, [], selection);
 
     expect(hint).toEqual(expected);
   });
 
   test("1手を打つと、選ばれたままの数に続ける記号を返すこと", () => {
-    const hint = findMake24ExampleHint(pressExample, [firstMove!], {
-      cardIndex: 2,
+    const hint = findHint(targetExample, [firstMove!], {
+      cardIndex: 1,
       operator: null,
     });
 
@@ -193,12 +254,18 @@ describe("findMake24ExampleHint", () => {
   });
 
   test("見せる手と違う手を打った後は、手がかりを出さないこと", () => {
-    const hint = findMake24ExampleHint(
-      pressExample,
+    const hint = findHint(
+      targetExample,
       [{ firstIndex: 0, operator: "add", secondIndex: 1 }],
       null,
     );
 
     expect(hint).toBeNull();
+  });
+
+  test("待ったのある例で24でない1つが残ると、待ったを返すこと", () => {
+    const hint = findHint(stuckExample, [], null);
+
+    expect(hint).toEqual({ kind: "undo" });
   });
 });

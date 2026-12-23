@@ -14,12 +14,14 @@ import type { Make24Rational } from "@/games/make-24/puzzle/rational";
 import {
   isLastMake24CardLeft,
   isMake24Solved,
-  isMake24TargetValue,
   MAKE_24_TARGET,
 } from "@/games/make-24/puzzle/rules";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
 import type { Make24KeyTarget } from "@/games/make-24/ui/board/keyboard-input";
-import type { Make24HowToPlayExample } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
+import {
+  combineExampleCards,
+  type Make24HowToPlayExample,
+} from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 
 const DIVISION_BY_ZERO_REASON = "0では割れない";
 
@@ -47,12 +49,27 @@ function isSameCombination(
   );
 }
 
+export type Make24ExampleHint = Make24KeyTarget | { kind: "undo" };
+
 /** 例が見せる手の続きで、次に押す所。見せる手から外れたときと、手を終えたときは `null` を返す。 */
 export function findMake24ExampleHint(
-  { moves }: Make24HowToPlayExample,
-  performed: readonly Make24Combination[],
-  selection: Make24Selection | null,
-): Make24KeyTarget | null {
+  { moves, previousCards }: Make24HowToPlayExample,
+  {
+    cards,
+    performed,
+    selection,
+  }: {
+    cards: Make24Cards;
+    performed: readonly Make24Combination[];
+    selection: Make24Selection | null;
+  },
+): Make24ExampleHint | null {
+  if (isMake24Solved(cards)) {
+    return null;
+  }
+  if (previousCards && isLastMake24CardLeft(cards)) {
+    return { kind: "undo" };
+  }
   const next = moves[performed.length];
   const onTrack = performed.every((combination, index) => {
     const move = moves[index];
@@ -88,39 +105,70 @@ function formatRightValue(
   return ambiguous ? `(${formatted})` : formatted;
 }
 
-function judgeEquation(
-  { cards, moves }: Make24HowToPlayExample,
-  performed: readonly Make24Combination[],
-): Make24ExampleJudgement {
-  const [move = moves[0]] = performed;
-  const first = move && cards[move.firstIndex];
-  const second = move && cards[move.secondIndex];
-  if (!move || !first || !second) {
-    throw new RangeError("Make 24 how-to-play example has no move to judge");
+function formatEquation(
+  cards: Make24Cards,
+  { firstIndex, operator, secondIndex }: Make24Combination,
+): { equation: string; calculable: boolean } | null {
+  const first = cards[firstIndex];
+  const second = cards[secondIndex];
+  if (!first || !second) {
+    return null;
   }
-  const { operator } = move;
   const operation = [
     formatValue(first.value),
     make24OperatorSymbols[operator],
     formatRightValue(second.value, operator),
   ].join("");
   const value = calculateMake24Operation(first.value, operator, second.value);
-  if (value === null) {
-    return {
-      verdict: "disallowed",
-      labels: { allowed: operation, disallowed: operation },
-      ruleReason: DIVISION_BY_ZERO_REASON,
-    };
+  return value === null
+    ? { equation: operation, calculable: false }
+    : { equation: `${operation} = ${formatValue(value)}`, calculable: true };
+}
+
+/** 触る前は例が見せる手の、手を打った後は最後に試した手の、式と答え。 */
+export function describeMake24ExampleMove(
+  { cards, moves }: Make24HowToPlayExample,
+  performed: readonly Make24Combination[],
+): { equation: string; calculable: boolean } {
+  const last = performed.at(-1) ?? moves[0];
+  const description =
+    last &&
+    formatEquation(combineExampleCards(cards, performed.slice(0, -1)), last);
+  if (!description) {
+    throw new RangeError("Make 24 how-to-play example has no move to describe");
   }
-  const equation = `${operation} = ${formatValue(value)}`;
+  return description;
+}
+
+/** 盤面の2枚で試せる手の、式と答え。同じ数の2枚で同じになる式は1つにまとめる。 */
+export function listMake24PairEquations(cards: Make24Cards): string[] {
+  const indexes = cards.flatMap((card, index) => (card ? [index] : []));
+  const equations = indexes.flatMap((firstIndex) =>
+    indexes
+      .filter((secondIndex) => secondIndex !== firstIndex)
+      .flatMap((secondIndex) =>
+        make24Operators.flatMap(
+          (operator) =>
+            formatEquation(cards, { firstIndex, operator, secondIndex })
+              ?.equation ?? [],
+        ),
+      ),
+  );
+  return [...new Set(equations)];
+}
+
+function judgeCalculation(
+  example: Make24HowToPlayExample,
+  performed: readonly Make24Combination[],
+): Make24ExampleJudgement {
+  const { equation, calculable } = describeMake24ExampleMove(
+    example,
+    performed,
+  );
   const labels = { allowed: equation, disallowed: equation };
-  return isMake24TargetValue(value)
+  return calculable
     ? { verdict: "allowed", labels }
-    : {
-        verdict: "disallowed",
-        labels,
-        ruleReason: `${MAKE_24_TARGET}にならない`,
-      };
+    : { verdict: "disallowed", labels, ruleReason: DIVISION_BY_ZERO_REASON };
 }
 
 function judgeTarget(
@@ -141,7 +189,7 @@ function judgeTarget(
   };
 }
 
-/** 触る前は例が見せる手が24になるかを、手を打った後はその手の結果を答える。 */
+/** 触る前は例が見せる手の、触った後は今の盤面か最後に試した手の判定。判定を添えない例では `null` を返す。 */
 export function judgeMake24Example(
   example: Make24HowToPlayExample,
   {
@@ -157,10 +205,11 @@ export function judgeMake24Example(
 ): Make24ExampleJudgement | null {
   switch (example.caption) {
     case undefined:
+    case "outcome":
       return null;
     case "target":
       return judgeTarget(cards, dividedByZero);
-    case "equation":
-      return judgeEquation(example, performed);
+    case "calculation":
+      return judgeCalculation(example, performed);
   }
 }
