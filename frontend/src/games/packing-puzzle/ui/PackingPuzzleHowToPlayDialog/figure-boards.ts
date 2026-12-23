@@ -95,11 +95,12 @@ export const completionRuleExample = createExample(
   [drop(1, 1, 1)],
 );
 
-const placementPiece = { shape: ["XXX", "X.."] };
+const placementPiece = { shape: ["X..", "XXX"] };
 
+/** 左下のチョコ1つだけが違う。右は、3マス続く所が無いので、どの向きでもどこにも入らない。 */
 export const placementRuleExamples = [
-  createExample(["...", "..#", "..."], [placementPiece], [drop(0, 0, 0)]),
-  createExample(["...", "#..", "..."], [placementPiece], [drop(0, 0, 0)]),
+  createExample(["..#", ".#.", "..."], [placementPiece], [drop(0, 1, 0)]),
+  createExample(["..#", ".#.", "#.."], [placementPiece], [drop(0, 1, 0)]),
 ] as const satisfies PackingPuzzleHowToPlayExamplePair;
 
 /** どちらも同じピースで、すき間だけが左右逆になる。 */
@@ -118,15 +119,22 @@ export const turnOperationExample = createExample(
   [tapPiece],
 );
 
+const movedShape = ["XX", "XX", "X."];
+
 export const placeOperationExample = createExample(
   operationFrame,
-  [{ shape: ["XX", "XX", "X."] }],
-  [drop(0, 0, 0), drop(0, 0, 2)],
+  [{ shape: movedShape }],
+  [drop(0, 0, 0)],
+);
+
+export const moveOperationExample = createExample(
+  operationFrame,
+  [{ shape: movedShape, position: { row: 0, column: 0 } }],
+  [drop(0, 0, 2)],
 );
 
 export const returnOperationExample = createExample(
-  // 押す所の指の印がチョコに重ならないよう、チョコを上に置く。
-  ["...#", "....", "...."],
+  operationFrame,
   [{ shape: ["XXX", "X.."], position: { row: 1, column: 0 } }],
   [tapPiece, tapPiece],
 );

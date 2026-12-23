@@ -8,6 +8,7 @@ import {
   createPackingPuzzleExampleBoard,
   hasPackingPuzzleExampleChanged,
   type PackingPuzzleExampleBoard,
+  resumePackingPuzzleExample,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/example-board";
 import type { PackingPuzzleHowToPlayExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
@@ -41,10 +42,12 @@ export function useTouchableExample(
   }
 
   // 盤面が、つかみ始めと離したときだけ知らせるよう、同じ関数を渡し続ける。
-  const [changeHolding] = useState(
-    () => (cancel: (() => void) | null) =>
-      setHolding(cancel === null ? null : { cancel }),
-  );
+  const [changeHolding] = useState(() => (cancel: (() => void) | null) => {
+    setHolding(cancel === null ? null : { cancel });
+    if (cancel !== null) {
+      setExample((current) => resumePackingPuzzleExample(current, definition));
+    }
+  });
 
   return { example, holding: holding !== null, act, changeHolding };
 }

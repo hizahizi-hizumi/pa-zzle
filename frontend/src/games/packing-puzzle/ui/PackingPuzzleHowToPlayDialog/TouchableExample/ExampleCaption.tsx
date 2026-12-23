@@ -4,35 +4,43 @@ import type { PackingPuzzleExampleAnswer } from "@/games/packing-puzzle/ui/Packi
 
 type ExampleCaptionProps = {
   answer: PackingPuzzleExampleAnswer;
-  labels: Record<PackingPuzzleExampleAnswer["verdict"], string>;
+  labels: Record<PackingPuzzleExampleAnswer, string>;
+  /** 入らないわけ。 */
+  ruleReason?: string;
+  /** 置けない所で離した直後のわけ。 */
+  rejection?: string;
 };
 
 /** 言葉を入れ替えても周りが動かないよう、出しうる言葉を重ねて置く。 */
 export function ExampleCaption({
-  answer: { verdict, reason },
+  answer,
   labels: { allowed, done, disallowed },
+  ruleReason,
+  rejection,
 }: ExampleCaptionProps) {
   return (
     <HowToPlayCaptionLayers
       layers={[
         {
           id: "untried",
-          shown: verdict !== "done",
+          shown: answer !== "done",
           content: (
             <HowToPlayVerdict
-              verdict={verdict === "disallowed" ? "disallowed" : "allowed"}
+              verdict={answer === "disallowed" ? "disallowed" : "allowed"}
               labels={{ allowed, disallowed }}
-              ruleReason={reason}
+              ruleReason={answer === "disallowed" ? ruleReason : undefined}
+              reason={rejection}
             />
           ),
         },
         {
           id: "done",
-          shown: verdict === "done",
+          shown: answer === "done",
           content: (
             <HowToPlayVerdict
               verdict="allowed"
               labels={{ allowed: done, disallowed }}
+              reason={rejection}
             />
           ),
         },

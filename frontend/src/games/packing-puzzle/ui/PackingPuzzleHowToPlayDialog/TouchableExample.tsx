@@ -2,10 +2,10 @@ import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import {
+  describePackingPuzzleExampleRejection,
   getPackingPuzzleExampleHint,
   isPackingPuzzleExampleSolved,
-  judgePackingPuzzlePlacement,
-  judgePackingPuzzleTurn,
+  judgePackingPuzzlePiece,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/example-board";
 import type { PackingPuzzleHowToPlayExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
@@ -42,6 +42,7 @@ export function TouchableExample({
     useTouchableExample(definition);
   const { board } = definition;
   const { puzzleState, operation } = example;
+  const rejection = describePackingPuzzleExampleRejection(example, definition);
   const hint = holding
     ? null
     : getPackingPuzzleExampleHint(example, definition);
@@ -59,20 +60,28 @@ export function TouchableExample({
                 : "incomplete"
             }
             labels={completionLabels}
+            reason={rejection}
           />
         );
       case "placement":
         return (
           <ExampleCaption
-            answer={judgePackingPuzzlePlacement(example, definition)}
+            // 弾かれた直後は、ほかに入る所があっても、試した手の結果を言う。
+            answer={
+              rejection === undefined
+                ? judgePackingPuzzlePiece(example, definition)
+                : "disallowed"
+            }
             labels={placementLabels}
+            ruleReason={rejection ?? "チョコに重なる"}
           />
         );
       case "turn":
         return (
           <ExampleCaption
-            answer={judgePackingPuzzleTurn(example, definition)}
+            answer={judgePackingPuzzlePiece(example, definition)}
             labels={turnLabels}
+            rejection={rejection}
           />
         );
     }

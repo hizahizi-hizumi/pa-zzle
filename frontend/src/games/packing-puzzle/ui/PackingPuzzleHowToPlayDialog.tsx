@@ -20,6 +20,7 @@ import {
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import {
   completionRuleExample,
+  moveOperationExample,
   type PackingPuzzleHowToPlayExample,
   placementRuleExamples,
   placeOperationExample,
@@ -64,7 +65,7 @@ function renderOperation(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "置いたピースを/すべて/手元に/戻して/向きも/始めに/戻します。/時間は/そのままです。",
+    text: "時間は/そのままで/すべてのピースを/始めの向きで/手元に/戻します。",
   },
   {
     item: playMenuOperationItems.replay,
@@ -80,23 +81,23 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
     description:
-      "ピースを/選びます。/持ち上げている間は/ピースを/1マスずつ/動かします。",
+      "ピースを/選びます。/Enterか/Spaceで/持ち上げたピースは/1マスずつ/動かせます。",
   },
   {
     keys: ["Enter", "Space"],
     description:
-      "選んだピースを/持ち上げます。/もう一度/押すと/その場所に/置きます。",
+      "選んだピースを/持ち上げます。/もう一度/押すと/動かした所に/置きます。",
   },
   {
     keys: ["R"],
     description:
-      "手元のピースを/右に/90度/回します。/持ち上げている間も/回せます。",
+      "手元のピースを/右に/90度/回します。/持ち上げたピースも/回せます。",
   },
   {
     keys: ["Delete", "Backspace"],
     description: "置いたピースを/手元に/戻します。",
   },
-  { keys: ["Esc"], description: "持ち上げたピースを/元の場所に/戻します。" },
+  { keys: ["Esc"], description: "持ち上げるのを/やめます。" },
 ];
 
 export function PackingPuzzleHowToPlayDialog({
@@ -117,7 +118,8 @@ export function PackingPuzzleHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="ピースを/すべて/枠に入れて/すき間を/なくすと/完成です。"
+            text="すべてのピースを/使って/チョコ以外のマスを/すき間なく/埋めると/完成です。"
+            note="丸いチョコは/始めから/枠に入っていて/動きません。"
             arrangement="stacked"
             ground={<PackingPuzzleGround />}
             examples={
@@ -128,8 +130,8 @@ export function PackingPuzzleHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="ピースは/チョコや/ほかのピースに/重ならず/枠からも/はみ出さない所に/置けます。"
-            note="置けない所で/離すと/つかえたマスに/印が出て/手元に/戻ります。"
+            text="枠の中で/チョコにも/ほかのピースにも/重ならない所に/ピースを/置けます。"
+            note="置けない所で/離すと/重なったマスや/はみ出したマスに/印が出ます。/ピースは/手元に/戻ります。"
             ground={<PackingPuzzleGround />}
             examples={
               <>
@@ -139,7 +141,7 @@ export function PackingPuzzleHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="ピースは/裏返さずに/回すだけで/すき間に/合わせます。"
+            text="ピースを/裏返さずに/回して/すき間に/合わせます。"
             ground={<PackingPuzzleGround />}
             examples={
               <>
@@ -159,12 +161,17 @@ export function PackingPuzzleHowToPlayDialog({
               turnOperationExample,
             )}
             {renderOperation(
-              "ピースを/枠まで/運んで/離すと/置けます。/置いたピースも/運んで/動かせます。",
-              "指で運ぶと/ピースは/指の上に/浮きます。/置ける所に/来ると/入るマスに/濃い影が/出ます。",
+              "手元のピースを/枠まで/運んで/離すと/置けます。",
+              "指で運ぶ間は/ピースが/指より/少し上に/見えます。/入るマスに/濃い影が/出たら/離します。",
               placeOperationExample,
             )}
             {renderOperation(
-              "置いたピースを/押すと/手元に/戻ります。",
+              "置いたピースも/運んで/置き直せます。",
+              undefined,
+              moveOperationExample,
+            )}
+            {renderOperation(
+              "置いたピースを/押すか/手元まで/運ぶと/手元に/戻ります。",
               "向きを/変えるときは/手元に/戻してから/もう一度/押して/回します。",
               returnOperationExample,
             )}
@@ -188,12 +195,12 @@ export function PackingPuzzleHowToPlayDialog({
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text="ピースや/回す回数が/多い問題と/入るピースを/見つけにくい/問題ほど/長くなります。"
+              text="ピースの数や/答えの向きまで/回す回数が/多い問題ほど/長くなります。/入るピースを/見つけにくい問題も/長くなります。"
             />
           </HowToPlaySection>
           <HowToPlaySection
             title="点に入らないもの"
-            lead={`置き直し・/回した回数・/「${PLAY_OPERATION_LABELS.restart}」は/何回でも/点は/下がりません。`}
+            lead={`ピースを/何回/回しても/置き直しても/点は/下がりません。/「${PLAY_OPERATION_LABELS.restart}」を/使っても/下がりません。`}
           />
         </>
       }

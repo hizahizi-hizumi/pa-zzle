@@ -2,15 +2,17 @@ import type { PackingPuzzleAction } from "@/games/packing-puzzle/play/operation"
 import {
   actOnPackingPuzzleExample,
   createPackingPuzzleExampleBoard,
+  describePackingPuzzleExampleRejection,
   getPackingPuzzleExampleHint,
   hasPackingPuzzleExampleChanged,
   isPackingPuzzleExampleSolved,
-  judgePackingPuzzlePlacement,
-  judgePackingPuzzleTurn,
+  judgePackingPuzzlePiece,
   type PackingPuzzleExampleBoard,
+  resumePackingPuzzleExample,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/example-board";
 import {
   completionRuleExample,
+  moveOperationExample,
   type PackingPuzzleHowToPlayExample,
   placementRuleExamples,
   placeOperationExample,
@@ -44,7 +46,8 @@ describe("getPackingPuzzleExampleHint", () => {
     ["回すと入るすき間", turnedGap],
     ["裏返さないと入らないすき間", flippedGap],
     ["回す操作", turnOperationExample],
-    ["運ぶ操作", placeOperationExample],
+    ["運んで置く操作", placeOperationExample],
+    ["運んで置き直す操作", moveOperationExample],
     ["手元に戻す操作", returnOperationExample],
   ] as const;
 
@@ -89,39 +92,99 @@ describe("getPackingPuzzleExampleHint", () => {
   });
 });
 
-describe("judgePackingPuzzlePlacement", () => {
-  const cases = [
-    ["置ける所の例の始め", openGap, [], { verdict: "allowed" }],
-    ["置いた後", openGap, openGap.hand, { verdict: "done" }],
-    [
-      "枠からはみ出して離した後",
-      openGap,
-      [drop(2, 0)],
-      { verdict: "disallowed", reason: "枠からはみ出す" },
-    ],
-    [
-      "チョコに重なる例の始め",
+describe("例が見せる手", () => {
+  const reachedCases = [
+    ["完成", completionRuleExample],
+    ["置ける所", openGap],
+    ["回すと入るすき間", turnedGap],
+    ["回す操作", turnOperationExample],
+    ["運んで置く操作", placeOperationExample],
+    ["運んで置き直す操作", moveOperationExample],
+    ["手元に戻す操作", returnOperationExample],
+  ] as const;
+
+  test.each(reachedCases)(
+    "%sの例の手は、どれも本番で通ること",
+    (_, example) => {
+      const operations = example.hand.map(
+        (_action, step) =>
+          act(example, example.hand.slice(0, step + 1)).operation,
+      );
+
+      expect(operations.map((operation) => operation?.type)).not.toContain(
+        "rejected",
+      );
+    },
+  );
+});
+
+describe("resumePackingPuzzleExample", () => {
+  test("弾かれた後につかみ直すと、また手がかりを示し、知らせの番号はくり返さないこと", () => {
+    const rejected = act(chocolateGap, chocolateGap.hand);
+
+    const resumed = resumePackingPuzzleExample(rejected, chocolateGap);
+    const rejectedAgain = actOnPackingPuzzleExample(
+      resumed,
       chocolateGap,
-      [],
-      { verdict: "disallowed", reason: "チョコに重なる" },
-    ],
+      chocolateGap.hand[0]!,
+    );
+
+    expect(getPackingPuzzleExampleHint(resumed, chocolateGap)).toEqual(
+      chocolateGap.hand[0],
+    );
+    expect(rejectedAgain.operation?.id).not.toBe(rejected.operation?.id);
+  });
+
+  test("盤面を変えた後なら、つかみ直しても手がかりを示さないこと", () => {
+    const rejected = act(openGap, [tap, drop(2, 0)]);
+
+    const resumed = resumePackingPuzzleExample(rejected, openGap);
+
+    expect(getPackingPuzzleExampleHint(resumed, openGap)).toBeNull();
+  });
+});
+
+describe("describePackingPuzzleExampleRejection", () => {
+  const cases = [
     [
       "チョコに重ねて離した後",
       chocolateGap,
       chocolateGap.hand,
-      { verdict: "disallowed", reason: "チョコに重なる" },
+      "チョコに重なる",
     ],
+    ["枠からはみ出して離した後", openGap, [drop(2, 0)], "枠からはみ出す"],
+    [
+      "置いてあるピースに重ねて離した後",
+      completionRuleExample,
+      [{ type: "drop", pieceIndex: 1, position: { row: 0, column: 0 } }],
+      "ピースに重なる",
+    ],
+    ["置いた後", openGap, openGap.hand, undefined],
   ] as const;
 
-  test.each(cases)("%sを判定すること", (_, example, actions, expected) => {
-    const answer = judgePackingPuzzlePlacement(act(example, actions), example);
+  test.each(cases)("%sのわけを返すこと", (_, example, actions, expected) => {
+    const reason = describePackingPuzzleExampleRejection(
+      act(example, actions),
+      example,
+    );
 
-    expect(answer).toEqual(expected);
+    expect(reason).toBe(expected);
   });
 });
 
-describe("judgePackingPuzzleTurn", () => {
+describe("judgePackingPuzzlePiece", () => {
   const cases = [
+    ["置ける所の例の始め", openGap, [], "allowed"],
+    ["置ける所の例で置いた後", openGap, openGap.hand, "done"],
+    ["どこにも入らない例の始め", chocolateGap, [], "disallowed"],
+    ["どこにも入らない例で1回回した後", chocolateGap, [tap], "disallowed"],
+    ["どこにも入らない例で2回回した後", chocolateGap, [tap, tap], "disallowed"],
+    [
+      "どこにも入らない例で3回回した後",
+      chocolateGap,
+      [tap, tap, tap],
+      "disallowed",
+    ],
     ["回すと合うすき間", turnedGap, [], "allowed"],
     ["回して入れた後", turnedGap, turnedGap.hand, "done"],
     ["裏返さないと合わないすき間", flippedGap, [], "disallowed"],
@@ -134,9 +197,9 @@ describe("judgePackingPuzzleTurn", () => {
   ] as const;
 
   test.each(cases)("%sを判定すること", (_, example, actions, expected) => {
-    const { verdict } = judgePackingPuzzleTurn(act(example, actions), example);
+    const answer = judgePackingPuzzlePiece(act(example, actions), example);
 
-    expect(verdict).toBe(expected);
+    expect(answer).toBe(expected);
   });
 });
 

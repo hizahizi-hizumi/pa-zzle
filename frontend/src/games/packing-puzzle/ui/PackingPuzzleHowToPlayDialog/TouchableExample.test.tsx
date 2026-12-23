@@ -160,7 +160,7 @@ describe("TouchableExample", () => {
   test("置けない所で離すと、本番と同じ印と音を返し、元に戻すボタンは出さないこと", () => {
     renderExample(placementRuleExamples[1], "placement");
 
-    placeByKeys(getPiece(/手元$/), ["ArrowUp"]);
+    placeByKeys(getPiece(/手元$/), ["ArrowDown"]);
 
     const blocked = document.querySelectorAll("[data-blocked-cell]");
 
@@ -168,6 +168,59 @@ describe("TouchableExample", () => {
     expect(readSoundUrls()).toEqual(["placement-rejected"]);
     expect(isResetShown()).toBe(false);
   });
+
+  const captionCases = [
+    [
+      "置ける所の例の始め",
+      placementRuleExamples[0],
+      "placement",
+      [],
+      /^置ける/,
+    ],
+    [
+      "置ける所の例で置いた後",
+      placementRuleExamples[0],
+      "placement",
+      ["ArrowDown"],
+      /^置けた/,
+    ],
+    [
+      "どこにも入らない例の始め",
+      placementRuleExamples[1],
+      "placement",
+      [],
+      /^置けない.*チョコに重なる/,
+    ],
+    [
+      "裏返さないと合わない例の始め",
+      turnRuleExamples[1],
+      "turn",
+      [],
+      /^回しても入らない/,
+    ],
+    ["完成の例の始め", completionRuleExample, "completion", [], /^途中/],
+    [
+      "完成の例でピースに重ねた後",
+      completionRuleExample,
+      "completion",
+      ["ArrowUp"],
+      /^途中.*ピースに重なる/,
+    ],
+  ] as const;
+
+  test.each(captionCases)(
+    "%sの言葉を例の下に出すこと",
+    (_, example, caption, keys, expected) => {
+      renderExample(example, caption);
+      if (keys.length > 0) {
+        placeByKeys(getPiece(/手元$/), keys);
+      }
+
+      const figure = screen.getByRole("figure", { name: expected });
+
+      expect(figure).toBeTruthy();
+    },
+  );
 
   test("置いたピースを押すと手元に戻り、もう一度押すと回ること", () => {
     renderExample(returnOperationExample);

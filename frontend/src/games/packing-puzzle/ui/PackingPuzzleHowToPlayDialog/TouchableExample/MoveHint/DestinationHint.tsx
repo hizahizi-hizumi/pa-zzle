@@ -1,8 +1,9 @@
 import type { PackingPuzzleShape } from "@/games/packing-puzzle/puzzle/shape";
 import {
   type BoardPoint,
-  type BoardRect,
+  getPieceCoreRect,
   getRectCenter,
+  type PiecePlacement,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { createStraightOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
 
@@ -16,22 +17,15 @@ const ARROW_HEAD_PX = 9;
 const ARROW_START_RATIO = 0.42;
 
 type DestinationHintProps = {
-  /** 運ぶピースの中心。 */
+  /** 運ぶピースの、指で示した所。 */
   from: BoardPoint;
-  /** 置いた姿の、外接する四角。 */
-  to: BoardRect;
+  to: PiecePlacement;
   shape: PackingPuzzleShape;
-  cellPx: number;
 };
 
 /** 置く先に置いた姿の縁を描き、運ぶピースから矢印でつなぐ。 */
-export function DestinationHint({
-  from,
-  to,
-  shape,
-  cellPx,
-}: DestinationHintProps) {
-  const end = getRectCenter(to);
+export function DestinationHint({ from, to, shape }: DestinationHintProps) {
+  const end = getRectCenter(getPieceCoreRect(to, shape));
   const length = Math.hypot(end.x - from.x, end.y - from.y);
   const unit = { x: (end.x - from.x) / length, y: (end.y - from.y) / length };
   const start = {
@@ -72,7 +66,7 @@ export function DestinationHint({
         >
           <path
             d={outline}
-            transform={`translate(${to.x} ${to.y}) scale(${cellPx})`}
+            transform={`translate(${to.x} ${to.y}) scale(${to.cellPx})`}
             strokeDasharray="5 4"
             vectorEffect="non-scaling-stroke"
           />

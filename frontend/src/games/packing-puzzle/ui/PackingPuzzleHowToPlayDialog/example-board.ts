@@ -3,11 +3,9 @@ import {
   type PackingPuzzleAction,
   type PackingPuzzleOperation,
 } from "@/games/packing-puzzle/play/operation";
+import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import {
-  listPackingPuzzleOpenCells,
-  type PackingPuzzleState,
-} from "@/games/packing-puzzle/puzzle/board";
-import {
+  canPlacePackingPuzzlePiece,
   findPackingPuzzleObstacle,
   isPackingPuzzleSolved,
   type PackingPuzzleObstacle,
@@ -15,7 +13,6 @@ import {
 import {
   countPackingPuzzleOrientations,
   type PackingPuzzleCell,
-  rotatePackingPuzzleShape,
 } from "@/games/packing-puzzle/puzzle/shape";
 import {
   dropPackingPuzzlePiece,
@@ -23,27 +20,29 @@ import {
 } from "@/games/packing-puzzle/puzzle/transitions";
 import type { PackingPuzzleHowToPlayExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 
-/** `handStep` は、次に手がかりで示す手の番号。手がかりを出さない間は `null`。 */
+/**
+ * `handStep` は、次に手がかりで示す手の番号。手がかりを出さない間は `null`。
+ * `operationCount` は、知らせに付ける番号をくり返さないために数える。
+ */
 export type PackingPuzzleExampleBoard = {
   puzzleState: PackingPuzzleState;
   handStep: number | null;
   operation: PackingPuzzleOperation | null;
+  operationCount: number;
 };
 
-/**
- * 例の下の判定。
- * - `allowed` / `disallowed`: 例が見せる手ができるか。
- * - `done`: その手を打ち終えた。
- */
-export type PackingPuzzleExampleAnswer = {
-  verdict: "allowed" | "disallowed" | "done";
-  reason?: string;
-};
+/** `allowed` / `disallowed` はピースが入るか。`done` は入れ終えた。 */
+export type PackingPuzzleExampleAnswer = "allowed" | "disallowed" | "done";
 
 export function createPackingPuzzleExampleBoard({
   state,
 }: PackingPuzzleHowToPlayExample): PackingPuzzleExampleBoard {
-  return { puzzleState: state, handStep: 0, operation: null };
+  return {
+    puzzleState: state,
+    handStep: 0,
+    operation: null,
+    operationCount: 0,
+  };
 }
 
 function isSamePosition(
@@ -84,7 +83,7 @@ export function actOnPackingPuzzleExample(
   action: PackingPuzzleAction,
 ): PackingPuzzleExampleBoard {
   const { board, hand } = example;
-  const { puzzleState, handStep, operation } = current;
+  const { puzzleState, handStep, operation, operationCount } = current;
   const next =
     action.type === "tap"
       ? tapPackingPuzzlePiece(board, puzzleState, action.pieceIndex)
@@ -102,7 +101,8 @@ export function actOnPackingPuzzleExample(
     puzzleState: next,
     handStep: null,
     operation:
-      detail === null ? operation : { ...detail, id: (operation?.id ?? 0) + 1 },
+      detail === null ? operation : { ...detail, id: operationCount + 1 },
+    operationCount: detail === null ? operationCount : operationCount + 1,
   };
   if (detail?.type === "rejected") {
     return moved;
@@ -114,6 +114,20 @@ export function actOnPackingPuzzleExample(
   return expected !== undefined && isSameAction(expected, action)
     ? { ...moved, handStep: handStep! + 1 }
     : moved;
+}
+
+/** 弾かれた後にピースをつかみ直したら、弾かれた知らせを片付け、始めの形のままならまた手がかりを出す。 */
+export function resumePackingPuzzleExample(
+  current: PackingPuzzleExampleBoard,
+  example: PackingPuzzleHowToPlayExample,
+): PackingPuzzleExampleBoard {
+  return current.operation?.type !== "rejected"
+    ? current
+    : {
+        ...current,
+        operation: null,
+        handStep: hasPackingPuzzleExampleChanged(current, example) ? null : 0,
+      };
 }
 
 export function getPackingPuzzleExampleHint(
@@ -136,59 +150,43 @@ const obstacleReasons: Record<PackingPuzzleObstacle, string> = {
   piece: "ピースに重なる",
 };
 
-/** 例が見せる手でピースを置けるか。置いた後と、置けなかった後は、その結果を言う。 */
-export function judgePackingPuzzlePlacement(
+/** 置けない所で離した直後に、置くのを妨げた物のわけ。 */
+export function describePackingPuzzleExampleRejection(
   { puzzleState, operation }: PackingPuzzleExampleBoard,
-  { board, hand }: PackingPuzzleHowToPlayExample,
-): PackingPuzzleExampleAnswer {
-  if (
-    operation?.type !== "rejected" &&
-    puzzleState.every(({ position }) => position !== null)
-  ) {
-    return { verdict: "done" };
+  { board }: PackingPuzzleHowToPlayExample,
+): string | undefined {
+  if (operation?.type !== "rejected") {
+    return undefined;
   }
-  const tried =
-    operation?.type === "rejected"
-      ? operation
-      : hand.find(({ type }) => type === "drop");
-  if (
-    tried === undefined ||
-    !("position" in tried) ||
-    tried.position === null
-  ) {
-    throw new Error("Packing puzzle placement example must show a drop");
-  }
+  const { pieceIndex, position } = operation;
   const obstacle = findPackingPuzzleObstacle(
     board,
     puzzleState,
-    tried.pieceIndex,
-    tried.position,
+    pieceIndex,
+    position,
   );
-  return obstacle === null
-    ? { verdict: "allowed" }
-    : { verdict: "disallowed", reason: obstacleReasons[obstacle] };
+  return obstacle === null ? undefined : obstacleReasons[obstacle];
 }
 
-/** 1個のピースが、回すだけで空いた所の全部に合うか。 */
-export function judgePackingPuzzleTurn(
+/** 手元の1個のピースが、どれかの向きでどこかに入るか。すき間がそのピースと同じ広さなら、回すと合うかと同じ答えになる。 */
+export function judgePackingPuzzlePiece(
   { puzzleState }: PackingPuzzleExampleBoard,
   { board }: PackingPuzzleHowToPlayExample,
 ): PackingPuzzleExampleAnswer {
-  if (isPackingPuzzleSolved(board, puzzleState)) {
-    return { verdict: "done" };
+  if (puzzleState[0]!.position !== null) {
+    return "done";
   }
-  const piece = board.pieces[0]!;
-  const openCells = listPackingPuzzleOpenCells(board.frame);
-  const gapKey = openCells.map(({ row, column }) => `${row},${column}`).join();
-  const top = Math.min(...openCells.map(({ row }) => row));
-  const left = Math.min(...openCells.map(({ column }) => column));
+  const { rowCount, columnCount } = board.frame;
   const fits = Array.from(
-    { length: countPackingPuzzleOrientations(piece) },
-    (_, quarterTurns) => rotatePackingPuzzleShape(piece, quarterTurns),
-  ).some(
-    ({ cells }) =>
-      cells.map(({ row, column }) => `${row + top},${column + left}`).join() ===
-      gapKey,
+    { length: countPackingPuzzleOrientations(board.pieces[0]!) },
+    (_, rotation) => [{ rotation, position: null }],
+  ).some((turned) =>
+    Array.from({ length: rowCount * columnCount }, (_, index) => ({
+      row: Math.floor(index / columnCount),
+      column: index % columnCount,
+    })).some((position) =>
+      canPlacePackingPuzzlePiece(board, turned, 0, position),
+    ),
   );
-  return { verdict: fits ? "allowed" : "disallowed" };
+  return fits ? "allowed" : "disallowed";
 }

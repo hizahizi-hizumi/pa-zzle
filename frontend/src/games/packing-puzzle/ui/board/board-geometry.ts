@@ -288,6 +288,25 @@ export function getPiecePlacement(
       };
 }
 
+/** ピースのうち、外接する四角の中心にいちばん近い1マス。置いたピースは形の上でしか押せないので、押す所や着く所はここを指す。 */
+export function getPieceCoreRect(
+  { x, y, cellPx }: PiecePlacement,
+  { cells, rowCount, columnCount }: PackingPuzzleShape,
+): BoardRect {
+  function getDistance({ row, column }: PackingPuzzleCell): number {
+    return Math.hypot(row + 0.5 - rowCount / 2, column + 0.5 - columnCount / 2);
+  }
+  const { row, column } = cells.toSorted(
+    (first, second) => getDistance(first) - getDistance(second),
+  )[0]!;
+  return {
+    x: x + column * cellPx,
+    y: y + row * cellPx,
+    width: cellPx,
+    height: cellPx,
+  };
+}
+
 /** つかんだ所の、ピースの外接する四角の左上からの距離（ピースの1マスを 1 とした長さ）。 */
 export function getPieceGrip(
   { x, y, cellPx }: PiecePlacement,
