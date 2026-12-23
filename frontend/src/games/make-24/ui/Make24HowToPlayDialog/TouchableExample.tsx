@@ -25,6 +25,7 @@ import { MAKE_24_UNDO_KEY } from "@/games/make-24/ui/board/keyboard-input";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
 import { useMake24BoardInput } from "@/games/make-24/ui/board/use-make-24-board-input";
+import { undoWithMake24CardFocus } from "@/games/make-24/ui/board/use-make-24-keyboard";
 import {
   describeMake24ExampleMove,
   findMake24ExampleHint,
@@ -122,10 +123,10 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     reportChange(true);
   }
 
-  function handleKeyDown(event: KeyboardEvent) {
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === MAKE_24_UNDO_KEY && canUndo) {
       event.preventDefault();
-      undo();
+      undoWithMake24CardFocus(event.currentTarget, undo);
     }
   }
 

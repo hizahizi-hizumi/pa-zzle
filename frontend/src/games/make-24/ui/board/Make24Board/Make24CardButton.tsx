@@ -1,6 +1,7 @@
 import type { TapHandlers } from "@/components/touch-tap";
 import type { Make24Card } from "@/games/make-24/puzzle/cards";
 import { formatMake24CardName } from "@/games/make-24/ui/board/board-names";
+import { LIFTED_CARD_CLASS_NAME } from "@/games/make-24/ui/board/lifted-card";
 import {
   Make24Ingot,
   type Make24IngotTone,
@@ -40,12 +41,12 @@ export function Make24CardButton({
       disabled={interactionDisabled}
       {...getMake24KeyTargetProps({ kind: "card", index: cardIndex })}
       {...tapHandlers}
-      className="absolute inset-0 touch-manipulation select-none rounded-[1.6cqw] outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-white focus-visible:outline-offset-2"
+      className="group absolute inset-0 touch-manipulation select-none outline-none"
     >
       <span
         className={cn(
-          "absolute inset-0",
-          selected && "-translate-y-[1.6cqw] scale-[1.03]",
+          "absolute inset-0 rounded-[1.6cqw] group-focus-visible:outline-3 group-focus-visible:outline-solid group-focus-visible:outline-white group-focus-visible:outline-offset-2",
+          selected && LIFTED_CARD_CLASS_NAME,
         )}
       >
         <Make24Ingot card={card} tone={getIngotTone(selected, stuck)} />

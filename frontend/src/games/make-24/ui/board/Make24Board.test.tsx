@@ -130,6 +130,60 @@ describe("Make24Board", () => {
     });
   });
 
+  describe("盤面の外にもキーを受ける範囲を渡し、5を選んでいる場合", () => {
+    const onClearSelection = vi.fn();
+    const onUndo = vi.fn();
+    const onOutsideKeyDown = vi.fn();
+
+    function createArea(cards: Make24Cards, selection: Make24Selection) {
+      return (
+        <Make24Board
+          cards={cards}
+          selection={selection}
+          operation={null}
+          completed={false}
+          interactionDisabled={false}
+          keyboardShortcuts={{
+            areaRef: { current: document.body },
+            onClearSelection,
+            onUndo,
+          }}
+          onPressCard={onPressCard}
+          onPressOperator={onPressOperator}
+        />
+      );
+    }
+
+    beforeEach(() => {
+      const { rerender } = render(
+        createArea(combineFirstTwo(), { cardIndex: 1, operator: null }),
+      );
+      onUndo.mockImplementation(() =>
+        rerender(createArea(initialCards, { cardIndex: 0, operator: null })),
+      );
+      document.addEventListener("keydown", onOutsideKeyDown);
+    });
+
+    afterEach(() => {
+      document.removeEventListener("keydown", onOutsideKeyDown);
+    });
+
+    test("Escape で選びを外し、盤面を載せたダイアログへは伝えないこと", () => {
+      fireEvent.keyDown(document.body, { key: "Escape" });
+
+      expect(onClearSelection).toHaveBeenCalledOnce();
+      expect(onOutsideKeyDown).not.toHaveBeenCalled();
+    });
+
+    test("札にフォーカスがあるまま Backspace で待ったをすると、選ばれた札へフォーカスを合わせること", () => {
+      const last = getButton("10");
+      last.focus();
+      fireEvent.keyDown(last, { key: "Backspace" });
+
+      expect(document.activeElement).toBe(getButton("2"));
+    });
+  });
+
   describe("24以外の1枚を作った直後の場合", () => {
     const wrongCards = [null, createMake24Card(23), null, null];
     const operation = {
@@ -140,7 +194,8 @@ describe("Make24Board", () => {
       firstCard: createMake24Card(11),
       secondCard: createMake24Card(12),
     } as const satisfies Make24Operation;
-    const mergedAnimations: { cancel: () => void }[] = [];
+    let mergedAnimations: { cancel: () => void }[];
+    let rerender: ReturnType<typeof render>["rerender"];
 
     function createBoard(cards: Make24Cards, current: Make24Operation | null) {
       return (
@@ -156,7 +211,8 @@ describe("Make24Board", () => {
       );
     }
 
-    test("待ったで戻すと、できた札の動きを止めること", () => {
+    beforeEach(() => {
+      mergedAnimations = [];
       Element.prototype.animate = vi.fn(function animate(this: Element) {
         const animation = { cancel: vi.fn() };
         if (this.closest("button")) {
@@ -164,9 +220,11 @@ describe("Make24Board", () => {
         }
         return animation as unknown as Animation;
       });
-      const { rerender } = render(createBoard(initialCards, null));
+      ({ rerender } = render(createBoard(initialCards, null)));
       rerender(createBoard(wrongCards, operation));
+    });
 
+    test("待ったで戻すと、できた札の動きを止めること", () => {
       rerender(createBoard(initialCards, null));
 
       expect(mergedAnimations.length).toBeGreaterThan(0);

@@ -78,6 +78,7 @@ export function Make24Board({
   useMake24Keyboard({
     boardRef,
     cards,
+    selecting: selection !== null,
     interactionDisabled,
     shortcuts: keyboardShortcuts,
     onPressCard,

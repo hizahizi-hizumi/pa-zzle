@@ -13,6 +13,7 @@ import {
 import { CLEAR_GOLD_START_MS } from "@/games/make-24/ui/board/clear/clear-timing";
 import { Make24Tutorial } from "@/games/make-24/ui/Make24Tutorial";
 import {
+  completeTutorial,
   finishTutorialIntro,
   performTutorialAction,
   startTutorial,
@@ -39,9 +40,25 @@ const makeFour = {
   type: "combine",
   combination: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
 } as const satisfies Make24TutorialAction;
+const makeSix = {
+  type: "combine",
+  combination: { firstIndex: 1, operator: "subtract", secondIndex: 0 },
+} as const satisfies Make24TutorialAction;
+const makeTen = {
+  type: "combine",
+  combination: { firstIndex: 0, operator: "add", secondIndex: 2 },
+} as const satisfies Make24TutorialAction;
+
+const makeTwentyFour = {
+  type: "combine",
+  combination: { firstIndex: 0, operator: "multiply", secondIndex: 2 },
+} as const satisfies Make24TutorialAction;
+const completed = completeTutorial(
+  perform(demonstrate, undoDemonstration, makeFour, makeSix, makeTwentyFour),
+);
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
 
 afterEach(() => {
@@ -200,18 +217,20 @@ describe("Make24Tutorial", () => {
       expect(pointed).toBe("card-0");
     });
 
-    test("何か選んでいる間の Esc は選びだけを外し、選んでいなければチュートリアルを閉じること", () => {
+    test("数を選んでいる間に Esc を押すと、選びだけを外し、チュートリアルを閉じないこと", () => {
       press("card-1");
       pressKeys("Escape");
-      const pressed = listPressedNames();
-      const closedWhileSelecting = onClose.mock.calls.length;
-      pressKeys("Escape");
 
-      const closed = onClose.mock.calls.length;
+      const pressed = listPressedNames();
 
       expect(pressed).toEqual([]);
-      expect(closedWhileSelecting).toBe(0);
-      expect(closed).toBe(1);
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    test("何も選んでいなければ、Esc でチュートリアルを閉じること", () => {
+      pressKeys("Escape");
+
+      expect(onClose).toHaveBeenCalledOnce();
     });
 
     test("外れた手の後は、待ったへ印を付け、数を押しても選ばないこと", () => {
@@ -281,24 +300,6 @@ describe("Make24Tutorial", () => {
       expect(hintButton).not.toBeNull();
     });
 
-    test("最後の1つが24でないときに数を押すと、本番と同じく待ったを跳ねさせること", () => {
-      const animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation);
-      press("card-1", "operator-1", "card-0", "operator-0", "card-2");
-      wait(1000);
-      Element.prototype.animate = animate;
-      press("card-2");
-
-      const animated = animate.mock.contexts;
-
-      expect(
-        animated.some(
-          (element) =>
-            element instanceof HTMLElement &&
-            element.dataset.onlyWayForward === "true",
-        ),
-      ).toBe(true);
-    });
-
     test("24へ届かなくなった後のヒントは、待ったを示すこと", () => {
       press("card-1", "operator-0", "card-0");
       wait(1000);
@@ -308,8 +309,32 @@ describe("Make24Tutorial", () => {
 
       expect(pointed).toBe("undo");
     });
+  });
 
-    test("24を作った直後は、完成の一言を先に出さないこと", () => {
+  describe("最後の1つが24でない場合", () => {
+    beforeEach(() => {
+      renderTutorial(
+        perform(demonstrate, undoDemonstration, makeFour, makeSix, makeTen),
+      );
+    });
+
+    test("数を押すと、本番と同じく待ったを跳ねさせること", () => {
+      const animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation);
+      Element.prototype.animate = animate;
+      press("card-2");
+
+      const nudged = animate.mock.contexts.some(
+        (element) =>
+          element instanceof HTMLElement &&
+          element.dataset.onlyWayForward === "true",
+      );
+
+      expect(nudged).toBe(true);
+    });
+  });
+
+  describe("6と4から24を作った場合", () => {
+    beforeEach(() => {
       Element.prototype.animate = vi.fn(
         () =>
           ({
@@ -317,34 +342,50 @@ describe("Make24Tutorial", () => {
             cancel() {},
           }) as unknown as Animation,
       );
-      press("card-1", "operator-1", "card-0", "operator-2", "card-2");
-      wait(CLEAR_GOLD_START_MS - 1);
-      const early = screen.queryByText("24ができました");
-      wait(1);
-
-      const message = screen.queryByText("24ができました");
-
-      expect(early).toBeNull();
-      expect(message).not.toBeNull();
+      renderTutorial(
+        perform(demonstrate, undoDemonstration, makeFour, makeSix),
+      );
+      press("card-0", "operator-2", "card-2");
     });
 
-    test("24を作ると、完成の一言を見せ、振り返りと本番へ進む操作を出すこと", () => {
-      press("card-1", "operator-1", "card-0", "operator-2", "card-2");
-      wait(5000);
+    test("金になり始めるまでは、完成の一言を出さないこと", () => {
+      wait(CLEAR_GOLD_START_MS - 1);
 
       const message = screen.queryByText("24ができました");
+
+      expect(message).toBeNull();
+    });
+
+    test("金になり始めたら、完成の一言を出すこと", () => {
+      wait(CLEAR_GOLD_START_MS);
+
+      const message = screen.queryByText("24ができました");
+
+      expect(message).not.toBeNull();
+    });
+  });
+
+  describe("完成を見せ終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(completed);
+    });
+
+    test("完成の一言と、覚えたルールを見せること", () => {
+      const message = screen.queryByText("24ができました");
       const recap = screen.getByRole("list", { name: "覚えたルール" });
-      fireEvent.click(screen.getByRole("button", { name: "レベル 2を遊ぶ" }));
 
       expect(message).not.toBeNull();
       expect(recap.children).toHaveLength(3);
+    });
+
+    test("本番へ進む操作で、本番を始めること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "レベル 2を遊ぶ" }));
+
       expect(onStart).toHaveBeenCalledOnce();
       expect(onClose).not.toHaveBeenCalled();
     });
 
     test("もう一度を押すと、導入を見せずに最初の手順から始めること", () => {
-      press("card-1", "operator-1", "card-0", "operator-2", "card-2");
-      wait(5000);
       fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
 
       const pointed = readPointed();
@@ -355,43 +396,36 @@ describe("Make24Tutorial", () => {
     });
   });
 
-  test("プレイ中のメニューから開いたときは、完成の後にプレイへ戻れること", () => {
-    render(
-      <Make24Tutorial
-        open
-        initialProgress={perform(demonstrate, undoDemonstration, makeFour)}
-        onClose={onClose}
-      />,
-    );
-    press("card-1", "operator-1", "card-0", "operator-2", "card-2");
-    wait(5000);
-    const message = screen.queryByText("プレイ中の問題と同じルールです");
-    fireEvent.click(screen.getByRole("button", { name: "プレイに戻る" }));
+  describe("プレイ中のメニューから開いて完成を見せ終えた場合", () => {
+    beforeEach(() => {
+      render(
+        <Make24Tutorial open initialProgress={completed} onClose={onClose} />,
+      );
+    });
 
-    const closed = onClose.mock.calls.length;
+    test("プレイ中の問題へのつながりを言い、プレイへ戻れること", () => {
+      const message = screen.queryByText("プレイ中の問題と同じルールです");
+      fireEvent.click(screen.getByRole("button", { name: "プレイに戻る" }));
 
-    expect(message).not.toBeNull();
-    expect(closed).toBe(1);
+      expect(message).not.toBeNull();
+      expect(onClose).toHaveBeenCalledOnce();
+    });
   });
 
-  test("計算でフォーカスのある札が無くなった後も、キーで完成まで進められること", () => {
-    renderTutorial(perform());
-    getTarget("card-2").focus();
+  describe("計算で札が無くなり、フォーカスが盤面を離れている場合", () => {
+    beforeEach(() => {
+      renderTutorial(perform(demonstrate));
+    });
 
-    pressKeys("8", "+", "7");
-    const vanished = getTarget("card-2");
-    wait(1000);
-    pressKeys("Backspace");
-    wait(1000);
-    press("card-3");
-    pressKeys("-", "8");
-    wait(1000);
-    pressKeys("7", "-", "1", "*", "4");
-    wait(5000);
+    test("Backspace で待ったを受けること", () => {
+      const focusedTarget =
+        document.activeElement?.closest("[data-key-target]");
+      pressKeys("Backspace");
 
-    const message = screen.queryByText("24ができました");
+      const names = listCardNames();
 
-    expect(vanished).toBeNull();
-    expect(message).not.toBeNull();
+      expect(focusedTarget).toBeNull();
+      expect(names).toEqual(["1", "7", "8", "12"]);
+    });
   });
 });
