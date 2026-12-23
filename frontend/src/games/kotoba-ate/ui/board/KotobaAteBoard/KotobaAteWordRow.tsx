@@ -2,6 +2,8 @@ import type { ReactNode, Ref } from "react";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { getRevealStartMs } from "@/games/kotoba-ate/ui/board/board-timing";
+import { useWorld } from "@/games/kotoba-ate/ui/prototype/world";
+import { WorldCell } from "@/games/kotoba-ate/ui/prototype/WorldCell";
 import { KotobaAteFlap } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWordRow/KotobaAteFlap";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 
@@ -31,6 +33,8 @@ export function KotobaAteWordRow({
   renderOverlay,
   ref,
 }: KotobaAteWordRowProps) {
+  const world = useWorld();
+  const Cell = world === "now" ? KotobaAteFlap : WorldCell;
   return (
     <span
       ref={ref}
@@ -42,7 +46,10 @@ export function KotobaAteWordRow({
         const kana = word[index] ?? "";
         const mark = marks?.[index];
         return (
-          <KotobaAteFlap
+          <Cell
+            world={world}
+            row={Number.parseInt(name, 10) || 0}
+            col={index}
             key={index}
             kana={kana}
             mark={mark}

@@ -12,6 +12,10 @@ import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/Kotob
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
 import { useRevealedKanaMarks } from "@/games/kotoba-ate/ui/board/use-revealed-kana-marks";
 import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
+import { useWorld } from "@/games/kotoba-ate/ui/prototype/world";
+import { WorldGround } from "@/games/kotoba-ate/ui/prototype/WorldGround";
+import { WorldSwitcher } from "@/games/kotoba-ate/ui/prototype/WorldSwitcher";
+import "@/games/kotoba-ate/ui/prototype/worlds.css";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import {
   findKotobaAteRowIndex,
@@ -74,6 +78,7 @@ export function KotobaAtePlay({
   renderSettingsDialog,
 }: KotobaAtePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
+  const world = useWorld();
   const interactionDisabled = progress !== "playing" || exhausted;
   const { reveal, kanaMarks } = useRevealedKanaMarks(
     markedWords,
@@ -104,7 +109,9 @@ export function KotobaAtePlay({
       progress={progress}
       result={result}
       title={KOTOBA_ATE_DISPLAY_NAME}
-      background={<KotobaAteGround />}
+      background={
+        world === "now" ? <KotobaAteGround /> : <WorldGround world={world} />
+      }
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       onReplay={handleReplay}
       onStartNewProblem={onStartNewProblem}
@@ -126,7 +133,11 @@ export function KotobaAtePlay({
       )}
     >
       {/* 広い画面の main の縦横比は、高さいっぱいの盤面の縦横比に合わせる。 */}
-      <div className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row sm:landscape:items-center sm:landscape:justify-center sm:landscape:gap-4 sm:landscape:px-4 sm:landscape:pb-2 lg:landscape:mx-auto lg:landscape:mb-6 lg:landscape:w-fit lg:landscape:max-w-[calc(100%-4rem)] lg:landscape:gap-2 lg:landscape:rounded-md lg:landscape:bg-[#17191c] lg:landscape:py-0 lg:landscape:pr-6 lg:landscape:pl-0">
+      <WorldSwitcher />
+      <div
+        data-ka-panel
+        className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row sm:landscape:items-center sm:landscape:justify-center sm:landscape:gap-4 sm:landscape:px-4 sm:landscape:pb-2 lg:landscape:mx-auto lg:landscape:mb-6 lg:landscape:w-fit lg:landscape:max-w-[calc(100%-4rem)] lg:landscape:gap-2 lg:landscape:rounded-md lg:landscape:bg-[#17191c] lg:landscape:py-0 lg:landscape:pr-6 lg:landscape:pl-0"
+      >
         <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size] sm:landscape:aspect-[24/25] sm:landscape:h-full sm:landscape:min-w-0 sm:landscape:flex-[0_1_auto] sm:landscape:px-0">
           <KotobaAteClearAnimation
             active={progress === "clearing"}

@@ -1,0 +1,1053 @@
+/* 試作の見た目。1案に決まったら、このディレクトリごと消す。 */
+html:where([data-ka]:not([data-ka="now"])) {
+  --lab: #6b665c;
+  --note: #23262b;
+  & .ka-cell {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    height: var(--flap-height);
+    width: var(--flap-width);
+    font:
+      700 calc(var(--flap-height) * 0.72) / 1 "Hiragino Sans",
+      "Noto Sans JP",
+      "Noto Sans CJK JP",
+      sans-serif;
+  }
+  & .ka-base,
+  & .ka-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  & .ka-face {
+    z-index: 1;
+  }
+  & .ka-g {
+    position: relative;
+  }
+  & .ka-face .ka-g {
+    z-index: 1;
+  }
+  & .ka-g[data-small] {
+    font-size: 0.76em;
+    transform: translateY(16%);
+  }
+  & .ka-g[data-tentative] {
+    opacity: 0.45;
+  }
+  & .ka-spot {
+    display: none;
+    position: absolute;
+  }
+  & .ka-draw {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & [aria-label="盤面"] {
+    background: var(--board, transparent) !important;
+  }
+  & [aria-label="盤面"] > div > div > span[aria-hidden] {
+    color: var(--lab) !important;
+  }
+  &
+    [aria-label="盤面"]
+    > div
+    > div:has([data-tone="next"], [data-tone="input"])
+    > span[aria-hidden] {
+    color: var(--now) !important;
+    font-weight: 700;
+  }
+  & [aria-label="盤面"] > p {
+    color: var(--note) !important;
+  }
+  @media (width >= 64rem) and (orientation: landscape) {
+    & [data-ka-panel] {
+      background: var(--panel, transparent) !important;
+    }
+  }
+  & [aria-label="行"] {
+    background: var(--bar) !important;
+  }
+  & [aria-label="行"] button {
+    color: var(--bar-ink) !important;
+  }
+  & [aria-label="行"] button[aria-pressed="true"] {
+    background: var(--key) !important;
+    color: var(--ink) !important;
+  }
+  & [data-ka-row] button {
+    background: var(--key) !important;
+    box-shadow: 0 1px 0 var(--key-edge) !important;
+  }
+  & [data-ka-glyph] {
+    background: transparent !important;
+    color: var(--ink) !important;
+  }
+  & [data-ka-glyph] > span:first-child:not(:last-child) {
+    display: none;
+  }
+  & [data-ka-ground="dark"][data-ka-glyph] {
+    color: var(--pc-ink, var(--ink)) !important;
+  }
+  & [data-ka-glyph][data-ka-glyph="exact"] {
+    background: var(--ex) !important;
+    color: var(--ex-ink) !important;
+    box-shadow: inset 0 0 0 1.5px var(--ex-line, #0000);
+  }
+  & [data-ka-glyph][data-ka-glyph="elsewhere"] {
+    background: radial-gradient(
+      circle closest-side,
+      var(--el) 0 82%,
+      var(--el-line, var(--el)) 86% 96%,
+      transparent
+    ) !important;
+    color: var(--el-ink) !important;
+  }
+  & [data-ka-glyph][data-ka-glyph="absent"] {
+    color: var(--ab-ink) !important;
+    background: #0000000f !important;
+  }
+  & [data-ka-ground="dark"][data-ka-glyph="absent"] {
+    color: var(--pc-ab-ink, var(--ab-ink)) !important;
+    background: none !important;
+  }
+  & [data-ka-panel] button:not([data-ka-tone]):enabled:hover {
+    background-image: linear-gradient(#8884, #8884) !important;
+  }
+  & [data-ka-tone="edit"],
+  & [data-ka-tone="edit-idle"] {
+    background: var(--bar) !important;
+    color: var(--bar-ink) !important;
+  }
+  & [data-ka-tone="edit-idle"] {
+    color: color-mix(in srgb, var(--bar-ink) 45%, var(--bar)) !important;
+  }
+  & [data-ka-tone="submit"] {
+    background: var(--go-idle) !important;
+    color: var(--go-idle-ink) !important;
+  }
+  & [data-ka-tone="submit-ready"] {
+    background: var(--go) !important;
+    color: var(--go-ink) !important;
+  }
+  & [data-kotoba-ate-spelling] {
+    z-index: 5;
+  }
+  & [data-kotoba-ate-spelling] > span {
+    display: none;
+  }
+}
+.ka-ground {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+@keyframes ka-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ka-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes ka-hold {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes ka-pop {
+  from {
+    transform: scale(0.82);
+    opacity: 0.2;
+  }
+}
+
+/* A 駅の案内板 */
+.ka-ground[data-world="station"] {
+  --browser-bottom-paint: #8d9296;
+  background:
+    linear-gradient(#0000 78%, #c9b05a 78% 78.7%, #0000 78.7%),
+    linear-gradient(#0000 78%, #8d9296 78%),
+    linear-gradient(#1f4f86 0 0) 0 24% / 100% 1.5% no-repeat,
+    repeating-linear-gradient(90deg, #0000 0 38px, #cfd5d6 38px 40px),
+    repeating-linear-gradient(#0000 0 38px, #cfd5d6 38px 40px),
+    #e3e8e8;
+}
+html[data-ka="station"] {
+  --frame: 0 0 0 5px #8d959a, 0 0 0 6px #5f676c, 0 10px 18px #0005;
+  --board: #17191c;
+  --lab: #9aa0a8;
+  --now: #fff;
+  --note: #ffd76a;
+  --panel: #17191c;
+  --pc-ink: #e9eae6;
+  --bar: #b9c0c3;
+  --bar-ink: #3c434a;
+  --key: #f7f9f9;
+  --key-edge: #8f989c;
+  --ink: #1c2126;
+  --ex: #1f6fd6;
+  --ex-ink: #fff;
+  --el: #ffb13d;
+  --el-ink: #1c2126;
+  --ab-ink: #858d92;
+  --el-line: #a86a08;
+  --go: #1c2126;
+  --go-ink: #fff;
+  --go-idle: #687178;
+  --go-idle-ink: #eef1f1;
+  & [aria-label="盤面"] {
+    border-radius: 4px;
+    box-shadow: var(--frame);
+    position: relative;
+  }
+  & [data-ka-panel] [aria-label="盤面"]::before {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: calc(100% + 5px);
+    height: 60vh;
+    border: solid #6d757a;
+    border-width: 0 5px;
+  }
+  & .ka-cell {
+    perspective: calc(var(--flap-height) * 4);
+  }
+  & .ka-base,
+  & .ka-face {
+    border-radius: 3px;
+    background: linear-gradient(
+      #343a42 0 49%,
+      #0b0c0e 49% 51.5%,
+      #272c33 51.5%
+    );
+    color: #fff;
+    box-shadow:
+      inset 0 1px #ffffff22,
+      0 2px 2px #0008;
+  }
+  & [data-tone="input"] .ka-base,
+  & [data-tone="next"] .ka-base {
+    background: linear-gradient(
+      #59626e 0 49%,
+      #14161a 49% 51.5%,
+      #49515c 51.5%
+    );
+  }
+  & [data-tone="next"] .ka-base {
+    box-shadow: inset 0 -3px #ffd76a;
+  }
+  & .ka-face[data-mark="exact"] {
+    background: linear-gradient(
+      #2f86f0 0 49%,
+      #0a2f63 49% 51.5%,
+      #1f6fd6 51.5%
+    );
+  }
+  & .ka-face[data-mark="absent"] {
+    color: #7f868e;
+    background: linear-gradient(
+      #262a30 0 49%,
+      #0b0c0e 49% 51.5%,
+      #1f2328 51.5%
+    );
+  }
+  & .ka-face[data-mark="elsewhere"] {
+    color: #1c2126;
+    & .ka-spot {
+      display: block;
+      height: 94%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: linear-gradient(
+        #ffc05c 0 49%,
+        #8f5c10 49% 51.5%,
+        #ffb13d 51.5%
+      );
+    }
+    & .ka-g {
+      font-size: 0.9em;
+    }
+  }
+  & [data-kotoba-ate-spelling] {
+    background: #ffd76a !important;
+    box-shadow: 0 0 22px #ffd76a99;
+  }
+}
+@keyframes ka-flip {
+  from {
+    transform: rotateX(-88deg);
+  }
+  55% {
+    transform: rotateX(14deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* B 活版の校正刷り */
+.ka-ground[data-world="press"] {
+  background:
+    repeating-linear-gradient(
+      91deg,
+      #0000 0 11px,
+      #6b45230f 11px 12px,
+      #0000 12px 31px,
+      #6b452317 31px 32px
+    ),
+    linear-gradient(
+      90deg,
+      #0000 calc(50% - 1px),
+      #7a53312e 50%,
+      #0000 calc(50% + 1px)
+    ),
+    #c9a679;
+}
+html[data-ka="press"] {
+  --frame: 0 1px 2px #5a3b1a66, 0 8px 18px #5a3b1a55;
+  --board: #fbf7ec;
+  --lab: #7d7462;
+  --now: #2a2622;
+  --note: #c23a2b;
+  --panel: #fbf7ec;
+  --pc-ink: #2a2622;
+  --bar: #8a673f;
+  --bar-ink: #fff6e6;
+  --key: #fbf7ec;
+  --key-edge: #8c6a42;
+  --ink: #2a2622;
+  --ex: #23406e;
+  --ex-ink: #fff;
+  --el: #f2b8a6;
+  --el-ink: #2a2622;
+  --ab-ink: #857b69;
+  --el-line: #c23a2b;
+  --go: #2a2622;
+  --go-ink: #fff;
+  --go-idle: #6f5434;
+  --go-idle-ink: #f3e6d0;
+  & [aria-label="盤面"] {
+    border-radius: 1px;
+    box-shadow: var(--frame);
+  }
+  & .ka-cell {
+    font-family:
+      "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP",
+      serif;
+  }
+  & .ka-base {
+    color: #2a2622;
+    border-bottom: 1px dotted #d6cdb8;
+  }
+  & [data-tone="input"] .ka-base,
+  & [data-tone="next"] .ka-base {
+    border: 0;
+    border-radius: 2px;
+    background: #d9d3c4;
+    box-shadow: inset 0 2px 3px #0003;
+  }
+  & [data-tone="input"]:not([data-empty]) .ka-base {
+    background: linear-gradient(160deg, #a9adb1, #7e8388);
+    color: #17191b;
+    box-shadow:
+      inset 0 1px #ffffff99,
+      0 3px 0 #55595d;
+  }
+  & [data-tone="next"] .ka-base {
+    box-shadow:
+      inset 0 2px 3px #0003,
+      inset 0 -3px #c23a2b;
+  }
+  & .ka-face {
+    background: #fbf7ec;
+  }
+  & .ka-face[data-mark="exact"] {
+    background: #23406e;
+    color: #fff;
+    border-radius: 1px;
+  }
+  & .ka-face[data-mark="elsewhere"] {
+    color: #2a2622;
+    & .ka-g {
+      font-size: 0.86em;
+    }
+  }
+  & .ka-face[data-mark="absent"] {
+    color: #8f8571;
+  }
+  & [data-browser-surface="child"] ~ div > header {
+    & p,
+    & div {
+      color: #3a2b18 !important;
+    }
+  }
+  & .ka-draw {
+    stroke: #d23b2a;
+    stroke-width: 5;
+  }
+  & [data-mark="absent"] .ka-draw {
+    stroke-width: 3;
+    opacity: 0.8;
+  }
+  & [data-kotoba-ate-spelling] {
+    background: #fbf7ec !important;
+    color: #c23a2b !important;
+    border: 3px double #c23a2b;
+    font-family: "Hiragino Mincho ProN", "Noto Serif CJK JP", serif !important;
+  }
+}
+@keyframes ka-print {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+}
+
+/* C 蔵の合言葉の錠 */
+.ka-ground[data-world="lock"] {
+  --browser-bottom-paint: #674a32;
+  background:
+    radial-gradient(
+      circle at 24px 24px,
+      #2b2018 0 5px,
+      #6d5a48 5px 6px,
+      #0000 7px
+    )
+    0 0 / 96px 96px repeat-x,
+    repeating-linear-gradient(90deg, #0000 0 94px, #3a2a1d 94px 96px),
+    linear-gradient(#7b5b3f, #674a32) #7b5b3f;
+}
+html[data-ka="lock"] {
+  --frame: inset 0 1px #ffffff40, inset 0 0 0 3px #1c1d1e, 0 8px 16px #0007;
+  --board: linear-gradient(#4a4c4e, #2c2e30);
+  --lab: #c9c3b4;
+  --now: #ffe2a0;
+  --note: #ffe2a0;
+  --panel: linear-gradient(#4a4c4e, #2c2e30);
+  --pc-ink: #efe6d2;
+  --bar: #4b3626;
+  --bar-ink: #e8d9c0;
+  --key: #efe3cb;
+  --key-edge: #2f2116;
+  --ink: #2b2018;
+  --ex: #d9a53a;
+  --ex-ink: #2b1c05;
+  --el: #f6e3b0;
+  --el-ink: #2b1c05;
+  --ab-ink: #857660;
+  --pc-ab-ink: #a79f90;
+  --ex-line: #7a4f08;
+  --el-line: #7a4f08;
+  --go: #f2d48a;
+  --go-ink: #2b1c05;
+  --go-idle: #5c4431;
+  --go-idle-ink: #cdb898;
+  &
+    :is(
+      [data-browser-surface="child"] ~ header,
+      [data-browser-surface="child"] ~ div > header
+    ) {
+    &,
+    & * {
+      color: #fff6e4 !important;
+    }
+  }
+  & [aria-label="盤面"] {
+    border-radius: 8px;
+    box-shadow: var(--frame);
+  }
+  & .ka-cell {
+    overflow: hidden;
+    border-radius: 5px;
+  }
+  & .ka-base,
+  & .ka-face {
+    border-radius: 5px;
+    color: #d9d3c6;
+    background: linear-gradient(
+      #1b1c1d,
+      #55585a 22%,
+      #6a6d6f 48%,
+      #44474a 78%,
+      #17181a
+    );
+    box-shadow: 0 1px 2px #000a;
+  }
+  & [data-tone="input"] .ka-base,
+  & [data-tone="next"] .ka-base {
+    background: linear-gradient(
+      #33332f,
+      #97928a 22%,
+      #b9b4aa 48%,
+      #7f7b73 78%,
+      #2c2b28
+    );
+    color: #17150f;
+  }
+  & [data-tone="next"] .ka-base {
+    box-shadow: 0 0 0 2px #ffe2a0;
+  }
+  & .ka-face[data-mark="exact"] {
+    color: #2b1c05;
+    background: linear-gradient(
+      #6d4a0c,
+      #e2ae3f 20%,
+      #ffe59a 46%,
+      #d59a2a 78%,
+      #5e3f0a
+    );
+    &::after {
+      content: "";
+      position: absolute;
+      top: 80%;
+      bottom: 6%;
+      left: -2px;
+      right: -2px;
+      background: linear-gradient(#ffe9a8, #b07c1c);
+    }
+  }
+  & .ka-face[data-mark="elsewhere"] {
+    color: #2b1c05;
+    & .ka-spot {
+      display: block;
+      height: 92%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 40% 32%,
+        #ffe9a8,
+        #d9a53a 55%,
+        #8a5f14
+      );
+      box-shadow: 0 1px 3px #000a;
+    }
+    & .ka-g {
+      font-size: 0.88em;
+    }
+  }
+  & .ka-face[data-mark="absent"] {
+    color: #a39d92;
+    background: linear-gradient(
+      #141516,
+      #303234 22%,
+      #3a3c3e 48%,
+      #292b2c 78%,
+      #111213
+    );
+  }
+  & [data-kotoba-ate-spelling] {
+    background: linear-gradient(#8a2a20, #6d1d15) !important;
+    color: #ffe9b8 !important;
+    box-shadow: inset 0 0 0 2px #e2ae3f;
+  }
+}
+@keyframes ka-turn {
+  from {
+    transform: translateY(-102%);
+  }
+  75% {
+    transform: translateY(0);
+  }
+  85% {
+    transform: translateY(-4%);
+  }
+}
+
+/* D 夏祭りの提灯 */
+.ka-ground[data-world="lantern"] {
+  --browser-bottom-paint: #54305a;
+  background:
+    radial-gradient(120% 40% at 50% 104%, #e0793f88, #0000 70%),
+    linear-gradient(#0f1733, #2b2350 60%, #54305a) #0f1733;
+}
+.ka-firework {
+  position: absolute;
+  width: 190px;
+  aspect-ratio: 1;
+  opacity: 0;
+  border-radius: 50%;
+  mask: radial-gradient(circle closest-side, #0000 8%, #000 9% 60%, #0000);
+}
+html:has([data-kotoba-ate-spelling]) .ka-firework {
+  opacity: 0.9;
+  transition: opacity 0.3s 1.2s;
+}
+.ka-light {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffb35c;
+  opacity: 0.13;
+  filter: blur(4px);
+}
+html[data-ka="lantern"] {
+  --lab: #b9b4d4;
+  --now: #ffe0a3;
+  --note: #ffe0a3;
+  --panel: #0000;
+  --pc-ink: #efe9ff;
+  --bar: #3b3566;
+  --bar-ink: #d9d3f2;
+  --key: #f6efe0;
+  --key-edge: #17142e;
+  --ink: #2a2140;
+  --ex: #ffb638;
+  --ex-ink: #4a1a00;
+  --el: #ffe9bd;
+  --el-ink: #4a1a00;
+  --ab-ink: #857e9e;
+  --pc-ab-ink: #958eb2;
+  --ex-line: #a34a00;
+  --el-line: #a34a00;
+  --go: #ffb638;
+  --go-ink: #3a1600;
+  --go-idle: #4a4378;
+  --go-idle-ink: #b7b0d8;
+  &
+    :is(
+      [data-browser-surface="child"] ~ header,
+      [data-browser-surface="child"] ~ div > header
+    ) {
+    &,
+    & * {
+      color: #fff3dc !important;
+    }
+  }
+  & [aria-label="盤面"] > div > div {
+    position: relative;
+  }
+  & [aria-label="盤面"] > div > div::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: #8d86b8;
+  }
+  & .ka-base,
+  & .ka-face {
+    inset: 1px 7%;
+    border-radius: 34% / 46%;
+    color: #4a4560;
+    background:
+      repeating-linear-gradient(#0000 0 12%, #00000026 12% 14%),
+      linear-gradient(90deg, #6d6888, #8f8aa8 50%, #6d6888);
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 30%;
+      right: 30%;
+      height: 8%;
+      background: #15121f;
+      border-radius: 2px;
+    }
+    &::before {
+      top: -1px;
+    }
+    &::after {
+      bottom: -1px;
+    }
+  }
+  & [data-empty] .ka-base {
+    opacity: 0.32;
+  }
+  & [data-tone="input"] .ka-base,
+  & [data-tone="next"] .ka-base {
+    opacity: 1;
+    color: #2a2140;
+    background:
+      repeating-linear-gradient(#0000 0 12%, #00000018 12% 14%),
+      linear-gradient(90deg, #a7a0b4, #cbc5d3 50%, #a7a0b4);
+  }
+  & [data-tone="next"] .ka-base {
+    box-shadow:
+      inset 0 0 0 3px #4a1a00,
+      0 0 0 2px #ffe0a3;
+  }
+  & .ka-cell[data-mark] .ka-base {
+    color: #f3efff;
+  }
+  & .ka-face[data-mark="exact"] {
+    color: #4a1a00;
+    background:
+      repeating-linear-gradient(#0000 0 12%, #a03c0026 12% 14%),
+      radial-gradient(#fff3b8, #ffc64a 55%, #f58a1f);
+    box-shadow: 0 0 16px #ffa733aa;
+  }
+  & .ka-face[data-mark="elsewhere"] {
+    color: #4a1a00;
+    background:
+      repeating-linear-gradient(#0000 0 12%, #00000026 12% 14%),
+      linear-gradient(90deg, #5a5478, #6f6990 50%, #5a5478);
+    & .ka-spot {
+      display: block;
+      height: 84%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(#fff3b8, #ffc64a 60%, #f79a2b 92%);
+    }
+    & .ka-g {
+      font-size: 0.86em;
+    }
+  }
+  & .ka-face[data-mark="absent"] {
+    color: #b3adcc;
+    background:
+      repeating-linear-gradient(#0000 0 12%, #00000033 12% 14%),
+      linear-gradient(90deg, #35305a, #474170 50%, #35305a);
+  }
+  & [data-kotoba-ate-spelling] {
+    background: radial-gradient(#fff3b8, #ffcf5e) !important;
+    color: #8a1f0a !important;
+    border-radius: 14px !important;
+    box-shadow: 0 0 34px #ffb638;
+  }
+}
+@keyframes ka-lit {
+  from {
+    opacity: 0;
+    filter: brightness(1.3);
+  }
+  35% {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+}
+
+/* E 曇った窓 */
+.ka-ground[data-world="window"] {
+  background: repeating-linear-gradient(
+    90deg,
+    #e9e2d6 0 34px,
+    #e4dccf 34px 68px
+  );
+}
+html[data-ka="window"] {
+  --frame: 0 0 0 1px #d8cdb9, inset 0 0 0 4px #efe7d8, 0 6px 14px #6b5d4433;
+  --scene:
+    radial-gradient(48% 5% at 24% 21%, #ffffff30 0 70%, #0000 74%),
+    radial-gradient(36% 4% at 74% 33%, #ffffff30 0 70%, #0000 74%),
+    linear-gradient(#0000 56.8%, #2c74ad 57%, #17507f),
+    conic-gradient(from 146deg at 50% 36%, #2b5f98 0 68deg, #0000 68deg),
+    linear-gradient(#2a78c2, #4590cc 57%);
+  --view:
+    radial-gradient(
+      circle at 80% 24%,
+      #fff6c9 0 9%,
+      #ffe9a066 10% 15%,
+      #0000 16%
+    ),
+    radial-gradient(60% 24% at 22% 26%, #ffffffc0 0 60%, #0000 64%),
+    linear-gradient(#2a78c2, #5fa9df 62%, #2c74ad 63%, #17507f);
+  --board: #fffdf8;
+  --lab: #7d7464;
+  --now: #14587f;
+  --note: #1b5f8c;
+  --panel: #fffdf8;
+  --pc-ink: #2f3a40;
+  --bar: #cfc5b3;
+  --bar-ink: #5c5344;
+  --key: #fffdf8;
+  --key-edge: #b3a78f;
+  --ink: #2f3a40;
+  --ex: #1f74ad;
+  --ex-ink: #fff;
+  --el: #d6ebf8;
+  --el-ink: #123e5c;
+  --ab-ink: #7b8588;
+  --el-line: #1f74ad;
+  --go: #2f3a40;
+  --go-ink: #fff;
+  --go-idle: #766d5e;
+  --go-idle-ink: #f2ecdf;
+  & [aria-label="盤面"] {
+    border-radius: 4px;
+    box-shadow: var(--frame);
+  }
+  & .ka-cell {
+    --sx: calc(4 * var(--flap-width));
+    --sy: calc(7 * var(--flap-height));
+    --px: calc(var(--col) * var(--flap-width) * -1);
+    --py: calc(var(--row) * var(--flap-height) * -1);
+  }
+  & .ka-base,
+  & .ka-face {
+    background: linear-gradient(#d5e3e8, #c6d7dd);
+    color: #fff;
+  }
+  & [data-empty][data-tone="waiting"] .ka-base {
+    background: linear-gradient(#dfe9ec, #d3e0e5);
+  }
+  & [data-tone="input"] .ka-base,
+  & [data-tone="next"] .ka-base {
+    background: linear-gradient(#bfd6de, #aecad4);
+    color: #14587f;
+  }
+  & [data-tone="next"] .ka-base {
+    box-shadow: inset 0 -3px #14587f;
+  }
+  & .ka-cell[data-mark] .ka-base {
+    color: #14587f;
+  }
+  & .ka-face[data-mark="exact"] {
+    background-image: linear-gradient(#0a4f7a22 0 0), var(--scene);
+    background-size: var(--sx) var(--sy);
+    background-position: var(--px) var(--py);
+    text-shadow:
+      0 1px 5px #0a3a5a,
+      0 0 3px #0a3a5a;
+  }
+  & .ka-face[data-mark="elsewhere"] {
+    & .ka-spot {
+      display: block;
+      height: 94%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background-image: linear-gradient(#0a4f7a22 0 0), var(--scene);
+      background-size: var(--sx) var(--sy);
+      background-position: calc(
+          var(--px) -
+          (var(--flap-width) - var(--flap-height)) /
+          2
+        )
+        var(--py);
+      box-shadow: 0 0 0 2px #ffffffb0;
+    }
+    & .ka-g {
+      font-size: 0.86em;
+      text-shadow: 0 1px 5px #0a3a5a;
+    }
+  }
+  & .ka-face[data-mark="absent"] {
+    color: #6b828c;
+    background: linear-gradient(#e6eef0, #dbe6ea);
+  }
+  & [data-kotoba-ate-spelling] {
+    background: var(--view) !important;
+    color: #fff !important;
+    text-shadow: 0 2px 8px #0a3a5a;
+  }
+}
+@keyframes ka-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* F 教室の黒板 */
+.ka-ground[data-world="chalk"] {
+  --browser-bottom-paint: #b98a52;
+  background:
+    linear-gradient(#0000 82%, #c79a62 82% 83.2%, #b98a52 83.2%), #f1e9d8;
+}
+html[data-ka="chalk"] {
+  --frame: 0 0 0 5px #b98a52, 0 0 0 6px #8f6838, 0 8px 14px #6b4a2055;
+  --board: radial-gradient(120% 90% at 30% 20%, #33413f, #263230 70%);
+  --lab: #aebdb8;
+  --now: #fff;
+  --note: #ffd9c9;
+  --panel: radial-gradient(120% 90% at 30% 20%, #33413f, #263230 70%);
+  --pc-ink: #f3f5ef;
+  --bar: #d8b98c;
+  --bar-ink: #5a4020;
+  --key: #fffaf0;
+  --key-edge: #a37d4c;
+  --ink: #2b2a26;
+  --ex: #cf4632;
+  --ex-ink: #fff;
+  --el: #7cc3ee;
+  --el-ink: #14303f;
+  --ab-ink: #857d6c;
+  --pc-ab-ink: #97a7a1;
+  --go: #2b2a26;
+  --go-ink: #fff;
+  --go-idle: #82643f;
+  --go-idle-ink: #fff4e0;
+  & [aria-label="盤面"] {
+    border-radius: 2px;
+    box-shadow: var(--frame);
+  }
+  & [aria-label="盤面"] {
+    position: relative;
+  }
+  & .ka-base {
+    color: #f6f7f1;
+  }
+  & .ka-g {
+    filter: url(#ka-chalk);
+    -webkit-text-stroke: 0.035em currentColor;
+  }
+  & [data-empty] .ka-base::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 14%;
+    height: 2px;
+    border-radius: 2px;
+    background: #ffffff26;
+  }
+  & [data-tone="input"] .ka-base::after,
+  & [data-tone="next"] .ka-base::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 6%;
+    height: 2px;
+    border-radius: 2px;
+    background: #ffffff77;
+  }
+  & [data-tone="next"] .ka-base::after {
+    height: 4px;
+    background: #fff;
+  }
+  & .ka-cell[data-mark] .ka-base {
+    opacity: 0;
+  }
+  & .ka-face {
+    color: #f6f7f1;
+  }
+  & .ka-face[data-mark="exact"] .ka-g {
+    font-size: 0.86em;
+  }
+  & .ka-face[data-mark="elsewhere"] .ka-g {
+    font-size: 0.7em;
+    top: 13%;
+  }
+  & .ka-face[data-mark="absent"] {
+    color: #a5b5af;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 12% 8%;
+      background: linear-gradient(100deg, #ffffff14, #ffffff24 40%, #ffffff0a);
+      border-radius: 40% 20%;
+      filter: blur(3px);
+    }
+  }
+  & [data-ka-glyph][data-ka-glyph="exact"] {
+    background: radial-gradient(
+      circle closest-side,
+      var(--ex) 96%,
+      transparent
+    ) !important;
+  }
+  & [data-ka-glyph][data-ka-glyph="elsewhere"] {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6L96 92H4Z' fill='%23cfe8f8' stroke='%232a7cad' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat !important;
+  }
+  & [data-ka-glyph="elsewhere"] > span {
+    font-size: 0.72em;
+    transform: translateY(16%);
+  }
+  & .ka-draw {
+    filter: url(#ka-chalk);
+    stroke-width: 9;
+  }
+  & [data-mark="exact"] .ka-draw {
+    stroke: #ff6f59;
+  }
+  & [data-mark="elsewhere"] .ka-draw {
+    stroke: #86cdf7;
+    stroke-width: 7;
+  }
+  & [data-kotoba-ate-spelling] {
+    background: #263230 !important;
+    color: #fff !important;
+    box-shadow: inset 0 0 0 5px #ff6f59;
+    border-radius: 34px !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ka] .ka-cell[data-tone="input"] .ka-base .ka-g {
+    animation: ka-pop 0.12s ease-out;
+  }
+  html[data-ka="station"] [data-entering] .ka-face {
+    animation: ka-flip 0.34s var(--d) backwards;
+    backface-visibility: hidden;
+  }
+  html[data-ka="press"] [data-entering] .ka-face {
+    animation: ka-print 0.26s var(--d) backwards;
+  }
+  html[data-ka="press"] [data-entering] .ka-draw path {
+    stroke-dasharray: 1;
+    animation: ka-draw 0.3s calc(var(--d) + 90ms) backwards;
+  }
+  html[data-ka="lock"] [data-entering] .ka-face {
+    animation: ka-turn 0.3s var(--d) backwards;
+  }
+  html[data-ka="lantern"] [data-entering] .ka-face {
+    animation: ka-lit 0.45s var(--d) backwards;
+  }
+  html[data-ka="window"] [data-entering] .ka-face {
+    animation: ka-wipe 0.32s var(--d) backwards;
+  }
+  html[data-ka="chalk"] [data-entering][data-mark] .ka-base {
+    animation: ka-hold 0.12s var(--d) backwards;
+  }
+  html[data-ka="chalk"] [data-entering] .ka-face .ka-g {
+    animation: ka-fade 0.12s var(--d) backwards;
+  }
+  html[data-ka="chalk"] [data-entering] .ka-draw path {
+    stroke-dasharray: 1;
+    animation: ka-draw 0.28s var(--d) backwards;
+  }
+  html[data-ka="chalk"] [data-entering] .ka-face[data-mark="absent"] {
+    animation: ka-fade 0.3s var(--d) backwards;
+  }
+}
+
+@media (width >= 64rem) and (orientation: landscape) {
+  html[data-ka]:not([data-ka="now"]) {
+    & [data-ka-panel] {
+      border-radius: 4px !important;
+      box-shadow: var(--frame, none);
+    }
+    & [aria-label="盤面"] {
+      background: none !important;
+      box-shadow: none !important;
+    }
+    & [data-ka-panel] [aria-label="盤面"]::before {
+      display: none;
+    }
+  }
+  html:is([data-ka="station"], [data-ka="chalk"]) {
+    --go: #fbfaf4;
+    --go-ink: #1c2126;
+  }
+}

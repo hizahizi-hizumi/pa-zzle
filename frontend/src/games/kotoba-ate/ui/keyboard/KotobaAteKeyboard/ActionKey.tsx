@@ -43,6 +43,7 @@ export function ActionKey({
   return (
     <button
       type="button"
+      data-ka-tone={tone}
       disabled={disabled}
       aria-disabled={tone === "edit-idle" || undefined}
       className={cn(

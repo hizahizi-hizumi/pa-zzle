@@ -12,6 +12,9 @@ import { turnFlap } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWo
 import { cn } from "@/lib/utils";
 
 type KotobaAteFlapProps = {
+  world?: string;
+  row?: number;
+  col?: number;
   kana: string;
   mark?: KotobaAteMark;
   pendingRomaji?: string;
