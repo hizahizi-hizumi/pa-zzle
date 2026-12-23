@@ -120,7 +120,7 @@ export function Make24HowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="4つの数を/全部/使った計算で/24を/作る/パズルです。"
+      description="4つの数を/全部/使って/24を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
