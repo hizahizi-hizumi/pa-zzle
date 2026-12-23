@@ -17,7 +17,7 @@ import {
 import type { Make24ProblemIdentity } from "@/games/make-24/problem/problem";
 import { selectMake24ProblemById } from "@/games/make-24/problem-selection";
 import { Make24Diagnostics } from "@/games/make-24/ui/Make24Diagnostics";
-import { Make24Play } from "@/games/make-24/ui/Make24Play";
+import { Make24WorldPlay } from "@/games/make-24/ui/worlds/Make24WorldPlay";
 import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMake24Props = {
@@ -65,7 +65,7 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
 
   return (
     <>
-      <Make24Play
+      <Make24WorldPlay
         {...screenProps}
         cards={play.cards}
         selection={play.selection}
