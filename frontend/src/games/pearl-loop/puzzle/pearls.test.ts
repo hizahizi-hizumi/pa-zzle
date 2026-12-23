@@ -88,43 +88,58 @@ const completions = Array.from(
   ];
 });
 
-/** 枝分かれしたとなりのマスは、どの糸が残るか決まらないので、そこから先へ出る糸を無いものとして読む。 */
 function readNearbyThreads(
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,
 ): LinkMask {
-  const mask = nearbyLinks.reduce(function addThread(threads, cells, link) {
+  return nearbyLinks.reduce(function addThread(threads, cells, link) {
     const edge = findPearlLoopEdgeBetween(board, ...cells);
     return edge !== null && edgeStates[edge] === "thread"
       ? threads | (1 << link)
       : threads;
   }, 0);
+}
+
+/** 枝分かれしたとなりのマスは、どの糸が残るか決まらないので、そこから先へ出る糸を無いものとして読む。 */
+function dropBranchingNeighbors(mask: LinkMask): LinkMask {
   return nearbyLinks.reduce(function dropBranching(threads, [from], link) {
     const branching = from !== center && listThreadSteps(mask, from).length > 2;
     return branching ? threads & ~(1 << link) : threads;
   }, mask);
 }
 
-function judgeByCompletions(
-  board: PearlLoopBoard,
-  pearl: PearlLoopPearl,
-  edgeStates: PearlLoopEdgeStates,
-): PearlLoopPearlState {
-  const threads = readNearbyThreads(board, edgeStates);
-  const pearlThreadCount = listThreadSteps(threads, center).length;
-  if (pearlThreadCount === 0) {
-    return "pending";
-  }
-  const reachable = completions.filter(
-    ({ mask }) => (mask & threads) === threads,
+/** 今の糸に足すだけで行き着ける、真珠と両どなりのマスを通り終えた引き方。 */
+function listReachableCompletions(mask: LinkMask): Completion[] {
+  const threads = dropBranchingNeighbors(mask);
+  return completions.filter(
+    ({ mask: completed }) => (completed & threads) === threads,
   );
-  if (!reachable.some(({ satisfies }) => satisfies[pearl])) {
+}
+
+/** 真珠から出た糸が、となりのマスをまっすぐ抜けたか曲がったか。糸が2本そろい、枝分かれしていないときだけ決まる。 */
+function judgeByDrawnThreads(
+  mask: LinkMask,
+  pearl: PearlLoopPearl,
+): PearlLoopPearlState {
+  const pearlSteps = listThreadSteps(mask, center);
+  if (pearlSteps.length > 2) {
     return "broken";
   }
-  return pearlThreadCount === 2 &&
-    reachable.every(({ satisfies }) => satisfies[pearl])
-    ? "satisfied"
-    : "pending";
+  const decidedNeighbors = pearlSteps
+    .map((step) => listThreadSteps(mask, center + step))
+    .filter(({ length }) => length === 2);
+  const straightCount = decidedNeighbors.filter(isStraight).length;
+  const turnCount = decidedNeighbors.length - straightCount;
+  const passed = pearlSteps.length === 2;
+  const straight = passed && isStraight(pearlSteps);
+  const [broken, satisfied] =
+    pearl === "black"
+      ? [straight || turnCount > 0, passed && straightCount === 2]
+      : [passed && (!straight || straightCount === 2), passed && turnCount > 0];
+  if (broken) {
+    return "broken";
+  }
+  return satisfied ? "satisfied" : "pending";
 }
 
 function drawRandomThreads(
@@ -145,20 +160,45 @@ describe("getPearlLoopPearlState", () => {
       drawRandomThreads(board, random),
     );
 
-    test("枝分かれと片側だけの糸を含む無作為の途中の盤面で、糸の足し方を全部並べた判定と一致すること", () => {
+    const masks = samples.map((edgeStates) =>
+      readNearbyThreads(board, edgeStates),
+    );
+
+    test("枝分かれと片側だけの糸を含む無作為の途中の盤面で、引いてある糸の通り方と一致すること", () => {
       const states = samples.map((edgeStates) =>
         getPearlLoopPearlState(board, edgeStates, center),
       );
 
       expect(states).toEqual(
-        samples.map((edgeStates) =>
-          judgeByCompletions(board, pearl, edgeStates),
-        ),
+        masks.map((mask) => judgeByDrawnThreads(mask, pearl)),
       );
       expect(new Set(states)).toEqual(
         new Set(["pending", "satisfied", "broken"]),
       );
     });
+
+    test.each([
+      ["破った", "broken", false],
+      ["合った", "satisfied", true],
+    ] as const)(
+      "%s真珠は、糸をどう足しても判定が覆らないこと",
+      (_, state, satisfied) => {
+        const judgedMasks = masks.filter(
+          (_mask, index) =>
+            getPearlLoopPearlState(board, samples[index] ?? [], center) ===
+            state,
+        );
+
+        const overturned = judgedMasks.filter((mask) =>
+          listReachableCompletions(mask).some(
+            ({ satisfies }) => satisfies[pearl] !== satisfied,
+          ),
+        );
+
+        expect(judgedMasks.length).toBeGreaterThan(0);
+        expect(overturned).toEqual([]);
+      },
+    );
   });
 
   const whiteRows = ["...", ".W.", "..."];
@@ -202,7 +242,7 @@ describe("getPearlLoopPearlState", () => {
       "白の片側だけを引き、反対側のとなりをほかの糸が通り抜けている",
       whiteRows,
       ["╷・・", "│╶╴", "╵・・"],
-      "broken",
+      "pending",
     ],
     [
       "まだ糸の届かない白の、縦と横のとなりをほかの糸が通り抜けている",
