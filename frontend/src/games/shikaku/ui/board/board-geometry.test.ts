@@ -1,9 +1,9 @@
 import {
   COUNT_TAG_FINGER_CLEARANCE_PX,
-  COUNT_TAG_HEIGHT_PX,
-  COUNT_TAG_WIDTH_PX,
+  COUNT_TAG_SIDE_PX,
   findTracedCellIndex,
   getBoardWidthWithin,
+  getCountTagFingerClearance,
   getCountTagPosition,
   getRectangleBoxStyle,
   getRectangleViewBox,
@@ -92,39 +92,33 @@ describe("getBoardWidthWithin", () => {
 });
 
 describe("getCountTagPosition", () => {
-  const cellSide = 34;
-  const wideBoard = { columns: 10 };
-
-  /** 指のマスの中と、移らずにいられる外側のうち、札にいちばん近い点と札の間。 */
-  function getFingerDistance(
-    tag: { left: number; bottom: number },
-    fingerCellIndex: number,
-  ): number {
-    const reach = 0.15 * cellSide;
-    const column = fingerCellIndex % wideBoard.columns;
-    const top =
-      Math.floor(fingerCellIndex / wideBoard.columns) * cellSide - reach;
-    const left = column * cellSide - reach;
-    const right = (column + 1) * cellSide + reach;
-    const horizontal = Math.max(
-      0,
-      left - (tag.left + COUNT_TAG_WIDTH_PX),
-      tag.left - right,
-    );
-    return Math.hypot(horizontal, Math.max(0, top - tag.bottom));
-  }
+  const cellSide = 32;
+  const columns = 10;
+  const clueCells = [4, 11, 14, 24, 25, 34, 35, 41, 46];
+  const wideBoard = {
+    columns,
+    clues: Array.from({ length: 120 }, (_, cellIndex) =>
+      clueCells.includes(cellIndex) ? 4 : null,
+    ),
+  };
 
   const cases = [
     ["下の段から上へ", { top: 5, left: 4, height: 4, width: 2 }, 54],
+    ["数字のすぐ下で上へ", { top: 4, left: 4, height: 2, width: 2 }, 44],
     ["いちばん上の段まで上へ", { top: 0, left: 1, height: 5, width: 3 }, 1],
     ["2段目まで上へ", { top: 1, left: 4, height: 5, width: 1 }, 14],
     ["いちばん上の段を右端まで", { top: 0, left: 5, height: 1, width: 5 }, 9],
     ["いちばん上の段を左端まで", { top: 0, left: 0, height: 1, width: 5 }, 0],
     ["上から下へ", { top: 0, left: 1, height: 5, width: 3 }, 43],
+    [
+      "いちばん下の段で上から下へ",
+      { top: 10, left: 4, height: 2, width: 3 },
+      116,
+    ],
   ] as const;
 
   test.each(cases)(
-    "%sなぞるとき、札を盤の幅の中で四角の上の外に出し、指から離すこと",
+    "%sなぞるとき、札を盤の幅の中で四角の上の外の、数字の無い所に出し、指から離すこと",
     (_, draft, fingerCellIndex) => {
       const tag = getCountTagPosition(
         wideBoard,
@@ -132,17 +126,35 @@ describe("getCountTagPosition", () => {
         fingerCellIndex,
         cellSide,
       );
-      const distance = getFingerDistance(tag, fingerCellIndex);
 
-      expect(distance).toBeGreaterThanOrEqual(
-        COUNT_TAG_FINGER_CLEARANCE_PX - 0.001,
+      const clearance = getCountTagFingerClearance(
+        tag,
+        wideBoard,
+        fingerCellIndex,
+        cellSide,
       );
-      expect(tag.bottom).toBeLessThan(draft.top * cellSide);
-      expect(tag.bottom).toBeGreaterThanOrEqual(-COUNT_TAG_HEIGHT_PX);
+      const column = Math.floor(tag.left / cellSide);
+      const row = Math.floor(tag.top / cellSide);
+      expect(clearance).toBeGreaterThanOrEqual(COUNT_TAG_FINGER_CLEARANCE_PX);
+      expect(tag.top + COUNT_TAG_SIDE_PX).toBeLessThan(draft.top * cellSide);
+      expect(row < 0 || wideBoard.clues[row * columns + column] === null).toBe(
+        true,
+      );
       expect(tag.left).toBeGreaterThanOrEqual(0);
-      expect(tag.left + COUNT_TAG_WIDTH_PX).toBeLessThanOrEqual(
-        wideBoard.columns * cellSide,
+      expect(tag.left + COUNT_TAG_SIDE_PX).toBeLessThanOrEqual(
+        columns * cellSide,
       );
     },
   );
+
+  test("四角の上の中央のマスが空いていて指から離れていれば、そこに出すこと", () => {
+    const tag = getCountTagPosition(
+      wideBoard,
+      { top: 6, left: 7, height: 4, width: 1 },
+      97,
+      cellSide,
+    );
+
+    expect(tag).toEqual({ left: 7 * cellSide + 2, top: 5 * cellSide + 2 });
+  });
 });

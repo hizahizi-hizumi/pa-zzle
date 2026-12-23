@@ -4,8 +4,7 @@ import {
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
 import {
-  COUNT_TAG_HEIGHT_PX,
-  COUNT_TAG_WIDTH_PX,
+  COUNT_TAG_SIDE_PX,
   getCountTagPosition,
   getRectangleBoxStyle,
 } from "@/games/shikaku/ui/board/board-geometry";
@@ -17,7 +16,7 @@ type ShikakuDraftProps = {
   cellSide: number;
 };
 
-/** 引く前の四角の枠と、囲んだマスの数の札。始めのマスだけの間は離しても何も引かないので、札を出さない。 */
+/** 引く前の四角の枠と、囲んだマスの数の札。周りの数字を隠さないよう、札は数だけにして1マスに収める。始めのマスだけの間は離しても何も引かないので、札を出さない。 */
 export function ShikakuDraft({
   board,
   rectangle,
@@ -40,13 +39,13 @@ export function ShikakuDraft({
           role="status"
           className="pointer-events-none absolute flex items-center justify-center whitespace-nowrap rounded-sm border-2 border-(--chocolate-draft-edge) bg-(--chocolate-count-tag) font-bold font-sans text-(--chocolate-count-text) text-base tabular-nums leading-none"
           style={{
-            left: tag.left,
-            top: tag.bottom - COUNT_TAG_HEIGHT_PX,
-            width: COUNT_TAG_WIDTH_PX,
-            height: COUNT_TAG_HEIGHT_PX,
+            ...tag,
+            width: COUNT_TAG_SIDE_PX,
+            height: COUNT_TAG_SIDE_PX,
           }}
         >
-          {cellCount}マス
+          {cellCount}
+          <span className="sr-only">マス</span>
         </span>
       )}
     </>
