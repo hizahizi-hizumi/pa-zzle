@@ -12,13 +12,13 @@ import {
   getTutorialSpotlightAreaColorStyle,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
 } from "@/components/TutorialSpotlight";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import {
   findPearlLoopEdgeBetween,
   getPearlLoopNeighborCell,
-  type PearlLoopDirection,
 } from "@/games/pearl-loop/puzzle/grid";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
 import {
@@ -83,15 +83,6 @@ type PearlLoopBoardProps = {
 
 /** マスの一辺を 1 とした長さ。 */
 const EDGE_OVERLAY_SIDE = 0.5;
-
-const directionByArrowKey: Readonly<
-  Partial<Record<string, PearlLoopDirection>>
-> = {
-  ArrowUp: "up",
-  ArrowRight: "right",
-  ArrowDown: "down",
-  ArrowLeft: "left",
-};
 
 type Press = {
   pointerId: number;
@@ -317,13 +308,8 @@ export function PearlLoopBoard({
   }
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const direction = directionByArrowKey[event.key];
-    if (
-      direction === undefined ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey
-    ) {
+    const direction = findArrowKeyDirection(event.key);
+    if (direction === null || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
     event.preventDefault();
