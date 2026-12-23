@@ -72,6 +72,8 @@ const markLegendItems = (["exact", "elsewhere", "absent"] as const).map(
   }),
 );
 
+const answerLead = `答えが「${howToPlayAnswer}」のとき`;
+
 const repeatedKana = "う";
 
 const targetGuessCounts = difficultyLevels.flatMap(({ id }) =>
@@ -120,7 +122,7 @@ function renderAcceptedWordCaption(
   { draftAccepted }: KotobaAteHowToPlayExample,
   state: KotobaAteDraftInputState,
 ) {
-  return (
+  const verdict = (
     <HowToPlayVerdict
       verdict={draftAccepted ? "allowed" : "disallowed"}
       labels={{
@@ -131,6 +133,14 @@ function renderAcceptedWordCaption(
         draftAccepted ? "辞書に載っている形" : "「はなれる」の形なら決定できる"
       }
     />
+  );
+  return draftAccepted ? (
+    <span className="flex flex-col items-center gap-2">
+      <span>{answerLead}</span>
+      {verdict}
+    </span>
+  ) : (
+    verdict
   );
 }
 
@@ -186,7 +196,7 @@ export function KotobaAteHowToPlayDialog({
                 example={markRuleExample}
                 renderCaption={() => (
                   <HowToPlaySymbolLegend
-                    lead={`答えが「${howToPlayAnswer}」のとき`}
+                    lead={answerLead}
                     items={markLegendItems}
                   />
                 )}
@@ -262,7 +272,13 @@ export function KotobaAteHowToPlayDialog({
             examples={
               <TouchableExample
                 example={katakanaRuleExample}
-                renderCaption={() => "セーター"}
+                renderCaption={(state) =>
+                  renderChange(
+                    state,
+                    "「セーター」と入れた",
+                    `答えは「${howToPlayAnswer}」`,
+                  )
+                }
               />
             }
           />
