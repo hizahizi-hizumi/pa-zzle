@@ -22,6 +22,34 @@ export type Make24ProblemIdentity = {
   conditions: Readonly<Record<string, never>>;
 };
 
+/** いちばん気づきやすい作り方が、見慣れた形からどれだけ意外な数を通るか。大きいほど意外。 */
+export type Make24FormStage = 1 | 2 | 3 | 4 | 5;
+
+/**
+ * 問題を解くのに要る探す量。
+ * - `averageFirstMoveMisses`: 1手目をでたらめな順に1つずつ試すとき、24に届く手に当たるまでに外す回数の平均。
+ */
+export type Make24SolveWorkload = {
+  formStage: Make24FormStage;
+  averageFirstMoveMisses: number;
+};
+
+export type Make24FirstMoveCounts = {
+  /** 1手目のうち、まだ24にできる手の数。 */
+  reachableFirstMoveCount: number;
+  /** 選べる1手目の数。残る数が同じ手は1つに数える。 */
+  firstMoveCount: number;
+};
+
+export function measureMake24AverageFirstMoveMisses({
+  reachableFirstMoveCount,
+  firstMoveCount,
+}: Make24FirstMoveCounts): number {
+  return (
+    (firstMoveCount - reachableFirstMoveCount) / (reachableFirstMoveCount + 1)
+  );
+}
+
 export type Make24RecordedProblemIdentity = RecordedProblemIdentity;
 
 export type Make24IdentifiedProblem = {
