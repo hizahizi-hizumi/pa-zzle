@@ -153,9 +153,16 @@ describe("useLineConnectPlay", () => {
       expect(result.current.drawing.lines).toEqual([none, none, none, none]);
       expect(result.current.canRestart).toBe(false);
     });
+  });
+
+  describe("待ったを使った盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderPlay([[[0, 5], []], none, none, none], { undoCount: 1 });
+    });
 
     test("リセットすると、同じ問題を0の計数で始めること", () => {
-      act(() => result.current.undo());
       act(() => result.current.replay());
 
       expect(result.current.undoCount).toBe(0);
