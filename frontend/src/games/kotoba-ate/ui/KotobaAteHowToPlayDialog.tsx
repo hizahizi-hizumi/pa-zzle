@@ -174,7 +174,7 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text={`いちばん上の言葉は/問題ごとに/初めから/入っています。/${KOTOBA_ATE_GUESS_LIMIT}回には/数えません。`}
+            text={`いちばん上の/最初の言葉は/問題ごとに/決まっていて/色も/付いています。/${KOTOBA_ATE_GUESS_LIMIT}回には/数えません。`}
             arrangement="stacked"
             examples={
               <TouchableExample
