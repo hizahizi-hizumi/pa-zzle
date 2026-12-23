@@ -780,6 +780,7 @@ BANDS = {1: (.45, .65), 2: (.42, .55), 3: (.38, .5), 4: (.34, .46), 5: (.3, .43)
 PART = .2       # 「その読みが要る」と言うのに要る、下の読みだけでは決まらない線の割合
 L1_FIRST = (.13, .35)     # レベル1の入口（最初の1回の基本の読みで決まる辺の割合）
 SELF_DEPTH = {2: 3, 3: 4}  # レベル2・3で、角の定石と輪の読みを知らない人が先読みだけで解くときの深さの上限
+L5_LOOKS = 2    # レベル5で要る先読みの回数の下限
 L1_LOOP = .25   # レベル1で、輪の読みが要ってよい線の割合の上限
 
 
@@ -819,6 +820,9 @@ def plan_level(f, plan):
             return 0
         # 仮に決めた後にも角の定石を使う数え方でも、レベル4は1手先、レベル5は2手先以上になるようにする
         if k == 4 and f['depth_r'] != 1 or k == 5 and f['depth_rx'] < 2:
+            return 0
+        # 先読みが1回だけのレベル5は、当てずっぽうの戻しがレベル4の典型より少ない
+        if k == 5 and looks < L5_LOOKS:
             return 0
         if k == 1 and not L1_FIRST[0] <= f['first'] <= L1_FIRST[1] or f['depth_0'] > SELF_DEPTH.get(k, 99):
             return 0
@@ -1338,7 +1342,7 @@ def cmd_expected(a):
             d['level'] = classify(d['f'], a.plan, a.ladder)
         out.append(d)
     head = {'generator': 'loop_puzzle_difficulty.py generate / analyze / classify', 'plan': a.plan,
-            'sizes': LADDERS[a.ladder], 'share_bands': BANDS, 'part': PART, 'l1_loop': L1_LOOP, 'l1_first': L1_FIRST, 'self_depth': SELF_DEPTH, 'depths': {'4': [2, 2], '5': [3, 4]}, 'depths_rich': {'4': [1, 1], '5': [2, 4]},
+            'sizes': LADDERS[a.ladder], 'share_bands': BANDS, 'part': PART, 'l1_loop': L1_LOOP, 'l1_first': L1_FIRST, 'self_depth': SELF_DEPTH, 'l5_looks': L5_LOOKS, 'depths': {'4': [2, 2], '5': [3, 4]}, 'depths_rich': {'4': [1, 1], '5': [2, 4]},
             'edge_order': '横の辺を上の段から左→右、続けて縦の辺を上の段から左→右。sol は辺の番号を桁とする16進',
             'stall': ['読み', '深さ', '輪: 線の長さ / 先読み: 頭の中で決まる辺の数の最小', '決まった辺', '効く仮置き', '未定の辺', '残りの線']}
     with open(a.out, 'w') as fh:

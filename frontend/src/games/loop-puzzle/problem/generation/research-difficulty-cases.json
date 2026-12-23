@@ -1,0 +1,1901 @@
+{
+  "note": "調査コード loop_puzzle_difficulty.py の期待値。stalls は 読み:深さ:届く長さ:決まった辺:効く仮置き:未定の辺。深さの null は調べる上限までで解けないこと",
+  "cases": [
+    {
+      "source": "seed 1000000",
+      "rows": [".332.", "....3", ".3.13", ".32..", ".20.0", "1.0.."],
+      "level": "1",
+      "scale": {
+        "columns": 5,
+        "rows": 6,
+        "clueCount": 14,
+        "zeroCount": 3,
+        "threeCount": 6,
+        "lineCount": 30
+      },
+      "remainingLines": {
+        "clue": 30,
+        "basic": 0,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 0,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.15493,
+      "basicRoundCount": 28,
+      "stalls": ["small-loop:0:3:1:0:36"]
+    },
+    {
+      "source": "seed 1000001",
+      "rows": [
+        "21..2.",
+        "1...2.",
+        "...311",
+        "11.1.3",
+        ".0...2",
+        "0.0..1",
+        "..0.10"
+      ],
+      "level": "1",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 20,
+        "zeroCount": 5,
+        "threeCount": 2,
+        "lineCount": 32
+      },
+      "remainingLines": {
+        "clue": 32,
+        "basic": 0,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 0,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.195876,
+      "basicRoundCount": 40,
+      "stalls": ["small-loop:0:3:1:0:21"]
+    },
+    {
+      "source": "seed 1000002",
+      "rows": ["..1.3", "33.1.", ".02.2", "..032", "....2", ".0..2"],
+      "level": "1",
+      "scale": {
+        "columns": 5,
+        "rows": 6,
+        "clueCount": 14,
+        "zeroCount": 3,
+        "threeCount": 4,
+        "lineCount": 28
+      },
+      "remainingLines": {
+        "clue": 20,
+        "basic": 3,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 1,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.169014,
+      "basicRoundCount": 13,
+      "stalls": ["corner:0:0:4:0:11"]
+    },
+    {
+      "source": "seed 1000004",
+      "rows": ["..00.", "10.11", ".3223", "2..3.", "2.013", "..1.."],
+      "level": "1",
+      "scale": {
+        "columns": 5,
+        "rows": 6,
+        "clueCount": 17,
+        "zeroCount": 4,
+        "threeCount": 4,
+        "lineCount": 24
+      },
+      "remainingLines": {
+        "clue": 21,
+        "basic": 0,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 0,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.211268,
+      "basicRoundCount": 22,
+      "stalls": []
+    },
+    {
+      "source": "seed 1900000",
+      "rows": ["0123.", "1....", "02.12", "1..0.", "01.23", ".1..."],
+      "level": "1",
+      "scale": {
+        "columns": 5,
+        "rows": 6,
+        "clueCount": 16,
+        "zeroCount": 4,
+        "threeCount": 2,
+        "lineCount": 28
+      },
+      "remainingLines": {
+        "clue": 28,
+        "basic": 0,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 0,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.225352,
+      "basicRoundCount": 22,
+      "stalls": ["small-loop:0:3:2:0:24"]
+    },
+    {
+      "source": "seed 1900001",
+      "rows": [
+        ".111.2",
+        "...1.2",
+        "3..332",
+        "2..0..",
+        "220..0",
+        "..0...",
+        "1.0..."
+      ],
+      "level": "1",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 19,
+        "zeroCount": 5,
+        "threeCount": 3,
+        "lineCount": 28
+      },
+      "remainingLines": {
+        "clue": 25,
+        "basic": 0,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 0,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.185567,
+      "basicRoundCount": 23,
+      "stalls": []
+    },
+    {
+      "source": "seed 1900003",
+      "rows": [
+        "..23.0",
+        "3210.1",
+        "....3.",
+        ".30..1",
+        "...120",
+        ".0....",
+        "01.12."
+      ],
+      "level": "1",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 20,
+        "zeroCount": 6,
+        "threeCount": 4,
+        "lineCount": 34
+      },
+      "remainingLines": {
+        "clue": 28,
+        "basic": 3,
+        "corner": 0,
+        "loop": 0,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 1,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.247423,
+      "basicRoundCount": 23,
+      "stalls": ["small-loop:0:3:1:0:23", "corner:0:0:4:0:4"]
+    },
+    {
+      "source": "seed 2000001",
+      "rows": [
+        "01....",
+        ".0..32",
+        ".1.11.",
+        "0.3.1.",
+        "0..2..",
+        ".3.201",
+        ".....0",
+        "3.13.."
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 21,
+        "zeroCount": 6,
+        "threeCount": 5,
+        "lineCount": 42
+      },
+      "remainingLines": {
+        "clue": 42,
+        "basic": 32,
+        "corner": 0,
+        "loop": 32,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 2,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.209091,
+      "basicRoundCount": 35,
+      "stalls": [
+        "small-loop:0:3:2:0:68",
+        "corner:0:0:17:0:64",
+        "corner:0:0:6:0:46",
+        "corner:0:0:2:0:13"
+      ]
+    },
+    {
+      "source": "seed 2000004",
+      "rows": [
+        "10121.",
+        ".....3",
+        ".211..",
+        "3..23.",
+        "11.22.",
+        ".12...",
+        ".1.1.3"
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 21,
+        "zeroCount": 1,
+        "threeCount": 4,
+        "lineCount": 42
+      },
+      "remainingLines": {
+        "clue": 42,
+        "basic": 38,
+        "corner": 0,
+        "loop": 38,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.041237,
+      "basicRoundCount": 30,
+      "stalls": [
+        "small-loop:0:3:1:0:87",
+        "corner:0:0:7:0:85",
+        "corner:0:0:10:0:61",
+        "corner:0:0:6:0:23"
+      ]
+    },
+    {
+      "source": "seed 2000006",
+      "rows": [
+        "32.2.3",
+        "1...3.",
+        "101.2.",
+        "1.0.3.",
+        "2.2.0.",
+        "...10.",
+        "3.10.."
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 21,
+        "zeroCount": 5,
+        "threeCount": 5,
+        "lineCount": 40
+      },
+      "remainingLines": {
+        "clue": 37,
+        "basic": 27,
+        "corner": 0,
+        "loop": 27,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.195876,
+      "basicRoundCount": 24,
+      "stalls": [
+        "corner:0:0:16:0:53",
+        "small-loop:0:3:1:0:23",
+        "corner:0:0:8:0:19"
+      ]
+    },
+    {
+      "source": "seed 2000007",
+      "rows": [
+        "0.3..0",
+        "1..1.0",
+        "12.201",
+        ".3....",
+        "..00..",
+        "211.01",
+        "3.21..",
+        "...21."
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 24,
+        "zeroCount": 7,
+        "threeCount": 3,
+        "lineCount": 34
+      },
+      "remainingLines": {
+        "clue": 34,
+        "basic": 30,
+        "corner": 0,
+        "loop": 30,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 2,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.236364,
+      "basicRoundCount": 28,
+      "stalls": [
+        "small-loop:0:3:1:0:74",
+        "corner:0:0:17:0:72",
+        "corner:0:0:6:0:27"
+      ]
+    },
+    {
+      "source": "seed 2900000",
+      "rows": [
+        "0.0131",
+        ".....2",
+        ".1....",
+        ".02.1.",
+        "0.....",
+        ".33213",
+        ".1..1."
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 18,
+        "zeroCount": 4,
+        "threeCount": 4,
+        "lineCount": 36
+      },
+      "remainingLines": {
+        "clue": 36,
+        "basic": 36,
+        "corner": 0,
+        "loop": 36,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.164948,
+      "basicRoundCount": 33,
+      "stalls": ["corner:0:0:11:0:76", "corner:0:0:3:0:32", "corner:0:0:5:0:23"]
+    },
+    {
+      "source": "seed 2900001",
+      "rows": [
+        "......",
+        "311.0.",
+        "2..21.",
+        "12..2.",
+        ".3.10.",
+        "...31.",
+        "13...2",
+        ".2.3.2"
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 21,
+        "zeroCount": 2,
+        "threeCount": 5,
+        "lineCount": 38
+      },
+      "remainingLines": {
+        "clue": 38,
+        "basic": 38,
+        "corner": 0,
+        "loop": 38,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 5,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.072727,
+      "basicRoundCount": 44,
+      "stalls": [
+        "corner:0:0:8:0:102",
+        "corner:0:0:9:0:77",
+        "corner:0:0:1:0:61",
+        "corner:0:0:5:0:60",
+        "corner:0:0:5:0:38",
+        "corner:0:0:5:0:33",
+        "corner:0:0:2:0:24"
+      ]
+    },
+    {
+      "source": "seed 2900002",
+      "rows": [
+        ".2.122",
+        "..2.03",
+        "0.3..3",
+        ".22...",
+        "..2..2",
+        "1.20.0",
+        "0..0.0"
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 7,
+        "clueCount": 21,
+        "zeroCount": 7,
+        "threeCount": 3,
+        "lineCount": 32
+      },
+      "remainingLines": {
+        "clue": 29,
+        "basic": 12,
+        "corner": 0,
+        "loop": 12,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 2,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.268041,
+      "basicRoundCount": 20,
+      "stalls": ["corner:0:0:5:0:26", "small-loop:0:3:1:0:4"]
+    },
+    {
+      "source": "seed 2900003",
+      "rows": [
+        ".2..0.",
+        "21.31.",
+        "30....",
+        "3..1.3",
+        ".1..3.",
+        ".22.22",
+        ".31...",
+        "010.11"
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 24,
+        "zeroCount": 4,
+        "threeCount": 6,
+        "lineCount": 40
+      },
+      "remainingLines": {
+        "clue": 37,
+        "basic": 25,
+        "corner": 0,
+        "loop": 25,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 2,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.145455,
+      "basicRoundCount": 25,
+      "stalls": ["corner:0:0:22:0:57"]
+    },
+    {
+      "source": "seed 3000000",
+      "rows": [
+        "...10.",
+        "01.10.",
+        ".....1",
+        "32.3..",
+        ".....3",
+        "13.0.3",
+        ".1.1..",
+        "0..1.3"
+      ],
+      "level": "3",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 20,
+        "zeroCount": 5,
+        "threeCount": 6,
+        "lineCount": 38
+      },
+      "remainingLines": {
+        "clue": 38,
+        "basic": 36,
+        "corner": 11,
+        "loop": 36,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.172727,
+      "basicRoundCount": 37,
+      "stalls": [
+        "corner:0:0:17:0:78",
+        "corner:0:0:11:0:49",
+        "corner:0:0:1:0:29",
+        "corner:0:0:2:0:28",
+        "corner:0:0:1:0:25",
+        "loop:0:5:1:0:20"
+      ]
+    },
+    {
+      "source": "seed 3000001",
+      "rows": [
+        "..321..",
+        "1.1...2",
+        "..1..32",
+        ".2..0..",
+        "11..1..",
+        "..2.00.",
+        "..1..00",
+        "0.11..."
+      ],
+      "level": "3",
+      "scale": {
+        "columns": 7,
+        "rows": 8,
+        "clueCount": 23,
+        "zeroCount": 6,
+        "threeCount": 2,
+        "lineCount": 42
+      },
+      "remainingLines": {
+        "clue": 42,
+        "basic": 39,
+        "corner": 21,
+        "loop": 39,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.165354,
+      "basicRoundCount": 54,
+      "stalls": [
+        "small-loop:0:3:1:0:94",
+        "corner:0:0:5:0:93",
+        "corner:0:0:2:0:87",
+        "corner:0:0:4:0:65",
+        "small-loop:0:3:1:0:56",
+        "corner:0:0:4:0:54",
+        "loop:0:13:1:0:50",
+        "loop:0:15:2:0:45",
+        "corner:0:0:1:0:35",
+        "corner:0:0:3:0:28",
+        "corner:0:0:2:0:10"
+      ]
+    },
+    {
+      "source": "seed 3000024",
+      "rows": [
+        "3.2..3",
+        "..113.",
+        "..10.2",
+        ".3....",
+        ".....3",
+        "1..11.",
+        "02.1.0",
+        "...0.."
+      ],
+      "level": "3",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 19,
+        "zeroCount": 4,
+        "threeCount": 5,
+        "lineCount": 40
+      },
+      "remainingLines": {
+        "clue": 40,
+        "basic": 40,
+        "corner": 11,
+        "loop": 40,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.145455,
+      "basicRoundCount": 35,
+      "stalls": [
+        "corner:0:0:12:0:83",
+        "corner:0:0:8:0:70",
+        "corner:0:0:14:0:53",
+        "loop:0:7:2:0:26",
+        "loop:0:5:1:0:8"
+      ]
+    },
+    {
+      "source": "seed 3000042",
+      "rows": [
+        "..0.0.",
+        ".0.11.",
+        "111322",
+        "..2.2.",
+        "..3.2.",
+        "201...",
+        "1..0..",
+        ".1...3"
+      ],
+      "level": "3",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 22,
+        "zeroCount": 5,
+        "threeCount": 3,
+        "lineCount": 42
+      },
+      "remainingLines": {
+        "clue": 42,
+        "basic": 42,
+        "corner": 10,
+        "loop": 42,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 1,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.181818,
+      "basicRoundCount": 36,
+      "stalls": [
+        "corner:0:0:21:0:86",
+        "small-loop:0:3:1:0:39",
+        "corner:0:0:6:0:29",
+        "loop:0:7:1:0:21",
+        "loop:0:9:1:0:15"
+      ]
+    },
+    {
+      "source": "seed 3900000",
+      "rows": [
+        "..0...",
+        "2210..",
+        ".....3",
+        "3..33.",
+        "30..1.",
+        "22222.",
+        "...212",
+        ".1...."
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 21,
+        "zeroCount": 3,
+        "threeCount": 5,
+        "lineCount": 42
+      },
+      "remainingLines": {
+        "clue": 39,
+        "basic": 35,
+        "corner": 2,
+        "loop": 35,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 4,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.109091,
+      "basicRoundCount": 35,
+      "stalls": [
+        "corner:0:0:11:0:83",
+        "corner:0:0:4:0:50",
+        "small-loop:0:3:1:0:30",
+        "loop:0:7:1:0:17"
+      ]
+    },
+    {
+      "source": "seed 3900001",
+      "rows": [
+        ".0..0..",
+        "1...1..",
+        "..3...0",
+        "..0....",
+        ".02.320",
+        "1...21.",
+        "1...2.1",
+        ".11.22."
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 7,
+        "rows": 8,
+        "clueCount": 22,
+        "zeroCount": 6,
+        "threeCount": 2,
+        "lineCount": 40
+      },
+      "remainingLines": {
+        "clue": 35,
+        "basic": 31,
+        "corner": 3,
+        "loop": 31,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 4,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.188976,
+      "basicRoundCount": 23,
+      "stalls": ["corner:0:0:19:0:76", "corner:0:0:8:0:32", "loop:0:37:1:0:12"]
+    },
+    {
+      "source": "seed 3900002",
+      "rows": [
+        "...0.0",
+        "..01..",
+        ".02.31",
+        "......",
+        "21.0.2",
+        ".2.0.2",
+        "02..32",
+        "13.1.."
+      ],
+      "level": "2",
+      "scale": {
+        "columns": 6,
+        "rows": 8,
+        "clueCount": 22,
+        "zeroCount": 7,
+        "threeCount": 3,
+        "lineCount": 36
+      },
+      "remainingLines": {
+        "clue": 34,
+        "basic": 28,
+        "corner": 0,
+        "loop": 28,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.245455,
+      "basicRoundCount": 22,
+      "stalls": ["corner:0:0:16:0:60", "corner:0:0:3:0:22"]
+    },
+    {
+      "source": "seed 3900003",
+      "rows": [
+        ".1.1213",
+        "..0...2",
+        "30022.1",
+        "3....2.",
+        ".....3.",
+        "..31.1.",
+        "10....0",
+        "0..0.0."
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 7,
+        "rows": 8,
+        "clueCount": 25,
+        "zeroCount": 8,
+        "threeCount": 5,
+        "lineCount": 40
+      },
+      "remainingLines": {
+        "clue": 37,
+        "basic": 26,
+        "corner": 5,
+        "loop": 26,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 3,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.23622,
+      "basicRoundCount": 28,
+      "stalls": ["corner:0:0:16:0:64", "corner:0:0:5:0:36", "loop:0:35:1:0:18"]
+    },
+    {
+      "source": "seed 4000011",
+      "rows": [
+        "22..1..",
+        ".2..3.3",
+        "223.2..",
+        "...2..2",
+        "1...111",
+        "1.2....",
+        "2..212.",
+        ".....33",
+        "211..2."
+      ],
+      "level": "4",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 28,
+        "zeroCount": 0,
+        "threeCount": 5,
+        "lineCount": 68
+      },
+      "remainingLines": {
+        "clue": 68,
+        "basic": 68,
+        "corner": 40,
+        "loop": 68,
+        "pattern": 40,
+        "patternWithOneStep": 40,
+        "patternWithTwoSteps": 0,
+        "expert": 36,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 2,
+        "expert": 2,
+        "novice": null,
+        "patternWithCorners": 1,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.0,
+      "basicRoundCount": 66,
+      "stalls": [
+        "corner:0:0:15:0:142",
+        "corner:0:0:8:0:110",
+        "corner:0:0:2:0:89",
+        "lookahead:2:3:3:3:87",
+        "corner:0:0:2:0:71",
+        "loop:0:9:1:0:61",
+        "corner:0:0:1:0:59",
+        "corner:0:0:1:0:58",
+        "corner:0:0:1:0:55",
+        "corner:0:0:4:0:54",
+        "loop:0:11:1:0:50",
+        "lookahead:2:3:3:3:48",
+        "corner:0:0:8:0:41",
+        "loop:0:9:2:0:26",
+        "corner:0:0:3:0:11"
+      ]
+    },
+    {
+      "source": "seed 4000015",
+      "rows": [
+        ".0.....",
+        ".000...",
+        "3...0..",
+        "..110..",
+        "221....",
+        "2.22.13",
+        "111.1..",
+        "......3",
+        ".1.23.2"
+      ],
+      "level": "4",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 26,
+        "zeroCount": 6,
+        "threeCount": 4,
+        "lineCount": 42
+      },
+      "remainingLines": {
+        "clue": 42,
+        "basic": 42,
+        "corner": 20,
+        "loop": 42,
+        "pattern": 14,
+        "patternWithOneStep": 14,
+        "patternWithTwoSteps": 0,
+        "expert": 14,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 2,
+        "expert": 2,
+        "novice": 10,
+        "patternWithCorners": 1,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.140845,
+      "basicRoundCount": 46,
+      "stalls": [
+        "corner:0:0:11:0:111",
+        "corner:0:0:5:0:98",
+        "corner:0:0:2:0:93",
+        "corner:0:0:3:0:86",
+        "small-loop:0:3:1:0:79",
+        "corner:0:0:4:0:77",
+        "loop:0:7:1:0:68",
+        "lookahead:2:4:2:2:51",
+        "corner:0:0:3:0:40"
+      ]
+    },
+    {
+      "source": "seed 4000024",
+      "rows": [
+        "1.1...2",
+        "2......",
+        "...2.22",
+        ".2313..",
+        "....12.",
+        "1.3...2",
+        "0.100..",
+        "......0"
+      ],
+      "level": "4",
+      "scale": {
+        "columns": 7,
+        "rows": 8,
+        "clueCount": 21,
+        "zeroCount": 4,
+        "threeCount": 3,
+        "lineCount": 48
+      },
+      "remainingLines": {
+        "clue": 48,
+        "basic": 48,
+        "corner": 26,
+        "loop": 48,
+        "pattern": 22,
+        "patternWithOneStep": 22,
+        "patternWithTwoSteps": 0,
+        "expert": 22,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 2,
+        "expert": 2,
+        "novice": 7,
+        "patternWithCorners": 1,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.11811,
+      "basicRoundCount": 52,
+      "stalls": [
+        "corner:0:0:13:0:105",
+        "corner:0:0:3:0:87",
+        "corner:0:0:2:0:73",
+        "corner:0:0:3:0:62",
+        "corner:0:0:1:0:59",
+        "loop:0:7:1:0:57",
+        "corner:0:0:1:0:54",
+        "loop:0:9:1:0:53",
+        "lookahead:2:3:6:6:49",
+        "corner:0:0:6:0:29",
+        "loop:0:17:2:0:23",
+        "loop:0:25:1:0:17",
+        "corner:0:0:2:0:14",
+        "loop:0:27:1:0:12"
+      ]
+    },
+    {
+      "source": "seed 4000037",
+      "rows": [
+        ".....1.",
+        "2000101",
+        "1..1..2",
+        "...2...",
+        "3.3221.",
+        ".....3.",
+        "...0..0",
+        "..0..0.",
+        "......."
+      ],
+      "level": "4",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 22,
+        "zeroCount": 8,
+        "threeCount": 3,
+        "lineCount": 40
+      },
+      "remainingLines": {
+        "clue": 40,
+        "basic": 40,
+        "corner": 12,
+        "loop": 40,
+        "pattern": 12,
+        "patternWithOneStep": 12,
+        "patternWithTwoSteps": 0,
+        "expert": 12,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 2,
+        "expert": 2,
+        "novice": 3,
+        "patternWithCorners": 1,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.211268,
+      "basicRoundCount": 29,
+      "stalls": [
+        "corner:0:0:7:0:106",
+        "small-loop:0:3:1:0:72",
+        "corner:0:0:8:0:70",
+        "corner:0:0:3:0:60",
+        "lookahead:2:3:4:4:56"
+      ]
+    },
+    {
+      "source": "seed 4900000",
+      "rows": [
+        "..1..2.",
+        "0.3..32",
+        "...2..2",
+        ".32.1..",
+        ".......",
+        ".2..22.",
+        ".3213.3",
+        "...0.0."
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 7,
+        "rows": 8,
+        "clueCount": 21,
+        "zeroCount": 3,
+        "threeCount": 6,
+        "lineCount": 48
+      },
+      "remainingLines": {
+        "clue": 48,
+        "basic": 48,
+        "corner": 33,
+        "loop": 48,
+        "pattern": 0,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 0,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 0,
+        "expert": 0,
+        "novice": 4,
+        "patternWithCorners": 0,
+        "expertWithCorners": 0
+      },
+      "entryRatio": 0.094488,
+      "basicRoundCount": 56,
+      "stalls": [
+        "corner:0:0:9:0:108",
+        "loop:0:7:1:0:74",
+        "corner:0:0:5:0:72",
+        "corner:0:0:8:0:53",
+        "loop:0:13:1:0:39",
+        "loop:0:5:1:0:26",
+        "corner:0:0:4:0:20",
+        "corner:0:0:1:0:10",
+        "loop:0:43:1:0:8"
+      ]
+    },
+    {
+      "source": "seed 4900001",
+      "rows": [
+        ".1.0...",
+        "...0..0",
+        "3..23..",
+        ".2....0",
+        "..131..",
+        ".23.1.2",
+        "2..13.1",
+        "022..11",
+        "....2.."
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 26,
+        "zeroCount": 5,
+        "threeCount": 5,
+        "lineCount": 48
+      },
+      "remainingLines": {
+        "clue": 48,
+        "basic": 40,
+        "corner": 28,
+        "loop": 40,
+        "pattern": 28,
+        "patternWithOneStep": 28,
+        "patternWithTwoSteps": 0,
+        "expert": 10,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 2,
+        "expert": 2,
+        "novice": 4,
+        "patternWithCorners": 2,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.133803,
+      "basicRoundCount": 40,
+      "stalls": [
+        "corner:0:0:9:0:97",
+        "corner:0:0:2:0:73",
+        "corner:0:0:1:0:71",
+        "lookahead:2:3:7:7:70",
+        "corner:0:0:4:0:38",
+        "corner:0:0:1:0:34",
+        "loop:0:5:1:0:32",
+        "lookahead:2:3:4:4:28"
+      ]
+    },
+    {
+      "source": "seed 4900002",
+      "rows": [
+        "...000.",
+        "231....",
+        "..11.0.",
+        "..2..0.",
+        "...3.1.",
+        "31..22.",
+        "..13..1",
+        ".3...12"
+      ],
+      "level": "4",
+      "scale": {
+        "columns": 7,
+        "rows": 8,
+        "clueCount": 23,
+        "zeroCount": 5,
+        "threeCount": 5,
+        "lineCount": 44
+      },
+      "remainingLines": {
+        "clue": 44,
+        "basic": 44,
+        "corner": 23,
+        "loop": 44,
+        "pattern": 23,
+        "patternWithOneStep": 23,
+        "patternWithTwoSteps": 0,
+        "expert": 23,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 2,
+        "expert": 2,
+        "novice": 5,
+        "patternWithCorners": 1,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.133858,
+      "basicRoundCount": 37,
+      "stalls": [
+        "corner:0:0:6:0:102",
+        "corner:0:0:2:0:86",
+        "corner:0:0:5:0:81",
+        "corner:0:0:1:0:75",
+        "corner:0:0:6:0:74",
+        "corner:0:0:5:0:56",
+        "lookahead:2:3:8:8:50",
+        "corner:0:0:7:0:25",
+        "loop:0:35:1:0:16",
+        "loop:0:37:1:0:13"
+      ]
+    },
+    {
+      "source": "seed 4900003",
+      "rows": [
+        "3.2.123",
+        "1.0....",
+        "2.2...3",
+        ".13.33.",
+        "1..1...",
+        "..3.2..",
+        "..22.10",
+        "0..1...",
+        "00....."
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 26,
+        "zeroCount": 5,
+        "threeCount": 7,
+        "lineCount": 50
+      },
+      "remainingLines": {
+        "clue": 50,
+        "basic": 50,
+        "corner": 29,
+        "loop": 50,
+        "pattern": 29,
+        "patternWithOneStep": 0,
+        "patternWithTwoSteps": 0,
+        "expert": 29,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 1,
+        "expert": 1,
+        "novice": 4,
+        "patternWithCorners": 1,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.126761,
+      "basicRoundCount": 41,
+      "stalls": [
+        "corner:0:0:14:0:120",
+        "corner:0:0:8:0:97",
+        "corner:0:0:2:0:89",
+        "corner:0:0:1:0:86",
+        "lookahead:1:2:1:1:81",
+        "corner:0:0:2:0:72",
+        "corner:0:0:9:0:34",
+        "small-loop:0:3:1:0:14"
+      ]
+    },
+    {
+      "source": "seed 5000004",
+      "rows": [
+        "3332...",
+        "2....0.",
+        "1..1.20",
+        "..2..3.",
+        "..3....",
+        "32202.3",
+        ".....1.",
+        "2...31.",
+        ".3.222."
+      ],
+      "level": "5",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 27,
+        "zeroCount": 3,
+        "threeCount": 9,
+        "lineCount": 62
+      },
+      "remainingLines": {
+        "clue": 60,
+        "basic": 57,
+        "corner": 28,
+        "loop": 57,
+        "pattern": 28,
+        "patternWithOneStep": 28,
+        "patternWithTwoSteps": 24,
+        "expert": 28,
+        "expertWithTwoSteps": 24
+      },
+      "lookaheadDepths": {
+        "pattern": 3,
+        "expert": 3,
+        "novice": null,
+        "patternWithCorners": 2,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.084507,
+      "basicRoundCount": 54,
+      "stalls": [
+        "corner:0:0:13:0:118",
+        "corner:0:0:3:0:92",
+        "corner:0:0:9:0:87",
+        "corner:0:0:2:0:72",
+        "corner:0:0:5:0:70",
+        "lookahead:2:3:2:2:64",
+        "lookahead:2:3:2:2:59",
+        "corner:0:0:3:0:50",
+        "lookahead:3:8:2:2:47",
+        "corner:0:0:1:0:41",
+        "lookahead:1:2:1:1:39"
+      ]
+    },
+    {
+      "source": "seed 5000007",
+      "rows": [
+        "...3.32.",
+        "320.0..1",
+        "....0...",
+        "..0...12",
+        "3...223.",
+        "11...2..",
+        "....1.13",
+        "1.3.2...",
+        ".3......",
+        "0..1.0.1"
+      ],
+      "level": "5",
+      "scale": {
+        "columns": 8,
+        "rows": 10,
+        "clueCount": 30,
+        "zeroCount": 6,
+        "threeCount": 8,
+        "lineCount": 72
+      },
+      "remainingLines": {
+        "clue": 72,
+        "basic": 72,
+        "corner": 39,
+        "loop": 72,
+        "pattern": 39,
+        "patternWithOneStep": 39,
+        "patternWithTwoSteps": 38,
+        "expert": 31,
+        "expertWithTwoSteps": 30
+      },
+      "lookaheadDepths": {
+        "pattern": 4,
+        "expert": 3,
+        "novice": null,
+        "patternWithCorners": 3,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.129213,
+      "basicRoundCount": 75,
+      "stalls": [
+        "corner:0:0:24:0:146",
+        "corner:0:0:5:0:115",
+        "corner:0:0:4:0:110",
+        "corner:0:0:4:0:102",
+        "lookahead:2:3:3:3:86",
+        "lookahead:3:9:1:1:83",
+        "lookahead:4:9:3:3:82",
+        "lookahead:3:8:1:1:66",
+        "lookahead:2:5:1:1:32",
+        "lookahead:3:7:2:2:31",
+        "loop:0:31:1:0:16"
+      ]
+    },
+    {
+      "source": "seed 5000010",
+      "rows": [
+        "....11.",
+        "300.00.",
+        "2.....1",
+        "...1..1",
+        "131..1.",
+        "..1...1",
+        "..3....",
+        "0120.1.",
+        "...2..."
+      ],
+      "level": "5",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 24,
+        "zeroCount": 6,
+        "threeCount": 3,
+        "lineCount": 48
+      },
+      "remainingLines": {
+        "clue": 45,
+        "basic": 41,
+        "corner": 30,
+        "loop": 41,
+        "pattern": 30,
+        "patternWithOneStep": 30,
+        "patternWithTwoSteps": 30,
+        "expert": 27,
+        "expertWithTwoSteps": 27
+      },
+      "lookaheadDepths": {
+        "pattern": 4,
+        "expert": 3,
+        "novice": 4,
+        "patternWithCorners": 3,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.15493,
+      "basicRoundCount": 52,
+      "stalls": [
+        "corner:0:0:9:0:101",
+        "corner:0:0:4:0:77",
+        "lookahead:4:11:2:2:73",
+        "corner:0:0:3:0:52",
+        "corner:0:0:3:0:45",
+        "lookahead:2:3:2:2:35",
+        "small-loop:0:3:1:0:28",
+        "loop:0:5:1:0:21",
+        "loop:0:7:1:0:18",
+        "loop:0:9:1:0:15",
+        "corner:0:0:2:0:12",
+        "loop:0:11:1:0:10"
+      ]
+    },
+    {
+      "source": "seed 5000023",
+      "rows": [
+        "23.3....",
+        "..2..3.1",
+        ".2.11..1",
+        ".3.01.01",
+        "3.......",
+        ".1...1..",
+        "1..1...2",
+        "....3..1",
+        "3222.02.",
+        "2...33.3"
+      ],
+      "level": "5",
+      "scale": {
+        "columns": 8,
+        "rows": 10,
+        "clueCount": 33,
+        "zeroCount": 3,
+        "threeCount": 10,
+        "lineCount": 78
+      },
+      "remainingLines": {
+        "clue": 75,
+        "basic": 69,
+        "corner": 30,
+        "loop": 69,
+        "pattern": 30,
+        "patternWithOneStep": 30,
+        "patternWithTwoSteps": 30,
+        "expert": 30,
+        "expertWithTwoSteps": 30
+      },
+      "lookaheadDepths": {
+        "pattern": 4,
+        "expert": 4,
+        "novice": 5,
+        "patternWithCorners": 2,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.067416,
+      "basicRoundCount": 61,
+      "stalls": [
+        "corner:0:0:40:0:151",
+        "corner:0:0:6:0:84",
+        "corner:0:0:3:0:72",
+        "lookahead:3:7:4:4:68",
+        "corner:0:0:5:0:58",
+        "lookahead:3:9:1:1:52",
+        "lookahead:4:10:1:1:40",
+        "lookahead:4:7:2:2:26",
+        "lookahead:1:2:2:2:15"
+      ]
+    },
+    {
+      "source": "seed 5900000",
+      "rows": [
+        "..11...",
+        "23..111",
+        ".21..32",
+        ".....2.",
+        "0..1...",
+        ".12.130",
+        "...22..",
+        ".0..1..",
+        "0..0..."
+      ],
+      "level": "5",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 25,
+        "zeroCount": 5,
+        "threeCount": 3,
+        "lineCount": 44
+      },
+      "remainingLines": {
+        "clue": 41,
+        "basic": 35,
+        "corner": 33,
+        "loop": 35,
+        "pattern": 33,
+        "patternWithOneStep": 33,
+        "patternWithTwoSteps": 31,
+        "expert": 31,
+        "expertWithTwoSteps": 31
+      },
+      "lookaheadDepths": {
+        "pattern": 4,
+        "expert": 4,
+        "novice": 5,
+        "patternWithCorners": 2,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.140845,
+      "basicRoundCount": 54,
+      "stalls": [
+        "corner:0:0:5:0:87",
+        "corner:0:0:1:0:81",
+        "lookahead:2:3:3:3:80",
+        "lookahead:3:12:1:1:70",
+        "lookahead:4:12:1:1:69",
+        "corner:0:0:1:0:66",
+        "corner:0:0:4:0:41",
+        "corner:0:0:2:0:33",
+        "lookahead:3:4:2:2:31",
+        "corner:0:0:1:0:28",
+        "corner:0:0:2:0:26",
+        "lookahead:3:7:1:1:23",
+        "loop:0:9:1:0:19"
+      ]
+    },
+    {
+      "source": "seed 5900001",
+      "rows": [
+        ".3..0.0.",
+        "1.1..31.",
+        "1.......",
+        "1133...0",
+        "...02..0",
+        "110.....",
+        ".....10.",
+        ".212121.",
+        "........",
+        "01.23..."
+      ],
+      "level": "5",
+      "scale": {
+        "columns": 8,
+        "rows": 10,
+        "clueCount": 31,
+        "zeroCount": 8,
+        "threeCount": 5,
+        "lineCount": 60
+      },
+      "remainingLines": {
+        "clue": 57,
+        "basic": 53,
+        "corner": 28,
+        "loop": 53,
+        "pattern": 23,
+        "patternWithOneStep": 23,
+        "patternWithTwoSteps": 23,
+        "expert": 23,
+        "expertWithTwoSteps": 23
+      },
+      "lookaheadDepths": {
+        "pattern": 4,
+        "expert": 4,
+        "novice": 4,
+        "patternWithCorners": 2,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.174157,
+      "basicRoundCount": 59,
+      "stalls": [
+        "corner:0:0:7:0:122",
+        "corner:0:0:15:0:96",
+        "small-loop:0:3:1:0:73",
+        "corner:0:0:2:0:72",
+        "loop:0:5:1:0:70",
+        "lookahead:3:7:1:1:62",
+        "lookahead:4:9:3:3:60",
+        "corner:0:0:6:0:56",
+        "small-loop:0:3:1:0:30",
+        "corner:0:0:3:0:29",
+        "corner:0:0:2:0:26",
+        "corner:0:0:1:0:24"
+      ]
+    },
+    {
+      "source": "seed 5900002",
+      "rows": [
+        ".22...0",
+        "30..1..",
+        ".....00",
+        "302.1..",
+        "....0..",
+        "..1.20.",
+        ".32..2.",
+        "2......",
+        "2.2..11"
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 7,
+        "rows": 9,
+        "clueCount": 24,
+        "zeroCount": 7,
+        "threeCount": 3,
+        "lineCount": 52
+      },
+      "remainingLines": {
+        "clue": 44,
+        "basic": 36,
+        "corner": 23,
+        "loop": 36,
+        "pattern": 23,
+        "patternWithOneStep": 23,
+        "patternWithTwoSteps": 8,
+        "expert": 19,
+        "expertWithTwoSteps": 8
+      },
+      "lookaheadDepths": {
+        "pattern": 3,
+        "expert": 3,
+        "novice": 4,
+        "patternWithCorners": 2,
+        "expertWithCorners": 2
+      },
+      "entryRatio": 0.190141,
+      "basicRoundCount": 57,
+      "stalls": [
+        "corner:0:0:11:0:84",
+        "corner:0:0:5:0:73",
+        "small-loop:0:3:1:0:65",
+        "corner:0:0:4:0:64",
+        "corner:0:0:2:0:60",
+        "lookahead:2:3:4:4:56",
+        "loop:0:23:1:0:38",
+        "corner:0:0:1:0:22",
+        "lookahead:3:5:1:1:21",
+        "loop:0:43:2:0:4"
+      ]
+    },
+    {
+      "source": "seed 5900003",
+      "rows": [
+        "23.000..",
+        "....010.",
+        "12......",
+        ".03...1.",
+        "...2..10",
+        "10....3.",
+        ".00..3..",
+        ".2..1.3.",
+        "....1...",
+        "..3.3.00"
+      ],
+      "level": "unlisted-combination",
+      "scale": {
+        "columns": 8,
+        "rows": 10,
+        "clueCount": 30,
+        "zeroCount": 12,
+        "threeCount": 7,
+        "lineCount": 56
+      },
+      "remainingLines": {
+        "clue": 52,
+        "basic": 42,
+        "corner": 28,
+        "loop": 42,
+        "pattern": 28,
+        "patternWithOneStep": 20,
+        "patternWithTwoSteps": 12,
+        "expert": 25,
+        "expertWithTwoSteps": 0
+      },
+      "lookaheadDepths": {
+        "pattern": 3,
+        "expert": 1,
+        "novice": 3,
+        "patternWithCorners": 2,
+        "expertWithCorners": 1
+      },
+      "entryRatio": 0.235955,
+      "basicRoundCount": 56,
+      "stalls": [
+        "small-loop:0:3:1:0:103",
+        "corner:0:0:23:0:102",
+        "lookahead:1:2:1:1:73",
+        "corner:0:0:5:0:62",
+        "lookahead:2:3:3:3:53",
+        "lookahead:2:3:2:2:47",
+        "loop:0:5:1:0:40",
+        "lookahead:3:9:2:2:27",
+        "small-loop:0:3:1:0:20",
+        "corner:0:0:2:0:13",
+        "loop:0:51:1:0:11"
+      ]
+    }
+  ]
+}
