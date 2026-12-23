@@ -24,8 +24,8 @@ import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
-import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
+import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
@@ -313,6 +313,7 @@ describe("パズルの非表示", () => {
         expect(links).toHaveLength(21);
         expect(links).toHaveLength(19);
         expect(links).toHaveLength(18);
+        expect(links).toHaveLength(20);
         expect(links[0]?.getAttribute("href")).toBe("/puzzles/water-sort");
       });
     });
