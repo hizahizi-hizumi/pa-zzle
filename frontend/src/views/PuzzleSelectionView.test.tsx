@@ -307,6 +307,7 @@ describe("パズルの非表示", () => {
         const links = getCenterLapLinks();
 
         expect(links).toHaveLength(19);
+        expect(links).toHaveLength(18);
         expect(links[0]?.getAttribute("href")).toBe("/puzzles/water-sort");
       });
     });
