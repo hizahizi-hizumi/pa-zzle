@@ -61,6 +61,22 @@ export function pressExampleKey(
   }
 }
 
+function listAcceptedWords({
+  draftAccepted,
+}: KotobaAteHowToPlayExample): KotobaAteAcceptedWords {
+  return { has: () => draftAccepted };
+}
+
+/** 決まった言葉を決定するだけの例なら、本番の辞書が受け付けるか。言葉を変えられる例では `null`。 */
+export function listFixedAcceptedWords(
+  example: KotobaAteHowToPlayExample,
+): KotobaAteAcceptedWords | null {
+  return example.columns.length === 0 &&
+    example.actions.every((action) => action === "submit")
+    ? listAcceptedWords(example)
+    : null;
+}
+
 function isSameSituation(
   left: KotobaAteDraftInputState,
   right: KotobaAteDraftInputState,
@@ -80,10 +96,8 @@ export function findExampleHint(
   example: KotobaAteHowToPlayExample,
   state: KotobaAteDraftInputState,
 ): KotobaAteKey | null {
-  const { draft, draftAccepted, steps } = example;
-  const acceptedWords = {
-    has: (word: string) => word !== draft || draftAccepted,
-  };
+  const { steps } = example;
+  const acceptedWords = listAcceptedWords(example);
   let before = createTouchableExampleState(example);
   for (const [index, step] of steps.entries()) {
     if (isSameSituation(before, state)) {

@@ -32,9 +32,11 @@ export type KotobaAteDraftInput = {
 export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
   restoredOperation: KotobaAteOperation | null,
   setPlay: Dispatch<SetStateAction<State>>,
+  /** 入れる言葉が決まっている場面では、辞書を読まずに、これで受け付けるかを決める。 */
+  knownAcceptedWords: KotobaAteAcceptedWords | null = null,
 ): KotobaAteDraftInput {
   const nextOperationId = useRef(getNextOperationId(restoredOperation));
-  const acceptedWordsRef = useRef<KotobaAteAcceptedWords | null>(null);
+  const acceptedWordsRef = useRef(knownAcceptedWords);
 
   const loadDictionary = useCallback(() => {
     loadKotobaAteAcceptedWords().then(
@@ -64,9 +66,12 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
   }, [setPlay]);
 
   const loadDictionaryAhead = useEffectEvent(loadDictionary);
+  const needsDictionary = knownAcceptedWords === null;
   useEffect(() => {
-    loadDictionaryAhead();
-  }, []);
+    if (needsDictionary) {
+      loadDictionaryAhead();
+    }
+  }, [needsDictionary]);
 
   const appendKana = useCallback(
     (kana: string) => {

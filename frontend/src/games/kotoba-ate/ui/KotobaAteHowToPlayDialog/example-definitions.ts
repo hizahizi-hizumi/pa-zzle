@@ -9,6 +9,7 @@ import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 export type KotobaAteHowToPlayExample = {
   problem: KotobaAteProblem;
   draft: string;
+  /** 例の言葉を、本番の辞書が受け付けるか。手がかりの途中で決定する言葉も同じ。 */
   draftAccepted: boolean;
   rows: Pick<
     KotobaAteBoardFigure,
@@ -182,9 +183,15 @@ export const replaceOperationExample: KotobaAteHowToPlayExample = {
   draft: "はなれた",
   draftAccepted: false,
   rows: guessRowWithNotice,
-  columns: ["な", "ま", "ら"],
+  columns: ["た", "な"],
   actions: ["changeForm", "erase", "submit"],
-  steps: [submitKey, { type: "kana", kana: "な" }],
+  steps: [
+    submitKey,
+    { type: "erase" },
+    { type: "kana", kana: "て" },
+    submitKey,
+    { type: "kana", kana: "な" },
+  ],
 };
 
 export const howToPlayExamples: readonly KotobaAteHowToPlayExample[] = [

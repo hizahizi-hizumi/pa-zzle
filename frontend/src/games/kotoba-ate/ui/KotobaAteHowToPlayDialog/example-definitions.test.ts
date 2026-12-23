@@ -96,15 +96,23 @@ describe("答えになる言葉", () => {
     expect(katakanaAnswers.length).toBeGreaterThan(0);
   });
 
-  test("「はなれる」「たのしい」のような形の言葉は、入れられるが答えにはならないこと", () => {
-    // 漢字に続く送り仮名が、動詞か形容詞の言い切りで終わる表記。
-    const inflectedAnswers = poolEntries.filter(({ answerSpelling }) =>
-      /[一-龠々][ぁ-ん]*([うぐすつぬぶむる]|しい)$/.test(answerSpelling),
-    );
+  test("「はなれる」「たのしい」のような形の言葉は、決定できるが答えにはならないこと", () => {
+    // 動詞・形容詞の言い切りと同じ終わり方をする表記のうち、名詞・副詞・挨拶と確かめたもの。
+    const confirmedSpellings = new Set([
+      ...["支払い", "付き合い", "知り合い", "疑い", "勢い", "幸い", "争い"],
+      ...["お祝い", "間違い", "戦い", "お願い", "扱い", "いっぱい"],
+      ...["同じく", "仲良く", "全く", "とにかく", "よろしく", "しばらく"],
+      ...["おそらく", "せっかく", "ようやく", "おはよう"],
+    ]);
+
+    const unconfirmed = poolEntries
+      .map(({ answerSpelling }) => answerSpelling)
+      .filter((spelling) => /[うくぐすつぬぶむるい]$/.test(spelling))
+      .filter((spelling) => !confirmedSpellings.has(spelling));
 
     expect(acceptedWords.has("はなれる")).toBe(true);
     expect(acceptedWords.has("たのしい")).toBe(true);
-    expect(inflectedAnswers).toEqual([]);
+    expect(unconfirmed).toEqual([]);
   });
 });
 

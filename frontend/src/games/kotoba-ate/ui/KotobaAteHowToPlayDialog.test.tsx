@@ -56,6 +56,19 @@ describe("KotobaAteHowToPlayDialog", () => {
     expect(after).toBe("6回のうち1回");
   });
 
+  test("最初の言葉をもう一度決定しても、入れた回数を数えないこと", () => {
+    const figure = screen.getAllByRole("figure", {
+      name: /6回のうち/,
+      hidden: true,
+    })[1]!;
+    submitIn(figure);
+
+    const count = readShownLayer(figure);
+
+    expect(count).toBe("6回のうち0回");
+    expect(within(figure).queryByText("もう入れた言葉")).not.toBeNull();
+  });
+
   test("辞書に載っている言葉を決定すると、決定できたことに言い替えること", () => {
     const figure = getFigure(/辞書に載っている形/);
     const before = readShownLayer(figure);

@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
-  acceptedWordRuleExamples,
   changeFormOperationExample,
   eraseOperationExample,
   goalFigure,
@@ -26,11 +25,10 @@ import {
   type SoundEffect,
 } from "@/lib/audio/sound-effects";
 
-const unacceptedWord = acceptedWordRuleExamples[1].draft;
+const loadKotobaAteAcceptedWords = vi.hoisted(() => vi.fn());
 
 vi.mock("@/games/kotoba-ate/problem/accepted-words-loader", () => ({
-  loadKotobaAteAcceptedWords: () =>
-    Promise.resolve({ has: (word: string) => word !== unacceptedWord }),
+  loadKotobaAteAcceptedWords,
 }));
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
@@ -81,6 +79,10 @@ function getResetButton(): HTMLButtonElement {
 }
 
 beforeEach(() => {
+  loadKotobaAteAcceptedWords.mockReset();
+  loadKotobaAteAcceptedWords.mockResolvedValue({
+    has: (word: string) => word === goalFigure.problem.answer,
+  });
   vi.mocked(playSound).mockClear();
   vi.mocked(playLayeredSound).mockClear();
 });
@@ -115,6 +117,10 @@ describe("TouchableExample", () => {
       expect(getResetButton().disabled).toBe(false);
     });
 
+    test("決まった言葉を決定するだけなので、辞書を読まないこと", () => {
+      expect(loadKotobaAteAcceptedWords).not.toHaveBeenCalled();
+    });
+
     test("元に戻すと、最初の形と手がかりに戻ること", () => {
       pressKey("決定");
       fireEvent.click(getResetButton());
@@ -133,14 +139,47 @@ describe("TouchableExample", () => {
       pressKey("決定");
     });
 
-    test("本番の知らせと音を返し、次の文字を手がかりで示すこと", () => {
+    test("本番の知らせと音を返し、「消す」を手がかりで示すこと", () => {
       const notice = screen.getByRole("status", { name: "お知らせ" });
 
       expect(notice.textContent).toBe("辞書に無い言葉");
       expect(readSoundName(vi.mocked(playSound).mock.calls[0]![0])).toBe(
         "rejected",
       );
-      expect(readHintTarget()).toBe("な");
+      expect(readHintTarget()).toBe("消す");
+    });
+
+    test("「消す」を押すと、最後の文字だけが消えること", () => {
+      pressKey("消す");
+
+      const word = readWord();
+
+      expect(word).toEqual(["は", "な", "れ", "空き"]);
+      expect(readHintTarget()).toBe("て");
+    });
+
+    test("「゛゜小」を押すと、最後の文字の形だけが変わること", () => {
+      pressKey("゛゜小");
+
+      const word = readWord();
+
+      expect(word).toEqual(["は", "な", "れ", "だ"]);
+    });
+
+    test("手がかりの順に押すと、最後の文字だけを直した後、次の文字で1文字目から入れ直すこと", () => {
+      pressKey("消す");
+      pressKey(/^て/);
+      const fixed = readWord();
+      pressKey("決定");
+      const hintAfterRejected = readHintTarget();
+      pressKey("な");
+
+      const word = readWord();
+
+      expect(fixed).toEqual(["は", "な", "れ", "て"]);
+      expect(hintAfterRejected).toBe("な");
+      expect(word).toEqual(["な", "空き", "空き", "空き"]);
+      expect(readHintTarget()).toBeNull();
     });
 
     test("次の文字を押すと、新しい言葉の1文字目になること", () => {
@@ -149,7 +188,6 @@ describe("TouchableExample", () => {
       const word = readWord();
 
       expect(word).toEqual(["な", "空き", "空き", "空き"]);
-      expect(readHintTarget()).toBeNull();
     });
   });
 

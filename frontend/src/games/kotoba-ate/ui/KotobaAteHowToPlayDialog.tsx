@@ -79,7 +79,8 @@ const repeatedKana = "う";
 const targetGuessCounts = difficultyLevels.flatMap(({ id }) =>
   listKotobaAtePoolEntries(id).map(({ targetGuessCount }) => targetGuessCount),
 );
-const targetGuessCountRange = `${Math.min(...targetGuessCounts)}〜${Math.max(...targetGuessCounts)}`;
+const targetGuessCountMin = Math.min(...targetGuessCounts);
+const targetGuessCountMax = Math.max(...targetGuessCounts);
 
 const exampleSpeedTargetGuessCount = 3;
 
@@ -165,7 +166,7 @@ function renderOperation(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.replay,
-    text: "入れた言葉を/すべて消して/同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
+    text: "決定した言葉を/すべて消して/同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -214,7 +215,7 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="同じ文字を/2つ入れると/答えに/入っている数より/多い分は/「入っていない」の/色に/なります。"
+            text="同じ文字を/2つ入れると/答えに/入っている数より/多い分は/暗く/なります。"
             arrangement="stacked"
             examples={repeatedKanaRuleExamples.map((example) => (
               <TouchableExample
@@ -244,7 +245,7 @@ export function KotobaAteHowToPlayDialog({
             ))}
           />
           <HowToPlayRule
-            text="辞書に/載っている言葉を/決定できます。/「はなれる」や/「たのしい」のような/言葉も/決定できますが/答えには/なりません。"
+            text="辞書に/載っている形の/言葉を/決定できます。"
             arrangement="stacked"
             examples={acceptedWordRuleExamples.map((example) => (
               <TouchableExample
@@ -257,7 +258,7 @@ export function KotobaAteHowToPlayDialog({
             ))}
           />
           <HowToPlayRule
-            text={`最初の言葉と/もう入れた言葉は/決定できません。/決定できなかった言葉は/${KOTOBA_ATE_GUESS_LIMIT}回に/数えません。`}
+            text={`最初の言葉と/前に決定した言葉は/もう一度は/決定できません。/決定できなかった言葉は/${KOTOBA_ATE_GUESS_LIMIT}回に/数えません。`}
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -267,7 +268,8 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="カタカナで/書く言葉も/ひらがなで/入れます。/「セーター」のような/言葉が/答えに/なることも/あります。"
+            text="だれでも/知っている言葉が/答えに/なります。/「はなれる」や/「たのしい」のような/言葉は/答えに/なりません。"
+            note="カタカナで/書く言葉も/答えに/なるので/ひらがなで/入れます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -283,7 +285,7 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="まだ入れていない文字を/まとめて/調べたいときは/答えではないと/分かっている言葉も/決定できます。"
+            text="まだ出ていない文字を/まとめて/調べたいときは/答えではないと/分かっている言葉も/決定できます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -318,14 +320,14 @@ export function KotobaAteHowToPlayDialog({
             {renderOperation(
               `${KOTOBA_ATE_WORD_LENGTH}文字/入れて/「${submit}」を/押すと/言葉と/文字のキーに/色が/付きます。/決定した言葉は/取り消せません。`,
               submitOperationExample,
-              "「だ」や「ご」の/色は/「た」や「こ」の/キーの/下の段に/付きます。",
+              "「だ」や「ご」の/色は/「た」や「こ」の/キーの/中に/ある/小さい文字に/付きます。",
             )}
             {renderOperation(
-              `${KOTOBA_ATE_WORD_LENGTH}文字に/足りないまま/「${submit}」を/押すと/空いている所が/動くだけで/決定できません。`,
+              `${KOTOBA_ATE_WORD_LENGTH}文字に/足りないままでは/「${submit}」を/押しても/決定できません。/残りの文字を/入れてから/押します。`,
               incompleteOperationExample,
             )}
             {renderOperation(
-              `「辞書に無い言葉」や/「もう入れた言葉」と/出た後に/文字のキーを/押すと/前の言葉が/消えて/1文字目から/入ります。/「${changeForm}」と/「${erase}」なら/最後の文字だけを/直せます。`,
+              `「辞書に無い言葉」や/「もう入れた言葉」と/出た後は/「${erase}」や/「${changeForm}」で/最後の文字だけを/直せます。/文字のキーを/押すと/その言葉が/消えて/1文字目から/入れ直せます。`,
               replaceOperationExample,
             )}
           </HowToPlaySection>
@@ -342,7 +344,10 @@ export function KotobaAteHowToPlayDialog({
                     keys: ["Backspace"],
                     description: "最後の文字を/消します。",
                   },
-                  { keys: ["Enter"], description: "入れた言葉を/決定します。" },
+                  {
+                    keys: ["Enter"],
+                    description: `「${submit}」を/押します。`,
+                  },
                 ]}
               />
             </li>
@@ -381,7 +386,7 @@ export function KotobaAteHowToPlayDialog({
             />
             <HowToPlayScoreRow
               measure="目安の回数"
-              text={`答えと/似た言葉が/多い問題ほど/増えます。/${targetGuessCountRange}回で/問題ごとの回数は/結果画面に/出ます。`}
+              text={`答えと/似た言葉が/多い問題ほど/${targetGuessCountMin}回から/${targetGuessCountMax}回まで/増えます。/問題ごとの回数は/結果画面に/出ます。`}
             />
           </HowToPlaySection>
           <HowToPlaySection
