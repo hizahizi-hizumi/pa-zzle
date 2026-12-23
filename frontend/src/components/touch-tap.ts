@@ -17,7 +17,9 @@ function isDisabled(element: HTMLElement): boolean {
   return element.matches(':disabled, [aria-disabled="true"]');
 }
 
-function isInsideElement(event: ReactPointerEvent<HTMLElement>): boolean {
+export function isInsideElement(
+  event: ReactPointerEvent<HTMLElement>,
+): boolean {
   const rect = event.currentTarget.getBoundingClientRect();
   return (
     event.clientX >= rect.left &&
