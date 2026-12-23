@@ -50,13 +50,13 @@ export function parsePearlLoopThreads(
     columns: Array.from(rows[0] ?? "").length,
     rows: rows.length,
   };
-  const cells = rows.flatMap((row) => Array.from(row, parseDirections));
-  if (cells.length !== grid.columns * grid.rows) {
+  const cellRows = rows.map((row) => Array.from(row, parseDirections));
+  if (cellRows.some((cells) => cells.length !== grid.columns)) {
     throw new RangeError("Pearl loop thread rows must have the same length");
   }
 
   const reachCounts = createEmptyPearlLoopEdgeStates(grid).map(() => 0);
-  cells.forEach(function reachNeighbors(directions, cell) {
+  cellRows.flat().forEach(function reachNeighbors(directions, cell) {
     for (const direction of pearlLoopDirections) {
       if (!directions.includes(direction)) {
         continue;
