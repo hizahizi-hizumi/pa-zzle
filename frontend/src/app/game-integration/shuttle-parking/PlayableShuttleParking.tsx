@@ -2,6 +2,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { shuttleParkingCatalogEntry } from "@/app/game-integration/shuttle-parking/shuttle-parking-catalog-entry";
 import type { ProblemId } from "@/games/problem-id";
 import { createShuttleParkingDiagnosticSnapshot } from "@/games/shuttle-parking/diagnostics";
@@ -42,12 +43,11 @@ export function PlayableShuttleParking({
   difficulty,
   problemId,
 }: PlayableShuttleParkingProps) {
-  const requestedProblem = selectShuttleParkingProblemById(
+  const requestedProblem = useRequestedProblem(
+    selectShuttleParkingProblemById,
     difficulty,
     problemId,
   );
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
   const play = useShuttleParkingPlay(
     difficulty,
     requestedProblem,

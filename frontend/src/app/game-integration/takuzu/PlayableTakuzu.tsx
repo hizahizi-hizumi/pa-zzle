@@ -2,6 +2,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import type { ProblemId } from "@/games/problem-id";
 import { createTakuzuDiagnosticSnapshot } from "@/games/takuzu/diagnostics";
@@ -39,9 +40,11 @@ function createPlayRecord(
 }
 
 export function PlayableTakuzu({ difficulty, problemId }: PlayableTakuzuProps) {
-  const requestedProblem = selectTakuzuProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectTakuzuProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useTakuzuPlay(
     difficulty,
     requestedProblem,

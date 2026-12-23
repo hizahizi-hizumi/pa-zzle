@@ -1,5 +1,6 @@
 import { hakoiriMusumeCatalogEntry } from "@/app/game-integration/hakoiri-musume/hakoiri-musume-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createHakoiriMusumeDiagnosticSnapshot } from "@/games/hakoiri-musume/diagnostics";
 import type { HakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
 import { useHakoiriMusumePlay } from "@/games/hakoiri-musume/play/use-hakoiri-musume-play";
@@ -22,12 +23,11 @@ export function PlayableHakoiriMusume({
   difficulty,
   problemId,
 }: PlayableHakoiriMusumeProps) {
-  const requestedProblem = selectHakoiriMusumeProblemById(
+  const requestedProblem = useRequestedProblem(
+    selectHakoiriMusumeProblemById,
     difficulty,
     problemId,
   );
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
   const play = useHakoiriMusumePlay(
     difficulty,
     requestedProblem,

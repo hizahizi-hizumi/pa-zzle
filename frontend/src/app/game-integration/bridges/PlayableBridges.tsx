@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createBridgesDiagnosticSnapshot } from "@/games/bridges/diagnostics";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableBridges({
   difficulty,
   problemId,
 }: PlayableBridgesProps) {
-  const requestedProblem = selectBridgesProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectBridgesProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useBridgesPlay(
     difficulty,
     requestedProblem,

@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createLoopPuzzleDiagnosticSnapshot } from "@/games/loop-puzzle/diagnostics";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableLoopPuzzle({
   difficulty,
   problemId,
 }: PlayableLoopPuzzleProps) {
-  const requestedProblem = selectLoopPuzzleProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectLoopPuzzleProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useLoopPuzzlePlay(
     difficulty,
     requestedProblem,

@@ -3,6 +3,7 @@ import {
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import type { ProblemId } from "@/games/problem-id";
 import { createReflectionDiagnosticSnapshot } from "@/games/reflection/diagnostics";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
@@ -42,9 +43,11 @@ export function PlayableReflection({
   difficulty,
   problemId,
 }: PlayableReflectionProps) {
-  const requestedProblem = selectReflectionProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectReflectionProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useReflectionPlay(
     difficulty,
     requestedProblem,

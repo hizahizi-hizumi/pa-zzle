@@ -1,5 +1,6 @@
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createMinesweeperDiagnosticSnapshot } from "@/games/minesweeper/diagnostics";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import { useMinesweeperPlay } from "@/games/minesweeper/play/use-minesweeper-play";
@@ -22,9 +23,11 @@ export function PlayableMinesweeper({
   difficulty,
   problemId,
 }: PlayableMinesweeperProps) {
-  const requestedProblem = selectMinesweeperProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectMinesweeperProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useMinesweeperPlay(
     difficulty,
     requestedProblem,

@@ -1,5 +1,6 @@
 import { iceFloorMazeCatalogEntry } from "@/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createIceFloorMazeDiagnosticSnapshot } from "@/games/ice-floor-maze/diagnostics";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
 import { useIceFloorMazePlay } from "@/games/ice-floor-maze/play/use-ice-floor-maze-play";
@@ -22,9 +23,11 @@ export function PlayableIceFloorMaze({
   difficulty,
   problemId,
 }: PlayableIceFloorMazeProps) {
-  const requestedProblem = selectIceFloorMazeProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectIceFloorMazeProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useIceFloorMazePlay(
     difficulty,
     requestedProblem,
