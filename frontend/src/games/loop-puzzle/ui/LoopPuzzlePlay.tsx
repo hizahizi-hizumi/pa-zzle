@@ -6,14 +6,19 @@ import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import type { LoopPuzzleResult } from "@/games/loop-puzzle/play/use-loop-puzzle-play";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
-import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
+import {
+  countLoopPuzzleLines,
+  type LoopPuzzleEdgeStates,
+} from "@/games/loop-puzzle/puzzle/edge-state";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
 import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
+import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation";
 import { getBoardAspectRatio } from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzlePlay/LoopPuzzleLoopNotice";
 import { LoopPuzzleResultScreen } from "@/games/loop-puzzle/ui/result/LoopPuzzleResultScreen";
+import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -29,6 +34,7 @@ type LoopPuzzlePlayProps = GamePlayScreenProps<
     board: LoopPuzzleBoardState;
     edgeStates: LoopPuzzleEdgeStates;
     boardStatus: LoopPuzzleBoardStatus;
+    operations: readonly LoopPuzzleOperation[];
     onCycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
     onBeginStroke: (dot: number) => void;
     onMoveStroke: (dot: number) => void;
@@ -44,6 +50,7 @@ export function LoopPuzzlePlay({
   board,
   edgeStates,
   boardStatus,
+  operations,
   canUndo,
   canRestart,
   onCycleEdge,
@@ -61,6 +68,12 @@ export function LoopPuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LoopPuzzlePlayProps) {
+  useLoopPuzzleSoundEffects(
+    operations,
+    progress,
+    countLoopPuzzleLines(edgeStates),
+  );
+
   return (
     <GamePlayFrame
       progress={progress}

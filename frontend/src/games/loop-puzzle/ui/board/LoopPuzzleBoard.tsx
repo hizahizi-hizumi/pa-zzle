@@ -10,7 +10,10 @@ import {
 
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
-import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
+import {
+  countLoopPuzzleLines,
+  type LoopPuzzleEdgeStates,
+} from "@/games/loop-puzzle/puzzle/edge-state";
 import {
   findLoopPuzzleEdgeBetween,
   getLoopPuzzleNeighborDot,
@@ -125,7 +128,7 @@ export function LoopPuzzleBoard({
     }
     const playback = playLoopClear(
       figureRef.current,
-      edgeStates.filter((state) => state === "line").length,
+      countLoopPuzzleLines(edgeStates),
       onClearAnimationComplete,
     );
     clearPlaybackRef.current = playback;

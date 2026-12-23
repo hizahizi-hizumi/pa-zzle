@@ -16,6 +16,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/loop-puzzle/assets/pictogram.svg?raw";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
+import { countLoopPuzzleLines } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
   findLoopPuzzleTutorialHint,
   getLoopPuzzleTutorialBoardStatus,
@@ -33,6 +34,8 @@ import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
+import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -40,8 +43,16 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 type LoopPuzzleTutorialProgress = TutorialProgress<
   LoopPuzzleTutorialRuleId,
@@ -72,6 +83,11 @@ export function LoopPuzzleTutorial({
     useState<LoopPuzzleTutorialProgress | null>(null);
 
   const { boardState, phase, violated } = progress;
+  useLoopPuzzleSoundEffects(
+    boardState.operations,
+    soundProgressByPhase[phase],
+    countLoopPuzzleLines(boardState.session.puzzleState),
+  );
   const situation = getTutorialSituation(loopPuzzleTutorial, progress);
   const playing = phase === "playing";
   const celebrating = phase === "solved" || phase === "completed";

@@ -14,3 +14,7 @@ export function createEmptyLoopPuzzleEdgeStates(
 ): LoopPuzzleEdgeState[] {
   return Array.from({ length: countLoopPuzzleEdges(grid) }, () => null);
 }
+
+export function countLoopPuzzleLines(edgeStates: LoopPuzzleEdgeStates): number {
+  return edgeStates.filter((state) => state === "line").length;
+}

@@ -11,6 +11,10 @@ import {
 } from "@/games/loop-puzzle/puzzle/rules";
 import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
 import {
+  followLoopPuzzleOperations,
+  type LoopPuzzleOperation,
+} from "@/games/loop-puzzle/session/operation";
+import {
   beginLoopPuzzleSessionStroke,
   createLoopPuzzleSession,
   cycleLoopPuzzleSessionEdge,
@@ -43,7 +47,11 @@ export type LoopPuzzleTutorialStep = TutorialStep<LoopPuzzleTutorialRuleId> & {
   targets: readonly LoopPuzzleTutorialTarget[];
 };
 
-export type LoopPuzzleTutorialBoardState = { session: LoopPuzzleSession };
+export type LoopPuzzleTutorialBoardState = {
+  session: LoopPuzzleSession;
+  /** 直前の入力で変わった辺の知らせ。 */
+  operations: readonly LoopPuzzleOperation[];
+};
 
 export type LoopPuzzleTutorialSituation = TutorialSituation<
   LoopPuzzleTutorialRuleId,
@@ -231,7 +239,14 @@ function performLoopPuzzleTutorialAction(
     return { state, outcome: "ignored" };
   }
 
-  const next = { session };
+  const next = {
+    session,
+    operations: followLoopPuzzleOperations(
+      state.operations,
+      state.session,
+      session,
+    ),
+  };
   if (session.status === "cleared") {
     return { state: next, outcome: "solved" };
   }
@@ -271,6 +286,7 @@ function createBoardState(
       ...createLoopPuzzleSession({ board: loopPuzzleTutorialBoard }, 0),
       puzzleState: edgeStates,
     },
+    operations: [],
   };
 }
 

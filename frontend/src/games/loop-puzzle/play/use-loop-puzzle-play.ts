@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import type {
   LoopPuzzleProblemIdentity,
@@ -7,10 +7,7 @@ import type {
 import type { LoopPuzzlePooledProblem } from "@/games/loop-puzzle/problem/problem-pool";
 import { selectLoopPuzzleProblemForDifficulty } from "@/games/loop-puzzle/problem-selection";
 import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
-import type {
-  LoopPuzzleEdgeState,
-  LoopPuzzleEdgeStates,
-} from "@/games/loop-puzzle/puzzle/edge-state";
+import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
   inspectLoopPuzzleBoard,
   type LoopPuzzleBoardStatus,
@@ -21,6 +18,10 @@ import {
   calculateLoopPuzzleSpeedScoreRule,
   type LoopPuzzlePlayScore,
 } from "@/games/loop-puzzle/score";
+import {
+  followLoopPuzzleOperations,
+  type LoopPuzzleOperation,
+} from "@/games/loop-puzzle/session/operation";
 import {
   beginLoopPuzzleSessionStroke,
   canRestartLoopPuzzleSession,
@@ -45,7 +46,6 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
-import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -53,13 +53,6 @@ import {
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
-
-/** 同じ辺に続けてした同じ操作も別の操作と見分けられるよう、`id` は操作ごとに増やす。 */
-export type LoopPuzzleOperation = {
-  id: number;
-  type: "line-drawn" | "cross-marked" | "emptied";
-  edge: number;
-};
 
 export type LoopPuzzleResult = LoopPuzzleSessionResult & {
   workload: LoopPuzzleSolveWorkload;
@@ -96,7 +89,8 @@ export type LoopPuzzlePlay = GamePlay<
     board: LoopPuzzleBoard;
     edgeStates: LoopPuzzleEdgeStates;
     boardStatus: LoopPuzzleBoardStatus;
-    operation: LoopPuzzleOperation | null;
+    /** 直前の入力で変わった辺の知らせ。 */
+    operations: readonly LoopPuzzleOperation[];
     cycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
     beginStroke: (dot: number) => void;
     moveStroke: (dot: number) => void;
@@ -108,16 +102,8 @@ type LoopPuzzlePlayState = {
   workload: LoopPuzzleSolveWorkload;
   session: LoopPuzzleSession;
   progress: GameProgress;
-  operation: LoopPuzzleOperation | null;
+  operations: readonly LoopPuzzleOperation[];
 };
-
-const operationTypeByEdgeState = {
-  line: "line-drawn",
-  cross: "cross-marked",
-} as const satisfies Record<
-  Exclude<LoopPuzzleEdgeState, null>,
-  LoopPuzzleOperation["type"]
->;
 
 function createPlayState(
   { problem, identity, workload }: LoopPuzzlePooledProblem,
@@ -128,37 +114,25 @@ function createPlayState(
     workload,
     session: createLoopPuzzleSession(problem, startedAt),
     progress: "playing",
-    operation: null,
+    operations: [],
   };
 }
 
-/** 辺の状態を変えない操作（なぞりの始め・終わり、既にある線をなぞる）では、前の知らせを残す。 */
 function applyBoardOperation(
   state: LoopPuzzlePlayState,
-  operationId: number,
   operate: (session: LoopPuzzleSession) => LoopPuzzleSession,
 ): LoopPuzzlePlayState {
   if (state.progress !== "playing") {
     return state;
   }
-
   const next = applyPlaySession(state, operate(state.session));
-  const edgeStates = next.session.puzzleState;
-  const edge = edgeStates.findIndex(
-    (edgeState, index) => edgeState !== state.session.puzzleState[index],
-  );
-  if (edge === -1) {
-    return next;
-  }
-  const edgeState = edgeStates[edge] ?? null;
   return {
     ...next,
-    operation: {
-      id: operationId,
-      type:
-        edgeState === null ? "emptied" : operationTypeByEdgeState[edgeState],
-      edge,
-    },
+    operations: followLoopPuzzleOperations(
+      state.operations,
+      state.session,
+      next.session,
+    ),
   };
 }
 
@@ -172,11 +146,11 @@ function selectProblem(
   ).problem;
 }
 
-function clearOperationIfChanged(
+function clearOperationsIfChanged(
   current: LoopPuzzlePlayState,
   next: LoopPuzzlePlayState,
 ): LoopPuzzlePlayState {
-  return next === current ? current : { ...next, operation: null };
+  return next === current ? current : { ...next, operations: [] };
 }
 
 export function useLoopPuzzlePlay(
@@ -202,7 +176,6 @@ export function useLoopPuzzlePlay(
   const { board } = session.problem;
   const edgeStates = session.puzzleState;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const operateBoard = useCallback(
     (
@@ -212,11 +185,8 @@ export function useLoopPuzzlePlay(
       ) => LoopPuzzleSession,
     ) => {
       const operatedAt = Date.now();
-      const operationId = nextOperationId.current++;
       setPlay((current) =>
-        applyBoardOperation(current, operationId, (session) =>
-          operate(session, operatedAt),
-        ),
+        applyBoardOperation(current, (session) => operate(session, operatedAt)),
       );
     },
     [],
@@ -251,7 +221,7 @@ export function useLoopPuzzlePlay(
 
   const undo = useCallback(() => {
     setPlay((current) =>
-      clearOperationIfChanged(
+      clearOperationsIfChanged(
         current,
         applyPlaySession(current, undoLoopPuzzleSession(current.session)),
       ),
@@ -260,7 +230,7 @@ export function useLoopPuzzlePlay(
 
   const restart = useCallback(() => {
     setPlay((current) =>
-      clearOperationIfChanged(
+      clearOperationsIfChanged(
         current,
         applyPlaySession(current, restartLoopPuzzleSession(current.session)),
       ),
@@ -274,7 +244,7 @@ export function useLoopPuzzlePlay(
         current,
         createLoopPuzzleSession(current.session.problem, startedAt),
       ),
-      operation: null,
+      operations: [],
     }));
   }, []);
 
@@ -316,7 +286,7 @@ export function useLoopPuzzlePlay(
     board,
     edgeStates,
     boardStatus,
-    operation: play.operation,
+    operations: play.operations,
     canUndo: canUndoLoopPuzzleSession(session),
     canRestart: canRestartLoopPuzzleSession(session),
     cycleEdge,

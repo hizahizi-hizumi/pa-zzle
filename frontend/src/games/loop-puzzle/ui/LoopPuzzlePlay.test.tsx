@@ -71,6 +71,7 @@ describe("LoopPuzzlePlay", () => {
         board={board}
         edgeStates={edgeStates}
         boardStatus={inspectLoopPuzzleBoard(board, edgeStates)}
+        operations={[]}
         progress={progress}
         canUndo
         canRestart

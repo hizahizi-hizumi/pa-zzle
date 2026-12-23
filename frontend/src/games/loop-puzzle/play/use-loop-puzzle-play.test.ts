@@ -2,7 +2,6 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import {
   _private,
-  type LoopPuzzleOperation,
   useLoopPuzzlePlay,
 } from "@/games/loop-puzzle/play/use-loop-puzzle-play";
 import type { LoopPuzzlePooledProblem } from "@/games/loop-puzzle/problem/problem-pool";
@@ -42,15 +41,11 @@ const lastLineSession = solvingEdges
     initialSession,
   );
 
-function renderRestoredPlay(
-  session: LoopPuzzleSession,
-  operation: LoopPuzzleOperation | null = null,
-): HookResult {
+function renderRestoredPlay(session: LoopPuzzleSession): HookResult {
   const problemId = createProblemId(pooled.identity);
   savePlayState("loop-puzzle", problemId, {
     ...createPlayState(pooled, session.startedAt),
     session,
-    operation,
   } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() =>
     useLoopPuzzlePlay(difficulty, pooled, undefined, problemId),
@@ -71,62 +66,62 @@ describe("useLoopPuzzlePlay", () => {
     });
 
     test("問題集の問題の、何も引いていない盤面でプレイを始めること", () => {
-      const { edgeStates, progress, operation, canUndo } = result.current;
+      const { edgeStates, progress, operations, canUndo } = result.current;
 
       expect(edgeStates.every((state) => state === null)).toBe(true);
       expect(progress).toBe("playing");
-      expect(operation).toBeNull();
+      expect(operations).toEqual([]);
       expect(canUndo).toBe(false);
     });
   });
 
   describe("1本引いた盤面を開き直した場合", () => {
-    const drawn: LoopPuzzleOperation = { id: 0, type: "line-drawn", edge: 0 };
     let result: HookResult;
 
     beforeEach(() => {
       result = renderRestoredPlay(
         cycleLoopPuzzleSessionEdge(initialSession, 0, "forward", 2_000),
-        drawn,
       );
     });
 
-    test("同じ辺を押すと、×にしたことを、開き直す前と別の id で知らせること", () => {
+    test("同じ辺を押すと、×にしたことを知らせること", () => {
       act(() => result.current.cycleEdge(0, "forward"));
-      const { operation } = result.current;
+      const { operations } = result.current;
 
-      expect(operation).toMatchObject({ type: "cross-marked", edge: 0 });
-      expect(operation?.id).not.toBe(drawn.id);
+      expect(operations).toEqual([{ type: "cross-marked", edge: 0 }]);
     });
 
     test("右クリックで空白に戻したことを知らせること", () => {
       act(() => result.current.cycleEdge(0, "backward"));
-      const { operation } = result.current;
+      const { operations } = result.current;
 
-      expect(operation).toMatchObject({ type: "emptied", edge: 0 });
+      expect(operations).toEqual([{ type: "emptied", edge: 0 }]);
     });
 
-    test("なぞって引いた線を知らせ、待ったで1回分をまとめて戻せるようにすること", () => {
+    test("1度に続けてなぞった線をすべて知らせ、待ったで1回分をまとめて戻せるようにすること", () => {
       act(() => {
         result.current.beginStroke(1);
         result.current.moveStroke(2);
         result.current.moveStroke(5);
         result.current.endStroke();
       });
-      const { operation, edgeStates, session } = result.current;
+      const { operations, edgeStates, session } = result.current;
 
-      expect(operation).toMatchObject({ type: "line-drawn", edge: 8 });
+      expect(operations).toEqual([
+        { type: "line-drawn", edge: 1 },
+        { type: "line-drawn", edge: 8 },
+      ]);
       expect([edgeStates[1], edgeStates[8]]).toEqual(["line", "line"]);
       expect(session.history).toHaveLength(2);
     });
 
     test("待ったで線を消し、知らせも消すこと", () => {
       act(() => result.current.undo());
-      const { edgeStates, session, operation } = result.current;
+      const { edgeStates, session, operations } = result.current;
 
       expect(edgeStates[0]).toBeNull();
       expect(session.undoCount).toBe(1);
-      expect(operation).toBeNull();
+      expect(operations).toEqual([]);
     });
 
     test("盤面を戻すと何も引いていない盤面にすること", () => {
