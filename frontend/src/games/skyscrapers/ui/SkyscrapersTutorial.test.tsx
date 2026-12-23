@@ -180,6 +180,115 @@ describe("SkyscrapersTutorial", () => {
     });
   });
 
+  describe("手の結果を伝える一言を見せている場合", () => {
+    function queryMessage(text: RegExp) {
+      return getTutorialScreen().queryByText(text);
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      renderTutorial(viewStep);
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", {
+          name: "1行目の左から見える数 2",
+        }),
+      );
+      act(() => vi.advanceTimersByTime(60_000));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("時間が経っても、次の一言に替えないこと", () => {
+      const result = queryMessage(/2棟が見えます/);
+
+      expect(result).not.toBeNull();
+    });
+
+    test("次へを押すと、次の一言に替えること", () => {
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "次へ" }),
+      );
+
+      const next = queryMessage(/どの行もどの列も/);
+
+      expect(next).not.toBeNull();
+    });
+
+    test("街を押すと、手を打たずに次の一言へ替えること", () => {
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "1行3列 空き地" }),
+      );
+
+      const next = queryMessage(/どの行もどの列も/);
+      const selected = getTutorialScreen()
+        .getByRole("button", { name: "1行3列 空き地" })
+        .getAttribute("aria-pressed");
+
+      expect(next).not.toBeNull();
+      expect(selected).toBe("false");
+    });
+  });
+
+  describe("間違えた高さ4を後から消して手順を終えた場合", () => {
+    const lots = { wrong: 7, right: 15 };
+
+    beforeEach(() => {
+      const uniqueDone = buildCells(
+        perform(viewStep, [
+          { type: "view", viewpoint: { side: "left", index: 0 } },
+        ]),
+        [2],
+      );
+      renderTutorial(
+        perform(uniqueDone, [
+          { type: "select", cellIndex: lots.wrong },
+          { type: "height", height: 4 },
+          ...build(lots.right),
+          { type: "select", cellIndex: lots.wrong },
+        ]),
+      );
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "高さ4" }),
+      );
+    });
+
+    test("正しい手の合図を、消したマスではなく、建てたマスに付けること", () => {
+      const achieved = getTutorialScreen()
+        .getAllByRole("button")
+        .filter((button) =>
+          button.querySelector("[data-tutorial-cue=achievement]"),
+        )
+        .map((button) => button.getAttribute("aria-label"));
+
+      expect(achieved).toEqual(["4行4列 高さ4"]);
+    });
+  });
+
+  describe("空き地を選んだ後に手順に無い所を押す場合", () => {
+    beforeEach(() => {
+      renderTutorial(
+        perform(viewStep, [
+          { type: "view", viewpoint: { side: "left", index: 0 } },
+          { type: "select", cellIndex: 2 },
+        ]),
+      );
+    });
+
+    test("次に押す高さのボタンの印を濃くし直すこと", () => {
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "3行1列 空き地" }),
+      );
+
+      const recalled = getTutorialScreen()
+        .getByRole("button", { name: "高さ3" })
+        .querySelector("[data-tutorial-cue=recall]");
+
+      expect(recalled).not.toBeNull();
+    });
+  });
+
   describe("手順を全部終えた場合", () => {
     beforeEach(() => {
       renderTutorial(freePlay);

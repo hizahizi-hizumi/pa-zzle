@@ -14,9 +14,9 @@ import {
   _private,
   describeSkyscrapersTutorialMistake,
   findSkyscrapersTutorialHint,
-  getSkyscrapersTutorialCueHeight,
   getSkyscrapersTutorialProgressRatio,
   listSkyscrapersTutorialCueCells,
+  listSkyscrapersTutorialCueHeights,
   type SkyscrapersTutorialAction,
   type SkyscrapersTutorialBoardState,
   type SkyscrapersTutorialRuleId,
@@ -84,7 +84,7 @@ const uniqueStepIndex = steps.findIndex(
   ({ introducedRuleId }) => introducedRuleId === "unique",
 );
 const placementStepIndex = steps.findIndex(
-  ({ introducedRuleId }) => introducedRuleId === "hidden",
+  ({ introducedRuleId }) => introducedRuleId === "view",
 );
 const comparisonStepIndex = placementStepIndex + 1;
 
@@ -373,12 +373,27 @@ describe("手を引く間", () => {
   test("高さまで示す手順では、空き地を選ぶと押す高さを示すこと", () => {
     const progress = perform(start, [{ type: "select", cellIndex: 0 }]);
 
-    const height = getSkyscrapersTutorialCueHeight(
+    const heights = listSkyscrapersTutorialCueHeights(
       getTutorialSituation(skyscrapersTutorial, progress),
       progress.boardState,
+      null,
     );
 
-    expect(height).toBe(1);
+    expect(heights).toEqual([1]);
+  });
+
+  test("高さを選ばせる手順では、空き地を選ぶと全部の高さを示すこと", () => {
+    const progress = perform(reachStep(uniqueStepIndex), [
+      { type: "select", cellIndex: 2 },
+    ]);
+
+    const heights = listSkyscrapersTutorialCueHeights(
+      getTutorialSituation(skyscrapersTutorial, progress),
+      progress.boardState,
+      null,
+    );
+
+    expect(heights).toEqual([1, 2, 3, 4]);
   });
 
   test("外の数字を押す手順では、押した所から見えるビルを光らせること", () => {
@@ -400,13 +415,13 @@ describe("手順に合わない高さを建てたとき", () => {
       "同じ行に同じ高さを建てた",
       perform(reachStep(uniqueStepIndex), build(2, 1)),
       "同じ行に\n高さ1のビルが2棟あります",
-      "別の高さを押すと建て替えられます",
+      "別の高さのボタンを押すと建て替えられます",
     ],
     [
       "数字と合わない並びで列を埋めた",
       perform(freePlay, [...build(5, 3), ...build(9, 2), ...build(13, 1)]),
       "下の3から\nビルが4棟見えています",
-      "別の高さを押すと建て替えられます",
+      "別の高さのボタンを押すと建て替えられます",
     ],
     [
       "高さ4を2か所に建てた",
@@ -429,12 +444,12 @@ describe("手順に合わない高さを建てたとき", () => {
     [
       "高さ4を右の2の隣に建てた",
       perform(reachStep(placementStepIndex), build(7, 4)),
-      "このままだとすぐ右の2から\n1棟しか見えません",
+      "このままだと2行目の右の2からは\n1棟しか見えません",
     ],
     [
       "建て方を比べる手順で低いビルを建てた",
       perform(reachStep(comparisonStepIndex), build(12, 2)),
-      "このままだと左下の2から\n3棟見えます",
+      "このままだと間に建てる高さ3のビルも見えて\n左下の2からは3棟見えます",
     ],
   ];
 
@@ -455,13 +470,14 @@ describe("手順に合わない高さを建てたとき", () => {
     ]);
 
     const cells = getCueCells(progress);
-    const height = getSkyscrapersTutorialCueHeight(
+    const heights = listSkyscrapersTutorialCueHeights(
       getTutorialSituation(skyscrapersTutorial, progress),
       progress.boardState,
+      null,
     );
 
     expect(cells).toEqual([7]);
-    expect(height).toBeNull();
+    expect(heights).toEqual([]);
   });
 
   test("間違えた高さ4を消すと、選べる空き地を選び直すところへ戻ること", () => {
@@ -576,7 +592,7 @@ describe("手を離した後", () => {
 
     expect(wrong.violated).toBe(false);
     expect(hint?.cellIndex).toBe(5);
-    expect(hint?.message.headline).toBe("印のビルの高さが間違っています");
+    expect(hint?.message.headline).toBe("選んだビルの高さが間違っています");
   });
 
   test("見ている行の外のマスを選ぶと、光を消すこと", () => {
