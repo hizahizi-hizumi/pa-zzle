@@ -1,0 +1,241 @@
+import { act, cleanup, renderHook } from "@testing-library/react";
+
+import { savePlayState } from "@/games/play-state-persistence";
+import { createProblemId } from "@/games/problem-id";
+import { createProblemSeed } from "@/games/problem-seed";
+import {
+  _private,
+  type TentsOperation,
+  useTentsPlay,
+} from "@/games/tents/play/use-tents-play";
+import type { TentsPooledProblem } from "@/games/tents/problem/problem-pool";
+import { selectTentsProblemForDifficulty } from "@/games/tents/problem-selection";
+import { calculateTentsSpeedScoreRule } from "@/games/tents/score";
+import {
+  createTentsSession,
+  cycleTentsSessionCell,
+  placeTentsSessionCell,
+  type TentsSession,
+} from "@/games/tents/session/session";
+
+vi.mock("@/games/problem-seed", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
+  createProblemSeed: vi.fn(),
+}));
+
+type HookResult = { current: ReturnType<typeof useTentsPlay> };
+
+const { createPlayState } = _private;
+
+const difficulty = "1";
+const initialSeed = "use-tents-play";
+const initial = selectTentsProblemForDifficulty(difficulty, initialSeed);
+const startedAt = 1_000;
+
+/** レベル1の問題（7×7）の答えのテント。 */
+const solvingCells = [0, 2, 12, 14, 24, 28, 34, 43, 48] as const;
+const lastSolvingCell = solvingCells.at(-1) ?? 0;
+const treeCell = 1;
+const groundCell = 4;
+const otherGroundCell = 6;
+
+/** 答えのテントを最後の1つだけ残して張った盤面。 */
+const lastTentSession = solvingCells
+  .slice(0, -1)
+  .reduce(
+    (session, cellIndex, order) =>
+      placeTentsSessionCell(session, cellIndex, "tent", 2_000 + order),
+    createTentsSession(initial.problem, startedAt),
+  );
+
+function renderRestoredPlay(
+  pooled: TentsPooledProblem,
+  session: TentsSession,
+  operation: TentsOperation | null = null,
+): HookResult {
+  const problemId = createProblemId(pooled.identity);
+  savePlayState("tents", problemId, {
+    ...createPlayState(pooled, session.startedAt),
+    session,
+    operation,
+  } satisfies ReturnType<typeof createPlayState>);
+  return renderHook(() =>
+    useTentsPlay(difficulty, pooled, undefined, problemId),
+  ).result;
+}
+
+function isEmpty({ board }: ReturnType<typeof useTentsPlay>): boolean {
+  return board.cells.every(({ placement }) => placement === null);
+}
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+  vi.mocked(createProblemSeed).mockReset();
+});
+
+describe("useTentsPlay", () => {
+  describe("難易度だけを渡した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
+      ({ result } = renderHook(() => useTentsPlay(difficulty)));
+    });
+
+    test("seed で問題集から選んだ問題の、何も置いていない盤面でプレイを始めること", () => {
+      const play = result.current;
+
+      expect(play.board.size).toBe(7);
+      expect(isEmpty(play)).toBe(true);
+      expect(play.progress).toBe("playing");
+      expect(play.problemIdentity).toEqual(initial.identity);
+      expect(play.operation).toBeNull();
+    });
+
+    test("空き地を押すと、テントを張ったことを知らせること", () => {
+      act(() => result.current.cycleCell(groundCell, "forward"));
+      const { operation, board } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "tent-pitched",
+        cellIndex: groundCell,
+      });
+      expect(board.cells[groundCell]?.placement).toBe("tent");
+    });
+
+    test("空き地へ直接草を生やせること", () => {
+      act(() => result.current.placeCell(groundCell, "grass"));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "grass-grown",
+        cellIndex: groundCell,
+      });
+    });
+
+    test("木を押しても盤面を変えず、知らせもしないこと", () => {
+      act(() => result.current.cycleCell(treeCell, "forward"));
+      const { operation, canUndo } = result.current;
+
+      expect(operation).toBeNull();
+      expect(canUndo).toBe(false);
+    });
+  });
+
+  describe("テントを1つ張った盤面を開き直した場合", () => {
+    const pitchedSession = cycleTentsSessionCell(
+      createTentsSession(initial.problem, startedAt),
+      groundCell,
+      "forward",
+      2_000,
+    );
+    const pitched: TentsOperation = {
+      id: 0,
+      type: "tent-pitched",
+      cellIndex: groundCell,
+    };
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initial, pitchedSession, pitched);
+    });
+
+    test("同じマスを押すと、草が生えたことを、開き直す前の知らせと別の id で知らせること", () => {
+      act(() => result.current.cycleCell(groundCell, "forward"));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "grass-grown" });
+      expect(operation?.id).not.toBe(pitched.id);
+    });
+
+    test("待ったで張ったテントを取り消し、知らせを消すこと", () => {
+      act(() => result.current.undo());
+      const { board, session, operation } = result.current;
+
+      expect(board.cells[groundCell]?.placement).toBeNull();
+      expect(session.undoCount).toBe(1);
+      expect(operation).toBeNull();
+    });
+  });
+
+  describe("ほかのマスへ移った後の盤面を開き直した場合", () => {
+    const movedSession = [groundCell, otherGroundCell].reduce(
+      (session, cellIndex) =>
+        cycleTentsSessionCell(session, cellIndex, "forward", 2_000),
+      createTentsSession(initial.problem, startedAt),
+    );
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initial, movedSession);
+    });
+
+    test("戻ってテントを外すと、外したテントを数えること", () => {
+      act(() => result.current.cycleCell(groundCell, "forward"));
+      const { removedTentCount } = result.current;
+
+      expect(removedTentCount).toBe(1);
+    });
+
+    test("盤面を戻すと何も置いていない盤面にすること", () => {
+      act(() => result.current.restart());
+      const play = result.current;
+
+      expect(isEmpty(play)).toBe(true);
+      expect(play.canRestart).toBe(false);
+    });
+  });
+
+  describe("答えのテントが残り1つの盤面を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initial, lastTentSession);
+    });
+
+    test("最後のテントを張ると完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
+      act(() => result.current.cycleCell(lastSolvingCell, "forward"));
+      const { progress, status, result: playResult } = result.current;
+
+      expect(status).toBe("cleared");
+      expect(progress).toBe("clearing");
+      expect(playResult?.workload).toEqual(initial.workload);
+      expect(playResult?.speedRule).toEqual(
+        calculateTentsSpeedScoreRule(initial.workload),
+      );
+    });
+  });
+
+  describe("完成演出の間の盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initial, lastTentSession);
+      act(() => result.current.cycleCell(lastSolvingCell, "forward"));
+    });
+
+    test("盤面の操作を受け付けないこと", () => {
+      act(() => result.current.cycleCell(groundCell, "forward"));
+      const { board } = result.current;
+
+      expect(board.cells[groundCell]?.placement).toBeNull();
+    });
+
+    test("完成演出を終えると結果へ進むこと", () => {
+      act(() => result.current.completeClearAnimation());
+      const { progress } = result.current;
+
+      expect(progress).toBe("result");
+    });
+
+    test("リセットで同じ問題を何も置いていない盤面から始めること", () => {
+      act(() => result.current.replay());
+      const play = result.current;
+
+      expect(play.progress).toBe("playing");
+      expect(play.problemIdentity).toEqual(initial.identity);
+      expect(isEmpty(play)).toBe(true);
+    });
+  });
+});

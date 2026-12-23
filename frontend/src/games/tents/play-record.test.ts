@@ -1,0 +1,134 @@
+import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
+import {
+  createTentsPlayRecord,
+  getTentsPlayRecordScore,
+  getTentsPlayRecordTimeDelta,
+  isTentsPlayRecord,
+  restoreTentsRecordedResult,
+  tentsPlayRecordDefinition,
+} from "@/games/tents/play-record";
+import {
+  TENTS_GENERATOR_VERSION,
+  type TentsProblemIdentity,
+} from "@/games/tents/problem/problem";
+
+const problemIdentity: TentsProblemIdentity = {
+  generatorVersion: TENTS_GENERATOR_VERSION,
+  seed: "50176415070",
+  conditions: { size: 7 },
+};
+
+const workload = { treeCount: 9 };
+
+const performance = {
+  elapsedMs: 120_000,
+  removedTentCount: 1,
+  restartCount: 0,
+  undoCount: 1,
+  inputCount: 14,
+};
+
+const record = createTentsPlayRecord({
+  difficulty: "1",
+  problemIdentity,
+  workload,
+  startedAt: 1_000,
+  completedAt: 121_000,
+  result: performance,
+});
+
+function withPayload(overrides: Record<string, unknown>) {
+  return { ...record, payload: { ...record.payload, ...overrides } };
+}
+
+describe("createTentsPlayRecord", () => {
+  test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
+    const { payload } = record;
+
+    expect(payload).toEqual({
+      difficulty: "1",
+      problemIdentity,
+      workload,
+      performance,
+    });
+    expect(Object.hasOwn(payload.performance, "score")).toBe(false);
+    expect(payload.problemIdentity).not.toBe(problemIdentity);
+  });
+});
+
+describe("getTentsPlayRecordScore", () => {
+  test("保存した事実から今のプレイ評価を導くこと", () => {
+    const score = getTentsPlayRecordScore(record);
+
+    // 基準時間 10 + 9×10 = 100秒。正確さ 60 − 5 = 55、速さ 40 × (1 − 20/100) = 32。待ったは減点しない。
+    expect(score).toBe(87);
+  });
+});
+
+describe("getTentsPlayRecordTimeDelta", () => {
+  test("基準時間との差を返すこと", () => {
+    const delta = getTentsPlayRecordTimeDelta(record);
+
+    expect(delta).toBe(20_000);
+  });
+});
+
+describe("isTentsPlayRecord", () => {
+  const cases = [
+    ["作った記録", record, true],
+    ["未定義の難易度", withPayload({ difficulty: "9" }), false],
+    [
+      "押した回数より多くテントを外した",
+      withPayload({ performance: { ...performance, removedTentCount: 15 } }),
+      false,
+    ],
+    ["木の無い作業量", withPayload({ workload: { treeCount: 0 } }), false],
+    ["別のゲーム", { ...record, gameId: "takuzu" }, false],
+  ] as const;
+
+  test.each(cases)("%s を判定すること", (_, value, expected) => {
+    const result = isTentsPlayRecord(value);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("restoreTentsRecordedResult", () => {
+  test("今の版の記録から結果画面の値を作り直すこと", () => {
+    const restored = restoreTentsRecordedResult(record);
+
+    expect(restored?.result.score.total).toBe(87);
+    expect(restored?.result.removedTentCount).toBe(1);
+  });
+
+  describe("生成器の版が今と違う記録の場合", () => {
+    const olderRecord = withPayload({
+      problemIdentity: { ...problemIdentity, generatorVersion: "0" },
+    });
+
+    test("記録としては読み、結果画面は作り直さないこと", () => {
+      const restored = restoreTentsRecordedResult(olderRecord);
+
+      expect(isTentsPlayRecord(olderRecord)).toBe(true);
+      expect(restored).toBeNull();
+    });
+  });
+});
+
+describe("tentsPlayRecordDefinition", () => {
+  const cases = [
+    ["play-score", 87],
+    ["time-delta-ms", 20_000],
+    ["removed-tent-count", 1],
+  ] as const;
+
+  test.each(cases)("%s の自己ベストの値を返すこと", (metricId, expected) => {
+    const value = getPlayRecordMetricValue(
+      record,
+      tentsPlayRecordDefinition,
+      metricId,
+    );
+
+    expect(value).toBe(expected);
+  });
+});
