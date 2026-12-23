@@ -61,11 +61,14 @@ export function getShipPiece({
 
 export const HULL_HALF_WIDTH = 0.3;
 export const DECK_HALF_WIDTH = 0.17;
+/** 船体の舳先と艫が、端のマスの中心から届く所。 */
+export const HULL_END_REACH = 0.42;
+export const ROUND_HULL_RADIUS = 0.36;
 
 /** 隣のマスの船体との間に細い筋が見えないよう、続く側をマスの縁からわずかにはみ出させる。 */
 export const SEAM_REACH = 0.51;
 
 export const tipPaths = {
-  hull: `M${SEAM_REACH} -.3H.1C-.18 -.3 -.38 -.14 -.42 0C-.38 .14 -.18 .3 .1 .3H${SEAM_REACH}Z`,
+  hull: `M${SEAM_REACH} -.3H.1C-.18 -.3 -.38 -.14 -${HULL_END_REACH} 0C-.38 .14 -.18 .3 .1 .3H${SEAM_REACH}Z`,
   deck: `M${SEAM_REACH} -.17H.1C-.08 -.17 -.2 -.08 -.24 0C-.2 .08 -.08 .17 .1 .17H${SEAM_REACH}Z`,
 } as const;

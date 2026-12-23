@@ -1,6 +1,7 @@
 import {
   DECK_HALF_WIDTH,
   HULL_HALF_WIDTH,
+  ROUND_HULL_RADIUS,
   SEAM_REACH,
   type ShipPiece,
   tipPaths,
@@ -22,7 +23,7 @@ export function FleetPuzzleShipPieceShape({
   const halfWidth = layer === "hull" ? HULL_HALF_WIDTH : DECK_HALF_WIDTH;
   switch (piece.kind) {
     case "round":
-      return <circle r={layer === "hull" ? 0.36 : 0.21} />;
+      return <circle r={layer === "hull" ? ROUND_HULL_RADIUS : 0.21} />;
     case "block":
       return (
         <rect

@@ -277,7 +277,7 @@ describe("FleetPuzzleBoard", () => {
     test("置いたマスの霧の影を消し、船のまわりに波を1回広げること", () => {
       renderDecision(false);
 
-      expect(animated).toEqual(["ship-reveal", "ship-wave"]);
+      expect(animated.toSorted()).toEqual(["ship-reveal", "ship-wave"]);
     });
 
     test("同じ知らせのまま描き直しても、もう一度流さないこと", () => {

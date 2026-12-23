@@ -22,6 +22,7 @@ import {
 } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipReveal";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
 import { FleetPuzzleViolationOutlines } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationOutlines";
+import { getShipWaveDelayMs } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/ship-reveal-motion";
 import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
@@ -232,13 +233,20 @@ export function FleetPuzzleChart({
             strokeWidth={0.05}
           />
         )}
-        {decidedShips.map((cellIndices) => (
-          <FleetPuzzleShipWave
-            key={`${shipDecision?.id}:${cellIndices[0]}`}
-            view={view}
-            cellIndices={cellIndices}
-          />
-        ))}
+        {shipDecision &&
+          decidedShips.map((cellIndices) => (
+            <FleetPuzzleShipWave
+              key={`${shipDecision.id}:${cellIndices[0]}`}
+              view={view}
+              cellIndices={cellIndices}
+              delayMs={getShipWaveDelayMs(
+                size,
+                cellIndices,
+                shipDecision,
+                operation,
+              )}
+            />
+          ))}
         <FleetPuzzleViolationOutlines view={view} />
         {shipGroups.map(function renderShip(cellIndices, order) {
           const clearOffsetMs = getClearStepOffsetMs(
@@ -276,13 +284,6 @@ export function FleetPuzzleChart({
             </g>
           );
         })}
-        {decidedShips.map((cellIndices) => (
-          <FleetPuzzleShipReveal
-            key={`${shipDecision?.id}:${cellIndices[0]}`}
-            view={view}
-            cellIndices={cellIndices}
-          />
-        ))}
         <FleetPuzzleViolationMarks view={view} />
         {operation?.type === "line-rejected" && (
           <rect
@@ -328,6 +329,13 @@ export function FleetPuzzleChart({
           </>
         )}
       </svg>
+      {decidedShips.map((cellIndices) => (
+        <FleetPuzzleShipReveal
+          key={`${shipDecision?.id}:${cellIndices[0]}`}
+          view={view}
+          cellIndices={cellIndices}
+        />
+      ))}
     </>
   );
 }
