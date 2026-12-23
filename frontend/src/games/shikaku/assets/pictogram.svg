@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
+  <rect x="18" y="18" width="84" height="84" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path d="M46 18V46M18 46H102M74 46V102" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <g fill="var(--game-pictogram-soft)">
+    <circle cx="32" cy="32" r="5"/>
+    <circle cx="88" cy="32" r="5"/>
+    <circle cx="46" cy="74" r="5"/>
+    <circle cx="88" cy="88" r="5"/>
+  </g>
+</svg>
