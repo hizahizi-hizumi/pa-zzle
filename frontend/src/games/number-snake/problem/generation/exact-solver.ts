@@ -1,7 +1,6 @@
 import {
   type Candidates,
   createReadingState,
-  type PathCells,
   type PathOrder,
   placeAll,
   placeOne,
@@ -26,7 +25,7 @@ type AnswerSearch = {
   answerLimit: number;
   /** 調べる局面の数の上限。計算を打ち切る都合の値で、人の解く力とは関わらない。 */
   nodeLimit: number;
-  answers: PathCells[];
+  answerCount: number;
   nodeCount: number;
 };
 
@@ -100,7 +99,7 @@ function searchAnswers(search: AnswerSearch, state: ReadingState): boolean {
     return true;
   }
   if (settled.status === "answer") {
-    search.answers.push(state.pathCells);
+    search.answerCount += 1;
     return true;
   }
   const order = pickNarrowestOrder(settled.candidates);
@@ -112,7 +111,7 @@ function searchAnswers(search: AnswerSearch, state: ReadingState): boolean {
     if (!completed) {
       return false;
     }
-    if (search.answers.length >= search.answerLimit) {
+    if (search.answerCount >= search.answerLimit) {
       return true;
     }
   }
@@ -135,12 +134,12 @@ export function countNumberSnakeAnswers(
     grid,
     answerLimit,
     nodeLimit,
-    answers: [],
+    answerCount: 0,
     nodeCount: 0,
   };
   const completed = searchAnswers(search, createReadingState(grid, board));
   return {
-    answerCount: search.answers.length,
+    answerCount: search.answerCount,
     nodeCount: search.nodeCount,
     completed,
   };
@@ -164,7 +163,7 @@ export function checkHiddenNumber(
     grid,
     answerLimit: 1,
     nodeLimit,
-    answers: [],
+    answerCount: 0,
     nodeCount: 0,
   };
   const otherCells = (candidates?.get(order) ?? NO_CELLS) & ~answerCell;
@@ -173,7 +172,7 @@ export function checkHiddenNumber(
     if (!completed) {
       return { result: "node-limit", nodeCount: search.nodeCount };
     }
-    if (search.answers.length > 0) {
+    if (search.answerCount > 0) {
       return { result: "ambiguous", nodeCount: search.nodeCount };
     }
   }

@@ -4,7 +4,6 @@ export type CellMask = bigint;
 export const NO_CELLS: CellMask = 0n;
 
 export type CellGrid = {
-  size: number;
   rowShift: bigint;
   allCells: CellMask;
   /** マスの番号（行×一辺＋列）ごとの、そのマスだけの集まり。 */
@@ -34,7 +33,6 @@ export function createCellGrid(size: number): CellGrid {
   const rowShift = BigInt(size + 1);
   const allCells = cellMasks.reduce((mask, cell) => mask | cell, NO_CELLS);
   return {
-    size,
     rowShift,
     allCells,
     cellMasks,

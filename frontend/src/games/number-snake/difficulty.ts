@@ -58,7 +58,7 @@ export const numberSnakeLevelCombinations = {
     strongLookaheadCount: none,
     maximumHeldNumberCount: none,
     longestHiddenRunLength: between(0, 3),
-    // 上限は、始めの1回でほとんど決まる、書き写しに近い盤面を外す。下限は、始めやすさを L2 より広く保つ。
+    // 上限は、始めの1回でほとんど決まる、書き写しに近い盤面を外す。下限は、始められる所が L2 より少ない盤面を外す。L2 の中央値 0.42 を目安にした暫定値。
     entryRatio: between(0.4, 0.75),
   },
   "2": {
@@ -98,7 +98,7 @@ export const numberSnakeLevelCombinations = {
   "5": {
     boardSize: between(8, 8),
     cellReadingCount: unbounded,
-    // L4 の典型より多くの所で仮に置いて確かめる盤面にする。
+    // L4 より多くの所で仮に置いて確かめる盤面にする。L4 の中央値4回を目安にした暫定値。
     assumptionCount: atLeast(5),
     // 上限は、同じ手応えの繰り返しが長く続く盤面を外す。
     lookaheadCount: between(3, 6),
@@ -179,7 +179,11 @@ function combineHidingConditions(
   );
 }
 
-/** レベルごとの数字の隠し方。そのレベルの盤面が現れやすい領域を、1つの条件に張り付かないように並べる。 */
+/**
+ * レベルごとの数字の隠し方。そのレベルの盤面が現れやすい領域を、1つの条件に張り付かないように並べる。
+ *
+ * 問題集は条件をこの並びの番号で持ち、番号から問題の identity を作る。並びか値を変えるときは、問題集を作り直す。
+ */
 export const numberSnakeHidingConditionsByDifficulty = {
   "1": combineHidingConditions([0.65, 0.6, 0.55, 0.5], [2, 3]),
   "2": combineHidingConditions([0.6, 0.55, 0.5, 0.45], [3, 5, null]),

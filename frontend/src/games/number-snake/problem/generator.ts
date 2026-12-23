@@ -32,6 +32,10 @@ const ANSWER_CHECK_NODE_LIMIT = 400;
 /** 上限なしを、乱数の種の文字列に書くときの値。 */
 const UNLIMITED_HIDDEN_RUN = 99;
 
+/** 調査コードの種の書き方に含まれる、道を混ぜる回数（マス1つあたり）と、穴にするマスの割合。 */
+const RESEARCH_SEED_MIXING_ROUNDS = 30;
+const RESEARCH_SEED_HOLE_RATIO = 0;
+
 export type NumberSnakeGenerationResult = {
   problem: NumberSnakeProblem;
   answerPath: AnswerPath;
@@ -49,8 +53,8 @@ function createRandomSeed({
     `${size}x${size}`,
     Math.round(keepRatio * 100),
     hiddenRunLimit ?? UNLIMITED_HIDDEN_RUN,
-    30,
-    0,
+    RESEARCH_SEED_MIXING_ROUNDS,
+    RESEARCH_SEED_HOLE_RATIO,
     seed,
   ].join(":");
 }

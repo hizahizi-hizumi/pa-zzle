@@ -48,7 +48,7 @@ export type NumberSnakeDifficultyAnalysis =
       solvableInOrder: boolean;
     }
   | {
-      /** 答えは1つだが、消した候補を次の手詰まりまで覚えておかないと解けない。 */
+      /** 消した候補を次の手詰まりまで覚えておかないと解けない。答えは1つか、上限までに確かめ切れていない。 */
       status: "unsupported";
     }
   | { status: "invalid" };
