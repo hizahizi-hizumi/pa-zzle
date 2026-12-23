@@ -154,7 +154,7 @@ export function createShikakuPlayRecord({
   };
 }
 
-export function getShikakuPlayRecordScore(record: PlayRecord): number | null {
+function getShikakuPlayRecordScore(record: PlayRecord): number | null {
   if (!isShikakuPlayRecord(record)) {
     return null;
   }
@@ -163,9 +163,7 @@ export function getShikakuPlayRecordScore(record: PlayRecord): number | null {
   return calculateShikakuPlayScore({ ...performance, workload }).total;
 }
 
-export function getShikakuPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
+function getShikakuPlayRecordTimeDelta(record: PlayRecord): number | null {
   if (!isShikakuPlayRecord(record)) {
     return null;
   }
@@ -215,3 +213,8 @@ export const shikakuPlayRecordDefinition = {
     },
   ],
 } satisfies PlayRecordDefinition<ShikakuPlayRecordMetricId>;
+
+export const _private = {
+  getShikakuPlayRecordScore,
+  getShikakuPlayRecordTimeDelta,
+};

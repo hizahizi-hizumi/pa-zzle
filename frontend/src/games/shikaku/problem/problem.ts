@@ -43,7 +43,7 @@ export type ShikakuGenerationConditions = {
   areaProfile: ShikakuAreaProfile;
 };
 
-/** `seed` は候補番号（レベル × 1,000,000 + そのレベルの流れの中の番号）の10進表記。 */
+/** `seed` は候補番号（レベル × 1,000,000 + そのレベルの候補の番号。盤の大きさを1つおきに替えて数える）の10進表記。 */
 export type ShikakuProblemIdentity = {
   generatorVersion: typeof SHIKAKU_GENERATOR_VERSION;
   seed: ProblemSeed;

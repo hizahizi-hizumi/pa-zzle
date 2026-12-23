@@ -57,4 +57,10 @@ describe("traceShikakuHeldReadings", () => {
       researchCases.cases.map((researchCase) => researchCase.heldReadings),
     );
   });
+
+  test("置き方の無い数字がある盤面では、数えずに null を返すこと", () => {
+    const heldReadings = traceShikakuHeldReadings(toReadingBoard("5./.2"));
+
+    expect(heldReadings).toBeNull();
+  });
 });

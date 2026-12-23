@@ -40,7 +40,7 @@ const codeByAreaProfile = Object.fromEntries(
 /**
  * 問題集の1問。生成条件と候補番号は identity を作るためのもので、盤面は生成し直さずに遊ぶために持つ。
  * 答えは1つで、使う処理が無いので持たない。
- * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
+ * - `candidateNumber`: レベル × 1,000,000 + そのレベルの候補の番号（盤の大きさを1つおきに替えて数える）。identity の seed にする。
  * - `encodedBoard`: 盤面の記法（`parseShikakuBoard`）の行を `/` でつないだ文字列。
  * - `basicReadingCount`・`oneAheadCount`・`deepLookaheadCount`: 生成時の分析結果（`ShikakuSolveWorkload`）。
  */
@@ -84,7 +84,7 @@ export type ShikakuProblemFeatures = {
 };
 
 /** 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法の文字を数える。 */
-export function readShikakuEncodedBoardFeatures(
+function readShikakuEncodedBoardFeatures(
   encodedBoard: string,
 ): ShikakuProblemFeatures {
   const rows = encodedBoard.split(rowSeparator);
@@ -240,3 +240,5 @@ export const shikakuProblemFeatureAxes = [
 
 export type ShikakuProblemFeatureAxisId =
   (typeof shikakuProblemFeatureAxes)[number]["id"];
+
+export const _private = { readShikakuEncodedBoardFeatures };

@@ -1,8 +1,7 @@
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import {
+  _private,
   createShikakuPlayRecord,
-  getShikakuPlayRecordScore,
-  getShikakuPlayRecordTimeDelta,
   isShikakuPlayRecord,
   restoreShikakuRecordedResult,
   shikakuPlayRecordDefinition,
@@ -11,6 +10,8 @@ import {
   SHIKAKU_GENERATOR_VERSION,
   type ShikakuProblemIdentity,
 } from "@/games/shikaku/problem/problem";
+
+const { getShikakuPlayRecordScore, getShikakuPlayRecordTimeDelta } = _private;
 
 const problemIdentity: ShikakuProblemIdentity = {
   generatorVersion: SHIKAKU_GENERATOR_VERSION,

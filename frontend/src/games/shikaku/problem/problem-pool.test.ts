@@ -1,15 +1,17 @@
 import { difficultyLevels } from "@/games/difficulty";
 import { SHIKAKU_GENERATOR_VERSION } from "@/games/shikaku/problem/problem";
 import {
+  _private,
   findShikakuPoolEntry,
   findShikakuPoolProblemFeatures,
   listShikakuPoolEntries,
   listShikakuPoolProblemIds,
-  readShikakuEncodedBoardFeatures,
   toShikakuPoolEntry,
   toShikakuPooledProblem,
 } from "@/games/shikaku/problem/problem-pool";
 import researchCases from "@/games/shikaku/problem/research-feature-cases.json";
+
+const { readShikakuEncodedBoardFeatures } = _private;
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 

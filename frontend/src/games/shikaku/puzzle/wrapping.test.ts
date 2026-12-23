@@ -1,8 +1,10 @@
 import {
-  areShikakuRectanglesAdjacent,
+  _private,
   chooseShikakuWrapIndex,
   SHIKAKU_WRAP_COUNT,
 } from "@/games/shikaku/puzzle/wrapping";
+
+const { areShikakuRectanglesAdjacent } = _private;
 
 const wrapped = { top: 1, left: 1, height: 1, width: 7 };
 

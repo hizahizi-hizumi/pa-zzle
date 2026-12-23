@@ -16,7 +16,7 @@ export type ShikakuSolutionCount = {
   exceededNodeLimit: boolean;
 };
 
-// 問題集の盤面は百局面ほどで決まる。上限は人の能力ではなく計算の打ち切り。
+// 問題集の盤面は数百局面までで決まる。上限は人の能力ではなく計算の打ち切り。
 export const SHIKAKU_EXACT_NODE_LIMIT = 200_000;
 
 type CellOption = { clueIndex: number; placementId: number };

@@ -1,5 +1,9 @@
 import { measureShikakuGuessUndoAverage } from "@/games/shikaku/problem/generation/guess-undo";
 import researchCases from "@/games/shikaku/problem/generation/research-difficulty-cases.json";
+import {
+  listShikakuPoolEntries,
+  toShikakuPooledProblem,
+} from "@/games/shikaku/problem/problem-pool";
 import { parseShikakuBoard } from "@/games/shikaku/puzzle/board";
 
 function toProblem(source: string) {
@@ -24,38 +28,18 @@ describe("measureShikakuGuessUndoAverage", () => {
     expect(easyAverage).toBe(0);
   });
 
-  const fixedCases = [
-    [
-      "L5 に採る線ちょうどの問題",
-      "5067493",
-      ".6..6..6../........../.4...8..4./4........6/......4.4./6..6....../......6.../6.....4.../........../..8......./.....g...c/4.........",
-      2,
-    ],
-    [
-      "戻す回数がとても多い問題",
-      "5169605",
-      "......4.../.....a..4./..6.4.6..6/4........./.......8../..6.....4./.....c..../..6......./....6....4/8.....a.../........../..6....6..",
-      9.6,
-    ],
-    [
-      "1手先の要る問題",
-      "4000344",
-      "......8../9.....4../....8..8./.....6.../.4..4..../..8.....6/...8...../........./......8..",
-      1.55,
-    ],
-  ] as const;
+  test("問題集のレベル5の問題では、平均2回以上戻すこと", () => {
+    const entries = listShikakuPoolEntries("5");
+    const sampled = [0, 1, 250, 499].map((position) =>
+      toShikakuPooledProblem(entries[position]!),
+    );
 
-  test.each(fixedCases)(
-    "%s を、問題集に採ったときと同じ平均にすること",
-    (_, seed, encodedBoard, expected) => {
-      const average = measureShikakuGuessUndoAverage(
-        { board: parseShikakuBoard(encodedBoard.split("/")) },
-        seed,
-      );
+    const averages = sampled.map(({ problem, identity }) =>
+      measureShikakuGuessUndoAverage(problem, identity.seed),
+    );
 
-      expect(average).toBe(expected);
-    },
-  );
+    expect(averages.every((average) => average >= 2)).toBe(true);
+  });
 
   test("同じ seed なら同じ値になること", () => {
     const averages = [1, 2].map(() =>

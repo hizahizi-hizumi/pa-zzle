@@ -318,7 +318,7 @@ export type ShikakuHeldReading = {
 /**
  * 盤面に残るのは置いた四角だけで、絞り込みは四角を置くたびに忘れるとしたとき、次の四角が決まるまでに重ねる読み。
  * 基本の読みは盤面全体へ同時に当てて1回、進まなければ効くいちばん浅い先読みを足して1回と数える。
- * 3手先まで使っても進まなければ `null`。
+ * 3手先まで使っても進まないか、置き方の無い数字があれば `null`。
  */
 export function traceShikakuHeldReadings(
   board: ShikakuReadingBoard,
@@ -344,6 +344,9 @@ export function traceShikakuHeldReadings(
     );
     let readingCount = 0;
     let usesLookahead = false;
+    if (state.some(({ length }) => length === 0)) {
+      return null;
+    }
     while (
       !state.some(
         (placementIds, clueIndex) =>

@@ -19,7 +19,7 @@ function getSharedLength(
   );
 }
 
-export function areShikakuRectanglesAdjacent(
+function areShikakuRectanglesAdjacent(
   one: ShikakuRectangle,
   other: ShikakuRectangle,
 ): boolean {
@@ -59,3 +59,5 @@ export function chooseShikakuWrapIndex(
   // 種類を散らさず番号の小さいものから使うと、接していない種類が残りやすい。
   return adjacentCounts.indexOf(Math.min(...adjacentCounts));
 }
+
+export const _private = { areShikakuRectanglesAdjacent };
