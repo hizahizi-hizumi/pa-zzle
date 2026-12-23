@@ -1,21 +1,24 @@
 import { countPackingPuzzleSolutions } from "@/games/packing-puzzle/problem/generation/exact-solver";
 import { createPackingPuzzleReadingBoard } from "@/games/packing-puzzle/problem/generation/reading-board";
-import researchCases from "@/games/packing-puzzle/problem/generation/research-difficulty-cases.json";
+import researchCases from "@/games/packing-puzzle/problem/generation/research-candidate-cases.json";
 import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
 
-function countSolutions(grid: string) {
+const cases = researchCases.cases.flatMap(({ grid, solutionNodeCount }) =>
+  grid === undefined || solutionNodeCount === undefined
+    ? []
+    : [{ grid, solutionNodeCount }],
+);
+
+function countSolutions(grid: string, nodeLimit?: number) {
   return countPackingPuzzleSolutions(
     createPackingPuzzleReadingBoard(parsePackingPuzzleGrid(grid)),
+    nodeLimit,
   );
 }
 
 describe("countPackingPuzzleSolutions", () => {
   // 調べた局面の数は、探索を打ち切って候補を退けるかを決めるので、調査と同じにする。
   test("調査の期待値と、答えの数と調べた局面の数が一致すること", () => {
-    const cases = researchCases.cases.flatMap(({ grid, solutionNodeCount }) =>
-      grid === undefined ? [] : [{ grid, solutionNodeCount }],
-    );
-
     const counts = cases.map(({ grid }) => countSolutions(grid));
 
     expect(counts).toEqual(
@@ -31,5 +34,16 @@ describe("countPackingPuzzleSolutions", () => {
     const { solutionCount } = countSolutions("AAAA/BBBC/BBBC/CCCC");
 
     expect(solutionCount).toBe(2);
+  });
+
+  test("調べる局面の上限を1つでも超えるなら、打ち切ったと知らせること", () => {
+    const { grid, solutionNodeCount } = cases[0]!;
+
+    const [within, beyond] = [solutionNodeCount, solutionNodeCount - 1].map(
+      (nodeLimit) => countSolutions(grid, nodeLimit).exceededNodeLimit,
+    );
+
+    expect(within).toBe(false);
+    expect(beyond).toBe(true);
   });
 });

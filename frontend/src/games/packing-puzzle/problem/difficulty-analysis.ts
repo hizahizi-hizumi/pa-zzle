@@ -1,10 +1,14 @@
 import { countPackingPuzzleSolutions } from "@/games/packing-puzzle/problem/generation/exact-solver";
 import {
+  keenPackingPuzzleReader,
   type PackingPuzzleReadingTrace,
   tracePackingPuzzleHumanSolve,
 } from "@/games/packing-puzzle/problem/generation/human-solver";
 import { estimatePackingPuzzleMistakes } from "@/games/packing-puzzle/problem/generation/mistake-estimate";
-import { createPackingPuzzleReadingBoard } from "@/games/packing-puzzle/problem/generation/reading-board";
+import {
+  createPackingPuzzleReadingBoard,
+  type PackingPuzzleReadingBoard,
+} from "@/games/packing-puzzle/problem/generation/reading-board";
 import {
   type PackingPuzzleSolvedGrid,
   parsePackingPuzzleGrid,
@@ -21,32 +25,32 @@ export type PackingPuzzleScale = {
 
 /**
  * 読み解く道筋から取る特徴。決まる所を探した1回ごとに、最も軽い所の読みを取る。
- * - `deepestReading`: 要る読みの深さの最大（0 が見て分かる、3 が3手先）。
+ * - `deepestReading`: 要る読みの深さの最大（`PackingPuzzleReadingDepth`）。
+ * - `keenDeepestReading`: 見落とさずに先まで追う人（`keenPackingPuzzleReader`）が読んだときの、同じ最大。
  * - `stepCount`: 決まる所を探した回数。
- * - `lookaheadStepCount`: 見て分かるだけでは進めず、1手先以上を読んだ回数。
- * - `deepStepCount`: 2手先以上を読んだ回数。
- * - `sequentialDeepStepCount`: 同じ回数を、決まる所を1個ずつ置いて数えたもの。
+ * - `lookaheadStepCount`: 見て分かるだけでは進めず、1個先以上を読んだ回数。
+ * - `followStepCount`: 2個先以上を追った回数。
  * - `heaviestSpotWeight` / `imaginedPlacementCount`: 1か所を絞るのに頭の中で置くピースの数の、最大と合計。
- * - `settledBeforeStall`: 見て分かるだけで始めから置けるピースの数。
+ * - `settledBeforeDeepest`: 最も深い読みが初めて要るまでに置けるピースの数。
  * - `widestSpotCandidateCount`: 決まる所に入る置き方の数の最大。
  * - `glanceRatio`: 見比べる置き方が3つ以下の、見て分かる所で決まるピースの割合。
  */
 export type PackingPuzzleReadingFeatures = {
   deepestReading: number;
+  keenDeepestReading: number;
   stepCount: number;
   lookaheadStepCount: number;
-  deepStepCount: number;
-  sequentialDeepStepCount: number;
+  followStepCount: number;
   heaviestSpotWeight: number;
   imaginedPlacementCount: number;
-  settledBeforeStall: number;
+  settledBeforeDeepest: number;
   widestSpotCandidateCount: number;
   glanceRatio: number;
 };
 
 /**
- * - `analyzed`: `expectedMistakeCount` は、先を読まずに試す人が正しくない置き方を置く数の期待値。
- * - `unsupported`: 答えは1つだが、3手先まで読んでも置き場所を絞れないか、期待値の計算を打ち切った。
+ * - `analyzed`: `expectedMistakeCount` は、先を読まずにくぼみから試す人が、正しくない置き方を置く数の期待値。
+ * - `unsupported`: 答えは1つだが、上限まで読んでも置き場所を絞れないか、期待値の計算を打ち切った。
  * - `invalid`: 答えが1つでないか、1つであることを確かめる探索を打ち切った。
  */
 export type PackingPuzzleDifficultyAnalysis =
@@ -64,20 +68,21 @@ const glanceCandidateLimit = 3;
 export function summarizePackingPuzzleReading(
   { steps, stuckPieceCount }: PackingPuzzleReadingTrace,
   pieceCount: number,
-): Omit<PackingPuzzleReadingFeatures, "sequentialDeepStepCount"> {
+): Omit<PackingPuzzleReadingFeatures, "keenDeepestReading"> {
   const lightestSpots = steps.map(({ spots }) => spots[0]!);
+  const deepestReading = getDeepestReading(steps);
   const glancedPieceCount = steps
+    .filter(({ depth }) => depth === 0)
     .flatMap(({ spots }) => spots)
     .filter(
-      ({ weight, candidateCount }) =>
-        weight === 0 && candidateCount <= glanceCandidateLimit,
+      ({ candidateCount }) => candidateCount <= glanceCandidateLimit,
     ).length;
-  const firstStall = steps.find(({ depth }) => depth >= 1);
+  const firstDeepest = steps.find(({ depth }) => depth === deepestReading);
   return {
-    deepestReading: Math.max(-1, ...steps.map(({ depth }) => depth)),
+    deepestReading,
     stepCount: steps.length,
     lookaheadStepCount: steps.filter(({ depth }) => depth >= 1).length,
-    deepStepCount: countDeepSteps(steps),
+    followStepCount: steps.filter(({ depth }) => depth >= 2).length,
     heaviestSpotWeight: Math.max(
       0,
       ...lightestSpots.map(({ weight }) => weight),
@@ -86,8 +91,8 @@ export function summarizePackingPuzzleReading(
       (sum, { weight }) => sum + weight,
       0,
     ),
-    settledBeforeStall:
-      pieceCount - (firstStall?.remainingPieceCount ?? stuckPieceCount),
+    settledBeforeDeepest:
+      pieceCount - (firstDeepest?.remainingPieceCount ?? stuckPieceCount),
     widestSpotCandidateCount: Math.max(
       0,
       ...lightestSpots.map(({ candidateCount }) => candidateCount),
@@ -96,8 +101,20 @@ export function summarizePackingPuzzleReading(
   };
 }
 
-function countDeepSteps(steps: PackingPuzzleReadingTrace["steps"]): number {
-  return steps.filter(({ depth }) => depth >= 2).length;
+function getDeepestReading(steps: PackingPuzzleReadingTrace["steps"]): number {
+  return Math.max(-1, ...steps.map(({ depth }) => depth));
+}
+
+/** 1個先までの読みで解ける盤面は、見落とさない人が読んでも深さが変わらないので、読み直さない。 */
+function getKeenDeepestReading(
+  board: PackingPuzzleReadingBoard,
+  deepestReading: number,
+): number {
+  return deepestReading <= 1
+    ? deepestReading
+    : getDeepestReading(
+        tracePackingPuzzleHumanSolve(board, keenPackingPuzzleReader).steps,
+      );
 }
 
 /** 答えの格子だけから、答えの数を数え直して読み解く。 */
@@ -123,6 +140,7 @@ export function analyzePackingPuzzleDifficulty(
     return { status: "unsupported" };
   }
 
+  const reading = summarizePackingPuzzleReading(trace, board.pieceCount);
   const { frame } = solvedGrid;
   return {
     status: "analyzed",
@@ -134,10 +152,8 @@ export function analyzePackingPuzzleDifficulty(
       solutionNodeCount: nodeCount,
     },
     reading: {
-      ...summarizePackingPuzzleReading(trace, board.pieceCount),
-      sequentialDeepStepCount: countDeepSteps(
-        tracePackingPuzzleHumanSolve(board, "lightest-first").steps,
-      ),
+      ...reading,
+      keenDeepestReading: getKeenDeepestReading(board, reading.deepestReading),
     },
     expectedMistakeCount,
   };

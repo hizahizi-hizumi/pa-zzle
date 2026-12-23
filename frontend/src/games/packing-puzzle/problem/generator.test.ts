@@ -1,46 +1,21 @@
-import {
-  assessPackingPuzzleDifficulty,
-  listPackingPuzzleCandidateConditions,
-  type PackingPuzzleDifficulty,
-} from "@/games/packing-puzzle/difficulty";
-import researchCases from "@/games/packing-puzzle/problem/generation/research-difficulty-cases.json";
+import researchCases from "@/games/packing-puzzle/problem/generation/research-candidate-cases.json";
 import {
   drawPackingPuzzleInitialRotations,
   generatePackingPuzzleCandidate,
 } from "@/games/packing-puzzle/problem/generator";
 
-function generate(level: string, candidateNumber: number, seed: string) {
-  const conditions = listPackingPuzzleCandidateConditions(
-    level as PackingPuzzleDifficulty,
-  );
-  return generatePackingPuzzleCandidate(
-    seed,
-    conditions[candidateNumber % conditions.length]!,
-  );
-}
-
 describe("generatePackingPuzzleCandidate", () => {
-  test("調査の期待値と、候補ごとの採否・レベル・答えの格子が一致すること", () => {
-    const results = researchCases.cases.map(
-      ({ level, candidateNumber, seed }) => {
-        const result = generate(level, candidateNumber, seed);
-        if (result.status === "rejected") {
-          return { seed, outcome: result.status };
-        }
-        const assessment = assessPackingPuzzleDifficulty(
-          result.difficultyAnalysis,
-        );
-        return {
-          seed,
-          outcome:
-            assessment.status === "classified"
-              ? `level-${assessment.difficulty}`
-              : assessment.status,
-          // 調査は、答えが1つでない候補の格子を残していない。
-          ...(assessment.status !== "invalid" && { grid: result.grid }),
-        };
-      },
-    );
+  test("調査の期待値と、候補ごとの採否と答えの格子が一致すること", () => {
+    const results = researchCases.cases.map(({ seed, conditions }) => {
+      const result = generatePackingPuzzleCandidate(seed, conditions);
+      if (result.status === "rejected") {
+        return { seed, outcome: "rejected" };
+      }
+      // 調査は、答えが1つでない候補の格子を残していない。
+      return result.difficultyAnalysis.status === "invalid"
+        ? { seed, outcome: "invalid" }
+        : { seed, outcome: "single-solution", grid: result.grid };
+    });
 
     expect(results).toEqual(
       researchCases.cases.map(({ seed, outcome, grid }) => ({

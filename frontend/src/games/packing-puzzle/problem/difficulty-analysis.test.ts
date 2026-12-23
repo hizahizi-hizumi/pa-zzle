@@ -5,17 +5,11 @@ import {
 } from "@/games/packing-puzzle/problem/difficulty-analysis";
 import { tracePackingPuzzleHumanSolve } from "@/games/packing-puzzle/problem/generation/human-solver";
 import { createPackingPuzzleReadingBoard } from "@/games/packing-puzzle/problem/generation/reading-board";
-import researchCases from "@/games/packing-puzzle/problem/generation/research-difficulty-cases.json";
+import readingCases from "@/games/packing-puzzle/problem/generation/reading-cases.json";
 import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
 
-const readableCases = researchCases.cases.flatMap(
-  ({ grid, reading, ...rest }) =>
-    grid === undefined || reading === undefined
-      ? []
-      : [{ ...rest, grid, reading }],
-);
-const solvedCases = readableCases.filter(
-  ({ outcome }) => outcome !== "unsupported",
+const solvedCases = readingCases.cases.filter(
+  ({ stuckPieceCount }) => stuckPieceCount === 0,
 );
 
 function mirrorGrid(grid: string): string {
@@ -26,8 +20,8 @@ function mirrorGrid(grid: string): string {
 }
 
 describe("summarizePackingPuzzleReading", () => {
-  test("読み切れない盤面も含めて、調査の読むモデルと同じ特徴になること", () => {
-    const summaries = readableCases.map(({ grid }) => {
+  test("読み切れない盤面も含めて、固定した値と同じ特徴になること", () => {
+    const summaries = readingCases.cases.map(({ grid }) => {
       const board = createPackingPuzzleReadingBoard(
         parsePackingPuzzleGrid(grid),
       );
@@ -39,31 +33,27 @@ describe("summarizePackingPuzzleReading", () => {
     });
 
     expect(summaries).toEqual(
-      readableCases.map(({ stuckPieceCount, reading }) => ({
+      readingCases.cases.map(({ stuckPieceCount, reading }) => ({
         stuckPieceCount,
-        reading: expect.objectContaining(reading),
+        reading,
       })),
     );
   });
 });
 
 describe("analyzePackingPuzzleDifficulty", () => {
-  test("誤りの期待値と、1個ずつ置いて数えた2手先以上の回数が、調査と一致すること", () => {
-    const analyses = solvedCases.map(({ grid }) =>
-      analyzePackingPuzzleDifficulty(parsePackingPuzzleGrid(grid)),
-    );
+  test("読み切れる盤面の、見落とさない人の読みの深さが、固定した値と一致すること", () => {
+    const depths = solvedCases.map(({ grid }) => {
+      const analysis = analyzePackingPuzzleDifficulty(
+        parsePackingPuzzleGrid(grid),
+      );
+      return analysis.status === "analyzed"
+        ? analysis.reading.keenDeepestReading
+        : null;
+    });
 
-    expect(analyses).toEqual(
-      solvedCases.map(({ expectedMistakeCount, sequentialDeepStepCount }) =>
-        expect.objectContaining({
-          status: "analyzed",
-          expectedMistakeCount,
-          // 調査は、レベル4に当たりうる盤面だけで数えている。
-          ...(sequentialDeepStepCount !== null && {
-            reading: expect.objectContaining({ sequentialDeepStepCount }),
-          }),
-        }),
-      ),
+    expect(depths).toEqual(
+      solvedCases.map(({ keenDeepestReading }) => keenDeepestReading),
     );
   });
 
@@ -74,8 +64,9 @@ describe("analyzePackingPuzzleDifficulty", () => {
       { status: "invalid", reason: "multiple-solutions" },
     ],
     [
-      "3手先まで読んでも置き場所を絞れない格子",
-      readableCases.find(({ outcome }) => outcome === "unsupported")!.grid,
+      "上限まで読んでも置き場所を絞れない格子",
+      readingCases.cases.find(({ stuckPieceCount }) => stuckPieceCount > 0)!
+        .grid,
       { status: "unsupported" },
     ],
   ] as const;
@@ -97,9 +88,7 @@ describe("analyzePackingPuzzleDifficulty", () => {
         const analysis = analyzePackingPuzzleDifficulty(
           parsePackingPuzzleGrid(rows),
         );
-        return analysis.status === "analyzed"
-          ? { ...analysis.reading, sequentialDeepStepCount: undefined }
-          : null;
+        return analysis.status === "analyzed" ? analysis.reading : null;
       }),
     );
 

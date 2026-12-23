@@ -18,12 +18,17 @@ import {
   measurePackingPuzzleReadingWorkload,
   type PackingPuzzleDifficultyAnalysis,
 } from "@/games/packing-puzzle/problem/difficulty-analysis";
+import { tracePackingPuzzleHumanSolve } from "@/games/packing-puzzle/problem/generation/human-solver";
 import {
   type PackingPuzzleTrialSpot,
   packingPuzzleTrialSpots,
   playPackingPuzzleByTrial,
 } from "@/games/packing-puzzle/problem/generation/naive-solver";
-import { createPackingPuzzleReadingBoard } from "@/games/packing-puzzle/problem/generation/reading-board";
+import {
+  createPackingPuzzleReadingBoard,
+  hasCell,
+  type PackingPuzzleReadingBoard,
+} from "@/games/packing-puzzle/problem/generation/reading-board";
 import {
   drawPackingPuzzleInitialRotations,
   generatePackingPuzzleCandidate,
@@ -47,6 +52,9 @@ import { createInitialPackingPuzzleState } from "@/games/packing-puzzle/puzzle/b
 import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
 import {
   countPackingPuzzleOrientations,
+  createPackingPuzzleShape,
+  getPackingPuzzleRotationKey,
+  type PackingPuzzleShape,
   rotatePackingPuzzleShape,
 } from "@/games/packing-puzzle/puzzle/shape";
 import {
@@ -64,8 +72,8 @@ import {
 } from "./packing-puzzle-pool-arrangement";
 
 const defaultPerLevel = 500;
-/** 1つの流れで調べる候補の上限。要る見込み（最も多いレベル5の 8×8 で約7万）の2倍。 */
-const candidateLimit = 140_000;
+/** 1つの流れで調べる候補の上限。要る見込み（最も多いレベル5の 8×8）の2倍ほど。 */
+const candidateLimit = 500_000;
 
 const usage = `Usage: bun run generate:packing-puzzle-pool -- [options]
 
@@ -507,12 +515,12 @@ const featureColumns = [
     "見て分からない所の数",
     ({ analysis }) => analysis.reading.lookaheadStepCount,
   ],
-  ["2手先以上の所の数", ({ analysis }) => analysis.reading.deepStepCount],
+  ["2個先以上の所の数", ({ analysis }) => analysis.reading.followStepCount],
   ["重さの最大", ({ analysis }) => analysis.reading.heaviestSpotWeight],
   ["重さの合計", ({ analysis }) => analysis.reading.imaginedPlacementCount],
   ["狭い所の候補", ({ analysis }) => analysis.reading.widestSpotCandidateCount],
   ["一目で決まる割合", ({ analysis }) => analysis.reading.glanceRatio],
-  ["最初に止まるまで", ({ analysis }) => analysis.reading.settledBeforeStall],
+  ["最も深い読みまで", ({ analysis }) => analysis.reading.settledBeforeDeepest],
   [
     "誤り ÷ ピース",
     ({ analysis }) => analysis.expectedMistakeCount / analysis.scale.pieceCount,
@@ -725,6 +733,40 @@ function listEntryFailures(
   );
 }
 
+/** 解く手順の指紋。読みの段と、そこで決まるピースの形を、決まる順に並べる。枠や置き場所の違いは入れない。 */
+function describeSolvingOrder(grid: string): string {
+  const board = createPackingPuzzleReadingBoard(parsePackingPuzzleGrid(grid));
+  return tracePackingPuzzleHumanSolve(board)
+    .steps.map(({ depth, spots }) => {
+      const shapeKeys = spots.map(({ placement }) =>
+        getPackingPuzzleRotationKey(getPlacementShape(board, placement)),
+      );
+      return `${depth}:${shapeKeys.toSorted().join(",")}`;
+    })
+    .join("|");
+}
+
+function getPlacementShape(
+  {
+    rowCount,
+    columnCount,
+    placementLows,
+    placementHighs,
+  }: PackingPuzzleReadingBoard,
+  placement: number,
+): PackingPuzzleShape {
+  return createPackingPuzzleShape(
+    Array.from({ length: rowCount * columnCount }, (_, cell) => cell)
+      .filter((cell) =>
+        hasCell(placementLows[placement]!, placementHighs[placement]!, cell),
+      )
+      .map((cell) => ({
+        row: Math.floor(cell / columnCount),
+        column: cell % columnCount,
+      })),
+  );
+}
+
 /** 同じレベルの全部の組を見て、枠の数・重なり・並びを確かめ、続く問題の似かたを出す。 */
 function listLevelFailures(
   id: PackingPuzzleDifficulty,
@@ -765,8 +807,9 @@ function listLevelFailures(
     (problem, index) =>
       index > 0 && looksSimilarPackingPuzzle(problem, problems[index - 1]!),
   ).length;
+  const solvingOrders = problems.map(({ grid }) => describeSolvingOrder(grid));
   console.log(
-    `L${id}: ${problems.length}問、重なる組 ${duplicateCount}、直前の問題と似ている ${similarCount}問、除いたマス ${countBy(problems, ({ closedCellCount }) => String(closedCellCount))}、穴 ${countBy(problems, ({ holeCount }) => String(holeCount))}`,
+    `L${id}: ${problems.length}問、重なる組 ${duplicateCount}、解く手順の指紋がほかと同じ ${solvingOrders.length - new Set(solvingOrders).size}問、直前の問題と似ている ${similarCount}問、除いたマス ${countBy(problems, ({ closedCellCount }) => String(closedCellCount))}、穴 ${countBy(problems, ({ holeCount }) => String(holeCount))}`,
   );
   return failures;
 }
@@ -906,7 +949,7 @@ const trialPlaceLimitRatio = 20;
 
 const trialSpotLabels = {
   narrowest: "候補が最も少ない所",
-  corner: "くぼみ・角",
+  nook: "くぼみ・角",
   first: "左上から",
   random: "でたらめな所",
 } as const satisfies Record<PackingPuzzleTrialSpot, string>;

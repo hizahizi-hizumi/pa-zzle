@@ -358,3 +358,46 @@ export function findNarrowestCell(
   }
   return narrowest;
 }
+
+/**
+ * くぼみや角。周りの空きが最も少ない空きマスを選び、同じなら、見て分かる置き方を除いた残りが少ないほう、番号の小さいほうを選ぶ。
+ * `placements` はそこに残る置き方で、行き詰まっていれば空。
+ */
+export function findNook(
+  board: PackingPuzzleReadingBoard,
+  position: PackingPuzzleReadingPosition,
+): { cell: number; placements: Uint16Array } {
+  const { rowCount, columnCount } = board;
+  const { low, high, candidates } = position;
+  let fewestOpenNeighborCount = Number.POSITIVE_INFINITY;
+  let nooks: number[] = [];
+  for (let cell = 0; cell < rowCount * columnCount; cell += 1) {
+    if (!hasCell(low, high, cell)) {
+      continue;
+    }
+    const column = cell % columnCount;
+    const openNeighborCount = [
+      cell >= columnCount && hasCell(low, high, cell - columnCount),
+      cell + columnCount < rowCount * columnCount &&
+        hasCell(low, high, cell + columnCount),
+      column > 0 && hasCell(low, high, cell - 1),
+      column < columnCount - 1 && hasCell(low, high, cell + 1),
+    ].filter(Boolean).length;
+    if (openNeighborCount < fewestOpenNeighborCount) {
+      fewestOpenNeighborCount = openNeighborCount;
+      nooks = [cell];
+    } else if (openNeighborCount === fewestOpenNeighborCount) {
+      nooks.push(cell);
+    }
+  }
+  return nooks
+    .map((cell) => ({
+      cell,
+      placements: listCandidatesOnCell(board, candidates, cell).filter(
+        (placement) => !leavesUnfillableGap(board, position, placement),
+      ),
+    }))
+    .reduce((fewest, nook) =>
+      nook.placements.length < fewest.placements.length ? nook : fewest,
+    );
+}

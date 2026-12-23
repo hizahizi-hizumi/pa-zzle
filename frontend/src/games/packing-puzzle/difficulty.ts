@@ -14,13 +14,14 @@ export type PackingPuzzleDifficulty = DifficultyLevel;
 /** 枠の短い辺と長い辺のマスの数。 */
 type FrameSize = readonly [shorter: number, longer: number];
 
-/** `expectedMistakeRate` は、先を読まずに試す人の誤りの期待値を、ピースの数で割ったもの。ほかは `PackingPuzzleReadingFeatures` を参照。 */
+/** `expectedMistakeRate` は、先を読まずにくぼみから試す人の誤りの期待値を、ピースの数で割ったもの。ほかは `PackingPuzzleReadingFeatures` を参照。 */
 type PackingPuzzleLevelRanges = {
   deepestReading: NumericRange;
-  deepStepCount: NumericRange;
-  sequentialDeepStepCount: NumericRange;
+  keenDeepestReading: NumericRange;
+  followStepCount: NumericRange;
   heaviestSpotWeight: NumericRange;
-  settledBeforeStall: NumericRange;
+  imaginedPlacementCount: NumericRange;
+  settledBeforeDeepest: NumericRange;
   widestSpotCandidateCount: NumericRange;
   stepCount: NumericRange;
   expectedMistakeRate: NumericRange;
@@ -52,12 +53,12 @@ function between(minimum: number, maximum: number): NumericRange {
 }
 
 /**
- * L1〜L4 は、上がるたびに要る読みの種類が1つ増える（見て分かる → 1手先 → 2手先 → 3手先）。
- * L5 は種類ではなく回数で分け、2手先以上の読みが2回以上要る。
+ * 上がるたびに、要る読みの種類が1つ増える（見て分かる → 1個先 → 2個先 → 一本道 → 枝分かれ）。
+ * - レベル3〜5 は、見落とさずに先まで追う人が読んでも同じ種類の読みが要る盤面だけにする。
+ * - レベル5 は、始めから枝分かれを比べないと何も決まらず、1つ見つけてもまた止まる盤面だけにする。
  * - 枠の広さは許す範囲で、隣のレベルと1つ重ねる。
- * - 1か所の重さの上限は、読みは浅くても何十通りも調べる所のある盤面を外すために置く。
- * - 誤りの期待値の下限は、読まなくても試すだけで早く埋まる盤面を上のレベルに入れないために置く。
- * - L4 は、置く順の数え方を変えると2手先以上が2回になり L5 に寄る盤面を外す。
+ * - 重さの上限は、1か所に何十通りも調べる所のある盤面と、同じレベルの中で飛び抜けて長くかかる盤面を外すために置く。
+ * - 誤りの期待値は、読まなくても試すだけで早く埋まる盤面を上のレベルに入れず、試しにくすぎる盤面を下のレベルに入れないために幅を置く。
  * 境界は人間の実プレイで確かめる前の暫定値。
  */
 export const packingPuzzleLevelCombinations = {
@@ -67,14 +68,15 @@ export const packingPuzzleLevelCombinations = {
       [5, 6],
     ],
     deepestReading: exactly(0),
-    deepStepCount: exactly(0),
-    sequentialDeepStepCount: unbounded,
+    keenDeepestReading: exactly(0),
+    followStepCount: exactly(0),
     heaviestSpotWeight: exactly(0),
-    settledBeforeStall: unbounded,
+    imaginedPlacementCount: exactly(0),
+    settledBeforeDeepest: unbounded,
     widestSpotCandidateCount: atMost(8),
     // 始めの盤面で全部が決まり、順に埋める所が残らない盤面を外す。
     stepCount: atLeast(2),
-    expectedMistakeRate: unbounded,
+    expectedMistakeRate: atMost(0.6),
   },
   "2": {
     frameSizes: [
@@ -82,13 +84,14 @@ export const packingPuzzleLevelCombinations = {
       [6, 6],
     ],
     deepestReading: exactly(1),
-    deepStepCount: exactly(0),
-    sequentialDeepStepCount: unbounded,
-    heaviestSpotWeight: between(1, 6),
-    settledBeforeStall: atMost(3),
+    keenDeepestReading: exactly(1),
+    followStepCount: exactly(0),
+    heaviestSpotWeight: between(2, 10),
+    imaginedPlacementCount: between(2, 12),
+    settledBeforeDeepest: atMost(3),
     widestSpotCandidateCount: unbounded,
     stepCount: unbounded,
-    expectedMistakeRate: unbounded,
+    expectedMistakeRate: between(0.3, 2),
   },
   "3": {
     frameSizes: [
@@ -96,13 +99,14 @@ export const packingPuzzleLevelCombinations = {
       [6, 7],
     ],
     deepestReading: exactly(2),
-    deepStepCount: atLeast(1),
-    sequentialDeepStepCount: unbounded,
-    heaviestSpotWeight: between(2, 12),
-    settledBeforeStall: atMost(2),
+    keenDeepestReading: exactly(2),
+    followStepCount: atLeast(1),
+    heaviestSpotWeight: between(4, 18),
+    imaginedPlacementCount: between(4, 24),
+    settledBeforeDeepest: atMost(2),
     widestSpotCandidateCount: unbounded,
     stepCount: unbounded,
-    expectedMistakeRate: atLeast(0.5),
+    expectedMistakeRate: between(1, 3.2),
   },
   "4": {
     frameSizes: [
@@ -111,27 +115,29 @@ export const packingPuzzleLevelCombinations = {
       [7, 8],
     ],
     deepestReading: exactly(3),
-    deepStepCount: exactly(1),
-    sequentialDeepStepCount: exactly(1),
-    heaviestSpotWeight: between(4, 16),
-    settledBeforeStall: atMost(2),
+    keenDeepestReading: exactly(3),
+    followStepCount: atLeast(1),
+    heaviestSpotWeight: between(8, 28),
+    imaginedPlacementCount: between(12, 48),
+    settledBeforeDeepest: atMost(2),
     widestSpotCandidateCount: unbounded,
     stepCount: unbounded,
-    expectedMistakeRate: atLeast(1),
+    expectedMistakeRate: between(2, 6),
   },
   "5": {
     frameSizes: [
       [7, 8],
       [8, 8],
     ],
-    deepestReading: exactly(3),
-    deepStepCount: atLeast(2),
-    sequentialDeepStepCount: unbounded,
-    heaviestSpotWeight: between(6, 24),
-    settledBeforeStall: atMost(1),
+    deepestReading: exactly(4),
+    keenDeepestReading: exactly(4),
+    followStepCount: atLeast(2),
+    heaviestSpotWeight: between(12, 40),
+    imaginedPlacementCount: between(28, 84),
+    settledBeforeDeepest: exactly(0),
     widestSpotCandidateCount: unbounded,
     stepCount: unbounded,
-    expectedMistakeRate: atLeast(2),
+    expectedMistakeRate: between(4, 14),
   },
 } as const satisfies Record<
   PackingPuzzleDifficulty,
@@ -181,10 +187,11 @@ export function assessPackingPuzzleDifficulty(
       Math.max(scale.rowCount, scale.columnCount),
     ],
     deepestReading: reading.deepestReading,
-    deepStepCount: reading.deepStepCount,
-    sequentialDeepStepCount: reading.sequentialDeepStepCount,
+    keenDeepestReading: reading.keenDeepestReading,
+    followStepCount: reading.followStepCount,
     heaviestSpotWeight: reading.heaviestSpotWeight,
-    settledBeforeStall: reading.settledBeforeStall,
+    imaginedPlacementCount: reading.imaginedPlacementCount,
+    settledBeforeDeepest: reading.settledBeforeDeepest,
     widestSpotCandidateCount: reading.widestSpotCandidateCount,
     stepCount: reading.stepCount,
     expectedMistakeRate: expectedMistakeCount / scale.pieceCount,
@@ -199,7 +206,7 @@ export function assessPackingPuzzleDifficulty(
 
 /**
  * レベルの枠の広さ（`frameSizes` と同じ並び）ごとの、枠から除くマスの数。枠の広さの1〜2割を3段階で除く。
- * 上のレベルほど多く除くのは、ピースが増えると答えが1つに決まりにくくなるため。
+ * 広い枠ほど多く除くのは、ピースが増えると答えが1つに決まりにくくなるため。
  */
 const closedCellCountsByLevel = {
   "1": [
@@ -211,11 +218,11 @@ const closedCellCountsByLevel = {
     [4, 5, 7],
   ],
   "3": [
-    [4, 6, 7],
+    [4, 5, 6],
     [5, 7, 8],
   ],
   "4": [
-    [6, 8, 9],
+    [5, 7, 8],
     [7, 9, 11],
     [8, 10, 12],
   ],

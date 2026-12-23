@@ -21,9 +21,10 @@ type PackingPuzzleSolutionCount = {
   exceededNodeLimit: boolean;
 };
 
-/** 入る置き方が最も少ないマスから埋めて、答えの数を2つまで数える。 */
+/** 入る置き方が最も少ないマスから埋めて、答えの数を2つまで数える。調べた局面が `nodeLimit` を超えたら打ち切る。 */
 export function countPackingPuzzleSolutions(
   board: PackingPuzzleReadingBoard,
+  nodeLimit = SOLUTION_NODE_LIMIT,
 ): PackingPuzzleSolutionCount {
   let solutionCount = 0;
   let nodeCount = 0;
@@ -35,7 +36,7 @@ export function countPackingPuzzleSolutions(
       return solutionCount >= solutionLimit;
     }
     nodeCount += 1;
-    if (nodeCount > SOLUTION_NODE_LIMIT) {
+    if (nodeCount > nodeLimit) {
       return true;
     }
     const cell = findNarrowestCell(board, position);
@@ -61,6 +62,6 @@ export function countPackingPuzzleSolutions(
   return {
     solutionCount,
     nodeCount,
-    exceededNodeLimit: nodeCount > SOLUTION_NODE_LIMIT,
+    exceededNodeLimit: nodeCount > nodeLimit,
   };
 }

@@ -1,6 +1,7 @@
 import {
   createInitialReadingPosition,
   findNarrowestCell,
+  findNook,
   hasCell,
   isFilledPosition,
   leavesUnfillableGap,
@@ -14,13 +15,13 @@ import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 /**
  * 次に埋める所の選び方。
  * - `narrowest`: 入る置き方が最も少ないマス。全部の置き方を数えるので、人の試し方より賢い。
- * - `corner`: 周りの空きが最も少ないマス（くぼみや角）。
+ * - `nook`: くぼみや角（{@link findNook}）。
  * - `first`: 左上から最初の空きマス。
  * - `random`: でたらめな空きマス。
  */
 export const packingPuzzleTrialSpots = [
   "narrowest",
-  "corner",
+  "nook",
   "first",
   "random",
 ] as const;
@@ -58,22 +59,8 @@ function pickSpot(
       return cells[0]!;
     case "random":
       return pickProblemValue(cells, random);
-    case "corner": {
-      const { columnCount } = board;
-      const empty = new Set(cells);
-      const openNeighborCounts = cells.map(
-        (cell) =>
-          [
-            cell - columnCount,
-            cell + columnCount,
-            ...(cell % columnCount > 0 ? [cell - 1] : []),
-            ...(cell % columnCount < columnCount - 1 ? [cell + 1] : []),
-          ].filter((neighbor) => empty.has(neighbor)).length,
-      );
-      return cells[
-        openNeighborCounts.indexOf(Math.min(...openNeighborCounts))
-      ]!;
-    }
+    case "nook":
+      return findNook(board, position).cell;
   }
 }
 

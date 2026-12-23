@@ -44,7 +44,7 @@ describe("playPackingPuzzleByTrial", () => {
   test("上限を超えて置くなら、解けなかったことにすること", () => {
     const { solved } = playPackingPuzzleByTrial(
       board,
-      "corner",
+      "nook",
       createProblemSeededRandom("trial"),
       board.pieceCount - 1,
     );

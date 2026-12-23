@@ -8,6 +8,10 @@ import {
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { packingPuzzleCatalogEntry } from "@/app/game-integration/packing-puzzle/packing-puzzle-catalog-entry";
+import {
+  listPackingPuzzlePoolEntries,
+  toPackingPuzzlePooledProblem,
+} from "@/games/packing-puzzle/problem/problem-pool";
 import { testPlayUrl } from "@/testing/play-url";
 import { PackingPuzzlePlayView } from "@/views/PackingPuzzlePlayView";
 
@@ -43,6 +47,10 @@ function renderAt(path: string): void {
 
 describe("PackingPuzzlePlayView", () => {
   describe("レベル 5 の問題の場合", () => {
+    const { workload } = toPackingPuzzlePooledProblem(
+      listPackingPuzzlePoolEntries("5")[0]!,
+    );
+
     beforeEach(() => {
       renderAt("/puzzles/packing-puzzle/play/5");
     });
@@ -52,7 +60,7 @@ describe("PackingPuzzlePlayView", () => {
         screen.getByRole("group", { name: "詰め込みパズル盤面" }),
       ).getAllByRole("button", { name: /手元$/ });
 
-      expect(pieces).toHaveLength(9);
+      expect(pieces).toHaveLength(workload.pieceCount);
     });
   });
 

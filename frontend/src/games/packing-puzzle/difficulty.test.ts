@@ -21,18 +21,18 @@ const levelFive: Analyzed = {
     solutionNodeCount: 100,
   },
   reading: {
-    deepestReading: 3,
+    deepestReading: 4,
+    keenDeepestReading: 4,
     stepCount: 5,
     lookaheadStepCount: 2,
-    deepStepCount: 2,
-    sequentialDeepStepCount: 2,
-    heaviestSpotWeight: 15,
-    imaginedPlacementCount: 23,
-    settledBeforeStall: 0,
+    followStepCount: 2,
+    heaviestSpotWeight: 30,
+    imaginedPlacementCount: 50,
+    settledBeforeDeepest: 0,
     widestSpotCandidateCount: 26,
     glanceRatio: 0.3,
   },
-  expectedMistakeCount: 27,
+  expectedMistakeCount: 63,
 };
 
 const levelFour: Analyzed = {
@@ -40,12 +40,13 @@ const levelFour: Analyzed = {
   scale: { ...levelFive.scale, columnCount: 7, pieceCount: 8 },
   reading: {
     ...levelFive.reading,
-    lookaheadStepCount: 1,
-    deepStepCount: 1,
-    sequentialDeepStepCount: 1,
-    heaviestSpotWeight: 11,
+    deepestReading: 3,
+    keenDeepestReading: 3,
+    followStepCount: 1,
+    heaviestSpotWeight: 20,
+    imaginedPlacementCount: 26,
   },
-  expectedMistakeCount: 16,
+  expectedMistakeCount: 28,
 };
 
 function withReading(
@@ -57,8 +58,8 @@ function withReading(
 
 describe("assessPackingPuzzleDifficulty", () => {
   const classifiedCases = [
-    ["8×8 で3手先を含む2手先以上が2回", levelFive, "5"],
-    ["7×8 で3手先が1回", levelFour, "4"],
+    ["8×8 で始めから枝分かれを比べ、また止まる", levelFive, "5"],
+    ["7×8 で一本道を追う", levelFour, "4"],
     [
       "縦横を入れ替えた枠",
       {
@@ -83,20 +84,28 @@ describe("assessPackingPuzzleDifficulty", () => {
 
   const unlistedCases = [
     [
-      "1個ずつ置いて数えると2手先以上が2回になる、レベル4の盤面",
-      withReading(levelFour, { sequentialDeepStepCount: 2 }),
+      "見落とさない人なら一本道で解ける、レベル5の盤面",
+      withReading(levelFive, { keenDeepestReading: 3 }),
     ],
     [
       "1か所を絞るのに調べる置き方が多すぎる盤面",
-      withReading(levelFive, { heaviestSpotWeight: 25 }),
+      withReading(levelFive, { heaviestSpotWeight: 41 }),
     ],
     [
-      "始めから見て分かるだけで何個も置ける、レベル5の盤面",
-      withReading(levelFive, { settledBeforeStall: 2 }),
+      "枝分かれを比べる前に1個でも置ける、レベル5の盤面",
+      withReading(levelFive, { settledBeforeDeepest: 1 }),
+    ],
+    [
+      "1つ見つけると残りがほどける、レベル5の盤面",
+      withReading(levelFive, { followStepCount: 1 }),
     ],
     [
       "試すだけで埋まりやすい、レベル5の盤面",
-      { ...levelFive, expectedMistakeCount: 17.5 },
+      { ...levelFive, expectedMistakeCount: 35.9 },
+    ],
+    [
+      "レベル5の半ばより試しにくい、レベル4の盤面",
+      { ...levelFour, expectedMistakeCount: 48.1 },
     ],
     [
       "読みが深くても、レベル4・5 の広さに無い枠の盤面",
@@ -144,8 +153,24 @@ describe("packingPuzzleLevelCombinations", () => {
       combinations.map(({ deepestReading }) => deepestReading.minimum),
     ],
     [
-      "2手先以上の回数",
-      combinations.map(({ deepStepCount }) => deepStepCount.minimum),
+      "見落とさない人にも要る読みの深さ",
+      combinations.map(({ keenDeepestReading }) => keenDeepestReading.minimum),
+    ],
+    [
+      "2個先以上を追う回数",
+      combinations.map(({ followStepCount }) => followStepCount.minimum),
+    ],
+    [
+      "重さの合計の下限",
+      combinations.map(
+        ({ imaginedPlacementCount }) => imaginedPlacementCount.minimum,
+      ),
+    ],
+    [
+      "重さの合計の上限",
+      combinations.map(
+        ({ imaginedPlacementCount }) => imaginedPlacementCount.maximum,
+      ),
     ],
     [
       "1か所の重さの下限",
@@ -154,6 +179,12 @@ describe("packingPuzzleLevelCombinations", () => {
     [
       "1か所の重さの上限",
       combinations.map(({ heaviestSpotWeight }) => heaviestSpotWeight.maximum),
+    ],
+    [
+      "誤りの多さの上限",
+      combinations.map(
+        ({ expectedMistakeRate }) => expectedMistakeRate.maximum,
+      ),
     ],
     [
       "誤りの多さの下限",

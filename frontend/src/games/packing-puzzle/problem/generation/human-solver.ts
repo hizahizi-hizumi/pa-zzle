@@ -12,20 +12,43 @@ import {
 } from "@/games/packing-puzzle/problem/generation/reading-board";
 
 /**
- * 正しくない置き方を外すのに要る読みの深さ。
+ * 正しくない置き方を外すのに要る読み。上ほど浅い。
  * - 0: 見て分かる。置くと、残りのピースのマス数の和で作れない広さの空きが残る。
- * - 1: 1手先。置いた後に、どのピースも入らない所か、置く所の無いピースが残る。
- * - 2・3: 2手先・3手先。置いた後の狭い所で、どれを置いても1つ浅い読みまでで行き詰まる。
+ * - 1: 1個先。置いた後に、見て分かる置き方を除くと、入るもののない所が残る。
+ * - 2: 2個先。置いた後、1通りしか残らない所へ1個を続けて置くと、入るもののない所が残る。
+ * - 3: 一本道。1通りしか残らない所へ2個以上を続けて置くと、入るもののない所が残る。
+ * - 4: 枝分かれ。一本道では行き詰まらず、2通り以上残る所で、どれを置いてもその先の一本道が行き詰まる。
+ * 「所」は、空きマス（そこを覆う置き方）と、残りのピース（置ける所）の2種類。
  */
-type PackingPuzzleReadingDepth = 0 | 1 | 2 | 3;
+export type PackingPuzzleReadingDepth = 0 | 1 | 2 | 3 | 4;
 
-const readingDepths = [0, 1, 2, 3] as const;
+const readingDepths = [0, 1, 2, 3, 4] as const;
 
-/** 頭の中で先を追うときに見る「狭い所」の、入る置き方の数の上限。計算を止めるための値で、人の能力を表さない。 */
-const NARROW_SPOT_LIMIT = 6;
+type PackingPuzzleReader = {
+  /** 外したい置き方に続けて、頭の中で置く数の上限。 */
+  followLimit: number;
+  /** 枝分かれを比べる所の、残る置き方の数の上限。 */
+  branchLimit: number;
+  /** 頭の中の局面でも、1個のピースしか入らない所を見つけ、そのピースをほかの置き場所から除いていくか。 */
+  tracksReservedPieces: boolean;
+};
+
+/** レベルを決める基準の読み方。上限は計算を止めるための値で、人の能力を表さない。 */
+export const standardPackingPuzzleReader: PackingPuzzleReader = {
+  followLimit: 3,
+  branchLimit: 3,
+  tracksReservedPieces: false,
+};
+
+/** 見落とさずに先まで追う人の読み方。基準の読み方で深く見えるだけの盤面を見分けるために使う。 */
+export const keenPackingPuzzleReader: PackingPuzzleReader = {
+  followLimit: 5,
+  branchLimit: 3,
+  tracksReservedPieces: true,
+};
 
 /**
- * 1つの所を絞る読み。`weight` は頭の中で置いてみるピースの数、`lookaheadCount` は見て分からない置き方の数、
+ * 1つの所を絞る読み。`weight` は頭の中で置くピースの数、`lookaheadCount` は頭の中で置いてみる置き方の数、
  * `candidateCount` はその所に入る置き方の数。
  */
 type PackingPuzzleSpotReading = {
@@ -38,33 +61,30 @@ type PackingPuzzleSpotReading = {
 type PackingPuzzleReadingStep = {
   depth: PackingPuzzleReadingDepth;
   remainingPieceCount: number;
-  spots: readonly PackingPuzzleSpotReading[];
+  spots: readonly (PackingPuzzleSpotReading & { placement: number })[];
 };
 
 export type PackingPuzzleReadingTrace = {
   steps: readonly PackingPuzzleReadingStep[];
-  /** 3手先まで読んでも決まる所が無くなったときに、残っているピースの数。 */
+  /** 上限まで読んでも決まる所が無くなったときに、残っているピースの数。 */
   stuckPieceCount: number;
 };
 
-/**
- * - `together`: 決まる所を全部同時に置く。解く順に依らない。
- * - `lightest-first`: 最も軽い所から1個ずつ置く。
- */
-type PackingPuzzleReadingOrder = "together" | "lightest-first";
+/** `weight` は、外したい置き方の後に頭の中で続けて置く数。 */
+type Refutation = { depth: PackingPuzzleReadingDepth; weight: number };
 
-type Refutation = { depth: number; weight: number };
-
-/** 頭の中で置いた後の局面。`readDepth` まで読んでも行き詰まらなければ `refutation` は `null`。 */
+/** 頭の中で置いた後の局面。`candidates` は、見て分かる置き方を除いた残り。 */
 type ImaginedPosition = PackingPuzzleReadingPosition & {
-  readDepth: number;
-  refutation: Refutation | null;
-  narrowSpots: Uint16Array[] | null;
+  hasDeadSpot: boolean;
+  forcedPlacements: readonly number[] | null;
+  /** 一本道で行き詰まるまでに置く数。`searchedFollowCount` 個までに行き詰まらなければ無限大。 */
+  followCount: number;
+  searchedFollowCount: number;
+  /** 枝分かれを比べる読みの重さ。続けて置ける数の上限ごとに求める。 */
+  branchWeights: (number | undefined)[];
 };
 
-const noCandidates = new Uint16Array(0);
-
-type SettledPlacement = PackingPuzzleSpotReading & { placement: number };
+const wordBits = 32;
 
 function compareSpotReadings(
   first: PackingPuzzleSpotReading,
@@ -77,7 +97,10 @@ function compareSpotReadings(
   );
 }
 
-function createReader(board: PackingPuzzleReadingBoard) {
+export function createPackingPuzzleReader(
+  board: PackingPuzzleReadingBoard,
+  { followLimit, branchLimit, tracksReservedPieces }: PackingPuzzleReader,
+) {
   const { placementPieces, placementLows, placementHighs, answerPlacements } =
     board;
   const imagined = new Map<number, Map<number, ImaginedPosition>>();
@@ -86,7 +109,51 @@ function createReader(board: PackingPuzzleReadingBoard) {
     return answerPlacements[placementPieces[placement]!] === placement;
   }
 
-  function hasNoPlace({
+  function listGaplessCandidates(
+    position: PackingPuzzleReadingPosition,
+  ): Uint16Array {
+    return position.candidates.filter(
+      (candidate) => !leavesUnfillableGap(board, position, candidate),
+    );
+  }
+
+  /** 1個のピースしか入らないマスを見つけ、そのピースの、そのマスを覆わない置き方を除く。 */
+  function dropPlacementsOfReservedPieces(
+    candidates: Uint16Array,
+  ): Uint16Array {
+    const piecesByCell = new Uint32Array(wordBits * 2);
+    for (const candidate of candidates) {
+      const piece = 1 << placementPieces[candidate]!;
+      forEachCell(placementLows[candidate]!, 0, (cell) => {
+        piecesByCell[cell]! |= piece;
+      });
+      forEachCell(placementHighs[candidate]!, wordBits, (cell) => {
+        piecesByCell[cell]! |= piece;
+      });
+    }
+    const reservedLows = new Int32Array(board.pieceCount);
+    const reservedHighs = new Int32Array(board.pieceCount);
+    piecesByCell.forEach((pieces, cell) => {
+      if (pieces === 0 || (pieces & (pieces - 1)) !== 0) {
+        return;
+      }
+      const piece = 31 - Math.clz32(pieces);
+      if (cell < wordBits) {
+        reservedLows[piece]! |= 1 << cell;
+      } else {
+        reservedHighs[piece]! |= 1 << (cell - wordBits);
+      }
+    });
+    return candidates.filter((candidate) => {
+      const piece = placementPieces[candidate]!;
+      return (
+        (reservedLows[piece]! & ~placementLows[candidate]!) === 0 &&
+        (reservedHighs[piece]! & ~placementHighs[candidate]!) === 0
+      );
+    });
+  }
+
+  function hasDeadSpot({
     low,
     high,
     remaining,
@@ -125,120 +192,183 @@ function createReader(board: PackingPuzzleReadingBoard) {
     if (known) {
       return known;
     }
-    const leavesGap = leavesUnfillableGap(board, position, placement);
-    const next: ImaginedPosition = {
-      ...(leavesGap
-        ? { low, high, remaining, candidates: noCandidates }
-        : placeOnPosition(board, position, placement)),
-      readDepth: 1,
-      refutation: leavesGap ? { depth: 0, weight: 0 } : null,
-      narrowSpots: null,
-    };
-    if (!leavesGap && !isFilledPosition(next) && hasNoPlace(next)) {
-      next.refutation = { depth: 1, weight: 0 };
+    const placed = placeOnPosition(board, position, placement);
+    let candidates = listGaplessCandidates(placed);
+    while (tracksReservedPieces) {
+      const rest = dropPlacementsOfReservedPieces(candidates);
+      if (rest.length === candidates.length) {
+        break;
+      }
+      candidates = rest;
     }
+    const seen = { ...placed, candidates };
+    const next: ImaginedPosition = {
+      ...seen,
+      hasDeadSpot: !isFilledPosition(seen) && hasDeadSpot(seen),
+      forcedPlacements: null,
+      followCount: Number.POSITIVE_INFINITY,
+      searchedFollowCount: 0,
+      branchWeights: [],
+    };
     byRest.set(innerKey, next);
     return next;
   }
 
-  function listNarrowSpots(position: ImaginedPosition): Uint16Array[] {
-    if (position.narrowSpots) {
-      return position.narrowSpots;
-    }
+  function listPlacementsByPiece({
+    remaining,
+    candidates,
+  }: PackingPuzzleReadingPosition): Uint16Array[] {
+    return Array.from({ length: board.pieceCount }, (_, piece) => piece)
+      .filter((piece) => (remaining & (1 << piece)) !== 0)
+      .map((piece) =>
+        candidates.filter((candidate) => placementPieces[candidate] === piece),
+      );
+  }
+
+  /** `minimum`〜`maximum` 通りの置き方が残る所。同じ置き方が残る所は1つにまとめる。 */
+  function listSpotsBySize(
+    position: PackingPuzzleReadingPosition,
+    minimum: number,
+    maximum: number,
+  ): Uint16Array[] {
     const { low, high, candidates } = position;
-    const counts = countCandidatesByCell(board, candidates);
-    const spots: Uint16Array[] = [];
-    counts.forEach((count, cell) => {
-      if (count > NARROW_SPOT_LIMIT || !hasCell(low, high, cell)) {
-        return;
-      }
-      const spot = listCandidatesOnCell(board, candidates, cell);
-      if (
-        !spots.some(
-          (other) =>
-            other.length === spot.length &&
-            other.every((candidate, index) => candidate === spot[index]),
-        )
-      ) {
-        spots.push(spot);
+    const spots = new Map<string, Uint16Array>();
+    countCandidatesByCell(board, candidates).forEach((count, cell) => {
+      if (count >= minimum && count <= maximum && hasCell(low, high, cell)) {
+        const spot = listCandidatesOnCell(board, candidates, cell);
+        spots.set(spot.join(), spot);
       }
     });
-    position.narrowSpots = spots;
-    return spots;
+    for (const spot of listPlacementsByPiece(position)) {
+      if (spot.length >= minimum && spot.length <= maximum) {
+        spots.set(spot.join(), spot);
+      }
+    }
+    return [...spots.values()];
   }
 
-  /** 狭い所のどれかで、どれを置いても `depth - 1` までの読みで行き詰まるときの、最も軽い読み。 */
-  function refuteAtNarrowSpot(
+  function getForcedPlacements(position: ImaginedPosition): readonly number[] {
+    position.forcedPlacements ??= listSpotsBySize(position, 1, 1).map(
+      ([placement]) => placement!,
+    );
+    return position.forcedPlacements;
+  }
+
+  /** 1通りしか残らない所へ続けて置き、入るもののない所が残るまでに置く数の最小。`limit` 個までに残らなければ無限大。 */
+  function countFollowsToDeadEnd(
     position: ImaginedPosition,
-    depth: number,
-  ): Refutation | null {
-    let lightest: number | null = null;
-    for (const spot of listNarrowSpots(position)) {
+    limit: number,
+  ): number {
+    if (position.hasDeadSpot) {
+      return 0;
+    }
+    if (limit <= 0 || isFilledPosition(position)) {
+      return Number.POSITIVE_INFINITY;
+    }
+    if (
+      position.searchedFollowCount < limit &&
+      position.followCount === Number.POSITIVE_INFINITY
+    ) {
+      let shortest = Number.POSITIVE_INFINITY;
+      for (const placement of getForcedPlacements(position)) {
+        const followCount =
+          1 +
+          countFollowsToDeadEnd(
+            imagine(position, placement),
+            Math.min(limit, shortest - 1) - 1,
+          );
+        shortest = Math.min(shortest, followCount);
+      }
+      position.followCount = shortest;
+      position.searchedFollowCount = limit;
+    }
+    return position.followCount <= limit
+      ? position.followCount
+      : Number.POSITIVE_INFINITY;
+  }
+
+  /**
+   * 残りが `branchLimit` 通りまでの所のどれかで、どれを置いてもその先の一本道が行き詰まるときの、置く数の合計の最小。
+   * 1通りしか残らない所へ続けて置いてから枝分かれを比べてもよい。始めから枝の先までに置く数は `limit` 個まで。
+   */
+  function weighBranches(position: ImaginedPosition, limit: number): number {
+    if (limit <= 0 || isFilledPosition(position)) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const known = position.branchWeights[limit];
+    if (known !== undefined) {
+      return known;
+    }
+    let lightest = Number.POSITIVE_INFINITY;
+    for (const spot of listSpotsBySize(position, 2, branchLimit)) {
       let weight = 0;
       for (const placement of spot) {
-        const refutation = refute(imagine(position, placement), depth - 1);
-        if (refutation === null) {
-          weight = Number.POSITIVE_INFINITY;
-          break;
-        }
-        if (refutation.depth > 0) {
-          weight += 1 + refutation.weight;
-        }
-        if (lightest !== null && weight >= lightest) {
+        weight +=
+          1 + countFollowsToDeadEnd(imagine(position, placement), limit - 1);
+        if (weight >= lightest) {
           break;
         }
       }
-      if (weight < (lightest ?? Number.POSITIVE_INFINITY)) {
-        lightest = weight;
-      }
+      lightest = Math.min(lightest, weight);
     }
-    return lightest === null ? null : { depth, weight: lightest };
-  }
-
-  /** この局面が `depth` までの読みで行き詰まると言えるときの、最も浅い読み。 */
-  function refute(
-    position: ImaginedPosition,
-    depth: number,
-  ): Refutation | null {
-    while (
-      position.refutation === null &&
-      position.readDepth < depth &&
-      !isFilledPosition(position)
-    ) {
-      position.refutation = refuteAtNarrowSpot(
-        position,
-        position.readDepth + 1,
+    for (const placement of getForcedPlacements(position)) {
+      lightest = Math.min(
+        lightest,
+        1 + weighBranches(imagine(position, placement), limit - 1),
       );
-      position.readDepth += 1;
     }
-    const { refutation } = position;
-    return refutation !== null && refutation.depth <= depth ? refutation : null;
+    position.branchWeights[limit] = lightest;
+    return lightest;
   }
 
-  /** 1か所に入る置き方の並び。所は、空きマス（そこを覆う置き方）と、残りのピース（置ける所）の2種類。 */
+  /** `depth` までの読みで、置くと行き詰まると言えるときの、最も浅い読み。 */
+  function refute(
+    position: PackingPuzzleReadingPosition,
+    placement: number,
+    depth: PackingPuzzleReadingDepth,
+  ): Refutation | null {
+    if (leavesUnfillableGap(board, position, placement)) {
+      return { depth: 0, weight: 0 };
+    }
+    if (depth < 1) {
+      return null;
+    }
+    const next = imagine(position, placement);
+    if (next.hasDeadSpot) {
+      return { depth: 1, weight: 0 };
+    }
+    if (depth < 2) {
+      return null;
+    }
+    const followCount = countFollowsToDeadEnd(
+      next,
+      depth === 2 ? 1 : followLimit,
+    );
+    if (followCount !== Number.POSITIVE_INFINITY) {
+      return { depth: followCount === 1 ? 2 : 3, weight: followCount };
+    }
+    if (depth < 4) {
+      return null;
+    }
+    const weight = weighBranches(next, followLimit);
+    return weight === Number.POSITIVE_INFINITY ? null : { depth: 4, weight };
+  }
+
   function listSpots(position: PackingPuzzleReadingPosition): Uint16Array[] {
-    const { low, high, remaining, candidates } = position;
+    const { low, high, candidates } = position;
     const spots: Uint16Array[] = [];
     for (let cell = 0; cell < board.rowCount * board.columnCount; cell += 1) {
       if (hasCell(low, high, cell)) {
         spots.push(listCandidatesOnCell(board, candidates, cell));
       }
     }
-    for (let piece = 0; piece < board.pieceCount; piece += 1) {
-      if ((remaining & (1 << piece)) !== 0) {
-        spots.push(
-          candidates.filter(
-            (candidate) => placementPieces[candidate] === piece,
-          ),
-        );
-      }
-    }
-    return spots;
+    return [...spots, ...listPlacementsByPiece(position)];
   }
 
   function readSpot(
     position: PackingPuzzleReadingPosition,
     spot: Uint16Array,
+    unreserved: ReadonlySet<number>,
     depth: PackingPuzzleReadingDepth,
   ): PackingPuzzleSpotReading | null {
     let weight = 0;
@@ -247,11 +377,12 @@ function createReader(board: PackingPuzzleReadingBoard) {
       if (isAnswer(placement)) {
         continue;
       }
-      const refutation = refute(imagine(position, placement), depth);
+      const refutation = refute(position, placement, depth);
       if (refutation === null) {
         return null;
       }
-      if (refutation.depth > 0) {
+      // ほかの所に取られるピースの置き方は、1個ずつ置いてみなくてもまとめて外せる。
+      if (refutation.depth > 0 && unreserved.has(placement)) {
         weight += 1 + refutation.weight;
         lookaheadCount += 1;
       }
@@ -260,15 +391,20 @@ function createReader(board: PackingPuzzleReadingBoard) {
   }
 
   /** 最も浅い読みで決まる置き方を、ピースごとに最も軽い所の読みを添えて、軽い順に並べる。 */
-  function findSettledPlacements(position: PackingPuzzleReadingPosition): {
-    depth: PackingPuzzleReadingDepth;
-    settled: SettledPlacement[];
-  } | null {
+  function findSettledPlacements(
+    position: PackingPuzzleReadingPosition,
+  ): Pick<PackingPuzzleReadingStep, "depth" | "spots"> | null {
     const spots = listSpots(position);
+    const unreserved = new Set(
+      dropPlacementsOfReservedPieces(listGaplessCandidates(position)),
+    );
     for (const depth of readingDepths) {
-      const lightest = new Map<number, SettledPlacement>();
+      const lightest = new Map<
+        number,
+        PackingPuzzleReadingStep["spots"][number]
+      >();
       for (const spot of spots) {
-        const reading = readSpot(position, spot, depth);
+        const reading = readSpot(position, spot, unreserved, depth);
         if (reading === null) {
           continue;
         }
@@ -281,33 +417,35 @@ function createReader(board: PackingPuzzleReadingBoard) {
       if (lightest.size > 0) {
         return {
           depth,
-          settled: [...lightest.values()].toSorted(
-            (first, second) =>
-              compareSpotReadings(first, second) ||
-              // 同じ軽さなら、置き方のビットを数とみなして小さいものから置く。
-              (placementHighs[first.placement]! >>> 0) -
-                (placementHighs[second.placement]! >>> 0) ||
-              (placementLows[first.placement]! >>> 0) -
-                (placementLows[second.placement]! >>> 0),
-          ),
+          spots: [...lightest.values()].toSorted(compareSpotReadings),
         };
       }
     }
     return null;
   }
 
-  return { findSettledPlacements };
+  return { refute, findSettledPlacements };
+}
+
+function forEachCell(
+  word: number,
+  offset: number,
+  visit: (cell: number) => void,
+): void {
+  for (let bits = word; bits !== 0; bits &= bits - 1) {
+    visit(offset + 31 - Math.clz32(bits & -bits));
+  }
 }
 
 /**
- * 理由をつけて置き場所を1つに絞れる所を、浅い読みから順に探して解く。
+ * 理由をつけて置き場所を1つに絞れる所を、浅い読みから順に探して解く。決まる所は全部同時に置き、解く順に依らせない。
  * 外した置き方は次の回へ覚えておかない（このゲームには印を付ける機能が無いため）。
  */
 export function tracePackingPuzzleHumanSolve(
   board: PackingPuzzleReadingBoard,
-  order: PackingPuzzleReadingOrder = "together",
+  readerOptions: PackingPuzzleReader = standardPackingPuzzleReader,
 ): PackingPuzzleReadingTrace {
-  const reader = createReader(board);
+  const reader = createPackingPuzzleReader(board, readerOptions);
   const steps: PackingPuzzleReadingStep[] = [];
   let position = createInitialReadingPosition(board);
   while (!isFilledPosition(position)) {
@@ -316,19 +454,8 @@ export function tracePackingPuzzleHumanSolve(
     if (found === null) {
       return { steps, stuckPieceCount: remainingPieceCount };
     }
-    const { depth, settled } = found;
-    steps.push({
-      depth,
-      remainingPieceCount,
-      spots: settled.map(({ weight, lookaheadCount, candidateCount }) => ({
-        weight,
-        lookaheadCount,
-        candidateCount,
-      })),
-    });
-    for (const { placement } of order === "together"
-      ? settled
-      : settled.slice(0, 1)) {
+    steps.push({ ...found, remainingPieceCount });
+    for (const { placement } of found.spots) {
       position = placeOnPosition(board, position, placement);
     }
   }
