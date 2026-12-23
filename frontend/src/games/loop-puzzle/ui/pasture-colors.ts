@@ -7,12 +7,13 @@ import type { CSSProperties } from "react";
  * - `shade`: 立っている物が草に落とす影と、草の上で白を見分けるための縁
  * - `post`・`post-top`: 柵の付いていない杭
  * - `fence`・`fence-shade`: 立てた柵と、柵の付いた杭
- * - `cross`: 立てない印の ×。たくさん集まっても、済んだ数字より目立たない濃さにする
+ * - `cross`: 立てない印の ×
  * - `clue` / `clue-settled`: 立てる数の数字と、数が合った数字
  * - `violation` / `violation-ink`: 立てすぎた数字と、枝分かれした杭
  * - `highlight`: 押すと変わる所
  * - `focus`: キーボードの今の杭
  * - `lush`: 囲い終えた中の、青々とした草
+ * - `wool`・`sheep-skin` / `sheep-shade`: 羊と、羊の縁と影
  */
 export const pastureColors = {
   ground: "#e0f0c2",
@@ -33,7 +34,7 @@ export const pastureColors = {
   highlight: "#ffffff",
   focus: "#15300a",
   lush: "#c9ea72",
-  "lush-tuft": "#a9d04f",
+  "sheep-shade": "#a9d04f",
   wool: "#fffdf6",
   "sheep-skin": "#40352f",
 } as const;

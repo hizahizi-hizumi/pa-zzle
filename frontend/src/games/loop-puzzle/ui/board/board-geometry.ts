@@ -13,10 +13,6 @@ export type BoardPoint = { x: number; y: number };
 export const BOARD_MARGIN = 0.3;
 export const BOARD_CORNER_RADIUS = 0.2;
 
-export function getBoardAspectRatio({ columns, rows }: LoopPuzzleGrid): number {
-  return (columns + BOARD_MARGIN * 2) / (rows + BOARD_MARGIN * 2);
-}
-
 /** 余白まで含めた、盤面の絵の外枠。 */
 export function getBoardFrame({ columns, rows }: LoopPuzzleGrid) {
   return {
@@ -25,6 +21,11 @@ export function getBoardFrame({ columns, rows }: LoopPuzzleGrid) {
     width: columns + BOARD_MARGIN * 2,
     height: rows + BOARD_MARGIN * 2,
   };
+}
+
+export function getBoardAspectRatio(grid: LoopPuzzleGrid): number {
+  const { width, height } = getBoardFrame(grid);
+  return width / height;
 }
 
 /** 点に重ねる物を置く正方形の一辺。 */

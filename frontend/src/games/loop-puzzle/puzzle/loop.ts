@@ -110,3 +110,18 @@ export function createLoopPuzzleEnclosingLines(
   }
   return edgeStates;
 }
+
+/** 線が1つの輪になっている盤面で、輪が囲むマスを番号の順に並べる。左端から数えて、線を奇数回またぐマスが輪の中。 */
+export function listLoopPuzzleEnclosedCells(
+  grid: LoopPuzzleGrid,
+  edgeStates: LoopPuzzleEdgeStates,
+): number[] {
+  let enclosed = false;
+  return Array.from({ length: grid.columns * grid.rows }, (_, cell) => {
+    const [, , , leftEdge] = listLoopPuzzleCellEdges(grid, cell);
+    const crossesLine = edgeStates[leftEdge] === "line";
+    enclosed =
+      cell % grid.columns === 0 ? crossesLine : enclosed !== crossesLine;
+    return enclosed ? [cell] : [];
+  }).flat();
+}

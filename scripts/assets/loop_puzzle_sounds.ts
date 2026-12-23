@@ -25,17 +25,17 @@ const SAMPLE_RATE = 48_000;
 const PEAK_LIMIT = 0.95;
 
 /** 叩いた物の部分音。`ratio` は基本の高さに対する倍率、`decayRatio` は基本の減衰に対する倍率。 */
-type Partial = { ratio: number; level: number; decayRatio: number };
+type Overtone = { ratio: number; level: number; decayRatio: number };
 
 /** 両端の自由な木の板。高い部分音ほど早く消え、乾いて聞こえる。 */
-const woodPartials: readonly Partial[] = [
+const woodPartials: readonly Overtone[] = [
   { ratio: 1, level: 1, decayRatio: 1 },
   { ratio: 2.76, level: 0.45, decayRatio: 0.45 },
   { ratio: 5.4, level: 0.18, decayRatio: 0.22 },
 ];
 
 /** 小さな鈴。わずかにずれた2本の低い部分音が、ゆっくりうなる。 */
-const bellPartials: readonly Partial[] = [
+const bellPartials: readonly Overtone[] = [
   { ratio: 1, level: 1, decayRatio: 1 },
   { ratio: 1.006, level: 0.6, decayRatio: 0.9 },
   { ratio: 2.4, level: 0.28, decayRatio: 0.5 },

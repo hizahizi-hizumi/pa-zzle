@@ -11,6 +11,9 @@ import {
   getDotPoint,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 
+/** 杭の点から見た、柵と、柵の付いた杭の足元。 */
+export const FENCE_FOOT = 0.12;
+
 export type FencePost = {
   kind: "post";
   dot: number;
@@ -122,7 +125,7 @@ export function createEnclosurePath(
     const { x, y } = getDotPoint(grid, dot);
     return `${x} ${y}`;
   });
-  return points.length === 0 ? "" : `M${points.join("L")}Z`;
+  return `M${points.join("L")}Z`;
 }
 
 /** 柵が草に落とす影の、柵に沿った `d`。 */

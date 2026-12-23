@@ -1,6 +1,8 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import type { FencePost } from "@/games/loop-puzzle/ui/board/fence-geometry";
-import { FENCE_FOOT } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FenceSectionFigure";
+import {
+  FENCE_FOOT,
+  type FencePost,
+} from "@/games/loop-puzzle/ui/board/fence-geometry";
 import { loopClearParts } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
@@ -23,9 +25,8 @@ const postDriveKeyframes: Keyframe[] = [
   { transform: "translateY(0)" },
 ];
 
-/** 草に打った杭。柵が付くと、柵と同じ白い柱になり、1本の線として目で追える。 */
 export function FencePostFigure({
-  post: { dot, point, fenced },
+  post: { point, fenced },
   boardOpenedRef,
   loopOrder,
 }: FencePostFigureProps) {
@@ -43,7 +44,7 @@ export function FencePostFigure({
   }, [fenced, boardOpenedRef]);
 
   return (
-    <g data-post={dot} transform={`translate(${point.x} ${point.y})`}>
+    <g transform={`translate(${point.x} ${point.y})`}>
       {/* 動きの transform が、置く位置の transform を上書きしないよう分ける。 */}
       <g {...{ [loopClearParts.loopOrder]: loopOrder }}>
         <g ref={pillarRef}>

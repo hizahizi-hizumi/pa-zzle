@@ -88,6 +88,9 @@ export function LoopPuzzleFigure({
 
   useEffect(() => {
     boardOpenedRef.current = true;
+    return () => {
+      boardOpenedRef.current = false;
+    };
   }, []);
 
   function getLoopOrder(piece: FencePiece): number | undefined {
@@ -100,6 +103,9 @@ export function LoopPuzzleFigure({
     }
     return piece.kind === "section" ? order : order + 0.5;
   }
+
+  const highlightsFence =
+    highlightedEdge !== null && edgeStates[highlightedEdge] === "line";
 
   function renderHighlight(edge: number) {
     const [from, to] = getLoopPuzzleEdgeDots(board, edge);
@@ -118,8 +124,8 @@ export function LoopPuzzleFigure({
         strokeLinecap="round"
         // 白い柵の上では白が見えないので、柵は暗くして示す。
         className={
-          edgeStates[edge] === "line"
-            ? "stroke-(--pasture-shade) opacity-45"
+          highlightsFence
+            ? "stroke-(--pasture-shade) opacity-25"
             : "stroke-(--pasture-highlight) opacity-40"
         }
       />
@@ -128,8 +134,6 @@ export function LoopPuzzleFigure({
 
   const highlight =
     highlightedEdge === null ? null : renderHighlight(highlightedEdge);
-  const highlightsFence =
-    highlightedEdge !== null && edgeStates[highlightedEdge] === "line";
 
   return (
     <svg

@@ -59,7 +59,7 @@ export function TouchableRuleExample({
       return "行き止まり";
     }
     // ×は、操作のタブより先にこの例で出ることがある。
-    return hasCross ? "×は引かない印" : undefined;
+    return hasCross ? "×は柵を立てない印" : undefined;
   }
 
   return (

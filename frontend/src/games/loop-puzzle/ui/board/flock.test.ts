@@ -10,14 +10,12 @@ function listFlockCells(rows: readonly string[], enclosed: readonly number[]) {
 }
 
 describe("placeFlock", () => {
-  test("羊を、輪の中の数字の無いマスにだけ置くこと", () => {
-    const enclosed = [0, 1, 2, 4, 5, 6, 8, 9, 10];
+  const enclosed = [0, 1, 2, 4, 5, 6, 8, 9, 10];
+  const openEnclosedCells = [1, 4, 5, 6, 8, 10];
 
+  test("羊を、輪の中の数字の無いマスにだけ置くこと", () => {
     const cells = listFlockCells(["2.1.", "....", ".0..", "...."], enclosed);
 
-    const openEnclosedCells = enclosed.filter(
-      (cell) => ![0, 2, 9].includes(cell),
-    );
     expect(cells.length).toBeGreaterThan(0);
     expect(openEnclosedCells).toEqual(expect.arrayContaining(cells));
   });

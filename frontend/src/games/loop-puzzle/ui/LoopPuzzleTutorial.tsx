@@ -250,7 +250,7 @@ export function LoopPuzzleTutorial({
   ): ReactNode {
     return (
       <span key={cue.kind} className="absolute inset-0 rounded-full">
-        <TutorialCue {...cue} ground="dark" />
+        <TutorialCue {...cue} ground="light" />
       </span>
     );
   }

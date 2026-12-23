@@ -32,7 +32,7 @@ export function SheepFigure({
           cy={0.215}
           rx={0.23}
           ry={0.05}
-          className="fill-(--pasture-lush-tuft)"
+          className="fill-(--pasture-sheep-shade)"
         />
         <path
           d="M-.11 .08V.2M-.03 .1V.21M.05 .1V.21M.12 .08V.2"
@@ -44,7 +44,7 @@ export function SheepFigure({
           d={FLEECE_PATH}
           strokeWidth={0.03}
           strokeLinejoin="round"
-          className="fill-(--pasture-wool) stroke-(--pasture-lush-tuft)"
+          className="fill-(--pasture-wool) stroke-(--pasture-sheep-shade)"
         />
         <g
           transform={headTransforms[pose]}

@@ -55,23 +55,44 @@ afterEach(() => {
 });
 
 describe("LoopPuzzleFigure", () => {
-  test("盤面を開いたときからある柵は動かさず、後から立てた柵だけを動かすこと", () => {
-    stubReducedMotion(false);
-    const { rerender } = render(createFigure(opened));
-    const movedAtOpening = listMovedFences();
-    rerender(createFigure(opened.with(1, "line")));
+  let rerender: ReturnType<typeof render>["rerender"];
 
-    const movedAfterDrawing = listMovedFences();
+  function openBoard({ reducedMotion }: { reducedMotion: boolean }) {
+    stubReducedMotion(reducedMotion);
+    ({ rerender } = render(createFigure(opened), { reactStrictMode: true }));
+  }
 
-    expect(movedAtOpening).toEqual([]);
-    expect(movedAfterDrawing).toEqual(["1"]);
+  describe("柵のある盤面を開いた場合", () => {
+    beforeEach(() => {
+      openBoard({ reducedMotion: false });
+    });
+
+    test("始めからある柵を動かさないこと", () => {
+      const moved = listMovedFences();
+
+      expect(moved).toEqual([]);
+    });
+
+    test("後から立てた柵だけを動かすこと", () => {
+      rerender(createFigure(opened.with(1, "line")));
+
+      const moved = listMovedFences();
+
+      expect(moved).toEqual(["1"]);
+    });
   });
 
-  test("動きを減らす設定では、後から立てた柵も動かさないこと", () => {
-    stubReducedMotion(true);
-    const { rerender } = render(createFigure(opened));
-    rerender(createFigure(opened.with(1, "line")));
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      openBoard({ reducedMotion: true });
+    });
 
-    expect(animate).not.toHaveBeenCalled();
+    test("後から立てた柵も動かさないこと", () => {
+      rerender(createFigure(opened.with(1, "line")));
+
+      const moved = listMovedFences();
+
+      expect(moved).toEqual([]);
+    });
   });
 });

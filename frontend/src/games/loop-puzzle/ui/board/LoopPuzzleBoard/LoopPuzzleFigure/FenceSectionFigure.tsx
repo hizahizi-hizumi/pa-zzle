@@ -1,5 +1,8 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import type { FenceSection } from "@/games/loop-puzzle/ui/board/fence-geometry";
+import {
+  FENCE_FOOT,
+  type FenceSection,
+} from "@/games/loop-puzzle/ui/board/fence-geometry";
 import { loopClearParts } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
@@ -12,10 +15,9 @@ type FenceSectionFigureProps = {
 
 const PICKET_COUNT = 4;
 const PICKET_SPACING = 0.2;
-/** 板の高さの中ほどを杭の点に合わせる、点から見た上端と下端。 */
+/** 板の高さの中ほどを杭の点に合わせる、点から見た上端。 */
 const PICKET_TOP = -0.2;
 const PICKET_SHOULDER = -0.15;
-export const FENCE_FOOT = 0.12;
 /** 縦の柵は板が重なって細く見えるので、板を広げて、横の柵と続けて目で追える太さにする。 */
 const picketHalfWidths = { across: 0.062, down: 0.09 } as const;
 const RAIL_WIDTH = 0.045;

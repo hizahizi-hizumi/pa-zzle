@@ -72,7 +72,7 @@ describe("traceFenceLoop", () => {
   test.each([
     ["最後に変えた所が無い", null],
     ["最後に変えた所が輪に無い", 6],
-  ])("%s場合は、最上段の左から始めること", (_, firstEdge) => {
+  ])("%sなら、最上段の左から始めること", (_, firstEdge) => {
     const { edges } = traceFenceLoop(grid, edgeStates, firstEdge);
 
     expect(edges).toEqual([0, 5, 2, 4]);
@@ -80,13 +80,13 @@ describe("traceFenceLoop", () => {
 });
 
 describe("createEnclosurePath", () => {
-  test("輪の杭を順に結んで、囲いの中を塗る形にすること", () => {
-    const loop = traceFenceLoop(
-      grid,
-      createLoopPuzzleEnclosingLines(grid, [0]),
-      null,
-    );
+  const loop = traceFenceLoop(
+    grid,
+    createLoopPuzzleEnclosingLines(grid, [0]),
+    null,
+  );
 
+  test("輪の杭を順に結んで、囲いの中を塗る形にすること", () => {
     const path = createEnclosurePath(grid, loop);
 
     expect(path).toBe("M1 0L1 1L0 1L0 0Z");

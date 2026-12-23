@@ -27,6 +27,7 @@ import {
   DOT_OVERLAY_SIDE,
   findNearestDot,
   findPressedEdge,
+  getBoardFrame,
   getDotPoint,
   getEdgeCenter,
   INPUT_REACH,
@@ -132,8 +133,7 @@ export function LoopPuzzleBoard({
   const [highlightedEdge, setHighlightedEdge] = useState<number | null>(null);
   const [focusedDot, setFocusedDot] = useState(0);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
-  const width = board.columns + BOARD_MARGIN * 2;
-  const height = board.rows + BOARD_MARGIN * 2;
+  const { width, height } = getBoardFrame(board);
   const outsideReach = INPUT_REACH - BOARD_MARGIN;
 
   // 羊の入った完成の盤面を先に1コマも見せないよう、描く前に演出を始める。

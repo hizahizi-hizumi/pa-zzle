@@ -190,7 +190,7 @@ describe("TouchableRuleExample", () => {
     test("×が何の印かを添えること", () => {
       const caption = readCaption();
 
-      expect(caption).toContain("途中・×は引かない印");
+      expect(caption).toContain("途中・×は柵を立てない印");
     });
   });
 

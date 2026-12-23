@@ -9,6 +9,7 @@ import {
   createLoopPuzzleEnclosingLines,
   getLoopPuzzleLineShape,
   listLoopPuzzleBranchingDots,
+  listLoopPuzzleEnclosedCells,
   listLoopPuzzleLoopEdges,
 } from "@/games/loop-puzzle/puzzle/loop";
 import {
@@ -157,5 +158,19 @@ describe("listLoopPuzzleLoopEdges", () => {
     );
 
     expect(edges).toEqual([]);
+  });
+});
+
+describe("listLoopPuzzleEnclosedCells", () => {
+  test.each([
+    ["1マスだけの輪", [4]],
+    ["くぼみのある輪", [0, 2, 3, 4, 5]],
+    ["盤の右端まで届く輪", [1, 2, 5, 8]],
+  ])("%s が囲むマスを番号の順に並べること", (_, enclosedCells) => {
+    const edgeStates = createLoopPuzzleEnclosingLines(grid, enclosedCells);
+
+    const cells = listLoopPuzzleEnclosedCells(grid, edgeStates);
+
+    expect(cells).toEqual(enclosedCells);
   });
 });
