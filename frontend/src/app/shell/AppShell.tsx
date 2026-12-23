@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrowserTopSurface } from "@/app/shell/AppShell/BrowserTopSurface";
 import { useBrowserSurface } from "@/app/shell/AppShell/use-browser-surface";
 import { useAppBackgroundMusic } from "@/app/shell/app-background-music";
 import { usePrepareAppDecisionSounds } from "@/components/app-decision-sound";
@@ -34,6 +35,7 @@ export function AppShell({
       data-browser-surface={hasContentGround ? undefined : "self"}
       className={`flex min-h-dvh flex-col font-ui ${hasContentGround ? "" : "bg-brand [--muted-foreground:var(--brand-muted-foreground)]"}`}
     >
+      <BrowserTopSurface />
       {hasContentGround ? (
         <BrandIdentityHeader linkToHome />
       ) : (
