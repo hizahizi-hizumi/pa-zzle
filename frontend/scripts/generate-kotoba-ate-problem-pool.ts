@@ -67,7 +67,7 @@ const SELECTION_SEED = "kotoba-ate-pool";
 const usage = `Usage: bun run generate:kotoba-ate-pool [--verify]
 
 答えの一覧の言葉どうしの、最初の1語と答えの組をすべて分類し、レベルごとに ${PER_LEVEL} 問を選ぶ。
-使える答えの少ないレベルから、よく使われる答えを優先して選ぶ。答えと最初の1語は、それぞれ問題集の全体で1回だけ使い、
+使える答えの少ないレベルから、よく使われる答えを優先して選び、最初の1語は残る言葉の数が散るように選ぶ。答えと最初の1語は、それぞれ問題集の全体で1回だけ使い、
 終わりの2文字が同じ答えはレベルごとに ${ENDING_LIMIT} 問までにする。レベルの中は混ぜて、似た答えを ${NEIGHBOR_DISTANCE} 問以内に置かない。
 
   --verify  生成せず、同梱の問題集の全問を、色の判定から別の手順で確かめ直し、分布と解き方ごとの結果を出す`;
@@ -216,7 +216,23 @@ function areAnswersSimilar(word: KotobaAteWord, other: KotobaAteWord): boolean {
   );
 }
 
+/** 残る言葉の数がレベルの範囲に広く散るよう、範囲から無作為に選んだ数に最も近い組を選ぶ。 */
+function pickCandidate(
+  level: KotobaAteDifficulty,
+  candidates: readonly Candidate[],
+  random: ProblemRandom,
+): Candidate | undefined {
+  const { minimum, maximum } = kotobaAteLevelCriteria[level].candidateCount;
+  const aimedCount = minimum + random() * (maximum - minimum);
+  return shuffleProblemValues(candidates, random).toSorted(
+    (left, right) =>
+      Math.abs(left.candidateCount - aimedCount) -
+      Math.abs(right.candidateCount - aimedCount),
+  )[0];
+}
+
 function selectLevel(
+  level: KotobaAteDifficulty,
   candidates: CandidatesByAnswer,
   answers: readonly StudiedAnswer[],
   usedAnswers: Set<KotobaAteWord>,
@@ -235,10 +251,13 @@ function selectLevel(
     ) {
       continue;
     }
-    const candidate = shuffleProblemValues(
-      candidates.get(word) ?? [],
+    const candidate = pickCandidate(
+      level,
+      (candidates.get(word) ?? []).filter(
+        ({ opener }) => !guideWords.has(opener) && !usedOpeners.has(opener),
+      ),
       random,
-    ).find(({ opener }) => !guideWords.has(opener) && !usedOpeners.has(opener));
+    );
     if (candidate === undefined) {
       continue;
     }
@@ -317,6 +336,7 @@ function generate(): void {
     (left, right) => candidates[left].size - candidates[right].size,
   )) {
     const entries = selectLevel(
+      level,
       candidates[level],
       answers,
       usedAnswers,
@@ -586,6 +606,20 @@ function verify(): void {
 
 const NAIVE_PLAY_COUNT = 20;
 
+/** `guessCounts` と `others` から1つずつ取る組のうち、`guessCounts` の方が大きい組の数。同じなら半分と数える。 */
+function countMoreGuesses(
+  guessCounts: readonly number[],
+  others: readonly number[],
+): number {
+  return guessCounts.reduce(
+    (sum, guessCount) =>
+      sum +
+      others.filter((other) => guessCount > other).length +
+      others.filter((other) => guessCount === other).length / 2,
+    0,
+  );
+}
+
 function printStatistics(
   words: readonly KotobaAteWord[],
   guaranteedGuessCounts: Record<KotobaAteDifficulty, readonly number[]>,
@@ -594,6 +628,7 @@ function printStatistics(
   console.log(
     `入れられる回数 ${KOTOBA_ATE_GUESS_LIMIT}。分布は 最小/10%/50%/90%/最大`,
   );
+  let lowerNaive: readonly number[] | null = null;
   for (const level of levels) {
     const entries = listKotobaAtePoolEntries(level);
     const plays = entries.map((entry) => {
@@ -602,16 +637,23 @@ function printStatistics(
       const random = createProblemSeededRandom(
         `kotoba-ate-naive:${entry.opener}/${entry.answer}`,
       );
-      const plainGuessCounts = countKotobaAteCarefulGuesses(table, candidates, {
-        aim: "expected",
-        probesOtherWords: false,
-      });
+      const [plainGuessCounts, plainWorstGuessCounts] = (
+        ["expected", "worst"] as const
+      ).map((aim) =>
+        countKotobaAteCarefulGuesses(table, candidates, {
+          aim,
+          probesOtherWords: false,
+        }),
+      );
       return {
         naive: Array.from({ length: NAIVE_PLAY_COUNT }, () =>
           countKotobaAteNaiveGuesses(table, candidates, answer, random),
         ),
-        plain: plainGuessCounts[candidates.indexOf(answer)]!,
-        plainWorst: Math.max(...plainGuessCounts),
+        plain: plainGuessCounts![candidates.indexOf(answer)]!,
+        plainWorst: Math.min(
+          Math.max(...plainGuessCounts!),
+          Math.max(...plainWorstGuessCounts!),
+        ),
         assessment: classifyKotobaAteProblem(entry, table),
       };
     });
@@ -627,7 +669,7 @@ function printStatistics(
         `レベル${level} ${entries.length}問（分類し直して同じレベル ${plays.filter(({ assessment }) => assessment.status === "classified" && assessment.difficulty === level).length}）`,
         `似た言葉 ${formatDistribution(entries.map(({ lookalikeCount }) => lookalikeCount))} 残る言葉 ${formatDistribution(entries.map(({ candidateCount }) => candidateCount))} 必ず当て終わる回数 ${formatDistribution(guaranteedGuessCounts[level])}`,
         `目安の回数 ${formatCounts(entries.map(({ targetGuessCount }) => targetGuessCount))}`,
-        `見比べずに入れる人 回数以内 ${formatPercentage(naive.filter(isWithinLimit).length, naive.length)} 平均 ${(naive.reduce((sum, count) => sum + count, 0) / naive.length).toFixed(1)}回`,
+        `見比べずに入れる人 回数以内 ${formatPercentage(naive.filter(isWithinLimit).length, naive.length)} 平均 ${(naive.reduce((sum, count) => sum + count, 0) / naive.length).toFixed(1)}回${lowerNaive === null ? "" : `、下のレベルより回数が掛かる割合 ${formatPercentage(countMoreGuesses(naive, lowerNaive), naive.length * lowerNaive.length)}`}`,
         `答えではない言葉を使わずに絞る人 回数以内 ${formatPercentage(plays.filter(({ plain }) => isWithinLimit(plain)).length, plays.length)}、必ずは当て切れない問題 ${formatPercentage(plays.filter(({ plainWorst }) => !isWithinLimit(plainWorst)).length, plays.length)}`,
         `最初の1語の 入っている文字 ${formatCounts(features.map(({ includedKanaCount }) => includedKanaCount))} 場所も合う文字 ${formatCounts(features.map(({ exactKanaCount }) => exactKanaCount))}`,
         `終わりの2文字 ${endings.length}種類 ${endings
@@ -638,6 +680,7 @@ function printStatistics(
           )}、似た答えの最短の間隔 ${Math.min(...listSimilarAnswerDistances(answers))}`,
       ].join("\n  "),
     );
+    lowerNaive = naive;
   }
   const poolText = readFileSync(poolPath);
   const selectionCount = 10_000;
