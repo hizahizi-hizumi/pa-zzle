@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 
 /** 盤面の中の矩形。どの値も、盤面の幅を100とした長さ（cqw）で表す。 */
@@ -13,6 +14,7 @@ export type Make24BoardRect = {
 export const MAKE_24_INGOT_WIDTH = 45.5;
 export const MAKE_24_INGOT_HEIGHT = 34;
 
+const BOARD_WIDTH = 100;
 const HEARTH_PADDING = 3;
 const INGOT_GAP = 3;
 /** 札を並べる列の数。 */
@@ -27,23 +29,37 @@ export const make24MoldRect = {
 
 const firstIngotTop = make24MoldRect.top + make24MoldRect.height + 3.5;
 
-export const make24HearthRect = {
-  left: 0,
-  top: 0,
-  width: 100,
-  height: firstIngotTop + MAKE_24_INGOT_HEIGHT * 2 + INGOT_GAP + HEARTH_PADDING,
-} as const satisfies Make24BoardRect;
+/** 地金の段を重ねた高さ。 */
+function getIngotRowsHeight(cardCount: number): number {
+  const rowCount = Math.ceil(cardCount / MAKE_24_CARD_COLUMN_COUNT);
+  return MAKE_24_INGOT_HEIGHT * rowCount + INGOT_GAP * (rowCount - 1);
+}
+
+export function getMake24HearthRect(cardCount: number): Make24BoardRect {
+  return {
+    left: 0,
+    top: 0,
+    width: BOARD_WIDTH,
+    height: firstIngotTop + getIngotRowsHeight(cardCount) + HEARTH_PADDING,
+  };
+}
 
 const OPERATOR_COUNT = make24Operators.length;
 const OPERATOR_GAP = 3;
 const OPERATOR_WIDTH =
-  (make24HearthRect.width - OPERATOR_GAP * (OPERATOR_COUNT - 1)) /
-  OPERATOR_COUNT;
+  (BOARD_WIDTH - OPERATOR_GAP * (OPERATOR_COUNT - 1)) / OPERATOR_COUNT;
 const OPERATOR_HEIGHT = 14.5;
-const operatorTop = make24HearthRect.height + 3.5;
+
+function getOperatorTop(cardCount: number): number {
+  return getMake24HearthRect(cardCount).height + 3.5;
+}
 
 /** 記号の駒の厚み（下へ出る分）を含む、盤面の高さ。 */
-export const MAKE_24_BOARD_HEIGHT = operatorTop + OPERATOR_HEIGHT + 1;
+export function getMake24BoardHeight(cardCount: number): number {
+  return getOperatorTop(cardCount) + OPERATOR_HEIGHT + 1;
+}
+
+export const MAKE_24_BOARD_HEIGHT = getMake24BoardHeight(MAKE_24_CARD_COUNT);
 
 export function getMake24IngotRect(cardIndex: number): Make24BoardRect {
   const column = cardIndex % MAKE_24_CARD_COLUMN_COUNT;
@@ -56,10 +72,13 @@ export function getMake24IngotRect(cardIndex: number): Make24BoardRect {
   };
 }
 
-export function getMake24OperatorRect(operatorIndex: number): Make24BoardRect {
+export function getMake24OperatorRect(
+  operatorIndex: number,
+  cardCount: number,
+): Make24BoardRect {
   return {
     left: operatorIndex * (OPERATOR_WIDTH + OPERATOR_GAP),
-    top: operatorTop,
+    top: getOperatorTop(cardCount),
     width: OPERATOR_WIDTH,
     height: OPERATOR_HEIGHT,
   };
@@ -95,13 +114,15 @@ const BRICK_JOINT = 1;
 const brickOutset = (INGOT_GAP - BRICK_JOINT) / 2;
 
 /** 熱した目地が見える、煉瓦を敷いた範囲。 */
-export const make24BrickAreaRect = {
-  left: HEARTH_PADDING - brickOutset - BRICK_JOINT,
-  top: firstIngotTop - brickOutset - BRICK_JOINT,
-  width: MAKE_24_INGOT_WIDTH * 2 + INGOT_GAP + (brickOutset + BRICK_JOINT) * 2,
-  height:
-    MAKE_24_INGOT_HEIGHT * 2 + INGOT_GAP + (brickOutset + BRICK_JOINT) * 2,
-} as const satisfies Make24BoardRect;
+export function getMake24BrickAreaRect(cardCount: number): Make24BoardRect {
+  const outset = brickOutset + BRICK_JOINT;
+  return {
+    left: HEARTH_PADDING - outset,
+    top: firstIngotTop - outset,
+    width: MAKE_24_INGOT_WIDTH * 2 + INGOT_GAP + outset * 2,
+    height: getIngotRowsHeight(cardCount) + outset * 2,
+  };
+}
 
 export function getMake24BrickRect(cardIndex: number): Make24BoardRect {
   const { left, top, width, height } = getMake24IngotRect(cardIndex);

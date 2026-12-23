@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 
 type Make24OperatorButtonProps = {
   operator: Make24Operator;
+  /** 記号の段を下に置く、札の置き場所の数。 */
+  cardCount: number;
   selected: boolean;
   /** 先に札を選んでいて、次に記号を押せるか。 */
   ready: boolean;
@@ -23,6 +25,7 @@ type Make24OperatorButtonProps = {
 
 export function Make24OperatorButton({
   operator,
+  cardCount,
   selected,
   ready,
   interactionDisabled,
@@ -37,7 +40,7 @@ export function Make24OperatorButton({
       disabled={interactionDisabled}
       {...getMake24KeyTargetProps({ kind: "operator", index })}
       {...tapHandlers}
-      style={getMake24RectStyle(getMake24OperatorRect(index))}
+      style={getMake24RectStyle(getMake24OperatorRect(index, cardCount))}
       className={cn(
         "absolute flex touch-manipulation select-none items-center justify-center rounded-[1.6cqw] font-bold font-sans text-[9cqw] leading-none outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-(--workshop-ink) focus-visible:outline-offset-2",
         !ready &&
