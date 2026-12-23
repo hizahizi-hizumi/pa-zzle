@@ -50,6 +50,7 @@ function withPayload(overrides: Record<string, unknown>) {
 describe("createLineConnectPlayRecord", () => {
   test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
     const { payload } = record;
+    const hasScore = Object.hasOwn(payload.performance, "score");
 
     expect(payload).toEqual({
       difficulty: "1",
@@ -57,7 +58,7 @@ describe("createLineConnectPlayRecord", () => {
       workload,
       performance,
     });
-    expect(Object.hasOwn(payload.performance, "score")).toBe(false);
+    expect(hasScore).toBe(false);
     expect(payload.problemIdentity).not.toBe(problemIdentity);
   });
 });
@@ -117,9 +118,10 @@ describe("restoreLineConnectRecordedResult", () => {
     });
 
     test("記録としては読み、結果画面は作り直さないこと", () => {
+      const readable = isLineConnectPlayRecord(olderRecord);
       const restored = restoreLineConnectRecordedResult(olderRecord);
 
-      expect(isLineConnectPlayRecord(olderRecord)).toBe(true);
+      expect(readable).toBe(true);
       expect(restored).toBeNull();
     });
   });

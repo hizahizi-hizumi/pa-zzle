@@ -11,6 +11,14 @@ import { lineConnectCatalogEntry } from "@/app/game-integration/line-connect/lin
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
 import { readPlayRecords } from "@/features/records/storage";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
+import {
+  listLineConnectPoolEntries,
+  toLineConnectPooledProblem,
+} from "@/games/line-connect/problem/problem-pool";
+import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/state";
+import { createLineConnectSession } from "@/games/line-connect/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
+import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { LineConnectPlayView } from "@/views/LineConnectPlayView";
 import { PlayResultView } from "@/views/PlayResultView";
@@ -48,7 +56,6 @@ function renderAt(path: string): PlayRouter {
   return router;
 }
 
-const BOARD_WIDTH = 5;
 const solution = [
   [0, 5, 10, 15, 16, 21, 20, 25, 26],
   [1, 2, 3, 4, 9],
@@ -62,17 +69,34 @@ function getBoard(): HTMLElement {
   });
 }
 
-/** 線の始まりの丸を選び、隣のマスを1つずつ押して延ばす。 */
-function drawLines(paths: readonly (readonly number[])[]): void {
-  for (const cell of paths.flat()) {
-    const row = Math.floor(cell / BOARD_WIDTH) + 1;
-    const column = (cell % BOARD_WIDTH) + 1;
-    fireEvent.click(
-      within(getBoard()).getByRole("button", {
-        name: new RegExp(`^${row}行${column}列`),
-      }),
-    );
-  }
+/** 最後の線を、相手の丸の手前まで引いて選んだ盤面を保存する。 */
+function saveAlmostSolvedPlay(): void {
+  const [entry] = listLineConnectPoolEntries("1");
+  const { problem, identity, workload } = toLineConnectPooledProblem(entry!);
+  const lastPath = solution.at(-1)!.slice(0, -1);
+  savePlayState("line-connect", createProblemId(identity), {
+    problemIdentity: identity,
+    workload,
+    session: {
+      ...createLineConnectSession(problem, Date.now()),
+      puzzleState: {
+        lines: [
+          ...solution.slice(0, -1).map(createConnectedLineConnectLine),
+          [lastPath, []],
+        ],
+        stroke: null,
+        selectedCell: lastPath.at(-1)!,
+      },
+    },
+    progress: "playing",
+    notice: null,
+  });
+}
+
+function pressLastTerminal(): void {
+  fireEvent.click(
+    within(getBoard()).getByRole("button", { name: "5行3列 丸4" }),
+  );
 }
 
 const problemPath = "/puzzles/line-connect/play/1";
@@ -100,8 +124,9 @@ describe("LineConnectPlayView", () => {
     let router: PlayRouter;
 
     beforeEach(async () => {
+      saveAlmostSolvedPlay();
       router = renderAt(problemPath);
-      drawLines(solution);
+      pressLastTerminal();
       await screen.findByRole("region", { name: "プレイ結果" });
     });
 
@@ -128,8 +153,8 @@ describe("LineConnectPlayView", () => {
 
   describe("途中でプレイを離れた場合", () => {
     beforeEach(() => {
+      saveAlmostSolvedPlay();
       renderAt(problemPath);
-      drawLines(solution.slice(0, 1));
     });
 
     test("離れた時点までの進み具合を記録すること", async () => {
@@ -142,7 +167,7 @@ describe("LineConnectPlayView", () => {
       expect(attempt).toMatchObject({
         gameId: "line-connect",
         start: { difficulty: "1" },
-        abandonment: { progress: { connectedLineCount: 1, lineCount: 4 } },
+        abandonment: { progress: { connectedLineCount: 3, lineCount: 4 } },
       });
     });
   });

@@ -68,9 +68,7 @@ describe("LineConnectDiagnosticSnapshot", () => {
   ] as const;
 
   test.each(invalidCases)("%s JSON を拒否すること", (_, value) => {
-    function act() {
-      return parseLineConnectDiagnosticSnapshot(JSON.stringify(value));
-    }
+    const act = () => parseLineConnectDiagnosticSnapshot(JSON.stringify(value));
 
     expect(act).toThrow("Invalid line-connect diagnostic snapshot");
   });
