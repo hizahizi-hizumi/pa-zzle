@@ -21,8 +21,11 @@ function animateLayer(
   selector: string,
   keyframes: Keyframe[],
   timing: KeyframeAnimationOptions,
-): void {
-  element?.querySelector(selector)?.animate?.(keyframes, timing);
+): Animation[] {
+  const animation = element
+    ?.querySelector(selector)
+    ?.animate?.(keyframes, timing);
+  return animation ? [animation] : [];
 }
 
 /** 溶けて寄っていく2つの地金。 */
@@ -68,9 +71,9 @@ export function animateMeltingIngots(
 }
 
 /** 溶け合った所から現れて冷え、数が刻まれる地金。 */
-export function animateMergedIngot(ingot: Element | null): void {
+export function animateMergedIngot(ingot: Element | null): Animation[] {
   if (prefersReducedMotion()) {
-    return;
+    return [];
   }
 
   const timing = {
@@ -78,32 +81,34 @@ export function animateMergedIngot(ingot: Element | null): void {
     duration: SETTLE_MS,
     fill: "backwards",
   } as const;
-  animateLayer(
-    ingot,
-    "[data-ingot-body]",
-    [
-      { transform: "scale(1.12, 0.94)", opacity: 0 },
-      { transform: "scale(1.1, 0.96)", opacity: 1, offset: 0.12 },
-      { transform: "scale(0.98, 1.02)", opacity: 1, offset: 0.55 },
-      { transform: "scale(1)", opacity: 1 },
-    ],
-    timing,
-  );
-  animateLayer(
-    ingot,
-    "[data-ingot-molten]",
-    [{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }],
-    timing,
-  );
-  animateLayer(
-    ingot,
-    "[data-ingot-number]",
-    [
-      { opacity: 0 },
-      { opacity: 0, offset: 0.15 },
-      { opacity: 1, offset: 0.5 },
-      { opacity: 1 },
-    ],
-    timing,
-  );
+  return [
+    ...animateLayer(
+      ingot,
+      "[data-ingot-body]",
+      [
+        { transform: "scale(1.12, 0.94)", opacity: 0 },
+        { transform: "scale(1.1, 0.96)", opacity: 1, offset: 0.12 },
+        { transform: "scale(0.98, 1.02)", opacity: 1, offset: 0.55 },
+        { transform: "scale(1)", opacity: 1 },
+      ],
+      timing,
+    ),
+    ...animateLayer(
+      ingot,
+      "[data-ingot-molten]",
+      [{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }],
+      timing,
+    ),
+    ...animateLayer(
+      ingot,
+      "[data-ingot-number]",
+      [
+        { opacity: 0 },
+        { opacity: 0, offset: 0.15 },
+        { opacity: 1, offset: 0.5 },
+        { opacity: 1 },
+      ],
+      timing,
+    ),
+  ];
 }

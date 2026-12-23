@@ -6,15 +6,22 @@ import {
   within,
 } from "@testing-library/react";
 
-import type { Make24Selection } from "@/games/make-24/play/press";
+import type {
+  Make24Operation,
+  Make24Selection,
+} from "@/games/make-24/play/press";
 import {
+  createMake24Card,
   createMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
 import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  Reflect.deleteProperty(Element.prototype, "animate");
+});
 
 const initialCards = createMake24Cards([2, 5, 7, 10]);
 
@@ -120,6 +127,52 @@ describe("Make24Board", () => {
       fireEvent.click(getButton("7"));
 
       expect(onPressCard).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("24以外の1枚を作った直後の場合", () => {
+    const wrongCards = [null, createMake24Card(23), null, null];
+    const operation = {
+      id: 1,
+      type: "combined",
+      firstIndex: 0,
+      secondIndex: 1,
+      firstCard: createMake24Card(11),
+      secondCard: createMake24Card(12),
+    } as const satisfies Make24Operation;
+    const mergedAnimations: { cancel: () => void }[] = [];
+
+    function createBoard(cards: Make24Cards, current: Make24Operation | null) {
+      return (
+        <Make24Board
+          cards={cards}
+          selection={null}
+          operation={current}
+          completed={false}
+          interactionDisabled={false}
+          onPressCard={onPressCard}
+          onPressOperator={onPressOperator}
+        />
+      );
+    }
+
+    test("待ったで戻すと、できた札の動きを止めること", () => {
+      Element.prototype.animate = vi.fn(function animate(this: Element) {
+        const animation = { cancel: vi.fn() };
+        if (this.closest("button")) {
+          mergedAnimations.push(animation);
+        }
+        return animation as unknown as Animation;
+      });
+      const { rerender } = render(createBoard(initialCards, null));
+      rerender(createBoard(wrongCards, operation));
+
+      rerender(createBoard(initialCards, null));
+
+      expect(mergedAnimations.length).toBeGreaterThan(0);
+      for (const { cancel } of mergedAnimations) {
+        expect(cancel).toHaveBeenCalledOnce();
+      }
     });
   });
 });
