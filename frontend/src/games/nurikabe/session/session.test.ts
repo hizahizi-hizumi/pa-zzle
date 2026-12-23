@@ -502,7 +502,7 @@ describe("getNurikabeSessionCellViews", () => {
       [5, 3_000],
     ]);
 
-    test("ちょうどの広さで閉じた島の数字だけを薄くし、違反を示さないこと", () => {
+    test("ちょうどの広さで閉じた島の数字だけを閉じた島とし、違反を示さないこと", () => {
       const views = getNurikabeSessionCellViews(session, 10_000);
 
       expect(listViolatingCells(views)).toEqual([]);
@@ -518,6 +518,20 @@ describe("getNurikabeSessionCellViews", () => {
         closesIsland: false,
       });
     });
+  });
+
+  test("閉じた島の中を海にすると、続けて押す間合いの間も、数の足りない島の数字を閉じた島としないこと", () => {
+    const session = tapAll(initial, [
+      [2, 0],
+      [3, 1_000],
+      [4, 2_000],
+      [5, 3_000],
+      [1, 10_000],
+    ]);
+
+    const views = getNurikabeSessionCellViews(session, 10_100);
+
+    expect(views[0]?.closesIsland).toBe(false);
   });
 
   describe("空白から海にしたマスでルールに反した場合", () => {
