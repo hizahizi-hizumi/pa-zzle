@@ -148,14 +148,9 @@ export type PearlLoopProblemFeatures = {
 };
 
 /** 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法の文字を数える。 */
-export function findPearlLoopPoolProblemFeatures(
-  difficulty: PearlLoopDifficulty,
-  problemId: string,
-): PearlLoopProblemFeatures | null {
-  const entry = findPearlLoopPoolEntryByProblemId(difficulty, problemId);
-  if (!entry) {
-    return null;
-  }
+export function getPearlLoopPoolEntryFeatures(
+  entry: PearlLoopProblemPoolEntry,
+): PearlLoopProblemFeatures {
   const [, columns, encodedPearls] = entry;
   return {
     columns,
@@ -164,6 +159,14 @@ export function findPearlLoopPoolProblemFeatures(
       (notation) => notation === "B",
     ).length,
   };
+}
+
+export function findPearlLoopPoolProblemFeatures(
+  difficulty: PearlLoopDifficulty,
+  problemId: string,
+): PearlLoopProblemFeatures | null {
+  const entry = findPearlLoopPoolEntryByProblemId(difficulty, problemId);
+  return entry && getPearlLoopPoolEntryFeatures(entry);
 }
 
 export const pearlLoopProblemFeatureAxes = [

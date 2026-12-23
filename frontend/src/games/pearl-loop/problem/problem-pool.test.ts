@@ -3,12 +3,15 @@ import { PEARL_LOOP_GENERATOR_VERSION } from "@/games/pearl-loop/problem/problem
 import {
   findPearlLoopPoolEntry,
   findPearlLoopPoolProblemFeatures,
+  getPearlLoopPoolEntryFeatures,
   listPearlLoopPoolEntries,
   listPearlLoopPoolProblemIds,
   type PearlLoopProblemPoolEntry,
+  pearlLoopProblemFeatureAxes,
   toPearlLoopPooledProblem,
   toPearlLoopPoolIdentity,
 } from "@/games/pearl-loop/problem/problem-pool";
+import researchFeatures from "@/games/pearl-loop/problem/research-feature-cases.json";
 import { formatPearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import { isPearlLoopSolved } from "@/games/pearl-loop/puzzle/rules";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
@@ -186,4 +189,31 @@ describe("findPearlLoopPoolProblemFeatures", () => {
 
     expect(features).toBeNull();
   });
+});
+
+// research-feature-cases.json は、docs/パズル/導入調査/ましゅ/調査コード/pearl_loop_zukan.expected.json から、突き合わせる項目だけを残したもの。
+describe("pearlLoopProblemFeatureAxes", () => {
+  test.each(researchFeatures.cases)(
+    "$name の盤面の広さと黒い真珠の数を、調査の期待値と同じにすること",
+    ({ rows, board: [rowCount, columnCount], black }) => {
+      const features = getPearlLoopPoolEntryFeatures([
+        10000000,
+        rows[0]?.length ?? 0,
+        rows.join(""),
+        0,
+        0,
+        0,
+        0,
+      ]);
+
+      const values = pearlLoopProblemFeatureAxes.map(({ getValue }) =>
+        getValue(features),
+      );
+
+      expect(values).toEqual([
+        { kind: "board-size", rows: rowCount, columns: columnCount },
+        { kind: "count", count: black },
+      ]);
+    },
+  );
 });
