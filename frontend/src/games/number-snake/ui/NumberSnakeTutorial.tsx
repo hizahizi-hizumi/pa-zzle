@@ -22,10 +22,15 @@ import {
   findNumberSnakeOperation,
   type NumberSnakeOperation,
 } from "@/games/number-snake/play/use-number-snake-play";
-import { getNumberSnakeCellPosition } from "@/games/number-snake/puzzle/board";
 import {
+  getNumberSnakeCellPosition,
+  type NumberSnakeNumbers,
+} from "@/games/number-snake/puzzle/board";
+import {
+  changesNumberSnakeTutorialNumbers,
+  describeNumberSnakeTutorialFixFirst,
   findNumberSnakeTutorialHint,
-  findNumberSnakeTutorialStepMistake,
+  findNumberSnakeTutorialMistake,
   findNumberSnakeTutorialViolationFixCellIndex,
   getNumberSnakeTutorialProgressRatio,
   getNumberSnakeTutorialRedirection,
@@ -36,8 +41,8 @@ import {
   NUMBER_SNAKE_TUTORIAL_PROGRESS_STEP_COUNT,
   type NumberSnakeTutorialAction,
   type NumberSnakeTutorialBoardState,
+  type NumberSnakeTutorialRefusal,
   type NumberSnakeTutorialRuleId,
-  type NumberSnakeTutorialStep,
   numberSnakeTutorial,
 } from "@/games/number-snake/tutorial/tutorial";
 import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
@@ -61,6 +66,13 @@ type NumberSnakeTutorialProgress = TutorialProgress<
   NumberSnakeTutorialRuleId,
   NumberSnakeTutorialBoardState
 >;
+
+type NumberSnakeTutorialRecall = {
+  /** 続けて押されても応え直すよう、押されるたびに増やす。 */
+  id: number;
+  progress: NumberSnakeTutorialProgress;
+  refusal: NumberSnakeTutorialRefusal;
+};
 
 type NumberSnakeTutorialProps = {
   open: boolean;
@@ -103,16 +115,12 @@ export function NumberSnakeTutorial({
   );
   // なぞりは描き直しを待たずに続けて届くので、次の操作を今の姿へ当てるために同じ姿を持つ。
   const progressRef = useRef(progress);
-  const [recall, setRecall] = useState<{
-    /** 続けて押されても応え直すよう、押されるたびに増やす。 */
-    id: number;
-    progress: NumberSnakeTutorialProgress;
-    operation: NumberSnakeTutorialStep["operation"];
-  } | null>(null);
+  const [recall, setRecall] = useState<NumberSnakeTutorialRecall | null>(null);
   const [idleProgress, setIdleProgress] =
     useState<NumberSnakeTutorialProgress | null>(null);
-  const [hintRequestedProgress, setHintRequestedProgress] =
-    useState<NumberSnakeTutorialProgress | null>(null);
+  // 数字を選んでも盤面は変わらないので、選んだ後もヒントを続ける。
+  const [hintRequestedNumbers, setHintRequestedNumbers] =
+    useState<NumberSnakeNumbers | null>(null);
   // 置いた数字がつながったのを見せる間は、一言と印も終えた手順のままにする。
   const [finishedStep, setFinishedStep] = useState<{
     progress: NumberSnakeTutorialProgress;
@@ -143,9 +151,9 @@ export function NumberSnakeTutorial({
       ? getTutorialSituation(numberSnakeTutorial, finishedStep.previous).step
       : step;
 
-  const stepMistake =
+  const mistake =
     playing && !progress.violated
-      ? findNumberSnakeTutorialStepMistake(situation, boardState)
+      ? findNumberSnakeTutorialMistake(situation, boardState)
       : null;
   const searching =
     playing &&
@@ -153,21 +161,25 @@ export function NumberSnakeTutorial({
     step !== null &&
     step.mark?.type !== "answer" &&
     !progress.violated &&
-    stepMistake === null &&
+    mistake === null &&
     session.trace === null;
   const idle = searching && idleProgress === progress;
   const hintRequestable =
-    playing && step === null && !lingering && !progress.violated;
+    playing &&
+    step === null &&
+    !lingering &&
+    !progress.violated &&
+    mistake === null;
   const hint =
-    hintRequestable && hintRequestedProgress === progress
+    hintRequestable && hintRequestedNumbers === session.puzzleState
       ? findNumberSnakeTutorialHint(boardState)
       : null;
   // なぞる指の下に、外す印を出さない。
   const violationFixCellIndex =
     playing && progress.violated && session.trace === null
-      ? findNumberSnakeTutorialViolationFixCellIndex(situation, boardState)
+      ? findNumberSnakeTutorialViolationFixCellIndex(boardState)
       : null;
-  const fixCellIndex = violationFixCellIndex ?? stepMistake?.cellIndex ?? null;
+  const fixCellIndex = violationFixCellIndex ?? mistake?.cellIndex ?? null;
   const stepMark =
     playing && !lingering && fixCellIndex === null ? step?.mark : null;
   const recalled = recall?.progress === progress ? recall : null;
@@ -189,14 +201,26 @@ export function NumberSnakeTutorial({
     step?.operation === "press" && (stepMark?.type === "answer" || idle)
       ? getNumberSnakeTutorialStepCellIndex(step, boardState)
       : null;
-  const pointedCellIndex = fixCellIndex ?? hint?.cellIndex ?? stepCellIndex;
+  const pointedCellIndex =
+    fixCellIndex ??
+    (hint?.type === "place" ? hint.cellIndex : null) ??
+    stepCellIndex;
   const outlinedCellIndices = (stepMark?.cellIndices ?? []).filter(
     (cellIndex) => cellIndex !== pointedCellIndex,
   );
 
+  // 印の輪郭と、選んでいる数字の前後の輪を、同じマスに重ねない。
+  const markedCellIndices = [
+    ...outlinedCellIndices,
+    ...(pointedCellIndex === null ? [] : [pointedCellIndex]),
+  ];
+
   function listSpotlitCellIndices(): readonly number[] {
+    if (mistake) {
+      return mistake.reasonCellIndices;
+    }
     if (hint) {
-      return hint.reasonCellIndices.length === 0
+      return hint.type === "select" || hint.reasonCellIndices.length === 0
         ? []
         : [...hint.reasonCellIndices, hint.cellIndex];
     }
@@ -235,6 +259,19 @@ export function NumberSnakeTutorial({
     changeProgress(completeTutorial(progressRef.current));
   }, [changeProgress]);
 
+  function refuse(
+    refusedProgress: NumberSnakeTutorialProgress,
+    findRefusal: (
+      previous: NumberSnakeTutorialRecall | null,
+    ) => NumberSnakeTutorialRefusal,
+  ): void {
+    setRecall((current) => ({
+      id: (current?.id ?? 0) + 1,
+      progress: refusedProgress,
+      refusal: findRefusal(current),
+    }));
+  }
+
   function perform(action: NumberSnakeTutorialAction): void {
     const previous = progressRef.current;
     if (previous.phase !== "playing") {
@@ -243,8 +280,8 @@ export function NumberSnakeTutorial({
     // なぞりの続きは、手順を終えて切ったなぞりの残りのことがあるので、新しい操作とみなさない。
     const continuesTrace =
       action.type === "extendTrace" || action.type === "endTrace";
-    // 余韻の間の操作を次の手順に当てると、次の一言を読む前に応えてしまうので、次の一言へ替えるだけにする。
-    if (lingering && !continuesTrace) {
+    // 余韻の間の操作を次の手順に当てると、次の一言を読む前に応えてしまうので、次の一言へ替えるだけにする。手を離した後は、伝えるルールが無いので当てる。
+    if (lingering && step !== null && !continuesTrace) {
       setLingerEndedProgress(progress);
       return;
     }
@@ -252,15 +289,20 @@ export function NumberSnakeTutorial({
     const tracedNothing =
       action.type === "endTrace" &&
       hasNumberSnakeTutorialEmptyTrace(previous.boardState);
-    if (tracedNothing || (next === previous && !continuesTrace)) {
-      setRecall((current) => ({
-        id: (current?.id ?? 0) + 1,
-        progress: next,
-        operation:
-          action.type === "press" || action.type === "select"
-            ? "press"
-            : "trace",
-      }));
+    const refusesTracedNumber =
+      next === previous &&
+      (action.type === "beginTrace" ||
+        (action.type === "extendTrace" &&
+          changesNumberSnakeTutorialNumbers(previous.boardState, action)));
+    if (refusesTracedNumber) {
+      refuse(previous, () => "other-trace");
+    } else if (next === previous && !continuesTrace) {
+      refuse(previous, () => "press");
+    } else if (tracedNothing) {
+      // 手順に無い数字を断った後に離した指では、断ったわけを替えない。
+      refuse(next, (current) =>
+        current?.progress === previous ? current.refusal : "empty-trace",
+      );
     }
     if (next === previous) {
       return;
@@ -283,7 +325,7 @@ export function NumberSnakeTutorial({
   function restart(): void {
     setRecall(null);
     setIdleProgress(null);
-    setHintRequestedProgress(null);
+    setHintRequestedNumbers(null);
     setFinishedStep(null);
     setLingerEndedProgress(null);
     setOperation(null);
@@ -397,18 +439,26 @@ export function NumberSnakeTutorial({
       return null;
     }
     return recalled
-      ? getNumberSnakeTutorialRedirection(step, boardState, recalled.operation)
+      ? getNumberSnakeTutorialRedirection(step, boardState, recalled.refusal)
       : getNumberSnakeTutorialStepMessage(step, boardState);
   }
 
-  const message =
+  const shownMessage =
+    mistake?.message ??
     hint?.message ??
-    stepMistake?.message ??
     getStepMessage() ??
     getTutorialMessage(numberSnakeTutorial, progress, {
       entry: finish.entry,
       violationSettled,
     });
+  const message =
+    step !== null && recalled && fixCellIndex !== null
+      ? describeNumberSnakeTutorialFixFirst(
+          boardState,
+          fixCellIndex,
+          shownMessage.headline,
+        )
+      : shownMessage;
 
   function renderBoard({
     scene,
@@ -436,13 +486,15 @@ export function NumberSnakeTutorial({
                     (showsGoal ? goalBoardState.session : session).puzzleState
                   }
                   selectedNumber={solving ? session.selectedNumber : null}
+                  unringedCellIndices={markedCellIndices}
+                  blockingNumber={session.trace?.blockedByNumber}
                   interactionDisabled={!solving}
                   cellOverlays={
                     showsGoal || !solving ? undefined : renderCellOverlays()
                   }
                   spotlightArea={solving && spotlitCellIndices.length > 0}
-                  onPressCell={(cellIndex) =>
-                    perform({ type: "press", cellIndex })
+                  onPressCell={(cellIndex, source) =>
+                    perform({ type: "press", cellIndex, source })
                   }
                   trace={{
                     onBegin: (cellIndices) =>
@@ -463,15 +515,16 @@ export function NumberSnakeTutorial({
             selectedNumber={padSession.selectedNumber}
             interactionDisabled={!solving}
             numberOverlays={
-              hint && hint.numberToSelect !== null
+              hint?.type === "select"
                 ? new Map([
                     [
-                      hint.numberToSelect,
+                      hint.number,
                       <TutorialCue
-                        key={hint.numberToSelect}
+                        key={hint.number}
                         kind="pointer"
                         placement="center"
                         recallId={recallId}
+                        ground="light"
                       />,
                     ],
                   ])
@@ -513,7 +566,7 @@ export function NumberSnakeTutorial({
       )}
       onRequestHint={
         hintRequestable && hint === null
-          ? () => setHintRequestedProgress(progress)
+          ? () => setHintRequestedNumbers(session.puzzleState)
           : null
       }
       onClose={handleClose}

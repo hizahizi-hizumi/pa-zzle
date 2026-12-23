@@ -32,7 +32,8 @@ import type {
 export type NumberSnakeTutorialRuleId = "adjacent" | "trace" | "fill" | "gap";
 
 export type NumberSnakeTutorialAction =
-  | { type: "press"; cellIndex: number }
+  /** `keyboard` は、読み上げ機能の押しも含む。 */
+  | { type: "press"; cellIndex: number; source: "pointer" | "keyboard" }
   | { type: "select"; number: number }
   /** 始めるマスと、続けて入ったマス。 */
   | { type: "beginTrace"; cellIndices: readonly number[] }
@@ -91,13 +92,13 @@ function cellAt(row: number, column: number): number {
   return (row - 1) * size + (column - 1);
 }
 
-/** `from` から、まだ置いていない数字の分だけ空いているマスを通って、`to` までなぞることを言う。 */
+/** `from` から空いているマスを通って `to` までなぞり、`placed` を置くことを言う。 */
 function describeTraceRoute(
   from: number,
-  emptyCellCount: number,
+  placed: readonly number[],
   to: number,
 ): string {
-  return `${from}から空いているマスを${emptyCellCount}つ通って\n${to}までなぞります`;
+  return `${from}から空いているマスを${placed.length}つ通って\n${to}までなぞると${placed.join("と")}を置けます`;
 }
 
 const steps: readonly NumberSnakeTutorialStep[] = [
@@ -137,7 +138,7 @@ const steps: readonly NumberSnakeTutorialStep[] = [
     message: {
       headline:
         "数字のあるマスから空いているマスへ\nなぞると続く数字を順に置けます",
-      detail: describeTraceRoute(6, 2, 9),
+      detail: describeTraceRoute(6, [7, 8], 9),
     },
     introducedRuleId: "trace",
     numbers: [7, 8],
@@ -146,15 +147,15 @@ const steps: readonly NumberSnakeTutorialStep[] = [
     spotlitCellIndices: [],
     redirection: {
       headline: "指を離さずになぞります",
-      detail: describeTraceRoute(6, 2, 9),
+      detail: describeTraceRoute(6, [7, 8], 9),
     },
-    mistakeHeadline: "7がここにあると\n9までつながりません",
+    mistakeHeadline: "ここに7を置くと\n8を入れるマスが無くなります",
   },
   {
     message: {
       headline: "全部のマスに数字を1つずつ入れます",
       detail:
-        "空いたまま残るマスができないように\n10と12の両方と隣り合うマスに11を置きます",
+        "印のある2つのマスの片方に11を置きます\nもう片方にも数字が入るように選びます",
     },
     introducedRuleId: "fill",
     numbers: [11],
@@ -171,16 +172,15 @@ const steps: readonly NumberSnakeTutorialStep[] = [
     ],
     redirection: {
       headline: "ここでは11を置きます",
-      detail:
-        "印のある2つのマスのうち\n空いたまま残るマスができない方を押します",
+      detail: "印のある2つのマスのうち\nもう片方にも数字が入る方を押します",
     },
-    mistakeHeadline: "左上の角に入る数字が無くなります",
+    mistakeHeadline: "ここに11を置くと\n左上の角に入る数字が無くなります",
   },
   {
     message: {
       headline:
-        "間の数字が2つ以上抜けている所は\n見えている数字までたどって決めます",
-      detail: "14と15で16までつながる方のマスに\n14を置きます",
+        "数字が2つ以上続けて抜けている所は\n次に見えている数字まで\nつながるように入れます",
+      detail: "印のある2つのマスのうち\n15を挟んで16につながる方に14を置きます",
     },
     introducedRuleId: "gap",
     numbers: [14],
@@ -197,7 +197,7 @@ const steps: readonly NumberSnakeTutorialStep[] = [
     ],
     redirection: {
       headline: "ここでは14を置きます",
-      detail: "印のある2つのマスのうち\n14と15で16までつながる方を押します",
+      detail: "印のある2つのマスのうち\n15を挟んで16につながる方を押します",
     },
     mistakeHeadline: "ここに14を置くと\n15だけでは16までつながりません",
   },
@@ -298,12 +298,13 @@ function isStepAction(
       ) &&
       (selectableCellIndices?.includes(cellIndex) ?? true),
   );
-  // なぞる手順では、押すことは間違えた数字を外すのにだけ使う。
+  // なぞる手順では、指で押すことは間違えた数字を外すのにだけ使う。なぞれないキーボードでは、押して置くことも受け付ける。
   return (
     keepsStep &&
     (traces ||
       (changes.length > 0 &&
         (operation === "press" ||
+          action.source === "keyboard" ||
           changes.every(({ after }) => after === null))))
   );
 }
@@ -366,58 +367,89 @@ function isMistaken(numbers: NumberSnakeNumbers, cellIndex: number): boolean {
   return number !== null && number !== solution[cellIndex];
 }
 
-/**
- * 離れた数字のうち、外して直す数字のマス。手を離した後は、離れた数字の入るはずのマスに違う数字があれば、
- * 外しても同じ所で離れるだけなので、先にそちらを外させる。
- */
-export function findNumberSnakeTutorialViolationFixCellIndex(
-  { step }: NumberSnakeTutorialSituation,
-  { session: { puzzleState }, placedCellIndex }: NumberSnakeTutorialBoardState,
-): number | null {
-  const mistaken = listSeparatedLinks(puzzleState)
-    .flatMap(({ cellIndices }) => cellIndices)
-    .filter((cellIndex) => isMistaken(puzzleState, cellIndex));
-  const separatedCellIndex =
-    mistaken.find((cellIndex) => cellIndex === placedCellIndex) ??
-    mistaken[0] ??
-    null;
-  if (step !== null || separatedCellIndex === null) {
-    return separatedCellIndex;
-  }
-  const answerCellIndex = solution.indexOf(
-    puzzleState[separatedCellIndex] ?? null,
+type Violation = { link: PlacedLink; fixCellIndex: number };
+
+/** 離れている2つの数字と、そのうち外して直す方のマス。最後に置いた数字の組を先に言う。 */
+function findViolation({
+  session: { puzzleState },
+  placedCellIndex,
+}: NumberSnakeTutorialBoardState): Violation | null {
+  const violations = listSeparatedLinks(puzzleState).flatMap(
+    (link): Violation[] => {
+      const mistaken = link.cellIndices.filter((cellIndex) =>
+        isMistaken(puzzleState, cellIndex),
+      );
+      const fixCellIndex =
+        mistaken.find((cellIndex) => cellIndex === placedCellIndex) ??
+        mistaken[0];
+      return fixCellIndex === undefined ? [] : [{ link, fixCellIndex }];
+    },
   );
-  return isMistaken(puzzleState, answerCellIndex)
-    ? answerCellIndex
-    : separatedCellIndex;
+  return (
+    violations.find(({ link: { cellIndices } }) =>
+      cellIndices.some((cellIndex) => cellIndex === placedCellIndex),
+    ) ??
+    violations[0] ??
+    null
+  );
+}
+
+export function findNumberSnakeTutorialViolationFixCellIndex(
+  boardState: NumberSnakeTutorialBoardState,
+): number | null {
+  return findViolation(boardState)?.fixCellIndex ?? null;
+}
+
+function describeRemoval(number: number | null | undefined): string {
+  return `${number}を押すと外れます`;
 }
 
 export type NumberSnakeTutorialMistake = {
+  /** 外して直す数字のマス。 */
   cellIndex: number;
+  /** 起きたことがわかる、盤面の所。 */
+  reasonCellIndices: readonly number[];
   message: TutorialMessage;
 };
 
-/** 手を引く間に、続く数字は離れていないが答えと違うマスに置いた数字。 */
-export function findNumberSnakeTutorialStepMistake(
+/** 続く数字は離れていないが、このままでは解き終えられなくなった置き方と、そのわけ。 */
+export function findNumberSnakeTutorialMistake(
   { step }: NumberSnakeTutorialSituation,
-  { session: { puzzleState, trace } }: NumberSnakeTutorialBoardState,
+  {
+    session: { puzzleState, trace },
+    placedCellIndex,
+  }: NumberSnakeTutorialBoardState,
 ): NumberSnakeTutorialMistake | null {
-  if (!step?.mistakeHeadline || trace !== null) {
+  if (trace !== null) {
     return null;
   }
-  const number = step.numbers.find((candidate) => {
-    const cellIndex = puzzleState.indexOf(candidate);
-    return cellIndex >= 0 && isMistaken(puzzleState, cellIndex);
-  });
-  return number === undefined
-    ? null
-    : {
-        cellIndex: puzzleState.indexOf(number),
-        message: {
-          headline: step.mistakeHeadline,
-          detail: `${number}を押すと外れます`,
-        },
-      };
+  const mistakenCellIndices = puzzleState.flatMap((_, cellIndex) =>
+    isMistaken(puzzleState, cellIndex) ? [cellIndex] : [],
+  );
+  const cellIndex =
+    mistakenCellIndices.find((mistaken) => mistaken === placedCellIndex) ??
+    mistakenCellIndices[0];
+  if (cellIndex === undefined) {
+    return null;
+  }
+  const detail = describeRemoval(puzzleState[cellIndex]);
+  if (step !== null) {
+    return step.mistakeHeadline === null
+      ? null
+      : {
+          cellIndex,
+          reasonCellIndices: step.spotlitCellIndices,
+          message: { headline: step.mistakeHeadline, detail },
+        };
+  }
+  const deadEnd = findDeadEnd(puzzleState);
+  return (
+    deadEnd && {
+      cellIndex,
+      reasonCellIndices: [...deadEnd.cellIndices, cellIndex],
+      message: { headline: deadEnd.headline, detail },
+    }
+  );
 }
 
 /** 手順で次に置く数字の、答えのマス。 */
@@ -461,11 +493,7 @@ function describeRemainingTrace(
   );
   return missing[0] === undefined
     ? null
-    : describeTraceRoute(
-        missing[0] - 1,
-        missing.length,
-        getTraceEndNumber(step),
-      );
+    : describeTraceRoute(missing[0] - 1, missing, getTraceEndNumber(step));
 }
 
 /** 手順の一言。途中まで置いてあれば、そこから先ですることを言う。 */
@@ -481,22 +509,50 @@ export function getNumberSnakeTutorialStepMessage(
     : step.message;
 }
 
-/** 手順に無い操作か、何も置けなかったなぞりに返す一言。 */
+/** 受け付けなかった操作。`empty-trace` は数字のあるマスだけを通ったなぞり、`other-trace` は手順に無い数字を置こうとしたなぞり。 */
+export type NumberSnakeTutorialRefusal =
+  | "press"
+  | "empty-trace"
+  | "other-trace";
+
+/** 手順に無い操作に返す一言。 */
 export function getNumberSnakeTutorialRedirection(
   step: NumberSnakeTutorialStep,
   boardState: NumberSnakeTutorialBoardState,
-  operation: NumberSnakeTutorialStep["operation"],
+  refusal: NumberSnakeTutorialRefusal,
 ): TutorialMessage {
   if (step.operation !== "trace") {
     return step.redirection;
   }
+  const headlines = {
+    press: step.redirection.headline,
+    "empty-trace": "空いているマスをなぞると数字を置けます",
+    "other-trace": `ここでは${step.numbers.join("と")}を置きます`,
+  } as const satisfies Record<NumberSnakeTutorialRefusal, string>;
   return {
-    headline:
-      operation === "trace"
-        ? "空いているマスを通ると数字を置けます"
-        : step.redirection.headline,
+    headline: headlines[refusal],
     detail: describeRemainingTrace(step, boardState) ?? step.redirection.detail,
   };
+}
+
+/** 間違えた数字を外すまでの間に、ほかの所を操作したときに返す一言。 */
+export function describeNumberSnakeTutorialFixFirst(
+  { session: { puzzleState } }: NumberSnakeTutorialBoardState,
+  fixCellIndex: number,
+  reason: string,
+): TutorialMessage {
+  return {
+    headline: `先に${puzzleState[fixCellIndex]}を押して外します`,
+    detail: reason,
+  };
+}
+
+/** 盤面の数字を変える操作か。 */
+export function changesNumberSnakeTutorialNumbers(
+  { session }: NumberSnakeTutorialBoardState,
+  action: NumberSnakeTutorialAction,
+): boolean {
+  return applyAction(session, action).puzzleState !== session.puzzleState;
 }
 
 /** なぞっている間で、まだ何も置いていないか。 */
@@ -507,24 +563,16 @@ export function hasNumberSnakeTutorialEmptyTrace({
 }
 
 function describeNumberSnakeTutorialViolation(
-  situation: NumberSnakeTutorialSituation,
-  state: NumberSnakeTutorialBoardState,
+  _: NumberSnakeTutorialSituation,
+  boardState: NumberSnakeTutorialBoardState,
 ): TutorialMessage {
-  const links = listSeparatedLinks(state.session.puzzleState);
-  const shown =
-    links.find(({ cellIndices }) =>
-      cellIndices.some((cellIndex) => cellIndex === state.placedCellIndex),
-    ) ?? links[0];
-  const number = shown?.number ?? 1;
-  const fixCellIndex = findNumberSnakeTutorialViolationFixCellIndex(
-    situation,
-    state,
-  );
-  const fixNumber =
-    fixCellIndex === null ? null : state.session.puzzleState[fixCellIndex];
+  const violation = findViolation(boardState);
+  const number = violation?.link.number ?? 1;
   return {
     headline: `${number}と${number + 1}が離れています`,
-    detail: fixNumber ? `${fixNumber}を押すと外れます` : null,
+    detail: violation
+      ? describeRemoval(boardState.session.puzzleState[violation.fixCellIndex])
+      : null,
   };
 }
 
@@ -608,32 +656,62 @@ export function deduceNumberSnakeTutorialNumbers(
   return [...between, ...corner];
 }
 
-export type NumberSnakeTutorialHint = {
-  cellIndex: number;
-  /** 先に選ぶ数字。もう選んでいれば `null`。 */
-  numberToSelect: number | null;
-  reasonCellIndices: readonly number[];
-  message: TutorialMessage;
-};
+type DeadEnd = { headline: string; cellIndices: readonly number[] };
 
+/**
+ * 伝えた読みで決まる所をたどって、入るマスの無い数字か、入る数字の無いマスが出たときの、そのわけ。
+ * わけは、たどる前の盤面 `shown` に見えている数字で言う。
+ */
+function findDeadEnd(
+  numbers: NumberSnakeNumbers,
+  shown: NumberSnakeNumbers = numbers,
+): DeadEnd | null {
+  const reaches = listReaches(numbers);
+  const leftCellIndex = numbers.findIndex(
+    (number, cellIndex) =>
+      number === null &&
+      !reaches.some(({ cellIndices }) => cellIndices.includes(cellIndex)),
+  );
+  if (leftCellIndex >= 0) {
+    return {
+      headline: "このままでは空いたまま\n残るマスができます",
+      cellIndices: [leftCellIndex],
+    };
+  }
+  const unreachable = reaches.find(
+    ({ cellIndices }) => cellIndices.length === 0,
+  );
+  if (unreachable) {
+    const { before, after } = findSurroundingNumberSnakeNumbers(
+      shown,
+      unreachable.number,
+    );
+    return {
+      headline: `このままでは${before}と${after}が\nつながりません`,
+      cellIndices: [before, after].map((number) => shown.indexOf(number)),
+    };
+  }
+  const [deduction] = deduceNumberSnakeTutorialNumbers(numbers);
+  return deduction
+    ? findDeadEnd(numbers.with(deduction.cellIndex, deduction.number), shown)
+    : null;
+}
+
+export type NumberSnakeTutorialHint = {
+  message: TutorialMessage;
+} & (
+  | { type: "select"; number: number }
+  | {
+      type: "place";
+      cellIndex: number;
+      reasonCellIndices: readonly number[];
+    }
+);
+
+/** 次に決まる数字を、まだ選んでいなければ選ぶことから、選んであれば置くマスとそのわけを、1つずつ示す。 */
 export function findNumberSnakeTutorialHint({
   session: { puzzleState, selectedNumber },
 }: NumberSnakeTutorialBoardState): NumberSnakeTutorialHint | null {
-  const mistakenCellIndex = puzzleState.findIndex((_, cellIndex) =>
-    isMistaken(puzzleState, cellIndex),
-  );
-  if (mistakenCellIndex >= 0) {
-    return {
-      cellIndex: mistakenCellIndex,
-      numberToSelect: null,
-      reasonCellIndices: [],
-      message: {
-        headline: `${puzzleState[mistakenCellIndex]}は別のマスに入ります`,
-        detail: `${puzzleState[mistakenCellIndex]}を押すと外れます`,
-      },
-    };
-  }
-
   const deductions = deduceNumberSnakeTutorialNumbers(puzzleState);
   const deduction =
     deductions.find(({ number }) => number === selectedNumber) ?? deductions[0];
@@ -641,25 +719,35 @@ export function findNumberSnakeTutorialHint({
     return null;
   }
   const { number, cellIndex } = deduction;
+  if (number !== selectedNumber) {
+    return {
+      type: "select",
+      number,
+      message: {
+        headline: `次は${number}を置けます`,
+        detail: `盤面の下に並んだ数字から\n${number}を押して選びます`,
+      },
+    };
+  }
   return {
+    type: "place",
     cellIndex,
-    numberToSelect: number === selectedNumber ? null : number,
     reasonCellIndices:
       deduction.type === "between"
         ? [deduction.before, deduction.after].map((other) =>
             puzzleState.indexOf(other),
           )
         : [],
-    message: {
-      headline:
-        deduction.type === "between"
-          ? `${deduction.before}と${deduction.after}の間に入る${number}を\n置けるマスはここだけです`
-          : `${deduction.place}に入る数字は\n${number}だけです`,
-      detail:
-        number === selectedNumber
-          ? `このマスを押して${number}を置きます`
-          : `並んだ数字の${number}を押して選び\nこのマスを押して置きます`,
-    },
+    message:
+      deduction.type === "between"
+        ? {
+            headline: `${deduction.before}と${deduction.after}の間の${number}は\nこのマスにだけ置けます`,
+            detail: `このマスを押して${number}を置きます`,
+          }
+        : {
+            headline: `${deduction.place}に入る数字は\n${number}だけです`,
+            detail: `空いたまま残らないように\nこのマスを押して${number}を置きます`,
+          },
   };
 }
 
@@ -702,7 +790,7 @@ export const numberSnakeTutorial: Tutorial<
     {
       id: "gap",
       label:
-        "間の数字が2つ以上抜けている所は見えている数字までたどって決めます",
+        "数字が2つ以上続けて抜けている所は次に見えている数字までつながるように入れます",
     },
   ],
   steps,
@@ -713,7 +801,8 @@ export const numberSnakeTutorial: Tutorial<
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番でも抜けている数字が少ない所から\n置いていくと進められます",
+      detail:
+        "本番では抜けている数字が少ない所から\n置いていくと進めやすくなります",
     },
     play: {
       headline: "完成です",
