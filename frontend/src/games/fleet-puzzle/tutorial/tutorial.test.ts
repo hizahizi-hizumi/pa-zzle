@@ -19,7 +19,7 @@ import {
   type FleetPuzzleTutorialRuleId,
   type FleetPuzzleTutorialStep,
   findFleetPuzzleTutorialCorrection,
-  findFleetPuzzleTutorialFixCell,
+  findFleetPuzzleTutorialFix,
   findFleetPuzzleTutorialHint,
   fleetPuzzleTutorial,
   fleetPuzzleTutorialBoard,
@@ -111,14 +111,19 @@ function deduceOnce(
       if (given !== "middle") {
         return;
       }
-      const [left, right, up, down] = (
+      const [left = null, right = null, up = null, down = null] = (
         ["left", "right", "up", "down"] as const
       ).map((direction) =>
         getFleetPuzzleNeighborCell(size, cellIndex, direction),
       );
-      const runsAcross = up === null || down === null;
-      for (const side of runsAcross ? [left, right] : [up, down]) {
-        decide(side ?? null, "ship");
+      const isClosed = (side: number | null) =>
+        side === null || marks[side] === "water";
+      if (isClosed(up) || isClosed(down)) {
+        decide(left, "ship");
+        decide(right, "ship");
+      } else if (isClosed(left) || isClosed(right)) {
+        decide(up, "ship");
+        decide(down, "ship");
       }
     });
   }
@@ -216,6 +221,25 @@ function deduceOnce(
   return decided;
 }
 
+/** 伝えたルールを何回当てはめると決まるか。決まらなければ `null`。 */
+function countRoundsToDecide(
+  start: FleetPuzzleMarks,
+  ruleIds: readonly FleetPuzzleTutorialRuleId[],
+  cellIndex: number,
+): number | null {
+  let marks = start;
+  for (let round = 1; ; round += 1) {
+    const decided = deduceOnce(marks, ruleIds);
+    if (decided.has(cellIndex)) {
+      return round;
+    }
+    if (decided.size === 0) {
+      return null;
+    }
+    marks = marks.map((mark, index) => decided.get(index) ?? mark);
+  }
+}
+
 function solveByRules(
   start: FleetPuzzleMarks,
   ruleIds: readonly FleetPuzzleTutorialRuleId[],
@@ -251,17 +275,30 @@ describe("fleetPuzzleTutorial の盤面と手順", () => {
       : [],
   );
 
+  test("手順1の印は、見えている船の形から船に決まること", () => {
+    const decided = deduceOnce(fleetPuzzleTutorial.start(), ["straight"]);
+
+    expect(
+      steps[0]?.goal.type === "decide-cells" &&
+        steps[0].goal.targetCellIndices.map((cell) => decided.get(cell)),
+    ).toEqual(["ship", "ship"]);
+  });
+
   test.each(ruleSteps.slice(1))(
-    "手順 $index の目当ては、伝えた $ruleId で決まり、伝える前のルールではすぐに決まらないこと",
+    "手順 $index の目当ては、伝えた $ruleId を使うと決まり、伝える前のルールを何回当てはめても決まらないこと",
     ({ index, goal }) => {
       const { boardState, earnedRuleIds } = finishSteps(index);
       const [target = 0] = goal.targetCellIndices;
 
-      const decidedBefore = deduceOnce(boardState, earnedRuleIds.slice(0, -1));
-      const decidedAfter = solveByRules(boardState, earnedRuleIds);
-
-      expect(decidedBefore.has(target)).toBe(false);
-      expect(decidedAfter[target]).toBe(goal.targetMark);
+      expect(
+        countRoundsToDecide(boardState, earnedRuleIds.slice(0, -1), target),
+      ).toBeNull();
+      expect(
+        countRoundsToDecide(boardState, earnedRuleIds, target),
+      ).not.toBeNull();
+      expect(solveByRules(boardState, earnedRuleIds)[target]).toBe(
+        goal.targetMark,
+      );
     },
   );
 
@@ -293,18 +330,19 @@ describe("fleetPuzzleTutorial の盤面と手順", () => {
     expect(outcomes).toEqual([
       { ruleId: "apart", violated: true, brokenRules: ["apart"] },
       { ruleId: "clue", violated: true, brokenRules: ["clue"] },
+      { ruleId: "clue", violated: true, brokenRules: ["clue"] },
       { ruleId: "fleet", violated: true, brokenRules: ["fleet"] },
     ]);
   });
 
-  test("手順どおりに進める間は、終えた後の盤面がどのルールにも反しないこと", () => {
-    const violated = steps.filter((_, index) =>
-      Object.values(
-        findFleetPuzzleRuleViolations(board, finishSteps(index + 1).boardState),
-      ).some((found) => found.length > 0),
-    );
+  test("印を1回ずつ押して進む途中の盤面は、伝えているルールにだけ反しうること", () => {
+    const actions = steps.flatMap(listStepActions);
+    const violatedStepIndices = actions.flatMap((_, index) => {
+      const progress = perform(firstStep, actions.slice(0, index + 1));
+      return progress.violated ? [progress.stepIndex] : [];
+    });
 
-    expect(violated).toEqual([]);
+    expect(violatedStepIndices).toEqual([1]);
   });
 
   test("手順をすべて終えると手を離し、残りは伝えたルールを当てはめるだけで解けること", () => {
@@ -315,7 +353,7 @@ describe("fleetPuzzleTutorial の盤面と手順", () => {
     expect(isFleetPuzzleSolved(board, solved)).toBe(true);
   });
 
-  test.each(["apart", "clue", "fleet"] as const)(
+  test.each(allRuleIds)(
     "手を離した後の残りは、%s を使わないと解けないこと",
     (ruleId) => {
       const solved = solveByRules(
@@ -330,70 +368,161 @@ describe("fleetPuzzleTutorial の盤面と手順", () => {
 
 describe("手順の間の操作", () => {
   test("手順に無いマスを押しても、盤面を変えないこと", () => {
-    const progress = perform(firstStep, [press(17)]);
+    const progress = perform(firstStep, [press(12)]);
 
     expect(progress).toBe(firstStep);
   });
 
   test("違反が残る間は、直すマスだけを受け付けること", () => {
-    const violated = perform(finishSteps(2), [press(17)]);
-    const elsewhere = perform(violated, [press(22)]);
-    const fixed = perform(violated, [press(17)]);
+    const violated = perform(finishSteps(2), [press(13)]);
+    const elsewhere = perform(violated, [press(31)]);
+    const fixed = perform(violated, [press(13)]);
 
     expect(elsewhere).toBe(violated);
     expect(fixed.violated).toBe(false);
-    expect(fixed.boardState[17]).toBe("water");
+    expect(fixed.boardState[13]).toBe("water");
   });
 
-  test("数字の手順では、ほかの数字を押しても進めないこと", () => {
-    const progress = finishSteps(3);
-    const pressed = perform(progress, [
-      { type: "fill-line", line: { axis: "column", index: 0 } },
+  test("船を選ばせる手順では、見えている海からなぞって海を付けられないこと", () => {
+    const beforeTrace = finishSteps(2);
+    const traced = perform(beforeTrace, [
+      {
+        type: "stroke",
+        stroke: { cellIndices: [7, 13], firstNeighborIndex: 13 },
+      },
     ]);
 
-    expect(pressed).toBe(progress);
+    expect(traced).toBe(beforeTrace);
+  });
+
+  const zeroRow: FleetPuzzleTutorialAction = {
+    type: "fill-line",
+    line: { axis: "row", index: 2 },
+  };
+  const shortColumn: FleetPuzzleTutorialAction = {
+    type: "fill-line",
+    line: { axis: "column", index: 0 },
+  };
+
+  test("数字を押す操作を伝える前は、数字を押しても海にならないこと", () => {
+    const progress = finishSteps(2);
+
+    expect(perform(progress, [zeroRow])).toBe(progress);
+  });
+
+  test("数字を押す手順は、数字の合ったどの行・列を押しても終わること", () => {
+    const progress = perform(finishSteps(3), [zeroRow]);
+
+    expect(progress.stepIndex).toBe(4);
+    expect(progress.boardState.slice(12, 18)).toEqual(Array(6).fill("water"));
+  });
+
+  test("数字を押す手順で、まだ合っていない数字を押しても進まないこと", () => {
+    const progress = finishSteps(3);
+
+    expect(perform(progress, [shortColumn])).toBe(progress);
+  });
+
+  test("数字を押す操作を伝えた後の手順でも、数字の合った行を海にできること", () => {
+    const progress = perform(finishSteps(4), [zeroRow]);
+
+    expect(progress.stepIndex).toBe(4);
+    expect(progress.boardState.slice(12, 18)).toEqual(Array(6).fill("water"));
   });
 
   test("船を置くマスを押しすぎて海にすると、船に戻す押し方を返すこと", () => {
-    const { boardState } = perform(firstStep, [press(0), press(0)]);
+    const { boardState } = perform(firstStep, [press(2), press(2)]);
 
     const correction = findFleetPuzzleTutorialCorrection(
       steps[0] ?? null,
       boardState,
     );
 
-    expect(correction?.cellIndex).toBe(0);
+    expect(correction?.cellIndex).toBe(2);
   });
 });
 
-describe("describeViolation", () => {
+function placeAllRemaining(progress: Progress): Progress {
+  return perform(progress, [6, 18, 20, 22, 23, 33, 35].map(press));
+}
+
+describe("解けたとき", () => {
+  test("船を押して解けた直後は、続けて押して海へ進められること", () => {
+    const placed = placeAllRemaining(freePlay);
+    const pressedAgain = perform(placed, [press(35)]);
+
+    expect(placed.phase).toBe("playing");
+    expect(pressedAgain.boardState[35]).toBe("water");
+    expect(pressedAgain.phase).toBe("playing");
+  });
+
+  test("続けて押さなければ、完成になること", () => {
+    const confirmed = perform(placeAllRemaining(freePlay), [
+      { type: "confirm-clear" },
+    ]);
+
+    expect(confirmed.phase).toBe("solved");
+  });
+
+  test("解けていない盤面は、確かめても変わらないこと", () => {
+    expect(perform(freePlay, [{ type: "confirm-clear" }])).toBe(freePlay);
+  });
+});
+
+describe("findFleetPuzzleTutorialFix", () => {
   const cases = [
-    ["一覧に無い長さの船", [3], "5マスの船は一覧にありません"],
-    ["くっついた船", [6], "船がくっついています"],
-    ["数字より多い船", [15], "上から4行目の船が\n数字より多くなっています"],
-    ["一覧より多い船", [9, 20, 21], "3マスの船が\n一覧より多くなっています"],
+    ["一覧に無い長さの船", [5], "4マスの船は一覧にありません", 5],
+    ["くっついた船", [10], "船がくっついています", 10],
+    [
+      "数字より多い船",
+      [27],
+      "上から5行目の船のマスが\n数字より多くなっています",
+      27,
+    ],
+    ["2つの違反があるとき", [5, 25], "4マスの船は一覧にありません", 5],
   ] as const;
 
   test.each(cases)(
-    "%s を、当たったルールで言い、解に無い船を直すマスとして示すこと",
-    (_, cellIndices, expected) => {
+    "%s は、一言の言う違反の、解に無い船を直すマスにすること",
+    (_, cellIndices, headline, cellIndex) => {
       const progress = perform(freePlay, cellIndices.map(press));
-      const message = fleetPuzzleTutorial.describeViolation(
-        { step: null, earnedRuleIds: [] },
-        progress.boardState,
-      );
+
+      const fix = findFleetPuzzleTutorialFix(progress.boardState);
 
       expect(progress.violated).toBe(true);
-      expect(message.headline).toBe(expected);
-      expect(findFleetPuzzleTutorialFixCell(progress.boardState)).toBe(
-        cellIndices.at(-1),
-      );
+      expect(fix).toEqual({
+        cellIndex,
+        message: { headline, detail: "このマスを押すと海になります" },
+      });
+      expect(
+        fleetPuzzleTutorial.describeViolation(
+          { step: null, earnedRuleIds: [] },
+          progress.boardState,
+        ),
+      ).toEqual(fix?.message);
     },
   );
+
+  test("船のマスを海にしたせいで一覧より多いときは、その海を船に戻す所として示すこと", () => {
+    const allShips = placeAllRemaining(freePlay).boardState;
+    const marks = allShips.map((mark, index) =>
+      [6, 22].includes(index) ? "water" : mark,
+    );
+
+    const fix = findFleetPuzzleTutorialFix(marks);
+
+    expect(fix).toEqual({
+      cellIndex: 6,
+      message: {
+        headline: "1マスの船が\n一覧より多くなっています",
+        detail: "このマスをあと2回押すと船になります",
+      },
+    });
+  });
 });
 
 describe("findFleetPuzzleTutorialHint", () => {
-  test("示すマスは、上から順に置いていくと、そのとき伝えたルールで船に決まっていること", () => {
+  test("示すマスは、上から順に置いていくと、伝えたルールで船に決まっていること", () => {
     const hints: number[] = [];
     let marks = freePlay.boardState;
     for (;;) {
@@ -407,16 +536,25 @@ describe("findFleetPuzzleTutorialHint", () => {
       marks = marks.with(hint.cellIndex, "ship");
     }
 
-    expect(hints).toEqual([9, 20, 23, 11]);
+    expect(hints).toEqual([18, 20, 6, 22, 23, 33, 35]);
     expect(isFleetPuzzleSolved(board, marks)).toBe(true);
   });
 
   test("違うマスに船があれば、先にそれを示すこと", () => {
     const hint = findFleetPuzzleTutorialHint(
-      freePlay.boardState.with(21, "ship"),
+      freePlay.boardState.with(32, "ship"),
     );
 
-    expect(hint?.cellIndex).toBe(21);
+    expect(hint?.cellIndex).toBe(32);
+  });
+
+  test("手を引く間に置いた船を海にしていれば、残りの手がかりより先に示すこと", () => {
+    const hint = findFleetPuzzleTutorialHint(
+      freePlay.boardState.with(2, "water"),
+    );
+
+    expect(hint?.cellIndex).toBe(2);
+    expect(hint?.message.detail).toBe("このマスをあと2回押すと船になります");
   });
 });
 
@@ -424,6 +562,6 @@ describe("getFleetPuzzleTutorialProgressRatio", () => {
   test("見つけた船のマスの割合を返すこと", () => {
     const ratio = getFleetPuzzleTutorialProgressRatio(freePlay.boardState);
 
-    expect(ratio).toBeCloseTo(5 / 9);
+    expect(ratio).toBeCloseTo(6 / 13);
   });
 });

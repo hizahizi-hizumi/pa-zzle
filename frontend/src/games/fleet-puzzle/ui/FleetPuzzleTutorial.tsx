@@ -35,11 +35,12 @@ import {
   previewFleetPuzzleStroke,
 } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
+  acceptsFleetPuzzleTutorialLinePress,
   FLEET_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT,
   type FleetPuzzleTutorialAction,
   type FleetPuzzleTutorialRuleId,
   findFleetPuzzleTutorialCorrection,
-  findFleetPuzzleTutorialFixCell,
+  findFleetPuzzleTutorialFix,
   findFleetPuzzleTutorialHint,
   fleetPuzzleTutorial,
   fleetPuzzleTutorialBoard,
@@ -171,7 +172,9 @@ export function FleetPuzzleTutorial({
   );
   const violationSettled = violated && settledProgress === progress;
   const fixCellIndex =
-    playing && violationSettled ? findFleetPuzzleTutorialFixCell(marks) : null;
+    playing && violationSettled
+      ? (findFleetPuzzleTutorialFix(marks)?.cellIndex ?? null)
+      : null;
   const correction =
     playing && !lingering && !violated
       ? findFleetPuzzleTutorialCorrection(step, marks)
@@ -192,10 +195,14 @@ export function FleetPuzzleTutorial({
 
   // 海へ押し進める途中の船に知らせを反応させない。
   useEffect(() => {
-    const timer = window.setTimeout(
-      () => setSettledProgress(progress),
-      SETTLE_DELAY_MS,
-    );
+    const timer = window.setTimeout(() => {
+      setSettledProgress(progress);
+      setProgress((current) =>
+        performTutorialAction(fleetPuzzleTutorial, current, {
+          type: "confirm-clear",
+        }),
+      );
+    }, SETTLE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [progress]);
 
@@ -353,8 +360,9 @@ export function FleetPuzzleTutorial({
     if (lingering || step?.goal.type !== "decide-cells") {
       return overlays;
     }
-    // 印の付いたマスから選ばせる手順は、指を添えずに自分で選ばせる。
+    // マスか、船か海かを選ばせる手順は、指を添えずに自分で選ばせる。
     const chooses =
+      step.goal.targetMark === "water" ||
       step.goal.markedCellIndices.length > step.goal.targetCellIndices.length;
     listFleetPuzzleTutorialStepCells(step, marks).forEach(
       function addStepCue(cellIndex, order) {
@@ -376,17 +384,28 @@ export function FleetPuzzleTutorial({
         shownMarks,
         settledMarks,
       );
-  // 数字の意味を伝えるまでは、数字が合った知らせを見せない。
-  const taughtView = earnedRuleIds.includes("clue")
-    ? view
-    : {
-        ...view,
-        lines: view.lines.map((line) => ({
-          ...line,
-          state: "short" as const,
-          fillable: false,
-        })),
-      };
+  const { step: shownStep } = getTutorialSituation(
+    fleetPuzzleTutorial,
+    shownProgress,
+  );
+  const linePressAccepted = acceptsFleetPuzzleTutorialLinePress(
+    shownStep,
+    marks,
+  );
+  // 本番と同じ反応のうち、まだ伝えていないことの知らせと、今は押せない数字の色は見せない。
+  const taughtView = {
+    ...view,
+    lines: view.lines.map((line) =>
+      earnedRuleIds.includes("clue") && (linePressAccepted || !line.fillable)
+        ? line
+        : { ...line, state: "short" as const, fillable: false },
+    ),
+    fleet: view.fleet.map((count) =>
+      earnedRuleIds.includes("fleet")
+        ? count
+        : { ...count, foundCount: 0, violated: false },
+    ),
+  };
   const shownView = completed ? view : taughtView;
   const cellOverlays = createCellOverlays();
   const cuedLine =
