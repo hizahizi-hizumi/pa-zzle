@@ -6,7 +6,9 @@ import {
   type SkyscrapersOperation,
   useSkyscrapersPlay,
 } from "@/games/skyscrapers/play/use-skyscrapers-play";
-import { selectSkyscrapersProblemForDifficulty } from "@/games/skyscrapers/problem-selection";
+import { SKYSCRAPERS_GENERATOR_VERSION } from "@/games/skyscrapers/problem/problem";
+import type { SkyscrapersPooledProblem } from "@/games/skyscrapers/problem/problem-pool";
+import { parseSkyscrapersBoard } from "@/games/skyscrapers/puzzle/board";
 import {
   inputSkyscrapersSessionHeight,
   type SkyscrapersSession,
@@ -17,11 +19,33 @@ type HookResult = { current: ReturnType<typeof useSkyscrapersPlay> };
 
 const { createPlayState } = _private;
 
-const pooled = selectSkyscrapersProblemForDifficulty("1", "use-play");
+/**
+ * ```text
+ *    . . 3 .
+ * 1  4 3 2 1  .
+ * 2  2 4 1 3  2
+ * .  1 2 3 4  .
+ * 2  3 1 4 2  .
+ *    2 . . .
+ * ```
+ */
+const pooled = {
+  problem: { board: parseSkyscrapersBoard("1022002002003000") },
+  identity: {
+    generatorVersion: SKYSCRAPERS_GENERATOR_VERSION,
+    seed: "use-play",
+    conditions: {
+      size: 4,
+      readingWeightLimit: 4,
+      crossCheckRounds: 0,
+      clueKeepRatio: 0.4,
+    },
+  },
+  workload: { buildingCount: 16, lightStallCount: 3, heavyStallCount: 0 },
+} as const satisfies SkyscrapersPooledProblem;
 const problemId = createProblemId(pooled.identity);
 const initialState = createPlayState(pooled, 1_000);
 
-/** レベル 1 の固定問題の答え。 */
 const solution = [4, 3, 2, 1, 2, 4, 1, 3, 1, 2, 3, 4, 3, 1, 4, 2] as const;
 const lastCellIndex = solution.length - 1;
 const lastHeight = solution[lastCellIndex]!;

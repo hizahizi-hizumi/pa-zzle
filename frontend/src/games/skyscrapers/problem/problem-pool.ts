@@ -43,6 +43,7 @@ export type SkyscrapersPooledProblem = SkyscrapersIdentifiedProblem & {
 
 export type SkyscrapersProblemPool = {
   generatorVersion: typeof SKYSCRAPERS_GENERATOR_VERSION;
+  difficultyModelVersion: string;
   levels: Record<SkyscrapersDifficulty, readonly SkyscrapersProblemPoolEntry[]>;
 };
 
@@ -192,3 +193,5 @@ export const skyscrapersProblemFeatureAxes = [
 
 export type SkyscrapersProblemFeatureAxisId =
   (typeof skyscrapersProblemFeatureAxes)[number]["id"];
+
+export const _private = { problemPool };

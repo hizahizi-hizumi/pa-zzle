@@ -7,7 +7,7 @@ const snapshot: SkyscrapersDiagnosticSnapshot = {
   game: "skyscrapers",
   difficulty: "5",
   problemIdentity: {
-    generatorVersion: "1",
+    generatorVersion: "2",
     seed: "5000132",
     conditions: {
       size: 7,

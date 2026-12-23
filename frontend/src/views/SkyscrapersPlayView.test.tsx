@@ -57,7 +57,7 @@ describe("SkyscrapersPlayView", () => {
   describe("内部診断を使える環境の場合", () => {
     beforeEach(() => {
       internalDiagnostics.available = true;
-      renderAt("/puzzles/skyscrapers/play/2");
+      renderAt("/puzzles/skyscrapers/play/5");
       fireEvent.pointerDown(
         screen.getByRole("button", { name: "その他の操作" }),
         { button: 0, ctrlKey: false },
@@ -69,8 +69,8 @@ describe("SkyscrapersPlayView", () => {
 
       const dialog = screen.getByRole("dialog", { name: "検証情報" });
 
-      expect(within(dialog).getByText("レベル 2")).toBeTruthy();
-      expect(within(dialog).getByText(/^6×6 \//)).toBeTruthy();
+      expect(within(dialog).getByText("レベル 5")).toBeTruthy();
+      expect(within(dialog).getByText(/^7×7 \//)).toBeTruthy();
     });
   });
 

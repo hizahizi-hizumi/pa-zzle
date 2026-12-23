@@ -19,7 +19,7 @@ export type SkyscrapersProblem = {
 };
 
 /** 問題集の作り方を変えて、同じ identity から別の問題ができるようになったら上げる。 */
-export const SKYSCRAPERS_GENERATOR_VERSION = "1";
+export const SKYSCRAPERS_GENERATOR_VERSION = "2";
 
 export const skyscrapersBoardSizes = [4, 5, 6, 7] as const;
 

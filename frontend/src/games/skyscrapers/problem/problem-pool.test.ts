@@ -1,34 +1,60 @@
-import { difficultyLevels } from "@/games/difficulty";
+import { SKYSCRAPERS_DIFFICULTY_MODEL_VERSION } from "@/games/skyscrapers/difficulty";
 import { SKYSCRAPERS_GENERATOR_VERSION } from "@/games/skyscrapers/problem/problem";
 import {
+  _private,
   findSkyscrapersPoolEntry,
   findSkyscrapersPoolProblemFeatures,
   listSkyscrapersPoolEntries,
   listSkyscrapersPoolProblemIds,
+  readSkyscrapersEncodedBoardFeatures,
   type SkyscrapersProblemPoolEntry,
   toSkyscrapersPooledProblem,
+  toSkyscrapersPoolIdentity,
 } from "@/games/skyscrapers/problem/problem-pool";
 import { parseSkyscrapersBoard } from "@/games/skyscrapers/puzzle/board";
 
-const difficulties = difficultyLevels.map(({ id }) => id);
+const { problemPool } = _private;
 
-describe("問題集", () => {
-  const pooledByDifficulty = difficulties.map((difficulty) =>
-    listSkyscrapersPoolEntries(difficulty).map(toSkyscrapersPooledProblem),
-  );
+describe("problemPool", () => {
+  test("今の版の生成器と難易度の判定で作ってあること", () => {
+    const { generatorVersion, difficultyModelVersion } = problemPool;
 
-  test("どのレベルにも問題があること", () => {
-    const counts = pooledByDifficulty.map((pooled) => pooled.length);
-
-    expect(counts.every((count) => count > 0)).toBe(true);
+    expect(generatorVersion).toBe(SKYSCRAPERS_GENERATOR_VERSION);
+    expect(difficultyModelVersion).toBe(SKYSCRAPERS_DIFFICULTY_MODEL_VERSION);
   });
 
-  test("レベルが上がるほど盤面が狭くならないこと", () => {
-    const sizes = pooledByDifficulty.map((pooled) =>
-      Math.min(...pooled.map(({ problem }) => problem.board.size)),
-    );
+  const sizeCases = [
+    ["1", { 4: 100, 5: 400 }],
+    ["2", { 5: 250, 6: 250 }],
+    ["3", { 6: 500 }],
+    ["4", { 6: 250, 7: 250 }],
+    ["5", { 7: 500 }],
+  ] as const;
 
-    expect(sizes).toEqual(sizes.toSorted((left, right) => left - right));
+  test.each(sizeCases)(
+    "レベル %s の盤面の大きさごとの件数がそろうこと",
+    (difficulty, expected) => {
+      const counts = Object.fromEntries(
+        [
+          ...Map.groupBy(
+            listSkyscrapersPoolEntries(difficulty),
+            (entry) => toSkyscrapersPoolIdentity(entry).conditions.size,
+          ),
+        ].map(([size, entries]) => [size, entries.length]),
+      );
+
+      expect(counts).toEqual(expected);
+    },
+  );
+
+  test("レベル 1 の 4×4 を、前半と後半に同じ数だけ混ぜること", () => {
+    const smallCount = listSkyscrapersPoolEntries("1")
+      .slice(0, 250)
+      .filter(
+        (entry) => toSkyscrapersPoolIdentity(entry).conditions.size === 4,
+      ).length;
+
+    expect(smallCount).toBe(50);
   });
 });
 
@@ -78,20 +104,31 @@ describe("findSkyscrapersPoolEntry", () => {
   test("生成条件が違う identity からは引かないこと", () => {
     const result = findSkyscrapersPoolEntry({
       ...identity,
-      conditions: { ...identity.conditions, clueKeepRatio: 0.55 },
+      conditions: {
+        ...identity.conditions,
+        clueKeepRatio: identity.conditions.clueKeepRatio === 0 ? 0.55 : 0,
+      },
     });
 
     expect(result).toBeNull();
   });
 });
 
-describe("findSkyscrapersPoolProblemFeatures", () => {
-  const problemId = listSkyscrapersPoolProblemIds("1")[0]!;
-
+describe("readSkyscrapersEncodedBoardFeatures", () => {
   test("盤面の大きさと、外の数字の数と、そのうちの 1 の数を返すこと", () => {
-    const features = findSkyscrapersPoolProblemFeatures("1", problemId);
+    const features = readSkyscrapersEncodedBoardFeatures("1022002002003000");
 
     expect(features).toEqual({ size: 4, clueCount: 6, oneClueCount: 1 });
+  });
+});
+
+describe("findSkyscrapersPoolProblemFeatures", () => {
+  const problemId = listSkyscrapersPoolProblemIds("5")[0]!;
+
+  test("その難易度の問題 ID から特徴を引くこと", () => {
+    const features = findSkyscrapersPoolProblemFeatures("5", problemId);
+
+    expect(features?.size).toBe(7);
   });
 
   test("別の難易度の問題 ID には null を返すこと", () => {
