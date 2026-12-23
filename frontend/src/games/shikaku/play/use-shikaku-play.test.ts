@@ -27,6 +27,13 @@ const square: ShikakuRectangle = { top: 0, left: 0, height: 2, width: 2 };
 const rightEdge: ShikakuRectangle = { top: 0, left: 2, height: 2, width: 1 };
 const bottomRow: ShikakuRectangle = { top: 2, left: 0, height: 1, width: 3 };
 
+const bottomTwoRows: ShikakuRectangle = {
+  top: 1,
+  left: 0,
+  height: 2,
+  width: 3,
+};
+
 const startedSession = createShikakuSession(pooled.problem, 1_000);
 const almostSolvedSession = [square, rightEdge].reduce(
   (session, rectangle) =>
@@ -78,16 +85,18 @@ describe("useShikakuPlay", () => {
 
     test("押したマスの四角を消すこと", () => {
       act(() => result.current.removeRectangle(0));
-      const { rectangles } = result.current;
+      const { rectangles, operation } = result.current;
 
-      expect(rectangles).toEqual([{ rectangle: rightEdge, fitting: true }]);
+      expect(rectangles).toMatchObject([rightEdge]);
+      expect(operation).toMatchObject({ type: "removed", rectangle: square });
     });
 
     test("待ったで最後の1手を取り消すこと", () => {
       act(() => result.current.undo());
-      const { rectangles, canUndo } = result.current;
+      const { rectangles, canUndo, operation } = result.current;
 
-      expect(rectangles).toEqual([{ rectangle: square, fitting: true }]);
+      expect(rectangles).toMatchObject([square]);
+      expect(operation?.type).toBe("undone");
       expect(canUndo).toBe(true);
     });
 
@@ -97,6 +106,26 @@ describe("useShikakuPlay", () => {
 
       expect(rectangles).toEqual([]);
       expect(canRestart).toBe(false);
+    });
+
+    test("重ねて引くと、引いた四角を、前の操作と違う id で知らせること", () => {
+      act(() => result.current.drawRectangle(bottomTwoRows));
+      const first = result.current.operation;
+      act(() => result.current.drawRectangle(bottomRow));
+      const second = result.current.operation;
+
+      expect(first).toMatchObject({
+        type: "drawn",
+        rectangle: { ...bottomTwoRows, wrapIndex: null },
+      });
+      expect(second?.id).not.toBe(first?.id);
+    });
+
+    test("四角の無いマスを押しても、知らせないこと", () => {
+      act(() => result.current.removeRectangle(8));
+      const { operation } = result.current;
+
+      expect(operation).toBeNull();
     });
 
     test("最後の四角を引くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {

@@ -11,7 +11,6 @@ import {
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
-import { createShikakuRectangleViews } from "@/games/shikaku/session/session";
 import {
   getShikakuTutorialProgressRatio,
   SHIKAKU_TUTORIAL_PROGRESS_STEP_COUNT,
@@ -21,6 +20,7 @@ import {
   shikakuTutorial,
   shikakuTutorialBoard,
 } from "@/games/shikaku/tutorial/tutorial";
+import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
@@ -47,10 +47,7 @@ type ShikakuTutorialProps = {
   onClose: () => void;
 };
 
-const goalRectangleViews = createShikakuRectangleViews(
-  shikakuTutorialBoard,
-  shikakuTutorial.goal().rectangles,
-);
+const { rectangles: goalRectangles } = shikakuTutorial.goal();
 
 function renderCornerCues({
   top,
@@ -85,6 +82,7 @@ export function ShikakuTutorial({
     () => initialProgress ?? startTutorial(shikakuTutorial),
   );
   const { boardState, phase } = progress;
+  const { stepCount } = listShikakuClearSteps(boardState.rectangles);
   const step =
     phase === "playing"
       ? getCurrentTutorialStep(shikakuTutorial, progress)
@@ -95,9 +93,11 @@ export function ShikakuTutorial({
   }, []);
 
   function perform(action: ShikakuTutorialAction): void {
-    setProgress((current) =>
-      performTutorialAction(shikakuTutorial, current, action),
-    );
+    const next = performTutorialAction(shikakuTutorial, progress, action);
+    if (next === progress) {
+      return;
+    }
+    setProgress(next);
   }
 
   function handleIntroEnd(): void {
@@ -130,9 +130,10 @@ export function ShikakuTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
+      <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-5">
         <ShikakuClearAnimation
           active={phase === "solved"}
+          stepCount={stepCount}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -143,13 +144,9 @@ export function ShikakuTutorial({
             {(showsGoal) => (
               <ShikakuBoard
                 board={shikakuTutorialBoard}
-                rectangles={
-                  showsGoal
-                    ? goalRectangleViews
-                    : createShikakuRectangleViews(
-                        shikakuTutorialBoard,
-                        boardState.rectangles,
-                      )
+                rectangles={showsGoal ? goalRectangles : boardState.rectangles}
+                completed={
+                  showsGoal || phase === "solved" || phase === "completed"
                 }
                 interactionDisabled={phase !== "playing"}
                 cellOverlays={step ? renderCornerCues(step.target) : undefined}

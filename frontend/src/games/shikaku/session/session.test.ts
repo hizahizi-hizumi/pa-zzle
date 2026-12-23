@@ -6,7 +6,6 @@ import {
 import {
   canRestartShikakuSession,
   canUndoShikakuSession,
-  createShikakuRectangleViews,
   createShikakuSession,
   drawShikakuSessionRectangle,
   getShikakuSessionResult,
@@ -65,7 +64,7 @@ describe("drawShikakuSessionRectangle", () => {
   test("重なる四角を消して新しい四角を引いても、1手と数えること", () => {
     const result = drawShikakuSessionRectangle(twoDrawn, violating, 300);
 
-    expect(result.puzzleState).toEqual([violating]);
+    expect(result.puzzleState).toMatchObject([violating]);
     expect(result.moveCount).toBe(3);
   });
 
@@ -95,7 +94,7 @@ describe("removeShikakuSessionRectangle", () => {
   test("押したマスの四角を消して、1手と数えること", () => {
     const result = removeShikakuSessionRectangle(twoDrawn, 4);
 
-    expect(result.puzzleState).toEqual([rightEdge]);
+    expect(result.puzzleState).toMatchObject([rightEdge]);
     expect(result.moveCount).toBe(3);
   });
 
@@ -118,10 +117,10 @@ describe("undoShikakuSession", () => {
   const overdrawn = drawAll(twoDrawn, [violating]);
   const removed = removeShikakuSessionRectangle(twoDrawn, 0);
 
-  test("重ねて引いて消えた四角を、1回で全部戻すこと", () => {
+  test("重ねて引いて消えた四角を、1回で包みの種類ごと全部戻すこと", () => {
     const result = undoShikakuSession(overdrawn);
 
-    expect(result.puzzleState).toEqual([square, rightEdge]);
+    expect(result.puzzleState).toEqual(twoDrawn.puzzleState);
     expect(result.undoCount).toBe(1);
     expect(result.moveCount).toBe(3);
   });
@@ -129,7 +128,7 @@ describe("undoShikakuSession", () => {
   test("押して消した四角を戻すこと", () => {
     const result = undoShikakuSession(removed);
 
-    expect(result.puzzleState).toEqual([square, rightEdge]);
+    expect(result.puzzleState).toMatchObject([square, rightEdge]);
   });
 
   const ignoredCases = [
@@ -265,18 +264,4 @@ describe("getShikakuSessionResult", () => {
       expect(result?.misplacedRectangleCount).toBe(expected);
     },
   );
-});
-
-describe("createShikakuRectangleViews", () => {
-  test("四角ごとに、決まりに合っているかを添えること", () => {
-    const views = createShikakuRectangleViews(problem.board, [
-      bottomRow,
-      violating,
-    ]);
-
-    expect(views).toEqual([
-      { rectangle: bottomRow, fitting: true },
-      { rectangle: violating, fitting: false },
-    ]);
-  });
 });

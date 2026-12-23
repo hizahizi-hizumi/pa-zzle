@@ -11,6 +11,7 @@ import {
   type ShikakuTutorialBoardState,
   type ShikakuTutorialRuleId,
   shikakuTutorial,
+  shikakuTutorialBoard,
 } from "@/games/shikaku/tutorial/tutorial";
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import {
@@ -69,10 +70,10 @@ describe("ShikakuTutorial", () => {
       const tutorial = within(
         screen.getByRole("dialog", { name: "四角に切れ" }),
       );
-      const pieces = tutorial.getAllByRole("img", { name: /の四角$/ });
+      const cells = tutorial.getAllByRole("button", { name: /の四角$/ });
 
       expect(tutorial.getByText(shikakuTutorial.intro.purpose)).toBeTruthy();
-      expect(pieces).toHaveLength(shikakuTutorial.goal().rectangles.length);
+      expect(cells).toHaveLength(shikakuTutorialBoard.clues.length);
     });
   });
 

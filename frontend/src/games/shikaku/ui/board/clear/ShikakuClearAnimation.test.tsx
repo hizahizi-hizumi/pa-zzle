@@ -18,7 +18,11 @@ describe("ShikakuClearAnimation", () => {
 
   function renderAnimation(active: boolean) {
     render(
-      <ShikakuClearAnimation active={active} onComplete={onComplete}>
+      <ShikakuClearAnimation
+        active={active}
+        stepCount={3}
+        onComplete={onComplete}
+      >
         <p>盤面</p>
       </ShikakuClearAnimation>,
     );

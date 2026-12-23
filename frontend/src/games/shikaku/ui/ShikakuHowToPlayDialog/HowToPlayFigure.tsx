@@ -1,4 +1,3 @@
-import { createShikakuRectangleViews } from "@/games/shikaku/session/session";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import type { ShikakuFigure } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
 import { cn } from "@/lib/utils";
@@ -22,14 +21,16 @@ export function HowToPlayFigure({ figure, size, label }: HowToPlayFigureProps) {
     <div
       role="img"
       aria-label={label}
-      className={cn("shrink-0", sizeClassNames[size])}
+      // 盤の外に出る縁の分だけ、まわりを空ける。
+      className={cn("m-2.5 shrink-0", sizeClassNames[size])}
       style={{ aspectRatio: `${board.columns} / ${board.rows}` }}
     >
       <div aria-hidden="true" inert className="size-full">
         <ShikakuBoard
           board={board}
-          rectangles={createShikakuRectangleViews(board, rectangles)}
+          rectangles={rectangles}
           interactionDisabled
+          completed={size === "goal"}
           onDrawRectangle={ignoreOperation}
           onRemoveRectangle={ignoreOperation}
         />

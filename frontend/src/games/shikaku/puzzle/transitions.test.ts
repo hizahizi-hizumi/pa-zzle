@@ -1,35 +1,45 @@
 import { parseShikakuBoard } from "@/games/shikaku/puzzle/board";
 import {
   drawShikakuRectangle,
+  drawShikakuRectangles,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
 
-const board = parseShikakuBoard(["....", "....", "....", "....", "...."]);
+const board = parseShikakuBoard(["4...", "...4", "..8.", "....", ".4.."]);
 const topLeft = { top: 0, left: 0, height: 2, width: 2 };
 const topRight = { top: 0, left: 2, height: 2, width: 2 };
 const bottom = { top: 4, left: 0, height: 1, width: 4 };
-const rectangles = [topLeft, topRight, bottom];
+const rectangles = drawShikakuRectangles(board, [topLeft, topRight, bottom]);
+const [wrappedTopLeft, wrappedTopRight, wrappedBottom] = rectangles;
 
 describe("drawShikakuRectangle", () => {
-  const separate = { top: 2, left: 0, height: 2, width: 4 };
+  const middle = { top: 2, left: 0, height: 2, width: 4 };
   const overlapping = { top: 1, left: 1, height: 2, width: 2 };
 
-  test("空いている所に引いた四角を足すこと", () => {
-    const result = drawShikakuRectangle(board, rectangles, separate);
+  test("空いている所に引いた合う四角を、接する包みと違う種類で足し、ほかの包みを変えないこと", () => {
+    const result = drawShikakuRectangle(board, rectangles, middle);
 
-    expect(result).toEqual([topLeft, topRight, bottom, separate]);
+    expect(result).toEqual([
+      wrappedTopLeft,
+      wrappedTopRight,
+      wrappedBottom,
+      { ...middle, wrapIndex: 2 },
+    ]);
   });
 
-  test("重なる四角をすべて消し、重ならない四角を残すこと", () => {
+  test("重なる四角をすべて消して重ならない四角を残し、反した四角は包まないこと", () => {
     const result = drawShikakuRectangle(board, rectangles, overlapping);
 
-    expect(result).toEqual([bottom, overlapping]);
+    expect(result).toEqual([
+      wrappedBottom,
+      { ...overlapping, wrapIndex: null },
+    ]);
   });
 
   const ignoredCases = [
     ["1マス", { top: 2, left: 0, height: 1, width: 1 }],
     ["盤面の外へ出る", { top: 2, left: 3, height: 1, width: 2 }],
-    ["もうある四角と同じ", { ...topRight }],
+    ["もうある四角と同じ", topRight],
   ] as const;
 
   test.each(ignoredCases)(
@@ -42,11 +52,22 @@ describe("drawShikakuRectangle", () => {
   );
 });
 
+describe("drawShikakuRectangles", () => {
+  test("順に引いたときと同じ盤面にすること", () => {
+    const result = drawShikakuRectangles(board, [topLeft, topRight]);
+
+    expect(result).toEqual([
+      { ...topLeft, wrapIndex: 0 },
+      { ...topRight, wrapIndex: 1 },
+    ]);
+  });
+});
+
 describe("removeShikakuRectangleAt", () => {
   test("そのマスを含む四角だけを消すこと", () => {
     const result = removeShikakuRectangleAt(board, rectangles, 7);
 
-    expect(result).toEqual([topLeft, bottom]);
+    expect(result).toEqual([wrappedTopLeft, wrappedBottom]);
   });
 
   test("四角の無いマスでは、受け取った並びをそのまま返すこと", () => {

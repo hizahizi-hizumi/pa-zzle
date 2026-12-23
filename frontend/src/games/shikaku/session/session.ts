@@ -5,7 +5,6 @@ import {
 } from "@/games/shikaku/problem/problem";
 import {
   areSameShikakuRectangles,
-  type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
 import {
@@ -16,12 +15,13 @@ import {
   drawShikakuRectangle,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 
 export type ShikakuSession = GameSession<
   ShikakuProblem,
-  readonly ShikakuRectangle[]
+  readonly ShikakuDrawnRectangle[]
 > & {
-  history: readonly (readonly ShikakuRectangle[])[];
+  history: readonly (readonly ShikakuDrawnRectangle[])[];
   /** 今の盤面に残っているかを問わず、このプレイで引いた決まりに合う四角。同じ四角は1つにまとめる。 */
   fittedRectangles: readonly ShikakuRectangle[];
   moveCount: number;
@@ -36,11 +36,6 @@ export type ShikakuSessionResult = {
   moveCount: number;
   restartCount: number;
   undoCount: number;
-};
-
-export type ShikakuRectangleView = {
-  rectangle: ShikakuRectangle;
-  fitting: boolean;
 };
 
 export function createShikakuSession(
@@ -74,7 +69,7 @@ function includesRectangle(
 
 function moveSession(
   session: ShikakuSession,
-  rectangles: readonly ShikakuRectangle[],
+  rectangles: readonly ShikakuDrawnRectangle[],
 ): ShikakuSession {
   return {
     ...session,
@@ -181,14 +176,4 @@ export function getShikakuSessionResult(
     restartCount: session.restartCount,
     undoCount: session.undoCount,
   };
-}
-
-export function createShikakuRectangleViews(
-  board: ShikakuBoard,
-  rectangles: readonly ShikakuRectangle[],
-): ShikakuRectangleView[] {
-  return rectangles.map((rectangle) => ({
-    rectangle,
-    fitting: isShikakuRectangleFitting(board, rectangle),
-  }));
 }

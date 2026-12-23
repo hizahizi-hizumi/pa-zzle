@@ -11,8 +11,10 @@ import {
 } from "@/games/shikaku/puzzle/rules";
 import {
   drawShikakuRectangle,
+  drawShikakuRectangles,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import type {
   Tutorial,
   TutorialMessage,
@@ -32,7 +34,7 @@ export type ShikakuTutorialStep = TutorialStep<ShikakuTutorialRuleId> & {
 };
 
 export type ShikakuTutorialBoardState = {
-  rectangles: readonly ShikakuRectangle[];
+  rectangles: readonly ShikakuDrawnRectangle[];
 };
 
 export type ShikakuTutorialSituation = TutorialSituation<
@@ -207,7 +209,9 @@ export const shikakuTutorial: Tutorial<
     return { rectangles: [] };
   },
   goal() {
-    return { rectangles: solution };
+    return {
+      rectangles: drawShikakuRectangles(shikakuTutorialBoard, solution),
+    };
   },
   perform: performShikakuTutorialAction,
   describeViolation: describeShikakuTutorialViolation,

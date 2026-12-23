@@ -1,15 +1,23 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 import {
   parseShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import { createShikakuRectangleViews } from "@/games/shikaku/session/session";
+import { drawShikakuRectangles } from "@/games/shikaku/puzzle/transitions";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 
 const board = parseShikakuBoard(["4.2", "...", ".3.", "..3"]);
 const fitting = { top: 0, left: 0, height: 2, width: 2 };
 const violating = { top: 2, left: 0, height: 1, width: 2 };
+const rectangles = drawShikakuRectangles(board, [fitting, violating]);
 
 const cellSide = 100;
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
@@ -51,15 +59,17 @@ afterEach(cleanup);
 describe("ShikakuBoard", () => {
   const onDrawRectangle = vi.fn<(rectangle: ShikakuRectangle) => void>();
   const onRemoveRectangle = vi.fn<(cellIndex: number) => void>();
+  const onDraftResize = vi.fn();
 
   function renderBoard(interactionDisabled = false) {
     render(
       <ShikakuBoard
         board={board}
-        rectangles={createShikakuRectangleViews(board, [fitting, violating])}
+        rectangles={rectangles}
         interactionDisabled={interactionDisabled}
         onDrawRectangle={onDrawRectangle}
         onRemoveRectangle={onRemoveRectangle}
+        onDraftResize={onDraftResize}
       />,
     );
     vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
@@ -76,21 +86,23 @@ describe("ShikakuBoard", () => {
       renderBoard();
     });
 
-    test("数字をマスの名前で伝えること", () => {
-      const cell = screen.getByRole("img", { name: "1行3列 数字2" });
+    test("引く四角に重なる四角だけを、離す前に薄くすること", () => {
+      press(8);
+      trace([7]);
 
-      expect(cell).toBeTruthy();
+      const pieces = Array.from(
+        getBoardGroup().querySelectorAll("[data-piece]"),
+        (piece) => piece.hasAttribute("data-faded"),
+      );
+
+      expect(pieces).toEqual([false, true]);
     });
 
-    test("決まりに反した四角だけを、反していると伝えること", () => {
-      const names = screen
-        .getAllByRole("img", { name: /四角/ })
-        .map((piece) => piece.getAttribute("aria-label"));
+    test("マスを移るたびに、囲む数が変わったことを通知すること", () => {
+      press(8);
+      trace([7, 7, 6]);
 
-      expect(names).toEqual([
-        "1行1列から2行2列の四角",
-        "3行1列から1行2列の四角 決まりに反しています",
-      ]);
+      expect(onDraftResize).toHaveBeenCalledTimes(2);
     });
 
     test("なぞっている間、囲んだマスの数を出すこと", () => {
@@ -141,6 +153,20 @@ describe("ShikakuBoard", () => {
       expect(screen.queryByRole("status")).toBeNull();
     });
 
+    test("盤の外で離すと、いちばん近い端のマスまでの四角を引くこと", () => {
+      press(8);
+      fireEvent.pointerMove(getBoardGroup(), {
+        ...touch,
+        clientX: 250,
+        clientY: 900,
+      });
+      release();
+
+      expect(onDrawRectangle.mock.calls).toEqual([
+        [{ top: 2, left: 2, height: 2, width: 1 }],
+      ]);
+    });
+
     const secondTouchEnds = [
       ["盤から離れて", fireEvent.lostPointerCapture],
       ["中断して", fireEvent.pointerCancel],
@@ -176,6 +202,95 @@ describe("ShikakuBoard", () => {
 
       expect(onDrawRectangle).not.toHaveBeenCalled();
       expect(onRemoveRectangle).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("キーボードで操作する場合", () => {
+    function getCell(cellIndex: number): HTMLElement {
+      return screen.getByRole("button", {
+        name: new RegExp(
+          `^${Math.floor(cellIndex / 3) + 1}行${(cellIndex % 3) + 1}列`,
+        ),
+      });
+    }
+
+    /** ブラウザは、フォーカスのあるボタンの Enter と Space を `detail` が 0 の click にする。 */
+    function confirm() {
+      fireEvent.click(document.activeElement ?? document.body, { detail: 0 });
+    }
+
+    function pressKeys(...keys: string[]) {
+      for (const key of keys) {
+        fireEvent.keyDown(document.activeElement ?? document.body, { key });
+      }
+    }
+
+    beforeEach(() => {
+      renderBoard();
+      act(() => getCell(8).focus());
+    });
+
+    test("始めと終わりを決めると、矢印で広げた四角を引くこと", () => {
+      confirm();
+      pressKeys("ArrowLeft", "ArrowDown");
+      confirm();
+
+      expect(onDrawRectangle.mock.calls).toEqual([
+        [{ top: 2, left: 1, height: 2, width: 2 }],
+      ]);
+      expect(document.activeElement).toBe(getCell(10));
+    });
+
+    test("始めを決めてから Escape を押すと、次の決定では引かずに始めを決め直すこと", () => {
+      confirm();
+      pressKeys("ArrowLeft", "Escape");
+      confirm();
+
+      expect(onDrawRectangle).not.toHaveBeenCalled();
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    test.each(["Delete", "Backspace"])(
+      "%s で、選んだマスの四角を消すことを通知すること",
+      (key) => {
+        pressKeys("ArrowLeft", key);
+
+        expect(onRemoveRectangle.mock.calls).toEqual([[7]]);
+      },
+    );
+  });
+
+  describe("包んだ四角が盤面から消えた場合", () => {
+    beforeEach(() => {
+      Element.prototype.animate = vi.fn<Element["animate"]>(
+        () =>
+          ({
+            finished: Promise.resolve(),
+            cancel: vi.fn(),
+          }) as unknown as Animation,
+      );
+      const props = {
+        board,
+        interactionDisabled: false,
+        onDrawRectangle,
+        onRemoveRectangle,
+      };
+      const { rerender } = render(
+        <ShikakuBoard {...props} rectangles={rectangles} />,
+      );
+      rerender(<ShikakuBoard {...props} rectangles={[]} />);
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("包みがほどける動きを終えると、その包みを残さないこと", async () => {
+      await waitFor(() => {
+        expect(getBoardGroup().querySelector("[data-unwrapping]")).toBeNull();
+      });
+
+      expect(getBoardGroup().querySelector("[data-piece]")).toBeNull();
     });
   });
 

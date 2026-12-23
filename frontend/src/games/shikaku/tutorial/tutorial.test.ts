@@ -51,7 +51,11 @@ describe("shikakuTutorial の盤面と手順", () => {
   test("どの手順の目当ても、ゴールの盤面にある四角であること", () => {
     const targets = steps.map(({ target }) => target);
 
-    expect(solution).toEqual(expect.arrayContaining(targets));
+    expect(solution).toEqual(
+      expect.arrayContaining(
+        targets.map((target) => expect.objectContaining(target)),
+      ),
+    );
   });
 
   test("盤面が4×4であること", () => {
@@ -152,7 +156,7 @@ describe("shikakuTutorial.describeViolation", () => {
     "%s 四角のある盤面で、どの決まりに合わないかを言うこと",
     (_, rectangle, expected) => {
       const message = shikakuTutorial.describeViolation(situation, {
-        rectangles: [rectangle],
+        rectangles: [{ ...rectangle, wrapIndex: null }],
       });
 
       expect(message.headline).toBe(expected);

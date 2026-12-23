@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
   completePlayClearAnimation,
@@ -9,6 +9,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -24,6 +25,7 @@ import type {
 import type { ShikakuPooledProblem } from "@/games/shikaku/problem/problem-pool";
 import { selectShikakuProblemForDifficulty } from "@/games/shikaku/problem-selection";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
   calculateShikakuPlayScore,
   calculateShikakuSpeedScoreRule,
@@ -32,17 +34,25 @@ import {
 import {
   canRestartShikakuSession,
   canUndoShikakuSession,
-  createShikakuRectangleViews,
   createShikakuSession,
   drawShikakuSessionRectangle,
   getShikakuSessionResult,
   removeShikakuSessionRectangle,
   restartShikakuSession,
-  type ShikakuRectangleView,
   type ShikakuSession,
   type ShikakuSessionResult,
   undoShikakuSession,
 } from "@/games/shikaku/session/session";
+
+/**
+ * 効果音と読み上げを操作ごとに流すため、`id` は操作ごとに増やす。
+ * `rectangle` は、引いた四角か消した四角。盤面をまとめて変える操作では `null`。
+ */
+export type ShikakuOperation = {
+  id: number;
+  type: "drawn" | "removed" | "undone" | "restarted";
+  rectangle: ShikakuDrawnRectangle | null;
+};
 
 export type ShikakuResult = ShikakuSessionResult & {
   workload: ShikakuSolveWorkload;
@@ -73,7 +83,8 @@ export type ShikakuPlay = GamePlay<
 > &
   RestartableGamePlay &
   UndoableGamePlay & {
-    rectangles: ShikakuRectangleView[];
+    rectangles: readonly ShikakuDrawnRectangle[];
+    operation: ShikakuOperation | null;
     drawRectangle: (rectangle: ShikakuRectangle) => void;
     removeRectangle: (cellIndex: number) => void;
   };
@@ -83,6 +94,7 @@ type ShikakuPlayState = {
   workload: ShikakuSolveWorkload;
   session: ShikakuSession;
   progress: GameProgress;
+  operation: ShikakuOperation | null;
 };
 
 function createPlayState(
@@ -94,7 +106,47 @@ function createPlayState(
     workload,
     session: createShikakuSession(problem, startedAt),
     progress: "playing",
+    operation: null,
   };
+}
+
+function findOperatedRectangle(
+  type: ShikakuOperation["type"],
+  before: ShikakuSession,
+  after: ShikakuSession,
+): ShikakuDrawnRectangle | null {
+  switch (type) {
+    case "drawn":
+      return after.puzzleState.at(-1) ?? null;
+    case "removed":
+      return (
+        before.puzzleState.find(
+          (rectangle) => !after.puzzleState.includes(rectangle),
+        ) ?? null
+      );
+    case "undone":
+    case "restarted":
+      return null;
+  }
+}
+
+function applyOperation(
+  state: ShikakuPlayState,
+  id: number,
+  type: ShikakuOperation["type"],
+  operate: (session: ShikakuSession) => ShikakuSession,
+): ShikakuPlayState {
+  const next = applyPlaySession(state, operate(state.session));
+  return next === state
+    ? state
+    : {
+        ...next,
+        operation: {
+          id,
+          type,
+          rectangle: findOperatedRectangle(type, state.session, next.session),
+        },
+      };
 }
 
 function selectProblem(
@@ -128,46 +180,50 @@ export function useShikakuPlay(
   );
   const { session, progress, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const drawRectangle = useCallback((rectangle: ShikakuRectangle) => {
     const operatedAt = Date.now();
+    const operationId = nextOperationId.current++;
     setPlay((current) =>
-      applyPlaySession(
-        current,
-        drawShikakuSessionRectangle(current.session, rectangle, operatedAt),
+      applyOperation(current, operationId, "drawn", (session) =>
+        drawShikakuSessionRectangle(session, rectangle, operatedAt),
       ),
     );
   }, []);
 
   const removeRectangle = useCallback((cellIndex: number) => {
+    const operationId = nextOperationId.current++;
     setPlay((current) =>
-      applyPlaySession(
-        current,
-        removeShikakuSessionRectangle(current.session, cellIndex),
+      applyOperation(current, operationId, "removed", (session) =>
+        removeShikakuSessionRectangle(session, cellIndex),
       ),
     );
   }, []);
 
   const undo = useCallback(() => {
+    const operationId = nextOperationId.current++;
     setPlay((current) =>
-      applyPlaySession(current, undoShikakuSession(current.session)),
+      applyOperation(current, operationId, "undone", undoShikakuSession),
     );
   }, []);
 
   const restart = useCallback(() => {
+    const operationId = nextOperationId.current++;
     setPlay((current) =>
-      applyPlaySession(current, restartShikakuSession(current.session)),
+      applyOperation(current, operationId, "restarted", restartShikakuSession),
     );
   }, []);
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
-    setPlay((current) =>
-      startPlaySession(
+    setPlay((current) => ({
+      ...startPlaySession(
         current,
         createShikakuSession(current.session.problem, startedAt),
       ),
-    );
+      operation: null,
+    }));
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -182,12 +238,6 @@ export function useShikakuPlay(
   const completeClearAnimation = useCallback(() => {
     setPlay(completePlayClearAnimation);
   }, []);
-
-  const rectangles = useMemo(
-    () =>
-      createShikakuRectangleViews(session.problem.board, session.puzzleState),
-    [session.problem.board, session.puzzleState],
-  );
 
   const result = useMemo(() => {
     const sessionResult = getShikakuSessionResult(session);
@@ -204,7 +254,8 @@ export function useShikakuPlay(
     completedAt: session.clearedAt,
     elapsedMs,
     result,
-    rectangles,
+    rectangles: session.puzzleState,
+    operation: play.operation,
     canUndo: canUndoShikakuSession(session),
     canRestart: canRestartShikakuSession(session),
     drawRectangle,

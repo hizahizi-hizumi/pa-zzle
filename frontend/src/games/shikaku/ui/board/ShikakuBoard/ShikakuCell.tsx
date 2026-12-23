@@ -1,41 +1,59 @@
-import type { ReactNode } from "react";
+import { type ReactNode, type Ref, useCallback } from "react";
 
 import type { ShikakuCellPosition } from "@/games/shikaku/puzzle/board";
-import { cn } from "@/lib/utils";
-
-export type ShikakuCellCover = "uncovered" | "fitting" | "violating";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
+import { getShikakuCellAccessibleName } from "@/games/shikaku/ui/board/cell-accessible-name";
 
 type ShikakuCellProps = {
+  cellIndex: number;
   position: ShikakuCellPosition;
   clue: number | null;
-  cover: ShikakuCellCover;
+  rectangle: ShikakuDrawnRectangle | null;
+  disabled: boolean;
+  focusable: boolean;
   overlay: ReactNode;
+  onElementChange: (
+    cellIndex: number,
+    element: HTMLButtonElement | null,
+  ) => void;
+  onPress: (cellIndex: number) => void;
+  onFocus: (cellIndex: number) => void;
 };
 
-const clueClassNames = {
-  uncovered: "text-(--chocolate-clue)",
-  fitting: "text-(--chocolate-foil-clue)",
-  violating: "text-(--chocolate-violated-clue)",
-} as const satisfies Record<ShikakuCellCover, string>;
-
 export function ShikakuCell({
-  position: { row, column },
+  cellIndex,
+  position,
   clue,
-  cover,
+  rectangle,
+  disabled,
+  focusable,
   overlay,
+  onElementChange,
+  onPress,
+  onFocus,
 }: ShikakuCellProps) {
-  const name = `${row + 1}行${column + 1}列`;
+  const ref: Ref<HTMLButtonElement> = useCallback(
+    (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
+    [cellIndex, onElementChange],
+  );
+
   return (
-    <span
-      role="img"
-      aria-label={clue === null ? name : `${name} 数字${clue}`}
-      className={cn(
-        "relative flex items-center justify-center font-bold text-[length:calc(var(--shikaku-cell-size)*0.5)] tabular-nums leading-none",
-        clueClassNames[cover],
-      )}
+    <button
+      ref={ref}
+      type="button"
+      aria-label={getShikakuCellAccessibleName(position, clue, rectangle)}
+      disabled={disabled}
+      tabIndex={focusable ? 0 : -1}
+      onClick={(event) => {
+        // 指とマウスの押しは盤面のポインターの処理が受けるので、ここではキーボードの押しだけを受ける。
+        if (event.detail === 0) {
+          onPress(cellIndex);
+        }
+      }}
+      onFocus={() => onFocus(cellIndex)}
+      className="relative min-h-0 min-w-0 cursor-crosshair select-none outline-none disabled:cursor-default focus-visible:shadow-[inset_0_0_0_3px_var(--chocolate-draft-line),inset_0_0_0_5px_var(--chocolate-draft-edge)]"
     >
-      {clue}
       {overlay}
-    </span>
+    </button>
   );
 }
