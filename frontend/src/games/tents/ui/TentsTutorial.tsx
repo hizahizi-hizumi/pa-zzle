@@ -22,10 +22,17 @@ import {
   createTentsOperation,
   type TentsOperation,
 } from "@/games/tents/play/use-tents-play";
-import type { TentsPlacements } from "@/games/tents/puzzle/board";
 import { createTentsBoardView } from "@/games/tents/session/session";
 import {
+  findTentsTutorialHint,
+  findTentsTutorialViolationFix,
+  getTentsTutorialBoardView,
+  getTentsTutorialProgressRatio,
+  listTentsTutorialOpenCandidates,
+  TENTS_TUTORIAL_TENT_COUNT,
   type TentsTutorialAction,
+  type TentsTutorialBoardState,
+  type TentsTutorialFocus,
   type TentsTutorialRuleId,
   tentsTutorial,
   tentsTutorialBoard,
@@ -44,13 +51,14 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
 type TentsTutorialProgress = TutorialProgress<
   TentsTutorialRuleId,
-  TentsPlacements
+  TentsTutorialBoardState
 >;
 
 type TentsTutorialProps = {
@@ -60,10 +68,16 @@ type TentsTutorialProps = {
   onClose: () => void;
 };
 
+/** 張ったテントを見てから、次の手順の一言と印へ替えるまでの時間。 */
+const NEXT_STEP_DELAY_MS = 900;
+/** 押すマスを探させる手順で、手が止まってから、選ばせるマスに印を付けるまでの時間。 */
+const IDLE_MARK_DELAY_MS = 6000;
+
 const goalBoardView = createTentsBoardView(
   tentsTutorialBoard,
-  tentsTutorial.goal(),
+  tentsTutorial.goal().placements,
 );
+
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -71,12 +85,21 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-const clearStepCount = getTentsClearStepCount(
-  tentsTutorialBoard.squares.filter((square) => square === "tree").length,
-);
+const clearStepCount = getTentsClearStepCount(TENTS_TUTORIAL_TENT_COUNT);
 const recap = tentsTutorial.rules.map(({ label }) => label);
-/** 手を引く手順と、手を離してから解き終えるまでの1段。 */
-const progressStepCount = tentsTutorial.steps.length + 1;
+
+function renderCueOverlay(cue: ReactNode): ReactNode {
+  return (
+    <span
+      key="cue"
+      aria-hidden="true"
+      data-cell-cue=""
+      className="pointer-events-none absolute inset-1"
+    >
+      {cue}
+    </span>
+  );
+}
 
 export function TentsTutorial({
   open,
@@ -87,25 +110,54 @@ export function TentsTutorial({
   const [progress, setProgress] = useState<TentsTutorialProgress>(
     () => initialProgress ?? startTutorial(tentsTutorial),
   );
+  /** 手順を終えた手の前の進み具合。次の手順へ替えるまでの間、前の一言を見せ続ける。 */
+  const [finishedStep, setFinishedStep] = useState<{
+    progress: TentsTutorialProgress;
+    previous: TentsTutorialProgress;
+  } | null>(null);
+  /** 手順に無い手を打った回数。同じ印をもう一度目立たせる目印に使う。 */
   const [recall, setRecall] = useState<{
     progress: TentsTutorialProgress;
     id: number;
   } | null>(null);
+  const [idleProgress, setIdleProgress] =
+    useState<TentsTutorialProgress | null>(null);
+  const [hintedProgress, setHintedProgress] =
+    useState<TentsTutorialProgress | null>(null);
   const [settledViolationProgress, setSettledViolationProgress] =
     useState<TentsTutorialProgress | null>(null);
   const [operation, setOperation] = useState<TentsOperation | null>(null);
   // 開き直しても同じ知らせとみなされないよう、もう一度始めても数え直さない。
   const operationIdRef = useRef(0);
   const sweepBaseRef = useRef<TentsTutorialProgress | null>(null);
-  const { step } = getTutorialSituation(tentsTutorial, progress);
+
   const { boardState, phase, violated } = progress;
-  useTentsSoundEffects(operation, soundProgressByPhase[phase], clearStepCount);
   const playing = phase === "playing";
   const finished = phase === "solved" || phase === "completed";
+  const situation = getTutorialSituation(tentsTutorial, progress);
+  const lingering = playing && finishedStep?.progress === progress;
+  const step = lingering ? null : situation.step;
+  const recalled = recall?.progress === progress;
+  const violationSettled = violated && settledViolationProgress === progress;
+  const searching = playing && step?.guidance === "search" && !violated;
+  const hintRequestable =
+    playing && !lingering && situation.step === null && !violated;
+  const hint =
+    hintRequestable && hintedProgress === progress
+      ? findTentsTutorialHint(boardState)
+      : null;
+
+  // 次の手順の決まりの知らせも、一言と一緒に替える。
+  const { earnedRuleIds } =
+    lingering && finishedStep
+      ? getTutorialSituation(tentsTutorial, finishedStep.previous)
+      : situation;
   const boardView = useMemo(
-    () => createTentsBoardView(tentsTutorialBoard, boardState),
-    [boardState],
+    () => getTentsTutorialBoardView({ step: null, earnedRuleIds }, boardState),
+    [earnedRuleIds, boardState],
   );
+
+  useTentsSoundEffects(operation, soundProgressByPhase[phase], clearStepCount);
 
   // 草にする途中で通るテントの違反では、一言を替えない。
   useEffect(() => {
@@ -119,11 +171,33 @@ export function TentsTutorial({
     return () => window.clearTimeout(timer);
   }, [open, violated, progress]);
 
+  useEffect(() => {
+    if (!open || !lingering) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setFinishedStep(null),
+      NEXT_STEP_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, lingering]);
+
+  useEffect(() => {
+    if (!open || !searching) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setIdleProgress(progress),
+      IDLE_MARK_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, searching, progress]);
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
 
-  function recallCue(): void {
+  function recallStep(): void {
     setRecall((current) => ({
       progress,
       id: current?.progress === progress ? current.id + 1 : 0,
@@ -131,46 +205,51 @@ export function TentsTutorial({
   }
 
   function applyProgress(next: TentsTutorialProgress): void {
-    const changed = next.boardState.some(
-      (placement, cellIndex) => placement !== boardState[cellIndex],
-    );
-    if (changed) {
+    if (next.boardState.placements !== boardState.placements) {
       operationIdRef.current += 1;
       setOperation(
         createTentsOperation(
           operationIdRef.current,
-          boardState,
-          next.boardState,
+          boardState.placements,
+          next.boardState.placements,
         ),
       );
+    }
+    if (next.stepIndex !== progress.stepIndex) {
+      setFinishedStep({ progress: next, previous: progress });
     }
     setProgress(next);
   }
 
   function perform(action: TentsTutorialAction): void {
     const next = performTutorialAction(tentsTutorial, progress, action);
-    if (next === progress && playing && step !== null) {
-      recallCue();
-      return;
+    if (next !== progress) {
+      applyProgress(next);
+    } else if (situation.step !== null) {
+      recallStep();
     }
-    applyProgress(next);
   }
 
   // 指を戻すと草も戻るよう、なぞっている間はいつもなぞり始める前の盤面から生やし直す。
   function sweepGrass(cellIndices: readonly number[]): void {
-    const base = sweepBaseRef.current ?? progress;
-    if (sweepBaseRef.current === null) {
-      sweepBaseRef.current = base;
-      if (step !== null) {
-        recallCue();
+    if (situation.step !== null) {
+      if (sweepBaseRef.current === null) {
+        sweepBaseRef.current = progress;
+        recallStep();
       }
+      return;
     }
-    applyProgress(
-      performTutorialAction(tentsTutorial, base, {
-        type: "sweep",
-        cellIndices,
-      }),
+    sweepBaseRef.current ??= progress;
+    const next = performTutorialAction(tentsTutorial, sweepBaseRef.current, {
+      type: "sweep",
+      cellIndices,
+    });
+    const unchanged = next.boardState.placements.every(
+      (placement, cellIndex) => placement === boardState.placements[cellIndex],
     );
+    if (!unchanged) {
+      applyProgress(next);
+    }
   }
 
   function endSweep(): void {
@@ -178,7 +257,7 @@ export function TentsTutorial({
   }
 
   function cancelSweep(): void {
-    if (sweepBaseRef.current) {
+    if (sweepBaseRef.current && situation.step === null) {
       setProgress(sweepBaseRef.current);
       setOperation(null);
     }
@@ -188,7 +267,10 @@ export function TentsTutorial({
   function restart(): void {
     sweepBaseRef.current = null;
     setOperation(null);
+    setFinishedStep(null);
     setRecall(null);
+    setIdleProgress(null);
+    setHintedProgress(null);
     setSettledViolationProgress(null);
     setProgress(startTutorial(tentsTutorial));
   }
@@ -217,27 +299,97 @@ export function TentsTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  const cellOverlays: ReadonlyMap<number, ReactNode> =
-    playing && step !== null
-      ? new Map([
-          [
-            step.targetCellIndex,
-            <span
-              key="cue"
-              aria-hidden="true"
-              data-cell-cue="hint"
-              className="pointer-events-none absolute inset-1"
-            >
+  function getMessage(): TutorialMessage {
+    if (recalled && step?.offStepMessage && !violated) {
+      return step.offStepMessage;
+    }
+    return (
+      hint?.message ??
+      getTutorialMessage(
+        tentsTutorial,
+        lingering && finishedStep ? finishedStep.previous : progress,
+        { entry: finish.entry, violationSettled },
+      )
+    );
+  }
+
+  function listCellCues(): (readonly [number, ReactNode])[] {
+    if (!playing) {
+      return [];
+    }
+    if (lingering) {
+      const { lastCellIndex } = boardState;
+      return lastCellIndex === null
+        ? []
+        : [
+            [
+              lastCellIndex,
               <TutorialCue
-                kind="pointer"
-                placement="center"
-                recallId={recall?.progress === progress ? recall.id : null}
+                key="fitted"
+                kind="acknowledgement"
+                id={progress.stepIndex}
                 ground="light"
-              />
-            </span>,
-          ],
+              />,
+            ],
+          ];
+    }
+    const recallId = recalled ? recall.id : null;
+    const pointedCell = violated
+      ? violationSettled
+        ? findTentsTutorialViolationFix(situation, boardState)
+        : null
+      : step?.guidance === "point"
+        ? step.targetCellIndex
+        : (hint?.cellIndex ?? null);
+    if (pointedCell !== null) {
+      return [
+        [
+          pointedCell,
+          <TutorialCue
+            key="pointer"
+            kind="pointer"
+            placement="center"
+            recallId={recallId}
+            ground="light"
+          />,
+        ],
+      ];
+    }
+    const marked =
+      step !== null &&
+      !violated &&
+      (step.guidance === "choose" || recalled || idleProgress === progress);
+    return marked
+      ? listTentsTutorialOpenCandidates(step, boardState).map((cellIndex) => [
+          cellIndex,
+          <TutorialCue
+            key="mark"
+            kind="mark"
+            recallId={recallId}
+            ground="light"
+          />,
         ])
-      : new Map();
+      : [];
+  }
+
+  function getSpotlight(): TentsTutorialFocus | null {
+    if (!playing) {
+      return null;
+    }
+    const shownStep =
+      lingering && finishedStep
+        ? getTutorialSituation(tentsTutorial, finishedStep.previous).step
+        : step;
+    return shownStep?.focus ?? hint?.focus ?? null;
+  }
+
+  const spotlight = getSpotlight();
+  const cellOverlays: ReadonlyMap<number, ReactNode> = new Map(
+    listCellCues().map(([cellIndex, cue]) => [
+      cellIndex,
+      renderCueOverlay(cue),
+    ]),
+  );
 
   function renderBoard({
     scene,
@@ -262,6 +414,7 @@ export function TentsTutorial({
                 operation={showsGoal ? null : operation}
                 completed={showsGoal || finished}
                 interactionDisabled={!playing}
+                spotlight={showsGoal ? null : spotlight}
                 cellOverlays={showsGoal ? undefined : cellOverlays}
                 onCycleCell={(cellIndex, direction) =>
                   perform({ type: "cycle", cellIndex, direction })
@@ -289,17 +442,20 @@ export function TentsTutorial({
       background={<TentsGround />}
       intro={tentsTutorial.intro}
       recap={recap}
-      message={getTutorialMessage(tentsTutorial, progress, {
-        entry: finish.entry,
-        violationSettled: settledViolationProgress === progress,
-      })}
+      message={getMessage()}
       phase={phase}
-      progress={finished ? 1 : progress.stepIndex / progressStepCount}
-      progressStepCount={progressStepCount}
+      spotlighting={spotlight !== null}
+      progress={finished ? 1 : getTentsTutorialProgressRatio(boardState)}
+      progressStepCount={TENTS_TUTORIAL_TENT_COUNT}
       finish={finish}
       renderBoard={renderBoard}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
+      onRequestHint={
+        hintRequestable && hint === null
+          ? () => setHintedProgress(progress)
+          : null
+      }
       renderHowToPlayDialog={(control) => <TentsHowToPlayDialog {...control} />}
       onClose={handleClose}
     />

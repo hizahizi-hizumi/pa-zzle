@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback } from "react";
 
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TentsCellView } from "@/games/tents/session/session";
 import { getTentsCellAccessibleName } from "@/games/tents/ui/board/accessible-name";
 import { TentsCellFace } from "@/games/tents/ui/board/TentsCellFace";
@@ -14,6 +15,7 @@ type TentsCellProps = {
   lanternDelayMs: number | null;
   disabled: boolean;
   focusable: boolean;
+  spotlit: boolean;
   /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
   onElementChange: (
@@ -32,6 +34,7 @@ export function TentsCell({
   lanternDelayMs,
   disabled,
   focusable,
+  spotlit,
   overlay,
   onElementChange,
   onKeyPress,
@@ -69,6 +72,7 @@ export function TentsCell({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-(--camp-press) opacity-0 inset-ring-(--camp-number) group-focus-visible:inset-ring-4 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100"
       />
+      <TutorialSpotlight active={spotlit} className="inset-0" />
       {overlay}
     </button>
   );

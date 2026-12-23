@@ -12,6 +12,10 @@ import {
 } from "react";
 
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import {
@@ -48,7 +52,7 @@ import {
 } from "@/games/tents/ui/board/TentsBoard/TentsCell";
 import { TentsLineNumber } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
 import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
-import { campColorStyle } from "@/games/tents/ui/camp-colors";
+import { campColorStyle, campColors } from "@/games/tents/ui/camp-colors";
 import { cn } from "@/lib/utils";
 
 type TentsBoardProps = {
@@ -59,6 +63,11 @@ type TentsBoardProps = {
   lineNumbers?: TentsLineNumbers;
   /** `false` なら、なぞっても草を生やさず、盤面に触れた指で画面を送れる。押すだけの盤面で使う。 */
   sweepable?: boolean;
+  /** チュートリアルの覆いから抜いて見せる所。`rows` は外の数字を抜く行。`null` なら覆わない。 */
+  spotlight?: {
+    cellIndices: readonly number[];
+    rows: readonly number[];
+  } | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
@@ -98,6 +107,7 @@ export function TentsBoard({
   completed = false,
   lineNumbers = "shown",
   sweepable = true,
+  spotlight = null,
   cellOverlays,
   onCycleCell,
   onPlaceCell,
@@ -281,6 +291,9 @@ export function TentsBoard({
         role="group"
         aria-label={`${TENTS_DISPLAY_NAME}盤面`}
         data-completed={completed || undefined}
+        {...(spotlight !== null && {
+          [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
+        })}
         data-marks-settled={operation === null || undefined}
         // 盤面をなぞる間に、ページを送ったり、文字を選んだり、長押しのメニューを出したりさせない。
         className={cn(
@@ -290,6 +303,7 @@ export function TentsBoard({
         style={
           {
             ...campColorStyle,
+            ...getTutorialSpotlightAreaColorStyle(campColors.soil),
             gridTemplateColumns: gridTemplate,
             gridTemplateRows: gridTemplate,
             "--tents-cell-size": `calc(100cqw / ${getTentsBoardSpan(size, lineNumbers)})`,
@@ -310,6 +324,9 @@ export function TentsBoard({
             line={line}
             view={view}
             completed={completed}
+            spotlit={
+              axis === "row" && (spotlight?.rows.includes(line) ?? false)
+            }
           />
         ))}
         {cells.map(function renderCell(view, cellIndex) {
@@ -324,6 +341,7 @@ export function TentsBoard({
               lanternDelayMs={lanternDelayByTent.get(cellIndex) ?? null}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
+              spotlit={spotlight?.cellIndices.includes(cellIndex) ?? false}
               overlay={cellOverlays?.get(cellIndex)}
               onElementChange={handleCellElementChange}
               onKeyPress={cycleForward}
