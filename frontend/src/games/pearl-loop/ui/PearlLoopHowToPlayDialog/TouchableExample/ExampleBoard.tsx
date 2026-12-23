@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
 import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import { BOARD_MARGIN } from "@/games/pearl-loop/ui/board/board-geometry";
 import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
@@ -31,8 +32,7 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
     if (hint === null) {
       return null;
     }
-    const { center, width, height, outline, pointer, corner } =
-      getPearlLoopHintPlacement(board, hint);
+    const { center, width, height } = getPearlLoopHintPlacement(board, hint);
     return (
       <span
         aria-hidden="true"
@@ -48,13 +48,15 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
           } as CSSProperties
         }
       >
-        <HowToPlayPressHint
-          frame="edge"
-          outline={outline}
-          pointer={pointer}
-          corner={corner}
-          ground="light"
-        />
+        {hint.kind === "press" ? (
+          <HowToPlayPressHint
+            frame="edge"
+            pointer="outside-corner"
+            ground="light"
+          />
+        ) : (
+          <HowToPlayTraceHint ground="light" />
+        )}
       </span>
     );
   }

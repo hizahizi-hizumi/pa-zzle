@@ -12,6 +12,7 @@ import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation
 
 export type PearlLoopHowToPlayHint =
   | { kind: "press"; edge: number }
+  /** `from` から、同じ行で右にある `to` まで。 */
   | { kind: "trace"; from: number; to: number };
 
 /** 盤面が `edgeStates` の間だけ、次の手として `hint` を示す。 */

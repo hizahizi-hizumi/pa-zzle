@@ -241,6 +241,7 @@ export function PearlLoopTutorial({
         placement="center"
         outlined={false}
         swipe={cue.direction}
+        swipeSpan={1}
         recallId={recallId}
         ground="light"
       />
