@@ -7,11 +7,8 @@ import {
   getMake24WayLook,
   type Make24PoolCandidate,
 } from "@/games/make-24/problem/generation/pool-arrangement";
+import researchPoolReference from "@/games/make-24/problem/generation/research-pool-reference.json";
 import researchReference from "@/games/make-24/problem/generation/research-reference.json";
-import {
-  listMake24PoolEntries,
-  toMake24PooledProblem,
-} from "@/games/make-24/problem/problem-pool";
 
 function createCandidate(numbers: readonly number[]): Make24PoolCandidate {
   const easiest = findEasiestMake24Way(listMake24Ways(numbers));
@@ -25,7 +22,7 @@ describe("arrangeMake24PoolLevel", () => {
   const difficulties = difficultyLevels.map(({ id }) => id);
 
   test.each(difficulties)(
-    "レベル %s に分類された問題から、問題集と同じ問題を同じ順に並べること",
+    "レベル %s に分類された問題から、調査と同じ問題を同じ順に並べること",
     (difficulty) => {
       const candidates = researchReference.rows
         .map((row) => row.split(" "))
@@ -34,10 +31,8 @@ describe("arrangeMake24PoolLevel", () => {
 
       const arranged = arrangeMake24PoolLevel(candidates, difficulty);
 
-      expect(arranged.map(({ numbers }) => numbers)).toEqual(
-        listMake24PoolEntries(difficulty).map(
-          (entry) => toMake24PooledProblem(entry).problem.numbers,
-        ),
+      expect(arranged.map(({ numbers }) => numbers.join("."))).toEqual(
+        researchPoolReference.levels[difficulty],
       );
     },
   );
