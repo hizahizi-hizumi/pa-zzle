@@ -15,6 +15,7 @@ import type {
 } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
+import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConnectPlay/LineConnectStatusAnnouncement";
@@ -45,6 +46,9 @@ type LineConnectPlayProps = GamePlayScreenProps<
     onMoveSelection: (direction: LineConnectDirection) => void;
     onReleaseSelection: () => void;
   };
+
+/** 盤面のまわりの余白のうち、布がはみ出してよい幅。 */
+const CLOTH_OVERHANG_PX = 8;
 
 export function LineConnectPlay({
   difficulty,
@@ -87,6 +91,15 @@ export function LineConnectPlay({
 
   useLineConnectSoundEffects(notice, progress, board.pairs.length);
 
+  // 布は盤面の外へ出る。マスの大きい盤面でも、布の縁を余白の中に収める。
+  const cellSide = `min(${[
+    `100cqw / ${board.width}`,
+    `100cqh / ${board.height}`,
+    `(100cqw + ${CLOTH_OVERHANG_PX * 2}px) / ${board.width + LINE_CONNECT_CLOTH_MARGIN * 2}`,
+    `(100cqh + ${CLOTH_OVERHANG_PX * 2}px) / ${board.height + LINE_CONNECT_CLOTH_MARGIN * 2}`,
+    `40rem / ${board.width}`,
+  ].join(", ")})`;
+
   return (
     <GamePlayFrame
       ref={playAreaRef}
@@ -128,8 +141,8 @@ export function LineConnectPlay({
         <div
           className="relative"
           style={{
-            aspectRatio: `${board.width} / ${board.height}`,
-            width: `min(100cqw, calc(100cqh * ${board.width / board.height}), 40rem)`,
+            width: `calc(${cellSide} * ${board.width})`,
+            height: `calc(${cellSide} * ${board.height})`,
           }}
         >
           <LineConnectBoard
