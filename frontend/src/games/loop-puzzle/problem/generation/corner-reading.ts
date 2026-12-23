@@ -174,8 +174,53 @@ function findAdjacentThrees(
 }
 
 /**
+ * 隣り合う 1 と 3。間の辺の端の点から外へ向かう辺が × か盤の外なら、間の辺が線でも × でも、
+ * その点に着く 3 の辺は線、その点に着かない 1 の辺は × になる。
+ */
+function findOnesBesideThrees(
+  { grid, clues }: LoopPuzzleReadingBoard,
+  marks: LoopPuzzleReadingMarks,
+  lines: Set<number>,
+  crosses: Set<number>,
+): void {
+  grid.sidesByEdge.forEach(([first, second], shared) => {
+    if (first === grid.outsideCell || second === grid.outsideCell) {
+      return;
+    }
+    const [one, three] = clues[first] === 1 ? [first, second] : [second, first];
+    if (clues[one] !== 1 || clues[three] !== 3) {
+      return;
+    }
+    const oneEdges = grid.units[one]!;
+    const threeEdges = grid.units[three]!;
+    for (const dot of grid.dotsByEdge[shared]!) {
+      const dotEdges = grid.edgesByDot[dot]!;
+      const isClosed = dotEdges.every(
+        (edge) =>
+          oneEdges.includes(edge) ||
+          threeEdges.includes(edge) ||
+          marks[edge] === CROSS,
+      );
+      if (!isClosed) {
+        continue;
+      }
+      for (const edge of threeEdges) {
+        if (edge !== shared && dotEdges.includes(edge)) {
+          lines.add(edge);
+        }
+      }
+      for (const edge of oneEdges) {
+        if (!dotEdges.includes(edge)) {
+          crosses.add(edge);
+        }
+      }
+    }
+  });
+}
+
+/**
  * 角の定石。数字の角の2辺に線が何本入れるかを、角の外側の辺と斜め隣の数字から絞る。
- * 盤の角の 1・3、線が入ってくる 3・1、斜めに並ぶ 3、隣り合う 3 が入る。行き詰まりなら `null`。
+ * 盤の角の 1・3、線が入ってくる 3・1、斜めに並ぶ 3、隣り合う 3、端で隣り合う 1 と 3 が入る。行き詰まりなら `null`。
  */
 export function readLoopPuzzleCorners(
   board: LoopPuzzleReadingBoard,
@@ -201,6 +246,7 @@ export function readLoopPuzzleCorners(
     }
   }
   findAdjacentThrees(board, lines, crosses);
+  findOnesBesideThrees(board, marks, lines, crosses);
 
   for (let pass = 0; pass <= passCount; pass += 1) {
     const readings = new Map<number, readonly number[]>();

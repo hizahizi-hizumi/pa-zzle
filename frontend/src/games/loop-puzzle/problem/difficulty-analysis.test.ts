@@ -5,7 +5,14 @@ import { parseLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 describe("analyzeLoopPuzzleBoard", () => {
   test.each(researchCases.cases)(
     "調査と同じ規模・読みごとに残る線・要る深さになること（$source）",
-    ({ rows, scale, remainingLines, lookaheadDepths, entryRatio }) => {
+    ({
+      rows,
+      scale,
+      remainingLines,
+      lookaheadDepths,
+      entryRatio,
+      combinedLookaheadCount,
+    }) => {
       const analysis = analyzeLoopPuzzleBoard(parseLoopPuzzleBoard(rows));
 
       expect(analysis).toMatchObject({
@@ -20,6 +27,7 @@ describe("analyzeLoopPuzzleBoard", () => {
             ]),
           ),
           entryRatio: expect.closeTo(entryRatio, 5),
+          combinedLookaheadCount,
         },
       });
     },

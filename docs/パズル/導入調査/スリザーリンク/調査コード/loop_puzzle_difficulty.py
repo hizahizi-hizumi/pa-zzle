@@ -129,19 +129,37 @@ def to_rows(g, cl):
 
 
 def trace(g, L, e):
-    """辺 e から線をたどり、e に戻れば輪の辺の集合、戻らなければ 0"""
+    """辺 e を通る輪があれば輪の辺の集合、無ければ 0。枝のある輪は、どの盤面の線とも等しくならない値を返す。
+    枝のある輪を次の回の点の行き詰まりまで待つと、決まった辺が多いほど気づくのが遅れ、深さが読む順に依る"""
     a, cur = g.EP[e]
     prev = loop = 1 << e
     while True:
         nx = L & g.PM[cur] & ~prev
-        if nx == 0 or nx & (nx - 1):
+        if nx & (nx - 1):
+            return branched_loop(g, L, e)
+        if nx == 0:
             return 0
         loop |= nx
         x, y = g.EP[nx.bit_length() - 1]
         cur = y if x == cur else x
-        if cur == a:  # a に枝があれば輪とみなさない（枝分かれは次の回に点の行き詰まりとして出る。始める辺に依らない）
-            return loop if (L & g.PM[a]).bit_count() == 2 else 0
+        if cur == a:
+            return loop if (L & g.PM[a]).bit_count() == 2 else -1
         prev = nx
+
+
+def branched_loop(g, L, e):
+    """辺 e の一方の端から、ほかの線だけを通って、もう一方の端へ着けば -1、着かなければ 0"""
+    a, b = g.EP[e]
+    left, todo = L & ~(1 << e), [b]
+    while todo:
+        p = todo.pop()
+        if p == a:
+            return -1
+        for x in bits(left & g.PM[p]):
+            left &= ~(1 << x)
+            u, v = g.EP[x]
+            todo.append(v if u == p else u)
+    return 0
 
 
 def satisfied(g, cl, L):
@@ -308,9 +326,34 @@ def corner_read(g, cl, L, X, hops):
                 change = True
         if not change:
             break
+    if hops:  # 端で隣り合う 1 と 3。間の辺の端の点から外へ向かう辺が×か盤の外なら、間が線でも×でも決まる
+        for e, (a, b) in enumerate(g.side):
+            if b == g.NC or {cl[a], cl[b]} != {1, 3}:
+                continue
+            one, three = (a, b) if cl[a] == 1 else (b, a)
+            for p in g.EP[e]:
+                if g.PM[p] & ~(g.CM[one] | g.CM[three] | X) == 0:
+                    nl |= g.CM[three] & g.PM[p] & ~(1 << e)
+                    nx |= g.CM[one] & ~g.PM[p]
     if nl & nx or nl & X or nx & L:
         raise Bad(0)
     return nl & ~L, nx & ~X
+
+
+def cell_loop_read(g, cl, L, X):
+    """1マスを囲むだけの輪を、線が引かれる前に見つける読み。マスの角で外へ向かう辺が全部×なら、角の2辺は両方線か両方×。
+    ×の無いマスで、残りの未定の辺がそうしてひと続きなら、1本引くと輪が閉じるので全部×"""
+    nx = 0
+    for k in range(g.NC):
+        u = g.CM[k] & ~(L | X)
+        if g.CM[k] & X or u & (u - 1) == 0:
+            continue
+        es, un = g.CE[k], u.bit_count()
+        link = sum(1 for (i, j), (o, _, _) in zip(((0, 3), (0, 1), (2, 1), (2, 3)), g.corner[k])
+                   if u >> es[i] & 1 and u >> es[j] & 1 and o & ~X == 0)
+        if link >= un - 1 and not (L & ~g.CM[k] == 0 and satisfied(g, cl, g.CM[k])):
+            nx |= u
+    return nx
 
 
 def loop_read(g, cl, L, X, longest=10 ** 9):
@@ -345,9 +388,10 @@ def loop_read(g, cl, L, X, longest=10 ** 9):
     return nx, far
 
 
-def color_read(g, cl, L, X, use_numbers=True):
+def color_read(g, cl, L, X, use_numbers=True, connect=False):
     """内と外の読み。線をまたぐと内外が入れ替わる。同じ側か反対側かが分かっているマスどうしの間の辺を決める。
-    use_numbers なら、数字のマスの隣どうしの内外の関係も使う"""
+    use_numbers なら、数字のマスの隣どうしの内外の関係も使う。
+    connect なら、内側どうし・外側どうしが線をまたがずに必ずつながることから、組が内か外かも決める"""
     N = g.NC + 1
     par, sgn = list(range(N)), [0] * N
 
@@ -410,6 +454,42 @@ def color_read(g, cl, L, X, use_numbers=True):
                                 ch |= union(rest[0], rest[1], 1)
         if not ch:
             break
+    if connect:
+        at = [find(x) for x in range(N)]
+        out = at[g.NC]
+        near = [[] for _ in range(N)]
+        for e in bits(g.full & ~L):
+            a, b = g.side[e]
+            near[a].append(b)
+            near[b].append(a)
+
+        def whole(col, c):
+            """c の側と分かっているマスが、反対側を通らずに全部つながりうるか"""
+            todo = {x for x in range(N) if col[x] == c}
+            if len(todo) < 2:
+                return True
+            stack = [todo.pop()]
+            seen = set(stack)
+            while stack and todo:
+                for y in near[stack.pop()]:
+                    if y not in seen and col[y] != 1 - c:
+                        seen.add(y)
+                        todo.discard(y)
+                        stack.append(y)
+            return not todo
+
+        fixed = []
+        for r in {x for x, _ in at} - {out[0]}:
+            can = []
+            for v in (0, 1):
+                col = [s ^ out[1] if x == out[0] else s ^ v if x == r else 2 for x, s in at]
+                can.append(whole(col, 0) and whole(col, 1))
+            if not any(can):
+                raise Bad(0)
+            if can[0] != can[1]:
+                fixed.append((r, 0 if can[0] else 1))
+        for r, v in fixed:
+            union(g.NC, r, v)
     for e in bits(g.full & ~(L | X)):
         a, b = g.side[e]
         ra, sa = find(a)
@@ -462,7 +542,7 @@ def refute(g, cl, L, X, e, line, limit, rich=False):
 
 
 ORDER = ('S', 'P', 'R')  # 小さな輪・角の定石・輪。続けて先読み
-EXPERT = ('S', 'P', 'R', 'D', 'K', 'C')  # 知っていると早い読みも足す: 斜めの連なり・内外・内外と数字
+EXPERT = ('S', 'P', 'R', 'D', 'K', 'C', 'N')  # 知っていると早い読みも足す: 斜めの連なり・内外・内外と数字・内外のつながり
 
 
 def human(g, cl, tiers=ORDER, depth=MAX_DEPTH, sol=0, fast=False, one=None, mix=False, hops=1, check=False, rich=False):
@@ -490,12 +570,15 @@ def human(g, cl, tiers=ORDER, depth=MAX_DEPTH, sol=0, fast=False, one=None, mix=
                     nl, nx = corner_read(g, cl, L, X, 99)
                 elif t == 'S':
                     nx, far = loop_read(g, cl, L, X, 3)
+                    nx |= cell_loop_read(g, cl, L, X)
                 elif t == 'R':
                     nx, far = loop_read(g, cl, L, X)  # つなぐと完成するなら Solved（輪の読みには数えない）
                 elif t == 'K':
                     nl, nx = color_read(g, cl, L, X, False)
                 elif t == 'C':
                     nl, nx = color_read(g, cl, L, X, True)
+                elif t == 'N':
+                    nl, nx = color_read(g, cl, L, X, True, True)
                 if nl | nx:
                     name = t
                     break
@@ -758,6 +841,8 @@ def analyze(rows, bud=200000, base=ORDER, hops=1, rich=False, **kw):
     # [読み, 深さ, 輪の読みでは線の長さ・先読みでは行き詰まるまでに頭の中で決まる辺の数の最小, 決まった辺, 効く仮置き, 未定の辺, 残りの線]
     ok, _, _, st, f['rounds'] = human(g, cl, base if f['depth'] < 99 else EXPERT, sol=sol, **o, **kw)
     f['stalls'] = [[x['t'], x['d'], x['far'], x['n'], x['cand'], x['un'], x['rest']] for x in st]
+    # 行き詰まる仮置きを、深さを問わず同時に当てて解いたときの、先読みの回数
+    f['mix'] = sum(x['t'] == 'G' for x in human(g, cl, base if f['depth'] < 99 else EXPERT, **{**o, **kw, 'mix': True})[3]) if f['depth'] else 0
     L1, X1, _ = basic(g, cl, 0, 0, range(len(g.M)), 1)
     f['first'] = (L1 | X1).bit_count() / g.NE  # 最初の1回の基本の読みで決まる辺の割合
     return f
@@ -780,7 +865,8 @@ BANDS = {1: (.45, .65), 2: (.42, .55), 3: (.38, .5), 4: (.34, .46), 5: (.3, .43)
 PART = .2       # 「その読みが要る」と言うのに要る、下の読みだけでは決まらない線の割合
 L1_FIRST = (.13, .35)     # レベル1の入口（最初の1回の基本の読みで決まる辺の割合）
 SELF_DEPTH = {2: 3, 3: 4}  # レベル2・3で、角の定石と輪の読みを知らない人が先読みだけで解くときの深さの上限
-L5_LOOKS = 2    # レベル5で要る先読みの回数の下限
+L45_STALLS = 8  # レベル4・5で要る手詰まりの回数の下限（レベル3の中央値）
+L5_LOOKS = 2    # レベル5で要る先読みの回数の下限（深さを問わず同時に当てる数え方）
 L1_LOOP = .25   # レベル1で、輪の読みが要ってよい線の割合の上限
 
 
@@ -821,8 +907,11 @@ def plan_level(f, plan):
         # 仮に決めた後にも角の定石を使う数え方でも、レベル4は1手先、レベル5は2手先以上になるようにする
         if k == 4 and f['depth_r'] != 1 or k == 5 and f['depth_rx'] < 2:
             return 0
+        # 先読みが1か所混ざるだけで、手詰まりがレベル3の典型より少ない問題を除く
+        if k >= 4 and total < L45_STALLS:
+            return 0
         # 先読みが1回だけのレベル5は、当てずっぽうの戻しがレベル4の典型より少ない
-        if k == 5 and looks < L5_LOOKS:
+        if k == 5 and f['mix'] < L5_LOOKS:
             return 0
         if k == 1 and not L1_FIRST[0] <= f['first'] <= L1_FIRST[1] or f['depth_0'] > SELF_DEPTH.get(k, 99):
             return 0
@@ -1342,7 +1431,7 @@ def cmd_expected(a):
             d['level'] = classify(d['f'], a.plan, a.ladder)
         out.append(d)
     head = {'generator': 'loop_puzzle_difficulty.py generate / analyze / classify', 'plan': a.plan,
-            'sizes': LADDERS[a.ladder], 'share_bands': BANDS, 'part': PART, 'l1_loop': L1_LOOP, 'l1_first': L1_FIRST, 'self_depth': SELF_DEPTH, 'l5_looks': L5_LOOKS, 'depths': {'4': [2, 2], '5': [3, 4]}, 'depths_rich': {'4': [1, 1], '5': [2, 4]},
+            'sizes': LADDERS[a.ladder], 'share_bands': BANDS, 'part': PART, 'l1_loop': L1_LOOP, 'l1_first': L1_FIRST, 'self_depth': SELF_DEPTH, 'l45_stalls': L45_STALLS, 'l5_looks': L5_LOOKS, 'depths': {'4': [2, 2], '5': [3, 4]}, 'depths_rich': {'4': [1, 1], '5': [2, 4]},
             'edge_order': '横の辺を上の段から左→右、続けて縦の辺を上の段から左→右。sol は辺の番号を桁とする16進',
             'stall': ['読み', '深さ', '輪: 線の長さ / 先読み: 頭の中で決まる辺の数の最小', '決まった辺', '効く仮置き', '未定の辺', '残りの線']}
     with open(a.out, 'w') as fh:

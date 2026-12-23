@@ -6,10 +6,7 @@ import {
   type NoAssessmentDetail,
   type NumericRange,
 } from "@/games/difficulty";
-import {
-  countLoopPuzzleStalls,
-  type LoopPuzzleDifficultyAnalysis,
-} from "@/games/loop-puzzle/problem/difficulty-analysis";
+import type { LoopPuzzleDifficultyAnalysis } from "@/games/loop-puzzle/problem/difficulty-analysis";
 import {
   type LoopPuzzleGenerationConditions,
   loopPuzzleEnclosedRatios,
@@ -27,8 +24,9 @@ export type LoopPuzzleDifficulty = DifficultyLevel;
  * - `loopShare`: 角の定石まで使っても、輪の読みを使わないと決まらない線。
  * - `lookaheadShare`: 角の定石と輪の読みを使っても、先読みをしないと決まらない線。
  * - `beyondOneStepShare` / `beyondTwoStepsShare`: 1手先・2手先までの先読みでは決まらない線。
- * - `expert…`: 内と外の読みも知っている人にとっての、同じ量。
- * - `lookaheadStallCount`: 浅い読みから使って解いたとき、先読みで進めた回数。
+ * - `expert…`: 内と外の読みと、そのつながりも知っている人にとっての、同じ量。
+ * - `stallCount`: 浅い読みから使って解いたとき、基本の読みで止まった回数。
+ * - `combinedLookaheadCount`: 行き詰まる仮置きを深さを問わず同時に当てて解いたとき、先読みで進めた回数。
  * - `…Depth`: 解くのに要る先読みの深さ（`LoopPuzzleLookaheadDepths`）。
  */
 export type LoopPuzzleAssessedFeatures = {
@@ -42,7 +40,8 @@ export type LoopPuzzleAssessedFeatures = {
   beyondOneStepShare: number;
   beyondTwoStepsShare: number;
   expertBeyondTwoStepsShare: number;
-  lookaheadStallCount: number;
+  stallCount: number;
+  combinedLookaheadCount: number;
   lookaheadDepth: number;
   expertLookaheadDepth: number;
   noviceLookaheadDepth: number;
@@ -72,11 +71,14 @@ function atLeast(minimum: number): NumericRange {
 /** その読みが要ると言うのに要る、下の読みだけでは決まらない線の割合。最後の数本の後始末でだけ使う問題を除く。 */
 const required = atLeast(0.2);
 
+/** L3 の典型より手詰まりが少なく、先読みが1か所混ざるだけの問題を除く。 */
+const asManyStallsAsLoopLevel = atLeast(8);
+
 /** 推理として出す先読みの深さの上限。これより深い先読みが要る問題は、どのレベルでも出さない。 */
 export const LOOP_PUZZLE_REASONED_LOOKAHEAD_DEPTH = 4;
 
 /**
- * 上のレベルへ1つずつ新しい読みを足す（数字と点 → 角の定石 → 輪の読み → 2手先 → 3〜4手先）。回数では段を分けず、L5 の弱い側を除くのにだけ使う。
+ * 上のレベルへ1つずつ新しい読みを足す（数字と点 → 角の定石 → 輪の読み → 2手先 → 3〜4手先）。回数では段を分けず、L4・L5 の弱い側を除くのにだけ使う。
  * どのレベルの組も重ならない。広さは隣のレベルと1つ重ね、数字の割合の帯は上のレベルほど上げない。
  * 境界は人間の実プレイで確かめる前の暫定値。
  */
@@ -133,6 +135,7 @@ export const loopPuzzleLevelRequirements = {
       lookaheadDepth: between(2, 2),
       expertLookaheadDepth: between(2, 2),
       lookaheadDepthWithCorners: between(1, 1),
+      stallCount: asManyStallsAsLoopLevel,
     },
   },
   "5": {
@@ -148,8 +151,9 @@ export const loopPuzzleLevelRequirements = {
       // 内と外の読みを知っていても、仮に決めた後に角の定石を使っても、L4 より深い。
       expertLookaheadDepth: atLeast(3),
       expertLookaheadDepthWithCorners: atLeast(2),
-      // 先読みが1回だけの問題は、当てずっぽうの戻しが L4 の典型より少ない。
-      lookaheadStallCount: atLeast(2),
+      stallCount: asManyStallsAsLoopLevel,
+      // 先読みが1回だけの問題は、当てずっぽうの戻しが L4 の典型より少ない。どの深さから見つける人にも2回以上になるようにする。
+      combinedLookaheadCount: atLeast(2),
     },
   },
 } as const satisfies Record<LoopPuzzleDifficulty, LoopPuzzleLevelRequirements>;
@@ -185,7 +189,8 @@ function createAssessedFeatures({
     beyondOneStepShare: share(remainingLines.patternWithOneStep),
     beyondTwoStepsShare: share(remainingLines.patternWithTwoSteps),
     expertBeyondTwoStepsShare: share(remainingLines.expertWithTwoSteps),
-    lookaheadStallCount: countLoopPuzzleStalls(reading.stalls, "lookahead"),
+    stallCount: reading.stalls.length,
+    combinedLookaheadCount: reading.combinedLookaheadCount,
     lookaheadDepth: lookaheadDepths.pattern,
     expertLookaheadDepth: lookaheadDepths.expert,
     noviceLookaheadDepth: lookaheadDepths.novice,

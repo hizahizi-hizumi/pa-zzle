@@ -79,13 +79,17 @@ export type LoopPuzzleLookaheadDepths = {
   expertWithCorners: number;
 };
 
-/** `entryRatio` は、最初の1回の基本の読みで決まる辺の割合。`stalls` は、浅い読みから使って解いたときの手詰まり。 */
+/**
+ * `entryRatio` は、最初の1回の基本の読みで決まる辺の割合。`stalls` は、浅い読みから使って解いたときの手詰まり。
+ * `combinedLookaheadCount` は、行き詰まる仮置きを深さを問わず同時に当てて解いたときの、先読みの手詰まりの回数。
+ */
 export type LoopPuzzleReadingFeatures = {
   remainingLines: LoopPuzzleRemainingLines;
   lookaheadDepths: LoopPuzzleLookaheadDepths;
   entryRatio: number;
   basicRoundCount: number;
   stalls: readonly LoopPuzzleStall[];
+  combinedLookaheadCount: number;
 };
 
 /**
@@ -198,10 +202,21 @@ export function analyzeLoopPuzzleBoard(
     );
   }
 
-  const { stalls, basicRoundCount } = traceLoopPuzzleHumanSolve(readingBoard, {
+  const traceSkill = {
     readings: Number.isFinite(patternDepth) ? patternReadings : expertReadings,
     lookaheadDepth: LOOP_PUZZLE_MAXIMUM_LOOKAHEAD_DEPTH,
-  });
+  };
+  const { stalls, basicRoundCount } = traceLoopPuzzleHumanSolve(
+    readingBoard,
+    traceSkill,
+  );
+  const combinedLookaheadCount =
+    patternDepth === 0
+      ? 0
+      : countLoopPuzzleStalls(
+          traceLoopPuzzleHumanSolve(readingBoard, traceSkill, "all").stalls,
+          "lookahead",
+        );
   const entry = applyLoopPuzzleBasicReading(
     readingBoard,
     new Uint8Array(readingBoard.grid.edgeCount),
@@ -247,6 +262,7 @@ export function analyzeLoopPuzzleBoard(
       entryRatio: entry.newlyDecidedCount / readingBoard.grid.edgeCount,
       basicRoundCount,
       stalls,
+      combinedLookaheadCount,
     },
   };
 }

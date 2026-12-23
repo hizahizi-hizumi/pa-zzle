@@ -49,22 +49,15 @@ describe("assessLoopPuzzleDifficulty", () => {
   describe("L5 の盤面の、確かめる量だけを変えた場合", () => {
     const analysis = analyzeResearchCase("5");
     const { reading } = analysis;
-    const [lookahead] = reading.stalls.filter(
-      ({ kind }) => kind === "lookahead",
-    );
-    const otherStalls = reading.stalls.filter(
-      ({ kind }) => kind !== "lookahead",
-    );
-    function withLookaheads(count: number): LoopPuzzleDifficultyAnalysis {
+    function withLookaheads(
+      combinedLookaheadCount: number,
+    ): LoopPuzzleDifficultyAnalysis {
+      return { ...analysis, reading: { ...reading, combinedLookaheadCount } };
+    }
+    function withStalls(count: number): LoopPuzzleDifficultyAnalysis {
       return {
         ...analysis,
-        reading: {
-          ...reading,
-          stalls: [
-            ...otherStalls,
-            ...(lookahead ? Array(count).fill(lookahead) : []),
-          ],
-        },
+        reading: { ...reading, stalls: reading.stalls.slice(0, count) },
       };
     }
     function withExpertDepth(expert: number): LoopPuzzleDifficultyAnalysis {
@@ -80,6 +73,8 @@ describe("assessLoopPuzzleDifficulty", () => {
     test.each([
       ["先読みが2回の", withLookaheads(2), "5"],
       ["先読みが1回だけの", withLookaheads(1), "unlisted-combination"],
+      ["手詰まりが8回の", withStalls(8), "5"],
+      ["手詰まりが7回しかない", withStalls(7), "unlisted-combination"],
       [
         "内外を知っていれば2手先で足りる",
         withExpertDepth(2),

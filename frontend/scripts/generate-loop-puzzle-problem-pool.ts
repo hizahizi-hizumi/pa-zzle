@@ -65,7 +65,7 @@ import { createProblemSeededRandom } from "@/games/problem-seed";
 const defaultPerLevel = 500;
 const candidatesPerLevel = 1_000_000;
 /** 時間で切ると機械によって問題集が変わるので、打ち切りは候補の数で置く。 */
-const maximumCandidateCount = 20_000;
+const maximumCandidateCount = 40_000;
 
 const usage = `Usage: bun run generate:loop-puzzle-pool -- [options]
 
@@ -539,6 +539,7 @@ const featureReaders = {
   角の定石: ({ reading }) => countLoopPuzzleStalls(reading.stalls, "corner"),
   輪: ({ reading }) => countLoopPuzzleStalls(reading.stalls, "loop"),
   先読み: ({ reading }) => countLoopPuzzleStalls(reading.stalls, "lookahead"),
+  深さを混ぜた先読み: ({ reading }) => reading.combinedLookaheadCount,
   "3手先以上": countDeepLookaheads,
   要る深さ: ({ reading }) => reading.lookaheadDepths.pattern,
   内外を知る人の深さ: ({ reading }) => reading.lookaheadDepths.expert,

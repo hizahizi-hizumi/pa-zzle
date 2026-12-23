@@ -50,39 +50,56 @@ export function areLoopPuzzleReadingCluesMatched(
   );
 }
 
-/** `edge` から線をたどり、枝の無い輪になって戻れば輪の線の数、戻らなければ 0。 */
-function measureClosedLoop(
+/** `edge` の線の一方の端から、ほかの線だけを通って、もう一方の端へ着けるか。 */
+function closesLoop(
   { grid }: LoopPuzzleReadingBoard,
   marks: LoopPuzzleReadingMarks,
   edge: number,
-): number {
+): boolean {
   const [start, end] = grid.dotsByEdge[edge]!;
-  let current = end;
-  let previousEdge = edge;
-  let length = 1;
-  while (current !== start) {
-    let nextEdge = -1;
-    for (const candidate of grid.edgesByDot[current]!) {
-      if (candidate !== previousEdge && marks[candidate] === LINE) {
-        if (nextEdge >= 0) {
-          return 0;
-        }
-        nextEdge = candidate;
+  const passed = new Set([edge]);
+  const pending = [end];
+  for (let dot = pending.pop(); dot !== undefined; dot = pending.pop()) {
+    if (dot === start) {
+      return true;
+    }
+    for (const next of grid.edgesByDot[dot]!) {
+      if (marks[next] === LINE && !passed.has(next)) {
+        passed.add(next);
+        const [from, to] = grid.dotsByEdge[next]!;
+        pending.push(from === dot ? to : from);
       }
     }
-    if (nextEdge < 0) {
-      return 0;
-    }
-    length += 1;
-    const [from, to] = grid.dotsByEdge[nextEdge]!;
-    current = from === current ? to : from;
-    previousEdge = nextEdge;
   }
-  return countMarks(marks, grid.edgesByDot[start]!, LINE) === 2 ? length : 0;
+  return false;
+}
+
+/** `edge` を通る線が枝分かれせずに輪になり、ほかに線が無いか。 */
+function isOnlyLoop(
+  { grid }: LoopPuzzleReadingBoard,
+  marks: LoopPuzzleReadingMarks,
+  edge: number,
+): boolean {
+  const passed = new Set([edge]);
+  for (const line of passed) {
+    for (const dot of grid.dotsByEdge[line]!) {
+      const lines = grid.edgesByDot[dot]!.filter(
+        (candidate) => marks[candidate] === LINE,
+      );
+      if (lines.length !== 2) {
+        return false;
+      }
+      for (const next of lines) {
+        passed.add(next);
+      }
+    }
+  }
+  return passed.size === countAllMarks(marks, LINE);
 }
 
 /**
  * `newLines` の線で輪が閉じたかを見る。全部の線が1つの輪で数字も合えば `solved`、ほかの輪が閉じれば `contradiction`。
+ * 枝のある輪も、枝分かれに気づくのを待たずに `contradiction` にする。待つと、決まった辺が多いほど気づくのが遅れることがある。
  */
 export function inspectClosedLoops(
   board: LoopPuzzleReadingBoard,
@@ -90,9 +107,8 @@ export function inspectClosedLoops(
   newLines: readonly number[],
 ): "open" | "solved" | "contradiction" {
   for (const edge of newLines) {
-    const length = measureClosedLoop(board, marks, edge);
-    if (length > 0) {
-      return length === countAllMarks(marks, LINE) &&
+    if (closesLoop(board, marks, edge)) {
+      return isOnlyLoop(board, marks, edge) &&
         areLoopPuzzleReadingCluesMatched(board, marks)
         ? "solved"
         : "contradiction";

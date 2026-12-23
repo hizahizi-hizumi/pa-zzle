@@ -95,6 +95,7 @@ function refute(
 }
 
 export type LoopPuzzleLookaheadResult = LoopPuzzleReadingFindings & {
+  /** 効いた仮置きのうち、最も深いものの深さ。 */
   depth: number;
   /** 効いた仮置きのうち、頭の中で決まる辺がいちばん少ないものの、その数。 */
   fewestDecidedCount: number;
@@ -102,16 +103,18 @@ export type LoopPuzzleLookaheadResult = LoopPuzzleReadingFindings & {
   refutationCount: number;
 };
 
-/** 行き詰まる仮置きのうち、最も浅い深さのものを全部探す。`maximumDepth` までに無ければ `null`。 */
+/**
+ * 行き詰まる仮置きを、`maximumDepth` の深さまで全部探す。`shallowest` では、そのうち最も浅い深さのものだけにする。無ければ `null`。
+ */
 export function readLoopPuzzleLookaheads(
   board: LoopPuzzleReadingBoard,
   marks: LoopPuzzleReadingMarks,
   maximumDepth: number,
   reading: LoopPuzzleLookaheadReading,
+  depths: "shallowest" | "all" = "shallowest",
 ): LoopPuzzleLookaheadResult | null {
-  const refutations: (Refutation & { edge: number; assumedMark: number })[] =
-    [];
-  let depth = maximumDepth;
+  let refutations: (Refutation & { edge: number; assumedMark: number })[] = [];
+  let searchedDepth = maximumDepth;
   for (let edge = 0; edge < marks.length; edge += 1) {
     if (marks[edge] !== UNDECIDED) {
       continue;
@@ -122,31 +125,31 @@ export function readLoopPuzzleLookaheads(
         marks,
         edge,
         assumedMark,
-        depth,
+        searchedDepth,
         reading,
       );
       if (refutation) {
-        depth = refutation.depth;
+        if (depths === "shallowest") {
+          searchedDepth = refutation.depth;
+        }
         refutations.push({ ...refutation, edge, assumedMark });
       }
     }
   }
-  const shallowest = refutations.filter(
-    (refutation) => refutation.depth === depth,
-  );
-  if (shallowest.length === 0) {
+  refutations = refutations.filter(({ depth }) => depth <= searchedDepth);
+  if (refutations.length === 0) {
     return null;
   }
   return {
-    depth,
+    depth: Math.max(...refutations.map(({ depth }) => depth)),
     fewestDecidedCount: Math.min(
-      ...shallowest.map(({ decidedCount }) => decidedCount),
+      ...refutations.map(({ decidedCount }) => decidedCount),
     ),
-    refutationCount: shallowest.length,
-    lines: shallowest.flatMap(({ edge, assumedMark }) =>
+    refutationCount: refutations.length,
+    lines: refutations.flatMap(({ edge, assumedMark }) =>
       assumedMark === CROSS ? [edge] : [],
     ),
-    crosses: shallowest.flatMap(({ edge, assumedMark }) =>
+    crosses: refutations.flatMap(({ edge, assumedMark }) =>
       assumedMark === LINE ? [edge] : [],
     ),
   };

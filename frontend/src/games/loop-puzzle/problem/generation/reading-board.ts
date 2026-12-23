@@ -25,7 +25,7 @@ export type LoopPuzzleReadingCorner = {
 
 /**
  * 読むモデルのための盤面。まとまり（`units`）は、マスをマスの番号の順に、続けて点を点の番号の順に並べ、それぞれの辺を持つ。
- * `outsideCell` は、盤の外をまとめて1つのマスとみなした番号。
+ * `outsideCell` は、盤の外をまとめて1つのマスとみなした番号。`neighborsByCell` は、それも含めた、マスごとの隣のマスと間の辺。
  */
 export type LoopPuzzleReadingGrid = LoopPuzzleGrid & {
   edgeCount: number;
@@ -36,6 +36,7 @@ export type LoopPuzzleReadingGrid = LoopPuzzleGrid & {
   edgesByDot: readonly (readonly number[])[];
   sidesByEdge: readonly (readonly [number, number])[];
   outsideCell: number;
+  neighborsByCell: readonly (readonly { cell: number; edge: number }[])[];
   cornersByCell: readonly (readonly LoopPuzzleReadingCorner[])[];
 };
 
@@ -99,6 +100,20 @@ function createReadingGrid(grid: LoopPuzzleGrid): LoopPuzzleReadingGrid {
     });
   }
 
+  const sidesByEdge = unitsByEdge.map((edgeUnits) => {
+    const [first = cellCount, second = cellCount] = edgeUnits.filter(
+      (unit) => unit < cellCount,
+    );
+    return [first, second] as const;
+  });
+  const neighborsByCell = range(cellCount + 1).map(
+    (): { cell: number; edge: number }[] => [],
+  );
+  sidesByEdge.forEach(([first, second], edge) => {
+    neighborsByCell[first]!.push({ cell: second, edge });
+    neighborsByCell[second]!.push({ cell: first, edge });
+  });
+
   return {
     columns,
     rows,
@@ -110,13 +125,9 @@ function createReadingGrid(grid: LoopPuzzleGrid): LoopPuzzleReadingGrid {
       getLoopPuzzleEdgeDots(grid, edge),
     ),
     edgesByDot,
-    sidesByEdge: unitsByEdge.map((edgeUnits) => {
-      const [first = cellCount, second = cellCount] = edgeUnits.filter(
-        (unit) => unit < cellCount,
-      );
-      return [first, second] as const;
-    }),
+    sidesByEdge,
     outsideCell: cellCount,
+    neighborsByCell,
     cornersByCell: range(cellCount).map(createCorners),
   };
 }

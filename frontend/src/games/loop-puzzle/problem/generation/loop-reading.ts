@@ -1,5 +1,6 @@
 import {
   areLoopPuzzleReadingCluesMatched,
+  CROSS,
   countAllMarks,
   countMarks,
   LINE,
@@ -106,6 +107,70 @@ function areCluesMatchedWithLine(
 ): boolean {
   const closed = marks.slice();
   closed[edge] = LINE;
+  return areLoopPuzzleReadingCluesMatched(board, closed);
+}
+
+/** マスの角の順（左上・右上・右下・左下）に、その角で出会うマスの辺（上・右・下・左の順の番号）。 */
+const sidesByCorner = [
+  [0, 3],
+  [0, 1],
+  [2, 1],
+  [2, 3],
+] as const;
+
+/**
+ * 1マスを囲むだけの輪を、線が引かれる前に見つける読み。
+ * マスの角で、外へ向かう辺が全部 × なら、角の2辺は両方線か両方 ×。残りの未定の辺がそうしてひと続きになっているマスでは、
+ * 1本引くと4辺が全部線になって輪が閉じるので、全部 × になる。
+ */
+export function readLoopPuzzleLinkedCells(
+  board: LoopPuzzleReadingBoard,
+  marks: LoopPuzzleReadingMarks,
+): number[] {
+  const { grid } = board;
+  const crosses: number[] = [];
+  for (let cell = 0; cell < grid.cellCount; cell += 1) {
+    const edges = grid.units[cell]!;
+    const undecidedSides = [0, 1, 2, 3].filter(
+      (side) => marks[edges[side]!] === UNDECIDED,
+    );
+    if (
+      undecidedSides.length < 2 ||
+      edges.some((edge) => marks[edge] === CROSS)
+    ) {
+      continue;
+    }
+    const linkedCorners = sidesByCorner.filter(
+      ([first, second], corner) =>
+        marks[edges[first]!] === UNDECIDED &&
+        marks[edges[second]!] === UNDECIDED &&
+        grid.cornersByCell[cell]![corner]!.outerEdges.every(
+          (edge) => marks[edge] === CROSS,
+        ),
+    );
+    // 未定の辺が n 本なら、角でのつながりが n-1 か所あればひと続き。
+    if (
+      linkedCorners.length >= undecidedSides.length - 1 &&
+      !isOnlyLoopAroundCell(board, marks, edges)
+    ) {
+      crosses.push(...undecidedSides.map((side) => edges[side]!));
+    }
+  }
+  return crosses;
+}
+
+function isOnlyLoopAroundCell(
+  board: LoopPuzzleReadingBoard,
+  marks: LoopPuzzleReadingMarks,
+  edges: readonly number[],
+): boolean {
+  if (countAllMarks(marks, LINE) !== countMarks(marks, edges, LINE)) {
+    return false;
+  }
+  const closed = marks.slice();
+  for (const edge of edges) {
+    closed[edge] = LINE;
+  }
   return areLoopPuzzleReadingCluesMatched(board, closed);
 }
 

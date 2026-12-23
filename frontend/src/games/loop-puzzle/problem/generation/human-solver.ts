@@ -18,10 +18,14 @@ import {
 } from "@/games/loop-puzzle/problem/generation/lookahead-reading";
 import {
   readLoopPuzzleEarlyLoops,
+  readLoopPuzzleLinkedCells,
   SMALL_LOOP_PATH_LENGTH,
 } from "@/games/loop-puzzle/problem/generation/loop-reading";
 import type { LoopPuzzleReadingBoard } from "@/games/loop-puzzle/problem/generation/reading-board";
-import { readLoopPuzzleSides } from "@/games/loop-puzzle/problem/generation/side-reading";
+import {
+  readLoopPuzzleConnectedSides,
+  readLoopPuzzleSides,
+} from "@/games/loop-puzzle/problem/generation/side-reading";
 import { hasLoopPuzzleSolution } from "@/games/loop-puzzle/problem/generation/solution-search";
 
 /**
@@ -31,6 +35,7 @@ import { hasLoopPuzzleSolution } from "@/games/loop-puzzle/problem/generation/so
  * - `loop`: 離れた線の両端をつないで輪を早く閉じない。
  * - `corner-chain`: 角の定石を、斜めに続く数字をいくつでもたどって使う。
  * - `side` / `clue-side`: 内と外の読み。`clue-side` は数字のマスの隣どうしの関係も使う。
+ * - `connected-side`: 内側どうしと外側どうしが必ずつながることまで使う、内と外の読み。
  */
 export type LoopPuzzleReadingKind =
   | "small-loop"
@@ -38,7 +43,8 @@ export type LoopPuzzleReadingKind =
   | "loop"
   | "corner-chain"
   | "side"
-  | "clue-side";
+  | "clue-side"
+  | "connected-side";
 
 /** どのレベルでも知っているとみなす読み。 */
 export const smallLoopReadings = ["small-loop"] as const;
@@ -52,6 +58,7 @@ export const expertReadings = [
   "corner-chain",
   "side",
   "clue-side",
+  "connected-side",
 ] as const satisfies readonly LoopPuzzleReadingKind[];
 
 /** 先読みで基本の読みを進める回数の上限。人の能力ではなく、調べる範囲の上限。 */
@@ -117,7 +124,13 @@ function readWith(
       if (loops.status === "solved") {
         return loops;
       }
-      findings = { lines: [], crosses: loops.crosses };
+      findings = {
+        lines: [],
+        crosses:
+          kind === "small-loop"
+            ? [...loops.crosses, ...readLoopPuzzleLinkedCells(board, marks)]
+            : loops.crosses,
+      };
       reach = loops.longestPathLength;
       break;
     }
@@ -132,6 +145,9 @@ function readWith(
       break;
     case "clue-side":
       findings = readLoopPuzzleSides(board, marks, true);
+      break;
+    case "connected-side":
+      findings = readLoopPuzzleConnectedSides(board, marks);
       break;
   }
   if (findings === null) {
@@ -308,10 +324,11 @@ export type LoopPuzzleHumanSolveTrace = LoopPuzzleHumanSolveResult & {
   basicRoundCount: number;
 };
 
-/** 浅い読みから使って解き、手詰まりごとの記録を残す。先読みは、最も浅い深さで行き詰まる仮置きを全部当てる。 */
+/** 浅い読みから使って解き、手詰まりごとの記録を残す。先読みは、行き詰まる仮置きのうち `lookaheadDepths` のもの（省けば最も浅い深さのもの）を全部当てる。 */
 export function traceLoopPuzzleHumanSolve(
   board: LoopPuzzleReadingBoard,
   skill: LoopPuzzleReadingSkill,
+  lookaheadDepths: "shallowest" | "all" = "shallowest",
 ): LoopPuzzleHumanSolveTrace {
   const { lookaheadDepth, lookaheadReading = "basic" } = skill;
   const stalls: LoopPuzzleStall[] = [];
@@ -325,6 +342,7 @@ export function traceLoopPuzzleHumanSolve(
         current,
         lookaheadDepth,
         lookaheadReading,
+        lookaheadDepths,
       );
       return (
         result && {

@@ -1,6 +1,7 @@
 import {
   applyLoopPuzzleBasicReading,
   CROSS,
+  inspectClosedLoops,
   LINE,
   type LoopPuzzleReadingMarks,
 } from "@/games/loop-puzzle/problem/generation/basic-reading";
@@ -39,5 +40,25 @@ describe("applyLoopPuzzleBasicReading", () => {
 
     expect(result.status).toBe("solved");
     expect(marks[6]).toBe(LINE);
+  });
+});
+
+describe("inspectClosedLoops", () => {
+  // 横の辺は 0〜5、縦の辺は 6〜11。左上のマスの4辺は 0・7・2・6。
+  test.each([
+    ["数字も合う1つの輪", ["..", ".."], [0, 7, 2, 6], "solved"],
+    ["数字の合わない輪", ["..", ".1"], [0, 7, 2, 6], "contradiction"],
+    ["枝のある輪", ["..", ".."], [0, 7, 2, 6, 1], "contradiction"],
+    ["まだ閉じていない線", ["..", ".."], [0, 7, 2, 1], "open"],
+  ])("%s を見分けること", (_, rows, lines, expected) => {
+    const board = parseLoopPuzzleReadingBoard(rows);
+    const marks: LoopPuzzleReadingMarks = new Uint8Array(board.grid.edgeCount);
+    for (const edge of lines) {
+      marks[edge] = LINE;
+    }
+
+    const state = inspectClosedLoops(board, marks, [0]);
+
+    expect(state).toBe(expected);
   });
 });
