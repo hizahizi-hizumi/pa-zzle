@@ -33,8 +33,6 @@ describe("gameCatalog", () => {
   const concreteGames = readdirSync(gamesDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    // テントと木は、ゲームカタログにまだ載せていない。
-    .filter((game) => game !== "tents")
     .sort();
 
   test("src/games の全ゲームを1つずつ持つこと", () => {

@@ -1,0 +1,228 @@
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
+import { TutorialCue } from "@/components/TutorialCue";
+import {
+  type TutorialFinish,
+  TutorialOverlay,
+  type TutorialPlayStart,
+  type TutorialStageBoardIntro,
+} from "@/components/TutorialOverlay";
+import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
+import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
+import type { TentsPlacements } from "@/games/tents/puzzle/board";
+import { createTentsBoardView } from "@/games/tents/session/session";
+import {
+  type TentsTutorialAction,
+  type TentsTutorialRuleId,
+  tentsTutorial,
+  tentsTutorialBoard,
+} from "@/games/tents/tutorial/tutorial";
+import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
+import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
+import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
+import { TentsGround } from "@/games/tents/ui/TentsGround";
+import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  getTutorialMessage,
+  getTutorialSituation,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
+
+type TentsTutorialProgress = TutorialProgress<
+  TentsTutorialRuleId,
+  TentsPlacements
+>;
+
+type TentsTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  initialProgress?: TentsTutorialProgress;
+  onClose: () => void;
+};
+
+const goalBoardView = createTentsBoardView(
+  tentsTutorialBoard,
+  tentsTutorial.goal(),
+);
+const recap = tentsTutorial.rules.map(({ label }) => label);
+/** 手を引く手順と、手を離してから解き終えるまでの1段。 */
+const progressStepCount = tentsTutorial.steps.length + 1;
+
+export function TentsTutorial({
+  open,
+  playStart,
+  initialProgress,
+  onClose,
+}: TentsTutorialProps) {
+  const [progress, setProgress] = useState<TentsTutorialProgress>(
+    () => initialProgress ?? startTutorial(tentsTutorial),
+  );
+  const [recall, setRecall] = useState<{
+    progress: TentsTutorialProgress;
+    id: number;
+  } | null>(null);
+  const [settledViolationProgress, setSettledViolationProgress] =
+    useState<TentsTutorialProgress | null>(null);
+  const { step } = getTutorialSituation(tentsTutorial, progress);
+  const { boardState, phase, violated } = progress;
+  const playing = phase === "playing";
+  const finished = phase === "solved" || phase === "completed";
+  const boardView = useMemo(
+    () => createTentsBoardView(tentsTutorialBoard, boardState),
+    [boardState],
+  );
+
+  // 草にする途中で通るテントの違反では、一言を替えない。
+  useEffect(() => {
+    if (!open || !violated) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setSettledViolationProgress(progress),
+      STATE_MARK_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, violated, progress]);
+
+  const handleClearAnimationComplete = useCallback(() => {
+    setProgress(completeTutorial);
+  }, []);
+
+  function perform(action: TentsTutorialAction): void {
+    const next = performTutorialAction(tentsTutorial, progress, action);
+    if (next !== progress) {
+      setProgress(next);
+      return;
+    }
+    if (playing && step !== null) {
+      setRecall((current) => ({
+        progress,
+        id: current?.progress === progress ? current.id + 1 : 0,
+      }));
+    }
+  }
+
+  function restart(): void {
+    setRecall(null);
+    setSettledViolationProgress(null);
+    setProgress(startTutorial(tentsTutorial));
+  }
+
+  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
+  function handleRestart(): void {
+    restart();
+    setProgress(finishTutorialIntro);
+  }
+
+  function handleClose(): void {
+    restart();
+    onClose();
+  }
+
+  function handleStartPlay(): void {
+    restart();
+    playStart?.onStart();
+  }
+
+  const finish: TutorialFinish = playStart
+    ? {
+        entry: "home",
+        difficulty: playStart.difficulty,
+        onStartPlay: handleStartPlay,
+      }
+    : { entry: "play", onReturnToPlay: handleClose };
+
+  const cellOverlays: ReadonlyMap<number, ReactNode> =
+    playing && step !== null
+      ? new Map([
+          [
+            step.targetCellIndex,
+            <span
+              key="cue"
+              aria-hidden="true"
+              data-cell-cue="hint"
+              className="pointer-events-none absolute inset-1"
+            >
+              <TutorialCue
+                kind="pointer"
+                placement="center"
+                recallId={recall?.progress === progress ? recall.id : null}
+                ground="light"
+              />
+            </span>,
+          ],
+        ])
+      : new Map();
+
+  function renderBoard({
+    scene,
+    playing: introPlaying,
+    onSceneEnd,
+  }: TutorialStageBoardIntro) {
+    return (
+      <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
+        <TentsClearAnimation
+          active={phase === "solved"}
+          onComplete={handleClearAnimationComplete}
+        >
+          <TutorialCrossFadeIntroScene
+            scene={scene}
+            playing={introPlaying}
+            onSceneEnd={onSceneEnd}
+          >
+            {(showsGoal) => (
+              <TentsBoard
+                board={showsGoal ? goalBoardView : boardView}
+                completed={showsGoal || finished}
+                interactionDisabled={!playing}
+                cellOverlays={showsGoal ? undefined : cellOverlays}
+                onCycleCell={(cellIndex, direction) =>
+                  perform({ type: "cycle", cellIndex, direction })
+                }
+                onPlaceCell={(cellIndex, placement) =>
+                  perform({ type: "place", cellIndex, placement })
+                }
+              />
+            )}
+          </TutorialCrossFadeIntroScene>
+        </TentsClearAnimation>
+      </div>
+    );
+  }
+
+  return (
+    <TutorialOverlay
+      presentation="stage"
+      open={open}
+      title={TENTS_DISPLAY_NAME}
+      pictogramSvg={pictogramSvg}
+      background={<TentsGround />}
+      intro={tentsTutorial.intro}
+      recap={recap}
+      message={getTutorialMessage(tentsTutorial, progress, {
+        entry: finish.entry,
+        violationSettled: settledViolationProgress === progress,
+      })}
+      phase={phase}
+      progress={finished ? 1 : progress.stepIndex / progressStepCount}
+      progressStepCount={progressStepCount}
+      finish={finish}
+      renderBoard={renderBoard}
+      onIntroEnd={() => setProgress(finishTutorialIntro)}
+      onRestart={handleRestart}
+      renderHowToPlayDialog={(control) => <TentsHowToPlayDialog {...control} />}
+      onClose={handleClose}
+    />
+  );
+}

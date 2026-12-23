@@ -19,6 +19,7 @@ const releasedFeatures = {
   "/puzzles/nurikabe": true,
   "/puzzles/loop-puzzle": true,
   "/puzzles/shikaku": true,
+  "/puzzles/tents": false,
   "/puzzles/line-connect": false,
   "/puzzles/packing-puzzle": false,
   "/puzzles/skyscrapers": false,

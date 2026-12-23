@@ -14,6 +14,9 @@ export type TentsLineStates = {
   columns: readonly TentsLineState[];
 };
 
+/** 外の数字を除いた盤面。木とテントの組は、外の数字に依らない。 */
+type TentsTerrain = Pick<TentsBoard, "size" | "squares">;
+
 export type TentsPair = { treeIndex: number; tentIndex: number };
 
 /**
@@ -29,7 +32,7 @@ export type TentsRuleViolations = {
   overfilledColumns: readonly number[];
 };
 
-function listTreeIndices(board: TentsBoard): number[] {
+function listTreeIndices(board: TentsTerrain): number[] {
   return board.squares.flatMap((square, cellIndex) =>
     square === "tree" ? [cellIndex] : [],
   );
@@ -42,7 +45,7 @@ function listTentIndices(placements: TentsPlacements): number[] {
 }
 
 function listAdjacentTentIndices(
-  board: TentsBoard,
+  board: TentsTerrain,
   placements: TentsPlacements,
   treeIndex: number,
 ): number[] {
@@ -53,7 +56,7 @@ function listAdjacentTentIndices(
 
 /** 木とテントを1つずつ、できるだけ多く組にする。キーはテント、値は組になる木。 */
 function matchTreesByTent(
-  board: TentsBoard,
+  board: TentsTerrain,
   placements: TentsPlacements,
 ): Map<number, number> {
   const treeByTent = new Map<number, number>();
@@ -86,7 +89,7 @@ function matchTreesByTent(
 
 /** 木とテントの組。組にできない木とテントは含めない。 */
 export function listTentsPairs(
-  board: TentsBoard,
+  board: TentsTerrain,
   placements: TentsPlacements,
 ): TentsPair[] {
   return Array.from(
