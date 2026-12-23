@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ループパズル">
-  <path fill="var(--game-pictogram-soft)" d="M24 24H96V60H60V96H24Z"/>
-  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="9" stroke-linejoin="round" d="M24 24H96V60H60V96H24Z"/>
-  <g fill="var(--game-pictogram-strong)"><circle cx="60" cy="24" r="8"/><circle cx="24" cy="24" r="8"/><circle cx="96" cy="24" r="8"/><circle cx="24" cy="60" r="8"/><circle cx="60" cy="60" r="8"/><circle cx="96" cy="60" r="8"/><circle cx="24" cy="96" r="8"/><circle cx="60" cy="96" r="8"/><circle cx="96" cy="96" r="8"/></g>
+  <rect x="18" y="18" width="84" height="84" rx="4" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path d="M31 31L89 31L89 60L60 60L60 89L31 89Z" fill="var(--game-pictogram-soft)"/>
+  <g fill="var(--game-pictogram-soft)"><circle cx="89" cy="89" r="3.5"/></g>
+  <path d="M31 31L89 31L89 60L60 60L60 89L31 89Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="var(--game-pictogram-strong)"><circle cx="31" cy="31" r="4.5"/><circle cx="31" cy="60" r="4.5"/><circle cx="31" cy="89" r="4.5"/><circle cx="60" cy="31" r="4.5"/><circle cx="60" cy="60" r="4.5"/><circle cx="60" cy="89" r="4.5"/><circle cx="89" cy="31" r="4.5"/><circle cx="89" cy="60" r="4.5"/></g>
+  <path d="M71.25 70Q72.25 67 75.5 67Q80.75 67.6 79.15 74.5L71.05 84H80.35" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
