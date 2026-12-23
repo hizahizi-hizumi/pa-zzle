@@ -1,4 +1,5 @@
 import { difficultyLevels } from "@/games/difficulty";
+import { loopPuzzleLevelRequirements } from "@/games/loop-puzzle/difficulty";
 import { LOOP_PUZZLE_GENERATOR_VERSION } from "@/games/loop-puzzle/problem/problem";
 import {
   findLoopPuzzlePoolEntry,
@@ -27,24 +28,45 @@ const entry = [
 ] as const satisfies LoopPuzzleProblemPoolEntry;
 
 describe("問題集", () => {
-  const areasByLevel = difficulties.map((difficulty) =>
-    listLoopPuzzlePoolEntries(difficulty)
-      .map(toLoopPuzzlePooledProblem)
-      .map(({ problem: { board } }) => board.columns * board.rows),
+  const pooledByLevel = difficulties.map((difficulty) =>
+    listLoopPuzzlePoolEntries(difficulty).map(toLoopPuzzlePooledProblem),
   );
 
-  test("どのレベルにも問題があること", () => {
-    const counts = areasByLevel.map((areas) => areas.length);
+  test("どのレベルも500問あること", () => {
+    const counts = pooledByLevel.map((pooled) => pooled.length);
 
-    expect(Math.min(...counts)).toBeGreaterThan(0);
+    expect(counts).toEqual([500, 500, 500, 500, 500]);
   });
 
-  test("レベルが上がるほど、いちばん狭い盤面が狭くならないこと", () => {
-    const smallestAreas = areasByLevel.map((areas) => Math.min(...areas));
+  test("どの問題も、そのレベルの広さで、生成条件のとおりの盤面であること", () => {
+    const mismatched = difficulties.flatMap((difficulty, level) => {
+      const { boardSizes } = loopPuzzleLevelRequirements[difficulty];
+      return (pooledByLevel[level] ?? []).filter(
+        ({ problem: { board }, identity: { conditions } }) =>
+          board.columns !== conditions.columns ||
+          board.rows !== conditions.rows ||
+          !boardSizes.some(
+            ({ columns, rows }) =>
+              columns === board.columns && rows === board.rows,
+          ),
+      );
+    });
 
-    expect(smallestAreas).toEqual(
-      [...smallestAreas].sort((left, right) => left - right),
+    expect(mismatched).toEqual([]);
+  });
+
+  test("どのレベルにも、そのレベルの広さが1割以上ずつあること", () => {
+    const shares = difficulties.flatMap((difficulty, level) =>
+      loopPuzzleLevelRequirements[difficulty].boardSizes.map(
+        ({ columns, rows }) =>
+          (pooledByLevel[level] ?? []).filter(
+            ({ problem: { board } }) =>
+              board.columns === columns && board.rows === rows,
+          ).length / 500,
+      ),
     );
+
+    expect(Math.min(...shares)).toBeGreaterThanOrEqual(0.1);
   });
 
   test("全難易度を通して同じ問題 ID を含まないこと", () => {
