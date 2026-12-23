@@ -1,11 +1,20 @@
 import { createLineConnectPlayAttemptProgress } from "@/games/line-connect/play-attempt";
-import { selectLineConnectProblemForDifficulty } from "@/games/line-connect/problem-selection";
+import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   createLineConnectSession,
   type LineConnectSession,
 } from "@/games/line-connect/session/session";
 
-const { problem } = selectLineConnectProblemForDifficulty("1", "attempt");
+const problem = {
+  board: parseLineConnectBoard([
+    "AB...",
+    "....B",
+    ".CD..",
+    "....C",
+    "..D..",
+    ".A...",
+  ]),
+};
 const session: LineConnectSession = {
   ...createLineConnectSession(problem, 1_000),
   puzzleState: {

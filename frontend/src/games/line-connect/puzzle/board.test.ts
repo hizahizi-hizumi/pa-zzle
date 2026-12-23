@@ -2,6 +2,7 @@ import {
   areLineConnectCellsAdjacent,
   assertLineConnectBoard,
   findLineConnectTerminalLine,
+  formatLineConnectBoard,
   getLineConnectNeighborCell,
   parseLineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
@@ -36,6 +37,14 @@ describe("parseLineConnectBoard", () => {
     const act = () => parseLineConnectBoard(invalidRows);
 
     expect(act).toThrow(RangeError);
+  });
+});
+
+describe("formatLineConnectBoard", () => {
+  test("盤面を、読み取る前の行に戻すこと", () => {
+    const formatted = formatLineConnectBoard(board);
+
+    expect(formatted).toEqual(rows);
   });
 });
 

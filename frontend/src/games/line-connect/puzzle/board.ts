@@ -140,3 +140,16 @@ export function parseLineConnectBoard(
   assertLineConnectBoard(board);
   return board;
 }
+
+/** {@link parseLineConnectBoard} の記法の行。 */
+export function formatLineConnectBoard(board: LineConnectBoard): string[] {
+  return Array.from({ length: board.height }, (_, row) =>
+    Array.from({ length: board.width }, (__, column) => {
+      const line = findLineConnectTerminalLine(
+        board,
+        row * board.width + column,
+      );
+      return line === null ? emptyNotation : lineNotations[line];
+    }).join(""),
+  );
+}

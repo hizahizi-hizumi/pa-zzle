@@ -10,6 +10,7 @@ import {
 import problemPoolJson from "@/games/line-connect/problem/problem-pool.json";
 import {
   countLineConnectCells,
+  formatLineConnectBoard,
   getLineConnectCellPosition,
   type LineConnectBoard,
   parseLineConnectBoard,
@@ -27,6 +28,8 @@ const rowSeparator = "/";
 export type LineConnectProblemPoolEntry = readonly [
   seed: string,
   encodedBoard: string,
+  readingDepthLimit: number,
+  deepeningStepCount: number,
   readingCount: number,
   lookaheadCount: number,
 ];
@@ -35,33 +38,59 @@ export type LineConnectPooledProblem = LineConnectIdentifiedProblem & {
   workload: LineConnectSolveWorkload;
 };
 
-type LineConnectProblemPool = {
+export type LineConnectProblemPool = {
   generatorVersion: typeof LINE_CONNECT_GENERATOR_VERSION;
   levels: Record<LineConnectDifficulty, readonly LineConnectProblemPoolEntry[]>;
 };
 
 const problemPool = problemPoolJson as unknown as LineConnectProblemPool;
 
+export function encodeLineConnectPoolBoard(board: LineConnectBoard): string {
+  return formatLineConnectBoard(board).join(rowSeparator);
+}
+
 function decodeBoard(encodedBoard: string): LineConnectBoard {
   return parseLineConnectBoard(encodedBoard.split(rowSeparator));
+}
+
+export function toLineConnectPoolEntry(
+  { problem, identity }: LineConnectIdentifiedProblem,
+  { readingCount, lookaheadCount }: LineConnectSolveWorkload,
+): LineConnectProblemPoolEntry {
+  return [
+    identity.seed,
+    encodeLineConnectPoolBoard(problem.board),
+    identity.conditions.readingDepthLimit,
+    identity.conditions.deepeningStepCount,
+    readingCount,
+    lookaheadCount,
+  ];
 }
 
 function toLineConnectPoolIdentity([
   seed,
   encodedBoard,
+  readingDepthLimit,
+  deepeningStepCount,
 ]: LineConnectProblemPoolEntry): LineConnectProblemIdentity {
   const { width, height, pairs } = decodeBoard(encodedBoard);
   return {
     generatorVersion: LINE_CONNECT_GENERATOR_VERSION,
     seed,
-    conditions: { width, height, lineCount: pairs.length },
+    conditions: {
+      width,
+      height,
+      lineCount: pairs.length,
+      readingDepthLimit,
+      deepeningStepCount,
+    },
   };
 }
 
 export function toLineConnectPooledProblem(
   entry: LineConnectProblemPoolEntry,
 ): LineConnectPooledProblem {
-  const [, encodedBoard, readingCount, lookaheadCount] = entry;
+  const [, encodedBoard, , , readingCount, lookaheadCount] = entry;
   const problem: LineConnectProblem = { board: decodeBoard(encodedBoard) };
   assertLineConnectProblem(problem);
   return {
@@ -113,9 +142,10 @@ export function findLineConnectPoolEntry(
     return null;
   }
   const { conditions } = toLineConnectPoolIdentity(entry);
-  return conditions.width === identity.conditions.width &&
-    conditions.height === identity.conditions.height &&
-    conditions.lineCount === identity.conditions.lineCount
+  const conditionKeys = Object.keys(conditions) as (keyof typeof conditions)[];
+  return conditionKeys.every(
+    (key) => conditions[key] === identity.conditions[key],
+  )
     ? entry
     : null;
 }

@@ -4,7 +4,12 @@ import {
   _private,
   useLineConnectPlay,
 } from "@/games/line-connect/play/use-line-connect-play";
-import { selectLineConnectProblemForDifficulty } from "@/games/line-connect/problem-selection";
+import {
+  LINE_CONNECT_GENERATOR_VERSION,
+  type LineConnectProblemIdentity,
+} from "@/games/line-connect/problem/problem";
+import type { LineConnectPooledProblem } from "@/games/line-connect/problem/problem-pool";
+import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   createConnectedLineConnectLine,
   type LineConnectLine,
@@ -20,8 +25,36 @@ import { createProblemId } from "@/games/problem-id";
 const { createPlayState } = _private;
 
 const difficulty = "1";
-const initial = selectLineConnectProblemForDifficulty(difficulty, "seed");
-const problemId = createProblemId(initial.identity);
+const identity: LineConnectProblemIdentity = {
+  generatorVersion: LINE_CONNECT_GENERATOR_VERSION,
+  seed: "seed",
+  conditions: {
+    width: 5,
+    height: 6,
+    lineCount: 4,
+    readingDepthLimit: 6,
+    deepeningStepCount: 0,
+  },
+};
+const problemId = createProblemId(identity);
+const board = parseLineConnectBoard([
+  "AB...",
+  "....B",
+  ".CD..",
+  "....C",
+  "..D..",
+  ".A...",
+]);
+const initial: LineConnectPooledProblem = {
+  problem: { board },
+  identity,
+  workload: {
+    cellCount: 30,
+    lineCount: 4,
+    readingCount: 0,
+    lookaheadCount: 0,
+  },
+};
 const solution: readonly (readonly number[])[] = [
   [0, 5, 10, 15, 16, 21, 20, 25, 26],
   [1, 2, 3, 4, 9],
@@ -168,7 +201,7 @@ describe("useLineConnectPlay", () => {
       act(() => result.current.replay());
 
       expect(result.current.undoCount).toBe(0);
-      expect(result.current.board).toEqual(initial.problem.board);
+      expect(result.current.board).toEqual(board);
     });
   });
 

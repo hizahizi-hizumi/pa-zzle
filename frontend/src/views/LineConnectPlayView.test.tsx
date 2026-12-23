@@ -11,10 +11,12 @@ import { lineConnectCatalogEntry } from "@/app/game-integration/line-connect/lin
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
 import { readPlayRecords } from "@/features/records/storage";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
+import { analyzeLineConnectDifficulty } from "@/games/line-connect/problem/difficulty-analysis";
 import {
   listLineConnectPoolEntries,
   toLineConnectPooledProblem,
 } from "@/games/line-connect/problem/problem-pool";
+import { getLineConnectCellPosition } from "@/games/line-connect/puzzle/board";
 import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/state";
 import { createLineConnectSession } from "@/games/line-connect/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
@@ -56,23 +58,28 @@ function renderAt(path: string): PlayRouter {
   return router;
 }
 
-const solution = [
-  [0, 5, 10, 15, 16, 21, 20, 25, 26],
-  [1, 2, 3, 4, 9],
-  [11, 6, 7, 8, 13, 14, 19],
-  [12, 17, 18, 23, 24, 29, 28, 27, 22],
-];
+const [entry] = listLineConnectPoolEntries("1");
+const { problem, identity, workload } = toLineConnectPooledProblem(entry!);
+const { board } = problem;
+
+function solve(): readonly (readonly number[])[] {
+  const analysis = analyzeLineConnectDifficulty(problem);
+  if (analysis.status !== "analyzed") {
+    throw new Error("The first level 1 problem must be solvable by reading");
+  }
+  return analysis.lines;
+}
+
+const solution = solve();
 
 function getBoard(): HTMLElement {
   return screen.getByRole("group", {
-    name: `${LINE_CONNECT_DISPLAY_NAME}盤面 6行5列`,
+    name: `${LINE_CONNECT_DISPLAY_NAME}盤面 ${board.height}行${board.width}列`,
   });
 }
 
 /** 最後の線を、相手の丸の手前まで引いて選んだ盤面を保存する。 */
 function saveAlmostSolvedPlay(): void {
-  const [entry] = listLineConnectPoolEntries("1");
-  const { problem, identity, workload } = toLineConnectPooledProblem(entry!);
   const lastPath = solution.at(-1)!.slice(0, -1);
   savePlayState("line-connect", createProblemId(identity), {
     problemIdentity: identity,
@@ -94,8 +101,14 @@ function saveAlmostSolvedPlay(): void {
 }
 
 function pressLastTerminal(): void {
+  const { row, column } = getLineConnectCellPosition(
+    board,
+    solution.at(-1)!.at(-1)!,
+  );
   fireEvent.click(
-    within(getBoard()).getByRole("button", { name: "5行3列 丸4" }),
+    within(getBoard()).getByRole("button", {
+      name: `${row + 1}行${column + 1}列 丸${solution.length}`,
+    }),
   );
 }
 
@@ -116,7 +129,7 @@ describe("LineConnectPlayView", () => {
       });
 
       expect(heading).toBeTruthy();
-      expect(terminals).toHaveLength(8);
+      expect(terminals).toHaveLength(board.pairs.length * 2);
     });
   });
 
@@ -144,7 +157,7 @@ describe("LineConnectPlayView", () => {
         gameId: "line-connect",
         payload: {
           difficulty: "1",
-          workload: { cellCount: 30, lineCount: 4 },
+          workload,
           performance: { rerouteCount: 0, undoCount: 0, restartCount: 0 },
         },
       });
@@ -167,7 +180,12 @@ describe("LineConnectPlayView", () => {
       expect(attempt).toMatchObject({
         gameId: "line-connect",
         start: { difficulty: "1" },
-        abandonment: { progress: { connectedLineCount: 3, lineCount: 4 } },
+        abandonment: {
+          progress: {
+            connectedLineCount: board.pairs.length - 1,
+            lineCount: board.pairs.length,
+          },
+        },
       });
     });
   });
