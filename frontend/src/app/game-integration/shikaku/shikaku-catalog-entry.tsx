@@ -6,6 +6,7 @@ import {
 import { RecordedShikakuResult } from "@/app/game-integration/shikaku/RecordedShikakuResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
+import pictogramShowcaseSvg from "@/games/shikaku/assets/pictogram-showcase.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
   isShikakuPlayRecord,
@@ -28,6 +29,7 @@ export const shikakuCatalogEntry = {
   id: shikakuPlayRecordDefinition.gameId,
   name: SHIKAKU_DISPLAY_NAME,
   pictogramSvg,
+  pictogramShowcaseSvg,
   homePath: "/puzzles/shikaku",
   playPath: "/puzzles/shikaku/play/:problemId",
   playRecordDisplay: shikakuPlayRecordDisplay,
