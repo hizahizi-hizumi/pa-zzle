@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render as renderWithoutRouter,
@@ -19,6 +20,7 @@ import {
 } from "@/games/loop-puzzle/puzzle/edge-state";
 import { createLoopPuzzleEnclosingLines } from "@/games/loop-puzzle/puzzle/loop";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
+import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzlePlay } from "@/games/loop-puzzle/ui/LoopPuzzlePlay";
 import type { GameProgress } from "@/games/play";
 
@@ -142,10 +144,17 @@ describe("LoopPuzzlePlay", () => {
 
   describe("数字は全部合うが、輪が2つある盤面の場合", () => {
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderPlay("playing", twoLoops);
     });
 
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     test("線が1つの輪になっていないことを知らせること", () => {
+      act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
+
       const status = screen.getByRole("status");
 
       expect(status.textContent).toBe(unfinishedLoopMessage);

@@ -117,7 +117,9 @@ export function LoopPuzzlePlay({
       <footer className="grid h-28 shrink-0 content-end px-4 pb-2">
         <div className="flex h-12 items-center justify-center">
           <LoopPuzzleLoopNotice
-            shown={progress === "playing" && boardStatus.onlyLoopUnfinished}
+            onlyLoopUnfinished={
+              progress === "playing" && boardStatus.onlyLoopUnfinished
+            }
           />
         </div>
         <div className="flex h-14 items-center justify-center">
