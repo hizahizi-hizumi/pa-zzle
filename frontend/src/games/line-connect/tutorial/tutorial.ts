@@ -197,7 +197,7 @@ function perform(
           ...blockedStep,
         },
       },
-      outcome: "continued",
+      outcome: hasLeftoverCells(state.drawing) ? "violated" : "continued",
     };
   }
   if (

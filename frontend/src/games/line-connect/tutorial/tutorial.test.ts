@@ -147,6 +147,20 @@ describe("lineConnectTutorial", () => {
       expect(leftover.phase).toBe("playing");
       expect(message.headline).toBe("空いたマスが残っています");
     });
+
+    test("なぞってほかの丸へ入ろうとしても、余ったことを伝え続けること", () => {
+      const blocked = perform(leftover, [
+        { type: "begin", cell: 7 },
+        { type: "trace", step: { from: 7, to: 11, horizontalFirst: false } },
+      ]);
+      const message = getTutorialMessage(lineConnectTutorial, blocked, {
+        entry: "home",
+        violationSettled: true,
+      });
+
+      expect(blocked.boardState.blockedStep?.cell).toBe(11);
+      expect(message.headline).toBe("空いたマスが残っています");
+    });
   });
 
   test("両方の丸から引いた線が触れると、手順を終えること", () => {
