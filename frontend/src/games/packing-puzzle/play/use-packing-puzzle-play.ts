@@ -1,5 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
+import {
+  describePackingPuzzleOperation,
+  type PackingPuzzleAction,
+  type PackingPuzzleOperation,
+} from "@/games/packing-puzzle/play/operation";
 import type { PackingPuzzleProblemIdentity } from "@/games/packing-puzzle/problem/problem";
 import type { PackingPuzzlePooledProblem } from "@/games/packing-puzzle/problem/problem-pool";
 import type { PackingPuzzleWorkload } from "@/games/packing-puzzle/problem/workload";
@@ -29,6 +34,7 @@ import {
   startPlaySession,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -68,6 +74,7 @@ export type PackingPuzzlePlay = GamePlay<
   PackingPuzzleResult
 > &
   RestartableGamePlay & {
+    operation: PackingPuzzleOperation | null;
     tapPiece: (pieceIndex: number) => void;
     dropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
   };
@@ -77,6 +84,7 @@ type PackingPuzzlePlayState = {
   workload: PackingPuzzleWorkload;
   session: PackingPuzzleSession;
   progress: GameProgress;
+  operation: PackingPuzzleOperation | null;
 };
 
 function createPlayState(
@@ -88,7 +96,40 @@ function createPlayState(
     workload,
     session: createPackingPuzzleSession(problem, startedAt),
     progress: "playing",
+    operation: null,
   };
+}
+
+function applyAction(
+  state: PackingPuzzlePlayState,
+  action: PackingPuzzleAction,
+  operationId: number,
+  operatedAt: number,
+): PackingPuzzlePlayState {
+  if (state.progress !== "playing") {
+    return state;
+  }
+  const { session } = state;
+  const operation = describePackingPuzzleOperation(
+    session.problem,
+    session.puzzleState,
+    action,
+  );
+  const next = applyPlaySession(
+    state,
+    action.type === "tap"
+      ? tapPackingPuzzleSessionPiece(session, action.pieceIndex, operatedAt)
+      : dropPackingPuzzleSessionPiece(
+          session,
+          action.pieceIndex,
+          action.position,
+          operatedAt,
+        ),
+  );
+  // 盤面が変わらない操作（置けない所で離すなど）も、成り立たなかったことを知らせる。
+  return operation === null
+    ? next
+    : { ...next, operation: { ...operation, id: operationId } };
 }
 
 function selectProblem(
@@ -123,48 +164,44 @@ export function usePackingPuzzlePlay(
   const { session, progress, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
 
-  const tapPiece = useCallback((pieceIndex: number) => {
+  const nextOperationId = useRef(getNextOperationId(play.operation));
+
+  const perform = useCallback((action: PackingPuzzleAction) => {
     const operatedAt = Date.now();
-    setPlay((current) =>
-      applyPlaySession(
-        current,
-        tapPackingPuzzleSessionPiece(current.session, pieceIndex, operatedAt),
-      ),
-    );
+    const operationId = nextOperationId.current++;
+    setPlay((current) => applyAction(current, action, operationId, operatedAt));
   }, []);
 
+  const tapPiece = useCallback(
+    (pieceIndex: number) => perform({ type: "tap", pieceIndex }),
+    [perform],
+  );
+
   const dropPiece = useCallback(
-    (pieceIndex: number, position: PackingPuzzleCell) => {
-      const operatedAt = Date.now();
-      setPlay((current) =>
-        applyPlaySession(
-          current,
-          dropPackingPuzzleSessionPiece(
-            current.session,
-            pieceIndex,
-            position,
-            operatedAt,
-          ),
-        ),
-      );
-    },
-    [],
+    (pieceIndex: number, position: PackingPuzzleCell) =>
+      perform({ type: "drop", pieceIndex, position }),
+    [perform],
   );
 
   const restart = useCallback(() => {
-    setPlay((current) =>
-      applyPlaySession(current, restartPackingPuzzleSession(current.session)),
-    );
+    setPlay((current) => {
+      const next = applyPlaySession(
+        current,
+        restartPackingPuzzleSession(current.session),
+      );
+      return next === current ? current : { ...next, operation: null };
+    });
   }, []);
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
-    setPlay((current) =>
-      startPlaySession(
+    setPlay((current) => ({
+      ...startPlaySession(
         current,
         createPackingPuzzleSession(current.session.problem, startedAt),
       ),
-    );
+      operation: null,
+    }));
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -197,6 +234,7 @@ export function usePackingPuzzlePlay(
     completedAt: session.clearedAt,
     elapsedMs,
     result,
+    operation: play.operation,
     canRestart: canRestartPackingPuzzleSession(session),
     tapPiece,
     dropPiece,

@@ -75,6 +75,7 @@ export function PlayablePackingPuzzle({
         {...screenProps}
         problem={play.session.problem}
         puzzleState={play.session.puzzleState}
+        operation={play.operation}
         onTapPiece={play.tapPiece}
         onDropPiece={play.dropPiece}
         canRestart={play.canRestart}

@@ -1,26 +1,50 @@
-import { type ReactNode, useMemo, useRef } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
+import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
   PackingPuzzleBoard as Board,
   PackingPuzzleState,
 } from "@/games/packing-puzzle/puzzle/board";
-import { getPackingPuzzlePieceShape } from "@/games/packing-puzzle/puzzle/rules";
+import {
+  canPlacePackingPuzzlePiece,
+  getPackingPuzzlePieceShape,
+  listPackingPuzzleBlockedCells,
+} from "@/games/packing-puzzle/puzzle/rules";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
   createBoardLayout,
+  getCellPoint,
   getPiecePlacement,
+  listTrayOrder,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
+import { PackingPuzzleBlockedCells } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleBlockedCells";
+import { PackingPuzzleLandingShadow } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleLandingShadow";
+import { PackingPuzzleLid } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleLid";
 import { PackingPuzzlePieceButton } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzlePieceButton";
+import { PackingPuzzleSheet } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleSheet";
 import { PackingPuzzleTin } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleTin";
+import { useTurnHint } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-turn-hint";
 import { useBoardArea } from "@/games/packing-puzzle/ui/board/use-board-area";
 import { usePackingPuzzleInput } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
-import { packingPuzzleColorStyle } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import { usePackingPuzzleKeyboard } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
+import {
+  icingColorNames,
+  packingPuzzleColorStyle,
+} from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import "@/games/packing-puzzle/ui/board/packing-puzzle-board.css";
+
+export type PackingPuzzleLidState = "open" | "closing" | "closed";
 
 type PackingPuzzleBoardProps = {
   board: Board;
   puzzleState: PackingPuzzleState;
+  /** 直前の操作。盤面はこれに合わせて、回る・揺れるなどの反応を返す。 */
+  operation?: PackingPuzzleOperation | null;
   interactionDisabled: boolean;
+  lid?: PackingPuzzleLidState;
+  /** ピースが回ることを、問題を開いたときの動きで伝える。 */
+  hintsTurning?: boolean;
   /** `false` なら枠と置いたピースだけを描き、手元のピースは描かない。 */
   showsTray?: boolean;
   /** 枠の中で見せる所（チュートリアルの置き先など）。 */
@@ -36,7 +60,10 @@ const noCells: readonly PackingPuzzleCell[] = [];
 export function PackingPuzzleBoard({
   board,
   puzzleState,
+  operation = null,
   interactionDisabled,
+  lid = "open",
+  hintsTurning = false,
   showsTray = true,
   markedCells = noCells,
   renderCellMark,
@@ -45,19 +72,57 @@ export function PackingPuzzleBoard({
   onDropPiece,
 }: PackingPuzzleBoardProps) {
   const areaRef = useRef<HTMLDivElement>(null);
+  // 開き直したプレイが読み戻した知らせには、もう一度反応を返さない。
+  const [restoredOperationId] = useState(operation?.id ?? null);
   const area = useBoardArea(areaRef);
   const layout = useMemo(
     () => createBoardLayout(board, area, showsTray),
     [board, area, showsTray],
   );
-  const { drag, getPieceHandlers } = usePackingPuzzleInput({
+  const shapes = useMemo(
+    () =>
+      puzzleState.map((_, pieceIndex) =>
+        getPackingPuzzlePieceShape(board, puzzleState, pieceIndex),
+      ),
+    [board, puzzleState],
+  );
+  const trayOrder = useMemo(() => listTrayOrder(board.pieces), [board]);
+
+  function canPlace(pieceIndex: number, cell: PackingPuzzleCell): boolean {
+    return canPlacePackingPuzzlePiece(board, puzzleState, pieceIndex, cell);
+  }
+
+  const {
+    carried: draggedPiece,
+    pressedPieceIndex,
+    cancelCarry,
+    getPieceHandlers,
+  } = usePackingPuzzleInput({
     areaRef,
     layout,
     interactionDisabled,
+    canPlace,
     onTapPiece,
     onDropPiece,
   });
-  const { frame } = layout;
+  const heldPiece = usePackingPuzzleKeyboard({
+    areaRef,
+    board,
+    puzzleState,
+    layout,
+    interactionDisabled,
+    canPlace,
+    onTapPiece,
+    onDropPiece,
+    onCancelPointer: cancelCarry,
+  });
+  const carried = draggedPiece ?? heldPiece;
+  const getTurnHint = useTurnHint({
+    board,
+    puzzleState,
+    enabled: hintsTurning,
+    touching: pressedPieceIndex !== null || carried !== null,
+  });
 
   return (
     <div
@@ -67,13 +132,30 @@ export function PackingPuzzleBoard({
       className="relative size-full touch-none select-none [-webkit-touch-callout:none]"
       style={packingPuzzleColorStyle}
     >
+      {layout.tray !== null && <PackingPuzzleSheet tray={layout.tray} />}
       <PackingPuzzleTin frame={board.frame} layout={layout} />
+      {carried !== null && carried.landing !== null && (
+        <PackingPuzzleLandingShadow
+          layout={layout}
+          shape={shapes[carried.pieceIndex]!}
+          landing={carried.landing}
+        />
+      )}
+      {operation?.type === "rejected" &&
+        operation.id !== restoredOperationId && (
+          <PackingPuzzleBlockedCells
+            key={operation.id}
+            layout={layout}
+            cells={listPackingPuzzleBlockedCells(
+              board,
+              puzzleState,
+              operation.pieceIndex,
+              operation.position,
+            )}
+          />
+        )}
       {puzzleState.map(({ position }, pieceIndex) => {
-        const shape = getPackingPuzzlePieceShape(
-          board,
-          puzzleState,
-          pieceIndex,
-        );
+        const shape = shapes[pieceIndex]!;
         const placement = getPiecePlacement(
           layout,
           shape,
@@ -83,44 +165,65 @@ export function PackingPuzzleBoard({
         if (placement === null) {
           return null;
         }
-        const dragged = drag?.pieceIndex === pieceIndex ? drag : null;
+        const carriedPoint =
+          carried?.pieceIndex === pieceIndex ? carried.point : null;
         return (
           <PackingPuzzlePieceButton
             // biome-ignore lint/suspicious/noArrayIndexKey: ピースは並びの番号そのもので識別する
             key={pieceIndex}
             pieceIndex={pieceIndex}
             shape={shape}
+            icing={
+              icingColorNames[
+                trayOrder.indexOf(pieceIndex) % icingColorNames.length
+              ]!
+            }
             position={position}
             placement={placement}
             slot={
-              position === null && dragged === null
+              position === null && carriedPoint === null
                 ? (layout.traySlots[pieceIndex] ?? null)
                 : null
             }
-            draggedPoint={dragged?.point ?? null}
-            frameCellPx={frame.cellPx}
+            carriedPoint={carriedPoint}
+            frameCellPx={layout.frame.cellPx}
+            pressed={pressedPieceIndex === pieceIndex}
+            turnHint={getTurnHint(pieceIndex)}
+            operation={operation}
             disabled={interactionDisabled}
-            handlers={getPieceHandlers(pieceIndex, shape, placement)}
+            handlers={getPieceHandlers(pieceIndex, shape, position, placement)}
             overlay={pieceOverlays?.get(pieceIndex) ?? null}
           />
         );
       })}
       {renderCellMark !== undefined &&
-        markedCells.map(({ row, column }) => (
-          <span
-            key={`${row},${column}`}
-            aria-hidden="true"
-            className="pointer-events-none absolute p-0.5"
-            style={{
-              left: frame.x + column * frame.cellPx,
-              top: frame.y + row * frame.cellPx,
-              width: frame.cellPx,
-              height: frame.cellPx,
-            }}
-          >
-            <span className="relative block size-full">{renderCellMark()}</span>
-          </span>
-        ))}
+        markedCells.map((cell) => {
+          const { x, y } = getCellPoint(layout, cell);
+          return (
+            <span
+              key={`${cell.row},${cell.column}`}
+              aria-hidden="true"
+              className="pointer-events-none absolute p-0.5"
+              style={{
+                left: x,
+                top: y,
+                width: layout.frame.cellPx,
+                height: layout.frame.cellPx,
+              }}
+            >
+              <span className="relative block size-full">
+                {renderCellMark()}
+              </span>
+            </span>
+          );
+        })}
+      {lid !== "open" && (
+        <PackingPuzzleLid
+          frame={board.frame}
+          layout={layout}
+          closing={lid === "closing"}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,153 @@
+import { type RefObject, useLayoutEffect, useRef } from "react";
+
+import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
+import type { PiecePlacement } from "@/games/packing-puzzle/ui/board/board-geometry";
+import {
+  MOTION_EASING,
+  playRejectionShake,
+  prefersReducedMotion,
+} from "@/lib/motion";
+
+const LIFT_MS = 110;
+const SETTLE_MS = 130;
+const RETURN_MS = 260;
+const REJECTION_SHAKE_MS = 220;
+const TURN_MS = 170;
+/** 動いている間、ほかのクッキーと缶の上に描く。 */
+const MOVING_Z_INDEX = 20;
+
+/** 回る動きの `transform` と重ねられるよう、`translate` で揺らす。 */
+const rejectionShakeKeyframes: Keyframe[] = [
+  { translate: "0px" },
+  { translate: "-5px", offset: 0.2 },
+  { translate: "5px", offset: 0.45 },
+  { translate: "-3px", offset: 0.7 },
+  { translate: "0px" },
+];
+
+type CookieMotionOptions = {
+  buttonRef: RefObject<HTMLElement | null>;
+  faceRef: RefObject<HTMLElement | null>;
+  turnRef: RefObject<HTMLElement | null>;
+  placement: PiecePlacement;
+  /** 置き場所が替わったかを見分けるための、置いたマス（手元なら空）の文字列。 */
+  positionKey: string;
+  carried: boolean;
+  /** このピースへの操作だけを渡す。 */
+  operation: PackingPuzzleOperation | null;
+};
+
+type Shown = Pick<
+  CookieMotionOptions,
+  "placement" | "positionKey" | "carried"
+> & { operationId: number | null };
+
+function readTransform(element: Element): DOMMatrixReadOnly | null {
+  const { transform } = window.getComputedStyle(element);
+  return transform === "none" || transform === ""
+    ? null
+    : new DOMMatrixReadOnly(transform);
+}
+
+/**
+ * 替わる前に見えていた所から、新しい所へ動かす。ボタンそのものは初めから新しい所に置くので、動いている間も次の操作を受ける。
+ */
+export function useCookieMotion({
+  buttonRef,
+  faceRef,
+  turnRef,
+  placement,
+  positionKey,
+  carried,
+  operation,
+}: CookieMotionOptions): void {
+  const operationId = operation?.id ?? null;
+  const shownRef = useRef<Shown>({
+    placement,
+    positionKey,
+    carried,
+    operationId,
+  });
+  const moveRef = useRef<Animation | null>(null);
+  const turnAnimationRef = useRef<Animation | null>(null);
+
+  useLayoutEffect(() => {
+    const shown = shownRef.current;
+    shownRef.current = { placement, positionKey, carried, operationId };
+    const face = faceRef.current;
+    const button = buttonRef.current;
+    const turn = turnRef.current;
+    if (
+      typeof face?.animate !== "function" ||
+      !button ||
+      !turn ||
+      prefersReducedMotion()
+    ) {
+      return;
+    }
+
+    const operated = operation !== null && shown.operationId !== operationId;
+    if (operated && operation.type === "turned") {
+      const matrix = readTransform(turn);
+      const shownDegrees =
+        matrix === null ? 0 : (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
+      turnAnimationRef.current?.cancel();
+      turnAnimationRef.current = turn.animate(
+        [
+          { transform: `rotate(${shownDegrees - 90}deg)` },
+          { transform: "rotate(0deg)" },
+        ],
+        { duration: TURN_MS, easing: MOTION_EASING.enter },
+      );
+    }
+
+    const rejected = operated && operation.type === "rejected";
+    if (
+      shown.carried === carried &&
+      shown.positionKey === positionKey &&
+      !rejected
+    ) {
+      return;
+    }
+    const moving = moveRef.current?.playState === "running";
+    const matrix = moving ? readTransform(face) : null;
+    moveRef.current?.cancel();
+    const from = {
+      x: shown.placement.x + (matrix?.e ?? 0) - placement.x,
+      y: shown.placement.y + (matrix?.f ?? 0) - placement.y,
+      scale: (shown.placement.cellPx * (matrix?.a ?? 1)) / placement.cellPx,
+    };
+    const travelMs = carried
+      ? LIFT_MS
+      : positionKey === ""
+        ? RETURN_MS
+        : SETTLE_MS;
+    const holdMs = rejected ? REJECTION_SHAKE_MS : 0;
+    const duration = holdMs + travelMs;
+    const start = `translate(${from.x}px, ${from.y}px) scale(${from.scale})`;
+    // 置けない所で離したら、離した所で揺れてから戻り、どこで離したかを見せる。
+    moveRef.current = face.animate(
+      [
+        { transform: start },
+        {
+          transform: start,
+          offset: holdMs / duration,
+          easing: MOTION_EASING.standard,
+        },
+        { transform: "translate(0px, 0px) scale(1)" },
+      ],
+      { duration },
+    );
+    if (rejected) {
+      playRejectionShake(turn, rejectionShakeKeyframes, {
+        durationMs: REJECTION_SHAKE_MS,
+        easing: MOTION_EASING.standard,
+      });
+    }
+    if (!carried) {
+      button.animate([{ zIndex: MOVING_Z_INDEX }, { zIndex: MOVING_Z_INDEX }], {
+        duration,
+      });
+    }
+  });
+}

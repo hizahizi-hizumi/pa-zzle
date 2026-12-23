@@ -68,6 +68,42 @@ describe("usePackingPuzzlePlay", () => {
     });
   });
 
+  describe("操作の知らせの場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      ({ result } = renderHook(() => usePackingPuzzlePlay(difficulty)));
+      act(() => result.current.tapPiece(0));
+    });
+
+    test("続けて同じ操作をしても、番号の違う知らせを出すこと", () => {
+      const firstId = result.current.operation?.id;
+
+      act(() => result.current.tapPiece(0));
+
+      expect(result.current.operation).toMatchObject({
+        type: "turned",
+        pieceIndex: 0,
+      });
+      expect(result.current.operation?.id).not.toBe(firstId);
+    });
+
+    test("置けない所で離しても、盤面を変えずに知らせだけを出すこと", () => {
+      const { session } = result.current;
+
+      act(() => result.current.dropPiece(0, { row: -1, column: 0 }));
+
+      expect(result.current.session.puzzleState).toEqual(session.puzzleState);
+      expect(result.current.operation?.type).toBe("rejected");
+    });
+
+    test("盤面を戻すと、前の操作の知らせを消すこと", () => {
+      act(() => result.current.restart());
+
+      expect(result.current.operation).toBeNull();
+    });
+  });
+
   describe("最後の1個を残した盤面を開き直した場合", () => {
     let result: HookResult;
 

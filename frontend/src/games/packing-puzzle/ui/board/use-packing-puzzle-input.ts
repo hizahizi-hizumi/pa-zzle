@@ -2,6 +2,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
+  useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -14,26 +16,27 @@ import type {
 import {
   type BoardLayout,
   type BoardPoint,
-  getDraggedPiecePoint,
+  findLandingCell,
+  getCarriedPiecePoint,
   getNearestCell,
   getPieceGrip,
   type PiecePlacement,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
+import type { CarriedPiece } from "@/games/packing-puzzle/ui/board/carried-piece";
 
 const DRAG_THRESHOLD_PX = 8;
-
-/** `point` は運んでいるピースの外接する四角の左上。 */
-export type PackingPuzzleDrag = {
-  pieceIndex: number;
-  point: BoardPoint;
-};
+/** 置いたピースは、押すつもりの指がこの距離まで滑っても動かさない。 */
+const PLACED_PIECE_SLIP_PX = 24;
 
 type Press = {
   pointerId: number;
   pieceIndex: number;
+  shape: PackingPuzzleShape;
+  position: PackingPuzzleCell | null;
   areaOrigin: BoardPoint;
   start: BoardPoint;
   grip: BoardPoint;
+  lifted: boolean;
   dragging: boolean;
 };
 
@@ -42,6 +45,7 @@ export type PackingPuzzlePieceHandlers = {
   onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
   onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
   onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+  onLostPointerCapture: (event: ReactPointerEvent<HTMLElement>) => void;
   onClick: (event: ReactMouseEvent<HTMLElement>) => void;
 };
 
@@ -49,6 +53,7 @@ type PackingPuzzleInputOptions = {
   areaRef: RefObject<HTMLElement | null>;
   layout: BoardLayout;
   interactionDisabled: boolean;
+  canPlace: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
   onTapPiece: (pieceIndex: number) => void;
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
 };
@@ -57,25 +62,75 @@ export function usePackingPuzzleInput({
   areaRef,
   layout,
   interactionDisabled,
+  canPlace,
   onTapPiece,
   onDropPiece,
 }: PackingPuzzleInputOptions) {
   const { getTapHandlers } = useTouchTap();
-  const [drag, setDrag] = useState<PackingPuzzleDrag | null>(null);
+  const [carried, setCarried] = useState<CarriedPiece | null>(null);
+  const [pressedPieceIndex, setPressedPieceIndex] = useState<number | null>(
+    null,
+  );
   const pressRef = useRef<Press | null>(null);
   // 運び終えた直後にブラウザが送る click を、タップとして受けないために使う。
   const draggedRef = useRef(false);
 
-  function getPoint(
+  const cancel = useCallback(() => {
+    pressRef.current = null;
+    setPressedPieceIndex(null);
+    setCarried(null);
+  }, []);
+
+  // 画面が隠れると、指を離した知らせが来ないことがある。
+  useEffect(() => {
+    function cancelWhenHidden() {
+      if (document.hidden) {
+        cancel();
+      }
+    }
+    window.addEventListener("blur", cancel);
+    document.addEventListener("visibilitychange", cancelWhenHidden);
+    return () => {
+      window.removeEventListener("blur", cancel);
+      document.removeEventListener("visibilitychange", cancelWhenHidden);
+    };
+  }, [cancel]);
+
+  function getPointer(
     event: ReactPointerEvent<HTMLElement>,
     { x, y }: BoardPoint,
   ): BoardPoint {
     return { x: event.clientX - x, y: event.clientY - y };
   }
 
+  function carry(
+    { pieceIndex, shape, position, start, grip, lifted }: Press,
+    pointer: BoardPoint,
+  ): CarriedPiece {
+    const point = getCarriedPiecePoint(layout, shape, grip, pointer, lifted);
+    const slipped =
+      position !== null &&
+      Math.hypot(pointer.x - start.x, pointer.y - start.y) <
+        PLACED_PIECE_SLIP_PX;
+    return {
+      pieceIndex,
+      point,
+      landing: slipped
+        ? position
+        : findLandingCell(layout, point, (cell) => canPlace(pieceIndex, cell)),
+    };
+  }
+
+  function cancelPress(event: ReactPointerEvent<HTMLElement>) {
+    if (pressRef.current?.pointerId === event.pointerId) {
+      cancel();
+    }
+  }
+
   function getPieceHandlers(
     pieceIndex: number,
     shape: PackingPuzzleShape,
+    position: PackingPuzzleCell | null,
     placement: PiecePlacement,
   ): PackingPuzzlePieceHandlers {
     const tapHandlers = getTapHandlers(() => {
@@ -96,63 +151,61 @@ export function usePackingPuzzleInput({
         event.currentTarget.setPointerCapture?.(event.pointerId);
         const { left, top } = area.getBoundingClientRect();
         const areaOrigin = { x: left, y: top };
-        const start = getPoint(event, areaOrigin);
+        const start = getPointer(event, areaOrigin);
         pressRef.current = {
           pointerId: event.pointerId,
           pieceIndex,
+          shape,
+          position,
           areaOrigin,
           start,
           grip: getPieceGrip(placement, shape, start),
+          lifted: event.pointerType !== "mouse",
           dragging: false,
         };
+        setPressedPieceIndex(pieceIndex);
       },
       onPointerMove(event) {
         const press = pressRef.current;
         if (press?.pointerId !== event.pointerId) {
           return;
         }
-        const point = getPoint(event, press.areaOrigin);
+        const pointer = getPointer(event, press.areaOrigin);
         if (
           !press.dragging &&
-          Math.hypot(point.x - press.start.x, point.y - press.start.y) <
+          Math.hypot(pointer.x - press.start.x, pointer.y - press.start.y) <
             DRAG_THRESHOLD_PX
         ) {
           return;
         }
         press.dragging = true;
-        setDrag({
-          pieceIndex: press.pieceIndex,
-          point: getDraggedPiecePoint(layout, press.grip, point),
-        });
+        setCarried(carry(press, pointer));
       },
       onPointerUp(event) {
         const press = pressRef.current;
         if (press?.pointerId === event.pointerId) {
-          pressRef.current = null;
+          cancel();
           if (press.dragging) {
             draggedRef.current = true;
-            setDrag(null);
             if (!interactionDisabled) {
-              const point = getDraggedPiecePoint(
-                layout,
-                press.grip,
-                getPoint(event, press.areaOrigin),
+              const { point, landing } = carry(
+                press,
+                getPointer(event, press.areaOrigin),
               );
-              onDropPiece(press.pieceIndex, getNearestCell(layout, point));
+              onDropPiece(
+                press.pieceIndex,
+                landing ?? getNearestCell(layout, point),
+              );
             }
             return;
           }
         }
         tapHandlers.onPointerUp(event);
       },
-      onPointerCancel(event) {
-        if (pressRef.current?.pointerId === event.pointerId) {
-          pressRef.current = null;
-          setDrag(null);
-        }
-      },
+      onPointerCancel: cancelPress,
+      onLostPointerCapture: cancelPress,
       onClick(event) {
-        // detail が 0 の click はキーボードから来るので、運んだ直後でも受ける。
+        // detail が 0 の click はポインターから来ないので、運んだ直後でも受ける。
         if (draggedRef.current && event.detail !== 0) {
           draggedRef.current = false;
           return;
@@ -162,5 +215,10 @@ export function usePackingPuzzleInput({
     };
   }
 
-  return { drag: interactionDisabled ? null : drag, getPieceHandlers };
+  return {
+    carried: interactionDisabled ? null : carried,
+    pressedPieceIndex: interactionDisabled ? null : pressedPieceIndex,
+    cancelCarry: cancel,
+    getPieceHandlers,
+  };
 }

@@ -181,6 +181,186 @@ describe("PackingPuzzleBoard", () => {
     });
   });
 
+  describe("運んでいるピースの影の場合", () => {
+    const cases = [
+      ["置ける所", 0, 1, 1],
+      ["置ける所が近くに無い所", 9, 2, 0],
+    ] as const;
+
+    test.each(cases)(
+      "%sでは、落ちる先の影を出すかを決めること",
+      (_, row, column, expected) => {
+        renderBoard(initial);
+        fireEvent.pointerDown(getSquare(), {
+          ...pointer,
+          ...getPressPoint(initial),
+        });
+
+        fireEvent.pointerMove(getSquare(), {
+          ...pointer,
+          ...getCellPoint(row, column),
+        });
+
+        expect(document.querySelectorAll("[data-landing-shadow]")).toHaveLength(
+          expected,
+        );
+      },
+    );
+  });
+
+  describe("枠に置いたピースの場合", () => {
+    test("指が少し滑っても、置いた所のままにすること", () => {
+      renderBoard(placed);
+      const { clientX, clientY } = getPressPoint(placed);
+
+      fireEvent.pointerDown(getSquare(), { ...pointer, clientX, clientY });
+      fireEvent.pointerMove(getSquare(), {
+        ...pointer,
+        clientX: clientX + 20,
+        clientY,
+      });
+      fireEvent.pointerUp(getSquare(), {
+        ...pointer,
+        clientX: clientX + 20,
+        clientY,
+      });
+
+      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
+        row: 0,
+        column: 0,
+      });
+    });
+  });
+
+  describe("キーボードで操作する場合", () => {
+    function press(...keys: readonly string[]) {
+      for (const key of keys) {
+        fireEvent.keyDown(document.activeElement ?? document.body, { key });
+      }
+    }
+
+    test("フォーカスが無くても、矢印で手元のピースを選び始めること", () => {
+      renderBoard(initial);
+
+      press("ArrowDown");
+
+      expect(document.activeElement?.getAttribute("aria-label")).toMatch(
+        /手元$/,
+      );
+    });
+
+    test("持ち上げて矢印で運び、置けること", () => {
+      renderBoard(placed);
+      getSquare().focus();
+
+      press("Enter", "ArrowRight", "ArrowRight", "ArrowLeft", "Enter");
+
+      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
+        row: 0,
+        column: 1,
+      });
+    });
+
+    test("枠の外へは運ばないこと", () => {
+      renderBoard(placed);
+      getSquare().focus();
+
+      press("Enter", "ArrowUp", "ArrowLeft", "Enter");
+
+      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
+        row: 0,
+        column: 0,
+      });
+    });
+
+    test("Esc で、置かずにやめること", () => {
+      renderBoard(placed);
+      getSquare().focus();
+
+      press("Enter", "ArrowRight", "Escape");
+
+      expect(onDropPiece).not.toHaveBeenCalled();
+      expect(document.querySelector("[data-carried]")).toBeNull();
+    });
+
+    const tapCases = [
+      ["R で手元のピースを1回押したことにして回すこと", "r", initial, 1],
+      ["R だけでは枠のピースを動かさないこと", "r", placed, 0],
+      ["Backspace で枠のピースを手元へ戻すこと", "Backspace", placed, 1],
+      ["Backspace では手元のピースを回さないこと", "Backspace", initial, 0],
+    ] as const;
+
+    test.each(tapCases)("%s", (_, key, puzzleState, expected) => {
+      renderBoard(puzzleState);
+      getSquare().focus();
+
+      press(key);
+
+      expect(onTapPiece).toHaveBeenCalledTimes(expected);
+    });
+
+    test("操作を受け付けない間は、キーで何も知らせないこと", () => {
+      renderBoard(placed, true);
+
+      press("ArrowDown", "Enter", "Backspace");
+
+      expect(onTapPiece).not.toHaveBeenCalled();
+      expect(onDropPiece).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("置けない所で離した知らせの場合", () => {
+    function renderRejected(operationIds: readonly [number, number]) {
+      const [first, second] = operationIds.map((id) => (
+        <PackingPuzzleBoard
+          key="board"
+          board={board}
+          puzzleState={placed}
+          operation={{
+            id,
+            type: "rejected",
+            pieceIndex: 0,
+            position: { row: 0, column: 0 },
+          }}
+          interactionDisabled={false}
+          onTapPiece={onTapPiece}
+          onDropPiece={onDropPiece}
+        />
+      ));
+      const { rerender } = render(first);
+      rerender(second);
+    }
+
+    test("離した所でつかえたマスを示すこと", () => {
+      renderRejected([1, 2]);
+
+      const blocked = document.querySelectorAll("[data-blocked-cell]");
+
+      expect(blocked.length).toBeGreaterThan(0);
+    });
+
+    test("開き直したプレイの知らせでは、つかえたマスを示さないこと", () => {
+      renderRejected([1, 1]);
+
+      const blocked = document.querySelectorAll("[data-blocked-cell]");
+
+      expect(blocked).toHaveLength(0);
+    });
+  });
+
+  test("運ぶ途中で画面が隠れたら、運ぶのをやめること", () => {
+    renderBoard(initial);
+    fireEvent.pointerDown(getSquare(), {
+      ...pointer,
+      ...getPressPoint(initial),
+    });
+    fireEvent.pointerMove(getSquare(), { ...pointer, ...getCellPoint(1, 2) });
+
+    fireEvent.blur(window);
+
+    expect(document.querySelector("[data-carried]")).toBeNull();
+  });
+
   describe("操作を受け付けない場合", () => {
     beforeEach(() => {
       renderBoard(initial, true);

@@ -10,6 +10,7 @@ import {
 } from "@/games/packing-puzzle/puzzle/board";
 import {
   getPackingPuzzlePieceShape,
+  isPackingPuzzlePieceOverFrame,
   isPackingPuzzleSolved,
   listPackingPuzzleCoveredCells,
 } from "@/games/packing-puzzle/puzzle/rules";
@@ -157,24 +158,15 @@ function isRejectedDrop(
   after: PackingPuzzleState,
   action: PackingPuzzleTutorialAction,
 ): boolean {
-  if (
-    action.type !== "drop" ||
-    after[action.pieceIndex]?.position !== null ||
-    before[action.pieceIndex] === undefined
-  ) {
-    return false;
-  }
-  const { rowCount, columnCount } = packingPuzzleTutorialBoard.frame;
-  return listPackingPuzzleCoveredCells(
-    getPackingPuzzlePieceShape(
+  return (
+    action.type === "drop" &&
+    after[action.pieceIndex]?.position === null &&
+    isPackingPuzzlePieceOverFrame(
       packingPuzzleTutorialBoard,
       before,
       action.pieceIndex,
-    ),
-    action.position,
-  ).some(
-    ({ row, column }) =>
-      row >= 0 && row < rowCount && column >= 0 && column < columnCount,
+      action.position,
+    )
   );
 }
 

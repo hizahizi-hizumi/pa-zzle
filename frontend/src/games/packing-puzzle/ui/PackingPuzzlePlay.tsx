@@ -1,11 +1,12 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
+import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type { PackingPuzzleResult } from "@/games/packing-puzzle/play/use-packing-puzzle-play";
 import type { PackingPuzzleProblem } from "@/games/packing-puzzle/problem/problem";
 import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
-import { PackingPuzzleClearAnimation } from "@/games/packing-puzzle/ui/board/clear/PackingPuzzleClearAnimation";
+import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-closing";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
@@ -21,6 +22,7 @@ type PackingPuzzlePlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps & {
     problem: PackingPuzzleProblem;
     puzzleState: PackingPuzzleState;
+    operation: PackingPuzzleOperation | null;
     onTapPiece: (pieceIndex: number) => void;
     onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
   };
@@ -33,6 +35,7 @@ export function PackingPuzzlePlay({
   recordFeedback,
   problem,
   puzzleState,
+  operation,
   canRestart,
   onTapPiece,
   onDropPiece,
@@ -46,6 +49,11 @@ export function PackingPuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PackingPuzzlePlayProps) {
+  const lidClosing = useLidClosing(
+    progress === "clearing",
+    onClearAnimationComplete,
+  );
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -76,18 +84,16 @@ export function PackingPuzzlePlay({
     >
       {/* 画面の端から始まる指はブラウザの戻る操作に取られるので、左右に余白を空ける。 */}
       <main className="min-h-0 flex-1 touch-none px-4 pb-3">
-        <PackingPuzzleClearAnimation
-          active={progress === "clearing"}
-          onComplete={onClearAnimationComplete}
-        >
-          <PackingPuzzleBoard
-            board={problem}
-            puzzleState={puzzleState}
-            interactionDisabled={progress !== "playing"}
-            onTapPiece={onTapPiece}
-            onDropPiece={onDropPiece}
-          />
-        </PackingPuzzleClearAnimation>
+        <PackingPuzzleBoard
+          board={problem}
+          puzzleState={puzzleState}
+          operation={operation}
+          interactionDisabled={progress !== "playing"}
+          lid={lidClosing ? "closing" : "open"}
+          hintsTurning
+          onTapPiece={onTapPiece}
+          onDropPiece={onDropPiece}
+        />
       </main>
     </GamePlayFrame>
   );

@@ -1,4 +1,7 @@
-import type { PackingPuzzleBoard } from "@/games/packing-puzzle/puzzle/board";
+import type {
+  PackingPuzzleBoard,
+  PackingPuzzleFrame,
+} from "@/games/packing-puzzle/puzzle/board";
 import {
   getPackingPuzzleRotationKey,
   getPackingPuzzleShapeLength,
@@ -7,13 +10,20 @@ import {
 } from "@/games/packing-puzzle/puzzle/shape";
 
 /** 枠の外側の縁の太さ（枠の1マスを 1 とした長さ）。 */
-export const FRAME_RIM_CELLS = 0.2;
+export const FRAME_RIM_CELLS = 0.26;
+/** 缶と蓋の角の丸み（枠の1マスを 1 とした長さ）。 */
+export const TIN_CORNER_RADIUS_CELLS = 0.34;
 
-const FRAME_TO_TRAY_GAP_PX = 16;
-const TRAY_SLOT_GAP_PX = 4;
-const TRAY_SLOT_PADDING_PX = 4;
+const FRAME_TO_TRAY_GAP_PX = 14;
+/** 手元の天板の縁と、四角までの余白を合わせた幅。 */
+const TRAY_RIM_PX = 8;
+const TRAY_SLOT_GAP_PX = 2;
+const TRAY_SLOT_PADDING_PX = 3;
 const TRAY_SLOT_MINIMUM_SIZE_PX = 44;
-const FRAME_CELL_MAXIMUM_PX = 64;
+const FRAME_CELL_MAXIMUM_PX = 84;
+
+/** 幅が高さのこの倍率より広ければ、枠の右に手元を置く。 */
+const SIDE_BY_SIDE_ASPECT_RATIO = 1.2;
 
 /** 手元の1マスを枠の1マスのこの割合より小さくせず、足りなければ枠を縮めて手元へ場所を譲る。 */
 const TRAY_CELL_MINIMUM_RATIO = 0.45;
@@ -28,9 +38,12 @@ export type BoardPoint = { x: number; y: number };
 
 export type TraySlot = BoardPoint & { size: number };
 
-/** `frame` は左上のマスの角の座標。`traySlots` は `pieces` と同じ並び。 */
+export type BoardRect = BoardPoint & BoardArea;
+
+/** `frame` は左上のマスの角の座標、`tray` は天板の外形。`traySlots` は `pieces` と同じ並び。 */
 export type BoardLayout = {
   frame: BoardPoint & { cellPx: number };
+  tray: BoardRect | null;
   trayCellPx: number;
   traySlots: readonly TraySlot[];
 };
@@ -41,7 +54,7 @@ type PackedTray = {
 };
 
 /** 並びから答えの隣どうしを読めないよう、形だけで順を決める。 */
-function listTrayOrder(pieces: readonly PackingPuzzleShape[]): number[] {
+export function listTrayOrder(pieces: readonly PackingPuzzleShape[]): number[] {
   return pieces
     .map((shape, pieceIndex) => ({
       pieceIndex,
@@ -108,66 +121,133 @@ function findLargestTray(
   { width, height }: BoardArea,
   frameCellPx: number,
 ): (PackedTray & { cellPx: number }) | null {
+  const innerWidth = width - TRAY_RIM_PX * 2;
+  const innerHeight = height - TRAY_RIM_PX * 2;
   for (
     let cellPx = frameCellPx * TRAY_CELL_MAXIMUM_RATIO;
     cellPx >= frameCellPx * TRAY_CELL_MINIMUM_RATIO;
     cellPx -= CELL_SEARCH_STEP_PX
   ) {
-    const tray = packTray(pieces, order, width, cellPx);
-    if (tray !== null && tray.height <= height) {
+    const tray = packTray(pieces, order, innerWidth, cellPx);
+    if (tray !== null && tray.height <= innerHeight) {
       return { ...tray, cellPx };
     }
   }
   return null;
 }
 
-/**
- * 枠を上、手元を下に置く。手元が `TRAY_CELL_MINIMUM_RATIO` を保てる範囲で、枠をいちばん大きくする。
- * `showsTray` が `false` なら手元の場所を取らず、`traySlots` を空にする。
- */
-export function createBoardLayout(
-  { frame, pieces }: PackingPuzzleBoard,
+function createFrameOnlyLayout(
+  { frame }: PackingPuzzleBoard,
   area: BoardArea,
-  showsTray: boolean,
 ): BoardLayout {
   const columnSpan = frame.columnCount + FRAME_RIM_CELLS * 2;
   const rowSpan = frame.rowCount + FRAME_RIM_CELLS * 2;
-  const order = showsTray ? listTrayOrder(pieces) : [];
-  const trayGapPx = showsTray ? FRAME_TO_TRAY_GAP_PX : 0;
-  let cellPx = Math.min(
+  const cellPx = Math.min(
     FRAME_CELL_MAXIMUM_PX,
     area.width / columnSpan,
     area.height / rowSpan,
   );
-  let tray = null;
-  for (; cellPx > CELL_SEARCH_STEP_PX; cellPx -= CELL_SEARCH_STEP_PX) {
-    tray = findLargestTray(
-      pieces,
-      order,
-      {
-        width: area.width,
-        height: area.height - rowSpan * cellPx - trayGapPx,
-      },
-      cellPx,
-    );
-    if (tray !== null) {
-      break;
-    }
-  }
-
-  const frameHeight = rowSpan * cellPx;
-  const top = (area.height - frameHeight - trayGapPx - (tray?.height ?? 0)) / 2;
-  const trayTop = top + frameHeight + trayGapPx;
   return {
     frame: {
-      x: (area.width - columnSpan * cellPx) / 2 + FRAME_RIM_CELLS * cellPx,
-      y: top + FRAME_RIM_CELLS * cellPx,
+      x: (area.width - frame.columnCount * cellPx) / 2,
+      y: (area.height - frame.rowCount * cellPx) / 2,
       cellPx,
     },
-    trayCellPx: tray?.cellPx ?? 0,
-    traySlots: showsTray
-      ? (tray?.slots ?? []).map((slot) => ({ ...slot, y: trayTop + slot.y }))
-      : [],
+    tray: null,
+    trayCellPx: 0,
+    traySlots: [],
+  };
+}
+
+/**
+ * 縦長の場所では枠の下に、横長の場所では枠の右に手元を置く。手元が `TRAY_CELL_MINIMUM_RATIO` を保てる範囲で、枠をいちばん大きくする。
+ * `showsTray` が `false` なら手元の場所を取らない。
+ */
+export function createBoardLayout(
+  board: PackingPuzzleBoard,
+  area: BoardArea,
+  showsTray: boolean,
+): BoardLayout {
+  const frameOnly = createFrameOnlyLayout(board, area);
+  if (!showsTray) {
+    return frameOnly;
+  }
+
+  const { frame, pieces } = board;
+  const columnSpan = frame.columnCount + FRAME_RIM_CELLS * 2;
+  const rowSpan = frame.rowCount + FRAME_RIM_CELLS * 2;
+  const order = listTrayOrder(pieces);
+  const sideBySide = area.width >= area.height * SIDE_BY_SIDE_ASPECT_RATIO;
+  for (
+    let { cellPx } = frameOnly.frame;
+    cellPx > CELL_SEARCH_STEP_PX;
+    cellPx -= CELL_SEARCH_STEP_PX
+  ) {
+    const frameWidth = columnSpan * cellPx;
+    const frameHeight = rowSpan * cellPx;
+    const trayArea = sideBySide
+      ? {
+          width: Math.min(
+            frameWidth,
+            area.width - frameWidth - FRAME_TO_TRAY_GAP_PX * 2,
+          ),
+          height: area.height,
+        }
+      : {
+          width: area.width,
+          height: area.height - frameHeight - FRAME_TO_TRAY_GAP_PX,
+        };
+    const packed = findLargestTray(pieces, order, trayArea, cellPx);
+    if (packed === null) {
+      continue;
+    }
+
+    const trayHeight = packed.height + TRAY_RIM_PX * 2;
+    const totalWidth = sideBySide
+      ? frameWidth + FRAME_TO_TRAY_GAP_PX * 2 + trayArea.width
+      : frameWidth;
+    const totalHeight = sideBySide
+      ? frameHeight
+      : frameHeight + FRAME_TO_TRAY_GAP_PX + trayHeight;
+    const frameLeft = (area.width - totalWidth) / 2;
+    const frameTop = (area.height - totalHeight) / 2;
+    const tray = {
+      x: sideBySide ? frameLeft + frameWidth + FRAME_TO_TRAY_GAP_PX * 2 : 0,
+      y: sideBySide
+        ? (area.height - trayHeight) / 2
+        : frameTop + frameHeight + FRAME_TO_TRAY_GAP_PX,
+      width: trayArea.width,
+      height: trayHeight,
+    };
+    return {
+      frame: {
+        x: frameLeft + FRAME_RIM_CELLS * cellPx,
+        y: frameTop + FRAME_RIM_CELLS * cellPx,
+        cellPx,
+      },
+      tray,
+      trayCellPx: packed.cellPx,
+      traySlots: packed.slots.map(({ x, y, size }) => ({
+        x: tray.x + TRAY_RIM_PX + x,
+        y: tray.y + TRAY_RIM_PX + y,
+        size,
+      })),
+    };
+  }
+  return frameOnly;
+}
+
+/** 縁まで含めた缶の外形。 */
+export function getTinRect(
+  { frame }: BoardLayout,
+  { rowCount, columnCount }: PackingPuzzleFrame,
+): BoardRect {
+  const rimPx = FRAME_RIM_CELLS * frame.cellPx;
+  return {
+    x: frame.x - rimPx,
+    y: frame.y - rimPx,
+    width: columnCount * frame.cellPx + rimPx * 2,
+    height: rowCount * frame.cellPx + rimPx * 2,
   };
 }
 
@@ -175,18 +255,15 @@ export type PiecePlacement = BoardPoint & { cellPx: number };
 
 /** ピースの外接する四角の左上と1マスの大きさ。手元では四角の中央に置く。 */
 export function getPiecePlacement(
-  { frame, trayCellPx, traySlots }: BoardLayout,
+  layout: BoardLayout,
   shape: PackingPuzzleShape,
   pieceIndex: number,
   position: PackingPuzzleCell | null,
 ): PiecePlacement | null {
   if (position !== null) {
-    return {
-      x: frame.x + position.column * frame.cellPx,
-      y: frame.y + position.row * frame.cellPx,
-      cellPx: frame.cellPx,
-    };
+    return { ...getCellPoint(layout, position), cellPx: layout.frame.cellPx };
   }
+  const { trayCellPx, traySlots } = layout;
   const slot = traySlots[pieceIndex];
   return slot === undefined
     ? null
@@ -212,15 +289,35 @@ export function getPieceGrip(
   };
 }
 
-/** 運んでいるピースの外接する四角の左上。枠の大きさで描いたときに、つかんだ所が指の下に来る。 */
-export function getDraggedPiecePoint(
+/** タッチで運ぶピースの下端を、指の中心からこれだけ上に離す。指の太さの半分に当たる。 */
+const FINGER_CLEARANCE_PX = 30;
+
+/**
+ * 運んでいるピースの外接する四角の左上。枠の大きさで描いたときに、つかんだ所がポインターの下に来る。
+ * `lifted` なら、指で隠れないようピースの全体を指の上へ出す。
+ */
+export function getCarriedPiecePoint(
   { frame }: BoardLayout,
+  { rowCount }: PackingPuzzleShape,
   grip: BoardPoint,
-  point: BoardPoint,
+  pointer: BoardPoint,
+  lifted: boolean,
 ): BoardPoint {
   return {
-    x: point.x - grip.x * frame.cellPx,
-    y: point.y - grip.y * frame.cellPx,
+    x: pointer.x - grip.x * frame.cellPx,
+    y: lifted
+      ? pointer.y - FINGER_CLEARANCE_PX - rowCount * frame.cellPx
+      : pointer.y - grip.y * frame.cellPx,
+  };
+}
+
+export function getCellPoint(
+  { frame }: BoardLayout,
+  { row, column }: PackingPuzzleCell,
+): BoardPoint {
+  return {
+    x: frame.x + column * frame.cellPx,
+    y: frame.y + row * frame.cellPx,
   };
 }
 
@@ -236,62 +333,33 @@ export function getNearestCell(
   };
 }
 
-type OutlinePoint = readonly [x: number, y: number];
+/** 見えている位置からこの距離（枠の1マスを 1 とした長さ）までの、置ける所へ吸い付ける。 */
+const LANDING_REACH_CELLS = 0.75;
 
-function getPointKey([x, y]: OutlinePoint): string {
-  return `${x},${y}`;
-}
-
-/** 占めるマスの外周を `inset` だけ内側へずらした輪郭（SVG の path。1マスを 1 とする）。 */
-export function createShapeOutlinePath(
-  { cells }: PackingPuzzleShape,
-  inset: number,
-): string {
-  // マスごとの4辺を時計回りに集め、隣のマスと共有する辺（逆向きの辺がある）を除くと外周が残る。
-  const nextPointByStart = new Map<string, OutlinePoint>();
-  const occupied = new Set(cells.map(({ row, column }) => `${row},${column}`));
-  function isOccupied(row: number, column: number) {
-    return occupied.has(`${row},${column}`);
-  }
-  for (const { row, column } of cells) {
-    const topLeft: OutlinePoint = [column, row];
-    const topRight: OutlinePoint = [column + 1, row];
-    const bottomRight: OutlinePoint = [column + 1, row + 1];
-    const bottomLeft: OutlinePoint = [column, row + 1];
-    const edges = [
-      [topLeft, topRight, isOccupied(row - 1, column)],
-      [topRight, bottomRight, isOccupied(row, column + 1)],
-      [bottomRight, bottomLeft, isOccupied(row + 1, column)],
-      [bottomLeft, topLeft, isOccupied(row, column - 1)],
-    ] as const;
-    for (const [from, to, shared] of edges) {
-      if (!shared) {
-        nextPointByStart.set(getPointKey(from), to);
-      }
-    }
-  }
-
-  const start: OutlinePoint = [cells[0]!.column, cells[0]!.row];
-  const loop: OutlinePoint[] = [start];
-  for (
-    let point = nextPointByStart.get(getPointKey(start))!;
-    getPointKey(point) !== getPointKey(start);
-    point = nextPointByStart.get(getPointKey(point))!
-  ) {
-    loop.push(point);
-  }
-
-  // 向きの変わる所だけを頂点に残し、前後の辺の内側（時計回りに進む向きの右手）へずらす。
-  const vertices = loop.flatMap(([x, y], index) => {
-    const [previousX, previousY] = loop.at(index - 1)!;
-    const [nextX, nextY] = loop[(index + 1) % loop.length]!;
-    const incoming = [x - previousX, y - previousY] as const;
-    const outgoing = [nextX - x, nextY - y] as const;
-    return incoming[0] === outgoing[0] && incoming[1] === outgoing[1]
-      ? []
-      : [
-          `${x - inset * (incoming[1] + outgoing[1])} ${y + inset * (incoming[0] + outgoing[0])}`,
-        ];
-  });
-  return `M${vertices.join("L")}Z`;
+/** 今離したら入るマス。届く所に置ける所が無ければ `null`。 */
+export function findLandingCell(
+  layout: BoardLayout,
+  point: BoardPoint,
+  canPlace: (cell: PackingPuzzleCell) => boolean,
+): PackingPuzzleCell | null {
+  const nearest = getNearestCell(layout, point);
+  const candidates = [-1, 0, 1].flatMap((rowOffset) =>
+    [-1, 0, 1].map((columnOffset) => {
+      const cell = {
+        row: nearest.row + rowOffset,
+        column: nearest.column + columnOffset,
+      };
+      const { x, y } = getCellPoint(layout, cell);
+      return {
+        cell,
+        distance: Math.hypot(point.x - x, point.y - y) / layout.frame.cellPx,
+      };
+    }),
+  );
+  return (
+    candidates
+      .filter(({ distance }) => distance <= LANDING_REACH_CELLS)
+      .toSorted((first, second) => first.distance - second.distance)
+      .find(({ cell }) => canPlace(cell))?.cell ?? null
+  );
 }

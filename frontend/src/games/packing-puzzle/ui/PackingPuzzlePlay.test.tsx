@@ -50,6 +50,7 @@ describe("PackingPuzzlePlay", () => {
         difficulty="1"
         problem={problem}
         puzzleState={createInitialPackingPuzzleState(problem)}
+        operation={null}
         progress={progress}
         canRestart
         elapsedMs={65_000}

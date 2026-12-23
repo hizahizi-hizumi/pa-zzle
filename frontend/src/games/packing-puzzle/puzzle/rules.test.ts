@@ -6,7 +6,9 @@ import {
 import { parseFilledBoard } from "@/games/packing-puzzle/puzzle/board.test-support";
 import {
   canPlacePackingPuzzlePiece,
+  isPackingPuzzlePieceOverFrame,
   isPackingPuzzleSolved,
+  listPackingPuzzleBlockedCells,
 } from "@/games/packing-puzzle/puzzle/rules";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
@@ -32,6 +34,52 @@ const { board: largeBoard, filledState: largeSolution } = parseFilledBoard([
   "#FFFFGGH",
 ]);
 const squareIndex = 3;
+
+describe("listPackingPuzzleBlockedCells", () => {
+  const placed = createInitialPackingPuzzleState(board).with(0, {
+    rotation: 0,
+    position: { row: 0, column: 0 },
+  });
+  const cases = [
+    ["枠の外に出るマス", { row: 3, column: 0 }, ["4,0", "4,1"]],
+    ["ほかのピースに重なるマス", { row: 1, column: 1 }, ["1,1", "2,2"]],
+    ["欠けに掛かるマス", { row: 0, column: 3 }, ["0,4"]],
+  ] as const;
+
+  test.each(cases)("%sだけを返すこと", (_, position, expected) => {
+    const blocked = listPackingPuzzleBlockedCells(
+      board,
+      placed,
+      squareIndex,
+      position,
+    );
+
+    expect(blocked.map(({ row, column }) => `${row},${column}`)).toEqual(
+      expected,
+    );
+  });
+});
+
+describe("isPackingPuzzlePieceOverFrame", () => {
+  const initial = createInitialPackingPuzzleState(board);
+  const cases = [
+    ["枠の上の端に1段だけ掛かる所", { row: -1, column: 0 }, true],
+    ["枠の上へ離れた所", { row: -2, column: 0 }, false],
+    ["枠の右の端に1列だけ掛かる所", { row: 0, column: 4 }, true],
+    ["枠の右へ離れた所", { row: 0, column: 5 }, false],
+  ] as const;
+
+  test.each(cases)("%sを判定すること", (_, position, expected) => {
+    const over = isPackingPuzzlePieceOverFrame(
+      board,
+      initial,
+      squareIndex,
+      position,
+    );
+
+    expect(over).toBe(expected);
+  });
+});
 
 describe("canPlacePackingPuzzlePiece", () => {
   const placed = createInitialPackingPuzzleState(board).with(squareIndex, {

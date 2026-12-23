@@ -50,13 +50,13 @@ function listPlacedCells(
       );
 }
 
-/** 今の向きのまま `position` へ置けるか。そのピースが今占めているマスは空いているとみなす。 */
-export function canPlacePackingPuzzlePiece(
+/** 今の向きのまま `position` へ置くのを妨げるマス。枠の外・欠けと穴・ほかのピースに掛かるマスで、そのピースが今占めているマスは空いているとみなす。 */
+export function listPackingPuzzleBlockedCells(
   board: PackingPuzzleBoard,
   state: PackingPuzzleState,
   pieceIndex: number,
   position: PackingPuzzleCell,
-): boolean {
+): PackingPuzzleCell[] {
   const occupied = new Set(
     state.flatMap((_, otherIndex) =>
       otherIndex === pieceIndex
@@ -67,10 +67,39 @@ export function canPlacePackingPuzzlePiece(
   return listPackingPuzzleCoveredCells(
     getPackingPuzzlePieceShape(board, state, pieceIndex),
     position,
-  ).every(
+  ).filter(
     (cell) =>
-      isPackingPuzzleOpenCell(board.frame, cell) &&
-      !occupied.has(getCellKey(cell)),
+      !isPackingPuzzleOpenCell(board.frame, cell) ||
+      occupied.has(getCellKey(cell)),
+  );
+}
+
+export function canPlacePackingPuzzlePiece(
+  board: PackingPuzzleBoard,
+  state: PackingPuzzleState,
+  pieceIndex: number,
+  position: PackingPuzzleCell,
+): boolean {
+  return (
+    listPackingPuzzleBlockedCells(board, state, pieceIndex, position).length ===
+    0
+  );
+}
+
+/** 枠の四角に1マスでも掛かるか。欠けと穴のマスも枠に掛かるとみなす。 */
+export function isPackingPuzzlePieceOverFrame(
+  board: PackingPuzzleBoard,
+  state: PackingPuzzleState,
+  pieceIndex: number,
+  position: PackingPuzzleCell,
+): boolean {
+  const { rowCount, columnCount } = board.frame;
+  return listPackingPuzzleCoveredCells(
+    getPackingPuzzlePieceShape(board, state, pieceIndex),
+    position,
+  ).some(
+    ({ row, column }) =>
+      row >= 0 && row < rowCount && column >= 0 && column < columnCount,
   );
 }
 

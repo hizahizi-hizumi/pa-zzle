@@ -10,6 +10,10 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/packing-puzzle/assets/pictogram.svg?raw";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
+import {
+  describePackingPuzzleOperation,
+  type PackingPuzzleOperation,
+} from "@/games/packing-puzzle/play/operation";
 import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
@@ -22,7 +26,7 @@ import {
   packingPuzzleTutorial,
   packingPuzzleTutorialBoard,
 } from "@/games/packing-puzzle/tutorial/tutorial";
-import { PackingPuzzleClearAnimation } from "@/games/packing-puzzle/ui/board/clear/PackingPuzzleClearAnimation";
+import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-closing";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
@@ -68,6 +72,10 @@ export function PackingPuzzleTutorial({
   );
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const rejectionIdRef = useRef(0);
+  const [operation, setOperation] = useState<PackingPuzzleOperation | null>(
+    null,
+  );
+  const operationIdRef = useRef(0);
 
   const situation = getTutorialSituation(packingPuzzleTutorial, progress);
   const { step } = situation;
@@ -77,12 +85,26 @@ export function PackingPuzzleTutorial({
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
+  const lidClosing = useLidClosing(
+    progress.phase === "solved",
+    handleClearAnimationComplete,
+  );
 
   function perform(action: PackingPuzzleTutorialAction): void {
     if (!playing) {
       return;
     }
     const next = performTutorialAction(packingPuzzleTutorial, progress, action);
+    const detail = describePackingPuzzleOperation(
+      packingPuzzleTutorialBoard,
+      progress.boardState,
+      action,
+    );
+    // 手順に合わない操作は盤面を変えないので、盤面が変わったか、置けない所で離したときだけ反応を返す。
+    if (detail !== null && (next !== progress || detail.type === "rejected")) {
+      operationIdRef.current += 1;
+      setOperation({ ...detail, id: operationIdRef.current });
+    }
     if (next !== progress) {
       setRejection(null);
       setProgress(next);
@@ -115,6 +137,7 @@ export function PackingPuzzleTutorial({
 
   function restart(): void {
     setRejection(null);
+    setOperation(null);
     setProgress(startTutorial(packingPuzzleTutorial));
   }
 
@@ -157,39 +180,42 @@ export function PackingPuzzleTutorial({
   }: TutorialStageBoardIntro) {
     return (
       <div className="h-[min(100cqh,36rem)] w-[min(100cqw,28rem)] py-2">
-        <PackingPuzzleClearAnimation
-          active={progress.phase === "solved"}
-          onComplete={handleClearAnimationComplete}
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={introPlaying}
+          onSceneEnd={onSceneEnd}
         >
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={introPlaying}
-            onSceneEnd={onSceneEnd}
-          >
-            {(showsGoal) => (
-              <PackingPuzzleBoard
-                board={packingPuzzleTutorialBoard}
-                puzzleState={showsGoal ? goalState : progress.boardState}
-                interactionDisabled={!playing}
-                markedCells={
-                  playing && !showsGoal
-                    ? listPackingPuzzleTutorialTargetCells(situation)
-                    : undefined
-                }
-                renderCellMark={() => (
-                  <TutorialCue
-                    kind="mark"
-                    recallId={currentRejection?.id ?? null}
-                    ground="light"
-                  />
-                )}
-                pieceOverlays={showsGoal ? undefined : renderPieceOverlays()}
-                onTapPiece={handleTapPiece}
-                onDropPiece={handleDropPiece}
-              />
-            )}
-          </TutorialCrossFadeIntroScene>
-        </PackingPuzzleClearAnimation>
+          {(showsGoal) => (
+            <PackingPuzzleBoard
+              board={packingPuzzleTutorialBoard}
+              puzzleState={showsGoal ? goalState : progress.boardState}
+              operation={showsGoal ? null : operation}
+              interactionDisabled={!playing}
+              lid={
+                progress.phase === "completed"
+                  ? "closed"
+                  : lidClosing
+                    ? "closing"
+                    : "open"
+              }
+              markedCells={
+                playing && !showsGoal
+                  ? listPackingPuzzleTutorialTargetCells(situation)
+                  : undefined
+              }
+              renderCellMark={() => (
+                <TutorialCue
+                  kind="mark"
+                  recallId={currentRejection?.id ?? null}
+                  ground="light"
+                />
+              )}
+              pieceOverlays={showsGoal ? undefined : renderPieceOverlays()}
+              onTapPiece={handleTapPiece}
+              onDropPiece={handleDropPiece}
+            />
+          )}
+        </TutorialCrossFadeIntroScene>
       </div>
     );
   }

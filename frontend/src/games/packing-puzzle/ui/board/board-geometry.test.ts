@@ -7,16 +7,14 @@ import {
   listPackingPuzzlePoolEntries,
   toPackingPuzzlePooledProblem,
 } from "@/games/packing-puzzle/problem/problem-pool";
-import {
-  createPackingPuzzleShape,
-  getPackingPuzzleShapeLength,
-} from "@/games/packing-puzzle/puzzle/shape";
+import { parseFilledBoard } from "@/games/packing-puzzle/puzzle/board.test-support";
+import { getPackingPuzzleShapeLength } from "@/games/packing-puzzle/puzzle/shape";
 import {
   type BoardLayout,
   createBoardLayout,
-  createShapeOutlinePath,
   FRAME_RIM_CELLS,
-  getDraggedPiecePoint,
+  findLandingCell,
+  getCarriedPiecePoint,
   getNearestCell,
   getPieceGrip,
   getPiecePlacement,
@@ -65,17 +63,30 @@ function overlaps(first: Box, second: Box): boolean {
 
 describe("createBoardLayout", () => {
   const phoneAreas = [
-    ["iPhone 16 相当", { width: 361, height: 547 }],
-    ["iPhone 6 相当", { width: 343, height: 555 }],
+    ["iPhone 16 相当", { width: 361, height: 535 }],
+    ["iPhone 6 相当", { width: 343, height: 543 }],
   ] as const;
-  const problems = difficultyLevels.flatMap(({ id }) =>
-    listPackingPuzzlePoolEntries(id).map(
-      (entry) => toPackingPuzzlePooledProblem(entry).problem,
+  const crowded = parseFilledBoard([
+    "AAAAAAIJ",
+    "BBBBBBIJ",
+    "CCDDEEIJ",
+    "CCDDEEIJ",
+    "FFGGKKLL",
+    "FFGGKKLL",
+    "HHMMNNOO",
+    "HHMMNNOO",
+  ]).board;
+  const problems = [
+    crowded,
+    ...difficultyLevels.flatMap(({ id }) =>
+      listPackingPuzzlePoolEntries(id).map(
+        (entry) => toPackingPuzzlePooledProblem(entry).problem,
+      ),
     ),
-  );
+  ];
 
   test.each(phoneAreas)(
-    "%s のプレイ画面で、全問の枠と手元の四角をはみ出しも重なりもなく置き、四角の一辺を44px以上にすること",
+    "%s のプレイ画面で、全問と、6マスの棒を含む15個の盤面の枠と手元の四角をはみ出しも重なりもなく置き、四角の一辺を44px以上にすること",
     (_, phoneArea) => {
       const broken = problems.filter((problem) => {
         const phoneLayout = createBoardLayout(problem, phoneArea, true);
@@ -101,6 +112,17 @@ describe("createBoardLayout", () => {
       expect(broken).toEqual([]);
     },
   );
+
+  test("横長の場所では、手元を枠の右に置くこと", () => {
+    const { frame, traySlots } = createBoardLayout(
+      board,
+      { width: 1_248, height: 676 },
+      true,
+    );
+    const frameRight = frame.x + board.frame.columnCount * frame.cellPx;
+
+    expect(traySlots.every(({ x }) => x > frameRight)).toBe(true);
+  });
 
   test("手元の四角を、どの向きのピースも入る大きさにすること", () => {
     const tooSmall = board.pieces.filter(
@@ -152,23 +174,38 @@ describe("getPiecePlacement", () => {
   });
 });
 
-describe("getDraggedPiecePoint", () => {
+describe("getCarriedPiecePoint", () => {
   const shape = board.pieces[0]!;
-  const placement = getPiecePlacement(layout, shape, 0, null)!;
-  const pressed = {
-    x: placement.x + placement.cellPx * 0.5,
-    y: placement.y + placement.cellPx * 1.5,
-  };
+  const grip = { x: 0.5, y: 1.5 };
+  const pointer = { x: 200, y: 200 };
 
-  test("枠の大きさに広げても、手元でつかんだマスを指の下に保つこと", () => {
-    const point = getDraggedPiecePoint(
-      layout,
-      getPieceGrip(placement, shape, pressed),
-      { x: 200, y: 200 },
-    );
+  test("浮かせないピースは、つかんだ所をポインターの下に保つこと", () => {
+    const point = getCarriedPiecePoint(layout, shape, grip, pointer, false);
 
     expect(point.x).toBeCloseTo(200 - layout.frame.cellPx * 0.5);
     expect(point.y).toBeCloseTo(200 - layout.frame.cellPx * 1.5);
+  });
+
+  test("浮かせるピースは、下端が指より上に出ること", () => {
+    const point = getCarriedPiecePoint(layout, shape, grip, pointer, true);
+
+    expect(point.x).toBeCloseTo(200 - layout.frame.cellPx * 0.5);
+    expect(point.y + shape.rowCount * layout.frame.cellPx).toBeLessThan(200);
+  });
+});
+
+describe("getPieceGrip", () => {
+  const shape = board.pieces[0]!;
+  const placement = getPiecePlacement(layout, shape, 0, null)!;
+
+  test("つかんだ所を、ピースの左上からのマスの数で返すこと", () => {
+    const grip = getPieceGrip(placement, shape, {
+      x: placement.x + placement.cellPx * 0.5,
+      y: placement.y + placement.cellPx * 1.5,
+    });
+
+    expect(grip.x).toBeCloseTo(0.5);
+    expect(grip.y).toBeCloseTo(1.5);
   });
 
   test("四角の余白をつかんだら、ピースのいちばん近い縁をつかんだとみなすこと", () => {
@@ -199,19 +236,22 @@ describe("getNearestCell", () => {
   });
 });
 
-describe("createShapeOutlinePath", () => {
-  test("外周の曲がり角だけを、内側へずらした点でつなぐこと", () => {
-    const path = createShapeOutlinePath(
-      createPackingPuzzleShape([
-        { row: 0, column: 0 },
-        { row: 1, column: 0 },
-        { row: 1, column: 1 },
-      ]),
-      0.25,
+describe("findLandingCell", () => {
+  const { x, y, cellPx } = layout.frame;
+  const point = { x: x + 2.4 * cellPx, y: y + 1.1 * cellPx };
+  const cases = [
+    ["いちばん近いマスに置ければ、そのマス", ["1,2", "1,3"], "1,2"],
+    ["いちばん近いマスに置けなければ、届く範囲で次に近いマス", ["1,3"], "1,3"],
+    ["置ける所が届く範囲に無ければ null", ["0,2", "1,1"], null],
+  ] as const;
+
+  test.each(cases)("%s を返すこと", (_, placeable, expected) => {
+    const landing = findLandingCell(layout, point, ({ row, column }) =>
+      (placeable as readonly string[]).includes(`${row},${column}`),
     );
 
-    expect(path).toBe(
-      "M0.25 0.25L0.75 0.25L0.75 1.25L1.75 1.25L1.75 1.75L0.25 1.75Z",
+    expect(landing === null ? null : `${landing.row},${landing.column}`).toBe(
+      expected,
     );
   });
 });
