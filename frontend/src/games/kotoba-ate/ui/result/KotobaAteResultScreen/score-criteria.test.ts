@@ -10,7 +10,7 @@ describe("getKotobaAteScoreCriteria", () => {
 
     expect(efficiency?.label).toBe("効率");
     expect(efficiency?.description).toContain(
-      "目安の4回以内に当てれば70点。目安を超えると、1回につき15点を減らす。",
+      "目安の4回以内に当てれば80点。目安を超えると、1回につき10点を減らす。",
     );
   });
 });

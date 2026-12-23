@@ -10,11 +10,12 @@ import {
 } from "@/games/score";
 
 export const KOTOBA_ATE_SCORE_MAXIMUMS = {
-  efficiency: 70,
-  speed: 30,
+  efficiency: 80,
+  speed: 20,
 } as const satisfies ScoreMaximums<"efficiency" | "speed">;
 
-export const KOTOBA_ATE_EXTRA_GUESS_PENALTY = 15;
+// 同じ人でも回数は1、2回ばらつくので、1回の差では評価段階が1つより多く動かない値にする。
+export const KOTOBA_ATE_EXTRA_GUESS_PENALTY = 10;
 export const KOTOBA_ATE_SPEED_INITIAL_RECOGNITION_MS = 30_000;
 export const KOTOBA_ATE_SPEED_PER_TARGET_GUESS_MS = 45_000;
 export const KOTOBA_ATE_SPEED_ZERO_SCORE_RATIO = 3;
