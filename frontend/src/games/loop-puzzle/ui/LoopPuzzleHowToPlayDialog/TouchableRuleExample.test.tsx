@@ -87,8 +87,8 @@ function listPlayedSounds(): (string | undefined)[] {
 
 describe("TouchableRuleExample", () => {
   test.each([
-    ["clue", clueExamples[0], "数字どおり・線は2本", 1],
-    ["clue", clueExamples[1], "数字より多い・線は2本", 0],
+    ["clue", clueExamples[0], "数字どおり・柵は2つ", 1],
+    ["clue", clueExamples[1], "数字より多い・柵は2つ", 0],
     ["path", pathExamples[0], "ひとつながり", 1],
     ["path", pathExamples[1], "途中・行き止まり", 1],
     ["loop", loopExamples[0], "輪が1つ", 0],
@@ -110,7 +110,7 @@ describe("TouchableRuleExample", () => {
   describe("手がかりの辺を押した場合", () => {
     beforeEach(() => {
       renderExample("clue", clueExamples[0]);
-      pressEdge(/^1行2列の点/, "ArrowDown");
+      pressEdge(/^1行2列の杭/, "ArrowDown");
     });
 
     test("数字が赤くなるのを待ってから、判定を替えること", () => {
@@ -119,10 +119,10 @@ describe("TouchableRuleExample", () => {
       const after = readCaption();
 
       expect(before).toContain("数字どおり");
-      expect(after).toContain("数字より多い・線は3本");
+      expect(after).toContain("数字より多い・柵は3つ");
     });
 
-    test("本番の線の音を鳴らし、手がかりを消すこと", () => {
+    test("本番の柵の音を鳴らし、手がかりを消すこと", () => {
       const sounds = listPlayedSounds();
       const hints = countHints();
 
@@ -137,7 +137,7 @@ describe("TouchableRuleExample", () => {
       const caption = readCaption();
       const hints = countHints();
 
-      expect(caption).toContain("数字どおり・線は2本");
+      expect(caption).toContain("数字どおり・柵は2つ");
       expect(hints).toBe(1);
     });
 
@@ -151,7 +151,7 @@ describe("TouchableRuleExample", () => {
   describe("ひとつながりの例で枝分かれを作った場合", () => {
     beforeEach(() => {
       renderExample("path", pathExamples[0]);
-      pressEdge(/^1行2列の点/, "ArrowDown");
+      pressEdge(/^1行2列の杭/, "ArrowDown");
       settleMarks();
     });
 
@@ -169,7 +169,7 @@ describe("TouchableRuleExample", () => {
   describe("行き止まりの例で輪を1つにした場合", () => {
     beforeEach(() => {
       renderExample("path", pathExamples[1]);
-      pressEdge(/^2行2列の点/, "ArrowRight");
+      pressEdge(/^2行2列の杭/, "ArrowRight");
       settleMarks();
     });
 
@@ -181,10 +181,10 @@ describe("TouchableRuleExample", () => {
     });
   });
 
-  describe("輪が2つの例で線を×に変えた場合", () => {
+  describe("輪が2つの例で柵を×に変えた場合", () => {
     beforeEach(() => {
       renderExample("loop", loopExamples[1]);
-      pressEdge(/^2行1列の点/, "ArrowRight");
+      pressEdge(/^2行1列の杭/, "ArrowRight");
     });
 
     test("×が何の印かを添えること", () => {
@@ -197,14 +197,14 @@ describe("TouchableRuleExample", () => {
   describe("輪が1つの例で枝分かれを作った場合", () => {
     beforeEach(() => {
       renderExample("loop", loopExamples[0]);
-      pressEdge(/^2行1列の点/, "ArrowRight");
+      pressEdge(/^2行1列の杭/, "ArrowRight");
       settleMarks();
     });
 
     test("別のルールのわけを添えること", () => {
       const caption = readCaption();
 
-      expect(caption).toContain("途中・枝分かれした線");
+      expect(caption).toContain("途中・枝分かれした柵");
     });
   });
 });

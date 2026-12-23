@@ -84,7 +84,7 @@ describe("TouchableCycleExample", () => {
     test("変わる順と今の姿を伝えること", () => {
       const description = readCycleDescription();
 
-      expect(description).toBe("押すたびに空白、線、×の順に変わる。今は空白");
+      expect(description).toBe("押すたびに空白、柵、×の順に変わる。今は空白");
     });
 
     test("押すと、図の今の姿が次へ進み、手がかりは残ること", () => {
@@ -93,7 +93,7 @@ describe("TouchableCycleExample", () => {
       const description = readCycleDescription();
       const hints = document.querySelectorAll("[data-how-to-play-press-hint]");
 
-      expect(description).toContain("今は線");
+      expect(description).toContain("今は柵");
       expect(hints).toHaveLength(1);
     });
 
@@ -107,7 +107,7 @@ describe("TouchableCycleExample", () => {
       expect(description).toContain("今は×");
     });
 
-    test("1周押すと、線・×・空白の本番の音を順に鳴らすこと", () => {
+    test("1周押すと、柵・×・空白の本番の音を順に鳴らすこと", () => {
       press(topLeftEdge);
       press(topLeftEdge);
       press(topLeftEdge);
@@ -140,7 +140,7 @@ describe("TouchableCycleExample", () => {
 
       const description = readCycleDescription();
 
-      expect(description).toBe("右クリックでは空白、×、線の順に変わる。今は×");
+      expect(description).toBe("右クリックでは空白、×、柵の順に変わる。今は×");
     });
   });
 });

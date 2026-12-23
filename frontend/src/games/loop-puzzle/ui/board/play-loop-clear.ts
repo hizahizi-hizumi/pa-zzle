@@ -1,43 +1,59 @@
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 export const loopClearParts = {
-  litString: "data-lit-string",
-  light: "data-light",
-  cloth: "data-cloth",
+  /** 値は、最後に閉じた所から輪を1周する順番。柵1つ分を 1 とする。 */
+  loopOrder: "data-loop-order",
+  lushGrass: "data-lush-grass",
+  /** 値は、柵が閉じた所からの近さの順番。 */
+  sheep: "data-sheep",
 } as const;
 
-/** ひもを1周する道の長さを 1 としたときの、走る光の長さ。 */
-export const LIGHT_LENGTH = 0.06;
-/** 道の長さの測り方の誤差で、1周の終わりが欠けて見えないよう、少し長くする。 */
-export const LIT_STRING_LENGTH = 1.05;
-
-const LIGHT_MS_PER_LINE = 28;
-const LIGHT_MIN_MS = 700;
-const LIGHT_MAX_MS = 1_300;
-const CLOTH_SPREAD_MS = 480;
-const CLEAR_HOLD_MS = 900;
-/** 光と布の動きが無い分を足す。 */
+const WAVE_MS_PER_SECTION = 24;
+const WAVE_MIN_MS = 600;
+const WAVE_MAX_MS = 1_050;
+const HOP_MS = 260;
+const GRASS_SPREAD_MS = 420;
+const SHEEP_LEAP_MS = 380;
+/** 草が広がるのを追って羊が入るまでの間。 */
+const SHEEP_DELAY_MS = 140;
+/** 1匹目から、最後の羊が入り始めるまで。 */
+const FLOCK_ARRIVAL_MS = 320;
+const CLEAR_HOLD_MS = 800;
+/** 動きが無い分を足す。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
-/** 解いた辺を続けて押した2回目で、始まったばかりの演出を飛ばさない。 */
+/** 解いた所を続けて押した2回目で、始まったばかりの演出を飛ばさない。 */
 const SKIP_GUARD_MS = 400;
 
-const litStringKeyframes: Keyframe[] = [
-  { strokeDashoffset: LIT_STRING_LENGTH },
-  { strokeDashoffset: 0 },
+const hopKeyframes: Keyframe[] = [
+  { transform: "translateY(0)", easing: MOTION_EASING.enter },
+  {
+    transform: "translateY(-0.17px)",
+    offset: 0.4,
+    easing: MOTION_EASING.exit,
+  },
+  { transform: "translateY(0.02px)", offset: 0.85 },
+  { transform: "translateY(0)" },
 ];
-const lightKeyframes: Keyframe[] = [
-  { strokeDashoffset: LIGHT_LENGTH, opacity: 1 },
-  { strokeDashoffset: LIGHT_LENGTH - 1, opacity: 1 },
-];
-const clothKeyframes: Keyframe[] = [
+const grassKeyframes: Keyframe[] = [
   { transform: "scale(0)" },
   { transform: "scale(1)" },
 ];
+const sheepKeyframes: Keyframe[] = [
+  { transform: "translate(-0.3px, -0.1px) scale(0.5)", opacity: 0 },
+  {
+    transform: "translate(-0.12px, -0.34px) scale(1)",
+    opacity: 1,
+    offset: 0.4,
+  },
+  { transform: "translate(0, 0.03px) scale(1)", offset: 0.85 },
+  { transform: "translate(0, 0) scale(1)" },
+];
 
-export function getLightDurationMs(lineCount: number): number {
+/** 柵が閉じた所から順に跳ねて、輪を1周し終えるまで。 */
+export function getFenceWaveDurationMs(sectionCount: number): number {
   return Math.min(
-    LIGHT_MAX_MS,
-    Math.max(LIGHT_MIN_MS, lineCount * LIGHT_MS_PER_LINE),
+    WAVE_MAX_MS,
+    Math.max(WAVE_MIN_MS, sectionCount * WAVE_MS_PER_SECTION),
   );
 }
 
@@ -49,41 +65,52 @@ export type LoopClearPlayback = {
 
 export function playLoopClear(
   figure: SVGSVGElement | null,
-  lineCount: number,
+  sectionCount: number,
   onFinished: () => void,
 ): LoopClearPlayback {
-  const lightDurationMs = getLightDurationMs(lineCount);
+  const waveDurationMs = getFenceWaveDurationMs(sectionCount);
   let animations: readonly Animation[] = [];
 
-  function animatePart(
+  function animateParts(
     part: string,
     keyframes: Keyframe[],
-    options: KeyframeAnimationOptions,
+    getOptions: (order: number, count: number) => KeyframeAnimationOptions,
   ): Animation[] {
-    const animation = figure
-      ?.querySelector(`[${part}]`)
-      ?.animate?.(keyframes, options);
-    return animation ? [animation] : [];
+    const elements = [...(figure?.querySelectorAll(`[${part}]`) ?? [])];
+    return elements.flatMap(function animatePart(element) {
+      const animation = element.animate?.(
+        keyframes,
+        getOptions(Number(element.getAttribute(part)), elements.length),
+      );
+      return animation ? [animation] : [];
+    });
   }
 
   const cancel = playAnimations({
     animate() {
       animations = [
-        ...animatePart(loopClearParts.litString, litStringKeyframes, {
-          duration: lightDurationMs,
-          easing: "linear",
+        ...animateParts(loopClearParts.loopOrder, hopKeyframes, (order) => ({
+          duration: HOP_MS,
+          delay: (waveDurationMs - HOP_MS) * (order / sectionCount),
+        })),
+        ...animateParts(loopClearParts.lushGrass, grassKeyframes, () => ({
+          duration: GRASS_SPREAD_MS,
+          delay: waveDurationMs,
+          easing: MOTION_EASING.enter,
           fill: "backwards",
-        }),
-        ...animatePart(loopClearParts.light, lightKeyframes, {
-          duration: lightDurationMs,
-          easing: "linear",
-        }),
-        ...animatePart(loopClearParts.cloth, clothKeyframes, {
-          duration: CLOTH_SPREAD_MS,
-          delay: lightDurationMs,
-          easing: MOTION_EASING.celebrate,
-          fill: "backwards",
-        }),
+        })),
+        ...animateParts(
+          loopClearParts.sheep,
+          sheepKeyframes,
+          (order, count) => ({
+            duration: SHEEP_LEAP_MS,
+            delay:
+              waveDurationMs +
+              SHEEP_DELAY_MS +
+              FLOCK_ARRIVAL_MS * (order / count),
+            fill: "backwards",
+          }),
+        ),
       ];
       return animations;
     },
@@ -96,20 +123,13 @@ export function playLoopClear(
   return {
     cancel,
     skip() {
-      const playedMs = Number(animations[0]?.currentTime ?? 0);
+      // 先に終わった部品の時刻は止まっているので、柵の波が終わった後まで動く、並びの最後の羊で測る。
+      const playedMs = Number(animations.at(-1)?.currentTime ?? 0);
       if (playedMs < SKIP_GUARD_MS) {
         return;
       }
       for (const animation of animations) {
         animation.finish();
-      }
-      // 試作の世界が CSS で遅らせて出す部品も、最後の姿まで進める。走り続ける列車には終わりが無い。
-      for (const element of figure?.querySelectorAll?.(
-        ".prototype-rise, .prototype-pop, .prototype-fade, .prototype-lift, .prototype-tint",
-      ) ?? []) {
-        for (const animation of element.getAnimations?.() ?? []) {
-          animation.finish();
-        }
       }
     },
   };

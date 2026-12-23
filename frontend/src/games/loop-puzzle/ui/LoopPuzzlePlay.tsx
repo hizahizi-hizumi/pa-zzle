@@ -17,7 +17,6 @@ import { getBoardAspectRatio } from "@/games/loop-puzzle/ui/board/board-geometry
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
-import { PrototypeWorldSwitcher } from "@/games/loop-puzzle/ui/prototype/PrototypeWorldSwitcher";
 import { LoopPuzzleResultScreen } from "@/games/loop-puzzle/ui/result/LoopPuzzleResultScreen";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type {
@@ -139,7 +138,6 @@ export function LoopPuzzlePlay({
         </div>
         <div className="flex h-14 items-center justify-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          <PrototypeWorldSwitcher />
         </div>
       </footer>
     </GamePlayFrame>

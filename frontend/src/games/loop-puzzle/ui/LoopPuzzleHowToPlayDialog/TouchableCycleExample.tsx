@@ -17,7 +17,7 @@ type TouchableCycleExampleProps = {
 function getStateName(state: LoopPuzzleEdgeState | undefined): string {
   switch (state) {
     case "line":
-      return "線";
+      return "柵";
     case "cross":
       return "×";
     case null:

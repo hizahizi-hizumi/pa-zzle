@@ -53,7 +53,7 @@ export function TouchableRuleExample({
 
   function getRuleReason(): string | undefined {
     if (rule === "clue") {
-      return `線は${countLoopPuzzleExampleClueLines(shown)}本`;
+      return `柵は${countLoopPuzzleExampleClueLines(shown)}つ`;
     }
     if (judgement.verdict === "incomplete" && judgement.deadEnd) {
       return "行き止まり";
@@ -82,7 +82,7 @@ export function TouchableRuleExample({
                   : initialViolations[rule]
               ],
           }}
-          reason={branching ? "枝分かれした線" : undefined}
+          reason={branching ? "枝分かれした柵" : undefined}
           ruleReason={getRuleReason()}
         />
       }

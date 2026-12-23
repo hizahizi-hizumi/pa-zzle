@@ -1,27 +1,31 @@
-import { type Ref, useId } from "react";
+import { type Ref, useEffect, useId, useRef } from "react";
 
 import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 import type { LoopPuzzleClueState } from "@/games/loop-puzzle/puzzle/clues";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
-import { countLoopPuzzleDots } from "@/games/loop-puzzle/puzzle/grid";
+import {
+  countLoopPuzzleDots,
+  getLoopPuzzleEdgeDots,
+} from "@/games/loop-puzzle/puzzle/grid";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
 import {
-  BOARD_MARGIN,
+  getBoardFrame,
   getCellCenter,
   getDotPoint,
   getEdgeCenter,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import {
-  LIGHT_LENGTH,
-  LIT_STRING_LENGTH,
-  loopClearParts,
-} from "@/games/loop-puzzle/ui/board/play-loop-clear";
+  createFenceShadowPath,
+  type FencePiece,
+  listFencePieces,
+  traceFenceLoop,
+} from "@/games/loop-puzzle/ui/board/fence-geometry";
+import { FencePostFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FencePostFigure";
+import { FenceSectionFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FenceSectionFigure";
+import { Flock } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/Flock";
+import { LushGrass } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/LushGrass";
+import { PastureField } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/PastureField";
 import { stateMarkTimingClassName } from "@/games/loop-puzzle/ui/board/state-mark-timing";
-import {
-  createLoopPath,
-  createStringPath,
-  getEdgeSegment,
-} from "@/games/loop-puzzle/ui/board/string-geometry";
 import { cn } from "@/lib/utils";
 
 type LoopPuzzleFigureProps = {
@@ -31,41 +35,36 @@ type LoopPuzzleFigureProps = {
   solved: boolean;
   /** 押すと変わる辺。 */
   highlightedEdge: number | null;
-  /** キーボードの今の点。 */
+  /** キーボードの今の杭。 */
   focusedDot: number | null;
-  /** 最後に変えた辺。クリアの光は、この辺から輪を1周する。 */
+  /** 最後に変えた辺。クリアでは、この辺の柵から順に跳ねる。 */
   lastChangedEdge: number | null;
   ref?: Ref<SVGSVGElement>;
 };
 
-/** 点の間隔を 1 とした寸法。 */
-const STRING_WIDTH = 0.12;
-const TWIST_WIDTH = 0.035;
-const TWIST_LENGTH = 0.05;
-const LIGHT_WIDTH = 0.2;
-const HIGHLIGHT_WIDTH = 0.3;
-/** 強調を点のピンに掛けない長さ。 */
+/** 杭の間隔を 1 とした寸法。 */
+const SHADOW_WIDTH = 0.15;
+const SHADOW_OFFSET = { x: 0.045, y: 0.1 } as const;
+const HIGHLIGHT_WIDTH = 0.34;
+/** 強調を杭に掛けない長さ。 */
 const HIGHLIGHT_INSET = 0.24;
-const PIN_RADIUS = 0.07;
-const PIN_SHINE_RADIUS = 0.024;
-const PIN_SHINE_OFFSET = 0.022;
 const FOCUS_RADIUS = 0.24;
 const FOCUS_WIDTH = 0.05;
 const BRANCHING_RADIUS = 0.17;
 const BRANCHING_RIM_WIDTH = 0.06;
 const BRANCHING_CORE_RADIUS = 0.06;
 const CROSS_REACH = 0.1;
-const CROSS_WIDTH = 0.05;
+const CROSS_WIDTH = 0.058;
 const CLUE_FONT_SIZE = 0.52;
 const OVER_CLUE_RADIUS = 0.32;
 /** 数字の高さの中央を、マスの中央に合わせるためのずらし。 */
 const CLUE_BASELINE_OFFSET = 0.187;
 
 const clueClassNames = {
-  open: "fill-(--pin-board-clue)",
-  settled: "fill-(--pin-board-clue-settled)",
+  open: "fill-(--pasture-clue)",
+  settled: "fill-(--pasture-clue-settled)",
   // 多すぎを知らせる印に隠れる。印は待たずに消えるので、下の数字は読める色のままにしておく。
-  over: "fill-(--pin-board-clue-settled)",
+  over: "fill-(--pasture-clue-settled)",
 } as const satisfies Record<LoopPuzzleClueState, string>;
 
 export function LoopPuzzleFigure({
@@ -78,16 +77,34 @@ export function LoopPuzzleFigure({
   lastChangedEdge,
   ref,
 }: LoopPuzzleFigureProps) {
-  const loopClipId = useId();
-  const { columns, rows, clues } = board;
+  const id = useId();
+  const boardOpenedRef = useRef(false);
+  const frame = getBoardFrame(board);
   const branchingDots = new Set(status.branchingDots);
-  const stringPath = createStringPath(board, edgeStates);
-  const loopPath = solved
-    ? createLoopPath(board, edgeStates, lastChangedEdge)
+  const fencePieces = listFencePieces(board, edgeStates);
+  const fenceLoop = solved
+    ? traceFenceLoop(board, edgeStates, lastChangedEdge)
     : null;
 
+  useEffect(() => {
+    boardOpenedRef.current = true;
+  }, []);
+
+  function getLoopOrder(piece: FencePiece): number | undefined {
+    const order =
+      (piece.kind === "section"
+        ? fenceLoop?.edges.indexOf(piece.edge)
+        : fenceLoop?.dots.indexOf(piece.dot)) ?? -1;
+    if (order === -1) {
+      return undefined;
+    }
+    return piece.kind === "section" ? order : order + 0.5;
+  }
+
   function renderHighlight(edge: number) {
-    const { start, end } = getEdgeSegment(board, edgeStates, edge);
+    const [from, to] = getLoopPuzzleEdgeDots(board, edge);
+    const start = getDotPoint(board, from);
+    const end = getDotPoint(board, to);
     const alongX = (end.x - start.x) * HIGHLIGHT_INSET;
     const alongY = (end.y - start.y) * HIGHLIGHT_INSET;
     return (
@@ -99,45 +116,35 @@ export function LoopPuzzleFigure({
         y2={end.y - alongY}
         strokeWidth={HIGHLIGHT_WIDTH}
         strokeLinecap="round"
-        className="stroke-(--pin-board-highlight) opacity-25"
+        // 白い柵の上では白が見えないので、柵は暗くして示す。
+        className={
+          edgeStates[edge] === "line"
+            ? "stroke-(--pasture-shade) opacity-45"
+            : "stroke-(--pasture-highlight) opacity-40"
+        }
       />
     );
   }
+
+  const highlight =
+    highlightedEdge === null ? null : renderHighlight(highlightedEdge);
+  const highlightsFence =
+    highlightedEdge !== null && edgeStates[highlightedEdge] === "line";
 
   return (
     <svg
       ref={ref}
       aria-hidden="true"
-      viewBox={`${-BOARD_MARGIN} ${-BOARD_MARGIN} ${columns + BOARD_MARGIN * 2} ${rows + BOARD_MARGIN * 2}`}
+      viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
       // 盤の幅が端数になると、角丸の端が枠の外へ出る。
       className="block size-full overflow-visible"
     >
-      <rect
-        x={-BOARD_MARGIN}
-        y={-BOARD_MARGIN}
-        width={columns + BOARD_MARGIN * 2}
-        height={rows + BOARD_MARGIN * 2}
-        rx={0.12}
-        className="fill-(--pin-board-board)"
-      />
-      {loopPath !== null && (
-        <>
-          <clipPath id={loopClipId}>
-            <path d={loopPath} />
-          </clipPath>
-          <g clipPath={`url(#${loopClipId})`}>
-            <circle
-              {...{ [loopClearParts.cloth]: "" }}
-              cx={columns / 2}
-              cy={rows / 2}
-              r={Math.hypot(columns, rows) / 2 + BOARD_MARGIN}
-              className="origin-center fill-(--pin-board-cloth) [transform-box:fill-box]"
-            />
-          </g>
-        </>
+      <PastureField board={board} clipId={`${id}-field`} />
+      {fenceLoop !== null && (
+        <LushGrass board={board} loop={fenceLoop} clipId={`${id}-enclosure`} />
       )}
-      {highlightedEdge !== null && renderHighlight(highlightedEdge)}
-      {clues.map(function renderClue(clue, cell) {
+      {!highlightsFence && highlight}
+      {board.clues.map(function renderClue(clue, cell) {
         const inspectedState = status.clueStates[cell] ?? null;
         if (clue === null || inspectedState === null) {
           return null;
@@ -174,14 +181,14 @@ export function LoopPuzzleFigure({
                 cx={x}
                 cy={y}
                 r={OVER_CLUE_RADIUS}
-                className="fill-(--pin-board-violation)"
+                className="fill-(--pasture-violation)"
               />
               <text
                 x={x}
                 y={y + CLUE_BASELINE_OFFSET}
                 textAnchor="middle"
                 fontSize={CLUE_FONT_SIZE}
-                className="fill-(--pin-board-board) font-sans font-semibold"
+                className="fill-(--pasture-violation-ink) font-sans font-semibold"
               >
                 {clue}
               </text>
@@ -203,85 +210,71 @@ export function LoopPuzzleFigure({
               d={`M${x - CROSS_REACH} ${y - CROSS_REACH}l${CROSS_REACH * 2} ${CROSS_REACH * 2}m0 ${-CROSS_REACH * 2}l${-CROSS_REACH * 2} ${CROSS_REACH * 2}`}
               strokeWidth={CROSS_WIDTH}
               strokeLinecap="round"
-              className="fill-none stroke-(--pin-board-chalk)"
+              className="fill-none stroke-(--pasture-cross)"
             />
           );
         })}
       <path
-        d={stringPath}
-        strokeWidth={STRING_WIDTH}
+        d={createFenceShadowPath(fencePieces)}
+        transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}
+        strokeWidth={SHADOW_WIDTH}
         strokeLinecap="round"
-        className="fill-none stroke-(--pin-board-string)"
+        className="fill-none stroke-(--pasture-shade)"
       />
-      <path
-        d={stringPath}
-        strokeWidth={TWIST_WIDTH}
-        strokeDasharray={TWIST_LENGTH}
-        className="fill-none stroke-(--pin-board-string-twist)"
-      />
-      {loopPath !== null && (
-        <>
-          <path
-            {...{ [loopClearParts.litString]: "" }}
-            d={loopPath}
-            pathLength={1}
-            strokeWidth={STRING_WIDTH}
-            strokeDasharray={`${LIT_STRING_LENGTH} 2`}
-            strokeLinejoin="round"
-            className="fill-none stroke-(--pin-board-string-lit)"
+      {fencePieces.map((piece) =>
+        piece.kind === "section" ? (
+          <FenceSectionFigure
+            key={`section-${piece.edge}`}
+            section={piece}
+            boardOpenedRef={boardOpenedRef}
+            loopOrder={getLoopOrder(piece)}
           />
-          <path
-            {...{ [loopClearParts.light]: "" }}
-            d={loopPath}
-            pathLength={1}
-            strokeWidth={LIGHT_WIDTH}
-            strokeDasharray={`${LIGHT_LENGTH} 2`}
-            className="fill-none stroke-(--pin-board-highlight) opacity-0"
+        ) : (
+          <FencePostFigure
+            key={`post-${piece.dot}`}
+            post={piece}
+            boardOpenedRef={boardOpenedRef}
+            loopOrder={getLoopOrder(piece)}
           />
-        </>
+        ),
+      )}
+      {highlightsFence && highlight}
+      {fenceLoop !== null && (
+        <Flock
+          board={board}
+          edgeStates={edgeStates}
+          closedEdge={fenceLoop.edges[0] ?? 0}
+        />
       )}
       {Array.from(
         { length: countLoopPuzzleDots(board) },
-        function renderPin(_, dot) {
+        function renderBranchingMark(_, dot) {
           const { x, y } = getDotPoint(board, dot);
           const branching = branchingDots.has(dot);
           return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号がピンの識別になる。
-            <g key={dot}>
+            <g
+              // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号が杭の識別になる。
+              key={dot}
+              data-branching={branching ? dot : undefined}
+              data-marked={branching ? "" : undefined}
+              className={cn(
+                stateMarkTimingClassName,
+                branching ? "opacity-100" : "opacity-0",
+              )}
+            >
               <circle
                 cx={x}
                 cy={y}
-                r={PIN_RADIUS}
-                className="fill-(--pin-board-pin)"
+                r={BRANCHING_RADIUS}
+                strokeWidth={BRANCHING_RIM_WIDTH}
+                className="fill-(--pasture-violation) stroke-(--pasture-violation-ink)"
               />
               <circle
-                cx={x - PIN_SHINE_OFFSET}
-                cy={y - PIN_SHINE_OFFSET}
-                r={PIN_SHINE_RADIUS}
-                className="fill-(--pin-board-pin-shine)"
+                cx={x}
+                cy={y}
+                r={BRANCHING_CORE_RADIUS}
+                className="fill-(--pasture-violation-ink)"
               />
-              <g
-                data-branching={branching ? dot : undefined}
-                data-marked={branching ? "" : undefined}
-                className={cn(
-                  stateMarkTimingClassName,
-                  branching ? "opacity-100" : "opacity-0",
-                )}
-              >
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={BRANCHING_RADIUS}
-                  strokeWidth={BRANCHING_RIM_WIDTH}
-                  className="fill-(--pin-board-violation) stroke-(--pin-board-board)"
-                />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={BRANCHING_CORE_RADIUS}
-                  className="fill-(--pin-board-board)"
-                />
-              </g>
             </g>
           );
         },
@@ -293,7 +286,7 @@ export function LoopPuzzleFigure({
           cy={getDotPoint(board, focusedDot).y}
           r={FOCUS_RADIUS}
           strokeWidth={FOCUS_WIDTH}
-          className="fill-none stroke-(--pin-board-highlight)"
+          className="fill-none stroke-(--pasture-focus)"
         />
       )}
     </svg>
