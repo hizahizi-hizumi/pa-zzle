@@ -91,7 +91,9 @@ export function PackingPuzzlePlay({
           puzzleState={puzzleState}
           operation={operation}
           interactionDisabled={progress !== "playing"}
-          lid={lidClosing ? "closing" : "open"}
+          lid={
+            progress === "result" ? "closed" : lidClosing ? "closing" : "open"
+          }
           hintsTurning
           onTapPiece={onTapPiece}
           onDropPiece={onDropPiece}

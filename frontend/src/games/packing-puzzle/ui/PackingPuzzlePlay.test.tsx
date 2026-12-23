@@ -131,6 +131,12 @@ describe("PackingPuzzlePlay", () => {
     });
   });
 
+  test("結果を受け取るまでの間も、缶の蓋を閉めたままにすること", () => {
+    renderPlay("result");
+
+    expect(document.querySelector("[data-tin-lid]")).toBeTruthy();
+  });
+
   describe("結果の場合", () => {
     beforeEach(() => {
       renderPlay("result", result);
