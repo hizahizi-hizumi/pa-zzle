@@ -208,6 +208,19 @@ describe("undoSkyscrapersSession", () => {
     expect(result.undoCount).toBe(1);
   });
 
+  test("選びを、戻したマスへ移すこと", () => {
+    const session = perform(initial, [[0, 3], [1, 2], { select: 5 }]);
+
+    const results = [
+      undoSkyscrapersSession(session),
+      perform(session, ["undo", "undo"]),
+    ];
+
+    expect(results.map(({ selectedCellIndex }) => selectedCellIndex)).toEqual([
+      1, 0,
+    ]);
+  });
+
   test("戻す手が無ければ何もしないこと", () => {
     const result = undoSkyscrapersSession(initial);
 
@@ -290,6 +303,16 @@ describe("countSkyscrapersSessionRetractions", () => {
       "待ったを続けて前のマスのビルまで消した",
       [[0, 1], [1, 1], "undo", "undo"],
       1,
+    ],
+    [
+      "ほかのマスを選んでから待ったで消した",
+      [[0, 1], { select: 5 }, "undo"],
+      1,
+    ],
+    [
+      "待ったで消したビルを、そのまま同じ高さで建て直した",
+      [[0, 1], { select: 5 }, "undo", [0, 1]],
+      0,
     ],
     ["盤面を戻して2棟を消した", [[0, 1], [1, 2], "restart"], 2],
     ["盤面を戻した後に建てた", [[0, 1], "restart", [0, 3]], 1],

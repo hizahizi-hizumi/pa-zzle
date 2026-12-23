@@ -126,27 +126,30 @@ export function createSkyscrapersSession(
   };
 }
 
-/** 見ている行や列の外のマスを選んだら、見るのをやめる。 */
+function moveSelection(
+  session: SkyscrapersSession,
+  cellIndex: number,
+): SkyscrapersSession {
+  const { viewpoint, problem } = session;
+  const keepsView =
+    viewpoint !== null &&
+    listSkyscrapersSightline(problem.board.size, viewpoint).includes(cellIndex);
+  return {
+    ...moveToCell(session, cellIndex),
+    selectedCellIndex: cellIndex,
+    viewpoint: keepsView ? viewpoint : null,
+  };
+}
+
 export function selectSkyscrapersSessionCell(
   session: SkyscrapersSession,
   cellIndex: number,
 ): SkyscrapersSession {
-  const { size } = session.problem.board;
-  if (
-    session.status !== "playing" ||
+  return session.status !== "playing" ||
     session.selectedCellIndex === cellIndex ||
-    !isSkyscrapersCellIndex(size, cellIndex)
-  ) {
-    return session;
-  }
-  const keepsView =
-    session.viewpoint !== null &&
-    listSkyscrapersSightline(size, session.viewpoint).includes(cellIndex);
-  return {
-    ...moveToCell(session, cellIndex),
-    selectedCellIndex: cellIndex,
-    viewpoint: keepsView ? session.viewpoint : null,
-  };
+    !isSkyscrapersCellIndex(session.problem.board.size, cellIndex)
+    ? session
+    : moveSelection(session, cellIndex);
 }
 
 export function toggleSkyscrapersSessionViewpoint(
@@ -283,7 +286,7 @@ export function undoSkyscrapersSession(
     return session;
   }
   return {
-    ...moveToCell(session, previous.cellIndex),
+    ...moveSelection(session, previous.cellIndex),
     puzzleState: previous.puzzleState,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
