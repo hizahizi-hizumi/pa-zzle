@@ -27,6 +27,8 @@ import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDi
 import { NurikabeTutorial } from "@/games/nurikabe/ui/NurikabeTutorial";
 import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
+import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
+import { PearlLoopTutorial } from "@/games/pearl-loop/ui/PearlLoopTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
@@ -91,6 +93,10 @@ const guides: Record<string, GuideComponents> = {
   "parking-jam": {
     HowToPlay: ParkingJamHowToPlayDialog,
     Tutorial: ParkingJamTutorial,
+  },
+  "pearl-loop": {
+    HowToPlay: PearlLoopHowToPlayDialog,
+    Tutorial: PearlLoopTutorial,
   },
   reflection: {
     HowToPlay: ReflectionHowToPlayDialog,
