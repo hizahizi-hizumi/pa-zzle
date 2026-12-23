@@ -134,6 +134,8 @@ export function PearlLoopBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<Press | null>(null);
+  /** 最後に押した境目。マウスが一度離れるまでは、押した結果と紛れる予告を出さない。 */
+  const tappedEdgeRef = useRef<number | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<number | null>(null);
   const [focusedCell, setFocusedCell] = useState(0);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
@@ -174,8 +176,23 @@ export function PearlLoopBoard({
     );
   }
 
+  function hoverAt(point: BoardPoint) {
+    const edge = findPressedEdge(board, point);
+    if (edge !== tappedEdgeRef.current) {
+      tappedEdgeRef.current = null;
+      setHoveredEdge(edge);
+    }
+  }
+
+  function leaveEdge() {
+    tappedEdgeRef.current = null;
+    setHoveredEdge(null);
+  }
+
   function tapAt(point: BoardPoint) {
     const edge = findPressedEdge(board, point);
+    tappedEdgeRef.current = edge;
+    setHoveredEdge(null);
     if (edge === null) {
       onPressCell?.();
     } else {
@@ -220,7 +237,7 @@ export function PearlLoopBoard({
     const press = pressRef.current;
     if (press === null) {
       if (event.pointerType === "mouse") {
-        setHoveredEdge(findPressedEdge(board, readPoint(event)));
+        hoverAt(readPoint(event));
       }
       return;
     }
@@ -369,7 +386,7 @@ export function PearlLoopBoard({
         stage={clearing ? "necklace" : stage}
         animatesLooseThread={animatesLooseThread}
         highlightedEdge={interactionDisabled ? null : hoveredEdge}
-        focusedCell={keyboardFocused ? focusedCell : null}
+        focusedCell={keyboardFocused && !clearing ? focusedCell : null}
       />
       <PearlLoopCellReadout
         board={board}
@@ -392,7 +409,7 @@ export function PearlLoopBoard({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerLeave={() => setHoveredEdge(null)}
+        onPointerLeave={leaveEdge}
         onPointerCancel={handlePointerInterrupted}
         onLostPointerCapture={handlePointerInterrupted}
         onContextMenu={(event) => event.preventDefault()}

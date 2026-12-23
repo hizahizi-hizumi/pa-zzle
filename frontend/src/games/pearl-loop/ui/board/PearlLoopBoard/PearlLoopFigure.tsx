@@ -8,6 +8,7 @@ import {
   createEmptyPearlLoopEdgeStates,
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
+import { getPearlLoopEdgeCells } from "@/games/pearl-loop/puzzle/grid";
 import {
   findPearlLoopFinishedLoop,
   type PearlLoopBoardStatus,
@@ -42,6 +43,7 @@ type PearlLoopFigureProps = {
   status: PearlLoopBoardStatus;
   stage: PearlLoopFigureStage;
   animatesLooseThread: boolean;
+  /** 押すと変わる境目。 */
   highlightedEdge: number | null;
   focusedCell: number | null;
   ref?: Ref<SVGSVGElement>;
@@ -58,6 +60,9 @@ const CROSS_REACH = 0.08;
 const CROSS_WIDTH = 0.05;
 /** 隣り合う真珠の印の輪を断ち切り、真珠の縁には届かない大きさ。 */
 const CROSS_CLEARING_RADIUS = 0.135;
+/** 押すと消える糸と×に重ねる、布の色の覆い。 */
+const ERASE_VEIL_WIDTH = 0.16;
+const ERASE_VEIL_REACH = 0.2;
 const PEARL_RADIUS = 0.36;
 const PEARL_RIM_WIDTH = 0.022;
 const PEARL_SHADOW_RADIUS = 0.45;
@@ -138,6 +143,8 @@ export function PearlLoopFigure({
       reason === "missed-pearl" ? cells : [],
     ),
   );
+  const highlightedState =
+    highlightedEdge === null ? null : (edgeStates[highlightedEdge] ?? null);
   const trails = gathering === null ? listThreadTrails(board, edgeStates) : [];
   const erasingTrails = listThreadTrails(
     board,
@@ -188,6 +195,27 @@ export function PearlLoopFigure({
           className="fill-none stroke-(--necklace-cross)"
         />
       </g>
+    );
+  }
+
+  /** 押すと消えることを、消える所を薄くして示す。 */
+  function renderEraseVeil(edge: number) {
+    const [from, to] = getPearlLoopEdgeCells(board, edge).map((cell) =>
+      getCellCenter(board, cell),
+    ) as [BoardPoint, BoardPoint];
+    const { x, y } = getEdgeCenter(board, edge);
+    const alongX = (to.x - from.x) * ERASE_VEIL_REACH;
+    const alongY = (to.y - from.y) * ERASE_VEIL_REACH;
+    return (
+      <line
+        data-erase-preview={edge}
+        x1={x - alongX}
+        y1={y - alongY}
+        x2={x + alongX}
+        y2={y + alongY}
+        strokeWidth={ERASE_VEIL_WIDTH}
+        className="stroke-(--necklace-cloth) opacity-60"
+      />
     );
   }
 
@@ -345,6 +373,9 @@ export function PearlLoopFigure({
           />
         ))}
         {trails.filter((trail) => !isLoose(trail)).map(renderTrail)}
+        {highlightedEdge !== null &&
+          highlightedState === "thread" &&
+          renderEraseVeil(highlightedEdge)}
         {gathering &&
           renderSilk(getGatheringThreadPath(gathering, 1), false, true)}
         {status.branchingCells.map(function renderKnot(cell) {
@@ -365,16 +396,20 @@ export function PearlLoopFigure({
         )}
         {/* 真珠どうしが隣り合う狭い境目でも、×が真珠の印に隠れないようにする。 */}
         {highlightedEdge !== null &&
-          edgeStates[highlightedEdge] === null &&
+          highlightedState === null &&
           renderCross(highlightedEdge, true)}
         {stage === "playing" &&
           edgeStates.map((state, edge) =>
             state === "cross" ? renderCross(edge, false) : null,
           )}
+        {highlightedEdge !== null &&
+          highlightedState === "cross" &&
+          renderEraseVeil(highlightedEdge)}
       </g>
       {trails.filter(isLoose).map(renderTrail)}
       {focusedCell !== null && (
         <rect
+          data-focused-cell={focusedCell}
           x={(focusedCell % columns) + FOCUS_INSET}
           y={Math.floor(focusedCell / columns) + FOCUS_INSET}
           width={1 - FOCUS_INSET * 2}

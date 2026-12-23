@@ -12,7 +12,7 @@ export type BoardPoint = { x: number; y: number };
 /** 盤面の絵で、マスの外側に空ける余白。 */
 export const BOARD_MARGIN = 0.06;
 
-/** 盤の端の境目を外側から押しても受けるよう、押せる範囲を盤の外へ広げる幅。 */
+/** 盤の端のマスを外側からもなぞり始められるよう、指を受ける範囲を盤の外へ広げる幅。 */
 export const INPUT_REACH = 0.5;
 
 export function getBoardAspectRatio({ columns, rows }: PearlLoopGrid): number {
@@ -77,7 +77,7 @@ export function findNearestCell(
  */
 const CELL_CENTER_NEUTRAL_REACH = 0.15;
 
-/** 押したマスの4つの境目のうち、いちばん近いもの。盤の壁は飛ばす。 */
+/** 押したマスの4つの辺のうち、いちばん近い境目。いちばん近いのが盤の外枠なら、離れた境目を選ばずに `null` を返す。 */
 export function findPressedEdge(
   grid: PearlLoopGrid,
   point: BoardPoint,
@@ -89,7 +89,7 @@ export function findPressedEdge(
   if (Math.max(Math.abs(dx), Math.abs(dy)) < CELL_CENTER_NEUTRAL_REACH) {
     return null;
   }
-  const nearestFirst = (
+  const [nearest] = (
     [
       ["up", -dy],
       ["right", dx],
@@ -97,11 +97,7 @@ export function findPressedEdge(
       ["left", -dx],
     ] as const satisfies readonly (readonly [PearlLoopDirection, number])[]
   ).toSorted(([, one], [, other]) => other - one);
-  for (const [direction] of nearestFirst) {
-    const edge = findPearlLoopEdgeToward(grid, cell, direction);
-    if (edge !== null) {
-      return edge;
-    }
-  }
-  return null;
+  return nearest === undefined
+    ? null
+    : findPearlLoopEdgeToward(grid, cell, nearest[0]);
 }

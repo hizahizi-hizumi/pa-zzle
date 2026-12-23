@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -200,6 +201,33 @@ describe("PearlLoopBoard", () => {
       expect(listMarked("data-cross-preview")).toEqual([1]);
     });
 
+    describe("マウスで境目を押した後の場合", () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(getInput(), {
+          ...at(2, 0.5),
+          pointerType: "mouse",
+        });
+        fireEvent.pointerUp(getInput(), {
+          ...at(2, 0.5),
+          pointerType: "mouse",
+        });
+      });
+
+      test.each([
+        ["同じ境目の上にいる間は、予告を出さない", [2, 0.6], []],
+        ["別の境目へ移ると、予告を出す", [1, 0.5], [0]],
+      ] as const)("%sこと", (_, [x, y], expected) => {
+        fireEvent.pointerMove(getInput(), {
+          ...at(x, y),
+          pointerType: "mouse",
+        });
+
+        const previews = listMarked("data-cross-preview");
+
+        expect(previews).toEqual(expected);
+      });
+    });
+
     describe("左上のマスにキーボードで入った場合", () => {
       beforeEach(() => {
         within(getBoard())
@@ -215,6 +243,12 @@ describe("PearlLoopBoard", () => {
         expect(document.activeElement?.textContent).toBe("1行2列");
       });
 
+      test("今いるマスに枠を描くこと", () => {
+        const framed = listMarked("data-focused-cell");
+
+        expect(framed).toEqual([0]);
+      });
+
       test("Shift と矢印キーで、その向きの境目を回すと伝えること", () => {
         fireEvent.keyDown(document.activeElement ?? document.body, {
           key: "ArrowDown",
@@ -224,6 +258,54 @@ describe("PearlLoopBoard", () => {
         expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(9);
       });
     });
+  });
+
+  describe("クリア演出の途中で、キーボードのフォーカスが残っている場合", () => {
+    beforeEach(() => {
+      renderBoard(empty, { stage: "clearing" });
+      act(() =>
+        within(getBoard())
+          .getByRole("button", { name: "1行1列 黒い真珠" })
+          .focus(),
+      );
+    });
+
+    test("今いるマスの枠を描かないこと", () => {
+      const framed = listMarked("data-focused-cell");
+
+      expect(framed).toEqual([]);
+    });
+  });
+
+  describe("糸と×のある盤面の場合", () => {
+    beforeEach(() => {
+      renderBoard(
+        parsePearlLoopThreads(["╶╴・・", "・・・・", "・・・・"]).with(
+          1,
+          "cross",
+        ),
+      );
+    });
+
+    test.each([
+      ["糸", [1, 0.5], 0],
+      ["×", [2, 0.5], 1],
+    ] as const)(
+      "マウスを%sの境目に乗せると、押すと消えることを示すこと",
+      (_, [x, y], expected) => {
+        fireEvent.pointerMove(getInput(), {
+          ...at(x, y),
+          pointerType: "mouse",
+        });
+
+        const previews = {
+          erase: listMarked("data-erase-preview"),
+          cross: listMarked("data-cross-preview"),
+        };
+
+        expect(previews).toEqual({ erase: [expected], cross: [] });
+      },
+    );
   });
 
   test("糸と×と、合った真珠を描くこと", () => {
