@@ -1,517 +1,430 @@
-"""経路接続の採点の前提を確かめる計測。標準ライブラリだけを使う。
+#!/usr/bin/env python3
+"""経路接続（ゲーム ID line-connect）の採点の前提の調査コード。
 
-使い方: python3 line_connect_scoring.py <幅> <高さ> <組> <問題数> <seed>
-        python3 line_connect_scoring.py check   （解の数え上げを総当たりと突き合わせる）
+決まった5つのレベル（難易度の観点の案F）の問題で、読まずに試す解き方の損と、線の引き直しが何を表すかを測る。
+盤面・読むモデル・生成・素朴な解き方は難易度と問題供給の観点のコードを import して使い、変えない。
+標準ライブラリだけを使い、seed を固定する。製品のコードではない（`.claude/rules/research-artifacts.md`）。人の時間は測らない。
 
-盤面は全マスを通る路を切り分け、路のつなぎ替えで解を1つに減らして作る。
-大きさと組の数は比べるための試作の条件で、レベルの設計ではない。
-数えるのは盤の上の出来事だけで、人の時間は測らない。
+問題: 問題供給の条件（STREAMS）ごとに seed 1000 から作り、レベルに当たって除く条件に当たらないものを QUOTA 問ずつ。
+      それに、line_connect_difficulty.expected.json のうち、レベルが付いて除く条件に当たらない31問を足す。
+
+再現（<D> はこのファイルのあるディレクトリ。どれも途中から再開できるので、--limit 秒で区切ってくり返す。2プロセスまで並べた）:
+  C="python3 <D>/line_connect_scoring.py"
+  $C collect --out p0.jsonl --part 0/2 --limit 55      # 「残り0」になるまで。--part 1/2 も同じ
+  $C measure --inp p0.jsonl p1.jsonl --out m0.jsonl --part 0/2 --limit 55
+  $C report --inp m0.jsonl m1.jsonl
 """
-
+import argparse
 import itertools
-import math
+import json
+import os
 import random
 import statistics
-import sys
-from collections import deque
+import time
+from collections import Counter
 
-TRIAL_CELLS = 64  # これより広い盤では、時間のかかる試し引きの模型を省く
-MIN_LENGTH = 3  # 1本の線の最小のマス数
-ANNEAL_STEPS = 4000
-DRAW_CAP = 20000  # 試し引きの模型の打ち切り（引いた線の本数）
+import line_connect_difficulty as lc
+import line_connect_difficulty_compare as cmp
+import line_connect_difficulty_naive as naive
+import line_connect_supply as supply
 
-
-class Board:
-    def __init__(self, width, height):
-        self.w, self.h, self.n = width, height, width * height
-        self.adj = [[] for _ in range(self.n)]
-        for i in range(self.n):
-            r, c = divmod(i, width)
-            if r:
-                self.adj[i].append(i - width)
-            if c:
-                self.adj[i].append(i - 1)
-            if c + 1 < width:
-                self.adj[i].append(i + 1)
-            if r + 1 < height:
-                self.adj[i].append(i + width)
-        self.edges = [(a, b) for a in range(self.n) for b in self.adj[a] if a < b]
-        self.inc = [[] for _ in range(self.n)]
-        for k, (a, b) in enumerate(self.edges):
-            self.inc[a].append(k)
-            self.inc[b].append(k)
+QUOTA = {1: 7, 2: 4, 3: 4, 4: 4, 5: 3}  # 生成の条件（盤面と線の本数）1つあたりの問題数
+DRAW_CAP = 20000  # 順に試す模型が調べる線の本数の上限
+STEP_CAP = 300000  # 1つの局面で線の引き方を探す歩数の上限
+TRIES = 5  # 乱数で動く模型を、1問につき試す回数
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-# ---------- 解の数え上げ（1マスずつ進める DP） ----------
+# ---------------------------------------------------------------- 問題を集める
+
+def cmd_collect(a):
+    i, m = map(int, a.part.split("/"))
+    t0 = time.time()
+    rows = [json.loads(x) for x in open(a.out)] if os.path.exists(a.out) else []
+    seen = {(r["level_wanted"], r["cond"]): r["seed"] for r in rows}
+    kept = Counter((r["level_wanted"], r["cond"]) for r in rows if r["kept"])
+    jobs = [(k, f"{z}:{c}") for k, zs in supply.STREAMS.items() for z, cs in zs.items() for c in cs][i::m]
+    left = 0
+    with open(a.out, "a") as f:
+        for job in jobs:
+            level, cond = job
+            seed = seen.get(job, supply.FIRST_SEED - 1)
+            while kept[job] < QUOTA[level] and time.time() - t0 < a.limit:
+                seed += 1
+                r = supply.candidate(cond, seed)
+                r["level"], r["level_wanted"], r["kept"] = supply.level_of(r), level, False
+                if r["level"] == level:
+                    r["m"] = supply.measure(r)
+                    r["kept"] = not supply.dropped(r)
+                kept[job] += r["kept"]
+                f.write(json.dumps(r if r["kept"] else {x: r[x] for x in ("cond", "seed", "level", "level_wanted", "kept")}) + "\n")
+                f.flush()
+            left += QUOTA[level] - kept[job]
+    print("残り", left)
 
 
-def normalize(state):
-    seen, out = {}, []
-    for x in state:
-        if x < 0:
-            if x not in seen:
-                seen[x] = -len(seen) - 1
-            x = seen[x]
-        out.append(x)
-    return tuple(out)
+def load(files):
+    out = [r for f in files for r in map(json.loads, open(f)) if r["kept"]]
+    drop = {(c["cond"], c["seed"]) for c in json.load(open(os.path.join(HERE, "line_connect_supply.expected.json")))["cases"] if c["dropped_by"]}
+    for c in json.load(open(os.path.join(HERE, "line_connect_difficulty.expected.json")))["cases"]:
+        if c["level"] in QUOTA and (c["cond"], c["seed"]) not in drop:
+            out.append({"cond": c["cond"], "seed": c["seed"], "W": c["width"], "H": c["height"], "paths": c["solution"], "level": c["level"],
+                        "K": len(c["solution"])})
+    return sorted(out, key=lambda r: (r["level"], r["cond"], r["seed"]))
 
 
-def count_solutions(b, ends):
-    w, h = b.w, b.h
-    cur = {(0,) * (w + 1): 1}
-    for i in range(b.n):
-        r, c = divmod(i, w)
-        col, right, down = ends[i], c + 1 < w, r + 1 < h
-        nxt = {}
+# ---------------------------------------------------------------- 盤の上の線
 
-        def put(base, d, rr, ways):
-            t = list(base)
-            t[c], t[w] = d, rr
-            t = normalize(t)
-            nxt[t] = nxt.get(t, 0) + ways
+def glance(g, terms, owner, done):
+    """つなぎ終えた線だけの盤に、見て分かる行き詰まりがあるか。
 
-        for s, ways in cur.items():
-            up, left = s[c], s[w]
-            if col:
-                if up and left:
-                    continue
-                x = up or left
-                if x > 0:
-                    if x == col:
-                        put(s, 0, 0, ways)
-                elif x < 0:
-                    put([col if y == x else y for y in s], 0, 0, ways)
-                else:
-                    if down:
-                        put(s, col, 0, ways)
-                    if right:
-                        put(s, 0, col, ways)
-            elif up and left:
-                if up > 0 and left > 0:
-                    if up == left:
-                        put(s, 0, 0, ways)
-                elif up != left:
-                    a, z = (left, up) if up > 0 else (up, left)
-                    put([z if y == a else y for y in s], 0, 0, ways)
-            elif up or left:
-                x = up or left
-                if down:
-                    put(s, x, 0, ways)
-                if right:
-                    put(s, 0, x, ways)
-            elif down and right:
-                put(s, -99, -99, ways)
-        cur = nxt
-        if not cur:
-            return 0
-    return cur.get((0,) * (w + 1), 0)
-
-
-# ---------- 問題の生成 ----------
-
-
-def ends_of(b, paths):
-    e = [0] * b.n
-    for k, p in enumerate(paths, 1):
-        e[p[0]] = e[p[-1]] = k
-    return e
-
-
-def initial_paths(b, pairs, rng):
-    path = [r * b.w + (b.w - 1 - c if r % 2 else c) for r in range(b.h) for c in range(b.w)]
-    for _ in range(b.n * 30):
-        if rng.random() < 0.5:
-            path.reverse()
-        near = set(b.adj[path[0]])
-        cand = [j for j in range(2, b.n) if path[j] in near]
-        if cand:
-            j = rng.choice(cand)
-            path[:j] = path[:j][::-1]
-    while True:
-        cut = [0, *sorted(rng.sample(range(1, b.n), pairs - 1)), b.n]
-        if all(y - x >= MIN_LENGTH for x, y in zip(cut, cut[1:])):
-            return [path[x:y] for x, y in zip(cut, cut[1:])]
-
-
-def rewire(b, paths, rng):
-    paths = [p[::-1] if rng.random() < 0.5 else p[:] for p in paths]
-    i, j = rng.randrange(len(paths)), rng.randrange(len(paths))
-    p, q = paths[i], paths[j]
-    near = set(b.adj[q[0]])
-    if i == j:
-        cand = [k for k in range(2, len(p)) if p[k] in near]
-        if not cand:
-            return None
-        k = rng.choice(cand)
-        paths[i] = p[:k][::-1] + p[k:]
-        return paths
-    cand = [k for k in range(len(p)) if p[k] in near and len(p) - k - 1 >= MIN_LENGTH]
-    if not cand:
-        return None
-    k = rng.choice(cand)
-    paths[j], paths[i] = p[: k + 1] + q, p[k + 1 :]
-    return paths
-
-
-def generate(b, pairs, rng):
-    while True:
-        paths = initial_paths(b, pairs, rng)
-        n = count_solutions(b, ends_of(b, paths))
-        for _ in range(ANNEAL_STEPS):
-            if n == 1:
-                return paths
-            q = rewire(b, paths, rng)
-            if q is None:
-                continue
-            m = count_solutions(b, ends_of(b, q))
-            if m <= n or rng.random() < math.exp(-(math.log(m) - math.log(n)) / 0.25):
-                paths, n = q, m
-
-
-# ---------- 局所の決まり（線の本数・輪・違う色） ----------
-
-
-def propagate(b, ends, state, log=None):
-    """state[辺] は None・True・False。矛盾なら False を返す。"""
-    while True:
-        root = list(range(b.n))
-
-        def find(x):
-            while root[x] != x:
-                root[x] = root[root[x]]
-                x = root[x]
-            return x
-
-        for k, (x, y) in enumerate(b.edges):
-            if state[k]:
-                x, y = find(x), find(y)
-                if x == y:
-                    return False
-                root[x] = y
-        color = {}
-        for i in range(b.n):
-            if ends[i] and color.setdefault(find(i), ends[i]) != ends[i]:
-                return False
-        changed = False
-        for i in range(b.n):
-            need = 1 if ends[i] else 2
-            on = [k for k in b.inc[i] if state[k]]
-            free = [k for k in b.inc[i] if state[k] is None]
-            if len(on) > need or len(on) + len(free) < need:
-                return False
-            if free and (len(on) == need or len(on) + len(free) == need):
-                value = len(on) != need
-                for k in free:
-                    state[k] = value
-                    if value and log is not None:
-                        # この辺が、丸から続く線の先に付くか（輪・色の判定に使う組は直前のもの）
-                        x, y = b.edges[k]
-                        log.append((k, find(x) in color or find(y) in color))
-                changed = True
-                break
-        if changed:
-            continue
-        for k, (x, y) in enumerate(b.edges):
-            if state[k] is None:
-                x, y = find(x), find(y)
-                if x == y or (x in color and y in color and color[x] != color[y]):
-                    state[k] = False
-                    changed = True
-        if not changed:
-            return True
-
-
-# ---------- 盤に見える行き詰まり ----------
-
-
-def glance(b, ends, owner, done):
-    """引いた線の後の盤に、見て分かる行き詰まりがあるか。
-
-    owner は線の通ったマス、done はつなぎ終えた組。行き詰まりは次の3つ。
-    空きマスに入って出る隣が足りない・丸から出られない・組の2つの丸や空きの区画が切り離された。
+    空きマスを通り抜ける隣が足りない・丸から出られない・組の丸か空きの区画が切り離された、のどれか。
     """
-    open_cell = [owner[i] == 0 and (ends[i] == 0 or ends[i] not in done) for i in range(b.n)]
-    for i in range(b.n):
-        if open_cell[i]:
-            around = sum(open_cell[j] for j in b.adj[i])
-            if around < (1 if ends[i] else 2):
-                return True
-    seen = [False] * b.n
-    for s in range(b.n):
-        if not open_cell[s] or seen[s]:
+    free = [not owner[c] and terms.get(c) not in done for c in range(g.n)]
+    for c in range(g.n):
+        if free[c] and sum(free[d] for d in g.nb[c]) < (1 if c in terms else 2):
+            return True
+    seen = set()
+    for s in range(g.n):
+        if not free[s] or s in seen:
             continue
-        seen[s], queue, dots = True, deque([s]), {}
+        seen.add(s)
+        queue, dots = [s], Counter()
         while queue:
-            x = queue.popleft()
-            if ends[x]:
-                dots[ends[x]] = dots.get(ends[x], 0) + 1
-            for y in b.adj[x]:
-                if open_cell[y] and not seen[y]:
-                    seen[y] = True
-                    queue.append(y)
-        if not dots or any(v == 1 for v in dots.values()):
+            c = queue.pop()
+            if c in terms:
+                dots[terms[c]] += 1
+            for d in g.nb[c]:
+                if free[d] and d not in seen:
+                    seen.add(d)
+                    queue.append(d)
+        if not dots or 1 in dots.values():
             return True
     return False
 
 
-def lines_by_length(b, ends, owner, k, rng):
-    """組 k の線の引き方を、短い順（同じ長さは無作為な向きの順）に1本ずつ返す。"""
-    a, z = [i for i in range(b.n) if ends[i] == k]
-    free = [owner[i] == 0 and (ends[i] in (0, k)) for i in range(b.n)]
-    dist = [None] * b.n
-    dist[z] = 0
-    queue = deque([z])
-    while queue:
-        x = queue.popleft()
-        for y in b.adj[x]:
-            if free[y] and dist[y] is None:
-                dist[y] = dist[x] + 1
-                queue.append(y)
-    if dist[a] is None:
+def basic_ok(g, terms, lines):
+    """つなぎ終えた線を置いて、基本の読みを進めても矛盾が出ないか。"""
+    S = lc.State(g, terms)
+    front = set(range(g.n))
+    return all(S.put(g.eid[(x, y)], 1, front) for p in lines for x, y in zip(p, p[1:])) and S.run(front, cut=False) < 0
+
+
+def ends(terms):
+    out = {}
+    for c, k in sorted(terms.items()):
+        out.setdefault(k, []).append(c)
+    return out
+
+
+def ways(g, terms, owner, k, rng, steps):
+    """色 k の線の引き方を短い順に1本ずつ返す。steps[0] は残りの歩数で、使い切ったら負にして終わる。"""
+    a, z = ends(terms)[k]
+    free = [not owner[c] and terms.get(c, k) == k for c in range(g.n)]
+    dist = {z: 0}
+    queue = [z]
+    for c in queue:
+        for d in g.nb[c]:
+            if free[d] and d not in dist:
+                dist[d] = dist[c] + 1
+                queue.append(d)
+    if a not in dist:
         return
     path, used = [a], {a}
 
     def walk(budget):
-        x = path[-1]
-        if x == z:
+        steps[0] -= 1
+        c = path[-1]
+        if c == z:
             if len(path) - 1 == budget:
                 yield path[:]
             return
-        near = b.adj[x][:]
-        rng.shuffle(near)
-        for y in near:
-            if free[y] and y not in used and dist[y] is not None and len(path) + dist[y] <= budget:
-                path.append(y)
-                used.add(y)
+        for d in rng.sample(g.nb[c], len(g.nb[c])):
+            if steps[0] < 0:
+                return
+            if d in dist and d not in used and len(path) + dist[d] <= budget:
+                path.append(d)
+                used.add(d)
                 yield from walk(budget)
                 path.pop()
-                used.discard(y)
+                used.discard(d)
 
     for budget in range(dist[a], sum(free), 2):
         yield from walk(budget)
-
-
-def paths_by_length(b, ends, owner, k, rng, limit):
-    return list(itertools.islice(lines_by_length(b, ends, owner, k, rng), limit))
 
 
 def same(p, q):
     return p == q or p == q[::-1]
 
 
-# ---------- 計測 ----------
+def length(g, terms, k):
+    a, z = ends(terms)[k]
+    return abs(a % g.W - z % g.W) + abs(a // g.W - z // g.W)
 
 
-def measure_expressible(b, ends):
-    """1. 局所の決まりで決まった線のうち、決まった時に丸から続く線の先に付かないもの。"""
-    log, state = [], [None] * len(b.edges)
-    propagate(b, ends, state, log)
-    detached = sum(1 for _, attached in log if not attached)
-    return len(log), detached, sum(1 for s in state if s is not None) / len(state)
+# ---------------------------------------------------------------- 計測
+
+def drawable(g, terms):
+    """読むモデルで決まった線の辺のうち、決まった時に、丸から続く線に付いていないものの割合の元。(解き始め, 解き終わりまで) の (数, 付かない数)。"""
+    S = lc.State(g, terms)
+    S.run(set(range(g.n)), cut=False)
+    out = []
+    for trail in (S.trail, lc.human_solve(g, terms)[1].trail):
+        on = [t for t in trail if len(t) > 1]
+        out.append((len(on), sum(not t[3] and not t[4] for t in on)))
+    return out
 
 
-def shortest(b, ends, k):
-    p = paths_by_length(b, ends, [0] * b.n, k, random.Random(0), 1)
-    return len(p[0])
-
-
-KINDS = ("見える", "局所", "先")
-
-
-def measure_wrong_line(b, ends, solution, rng, tries=30):
-    """2. 正しい線を何本か引いた盤で、答えと違う線を1本つないだとき、いつ誤りが分かるか。"""
-    tally = {(early, kind): 0 for early in (True, False) for kind in KINDS}
-    pairs = len(solution)
+def wrong_line(g, terms, paths, rng, tries=30):
+    """正しい線を何本か引いた盤で、答えと違う線を1本つないだとき、どこで誤りが分かるか。"""
+    tally = Counter()
+    K = len(paths)
     for _ in range(tries):
-        order = rng.sample(range(1, pairs + 1), pairs)
-        drawn, k = order[: rng.randrange(0, pairs - 1)], order[-1]
-        owner = [0] * b.n
+        order = rng.sample(range(1, K + 1), K)
+        drawn, k = order[: rng.randrange(0, K - 1)], order[-1]
+        owner = [0] * g.n
         for d in drawn:
-            for x in solution[d - 1]:
-                owner[x] = d
-        wrong = [p for p in paths_by_length(b, ends, owner, k, rng, 12) if not same(p, solution[k - 1])]
+            for c in paths[d - 1]:
+                owner[c] = d
+        wrong = [p for p in itertools.islice(ways(g, terms, owner, k, rng, [20000]), 12) if not same(p, paths[k - 1])]
         if not wrong:
             continue
         line = rng.choice(wrong)
-        for x in line:
-            owner[x] = k
-        early = 2 * len(drawn) < pairs
-        if glance(b, ends, owner, {*drawn, k}):
-            tally[early, "見える"] += 1
-            continue
-        state = [None] * len(b.edges)
-        index = {e: i for i, e in enumerate(b.edges)}
-        for p in [solution[d - 1] for d in drawn] + [line]:
-            for x, y in zip(p, p[1:]):
-                state[index[min(x, y), max(x, y)]] = True
-        tally[early, "先" if propagate(b, ends, state) else "局所"] += 1
-    return tally
+        for c in line:
+            owner[c] = k
+        where = "見える" if glance(g, terms, owner, {*drawn, k}) else "先" if basic_ok(g, terms, [paths[d - 1] for d in drawn] + [line]) else "基本"
+        tally[f"{'前半' if 2 * len(drawn) < K else '後半'}{where}"] += 1
+    return dict(tally)
 
 
-def trial_player(b, ends, rng, reads):
-    """3. 近い組から短い順に引いて試し、行き詰まりが見えたら引き直す模型。
+def in_order(g, terms, rng, reads):
+    """短い組から短い順に線をつないで試し、行き詰まりが見えたら引き直す模型（順に試す）。
 
-    引いた線の本数を返す（解けたか、引いた本数、見て駄目と分かる線を除いた本数）。
-    reads=True なら、盤に見える行き詰まりに加えて、局所の決まりで分かる矛盾でも引き直す。
+    reads なら、つないだ後に基本の読みで分かる矛盾でも引き直す。見て駄目と分かる線は、引かずに避けたとして数えない。
+    返り値: 解けたか、つないだ線の本数、つないだマスの数、つなぎ終えた線を別の道筋に変えた回数。
     """
-    owner, count = [0] * b.n, [0, 0]
-    pairs = max(ends)
-    index = {e: i for i, e in enumerate(b.edges)}
-    lines = {}
+    K = max(terms.values())
+    owner, lines, last = [0] * g.n, {}, {}
+    out = {"solved": False, "lines": 0, "cells": 0, "changes": 0}
+    looked = [0]
+    rank = {k: (length(g, terms, k), k) for k in range(1, K + 1)}
 
     class Stop(Exception):
         pass
 
     def rec():
-        rest = [k for k in range(1, pairs + 1) if k not in lines]
+        rest = [k for k in rank if k not in lines]
         if not rest:
             return all(owner)
-        k = min(rest, key=lambda x: (shortest_len[x], x))
-        for p in lines_by_length(b, ends, owner[:], k, rng):
-            count[0] += 1
-            if count[0] >= DRAW_CAP:
+        k = min(rest, key=rank.get)
+        steps = [STEP_CAP]
+        for p in ways(g, terms, owner[:], k, rng, steps):
+            looked[0] += 1
+            if looked[0] > DRAW_CAP:
                 raise Stop
-            for x in p:
-                owner[x] = k
+            for c in p:
+                owner[c] = k
             lines[k] = p
-            ok = not glance(b, ends, owner, set(lines))
-            if ok:
-                count[1] += 1
-                if reads:
-                    state = [None] * len(b.edges)
-                    for q in lines.values():
-                        for x, y in zip(q, q[1:]):
-                            state[index[min(x, y), max(x, y)]] = True
-                    ok = propagate(b, ends, state)
-            if ok and rec():
-                return True
-            for x in p:
-                owner[x] = 0
+            if not glance(g, terms, owner, set(lines)):
+                out["lines"] += 1
+                out["cells"] += len(p)
+                out["changes"] += k in last and not same(last[k], p)
+                last[k] = p
+                if (not reads or basic_ok(g, terms, lines.values())) and rec():
+                    return True
+            for c in p:
+                owner[c] = 0
             del lines[k]
+        if steps[0] < 0:
+            raise Stop
         return False
 
-    shortest_len = {k: shortest(b, ends, k) for k in range(1, pairs + 1)}
     try:
-        solved = rec()
+        out["solved"] = rec()
     except Stop:
-        solved = False
-    return solved, count[0], count[1]
+        pass
+    return out
 
 
-def measure_correction(b, ends, solution, rng, orders=20):
-    """4. 近道で全部引いてから答えの線へ引き直すとき、切れる線の本数が引き直す順でどう変わるか。"""
-    pairs = len(solution)
-    owner, lines = [0] * b.n, {}
-    for k in sorted(range(1, pairs + 1), key=lambda x: (shortest(b, ends, x), rng.random())):
-        p = paths_by_length(b, ends, owner, k, rng, 1)
+class Watched(lc.State):
+    """guess の盤。実際に線を引いた時だけ（読むための仮の線は limit=0 で呼ばれる）、つなぎ終えた線の変化と引いたマスを数える。"""
+
+    __slots__ = ("last", "changes", "cells", "terms_of")
+    made = None
+
+    def __init__(self, g, terms, uniq=False):
+        super().__init__(g, terms, uniq)
+        self.last, self.changes, self.cells = {}, 0, 0
+        Watched.made = self
+        self.terms_of = ends(terms)
+
+    def run(self, front, limit=10**9, cut=True, each_cut=True):
+        before = sum(len(t) > 1 for t in self.trail) if limit else 0
+        r = super().run(front, limit, cut, each_cut)
+        if limit and r < 0:
+            self.cells += sum(len(t) > 1 for t in self.trail) - before + 1
+            for k, (a, z) in self.terms_of.items():
+                p, c = [a], a
+                while c != z:
+                    c = next((d for e, d in self.g.inc[c] if self.st[e] == 1 and (len(p) < 2 or d != p[-2])), None)
+                    if c is None:
+                        break
+                    p.append(c)
+                else:
+                    self.changes += k in self.last and self.last[k] != p
+                    self.last[k] = p
+        return r
+
+
+def players(r, g, terms):
+    """難易度の観点の素朴な解き方（line_connect_difficulty_naive.py）を、引き直しも数えながら流す。"""
+    rng = random.Random(f"naive:{r['cond']}:{r['seed']}")
+    out = {"draw": [], "guess": [], "guess1": []}
+    K = len(r["paths"])
+    route, state = naive.route, lc.State
+    for _ in range(TRIES):
+        last, count = {}, Counter()
+
+        def watched(g_, owner, terms_, a, b, color, *rest):
+            p = route(g_, owner, terms_, a, b, color, *rest)
+            if p:
+                count["cells"] += len(p)
+                count["changes"] += color in last and not same(last[color], p)
+                last[color] = p
+            return p
+        naive.route = watched
+        ok, lines = naive.draw(g, terms, rng)
+        naive.route = route
+        out["draw"].append({"solved": ok, "lines": round(lines * K), "cells": count["cells"], "changes": count["changes"]})
+    lc.State = Watched
+    for name in ("guess", "guess1"):
+        for _ in range(TRIES):
+            undo = naive.guess(g, terms, rng, read=name == "guess1")
+            S = Watched.made
+            out[name].append({"solved": undo < 200, "undo": undo, "cells": S.cells, "changes": S.changes})
+    lc.State = state
+    return out
+
+
+def correction(g, terms, paths, rng, orders=20):
+    """近道で全部引いてから答えの線へ引き直す。(全部つながったか, マスが余ったか, 違う線の本数, 切れた回数の最少, 最多)。"""
+    K = len(paths)
+    owner, lines = [0] * g.n, {}
+    for k in sorted(range(1, K + 1), key=lambda k: (length(g, terms, k), rng.random())):
+        p = next(ways(g, terms, owner, k, rng, [STEP_CAP]), None)
         if p:
-            lines[k] = p[0]
-            for x in p[0]:
-                owner[x] = k
-    connected = len(lines) == pairs
-    wrong = [k for k in range(1, pairs + 1) if k not in lines or not same(lines[k], solution[k - 1])]
-    results = []
+            lines[k] = p
+            for c in p:
+                owner[c] = k
+    wrong = [k for k in range(1, K + 1) if k not in lines or not same(lines[k], paths[k - 1])]
+    cuts = []
     for _ in range(orders):
-        own, live, cuts = owner[:], {k: p[:] for k, p in lines.items()}, 0
+        own, live, n = owner[:], {k: p[:] for k, p in lines.items()}, 0
         for k in rng.sample(wrong, len(wrong)):
-            for x in live.pop(k, []):
-                own[x] = 0
-            for x in solution[k - 1]:
-                other = own[x]
+            for c in live.pop(k, []):
+                own[c] = 0
+            for c in paths[k - 1]:
+                other = own[c]
                 if other and other != k:
-                    cuts += 1
-                    path = live[other]
-                    at = path.index(x)
-                    for y in path[at:]:
-                        own[y] = 0
-                    live[other] = path[:at]
-                own[x] = k
-            live[k] = solution[k - 1]
-        results.append(cuts)
-    return connected, not all(owner), len(wrong), min(results), max(results)
+                    n += 1
+                    at = live[other].index(c)
+                    for d in live[other][at:]:
+                        own[d] = 0
+                    live[other] = live[other][:at]
+                own[c] = k
+            live[k] = paths[k - 1]
+        cuts.append(n)
+    return len(lines) == K, not all(owner), len(wrong), min(cuts), max(cuts)
 
 
-# ---------- 数え上げの確かめ ----------
+def cmd_measure(a):
+    i, m = map(int, a.part.split("/"))
+    t0 = time.time()
+    done = {(r["cond"], r["seed"]) for r in map(json.loads, open(a.out))} if os.path.exists(a.out) else set()
+    left = 0
+    with open(a.out, "a") as f:
+        for r in load(a.inp)[i::m]:
+            if (r["cond"], r["seed"]) in done:
+                continue
+            if time.time() - t0 > a.limit:
+                left += 1
+                continue
+            g, terms = lc.Grid(r["W"], r["H"]), lc.ends_of(r["paths"])
+            rng = random.Random(f"scoring:{r['cond']}:{r['seed']}")
+            stalls = [s for s in lc.human_solve(g, terms)[0]["stalls"] if s["open"] > cmp.ENDGAME]
+            o = {"cond": r["cond"], "seed": r["seed"], "level": r["level"], "n": g.n, "K": r["K"], "stalls": len(stalls),
+                 "chain": sum(s["tier"] == "chain" for s in stalls), "neck": sum(s["tier"] == "neck" for s in stalls),
+                 "direct": sum(len(p) - 1 == length(g, terms, k) for k, p in enumerate(r["paths"], 1)),
+                 "drawable": drawable(g, terms), "wrong": wrong_line(g, terms, r["paths"], rng),
+                 "correction": correction(g, terms, r["paths"], rng),
+                 "order": in_order(g, terms, rng, False), "order1": in_order(g, terms, rng, True), **players(r, g, terms)}
+            f.write(json.dumps(o) + "\n")
+            f.flush()
+    print("残り", left)
 
 
-def brute_force(b, ends):
-    """組ごとに線を1本ずつ伸ばす総当たり。DP とは別の作り。"""
-    pairs = max(ends)
-    where = {k: [i for i in range(b.n) if ends[i] == k] for k in range(1, pairs + 1)}
-    used = [False] * b.n
+# ---------------------------------------------------------------- 集計
 
-    def extend(k, x):
-        used[x] = True
-        total = 0
-        if x == where[k][1]:
-            total = extend(k + 1, where[k + 1][0]) if k < pairs else int(all(used))
-        else:
-            for y in b.adj[x]:
-                if not used[y] and ends[y] in (0, k):
-                    total += extend(k, y)
-        used[x] = False
-        return total
-
-    return extend(1, where[1][0])
+INF = float("inf")
 
 
-def check():
-    rng, bad, counts = random.Random(1), 0, []
-    for w, h, k in [(4, 4, 3), (5, 4, 3), (5, 5, 4)]:
-        b = Board(w, h)
-        for _ in range(30):
-            e = ends_of(b, initial_paths(b, k, rng))
-            n = count_solutions(b, e)
-            counts.append(n)
-            bad += n != brute_force(b, e)
-    print(f"数え上げの突き合わせ: 90盤中の不一致 {bad}、解の数の範囲 {min(counts)}〜{max(counts)}")
-
-
-def quantiles(values):
+def q(values, digits=1):
+    """10/50/90 パーセンタイル。打ち切りは INF で入れ、× と書く。"""
     v = sorted(values)
-    return f"p10 {v[len(v) // 10]} / 中央値 {statistics.median(v)} / p90 {v[len(v) * 9 // 10]}"
+    show = lambda x: "×" if x == INF else f"{x:.{digits}f}".rstrip("0").rstrip(".") if digits else str(round(x))
+    return "/".join(show(v[min(len(v) - 1, int(len(v) * p))]) for p in (0.1, 0.5, 0.9))
+
+
+def cmd_report(a):
+    rows = [json.loads(x) for f in a.inp for x in open(f)]
+    names = {"order": "順に試す", "order1": "順に試す+基本", "draw": "引き直すだけ", "guess": "基本+当てずっぽう", "guess1": "1手先+当てずっぽう"}
+    for k in sorted(QUOTA):
+        rs = [r for r in rows if r["level"] == k]
+        if not rs:
+            continue
+        print(f"== L{k} {len(rs)}問 マス {q([r['n'] for r in rs], 0)} 線 {q([r['K'] for r in rs], 0)} 手詰まり {q([r['stalls'] for r in rs], 0)} 連鎖 {q([r['chain'] for r in rs], 0)}")
+        print("  最短の長さが答えの組", round(sum(r["direct"] for r in rs) / sum(r["K"] for r in rs), 2))
+        for j, name in enumerate(("解き始め", "解き終わりまで")):
+            print(f"  決まった時に丸から続かない線（{name}）", round(sum(r["drawable"][j][1] for r in rs) / sum(r["drawable"][j][0] for r in rs), 2))
+        t = sum((Counter(r["wrong"]) for r in rs), Counter())
+        for h in ("前半", "後半"):
+            total = sum(v for x, v in t.items() if x.startswith(h))
+            print(f"  違う線をつないだ直後（{h} {total}例）", {x: round(t[h + x] / total, 2) for x in ("見える", "基本", "先")})
+        c = [r["correction"] for r in rs]
+        print(f"  近道で全部つながった {sum(x[0] for x in c)}、うち余った {sum(x[0] and x[1] for x in c)}。違う線 {q([x[2] for x in c], 0)}。"
+              f"切れた回数 最少 {q([x[3] for x in c], 0)} 最多 {q([x[4] for x in c], 0)}。順で2倍以上 {sum(x[4] >= 2 * max(1, x[3]) for x in c)}")
+        for key, name in names.items():
+            runs = [(r, x) for r in rs for x in (r[key] if isinstance(r[key], list) else [r[key]])]
+            end = lambda f: [f(r, x) if x["solved"] else INF for r, x in runs]
+            s = f"  {name}: 解けた {sum(x['solved'] for _, x in runs) / len(runs):.0%}"
+            if "lines" in runs[0][1]:
+                s += f" 線÷組 {q(end(lambda r, x: x['lines'] / r['K']))}"
+            s += f" 引いたマス÷盤 {q(end(lambda r, x: x['cells'] / r['n']))} 引き直し {q(end(lambda r, x: x['changes']), 0)}"
+            # 省いた読み: 1手先まで読む人が省くのは、くびれと連鎖だけ。ほかの模型は手詰まりの全部
+            skipped = lambda r: r["neck"] + r["chain"] if key == "guess1" else r["stalls"]
+            some = [(r, x) for r, x in runs if skipped(r)]
+            if some:
+                edge = [(max(0, x["cells"] - r["n"]) / skipped(r) if x["solved"] else INF, x["changes"]) for r, x in some]
+                s += f"\n    省いた読み1回あたり、余分に引いたマス {q([e for e, _ in edge], 0)}"
+                for n in (5, 10, 30):
+                    tie = [c for e, c in edge if e < n]
+                    s += f"。{n}マス未満 {len(tie) / len(edge):.0%}（うち引き直し3回以上 {sum(c >= 3 for c in tie) / max(1, len(tie)):.0%}）"
+            s += f"\n    解けたプレイのうち引き直し3回以上 {sum(x['changes'] >= 3 for _, x in runs if x['solved']) / max(1, sum(x['solved'] for _, x in runs)):.0%}"
+            print(s)
+        easy = [x for r in rs for x in r["guess1"] if x["solved"]]
+        if len({x["changes"] for x in easy}) > 1:
+            print(f"  1手先+当てずっぽう: 引き直しと引いたマスの相関 {statistics.correlation([x['changes'] for x in easy], [x['cells'] for x in easy], method='ranked'):.2f}（解けた {len(easy)} 回）")
 
 
 def main():
-    if sys.argv[1] == "check":
-        check()
-        return
-    w, h, pairs, number, seed = map(int, sys.argv[1:6])
-    b, rng = Board(w, h), random.Random(seed)
-    sys.setrecursionlimit(10000)
-    fixed = detached = hits = 0
-    fractions, tally, plain, reader, fix = [], {}, [], [], []
-    for _ in range(number):
-        solution = generate(b, pairs, rng)
-        ends = ends_of(b, solution)
-        a, d, f = measure_expressible(b, ends)
-        fixed, detached = fixed + a, detached + d
-        fractions.append(f)
-        hits += sum(shortest(b, ends, k) == len(solution[k - 1]) for k in range(1, pairs + 1))
-        for key, v in measure_wrong_line(b, ends, solution, rng).items():
-            tally[key] = tally.get(key, 0) + v
-        if b.n <= TRIAL_CELLS:
-            plain.append(trial_player(b, ends, rng, False))
-            reader.append(trial_player(b, ends, rng, True))
-        fix.append(measure_correction(b, ends, solution, rng))
-    print(f"== {w}x{h} {pairs}組 {number}問 seed {seed}")
-    print(f"最短の長さでつなぐのが答えの組: {hits / number / pairs:.2f}")
-    print(f"局所の決まりで決まる辺の割合（平均）: {statistics.mean(fractions):.2f}")
-    print(f"決まった線 {fixed} のうち、決まった時に丸から続かないもの: {detached / max(1, fixed):.2f}")
-    for early, name in ((True, "引いた線が半分未満"), (False, "半分以上")):
-        total = sum(tally[early, k] for k in KINDS)
-        print(f"答えと違う線を1本つないだ（{name}）{total} 例:", {k: round(tally[early, k] / total, 2) for k in KINDS})
-    for name, runs in (("盤に見える行き詰まりだけで直す", plain), ("局所の決まりも読んで直す", reader)):
-        if not runs:
-            continue
-        print(f"試し引き・{name}: 解けた {sum(r[0] for r in runs)}/{number}")
-        print("   引いた線:", quantiles([r[1] for r in runs]))
-        print("   見て駄目と分かる線を除く:", quantiles([r[2] for r in runs]))
-    print(f"近道で全部つながった盤: {sum(x[0] for x in fix)}/{number}、うちマスが余った盤: {sum(x[0] and x[1] for x in fix)}")
-    print("近道で引いて違っていた線（引けなかった線を含む）:", quantiles([x[2] for x in fix]))
-    print("答えへ直す間に線が切れた回数（引き直す順で最少）:", quantiles([x[3] for x in fix]))
-    print("                                （引き直す順で最多）:", quantiles([x[4] for x in fix]))
-    print("順だけで回数が2倍以上変わる盤:", sum(x[4] >= 2 * max(1, x[3]) for x in fix), "/", number)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("collect", "measure", "report"))
+    ap.add_argument("--inp", nargs="+")
+    ap.add_argument("--out")
+    ap.add_argument("--part", default="0/1")
+    ap.add_argument("--limit", type=float, default=55)
+    a = ap.parse_args()
+    globals()["cmd_" + a.cmd](a)
 
 
 if __name__ == "__main__":
