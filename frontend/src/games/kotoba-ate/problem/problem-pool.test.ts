@@ -68,8 +68,8 @@ describe("findKotobaAtePoolEntryByProblemId", () => {
 describe("measureKotobaAteProblemFeatures", () => {
   test("最初の1語のうち、入っている文字と場所も合う文字を数えること", () => {
     const features = measureKotobaAteProblemFeatures({
-      opener: "しょうとう",
-      answer: "しゅくじょ",
+      opener: "げんかん",
+      answer: "かいがん",
     });
 
     expect(features).toEqual({ includedKanaCount: 2, exactKanaCount: 1 });

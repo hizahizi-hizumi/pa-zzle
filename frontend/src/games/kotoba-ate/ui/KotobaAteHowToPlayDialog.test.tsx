@@ -11,15 +11,15 @@ describe("KotobaAteHowToPlayDialog", () => {
 
   test("答えに1つだけの文字を2つ入れた例で、片方にだけ色を付けること", () => {
     const [example] = screen.getAllByRole("figure", {
-      name: "答えの「ん」は1つだけ",
+      name: "答えの「う」は1つだけ",
     });
     const kana = within(example!)
-      .getAllByRole("img", { name: /ん、/ })
+      .getAllByRole("img", { name: /う、/ })
       .map((flap) => flap.getAttribute("aria-label"));
 
     expect(kana).toEqual([
-      expect.stringContaining("ん、入っていない"),
-      expect.stringContaining("ん、場所も合っている"),
+      expect.stringContaining("う、入っていない"),
+      expect.stringContaining("う、場所も合っている"),
     ]);
   });
 

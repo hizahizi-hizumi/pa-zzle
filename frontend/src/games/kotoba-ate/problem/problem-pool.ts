@@ -27,42 +27,42 @@ const problemPool: Readonly<
 > = {
   "1": [
     {
-      opener: "しょうとう",
-      answer: "しゅくじょ",
-      answerSpelling: "淑女",
-      targetGuessCount: 3,
+      opener: "ぜんいん",
+      answer: "ふんいき",
+      answerSpelling: "雰囲気",
+      targetGuessCount: 2,
     },
   ],
   "2": [
     {
-      opener: "おんじょう",
-      answer: "やりなおし",
-      answerSpelling: "やり直し",
+      opener: "せいりつ",
+      answer: "ちぇりー",
+      answerSpelling: "チェリー",
       targetGuessCount: 3,
     },
   ],
   "3": [
     {
-      opener: "じょうやく",
-      answer: "ちょくせん",
-      answerSpelling: "直線",
+      opener: "しゅのう",
+      answer: "しゅっせ",
+      answerSpelling: "出世",
       targetGuessCount: 4,
     },
   ],
   "4": [
     {
-      opener: "けんしゅう",
-      answer: "かいじゅう",
-      answerSpelling: "怪獣",
+      opener: "たいりつ",
+      answer: "たいない",
+      answerSpelling: "体内",
       targetGuessCount: 4,
     },
   ],
   "5": [
     {
-      opener: "へんじょう",
-      answer: "きんきゅう",
-      answerSpelling: "緊急",
-      targetGuessCount: 5,
+      opener: "かんぺき",
+      answer: "こんかい",
+      answerSpelling: "今回",
+      targetGuessCount: 4,
     },
   ],
 };

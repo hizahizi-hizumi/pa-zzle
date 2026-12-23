@@ -13,8 +13,8 @@ import { KotobaAtePlay } from "@/games/kotoba-ate/ui/KotobaAtePlay";
 
 type PlayProps = ComponentProps<typeof KotobaAtePlay>;
 
-const problem = { opener: "けんしゅう", answer: "かいじゅう" };
-const answerSpelling = "怪獣";
+const problem = { opener: "げんかん", answer: "かいがん" };
+const answerSpelling = "海岸";
 const onReplay = vi.fn();
 const onStartNewProblem = vi.fn();
 
@@ -83,11 +83,10 @@ describe("KotobaAtePlay", () => {
         .map((flap) => flap.getAttribute("aria-label"));
 
       expect(names).toEqual([
-        "最初の言葉 1文字目 け、入っていない",
+        "最初の言葉 1文字目 げ、入っていない",
         "最初の言葉 2文字目 ん、入っていない",
-        "最初の言葉 3文字目 し、入っていない",
-        "最初の言葉 4文字目 ゅ、場所も合っている",
-        "最初の言葉 5文字目 う、場所も合っている",
+        "最初の言葉 3文字目 か、場所が違う",
+        "最初の言葉 4文字目 ん、場所も合っている",
       ]);
     });
   });
@@ -109,7 +108,7 @@ describe("KotobaAtePlay", () => {
   describe("言葉を決定した直後の場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderPlay(["かんきょう"], { latestSubmissionId: 1 });
+      renderPlay(["かいだん"], { latestSubmissionId: 1 });
     });
 
     afterEach(() => {
@@ -117,17 +116,17 @@ describe("KotobaAtePlay", () => {
     });
 
     test("板がめくれるまで、その言葉の結果をキーに出さないこと", () => {
-      const nameBefore = readKeyName("か");
+      const nameBefore = readKeyName("い");
       act(() => vi.advanceTimersByTime(REVEAL_SETTLED_MS));
-      const nameAfter = readKeyName("か");
+      const nameAfter = readKeyName("い");
 
-      expect([nameBefore, nameAfter]).toEqual(["か", "か、場所も合っている"]);
+      expect([nameBefore, nameAfter]).toEqual(["い", "い、場所も合っている"]);
     });
   });
 
   describe("回数を使い切った場合", () => {
     beforeEach(() => {
-      renderPlay(["しょうとう"], { exhausted: true });
+      renderPlay(["しんぶん"], { exhausted: true });
     });
 
     test("終わったことを知らせ、答えの言葉も表記も出さないこと", () => {

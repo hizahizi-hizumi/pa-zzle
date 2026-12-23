@@ -6,8 +6,8 @@ import { KotobaAteDiagnostics } from "@/games/kotoba-ate/ui/KotobaAteDiagnostics
 const snapshot = createKotobaAteDiagnosticSnapshot({
   difficulty: "3",
   problemIdentity: createKotobaAteProblemIdentity({
-    opener: "けんしゅう",
-    answer: "かいじゅう",
+    opener: "げんかん",
+    answer: "かいがん",
   }),
   buildRevision: "abcdef1234567890",
 });
@@ -20,7 +20,7 @@ describe("KotobaAteDiagnostics", () => {
   });
 
   test("最初の1語と答えを共通ダイアログへ表示すること", () => {
-    const shown = ["レベル 3", "けんしゅう/かいじゅう"].map((text) =>
+    const shown = ["レベル 3", "げんかん/かいがん"].map((text) =>
       screen.queryByText(text),
     );
 

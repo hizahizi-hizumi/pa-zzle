@@ -94,18 +94,18 @@ export function KotobaAteHowToPlayDialog({
             examples={
               <WordFigure
                 words={[openerExample!]}
-                caption="答えの「ん」は1つだけ"
+                caption="答えの「う」は1つだけ"
               />
             }
           />
           <HowToPlayRule
-            text="「く」と「ぐ」、/「つ」と「っ」のように、/点や大きさが/違えば/別の文字です。"
+            text="「こ」と「ご」、/「つ」と「っ」のように、/点や大きさが/違えば/別の文字です。"
             arrangement="stacked"
             resettable={false}
             examples={
               <WordFigure
                 words={[guessExample!]}
-                caption="答えにあるのは「ぐ」ではなく「く」"
+                caption="答えにあるのは「こ」ではなく「ご」"
               />
             }
           />
@@ -131,7 +131,7 @@ export function KotobaAteHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection
             title="入れられる言葉"
-            lead="辞書にある言葉を/入れられます。/動きや様子を/表す言葉は/「かんがえる」のように/言い切る形で/入れます。/辞書に無い言葉は/回数に/数えません。"
+            lead="辞書にある言葉を/入れられます。/動きや様子を/表す言葉は/「あつめる」のように/言い切る形で/入れます。/辞書に無い言葉は/回数に/数えません。"
           />
           <HowToPlaySection
             title={EXHAUSTED_NOTICE_LABEL}

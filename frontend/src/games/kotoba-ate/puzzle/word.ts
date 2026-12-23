@@ -1,6 +1,6 @@
 import { isKotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 
-export const KOTOBA_ATE_WORD_LENGTH = 5;
+export const KOTOBA_ATE_WORD_LENGTH = 4;
 
 export type KotobaAteWord = string;
 
