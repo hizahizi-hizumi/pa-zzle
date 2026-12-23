@@ -471,6 +471,25 @@ def cmd_final(folder):
             report(groups, full=name.endswith("（採用）"))
 
 
+def cmd_top(folder):
+    """レベル5を 7×7 と 8×8 で300問ずつ作り、広さの差を小さな問題集より細かく比べる。"""
+    with Pool(4) as pool:
+        for side in (7, 8):
+            took, kept = 0, []
+            while len(kept) < 300 and took < 16000:
+                batch = [(5, n, (side, side), 0) for n in range(took, took + 400)]
+                took += 400
+                kept += [x["number"] for x in pool.map(one, batch, chunksize=10) if x["kind"] == 5]
+            kept = kept[:300]
+            fs = [x["f"] for x in pool.map(one, [(5, n, (side, side), 1) for n in kept], chunksize=5)]
+            push = [pushed(f) for f in fs]
+            share = mean(push)
+            error = (mean((x - share) ** 2 for x in push) / len(push)) ** 0.5
+            print(f"{side}×{side} 候補{took} {len(fs)}問 押し切り{share:.3f}±{error:.3f} 外れ{q(tries(f) for f in fs)}"
+                  f" 外れの平均{mean(tries(f) for f in fs):.1f} 先{q(f['s1'] for f in fs)} 先の平均{mean(f['s1'] for f in fs):.2f}"
+                  f" 頭{q(top_held(f) for f in fs)} 置く数{q(f['hidden'] for f in fs)}", flush=True)
+
+
 def report(groups, full):
     every = [(level, x["f"]) for level, g in groups.items() for x in g]
     print(" ρ 広さとレベル", rho([f["size"] for _, f in every], [level for level, _ in every]))
