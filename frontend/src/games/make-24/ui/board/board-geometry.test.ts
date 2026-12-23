@@ -1,11 +1,12 @@
+import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
+  getMake24BoardHeight,
   getMake24BrickRect,
+  getMake24HearthRect,
   getMake24IngotRect,
   getMake24MoveTransform,
   getMake24OperatorRect,
-  MAKE_24_BOARD_HEIGHT,
   type Make24BoardRect,
-  make24HearthRect,
   make24MoldRect,
 } from "@/games/make-24/ui/board/board-geometry";
 
@@ -27,13 +28,19 @@ function contains(outer: Make24BoardRect, inner: Make24BoardRect): boolean {
   );
 }
 
-const slots = [0, 1, 2, 3];
-
-describe("盤面の配置", () => {
+describe.each([4, 2])("札の置き場所が%iつの盤面の配置", (cardCount) => {
+  const slots = Array.from({ length: cardCount }, (_, index) => index);
   const ingots = slots.map(getMake24IngotRect);
-  const operators = slots.map(getMake24OperatorRect);
+  const operators = make24Operators.map((_, index) =>
+    getMake24OperatorRect(index, cardCount),
+  );
   const rects = [make24MoldRect, ...ingots, ...operators];
-  const board = { left: 0, top: 0, width: 100, height: MAKE_24_BOARD_HEIGHT };
+  const board = {
+    left: 0,
+    top: 0,
+    width: 100,
+    height: getMake24BoardHeight(cardCount),
+  };
 
   test("鋳型・地金・記号が、互いに重ならないこと", () => {
     const overlapping = rects.flatMap((rect, index) =>
@@ -45,7 +52,7 @@ describe("盤面の配置", () => {
 
   test("鋳型と煉瓦が炉の中に、記号が盤面の中に収まること", () => {
     const inHearth = [make24MoldRect, ...slots.map(getMake24BrickRect)].every(
-      (rect) => contains(make24HearthRect, rect),
+      (rect) => contains(getMake24HearthRect(cardCount), rect),
     );
     const inBoard = operators.every((rect) => contains(board, rect));
 

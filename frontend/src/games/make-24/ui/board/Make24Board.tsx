@@ -16,9 +16,9 @@ import {
 } from "@/games/make-24/puzzle/operator";
 import { isLastMake24CardLeft } from "@/games/make-24/puzzle/rules";
 import {
+  getMake24BoardHeight,
   getMake24IngotRect,
   getMake24RectStyle,
-  MAKE_24_BOARD_HEIGHT,
   make24MoldRect,
 } from "@/games/make-24/ui/board/board-geometry";
 import { Hearth } from "@/games/make-24/ui/board/Make24Board/Hearth";
@@ -41,6 +41,7 @@ import { workshopColorStyle } from "@/games/make-24/ui/workshop-colors";
 
 type Make24BoardProps = {
   label?: string;
+  /** 札の置き場所は2つずつ段に並ぶ。遊び方の例では、残った2枚だけを1段の盤面で見せる。 */
   cards: Make24Cards;
   selection: Make24Selection | null;
   operation: Make24Operation | null;
@@ -143,9 +144,9 @@ export function Make24Board({
     >
       <div
         className="relative w-full"
-        style={{ height: `${MAKE_24_BOARD_HEIGHT}cqw` }}
+        style={{ height: `${getMake24BoardHeight(cards.length)}cqw` }}
       >
-        <Hearth goldLit={completed} />
+        <Hearth cardCount={cards.length} goldLit={completed} />
         <TargetMold finishedCard={finishedCard} />
         {cards.map((card, cardIndex) => (
           <div
@@ -190,6 +191,7 @@ export function Make24Board({
           <Make24OperatorButton
             key={operator}
             operator={operator}
+            cardCount={cards.length}
             selected={selection?.operator === operator}
             ready={selection !== null}
             interactionDisabled={interactionDisabled}
