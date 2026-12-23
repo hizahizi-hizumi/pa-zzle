@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ビルディングパズル">
+  <path fill="var(--game-pictogram-soft)" fill-rule="evenodd" d="M18 66H42V98H18ZM24 72V78H36V72ZM24 84V90H36V84Z"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M48 22H72V98H48ZM54 28V34H66V28ZM54 40V46H66V40ZM54 52V58H66V52ZM54 64V70H66V64ZM54 76V82H66V76Z"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M78 46H102V98H78ZM84 52V58H96V52ZM84 64V70H96V64ZM84 76V82H96V76Z"/>
+  <rect x="14" y="98" width="92" height="4" fill="var(--game-pictogram-strong)"/>
+</svg>

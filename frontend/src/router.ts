@@ -42,6 +42,8 @@ export type Path =
   | `/puzzles/shikaku/play/:problemId`
   | `/puzzles/shuttle-parking`
   | `/puzzles/shuttle-parking/play/:problemId`
+  | `/puzzles/skyscrapers`
+  | `/puzzles/skyscrapers/play/:problemId`
   | `/puzzles/slide-puzzle`
   | `/puzzles/slide-puzzle/play/:problemId`
   | `/puzzles/solitaire`
@@ -75,6 +77,7 @@ export type Params = {
   '/puzzles/reflection/play/:problemId': { problemId: string }
   '/puzzles/shikaku/play/:problemId': { problemId: string }
   '/puzzles/shuttle-parking/play/:problemId': { problemId: string }
+  '/puzzles/skyscrapers/play/:problemId': { problemId: string }
   '/puzzles/slide-puzzle/play/:problemId': { problemId: string }
   '/puzzles/solitaire/play/:problemId': { problemId: string }
   '/puzzles/takuzu/play/:problemId': { problemId: string }

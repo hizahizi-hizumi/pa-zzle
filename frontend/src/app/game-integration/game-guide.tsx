@@ -35,6 +35,8 @@ import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialo
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import { ShuttleParkingHowToPlayDialog } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog";
 import { ShuttleParkingTutorial } from "@/games/shuttle-parking/ui/ShuttleParkingTutorial";
+import { SkyscrapersHowToPlayDialog } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog";
+import { SkyscrapersTutorial } from "@/games/skyscrapers/ui/SkyscrapersTutorial";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
 import { SlidePuzzleTutorial } from "@/games/slide-puzzle/ui/SlidePuzzleTutorial";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
@@ -110,6 +112,10 @@ const guides: Record<string, GuideComponents> = {
   "shuttle-parking": {
     HowToPlay: ShuttleParkingHowToPlayDialog,
     Tutorial: ShuttleParkingTutorial,
+  },
+  skyscrapers: {
+    HowToPlay: SkyscrapersHowToPlayDialog,
+    Tutorial: SkyscrapersTutorial,
   },
   "slide-puzzle": {
     HowToPlay: SlidePuzzleHowToPlayDialog,

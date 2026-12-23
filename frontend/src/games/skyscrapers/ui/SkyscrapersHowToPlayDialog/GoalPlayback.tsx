@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
+  HowToPlayGoalFrame,
+} from "@/components/HowToPlayGoalFrame";
+import { SkyscrapersClearAnimation } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
+import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
+import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
+import {
+  createGoalCityView,
+  GOAL_BUILDING_COUNT,
+  GOAL_CITY_SIZE,
+} from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
+import { prefersReducedMotion } from "@/lib/motion";
+
+type PlaybackPhase = "building" | "celebrating" | "settled";
+
+const GOAL_START_HOLD_MS = 600;
+const GOAL_BUILD_INTERVAL_MS = 220;
+
+/** 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
+const goalBoardWidth = `min(100cqw, 24rem, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
+
+function ignoreOperation(): void {}
+
+export function GoalPlayback() {
+  const [phase, setPhase] = useState<PlaybackPhase>("building");
+  const [builtCount, setBuiltCount] = useState(0);
+
+  useEffect(() => {
+    if (phase !== "building") {
+      return;
+    }
+    if (prefersReducedMotion()) {
+      const timer = window.setTimeout(() => {
+        setBuiltCount(GOAL_BUILDING_COUNT);
+        setPhase("settled");
+      }, GOAL_START_HOLD_MS);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(
+      () => {
+        if (builtCount === GOAL_BUILDING_COUNT) {
+          setPhase("celebrating");
+        } else {
+          setBuiltCount(builtCount + 1);
+        }
+      },
+      builtCount === 0 ? GOAL_START_HOLD_MS : GOAL_BUILD_INTERVAL_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [phase, builtCount]);
+
+  const city = useMemo(() => createGoalCityView(builtCount), [builtCount]);
+  const settle = useCallback(() => setPhase("settled"), []);
+
+  function skipToGoal(): void {
+    setBuiltCount(GOAL_BUILDING_COUNT);
+    setPhase("settled");
+  }
+
+  function replay(): void {
+    setBuiltCount(0);
+    setPhase("building");
+  }
+
+  return (
+    <HowToPlayGoalFrame
+      board={
+        <div
+          role="img"
+          aria-label="ゴールの盤面"
+          className="aspect-square bg-(--city-ground) p-2"
+          style={{ ...cityColorStyle, width: goalBoardWidth }}
+        >
+          <div aria-hidden="true" inert className="size-full">
+            <SkyscrapersClearAnimation
+              active={phase === "celebrating"}
+              floorCount={GOAL_CITY_SIZE}
+              onComplete={settle}
+            >
+              <SkyscrapersBoard
+                city={city}
+                selectedCellIndex={null}
+                interactionDisabled
+                completed={phase !== "building"}
+                onSelectCell={ignoreOperation}
+                onViewFrom={ignoreOperation}
+              />
+            </SkyscrapersClearAnimation>
+          </div>
+        </div>
+      }
+      skippable={phase !== "settled"}
+      skipLabel="街ができた姿まで飛ばす"
+      onSkip={skipToGoal}
+      replayable={phase === "settled"}
+      onReplay={replay}
+    />
+  );
+}
