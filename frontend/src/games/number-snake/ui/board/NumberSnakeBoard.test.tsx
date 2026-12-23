@@ -100,6 +100,29 @@ describe("NumberSnakeBoard", () => {
     });
   });
 
+  const cordCases = [
+    ["途中の盤面", ["1 3 4", ". 2 5", "9 7 6"], "var(--bead-cord)"],
+    [
+      "1本につながった盤面",
+      ["1 3 4", "8 2 5", "9 7 6"],
+      "var(--bead-cord-bright)",
+    ],
+  ] as const;
+
+  test.each(cordCases)(
+    "%sの線を、その姿の色で描くこと",
+    (_, rows, expected) => {
+      renderBoard({ rows });
+
+      const strokes = Array.from(
+        getBoard().querySelectorAll("[data-link] line:last-child"),
+        (line) => line.getAttribute("stroke"),
+      );
+
+      expect(new Set(strokes)).toEqual(new Set([expected]));
+    },
+  );
+
   const scrollLockCases = [
     ["渡さないと、盤面の全体", undefined, true, []],
     [

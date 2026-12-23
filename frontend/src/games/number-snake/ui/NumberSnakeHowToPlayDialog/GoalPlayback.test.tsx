@@ -21,7 +21,7 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS } = _private;
 const FILLED_MS =
-  GOAL_START_HOLD_MS + goalPlacementCount * GOAL_PLACE_INTERVAL_MS;
+  GOAL_START_HOLD_MS + (goalPlacementCount - 1) * GOAL_PLACE_INTERVAL_MS;
 
 /** 止めるまで終わらない演出。 */
 const cancel = vi.fn();

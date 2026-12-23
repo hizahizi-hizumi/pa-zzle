@@ -32,13 +32,13 @@ export function GoalPlayback() {
       : [
           ...Array.from({ length: goalPlacementCount }, (_, index) =>
             window.setTimeout(
-              () => setPlacedCount(index + 1),
+              () => {
+                setPlacedCount(index + 1);
+                // 完成した盤面の明るい線を先に見せないよう、本番と同じく、最後の数字を置くのと同時に始める。
+                setCelebrating(index + 1 === goalPlacementCount);
+              },
               GOAL_START_HOLD_MS + index * GOAL_PLACE_INTERVAL_MS,
             ),
-          ),
-          window.setTimeout(
-            () => setCelebrating(true),
-            GOAL_START_HOLD_MS + goalPlacementCount * GOAL_PLACE_INTERVAL_MS,
           ),
         ];
     return () => {

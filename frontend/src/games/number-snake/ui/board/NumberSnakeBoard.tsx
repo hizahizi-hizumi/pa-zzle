@@ -256,7 +256,11 @@ export function NumberSnakeBoard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      <NumberSnakeCord size={size} links={links} />
+      <NumberSnakeCord
+        size={size}
+        links={links}
+        completed={links.every(({ state }) => state === "connected")}
+      />
       <div
         className="relative grid size-full"
         style={{

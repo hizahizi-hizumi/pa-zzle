@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 /**
  * 盤面の色と、その意味。
- * `cord` はつながったことと、選んでいる数字が続く先。`separated` は続く数字が離れていること。`focus` はキーボードの居場所。
+ * `cord` はつながったことと、選んでいる数字が続く先。`cord-bright` は1本の道が完成したこと。`separated` は続く数字が離れていること。`focus` はキーボードの居場所。
  */
 export const numberSnakeTone = {
   ground: "#d5ddd8",

@@ -8,10 +8,16 @@ import {
 type NumberSnakeCordProps = {
   size: number;
   links: readonly NumberSnakeLink[];
+  /** 1から最後の数字までつながったか。 */
+  completed: boolean;
 };
 
 /** 斜めに交わる所は、大きい数字の線を上に通す。`links` は数字の順に並ぶので、描く順がそのまま重なりになる。 */
-export function NumberSnakeCord({ size, links }: NumberSnakeCordProps) {
+export function NumberSnakeCord({
+  size,
+  links,
+  completed,
+}: NumberSnakeCordProps) {
   return (
     <svg
       aria-hidden="true"
@@ -37,7 +43,9 @@ export function NumberSnakeCord({ size, links }: NumberSnakeCordProps) {
             <line
               {...ends}
               pathLength={1}
-              stroke="var(--bead-cord)"
+              stroke={
+                completed ? "var(--bead-cord-bright)" : "var(--bead-cord)"
+              }
               strokeWidth={CORD_WIDTH}
             />
           </g>

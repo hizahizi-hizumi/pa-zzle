@@ -70,7 +70,8 @@ function animateStrand(container: HTMLElement): Animation[] {
           duration: NUMBER_SNAKE_CLEAR_BEAD_MS / 2,
           delay: getNumberSnakeClearArrivalMs((index + 0.5) / lastOrder),
           easing: MOTION_EASING.enter,
-          fill: "forwards",
+          // 着くまでは完成する前の色で待たせる。最後の姿は、完成した盤面の線の色と同じにする。
+          fill: "backwards",
         },
       ) ?? []
     );
