@@ -50,13 +50,12 @@ const allGames: readonly GameCatalogEntry[] = [
   nurikabeCatalogEntry,
   loopPuzzleCatalogEntry,
   shikakuCatalogEntry,
+  packingPuzzleCatalogEntry,
 ];
 
 export const gameCatalog = allGames.filter(({ homePath }) =>
   isFeatureEnabled(homePath),
 );
-  packingPuzzleCatalogEntry,
-] as const satisfies readonly [GameCatalogEntry, ...GameCatalogEntry[]];
 
 export function findGameCatalogEntry(
   gameId: string,
