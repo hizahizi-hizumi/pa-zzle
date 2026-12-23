@@ -77,6 +77,13 @@ function listEdges(attribute: "data-string" | "data-cross"): number[] {
   );
 }
 
+function listClues(): string[] {
+  return Array.from(
+    getBoard().querySelectorAll("[data-clue-state]"),
+    (clue) => `${clue.textContent}:${clue.getAttribute("data-clue-state")}`,
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
@@ -216,6 +223,12 @@ describe("LoopPuzzleBoard", () => {
 
       expect(clothCount).toBe(2);
       expect(listEdges("data-cross")).toEqual([]);
+    });
+
+    test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿にすること", () => {
+      const clues = listClues();
+
+      expect(clues).toEqual(["3:settled", "1:settled", "0:settled"]);
     });
 
     test("演出を終えたことを伝えること", () => {

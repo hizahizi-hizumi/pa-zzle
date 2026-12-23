@@ -90,10 +90,12 @@ export function LoopPuzzleFigure({
         </g>
       )}
       {clues.map(function renderClue(clue, cell) {
-        const state = status.clueStates[cell] ?? null;
-        if (clue === null || state === null) {
+        const inspectedState = status.clueStates[cell] ?? null;
+        if (clue === null || inspectedState === null) {
           return null;
         }
+        // まわりに × を付けずに解いた 0 だけが、まだ終わっていないように見えないようにする。
+        const state = solved ? "settled" : inspectedState;
         const { x, y } = getCellCenter(board, cell);
         return (
           <text
