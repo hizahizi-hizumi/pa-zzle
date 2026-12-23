@@ -9,12 +9,12 @@
  * 乱数は種を固定した生成器で作るので、同じ版の Chromium と ffmpeg なら同じ音になる。
  * ffmpeg（6.1）と、環境に入っている playwright（NODE_PATH か /opt/node* の全体インストール）が要る。
  *
- * 音（どれも題材の送迎から作り、パーキングジャムの音は使わない）:
- * - `exited`: 車が駐車場を出て待機枠で止まる。軽く走り出す風の音と、枠で止まるタイヤのきゅっ。
+ * 音（どれも木とプラスチックのおもちゃの車から作り、本物の車とパーキングジャムの音は使わない）:
+ * - `exited`: おもちゃの車が転がって待機枠に止まる。車輪のかたかたと、着くときの軽いこつん。
  * - `blocked`: 出せない車を押した。責めない低く短いこつん。進路が塞がれている場合と待機枠が埋まっている場合で同じ。
- * - `boarded-1`〜`boarded-3`: 乗客が1人乗る。シートベルトのかちっ。続けて鳴るので3本を順に回す。
- * - `departed`: 満席の車が出発する。ドアが閉まる軽い音から走り出す。
- * - `cleared`: 全員を送り出した。送迎車の車内チャイムのような3音。クラクションは使わない。
+ * - `boarded-1`〜`boarded-3`: 人形が席に1人はまる。丸く短いぽこっ。続けて鳴るので3本を順に回す。
+ * - `departed`: 満席の車がその場で膨らんで消える。音程が上がり、膨らみきったところで軽くぽんと鳴る。
+ * - `cleared`: 全員を送り出した。おもちゃの鉄琴の4音。
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -217,75 +217,90 @@ async function renderInPage(
     return Array.from(rendered.getChannelData(0));
   }
 
-  /** シートベルトの金具が差さる2つの小さな当たり。`variant` で高さと間をずらす。 */
-  function seatbelt(variant: number) {
-    const pitch = [1, 1.08, 0.94][variant] ?? 1;
-    const gap = [0.024, 0.02, 0.028][variant] ?? 0.024;
-    const metal = [
-      [1, 1],
-      [1.52, 0.4],
-    ] as const;
-    return render(0.08, (context) => {
+  /** 席の穴に人形がはまる、丸く短い音。`variant` で高さをずらす。 */
+  function peg(variant: number) {
+    const pitch = [1, 1.12, 0.92][variant] ?? 1;
+    return render(0.12, (context) => {
       tone(context, {
         start: 0.001,
-        frequency: 3100 * pitch,
-        decaySeconds: 0.012,
-        level: 0.4,
-        partials: metal,
-        attackSeconds: 0.0006,
-      });
-      tone(context, {
-        start: 0.001 + gap,
-        frequency: 2350 * pitch,
-        decaySeconds: 0.02,
+        frequency: 430 * pitch,
+        glideTo: 760 * pitch,
+        decaySeconds: 0.06,
         level: 0.8,
-        partials: metal,
-        attackSeconds: 0.0006,
+        partials: [
+          [1, 1],
+          [2.4, 0.18],
+        ],
+        attackSeconds: 0.002,
       });
       noiseBurst(context, {
-        start: 0.001 + gap,
-        duration: 0.004,
-        frequency: [2600, 2400],
-        q: 4,
+        start: 0.001,
+        duration: 0.008,
+        frequency: [1500, 1000],
+        q: 1.2,
         envelope: [
-          [0.0005, 0.3],
-          [0.004, 0],
+          [0.001, 0.22],
+          [0.008, 0],
         ],
         seed: 21 + variant,
       });
     });
   }
 
-  return {
-    exited: await render(0.36, (context) => {
-      noiseBurst(context, {
-        start: 0,
-        duration: 0.2,
-        frequency: [450, 1000],
-        q: 0.7,
-        envelope: [
-          [0.04, 0.35],
-          [0.14, 0.5],
-          [0.2, 0],
+  /** 車輪のかたかた。`times` の時刻に、`pitches` の高さで小さく当てる。 */
+  function wheelTicks(
+    context: BaseAudioContext,
+    times: readonly number[],
+    pitches: readonly [first: number, last: number],
+    seed: number,
+  ) {
+    for (const [index, start] of times.entries()) {
+      const progress = index / Math.max(1, times.length - 1);
+      const frequency = pitches[0] * (pitches[1] / pitches[0]) ** progress;
+      tone(context, {
+        start,
+        frequency,
+        decaySeconds: 0.022,
+        level: 0.32,
+        partials: [
+          [1, 1],
+          [2.7, 0.3],
         ],
-        seed: 1,
-        type: "lowpass",
+        attackSeconds: 0.001,
       });
-      tone(context, {
-        start: 0,
-        frequency: 70,
-        glideTo: 110,
-        decaySeconds: 0.2,
-        level: 0.25,
-        attackSeconds: 0.04,
+      noiseBurst(context, {
+        start,
+        duration: 0.008,
+        frequency: [frequency * 2.4, frequency * 1.8],
+        q: 1.5,
+        envelope: [
+          [0.001, 0.2],
+          [0.008, 0],
+        ],
+        seed: seed + index,
       });
+    }
+  }
+
+  return {
+    exited: await render(0.55, (context) => {
+      wheelTicks(
+        context,
+        [0, 0.045, 0.088, 0.13, 0.173, 0.218, 0.266, 0.318],
+        [620, 500],
+        40,
+      );
       tone(context, {
-        start: 0.19,
-        frequency: 2300,
-        glideTo: 2000,
-        decaySeconds: 0.05,
-        level: 0.12,
-        attackSeconds: 0.004,
+        start: 0.4,
+        frequency: 330,
+        glideTo: 280,
+        decaySeconds: 0.09,
+        level: 0.7,
+        partials: [
+          [1, 1],
+          [2.6, 0.25],
+        ],
+        attackSeconds: 0.002,
       });
     }),
     blocked: await render(0.2, (context) => {
@@ -313,64 +328,56 @@ async function renderInPage(
         type: "lowpass",
       });
     }),
-    "boarded-1": await seatbelt(0),
-    "boarded-2": await seatbelt(1),
-    "boarded-3": await seatbelt(2),
-    departed: await render(0.5, (context) => {
+    "boarded-1": await peg(0),
+    "boarded-2": await peg(1),
+    "boarded-3": await peg(2),
+    departed: await render(0.45, (context) => {
       tone(context, {
         start: 0,
-        frequency: 95,
-        glideTo: 70,
-        decaySeconds: 0.1,
+        frequency: 300,
+        glideTo: 620,
+        decaySeconds: 0.18,
+        level: 0.4,
+        attackSeconds: 0.05,
+      });
+      tone(context, {
+        start: 0.17,
+        frequency: 700,
+        glideTo: 1050,
+        decaySeconds: 0.09,
         level: 0.7,
+        partials: [
+          [1, 1],
+          [2.4, 0.15],
+        ],
+        attackSeconds: 0.002,
       });
       noiseBurst(context, {
-        start: 0,
-        duration: 0.05,
-        frequency: [700, 300],
-        q: 1,
+        start: 0.17,
+        duration: 0.01,
+        frequency: [2200, 1400],
+        q: 1.2,
         envelope: [
-          [0.003, 0.45],
-          [0.05, 0],
+          [0.001, 0.2],
+          [0.01, 0],
         ],
-        seed: 4,
-        type: "lowpass",
-      });
-      noiseBurst(context, {
-        start: 0.08,
-        duration: 0.22,
-        frequency: [450, 1000],
-        q: 0.7,
-        envelope: [
-          [0.06, 0.3],
-          [0.16, 0.38],
-          [0.22, 0],
-        ],
-        seed: 5,
-        type: "lowpass",
-      });
-      tone(context, {
-        start: 0.08,
-        frequency: 75,
-        glideTo: 130,
-        decaySeconds: 0.22,
-        level: 0.2,
-        attackSeconds: 0.06,
+        seed: 60,
       });
     }),
     cleared: await render(1.1, (context) => {
-      const bell = [
+      const bar = [
         [1, 1],
-        [2, 0.35],
-        [3.01, 0.12],
+        [2.76, 0.22],
+        [5.4, 0.06],
       ] as const;
-      for (const [index, frequency] of [784, 988, 1175].entries()) {
+      for (const [index, frequency] of [784, 988, 1175, 1568].entries()) {
         tone(context, {
-          start: index * 0.1,
+          start: index * 0.095,
           frequency,
-          decaySeconds: 0.26,
-          level: 0.32,
-          partials: bell,
+          decaySeconds: index === 3 ? 0.42 : 0.24,
+          level: 0.3,
+          partials: bar,
+          attackSeconds: 0.002,
         });
       }
     }),

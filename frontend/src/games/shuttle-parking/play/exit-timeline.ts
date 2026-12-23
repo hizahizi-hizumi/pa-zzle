@@ -5,7 +5,7 @@ import type {
   ShuttleParkingWaitingCar,
 } from "@/games/shuttle-parking/puzzle/rules";
 
-/** 駐車場から道路を通って待機枠に着くまで。 */
+/** 駐車場の外周を通って待機枠に着くまで。 */
 export const SHUTTLE_PARKING_EXIT_MS = 420;
 /** 1手で何人も乗ることがあるので、追える範囲で短くする。 */
 export const SHUTTLE_PARKING_BOARD_MS = 170;
@@ -19,7 +19,7 @@ export type ShuttleParkingExitFrame = {
   departingCarId: ShuttleParkingCarId | null;
 };
 
-/** 音と演出をそろえるため、どちらもこの時刻を使う。 */
+/** 早送りしないときの時刻。実際に見せて鳴らす時刻は `exit-schedule.ts` が決める。 */
 export type ShuttleParkingExitTimeline = {
   /** 出す前、待機枠に着いた時、その後は乗車1人ごとと、出発1台の始まりと終わりごとに並べる。 */
   frames: readonly ShuttleParkingExitFrame[];

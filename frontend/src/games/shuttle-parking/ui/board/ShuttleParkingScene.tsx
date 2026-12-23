@@ -25,6 +25,8 @@ type ShuttleParkingSceneProps = {
   lotNoticeSpace?: keyof typeof lotNoticeOverhangs;
   renderCarOverlay?: (carId: ShuttleParkingCarId) => ReactNode;
   clearing?: boolean;
+  /** クリアの演出を見せ終えた後。 */
+  cleared?: boolean;
   onClearAnimationComplete?: () => void;
   /** `fill` は残りの高さに、`figure` は置き場所の幅に合わせる。 */
   layout?: "fill" | "figure";
@@ -63,6 +65,7 @@ export function ShuttleParkingScene({
   lotNoticeSpace = "none",
   renderCarOverlay,
   clearing = false,
+  cleared = false,
   onClearAnimationComplete = ignoreClearAnimationComplete,
   layout = "fill",
 }: ShuttleParkingSceneProps) {
@@ -72,15 +75,11 @@ export function ShuttleParkingScene({
   const lotNoticeOverhang = lotNoticeOverhangs[lotNoticeSpace];
   const lotSide = getFilledLotSide(problem.lot.size, lotNoticeOverhang);
   // すぐ次の車を押せるよう駐車場は今の状態で描き、列と待機枠だけを動きの時刻どおりに進める。
-  const { frame, motion } = useShuttleParkingExitPlayback(
-    operation?.type === "exited"
-      ? {
-          id: operation.id,
-          timeline: operation.timeline,
-          startedAt: operation.startedAt,
-        }
-      : null,
-  );
+  const { frame, departure, motions } =
+    useShuttleParkingExitPlayback(operation);
+  const boardingMotion = motions.find(
+    ({ motion }) => motion.type === "boarding",
+  )?.motion;
   useShuttleParkingClearAnimation(
     lotRef,
     clearing,
@@ -99,6 +98,7 @@ export function ShuttleParkingScene({
         parkedCarIds={state.parkedCarIds}
         operation={operation}
         interactionDisabled={interactionDisabled}
+        cleared={cleared}
         renderCarOverlay={renderCarOverlay}
         onExitCar={onExitCar}
       />
@@ -117,8 +117,8 @@ export function ShuttleParkingScene({
       <ShuttleParkingQueue
         passengers={problem.passengers}
         boardedCount={
-          motion?.type === "boarding"
-            ? motion.passengerIndex + 1
+          boardingMotion?.type === "boarding"
+            ? boardingMotion.passengerIndex + 1
             : (frame?.boardedCount ?? state.boardedCount)
         }
       />
@@ -126,12 +126,12 @@ export function ShuttleParkingScene({
         cars={problem.lot.cars}
         bayCount={problem.bayCount}
         waitingCars={frame?.waitingCars ?? state.waitingCars}
-        departingCarId={frame?.departingCarId ?? null}
-        deadEndNoticeKey={
+        departure={departure}
+        deadEndNotice={
           operation?.type === "blocked" &&
           operation.reason === "dead-end" &&
           operation.id !== openedOperationIdRef.current
-            ? operation.id
+            ? { key: operation.id, bayIndex: state.waitingCars.length }
             : null
         }
         leadingAction={leadingAction}
@@ -158,16 +158,14 @@ export function ShuttleParkingScene({
       ) : (
         <div className="relative z-1 -mt-1.5">{lot}</div>
       )}
-      {operation?.type === "exited" && motion ? (
+      {motions.map(({ key, ...playing }) => (
         <ShuttleParkingTraffic
-          key={`${operation.id}-${motion.startMs}`}
+          key={key}
           lot={problem.lot}
           passengers={problem.passengers}
-          side={operation.side}
-          motion={motion}
-          startedAt={operation.startedAt}
+          {...playing}
         />
-      ) : null}
+      ))}
     </div>
   );
 }

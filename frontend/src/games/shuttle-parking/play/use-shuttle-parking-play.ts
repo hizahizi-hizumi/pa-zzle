@@ -62,7 +62,7 @@ export type ShuttleParkingOperation =
       carId: ShuttleParkingCarId;
       side: ShuttleParkingSide;
       timeline: ShuttleParkingExitTimeline;
-      /** 演出と音は、この時刻から `timeline` の時刻を数える。 */
+      /** 出した時刻（`Date.now()`）。 */
       startedAt: number;
     }
   | ({

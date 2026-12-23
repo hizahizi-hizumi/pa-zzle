@@ -132,7 +132,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
                     frame="outside"
                     outline="rounded"
                     pointer="outside-corner"
-                    ground="dark"
+                    ground="theme"
                   />
                 </span>
               ) : null

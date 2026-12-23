@@ -1,21 +1,25 @@
 import { cleanup, render } from "@testing-library/react";
-import type { ShuttleParkingCapacity } from "@/games/shuttle-parking/puzzle/lot";
 import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
 
 afterEach(cleanup);
 
+function listSeats(container: HTMLElement): (string | null)[] {
+  return [...container.querySelectorAll("[data-seat]")].map((seat) =>
+    seat.getAttribute("data-seat"),
+  );
+}
+
 describe("ShuttleParkingCarBody", () => {
-  test("駐車場の車は、屋根に定員の数字を書き、座席を見せないこと", () => {
+  test("駐車場の車は、定員の数だけ空いた席を見せること", () => {
     const { container } = render(
       <ShuttleParkingCarBody
         car={{ capacity: 4, color: "a" }}
         front="top"
-        roof={{ type: "closed" }}
+        place={{ type: "lot" }}
       />,
     );
 
-    expect(container.querySelector("[data-capacity]")?.textContent).toBe("4");
-    expect(container.querySelectorAll("[data-seat]")).toHaveLength(0);
+    expect(listSeats(container)).toEqual(["empty", "empty", "empty", "empty"]);
   });
 
   test.each([
@@ -27,20 +31,13 @@ describe("ShuttleParkingCarBody", () => {
     (capacity, seatedCount, expected) => {
       const { container } = render(
         <ShuttleParkingCarBody
-          car={{
-            capacity: capacity satisfies ShuttleParkingCapacity,
-            color: "a",
-          }}
+          car={{ capacity, color: "a" }}
           front="right"
-          roof={{ type: "open", seatedCount }}
+          place={{ type: "bay", seatedCount }}
         />,
       );
 
-      expect(
-        [...container.querySelectorAll("[data-seat]")].map((seat) =>
-          seat.getAttribute("data-seat"),
-        ),
-      ).toEqual(expected);
+      expect(listSeats(container)).toEqual(expected);
     },
   );
 });

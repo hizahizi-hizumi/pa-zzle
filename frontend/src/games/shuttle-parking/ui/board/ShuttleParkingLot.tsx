@@ -4,33 +4,31 @@ import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-na
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import {
   listShuttleParkingCarExitSides,
-  SHUTTLE_PARKING_SIDES,
   type ShuttleParkingCar,
   type ShuttleParkingCarId,
   type ShuttleParkingLot as ShuttleParkingLotDefinition,
   type ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
 import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
-import { ShuttleParkingClearLights } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearLights";
-import { ShuttleParkingFloor } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingFloor";
+import { ShuttleParkingClearCrowd } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearCrowd";
 import {
+  SHUTTLE_PARKING_FLOOR_CLASS_NAME,
   shuttleParkingColorNames,
-  shuttleParkingColorPaints,
 } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 import { playRejectionShake, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import "@/games/shuttle-parking/ui/board/shuttle-parking-board.css";
 
 type ShuttleParkingLotProps = {
   lot: ShuttleParkingLotDefinition;
   parkedCarIds: readonly ShuttleParkingCarId[];
   operation: ShuttleParkingOperation | null;
   interactionDisabled: boolean;
+  cleared: boolean;
   renderCarOverlay?: (carId: ShuttleParkingCarId) => ReactNode;
   onExitCar: (carId: ShuttleParkingCarId) => void;
 };
 
-/** 駐車場の外周に取る帯の幅。出口の側は道路を描き、ほかの側は空ける。 */
+/** 駐車場の外周に取る、車が通る帯の幅。 */
 export const SHUTTLE_PARKING_ROAD_BAND_CELLS = 0.5;
 const roadBandCells = SHUTTLE_PARKING_ROAD_BAND_CELLS;
 
@@ -46,22 +44,10 @@ function getCarBox(car: ShuttleParkingCar, size: number): CSSProperties {
     top: toPercent(roadBandCells + car.row, size),
     width: toPercent(columns, size),
     height: toPercent(rows, size),
+    // 押したときと塞いでいるときの縁を、車体の丸みに合わせる。
+    borderRadius: `${30 / columns}% / ${30 / rows}%`,
   };
 }
-
-const sideBandClassNames = {
-  top: "inset-x-(--band) top-0 h-(--band)",
-  right: "inset-y-(--band) right-0 w-(--band)",
-  bottom: "inset-x-(--band) bottom-0 h-(--band)",
-  left: "inset-y-(--band) left-0 w-(--band)",
-} as const satisfies Record<ShuttleParkingSide, string>;
-
-const exitArrowRotations = {
-  top: "rotate-0",
-  right: "rotate-90",
-  bottom: "rotate-180",
-  left: "-rotate-90",
-} as const satisfies Record<ShuttleParkingSide, string>;
 
 function findFront(
   lot: ShuttleParkingLotDefinition,
@@ -100,7 +86,7 @@ function createBlockerKeyframes(element: HTMLElement): {
   flash: Keyframe[];
   still: Keyframe[];
 } {
-  // 小さいマスで隣の車の数字を隠さないよう、縁の太さを車の幅に合わせる。
+  // 小さいマスで隣の車の席を隠さないよう、縁の太さを車の幅に合わせる。
   const width = Math.min(element.offsetWidth, element.offsetHeight);
   const line = Math.min(3, Math.max(2, width * 0.08));
   const halo = line * 2;
@@ -168,6 +154,7 @@ export function ShuttleParkingLot({
   parkedCarIds,
   operation,
   interactionDisabled,
+  cleared,
   renderCarOverlay,
   onExitCar,
 }: ShuttleParkingLotProps) {
@@ -176,10 +163,7 @@ export function ShuttleParkingLot({
   const shownOperationIdRef = useRef(operation?.id ?? null);
   const blockerFlashesRef = useRef<Animation[]>([]);
   const carRefs = useRef(new Map<ShuttleParkingCarId, HTMLElement>());
-  const band = toPercent(roadBandCells, lot.size);
-  const clearLightFills = [...new Set(lot.cars.map(({ color }) => color))].map(
-    (color) => shuttleParkingColorPaints[color].light,
-  );
+  const colors = [...new Set(lot.cars.map(({ color }) => color))];
   // Tab で盤面を左上から行ごとに進めるようにする。
   const readingOrder = lot.cars
     .map((_, carId) => carId)
@@ -237,53 +221,23 @@ export function ShuttleParkingLot({
       data-lot=""
       aria-label={`${SHUTTLE_PARKING_DISPLAY_NAME}の駐車場`}
       className="relative aspect-square w-full touch-manipulation select-none font-sans"
-      style={{ "--band": band } as CSSProperties}
     >
       <div
         aria-hidden="true"
-        className="shuttle-parking-asphalt absolute rounded-b-md"
-        style={{
-          top: lot.openSides.includes("top") ? 0 : band,
-          right: lot.openSides.includes("right") ? 0 : band,
-          bottom: lot.openSides.includes("bottom") ? 0 : band,
-          left: lot.openSides.includes("left") ? 0 : band,
-        }}
+        className={cn(
+          "absolute inset-0 rounded-[12px]",
+          SHUTTLE_PARKING_FLOOR_CLASS_NAME,
+        )}
       />
-      {SHUTTLE_PARKING_SIDES.filter((side) => lot.openSides.includes(side)).map(
-        (side) => (
-          <div
-            key={side}
-            aria-hidden="true"
-            className={cn(
-              "absolute flex items-center justify-around",
-              sideBandClassNames[side],
-              (side === "left" || side === "right") && "flex-col",
-            )}
-          >
-            {Array.from({ length: lot.size }, (_, index) => (
-              <svg
-                // biome-ignore lint/suspicious/noArrayIndexKey: 印は位置で決まる
-                key={index}
-                viewBox="0 0 10 10"
-                className={cn(
-                  "max-h-3 max-w-3 fill-white/55",
-                  exitArrowRotations[side],
-                )}
-                style={
-                  side === "left" || side === "right"
-                    ? { width: "60%", height: "auto" }
-                    : { height: "60%", width: "auto" }
-                }
-              >
-                <path d="M5 1.5 9 8H1Z" />
-              </svg>
-            ))}
-          </div>
-        ),
-      )}
-      <div className="absolute" style={{ inset: band }}>
-        <ShuttleParkingFloor size={lot.size} />
-        <ShuttleParkingClearLights size={lot.size} fills={clearLightFills} />
+      <div
+        className="absolute"
+        style={{ inset: toPercent(roadBandCells, lot.size) }}
+      >
+        <ShuttleParkingClearCrowd
+          size={lot.size}
+          colors={colors}
+          shown={cleared}
+        />
       </div>
       {readingOrder.map((carId) => {
         const car = lot.cars[carId]!;
@@ -300,14 +254,14 @@ export function ShuttleParkingLot({
             data-car-id={carId}
             aria-label={describeCar(car, front)}
             disabled={interactionDisabled}
-            className="absolute flex cursor-pointer items-center justify-center rounded-[0.5rem] outline-2 outline-transparent outline-offset-[-1px] focus-visible:z-1 focus-visible:outline-white enabled:active:z-1 enabled:active:outline-white enabled:active:brightness-115 disabled:cursor-default"
+            className="absolute flex cursor-pointer items-center justify-center outline-2 outline-transparent outline-offset-[-1px] focus-visible:z-1 focus-visible:outline-foreground enabled:active:z-1 enabled:active:outline-foreground enabled:active:brightness-115 disabled:cursor-default"
             style={getCarBox(car, lot.size)}
             {...getTapHandlers(() => onExitCar(carId))}
           >
             <ShuttleParkingCarBody
               car={car}
               front={front}
-              roof={{ type: "closed" }}
+              place={{ type: "lot" }}
             />
             {renderCarOverlay?.(carId)}
           </button>

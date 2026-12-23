@@ -126,6 +126,7 @@ export function GoalPlayback() {
             interactionDisabled
             onExitCar={() => {}}
             clearing={!skipped && !settled && step === lastStep}
+            cleared={settled}
             onClearAnimationComplete={finishClearing}
             layout="figure"
           />

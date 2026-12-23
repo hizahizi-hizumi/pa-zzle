@@ -5,10 +5,7 @@ import type {
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
 
 /** ある時点から次の時点までに、離れた場所へ移るもの。 */
-export type ShuttleParkingExitMotion = {
-  startMs: number;
-  durationMs: number;
-} & (
+export type ShuttleParkingExitMotion =
   | { type: "driving"; carId: ShuttleParkingCarId; bayIndex: number }
   | {
       type: "boarding";
@@ -16,8 +13,7 @@ export type ShuttleParkingExitMotion = {
       carId: ShuttleParkingCarId;
       bayIndex: number;
       seat: number;
-    }
-);
+    };
 
 export function findShuttleParkingExitMotion(
   timeline: ShuttleParkingExitTimeline,
@@ -25,12 +21,10 @@ export function findShuttleParkingExitMotion(
 ): ShuttleParkingExitMotion | null {
   const next = timeline.frames[timeline.frames.indexOf(frame) + 1];
   if (!next) return null;
-  const span = { startMs: frame.atMs, durationMs: next.atMs - frame.atMs };
-  if (span.durationMs <= 0) return null;
+  if (next.atMs <= frame.atMs) return null;
   if (next.waitingCars.length > frame.waitingCars.length) {
     const bayIndex = frame.waitingCars.length;
     return {
-      ...span,
       type: "driving",
       carId: next.waitingCars[bayIndex]!.carId,
       bayIndex,
@@ -43,7 +37,6 @@ export function findShuttleParkingExitMotion(
     );
     const { carId, seatedCount } = frame.waitingCars[bayIndex]!;
     return {
-      ...span,
       type: "boarding",
       passengerIndex: frame.boardedCount,
       carId,

@@ -1,4 +1,5 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
+import type { ShuttleParkingExitedOperation } from "@/games/shuttle-parking/play/exit-schedule";
 import {
   createShuttleParkingExitTimeline,
   SHUTTLE_PARKING_EXIT_MS,
@@ -21,6 +22,10 @@ const timeline = createShuttleParkingExitTimeline(
   ],
 );
 
+function createOperation(startedAt: number): ShuttleParkingExitedOperation {
+  return { id: 1, type: "exited", carId: 0, side: "top", timeline, startedAt };
+}
+
 describe("useShuttleParkingExitPlayback", () => {
   describe("動かせる環境の場合", () => {
     beforeEach(() => {
@@ -32,7 +37,7 @@ describe("useShuttleParkingExitPlayback", () => {
 
     test("出す前の姿から始め、時刻どおりに進み、終えたら今の状態に戻すこと", () => {
       const { result } = renderHook(() =>
-        useShuttleParkingExitPlayback({ id: 1, timeline, startedAt: 10_000 }),
+        useShuttleParkingExitPlayback(createOperation(10_000)),
       );
       const first = result.current.frame;
       act(() => {
@@ -50,7 +55,7 @@ describe("useShuttleParkingExitPlayback", () => {
 
     test("途中で時計が戻っても、最後には今の状態に戻すこと", () => {
       const { result } = renderHook(() =>
-        useShuttleParkingExitPlayback({ id: 1, timeline, startedAt: 10_000 }),
+        useShuttleParkingExitPlayback(createOperation(10_000)),
       );
       act(() => {
         vi.advanceTimersByTime(timeline.durationMs - 1);
@@ -70,11 +75,9 @@ describe("useShuttleParkingExitPlayback", () => {
 
     test("作り直しても、出庫した時刻からの続きを見せること", () => {
       const { result } = renderHook(() =>
-        useShuttleParkingExitPlayback({
-          id: 1,
-          timeline,
-          startedAt: 10_000 - SHUTTLE_PARKING_EXIT_MS,
-        }),
+        useShuttleParkingExitPlayback(
+          createOperation(10_000 - SHUTTLE_PARKING_EXIT_MS),
+        ),
       );
 
       expect(result.current.frame).toBe(timeline.frames[1]);
@@ -82,11 +85,7 @@ describe("useShuttleParkingExitPlayback", () => {
 
     test("時計が出庫した時刻より前に戻ったら、待たずに今の状態を見せること", () => {
       const { result } = renderHook(() =>
-        useShuttleParkingExitPlayback({
-          id: 1,
-          timeline,
-          startedAt: 10_000 + 3_600_000,
-        }),
+        useShuttleParkingExitPlayback(createOperation(10_000 + 3_600_000)),
       );
 
       expect(result.current.frame).toBeNull();
@@ -103,11 +102,7 @@ describe("useShuttleParkingExitPlayback", () => {
 
     test("動かさずに今の状態を見せること", () => {
       const { result } = renderHook(() =>
-        useShuttleParkingExitPlayback({
-          id: 1,
-          timeline,
-          startedAt: Date.now(),
-        }),
+        useShuttleParkingExitPlayback(createOperation(Date.now())),
       );
 
       expect(result.current.frame).toBeNull();

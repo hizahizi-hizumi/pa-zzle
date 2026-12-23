@@ -5,12 +5,12 @@ import {
   prefersReducedMotion,
 } from "@/lib/motion";
 
-/** 盤面が広くても、照らし終えるまでの長さを変えない。 */
+/** 盤面が広くても、全員が現れるまでの長さを変えない。 */
 const clearSweepMs = 420;
-const clearLightMs = 460;
-const clearHoldMs = 160;
-/** 動きを減らす設定で、照らし終えた姿を見せておく長さ。 */
-const reducedMotionClearMs = 700;
+const clearHopMs = 420;
+/** 全員が並んだ姿を見せておく長さ。 */
+const clearHoldMs = 420;
+const reducedMotionClearMs = 900;
 
 export function useShuttleParkingClearAnimation(
   targetRef: RefObject<HTMLElement | null>,
@@ -20,26 +20,29 @@ export function useShuttleParkingClearAnimation(
 ): void {
   useEffect(() => {
     if (!clearing || !departureShown) return;
-    const lights = [
-      ...(targetRef.current?.querySelectorAll("[data-clear-light]") ?? []),
-    ].filter((light) => typeof light.animate === "function");
+    const groups = [
+      ...(targetRef.current?.querySelectorAll("[data-clear-group]") ?? []),
+    ].filter((group) => typeof group.animate === "function");
     if (prefersReducedMotion()) {
-      for (const light of lights) {
-        light.animate(
-          [{ opacity: 0.95 }, { opacity: 0.95 }],
-          reducedMotionClearMs,
-        );
+      for (const group of groups) {
+        group.animate([{ opacity: 1 }, { opacity: 1 }], reducedMotionClearMs);
       }
     }
     return playAnimations({
       animate: () =>
-        lights.map((light, step) =>
-          light.animate(
-            [{ opacity: 0 }, { opacity: 0.95, offset: 0.4 }, { opacity: 0 }],
+        groups.map((group, step) =>
+          group.animate(
+            // 長さの単位は、盤面の1マス。
+            [
+              { opacity: 0, transform: "translateY(0.3px)" },
+              { opacity: 1, transform: "translateY(-0.2px)", offset: 0.5 },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
             {
-              duration: clearLightMs,
-              delay: (step / lights.length) * clearSweepMs,
+              duration: clearHopMs,
+              delay: (step / groups.length) * clearSweepMs,
               easing: MOTION_EASING.standard,
+              fill: "forwards",
             },
           ),
         ),

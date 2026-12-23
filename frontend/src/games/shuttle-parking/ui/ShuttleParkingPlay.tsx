@@ -111,6 +111,7 @@ export function ShuttleParkingPlay({
           leadingAction={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
           lotNotice={isStuck ? <ShuttleParkingStuckNotice /> : null}
           clearing={progress === "clearing"}
+          cleared={progress === "result"}
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>

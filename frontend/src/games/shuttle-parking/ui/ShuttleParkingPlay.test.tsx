@@ -136,7 +136,7 @@ describe("ShuttleParkingPlay", () => {
   });
 
   test("乗客の列を先頭から読み上げること", () => {
-    const queue = screen.getByRole("list", { name: /^乗客の列/ });
+    const queue = screen.getByRole("img", { name: /^乗客の列/ });
 
     expect(queue.getAttribute("aria-label")).toBe(
       "乗客の列 残り6人 先頭から 青 赤 青 赤 青 青",

@@ -5,27 +5,29 @@ import type {
   ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
 import type { ShuttleParkingExitMotion } from "@/games/shuttle-parking/ui/board/exit-motion";
-import { SHUTTLE_PARKING_BAY_PADDING_PX } from "@/games/shuttle-parking/ui/board/ShuttleParkingBays";
+import { fastForwardAnimation } from "@/games/shuttle-parking/ui/board/fast-forward";
 import {
-  getOpenCarSize,
+  getBayCarSize,
   ShuttleParkingCarBody,
 } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
 import { SHUTTLE_PARKING_ROAD_BAND_CELLS } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
-import { shuttleParkingColorPaints } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+import { ShuttleParkingPerson } from "@/games/shuttle-parking/ui/board/ShuttleParkingPerson";
+import { getShuttleParkingSeatLanding } from "@/games/shuttle-parking/ui/board/seat-landing";
 import { MOTION_EASING } from "@/lib/motion";
 
 type ShuttleParkingTrafficProps = {
   lot: ShuttleParkingLot;
   passengers: readonly ShuttleParkingColor[];
+  motion: ShuttleParkingExitMotion;
   /** 走る車が出ていく側の辺。 */
   side: ShuttleParkingSide;
-  motion: ShuttleParkingExitMotion;
-  /** 出庫の `Date.now()` の時刻。開き直しても続きから動かすために使う。 */
-  startedAt: number;
+  /** `Date.now()` の時刻。続けて車を出すと、動きの途中で終わりが早まる。 */
+  startTime: number;
+  endTime: number;
 };
 
 type Box = { x: number; y: number; width: number; height: number };
-type Stop = { x: number; y: number; transform?: string };
+type Stop = { x: number; y: number; transform?: string; clipPath?: string };
 
 /** 場面の左上を原点とした、中心と大きさ。 */
 function measure(scene: HTMLElement, element: Element): Box {
@@ -50,11 +52,46 @@ function createRouteKeyframes(stops: readonly Stop[]): Keyframe[] {
     );
   }
   const total = travelled.at(-1)! || 1;
-  return stops.map(({ x, y, transform = "" }, index) => ({
+  return stops.map(({ x, y, transform = "", clipPath = "none" }, index) => ({
     offset: index === stops.length - 1 ? 1 : travelled[index]! / total,
     opacity: 1,
+    clipPath,
     transform: `translate(${x}px, ${y}px) translate(-50%, -50%) ${transform}`,
   }));
+}
+
+/** 場面の左右にある余白のうち、曲がる車がはみ出してよい幅。 */
+const TURN_OVERHANG_PX = 6;
+
+/** 右へ出た車が上を向くまで。向きごとの横幅から、画面の右端で切れない位置を求める。 */
+function listRightTurnStops({
+  start,
+  width,
+  height,
+  right,
+  roadY,
+}: {
+  start: { x: number; y: number };
+  width: number;
+  height: number;
+  right: number;
+  roadY: number;
+}): Stop[] {
+  return [0, 22.5, 45, 67.5, 90]
+    .map((degrees) => {
+      const angle = (degrees * Math.PI) / 180;
+      const halfSpan = (width * Math.cos(angle) + height * Math.sin(angle)) / 2;
+      return {
+        x: right + TURN_OVERHANG_PX - halfSpan,
+        y: Math.max(roadY, start.y - (width / 2) * Math.sin(angle)),
+        transform: `rotate(${-degrees}deg) scale(1, 1)`,
+      };
+    })
+    .concat({
+      x: right + TURN_OVERHANG_PX - height / 2,
+      y: roadY,
+      transform: "rotate(-90deg) scale(1, 1)",
+    });
 }
 
 function planDrive(
@@ -81,36 +118,36 @@ function planDrive(
     y: top + cell * (SHUTTLE_PARKING_ROAD_BAND_CELLS + car.row) + height / 2,
   };
   const roadY = top + (cell * SHUTTLE_PARKING_ROAD_BAND_CELLS) / 2;
-  const roadX = right - (cell * SHUTTLE_PARKING_ROAD_BAND_CELLS) / 2;
-  const parked = getOpenCarSize({
-    width: bay.width - SHUTTLE_PARKING_BAY_PADDING_PX.x * 2,
-    height: bay.height - SHUTTLE_PARKING_BAY_PADDING_PX.y * 2,
-  });
+  const parked = getBayCarSize(bay);
   // 待機枠では必ず右を向く。
+  const parkedScale = horizontal
+    ? `scale(${parked.length / width}, ${parked.width / height})`
+    : `scale(${parked.width / width}, ${parked.length / height})`;
   const arrival: Stop = {
     x: bay.x,
     y: bay.y,
-    transform: horizontal
-      ? `rotate(0deg) scale(${parked.length / width}, ${parked.width / height})`
-      : `rotate(90deg) scale(${parked.width / width}, ${parked.length / height})`,
+    transform: `rotate(${horizontal ? 0 : 90}deg) ${parkedScale}`,
   };
+  const straight: Stop = { ...start, transform: "rotate(0deg) scale(1, 1)" };
   const stops: Stop[] =
     side === "right"
       ? [
-          { ...start, transform: "rotate(0deg) scale(1, 1)" },
-          { x: roadX, y: start.y, transform: "rotate(0deg) scale(1, 1)" },
-          { x: roadX, y: roadY, transform: "rotate(-90deg) scale(1, 1)" },
+          straight,
+          ...listRightTurnStops({ start, width, height, right, roadY }),
           { x: bay.x, y: roadY, transform: "rotate(-90deg) scale(1, 1)" },
           arrival,
         ]
       : [
-          { ...start, transform: "rotate(0deg) scale(1, 1)" },
+          straight,
           { x: start.x, y: roadY, transform: "rotate(0deg) scale(1, 1)" },
-          {
-            x: bay.x,
-            y: roadY,
-            transform: `rotate(${bay.x > start.x ? 90 : 0}deg) scale(1, 1)`,
-          },
+          // 横を向く間に画面の端からはみ出さないよう、着くときの長さへ縮めながら曲がる。
+          bay.x > start.x
+            ? {
+                x: bay.x,
+                y: roadY,
+                transform: `rotate(90deg) ${parkedScale}`,
+              }
+            : { x: bay.x, y: roadY, transform: "rotate(0deg) scale(1, 1)" },
           arrival,
         ];
   return {
@@ -118,6 +155,9 @@ function planDrive(
     keyframes: createRouteKeyframes(stops),
   };
 }
+
+/** 列から席へ、跳んで乗り込む高さ。場面の上の余白からはみ出さない高さにする。 */
+const BOARDING_HOP_PX = 4;
 
 function planBoarding(
   scene: HTMLElement,
@@ -130,46 +170,47 @@ function planBoarding(
   const seat = car?.querySelectorAll("[data-seat]")[motion.seat];
   const bayElement = scene.querySelector(`[data-bay="${motion.bayIndex}"]`);
   if (!passenger || !car || !seat || !bayElement) return null;
-  // 列を離れた乗客の頭は小さい跡に変わっているので、頭のあった場所を枠から求める。
-  const slot = measure(scene, passenger);
-  const head = {
-    x: slot.x,
-    y: slot.y - slot.height / 2 + slot.width / 2,
-    size: slot.width,
-  };
+  const from = measure(scene, passenger);
   const bay = measure(scene, bayElement);
   // 車は左へ詰める動きの途中のことがあるので、着く先は動かない枠から求める。
   const carBox = measure(scene, car);
   const seatBox = measure(scene, seat);
+  const landing = getShuttleParkingSeatLanding(from, seatBox.width / 2);
   const to = {
     x: bay.x + seatBox.x - carBox.x,
-    y: bay.y + seatBox.y - carBox.y,
+    y: bay.y + seatBox.y - carBox.y + landing.offsetY,
+    transform: `scale(${landing.scale})`,
+    // 席の穴に沈み、肩から下を見せない。
+    clipPath: "inset(0 0 40% 0)",
   };
-  const size = Math.min(seatBox.width, seatBox.height);
   return {
-    size: { ...head, width: size, height: size },
+    size: from,
     keyframes: createRouteKeyframes([
+      from,
       {
-        x: head.x,
-        y: head.y,
-        transform: `scale(${head.size / size})`,
+        x: (from.x + to.x) / 2,
+        y: Math.min(from.y, to.y) - BOARDING_HOP_PX,
+        transform: "scale(1.2)",
+        clipPath: "inset(0 0 0% 0)",
       },
-      { ...to, transform: "scale(1)" },
+      to,
     ]),
   };
 }
 
-/** 車が道路を通って待機枠へ入る動きと、乗客が列から席へ移る動きを、場面全体に重ねて描く。 */
+/** 車が駐車場の外周を通って待機枠へ入る動きと、乗客が列から席へ移る動きを、場面全体に重ねて描く。 */
 export function ShuttleParkingTraffic({
   lot,
   passengers,
-  side,
   motion,
-  startedAt,
+  side,
+  startTime,
+  endTime,
 }: ShuttleParkingTrafficProps) {
   const travellerRef = useRef<HTMLSpanElement>(null);
+  const animationRef = useRef<Animation | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 1つの動きにつき1度だけ動かす。別の動きは key で作り直す
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 1つの動きにつき1度だけ作る。別の動きは key で作り直す
   useLayoutEffect(() => {
     const traveller = travellerRef.current;
     const scene = traveller?.closest<HTMLElement>("[data-scene]");
@@ -182,23 +223,22 @@ export function ShuttleParkingTraffic({
     traveller.style.width = `${plan.size.width}px`;
     traveller.style.height = `${plan.size.height}px`;
     const animation = traveller.animate(plan.keyframes, {
-      duration: motion.durationMs,
+      duration: endTime - startTime,
       easing: MOTION_EASING.standard,
       fill: "forwards",
     });
-    animation.currentTime = Math.max(
-      0,
-      Date.now() - startedAt - motion.startMs,
-    );
+    animation.currentTime = Math.max(0, Date.now() - startTime);
+    animationRef.current = animation;
     return () => animation.cancel();
   }, []);
 
-  const paint =
-    shuttleParkingColorPaints[
-      motion.type === "driving"
-        ? lot.cars[motion.carId]!.color
-        : passengers[motion.passengerIndex]!
-    ];
+  // 次の車を出して終わりが早まったら、今の位置から早送りする。
+  useLayoutEffect(() => {
+    if (animationRef.current) {
+      fastForwardAnimation(animationRef.current, endTime);
+    }
+  }, [endTime]);
+
   return (
     <span
       aria-hidden="true"
@@ -213,19 +253,13 @@ export function ShuttleParkingTraffic({
           <ShuttleParkingCarBody
             car={lot.cars[motion.carId]!}
             front={side}
-            roof={{ type: "closed" }}
+            place={{ type: "lot" }}
           />
         ) : (
-          <svg viewBox="0 0 20 20" className="block size-full overflow-visible">
-            <circle
-              cx="10"
-              cy="10"
-              r="9"
-              fill={paint.light}
-              stroke="#ffffff"
-              strokeWidth="2.5"
-            />
-          </svg>
+          <ShuttleParkingPerson
+            color={passengers[motion.passengerIndex]!}
+            className="block size-full"
+          />
         )}
       </span>
     </span>
