@@ -311,22 +311,16 @@ function fadeOutTail(samples: Float32Array): Float32Array {
   });
 }
 
-/** 50ms 窓の最大 RMS（dBFS）。窓は 12.5ms ずつずらす。 */
+/** 50ms の窓を1標本ずつ動かした RMS の最大（dBFS）。50ms 以下の音は全体の RMS にする。 */
 function measureLoudness(samples: Float32Array): number {
-  const window = Math.round(0.05 * SAMPLE_RATE);
-  const step = Math.round(window / 4);
+  const window = Math.min(samples.length, Math.round(0.05 * SAMPLE_RATE));
+  let power = 0;
   let maxPower = 0;
-  for (
-    let start = 0;
-    start < Math.max(1, samples.length - window);
-    start += step
-  ) {
-    let power = 0;
-    const end = Math.min(samples.length, start + window);
-    for (let index = start; index < end; index += 1) {
-      power += (samples[index] ?? 0) ** 2;
+  for (const [index, sample] of samples.entries()) {
+    power += sample ** 2 - (samples[index - window] ?? 0) ** 2;
+    if (index >= window - 1) {
+      maxPower = Math.max(maxPower, power / window);
     }
-    maxPower = Math.max(maxPower, power / window);
   }
   return 10 * Math.log10(maxPower + 1e-15);
 }
