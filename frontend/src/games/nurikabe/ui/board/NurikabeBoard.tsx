@@ -34,6 +34,9 @@ import {
   listEnteredCells,
 } from "@/games/nurikabe/ui/board/pointer-cells";
 import { nurikabeSceneColorClassName } from "@/games/nurikabe/ui/nurikabe-scene-colors";
+import { WallArt } from "@/games/nurikabe/ui/prototype/WallArt";
+import { wallColorStyles } from "@/games/nurikabe/ui/prototype/wall-worlds";
+import { useWorld } from "@/games/nurikabe/ui/prototype/world";
 import { cn } from "@/lib/utils";
 
 export type NurikabeTouchScrollLock = "board" | "none";
@@ -93,6 +96,7 @@ export function NurikabeBoard({
   onEndStroke,
   onCancelStroke,
 }: NurikabeBoardProps) {
+  const world = useWorld();
   const gardenRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const strokeRef = useRef<PointerStroke | null>(null);
@@ -248,14 +252,27 @@ export function NurikabeBoard({
         "relative size-full shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [container-type:inline-size]",
         nurikabeSceneColorClassName,
       )}
+      style={world === "now" ? undefined : wallColorStyles[world]}
     >
-      <NurikabeGarden
-        width={width}
-        height={height}
-        cells={cells}
-        closedIslands={closedIslands}
-        solved={solved}
-      />
+      {world === "now" ? (
+        <NurikabeGarden
+          width={width}
+          height={height}
+          cells={cells}
+          closedIslands={closedIslands}
+          solved={solved}
+        />
+      ) : (
+        <WallArt
+          world={world}
+          width={width}
+          height={height}
+          cells={cells}
+          closedIslands={closedIslands}
+          solved={solved}
+          bloomSteps={bloomSteps}
+        />
+      )}
       <div
         ref={boardRef}
         role="group"

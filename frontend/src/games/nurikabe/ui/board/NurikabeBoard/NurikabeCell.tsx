@@ -12,6 +12,8 @@ import {
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import { ClueStone } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueStone";
 import { MossBlooms } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/MossBlooms";
+import { WallClue } from "@/games/nurikabe/ui/prototype/WallClue";
+import { useWorld } from "@/games/nurikabe/ui/prototype/world";
 import { cn } from "@/lib/utils";
 
 type NurikabeCellProps = {
@@ -61,6 +63,7 @@ export function NurikabeCell({
   onPress,
   onFocus,
 }: NurikabeCellProps) {
+  const world = useWorld();
   const { row, column } = getNurikabeCellPosition(width, cellIndex);
   const { cell, clue, violating } = view;
   return (
@@ -94,18 +97,29 @@ export function NurikabeCell({
           />
         </span>
       ) : null}
-      {bloomStep === null ? null : <MossBlooms step={bloomStep} />}
+      {bloomStep === null || (world !== "now" && world !== "yard") ? null : (
+        <MossBlooms step={bloomStep} />
+      )}
       {clue === null ? null : (
         <span
           aria-hidden="true"
           {...{ [CLUE_ATTRIBUTE]: "" }}
           className="relative flex size-full items-center justify-center"
         >
-          <ClueStone
-            clue={clue}
-            violating={violating}
-            onMoss={inClosedIsland}
-          />
+          {world !== "now" && world !== "yard" ? (
+            <WallClue
+              world={world}
+              clue={clue}
+              violating={violating}
+              closed={inClosedIsland}
+            />
+          ) : (
+            <ClueStone
+              clue={clue}
+              violating={violating}
+              onMoss={inClosedIsland}
+            />
+          )}
         </span>
       )}
       {clue === null && cell === "island" && !solved ? (
