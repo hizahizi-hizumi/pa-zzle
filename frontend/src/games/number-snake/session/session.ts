@@ -39,11 +39,8 @@ type NumberSnakeTraceStop = NumberSnakeTraceHead & {
 type NumberSnakeTrace = {
   /** 始めたマスから先端まで、通ったマスの順。 */
   stops: readonly NumberSnakeTraceStop[];
-  /**
-   * 盤面を初めて変える前の `judgments`。まだ変えていなければ `null`。
-   * 盤面を変えたなぞりは、履歴の1件として待った1回で戻る。
-   */
-  previousJudgments: NumberSnakeJudgments | null;
+  /** 盤面を変えて履歴に入ったか。入ったなぞりは、待った1回で全部戻る。 */
+  recorded: boolean;
 };
 
 export type NumberSnakeSession = GameSession<
@@ -106,21 +103,20 @@ function applyNumbers(
   operatedAt: number,
 ): NumberSnakeSession {
   const { size } = session.problem.board;
-  const previousJudgments = (trace && session.trace?.previousJudgments) ?? null;
-  const continuesOperation = previousJudgments !== null;
+  const continuesTrace = Boolean(trace && session.trace?.recorded);
   const judgments = recordNumberSnakeNumbersChange(session.judgments, {
     size,
     before: session.puzzleState,
     after: numbers,
-    continuesOperation,
+    undone: false,
   });
   const next: NumberSnakeSession = {
     ...session,
     puzzleState: numbers,
     selectedNumber,
-    inputCount: session.inputCount + (continuesOperation ? 0 : 1),
+    inputCount: session.inputCount + (continuesTrace ? 0 : 1),
     judgments,
-    history: continuesOperation
+    history: continuesTrace
       ? session.history
       : [
           ...session.history,
@@ -129,9 +125,7 @@ function applyNumbers(
             selectedNumber: session.selectedNumber,
           },
         ],
-    trace: trace
-      ? { ...trace, previousJudgments: previousJudgments ?? session.judgments }
-      : null,
+    trace: trace ? { ...trace, recorded: true } : null,
   };
   return isNumberSnakeSolved(size, numbers)
     ? {
@@ -244,7 +238,7 @@ export function beginNumberSnakeSessionTrace(
   if (number !== null) {
     const trace = {
       stops: [{ number, cellIndex, placed: false }],
-      previousJudgments: null,
+      recorded: false,
     };
     return selectNumberNear(
       { ...session, trace },
@@ -262,7 +256,7 @@ export function beginNumberSnakeSessionTrace(
     ? session
     : placeSelectedNumber({ ...session, trace: null }, cellIndex, operatedAt, {
         stops: [{ number: selectedNumber, cellIndex, placed: true }],
-        previousJudgments: null,
+        recorded: false,
       });
 }
 
@@ -326,7 +320,7 @@ function retreatTrace(
     },
     operatedAt,
   );
-  // 始める前の盤面まで引き戻したなぞりは、何も変えなかったものとして履歴と回数に残さない。
+  // 始める前の盤面まで引き戻したなぞりは、待ったで戻すものが無いので履歴に残さない。
   return hasSameNumbers(
     retreated.puzzleState,
     retreated.history.at(-1)?.puzzleState,
@@ -335,8 +329,7 @@ function retreatTrace(
         ...retreated,
         history: retreated.history.slice(0, -1),
         inputCount: retreated.inputCount - 1,
-        judgments: trace.previousJudgments ?? retreated.judgments,
-        trace: { ...nextTrace, previousJudgments: null },
+        trace: { ...nextTrace, recorded: false },
       }
     : retreated;
 }
@@ -421,7 +414,7 @@ export function undoNumberSnakeSession(
       size: session.problem.board.size,
       before: session.puzzleState,
       after: previous.puzzleState,
-      continuesOperation: true,
+      undone: true,
     }),
     history: session.history.slice(0, -1),
     trace: null,
@@ -456,7 +449,7 @@ export function restartNumberSnakeSession(
       size: problem.board.size,
       before: session.puzzleState,
       after: problem.board.givens,
-      continuesOperation: false,
+      undone: false,
     }),
     restartCount: session.restartCount + 1,
   };

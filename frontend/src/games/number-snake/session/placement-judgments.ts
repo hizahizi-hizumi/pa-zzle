@@ -4,7 +4,7 @@ import {
   type NumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
 
-/** 数字がマスにあった期間。操作の通し番号で表す。 */
+/** 数字がマスにあった期間。盤面の変化の通し番号で表す。 */
 type Stay = { cellIndex: number; since: number };
 
 type Departure = Stay & {
@@ -14,13 +14,14 @@ type Departure = Stay & {
 };
 
 /**
- * 置いた数字を1つずつの判断として追う。数字は、次の操作でも同じマスに残れば、そのマスに決めたものとする。
+ * 置いた数字を1つずつの判断として追う。数字は、次に盤面が変わっても同じマスに残れば、そのマスに決めたものとする。
+ * なぞりも1マスごとの変化として追うので、押して置いてもなぞって置いても同じ回数になる。
  * 前に決めたマスと違うマスに決めたときを置き直しとし、消した操作や消えた個数では数えない。
  */
 export type NumberSnakeJudgments = {
   correctionCount: number;
-  operationCount: number;
-  /** 直前の操作で置いた、まだ決めたとみなしていない数字。 */
+  changeCount: number;
+  /** 直前の変化で置いた、まだ決めたとみなしていない数字。 */
   pending: Readonly<Record<number, Stay>>;
   decided: Readonly<Record<number, Stay>>;
   /** 決めたマスから最後に離れたときの記録。 */
@@ -29,7 +30,7 @@ export type NumberSnakeJudgments = {
 
 export const initialNumberSnakeJudgments: NumberSnakeJudgments = {
   correctionCount: 0,
-  operationCount: 0,
+  changeCount: 0,
   pending: {},
   decided: {},
   departed: {},
@@ -125,7 +126,7 @@ function decideNumber(
   };
 }
 
-/** 直前の操作で置いた数字を、いまのマスに決めたものとする。 */
+/** 直前の変化で置いた数字を、いまのマスに決めたものとする。 */
 export function decidePendingNumberSnakeNumbers(
   judgments: NumberSnakeJudgments,
   size: number,
@@ -140,15 +141,15 @@ type NumbersChange = {
   size: number;
   before: NumberSnakeNumbers;
   after: NumberSnakeNumbers;
-  /** 直前の操作の続き（同じなぞり、続けて押した待った）か。続きの間は、置いた数字を決めたとみなさない。 */
-  continuesOperation: boolean;
+  /** 待ったで戻したか。戻る途中に通る盤面では、数字を決めたとみなさない。 */
+  undone: boolean;
 };
 
 export function recordNumberSnakeNumbersChange(
   judgments: NumberSnakeJudgments,
-  { size, before, after, continuesOperation }: NumbersChange,
+  { size, before, after, undone }: NumbersChange,
 ): NumberSnakeJudgments {
-  const operationCount = judgments.operationCount + 1;
+  const changeCount = judgments.changeCount + 1;
   const cellsBefore = listNumberSnakeCellsByNumber(before);
   const cellsAfter = listNumberSnakeCellsByNumber(after);
   const kept = {
@@ -159,9 +160,7 @@ export function recordNumberSnakeNumbersChange(
       ),
     ),
   };
-  const current = continuesOperation
-    ? kept
-    : decidePendingNumberSnakeNumbers(kept, size);
+  const current = undone ? kept : decidePendingNumberSnakeNumbers(kept, size);
 
   const [left, stayed] = [true, false].map((leaves) =>
     listByNumber(current.decided).filter(
@@ -174,13 +173,13 @@ export function recordNumberSnakeNumbersChange(
   );
   return {
     ...current,
-    operationCount,
+    changeCount,
     pending: {
       ...current.pending,
       ...Object.fromEntries(
         placed.map(([number, cellIndex]) => [
           number,
-          { cellIndex, since: operationCount },
+          { cellIndex, since: changeCount },
         ]),
       ),
     },
@@ -190,7 +189,7 @@ export function recordNumberSnakeNumbersChange(
       ...Object.fromEntries(
         (left ?? []).map(([number, stay]) => [
           number,
-          { ...stay, until: operationCount, revised: false },
+          { ...stay, until: changeCount, revised: false },
         ]),
       ),
     },

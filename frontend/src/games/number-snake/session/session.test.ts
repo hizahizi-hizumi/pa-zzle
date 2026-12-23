@@ -387,8 +387,8 @@ describe("置き直し", () => {
       0,
     ],
     [
-      "なぞった直後に待ったで消して、別の道にしても数えない",
-      [traceCells(2, 5, 8, 7), undo, traceCells(2, 1, 3, 4), place(2, 7)],
+      "なぞった先の1マスを引き戻して、別のマスへ進めても数えない",
+      [traceCells(2, 5, 8, 5, 7, 5, 4), place(2, 1), place(3, 3)],
       0,
     ],
     [
@@ -487,6 +487,29 @@ describe("置き直し", () => {
         ...removal,
         ...otherPath,
         place(3, 7),
+      ]);
+
+      expect(count).toBe(1);
+    });
+  });
+
+  describe("同じ道を試して、待ったで戻してから別の道にしたとき、置き方によらず1回と数えること", () => {
+    const waysToPlace: readonly (readonly [string, readonly Operate[]])[] = [
+      [
+        "1つずつ押す",
+        [place(5, 5), place(6, 8), place(7, 7), undo, undo, undo],
+      ],
+      ["なぞる", [traceCells(2, 5, 8, 7), undo]],
+      ["なぞって、始めたマスまで引き戻す", [traceCells(2, 5, 8, 7, 8, 5, 2)]],
+    ];
+
+    test.each(waysToPlace)("%s", (_, trial) => {
+      const count = countCorrections([
+        ...trial,
+        place(5, 1),
+        place(6, 3),
+        place(7, 4),
+        place(2, 8),
       ]);
 
       expect(count).toBe(1);
