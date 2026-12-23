@@ -46,7 +46,7 @@ describe("paintFleetPuzzleStroke", () => {
   const strokeCases = [
     ["空白から始めると、空白だけを船にする", [0, 1, 2, 3], [[0, "ship"]]],
     [
-      "船から始めると、始めの船と空白を海にし、通ったほかの船と海は残す",
+      "置いた船から始めると、始めの船と空白を海にする",
       [1, 5, 9, 13],
       [
         [1, "water"],
@@ -55,7 +55,24 @@ describe("paintFleetPuzzleStroke", () => {
         [13, "water"],
       ],
     ],
-    ["海から始めると、海だけを空白にする", [2, 1, 0], [[2, null]]],
+    ["置いた海から始めると、海だけを空白にする", [2, 1, 0], [[2, null]]],
+    [
+      "見えている船から始めると、空白だけを船にする",
+      [4, 5, 6, 7],
+      [
+        [5, "ship"],
+        [6, "ship"],
+        [7, "ship"],
+      ],
+    ],
+    [
+      "見えている海から始めると、空白だけを海にする",
+      [15, 11, 7, 3],
+      [
+        [7, "water"],
+        [11, "water"],
+      ],
+    ],
     [
       "見えている船を通っても、見えている船は変えない",
       [0, 4, 8],
@@ -77,8 +94,46 @@ describe("paintFleetPuzzleStroke", () => {
     expect(listChanges(marks, result)).toEqual(expected);
   });
 
+  describe("置いた船が続いている場合", () => {
+    const connectedCases = [
+      [
+        "途切れずに続く船を海にし、空白を挟んで離れた船は残す",
+        initialMarks.with(8, "ship").with(9, "ship").with(11, "ship"),
+        [8, 9, 10, 11],
+        [
+          [8, "water"],
+          [9, "water"],
+          [10, "water"],
+        ],
+      ],
+      [
+        "見えている船を挟んで続く船も海にし、見えている船は残す",
+        initialMarks.with(0, "ship").with(8, "ship"),
+        [0, 4, 8, 12],
+        [
+          [0, "water"],
+          [8, "water"],
+          [12, "water"],
+        ],
+      ],
+    ] as const;
+
+    test.each(connectedCases)(
+      "%s こと",
+      (_, connectedMarks, cellIndices, expected) => {
+        const result = paintFleetPuzzleStroke(
+          board,
+          connectedMarks,
+          cellIndices,
+        );
+
+        expect(listChanges(connectedMarks, result)).toEqual(expected);
+      },
+    );
+  });
+
   const unchangedCases = [
-    ["見えている船から始めたなぞり", [4, 5, 6]],
+    ["見えている船を押すこと", [4]],
     ["見えている海を押すこと", [15]],
     ["どのマスも通らないなぞり", []],
   ] as const;

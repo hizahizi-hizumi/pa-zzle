@@ -36,10 +36,22 @@ function setMarks(
       );
 }
 
+/** 見えているマスは変わらないので、そこから始めたなぞりは同じ状態を先へ伸ばす。 */
+function getStrokeMark(
+  board: FleetPuzzleBoard,
+  marks: FleetPuzzleMarks,
+  startIndex: number,
+): FleetPuzzleMark {
+  const startMark = marks[startIndex] ?? null;
+  return board.givens[startIndex] === null
+    ? getNextFleetPuzzleMark(startMark)
+    : startMark;
+}
+
 /**
  * 始めのマスを押したときと同じく1つ進め、通ったほかのマスも同じ状態にする。1マスだけなら、押すのと同じになる。
  * 置いてある船と海を壊さないよう、ほかのマスは、塗るときは空白だけ、消すときは海だけを変える。
- * 見えているマスから始めたなぞりは、進める状態が無いので何も変えない。
+ * 置き違えた船を1本で消せるよう、置いた船から始めたときだけは、始めのマスから途切れずに続く船も海にする。
  */
 export function paintFleetPuzzleStroke(
   board: FleetPuzzleBoard,
@@ -47,20 +59,28 @@ export function paintFleetPuzzleStroke(
   cellIndices: readonly number[],
 ): FleetPuzzleMarks {
   const [startIndex, ...passedIndices] = cellIndices;
-  if (startIndex === undefined || board.givens[startIndex] !== null) {
+  if (startIndex === undefined) {
     return marks;
   }
 
-  const nextMark = getNextFleetPuzzleMark(marks[startIndex] ?? null);
-  const replacedMark = nextMark === null ? "water" : null;
+  const strokeMark = getStrokeMark(board, marks, startIndex);
+  const replacedMark = strokeMark === null ? "water" : null;
+  const shipEnd = cellIndices.findIndex(
+    (cellIndex) => marks[cellIndex] !== "ship",
+  );
+  const startingShip = cellIndices.slice(
+    0,
+    shipEnd === -1 ? cellIndices.length : shipEnd,
+  );
   return setMarks(
     board,
     marks,
     [
       startIndex,
+      ...startingShip,
       ...passedIndices.filter((cellIndex) => marks[cellIndex] === replacedMark),
     ],
-    nextMark,
+    strokeMark,
   );
 }
 
