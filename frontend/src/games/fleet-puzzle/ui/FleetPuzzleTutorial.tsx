@@ -1,4 +1,10 @@
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -10,8 +16,14 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
+import {
+  createFleetPuzzleLineOperation,
+  createFleetPuzzleStrokeOperation,
+  type FleetPuzzleOperation,
+} from "@/games/fleet-puzzle/play/operation";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
+  type FleetPuzzleLine,
   type FleetPuzzleMarks,
   fillFleetPuzzleBlanks,
 } from "@/games/fleet-puzzle/puzzle/board";
@@ -19,7 +31,6 @@ import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-vi
 import { paintFleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   FLEET_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT,
-  type FleetPuzzleTutorialAction,
   type FleetPuzzleTutorialRuleId,
   findFleetPuzzleTutorialHint,
   fleetPuzzleTutorial,
@@ -32,6 +43,8 @@ import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
+import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -39,6 +52,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -53,6 +67,15 @@ type FleetPuzzleTutorialProps = {
   initialProgress?: FleetPuzzleTutorialProgress;
   onClose: () => void;
 };
+
+const clearStepCount = getClearStepCount(fleetPuzzleTutorialBoard.fleet.length);
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalCompletion = { mistCellIndices: [], originCellIndex: 0 } as const;
 
@@ -81,6 +104,8 @@ export function FleetPuzzleTutorial({
   const [strokeCellIndices, setStrokeCellIndices] = useState<
     readonly number[] | null
   >(null);
+  const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
+  const nextOperationId = useRef(0);
   const [settledProgress, setSettledProgress] =
     useState<FleetPuzzleTutorialProgress | null>(null);
   const [hintedProgress, setHintedProgress] =
@@ -100,6 +125,12 @@ export function FleetPuzzleTutorial({
       ? findFleetPuzzleTutorialHint(marks)
       : null;
 
+  useFleetPuzzleSoundEffects(
+    operation,
+    soundProgressByPhase[phase],
+    clearStepCount,
+  );
+
   // 海へ押し進める途中の船に知らせを反応させない。
   useEffect(() => {
     const timer = window.setTimeout(
@@ -113,17 +144,53 @@ export function FleetPuzzleTutorial({
     setProgress(completeTutorial);
   }, []);
 
-  function perform(action: FleetPuzzleTutorialAction): void {
-    setProgress(performTutorialAction(fleetPuzzleTutorial, progress, action));
-  }
-
   function handleEndStroke(cellIndices: readonly number[]): void {
     setStrokeCellIndices(null);
-    perform({ type: "stroke", cellIndices });
+    setProgress(
+      performTutorialAction(fleetPuzzleTutorial, progress, {
+        type: "stroke",
+        cellIndices,
+      }),
+    );
+  }
+
+  function handleTraceStroke(cellIndices: readonly number[]): void {
+    const id = nextOperationId.current++;
+    setStrokeCellIndices(cellIndices);
+    setOperation(
+      (current) =>
+        createFleetPuzzleStrokeOperation(id, {
+          start: marks,
+          before: shownMarks,
+          after: paintFleetPuzzleStroke(
+            fleetPuzzleTutorialBoard,
+            marks,
+            cellIndices,
+          ),
+        }) ?? current,
+    );
+  }
+
+  function handlePressLine(line: FleetPuzzleLine): void {
+    const next = performTutorialAction(fleetPuzzleTutorial, progress, {
+      type: "fill-line",
+      line,
+    });
+    const id = nextOperationId.current++;
+    setProgress(next);
+    setOperation(
+      (current) =>
+        createFleetPuzzleLineOperation(id, fleetPuzzleTutorialBoard, {
+          line,
+          before: marks,
+          after: next.boardState,
+        }) ?? current,
+    );
   }
 
   function restart(): void {
     setStrokeCellIndices(null);
+    setOperation(null);
     setSettledProgress(null);
     setHintedProgress(null);
     setProgress(startTutorial(fleetPuzzleTutorial));
@@ -186,7 +253,7 @@ export function FleetPuzzleTutorial({
         <div className="aspect-square w-full">
           <FleetPuzzleClearAnimation
             active={phase === "solved"}
-            stepCount={getClearStepCount(fleetPuzzleTutorialBoard.fleet.length)}
+            stepCount={clearStepCount}
             onComplete={handleClearAnimationComplete}
           >
             <TutorialCrossFadeIntroScene
@@ -197,6 +264,7 @@ export function FleetPuzzleTutorial({
               {(showsGoal) => (
                 <FleetPuzzleBoard
                   view={showsGoal ? goalView : view}
+                  operation={showsGoal ? null : operation}
                   completion={showsGoal || completed ? goalCompletion : null}
                   interactionDisabled={!playing}
                   cellOverlays={showsGoal ? undefined : cellOverlays}
@@ -205,10 +273,10 @@ export function FleetPuzzleTutorial({
                       ? { line: step.goal.line, overlay: pointer }
                       : null
                   }
-                  onTraceStroke={setStrokeCellIndices}
+                  onTraceStroke={handleTraceStroke}
                   onEndStroke={handleEndStroke}
                   onCancelStroke={() => setStrokeCellIndices(null)}
-                  onPressClue={(line) => perform({ type: "fill-line", line })}
+                  onPressClue={handlePressLine}
                 />
               )}
             </TutorialCrossFadeIntroScene>

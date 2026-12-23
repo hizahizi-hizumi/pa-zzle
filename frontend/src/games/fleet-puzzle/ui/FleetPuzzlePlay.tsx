@@ -18,6 +18,7 @@ import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
+import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -87,6 +88,7 @@ export function FleetPuzzlePlay({
     : createFleetPuzzleBoardView(board, marks, settledMarks);
   const completion = completed ? getCompletion(marks, operation) : null;
   const clearStepCount = getClearStepCount(board.fleet.length);
+  useFleetPuzzleSoundEffects(operation, progress, clearStepCount);
 
   return (
     <GamePlayFrame
