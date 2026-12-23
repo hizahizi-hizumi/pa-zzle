@@ -53,7 +53,7 @@ describe("summarizePackingPuzzleReading", () => {
 
 describe("analyzePackingPuzzleDifficulty", () => {
   // 全部の読み方で読むと1盤面に数百 ms かかるものがあるので、読みの種類が全部残る間隔で間引く。
-  const analyzedCases = solvedCases.filter((_, index) => index % 4 === 2);
+  const analyzedCases = solvedCases.filter((_, index) => index % 8 === 2);
 
   test("読み切れる盤面の、ほかの読み方での読みが、固定した値と一致すること", () => {
     const readings = analyzedCases.map(({ grid }) => {

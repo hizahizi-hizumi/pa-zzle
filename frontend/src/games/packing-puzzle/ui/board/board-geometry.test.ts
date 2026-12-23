@@ -76,17 +76,28 @@ describe("createBoardLayout", () => {
     "HHMMNNOO",
     "HHMMNNOO",
   ]).board;
+  const pooledProblems = difficultyLevels.flatMap(({ id }) =>
+    listPackingPuzzlePoolEntries(id).map(
+      (entry) => toPackingPuzzlePooledProblem(entry).problem,
+    ),
+  );
+  // 配置は枠の広さとピースの長さの組だけで決まるので、同じ組の問題を1問にまとめる。
   const problems = [
     crowded,
-    ...difficultyLevels.flatMap(({ id }) =>
-      listPackingPuzzlePoolEntries(id).map(
-        (entry) => toPackingPuzzlePooledProblem(entry).problem,
-      ),
-    ),
+    ...new Map(
+      pooledProblems.map((problem) => [
+        [
+          problem.frame.rowCount,
+          problem.frame.columnCount,
+          ...problem.pieces.map(getPackingPuzzleShapeLength).sort(),
+        ].join(),
+        problem,
+      ]),
+    ).values(),
   ];
 
   test.each(phoneAreas)(
-    "%s のプレイ画面で、全問と、6マスの棒を含む15個の盤面の枠と手元の四角をはみ出しも重なりもなく置き、四角の一辺を44px以上にすること",
+    "%s のプレイ画面で、問題集の全問の広さとピースの長さの組と、6マスの棒を含む15個の盤面の枠と手元の四角をはみ出しも重なりもなく置き、四角の一辺を44px以上にすること",
     (_, phoneArea) => {
       const broken = problems.filter((problem) => {
         const phoneLayout = createBoardLayout(problem, phoneArea);
