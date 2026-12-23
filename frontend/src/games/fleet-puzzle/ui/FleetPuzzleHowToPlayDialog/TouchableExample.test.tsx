@@ -10,6 +10,8 @@ import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
   clueExamples,
+  eraseExamples,
+  extendExamples,
   type FleetPuzzleHowToPlayExample,
   fleetExamples,
   formingExample,
@@ -176,6 +178,16 @@ describe("TouchableExample", () => {
     expect(listPlayedSounds()).toEqual(["water-placed"]);
   });
 
+  test("合った数字の例で船をくっつけると、判定にくっついたわけを添えること", () => {
+    const [example] = lineExamples;
+    renderExample(example, { kind: "line", line: example.move.line });
+
+    press(/^2行2列/);
+    settle();
+
+    expect(hasCaption("海になる・くっついた船")).toBe(true);
+  });
+
   test("足りない数字を押すと、盤面を変えず、手がかりを消して弾かれた音を鳴らすこと", () => {
     const [, example] = lineExamples;
     renderExample(example, { kind: "line", line: example.move.line });
@@ -189,7 +201,101 @@ describe("TouchableExample", () => {
   });
 });
 
+describe("なぞる例の場合", () => {
+  const boardWidthPx = 300;
+
+  /** 数字の帯の無い3マスの盤面の、上から2行目。 */
+  function pointAt(column: number) {
+    return {
+      clientX: (column + 0.5) * (boardWidthPx / 3),
+      clientY: boardWidthPx / 2,
+      isPrimary: true,
+      pointerId: 1,
+      pointerType: "touch",
+    };
+  }
+
+  function getBoard(): HTMLElement {
+    return screen.getByRole("group", { name: "戦艦パズル盤面" });
+  }
+
+  function traceRow() {
+    fireEvent.pointerDown(getBoard(), pointAt(0));
+    fireEvent.pointerMove(getBoard(), pointAt(1));
+    fireEvent.pointerMove(getBoard(), pointAt(2));
+  }
+
+  function listRow(): (string | null | undefined)[] {
+    return [1, 2, 3].map(
+      (column) =>
+        screen
+          .getByRole("button", { name: new RegExp(`^2行${column}列 `) })
+          .getAttribute("aria-label")
+          ?.split(" ")[1],
+    );
+  }
+
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, boardWidthPx, boardWidthPx),
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("置いた船をなぞって離すと、空白に戻ったと言い、手がかりを消すこと", () => {
+    renderExample(eraseExamples.ship, {
+      kind: "fact",
+      text: "続いた船",
+      emptiedText: "空白に戻った",
+    });
+    const hintsBefore = countHints();
+
+    traceRow();
+    const hintsWhileTracing = countHints();
+    fireEvent.pointerUp(getBoard(), pointAt(2));
+
+    expect(listRow()).toEqual(["空白", "空白", "空白"]);
+    expect(hasCaption("空白に戻った")).toBe(true);
+    expect([hintsBefore, hintsWhileTracing, countHints()]).toEqual([1, 0, 0]);
+    expect(isResetDisabled()).toBe(false);
+  });
+
+  test("海からなぞると海が続き、元に戻すと手がかりに戻ること", () => {
+    renderExample(extendExamples.water, { kind: "fact", text: "海からは海" });
+
+    traceRow();
+    fireEvent.pointerUp(getBoard(), pointAt(2));
+    const traced = listRow();
+    press(/^例を元に戻す$/);
+
+    expect(traced).toEqual(["海", "海", "海"]);
+    expect(listPlayedSounds()).toContain("water-placed");
+    expect(listRow()).toEqual(["海", "空白", "空白"]);
+    expect(countHints()).toBe(1);
+  });
+});
+
 describe("TouchableCycleExample", () => {
+  test("押しても手がかりを出し続け、元に戻すと空白に戻ること", () => {
+    render(
+      <HowToPlayExamplePanel resettable>
+        <TouchableCycleExample />
+      </HowToPlayExamplePanel>,
+    );
+
+    press(/^1行1列/);
+    const hintsAfterPress = countHints();
+    const resettable = !isResetDisabled();
+    press(/^例を元に戻す$/);
+
+    expect(hintsAfterPress).toBe(1);
+    expect(resettable).toBe(true);
+    expect(screen.getByRole("button", { name: "1行1列 空白" })).toBeTruthy();
+  });
+
   test("押すたびに今の姿を進め、一巡すると最初の姿に戻ること", () => {
     render(<TouchableCycleExample />);
     const names = Array.from({ length: 4 }, () => {

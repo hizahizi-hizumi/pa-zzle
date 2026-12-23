@@ -66,7 +66,7 @@ function ignoreFigurePress() {}
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `最初から/見えている/マスだけの/盤面に/戻して/置いていた船を/${FLEET_PUZZLE_RETRACTED_SHIP_LABEL}に/加えます。/時間と/「${undo}」の回数は/戻りません。`,
+    text: `置いた船と/海を/消して/最初の盤面に/戻します。/消えた船の/数だけ/${FLEET_PUZZLE_RETRACTED_SHIP_LABEL}が/増えます。/時間と/「${undo}」の回数は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -94,7 +94,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスか/数字を/押します。",
+    description: "選んだマスや/数字が/押したときと/同じように/変わります。",
   },
 ];
 
@@ -111,11 +111,11 @@ const scoreLeads = {
 
 function renderScoreRows(item: keyof typeof FLEET_PUZZLE_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // 見直す・先を読む所の呼び名は、結果画面の採点基準の式に合わせる。
+    // 考える所の呼び名は、結果画面の採点基準の式に合わせる。
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="最初は/見えていない/マスが/多い問題ほど/長くなります。/形と/残りの船を/見直す所や/先を/読む所が/多い問題も/長くなります。"
+        text="最初は/見えていない/マスが/多い問題ほど/長くなります。/船の形や/一覧の/残りの船や/先の手まで/考える所が/多い問題も/長くなります。"
       />
     );
   }
@@ -125,12 +125,12 @@ function renderScoreRows(item: keyof typeof FLEET_PUZZLE_SCORE_MAXIMUMS) {
         measure={FLEET_PUZZLE_RETRACTED_SHIP_LABEL}
         deduction={`1回 −${FLEET_PUZZLE_RETRACTED_SHIP_PENALTY}点`}
         // 数え方は、本番の session に合わせる。
-        text={`船を/置いて/ほかのマスか/「${restart}」を/押した後に/その船が/消えると/1回と/数えます。/1隻は/何マス/消しても/1回です。/ほかのマスを/押す前に/続けて押すか/「${undo}」で/消せば/数えません。`}
+        text={`船を/置いて/ほかのマスや/数字を/押した後に/その船を/消すと/1隻につき/1回と/数えます。/「${restart}」で/消えた船も/数えます。`}
         figure={<RetractionCountFlows />}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」・/海`}
-        text="使った回数や/付けた数では/点は下がりません。"
+        text="押した回数や/海の数では/点は/下がりません。/消えた船だけを/上の/数え方で/数えます。"
       />
     </>
   );
@@ -189,7 +189,7 @@ export function FleetPuzzleHowToPlayDialog({
             ground={ground}
           />
           <HowToPlayRule
-            text="船は/縦か横に/まっすぐ/並んでいます。"
+            text="船のマスは/縦か横に/まっすぐ/並んでいます。"
             examples={renderRuleExamples("straight", straightExamples)}
             ground={ground}
           />
@@ -199,8 +199,8 @@ export function FleetPuzzleHowToPlayDialog({
             ground={ground}
           />
           <HowToPlayRule
-            text="最初から/見えている/船の/形で/どちらへ/続くかが/分かります。"
-            note="最初から/見えている/マスは/海の色が/濃く/押しても/変わりません。"
+            text="最初から/見えている/船の/形から/どちらへ/続くかが/分かります。/四角は/縦か横の/両側へ/続きます。"
+            note="最初から/見えている/マスは/海の色が/濃く/なっています。/押しても/変わりません。"
             examples={renderExamples([
               [givenExamples.end, { kind: "fact", text: "右へ続く" }],
               [givenExamples.middle, { kind: "fact", text: "両側へ続く" }],
@@ -209,8 +209,8 @@ export function FleetPuzzleHowToPlayDialog({
             ground={ground}
           />
           <HowToPlayRule
-            text="自分で/置いた船は/両端が/決まると/船の形に/変わります。"
-            note="決まるまでは/点の付いた/淡い四角で/見えます。"
+            text="置いた船は/両端の先に/船が/続かないと/決まると/船の形に/変わります。"
+            note="それまでは/点の付いた/淡い色で/見えます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -229,7 +229,7 @@ export function FleetPuzzleHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="マスは/押すたびに/船・海・空白の順に/変わります。"
-                note="海は/船が/無いと/決めた/マスの/印です。/付けなくても/クリアできます。"
+                note="船の無い/マスには/海を/付けておけます。/付けなくても/クリアできます。"
                 arrangement="stacked"
                 examples={<TouchableCycleExample />}
                 ground={ground}
@@ -238,7 +238,8 @@ export function FleetPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="なぞると/始めたマスと/同じものが/まっすぐ/続きます。"
+                text="空白か/船の/マスから/空白へ/なぞると/船が/続きます。/海から/空白へ/なぞると/海が/続きます。"
+                note="途中に/ある/船や海は/変わりません。"
                 examples={renderExamples([
                   [extendExamples.ship, { kind: "fact", text: "空白からは船" }],
                   [extendExamples.water, { kind: "fact", text: "海からは海" }],
@@ -249,7 +250,8 @@ export function FleetPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="続けて/置いた船や海を/なぞると/空白に/戻ります。"
+                text="船や海が/続いた所を/なぞると/空白に/戻ります。"
+                note="始めの/2マスが/同じものなら/消えます。/続けて/置くときは/端の/マスから/なぞります。"
                 examples={renderExamples([
                   [
                     eraseExamples.ship,
@@ -274,8 +276,8 @@ export function FleetPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="船の数が/合った数字を/押すと/その行や列の/残りの空白が/海に/なります。"
-                note="押せる数字には/色が/付きます。"
+                text="船のマスの数が/合った数字を/押すと/その行や列の/残りの空白が/海に/なります。"
+                note="押せる数字には/淡い丸が/付きます。"
                 examples={renderExamples(
                   lineExamples.map((example) => [
                     example,
@@ -293,7 +295,7 @@ export function FleetPuzzleHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1つ前の盤面に/戻します。`}
+              text={`「${undo}」を/押すと/1つ前の盤面に/戻ります。`}
               note={`時間は/戻らず/「${undo}」の回数が/1回/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

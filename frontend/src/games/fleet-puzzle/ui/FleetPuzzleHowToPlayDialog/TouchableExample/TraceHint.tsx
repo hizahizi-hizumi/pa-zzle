@@ -1,7 +1,6 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 
 type TraceHintProps = {
-  ground: "light" | "dark";
   /** 始めのマスを含めた、右へなぞるマスの数。 */
   cellCount: number;
 };
@@ -12,17 +11,25 @@ const ARROW = { startX: 1.42, y: 1.2, head: 0.16, stroke: 0.07 } as const;
 /** 明るい霧の上で枠と矢印が1つの手がかりに見えるよう、共通の ground="light" の枠と同じ色を使う。 */
 const ARROW_COLOR = "rgba(0, 0, 0, 0.7)";
 
-export function TraceHint({ ground, cellCount }: TraceHintProps) {
+export function TraceHint({ cellCount }: TraceHintProps) {
   const tip = cellCount - 0.1;
   const headBase = tip - ARROW.head;
   const headHalfWidth = ARROW.head * 0.7;
   return (
     <>
-      <HowToPlayPressHint
-        ground={ground}
-        outline="square"
-        pointer="outside-corner"
-      />
+      {/* 置いてある船や海に重ならないよう、なぞるマスをまとめて外側から囲む。 */}
+      <span
+        className="pointer-events-none absolute inset-y-0 left-0 z-10"
+        style={{ width: `${cellCount * 100}%` }}
+      >
+        <HowToPlayPressHint
+          ground="light"
+          frame="outside"
+          outline="square"
+          pointer="outside-corner"
+          corner="bottom-left"
+        />
+      </span>
       <svg
         aria-hidden="true"
         data-trace-hint=""

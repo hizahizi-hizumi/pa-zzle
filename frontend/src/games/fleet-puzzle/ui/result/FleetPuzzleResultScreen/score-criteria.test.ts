@@ -31,7 +31,7 @@ describe("getFleetPuzzleScoreCriteria", () => {
 
   test("基準時間を求める式を言うこと", () => {
     expect(speed?.description).toContain(
-      "基準時間は盤面把握10秒 + 最初は見えていないマス96マス × 1.5秒 + 形と残りの船を見直す所4回 × 5秒 + 1手先を読む所4回 × 20秒 + 2手先を読む所2回 × 35秒。",
+      "基準時間は盤面把握10秒 + 最初は見えていないマス96マス × 1.5秒 + 形と一覧の残りの船まで考える所4回 × 5秒 + 1手先まで考える所4回 × 20秒 + 2手先まで考える所2回 × 35秒。",
     );
   });
 
@@ -46,6 +46,8 @@ describe("getFleetPuzzleScoreCriteria", () => {
       }),
     );
 
-    expect(speedWithoutLookahead?.description).not.toContain("手先を読む所");
+    expect(speedWithoutLookahead?.description).not.toContain(
+      "手先まで考える所",
+    );
   });
 });

@@ -83,17 +83,20 @@ export const goalBoard: FleetPuzzleHowToPlayBoard = {
   fleet: [3, 2, 1, 1, 1],
 };
 
+/** 一覧を見せない例で、一覧の違反を起こさないだけの船。 */
+const ampleFleet = [3, 3, 2, 2, 2, 1, 1, 1, 1] as const;
+
 export const clueExamples = [
   {
     rows: ["##.", "...", "..#"],
-    fleet: [2, 1, 1],
+    fleet: ampleFleet,
     clueBandShown: true,
     move: { type: "press", cellIndices: [6] },
   },
   {
     rows: ["##.", "...", "#.#"],
     clueRows: ["##.", "...", "..#"],
-    fleet: [2, 1, 1],
+    fleet: ampleFleet,
     clueBandShown: true,
   },
 ] as const satisfies readonly FleetPuzzleHowToPlayExample[];
@@ -106,8 +109,6 @@ export const fleetExamples = [
   },
   { rows: ["##.", "...", "#.#"], fleet: [2, 1] },
 ] as const satisfies readonly FleetPuzzleHowToPlayExample[];
-
-const ampleFleet = [3, 3, 2, 2, 2, 1, 1, 1, 1] as const;
 
 export const straightExamples = [
   {
@@ -146,7 +147,7 @@ export const givenExamples = {
 export const formingExample: FleetPuzzleHowToPlayExample = {
   rows: ["#..", "...", "..."],
   clueRows: ["##.", "...", "..."],
-  fleet: [2],
+  fleet: ampleFleet,
   clueBandShown: true,
   move: { type: "press", cellIndices: [1] },
 };
@@ -190,14 +191,14 @@ export const lineExamples = [
   {
     rows: ["#..", "...", "..."],
     clueRows: ["#..", "...", "..#"],
-    fleet: [1, 1],
+    fleet: ampleFleet,
     clueBandShown: true,
     move: { type: "press-line", line: topRow },
   },
   {
     rows: ["...", "...", "..."],
     clueRows: ["#..", "...", "..#"],
-    fleet: [1, 1],
+    fleet: ampleFleet,
     clueBandShown: true,
     move: { type: "press-line", line: topRow },
   },
@@ -231,10 +232,13 @@ const lowerLeftCell = 2;
 
 export type FleetPuzzleRetractionCountMove =
   | { type: "press"; cellIndex: number; count?: number }
+  | { type: "press-line"; line: FleetPuzzleLine }
   | { type: "undo"; count: number }
   | { type: "restart" };
 
 export type FleetPuzzleRetractionCountFlow = {
+  /** 渡さなければ `retractionCountBoard`。 */
+  board?: FleetPuzzleHowToPlayBoard;
   moves: readonly FleetPuzzleRetractionCountMove[];
   /** 最後のコマから、1つ前のコマと同じ姿へ戻す手。 */
   returnMove?: FleetPuzzleRetractionCountMove;
@@ -269,11 +273,16 @@ export const retractionCountFlows = [
     caption: "戻って押してから/続けて押して/船に戻す",
   },
   {
+    board: {
+      rows: ["..", ".."],
+      clueRows: [".#", "##"],
+      fleet: [2, 1],
+    },
     moves: [
-      { type: "press", cellIndex: lowerLeftCell },
+      { type: "press-line", line: topRow },
       { type: "undo", count: 2 },
     ],
-    caption: "ほかのマスを/押してから/「待った」で消す",
+    caption: "数字を/押してから/「待った」で消す",
   },
   {
     moves: [{ type: "undo", count: 1 }],

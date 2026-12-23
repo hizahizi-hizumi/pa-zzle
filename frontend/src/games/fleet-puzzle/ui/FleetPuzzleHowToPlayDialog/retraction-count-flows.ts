@@ -2,6 +2,7 @@ import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions"
 import {
   createFleetPuzzleSession,
   type FleetPuzzleSession,
+  fillFleetPuzzleSessionLineWater,
   getFleetPuzzleSessionRetractedShipCount,
   paintFleetPuzzleSessionStroke,
   restartFleetPuzzleSession,
@@ -57,6 +58,8 @@ function applyMove(
           0,
         ),
       );
+    case "press-line":
+      return fillFleetPuzzleSessionLineWater(session, move.line);
     case "undo":
       return repeat(session, move.count, (current) =>
         undoFleetPuzzleSession(current, 0),
@@ -72,6 +75,8 @@ function describeMove(move: FleetPuzzleRetractionCountMove): string {
       return move.count === undefined || move.count === 1
         ? pressWord
         : `${pressWord}/${move.count}回`;
+    case "press-line":
+      return `数字を/${pressWord}`;
     case "undo":
       return move.count === 1
         ? PLAY_OPERATION_PHRASES.undo
@@ -92,10 +97,11 @@ function toFrame(
 }
 
 export function createFleetPuzzleRetractionCountFigure({
+  board: flowBoard = retractionCountBoard,
   moves,
   returnMove,
 }: FleetPuzzleRetractionCountFlow): FleetPuzzleRetractionCountFigure {
-  const { board } = parseFleetPuzzleFigure(retractionCountBoard);
+  const { board } = parseFleetPuzzleFigure(flowBoard);
   let session = retractionCountOpening.reduce(
     applyMove,
     createFleetPuzzleSession({ board }, 0),

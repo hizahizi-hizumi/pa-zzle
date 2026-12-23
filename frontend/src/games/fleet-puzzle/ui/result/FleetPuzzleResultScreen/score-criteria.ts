@@ -26,19 +26,19 @@ function listSpeedFormula(
     countFleetPuzzleStallsByWeight(workload);
   const stallTerms = [
     {
-      label: "形と残りの船を見直す所",
+      label: "形と一覧の残りの船まで考える所",
       count: plainStallCount,
       unit: "回",
       durationMsPerUnit: FLEET_PUZZLE_SPEED_PER_PLAIN_STALL_MS,
     },
     {
-      label: "1手先を読む所",
+      label: "1手先まで考える所",
       count: singleLookaheadCount,
       unit: "回",
       durationMsPerUnit: FLEET_PUZZLE_SPEED_PER_SINGLE_LOOKAHEAD_MS,
     },
     {
-      label: "2手先を読む所",
+      label: "2手先まで考える所",
       count: deepLookaheadCount,
       unit: "回",
       durationMsPerUnit: FLEET_PUZZLE_SPEED_PER_DEEP_LOOKAHEAD_MS,

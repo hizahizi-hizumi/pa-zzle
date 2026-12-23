@@ -30,10 +30,34 @@ describe("createFleetPuzzleRetractionCountFigure", () => {
       ["押す"],
       ["押す", "押す"],
       ["押す", "押す", "戻る:押す/2回"],
-      ["押す", "待った/2回"],
+      ["数字を/押す", "待った/2回"],
       ["待った"],
       ["盤面を/戻す"],
     ]);
+  });
+
+  test("途中のコマは、その手の結果の姿を見せること", () => {
+    const middles = figures
+      .filter(({ frames }) => frames.length === 3)
+      .map(({ frames }) => frames[1]?.figure.marks);
+
+    expect(middles).toEqual([
+      [null, "ship", null, null],
+      [null, "ship", null, null],
+      ["water", "ship", "water", null],
+    ]);
+  });
+
+  test("最後のコマから戻す手は、1つ前のコマと同じ姿へ戻すこと", () => {
+    const { moves, returnMove } = retractionCountFlows[2];
+    const returned = createFleetPuzzleRetractionCountFigure({
+      moves: [...moves, returnMove],
+      caption: "",
+    });
+
+    expect(returned.frames.at(-1)?.figure.marks).toEqual(
+      figures[2]?.frames[1]?.figure.marks,
+    );
   });
 
   test("最後のコマで船が消えていること", () => {

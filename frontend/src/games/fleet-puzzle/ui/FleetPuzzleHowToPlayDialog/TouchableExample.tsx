@@ -21,6 +21,7 @@ import {
   findFleetPuzzleExampleOtherViolation,
   hasFleetPuzzleExampleFoundShip,
   judgeFleetPuzzleExample,
+  listFleetPuzzleExampleViolations,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/example-board";
 import type {
   FleetPuzzleFigureState,
@@ -44,10 +45,15 @@ type TouchableExampleProps = {
 
 const ruleLabels = {
   clue: { allowed: "数字どおり", disallowed: "数字より多い" },
-  fleet: { allowed: "一覧どおり", disallowed: "一覧に無い" },
+  fleet: { allowed: "一覧どおり", disallowed: "一覧より多い" },
   straight: { allowed: "まっすぐ", disallowed: "曲がっている" },
   apart: { allowed: "離れている", disallowed: "くっついている" },
 } as const satisfies Record<FleetPuzzleExampleRule, HowToPlayVerdictLabels>;
+
+const overlongLabels = {
+  allowed: ruleLabels.fleet.allowed,
+  disallowed: "一覧に無い",
+} as const satisfies HowToPlayVerdictLabels;
 
 /** いちばん狭い画面でも、例の盤面の幅に収まる短い言葉にする。 */
 const violationReasons = {
@@ -73,9 +79,13 @@ function renderLayers(texts: readonly string[], shownText: string) {
 function renderLineCaption(
   { board, marks }: FleetPuzzleFigureState,
   line: FleetPuzzleLine,
-  filled: boolean,
+  {
+    filled,
+    violation,
+  }: { filled: boolean; violation: FleetPuzzleExampleViolation | null },
 ) {
   const state = getFleetPuzzleClueState(board, marks, line);
+  const toldByVerdict = state === "over" && violation === "over-clue";
   return (
     <HowToPlayVerdict
       verdict={state === "exact" ? "allowed" : "disallowed"}
@@ -83,6 +93,11 @@ function renderLineCaption(
         allowed: filled ? "海になった" : "海になる",
         disallowed: state === "over" ? "船が多い" : "船が足りない",
       }}
+      reason={
+        violation === null || toldByVerdict
+          ? undefined
+          : violationReasons[violation]
+      }
     />
   );
 }
@@ -101,18 +116,15 @@ function renderCaption(
   const reasons = Object.values(violationReasons);
   switch (caption.kind) {
     case "rule": {
-      const ownViolation =
-        caption.rule === "fleet"
-          ? findFleetPuzzleExampleOtherViolation(state, { clueBandShown })
-          : null;
+      const overlong =
+        caption.rule === "fleet" &&
+        listFleetPuzzleExampleViolations(state).includes("overlong");
       return (
         <HowToPlayVerdict
           verdict={judgeFleetPuzzleExample(state, caption.rule)}
-          labels={ruleLabels[caption.rule]}
+          labels={overlong ? overlongLabels : ruleLabels[caption.rule]}
           reason={reason}
-          ruleReason={
-            ownViolation === null ? undefined : violationReasons[ownViolation]
-          }
+          ruleReason={overlong ? violationReasons.overlong : undefined}
         />
       );
     }
@@ -133,7 +145,7 @@ function renderCaption(
       );
     }
     case "line":
-      return renderLineCaption(state, caption.line, filled);
+      return renderLineCaption(state, caption.line, { filled, violation });
   }
 }
 
@@ -141,11 +153,14 @@ function renderCellHint(
   hint: Exclude<FleetPuzzleExampleHint, { type: "press-line" }>,
   mark: FleetPuzzleMark,
 ) {
-  const ground = mark === null ? "light" : "dark";
   return hint.type === "trace" ? (
-    <TraceHint ground={ground} cellCount={hint.cellIndices.length} />
+    <TraceHint cellCount={hint.cellIndices.length} />
   ) : (
-    <HowToPlayPressHint ground={ground} outline="square" pointer="center" />
+    <HowToPlayPressHint
+      ground={mark === null ? "light" : "dark"}
+      outline="square"
+      pointer="center"
+    />
   );
 }
 
@@ -162,7 +177,11 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { clueBandShown = false, move } = example;
   const touchable = useTouchableExample(example);
   const { board, marks, settledMarks, operation } = touchable;
-  const hint = findFleetPuzzleExampleHint(example, marks, operation);
+  // なぞっている間は、指を離す前の姿に手がかりを重ねない。
+  const hint =
+    touchable.shownMarks === marks
+      ? findFleetPuzzleExampleHint(example, marks, operation)
+      : null;
   const cellOverlays = new Map<number, ReactNode>();
   if (hint !== null && hint.type !== "press-line") {
     const [hintedCell = 0] = hint.cellIndices;
