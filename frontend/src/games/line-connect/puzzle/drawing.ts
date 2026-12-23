@@ -30,10 +30,13 @@ import {
   connectLineConnectRoute,
   drawLineConnectGrip,
   findLineConnectLineAt,
+  findLineConnectOtherSideTail,
+  getLineConnectRemainingOtherPath,
   gripLineConnectCell,
   type LineConnectGrip,
   type LineConnectStepRejection,
   type LineConnectTrace,
+  moveLineConnectGrip,
   stepLineConnectGrip,
   traceLineConnectBastingGrip,
   traceLineConnectGrip,
@@ -95,7 +98,7 @@ export function createLineConnectDrawing(
   };
 }
 
-/** なぞっている糸に、端から入ったしつけ糸の残りを仮につないだもの。離せばつながり、糸から離れれば元に戻る。 */
+/** なぞっている糸に、触れた同じ組の線の残りか、端から入ったしつけ糸の残りを、仮につないだもの。離せばつながり、糸から離れれば切れる。 */
 function findMovedGripWithTail({
   bastings,
   stroke,
@@ -104,10 +107,15 @@ function findMovedGripWithTail({
   if (moved === null) {
     return null;
   }
-  const tail = findLineConnectJoinedTail(
-    moved.line === null ? moved.others : bastings,
-    moved.path,
-  );
+  const otherSideTail =
+    moved.line === null ? [] : findLineConnectOtherSideTail(moved);
+  const tail =
+    otherSideTail.length > 0
+      ? otherSideTail
+      : findLineConnectJoinedTail(
+          moved.line === null ? moved.others : bastings,
+          moved.path,
+        );
   return tail.length === 0
     ? moved
     : { ...moved, path: [...moved.path, ...tail] };
@@ -180,7 +188,9 @@ export function findLineConnectStrokeGoal({
   stroke,
 }: LineConnectDrawing): number | null {
   const moved = stroke?.moved ?? null;
-  return moved === null || moved.line === null ? null : moved.otherPath.at(-1)!;
+  return moved === null || moved.line === null
+    ? null
+    : (getLineConnectRemainingOtherPath(moved).at(-1) ?? null);
 }
 
 function commitThreads(
@@ -276,20 +286,22 @@ function advanceStroke(
         blockedStep: null,
       };
     case "extended":
-    case "retracted":
+    case "retracted": {
+      const moved = moveLineConnectGrip<LineConnectThreadGrip>(grip, step);
       return {
         drawing: {
           ...drawing,
           stroke: {
             ...stroke,
-            moved: haveSameLineConnectCells(step.path, grip.gripped)
+            moved: haveSameLineConnectCells(moved.path, moved.gripped)
               ? null
-              : { ...grip, path: step.path },
+              : moved,
             dragged: true,
           },
         },
         blockedStep: null,
       };
+    }
   }
 }
 
@@ -506,6 +518,16 @@ export function endLineConnectStroke(
     lines: getLineConnectShownLines(board, drawing),
     bastings: getLineConnectShownBastings(board, drawing),
   };
+  if (
+    moved !== null &&
+    moved.line !== null &&
+    findLineConnectRoute(board, drawn.lines, moved.line) !== null
+  ) {
+    return {
+      drawing: commitThreads(drawing, drawn, null),
+      blockedStep: null,
+    };
+  }
   const split =
     moved === null || moved.line === null || moved.splitCell === null
       ? drawing.split

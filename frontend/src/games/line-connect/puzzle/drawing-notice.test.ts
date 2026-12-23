@@ -1,6 +1,7 @@
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   beginLineConnectStroke,
+  endLineConnectStroke,
   type LineConnectDrawing,
   traceLineConnectStroke,
 } from "@/games/line-connect/puzzle/drawing";
@@ -113,44 +114,86 @@ describe("findLineConnectDrawingNotice", () => {
     });
   });
 
-  test("なぞっている間に同じ線をさらに通っても、切ったことを繰り返し知らせないこと", () => {
+  describe("なぞっている場合", () => {
     const crossing = traceLineConnectStroke(
       board,
       beginLineConnectStroke(before, 2),
       { from: 2, to: 6, horizontalFirst: false },
     );
-    const crossed = findLineConnectDrawingNotice(board, before, crossing);
-    const continued = findLineConnectDrawingNotice(
-      board,
-      crossing.drawing,
-      traceLineConnectStroke(board, crossing.drawing, {
-        from: 6,
-        to: 5,
-        horizontalFirst: true,
-      }),
-    );
-
-    expect(crossed?.change).toBe("cut");
-    expect(continued?.change).toBe("extended");
-  });
-
-  test("しつけ糸の端に触れてつながったら、つながった糸の反対の端を知らせること", () => {
-    const touching = beginLineConnectStroke(
+    const crossingFurther = traceLineConnectStroke(board, crossing.drawing, {
+      from: 6,
+      to: 5,
+      horizontalFirst: true,
+    });
+    const besideBasting = beginLineConnectStroke(
       { ...before, lines: [none, none, none], bastings: [[1, 5, 9]] },
       0,
     );
+    const onBasting = traceLineConnectStroke(board, besideBasting, {
+      from: 0,
+      to: 1,
+      horizontalFirst: true,
+    });
+    const besideTip = beginLineConnectStroke(
+      {
+        ...before,
+        lines: [
+          [
+            [0, 1],
+            [3, 2],
+          ],
+          none,
+          none,
+        ],
+      },
+      1,
+    );
+    const onTip = traceLineConnectStroke(board, besideTip, {
+      from: 1,
+      to: 2,
+      horizontalFirst: true,
+    });
+    const strokeCases = [
+      [
+        "ほかの線を通ったら、切ったこと",
+        before,
+        crossing,
+        { change: "cut", line: 0, head: 6 },
+      ],
+      [
+        "同じ線をさらに通ったら、延びたことだけ",
+        crossing.drawing,
+        crossingFurther,
+        { change: "extended", line: 0, head: 5 },
+      ],
+      [
+        "しつけ糸の端に触れたら、つながった糸の反対の端",
+        besideBasting,
+        onBasting,
+        { change: "extended", line: 0, head: 9 },
+      ],
+      [
+        "同じ組の線に触れて離したら、見せていた姿でつながったこと",
+        onTip.drawing,
+        endLineConnectStroke(board, onTip.drawing),
+        { change: "connected", line: 0, previewed: true },
+      ],
+    ] as const;
 
-    const notice = findLineConnectDrawingNotice(
-      board,
-      touching,
-      traceLineConnectStroke(board, touching, {
-        from: 0,
-        to: 1,
-        horizontalFirst: true,
-      }),
+    test.each(strokeCases)(
+      "%sを知らせること",
+      (_, previous, change, expected) => {
+        const notice = findLineConnectDrawingNotice(board, previous, change);
+
+        expect(notice).toEqual(expected);
+      },
     );
 
-    expect(notice).toEqual({ change: "extended", line: 0, head: 9 });
+    test("同じ組の線に触れただけでは、つながったと知らせないこと", () => {
+      const notice = findLineConnectDrawingNotice(board, besideTip, onTip);
+
+      expect(notice?.change).not.toBe("connected");
+    });
   });
 
   test("延びた後に進めなくなったら、延びたことを知らせること", () => {

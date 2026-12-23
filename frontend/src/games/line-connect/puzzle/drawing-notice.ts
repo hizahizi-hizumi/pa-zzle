@@ -17,7 +17,12 @@ import {
 /** 1つの操作で盤面の見え方がどう変わったか。重なったときは、つながる・切る・延ばす（縮む）・進めないの順に先のものを知らせる。 */
 export type LineConnectNotice =
   | ({ change: "blocked" } & LineConnectBlockedStep)
-  | { change: "connected"; line: number }
+  | {
+      change: "connected";
+      line: number;
+      /** 指を離す前から、つながった姿を見せていた。 */
+      previewed?: true;
+    }
   | {
       change: "cut" | "extended" | "shortened";
       line: number;
@@ -60,6 +65,24 @@ export function findLineConnectDrawingNotice(
 ): LineConnectNotice | null {
   const shownBefore = getLineConnectShownLines(board, before);
   const shownAfter = getLineConnectShownLines(board, after);
+  const connectedLine =
+    after.stroke === null
+      ? after.lines.findIndex(
+          (line, index) =>
+            findLineConnectRoute(board, after.lines, index) !== null &&
+            !haveSameLineConnectLine(line, before.lines[index]!),
+        )
+      : -1;
+  if (connectedLine >= 0) {
+    return {
+      change: "connected",
+      line: connectedLine,
+      ...(haveSameLineConnectLine(
+        shownBefore[connectedLine]!,
+        after.lines[connectedLine]!,
+      ) && { previewed: true }),
+    };
+  }
   const changedLines = shownAfter.flatMap((shown, line) =>
     haveSameLineConnectLine(shown, shownBefore[line]!) ? [] : [line],
   );
@@ -71,13 +94,7 @@ export function findLineConnectDrawingNotice(
   }
   const head = findLineConnectThreadEnd(board, after);
   if (head === null || head.line === null) {
-    // 操作の後に線を持っていないのは、つながって選びが外れたときだけ。
-    const connectedLine = changedLines.find(
-      (line) => findLineConnectRoute(board, shownAfter, line) !== null,
-    );
-    return connectedLine === undefined
-      ? null
-      : { change: "connected", line: connectedLine };
+    return null;
   }
   const { line, cell } = head;
   // 1回のなぞりで同じ線を何マス通っても、切ったのは1回にする。

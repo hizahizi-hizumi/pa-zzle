@@ -26,6 +26,8 @@ export type LineConnectBastingGrip = {
   gripped: readonly number[];
   /** 握っていないしつけ糸。途中を握って分けた残りも含む。 */
   others: LineConnectBastings;
+  /** 途中を握ったときの、握ったマスの隣から反対の端まで。 */
+  splitTail?: readonly number[];
 };
 
 /** 並ぶ順と、どちらの端から並べたかは比べない。 */
@@ -171,7 +173,20 @@ export function gripLineConnectBasting(
       ...bastings.filter((other) => other !== basting),
       ...(rest.length >= 2 ? [rest] : []),
     ],
+    splitTail: fromStart ? rest : rest.toReversed(),
   };
+}
+
+/** 握っている先端より先に、そのまま続いている糸。続きが無ければ空。 */
+export function findLineConnectBastingGripTail({
+  path,
+  gripped,
+  others,
+  splitTail = [],
+}: LineConnectBastingGrip): readonly number[] {
+  return haveSameLineConnectCells(path, gripped)
+    ? splitTail
+    : findLineConnectJoinedTail(others, path);
 }
 
 /** 握っているしつけ糸を、ほかのしつけ糸を通ったマスで切りながら引いた姿。1マスに縮めば残さない。 */

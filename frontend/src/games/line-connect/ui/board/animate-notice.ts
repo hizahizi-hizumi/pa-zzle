@@ -44,6 +44,9 @@ const buttonTightenKeyframes: Keyframe[] = [
   { transform: "scale(0.96)", offset: 0.7 },
   { transform: "scale(1)" },
 ];
+/** 離す前から見せていたつながった帯を、細くせずに締める。 */
+const previewedThreadScales = [1, 1.3, 1] as const;
+const drawnThreadScales = [0.45, 1.3, 1] as const;
 const appearKeyframes: Keyframe[] = [
   { opacity: 0, transform: "scale(0.6)" },
   { opacity: 1, transform: "scale(1)" },
@@ -105,29 +108,37 @@ function animateBlocked(
 }
 
 /** 縫い目だった糸が太って帯になり、両端のボタンが引き締まる。余りの印は、その後に出す。 */
-function animateConnected(figure: SVGSVGElement, line: number): void {
+function animateConnected(
+  figure: SVGSVGElement,
+  { line, previewed }: Extract<LineConnectNotice, { change: "connected" }>,
+): void {
   if (prefersReducedMotion()) {
     return;
   }
+  const [startScale, tightScale, endScale] = previewed
+    ? previewedThreadScales
+    : drawnThreadScales;
   for (const thread of listParts(figure, "connectedThread", line)) {
     const width = Number(thread.getAttribute("stroke-width"));
     thread.animate?.(
       [
-        { strokeWidth: `${width * 0.45}px` },
-        { strokeWidth: `${width * 1.3}px`, offset: 0.55 },
-        { strokeWidth: `${width}px` },
+        { strokeWidth: `${width * startScale}px` },
+        { strokeWidth: `${width * tightScale}px`, offset: 0.55 },
+        { strokeWidth: `${width * endScale}px` },
       ],
       { duration: TIGHTEN_MS, easing: MOTION_EASING.standard },
     );
   }
-  animateAll(
-    [
-      ...listParts(figure, "connectedStitches", line),
-      ...listParts(figure, "finishedCloth", line),
-    ],
-    [{ opacity: 0 }, { opacity: 1 }],
-    { duration: TIGHTEN_MS, easing: MOTION_EASING.enter },
-  );
+  if (!previewed) {
+    animateAll(
+      [
+        ...listParts(figure, "connectedStitches", line),
+        ...listParts(figure, "finishedCloth", line),
+      ],
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: TIGHTEN_MS, easing: MOTION_EASING.enter },
+    );
+  }
   animateAll(listParts(figure, "terminalLine", line), buttonTightenKeyframes, {
     duration: TIGHTEN_MS,
     easing: MOTION_EASING.standard,
@@ -152,6 +163,6 @@ export function animateLineConnectNotice(
     animateBlocked(figure, notice);
   }
   if (notice.change === "connected") {
-    animateConnected(figure, notice.line);
+    animateConnected(figure, notice);
   }
 }

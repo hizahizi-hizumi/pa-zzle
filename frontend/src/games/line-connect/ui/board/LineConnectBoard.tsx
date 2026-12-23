@@ -318,7 +318,11 @@ export function LineConnectBoard({
         )}
         heldHead={interactionDisabled ? null : heldHead}
         leftoverCells={
-          leftoverCells ?? listLineConnectLeftoverCells(board, lines)
+          leftoverCells ??
+          // 仮につながった姿では、まだ全部つないでいない。
+          (drawing.stroke?.moved
+            ? []
+            : listLineConnectLeftoverCells(board, lines))
         }
         blockedStep={notice?.change === "blocked" ? notice : null}
         solved={solved}

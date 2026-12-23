@@ -82,6 +82,11 @@ describe("animateLineConnectNotice", () => {
         "leftoverCell",
       ],
     ],
+    [
+      "離す前から見せていた姿でつながったとき、帯と両端のボタン、余りの印だけ",
+      { change: "connected", line: 1, previewed: true },
+      ["connectedThread", "blockedButton", "partnerButton", "leftoverCell"],
+    ],
     ["延びたとき、無し", { change: "extended", line: 1, head: 7 }, []],
   ] as const;
 
