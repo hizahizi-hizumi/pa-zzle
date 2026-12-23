@@ -53,6 +53,8 @@ import {
   resolveTappedEdge,
 } from "@/games/loop-puzzle/ui/board/repeated-tap";
 import { pinBoardColorStyle } from "@/games/loop-puzzle/ui/pin-board-colors";
+import { WorldFigure } from "@/games/loop-puzzle/ui/prototype/WorldFigure";
+import { usePrototypeWorld } from "@/games/loop-puzzle/ui/prototype/world-store";
 import { cn } from "@/lib/utils";
 
 type LoopPuzzleBoardProps = {
@@ -125,6 +127,7 @@ export function LoopPuzzleBoard({
   onEndStroke,
   onClearAnimationComplete,
 }: LoopPuzzleBoardProps) {
+  const world = usePrototypeWorld();
   const figureRef = useRef<SVGSVGElement>(null);
   const pressRef = useRef<Press | null>(null);
   const previousTapRef = useRef<EdgeTap | null>(null);
@@ -411,16 +414,30 @@ export function LoopPuzzleBoard({
       style={pinBoardColorStyle}
       onKeyDown={handleKeyDown}
     >
-      <LoopPuzzleFigure
-        ref={figureRef}
-        board={board}
-        edgeStates={edgeStates}
-        status={status}
-        solved={solved}
-        highlightedEdge={interactionDisabled ? null : highlightedEdge}
-        focusedDot={keyboardFocused && !solved ? focusedDot : null}
-        lastChangedEdge={lastChangedEdge}
-      />
+      {world === "current" ? (
+        <LoopPuzzleFigure
+          ref={figureRef}
+          board={board}
+          edgeStates={edgeStates}
+          status={status}
+          solved={solved}
+          highlightedEdge={interactionDisabled ? null : highlightedEdge}
+          focusedDot={keyboardFocused && !solved ? focusedDot : null}
+          lastChangedEdge={lastChangedEdge}
+        />
+      ) : (
+        <WorldFigure
+          world={world}
+          ref={figureRef}
+          board={board}
+          edgeStates={edgeStates}
+          status={status}
+          solved={solved}
+          highlightedEdge={interactionDisabled ? null : highlightedEdge}
+          focusedDot={keyboardFocused && !solved ? focusedDot : null}
+          lastChangedEdge={lastChangedEdge}
+        />
+      )}
       <LoopPuzzleReadout
         board={board}
         edgeStates={edgeStates}

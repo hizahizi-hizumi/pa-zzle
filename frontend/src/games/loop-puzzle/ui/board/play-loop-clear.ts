@@ -103,6 +103,14 @@ export function playLoopClear(
       for (const animation of animations) {
         animation.finish();
       }
+      // 試作の世界が CSS で遅らせて出す部品も、最後の姿まで進める。走り続ける列車には終わりが無い。
+      for (const element of figure?.querySelectorAll?.(
+        ".prototype-rise, .prototype-pop, .prototype-fade, .prototype-lift, .prototype-tint",
+      ) ?? []) {
+        for (const animation of element.getAnimations?.() ?? []) {
+          animation.finish();
+        }
+      }
     },
   };
 }
