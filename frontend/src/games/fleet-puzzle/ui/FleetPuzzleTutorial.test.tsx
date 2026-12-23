@@ -301,7 +301,7 @@ describe("FleetPuzzleTutorial", () => {
 
     test("プレイ中に開いたときの一言を見せること", () => {
       const detail = within(getScreen()).queryByText(
-        completion.play.detail ?? "",
+        (completion.play.detail ?? "").replaceAll("\n", " "),
       );
 
       expect(detail).not.toBeNull();

@@ -19,6 +19,7 @@ import {
   type FleetPuzzleTutorialRuleId,
   type FleetPuzzleTutorialStep,
   findFleetPuzzleTutorialCorrection,
+  findFleetPuzzleTutorialCuedLine,
   findFleetPuzzleTutorialFix,
   findFleetPuzzleTutorialHint,
   fleetPuzzleTutorial,
@@ -59,7 +60,7 @@ function listStepActions({
   goal,
 }: FleetPuzzleTutorialStep): FleetPuzzleTutorialAction[] {
   if (goal.type === "fill-line") {
-    return [goal];
+    return goal.lines.slice(0, 1).map((line) => ({ type: "fill-line", line }));
   }
   const count = goal.targetMark === "ship" ? 1 : 2;
   return goal.targetCellIndices.flatMap((cellIndex) =>
@@ -393,6 +394,38 @@ describe("手順の間の操作", () => {
     ]);
 
     expect(traced).toBe(beforeTrace);
+  });
+
+  test("船を選ばせる手順では、なぞって2マス以上をまとめて置けないこと", () => {
+    const beforeTrace = finishSteps(2);
+    const traced = perform(beforeTrace, [
+      {
+        type: "stroke",
+        stroke: { cellIndices: [13, 19, 25, 31], firstNeighborIndex: 19 },
+      },
+    ]);
+
+    expect(traced).toBe(beforeTrace);
+  });
+
+  test.each([
+    ["まっすぐ正解した", [31]],
+    ["1つ外してから正解した", [13, 13, 31]],
+    ["2つとも外してから正解した", [13, 13, 25, 25, 31]],
+  ] as const)("%s 後も、数字を押す手順の印を押すと次へ進むこと", (_, cells) => {
+    const progress = perform(finishSteps(2), cells.map(press));
+
+    const line = findFleetPuzzleTutorialCuedLine(
+      steps[3] ?? null,
+      progress.boardState,
+    );
+    const next = perform(
+      progress,
+      line === null ? [] : [{ type: "fill-line", line }],
+    );
+
+    expect(progress.stepIndex).toBe(3);
+    expect(next.stepIndex).toBe(4);
   });
 
   const zeroRow: FleetPuzzleTutorialAction = {

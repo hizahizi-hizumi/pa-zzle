@@ -42,7 +42,11 @@ export type FleetPuzzleTutorialStep =
           targetCellIndices: readonly number[];
           targetMark: Exclude<FleetPuzzleMark, null>;
         }
-      | { type: "fill-line"; line: FleetPuzzleLine };
+      | {
+          type: "fill-line";
+          /** 印を付ける候補。先の行・列に空白が残っていなければ、次に印を付ける。 */
+          lines: readonly FleetPuzzleLine[];
+        };
   };
 
 export type FleetPuzzleTutorialSituation = TutorialSituation<
@@ -90,7 +94,7 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
     message: {
       headline: "船のマスは縦か横にまっすぐ並んでいます",
       detail:
-        "四角は船の途中で縦か横の両側へ続きます\n上の四角の左右を押して船を置きます",
+        "四角は船の途中で縦か横の両側へ続きます\n上の端の四角は左右を押して船を置きます",
     },
     introducedRuleId: "straight",
     goal: {
@@ -119,7 +123,7 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
       headline:
         "左と上の数字にはその行や列にある\n船のマスの数が書かれています",
       detail:
-        "左から2列目の船はあと1マスです\n左の数字も見てどれか1つに船を置きます",
+        "左から2列目にある船のマスはあと1つです\n左の数字も見て3マスのどれかに船を置きます",
     },
     introducedRuleId: "clue",
     goal: {
@@ -136,13 +140,19 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
       detail: null,
     },
     introducedRuleId: null,
-    goal: { type: "fill-line", line: { axis: "column", index: 1 } },
+    goal: {
+      type: "fill-line",
+      lines: [
+        { axis: "column", index: 1 },
+        { axis: "row", index: 2 },
+      ],
+    },
   },
   {
     message: {
       headline: "盤面の下の一覧にある船を\n全部見つけます",
       detail:
-        "一覧でいちばん長い船は3マスです\n上の行のどちらかに船をあと1マス置きます",
+        "一覧でいちばん長い船は3マスです\n上の行の左端か右端に船を1マス置きます",
     },
     introducedRuleId: "fleet",
     goal: {
@@ -160,17 +170,17 @@ const fillLineStepIndex = steps.findIndex(
 
 const middleShapeHint: TutorialMessage = {
   headline: "四角は縦か横の両側へ続きます",
-  detail: "上と下は数字が0の行なので\nこのマスが船です",
+  detail: "四角の上と下は0の行なので左右へ続きます\nこのマスが船です",
 };
 
 const fourthRowHint: TutorialMessage = {
-  headline: "上から4行目の船は5マスです",
-  detail: "いちばん長い船は3マスで右どなりは海なので\n残ったこのマスが船です",
+  headline: "上から4行目にある船のマスは5つです",
+  detail: "4マスの船は無いので3マスの船の右は海です\n残ったこのマスが船です",
 };
 
 function createLastCellHint(columnName: string): TutorialMessage {
   return {
-    headline: `${columnName}の船はあと1マスです`,
+    headline: `${columnName}にある船のマスはあと1つです`,
     detail: "数字が0の行も船のまわりも海なので\n残ったこのマスが船です",
   };
 }
@@ -182,7 +192,7 @@ const remainingShips: readonly FleetPuzzleTutorialHint[] = [
   {
     cellIndex: cellAt(2, 1),
     message: {
-      headline: "上から2行目の船は1マスです",
+      headline: "上から2行目にある船のマスは1つです",
       detail: "3マスの船のまわりは海なので\n残ったこのマスが船です",
     },
   },
@@ -356,7 +366,18 @@ function acceptsStroke(
   }
   const fix = findFleetPuzzleTutorialFix(before);
   const accepted = fix === null ? goal.markedCellIndices : [fix.cellIndex];
-  return listChangedCells(before, after).every(
+  const changedCells = listChangedCells(before, after);
+  // どれかを選ばせる手順では、なぞってまとめて置かせない。
+  const chosenCount = changedCells.filter(
+    (cellIndex) => after[cellIndex] === "ship",
+  ).length;
+  if (
+    goal.targetMark === "ship" &&
+    chosenCount > goal.targetCellIndices.length
+  ) {
+    return false;
+  }
+  return changedCells.every(
     (cellIndex) =>
       accepted.includes(cellIndex) &&
       // 船を置く手順では、見えている海からなぞって、置いていない所を海にさせない。
@@ -440,6 +461,20 @@ function describeFleetPuzzleTutorialViolation(
     throw new Error("決まりに反した所の無い盤面に、違反の一言は無い");
   }
   return fix.message;
+}
+
+/** 数字を押す手順で、印を付ける行・列。押しても海にする空白が無い所には付けない。 */
+export function findFleetPuzzleTutorialCuedLine(
+  step: FleetPuzzleTutorialStep | null,
+  marks: FleetPuzzleMarks,
+): FleetPuzzleLine | null {
+  return step?.goal.type === "fill-line"
+    ? (step.goal.lines.find(
+        (line) =>
+          fillFleetPuzzleLineWater(fleetPuzzleTutorialBoard, marks, line) !==
+          marks,
+      ) ?? null)
+    : null;
 }
 
 /** 船を置く手順で、押しすぎて海にしたマス。 */
@@ -568,11 +603,13 @@ export const fleetPuzzleTutorial: Tutorial<
   completion: {
     home: {
       headline: "船が全部見つかりました",
-      detail: "本番はもっと広い海です\n船を置き直さないほど高評価です",
+      detail:
+        "本番では船の端や1マスの船も出てきます\nその形は「遊び方」で見られます",
     },
     play: {
       headline: "船が全部見つかりました",
-      detail: "プレイ中の盤面と同じルールです",
+      detail:
+        "プレイ中の盤面と同じルールです\nほかの船の形は「遊び方」で見られます",
     },
   },
   start: () => initialMarks,

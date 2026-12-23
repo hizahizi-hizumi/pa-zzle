@@ -40,6 +40,7 @@ import {
   type FleetPuzzleTutorialAction,
   type FleetPuzzleTutorialRuleId,
   findFleetPuzzleTutorialCorrection,
+  findFleetPuzzleTutorialCuedLine,
   findFleetPuzzleTutorialFix,
   findFleetPuzzleTutorialHint,
   fleetPuzzleTutorial,
@@ -409,9 +410,7 @@ export function FleetPuzzleTutorial({
   const shownView = completed ? view : taughtView;
   const cellOverlays = createCellOverlays();
   const cuedLine =
-    playing && !lingering && step?.goal.type === "fill-line"
-      ? step.goal.line
-      : null;
+    playing && !lingering ? findFleetPuzzleTutorialCuedLine(step, marks) : null;
 
   function renderBoard({
     scene,
