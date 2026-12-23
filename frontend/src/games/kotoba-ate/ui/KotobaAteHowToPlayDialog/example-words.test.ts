@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { difficultyLevels } from "@/games/difficulty";
 import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
+import { listKotobaAtePoolEntries } from "@/games/kotoba-ate/problem/problem-pool";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import { kotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-words";
 
@@ -34,5 +36,19 @@ describe("kotobaAteHowToPlayExample", () => {
 
     expect(lastGuess).toBe(problem.answer);
     expect(guesses.length).toBeLessThanOrEqual(KOTOBA_ATE_GUESS_LIMIT);
+  });
+
+  test("例の言葉を、問題集の答えにも最初の1語にも使わないこと", () => {
+    const pooledWords = new Set(
+      difficultyLevels
+        .flatMap(({ id }) => listKotobaAtePoolEntries(id))
+        .flatMap(({ opener, answer }) => [opener, answer]),
+    );
+
+    const pooledExamples = [problem.opener, ...guesses].filter((word) =>
+      pooledWords.has(word),
+    );
+
+    expect(pooledExamples).toEqual([]);
   });
 });

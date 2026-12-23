@@ -1,10 +1,12 @@
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import {
   createKotobaAteProblemIdentity,
+  type KOTOBA_ATE_GENERATOR_VERSION,
   type KotobaAteIdentifiedProblem,
   type KotobaAteProblem,
   type KotobaAteProblemIdentity,
 } from "@/games/kotoba-ate/problem/problem";
+import problemPoolJson from "@/games/kotoba-ate/problem/problem-pool.json";
 import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
 import {
   createCountFeatureValue,
@@ -14,6 +16,10 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 export type KotobaAteProblemPoolEntry = KotobaAteProblem & {
   answerSpelling: string;
+  /** 最初の1語の色に合う、答えの一覧の言葉の数。 */
+  candidateCount: number;
+  /** 色に合う言葉のうち、答えと同じ1か所だけが違う言葉の数。 */
+  lookalikeCount: number;
   targetGuessCount: number;
 };
 
@@ -22,49 +28,67 @@ export type KotobaAtePooledProblem = KotobaAteIdentifiedProblem & {
   targetGuessCount: number;
 };
 
+type EncodedPoolEntry = readonly [
+  opener: string,
+  answer: string,
+  answerSpelling: string,
+  candidateCount: number,
+  lookalikeCount: number,
+  targetGuessCount: number,
+];
+
+export type KotobaAteProblemPool = {
+  generatorVersion: typeof KOTOBA_ATE_GENERATOR_VERSION;
+  levels: Record<KotobaAteDifficulty, readonly EncodedPoolEntry[]>;
+};
+
+export function encodeKotobaAtePoolEntry({
+  opener,
+  answer,
+  answerSpelling,
+  candidateCount,
+  lookalikeCount,
+  targetGuessCount,
+}: KotobaAteProblemPoolEntry): EncodedPoolEntry {
+  return [
+    opener,
+    answer,
+    answerSpelling,
+    candidateCount,
+    lookalikeCount,
+    targetGuessCount,
+  ];
+}
+
+function decodePoolEntry([
+  opener,
+  answer,
+  answerSpelling,
+  candidateCount,
+  lookalikeCount,
+  targetGuessCount,
+]: EncodedPoolEntry): KotobaAteProblemPoolEntry {
+  return {
+    opener,
+    answer,
+    answerSpelling,
+    candidateCount,
+    lookalikeCount,
+    targetGuessCount,
+  };
+}
+
+/** 生成時にレベルと、回数以内に当て切れることを確かめた問題集（`generate:kotoba-ate-pool`）。 */
+const { levels } = problemPoolJson as unknown as KotobaAteProblemPool;
+
 const problemPool: Readonly<
   Record<KotobaAteDifficulty, readonly KotobaAteProblemPoolEntry[]>
 > = {
-  "1": [
-    {
-      opener: "ぜんいん",
-      answer: "ふんいき",
-      answerSpelling: "雰囲気",
-      targetGuessCount: 2,
-    },
-  ],
-  "2": [
-    {
-      opener: "せいりつ",
-      answer: "ちぇりー",
-      answerSpelling: "チェリー",
-      targetGuessCount: 3,
-    },
-  ],
-  "3": [
-    {
-      opener: "しゅのう",
-      answer: "しゅっせ",
-      answerSpelling: "出世",
-      targetGuessCount: 4,
-    },
-  ],
-  "4": [
-    {
-      opener: "たいりつ",
-      answer: "たいない",
-      answerSpelling: "体内",
-      targetGuessCount: 4,
-    },
-  ],
-  "5": [
-    {
-      opener: "かんぺき",
-      answer: "こんかい",
-      answerSpelling: "今回",
-      targetGuessCount: 4,
-    },
-  ],
+  "1": levels["1"].map(decodePoolEntry),
+  "2": levels["2"].map(decodePoolEntry),
+  "3": levels["3"].map(decodePoolEntry),
+  "4": levels["4"].map(decodePoolEntry),
+  "5": levels["5"].map(decodePoolEntry),
 };
 
 export function toKotobaAtePooledProblem({

@@ -38,6 +38,7 @@
     "generate:solitaire-pool": "bun scripts/generate-solitaire-problem-pool.ts",
     "generate:shuttle-parking-pool": "bun scripts/generate-shuttle-parking-problem-pool.ts",
     "generate:kotoba-ate-accepted-words": "bun scripts/generate-kotoba-ate-accepted-words.ts",
+    "generate:kotoba-ate-pool": "bun scripts/generate-kotoba-ate-problem-pool.ts",
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
     "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
     "analyze:magic-square-difficulty": "bun scripts/analyze-magic-square-difficulty.ts",

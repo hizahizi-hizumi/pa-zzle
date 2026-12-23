@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { difficultyLevels } from "@/games/difficulty";
+import { findKotobaAteLevel } from "@/games/kotoba-ate/difficulty";
 import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
@@ -45,10 +46,26 @@ describe("listKotobaAtePoolEntries", () => {
     );
   });
 
-  test("同じ言葉を2つの問題の答えにしないこと", () => {
+  test.each(difficultyLevels)("$label に200問を持つこと", ({ id }) => {
+    const levelEntries = listKotobaAtePoolEntries(id);
+
+    expect(levelEntries).toHaveLength(200);
+  });
+
+  test("答えも最初の1語も、ほかの問題と重ねないこと", () => {
     const answers = new Set(entries.map(({ answer }) => answer));
+    const openers = new Set(entries.map(({ opener }) => opener));
 
     expect(answers.size).toBe(entries.length);
+    expect(openers.size).toBe(entries.length);
+  });
+
+  test("残る言葉と似た言葉の数が、そのレベルの範囲に入ること", () => {
+    const levels = difficultyLevels.map(({ id }) => [
+      ...new Set(listKotobaAtePoolEntries(id).map(findKotobaAteLevel)),
+    ]);
+
+    expect(levels).toEqual(difficultyLevels.map(({ id }) => [id]));
   });
 });
 

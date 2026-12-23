@@ -7,7 +7,10 @@ import {
 } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
 import { loadKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words-loader";
 import { createKotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
-import type { KotobaAtePooledProblem } from "@/games/kotoba-ate/problem/problem-pool";
+import {
+  type KotobaAtePooledProblem,
+  listKotobaAtePoolProblemIds,
+} from "@/games/kotoba-ate/problem/problem-pool";
 import { kotobaAteKanaList } from "@/games/kotoba-ate/puzzle/kana";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -81,6 +84,31 @@ afterEach(() => {
 
 describe("useKotobaAtePlay", () => {
   let result: HookResult;
+
+  describe("難易度だけで始めた場合", () => {
+    beforeEach(async () => {
+      ({ result } = renderHook(() => useKotobaAtePlay("3")));
+      await act(async () => {});
+    });
+
+    test("その難易度の問題集の問題を、最初の1語だけの盤面で始めること", () => {
+      const { problemIdentity, markedWords } = result.current;
+
+      expect(listKotobaAtePoolProblemIds("3")).toContain(
+        createProblemId(problemIdentity),
+      );
+      expect(markedWords).toHaveLength(1);
+    });
+
+    test("別の問題を始めると、同じ難易度の違う問題を始めること", () => {
+      const firstProblemId = createProblemId(result.current.problemIdentity);
+      act(() => result.current.startNewProblem());
+      const nextProblemId = createProblemId(result.current.problemIdentity);
+
+      expect(nextProblemId).not.toBe(firstProblemId);
+      expect(listKotobaAtePoolProblemIds("3")).toContain(nextProblemId);
+    });
+  });
 
   describe("答えと違う言葉がそろっている場合", () => {
     beforeEach(async () => {

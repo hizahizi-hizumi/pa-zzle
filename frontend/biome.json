@@ -24,7 +24,8 @@
       "!src/games/fukumenzan/problem/problem-pool.json",
       "!src/games/light-up/problem/problem-pool.json",
       "!src/games/magic-square/problem/problem-pool.json",
-      "!src/games/hakoiri-musume/problem/problem-pool.json"
+      "!src/games/hakoiri-musume/problem/problem-pool.json",
+      "!src/games/kotoba-ate/problem/problem-pool.json"
     ]
   },
   "formatter": {
