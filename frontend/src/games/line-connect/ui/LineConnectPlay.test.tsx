@@ -213,5 +213,18 @@ describe("LineConnectPlay", () => {
 
       expect(score.getByText("78点（100点満点）")).toBeTruthy();
     });
+
+    test("採点内訳に、点の元になる引き直しの回数と基準時間を表示すること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
+
+      const details = within(screen.getByRole("dialog"));
+      const listed = ["引き直し", "基準時間"].map(
+        (label) =>
+          details.getByText(label, { selector: "dt" }).nextElementSibling
+            ?.textContent,
+      );
+
+      expect(listed).toEqual(["1回", "00:52"]);
+    });
   });
 });

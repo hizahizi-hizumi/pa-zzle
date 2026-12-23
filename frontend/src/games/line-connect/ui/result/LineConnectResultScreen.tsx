@@ -46,6 +46,11 @@ export function LineConnectResultScreen({
       recordFeedback={recordFeedback}
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, LINE_CONNECT_SCORE_MAXIMUMS),
+        createCountMetric(
+          LINE_CONNECT_REROUTE_LABEL,
+          result.rerouteCount,
+          "回",
+        ),
         createSpeedFullScoreMetric(result.speedRule),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
