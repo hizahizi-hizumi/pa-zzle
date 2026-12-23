@@ -51,7 +51,6 @@ export function pressMake24Operator(
   );
 }
 
-/** できた札は、続けて次の計算に使えるよう選んだままにする。 */
 export function selectCombinedMake24Card(
   cards: Make24Cards,
   cardIndex: number,

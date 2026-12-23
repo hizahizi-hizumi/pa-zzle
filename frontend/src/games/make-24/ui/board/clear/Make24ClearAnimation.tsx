@@ -39,7 +39,6 @@ const finishedCardKeyframes: Keyframe[] = [
   },
 ];
 
-/** 24になった地金を溶かし、金に仕上げてから結果へ進める。 */
 export function Make24ClearAnimation({
   active,
   onComplete,
