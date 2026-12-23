@@ -149,7 +149,7 @@ type PoolPosition = {
 function toEntry(
   { seed, conditions }: SkyscrapersProblemIdentity,
   clues: readonly number[],
-  { stallCount, heavyStallCount }: SkyscrapersReadingFeatures,
+  { stallCount, heavyStallCount, crossCheckCount }: SkyscrapersReadingFeatures,
 ): SkyscrapersProblemPoolEntry {
   return [
     Number(seed),
@@ -157,8 +157,9 @@ function toEntry(
     conditions.crossCheckRounds,
     Math.round(conditions.clueKeepRatio * 100),
     clues.join(""),
-    stallCount - heavyStallCount,
+    stallCount - heavyStallCount - crossCheckCount,
     heavyStallCount,
+    crossCheckCount,
   ];
 }
 

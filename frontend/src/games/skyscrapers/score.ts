@@ -22,6 +22,7 @@ export const SKYSCRAPERS_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const SKYSCRAPERS_SPEED_PER_BUILDING_MS = 3_000;
 export const SKYSCRAPERS_SPEED_PER_LIGHT_STALL_MS = 8_000;
 export const SKYSCRAPERS_SPEED_PER_HEAVY_STALL_MS = 25_000;
+export const SKYSCRAPERS_SPEED_PER_CROSS_CHECK_MS = 8_000;
 export const SKYSCRAPERS_SPEED_ZERO_SCORE_RATIO = 2;
 
 export type SkyscrapersPlayScore = PlayScore<
@@ -41,12 +42,14 @@ export function calculateSkyscrapersSpeedFullScoreMs({
   buildingCount,
   lightStallCount,
   heavyStallCount,
+  crossCheckCount,
 }: SkyscrapersSolveWorkload): number {
   return (
     SKYSCRAPERS_SPEED_INITIAL_RECOGNITION_MS +
     buildingCount * SKYSCRAPERS_SPEED_PER_BUILDING_MS +
     lightStallCount * SKYSCRAPERS_SPEED_PER_LIGHT_STALL_MS +
-    heavyStallCount * SKYSCRAPERS_SPEED_PER_HEAVY_STALL_MS
+    heavyStallCount * SKYSCRAPERS_SPEED_PER_HEAVY_STALL_MS +
+    crossCheckCount * SKYSCRAPERS_SPEED_PER_CROSS_CHECK_MS
   );
 }
 

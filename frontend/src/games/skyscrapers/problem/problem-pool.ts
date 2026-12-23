@@ -25,7 +25,7 @@ const percent = 100;
  * 問題集の1問。生成条件と候補番号は identity を作るためのもので、盤面は生成し直さずに遊ぶために持つ。
  * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
  * - `encodedBoard`: 外の数字の記法（`parseSkyscrapersBoard`）。
- * - `lightStallCount` / `heavyStallCount`: 生成時の分析結果（`SkyscrapersSolveWorkload`）。
+ * - `lightStallCount` / `heavyStallCount` / `crossCheckCount`: 生成時の分析結果（`SkyscrapersSolveWorkload`）。
  */
 export type SkyscrapersProblemPoolEntry = readonly [
   candidateNumber: number,
@@ -35,6 +35,7 @@ export type SkyscrapersProblemPoolEntry = readonly [
   encodedBoard: string,
   lightStallCount: number,
   heavyStallCount: number,
+  crossCheckCount: number,
 ];
 
 export type SkyscrapersPooledProblem = SkyscrapersIdentifiedProblem & {
@@ -78,7 +79,16 @@ export function toSkyscrapersPoolIdentity([
 export function toSkyscrapersPooledProblem(
   entry: SkyscrapersProblemPoolEntry,
 ): SkyscrapersPooledProblem {
-  const [, , , , encodedBoard, lightStallCount, heavyStallCount] = entry;
+  const [
+    ,
+    ,
+    ,
+    ,
+    encodedBoard,
+    lightStallCount,
+    heavyStallCount,
+    crossCheckCount,
+  ] = entry;
   const problem = { board: parseSkyscrapersBoard(encodedBoard) };
   assertSkyscrapersProblem(problem);
   return {
@@ -88,6 +98,7 @@ export function toSkyscrapersPooledProblem(
       buildingCount: problem.board.size ** 2,
       lightStallCount,
       heavyStallCount,
+      crossCheckCount,
     },
   };
 }

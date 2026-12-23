@@ -12,13 +12,23 @@ describe("getSkyscrapersScoreCriteria", () => {
   const cases = [
     [
       "軽い並びだけを読む問題",
-      { buildingCount: 16, lightStallCount: 3, heavyStallCount: 0 },
+      {
+        buildingCount: 16,
+        lightStallCount: 3,
+        heavyStallCount: 0,
+        crossCheckCount: 0,
+      },
       "基準時間は盤面把握10秒 + 建てるビル16棟 × 3秒 + 並びを読む所3か所 × 8秒。",
     ],
     [
-      "多くの並びも読む問題",
-      { buildingCount: 49, lightStallCount: 10, heavyStallCount: 7 },
-      "基準時間は盤面把握10秒 + 建てるビル49棟 × 3秒 + 並びを読む所10か所 × 8秒 + 多くの並びを読む所7か所 × 25秒。",
+      "多くの並びも突き合わせも読む問題",
+      {
+        buildingCount: 49,
+        lightStallCount: 7,
+        heavyStallCount: 7,
+        crossCheckCount: 3,
+      },
+      "基準時間は盤面把握10秒 + 建てるビル49棟 × 3秒 + 並びを読む所7か所 × 8秒 + 多くの並びを読む所7か所 × 25秒 + 縦と横を突き合わせる所3か所 × 8秒。",
     ],
   ] as const;
 

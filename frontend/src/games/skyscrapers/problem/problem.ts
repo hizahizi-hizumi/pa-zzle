@@ -58,13 +58,15 @@ export type SkyscrapersIdentifiedProblem = {
 
 /**
  * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
- * 手詰まりは、基本の読みでは次が決まらず、1本の並びを思い浮かべるか縦と横を突き合わせる所。
- * `heavyStallCount` は、そのうち7通り以上の並びを思い浮かべる所の数で、`lightStallCount` はそれより軽い所の数。
+ * 手詰まりは、基本の読みでは次が決まらず、並びを思い浮かべるか、形から高さを消すか、縦と横を突き合わせる所。
+ * `crossCheckCount` は突き合わせる所、`heavyStallCount` は7通り以上の並びを思い浮かべる所、
+ * `lightStallCount` は残りの軽い所の数。
  */
 export type SkyscrapersSolveWorkload = {
   buildingCount: number;
   lightStallCount: number;
   heavyStallCount: number;
+  crossCheckCount: number;
 };
 
 function isOneOf<T>(values: readonly T[], value: unknown): value is T {
@@ -109,6 +111,7 @@ export function isSkyscrapersSolveWorkload(
     isNonNegativeInteger(value.buildingCount) &&
     value.buildingCount > 0 &&
     isNonNegativeInteger(value.lightStallCount) &&
-    isNonNegativeInteger(value.heavyStallCount)
+    isNonNegativeInteger(value.heavyStallCount) &&
+    isNonNegativeInteger(value.crossCheckCount)
   );
 }

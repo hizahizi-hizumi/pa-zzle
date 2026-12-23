@@ -12,6 +12,7 @@ import {
   SKYSCRAPERS_SCORE_MAXIMUMS,
   SKYSCRAPERS_SPEED_INITIAL_RECOGNITION_MS,
   SKYSCRAPERS_SPEED_PER_BUILDING_MS,
+  SKYSCRAPERS_SPEED_PER_CROSS_CHECK_MS,
   SKYSCRAPERS_SPEED_PER_HEAVY_STALL_MS,
   SKYSCRAPERS_SPEED_PER_LIGHT_STALL_MS,
 } from "@/games/skyscrapers/score";
@@ -24,6 +25,7 @@ function listSpeedFormula({
   buildingCount,
   lightStallCount,
   heavyStallCount,
+  crossCheckCount,
 }: SkyscrapersResult["workload"]): SpeedFormulaTerm[] {
   const stallTerms = [
     {
@@ -37,6 +39,12 @@ function listSpeedFormula({
       count: heavyStallCount,
       unit: "か所",
       durationMsPerUnit: SKYSCRAPERS_SPEED_PER_HEAVY_STALL_MS,
+    },
+    {
+      label: "縦と横を突き合わせる所",
+      count: crossCheckCount,
+      unit: "か所",
+      durationMsPerUnit: SKYSCRAPERS_SPEED_PER_CROSS_CHECK_MS,
     },
   ] as const satisfies readonly SpeedFormulaTerm[];
   return [

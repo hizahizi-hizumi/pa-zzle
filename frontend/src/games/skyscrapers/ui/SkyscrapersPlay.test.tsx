@@ -31,7 +31,12 @@ const city = createSkyscrapersCityView(
 
 const result = createSkyscrapersResult(
   { elapsedMs: 120_000, retractionCount: 3, undoCount: 2, restartCount: 1 },
-  { buildingCount: 16, lightStallCount: 3, heavyStallCount: 0 },
+  {
+    buildingCount: 16,
+    lightStallCount: 3,
+    heavyStallCount: 0,
+    crossCheckCount: 0,
+  },
 );
 
 afterEach(cleanup);

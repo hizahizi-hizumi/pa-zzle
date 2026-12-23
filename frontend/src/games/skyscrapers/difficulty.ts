@@ -10,18 +10,18 @@ import {
   type SkyscrapersReadingAnalysis,
   type SkyscrapersReadingFeatures,
 } from "@/games/skyscrapers/problem/difficulty-analysis";
-import type { LineCounting } from "@/games/skyscrapers/problem/generation/read-model";
+import type { ReadingStyle } from "@/games/skyscrapers/problem/generation/read-model";
 import type { ClueNumbers } from "@/games/skyscrapers/problem/generation/reading-board";
 import type { SkyscrapersBoardSize } from "@/games/skyscrapers/problem/problem";
 
 export type SkyscrapersDifficulty = DifficultyLevel;
 
 /** 特徴か分類の規則を変えたら上げ、問題集を作り直す。 */
-export const SKYSCRAPERS_DIFFICULTY_MODEL_VERSION = "reading-v1";
+export const SKYSCRAPERS_DIFFICULTY_MODEL_VERSION = "reading-v2";
 
 type LevelStandard = {
   size: NumericRange<SkyscrapersBoardSize>;
-  /** いちばん重い1本の読みの重さ。レベル 1 では、消した高さを覚えずに解くときの重さ。 */
+  /** いちばん重い読みの重さ。レベル 1 では、消した高さを覚えずに解くときの重さ。 */
   weight: NumericRange;
   eliminationDepth: NumericRange;
   stallCount: NumericRange;
@@ -47,7 +47,7 @@ function atMost(maximum: number): NumericRange {
 
 /**
  * レベルは、どこまで読めれば解けるか（`findReadingLevel`）で分ける。
- * 難所と突き合わせの回数・入口・終盤の範囲はレベルを決めず、同じレベルの中の弱い問題と極端な問題を外す。
+ * 手詰まり・難所・突き合わせの回数と、入口・終盤の範囲はレベルを決めず、同じレベルの中の弱い問題と極端な問題を外す。
  */
 export const skyscrapersLevelStandards = {
   "1": {
@@ -64,7 +64,7 @@ export const skyscrapersLevelStandards = {
     size: { minimum: 5, maximum: 6 },
     weight: { minimum: 4, maximum: 6 },
     eliminationDepth: { minimum: 1, maximum: 1 },
-    stallCount: unbounded,
+    stallCount: atLeast(4),
     heavyStallCount: unbounded,
     crossCheckCount: none,
     entryRatio: unbounded,
@@ -95,7 +95,7 @@ export const skyscrapersLevelStandards = {
     weight: { minimum: 13, maximum: SKYSCRAPERS_WEIGHT_LIMIT },
     eliminationDepth: unbounded,
     stallCount: unbounded,
-    heavyStallCount: atLeast(4),
+    heavyStallCount: atLeast(5),
     crossCheckCount: { minimum: 2, maximum: 6 },
     entryRatio: unbounded,
     lastClueOpenRatio: atMost(0.4),
@@ -107,8 +107,8 @@ export type SkyscrapersOutOfRangeReason =
   | "too-hard"
   /** 外の数字を使わずに、行・列の重複だけで埋まる終盤が長い。 */
   | "long-tail"
-  /** 1本の読みの並びの数え方でレベルが変わる。 */
-  | "counting-dependent"
+  /** 形の読みを使うか、1本の並びをどう数えるかでレベルが変わる。 */
+  | "reading-dependent"
   | "unlisted-combination";
 
 export type SkyscrapersDifficultyAssessment = DifficultyAssessment<{
@@ -162,6 +162,7 @@ function findOutOfRangeReason(
     return "too-easy";
   }
   if (
+    !isInNumericRange(features.stallCount, standard.stallCount) ||
     !isInNumericRange(features.heavyStallCount, standard.heavyStallCount) ||
     (features.eliminationDepth !== null &&
       !isInNumericRange(
@@ -203,29 +204,33 @@ function classify(
     : { status: "out-of-range", reason, features };
 }
 
-const alternativeCountings: readonly LineCounting[] = [
+const countingStyles: readonly ReadingStyle[] = [
+  "both-sides",
   "one-side",
   "clued-only",
 ];
 
-/** 特徴は、両側の外の数字を一緒に読む数え方のもの。 */
+/**
+ * レベルと特徴は、いちばん軽くなる `patterns` の読み方で決める。
+ * 並びを数え上げるだけの人にも同じレベルになる問題だけを、分類済みにする。
+ */
 export function assessSkyscrapersDifficulty(
   clues: ClueNumbers,
 ): SkyscrapersDifficultyAssessment {
-  const assessment = classify(analyzeSkyscrapersReading(clues));
+  const assessment = classify(analyzeSkyscrapersReading(clues, "patterns"));
   if (assessment.status !== "classified") {
     return assessment;
   }
   const { difficulty, features } = assessment;
-  const dependsOnCounting = alternativeCountings.some((counting) => {
-    const alternative = classify(analyzeSkyscrapersReading(clues, counting));
+  const dependsOnStyle = countingStyles.some((style) => {
+    const alternative = classify(analyzeSkyscrapersReading(clues, style));
     return (
       alternative.status !== "classified" ||
       alternative.difficulty !== difficulty
     );
   });
-  return dependsOnCounting
-    ? { status: "out-of-range", reason: "counting-dependent", features }
+  return dependsOnStyle
+    ? { status: "out-of-range", reason: "reading-dependent", features }
     : assessment;
 }
 

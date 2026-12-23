@@ -67,6 +67,7 @@ describe("toSkyscrapersPooledProblem", () => {
     "1022002002003000",
     3,
     1,
+    2,
   ];
 
   test("候補番号を seed にし、記法の盤面と生成条件と作業の量を戻すこと", () => {
@@ -87,6 +88,7 @@ describe("toSkyscrapersPooledProblem", () => {
       buildingCount: 16,
       lightStallCount: 3,
       heavyStallCount: 1,
+      crossCheckCount: 2,
     });
   });
 });

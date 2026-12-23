@@ -58,11 +58,13 @@ describe("isSkyscrapersSolveWorkload", () => {
     buildingCount: 16,
     lightStallCount: 3,
     heavyStallCount: 0,
+    crossCheckCount: 0,
   };
   const cases = [
     ["作業の量", workload, true],
     ["建てるビルの無い値", { ...workload, buildingCount: 0 }, false],
     ["負の手詰まり", { ...workload, heavyStallCount: -1 }, false],
+    ["突き合わせの数の無い値", { ...workload, crossCheckCount: null }, false],
   ] as const;
 
   test.each(cases)("%s を判定すること", (_, value, expected) => {

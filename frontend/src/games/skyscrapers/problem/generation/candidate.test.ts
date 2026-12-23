@@ -59,10 +59,11 @@ describe("generateSkyscrapersCandidate", () => {
     const solved = candidates.map((candidate, index) => {
       const { readingWeightLimit, crossCheckRounds } =
         identities[index]!.conditions;
-      return readSkyscrapers(candidate!.clues, {
-        weightLimit: readingWeightLimit,
-        crossCheckRounds,
-      }).candidates.map((mask) => Math.log2(mask) + 1);
+      return readSkyscrapers(
+        candidate!.clues,
+        { weightLimit: readingWeightLimit, crossCheckRounds },
+        "both-sides",
+      ).candidates.map((mask) => Math.log2(mask) + 1);
     });
 
     expect(solved).toEqual(candidates.map((candidate) => candidate!.city));

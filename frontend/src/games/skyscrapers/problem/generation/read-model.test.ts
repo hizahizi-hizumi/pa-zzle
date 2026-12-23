@@ -23,7 +23,7 @@ describe("readSkyscrapers", () => {
   describe.each(limitCases)("%s場合", (_, key, limits) => {
     test("調査の200候補の全部で、止まった所の記録が一致すること", () => {
       const readings = reference.cases.map(({ clues }) =>
-        readSkyscrapers(Array.from(clues, Number), limits),
+        readSkyscrapers(Array.from(clues, Number), limits, "both-sides"),
       );
 
       expect(
@@ -42,12 +42,31 @@ describe("readSkyscrapers", () => {
     });
   });
 
+  test("形の読みを使っても、並びの数え上げで解ける候補の全部で同じ答えに着くこと", () => {
+    const solvable = reference.cases.filter(
+      ({ withCrossCheck }) => withCrossCheck.solved,
+    );
+
+    const answers = solvable.map(({ clues }) =>
+      readSkyscrapers(
+        Array.from(clues, Number),
+        { weightLimit: 24, crossCheckRounds: 1 },
+        "patterns",
+      )
+        .candidates.map((mask) => Math.log2(mask) + 1)
+        .join(""),
+    );
+
+    expect(answers).toEqual(solvable.map(({ answer }) => answer));
+  });
+
   test("外の数字を満たす街が無ければ例外にすること", () => {
     const act = () =>
-      readSkyscrapers([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], {
-        weightLimit: 24,
-        crossCheckRounds: 0,
-      });
+      readSkyscrapers(
+        [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        { weightLimit: 24, crossCheckRounds: 0 },
+        "both-sides",
+      );
 
     expect(act).toThrow(RangeError);
   });

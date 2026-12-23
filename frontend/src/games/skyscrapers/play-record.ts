@@ -139,6 +139,7 @@ export function createSkyscrapersPlayRecord({
         buildingCount: workload.buildingCount,
         lightStallCount: workload.lightStallCount,
         heavyStallCount: workload.heavyStallCount,
+        crossCheckCount: workload.crossCheckCount,
       },
       performance: {
         elapsedMs: result.elapsedMs,

@@ -41,7 +41,12 @@ const pooled = {
       clueKeepRatio: 0.4,
     },
   },
-  workload: { buildingCount: 16, lightStallCount: 3, heavyStallCount: 0 },
+  workload: {
+    buildingCount: 16,
+    lightStallCount: 3,
+    heavyStallCount: 0,
+    crossCheckCount: 0,
+  },
 } as const satisfies SkyscrapersPooledProblem;
 const problemId = createProblemId(pooled.identity);
 const initialState = createPlayState(pooled, 1_000);

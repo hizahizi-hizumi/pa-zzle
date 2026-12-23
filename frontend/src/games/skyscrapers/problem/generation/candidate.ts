@@ -70,10 +70,11 @@ export function createSkyscrapersCandidateIdentity(
 }
 
 function countUnreadCells(clues: ClueNumbers, weightLimit: number): number {
-  const { solved, candidates } = readSkyscrapers(clues, {
-    weightLimit,
-    crossCheckRounds: 0,
-  });
+  const { solved, candidates } = readSkyscrapers(
+    clues,
+    { weightLimit, crossCheckRounds: 0 },
+    "both-sides",
+  );
   return solved
     ? 0
     : candidates.filter((mask) => (mask & (mask - 1)) !== 0).length;
@@ -113,7 +114,7 @@ function reduceClues(
     }
     const clue = reduced[place]!;
     reduced[place] = 0;
-    if (readSkyscrapers(reduced, limits).solved) {
+    if (readSkyscrapers(reduced, limits, "both-sides").solved) {
       count -= 1;
     } else {
       reduced[place] = clue;

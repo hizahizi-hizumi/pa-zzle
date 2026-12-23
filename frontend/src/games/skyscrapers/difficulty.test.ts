@@ -22,30 +22,23 @@ function closeToRounded(ratio: number): number {
   return expect.closeTo(ratio, 2);
 }
 
-// 期待値は導入調査の調査コードが書き出した値（difficulty-reference.json の source）。
-describe("assessSkyscrapersDifficulty", () => {
-  const assessments = reference.cases.map(({ clues }) =>
-    assessSkyscrapersDifficulty(Array.from(clues, Number)),
-  );
-
-  test("調査の200候補の全部で、レベルと外れた理由が一致すること", () => {
-    const results = assessments.map(describeAssessment);
-
-    expect(results).toEqual(
-      reference.cases.map(({ level, reason }) => ({ level, reason })),
-    );
-  });
-
+// 期待値は導入調査の調査コードが書き出した値（difficulty-reference.json の source）で、形の読みを使わない読み方のもの。
+describe("analyzeSkyscrapersReading", () => {
   test("調査の200候補の全部で、特徴が一致すること", () => {
-    const features = assessments.map((assessment) =>
-      assessment.status === "unsupported" ? null : assessment.features,
-    );
+    const features = reference.cases.map(({ clues }) => {
+      const analysis = analyzeSkyscrapersReading(
+        Array.from(clues, Number),
+        "both-sides",
+      );
+      return analysis.status === "analyzed" ? analysis.features : null;
+    });
 
     expect(features).toEqual(
       reference.cases.map(
         ({ features: expected }) =>
           expected && {
             ...expected,
+            patternStallCount: 0,
             entryRatio: closeToRounded(expected.entryRatio),
             lastClueOpenRatio: closeToRounded(expected.lastClueOpenRatio),
             idleLineRatio: closeToRounded(expected.idleLineRatio),
@@ -55,23 +48,62 @@ describe("assessSkyscrapersDifficulty", () => {
   });
 });
 
-describe("classify", () => {
-  const countings = ["both-sides", "one-side", "clued-only"] as const;
+describe("assessSkyscrapersDifficulty", () => {
+  const cases = [
+    [
+      "どの読み方でもレベル 2 で解ける問題を、レベル 2 にすること",
+      "30231003303020200430",
+      "2",
+    ],
+    [
+      "並びを数え上げるとレベル 4 でも、形の読みではレベル 2 で解ける問題を外すこと",
+      "200220344330042033400003",
+      "reading-dependent",
+    ],
+  ] as const;
 
-  test.each(countings)(
-    "調査の200候補の全部で、数え方 %s のレベルが一致すること",
-    (counting) => {
-      const levels = reference.cases.map(
-        ({ clues }) =>
-          describeAssessment(
-            classify(
-              analyzeSkyscrapersReading(Array.from(clues, Number), counting),
-            ),
-          ).level,
+  test.each(cases)("%s", (_, clues, expected) => {
+    const { level, reason } = describeAssessment(
+      assessSkyscrapersDifficulty(Array.from(clues, Number)),
+    );
+
+    expect(level ?? reason).toBe(expected);
+  });
+});
+
+describe("classify", () => {
+  const styles = ["both-sides", "one-side", "clued-only"] as const;
+
+  /** 調査の後に足した下限（レベル 2 の手詰まり、レベル 5 の難所）に当たる問題は、どのレベルにもならない。 */
+  function isBelowAddedMinimum({
+    needsCrossCheck,
+    stallCount,
+    heavyStallCount,
+  }: SkyscrapersReadingFeatures): boolean {
+    return needsCrossCheck ? heavyStallCount < 5 : stallCount < 4;
+  }
+
+  test.each(styles)(
+    "調査の200候補の全部で、読み方 %s のレベルが、足した下限に当たるもののほかは一致すること",
+    (style) => {
+      const analyses = reference.cases.map(({ clues }) =>
+        analyzeSkyscrapersReading(Array.from(clues, Number), style),
+      );
+
+      const levels = analyses.map(
+        (analysis) => describeAssessment(classify(analysis)).level,
       );
 
       expect(levels).toEqual(
-        reference.cases.map(({ levelByCounting }) => levelByCounting[counting]),
+        reference.cases.map(({ levelByCounting }, index) => {
+          const level = levelByCounting[style];
+          const analysis = analyses[index]!;
+          return (level === "2" || level === "5") &&
+            analysis.status === "analyzed" &&
+            isBelowAddedMinimum(analysis.features)
+            ? null
+            : level;
+        }),
       );
     },
   );
@@ -91,7 +123,7 @@ describe("classify", () => {
       weight: 13,
       eliminationDepth: null,
       needsCrossCheck: true,
-      heavyStallCount: 4,
+      heavyStallCount: 5,
       crossCheckCount: 6,
     }),
   };
@@ -107,6 +139,7 @@ describe("classify", () => {
       needsCrossCheck: false,
       stallCount: 8,
       heavyStallCount: 0,
+      patternStallCount: 0,
       crossCheckCount: 0,
       entryRatio: 0.2,
       lastClueOpenRatio: 0.4,
@@ -135,6 +168,16 @@ describe("classify", () => {
     [
       "重さ24で難所3回",
       { ...levelFeatures["4"], heavyStallCount: 3 },
+      "unlisted-combination",
+    ],
+    [
+      "突き合わせが要り難所4回",
+      { ...levelFeatures["5"], heavyStallCount: 4 },
+      "unlisted-combination",
+    ],
+    [
+      "持ち越しが要り手詰まり3回",
+      { ...levelFeatures["2"], stallCount: 3 },
       "unlisted-combination",
     ],
     [

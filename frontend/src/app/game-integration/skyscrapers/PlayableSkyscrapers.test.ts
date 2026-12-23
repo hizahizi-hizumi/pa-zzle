@@ -8,6 +8,7 @@ describe("createPlayRecord", () => {
     buildingCount: 49,
     lightStallCount: 10,
     heavyStallCount: 7,
+    crossCheckCount: 2,
   };
   const completed = {
     difficulty: "5",

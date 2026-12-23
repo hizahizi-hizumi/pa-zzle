@@ -1,6 +1,7 @@
 import type { ProblemRandom } from "@/games/problem-seed";
 import { shuffleProblemValues } from "@/games/problem-seed";
 import { countMaskHeights } from "@/games/skyscrapers/problem/generation/line-arrangements";
+import { listPatternReadings } from "@/games/skyscrapers/problem/generation/pattern-readings";
 import {
   type Candidates,
   type ClueNumbers,
@@ -17,7 +18,7 @@ import {
  * 当てずっぽうの前に、どこまで読むか。
  * - `colors-only`: 外の数字を読まず、盤面が赤で知らせる所だけを見る。
  * - `basic`: 基本の読み。
- * - `light`: 重さ `LIGHT_WEIGHT_LIMIT` までの1本の読み。
+ * - `light`: 重さ `LIGHT_WEIGHT_LIMIT` までの1本の読みと、形の読み。
  */
 export type TrialReader = "colors-only" | "basic" | "light";
 
@@ -84,8 +85,17 @@ export function traceSkyscrapersTrialSolve({
           break;
         }
       }
-      if (!progressed) {
+      if (progressed) {
+        continue;
+      }
+      const patterns = listPatternReadings(board, candidates);
+      if (patterns.length === 0) {
         return true;
+      }
+      for (const [cell, remaining] of patterns.flatMap(
+        ({ effects }) => effects,
+      )) {
+        candidates[cell]! &= remaining;
       }
     }
   }

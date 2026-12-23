@@ -1,9 +1,10 @@
 import {
   countEntryCells,
-  type LineCounting,
   measureEliminationDepth,
   measureMemolessWeight,
+  type ReadingStyle,
   readSkyscrapers,
+  type SkyscrapersReading,
 } from "@/games/skyscrapers/problem/generation/read-model";
 import type { ClueNumbers } from "@/games/skyscrapers/problem/generation/reading-board";
 
@@ -21,16 +22,18 @@ const HEAVY_WEIGHT = 7;
 
 export type SkyscrapersReadingFeatures = {
   size: number;
-  /** いちばん軽くなる解き方での、いちばん重い1本の読みの重さ。 */
+  /** いちばん軽くなる解き方での、いちばん重い読みの重さ。 */
   weight: number;
   /** 消した高さを覚えずに解くときの、いちばん重い読みの重さ。解けなければ `null`。 */
   memolessWeight: number | null;
   /** 次の1棟が決まるまでに、高さを消し重ねる回数の最大。突き合わせが要れば `null`。 */
   eliminationDepth: number | null;
-  /** 重さの上限の無い1本の読みだけでは解けない。 */
+  /** 突き合わせを使わないと、重さの上限を外しても解けない。 */
   needsCrossCheck: boolean;
   stallCount: number;
   heavyStallCount: number;
+  /** 1本の読みを使わず、形の読みだけで進む手詰まりの数。 */
+  patternStallCount: number;
   crossCheckCount: number;
   /** 基本の読みだけで決まるマスの割合。 */
   entryRatio: number;
@@ -45,33 +48,47 @@ export type SkyscrapersReadingAnalysis =
   | { status: "analyzed"; features: SkyscrapersReadingFeatures }
   | { status: "unsupported"; reason: "requires-trial" };
 
+/** レベルを決める読みで解く。重さの上限を外しても1本の読みと形の読みで解けないときだけ、突き合わせを使う。 */
+export function solveSkyscrapersByReading(
+  clues: ClueNumbers,
+  style: ReadingStyle,
+): { reading: SkyscrapersReading; needsCrossCheck: boolean } {
+  const withoutCrossCheck = readSkyscrapers(
+    clues,
+    { weightLimit: Number.POSITIVE_INFINITY, crossCheckRounds: 0 },
+    style,
+  );
+  return withoutCrossCheck.solved
+    ? { reading: withoutCrossCheck, needsCrossCheck: false }
+    : {
+        reading: readSkyscrapers(
+          clues,
+          {
+            weightLimit: SKYSCRAPERS_WEIGHT_LIMIT,
+            crossCheckRounds: SKYSCRAPERS_CROSS_CHECK_ROUNDS,
+          },
+          style,
+        ),
+        needsCrossCheck: true,
+      };
+}
+
 export function analyzeSkyscrapersReading(
   clues: ClueNumbers,
-  counting: LineCounting = "both-sides",
+  style: ReadingStyle,
 ): SkyscrapersReadingAnalysis {
   const size = clues.length / 4;
   const cellCount = size * size;
-  const lineOnly = readSkyscrapers(
-    clues,
-    { weightLimit: Number.POSITIVE_INFINITY, crossCheckRounds: 0 },
-    counting,
-  );
-  const reading = lineOnly.solved
-    ? lineOnly
-    : readSkyscrapers(
-        clues,
-        {
-          weightLimit: SKYSCRAPERS_WEIGHT_LIMIT,
-          crossCheckRounds: SKYSCRAPERS_CROSS_CHECK_ROUNDS,
-        },
-        counting,
-      );
+  const { reading, needsCrossCheck } = solveSkyscrapersByReading(clues, style);
   if (!reading.solved) {
     return { status: "unsupported", reason: "requires-trial" };
   }
   const { stalls } = reading;
   const lineStalls = stalls.filter(({ kind }) => kind === "line");
-  const weight = Math.max(0, ...lineStalls.map((stall) => stall.weight));
+  const weight = Math.max(0, ...stalls.map((stall) => stall.weight));
+  const crossCheckCount = stalls.filter(
+    ({ kind }) => kind === "cross-check",
+  ).length;
   const idleRatios = lineStalls.map(
     ({ effectiveCount, openCluedLineCount }) =>
       1 - effectiveCount / Math.max(openCluedLineCount, effectiveCount),
@@ -81,16 +98,17 @@ export function analyzeSkyscrapersReading(
     features: {
       size,
       weight,
-      memolessWeight: measureMemolessWeight(clues, counting),
-      eliminationDepth: lineOnly.solved
-        ? measureEliminationDepth(clues, weight, counting)
-        : null,
-      needsCrossCheck: !lineOnly.solved,
+      memolessWeight: measureMemolessWeight(clues, style),
+      eliminationDepth: needsCrossCheck
+        ? null
+        : measureEliminationDepth(clues, weight, style),
+      needsCrossCheck,
       stallCount: stalls.length,
       heavyStallCount: lineStalls.filter(
         (stall) => stall.weight >= HEAVY_WEIGHT,
       ).length,
-      crossCheckCount: stalls.length - lineStalls.length,
+      patternStallCount: stalls.length - lineStalls.length - crossCheckCount,
+      crossCheckCount,
       entryRatio: countEntryCells(clues) / cellCount,
       lastClueOpenRatio:
         (stalls.findLast(({ usesClue }) => usesClue)?.openCellCount ?? 0) /

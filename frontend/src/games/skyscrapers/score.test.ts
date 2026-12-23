@@ -9,11 +9,13 @@ const lightWorkload: SkyscrapersSolveWorkload = {
   buildingCount: 16,
   lightStallCount: 3,
   heavyStallCount: 0,
+  crossCheckCount: 0,
 };
 const heavyWorkload: SkyscrapersSolveWorkload = {
   buildingCount: 49,
-  lightStallCount: 10,
+  lightStallCount: 7,
   heavyStallCount: 7,
+  crossCheckCount: 3,
 };
 
 type PlayExample = { elapsedRatio: number; retractionCount: number };
@@ -32,11 +34,11 @@ function scorePlay(
 describe("calculateSkyscrapersSpeedFullScoreMs", () => {
   const cases = [
     ["軽い並びだけを読む 4×4", lightWorkload, 82_000],
-    ["多くの並びも読む 7×7", heavyWorkload, 412_000],
+    ["多くの並びも突き合わせも読む 7×7", heavyWorkload, 412_000],
   ] as const;
 
   test.each(cases)(
-    "%s で、盤面把握に建てるビルと並びを読む所の時間を足すこと",
+    "%s で、盤面把握に建てるビルと読む所の時間を足すこと",
     (_, workload, expected) => {
       const result = calculateSkyscrapersSpeedFullScoreMs(workload);
 

@@ -1,6 +1,6 @@
 /**
  * ビルディングパズルの同梱の問題集を、本番の読むモデル・分類と素朴な解き方で測る。
- * レベルの分かれ方・帯の中のばらつき・作業量との重なり・押し切れる割合と、試遊に渡す代表・境界・最も弱い・最も強い問題を出す。
+ * レベルの分かれ方・帯の中のばらつき・解く手順の重なり・作業量との重なり・押し切れる割合と、試遊に渡す代表・境界・最も弱い・最も強い問題を出す。
  *
  *   bun run analyze:skyscrapers-difficulty -- [--trials <n>]
  */
@@ -8,7 +8,10 @@ import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 import { assessSkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
-import type { SkyscrapersReadingFeatures } from "@/games/skyscrapers/problem/difficulty-analysis";
+import {
+  type SkyscrapersReadingFeatures,
+  solveSkyscrapersByReading,
+} from "@/games/skyscrapers/problem/difficulty-analysis";
 import type { ClueNumbers } from "@/games/skyscrapers/problem/generation/reading-board";
 import {
   orientations,
@@ -47,6 +50,7 @@ type FeatureName = keyof AnalyzedProblem["features"];
 const reportedFeatures = [
   "weight",
   "heavyStallCount",
+  "patternStallCount",
   "eliminationDepth",
   "crossCheckCount",
   "stallCount",
@@ -278,14 +282,54 @@ function printReadingKinds(problems: readonly AnalyzedProblem[]): void {
   }
   console.log("\n## 要る読みの種類の割合\n");
   printTable(
-    ["", "持ち越し", "2回以上の消し重ね", "重さ7以上の読み", "突き合わせ"],
+    [
+      "",
+      "持ち越し",
+      "2回以上の消し重ね",
+      "形の読みだけで進む所",
+      "重さ7以上の読み",
+      "突き合わせ",
+    ],
     groupByLevel(problems).map(([label, group]) => [
       label,
       share(group, ({ memolessWeight }) => memolessWeight === null),
       share(group, ({ eliminationDepth }) => (eliminationDepth ?? 0) >= 2),
+      share(group, ({ patternStallCount }) => patternStallCount > 0),
       share(group, ({ heavyStallCount }) => heavyStallCount > 0),
       share(group, ({ needsCrossCheck }) => needsCrossCheck),
     ]),
+  );
+}
+
+/** 手詰まりごとの種類・重さ・未定のマスの数を、解く順に並べたもの。 */
+function describeSolvingSteps({ features, clues }: AnalyzedProblem): string {
+  const { reading } = solveSkyscrapersByReading(clues, "patterns");
+  return [
+    features.size,
+    ...reading.stalls.map(
+      ({ kind, weight, openCellCount }) => `${kind}/${weight}/${openCellCount}`,
+    ),
+  ].join(" ");
+}
+
+function printRepeatedSolvingSteps(problems: readonly AnalyzedProblem[]): void {
+  console.log("\n## 解く手順が同じ問題\n");
+  printTable(
+    ["", "問", "手順の種類", "同じ組の数", "いちばん多い手順の問"],
+    groupByBoard(problems).map(([label, group]) => {
+      const counts = [...Map.groupBy(group, describeSolvingSteps).values()].map(
+        ({ length }) => length,
+      );
+      return [
+        label,
+        String(group.length),
+        String(counts.length),
+        String(
+          counts.reduce((sum, count) => sum + (count * (count - 1)) / 2, 0),
+        ),
+        String(Math.max(...counts)),
+      ];
+    }),
   );
 }
 
@@ -409,6 +453,7 @@ const problems = difficultyLevels.flatMap(({ id }) =>
 printDistributions("レベルごとの分布", groupByLevel(problems));
 printDistributions("レベルと盤面ごとの分布", groupByBoard(problems));
 printReadingKinds(problems);
+printRepeatedSolvingSteps(problems);
 printCorrelations(problems);
 printTrials(problems);
 printOrientationSensitivity(problems);
