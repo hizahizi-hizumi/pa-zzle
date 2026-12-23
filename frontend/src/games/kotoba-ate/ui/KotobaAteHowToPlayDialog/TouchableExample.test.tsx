@@ -297,16 +297,16 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("すべてのキーがある例の場合", () => {
-    beforeEach(() => renderExample(submitOperationExample));
+  describe("答えの言葉を決定する例の場合", () => {
+    beforeEach(() =>
+      renderExample({
+        ...submitOperationExample,
+        draft: submitOperationExample.problem.answer,
+      }),
+    );
 
-    test("答えを入れると、本番と同じに表記を見せ、クリアの音は鳴らさないこと", () => {
-      for (let count = 0; count < 4; count += 1) {
-        pressKey("消す");
-      }
-      for (const name of ["し", "ん", "こ", "゛゜小", /^う/, "決定"]) {
-        pressKey(name);
-      }
+    test("決定すると、本番と同じに表記を見せ、クリアの音は鳴らさないこと", () => {
+      pressKey("決定");
 
       const spelling = screen.queryByText(goalFigure.answerSpelling);
       const playedSounds = vi

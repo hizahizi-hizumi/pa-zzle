@@ -6,6 +6,7 @@ import {
   appendKotobaAteSessionKana,
   canInputKotobaAteSession,
   changeLastKotobaAteSessionKanaForm,
+  clearKotobaAteSessionDraft,
   createKotobaAteSession,
   eraseKotobaAteSessionKana,
   getKotobaAteSessionElapsedMs,
@@ -203,6 +204,20 @@ describe("eraseKotobaAteSessionKana", () => {
 
   test.each(endedSessions)("%s後は消さないこと", (_, ended) => {
     const session = eraseKotobaAteSessionKana(ended);
+
+    expect(session).toBe(ended);
+  });
+});
+
+describe("clearKotobaAteSessionDraft", () => {
+  test("入力中の言葉だけを空にすること", () => {
+    const session = clearKotobaAteSessionDraft(draftedSession);
+
+    expect(session).toEqual(startedSession);
+  });
+
+  test.each(endedSessions)("%s後は空にしないこと", (_, ended) => {
+    const session = clearKotobaAteSessionDraft(ended);
 
     expect(session).toBe(ended);
   });

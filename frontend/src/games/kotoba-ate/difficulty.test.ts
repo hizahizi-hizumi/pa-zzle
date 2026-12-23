@@ -91,7 +91,7 @@ describe("classifyKotobaAteProblem", () => {
   test.each([...casesByOutcome])(
     "期待値が %s の組を、同じ結果に分けること",
     (outcome, outcomeCases) => {
-      const outcomes = outcomeCases.slice(0, 10).map(([opener, answer]) => {
+      const outcomes = outcomeCases.map(([opener, answer]) => {
         const assessment = classifyKotobaAteProblem({ opener, answer }, table);
         return assessment.status === "classified"
           ? assessment.difficulty

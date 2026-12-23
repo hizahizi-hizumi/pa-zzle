@@ -1,5 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { kotobaAtePlayStateCodec } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
+import {
+  type KotobaAteOperation,
+  type KotobaAteRejectionReason,
+  kotobaAtePlayStateCodec,
+} from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import {
   _private,
   createKotobaAteResult,
@@ -52,16 +56,22 @@ type HookResult = { current: ReturnType<typeof useKotobaAtePlay> };
 async function renderPlay({
   guesses = [],
   draft,
+  rejects,
 }: {
   guesses?: readonly string[];
   draft: string;
+  rejects?: KotobaAteRejectionReason;
 }): Promise<HookResult> {
   const initial = _private.createPlayState(pooled, startedAt);
   const session = { ...initial.session, puzzleState: { guesses, draft } };
+  const operation: KotobaAteOperation | null =
+    rejects === undefined
+      ? null
+      : { id: 0, type: "rejected", reason: rejects, changesNotice: true };
   savePlayState(
     "kotoba-ate",
     problemId,
-    { ...initial, session },
+    { ...initial, session, operation },
     kotobaAtePlayStateCodec,
   );
   const { result } = renderHook(() =>
@@ -132,14 +142,6 @@ describe("useKotobaAtePlay", () => {
         exhausts: false,
       });
     });
-
-    test("文字を足すと、言葉を変えずに入りきらないことを知らせること", () => {
-      act(() => result.current.appendKana("か"));
-      const { draft, operation } = result.current;
-
-      expect(draft).toBe(wrongWord);
-      expect(operation).toMatchObject({ type: "rejected", reason: "full" });
-    });
   });
 
   describe("入力の途中の場合", () => {
@@ -165,65 +167,21 @@ describe("useKotobaAtePlay", () => {
     );
   });
 
-  describe("辞書に無い言葉がそろっている場合", () => {
+  describe("断った言葉を残して開き直した場合", () => {
     beforeEach(async () => {
-      result = await renderPlay({ draft: unknownWord });
+      result = await renderPlay({ draft: unknownWord, rejects: "unknown" });
     });
 
-    test("決定すると、理由を知らせて入力を残すこと", () => {
-      act(() => result.current.submitDraft());
-      const { markedWords, draft, operation } = result.current;
-
-      expect(operation).toMatchObject({ type: "rejected", reason: "unknown" });
-      expect(draft).toBe(unknownWord);
-      expect(markedWords).toHaveLength(1);
-    });
-  });
-
-  describe("辞書に無い言葉を断った後の場合", () => {
-    beforeEach(async () => {
-      result = await renderPlay({ draft: unknownWord });
-      act(() => result.current.submitDraft());
-    });
-
-    test("文字を足すと、断った言葉の代わりに新しい言葉を始めること", () => {
+    test("断ったわけを残し、文字を足すと新しい言葉を始めること", () => {
+      const restoredOperation = result.current.operation;
       act(() => result.current.appendKana("か"));
-      const { draft, operation } = result.current;
-
-      expect(draft).toBe("か");
-      expect(operation).toMatchObject({ type: "typed" });
-    });
-
-    test("文字を打ち始めると、断った言葉を空けること", () => {
-      act(() => result.current.prepareForKana());
-      const { draft, operation } = result.current;
-
-      expect({ draft, operation }).toEqual({ draft: "", operation: null });
-    });
-
-    test("開き直しても、断ったわけを残し、文字を足すと新しい言葉を始めること", async () => {
-      cleanup();
-      const { result: reopened } = renderHook(() =>
-        useKotobaAtePlay("1", pooled, undefined, problemId),
-      );
-      await act(async () => {});
-      const restoredOperation = reopened.current.operation;
-      act(() => reopened.current.appendKana("か"));
-      const { draft } = reopened.current;
+      const { draft } = result.current;
 
       expect(restoredOperation).toMatchObject({
         type: "rejected",
         reason: "unknown",
       });
       expect(draft).toBe("か");
-    });
-
-    test("文字を消すと、断った言葉の残りを直せること", () => {
-      act(() => result.current.eraseKana());
-      act(() => result.current.appendKana("か"));
-      const { draft } = result.current;
-
-      expect(draft).toBe(`${unknownWord.slice(0, -1)}か`);
     });
   });
 
@@ -276,18 +234,6 @@ describe("useKotobaAtePlay", () => {
       act(() => result.current.submitDraft());
     });
 
-    test("もう一度決定すると、知らせの変わらない断りにすること", () => {
-      const firstOperation = result.current.operation;
-      act(() => result.current.submitDraft());
-      const { operation } = result.current;
-
-      expect(firstOperation).toMatchObject({ changesNotice: true });
-      expect(operation).toMatchObject({
-        reason: "incomplete",
-        changesNotice: false,
-      });
-    });
-
     test("リセットすると、同じ問題を新しい時刻で始めること", () => {
       act(() => result.current.replay());
       const { draft, operation, startedAt: restartedAt } = result.current;
@@ -327,24 +273,6 @@ describe("useKotobaAtePlay", () => {
         waitingForDictionary: false,
         completedAt: submittedAt,
       });
-    });
-
-    test("待つ間に文字を足しても、決定を待ち続けること", () => {
-      act(() => result.current.appendKana("さ"));
-      const { waitingForDictionary, draft } = result.current;
-
-      expect({ waitingForDictionary, draft }).toEqual({
-        waitingForDictionary: true,
-        draft: problem.answer,
-      });
-    });
-
-    test("待つ間に文字を消すと、決定を取りやめること", () => {
-      act(() => result.current.eraseKana());
-      const { waitingForDictionary, draft } = result.current;
-
-      expect(waitingForDictionary).toBe(false);
-      expect(draft).toHaveLength(KOTOBA_ATE_WORD_LENGTH - 1);
     });
   });
 

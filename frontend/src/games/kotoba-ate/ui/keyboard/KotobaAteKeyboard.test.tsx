@@ -106,36 +106,42 @@ describe("KotobaAteKeyboard", () => {
     });
   });
 
-  test.each([
+  describe.each([
     ["は", null, 1],
     ["な", "true", 0],
     ["", "true", 0],
   ])(
-    "入力中の最後の文字が「%s」の言葉で、形を変えられるかを伝え、変えられるだけ受けること",
+    "入力中の最後の文字が「%s」の場合",
     (draft, expectedDisabled, expectedCalls) => {
-      renderKeyboard({ draft });
-      const key = getKey(/゛゜小/);
-      fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
-      const unavailable = key.getAttribute("aria-disabled");
+      beforeEach(() => {
+        renderKeyboard({ draft });
+      });
 
-      expect(unavailable).toBe(expectedDisabled);
-      expect(onChangeForm).toHaveBeenCalledTimes(expectedCalls);
+      test("形を変えられるかを伝え、変えられるだけ受けること", () => {
+        const key = getKey(/゛゜小/);
+        fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
+        const unavailable = key.getAttribute("aria-disabled");
+
+        expect(unavailable).toBe(expectedDisabled);
+        expect(onChangeForm).toHaveBeenCalledTimes(expectedCalls);
+      });
     },
   );
 
-  test.each([
-    [true, null],
-    [false, "true"],
-  ])(
-    "消せる文字があるか（%s）を、「消す」で伝えること",
-    (erasable, expectedDisabled) => {
+  describe.each([
+    ["ある", true, null],
+    ["無い", false, "true"],
+  ])("消せる文字が%s場合", (_, erasable, expectedDisabled) => {
+    beforeEach(() => {
       renderKeyboard({ erasable });
+    });
 
+    test("押せるかを「消す」で伝えること", () => {
       const unavailable = getKey(/^消す$/).getAttribute("aria-disabled");
 
       expect(unavailable).toBe(expectedDisabled);
-    },
-  );
+    });
+  });
 
   describe("入力を止めている場合", () => {
     beforeEach(() => {

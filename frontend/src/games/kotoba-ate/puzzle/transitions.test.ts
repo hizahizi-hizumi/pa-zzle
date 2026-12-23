@@ -82,10 +82,10 @@ describe("submitKotobaAteDraft", () => {
 describe("clearKotobaAteDraft", () => {
   test("入れた言葉を残し、入力中の文字をすべて消すこと", () => {
     const state = clearKotobaAteDraft({
-      guesses: ["かきくけこ"],
+      guesses: ["かきくけ"],
       draft: "さし",
     });
 
-    expect(state).toEqual({ guesses: ["かきくけこ"], draft: "" });
+    expect(state).toEqual({ guesses: ["かきくけ"], draft: "" });
   });
 });

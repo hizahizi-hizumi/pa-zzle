@@ -73,21 +73,33 @@ describe("isKotobaAtePlayRecord", () => {
   });
 });
 
-describe("保存した事実からの評価", () => {
-  test("結果画面と同じ点と、基準時間との差を導くこと", () => {
+const otherGameRecord = { ...record, gameId: "nanpure" };
+
+describe("getKotobaAtePlayRecordScore", () => {
+  test("保存した事実から、結果画面と同じ点を導くこと", () => {
     const score = getKotobaAtePlayRecordScore(record);
-    const timeDeltaMs = getKotobaAtePlayRecordTimeDelta(record);
 
     expect(score).toBe(result.score.total);
+  });
+
+  test("ほかのゲームの記録には値を返さないこと", () => {
+    const score = getKotobaAtePlayRecordScore(otherGameRecord);
+
+    expect(score).toBeNull();
+  });
+});
+
+describe("getKotobaAtePlayRecordTimeDelta", () => {
+  test("保存した事実から、結果画面と同じ基準時間との差を導くこと", () => {
+    const timeDeltaMs = getKotobaAtePlayRecordTimeDelta(record);
+
     expect(timeDeltaMs).toBe(result.timeDeltaMs);
   });
 
   test("ほかのゲームの記録には値を返さないこと", () => {
-    const otherRecord = { ...record, gameId: "nanpure" };
-    const score = getKotobaAtePlayRecordScore(otherRecord);
-    const timeDeltaMs = getKotobaAtePlayRecordTimeDelta(otherRecord);
+    const timeDeltaMs = getKotobaAtePlayRecordTimeDelta(otherGameRecord);
 
-    expect({ score, timeDeltaMs }).toEqual({ score: null, timeDeltaMs: null });
+    expect(timeDeltaMs).toBeNull();
   });
 });
 

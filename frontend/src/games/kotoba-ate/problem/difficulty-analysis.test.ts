@@ -26,45 +26,45 @@ type ResearchCase = [
 const cases = researchCases.cases as ResearchCase[];
 
 describe("analyzeKotobaAteDifficulty", () => {
-  const analyses = cases.map(([opener, answer]) =>
-    analyzeKotobaAteDifficulty(
-      { opener, answer },
-      table,
-      kotobaAteAnalysisScope,
-    ),
+  // 期待値は、レベルに当たらない組の似た言葉と回数を持たないことがある。
+  const expected = cases.map(
+    ([
+      ,
+      ,
+      candidateCount,
+      lookalikeCount,
+      guaranteedGuessCount,
+      targetGuessCount,
+    ]) => ({
+      status: "analyzed",
+      candidateCount,
+      lookalikeCount: lookalikeCount ?? expect.any(Number),
+      narrowing:
+        guaranteedGuessCount === null
+          ? expect.toSatisfy(() => true)
+          : { guaranteedGuessCount, targetGuessCount },
+    }),
   );
+  const [wideOpener, wideAnswer] = cases.find(
+    ([, , candidateCount]) =>
+      candidateCount > kotobaAteAnalysisScope.maximumCandidateCount,
+  )!;
 
   test("期待値の組のすべてで、残る言葉・似た言葉・当て終わる回数・目安が一致すること", () => {
-    // 期待値は、レベルに当たらない組の似た言葉と回数を持たないことがある。
-    const expected = cases.map(
-      ([
-        ,
-        ,
-        candidateCount,
-        lookalikeCount,
-        guaranteedGuessCount,
-        targetGuessCount,
-      ]) => ({
-        status: "analyzed",
-        candidateCount,
-        lookalikeCount: lookalikeCount ?? expect.any(Number),
-        narrowing:
-          guaranteedGuessCount === null
-            ? expect.toSatisfy(() => true)
-            : { guaranteedGuessCount, targetGuessCount },
-      }),
+    const analyses = cases.map(([opener, answer]) =>
+      analyzeKotobaAteDifficulty(
+        { opener, answer },
+        table,
+        kotobaAteAnalysisScope,
+      ),
     );
+
     expect(analyses).toEqual(expected);
   });
 
   test("残る言葉が範囲を超えて多い組は、絞り切るまでを調べないこと", () => {
-    const [opener, answer] = cases.find(
-      ([, , candidateCount]) =>
-        candidateCount > kotobaAteAnalysisScope.maximumCandidateCount,
-    )!;
-
     const analysis = analyzeKotobaAteDifficulty(
-      { opener, answer },
+      { opener: wideOpener, answer: wideAnswer },
       table,
       kotobaAteAnalysisScope,
     );

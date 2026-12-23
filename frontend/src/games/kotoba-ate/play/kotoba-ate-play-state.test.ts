@@ -37,6 +37,15 @@ const played: KotobaAtePlayState = {
   waitingSubmittedAt: 5_000,
 };
 
+const rejectedPlays = (["unknown", "repeated"] as const).map((reason) => ({
+  ...played,
+  session: {
+    ...played.session,
+    puzzleState: { guesses: [], draft: repeatKana("さ") },
+  },
+  operation: { id: 3, type: "rejected", reason, changesNotice: true } as const,
+}));
+
 function store(state: unknown): unknown {
   return JSON.parse(JSON.stringify(state));
 }
@@ -62,22 +71,16 @@ describe("kotobaAtePlayStateCodec", () => {
     });
   });
 
-  test.each(["unknown", "repeated"] as const)(
-    "使えないと分かった言葉（%s）が入ったままなら、そのわけも戻すこと",
-    (reason) => {
-      const rejected: KotobaAtePlayState = {
-        ...played,
-        session: {
-          ...played.session,
-          puzzleState: { guesses: [], draft: repeatKana("さ") },
-        },
-        operation: { id: 3, type: "rejected", reason, changesNotice: true },
-      };
+  test.each(rejectedPlays)(
+    "使えないと分かった言葉（$operation.reason）が入ったままなら、そのわけも戻すこと",
+    (rejected) => {
       const stored = store(kotobaAtePlayStateCodec.serialize(rejected));
-
       const restored = kotobaAtePlayStateCodec.deserialize(stored, initial);
 
-      expect(restored?.operation).toMatchObject({ type: "rejected", reason });
+      expect(restored?.operation).toMatchObject({
+        type: "rejected",
+        reason: rejected.operation.reason,
+      });
     },
   );
 

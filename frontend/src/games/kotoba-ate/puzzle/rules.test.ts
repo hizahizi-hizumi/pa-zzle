@@ -4,6 +4,7 @@ import {
   findKotobaAteDraftRejection,
   isKotobaAteExhausted,
   isKotobaAteSolved,
+  isReplaceableKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMark,
   listKotobaAteMarkedWords,
@@ -189,5 +190,18 @@ describe("findKotobaAteDraftRejection", () => {
     );
 
     expect(rejection).toBe(expected);
+  });
+});
+
+describe("isReplaceableKotobaAteDraftRejection", () => {
+  test.each([
+    ["unknown", true],
+    ["repeated", true],
+    ["incomplete", false],
+    [null, false],
+  ])("%s の断りで、言葉を入れ替えてよいかを返すこと", (reason, expected) => {
+    const replaceable = isReplaceableKotobaAteDraftRejection(reason);
+
+    expect(replaceable).toBe(expected);
   });
 });
