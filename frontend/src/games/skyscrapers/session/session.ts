@@ -158,18 +158,30 @@ export function createSkyscrapersSession(
   };
 }
 
+/** 見ている行・列の外のマスを選んだら、見るのをやめる。 */
+export function keepSkyscrapersViewpoint(
+  size: number,
+  viewpoint: SkyscrapersViewpoint | null,
+  cellIndex: number,
+): SkyscrapersViewpoint | null {
+  return viewpoint !== null &&
+    listSkyscrapersSightline(size, viewpoint).includes(cellIndex)
+    ? viewpoint
+    : null;
+}
+
 function moveSelection(
   session: SkyscrapersSession,
   cellIndex: number,
 ): SkyscrapersSession {
-  const { viewpoint, problem } = session;
-  const keepsView =
-    viewpoint !== null &&
-    listSkyscrapersSightline(problem.board.size, viewpoint).includes(cellIndex);
   return {
     ...moveToCell(session, cellIndex),
     selectedCellIndex: cellIndex,
-    viewpoint: keepsView ? viewpoint : null,
+    viewpoint: keepSkyscrapersViewpoint(
+      session.problem.board.size,
+      session.viewpoint,
+      cellIndex,
+    ),
   };
 }
 

@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -7,6 +8,7 @@ import {
 } from "@testing-library/react";
 import {
   _private,
+  type SkyscrapersTutorialAction,
   type SkyscrapersTutorialBoardState,
   type SkyscrapersTutorialRuleId,
   skyscrapersTutorial,
@@ -25,24 +27,42 @@ type Progress = TutorialProgress<
   SkyscrapersTutorialBoardState
 >;
 
-const { solution } = _private;
+const { solution, steps } = _private;
+
+function perform(
+  progress: Progress,
+  actions: readonly SkyscrapersTutorialAction[],
+): Progress {
+  return actions.reduce(
+    (current, action) =>
+      performTutorialAction(skyscrapersTutorial, current, action),
+    progress,
+  );
+}
+
+function build(cellIndex: number): readonly SkyscrapersTutorialAction[] {
+  return [
+    { type: "select", cellIndex },
+    { type: "height", height: solution[cellIndex] ?? 0 },
+  ];
+}
 
 function buildCells(progress: Progress, cellIndices: readonly number[]) {
-  return cellIndices.reduce((current, cellIndex) => {
-    const selected = performTutorialAction(skyscrapersTutorial, current, {
-      type: "select",
-      cellIndex,
-    });
-    return performTutorialAction(skyscrapersTutorial, selected, {
-      type: "height",
-      height: solution[cellIndex] ?? 0,
-    });
-  }, progress);
+  return perform(progress, cellIndices.flatMap(build));
 }
 
 const firstStep = finishTutorialIntro(startTutorial(skyscrapersTutorial));
-const freePlay = buildCells(firstStep, [0, 3, 4, 5, 6]);
-const completed = completeTutorial(buildCells(freePlay, [1, 2, 7, 8]));
+const viewStep = buildCells(firstStep, [0, 2, 3, 1]);
+const freePlay = perform(
+  firstStep,
+  steps.flatMap((step) =>
+    step.kind === "view"
+      ? [{ type: "view", viewpoint: step.viewpoint } as const]
+      : step.targetCellIndices.flatMap(build),
+  ),
+);
+const lastLot = buildCells(freePlay, [5, 6, 7, 9, 10, 11, 13]);
+const completed = completeTutorial(buildCells(lastLot, [15]));
 
 afterEach(cleanup);
 
@@ -90,8 +110,8 @@ describe("SkyscrapersTutorial", () => {
 
   describe("最後の空き地をキーだけで建てる場合", () => {
     beforeEach(() => {
-      renderTutorial(buildCells(freePlay, [1, 2, 7]));
-      getTutorialScreen().getByRole("button", { name: "3行2列 高さ3" }).focus();
+      renderTutorial(lastLot);
+      getTutorialScreen().getByRole("button", { name: "4行3列 高さ4" }).focus();
     });
 
     test("矢印キーで選んだ空き地に、数字のキーで建てること", () => {
@@ -99,13 +119,64 @@ describe("SkyscrapersTutorial", () => {
         key: "ArrowRight",
       });
       fireEvent.keyDown(document.activeElement ?? document.body, {
-        key: String(solution[8]),
+        key: String(solution[15]),
       });
       const built = getTutorialScreen().queryByRole("button", {
-        name: `3行3列 高さ${solution[8]}`,
+        name: `4行4列 高さ${solution[15]}`,
       });
 
       expect(built).not.toBeNull();
+    });
+  });
+
+  describe("外の数字を押す手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(viewStep);
+    });
+
+    test("示した数字を押すと、そこから見えるビルが光ること", () => {
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", {
+          name: "1行目の左から見える数 2 合った",
+        }),
+      );
+
+      const lit = getTutorialScreen()
+        .getAllByRole("button", { name: /見える$/ })
+        .map((element) => element.getAttribute("aria-label"));
+
+      expect(lit).toEqual(["1行1列 高さ3 見える", "1行4列 高さ4 見える"]);
+    });
+  });
+
+  describe("手順を終えた直後の場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      renderTutorial(firstStep);
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "1行1列 空き地" }),
+      );
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "高さ3" }),
+      );
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function queryNextMessage() {
+      return getTutorialScreen().queryByText(/同じように印の空き地に/);
+    }
+
+    test("建ったビルを見せてから、次の一言に替えること", () => {
+      const immediate = queryNextMessage();
+
+      act(() => vi.advanceTimersByTime(1000));
+      const settled = queryNextMessage();
+
+      expect(immediate).toBeNull();
+      expect(settled).not.toBeNull();
     });
   });
 
@@ -120,7 +191,9 @@ describe("SkyscrapersTutorial", () => {
       );
 
       const message = getTutorialScreen().queryByText(
-        "印の空き地に建てられる高さは1つだけです",
+        (_, element) =>
+          element?.textContent ===
+          "この列で高さ4のビルを\n建てられる空き地は1つだけです",
       );
 
       expect(message).not.toBeNull();
