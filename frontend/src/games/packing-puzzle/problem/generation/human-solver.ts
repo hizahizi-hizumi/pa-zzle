@@ -4,6 +4,7 @@ import {
   createInitialReadingPosition,
   hasCell,
   isFilledPosition,
+  leavesMisfitGap,
   leavesUnfillableGap,
   listCandidatesOnCell,
   type PackingPuzzleReadingBoard,
@@ -33,6 +34,8 @@ type PackingPuzzleReader = {
   tracksReservedPieces: boolean;
   /** 頭の中の局面で、あるピースの残った置き場所がどれも通るマスを見つけ、ほかのピースをそのマスに置かないか。 */
   tracksUnavoidableCells: boolean;
+  /** 頭の中の局面で、1個分の空きを残りのピースの形と見比べ、合うピースの無い置き方をしないか。 */
+  tracksMisfitGaps: boolean;
 };
 
 /** レベルを決める基準の読み方。上限は計算を止めるための値で、人の能力を表さない。 */
@@ -41,6 +44,7 @@ export const standardPackingPuzzleReader: PackingPuzzleReader = {
   branchLimit: 3,
   tracksReservedPieces: false,
   tracksUnavoidableCells: false,
+  tracksMisfitGaps: false,
 };
 
 /** 見落とさずに先まで追う人の読み方。基準の読み方で深く見えるだけの盤面を見分けるために使う。 */
@@ -49,16 +53,22 @@ export const keenPackingPuzzleReader: PackingPuzzleReader = {
   branchLimit: 3,
   tracksReservedPieces: true,
   tracksUnavoidableCells: false,
+  tracksMisfitGaps: false,
 };
 
 /**
- * ピースの残った置き場所がどれも通るマスまで使う読み方。残った置き場所を全部見比べないと気づけないので、レベルを決める読み方には入れず、
- * 気づいた人には下のレベルの読みで解けてしまう盤面を見分けるために使う。
+ * 盤面とピースを見比べて分かることまで使う読み方。使うのは、ピースの残った置き場所がどれも通るマスと、1個分の空きの形。
+ * 気づくかは人によるので、レベルを決める読み方には入れず、気づいた人には下のレベルの読みで解けてしまう盤面を見分けるために使う。
+ * 片方だけに気づく人も、両方に気づく人もいる。両方を使うと、読みが浅くなる代わりに見比べる数が増える盤面があるので、分けて読む。
  */
-export const unavoidableCellReaders: readonly PackingPuzzleReader[] = [
-  { ...standardPackingPuzzleReader, tracksUnavoidableCells: true },
-  { ...keenPackingPuzzleReader, tracksUnavoidableCells: true },
-];
+export const attentivePackingPuzzleReaders: readonly PackingPuzzleReader[] = [
+  standardPackingPuzzleReader,
+  keenPackingPuzzleReader,
+].flatMap((reader) => [
+  { ...reader, tracksUnavoidableCells: true },
+  { ...reader, tracksMisfitGaps: true },
+  { ...reader, tracksUnavoidableCells: true, tracksMisfitGaps: true },
+]);
 
 /**
  * 1つの所を絞る読み。`weight` は頭の中で置くピースの数、`lookaheadCount` は頭の中で置いてみる置き方の数、
@@ -117,6 +127,7 @@ export function createPackingPuzzleReader(
     branchLimit,
     tracksReservedPieces,
     tracksUnavoidableCells,
+    tracksMisfitGaps,
   }: PackingPuzzleReader,
 ) {
   const { placementPieces, placementLows, placementHighs, answerPlacements } =
@@ -239,6 +250,11 @@ export function createPackingPuzzleReader(
     }
     const placed = placeOnPosition(board, position, placement);
     let candidates = listGaplessCandidates(placed);
+    if (tracksMisfitGaps) {
+      candidates = candidates.filter(
+        (candidate) => !leavesMisfitGap(board, placed, candidate),
+      );
+    }
     while (tracksReservedPieces || tracksUnavoidableCells) {
       let rest = candidates;
       if (tracksReservedPieces) {

@@ -1,5 +1,5 @@
 {
-  "about": "research-candidate-cases.json の、答えが1つの格子を、今の読むモデルと試すモデルで測って固定した値。定義を変えたら測り直す。keenDeepestReading と unavoidableCellReadings は、読み切れない盤面では測らないので null。",
+  "about": "research-candidate-cases.json の、答えが1つの格子を、今の読むモデルと試すモデルで測って固定した値。定義を変えたら測り直す。keenDeepestReading と attentiveReadings は、読み切れない盤面では測らないので null。",
   "cases": [
     {
       "grid": "AABBB/ACBD#/ACBDD/ACBDD/#CCCD",
@@ -17,7 +17,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 4.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBB/AABC#/AD#CE/DDCCE/DCCEE",
@@ -35,7 +35,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 4.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAABB/AC#BB/ACCCB/ACC#B/DDDDD",
@@ -53,7 +53,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 2.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAB/CCB#B/CCBBB/CD#EE/DDEEE/DDD#E",
@@ -71,7 +71,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 3.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABBB/CADBB/CADDB/CCDD#/CEEE#/C##EE",
@@ -89,7 +89,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 2.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAA/##B#A/BBB#C/BDDDC/DDDCC",
@@ -107,7 +107,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABBC/AAB#C/AAB#C/#D#CC/DDDDC",
@@ -125,7 +125,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 1.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAABB/CAA#B/C#BBB/C#DDD/CCDE#/CEEEE",
@@ -143,7 +143,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 4.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "####A/BBAAA/BBAAC/DDCCC/DDD#C",
@@ -161,7 +161,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAB/#ABBB/##CB#/#CCB#/DDCEE/DDEEE",
@@ -179,7 +179,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 2.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABBB/#AACB/##CCC/#D#CC/DDDDD",
@@ -197,7 +197,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "##ABB/AAABB/CCCCC/##C#D/#EEDD/EEEDD",
@@ -215,7 +215,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 1.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBB/AACBC/#ACCC/DDEEC/DD#EE",
@@ -233,7 +233,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 1,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAA/#ABBB/CC#BD/CCBBD/CDDDD",
@@ -251,7 +251,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 3.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAB/#ABBB/CABDD/CCB#D/CEE#D/CEEED",
@@ -269,7 +269,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 8.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBC/AAABC/A#BBC/DD##C/DDEEC/EEEEC",
@@ -287,7 +287,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 2,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAB/#CBBB/#CBB#/CCDDD/CDD#D",
@@ -305,7 +305,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBB#/ABCC#/ADDCC/AD##C/ADD#C",
@@ -323,7 +323,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 1,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABBB/#AB#B/#AC#B/DDCCC/DD#CC",
@@ -341,7 +341,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABCC/AABCC/BBBC#/DDB##/DEEEE/DDDEE",
@@ -359,7 +359,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 5.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "#AAAA/BBBAA/CBBBD/C#DDD/C#DED/CCEEE",
@@ -377,7 +377,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 4,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABBB/AAA#B/ACCDB/#CDDD/CC#ED/CEEEE",
@@ -395,7 +395,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBCC/AB#B#C/AA#BDC/AADDDD/EEFFFF/EEE#FF",
@@ -413,7 +413,17 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 8.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 9,
@@ -423,6 +433,16 @@
           "deepestReading": 1,
           "heaviestSpotWeight": 14,
           "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
         }
       ]
     },
@@ -442,7 +462,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 4.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AABBC/AABCC/DDBCC/DD##C/DEEEE/DEE##",
@@ -460,11 +480,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 3,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 2,
           "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 3
         },
         {
           "deepestReading": 1,
@@ -489,7 +529,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 6.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "A#BBB/AABB#/AACB#/ACCC#/#CCDD/#DDDD",
@@ -507,7 +547,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAABBB/#AACB#/##ACB#/#DCCC#/DDDCEE/DDEEEE",
@@ -525,7 +565,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AA##B/AAA#B/A#BBB/CC##B/DCCEE/DDDEE",
@@ -543,7 +583,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 1.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "A###BB/A#CDDB/A#CCDB/AECCDD/AEFF#D/EEFFF#",
@@ -561,7 +601,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 3.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "A##BB/A#BBB/AAABC/ADDDC/EEDCC/EEDCC",
@@ -579,7 +619,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBB/AAA#B/ACDDB/CCEDD/CCE#E/C#EEE",
@@ -597,7 +637,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAABBB/AA#CDB/E#CCDD/E#CFDD/ECCFD#/EEFFFF",
@@ -615,7 +655,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 8,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "A#BBBC/AAABBC/#ADBCC/EEDDC#/EEDFC#/E#FFFF",
@@ -633,7 +673,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 6,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAABCC/AABBCC/#DDBB#/DDEBFF/GGEEEF/GGG##F",
@@ -651,11 +691,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 30,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 6,
           "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 5
         },
         {
           "deepestReading": 1,
@@ -680,7 +740,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 20.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 44,
@@ -688,8 +748,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 43,
+          "imaginedPlacementCount": 43
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 40,
+          "imaginedPlacementCount": 40
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 33,
           "imaginedPlacementCount": 33
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 30
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 30
         }
       ]
     },
@@ -709,7 +789,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 7.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAA#BB/ACA##B/CCCDBB/CEED#B/EEDD#F/EGGFFF/EGGGFF",
@@ -727,16 +807,36 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 32,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 2,
           "imaginedPlacementCount": 3
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
           "deepestReading": 1,
           "heaviestSpotWeight": 20,
           "imaginedPlacementCount": 22
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 22
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 21
         }
       ]
     },
@@ -756,7 +856,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 5.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBCC/ABBCC#/AABCCD/#A#DDD/#EEEDD/FFE#GG/FFEGGG",
@@ -774,7 +874,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 16,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AA#BB#/ACCBBB/ACCDB#/#EDDD#/#EEDFF/EEGGFF/GGGG#F",
@@ -792,7 +892,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 5.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAAB/CCBBBB/#CCCD#/#EDDDD/EE#FFD/EE##FF",
@@ -810,7 +910,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AA####/AAABBB/A#CCBB/DEECCF/DEEE#F/DDEFFF",
@@ -828,11 +928,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 35,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 21,
           "imaginedPlacementCount": 21
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 19,
+          "imaginedPlacementCount": 20
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 18,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 16
         },
         {
           "deepestReading": 1,
@@ -857,11 +977,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 10,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 6,
           "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
         },
         {
           "deepestReading": 1,
@@ -886,7 +1026,7 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 12.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 18,
@@ -896,6 +1036,26 @@
           "deepestReading": 1,
           "heaviestSpotWeight": 25,
           "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
         }
       ]
     },
@@ -915,7 +1075,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAABB/#CAABB/CCDDDD/C#E#DF/##EFFF/EEEF##",
@@ -933,7 +1093,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAA#B/A#CA#B/#CCCCB/##CDBB/#EDDBF/#EDFFF/EEEEFF",
@@ -951,7 +1111,7 @@
       },
       "keenDeepestReading": 0,
       "expectedMistakeCount": 0,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAAAB/##CCAB/#CCCDB/ECFDDB/EEFFDB/EE#FFF",
@@ -969,7 +1129,22 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 11.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 53,
+          "imaginedPlacementCount": 53
+        },
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 14,
@@ -979,6 +1154,11 @@
           "deepestReading": 1,
           "heaviestSpotWeight": 14,
           "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
         }
       ]
     },
@@ -998,7 +1178,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 4.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "A#BBBB/AAABB#/AC##DD/ECCCDD/EECFDD/EEFFFF",
@@ -1016,11 +1196,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 9,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 4,
           "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
         },
         {
           "deepestReading": 1,
@@ -1045,7 +1245,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 11,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBCCD/AB#CDD/ABCCDD/AACEED/FF##EE/FFFEE#",
@@ -1063,7 +1263,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 11,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAABB/#CCBB#/#DCCE#/DDDCEE/DFFFEE/##FF#E",
@@ -1081,7 +1281,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 7,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAAABB/#AACBB/#CCCBB/DCECFF/DEEFFF/D#EFGG/D###GG",
@@ -1099,11 +1299,31 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 26.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 65,
           "imaginedPlacementCount": 65
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 91,
+          "imaginedPlacementCount": 91
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 72,
+          "imaginedPlacementCount": 72
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 87,
+          "imaginedPlacementCount": 87
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 82,
+          "imaginedPlacementCount": 82
         },
         {
           "deepestReading": 1,
@@ -1128,7 +1348,7 @@
       },
       "keenDeepestReading": null,
       "expectedMistakeCount": 348,
-      "unavoidableCellReadings": null
+      "attentiveReadings": null
     },
     {
       "grid": "AAAB#C/A#BBCC/##BBDC/EEDDDC/EEDFFF/E##FGF/EGGGGG",
@@ -1146,11 +1366,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 23.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 13,
           "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
         },
         {
           "deepestReading": 1,
@@ -1175,7 +1415,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 52,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 49,
@@ -1183,8 +1423,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 42,
+          "imaginedPlacementCount": 42
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 41,
+          "imaginedPlacementCount": 41
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 37,
           "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 32,
+          "imaginedPlacementCount": 32
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 30
         }
       ]
     },
@@ -1204,7 +1464,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 137.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 31,
@@ -1212,8 +1472,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 26,
+          "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 33
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 30,
           "imaginedPlacementCount": 33
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 28
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 24,
+          "imaginedPlacementCount": 27
         }
       ]
     },
@@ -1233,11 +1513,31 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 20.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 25,
           "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 65,
+          "imaginedPlacementCount": 65
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 19,
+          "imaginedPlacementCount": 19
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 60,
+          "imaginedPlacementCount": 60
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 62,
+          "imaginedPlacementCount": 62
         },
         {
           "deepestReading": 1,
@@ -1262,7 +1562,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 56.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 164,
@@ -1270,8 +1570,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 159,
+          "imaginedPlacementCount": 159
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 43,
+          "imaginedPlacementCount": 43
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 39,
           "imaginedPlacementCount": 39
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 104,
+          "imaginedPlacementCount": 104
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 38,
+          "imaginedPlacementCount": 38
         }
       ]
     },
@@ -1291,11 +1611,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 15.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 6,
           "imaginedPlacementCount": 7
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
         },
         {
           "deepestReading": 1,
@@ -1320,7 +1660,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 250.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 59,
@@ -1328,8 +1668,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 56,
+          "imaginedPlacementCount": 60
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 45,
+          "imaginedPlacementCount": 49
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 47,
           "imaginedPlacementCount": 50
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 47,
+          "imaginedPlacementCount": 50
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 40,
+          "imaginedPlacementCount": 43
         }
       ]
     },
@@ -1349,11 +1709,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 23,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 13,
           "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 12
         },
         {
           "deepestReading": 1,
@@ -1378,7 +1758,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 18,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 9,
@@ -1387,7 +1767,27 @@
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
           "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
         }
       ]
     },
@@ -1407,7 +1807,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 9.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AA##BB/AA#CCB/ADCCCB/DD##CB/#DDEEB/FFFEEG/FFFGGG",
@@ -1425,7 +1825,7 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 10.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 3,
           "heaviestSpotWeight": 16,
@@ -1433,8 +1833,28 @@
         },
         {
           "deepestReading": 2,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 15
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 2,
           "heaviestSpotWeight": 9,
           "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
         }
       ]
     },
@@ -1454,11 +1874,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 11,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 9,
           "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 35,
+          "imaginedPlacementCount": 35
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
         },
         {
           "deepestReading": 1,
@@ -1483,11 +1923,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 14.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 17,
           "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 21
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
         },
         {
           "deepestReading": 1,
@@ -1512,7 +1972,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 23.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 5,
@@ -1522,6 +1982,26 @@
           "deepestReading": 1,
           "heaviestSpotWeight": 3,
           "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 3
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 3
         }
       ]
     },
@@ -1541,11 +2021,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 13,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 13,
           "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
         },
         {
           "deepestReading": 1,
@@ -1570,7 +2070,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 19,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "ABBBBC/AABCCC/ADDDCE/A#D#CE/#FF#GE/#FFGGE/####GG",
@@ -1588,7 +2088,12 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 30.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 2,
@@ -1596,8 +2101,23 @@
         },
         {
           "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
           "heaviestSpotWeight": 1,
           "imaginedPlacementCount": 1
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
         }
       ]
     },
@@ -1617,11 +2137,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 15,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 10,
           "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 10
         },
         {
           "deepestReading": 1,
@@ -1646,7 +2186,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 109.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 70,
@@ -1654,8 +2194,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 71,
+          "imaginedPlacementCount": 71
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 59,
+          "imaginedPlacementCount": 59
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 54,
           "imaginedPlacementCount": 54
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 57,
+          "imaginedPlacementCount": 57
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 48,
+          "imaginedPlacementCount": 48
         }
       ]
     },
@@ -1675,16 +2235,36 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 31,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 3,
           "heaviestSpotWeight": 40,
           "imaginedPlacementCount": 44
         },
         {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 39,
+          "imaginedPlacementCount": 42
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 38,
+          "imaginedPlacementCount": 41
+        },
+        {
           "deepestReading": 2,
           "heaviestSpotWeight": 32,
           "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 35
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 35
         }
       ]
     },
@@ -1704,11 +2284,31 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 11,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 5,
           "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 28,
+          "imaginedPlacementCount": 28
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 35,
+          "imaginedPlacementCount": 37
         },
         {
           "deepestReading": 1,
@@ -1733,7 +2333,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 181.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 16,
@@ -1741,8 +2341,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 10,
           "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
         }
       ]
     },
@@ -1762,7 +2382,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 14.5,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "##AAABB/#CCAAAB/#CCDEBB/CCDDEEB/#DD##EE/#FDGHHH/FFGGGH#/FF###HH",
@@ -1780,7 +2400,7 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 38,
-      "unavoidableCellReadings": []
+      "attentiveReadings": []
     },
     {
       "grid": "AAA#####/BBAACCCD/BB#AECDD/BFEEECD#/BFFEGGG#/#FHIIGGJ/##H#IIIJ/#HH#JJJJ",
@@ -1798,7 +2418,7 @@
       },
       "keenDeepestReading": null,
       "expectedMistakeCount": 166.5,
-      "unavoidableCellReadings": null
+      "attentiveReadings": null
     },
     {
       "grid": "AA###BB/CAA#BB#/CCADEB#/CFDDEEE/CFFDE##/#GFDEHH/GGGGIHH/GIIIIHH",
@@ -1816,16 +2436,36 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 84,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 39,
           "imaginedPlacementCount": 39
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 45
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 45
+        },
+        {
           "deepestReading": 4,
           "heaviestSpotWeight": 19,
           "imaginedPlacementCount": 19
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 44
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 43
         }
       ]
     },
@@ -1845,7 +2485,7 @@
       },
       "keenDeepestReading": null,
       "expectedMistakeCount": 558,
-      "unavoidableCellReadings": null
+      "attentiveReadings": null
     },
     {
       "grid": "###ABBC/#AAAABC/DDEEBBC/DEEEB#C/DFFEG##/DFFGG##/FFHGGG#/#HHHHH#",
@@ -1863,7 +2503,7 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 50,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 126,
@@ -1871,8 +2511,28 @@
         },
         {
           "deepestReading": 4,
+          "heaviestSpotWeight": 80,
+          "imaginedPlacementCount": 84
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 73,
+          "imaginedPlacementCount": 77
+        },
+        {
+          "deepestReading": 4,
           "heaviestSpotWeight": 107,
           "imaginedPlacementCount": 126
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 71,
+          "imaginedPlacementCount": 72
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 67,
+          "imaginedPlacementCount": 68
         }
       ]
     },
@@ -1892,7 +2552,27 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 27,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 7,
@@ -1921,16 +2601,36 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 64.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 158,
           "imaginedPlacementCount": 158
         },
         {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 139,
+          "imaginedPlacementCount": 139
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 122,
+          "imaginedPlacementCount": 122
+        },
+        {
           "deepestReading": 4,
           "heaviestSpotWeight": 137,
           "imaginedPlacementCount": 137
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 117,
+          "imaginedPlacementCount": 117
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 114,
+          "imaginedPlacementCount": 114
         }
       ]
     },
@@ -1950,7 +2650,7 @@
       },
       "keenDeepestReading": null,
       "expectedMistakeCount": 564.5,
-      "unavoidableCellReadings": null
+      "attentiveReadings": null
     },
     {
       "grid": "AAABB#CC/##ABB#CC/##ADDDDC/EEEEDFDC/EGGGGFHH/EIGJFFFH/IIJJJ#HH/IIIJ###H",
@@ -1968,16 +2668,36 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 79,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 21,
           "imaginedPlacementCount": 41
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 66
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 66
+        },
+        {
           "deepestReading": 1,
           "heaviestSpotWeight": 21,
           "imaginedPlacementCount": 29
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 25
         }
       ]
     },
@@ -1997,16 +2717,36 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 71.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 13,
           "imaginedPlacementCount": 25
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 15
+        },
+        {
           "deepestReading": 1,
           "heaviestSpotWeight": 29,
           "imaginedPlacementCount": 31
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 5
         }
       ]
     },
@@ -2026,11 +2766,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 32,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 5,
           "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
         },
         {
           "deepestReading": 1,
@@ -2055,16 +2815,36 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 66,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 19,
           "imaginedPlacementCount": 28
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 26
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 36
+        },
+        {
           "deepestReading": 1,
           "heaviestSpotWeight": 16,
           "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 19
         }
       ]
     },
@@ -2084,11 +2864,31 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 43,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 1,
           "heaviestSpotWeight": 67,
           "imaginedPlacementCount": 77
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 67,
+          "imaginedPlacementCount": 77
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
         },
         {
           "deepestReading": 1,
@@ -2113,16 +2913,36 @@
       },
       "keenDeepestReading": 2,
       "expectedMistakeCount": 22.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 20,
           "imaginedPlacementCount": 31
         },
         {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 22
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 22,
+          "imaginedPlacementCount": 23
+        },
+        {
           "deepestReading": 2,
           "heaviestSpotWeight": 5,
           "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 18,
+          "imaginedPlacementCount": 20
         }
       ]
     },
@@ -2142,16 +2962,36 @@
       },
       "keenDeepestReading": 1,
       "expectedMistakeCount": 16,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 2,
           "heaviestSpotWeight": 5,
           "imaginedPlacementCount": 10
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 8
+        },
+        {
           "deepestReading": 1,
           "heaviestSpotWeight": 5,
           "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
         }
       ]
     },
@@ -2171,16 +3011,36 @@
       },
       "keenDeepestReading": 4,
       "expectedMistakeCount": 71.5,
-      "unavoidableCellReadings": [
+      "attentiveReadings": [
         {
           "deepestReading": 4,
           "heaviestSpotWeight": 11,
           "imaginedPlacementCount": 11
         },
         {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 13
+        },
+        {
           "deepestReading": 4,
           "heaviestSpotWeight": 11,
           "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 12
         }
       ]
     }

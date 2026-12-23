@@ -918,28 +918,42 @@ function printLevelDifferences(
   }
 }
 
-/** ピースの残った置き場所がどれも通るマスまで使って読むと、要る読みが浅くなる問題（A3）。 */
-function printUnavoidableCellSensitivity(
+/** `attentivePackingPuzzleReaders` と同じ並び。 */
+const attentiveReaderLabels = [
+  "通るマス",
+  "1個分の空き",
+  "両方",
+  "見落とさない人 + 通るマス",
+  "見落とさない人 + 1個分の空き",
+  "見落とさない人 + 両方",
+] as const;
+
+/** 盤面とピースを見比べて分かることまで使って読むと、要る読みが浅くなる問題（A3）。 */
+function printAttentiveSensitivity(
   problemsByLevel: ReadonlyMap<
     PackingPuzzleDifficulty,
     readonly AnalyzedProblem[]
   >,
 ): void {
   console.log(
-    "\n## どの置き場所も通るマスまで使って読む（A3。基準の読み方 / 見落とさない人の読み方）",
+    "\n## どの置き場所も通るマスと、1個分の空きの形まで使って読む（A3）",
   );
   for (const [id, problems] of problemsByLevel) {
-    const shallowerCounts = [0, 1].map(
-      (readerIndex) =>
-        problems.filter(({ analysis }) => {
-          const reading = analysis.unavoidableCellReadings[readerIndex];
-          return (
-            reading !== undefined &&
-            reading.deepestReading < analysis.reading.deepestReading
+    const readings = problems.map(({ analysis }) => ({
+      deepest: analysis.reading.deepestReading,
+      attentive: analysis.readAttentively(),
+    }));
+    console.log(
+      `L${id}: 要る読みが浅くなる ${attentiveReaderLabels
+        .map((label, readerIndex) => {
+          const { length } = readings.filter(
+            ({ deepest, attentive }) =>
+              (attentive[readerIndex]?.deepestReading ?? deepest) < deepest,
           );
-        }).length,
+          return `${label} ${length}問`;
+        })
+        .join("、")}`,
     );
-    console.log(`L${id}: 要る読みが浅くなる ${shallowerCounts.join(" / ")}問`);
   }
 }
 
@@ -1084,7 +1098,7 @@ function verifyPool(): void {
   }
 
   printLevelDifferences(problemsByLevel);
-  printUnavoidableCellSensitivity(problemsByLevel);
+  printAttentiveSensitivity(problemsByLevel);
   printOrientationSensitivity(problemsByLevel);
   const trialProblemCount = readOption("naive");
   if (trialProblemCount !== undefined) {

@@ -1,10 +1,10 @@
 import { difficultyLevels } from "@/games/difficulty";
 import {
+  attentivePackingPuzzleReaders,
   createPackingPuzzleReader,
   keenPackingPuzzleReader,
   standardPackingPuzzleReader,
   tracePackingPuzzleHumanSolve,
-  unavoidableCellReaders,
 } from "@/games/packing-puzzle/problem/generation/human-solver";
 import {
   createInitialReadingPosition,
@@ -22,13 +22,14 @@ describe("createPackingPuzzleReader", () => {
   const readers = [
     ["基準の読み方", standardPackingPuzzleReader],
     ["見落とさずに先まで追う読み方", keenPackingPuzzleReader],
+    // 両方の見方を使う読み方は、片方だけを使う読み方で外せるものを全部外す。
     [
-      "基準の読み方に、どの置き場所も通るマスを足した読み方",
-      unavoidableCellReaders[0]!,
+      "基準の読み方に、見比べて分かることを足した読み方",
+      attentivePackingPuzzleReaders[2]!,
     ],
     [
-      "先まで追う読み方に、どの置き場所も通るマスを足した読み方",
-      unavoidableCellReaders[1]!,
+      "先まで追う読み方に、見比べて分かることを足した読み方",
+      attentivePackingPuzzleReaders[5]!,
     ],
   ] as const;
 
@@ -68,18 +69,37 @@ describe("createPackingPuzzleReader", () => {
 });
 
 describe("tracePackingPuzzleHumanSolve", () => {
-  test("どの置き場所も通るマスを使うと、2個先まで追う所を1個先で決めること", () => {
-    const board = createBoard("AAAABB/CDABBB/CDDBEE/CDDF#E/C#DF#E/###FFF");
+  const shallowerCases = [
+    [
+      "どの置き場所も通るマスを使うと、2個先まで追う所を1個先で",
+      "AAAABB/CDABBB/CDDBEE/CDDF#E/C#DF#E/###FFF",
+      { standard: 2, unavoidableCells: 1, misfitGaps: 2 },
+    ],
+    [
+      "1個分の空きの形を使うと、一本道を追う所を2個先で",
+      "#AABBB#/AAACB##/ADCCC#E/DDCCEEE/D#FFFF#/##GG#FH/##GGIHH/IIIIIHH",
+      { standard: 3, unavoidableCells: 3, misfitGaps: 2 },
+    ],
+  ] as const;
 
-    const depths = [standardPackingPuzzleReader, ...unavoidableCellReaders].map(
-      (reader) =>
-        Math.max(
-          ...tracePackingPuzzleHumanSolve(board, reader).steps.map(
-            ({ depth }) => depth,
-          ),
+  test.each(shallowerCases)("%s決めること", (_, grid, expected) => {
+    const board = createBoard(grid);
+    const [unavoidableCells, misfitGaps] = attentivePackingPuzzleReaders;
+    const readers = {
+      standard: standardPackingPuzzleReader,
+      unavoidableCells: unavoidableCells!,
+      misfitGaps: misfitGaps!,
+    };
+
+    const depths = Object.entries(readers).map(([name, reader]) => [
+      name,
+      Math.max(
+        ...tracePackingPuzzleHumanSolve(board, reader).steps.map(
+          ({ depth }) => depth,
         ),
-    );
+      ),
+    ]);
 
-    expect(depths).toEqual([2, 1, 1]);
+    expect(Object.fromEntries(depths)).toEqual(expected);
   });
 });

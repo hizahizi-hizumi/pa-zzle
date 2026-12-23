@@ -1,4 +1,7 @@
-import type { PackingPuzzleSolvedGrid } from "@/games/packing-puzzle/problem/problem";
+import {
+  PACKING_PUZZLE_MINIMUM_PIECE_CELL_COUNT,
+  type PackingPuzzleSolvedGrid,
+} from "@/games/packing-puzzle/problem/problem";
 import {
   countPackingPuzzleOrientations,
   type PackingPuzzleShape,
@@ -28,6 +31,8 @@ export type PackingPuzzleReadingBoard = {
   notFirstColumnHigh: number;
   notLastColumnLow: number;
   notLastColumnHigh: number;
+  /** 置き方が占めるマス（`low`、`high` の順）ごとの、その置き方ができるピースのビット。 */
+  piecesByPlacedCells: ReadonlyMap<number, ReadonlyMap<number, number>>;
   /** 残りのピースのビットごとの、そのピースで埋められる広さ。求めたものから入れる。 */
   fillableSizes: (Uint8Array | undefined)[];
 };
@@ -118,6 +123,7 @@ export function createPackingPuzzleReadingBoard({
   const placementLows: number[] = [];
   const placementHighs: number[] = [];
   const answerPlacements: number[] = [];
+  const piecesByPlacedCells = new Map<number, Map<number, number>>();
   sortedPieces.forEach(({ orientations, answer }, pieceIndex) => {
     for (const shape of orientations) {
       for (let top = 0; top + shape.rowCount <= rowCount; top += 1) {
@@ -136,6 +142,12 @@ export function createPackingPuzzleReadingBoard({
           placementPieces.push(pieceIndex);
           placementLows.push(low);
           placementHighs.push(high);
+          const piecesByHigh = piecesByPlacedCells.get(low) ?? new Map();
+          piecesByPlacedCells.set(low, piecesByHigh);
+          piecesByHigh.set(
+            high,
+            (piecesByHigh.get(high) ?? 0) | (1 << pieceIndex),
+          );
         }
       }
     }
@@ -156,6 +168,7 @@ export function createPackingPuzzleReadingBoard({
     notFirstColumnHigh,
     notLastColumnLow,
     notLastColumnHigh,
+    piecesByPlacedCells,
     fillableSizes: [],
   };
 }
@@ -232,22 +245,20 @@ function getFillableSizes(
   return sizes;
 }
 
-/** つながった空きのどれかの広さが、残りのピースのマス数の和で作れないか。 */
-function hasUnfillableGap(
-  board: PackingPuzzleReadingBoard,
-  low: number,
-  high: number,
-  remaining: number,
-): boolean {
-  const {
+/** つながった空きのどれかが `matches` に当たるか。 */
+function someGap(
+  {
     columnCount,
     notFirstColumnLow,
     notFirstColumnHigh,
     notLastColumnLow,
     notLastColumnHigh,
-  } = board;
+  }: PackingPuzzleReadingBoard,
+  low: number,
+  high: number,
+  matches: (gapLow: number, gapHigh: number) => boolean,
+): boolean {
   const carry = wordBits - columnCount;
-  const fillable = getFillableSizes(board, remaining);
   let restLow = low;
   let restHigh = high;
   while (restLow !== 0 || restHigh !== 0) {
@@ -282,7 +293,7 @@ function hasUnfillableGap(
       gapLow = nextLow;
       gapHigh = nextHigh;
     }
-    if (fillable[countBits(gapLow) + countBits(gapHigh)] === 0) {
+    if (matches(gapLow, gapHigh)) {
       return true;
     }
     restLow &= ~gapLow;
@@ -297,11 +308,34 @@ export function leavesUnfillableGap(
   { low, high, remaining }: PackingPuzzleReadingPosition,
   placement: number,
 ): boolean {
-  return hasUnfillableGap(
+  const fillable = getFillableSizes(
+    board,
+    remaining & ~(1 << board.placementPieces[placement]!),
+  );
+  return someGap(
     board,
     low & ~board.placementLows[placement]!,
     high & ~board.placementHighs[placement]!,
-    remaining & ~(1 << board.placementPieces[placement]!),
+    (gapLow, gapHigh) => fillable[countBits(gapLow) + countBits(gapHigh)] === 0,
+  );
+}
+
+/** 置いた後に、1個のピースでしか埋められない広さなのに、残りのどのピースとも形の合わない空きが残るか。 */
+export function leavesMisfitGap(
+  board: PackingPuzzleReadingBoard,
+  { low, high, remaining }: PackingPuzzleReadingPosition,
+  placement: number,
+): boolean {
+  const { piecesByPlacedCells } = board;
+  const rest = remaining & ~(1 << board.placementPieces[placement]!);
+  return someGap(
+    board,
+    low & ~board.placementLows[placement]!,
+    high & ~board.placementHighs[placement]!,
+    (gapLow, gapHigh) =>
+      countBits(gapLow) + countBits(gapHigh) <
+        PACKING_PUZZLE_MINIMUM_PIECE_CELL_COUNT * 2 &&
+      ((piecesByPlacedCells.get(gapLow)?.get(gapHigh) ?? 0) & rest) === 0,
   );
 }
 

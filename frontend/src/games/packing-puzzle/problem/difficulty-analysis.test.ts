@@ -60,17 +60,14 @@ describe("analyzePackingPuzzleDifficulty", () => {
         parsePackingPuzzleGrid(grid),
       );
       return analysis.status === "analyzed"
-        ? [
-            analysis.reading.keenDeepestReading,
-            analysis.unavoidableCellReadings,
-          ]
+        ? [analysis.reading.keenDeepestReading, analysis.readAttentively()]
         : null;
     });
 
     expect(readings).toEqual(
-      analyzedCases.map(({ keenDeepestReading, unavoidableCellReadings }) => [
+      analyzedCases.map(({ keenDeepestReading, attentiveReadings }) => [
         keenDeepestReading,
-        unavoidableCellReadings,
+        attentiveReadings,
       ]),
     );
   });

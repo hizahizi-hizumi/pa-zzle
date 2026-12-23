@@ -4,7 +4,11 @@ import {
   listPackingPuzzleCandidateConditions,
   packingPuzzleLevelCombinations,
 } from "@/games/packing-puzzle/difficulty";
-import type { PackingPuzzleDifficultyAnalysis } from "@/games/packing-puzzle/problem/difficulty-analysis";
+import {
+  analyzePackingPuzzleDifficulty,
+  type PackingPuzzleDifficultyAnalysis,
+} from "@/games/packing-puzzle/problem/difficulty-analysis";
+import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
 
 type Analyzed = Extract<
   PackingPuzzleDifficultyAnalysis,
@@ -32,7 +36,7 @@ const levelFive: Analyzed = {
     widestSpotCandidateCount: 26,
     glanceRatio: 0.3,
   },
-  unavoidableCellReadings: [
+  readAttentively: () => [
     {
       deepestReading: 4,
       heaviestSpotWeight: 28,
@@ -53,7 +57,7 @@ const levelFour: Analyzed = {
     heaviestSpotWeight: 20,
     imaginedPlacementCount: 26,
   },
-  unavoidableCellReadings: [
+  readAttentively: () => [
     {
       deepestReading: 3,
       heaviestSpotWeight: 18,
@@ -136,26 +140,54 @@ describe("assessPackingPuzzleDifficulty", () => {
     });
   });
 
-  const unavoidableCellCases = [
+  const attentiveCases = [
     ["レベル4の重さに収まる", 3, 28, 48, "out-of-range"],
+    ["レベル2の読みでもレベル4の重さに収まる", 1, 28, 48, "out-of-range"],
+    ["レベル2の読みでもレベル4の重さを超える", 1, 29, 48, "classified"],
     ["レベル2より軽い", 1, 1, 1, "out-of-range"],
     ["1か所の重さがレベル4の上限を超える", 3, 29, 48, "classified"],
     ["重さの合計がレベル4の上限を超える", 3, 28, 49, "classified"],
     ["同じ枝分かれが要る", 4, 12, 28, "classified"],
   ] as const;
 
-  test.each(unavoidableCellCases)(
-    "どの置き場所も通るマスに気づいた人の読みが、%sレベル5の盤面を、$4 とすること",
+  test.each(attentiveCases)(
+    "見比べて分かることに気づいた人の読みが、%sレベル5の盤面を、$4 とすること",
     (_, deepestReading, heaviestSpotWeight, imaginedPlacementCount, expected) => {
       const assessment = assessPackingPuzzleDifficulty({
         ...levelFive,
-        unavoidableCellReadings: [
-          ...levelFive.unavoidableCellReadings,
+        readAttentively: () => [
+          ...levelFive.readAttentively(),
           { deepestReading, heaviestSpotWeight, imaginedPlacementCount },
         ],
       });
 
       expect(assessment.status).toBe(expected);
+    },
+  );
+
+  const lowerLevelGrids = [
+    [
+      "どの置き場所も通るマスに気づくと、レベル2の読みで解け、重さはレベル3に収まる",
+      "#AAA##B/#CA##BB/#CADBB#/CCADDE#/C#DDEEF/CGGDEEF/GGHHHFF/HHHIIII",
+    ],
+    [
+      "1個分の空きの形を見比べると、レベル3の読みと重さに収まる",
+      "#AABBB#/AAACB##/ADCCC#E/DDCCEEE/D#FFFF#/##GG#FH/##GGIHH/IIIIIHH",
+    ],
+  ] as const;
+
+  test.each(lowerLevelGrids)(
+    "レベル4の条件に合う、%s盤面を外すこと",
+    (_, grid) => {
+      const assessment = assessPackingPuzzleDifficulty(
+        analyzePackingPuzzleDifficulty(parsePackingPuzzleGrid(grid)),
+      );
+
+      expect(assessment).toMatchObject({
+        status: "out-of-range",
+        reason: "reads-as-lower-level",
+        features: { deepestReading: 3, keenDeepestReading: 3 },
+      });
     },
   );
 
