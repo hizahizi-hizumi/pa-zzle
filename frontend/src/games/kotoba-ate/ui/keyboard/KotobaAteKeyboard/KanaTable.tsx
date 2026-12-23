@@ -58,7 +58,7 @@ export function KanaTable({
                   disabled={disabled}
                   onPress={onPressKana}
                   pressTiming={pressTiming}
-                  // 小さい文字は、下の段の文字と間違えないよう元の文字に寄せ、色が付いても元の文字が動かないよう場所を空けておく。
+                  // 小さい文字は、下の段の文字と間違えないよう元の文字に寄せ、結果が出ても元の文字が動かないよう場所を空けておく。
                   className="grid grid-rows-[1.35em_0.75em] content-center justify-items-center rounded-[4px] text-(length:--key-text) enabled:hover:bg-(--kotoba-key)/50 enabled:active:bg-(--kotoba-key)"
                 >
                   <KanaGlyph

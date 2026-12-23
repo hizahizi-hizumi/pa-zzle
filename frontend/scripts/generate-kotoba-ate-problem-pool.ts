@@ -111,7 +111,7 @@ const usage = `Usage: bun run generate:kotoba-ate-pool [--verify]
 入る組だけを採る。レベルの中は混ぜて、似た答えを ${NEIGHBOR_DISTANCE} 問以内に置かない。
 答えの一覧と頻度の値は、導入調査の調査コード（docs/パズル/導入調査/ことば当て/調査コード）から読む。--verify はそれ無しで動く。
 
-  --verify  生成せず、同梱の問題集の全問を、色の判定から別の手順で確かめ直し、分布と解き方ごとの結果を出す`;
+  --verify  生成せず、同梱の問題集の全問を、印の判定から別の手順で確かめ直し、分布と解き方ごとの結果を出す`;
 
 const poolPath = fileURLToPath(
   new URL("../src/games/kotoba-ate/problem/problem-pool.json", import.meta.url),
@@ -184,7 +184,7 @@ function groupBy<T, K>(
   return groups;
 }
 
-/** 同じ最初の1語で同じ色が付く答えは、残る言葉が同じになるので、まとめて絞り方を調べる。 */
+/** 同じ最初の1語で同じ印が付く答えは、残る言葉が同じになるので、まとめて絞り方を調べる。 */
 function classifyEveryPair(table: KotobaAteMarkTable): Supply {
   const { words, patterns } = table;
   const supply: Supply = {
@@ -484,7 +484,7 @@ function formatCounts(values: readonly (number | string)[]): string {
     .join(" ");
 }
 
-// --- 確かめ直し。生成と同じ関数を通さず、色の判定（puzzle/rules.ts）から数え直す。
+// --- 確かめ直し。生成と同じ関数を通さず、印の判定（puzzle/rules.ts）から数え直す。
 
 type MarkReader = (guess: number, answer: number) => number;
 

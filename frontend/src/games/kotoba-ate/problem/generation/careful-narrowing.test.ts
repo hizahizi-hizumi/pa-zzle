@@ -5,7 +5,7 @@ import {
 import { createKotobaAteMarkTable } from "@/games/kotoba-ate/problem/generation/mark-table";
 
 describe("countKotobaAteCarefulGuesses", () => {
-  // 似た言葉を入れても、外した言葉しか除けない。始めの文字を集めた最後の言葉を入れると、色の違いで1つに絞れる。
+  // 似た言葉を入れても、外した言葉しか除けない。始めの文字を集めた最後の言葉を入れると、印の違いで1つに絞れる。
   const lookalikes = ["あいいい", "かいいい", "さいいい", "たいいい"];
   const table = createKotobaAteMarkTable([...lookalikes, "かかさた"]);
   const candidates = [...lookalikes.keys()];

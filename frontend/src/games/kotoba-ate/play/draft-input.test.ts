@@ -191,7 +191,7 @@ describe("submitKotobaAteDraftInput", () => {
     });
   });
 
-  test("受け付けた言葉に付いた色を知らせること", () => {
+  test("受け付けた言葉に付いた印を知らせること", () => {
     const state = submitKotobaAteDraftInput(
       createState(wrongWord),
       everyWord,
