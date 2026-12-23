@@ -1,0 +1,34 @@
+@keyframes packing-cookie-arrival {
+  from {
+    rotate: -90deg;
+    scale: 0.86;
+  }
+}
+
+/* 傾いて戻るだけにして、向きが変わったと取り違えさせない。 */
+@keyframes packing-cookie-nudge {
+  0%,
+  76%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  84% {
+    rotate: 22deg;
+    scale: 1.08;
+  }
+  92% {
+    rotate: -4deg;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .packing-cookie-arrival {
+    animation: packing-cookie-arrival 420ms var(--ease-celebrate) backwards;
+  }
+
+  .packing-cookie-nudge {
+    animation: packing-cookie-nudge 3.2s var(--ease-standard) 3;
+  }
+}
