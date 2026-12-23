@@ -15,6 +15,7 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
+import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   MAKE_24_SCORE_MAXIMUMS,
@@ -46,10 +47,6 @@ const game = { name: MAKE_24_DISPLAY_NAME, pictogramSvg };
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
 const goalCards = make24Tutorial.goal().cards;
-
-const targetExampleNumbers = [1, 1, 3, 8] as const;
-const orderExampleNumbers = [1, 1, 2, 12] as const;
-const valueExampleNumbers = [3, 5, 5, 8] as const;
 
 function ignoreFigurePress() {}
 
@@ -124,16 +121,28 @@ export function Make24HowToPlayDialog({
           <HowToPlayRule
             text="4つの数を/全部/1回ずつ/使って/24に/します。"
             note="24に/なれば/どんな作り方でも/正解です。"
-            examples={<TouchableExample numbers={targetExampleNumbers} />}
+            examples={
+              <TouchableExample
+                numbers={make24GuideExampleProblems.target.numbers}
+              />
+            }
           />
           <HowToPlayRule
             text="引き算と/割り算は/押した順に/計算します。"
-            examples={<TouchableExample numbers={orderExampleNumbers} />}
+            examples={
+              <TouchableExample
+                numbers={make24GuideExampleProblems.order.numbers}
+              />
+            }
           />
           <HowToPlayRule
             text="途中の数は/マイナスや/分数に/なっても/かまいません。"
             note="0では/割れません。"
-            examples={<TouchableExample numbers={valueExampleNumbers} />}
+            examples={
+              <TouchableExample
+                numbers={make24GuideExampleProblems.value.numbers}
+              />
+            }
           />
         </>
       }

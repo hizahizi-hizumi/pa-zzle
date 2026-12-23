@@ -1,3 +1,4 @@
+import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import {
   createMake24Cards,
   listRemainingMake24Cards,
@@ -30,32 +31,30 @@ export type Make24TutorialAction =
   | { type: "combine"; combination: Make24Combination }
   | { type: "undo" };
 
-const tutorialNumbers = [1, 2, 5, 9] as const;
-
 const steps = [
   {
     message: {
-      headline: "9・−・1の順に押します",
+      headline: "10・−・2の順に押します",
       detail:
         "2つの数を計算して1つにします\n引き算と割り算は押した順に計算します",
     },
     introducedRuleId: "order",
-    combination: { firstIndex: 3, operator: "subtract", secondIndex: 0 },
+    combination: { firstIndex: 3, operator: "subtract", secondIndex: 1 },
   },
   {
     message: {
-      headline: "次は5・−・2の順に押します",
+      headline: "次は4・−・1の順に押します",
       detail: "できた8はこの後の計算に使います",
     },
     introducedRuleId: "combine",
-    combination: { firstIndex: 2, operator: "subtract", secondIndex: 1 },
+    combination: { firstIndex: 2, operator: "subtract", secondIndex: 0 },
   },
 ] as const satisfies readonly Make24TutorialStep[];
 
 const lastCombination = {
-  firstIndex: 0,
+  firstIndex: 1,
   operator: "multiply",
-  secondIndex: 1,
+  secondIndex: 0,
 } as const satisfies Make24Combination;
 
 export const MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
@@ -72,7 +71,10 @@ export function getMake24TutorialProgressRatio({
 }
 
 function start(): Make24TutorialBoardState {
-  return { cards: createMake24Cards(tutorialNumbers), history: [] };
+  return {
+    cards: createMake24Cards(make24GuideExampleProblems.tutorial.numbers),
+    history: [],
+  };
 }
 
 function combine(
