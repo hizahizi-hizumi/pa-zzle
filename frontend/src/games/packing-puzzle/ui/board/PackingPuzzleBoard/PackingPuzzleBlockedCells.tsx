@@ -36,7 +36,7 @@ export function PackingPuzzleBlockedCells({
           borderRadius: cellPx * 0.2,
           borderWidth: cellPx * EDGE_WIDTH_RATIO,
           backgroundColor:
-            "color-mix(in srgb, var(--packing-blocked) 72%, transparent)",
+            "color-mix(in srgb, var(--packing-blocked) 86%, transparent)",
           boxShadow: `0 0 0 ${cellPx * EDGE_WIDTH_RATIO * 0.5}px var(--packing-blocked)`,
         }}
       />

@@ -12,7 +12,7 @@ export const packingPuzzleColors = {
   "sheet-lip": "#a3aab0",
   shadow: "rgb(66 40 30 / 0.24)",
   landing: "rgb(66 40 30 / 0.34)",
-  blocked: "#a8434d",
+  blocked: "#a00016",
   "blocked-edge": "#fffaf0",
   focus: "#1b5fd0",
   dough: "#e6b06a",
