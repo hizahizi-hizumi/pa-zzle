@@ -44,7 +44,6 @@ function listSpeedFormula({
       durationMs: LINE_CONNECT_SPEED_INITIAL_RECOGNITION_MS,
     },
     {
-      label: "マス",
       count: cellCount,
       unit: "マス",
       durationMsPerUnit: LINE_CONNECT_SPEED_PER_CELL_MS,
