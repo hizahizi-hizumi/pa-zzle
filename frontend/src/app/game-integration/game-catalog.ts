@@ -15,6 +15,7 @@ import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-cata
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
 import { parkingJamCatalogEntry } from "@/app/game-integration/parking-jam/parking-jam-catalog-entry";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
+import { shikakuCatalogEntry } from "@/app/game-integration/shikaku/shikaku-catalog-entry";
 import { shuttleParkingCatalogEntry } from "@/app/game-integration/shuttle-parking/shuttle-parking-catalog-entry";
 import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry";
 import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitaire-catalog-entry";
@@ -44,6 +45,7 @@ export const gameCatalog = [
   shuttleParkingCatalogEntry,
   nurikabeCatalogEntry,
   loopPuzzleCatalogEntry,
+  shikakuCatalogEntry,
 ] as const satisfies readonly [GameCatalogEntry, ...GameCatalogEntry[]];
 
 export function findGameCatalogEntry(
