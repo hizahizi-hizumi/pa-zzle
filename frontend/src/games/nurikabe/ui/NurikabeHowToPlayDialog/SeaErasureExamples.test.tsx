@@ -29,7 +29,7 @@ describe("SeaErasureExamples", () => {
     ]);
   });
 
-  test("押したコマだけでマスを囲み、図の下に消した海の数を添えること", () => {
+  test("押したコマだけでマスを囲み、図の下に消した壁の数を添えること", () => {
     const frames = screen.getAllByRole("group", {
       name: /^ぬりかべ盤面/,
       hidden: true,
@@ -44,6 +44,6 @@ describe("SeaErasureExamples", () => {
     expect(pressed).toEqual([false, true, false]);
     expect(
       screen.getByRole("figure").querySelector("figcaption")?.textContent,
-    ).toBe("待ったで戻す → 消した海 1マス");
+    ).toBe("待ったで戻す → 消した壁 1マス");
   });
 });

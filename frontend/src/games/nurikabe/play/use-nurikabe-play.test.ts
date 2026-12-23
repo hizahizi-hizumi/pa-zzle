@@ -130,7 +130,7 @@ describe("useNurikabePlay", () => {
       expect(problemIdentity).toEqual(pooled.identity);
     });
 
-    test("空白を押すと海に塗り、塗ったマスを知らせること", () => {
+    test("空白を押すと壁を塗り、塗ったマスを知らせること", () => {
       act(() => result.current.startStroke(blankCellIndex, "forward"));
       const { cells, operation } = result.current;
 
@@ -148,7 +148,7 @@ describe("useNurikabePlay", () => {
         act(() => result.current.startStroke(3, "forward"));
       });
 
-      test("続けて入った空白を海に塗って知らせること", () => {
+      test("続けて入った空白に壁を塗って知らせること", () => {
         act(() => result.current.extendStroke([4, 5]));
         const { cells, operation } = result.current;
 
@@ -170,7 +170,7 @@ describe("useNurikabePlay", () => {
     });
   });
 
-  describe("空白を海に塗った盤面を読み戻した場合", () => {
+  describe("空白に壁を塗った盤面を読み戻した場合", () => {
     const painted: NurikabeOperation = {
       id: 0,
       type: "painted",
@@ -195,7 +195,7 @@ describe("useNurikabePlay", () => {
       expect(operation?.id).not.toBe(painted.id);
     });
 
-    test("海を押すと、離したときに印に変えて知らせること", () => {
+    test("壁を押すと、離したときに印に変えて知らせること", () => {
       act(() => result.current.startStroke(blankCellIndex, "forward"));
       const pressed = result.current;
       act(() => result.current.endStroke());
@@ -207,7 +207,7 @@ describe("useNurikabePlay", () => {
       expect(operation).toMatchObject({ type: "painted", cell: "island" });
     });
 
-    test("海を押している間に指を取られると、海のまま残すこと", () => {
+    test("壁を押している間に指を取られると、壁のまま残すこと", () => {
       act(() => result.current.startStroke(blankCellIndex, "forward"));
       act(() => result.current.cancelStroke());
       const { cells, operation } = result.current;
@@ -216,7 +216,7 @@ describe("useNurikabePlay", () => {
       expect(operation).toEqual(painted);
     });
 
-    test("待ったでなぞりを取り消し、消した海を数えて操作の知らせを消すこと", () => {
+    test("待ったでなぞりを取り消し、消した壁を数えて操作の知らせを消すこと", () => {
       act(() => result.current.undo());
       const { cells, seaErasureCount, operation } = result.current;
 
@@ -246,7 +246,7 @@ describe("useNurikabePlay", () => {
     });
   });
 
-  describe("空白を海にしたばかりのマスで、2を1マスに閉じ込めた場合", () => {
+  describe("空白を壁にしたばかりのマスで、2を1マスに閉じ込めた場合", () => {
     const pressedAt = 10_000;
     let result: HookResult;
 
@@ -285,7 +285,7 @@ describe("useNurikabePlay", () => {
       result = renderRestoredPlay(createSessionAt(["2.#", "##.", "1#1"]));
     });
 
-    test("最後の海を塗ると完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
+    test("最後の壁を塗ると完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
       act(() => result.current.startStroke(5, "forward"));
       const { progress, completedAt, result: playResult } = result.current;
 

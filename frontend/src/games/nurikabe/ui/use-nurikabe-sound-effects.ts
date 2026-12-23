@@ -25,7 +25,7 @@ import {
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 海を塗る音は1局で何十回も続けて鳴るので、2つのテイクを交互に鳴らす。 */
+/** 壁を塗る音は1局で何十回も続けて鳴るので、2つのテイクを交互に鳴らす。 */
 const seaPaintedSounds = [
   defineSoundEffect(seaPainted1SoundUrl),
   defineSoundEffect(seaPainted2SoundUrl),

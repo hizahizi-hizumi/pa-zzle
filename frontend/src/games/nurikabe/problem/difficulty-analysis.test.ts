@@ -11,7 +11,7 @@ describe("analyzeNurikabeDifficulty", () => {
     "1..2.3.",
     ".......",
   ]);
-  // 答えは中央の 2×2 を島にする1つ。
+  // 答えは中央の 2×2 を庭にする1つ。
   const unreadableProblem = parseNurikabeClueRows([
     "....",
     "..4.",

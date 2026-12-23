@@ -22,7 +22,7 @@ const { session: stroking } = operateNurikabeStrokeStart(
 );
 
 describe("operateNurikabeStrokeStart", () => {
-  test("空白を押すと、海に塗ったマスを知らせること", () => {
+  test("空白を押すと、壁を塗ったマスを知らせること", () => {
     const { session, operation } = operateNurikabeStrokeStart(
       initial,
       1,
@@ -100,7 +100,7 @@ describe("operateNurikabeStrokeEnd", () => {
     expect(operation).toBeNull();
   });
 
-  describe("海を押している場合", () => {
+  describe("壁を押している場合", () => {
     const { session: painted } = operateNurikabeStrokeEnd(
       stroking,
       1_100,
@@ -114,7 +114,7 @@ describe("operateNurikabeStrokeEnd", () => {
       operationId,
     );
 
-    test("離すと、島の印に変えたマスを知らせること", () => {
+    test("離すと、庭の印に変えたマスを知らせること", () => {
       const { operation } = operateNurikabeStrokeEnd(
         pressing,
         1_300,

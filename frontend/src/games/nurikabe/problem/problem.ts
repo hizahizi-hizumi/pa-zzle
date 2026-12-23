@@ -68,7 +68,7 @@ export function getNurikabeSolveWorkload(
   reading: NurikabeReadingWorkload,
 ): NurikabeSolveWorkload {
   return {
-    // 島のマスの数は数字の合計なので、答えを解かずに求まる。
+    // 庭のマスの数は数字の合計なので、答えを解かずに求まる。
     seaCellCount: problem.width * problem.height - sumClues(problem),
     roundCount: reading.roundCount,
     hardRoundCount: reading.hardRoundCount,

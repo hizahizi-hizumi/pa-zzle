@@ -108,7 +108,7 @@ describe.each(rulePairs)("ルールの例の対 %s", (rule, pair, expected) => {
     expect(verdicts).toEqual(["allowed", "disallowed"]);
   });
 
-  test("ルールに合う形は、空白を島とみなすと、本番のクリアの判定で解き終えた盤面であること", () => {
+  test("ルールに合う形は、空白を庭とみなすと、本番のクリアの判定で解き終えた盤面であること", () => {
     const { clueGrid, board } = parseNurikabePosition(pair[0].rows);
 
     const solved = isNurikabeSolved(clueGrid, board);
@@ -133,7 +133,7 @@ describe.each(rulePairs)("ルールの例の対 %s", (rule, pair, expected) => {
 describe("undecidedMistakeExamples", () => {
   const [undecided, decided] = undecidedMistakeExamples;
 
-  test("同じ広さの島でも、空白のままなら違反が出ず、島の印を付けると違反が出ること", () => {
+  test("同じ広さの庭でも、空白のままなら違反が出ず、庭の印を付けると違反が出ること", () => {
     const kinds = [undecided, decided].map(listViolationKinds);
 
     expect(kinds).toEqual([[], ["oversizedIslandCells"]]);
@@ -142,7 +142,7 @@ describe("undecidedMistakeExamples", () => {
     );
   });
 
-  test("違反の出ない方は、手がかりの空白を海に塗ると解き終えた盤面になること", () => {
+  test("違反の出ない方は、手がかりの空白に壁を塗ると解き終えた盤面になること", () => {
     const { clueGrid, board } = parseNurikabePosition(undecided.rows);
     const hintedCell = undecided.hint?.cells[0] ?? -1;
 

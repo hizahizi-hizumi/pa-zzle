@@ -59,7 +59,7 @@ describe("答えの盤面の場合", () => {
     expect(solved).toBe(true);
   });
 
-  test("島の印を付けなくても、空白を島とみなしてクリアになること", () => {
+  test("庭の印を付けなくても、空白を庭とみなしてクリアになること", () => {
     const solved = isNurikabeSolved(clueGrid, unmarkedBoard);
 
     expect(solved).toBe(true);
@@ -71,7 +71,7 @@ describe("答えの盤面の場合", () => {
     expect(violations).toEqual(noViolations);
   });
 
-  test("すべての数字を、ちょうどの広さで閉じた島の数字として返すこと", () => {
+  test("すべての数字を、ちょうどの広さで囲んだ庭の数字として返すこと", () => {
     const closed = findNurikabeClosedIslandClueCells(clueGrid, board);
 
     expect(closed).toEqual(listClueCells(clueGrid));
@@ -93,7 +93,7 @@ describe("答えへ向かう推理の途中の盤面の場合", () => {
 });
 
 describe("findNurikabeRuleViolations", () => {
-  describe("海が2×2で固まった場合", () => {
+  describe("壁が2×2で固まった場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["##1", "###", "2.."]);
 
     test("固まった2×2の左上を返すこと", () => {
@@ -106,7 +106,7 @@ describe("findNurikabeRuleViolations", () => {
   describe("印で数字が2つつながった場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["2+3", "...", "..."]);
 
-    test("その島のマスを返すこと", () => {
+    test("その庭のマスを返すこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.crowdedIslandCells).toEqual([0, 1, 2]);
@@ -116,14 +116,14 @@ describe("findNurikabeRuleViolations", () => {
   describe("印で数字より広くなった場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["2++", "...", "..."]);
 
-    test("その島のマスを返すこと", () => {
+    test("その庭のマスを返すこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.oversizedIslandCells).toEqual([0, 1, 2]);
     });
   });
 
-  describe("海で閉じた所が数字より狭い場合", () => {
+  describe("壁で閉じた所が数字より狭い場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["3.#", "##.", "..."]);
 
     test("閉じた所の空白も含めて返すこと", () => {
@@ -133,37 +133,37 @@ describe("findNurikabeRuleViolations", () => {
     });
   });
 
-  describe("海で閉じた所に、広さの足りる数字と足りない数字がある場合", () => {
+  describe("壁で閉じた所に、広さの足りる数字と足りない数字がある場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["6.+.1#."]);
 
-    test("足りる数字の島のほかを返すこと", () => {
+    test("足りる数字の庭のほかを返すこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.undersizedIslandCells).toEqual([0, 1, 2, 3]);
     });
   });
 
-  describe("海で閉じた所に数字が無く、島の印がある場合", () => {
+  describe("壁で閉じた所に数字が無く、庭の印がある場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["+.#", "##.", "..2"]);
 
-    test("その島の印を返すこと", () => {
+    test("その庭の印を返すこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.numberlessIslandCells).toEqual([0]);
     });
   });
 
-  describe("海で閉じた所に空白だけがある場合", () => {
+  describe("壁で閉じた所に空白だけがある場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["..#", "##.", "..2"]);
 
-    test("塗り残しを、数字の無い島として返さないこと", () => {
+    test("塗り残しを、数字の無い庭として返さないこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result).toEqual(noViolations);
     });
   });
 
-  describe("島に囲まれて、空白を通ってもほかの海へ出られない海がある場合", () => {
+  describe("庭に囲まれて、空白を通ってもほかの壁へ出られない壁がある場合", () => {
     const { clueGrid, board } = parseNurikabePosition([
       "#+..",
       "+3..",
@@ -171,14 +171,14 @@ describe("findNurikabeRuleViolations", () => {
       "..#.",
     ]);
 
-    test("海のマスが少ない方のまとまりを返すこと", () => {
+    test("壁のマスが少ない方のまとまりを返すこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.isolatedSeaCells).toEqual([0]);
     });
   });
 
-  describe("今は分かれていても、空白を通ればつながれる海の場合", () => {
+  describe("今は分かれていても、空白を通ればつながれる壁の場合", () => {
     const { clueGrid, board } = parseNurikabePosition([
       "#..#",
       "..2.",
@@ -186,24 +186,24 @@ describe("findNurikabeRuleViolations", () => {
       "#..#",
     ]);
 
-    test("切れた海として返さないこと", () => {
+    test("切れた壁として返さないこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.isolatedSeaCells).toEqual([]);
     });
   });
 
-  describe("ちょうどの広さで閉じた島の空白だけが、海をつなげる場合", () => {
+  describe("ちょうどの広さで囲んだ庭の空白だけが、壁をつなげる場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["#3#", "#.#", "#.#"]);
 
-    test("空白を海にすると島が狭くなって直らないので、切れた海として返すこと", () => {
+    test("空白を壁にすると庭が狭くなって直らないので、切れた壁として返すこと", () => {
       const result = findNurikabeRuleViolations(clueGrid, board);
 
       expect(result.isolatedSeaCells).toEqual([2, 5, 8]);
     });
   });
 
-  describe("海のマスが同じ数のまとまりに分かれた場合", () => {
+  describe("壁のマスが同じ数のまとまりに分かれた場合", () => {
     const { clueGrid, board } = parseNurikabePosition(["#2#"]);
 
     test("先のマスを含むまとまりを本体とみなし、残りを返すこと", () => {
@@ -223,7 +223,7 @@ describe("listNurikabeViolatingCells", () => {
     isolatedSeaCells: [6],
   };
 
-  test("2×2の海の4マスと、ほかの違反のマスを、重ねずに行優先の順に返すこと", () => {
+  test("2×2の壁の4マスと、ほかの違反のマスを、重ねずに行優先の順に返すこと", () => {
     const result = listNurikabeViolatingCells(boardWidth, violations);
 
     expect(result).toEqual([0, 1, 2, 3, 4, 5, 6]);
@@ -234,7 +234,7 @@ describe("findNurikabeClosedIslandClueCells", () => {
   // 左から、数字と同じ広さ・数字より狭い・数字より広い・数字が2つある所。
   const { clueGrid, board } = parseNurikabePosition(["1#2#1.#3.1"]);
 
-  test("海と端で閉じた所のうち、数字が1つで広さが数字と同じ所の数字のマスだけを返すこと", () => {
+  test("壁と端で閉じた所のうち、数字が1つで広さが数字と同じ所の数字のマスだけを返すこと", () => {
     const result = findNurikabeClosedIslandClueCells(clueGrid, board);
 
     expect(result).toEqual([0]);
@@ -245,12 +245,12 @@ describe("isNurikabeSolved", () => {
   // どの盤面も、挙げたルールだけを破る。
   const cases = (
     [
-      ["海が2×2で固まった", ["1##", "###", "##1"]],
-      ["海が2つに分かれた", ["#1#"]],
-      ["数字の無い島がある", ["1#.", "###"]],
-      ["島が数字より広い", ["1.#", "###"]],
-      ["島が数字より狭い", ["3.#", "###"]],
-      ["島に数字が2つある", ["3.1", "###"]],
+      ["壁が2×2で固まった", ["1##", "###", "##1"]],
+      ["壁が2つに分かれた", ["#1#"]],
+      ["数字の無い庭がある", ["1#.", "###"]],
+      ["庭が数字より広い", ["1.#", "###"]],
+      ["庭が数字より狭い", ["3.#", "###"]],
+      ["庭に数字が2つある", ["3.1", "###"]],
     ] as const
   ).map(([name, rows]) => [name, parseNurikabePosition(rows)] as const);
 
@@ -433,8 +433,8 @@ function findBruteForceViolations(
       completions,
       (island) => cluesOf(island).length === 0,
     ),
-    // ちょうどの広さで閉じた島の空白を海にすると、海はつながっても島が狭くなって直らない。そうした決め方を除いて、
-    // どう決めても海が切れたままかを見る。
+    // ちょうどの広さで囲んだ庭の空白を壁にすると、壁はつながっても庭が狭くなって直らない。そうした決め方を除いて、
+    // どう決めても壁が切れたままかを見る。
     seaSplitInEveryCompletion: completions
       .filter((completion) => keepsSettledIslands(clueGrid, board, completion))
       .every(isSeaSplit),
@@ -468,7 +468,7 @@ function createRandomPosition(seed: string): {
 }
 
 describe("ランダムな小さい盤面の場合", () => {
-  // 数字が2つある島も、広さがどれかの数字と同じなら閉じた島とみなす実装が、102個目の盤面で落ちる。ほかの壊し方はそれより前に落ちる。
+  // 数字が2つある庭も、広さがどれかの数字と同じなら囲んだ庭とみなす実装が、102個目の盤面で落ちる。ほかの壊し方はそれより前に落ちる。
   const positions = Array.from({ length: 102 }, (_, index) => {
     const { clueGrid, board } = createRandomPosition(
       `nurikabe-rules-brute-force-${index}`,

@@ -16,12 +16,18 @@ import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { animateClueRejection } from "@/games/nurikabe/ui/board/animate-clue-rejection";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
-import { listSeaWaveSteps } from "@/games/nurikabe/ui/board/clear/sea-wave";
+import {
+  listBloomSteps,
+  listSeaWaveSteps,
+} from "@/games/nurikabe/ui/board/clear/sea-wave";
+import { listClosedIslands } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
   CELL_ATTRIBUTE,
   CLUE_ATTRIBUTE,
-  NurikabeCell,
-} from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell";
+} from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
+import { NurikabeCell } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell";
+import { NurikabeGarden } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeGarden";
+import { useGardenMotion } from "@/games/nurikabe/ui/board/NurikabeBoard/use-garden-motion";
 import {
   type BoardPoint,
   findCellAt,
@@ -87,12 +93,19 @@ export function NurikabeBoard({
   onEndStroke,
   onCancelStroke,
 }: NurikabeBoardProps) {
+  const gardenRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const strokeRef = useRef<PointerStroke | null>(null);
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
   const [focusableCell, setFocusableCell] = useState(0);
   const size = { width, height };
-  const clearWaveSteps = solved
+  const closedIslands = listClosedIslands(width, height, cells);
+  const closedIslandCells = new Set(
+    closedIslands.flatMap((island) =>
+      island.cells.map(({ cellIndex }) => cellIndex),
+    ),
+  );
+  const seaWaveSteps = solved
     ? listSeaWaveSteps(
         width,
         height,
@@ -100,7 +113,9 @@ export function NurikabeBoard({
         operation?.type === "painted" ? operation.lastCellIndex : null,
       )
     : [];
+  const bloomSteps = listBloomSteps(width, height, seaWaveSteps);
 
+  const { noteStrokeStart } = useGardenMotion(gardenRef, width, cells, solved);
   useLayoutEffect(() => {
     if (operation?.type === "rejected") {
       animateClueRejection(
@@ -147,6 +162,7 @@ export function NurikabeBoard({
       point,
       currentCell: cell,
     };
+    noteStrokeStart(cell);
     onStartStroke(cell, direction);
   }
 
@@ -197,6 +213,7 @@ export function NurikabeBoard({
   }
 
   function pressCell(cellIndex: number) {
+    noteStrokeStart(cellIndex);
     onStartStroke(cellIndex, "forward");
     onEndStroke();
   }
@@ -226,17 +243,25 @@ export function NurikabeBoard({
 
   return (
     <div
+      ref={gardenRef}
       className={cn(
-        "relative size-full [container-type:inline-size]",
+        "relative size-full shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [container-type:inline-size]",
         nurikabeSceneColorClassName,
       )}
     >
+      <NurikabeGarden
+        width={width}
+        height={height}
+        cells={cells}
+        closedIslands={closedIslands}
+        solved={solved}
+      />
       <div
         ref={boardRef}
         role="group"
         aria-label={`${NURIKABE_DISPLAY_NAME}盤面 ${height}行${width}列`}
         className={cn(
-          "grid size-full select-none gap-px bg-(--nurikabe-rule) shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [-webkit-touch-callout:none]",
+          "relative grid size-full select-none [-webkit-touch-callout:none]",
           touchScrollLock === "board" ? "touch-none" : "touch-manipulation",
         )}
         style={{
@@ -258,11 +283,12 @@ export function NurikabeBoard({
             <NurikabeCell
               key={`${row}:${column}`}
               width={width}
-              height={height}
               cellIndex={cellIndex}
               view={view}
+              inClosedIsland={closedIslandCells.has(cellIndex)}
               solved={solved}
-              clearWaveStep={clearWaveSteps[cellIndex] ?? null}
+              clearWaveStep={seaWaveSteps[cellIndex] ?? null}
+              bloomStep={bloomSteps[cellIndex] ?? null}
               disabled={interactionDisabled}
               cue={cues.find((cue) => cue.cellIndex === cellIndex)}
               spotlit={spotlitCells?.includes(cellIndex) ?? false}
@@ -278,7 +304,7 @@ export function NurikabeBoard({
           aria-hidden="true"
           {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
           className="pointer-events-none absolute inset-0"
-          style={getTutorialSpotlightAreaColorStyle("var(--nurikabe-paper)")}
+          style={getTutorialSpotlightAreaColorStyle("var(--nurikabe-sand)")}
         />
       )}
     </div>

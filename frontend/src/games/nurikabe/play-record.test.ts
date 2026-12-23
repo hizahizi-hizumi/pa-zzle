@@ -109,7 +109,7 @@ describe("isNurikabePlayRecord", () => {
       withPayload({ performance: { ...performance, elapsedMs: -1 } }),
     ],
     [
-      "整数でない海を消したマスの数",
+      "整数でない壁を消したマスの数",
       withPayload({ performance: { ...performance, seaErasureCount: 1.5 } }),
     ],
     [
@@ -144,7 +144,7 @@ describe("nurikabePlayRecordDefinition", () => {
     expect(comparisonKey).toBe("4");
   });
 
-  test("図鑑の出来に、クリア時間と、消した海をミスとして渡すこと", () => {
+  test("図鑑の出来に、クリア時間と、消した壁をミスとして渡すこと", () => {
     const performance =
       nurikabePlayRecordDefinition.getClearPerformance(record);
 
@@ -154,7 +154,7 @@ describe("nurikabePlayRecordDefinition", () => {
     });
   });
 
-  test("自己ベストを評価点は高いほど、基準時間との差と海を消したマスの数は小さいほど良いとして比べること", () => {
+  test("自己ベストを評価点は高いほど、基準時間との差と壁を消したマスの数は小さいほど良いとして比べること", () => {
     const directions = nurikabePlayRecordDefinition.personalBestMetrics.map(
       ({ id, direction }) => [id, direction],
     );

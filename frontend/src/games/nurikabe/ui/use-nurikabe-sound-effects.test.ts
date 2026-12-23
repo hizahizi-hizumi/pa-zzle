@@ -18,7 +18,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// 左端の海から波が広がると、最も遠い海は6段目になる。
+// 左端の壁から光が広がると、最も遠い壁は6段目になる。
 const ROW_WIDTH = 7;
 const seaRow: NurikabeCell[] = Array.from({ length: ROW_WIDTH }, () => "sea");
 
@@ -66,7 +66,7 @@ describe("useNurikabeSoundEffects", () => {
     });
 
     test.each([
-      ["島の印", "island", "island-marked"],
+      ["庭の印", "island", "island-marked"],
       ["空白", "blank", "emptied"],
     ] as const)("%sに変えると、その音を鳴らすこと", (_, cell, name) => {
       rerender({ operation: painted(1, cell), progress: "playing" });
@@ -74,7 +74,7 @@ describe("useNurikabeSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([{ name, delayMs: 0 }]);
     });
 
-    test("海を続けて塗ると、2つのテイクを交互に鳴らすこと", () => {
+    test("壁を続けて塗ると、2つのテイクを交互に鳴らすこと", () => {
       for (const id of [1, 2, 3]) {
         rerender({ operation: painted(id, "sea"), progress: "playing" });
       }
@@ -121,7 +121,7 @@ describe("useNurikabeSoundEffects", () => {
       ]);
     });
 
-    test("クリアすると、波が広がる段で段の音を高くしながら5回鳴らし、最も遠い海が光った所で仕上げの音を鳴らすこと", () => {
+    test("クリアすると、光が広がる段で段の音を高くしながら5回鳴らし、最も遠い壁が光った所で仕上げの音を鳴らすこと", () => {
       rerender({ operation: painted(1, "sea"), progress: "clearing" });
 
       const clearSoundCalls = vi

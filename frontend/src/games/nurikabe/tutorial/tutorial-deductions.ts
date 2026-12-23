@@ -80,7 +80,7 @@ function listTouchingNumberedIslands(board: ReadBoard, cell: number): Island[] {
   );
 }
 
-/** 島のマスから、足りない数だけ縦横に進んで着く空白を集める。数字から離れた島の印も、島をつなげて通れる。 */
+/** 庭のマスから、足りない数だけ縦横に進んで着く空白を集める。数字から離れた庭の印も、庭をつなげて通れる。 */
 function listReachableBlanks(board: ReadBoard, island: Island): number[] {
   const { clueGrid, cells, islands } = board;
   const { width, height } = clueGrid;
@@ -207,7 +207,7 @@ function deduceIslandCells(board: ReadBoard): NurikabeTutorialDeduction[] {
 
 /**
  * 画面に見えている盤面だけから、1つの読みで決まるマスを並べる。
- * 塗るマスを先に並べ、島に残ると決まるマスは、塗るマスが決まらないときに読む。
+ * 塗るマスを先に並べ、庭として残ると決まるマスは、塗るマスが決まらないときに読む。
  */
 export function deduceNurikabeTutorialCells(
   clueGrid: NurikabeClueGrid,

@@ -1,4 +1,4 @@
-/** 数字のマスは、盤面では常に `island` にする。 */
+/** 画面では `sea` を壁、`island` を庭と呼ぶ。`island` は庭の印を付けたマスで、数字のマスは盤面では常に `island` にする。 */
 export type NurikabeCell = "blank" | "sea" | "island";
 
 /** `clues` は行優先。 */

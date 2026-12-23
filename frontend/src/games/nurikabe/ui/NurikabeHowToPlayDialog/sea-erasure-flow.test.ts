@@ -15,7 +15,7 @@ describe("seaErasureFlows", () => {
   ] as const;
 
   test.each(cases)(
-    "%s は、本番の操作で変わるマスの姿と、本番の数え方の消した海を持つこと",
+    "%s は、本番の操作で変わるマスの姿と、本番の数え方の消した壁を持つこと",
     (_, flow, states, seaErasureCount) => {
       const pressedCellStates = listPressedCellStates(flow);
 

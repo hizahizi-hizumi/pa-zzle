@@ -58,7 +58,7 @@ const defaultNaivePerLevel = 500;
 
 const usage = `Usage: bun run generate:nurikabe-pool -- [options]
 
-候補番号の順に、生成条件（盤 6・7・8・9・10・12 × 島の大きさの上限 × 伸ばす確率の36通り）を巡回して候補を作り、
+候補番号の順に、生成条件（盤 6・7・8・9・10・12 × 庭の大きさの上限 × 伸ばす確率の36通り）を巡回して候補を作り、
 分類されたレベルへ採る。盤の大きさが入りうるレベルがすべて埋まった条件は飛ばし、全レベルが埋まったら止める。
 回転・反転で重なる問題は、レベルをまたいで先に採った方だけを残す。
 候補ごとの結果を JSONL に貯めるので、止めても同じコマンドで続きから流せる。
@@ -349,7 +349,7 @@ function describeSupply(selection: Selection, perLevel: number): string[] {
       `## レベル ${difficulty}: ${selected.length}/${perLevel}問`,
       `  盤 ${minimum}〜${maximum} の調べた候補 ${inRange.length} / このレベルに分類 ${hits.length} (${((hits.length / Math.max(1, inRange.length)) * 100).toFixed(1)}%) / 1問あたり CPU ${(cpuSeconds / Math.max(1, selected.length)).toFixed(2)}s`,
       `  盤の大きさ: ${formatCounts(selected.map(({ size }) => size))}`,
-      `  島の上限×伸ばす確率: ${formatCounts(selected.map(({ islandSizeLimit, growProbability }) => `${islandSizeLimit}/${growProbability}`))}`,
+      `  庭の上限×伸ばす確率: ${formatCounts(selected.map(({ islandSizeLimit, growProbability }) => `${islandSizeLimit}/${growProbability}`))}`,
       `  直した回数 10/50/90: ${describeDistribution(selected.map(({ repairCount }) => repairCount ?? 0))}`,
     );
   }
@@ -604,7 +604,7 @@ function describeVerified(results: readonly VerifiedProblem[]): string[] {
       "決める空白の数",
       ({ features }) => features?.initialUnknownCount ?? null,
     ),
-    row("塗る海のマスの数", ({ seaCellCount }) => seaCellCount),
+    row("塗る壁のマスの数", ({ seaCellCount }) => seaCellCount),
     row("数字の数", ({ clueCount }) => clueCount),
     row("最大の数字", ({ maximumClue }) => maximumClue),
     row("数字の平均", ({ clueSum, clueCount }) => clueSum / clueCount),

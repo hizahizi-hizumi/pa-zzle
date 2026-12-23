@@ -54,7 +54,7 @@ export type NurikabeTutorialStep = TutorialStep<NurikabeTutorialRuleId> & {
   spotlitCells: readonly number[];
   /** 手順に無いマスを押したときに返す一言。押したマスに印が付いている手順では返さない。 */
   missMessage: TutorialMessage | null;
-  /** 届かないマスを探させる手順では、外した一言に、押したマスへ届く島の数字を添える。 */
+  /** 届かないマスを探させる手順では、外した一言に、押したマスへ届く庭の数字を添える。 */
   tellsReachingClue: boolean;
   /** 手が止まって次に押すマスを指すときに、手順の一言から替える一言。 */
   idleMessage: TutorialMessage | null;
@@ -90,7 +90,7 @@ function cellAt(row: number, column: number): number {
 
 const steps: readonly NurikabeTutorialStep[] = [
   {
-    message: { headline: "このマスを押して\n海に塗ります", detail: null },
+    message: { headline: "このマスを押して\n壁を塗ります", detail: null },
     introducedRuleId: null,
     targets: [cellAt(5, 2)],
     targetCell: "sea",
@@ -102,8 +102,8 @@ const steps: readonly NurikabeTutorialStep[] = [
   },
   {
     message: {
-      headline: "数字と同じ数のマスを\n島に残します",
-      detail: "1の島は1マスだけなので\n1の上下左右を海に塗ります",
+      headline: "数字と同じ数のマスを\n庭として残します",
+      detail: "1の庭は1マスだけなので\n1の上下左右に壁を塗ります",
     },
     introducedRuleId: "size",
     targets: [cellAt(4, 1), cellAt(6, 1)],
@@ -118,7 +118,7 @@ const steps: readonly NurikabeTutorialStep[] = [
       cellAt(6, 2),
     ],
     missMessage: {
-      headline: "今は左下の1の\n上下左右を海に塗ります",
+      headline: "今は左下の1の\n上下左右に壁を塗ります",
       detail: null,
     },
     tellsReachingClue: false,
@@ -126,8 +126,8 @@ const steps: readonly NurikabeTutorialStep[] = [
   },
   {
     message: {
-      headline: "すべての海を縦か横につなげて\n1つにします",
-      detail: "伸ばせるマスが1つしかない海は\nそのマスを塗って伸ばします",
+      headline: "すべての壁を縦か横につなげて\n1つにします",
+      detail: "伸ばせるマスが1つしかない壁は\nそのマスを塗って伸ばします",
     },
     introducedRuleId: "connected",
     targets: [cellAt(4, 2), cellAt(6, 2)],
@@ -145,7 +145,7 @@ const steps: readonly NurikabeTutorialStep[] = [
       cellAt(6, 3),
     ],
     missMessage: {
-      headline: "今は伸ばせるマスが1つしかない\n海を伸ばします",
+      headline: "今は伸ばせるマスが1つしかない\n壁を伸ばします",
       detail: null,
     },
     tellsReachingClue: false,
@@ -153,8 +153,8 @@ const steps: readonly NurikabeTutorialStep[] = [
   },
   {
     message: {
-      headline: "どの島にも数字が\n1つだけ入るようにします",
-      detail: "3の島どうしがつながってしまうマスを\n海に塗ります",
+      headline: "どの庭にも数字が\n1つだけ入るようにします",
+      detail: "3の庭どうしがつながってしまうマスに\n壁を塗ります",
     },
     introducedRuleId: "single",
     targets: [cellAt(4, 4), cellAt(5, 3)],
@@ -171,7 +171,7 @@ const steps: readonly NurikabeTutorialStep[] = [
       cellAt(6, 4),
     ],
     missMessage: {
-      headline: "今は2つの3の両方の隣にある\nマスを海に塗ります",
+      headline: "今は2つの3の両方の隣にある\nマスに壁を塗ります",
       detail: null,
     },
     tellsReachingClue: false,
@@ -179,9 +179,9 @@ const steps: readonly NurikabeTutorialStep[] = [
   },
   {
     message: {
-      headline: "マスが数字と同じ数になるまで\n島を伸ばします",
+      headline: "マスが数字と同じ数になるまで\n庭を広げます",
       detail:
-        "伸ばせるマスが1つしかない島は\nそのマスを続けて2回押して島の印を付けます",
+        "広げられるマスが1つしかない庭は\nそのマスを続けて2回押して庭の印を付けます",
     },
     introducedRuleId: null,
     targets: [cellAt(3, 3)],
@@ -198,7 +198,7 @@ const steps: readonly NurikabeTutorialStep[] = [
       cellAt(6, 4),
     ],
     missMessage: {
-      headline: "今は伸ばせるマスが1つしかない\n島を伸ばします",
+      headline: "今は広げられるマスが1つしかない\n庭を広げます",
       detail: null,
     },
     tellsReachingClue: false,
@@ -206,8 +206,8 @@ const steps: readonly NurikabeTutorialStep[] = [
   },
   {
     message: {
-      headline: "海が2×2の四角に\nならないように塗ります",
-      detail: "このマスは塗ると四角になるので\n続けて2回押して島の印を付けます",
+      headline: "壁が2×2の四角に\nならないように塗ります",
+      detail: "このマスは塗ると四角になるので\n続けて2回押して庭の印を付けます",
     },
     introducedRuleId: "block",
     targets: [cellAt(6, 3)],
@@ -215,17 +215,17 @@ const steps: readonly NurikabeTutorialStep[] = [
     marked: true,
     spotlitCells: [cellAt(5, 2), cellAt(5, 3), cellAt(6, 2), cellAt(6, 3)],
     missMessage: {
-      headline: "今はこのマスに\n島の印を付けます",
-      detail: "続けて2回押すと\n海から島の印に変わります",
+      headline: "今はこのマスに\n庭の印を付けます",
+      detail: "続けて2回押すと\n壁から庭の印に変わります",
     },
     tellsReachingClue: false,
     idleMessage: null,
   },
   {
     message: {
-      headline: "どの島にも数字が\n1つだけ入るようにします",
+      headline: "どの庭にも数字が\n1つだけ入るようにします",
       detail:
-        "どの島を伸ばしても届かないマスは\n残すと数字の無い島になるので海に塗ります",
+        "どの庭を広げても届かないマスは\n残すと数字の無い庭になるので壁を塗ります",
     },
     introducedRuleId: null,
     targets: [cellAt(2, 2), cellAt(1, 1)],
@@ -244,13 +244,13 @@ const steps: readonly NurikabeTutorialStep[] = [
       cellAt(4, 3),
     ],
     missMessage: {
-      headline: "今はどの島を伸ばしても\n届かないマスを海に塗ります",
+      headline: "今はどの庭を広げても\n届かないマスに壁を塗ります",
       detail: null,
     },
     tellsReachingClue: true,
     idleMessage: {
-      headline: "どの島を伸ばしても\nこのマスには届きません",
-      detail: "島の印のマスも島のマスに数えて\nあと何マス伸ばせるかを見ます",
+      headline: "どの庭を広げても\nこのマスには届きません",
+      detail: "庭の印のマスも庭のマスに数えて\nあと何マス広げられるかを見ます",
     },
   },
 ];
@@ -412,7 +412,7 @@ function listConnectedParts(cells: readonly number[]): number[][] {
   );
 }
 
-/** 同じルールに反した島が2つあっても、それぞれの数字と直し方を言えるよう、離れた所ごとに分ける。 */
+/** 同じルールに反した庭が2つあっても、それぞれの数字と直し方を言えるよう、離れた所ごとに分ける。 */
 function listShownViolations(board: NurikabeBoard): ShownViolation[] {
   const violations = findViolations(board);
   return violationKinds.flatMap((kind) =>
@@ -481,15 +481,15 @@ function describeFix(
   cellIndex: number,
 ): string {
   if (step?.targetCell === "island") {
-    return "もう1回押すと島の印が付きます\n次からは続けて2回押します";
+    return "もう1回押すと庭の印が付きます\n次からは続けて2回押します";
   }
   const press =
     cellIndex === lastMove?.cellIndex
       ? "このマスをもう1回押すと"
       : "このマスを押すと";
   return board.cells[cellIndex] === "sea"
-    ? `${press}\n海が消えて島の印が付きます`
-    : `${press}\n島の印が消えて空白に戻ります`;
+    ? `${press}\n壁が消えて庭の印が付きます`
+    : `${press}\n庭の印が消えて空白に戻ります`;
 }
 
 function findClueIn(cells: readonly number[]): number | null {
@@ -503,17 +503,17 @@ function findClueIn(cells: readonly number[]): number | null {
 function describeViolationKind({ kind, cells }: ShownViolation): string {
   switch (kind) {
     case "seaBlockCorners":
-      return "海が2×2の四角になっています";
+      return "壁が2×2の四角になっています";
     case "crowdedIslandCells":
-      return "1つの島に数字が\n2つ以上入っています";
+      return "1つの庭に数字が\n2つ以上入っています";
     case "oversizedIslandCells":
-      return `${findClueIn(cells)}の島のマスが多すぎます`;
+      return `${findClueIn(cells)}の庭のマスが多すぎます`;
     case "undersizedIslandCells":
-      return `${findClueIn(cells)}の島のマスが足りません`;
+      return `${findClueIn(cells)}の庭のマスが足りません`;
     case "isolatedSeaCells":
-      return "海が島にふさがれて\n切れています";
+      return "壁が庭にふさがれて\n切れています";
     case "numberlessIslandCells":
-      return "数字の無い島ができています";
+      return "数字の無い庭ができています";
   }
 }
 
@@ -548,7 +548,7 @@ export function describeNurikabeTutorialMiss(
     ? step.missMessage
     : {
         ...step.missMessage,
-        detail: `今押したマスには\n${reachingClue}の島を伸ばすと届きます`,
+        detail: `今押したマスには\n${reachingClue}の庭を広げると届きます`,
       };
 }
 
@@ -567,29 +567,29 @@ export type NurikabeTutorialHint = {
 
 const readingMessages = {
   size: {
-    headline: "マスが数字と同じ数になった島は\n海で囲みます",
-    detail: "マスの数がそろった島の隣なので\nこのマスを海に塗ります",
+    headline: "マスが数字と同じ数になった庭は\n壁で囲みます",
+    detail: "マスの数がそろった庭の隣なので\nこのマスに壁を塗ります",
   },
   between: {
-    headline: "どの島にも数字が\n1つだけ入るようにします",
-    detail: "このマスを残すと2つの島がつながるので\n海に塗ります",
+    headline: "どの庭にも数字が\n1つだけ入るようにします",
+    detail: "このマスを残すと2つの庭がつながるので\n壁を塗ります",
   },
   connected: {
-    headline: "すべての海を縦か横につなげて\n1つにします",
-    detail: "海を伸ばせるのはこのマスだけなので\nこのマスを海に塗ります",
+    headline: "すべての壁を縦か横につなげて\n1つにします",
+    detail: "壁を伸ばせるのはこのマスだけなので\nこのマスに壁を塗ります",
   },
   reach: {
-    headline: "どの島にも数字が\n1つだけ入るようにします",
-    detail: "どの島を伸ばしてもここまで届かないので\nこのマスを海に塗ります",
+    headline: "どの庭にも数字が\n1つだけ入るようにします",
+    detail: "どの庭を広げてもここまで届かないので\nこのマスに壁を塗ります",
   },
   block: {
-    headline: "海が2×2の四角に\nならないように塗ります",
-    detail: "このマスは塗ると四角になるので\n続けて2回押して島の印を付けます",
+    headline: "壁が2×2の四角に\nならないように塗ります",
+    detail: "このマスは塗ると四角になるので\n続けて2回押して庭の印を付けます",
   },
   growth: {
-    headline: "マスが数字と同じ数になるまで\n島を伸ばします",
+    headline: "マスが数字と同じ数になるまで\n庭を広げます",
     detail:
-      "島を伸ばせるのはこのマスだけなので\n続けて2回押して島の印を付けます",
+      "庭を広げられるのはこのマスだけなので\n続けて2回押して庭の印を付けます",
   },
 } as const satisfies Record<NurikabeTutorialReading, TutorialMessage>;
 
@@ -599,12 +599,12 @@ function describeMistake(
 ): TutorialMessage {
   return cells[cellIndex] === "sea"
     ? {
-        headline: "このマスは島に残します",
-        detail: "このマスを押すと\n海が消えて島の印が付きます",
+        headline: "このマスは庭として残します",
+        detail: "このマスを押すと\n壁が消えて庭の印が付きます",
       }
     : {
-        headline: "このマスは海に塗ります",
-        detail: "1回押すと空白に戻り\nもう1回押すと海になります",
+        headline: "このマスには壁を塗ります",
+        detail: "1回押すと空白に戻り\nもう1回押すと壁になります",
       };
 }
 
@@ -664,25 +664,26 @@ export const nurikabeTutorial: Tutorial<
   NurikabeTutorialAction
 > = {
   intro: {
-    purpose: "数字と同じ数のマスを島に残して\nほかのマスを海に塗るパズルです",
-    goalCaption: "塗らずに残したマスが島になります",
+    purpose:
+      "数字と同じ数のマスを庭として残して\nほかのマスに壁を塗るパズルです",
+    goalCaption: "塗らずに残したマスが庭になります",
   },
   rules: [
-    { id: "size", label: "数字と同じ数のマスを島に残します" },
-    { id: "connected", label: "すべての海を縦か横につなげて1つにします" },
-    { id: "single", label: "どの島にも数字が1つだけ入るようにします" },
-    { id: "block", label: "海が2×2の四角にならないように塗ります" },
+    { id: "size", label: "数字と同じ数のマスを庭として残します" },
+    { id: "connected", label: "すべての壁を縦か横につなげて1つにします" },
+    { id: "single", label: "どの庭にも数字が1つだけ入るようにします" },
+    { id: "block", label: "壁が2×2の四角にならないように塗ります" },
   ],
   steps,
   freePlay: {
-    headline: "残りの海も塗ってみましょう",
-    detail: "島の印は付けなくても完成できます",
+    headline: "残りの壁も塗ってみましょう",
+    detail: "庭の印は付けなくても完成できます",
   },
   completion: {
     home: {
       headline: completionHeadline,
       detail:
-        "塗った海を消さないほど高評価です\n続けて2回押した島の印は減点しません",
+        "塗った壁を消さないほど高評価です\n続けて2回押した庭の印は減点しません",
     },
     play: {
       headline: completionHeadline,

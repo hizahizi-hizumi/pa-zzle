@@ -65,11 +65,11 @@ describe("NurikabeHowToPlayDialog", () => {
       "合う",
       "合わない・数字が2つ以上",
       "合う",
-      "合わない・数字の無い島",
+      "合わない・数字の無い庭",
       "合う",
-      "合わない・切れた海",
+      "合わない・切れた壁",
       "合う",
-      "合わない・2×2の海",
+      "合わない・2×2の壁",
       "途中",
       "合わない・数字より多い",
       "変えられない",
@@ -95,7 +95,7 @@ describe("NurikabeHowToPlayDialog", () => {
     ]);
   });
 
-  test("採点のタブで、score.ts と同じ1マスごとの減点を消した海に添えること", () => {
+  test("採点のタブで、score.ts と同じ1マスごとの減点を消した壁に添えること", () => {
     const panel = openTab("採点");
 
     const measures = within(panel)
@@ -103,7 +103,7 @@ describe("NurikabeHowToPlayDialog", () => {
       .map((item) => item.firstElementChild?.textContent);
 
     expect(measures).toEqual([
-      `消した海 1マス −${NURIKABE_SEA_ERASURE_PENALTY}点`,
+      `消した壁 1マス −${NURIKABE_SEA_ERASURE_PENALTY}点`,
       "「盤面を戻す」",
       "基準時間",
     ]);

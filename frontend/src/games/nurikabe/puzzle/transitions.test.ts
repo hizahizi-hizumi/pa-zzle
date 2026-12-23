@@ -55,13 +55,13 @@ describe("startNurikabeStroke", () => {
   const cases = [
     ["空白", 1, "forward", { paint: "sea", pendingPress: null }, "2##+"],
     ["空白", 1, "backward", { paint: "island", pendingPress: null }, "2+#+"],
-    ["海", 2, "forward", { paint: "sea", pendingPress: "island" }, "2.#+"],
-    ["海", 2, "backward", { paint: "sea", pendingPress: "blank" }, "2.#+"],
+    ["壁", 2, "forward", { paint: "sea", pendingPress: "island" }, "2.#+"],
+    ["壁", 2, "backward", { paint: "sea", pendingPress: "blank" }, "2.#+"],
     ["印", 3, "forward", { paint: "island", pendingPress: "blank" }, "2.#+"],
   ] as const;
 
   test.each(cases)(
-    "%s（マス %i）を %s に押し始めると、空白だけをすぐに塗り、海と印は離すまで変えないこと",
+    "%s（マス %i）を %s に押し始めると、空白だけをすぐに塗り、壁と印は離すまで変えないこと",
     (_, cellIndex, direction, stroke, rows) => {
       const result = startNurikabeStroke(clueGrid, board, cellIndex, direction);
 
@@ -90,7 +90,7 @@ describe("extendNurikabeStroke", () => {
   test.each([
     ["空白", 1, "##+#3"],
     ["印", 2, "#.+#3"],
-    ["海", 3, "#.+#3"],
+    ["壁", 3, "#.+#3"],
     ["数字", 4, "#.+#3"],
   ] as const)(
     "%sのマスへ入ると、空白だけを始めのマスと同じ状態に塗り、押したマスの塗り替えをやめること",

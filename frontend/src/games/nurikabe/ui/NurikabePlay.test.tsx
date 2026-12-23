@@ -106,11 +106,11 @@ describe("NurikabePlay", () => {
       renderPlay("playing");
     });
 
-    test("表示名と消した海のマスの数と経過時間を表示すること", () => {
+    test("表示名と消した壁のマスの数と経過時間を表示すること", () => {
       const heading = screen.getByRole("heading", { name: "ぬりかべ" });
       const header = heading.parentElement as HTMLElement;
 
-      expect(within(header).getByText("消した海")).toBeTruthy();
+      expect(within(header).getByText("消した壁")).toBeTruthy();
       expect(within(header).getByText("3")).toBeTruthy();
       expect(within(header).getByText("01:05")).toBeTruthy();
     });
@@ -221,13 +221,13 @@ describe("NurikabePlay", () => {
       renderPlay("result", { playResult: result });
     });
 
-    test("時間と基準時間との差・消した海を主な成績として表示すること", () => {
+    test("時間と基準時間との差・消した壁を主な成績として表示すること", () => {
       const terms = screen.getAllByRole("term").map((term) => term.textContent);
       const definitions = screen
         .getAllByRole("definition")
         .map((definition) => definition.textContent);
 
-      expect(terms).toEqual(["時間", "消した海"]);
+      expect(terms).toEqual(["時間", "消した壁"]);
       expect(definitions).toEqual(["02:10", "基準差 +00:15", "2マス"]);
     });
 
@@ -255,8 +255,8 @@ describe("NurikabePlay", () => {
         "待った",
         "盤面を戻す",
         "基準時間",
-        "この問題の塗る海",
-        "この問題の海か島かを考えて決める所",
+        "この問題の塗る壁",
+        "この問題の壁か庭かを考えて決める所",
         "この問題の盤面を広く見渡して決める所",
       ];
       const detailValues = [

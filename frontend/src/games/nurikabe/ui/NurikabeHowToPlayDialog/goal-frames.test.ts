@@ -19,7 +19,7 @@ describe("createGoalFrame", () => {
     );
   });
 
-  test("海を1マスずつ塗っていく途中のどの盤面でも、ルールの違反が出ないこと", () => {
+  test("壁を1マスずつ塗っていく途中のどの盤面でも、ルールの違反が出ないこと", () => {
     const violatedCounts = goalPaintOrder
       .map((_, index) => index + 1)
       .filter((count) =>
@@ -31,7 +31,7 @@ describe("createGoalFrame", () => {
     expect(violatedCounts).toEqual([]);
   });
 
-  test("最後の海を塗った盤面だけが、本番の判定でクリアになること", () => {
+  test("最後の壁を塗った盤面だけが、本番の判定でクリアになること", () => {
     const total = goalPaintOrder.length;
 
     const solved = [total - 1, total].map((count) =>

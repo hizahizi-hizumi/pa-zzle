@@ -199,8 +199,8 @@ export function checkVisibleContradiction(
 }
 
 /**
- * 段1 基本: 数字と同じ広さの島の周りは海、出口が1つの島・海はそこへ伸びる、2つの数字の島に隣り合うマスと
- * つなぐと数字より広くなるマスは海、海に囲まれた空白は海、2×2 の3マスが海なら残りは島。
+ * 段1 基本: 数字と同じ広さの庭の周りは壁、出口が1つの庭・壁はそこへ伸びる、2つの数字の庭に隣り合うマスと
+ * つなぐと数字より広くなるマスは壁、壁に囲まれた空白は壁、2×2 の3マスが壁なら残りは庭。
  */
 export function deduceBasic(
   puzzle: ReadingPuzzle,
@@ -304,7 +304,7 @@ export function deduceBasic(
   return deductions;
 }
 
-/** 数字の無い島のまとまりの番号から、それを持つと決まった数字の島のまとまりの番号を引く。 */
+/** 数字の無い庭のまとまりの番号から、それを持つと決まった数字の庭のまとまりの番号を引く。 */
 export type IslandOwners = Map<number, number>;
 
 export type IslandReach = {
@@ -314,8 +314,8 @@ export type IslandReach = {
 };
 
 /**
- * 数字の島ごとに、残りの数で届く空白と数字の無い島を求める。数字の無い島に入るときは、その島の広さだけ数える。
- * ほかの数字の島（と、それを持つと決まった島）に隣り合う空白へは入らない。
+ * 数字の庭ごとに、残りの数で届く空白と数字の無い庭を求める。数字の無い庭に入るときは、その庭の広さだけ数える。
+ * ほかの数字の庭（と、それを持つと決まった庭）に隣り合う空白へは入らない。
  */
 export function findIslandReaches(
   puzzle: ReadingPuzzle,
@@ -452,7 +452,7 @@ function sameOwners(left: IslandOwners, right: IslandOwners): boolean {
 
 const OWNER_FIXPOINT_LIMIT = 10;
 
-/** 1つの数字からしか届かない数字の無い島を、その数字のものと決めて、届く範囲を求め直す。決まらなくなるまで繰り返す。 */
+/** 1つの数字からしか届かない数字の無い庭を、その数字のものと決めて、届く範囲を求め直す。決まらなくなるまで繰り返す。 */
 export function findIslandReachesWithOwners(
   puzzle: ReadingPuzzle,
   state: ReadingState,
@@ -497,7 +497,7 @@ function getReachCapacity(
 }
 
 /**
- * 段2 届く範囲: どの数字の島からも届かない空白は海。届く空白と島がちょうど残りの数なら、届く空白は全部島。
+ * 段2 届く範囲: どの数字の庭からも届かない空白は壁。届く空白と庭がちょうど残りの数なら、届く空白は全部庭。
  */
 export function deduceReach(
   puzzle: ReadingPuzzle,
@@ -528,7 +528,7 @@ export function deduceReach(
   return deductions;
 }
 
-/** 海と空白のつながりの関節点のうち、切り離す側に海がある空白を、深さ優先探索で求める。 */
+/** 壁と空白のつながりの関節点のうち、切り離す側に壁がある空白を、深さ優先探索で求める。 */
 function findSeaCutCells(
   { grid }: ReadingPuzzle,
   state: ReadingState,
@@ -593,8 +593,8 @@ function findSeaCutCells(
 }
 
 /**
- * 段3 つながりの急所: 島にすると海が切れる空白は海。海にすると、ある数字の島が残りの数だけ広がれなくなるか、
- * その数字のものと決まった島へ届かなくなる空白は島。
+ * 段3 つながりの急所: 庭にすると壁が切れる空白は壁。壁にすると、ある数字の庭が残りの数だけ広がれなくなるか、
+ * その数字のものと決まった庭へ届かなくなる空白は庭。
  */
 export function deduceConnectionPoints(
   puzzle: ReadingPuzzle,
@@ -644,8 +644,8 @@ export function deduceConnectionPoints(
 }
 
 /**
- * 段4 島の形を数える: 数字の島ごとに、届く範囲で取りうる形（つながった集まり。周りを海にして 2×2 の海ができないもの）を
- * 全部数え、どの形にも入るマスは島、どの形でも周りになるマスは海、どの数字のどの形にも入らない空白は海。
+ * 段4 庭の形を数える: 数字の庭ごとに、届く範囲で取りうる形（つながった集まり。周りを壁にして 2×2 の壁ができないもの）を
+ * 全部数え、どの形にも入るマスは庭、どの形でも周りになるマスは壁、どの数字のどの形にも入らない空白は壁。
  * 形が多すぎて数え切れない数字からは何も決めない。
  */
 export function deduceShapes(

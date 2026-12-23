@@ -68,8 +68,8 @@ function pressFirstCell(button: 0 | 2): void {
 
 describe("TouchableCycleExample", () => {
   const cases = [
-    ["forward", "押すたびに", ["空白", "海", "島の印", "空白"], 0],
-    ["backward", "右クリックでは", ["空白", "島の印", "海", "空白"], 2],
+    ["forward", "押すたびに", ["空白", "壁", "庭の印", "空白"], 0],
+    ["backward", "右クリックでは", ["空白", "庭の印", "壁", "空白"], 2],
   ] as const;
 
   describe.each(cases)(

@@ -253,7 +253,7 @@ describe("NurikabeTutorial", () => {
 
       expect(purpose).not.toBeNull();
       expect(caption).not.toBeNull();
-      expect(states).toEqual(["空白", "海"]);
+      expect(states).toEqual(["空白 囲んだ庭", "壁"]);
       expect(getMarkedCells()).toEqual([]);
       expect(getSpotlitCells()).toEqual([]);
       expect(getProgressValue()).toBe("0");
@@ -278,12 +278,12 @@ describe("NurikabeTutorial", () => {
       renderTutorial(firstStepProgress);
     });
 
-    test("指すマスを押すと、塗る音を鳴らして海にし、そのマスに応えて、待たずに次の一言に替えること", () => {
+    test("指すマスを押すと、塗る音を鳴らして壁にし、そのマスに応えて、待たずに次の一言に替えること", () => {
       pressCell(5, 2);
 
       const headline = queryMessage(steps[1]?.message);
 
-      expect(getCellState(5, 2)).toBe("海");
+      expect(getCellState(5, 2)).toBe("壁");
       expect(getFittedCells()).toEqual(["5行2列"]);
       expect(headline).not.toBeNull();
       expect(getProgressValue()).toBe("5");
@@ -317,7 +317,7 @@ describe("NurikabeTutorial", () => {
         [4, 1],
       ]);
 
-      expect(getCellState(5, 2)).toBe("海");
+      expect(getCellState(5, 2)).toBe("壁");
       expect(getCellState(4, 1)).toBe("空白");
     });
   });
@@ -377,12 +377,12 @@ describe("NurikabeTutorial", () => {
     });
   });
 
-  describe("島を伸ばす手順の場合", () => {
+  describe("庭を広げる手順の場合", () => {
     beforeEach(() => {
       renderTutorial(progressAfterSteps(4));
     });
 
-    test("島の印を付けると、結果と一言を残して見せてから、次の一言と指すマスに替えること", () => {
+    test("庭の印を付けると、結果と一言を残して見せてから、次の一言と指すマスに替えること", () => {
       pressCell(3, 3);
       pressCell(3, 3);
       const headlineRightAfter = queryMessage(steps[4]?.message);
@@ -409,7 +409,7 @@ describe("NurikabeTutorial", () => {
     });
   });
 
-  describe("塗ると四角になるマスに島の印を付ける手順の場合", () => {
+  describe("塗ると四角になるマスに庭の印を付ける手順の場合", () => {
     beforeEach(() => {
       renderTutorial(progressAfterSteps(5));
     });
@@ -418,21 +418,21 @@ describe("NurikabeTutorial", () => {
       pressCell(6, 3);
       advanceTime(violationMessageDelayMs - 1);
       const messageBeforeSettled = queryShownText(
-        "海が2×2の四角になっています",
+        "壁が2×2の四角になっています",
       );
       const stateBeforeSettled = getCellState(6, 3);
       advanceTime(1);
 
-      const message = queryShownText("海が2×2の四角になっています");
+      const message = queryShownText("壁が2×2の四角になっています");
       const detail = queryShownText(
-        "もう1回押すと島の印が付きます\n次からは続けて2回押します",
+        "もう1回押すと庭の印が付きます\n次からは続けて2回押します",
       );
 
       expect(messageBeforeSettled).toBeNull();
-      expect(stateBeforeSettled).toBe("海");
+      expect(stateBeforeSettled).toBe("壁");
       expect(message).not.toBeNull();
       expect(detail).not.toBeNull();
-      expect(getCellState(6, 3)).toBe("海 ルールに合わない");
+      expect(getCellState(6, 3)).toBe("壁 ルールに合わない");
       expect(getPointedCells()).toEqual(["6行3列"]);
     });
   });
@@ -443,10 +443,10 @@ describe("NurikabeTutorial", () => {
       pressCell(2, 1);
     });
 
-    test("押したマスに届く島の数字を返すこと", () => {
+    test("押したマスに届く庭の数字を返すこと", () => {
       const headline = queryMessage(steps[6]?.missMessage);
       const detail = queryShownText(
-        "今押したマスには\n2の島を伸ばすと届きます",
+        "今押したマスには\n2の庭を広げると届きます",
       );
 
       expect(getCellState(2, 1)).toBe("空白");
@@ -459,7 +459,7 @@ describe("NurikabeTutorial", () => {
 
       const headline = queryMessage(steps[6]?.idleMessage);
       const missDetail = queryShownText(
-        "今押したマスには\n2の島を伸ばすと届きます",
+        "今押したマスには\n2の庭を広げると届きます",
       );
 
       expect(getPointedCells()).toEqual(["2行2列"]);
@@ -489,7 +489,7 @@ describe("NurikabeTutorial", () => {
       pressButton("ヒント");
 
       const headline = queryShownText(
-        "マスの数がそろった島の隣なので\nこのマスを海に塗ります",
+        "マスの数がそろった庭の隣なので\nこのマスに壁を塗ります",
       );
       const hintButton = queryHintButton();
 
@@ -498,7 +498,7 @@ describe("NurikabeTutorial", () => {
       expect(hintButton).toBeNull();
     });
 
-    test("なぞると、通った空白のマスをまとめて海にすること", () => {
+    test("なぞると、通った空白のマスをまとめて壁にすること", () => {
       trace([
         [2, 5],
         [2, 6],
@@ -506,7 +506,7 @@ describe("NurikabeTutorial", () => {
 
       const states = [getCellState(2, 5), getCellState(2, 6)];
 
-      expect(states).toEqual(["海", "海"]);
+      expect(states).toEqual(["壁", "壁"]);
     });
 
     describe("ヒントを出している場合", () => {

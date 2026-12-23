@@ -210,7 +210,7 @@ export function NurikabeTutorial({
       return;
     }
     const timer = window.setTimeout(
-      // 島の印にするために続けて押す途中の海で、違反の一言がちらつかないようにする。
+      // 庭の印にするために続けて押す途中の壁で、違反の一言がちらつかないようにする。
       () => setSettledViolation({ moveCount }),
       VIOLATION_MESSAGE_DELAY_MS,
     );

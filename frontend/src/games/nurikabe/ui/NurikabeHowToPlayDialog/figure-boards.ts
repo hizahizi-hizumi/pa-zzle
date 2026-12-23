@@ -52,7 +52,7 @@ export const connectedSeaRuleExamples: NurikabeHowToPlayExamplePair = [
   { rows: ["#+2", "1#.", "###"] },
 ];
 
-// 島のマスを1つ海にするだけでは島も狭くなるので、海を1つ島の印に変えてから塗らせて、2×2の四角だけを作る。
+// 庭のマスを1つ壁にするだけでは庭も狭くなるので、壁を1つ庭の印に変えてから塗らせて、2×2の四角だけを作る。
 export const seaBlockRuleExamples: NurikabeHowToPlayExamplePair = [
   {
     rows: ["3.#", "#.#", "###"],

@@ -57,7 +57,7 @@ describe("parseNurikabePosition", () => {
   const rows = ["2#+", ".#3"];
   const unknownNotationRows = ["2#?", ".#3"];
 
-  test("数字のマスを島に、# を海に、+ を島の印に、. を空白に読むこと", () => {
+  test("数字のマスを庭に、# を壁に、+ を庭の印に、. を空白に読むこと", () => {
     const result = parseNurikabePosition(rows);
 
     expect(result).toEqual({
@@ -80,7 +80,7 @@ describe("parseNurikabePosition", () => {
 describe("createInitialNurikabeBoard", () => {
   const clueGrid = parseNurikabeClueRows(["2.", ".1"]);
 
-  test("数字のマスを島に、ほかのマスを空白にすること", () => {
+  test("数字のマスを庭に、ほかのマスを空白にすること", () => {
     const result = createInitialNurikabeBoard(clueGrid);
 
     expect(result).toEqual({

@@ -93,7 +93,7 @@ function findIsolatedSeaCells(
   { isSea, isIsland }: CellReader,
   closedIslandCells: ReadonlySet<number>,
 ): number[] {
-  // ちょうどの広さで閉じた島の空白は、海にすると島が狭くなって直らないので、海の通り道に数えない。
+  // ちょうどの広さで囲んだ庭の空白は、壁にすると庭が狭くなって直らないので、壁の通り道に数えない。
   const seaGroups = listNurikabeComponents(
     width,
     height,
@@ -147,12 +147,12 @@ export function findNurikabeRuleViolations(
       cell === undefined ? false : regionCells.has(cell),
     );
     if (regionClues.length === 0) {
-      // 空白だけのまとまりは海に塗れば済むので、島の印があるマスだけを返す。
+      // 空白だけのまとまりは壁を塗れば済むので、庭の印があるマスだけを返す。
       numberlessIslandCells.push(...islandsInRegion.flat());
       continue;
     }
     if (regionClues.some((clue) => region.length < clue)) {
-      // 足りない島がどこまでかを読めるよう、閉じた所の空白と印も返す。広さの足りるほかの数字の島は返さない。
+      // 足りない庭がどこまでかを読めるよう、閉じた所の空白と印も返す。広さの足りるほかの数字の庭は返さない。
       const fittingIslandCells = new Set(
         islandsInRegion
           .filter((island) => {
