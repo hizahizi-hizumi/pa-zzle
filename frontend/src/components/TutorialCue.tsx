@@ -1,5 +1,5 @@
 import { Check, Pointer } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -7,15 +7,19 @@ export const TUTORIAL_CUE_HAND_ATTRIBUTE = "data-tutorial-cue-hand";
 
 export type TutorialCueSwipeDirection = "up" | "down" | "left" | "right";
 
+type TutorialCuePointerProps = {
+  kind: "pointer";
+  recallId: number | null;
+  placement?: "below" | "center";
+  swipe?: TutorialCueSwipeDirection;
+  /** 滑る長さを、印の枠いくつ分かで表した数。着く所の印まで届かせるときに渡す。動きを減らす設定では、始める所を指したままにする。 */
+  swipeSpan?: number;
+  outlined?: boolean;
+};
+
 type TutorialCueKindProps =
   | { kind: "mark"; recallId: number | null }
-  | {
-      kind: "pointer";
-      recallId: number | null;
-      placement?: "below" | "center";
-      swipe?: TutorialCueSwipeDirection;
-      outlined?: boolean;
-    }
+  | TutorialCuePointerProps
   | { kind: "acknowledgement"; id: number }
   | { kind: "achievement" };
 
@@ -42,6 +46,24 @@ const swipeClassNames = {
   right: "[--tutorial-swipe-x:2.25rem] motion-reduce:translate-x-9",
 } as const satisfies Record<TutorialCueSwipeDirection, string>;
 
+const swipeOffsets = {
+  up: { property: "--tutorial-swipe-y", frameLength: "-100cqh" },
+  down: { property: "--tutorial-swipe-y", frameLength: "100cqh" },
+  left: { property: "--tutorial-swipe-x", frameLength: "-100cqw" },
+  right: { property: "--tutorial-swipe-x", frameLength: "100cqw" },
+} as const satisfies Record<
+  TutorialCueSwipeDirection,
+  { property: string; frameLength: string }
+>;
+
+function createSwipeSpanStyle(
+  direction: TutorialCueSwipeDirection,
+  span: number,
+): CSSProperties {
+  const { property, frameLength } = swipeOffsets[direction];
+  return { [property]: `calc(${span} * ${frameLength})` };
+}
+
 export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
   const cue = renderCue(props);
   if (ground === "theme") {
@@ -49,6 +71,59 @@ export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
   }
   // 置き場所の角丸を受け継いで描く印のために、包みも角丸を受け継ぐ。
   return <span className={groundClassNames[ground]}>{cue}</span>;
+}
+
+function renderPointer(props: TutorialCuePointerProps): ReactNode {
+  // 指先で、下の縁の中央か、押す物の中央を指す。指先はアイコンの中央より少し左にある。
+  const pointer = (
+    <span
+      key={`pointer-${props.recallId}`}
+      aria-hidden="true"
+      data-tutorial-cue="pointer"
+      data-placement={props.placement ?? "below"}
+      data-swipe={props.swipe}
+      className={cn(
+        "pointer-events-none absolute z-10 -ml-3.5 flex size-8 origin-top",
+        // 中を指すときは、置いた物を隠さないよう、中央より右下に指先を置く。
+        props.placement === "center"
+          ? "top-[60%] left-[60%]"
+          : "top-full left-1/2",
+        props.recallId !== null &&
+          "animate-in zoom-in-300 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none",
+      )}
+    >
+      <span
+        // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで薄く分かれないよう、指の所も丸く抜く。
+        {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
+        className={cn(
+          "flex size-8 motion-reduce:animate-none",
+          props.swipe ? "animate-tutorial-swipe" : "animate-tutorial-tap",
+          props.swipe &&
+            props.swipeSpan === undefined &&
+            swipeClassNames[props.swipe],
+        )}
+        style={
+          props.swipe && props.swipeSpan !== undefined
+            ? createSwipeSpanStyle(props.swipe, props.swipeSpan)
+            : undefined
+        }
+      >
+        {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
+        {props.placement !== "center" && !props.swipe && (
+          <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
+        )}
+        <Pointer className="size-8 fill-background stroke-foreground drop-shadow-sm" />
+      </span>
+    </span>
+  );
+  return props.swipeSpan === undefined ? (
+    pointer
+  ) : (
+    // 印の枠の大きさを、滑る長さの単位にする。
+    <span className="pointer-events-none absolute inset-0 z-10 [container-type:size]">
+      {pointer}
+    </span>
+  );
 }
 
 function renderCue(props: TutorialCueKindProps): ReactNode {
@@ -92,43 +167,7 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
               )}
             </>
           )}
-          {props.kind === "pointer" && (
-            // 指先で、下の縁の中央か、押す物の中央を指す。指先はアイコンの中央より少し左にある。
-            <span
-              key={`pointer-${props.recallId}`}
-              aria-hidden="true"
-              data-tutorial-cue="pointer"
-              data-placement={props.placement ?? "below"}
-              data-swipe={props.swipe}
-              className={cn(
-                "pointer-events-none absolute z-10 -ml-3.5 flex size-8 origin-top",
-                // 中を指すときは、置いた物を隠さないよう、中央より右下に指先を置く。
-                props.placement === "center"
-                  ? "top-[60%] left-[60%]"
-                  : "top-full left-1/2",
-                props.recallId !== null &&
-                  "animate-in zoom-in-300 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none",
-              )}
-            >
-              {}
-              <span
-                // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで薄く分かれないよう、指の所も丸く抜く。
-                {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
-                className={cn(
-                  "flex size-8 motion-reduce:animate-none",
-                  props.swipe
-                    ? ["animate-tutorial-swipe", swipeClassNames[props.swipe]]
-                    : "animate-tutorial-tap",
-                )}
-              >
-                {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
-                {props.placement !== "center" && !props.swipe && (
-                  <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
-                )}
-                <Pointer className="size-8 fill-background stroke-foreground drop-shadow-sm" />
-              </span>
-            </span>
-          )}
+          {props.kind === "pointer" && renderPointer(props)}
         </>
       );
     case "achievement":
