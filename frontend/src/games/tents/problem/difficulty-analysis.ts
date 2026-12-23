@@ -110,7 +110,7 @@ function summarizeStalls(stalls: readonly TentsStall[]) {
   };
 }
 
-export function analyzeTentsReadingBoard(
+function analyzeTentsReadingBoard(
   board: TentsReadingBoard,
 ): TentsDifficultyAnalysis {
   // 読みで解けた盤面は、どのマスも読みで決まるので、答えが1つしか無い。

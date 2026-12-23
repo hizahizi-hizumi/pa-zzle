@@ -36,7 +36,6 @@ function judge(
   const { verdict, ruleProblem, otherProblem } = judgeTentsExample(
     example,
     state,
-    example.rule,
   );
   return [verdict, ruleProblem, otherProblem];
 }
@@ -138,7 +137,7 @@ describe("judgeTentsExample", () => {
     "%s は、手がかりどおりに押していくと、別の決まりを破らずに判定が替わること",
     (_, example, expected) => {
       const judgements = expected.map((_judgement, order) =>
-        judgeTentsExample(example, playHints(example, order + 1), example.rule),
+        judgeTentsExample(example, playHints(example, order + 1)),
       );
 
       expect(judgements).toEqual(

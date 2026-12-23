@@ -139,10 +139,7 @@ type AnalyzedTentsDifficulty = Extract<
   { status: "analyzed" }
 >;
 
-/**
- * 「どのテントがどの木のものか」が考えどころになる盤面か。どのレベルにも求める。
- * 置かないと、下のレベルが、数字と置ける所だけを見るパズルになる。
- */
+/** 「どのテントがどの木のものか」が考えどころになる盤面か。どのレベルにも求める。 */
 function hasPairingCore({ reading }: AnalyzedTentsDifficulty): boolean {
   return (
     reading.needsPairing &&

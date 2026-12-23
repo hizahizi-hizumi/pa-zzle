@@ -50,6 +50,12 @@ export function countTentsSolutions(
   let nodeCount = 0;
   let solutionCount = 0;
 
+  function listColumns(cells: number): number[] {
+    return remainingByColumn.flatMap((_, column) =>
+      (cells >> column) & 1 ? [column] : [],
+    );
+  }
+
   function placeRow(row: number, previousCells: number, tents: CellSet): void {
     nodeCount += 1;
     if (row === size) {
@@ -62,12 +68,8 @@ export function countTentsSolutions(
       return;
     }
     const touched = previousCells | (previousCells << 1) | (previousCells >> 1);
-    const columnsOf = (cells: number) =>
-      remainingByColumn.flatMap((_, column) =>
-        (cells >> column) & 1 ? [column] : [],
-      );
     for (const cells of rows[row]?.arrangements ?? []) {
-      const columns = columnsOf(cells);
+      const columns = listColumns(cells);
       if (
         (cells & touched) !== 0 ||
         columns.some((column) => remainingByColumn[column] === 0)

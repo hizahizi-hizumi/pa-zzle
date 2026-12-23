@@ -426,6 +426,10 @@ async function generatePool(): Promise<void> {
     if (batches.length === 0) {
       break;
     }
+    if (performance.now() > deadline) {
+      console.log("期限を過ぎたので止める");
+      process.exit(3);
+    }
     const queue = [...batches];
     await Promise.all(
       Array.from({ length: jobs }, async () => {
@@ -456,10 +460,6 @@ async function generatePool(): Promise<void> {
     console.log(
       `${((performance.now() - startedAt) / 1000).toFixed(0)}秒: ${progress}`,
     );
-    if (performance.now() > deadline) {
-      console.log("期限を過ぎたので止める");
-      process.exit(3);
-    }
   }
 
   const shortLevel = [...selections].find(

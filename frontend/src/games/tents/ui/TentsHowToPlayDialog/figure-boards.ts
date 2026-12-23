@@ -1,4 +1,8 @@
 import {
+  PLAY_OPERATION_LABELS,
+  PLAY_OPERATION_PHRASES,
+} from "@/games/play-vocabulary";
+import {
   parseTentsSolvedLayout,
   type TentsBoard,
   type TentsPlacement,
@@ -195,11 +199,11 @@ export const removalCountFlows: readonly TentsRemovalCountFlow[] = [
       { type: "press", cellIndices: [flowOtherCell] },
       { type: "undo", count: 2 },
     ],
-    caption: "ほかのマスを/押した後に/「待った」で/消す",
+    caption: `ほかのマスを/押した後に/「${PLAY_OPERATION_PHRASES.undo}」で/消す`,
   },
   {
     moves: [{ type: "restart" }],
-    caption: "「盤面を戻す」で/消す",
+    caption: `「${PLAY_OPERATION_LABELS.restart}」で/消す`,
   },
 ];
 

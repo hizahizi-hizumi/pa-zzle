@@ -3,7 +3,7 @@ import { type ReactNode, useCallback } from "react";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TentsCellView } from "@/games/tents/session/session";
 import { getTentsCellAccessibleName } from "@/games/tents/ui/board/accessible-name";
-import { TentsCellFace } from "@/games/tents/ui/board/TentsCellFace";
+import { TentsCellFace } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace";
 
 export const TENTS_CELL_INDEX_ATTRIBUTE = "data-cell-index";
 

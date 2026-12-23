@@ -51,7 +51,8 @@ const followedRoundsByReading = {
 
 /**
  * 見て分かる所が無くなり、立ち止まって読む所（手詰まり）。
- * - `usesPairing`: 木とテントが1つずつ組になることを使って進んだか。
+ * - `usesPairing`: 組の手詰まりに数える読みで進んだか。`pairing`・`line-count`・`wide-band-count`・`adjacent-line-arrangement` と、
+ *   木の本数が効いた `adjacent-line-count` が当たる。
  * - `matchedTentCount`: 1つの結論を出すのに合わせるテントの数。効いた読みのうち、いちばん少ないもの。
  */
 export type TentsStall = {
@@ -471,7 +472,7 @@ export function isTentsSolvableWithoutPairing(
   return status === "solved";
 }
 
-/** 答えが決まる前に、最初の基本の読み1回で決まるマスの割合だけを見る。 */
+/** 通しで解かずに、`entryRatio` だけを求める。 */
 export function measureTentsEntryRatio(board: TentsReadingBoard): number {
   const state = createInitialReadingState(board);
   const basics = readBasics(board, state);

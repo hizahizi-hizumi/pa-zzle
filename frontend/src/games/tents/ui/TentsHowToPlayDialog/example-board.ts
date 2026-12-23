@@ -24,6 +24,7 @@ import {
   type TentsExampleRule,
   type TentsFigureState,
   type TentsHowToPlayExample,
+  type TentsRuleExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 
 /** 決まりを破っていないが、まだ張り終えていない姿は `incomplete` とする。 */
@@ -144,10 +145,10 @@ export type TentsExampleJudgement = {
 };
 
 export function judgeTentsExample(
-  example: TentsHowToPlayExample,
+  example: TentsRuleExample,
   state: TentsFigureState,
-  rule: TentsExampleRule,
 ): TentsExampleJudgement {
+  const { rule } = example;
   const ruleProblems: readonly TentsExampleProblem[] = problemsByRule[rule];
   const problems = listProblems(example, state);
   const ruleProblem =

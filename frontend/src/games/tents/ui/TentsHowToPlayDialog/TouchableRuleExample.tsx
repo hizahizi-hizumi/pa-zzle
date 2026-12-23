@@ -77,7 +77,6 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
   const { verdict, ruleProblem, otherProblem } = judgeTentsExample(
     example,
     shown,
-    rule,
   );
   const pairsShown = rule === "shared-tent" && verdict === "allowed";
   const partner = pairsShown

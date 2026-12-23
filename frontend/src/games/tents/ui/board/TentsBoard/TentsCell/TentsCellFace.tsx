@@ -1,8 +1,8 @@
 import type { TentsCellView } from "@/games/tents/session/session";
 import { violationMarkTimingClassName } from "@/games/tents/ui/board/state-mark-timing";
-import { GrassIcon } from "@/games/tents/ui/board/TentsCellFace/GrassIcon";
-import { TentIcon } from "@/games/tents/ui/board/TentsCellFace/TentIcon";
-import { TreeIcon } from "@/games/tents/ui/board/TentsCellFace/TreeIcon";
+import { GrassIcon } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/GrassIcon";
+import { TentIcon } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/TentIcon";
+import { TreeIcon } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/TreeIcon";
 import { cn } from "@/lib/utils";
 
 type TentsCellFaceProps = {
