@@ -11,7 +11,6 @@ import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzl
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
-import { WorldSwitch } from "@/games/packing-puzzle/ui/world-prototype/WorldSwitch";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -89,7 +88,6 @@ export function PackingPuzzlePlay({
         />
       )}
     >
-      <WorldSwitch />
       {/* 画面の端から始まる指はブラウザの戻る操作に取られるので、左右に余白を空ける。 */}
       <main className="min-h-0 flex-1 touch-none px-4 pb-3">
         <PackingPuzzleBoard
