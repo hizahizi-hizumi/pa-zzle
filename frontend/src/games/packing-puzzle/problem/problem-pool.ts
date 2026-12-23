@@ -1,4 +1,6 @@
+import { difficultyLevels } from "@/games/difficulty";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
+import type { PackingPuzzleReadingWorkload } from "@/games/packing-puzzle/problem/difficulty-analysis";
 import {
   createPackingPuzzleProblem,
   PACKING_PUZZLE_GENERATOR_VERSION,
@@ -6,6 +8,7 @@ import {
   type PackingPuzzleProblemIdentity,
   parsePackingPuzzleGrid,
 } from "@/games/packing-puzzle/problem/problem";
+import problemPoolJson from "@/games/packing-puzzle/problem/problem-pool.json";
 import {
   measurePackingPuzzleWorkload,
   type PackingPuzzleWorkload,
@@ -23,33 +26,32 @@ import {
 } from "@/games/problem-id";
 
 /**
+ * 問題集の1問。
  * - `grid`: 答えの格子（`parsePackingPuzzleGrid` の記法）。
  * - `initialRotations`: identity の `initialRotations` を1文字ずつの数字でつないだもの。
+ * - `lookaheadStepCount` / `imaginedPlacementCount`: 生成時に測った読みの量（`PackingPuzzleReadingWorkload`）。
  */
 export type PackingPuzzleProblemPoolEntry = readonly [
   grid: string,
   initialRotations: string,
+  lookaheadStepCount: number,
+  imaginedPlacementCount: number,
 ];
 
 export type PackingPuzzlePooledProblem = PackingPuzzleIdentifiedProblem & {
   workload: PackingPuzzleWorkload;
+  readingWorkload: PackingPuzzleReadingWorkload;
 };
 
-const problemPool = {
-  "1": [["###BB/AAA#B/A##CB/AACCB/DDCEE/DDDEE", "13120"]],
-  "2": [["DDDDD/DCCEE/BC#EE/BCAEE/BCA##/BAAAA", "31021"]],
-  "3": [["###CCC/BBCCCD/#BBDDD/#EEEDD/FFE#AA/FF#AAA", "311210"]],
-  "4": [["A####GG/A##FFGG/AA#FFEE/AA#FEEE/#BBFCED/#BCCCDD/#BBBCCD", "2130210"]],
-  "5": [
-    [
-      "A##CCC##/AAAAC#E#/BBBBCEE#/##BIIIE#/D#BIIHEE/DDDFGHHH/##DFGGGH/#FFFFGGH",
-      "132103212",
-    ],
-  ],
-} as const satisfies Record<
-  PackingPuzzleDifficulty,
-  readonly PackingPuzzleProblemPoolEntry[]
->;
+export type PackingPuzzleProblemPool = {
+  generatorVersion: typeof PACKING_PUZZLE_GENERATOR_VERSION;
+  levels: Record<
+    PackingPuzzleDifficulty,
+    readonly PackingPuzzleProblemPoolEntry[]
+  >;
+};
+
+const problemPool = problemPoolJson as unknown as PackingPuzzleProblemPool;
 
 export function toPackingPuzzlePoolIdentity([
   grid,
@@ -66,23 +68,25 @@ export function toPackingPuzzlePooledProblem(
   entry: PackingPuzzleProblemPoolEntry,
 ): PackingPuzzlePooledProblem {
   const identity = toPackingPuzzlePoolIdentity(entry);
+  const [, , lookaheadStepCount, imaginedPlacementCount] = entry;
   return {
     problem: createPackingPuzzleProblem(identity),
     identity,
     workload: measurePackingPuzzleWorkload(identity),
+    readingWorkload: { lookaheadStepCount, imaginedPlacementCount },
   };
 }
 
 export function listPackingPuzzlePoolEntries(
   difficulty: PackingPuzzleDifficulty,
 ): readonly PackingPuzzleProblemPoolEntry[] {
-  return problemPool[difficulty];
+  return problemPool.levels[difficulty];
 }
 
 const poolIndex = createProblemPoolIndex<
   PackingPuzzleDifficulty,
   PackingPuzzleProblemPoolEntry
->(problemPool, toPackingPuzzlePoolIdentity);
+>(problemPool.levels, toPackingPuzzlePoolIdentity);
 
 export function listPackingPuzzlePoolProblemIds(
   difficulty: PackingPuzzleDifficulty,
@@ -101,9 +105,7 @@ export function findPackingPuzzlePoolEntry(
   identity: PackingPuzzleProblemIdentity,
 ): PackingPuzzleProblemPoolEntry | null {
   const problemId = createProblemId(identity);
-  for (const difficulty of Object.keys(
-    problemPool,
-  ) as PackingPuzzleDifficulty[]) {
+  for (const { id: difficulty } of difficultyLevels) {
     const entry = findPackingPuzzlePoolEntryByProblemId(difficulty, problemId);
     if (entry !== null) {
       return entry;

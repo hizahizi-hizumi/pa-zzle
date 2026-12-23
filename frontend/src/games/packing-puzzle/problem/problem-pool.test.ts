@@ -1,5 +1,8 @@
 import { difficultyLevels } from "@/games/difficulty";
-import { createPackingPuzzleSolution } from "@/games/packing-puzzle/problem/problem";
+import {
+  createPackingPuzzleSolution,
+  PACKING_PUZZLE_GENERATOR_VERSION,
+} from "@/games/packing-puzzle/problem/problem";
 import {
   findPackingPuzzlePoolEntry,
   findPackingPuzzlePoolProblemFeatures,
@@ -9,6 +12,7 @@ import {
   toPackingPuzzlePooledProblem,
   toPackingPuzzlePoolIdentity,
 } from "@/games/packing-puzzle/problem/problem-pool";
+import problemPoolJson from "@/games/packing-puzzle/problem/problem-pool.json";
 import {
   createInitialPackingPuzzleState,
   listPackingPuzzleOpenCells,
@@ -50,6 +54,18 @@ describe("問題集", () => {
     expect(unsolved).toEqual([]);
   });
 
+  test("どのレベルも500問あること", () => {
+    const counts = pooledByDifficulty.map((pooled) => pooled.length);
+
+    expect(counts).toEqual([500, 500, 500, 500, 500]);
+  });
+
+  test("今の生成器の版の問題集であること", () => {
+    expect(problemPoolJson.generatorVersion).toBe(
+      PACKING_PUZZLE_GENERATOR_VERSION,
+    );
+  });
+
   test("レベルが上がるほど枠が狭くならないこと", () => {
     const smallestFrames = pooledByDifficulty.map((pooled) =>
       Math.min(
@@ -68,6 +84,23 @@ describe("問題集", () => {
     const problemIds = difficulties.flatMap(listPackingPuzzlePoolProblemIds);
 
     expect(new Set(problemIds).size).toBe(problemIds.length);
+  });
+});
+
+describe("toPackingPuzzlePooledProblem", () => {
+  test("始めの向きを1文字ずつ読み、読みの量を問題集の値から渡すこと", () => {
+    const { identity, readingWorkload } = toPackingPuzzlePooledProblem([
+      "AAAB#/AABBB/CC##D/CCDDD",
+      "3201",
+      2,
+      7,
+    ]);
+
+    expect(identity.conditions.initialRotations).toEqual([3, 2, 0, 1]);
+    expect(readingWorkload).toEqual({
+      lookaheadStepCount: 2,
+      imaginedPlacementCount: 7,
+    });
   });
 });
 
