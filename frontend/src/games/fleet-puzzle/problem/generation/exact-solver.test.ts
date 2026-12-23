@@ -70,7 +70,8 @@ describe("countFleetPuzzleSolutions", () => {
     ["船の端が見えている", "4x4|211|2101|1111|L..............."],
     ["船の途中が見えている", "4x4|31|1111|1120|.....M.........."],
     ["1マスの船と海が見えている", "4x4|211|1111|1111|O......~........"],
-    ["答えの無い", "4x4|211|1111|1111|M..............."],
+    ["船が数字に収まらない", "4x4|211|1111|1111|M..............."],
+    ["数字は合うが、見えている船の途中が続かない", "3x3|11|101|101|M........"],
   ] as const;
 
   test.each(smallBoards)(
@@ -88,4 +89,19 @@ describe("countFleetPuzzleSolutions", () => {
       );
     },
   );
+
+  test("局面の数が上限を超えたら打ち切ったと返すこと", () => {
+    const board = createFleetPuzzleReadingBoard(
+      parseFleetPuzzleBoard("5x5|11111|11111|11111|........................."),
+    );
+
+    const { nodeCount, exceededNodeLimit } = countFleetPuzzleSolutions(
+      board,
+      Number.POSITIVE_INFINITY,
+      2,
+    );
+
+    expect(nodeCount).toBe(3);
+    expect(exceededNodeLimit).toBe(true);
+  });
 });

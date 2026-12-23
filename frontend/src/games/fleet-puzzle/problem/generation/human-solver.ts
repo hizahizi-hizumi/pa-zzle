@@ -316,9 +316,24 @@ export function traceFleetPuzzleHumanSolve(
   const allowedTiers = fleetPuzzleReadingTiers.slice(0, hardestTierIndex + 1);
   const stalls: FleetPuzzleStall[] = [];
   let reading = createInitialReading(board, readsShapes);
-  let candidates = readsFleet
+  const initialCandidates = readsFleet
     ? createInitialSlotCandidates(board, reading, readsShapes)
     : null;
+  let candidates = initialCandidates;
+
+  /** まわりが全部決まった途中のマスは形の読みが見ないので、決まり切った盤面が見えている形と船の一覧に合うかを確かめる。 */
+  function isSolution(completed: FleetPuzzleReading): boolean {
+    return (
+      !isContradictory(board, completed) &&
+      (initialCandidates === null ||
+        (narrowRemainingFleet(board, completed, initialCandidates) !== null &&
+          areShipsInCandidateSlots(
+            board.geometry,
+            completed.ships,
+            initialCandidates,
+          )))
+    );
+  }
 
   /** 仮置きをしない段の結果。決まったマスの数を、効いた仮置きの数とみなす。 */
   function toTierResult(
@@ -458,7 +473,7 @@ export function traceFleetPuzzleHumanSolve(
     water: board.geometry.allCells & ~reading.ships,
   };
   return {
-    status: isContradictory(board, completed) ? "stuck" : "solved",
+    status: isSolution(completed) ? "solved" : "stuck",
     reading: completed,
     stalls,
   };

@@ -182,6 +182,7 @@ class Solver:
                         continue
                     out.append(s)
                 self.cand[L] = out
+        self.first_cand = dict(self.cand)
         self.stalls: list[dict] = []
         self.rounds = 0
 
@@ -584,6 +585,12 @@ class Solver:
                 narrowing, t = max(narrowing, t - 1), TIERS.index("run")
         return None
 
+    def fits_fleet(self, S):
+        """決まり切った船のマスが、船の一覧と見えている形に合うか。まわりが全部決まった途中のマスは、shape では確かめない。"""
+        runs = [m for m in self.runs(S)]
+        return sorted(m.bit_count() for m in runs) == sorted(self.p.fleet) and all(
+            any(s.cells == m for s in self.first_cand[m.bit_count()]) for m in runs)
+
     def solved(self):
         return self.S.bit_count() == self.p.total
 
@@ -594,7 +601,7 @@ class Solver:
                 return False
             self.rounds += t == "basic"
         self.check(self.S, self.g.full & ~self.S)
-        return True
+        return not self.use_fleet or self.fits_fleet(self.S)
 
 
 # ---------------------------------------------------------------------------
@@ -636,7 +643,7 @@ def count_solutions(p: Puzzle, limit=2, node_limit=20000, use_kind=True):
         L = next((L for L, k in left.items() if k), None)
         if L is None:
             if S.bit_count() == p.total and all(
-                    (S & m).bit_count() == k for m, k in zip(p.g.lines, p.counts)):
+                    (S & m).bit_count() == k for m, k in zip(p.g.lines, p.counts)) and base.fits_fleet(S):
                 found.add(S)
             return
         cand = {k: list(v) for k, v in cand.items()}

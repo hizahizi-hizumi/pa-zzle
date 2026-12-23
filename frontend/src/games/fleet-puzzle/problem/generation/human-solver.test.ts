@@ -21,6 +21,14 @@ function readBoard(encodedBoard: string) {
 }
 
 describe("traceFleetPuzzleHumanSolve", () => {
+  test("数字が合っても見えている船の形に合わない盤面は、解けたとしないこと", () => {
+    const trace = traceFleetPuzzleHumanSolve(
+      readBoard("3x3|11|101|101|M........"),
+    );
+
+    expect(trace.status).toBe("stuck");
+  });
+
   test.each(researchCases.cases)(
     "調査の読むモデルと同じ所で、同じ段の読みが要ること（$source）",
     ({ board, stalls }) => {

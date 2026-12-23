@@ -13,6 +13,7 @@ import {
 import {
   applyContinuationReading,
   applyPlacementReading,
+  areShipsInCandidateSlots,
   createInitialSlotCandidates,
   type FleetPuzzleSlotCandidates,
   narrowRemainingFleet,
@@ -22,7 +23,7 @@ import type {
   FleetPuzzleShipSlot,
 } from "@/games/fleet-puzzle/problem/generation/reading-board";
 
-/** 計算の都合で打ち切る局面の数。人の能力の線ではない。 */
+/** 計算の都合で打ち切る局面の数の既定。人の能力の線ではない。 */
 const MAXIMUM_NODE_COUNT = 20_000;
 
 /** `solutions` は、`solutionLimit` 個まで見つけた答えの船のマス。打ち切ったら、残りがあるかは分からない。 */
@@ -99,7 +100,14 @@ function pickSlot(
 export function countFleetPuzzleSolutions(
   board: FleetPuzzleReadingBoard,
   solutionLimit = 2,
+  nodeLimit = MAXIMUM_NODE_COUNT,
 ): FleetPuzzleExactSolveResult {
+  const initialReading = createInitialReading(board, true);
+  const initialCandidates = createInitialSlotCandidates(
+    board,
+    initialReading,
+    true,
+  );
   const solutions = new Set<CellSet>();
   let nodeCount = 0;
   let exceededNodeLimit = false;
@@ -113,7 +121,7 @@ export function countFleetPuzzleSolutions(
     startCandidates: FleetPuzzleSlotCandidates,
   ): void {
     nodeCount += 1;
-    if (nodeCount > MAXIMUM_NODE_COUNT) {
+    if (nodeCount > nodeLimit) {
       exceededNodeLimit = true;
       return;
     }
@@ -125,7 +133,15 @@ export function countFleetPuzzleSolutions(
     const longest = [...shipCounts].find(([, count]) => count > 0);
     if (longest === undefined) {
       const water = board.geometry.allCells & ~reading.ships;
-      if (!isContradictory(board, { ships: reading.ships, water })) {
+      // まわりが全部決まった途中のマスは形の読みが見ないので、見えている形に合うかをここで確かめる。
+      if (
+        !isContradictory(board, { ships: reading.ships, water }) &&
+        areShipsInCandidateSlots(
+          board.geometry,
+          reading.ships,
+          initialCandidates,
+        )
+      ) {
         solutions.add(reading.ships);
       }
       return;
@@ -151,7 +167,6 @@ export function countFleetPuzzleSolutions(
     }
   }
 
-  const reading = createInitialReading(board, true);
-  search(reading, createInitialSlotCandidates(board, reading, true));
+  search(initialReading, initialCandidates);
   return { solutions: [...solutions], nodeCount, exceededNodeLimit };
 }
