@@ -2,9 +2,12 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 export type ScreenTransitionCarrier = {
   before?: () => Promise<void> | void;
-  after?: () => Promise<void> | void;
+  /** `screensSwapped` は、画面を入れ替える動きが終わるか飛ばされ、行き来した先の画面がそのまま見えたところで果たされる。 */
+  after?: (screensSwapped: Promise<void>) => Promise<void> | void;
   /** 動きを飛ばした後は `after` の完了を待たせない。 */
   skip?: () => void;
+  /** 動きを見せずに行き来するとき、ほかの代わりに、行き来の前に1度だけ呼ぶ。 */
+  withoutMotion?: () => void;
 };
 
 const KIND_ATTRIBUTE = "data-screen-transition";
@@ -98,6 +101,7 @@ export async function runScreenTransition(
 ): Promise<void> {
   if (isRunning) return;
   if (!canRunScreenTransition()) {
+    carrier.withoutMotion?.();
     await navigate({ flushSync: false });
     return;
   }
@@ -151,17 +155,22 @@ export async function runScreenTransition(
   }
 
   let carried: Promise<void> | void;
+  let markScreensSwapped: (() => void) | undefined;
+  const screensSwapped = new Promise<void>((resolve) => {
+    markScreensSwapped = resolve;
+  });
   transition = document.startViewTransition(async () => {
     await Promise.race([
       // 遷移先を一度に描き切ってから動かすので、分けて描かせない。
       navigate({ flushSync: true }),
       wait(COMMIT_TIMEOUT_MS),
     ]);
-    carried = carrier.after?.();
+    carried = carrier.after?.(screensSwapped);
     root.setAttribute(ARRIVED_ATTRIBUTE, "");
   });
   // 動きが始まる前に飛ばすと `ready` が拒否される。動きの始まりは待たないので、拒否を受けて捨てる。
   transition.ready.catch(() => {});
+  transition.finished.then(markScreensSwapped, markScreensSwapped);
   if (skipsOnStart) transition.skipTransition();
   void Promise.allSettled([
     transition.finished,

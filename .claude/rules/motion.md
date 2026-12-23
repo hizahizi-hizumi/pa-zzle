@@ -14,6 +14,7 @@ paths:
 - 画面の行き来はルーターの `navigate` で起こす。
 - 画面の行き来の動きは `@/app/shell/screen-transitions` の `installScreenTransitions` で付ける。
 - 画面の行き来で画面とは別に運ぶものの動きは、`installScreenTransitions` に、行き来の種類ごとの `@/lib/screen-transition` の `ScreenTransitionCarrier` で渡す。
+  - 行き来した先の画面で、運ぶものに付ける動きは、`after` に渡る `screensSwapped` を待ってから始める。
 - 行き来した先の画面が開いたときに始める演出は、`@/lib/screen-transition` の `afterScreenTransition` で始める。
 - 動きを減らす設定は `@/lib/motion` の `prefersReducedMotion` で判定し、TS から動かす演出はその設定で動かさない。
 - 描いている間に設定が変わったら見た目を切り替える画面は、`subscribePrefersReducedMotion` で設定の変化に追従する。

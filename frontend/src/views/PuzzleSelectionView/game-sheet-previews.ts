@@ -13,6 +13,7 @@ import {
 import { deriveGameZukan } from "@/features/zukan/zukan-collection";
 import {
   findZukanOpenSheet,
+  hasZukanProblemChanged,
   markZukanProblemViewed,
   type ZukanOpenSheet,
 } from "@/features/zukan/zukan-open-sheet";
@@ -64,24 +65,31 @@ function findOpenSheet(
   return sheet;
 }
 
-function markFramedProblemViewed(
+function toProblemFraming(
   game: GameCatalogEntry,
   plays: Plays,
   difficulty: string,
   index: number,
-): void {
+): { showsChange: boolean; markViewed: () => void } {
   const source = toZukanGameSource(game);
-  const viewed = markZukanProblemViewed(
-    deriveGameZukan(source, plays.records, plays.attempts),
-    readZukanLastViewed(game.id),
-    difficulty,
-    index,
-  );
-  if (viewed === null) {
-    return;
-  }
-  writeZukanLastViewed(game.id, viewed);
-  sheets.delete(game.id);
+  const zukan = deriveGameZukan(source, plays.records, plays.attempts);
+  const lastViewed = readZukanLastViewed(game.id);
+  return {
+    showsChange: hasZukanProblemChanged(zukan, lastViewed, difficulty, index),
+    markViewed() {
+      const viewed = markZukanProblemViewed(
+        zukan,
+        lastViewed,
+        difficulty,
+        index,
+      );
+      if (viewed === null) {
+        return;
+      }
+      writeZukanLastViewed(game.id, viewed);
+      sheets.delete(game.id);
+    },
+  };
 }
 
 function hasSheet(game: GameCatalogEntry, plays: Plays): boolean {
@@ -186,10 +194,21 @@ export function useGameSheetPreviews(
     }
     return subscribeZukanPieceFramed(({ gameId, difficulty, index }) => {
       if (gameId !== selectedGame.id) {
-        return;
+        return null;
       }
-      markFramedProblemViewed(selectedGame, plays, difficulty, index);
-      setFramedCount((count) => count + 1);
+      const { showsChange, markViewed } = toProblemFraming(
+        selectedGame,
+        plays,
+        difficulty,
+        index,
+      );
+      return {
+        showsChange,
+        markFramed() {
+          markViewed();
+          setFramedCount((count) => count + 1);
+        },
+      };
     });
   }, [selectedGame, plays]);
   useEffect(() => {

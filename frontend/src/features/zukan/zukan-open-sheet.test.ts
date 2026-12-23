@@ -9,6 +9,7 @@ import type { ZukanViewedStatuses } from "@/features/zukan/zukan-last-viewed";
 import {
   findZukanOpenSection,
   findZukanOpenSheet,
+  hasZukanProblemChanged,
   markZukanProblemViewed,
 } from "@/features/zukan/zukan-open-sheet";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
@@ -135,6 +136,24 @@ describe("findZukanOpenSheet", () => {
       expect(sheet?.statuses).toEqual(["good", "clear", "untouched"]);
       expect(sheet?.latestSolvedIndex).toBe(1);
     });
+  });
+});
+
+describe("hasZukanProblemChanged", () => {
+  const lastViewed: ZukanViewedStatuses = {
+    "3": { c: "clear", d: "clear" },
+  };
+  const cases = [
+    ["評価段階が上がった問題を、変化したとすること", 0, true],
+    ["前回と同じ評価段階の問題を、変化していないとすること", 1, false],
+    ["まだ解いていない問題を、変化していないとすること", 2, false],
+    ["台紙に無い問題を、変化していないとすること", 9, false],
+  ] as const;
+
+  test.each(cases)("%s", (_, index, expected) => {
+    const hasChanged = hasZukanProblemChanged(zukan, lastViewed, "3", index);
+
+    expect(hasChanged).toBe(expected);
   });
 });
 

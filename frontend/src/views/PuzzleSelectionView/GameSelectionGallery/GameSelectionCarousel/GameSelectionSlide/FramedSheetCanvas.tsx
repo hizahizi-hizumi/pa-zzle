@@ -45,6 +45,7 @@ export function FramedSheetCanvas({ preview }: FramedSheetCanvasProps) {
       if (preparation === undefined) return;
       preparation.cancel();
       waitingPreparations.delete(preparation);
+      delete canvas?.dataset.sheetPainting;
     }
     function paint() {
       if (canvas === null) return;
@@ -57,6 +58,7 @@ export function FramedSheetCanvas({ preview }: FramedSheetCanvasProps) {
       const handed = copyHandedZukanSheet(preview, widthPx, heightPx);
       if (handed !== null) showZukanSheetBitmap(canvas, handed);
       stopPreparing();
+      canvas.dataset.sheetPainting = "";
       preparation = prepareZukanSheetBitmap(
         {
           statuses: preview.statuses,
@@ -71,7 +73,10 @@ export function FramedSheetCanvas({ preview }: FramedSheetCanvasProps) {
           heightPx,
           colors: readZukanSheetColors(preview.statuses),
         },
-        (picture) => showZukanSheetBitmap(canvas, picture),
+        (picture) => {
+          showZukanSheetBitmap(canvas, picture);
+          delete canvas.dataset.sheetPainting;
+        },
       );
       waitingPreparations.add(preparation);
     }
