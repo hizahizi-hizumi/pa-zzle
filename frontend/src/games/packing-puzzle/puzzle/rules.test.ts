@@ -49,7 +49,7 @@ describe("canPlacePackingPuzzlePiece", () => {
     ["ほかのピースに重なる所", 0, { row: 1, column: 0 }, false],
     ["枠の欠けに掛かる所", 0, { row: 0, column: 2 }, false],
     ["枠の穴に掛かる所", squareIndex, { row: 2, column: 1 }, false],
-    ["枠の左へはみ出す所", 0, { row: 0, column: -1 }, false],
+    ["枠の左へはみ出す所", squareIndex, { row: 2, column: -1 }, false],
     ["枠の下へはみ出す所", squareIndex, { row: 3, column: 0 }, false],
   ] as const;
 
@@ -146,20 +146,15 @@ function countUnpaintedCells(
 }
 
 describe("でたらめな操作の途中での判定", () => {
-  const boards = [
-    ["小さい枠", board, solution],
-    ["8×8 の枠", largeBoard, largeSolution],
-  ] as const;
-
-  type Walk = {
-    mismatches: unknown[];
-    placedCount: number;
-    solvedCount: number;
-  };
   type Operation = {
     pieceIndex: number;
     position: PackingPuzzleCell;
     taps: boolean;
+  };
+  type Walk = {
+    mismatches: unknown[];
+    placedCount: number;
+    solvedCount: number;
   };
 
   /** `operations` を順に行い、置けるかと完成したかを、マスを1つずつ塗る判定と突き合わせる。 */
@@ -196,43 +191,53 @@ describe("でたらめな操作の途中での判定", () => {
     return result;
   }
 
-  test.each(boards)(
-    "%sを始めの状態から歩いて、マスを1つずつ塗る判定と一致すること",
-    (name, target) => {
-      const random = createProblemSeededRandom(name);
-      const { rowCount, columnCount } = target.frame;
-      const operations = Array.from({ length: 400 }, () => ({
+  const boards = [
+    { name: "小さい枠", target: board, answer: solution },
+    { name: "8×8 の枠", target: largeBoard, answer: largeSolution },
+  ];
+
+  const walksFromStart = boards.map(({ name, target }) => {
+    const random = createProblemSeededRandom(name);
+    const { rowCount, columnCount } = target.frame;
+    return {
+      name,
+      target,
+      start: createInitialPackingPuzzleState(target),
+      operations: Array.from({ length: 400 }, () => ({
         pieceIndex: Math.floor(random() * target.pieces.length),
         position: {
           row: Math.floor(random() * (rowCount + 2)) - 1,
           column: Math.floor(random() * (columnCount + 2)) - 1,
         },
         taps: random() < 0.3,
-      }));
+      })),
+    };
+  });
 
-      const { mismatches, placedCount } = walk(
-        target,
-        createInitialPackingPuzzleState(target),
-        operations,
-      );
+  test.each(walksFromStart)(
+    "$name を始めの状態から歩いて、置けるかと完成したかが、マスを1つずつ塗る判定と一致すること",
+    ({ target, start, operations }) => {
+      const { mismatches, placedCount } = walk(target, start, operations);
 
       expect(mismatches).toEqual([]);
       expect(placedCount).toBeGreaterThan(20);
     },
   );
 
-  test.each(boards)(
-    "%sを答えから2個外した状態から歩いて、完成の前後もマスを1つずつ塗る判定と一致すること",
-    (name, target, answer) => {
-      const random = createProblemSeededRandom(name);
-      const removedIndices = [0, target.pieces.length - 1] as const;
-      const start = answer.map((piece, pieceIndex) =>
-        (removedIndices as readonly number[]).includes(pieceIndex)
-          ? { ...piece, position: null }
-          : piece,
-      );
+  const walksNearAnswer = boards.map(({ name, target, answer }) => {
+    const random = createProblemSeededRandom(name);
+    const removedIndices = [0, target.pieces.length - 1] as const;
+    return {
+      name,
+      target,
+      start: removedIndices.reduce<PackingPuzzleState>(
+        (state, pieceIndex) =>
+          state.with(pieceIndex, { ...state[pieceIndex]!, position: null }),
+        answer,
+      ),
       // 外したピースを答えの1マス以内へ戻す手だけを引き、完成と、完成から外れる手を何度も通す。
-      const operations = Array.from({ length: 400 }, () => {
+      // 回すと答えの向きから外れて完成に戻れなくなるので、押す手は引かない。
+      operations: Array.from({ length: 400 }, () => {
         const pieceIndex = removedIndices[random() < 0.5 ? 0 : 1];
         const { row, column } = answer[pieceIndex]!.position!;
         return {
@@ -241,11 +246,15 @@ describe("でたらめな操作の途中での判定", () => {
             row: row + Math.floor(random() * 3) - 1,
             column: column + Math.floor(random() * 3) - 1,
           },
-          // 回すと答えの向きから外れて完成に戻れなくなる。
           taps: false,
         };
-      });
+      }),
+    };
+  });
 
+  test.each(walksNearAnswer)(
+    "$name を答えから2個外した状態から歩いて、置けるかと完成したかが、完成の前後もマスを1つずつ塗る判定と一致すること",
+    ({ target, start, operations }) => {
       const { mismatches, solvedCount } = walk(target, start, operations);
 
       expect(mismatches).toEqual([]);

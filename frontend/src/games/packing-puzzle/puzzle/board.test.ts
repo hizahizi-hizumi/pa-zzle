@@ -15,7 +15,7 @@ describe("isPackingPuzzleOpenCell", () => {
     ["穴", { row: 2, column: 2 }, false],
     ["枠の上", { row: -1, column: 0 }, false],
     ["枠の下", { row: 4, column: 0 }, false],
-    ["開いたマスの行の左", { row: 1, column: -1 }, false],
+    ["開いたマスの行の左", { row: 2, column: -1 }, false],
     ["開いたマスの行の右", { row: 1, column: 4 }, false],
   ] as const;
 
