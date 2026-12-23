@@ -1,8 +1,10 @@
+import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import {
   createMake24PlayRecord,
   getMake24PlayRecordScore,
   getMake24PlayRecordTimeDelta,
   isMake24PlayRecord,
+  make24PlayRecordDefinition,
   restoreMake24RecordedResult,
 } from "@/games/make-24/play-record";
 import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
@@ -75,6 +77,7 @@ describe("isMake24PlayRecord", () => {
       false,
     ],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],
+    ["知らない版", { ...record, payloadVersion: 2 }, false],
   ] as const;
 
   test.each(cases)("%s 記録かを判定すること", (_, value, expected) => {
@@ -103,5 +106,38 @@ describe("restoreMake24RecordedResult", () => {
       expect(isMake24PlayRecord(olderRecord)).toBe(true);
       expect(restored).toBeNull();
     });
+  });
+});
+
+describe("make24PlayRecordDefinition", () => {
+  const cases = [
+    ["play-score", 50],
+    ["time-delta-ms", 120_000],
+  ] as const;
+
+  test.each(cases)(
+    "%s の指標を保存した事実から求めること",
+    (metricId, expected) => {
+      const value = getPlayRecordMetricValue(
+        record,
+        make24PlayRecordDefinition,
+        metricId,
+      );
+
+      expect(value).toBe(expected);
+    },
+  );
+
+  test("難易度ごとに自己ベストを比べること", () => {
+    const key = make24PlayRecordDefinition.getComparisonKey(record);
+
+    expect(key).toBe("1");
+  });
+
+  test("クリアの成績に経過時間だけを返すこと", () => {
+    const performanceOfClear =
+      make24PlayRecordDefinition.getClearPerformance(record);
+
+    expect(performanceOfClear).toEqual({ elapsedMs: 180_000 });
   });
 });
