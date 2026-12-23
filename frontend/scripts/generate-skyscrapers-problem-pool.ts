@@ -137,8 +137,6 @@ type EntryVerification = {
   seed: string;
   problems: string[];
   candidate: SkyscrapersCandidate | null;
-  features: SkyscrapersReadingFeatures | null;
-  milliseconds: number;
 };
 
 type PoolPosition = {
@@ -164,7 +162,6 @@ function toEntry(
 }
 
 function verifyEntry({ level, entry }: PoolPosition): EntryVerification {
-  const startedAt = performance.now();
   const problems: string[] = [];
   const identity = toSkyscrapersPoolIdentity(entry);
   const clues = Array.from(entry[4], Number);
@@ -200,8 +197,6 @@ function verifyEntry({ level, entry }: PoolPosition): EntryVerification {
     seed: identity.seed,
     problems,
     candidate,
-    features: assessment.status === "classified" ? assessment.features : null,
-    milliseconds: performance.now() - startedAt,
   };
 }
 
