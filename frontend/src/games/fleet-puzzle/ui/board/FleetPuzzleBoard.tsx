@@ -7,10 +7,6 @@ import {
   useState,
 } from "react";
 
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
@@ -28,7 +24,7 @@ import {
   type FleetPuzzleArrowKeyMove,
   fleetPuzzleArrowKeys,
 } from "@/games/fleet-puzzle/ui/board/keyboard-input";
-import { seaColorStyle, seaColors } from "@/games/fleet-puzzle/ui/sea-colors";
+import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
 
 type FleetPuzzleBoardProps = {
   view: FleetPuzzleBoardView;
@@ -36,8 +32,6 @@ type FleetPuzzleBoardProps = {
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
-  /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
-  spotlightArea?: boolean;
   onTraceStroke: (cellIndices: readonly number[]) => void;
   onEndStroke: (cellIndices: readonly number[]) => void;
   onCancelStroke: () => void;
@@ -70,7 +64,6 @@ export function FleetPuzzleBoard({
   interactionDisabled,
   cellOverlays,
   clueOverlay = null,
-  spotlightArea = false,
   onTraceStroke,
   onEndStroke,
   onCancelStroke,
@@ -254,13 +247,9 @@ export function FleetPuzzleBoard({
     <div
       role="group"
       aria-label={`${FLEET_PUZZLE_DISPLAY_NAME}盤面`}
-      {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       // 数字の外側の余白でも数字を押せるよう、余白を盤面の要素に含める。
       className="relative size-full touch-none select-none p-3 [-webkit-touch-callout:none]"
-      style={{
-        ...seaColorStyle,
-        ...getTutorialSpotlightAreaColorStyle(seaColors.hull),
-      }}
+      style={seaColorStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
