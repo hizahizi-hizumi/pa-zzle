@@ -1,18 +1,15 @@
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
-import {
-  collectKotobaAteKanaMarks,
-  type KotobaAteMarkedWord,
-} from "@/games/kotoba-ate/puzzle/rules";
+import type { KotobaAteMarkedWord } from "@/games/kotoba-ate/puzzle/rules";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
-import { useWordReveal } from "@/games/kotoba-ate/ui/board/use-word-reveal";
+import { useRevealedKanaMarks } from "@/games/kotoba-ate/ui/board/use-revealed-kana-marks";
 import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
@@ -38,23 +35,6 @@ type KotobaAtePlayProps = GamePlayScreenProps<
   onChangeLastKanaForm: () => void;
   onSubmitDraft: () => void;
 };
-
-// キーの色が、まだめくれていない文字の結果を先に見せないようにする。
-function concealLatestMarks(
-  markedWords: readonly KotobaAteMarkedWord[],
-  revealedKanaCount: number,
-): readonly KotobaAteMarkedWord[] {
-  const latest = markedWords.at(-1);
-  return latest === undefined
-    ? markedWords
-    : [
-        ...markedWords.slice(0, -1),
-        {
-          word: latest.word.slice(0, revealedKanaCount),
-          marks: latest.marks.slice(0, revealedKanaCount),
-        },
-      ];
-}
 
 export function KotobaAtePlay({
   difficulty,
@@ -86,13 +66,9 @@ export function KotobaAtePlay({
 }: KotobaAtePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
   const interactionDisabled = progress !== "playing" || exhausted;
-  const reveal = useWordReveal(latestSubmissionId);
-  const kanaMarks = useMemo(
-    () =>
-      collectKotobaAteKanaMarks(
-        concealLatestMarks(markedWords, reveal.revealedKanaCount),
-      ),
-    [markedWords, reveal.revealedKanaCount],
+  const { reveal, kanaMarks } = useRevealedKanaMarks(
+    markedWords,
+    latestSubmissionId,
   );
   const ended = exhausted && reveal.settled;
   useKotobaAteSoundEffects(operation, progress);
