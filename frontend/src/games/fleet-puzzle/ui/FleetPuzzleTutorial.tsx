@@ -10,6 +10,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
+import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
   type FleetPuzzleMarks,
   fillFleetPuzzleBlanks,
@@ -25,6 +26,7 @@ import {
   fleetPuzzleTutorialBoard,
   getFleetPuzzleTutorialProgressRatio,
 } from "@/games/fleet-puzzle/tutorial/tutorial";
+import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
@@ -52,10 +54,14 @@ type FleetPuzzleTutorialProps = {
   onClose: () => void;
 };
 
-/** 海へ押し進める途中の船を違反と言わないよう、違反の盤面がこれだけ続いてから一言を替える。 */
-const VIOLATION_MESSAGE_DELAY_MS = 600;
+const goalCompletion = { mistCellIndices: [], originCellIndex: 0 } as const;
 
 const goalMarks = fillFleetPuzzleBlanks(fleetPuzzleTutorial.goal());
+
+const goalView = createFleetPuzzleBoardView(
+  fleetPuzzleTutorialBoard,
+  goalMarks,
+);
 
 const pointer = (
   <span aria-hidden="true" className="pointer-events-none absolute inset-1">
@@ -83,22 +89,25 @@ export function FleetPuzzleTutorial({
   const { boardState: marks, phase, violated } = progress;
   const { step } = getTutorialSituation(fleetPuzzleTutorial, progress);
   const playing = phase === "playing";
+  const settledMarks = marks.map((mark, cellIndex) =>
+    mark === "ship" && settledProgress?.boardState[cellIndex] !== "ship"
+      ? null
+      : mark,
+  );
   const hintRequestable = playing && step === null && !violated;
   const hint =
     hintRequestable && hintedProgress === progress
       ? findFleetPuzzleTutorialHint(marks)
       : null;
 
+  // 海へ押し進める途中の船に知らせを反応させない。
   useEffect(() => {
-    if (!violated) {
-      return;
-    }
     const timer = window.setTimeout(
       () => setSettledProgress(progress),
-      VIOLATION_MESSAGE_DELAY_MS,
+      SETTLE_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [progress, violated]);
+  }, [progress]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -148,7 +157,7 @@ export function FleetPuzzleTutorial({
   }
 
   const completed = phase === "solved" || phase === "completed";
-  const strokedMarks =
+  const shownMarks =
     strokeCellIndices === null
       ? marks
       : paintFleetPuzzleStroke(
@@ -156,7 +165,13 @@ export function FleetPuzzleTutorial({
           marks,
           strokeCellIndices,
         );
-  const shownMarks = completed ? goalMarks : strokedMarks;
+  const view = completed
+    ? goalView
+    : createFleetPuzzleBoardView(
+        fleetPuzzleTutorialBoard,
+        shownMarks,
+        settledMarks,
+      );
   const cellOverlays: ReadonlyMap<number, ReactNode> = new Map(
     listCuedCells().map((cellIndex) => [cellIndex, pointer]),
   );
@@ -171,6 +186,7 @@ export function FleetPuzzleTutorial({
         <div className="aspect-square w-full">
           <FleetPuzzleClearAnimation
             active={phase === "solved"}
+            stepCount={getClearStepCount(fleetPuzzleTutorialBoard.fleet.length)}
             onComplete={handleClearAnimationComplete}
           >
             <TutorialCrossFadeIntroScene
@@ -180,10 +196,8 @@ export function FleetPuzzleTutorial({
             >
               {(showsGoal) => (
                 <FleetPuzzleBoard
-                  view={createFleetPuzzleBoardView(
-                    fleetPuzzleTutorialBoard,
-                    showsGoal ? goalMarks : shownMarks,
-                  )}
+                  view={showsGoal ? goalView : view}
+                  completion={showsGoal || completed ? goalCompletion : null}
                   interactionDisabled={!playing}
                   cellOverlays={showsGoal ? undefined : cellOverlays}
                   clueOverlay={
@@ -200,12 +214,7 @@ export function FleetPuzzleTutorial({
             </TutorialCrossFadeIntroScene>
           </FleetPuzzleClearAnimation>
         </div>
-        <FleetPuzzleFleetList
-          fleet={
-            createFleetPuzzleBoardView(fleetPuzzleTutorialBoard, shownMarks)
-              .fleet
-          }
-        />
+        <FleetPuzzleFleetList fleet={view.fleet} />
       </div>
     );
   }

@@ -9,6 +9,7 @@ import {
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
   isFleetPuzzleSolved,
+  readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
   createProblemSeededRandom,
@@ -96,17 +97,21 @@ describe("getFleetPuzzleClueState", () => {
 
 describe("findFleetPuzzleRuleViolations", () => {
   const touchingCases = [
-    ["斜めに接する船", parseMarks(["#...", ".#..", "....", "...."]), [0, 5]],
-    ["直角に曲がった形", parseMarks(["##..", "#...", "....", "...."]), [1, 4]],
+    ["斜めに接する船", parseMarks(["#...", ".#..", "....", "...."]), [[0, 5]]],
+    [
+      "直角に曲がった形",
+      parseMarks(["##..", "#...", "....", "...."]),
+      [[1, 4]],
+    ],
     ["1マス空けて離れた船", parseMarks(["#.#.", "....", "#...", "...."]), []],
   ] as const;
 
   test.each(touchingCases)(
-    "%s のくっついているマスを返すこと",
+    "%s のくっついているマスの組を返すこと",
     (_, marks, expected) => {
       const result = findFleetPuzzleRuleViolations(board, marks);
 
-      expect(result.touchingCellIndices).toEqual(expected);
+      expect(result.touchingPairs).toEqual(expected);
     },
   );
 
@@ -116,10 +121,10 @@ describe("findFleetPuzzleRuleViolations", () => {
     );
     const marks = parseMarks(["....", "##..", "....", "...."]);
 
-    test("左端と、左に置いた船をくっついているマスとして返すこと", () => {
+    test("左端と、左に置いた船をくっついている組として返すこと", () => {
       const result = findFleetPuzzleRuleViolations(boardWithLeftEnd, marks);
 
-      expect(result.touchingCellIndices).toEqual([4, 5]);
+      expect(result.touchingPairs).toEqual([[5, 4]]);
     });
   });
 
@@ -158,6 +163,10 @@ describe("findFleetPuzzleRuleViolations", () => {
     },
   );
 
+  /** どの例でも空白を海と読まないよう、船の数が数字に届かない盤面。 */
+  const unmatchedBoard = parseFleetPuzzleBoard(
+    "4x4|4211|3131|3311|................",
+  );
   const surplusCases = [
     [
       "両端が決まった同じ長さの船が一覧より多い盤面",
@@ -182,24 +191,47 @@ describe("findFleetPuzzleRuleViolations", () => {
   test.each(surplusCases)(
     "%s で、数の多すぎる船を返すこと",
     (_, marks, expected) => {
-      const result = findFleetPuzzleRuleViolations(board, marks);
+      const result = findFleetPuzzleRuleViolations(unmatchedBoard, marks);
 
       expect(result.surplusShips).toEqual(expected);
     },
   );
 });
 
-describe("countFleetPuzzleFleet", () => {
-  const marks = parseMarks(["##~.", "~~~.", "#~..", "~..#"]);
+describe("readFleetPuzzleImpliedWater", () => {
+  const marks = parseMarks(["#...", "....", "~...", "...."]);
+  const impliedBoard = { ...board, columnClues: [2, 1, 1, 0] };
 
-  test("長さごとに、一覧の数と見つけた数を長い順に返すこと", () => {
-    const result = countFleetPuzzleFleet(board, marks);
+  test("船の数が数字に届いた行と列の空白だけを海として読むこと", () => {
+    const result = readFleetPuzzleImpliedWater(impliedBoard, marks);
 
-    expect(result).toEqual([
-      { length: 2, requiredCount: 1, foundCount: 1 },
-      { length: 1, requiredCount: 2, foundCount: 1 },
-    ]);
+    expect(result).toEqual(parseMarks(["#~~~", "...~", "~..~", "...~"]));
   });
+});
+
+describe("countFleetPuzzleFleet", () => {
+  const cases = [
+    ["海で両端が決まった船", ["##~.", "~~~.", "#~..", "~..."], [1, 1]],
+    [
+      "海を塗らなくても、数字の合った行と列で端が決まった船",
+      ["....", "....", "....", "#..."],
+      [0, 1],
+    ],
+    ["端が決まらない船", ["....", "....", "....", ".#.."], [0, 0]],
+  ] as const;
+  const matchedBoard = { ...board, columnClues: [1, 2, 0, 1] };
+
+  test.each(cases)(
+    "%s を、長い順の長さごとに数えること",
+    (_, rows, expected) => {
+      const result = countFleetPuzzleFleet(matchedBoard, parseMarks(rows));
+
+      expect(result).toEqual([
+        { length: 2, requiredCount: 1, foundCount: expected[0] },
+        { length: 1, requiredCount: 2, foundCount: expected[1] },
+      ]);
+    },
+  );
 });
 
 describe("isFleetPuzzleSolved", () => {
@@ -331,6 +363,23 @@ describe("性質", () => {
         );
       }),
     );
+    const settledLines = [
+      ...rowClues.map((clue, row) => ({
+        clue,
+        includes: (cell: number) => Math.floor(cell / size) === row,
+      })),
+      ...columnClues.map((clue, column) => ({
+        clue,
+        includes: (cell: number) => cell % size === column,
+      })),
+    ].filter(({ clue, includes }) => shipCells.filter(includes).length >= clue);
+    function isWater(cell: number) {
+      return (
+        marks[cell] === "water" ||
+        (marks[cell] === null &&
+          settledLines.some(({ includes }) => includes(cell)))
+      );
+    }
     const found = slots
       .filter(({ cells, shapes, ends }) => {
         const alone = shipCells.every(
@@ -349,7 +398,7 @@ describe("性質", () => {
         const endsClosed = ends.every(
           (end) =>
             end === null ||
-            marks[end] === "water" ||
+            isWater(end) ||
             cells.some(
               (cell) =>
                 [1, size].includes(Math.abs(cell - end)) &&
@@ -439,7 +488,9 @@ describe("性質", () => {
     const result = partialSamples.map(({ target, marks }) => {
       const violations = findFleetPuzzleRuleViolations(target, marks);
       return {
-        touching: violations.touchingCellIndices,
+        touching: [...new Set(violations.touchingPairs.flat())].sort(
+          (a, b) => a - b,
+        ),
         overfilledLines: violations.overfilledLines,
         overlongCells: [...new Set(violations.overlongRuns.flat())].sort(
           (a, b) => a - b,

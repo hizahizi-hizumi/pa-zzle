@@ -185,9 +185,11 @@ function describeFleetPuzzleTutorialViolation(
   _: FleetPuzzleTutorialSituation,
   marks: FleetPuzzleMarks,
 ): TutorialMessage {
-  const { touchingCellIndices, overfilledLines } =
-    findFleetPuzzleRuleViolations(fleetPuzzleTutorialBoard, marks);
-  if (touchingCellIndices.length > 0) {
+  const { touchingPairs, overfilledLines } = findFleetPuzzleRuleViolations(
+    fleetPuzzleTutorialBoard,
+    marks,
+  );
+  if (touchingPairs.length > 0) {
     return {
       headline: "船がくっついています",
       detail: "船どうしは斜めにも離します",

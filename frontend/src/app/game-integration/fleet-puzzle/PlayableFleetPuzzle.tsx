@@ -72,11 +72,13 @@ export function PlayableFleetPuzzle({
         {...screenProps}
         board={play.board}
         marks={play.marks}
+        settledMarks={play.settledMarks}
+        operation={play.operation}
         canUndo={play.canUndo}
         onTraceStroke={play.traceStroke}
         onEndStroke={play.endStroke}
         onCancelStroke={play.cancelStroke}
-        onFillLineWater={play.fillLineWater}
+        onPressLine={play.pressLine}
         onUndo={play.undo}
         canRestart={play.canRestart}
         onRestart={play.restart}

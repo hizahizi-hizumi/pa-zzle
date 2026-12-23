@@ -1,8 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
   _private,
-  createFleetPuzzleOperation,
+  createFleetPuzzlePaintOperation,
   useFleetPuzzlePlay,
 } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import { selectFleetPuzzleProblemForDifficulty } from "@/games/fleet-puzzle/problem-selection";
@@ -22,7 +23,7 @@ vi.mock("@/games/problem-seed", async (importOriginal) => ({
 
 type HookResult = { current: ReturnType<typeof useFleetPuzzlePlay> };
 
-const { createPlayState, CLEAR_CONFIRMATION_DELAY_MS } = _private;
+const { createPlayState } = _private;
 
 const difficulty = "1";
 const initialSeed = "use-fleet-puzzle-play";
@@ -53,10 +54,14 @@ function reopenPlay(): HookResult {
   ).result;
 }
 
-function renderPlay(session: FleetPuzzleSession): HookResult {
+function renderPlay(
+  session: FleetPuzzleSession,
+  unsettledCellIndex: number | null = null,
+): HookResult {
   savePlayState("fleet-puzzle", problemId, {
     ...createPlayState(initial, startedAt),
     session,
+    unsettledCellIndex,
   } satisfies ReturnType<typeof createPlayState>);
   return reopenPlay();
 }
@@ -79,7 +84,7 @@ afterEach(() => {
   vi.mocked(createProblemSeed).mockReset();
 });
 
-describe("createFleetPuzzleOperation", () => {
+describe("createFleetPuzzlePaintOperation", () => {
   const marks = ["ship", "water", null] as const;
   const cases = [
     ["船を置いた", [0], "ship-placed"],
@@ -88,13 +93,13 @@ describe("createFleetPuzzleOperation", () => {
   ] as const;
 
   test.each(cases)("%s ことと、そのマスを返すこと", (_, cellIndices, type) => {
-    const operation = createFleetPuzzleOperation(3, marks, cellIndices);
+    const operation = createFleetPuzzlePaintOperation(3, marks, cellIndices);
 
     expect(operation).toEqual({ id: 3, type, cellIndices });
   });
 
   test("変わったマスが無ければ null を返すこと", () => {
-    const operation = createFleetPuzzleOperation(3, marks, []);
+    const operation = createFleetPuzzlePaintOperation(3, marks, []);
 
     expect(operation).toBeNull();
   });
@@ -145,13 +150,26 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     test("船の数が合っている行の数字を押すと、海を付けたことを知らせること", () => {
-      act(() => result.current.fillLineWater({ axis: "row", index: 1 }));
+      act(() => result.current.pressLine({ axis: "row", index: 1 }));
       const { operation } = result.current;
 
       expect(operation).toMatchObject({
-        type: "water-placed",
+        type: "line-filled",
+        line: { axis: "row", index: 1 },
         cellIndices: [6, 7, 8, 9, 10, 11],
       });
+    });
+
+    test("船の数が合っていない行の数字を押すと、盤面を変えずに断ったことを知らせること", () => {
+      act(() => result.current.pressLine({ axis: "row", index: 0 }));
+      const { operation, marks, canUndo } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "line-rejected",
+        line: { axis: "row", index: 0 },
+      });
+      expect(marks).toEqual(freshSession.puzzleState);
+      expect(canUndo).toBe(false);
     });
   });
 
@@ -174,12 +192,14 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     test("縮めて元へ戻ったマスは知らせず、前の知らせを保つこと", () => {
-      const { operation: before } = result.current;
       act(() => result.current.traceStroke([6, 7]));
       const { operation, marks } = result.current;
 
       expect(marks[8]).toBeNull();
-      expect(operation).toBe(before);
+      expect(operation).toMatchObject({
+        type: "ship-placed",
+        cellIndices: [6, 7, 8],
+      });
     });
 
     test("始めのマスへ戻って別の向きへ折り返すと、新しく塗ったマスだけを知らせること", () => {
@@ -240,18 +260,18 @@ describe("useFleetPuzzlePlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderPlay(waitingSession);
+      result = renderPlay(waitingSession, lastSolvingCell);
     });
 
     test("次の指を待つ間は、まだクリアにしないこと", () => {
-      act(() => vi.advanceTimersByTime(CLEAR_CONFIRMATION_DELAY_MS - 1));
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS - 1));
       const { progress } = result.current;
 
       expect(progress).toBe("playing");
     });
 
     test("次の指が来なければ、解けた時刻でクリアにして完成演出へ進むこと", () => {
-      act(() => vi.advanceTimersByTime(CLEAR_CONFIRMATION_DELAY_MS));
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
       const { progress, completedAt, result: playResult } = result.current;
 
       expect(progress).toBe("clearing");
@@ -267,6 +287,26 @@ describe("useFleetPuzzlePlay", () => {
       expect(session.pendingClear).toBeNull();
     });
 
+    test.each(["pagehide", "popstate"])(
+      "%s で画面を離れるときは、待たずにクリアを残すこと",
+      (eventType) => {
+        window.dispatchEvent(new Event(eventType));
+        const { progress, completedAt } = result.current;
+
+        expect(progress).toBe("clearing");
+        expect(completedAt).toBe(solvedAt);
+      },
+    );
+
+    test("盤面の外を押すと、待たずにクリアにすること", () => {
+      act(() => {
+        window.dispatchEvent(new Event("pointerdown"));
+      });
+      const { progress } = result.current;
+
+      expect(progress).toBe("clearing");
+    });
+
     test("ほかのマスを押すと、そのマスを変えずに完成演出へ進むこと", () => {
       press(result, 6);
       const { marks, progress } = result.current;
@@ -276,16 +316,55 @@ describe("useFleetPuzzlePlay", () => {
     });
   });
 
+  describe("船を1マスだけ押した後の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderPlay(freshSession);
+      press(result, 6);
+    });
+
+    test("次の指を待つ間は、船を見せたまま知らせに数えないこと", () => {
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS - 1));
+      const { marks, settledMarks } = result.current;
+
+      expect(marks[6]).toBe("ship");
+      expect(settledMarks[6]).toBeNull();
+    });
+
+    test("次の指が来なければ、知らせに数えること", () => {
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
+      const { settledMarks } = result.current;
+
+      expect(settledMarks[6]).toBe("ship");
+    });
+
+    test("ほかのマスを押すと、前の船をすぐ知らせに数えること", () => {
+      act(() => result.current.traceStroke([7]));
+      const { settledMarks } = result.current;
+
+      expect(settledMarks[6]).toBe("ship");
+    });
+  });
+
   describe("クリアを待つ間に、同じマスへ指を置いている場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderPlay(waitingSession);
+      result = renderPlay(waitingSession, lastSolvingCell);
       act(() => result.current.traceStroke([lastSolvingCell]));
     });
 
     test("待つ時間が過ぎても、指を離すまでクリアにしないこと", () => {
-      act(() => vi.advanceTimersByTime(CLEAR_CONFIRMATION_DELAY_MS));
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
+      const { progress } = result.current;
+
+      expect(progress).toBe("playing");
+    });
+
+    test("なぞりをやめても、待ち直す時間が過ぎるまではクリアにしないこと", () => {
+      act(() => result.current.cancelStroke());
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS - 1));
       const { progress } = result.current;
 
       expect(progress).toBe("playing");
@@ -293,7 +372,7 @@ describe("useFleetPuzzlePlay", () => {
 
     test("なぞりをやめると、待ち直してからクリアにすること", () => {
       act(() => result.current.cancelStroke());
-      act(() => vi.advanceTimersByTime(CLEAR_CONFIRMATION_DELAY_MS));
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
       const { progress, completedAt } = result.current;
 
       expect(progress).toBe("clearing");
@@ -305,8 +384,8 @@ describe("useFleetPuzzlePlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderPlay(waitingSession);
-      act(() => vi.advanceTimersByTime(CLEAR_CONFIRMATION_DELAY_MS));
+      result = renderPlay(waitingSession, lastSolvingCell);
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
     });
 
     test("盤面の操作を受け付けないこと", () => {

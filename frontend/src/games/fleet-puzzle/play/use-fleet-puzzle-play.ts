@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
+import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import type {
   FleetPuzzleProblemIdentity,
   FleetPuzzleSolveWorkload,
@@ -12,6 +14,7 @@ import type {
   FleetPuzzleMark,
   FleetPuzzleMarks,
 } from "@/games/fleet-puzzle/puzzle/board";
+import { getFleetPuzzleClueState } from "@/games/fleet-puzzle/puzzle/rules";
 import { paintFleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   calculateFleetPuzzlePlayScore,
@@ -51,12 +54,27 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/** 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。`cellIndices` は、その操作で変わったマス。 */
-export type FleetPuzzleOperation = {
-  id: number;
-  type: "ship-placed" | "water-placed" | "emptied";
-  cellIndices: readonly number[];
-};
+/**
+ * 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。`cellIndices` は、その操作で変わったマス。
+ * `line-rejected` は、船の数が合っていない数字を押したこと。盤面は変わらない。
+ */
+export type FleetPuzzleOperation = { id: number } & (
+  | {
+      type: "ship-placed" | "water-placed" | "emptied";
+      cellIndices: readonly number[];
+    }
+  | {
+      type: "line-filled";
+      line: FleetPuzzleLine;
+      cellIndices: readonly number[];
+    }
+  | { type: "line-rejected"; line: FleetPuzzleLine }
+);
+
+type FleetPuzzlePaintOperation = Extract<
+  FleetPuzzleOperation,
+  { type: "ship-placed" | "water-placed" | "emptied" }
+>;
 
 export type FleetPuzzleResult = FleetPuzzleSessionResult & {
   workload: FleetPuzzleSolveWorkload;
@@ -93,12 +111,14 @@ export type FleetPuzzlePlay = GamePlay<
     board: FleetPuzzleBoard;
     /** 指を離す前のなぞりも塗った盤面。 */
     marks: FleetPuzzleMarks;
+    /** 違反・数字の比べ・見つけた船の知らせに使う盤面。 */
+    settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
     /** 始めのマスから今の指の位置までのマス。1マスを押すだけなら、そのマスだけを渡す。 */
     traceStroke: (cellIndices: readonly number[]) => void;
     endStroke: () => void;
     cancelStroke: () => void;
-    fillLineWater: (line: FleetPuzzleLine) => void;
+    pressLine: (line: FleetPuzzleLine) => void;
   };
 
 type FleetPuzzlePlayState = {
@@ -108,18 +128,17 @@ type FleetPuzzlePlayState = {
   progress: GameProgress;
   /** 指を離すまでのなぞり。離したときに session の1手にする。 */
   strokeCellIndices: readonly number[] | null;
+  /** 1マスだけ押して置いたばかりの船。海へ進める途中かもしれないので、まだ知らせとクリアに数えない。 */
+  unsettledCellIndex: number | null;
   operation: FleetPuzzleOperation | null;
 };
-
-/** 最後の船のマスを押した後、海へ押し進める次の指を待つ時間。 */
-const CLEAR_CONFIRMATION_DELAY_MS = 300;
 
 const operationTypeByMark = {
   ship: "ship-placed",
   water: "water-placed",
 } as const satisfies Record<
   Exclude<FleetPuzzleMark, null>,
-  FleetPuzzleOperation["type"]
+  FleetPuzzlePaintOperation["type"]
 >;
 
 function listChangedCells(
@@ -132,11 +151,11 @@ function listChangedCells(
 }
 
 /** 1回の操作で変わったマスは、どれも同じ状態になる。 */
-export function createFleetPuzzleOperation(
+export function createFleetPuzzlePaintOperation(
   id: number,
   marks: FleetPuzzleMarks,
   cellIndices: readonly number[],
-): FleetPuzzleOperation | null {
+): FleetPuzzlePaintOperation | null {
   const [firstCellIndex] = cellIndices;
   if (firstCellIndex === undefined) {
     return null;
@@ -159,6 +178,7 @@ function createPlayState(
     session: createFleetPuzzleSession(problem, startedAt),
     progress: "playing",
     strokeCellIndices: null,
+    unsettledCellIndex: null,
     operation: null,
   };
 }
@@ -189,21 +209,44 @@ function getShownMarks({
       );
 }
 
-function traceStroke(
+function getSettledMarks({
+  session,
+  unsettledCellIndex,
+}: Pick<
+  FleetPuzzlePlayState,
+  "session" | "unsettledCellIndex"
+>): FleetPuzzleMarks {
+  return unsettledCellIndex === null
+    ? session.puzzleState
+    : session.puzzleState.with(unsettledCellIndex, null);
+}
+
+/** 置いたばかりの船を、海へ進める途中ではなかったものとして確定する。 */
+function settle(state: FleetPuzzlePlayState): FleetPuzzlePlayState {
+  return state.unsettledCellIndex === null
+    ? state
+    : applyPlaySession(
+        { ...state, unsettledCellIndex: null },
+        confirmFleetPuzzleSessionClear(state.session),
+      );
+}
+
+/** 置いたばかりの船のマスに指を置いている間は、海へ進める途中なので確定しない。 */
+function settleUnlessPressing(
   state: FleetPuzzlePlayState,
+): FleetPuzzlePlayState {
+  return state.strokeCellIndices === null ? settle(state) : state;
+}
+
+function traceStroke(
+  current: FleetPuzzlePlayState,
   cellIndices: readonly number[],
   operationId: number,
 ): FleetPuzzlePlayState {
+  const state =
+    current.unsettledCellIndex === cellIndices[0] ? current : settle(current);
   if (state.progress !== "playing") {
     return state;
-  }
-
-  const pendingCell = state.session.pendingClear?.cellIndex;
-  if (pendingCell !== undefined && pendingCell !== cellIndices[0]) {
-    return applyPlaySession(
-      state,
-      confirmFleetPuzzleSessionClear(state.session),
-    );
   }
 
   const next = { ...state, strokeCellIndices: cellIndices };
@@ -219,7 +262,7 @@ function traceStroke(
   return {
     ...next,
     operation:
-      createFleetPuzzleOperation(operationId, marks, newlyPaintedCells) ??
+      createFleetPuzzlePaintOperation(operationId, marks, newlyPaintedCells) ??
       state.operation,
   };
 }
@@ -228,23 +271,50 @@ function endStroke(
   state: FleetPuzzlePlayState,
   operatedAt: number,
 ): FleetPuzzlePlayState {
-  return state.strokeCellIndices === null
-    ? state
-    : applyPlaySession(
-        { ...state, strokeCellIndices: null },
-        paintFleetPuzzleSessionStroke(
-          state.session,
-          state.strokeCellIndices,
-          operatedAt,
-        ),
-      );
+  if (state.strokeCellIndices === null) {
+    return state;
+  }
+
+  const [startIndex, ...passedIndices] = state.strokeCellIndices;
+  const session = paintFleetPuzzleSessionStroke(
+    state.session,
+    state.strokeCellIndices,
+    operatedAt,
+  );
+  const pressedShip =
+    session !== state.session &&
+    passedIndices.length === 0 &&
+    startIndex !== undefined &&
+    session.puzzleState[startIndex] === "ship";
+  return applyPlaySession(
+    {
+      ...state,
+      strokeCellIndices: null,
+      unsettledCellIndex: pressedShip ? startIndex : null,
+    },
+    session,
+  );
 }
 
-function fillLineWater(
-  state: FleetPuzzlePlayState,
+function pressLine(
+  current: FleetPuzzlePlayState,
   line: FleetPuzzleLine,
   operationId: number,
 ): FleetPuzzlePlayState {
+  const state = settle(current);
+  if (state.progress !== "playing") {
+    return state;
+  }
+
+  const { board } = state.session.problem;
+  const before = state.session.puzzleState;
+  if (getFleetPuzzleClueState(board, before, line) !== "exact") {
+    return {
+      ...state,
+      operation: { id: operationId, type: "line-rejected", line },
+    };
+  }
+
   const next = applyPlaySession(
     state,
     fillFleetPuzzleSessionLineWater(state.session, line),
@@ -253,15 +323,12 @@ function fillLineWater(
     ? state
     : {
         ...next,
-        operation:
-          createFleetPuzzleOperation(
-            operationId,
-            next.session.puzzleState,
-            listChangedCells(
-              state.session.puzzleState,
-              next.session.puzzleState,
-            ),
-          ) ?? state.operation,
+        operation: {
+          id: operationId,
+          type: "line-filled",
+          line,
+          cellIndices: listChangedCells(before, next.session.puzzleState),
+        },
       };
 }
 
@@ -272,7 +339,12 @@ function replaceSession(
   const next = applyPlaySession(state, session);
   return next === state
     ? state
-    : { ...next, strokeCellIndices: null, operation: null };
+    : {
+        ...next,
+        strokeCellIndices: null,
+        unsettledCellIndex: null,
+        operation: null,
+      };
 }
 
 function selectProblem(
@@ -308,29 +380,46 @@ export function useFleetPuzzlePlay(
     () => savePlayState("fleet-puzzle", playProblemId, play, playStateCodec),
     [playProblemId, play],
   );
-  const { session, progress, problemIdentity, workload, strokeCellIndices } =
-    play;
+  const {
+    session,
+    progress,
+    problemIdentity,
+    workload,
+    strokeCellIndices,
+    unsettledCellIndex,
+  } = play;
   const elapsedMs = useSessionElapsedMs(session);
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
-  const waitsForClear =
-    session.pendingClear !== null && strokeCellIndices === null;
+  const settling = unsettledCellIndex !== null && strokeCellIndices === null;
+  // 待つ間に別のマスを押して待つ相手が替わったら、待ち直す。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 上の理由で `unsettledCellIndex` を足す。
   useEffect(() => {
-    if (!waitsForClear) {
+    if (!settling) {
       return;
     }
-    const timer = window.setTimeout(
-      () =>
-        setPlay((current) =>
-          applyPlaySession(
-            current,
-            confirmFleetPuzzleSessionClear(current.session),
-          ),
-        ),
-      CLEAR_CONFIRMATION_DELAY_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [waitsForClear]);
+    function settleNow() {
+      setPlay(settleUnlessPressing);
+    }
+    // 画面を離れる前にクリアを記録に残せるよう、描画と記録の保存まで済ませる。
+    function settleBeforeLeaving() {
+      flushSync(settleNow);
+    }
+    const timer = window.setTimeout(settleNow, SETTLE_DELAY_MS);
+    // 盤面の外を押したら、海へ進める次の指は来ない。盤面が先に受けて、同じマスなら指を置いた状態にしている。
+    window.addEventListener("pointerdown", settleNow);
+    window.addEventListener("pagehide", settleBeforeLeaving);
+    // popstate では、ルーターが先に画面を替えて、確定したクリアを残せないことがある。Navigation API があれば、画面が替わる前に受ける。
+    const leaving = window.navigation ?? window;
+    const leavingEventType = window.navigation ? "navigate" : "popstate";
+    leaving.addEventListener(leavingEventType, settleBeforeLeaving, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", settleNow);
+      window.removeEventListener("pagehide", settleBeforeLeaving);
+      leaving.removeEventListener(leavingEventType, settleBeforeLeaving, true);
+    };
+  }, [settling, unsettledCellIndex]);
 
   const handleTraceStroke = useCallback((cellIndices: readonly number[]) => {
     const operationId = nextOperationId.current++;
@@ -350,9 +439,9 @@ export function useFleetPuzzlePlay(
     );
   }, []);
 
-  const handleFillLineWater = useCallback((line: FleetPuzzleLine) => {
+  const handlePressLine = useCallback((line: FleetPuzzleLine) => {
     const operationId = nextOperationId.current++;
-    setPlay((current) => fillLineWater(current, line, operationId));
+    setPlay((current) => pressLine(current, line, operationId));
   }, []);
 
   const undo = useCallback(() => {
@@ -379,6 +468,7 @@ export function useFleetPuzzlePlay(
         createFleetPuzzleSession(current.session.problem, startedAt),
       ),
       strokeCellIndices: null,
+      unsettledCellIndex: null,
       operation: null,
     }));
   }, []);
@@ -401,6 +491,11 @@ export function useFleetPuzzlePlay(
     [session, strokeCellIndices],
   );
 
+  const settledMarks = useMemo(
+    () => getSettledMarks({ session, unsettledCellIndex }),
+    [session, unsettledCellIndex],
+  );
+
   const result = useMemo(() => {
     const sessionResult = getFleetPuzzleSessionResult(session);
     return sessionResult
@@ -420,13 +515,14 @@ export function useFleetPuzzlePlay(
     result,
     board: session.problem.board,
     marks,
+    settledMarks,
     operation: play.operation,
     canUndo: canUndoFleetPuzzleSession(session),
     canRestart: canRestartFleetPuzzleSession(session),
     traceStroke: handleTraceStroke,
     endStroke: handleEndStroke,
     cancelStroke,
-    fillLineWater: handleFillLineWater,
+    pressLine: handlePressLine,
     undo,
     restart,
     replay,
@@ -435,4 +531,4 @@ export function useFleetPuzzlePlay(
   };
 }
 
-export const _private = { createPlayState, CLEAR_CONFIRMATION_DELAY_MS };
+export const _private = { createPlayState };

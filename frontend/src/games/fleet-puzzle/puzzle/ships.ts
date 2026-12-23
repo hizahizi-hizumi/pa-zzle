@@ -145,7 +145,8 @@ export function listFleetPuzzleBlockedShipNeighbors(
     .filter((neighbor) => marks[neighbor] === "ship");
 }
 
-function listConnectedShipCells(
+/** 縦横に続いた船のマス。曲がった形も含む。 */
+export function listFleetPuzzleConnectedShipCells(
   size: number,
   marks: FleetPuzzleMarks,
   startIndex: number,
@@ -180,7 +181,11 @@ export function listFleetPuzzleShips(
     if (mark !== "ship" || visited.has(startIndex)) {
       return;
     }
-    const cellIndices = listConnectedShipCells(board.size, marks, startIndex);
+    const cellIndices = listFleetPuzzleConnectedShipCells(
+      board.size,
+      marks,
+      startIndex,
+    );
     for (const cellIndex of cellIndices) {
       visited.add(cellIndex);
     }

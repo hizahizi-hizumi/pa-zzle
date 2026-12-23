@@ -2,7 +2,10 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
-import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import type {
+  FleetPuzzleOperation,
+  FleetPuzzleResult,
+} from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
   type FleetPuzzleLine,
@@ -10,8 +13,10 @@ import {
   fillFleetPuzzleBlanks,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
+import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
@@ -29,11 +34,27 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
   UndoableGamePlayScreenProps & {
     board: FleetPuzzleBoardState;
     marks: FleetPuzzleMarks;
+    settledMarks: FleetPuzzleMarks;
+    operation: FleetPuzzleOperation | null;
     onTraceStroke: (cellIndices: readonly number[]) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
-    onFillLineWater: (line: FleetPuzzleLine) => void;
+    onPressLine: (line: FleetPuzzleLine) => void;
   };
+
+function getCompletion(
+  marks: FleetPuzzleMarks,
+  operation: FleetPuzzleOperation | null,
+): FleetPuzzleCompletion {
+  const lastCells =
+    operation && "cellIndices" in operation ? operation.cellIndices : [];
+  return {
+    mistCellIndices: marks.flatMap((mark, cellIndex) =>
+      mark === null ? [cellIndex] : [],
+    ),
+    originCellIndex: lastCells.at(-1) ?? 0,
+  };
+}
 
 export function FleetPuzzlePlay({
   difficulty,
@@ -43,11 +64,13 @@ export function FleetPuzzlePlay({
   recordFeedback,
   board,
   marks,
+  settledMarks,
+  operation,
   canUndo,
   onTraceStroke,
   onEndStroke,
   onCancelStroke,
-  onFillLineWater,
+  onPressLine,
   onUndo,
   canRestart,
   onRestart,
@@ -61,10 +84,11 @@ export function FleetPuzzlePlay({
   renderSettingsDialog,
 }: FleetPuzzlePlayProps) {
   const completed = progress !== "playing";
-  const view = createFleetPuzzleBoardView(
-    board,
-    completed ? fillFleetPuzzleBlanks(marks) : marks,
-  );
+  const view = completed
+    ? createFleetPuzzleBoardView(board, fillFleetPuzzleBlanks(marks))
+    : createFleetPuzzleBoardView(board, marks, settledMarks);
+  const completion = completed ? getCompletion(marks, operation) : null;
+  const clearStepCount = getClearStepCount(board.fleet.length);
 
   return (
     <GamePlayFrame
@@ -98,15 +122,18 @@ export function FleetPuzzlePlay({
         <div className="aspect-square w-[min(100cqw,100cqh,44rem)]">
           <FleetPuzzleClearAnimation
             active={progress === "clearing"}
+            stepCount={clearStepCount}
             onComplete={onClearAnimationComplete}
           >
             <FleetPuzzleBoard
               view={view}
+              operation={operation}
+              completion={completion}
               interactionDisabled={completed}
               onTraceStroke={onTraceStroke}
               onEndStroke={onEndStroke}
               onCancelStroke={onCancelStroke}
-              onPressClue={onFillLineWater}
+              onPressClue={onPressLine}
             />
           </FleetPuzzleClearAnimation>
         </div>

@@ -4,80 +4,134 @@ import {
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 
+/**
+ * ```
+ * L . .
+ * . . .
+ * . . .
+ * ```
+ */
+const board = parseFleetPuzzleBoard("3x3|21|201|210|L........");
+const initialMarks = createInitialFleetPuzzleMarks(board);
+
+function listViolatingCells(
+  view: ReturnType<typeof createFleetPuzzleBoardView>,
+) {
+  return view.cells.flatMap(({ ship }, cellIndex) =>
+    ship?.violating ? [cellIndex] : [],
+  );
+}
+
 describe("createFleetPuzzleBoardView", () => {
-  /**
-   * ```
-   * L . .
-   * . . .
-   * . . .
-   * ```
-   */
-  const board = parseFleetPuzzleBoard("3x3|21|201|210|L........");
-  const marks = createInitialFleetPuzzleMarks(board)
-    .with(1, "ship")
-    .with(3, "water")
-    .with(8, "ship");
+  const extendedMarks = initialMarks.with(1, "ship").with(3, "water");
 
   test("見えているマスと置いたマスを、船の形とつながる向きを添えて返すこと", () => {
-    const { cells } = createFleetPuzzleBoardView(board, marks);
+    const { cells } = createFleetPuzzleBoardView(board, extendedMarks);
 
     expect(cells.slice(0, 4)).toEqual([
       {
-        given: true,
+        given: "left",
         mark: "ship",
-        ship: { shape: "left", connectedSides: ["right"] },
-        violating: false,
+        ship: {
+          shape: "left",
+          connectedSides: ["right"],
+          found: true,
+          violating: false,
+        },
       },
       {
-        given: false,
+        given: null,
         mark: "ship",
-        ship: { shape: "undecided", connectedSides: ["left"] },
-        violating: false,
+        ship: {
+          shape: "right",
+          connectedSides: ["left"],
+          found: true,
+          violating: false,
+        },
       },
-      { given: false, mark: null, ship: null, violating: false },
-      { given: false, mark: "water", ship: null, violating: false },
+      { given: null, mark: null, ship: null },
+      { given: null, mark: "water", ship: null },
     ]);
   });
 
-  test("行と列の数字の比べと、船の一覧を返すこと", () => {
-    const { lines, fleet } = createFleetPuzzleBoardView(board, marks);
+  test("行と列の数字の比べと、押すと海になる空白が残っているかを返すこと", () => {
+    const { lines } = createFleetPuzzleBoardView(
+      board,
+      extendedMarks.with(4, "water").with(5, "water"),
+    );
 
-    expect(lines.map(({ clue, state }) => [clue, state])).toEqual([
-      [2, "exact"],
-      [0, "exact"],
-      [1, "exact"],
-      [2, "short"],
-      [1, "exact"],
-      [0, "over"],
+    expect(
+      lines.map(({ clue, state, fillable }) => [clue, state, fillable]),
+    ).toEqual([
+      [2, "exact", true],
+      [0, "exact", false],
+      [1, "short", false],
+      [2, "short", false],
+      [1, "exact", true],
+      [0, "exact", true],
     ]);
-    expect(fleet.map(({ length }) => length)).toEqual([2, 1]);
+  });
+
+  describe("まだ落ち着いていない船がある場合", () => {
+    const touchingMarks = initialMarks.with(4, "ship");
+
+    test("置いた船は描き、知らせは落ち着いた盤面から読むこと", () => {
+      const view = createFleetPuzzleBoardView(
+        board,
+        touchingMarks,
+        initialMarks,
+      );
+
+      expect(view.cells[4]?.ship?.shape).toBe("undecided");
+      expect(view.touchingPairs).toEqual([]);
+      expect(view.lines.map(({ state }) => state)).not.toContain("over");
+    });
   });
 
   const violationCases = [
-    ["くっついた船", marks.with(5, "ship").with(8, null), [1, 5]],
-    ["長すぎる船", marks.with(2, "ship").with(8, null), [0, 1, 2]],
+    [
+      "くっついた船",
+      extendedMarks.with(5, "ship"),
+      [0, 1, 5],
+      [
+        [2, false],
+        [1, false],
+      ],
+    ],
+    [
+      "長すぎる船",
+      extendedMarks.with(2, "ship"),
+      [0, 1, 2],
+      [
+        [2, true],
+        [1, false],
+      ],
+    ],
     [
       "多すぎる船",
-      createInitialFleetPuzzleMarks(board)
-        .with(6, "ship")
+      initialMarks
         .with(3, "water")
-        .with(7, "water")
         .with(5, "water")
+        .with(6, "ship")
+        .with(7, "water")
         .with(8, "ship"),
       [6, 8],
+      [
+        [2, false],
+        [1, true],
+      ],
     ],
   ] as const;
 
   test.each(violationCases)(
-    "%s のマスを違反として返すこと",
-    (_, violatingMarks, expected) => {
-      const { cells } = createFleetPuzzleBoardView(board, violatingMarks);
+    "%s のマスを船ごと違反とし、一覧の当たる長さにも示すこと",
+    (_, marks, violatingCells, fleet) => {
+      const view = createFleetPuzzleBoardView(board, marks);
 
+      expect(listViolatingCells(view)).toEqual(violatingCells);
       expect(
-        cells.flatMap(({ violating }, cellIndex) =>
-          violating ? [cellIndex] : [],
-        ),
-      ).toEqual(expected);
+        view.fleet.map(({ length, violated }) => [length, violated]),
+      ).toEqual(fleet);
     },
   );
 });

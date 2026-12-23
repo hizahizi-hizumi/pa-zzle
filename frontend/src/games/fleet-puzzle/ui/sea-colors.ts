@@ -1,13 +1,22 @@
-export const seaColors = {
-  shore: "#e4edf0",
-  haze: "#bcd3dc",
-  water: "#4f93b5",
-  "water-ripple": "#a9d0e2",
-  "grid-line": "#e4edf0",
-  hull: "#33434f",
-  deck: "#e9e2d2",
-  ink: "#1f3441",
-  alert: "#b93f2b",
+/** 朝霧の海。霧がまだ晴れていないマス・晴れた海・最初から見えていた深い海の順に濃くする。 */
+const seaColors = {
+  ground: "#eceff0",
+  mist: "#cdd9dd",
+  "mist-line": "#ffffff",
+  water: "#2b7086",
+  "given-water": "#174c60",
+  glint: "#8cc3d1",
+  hull: "#fbfaf5",
+  deck: "#c9925a",
+  plank: "#a8733f",
+  "misty-hull": "#b9d3da",
+  ink: "#17323d",
+  "settled-ink": "#7f939b",
+  "fillable-ink": "#1f667c",
+  "fillable-ground": "#cfe2e7",
+  "found-ship": "#c3d2d7",
+  alert: "#cf3d25",
+  "alert-ink": "#ffffff",
 } as const;
 
 export const seaColorStyle = Object.fromEntries(

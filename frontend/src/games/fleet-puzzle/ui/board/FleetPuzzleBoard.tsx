@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
+import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {
@@ -19,7 +20,10 @@ import {
   startStraightStroke,
 } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import { FleetPuzzleCell } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleCell";
+import { FleetPuzzleChart } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleChart";
 import { FleetPuzzleClue } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleClue";
+import { useBoardMotion } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/use-board-motion";
+import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import {
   type FleetPuzzleArrowKeyMove,
   fleetPuzzleArrowKeys,
@@ -28,7 +32,10 @@ import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
 
 type FleetPuzzleBoardProps = {
   view: FleetPuzzleBoardView;
+  operation?: FleetPuzzleOperation | null;
   interactionDisabled: boolean;
+  /** 渡すと、霧も海図の線も無い完成した海として描く。 */
+  completion?: FleetPuzzleCompletion | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
@@ -61,7 +68,9 @@ function isSameLine(left: FleetPuzzleLine, right: FleetPuzzleLine): boolean {
 
 export function FleetPuzzleBoard({
   view,
+  operation = null,
   interactionDisabled,
+  completion = null,
   cellOverlays,
   clueOverlay = null,
   onTraceStroke,
@@ -71,6 +80,7 @@ export function FleetPuzzleBoard({
 }: FleetPuzzleBoardProps) {
   const { size, cells, lines } = view;
   const gridRef = useRef<HTMLDivElement>(null);
+  useBoardMotion(gridRef, operation);
   const gestureRef = useRef<BoardGesture | null>(null);
   const [focusPosition, setFocusPosition] = useState<FocusPosition>({
     row: 0,
@@ -261,7 +271,7 @@ export function FleetPuzzleBoard({
       <div className="size-full [container-type:inline-size]">
         <div
           ref={gridRef}
-          className="grid size-full"
+          className="relative grid size-full"
           style={
             {
               gridTemplateColumns: `${CLUE_BAND_WIDTH}fr repeat(${size}, minmax(0, 1fr))`,
@@ -270,6 +280,13 @@ export function FleetPuzzleBoard({
             } as CSSProperties
           }
         >
+          <div className="absolute inset-0 [grid-area:2/2/-1/-1]">
+            <FleetPuzzleChart
+              view={view}
+              operation={operation}
+              completion={completion}
+            />
+          </div>
           <span />
           {lineIndices.map((index) => renderClue({ axis: "column", index }))}
           {lineIndices.flatMap((row) => [

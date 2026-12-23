@@ -82,3 +82,62 @@ export function extendStraightStroke(
     ),
   };
 }
+
+export function getCellCenter(size: number, cellIndex: number): BoardPoint {
+  return {
+    x: (cellIndex % size) + 0.5,
+    y: Math.floor(cellIndex / size) + 0.5,
+  };
+}
+
+/** 盤面の絵の viewBox。数字の帯を含まない、マスの範囲だけ。 */
+export function getChartViewBox(size: number): string {
+  return `0 0 ${size} ${size}`;
+}
+
+/** 2つの船のマスが接する点。斜めなら共有する角、隣り合うなら共有する辺の中央。 */
+export function getTouchingPoint(
+  size: number,
+  [left, right]: readonly [number, number],
+): BoardPoint {
+  const leftCenter = getCellCenter(size, left);
+  const rightCenter = getCellCenter(size, right);
+  return {
+    x: (leftCenter.x + rightCenter.x) / 2,
+    y: (leftCenter.y + rightCenter.y) / 2,
+  };
+}
+
+const SPAN_GAP = 0.14;
+const SPAN_END_INSET = 0.12;
+
+export type LengthSpan = {
+  from: BoardPoint;
+  to: BoardPoint;
+  vertical: boolean;
+};
+
+/** 続いた船のマスの長さを示す線。船の上（縦の船は左）に添え、盤の縁に接する船だけ反対側に添える。 */
+export function getLengthSpan(
+  size: number,
+  run: readonly number[],
+): LengthSpan {
+  const start = getCellCenter(size, run[0] ?? 0);
+  const end = getCellCenter(size, run.at(-1) ?? 0);
+  const vertical = start.x === end.x;
+  const cross = vertical ? start.x : start.y;
+  const offset = 0.5 + SPAN_GAP;
+  const side = cross - offset < 0 ? cross + offset : cross - offset;
+  const reach = 0.5 - SPAN_END_INSET;
+  return vertical
+    ? {
+        from: { x: side, y: start.y - reach },
+        to: { x: side, y: end.y + reach },
+        vertical,
+      }
+    : {
+        from: { x: start.x - reach, y: side },
+        to: { x: end.x + reach, y: side },
+        vertical,
+      };
+}

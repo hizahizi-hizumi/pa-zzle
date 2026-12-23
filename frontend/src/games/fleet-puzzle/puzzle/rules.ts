@@ -16,7 +16,8 @@ import {
 export type FleetPuzzleClueState = "short" | "exact" | "over";
 
 export type FleetPuzzleRuleViolations = {
-  touchingCellIndices: readonly number[];
+  /** 接している船のマスの組。 */
+  touchingPairs: readonly (readonly [number, number])[];
   overfilledLines: readonly FleetPuzzleLine[];
   /** 最長の船より長く続いた船のマスの並び。 */
   overlongRuns: readonly (readonly number[])[];
@@ -53,30 +54,46 @@ export function getFleetPuzzleClueState(
   return shipCellCount === clue ? "exact" : "over";
 }
 
-function listTouchingCells(
+function listTouchingPairs(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
-): number[] {
-  const touching = new Set<number>();
-  marks.forEach(function inspectCell(mark, cellIndex) {
+): (readonly [number, number])[] {
+  return marks.flatMap(function listPairsFrom(mark, cellIndex) {
     if (mark !== "ship") {
-      return;
+      return [];
     }
     // 直角に曲がった形にも、斜めに接する2マスが必ずある。
-    const touched = [
-      ...listFleetPuzzleDiagonalCells(board.size, cellIndex).filter(
-        (diagonalIndex) => marks[diagonalIndex] === "ship",
-      ),
-      ...listFleetPuzzleBlockedShipNeighbors(board, marks, cellIndex),
-    ];
-    if (touched.length > 0) {
-      touching.add(cellIndex);
-      for (const touchedIndex of touched) {
-        touching.add(touchedIndex);
-      }
-    }
+    const diagonals = listFleetPuzzleDiagonalCells(board.size, cellIndex)
+      .filter((diagonalIndex) => diagonalIndex > cellIndex)
+      .filter((diagonalIndex) => marks[diagonalIndex] === "ship");
+    const blocked = listFleetPuzzleBlockedShipNeighbors(
+      board,
+      marks,
+      cellIndex,
+    );
+    return [...diagonals, ...blocked].map(
+      (touchedIndex) => [cellIndex, touchedIndex] as const,
+    );
   });
-  return [...touching].sort((left, right) => left - right);
+}
+
+/**
+ * 船の数が数字に届いた行・列の空白は、海を塗っていなくても船ではないので、海として読む。
+ * 船だけを置いて解く人にも、船の端が決まったことを読めるようにするため。
+ * 数字より多い行・列も含め、船を足したときに、決まっていた端が決まらない形へ戻らないようにする。
+ */
+export function readFleetPuzzleImpliedWater(
+  board: FleetPuzzleBoard,
+  marks: FleetPuzzleMarks,
+): FleetPuzzleMarks {
+  const impliedCells = new Set(
+    listFleetPuzzleLines(board.size)
+      .filter((line) => getFleetPuzzleClueState(board, marks, line) !== "short")
+      .flatMap((line) => listFleetPuzzleLineCells(board.size, line)),
+  );
+  return marks.map((mark, cellIndex) =>
+    mark === null && impliedCells.has(cellIndex) ? "water" : mark,
+  );
 }
 
 function listLineRuns(
@@ -103,7 +120,7 @@ function listFoundShips(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): (readonly number[])[] {
-  return listFleetPuzzleShips(board, marks)
+  return listFleetPuzzleShips(board, readFleetPuzzleImpliedWater(board, marks))
     .filter(({ complete }) => complete)
     .map(({ cellIndices }) => cellIndices);
 }
@@ -141,7 +158,7 @@ export function findFleetPuzzleRuleViolations(
   const foundShips = listFoundShips(board, marks);
 
   return {
-    touchingCellIndices: listTouchingCells(board, marks),
+    touchingPairs: listTouchingPairs(board, marks),
     overfilledLines: lines.filter(
       (line) => getFleetPuzzleClueState(board, marks, line) === "over",
     ),
@@ -164,7 +181,7 @@ export function isFleetPuzzleSolved(
   const everyClueExact = listFleetPuzzleLines(board.size).every(
     (line) => getFleetPuzzleClueState(board, settled, line) === "exact",
   );
-  if (!everyClueExact || listTouchingCells(board, settled).length > 0) {
+  if (!everyClueExact || listTouchingPairs(board, settled).length > 0) {
     return false;
   }
 

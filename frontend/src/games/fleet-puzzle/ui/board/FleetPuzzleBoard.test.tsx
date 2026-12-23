@@ -177,25 +177,49 @@ describe("FleetPuzzleBoard", () => {
       );
 
       expect(labels).toEqual([
-        "1行1列 船の左端 最初から",
-        "1行2列 船",
+        "1行1列 船の左端 最初から 決まりに反している",
+        "1行2列 船の右端 決まりに反している",
         "2行1列 海",
         "3行3列 空白",
       ]);
     });
 
-    test("くっついた船のマスと、多すぎる行の数字を違反として示すこと", () => {
-      const violated = screen
-        .getAllByRole("button")
-        .filter((button) => button.hasAttribute("data-violated"))
+    test("くっついた2隻の触れ合う点に印を付け、当たる船のマスに伝えること", () => {
+      const touchingMarks = getBoard().querySelectorAll(
+        '[data-violation-mark="touching"]',
+      );
+      const violatingCells = screen
+        .getAllByRole("button", { name: /決まりに反している/ })
+        .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
+
+      expect(touchingMarks).toHaveLength(1);
+      expect(violatingCells).toEqual(["1行1列", "1行2列", "2行3列"]);
+    });
+
+    test("船が多すぎる行と列の数字を、多いと伝えること", () => {
+      const overfilled = screen
+        .getAllByRole("button", { name: /船が多い/ })
         .map((button) => button.getAttribute("aria-label"));
 
-      expect(violated).toEqual([
-        "3列目の数字 0",
-        "1行2列 船",
-        "2行目の数字 0",
-        "2行3列 船",
+      expect(overfilled).toEqual([
+        "3列目の数字 0 船が多い",
+        "2行目の数字 0 船が多い",
       ]);
+    });
+  });
+
+  describe("いちばん長い船より長く続けた盤面の場合", () => {
+    beforeEach(() => {
+      renderBoard(initialMarks.with(1, "ship").with(2, "ship"));
+    });
+
+    test("続いたマスの数を、長すぎる船に添えること", () => {
+      const lengths = Array.from(
+        getBoard().querySelectorAll('[data-violation-mark="overlong"]'),
+        (mark) => mark.textContent,
+      );
+
+      expect(lengths).toEqual(["3"]);
     });
   });
 });

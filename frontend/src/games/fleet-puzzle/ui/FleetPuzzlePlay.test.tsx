@@ -34,7 +34,7 @@ describe("FleetPuzzlePlay", () => {
     onTraceStroke: vi.fn(),
     onEndStroke: vi.fn(),
     onCancelStroke: vi.fn(),
-    onFillLineWater: vi.fn(),
+    onPressLine: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),
@@ -56,6 +56,8 @@ describe("FleetPuzzlePlay", () => {
         difficulty="1"
         board={board}
         marks={marks}
+        settledMarks={marks}
+        operation={null}
         progress={progress}
         canUndo
         canRestart
@@ -89,13 +91,13 @@ describe("FleetPuzzlePlay", () => {
         .getAllByRole("listitem")
         .map((ship) => ship.getAttribute("aria-label"));
 
-      expect(ships).toEqual(["2マスの船 見つけた", "1マスの船"]);
+      expect(ships).toEqual(["2マスの船 1隻中1隻", "1マスの船 1隻中0隻"]);
     });
 
     test("数字を押すと、その行や列を海で埋める操作を通知すること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "2行目の数字 0" }));
+      fireEvent.click(screen.getByRole("button", { name: /^2行目の数字 0/ }));
 
-      expect(callbacks.onFillLineWater).toHaveBeenCalledWith({
+      expect(callbacks.onPressLine).toHaveBeenCalledWith({
         axis: "row",
         index: 1,
       });

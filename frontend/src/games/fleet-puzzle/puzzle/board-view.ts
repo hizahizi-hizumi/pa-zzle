@@ -1,11 +1,13 @@
 import {
   type FleetPuzzleBoard,
   type FleetPuzzleDirection,
+  type FleetPuzzleGiven,
   type FleetPuzzleLine,
   type FleetPuzzleMark,
   type FleetPuzzleMarks,
   getFleetPuzzleLineClue,
   getFleetPuzzleNeighborCell,
+  listFleetPuzzleLineCells,
   listFleetPuzzleLines,
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
@@ -14,83 +16,138 @@ import {
   type FleetPuzzleFleetCount,
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
+  readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
   type FleetPuzzleReadShape,
   fleetPuzzleDirections,
+  listFleetPuzzleConnectedShipCells,
+  listFleetPuzzleShips,
   readFleetPuzzleShipShapes,
 } from "@/games/fleet-puzzle/puzzle/ships";
 
-/** 船のマスの形と、船のマスが隣り合う向き。 */
 export type FleetPuzzleShipCellView = {
   shape: FleetPuzzleReadShape;
+  /** 船のマスが隣り合う向き。 */
   connectedSides: readonly FleetPuzzleDirection[];
+  /** 両端が決まり、一覧の船として見つかった船のマス。 */
+  found: boolean;
+  /** くっつき・長すぎる船・多すぎる船のどれかに当たる船のマス。 */
+  violating: boolean;
 };
 
 export type FleetPuzzleCellView = {
-  given: boolean;
+  given: FleetPuzzleGiven | null;
   mark: FleetPuzzleMark;
   ship: FleetPuzzleShipCellView | null;
-  /** くっつき・長すぎる船・多すぎる船のどれかに当たる。 */
-  violating: boolean;
 };
 
 export type FleetPuzzleLineView = {
   line: FleetPuzzleLine;
   clue: number;
   state: FleetPuzzleClueState;
+  /** 数字を押すと海になる空白が残っている。 */
+  fillable: boolean;
+};
+
+export type FleetPuzzleFleetView = FleetPuzzleFleetCount & {
+  /** 盤面に、この長さの船が多すぎるか、いちばん長いこの長さより長い船がある。 */
+  violated: boolean;
 };
 
 export type FleetPuzzleBoardView = {
   size: number;
   cells: readonly FleetPuzzleCellView[];
   lines: readonly FleetPuzzleLineView[];
-  fleet: readonly FleetPuzzleFleetCount[];
+  fleet: readonly FleetPuzzleFleetView[];
+  touchingPairs: readonly (readonly [number, number])[];
+  overlongRuns: readonly (readonly number[])[];
 };
 
+/**
+ * 海へ進める途中で通る船に知らせを反応させないため、知らせは `settledMarks` から、置いてある物は `marks` から読む。
+ */
 export function createFleetPuzzleBoardView(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
+  settledMarks: FleetPuzzleMarks = marks,
 ): FleetPuzzleBoardView {
-  const shapes = readFleetPuzzleShipShapes(board, marks);
-  const { touchingCellIndices, overlongRuns, surplusShips } =
-    findFleetPuzzleRuleViolations(board, marks);
-  const violating = new Set([
-    ...touchingCellIndices,
-    ...overlongRuns.flat(),
-    ...surplusShips.flat(),
-  ]);
+  const { size } = board;
+  const impliedWater = readFleetPuzzleImpliedWater(board, settledMarks);
+  const shapes = readFleetPuzzleShipShapes(
+    board,
+    marks.map(
+      (mark, cellIndex) =>
+        mark ?? (impliedWater[cellIndex] === "water" ? "water" : null),
+    ),
+  );
+  const violations = findFleetPuzzleRuleViolations(board, settledMarks);
+  const violatingCells = new Set(
+    [
+      ...violations.touchingPairs,
+      ...violations.overlongRuns,
+      ...violations.surplusShips,
+    ]
+      .flat()
+      .flatMap((cellIndex) =>
+        listFleetPuzzleConnectedShipCells(size, settledMarks, cellIndex),
+      ),
+  );
+  const foundCells = new Set(
+    listFleetPuzzleShips(board, impliedWater)
+      .filter(({ complete }) => complete)
+      .flatMap(({ cellIndices }) => cellIndices),
+  );
+  const surplusLengths = new Set(
+    violations.surplusShips.map(({ length }) => length),
+  );
+  const longestLength = Math.max(...board.fleet);
 
   function listConnectedSides(cellIndex: number): FleetPuzzleDirection[] {
     return fleetPuzzleDirections.filter(function isConnected(direction) {
-      const neighbor = getFleetPuzzleNeighborCell(
-        board.size,
-        cellIndex,
-        direction,
-      );
+      const neighbor = getFleetPuzzleNeighborCell(size, cellIndex, direction);
       return neighbor !== null && marks[neighbor] === "ship";
     });
   }
 
   return {
-    size: board.size,
+    size,
     cells: marks.map(function createCellView(mark, cellIndex) {
       const shape = shapes[cellIndex] ?? null;
       return {
-        given: board.givens[cellIndex] !== null,
+        given: board.givens[cellIndex] ?? null,
         mark,
         ship:
           shape === null
             ? null
-            : { shape, connectedSides: listConnectedSides(cellIndex) },
-        violating: violating.has(cellIndex),
+            : {
+                shape,
+                connectedSides: listConnectedSides(cellIndex),
+                found: foundCells.has(cellIndex),
+                violating: violatingCells.has(cellIndex),
+              },
       };
     }),
-    lines: listFleetPuzzleLines(board.size).map((line) => ({
-      line,
-      clue: getFleetPuzzleLineClue(board, line),
-      state: getFleetPuzzleClueState(board, marks, line),
+    lines: listFleetPuzzleLines(size).map(function createLineView(line) {
+      const state = getFleetPuzzleClueState(board, settledMarks, line);
+      return {
+        line,
+        clue: getFleetPuzzleLineClue(board, line),
+        state,
+        fillable:
+          state === "exact" &&
+          listFleetPuzzleLineCells(size, line).some(
+            (cellIndex) => marks[cellIndex] === null,
+          ),
+      };
+    }),
+    fleet: countFleetPuzzleFleet(board, settledMarks).map((count) => ({
+      ...count,
+      violated:
+        surplusLengths.has(count.length) ||
+        (count.length === longestLength && violations.overlongRuns.length > 0),
     })),
-    fleet: countFleetPuzzleFleet(board, marks),
+    touchingPairs: violations.touchingPairs,
+    overlongRuns: violations.overlongRuns,
   };
 }

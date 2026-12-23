@@ -12,8 +12,12 @@ describe("FleetPuzzleClearAnimation", () => {
 
   function renderAnimation(active: boolean) {
     render(
-      <FleetPuzzleClearAnimation active={active} onComplete={onComplete}>
-        <span data-ship="" />
+      <FleetPuzzleClearAnimation
+        active={active}
+        stepCount={1}
+        onComplete={onComplete}
+      >
+        <span />
       </FleetPuzzleClearAnimation>,
     );
   }

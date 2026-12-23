@@ -32,7 +32,7 @@ export const goalFigure = createFigure(
 
 export const clueFigures = {
   exact: createFigure(threeCellBoard, ["##~", "~~~", "~~#"]),
-  over: createFigure(threeCellBoard, ["##~", "~~~", "#.#"]),
+  over: createFigure("3x3|211|211|211|.........", ["##.", "...", "#~#"]),
 } as const;
 
 export const apartFigures = {
