@@ -57,6 +57,7 @@ import {
   KOTOBA_ATE_WORD_LENGTH,
   type KotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/word";
+import { KOTOBA_ATE_TUTORIAL_WORDS } from "@/games/kotoba-ate/tutorial/tutorial";
 import {
   howToPlayWords,
   reservedHowToPlayWords,
@@ -127,6 +128,11 @@ const studiedAnswersPath = fileURLToPath(
     import.meta.url,
   ),
 );
+
+const guideWords: ReadonlySet<KotobaAteWord> = new Set([
+  ...howToPlayWords,
+  ...KOTOBA_ATE_TUTORIAL_WORDS,
+]);
 
 const levels = difficultyLevels.map(({ id }) => id);
 
@@ -622,8 +628,8 @@ function verifyEntry(
         isInNumericRange(lookalikeCount, criteria.lookalikeCount),
     ],
     [
-      "遊び方の例の言葉を使わない",
-      !howToPlayWords.has(entry.opener) && !howToPlayWords.has(entry.answer),
+      "遊び方とチュートリアルの言葉を使わない",
+      [entry.opener, entry.answer].every((word) => !guideWords.has(word)),
     ],
   ];
   return {
