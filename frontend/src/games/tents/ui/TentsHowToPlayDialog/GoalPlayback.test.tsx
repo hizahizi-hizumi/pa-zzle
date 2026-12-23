@@ -55,7 +55,9 @@ function playUntilCelebration(): void {
 
 function countPitchAnimations(): number {
   return animate.mock.contexts.filter((element) =>
-    (element as Element).matches("[data-pitched]"),
+    (element as Element).matches(
+      '[data-pitched] > svg [data-tent-part="cloth"]',
+    ),
   ).length;
 }
 

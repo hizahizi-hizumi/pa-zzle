@@ -10,9 +10,9 @@ import {
 } from "react";
 
 import {
-  DUSK_DURATION_MS,
   EMBER_DURATION_MS,
   getClearFinishOffsetMs,
+  getDuskTiming,
   LIGHT_DURATION_MS,
   LIGHT_PEAK_OFFSET,
 } from "@/games/tents/ui/board/clear/clear-timing";
@@ -20,7 +20,7 @@ import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type TentsClearAnimationProps = {
   active: boolean;
-  stepCount: number;
+  tentCount: number;
   /** 渡すと、盤面を押すかキーで、演出を最後の姿まで飛ばせる。飛ばしたときに、残りの音を止めるために呼ぶ。 */
   onSkip?: () => void;
   onComplete: () => void;
@@ -32,10 +32,23 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
 const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
-// 動きは終わった後に残さない。最後の姿は、完成した盤面（`data-completed`）の見た目と同じにする。
-const duskKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+// 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
+const duskKeyframes: Keyframe[] = [
+  { clipPath: "inset(0 0 100% 0)" },
+  { clipPath: "inset(0)" },
+];
 
-/** 灯りがともってから、木との組の線を出す。 */
+/** 前の灯りがともった後、続けてともる1つの灯り。`offset` は灯りの動きの中の時刻。 */
+function lightUpAt(offset: number): Keyframe[] {
+  return [
+    { opacity: 0 },
+    { opacity: 0, offset },
+    { opacity: 1, offset: offset + 0.08 },
+    { opacity: 1 },
+  ];
+}
+
+/** テントに灯りがともり、ロープが組の木へ伸びて下げた灯りが順にともり、最後に木が照らされる。 */
 const lightKeyframesByPart = {
   lantern: [
     { opacity: 0 },
@@ -47,16 +60,22 @@ const lightKeyframesByPart = {
     { opacity: 1, transform: "scale(1.15)", offset: LIGHT_PEAK_OFFSET },
     { opacity: 1, transform: "scale(1)" },
   ],
-  pair: [
-    { opacity: 0 },
-    { opacity: 0, offset: LIGHT_PEAK_OFFSET },
-    { opacity: 1 },
+  rope: [
+    { strokeDashoffset: 1.05 },
+    { strokeDashoffset: 1.05, offset: LIGHT_PEAK_OFFSET },
+    { strokeDashoffset: 0, offset: 0.8 },
+    { strokeDashoffset: 0 },
   ],
+  "bulb-0": lightUpAt(0.42),
+  "bulb-1": lightUpAt(0.56),
+  "bulb-2": lightUpAt(0.7),
+  // 最後の濃さは、木に付けた `opacity` に任せる。
+  tree: [{ opacity: 0 }, { opacity: 0, offset: 0.72 }, {}],
 } as const satisfies Record<string, Keyframe[]>;
 
 const emberKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
-  { transform: "scale(1.3)", offset: 0.35 },
+  { transform: "scale(1.2)", offset: 0.35 },
   { transform: "scale(1)" },
 ];
 
@@ -64,7 +83,7 @@ function listParts(container: HTMLElement, part: string): Element[] {
   return Array.from(container.querySelectorAll(`[data-clear-part="${part}"]`));
 }
 
-function animateParts(container: HTMLElement, stepCount: number): Animation[] {
+function animateParts(container: HTMLElement, tentCount: number): Animation[] {
   function animate(
     element: Element,
     keyframes: readonly Keyframe[],
@@ -80,7 +99,8 @@ function animateParts(container: HTMLElement, stepCount: number): Animation[] {
   return [
     ...listParts(container, "dusk").flatMap((element) =>
       animate(element, duskKeyframes, {
-        duration: DUSK_DURATION_MS,
+        ...getDuskTiming(element.getBoundingClientRect(), window.innerHeight),
+        easing: "linear",
         fill: "backwards",
       }),
     ),
@@ -96,7 +116,7 @@ function animateParts(container: HTMLElement, stepCount: number): Animation[] {
     ...listParts(container, "glow").flatMap((element) =>
       animate(element, emberKeyframes, {
         duration: EMBER_DURATION_MS,
-        delay: getClearFinishOffsetMs(stepCount),
+        delay: getClearFinishOffsetMs(tentCount),
       }),
     ),
   ];
@@ -104,7 +124,7 @@ function animateParts(container: HTMLElement, stepCount: number): Animation[] {
 
 type ClearRunProps = Pick<
   TentsClearAnimationProps,
-  "stepCount" | "onSkip" | "onComplete"
+  "tentCount" | "onSkip" | "onComplete"
 > & {
   containerRef: RefObject<HTMLDivElement | null>;
 };
@@ -112,7 +132,7 @@ type ClearRunProps = Pick<
 /** 演出が流れている間だけ置く。 */
 function ClearRun({
   containerRef,
-  stepCount,
+  tentCount,
   onSkip,
   onComplete,
 }: ClearRunProps) {
@@ -128,14 +148,14 @@ function ClearRun({
     const container = containerRef.current;
     return playAnimations({
       animate() {
-        return container ? animateParts(container, stepCount) : [];
+        return container ? animateParts(container, tentCount) : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-  }, [containerRef, skipped, stepCount, onComplete]);
+  }, [containerRef, skipped, tentCount, onComplete]);
 
   function skip(): void {
     if (!skipped) {
@@ -194,10 +214,10 @@ function ClearRun({
   );
 }
 
-/** 日が暮れ、テントに上の行から段ごとに灯りがともって木との組の線が出て、最後にそろって明るくなる。 */
+/** 日が上から暮れ、テントに上の行から段ごとに灯りがともって組の木まで灯りが渡り、最後にそろって明るくなる。 */
 export function TentsClearAnimation({
   active,
-  stepCount,
+  tentCount,
   onSkip,
   onComplete,
   children,
@@ -212,7 +232,7 @@ export function TentsClearAnimation({
       {active && (
         <ClearRun
           containerRef={containerRef}
-          stepCount={stepCount}
+          tentCount={tentCount}
           onSkip={onSkip}
           onComplete={onComplete}
         />

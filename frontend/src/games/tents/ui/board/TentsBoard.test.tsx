@@ -72,6 +72,45 @@ describe("TentsBoard", () => {
     );
   }
 
+  describe("木を押した場合", () => {
+    const animate = vi.fn();
+
+    beforeEach(() => {
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    const answerCases = [
+      ["動きを減らさない設定では、枝を揺らす", false, "[data-tree-standing]"],
+      ["動きを減らす設定では、マスの色を変える", true, "[data-press-mark]"],
+    ] as const;
+
+    test.each(answerCases)(
+      "%s ことで返し、押したことを通知すること",
+      (_, reduced, selector) => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: reduced })),
+        );
+        const onPressTree = vi.fn();
+        renderBoard({ onPressTree });
+
+        fireEvent.click(getCell(/^1行1列/), { detail: 0 });
+
+        const answered = animate.mock.contexts.map((element) =>
+          (element as Element).matches(selector),
+        );
+        expect(answered).not.toEqual([]);
+        expect(answered).not.toContain(false);
+        expect(onPressTree).toHaveBeenCalledOnce();
+      },
+    );
+  });
+
   test("外の数字を出さない盤面では、マスだけを描くこと", () => {
     renderBoard({ lineNumbers: "hidden" });
 
@@ -219,10 +258,10 @@ describe("TentsBoard", () => {
       expect(overlaid).toEqual([4]);
     });
 
-    test("木とテントの組の線を見せないこと", () => {
-      const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
+    test("木とテントの組のロープを見せないこと", () => {
+      const ropes = getBoard().querySelectorAll('[data-clear-part="rope"]');
 
-      expect(pairs).toHaveLength(0);
+      expect(ropes).toHaveLength(0);
     });
   });
 
@@ -366,10 +405,10 @@ describe("TentsBoard", () => {
       expect(exact).toEqual(Array(6).fill(true));
     });
 
-    test("木とテントの組ごとに1本の線を見せること", () => {
-      const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
+    test("木とテントの組ごとに1本のロープを見せること", () => {
+      const ropes = getBoard().querySelectorAll('[data-clear-part="rope"]');
 
-      expect(pairs).toHaveLength(2);
+      expect(ropes).toHaveLength(2);
     });
   });
 });

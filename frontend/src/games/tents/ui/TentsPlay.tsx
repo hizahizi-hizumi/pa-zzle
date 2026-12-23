@@ -14,13 +14,16 @@ import type {
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
-import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
 import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
-import { useTentsSoundEffects } from "@/games/tents/ui/use-tents-sound-effects";
+import { useDuskSkip } from "@/games/tents/ui/use-dusk-skip";
+import {
+  playTreeRustleSound,
+  useTentsSoundEffects,
+} from "@/games/tents/ui/use-tents-sound-effects";
 
 type TentsPlayProps = GamePlayScreenProps<TentsDifficulty, TentsResult> &
   RestartableGamePlayScreenProps &
@@ -62,21 +65,24 @@ export function TentsPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TentsPlayProps) {
-  const clearStepCount = getTentsClearStepCount(
-    board.cells.filter(({ square }) => square === "tree").length,
-  );
-  const stopClearSound = useTentsSoundEffects(
-    operation,
-    progress,
-    clearStepCount,
-  );
+  const tentCount = board.cells.filter(
+    ({ square }) => square === "tree",
+  ).length;
+  const cleared = progress !== "playing";
+  const { duskSkipped, skipDusk } = useDuskSkip(cleared);
+  const stopClearSound = useTentsSoundEffects(operation, progress, tentCount);
+
+  function handleClearSkip() {
+    stopClearSound();
+    skipDusk();
+  }
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
       title={TENTS_DISPLAY_NAME}
-      background={<TentsGround />}
+      background={<TentsGround dusk={cleared} duskSkipped={duskSkipped} />}
       metrics={[
         {
           type: "count",
@@ -110,16 +116,17 @@ export function TentsPlay({
         <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
           <TentsClearAnimation
             active={progress === "clearing"}
-            stepCount={clearStepCount}
-            onSkip={stopClearSound}
+            tentCount={tentCount}
+            onSkip={handleClearSkip}
             onComplete={onClearAnimationComplete}
           >
             <TentsBoard
               board={board}
               operation={operation}
-              completed={progress !== "playing"}
-              interactionDisabled={progress !== "playing"}
+              completed={cleared}
+              interactionDisabled={cleared}
               onCycleCell={onCycleCell}
+              onPressTree={playTreeRustleSound}
               onPlaceCell={onPlaceCell}
               onSweepGrass={onSweepGrass}
               onSweepEnd={onSweepEnd}

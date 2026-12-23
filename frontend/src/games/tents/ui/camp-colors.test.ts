@@ -44,15 +44,15 @@ function getContrastRatio(foreground: string, background: string): number {
 describe("campColors", () => {
   const cases = [
     ["外の数字と野原", "number", "meadow", 7],
-    ["多すぎる外の数字と野原", "violated", "meadow", 3],
-    ["木と木の地", "canopy", "tree-soil", 3],
+    ["多すぎる外の数字・赤い木と野原", "violated", "meadow", 3],
+    ["木と野原", "canopy", "meadow", 3],
     ["テントの陰と空き地", "tent-shade", "soil", 3],
     ["テントの入口と幕", "tent-door", "tent", 3],
     ["赤いテントと空き地", "violated", "soil", 3],
-    ["赤い木と木の地", "violated", "tree-soil", 3],
-    ["草の葉と草の地", "grass-blade", "grass-soil", 2.5],
-    ["灯りと夜の地面", "lantern", "dusk", 7],
-    ["組の点線と夜の地面", "pair", "dusk", 7],
+    ["草の葉と野原", "grass-blade", "meadow", 2.5],
+    ["外の数字と宵の野原", "number", "twilight", 7],
+    ["灯ったテントと夜の地面", "lit-tent", "night", 7],
+    ["ロープの灯りと夜の地面", "lamp", "night", 7],
     ["押したマスと空き地", "press", "soil", 1.3],
   ] as const;
 

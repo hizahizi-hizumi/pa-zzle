@@ -41,7 +41,7 @@ describe("TentsClearAnimation", () => {
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
       render(
-        <TentsClearAnimation active stepCount={1} onComplete={onComplete}>
+        <TentsClearAnimation active tentCount={1} onComplete={onComplete}>
           <span data-clear-part="lantern" data-clear-delay={0} />
         </TentsClearAnimation>,
       );
@@ -88,7 +88,7 @@ describe("TentsClearAnimation", () => {
       render(
         <TentsClearAnimation
           active
-          stepCount={1}
+          tentCount={1}
           onSkip={onSkip}
           onComplete={onComplete}
         >
@@ -166,7 +166,7 @@ describe("TentsClearAnimation", () => {
       render(
         <TentsClearAnimation
           active={false}
-          stepCount={1}
+          tentCount={1}
           onComplete={onComplete}
         >
           <span data-clear-part="lantern" data-clear-delay={0} />

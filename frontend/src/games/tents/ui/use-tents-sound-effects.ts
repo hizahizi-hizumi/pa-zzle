@@ -11,7 +11,9 @@ import clearStepSoundUrl from "@/games/tents/assets/sounds/clear-step.flac";
 import emptiedSoundUrl from "@/games/tents/assets/sounds/emptied.flac";
 import grassGrownSoundUrl from "@/games/tents/assets/sounds/grass-grown.flac";
 import tentPitchedSoundUrl from "@/games/tents/assets/sounds/tent-pitched.flac";
+import treeRustledSoundUrl from "@/games/tents/assets/sounds/tree-rustled.flac";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
+import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import {
   getClearFinishOffsetMs,
   getClearStepPeakMs,
@@ -29,11 +31,13 @@ const operationSounds = {
   emptied: defineSoundEffect(emptiedSoundUrl),
 } as const satisfies Record<TentsOperation["type"], SoundEffect>;
 
+const treeRustledSound = defineSoundEffect(treeRustledSoundUrl);
 const clearStepSound = defineSoundEffect(clearStepSoundUrl);
 const clearChordSound = defineSoundEffect(clearChordSoundUrl);
 
 const tentsSounds: readonly SoundEffect[] = [
   ...Object.values(operationSounds),
+  treeRustledSound,
   clearStepSound,
   clearChordSound,
 ];
@@ -47,6 +51,11 @@ function playOperationSound(operation: TentsOperation) {
   });
 }
 
+/** 何も置けない木を押したことを、枝の揺れに添えて返す。 */
+export function playTreeRustleSound() {
+  playSound(treeRustledSound, { variation: REPEATED_SOUND_VARIATION });
+}
+
 function playClearChord() {
   playSound(clearChordSound);
 }
@@ -55,7 +64,7 @@ function playClearChord() {
 export function useTentsSoundEffects(
   operation: TentsOperation | null,
   progress: GameProgress,
-  clearStepCount: number,
+  tentCount: number,
 ): () => void {
   const clearSoundTimersRef = useRef<number[]>([]);
 
@@ -66,19 +75,18 @@ export function useTentsSoundEffects(
     // 演出を飛ばしたら残りを止められるよう、鳴らす時刻まで待ってから鳴らす。
     function playClearSound() {
       clearSoundTimersRef.current = [
-        ...Array.from({ length: clearStepCount }, (_, step) =>
-          window.setTimeout(
-            () =>
-              playSound(clearStepSound, {
-                playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
-              }),
-            getClearStepPeakMs(step),
-          ),
+        ...Array.from(
+          { length: getTentsClearStepCount(tentCount) },
+          (_, step) =>
+            window.setTimeout(
+              () =>
+                playSound(clearStepSound, {
+                  playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
+                }),
+              getClearStepPeakMs(step),
+            ),
         ),
-        window.setTimeout(
-          playClearChord,
-          getClearFinishOffsetMs(clearStepCount),
-        ),
+        window.setTimeout(playClearChord, getClearFinishOffsetMs(tentCount)),
       ];
     },
     {

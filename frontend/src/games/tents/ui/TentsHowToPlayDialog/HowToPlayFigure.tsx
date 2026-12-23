@@ -102,6 +102,13 @@ export function HowToPlayFigure({
     numbered && "rounded-sm bg-(--camp-meadow)",
     size === "example" && exampleCells[lineNumbers],
   );
+  const twilight = numbered && completed && (
+    <span
+      aria-hidden="true"
+      data-clear-part="dusk"
+      className="absolute inset-0 rounded-sm bg-(--camp-twilight)"
+    />
+  );
   const board = (
     <TentsBoard
       board={view}
@@ -121,6 +128,7 @@ export function HowToPlayFigure({
   if (label === undefined) {
     return (
       <div className={className} style={style}>
+        {twilight}
         <div className="relative size-full">
           {board}
           {overlay}
@@ -130,6 +138,7 @@ export function HowToPlayFigure({
   }
   return (
     <div role="img" aria-label={label} className={className} style={style}>
+      {twilight}
       <div aria-hidden="true" inert className="relative size-full">
         {board}
         {overlay}
