@@ -136,6 +136,27 @@ describe("KotobaAteKeyboard", () => {
     },
   );
 
+  describe("入力を止めている場合", () => {
+    beforeEach(() => {
+      renderKeyboard({ draft: "かきくけ", interactionDisabled: true });
+    });
+
+    test.each([/^か/, /^消す$/, /^決定$/])(
+      "「%s」のキーに触れて離しても受けないこと",
+      (name) => {
+        const key = getKey(name);
+        fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
+        fireEvent.pointerUp(key, { pointerId: 1, pointerType: "touch" });
+
+        const calls = [onPressKana, onErase, onSubmit].flatMap(
+          ({ mock }) => mock.calls,
+        );
+
+        expect(calls).toEqual([]);
+      },
+    );
+  });
+
   describe("「消す」を押し続けた場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

@@ -17,8 +17,19 @@ export type KeyPressHandlers = {
   onClick: (event: ReactMouseEvent<HTMLElement>) => void;
 };
 
+// 押せないボタンにも、ポインターの知らせは届く。
+function isDisabled({ currentTarget }: ReactPointerEvent<HTMLElement>) {
+  return currentTarget.matches(":disabled");
+}
+
 function isPressingButton(event: ReactPointerEvent<HTMLElement>): boolean {
-  return event.pointerType !== "mouse" || event.button === 0;
+  return (
+    !isDisabled(event) && (event.pointerType !== "mouse" || event.button === 0)
+  );
+}
+
+function isReleasedInside(event: ReactPointerEvent<HTMLElement>): boolean {
+  return !isDisabled(event) && isInsideElement(event);
 }
 
 // 画面のキーを押した後の Enter が、そのキーではなく決定に届くようにする。
@@ -62,7 +73,7 @@ export function useReleaseHandlers(onPress: () => void): KeyPressHandlers {
     onPointerUp(event) {
       const pressed = pressedPointerIdRef.current === event.pointerId;
       pressedPointerIdRef.current = null;
-      if (pressed && isInsideElement(event)) {
+      if (pressed && isReleasedInside(event)) {
         onPress();
       }
     },
@@ -114,7 +125,7 @@ export function useRepeatingHandlers(
       }
     },
     onPointerUp(event) {
-      if (held && !pressedRef.current && isInsideElement(event)) {
+      if (held && !pressedRef.current && isReleasedInside(event)) {
         onPress();
       }
       setHeld(false);
