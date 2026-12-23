@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
+import {
+  createFleetPuzzleLineOperation,
+  createFleetPuzzleStrokeOperation,
+  type FleetPuzzleOperation,
+} from "@/games/fleet-puzzle/play/operation";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import type {
   FleetPuzzleProblemIdentity,
@@ -11,10 +16,8 @@ import { selectFleetPuzzleProblemForDifficulty } from "@/games/fleet-puzzle/prob
 import type {
   FleetPuzzleBoard,
   FleetPuzzleLine,
-  FleetPuzzleMark,
   FleetPuzzleMarks,
 } from "@/games/fleet-puzzle/puzzle/board";
-import { getFleetPuzzleClueState } from "@/games/fleet-puzzle/puzzle/rules";
 import { paintFleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   calculateFleetPuzzlePlayScore,
@@ -53,28 +56,6 @@ import {
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
-
-/**
- * 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。`cellIndices` は、その操作で変わったマス。
- * `line-rejected` は、船の数が合っていない数字を押したこと。盤面は変わらない。
- */
-export type FleetPuzzleOperation = { id: number } & (
-  | {
-      type: "ship-placed" | "water-placed" | "emptied";
-      cellIndices: readonly number[];
-    }
-  | {
-      type: "line-filled";
-      line: FleetPuzzleLine;
-      cellIndices: readonly number[];
-    }
-  | { type: "line-rejected"; line: FleetPuzzleLine }
-);
-
-type FleetPuzzlePaintOperation = Extract<
-  FleetPuzzleOperation,
-  { type: "ship-placed" | "water-placed" | "emptied" }
->;
 
 export type FleetPuzzleResult = FleetPuzzleSessionResult & {
   workload: FleetPuzzleSolveWorkload;
@@ -132,41 +113,6 @@ type FleetPuzzlePlayState = {
   unsettledCellIndex: number | null;
   operation: FleetPuzzleOperation | null;
 };
-
-const operationTypeByMark = {
-  ship: "ship-placed",
-  water: "water-placed",
-} as const satisfies Record<
-  Exclude<FleetPuzzleMark, null>,
-  FleetPuzzlePaintOperation["type"]
->;
-
-function listChangedCells(
-  before: FleetPuzzleMarks,
-  after: FleetPuzzleMarks,
-): number[] {
-  return after.flatMap((mark, cellIndex) =>
-    mark === before[cellIndex] ? [] : [cellIndex],
-  );
-}
-
-/** 1回の操作で変わったマスは、どれも同じ状態になる。 */
-export function createFleetPuzzlePaintOperation(
-  id: number,
-  marks: FleetPuzzleMarks,
-  cellIndices: readonly number[],
-): FleetPuzzlePaintOperation | null {
-  const [firstCellIndex] = cellIndices;
-  if (firstCellIndex === undefined) {
-    return null;
-  }
-  const mark = marks[firstCellIndex] ?? null;
-  return {
-    id,
-    type: mark === null ? "emptied" : operationTypeByMark[mark],
-    cellIndices,
-  };
-}
 
 function createPlayState(
   { problem, identity, workload }: FleetPuzzlePooledProblem,
@@ -250,20 +196,14 @@ function traceStroke(
   }
 
   const next = { ...state, strokeCellIndices: cellIndices };
-  const marks = getShownMarks(next);
-  const paintedCells = new Set(
-    listChangedCells(state.session.puzzleState, marks),
-  );
-  // なぞりを縮めて元へ戻ったマスは、塗る操作ではないので知らせない。
-  const newlyPaintedCells = listChangedCells(
-    getShownMarks(state),
-    marks,
-  ).filter((cellIndex) => paintedCells.has(cellIndex));
   return {
     ...next,
     operation:
-      createFleetPuzzlePaintOperation(operationId, marks, newlyPaintedCells) ??
-      state.operation,
+      createFleetPuzzleStrokeOperation(operationId, {
+        start: state.session.puzzleState,
+        before: getShownMarks(state),
+        after: getShownMarks(next),
+      }) ?? state.operation,
   };
 }
 
@@ -306,30 +246,19 @@ function pressLine(
     return state;
   }
 
-  const { board } = state.session.problem;
-  const before = state.session.puzzleState;
-  if (getFleetPuzzleClueState(board, before, line) !== "exact") {
-    return {
-      ...state,
-      operation: { id: operationId, type: "line-rejected", line },
-    };
-  }
-
   const next = applyPlaySession(
     state,
     fillFleetPuzzleSessionLineWater(state.session, line),
   );
-  return next === state
-    ? state
-    : {
-        ...next,
-        operation: {
-          id: operationId,
-          type: "line-filled",
-          line,
-          cellIndices: listChangedCells(before, next.session.puzzleState),
-        },
-      };
+  return {
+    ...next,
+    operation:
+      createFleetPuzzleLineOperation(operationId, state.session.problem.board, {
+        line,
+        before: state.session.puzzleState,
+        after: next.session.puzzleState,
+      }) ?? state.operation,
+  };
 }
 
 function replaceSession(

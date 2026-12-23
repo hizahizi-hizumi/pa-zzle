@@ -1,4 +1,4 @@
-import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {

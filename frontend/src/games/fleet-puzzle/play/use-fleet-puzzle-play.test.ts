@@ -3,7 +3,6 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
   _private,
-  createFleetPuzzlePaintOperation,
   useFleetPuzzlePlay,
 } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import { selectFleetPuzzleProblemForDifficulty } from "@/games/fleet-puzzle/problem-selection";
@@ -82,27 +81,6 @@ afterEach(() => {
   vi.useRealTimers();
   window.sessionStorage.clear();
   vi.mocked(createProblemSeed).mockReset();
-});
-
-describe("createFleetPuzzlePaintOperation", () => {
-  const marks = ["ship", "water", null] as const;
-  const cases = [
-    ["船を置いた", [0], "ship-placed"],
-    ["海を付けた", [1], "water-placed"],
-    ["空白にした", [2], "emptied"],
-  ] as const;
-
-  test.each(cases)("%s ことと、そのマスを返すこと", (_, cellIndices, type) => {
-    const operation = createFleetPuzzlePaintOperation(3, marks, cellIndices);
-
-    expect(operation).toEqual({ id: 3, type, cellIndices });
-  });
-
-  test("変わったマスが無ければ null を返すこと", () => {
-    const operation = createFleetPuzzlePaintOperation(3, marks, []);
-
-    expect(operation).toBeNull();
-  });
 });
 
 describe("useFleetPuzzlePlay", () => {

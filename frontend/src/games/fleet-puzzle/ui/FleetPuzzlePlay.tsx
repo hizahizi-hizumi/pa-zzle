@@ -2,10 +2,8 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
-import type {
-  FleetPuzzleOperation,
-  FleetPuzzleResult,
-} from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
+import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
   type FleetPuzzleLine,

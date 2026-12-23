@@ -8,7 +8,7 @@ import {
 } from "react";
 
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
-import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {

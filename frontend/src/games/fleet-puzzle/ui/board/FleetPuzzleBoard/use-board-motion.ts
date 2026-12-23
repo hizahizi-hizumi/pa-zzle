@@ -1,6 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const RIPPLE_DURATION_MS = 360;
@@ -18,6 +18,11 @@ const lineOutlineKeyframes: Keyframe[] = [
   { opacity: 0.8, offset: 0.2 },
   { opacity: 0.8, offset: 0.6 },
   { opacity: 0 },
+];
+/** 動きを減らす設定では、濃さも移り変わらせずに、押した行・列の枠だけを示す。 */
+const stillLineOutlineKeyframes: Keyframe[] = [
+  { opacity: 0.8 },
+  { opacity: 0.8 },
 ];
 const clueShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
@@ -62,6 +67,14 @@ export function useBoardMotion(
     }
     animatedOperationIdRef.current = operation.id;
     if (prefersReducedMotion()) {
+      if (operation.type === "line-rejected") {
+        animateAll(
+          container,
+          '[data-motion="line-outline"]',
+          stillLineOutlineKeyframes,
+          { duration: LINE_OUTLINE_DURATION_MS },
+        );
+      }
       return;
     }
     switch (operation.type) {
