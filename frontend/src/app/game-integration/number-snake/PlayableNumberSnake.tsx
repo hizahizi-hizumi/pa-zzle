@@ -1,0 +1,94 @@
+import { numberSnakeCatalogEntry } from "@/app/game-integration/number-snake/number-snake-catalog-entry";
+import {
+  type CompletedGamePlay,
+  usePlayableGame,
+} from "@/app/game-integration/playable-game";
+import { createNumberSnakeDiagnosticSnapshot } from "@/games/number-snake/diagnostics";
+import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
+import {
+  type NumberSnakeResult,
+  useNumberSnakePlay,
+} from "@/games/number-snake/play/use-number-snake-play";
+import { createNumberSnakePlayAttemptProgress } from "@/games/number-snake/play-attempt";
+import {
+  createNumberSnakePlayRecord,
+  numberSnakePlayRecordDefinition,
+} from "@/games/number-snake/play-record";
+import type { NumberSnakeProblemIdentity } from "@/games/number-snake/problem/problem";
+import { selectNumberSnakeProblemById } from "@/games/number-snake/problem-selection";
+import { NumberSnakeDiagnostics } from "@/games/number-snake/ui/NumberSnakeDiagnostics";
+import { NumberSnakePlay } from "@/games/number-snake/ui/NumberSnakePlay";
+import type { ProblemId } from "@/games/problem-id";
+
+type PlayableNumberSnakeProps = {
+  difficulty: NumberSnakeDifficulty;
+  problemId: ProblemId;
+};
+
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    NumberSnakeDifficulty,
+    NumberSnakeProblemIdentity,
+    NumberSnakeResult
+  >,
+) {
+  return createNumberSnakePlayRecord({
+    ...completed,
+    workload: completed.result.workload,
+  });
+}
+
+export function PlayableNumberSnake({
+  difficulty,
+  problemId,
+}: PlayableNumberSnakeProps) {
+  const requestedProblem = selectNumberSnakeProblemById(difficulty, problemId);
+  if (requestedProblem === null)
+    throw new Error("指定された問題を復元できません");
+  const play = useNumberSnakePlay(
+    difficulty,
+    requestedProblem,
+    undefined,
+    problemId,
+  );
+  const { screenProps, diagnostics } = usePlayableGame({
+    game: numberSnakeCatalogEntry,
+    play,
+    playRecordDefinition: numberSnakePlayRecordDefinition,
+    createPlayRecord,
+    createPlayAttemptProgress: createNumberSnakePlayAttemptProgress,
+    createDiagnosticSnapshot(buildRevision) {
+      return createNumberSnakeDiagnosticSnapshot({
+        difficulty,
+        problemIdentity: play.problemIdentity,
+        buildRevision,
+      });
+    },
+  });
+
+  return (
+    <>
+      <NumberSnakePlay
+        {...screenProps}
+        board={play.board}
+        numbers={play.numbers}
+        selectedNumber={play.selectedNumber}
+        withdrawalCount={play.withdrawalCount}
+        canUndo={play.canUndo}
+        onPressCell={play.pressCell}
+        onSelectNumber={play.selectNumber}
+        onUndo={play.undo}
+        canRestart={play.canRestart}
+        onRestart={play.restart}
+      />
+      {diagnostics.snapshot && (
+        <NumberSnakeDiagnostics
+          snapshot={diagnostics.snapshot}
+          onClose={diagnostics.close}
+        />
+      )}
+    </>
+  );
+}
+
+export const _private = { createPlayRecord };

@@ -28,6 +28,8 @@ export type Path =
   | `/puzzles/minesweeper/play/:problemId`
   | `/puzzles/nanpure`
   | `/puzzles/nanpure/play/:problemId`
+  | `/puzzles/number-snake`
+  | `/puzzles/number-snake/play/:problemId`
   | `/puzzles/nurikabe`
   | `/puzzles/nurikabe/play/:problemId`
   | `/puzzles/parking-jam`
@@ -64,6 +66,7 @@ export type Params = {
   '/puzzles/magic-square/play/:problemId': { problemId: string }
   '/puzzles/minesweeper/play/:problemId': { problemId: string }
   '/puzzles/nanpure/play/:problemId': { problemId: string }
+  '/puzzles/number-snake/play/:problemId': { problemId: string }
   '/puzzles/nurikabe/play/:problemId': { problemId: string }
   '/puzzles/parking-jam/play/:problemId': { problemId: string }
   '/puzzles/reflection/play/:problemId': { problemId: string }
