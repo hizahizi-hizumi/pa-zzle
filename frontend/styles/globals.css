@@ -12,8 +12,6 @@
      収録されない文字は Fontsource の M PLUS 2 が受け持つ。 */
   --font-ui:
     "M PLUS 2 Subset", "M PLUS 2", ui-sans-serif, system-ui, sans-serif;
-  /* 先頭はビルド時にゲーム名の文字だけを切り出したもの（vite.config.ts の nameplateFontSubsetFamily）。 */
-  --font-nameplate: "Zen Kaku Gothic New Subset", var(--font-ui);
   --spacing: 0.25rem;
   --border-width-normal: 1px;
   --border-width-strong: 2px;
