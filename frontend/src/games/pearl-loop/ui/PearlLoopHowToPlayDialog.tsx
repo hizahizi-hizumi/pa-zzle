@@ -35,6 +35,10 @@ import {
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
 import {
+  PEARL_LOOP_LINK_STALL_PHRASES,
+  PEARL_LOOP_LOOKAHEAD_LABEL,
+} from "@/games/pearl-loop/ui/score-vocabulary";
+import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -210,7 +214,7 @@ export function PearlLoopHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="輪が/長い問題や/真珠が/多い問題ほど/長くなります。/先まで/読む所が/多い問題も/長くなります。"
+            text={`輪が/長い問題や/真珠が/多い問題ほど/長くなります。/${PEARL_LOOP_LINK_STALL_PHRASES}や/${PEARL_LOOP_LOOKAHEAD_LABEL}が/多い問題も/長くなります。`}
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」・/引き直し`}

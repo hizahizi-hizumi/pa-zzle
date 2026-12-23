@@ -16,7 +16,7 @@ const problemIdentity: PearlLoopProblemIdentity = {
   conditions: { columns: 6, rows: 6 },
 };
 
-// 基準時間は 10 + 28×1 + 10×1.5 + 10×2.5 + 2×6 = 90秒。
+// 基準時間は 10 + 28×1 + 10×2 + 10×2 + 2×6 = 90秒。
 const workload = {
   threadCount: 28,
   pearlCount: 10,

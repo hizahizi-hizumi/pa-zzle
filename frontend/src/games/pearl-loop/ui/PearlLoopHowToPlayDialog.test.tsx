@@ -11,6 +11,10 @@ import {
   PEARL_LOOP_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/pearl-loop/score";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
+import {
+  PEARL_LOOP_LINK_STALL_LABEL,
+  PEARL_LOOP_LOOKAHEAD_LABEL,
+} from "@/games/pearl-loop/ui/score-vocabulary";
 
 afterEach(cleanup);
 
@@ -66,6 +70,14 @@ describe("PearlLoopHowToPlayDialog", () => {
 
     expect(boards).toHaveLength(5);
     expect(headings).toHaveLength(5);
+  });
+
+  test("採点のタブで、時間の延びる所を、結果画面の内訳と同じ呼び名で言うこと", () => {
+    const panel = openTab("採点");
+
+    expect(panel.textContent).toContain(
+      `${PEARL_LOOP_LINK_STALL_LABEL}や${PEARL_LOOP_LOOKAHEAD_LABEL}が多い問題も長くなります。`,
+    );
   });
 
   test("採点のタブで、速さの満点と0点になる時間を score.ts の値で言うこと", () => {

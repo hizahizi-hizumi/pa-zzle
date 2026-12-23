@@ -16,6 +16,10 @@ import {
   PEARL_LOOP_SPEED_PER_ROUND_MS,
   PEARL_LOOP_SPEED_PER_THREAD_MS,
 } from "@/games/pearl-loop/score";
+import {
+  PEARL_LOOP_LINK_STALL_LABEL,
+  PEARL_LOOP_LOOKAHEAD_LABEL,
+} from "@/games/pearl-loop/ui/score-vocabulary";
 
 function listSpeedFormula(
   workload: PearlLoopResult["workload"],
@@ -23,13 +27,13 @@ function listSpeedFormula(
   const { threadCount, pearlCount, roundCount, lookaheadCount } = workload;
   const stallTerms = [
     {
-      label: "つながりまで見る所",
+      label: PEARL_LOOP_LINK_STALL_LABEL,
       count: countPearlLoopLinkStalls(workload),
       unit: "回",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_LINK_STALL_MS,
     },
     {
-      label: "先を読む所",
+      label: PEARL_LOOP_LOOKAHEAD_LABEL,
       count: lookaheadCount,
       unit: "回",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS,
