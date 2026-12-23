@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
@@ -61,6 +61,8 @@ export function PackingPuzzlePieceButton({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
   const turnRef = useRef<HTMLSpanElement>(null);
+  // 回した直後も傾けたままだと、回り切っていないように見える。
+  const [tiltsOnHover, setTiltsOnHover] = useState(true);
   const carried = carriedPoint !== null;
   const shown = carried ? { ...carriedPoint, cellPx: frameCellPx } : placement;
   const box = slot ?? shown;
@@ -95,6 +97,11 @@ export function PackingPuzzlePieceButton({
         height: slot?.size ?? shape.rowCount * shown.cellPx,
       }}
       {...handlers}
+      onClick={(event) => {
+        setTiltsOnHover(false);
+        handlers.onClick(event);
+      }}
+      onPointerLeave={() => setTiltsOnHover(true)}
     >
       <span
         ref={faceRef}
@@ -107,6 +114,7 @@ export function PackingPuzzlePieceButton({
             "block transition-transform duration-(--duration-fast) motion-reduce:transition-none",
             // 押すと右へ傾いて浮き、離すと回ることを先に見せる。
             slot !== null &&
+              tiltsOnHover &&
               "motion-safe:[@media(hover:hover)]:group-hover/cookie:rotate-4",
             slot !== null &&
               pressed &&
