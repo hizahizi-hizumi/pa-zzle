@@ -87,7 +87,8 @@ const recipes: readonly Recipe[] = [
   {
     name: "tent-pitched",
     durationMs: 115,
-    loudnessDbfs: -38,
+    // ペグの低い音はスマートフォンのスピーカーではほとんど鳴らない。200Hz より上だけでも、空き地に戻す音より大きくする。
+    loudnessDbfs: -34.2,
     layers: [
       {
         kind: "noise",
