@@ -7,6 +7,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
@@ -30,6 +31,8 @@ import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersHowToPlayDialog } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog";
 import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
+import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
+import type { TutorialPhase } from "@/games/tutorial";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -53,6 +56,13 @@ type SkyscrapersTutorialProps = {
 };
 
 const goalCity = getSkyscrapersTutorialGoalCityView();
+
+const gameProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 function ignoreView(): void {}
 
@@ -163,6 +173,12 @@ export function SkyscrapersTutorial({
       }
     },
   });
+
+  useSkyscrapersSoundEffects(
+    operation,
+    gameProgressByPhase[phase],
+    SKYSCRAPERS_TUTORIAL_BOARD_SIZE,
+  );
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);

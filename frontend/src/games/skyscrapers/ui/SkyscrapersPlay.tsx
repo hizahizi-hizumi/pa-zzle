@@ -24,6 +24,7 @@ import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPa
 import { SkyscrapersMemoToggle } from "@/games/skyscrapers/ui/SkyscrapersMemoToggle";
 import { SKYSCRAPERS_RETRACTION_LABEL } from "@/games/skyscrapers/ui/score-vocabulary";
 import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
+import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 
 type SkyscrapersPlayProps = GamePlayScreenProps<
   SkyscrapersDifficulty,
@@ -98,6 +99,8 @@ export function SkyscrapersPlay({
     size: city.size,
     onCommand: handleKeyCommand,
   });
+
+  useSkyscrapersSoundEffects(operation, progress, city.size);
 
   return (
     <GamePlayFrame

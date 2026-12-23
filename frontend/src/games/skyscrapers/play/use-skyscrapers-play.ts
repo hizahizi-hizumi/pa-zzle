@@ -55,7 +55,11 @@ import {
 } from "@/games/skyscrapers/session/session";
 
 /** 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
-export type SkyscrapersOperation = { id: number } & SkyscrapersLotChange;
+export type SkyscrapersOperation = {
+  id: number;
+  /** 高さを押す操作とは別に用意した、消すキーの操作。動きは流し、音は鳴らさない。 */
+  silent?: boolean;
+} & SkyscrapersLotChange;
 
 export type SkyscrapersResult = SkyscrapersSessionResult & {
   workload: SkyscrapersSolveWorkload;
@@ -147,13 +151,14 @@ function changeLotInPlay(
     session: SkyscrapersSession,
     inputMode: SkyscrapersInputMode,
   ) => SkyscrapersSessionInput,
+  { silent = false } = {},
 ): SkyscrapersPlayState {
   const input = operate(current.session, current.inputMode);
   return input.change === null
     ? current
     : {
         ...applyPlaySession(current, input.session),
-        operation: { id: operationId, ...input.change },
+        operation: { id: operationId, silent, ...input.change },
       };
 }
 
@@ -211,8 +216,11 @@ export function useSkyscrapersPlay(
     const clearedAt = Date.now();
     const operationId = nextOperationId.current++;
     setPlay((current) =>
-      changeLotInPlay(current, operationId, (operated) =>
-        clearSkyscrapersSessionLot(operated, clearedAt),
+      changeLotInPlay(
+        current,
+        operationId,
+        (operated) => clearSkyscrapersSessionLot(operated, clearedAt),
+        { silent: true },
       ),
     );
   }, []);

@@ -15,8 +15,13 @@ const FLOOR_DURATION_MS = 260;
 const CLEAR_HOLD_MS = 700;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
-function getClearFloorOffsetMs(floor: number): number {
+export function getClearFloorOffsetMs(floor: number): number {
   return FIRST_FLOOR_OFFSET_MS + floor * FLOOR_INTERVAL_MS;
+}
+
+/** いちばん上の階がともり始めてから、街の全部がともるまで。 */
+export function getClearFinishOffsetMs(floorCount: number): number {
+  return getClearFloorOffsetMs(floorCount - 1) + FLOOR_DURATION_MS;
 }
 
 // 動きは終わった後に残さない。最後の姿は、全部建った盤面の見た目と同じにする。
@@ -73,10 +78,7 @@ export function SkyscrapersClearAnimation({
       },
       completion: {
         type: "after-duration",
-        durationMs:
-          getClearFloorOffsetMs(floorCount - 1) +
-          FLOOR_DURATION_MS +
-          CLEAR_HOLD_MS,
+        durationMs: getClearFinishOffsetMs(floorCount) + CLEAR_HOLD_MS,
       },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,

@@ -6,7 +6,6 @@ export type Point = readonly [x: number, y: number];
 export type FloorGeometry = { y: number; height: number };
 
 export type BuildingGeometry = {
-  /** いちばん低いビルを 0、いちばん高いビルを 1 とする高さの割合。 */
   tallness: number;
   left: number;
   width: number;
@@ -29,12 +28,17 @@ function interpolate(low: number, tall: number, tallness: number): number {
   return low + (tall - low) * tallness;
 }
 
+/** いちばん低いビルを 0、いちばん高いビルを 1 とする高さの割合。 */
+export function getBuildingTallness(size: number, height: number): number {
+  return size === 1 ? 1 : (height - 1) / (size - 1);
+}
+
 /** 手前の壁を正面に、屋上と右の壁を斜めに見せる。高いほど、背丈のほかに幅と数字も大きくする。 */
 export function getBuildingGeometry(
   size: number,
   height: number,
 ): BuildingGeometry {
-  const tallness = size === 1 ? 1 : (height - 1) / (size - 1);
+  const tallness = getBuildingTallness(size, height);
   const floorHeight = TALLEST_WALL_HEIGHT / size;
   const wallHeight = floorHeight * height;
   const width = interpolate(52, 66, tallness);

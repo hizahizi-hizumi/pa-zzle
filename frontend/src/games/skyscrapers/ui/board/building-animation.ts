@@ -5,23 +5,27 @@ import { prefersReducedMotion } from "@/lib/motion";
 const DROP_HEIGHT = LOT_UNITS * 0.42;
 const REBOUND_HEIGHT = LOT_UNITS * 0.045;
 
+const DROP_DURATION_MS = 210;
+/** 押してから手応えが遅れて感じられないよう、台に当たるまでを短くする。 */
+export const BUILDING_LANDING_MS = 90;
+const LANDING_OFFSET = BUILDING_LANDING_MS / DROP_DURATION_MS;
+
 /** 指でつまんだブロックを台に置く。台に当たる瞬間までは速くなり、小さく一度だけ弾む。 */
 const dropKeyframes: Keyframe[] = [
   { transform: `translateY(${-DROP_HEIGHT}px)`, easing: "ease-in" },
-  { transform: "translateY(0)", offset: 0.58, easing: "ease-out" },
+  { transform: "translateY(0)", offset: LANDING_OFFSET, easing: "ease-out" },
   {
     transform: `translateY(${-REBOUND_HEIGHT}px)`,
-    offset: 0.78,
+    offset: 0.72,
     easing: "ease-in",
   },
   { transform: "translateY(0)" },
 ];
-const DROP_DURATION_MS = 210;
 
 /** 台から離れている間の影は薄い。 */
 const shadowKeyframes: Keyframe[] = [
   { opacity: 0.15, easing: "ease-in" },
-  { opacity: 1, offset: 0.58 },
+  { opacity: 1, offset: LANDING_OFFSET },
   { opacity: 1 },
 ];
 
