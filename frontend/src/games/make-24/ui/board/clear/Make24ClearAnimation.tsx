@@ -19,6 +19,7 @@ import {
   CLEAR_TRAVEL_DURATION_MS,
   CLEAR_TRAVEL_START_MS,
 } from "@/games/make-24/ui/board/clear/clear-timing";
+import { METAL_BAR_BEVEL } from "@/games/make-24/ui/board/metal-bar";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type Make24ClearAnimationProps = {
@@ -74,13 +75,13 @@ function listIngotParts(cardIndex: number): ClearPart[] {
   ];
 }
 
-/** 鋳型の高さに縮んだ地金が、鋳型の両端まで広がるのに要る片側の幅。鋳型の幅に対する割合。 */
-const fillInset =
-  (1 -
-    (MAKE_24_INGOT_WIDTH * make24MoldRect.height) /
-      MAKE_24_INGOT_HEIGHT /
-      make24MoldRect.width) /
-  2;
+const shrunkIngotWidth =
+  (MAKE_24_INGOT_WIDTH * make24MoldRect.height) / MAKE_24_INGOT_HEIGHT;
+
+/** 鋳型の高さに縮んだ地金が、鋳型の両端まで広がるのに要る片側の幅。 */
+const fillInset = (make24MoldRect.width - shrunkIngotWidth) / 2;
+
+const barBodyWidth = make24MoldRect.width - METAL_BAR_BEVEL * 2;
 
 const fillTiming = {
   delay: CLEAR_FILL_START_MS,
@@ -98,17 +99,27 @@ const goldParts: readonly ClearPart[] = [
     timing: { duration: CLEAR_FILL_START_MS - CLEAR_HANDOVER_MS },
   },
   {
-    selector: '[data-gold-half="left"]',
+    selector: "[data-gold-bar] [data-bar-body]",
     keyframes: [
-      { transform: `translateX(${fillInset * 100}%)` },
+      {
+        transform: `scaleX(${(shrunkIngotWidth - METAL_BAR_BEVEL * 2) / barBodyWidth})`,
+      },
+      { transform: "scaleX(1)" },
+    ],
+    timing: fillTiming,
+  },
+  {
+    selector: '[data-gold-bar] [data-bar-end="left"]',
+    keyframes: [
+      { transform: `translateX(${fillInset}px)` },
       { transform: "translateX(0)" },
     ],
     timing: fillTiming,
   },
   {
-    selector: '[data-gold-half="right"]',
+    selector: '[data-gold-bar] [data-bar-end="right"]',
     keyframes: [
-      { transform: `translateX(${fillInset * -100}%)` },
+      { transform: `translateX(${-fillInset}px)` },
       { transform: "translateX(0)" },
     ],
     timing: fillTiming,
@@ -117,7 +128,7 @@ const goldParts: readonly ClearPart[] = [
     selector: "[data-gold-sheen]",
     keyframes: [
       {
-        transform: `translateX(${fillInset * 100}%) scaleX(${1 - fillInset * 2})`,
+        transform: `translateX(${(fillInset / make24MoldRect.width) * 100}%) scaleX(${shrunkIngotWidth / make24MoldRect.width})`,
       },
       { transform: "translateX(0) scaleX(1)" },
     ],
@@ -141,7 +152,7 @@ const goldParts: readonly ClearPart[] = [
     timing: fillTiming,
   },
   {
-    selector: "[data-gold-molten]",
+    selector: '[data-gold-bar] [data-bar-tone="molten"]',
     keyframes: [{ opacity: 1 }, { opacity: 0 }],
     timing: {
       delay: CLEAR_GOLD_START_MS,
