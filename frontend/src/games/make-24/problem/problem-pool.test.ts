@@ -1,4 +1,5 @@
 import { difficultyLevels } from "@/games/difficulty";
+import researchPoolReference from "@/games/make-24/problem/generation/research-pool-reference.json";
 import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import {
   assertMake24Problem,
@@ -10,6 +11,7 @@ import {
   listMake24PoolEntries,
   listMake24PoolProblemIds,
   toMake24PooledProblem,
+  toMake24PoolIdentity,
 } from "@/games/make-24/problem/problem-pool";
 import {
   createMake24Cards,
@@ -53,6 +55,17 @@ describe("問題集", () => {
 
     expect(unsolvable).toEqual([]);
   });
+
+  test.each(difficulties)(
+    "レベル %s の問題と並びが、調査と一致すること",
+    (difficulty) => {
+      const seeds = listMake24PoolEntries(difficulty).map(
+        (entry) => toMake24PoolIdentity(entry).seed,
+      );
+
+      expect(seeds).toEqual(researchPoolReference.levels[difficulty]);
+    },
+  );
 
   test("作り方を見せる遊び方とチュートリアルの例を含まないこと", () => {
     const seeds = new Set(pooled.map(({ identity }) => identity.seed));
