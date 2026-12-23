@@ -655,7 +655,12 @@ function verifyEntry(
   ];
   if (
     heldCounts.join() !== measuredCounts.join() ||
-    !Bun.deepEquals(workload, createPearlLoopSolveWorkload(analysis))
+    !Bun.deepEquals(workload, {
+      ...createPearlLoopSolveWorkload(analysis),
+      roundCount: features.roundCount,
+      stallCount: features.stallCount,
+      lookaheadCount: features.lookaheadCount,
+    })
   ) {
     failures.push(`${label}: 持っている数が、測り直した値と合わない`);
   }

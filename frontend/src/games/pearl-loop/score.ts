@@ -1,4 +1,4 @@
-import type { PearlLoopSolveWorkload } from "@/games/pearl-loop/problem/problem";
+import type { PearlLoopPlayWorkload } from "@/games/pearl-loop/problem/problem";
 import {
   calculateSpeedScore,
   calculateTimeDeltaMs,
@@ -14,8 +14,11 @@ export const PEARL_LOOP_SCORE_MAXIMUMS = {
 } as const satisfies ScoreMaximums<"speed">;
 
 export const PEARL_LOOP_SPEED_INITIAL_RECOGNITION_MS = 10_000;
-export const PEARL_LOOP_SPEED_PER_THREAD_MS = 1_500;
-export const PEARL_LOOP_SPEED_PER_PEARL_MS = 4_000;
+export const PEARL_LOOP_SPEED_PER_THREAD_MS = 1_000;
+export const PEARL_LOOP_SPEED_PER_PEARL_MS = 1_500;
+export const PEARL_LOOP_SPEED_PER_ROUND_MS = 2_500;
+export const PEARL_LOOP_SPEED_PER_LINK_STALL_MS = 6_000;
+export const PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS = 30_000;
 
 export const PEARL_LOOP_SPEED_ZERO_SCORE_RATIO = 3;
 
@@ -25,22 +28,33 @@ export type PearlLoopPlayScore = PlayScore<
 
 type PearlLoopPlayScoreInput = {
   elapsedMs: number;
-  workload: PearlLoopSolveWorkload;
+  workload: PearlLoopPlayWorkload;
 };
 
-export function calculatePearlLoopSpeedFullScoreMs({
-  threadCount,
-  pearlCount,
-}: PearlLoopSolveWorkload): number {
+/** 基本の読みが止まり、先読みをせずに、糸や丸のつながりを見て進める回の数。 */
+export function countPearlLoopLinkStalls({
+  stallCount,
+  lookaheadCount,
+}: Pick<PearlLoopPlayWorkload, "stallCount" | "lookaheadCount">): number {
+  return stallCount - lookaheadCount;
+}
+
+export function calculatePearlLoopSpeedFullScoreMs(
+  workload: PearlLoopPlayWorkload,
+): number {
+  const { threadCount, pearlCount, roundCount, lookaheadCount } = workload;
   return (
     PEARL_LOOP_SPEED_INITIAL_RECOGNITION_MS +
     threadCount * PEARL_LOOP_SPEED_PER_THREAD_MS +
-    pearlCount * PEARL_LOOP_SPEED_PER_PEARL_MS
+    pearlCount * PEARL_LOOP_SPEED_PER_PEARL_MS +
+    roundCount * PEARL_LOOP_SPEED_PER_ROUND_MS +
+    countPearlLoopLinkStalls(workload) * PEARL_LOOP_SPEED_PER_LINK_STALL_MS +
+    lookaheadCount * PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS
   );
 }
 
 export function calculatePearlLoopSpeedScoreRule(
-  workload: PearlLoopSolveWorkload,
+  workload: PearlLoopPlayWorkload,
 ): SpeedScoreRule {
   return createSpeedScoreRule(
     calculatePearlLoopSpeedFullScoreMs(workload),

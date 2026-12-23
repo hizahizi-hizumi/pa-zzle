@@ -3,9 +3,9 @@ import {
   assertPearlLoopProblem,
   PEARL_LOOP_GENERATOR_VERSION,
   type PearlLoopIdentifiedProblem,
+  type PearlLoopPlayWorkload,
   type PearlLoopProblem,
   type PearlLoopProblemIdentity,
-  type PearlLoopSolveWorkload,
 } from "@/games/pearl-loop/problem/problem";
 import problemPoolJson from "@/games/pearl-loop/problem/problem-pool.json";
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
@@ -21,8 +21,7 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
  * - `candidateNumber`: identity の seed にする番号。
  * - `encodedPearls`: 盤面の記法（`parsePearlLoopBoard`）の段を、区切らずにつないだ文字列。
  * - `threadCount`: 答えの輪の糸の数。
- * - `roundCount`・`stallCount`・`lookaheadCount`: 慣れた人の道筋で、基本の読みを進めた回の数、その読みが止まった回の数、
- *   止まった所のうち先読みが要った回の数。
+ * - `roundCount`・`stallCount`・`lookaheadCount`: `PearlLoopPlayWorkload` の同じ名前の値。
  */
 export type PearlLoopProblemPoolEntry = readonly [
   candidateNumber: number,
@@ -35,7 +34,7 @@ export type PearlLoopProblemPoolEntry = readonly [
 ];
 
 export type PearlLoopPooledProblem = PearlLoopIdentifiedProblem & {
-  workload: PearlLoopSolveWorkload;
+  workload: PearlLoopPlayWorkload;
 };
 
 export type PearlLoopProblemPool = {
@@ -77,13 +76,16 @@ export function toPearlLoopPooledProblem(
   entry: PearlLoopProblemPoolEntry,
 ): PearlLoopPooledProblem {
   const problem = decodeProblem(entry);
-  const [, , , threadCount] = entry;
+  const [, , , threadCount, roundCount, stallCount, lookaheadCount] = entry;
   return {
     problem,
     identity: toPearlLoopPoolIdentity(entry),
     workload: {
       threadCount,
       pearlCount: problem.board.pearls.filter((pearl) => pearl !== null).length,
+      roundCount,
+      stallCount,
+      lookaheadCount,
     },
   };
 }

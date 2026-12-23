@@ -186,7 +186,7 @@ export function PearlLoopHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="輪が/長い問題や/真珠が/多い問題ほど/長くなります。"
+            text="輪が/長い問題、/真珠が/多い問題、/先まで/読む所が/多い問題ほど/長くなります。"
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}

@@ -4,7 +4,13 @@ import { PEARL_LOOP_GENERATOR_VERSION } from "@/games/pearl-loop/problem/problem
 
 describe("createPlayRecord", () => {
   const { createPlayRecord } = _private;
-  const workload = { threadCount: 54, pearlCount: 17 };
+  const workload = {
+    threadCount: 54,
+    pearlCount: 17,
+    roundCount: 24,
+    stallCount: 6,
+    lookaheadCount: 1,
+  };
   const completed = {
     difficulty: "4",
     problemIdentity: {

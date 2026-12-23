@@ -1,8 +1,8 @@
 import {
   assertPearlLoopProblem,
   isCurrentPearlLoopProblemIdentity,
+  isPearlLoopPlayWorkload,
   isPearlLoopRecordedProblemIdentity,
-  isPearlLoopSolveWorkload,
   PEARL_LOOP_GENERATOR_VERSION,
 } from "@/games/pearl-loop/problem/problem";
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
@@ -84,11 +84,17 @@ describe("isPearlLoopRecordedProblemIdentity", () => {
   });
 });
 
-describe("isPearlLoopSolveWorkload", () => {
-  const workload = { threadCount: 28, pearlCount: 10 };
+describe("isPearlLoopPlayWorkload", () => {
+  const workload = {
+    threadCount: 28,
+    pearlCount: 10,
+    roundCount: 10,
+    stallCount: 2,
+    lookaheadCount: 1,
+  };
 
   test.each([
-    ["輪の長さと真珠の数のある作業量", workload, true],
+    ["輪の長さ・真珠の数・読みの量のある作業量", workload, true],
     ["輪にならない糸の数の作業量", { ...workload, threadCount: 3 }, false],
     [
       "盤面に入りきらない糸の数の作業量",
@@ -96,9 +102,19 @@ describe("isPearlLoopSolveWorkload", () => {
       false,
     ],
     ["真珠の無い作業量", { ...workload, pearlCount: 0 }, false],
-    ["真珠の数の無い作業量", { threadCount: 28 }, false],
+    ["真珠の数の無い作業量", { ...workload, pearlCount: undefined }, false],
+    [
+      "基本の読みの回数の無い作業量",
+      { ...workload, roundCount: undefined },
+      false,
+    ],
+    [
+      "止まった回より先読みの多い作業量",
+      { ...workload, lookaheadCount: 3 },
+      false,
+    ],
   ])("%s を判定すること", (_, value, expected) => {
-    const result = isPearlLoopSolveWorkload(value);
+    const result = isPearlLoopPlayWorkload(value);
 
     expect(result).toBe(expected);
   });

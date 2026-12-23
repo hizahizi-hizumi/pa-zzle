@@ -11,11 +11,11 @@ import {
 } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import {
   isCurrentPearlLoopProblemIdentity,
+  isPearlLoopPlayWorkload,
   isPearlLoopRecordedProblemIdentity,
-  isPearlLoopSolveWorkload,
+  type PearlLoopPlayWorkload,
   type PearlLoopProblemIdentity,
   type PearlLoopRecordedProblemIdentity,
-  type PearlLoopSolveWorkload,
 } from "@/games/pearl-loop/problem/problem";
 import {
   calculatePearlLoopPlayScore,
@@ -34,7 +34,7 @@ const PEARL_LOOP_PLAY_RECORD_PAYLOAD_VERSION = 1;
 type PearlLoopPlayRecordPayload = {
   difficulty: PearlLoopDifficulty;
   problemIdentity: PearlLoopRecordedProblemIdentity;
-  workload: PearlLoopSolveWorkload;
+  workload: PearlLoopPlayWorkload;
   performance: PearlLoopSessionResult;
 };
 
@@ -47,7 +47,7 @@ export type PearlLoopPlayRecord = PlayRecord & {
 type CreatePearlLoopPlayRecordInput = {
   difficulty: PearlLoopDifficulty;
   problemIdentity: PearlLoopProblemIdentity;
-  workload: PearlLoopSolveWorkload;
+  workload: PearlLoopPlayWorkload;
   startedAt: number;
   completedAt: number;
   result: PearlLoopSessionResult;
@@ -80,7 +80,7 @@ export function isPearlLoopPlayRecord(
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isPearlLoopRecordedProblemIdentity(problemIdentity) &&
-    isPearlLoopSolveWorkload(workload) &&
+    isPearlLoopPlayWorkload(workload) &&
     isPearlLoopPerformance(performance)
   );
 }
@@ -137,6 +137,9 @@ export function createPearlLoopPlayRecord({
       workload: {
         threadCount: workload.threadCount,
         pearlCount: workload.pearlCount,
+        roundCount: workload.roundCount,
+        stallCount: workload.stallCount,
+        lookaheadCount: workload.lookaheadCount,
       },
       performance: {
         elapsedMs: result.elapsedMs,

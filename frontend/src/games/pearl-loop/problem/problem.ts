@@ -43,13 +43,22 @@ export type PearlLoopIdentifiedProblem = {
   identity: PearlLoopProblemIdentity;
 };
 
-/**
- * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使う。
- * `threadCount` は、答えの輪で境目を越える糸の数。
- */
+/** 盤面と答えの大きさ。`threadCount` は、答えの輪で境目を越える糸の数。 */
 export type PearlLoopSolveWorkload = {
   threadCount: number;
   pearlCount: number;
+};
+
+/**
+ * 問題を解き切るのに要る作業と読みの量。速さの基準時間を問題ごとに決めるのに使う。
+ * - `roundCount`: 慣れた人の道筋で、基本の読みを進めた回の数。
+ * - `stallCount`: 基本の読みが止まった回の数。先読みが要った回も含む。
+ * - `lookaheadCount`: 止まった所のうち、先読みが要った回の数。
+ */
+export type PearlLoopPlayWorkload = PearlLoopSolveWorkload & {
+  roundCount: number;
+  stallCount: number;
+  lookaheadCount: number;
 };
 
 function isSideWithin(value: unknown, maximum: number): value is number {
@@ -113,12 +122,16 @@ function isCountWithinBoard(value: unknown, minimum: number): value is number {
   );
 }
 
-export function isPearlLoopSolveWorkload(
+export function isPearlLoopPlayWorkload(
   value: unknown,
-): value is PearlLoopSolveWorkload {
+): value is PearlLoopPlayWorkload {
   return (
     isRecordObject(value) &&
     isCountWithinBoard(value.threadCount, MINIMUM_THREAD_COUNT) &&
-    isCountWithinBoard(value.pearlCount, 1)
+    isCountWithinBoard(value.pearlCount, 1) &&
+    isNonNegativeInteger(value.roundCount) &&
+    isNonNegativeInteger(value.stallCount) &&
+    isNonNegativeInteger(value.lookaheadCount) &&
+    value.lookaheadCount <= value.stallCount
   );
 }

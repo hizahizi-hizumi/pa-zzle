@@ -138,7 +138,13 @@ describe("toPearlLoopPooledProblem", () => {
       seed: "10000000",
       conditions: { columns: 6, rows: 6 },
     });
-    expect(workload).toEqual({ threadCount: 22, pearlCount: 8 });
+    expect(workload).toEqual({
+      threadCount: 22,
+      pearlCount: 8,
+      roundCount: 7,
+      stallCount: 0,
+      lookaheadCount: 0,
+    });
   });
 
   test("横の数で割り切れない文字列を拒否すること", () => {

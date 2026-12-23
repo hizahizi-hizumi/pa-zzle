@@ -16,18 +16,24 @@ const problemIdentity: PearlLoopProblemIdentity = {
   conditions: { columns: 6, rows: 6 },
 };
 
-// 基準時間は 10 + 28×1.5 + 10×4 = 92秒。
-const workload = { threadCount: 28, pearlCount: 10 };
+// 基準時間は 10 + 28×1 + 10×1.5 + 10×2.5 + 2×6 = 90秒。
+const workload = {
+  threadCount: 28,
+  pearlCount: 10,
+  roundCount: 10,
+  stallCount: 2,
+  lookaheadCount: 0,
+};
 
 // 基準時間の2倍で、50点になる。
-const performance = { elapsedMs: 184_000, restartCount: 0, undoCount: 1 };
+const performance = { elapsedMs: 180_000, restartCount: 0, undoCount: 1 };
 
 const record = createPearlLoopPlayRecord({
   difficulty: "1",
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 185_000,
+  completedAt: 181_000,
   result: performance,
 });
 
@@ -62,6 +68,11 @@ describe("isPearlLoopPlayRecord", () => {
       withPayload({ workload: { ...workload, threadCount: 0 } }),
       false,
     ],
+    [
+      "読みの量の無い作業量",
+      withPayload({ workload: { threadCount: 28, pearlCount: 10 } }),
+      false,
+    ],
     ["知らない記録の版", { ...record, payloadVersion: 2 }, false],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],
   ])("%s を判定すること", (_, value, expected) => {
@@ -77,6 +88,7 @@ describe("restorePearlLoopRecordedResult", () => {
 
     expect(restored?.result.score.total).toBe(50);
     expect(restored?.result.undoCount).toBe(1);
+    expect(restored?.result.workload).toEqual(workload);
   });
 
   describe("生成器の版が今と違う記録の場合", () => {
@@ -96,7 +108,7 @@ describe("restorePearlLoopRecordedResult", () => {
 describe("pearlLoopPlayRecordDefinition", () => {
   test.each([
     ["play-score", 50],
-    ["time-delta-ms", 92_000],
+    ["time-delta-ms", 90_000],
   ] as const)("%s の自己ベストの値を返すこと", (metricId, expected) => {
     const value = getPlayRecordMetricValue(
       record,

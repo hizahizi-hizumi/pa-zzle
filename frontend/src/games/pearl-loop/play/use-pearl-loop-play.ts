@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
 import type {
+  PearlLoopPlayWorkload,
   PearlLoopProblemIdentity,
-  PearlLoopSolveWorkload,
 } from "@/games/pearl-loop/problem/problem";
 import type { PearlLoopPooledProblem } from "@/games/pearl-loop/problem/problem-pool";
 import { selectPearlLoopProblemForDifficulty } from "@/games/pearl-loop/problem-selection";
@@ -53,7 +53,7 @@ import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
 export type PearlLoopResult = PearlLoopSessionResult & {
-  workload: PearlLoopSolveWorkload;
+  workload: PearlLoopPlayWorkload;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: PearlLoopPlayScore;
@@ -61,7 +61,7 @@ export type PearlLoopResult = PearlLoopSessionResult & {
 
 export function createPearlLoopResult(
   sessionResult: PearlLoopSessionResult,
-  workload: PearlLoopSolveWorkload,
+  workload: PearlLoopPlayWorkload,
 ): PearlLoopResult {
   const speedRule = calculatePearlLoopSpeedScoreRule(workload);
   return {
@@ -106,7 +106,7 @@ export type PearlLoopPlay = GamePlay<
 
 type PearlLoopPlayState = {
   problemIdentity: PearlLoopProblemIdentity;
-  workload: PearlLoopSolveWorkload;
+  workload: PearlLoopPlayWorkload;
   session: PearlLoopSession;
   boardOrigin: PearlLoopBoardOrigin;
   progress: GameProgress;

@@ -7,16 +7,34 @@ import {
 } from "@/components/game-result-score-criteria";
 import type { PearlLoopResult } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import {
+  countPearlLoopLinkStalls,
   PEARL_LOOP_SCORE_MAXIMUMS,
   PEARL_LOOP_SPEED_INITIAL_RECOGNITION_MS,
+  PEARL_LOOP_SPEED_PER_LINK_STALL_MS,
+  PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS,
   PEARL_LOOP_SPEED_PER_PEARL_MS,
+  PEARL_LOOP_SPEED_PER_ROUND_MS,
   PEARL_LOOP_SPEED_PER_THREAD_MS,
 } from "@/games/pearl-loop/score";
 
-function listSpeedFormula({
-  threadCount,
-  pearlCount,
-}: PearlLoopResult["workload"]): SpeedFormulaTerm[] {
+function listSpeedFormula(
+  workload: PearlLoopResult["workload"],
+): SpeedFormulaTerm[] {
+  const { threadCount, pearlCount, roundCount, lookaheadCount } = workload;
+  const stallTerms = [
+    {
+      label: "つながりまで見る所",
+      count: countPearlLoopLinkStalls(workload),
+      unit: "回",
+      durationMsPerUnit: PEARL_LOOP_SPEED_PER_LINK_STALL_MS,
+    },
+    {
+      label: "先を読む所",
+      count: lookaheadCount,
+      unit: "回",
+      durationMsPerUnit: PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS,
+    },
+  ] as const satisfies readonly SpeedFormulaTerm[];
   return [
     { label: "盤面把握", durationMs: PEARL_LOOP_SPEED_INITIAL_RECOGNITION_MS },
     {
@@ -31,6 +49,13 @@ function listSpeedFormula({
       unit: "個",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_PEARL_MS,
     },
+    {
+      label: "決められる所を探し直す",
+      count: roundCount,
+      unit: "回",
+      durationMsPerUnit: PEARL_LOOP_SPEED_PER_ROUND_MS,
+    },
+    ...stallTerms.filter(({ count }) => count > 0),
   ];
 }
 

@@ -28,7 +28,13 @@ const startedAt = 1_000;
 const pooled: PearlLoopPooledProblem = {
   ...selectPearlLoopProblemForDifficulty(difficulty, "use-pearl-loop-play"),
   problem: { board: parsePearlLoopBoard(["B..", "..W", "..."]) },
-  workload: { threadCount: 8, pearlCount: 2 },
+  workload: {
+    threadCount: 8,
+    pearlCount: 2,
+    roundCount: 3,
+    stallCount: 0,
+    lookaheadCount: 0,
+  },
 };
 const lastEdge = 6;
 
