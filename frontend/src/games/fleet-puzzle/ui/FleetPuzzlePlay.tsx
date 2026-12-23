@@ -4,6 +4,7 @@ import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
   type FleetPuzzleLine,
@@ -92,7 +93,13 @@ export function FleetPuzzlePlay({
     : createFleetPuzzleBoardView(board, marks, settledMarks);
   const completion = completed ? getCompletion(marks, operation) : null;
   const clearStepCount = getClearStepCount(board.fleet.length);
-  useFleetPuzzleSoundEffects(operation, progress, clearStepCount);
+  const shipDecision = useShipDecision({
+    board,
+    settledMarks,
+    operation,
+    playing: !completed,
+  });
+  useFleetPuzzleSoundEffects(operation, shipDecision, progress, clearStepCount);
 
   return (
     <GamePlayFrame
@@ -139,6 +146,7 @@ export function FleetPuzzlePlay({
             <FleetPuzzleBoard
               view={view}
               operation={operation}
+              shipDecision={shipDecision}
               completion={completion}
               interactionDisabled={completed}
               onTraceStroke={onTraceStroke}
@@ -150,7 +158,7 @@ export function FleetPuzzlePlay({
         </div>
       </main>
       <footer className="flex h-34 shrink-0 flex-col items-center justify-between px-4 pb-2">
-        <FleetPuzzleFleetList fleet={view.fleet} />
+        <FleetPuzzleFleetList fleet={view.fleet} shipDecision={shipDecision} />
         <div className="flex h-14 items-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>

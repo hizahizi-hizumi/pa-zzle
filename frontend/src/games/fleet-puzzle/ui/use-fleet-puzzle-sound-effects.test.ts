@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import {
   getClearFinishOffsetMs,
   getClearStepOffsetMs,
@@ -19,6 +20,7 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 
 type SoundProps = {
   operation: FleetPuzzleOperation | null;
+  shipDecision?: FleetPuzzleShipDecision | null;
   progress: GameProgress;
 };
 
@@ -41,8 +43,8 @@ describe("useFleetPuzzleSoundEffects", () => {
       vi.fn(() => ({ matches: reduced })),
     );
     ({ rerender } = renderHook(
-      ({ operation, progress }: SoundProps) =>
-        useFleetPuzzleSoundEffects(operation, progress, 3),
+      ({ operation, shipDecision = null, progress }: SoundProps) =>
+        useFleetPuzzleSoundEffects(operation, shipDecision, progress, 3),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }
@@ -140,6 +142,76 @@ describe("useFleetPuzzleSoundEffects", () => {
         })),
         { name: "clear-chord", delayMs: getClearFinishOffsetMs(3) },
       ]);
+    });
+  });
+
+  describe("船が決まった場合", () => {
+    const waterPlaced: FleetPuzzleOperation = {
+      id: 5,
+      type: "water-placed",
+      cellIndices: [0],
+    };
+
+    beforeEach(() => {
+      renderSoundEffects(false);
+    });
+
+    test("同じ瞬間の操作の音に替えて、決まった音だけを鳴らすこと", () => {
+      rerender({
+        operation: waterPlaced,
+        shipDecision: { id: 0, ships: [[1, 2, 3]], operationId: 5 },
+        progress: "playing",
+      });
+
+      expect(listPlayedSounds()).toEqual([
+        { name: "ship-decided", playbackRate: 1 },
+      ]);
+    });
+
+    test("待ってから決まったときは、置いた音の後に決まった音を鳴らすこと", () => {
+      notify(waterPlaced);
+      rerender({
+        operation: waterPlaced,
+        shipDecision: { id: 0, ships: [[1, 2, 3]], operationId: null },
+        progress: "playing",
+      });
+
+      expect(listPlayedSounds().map(({ name }) => name)).toEqual([
+        "water-placed",
+        "ship-decided",
+      ]);
+    });
+
+    test("同時に何隻決まっても、いちばん長い船の高さで1回だけ鳴らすこと", () => {
+      rerender({
+        operation: waterPlaced,
+        shipDecision: { id: 0, ships: [[9], [1, 2, 3, 4]], operationId: 5 },
+        progress: "playing",
+      });
+
+      expect(listPlayedSounds()).toEqual([
+        { name: "ship-decided", playbackRate: 2 ** (-2 / 12) },
+      ]);
+    });
+
+    test("長い船ほど低く鳴らすこと", () => {
+      [1, 2, 3, 4, 5].forEach((length, id) => {
+        rerender({
+          operation: waterPlaced,
+          shipDecision: {
+            id,
+            ships: [Array.from({ length }, (_, cellIndex) => cellIndex)],
+            operationId: null,
+          },
+          progress: "playing",
+        });
+      });
+      const rates = listPlayedSounds()
+        .filter(({ name }) => name === "ship-decided")
+        .map(({ playbackRate }) => playbackRate ?? 1);
+
+      expect(rates).toHaveLength(5);
+      expect(rates).toEqual([...rates].sort((left, right) => right - left));
     });
   });
 

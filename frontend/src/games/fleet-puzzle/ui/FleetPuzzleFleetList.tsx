@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useRef } from "react";
 
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {
   FLEET_LIST_GROUP_GAP,
@@ -11,11 +12,31 @@ import {
   layoutFleetList,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList/fleet-list-layout";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
+import { useShipDecisionMotion } from "@/games/fleet-puzzle/ui/use-ship-decision-motion";
+import { MOTION_EASING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleFleetListProps = {
   fleet: readonly FleetPuzzleFleetView[];
+  shipDecision?: FleetPuzzleShipDecision | null;
 };
+
+const FOUND_SHIP_POP_DURATION_MS = 320;
+
+const foundShipPopKeyframes: Keyframe[] = [
+  { transform: "scale(1)" },
+  { transform: "scale(1.22)", offset: 0.35 },
+  { transform: "scale(1)" },
+];
+
+function animateFoundShips(container: HTMLElement): void {
+  for (const ship of container.querySelectorAll('[data-motion="found-ship"]')) {
+    ship.animate?.(foundShipPopKeyframes, {
+      duration: FOUND_SHIP_POP_DURATION_MS,
+      easing: MOTION_EASING.celebrate,
+    });
+  }
+}
 
 const MAXIMUM_CELL_SIZE = "1.25rem";
 
@@ -116,11 +137,17 @@ function describeGroup({
  * まだ見つけていない船はマスの数だけ点を並べて濃く、見つけた船は薄くして印を付ける。
  * 一覧より多く見つけた長さには、多い数を添える。
  */
-export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
+export function FleetPuzzleFleetList({
+  fleet,
+  shipDecision = null,
+}: FleetPuzzleFleetListProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  useShipDecisionMotion(listRef, shipDecision, animateFoundShips);
   const layout = layoutFleetList(fleet);
   return (
     <div className="flex h-12 w-full items-center justify-center [container-type:size]">
       <ul
+        ref={listRef}
         aria-label="船の一覧"
         className="flex shrink-0 flex-wrap items-center justify-center"
         style={
@@ -135,12 +162,15 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
       >
         {fleet.map(function renderGroup(group) {
           const { length, requiredCount, foundCount, violated } = group;
+          const decidedCount =
+            shipDecision?.ships.filter((ship) => ship.length === length)
+              .length ?? 0;
           return (
             <li
               key={length}
               aria-label={describeGroup(group)}
               className={cn(
-                "relative flex rounded-full",
+                "relative flex rounded-full transition-shadow duration-(--duration-normal) motion-reduce:transition-none",
                 violated && "shadow-[0_0_0_1.5px_var(--sea-alert)]",
               )}
               style={{
@@ -152,13 +182,18 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
                 <span
                   // biome-ignore lint/suspicious/noArrayIndexKey: 同じ長さの船は入れ替わらない。
                   key={order}
+                  data-motion={
+                    order < foundCount && order >= foundCount - decidedCount
+                      ? "found-ship"
+                      : undefined
+                  }
                   className="flex"
                 >
                   {renderShip(length, order < foundCount)}
                 </span>
               ))}
               {foundCount > requiredCount && (
-                <span className="absolute -top-1.5 -right-2 rounded-full bg-(--sea-alert) px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
+                <span className="absolute -top-1.5 -right-2 animate-in fade-in-0 rounded-full duration-(--duration-normal) motion-reduce:animate-none bg-(--sea-alert) px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
                   +{foundCount - requiredCount}
                 </span>
               )}

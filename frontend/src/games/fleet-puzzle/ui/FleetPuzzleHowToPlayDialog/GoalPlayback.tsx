@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
+import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import { fillFleetPuzzleBlanks } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
@@ -72,17 +73,25 @@ export function GoalPlayback() {
   }, [settled]);
 
   const completed = celebrating || settled;
-  const view = useMemo(() => {
-    const marks = createGoalMarks(placedCount);
-    return createFleetPuzzleBoardView(
-      goalFigure.board,
-      completed ? fillFleetPuzzleBlanks(marks) : marks,
-    );
-  }, [placedCount, completed]);
+  const marks = useMemo(() => createGoalMarks(placedCount), [placedCount]);
+  const view = useMemo(
+    () =>
+      createFleetPuzzleBoardView(
+        goalFigure.board,
+        completed ? fillFleetPuzzleBlanks(marks) : marks,
+      ),
+    [marks, completed],
+  );
   const operation = useMemo(
     () => (settled ? null : createPlacedOperation(placedCount)),
     [settled, placedCount],
   );
+  const shipDecision = useShipDecision({
+    board: goalFigure.board,
+    settledMarks: marks,
+    operation,
+    playing: !completed,
+  });
 
   const finishCelebration = useCallback(() => {
     setCelebrating(false);
@@ -117,6 +126,7 @@ export function GoalPlayback() {
               fleetListShown
               label="ゴールの盤面"
               operation={operation}
+              shipDecision={shipDecision}
               completion={completed ? completion : null}
             />
           </FleetPuzzleClearAnimation>

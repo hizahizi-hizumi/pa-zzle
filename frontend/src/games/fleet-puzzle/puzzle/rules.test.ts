@@ -9,6 +9,7 @@ import {
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
   isFleetPuzzleSolved,
+  listFleetPuzzleNewlyFoundShips,
   readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
@@ -237,6 +238,75 @@ describe("countFleetPuzzleFleet", () => {
       ]);
     },
   );
+});
+
+describe("listFleetPuzzleNewlyFoundShips", () => {
+  const board = parseFleetPuzzleBoard(
+    "5x5|33222221111|44444|44444|.........................",
+  );
+  const cases = [
+    [
+      "海を付けて端が決まった船を、置いた所から離れていても返す",
+      ["##...", ".....", ".....", ".....", "....."],
+      ["##~..", ".....", ".....", ".....", "....."],
+      [[0, 1]],
+    ],
+    [
+      "同時に決まった船を全部返す",
+      ["##...", ".....", "##...", ".....", "....."],
+      ["##~..", ".....", "##~..", ".....", "....."],
+      [
+        [0, 1],
+        [10, 11],
+      ],
+    ],
+    [
+      "前から決まっていた船は返さない",
+      ["##~..", ".....", ".....", ".....", "....."],
+      ["##~..", ".....", "#....", ".....", "....."],
+      [],
+    ],
+    [
+      "決まっていた船が伸びて、違う長さで決まれば返す",
+      ["##~..", ".....", ".....", ".....", "....."],
+      ["###~.", ".....", ".....", ".....", "....."],
+      [[0, 1, 2]],
+    ],
+    [
+      "ほかの船とくっついた船は返さない",
+      ["##...", "..#..", ".....", ".....", "....."],
+      ["##~..", "..#..", ".....", ".....", "....."],
+      [],
+    ],
+    [
+      "一覧にある長さより長い船は返さない",
+      ["####.", ".....", ".....", ".....", "....."],
+      ["####~", ".....", ".....", ".....", "....."],
+      [],
+    ],
+  ] as const;
+
+  test.each(cases)("%s こと", (_, before, after, expected) => {
+    const ships = listFleetPuzzleNewlyFoundShips(
+      board,
+      parseMarks(before),
+      parseMarks(after),
+    );
+
+    expect(ships).toEqual(expected);
+  });
+
+  test("船が数字より多い行や列を通る船は返さないこと", () => {
+    const overfilledBoard = parseFleetPuzzleBoard("3x3|21|120|111|.........");
+
+    const ships = listFleetPuzzleNewlyFoundShips(
+      overfilledBoard,
+      parseMarks(["#..", "...", "..."]),
+      parseMarks(["##.", "...", "..."]),
+    );
+
+    expect(ships).toEqual([]);
+  });
 });
 
 describe("isFleetPuzzleSolved", () => {

@@ -185,6 +185,35 @@ export function findFleetPuzzleRuleViolations(
   };
 }
 
+/**
+ * `before` では1隻と決まっていず、`after` で決まった船。
+ * 一覧より多い船と、船のマスが数字より多い行・列を通る船は、決まりに反しているので含めない。
+ */
+export function listFleetPuzzleNewlyFoundShips(
+  board: FleetPuzzleBoard,
+  before: FleetPuzzleMarks,
+  after: FleetPuzzleMarks,
+): (readonly number[])[] {
+  const { surplusShips, overfilledLines } = findFleetPuzzleRuleViolations(
+    board,
+    after,
+  );
+  const excludedCells = new Set([
+    ...surplusShips.flat(),
+    ...overfilledLines.flatMap((line) =>
+      listFleetPuzzleLineCells(board.size, line),
+    ),
+  ]);
+  const foundBefore = new Set(
+    listFleetPuzzleFoundShips(board, before).map(String),
+  );
+  return listFleetPuzzleFoundShips(board, after).filter(
+    (ship) =>
+      !foundBefore.has(String(ship)) &&
+      !ship.some((cellIndex) => excludedCells.has(cellIndex)),
+  );
+}
+
 export function isFleetPuzzleSolved(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,

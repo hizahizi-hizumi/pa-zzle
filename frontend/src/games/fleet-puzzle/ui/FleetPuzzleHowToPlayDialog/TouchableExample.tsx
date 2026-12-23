@@ -204,6 +204,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           clueBandShown={clueBandShown}
           fleetListShown={caption.kind === "rule" && caption.rule === "fleet"}
           operation={operation}
+          shipDecision={touchable.shipDecision}
           cellOverlays={cellOverlays}
           clueOverlay={
             hint?.type === "press-line"

@@ -23,6 +23,7 @@ import {
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
+import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import {
   type FleetPuzzleLine,
   type FleetPuzzleMark,
@@ -191,8 +192,15 @@ export function FleetPuzzleTutorial({
       : null;
   const recallId = recall?.progress === progress ? recall.id : null;
 
+  const shipDecision = useShipDecision({
+    board: fleetPuzzleTutorialBoard,
+    settledMarks,
+    operation,
+    playing,
+  });
   useFleetPuzzleSoundEffects(
     operation,
+    shipDecision,
     soundProgressByPhase[phase],
     clearStepCount,
   );
@@ -471,6 +479,7 @@ export function FleetPuzzleTutorial({
                   <FleetPuzzleBoard
                     view={showsGoal ? goalView : shownView}
                     operation={showsGoal ? null : operation}
+                    shipDecision={showsGoal ? null : shipDecision}
                     completion={showsGoal || completed ? goalCompletion : null}
                     interactionDisabled={!playing}
                     cellOverlays={showsGoal ? undefined : cellOverlays}
@@ -491,6 +500,7 @@ export function FleetPuzzleTutorial({
                 </div>
                 <FleetPuzzleFleetList
                   fleet={(showsGoal ? goalView : shownView).fleet}
+                  shipDecision={showsGoal ? null : shipDecision}
                 />
               </div>
             )}
