@@ -183,7 +183,7 @@ export function LoopPuzzleHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままで/回数が/増えます。`}
+              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままで/「${undo}」の/回数が/増えます。`}
               note="なぞって/引いた線は/1回で/全部/取り消せます。/押して/変えた所は/1回ずつ/取り消せます。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
