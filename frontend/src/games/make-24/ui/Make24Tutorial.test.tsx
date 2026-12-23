@@ -67,7 +67,7 @@ describe("Make24Tutorial", () => {
     });
 
     test("押す順を言い、待ったを見せないこと", () => {
-      const message = screen.getByText("9・−・1の順に押します");
+      const message = screen.getByText("10・−・2の順に押します");
       const undoButton = screen.queryByRole("button", { name: "待った" });
 
       expect(message).toBeTruthy();

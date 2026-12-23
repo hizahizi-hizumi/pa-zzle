@@ -30,9 +30,9 @@ const freed = make24Tutorial.steps.reduce(
   started,
 );
 const wrong = combine(freed, {
-  firstIndex: 0,
+  firstIndex: 1,
   operator: "add",
-  secondIndex: 1,
+  secondIndex: 0,
 });
 
 describe("make24Tutorial", () => {
@@ -44,7 +44,7 @@ describe("make24Tutorial", () => {
 
   test("手順と違う手を受け付けないこと", () => {
     const progress = combine(started, {
-      firstIndex: 0,
+      firstIndex: 1,
       operator: "subtract",
       secondIndex: 3,
     });
@@ -61,9 +61,9 @@ describe("make24Tutorial", () => {
 
   test("残った2つの数で24を作ると解き終えること", () => {
     const progress = combine(freed, {
-      firstIndex: 1,
+      firstIndex: 0,
       operator: "multiply",
-      secondIndex: 0,
+      secondIndex: 1,
     });
 
     expect(progress.phase).toBe("solved");
