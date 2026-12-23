@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
-  <rect x="18" y="18" width="84" height="84" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <path d="M46 18V46M18 46H102M74 46V102" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <g fill="var(--game-pictogram-soft)">
-    <circle cx="32" cy="32" r="5"/>
-    <circle cx="88" cy="32" r="5"/>
-    <circle cx="46" cy="74" r="5"/>
-    <circle cx="88" cy="88" r="5"/>
-  </g>
+  <path d="M44.5 20v49M20 44.5h49" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M82 44.5h18" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M46.67 82v18M73.33 82v18" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <rect x="18" y="18" width="53" height="53" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <rect x="80" y="18" width="22" height="53" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <rect x="18" y="80" width="84" height="22" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path d="M101 265H814V0H1107V265H1293V511H1107V1490H724L101 506ZM820 511H409V523L808 1154H820Z" transform="matrix(0.00906 0 0 -0.00906 25.93 39)" fill="var(--game-pictogram-strong)"/>
+  <path d="M124 0H1178V251H548V262L773 484C1078 765 1158 903 1158 1070C1158 1328 948 1510 633 1510C324 1510 110 1323 110 1033H402C402 1178 492 1266 631 1266C764 1266 862 1184 862 1051C862 931 787 847 652 715L124 220Z" transform="matrix(0.00906 0 0 -0.00906 85.17 63.59)" fill="var(--game-pictogram-strong)"/>
+  <path d="M659 -20C991 -20 1228 163 1228 417C1228 602 1112 735 895 764V775C1060 807 1174 925 1174 1092C1174 1325 970 1510 664 1510C361 1510 132 1332 128 1077H422C425 1193 532 1266 662 1266C791 1266 878 1188 878 1073C878 954 777 873 632 873H494V646H632C805 646 910 560 910 437C910 316 807 233 660 233C519 233 411 306 406 418H99C103 159 335 -20 659 -20Z" transform="matrix(0.00906 0 0 -0.00906 53.99 97.75)" fill="var(--game-pictogram-strong)"/>
 </svg>
