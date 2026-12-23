@@ -2,7 +2,7 @@ import type { TapHandlers } from "@/components/touch-tap";
 import type { Make24Card } from "@/games/make-24/puzzle/cards";
 import { formatMake24Expression } from "@/games/make-24/puzzle/expression";
 import { formatMake24CardName } from "@/games/make-24/ui/board/board-names";
-import { Make24NumberFace } from "@/games/make-24/ui/board/Make24Board/Make24NumberFace";
+import { Make24NumberFace } from "@/games/make-24/ui/board/Make24Board/Make24CardButton/Make24NumberFace";
 import { cn } from "@/lib/utils";
 
 type Make24CardButtonProps = {
