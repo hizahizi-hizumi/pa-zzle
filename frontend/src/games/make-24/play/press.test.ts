@@ -1,9 +1,10 @@
 import {
+  createMake24CombinationOperation,
   type Make24Selection,
   pressMake24Card,
   pressMake24Operator,
   selectCombinedMake24Card,
-} from "@/games/make-24/play/selection";
+} from "@/games/make-24/play/press";
 import {
   createMake24Card,
   createMake24Cards,
@@ -54,19 +55,17 @@ describe("pressMake24Card", () => {
     });
   });
 
-  const unchangedCases = [
-    ["札の無い場所", cards, 3],
-    ["最後に残った1枚", lastCard, 2],
-  ] as const;
+  test("札の無い場所を押しても、選びを変えないこと", () => {
+    const press = pressMake24Card(cards, null, 3);
 
-  test.each(unchangedCases)(
-    "%s を押しても、選びを変えないこと",
-    (_, board, cardIndex) => {
-      const press = pressMake24Card(board, null, cardIndex);
+    expect(press).toEqual({ type: "select", selection: null });
+  });
 
-      expect(press).toEqual({ type: "select", selection: null });
-    },
-  );
+  test("最後の1枚を押すと、合わせる相手がいないと返すこと", () => {
+    const press = pressMake24Card(lastCard, null, 2);
+
+    expect(press).toEqual({ type: "refuse", reason: "last-card" });
+  });
 });
 
 describe("pressMake24Operator", () => {
@@ -77,16 +76,31 @@ describe("pressMake24Operator", () => {
   ] as const;
 
   test.each(cases)("%s こと", (_, operator, expected) => {
-    const selection = pressMake24Operator({ cardIndex: 1, operator }, "divide");
+    const press = pressMake24Operator(
+      cards,
+      { cardIndex: 1, operator },
+      "divide",
+    );
 
-    expect(selection).toEqual({ cardIndex: 1, operator: expected });
+    expect(press).toEqual({
+      type: "select",
+      selection: { cardIndex: 1, operator: expected },
+    });
   });
 
-  test("札を選んでいないと、記号を選ばないこと", () => {
-    const selection = pressMake24Operator(null, "divide");
+  const refusedCases = [
+    ["札が残っていて何も選んでいない", cards, "card-missing"],
+    ["札が最後の1枚の", lastCard, "last-card"],
+  ] as const;
 
-    expect(selection).toBeNull();
-  });
+  test.each(refusedCases)(
+    "%s 盤面では、記号を選べない理由を返すこと",
+    (_, board, reason) => {
+      const press = pressMake24Operator(board, null, "divide");
+
+      expect(press).toEqual({ type: "refuse", reason });
+    },
+  );
 });
 
 describe("selectCombinedMake24Card", () => {
@@ -100,5 +114,42 @@ describe("selectCombinedMake24Card", () => {
     const selection = selectCombinedMake24Card(lastCard, 2);
 
     expect(selection).toBeNull();
+  });
+});
+
+describe("createMake24CombinationOperation", () => {
+  const combination = {
+    firstIndex: 2,
+    operator: "subtract",
+    secondIndex: 0,
+  } as const;
+
+  test("合わせた手に、溶け合う前の2枚を添えること", () => {
+    const operation = createMake24CombinationOperation(
+      4,
+      cards,
+      combination,
+      "combined",
+    );
+
+    expect(operation).toEqual({
+      id: 4,
+      type: "combined",
+      firstIndex: 2,
+      secondIndex: 0,
+      firstCard: cards[2],
+      secondCard: cards[0],
+    });
+  });
+
+  test("受け付けなかった手には null を返すこと", () => {
+    const operation = createMake24CombinationOperation(
+      4,
+      cards,
+      combination,
+      "ignored",
+    );
+
+    expect(operation).toBeNull();
   });
 });

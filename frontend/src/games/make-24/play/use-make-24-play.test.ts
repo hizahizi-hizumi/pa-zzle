@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import type { Make24Selection } from "@/games/make-24/play/selection";
+import type { Make24Selection } from "@/games/make-24/play/press";
 import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
 import { toMake24PooledProblem } from "@/games/make-24/problem/problem-pool";
 import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
@@ -120,7 +120,8 @@ describe("useMake24Play", () => {
       });
       expect(result.current.operation).toMatchObject({
         type: "combined",
-        cardIndex: 1,
+        firstIndex: 2,
+        secondIndex: 1,
       });
     });
 
@@ -131,6 +132,21 @@ describe("useMake24Play", () => {
         cardIndex: 2,
         operator: "add",
       });
+    });
+  });
+
+  describe("何も選んでいない場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(lastPairSession, null);
+    });
+
+    test("記号を押すと、先に札を選ぶことだけを知らせること", () => {
+      act(() => result.current.pressOperator("add"));
+
+      expect(result.current.operation).toMatchObject({ type: "card-missing" });
+      expect(result.current.selection).toBeNull();
     });
   });
 
@@ -149,7 +165,8 @@ describe("useMake24Play", () => {
 
       expect(result.current.operation).toMatchObject({
         type: "division-by-zero",
-        cardIndex: 2,
+        firstIndex: 3,
+        secondIndex: 2,
       });
       expect(result.current.session).toEqual(zeroSession);
       expect(result.current.selection).toEqual({
@@ -182,6 +199,13 @@ describe("useMake24Play", () => {
       expect(progress).toBe("clearing");
       expect(selection).toBeNull();
       expect(playResult?.combinationCount).toBe(3);
+    });
+
+    test("選びを外すと、盤面を変えずに札と記号の両方を外すこと", () => {
+      act(() => result.current.clearSelection());
+
+      expect(result.current.selection).toBeNull();
+      expect(result.current.session).toEqual(lastPairSession);
     });
 
     test("待ったで1手前の盤面に戻し、選びを外すこと", () => {

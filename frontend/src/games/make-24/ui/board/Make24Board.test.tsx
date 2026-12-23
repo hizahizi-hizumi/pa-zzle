@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 
-import type { Make24Selection } from "@/games/make-24/play/selection";
+import type { Make24Selection } from "@/games/make-24/play/press";
 import {
   createMake24Cards,
   type Make24Cards,
@@ -41,7 +41,7 @@ describe("Make24Board", () => {
         cards={cards}
         selection={selection}
         operation={null}
-        completed={interactionDisabled}
+        completed={false}
         interactionDisabled={interactionDisabled}
         onPressCard={onPressCard}
         onPressOperator={onPressOperator}
@@ -70,10 +70,18 @@ describe("Make24Board", () => {
       expect(onPressCard).toHaveBeenCalledExactlyOnceWith(2);
     });
 
-    test("記号を押せないこと", () => {
-      const { disabled } = getButton("足す");
+    test("矢印キーで、隣の札へフォーカスを移すこと", () => {
+      const first = getButton("2");
+      first.focus();
+      fireEvent.keyDown(first, { key: "ArrowRight" });
 
-      expect(disabled).toBe(true);
+      expect(document.activeElement).toBe(getButton("5"));
+    });
+
+    test("盤面の外のフォーカスからは、キーを受け付けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "+" });
+
+      expect(onPressOperator).not.toHaveBeenCalled();
     });
   });
 

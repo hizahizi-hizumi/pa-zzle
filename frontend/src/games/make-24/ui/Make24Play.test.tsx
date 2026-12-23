@@ -11,11 +11,39 @@ import {
   createMake24Result,
   type Make24Result,
 } from "@/games/make-24/play/use-make-24-play";
-import { createMake24Cards } from "@/games/make-24/puzzle/cards";
+import {
+  createMake24Cards,
+  type Make24Cards,
+} from "@/games/make-24/puzzle/cards";
+import {
+  combineMake24Cards,
+  type Make24Combination,
+} from "@/games/make-24/puzzle/transitions";
 import { Make24Play } from "@/games/make-24/ui/Make24Play";
 import type { GameProgress } from "@/games/play";
 
-const cards = createMake24Cards([2, 5, 7, 10]);
+const initialCards = createMake24Cards([2, 5, 7, 10]);
+
+function combineAll(combinations: readonly Make24Combination[]): Make24Cards {
+  return combinations.reduce<Make24Cards>((cards, combination) => {
+    const combined = combineMake24Cards(cards, combination);
+    return combined.status === "combined" ? combined.cards : cards;
+  }, initialCards);
+}
+
+/** 7−5＝2 と 2＋10＝12 を作った後に、12と2を合わせる。 */
+const pairCombinations = [
+  { firstIndex: 2, operator: "subtract", secondIndex: 1 },
+  { firstIndex: 0, operator: "add", secondIndex: 3 },
+] as const satisfies readonly Make24Combination[];
+const solvedCards = combineAll([
+  ...pairCombinations,
+  { firstIndex: 3, operator: "multiply", secondIndex: 1 },
+]);
+const wrongCards = combineAll([
+  ...pairCombinations,
+  { firstIndex: 3, operator: "add", secondIndex: 1 },
+]);
 
 const result = createMake24Result({
   elapsedMs: 90_000,
@@ -30,6 +58,7 @@ describe("Make24Play", () => {
   const callbacks = {
     onPressCard: vi.fn(),
     onPressOperator: vi.fn(),
+    onClearSelection: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),
@@ -44,6 +73,7 @@ describe("Make24Play", () => {
   function renderPlay(
     progress: GameProgress,
     playResult: Make24Result | null = null,
+    cards: Make24Cards = initialCards,
   ) {
     render(
       <Make24Play
@@ -92,6 +122,23 @@ describe("Make24Play", () => {
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
     });
 
+    const shortcutCases = [
+      ["*", "onPressOperator", ["multiply"]],
+      ["Escape", "onClearSelection", []],
+      ["Backspace", "onUndo", []],
+    ] as const;
+
+    test.each(shortcutCases)(
+      "盤面にフォーカスが無くても、%s のキーで操作を知らせること",
+      (key, callbackName, expected) => {
+        fireEvent.keyDown(document.body, { key });
+
+        expect(callbacks[callbackName]).toHaveBeenCalledExactlyOnceWith(
+          ...expected,
+        );
+      },
+    );
+
     describe("メニューを開いた場合", () => {
       beforeEach(() => {
         fireEvent.pointerDown(
@@ -120,17 +167,35 @@ describe("Make24Play", () => {
     });
   });
 
-  describe("完成演出の間の場合", () => {
+  describe("24以外の1枚が残った場合", () => {
     beforeEach(() => {
-      renderPlay("clearing", result);
+      renderPlay("playing", null, wrongCards);
     });
 
-    test("盤面を完成した姿にし、札を押しても知らせないこと", () => {
-      const board = screen.getByRole("group", { name: "メイク24盤面" });
-      fireEvent.click(within(board).getByRole("button", { name: "10" }));
+    test("戻すほかに進めないことを、待ったのまわりに示すこと", () => {
+      const pad = screen
+        .getByRole("button", { name: "待った" })
+        .closest("[data-only-way-forward]");
 
-      expect(board.hasAttribute("data-completed")).toBe(true);
-      expect(callbacks.onPressCard).not.toHaveBeenCalled();
+      expect(pad).toBeTruthy();
+    });
+  });
+
+  describe("完成演出の間の場合", () => {
+    beforeEach(() => {
+      renderPlay("clearing", result, solvedCards);
+    });
+
+    test("鋳型に、作った式を刻んだ金の延べ棒を見せること", () => {
+      const goldBar = screen.getByRole("img", { name: "24、(2+10)×(7−5)" });
+
+      expect(goldBar).toBeTruthy();
+    });
+
+    test("待ったのキーを受け付けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "Backspace" });
+
+      expect(callbacks.onUndo).not.toHaveBeenCalled();
     });
   });
 
