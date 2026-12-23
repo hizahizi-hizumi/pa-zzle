@@ -7,6 +7,11 @@ import {
 import { createPackingPuzzleSolution } from "@/games/packing-puzzle/problem/problem";
 import { selectPackingPuzzleProblemForDifficulty } from "@/games/packing-puzzle/problem-selection";
 import {
+  getPackingPuzzlePieceShape,
+  listPackingPuzzleCoveredCells,
+} from "@/games/packing-puzzle/puzzle/rules";
+import { countPackingPuzzleOrientations } from "@/games/packing-puzzle/puzzle/shape";
+import {
   createPackingPuzzleSession,
   type PackingPuzzleSession,
 } from "@/games/packing-puzzle/session/session";
@@ -30,6 +35,13 @@ const lastPieceSession: PackingPuzzleSession = {
 };
 
 type HookResult = { current: ReturnType<typeof usePackingPuzzlePlay> };
+
+/** 正方形のピースは、押しても盤面が変わらない。 */
+function findTurnablePieceIndex(result: HookResult): number {
+  return result.current.session.problem.pieces.findIndex(
+    (piece) => countPackingPuzzleOrientations(piece) > 1,
+  );
+}
 
 function renderRestoredPlay(session: PackingPuzzleSession): HookResult {
   savePlayState("packing-puzzle", problemId, {
@@ -60,41 +72,36 @@ describe("usePackingPuzzlePlay", () => {
     });
 
     test("手元のピースを押すと回り、盤面を戻せるようになること", () => {
-      act(() => result.current.tapPiece(0));
+      const pieceIndex = findTurnablePieceIndex(result);
+
+      act(() => result.current.tapPiece(pieceIndex));
       const { session, canRestart } = result.current;
 
-      expect(session.puzzleState[0]?.rotation).toBe(1);
+      expect(session.puzzleState[pieceIndex]?.rotation).toBe(1);
       expect(canRestart).toBe(true);
     });
   });
 
   describe("操作の知らせの場合", () => {
     let result: HookResult;
+    let pieceIndex: number;
 
     beforeEach(() => {
       ({ result } = renderHook(() => usePackingPuzzlePlay(difficulty)));
-      act(() => result.current.tapPiece(0));
+      pieceIndex = findTurnablePieceIndex(result);
+      act(() => result.current.tapPiece(pieceIndex));
     });
 
     test("続けて同じ操作をしても、番号の違う知らせを出すこと", () => {
       const firstId = result.current.operation?.id;
 
-      act(() => result.current.tapPiece(0));
+      act(() => result.current.tapPiece(pieceIndex));
 
       expect(result.current.operation).toMatchObject({
         type: "turned",
-        pieceIndex: 0,
+        pieceIndex,
       });
       expect(result.current.operation?.id).not.toBe(firstId);
-    });
-
-    test("置けない所で離しても、盤面を変えずに知らせだけを出すこと", () => {
-      const { session } = result.current;
-
-      act(() => result.current.dropPiece(0, { row: -1, column: 0 }));
-
-      expect(result.current.session.puzzleState).toEqual(session.puzzleState);
-      expect(result.current.operation?.type).toBe("rejected");
     });
 
     test("盤面を戻すと、前の操作の知らせを消すこと", () => {
@@ -120,6 +127,29 @@ describe("usePackingPuzzlePlay", () => {
       expect(status).toBe("cleared");
       expect(progress).toBe("clearing");
       expect(playResult?.workload).toEqual(pooled.workload);
+    });
+
+    test("置いてあるピースに重ねて離しても、盤面を変えずに知らせだけを出すこと", () => {
+      const { session } = result.current;
+      const [covered] = listPackingPuzzleCoveredCells(
+        getPackingPuzzlePieceShape(pooled.problem, solution, 0),
+        solution[0]!.position!,
+      );
+      const [cell] = getPackingPuzzlePieceShape(
+        pooled.problem,
+        solution,
+        lastIndex,
+      ).cells;
+
+      act(() =>
+        result.current.dropPiece(lastIndex, {
+          row: covered!.row - cell!.row,
+          column: covered!.column - cell!.column,
+        }),
+      );
+
+      expect(result.current.session.puzzleState).toEqual(session.puzzleState);
+      expect(result.current.operation?.type).toBe("rejected");
     });
 
     test("盤面を戻すと、時間を引き継いで始めの盤面にすること", () => {
