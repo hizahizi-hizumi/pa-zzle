@@ -58,7 +58,18 @@ const lastCombination = {
   secondIndex: 1,
 } as const satisfies Make24Combination;
 
-export const MAKE_24_TUTORIAL_COMBINATION_COUNT = steps.length + 1;
+export const MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
+
+/** 最後の1手は、24になったときにだけ進みとして数える。 */
+export function getMake24TutorialProgressRatio({
+  cards,
+  history,
+}: Make24TutorialBoardState): number {
+  const finishedCount = isMake24Solved(cards)
+    ? history.length
+    : Math.min(history.length, steps.length);
+  return finishedCount / MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT;
+}
 
 function start(): Make24TutorialBoardState {
   return { cards: createMake24Cards(tutorialNumbers), history: [] };

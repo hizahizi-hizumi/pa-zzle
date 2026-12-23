@@ -1,6 +1,9 @@
 import { isMake24Solved } from "@/games/make-24/puzzle/rules";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
-import { make24Tutorial } from "@/games/make-24/tutorial/tutorial";
+import {
+  getMake24TutorialProgressRatio,
+  make24Tutorial,
+} from "@/games/make-24/tutorial/tutorial";
 import {
   finishTutorialIntro,
   getCurrentTutorialStep,
@@ -85,5 +88,20 @@ describe("make24Tutorial", () => {
 
     expect(undone.boardState).toEqual(freed.boardState);
     expect(undoneAgain).toBe(undone);
+  });
+});
+
+describe("getMake24TutorialProgressRatio", () => {
+  const cases = [
+    ["始めの盤面", make24Tutorial.start(), 0],
+    ["手順をすべて終えた盤面", freed.boardState, 2 / 3],
+    ["最後の数が24でない盤面", wrong.boardState, 2 / 3],
+    ["24ができた盤面", make24Tutorial.goal(), 1],
+  ] as const;
+
+  test.each(cases)("%s の進み具合を返すこと", (_, boardState, expected) => {
+    const ratio = getMake24TutorialProgressRatio(boardState);
+
+    expect(ratio).toBe(expected);
   });
 });
