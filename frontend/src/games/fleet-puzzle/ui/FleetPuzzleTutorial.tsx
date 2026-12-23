@@ -138,6 +138,9 @@ export function FleetPuzzleTutorial({
   const [stroke, setStroke] = useState<FleetPuzzleStroke | null>(null);
   const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
   const nextOperationId = useRef(0);
+  const [lastPressedCellIndex, setLastPressedCellIndex] = useState<
+    number | null
+  >(null);
   const [settledProgress, setSettledProgress] =
     useState<FleetPuzzleTutorialProgress | null>(null);
   const [hintedProgress, setHintedProgress] =
@@ -194,8 +197,12 @@ export function FleetPuzzleTutorial({
     clearStepCount,
   );
 
-  // 海へ押し進める途中の船に知らせを反応させない。
+  // 海へ押し進める途中の船に知らせを反応させない。指を置いている間は、まだ途中とみなす。
+  const pressing = stroke !== null;
   useEffect(() => {
+    if (pressing) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       setSettledProgress(progress);
       setProgress((current) =>
@@ -205,7 +212,7 @@ export function FleetPuzzleTutorial({
       );
     }, SETTLE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [progress]);
+  }, [progress, pressing]);
 
   useEffect(() => {
     if (!lingering) {
@@ -239,7 +246,30 @@ export function FleetPuzzleTutorial({
     return next;
   }
 
+  function movesOnFromPress({ cellIndices }: FleetPuzzleStroke): boolean {
+    return cellIndices[0] !== lastPressedCellIndex;
+  }
+
+  /** 前に押したマスと違う所へ操作が移ったら、前の船は途中ではなかったものとする。それで解けていれば `true` を返す。 */
+  function settleBeforeNextOperation(): boolean {
+    setSettledProgress(progress);
+    const settled = performTutorialAction(fleetPuzzleTutorial, progress, {
+      type: "confirm-clear",
+    });
+    setProgress(settled);
+    return settled !== progress;
+  }
+
   function handleEndStroke(endedStroke: FleetPuzzleStroke): void {
+    setLastPressedCellIndex(
+      endedStroke.firstNeighborIndex === null
+        ? (endedStroke.cellIndices[0] ?? null)
+        : null,
+    );
+    if (movesOnFromPress(endedStroke) && settleBeforeNextOperation()) {
+      setStroke(null);
+      return;
+    }
     const next = perform({ type: "stroke", stroke: endedStroke });
     const id = nextOperationId.current++;
     setStroke(null);
@@ -255,6 +285,9 @@ export function FleetPuzzleTutorial({
   }
 
   function handleTraceStroke(nextStroke: FleetPuzzleStroke): void {
+    if (movesOnFromPress(nextStroke) && settleBeforeNextOperation()) {
+      return;
+    }
     // 手順が受け付けないなぞりは、指を離す前にも塗って見せない。
     const accepted =
       performTutorialAction(fleetPuzzleTutorial, progress, {
@@ -282,6 +315,9 @@ export function FleetPuzzleTutorial({
   }
 
   function handlePressLine(line: FleetPuzzleLine): void {
+    if (settleBeforeNextOperation()) {
+      return;
+    }
     const next = perform({ type: "fill-line", line });
     const id = nextOperationId.current++;
     setOperation(
@@ -298,6 +334,7 @@ export function FleetPuzzleTutorial({
     setStroke(null);
     setOperation(null);
     setSettledProgress(null);
+    setLastPressedCellIndex(null);
     setHintedProgress(null);
     setFinishedStep(null);
     setLingerEndedProgress(null);

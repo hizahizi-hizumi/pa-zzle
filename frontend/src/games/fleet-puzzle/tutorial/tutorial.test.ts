@@ -536,6 +536,26 @@ describe("findFleetPuzzleTutorialFix", () => {
     },
   );
 
+  test("離れた所の置き違いが数字を埋めたせいで一覧より多いときは、その船を直すマスにすること", () => {
+    const allShips = fleetPuzzleTutorial.goal();
+    const placed = [2, 3, 5, 22, 31, 33, 35];
+    const marks = allShips.map((mark, index) =>
+      mark === "ship" && board.givens[index] === null ? null : mark,
+    );
+
+    const fix = findFleetPuzzleTutorialFix(
+      marks.map((mark, index) => (placed.includes(index) ? "ship" : mark)),
+    );
+
+    expect(fix).toEqual({
+      cellIndex: 5,
+      message: {
+        headline: "1マスの船が\n一覧より多くなっています",
+        detail: "このマスを押すと海になります",
+      },
+    });
+  });
+
   test("船のマスを海にしたせいで一覧より多いときは、その海を船に戻す所として示すこと", () => {
     const allShips = placeAllRemaining(freePlay).boardState;
     const marks = allShips.map((mark, index) =>

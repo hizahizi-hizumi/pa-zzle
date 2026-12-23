@@ -277,6 +277,13 @@ function listViolations(
   ];
 }
 
+function findWrongShip(marks: FleetPuzzleMarks): number | null {
+  const cellIndex = marks.findIndex(
+    (mark, index) => mark === "ship" && !isInSolution(index),
+  );
+  return cellIndex === -1 ? null : cellIndex;
+}
+
 /** 船のマスを海にしている所。`shipCells` のとなりにあれば、それを先に選ぶ。 */
 function findWrongWater(
   marks: FleetPuzzleMarks,
@@ -301,34 +308,45 @@ function findWrongWater(
   );
 }
 
+const turnToWaterDetail = "このマスを押すと海になります";
+
 /**
  * 決まりに反した所のうち、直し方を示せる1つと、直すマス。
- * 直すマスは解に無い船。無ければ、船のマスを海にしたせいで反しているので、その海を示す。
+ * 直すマスは、反している船のうち解に無いもの。無ければ、船のマスを海にした所か、離れた所で数字を埋めている解に無い船のせいなので、それを示す。
  */
 export function findFleetPuzzleTutorialFix(
   marks: FleetPuzzleMarks,
 ): FleetPuzzleTutorialHint | null {
   const violations = listViolations(marks);
+  const [first] = violations;
+  if (first === undefined) {
+    return null;
+  }
+
   for (const { headline, shipCells } of violations) {
     const cellIndex = shipCells.find((shipCell) => !isInSolution(shipCell));
     if (cellIndex !== undefined) {
       return {
         cellIndex,
-        message: { headline, detail: "このマスを押すと海になります" },
+        message: { headline, detail: turnToWaterDetail },
       };
     }
   }
-  const [first] = violations;
-  const cellIndex =
-    first === undefined ? null : findWrongWater(marks, first.shipCells);
-  return first === undefined || cellIndex === null
+
+  const { headline, shipCells } = first;
+  const wrongWater = findWrongWater(marks, shipCells);
+  if (wrongWater !== null) {
+    return {
+      cellIndex: wrongWater,
+      message: { headline, detail: "このマスをあと2回押すと船になります" },
+    };
+  }
+  const wrongShip = findWrongShip(marks);
+  return wrongShip === null
     ? null
     : {
-        cellIndex,
-        message: {
-          headline: first.headline,
-          detail: "このマスをあと2回押すと船になります",
-        },
+        cellIndex: wrongShip,
+        message: { headline, detail: turnToWaterDetail },
       };
 }
 
@@ -520,15 +538,13 @@ export function listFleetPuzzleTutorialStepCells(
 export function findFleetPuzzleTutorialHint(
   marks: FleetPuzzleMarks,
 ): FleetPuzzleTutorialHint | null {
-  const misplacedIndex = marks.findIndex(
-    (mark, cellIndex) => mark === "ship" && !isInSolution(cellIndex),
-  );
-  if (misplacedIndex >= 0) {
+  const wrongShip = findWrongShip(marks);
+  if (wrongShip !== null) {
     return {
-      cellIndex: misplacedIndex,
+      cellIndex: wrongShip,
       message: {
         headline: "このマスに船は隠れていません",
-        detail: "このマスを押すと海になります",
+        detail: turnToWaterDetail,
       },
     };
   }
