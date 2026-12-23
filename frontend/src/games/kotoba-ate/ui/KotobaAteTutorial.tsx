@@ -174,7 +174,7 @@ function getHoldMs({ boardState }: KotobaAteTutorialProgress): number {
 const dictionaryMessages = {
   waiting: {
     headline: "辞書を読み込んでいます",
-    detail: "読み込めたら言葉に色が付きます",
+    detail: "読み込めたら入れた言葉を調べます",
   },
   failed: {
     headline: "辞書を読めませんでした",
@@ -562,7 +562,7 @@ export function KotobaAteTutorial({
         />
       );
     }
-    // キーの中の小さい文字と色の丸に枠を重ねないよう、キーの外側に描く。
+    // キーの中の小さい文字と、文字を囲む丸に枠を重ねないよう、キーの外側に描く。
     return (
       <span className="pointer-events-none absolute -inset-0.5 z-10 rounded-[6px]">
         <TutorialCue kind="mark" recallId={recallId} ground="light" />

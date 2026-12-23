@@ -67,10 +67,7 @@ function typeWord(word: string): KotobaAteTutorialAction[] {
 
 const submitAction: KotobaAteTutorialAction = { type: "submit", acceptedWords };
 const firstStepProgress = finishTutorialIntro(startTutorial(kotobaAteTutorial));
-const beforeSubmitProgress = performAll(
-  firstStepProgress,
-  typeWord("たかなみ"),
-);
+const beforeSubmitProgress = performAll(firstStepProgress, typeWord("たかみ"));
 const searchingProgress = performAll(beforeSubmitProgress, [submitAction]);
 const freePlayProgress = performAll(searchingProgress, typeWord("か"));
 const filledProgress = performAll(freePlayProgress, typeWord("みなり"));
@@ -285,8 +282,7 @@ describe("KotobaAteTutorial", () => {
   describe.each([
     ["", "た行", "た"],
     ["た", "行", "か"],
-    ["たか", "行", "な"],
-    ["たかな", "ま行", "ま"],
+    ["たか", "ま行", "ま"],
   ])("「%s」まで入れた手順の場合", (typed, rowCue, kanaCue) => {
     beforeEach(() =>
       renderTutorial(performAll(firstStepProgress, typeWord(typed))),
@@ -310,7 +306,7 @@ describe("KotobaAteTutorial", () => {
     });
 
     test("わけと、先に押す行を伝えること", () => {
-      const told = hasMessage("「ま」は橙の丸の文字ではありません");
+      const told = hasMessage("「ま」は丸で囲まれた文字ではありません");
 
       expect(told).toBe(true);
       expect(hasMessage(steps[1]!.rowDetail!)).toBe(true);
@@ -395,7 +391,7 @@ describe("KotobaAteTutorial", () => {
       await press("決定");
       await advance(HOLD_MS);
 
-      const toldNext = hasMessage(steps[5]!.message.headline);
+      const toldNext = hasMessage(steps.at(-1)!.message.headline);
 
       expect(toldFailure).toBe(true);
       expect(toldNext).toBe(true);
@@ -419,7 +415,7 @@ describe("KotobaAteTutorial", () => {
       await advance(HOLD_MS);
       await advance(HOLD_MS);
 
-      const toldNext = hasMessage(steps[5]!.message.headline);
+      const toldNext = hasMessage(steps.at(-1)!.message.headline);
 
       expect(toldWaiting).toBe(true);
       expect(toldNext).toBe(true);
@@ -469,12 +465,12 @@ describe("KotobaAteTutorial", () => {
 
     test("ヒントは次の手で消えること", async () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      const hinted = hasMessage("橙の丸の「み」は");
+      const hinted = hasMessage("丸で囲まれた「み」は");
       await press("ま行");
-      const hintedAfterRow = hasMessage("橙の丸の「み」は");
+      const hintedAfterRow = hasMessage("丸で囲まれた「み」は");
       await press("み");
 
-      const stillHinted = hasMessage("橙の丸の「み」は");
+      const stillHinted = hasMessage("丸で囲まれた「み」は");
 
       expect(hinted).toBe(true);
       expect(hintedAfterRow).toBe(true);
@@ -540,7 +536,7 @@ describe("KotobaAteTutorial", () => {
   describe("最後の1回に答えと違う言葉がそろっている場合", () => {
     beforeEach(() => renderTutorial(beforeExhaustedProgress));
 
-    test("決定すると、6回目の色を見せてから手を離した所へ戻ること", async () => {
+    test("決定すると、6回目の返事を見せてから手を離した所へ戻ること", async () => {
       fireEvent.click(getKey("決定"));
       await advance(REPLY_MS);
       const sixth = readRow("6回目");
