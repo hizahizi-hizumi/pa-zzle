@@ -32,6 +32,8 @@ export type Path =
   | `/puzzles/minesweeper/play/:problemId`
   | `/puzzles/nanpure`
   | `/puzzles/nanpure/play/:problemId`
+  | `/puzzles/number-snake`
+  | `/puzzles/number-snake/play/:problemId`
   | `/puzzles/nurikabe`
   | `/puzzles/nurikabe/play/:problemId`
   | `/puzzles/packing-puzzle`
@@ -76,6 +78,7 @@ export type Params = {
   '/puzzles/make-24/play/:problemId': { problemId: string }
   '/puzzles/minesweeper/play/:problemId': { problemId: string }
   '/puzzles/nanpure/play/:problemId': { problemId: string }
+  '/puzzles/number-snake/play/:problemId': { problemId: string }
   '/puzzles/nurikabe/play/:problemId': { problemId: string }
   '/puzzles/packing-puzzle/play/:problemId': { problemId: string }
   '/puzzles/parking-jam/play/:problemId': { problemId: string }
