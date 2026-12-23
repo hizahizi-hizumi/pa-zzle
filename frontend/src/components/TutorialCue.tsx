@@ -7,15 +7,29 @@ export const TUTORIAL_CUE_HAND_ATTRIBUTE = "data-tutorial-cue-hand";
 
 export type TutorialCueSwipeDirection = "up" | "down" | "left" | "right";
 
+/** 指がなぞって着く所の、始めの所からのずれ。CSS の長さで渡す。 */
+export type TutorialCueTraceOffset = { x: string; y: string };
+
+type TutorialCuePointerMotion =
+  | {
+      swipe?: TutorialCueSwipeDirection;
+      /** 滑る長さを、印の枠いくつ分かで表した数。着く所の印まで届かせるときに渡す。動きを減らす設定では、始める所を指したままにする。 */
+      swipeSpan?: number;
+      traceTo?: undefined;
+    }
+  | {
+      swipe?: undefined;
+      swipeSpan?: undefined;
+      /** 渡すと、指が始めの所からここまでなぞる。縦と横に同時に動かすときに渡す。動きを減らす設定では、始める所を指したままにする。 */
+      traceTo?: TutorialCueTraceOffset;
+    };
+
 type TutorialCuePointerProps = {
   kind: "pointer";
   recallId: number | null;
   placement?: "below" | "center";
-  swipe?: TutorialCueSwipeDirection;
-  /** 滑る長さを、印の枠いくつ分かで表した数。着く所の印まで届かせるときに渡す。動きを減らす設定では、始める所を指したままにする。 */
-  swipeSpan?: number;
   outlined?: boolean;
-};
+} & TutorialCuePointerMotion;
 
 type TutorialCueKindProps =
   | { kind: "mark"; recallId: number | null }
@@ -56,12 +70,25 @@ const swipeOffsets = {
   { property: string; frameLength: string }
 >;
 
-function createSwipeSpanStyle(
-  direction: TutorialCueSwipeDirection,
-  span: number,
-): CSSProperties {
-  const { property, frameLength } = swipeOffsets[direction];
-  return { [property]: `calc(${span} * ${frameLength})` };
+/** 指の動く長さを、滑る向きの決まった長さのほかで決めるときの値。 */
+function getPointerMotionStyle({
+  swipe,
+  swipeSpan,
+  traceTo,
+}: TutorialCuePointerMotion): CSSProperties | undefined {
+  if (traceTo) {
+    return {
+      "--tutorial-swipe-x": traceTo.x,
+      "--tutorial-swipe-y": traceTo.y,
+    } as CSSProperties;
+  }
+  if (swipe && swipeSpan !== undefined) {
+    const { property, frameLength } = swipeOffsets[swipe];
+    return {
+      [property]: `calc(${swipeSpan} * ${frameLength})`,
+    } as CSSProperties;
+  }
+  return undefined;
 }
 
 export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
@@ -74,6 +101,7 @@ export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
 }
 
 function renderPointer(props: TutorialCuePointerProps): ReactNode {
+  const moves = props.swipe !== undefined || props.traceTo !== undefined;
   // 指先で、下の縁の中央か、押す物の中央を指す。指先はアイコンの中央より少し左にある。
   const pointer = (
     <span
@@ -97,19 +125,15 @@ function renderPointer(props: TutorialCuePointerProps): ReactNode {
         {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
         className={cn(
           "flex size-8 motion-reduce:animate-none",
-          props.swipe ? "animate-tutorial-swipe" : "animate-tutorial-tap",
+          moves ? "animate-tutorial-swipe" : "animate-tutorial-tap",
           props.swipe &&
             props.swipeSpan === undefined &&
             swipeClassNames[props.swipe],
         )}
-        style={
-          props.swipe && props.swipeSpan !== undefined
-            ? createSwipeSpanStyle(props.swipe, props.swipeSpan)
-            : undefined
-        }
+        style={getPointerMotionStyle(props)}
       >
         {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
-        {props.placement !== "center" && !props.swipe && (
+        {props.placement !== "center" && !moves && (
           <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
         )}
         <Pointer className="size-8 fill-background stroke-foreground drop-shadow-sm" />
