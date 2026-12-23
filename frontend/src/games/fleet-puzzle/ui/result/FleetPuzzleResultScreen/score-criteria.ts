@@ -78,8 +78,8 @@ export function getFleetPuzzleScoreCriteria({
           },
         ],
         [
-          `${FLEET_PUZZLE_RETRACTED_SHIP_LABEL}は、船を置いてほかの所を操作した後に、その船を消した回数。1隻は何マス消しても1回。置いてすぐ、続けて押すか${undo}で消せば数えない。`,
-          `${undo}や${restart}で消えた船も同じに数える。`,
+          `${FLEET_PUZZLE_RETRACTED_SHIP_LABEL}は、船を置いてほかのマスを変えた後に、その船が1マスでも消えた回数。1隻は何マス消えても1回。置いてすぐ、続けて押すか${undo}で消せば数えない。`,
+          `${undo}で消えた船も同じに数え、${restart}では置いてすぐの船も数える。`,
         ],
       ),
     ),

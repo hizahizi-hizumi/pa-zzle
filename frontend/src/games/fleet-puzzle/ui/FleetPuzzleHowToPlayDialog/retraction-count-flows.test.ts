@@ -36,6 +36,23 @@ describe("createFleetPuzzleRetractionCountFigure", () => {
     ]);
   });
 
+  test("コマごとに、その手で押したマスか数字を示すこと", () => {
+    const pressed = figures.map(({ frames }) =>
+      frames
+        .slice(1)
+        .map(({ pressedCell, pressedLine }) => pressedCell ?? pressedLine),
+    );
+
+    expect(pressed).toEqual([
+      [1],
+      [2, 1],
+      [2, 1],
+      [{ axis: "row", index: 0 }, undefined],
+      [undefined],
+      [undefined],
+    ]);
+  });
+
   test("途中のコマは、その手の結果の姿を見せること", () => {
     const middles = figures
       .filter(({ frames }) => frames.length === 3)

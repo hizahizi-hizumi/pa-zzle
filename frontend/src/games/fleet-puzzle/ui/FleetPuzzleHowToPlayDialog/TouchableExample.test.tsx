@@ -175,6 +175,7 @@ describe("TouchableExample", () => {
 
     expect(screen.getByRole("button", { name: "1行3列 海" })).toBeTruthy();
     expect(hasCaption("海になった")).toBe(true);
+    expect(countHints()).toBe(0);
     expect(listPlayedSounds()).toEqual(["water-placed"]);
   });
 
@@ -248,7 +249,7 @@ describe("なぞる例の場合", () => {
   test("置いた船をなぞって離すと、空白に戻ったと言い、手がかりを消すこと", () => {
     renderExample(eraseExamples.ship, {
       kind: "fact",
-      text: "続いた船",
+      text: "並んだ船",
       emptiedText: "空白に戻った",
     });
     const hintsBefore = countHints();
@@ -258,6 +259,7 @@ describe("なぞる例の場合", () => {
     fireEvent.pointerUp(getBoard(), pointAt(2));
 
     expect(listRow()).toEqual(["空白", "空白", "空白"]);
+    expect(listPlayedSounds()).toContain("emptied");
     expect(hasCaption("空白に戻った")).toBe(true);
     expect([hintsBefore, hintsWhileTracing, countHints()]).toEqual([1, 0, 0]);
     expect(isResetDisabled()).toBe(false);

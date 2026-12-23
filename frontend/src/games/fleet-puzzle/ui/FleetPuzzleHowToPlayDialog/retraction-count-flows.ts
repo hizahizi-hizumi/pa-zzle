@@ -1,3 +1,4 @@
+import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   createFleetPuzzleSession,
@@ -22,6 +23,9 @@ export type FleetPuzzleRetractionCountFrame = {
   figure: FleetPuzzleFigureState;
   /** このコマへ進めるのに押したマス。 */
   pressedCell?: number;
+  /** このコマへ進めるのに押した数字。 */
+  pressedLine?: FleetPuzzleLine;
+  clueBandShown: boolean;
 };
 
 export type FleetPuzzleRetractionCountFigure = {
@@ -88,11 +92,14 @@ function describeMove(move: FleetPuzzleRetractionCountMove): string {
 
 function toFrame(
   session: FleetPuzzleSession,
+  clueBandShown: boolean,
   move?: FleetPuzzleRetractionCountMove,
 ): FleetPuzzleRetractionCountFrame {
   return {
+    clueBandShown,
     figure: { board: session.problem.board, marks: session.puzzleState },
     ...(move?.type === "press" ? { pressedCell: move.cellIndex } : {}),
+    ...(move?.type === "press-line" ? { pressedLine: move.line } : {}),
   };
 }
 
@@ -101,15 +108,16 @@ export function createFleetPuzzleRetractionCountFigure({
   moves,
   returnMove,
 }: FleetPuzzleRetractionCountFlow): FleetPuzzleRetractionCountFigure {
+  const { clueBandShown = false } = flowBoard;
   const { board } = parseFleetPuzzleFigure(flowBoard);
   let session = retractionCountOpening.reduce(
     applyMove,
     createFleetPuzzleSession({ board }, 0),
   );
-  const frames = [toFrame(session)];
+  const frames = [toFrame(session, clueBandShown)];
   for (const move of moves) {
     session = applyMove(session, move);
-    frames.push(toFrame(session, move));
+    frames.push(toFrame(session, clueBandShown, move));
   }
   if (returnMove !== undefined) {
     session = applyMove(session, returnMove);

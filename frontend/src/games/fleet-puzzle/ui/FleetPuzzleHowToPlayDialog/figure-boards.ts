@@ -195,8 +195,9 @@ export const lineExamples = [
     clueBandShown: true,
     move: { type: "press-line", line: topRow },
   },
+  // 押せる「0」を見せないよう、0の行と列は海で埋めておく。
   {
-    rows: ["...", "...", "..."],
+    rows: [".~.", "~~~", ".~."],
     clueRows: ["#..", "...", "..#"],
     fleet: ampleFleet,
     clueBandShown: true,
@@ -270,13 +271,14 @@ export const retractionCountFlows = [
       { type: "press", cellIndex: upperRightCell },
     ],
     returnMove: { type: "press", cellIndex: upperRightCell, count: 2 },
-    caption: "戻って押してから/続けて押して/船に戻す",
+    caption: "ほかのマスを/押した後でも/続けて押して/船に戻す",
   },
   {
     board: {
       rows: ["..", ".."],
       clueRows: [".#", "##"],
       fleet: [2, 1],
+      clueBandShown: true,
     },
     moves: [
       { type: "press-line", line: topRow },
