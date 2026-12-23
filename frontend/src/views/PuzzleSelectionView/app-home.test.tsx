@@ -20,7 +20,7 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import { writePlayRecords } from "@/features/records/storage";
+import { appendPlayRecord } from "@/features/records/storage";
 import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
@@ -117,7 +117,7 @@ function getHeroLink(): HTMLElement {
 }
 
 function saveSlidePuzzleThenNanpurePlays() {
-  writePlayRecords([
+  appendPlayRecord(
     createNanpurePlayRecord({
       difficulty: "2",
       problemIdentity: selectNanpureIdentity("2"),
@@ -130,7 +130,7 @@ function saveSlidePuzzleThenNanpurePlays() {
         restartCount: 0,
       },
     }),
-  ]);
+  );
   saveAbandonedPlay("slide-puzzle", 200_000, "1", selectSlidePuzzleIdentity());
   saveAbandonedPlay("nanpure", 300_000, "4", selectNanpureIdentity("4"));
 }

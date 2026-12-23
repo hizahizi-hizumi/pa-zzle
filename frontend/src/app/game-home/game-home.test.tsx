@@ -23,8 +23,13 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import { writePlayRecords } from "@/features/records/storage";
+import { appendPlayRecord } from "@/features/records/storage";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
+import type { ZukanViewedStatuses } from "@/features/zukan/zukan-last-viewed";
+import {
+  readZukanLastViewed,
+  writeZukanLastViewed,
+} from "@/features/zukan/zukan-viewed-history";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   createNanpurePlayRecord,
@@ -139,14 +144,6 @@ function renderAt(path: string, { strict = false } = {}) {
   return router;
 }
 
-const LAST_VIEWED_STORAGE_KEY = "pa-zzle.zukan-last-viewed.v1";
-
-function readStoredLastViewed(): Record<string, Record<string, unknown>> {
-  return JSON.parse(
-    window.localStorage.getItem(LAST_VIEWED_STORAGE_KEY) ?? "{}",
-  );
-}
-
 function listLevelsWithUnseenChanges(): (string | undefined)[] {
   return screen
     .queryAllByRole("tab", { name: /前回から変化あり/ })
@@ -186,7 +183,9 @@ describe("useGameHome", () => {
     let router: ReturnType<typeof renderAt>;
 
     beforeEach(() => {
-      writePlayRecords(records);
+      for (const record of records) {
+        appendPlayRecord(record);
+      }
       startPlayAttempt({
         gameId: "nanpure",
         startedAt: 300_000,
@@ -304,7 +303,9 @@ describe("useGameHome", () => {
     const solvedProblemId = createProblemId(solvedProblem.identity);
     const abandonedProblem = selectFirstPoolProblem("4");
     const abandonedProblemId = createProblemId(abandonedProblem.identity);
-    const takuzuLastViewed = { "1": { "takuzu-problem": "perfect" } };
+    const takuzuLastViewed: ZukanViewedStatuses = {
+      "1": { "takuzu-problem": "perfect" },
+    };
 
     async function finishReveal() {
       await act(async () => {
@@ -314,7 +315,7 @@ describe("useGameHome", () => {
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      writePlayRecords([
+      appendPlayRecord(
         createNanpurePlayRecord({
           difficulty: "2",
           problemIdentity: solvedProblem.identity,
@@ -327,7 +328,7 @@ describe("useGameHome", () => {
             restartCount: 0,
           },
         }),
-      ]);
+      );
       startPlayAttempt({
         gameId: "nanpure",
         startedAt: 300_000,
@@ -341,13 +342,8 @@ describe("useGameHome", () => {
         { gameId: "nanpure", startedAt: 300_000 },
         { abandonedAt: 360_000, progress: { elapsedMs: 60_000 } },
       );
-      window.localStorage.setItem(
-        LAST_VIEWED_STORAGE_KEY,
-        JSON.stringify({
-          nanpure: { "1": {}, "2": {}, "4": {} },
-          takuzu: takuzuLastViewed,
-        }),
-      );
+      writeZukanLastViewed("nanpure", { "1": {}, "2": {}, "4": {} });
+      writeZukanLastViewed("takuzu", takuzuLastViewed);
     });
 
     afterEach(() => {
@@ -367,7 +363,7 @@ describe("useGameHome", () => {
       });
 
       test("変化の無いレベルを今の状態で保存し、まだ見せていない変化のあるレベルは前回の状態のまま残すこと", () => {
-        const stored = readStoredLastViewed().nanpure;
+        const stored = readZukanLastViewed("nanpure");
 
         expect(stored?.["4"]).toEqual({ [abandonedProblemId]: "attempted" });
         expect(stored?.["2"]).toEqual({});
@@ -383,7 +379,7 @@ describe("useGameHome", () => {
       });
 
       test("そのレベルを今の状態で保存すること", () => {
-        const stored = readStoredLastViewed().nanpure;
+        const stored = readZukanLastViewed("nanpure");
 
         expect(Object.keys(stored?.["2"] ?? {})).toEqual([solvedProblemId]);
       });
@@ -421,15 +417,13 @@ describe("useGameHome", () => {
       });
 
       test("それぞれのゲームの前回の状態を混ぜずに保存すること", () => {
-        const stored = readStoredLastViewed();
+        const minesweeper = readZukanLastViewed("minesweeper");
+        const nanpure = readZukanLastViewed("nanpure");
+        const takuzu = readZukanLastViewed("takuzu");
 
-        expect(Object.keys(stored).sort()).toEqual([
-          "minesweeper",
-          "nanpure",
-          "takuzu",
-        ]);
-        expect(stored.nanpure?.["2"]).toEqual({});
-        expect(stored.takuzu).toEqual(takuzuLastViewed);
+        expect(minesweeper).not.toBeNull();
+        expect(nanpure?.["2"]).toEqual({});
+        expect(takuzu).toEqual(takuzuLastViewed);
       });
     });
   });

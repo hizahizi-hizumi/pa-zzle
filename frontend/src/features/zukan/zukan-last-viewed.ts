@@ -86,6 +86,10 @@ export function findZukanChanges(
 
   const changes: ZukanChanges = { byDifficulty: {} };
   for (const { difficulty, problems } of zukan.sections) {
+    const viewedSection = lastViewed[difficulty];
+    if (viewedSection === undefined) {
+      continue;
+    }
     const sectionChanges = new Map<ProblemId, ZukanProblemChange>();
     for (const problem of problems) {
       if (problem.kind !== "solved") {
@@ -93,7 +97,7 @@ export function findZukanChanges(
       }
       const change = findProblemChange(
         getGameResultLevel(problem.bestScore),
-        lastViewed[difficulty]?.[problem.problemId],
+        viewedSection[problem.problemId],
       );
       if (change === null) {
         continue;

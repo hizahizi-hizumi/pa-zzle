@@ -332,6 +332,7 @@ async function serve(args) {
     "load-storage": async (file) => {
       const entries = JSON.parse(readFileSync(file, "utf8"));
       await page.evaluate((items) => {
+        window.localStorage.clear();
         for (const [key, value] of Object.entries(items)) window.localStorage.setItem(key, value);
       }, entries);
       await page.reload({ waitUntil: "networkidle" });

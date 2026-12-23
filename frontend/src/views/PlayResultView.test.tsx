@@ -7,7 +7,7 @@ import {
 
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
 import type { PlayRecord } from "@/features/records/play-record";
-import { writePlayRecords } from "@/features/records/storage";
+import { appendPlayRecord } from "@/features/records/storage";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
 import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
@@ -68,7 +68,7 @@ describe("今の版の記録の場合", () => {
   let router: ResultRouter;
 
   beforeEach(() => {
-    writePlayRecords([nanpureRecord]);
+    appendPlayRecord(nanpureRecord);
     router = renderAt(createResultPath(nanpureRecord));
   });
 
@@ -121,7 +121,7 @@ describe("今の版の記録の場合", () => {
 
 describe("自己ベスト更新の保存結果を state に持つ場合", () => {
   beforeEach(() => {
-    writePlayRecords([nanpureRecord]);
+    appendPlayRecord(nanpureRecord);
     renderAt({
       pathname: createResultPath(nanpureRecord),
       state: createRecordResultLocationState({
@@ -167,7 +167,9 @@ describe("保存済みの過去の自己ベストがある場合", () => {
   });
 
   beforeEach(() => {
-    writePlayRecords([olderRecord, nanpureRecord, laterRecord]);
+    for (const record of [olderRecord, nanpureRecord, laterRecord]) {
+      appendPlayRecord(record);
+    }
     renderAt(createResultPath(nanpureRecord));
   });
 
@@ -193,7 +195,7 @@ describe("問題集に無い問題の記録の場合", () => {
   });
 
   beforeEach(() => {
-    writePlayRecords([unreplayableRecord]);
+    appendPlayRecord(unreplayableRecord);
     renderAt(createResultPath(unreplayableRecord));
   });
 
@@ -216,7 +218,7 @@ const unrenderableCases = [
 
 describe.each(unrenderableCases)("%sの場合", (_, path) => {
   beforeEach(() => {
-    writePlayRecords([unrenderableRecord]);
+    appendPlayRecord(unrenderableRecord);
     renderAt(path);
   });
 

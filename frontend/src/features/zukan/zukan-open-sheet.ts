@@ -133,18 +133,22 @@ export function markZukanProblemViewed(
   index: number,
 ): ZukanViewedStatuses | null {
   const found = findSheetProblem(zukan, difficulty, index);
-  // 前回の状態がないまま1問だけを保存すると、ほかの解いた問題がすべて変化として扱われるため、書かせない。
   if (lastViewed === null || found === null) {
     return null;
   }
   const { section, problem } = found;
+  const viewedSection = lastViewed[section.difficulty];
+  // 前回の状態がないまま1問だけを保存すると、ほかの解いた問題がすべて変化として扱われるため、書かせない。
+  if (viewedSection === undefined) {
+    return null;
+  }
   const status = getZukanProblemStatus(problem);
   if (status === "untouched") {
     return null;
   }
   return {
     [section.difficulty]: {
-      ...lastViewed[section.difficulty],
+      ...viewedSection,
       [problem.problemId]: status,
     },
   };

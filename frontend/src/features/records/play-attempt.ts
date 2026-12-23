@@ -30,7 +30,7 @@ export type AbandonedPlayAttempt = PlayAttempt & {
   abandonment: PlayAttemptAbandonment;
 };
 
-type PlayStartKey = Pick<PlayAttempt, "gameId" | "startedAt">;
+export type PlayStartKey = Pick<PlayAttempt, "gameId" | "startedAt">;
 
 export function isSamePlayStart(left: PlayStartKey, right: PlayStartKey) {
   return left.gameId === right.gameId && left.startedAt === right.startedAt;
@@ -43,7 +43,7 @@ export function isPlayAttemptCleared(
   return records.some((record) => isSamePlayStart(record, attempt));
 }
 
-function toPlayStartKey({ gameId, startedAt }: PlayStartKey): string {
+export function toPlayStartKey({ gameId, startedAt }: PlayStartKey): string {
   return `${startedAt}:${gameId}`;
 }
 
