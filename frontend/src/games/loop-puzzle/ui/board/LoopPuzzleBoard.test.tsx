@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import { parseLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 import {
@@ -71,10 +77,30 @@ function at(x: number, y: number) {
   };
 }
 
-function listEdges(attribute: "data-string" | "data-cross"): number[] {
-  return Array.from(getBoard().querySelectorAll(`[${attribute}]`), (element) =>
-    Number(element.getAttribute(attribute)),
+function listCrosses(): number[] {
+  return Array.from(getBoard().querySelectorAll("[data-cross]"), (element) =>
+    Number(element.getAttribute("data-cross")),
   );
+}
+
+function getHighlightedEdge(): string | null {
+  return (
+    getBoard()
+      .querySelector("[data-highlighted-edge]")
+      ?.getAttribute("data-highlighted-edge") ?? null
+  );
+}
+
+function getFocusedDot(): string | null {
+  return (
+    getBoard()
+      .querySelector("[data-focused-dot]")
+      ?.getAttribute("data-focused-dot") ?? null
+  );
+}
+
+function getDotButton(name: string): HTMLElement {
+  return screen.getByRole("button", { name });
 }
 
 function listClues(): string[] {
@@ -159,6 +185,66 @@ describe("LoopPuzzleBoard", () => {
       expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
     });
 
+    test("マウスを乗せた辺を示し、離れたら消すこと", () => {
+      fireEvent.pointerMove(getInput(), {
+        ...at(1.5, 0.9),
+        pointerType: "mouse",
+      });
+      const hovered = getHighlightedEdge();
+      fireEvent.pointerLeave(getInput(), { pointerType: "mouse" });
+      const left = getHighlightedEdge();
+
+      expect(hovered).toBe("4");
+      expect(left).toBeNull();
+    });
+
+    test("指で押している間だけ、離すと変わる辺を示すこと", () => {
+      fireEvent.pointerDown(getInput(), {
+        ...at(1.5, 0.9),
+        pointerType: "touch",
+      });
+      const pressed = getHighlightedEdge();
+      fireEvent.pointerUp(getInput(), {
+        ...at(1.5, 0.9),
+        pointerType: "touch",
+      });
+      const released = getHighlightedEdge();
+
+      expect(pressed).toBe("4");
+      expect(released).toBeNull();
+    });
+
+    test("矢印キーで今の点を移し、Shift と矢印でその向きの辺を回すこと", () => {
+      act(() => getDotButton("1行1列の点").focus());
+      fireEvent.keyDown(getDotButton("1行1列の点"), { key: "ArrowRight" });
+      const focusedDot = getFocusedDot();
+      const focusedElement = document.activeElement;
+      fireEvent.keyDown(getDotButton("1行2列の点"), {
+        key: "ArrowDown",
+        shiftKey: true,
+      });
+
+      expect(focusedDot).toBe("1");
+      expect(focusedElement).toBe(getDotButton("1行2列の点"));
+      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        10,
+        "forward",
+      );
+    });
+
+    test("盤の外へ向かう矢印キーでは、点も辺も変えないこと", () => {
+      act(() => getDotButton("1行1列の点").focus());
+      fireEvent.keyDown(getDotButton("1行1列の点"), { key: "ArrowUp" });
+      fireEvent.keyDown(getDotButton("1行1列の点"), {
+        key: "ArrowLeft",
+        shiftKey: true,
+      });
+      const focusedDot = getFocusedDot();
+
+      expect(focusedDot).toBe("0");
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+    });
+
     test("2本目の指を受けないこと", () => {
       fireEvent.pointerDown(getInput(), {
         ...at(0.5, 0),
@@ -180,11 +266,18 @@ describe("LoopPuzzleBoard", () => {
       renderBoard({ edgeStates: empty.with(4, "line").with(12, "cross") });
     });
 
-    test("それぞれの辺に描くこと", () => {
-      const strings = listEdges("data-string");
-      const crosses = listEdges("data-cross");
+    test("点ごとに、線と×の向きを読み上げること", () => {
+      const labels = screen
+        .getAllByRole("button")
+        .map((button) => button.textContent);
 
-      expect(strings).toEqual([4]);
+      expect(labels).toContain("2行2列の点 右に線");
+      expect(labels).toContain("1行4列の点 下に×");
+    });
+
+    test("×を、その辺に描くこと", () => {
+      const crosses = listCrosses();
+
       expect(crosses).toEqual([12]);
     });
   });
@@ -228,11 +321,10 @@ describe("LoopPuzzleBoard", () => {
     });
 
     test("輪の中に布を張り、×を片付けること", () => {
-      const clothCount =
-        getBoard().querySelectorAll("[data-cloth] rect").length;
-      const crosses = listEdges("data-cross");
+      const cloth = getBoard().querySelector("[data-cloth]");
+      const crosses = listCrosses();
 
-      expect(clothCount).toBe(2);
+      expect(cloth).not.toBeNull();
       expect(crosses).toEqual([]);
     });
 

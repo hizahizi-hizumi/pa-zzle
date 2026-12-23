@@ -91,28 +91,6 @@ export function listLoopPuzzleLoopEdges(
   });
 }
 
-/** 線は閉じた輪だけから成るものとして、行ごとに左端から縦の線を越えた回数の偶奇で内側を決める。 */
-export function listLoopPuzzleEnclosedCells(
-  grid: LoopPuzzleGrid,
-  edgeStates: LoopPuzzleEdgeStates,
-): number[] {
-  const enclosed: number[] = [];
-  for (let row = 0; row < grid.rows; row += 1) {
-    let inside = false;
-    for (let column = 0; column < grid.columns; column += 1) {
-      const cell = row * grid.columns + column;
-      const [, , , left] = listLoopPuzzleCellEdges(grid, cell);
-      if (edgeStates[left] === "line") {
-        inside = !inside;
-      }
-      if (inside) {
-        enclosed.push(cell);
-      }
-    }
-  }
-  return enclosed;
-}
-
 /** 囲むマスと囲まないマスの境（盤の外は囲まない）に線を引く。 */
 export function createLoopPuzzleEnclosingLines(
   grid: LoopPuzzleGrid,

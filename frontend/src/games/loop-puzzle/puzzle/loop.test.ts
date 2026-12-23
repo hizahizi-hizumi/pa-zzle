@@ -9,7 +9,6 @@ import {
   createLoopPuzzleEnclosingLines,
   isSingleLoopPuzzleLoop,
   listLoopPuzzleBranchingDots,
-  listLoopPuzzleEnclosedCells,
   listLoopPuzzleLoopEdges,
 } from "@/games/loop-puzzle/puzzle/loop";
 import {
@@ -136,18 +135,6 @@ describe("listLoopPuzzleBranchingDots", () => {
     const dots = listLoopPuzzleBranchingDots(grid, edgeStates);
 
     expect(dots).toEqual(expected);
-  });
-});
-
-describe("listLoopPuzzleEnclosedCells", () => {
-  test.each([
-    ["曲がった輪", ["##.", "#..", "###"]],
-    ["盤の端の全部を通る輪", ["###", "###", "###"]],
-    ["へこみのある輪", ["#.#", "###", ".#."]],
-  ])("%s の内側のマスを返すこと", (_, rows) => {
-    const cells = listLoopPuzzleEnclosedCells(grid, drawAround(...rows));
-
-    expect(cells).toEqual(parseEnclosedCells(rows));
   });
 });
 

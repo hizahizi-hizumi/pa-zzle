@@ -1,14 +1,21 @@
 import {
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
+import {
+  findLoopPuzzleEdgeBetween,
+  getLoopPuzzleNeighborDot,
+  type LoopPuzzleDirection,
+} from "@/games/loop-puzzle/puzzle/grid";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
 import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
 import {
@@ -28,7 +35,11 @@ import {
   TRACE_START_DISTANCE_PX,
 } from "@/games/loop-puzzle/ui/board/finger-trace";
 import { LoopPuzzleFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure";
-import { playClothSpread } from "@/games/loop-puzzle/ui/board/play-cloth-spread";
+import { LoopPuzzleReadout } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleReadout";
+import {
+  type LoopClearPlayback,
+  playLoopClear,
+} from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import {
   type EdgeTap,
   resolveTappedEdge,
@@ -54,6 +65,15 @@ type LoopPuzzleBoardProps = {
 /** 点の間隔を 1 とした長さ。 */
 const EDGE_OVERLAY_SIDE = 0.5;
 
+const directionByArrowKey: Readonly<
+  Partial<Record<string, LoopPuzzleDirection>>
+> = {
+  ArrowUp: "up",
+  ArrowRight: "right",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+};
+
 type Press = {
   pointerId: number;
   clientX: number;
@@ -61,7 +81,8 @@ type Press = {
   /** 最後に見た指の位置。 */
   point: BoardPoint;
   startDot: number;
-  startEdge: number | null;
+  /** 続けて押した2回目を同じ辺に向けた後の、離すと変わる辺。 */
+  tappedEdge: number | null;
   /** なぞりとみなすまでは `null`。 */
   tracedDot: number | null;
 };
@@ -87,16 +108,30 @@ export function LoopPuzzleBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const pressRef = useRef<Press | null>(null);
   const previousTapRef = useRef<EdgeTap | null>(null);
+  const clearPlaybackRef = useRef<LoopClearPlayback | null>(null);
+  const [highlightedEdge, setHighlightedEdge] = useState<number | null>(null);
+  const [focusedDot, setFocusedDot] = useState(0);
+  const [keyboardFocused, setKeyboardFocused] = useState(false);
   const width = board.columns + BOARD_MARGIN * 2;
   const height = board.rows + BOARD_MARGIN * 2;
   const outsideReach = INPUT_REACH - BOARD_MARGIN;
 
-  // 布の無い完成した盤面を1コマも見せないよう、描く前に演出を始める。
+  // 光が通る前の、完成した盤面を1コマも見せないよう、描く前に演出を始める。
   useLayoutEffect(() => {
-    if (clearing) {
-      return playClothSpread(figureRef.current, onClearAnimationComplete);
+    if (!clearing) {
+      return;
     }
-  }, [clearing, onClearAnimationComplete]);
+    const playback = playLoopClear(
+      figureRef.current,
+      edgeStates.filter((state) => state === "line").length,
+      onClearAnimationComplete,
+    );
+    clearPlaybackRef.current = playback;
+    return () => {
+      clearPlaybackRef.current = null;
+      playback.cancel();
+    };
+  }, [clearing, edgeStates, onClearAnimationComplete]);
 
   function readPoint(event: ReactPointerEvent<HTMLDivElement>): BoardPoint {
     return toBoardPoint(
@@ -108,6 +143,7 @@ export function LoopPuzzleBoard({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    clearPlaybackRef.current?.skip();
     if (interactionDisabled || !event.isPrimary || pressRef.current !== null) {
       return;
     }
@@ -129,13 +165,22 @@ export function LoopPuzzleBoard({
     // マウスの選択やドラッグを始めない。
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
+    const tap = {
+      edge: findPressedEdge(board, point),
+      clientX: event.clientX,
+      clientY: event.clientY,
+      timeStamp: event.timeStamp,
+    };
+    const tappedEdge = resolveTappedEdge(previousTapRef.current, tap);
+    previousTapRef.current = { ...tap, edge: tappedEdge };
+    setHighlightedEdge(tappedEdge);
     pressRef.current = {
       pointerId: event.pointerId,
       clientX: event.clientX,
       clientY: event.clientY,
       point,
       startDot: findNearestDot(board, point),
-      startEdge: findPressedEdge(board, point),
+      tappedEdge,
       tracedDot: null,
     };
   }
@@ -154,7 +199,13 @@ export function LoopPuzzleBoard({
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const press = pressRef.current;
-    if (press?.pointerId !== event.pointerId) {
+    if (press === null) {
+      if (event.pointerType === "mouse" && !interactionDisabled) {
+        setHighlightedEdge(findPressedEdge(board, readPoint(event)));
+      }
+      return;
+    }
+    if (press.pointerId !== event.pointerId) {
       return;
     }
     const point = readPoint(event);
@@ -162,6 +213,8 @@ export function LoopPuzzleBoard({
       if (!hasStartedTrace(press, point, event)) {
         return;
       }
+      setHighlightedEdge(null);
+      previousTapRef.current = null;
       onBeginStroke(press.startDot);
     }
     const current = press.tracedDot ?? press.startDot;
@@ -201,19 +254,11 @@ export function LoopPuzzleBoard({
       finishTrace({ ...press, point: readPoint(event) });
       return;
     }
-    if (interactionDisabled) {
-      return;
+    if (event.pointerType !== "mouse") {
+      setHighlightedEdge(null);
     }
-    const tap = {
-      edge: press.startEdge,
-      clientX: press.clientX,
-      clientY: press.clientY,
-      timeStamp: event.timeStamp,
-    };
-    const edge = resolveTappedEdge(previousTapRef.current, tap);
-    previousTapRef.current = { ...tap, edge };
-    if (edge !== null) {
-      onCycleEdge(edge, "forward");
+    if (!interactionDisabled && press.tappedEdge !== null) {
+      onCycleEdge(press.tappedEdge, "forward");
     }
   }
 
@@ -223,8 +268,43 @@ export function LoopPuzzleBoard({
     }
     const interrupted = pressRef.current;
     pressRef.current = null;
+    setHighlightedEdge(null);
     if (interrupted.tracedDot !== null) {
       onEndStroke();
+    }
+  }
+
+  function handlePointerLeave() {
+    if (pressRef.current === null) {
+      setHighlightedEdge(null);
+    }
+  }
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const direction = directionByArrowKey[event.key];
+    if (
+      direction === undefined ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const neighbor = getLoopPuzzleNeighborDot(board, focusedDot, direction);
+    if (neighbor === null) {
+      return;
+    }
+    if (!event.shiftKey) {
+      setFocusedDot(neighbor);
+      event.currentTarget
+        .querySelector<HTMLElement>(`[data-dot="${neighbor}"]`)
+        ?.focus({ preventScroll: true });
+      return;
+    }
+    const edge = findLoopPuzzleEdgeBetween(board, focusedDot, neighbor);
+    if (!interactionDisabled && edge !== null) {
+      onCycleEdge(edge, "forward");
     }
   }
 
@@ -235,6 +315,7 @@ export function LoopPuzzleBoard({
       data-completed={solved || undefined}
       className="relative size-full"
       style={pinBoardColorStyle}
+      onKeyDown={handleKeyDown}
     >
       <LoopPuzzleFigure
         ref={figureRef}
@@ -242,6 +323,18 @@ export function LoopPuzzleBoard({
         edgeStates={edgeStates}
         status={status}
         solved={solved}
+        highlightedEdge={interactionDisabled ? null : highlightedEdge}
+        focusedDot={keyboardFocused ? focusedDot : null}
+      />
+      <LoopPuzzleReadout
+        board={board}
+        edgeStates={edgeStates}
+        focusedDot={focusedDot}
+        onFocusDot={(dot) => {
+          setFocusedDot(dot);
+          setKeyboardFocused(true);
+        }}
+        onBlurDot={() => setKeyboardFocused(false)}
       />
       <div
         data-board-input
@@ -252,6 +345,7 @@ export function LoopPuzzleBoard({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerLeave}
         onPointerCancel={handlePointerInterrupted}
         onLostPointerCapture={handlePointerInterrupted}
         onContextMenu={(event) => event.preventDefault()}
