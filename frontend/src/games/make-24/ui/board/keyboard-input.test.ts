@@ -1,9 +1,12 @@
 import {
   createMake24Card,
+  createMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
+import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
 import {
   findMake24ArrowTarget,
+  findMake24CardByDigitKey,
   type Make24ArrowKey,
   type Make24KeyTarget,
 } from "@/games/make-24/ui/board/keyboard-input";
@@ -75,5 +78,35 @@ describe("findMake24ArrowTarget", () => {
     const target = findMake24ArrowTarget(cards, from, key);
 
     expect(target).toEqual(expected);
+  });
+});
+
+describe("findMake24CardByDigitKey", () => {
+  const cards = createMake24Cards([1, 5, 5, 12]);
+  const fraction = combineMake24Cards(createMake24Cards([1, 2, 7, 9]), {
+    firstIndex: 0,
+    operator: "divide",
+    secondIndex: 1,
+  });
+  const fractionCards = fraction.status === "combined" ? fraction.cards : [];
+  const cases = [
+    ["その値の札が1つなら、その場所を返す", cards, "1", 0],
+    ["0の札も選べる", [null, createMake24Card(0)], "0", 1],
+    ["同じ値の札が2つあれば選ばない", cards, "5", null],
+    ["その値の札が無ければ選ばない", cards, "7", null],
+    ["2けたの札は、先頭の数字では選ばない", [createMake24Card(12)], "1", null],
+    ["分数の札は、分子の数字では選ばない", fractionCards, "1", null],
+    ["数字でないキーでは選ばない", cards, " ", null],
+  ] as const satisfies readonly (readonly [
+    string,
+    Make24Cards,
+    string,
+    number | null,
+  ])[];
+
+  test.each(cases)("%s こと", (_, cards, key, expected) => {
+    const cardIndex = findMake24CardByDigitKey(cards, key);
+
+    expect(cardIndex).toBe(expected);
   });
 });

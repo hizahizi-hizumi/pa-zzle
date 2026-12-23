@@ -79,6 +79,7 @@ export function Make24Board({
     cards,
     interactionDisabled,
     shortcuts: keyboardShortcuts,
+    onPressCard,
     onPressOperator,
   });
 

@@ -4,6 +4,7 @@ import type { Make24Cards } from "@/games/make-24/puzzle/cards";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
 import {
   findMake24ArrowTarget,
+  findMake24CardByDigitKey,
   findMake24OperatorByKey,
   isMake24ArrowKey,
   MAKE_24_CLEAR_SELECTION_KEY,
@@ -23,6 +24,7 @@ type Make24KeyboardInput = {
   cards: Make24Cards;
   interactionDisabled: boolean;
   shortcuts: Make24KeyboardShortcuts | undefined;
+  onPressCard: (cardIndex: number) => void;
   onPressOperator: (operator: Make24Operator) => void;
 };
 
@@ -48,6 +50,7 @@ export function useMake24Keyboard({
   cards,
   interactionDisabled,
   shortcuts,
+  onPressCard,
   onPressOperator,
 }: Make24KeyboardInput): void {
   useEffect(() => {
@@ -98,6 +101,11 @@ export function useMake24Keyboard({
       if (operator !== null) {
         event.preventDefault();
         onPressOperator(operator);
+        return;
+      }
+      const cardIndex = findMake24CardByDigitKey(cards, event.key);
+      if (cardIndex !== null) {
+        onPressCard(cardIndex);
       } else if (event.key === MAKE_24_CLEAR_SELECTION_KEY) {
         shortcuts?.onClearSelection();
       } else if (event.key === MAKE_24_UNDO_KEY && shortcuts) {
@@ -110,5 +118,12 @@ export function useMake24Keyboard({
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () =>
       window.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, [boardRef, cards, interactionDisabled, shortcuts, onPressOperator]);
+  }, [
+    boardRef,
+    cards,
+    interactionDisabled,
+    shortcuts,
+    onPressCard,
+    onPressOperator,
+  ]);
 }

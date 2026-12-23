@@ -80,6 +80,11 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   { keys: ["Enter", "Space"], description: "今いる数か記号を/押します。" },
   {
+    keys: ["0〜9"],
+    description:
+      "1けたの数を/押します。/同じ数が/2つ以上あるときは/使えません。",
+  },
+  {
     keys: make24Operators.map((operator) => make24OperatorKeys[operator]),
     description: "記号を/押します。",
   },
