@@ -391,7 +391,6 @@ export function NanpureTutorial({
                 shownBoardState,
               )}
               interactionDisabled={!playing}
-              sizeClassName="w-full"
               cues={goalShown ? [] : cellCues}
               spotlight={goalShown ? null : boardSpotlight}
               onSelectCell={handleSelectCell}

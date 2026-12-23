@@ -119,22 +119,25 @@ export function NanpurePlay({
         />
       )}
     >
-      <main className="flex shrink-0 justify-center px-2 pt-1 sm:px-6 sm:pt-3">
-        <NanpureClearAnimation
-          active={progress === "clearing"}
-          onComplete={onClearAnimationComplete}
-        >
-          <NanpureBoard
-            board={board}
-            clues={clues}
-            notes={notes}
-            selectedCellIndex={selectedCellIndex}
-            conflictCellIndices={conflictCellIndices}
-            mistakeCellIndices={mistakeCellIndices}
-            interactionDisabled={!interactionEnabled}
-            onSelectCell={onSelectCell}
-          />
-        </NanpureClearAnimation>
+      {/* 入力の並びを盤面のすぐ下に保つため、余った高さを占めず、足りない分だけ縮む。 */}
+      <main className="mt-1 flex min-h-0 shrink basis-[min(96vw,38rem)] justify-center px-2 [container-type:size] sm:mt-3 sm:px-6">
+        <div className="w-[100cqh] shrink-0">
+          <NanpureClearAnimation
+            active={progress === "clearing"}
+            onComplete={onClearAnimationComplete}
+          >
+            <NanpureBoard
+              board={board}
+              clues={clues}
+              notes={notes}
+              selectedCellIndex={selectedCellIndex}
+              conflictCellIndices={conflictCellIndices}
+              mistakeCellIndices={mistakeCellIndices}
+              interactionDisabled={!interactionEnabled}
+              onSelectCell={onSelectCell}
+            />
+          </NanpureClearAnimation>
+        </div>
       </main>
 
       <NanpureInputPanel
