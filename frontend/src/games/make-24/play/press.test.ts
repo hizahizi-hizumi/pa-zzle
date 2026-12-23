@@ -4,6 +4,7 @@ import {
   pressMake24Card,
   pressMake24Operator,
   selectCombinedMake24Card,
+  selectUndoneMake24Card,
 } from "@/games/make-24/play/press";
 import {
   createMake24Card,
@@ -139,6 +140,26 @@ describe("selectCombinedMake24Card", () => {
 
   test("最後の1枚になったら、何も選ばないこと", () => {
     const selection = selectCombinedMake24Card(lastCard, 2);
+
+    expect(selection).toBeNull();
+  });
+});
+
+describe("selectUndoneMake24Card", () => {
+  const combinedCards = [null, createMake24Card(7), ...cards.slice(2)];
+
+  test("戻した計算で先に使った札を、自動で選ぶこと", () => {
+    const selection = selectUndoneMake24Card(combinedCards, cards);
+
+    expect(selection).toEqual({
+      cardIndex: 0,
+      operator: null,
+      automatic: true,
+    });
+  });
+
+  test("戻った札が無ければ、何も選ばないこと", () => {
+    const selection = selectUndoneMake24Card(cards, cards);
 
     expect(selection).toBeNull();
   });

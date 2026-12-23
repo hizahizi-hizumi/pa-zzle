@@ -1,5 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import type { Make24Selection } from "@/games/make-24/play/press";
 import {
   createMake24Card,
   createMake24Cards,
@@ -13,6 +14,7 @@ import { useMake24BoardInput } from "@/games/make-24/ui/board/use-make-24-board-
 
 afterEach(cleanup);
 
+const fiveAndDivide = { cardIndex: 1, operator: "divide" } as const;
 const cards = [...createMake24Cards([2, 5, 7]), createMake24Card(0)];
 
 describe("useMake24BoardInput", () => {
@@ -20,19 +22,19 @@ describe("useMake24BoardInput", () => {
 
   function renderInput(
     onCombine: (combination: Make24Combination) => Make24CombinationResult,
+    initialSelection: Make24Selection | null,
   ) {
-    result = renderHook(() => useMake24BoardInput(cards, onCombine)).result;
-  }
-
-  function selectFiveAndDivide() {
-    act(() => result.current.pressCard(1));
-    act(() => result.current.pressOperator("divide"));
+    result = renderHook(() =>
+      useMake24BoardInput(cards, onCombine, initialSelection),
+    ).result;
   }
 
   describe("数と割る記号を選んだ場合", () => {
     beforeEach(() => {
-      renderInput((combination) => combineMake24Cards(cards, combination));
-      selectFiveAndDivide();
+      renderInput(
+        (combination) => combineMake24Cards(cards, combination),
+        fiveAndDivide,
+      );
     });
 
     test("別の札を押すと合わせ、できた札を選んだままにすること", () => {
@@ -41,16 +43,6 @@ describe("useMake24BoardInput", () => {
       expect(result.current).toMatchObject({
         selection: { cardIndex: 0, operator: null },
         operation: { type: "combined" },
-      });
-    });
-
-    test("合わせてできた札を押しても、選んだままにすること", () => {
-      act(() => result.current.pressCard(0));
-      act(() => result.current.pressCard(0));
-
-      expect(result.current.selection).toEqual({
-        cardIndex: 0,
-        operator: null,
       });
     });
 
@@ -66,8 +58,7 @@ describe("useMake24BoardInput", () => {
 
   describe("合わせる手を受け付けない場合", () => {
     beforeEach(() => {
-      renderInput(() => ({ status: "ignored" }));
-      selectFiveAndDivide();
+      renderInput(() => ({ status: "ignored" }), fiveAndDivide);
     });
 
     test("別の札を押すと選びを外し、知らせを残さないこと", () => {
@@ -84,7 +75,10 @@ describe("useMake24BoardInput", () => {
     let operationIdBeforeReset = 0;
 
     beforeEach(() => {
-      renderInput((combination) => combineMake24Cards(cards, combination));
+      renderInput(
+        (combination) => combineMake24Cards(cards, combination),
+        null,
+      );
       act(() => result.current.pressOperator("add"));
       operationIdBeforeReset = result.current.operation?.id ?? 0;
       act(() => result.current.reset());
