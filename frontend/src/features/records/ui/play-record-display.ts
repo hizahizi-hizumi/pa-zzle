@@ -4,6 +4,7 @@ import type {
 } from "@/features/records/play-record-definition";
 import { formatDurationInWords } from "@/lib/format-elapsed-time";
 import {
+  floorTimeDeltaToSecond,
   formatCountDelta,
   formatElapsedTimeDelta,
 } from "@/lib/format-performance-delta";
@@ -20,6 +21,8 @@ export type PlayRecordMetricDisplay = {
   id: string;
   label: string;
   formatValue: (value: number) => string;
+  /** `formatValue` が端数を落とすときの、落とした後の値。差を、画面に出す値どうしの差に合わせるために使う。 */
+  toShownValue?: (value: number) => number;
   formatImprovement: (amount: number) => string;
   formatGap: (amount: number) => string;
   referenceValue?: number;
@@ -86,9 +89,9 @@ export const playScoreMetricPresentation: PlayRecordMetricPresentation = {
 export const timeDeltaMetricPresentation: PlayRecordMetricPresentation = {
   label: "基準時間との差",
   formatValue: formatElapsedTimeDelta,
+  toShownValue: floorTimeDeltaToSecond,
   formatImprovement(amount: number) {
-    const wholeSecondsMs = Math.floor(amount / 1_000) * 1_000;
-    return `${formatDurationInWords(wholeSecondsMs)}短縮`;
+    return `${formatDurationInWords(amount)}短縮`;
   },
   formatGap(amount: number) {
     return formatDurationInWords(amount);
