@@ -16,7 +16,6 @@ const uiFontDir = fileURLToPath(
 );
 const internalDiagnosticsEnabled = env.PA_ZZLE_INTERNAL_DIAGNOSTICS === "true";
 const uiFontSubsetFamily = "M PLUS 2 Subset";
-const nameplateFontSubsetFamily = "Zen Kaku Gothic New Subset";
 const buildRevision = env.WORKERS_CI_COMMIT_SHA ?? env.GITHUB_SHA ?? null;
 
 export default defineConfig({
@@ -28,7 +27,6 @@ export default defineConfig({
       root: frontendRoot,
       outputDir: uiFontDir,
       fontFamily: uiFontSubsetFamily,
-      nameplateFontFamily: nameplateFontSubsetFamily,
     }),
     generouted({
       source: {
@@ -43,10 +41,7 @@ export default defineConfig({
       internalDiagnosticsEnabled,
     ),
     __PA_ZZLE_BUILD_REVISION__: JSON.stringify(buildRevision),
-    __PA_ZZLE_SUBSET_FONT_FAMILIES__: JSON.stringify([
-      uiFontSubsetFamily,
-      nameplateFontSubsetFamily,
-    ]),
+    __PA_ZZLE_UI_FONT_SUBSET_FAMILY__: JSON.stringify(uiFontSubsetFamily),
   },
   resolve: {
     alias: {
