@@ -30,7 +30,10 @@ import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-l
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
-import { findLineConnectPressedCell } from "@/games/line-connect/ui/board/pressed-cell";
+import {
+  findLineConnectPressedCell,
+  getLineConnectGripShift,
+} from "@/games/line-connect/ui/board/pressed-cell";
 
 type LineConnectBoardProps = {
   board: LineConnectBoardState;
@@ -53,6 +56,7 @@ type FingerDrag = {
   pointerId: number;
   point: BoardPoint;
   cell: number;
+  gripShift: BoardPoint;
 };
 
 export function LineConnectBoard({
@@ -108,11 +112,14 @@ export function LineConnectBoard({
     return playLineConnectClear(figureRef.current, onClearAnimationComplete);
   }, [clearing, onClearAnimationComplete]);
 
-  function toBoardPoint(event: ReactPointerEvent<HTMLElement>): BoardPoint {
+  function toBoardPoint(
+    event: ReactPointerEvent<HTMLElement>,
+    shift: BoardPoint = { x: 0, y: 0 },
+  ): BoardPoint {
     const rect = event.currentTarget.getBoundingClientRect();
     return {
-      x: ((event.clientX - rect.left) / rect.width) * width,
-      y: ((event.clientY - rect.top) / rect.height) * height,
+      x: ((event.clientX - rect.left) / rect.width) * width + shift.x,
+      y: ((event.clientY - rect.top) / rect.height) * height + shift.y,
     };
   }
 
@@ -134,7 +141,13 @@ export function LineConnectBoard({
     // マウスの選択やドラッグを始めない。
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    dragRef.current = { pointerId: event.pointerId, point, cell };
+    const gripShift = getLineConnectGripShift(board, cell, point);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      point: toBoardPoint(event, gripShift),
+      cell,
+      gripShift,
+    };
     onBeginStroke(cell);
   }
 
@@ -143,7 +156,7 @@ export function LineConnectBoard({
     if (drag === null || drag.pointerId !== event.pointerId) {
       return;
     }
-    const point = toBoardPoint(event);
+    const point = toBoardPoint(event, drag.gripShift);
     const { steps, cell } = listBoardFingerSteps(
       board,
       drag.point,

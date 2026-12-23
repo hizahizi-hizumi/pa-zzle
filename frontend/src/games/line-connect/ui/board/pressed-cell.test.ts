@@ -1,8 +1,10 @@
+import { listBoardFingerSteps } from "@/games/board-finger-trace";
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import {
   _private,
   findLineConnectPressedCell,
+  getLineConnectGripShift,
 } from "@/games/line-connect/ui/board/pressed-cell";
 
 const { TERMINAL_GRIP_RADIUS } = _private;
@@ -38,5 +40,32 @@ describe("findLineConnectPressedCell", () => {
     const cell = findLineConnectPressedCell(board, current, point);
 
     expect(cell).toBe(expected);
+  });
+});
+
+describe("getLineConnectGripShift", () => {
+  test("握ったマスの中を押したときは、ずらさないこと", () => {
+    const shift = getLineConnectGripShift(board, 10, { x: 2.1, y: 2.9 });
+
+    expect(shift).toEqual({ x: 0, y: 0 });
+  });
+
+  const shift = getLineConnectGripShift(board, 10, nearTerminal);
+  const moveCases = [
+    ["動かなければ、どのマスへも移らない", 0, []],
+    ["わずかに動いただけでは、どのマスへも移らない", -0.1, []],
+    ["押した側へはっきり動けば、そのマスへ移る", -0.2, [6]],
+  ] as const;
+
+  test.each(moveCases)("ずらした位置から指が%sこと", (_, moved, expected) => {
+    const from = { x: nearTerminal.x, y: nearTerminal.y + shift.y };
+    const { steps } = listBoardFingerSteps(
+      board,
+      from,
+      { ...from, y: from.y + moved },
+      10,
+    );
+
+    expect(steps.map((step) => step.to)).toEqual(expected);
   });
 });

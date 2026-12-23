@@ -117,6 +117,18 @@ describe("LineConnectBoard", () => {
       expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
     });
 
+    test("丸のすぐ外を押して丸を握ったら、指が少し動いただけでは移ったマスを伝えないこと", () => {
+      const nearTerminal = { ...atCell(8), clientY: 2.8 * CELL_PX };
+      fireEvent.pointerDown(element, nearTerminal);
+      fireEvent.pointerMove(element, {
+        ...nearTerminal,
+        clientY: 2.78 * CELL_PX,
+      });
+
+      expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(11);
+      expect(callbacks.onTraceStroke).not.toHaveBeenCalled();
+    });
+
     test("なぞりが途中で奪われると、離したことではなく取り消しを伝えること", () => {
       fireEvent.pointerDown(element, atCell(0));
       fireEvent.pointerCancel(element, atCell(0));

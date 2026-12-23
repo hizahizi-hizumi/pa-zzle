@@ -48,4 +48,24 @@ export function findLineConnectPressedCell(
   return findNearestTerminal(board, point) ?? cell;
 }
 
+function findShiftIntoCell(value: number, center: number): number {
+  return Math.min(Math.max(value, center - 0.5), center + 0.5) - value;
+}
+
+/**
+ * 握ったマスの外を押したときに、指の位置へ足すずれ。
+ * 足さないと、指が隣のマスにいるので、わずかな動きで線が1マス進む。
+ */
+export function getLineConnectGripShift(
+  board: LineConnectBoard,
+  cell: number,
+  point: BoardPoint,
+): BoardPoint {
+  const center = getCellCenter(board, cell);
+  return {
+    x: findShiftIntoCell(point.x, center.x),
+    y: findShiftIntoCell(point.y, center.y),
+  };
+}
+
 export const _private = { TERMINAL_GRIP_RADIUS };
