@@ -32,10 +32,13 @@ export function calculateMake24SpeedFullScoreMs({
   averageFirstMoveMisses,
 }: Make24SolveWorkload): number {
   const triedFirstMoveCount = averageFirstMoveMisses + 1;
-  return (
+  // 外す回数の平均は割り切れないことがある。記録と自己ベスト差に端数を出さないよう、整数ミリ秒にする。
+  return Math.round(
     MAKE_24_SPEED_INITIAL_RECOGNITION_MS +
-    MAKE_24_SPEED_OPERATION_MS +
-    triedFirstMoveCount * formStage * MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS
+      MAKE_24_SPEED_OPERATION_MS +
+      triedFirstMoveCount *
+        formStage *
+        MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS,
   );
 }
 

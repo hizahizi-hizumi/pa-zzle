@@ -1,3 +1,8 @@
+import { difficultyLevels } from "@/games/difficulty";
+import {
+  listMake24PoolEntries,
+  toMake24PooledProblem,
+} from "@/games/make-24/problem/problem-pool";
 import {
   calculateMake24PlayScore,
   calculateMake24SpeedScoreRule,
@@ -11,6 +16,21 @@ describe("calculateMake24SpeedScoreRule", () => {
     const rule = calculateMake24SpeedScoreRule(workload);
 
     expect(rule).toEqual({ fullScoreMs: 24_750, zeroScoreMs: 123_750 });
+  });
+
+  test("問題集のどの問題でも、基準時間を整数ミリ秒にすること", () => {
+    const fullScoreTimes = difficultyLevels
+      .flatMap(({ id }) => listMake24PoolEntries(id))
+      .map(
+        (entry) =>
+          calculateMake24SpeedScoreRule(toMake24PooledProblem(entry).workload)
+            .fullScoreMs,
+      );
+
+    const fractional = fullScoreTimes.filter((ms) => !Number.isInteger(ms));
+
+    expect(fullScoreTimes.length).toBeGreaterThan(0);
+    expect(fractional).toEqual([]);
   });
 
   const harderCases = [
