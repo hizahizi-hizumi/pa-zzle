@@ -30,7 +30,7 @@ describe("pinBoardColors", () => {
     ["数字と板", "clue", "board", 7],
     ["ひもと板", "string", "board", 4.5],
     ["ピンと板", "pin", "board", 4.5],
-    ["×と板", "chalk", "board", 4.5],
+    ["×と板", "chalk", "board", 3],
     ["本数が合った数字と板", "clue-settled", "board", 3],
     ["引きすぎた数字の丸と、その中の数字", "violation", "board", 4.5],
     ["光った後のひもと布", "string-lit", "cloth", 4.5],
@@ -44,12 +44,11 @@ describe("pinBoardColors", () => {
     },
   );
 
-  test("数字が、ひもと×より明るく見えること", () => {
-    const [clue, string, chalk] = (["clue", "string", "chalk"] as const).map(
+  test("これから使う数字、引いたひも、済んだ数字、×の順に明るいこと", () => {
+    const ratios = (["clue", "string", "clue-settled", "chalk"] as const).map(
       (name) => getContrastRatio(name, "board"),
     );
 
-    expect(clue).toBeGreaterThan(string ?? 0);
-    expect(clue).toBeGreaterThan(chalk ?? 0);
+    expect(ratios).toEqual(ratios.toSorted((left, right) => right - left));
   });
 });

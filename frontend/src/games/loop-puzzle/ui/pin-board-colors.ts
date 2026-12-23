@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
  * 盤面で色が伝える意味の表。
  *
  * - `string`: 引いた線
- * - `chalk`: 引かない印の ×
+ * - `chalk`: 引かない印の ×。たくさん集まっても、済んだ数字より目立たない明るさにする
  * - `clue` / `clue-settled`: 引く本数の数字と、本数が合った数字
  * - `violation`: 引きすぎた数字と、枝分かれした点
  * - `highlight`: 押すと変わる辺と、キーボードの今の点
@@ -19,7 +19,7 @@ export const pinBoardColors = {
   "string-twist": "#c9851a",
   "string-shadow": "#2c1626",
   "string-lit": "#ffe7a3",
-  chalk: "#c6b6c1",
+  chalk: "#97808f",
   clue: "#fff8ec",
   "clue-settled": "#a4918f",
   violation: "#ff8f7a",
