@@ -22,6 +22,9 @@ import { ClueButton } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueBu
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { useAreaKeyDown } from "@/games/skyscrapers/ui/use-area-key-down";
 
+/** 左上の角から見せる範囲。 */
+export type SkyscrapersShownRange = { rowCount: number; columnCount: number };
+
 type SkyscrapersBoardProps = {
   city: SkyscrapersCityView;
   selectedCellIndex: number | null;
@@ -30,7 +33,10 @@ type SkyscrapersBoardProps = {
   completed?: boolean;
   /** 盤面の外でも矢印キーを受ける範囲。渡さなければ、盤面の中にフォーカスがある間だけ受ける。 */
   keyboardAreaRef?: RefObject<HTMLElement | null>;
+  /** 渡すと、範囲の外のマスと、範囲の中に無い外の数字の帯を描かない。 */
+  shownRange?: SkyscrapersShownRange;
   renderLotOverlay?: (cellIndex: number) => ReactNode;
+  renderClueOverlay?: (viewpoint: SkyscrapersViewpoint) => ReactNode;
   onSelectCell: (cellIndex: number) => void;
   onViewFrom: (viewpoint: SkyscrapersViewpoint) => void;
 };
@@ -39,8 +45,22 @@ type SkyscrapersBoardProps = {
 const CLUE_BAND_PX = 28;
 const WIDEST_CITY = "42rem";
 
-function getClueArea(
+/** 左上の角から `columnCount` 列を見せる中での番号。 */
+function toShownIndex(
   size: number,
+  columnCount: number,
+  cellIndex: number,
+): number {
+  const { row, column } = getSkyscrapersCellPosition(size, cellIndex);
+  return row * columnCount + column;
+}
+
+function isAlongRow({ side }: SkyscrapersViewpoint): boolean {
+  return side === "left" || side === "right";
+}
+
+function getClueArea(
+  { rowCount, columnCount }: SkyscrapersShownRange,
   { side, index }: SkyscrapersViewpoint,
 ): CSSProperties {
   const along = index + 2;
@@ -48,11 +68,11 @@ function getClueArea(
     case "left":
       return { gridRow: along, gridColumn: 1 };
     case "right":
-      return { gridRow: along, gridColumn: size + 2 };
+      return { gridRow: along, gridColumn: columnCount + 2 };
     case "top":
       return { gridRow: 1, gridColumn: along };
     case "bottom":
-      return { gridRow: size + 2, gridColumn: along };
+      return { gridRow: rowCount + 2, gridColumn: along };
   }
 }
 
@@ -63,7 +83,9 @@ export function SkyscrapersBoard({
   interactionDisabled,
   completed = false,
   keyboardAreaRef,
+  shownRange,
   renderLotOverlay,
+  renderClueOverlay,
   onSelectCell,
   onViewFrom,
 }: SkyscrapersBoardProps) {
@@ -73,9 +95,30 @@ export function SkyscrapersBoard({
   const { getTapHandlers } = useTouchTap();
   // 読み込み直した直後に復元した操作では、建てる動きを流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
-  const { size, lots, clues } = city;
+  const { size } = city;
+  const range = shownRange ?? { rowCount: size, columnCount: size };
+  const { rowCount, columnCount } = range;
+  const cellIndices = city.lots.flatMap(function listShown(_, cellIndex) {
+    const { row, column } = getSkyscrapersCellPosition(size, cellIndex);
+    return row < rowCount && column < columnCount ? [cellIndex] : [];
+  });
+  const lots = city.lots.filter((_, cellIndex) =>
+    cellIndices.includes(cellIndex),
+  );
+  const clues = city.clues.filter(
+    ({ viewpoint }) =>
+      viewpoint.index < (isAlongRow(viewpoint) ? rowCount : columnCount),
+  );
+  const hasEveryBand = shownRange === undefined;
+  const sideBandPx =
+    hasEveryBand || clues.some(({ viewpoint }) => isAlongRow(viewpoint))
+      ? CLUE_BAND_PX
+      : 0;
+  const endBandPx =
+    hasEveryBand || clues.some(({ viewpoint }) => !isAlongRow(viewpoint))
+      ? CLUE_BAND_PX
+      : 0;
   const currentCellIndex = focusedCellIndex ?? selectedCellIndex;
-  const tracks = `${CLUE_BAND_PX}px repeat(${size}, var(--city-cell)) ${CLUE_BAND_PX}px`;
 
   useLayoutEffect(() => {
     if (!operation || animatedOperationIdRef.current === operation.id) {
@@ -83,9 +126,12 @@ export function SkyscrapersBoard({
     }
     animatedOperationIdRef.current = operation.id;
     if (boardRef.current) {
-      animateSkyscrapersOperation(boardRef.current, operation);
+      animateSkyscrapersOperation(boardRef.current, {
+        ...operation,
+        cellIndex: toShownIndex(size, columnCount, operation.cellIndex),
+      });
     }
-  }, [operation]);
+  }, [operation, size, columnCount]);
 
   useAreaKeyDown({
     areaRef: keyboardAreaRef ?? boardRef,
@@ -102,6 +148,9 @@ export function SkyscrapersBoard({
       }
       event.preventDefault();
       const nextCellIndex = currentCellIndex === null ? 0 : movedCellIndex;
+      if (!cellIndices.includes(nextCellIndex)) {
+        return;
+      }
       cellElementRefs.current
         .get(nextCellIndex)
         ?.focus({ preventScroll: true });
@@ -127,39 +176,48 @@ export function SkyscrapersBoard({
         style={
           {
             ...cityColorStyle,
-            "--city-cell": `calc((min(100cqw, 100cqh, ${WIDEST_CITY}) - ${CLUE_BAND_PX * 2}px) / ${size})`,
-            gridTemplateColumns: tracks,
-            gridTemplateRows: tracks,
+            "--city-cell": `min((min(100cqw, ${WIDEST_CITY}) - ${sideBandPx * 2}px) / ${columnCount}, (min(100cqh, ${WIDEST_CITY}) - ${endBandPx * 2}px) / ${rowCount})`,
+            gridTemplateColumns: `${sideBandPx}px repeat(${columnCount}, var(--city-cell)) ${sideBandPx}px`,
+            gridTemplateRows: `${endBandPx}px repeat(${rowCount}, var(--city-cell)) ${endBandPx}px`,
           } as CSSProperties
         }
       >
         <div
           className="relative grid"
           style={{
-            gridArea: `2 / 2 / span ${size} / span ${size}`,
-            gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+            gridArea: `2 / 2 / span ${rowCount} / span ${columnCount}`,
+            gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))`,
           }}
           onBlur={() => setFocusedCellIndex(null)}
         >
           <CityScene
             size={size}
-            rowCount={size}
-            columnCount={size}
+            rowCount={rowCount}
+            columnCount={columnCount}
             lots={lots}
-            selectedCellIndex={selectedCellIndex}
+            selectedCellIndex={
+              selectedCellIndex === null
+                ? null
+                : toShownIndex(size, columnCount, selectedCellIndex)
+            }
             viewpoint={clues.find(({ viewed }) => viewed)?.viewpoint}
             demolished={
               operation?.type === "demolished"
                 ? {
-                    cellIndex: operation.cellIndex,
+                    cellIndex: toShownIndex(
+                      size,
+                      columnCount,
+                      operation.cellIndex,
+                    ),
                     height: operation.buildingHeight,
                   }
                 : null
             }
             completed={completed}
           />
-          {lots.map(function renderLotButton(lot, cellIndex) {
+          {lots.map(function renderLotButton(lot, shownIndex) {
+            const cellIndex = cellIndices[shownIndex]!;
             const { row, column } = getSkyscrapersCellPosition(size, cellIndex);
             return (
               <button
@@ -193,11 +251,12 @@ export function SkyscrapersBoard({
         {clues.map((clue) => (
           <div
             key={`${clue.viewpoint.side}:${clue.viewpoint.index}`}
-            style={getClueArea(size, clue.viewpoint)}
+            style={getClueArea(range, clue.viewpoint)}
           >
             <ClueButton
               clue={clue}
               tapHandlers={getHandlers(() => onViewFrom(clue.viewpoint))}
+              overlay={renderClueOverlay?.(clue.viewpoint)}
             />
           </div>
         ))}

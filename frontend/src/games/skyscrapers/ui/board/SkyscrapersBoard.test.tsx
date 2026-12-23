@@ -95,6 +95,50 @@ describe("SkyscrapersBoard", () => {
     });
   });
 
+  describe("左上の2行1列だけを見せる場合", () => {
+    beforeEach(() => {
+      render(
+        <SkyscrapersBoard
+          city={city}
+          selectedCellIndex={3}
+          interactionDisabled={false}
+          shownRange={{ rowCount: 2, columnCount: 1 }}
+          onSelectCell={onSelectCell}
+          onViewFrom={onViewFrom}
+        />,
+      );
+    });
+
+    test("範囲の中のマスと、その行の外の数字だけを示すこと", () => {
+      const names = screen
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label"));
+
+      expect(names).toEqual([
+        "1行1列 高さ3",
+        "2行1列 高さ1 見える",
+        "1行目の左から見える数 1 合った",
+        "2行目の左から見える数 3",
+      ]);
+    });
+
+    test("押したマスを、街の中での番号で知らせること", () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "2行1列 高さ1 見える" }),
+      );
+
+      expect(onSelectCell).toHaveBeenCalledWith(3);
+    });
+
+    test("矢印キーで、範囲の外のマスを選ばないこと", () => {
+      const lot = screen.getByRole("button", { name: "2行1列 高さ1 見える" });
+      lot.focus();
+      fireEvent.keyDown(lot, { key: "ArrowRight" });
+
+      expect(onSelectCell).not.toHaveBeenCalled();
+    });
+  });
+
   describe("真ん中のマスを選んだ盤面をキーで操作する場合", () => {
     let lots: HTMLElement[];
 

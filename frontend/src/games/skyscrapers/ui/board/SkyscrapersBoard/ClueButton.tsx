@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { TapHandlers } from "@/components/touch-tap";
 import type { SkyscrapersSide } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersClueView } from "@/games/skyscrapers/session/city-view";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 type ClueButtonProps = {
   clue: SkyscrapersClueView;
   tapHandlers: TapHandlers;
+  overlay?: ReactNode;
 };
 
 /** 帯より外側の余白も、押せる範囲にする。 */
@@ -18,7 +20,7 @@ const outerTapAreaClassNames = {
   bottom: "before:-bottom-2 before:inset-x-0 before:top-0",
 } as const satisfies Record<SkyscrapersSide, string>;
 
-export function ClueButton({ clue, tapHandlers }: ClueButtonProps) {
+export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
   return (
     <button
       type="button"
@@ -36,6 +38,7 @@ export function ClueButton({ clue, tapHandlers }: ClueButtonProps) {
         state={clue.state}
         viewed={clue.viewed}
       />
+      {overlay}
     </button>
   );
 }

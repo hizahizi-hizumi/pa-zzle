@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTouchTap } from "@/components/touch-tap";
 import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
 import type { SkyscrapersInputMode } from "@/games/skyscrapers/session/session";
@@ -14,6 +14,7 @@ type SkyscrapersHeightPadProps = {
   inputMode: SkyscrapersInputMode;
   disabled: boolean;
   besideBoardOnWideScreen?: boolean;
+  renderHeightOverlay?: (height: number) => ReactNode;
   onInputHeight: (height: number) => void;
 };
 
@@ -36,6 +37,7 @@ export function SkyscrapersHeightPad({
   inputMode,
   disabled,
   besideBoardOnWideScreen = false,
+  renderHeightOverlay,
   onInputHeight,
 }: SkyscrapersHeightPadProps) {
   const { getTapHandlers } = useTouchTap();
@@ -84,6 +86,7 @@ export function SkyscrapersHeightPad({
                 className="pointer-events-none absolute inset-0 border-[3px] border-(--city-selection)"
               />
             )}
+            {renderHeightOverlay?.(height)}
           </button>
         );
       })}
