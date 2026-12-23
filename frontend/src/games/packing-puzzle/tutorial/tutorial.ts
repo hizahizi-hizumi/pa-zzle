@@ -72,11 +72,15 @@ export type PackingPuzzleTutorialSituation = TutorialSituation<
   PackingPuzzleTutorialStep
 >;
 
-/** `pieceIndex` のピースを指で示し、`cells` のマスを囲む。`gesture` は指のしぐさ。`message` があれば、手順の一言の代わりに出す。 */
+/**
+ * `pieceIndex` のピースを指で示し、`cells` のマスを囲む。`gesture` は指のしぐさ。
+ * `spotlitCells` は、見てほしい所として盤面の中で浮かび上がらせるマス。`message` があれば、手順の一言の代わりに出す。
+ */
 export type PackingPuzzleTutorialGuide = {
   pieceIndex: number | null;
   gesture: "press" | "carry";
   cells: readonly PackingPuzzleCell[];
+  spotlitCells: readonly PackingPuzzleCell[];
   message: TutorialMessage | null;
 };
 
@@ -95,8 +99,8 @@ const [longPieceIndex, turnedPieceIndex, squarePieceIndex] = [2, 3, 4] as const;
 const longNotch: PackingPuzzleCell = { row: 4, column: 0 };
 
 const notchMessage: TutorialMessage = {
-  headline: "印のすき間を埋められるピースは\n1つだけあります",
-  detail: "残りの形を見比べて選び\n合う向きに回して運びます",
+  headline: "印のあるすき間を埋められるピースは\n1つだけです",
+  detail: "残りのピースから形の合う1つを選び\n向きを合わせて運びます",
 };
 
 const steps: readonly PackingPuzzleTutorialStep[] = [
@@ -105,7 +109,7 @@ const steps: readonly PackingPuzzleTutorialStep[] = [
     pieceIndex: turnedPieceIndex,
     message: {
       headline: "手元のピースは押すと回ります",
-      detail: "このピースを印の形に合うまで押します",
+      detail: "このピースを印と同じ向きになるまで押します",
     },
     introducedRuleId: null,
     offStepMessage: {
@@ -123,7 +127,7 @@ const steps: readonly PackingPuzzleTutorialStep[] = [
     },
     introducedRuleId: null,
     offStepMessage: {
-      headline: "このピースを押したまま運び\n濃い影が印に重なったら離します",
+      headline: "このピースを押さえたまま運び\n濃い影が印に重なったら離します",
       detail: "指で運ぶとピースは指の少し上に見えます",
     },
     correction: "濃い影が印に重なったら離します",
@@ -135,16 +139,16 @@ const steps: readonly PackingPuzzleTutorialStep[] = [
     message: notchMessage,
     introducedRuleId: "compare",
     offStepMessage: {
-      headline: "先に印のすき間を埋めます",
-      detail: "残りのピースの形を見比べて選びます",
+      headline: "先に印のあるすき間を埋めます",
+      detail: "形を見比べて入るピースを選びます",
     },
-    correction: "印のすき間とピースの形を見比べます",
+    correction: "形を見比べてほかのピースを選びます",
   },
   {
     kind: "avoid",
     pieceIndex: squarePieceIndex,
     message: {
-      headline: "このピースは小さなすき間が\n残らない所に置きます",
+      headline: "このピースを\n小さなすき間が残らない所に置きます",
       detail: "小さなすき間を埋められるピースはありません",
     },
     introducedRuleId: null,
@@ -161,19 +165,6 @@ const obstacleHeadlines: Record<PackingPuzzleObstacle, string> = {
   "closed-cell": "チョコに重なりました",
   piece: "置いてあるピースに重なりました",
 };
-
-function describeCorrection(
-  step: PackingPuzzleTutorialStep | null,
-  pieceIndex: number,
-): string {
-  if (step === null) {
-    return "濃い影が出る所で離します";
-  }
-  // 選んだピースは合っているので、選び直させず、向きだけを直させる。
-  return step.kind === "choose" && step.pieceIndex === pieceIndex
-    ? "このピースを合う向きに回して運びます"
-    : step.correction;
-}
 
 function isPieceSettled(
   state: PackingPuzzleState,
@@ -400,8 +391,9 @@ function findNotch(state: PackingPuzzleState): PackingPuzzleCell | null {
   );
 }
 
-/** どのピースよりも狭いすき間が残っているか。 */
-function hasSmallGap(state: PackingPuzzleState): boolean {
+/** つながった空きマスのまとまりを、狭い順に返す。 */
+function listGaps(state: PackingPuzzleState): PackingPuzzleCell[][] {
+  const gaps: PackingPuzzleCell[][] = [];
   let rest = listEmptyCells(state);
   while (rest.length > 0) {
     let gap = rest.slice(0, 1);
@@ -413,13 +405,20 @@ function hasSmallGap(state: PackingPuzzleState): boolean {
           gap.includes(cell) || gap.some((other) => isNextTo(cell, other)),
       );
     }
-    if (gap.length < PACKING_PUZZLE_MINIMUM_PIECE_CELL_COUNT) {
-      return true;
-    }
     const found = gap;
+    gaps.push(found);
     rest = rest.filter((cell) => !found.includes(cell));
   }
-  return false;
+  return gaps.toSorted((first, second) => first.length - second.length);
+}
+
+/** どのピースよりも狭いすき間のうち、いちばん狭いもの。 */
+function findSmallGap(state: PackingPuzzleState): PackingPuzzleCell[] | null {
+  const [gap] = listGaps(state);
+  return gap !== undefined &&
+    gap.length < PACKING_PUZZLE_MINIMUM_PIECE_CELL_COUNT
+    ? gap
+    : null;
 }
 
 /** 答えと違う所に置いたピースを、手元に戻させる案内。答えは1通りなので、そのままでは残りが入らない。 */
@@ -429,19 +428,37 @@ function guideMisplacedPiece(
   const pieceIndex = state.findIndex(
     ({ position }, index) => position !== null && !isPieceSettled(state, index),
   );
-  return pieceIndex < 0
-    ? null
-    : {
-        pieceIndex,
-        gesture: "press",
-        cells: [],
-        message: {
-          headline: hasSmallGap(state)
-            ? "小さなすき間が残りました"
-            : "残りのピースが入らなくなりました",
-          detail: "このピースを押して手元に戻します",
-        },
-      };
+  if (pieceIndex < 0) {
+    return null;
+  }
+  const smallGap = findSmallGap(state);
+  return {
+    pieceIndex,
+    gesture: "press",
+    cells: [],
+    spotlitCells: [
+      ...(smallGap ?? listEmptyCells(state)),
+      ...listPackingPuzzleCoveredCells(
+        getPackingPuzzlePieceShape(
+          packingPuzzleTutorialBoard,
+          state,
+          pieceIndex,
+        ),
+        state[pieceIndex]!.position!,
+      ),
+    ],
+    message:
+      smallGap === null
+        ? {
+            headline: "残りのピースが入らなくなりました",
+            detail: "このピースを押して手元に戻します",
+          }
+        : {
+            headline: `${smallGap.length}マスのすき間が残りました`,
+            detail:
+              "残りは4マス以上のピースなので入りません\nこのピースを押して手元に戻します",
+          },
+  };
 }
 
 export function guidePackingPuzzleTutorialStep(
@@ -456,6 +473,7 @@ export function guidePackingPuzzleTutorialStep(
         pieceIndex,
         gesture: step.kind === "rotate" ? "press" : "carry",
         cells: listSolutionCells(pieceIndex),
+        spotlitCells: [],
         message: null,
       };
     case "choose":
@@ -463,6 +481,7 @@ export function guidePackingPuzzleTutorialStep(
         pieceIndex: null,
         gesture: "carry",
         cells: [step.notch],
+        spotlitCells: [],
         message: null,
       };
     case "avoid":
@@ -471,10 +490,31 @@ export function guidePackingPuzzleTutorialStep(
           pieceIndex,
           gesture: "carry",
           cells: [],
+          spotlitCells: [],
           message: null,
         }
       );
   }
+}
+
+function describeCorrection(
+  step: PackingPuzzleTutorialStep | null,
+  puzzleState: PackingPuzzleState,
+  pieceIndex: number,
+): string {
+  if (step === null) {
+    return "濃い影が出る所で離します";
+  }
+  if (step.kind === "avoid" && guideMisplacedPiece(puzzleState) !== null) {
+    return "先にこのピースを押して手元に戻します";
+  }
+  // 選んだピースは合っているので、選び直させない。
+  if (step.kind === "choose" && step.pieceIndex === pieceIndex) {
+    return puzzleState[pieceIndex]?.rotation === solution[pieceIndex]?.rotation
+      ? "濃い影が印に重なったら離します"
+      : "手元で押してすき間に合う向きに回します";
+  }
+  return step.correction;
 }
 
 /** 手を離した後に「ヒント」で求められたときの案内。 */
@@ -495,6 +535,7 @@ export function findPackingPuzzleTutorialHint({
       pieceIndex: null,
       gesture: "carry",
       cells: [notch],
+      spotlitCells: [],
       message: notchMessage,
     };
   }
@@ -503,9 +544,10 @@ export function findPackingPuzzleTutorialHint({
       pieceIndex,
       gesture: "carry",
       cells: [],
+      spotlitCells: [],
       message: {
         headline: "このピースを置ける所を見比べます",
-        detail: "残りのピースで埋められるすき間が残る所に置きます",
+        detail: "残りの1つが入るすき間を残して置きます",
       },
     };
   }
@@ -515,6 +557,7 @@ export function findPackingPuzzleTutorialHint({
     pieceIndex,
     gesture: turned ? "carry" : "press",
     cells: listSolutionCells(pieceIndex),
+    spotlitCells: [],
     message: {
       headline: "印の形に合う向きに回して\n印の所へ運びます",
       detail: null,
@@ -546,17 +589,18 @@ export const packingPuzzleTutorial: Tutorial<
   // `fill` は導入の解き終えた盤面で伝えるので、どの手順の始まりにも持たせない。
   rules: [
     { id: "fill", label: "チョコ以外のマスをすべて埋めます" },
-    { id: "compare", label: "入るピースと残るすき間を見比べて置きます" },
+    { id: "compare", label: "置いた後に残るすき間を見て置く所を選びます" },
   ],
   steps,
   freePlay: {
-    headline: "残りのピースで埋められない\nすき間が残らないように置きます",
-    detail: "置いたピースは押すと手元に戻ります",
+    headline: "残りのピースが入るように\n置く所を選びます",
+    detail:
+      "置いたピースは押すと手元に戻ります\nほかの決まりは「遊び方」で見られます",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番も残るすき間を見比べながら埋めます",
+      detail: "本番の問題も置いた後のすき間を見ながら埋めます",
     },
     play: {
       headline: "完成です",
@@ -569,13 +613,13 @@ export const packingPuzzleTutorial: Tutorial<
   }),
   goal: () => ({ puzzleState: solution, rejected: null }),
   perform: performPackingPuzzleTutorialAction,
-  describeViolation: ({ step }, { rejected }) => {
+  describeViolation: ({ step }, { puzzleState, rejected }) => {
     if (rejected === null) {
       throw new Error("Packing puzzle tutorial violation needs a rejection");
     }
     return {
       headline: obstacleHeadlines[rejected.obstacle],
-      detail: describeCorrection(step, rejected.pieceIndex),
+      detail: describeCorrection(step, puzzleState, rejected.pieceIndex),
     };
   },
 };
@@ -588,5 +632,5 @@ export const _private = {
   longNotch,
   listPlacementsOnCell,
   findNotch,
-  hasSmallGap,
+  findSmallGap,
 };

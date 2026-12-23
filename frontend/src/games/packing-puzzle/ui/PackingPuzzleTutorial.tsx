@@ -31,6 +31,7 @@ import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-clo
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
+import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/CellSpotlight";
 import { PieceCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/PieceCue";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -107,6 +108,10 @@ export function PackingPuzzleTutorial({
   const recallId = offStep?.progress === progress ? offStep.id : null;
   const hintRequestable = playing && !lingering && step === null;
   const guide = getGuide();
+  const spotlitCells =
+    !holding && guide !== null && guide.spotlitCells.length > 0
+      ? guide.spotlitCells
+      : null;
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -158,16 +163,21 @@ export function PackingPuzzleTutorial({
   }
 
   function getMessage(): TutorialMessage {
+    const settledMessage = getTutorialMessage(
+      packingPuzzleTutorial,
+      shownProgress,
+      { entry: finish.entry, violationSettled: !lingering },
+    );
+    // 重なった直後は、何に当たったかを先に言う。
+    if (lingering || (progress.violated && recallId === null)) {
+      return settledMessage;
+    }
     if (guide !== null && guide.message !== null) {
       return guide.message;
     }
-    if (recallId !== null && step !== null && !lingering) {
-      return step.offStepMessage;
-    }
-    return getTutorialMessage(packingPuzzleTutorial, shownProgress, {
-      entry: finish.entry,
-      violationSettled: !lingering,
-    });
+    return recallId !== null && step !== null
+      ? step.offStepMessage
+      : settledMessage;
   }
 
   function perform(action: PackingPuzzleTutorialAction): void {
@@ -176,21 +186,23 @@ export function PackingPuzzleTutorial({
     }
     setFinishedStep(null);
     const next = performTutorialAction(packingPuzzleTutorial, progress, action);
-    if (next === progress) {
-      if (step !== null) {
-        offStepIdRef.current += 1;
-        setOffStep({ id: offStepIdRef.current, progress });
-      }
-      return;
-    }
+    const offStepAction = next === progress && step !== null;
     const detail = describePackingPuzzleOperation(
       packingPuzzleTutorialBoard,
       progress.boardState.puzzleState,
       action,
     );
-    if (detail !== null) {
+    // 正方形のピースは押しても盤面が変わらないが、手を離した後は本番と同じく回る動きを返す。
+    if (detail !== null && !offStepAction) {
       operationIdRef.current += 1;
       setOperation({ ...detail, id: operationIdRef.current });
+    }
+    if (offStepAction) {
+      offStepIdRef.current += 1;
+      setOffStep({ id: offStepIdRef.current, progress });
+    }
+    if (next === progress) {
+      return;
     }
     if (next.stepIndex !== progress.stepIndex) {
       setFinishedStep({ progress: next, previous: progress });
@@ -264,18 +276,22 @@ export function PackingPuzzleTutorial({
                 <TutorialCue kind="mark" recallId={recallId} ground="light" />
               )}
               renderOverlay={(layout) =>
-                showsGoal ||
-                holding ||
-                guide === null ||
-                guide.pieceIndex === null ? null : (
-                  <PieceCue
-                    layout={layout}
-                    puzzleState={progress.boardState.puzzleState}
-                    pieceIndex={guide.pieceIndex}
-                    gesture={guide.gesture}
-                    outlined={guide.cells.length === 0}
-                    recallId={recallId}
-                  />
+                showsGoal || guide === null ? null : (
+                  <>
+                    {spotlitCells !== null && (
+                      <CellSpotlight layout={layout} cells={spotlitCells} />
+                    )}
+                    {!holding && guide.pieceIndex !== null && (
+                      <PieceCue
+                        layout={layout}
+                        puzzleState={progress.boardState.puzzleState}
+                        pieceIndex={guide.pieceIndex}
+                        gesture={guide.gesture}
+                        outlined={guide.cells.length === 0}
+                        recallId={recallId}
+                      />
+                    )}
+                  </>
                 )
               }
               onHoldingChange={handleHoldingChange}
@@ -307,6 +323,7 @@ export function PackingPuzzleTutorial({
       recap={packingPuzzleTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}
       phase={progress.phase}
+      spotlighting={spotlitCells !== null}
       progress={getPackingPuzzleTutorialProgressRatio(progress.boardState)}
       progressStepCount={PACKING_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}

@@ -24,6 +24,14 @@ import {
   performTutorialAction,
   startTutorial,
 } from "@/games/tutorial";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
 
 const { solution, turnedPieceIndex, longPieceIndex, squarePieceIndex } =
   _private;
@@ -161,6 +169,8 @@ describe("PackingPuzzleTutorial", () => {
   });
 
   describe("置く所を選ぶ手順の場合", () => {
+    const gapMessage = /^\dマスのすき間が残りました$/;
+
     beforeEach(() => {
       render(
         <PackingPuzzleTutorial
@@ -171,12 +181,24 @@ describe("PackingPuzzleTutorial", () => {
       );
     });
 
-    test("違う所に置くと、小さなすき間が残ったことと戻し方を言うこと", () => {
+    test("違う所に置くと、すき間が残ったことを言い、盤面のほかの所を薄めること", () => {
       placeByKeys(getPieceButton(squarePieceIndex), ["ArrowUp", "ArrowRight"]);
 
-      const message = within(getScreen()).getByText("小さなすき間が残りました");
+      const message = within(getScreen()).getByText(gapMessage);
 
       expect(message).toBeTruthy();
+      expect(
+        document.querySelector("[data-tutorial-focus-scrim]"),
+      ).not.toBeNull();
+    });
+
+    test("違う所に置いた後にほかのピースを重ねると、当たった物を先に言うこと", () => {
+      placeByKeys(getPieceButton(squarePieceIndex), ["ArrowUp", "ArrowRight"]);
+
+      placeByKeys(getPieceButton(1), ["ArrowDown"]);
+
+      expect(within(getScreen()).queryByText(gapMessage)).toBeNull();
+      expect(within(getScreen()).queryByText(/に重なりました$/)).not.toBeNull();
     });
   });
 
@@ -197,6 +219,15 @@ describe("PackingPuzzleTutorial", () => {
       const message = within(getScreen()).queryByText(hintMessage);
 
       expect(message).toBeNull();
+    });
+
+    test("手元に戻した正方形のピースを押すと、本番と同じ回る音を返すこと", () => {
+      fireEvent.click(getPieceButton(squarePieceIndex));
+      vi.mocked(playSound).mockClear();
+
+      fireEvent.click(getPieceButton(squarePieceIndex));
+
+      expect(playSound).toHaveBeenCalledOnce();
     });
 
     test("ヒントを押すと手がかりを出し、次の手で消すこと", () => {

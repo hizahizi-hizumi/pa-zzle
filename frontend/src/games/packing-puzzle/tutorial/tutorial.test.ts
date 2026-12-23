@@ -33,7 +33,7 @@ const {
   longNotch,
   listPlacementsOnCell,
   findNotch,
-  hasSmallGap,
+  findSmallGap,
 } = _private;
 const lastPieceIndexes = [0, 1] as const;
 const { rowCount, columnCount } = packingPuzzleTutorialBoard.frame;
@@ -203,14 +203,28 @@ describe("packingPuzzleTutorial", () => {
       chooseStep,
       drop(squarePieceIndex, { row: 3, column: 2 }),
       "置いてあるピースに重なりました",
-      "印のすき間とピースの形を見比べます",
+      "形を見比べてほかのピースを選びます",
     ],
     [
-      "ピースを選ぶ手順で、合うピースの向きだけが違う所",
+      "ピースを選ぶ手順で、合うピースの向きが違う所",
       chooseStep,
       drop(longPieceIndex, { row: 1, column: 2 }),
       "枠からはみ出しました",
-      "このピースを合う向きに回して運びます",
+      "手元で押してすき間に合う向きに回します",
+    ],
+    [
+      "ピースを選ぶ手順で、合う向きのピースがずれた所",
+      performAll(chooseStep, listTurns(longPieceIndex)),
+      drop(longPieceIndex, { row: 0, column: 0 }),
+      "チョコに重なりました",
+      "濃い影が印に重なったら離します",
+    ],
+    [
+      "置く所を選ぶ手順で違う所に置いた後に、ほかのピースがチョコに重なる所",
+      performAll(avoidStep, [drop(squarePieceIndex, { row: 0, column: 3 })]),
+      drop(lastPieceIndexes[1], { row: 1, column: 2 }),
+      "チョコに重なりました",
+      "先にこのピースを押して手元に戻します",
     ],
     [
       "手を離した後に、置いてあるピースに重なる所",
@@ -250,17 +264,18 @@ describe("置く所を選ぶ手順", () => {
   const wrongPlacements = listWrongPlacements(puzzleState, squarePieceIndex);
 
   test("答えと違う所にも置けて、そこに置くと小さなすき間が残ること", () => {
-    const leftSmallGaps = wrongPlacements.map((placement) =>
-      hasSmallGap(puzzleState.with(squarePieceIndex, placement)),
+    const smallGaps = wrongPlacements.map((placement) =>
+      findSmallGap(puzzleState.with(squarePieceIndex, placement)),
     );
 
-    expect(leftSmallGaps).toEqual([true, true]);
+    expect(smallGaps).toHaveLength(2);
+    expect(smallGaps).not.toContain(null);
   });
 
   test("答えの所に置くと、小さなすき間が残らないこと", () => {
-    const leftSmallGap = hasSmallGap(freePlay.boardState.puzzleState);
+    const smallGap = findSmallGap(freePlay.boardState.puzzleState);
 
-    expect(leftSmallGap).toBe(false);
+    expect(smallGap).toBeNull();
   });
 
   test("違う所に置くと、盤面に残して戻し方を言い、戻して置き直すと手順を終えること", () => {
@@ -276,7 +291,9 @@ describe("置く所を選ぶ手順", () => {
     expect(getStepGuide(misplaced)).toMatchObject({
       pieceIndex: squarePieceIndex,
       gesture: "press",
-      message: { headline: "小さなすき間が残りました" },
+      message: {
+        headline: `${findSmallGap(misplaced.boardState.puzzleState)!.length}マスのすき間が残りました`,
+      },
     });
     expect(recovered.stepIndex).toBe(freePlay.stepIndex);
   });
@@ -412,6 +429,46 @@ describe("findPackingPuzzleTutorialHint", () => {
     );
 
     expect(hints).not.toContain(null);
+  });
+});
+
+describe("違う所に置いたピースを戻させる案内", () => {
+  const { puzzleState } = freePlay.boardState;
+  const hints = lastPieceIndexes.flatMap((pieceIndex) =>
+    listWrongPlacements(puzzleState, pieceIndex).map((placement) => {
+      const state = puzzleState.with(pieceIndex, placement);
+      return {
+        smallGap: findSmallGap(state),
+        hint: findPackingPuzzleTutorialHint({
+          puzzleState: state,
+          rejected: null,
+        })!,
+      };
+    }),
+  );
+
+  test("小さなすき間が残ったら、そのマス数を言い、すき間と戻すピースを浮かび上がらせること", () => {
+    const withSmallGap = hints.filter(({ smallGap }) => smallGap !== null);
+
+    expect(withSmallGap).not.toHaveLength(0);
+    for (const { smallGap, hint } of withSmallGap) {
+      expect(hint.message?.headline).toBe(
+        `${smallGap!.length}マスのすき間が残りました`,
+      );
+      expect(hint.spotlitCells).toEqual(expect.arrayContaining(smallGap!));
+      expect(hint.spotlitCells).toHaveLength(smallGap!.length + 4);
+    }
+  });
+
+  test("小さなすき間が無くても、残りのピースが入らなくなったことを言うこと", () => {
+    const headlines = hints
+      .filter(({ smallGap }) => smallGap === null)
+      .map(({ hint }) => hint.message?.headline);
+
+    expect(headlines).not.toHaveLength(0);
+    expect(new Set(headlines)).toEqual(
+      new Set(["残りのピースが入らなくなりました"]),
+    );
   });
 });
 
