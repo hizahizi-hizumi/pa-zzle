@@ -99,7 +99,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
     description:
-      "押すたびに/枠の付いた点と/矢印の向きにある/隣の点の間が/線・×・空白の順に/変わります。",
+      "枠の付いた点から/矢印の向きに/線を/引けます。/押すたびに/線・×・空白の順に/変わります。",
   },
 ];
 
@@ -122,19 +122,19 @@ export function LoopPuzzleHowToPlayDialog({
             "数字のまわりに/数字と/同じ本数の線を/引きます。",
             "clue",
             clueExamples,
-            "数字の無いマスのまわりには/何本でも/引けます。",
+            "線の本数が/合うと/数字が/薄くなります。/数字の無いマスのまわりには/何本でも/引けます。",
           )}
           {renderRule(
-            "線を/枝分かれや/行き止まりが/無いように/つなげます。",
+            "枝分かれや/行き止まりが/無いように/線を/つなげます。",
             "path",
             pathExamples,
             "線の/通らない点が/あっても/かまいません。",
           )}
           {renderRule(
-            "全部の線で/輪を/1つだけ/作ります。",
+            "全部の線で/1つの輪を/作ります。",
             "loop",
             loopExamples,
-            "線の本数が/全部の数字と/合って/輪が/1つに/なったら/完成です。",
+            "全部の数字が/まわりの線の本数と/合って/輪が/1つ/できたら/完成です。",
           )}
         </>
       }
@@ -144,7 +144,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="点と点の間を/押すたびに/線・×・空白の順に/変わります。"
+                text="点と点の間を/押すと/線を/引けます。/押すたびに/線・×・空白の順に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableCycleExample cycle={cycleFigure} />}
               />
@@ -152,8 +152,8 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="線を/引かないと/決めた所には/×を/付けておけます。"
-                note="0のまわり全部に/付けると/0が/薄くなります。/付けなくても/完成できます。"
+                text="線を/引かない所には/×を/付けておけます。"
+                note="0のまわり全部に/×を/付けると/0が/薄くなります。/×を/付けなくても/完成できます。"
                 arrangement="stacked"
                 examples={<TouchableCrossExample />}
               />
@@ -161,7 +161,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="点から/点へ/なぞると/続けて/線を/引けます。/離さずに/来た道を/戻ると/戻った分の線が/消えます。"
+                text="点から/点へ/なぞると/続けて/線を/引けます。/離さずに/来た道を/戻ると/今引いた線が/消えます。"
                 note="×の所も/なぞると/線に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableTraceExample />}
@@ -183,8 +183,8 @@ export function LoopPuzzleHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままです。`}
-              note="なぞって/引いた線は/まとめて/戻ります。/押して/変えた所は/1回ずつ/戻ります。"
+              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままで/回数が/増えます。`}
+              note="なぞって/引いた線は/1回で/全部/取り消せます。/押して/変えた所は/1回ずつ/取り消せます。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -192,7 +192,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="数字が/全部/合っても/線が/2つ以上の輪に/分かれていると/盤面の下に/文が/出ます。"
+                text="数字が/全部/合っていても/輪が/2つ以上/あると/盤面の下に/「線が/1つの輪に/なっていません」と/出ます。"
                 note="枝分かれや/行き止まりが/ある間は/出ません。"
                 arrangement="stacked"
                 resettable={false}
@@ -228,13 +228,14 @@ export function LoopPuzzleHowToPlayDialog({
           value={`${LOOP_PUZZLE_SCORE_MAXIMUMS.speed}点`}
           lead={`問題ごとの基準時間/以内なら/満点です。/超えると/下がります。`}
         >
+          {/* 角や輪の形から決める所と先を読む所の呼び名は、結果画面の採点基準の式に合わせる。 */}
           <HowToPlayScoreRow
             measure="基準時間"
-            text="輪が/長い問題や/考えて/決める所が/多い問題ほど/長くなります。"
+            text="輪が/長い問題ほど/長くなります。/角や輪の形から/決める所・/先を/読む所が/あると/その分/長くなります。"
           />
           <HowToPlayScoreRow
             measure="0点になる時間"
-            text={`基準時間の/${LOOP_PUZZLE_SPEED_BASE_ZERO_SCORE_RATIO}倍以上です。/考えて/決める所が/多い問題ほど/長くなります。`}
+            text={`短くても/基準時間の${LOOP_PUZZLE_SPEED_BASE_ZERO_SCORE_RATIO}倍です。/角や輪の形から/決める所・/先を/読む所が/多い問題ほど/長くなります。`}
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}

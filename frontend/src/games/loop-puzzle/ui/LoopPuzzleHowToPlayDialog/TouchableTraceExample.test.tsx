@@ -112,7 +112,7 @@ describe("TouchableTraceExample", () => {
     expect(hints).toBe(0);
   });
 
-  test("離さずに来た道を戻ると、戻った分の線が消えること", () => {
+  test("離さずに来た道を戻ると、今引いた線が消えること", () => {
     trace([
       [0, 0],
       [2, 0],
@@ -136,6 +136,22 @@ describe("TouchableTraceExample", () => {
 
     const hints = countHints();
 
+    expect(hints).toBe(2);
+  });
+
+  test("最後まで来てから始めの点まで戻って離すと、始めの手がかりをまた見せること", () => {
+    trace([
+      [0, 0],
+      [2, 0],
+      [2, 2],
+      [2, 0],
+      [0, 0],
+    ]);
+
+    const lines = screen.queryAllByRole("button", { name: /に線/ });
+    const hints = countHints();
+
+    expect(lines).toHaveLength(0);
     expect(hints).toBe(2);
   });
 

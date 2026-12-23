@@ -6,6 +6,7 @@ import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state
 import {
   countLoopPuzzleDots,
   findLoopPuzzleEdgeBetween,
+  getLoopPuzzleEdgeDots,
   type LoopPuzzleGrid,
   listLoopPuzzleDotEdges,
 } from "@/games/loop-puzzle/puzzle/grid";
@@ -14,7 +15,10 @@ import {
   listLoopPuzzleBranchingDots,
 } from "@/games/loop-puzzle/puzzle/loop";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
-import { cycleLoopPuzzleEdge } from "@/games/loop-puzzle/puzzle/transitions";
+import {
+  cycleLoopPuzzleEdge,
+  moveLoopPuzzleStroke,
+} from "@/games/loop-puzzle/puzzle/transitions";
 import type { LoopPuzzleSession } from "@/games/loop-puzzle/session/session";
 import type {
   LoopPuzzleFigureState,
@@ -39,14 +43,47 @@ export function createLoopPuzzleExampleSession({
   };
 }
 
-/** 例は解き終える問題ではないので、輪ができても続けて触れるようにする。 */
+/** なぞりで変わった辺から、なぞりが着いた点を求めて、その点まで進める。 */
+function followStroke({
+  before,
+  after,
+}: {
+  before: LoopPuzzleSession;
+  after: LoopPuzzleSession;
+}): LoopPuzzleSession["activeStroke"] {
+  const { activeStroke, puzzleState } = before;
+  const { board } = before.problem;
+  const changedEdge = puzzleState.findIndex(
+    (state, edge) => state !== after.puzzleState[edge],
+  );
+  const reachedDot = getLoopPuzzleEdgeDots(board, changedEdge).find(
+    (dot) => dot !== activeStroke?.stroke.dots.at(-1),
+  );
+  return activeStroke === null || reachedDot === undefined
+    ? null
+    : {
+        ...activeStroke,
+        stroke: moveLoopPuzzleStroke(
+          board,
+          { edgeStates: puzzleState, stroke: activeStroke.stroke },
+          reachedDot,
+        ).stroke,
+      };
+}
+
+/** 例は解き終える問題ではないので、輪ができても続けて触れるようにし、なぞりも続ける。 */
 export function operateLoopPuzzleExample(
   session: LoopPuzzleSession,
   operate: (session: LoopPuzzleSession) => LoopPuzzleSession,
 ): LoopPuzzleSession {
   const next = operate(session);
   return next.status === "cleared"
-    ? { ...next, status: "playing", clearedAt: null }
+    ? {
+        ...next,
+        status: "playing",
+        clearedAt: null,
+        activeStroke: followStroke({ before: session, after: next }),
+      }
     : next;
 }
 

@@ -51,8 +51,8 @@ describe("LoopPuzzleHowToPlayDialog", () => {
 
     expect(rules).toEqual([
       "数字のまわりに数字と同じ本数の線を引きます。",
-      "線を枝分かれや行き止まりが無いようにつなげます。",
-      "全部の線で輪を1つだけ作ります。",
+      "枝分かれや行き止まりが無いように線をつなげます。",
+      "全部の線で1つの輪を作ります。",
     ]);
   });
 
@@ -74,6 +74,7 @@ describe("LoopPuzzleHowToPlayDialog", () => {
 
     const notice = await within(panel).findByText(
       "線が1つの輪になっていません",
+      { selector: "[role=status]" },
     );
 
     expect(notice.closest("[inert]")).not.toBeNull();
@@ -86,6 +87,6 @@ describe("LoopPuzzleHowToPlayDialog", () => {
 
     expect(heading.textContent).toContain("速さ");
     expect(heading.textContent).toContain("100点");
-    expect(panel.textContent).toContain("基準時間の3倍以上です。");
+    expect(panel.textContent).toContain("短くても基準時間の3倍です。");
   });
 });

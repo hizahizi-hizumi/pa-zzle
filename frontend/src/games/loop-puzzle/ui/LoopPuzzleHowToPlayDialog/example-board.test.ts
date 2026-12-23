@@ -141,6 +141,30 @@ describe("operateLoopPuzzleExample", () => {
   });
 });
 
+describe("なぞって輪を閉じた場合", () => {
+  test("なぞりが続き、来た道を戻ると今引いた線が消えること", () => {
+    const [start = 0, ...rest] = [0, 1, 4, 3, 0, 3, 4];
+
+    const session = rest.reduce(
+      (current, dot) =>
+        operateLoopPuzzleExample(current, (operated) =>
+          moveLoopPuzzleSessionStroke(operated, dot, 0),
+        ),
+      beginLoopPuzzleSessionStroke(
+        createLoopPuzzleExampleSession(traceExample),
+        start,
+      ),
+    );
+
+    const lineEdges = session.puzzleState.flatMap((state, edge) =>
+      state === "line" ? [edge] : [],
+    );
+
+    expect(lineEdges).toEqual([0, 7]);
+    expect(session.activeStroke?.stroke.dots).toEqual([0, 1, 4]);
+  });
+});
+
 describe("hasLoopPuzzleDelayedMarkAppeared", () => {
   const { board, edgeStates } = clueExamples[0];
   const over = edgeStates.with(7, "line");

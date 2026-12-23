@@ -40,6 +40,8 @@ export function TouchableTraceExample() {
   const [returning, setReturning] = useState(false);
   if (tracedToEnd && !returning) {
     setReturning(true);
+  } else if (returning && !changed && session.activeStroke === null) {
+    setReturning(false);
   }
 
   function findHintDot(): number | null {
