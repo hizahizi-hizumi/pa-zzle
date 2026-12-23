@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="線つなぎパズル">
+  <path d="M18 30.05V26A8 8 0 0 1 26 18H30.05M102 30.05V26A8 8 0 0 0 94 18H89.95M102 89.95V94A8 8 0 0 1 94 102H89.95M18 89.95V94A8 8 0 0 0 26 102H30.05M35.55 18h8.1M35.55 102h8.1M18 35.55v8.1M102 35.55v8.1M49.15 18h8.1M49.15 102h8.1M18 49.15v8.1M102 49.15v8.1M62.75 18h8.1M62.75 102h8.1M18 62.75v8.1M102 62.75v8.1M76.35 18h8.1M76.35 102h8.1M18 76.35v8.1M102 76.35v8.1" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path d="M33 28.25L78 28.25A13.75 13.75 0 0 1 91.75 42L91.75 69L82.25 69L82.25 42A4.25 4.25 0 0 0 78 37.75L33 37.75Z" fill="var(--game-pictogram-soft)"/>
+  <circle cx="33" cy="33" r="7.4" fill="var(--game-pictogram-soft)"/>
+  <circle cx="87" cy="69" r="7.4" fill="var(--game-pictogram-soft)"/>
+  <path d="M33 46.25L60 46.25A13.75 13.75 0 0 1 73.75 60L73.75 78A4.25 4.25 0 0 0 78 82.25L87 82.25L87 91.75L78 91.75A13.75 13.75 0 0 1 64.25 78L64.25 60A4.25 4.25 0 0 0 60 55.75L33 55.75Z" fill="var(--game-pictogram-strong)"/>
+  <circle cx="33" cy="51" r="7.4" fill="var(--game-pictogram-strong)"/>
+  <circle cx="87" cy="87" r="7.4" fill="var(--game-pictogram-strong)"/>
+  <path d="M51 73.75L42 73.75A4.25 4.25 0 0 0 37.75 78L37.75 78A4.25 4.25 0 0 0 42 82.25L51 82.25L51 91.75L42 91.75A13.75 13.75 0 0 1 28.25 78L28.25 78A13.75 13.75 0 0 1 42 64.25L51 64.25Z" fill="var(--game-pictogram-soft)"/>
+  <circle cx="51" cy="69" r="7.4" fill="var(--game-pictogram-soft)"/>
+  <circle cx="51" cy="87" r="7.4" fill="var(--game-pictogram-soft)"/>
+</svg>

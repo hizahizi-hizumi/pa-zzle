@@ -1,0 +1,124 @@
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
+  HowToPlayGoalFrame,
+} from "@/components/HowToPlayGoalFrame";
+import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
+import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
+import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
+import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
+import { goalFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
+import { getLineConnectFigureStyle } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-size";
+import { listLineConnectGoalFrames } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/goal-frames";
+import { prefersReducedMotion } from "@/lib/motion";
+
+const GOAL_START_HOLD_MS = 700;
+const GOAL_EXTEND_INTERVAL_MS = 65;
+/** 1本つながったことを見てから、次の線へ目を移せる間。 */
+const GOAL_CONNECTED_HOLD_MS = 420;
+
+type GoalPhase = "drawing" | "celebrating" | "settled";
+
+const { board, routes } = goalFigure;
+const frames = listLineConnectGoalFrames(board, routes);
+const lastStep = frames.length - 1;
+
+// 布は盤面の外へはみ出すので、文や下のボタンと端がそろうよう、その分を枠の余白に取る。
+const goalFrameStyle = {
+  padding: `calc(var(--line-connect-figure-cell) * ${LINE_CONNECT_CLOTH_MARGIN})`,
+  "--line-connect-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${board.width + LINE_CONNECT_CLOTH_MARGIN * 2}), 56px)`,
+} as CSSProperties;
+
+function getHoldMs(step: number): number {
+  if (step === 0) {
+    return GOAL_START_HOLD_MS;
+  }
+  return frames[step]!.notice === null
+    ? GOAL_EXTEND_INTERVAL_MS
+    : GOAL_CONNECTED_HOLD_MS;
+}
+
+/** 線を1本ずつ引いて全部のマスを埋め、本番と同じクリア演出で終える。 */
+export function GoalPlayback() {
+  const figureRef = useRef<SVGSVGElement>(null);
+  const [phase, setPhase] = useState<GoalPhase>("drawing");
+  const [step, setStep] = useState(0);
+  const { lines, heldHead, notice } = frames[step]!;
+
+  useEffect(() => {
+    if (phase !== "drawing") {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (prefersReducedMotion()) {
+        setStep(lastStep);
+        setPhase("settled");
+      } else if (step < lastStep) {
+        setStep(step + 1);
+      } else {
+        setPhase("celebrating");
+      }
+    }, getHoldMs(step));
+    return () => window.clearTimeout(timer);
+  }, [phase, step]);
+
+  useLayoutEffect(() => {
+    if (phase === "drawing" && notice !== null) {
+      animateLineConnectNotice(figureRef.current, notice);
+    }
+  }, [phase, notice]);
+
+  const settle = useCallback(() => {
+    setStep(lastStep);
+    setPhase("settled");
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "celebrating") {
+      return;
+    }
+    return playLineConnectClear(figureRef.current, settle);
+  }, [phase, settle]);
+
+  function replay() {
+    setStep(0);
+    setPhase("drawing");
+  }
+
+  return (
+    <HowToPlayGoalFrame
+      board={
+        <div role="img" aria-label="ゴールの盤面" style={goalFrameStyle}>
+          <div className="relative" style={getLineConnectFigureStyle(board)}>
+            <LineConnectFigure
+              ref={figureRef}
+              board={board}
+              lines={lines}
+              heldHead={heldHead}
+              solved={phase !== "drawing"}
+            />
+          </div>
+        </div>
+      }
+      skippable={phase !== "settled"}
+      skipLabel="つなぎ終えた姿まで飛ばす"
+      onSkip={settle}
+      replayable={phase === "settled"}
+      onReplay={replay}
+    />
+  );
+}
+
+export const _private = {
+  GOAL_START_HOLD_MS,
+  GOAL_EXTEND_INTERVAL_MS,
+  GOAL_CONNECTED_HOLD_MS,
+};
