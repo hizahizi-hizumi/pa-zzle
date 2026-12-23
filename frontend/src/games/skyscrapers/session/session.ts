@@ -37,6 +37,7 @@ type SkyscrapersEditingLot = {
  * 建て直しは、ほかのマスを選んだ後で、建てたビルを消すか別の高さに変えたら1回と数える。
  * 押し間違いの直しと見分けられない、同じマスの中での建て直しは数えない。
  * 1回の読み違いを棟の数だけ重くしないよう、間に何も建てずに続けて消したビルは、まとめて1回にする。
+ * 建て替えは建てることを含むので、消した直後でもまとめない。
  * どの操作で消えても同じに数え、数えた分は、後で元に戻しても減らさない。
  * 1回の間違いとその直しを2回と数えないよう、別の高さに変えたビルを元の高さへ戻す分は数えない。
  */
@@ -117,17 +118,19 @@ function replaceCity(
   if (changesEarlierBuilding && restoredIndex !== -1) {
     return { ...moved, puzzleState, replacedHeights: restoredHeights };
   }
-  const { demolishing } = moved;
+  const demolishes = height === null;
+  const continuesDemolition = demolishes && moved.demolishing;
   return {
     ...moved,
     puzzleState,
     editingLot,
-    demolishing: height === null && (changesEarlierBuilding || demolishing),
+    demolishing: demolishes && (changesEarlierBuilding || moved.demolishing),
     replacedHeights: changesEarlierBuilding
       ? moved.replacedHeights.with(cellIndex, [...earlierHeights, before])
       : moved.replacedHeights,
     retractionCount:
-      moved.retractionCount + (changesEarlierBuilding && !demolishing ? 1 : 0),
+      moved.retractionCount +
+      (changesEarlierBuilding && !continuesDemolition ? 1 : 0),
   };
 }
 

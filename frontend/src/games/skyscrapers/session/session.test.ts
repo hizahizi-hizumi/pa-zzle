@@ -374,6 +374,21 @@ describe("SkyscrapersSession の retractionCount", () => {
       2,
     ],
     [
+      "1棟を消した直後に、別のビルを建て替えた",
+      [...threeBuilt, { select: 3 }, [0, 1], [1, 3]],
+      2,
+    ],
+    [
+      "1棟を建て替えた直後に、別のビルを消した",
+      [...threeBuilt, { select: 3 }, [1, 3], [0, 1]],
+      2,
+    ],
+    [
+      "待ったで2棟を消した直後に、残りのビルを建て替えた",
+      [...threeBuilt, { select: 3 }, "undo", "undo", [0, 2]],
+      2,
+    ],
+    [
       "2棟を続けて別の高さに変えた",
       [...threeBuilt, { select: 3 }, [0, 2], [1, 1]],
       2,

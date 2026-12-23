@@ -54,7 +54,7 @@ describe("getSkyscrapersScoreCriteria", () => {
       "25点から、建て直し1回につき5点を減らす。",
     );
     expect(accuracy?.description).toContain(
-      "ほかのマスを選ぶ前に、同じマスで高さを変えた分は数えない。",
+      "ほかのマスを選ぶ前に、同じマスで建て替えた分は数えない。",
     );
   });
 });
