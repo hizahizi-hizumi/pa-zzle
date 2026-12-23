@@ -76,7 +76,7 @@ describe("findMake24PoolEntry", () => {
 describe("findMake24PoolProblemFeatures", () => {
   const difficulty = "1";
   const entry = listMake24PoolEntries(difficulty).find(
-    (numbers) => numbers.join() === "2,5,7,10",
+    (numbers) => numbers.join() === "3,4,5,7",
   );
   const position = entry
     ? listMake24PoolEntries(difficulty).indexOf(entry)
@@ -86,7 +86,7 @@ describe("findMake24PoolProblemFeatures", () => {
   test("2けたの数と奇数の個数を返すこと", () => {
     const features = findMake24PoolProblemFeatures(difficulty, problemId);
 
-    expect(features).toEqual({ twoDigitNumberCount: 1, oddNumberCount: 2 });
+    expect(features).toEqual({ twoDigitNumberCount: 0, oddNumberCount: 3 });
   });
 
   test("問題集に無い問題 ID には null を返すこと", () => {
