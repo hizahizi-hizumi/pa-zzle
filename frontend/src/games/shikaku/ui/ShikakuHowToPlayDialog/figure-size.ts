@@ -30,7 +30,7 @@ function getBoxStyle(
   };
 }
 
-/** 盤の外に出る紙と箱の縁も、図の大きさに入れる。マスの大きさは、図に付けたクラスで決める。 */
+/** 盤の外に出る紙と外の壁も、図の大きさに入れる。マスの大きさは、図に付けたクラスで決める。 */
 export function getShikakuFigureBoxStyle(board: BoardShape): CSSProperties {
   return getBoxStyle(board, BOARD_RIM_PX);
 }

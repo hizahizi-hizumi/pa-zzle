@@ -22,25 +22,11 @@ export const CELL_UNIT = 100;
 /** 境目を行き来する指で囲む範囲がちらつかないよう、今のマスの外へこの幅（マスの辺に対する比）だけ出るまで移らない。 */
 export const CELL_SWITCH_INSET = 0.15;
 
-/** 盤のまわりの紙と箱の縁の幅。 */
+/** SVG の座標での、部屋の側の壁の厚み。隣の部屋の壁と合わせると、この2倍の太さの1枚の壁に見える。 */
+export const WALL_WIDTH = 9;
+
+/** 盤のまわりの紙と、家の外の壁の幅。 */
 export const BOARD_RIM_PX = 10;
-
-const swellRatio = 0.04;
-const SWELL_MAX_PX = 8;
-
-/** 弾ませる倍率。盤のまわりの縁を越えないよう、広がりを片側 `SWELL_MAX_PX` までにする。 */
-export function getSwellScale({
-  offsetWidth,
-  offsetHeight,
-}: Pick<HTMLElement, "offsetWidth" | "offsetHeight">): number {
-  return (
-    1 +
-    Math.min(
-      swellRatio,
-      (SWELL_MAX_PX * 2) / Math.max(offsetWidth, offsetHeight),
-    )
-  );
-}
 
 const TOUCH_LOCK_MIN_PX = 44;
 
@@ -112,7 +98,7 @@ export function getTouchLockStyle(
   };
 }
 
-/** どの四角も盤面と同じ座標で描き、切っても数字と溝の位置が動かないようにする。 */
+/** どの四角も盤面と同じ座標で描き、部屋になっても数字の位置が動かず、床の模様がマスに合うようにする。 */
 export function getRectangleViewBox({
   top,
   left,
@@ -120,6 +106,27 @@ export function getRectangleViewBox({
   width,
 }: ShikakuRectangle): string {
   return [left, top, width, height].map((side) => side * CELL_UNIT).join(" ");
+}
+
+/** 四角の中の、マスとマスの区切り。 */
+export function getInnerSeamPath({
+  top,
+  left,
+  height,
+  width,
+}: ShikakuRectangle): string {
+  return [
+    ...Array.from(
+      { length: width - 1 },
+      (_, index) =>
+        `M${(left + index + 1) * CELL_UNIT} ${top * CELL_UNIT}v${height * CELL_UNIT}`,
+    ),
+    ...Array.from(
+      { length: height - 1 },
+      (_, index) =>
+        `M${left * CELL_UNIT} ${(top + index + 1) * CELL_UNIT}h${width * CELL_UNIT}`,
+    ),
+  ].join("");
 }
 
 export function getBoardWidthWithin(

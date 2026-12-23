@@ -8,6 +8,10 @@ import {
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
 import {
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
+import {
   isShikakuRectangleFitting,
   isShikakuSolved,
 } from "@/games/shikaku/puzzle/rules";
@@ -16,7 +20,6 @@ import {
   drawShikakuRectangles,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import type {
   Tutorial,
   TutorialMessage,
@@ -214,7 +217,7 @@ function listPlacementsLike(
   ).find((cellIndex) => getClue(cellIndex) !== null);
   return clueCellIndex === undefined
     ? null
-    : listPlacements(listWrapped(state), clueCellIndex);
+    : listPlacements(listRooms(state), clueCellIndex);
 }
 
 function followsStep(
@@ -246,10 +249,10 @@ function followsStep(
   }
 }
 
-function listWrapped({
+function listRooms({
   rectangles,
 }: ShikakuTutorialBoardState): ShikakuDrawnRectangle[] {
-  return rectangles.filter(({ wrapIndex }) => wrapIndex !== null);
+  return rectangles.filter(isShikakuRoom);
 }
 
 /** 引く数字を探す手順は、引き方が1通りだった数字ならどれを引いても終える。 */
@@ -258,14 +261,14 @@ function isStepDone(
   state: ShikakuTutorialBoardState,
 ): boolean {
   return step.kind === "searched"
-    ? listWrapped(state).length > listFinishedTargets(step).length
+    ? listRooms(state).length > listFinishedTargets(step).length
     : includesRectangle(state.rectangles, step.target);
 }
 
 export function hasShikakuTutorialViolation({
   rectangles,
 }: ShikakuTutorialBoardState): boolean {
-  return rectangles.some(({ wrapIndex }) => wrapIndex === null);
+  return !rectangles.every(isShikakuRoom);
 }
 
 function getOutcome(
@@ -391,7 +394,7 @@ function describeBrokenRule(
 function findLastBrokenRectangle({
   rectangles,
 }: ShikakuTutorialBoardState): ShikakuDrawnRectangle | undefined {
-  return rectangles.findLast(({ wrapIndex }) => wrapIndex === null);
+  return rectangles.findLast(({ roomKind }) => roomKind === null);
 }
 
 function describeShikakuTutorialViolation(

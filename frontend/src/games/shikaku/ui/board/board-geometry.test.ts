@@ -7,7 +7,6 @@ import {
   getCountTagPosition,
   getRectangleBoxStyle,
   getRectangleViewBox,
-  getSwellScale,
 } from "@/games/shikaku/ui/board/board-geometry";
 
 const board = { rows: 4, columns: 2 };
@@ -158,22 +157,4 @@ describe("getCountTagPosition", () => {
 
     expect(tag).toEqual({ left: 7 * cellSide + 2, top: 5 * cellSide + 2 });
   });
-});
-
-describe("getSwellScale", () => {
-  const cases = [
-    ["小さな四角", { offsetWidth: 80, offsetHeight: 40 }, 1.6],
-    ["広い盤の横いっぱいの四角", { offsetWidth: 672, offsetHeight: 56 }, 8],
-    ["広い盤の縦いっぱいの四角", { offsetWidth: 56, offsetHeight: 800 }, 8],
-  ] as const;
-
-  test.each(cases)(
-    "%s を、盤の縁を越えない幅だけ広げること",
-    (_, element, expected) => {
-      const scale = getSwellScale(element);
-
-      const longSide = Math.max(element.offsetWidth, element.offsetHeight);
-      expect(((scale - 1) * longSide) / 2).toBeCloseTo(expected);
-    },
-  );
 });

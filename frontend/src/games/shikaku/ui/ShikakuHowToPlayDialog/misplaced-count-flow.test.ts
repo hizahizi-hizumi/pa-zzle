@@ -9,7 +9,7 @@ import { playShikakuMisplacedCountFlow } from "@/games/shikaku/ui/ShikakuHowToPl
 describe("playShikakuMisplacedCountFlow", () => {
   const figures = misplacedCountFlows.map(playShikakuMisplacedCountFlow);
 
-  test("答えが1つの盤面を完成させた本番の結果で、違う形で包まれたときだけを1回と数えること", () => {
+  test("答えが1つの盤面を完成させた本番の結果で、違う形で部屋になったときだけを1回と数えること", () => {
     const counts = figures.map(({ misplacedCount }) => misplacedCount);
 
     expect(counts).toEqual([1, 0, 0]);
@@ -19,9 +19,9 @@ describe("playShikakuMisplacedCountFlow", () => {
     ).toBe(1);
   });
 
-  const opening = { top: 0, left: 0, height: 1, width: 2, wrapIndex: 0 };
+  const opening = { top: 0, left: 0, height: 1, width: 2, roomKind: "dining" };
 
-  test("どの流れも、包まれた四角が1つある同じ姿から始めて、手の後にその姿で終えること", () => {
+  test("どの流れも、部屋が1つある同じ姿から始めて、手の後にその姿で終えること", () => {
     const edges = figures.map(({ frames }) => [
       frames[0]?.rectangles,
       frames.at(-1)?.rectangles,
@@ -30,13 +30,13 @@ describe("playShikakuMisplacedCountFlow", () => {
     expect(edges).toEqual(figures.map(() => [[opening], [opening]]));
   });
 
-  test("途中のコマに、包まれた縦の四角・消えた盤面・赤い四角を見せること", () => {
+  test("途中のコマに、縦の部屋・消えた盤面・赤い四角を見せること", () => {
     const middles = figures.map(({ frames }) => frames[1]?.rectangles);
 
     expect(middles).toEqual([
-      [{ top: 0, left: 0, height: 2, width: 1, wrapIndex: 0 }],
+      [{ top: 0, left: 0, height: 2, width: 1, roomKind: "dining" }],
       [],
-      [opening, { top: 1, left: 0, height: 1, width: 2, wrapIndex: null }],
+      [opening, { top: 1, left: 0, height: 1, width: 2, roomKind: null }],
     ]);
   });
 

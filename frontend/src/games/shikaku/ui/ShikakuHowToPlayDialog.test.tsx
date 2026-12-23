@@ -51,14 +51,14 @@ describe("ShikakuHowToPlayDialog", () => {
     expect(onOpenTutorial).toHaveBeenCalledTimes(1);
   });
 
-  test("ルールのタブで、マスの数・数字は1つ・余りなく・包まれた四角の順に言うこと", () => {
+  test("ルールのタブで、マスの数・数字は1つ・余りなく・部屋になった四角の順に言うこと", () => {
     const rules = listHeadings(openTab("ルール"), 3);
 
     expect(rules).toEqual([
       "数字とマスの数が同じ四角に盤面を切り分けます。",
       "全ての四角に数字が1つだけ入るように盤面を切り分けます。",
       "盤面を余りなく切り分けます。",
-      "包み紙に包まれた四角でも場所が違うことがあります。",
+      "部屋になった四角でも場所が違うことがあります。",
     ]);
   });
 
@@ -122,7 +122,7 @@ describe("ShikakuHowToPlayDialog", () => {
     const text = openTab("採点").textContent;
 
     expect(text).toContain(
-      "「待った」・「盤面を戻す」包み紙に包まれた四角が消えたまま完成すると置き違いに数えます。押した回数では点は下がりません。",
+      "「待った」・「盤面を戻す」部屋になった四角が消えたまま完成すると置き違いに数えます。押した回数では点は下がりません。",
     );
   });
 
@@ -132,7 +132,7 @@ describe("ShikakuHowToPlayDialog", () => {
       .map((figure) => figure.querySelector("figcaption")?.textContent);
 
     expect(captions).toEqual([
-      "違う形で包まれて「待った」で戻す → 置き違い 1回",
+      "違う形で部屋になって「待った」で戻す → 置き違い 1回",
       "消してから同じ四角を引く → 置き違い 0回",
       "赤い四角を引いて消す → 置き違い 0回",
     ]);

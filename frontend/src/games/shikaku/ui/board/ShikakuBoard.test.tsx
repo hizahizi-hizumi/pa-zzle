@@ -290,7 +290,7 @@ describe("ShikakuBoard", () => {
     },
   );
 
-  describe("包んだ四角が盤面から消えた場合", () => {
+  describe("四角が盤面から消えた場合", () => {
     const animate = vi.fn<Element["animate"]>();
 
     beforeEach(() => {
@@ -317,20 +317,20 @@ describe("ShikakuBoard", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("消えた直後は、包みを端から隠していくこと", () => {
-      const unwrapping = getBoardGroup().querySelectorAll("[data-unwrapping]");
+    test("消えた直後は、部屋も赤い四角も端から消していくこと", () => {
+      const erasing = getBoardGroup().querySelectorAll("[data-erasing]");
       const keyframes = animate.mock.lastCall?.[0];
 
-      expect(unwrapping).toHaveLength(1);
+      expect(erasing).toHaveLength(rectangles.length);
       expect(keyframes).toEqual([
         { clipPath: "inset(0 0 0 0)" },
         { clipPath: "inset(0 0 0 100%)" },
       ]);
     });
 
-    test("包みがほどける動きを終えると、その包みを残さないこと", async () => {
+    test("消す動きを終えると、その四角を残さないこと", async () => {
       await waitFor(() => {
-        expect(getBoardGroup().querySelector("[data-unwrapping]")).toBeNull();
+        expect(getBoardGroup().querySelector("[data-erasing]")).toBeNull();
       });
 
       expect(getBoardGroup().querySelector("[data-piece]")).toBeNull();

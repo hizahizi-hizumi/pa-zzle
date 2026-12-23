@@ -116,7 +116,7 @@ describe("useShikakuPlay", () => {
 
       expect(first).toMatchObject({
         type: "drawn",
-        rectangle: { ...bottomTwoRows, wrapIndex: null },
+        rectangle: { ...bottomTwoRows, roomKind: null },
       });
       expect(second?.id).not.toBe(first?.id);
     });

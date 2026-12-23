@@ -1,10 +1,10 @@
-import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
+import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 
 export function ShikakuGround() {
   return (
     <div
-      className="size-full bg-(--chocolate-ground)"
-      style={chocolateColorStyle}
+      className="size-full bg-(--floor-plan-ground)"
+      style={floorPlanColorStyle}
     />
   );
 }

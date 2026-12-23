@@ -20,7 +20,7 @@ import {
 import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
-import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
   getShikakuCellPosition,
   type ShikakuRectangle,
@@ -47,8 +47,8 @@ import {
 import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
+import { isShikakuRoomCell } from "@/games/shikaku/ui/board/room-cell";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
-import { isWrappedShikakuCell } from "@/games/shikaku/ui/board/wrapped-cell";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
 import { useAlternatingItem } from "@/games/shikaku/ui/ShikakuTutorial/use-alternating-item";
@@ -187,7 +187,7 @@ function renderCues(
             : { kind: "mark" })}
           recallId={recallId}
           ground={
-            isWrappedShikakuCell(
+            isShikakuRoomCell(
               shikakuTutorialBoard,
               boardState.rectangles,
               cellIndex,
@@ -429,7 +429,7 @@ export function ShikakuTutorial({
             onSceneEnd={onSceneEnd}
           >
             {(showsGoal) => (
-              // 盤面を作り直し、始まりの盤面へ替わる間に、ゴールの包みをほどく動きを見せない。
+              // 盤面を作り直し、始まりの盤面へ替わる間に、ゴールの部屋を消す動きを見せない。
               <ShikakuBoard
                 key={showsGoal ? "goal" : "current"}
                 board={shikakuTutorialBoard}

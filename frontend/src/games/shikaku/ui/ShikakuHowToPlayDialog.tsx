@@ -31,7 +31,7 @@ import {
   shikakuRemoveKeys,
 } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuCountTag } from "@/games/shikaku/ui/board/ShikakuCountTag";
-import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
+import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import {
   countShikakuExampleTracedCells,
   type ShikakuExampleRule,
@@ -191,12 +191,12 @@ function renderScoreRows(item: keyof typeof SHIKAKU_SCORE_MAXIMUMS) {
     <>
       <HowToPlayScoreRow
         measure={misplaced}
-        text="包み紙に/包まれた四角が/完成した盤面に/残っていないと/1回と/数えます。/同じ四角は/何度/消しても/1回です。"
+        text="部屋に/なった四角が/完成した盤面に/残っていないと/1回と/数えます。/同じ四角は/何度/消しても/1回です。"
         figure={<MisplacedCountFlows />}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
-        text={`包み紙に/包まれた四角が/消えたまま/完成すると/${misplaced}に/数えます。/押した回数では/点は/下がりません。`}
+        text={`部屋に/なった四角が/消えたまま/完成すると/${misplaced}に/数えます。/押した回数では/点は/下がりません。`}
       />
       <HowToPlayScoreRow
         measure="赤い四角"
@@ -223,7 +223,7 @@ export function ShikakuHowToPlayDialog({
         <>
           {renderRule({
             text: "数字と/マスの数が/同じ四角に/盤面を/切り分けます。",
-            note: "数字と/マスの数が/違う四角は/赤く/なります。",
+            note: "数字と/マスの数が/同じ四角は/部屋に/なり/違う四角は/赤く/なります。",
             rule: "area",
             examples: areaExamples,
           })}
@@ -235,13 +235,13 @@ export function ShikakuHowToPlayDialog({
           })}
           {renderRule({
             text: "盤面を/余りなく/切り分けます。",
-            note: "余りが/無くなって/全ての四角が/包み紙に/包まれると/完成です。",
+            note: "余りが/無くなって/全ての四角が/部屋に/なると/完成です。",
             rule: "cover",
             examples: coverExamples,
           })}
           {renderRule({
-            text: "包み紙に/包まれた四角でも/場所が/違うことが/あります。",
-            note: "数字が/1つだけで/マスの数と/同じ四角は/包まれます。/紙の色の違いは/隣の四角と/見分けるためです。",
+            text: "部屋に/なった四角でも/場所が/違うことが/あります。",
+            note: "数字が/1つだけで/マスの数と/同じ四角は/部屋に/なります。/床と家具の違いは/隣の部屋と/見分けるためです。",
             rule: "placement",
             examples: placementExamples,
           })}
@@ -256,7 +256,7 @@ export function ShikakuHowToPlayDialog({
             )}
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert style={chocolateColorStyle}>
+                <span aria-hidden="true" inert style={floorPlanColorStyle}>
                   <ShikakuCountTag count={drawExampleCellCount} />
                 </span>
               }

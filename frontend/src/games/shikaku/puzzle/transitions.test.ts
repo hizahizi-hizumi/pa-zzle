@@ -11,30 +11,27 @@ const topLeft = { top: 0, left: 0, height: 2, width: 2 };
 const topRight = { top: 0, left: 2, height: 2, width: 2 };
 const bottom = { top: 4, left: 0, height: 1, width: 4 };
 const rectangles = drawShikakuRectangles(board, [topLeft, topRight, bottom]);
-const [wrappedTopLeft, wrappedTopRight, wrappedBottom] = rectangles;
+const [topLeftRoom, topRightRoom, bottomRoom] = rectangles;
 
 describe("drawShikakuRectangle", () => {
   const middle = { top: 2, left: 0, height: 2, width: 4 };
   const overlapping = { top: 1, left: 1, height: 2, width: 2 };
 
-  test("空いている所に引いた合う四角を、接する包みと違う種類で足し、ほかの包みを変えないこと", () => {
+  test("空いている所に引いた合う四角を、接する部屋と違う種類で足し、ほかの部屋を変えないこと", () => {
     const result = drawShikakuRectangle(board, rectangles, middle);
 
     expect(result).toEqual([
-      wrappedTopLeft,
-      wrappedTopRight,
-      wrappedBottom,
-      { ...middle, wrapIndex: 2 },
+      topLeftRoom,
+      topRightRoom,
+      bottomRoom,
+      { ...middle, roomKind: "bedroom" },
     ]);
   });
 
-  test("重なる四角をすべて消して重ならない四角を残し、反した四角は包まないこと", () => {
+  test("重なる四角をすべて消して重ならない四角を残し、反した四角は部屋にしないこと", () => {
     const result = drawShikakuRectangle(board, rectangles, overlapping);
 
-    expect(result).toEqual([
-      wrappedBottom,
-      { ...overlapping, wrapIndex: null },
-    ]);
+    expect(result).toEqual([bottomRoom, { ...overlapping, roomKind: null }]);
   });
 
   const ignoredCases = [
@@ -58,8 +55,8 @@ describe("drawShikakuRectangles", () => {
     const result = drawShikakuRectangles(board, [topLeft, topRight]);
 
     expect(result).toEqual([
-      { ...topLeft, wrapIndex: 0 },
-      { ...topRight, wrapIndex: 1 },
+      { ...topLeft, roomKind: "dining" },
+      { ...topRight, roomKind: "bath" },
     ]);
   });
 });
@@ -68,7 +65,7 @@ describe("removeShikakuRectangleAt", () => {
   test("そのマスを含む四角だけを消すこと", () => {
     const result = removeShikakuRectangleAt(board, rectangles, 7);
 
-    expect(result).toEqual([wrappedTopLeft, wrappedBottom]);
+    expect(result).toEqual([topLeftRoom, bottomRoom]);
   });
 
   test("四角の無いマスでは、受け取った並びをそのまま返すこと", () => {

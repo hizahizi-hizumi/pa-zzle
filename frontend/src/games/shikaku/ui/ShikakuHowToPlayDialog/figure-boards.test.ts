@@ -30,7 +30,7 @@ describe("ゴールの盤面", () => {
     expect(countSolutions(goalBoard)).toBe(1);
   });
 
-  test("どの四角も、それまでに切った四角を除くと、置き方が1つに決まること", () => {
+  test("どの四角も、それまでに引いた四角を除くと、置き方が1つに決まること", () => {
     const cellIndices = goalBoard.clues.map((_, cellIndex) => cellIndex);
     const placements = cellIndices.flatMap((start) =>
       cellIndices.flatMap((end) => {
@@ -50,7 +50,7 @@ describe("ゴールの盤面", () => {
     );
 
     const decidedPlacements = goalRectangles.map((rectangle, index) => {
-      const cut = goalRectangles.slice(0, index);
+      const drawn = goalRectangles.slice(0, index);
       const clueCell = listShikakuRectangleCellIndices(
         goalBoard,
         rectangle,
@@ -60,7 +60,7 @@ describe("ゴールの盤面", () => {
           listShikakuRectangleCellIndices(goalBoard, placement).includes(
             clueCell ?? -1,
           ) &&
-          !cut.some((other) => doShikakuRectanglesOverlap(other, placement)),
+          !drawn.some((other) => doShikakuRectanglesOverlap(other, placement)),
       );
     });
 

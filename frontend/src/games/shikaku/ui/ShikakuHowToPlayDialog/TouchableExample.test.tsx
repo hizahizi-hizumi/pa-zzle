@@ -124,7 +124,7 @@ describe("TouchableExample", () => {
       expect(countPointers()).toBe(0);
     });
 
-    test("手がかりどおりに引くと、本番と同じ赤い四角と切る音を返し、判定を替えて手がかりを消すこと", () => {
+    test("手がかりどおりに引くと、本番と同じ赤い四角と壁を引く音を返し、判定を替えて手がかりを消すこと", () => {
       startTrace(0, 4);
       release();
 
@@ -133,7 +133,7 @@ describe("TouchableExample", () => {
       });
 
       expect(violated).toHaveLength(4);
-      expect(listDrawnSounds()).toEqual([["cut"]]);
+      expect(listDrawnSounds()).toEqual([["walled"]]);
       expect(screen.getByRole("figure", { name: "4マス" })).toBeDefined();
       expect(listHintedCells()).toEqual([]);
       expect(isResetDisabled()).toBe(false);
@@ -147,19 +147,19 @@ describe("TouchableExample", () => {
       release();
     });
 
-    test("元の四角を引き直すと、包む音を添え、手がかりを出し直して、元に戻すボタンを消すこと", () => {
+    test("元の四角を引き直すと、家具を置く音を添え、手がかりを出し直して、元に戻すボタンを消すこと", () => {
       startTrace(0, 5);
       release();
 
       const hintedCells = listHintedCells();
 
       expect(hintedCells).toEqual(["1行1列", "2行2列"]);
-      expect(listDrawnSounds()).toEqual([["cut"], ["cut", "wrapped"]]);
+      expect(listDrawnSounds()).toEqual([["walled"], ["walled", "furnished"]]);
       expect(isResetDisabled()).toBe(true);
     });
   });
 
-  describe("余りなく切り終える手を見せる例の場合", () => {
+  describe("余りなく切り分け終える手を見せる例の場合", () => {
     beforeEach(() => {
       renderExample(
         <TouchableExample example={coverExamples[1]} rule="cover" />,
@@ -173,14 +173,16 @@ describe("TouchableExample", () => {
       const verdict = screen.getByRole("figure", { name: "余りなし" });
 
       expect(verdict).toBeDefined();
-      expect(listDrawnSounds()).toEqual([["cut", "wrapped"]]);
+      expect(listDrawnSounds()).toEqual([["walled", "furnished"]]);
       expect(
         vi
           .mocked(playSound)
           .mock.calls.map(([sound]) => getSoundName(sound))
           .filter((name) => name !== "traced"),
       ).toEqual([]);
-      expect(document.querySelector('[data-clear-part="box"]')).toBeNull();
+      expect(
+        document.querySelector('[data-clear-part="outer-wall"]'),
+      ).toBeNull();
     });
   });
 
@@ -237,7 +239,7 @@ describe("TouchableExample", () => {
       renderExample(<TouchableExample example={removeExample} />);
     });
 
-    test("手がかりのマスを押すと、四角を消してほどける音を鳴らすこと", () => {
+    test("手がかりのマスを押すと、四角を消して消しゴムの音を鳴らすこと", () => {
       fireEvent.pointerDown(getBoard(), getCellCenter(1));
       release();
 
@@ -245,7 +247,7 @@ describe("TouchableExample", () => {
         .mocked(playSound)
         .mock.calls.map(([sound]) => getSoundName(sound));
 
-      expect(sounds).toEqual(["unwrapped"]);
+      expect(sounds).toEqual(["erased"]);
       expect(screen.queryByRole("button", { name: /の四角/ })).toBeNull();
       expect(listHintedCells()).toEqual([]);
     });
