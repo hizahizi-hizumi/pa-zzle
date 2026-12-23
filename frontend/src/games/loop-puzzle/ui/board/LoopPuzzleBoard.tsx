@@ -15,7 +15,7 @@ import {
   BOARD_MARGIN,
   type BoardPoint,
   findNearestDot,
-  findNearestEdge,
+  findPressedEdge,
   getEdgeCenter,
   INPUT_REACH,
   toBoardPoint,
@@ -61,7 +61,7 @@ type Press = {
   /** 最後に見た指の位置。 */
   point: BoardPoint;
   startDot: number;
-  startEdge: number;
+  startEdge: number | null;
   /** なぞりとみなすまでは `null`。 */
   tracedDot: number | null;
 };
@@ -117,7 +117,10 @@ export function LoopPuzzleBoard({
       mouse &&
       (event.button === 2 || (event.button === 0 && event.ctrlKey))
     ) {
-      onCycleEdge(findNearestEdge(board, point), "backward");
+      const edge = findPressedEdge(board, point);
+      if (edge !== null) {
+        onCycleEdge(edge, "backward");
+      }
       return;
     }
     if (mouse && event.button !== 0) {
@@ -132,7 +135,7 @@ export function LoopPuzzleBoard({
       clientY: event.clientY,
       point,
       startDot: findNearestDot(board, point),
-      startEdge: findNearestEdge(board, point),
+      startEdge: findPressedEdge(board, point),
       tracedDot: null,
     };
   }
@@ -209,7 +212,9 @@ export function LoopPuzzleBoard({
     };
     const edge = resolveTappedEdge(previousTapRef.current, tap);
     previousTapRef.current = { ...tap, edge };
-    onCycleEdge(edge, "forward");
+    if (edge !== null) {
+      onCycleEdge(edge, "forward");
+    }
   }
 
   function handlePointerInterrupted(event: ReactPointerEvent<HTMLDivElement>) {

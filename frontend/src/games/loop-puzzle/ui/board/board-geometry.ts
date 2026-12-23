@@ -89,10 +89,7 @@ function getDistanceToEdge(
   return Math.hypot(x - clamp(x, start.x, end.x), y - clamp(y, start.y, end.y));
 }
 
-export function findNearestEdge(
-  grid: LoopPuzzleGrid,
-  point: BoardPoint,
-): number {
+function findNearestEdge(grid: LoopPuzzleGrid, point: BoardPoint): number {
   let nearestEdge = 0;
   let nearestDistance = Number.POSITIVE_INFINITY;
   for (let edge = 0; edge < countLoopPuzzleEdges(grid); edge += 1) {
@@ -103,4 +100,32 @@ export function findNearestEdge(
     }
   }
   return nearestEdge;
+}
+
+/**
+ * マスの中央から、どの辺とも言えないとみなす距離。
+ * 点の間隔 39.5px（iPhone 16 相当の 8×10）で、辺の中央を狙う指が標準偏差 8px でぶれても、何も選ばない割合が 1% に収まる最大の値。
+ */
+export const CELL_CENTER_NEUTRAL_RADIUS = 0.088;
+
+function isAroundCellCenter(
+  { columns, rows }: LoopPuzzleGrid,
+  { x, y }: BoardPoint,
+): boolean {
+  const column = Math.floor(x);
+  const row = Math.floor(y);
+  return (
+    column >= 0 &&
+    row >= 0 &&
+    column < columns &&
+    row < rows &&
+    Math.hypot(x - column - 0.5, y - row - 0.5) < CELL_CENTER_NEUTRAL_RADIUS
+  );
+}
+
+export function findPressedEdge(
+  grid: LoopPuzzleGrid,
+  point: BoardPoint,
+): number | null {
+  return isAroundCellCenter(grid, point) ? null : findNearestEdge(grid, point);
 }

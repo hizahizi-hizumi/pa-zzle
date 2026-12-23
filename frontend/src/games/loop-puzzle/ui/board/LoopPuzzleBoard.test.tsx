@@ -111,6 +111,13 @@ describe("LoopPuzzleBoard", () => {
       );
     });
 
+    test("マスのちょうど中央を押しても、どの辺も変えないこと", () => {
+      fireEvent.pointerDown(getInput(), at(1.5, 0.5));
+      fireEvent.pointerUp(getInput(), at(1.5, 0.5));
+
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+    });
+
     test("右クリックで辺を逆に回すこと", () => {
       fireEvent.pointerDown(getInput(), {
         ...at(2, 0.5),

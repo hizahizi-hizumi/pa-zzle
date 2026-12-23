@@ -13,6 +13,16 @@ describe("resolveTappedEdge", () => {
     expect(edge).toBe(expected);
   });
 
+  test("続けて押した2回目が、どの辺とも言えない所でも、同じ辺にすること", () => {
+    const edge = resolveTappedEdge(previous, {
+      ...previous,
+      edge: null,
+      timeStamp: 1_150,
+    });
+
+    expect(edge).toBe(3);
+  });
+
   test("最初の1回は、いちばん近い辺にすること", () => {
     const edge = resolveTappedEdge(null, { ...previous, edge: 7 });
 

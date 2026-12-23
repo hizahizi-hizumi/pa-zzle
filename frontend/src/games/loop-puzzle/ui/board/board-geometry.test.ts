@@ -1,6 +1,6 @@
 import {
   findNearestDot,
-  findNearestEdge,
+  findPressedEdge,
   getCellCenter,
   getEdgeCenter,
   toBoardPoint,
@@ -24,18 +24,21 @@ describe("toBoardPoint", () => {
   });
 });
 
-describe("findNearestEdge", () => {
+describe("findPressedEdge", () => {
   test.each([
     ["横の辺の中央", { x: 1.5, y: 1 }, 4],
     ["縦の辺の中央", { x: 2, y: 0.5 }, 11],
-    ["マスの中の上寄り", { x: 0.5, y: 0.45 }, 0],
+    ["マスの中の上寄り", { x: 0.5, y: 0.4 }, 0],
     ["マスの中の右寄り", { x: 0.6, y: 0.5 }, 10],
     ["点のすぐ右", { x: 1.1, y: 1.05 }, 4],
     ["点のすぐ下", { x: 1.05, y: 1.1 }, 14],
     ["盤の上の外側", { x: 2.5, y: -0.4 }, 2],
     ["盤の左の外側", { x: -0.4, y: 1.5 }, 13],
-  ])("%s からいちばん近い辺を返すこと", (_, point, expected) => {
-    const edge = findNearestEdge(grid, point);
+    ["マスのちょうど中央", { x: 1.5, y: 0.5 }, null],
+    ["中央のすぐ近く", { x: 1.5, y: 0.5 - 0.087 }, null],
+    ["中央から上へ少し離れた所", { x: 1.5, y: 0.5 - 0.089 }, 1],
+  ])("%s を押したときの辺を返すこと", (_, point, expected) => {
+    const edge = findPressedEdge(grid, point);
 
     expect(edge).toBe(expected);
   });

@@ -5,19 +5,21 @@ export const REPEATED_TAP_INTERVAL_MS = 300;
 export const REPEATED_TAP_DISTANCE_PX = 12;
 
 export type EdgeTap = {
-  edge: number;
+  /** どの辺とも言えない所を押したときは `null`。 */
+  edge: number | null;
   clientX: number;
   clientY: number;
   timeStamp: number;
 };
 
-/** 続けて押した2回目が隣の辺へずれても、同じ辺を押したとみなす。 */
+/** 続けて押した2回目がずれて、隣の辺や、どの辺とも言えない所に入っても、同じ辺を押したとみなす。 */
 export function resolveTappedEdge(
   previous: EdgeTap | null,
   tap: EdgeTap,
-): number {
+): number | null {
   const repeated =
     previous !== null &&
+    previous.edge !== null &&
     tap.timeStamp - previous.timeStamp <= REPEATED_TAP_INTERVAL_MS &&
     Math.hypot(
       tap.clientX - previous.clientX,
