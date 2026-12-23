@@ -9,6 +9,8 @@ range [CSV]          使う数の大きさの比べ
 naive                素朴な解き方（検査 D1・D3）
 sensitivity          数え方を変えたときにレベルが変わる割合（検査 A3）
 load [CSV]           暗算の重さとの重なり（検査 A5）
+detour               24を越えずに済む問題の割合（レベルごと）
+narrow [CSV]         入口の境の比べと、入口の広い・狭いの差
 element              記号を1つ封じる変種の供給と形
 samples [CSV]        代表・境界・異常な問題
 expected             移植の期待値を make-24_difficulty.expected.json に書く
@@ -864,12 +866,17 @@ def cmd_sensitivity(_):
     base = {p: analyse(p)["level"] for p in every}
     print("採った案（形 × 入口）")
 
-    def relevel(rule=BASE, mode=None, narrow=NARROW, pick=0):
+    def mainly_form(stage, good, total, light, narrow=NARROW):
+        """2番手の案（形が主）: 形の段2だけ入口で分け、段3・4・5 はそのまま L3・L4・L5。"""
+        level = level_of(stage, good, total, light, narrow)
+        return level if level < 1 or stage <= 2 else stage
+
+    def relevel(rule=BASE, mode=None, narrow=NARROW, pick=0, assign=level_of):
         result = {}
         for p in every:
             stages = sorted(form(w, rule) for w in ways(p))
             good, total = entrance(p, mode) if mode else share[p]
-            result[p] = level_of(stages[min(pick, len(stages) - 1)], good, total, analyse(p)["light"], narrow)
+            result[p] = assign(stages[min(pick, len(stages) - 1)], good, total, analyse(p)["light"], narrow)
         return result
 
     variants = {
@@ -911,7 +918,15 @@ def cmd_sensitivity(_):
         "a+b と b+a だけ同じ": {p: -len(build(p, lambda v: ("n", v), tree, value_of_tree)) for p in used},
         "標準形で、何もしない札の使い方を区別しない": {p: -len({w[1] for w in ways(p)}) for p in used},
     }
-    print("2番手の案（形だけ）")
+    second = relevel(assign=mainly_form)
+    print("2番手の案（形が主）", [sum(v == level for v in second.values()) for level in range(1, 6)])
+    for name, rule in variants.items():
+        print(" ", name, compare(second, relevel(rule, assign=mainly_form)))
+    print("  入口: 札の位置と押す順を全部別に数える", compare(second, relevel(mode="button", assign=mainly_form)))
+    print("  入口: 同じ数の札だけ区別しない", compare(second, relevel(mode="card", assign=mainly_form)))
+    for narrow in (4, 5, 7, 8):
+        print(f"  入口の境 {narrow}回", compare(second, relevel(narrow=narrow, assign=mainly_form)))
+    print("形だけの案")
     only = {p: min(form(w) for w in ways(p)) for p in used}
     for name, rule in variants.items():
         print(" ", name, compare(only, {p: min(form(w, rule) for w in ways(p)) for p in used}))
@@ -945,6 +960,65 @@ def cmd_load(args):
             g = [p for p in every if info[p]["level"] == level and low <= info[p]["peak"] <= high]
             row.append((len(g), round(statistics.median(human[p][0] for p in g), 1) if g and human else None))
         print(f"  {low}〜{high}", row)
+
+
+def multiplied_past(way):
+    """2つ以上を先に掛けた数が24を越え、それを引くか割るかで24に合わせる作り方か。"""
+    names = solve_shape(way) & {"行き過ぎて引く", "割って戻す"}
+    return bool(names) and any(
+        real_product(x) and len(x[1]) >= 2 and math.prod(val(y)[0] / val(y)[1] for y in x[1]) > 24
+        for x in walk(way[1])
+    )
+
+
+def cmd_detour(_):
+    """24を越える: いちばん気づきやすい作り方を、途中の最大が最も小さい順で計算しても、24より大きい数ができる。"""
+    every = puzzles(MAX_NUMBER)
+    for level in range(1, 6):
+        group = [p for p in every if analyse(p)["level"] == level]
+        over = [p for p in group if analyse(p)["peak"] > 24]
+        all_over = [p for p in group if all(path(w[1])[1] > 24 for w in ways(p))]
+        print(f"L{level} {len(group)}問 いちばん気づきやすい作り方が24を越える {len(over)}（{len(over) / len(group):.0%}）",
+              f"どの作り方でも越える {len(all_over)}（{len(all_over) / len(group):.0%}）")
+        for name in ("行き過ぎて引く", "割って戻す"):
+            part = [p for p in group if name in solve_shape(analyse(p)["way"])]
+            if part:
+                print(f"   {name} {len(part)}問 うち24を越える", sum(p in over for p in part))
+        if level == 4:
+            print("   掛け算（割り算を除いて掛けた数）が24を越え、そこから引くか割る", sum(multiplied_past(analyse(p)["way"]) for p in group))
+
+
+def cmd_narrow(args):
+    human = human_times(args[0]) if args else {}
+    every = puzzles(MAX_NUMBER)
+    info = {p: analyse(p) for p in every}
+    base = {p: info[p]["level"] for p in every}
+    for narrow in (4, 5, 6, 7, 8):
+        plan = {p: level_of(i["form"], i["good"], i["total"], i["light"], narrow) for p, i in info.items()}
+        groups = [[p for p in every if plan[p] == level] for level in range(1, 6)]
+        line = [f"{narrow}回", "件数", [len(g) for g in groups], "組み合わせ外", sum(v == 0 for v in plan.values())]
+        if human:
+            times = [[human[p][0] for p in g] for g in groups]
+            used = [p for p in every if plan[p] > 0]
+            line += ["人の時間(中央)", [round(statistics.median(t), 1) for t in times], "L5の10%点", quantiles(times[4], (0.1,)),
+                     "隣の分かれ方", [round(beats(a, b), 2) for a, b in zip(times, times[1:])],
+                     "順位相関", round(spearman([plan[p] for p in used], [human[p][0] for p in used]), 3)]
+        print(*line, "| 6回から", compare(base, plan))
+    print("\n選べる1手目の数ごとの、狭いになる届く手の数の上限")
+    for total in (22, 31, 36):
+        print(f"  {total}通り", {narrow: max(g for g in range(1, total + 1) if misses(g, total) >= narrow) for narrow in (5, 6, 7)})
+    if human:
+        print("\n形の段ごとの人の時間の中央（1手目を外す回数の帯ごと）")
+        bands = ((0, 4), (4, 5), (5, 6), (6, 7), (7, 9), (9, 40))
+        for stage in range(1, 6):
+            rows = [(info[p]["misses"], human[p][0]) for p in every if info[p]["form"] == stage and not info[p]["light"]]
+            cells = {f"{low}〜{high}": [t for m, t in rows if low <= m < high] for low, high in bands}
+            halves = [[t for m, t in rows if (m >= NARROW) == tight] for tight in (False, True)]
+            print(f"  段{stage}", {k: (round(statistics.median(v), 1), len(v)) for k, v in cells.items() if v},
+                  "広い / 狭い", [round(statistics.median(h), 1) if h else None for h in halves])
+        times = [human[p][0] for p in every]
+        print("\n作れる組の全部での人の時間との順位相関: 外す回数", round(spearman([info[p]["misses"] for p in every], times), 2),
+              "届く手の割合", round(spearman([-info[p]["good"] / info[p]["total"] for p in every], times), 2))
 
 
 def cmd_element(_):
