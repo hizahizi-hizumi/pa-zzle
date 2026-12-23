@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import random
 
-DEAD, JOIN, CUT, NECK, UNIQ = "dead", "join", "cut", "neck", "uniq"
-TIER = {DEAD: 0, JOIN: 0, CUT: 1, NECK: 2, UNIQ: 0}
+DEAD, JOIN, CUT, CROSS, NECK, UNIQ = "dead", "join", "cut", "cross", "neck", "uniq"
+TIER = {DEAD: 0, JOIN: 0, UNIQ: 0, CUT: 1, CROSS: 2, NECK: 3}
+TIER_NAMES = ("dead", "cut", "cross", "neck")
 
 
 class Grid:
@@ -119,7 +120,7 @@ def window_table(w, h):
 class State:
     """辺の状態と、引いた線のまとまり（両端 other・色 col）。trail で巻き戻す。"""
 
-    __slots__ = ("g", "st", "need", "un", "other", "col", "trail", "left", "why", "uniq", "neck")
+    __slots__ = ("g", "st", "need", "un", "other", "col", "trail", "left", "why", "uniq", "cross", "neck", "terms")
 
     def __init__(self, g: Grid, terms: dict, uniq=False):
         self.g = g
@@ -132,7 +133,9 @@ class State:
         self.left = g.m
         self.why = None
         self.uniq = uniq
+        self.cross = False
         self.neck = False
+        self.terms = terms
         if uniq:
             g.make_windows()
 
@@ -283,6 +286,52 @@ class State:
             return False
         return True
 
+    def cross_ok(self):
+        """横切りの読み: 線を引ける所の縁を1周ずつたどり、2本の線の両端が互い違いに並ぶ縁があれば False。
+
+        線を引ける所 = 未定の辺と、まだ色の決まらない引いた線。両端が同じ縁にある線は、縁の内側を2つに分ける。
+        """
+        g, st, eid = self.g, self.st, self.g.eid
+        owner = [0] * g.n
+        for t, k in self.terms.items():
+            c = t
+            while c is not None:
+                owner[c] = k
+                c = next((x for e, x in g.inc[c] if st[e] == 1 and not owner[x]), None)
+        steps = (-g.W, 1, g.W, -1)  # 上・右・下・左
+
+        def drawable(c, d):
+            e = eid.get((c, c + steps[d]))
+            return e is not None and (st[e] < 0 or st[e] == 1 and not owner[c])
+        seen = set()
+        for c0 in range(g.n):
+            for d0 in range(4):
+                if (c0, d0) in seen or not drawable(c0, d0):
+                    continue
+                around = []
+                c, d = c0, d0
+                while (c, d) not in seen:
+                    seen.add((c, d))
+                    if owner[c] and owner[c] not in around[-1:]:
+                        around.append(owner[c])
+                    c += steps[d]
+                    d = next(x % 4 for x in (d + 1, d, d + 3, d + 2) if drawable(c, x % 4))
+                # 挟まれた色を内側から消していく。互い違いの色だけが残る。
+                while True:
+                    k = next((k for k in set(around) if around.count(k) == 1), None)
+                    if k is None:
+                        k = next((x for x, y in zip(around, around[1:]) if x == y), None)
+                        if k is None:
+                            break
+                        i = next(i for i in range(len(around) - 1) if around[i] == around[i + 1] == k)
+                        around.pop(i)
+                    else:
+                        around.remove(k)
+                if around:
+                    self.why = CROSS
+                    return False
+        return True
+
     def neck_ok(self):
         """くびれの読み: 1マスを除くと空きが分かれる所は、線が1本しか通れない。
 
@@ -406,6 +455,8 @@ class State:
                 return r
             if cut and each_cut and not self.cut_ok():
                 return r
+            if self.cross and not self.cross_ok():
+                return r
             if self.neck and not self.neck_ok():
                 return r
             if self.uniq and not self.uniq_ok(mark):
@@ -503,18 +554,19 @@ def second_solution(g, paths, nodes=4000):
 # ---------------------------------------------------------------- 読むモデル
 
 def human_solve(g, terms, max_depth=12, neck=True, order="tier", one=False, on_only=False, tips=False,
-                cut=True, uniq=False):
+                cut=True, uniq=False, cross=True):
     """人の読み方で解く（読むモデル）。
 
     基本の読み（通り道の数・ちがう色と輪）を進め、止まった所（手詰まり）で「ここを通すと／通さないと行き詰まる」を、
     次の順でいちばん易しい段だけ、見つかるものを全部同時に当てる。
       dead  すぐ見える行き止まり（通り道の足りないマス、ちがう色どうし・輪）
       cut   すぐ見える切り離し（丸か空きが取り残される）
+      cross すぐ見える横切り（同じ縁に両端のある2本の線が、互い違いに並ぶ）
       neck  すぐ見えるくびれ（1マス幅の所を2本以上が通ることになる、など）
       chain 決まる線を d 回延ばした先で、上のどれかになる（いちばん浅い d だけ）
-    検査 A3 の変種: order="all0" は dead・cut・neck を同時に、"rev" は neck・cut・dead の順。one=True は先頭の1つだけ当てる。
+    検査 A3 の変種: order="all0" は dead・cut・cross・neck を同時に、"rev" は neck・cross・cut・dead の順。one=True は先頭の1つだけ当てる。
     on_only=True は「通すと」だけ、tips=True は色の決まった線の先につながる辺だけを仮に決める。
-    cut=False / neck=False はその読みを使わない。neck="wide" は幅2のくびれも読む（検査 F1）。検査 D3: uniq=True は「答えは1通り」の近道を足す。
+    cut=False / cross=False / neck=False はその読みを使わない。neck="wide" は幅2のくびれも読む（検査 F1）。検査 D3: uniq=True は「答えは1通り」の近道を足す。
     返り値: solved, stalls（手詰まりごとの tier・深さ d・見つかった数 k・未定のマス open）、entry（最初に決まる辺の割合）、open。
     """
     S = State(g, terms, uniq)
@@ -527,7 +579,7 @@ def human_solve(g, terms, max_depth=12, neck=True, order="tier", one=False, on_o
 
     def scan(limit, use_neck):
         best, found = limit, []
-        S.neck = use_neck
+        S.cross, S.neck = cross, use_neck
         for e in range(m):
             if S.st[e] >= 0 or tips and not any(S.need[c] and S.col[c] for c in E[e]):
                 continue
@@ -540,7 +592,7 @@ def human_solve(g, terms, max_depth=12, neck=True, order="tier", one=False, on_o
                     if d < best:
                         best, found = d, []
                     found.append((e, 1 - v, S.why))
-        S.neck = False
+        S.cross = S.neck = False
         return best, found
 
     while S.left:
@@ -556,7 +608,7 @@ def human_solve(g, terms, max_depth=12, neck=True, order="tier", one=False, on_o
         if not found:
             out["open"] = open_now
             return out, S
-        tier = "chain" if best else ("dead", "cut", "neck")[max(TIER[x[2]] for x in found)]
+        tier = "chain" if best else TIER_NAMES[max(TIER[x[2]] for x in found)]
         out["stalls"].append({"tier": tier, "d": best, "k": len(found), "open": open_now,
                               "uniq": sum(1 for x in found if x[2] == UNIQ)})
         f = set()

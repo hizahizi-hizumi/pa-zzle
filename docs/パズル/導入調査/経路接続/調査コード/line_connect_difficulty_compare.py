@@ -67,7 +67,7 @@ def feats(r, sv=None, endgame=ENDGAME):
     return {
         "solved": sv["solved"], "cells": g.n - len(g.holes), "side": min(r["W"], r["H"]), "K": len(r["paths"]),
         "dead": sum(s["tier"] == "dead" for s in st), "cut": sum(s["tier"] == "cut" for s in st),
-        "neck": sum(s["tier"] == "neck" for s in st),
+        "cross": sum(s["tier"] == "cross" for s in st), "neck": sum(s["tier"] == "neck" for s in st),
         "chain": len(ch), "deep": sum(1 for s in ch if s["d"] >= 2),
         "stalls": len(st),
         "maxd": max([s["d"] for s in sv["stalls"]], default=-1),
@@ -94,10 +94,10 @@ def band(level, f):
 
 
 def kind(f):
-    """読みの種類の段: 1 基本 / 2 行き止まり・切り離し / 3 くびれ / 4 連鎖が1〜3回 / 5 連鎖が4回以上。"""
+    """読みの種類の段: 1 基本 / 2 行き止まり・切り離し / 3 横切り・くびれ / 4 連鎖が1〜3回 / 5 連鎖が4回以上。"""
     if f["chain"]:
         return 5 if f["chain"] >= 4 else 4
-    if f["neck"]:
+    if f["cross"] or f["neck"]:
         return 3
     return 2 if f["dead"] or f["cut"] else 1
 
@@ -120,34 +120,36 @@ def plan_c(f):
 
 
 def plan_d(f):
-    """D 種類（行き止まりと切り離しを分け、くびれと短い連鎖を合わせる）× 規模の範囲。"""
+    """D 種類（行き止まりと切り離しを分け、横切り・くびれと短い連鎖を合わせる）× 規模の範囲。"""
     k = kind(f)
     return band({1: 1, 2: 3 if f["cut"] else 2, 3: 4}.get(k, k), f)
 
 
 def plan_e(f):
-    """E 種類（行き止まりと切り離しを合わせ、くびれと短い連鎖を分ける）× 規模の範囲。"""
+    """E 種類（行き止まりと切り離しを合わせ、横切り・くびれと短い連鎖を分ける）× 規模の範囲。"""
     return band(kind(f), f)
 
 
 def plan_f(f):
-    """F E に、手詰まりの回数の下限・連鎖の深さ・「答えは1通り」の近道を使っても残る連鎖の下限を足す。"""
+    """F E に、手詰まりの回数の範囲・連鎖の深さと長い連鎖の下限・「答えは1通り」の近道を使っても残る連鎖の下限・入口の上限を足す。"""
     k = kind(f)
     if k == 1 and f["maxd"] >= 0 or k in (2, 3) and f["maxd"] > 0:  # 終盤も含めた最も深い読み
         return None
-    if k == 1 and f["around"] < 2 or k == 2 and f["stalls"] < 2 or k == 3 and f["stalls"] < 3:
+    if f["entry"] > {1: 1, 2: 0.5, 3: 0.4, 4: 0.3, 5: 0.3}[k]:
         return None
-    if k == 4 and (f["maxd"] > 2 or f["stalls"] < 4):
+    if k == 1 and f["around"] < 2 or k == 2 and not 2 <= f["stalls"] <= 5 or k == 3 and f["stalls"] < 3:
         return None
-    if k == 5 and not (5 <= f["chain"] <= 14 and 2 <= f["maxd"] <= 4 and f["uchain"] >= 4):
+    if k == 4 and (f["maxd"] > 2 or f["stalls"] < 4 or f["chain"] < 2):
+        return None
+    if k == 5 and not (5 <= f["chain"] <= 14 and f["deep"] >= 3 and f["maxd"] <= 4 and f["uchain"] >= 4):
         return None
     return band(k, f)
 
 
 def plan_g(f):
-    """G F に、入口と見つけにくさを足す: L4 は解き始めに決まる辺が 0.3 以下、L5 は 0.2 以下で、効く所が1〜2か所の手詰まりが5回以上。"""
+    """G F に、見つけにくさを足す: L5 は解き始めに決まる辺が 0.2 以下で、効く所が1〜2か所の手詰まりが5回以上。"""
     k = plan_f(f)
-    if k == 5 and (f["narrow"] < 5 or f["entry"] > 0.2) or k == 4 and f["entry"] > 0.3:
+    if k == 5 and (f["narrow"] < 5 or f["entry"] > 0.2):
         return None
     return k
 
@@ -263,12 +265,13 @@ def cmd_yield(a):
 
 VARIANTS = {
     "one（効く所を1つずつ当てる）": dict(one=True),
-    "all0（行き止まり・切り離し・くびれを同時に）": dict(order="all0"),
-    "rev（くびれ・切り離し・行き止まりの順）": dict(order="rev"),
+    "all0（行き止まり・切り離し・横切り・くびれを同時に）": dict(order="all0"),
+    "rev（くびれ・横切り・切り離し・行き止まりの順）": dict(order="rev"),
     "on_only（通すと、だけを仮に決める）": dict(on_only=True),
     "tips（色の決まった線の先だけで読む）": dict(tips=True),
+    "nocross（横切りを読まない）": dict(cross=False),
     "noneck（くびれを読まない）": dict(neck=False),
-    "nocut（切り離しもくびれも読まない）": dict(cut=False, neck=False),
+    "nocut（切り離しも横切りもくびれも読まない）": dict(cut=False, cross=False, neck=False),
     "wide（幅2の所を3本以上が通る読みも足す。検査 F1）": dict(neck="wide"),
     "transpose（縦横を入れ替える）": "transpose",
     "終盤6": 6,
@@ -425,7 +428,7 @@ def cmd_near(a):
 def cmd_detail(a):
     lv = picked(a)
     print("件数", {k: len(v) for k, v in lv.items()})
-    ms = [("cells", 0), ("K", 0), ("cells_per_line", 1), ("entry", 2), ("stalls", 0), ("dead", 0), ("cut", 0), ("neck", 0), ("chain", 0), ("deep", 0),
+    ms = [("cells", 0), ("K", 0), ("cells_per_line", 1), ("entry", 2), ("stalls", 0), ("dead", 0), ("cut", 0), ("cross", 0), ("neck", 0), ("chain", 0), ("deep", 0),
           ("maxd", 0), ("sumd", 0), ("narrow", 0), ("medk", 1), ("bends", 0), ("detour", 0), ("around", 0), ("touch", 2),
           ("draw_ok", 1), ("draw_n", 1), ("first", 1), ("guess", 0), ("g1", 0)]
     for m, d in ms:
@@ -489,10 +492,15 @@ def cmd_reps(a):
         weak = min(v, key=lambda t: (t[1]["chain"], t[1]["stalls"], -t[1]["entry"]))
         top = max(v, key=lambda t: (t[1]["chain"], t[1]["stalls"]))
         for name, (r, f) in (("代表", rep), ("最も弱い", weak), ("最も強い", top)):
-            print(f"L{k} {name} {r['cond']} seed {r['seed']}", {m: f.get(m) for m in ("stalls", "dead", "cut", "neck", "chain", "maxd", "g1", "guess")}, "入口", round(f["entry"], 2))
+            print(f"L{k} {name} {r['cond']} seed {r['seed']}", {m: f.get(m) for m in ("stalls", "dead", "cut", "cross", "neck", "chain", "maxd", "g1", "guess")}, "入口", round(f["entry"], 2))
             print("  手詰まり", " ".join(s["tier"] + (str(s["d"]) if s["d"] else "") + f":{s['k']}/{s['open']}" for s in r["sv"]["stalls"]))
             for x, y in zip(grid_text(r), grid_text(r, True)):
                 print("   ", x, " ", y)
+
+
+EXPECTED_SOURCE = (
+    "seed が 1000000 未満の盤面は line_connect_difficulty_survey.py が作ったもの（条件と seed は各 case の cond・seed。"
+    "手直しのある条件「:60」の盤面は、横切りの読みを足す前の版で作った）。1000000 以上の盤面は、製品の生成器が同じ条件と seed で作ったもの")
 
 
 def cmd_expected(a):
@@ -510,8 +518,8 @@ def cmd_expected(a):
                       "rows": grid_text(r), "solution": r["paths"], "second_solution_nodes": nodes,
                       "entry": round(r["sv"]["entry"], 6),
                       "stalls": [{x: s[x] for x in ("tier", "d", "k", "open")} for s in r["sv"]["stalls"]],
-                      "features": {m: f[m] for m in ("cells", "stalls", "dead", "cut", "neck", "chain", "maxd", "around", "uchain")}})
-    json.dump({"generator": "line_connect_difficulty_survey.py（条件と seed は各 case の cond・seed）", "plan": a.plan,
+                      "features": {m: f[m] for m in ("cells", "stalls", "dead", "cut", "cross", "neck", "chain", "deep", "maxd", "around", "uchain")}})
+    json.dump({"generator": EXPECTED_SOURCE, "plan": a.plan,
                "endgame": ENDGAME, "bands": {str(k): v for k, v in BAND.items()},
                "cases": [c for v in lv.values() for c in v]}, open(a.out, "w"), ensure_ascii=False, indent=1)
     print({str(k): len(v) for k, v in lv.items()})

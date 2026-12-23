@@ -18,7 +18,7 @@ ENDGAME = 8  # 未定のマスがこれ以下の手詰まりは「終盤」（�
 
 def hardness(sv):
     """手直しの向き（生成を寄せるためだけの量。分類には使わない）。"""
-    return sum({"dead": 1, "cut": 1, "neck": 2}.get(s["tier"], 2 + 2 * s["d"]) for s in sv["stalls"] if s["open"] > ENDGAME)
+    return sum({"dead": 1, "cut": 1, "cross": 2, "neck": 2}.get(s["tier"], 2 + 2 * s["d"]) for s in sv["stalls"] if s["open"] > ENDGAME)
 
 
 def push(g, paths, mn, cap, rng, steps):
