@@ -65,15 +65,17 @@ const solvedSamples = [
 ] as const;
 
 describe("listVisibleSkyscrapers", () => {
-  const cases = [
-    ["手前より低いビルと同じ高さのビルを隠す", ["2142"], [0, 2]],
-    ["空き地の奥のビルを見せる", [".1.3"], [1, 3]],
-    ["いちばん高いビルの奥を隠す", ["4321"], [0]],
+  const rowCases = [
+    ["手前より低いビルと同じ高さのビルを隠す", "2142", [0, 2]],
+    ["空き地の奥のビルを見せる", ".1.3", [1, 3]],
+    ["いちばん高いビルの奥を隠す", "4321", [0]],
   ] as const;
+  const cases = rowCases.map(
+    ([name, row, expected]) =>
+      [name, parseHeights([row, "....", "....", "...."]), expected] as const,
+  );
 
-  test.each(cases)("%s こと", (_, [row], expected) => {
-    const heights = parseHeights([row, "....", "....", "...."]);
-
+  test.each(cases)("%s こと", (_, heights, expected) => {
     const result = listVisibleSkyscrapers(4, heights, {
       side: "left",
       index: 0,
@@ -94,7 +96,7 @@ describe("listDuplicatedSkyscrapers", () => {
 });
 
 describe("getSkyscrapersClueState", () => {
-  const cases = [
+  const rowCases = [
     ["空き地が残る行", "200000000000", "13.", "open"],
     ["全部建って見える数が合う行", "200000000000", "132", "matched"],
     ["全部建って見える数が違う行", "300000000000", "132", "unmatched"],
@@ -107,15 +109,21 @@ describe("getSkyscrapersClueState", () => {
     ["同じ高さが並んで見える数も違う行", "300000000000", "131", "unmatched"],
     ["数字の無い行", "000000000000", "132", null],
   ] as const;
+  const cases = rowCases.map(
+    ([name, notation, row, expected]) =>
+      [
+        name,
+        parseSkyscrapersBoard(notation),
+        parseHeights([row, "...", "..."]),
+        expected,
+      ] as const,
+  );
 
-  test.each(cases)("%s の状態を返すこと", (_, notation, row, expected) => {
-    const board = parseSkyscrapersBoard(notation);
-
-    const result = getSkyscrapersClueState(
-      board,
-      parseHeights([row, "...", "..."]),
-      { side: "left", index: 0 },
-    );
+  test.each(cases)("%s の状態を返すこと", (_, board, heights, expected) => {
+    const result = getSkyscrapersClueState(board, heights, {
+      side: "left",
+      index: 0,
+    });
 
     expect(result).toBe(expected);
   });
