@@ -201,6 +201,23 @@ describe("useKotobaAtePlay", () => {
       expect({ draft, operation }).toEqual({ draft: "", operation: null });
     });
 
+    test("開き直しても、断ったわけを残し、文字を足すと新しい言葉を始めること", async () => {
+      cleanup();
+      const { result: reopened } = renderHook(() =>
+        useKotobaAtePlay("1", pooled, undefined, problemId),
+      );
+      await act(async () => {});
+      const restoredOperation = reopened.current.operation;
+      act(() => reopened.current.appendKana("か"));
+      const { draft } = reopened.current;
+
+      expect(restoredOperation).toMatchObject({
+        type: "rejected",
+        reason: "unknown",
+      });
+      expect(draft).toBe("か");
+    });
+
     test("文字を消すと、断った言葉の残りを直せること", () => {
       act(() => result.current.eraseKana());
       act(() => result.current.appendKana("か"));

@@ -92,6 +92,8 @@ export function KotobaAteBoard({
   const shownRowCount = figure?.rowCount ?? rowCount;
   const rowRefs = useRef<(HTMLElement | null)[]>([]);
   const rejectedId = operation?.type === "rejected" ? operation.id : null;
+  // 開き直したプレイから戻した知らせでは、板を動かし直さない。
+  const liftedIdRef = useRef(rejectedId);
 
   const lift = useEffectEvent(function liftForRejection() {
     if (operation?.type === "rejected") {
@@ -109,9 +111,10 @@ export function KotobaAteBoard({
   });
 
   useLayoutEffect(() => {
-    if (rejectedId !== null) {
+    if (rejectedId !== null && liftedIdRef.current !== rejectedId) {
       lift();
     }
+    liftedIdRef.current = rejectedId;
   }, [rejectedId]);
 
   return (

@@ -1,7 +1,8 @@
-import type {
-  KotobaAteOperation,
-  KotobaAtePlayState,
-  KotobaAteRejectionReason,
+import {
+  getReplaceableRejectionReason,
+  type KotobaAteOperation,
+  type KotobaAtePlayState,
+  type KotobaAteRejectionReason,
 } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { listKotobaAteMarkedWords } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -61,13 +62,10 @@ export function rejectKotobaAteDraftInput<
 }
 
 // 使えないと分かった言葉は、消さなくても次の言葉を打ち始められるようにする。
-export function canReplaceKotobaAteDraft({
-  operation,
-}: Pick<KotobaAteDraftInputState, "operation">): boolean {
-  return (
-    operation?.type === "rejected" &&
-    (operation.reason === "unknown" || operation.reason === "repeated")
-  );
+export function canReplaceKotobaAteDraft(
+  state: Pick<KotobaAteDraftInputState, "operation">,
+): boolean {
+  return getReplaceableRejectionReason(state) !== null;
 }
 
 export function makeRoomForKotobaAteKana<

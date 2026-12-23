@@ -62,6 +62,25 @@ describe("kotobaAtePlayStateCodec", () => {
     });
   });
 
+  test.each(["unknown", "repeated"] as const)(
+    "使えないと分かった言葉（%s）が入ったままなら、そのわけも戻すこと",
+    (reason) => {
+      const rejected: KotobaAtePlayState = {
+        ...played,
+        session: {
+          ...played.session,
+          puzzleState: { guesses: [], draft: repeatKana("さ") },
+        },
+        operation: { id: 3, type: "rejected", reason, changesNotice: true },
+      };
+      const stored = store(kotobaAtePlayStateCodec.serialize(rejected));
+
+      const restored = kotobaAtePlayStateCodec.deserialize(stored, initial);
+
+      expect(restored?.operation).toMatchObject({ type: "rejected", reason });
+    },
+  );
+
   test("答えの表記を保存しないこと", () => {
     const serialized = JSON.stringify(
       kotobaAtePlayStateCodec.serialize(played),

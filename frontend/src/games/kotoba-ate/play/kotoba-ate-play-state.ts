@@ -92,10 +92,56 @@ function readSession(
   };
 }
 
+const replaceableRejectionReasons = [
+  "unknown",
+  "repeated",
+] as const satisfies readonly KotobaAteRejectionReason[];
+
+type ReplaceableRejectionReason = (typeof replaceableRejectionReasons)[number];
+
+function isReplaceableRejectionReason(
+  value: unknown,
+): value is ReplaceableRejectionReason {
+  return replaceableRejectionReasons.some((reason) => reason === value);
+}
+
+/** 使えないと分かった言葉が入ったままなら、そのわけ。 */
+export function getReplaceableRejectionReason({
+  operation,
+}: Pick<KotobaAtePlayState, "operation">): ReplaceableRejectionReason | null {
+  return operation?.type === "rejected" &&
+    isReplaceableRejectionReason(operation.reason)
+    ? operation.reason
+    : null;
+}
+
+const RESTORED_OPERATION_ID = 0;
+
+function restoreRejection(
+  reason: unknown,
+  { puzzleState }: KotobaAteSession,
+): KotobaAteOperation | null {
+  return isReplaceableRejectionReason(reason) &&
+    puzzleState.draft.length === KOTOBA_ATE_WORD_LENGTH
+    ? {
+        id: RESTORED_OPERATION_ID,
+        type: "rejected",
+        reason,
+        changesNotice: false,
+      }
+    : null;
+}
+
 // 操作の知らせと辞書を待つ決定は、その場の操作への反応なので、戻したプレイには持ち込まない。
+// 使えないと分かった言葉だけは、次の文字で入れ替わることが変わらないよう、そのわけの知らせと一緒に戻す。
 export const kotobaAtePlayStateCodec: PlayStateCodec<KotobaAtePlayState> = {
-  serialize({ problemIdentity, session, progress }) {
-    return { problemIdentity, session, progress };
+  serialize({ problemIdentity, session, progress, operation }) {
+    return {
+      problemIdentity,
+      session,
+      progress,
+      draftRejection: getReplaceableRejectionReason({ operation }),
+    };
   },
   deserialize(value, initial) {
     if (!isRecordObject(value) || !isRecordObject(value.problemIdentity)) {
@@ -108,6 +154,7 @@ export const kotobaAtePlayStateCodec: PlayStateCodec<KotobaAtePlayState> = {
           ...initial,
           session,
           progress: value.progress as GameProgress,
+          operation: restoreRejection(value.draftRejection, session),
         };
   },
 };
