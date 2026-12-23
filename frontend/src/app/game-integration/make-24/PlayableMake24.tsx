@@ -5,10 +5,8 @@ import {
 } from "@/app/game-integration/playable-game";
 import { createMake24DiagnosticSnapshot } from "@/games/make-24/diagnostics";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
-import {
-  type Make24Result,
-  useMake24Play,
-} from "@/games/make-24/play/use-make-24-play";
+import { useMake24FormulaPlay } from "@/games/make-24/play/use-make-24-formula-play";
+import type { Make24Result } from "@/games/make-24/play/use-make-24-play";
 import { createMake24PlayAttemptProgress } from "@/games/make-24/play-attempt";
 import {
   createMake24PlayRecord,
@@ -17,7 +15,7 @@ import {
 import type { Make24ProblemIdentity } from "@/games/make-24/problem/problem";
 import { selectMake24ProblemById } from "@/games/make-24/problem-selection";
 import { Make24Diagnostics } from "@/games/make-24/ui/Make24Diagnostics";
-import { Make24Play } from "@/games/make-24/ui/Make24Play";
+import { Make24FormulaPlay } from "@/games/make-24/ui/Make24FormulaPlay";
 import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMake24Props = {
@@ -42,12 +40,7 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
   const requestedProblem = selectMake24ProblemById(difficulty, problemId);
   if (requestedProblem === null)
     throw new Error("指定された問題を復元できません");
-  const play = useMake24Play(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useMake24FormulaPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: make24CatalogEntry,
     play,
@@ -65,16 +58,17 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
 
   return (
     <>
-      <Make24Play
+      <Make24FormulaPlay
         {...screenProps}
-        cards={play.cards}
-        selection={play.selection}
-        operation={play.operation}
-        canUndo={play.canUndo}
-        onPressCard={play.pressCard}
-        onPressOperator={play.pressOperator}
-        onClearSelection={play.clearSelection}
-        onUndo={play.undo}
+        numbers={play.session.problem.numbers}
+        formula={play.formula}
+        pendingDigits={play.pendingDigits}
+        evaluation={play.evaluation}
+        refusal={play.refusal}
+        onInsertToken={play.insertToken}
+        onTypeDigit={play.typeDigit}
+        onDeleteToken={play.deleteToken}
+        onMoveCaret={play.moveCaret}
         canRestart={play.canRestart}
         onRestart={play.restart}
       />

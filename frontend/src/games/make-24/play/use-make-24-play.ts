@@ -183,7 +183,7 @@ function rewindSession(
       };
 }
 
-function selectProblem(
+export function selectMake24PlayProblem(
   difficulty: Make24Difficulty,
   avoidedProblemId: ProblemId | undefined,
 ): Make24PooledProblem {
@@ -203,7 +203,7 @@ export function useMake24Play(
   const [play, setPlay] = useState(() =>
     restorePlayState("make-24", playProblemId, () =>
       createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+        initialProblem ?? selectMake24PlayProblem(difficulty, avoidedProblemId),
         Date.now(),
       ),
     ),
@@ -291,7 +291,7 @@ export function useMake24Play(
   const startNewProblem = useCallback(() => {
     setPlay(
       createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
+        selectMake24PlayProblem(difficulty, createProblemId(problemIdentity)),
         Date.now(),
       ),
     );
