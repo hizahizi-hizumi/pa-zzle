@@ -76,9 +76,10 @@ describe("toLoopPuzzlePooledProblem", () => {
   const pooled = toLoopPuzzlePooledProblem(entry);
 
   test("つないだ文字列を横の数で折って盤面にし、作業の量を添えること", () => {
-    const { problem, workload } = pooled;
+    const { workload } = pooled;
+    const rows = formatLoopPuzzleBoard(pooled.problem.board);
 
-    expect(formatLoopPuzzleBoard(problem.board)).toEqual([
+    expect(rows).toEqual([
       ".332.",
       "....3",
       ".3.13",

@@ -86,11 +86,13 @@ describe("moveLoopPuzzleStroke", () => {
     expect(edgeStates).toEqual(Object.assign([...empty], expected));
   });
 
-  test("進まないときは同じなぞりを返すこと", () => {
+  describe("隣でない点へ動いた場合", () => {
     const step = { edgeStates: empty, stroke: startLoopPuzzleStroke(0) };
 
-    const next = moveLoopPuzzleStroke(grid, step, 4);
+    test("同じなぞりを返すこと", () => {
+      const next = moveLoopPuzzleStroke(grid, step, 4);
 
-    expect(next.stroke).toBe(step.stroke);
+      expect(next.stroke).toBe(step.stroke);
+    });
   });
 });

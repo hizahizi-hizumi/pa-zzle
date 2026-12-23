@@ -96,18 +96,21 @@ describe("moveLoopPuzzleSessionStroke", () => {
     expect(session.puzzleState).toEqual(empty.with(0, "line").with(1, "line"));
   });
 
-  test("なぞりを始めていないときは session をそのまま返すこと", () => {
-    const session = moveLoopPuzzleSessionStroke(initial, 1, operatedAt);
+  describe("なぞりを始めていない場合", () => {
+    test("session をそのまま返すこと", () => {
+      const session = moveLoopPuzzleSessionStroke(initial, 1, operatedAt);
 
-    expect(session).toBe(initial);
+      expect(session).toBe(initial);
+    });
   });
 
   test("指を離す前でも、輪が閉じて数字が合ったらクリアにし、なぞりを1回の操作として数えること", () => {
     const session = trace(initial, loopDots);
+    const result = getLoopPuzzleSessionResult(session);
 
     expect(session.status).toBe("cleared");
     expect(session.activeStroke).toBeNull();
-    expect(getLoopPuzzleSessionResult(session)).toEqual({
+    expect(result).toEqual({
       elapsedMs: operatedAt - startedAt,
       restartCount: 0,
       undoCount: 0,
@@ -119,9 +122,10 @@ describe("moveLoopPuzzleSessionStroke", () => {
 describe("endLoopPuzzleSessionStroke", () => {
   test("盤面を変えずに終わったなぞりは、操作に数えず待ったでも戻さないこと", () => {
     const session = endLoopPuzzleSessionStroke(trace(initial, [0, 1, 0]));
+    const canUndo = canUndoLoopPuzzleSession(session);
 
     expect(session.inputCount).toBe(0);
-    expect(canUndoLoopPuzzleSession(session)).toBe(false);
+    expect(canUndo).toBe(false);
   });
 });
 
@@ -136,17 +140,12 @@ describe("undoLoopPuzzleSession", () => {
     expect(session.undoCount).toBe(1);
   });
 
-  test("指を離す前のなぞりも、なぞる前の盤面へ戻すこと", () => {
-    const session = undoLoopPuzzleSession(trace(tapped, [0, 1, 2]));
+  describe("戻す操作が無い場合", () => {
+    test("session をそのまま返すこと", () => {
+      const session = undoLoopPuzzleSession(initial);
 
-    expect(session.puzzleState).toEqual(tapped.puzzleState);
-    expect(session.activeStroke).toBeNull();
-  });
-
-  test("戻す操作が無いときは session をそのまま返すこと", () => {
-    const session = undoLoopPuzzleSession(initial);
-
-    expect(session).toBe(initial);
+      expect(session).toBe(initial);
+    });
   });
 });
 
@@ -155,6 +154,7 @@ describe("restartLoopPuzzleSession", () => {
 
   test("何も引いていない盤面へ戻し、時間と計数を引き継ぐこと", () => {
     const session = restartLoopPuzzleSession(played);
+    const canUndo = canUndoLoopPuzzleSession(session);
 
     expect(session).toMatchObject({
       puzzleState: empty,
@@ -163,14 +163,56 @@ describe("restartLoopPuzzleSession", () => {
       undoCount: 1,
       restartCount: 1,
     });
-    expect(canUndoLoopPuzzleSession(session)).toBe(false);
+    expect(canUndo).toBe(false);
   });
 
-  test("何も引いていない盤面では何もせず、回数も数えないこと", () => {
-    const session = restartLoopPuzzleSession(initial);
+  describe("何も引いていない盤面の場合", () => {
+    test("何もせず、回数も数えないこと", () => {
+      const session = restartLoopPuzzleSession(initial);
+      const canRestart = canRestartLoopPuzzleSession(initial);
 
-    expect(session).toBe(initial);
-    expect(canRestartLoopPuzzleSession(initial)).toBe(false);
+      expect(session).toBe(initial);
+      expect(canRestart).toBe(false);
+    });
+  });
+});
+
+describe("なぞりの途中の場合", () => {
+  const tapped = tap(initial, 10);
+  const tracing = trace(tapped, [0, 1, 2]);
+  const tracedStates = tracing.puzzleState;
+
+  test("盤面を戻すと、なぞった線も消し、続く指の動きで線を引かないこと", () => {
+    const restarted = restartLoopPuzzleSession(tracing);
+    const moved = moveLoopPuzzleSessionStroke(restarted, 5, operatedAt);
+
+    expect(restarted.puzzleState).toEqual(empty);
+    expect(moved).toBe(restarted);
+  });
+
+  test("待ったでなぞる前の盤面へ戻し、続く指の動きで線を引かないこと", () => {
+    const undone = undoLoopPuzzleSession(tracing);
+    const moved = moveLoopPuzzleSessionStroke(undone, 5, operatedAt);
+
+    expect(undone.puzzleState).toEqual(tapped.puzzleState);
+    expect(moved).toBe(undone);
+  });
+
+  test("辺を押すと、なぞりをそこまでで1回の操作にしてから、押した辺を進めること", () => {
+    const session = tap(tracing, 5);
+
+    expect(session.puzzleState).toEqual(tracedStates.with(5, "line"));
+    expect(session.history).toEqual([empty, tapped.puzzleState, tracedStates]);
+    expect(session.inputCount).toBe(3);
+  });
+
+  test("別の所からなぞり始めると、前のなぞりをそこまでで1回の操作にすること", () => {
+    const session = trace(tracing, [6, 7]);
+
+    expect(session.puzzleState).toEqual(tracedStates.with(4, "line"));
+    expect(session.activeStroke?.edgeStatesBefore).toEqual(tracedStates);
+    expect(session.history).toEqual([empty, tapped.puzzleState]);
+    expect(session.inputCount).toBe(2);
   });
 });
 

@@ -7,28 +7,28 @@ import {
 } from "@/games/loop-puzzle/problem/problem";
 import { parseLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 
-function createBlankRows(columns: number, rows: number): string[] {
-  return [
+function createBlankBoard(columns: number, rows: number) {
+  return parseLoopPuzzleBoard([
     "1".padEnd(columns, "."),
     ...Array(rows - 1).fill(".".repeat(columns)),
-  ];
+  ]);
 }
 
 describe("assertLoopPuzzleProblem", () => {
+  const largestBoard = createBlankBoard(8, 10);
+
   test("合意した最大の広さの盤面を受け付けること", () => {
-    const board = parseLoopPuzzleBoard(createBlankRows(8, 10));
-    const act = () => assertLoopPuzzleProblem({ board });
+    const act = () => assertLoopPuzzleProblem({ board: largestBoard });
 
     expect(act).not.toThrow();
   });
 
   test.each([
-    ["横が8マスを超える", createBlankRows(9, 10)],
-    ["縦が10マスを超える", createBlankRows(8, 11)],
-    ["1列だけの", ["1", "1"]],
-    ["線の要る数字が無い", ["0.", ".."]],
-  ])("%s盤面を拒否すること", (_, rows) => {
-    const board = parseLoopPuzzleBoard(rows);
+    ["横が8マスを超える", createBlankBoard(9, 10)],
+    ["縦が10マスを超える", createBlankBoard(8, 11)],
+    ["1列だけの", parseLoopPuzzleBoard(["1", "1"])],
+    ["線の要る数字が無い", parseLoopPuzzleBoard(["0.", ".."])],
+  ])("%s盤面を拒否すること", (_, board) => {
     const act = () => assertLoopPuzzleProblem({ board });
 
     expect(act).toThrow(RangeError);

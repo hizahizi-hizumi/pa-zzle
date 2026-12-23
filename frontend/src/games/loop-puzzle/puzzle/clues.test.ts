@@ -3,7 +3,10 @@ import {
   getLoopPuzzleClueState,
   isEveryLoopPuzzleClueMatched,
 } from "@/games/loop-puzzle/puzzle/clues";
-import type { LoopPuzzleEdgeState } from "@/games/loop-puzzle/puzzle/edge-state";
+import {
+  createEmptyLoopPuzzleEdgeStates,
+  type LoopPuzzleEdgeState,
+} from "@/games/loop-puzzle/puzzle/edge-state";
 
 /** 1マスの盤。辺は上・下・左・右の順に並ぶ。 */
 type SingleCellEdges = readonly [
@@ -37,19 +40,19 @@ describe("getLoopPuzzleClueState", () => {
 });
 
 describe("isEveryLoopPuzzleClueMatched", () => {
+  // 横の辺は上段2本・下段2本、縦の辺は左から3本。
   const board = parseLoopPuzzleBoard(["10"]);
+  const empty = createEmptyLoopPuzzleEdgeStates(board);
 
   test.each([
-    // 横の辺は上段2本・下段2本、縦の辺は左から3本。
-    ["0 のまわりに×が無くても、線の数が全部合う盤", { 0: "line" }, true],
-    ["線の足りない数字がある盤", {}, false],
-    ["線の多すぎる数字がある盤", { 0: "line", 1: "line" }, false],
-  ] as const)("%s を判定すること", (_, lines, expected) => {
-    const edgeStates = Object.assign(
-      new Array<LoopPuzzleEdgeState>(7).fill(null),
-      lines,
-    );
-
+    [
+      "0 のまわりに×が無くても、線の数が全部合う盤",
+      empty.with(0, "line"),
+      true,
+    ],
+    ["線の足りない数字がある盤", empty, false],
+    ["線の多すぎる数字がある盤", empty.with(0, "line").with(1, "line"), false],
+  ] as const)("%s を判定すること", (_, edgeStates, expected) => {
     const result = isEveryLoopPuzzleClueMatched(board, edgeStates);
 
     expect(result).toBe(expected);

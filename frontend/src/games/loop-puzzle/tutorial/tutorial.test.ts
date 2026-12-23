@@ -84,9 +84,10 @@ describe("loopPuzzleTutorial", () => {
 
   test("残りの線をなぞって輪を閉じると、解き終えること", () => {
     const progress = performAll(remainingStroke, handedOver);
+    const ratio = getLoopPuzzleTutorialProgressRatio(progress.boardState);
 
     expect(progress.phase).toBe("solved");
-    expect(getLoopPuzzleTutorialProgressRatio(progress.boardState)).toBe(1);
+    expect(ratio).toBe(1);
   });
 
   test.each([

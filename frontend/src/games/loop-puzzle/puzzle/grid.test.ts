@@ -20,6 +20,14 @@ import {
  */
 const grid = { columns: 3, rows: 2 };
 
+describe("countLoopPuzzleDots", () => {
+  test("端の点も含めて数えること", () => {
+    const count = countLoopPuzzleDots(grid);
+
+    expect(count).toBe(12);
+  });
+});
+
 describe("countLoopPuzzleEdges", () => {
   test("横の辺と縦の辺を合わせて数えること", () => {
     const count = countLoopPuzzleEdges(grid);
@@ -43,21 +51,18 @@ describe("getLoopPuzzleEdgeDots", () => {
 });
 
 describe("findLoopPuzzleEdgeBetween", () => {
+  const edges = Array.from({ length: 17 }, (_, edge) => {
+    const [from, to] = getLoopPuzzleEdgeDots(grid, edge);
+    return { edge, from, to };
+  });
+
   test("どの辺も、両端の点をどちらの順で渡しても見つけること", () => {
-    const edges = Array.from(
-      { length: countLoopPuzzleEdges(grid) },
-      (_, edge) => edge,
-    );
+    const found = edges.map(({ from, to }) => [
+      findLoopPuzzleEdgeBetween(grid, from, to),
+      findLoopPuzzleEdgeBetween(grid, to, from),
+    ]);
 
-    const found = edges.map(function findBothWays(edge) {
-      const [from, to] = getLoopPuzzleEdgeDots(grid, edge);
-      return [
-        findLoopPuzzleEdgeBetween(grid, from, to),
-        findLoopPuzzleEdgeBetween(grid, to, from),
-      ];
-    });
-
-    expect(found).toEqual(edges.map((edge) => [edge, edge]));
+    expect(found).toEqual(edges.map(({ edge }) => [edge, edge]));
   });
 
   test.each([
@@ -93,19 +98,15 @@ describe("getLoopPuzzleNeighborDot", () => {
 });
 
 describe("listLoopPuzzleDotEdges", () => {
-  test("どの辺も、両端の点の辺としてちょうど2回現れること", () => {
-    const dots = Array.from(
-      { length: countLoopPuzzleDots(grid) },
-      (_, dot) => dot,
-    );
+  test.each([
+    ["左上の角の点", 0, [0, 9]],
+    ["上の端の点", 1, [0, 1, 10]],
+    ["まわりを囲まれた点", 5, [3, 4, 10, 14]],
+    ["右下の角の点", 11, [8, 16]],
+  ])("%s につながる辺を返すこと", (_, dot, expected) => {
+    const edges = listLoopPuzzleDotEdges(grid, dot);
 
-    const edges = dots.flatMap((dot) => listLoopPuzzleDotEdges(grid, dot));
-
-    expect(edges.sort((left, right) => left - right)).toEqual(
-      Array.from({ length: countLoopPuzzleEdges(grid) * 2 }, (_, index) =>
-        Math.floor(index / 2),
-      ),
-    );
+    expect(edges.sort((left, right) => left - right)).toEqual(expected);
   });
 });
 

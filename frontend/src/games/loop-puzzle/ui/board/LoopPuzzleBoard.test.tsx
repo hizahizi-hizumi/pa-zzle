@@ -175,31 +175,41 @@ describe("LoopPuzzleBoard", () => {
     });
   });
 
-  test("線と×を、それぞれの辺に描くこと", () => {
-    renderBoard({ edgeStates: empty.with(4, "line").with(12, "cross") });
-
-    const shown = [listEdges("data-string"), listEdges("data-cross")];
-
-    expect(shown).toEqual([[4], [12]]);
-  });
-
-  test("引きすぎた数字と枝分かれした点を示すこと", () => {
-    // 中央上のマスを囲む輪は、3 と 1 に1本ずつ、0 にも1本を引く。右へ延ばした線で 1 も多すぎになる。
-    renderBoard({
-      edgeStates: createLoopPuzzleEnclosingLines(board, [1]).with(2, "line"),
+  describe("線と×がある盤面の場合", () => {
+    beforeEach(() => {
+      renderBoard({ edgeStates: empty.with(4, "line").with(12, "cross") });
     });
 
-    const clueStates = Array.from(
-      getBoard().querySelectorAll("[data-clue-state]"),
-      (clue) => `${clue.textContent}:${clue.getAttribute("data-clue-state")}`,
-    );
-    const branchingDots = Array.from(
-      getBoard().querySelectorAll("[data-branching]"),
-      (pin) => pin.getAttribute("data-branching"),
+    test("それぞれの辺に描くこと", () => {
+      const strings = listEdges("data-string");
+      const crosses = listEdges("data-cross");
+
+      expect(strings).toEqual([4]);
+      expect(crosses).toEqual([12]);
+    });
+  });
+
+  describe("引きすぎと枝分かれがある盤面の場合", () => {
+    // 中央上のマスを囲む輪は、3 と 1 に1本ずつ、0 にも1本を引く。右へ延ばした線で 1 も多すぎになる。
+    const edgeStates = createLoopPuzzleEnclosingLines(board, [1]).with(
+      2,
+      "line",
     );
 
-    expect(clueStates).toEqual(["3:open", "1:over", "0:over"]);
-    expect(branchingDots).toEqual(["2"]);
+    beforeEach(() => {
+      renderBoard({ edgeStates });
+    });
+
+    test("数字の状態と、枝分かれした点を示すこと", () => {
+      const clues = listClues();
+      const branchingDots = Array.from(
+        getBoard().querySelectorAll("[data-branching]"),
+        (pin) => pin.getAttribute("data-branching"),
+      );
+
+      expect(clues).toEqual(["3:open", "1:over", "0:over"]);
+      expect(branchingDots).toEqual(["2"]);
+    });
   });
 
   describe("解き終えた盤面の場合", () => {
@@ -220,9 +230,10 @@ describe("LoopPuzzleBoard", () => {
     test("輪の中に布を張り、×を片付けること", () => {
       const clothCount =
         getBoard().querySelectorAll("[data-cloth] rect").length;
+      const crosses = listEdges("data-cross");
 
       expect(clothCount).toBe(2);
-      expect(listEdges("data-cross")).toEqual([]);
+      expect(crosses).toEqual([]);
     });
 
     test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿にすること", () => {

@@ -12,22 +12,30 @@ const completed = { ...started, phase: "completed" } as const;
 afterEach(cleanup);
 
 describe("LoopPuzzleTutorial", () => {
-  test("始める前に、何をするパズルかを言うこと", () => {
-    render(<LoopPuzzleTutorial open onClose={vi.fn()} />);
+  describe("開いたばかりの場合", () => {
+    beforeEach(() => {
+      render(<LoopPuzzleTutorial open onClose={vi.fn()} />);
+    });
 
-    const purpose = screen.getByText(loopPuzzleTutorial.intro.purpose);
+    test("何をするパズルかを言うこと", () => {
+      const purpose = screen.getByText(loopPuzzleTutorial.intro.purpose);
 
-    expect(purpose).toBeTruthy();
+      expect(purpose).toBeTruthy();
+    });
   });
 
-  test("最初の手順で、数字の意味を言うこと", () => {
-    render(
-      <LoopPuzzleTutorial open initialProgress={started} onClose={vi.fn()} />,
-    );
+  describe("最初の手順の場合", () => {
+    beforeEach(() => {
+      render(
+        <LoopPuzzleTutorial open initialProgress={started} onClose={vi.fn()} />,
+      );
+    });
 
-    const headline = screen.getByText("数字は、まわりに引く線の本数です");
+    test("数字の意味を言うこと", () => {
+      const headline = screen.getByText("数字は、まわりに引く線の本数です");
 
-    expect(headline).toBeTruthy();
+      expect(headline).toBeTruthy();
+    });
   });
 
   describe("手を離した後の場合", () => {

@@ -95,9 +95,10 @@ describe("restoreLoopPuzzleRecordedResult", () => {
     });
 
     test("記録としては読み、結果画面は作り直さないこと", () => {
+      const readable = isLoopPuzzlePlayRecord(olderRecord);
       const restored = restoreLoopPuzzleRecordedResult(olderRecord);
 
-      expect(isLoopPuzzlePlayRecord(olderRecord)).toBe(true);
+      expect(readable).toBe(true);
       expect(restored).toBeNull();
     });
   });

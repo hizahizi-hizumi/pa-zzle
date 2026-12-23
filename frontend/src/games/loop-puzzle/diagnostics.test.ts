@@ -67,9 +67,7 @@ describe("LoopPuzzleDiagnosticSnapshot", () => {
   ] as const;
 
   test.each(invalidCases)("%s JSON を拒否すること", (_, value) => {
-    function act() {
-      return parseLoopPuzzleDiagnosticSnapshot(JSON.stringify(value));
-    }
+    const act = () => parseLoopPuzzleDiagnosticSnapshot(JSON.stringify(value));
 
     expect(act).toThrow("Invalid loop-puzzle diagnostic snapshot");
   });
