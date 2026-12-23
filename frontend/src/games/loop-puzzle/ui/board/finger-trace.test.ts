@@ -1,4 +1,5 @@
 import {
+  canSwipeFromDot,
   findSwipedDots,
   hasLeftDot,
   listDotsToward,
@@ -63,6 +64,18 @@ describe("listTracedDots", () => {
     const dots = listTracedDots(grid, 2, { x: 2, y: 0 }, { x: 1.2, y: 0 });
 
     expect(dots).toEqual([1]);
+  });
+});
+
+describe("canSwipeFromDot", () => {
+  test.each([
+    ["点の近く", { x: 0.3, y: 0.1 }, true],
+    ["辺の中ほど", { x: 0.45, y: 0 }, false],
+    ["盤の外側へ外れた、点の近く", { x: 0.1, y: -0.45 }, true],
+  ])("%s から押し始めた短い動きを判定すること", (_, point, expected) => {
+    const canSwipe = canSwipeFromDot(grid, 0, point);
+
+    expect(canSwipe).toBe(expected);
   });
 });
 

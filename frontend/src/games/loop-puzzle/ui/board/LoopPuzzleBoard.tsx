@@ -31,6 +31,7 @@ import {
   toBoardPoint,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import {
+  canSwipeFromDot,
   findSwipedDots,
   hasLeftDot,
   listDotsToward,
@@ -207,8 +208,9 @@ export function LoopPuzzleBoard({
     { clientX, clientY }: ReactPointerEvent<HTMLDivElement>,
   ): boolean {
     return (
+      canSwipeFromDot(board, press.startDot, press.point) &&
       Math.hypot(clientX - press.clientX, clientY - press.clientY) >=
-      SWIPE_DISTANCE_PX
+        SWIPE_DISTANCE_PX
     );
   }
 

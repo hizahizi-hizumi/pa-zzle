@@ -25,6 +25,12 @@ export const TRACE_START_DISTANCE_PX = 16;
  */
 export const SWIPE_DISTANCE_PX = 19;
 
+/**
+ * 隣の点に届かずに離した短い動きを、なぞりとみなす押し始めの範囲（点から縦横それぞれ）。
+ * これより辺の中ほどから押し始めたら、押した指が滑ったものとみなし、押した辺を変える。
+ */
+const SWIPE_START_REACH = 0.35;
+
 /** 縦横の小さい方の動きが、大きい方のこの割合を超えたら、向きが決まらないとみなす。 */
 const SWIPE_DIAGONAL_RATIO = 0.7;
 
@@ -69,16 +75,31 @@ export function findSwipedDots(
   return end === null ? null : [start, end];
 }
 
+function getDistanceFromDot(
+  grid: LoopPuzzleGrid,
+  dot: number,
+  point: BoardPoint,
+): number {
+  const { x, y } = clampToDots(grid, point);
+  const center = getDotPoint(grid, dot);
+  return Math.max(Math.abs(x - center.x), Math.abs(y - center.y));
+}
+
 export function hasLeftDot(
   grid: LoopPuzzleGrid,
   dot: number,
   point: BoardPoint,
 ): boolean {
-  const { x, y } = clampToDots(grid, point);
-  const center = getDotPoint(grid, dot);
-  return (
-    Math.max(Math.abs(x - center.x), Math.abs(y - center.y)) > TRACE_ADVANCE
-  );
+  return getDistanceFromDot(grid, dot, point) > TRACE_ADVANCE;
+}
+
+/** `dot` の近くの `point` から押し始めた短い動きを、なぞりとみなすか。 */
+export function canSwipeFromDot(
+  grid: LoopPuzzleGrid,
+  dot: number,
+  point: BoardPoint,
+): boolean {
+  return getDistanceFromDot(grid, dot, point) <= SWIPE_START_REACH;
 }
 
 /** 指が `point` にあるときに、今の点から順に進む点。 */

@@ -200,6 +200,20 @@ describe("LoopPuzzleBoard", () => {
       },
     );
 
+    test("辺の中ほどを押した指が直角に滑っても、隣の辺ではなく、押した辺を進めること", () => {
+      fireEvent.pointerDown(getInput(), at(1.5, 1));
+      fireEvent.pointerMove(getInput(), at(1.55, 1.5));
+      const highlightedEdge = getHighlightedEdge();
+      fireEvent.pointerUp(getInput(), at(1.55, 1.5));
+
+      expect(highlightedEdge).toBe("4");
+      expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
+      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        4,
+        "forward",
+      );
+    });
+
     test("斜めに動いて離したら、どの辺も変えないこと", () => {
       fireEvent.pointerDown(getInput(), at(1, 1));
       fireEvent.pointerUp(getInput(), at(1.45, 1.4));
