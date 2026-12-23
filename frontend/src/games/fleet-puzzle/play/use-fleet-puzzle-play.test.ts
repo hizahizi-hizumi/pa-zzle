@@ -309,12 +309,35 @@ describe("useFleetPuzzlePlay", () => {
       },
     );
 
-    test("盤面の外を押すと、待たずにクリアにすること", () => {
+    test.each([
+      ["待った", "undo"],
+      ["盤面を戻す", "restart"],
+    ] as const)(
+      "%s を指で押し始めて離すまでに待つ時間が過ぎても、クリアにせず取り消せること",
+      (_, action) => {
+        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS - 10));
+        act(() => {
+          window.dispatchEvent(new Event("pointerdown"));
+        });
+        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS - 10));
+        act(() => result.current[action]());
+        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
+        const { progress, marks } = result.current;
+
+        expect(progress).toBe("playing");
+        expect(marks[lastSolvingCell]).toBeNull();
+      },
+    );
+
+    test("盤面の外を押しただけなら、待ち直してからクリアにすること", () => {
       act(() => {
         window.dispatchEvent(new Event("pointerdown"));
       });
+      const waiting = result.current.progress;
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
       const { progress } = result.current;
 
+      expect(waiting).toBe("playing");
       expect(progress).toBe("clearing");
     });
 

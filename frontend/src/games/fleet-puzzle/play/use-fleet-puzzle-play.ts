@@ -353,9 +353,13 @@ export function useFleetPuzzlePlay(
     function settleBeforeLeaving() {
       flushSync(settleNow);
     }
-    const timer = window.setTimeout(settleNow, SETTLE_DELAY_MS);
-    // 盤面の外を押したら、海へ進める次の指は来ない。盤面が先に受けて、同じマスなら指を置いた状態にしている。
-    window.addEventListener("pointerdown", settleNow);
+    let timer = window.setTimeout(settleNow, SETTLE_DELAY_MS);
+    // 待ったと盤面を戻すは指を離したときに効くので、押した時点で待ち直し、クリアが先に決まらないようにする。
+    function waitAgain() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settleNow, SETTLE_DELAY_MS);
+    }
+    window.addEventListener("pointerdown", waitAgain);
     window.addEventListener("pagehide", settleBeforeLeaving);
     // popstate では、ルーターが先に画面を替えて、確定したクリアを残せないことがある。Navigation API があれば、画面が替わる前に受ける。
     const leaving = window.navigation ?? window;
@@ -363,7 +367,7 @@ export function useFleetPuzzlePlay(
     leaving.addEventListener(leavingEventType, settleBeforeLeaving, true);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("pointerdown", settleNow);
+      window.removeEventListener("pointerdown", waitAgain);
       window.removeEventListener("pagehide", settleBeforeLeaving);
       leaving.removeEventListener(leavingEventType, settleBeforeLeaving, true);
     };

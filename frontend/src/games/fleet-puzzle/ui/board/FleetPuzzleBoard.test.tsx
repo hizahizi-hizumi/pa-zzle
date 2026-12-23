@@ -160,6 +160,55 @@ describe("FleetPuzzleBoard", () => {
     });
   });
 
+  describe("前の指を離す前に、次の指が触れた場合", () => {
+    const secondFinger = { ...pointAt(2, 2), pointerId: 2, isPrimary: false };
+
+    beforeEach(() => {
+      renderBoard(initialMarks);
+    });
+
+    test("前の押しをそこで決めてから、次の指の押しを受けること", () => {
+      fireEvent.pointerDown(getBoard(), pointAt(1, 0));
+      fireEvent.pointerDown(getBoard(), secondFinger);
+      fireEvent.pointerUp(getBoard(), pointAt(1, 0));
+      fireEvent.pointerUp(getBoard(), secondFinger);
+
+      expect(callbacks.onEndStroke.mock.calls).toEqual([
+        [createFleetPuzzlePress(3)],
+        [createFleetPuzzlePress(8)],
+      ]);
+      expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
+    });
+
+    test("前の指が数字を押していれば、数字を決めてから次の指を受けること", () => {
+      fireEvent.pointerDown(getBoard(), rowCluePoint);
+      fireEvent.pointerDown(getBoard(), secondFinger);
+      fireEvent.pointerUp(getBoard(), secondFinger);
+
+      expect(callbacks.onPressClue).toHaveBeenCalledExactlyOnceWith({
+        axis: "row",
+        index: 1,
+      });
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(8),
+      );
+    });
+
+    test("なぞっている途中なら、次の指を受けずになぞりを続けること", () => {
+      fireEvent.pointerDown(getBoard(), pointAt(1, 0));
+      fireEvent.pointerMove(getBoard(), pointAt(1, 1));
+      fireEvent.pointerDown(getBoard(), secondFinger);
+      fireEvent.pointerUp(getBoard(), secondFinger);
+      fireEvent.pointerMove(getBoard(), pointAt(1, 2));
+      fireEvent.pointerUp(getBoard(), pointAt(1, 2));
+
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith({
+        cellIndices: [3, 4, 5],
+        firstNeighborIndex: 4,
+      });
+    });
+  });
+
   describe("操作を受け付けない場合", () => {
     beforeEach(() => {
       renderBoard(initialMarks, { interactionDisabled: true });

@@ -3,9 +3,11 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
+  useEffect,
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
@@ -94,6 +96,10 @@ export function FleetPuzzleBoard({
   const gridRef = useRef<HTMLDivElement>(null);
   useBoardMotion(gridRef, operation);
   const gestureRef = useRef<BoardGesture | null>(null);
+  const onTraceStrokeRef = useRef(onTraceStroke);
+  useEffect(() => {
+    onTraceStrokeRef.current = onTraceStroke;
+  }, [onTraceStroke]);
   const [focusPosition, setFocusPosition] = useState<FocusPosition>({
     row: 0,
     column: 0,
@@ -115,20 +121,46 @@ export function FleetPuzzleBoard({
     };
   }
 
+  /**
+   * 両手で交互に押すと、前の指が離れる前に次の指が触れる。
+   * まだなぞっていない前の押しは、そこで離したものとして決める。なぞっている途中なら決めずに `false` を返す。
+   */
+  function commitHeldPress(gesture: BoardGesture): boolean {
+    if (
+      gesture.kind === "press" ||
+      (gesture.kind === "stroke" &&
+        gesture.straight.stroke.firstNeighborIndex !== null)
+    ) {
+      return false;
+    }
+    gestureRef.current = null;
+    // 次の指の操作を、前の押しを済ませた盤面に対して行う。
+    flushSync(() => {
+      if (gesture.kind === "stroke") {
+        onEndStroke(gesture.straight.stroke);
+      } else {
+        onPressClue(gesture.line);
+      }
+    });
+    return true;
+  }
+
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isMainButton = event.pointerType !== "mouse" || event.button === 0;
     const point = toBoardPoint(event);
     if (
       interactionDisabled ||
-      !event.isPrimary ||
       !isMainButton ||
       point === null ||
-      gestureRef.current !== null
+      event.pointerId === gestureRef.current?.pointerId
     ) {
       return;
     }
     const target = findBoardTarget(size, point);
-    if (target === null) {
+    if (
+      target === null ||
+      (gestureRef.current !== null && !commitHeldPress(gestureRef.current))
+    ) {
       return;
     }
     if (
@@ -155,7 +187,7 @@ export function FleetPuzzleBoard({
     }
     const straight = startStraightStroke(target.cellIndex);
     gestureRef.current = { kind: "stroke", pointerId, straight };
-    onTraceStroke(straight.stroke);
+    onTraceStrokeRef.current(straight.stroke);
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
