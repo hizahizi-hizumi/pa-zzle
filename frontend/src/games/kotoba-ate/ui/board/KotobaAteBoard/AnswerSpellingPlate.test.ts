@@ -1,18 +1,19 @@
 import { _private } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/AnswerSpellingPlate";
 
-const { getPlateRowIndex } = _private;
+const { getPlatePlacement } = _private;
 
-describe("getPlateRowIndex", () => {
+describe("getPlatePlacement", () => {
   test.each([
-    ["2行ある", 4, 5],
-    ["1行だけある", 5, 3],
-    ["1行も無い", 6, 4],
+    ["7行の盤面で、下に2行ある", 4, 7, { rowIndex: 5, rowSpan: 2 }],
+    ["7行の盤面で、下に1行だけある", 5, 7, { rowIndex: 3, rowSpan: 2 }],
+    ["7行の盤面で、下に1行も無い", 6, 7, { rowIndex: 4, rowSpan: 2 }],
+    ["3行の盤面で、下に1行だけある", 1, 3, { rowIndex: 2, rowSpan: 1 }],
   ])(
-    "当たった行の下に%s盤面で、当たった行を隠さない所を選ぶこと",
-    (_, answerRowIndex, expected) => {
-      const plateRowIndex = getPlateRowIndex(answerRowIndex, 7);
+    "%sときに、当たった行を隠さず、盤面に収まる所を選ぶこと",
+    (_, answerRowIndex, boardRowCount, expected) => {
+      const placement = getPlatePlacement(answerRowIndex, boardRowCount);
 
-      expect(plateRowIndex).toBe(expected);
+      expect(placement).toEqual(expected);
     },
   );
 });
