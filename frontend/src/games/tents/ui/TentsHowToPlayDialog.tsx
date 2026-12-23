@@ -143,7 +143,7 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={TENTS_ALREADY_PITCHED_REMOVED_TENT_PHRASES}
         deduction={`1個 −${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点`}
-        text={`1個/外して/${TENTS_REMOVED_TENT_PENALTY}点を/引いた時に/もう/張ってあった/テントは/後から/外しても/${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点だけ/引きます。/間に/新しく/張っても/同じです。`}
+        text={`1個/外して/${TENTS_REMOVED_TENT_PENALTY}点を/引いた時に/もう/張ってあった/テントは/後から/外しても/${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点だけ/引きます。`}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
