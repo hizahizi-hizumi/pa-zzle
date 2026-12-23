@@ -135,9 +135,28 @@ describe("readPackingPuzzleGridFeatures", () => {
     expect(features).toEqual({
       rowCount: 2,
       columnCount: 5,
+      innerClosedGroupCount: 0,
       longestPieceLength: 4,
+      pieceCount: 2,
     });
   });
+
+  const innerClosedCases = [
+    ["縁に並ぶマス", "#AAAA/BBBB#", 0],
+    ["縁から内側へつながるマス", "AA#AA/BB#CC/BBCCC", 0],
+    ["縁のマスと角だけで触れる内側のマス", "#AAAA/B#CCA/BBCCD/BDDDD", 1],
+    ["つながった内側のマス", "AAAAA/B##CC/BBBCC", 1],
+    ["離れた内側のマス", "AAAAAA/B#CC#D/BBCCDD", 2],
+  ] as const;
+
+  test.each(innerClosedCases)(
+    "%sを含む枠の、内側の置けないまとまりを $2 か所と数えること",
+    (_, grid, expected) => {
+      const features = readPackingPuzzleGridFeatures(grid);
+
+      expect(features.innerClosedGroupCount).toBe(expected);
+    },
+  );
 });
 
 describe("findPackingPuzzlePoolProblemFeatures", () => {

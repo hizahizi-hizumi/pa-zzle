@@ -12,6 +12,7 @@ import {
   measurePackingPuzzleHandlingWorkload,
   type PackingPuzzleWorkload,
 } from "@/games/packing-puzzle/problem/workload";
+import type { PackingPuzzleFrame } from "@/games/packing-puzzle/puzzle/board";
 import { getPackingPuzzleShapeLength } from "@/games/packing-puzzle/puzzle/shape";
 import {
   createBoardSizeFeatureValue,
@@ -115,11 +116,47 @@ export function findPackingPuzzlePoolEntry(
   return null;
 }
 
+/** `innerClosedGroupCount` は、枠の縁に並ばない、つながった置けないマスのまとまりの数。 */
 export type PackingPuzzleProblemFeatures = {
   rowCount: number;
   columnCount: number;
+  innerClosedGroupCount: number;
+  pieceCount: number;
   longestPieceLength: number;
 };
+
+function countInnerClosedGroups({
+  rowCount,
+  columnCount,
+  openCells,
+}: PackingPuzzleFrame): number {
+  const seen = new Set<number>();
+
+  /** つながった置けないマスをたどり、枠の縁に届くマスがあったかを返す。 */
+  function reachesEdge(row: number, column: number): boolean {
+    if (row < 0 || row >= rowCount || column < 0 || column >= columnCount) {
+      return true;
+    }
+    const cell = row * columnCount + column;
+    if (openCells[cell] || seen.has(cell)) {
+      return false;
+    }
+    seen.add(cell);
+    return [
+      reachesEdge(row - 1, column),
+      reachesEdge(row + 1, column),
+      reachesEdge(row, column - 1),
+      reachesEdge(row, column + 1),
+    ].includes(true);
+  }
+
+  return openCells.filter(
+    (open, cell) =>
+      !open &&
+      !seen.has(cell) &&
+      !reachesEdge(Math.floor(cell / columnCount), cell % columnCount),
+  ).length;
+}
 
 export function readPackingPuzzleGridFeatures(
   grid: string,
@@ -128,6 +165,8 @@ export function readPackingPuzzleGridFeatures(
   return {
     rowCount: frame.rowCount,
     columnCount: frame.columnCount,
+    innerClosedGroupCount: countInnerClosedGroups(frame),
+    pieceCount: pieces.length,
     longestPieceLength: Math.max(
       ...pieces.map(({ shape }) => getPackingPuzzleShapeLength(shape)),
     ),
@@ -147,6 +186,12 @@ export const packingPuzzleProblemFeatureAxes = [
     id: "frame-size",
     getValue({ rowCount, columnCount }) {
       return createBoardSizeFeatureValue(rowCount, columnCount);
+    },
+  },
+  {
+    id: "inner-closed-group",
+    getValue({ innerClosedGroupCount }) {
+      return createCountFeatureValue(innerClosedGroupCount);
     },
   },
   {
