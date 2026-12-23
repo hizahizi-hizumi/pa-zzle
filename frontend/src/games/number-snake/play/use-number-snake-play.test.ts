@@ -79,6 +79,41 @@ describe("useNumberSnakePlay", () => {
       expect(selectedNumber).toBe(3);
     });
 
+    test("なぞって置いた数字を、待った1回で始める前に戻すこと", () => {
+      act(() => {
+        result.current.beginTrace(0);
+        result.current.extendTrace(4);
+        result.current.extendTrace(1);
+        result.current.endTrace();
+      });
+      const traced = result.current.numbers;
+      act(() => result.current.undo());
+
+      expect(traced).toEqual(
+        parseNumberSnakeNumbers(["1 3 4", ". 2 .", "9 . ."]),
+      );
+      expect(result.current.numbers).toEqual(startSession.puzzleState);
+    });
+
+    test("置いた操作を引かれた線の数とともに知らせ、選ぶ操作では知らせないこと", () => {
+      act(() => result.current.pressCell(4));
+      const placed = result.current.operation;
+      act(() => result.current.selectNumber(7));
+
+      expect(placed).toEqual({ id: 0, type: "placed", connectionCount: 1 });
+      expect(result.current.operation).toBe(placed);
+    });
+
+    test("外した操作を知らせ、待ったの後は何も知らせないこと", () => {
+      act(() => result.current.pressCell(4));
+      act(() => result.current.pressCell(4));
+      const removed = result.current.operation;
+      act(() => result.current.undo());
+
+      expect(removed).toEqual({ id: 1, type: "removed" });
+      expect(result.current.operation).toBeNull();
+    });
+
     test("並んだ数字から選ぶこと", () => {
       act(() => result.current.selectNumber(7));
       const { selectedNumber } = result.current;

@@ -47,6 +47,9 @@ afterEach(cleanup);
 describe("NumberSnakePlay", () => {
   const callbacks = {
     onPressCell: vi.fn(),
+    onBeginTrace: vi.fn(),
+    onExtendTrace: vi.fn(),
+    onEndTrace: vi.fn(),
     onSelectNumber: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),

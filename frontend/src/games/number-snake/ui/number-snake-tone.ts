@@ -1,17 +1,24 @@
 import type { CSSProperties } from "react";
 
+/**
+ * 盤面の色と、その意味。
+ * `cord` はつながったことと、選んでいる数字が続く先。`separated` は続く数字が離れていること。`focus` はキーボードの居場所。
+ */
 export const numberSnakeTone = {
-  ground: "#d3dbd6",
-  tray: "#f4efe4",
-  socket: "#e2dac8",
-  given: "#2c4a54",
-  "given-ink": "#fbf7ee",
-  placed: "#fffdf8",
-  "placed-ink": "#2c4a54",
-  cord: "#c08a3e",
-  separated: "#c8372d",
-  focus: "#1d6fb8",
+  ground: "#d5ddd8",
+  tray: "#e3cfa8",
+  hollow: "#cdb588",
+  given: "#27435a",
+  "given-ink": "#fdf8ec",
+  placed: "#fffdf6",
+  "placed-ink": "#27435a",
+  cord: "#0f7285",
+  "cord-bright": "#19a7bd",
+  separated: "#b93a26",
+  focus: "#6a35b5",
 } as const;
+
+export type NumberSnakeToneName = keyof typeof numberSnakeTone;
 
 export const numberSnakeToneStyle = Object.fromEntries(
   Object.entries(numberSnakeTone).map(([name, color]) => [

@@ -1,22 +1,23 @@
 import { type ReactNode, useCallback } from "react";
 
-import type { TapHandlers } from "@/components/touch-tap";
 import {
   getNumberSnakeCellAccessibleName,
   type NumberSnakeCellView,
 } from "@/games/number-snake/ui/board/cell-accessible-name";
-import { cn } from "@/lib/utils";
+import { NumberSnakeBead } from "@/games/number-snake/ui/NumberSnakeBead";
 
 type NumberSnakeCellProps = {
   row: number;
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
+  /** 選んでいる数字が続く先の数字か。 */
+  ringed: boolean;
   disabled: boolean;
   focusable: boolean;
   /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
-  tapHandlers: TapHandlers;
+  onPress: (cellIndex: number) => void;
   onElementChange: (
     cellIndex: number,
     element: HTMLButtonElement | null,
@@ -24,31 +25,16 @@ type NumberSnakeCellProps = {
   onFocus: (cellIndex: number) => void;
 };
 
-/** 離れた数字を赤くした後も、押すと外れる置いた数字を見分けられるよう、玉の塗りと縁の違いは残す。 */
-function getBeadClassName({ given, separated }: NumberSnakeCellView): string {
-  if (given) {
-    return cn(
-      "text-(--bead-given-ink)",
-      separated ? "bg-(--bead-separated)" : "bg-(--bead-given)",
-    );
-  }
-  return cn(
-    "bg-(--bead-placed) inset-ring-2",
-    separated
-      ? "text-(--bead-separated) inset-ring-(--bead-separated)"
-      : "text-(--bead-placed-ink) inset-ring-(--bead-placed-ink)",
-  );
-}
-
 export function NumberSnakeCell({
   row,
   column,
   cellIndex,
   view,
+  ringed,
   disabled,
   focusable,
   overlay,
-  tapHandlers,
+  onPress,
   onElementChange,
   onFocus,
 }: NumberSnakeCellProps) {
@@ -64,27 +50,29 @@ export function NumberSnakeCell({
       aria-label={getNumberSnakeCellAccessibleName({ row, column }, view)}
       disabled={disabled}
       tabIndex={focusable ? 0 : -1}
-      onPointerUp={tapHandlers.onPointerUp}
-      onClick={tapHandlers.onClick}
+      onClick={(event) => {
+        // 指とマウスの押しは盤面が受けるので、キーボードの押しだけを受ける。
+        if (event.detail === 0) {
+          onPress(cellIndex);
+        }
+      }}
       onFocus={() => onFocus(cellIndex)}
       data-separated={view.separated || undefined}
-      className="group relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none disabled:cursor-default"
+      className="group relative flex min-h-0 min-w-0 items-center justify-center text-[calc(var(--number-snake-cell-size)*0.42)] outline-none disabled:cursor-default"
     >
       {view.number === null ? (
         <span
           aria-hidden="true"
-          className="size-[34%] rounded-full bg-(--bead-socket) group-enabled:group-hover:size-[44%] group-enabled:group-active:size-[56%]"
+          className="size-[46%] rounded-full bg-(--bead-hollow) shadow-[inset_0_0.1em_0.16em_rgb(70_45_10/0.4)] group-enabled:group-active:size-[64%] group-enabled:group-hover:bg-[color-mix(in_oklab,var(--bead-hollow),var(--bead-cord)_35%)]"
         />
       ) : (
-        <span
-          aria-hidden="true"
-          data-bead={view.number}
-          className={cn(
-            "flex size-[74%] items-center justify-center rounded-full font-bold font-sans text-[calc(var(--number-snake-cell-size)*0.4)] tabular-nums leading-none tracking-tighter",
-            getBeadClassName(view),
-          )}
-        >
-          {view.number}
+        <span className="size-[90%]">
+          <NumberSnakeBead
+            number={view.number}
+            given={view.given}
+            separated={view.separated}
+            ringed={ringed}
+          />
         </span>
       )}
       <span

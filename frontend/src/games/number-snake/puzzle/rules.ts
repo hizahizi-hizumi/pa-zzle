@@ -58,3 +58,16 @@ export function isNumberSnakeSolved(
     ({ state }) => state === "connected",
   );
 }
+
+/** 盤面が変わって新しくつながった組の数。 */
+export function countNewNumberSnakeConnections(
+  size: number,
+  before: NumberSnakeNumbers,
+  after: NumberSnakeNumbers,
+): number {
+  const linksBefore = listNumberSnakeLinks(size, before);
+  return listNumberSnakeLinks(size, after).filter(
+    ({ state }, index) =>
+      state === "connected" && linksBefore[index]?.state !== "connected",
+  ).length;
+}

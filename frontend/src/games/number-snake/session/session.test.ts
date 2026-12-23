@@ -208,6 +208,41 @@ describe("なぞり", () => {
     expect(session.trace).toBeNull();
   });
 
+  test("途中にある見えている数字を通って、その先まで続けて置くこと", () => {
+    const session = trace(start, [0, 4, 1, 2, 5]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 3 4", ". 2 5", "9 . ."]),
+    );
+  });
+
+  test("1つ手前に通ったマスへ指を戻すと、このなぞりで置いた数字だけを外し、その数字を選ぶこと", () => {
+    const session = trace(start, [0, 4, 1, 2, 5, 2, 1]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 3 4", ". 2 .", "9 . ."]),
+    );
+    expect(session.selectedNumber).toBe(5);
+    expect(session.history).toHaveLength(1);
+  });
+
+  test("引き戻した後に別のマスへ進めること", () => {
+    const session = trace(start, [0, 4, 7, 4, 1]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 3 4", ". 2 .", "9 . ."]),
+    );
+  });
+
+  test("始める前の盤面まで引き戻したなぞりは、履歴にも回数にも残さないこと", () => {
+    const session = trace(press(start, [4]), [4, 1, 4]);
+
+    expect(session.puzzleState[1]).toBeNull();
+    expect(session.history).toHaveLength(1);
+    expect(session.inputCount).toBe(1);
+    expect(session.withdrawalCount).toBe(0);
+  });
+
   test("始めていないなぞりは進めないこと", () => {
     const session = extendNumberSnakeSessionTrace(start, 4, 200);
 

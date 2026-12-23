@@ -67,7 +67,7 @@ describe("NumberSnakeClearAnimation", () => {
         .sort((left, right) => left.delay - right.delay)
         .map(({ bead }) => bead);
 
-      expect(order).toEqual(["1", "2", "3"]);
+      expect(order.slice(0, 3)).toEqual(["1", "2", "3"]);
     });
   });
 

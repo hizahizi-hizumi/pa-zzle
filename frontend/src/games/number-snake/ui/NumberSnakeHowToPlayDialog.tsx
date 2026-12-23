@@ -50,6 +50,7 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 
 const placeOperations = [
   "空いているマスを/押すと/選んでいる数字を/置けます。/置くと/次の数字に/進みます。",
+  "続けて/なぞると/次の数字も/順に/置けます。/指を/戻すと/その分が/外れます。",
   "置きたい数字は/盤面の下に/並ぶ数字から/選びます。",
   "最初から/見えている数字を/押すと/その先の/まだ置いていない数字を/選べます。",
   "置いた数字を/押すと/外れます。",
@@ -81,7 +82,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Tab"], description: "盤面と/下の数字へ/進みます。" },
   {
     keys: numberSnakeArrowKeys.map(({ key }) => arrowKeyLabels[key]),
-    description: "マスを/選びます。",
+    description: "マスを/選びます。/下の数字は/←→で/選びます。",
   },
   {
     keys: ["Enter", "Space"],

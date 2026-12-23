@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
 import type {
   NumberSnakeProblemIdentity,
@@ -10,15 +10,19 @@ import type {
   NumberSnakeBoard,
   NumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
+import { countNewNumberSnakeConnections } from "@/games/number-snake/puzzle/rules";
 import {
   calculateNumberSnakePlayScore,
   calculateNumberSnakeSpeedScoreRule,
   type NumberSnakePlayScore,
 } from "@/games/number-snake/score";
 import {
+  beginNumberSnakeSessionTrace,
   canRestartNumberSnakeSession,
   canUndoNumberSnakeSession,
   createNumberSnakeSession,
+  endNumberSnakeSessionTrace,
+  extendNumberSnakeSessionTrace,
   getNumberSnakeSessionResult,
   type NumberSnakeSession,
   type NumberSnakeSessionResult,
@@ -37,6 +41,7 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -44,6 +49,16 @@ import {
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+
+/** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
+export type NumberSnakeOperation = { id: number } & (
+  | {
+      type: "placed";
+      /** この操作で引かれた線の数。 */
+      connectionCount: number;
+    }
+  | { type: "removed" }
+);
 
 export type NumberSnakeResult = NumberSnakeSessionResult & {
   workload: NumberSnakeSolveWorkload;
@@ -78,7 +93,11 @@ export type NumberSnakePlay = GamePlay<
     numbers: NumberSnakeNumbers;
     selectedNumber: number | null;
     withdrawalCount: number;
+    operation: NumberSnakeOperation | null;
     pressCell: (cellIndex: number) => void;
+    beginTrace: (cellIndex: number) => void;
+    extendTrace: (cellIndex: number) => void;
+    endTrace: () => void;
     selectNumber: (number: number) => void;
   };
 
@@ -87,6 +106,7 @@ type NumberSnakePlayState = {
   workload: NumberSnakeSolveWorkload;
   session: NumberSnakeSession;
   progress: GameProgress;
+  operation: NumberSnakeOperation | null;
 };
 
 function createPlayState(
@@ -98,7 +118,52 @@ function createPlayState(
     workload,
     session: createNumberSnakeSession(problem, startedAt),
     progress: "playing",
+    operation: null,
   };
+}
+
+/** 盤面の数字が変わらない操作には `null` を返す。 */
+export function findNumberSnakeOperation(
+  size: number,
+  before: NumberSnakeNumbers,
+  after: NumberSnakeNumbers,
+  id: number,
+): NumberSnakeOperation | null {
+  if (before === after) {
+    return null;
+  }
+  const placed = after.some(
+    (number, cellIndex) => number !== null && number !== before[cellIndex],
+  );
+  return placed
+    ? {
+        id,
+        type: "placed",
+        connectionCount: countNewNumberSnakeConnections(size, before, after),
+      }
+    : { id, type: "removed" };
+}
+
+function applyBoardOperation(
+  current: NumberSnakePlayState,
+  operationId: number,
+  operate: (session: NumberSnakeSession) => NumberSnakeSession,
+): NumberSnakePlayState {
+  const next = applyPlaySession(current, operate(current.session));
+  const operation = findNumberSnakeOperation(
+    current.session.problem.board.size,
+    current.session.puzzleState,
+    next.session.puzzleState,
+    operationId,
+  );
+  return operation === null ? next : { ...next, operation };
+}
+
+function clearOperationIfChanged(
+  current: NumberSnakePlayState,
+  next: NumberSnakePlayState,
+): NumberSnakePlayState {
+  return next === current ? current : { ...next, operation: null };
 }
 
 function selectProblem(
@@ -133,15 +198,50 @@ export function useNumberSnakePlay(
   const { session, progress, problemIdentity, workload } = play;
   const elapsedMs = useSessionElapsedMs(session);
 
-  const pressCell = useCallback((cellIndex: number) => {
-    const operatedAt = Date.now();
-    setPlay((current) =>
-      applyPlaySession(
-        current,
-        pressNumberSnakeSessionCell(current.session, cellIndex, operatedAt),
-      ),
-    );
-  }, []);
+  const nextOperationId = useRef(getNextOperationId(play.operation));
+
+  const operateBoard = useCallback(
+    (operate: (session: NumberSnakeSession) => NumberSnakeSession) => {
+      const operationId = nextOperationId.current++;
+      setPlay((current) => applyBoardOperation(current, operationId, operate));
+    },
+    [],
+  );
+
+  const pressCell = useCallback(
+    (cellIndex: number) => {
+      const operatedAt = Date.now();
+      operateBoard((session) =>
+        pressNumberSnakeSessionCell(session, cellIndex, operatedAt),
+      );
+    },
+    [operateBoard],
+  );
+
+  const beginTrace = useCallback(
+    (cellIndex: number) => {
+      const operatedAt = Date.now();
+      operateBoard((session) =>
+        beginNumberSnakeSessionTrace(session, cellIndex, operatedAt),
+      );
+    },
+    [operateBoard],
+  );
+
+  const extendTrace = useCallback(
+    (cellIndex: number) => {
+      const operatedAt = Date.now();
+      operateBoard((session) =>
+        extendNumberSnakeSessionTrace(session, cellIndex, operatedAt),
+      );
+    },
+    [operateBoard],
+  );
+
+  const endTrace = useCallback(
+    () => operateBoard(endNumberSnakeSessionTrace),
+    [operateBoard],
+  );
 
   const selectNumber = useCallback((number: number) => {
     setPlay((current) =>
@@ -154,24 +254,31 @@ export function useNumberSnakePlay(
 
   const undo = useCallback(() => {
     setPlay((current) =>
-      applyPlaySession(current, undoNumberSnakeSession(current.session)),
+      clearOperationIfChanged(
+        current,
+        applyPlaySession(current, undoNumberSnakeSession(current.session)),
+      ),
     );
   }, []);
 
   const restart = useCallback(() => {
     setPlay((current) =>
-      applyPlaySession(current, restartNumberSnakeSession(current.session)),
+      clearOperationIfChanged(
+        current,
+        applyPlaySession(current, restartNumberSnakeSession(current.session)),
+      ),
     );
   }, []);
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
-    setPlay((current) =>
-      startPlaySession(
+    setPlay((current) => ({
+      ...startPlaySession(
         current,
         createNumberSnakeSession(current.session.problem, startedAt),
       ),
-    );
+      operation: null,
+    }));
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -208,9 +315,13 @@ export function useNumberSnakePlay(
     numbers: session.puzzleState,
     selectedNumber: session.selectedNumber,
     withdrawalCount: session.withdrawalCount,
+    operation: play.operation,
     canUndo: canUndoNumberSnakeSession(session),
     canRestart: canRestartNumberSnakeSession(session),
     pressCell,
+    beginTrace,
+    extendTrace,
+    endTrace,
     selectNumber,
     undo,
     restart,

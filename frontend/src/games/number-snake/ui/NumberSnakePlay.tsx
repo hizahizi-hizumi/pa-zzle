@@ -11,6 +11,7 @@ import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/N
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
 import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
+import { NumberSnakeStatusAnnouncement } from "@/games/number-snake/ui/NumberSnakePlay/NumberSnakeStatusAnnouncement";
 import { NumberSnakeResultScreen } from "@/games/number-snake/ui/result/NumberSnakeResultScreen";
 import { NUMBER_SNAKE_WITHDRAWAL_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import type {
@@ -30,6 +31,9 @@ type NumberSnakePlayProps = GamePlayScreenProps<
     selectedNumber: number | null;
     withdrawalCount: number;
     onPressCell: (cellIndex: number) => void;
+    onBeginTrace: (cellIndex: number) => void;
+    onExtendTrace: (cellIndex: number) => void;
+    onEndTrace: () => void;
     onSelectNumber: (number: number) => void;
   };
 
@@ -45,6 +49,9 @@ export function NumberSnakePlay({
   withdrawalCount,
   canUndo,
   onPressCell,
+  onBeginTrace,
+  onExtendTrace,
+  onEndTrace,
   onSelectNumber,
   onUndo,
   canRestart,
@@ -95,33 +102,48 @@ export function NumberSnakePlay({
         />
       )}
     >
-      {/* 画面端から始まるなぞりはブラウザの戻る操作に取られるので、盤面の左右に余白を残す。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
-        <div className="aspect-square w-[min(100cqw,100cqh,40rem)]">
-          <NumberSnakeClearAnimation
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
-          >
-            <NumberSnakeBoard
-              board={board}
-              numbers={numbers}
-              interactionDisabled={interactionDisabled}
-              onPressCell={onPressCell}
-            />
-          </NumberSnakeClearAnimation>
-        </div>
-      </main>
-      <footer className="mx-auto w-full max-w-160 shrink-0 pb-2">
-        <NumberSnakeNumberPad
-          numbers={numbers}
-          selectedNumber={selectedNumber}
-          interactionDisabled={interactionDisabled}
-          onSelectNumber={onSelectNumber}
-        />
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
-      </footer>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:gap-4 lg:px-8 lg:pb-4">
+        {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
+        <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
+          <div className="aspect-square w-[min(100cqw,100cqh,56rem)]">
+            <NumberSnakeClearAnimation
+              active={progress === "clearing"}
+              onComplete={onClearAnimationComplete}
+            >
+              <NumberSnakeBoard
+                board={board}
+                numbers={numbers}
+                selectedNumber={selectedNumber}
+                interactionDisabled={interactionDisabled}
+                onPressCell={onPressCell}
+                trace={{
+                  onBegin: onBeginTrace,
+                  onExtend: onExtendTrace,
+                  onEnd: onEndTrace,
+                }}
+              />
+            </NumberSnakeClearAnimation>
+          </div>
+        </main>
+        <footer className="mx-auto w-full max-w-160 shrink-0 px-4 pb-2 lg:flex lg:w-68 lg:flex-col lg:justify-center lg:px-0">
+          <NumberSnakeNumberPad
+            board={board}
+            placement="beside-on-wide"
+            numbers={numbers}
+            selectedNumber={selectedNumber}
+            interactionDisabled={interactionDisabled}
+            onSelectNumber={onSelectNumber}
+          />
+          <div className="flex h-14 items-center justify-center">
+            <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          </div>
+        </footer>
+      </div>
+      <NumberSnakeStatusAnnouncement
+        board={board}
+        numbers={numbers}
+        selectedNumber={selectedNumber}
+      />
     </GamePlayFrame>
   );
 }

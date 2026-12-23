@@ -3,6 +3,7 @@ import {
   parseNumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
 import {
+  countNewNumberSnakeConnections,
   isNumberSnakeSolved,
   listNumberSnakeLinks,
   listNumberSnakeSeparatedCells,
@@ -121,5 +122,25 @@ describe("isNumberSnakeSolved", () => {
     const solved = isNumberSnakeSolved(size, numbers);
 
     expect(solved).toBe(expected);
+  });
+});
+
+describe("countNewNumberSnakeConnections", () => {
+  const before = parseNumberSnakeNumbers(["1 . 4", ". 2 .", "9 . ."]);
+  const cases = [
+    ["前後の両方とつながる数字を置いた", ["1 3 4", ". 2 .", "9 . ."], 2],
+    ["前とだけつながる数字を置いた", ["1 . 4", ". 2 .", "9 3 ."], 1],
+    ["どれともつながらない数字を置いた", ["1 . 4", ". 2 6", "9 . ."], 0],
+    ["数字を外した", ["1 . 4", ". . .", "9 . ."], 0],
+  ] as const;
+
+  test.each(cases)("%sなら、増えた線の数を返すこと", (_, rows, expected) => {
+    const count = countNewNumberSnakeConnections(
+      size,
+      before,
+      parseNumberSnakeNumbers(rows),
+    );
+
+    expect(count).toBe(expected);
   });
 });

@@ -1,19 +1,16 @@
-import { getNumberSnakeCellPosition } from "@/games/number-snake/puzzle/board";
 import type { NumberSnakeLink } from "@/games/number-snake/puzzle/rules";
+import {
+  CORD_CASING_WIDTH,
+  CORD_WIDTH,
+  getCellCenter,
+} from "@/games/number-snake/ui/board/board-geometry";
 
 type NumberSnakeCordProps = {
   size: number;
   links: readonly NumberSnakeLink[];
 };
 
-/** 太さはマスの一辺を1とした長さ。 */
-const CORD_WIDTH = 0.16;
-
-function getCellCenter(size: number, cellIndex: number) {
-  const { row, column } = getNumberSnakeCellPosition(size, cellIndex);
-  return { x: column + 0.5, y: row + 0.5 };
-}
-
+/** 斜めに交わる所は、大きい数字の線を上に通す。`links` は数字の順に並ぶので、描く順がそのまま重なりになる。 */
 export function NumberSnakeCord({ size, links }: NumberSnakeCordProps) {
   return (
     <svg
@@ -28,18 +25,22 @@ export function NumberSnakeCord({ size, links }: NumberSnakeCordProps) {
         const [from, to] = link.cellIndices.map((cellIndex) =>
           getCellCenter(size, cellIndex),
         );
+        const ends = { x1: from?.x, y1: from?.y, x2: to?.x, y2: to?.y };
         return (
-          <line
-            key={link.number}
-            data-link={link.number}
-            x1={from?.x}
-            y1={from?.y}
-            x2={to?.x}
-            y2={to?.y}
-            stroke="var(--bead-cord)"
-            strokeWidth={CORD_WIDTH}
-            strokeLinecap="round"
-          />
+          <g key={link.number} data-link={link.number}>
+            <line
+              {...ends}
+              pathLength={1}
+              stroke="var(--bead-tray)"
+              strokeWidth={CORD_CASING_WIDTH}
+            />
+            <line
+              {...ends}
+              pathLength={1}
+              stroke="var(--bead-cord)"
+              strokeWidth={CORD_WIDTH}
+            />
+          </g>
         );
       })}
     </svg>

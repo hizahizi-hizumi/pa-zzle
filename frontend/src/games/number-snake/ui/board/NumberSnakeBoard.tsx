@@ -2,7 +2,9 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,9 +13,9 @@ import {
   getTutorialSpotlightAreaColorStyle,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
 } from "@/components/TutorialSpotlight";
-import { useTouchTap } from "@/components/touch-tap";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
+  findSurroundingNumberSnakeNumbers,
   getNumberSnakeCellPosition,
   isNumberSnakeGivenCell,
   type NumberSnakeBoard as NumberSnakeBoardState,
@@ -23,23 +25,48 @@ import {
   listNumberSnakeLinks,
   listNumberSnakeSeparatedCells,
 } from "@/games/number-snake/puzzle/rules";
+import {
+  type BoardPoint,
+  findCellAt,
+  listFingerCells,
+} from "@/games/number-snake/ui/board/board-geometry";
 import { numberSnakeArrowKeys } from "@/games/number-snake/ui/board/keyboard-input";
+import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
 import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import { NumberSnakeCord } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCord";
 import {
   numberSnakeTone,
   numberSnakeToneStyle,
 } from "@/games/number-snake/ui/number-snake-tone";
+import { cn } from "@/lib/utils";
+
+export type NumberSnakeBoardTrace = {
+  onBegin: (cellIndex: number) => void;
+  onExtend: (cellIndex: number) => void;
+  onEnd: () => void;
+};
+
+/** 指を離すまで、押しかなぞりかを決めない。別のマスへ入ったらなぞりにする。 */
+type Finger = {
+  pointerId: number;
+  startCellIndex: number;
+  point: BoardPoint;
+  tracing: boolean;
+};
 
 type NumberSnakeBoardProps = {
   board: NumberSnakeBoardState;
   numbers: NumberSnakeNumbers;
+  /** 盤面の、この数字の前と後ろでいちばん近い数字に印を付ける。 */
+  selectedNumber?: number | null;
   interactionDisabled: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
   onPressCell: (cellIndex: number) => void;
+  /** 渡さない盤面は、押すことだけを受ける。 */
+  trace?: NumberSnakeBoardTrace;
 };
 
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
@@ -49,20 +76,37 @@ function hasModifierKey(event: ReactKeyboardEvent): boolean {
 export function NumberSnakeBoard({
   board,
   numbers,
+  selectedNumber = null,
   interactionDisabled,
   cellOverlays,
   spotlightArea = false,
   onPressCell,
+  trace,
 }: NumberSnakeBoardProps) {
   const { size } = board;
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
-  const { getTapHandlers } = useTouchTap();
+  const boardRef = useRef<HTMLDivElement>(null);
+  const fingerRef = useRef<Finger | null>(null);
   const links = useMemo(
     () => listNumberSnakeLinks(size, numbers),
     [size, numbers],
   );
   const separatedCells = listNumberSnakeSeparatedCells(links);
+  const surrounding =
+    selectedNumber === null
+      ? null
+      : findSurroundingNumberSnakeNumbers(numbers, selectedNumber);
+
+  // 開いたときから並んでいる玉は動かさず、描いた後に変わった分だけを動かす。
+  const drawnRef = useRef({ numbers, links });
+  useLayoutEffect(() => {
+    const before = drawnRef.current;
+    drawnRef.current = { numbers, links };
+    if (boardRef.current && before.numbers !== numbers) {
+      animatePlacement(boardRef.current, size, before, { numbers, links });
+    }
+  }, [size, numbers, links]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -95,12 +139,92 @@ export function NumberSnakeBoard({
     cellElementRefs.current.get(nextCellIndex)?.focus();
   }
 
+  function toBoardPoint(event: ReactPointerEvent<HTMLElement>): BoardPoint {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * size,
+      y: ((event.clientY - rect.top) / rect.height) * size,
+    };
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
+    const isMainButton = event.pointerType !== "mouse" || event.button === 0;
+    const point = toBoardPoint(event);
+    const cellIndex = findCellAt(size, point);
+    if (
+      interactionDisabled ||
+      !event.isPrimary ||
+      !isMainButton ||
+      cellIndex === null
+    ) {
+      return;
+    }
+    // 押したマスへフォーカスを移さず、マウスの選択やドラッグも始めない。
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    fingerRef.current = {
+      pointerId: event.pointerId,
+      startCellIndex: cellIndex,
+      point,
+      tracing: false,
+    };
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
+    const finger = fingerRef.current;
+    if (!trace || finger?.pointerId !== event.pointerId) {
+      return;
+    }
+    const point = toBoardPoint(event);
+    for (const cellIndex of listFingerCells(size, finger.point, point)) {
+      if (!finger.tracing && cellIndex !== finger.startCellIndex) {
+        finger.tracing = true;
+        trace.onBegin(finger.startCellIndex);
+      }
+      if (finger.tracing) {
+        trace.onExtend(cellIndex);
+      }
+    }
+    finger.point = point;
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>): void {
+    const finger = fingerRef.current;
+    if (finger?.pointerId !== event.pointerId) {
+      return;
+    }
+    fingerRef.current = null;
+    if (finger.tracing) {
+      trace?.onEnd();
+    } else if (
+      findCellAt(size, toBoardPoint(event)) === finger.startCellIndex
+    ) {
+      onPressCell(finger.startCellIndex);
+    }
+  }
+
+  // ブラウザが指を取ったときは、押しとして受けない。
+  function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>): void {
+    const finger = fingerRef.current;
+    if (finger?.pointerId !== event.pointerId) {
+      return;
+    }
+    fingerRef.current = null;
+    if (finger.tracing) {
+      trace?.onEnd();
+    }
+  }
+
   return (
     <div
+      ref={boardRef}
       role="group"
       aria-label={`${NUMBER_SNAKE_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
-      className="relative size-full rounded-[5%] bg-(--bead-tray) [container-type:inline-size]"
+      className={cn(
+        "relative size-full select-none rounded-[5%] bg-(--bead-tray) shadow-[0_2px_5px_rgb(60_45_20/0.35)] [-webkit-touch-callout:none] [container-type:inline-size]",
+        trace ? "touch-none" : "touch-manipulation",
+      )}
       style={
         {
           ...numberSnakeToneStyle,
@@ -109,6 +233,10 @@ export function NumberSnakeBoard({
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
     >
       <NumberSnakeCord size={size} links={links} />
       <div
@@ -131,10 +259,15 @@ export function NumberSnakeBoard({
                 given: isNumberSnakeGivenCell(board, cellIndex),
                 separated: separatedCells.has(cellIndex),
               }}
+              ringed={
+                number !== null &&
+                (number === surrounding?.before ||
+                  number === surrounding?.after)
+              }
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
               overlay={cellOverlays?.get(cellIndex)}
-              tapHandlers={getTapHandlers(() => onPressCell(cellIndex))}
+              onPress={onPressCell}
               onElementChange={handleCellElementChange}
               onFocus={setFocusableCellIndex}
             />

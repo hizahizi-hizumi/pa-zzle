@@ -23,8 +23,14 @@ type NumberSnakeSessionSnapshot = {
   selectedNumber: number | null;
 };
 
+type NumberSnakeTraceStop = NumberSnakeTraceHead & {
+  /** このなぞりで置いた数字か。前からあった数字は、引き戻しても盤面に残す。 */
+  placed: boolean;
+};
+
 type NumberSnakeTrace = {
-  head: NumberSnakeTraceHead;
+  /** 始めたマスから先端まで、通ったマスの順。 */
+  stops: readonly NumberSnakeTraceStop[];
   /** 盤面を変えたなぞりは、履歴の1件として待った1回で戻る。 */
   recorded: boolean;
 };
@@ -130,7 +136,9 @@ function applyNumbers(
           },
         ],
     latestPlacedNumbers: continuesRecord
-      ? [...session.latestPlacedNumbers, ...placedNumbers]
+      ? [...session.latestPlacedNumbers, ...placedNumbers].filter((number) =>
+          numbers.includes(number),
+        )
       : placedNumbers,
     trace: trace ? { ...trace, recorded: true } : null,
   };
@@ -236,56 +244,118 @@ export function beginNumberSnakeSessionTrace(
   }
 
   if (number !== null) {
-    return {
-      ...session,
-      trace: { head: { number, cellIndex }, recorded: false },
+    const trace = {
+      stops: [{ number, cellIndex, placed: false }],
+      recorded: false,
     };
+    return selectNumberNear({ ...session, trace }, number);
   }
 
   const { selectedNumber } = session;
   return selectedNumber === null
     ? session
     : placeSelectedNumber({ ...session, trace: null }, cellIndex, operatedAt, {
-        head: { number: selectedNumber, cellIndex },
+        stops: [{ number: selectedNumber, cellIndex, placed: true }],
         recorded: false,
       });
 }
 
+function hasSameNumbers(
+  numbers: NumberSnakeNumbers,
+  others: NumberSnakeNumbers | undefined,
+): boolean {
+  return numbers.every((number, cellIndex) => number === others?.[cellIndex]);
+}
+
+/** 先端から1つ手前のマスへ引き戻し、このなぞりで置いた数字なら外す。 */
+function retreatTrace(
+  session: NumberSnakeSession,
+  trace: NumberSnakeTrace,
+  operatedAt: number,
+): NumberSnakeSession {
+  const stops = trace.stops.slice(0, -1);
+  const [left, head] = [trace.stops.at(-1), stops.at(-1)];
+  if (!left || !head) {
+    return session;
+  }
+
+  const nextTrace = { ...trace, stops };
+  if (!left.placed) {
+    return selectNumberNear({ ...session, trace: nextTrace }, head.number);
+  }
+
+  const retreated = applyNumbers(
+    session,
+    {
+      numbers: removeNumberSnakeNumber(
+        session.problem.board,
+        session.puzzleState,
+        left.cellIndex,
+      ),
+      selectedNumber: left.number,
+      trace: nextTrace,
+    },
+    operatedAt,
+  );
+  // 始める前の盤面まで引き戻したなぞりは、何も変えなかったものとして履歴と回数に残さない。
+  return hasSameNumbers(
+    retreated.puzzleState,
+    retreated.history.at(-1)?.puzzleState,
+  )
+    ? {
+        ...retreated,
+        history: retreated.history.slice(0, -1),
+        inputCount: retreated.inputCount - 1,
+        trace: { ...nextTrace, recorded: false },
+      }
+    : retreated;
+}
+
+/** 指が入ったマスへなぞりを進める。1つ手前に通ったマスへ戻れば、その分を引き戻す。 */
 export function extendNumberSnakeSessionTrace(
   session: NumberSnakeSession,
   cellIndex: number,
   operatedAt: number,
 ): NumberSnakeSession {
   const { trace } = session;
-  if (session.status !== "playing" || trace === null) {
+  const head = trace?.stops.at(-1);
+  if (session.status !== "playing" || !trace || !head) {
     return session;
   }
 
-  const { numbers, head } = advanceNumberSnakeTrace(
+  if (trace.stops.at(-2)?.cellIndex === cellIndex) {
+    return retreatTrace(session, trace, operatedAt);
+  }
+
+  const advanced = advanceNumberSnakeTrace(
     session.problem.board,
     session.puzzleState,
-    trace.head,
+    head,
     cellIndex,
   );
-  if (head === trace.head) {
+  if (advanced.head === head) {
     return session;
   }
 
-  const nextTrace = { ...trace, head };
-  return numbers === session.puzzleState
-    ? selectNumberNear({ ...session, trace: nextTrace }, head.number)
-    : applyNumbers(
+  const placed = advanced.numbers !== session.puzzleState;
+  const nextTrace = {
+    ...trace,
+    stops: [...trace.stops, { ...advanced.head, placed }],
+  };
+  return placed
+    ? applyNumbers(
         session,
         {
-          numbers,
+          numbers: advanced.numbers,
           selectedNumber: findNumberSnakeNumberAfterPlacing(
-            numbers,
-            head.number,
+            advanced.numbers,
+            advanced.head.number,
           ),
           trace: nextTrace,
         },
         operatedAt,
-      );
+      )
+    : selectNumberNear({ ...session, trace: nextTrace }, advanced.head.number);
 }
 
 export function endNumberSnakeSessionTrace(

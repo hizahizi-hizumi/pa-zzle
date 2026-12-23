@@ -1,5 +1,6 @@
 import {
   assertNumberSnakeBoard,
+  findSurroundingNumberSnakeNumbers,
   getNumberSnakeCellDistance,
   listUnplacedNumberSnakeNumbers,
   parseNumberSnakeBoard,
@@ -61,4 +62,22 @@ describe("listUnplacedNumberSnakeNumbers", () => {
 
     expect(unplaced).toEqual([2, 4, 6, 7, 8]);
   });
+});
+
+describe("findSurroundingNumberSnakeNumbers", () => {
+  const numbers = parseNumberSnakeNumbers([". . 3", "5 . 7", "9 . ."]);
+  const cases = [
+    ["間にある", 6, { before: 5, after: 7 }],
+    ["離れた数字の間にある", 4, { before: 3, after: 5 }],
+    ["前に数字の無い", 1, { before: null, after: 3 }],
+  ] as const;
+
+  test.each(cases)(
+    "%s数字の、前と後ろでいちばん近い数字を返すこと",
+    (_, number, expected) => {
+      const surrounding = findSurroundingNumberSnakeNumbers(numbers, number);
+
+      expect(surrounding).toEqual(expected);
+    },
+  );
 });

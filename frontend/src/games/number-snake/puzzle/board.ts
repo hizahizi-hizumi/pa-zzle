@@ -116,3 +116,17 @@ export function listUnplacedNumberSnakeNumbers(
     return placed.has(number) ? [] : [number];
   });
 }
+
+/** `number` の前と後ろで、それぞれいちばん近い盤面にある数字。 */
+export function findSurroundingNumberSnakeNumbers(
+  numbers: NumberSnakeNumbers,
+  number: number,
+): { before: number | null; after: number | null } {
+  const placed = numbers.filter((other) => other !== null);
+  const before = Math.max(...placed.filter((other) => other < number));
+  const after = Math.min(...placed.filter((other) => other > number));
+  return {
+    before: Number.isFinite(before) ? before : null,
+    after: Number.isFinite(after) ? after : null,
+  };
+}

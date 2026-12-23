@@ -26,8 +26,27 @@ function getCell(row: number, column: number): HTMLElement {
   });
 }
 
+/** 1マス 100px の盤面として指を動かす。 */
+function pointAt(
+  type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel",
+  clientX: number,
+  clientY: number,
+): void {
+  vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 300, 300),
+  );
+  fireEvent[type](getBoard(), {
+    pointerId: 1,
+    pointerType: "touch",
+    isPrimary: true,
+    clientX,
+    clientY,
+  });
+}
+
 describe("NumberSnakeBoard", () => {
   const onPressCell = vi.fn();
+  const trace = { onBegin: vi.fn(), onExtend: vi.fn(), onEnd: vi.fn() };
 
   function renderBoard({
     rows = ["1 . 4", ". 2 .", "9 . ."],
@@ -40,14 +59,16 @@ describe("NumberSnakeBoard", () => {
       <NumberSnakeBoard
         board={board}
         numbers={parseNumberSnakeNumbers(rows)}
+        selectedNumber={3}
         interactionDisabled={interactionDisabled}
         onPressCell={onPressCell}
+        trace={trace}
       />,
     );
   }
 
   beforeEach(() => {
-    onPressCell.mockClear();
+    vi.clearAllMocks();
   });
 
   describe("続く数字が隣り合う組と離れた組のある盤面の場合", () => {
@@ -82,6 +103,43 @@ describe("NumberSnakeBoard", () => {
       fireEvent.click(getCell(2, 3));
 
       expect(onPressCell).toHaveBeenCalledExactlyOnceWith(5);
+    });
+
+    test("選んでいる数字の、盤面の前後でいちばん近い数字だけに印を付けること", () => {
+      const ringed = Array.from(
+        getBoard().querySelectorAll("[data-ring]"),
+        (ring) => ring.closest("button")?.textContent,
+      );
+
+      expect(ringed).toEqual(["4", "2"]);
+    });
+
+    test("別のマスへ入らずに指を離すと、そのマスを押したことを知らせること", () => {
+      pointAt("pointerDown", 150, 50);
+      pointAt("pointerMove", 170, 60);
+      pointAt("pointerUp", 170, 60);
+
+      expect(onPressCell).toHaveBeenCalledExactlyOnceWith(1);
+      expect(trace.onBegin).not.toHaveBeenCalled();
+    });
+
+    test("別のマスへ入ると、始めたマスからのなぞりとして知らせ、押したことにしないこと", () => {
+      pointAt("pointerDown", 150, 150);
+      pointAt("pointerMove", 50, 50);
+      pointAt("pointerUp", 50, 50);
+
+      expect(trace.onBegin).toHaveBeenCalledExactlyOnceWith(4);
+      expect(trace.onExtend.mock.calls.flat()).toEqual([0]);
+      expect(trace.onEnd).toHaveBeenCalledOnce();
+      expect(onPressCell).not.toHaveBeenCalled();
+    });
+
+    test("ブラウザが指を取ると、押したことにしないこと", () => {
+      pointAt("pointerDown", 150, 50);
+      pointAt("pointerCancel", 150, 50);
+      pointAt("pointerUp", 150, 50);
+
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
     test("矢印キーで隣のマスへフォーカスを移し、マスは押さないこと", () => {

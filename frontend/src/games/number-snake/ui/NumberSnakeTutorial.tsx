@@ -270,8 +270,8 @@ export function NumberSnakeTutorial({
     const solving = playing && scene === null;
     const padSession = scene === "goal" ? goalBoardState.session : session;
     return (
-      <div className="flex h-[100cqh] w-[100cqw] flex-col items-center justify-center">
-        <div className="aspect-square w-[min(100cqw-2rem,100cqh-3.5rem,28rem)]">
+      <div className="flex h-[100cqh] w-[100cqw] flex-col items-center justify-center gap-3 py-1">
+        <div className="aspect-square w-[min(100cqw-2rem,100cqh-5rem,28rem)]">
           <NumberSnakeClearAnimation
             active={progress.phase === "solved"}
             onComplete={handleClearAnimationComplete}
@@ -287,6 +287,7 @@ export function NumberSnakeTutorial({
                   numbers={
                     (showsGoal ? goalBoardState.session : session).puzzleState
                   }
+                  selectedNumber={solving ? session.selectedNumber : null}
                   interactionDisabled={!solving}
                   cellOverlays={
                     showsGoal || !solving ? undefined : renderCellOverlays()
@@ -301,6 +302,7 @@ export function NumberSnakeTutorial({
           </NumberSnakeClearAnimation>
         </div>
         <NumberSnakeNumberPad
+          board={session.problem.board}
           numbers={padSession.puzzleState}
           selectedNumber={padSession.selectedNumber}
           interactionDisabled={!solving}

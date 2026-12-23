@@ -1,5 +1,6 @@
 import type { NumberSnakeProblem } from "@/games/number-snake/problem/problem";
 import {
+  findSurroundingNumberSnakeNumbers,
   getNumberSnakeCellDistance,
   listNumberSnakeCellsByNumber,
   listUnplacedNumberSnakeNumbers,
@@ -263,11 +264,12 @@ export function deduceNumberSnakeTutorialNumbers(
   numbers: NumberSnakeNumbers,
 ): NumberSnakeTutorialDeduction[] {
   const cellsByNumber = listNumberSnakeCellsByNumber(numbers);
-  const placed = [...cellsByNumber.keys()].sort((left, right) => left - right);
   return listUnplacedNumberSnakeNumbers(numbers).flatMap((number) => {
-    const before = placed.findLast((other) => other < number);
-    const after = placed.find((other) => other > number);
-    if (before === undefined || after === undefined) {
+    const { before, after } = findSurroundingNumberSnakeNumbers(
+      numbers,
+      number,
+    );
+    if (before === null || after === null) {
       return [];
     }
     const candidates = numbers.flatMap((current, cellIndex) => {

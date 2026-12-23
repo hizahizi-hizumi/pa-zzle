@@ -6,7 +6,10 @@ import {
   within,
 } from "@testing-library/react";
 
-import { parseNumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
+import {
+  parseNumberSnakeBoard,
+  parseNumberSnakeNumbers,
+} from "@/games/number-snake/puzzle/board";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
 
 afterEach(cleanup);
@@ -17,6 +20,7 @@ describe("NumberSnakeNumberPad", () => {
   function renderPad(interactionDisabled: boolean) {
     render(
       <NumberSnakeNumberPad
+        board={parseNumberSnakeBoard(["1 . 4", ". . .", "9 . ."])}
         numbers={parseNumberSnakeNumbers(["1 . 4", ". 2 .", "9 . ."])}
         selectedNumber={5}
         interactionDisabled={interactionDisabled}
@@ -55,6 +59,26 @@ describe("NumberSnakeNumberPad", () => {
 
       expect(onSelectNumber).toHaveBeenCalledExactlyOnceWith(7);
     });
+  });
+
+  describe("キーボードで選ぶ場合", () => {
+    const cases = [
+      ["ArrowRight", 6],
+      ["ArrowLeft", 3],
+    ] as const;
+
+    test.each(cases)(
+      "%s で、並びの隣の数字を選ぶことを知らせること",
+      (key, expected) => {
+        renderPad(false);
+
+        fireEvent.keyDown(screen.getByRole("button", { pressed: true }), {
+          key,
+        });
+
+        expect(onSelectNumber).toHaveBeenCalledExactlyOnceWith(expected);
+      },
+    );
   });
 
   describe("操作を受け付けない場合", () => {
