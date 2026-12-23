@@ -12,8 +12,22 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback";
+import { prefersReducedMotion } from "@/lib/motion";
+
+vi.mock("@/lib/motion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/motion")>()),
+  prefersReducedMotion: vi.fn(() => false),
+}));
 
 const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS } = _private;
+const FILLED_MS =
+  GOAL_START_HOLD_MS + goalPlacementCount * GOAL_PLACE_INTERVAL_MS;
+
+/** 止めるまで終わらない演出。 */
+const cancel = vi.fn();
+const animate = vi.fn(
+  () => ({ finished: new Promise(() => {}), cancel }) as unknown as Animation,
+);
 
 function countEmptyCells(): number {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
@@ -21,40 +35,101 @@ function countEmptyCells(): number {
     .filter((cell) => cell.getAttribute("aria-label")?.endsWith("空き")).length;
 }
 
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
+/** 読み上げの対象にしない所なので、役割でなく名前で探す。 */
+function querySkipTarget(): HTMLElement | null {
+  return screen.queryByLabelText("つなぎ終えた姿まで飛ばす");
+}
+
+function getReplayButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name: /見せ直す/ });
+}
+
+function advance(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+/** 線は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の玉を数える。 */
+function countClearedBeads(): number {
+  return new Set(
+    animate.mock.contexts.filter(
+      (element) => element instanceof Element && element.matches("[data-bead]"),
+    ),
+  ).size;
+}
 
 describe("GoalPlayback", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    render(<GoalPlayback />);
+    Element.prototype.animate = animate as unknown as Element["animate"];
   });
 
-  test("始まりの盤面から、間を置いて数字を1つずつ置いていくこと", () => {
-    const emptyAtStart = countEmptyCells();
-    act(() => {
-      vi.advanceTimersByTime(GOAL_START_HOLD_MS + GOAL_PLACE_INTERVAL_MS);
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    Reflect.deleteProperty(Element.prototype, "animate");
+  });
+
+  describe("動きを減らす設定でない場合", () => {
+    beforeEach(() => {
+      vi.mocked(prefersReducedMotion).mockReturnValue(false);
+      render(<GoalPlayback />);
     });
 
-    expect(emptyAtStart).toBe(goalPlacementCount);
-    expect(countEmptyCells()).toBe(goalPlacementCount - 2);
-  });
+    test("始まりの盤面から、間を置いて数字を1つずつ置いていくこと", () => {
+      const emptyAtStart = countEmptyCells();
+      advance(GOAL_START_HOLD_MS + GOAL_PLACE_INTERVAL_MS);
 
-  test("最後には全部のマスを埋めること", () => {
-    act(() => {
-      vi.advanceTimersByTime(
-        GOAL_START_HOLD_MS + goalPlacementCount * GOAL_PLACE_INTERVAL_MS,
-      );
+      expect(emptyAtStart).toBe(goalPlacementCount);
+      expect(countEmptyCells()).toBe(goalPlacementCount - 2);
+      expect(getReplayButton().disabled).toBe(true);
     });
 
-    expect(countEmptyCells()).toBe(0);
+    test("全部のマスを埋めると、本番のクリア演出で全部の数字を動かすこと", () => {
+      advance(FILLED_MS - 1);
+      animate.mockClear();
+      advance(1);
+
+      expect(countEmptyCells()).toBe(0);
+      expect(countClearedBeads()).toBe(16);
+    });
+
+    test("途中で盤面を押すと、つなぎ終えた姿まで飛ばし、クリア演出を流さないこと", () => {
+      fireEvent.click(querySkipTarget() as HTMLElement);
+      animate.mockClear();
+      advance(FILLED_MS);
+
+      expect(countEmptyCells()).toBe(0);
+      expect(countClearedBeads()).toBe(0);
+      expect(querySkipTarget()).toBeNull();
+    });
+
+    test("終わった後に見せ直すと、始まりの盤面へ戻ること", () => {
+      fireEvent.click(querySkipTarget() as HTMLElement);
+
+      fireEvent.click(getReplayButton());
+
+      expect(countEmptyCells()).toBe(goalPlacementCount);
+      expect(getReplayButton().disabled).toBe(true);
+      expect(querySkipTarget()).not.toBeNull();
+    });
   });
 
-  test("盤面を押すと、つなぎ終えた姿まで飛ばすこと", () => {
-    fireEvent.click(screen.getByLabelText("つなぎ終えた姿まで飛ばす"));
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      vi.mocked(prefersReducedMotion).mockReturnValue(true);
+      render(<GoalPlayback />);
+    });
 
-    expect(countEmptyCells()).toBe(0);
+    test("始まりの盤面を見せてから、1つずつ置かずにつなぎ終えた姿を見せること", () => {
+      advance(GOAL_START_HOLD_MS - 1);
+      const emptyBefore = countEmptyCells();
+      advance(1);
+
+      expect(emptyBefore).toBe(goalPlacementCount);
+      expect(countEmptyCells()).toBe(0);
+    });
   });
 });

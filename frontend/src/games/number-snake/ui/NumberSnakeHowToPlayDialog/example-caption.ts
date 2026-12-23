@@ -49,7 +49,7 @@ function describeLinked(
       : connected
         ? "allowed"
         : "incomplete",
-    labels: { allowed: "隣り合う", disallowed: SEPARATED_LABEL },
+    labels: { allowed: "隣り合っている", disallowed: SEPARATED_LABEL },
   };
 }
 

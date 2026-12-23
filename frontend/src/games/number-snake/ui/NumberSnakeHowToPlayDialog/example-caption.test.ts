@@ -67,8 +67,12 @@ describe("describeNumberSnakeExample", () => {
     NumberSnakeExampleDefinition,
     readonly string[],
   ])[] = [
-    ["隣り合う例", linkedExamples.connected, ["✓ 隣り合う", "✕ 離れている"]],
-    ["離れた例", linkedExamples.separated, ["✕ 離れている"]],
+    ["隣り合う例", linkedExamples.connected, ["✓ 隣り合っている"]],
+    [
+      "離れた例",
+      linkedExamples.separated,
+      ["✕ 離れている", "途中 ", "✓ 隣り合っている"],
+    ],
     [
       "空きのある例",
       filledExamples.unfilled,
@@ -82,21 +86,21 @@ describe("describeNumberSnakeExample", () => {
       ["2がまだ無い", "離れた数字が赤い"],
     ],
     [
-      "マスを間違えた例",
+      "正しいマスでない例",
       reddenedExamples.misplaced,
-      ["3のマスが違う", "3のマスが違う", "離れた数字が赤い"],
+      ["3は右上が正しい", "離れた数字が赤い"],
     ],
     [
       "マスに入る数字を探す例",
       fittingExample,
       ["右上に入るのは3だけ", "右上に3が入った"],
     ],
+    ["隣に2マスある例", neighboringExamples.enough, ["✓ 6の隣に2マス"]],
     [
-      "隣に2マスある例",
-      neighboringExamples.enough,
-      ["✓ 6の隣に2マス", "✕ 6の隣に1マス"],
+      "隣に1マスの例",
+      neighboringExamples.short,
+      ["✕ 4の隣に1マス", "途中 ", "✓ 4の隣に2マス"],
     ],
-    ["隣に1マスの例", neighboringExamples.short, ["✕ 4の隣に1マス"]],
   ];
 
   test.each(followedCases)(
@@ -117,10 +121,10 @@ describe("describeNumberSnakeExample", () => {
     string,
   ])[] = [
     [
-      "離れた2を1と3の間へ移す",
-      linkedExamples.separated,
-      { 8: null, 4: 2 },
-      "✓ 隣り合う",
+      "3と離れたマスに4を置く",
+      linkedExamples.connected,
+      { 8: 4 },
+      "✕ 離れている",
     ],
     [
       "つながる数字を全部外す",
@@ -143,13 +147,7 @@ describe("describeNumberSnakeExample", () => {
     ],
     ["3を真ん中に置く", fittingExample, { 4: 3 }, "右上に入る数字が無い"],
     ["右上に7を置く", fittingExample, { 2: 7 }, "離れた数字が赤い"],
-    [
-      "4を隣が2マス空いたマスへ移す",
-      neighboringExamples.short,
-      { 2: null, 4: 4 },
-      "✓ 4の隣に2マス",
-    ],
-    ["4を外す", neighboringExamples.short, { 2: null }, "途中 "],
+    ["6の隣に3を置く", neighboringExamples.enough, { 3: 3 }, "✕ 6の隣に1マス"],
   ];
 
   test.each(otherMoveCases)(
@@ -164,9 +162,9 @@ describe("describeNumberSnakeExample", () => {
   );
 });
 
-describe("解き方のコツと、マスを間違えた例の盤面", () => {
+describe("解き方のコツと、正しいマスでない例の盤面", () => {
   const givenCases = [
-    ["マスを間違えた例", reddenedExamples.misplaced],
+    ["正しいマスでない例", reddenedExamples.misplaced],
     ["マスに入る数字を探す例", fittingExample],
     ["隣に2マスある例", neighboringExamples.enough],
     ["隣に1マスの例", neighboringExamples.short],
@@ -177,19 +175,22 @@ describe("解き方のコツと、マスを間違えた例の盤面", () => {
   });
 
   const deadCases = [
-    ["マスを間違えた例の始め", reddenedExamples.misplaced, 0],
-    ["隣に1マスの例の始め", neighboringExamples.short, 0],
-    ["隣に2マスある例の手がかりを押した後", neighboringExamples.enough, 1],
+    ["正しいマスでない例の始め", reddenedExamples.misplaced],
+    ["隣に1マスの例の始め", neighboringExamples.short],
   ] as const;
 
-  test.each(deadCases)(
-    "%sが、もう解けない盤面であること",
-    (_, example, operationCount) => {
-      const numbers = getNumbersAfter(example, operationCount);
+  test.each(deadCases)("%sが、もう解けない盤面であること", (_, example) => {
+    const numbers = getNumbersAfter(example, 0);
 
-      expect(countAnswers(example.board.size, numbers)).toBe(0);
-    },
-  );
+    expect(countAnswers(example.board.size, numbers)).toBe(0);
+  });
+
+  test("正しいマスでない例の答えで、3が、言葉で言う右上のマスに入ること", () => {
+    const { board } = reddenedExamples.misplaced;
+    const givens = board.givens.with(2, 3);
+
+    expect(countAnswers(board.size, givens)).toBe(1);
+  });
 
   test("マスに入る数字を探す例で、どの数字も入りそうなマスが2つずつあること", () => {
     const grid = createCellGrid(fittingExample.board.size);

@@ -114,11 +114,11 @@ export function isSameNumberSnakeExample(
   );
 }
 
-/** 押す所を指と枠で、なぞって続くマスを枠だけで示す。 */
+/** 押す所を指と枠で、なぞって次に入るマスを枠だけで示す。 */
 export type NumberSnakeExampleHintMark = {
   pressCellIndex: number | null;
   pressNumber: number | null;
-  followingCellIndices: readonly number[];
+  followingCellIndex: number | null;
 };
 
 type HintStage = {
@@ -140,7 +140,7 @@ function listTraceStages(
     mark: {
       pressCellIndex: cellIndex,
       pressNumber: null,
-      followingCellIndices: cellIndices.slice(index + 1),
+      followingCellIndex: cellIndices[index + 1] ?? null,
     },
     tracing: index > 0,
   }));
@@ -160,7 +160,7 @@ function listHintStages(
       mark: {
         pressCellIndex: hint.type === "press" ? hint.cellIndex : null,
         pressNumber: hint.type === "select" ? hint.number : null,
-        followingCellIndices: [],
+        followingCellIndex: null,
       },
       tracing: false,
     };

@@ -51,12 +51,15 @@ function createFigure(
 export const linkedExamples = {
   connected: {
     ...createFigure(["1 . .", ". . .", "9 . ."], ["1 2 3", ". . .", "9 . ."]),
-    hints: [{ type: "press", cellIndex: 8 }],
+    hints: [],
     topic: { type: "linked" },
   },
   separated: {
     ...createFigure(["1 . 3", ". . .", "9 . ."], ["1 . 3", ". . .", "9 . 2"]),
-    hints: [],
+    hints: [
+      { type: "press", cellIndex: 8 },
+      { type: "press", cellIndex: 4 },
+    ],
     topic: { type: "linked" },
   },
 } as const satisfies Record<string, NumberSnakeExampleDefinition>;
@@ -97,16 +100,13 @@ export const reddenedExamples = {
     },
   },
   misplaced: {
-    ...createFigure(["1 2 .", ". 4 8", "6 . 9"], ["1 2 .", "3 4 8", "6 . 9"]),
-    hints: [
-      { type: "press", cellIndex: 7 },
-      { type: "press", cellIndex: 2 },
-    ],
+    ...createFigure(["1 2 .", ". 4 8", "6 . 9"], ["1 2 .", "3 4 8", "6 5 9"]),
+    hints: [{ type: "press", cellIndex: 2 }],
     topic: {
       type: "reddened",
       number: 3,
       cellIndex: 3,
-      situation: "3のマスが違う",
+      situation: "3は右上が正しい",
     },
   },
 } as const satisfies Record<string, NumberSnakeExampleDefinition>;
@@ -120,22 +120,26 @@ export const fittingExample = {
 export const neighboringExamples = {
   enough: {
     ...createFigure(["1 2 .", ". 4 8", "6 . 9"]),
-    hints: [{ type: "press", cellIndex: 3 }],
+    hints: [],
     topic: { type: "neighboring", number: 6 },
   },
   short: {
     ...createFigure(["1 2 .", "6 . 9", ". 7 8"], ["1 2 4", "6 . 9", ". 7 8"]),
-    hints: [],
+    hints: [
+      { type: "press", cellIndex: 2 },
+      { type: "press", cellIndex: 4 },
+    ],
     topic: { type: "neighboring", number: 4 },
   },
 } as const satisfies Record<string, NumberSnakeExampleDefinition>;
 
 export const operationExamples = {
   place: {
-    ...createFigure(["1 . 3", "6 . 4", "7 . 9"]),
+    ...createFigure(["1 . 3", ". . 4", ". 8 9"]),
     hints: [
       { type: "select", number: 5 },
       { type: "press", cellIndex: 4 },
+      { type: "press", cellIndex: 3 },
     ],
   },
   traceToLarger: {
@@ -146,33 +150,30 @@ export const operationExamples = {
     ...createFigure([". 5 9", ". . 4", "1 . 3"]),
     hints: [{ type: "trace", cellIndices: [2, 4, 3, 0] }],
   },
-  placeToSmaller: {
-    ...createFigure(["1 . 3", ". . 4", ". 8 9"]),
+  pressNumbers: {
+    ...createFigure(["1 . 3", "6 . 4", ". . 9"], ["1 . 3", "6 5 4", ". . 9"]),
     hints: [
-      { type: "select", number: 7 },
-      { type: "press", cellIndex: 6 },
-      { type: "press", cellIndex: 3 },
       { type: "press", cellIndex: 4 },
-    ],
-  },
-  selectFromBoard: {
-    ...createFigure(["1 . 3", "6 5 4", ". . 9"]),
-    hints: [
       { type: "press", cellIndex: 3 },
-      { type: "press", cellIndex: 6 },
     ],
-  },
-  remove: {
-    ...createFigure(["1 . 3", "6 . 4", "7 . 9"], ["1 . 3", "6 5 4", "7 . 9"]),
-    hints: [{ type: "press", cellIndex: 4 }],
   },
 } as const satisfies Record<string, NumberSnakeExampleDefinition>;
 
-/** `steps` は、`start` の数字を小さい順に置いた後に押すマス。 */
+export type NumberSnakeCorrectionStep =
+  | { type: "press"; cellIndex: number }
+  | { type: "undo" };
+
+/** `steps` は、`start` の数字を小さい順に置いた後の操作。 */
 export type NumberSnakeCorrectionFlow = {
   start: NumberSnakeFigure;
-  steps: readonly number[];
+  steps: readonly NumberSnakeCorrectionStep[];
 };
+
+function pressCells(
+  ...cellIndices: readonly number[]
+): NumberSnakeCorrectionStep[] {
+  return cellIndices.map((cellIndex) => ({ type: "press", cellIndex }));
+}
 
 /** どの流れも、4を置いたばかりの同じ盤面から始める。 */
 const correctionStart = createFigure(
@@ -181,10 +182,18 @@ const correctionStart = createFigure(
 );
 
 export const correctionFlows = {
-  moved: { start: correctionStart, steps: [1, 3] },
-  movedTogether: { start: correctionStart, steps: [1, 4, 6, 3] },
-  returned: { start: correctionStart, steps: [1, 1] },
-  movedAtOnce: { start: correctionStart, steps: [7, 5] },
+  moved: { start: correctionStart, steps: pressCells(1, 3) },
+  movedTogether: { start: correctionStart, steps: pressCells(1, 4, 6, 3) },
+  returned: { start: correctionStart, steps: pressCells(1, 1) },
+  movedAtOnce: { start: correctionStart, steps: pressCells(7, 5) },
+  undoneAndReturned: {
+    start: correctionStart,
+    steps: [{ type: "undo" }, { type: "undo" }, ...pressCells(4)],
+  },
+  undoneAndMoved: {
+    start: correctionStart,
+    steps: [{ type: "undo" }, { type: "undo" }, ...pressCells(5)],
+  },
 } as const satisfies Record<string, NumberSnakeCorrectionFlow>;
 
 const goalFigure = createFigure(

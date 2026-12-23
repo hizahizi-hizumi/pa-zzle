@@ -2,14 +2,13 @@ import type { ReactNode } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { listUnplacedNumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
 import type { NumberSnakeExampleHintMark } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 import { describeNumberSnakeExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-caption";
 import type { NumberSnakeExampleDefinition } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import {
+  EXAMPLE_PAD_WIDTH,
   getExampleBoardWidth,
-  getExamplePadWidth,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-size";
 import { ExampleCaption } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample/ExampleCaption";
 import { useTouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/use-touchable-example";
@@ -30,19 +29,20 @@ function renderCellHints(
     return undefined;
   }
   return new Map([
-    ...mark.followingCellIndices.map(
-      (cellIndex) =>
-        [
-          cellIndex,
-          <HowToPlayPressHint
-            key={cellIndex}
-            frame="inside"
-            outline="round"
-            pointer="none"
-            ground="light"
-          />,
-        ] as const,
-    ),
+    ...(mark.followingCellIndex === null
+      ? []
+      : [
+          [
+            mark.followingCellIndex,
+            <HowToPlayPressHint
+              key={mark.followingCellIndex}
+              frame="inside"
+              outline="round"
+              pointer="none"
+              ground="light"
+            />,
+          ] as const,
+        ]),
     ...(mark.pressCellIndex === null
       ? []
       : [
@@ -123,13 +123,7 @@ export function TouchableExample({
             />
           </div>
           {padShown && (
-            <div
-              style={{
-                width: getExamplePadWidth(
-                  listUnplacedNumberSnakeNumbers(board.givens).length,
-                ),
-              }}
-            >
+            <div style={{ width: EXAMPLE_PAD_WIDTH }}>
               <NumberSnakeNumberPad
                 board={board}
                 numbers={numbers}

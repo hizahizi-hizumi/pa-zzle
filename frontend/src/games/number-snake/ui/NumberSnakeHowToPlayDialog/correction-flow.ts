@@ -1,11 +1,16 @@
+import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import { decidePendingNumberSnakeNumbers } from "@/games/number-snake/session/placement-judgments";
-import type { NumberSnakeSession } from "@/games/number-snake/session/session";
+import {
+  type NumberSnakeSession,
+  undoNumberSnakeSession,
+} from "@/games/number-snake/session/session";
 import {
   createNumberSnakeExampleSession,
   operateNumberSnakeExample,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 import type {
   NumberSnakeCorrectionFlow,
+  NumberSnakeCorrectionStep,
   NumberSnakeFigure,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 
@@ -19,10 +24,29 @@ export type NumberSnakeCorrectionFigure = {
   correctionCount: number;
 };
 
-/** この盤面のまま次へ進んだときの、置き直しの回数。 */
+function operate(
+  session: NumberSnakeSession,
+  step: NumberSnakeCorrectionStep,
+): NumberSnakeSession {
+  return step.type === "undo"
+    ? undoNumberSnakeSession(session)
+    : operateNumberSnakeExample(session, step);
+}
+
+/** この盤面のまま次の数字を置いたときの、置き直しの回数。 */
 function countCorrections({ judgments, problem }: NumberSnakeSession): number {
   return decidePendingNumberSnakeNumbers(judgments, problem.board.size)
     .correctionCount;
+}
+
+/** `numbers` にあった数字のうち、`other` では無くなっているマス。 */
+function listCellsMissingFrom(
+  numbers: NumberSnakeNumbers,
+  other: NumberSnakeNumbers,
+): number[] {
+  return numbers.flatMap((number, cellIndex) =>
+    number !== null && other[cellIndex] === null ? [cellIndex] : [],
+  );
 }
 
 export function playNumberSnakeCorrectionFlow({
@@ -30,26 +54,27 @@ export function playNumberSnakeCorrectionFlow({
   steps,
 }: NumberSnakeCorrectionFlow): NumberSnakeCorrectionFigure {
   const startSession = createNumberSnakeExampleSession(start);
-  const endSession = steps.reduce(
-    (session, cellIndex) =>
-      operateNumberSnakeExample(session, { type: "press", cellIndex }),
-    startSession,
+  const sessions = [startSession];
+  for (const step of steps) {
+    sessions.push(operate(sessions.at(-1) ?? startSession, step));
+  }
+  const endSession = sessions.at(-1) ?? startSession;
+  const removed = sessions.reduce((fewest, session) =>
+    session.puzzleState.filter(Boolean).length <
+    fewest.puzzleState.filter(Boolean).length
+      ? session
+      : fewest,
   );
-  const removalCount = steps.length / 2;
   const { board } = start;
   return {
-    frames: [
-      {
-        board,
-        numbers: startSession.puzzleState,
-        operatedCellIndices: steps.slice(0, removalCount),
-      },
-      {
-        board,
-        numbers: endSession.puzzleState,
-        operatedCellIndices: steps.slice(removalCount),
-      },
-    ],
+    frames: [startSession, endSession].map(({ puzzleState }) => ({
+      board,
+      numbers: puzzleState,
+      operatedCellIndices: listCellsMissingFrom(
+        puzzleState,
+        removed.puzzleState,
+      ),
+    })),
     correctionCount:
       countCorrections(endSession) - countCorrections(startSession),
   };

@@ -57,7 +57,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
     text: "置いた数字を/全部外して/最初から見えている数字だけの/盤面に/戻します。",
-    note: "時間と/置き直しの回数は/そのままです。",
   },
   {
     item: playMenuOperationItems.replay,
@@ -66,7 +65,7 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの/別の問題に/変えます。",
+    text: "同じレベルの別の問題に/変えます。",
   },
 ];
 
@@ -78,20 +77,22 @@ const arrowKeyLabels = {
 } as const satisfies Record<NumberSnakeArrowKeyMove["key"], string>;
 
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "盤面と/下の数字へ/進みます。" },
+  { keys: ["Tab"], description: "盤面と/並んだ数字の間を/移ります。" },
   {
     keys: numberSnakeArrowKeys.map(({ key }) => arrowKeyLabels[key]),
-    description: "マスを/選びます。/下の数字は/←→で/選びます。",
+    description:
+      "盤面では/隣のマスへ/移ります。/並んだ数字では/←→で/置く数字を/選びます。",
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスか/数字を/押します。",
+    description:
+      "今いるマスを/押します。/空いているマスなら/選んだ数字を/置けます。",
   },
 ];
 
 const scoreLeads = {
-  speed: `問題ごとの/基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${NUMBER_SNAKE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
-  accuracy: `${NUMBER_SNAKE_SCORE_MAXIMUMS.accuracy}点から/引いていきます。/0点より/下には/なりません。`,
+  speed: `問題ごとの基準時間/以内なら/満点です。/超えると/点が/下がります。/基準時間の${NUMBER_SNAKE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
+  accuracy: `${NUMBER_SNAKE_SCORE_MAXIMUMS.accuracy}点から/始めて/置き直すたびに/点が/下がります。/0点より/下には/なりません。`,
 } as const satisfies Record<keyof typeof NUMBER_SNAKE_SCORE_MAXIMUMS, string>;
 
 const correctionExamples = [
@@ -113,7 +114,20 @@ const correctionExamples = [
   {
     flow: correctionFlows.movedAtOnce,
     step: "外して/置く",
-    caption: "置いたばかりの数字を/別のマスに/移す",
+    caption: "ほかの数字を/置く前に/別のマスに/置く",
+  },
+];
+
+const undoCorrectionExamples = [
+  {
+    flow: correctionFlows.undoneAndReturned,
+    step: `${undo}/2回で/置く`,
+    caption: "戻した数字を/同じマスに/置く",
+  },
+  {
+    flow: correctionFlows.undoneAndMoved,
+    step: `${undo}/2回で/置く`,
+    caption: "戻した数字を/別のマスに/置く",
   },
 ];
 
@@ -121,7 +135,7 @@ const scoreRows = {
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="置く数字が/多い問題と/先を読む所が/多い問題ほど/長くなります。"
+      text="置く数字が/多い問題ほど/長くなります。/先まで/考えないと/決まらない数字が/多い問題も/長くなります。"
     />
   ),
   accuracy: (
@@ -129,12 +143,13 @@ const scoreRows = {
       <HowToPlayScoreRow
         measure={NUMBER_SNAKE_CORRECTION_LABEL}
         deduction={`1回 −${NUMBER_SNAKE_CORRECTION_PENALTY}点`}
-        text="前に置いた数字を/別のマスに/置き直した/回数です。/2つの数字を/入れ替えたときは/1回です。"
+        text="前に置いた数字を/別のマスに/置き直すと/1回と/数えます。/つながった数字を/まとめて/置き直しても/2つの数字を/入れ替えても/1回です。/つながった数字の間に/最初から見えている数字が/あるときは/分けて/数えます。"
         figure={<CorrectionExamples examples={correctionExamples} />}
       />
       <HowToPlayScoreRow
         measure={`${undo}・${restart}`}
-        text="使っても/点は/下がりません。/それまでの/置き直しの回数は/減りません。"
+        text="使っただけでは/点は/下がりません。/戻した数字を/前と別のマスに/置くと/置き直しに/数えます。"
+        figure={<CorrectionExamples examples={undoCorrectionExamples} />}
       />
     </>
   ),
@@ -148,12 +163,12 @@ const scoreItems = Object.entries(NUMBER_SNAKE_SCORE_MAXIMUMS) as [
 function ignorePress() {}
 
 const reading = (
-  <HowToPlaySection title="解き方の/コツ">
+  <HowToPlaySection title="解き方のコツ">
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="数字の/入るマスが/決まらないときは/空いているマスに/入る数字を/探します。"
-        note="下の盤面の/3と4と7は/入りそうなマスが/2つずつあります。/右上のマスに/入る数字は/3だけです。"
+        text="数字を/どのマスに/入れるか/決まらないときは/空いているマスを/1つ見て/そこに/入る数字を/探します。"
+        note="下の盤面では/3と4と7を/置けるマスが/2つずつ/あります。"
         arrangement="stacked"
         examples={<TouchableExample example={fittingExample} />}
       />
@@ -161,8 +176,8 @@ const reading = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="途中の数字の隣には/前の数字と/次の数字を入れる/2マスが/要ります。"
-        note="道は/1つのマスを/1度だけ/通ります。"
+        text="1と/最後の数字のほかは/前の数字と/次の数字の/両方と/隣り合います。/その2つを入れる2マスを/隣に/残します。"
+        note="右の盤面の右上の角は/行き止まりです。/隣の空きが/真ん中の1マスだけなので/4を/入れると/先へ/続きません。"
         examples={
           <>
             <TouchableExample example={neighboringExamples.enough} />
@@ -179,8 +194,8 @@ const placing = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="下の数字を/選んで/空いているマスを/押すと/置けます。/置くと/次の数字に/進みます。"
-        note="選んでいる数字の/前後でいちばん近い数字に/輪が/付きます。"
+        text="並んだ数字を/押すと/選べます。/空いているマスを/押すと/選んだ数字を/置けます。/1つ置くと/続けて/次の数字を/置けます。"
+        note="1つ大きい数字が/もう盤面にあれば/1つ小さい数字へ/続きます。/7を/置くと/次は/6です。/並んだ数字が/はみ出しているときは/横へ/送れます。"
         arrangement="stacked"
         examples={
           <TouchableExample example={operationExamples.place} padShown />
@@ -190,8 +205,8 @@ const placing = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="数字のあるマスから/なぞると/続く数字を/順に/置けます。/大きい数字から/小さい数字へも/なぞれます。"
-        note="なぞったまま/指を戻すと/その分が/外れます。"
+        text="数字のあるマスから/空いているマスへ/なぞると/続く数字を/順に/置けます。/大きくなる順だけでなく/小さくなる順にも/置けます。"
+        note="空いているマスから/なぞると/選んだ数字から/順に/置けます。/指を/離さずに/来た道を/戻ると/戻った分の数字が/外れます。"
         examples={
           <>
             <TouchableExample
@@ -209,36 +224,11 @@ const placing = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="大きい数字から/順に/置くこともできます。/7を/置くと/6・5と/小さい方へ/進みます。"
+        text="置いた数字を/押すと/外れます。/最初から/見えている数字を/押すと/その先の数字を/選べます。"
+        note="選んだ数字と/盤面で/その前後に来る数字に/輪が/付きます。/7を/選ぶと/盤面の6と9にも/付きます。"
         arrangement="stacked"
         examples={
-          <TouchableExample
-            example={operationExamples.placeToSmaller}
-            padShown
-          />
-        }
-      />
-    </li>
-    <li>
-      <HowToPlayRule
-        headingLevel={4}
-        text="最初から/見えている数字を/押すと/その先の/まだ置いていない数字を/選べます。"
-        arrangement="stacked"
-        examples={
-          <TouchableExample
-            example={operationExamples.selectFromBoard}
-            padShown
-          />
-        }
-      />
-    </li>
-    <li>
-      <HowToPlayRule
-        headingLevel={4}
-        text="置いた数字を/押すと/外れます。"
-        arrangement="stacked"
-        examples={
-          <TouchableExample example={operationExamples.remove} padShown />
+          <TouchableExample example={operationExamples.pressNumbers} padShown />
         }
       />
     </li>
@@ -261,7 +251,7 @@ export function NumberSnakeHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="続く数字を/縦・横・斜めの/どれかで/隣り合わせます。"
+            text="続く数字が/縦・横・斜めのどれかで/隣り合うように/入れます。"
             examples={
               <>
                 <TouchableExample example={linkedExamples.connected} />
@@ -270,7 +260,7 @@ export function NumberSnakeHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="全部のマスに/1から/最後の数字までを/1つずつ/入れます。"
+            text="全部のマスに/数字を/1つずつ/入れます。/9マスの盤面なら/1から9までを/入れます。"
             examples={
               <>
                 <TouchableExample example={filledExamples.unfilled} />
@@ -279,13 +269,13 @@ export function NumberSnakeHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="道は/斜めに/交わっても/つながります。"
+            text="道が/斜めに/交わるように/数字を/つなぐことも/できます。"
             arrangement="stacked"
             examples={<TouchableExample example={crossedExample} />}
           />
           <HowToPlayRule
-            text="続く数字が/離れたときだけ/赤くなります。"
-            note="間の数字が/まだ無いときと/マスを/間違えただけのときは/赤くなりません。"
+            text="続く数字を/離れたマスに/置くと/両方の数字が/赤くなります。"
+            note="間の数字を/まだ置いていないときは/赤くなりません。/正しいマスでなくても/続く数字と/隣り合っていれば/赤くなりません。"
             examples={
               <>
                 <TouchableExample example={reddenedExamples.unplaced} />
@@ -299,7 +289,10 @@ export function NumberSnakeHowToPlayDialog({
       operations={
         <>
           {placing}
-          <HowToPlaySection title="やり直し">
+          <HowToPlaySection
+            title="やり直し"
+            lead={`「${undo}」と/「${restart}」を/使っても/時間と/置き直しの回数は/そのままです。`}
+          >
             <HowToPlayOperationRow
               visual={
                 <span aria-hidden="true" inert className="flex">
@@ -307,7 +300,7 @@ export function NumberSnakeHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」を/押すと/1つ前の盤面に/戻ります。`}
-              note="なぞって置いた数字は/まとめて/戻ります。/時間と/置き直しの回数は/そのままです。"
+              note="なぞって置いた数字は/1回で/まとめて/外れます。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

@@ -1,3 +1,7 @@
+import {
+  parseNumberSnakeBoard,
+  parseNumberSnakeNumbers,
+} from "@/games/number-snake/puzzle/board";
 import { playNumberSnakeCorrectionFlow } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/correction-flow";
 import { hasSeparatedNumberSnakeNumbers } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 import { correctionFlows } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
@@ -7,7 +11,13 @@ describe("playNumberSnakeCorrectionFlow", () => {
     ["前に置いた数字を別のマスに置き直す", correctionFlows.moved, 1],
     ["つながった数字をまとめて置き直す", correctionFlows.movedTogether, 1],
     ["外した数字を同じマスに戻す", correctionFlows.returned, 0],
-    ["置いたばかりの数字を別のマスに移す", correctionFlows.movedAtOnce, 0],
+    ["ほかの数字を置く前に別のマスに置く", correctionFlows.movedAtOnce, 0],
+    [
+      "待ったで戻した数字を同じマスに置く",
+      correctionFlows.undoneAndReturned,
+      0,
+    ],
+    ["待ったで戻した数字を別のマスに置く", correctionFlows.undoneAndMoved, 1],
   ] as const;
 
   test.each(countCases)(
@@ -40,6 +50,41 @@ describe("playNumberSnakeCorrectionFlow", () => {
     expect(separated).toEqual([]);
   });
 
+  const endCases = [
+    ["置き直した", correctionFlows.moved, "1..23..49"],
+    ["まとめて置き直した", correctionFlows.movedTogether, "1..2..349"],
+    ["同じマスに戻した", correctionFlows.returned, "12..3..49"],
+    ["すぐ別のマスに置いた", correctionFlows.movedAtOnce, "12..34..9"],
+    ["待ったの後に戻した", correctionFlows.undoneAndReturned, "12..3...9"],
+    ["待ったの後に変えた", correctionFlows.undoneAndMoved, "12...3..9"],
+  ] as const;
+
+  test.each(endCases)(
+    "%s流れの終わりのコマの数字を並べること",
+    (_, flow, expected) => {
+      const { frames } = playNumberSnakeCorrectionFlow(flow);
+
+      expect(
+        frames
+          .at(-1)
+          ?.numbers.map((number) => number ?? ".")
+          .join(""),
+      ).toBe(expected);
+    },
+  );
+
+  test("間に最初から見えている数字があると、まとめて置き直しても別々に数えること", () => {
+    const { correctionCount } = playNumberSnakeCorrectionFlow({
+      start: {
+        board: parseNumberSnakeBoard(["1 . .", "3 . .", ". . 9"]),
+        numbers: parseNumberSnakeNumbers(["1 2 .", "3 . 5", "4 . 9"]),
+      },
+      steps: [6, 1, 4, 7].map((cellIndex) => ({ type: "press", cellIndex })),
+    });
+
+    expect(correctionCount).toBe(2);
+  });
+
   test("始めの姿では外すマスを、終わりの姿では置いたマスを示すこと", () => {
     const { frames } = playNumberSnakeCorrectionFlow(
       correctionFlows.movedTogether,
@@ -49,7 +94,7 @@ describe("playNumberSnakeCorrectionFlow", () => {
       frames.map(({ operatedCellIndices }) => operatedCellIndices),
     ).toEqual([
       [1, 4],
-      [6, 3],
+      [3, 6],
     ]);
   });
 });

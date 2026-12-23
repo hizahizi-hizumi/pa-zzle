@@ -23,24 +23,14 @@ function operateAll(
 describe("操作のタブの例", () => {
   const resultCases = [
     [
-      "数字を選んでマスを押す例",
+      "数字を選んで続けて置く例",
       operationExamples.place,
-      { placed: { 4: 5 }, selectedNumber: 8 },
+      { placed: { 4: 5, 3: 6 }, selectedNumber: 7 },
     ],
     [
-      "大きい数字から置く例",
-      operationExamples.placeToSmaller,
-      { placed: { 6: 7, 3: 6, 4: 5 }, selectedNumber: 2 },
-    ],
-    [
-      "見えている数字から選ぶ例",
-      operationExamples.selectFromBoard,
-      { placed: { 6: 7 }, selectedNumber: 8 },
-    ],
-    [
-      "外す例",
-      operationExamples.remove,
-      { placed: { 4: null }, selectedNumber: 5 },
+      "置いた数字と見えている数字を押す例",
+      operationExamples.pressNumbers,
+      { placed: { 4: null }, selectedNumber: 7 },
     ],
   ] as const;
 
@@ -58,6 +48,26 @@ describe("操作のタブの例", () => {
       expect(session.selectedNumber).toBe(selectedNumber);
     },
   );
+
+  test("1つ大きい数字が盤面にある7を置くと、1つ小さい6へ続くこと", () => {
+    const session = operateAll(operationExamples.place, [
+      { type: "select", number: 7 },
+      { type: "press", cellIndex: 6 },
+    ]);
+
+    expect(session.selectedNumber).toBe(6);
+  });
+
+  test("空いているマスからなぞると、選んだ数字から順に置くこと", () => {
+    const session = operateAll(operationExamples.place, [
+      { type: "select", number: 5 },
+      { type: "beginTrace", cellIndices: [4, 3, 6] },
+    ]);
+
+    expect(
+      [4, 3, 6].map((cellIndex) => session.puzzleState[cellIndex]),
+    ).toEqual([5, 6, 7]);
+  });
 
   const traceCases = [
     ["小さい数字から", operationExamples.traceToLarger, [1, 2, 3, 4]],
@@ -97,13 +107,13 @@ describe("findNumberSnakeExampleHintMark", () => {
   const { place, traceToLarger } = operationExamples;
 
   test("操作が進むと次に押す所へ移り、見せ終えると消えること", () => {
-    const marks = [0, 1, 2].map((count) => {
+    const marks = [0, 1, 2, 3].map((count) => {
       const session = operateAll(place, place.hints.slice(0, count));
       const mark = findNumberSnakeExampleHintMark(place, session, false);
       return mark && [mark.pressNumber, mark.pressCellIndex];
     });
 
-    expect(marks).toEqual([[5, null], [null, 4], null]);
+    expect(marks).toEqual([[5, null], [null, 4], [null, 3], null]);
   });
 
   test("見せる操作と違うマスに置くと消えること", () => {
@@ -113,12 +123,12 @@ describe("findNumberSnakeExampleHintMark", () => {
   });
 
   const tracedCases = [
-    ["なぞって", true, { pressCellIndex: 4, followingCellIndices: [5, 2] }],
+    ["なぞって", true, { pressCellIndex: 4, followingCellIndex: 5 }],
     ["押して", false, null],
   ] as const;
 
   test.each(tracedCases)(
-    "なぞる例で%s2を置いた後は、なぞったときだけ続きのマスを示すこと",
+    "なぞる例で%s2を置いた後は、なぞったときだけ次のマスを示すこと",
     (_, traced, expected) => {
       const session = operateAll(traceToLarger, [
         { type: "beginTrace", cellIndices: [0, 4] },

@@ -8,15 +8,8 @@ export function getExampleBoardWidth(size: number): string {
   return `${size * EXAMPLE_CELL_PX}px`;
 }
 
-/** 数字の欄の、数字1つの幅・数字の間・左右の余白。`NumberSnakeNumberPad` の並べ方と同じ値。 */
-const PAD_NUMBER_PX = 44;
-const PAD_GAP_PX = 4;
-const PAD_PADDING_PX = 16;
-
-/** 始めの数字がちょうど収まる幅。置いて減っても、本番と同じく欄の幅は変えない。 */
-export function getExamplePadWidth(numberCount: number): string {
-  return `${numberCount * (PAD_NUMBER_PX + PAD_GAP_PX) - PAD_GAP_PX + PAD_PADDING_PX}px`;
-}
+/** 数字の欄の幅。数字が4つ並び、置いて減っても変えない。 */
+export const EXAMPLE_PAD_WIDTH = "216px";
 
 export function getFlowBoardWidth(size: number): string {
   return `${size * FLOW_CELL_PX}px`;
