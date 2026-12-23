@@ -6,6 +6,7 @@ import {
   getOnlyCellIndex,
   hasAtMostOneCell,
   NO_CELLS,
+  splitCells,
 } from "@/games/number-snake/problem/generation/cell-mask";
 import type { NumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 
@@ -99,10 +100,10 @@ function hasSeparatedPair(grid: CellGrid, pathCells: PathCells): boolean {
 }
 
 /**
- * まだ置いていない順番ごとに、両側の置いてある数字から空きマスを通って届くマスを読む。
+ * まだ置いていない順番ごとに、両側の置いてある数字から空きマスを通って届くマスを、何歩で届くかだけで読む。
  * 道がつながらない所か、置いてあるのに離れている続く数字があれば `null`。
  */
-export function readCandidates(
+export function readReachableCandidates(
   grid: CellGrid,
   { pathCells, emptyCells }: ReadingState,
 ): Candidates | null {
@@ -129,6 +130,78 @@ export function readCandidates(
     }
   }
   return candidates;
+}
+
+/** `cell` に置いたとき、前と後ろの数字に別々のマスが残るか。 */
+function hasSeparateExits(
+  neighborCells: CellMask,
+  previousCells: CellMask,
+  nextCells: CellMask,
+): boolean {
+  const entries = neighborCells & previousCells;
+  const exits = neighborCells & nextCells;
+  return (
+    entries !== NO_CELLS &&
+    exits !== NO_CELLS &&
+    (entries !== exits || !hasAtMostOneCell(entries))
+  );
+}
+
+/**
+ * 行き止まりのマスを除く。途中の数字は前と後ろに別々のマスが要るので、来たマスへ戻るしかないマスには入らない。
+ * 1つ除くと隣の数字の入れるマスも減るので、変わらなくなるまで続ける。入れるマスの無い数字ができれば `null`。
+ */
+function excludeDeadEnds(
+  grid: CellGrid,
+  { pathCells }: ReadingState,
+  candidates: Candidates,
+): Candidates | null {
+  const passable = new Map(candidates);
+  for (const { before, after } of listPathGaps(pathCells)) {
+    // 間が2つまでなら、前か後ろが置いてあるので、同じマスを取り合わない。
+    if (after - before - 1 < 3) {
+      continue;
+    }
+    const cellsOf = (order: PathOrder): CellMask =>
+      order === before || order === after
+        ? getCellMask(grid, pathCells[order] ?? -1)
+        : (passable.get(order) ?? NO_CELLS);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let order = before + 1; order < after; order += 1) {
+        const cells = cellsOf(order);
+        const previousCells = cellsOf(order - 1);
+        const nextCells = cellsOf(order + 1);
+        const remaining = splitCells(cells)
+          .filter((cell) =>
+            hasSeparateExits(
+              grid.neighborMasks[getOnlyCellIndex(grid, cell)] ?? NO_CELLS,
+              previousCells,
+              nextCells,
+            ),
+          )
+          .reduce((mask, cell) => mask | cell, NO_CELLS);
+        if (remaining === NO_CELLS) {
+          return null;
+        }
+        if (remaining !== cells) {
+          passable.set(order, remaining);
+          changed = true;
+        }
+      }
+    }
+  }
+  return passable;
+}
+
+/** 届くマスから行き止まりのマスを除いた、まだ置いていない順番ごとの入れるマス。行き詰まれば `null`。 */
+export function readCandidates(
+  grid: CellGrid,
+  state: ReadingState,
+): Candidates | null {
+  const reachable = readReachableCandidates(grid, state);
+  return reachable && excludeDeadEnds(grid, state, reachable);
 }
 
 export type CandidateCoverage = {
@@ -179,7 +252,7 @@ export function readCellDecisions(
   return decisions;
 }
 
-/** 数字の読みとマスの読みを1回ずつ当てて、決まる所を全部集める。食い違えば `null`。 */
+/** 入れるマスが1つだけの数字と、入る数字が1つだけのマスを全部集める。食い違えば `null`。 */
 export function readBasicDecisions(
   candidates: Candidates,
 ): Map<PathOrder, CellMask> | null {
@@ -197,7 +270,7 @@ export function readBasicDecisions(
   return decisions;
 }
 
-/** 見て分かる行き詰まり（道が切れる・続く数字が離れる・どの数字も入らないマスがある）が無ければ候補を返す。 */
+/** 見て分かる行き詰まり（道が切れる・続く数字が離れる・行き止まりを避けて入れるマスの無い数字か、どの数字も入らないマスがある）が無ければ候補を返す。 */
 export function readOpenCandidates(
   grid: CellGrid,
   state: ReadingState,

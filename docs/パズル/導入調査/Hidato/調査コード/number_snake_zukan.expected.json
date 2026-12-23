@@ -189,6 +189,13 @@
    "longest": 3
   },
   {
+   "level": 2,
+   "number": 13,
+   "side": 6,
+   "shown": 18,
+   "longest": 3
+  },
+  {
    "level": 3,
    "number": 0,
    "side": 6,
@@ -271,6 +278,20 @@
    "side": 7,
    "shown": 22,
    "longest": 5
+  },
+  {
+   "level": 3,
+   "number": 20,
+   "side": 6,
+   "shown": 15,
+   "longest": 6
+  },
+  {
+   "level": 3,
+   "number": 23,
+   "side": 7,
+   "shown": 17,
+   "longest": 7
   },
   {
    "level": 4,
@@ -358,9 +379,23 @@
   },
   {
    "level": 4,
-   "number": 13,
+   "number": 16,
+   "side": 7,
+   "shown": 17,
+   "longest": 8
+  },
+  {
+   "level": 4,
+   "number": 20,
+   "side": 7,
+   "shown": 16,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 31,
    "side": 8,
-   "shown": 24,
+   "shown": 25,
    "longest": 5
   },
   {
@@ -449,10 +484,10 @@
   },
   {
    "level": 5,
-   "number": 36,
+   "number": 13,
    "side": 8,
-   "shown": 25,
-   "longest": 5
+   "shown": 22,
+   "longest": 8
   },
   {
    "level": 5,

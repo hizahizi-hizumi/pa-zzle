@@ -11,6 +11,12 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
+function getMedian(values: readonly number[]): number {
+  return values.toSorted((left, right) => left - right)[
+    Math.floor(values.length / 2)
+  ]!;
+}
+
 describe("問題集", () => {
   const pooledByDifficulty = difficulties.map((difficulty) =>
     listNumberSnakePoolEntries(difficulty).map((entry) =>
@@ -54,6 +60,30 @@ describe("問題集", () => {
       ),
     ).toBe(true);
   });
+
+  const readingCases = [
+    ["すぐ行き詰まる仮置き", "immediateContradictionCount"],
+    ["先をたどる仮置き", "lookaheadCount"],
+  ] as const;
+
+  test.each(readingCases)(
+    "同じレベルでは、広い盤面ほど%sの回数の中央値が下がらないこと",
+    (_, key) => {
+      const mediansBySize = pooledByDifficulty.map((pooled) =>
+        [...Map.groupBy(pooled, ({ problem }) => problem.board.size)]
+          .sort(([left], [right]) => left - right)
+          .map(([, group]) =>
+            getMedian(group.map(({ workload }) => workload[key])),
+          ),
+      );
+
+      expect(mediansBySize).toEqual(
+        mediansBySize.map((medians) =>
+          medians.toSorted((left, right) => left - right),
+        ),
+      );
+    },
+  );
 
   test("全難易度を通して同じ問題 ID を含まないこと", () => {
     const problemIds = difficulties.flatMap(listNumberSnakePoolProblemIds);

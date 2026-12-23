@@ -33,6 +33,9 @@ VARIANTS = {
     "候補4つまでの数字だけ仮置きする": {"alts": 3},
     "1か所ずつ決める": {"one": 1},
     "2つの数字が2マスを分け合う読みを足す": {"pair": 1},
+    "3つの数字が3マスを使い切る読みを足す": {"triple": 1},
+    "2マスに入る数字が同じ2つだけの読みを足す": {"two": 1},
+    "行き止まりのマスを、置く数字を決める読みで見ない": {"no_exit": 1},
 }
 
 
@@ -57,13 +60,14 @@ def measure(job):
              gen=t1 - t0, readtime=t2 - t1, path=path, given=given)
     f["seq"] = [e["stage"] for e in log]
     f["stallkinds"] = [[e["depth"], e["load"], e["kinds"], e["spots"], e["open"]] for e in log if e["stage"] >= 3]
-    f["numonly"] = read(board, given, {"no_cell": 1, "depth": -1})[1] == 0
     f["near3"] = read(board, given, {"near": 3, "depth": -1})[1] == 0
     rng = Rand(f"naive:{job}")
-    f["var"] = {}
+    f["var"], f["adopted"] = {}, {}
     for name, o in VARIANTS.items():
         o = dict(o, one=rng) if "one" in o else o
         f["var"][name] = essence(*read(board, given, o))
+        g = facts(board, given, o)
+        f["adopted"][name] = kind_of(g) if g else "不能"
     if not left:
         assert read_answer(board, given, log) == path
         f["held"] = held(board, given, log)
@@ -242,7 +246,7 @@ def top_held(f):
 
 
 def plan_reads(f, e):
-    return (1 if f["numonly"] else 2) if e[0] < 0 else min(e[0] + 3, 5)
+    return (1 if (f["cellreads"] == 0) else 2) if e[0] < 0 else min(e[0] + 3, 5)
 
 
 def plan_scale(f, e):
@@ -269,13 +273,13 @@ def plan_entry(f, e):
 
 def plan_count(f, e):
     if e[0] < 0:
-        return 1 if f["numonly"] else 2
+        return 1 if (f["cellreads"] == 0) else 2
     return 3 if e[2] == 0 else 4 if e[2] <= 2 else 5
 
 
 def plan_contest(f, e):
     if e[0] < 0:
-        return 1 if f["numonly"] else 2
+        return 1 if (f["cellreads"] == 0) else 2
     if e[2] == 0:
         return 3
     x = sum(1 for d, _, kinds, _, _ in f["stallkinds"] if d >= 1 and "gap" in kinds)
@@ -284,7 +288,7 @@ def plan_contest(f, e):
 
 def plan_adopted(f, e):
     held_ = top_held(f)
-    return kind_of({"now": e[1] - e[2], "ahead": e[2], "held": held_, "numbers": f["numonly"],
+    return kind_of({"now": e[1] - e[2], "ahead": e[2], "held": held_, "cells": f["cellreads"],
                     "longest": f["long"], "entry": f["entry"], "ordered": f["order"] == 1})
 
 
@@ -321,14 +325,19 @@ def cmd_plans(folder):
     for name, plan in PLANS.items():
         table(rows, plan, name)
         base = [(f, plan(f, [f["depth"], f["stalls"], f["s1"], f["s2"], 0])) for f in rows if not f["left"]]
-        if plan in (plan_reads, plan_count):
+        if plan in (plan_reads, plan_count, plan_adopted):
             for v in VARIANTS:
                 moved = Counter()
                 for f, level in base:
-                    new = plan(f, f["var"][v]) if f["var"][v] else "不能"
+                    if plan is plan_adopted:  # 頭に置く数も、その数え方で測り直す
+                        new = f["adopted"][v]
+                    else:
+                        new = plan(f, f["var"][v]) if f["var"][v] else "不能"
                     if new != level:
                         moved[level, new] += 1
-                print(f"    数え方: {v} 変わる {sum(moved.values()) / len(base):.3f} {dict(moved)}")
+                tops = sum(level == 5 for _, level in base)
+                print(f"    数え方: {v} 変わる {sum(moved.values()) / len(base):.3f}"
+                      f" L5 のうち {sum(n for (old, _), n in moved.items() if old == 5) / max(1, tops):.3f} {dict(moved)}")
     for n in ("7x7", "7x7wall0.1", "7x7wall0.2", "7x7wall0.3"):
         table(load(folder, n), plan_count, "E " + n)
 
@@ -513,7 +522,7 @@ def report(groups, full):
         ks = [x[2] for f in fs for x in f["stallkinds"] if x[0] >= 1] or [x[2] for f in fs for x in f["stallkinds"]]
         print("     理由", {k: round(mean(k in x for x in ks), 2) for k in ("cell", "gap", "own")} if ks else "-",
               "別の道が出る問題", round(mean(any("gap" in x[2] for x in f["stallkinds"]) for f in fs), 2),
-              "マスの読みが要る問題", round(mean(not f["numonly"] for f in fs), 2),
+              "マスの読みが要る問題", round(mean(f["cellreads"] > 0 for f in fs), 2),
               "2段以上", round(mean(f["s2"] > 0 for f in fs), 2),
               "ρ(先,置く数)", rho([f["s1"] for f in fs], [f["hidden"] for f in fs]),
               "ρ(先,頭)", rho([f["s1"] for f in fs], [top_held(f) for f in fs]),

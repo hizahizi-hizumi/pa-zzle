@@ -108,8 +108,13 @@ describe("assessNumberSnakeDifficulty", () => {
       "unlisted-combination",
     ],
     [
-      "マスの読みが1回要る 5×5",
+      "マスの読みが1回だけ要る 5×5",
       { ...basicReading, cellReadingCount: 1 },
+      "unlisted-combination",
+    ],
+    [
+      "マスの読みが2回要る 5×5",
+      { ...basicReading, cellReadingCount: 2 },
       "level-2",
     ],
     [
@@ -123,8 +128,23 @@ describe("assessNumberSnakeDifficulty", () => {
       "level-3",
     ],
     [
-      "先をたどる仮置きが2回で頭に3個の 7×7",
-      { size: 7, lookaheadCount: 2, maximumHeldNumberCount: 3 },
+      "仮に置くのが先をたどる2回だけの 7×7",
+      {
+        size: 7,
+        immediateContradictionCount: 0,
+        lookaheadCount: 2,
+        maximumHeldNumberCount: 3,
+      },
+      "unlisted-combination",
+    ],
+    [
+      "仮に置くのが合わせて3回で、先を2回たどり頭に3個の 7×7",
+      {
+        size: 7,
+        immediateContradictionCount: 1,
+        lookaheadCount: 2,
+        maximumHeldNumberCount: 3,
+      },
       "level-4",
     ],
     [
@@ -133,10 +153,25 @@ describe("assessNumberSnakeDifficulty", () => {
       "unlisted-combination",
     ],
     [
-      "先をたどる仮置きが3回で頭に3個",
-      { lookaheadCount: 3, maximumHeldNumberCount: 3 },
+      "仮に置くのが合わせて4回で、先を3回たどる",
+      {
+        immediateContradictionCount: 1,
+        lookaheadCount: 3,
+        maximumHeldNumberCount: 3,
+      },
+      "unlisted-combination",
+    ],
+    [
+      "仮に置くのが合わせて5回で、先を3回たどり頭に3個",
+      {
+        immediateContradictionCount: 2,
+        lookaheadCount: 3,
+        maximumHeldNumberCount: 3,
+      },
       "level-5",
     ],
+    ["先をたどる仮置きが6回", { lookaheadCount: 6 }, "level-5"],
+    ["先をたどる仮置きが7回", { lookaheadCount: 7 }, "unlisted-combination"],
     [
       "先をたどる仮置きが3回で頭に2個",
       { lookaheadCount: 3, maximumHeldNumberCount: 2 },

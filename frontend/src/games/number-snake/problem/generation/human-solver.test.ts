@@ -1,0 +1,55 @@
+import {
+  measureNumberSnakeEntryRatio,
+  traceNumberSnakeHumanSolve,
+} from "@/games/number-snake/problem/generation/human-solver";
+import { parseNumberSnakeBoard } from "@/games/number-snake/puzzle/board";
+
+describe("traceNumberSnakeHumanSolve", () => {
+  const cases = [
+    [
+      "前後の数字から入れるマスが1つに決まる盤面",
+      ["1 2 3", "6 . 4", "7 8 9"],
+      ["number-reading"],
+    ],
+    [
+      "歩数では届く角が、4には行き止まりになって決まる盤面",
+      [". 1 .", "6 . 2", "7 8 9"],
+      ["cell-reading"],
+    ],
+  ] as const;
+
+  test.each(cases)("%sを、いちばん軽い読みで解くこと", (_, rows, expected) => {
+    const solve = traceNumberSnakeHumanSolve(parseNumberSnakeBoard(rows));
+
+    expect(solve.status).toBe("solved");
+    expect(solve.steps.map(({ type }) => type)).toEqual(expected);
+  });
+
+  test("角と袋小路が行き止まりになることを見れば、先をたどらずに解ける盤面では、先をたどらないこと", () => {
+    const board = parseNumberSnakeBoard([
+      "10 .  14 .  16 .  23 .",
+      ".  12 .  17 .  20 .  .",
+      ".  .  64 63 62 .  25 .",
+      "52 .  7  .  60 .  .  26",
+      ".  .  .  .  57 .  .  30",
+      ".  49 .  1  2  .  .  .",
+      ".  47 44 4  .  39 36 .",
+      ".  .  .  .  .  .  .  .",
+    ]);
+
+    const { status, steps } = traceNumberSnakeHumanSolve(board);
+
+    expect(status).toBe("solved");
+    expect(steps.filter(({ type }) => type === "lookahead")).toEqual([]);
+  });
+});
+
+describe("measureNumberSnakeEntryRatio", () => {
+  test("解き始めの1回の読みで決まる数字の割合を返すこと", () => {
+    const board = parseNumberSnakeBoard(["1 2 3", "6 . 4", "7 8 9"]);
+
+    const entryRatio = measureNumberSnakeEntryRatio(board);
+
+    expect(entryRatio).toBe(1);
+  });
+});

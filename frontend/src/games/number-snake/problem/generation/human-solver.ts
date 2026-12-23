@@ -11,6 +11,7 @@ import {
   readCoverage,
   readNumberDecisions,
   readOpenCandidates,
+  readReachableCandidates,
 } from "@/games/number-snake/problem/generation/basic-reading";
 import {
   type CellGrid,
@@ -287,7 +288,9 @@ function findNextStep(
   state: ReadingState,
   candidates: Candidates,
 ): DecidedStep | "stuck" | "contradicted" {
-  const numberDecisions = readNumberDecisions(candidates);
+  const numberDecisions = readNumberDecisions(
+    readReachableCandidates(grid, state) ?? new Map(),
+  );
   if (numberDecisions.size > 0) {
     return {
       step: { type: "number-reading", decidedCount: numberDecisions.size },
@@ -295,7 +298,7 @@ function findNextStep(
     };
   }
 
-  const cellDecisions = readCellDecisions(candidates, readCoverage(candidates));
+  const cellDecisions = readBasicDecisions(candidates);
   if (cellDecisions === null) {
     return "contradicted";
   }
@@ -345,7 +348,11 @@ function toNumbers({ pathCells }: ReadingState): NumberSnakeNumbers {
 
 /**
  * 盤面の数字だけから、軽い読みを先に当てて解く。1つ手前までに消した候補は覚えておかない。
- * 読みは、数字の読み・マスの読み・仮に置くとすぐ行き詰まる読み・仮に置いた先をたどる読みの順。
+ * 読みは次の順で、同じ読みで決まる所は同時に置く。
+ * 1. 数字の読み: 前後の数字から何歩で届くかを数えると、入れるマスが1つだけ。
+ * 2. マスの読み: マスの側から見て、入る数字が1つだけか、行き止まりのマスを除くと入れるマスが1つだけ。
+ * 3. 仮に置くと、すぐ行き詰まる。
+ * 4. 仮に置いた先をたどると、行き詰まる。
  */
 export function traceNumberSnakeHumanSolve(
   board: NumberSnakeBoard,
