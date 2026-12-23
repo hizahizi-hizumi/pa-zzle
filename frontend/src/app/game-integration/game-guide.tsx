@@ -23,6 +23,8 @@ import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHo
 import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
+import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
+import { NumberSnakeTutorial } from "@/games/number-snake/ui/NumberSnakeTutorial";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { NurikabeTutorial } from "@/games/nurikabe/ui/NurikabeTutorial";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
@@ -89,6 +91,10 @@ const guides: Record<string, GuideComponents> = {
     Tutorial: MinesweeperTutorial,
   },
   nanpure: { HowToPlay: NanpureHowToPlayDialog, Tutorial: NanpureTutorial },
+  "number-snake": {
+    HowToPlay: NumberSnakeHowToPlayDialog,
+    Tutorial: NumberSnakeTutorial,
+  },
   nurikabe: { HowToPlay: NurikabeHowToPlayDialog, Tutorial: NurikabeTutorial },
   "packing-puzzle": {
     HowToPlay: PackingPuzzleHowToPlayDialog,
