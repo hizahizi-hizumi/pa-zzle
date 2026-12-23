@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import {
   CLEAR_HOP_MS,
   CLEAR_HOP_PEAK_OFFSET,
@@ -44,7 +44,8 @@ export function KotobaAteClearAnimation({
 }: KotobaAteClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // 決定が画面の外の処理から届いても、描く前に始めて、開示より先に答えの表記を見せない。
+  useLayoutEffect(() => {
     if (!active) {
       return;
     }

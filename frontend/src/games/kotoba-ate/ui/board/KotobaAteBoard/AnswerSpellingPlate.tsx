@@ -19,6 +19,8 @@ function getPlateRowIndex(
     : answerRowIndex - PLATE_ROW_SPAN;
 }
 
+export const _private = { getPlateRowIndex };
+
 export function AnswerSpellingPlate({
   spelling,
   answerRowIndex,

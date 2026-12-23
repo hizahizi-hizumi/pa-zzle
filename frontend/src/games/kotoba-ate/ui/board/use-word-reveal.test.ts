@@ -53,13 +53,18 @@ describe("useWordReveal", () => {
     });
   });
 
-  test.each([
-    ["まだ決定していない", false, null],
-    ["動きを減らす設定で決定した", true, 1],
-  ])("%s言葉を、初めから全部見せること", (_, reduced, submissionId) => {
-    stubReducedMotion(reduced);
-    const { result } = renderHook(() => useWordReveal(submissionId));
+  describe.each([
+    ["動かす設定で、まだ決定していない", false, null],
+    ["動きを減らす設定で言葉を決定した", true, 1],
+  ])("%s場合", (_, reduced, submissionId) => {
+    beforeEach(() => {
+      stubReducedMotion(reduced);
+    });
 
-    expect(result.current).toEqual(allRevealed);
+    test("初めから全部見せること", () => {
+      const { result } = renderHook(() => useWordReveal(submissionId));
+
+      expect(result.current).toEqual(allRevealed);
+    });
   });
 });
