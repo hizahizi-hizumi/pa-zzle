@@ -174,8 +174,7 @@ const steps: readonly SkyscrapersTutorialStep[] = [
         "数字のすぐ隣にいちばん高いビルを建てると\nその数字からは1棟しか見えません",
     },
     resultMessage: {
-      headline:
-        "外の数字が1のときは反対に\nその隣にいちばん高いビルを建てます",
+      headline: "外の数字が1のときは反対に\nその隣にいちばん高いビルを建てます",
       detail: null,
     },
     introducedRuleId: "view",
