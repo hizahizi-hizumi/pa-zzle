@@ -17,6 +17,7 @@ import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
+import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GamePlayScreenProps } from "@/games/play";
 
 type KotobaAtePlayProps = GamePlayScreenProps<
@@ -90,6 +91,7 @@ export function KotobaAtePlay({
     [markedWords, reveal.revealedKanaCount],
   );
   const ended = exhausted && reveal.settled;
+  useKotobaAteSoundEffects(operation, progress);
   const input = useKotobaAteInput({
     draft,
     disabled: interactionDisabled,
