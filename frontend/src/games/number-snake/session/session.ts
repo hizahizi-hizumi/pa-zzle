@@ -31,8 +31,11 @@ type NumberSnakeTraceStop = NumberSnakeTraceHead & {
 type NumberSnakeTrace = {
   /** 始めたマスから先端まで、通ったマスの順。 */
   stops: readonly NumberSnakeTraceStop[];
-  /** 盤面を変えたなぞりは、履歴の1件として待った1回で戻る。 */
-  recorded: boolean;
+  /**
+   * 盤面を初めて変える前の `latestPlacedNumbers`。まだ変えていなければ `null`。
+   * 盤面を変えたなぞりは、履歴の1件として待った1回で戻る。
+   */
+  previousLatestPlacedNumbers: readonly number[] | null;
 };
 
 export type NumberSnakeSession = GameSession<
@@ -117,8 +120,9 @@ function applyNumbers(
   { numbers, selectedNumber, trace }: NumbersChange,
   operatedAt: number,
 ): NumberSnakeSession {
-  const continuesRecord =
-    trace !== undefined && session.trace?.recorded === true;
+  const previousLatestPlacedNumbers =
+    (trace && session.trace?.previousLatestPlacedNumbers) ?? null;
+  const continuesRecord = previousLatestPlacedNumbers !== null;
   const placedNumbers = listNumbersOnlyIn(numbers, session.puzzleState);
   const next: NumberSnakeSession = {
     ...session,
@@ -140,7 +144,13 @@ function applyNumbers(
           numbers.includes(number),
         )
       : placedNumbers,
-    trace: trace ? { ...trace, recorded: true } : null,
+    trace: trace
+      ? {
+          ...trace,
+          previousLatestPlacedNumbers:
+            previousLatestPlacedNumbers ?? session.latestPlacedNumbers,
+        }
+      : null,
   };
   return isNumberSnakeSolved(session.problem.board.size, numbers)
     ? { ...next, status: "cleared", clearedAt: operatedAt, trace: null }
@@ -246,7 +256,7 @@ export function beginNumberSnakeSessionTrace(
   if (number !== null) {
     const trace = {
       stops: [{ number, cellIndex, placed: false }],
-      recorded: false,
+      previousLatestPlacedNumbers: null,
     };
     return selectNumberNear({ ...session, trace }, number);
   }
@@ -256,7 +266,7 @@ export function beginNumberSnakeSessionTrace(
     ? session
     : placeSelectedNumber({ ...session, trace: null }, cellIndex, operatedAt, {
         stops: [{ number: selectedNumber, cellIndex, placed: true }],
-        recorded: false,
+        previousLatestPlacedNumbers: null,
       });
 }
 
@@ -306,7 +316,9 @@ function retreatTrace(
         ...retreated,
         history: retreated.history.slice(0, -1),
         inputCount: retreated.inputCount - 1,
-        trace: { ...nextTrace, recorded: false },
+        latestPlacedNumbers:
+          trace.previousLatestPlacedNumbers ?? retreated.latestPlacedNumbers,
+        trace: { ...nextTrace, previousLatestPlacedNumbers: null },
       }
     : retreated;
 }

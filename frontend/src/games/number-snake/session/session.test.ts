@@ -77,11 +77,12 @@ describe("pressNumberSnakeSessionCell", () => {
 
   test("最初から見えている数字を押すと、盤面を変えずに、その先のまだ置いていない数字を選ぶこと", () => {
     const session = pressNumberSnakeSessionCell(start, 2, 200);
+    const undoable = canUndoNumberSnakeSession(session);
 
     expect(session.selectedNumber).toBe(5);
     expect(session.puzzleState).toBe(start.puzzleState);
     expect(session.inputCount).toBe(0);
-    expect(canUndoNumberSnakeSession(session)).toBe(false);
+    expect(undoable).toBe(false);
   });
 
   test("先にまだ置いていない数字が無い数字を置くと、残りでいちばん小さい数字を選ぶこと", () => {
@@ -268,12 +269,13 @@ describe("undoNumberSnakeSession", () => {
 describe("restartNumberSnakeSession", () => {
   test("見えている数字だけの盤面に戻し、始めた時刻を引き継いで回数を数えること", () => {
     const session = restartNumberSnakeSession(press(start, [4, 1]));
+    const undoable = canUndoNumberSnakeSession(session);
 
     expect(session.puzzleState).toEqual(problem.board.givens);
     expect(session.selectedNumber).toBe(2);
     expect(session.startedAt).toBe(100);
     expect(session.restartCount).toBe(1);
-    expect(canUndoNumberSnakeSession(session)).toBe(false);
+    expect(undoable).toBe(false);
   });
 
   const rejectedCases = [
@@ -282,9 +284,10 @@ describe("restartNumberSnakeSession", () => {
   ] as const;
 
   test.each(rejectedCases)("%sでは何もしないこと", (_, session) => {
+    const restartable = canRestartNumberSnakeSession(session);
     const restarted = restartNumberSnakeSession(session);
 
-    expect(canRestartNumberSnakeSession(session)).toBe(false);
+    expect(restartable).toBe(false);
     expect(restarted).toBe(session);
   });
 });
@@ -307,6 +310,11 @@ describe("外した回数", () => {
     [
       "なぞった直後に待ったで全部消しても数えない",
       [traceCells(0, 4, 1), undoNumberSnakeSession],
+      0,
+    ],
+    [
+      "置いた直後に、なぞって引き戻してから外しても数えない",
+      [pressCells(4), traceCells(4, 1, 4), pressCells(4)],
       0,
     ],
     ["ほかの数字を置いた後に外すと数える", [pressCells(4, 1, 4)], 1],
