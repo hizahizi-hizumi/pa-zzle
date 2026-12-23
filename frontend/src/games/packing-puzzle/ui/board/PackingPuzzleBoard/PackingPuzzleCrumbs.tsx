@@ -9,13 +9,13 @@ type PackingPuzzleCrumbsProps = {
   shape: PackingPuzzleShape;
   placement: PiecePlacement;
   dough: CookieDough;
+  /** クッキーがすき間に着くまでの時間。着いてから散らす。 */
+  delayMs: number;
 };
 
-/** クッキーがすき間に着いてから散り始める。 */
-const SCATTER_DELAY_MS = 130;
 const SCATTER_MS = 360;
 /** 長さは、どれも1マスを 1 とする。 */
-const START_DISTANCE_CELLS = 0.42;
+const START_DISTANCE_CELLS = 0.52;
 const SHORTEST_TRAVEL_CELLS = 0.34;
 
 /** 縁の近くから、形の中心と反対の向きへ、マスごとに1つ散らす。 */
@@ -41,6 +41,7 @@ export function PackingPuzzleCrumbs({
   shape,
   placement: { x, y, cellPx },
   dough,
+  delayMs,
 }: PackingPuzzleCrumbsProps) {
   const crumbsRef = useRef<SVGSVGElement>(null);
   const crumbs = useMemo(() => listCrumbs(shape), [shape]);
@@ -59,7 +60,7 @@ export function PackingPuzzleCrumbs({
         ],
         {
           duration: SCATTER_MS,
-          delay: SCATTER_DELAY_MS,
+          delay: delayMs,
           easing: MOTION_EASING.enter,
         },
       ),
@@ -69,7 +70,7 @@ export function PackingPuzzleCrumbs({
         animation.cancel();
       }
     };
-  }, [crumbs]);
+  }, [crumbs, delayMs]);
 
   return (
     <svg

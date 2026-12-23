@@ -2,6 +2,7 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type { PiecePlacement } from "@/games/packing-puzzle/ui/board/board-geometry";
+import { PRESS_IN_MS } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/place-timing";
 import {
   MOTION_EASING,
   playRejectionShake,
@@ -9,12 +10,9 @@ import {
 } from "@/lib/motion";
 
 const LIFT_MS = 110;
-const SETTLE_MS = 130;
 const RETURN_MS = 260;
 const REJECTION_SHAKE_MS = 220;
 const TURN_MS = 170;
-/** 着いたクッキーが、すき間に押し込まれて落ち着くまで。 */
-const PRESS_IN_MS = 200;
 /** 動いている間、ほかのクッキーと缶の上に描く。 */
 const MOVING_Z_INDEX = 20;
 
@@ -44,7 +42,7 @@ type CookieMotionOptions = {
   carried: boolean;
   /** このピースへの操作だけを渡す。 */
   operation: PackingPuzzleOperation | null;
-  placeDurationMs?: number;
+  placeDurationMs: number;
 };
 
 type Shown = Pick<
@@ -70,7 +68,7 @@ export function useCookieMotion({
   positionKey,
   carried,
   operation,
-  placeDurationMs = SETTLE_MS,
+  placeDurationMs,
 }: CookieMotionOptions): void {
   const operationId = operation?.id ?? null;
   const shownRef = useRef<Shown>({

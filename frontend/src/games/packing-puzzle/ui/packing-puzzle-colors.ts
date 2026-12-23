@@ -12,14 +12,15 @@ export const packingPuzzleColors = {
   "sheet-paper": "#e9dcc4",
   "sheet-trace": "#d9c6a3",
   shadow: "rgb(66 40 30 / 0.24)",
-  nest: "rgb(66 40 30 / 0.62)",
-  landing: "rgb(66 40 30 / 0.34)",
+  nest: "#7d6552",
+  landing: "rgb(66 40 30 / 0.55)",
   blocked: "#a00016",
   "blocked-edge": "#fffaf0",
   focus: "#1b5fd0",
   "round-cookie-card": "#dcc29a",
-  "round-cookie-edge": "#a97a48",
-  "round-cookie": "#cfa06a",
+  "round-cookie-edge": "#9b7650",
+  "round-cookie-toasted": "#b08a60",
+  "round-cookie": "#c6a47b",
 } as const;
 
 export const packingPuzzleColorStyle = Object.fromEntries(
@@ -77,11 +78,11 @@ export const cookieDoughs: readonly CookieDough[] = [
   },
   // 黒ごま
   {
-    edge: "#8a6238",
-    toasted: "#c0a780",
-    face: "#dfd2bb",
-    hole: "#97805f",
-    mixIn: { type: "sesame", color: "#40342c" },
+    edge: "#634735",
+    toasted: "#937d68",
+    face: "#b9a995",
+    hole: "#6f5b49",
+    mixIn: { type: "sesame", color: "#2f2824" },
   },
   // 紫いも
   {
@@ -112,8 +113,8 @@ export const cookieDoughs: readonly CookieDough[] = [
     edge: "#ad6625",
     toasted: "#dda052",
     face: "#f7ddac",
-    hole: "#d9a878",
-    mixIn: { type: "core", color: "#7d4c38" },
+    hole: "#5a3425",
+    mixIn: { type: "core", color: "#94604a" },
   },
   // ベリー
   {
@@ -122,22 +123,6 @@ export const cookieDoughs: readonly CookieDough[] = [
     face: "#c1605a",
     hole: "#7f332d",
     mixIn: null,
-  },
-  // かぼちゃ
-  {
-    edge: "#9a4f16",
-    toasted: "#da7f2b",
-    face: "#f0a04a",
-    hole: "#a85a1a",
-    mixIn: null,
-  },
-  // プレーンを巻いた抹茶
-  {
-    edge: "#8a5f22",
-    toasted: "#a29a45",
-    face: "#b9c272",
-    hole: "#b97a35",
-    mixIn: { type: "core", color: "#f7ddac" },
   },
 ];
 

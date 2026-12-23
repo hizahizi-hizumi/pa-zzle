@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import {
   isPackingPuzzleOpenCell,
   listPackingPuzzleOpenCells,
@@ -9,8 +11,6 @@ import {
   getTinRect,
   TIN_CORNER_RADIUS_CELLS,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { createStraightOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
-import { PackingPuzzleRoundCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleRoundCookie";
 
 type PackingPuzzleTinProps = {
   frame: PackingPuzzleFrame;
@@ -20,24 +20,13 @@ type PackingPuzzleTinProps = {
 const TIN_SHADOW_OFFSET_CELLS = { x: 0.08, y: 0.11 } as const;
 /** 巻き締めた縁の幅。残りの幅は、紙までの缶の内側の壁になる。 */
 const TIN_LIP_CELLS = 0.1;
-const CARD_CORNER_RADIUS_CELLS = 0.1;
 
-/** 紙を敷いた缶。置けないマスには、丸いクッキーを先に詰めてある。 */
-export function PackingPuzzleTin({ frame, layout }: PackingPuzzleTinProps) {
-  const { rowCount, columnCount, openCells } = frame;
+/** 紙を敷いた缶。 */
+function PackingPuzzleTinArt({ frame, layout }: PackingPuzzleTinProps) {
+  const { rowCount, columnCount } = frame;
   const tin = getTinRect(layout, frame);
   const width = columnCount + FRAME_RIM_CELLS * 2;
   const height = rowCount + FRAME_RIM_CELLS * 2;
-  const filledCells = openCells.flatMap((open, index) =>
-    open
-      ? []
-      : [
-          {
-            row: Math.floor(index / columnCount),
-            column: index % columnCount,
-          },
-        ],
-  );
   const creases = listPackingPuzzleOpenCells(frame)
     .flatMap(({ row, column }) => [
       isPackingPuzzleOpenCell(frame, { row, column: column + 1 })
@@ -94,23 +83,8 @@ export function PackingPuzzleTin({ frame, layout }: PackingPuzzleTinProps) {
         stroke="var(--packing-tin-paper-crease)"
         strokeWidth={0.035}
       />
-      {filledCells.length > 0 && (
-        <path
-          d={createStraightOutlinePath(filledCells, CARD_CORNER_RADIUS_CELLS)}
-          fillRule="evenodd"
-          fill="var(--packing-round-cookie-card)"
-          stroke="var(--packing-round-cookie-card)"
-          strokeWidth={CARD_CORNER_RADIUS_CELLS * 2}
-          strokeLinejoin="round"
-        />
-      )}
-      {filledCells.map(({ row, column }) => (
-        <PackingPuzzleRoundCookie
-          key={`${row},${column}`}
-          row={row}
-          column={column}
-        />
-      ))}
     </svg>
   );
 }
+
+export const PackingPuzzleTin = memo(PackingPuzzleTinArt);

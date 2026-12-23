@@ -10,6 +10,7 @@ import type {
   PiecePlacement,
   TraySlot,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
+import { PACKED_SWELL_MS } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/place-timing";
 import { useCookieMotion } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-cookie-motion";
 import type { PieceTurnHint } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-turn-hint";
 import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleCookie";
@@ -25,7 +26,7 @@ type PackingPuzzlePieceButtonProps = {
   trayIndex: number;
   shape: PackingPuzzleShape;
   dough: CookieDough;
-  /** 全部詰まった後に締まる動きを始めるまでの時間。詰まっていなければ `null`。 */
+  /** 全部詰まった後にふくらみ始めるまでの時間。ふくらまなければ `null`。 */
   packedDelayMs: number | null;
   position: PackingPuzzleCell | null;
   placement: PiecePlacement;
@@ -38,7 +39,7 @@ type PackingPuzzlePieceButtonProps = {
   operation: PackingPuzzleOperation | null;
   disabled: boolean;
   handlers: PackingPuzzlePieceHandlers;
-  placeDurationMs?: number;
+  placeDurationMs: number;
 };
 
 const ARRIVAL_STAGGER_MS = 45;
@@ -117,6 +118,7 @@ export function PackingPuzzlePieceButton({
             left: shown.x - box.x,
             top: shown.y - box.y,
             "--packing-packed-delay": `${packedDelayMs ?? 0}ms`,
+            "--packing-packed-swell": `${PACKED_SWELL_MS}ms`,
           } as CSSProperties
         }
       >

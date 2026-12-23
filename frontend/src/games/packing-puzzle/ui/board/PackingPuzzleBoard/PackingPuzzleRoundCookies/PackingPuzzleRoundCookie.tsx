@@ -29,7 +29,8 @@ function createScallopedCirclePath(baseRadius: number): string {
 
 const ringHolePath = createCirclePath(RING_HOLE_RADIUS_CELLS);
 const edgePath = `${createScallopedCirclePath(SCALLOP_BASE_RADIUS_CELLS)}${ringHolePath}`;
-const facePath = `${createCirclePath(0.32)}${createCirclePath(0.18)}`;
+const toastedPath = `${createCirclePath(0.355)}${createCirclePath(0.16)}`;
+const facePath = `${createCirclePath(0.31)}${createCirclePath(0.2)}`;
 
 /** 始めから缶に入っている、真ん中に穴のあいた丸いクッキー。 */
 export function PackingPuzzleRoundCookie({
@@ -44,6 +45,7 @@ export function PackingPuzzleRoundCookie({
         fill="var(--packing-shadow)"
       />
       <path d={edgePath} fill="var(--packing-round-cookie-edge)" />
+      <path d={toastedPath} fill="var(--packing-round-cookie-toasted)" />
       <path d={facePath} fill="var(--packing-round-cookie)" />
     </g>
   );

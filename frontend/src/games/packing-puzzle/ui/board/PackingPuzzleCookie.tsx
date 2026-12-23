@@ -14,7 +14,7 @@ type PackingPuzzleCookieProps = {
   shape: PackingPuzzleShape;
   cellPx: number;
   dough: CookieDough;
-  /** `lifted`: 持ち上げている。`packed`: 缶に詰めてある。 */
+  /** `lifted`: 持ち上げている。`packed`: 缶に詰めてあり、自分の影は落とさない。 */
   state?: "resting" | "lifted" | "packed";
   /** 外接する四角の空いた所ではなく、菓子の上だけで押させる。 */
   pressableByShape?: boolean;
@@ -24,8 +24,6 @@ const TOASTED_INSET_CELLS = 0.135;
 const FACE_INSET_CELLS = 0.2;
 const FACE_CORNER_RADIUS_CELLS = 0.1;
 const HOLE_RADIUS_CELLS = 0.06;
-/** 隣り合うクッキーの影の間に、紙の線が覗かないだけの重なり。 */
-const NEST_BLEED_CELLS = 0.012;
 const FOCUS_RING_WIDTH_CELLS = 0.22;
 const SHADOW_OFFSETS = { resting: "0.045 0.065", lifted: "0.12 0.18" };
 
@@ -52,13 +50,7 @@ function PackingPuzzleCookieArt({
       viewBox={`0 0 ${columnCount} ${rowCount}`}
     >
       <g className="pointer-events-none">
-        {state === "packed" ? (
-          // 詰まった所では、波の谷から缶の紙ではなく影が見える。
-          <path
-            d={createStraightOutlinePath(cells, -NEST_BLEED_CELLS)}
-            fill="var(--packing-nest)"
-          />
-        ) : (
+        {state !== "packed" && (
           <path
             d={edgePath}
             transform={`translate(${SHADOW_OFFSETS[state]})`}
