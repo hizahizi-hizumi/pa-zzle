@@ -1,4 +1,3 @@
-import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import type { Make24Problem } from "@/games/make-24/problem/problem";
 import {
   createMake24Cards,
@@ -8,6 +7,7 @@ import {
   combineMake24Cards,
   type Make24Combination,
 } from "@/games/make-24/puzzle/transitions";
+import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
 
 /**
  * 例の下に添える言葉。
