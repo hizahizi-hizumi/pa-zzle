@@ -8,5 +8,5 @@ export const make24GuideExampleProblems = {
   negative: { numbers: [4, 5, 5, 5] },
   fraction: { numbers: [2, 4, 4, 12] },
   zero: { numbers: [3, 5, 5, 8] },
-  press: { numbers: [1, 1, 2, 12] },
+  chain: { numbers: [2, 3, 4, 6] },
 } as const satisfies Record<string, Make24Problem>;

@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -7,12 +8,20 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import {
+  createHowToPlayExampleSelections,
+  HowToPlayExampleSelectionsContext,
+} from "@/components/how-to-play-example-selection";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import {
+  chainExample,
   type Make24HowToPlayExample,
   orderExamples,
   pressExample,
+  reselectExample,
+  stuckExample,
   targetExample,
+  valueExamples,
   zeroExample,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/make-24/ui/Make24HowToPlayDialog/TouchableExample";
@@ -55,9 +64,29 @@ function readHint(): string | null {
   );
 }
 
+function getUndoButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name: "待った" });
+}
+
+function isUndoHinted(): boolean {
+  return (
+    document.querySelector(
+      "[data-only-way-forward] ~ [data-how-to-play-press-hint]",
+    ) !== null
+  );
+}
+
+function hasColdIngot(): boolean {
+  return document.body.innerHTML.includes("(--workshop-cold-top)");
+}
+
 /** 手がかりが消えるまで、示された所を順に押す。 */
 function followHints(): string[] {
   const pressed: string[] = [];
+  if (isUndoHinted()) {
+    pressed.push("undo");
+    fireEvent.click(getUndoButton());
+  }
   for (let hint = readHint(); hint !== null; hint = readHint()) {
     pressed.push(hint);
     press(hint);
@@ -71,7 +100,7 @@ function followHints(): string[] {
 function readCaption(): string {
   return Array.from(
     document.querySelectorAll(
-      "[data-how-to-play-verdict] [aria-hidden=false], [data-how-to-play-verdict-reason]",
+      "[data-how-to-play-caption-layer][aria-hidden=false], [data-how-to-play-verdict-reason]",
     ),
     (element) => element.textContent,
   ).join("");
@@ -187,23 +216,120 @@ describe("TouchableExample", () => {
     });
   });
 
-  test("押した順を逆にした例では、24でない地金が残り、押した手の式を ✕ で添えること", () => {
+  test("Escape で例の選びを解けるよう、選んでいることを遊び方の層に知らせること", () => {
+    const selections = createHowToPlayExampleSelections();
+    render(
+      <HowToPlayExampleSelectionsContext value={selections}>
+        <TouchableExample example={reselectExample} />
+      </HowToPlayExampleSelectionsContext>,
+    );
+    const cancelledInitially = selections.cancelAll();
+    press("card-0");
+    let cancelled = false;
+    act(() => {
+      cancelled = selections.cancelAll();
+    });
+
+    const pressed = screen.queryAllByRole("button", { pressed: true });
+
+    expect(cancelledInitially).toBe(false);
+    expect(cancelled).toBe(true);
+    expect(pressed).toEqual([]);
+  });
+
+  test("押した順を逆にした例では、本番と同じ沈んだ色の1つが残り、押した手の式を添えること", () => {
     renderExample(orderExamples[1]!);
+    const coldBefore = hasColdIngot();
     followHints();
 
     const caption = readCaption();
+    const cold = hasColdIngot();
     const cardNames = within(screen.getByRole("group"))
       .getAllByRole("button")
       .map((button) => button.getAttribute("aria-label"));
 
-    expect(caption).toBe("6−30 = −24・24にならない");
+    expect(caption).toBe("6−30 = −24");
     expect(cardNames).toContain("マイナス24、2×3−5×6");
+    expect(coldBefore).toBe(false);
+    expect(cold).toBe(true);
+  });
+
+  test.each([
+    {
+      name: "マイナスの例",
+      example: valueExamples[0]!,
+      caption: "−1+25 = 24",
+    },
+    {
+      name: "分数の例",
+      example: valueExamples[1]!,
+      caption: "1/2×48 = 24",
+    },
+    { name: "1手の例", example: pressExample, caption: "" },
+    { name: "計算を続ける例", example: chainExample, caption: "" },
+    { name: "選び直す例", example: reselectExample, caption: "" },
+    { name: "24でない1つが残った例", example: stuckExample, caption: "" },
+  ])(
+    "$nameは、手がかりどおりに押し終えると24ができ、元に戻すを出すこと",
+    ({ example, caption }) => {
+      renderExample(example);
+      followHints();
+
+      const shownCaption = readCaption();
+      const goldBar = document.querySelector("[data-gold-bar]");
+      const resetDisabled = getResetButton().disabled;
+
+      expect(shownCaption).toBe(caption);
+      expect(goldBar).not.toBeNull();
+      expect(resetDisabled).toBe(false);
+    },
+  );
+
+  describe("24でない1つが残った例の場合", () => {
+    beforeEach(() => {
+      renderExample(stuckExample);
+    });
+
+    test("最初は、沈んだ色の1つと光った待ったを見せ、待ったへ手がかりを付けること", () => {
+      const cold = hasColdIngot();
+      const hinted = isUndoHinted();
+      const cardHint = readHint();
+
+      expect(cold).toBe(true);
+      expect(hinted).toBe(true);
+      expect(cardHint).toBeNull();
+    });
+
+    test("待ったを押すと、1つ目の数が選ばれた1手前に戻り、続ける記号へ手がかりを移すこと", () => {
+      fireEvent.click(getUndoButton());
+
+      const pressed = screen
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.getAttribute("aria-label"));
+      const hint = readHint();
+      const hinted = isUndoHinted();
+      const undoDisabled = getUndoButton().disabled;
+
+      expect(pressed).toEqual(["30、5×6"]);
+      expect(hint).toBe("operator-1");
+      expect(hinted).toBe(false);
+      expect(undoDisabled).toBe(true);
+    });
+
+    test("戻した後にまた24でない1つを残すと、待ったへ手がかりを付け直すこと", () => {
+      fireEvent.click(getUndoButton());
+      press("operator-0", "card-1");
+
+      const hinted = isUndoHinted();
+
+      expect(hinted).toBe(true);
+    });
   });
 
   describe("0で割る例の手がかりどおりに押した場合", () => {
     beforeEach(() => {
       renderExample(zeroExample);
-      press("card-0", "operator-3", "card-1");
+      press("card-3", "operator-3", "card-2");
     });
 
     test("弾かれた音を鳴らし、選びを残したまま、手がかりを消すこと", () => {
@@ -214,7 +340,7 @@ describe("TouchableExample", () => {
       const hint = readHint();
 
       expect(sounds).toEqual(["repelled.flac"]);
-      expect(pressed).toEqual(["24、3×8", "割る"]);
+      expect(pressed).toEqual(["8", "割る"]);
       expect(hint).toBeNull();
     });
 
@@ -227,16 +353,30 @@ describe("TouchableExample", () => {
     });
   });
 
-  test("操作の例では、できた数を選んだまま、続ける記号へ手がかりを移すこと", () => {
-    renderExample(pressExample);
-    press("card-3", "operator-1", "card-2");
+  test("計算を続ける例では、できた数が選ばれた姿から始め、次の記号へ手がかりを付けること", () => {
+    renderExample(chainExample);
 
     const pressed = screen
       .getAllByRole("button", { pressed: true })
       .map((button) => button.getAttribute("aria-label"));
     const hint = readHint();
+    const resetDisabled = getResetButton().disabled;
 
-    expect(pressed).toEqual(["10、12−2"]);
-    expect(hint).toBe("operator-0");
+    expect(pressed).toEqual(["10、6+4"]);
+    expect(hint).toBe("operator-1");
+    expect(resetDisabled).toBe(true);
+  });
+
+  test("選び直す例では、別の数を押すと、選んだ数が替わること", () => {
+    renderExample(reselectExample);
+    const before = readHint();
+    press("card-0");
+
+    const pressed = screen
+      .getAllByRole("button", { pressed: true })
+      .map((button) => button.getAttribute("aria-label"));
+
+    expect(before).toBe("card-0");
+    expect(pressed).toEqual(["30、5×6"]);
   });
 });

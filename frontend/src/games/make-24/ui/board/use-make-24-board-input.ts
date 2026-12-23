@@ -30,8 +30,9 @@ export type Make24BoardInput = {
 export function useMake24BoardInput(
   cards: Make24Cards,
   onCombine: (combination: Make24Combination) => Make24CombinationResult,
+  initialSelection: Make24Selection | null = null,
 ): Make24BoardInput {
-  const [selection, setSelection] = useState<Make24Selection | null>(null);
+  const [selection, setSelection] = useState(initialSelection);
   const [operation, setOperation] = useState<Make24Operation | null>(null);
   const operationIdRef = useRef(0);
 

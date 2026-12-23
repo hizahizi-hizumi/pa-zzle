@@ -29,15 +29,17 @@ import {
 } from "@/games/make-24/ui/board/keyboard-input";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import {
+  chainExample,
   type Make24HowToPlayExample,
   orderExamples,
   pressExample,
+  reselectExample,
+  stuckExample,
   targetExample,
   valueExamples,
   zeroExample,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
-import { StuckFigure } from "@/games/make-24/ui/Make24HowToPlayDialog/StuckFigure";
 import { TouchableExample } from "@/games/make-24/ui/Make24HowToPlayDialog/TouchableExample";
 import {
   PLAY_OPERATION_LABELS,
@@ -67,11 +69,11 @@ function renderExamples(examples: readonly Make24HowToPlayExample[]) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `最初の/4つの数に/戻します。/時間と/「${undo}」の回数は/戻りません。`,
+    text: `最初の/4つの数に/まとめて/戻します。/その後は/「${undo}」で/前の計算に/戻れません。/時間は/そのままで/「${restart}」の回数が/増えます。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `同じ問題を/最初から/やり直します。/時間と/「${undo}」の回数は/0に/戻ります。`,
+    text: `同じ問題を/最初から/やり直します。/時間と/「${undo}」・「${restart}」の回数は/0に/戻ります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -90,13 +92,13 @@ const arrowKeyLabels = {
 const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: make24ArrowKeys.map((key) => arrowKeyLabels[key]),
-    description: "数と記号の間を/動きます。",
+    description: "枠を/隣の数や記号へ/動かします。",
   },
-  { keys: ["Enter", "Space"], description: "今いる数か記号を/押します。" },
+  { keys: ["Enter", "Space"], description: "枠の付いた/数か記号を/押します。" },
   {
     keys: ["0〜9"],
     description:
-      "1けたの数を/押します。/同じ数が/2つ以上あるときは/使えません。",
+      "盤面の/同じ数を/押します。/同じ数が/2つ以上あるときは/このキーでは/押せません。",
   },
   {
     keys: make24Operators.map((operator) => make24OperatorKeys[operator]),
@@ -104,9 +106,9 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: [MAKE_24_CLEAR_SELECTION_KEY],
-    description: "選んだ数と記号を/外します。",
+    description: "選ぶのを/やめます。",
   },
-  { keys: [MAKE_24_UNDO_KEY], description: `「${undo}」を/使います。` },
+  { keys: [MAKE_24_UNDO_KEY], description: `「${undo}」を/押します。` },
 ];
 
 export function Make24HowToPlayDialog({
@@ -118,7 +120,7 @@ export function Make24HowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="4つの数を/計算して/24を/作る/パズルです。"
+      description="4つの数を/全部/計算して/24を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
@@ -126,7 +128,7 @@ export function Make24HowToPlayDialog({
         <>
           <HowToPlayRule
             text="4つの数を/全部/1回ずつ/使って/24を/作ります。"
-            note="24に/なれば/どんな作り方でも/正解です。"
+            note="作り方が/何通りか/あるときは/どれで/作っても/正解です。"
             ground={panelGround}
             examples={<TouchableExample example={targetExample} />}
           />
@@ -137,14 +139,14 @@ export function Make24HowToPlayDialog({
             examples={renderExamples(orderExamples)}
           />
           <HowToPlayRule
-            text="途中の数は/マイナスや/分数に/なっても/かまいません。"
+            text="計算の途中で/数が/マイナスや/分数に/なっても/かまいません。"
             arrangement="stacked"
             ground={panelGround}
             examples={renderExamples(valueExamples)}
           />
           <HowToPlayRule
             text="0で/割る計算は/できません。"
-            note="0を/足す・引く・掛ける計算は/できます。"
+            note="0を/足す・引く・掛ける計算と/0を/ほかの数で/割る計算は/できます。"
             ground={panelGround}
             examples={<TouchableExample example={zeroExample} />}
           />
@@ -156,10 +158,26 @@ export function Make24HowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="数・記号・数の順に/押すと/2つの数が/1つに/なります。/できた数は/選んだままに/なるので/続けて記号を/押せます。"
-                note="選んだ数か記号を/もう一度/押すと/選ぶのを/やめます。"
+                text="数・記号・数の順に/押すと/2つの数が/1つに/なります。"
                 ground={panelGround}
                 examples={<TouchableExample example={pressExample} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="できた数で/計算を/続けるときは/そのまま/記号を/押せます。"
+                ground={panelGround}
+                examples={<TouchableExample example={chainExample} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="別の数や記号を/押すと/選び直せます。/選んだ数や記号を/もう一度/押すと/選ぶのを/やめます。"
+                note="記号を/選んだ後に/別の数を/押すと/計算します。"
+                ground={panelGround}
+                examples={<TouchableExample example={reselectExample} />}
               />
             </li>
           </HowToPlaySection>
@@ -171,7 +189,7 @@ export function Make24HowToPlayDialog({
                 </span>
               }
               text={`「${undo}」で/最後の計算を/取り消します。/続けて/押せば/最初の/4つの数まで/戻せます。`}
-              note={`取り消した計算で/先に押した数は/選んだままに/なります。/時間は/戻りません。/「${undo}」の回数が/増えます。`}
+              note={`取り消した後は/1つ目の数を/押し直さずに/記号を/押せます。/時間は/そのままで/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -179,11 +197,10 @@ export function Make24HowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`最後に/残った数が/24で/なければ/「${undo}」が/光ります。/戻して/別の計算を/試せます。`}
-                note="途中で/24を/作れなくなっても/知らせは/出ません。/思いつかなければ/いつでも/戻せます。"
-                resettable={false}
+                text={`最後に/残った数が/24で/なければ/「${undo}」が/光ります。/「${undo}」で/戻すと/別の計算を/試せます。`}
+                note={`途中で/24を/作れなくなっても/「${undo}」は/光りません。/作り方を/思いつかないときは/いつでも/戻せます。`}
                 ground={panelGround}
-                examples={<StuckFigure />}
+                examples={<TouchableExample example={stuckExample} />}
               />
             </li>
           </HowToPlaySection>
@@ -198,15 +215,15 @@ export function Make24HowToPlayDialog({
         <HowToPlaySection
           title={SCORE_ITEM_LABELS.speed}
           value={`${MAKE_24_SCORE_MAXIMUMS.speed}点`}
-          lead={`基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${MAKE_24_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`}
+          lead={`問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${MAKE_24_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`}
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="24の作り方に/気づきにくい/問題ほど/長く/なります。"
+            text="24の作り方を/思いつきにくい/問題や/最初の計算を/外しやすい/問題ほど/長く/なります。"
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
-            text="何回/使っても/点は/下がりません。"
+            text="何回/使っても/点は/下がりません。/回数は/結果の/「採点内訳」に/出ます。"
           />
         </HowToPlaySection>
       }
