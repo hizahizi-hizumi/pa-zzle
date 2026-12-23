@@ -20,18 +20,24 @@ import type {
 } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import {
+  haveSameLineConnectCells,
+  type LineConnectLines,
+} from "@/games/line-connect/puzzle/state";
+import {
   countLineConnectTutorialSolvedLines,
   findLineConnectTutorialHint,
-  getLineConnectTutorialLeftoverMarks,
+  getLineConnectTutorialLeftoverCells,
+  getLineConnectTutorialMarks,
   getLineConnectTutorialReasonCells,
-  getLineConnectTutorialStepMarks,
   getLineConnectTutorialStepRoute,
-  LINE_CONNECT_TUTORIAL_RECAP,
+  isLineConnectTutorialEmptyCell,
   type LineConnectTutorialAction,
   type LineConnectTutorialBoardState,
   type LineConnectTutorialRuleId,
+  type LineConnectTutorialViolation,
   lineConnectTutorial,
   lineConnectTutorialBoard,
+  lineConnectTutorialEmptyCellMessage,
 } from "@/games/line-connect/tutorial/tutorial";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
@@ -58,6 +64,18 @@ type LineConnectTutorialProgress = TutorialProgress<
   LineConnectTutorialBoardState
 >;
 
+function isSameViolation(
+  left: LineConnectTutorialViolation | null,
+  right: LineConnectTutorialViolation | null,
+): boolean {
+  if (left?.kind === "crossing" && right?.kind === "crossing") {
+    return left.line === right.line;
+  }
+  return left?.kind === "leftover" && right?.kind === "leftover"
+    ? haveSameLineConnectCells(left.cells, right.cells)
+    : left === right;
+}
+
 type LineConnectTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
@@ -78,9 +96,13 @@ const NEXT_STEP_CUE_DELAY_MS = 900;
 /** なぞりの途中の一瞬の違反で、一言と印がちらつかないようにする間。 */
 const VIOLATION_MESSAGE_DELAY_MS = 400;
 
-type LineConnectTutorialRecall = {
+/** 受けなかった手への答え。線が変わるか手順が進むまで残す。 */
+type LineConnectTutorialRefusal = {
   id: number;
-  progress: LineConnectTutorialProgress;
+  stepIndex: number;
+  lines: LineConnectLines;
+  /** 線を引き始められない、空いたマスを押した。 */
+  onEmptyCell: boolean;
 };
 
 // 布は盤面の外へはみ出すので、上部の進み具合と下の一言に重ならないよう、その分を上下に空ける。
@@ -113,11 +135,16 @@ export function LineConnectTutorial({
     useState<LineConnectTutorialProgress | null>(null);
   const [steppedProgress, setSteppedProgress] =
     useState<LineConnectTutorialProgress | null>(null);
-  const [settledViolationProgress, setSettledViolationProgress] =
-    useState<LineConnectTutorialProgress | null>(null);
+  // 同じ違反が続く間は、待ち直さずに伝え続ける。
+  const [violationRun, setViolationRun] = useState(0);
+  const [settledViolationRun, setSettledViolationRun] = useState<number | null>(
+    null,
+  );
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<LineConnectTutorialProgress | null>(null);
-  const [recall, setRecall] = useState<LineConnectTutorialRecall | null>(null);
+  const [refusal, setRefusal] = useState<LineConnectTutorialRefusal | null>(
+    null,
+  );
   // 受けなかった手や、線がつながった手の残りのなぞりは、次の一言と印を見てから始めさせるため、離すまで受けない。
   const strokeSpentRef = useRef(false);
   const boardAreaRef = useRef<HTMLDivElement>(null);
@@ -126,15 +153,22 @@ export function LineConnectTutorial({
   const { step } = situation;
   const playing = progress.phase === "playing";
   const solved = progress.phase === "solved" || progress.phase === "completed";
-  const recallId = recall?.progress === progress ? recall.id : null;
+  const currentRefusal =
+    refusal !== null &&
+    refusal.stepIndex === progress.stepIndex &&
+    refusal.lines === boardState.drawing.lines
+      ? refusal
+      : null;
+  const recallId = currentRefusal?.id ?? null;
   const completedStep =
     steppedProgress === progress
       ? (lineConnectTutorial.steps[progress.stepIndex - 1] ?? null)
       : null;
   const lingering =
     playing && completedStep !== null && cueShownProgress !== progress;
-  const violationSettled = settledViolationProgress === progress;
-  const hintRequestable = playing && step === null && !progress.violated;
+  const { violated } = progress;
+  const violationSettled = violated && settledViolationRun === violationRun;
+  const hintRequestable = playing && step === null && !violated;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findLineConnectTutorialHint(boardState)
@@ -152,25 +186,28 @@ export function LineConnectTutorial({
   }, [open, progress, lingering]);
 
   useEffect(() => {
-    if (!open || !progress.violated) {
+    if (!open || !violated) {
       return;
     }
     const timer = window.setTimeout(
-      () => setSettledViolationProgress(progress),
+      () => setSettledViolationRun(violationRun),
       VIOLATION_MESSAGE_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open, progress]);
+  }, [open, violated, violationRun]);
 
   function changeProgress(next: LineConnectTutorialProgress): void {
     progressRef.current = next;
     setProgress(next);
   }
 
-  function recallMark(current: LineConnectTutorialProgress): void {
-    setRecall((previous) => ({
-      id: previous?.progress === current ? previous.id + 1 : 0,
-      progress: current,
+  function refuse(onEmptyCell: boolean): void {
+    const { stepIndex, boardState: current } = progressRef.current;
+    setRefusal((previous) => ({
+      id: (previous?.id ?? 0) + 1,
+      stepIndex,
+      lines: current.drawing.lines,
+      onEmptyCell,
     }));
   }
 
@@ -184,6 +221,11 @@ export function LineConnectTutorial({
     if (next.stepIndex !== current.stepIndex) {
       setSteppedProgress(next);
     }
+    if (
+      !isSameViolation(current.boardState.violation, next.boardState.violation)
+    ) {
+      setViolationRun((run) => run + 1);
+    }
     changeProgress(next);
     return true;
   }
@@ -191,7 +233,11 @@ export function LineConnectTutorial({
   function handleBeginStroke(cell: number): void {
     strokeSpentRef.current = !perform({ type: "begin", cell });
     if (strokeSpentRef.current) {
-      recallMark(progressRef.current);
+      refuse(
+        isLineConnectTutorialEmptyCell(progressRef.current.boardState, cell),
+      );
+    } else {
+      setRefusal(null);
     }
   }
 
@@ -200,7 +246,7 @@ export function LineConnectTutorial({
       return;
     }
     if (!perform({ type: "trace", steps })) {
-      recallMark(progressRef.current);
+      refuse(false);
     }
     strokeSpentRef.current =
       progressRef.current.boardState.drawing.stroke === null;
@@ -220,7 +266,7 @@ export function LineConnectTutorial({
 
   function handleMoveSelection(direction: LineConnectDirection): void {
     if (!perform({ type: "move", direction })) {
-      recallMark(progressRef.current);
+      refuse(false);
     }
   }
 
@@ -246,6 +292,7 @@ export function LineConnectTutorial({
 
   function restart(): void {
     strokeSpentRef.current = false;
+    setRefusal(null);
     changeProgress(startTutorial(lineConnectTutorial));
   }
 
@@ -293,28 +340,24 @@ export function LineConnectTutorial({
         id: progress.stepIndex,
       }));
     }
-    if (progress.violated) {
-      return violationSettled
-        ? getLineConnectTutorialLeftoverMarks(situation, boardState).map(
-            (cell) => ({ cell, kind: "mark", recallId, pointer: "none" }),
-          )
-        : [];
+    // 違反の一言と一緒に、直すために触る所を示す。
+    if (violated && !violationSettled) {
+      return [];
     }
-    if (hint !== null) {
-      return [{ cell: hint.cell, kind: "mark", recallId, pointer: "none" }];
-    }
-    return getLineConnectTutorialStepMarks(situation, boardState).map(
-      ({ cell, swipe }) => ({
-        cell,
-        kind: "mark",
-        recallId,
-        pointer: swipe === null ? "none" : { swipe },
-      }),
-    );
+    const marks =
+      hint === null
+        ? getLineConnectTutorialMarks(situation, boardState)
+        : hint.cells.map((cell) => ({ cell, swipe: null }));
+    return marks.map(({ cell, swipe }) => ({
+      cell,
+      kind: "mark",
+      recallId,
+      swipe,
+    }));
   }
 
   function getSpotlitCells(): readonly number[] | null {
-    if (!playing || lingering || progress.violated) {
+    if (!playing || lingering || violated) {
       return null;
     }
     const cells =
@@ -326,6 +369,9 @@ export function LineConnectTutorial({
   function getMessage(): TutorialMessage {
     if (lingering) {
       return completedStep.message;
+    }
+    if (playing && currentRefusal?.onEmptyCell) {
+      return lineConnectTutorialEmptyCellMessage;
     }
     return (
       hint?.message ??
@@ -366,6 +412,13 @@ export function LineConnectTutorial({
               }
               interactionDisabled={!playing}
               cues={scene === null ? getCues() : []}
+              leftoverCells={
+                scene === null && step !== null
+                  ? violationSettled
+                    ? getLineConnectTutorialLeftoverCells(boardState)
+                    : []
+                  : undefined
+              }
               spotlitCells={scene === null ? spotlitCells : null}
               onBeginStroke={handleBeginStroke}
               onTraceStroke={handleTraceStroke}
@@ -390,7 +443,7 @@ export function LineConnectTutorial({
       pictogramSvg={pictogramSvg}
       background={<LineConnectGround />}
       intro={lineConnectTutorial.intro}
-      recap={LINE_CONNECT_TUTORIAL_RECAP}
+      recap={lineConnectTutorial.rules.map(({ label }) => label)}
       message={getMessage()}
       phase={progress.phase}
       spotlighting={spotlitCells !== null}

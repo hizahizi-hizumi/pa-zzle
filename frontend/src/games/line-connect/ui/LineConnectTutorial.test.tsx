@@ -8,10 +8,8 @@ import {
 } from "@testing-library/react";
 
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
-import {
-  LINE_CONNECT_TUTORIAL_RECAP,
-  lineConnectTutorial,
-} from "@/games/line-connect/tutorial/tutorial";
+import { lineConnectTutorial } from "@/games/line-connect/tutorial/tutorial";
+import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { LineConnectTutorial } from "@/games/line-connect/ui/LineConnectTutorial";
 import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
 
@@ -49,6 +47,10 @@ function listMarkedCells(): string[] {
     .getAllByRole("button", { name: /^\d行\d列/ })
     .filter((cell) => cell.querySelector('[data-tutorial-cue="mark"]'))
     .map((cell) => cell.getAttribute("aria-label")!.split(" ")[0]!);
+}
+
+function countRecalls(): number {
+  return document.querySelectorAll('[data-tutorial-cue="recall"]').length;
 }
 
 function advanceTime(ms: number): void {
@@ -97,16 +99,25 @@ describe("LineConnectTutorial", () => {
     });
 
     test("手順の丸を押すと、その丸を選ぶこと", () => {
-      fireEvent.click(getScreen().getByRole("button", { name: "1行1列 丸1" }));
+      fireEvent.click(getScreen().getByRole("button", { name: "1行3列 丸1" }));
       const selected = getScreen().getByRole("button", {
-        name: "1行1列 丸1 選択中",
+        name: "1行3列 丸1 選択中",
       });
 
       expect(selected).toBeTruthy();
     });
 
+    test("手順でない線の丸を押すと印を濃くし直し、丸を選び直すまで残すこと", () => {
+      pressCells(["2行4列"]);
+      const recalled = countRecalls();
+      pressCells(["1行3列"]);
+
+      expect(recalled).toBe(2);
+      expect(countRecalls()).toBe(0);
+    });
+
     test("手順でない線の丸を押しても、選ばないこと", () => {
-      fireEvent.click(getScreen().getByRole("button", { name: "4行1列 丸2" }));
+      fireEvent.click(getScreen().getByRole("button", { name: "2行4列 丸2" }));
       const selected = getScreen().queryByRole("button", { name: /選択中/ });
 
       expect(selected).toBeNull();
@@ -125,7 +136,7 @@ describe("LineConnectTutorial", () => {
           onClose={vi.fn()}
         />,
       );
-      pressCells(["1行1列", "2行1列", "3行1列"]);
+      pressCells(["1行3列", "1行4列", "1行5列"]);
     });
 
     afterEach(() => {
@@ -140,17 +151,60 @@ describe("LineConnectTutorial", () => {
       expect(isMessageShown(secondStep!.message.headline)).toBe(true);
     });
 
-    test("近道でつなぐと、残るマスの数を伝え、残るマスに印を付けること", () => {
-      advanceTime(1_000);
-      pressCells(["4行1列", "4行2列"]);
-      advanceTime(500);
+    describe("近道でつないだ場合", () => {
+      const violation = "このままだと\n2マスが空いたまま残ります";
 
-      expect(isMessageShown("空いたマスが2つ残ります")).toBe(true);
-      expect(listMarkedCells()).toEqual(["5行1列", "5行2列"]);
+      beforeEach(() => {
+        advanceTime(1_000);
+        pressCells(["2行4列", "3行4列", "4行4列"]);
+        advanceTime(500);
+      });
+
+      test("残るマスの数を伝え、触る丸に印を付けること", () => {
+        expect(isMessageShown(violation)).toBe(true);
+        expect(listMarkedCells()).toEqual(["2行4列", "4行4列"]);
+      });
+
+      test("残るマスに、本番で余ったマスと同じ印を付けること", () => {
+        const cells = Array.from(
+          document.querySelectorAll(`[${lineConnectFigureParts.leftoverCell}]`),
+          (cell) => cell.getAttribute(lineConnectFigureParts.leftoverCell),
+        );
+
+        expect(cells).toEqual(["9", "14"]);
+      });
+
+      test("線を変えずに丸を押しても、伝えるのを途切れさせないこと", () => {
+        pressCells(["2行4列"]);
+
+        expect(isMessageShown(violation)).toBe(true);
+      });
+
+      test("空いたマスを押すと、どこから引くかを答えること", () => {
+        pressCells(["3行5列"]);
+
+        expect(isMessageShown("丸か線の先端から線を引きます")).toBe(true);
+      });
     });
   });
 
-  test("手を離した後に「ヒント」を押すと、次に通すマスの印と一言を出すこと", () => {
+  test("手を離した後に空いたマスを押しても、どこから引くかを答えること", () => {
+    render(
+      <LineConnectTutorial
+        open
+        initialProgress={{
+          ...playing,
+          stepIndex: lineConnectTutorial.steps.length,
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    pressCells(["1行1列"]);
+
+    expect(isMessageShown("丸か線の先端から線を引きます")).toBe(true);
+  });
+
+  test("手を離した後に「ヒント」を押すと、触る丸に印を付けること", () => {
     render(
       <LineConnectTutorial
         open
@@ -165,7 +219,7 @@ describe("LineConnectTutorial", () => {
     fireEvent.click(getScreen().getByRole("button", { name: "ヒント" }));
 
     expect(before).toEqual([]);
-    expect(listMarkedCells()).toHaveLength(1);
+    expect(listMarkedCells()).toHaveLength(2);
     expect(getScreen().queryByRole("button", { name: "ヒント" })).toBeNull();
   });
 
@@ -185,8 +239,8 @@ describe("LineConnectTutorial", () => {
     });
 
     test("ルールを振り返ること", () => {
-      const recap = LINE_CONNECT_TUTORIAL_RECAP.map((text) =>
-        getScreen().queryByText(text),
+      const recap = lineConnectTutorial.rules.map(({ label }) =>
+        getScreen().queryByText(label),
       );
 
       expect(recap.every((element) => element !== null)).toBe(true);

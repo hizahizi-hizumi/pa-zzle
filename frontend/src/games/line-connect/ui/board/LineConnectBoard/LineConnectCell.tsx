@@ -20,15 +20,15 @@ function renderCue(cue: LineConnectCellCue): ReactNode {
   if (cue.kind === "connected") {
     return <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />;
   }
-  const { recallId, pointer } = cue;
-  return pointer === "none" ? (
+  const { recallId, swipe } = cue;
+  return swipe === null ? (
     <TutorialCue kind="mark" recallId={recallId} ground="light" />
   ) : (
     <TutorialCue
       kind="pointer"
       recallId={recallId}
       placement="center"
-      swipe={pointer === "tap" ? undefined : pointer.swipe}
+      swipe={swipe}
       ground="light"
     />
   );

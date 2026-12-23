@@ -8,6 +8,6 @@ export type LineConnectCellCue =
       cell: number;
       kind: "mark";
       recallId: number | null;
-      /** 押すしぐさの指を添えるか。`swipe` なら、なぞる向きへ動かす。 */
-      pointer: "none" | "tap" | { swipe: TutorialCueSwipeDirection };
+      /** なぞる向きへ動く指。添えないなら `null`。 */
+      swipe: TutorialCueSwipeDirection | null;
     };

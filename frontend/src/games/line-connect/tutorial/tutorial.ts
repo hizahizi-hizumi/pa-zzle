@@ -48,8 +48,8 @@ import type {
 export type LineConnectTutorialRuleId =
   | "connect"
   | "cover"
-  | "narrow"
-  | "cross";
+  | "cross"
+  | "narrow";
 
 export type LineConnectTutorialAction =
   | { type: "begin"; cell: number }
@@ -59,13 +59,16 @@ export type LineConnectTutorialAction =
   | { type: "move"; direction: LineConnectDirection }
   | { type: "release" };
 
+/** 線を引ける向きが少なく、通り方が決まる丸かマス。`place` は、盤面での呼び方。 */
+type NarrowSpot = { cell: number; place: string };
+
 export type LineConnectTutorialStep =
   TutorialStep<LineConnectTutorialRuleId> & {
     /** この手順でつなぐ線。 */
     line: number;
-    /** 通り方の決め手になるマス。印をここだけに付け、つなぐ道筋は選ばせる。 */
-    narrowCell: number | null;
-    /** 丸から引く向き。引き方を教える手順だけで示す。 */
+    /** この手順の決め手。覆いから抜いて見せる。 */
+    narrowSpot: NarrowSpot | null;
+    /** 1つ目の丸から引く向き。引き方を教える手順だけで示す。 */
     swipe: LineConnectDirection | null;
   };
 
@@ -75,9 +78,7 @@ export type LineConnectTutorialViolation =
   /** 線を引くと、つなぎ終えた線が切れる。 */
   | { kind: "crossing"; line: number }
   /** どの線も通れなくなったマスが残る。 */
-  | { kind: "leftover"; cells: readonly number[] }
-  /** まだつないでいない丸どうしが、線で隔てられる。 */
-  | { kind: "separated"; line: number };
+  | { kind: "leftover"; cells: readonly number[] };
 
 export type LineConnectTutorialBoardState = {
   drawing: LineConnectDrawing;
@@ -91,62 +92,128 @@ export type LineConnectTutorialSituation = TutorialSituation<
 >;
 
 const board: LineConnectBoard = parseLineConnectBoard([
-  "AD...",
-  ".C.C.",
-  "A..D.",
-  "BB...",
-  "..EE.",
+  "..A.A",
+  "..EB.",
+  ".EC..",
+  "DD.BC",
+  ".....",
 ]);
 
 const solution: readonly (readonly number[])[] = [
-  [0, 5, 10],
+  [2, 3, 4],
+  [8, 9, 14, 13, 18],
+  [12, 17, 22, 23, 24, 19],
   [15, 20, 21, 16],
-  [6, 11, 12, 7, 8],
-  [1, 2, 3, 4, 9, 14, 13],
-  [22, 17, 18, 19, 24, 23],
+  [7, 6, 1, 0, 5, 10, 11],
 ];
 
-const coverMessage: TutorialMessage = {
-  headline: "マスを残さないように\n2の丸どうしをつなぎます",
-  detail: "すべてのマスを線が通ると完成です",
-};
+/** 線の番号の順の、通り方が決まる丸とマス。前の番号の線をつないだ盤面で、考える順に並ぶ。 */
+const narrowSpots: readonly (readonly NarrowSpot[])[] = [
+  [],
+  [{ cell: 9, place: "上の2の丸の右のマス" }],
+  [{ cell: 12, place: "上の3の丸" }],
+  [{ cell: 21, place: "右の4の丸の下のマス" }],
+  [
+    { cell: 7, place: "上の5の丸" },
+    { cell: 0, place: "左上の角のマス" },
+  ],
+];
+
+const directionNames = {
+  up: "上",
+  right: "右",
+  down: "下",
+  left: "左",
+} as const satisfies Record<LineConnectDirection, string>;
+
+function joinDirections(directions: readonly LineConnectDirection[]): string {
+  return directions.map((direction) => directionNames[direction]).join("と");
+}
+
+/** `line` の線が、そのマスから進める向き。ほかの線と、ほかの数字の丸と、盤面の外には進めない。 */
+function listOpenDirections(
+  lines: LineConnectLines,
+  line: number,
+  cell: number,
+): LineConnectDirection[] {
+  const otherCells = new Set(
+    lines.flatMap((paths, index) =>
+      index === line ? [] : [...paths.flat(), ...board.pairs[index]!],
+    ),
+  );
+  return lineConnectDirections.filter((direction) => {
+    const neighbor = getLineConnectNeighborCell(board, cell, direction);
+    return neighbor !== null && !otherCells.has(neighbor);
+  });
+}
+
+function describeNarrowSpot(
+  lines: LineConnectLines,
+  line: number,
+  { cell, place }: NarrowSpot,
+): TutorialMessage {
+  const open = listOpenDirections(lines, line, cell);
+  const blocked = lineConnectDirections.filter(
+    (direction) => !open.includes(direction),
+  );
+  return {
+    headline: `${place}は\n${joinDirections(blocked)}がふさがっています`,
+    detail:
+      findLineConnectTerminalLine(board, cell) === null
+        ? `${joinDirections(open)}に線を通して${line + 1}の丸どうしをつなぎます`
+        : `${joinDirections(open)}へ線を引いて${line + 1}の丸どうしをつなぎます`,
+  };
+}
+
+function connectSolution(count: number): LineConnectLines {
+  return solution.map((route, line) =>
+    line < count ? createConnectedLineConnectLine(route) : [[], []],
+  );
+}
+
+const READING_LINE = 3;
+const readingSpot = narrowSpots[READING_LINE]![0]!;
 
 const steps: readonly LineConnectTutorialStep[] = [
   {
     message: {
-      headline: "1の丸から\nもう1つの1の丸までなぞります",
+      headline: "左の1の丸から右の1の丸まで\nなぞって線を引きます",
       detail: null,
     },
     introducedRuleId: "connect",
     line: 0,
-    narrowCell: null,
-    swipe: "down",
+    narrowSpot: null,
+    swipe: "right",
   },
   {
-    message: coverMessage,
+    message: {
+      headline: "空いたマスを残さないように\n2の丸どうしをつなぎます",
+      detail: "すべてのマスを線で埋めると完成です",
+    },
     introducedRuleId: "cover",
     line: 1,
-    narrowCell: null,
+    narrowSpot: null,
     swipe: null,
   },
   {
     message: {
-      headline: "このマスを通る線は\n上と右の2マスにつながります",
-      detail: "このマスも通って3の丸どうしをつなぎます",
-    },
-    introducedRuleId: "narrow",
-    line: 2,
-    narrowCell: 11,
-    swipe: null,
-  },
-  {
-    message: {
-      headline: "線どうしが交わらないように\n4の丸どうしをつなぎます",
+      headline: "2の線と交わらないように\n3の丸どうしをつなぎます",
       detail: null,
     },
     introducedRuleId: "cross",
-    line: 3,
-    narrowCell: null,
+    line: 2,
+    narrowSpot: null,
+    swipe: null,
+  },
+  {
+    message: describeNarrowSpot(
+      connectSolution(READING_LINE),
+      READING_LINE,
+      readingSpot,
+    ),
+    introducedRuleId: "narrow",
+    line: READING_LINE,
+    narrowSpot: readingSpot,
     swipe: null,
   },
 ];
@@ -162,7 +229,7 @@ function start(): LineConnectTutorialBoardState {
 function goal(): LineConnectTutorialBoardState {
   return {
     drawing: {
-      lines: solution.map(createConnectedLineConnectLine),
+      lines: connectSolution(solution.length),
       bastings: [],
       stroke: null,
       selectedCell: null,
@@ -221,30 +288,8 @@ function listOpenNeighbors(
   });
 }
 
-function listRegions(openCells: ReadonlySet<number>): Set<number>[] {
-  const rest = new Set(openCells);
-  const regions: Set<number>[] = [];
-  for (const first of openCells) {
-    if (!rest.delete(first)) {
-      continue;
-    }
-    const region = new Set([first]);
-    for (const cell of region) {
-      for (const neighbor of listOpenNeighbors(cell, rest)) {
-        rest.delete(neighbor);
-        region.add(neighbor);
-      }
-    }
-    regions.push(region);
-  }
-  return regions;
-}
-
-/** つないだ線を動かさないとき、残りの線がどれも通れないマスと、つなげなくなった線。 */
-function findObstruction(lines: LineConnectLines): {
-  cells: number[];
-  separatedLine: number | null;
-} {
+/** つないだ線を動かさないとき、残りの線がどれも通れないマス。 */
+function listStrandedCells(lines: LineConnectLines): number[] {
   const connectedCells = new Set(
     lines.flatMap((_, line) => findLineConnectRoute(board, lines, line) ?? []),
   );
@@ -252,12 +297,6 @@ function findObstruction(lines: LineConnectLines): {
     listLineConnectCells(board).filter((cell) => !connectedCells.has(cell)),
   );
   const strandedCells: number[] = [];
-  function strand(cells: readonly number[]): void {
-    for (const cell of cells) {
-      openCells.delete(cell);
-      strandedCells.push(cell);
-    }
-  }
   // 線は、丸の無いマスへ入ったら別のマスへ抜ける。行き止まりのマスを除くと、その隣も行き止まりになることがある。
   for (;;) {
     const deadEnds = [...openCells].filter(
@@ -266,36 +305,13 @@ function findObstruction(lines: LineConnectLines): {
         listOpenNeighbors(cell, openCells).length < 2,
     );
     if (deadEnds.length === 0) {
-      break;
+      return strandedCells.toSorted((left, right) => left - right);
     }
-    strand(deadEnds);
-  }
-  const regions = listRegions(openCells);
-  function isJoinable(line: number): boolean {
-    return regions.some((region) =>
-      board.pairs[line]!.every((cell) => region.has(cell)),
-    );
-  }
-  const openLines = lines.flatMap((_, line) =>
-    isConnected(lines, line) ? [] : [line],
-  );
-  for (const region of regions) {
-    if (
-      !openLines.some((line) =>
-        board.pairs[line]!.every((cell) => region.has(cell)),
-      )
-    ) {
-      strand(
-        [...region].filter(
-          (cell) => findLineConnectTerminalLine(board, cell) === null,
-        ),
-      );
+    for (const cell of deadEnds) {
+      openCells.delete(cell);
+      strandedCells.push(cell);
     }
   }
-  return {
-    cells: strandedCells.toSorted((left, right) => left - right),
-    separatedLine: openLines.find((line) => !isJoinable(line)) ?? null,
-  };
 }
 
 function findCutLine(
@@ -316,20 +332,13 @@ function findRouteViolation(
   { step }: LineConnectTutorialSituation,
   lines: LineConnectLines,
 ): LineConnectTutorialViolation | null {
-  if (step === null) {
-    const cells = listLineConnectLeftoverCells(board, lines);
-    return cells.length === 0 ? null : { kind: "leftover", cells };
-  }
-  if (!isConnected(lines, step.line)) {
-    return null;
-  }
-  const { cells, separatedLine } = findObstruction(lines);
-  if (cells.length > 0) {
-    return { kind: "leftover", cells };
-  }
-  return separatedLine === null
-    ? null
-    : { kind: "separated", line: separatedLine };
+  const cells =
+    step === null
+      ? listLineConnectLeftoverCells(board, lines)
+      : isConnected(lines, step.line)
+        ? listStrandedCells(lines)
+        : [];
+  return cells.length === 0 ? null : { kind: "leftover", cells };
 }
 
 /**
@@ -352,13 +361,14 @@ function isDrawable(
 /** 手順の間は、手順の線だけを引かせる。ほかの線を横切るのは、交わらないルールを伝えた手順からだけ受ける。 */
 function followsStep(
   step: LineConnectTutorialStep,
+  earnedRuleIds: readonly LineConnectTutorialRuleId[],
   before: LineConnectDrawing,
   after: LineConnectDrawing,
 ): boolean {
   const held = findLineConnectHeldHead(board, after);
   return (
     (held === null || held.line === null || held.line === step.line) &&
-    (step.introducedRuleId === "cross" ||
+    (earnedRuleIds.includes("cross") ||
       findCutLine(
         before.lines,
         getLineConnectShownLines(board, after),
@@ -374,7 +384,7 @@ type OperatedDrawing = LineConnectDrawingChange & {
 
 /** 受けない変化なら `null` を返す。離すのを受けないときは、なぞりだけを取り消す。 */
 function operateInSituation(
-  { step }: LineConnectTutorialSituation,
+  { step, earnedRuleIds }: LineConnectTutorialSituation,
   drawing: LineConnectDrawing,
   stroke: LineConnectTutorialStroke,
 ): OperatedDrawing | null {
@@ -382,7 +392,7 @@ function operateInSituation(
   const { drawing: after } = change;
   if (
     !isDrawable(drawing, after) ||
-    (step !== null && !followsStep(step, drawing, after))
+    (step !== null && !followsStep(step, earnedRuleIds, drawing, after))
   ) {
     return stroke.type === "end"
       ? {
@@ -487,40 +497,72 @@ function perform(
   return { state: next, outcome: judge(situation, next) };
 }
 
-function describeViolation(
-  { step }: LineConnectTutorialSituation,
-  { violation }: LineConnectTutorialBoardState,
-): TutorialMessage {
-  switch (violation?.kind) {
-    case "crossing":
-      return step === null
-        ? {
-            headline: `${violation.line + 1}の線が切れました`,
-            detail: "線どうしが交わらないようにつなぎ直します",
-          }
-        : {
-            headline: `${violation.line + 1}の線と交わります`,
-            detail: `${violation.line + 1}の線をよけてなぞります`,
-          };
-    case "separated":
-      return {
-        headline: `${violation.line + 1}の丸どうしが\n線でさえぎられました`,
-        detail: "丸どうしの間を空けて引き直します",
-      };
-    default:
-      return {
-        headline: `空いたマスが${violation?.cells.length ?? 0}つ残ります`,
-        detail: "空いたマスも通るように引き直します",
-      };
-  }
+function findUnsolvedLine(lines: LineConnectLines): number | null {
+  const line = solution.findIndex((_, index) => !isLineSolved(lines, index));
+  return line < 0 ? null : line;
 }
 
-/** 残ったマス。盤面が本番と同じ印を出す、全部つないだ後には付けない。 */
-export function getLineConnectTutorialLeftoverMarks(
+/** 違反を直すときに、引き直す線。 */
+function findLineToRedraw(
   { step }: LineConnectTutorialSituation,
-  { violation }: LineConnectTutorialBoardState,
-): readonly number[] {
-  return step !== null && violation?.kind === "leftover" ? violation.cells : [];
+  { drawing, violation }: LineConnectTutorialBoardState,
+): number | null {
+  if (step !== null) {
+    return step.line;
+  }
+  return violation?.kind === "crossing"
+    ? violation.line
+    : findUnsolvedLine(drawing.lines);
+}
+
+function describeViolation(
+  situation: LineConnectTutorialSituation,
+  state: LineConnectTutorialBoardState,
+): TutorialMessage {
+  const { violation } = state;
+  if (violation?.kind === "crossing") {
+    const crossed = violation.line + 1;
+    return situation.step === null
+      ? {
+          headline: `線が交わって\n${crossed}の線が切れました`,
+          detail: `交わらないように${crossed}の丸から線を引き直します`,
+        }
+      : {
+          headline: `${crossed}の線と交わります`,
+          detail: `${crossed}の線をよけて${situation.step.line + 1}の丸からなぞります`,
+        };
+  }
+  const line = findLineToRedraw(situation, state);
+  return {
+    headline: `このままだと\n${violation?.cells.length ?? 0}マスが空いたまま残ります`,
+    detail:
+      line === null
+        ? null
+        : `${line + 1}の丸からなぞり直して空いたマスも通ります`,
+  };
+}
+
+/** しつけ糸を引き始める空いたマスを押したときの答え。 */
+export const lineConnectTutorialEmptyCellMessage: TutorialMessage = {
+  headline: "丸か線の先端から線を引きます",
+  detail: null,
+};
+
+export function isLineConnectTutorialEmptyCell(
+  { drawing }: LineConnectTutorialBoardState,
+  cell: number,
+): boolean {
+  return (
+    findLineConnectTerminalLine(board, cell) === null &&
+    !drawing.lines.flat(2).includes(cell)
+  );
+}
+
+/** 残ったマス。全部つないだ後は、盤面が本番と同じに求める。 */
+export function getLineConnectTutorialLeftoverCells({
+  violation,
+}: LineConnectTutorialBoardState): readonly number[] {
+  return violation?.kind === "leftover" ? violation.cells : [];
 }
 
 export type LineConnectTutorialMark = {
@@ -529,120 +571,113 @@ export type LineConnectTutorialMark = {
   swipe: LineConnectDirection | null;
 };
 
-/** 手順の線の、これからつなぐ丸か、決め手のマス。 */
-export function getLineConnectTutorialStepMarks(
-  { step }: LineConnectTutorialSituation,
-  { drawing }: LineConnectTutorialBoardState,
-): LineConnectTutorialMark[] {
-  if (step === null) {
-    return [];
-  }
-  const line = getLineConnectShownLines(board, drawing)[step.line]!;
-  const drawnCells = line.flat();
+/** `line` の線を次に引き始める所と、着く所。つながっていれば、引き直す丸。 */
+function listEndCells(drawing: LineConnectDrawing, line: number): number[] {
+  const lines = getLineConnectShownLines(board, drawing);
   const held = findLineConnectHeldHead(board, drawing);
-  const cells =
-    step.narrowCell === null ? board.pairs[step.line]! : [step.narrowCell];
-  return cells
-    .filter((cell) => !drawnCells.includes(cell) && cell !== held?.cell)
-    .map((cell, index) => ({
-      cell,
-      swipe:
-        index === 0 && drawnCells.length === 0 && held === null
-          ? step.swipe
-          : null,
-    }));
+  return board.pairs[line]!.map((terminal, side) =>
+    isConnected(lines, line)
+      ? terminal
+      : (lines[line]![side]!.at(-1) ?? terminal),
+  ).filter((cell) => drawing.stroke === null || cell !== held?.cell);
 }
 
-/** 決め手のマスと、その隣と、つなぐ丸。線を引き始めたら、盤面全体を見せる。 */
+/** 手順の線か、違反を直す線の、触る所。 */
+export function getLineConnectTutorialMarks(
+  situation: LineConnectTutorialSituation,
+  state: LineConnectTutorialBoardState,
+): LineConnectTutorialMark[] {
+  const { step } = situation;
+  const { drawing, violation } = state;
+  const line =
+    step === null && violation === null
+      ? null
+      : findLineToRedraw(situation, state);
+  if (line === null) {
+    return [];
+  }
+  const isUntouched =
+    drawing.selectedCell === null &&
+    drawing.stroke === null &&
+    drawing.lines[line]!.flat().length === 0;
+  return listEndCells(drawing, line).map((cell, index) => ({
+    cell,
+    swipe: index === 0 && isUntouched ? (step?.swipe ?? null) : null,
+  }));
+}
+
+function listNeighbors(cell: number): number[] {
+  return listOpenNeighbors(cell, new Set(listLineConnectCells(board)));
+}
+
+/** 決め手のマスと、そのまわりと、つなぐ丸。線を引き始めたら、盤面全体を見せる。 */
 export function getLineConnectTutorialReasonCells(
   { step }: LineConnectTutorialSituation,
   { drawing }: LineConnectTutorialBoardState,
 ): number[] {
-  if (step === null || step.narrowCell === null) {
+  if (step === null || step.narrowSpot === null) {
     return [];
   }
-  const { narrowCell, line } = step;
+  const { narrowSpot, line } = step;
   return getLineConnectShownLines(board, drawing)[line]!.flat().length > 0
     ? []
-    : listNarrowReasonCells(narrowCell, line);
+    : [
+        ...new Set([
+          narrowSpot.cell,
+          ...listNeighbors(narrowSpot.cell),
+          ...board.pairs[line]!,
+        ]),
+      ];
 }
-
-function listNarrowReasonCells(cell: number, line: number): number[] {
-  return [
-    ...new Set([
-      cell,
-      ...listOpenNeighbors(cell, new Set(listLineConnectCells(board))),
-      ...board.pairs[line]!,
-    ]),
-  ];
-}
-
-const directionNames = {
-  up: "上",
-  right: "右",
-  down: "下",
-  left: "左",
-} as const satisfies Record<LineConnectDirection, string>;
 
 export type LineConnectTutorialHint = {
-  cell: number;
+  /** 引き始める所と、着く所。 */
+  cells: readonly number[];
   message: TutorialMessage;
   reasonCells: readonly number[];
 };
 
-function listOpenDirections(
-  lines: LineConnectLines,
-  cell: number,
-  line: number,
-): LineConnectDirection[] {
-  const occupied = new Set(
-    lines.flatMap((paths, index) => (index === line ? [] : paths.flat())),
-  );
-  return lineConnectDirections.filter((direction) => {
-    const neighbor = getLineConnectNeighborCell(board, cell, direction);
-    if (neighbor === null || occupied.has(neighbor)) {
-      return false;
-    }
-    const terminalLine = findLineConnectTerminalLine(board, neighbor);
-    return terminalLine === null || terminalLine === line;
-  });
-}
-
-/** まだ正しくつないでいない最初の線の、2マスにしかつながらないマス。無ければ、次に通すマス。 */
+/** まだ正しくつないでいない最初の線の、通り方が決まる所。 */
 export function findLineConnectTutorialHint({
   drawing,
 }: LineConnectTutorialBoardState): LineConnectTutorialHint | null {
   const { lines } = drawing;
-  const line = solution.findIndex((_, index) => !isLineSolved(lines, index));
-  if (line < 0) {
+  const line = findUnsolvedLine(lines);
+  if (line === null) {
     return null;
   }
-  const remainingCells = solution[line]!.slice(1, -1).filter(
-    (cell) => !lines[line]!.flat().includes(cell),
-  );
-  const narrowCell = remainingCells.find(
-    (cell) => listOpenDirections(lines, cell, line).length === 2,
-  );
-  if (narrowCell !== undefined) {
-    const names = listOpenDirections(lines, narrowCell, line).map(
-      (direction) => directionNames[direction],
-    );
+  const cells = listEndCells(drawing, line);
+  const drawnCells = new Set(lines[line]!.flat());
+  const spot = narrowSpots[line]!.find(({ cell }) => !drawnCells.has(cell));
+  if (spot === undefined) {
     return {
-      cell: narrowCell,
+      cells,
       message: {
-        headline: `このマスを通る線は\n${names.join("と")}の2マスにつながります`,
-        detail: `このマスも通って${line + 1}の丸どうしをつなぎます`,
+        headline: `空いたマスを残さないように\n${line + 1}の丸どうしをつなぎます`,
+        detail: null,
       },
-      reasonCells: listNarrowReasonCells(narrowCell, line),
+      reasonCells: [],
     };
   }
+  // 通る途中のマスだけが覆われないよう、空いたマスもすべて見せる。
+  const emptyCells = listLineConnectCells(board).filter((cell) =>
+    isLineConnectTutorialEmptyCell(
+      { drawing, notice: null, violation: null },
+      cell,
+    ),
+  );
   return {
-    cell: remainingCells[0] ?? board.pairs[line]![1],
-    message: {
-      headline: `このマスも通って\n${line + 1}の丸どうしをつなぎます`,
-      detail: null,
-    },
-    reasonCells: [],
+    cells,
+    message: describeNarrowSpot(lines, line, spot),
+    reasonCells: [
+      ...new Set([
+        spot.cell,
+        ...listNeighbors(spot.cell),
+        ...cells,
+        ...drawnCells,
+        ...emptyCells,
+      ]),
+    ],
   };
 }
 
@@ -660,13 +695,6 @@ export function getLineConnectTutorialStepRoute({
 
 export const lineConnectTutorialBoard = board;
 
-export const LINE_CONNECT_TUTORIAL_RECAP: readonly string[] = [
-  "同じ数字の丸どうしを線でつなぎます",
-  "すべてのマスを線で埋めます",
-  "通り方が1つのマスから線を決めます",
-  "線どうしが交わらないように引きます",
-];
-
 export const lineConnectTutorial: Tutorial<
   LineConnectTutorialRuleId,
   LineConnectTutorialStep,
@@ -675,25 +703,28 @@ export const lineConnectTutorial: Tutorial<
 > = {
   intro: {
     purpose: "同じ数字の丸どうしを線でつないで\nすべてのマスを埋めるパズルです",
-    goalCaption: "すべてのマスを線が通ると完成です",
+    goalCaption: "すべてのマスを線で埋めると完成です",
   },
   rules: [
     { id: "connect", label: "同じ数字の丸どうしを線でつなぎます" },
     { id: "cover", label: "すべてのマスを線で埋めます" },
-    { id: "narrow", label: "通り方が1つのマスから線を決めます" },
     { id: "cross", label: "線どうしが交わらないように引きます" },
+    { id: "narrow", label: "線を引ける向きが少ない丸とマスから考えます" },
   ],
   steps,
   freePlay: {
-    headline: "残りの丸もつないでみましょう",
+    headline: "残った5の丸もつないで\nすべてのマスを埋めてみましょう",
     detail: null,
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "角のマスのまわりから考えると解きやすくなります",
+      detail: "全てのレベルが同じルールです",
     },
-    play: { headline: "完成です", detail: "プレイ中の盤面と同じルールです" },
+    play: {
+      headline: "完成です",
+      detail: "今遊んでいるパズルも同じルールで解けます",
+    },
   },
   start,
   goal,
@@ -701,4 +732,4 @@ export const lineConnectTutorial: Tutorial<
   describeViolation,
 };
 
-export const _private = { solution, findObstruction };
+export const _private = { solution, listOpenDirections, listStrandedCells };

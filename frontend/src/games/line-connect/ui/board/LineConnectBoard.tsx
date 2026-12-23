@@ -53,6 +53,8 @@ type LineConnectBoardProps = {
   clearing: boolean;
   interactionDisabled: boolean;
   cues?: readonly LineConnectCellCue[];
+  /** 線の通っていないことを示すマス。渡さなければ、全部つないだ後に残ったマス。 */
+  leftoverCells?: readonly number[];
   /** 覆いから抜くマス。盤面を覆わないときは `null`。 */
   spotlitCells?: readonly number[] | null;
   touchScrollLock?: LineConnectTouchScrollLock;
@@ -109,6 +111,7 @@ export function LineConnectBoard({
   clearing,
   interactionDisabled,
   cues = [],
+  leftoverCells,
   spotlitCells = null,
   touchScrollLock = "board",
   onBeginStroke,
@@ -314,7 +317,9 @@ export function LineConnectBoard({
           path === lines[line] ? [[], []] : path,
         )}
         heldHead={interactionDisabled ? null : heldHead}
-        leftoverCells={listLineConnectLeftoverCells(board, lines)}
+        leftoverCells={
+          leftoverCells ?? listLineConnectLeftoverCells(board, lines)
+        }
         blockedStep={notice?.change === "blocked" ? notice : null}
         solved={solved}
       />
