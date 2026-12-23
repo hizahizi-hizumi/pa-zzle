@@ -20,6 +20,7 @@ import {
   getCarriedPiecePoint,
   getNearestCell,
   getPieceGrip,
+  isOverTray,
   type PiecePlacement,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import type { CarriedPiece } from "@/games/packing-puzzle/ui/board/carried-piece";
@@ -55,7 +56,8 @@ type PackingPuzzleInputOptions = {
   interactionDisabled: boolean;
   canPlace: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
   onTapPiece: (pieceIndex: number) => void;
-  onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
+  /** `position` が `null` なら、手元で離した。 */
+  onDropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
 };
 
 export function usePackingPuzzleInput({
@@ -188,13 +190,14 @@ export function usePackingPuzzleInput({
           if (press.dragging) {
             draggedRef.current = true;
             if (!interactionDisabled) {
-              const { point, landing } = carry(
-                press,
-                getPointer(event, press.areaOrigin),
-              );
+              const pointer = getPointer(event, press.areaOrigin);
+              const { point, landing } = carry(press, pointer);
               onDropPiece(
                 press.pieceIndex,
-                landing ?? getNearestCell(layout, point),
+                landing ??
+                  (isOverTray(layout, pointer)
+                    ? null
+                    : getNearestCell(layout, point)),
               );
             }
             return;

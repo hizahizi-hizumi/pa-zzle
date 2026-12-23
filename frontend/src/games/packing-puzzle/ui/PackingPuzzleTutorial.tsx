@@ -141,7 +141,7 @@ export function PackingPuzzleTutorial({
 
   function handleDropPiece(
     pieceIndex: number,
-    position: PackingPuzzleCell,
+    position: PackingPuzzleCell | null,
   ): void {
     perform({ type: "drop", pieceIndex, position });
   }

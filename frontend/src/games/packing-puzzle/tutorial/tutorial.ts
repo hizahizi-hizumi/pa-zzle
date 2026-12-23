@@ -31,7 +31,7 @@ export type PackingPuzzleTutorialRuleId = "fill" | "rotate" | "fit" | "only";
 
 export type PackingPuzzleTutorialAction =
   | { type: "tap"; pieceIndex: number }
-  | { type: "drop"; pieceIndex: number; position: PackingPuzzleCell };
+  | { type: "drop"; pieceIndex: number; position: PackingPuzzleCell | null };
 
 /** `marked` が `false` の手順は、ピースと置く所を自分で探させる。 */
 export type PackingPuzzleTutorialStep =
@@ -152,7 +152,7 @@ function applyAction(
       );
 }
 
-/** 枠に掛けて離したのに入らなかったか。枠の外で離すのは手元へ戻す操作なので含めない。 */
+/** 枠に掛けて離したのに入らなかったか。手元や枠の外で離すのは手元へ戻す操作なので含めない。 */
 function isRejectedDrop(
   before: PackingPuzzleState,
   after: PackingPuzzleState,
@@ -160,6 +160,7 @@ function isRejectedDrop(
 ): boolean {
   return (
     action.type === "drop" &&
+    action.position !== null &&
     after[action.pieceIndex]?.position === null &&
     isPackingPuzzlePieceOverFrame(
       packingPuzzleTutorialBoard,

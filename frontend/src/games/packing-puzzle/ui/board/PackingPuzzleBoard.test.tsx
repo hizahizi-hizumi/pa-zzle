@@ -200,6 +200,39 @@ describe("PackingPuzzleBoard", () => {
       expect(onDropPiece).not.toHaveBeenCalled();
     });
 
+    test("手元の中で離し、吸い付く所も無ければ、手元で離したことを知らせること", () => {
+      const { x, y, height } = layout.tray!;
+      const touch = { ...pointer, pointerType: "touch" };
+      const overTray = { clientX: x + 40, clientY: y + height - 4 };
+
+      fireEvent.pointerDown(getSquare(), {
+        ...touch,
+        ...getPressPoint(initial),
+      });
+      fireEvent.pointerMove(getSquare(), { ...touch, ...overTray });
+      fireEvent.pointerUp(getSquare(), { ...touch, ...overTray });
+
+      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, null);
+    });
+
+    test("いちばん下の行へ置こうとして指が手元に入っても、吸い付く所へ置くこと", () => {
+      const { x, y } = layout.tray!;
+      const touch = { ...pointer, pointerType: "touch" };
+      const overTrayEdge = { clientX: x + 40, clientY: y + 4 };
+
+      fireEvent.pointerDown(getSquare(), {
+        ...touch,
+        ...getPressPoint(initial),
+      });
+      fireEvent.pointerMove(getSquare(), { ...touch, ...overTrayEdge });
+      fireEvent.pointerUp(getSquare(), { ...touch, ...overTrayEdge });
+
+      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(
+        squareIndex,
+        expect.objectContaining({ row: board.frame.rowCount - 2 }),
+      );
+    });
+
     test("運ぶ途中でブラウザに指を取られたら、離したことにせず元の場所へ戻すこと", () => {
       const slotLeft = getSquare().style.left;
 

@@ -25,7 +25,11 @@ type PackingPuzzlePlayProps = GamePlayScreenProps<
     puzzleState: PackingPuzzleState;
     operation: PackingPuzzleOperation | null;
     onTapPiece: (pieceIndex: number) => void;
-    onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
+    /** `position` が `null` なら、手元で離した。 */
+    onDropPiece: (
+      pieceIndex: number,
+      position: PackingPuzzleCell | null,
+    ) => void;
   };
 
 export function PackingPuzzlePlay({

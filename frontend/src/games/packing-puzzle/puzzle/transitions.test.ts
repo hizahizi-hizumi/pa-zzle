@@ -79,9 +79,16 @@ describe("dropPackingPuzzlePiece", () => {
     expect(state).toEqual(initial);
   });
 
+  test("置いたピースを手元で離すと、手元へ戻すこと", () => {
+    const state = dropPackingPuzzlePiece(board, placed, squareIndex, null);
+
+    expect(state).toEqual(initial);
+  });
+
   const unchangedCases = [
     ["置いたピースを同じ所で離す", placed, { row: 0, column: 0 }],
     ["手元のピースを置けない所で離す", initial, { row: 2, column: 1 }],
+    ["手元のピースを手元で離す", initial, null],
   ] as const;
 
   test.each(unchangedCases)(

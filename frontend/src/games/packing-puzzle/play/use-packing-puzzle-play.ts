@@ -76,7 +76,7 @@ export type PackingPuzzlePlay = GamePlay<
   RestartableGamePlay & {
     operation: PackingPuzzleOperation | null;
     tapPiece: (pieceIndex: number) => void;
-    dropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
+    dropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
   };
 
 type PackingPuzzlePlayState = {
@@ -178,7 +178,7 @@ export function usePackingPuzzlePlay(
   );
 
   const dropPiece = useCallback(
-    (pieceIndex: number, position: PackingPuzzleCell) =>
+    (pieceIndex: number, position: PackingPuzzleCell | null) =>
       perform({ type: "drop", pieceIndex, position }),
     [perform],
   );

@@ -237,6 +237,16 @@ export function createBoardLayout(
   return frameOnly;
 }
 
+export function isOverTray({ tray }: BoardLayout, { x, y }: BoardPoint) {
+  return (
+    tray !== null &&
+    x >= tray.x &&
+    x <= tray.x + tray.width &&
+    y >= tray.y &&
+    y <= tray.y + tray.height
+  );
+}
+
 /** 縁まで含めた缶の外形。 */
 export function getTinRect(
   { frame }: BoardLayout,

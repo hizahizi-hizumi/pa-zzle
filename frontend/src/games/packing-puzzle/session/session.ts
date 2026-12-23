@@ -93,7 +93,7 @@ export function tapPackingPuzzleSessionPiece(
 export function dropPackingPuzzleSessionPiece(
   session: PackingPuzzleSession,
   pieceIndex: number,
-  position: PackingPuzzleCell,
+  position: PackingPuzzleCell | null,
   operatedAt: number,
 ): PackingPuzzleSession {
   return applyPieceChange(

@@ -13,7 +13,8 @@ import {
 
 export type PackingPuzzleAction =
   | { type: "tap"; pieceIndex: number }
-  | { type: "drop"; pieceIndex: number; position: PackingPuzzleCell };
+  /** `position` が `null` なら、手元で離した。 */
+  | { type: "drop"; pieceIndex: number; position: PackingPuzzleCell | null };
 
 /** `reshaped` は、回して形が変わったか。正方形のピースは、回しても形が変わらない。 */
 type PackingPuzzleOperationDetail =
@@ -27,7 +28,7 @@ export type PackingPuzzleOperation = PackingPuzzleOperationDetail & {
   id: number;
 };
 
-/** 操作を知らせる種類。同じ所へ置き直すのと、枠の外で離して手元へ戻すのは、やめただけなので知らせない。 */
+/** 操作を知らせる種類。同じ所へ置き直すのと、手元や枠の外で離して手元へ戻すのは、やめただけなので知らせない。 */
 export function describePackingPuzzleOperation(
   board: PackingPuzzleBoard,
   state: PackingPuzzleState,
@@ -50,6 +51,9 @@ export function describePackingPuzzleOperation(
   }
 
   const { position } = action;
+  if (position === null) {
+    return null;
+  }
   if (canPlacePackingPuzzlePiece(board, state, pieceIndex, position)) {
     return piece.position?.row === position.row &&
       piece.position.column === position.column

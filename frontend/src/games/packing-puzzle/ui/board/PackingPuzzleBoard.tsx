@@ -52,7 +52,8 @@ type PackingPuzzleBoardProps = {
   renderCellMark?: () => ReactNode;
   pieceOverlays?: ReadonlyMap<number, ReactNode>;
   onTapPiece: (pieceIndex: number) => void;
-  onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
+  /** `position` が `null` なら、手元で離した。 */
+  onDropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
 };
 
 const noCells: readonly PackingPuzzleCell[] = [];

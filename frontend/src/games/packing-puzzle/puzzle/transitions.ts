@@ -47,18 +47,21 @@ export function tapPackingPuzzlePiece(
     : changePiece(state, pieceIndex, { ...piece, rotation });
 }
 
-/** `position` に置けなければ手元へ戻す。 */
+/** `position` が無いか、そこに置けなければ手元へ戻す。 */
 export function dropPackingPuzzlePiece(
   board: PackingPuzzleBoard,
   state: PackingPuzzleState,
   pieceIndex: number,
-  position: PackingPuzzleCell,
+  position: PackingPuzzleCell | null,
 ): PackingPuzzleState {
   const piece = state[pieceIndex];
   if (piece === undefined) {
     return state;
   }
-  if (!canPlacePackingPuzzlePiece(board, state, pieceIndex, position)) {
+  if (
+    position === null ||
+    !canPlacePackingPuzzlePiece(board, state, pieceIndex, position)
+  ) {
     return returnPackingPuzzlePiece(state, pieceIndex);
   }
   return piece.position?.row === position.row &&

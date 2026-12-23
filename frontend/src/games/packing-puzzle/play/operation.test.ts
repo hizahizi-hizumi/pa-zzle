@@ -85,6 +85,10 @@ describe("describePackingPuzzleOperation", () => {
       { type: "drop", pieceIndex: squareIndex, position: squarePosition },
     ],
     [
+      "手元で離した操作",
+      { type: "drop", pieceIndex: squareIndex, position: null },
+    ],
+    [
       "枠に掛からない所で離した操作",
       {
         type: "drop",
