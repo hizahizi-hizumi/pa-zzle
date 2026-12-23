@@ -191,21 +191,28 @@ function perform(
   if (blockedStep !== null) {
     return {
       state: {
-        ...state,
+        drawing,
         blockedStep: {
           id: (state.blockedStep?.id ?? 0) + 1,
           ...blockedStep,
         },
       },
-      outcome: hasLeftoverCells(state.drawing) ? "violated" : "continued",
+      outcome: hasLeftoverCells(drawing) ? "violated" : "continued",
     };
   }
-  if (
-    drawing === state.drawing ||
-    (situation.step !== null &&
-      !followsStep(situation.step, state.drawing, drawing))
-  ) {
+  if (drawing === state.drawing) {
     return { state, outcome: "ignored" };
+  }
+  if (
+    situation.step !== null &&
+    !followsStep(situation.step, state.drawing, drawing)
+  ) {
+    return action.type === "end"
+      ? {
+          state: { ...state, drawing: cancelLineConnectStroke(state.drawing) },
+          outcome: "continued",
+        }
+      : { state, outcome: "ignored" };
   }
   return { state: { ...state, drawing }, outcome: judge(situation, drawing) };
 }

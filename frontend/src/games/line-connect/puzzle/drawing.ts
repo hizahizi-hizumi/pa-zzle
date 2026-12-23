@@ -40,6 +40,8 @@ export type LineConnectDrawing = {
   stroke: LineConnectStroke | null;
   /** 選んでいる丸か線のマス。次にここから延ばす。 */
   selectedCell: number | null;
+  /** つながった線を最後に分けた所。指を離した後の続きも、分けた側へ戻してつなげるように残す。 */
+  split?: { line: number; cell: number };
 };
 
 export type LineConnectBlockedStep = {
@@ -91,19 +93,11 @@ export function findLineConnectHeldHead(
   return cell === null || line === null ? null : { line, cell };
 }
 
-/** なぞっている線がつながる、同じ組のもう一方の側の先端。つながった線の途中を握って、まだ動いていないときは無い。 */
-export function findLineConnectStrokeGoal(
-  board: LineConnectBoard,
-  { lines, stroke }: LineConnectDrawing,
-): number | null {
-  if (stroke === null) {
-    return null;
-  }
-  const grip =
-    stroke.moved ?? gripLineConnectCell(board, lines, stroke.startCell, null);
-  return grip === null || (stroke.moved === null && grip.splitsRoute)
-    ? null
-    : grip.otherPath.at(-1)!;
+/** なぞっている線がつながる、同じ組のもう一方の側の先端。押しただけでつながらないよう、線が動くまでは無い。 */
+export function findLineConnectStrokeGoal({
+  stroke,
+}: LineConnectDrawing): number | null {
+  return stroke?.moved?.otherPath.at(-1) ?? null;
 }
 
 function commitLines(
@@ -118,6 +112,18 @@ function commitLines(
   };
 }
 
+function gripStart(
+  board: LineConnectBoard,
+  { lines, split }: LineConnectDrawing,
+  { startCell }: LineConnectStroke,
+  toward: number,
+): LineConnectGrip | null {
+  const grip = gripLineConnectCell(board, lines, startCell, toward);
+  return grip !== null && grip.splitCell === null && split?.line === grip.line
+    ? { ...grip, splitCell: split.cell }
+    : grip;
+}
+
 function advanceStroke(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
@@ -126,18 +132,20 @@ function advanceStroke(
   advance: (grip: LineConnectGrip) => LineConnectTrace,
 ): LineConnectDrawingChange {
   const { lines } = drawing;
-  const grip =
-    stroke.moved ?? gripLineConnectCell(board, lines, stroke.startCell, toward);
+  const grip = stroke.moved ?? gripStart(board, drawing, stroke, toward);
   if (grip === null) {
     return { drawing, blockedStep: null };
   }
+  const draggedDrawing = stroke.dragged
+    ? drawing
+    : { ...drawing, stroke: { ...stroke, dragged: true } };
   const step = advance(grip);
   switch (step.kind) {
     case "unchanged":
-      return { drawing, blockedStep: null };
+      return { drawing: draggedDrawing, blockedStep: null };
     case "rejected":
       return {
-        drawing: { ...drawing, stroke: { ...stroke, dragged: true } },
+        drawing: draggedDrawing,
         blockedStep: { cell: toward, reason: step.reason },
       };
     case "connected":
@@ -233,8 +241,17 @@ export function traceLineConnectStroke(
       );
 }
 
+/** 握った側の線の先端。引いていなければ丸。 */
+function findSideTip(
+  { pairs }: LineConnectBoard,
+  lines: LineConnectLines,
+  { line, side }: Pick<LineConnectGrip, "line" | "side">,
+): number {
+  return lines[line]![side].at(-1) ?? pairs[line]![side];
+}
+
 /**
- * 選んだ先端の隣にある、同じ組のもう一方の側を押しただけで離したときの、つながった姿。
+ * 選んだ先端の隣にある、同じ組のもう一方の先端を押しただけで離したときの、つながった姿。
  * 押したときにつなぐと、そこから引き始められないので、離してから決める。
  */
 function joinPressedSide(
@@ -249,7 +266,8 @@ function joinPressedSide(
   if (
     grip === null ||
     findLineConnectRoute(board, lines, grip.line) !== null ||
-    !grip.otherPath.includes(startCell) ||
+    selectedCell !== findSideTip(board, lines, grip) ||
+    startCell !== grip.otherPath.at(-1) ||
     !areLineConnectCellsAdjacent(board, selectedCell, startCell)
   ) {
     return null;
@@ -269,13 +287,20 @@ export function endLineConnectStroke(
   if (drawing.stroke === null) {
     return drawing;
   }
+  const { moved } = drawing.stroke;
+  const split =
+    moved === null || moved.splitCell === null
+      ? drawing.split
+      : { line: moved.line, cell: moved.splitCell };
   return (
-    joinPressedSide(board, drawing) ??
-    commitLines(
-      drawing,
-      getLineConnectShownLines(board, drawing),
-      findLineConnectHeldHead(board, drawing)?.cell ?? null,
-    )
+    joinPressedSide(board, drawing) ?? {
+      ...commitLines(
+        drawing,
+        getLineConnectShownLines(board, drawing),
+        findLineConnectHeldHead(board, drawing)?.cell ?? null,
+      ),
+      ...(split === undefined ? {} : { split }),
+    }
   );
 }
 
@@ -346,7 +371,5 @@ function findReselectedCell(
   if (grip === null || findLineConnectRoute(board, lines, grip.line) !== null) {
     return null;
   }
-  return (
-    lines[grip.line]![grip.side].at(-1) ?? board.pairs[grip.line]![grip.side]
-  );
+  return findSideTip(board, lines, grip);
 }

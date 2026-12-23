@@ -162,7 +162,7 @@ export function LineConnectBoard({
       drag.point,
       point,
       drag.cell,
-      findLineConnectStrokeGoal(board, drawing),
+      findLineConnectStrokeGoal(drawing),
     );
     dragRef.current = { ...drag, point, cell };
     for (const step of steps) {

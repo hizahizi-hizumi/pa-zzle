@@ -134,6 +134,24 @@ describe("lineConnectTutorial", () => {
     expect(after.boardState.drawing.lines[2]).toEqual([[], []]);
   });
 
+  test("手順から外れるつなぎ方を押すと、押す前の選びに戻し、なぞりを残さないこと", () => {
+    const selected = drag(secondStep, [10]);
+    const after = drag(selected, [11]);
+
+    expect(after.boardState.drawing).toEqual(selected.boardState.drawing);
+  });
+
+  test("もう一方の先端からほかの丸へ入ろうとして離しても、つながらないこと", () => {
+    const tips = drag(drag(free, [12, 13, 9]), [7, 6, 5]);
+    const after = drag(tips, [9, 8]);
+
+    expect(after.boardState.blockedStep?.cell).toBe(8);
+    expect(after.boardState.drawing.lines[1]).toEqual([
+      [7, 6, 5],
+      [12, 13, 9],
+    ]);
+  });
+
   describe("マスを余らせて全部つないだ場合", () => {
     const shortened = drag(drag(free, solution[1]!.slice(0, 5)), [10, 11]);
     const leftover = drag(shortened, solution[1]!);

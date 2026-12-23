@@ -202,7 +202,7 @@ describe("LineConnectBoard", () => {
               path: [0, 1, 4],
               otherPath: [2],
               gripped: [0],
-              splitsRoute: false,
+              splitCell: null,
             },
             dragged: true,
           },

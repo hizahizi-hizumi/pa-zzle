@@ -37,7 +37,7 @@ function createGrip(overrides: Partial<LineConnectGrip>): LineConnectGrip {
     path: [4],
     otherPath: [14],
     gripped: [4],
-    splitsRoute: false,
+    splitCell: null,
     ...overrides,
   };
 }
@@ -74,7 +74,7 @@ describe("gripLineConnectCell", () => {
     (_, cell, expected) => {
       const grip = gripLineConnectCell(board, lines, cell, null);
 
-      expect(grip).toMatchObject({ ...expected, splitsRoute: false });
+      expect(grip).toMatchObject({ ...expected, splitCell: null });
     },
   );
 
@@ -94,6 +94,8 @@ describe("gripLineConnectCell", () => {
     const splitCases = [
       ["線に沿って1つ目の丸の向き", 7, 6, 0, [4, 5, 6, 7], [14, 15, 11]],
       ["線に沿って2つ目の丸の向き", 6, 7, 1, [14, 15, 11, 7, 6], [4, 5]],
+      ["線の角を斜めに1つ目の丸の向き", 11, 6, 0, [4, 5, 6, 7, 11], [14, 15]],
+      ["線の角を斜めに2つ目の丸の向き", 6, 11, 1, [14, 15, 11, 7, 6], [4, 5]],
       ["線を離れて1つ目の丸に近いマス", 5, 1, 1, [14, 15, 11, 7, 6, 5], [4]],
       [
         "線を離れて、どちらの丸へも同じ遠さのマス",
@@ -115,7 +117,7 @@ describe("gripLineConnectCell", () => {
           side,
           path,
           otherPath,
-          splitsRoute: true,
+          splitCell: cell,
         });
       },
     );
@@ -128,7 +130,7 @@ describe("stepLineConnectGrip", () => {
     path: [4, 5, 6, 7, 3, 2],
     otherPath: [14, 15, 11],
     gripped: [4, 5, 6, 7],
-    splitsRoute: true,
+    splitCell: 7,
   });
   const cases = [
     ["空いた隣のマス", grip, 8, { kind: "extended", path: [4, 5, 9, 8] }],
@@ -240,6 +242,91 @@ describe("traceLineConnectGrip", () => {
 
   test.each(cases)("%sこと", (_, grip, step, expected) => {
     const trace = traceLineConnectGrip(board, grip, step);
+
+    expect(trace).toEqual(expected);
+  });
+
+  describe("つながった線の角を、線に沿って斜めになぞった場合", () => {
+    const cornerCases = [
+      [
+        "2つ目の丸の向き",
+        { width: 5, height: 5, pairs: [[0, 24]] },
+        [0, 1, 2, 3, 4, 9, 14, 19, 24],
+        { from: 3, to: 9, horizontalFirst: false },
+        [24, 19, 14, 9],
+      ],
+      [
+        "1つ目の丸の向き",
+        { width: 5, height: 5, pairs: [[0, 24]] },
+        [0, 1, 2, 3, 4, 9, 14, 19, 24],
+        { from: 9, to: 3, horizontalFirst: true },
+        [0, 1, 2, 3],
+      ],
+      [
+        "反対の角がほかの丸の向き",
+        parseLineConnectBoard([
+          "AB...",
+          "....B",
+          ".CD..",
+          "....C",
+          "..D..",
+          ".A...",
+        ]),
+        [0, 5, 10, 15, 16, 21, 20, 25, 26],
+        { from: 10, to: 16, horizontalFirst: true },
+        [26, 25, 20, 21, 16],
+      ],
+    ] as const;
+
+    test.each(cornerCases)(
+      "%sへ、線に沿って縮むこと",
+      (_, cornerBoard, route, step, expected) => {
+        const lines = cornerBoard.pairs.map((_pair, line) =>
+          line === 0 ? createConnectedLineConnectLine(route) : none,
+        );
+        const grip = gripLineConnectCell(
+          cornerBoard,
+          lines,
+          step.from,
+          step.to,
+        );
+        const trace = traceLineConnectGrip(cornerBoard, grip!, step);
+
+        expect(trace).toEqual({ kind: "retracted", path: expected });
+      },
+    );
+  });
+
+  const joiningCornerCases = [
+    [
+      "先に通る角がもう一方の側なら、そこでつながる",
+      createGrip({ path: [4, 5, 6], otherPath: [14, 15, 11, 7] }),
+      { from: 6, to: 3, horizontalFirst: true },
+      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+    ],
+    [
+      "分けたばかりの線では、もう一方の側の角でつなぎ戻さず、別の角を通る",
+      createGrip({
+        path: [4, 5, 6],
+        otherPath: [14, 15, 11, 7],
+        gripped: [4, 5, 6],
+        splitCell: 6,
+      }),
+      { from: 6, to: 3, horizontalFirst: true },
+      { kind: "extended", path: [4, 5, 6, 2, 3] },
+    ],
+  ] as const;
+
+  test.each(joiningCornerCases)("%sこと", (_, grip, step, expected) => {
+    const openBoard = {
+      width: 4,
+      height: 4,
+      pairs: [
+        [0, 12],
+        [4, 14],
+      ],
+    } as const;
+    const trace = traceLineConnectGrip(openBoard, grip, step);
 
     expect(trace).toEqual(expected);
   });
