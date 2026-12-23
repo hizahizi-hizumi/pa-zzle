@@ -28,14 +28,19 @@ export type LineConnectBastingGrip = {
   others: LineConnectBastings;
 };
 
+/** 並ぶ順と、どちらの端から並べたかは比べない。 */
 export function haveSameLineConnectBastings(
   left: LineConnectBastings,
   right: LineConnectBastings,
 ): boolean {
   return (
     left.length === right.length &&
-    left.every((basting, index) =>
-      haveSameLineConnectCells(basting, right[index]!),
+    left.every((basting) =>
+      right.some(
+        (other) =>
+          haveSameLineConnectCells(basting, other) ||
+          haveSameLineConnectCells(basting, other.toReversed()),
+      ),
     )
   );
 }
@@ -62,6 +67,43 @@ export function orientLineConnectBastingFrom(
   return basting.at(-1) === cell ? basting.toReversed() : null;
 }
 
+/**
+ * `path` がしつけ糸の端から入り、糸に沿って先端まで来ているときの、先端より先に残る糸。つながっていなければ空。
+ * 糸から離れれば空に戻るので、途中を横切ったときと同じに、通ったマスだけで糸が切れる。
+ */
+export function findLineConnectJoinedTail(
+  bastings: LineConnectBastings,
+  path: readonly number[],
+): readonly number[] {
+  const head = path.at(-1)!;
+  const basting = findLineConnectBastingAt(bastings, head);
+  if (basting === null) {
+    return [];
+  }
+  for (const oriented of [basting, basting.toReversed()]) {
+    const headIndex = oriented.indexOf(head);
+    let entryIndex = headIndex;
+    let entryPathIndex = path.length - 1;
+    while (
+      entryIndex > 0 &&
+      oriented[entryIndex - 1] === path[entryPathIndex - 1]
+    ) {
+      entryIndex -= 1;
+      entryPathIndex -= 1;
+    }
+    const passedCells = new Set(path.slice(0, entryPathIndex));
+    const entersAtEnd =
+      entryIndex === 0 || passedCells.has(oriented[entryIndex - 1]!);
+    const ahead = oriented.slice(headIndex + 1);
+    const cutIndex = ahead.findIndex((cell) => passedCells.has(cell));
+    const tail = cutIndex < 0 ? ahead : ahead.slice(0, cutIndex);
+    if (entersAtEnd && tail.length > 0) {
+      return tail;
+    }
+  }
+  return [];
+}
+
 /** 通られたマスで切れたしつけ糸。1マスだけの切れ端は残さない。 */
 export function cutLineConnectBastings(
   bastings: LineConnectBastings,
@@ -86,7 +128,7 @@ export function cutLineConnectBastings(
   });
 }
 
-/** 途中を握ったしつけ糸の、どちらの端の側を握るか。糸に沿って動いたら、その向きへ縮む側。離れたら長い側。 */
+/** 途中を握ったしつけ糸の、どちらの端の側を握るか。糸に沿って動いたら、つながる前の線と同じに、動いた先が続きになる側。離れたら長い側。 */
 function gripsStartSide(
   basting: LineConnectBasting,
   index: number,
@@ -95,10 +137,10 @@ function gripsStartSide(
   // 角を斜めになぞると、糸に沿って2つ先のマスへ移る。
   for (const distance of [1, 2]) {
     if (toward !== null && toward === basting[index - distance]) {
-      return true;
+      return false;
     }
     if (toward !== null && toward === basting[index + distance]) {
-      return false;
+      return true;
     }
   }
   return index >= basting.length - 1 - index;
@@ -186,7 +228,7 @@ export function stepLineConnectBastingGrip(
   grip: LineConnectBastingGrip,
   cell: number,
 ): LineConnectBastingStep {
-  const { path, others } = grip;
+  const { path } = grip;
   if (path.at(-2) === cell) {
     return { kind: "retracted", path: path.slice(0, -1) };
   }
@@ -209,9 +251,5 @@ export function stepLineConnectBastingGrip(
   if (lines.flat(2).includes(cell)) {
     return { kind: "rejected", reason: "stitched-line" };
   }
-  const joined = orientLineConnectBastingFrom(
-    cutLineConnectBastings(others, new Set(path)),
-    cell,
-  );
-  return { kind: "extended", path: [...path, ...(joined ?? [cell])] };
+  return { kind: "extended", path: [...path, cell] };
 }

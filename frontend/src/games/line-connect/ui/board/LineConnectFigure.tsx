@@ -77,6 +77,7 @@ export function LineConnectFigure({
   const heldLinePath =
     loosePaths.find(({ path }) => path.at(-1) === heldHead?.cell)?.path ?? null;
   const heldPath =
+    heldHead?.path ??
     heldLinePath ??
     (heldHead === null
       ? null
@@ -230,7 +231,7 @@ export function LineConnectFigure({
           strokeWidth={0.06}
         />
       )}
-      {heldPath === null ? null : (
+      {heldPath === null || heldPath.length < 2 ? null : (
         <LineConnectNeedle board={board} path={heldPath} />
       )}
       {blockedStep?.reason === "other-terminal" && blockedStep.cell !== null ? (

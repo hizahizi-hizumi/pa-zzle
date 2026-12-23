@@ -1,10 +1,9 @@
 import type { BoardTraceStep } from "@/games/board-finger-trace";
 import {
-  cutLineConnectBastings,
+  findLineConnectJoinedTail,
   type LineConnectBastingGrip,
   type LineConnectBastingStep,
   type LineConnectBastings,
-  orientLineConnectBastingFrom,
   stepLineConnectBastingGrip,
 } from "@/games/line-connect/puzzle/basting";
 import {
@@ -213,12 +212,11 @@ function findRouteBackToGrippedSide(
   ];
 }
 
-/** 線を隣のマスへ1つ進める。しつけ糸の端に入ると、しつけ糸の反対の端まで線の続きになる。 */
+/** 線を隣のマスへ1つ進める。 */
 export function stepLineConnectGrip(
   board: LineConnectBoard,
   grip: LineConnectGrip,
   cell: number,
-  bastings: LineConnectBastings = [],
 ): LineConnectStep {
   const { line, path, otherPath } = grip;
   if (path.length >= 2 && path.at(-2) === cell) {
@@ -244,11 +242,7 @@ export function stepLineConnectGrip(
   if (terminalLine !== null && terminalLine !== line) {
     return { kind: "rejected", reason: "other-terminal" };
   }
-  const joined = orientLineConnectBastingFrom(
-    cutLineConnectBastings(bastings, new Set([...path, ...otherPath])),
-    cell,
-  );
-  return { kind: "extended", path: [...path, ...(joined ?? [cell])] };
+  return { kind: "extended", path: [...path, cell] };
 }
 
 type Unchanged = { kind: "unchanged" };
@@ -282,13 +276,14 @@ const reportedRejections: ReadonlySet<LineConnectStepRejection> = new Set([
   "stitched-line",
 ]);
 
-/** 指の動き1つ分、先端を進める。斜めに移ったときは、角のマスを通る。 */
+/** 指の動き1つ分、先端を進める。斜めに移ったときは、角のマスを通る。つながっているしつけ糸の角なら、糸に沿って曲がる。 */
 function tracePath<Step extends LineConnectStep | LineConnectBastingStep>(
   board: LineConnectBoard,
   path: readonly number[],
   { from, to, horizontalFirst }: BoardTraceStep,
   step: (path: readonly number[], cell: number) => Step,
   canTurnAt: (corner: number) => boolean,
+  joinedTail: readonly number[],
 ): Step | Unchanged | { kind: "retracted"; path: readonly number[] } {
   const head = path.at(-1)!;
   const movedFromHead = from === head;
@@ -305,7 +300,11 @@ function tracePath<Step extends LineConnectStep | LineConnectBastingStep>(
   if (direct.reason !== "not-adjacent" || !movedFromHead) {
     return { kind: "unchanged" };
   }
-  for (const corner of listCorners(board, head, to, horizontalFirst)) {
+  const corners =
+    joinedTail[1] === to
+      ? [joinedTail[0]!]
+      : listCorners(board, head, to, horizontalFirst);
+  for (const corner of corners) {
     if (!canTurnAt(corner)) {
       continue;
     }
@@ -339,9 +338,9 @@ export function traceLineConnectGrip(
     board,
     grip.path,
     fingerStep,
-    (path, cell) =>
-      stepLineConnectGrip(board, { ...grip, path }, cell, bastings),
+    (path, cell) => stepLineConnectGrip(board, { ...grip, path }, cell),
     (corner) => corner !== returnCell,
+    findLineConnectJoinedTail(bastings, grip.path),
   );
 }
 
@@ -358,6 +357,7 @@ export function traceLineConnectBastingGrip(
     (path, cell) =>
       stepLineConnectBastingGrip(board, lines, { ...grip, path }, cell),
     () => true,
+    findLineConnectJoinedTail(grip.others, grip.path),
   );
 }
 

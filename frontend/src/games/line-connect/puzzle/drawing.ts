@@ -3,6 +3,8 @@ import {
   cutLineConnectBastings,
   drawLineConnectBastingGrip,
   findLineConnectBastingAt,
+  findLineConnectJoinedTail,
+  findLineConnectOpenTip,
   gripLineConnectBasting,
   haveSameLineConnectBastings,
   type LineConnectBastingGrip,
@@ -75,7 +77,12 @@ export type LineConnectDrawingChange = {
 };
 
 /** しつけ糸の先端なら、`line` は `null`。 */
-export type LineConnectHeldHead = { line: number | null; cell: number };
+export type LineConnectHeldHead = {
+  line: number | null;
+  cell: number;
+  /** なぞっている間の、先端までの道筋。先端の先に、仮につながったしつけ糸が続くことがある。 */
+  path?: readonly number[];
+};
 
 export function createLineConnectDrawing(
   board: LineConnectBoard,
@@ -88,12 +95,31 @@ export function createLineConnectDrawing(
   };
 }
 
+/** なぞっている糸に、端から入ったしつけ糸の残りを仮につないだもの。離せばつながり、糸から離れれば元に戻る。 */
+function findMovedGripWithTail({
+  bastings,
+  stroke,
+}: LineConnectDrawing): LineConnectThreadGrip | null {
+  const moved = stroke?.moved ?? null;
+  if (moved === null) {
+    return null;
+  }
+  const tail = findLineConnectJoinedTail(
+    moved.line === null ? moved.others : bastings,
+    moved.path,
+  );
+  return tail.length === 0
+    ? moved
+    : { ...moved, path: [...moved.path, ...tail] };
+}
+
 /** なぞっている間の切断を仮の姿で映した、いま見せる線。 */
 export function getLineConnectShownLines(
   board: LineConnectBoard,
-  { lines, stroke }: LineConnectDrawing,
+  drawing: LineConnectDrawing,
 ): LineConnectLines {
-  const moved = stroke?.moved ?? null;
+  const { lines } = drawing;
+  const moved = findMovedGripWithTail(drawing);
   return moved === null || moved.line === null
     ? lines
     : drawLineConnectGrip(board, lines, moved);
@@ -111,7 +137,7 @@ export function getLineConnectShownBastings(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
 ): LineConnectBastings {
-  const moved = drawing.stroke?.moved ?? null;
+  const moved = findMovedGripWithTail(drawing);
   if (moved === null) {
     return drawing.bastings;
   }
@@ -129,7 +155,8 @@ export function findLineConnectHeldHead(
   { lines, stroke, selectedCell }: LineConnectDrawing,
 ): LineConnectHeldHead | null {
   if (stroke?.moved) {
-    return { line: stroke.moved.line, cell: stroke.moved.path.at(-1)! };
+    const { line, path } = stroke.moved;
+    return { line, cell: path.at(-1)!, path };
   }
   const cell = stroke?.startCell ?? selectedCell;
   return cell === null
@@ -292,7 +319,7 @@ function advanceSelection(
   selectedCell: number,
   cell: number,
 ): LineConnectDrawingChange {
-  const { lines, bastings } = drawing;
+  const { lines } = drawing;
   return advanceStroke(
     board,
     drawing,
@@ -301,7 +328,7 @@ function advanceSelection(
     (grip) =>
       grip.line === null
         ? stepLineConnectBastingGrip(board, lines, grip, cell)
-        : stepLineConnectGrip(board, grip, cell, bastings),
+        : stepLineConnectGrip(board, grip, cell),
   );
 }
 
@@ -410,6 +437,21 @@ function pressUnstitchedCell(
     : { drawing: { ...drawing, selectedCell: cell }, blockedStep: null };
 }
 
+/** 選んだしつけ糸の端の隣にある、線の先端か、まだ引いていない丸を押しただけで離したときの、その組の線になった姿。 */
+function joinPressedTip(
+  board: LineConnectBoard,
+  drawing: LineConnectDrawing,
+  pressedCell: number,
+): LineConnectDrawing | null {
+  const { lines, bastings, selectedCell } = drawing;
+  return selectedCell !== null &&
+    findLineConnectBastingAt(bastings, selectedCell) !== null &&
+    areLineConnectCellsAdjacent(board, selectedCell, pressedCell) &&
+    findLineConnectOpenTip(board, lines, pressedCell) !== null
+    ? advanceSelection(board, drawing, selectedCell, pressedCell).drawing
+    : null;
+}
+
 function pressCell(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
@@ -418,10 +460,11 @@ function pressCell(
   return findLineConnectLineAt(board, drawing.lines, cell) === null
     ? pressUnstitchedCell(board, drawing, cell)
     : {
-        drawing: joinPressedSide(board, drawing, cell) ?? {
-          ...drawing,
-          selectedCell: cell,
-        },
+        drawing: joinPressedSide(board, drawing, cell) ??
+          joinPressedTip(board, drawing, cell) ?? {
+            ...drawing,
+            selectedCell: cell,
+          },
         blockedStep: null,
       };
 }
@@ -451,7 +494,11 @@ export function endLineConnectStroke(
       ...commitThreads(
         drawing,
         drawn,
-        findSelectableCell(board, drawn, moved?.path.at(-1) ?? startCell),
+        findSelectableCell(
+          board,
+          drawn,
+          findMovedGripWithTail(drawing)?.path.at(-1) ?? startCell,
+        ),
       ),
       ...(split === undefined ? {} : { split }),
     },

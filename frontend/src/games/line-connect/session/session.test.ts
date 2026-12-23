@@ -114,6 +114,14 @@ describe("endLineConnectSessionStroke", () => {
     expect(session.inputCount).toBe(0);
   });
 
+  test("しつけ糸に沿って動いただけの操作は、履歴を増やさないこと", () => {
+    const basted = draw(initial, [6, 7, 8]);
+    const session = draw(basted, [7, 6]);
+
+    expect(session.puzzleState.bastings).toBe(basted.puzzleState.bastings);
+    expect(session.history).toHaveLength(1);
+  });
+
   test("なぞっている間は、履歴も操作の数も増やさないこと", () => {
     const session = begin(initial, [0, 5, 10]);
 

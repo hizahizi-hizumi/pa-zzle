@@ -544,6 +544,31 @@ describe("しつけ糸のなぞり", () => {
       },
     ],
     [
+      "ほかのしつけ糸の端で曲がって離れると、つながらず、端のマスだけで切る",
+      { ...basted, bastings: [[5, 6, 7]] },
+      [1, 5, 9],
+      {
+        lines: [none, none],
+        bastings: [
+          [6, 7],
+          [1, 5, 9],
+        ],
+        selectedCell: 9,
+      },
+    ],
+    [
+      "角を握って、すぐ先の端を越えると、元のしつけ糸の続きとして延びる",
+      { ...basted, bastings: [[6, 5, 4, 8]] },
+      [4, 8, 9],
+      { lines: [none, none], bastings: [[6, 5, 4, 8, 9]], selectedCell: 9 },
+    ],
+    [
+      "途中を握って、糸に沿って動くと、変わらない",
+      basted,
+      [6, 5],
+      { lines: [none, none], bastings: [[4, 5, 6, 7]], selectedCell: 4 },
+    ],
+    [
       "ほかのしつけ糸の途中を通ると、通られた方が切れ、1マスの切れ端は残らない",
       basted,
       [9, 5, 1],
@@ -577,6 +602,54 @@ describe("しつけ糸のなぞり", () => {
       basted,
       [0, 4],
       { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
+    ],
+    [
+      "線がしつけ糸の端で曲がって離れると、つながらず、端のマスだけで切る",
+      basted,
+      [0, 4, 8],
+      {
+        lines: [[[0, 4, 8], []], none],
+        bastings: [[5, 6, 7]],
+        selectedCell: 8,
+      },
+    ],
+    [
+      "線がしつけ糸の端から途中まで沿って進むと、残りも線になる",
+      basted,
+      [0, 4, 5],
+      { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
+    ],
+    [
+      "線がしつけ糸の端から途中まで沿って進んで離れると、先の糸は残る",
+      basted,
+      [0, 4, 5, 9],
+      {
+        lines: [[[0, 4, 5, 9], []], none],
+        bastings: [[6, 7]],
+        selectedCell: 9,
+      },
+    ],
+    [
+      "線がしつけ糸の角を斜めに進むと、糸に沿って曲がる",
+      { ...basted, bastings: [[4, 8, 9, 10]] },
+      [0, 4, 9],
+      { lines: [[[0, 4, 8, 9, 10], []], none], bastings: [], selectedCell: 10 },
+    ],
+    [
+      "線がしつけ糸の端に触れて戻ると、元のままになる",
+      basted,
+      [0, 4, 0],
+      { lines: [none, none], bastings: [[4, 5, 6, 7]], selectedCell: 0 },
+    ],
+    [
+      "線が横切ったしつけ糸の残りへ端から入ると、残りだけが線になる",
+      { ...basted, bastings: [[1, 5, 9, 10, 11]] },
+      [12, 8, 9, 13, 14, 10],
+      {
+        lines: [none, [[12, 8, 9, 13, 14, 10, 11], []]],
+        bastings: [[1, 5]],
+        selectedCell: 11,
+      },
     ],
     [
       "線がしつけ糸の途中を通ると、通ったマスで切れる",
@@ -654,6 +727,68 @@ describe("しつけ糸のなぞり", () => {
     expect(shown).toEqual([[10, 11]]);
     expect(crossing.bastings).toEqual([[5, 9, 10, 11]]);
   });
+
+  test("しつけ糸の端に触れている間は、つながった線を仮に見せ、指のいるマスを先端にすること", () => {
+    const touching = trace(basted, [0, 4], wideBoard);
+
+    const shownLines = getLineConnectShownLines(wideBoard, touching);
+    const shownBastings = getLineConnectShownBastings(wideBoard, touching);
+    const head = findLineConnectHeldHead(wideBoard, touching);
+
+    expect(shownLines[0]).toEqual([[0, 4, 5, 6, 7], []]);
+    expect(shownBastings).toEqual([]);
+    expect(touching.bastings).toBe(basted.bastings);
+    expect(head).toEqual({ line: 0, cell: 4, path: [0, 4] });
+  });
+
+  const pressTipCases = [
+    [
+      "まだ引いていない丸を押しただけで離すと、その組の線になる",
+      { ...basted, selectedCell: 4 },
+      0,
+      { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
+    ],
+    [
+      "線の先端を押しただけで離すと、その線の続きになる",
+      { ...basted, lines: [none, [[12, 8], []]], selectedCell: 4 },
+      8,
+      {
+        lines: [none, [[12, 8, 4, 5, 6, 7], []]],
+        bastings: [],
+        selectedCell: 7,
+      },
+    ],
+    [
+      "線を引いた側の丸を押しただけで離すと、つながらずに丸を選ぶ",
+      { ...basted, lines: [[[0, 1], []], none], selectedCell: 4 },
+      0,
+      {
+        lines: [[[0, 1], []], none],
+        bastings: [[4, 5, 6, 7]],
+        selectedCell: 0,
+      },
+    ],
+    [
+      "離れた丸を押しただけで離すと、つながらずに丸を選ぶ",
+      { ...basted, selectedCell: 4 },
+      12,
+      { lines: [none, none], bastings: [[4, 5, 6, 7]], selectedCell: 12 },
+    ],
+  ] as const satisfies readonly (readonly [
+    string,
+    LineConnectDrawing,
+    number,
+    unknown,
+  ])[];
+
+  test.each(pressTipCases)(
+    "しつけ糸の端を選んで%sこと",
+    (_, drawing, cell, expected) => {
+      const pressed = draw(drawing, [cell]);
+
+      expect(pressed).toEqual({ ...expected, stroke: null });
+    },
+  );
 
   const pressCases = [
     ["選んでいなければ、近い方の端を選ぶ", null, 5, [[4, 5, 6, 7]], 4],
