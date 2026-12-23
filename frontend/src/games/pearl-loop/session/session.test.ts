@@ -129,6 +129,20 @@ describe("movePearlLoopSessionStroke", () => {
     ]);
   });
 
+  test("行き過ぎて新しい所へ出ても、1マス戻れば、また消すなぞりになること", () => {
+    const drawn = endPearlLoopSessionStroke(trace(initial, [0, 1, 2]));
+
+    const states = [
+      trace(drawn, [0, 1, 2, 5]).puzzleState,
+      trace(drawn, [0, 1, 2, 5, 2]).puzzleState,
+    ];
+
+    expect(states).toEqual([
+      empty.with(0, "thread").with(1, "thread").with(8, "thread"),
+      empty,
+    ]);
+  });
+
   test("なぞりを始めていないときは session をそのまま返すこと", () => {
     const session = movePearlLoopSessionStroke(initial, 1, operatedAt);
 

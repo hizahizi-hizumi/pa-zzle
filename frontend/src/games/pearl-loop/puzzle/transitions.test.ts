@@ -77,14 +77,14 @@ describe("applyPearlLoopStroke", () => {
     ["1本だけなぞって消す", [1, 2], ["╶╴╶─╴・", "・・・・・・"]],
     ["端から2本なぞって消す", [4, 3, 2], ["╶─╴・・・", "・・・・・・"]],
     [
-      "3本なぞって消し、1本行き過ぎる",
-      [1, 2, 3, 4, 5],
-      ["╶╴・・・・", "・・・・・・"],
+      "端まで全部なぞって消す",
+      [0, 1, 2, 3, 4],
+      ["・・・・・・", "・・・・・・"],
     ],
     [
-      "3本なぞって消し、2本行き過ぎると全部引く",
-      [1, 2, 3, 4, 5, 11],
-      ["╶────┐", "・・・・・╵"],
+      "全部なぞった先へ1本でも出ると、消さずに延ばす",
+      [0, 1, 2, 3, 4, 5],
+      ["╶────╴", "・・・・・・"],
     ],
   ])("%sこと", (_, strokeCells, expected) => {
     const edgeStates = applyPearlLoopStroke(grid, drawn, strokeCells);
@@ -97,16 +97,6 @@ describe("applyPearlLoopStroke", () => {
       grid,
       empty.with(0, "cross").with(4, "cross"),
       [0, 1],
-    );
-
-    expect(edgeStates).toEqual(empty.with(0, "thread").with(4, "cross"));
-  });
-
-  test("消すなぞりで行き過ぎた先の×を残すこと", () => {
-    const edgeStates = applyPearlLoopStroke(
-      grid,
-      drawn.with(4, "cross"),
-      [1, 2, 3, 4, 5],
     );
 
     expect(edgeStates).toEqual(empty.with(0, "thread").with(4, "cross"));

@@ -80,22 +80,6 @@ function listStrokeEdges(
   });
 }
 
-/** 糸をこの本数以上なぞって消した後は、1本だけ行き過ぎても消すままにする。 */
-const OVERRUN_TOLERANT_THREAD_COUNT = 3;
-
-function isErasingStroke(
-  edgeStates: PearlLoopEdgeStates,
-  strokeEdges: readonly number[],
-): boolean {
-  const firstBlank = strokeEdges.findIndex(
-    (edge) => edgeStates[edge] !== "thread",
-  );
-  const overrunsByOne =
-    firstBlank === strokeEdges.length - 1 &&
-    firstBlank >= OVERRUN_TOLERANT_THREAD_COUNT;
-  return firstBlank === -1 || overrunsByOne;
-}
-
 /** `edgeStates` は、なぞり始める前の盤面。なぞったのが引いてある糸の上だけなら消し、新しい所へ出たら全部引く。 */
 export function applyPearlLoopStroke(
   grid: PearlLoopGrid,
@@ -103,15 +87,12 @@ export function applyPearlLoopStroke(
   strokeCells: PearlLoopStrokeCells,
 ): PearlLoopEdgeStates {
   const strokeEdges = listStrokeEdges(grid, strokeCells);
-  const erasing = isErasingStroke(edgeStates, strokeEdges);
+  const erasing = strokeEdges.every((edge) => edgeStates[edge] === "thread");
   const touched = new Set(strokeEdges);
   return edgeStates.map(function applyToEdge(state, edge) {
     if (!touched.has(edge)) {
       return state;
     }
-    if (!erasing) {
-      return "thread";
-    }
-    return state === "thread" ? null : state;
+    return erasing ? null : "thread";
   });
 }
