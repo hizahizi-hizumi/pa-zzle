@@ -29,7 +29,7 @@ const workload = {
 
 const performance = {
   elapsedMs: 100_000,
-  withdrawalCount: 1,
+  correctionCount: 1,
   restartCount: 0,
   undoCount: 1,
   inputCount: 14,
@@ -67,8 +67,8 @@ describe("getNumberSnakePlayRecordScore", () => {
   test("保存した事実から今のプレイ評価を導くこと", () => {
     const score = getNumberSnakePlayRecordScore(record);
 
-    // 速さ 70 × (1 − 20/80) = 52.5 → 53、正確さ 30 − 5 = 25。
-    expect(score).toBe(78);
+    // 速さ 70 × (1 − 20/80) = 52.5 → 53、正確さ 30 − 3 = 27。
+    expect(score).toBe(80);
   });
 });
 
@@ -85,8 +85,8 @@ describe("isNumberSnakePlayRecord", () => {
     ["作った記録", record, true],
     ["未定義の難易度", withPayload({ difficulty: "9" }), false],
     [
-      "盤面を変えた操作より多く数字を外した",
-      withPayload({ performance: { ...performance, withdrawalCount: 15 } }),
+      "盤面を変えた操作より多く待ったで戻した",
+      withPayload({ performance: { ...performance, undoCount: 15 } }),
       false,
     ],
     [
@@ -108,8 +108,8 @@ describe("restoreNumberSnakeRecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreNumberSnakeRecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(78);
-    expect(restored?.result.withdrawalCount).toBe(1);
+    expect(restored?.result.score.total).toBe(80);
+    expect(restored?.result.correctionCount).toBe(1);
   });
 
   describe("生成器の版が今と違う記録の場合", () => {
@@ -129,9 +129,9 @@ describe("restoreNumberSnakeRecordedResult", () => {
 
 describe("numberSnakePlayRecordDefinition", () => {
   const cases = [
-    ["play-score", 78],
+    ["play-score", 80],
     ["time-delta-ms", 20_000],
-    ["withdrawal-count", 1],
+    ["correction-count", 1],
   ] as const;
 
   test.each(cases)("%s の自己ベストの値を返すこと", (metricId, expected) => {

@@ -249,7 +249,7 @@ describe("なぞり", () => {
     expect(session.puzzleState[1]).toBeNull();
     expect(session.history).toHaveLength(1);
     expect(session.inputCount).toBe(1);
-    expect(session.withdrawalCount).toBe(0);
+    expect(session.judgments.correctionCount).toBe(0);
   });
 
   test("1つ前の数字を選んでいれば、小さい方へ続けて置き、待った1回で戻ること", () => {
@@ -357,56 +357,153 @@ describe("restartNumberSnakeSession", () => {
   });
 });
 
-describe("外した回数", () => {
+describe("置き直し", () => {
   type Operate = (session: NumberSnakeSession) => NumberSnakeSession;
-  function pressCells(...cellIndices: number[]): Operate {
-    return (session) => press(session, cellIndices);
+  function place(number: number, cellIndex: number): Operate {
+    return (session) =>
+      press(selectNumberSnakeSessionNumber(session, number), [cellIndex]);
+  }
+  function remove(cellIndex: number): Operate {
+    return (session) => press(session, [cellIndex]);
   }
   function traceCells(...cellIndices: number[]): Operate {
     return (session) => trace(session, cellIndices);
   }
-  const cases: readonly (readonly [string, readonly Operate[], number])[] = [
-    ["置いた直後に押して外しても数えない", [pressCells(4, 4)], 0],
+  function countCorrections(operations: readonly Operate[]): number {
+    return operations.reduce((session, operate) => operate(session), start)
+      .judgments.correctionCount;
+  }
+  const undo = undoNumberSnakeSession;
+  const restart = restartNumberSnakeSession;
+
+  const singleCases: readonly (readonly [
+    string,
+    readonly Operate[],
+    number,
+  ])[] = [
     [
-      "置いた直後に待ったで消しても数えない",
-      [pressCells(4), undoNumberSnakeSession],
+      "置いた直後に別のマスへ直しても数えない",
+      [place(5, 5), remove(5), place(5, 4), place(8, 3)],
       0,
     ],
     [
-      "なぞった直後に待ったで全部消しても数えない",
-      [traceCells(0, 4, 1), undoNumberSnakeSession],
+      "なぞった直後に待ったで消して、別の道にしても数えない",
+      [traceCells(2, 5, 8, 7), undo, traceCells(2, 1, 3, 4), place(2, 7)],
       0,
     ],
     [
-      "置いた直後に、なぞって引き戻してから外しても数えない",
-      [pressCells(4), traceCells(4, 1, 4), pressCells(4)],
-      0,
-    ],
-    ["ほかの数字を置いた後に外すと数える", [pressCells(4, 1, 4)], 1],
-    [
-      "ほかの数字を置いた後に待ったで消すと数える",
-      [pressCells(4, 1), undoNumberSnakeSession, undoNumberSnakeSession],
+      "ほかの数字を置いた後で、別のマスに置き直すと数える",
+      [place(5, 5), place(8, 3), remove(5), place(5, 4), place(2, 1)],
       1,
     ],
     [
-      "盤面を戻して消えた数字は、何個でも1回と数える",
-      [pressCells(4, 1, 5), restartNumberSnakeSession],
+      "外しただけで、まだ置き直していなければ数えない",
+      [place(5, 5), place(8, 3), remove(5), place(2, 1)],
+      0,
+    ],
+    [
+      "外した数字を同じマスに戻せば数えない",
+      [place(5, 5), place(8, 3), remove(5), place(5, 5), place(2, 1)],
+      0,
+    ],
+    [
+      "同じ数字を別のマスで試すたびに数える",
+      [
+        place(5, 5),
+        place(8, 3),
+        remove(5),
+        place(5, 4),
+        place(2, 1),
+        remove(4),
+        place(5, 8),
+        place(3, 7),
+      ],
+      2,
+    ],
+    [
+      "離れた2つの判断を置き直すと、2回と数える",
+      [
+        place(5, 5),
+        place(8, 3),
+        place(2, 1),
+        remove(5),
+        remove(3),
+        place(5, 4),
+        place(8, 7),
+        place(3, 8),
+      ],
+      2,
+    ],
+    [
+      "2つの数字の場所を入れ替えると、1回と数える",
+      [
+        place(5, 4),
+        place(8, 3),
+        place(2, 1),
+        remove(4),
+        remove(3),
+        place(5, 3),
+        place(8, 4),
+        place(3, 5),
+      ],
       1,
     ],
     [
       "一度数えたら、待ったで戻しても減らさない",
-      [pressCells(4, 1, 4), undoNumberSnakeSession],
+      [place(5, 5), place(8, 3), remove(5), place(5, 4), place(2, 1), undo],
+      1,
+    ],
+    [
+      "最後の1個を別のマスに置き直してクリアしても数える",
+      [
+        place(2, 3),
+        place(3, 1),
+        remove(3),
+        ...[place(5, 5), place(6, 8), place(7, 7), place(8, 3), place(2, 4)],
+      ],
       1,
     ],
   ];
 
-  test.each(cases)("%sこと", (_, operations, expected) => {
-    const { withdrawalCount } = operations.reduce(
-      (session, operate) => operate(session),
-      start,
-    );
+  test.each(singleCases)("%sこと", (_, operations, expected) => {
+    const count = countCorrections(operations);
 
-    expect(withdrawalCount).toBe(expected);
+    expect(count).toBe(expected);
+  });
+
+  describe("つながった3つの数字を、どの消し方で別の道にしても1回と数えること", () => {
+    const wrongPath = [place(5, 5), place(6, 8), place(7, 7), place(2, 4)];
+    const otherPath = [place(5, 1), place(6, 3), place(7, 8), place(2, 4)];
+    const removals: readonly (readonly [string, readonly Operate[]])[] = [
+      ["1つずつ押す", [remove(4), remove(7), remove(8), remove(5)]],
+      ["先頭から押す", [remove(5), remove(8), remove(7), remove(4)]],
+      ["待った", [undo, undo, undo, undo]],
+      ["盤面を戻す", [restart]],
+    ];
+
+    test.each(removals)("%s", (_, removal) => {
+      const count = countCorrections([
+        ...wrongPath,
+        ...removal,
+        ...otherPath,
+        place(3, 7),
+      ]);
+
+      expect(count).toBe(1);
+    });
+  });
+
+  test("盤面を戻しても、同じマスに置き直した数字は数えないこと", () => {
+    const kept = [place(2, 4), place(3, 1), place(5, 5), place(8, 7)];
+
+    const count = countCorrections([
+      ...kept,
+      restart,
+      ...kept.slice(0, 3),
+      place(6, 8),
+    ]);
+
+    expect(count).toBe(0);
   });
 });
 
@@ -422,7 +519,7 @@ describe("getNumberSnakeSessionResult", () => {
 
     expect(result).toEqual({
       elapsedMs: 5_000,
-      withdrawalCount: 0,
+      correctionCount: 0,
       undoCount: 1,
       restartCount: 0,
       inputCount: 7,

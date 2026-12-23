@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 
 import {
+  NUMBER_SNAKE_CORRECTION_PENALTY,
   NUMBER_SNAKE_SCORE_MAXIMUMS,
-  NUMBER_SNAKE_WITHDRAWAL_PENALTY,
 } from "@/games/number-snake/score";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 
@@ -68,7 +68,7 @@ describe("NumberSnakeHowToPlayDialog", () => {
 
     expect(text).toContain(`${NUMBER_SNAKE_SCORE_MAXIMUMS.speed}点`);
     expect(text).toContain(`${NUMBER_SNAKE_SCORE_MAXIMUMS.accuracy}点`);
-    expect(text).toContain(`1回 −${NUMBER_SNAKE_WITHDRAWAL_PENALTY}点`);
+    expect(text).toContain(`1回 −${NUMBER_SNAKE_CORRECTION_PENALTY}点`);
   });
 
   test("チュートリアルを開く操作を知らせること", () => {

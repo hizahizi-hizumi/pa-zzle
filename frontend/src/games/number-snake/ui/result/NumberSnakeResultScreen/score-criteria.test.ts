@@ -5,16 +5,17 @@ function createResult(readings: {
   cellReadingCount: number;
   immediateContradictionCount: number;
   lookaheadCount: number;
+  heldNumberCount: number;
 }) {
   return createNumberSnakeResult(
     {
       elapsedMs: 60_000,
-      withdrawalCount: 1,
+      correctionCount: 1,
       undoCount: 2,
       restartCount: 1,
       inputCount: 12,
     },
-    { hiddenNumberCount: 10, heldNumberCount: 3, ...readings },
+    { hiddenNumberCount: 10, ...readings },
   );
 }
 
@@ -22,6 +23,7 @@ const withoutReadings = createResult({
   cellReadingCount: 0,
   immediateContradictionCount: 0,
   lookaheadCount: 0,
+  heldNumberCount: 0,
 });
 
 describe("getNumberSnakeScoreCriteria", () => {
@@ -31,11 +33,12 @@ describe("getNumberSnakeScoreCriteria", () => {
         cellReadingCount: 2,
         immediateContradictionCount: 1,
         lookaheadCount: 3,
+        heldNumberCount: 7,
       }),
     );
 
     expect(speed?.description).toContain(
-      "盤面把握10秒 + 置く数字10個 × 3秒 + マスに入る数字から決める所2回 × 5秒 + 1つ先を読む所1回 × 10秒 + その先まで読む所3回 × 30秒",
+      "盤面把握10秒 + 置く数字10個 × 3秒 + マスに入る数字から決める所2回 × 5秒 + 1つ先を読む所1回 × 10秒 + その先まで読む所3回 × 10秒 + その間に頭の中で置く数字7個 × 6秒",
     );
   });
 
@@ -47,13 +50,13 @@ describe("getNumberSnakeScoreCriteria", () => {
     );
   });
 
-  test("正確さは外した回数だけを減点し、置いた直後に消したときと、待ったと盤面を戻すの回数は引かないと言うこと", () => {
+  test("正確さは置き直しだけを減点し、置いた直後の直しと、待ったと盤面を戻すの回数は引かないと言うこと", () => {
     const [, accuracy] = getNumberSnakeScoreCriteria(withoutReadings);
 
     expect(accuracy?.description).toContain(
-      "30点から、外した回数1回につき5点を減らす。",
+      "30点から、置き直し1回につき3点を減らす。",
     );
-    expect(accuracy?.description).toContain("置いた直後に消したときは数えない");
+    expect(accuracy?.description).toContain("置いた直後の直し");
     expect(accuracy?.description).toContain(
       "「待った」と「盤面を戻す」の回数そのものは減点しない",
     );

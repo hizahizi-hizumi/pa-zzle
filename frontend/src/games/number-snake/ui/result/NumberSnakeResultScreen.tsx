@@ -12,7 +12,7 @@ import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import type { NumberSnakeResult } from "@/games/number-snake/play/use-number-snake-play";
 import { NUMBER_SNAKE_SCORE_MAXIMUMS } from "@/games/number-snake/score";
 import { getNumberSnakeScoreCriteria } from "@/games/number-snake/ui/result/NumberSnakeResultScreen/score-criteria";
-import { NUMBER_SNAKE_WITHDRAWAL_LABEL } from "@/games/number-snake/ui/score-vocabulary";
+import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import type { GamePlayResultScreenProps } from "@/games/play";
 
 type NumberSnakeResultScreenProps = GamePlayResultScreenProps<
@@ -37,10 +37,10 @@ export function NumberSnakeResultScreen({
       metrics={[
         createElapsedTimeMetric(result),
         createCountMetric(
-          NUMBER_SNAKE_WITHDRAWAL_LABEL,
-          result.withdrawalCount,
+          NUMBER_SNAKE_CORRECTION_LABEL,
+          result.correctionCount,
           "回",
-          "withdrawal-count",
+          "correction-count",
         ),
       ]}
       recordFeedback={recordFeedback}

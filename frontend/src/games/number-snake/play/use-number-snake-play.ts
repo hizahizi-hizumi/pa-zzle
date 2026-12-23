@@ -92,7 +92,7 @@ export type NumberSnakePlay = GamePlay<
     board: NumberSnakeBoard;
     numbers: NumberSnakeNumbers;
     selectedNumber: number | null;
-    withdrawalCount: number;
+    correctionCount: number;
     operation: NumberSnakeOperation | null;
     pressCell: (cellIndex: number) => void;
     /** 始めるマスと、続けて入ったマス。 */
@@ -334,7 +334,7 @@ export function useNumberSnakePlay(
     board: session.problem.board,
     numbers: session.puzzleState,
     selectedNumber: session.selectedNumber,
-    withdrawalCount: session.withdrawalCount,
+    correctionCount: session.judgments.correctionCount,
     operation: play.operation,
     canUndo: canUndoNumberSnakeSession(session),
     canRestart: canRestartNumberSnakeSession(session),

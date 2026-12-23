@@ -15,13 +15,14 @@ export const NUMBER_SNAKE_SCORE_MAXIMUMS = {
   accuracy: 30,
 } as const satisfies ScoreMaximums<"speed" | "accuracy">;
 
-export const NUMBER_SNAKE_WITHDRAWAL_PENALTY = 5;
+export const NUMBER_SNAKE_CORRECTION_PENALTY = 3;
 
 export const NUMBER_SNAKE_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const NUMBER_SNAKE_SPEED_PER_HIDDEN_NUMBER_MS = 3_000;
 export const NUMBER_SNAKE_SPEED_PER_CELL_READING_MS = 5_000;
 export const NUMBER_SNAKE_SPEED_PER_IMMEDIATE_CONTRADICTION_MS = 10_000;
-export const NUMBER_SNAKE_SPEED_PER_LOOKAHEAD_MS = 30_000;
+export const NUMBER_SNAKE_SPEED_PER_LOOKAHEAD_MS = 10_000;
+export const NUMBER_SNAKE_SPEED_PER_HELD_NUMBER_MS = 6_000;
 
 export const NUMBER_SNAKE_SPEED_ZERO_SCORE_RATIO = 2;
 
@@ -35,7 +36,7 @@ type NumberSnakeTimeDeltaInput = {
 };
 
 type NumberSnakePlayScoreInput = NumberSnakeTimeDeltaInput & {
-  withdrawalCount: number;
+  correctionCount: number;
 };
 
 export function calculateNumberSnakeSpeedScoreRule({
@@ -43,6 +44,7 @@ export function calculateNumberSnakeSpeedScoreRule({
   cellReadingCount,
   immediateContradictionCount,
   lookaheadCount,
+  heldNumberCount,
 }: NumberSnakeSolveWorkload): SpeedScoreRule {
   return createSpeedScoreRule(
     NUMBER_SNAKE_SPEED_INITIAL_RECOGNITION_MS +
@@ -50,7 +52,8 @@ export function calculateNumberSnakeSpeedScoreRule({
       cellReadingCount * NUMBER_SNAKE_SPEED_PER_CELL_READING_MS +
       immediateContradictionCount *
         NUMBER_SNAKE_SPEED_PER_IMMEDIATE_CONTRADICTION_MS +
-      lookaheadCount * NUMBER_SNAKE_SPEED_PER_LOOKAHEAD_MS,
+      lookaheadCount * NUMBER_SNAKE_SPEED_PER_LOOKAHEAD_MS +
+      heldNumberCount * NUMBER_SNAKE_SPEED_PER_HELD_NUMBER_MS,
     NUMBER_SNAKE_SPEED_ZERO_SCORE_RATIO,
   );
 }
@@ -67,7 +70,7 @@ export function calculateNumberSnakeTimeDeltaMs({
 
 export function calculateNumberSnakePlayScore({
   elapsedMs,
-  withdrawalCount,
+  correctionCount,
   workload,
 }: NumberSnakePlayScoreInput): NumberSnakePlayScore {
   return sumPlayScore({
@@ -78,7 +81,7 @@ export function calculateNumberSnakePlayScore({
     ),
     accuracy: subtractWithFloor(
       NUMBER_SNAKE_SCORE_MAXIMUMS.accuracy,
-      withdrawalCount * NUMBER_SNAKE_WITHDRAWAL_PENALTY,
+      correctionCount * NUMBER_SNAKE_CORRECTION_PENALTY,
     ),
   });
 }

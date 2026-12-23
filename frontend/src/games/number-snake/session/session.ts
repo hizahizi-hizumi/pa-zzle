@@ -17,9 +17,15 @@ import {
   placeNumberSnakeNumber,
   removeNumberSnakeNumber,
 } from "@/games/number-snake/puzzle/transitions";
+import {
+  decidePendingNumberSnakeNumbers,
+  initialNumberSnakeJudgments,
+  type NumberSnakeJudgments,
+  recordNumberSnakeNumbersChange,
+} from "@/games/number-snake/session/placement-judgments";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-/** 外した回数は待ったで戻さないので、ここに含めない。 */
+/** 置き直しは待ったで減らさないので、ここに含めない。 */
 type NumberSnakeSessionSnapshot = {
   puzzleState: NumberSnakeNumbers;
   selectedNumber: number | null;
@@ -34,10 +40,10 @@ type NumberSnakeTrace = {
   /** 始めたマスから先端まで、通ったマスの順。 */
   stops: readonly NumberSnakeTraceStop[];
   /**
-   * 盤面を初めて変える前の `latestPlacedNumbers`。まだ変えていなければ `null`。
+   * 盤面を初めて変える前の `judgments`。まだ変えていなければ `null`。
    * 盤面を変えたなぞりは、履歴の1件として待った1回で戻る。
    */
-  previousLatestPlacedNumbers: readonly number[] | null;
+  previousJudgments: NumberSnakeJudgments | null;
 };
 
 export type NumberSnakeSession = GameSession<
@@ -48,16 +54,14 @@ export type NumberSnakeSession = GameSession<
   inputCount: number;
   undoCount: number;
   restartCount: number;
-  withdrawalCount: number;
+  judgments: NumberSnakeJudgments;
   history: readonly NumberSnakeSessionSnapshot[];
-  /** 直前の操作で置いた数字。置いた直後の直しを、外したことに数えないために残す。 */
-  latestPlacedNumbers: readonly number[];
   trace: NumberSnakeTrace | null;
 };
 
 export type NumberSnakeSessionResult = {
   elapsedMs: number;
-  withdrawalCount: number;
+  correctionCount: number;
   undoCount: number;
   restartCount: number;
   inputCount: number;
@@ -68,7 +72,6 @@ function getInitialPuzzleFields({ board }: NumberSnakeProblem) {
     puzzleState: board.givens,
     selectedNumber: findNumberSnakeNumberAfterPlacing(board.givens, 1),
     history: [],
-    latestPlacedNumbers: [],
     trace: null,
   } satisfies Partial<NumberSnakeSession>;
 }
@@ -86,29 +89,9 @@ export function createNumberSnakeSession(
     inputCount: 0,
     undoCount: 0,
     restartCount: 0,
-    withdrawalCount: 0,
+    judgments: initialNumberSnakeJudgments,
     ...getInitialPuzzleFields(problem),
   };
-}
-
-function listNumbersOnlyIn(
-  numbers: NumberSnakeNumbers,
-  others: NumberSnakeNumbers,
-): number[] {
-  return numbers.flatMap((number, cellIndex) =>
-    number === null || number === others[cellIndex] ? [] : [number],
-  );
-}
-
-/** 数字を盤面から消す操作は、消し方によらずここを通して数える。 */
-function countWithdrawals(
-  session: NumberSnakeSession,
-  nextNumbers: NumberSnakeNumbers,
-): number {
-  const withdrawn = listNumbersOnlyIn(session.puzzleState, nextNumbers).some(
-    (number) => !session.latestPlacedNumbers.includes(number),
-  );
-  return session.withdrawalCount + (withdrawn ? 1 : 0);
 }
 
 type NumbersChange = {
@@ -122,17 +105,22 @@ function applyNumbers(
   { numbers, selectedNumber, trace }: NumbersChange,
   operatedAt: number,
 ): NumberSnakeSession {
-  const previousLatestPlacedNumbers =
-    (trace && session.trace?.previousLatestPlacedNumbers) ?? null;
-  const continuesRecord = previousLatestPlacedNumbers !== null;
-  const placedNumbers = listNumbersOnlyIn(numbers, session.puzzleState);
+  const { size } = session.problem.board;
+  const previousJudgments = (trace && session.trace?.previousJudgments) ?? null;
+  const continuesOperation = previousJudgments !== null;
+  const judgments = recordNumberSnakeNumbersChange(session.judgments, {
+    size,
+    before: session.puzzleState,
+    after: numbers,
+    continuesOperation,
+  });
   const next: NumberSnakeSession = {
     ...session,
     puzzleState: numbers,
     selectedNumber,
-    inputCount: session.inputCount + (continuesRecord ? 0 : 1),
-    withdrawalCount: countWithdrawals(session, numbers),
-    history: continuesRecord
+    inputCount: session.inputCount + (continuesOperation ? 0 : 1),
+    judgments,
+    history: continuesOperation
       ? session.history
       : [
           ...session.history,
@@ -141,21 +129,18 @@ function applyNumbers(
             selectedNumber: session.selectedNumber,
           },
         ],
-    latestPlacedNumbers: continuesRecord
-      ? [...session.latestPlacedNumbers, ...placedNumbers].filter((number) =>
-          numbers.includes(number),
-        )
-      : placedNumbers,
     trace: trace
-      ? {
-          ...trace,
-          previousLatestPlacedNumbers:
-            previousLatestPlacedNumbers ?? session.latestPlacedNumbers,
-        }
+      ? { ...trace, previousJudgments: previousJudgments ?? session.judgments }
       : null,
   };
-  return isNumberSnakeSolved(session.problem.board.size, numbers)
-    ? { ...next, status: "cleared", clearedAt: operatedAt, trace: null }
+  return isNumberSnakeSolved(size, numbers)
+    ? {
+        ...next,
+        status: "cleared",
+        clearedAt: operatedAt,
+        judgments: decidePendingNumberSnakeNumbers(judgments, size),
+        trace: null,
+      }
     : next;
 }
 
@@ -259,7 +244,7 @@ export function beginNumberSnakeSessionTrace(
   if (number !== null) {
     const trace = {
       stops: [{ number, cellIndex, placed: false }],
-      previousLatestPlacedNumbers: null,
+      previousJudgments: null,
     };
     return selectNumberNear(
       { ...session, trace },
@@ -277,7 +262,7 @@ export function beginNumberSnakeSessionTrace(
     ? session
     : placeSelectedNumber({ ...session, trace: null }, cellIndex, operatedAt, {
         stops: [{ number: selectedNumber, cellIndex, placed: true }],
-        previousLatestPlacedNumbers: null,
+        previousJudgments: null,
       });
 }
 
@@ -350,9 +335,8 @@ function retreatTrace(
         ...retreated,
         history: retreated.history.slice(0, -1),
         inputCount: retreated.inputCount - 1,
-        latestPlacedNumbers:
-          trace.previousLatestPlacedNumbers ?? retreated.latestPlacedNumbers,
-        trace: { ...nextTrace, previousLatestPlacedNumbers: null },
+        judgments: trace.previousJudgments ?? retreated.judgments,
+        trace: { ...nextTrace, previousJudgments: null },
       }
     : retreated;
 }
@@ -433,9 +417,13 @@ export function undoNumberSnakeSession(
   return {
     ...session,
     ...previous,
-    withdrawalCount: countWithdrawals(session, previous.puzzleState),
+    judgments: recordNumberSnakeNumbersChange(session.judgments, {
+      size: session.problem.board.size,
+      before: session.puzzleState,
+      after: previous.puzzleState,
+      continuesOperation: true,
+    }),
     history: session.history.slice(0, -1),
-    latestPlacedNumbers: [],
     trace: null,
     undoCount: session.undoCount + 1,
   };
@@ -464,7 +452,12 @@ export function restartNumberSnakeSession(
   return {
     ...session,
     ...getInitialPuzzleFields(problem),
-    withdrawalCount: countWithdrawals(session, problem.board.givens),
+    judgments: recordNumberSnakeNumbersChange(session.judgments, {
+      size: problem.board.size,
+      before: session.puzzleState,
+      after: problem.board.givens,
+      continuesOperation: false,
+    }),
     restartCount: session.restartCount + 1,
   };
 }
@@ -479,7 +472,7 @@ export function getNumberSnakeSessionResult(
 
   return {
     elapsedMs,
-    withdrawalCount: session.withdrawalCount,
+    correctionCount: session.judgments.correctionCount,
     undoCount: session.undoCount,
     restartCount: session.restartCount,
     inputCount: session.inputCount,

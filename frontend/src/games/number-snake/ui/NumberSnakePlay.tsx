@@ -16,7 +16,7 @@ import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
 import { NumberSnakeStatusAnnouncement } from "@/games/number-snake/ui/NumberSnakePlay/NumberSnakeStatusAnnouncement";
 import { NumberSnakeResultScreen } from "@/games/number-snake/ui/result/NumberSnakeResultScreen";
-import { NUMBER_SNAKE_WITHDRAWAL_LABEL } from "@/games/number-snake/ui/score-vocabulary";
+import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import type {
   GamePlayScreenProps,
@@ -33,7 +33,7 @@ type NumberSnakePlayProps = GamePlayScreenProps<
     board: NumberSnakeBoardState;
     numbers: NumberSnakeNumbers;
     selectedNumber: number | null;
-    withdrawalCount: number;
+    correctionCount: number;
     operation: NumberSnakeOperation | null;
     onPressCell: (cellIndex: number) => void;
     onBeginTrace: (cellIndices: readonly number[]) => void;
@@ -51,7 +51,7 @@ export function NumberSnakePlay({
   board,
   numbers,
   selectedNumber,
-  withdrawalCount,
+  correctionCount,
   operation,
   canUndo,
   onPressCell,
@@ -83,8 +83,8 @@ export function NumberSnakePlay({
       metrics={[
         {
           type: "count",
-          label: NUMBER_SNAKE_WITHDRAWAL_LABEL,
-          count: withdrawalCount,
+          label: NUMBER_SNAKE_CORRECTION_LABEL,
+          count: correctionCount,
         },
         { type: "elapsed-time", elapsedMs },
       ]}

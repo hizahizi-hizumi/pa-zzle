@@ -26,7 +26,7 @@ const numbers = parseNumberSnakeNumbers(["1 . 4", ". 2 .", "9 . ."]);
 
 const result: NumberSnakeResult = {
   elapsedMs: 60_000,
-  withdrawalCount: 2,
+  correctionCount: 2,
   undoCount: 3,
   restartCount: 1,
   inputCount: 14,
@@ -72,7 +72,7 @@ describe("NumberSnakePlay", () => {
         board={board}
         numbers={numbers}
         selectedNumber={3}
-        withdrawalCount={2}
+        correctionCount={2}
         operation={null}
         progress={progress}
         canUndo
@@ -94,11 +94,11 @@ describe("NumberSnakePlay", () => {
       renderPlay("playing");
     });
 
-    test("表示名と、採点に入る外した回数と経過時間を見出しに表示すること", () => {
+    test("表示名と、採点に入る置き直しと経過時間を見出しに表示すること", () => {
       const header = screen.getByRole("heading", { name: "ナンバースネーク" })
         .parentElement as HTMLElement;
 
-      expect(within(header).getByText("外した回数")).toBeTruthy();
+      expect(within(header).getByText("置き直し")).toBeTruthy();
       expect(within(header).getByText("2")).toBeTruthy();
       expect(within(header).getByText("01:05")).toBeTruthy();
     });
@@ -149,7 +149,7 @@ describe("NumberSnakePlay", () => {
       renderPlay("result", result);
     });
 
-    test("外した回数を主な成績に示すこと", () => {
+    test("置き直しを主な成績に示すこと", () => {
       const definitions = screen
         .getAllByRole("definition")
         .map((definition) => definition.textContent);

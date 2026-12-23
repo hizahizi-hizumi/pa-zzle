@@ -23,7 +23,7 @@ describe("createPlayRecord", () => {
     result: createNumberSnakeResult(
       {
         elapsedMs: 220_000,
-        withdrawalCount: 1,
+        correctionCount: 1,
         undoCount: 1,
         restartCount: 0,
         inputCount: 40,

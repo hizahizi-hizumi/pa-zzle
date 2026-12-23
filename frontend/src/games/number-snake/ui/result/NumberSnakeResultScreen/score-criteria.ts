@@ -8,21 +8,23 @@ import {
 } from "@/components/game-result-score-criteria";
 import type { NumberSnakeResult } from "@/games/number-snake/play/use-number-snake-play";
 import {
+  NUMBER_SNAKE_CORRECTION_PENALTY,
   NUMBER_SNAKE_SCORE_MAXIMUMS,
   NUMBER_SNAKE_SPEED_INITIAL_RECOGNITION_MS,
   NUMBER_SNAKE_SPEED_PER_CELL_READING_MS,
+  NUMBER_SNAKE_SPEED_PER_HELD_NUMBER_MS,
   NUMBER_SNAKE_SPEED_PER_HIDDEN_NUMBER_MS,
   NUMBER_SNAKE_SPEED_PER_IMMEDIATE_CONTRADICTION_MS,
   NUMBER_SNAKE_SPEED_PER_LOOKAHEAD_MS,
-  NUMBER_SNAKE_WITHDRAWAL_PENALTY,
 } from "@/games/number-snake/score";
-import { NUMBER_SNAKE_WITHDRAWAL_LABEL } from "@/games/number-snake/ui/score-vocabulary";
+import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 
 function listSpeedFormula({
   hiddenNumberCount,
   cellReadingCount,
   immediateContradictionCount,
   lookaheadCount,
+  heldNumberCount,
 }: NumberSnakeResult["workload"]): SpeedFormulaTerm[] {
   const readingTerms = [
     {
@@ -42,6 +44,12 @@ function listSpeedFormula({
       count: lookaheadCount,
       unit: "回",
       durationMsPerUnit: NUMBER_SNAKE_SPEED_PER_LOOKAHEAD_MS,
+    },
+    {
+      label: "その間に頭の中で置く数字",
+      count: heldNumberCount,
+      unit: "個",
+      durationMsPerUnit: NUMBER_SNAKE_SPEED_PER_HELD_NUMBER_MS,
     },
   ] as const satisfies readonly SpeedFormulaTerm[];
   return [
@@ -77,13 +85,13 @@ export function getNumberSnakeScoreCriteria(
         NUMBER_SNAKE_SCORE_MAXIMUMS.accuracy,
         [
           {
-            subject: NUMBER_SNAKE_WITHDRAWAL_LABEL,
+            subject: NUMBER_SNAKE_CORRECTION_LABEL,
             unit: "回",
-            points: NUMBER_SNAKE_WITHDRAWAL_PENALTY,
+            points: NUMBER_SNAKE_CORRECTION_PENALTY,
           },
         ],
         [
-          `置いた数字を、押すか${formatOperationName("undo")}か${formatOperationName("restart")}で盤面から消した回数。一度に何個消えても1回と数え、置いた直後に消したときは数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
+          `置いた数字を、後から別のマスに置き直した回数。一緒に置き直した、つながった数字と、場所を入れ替えた2つの数字は、まとめて1回と数える。置いた直後の直しと、同じマスに戻した数字は数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
         ],
       ),
     ),

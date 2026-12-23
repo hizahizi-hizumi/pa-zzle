@@ -1,1 +1,1 @@
-export const NUMBER_SNAKE_WITHDRAWAL_LABEL = "外した回数";
+export const NUMBER_SNAKE_CORRECTION_LABEL = "置き直し";

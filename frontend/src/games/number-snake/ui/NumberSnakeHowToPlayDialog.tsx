@@ -18,9 +18,9 @@ import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/number-snake/assets/pictogram.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
+  NUMBER_SNAKE_CORRECTION_PENALTY,
   NUMBER_SNAKE_SCORE_MAXIMUMS,
   NUMBER_SNAKE_SPEED_ZERO_SCORE_RATIO,
-  NUMBER_SNAKE_WITHDRAWAL_PENALTY,
 } from "@/games/number-snake/score";
 import {
   type NumberSnakeArrowKeyMove,
@@ -32,7 +32,7 @@ import {
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/HowToPlayFigure";
-import { NUMBER_SNAKE_WITHDRAWAL_LABEL } from "@/games/number-snake/ui/score-vocabulary";
+import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -46,7 +46,7 @@ type NumberSnakeHowToPlayDialogProps = {
 
 const game = { name: NUMBER_SNAKE_DISPLAY_NAME, pictogramSvg };
 
-const { undo, restart } = PLAY_OPERATION_LABELS;
+const { undo } = PLAY_OPERATION_LABELS;
 
 const placeOperations = [
   "空いているマスを/押すと/選んでいる数字を/置けます。/置くと/次の数字に/進みます。",
@@ -104,9 +104,9 @@ const scoreRows = {
   ),
   accuracy: (
     <HowToPlayScoreRow
-      measure={NUMBER_SNAKE_WITHDRAWAL_LABEL}
-      deduction={`1回 −${NUMBER_SNAKE_WITHDRAWAL_PENALTY}点`}
-      text={`置いた数字を/押すか/「${undo}」か/「${restart}」で/消した回数です。/置いた直後に/消したときは/数えません。`}
+      measure={NUMBER_SNAKE_CORRECTION_LABEL}
+      deduction={`1回 −${NUMBER_SNAKE_CORRECTION_PENALTY}点`}
+      text="置いた数字を/後から/別のマスに/置き直した/回数です。/つながった数字は/まとめて/1回です。/置いた直後の/直しは/数えません。"
     />
   ),
 } as const satisfies Record<keyof typeof NUMBER_SNAKE_SCORE_MAXIMUMS, unknown>;

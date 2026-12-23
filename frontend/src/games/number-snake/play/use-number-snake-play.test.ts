@@ -162,12 +162,11 @@ describe("useNumberSnakePlay", () => {
       expect(selectedNumber).toBe(2);
     });
 
-    test("盤面を戻すと、見えている数字だけにして外した回数を数えること", () => {
+    test("盤面を戻すと、見えている数字だけにすること", () => {
       act(() => result.current.restart());
-      const { numbers, withdrawalCount, canRestart } = result.current;
+      const { numbers, canRestart } = result.current;
 
       expect(numbers).toEqual(pooled.problem.board.givens);
-      expect(withdrawalCount).toBe(1);
       expect(canRestart).toBe(false);
     });
   });

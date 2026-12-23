@@ -59,12 +59,11 @@ function isNumberSnakePerformance(
   return (
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
-    isNonNegativeInteger(value.withdrawalCount) &&
+    isNonNegativeInteger(value.correctionCount) &&
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // 外した回数と待ったの回数は、それぞれ別の盤面を変えた操作に対応するので、その回数を超えない。
-    value.withdrawalCount <= value.inputCount &&
+    // 待ったは盤面を変えた操作を1回ずつ戻すので、その回数を超えない。
     value.undoCount <= value.inputCount
   );
 }
@@ -148,7 +147,7 @@ export function createNumberSnakePlayRecord({
       },
       performance: {
         elapsedMs: result.elapsedMs,
-        withdrawalCount: result.withdrawalCount,
+        correctionCount: result.correctionCount,
         restartCount: result.restartCount,
         undoCount: result.undoCount,
         inputCount: result.inputCount,
@@ -185,7 +184,7 @@ export function getNumberSnakePlayRecordTimeDelta(
 export type NumberSnakePlayRecordMetricId =
   | "play-score"
   | "time-delta-ms"
-  | "withdrawal-count";
+  | "correction-count";
 
 export const numberSnakePlayRecordDefinition = {
   gameId: NUMBER_SNAKE_GAME_ID,
@@ -210,11 +209,11 @@ export const numberSnakePlayRecordDefinition = {
       getValue: getNumberSnakePlayRecordTimeDelta,
     },
     {
-      id: "withdrawal-count",
+      id: "correction-count",
       direction: "lower",
       getValue(record) {
         return isNumberSnakePlayRecord(record)
-          ? record.payload.performance.withdrawalCount
+          ? record.payload.performance.correctionCount
           : null;
       },
     },

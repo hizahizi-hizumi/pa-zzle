@@ -8,7 +8,7 @@ export function createNumberSnakePlayAttemptProgress(
 ) {
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
-    withdrawalCount: session.withdrawalCount,
+    correctionCount: session.judgments.correctionCount,
     undoCount: session.undoCount,
     restartCount: session.restartCount,
     inputCount: session.inputCount,

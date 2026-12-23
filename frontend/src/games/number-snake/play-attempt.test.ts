@@ -2,12 +2,13 @@ import { createNumberSnakePlayAttemptProgress } from "@/games/number-snake/play-
 import { parseNumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 import { createNumberSnakeSession } from "@/games/number-snake/session/session";
 
+const startSession = createNumberSnakeSession(
+  { board: parseNumberSnakeBoard(["1 . 4", ". . .", "9 . ."]) },
+  1_000,
+);
 const session = {
-  ...createNumberSnakeSession(
-    { board: parseNumberSnakeBoard(["1 . 4", ". . .", "9 . ."]) },
-    1_000,
-  ),
-  withdrawalCount: 3,
+  ...startSession,
+  judgments: { ...startSession.judgments, correctionCount: 3 },
   undoCount: 2,
   restartCount: 1,
   inputCount: 14,
@@ -19,7 +20,7 @@ describe("createNumberSnakePlayAttemptProgress", () => {
 
     expect(progress).toEqual({
       elapsedMs: 40_000,
-      withdrawalCount: 3,
+      correctionCount: 3,
       undoCount: 2,
       restartCount: 1,
       inputCount: 14,
