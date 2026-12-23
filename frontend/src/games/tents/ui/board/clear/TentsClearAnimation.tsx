@@ -1,4 +1,5 @@
 import {
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -116,6 +117,7 @@ function ClearRun({
   onComplete,
 }: ClearRunProps) {
   const [skipped, setSkipped] = useState(false);
+  const pressedOnButtonRef = useRef(false);
 
   // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
@@ -135,12 +137,13 @@ function ClearRun({
     });
   }, [containerRef, skipped, stepCount, onComplete]);
 
-  const skip = useEffectEvent(function skipOnce() {
+  function skip(): void {
     if (!skipped) {
       setSkipped(true);
       onSkip?.();
     }
-  });
+  }
+  const skipByKey = useEffectEvent(skip);
 
   const skippable = onSkip !== undefined;
   // 完成すると盤面のマスは押せなくなり、フォーカスが外れるので、キーは画面全体で受ける。
@@ -159,12 +162,20 @@ function ClearRun({
       event.preventDefault();
       // 最後の1手のキーを押し続けていても、始まったばかりの演出を飛ばさない。
       if (!event.repeat) {
-        skip();
+        skipByKey();
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [skippable, containerRef]);
+
+  function handleClick(event: ReactMouseEvent<HTMLButtonElement>): void {
+    // 最後のテントを張ったタップの click は、指を離した後に置いたこのボタンへ届くので、押し始めた所で見分ける。
+    // 読み上げなどの、押した所を持たない click は `detail` が 0 になる。
+    if (event.detail === 0 || pressedOnButtonRef.current) {
+      skip();
+    }
+  }
 
   if (!skippable) {
     return null;
@@ -175,7 +186,10 @@ function ClearRun({
       type="button"
       aria-label="演出を飛ばす"
       className="absolute inset-0 z-10 cursor-default bg-transparent outline-none"
-      onClick={skip}
+      onPointerDown={() => {
+        pressedOnButtonRef.current = true;
+      }}
+      onClick={handleClick}
     />
   );
 }

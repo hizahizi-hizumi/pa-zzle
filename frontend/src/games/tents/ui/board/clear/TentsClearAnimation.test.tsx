@@ -97,11 +97,21 @@ describe("TentsClearAnimation", () => {
       );
     });
 
+    function getSkipButton(): HTMLElement {
+      return screen.getByRole("button", { name: "演出を飛ばす" });
+    }
+
+    function pressSkipButton(): void {
+      fireEvent.pointerDown(getSkipButton());
+      fireEvent.pointerUp(getSkipButton());
+      fireEvent.click(getSkipButton(), { detail: 1 });
+    }
+
     const skipCases = [
+      ["盤面を押す", pressSkipButton],
       [
-        "盤面を押す",
-        () =>
-          fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" })),
+        "読み上げなどから、押した所を持たない click を送る",
+        () => fireEvent.click(getSkipButton(), { detail: 0 }),
       ],
       [
         "Enter を押す",
@@ -128,15 +138,20 @@ describe("TentsClearAnimation", () => {
     );
 
     test("続けて押しても、1回だけ飛ばすこと", () => {
-      const button = screen.getByRole("button", { name: "演出を飛ばす" });
-      fireEvent.click(button);
-      fireEvent.click(button);
+      pressSkipButton();
+      pressSkipButton();
       act(() => {
         vi.advanceTimersByTime(CLEAR_HOLD_MS);
       });
 
       expect(onSkip).toHaveBeenCalledOnce();
       expect(onComplete).toHaveBeenCalledOnce();
+    });
+
+    test("演出が始まる前の押しから続く click では、飛ばさないこと", () => {
+      fireEvent.click(getSkipButton(), { detail: 1 });
+
+      expect(onSkip).not.toHaveBeenCalled();
     });
 
     test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
