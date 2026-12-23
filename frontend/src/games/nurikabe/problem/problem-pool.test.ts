@@ -22,7 +22,7 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("listNurikabePoolEntries", () => {
   test.each(difficulties)(
-    "難易度 %s に500問あり、どれもそのレベルが許す大きさの、海のマスが残る問題として読めること",
+    "難易度 %s に500問あり、どれもそのレベルが許す大きさの、壁のマスが残る問題として読めること",
     (difficulty) => {
       const entries = listNurikabePoolEntries(difficulty);
       const { minimum, maximum } =
@@ -132,7 +132,7 @@ describe("findNurikabePoolProblemFeatures", () => {
   });
 
   test.each(difficulties)(
-    "難易度 %s の問題集で、最大の島が4マスの問題を7割以下にすること",
+    "難易度 %s の問題集で、最大の庭が4マスの問題を7割以下にすること",
     (difficulty) => {
       const values = listNurikabePoolProblemIds(difficulty).map(
         (id) => findNurikabePoolProblemFeatures(difficulty, id)?.maximumClue,
@@ -178,7 +178,7 @@ describe("getNurikabePoolEntryFeatures", () => {
   );
 
   test.each(cases)(
-    "導入調査の図鑑の資料の盤 %s から、調査コードと同じ盤面と最大の島を求めること",
+    "導入調査の図鑑の資料の盤 %s から、調査コードと同じ盤面と最大の庭を求めること",
     (_, entry, expected) => {
       const features = getNurikabePoolEntryFeatures(entry);
 

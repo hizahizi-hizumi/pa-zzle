@@ -66,7 +66,7 @@ export function getNurikabeScoreCriteria(
           },
         ],
         [
-          `${NURIKABE_SEA_ERASURE_LABEL}は、塗った海を島の印か空白に変えたマスの数。${formatOperationName("undo")}と${formatOperationName("restart")}で消えた海も数える。${NURIKABE_CONSECUTIVE_PRESS_MS / 1_000}秒以内に続けて押して島の印にしたマスと、${formatOperationName("undo")}で海に戻したマスは数えない。`,
+          `${NURIKABE_SEA_ERASURE_LABEL}は、塗った壁を庭の印か空白に変えたマスの数。${formatOperationName("undo")}と${formatOperationName("restart")}で消えた壁も数える。${NURIKABE_CONSECUTIVE_PRESS_MS / 1_000}秒以内に続けて押して庭の印にしたマスと、${formatOperationName("undo")}で壁に戻したマスは数えない。`,
         ],
       ),
     ),

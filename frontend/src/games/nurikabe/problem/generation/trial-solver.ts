@@ -43,7 +43,7 @@ function toBoard({ grid }: ReadingPuzzle, state: ReadingState): NurikabeBoard {
   };
 }
 
-/** 空白だけのまとまりを盤面は違反として知らせないが、海に閉じていることは見えるので、遊ぶ人はそこを海にできる。 */
+/** 空白だけのまとまりを盤面は違反として知らせないが、壁で閉じていることは見えるので、遊ぶ人はそこを壁にできる。 */
 function listClosedBlankPockets(
   { grid, clues }: ReadingPuzzle,
   state: ReadingState,

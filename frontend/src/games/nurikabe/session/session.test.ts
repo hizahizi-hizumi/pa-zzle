@@ -98,7 +98,7 @@ describe("startNurikabeSessionStroke", () => {
   ] as const;
 
   test.each(cycleCases)(
-    "押したマスを %i 回押すと、空白→海→印→空白 の順に巡って %s になること",
+    "押したマスを %i 回押すと、空白→壁→印→空白 の順に巡って %s になること",
     (count, expected) => {
       const session = tapAll(
         initial,
@@ -132,7 +132,7 @@ describe("extendNurikabeSessionStroke", () => {
       [4, quickly],
     ]);
 
-    test("押す前と同じ空白のマスだけを海に塗り、印と数字は変えないこと", () => {
+    test("押す前と同じ空白のマスだけに壁を塗り、印と数字は変えないこと", () => {
       const session = drag(markedIsland, [3, 4, 5], 5_000);
 
       expect(readCells(session)).toBe("N..#+#N.N");
@@ -145,7 +145,7 @@ describe("extendNurikabeSessionStroke", () => {
     });
   });
 
-  describe("海か印からなぞり始めた場合", () => {
+  describe("壁か印からなぞり始めた場合", () => {
     const board = tapAll(initial, [
       [3, 0],
       [1, slowly],
@@ -153,14 +153,14 @@ describe("extendNurikabeSessionStroke", () => {
     ]);
 
     const cases = [
-      ["海から空白", [3, 4, 5], "N+.###N.N", 1],
-      ["海から印", [3, 0, 1], "N+.#..N.N", 0],
+      ["壁から空白", [3, 4, 5], "N+.###N.N", 1],
+      ["壁から印", [3, 0, 1], "N+.#..N.N", 0],
       ["印から空白", [1, 2], "N++#..N.N", 1],
-      ["印から海", [1, 0, 3], "N+.#..N.N", 0],
+      ["印から壁", [1, 0, 3], "N+.#..N.N", 0],
     ] as const;
 
     test.each(cases)(
-      "%sへなぞると、通った空白だけを始めのマスと同じ状態にし、海も印も消さないこと",
+      "%sへなぞると、通った空白だけを始めのマスと同じ状態にし、壁も印も消さないこと",
       (_, cellIndices, expected, strokeCount) => {
         const session = drag(board, cellIndices, 5_000);
 
@@ -177,7 +177,7 @@ describe("cancelNurikabeSessionStroke", () => {
   const painted = tap(initial, 1, 0);
   const pressing = startNurikabeSessionStroke(painted, 1, "forward", slowly);
 
-  test("押した海を離す前にやめると、海のまま残し、操作に数えないこと", () => {
+  test("押した壁を離す前にやめると、壁のまま残し、操作に数えないこと", () => {
     const session = cancelNurikabeSessionStroke(pressing);
 
     expect(readCells(session)).toBe(readCells(painted));
@@ -197,7 +197,7 @@ describe("undoNurikabeSession", () => {
       expect(session.undoCount).toBe(1);
     });
 
-    test("取り消して消えた海を、海を消したマスとして数えること", () => {
+    test("取り消して消えた壁を、壁を消したマスとして数えること", () => {
       const session = undoNurikabeSession(dragged);
       const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
 
@@ -205,11 +205,11 @@ describe("undoNurikabeSession", () => {
     });
   });
 
-  describe("海を押して印にした後の場合", () => {
+  describe("壁を押して印にした後の場合", () => {
     const painted = drag(initial, [3, 4, 5], 0);
     const erased = tap(painted, 3, slowly);
 
-    test("消した海を数え直し、押す前の数に戻すこと", () => {
+    test("消した壁を数え直し、押す前の数に戻すこと", () => {
       const session = undoNurikabeSession(erased);
       const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
 
@@ -229,7 +229,7 @@ describe("undoNurikabeSession", () => {
       0,
     ],
     [
-      "空白から海、印と間合いを過ぎてから押した",
+      "空白から壁、印と間合いを過ぎてから押した",
       [
         [1, 0],
         [1, slowly],
@@ -238,7 +238,7 @@ describe("undoNurikabeSession", () => {
       0,
     ],
     [
-      "空白を海にして、間合いを過ぎてから印と空白へ続けて押した",
+      "空白を壁にして、間合いを過ぎてから印と空白へ続けて押した",
       [
         [1, 0],
         [1, slowly],
@@ -248,7 +248,7 @@ describe("undoNurikabeSession", () => {
       0,
     ],
     [
-      "空白へ一巡するまで続けて押し、さらに続けて海にした",
+      "空白へ一巡するまで続けて押し、さらに続けて壁にした",
       [
         [1, 0],
         [1, 1],
@@ -261,7 +261,7 @@ describe("undoNurikabeSession", () => {
   ] as const;
 
   test.each(repeatedPressCases)(
-    "%s盤面を1回取り消すと、続けて押し始める前の状態に戻し、海を消したマスを数え直すこと",
+    "%s盤面を1回取り消すと、続けて押し始める前の状態に戻し、壁を消したマスを数え直すこと",
     (_, presses, expectedCell, expectedCount) => {
       const session = undoNurikabeSession(tapAll(initial, presses));
       const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
@@ -284,7 +284,7 @@ describe("undoNurikabeSession", () => {
     expect(readCells(session)).toBe("N.....N.N");
   });
 
-  test("間合いの内に同じ海からなぞったときは、なぞりだけを取り消すこと", () => {
+  test("間合いの内に同じ壁からなぞったときは、なぞりだけを取り消すこと", () => {
     const session = undoNurikabeSession(
       drag(tap(initial, 3, 0), [3, 4, 5], quickly),
     );
@@ -292,13 +292,13 @@ describe("undoNurikabeSession", () => {
     expect(readCells(session)).toBe("N..#..N.N");
   });
 
-  describe("別々に塗った海がある場合", () => {
+  describe("別々に塗った壁がある場合", () => {
     const painted = tapAll(drag(initial, [3, 4, 5], 0), [
       [1, 1_000],
       [2, 2_000],
     ]);
 
-    test("続けて取り消すと、取り消すたびに消えた海を足し合わせること", () => {
+    test("続けて取り消すと、取り消すたびに消えた壁を足し合わせること", () => {
       const session = undoNurikabeSession(undoNurikabeSession(painted));
       const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
 
@@ -306,7 +306,7 @@ describe("undoNurikabeSession", () => {
       expect(seaErasureCount).toBe(2);
     });
 
-    test("すべて取り消したときの消した海を、盤面を戻したときと同じ数にすること", () => {
+    test("すべて取り消したときの消した壁を、盤面を戻したときと同じ数にすること", () => {
       const undone = painted.history.reduce(undoNurikabeSession, painted);
       const undoneCount = getNurikabeSessionSeaErasureCount(undone);
       const restartedCount = getNurikabeSessionSeaErasureCount(
@@ -347,7 +347,7 @@ describe("getNurikabeSessionSeaErasureCount", () => {
       ]),
     ],
     [
-      "空白を海にして、間合いを過ぎてから印にした",
+      "空白を壁にして、間合いを過ぎてから印にした",
       1,
       tapAll(initial, [
         [1, 0],
@@ -355,7 +355,7 @@ describe("getNurikabeSessionSeaErasureCount", () => {
       ]),
     ],
     [
-      "海にしてほかのマスを押した後に、戻って印にした",
+      "壁にしてほかのマスを押した後に、戻って印にした",
       1,
       tapAll(initial, [
         [1, 0],
@@ -372,14 +372,14 @@ describe("getNurikabeSessionSeaErasureCount", () => {
       ),
     ],
     [
-      "空白からなぞって海にした始めのマスを、すぐに押して印にした",
+      "空白からなぞって壁にした始めのマスを、すぐに押して印にした",
       1,
       tap(drag(initial, [3, 4, 5], 0), 3, 100),
     ],
   ] as const;
 
   test.each(cases)(
-    "%s盤面で、海を消したマスを %i と数えること",
+    "%s盤面で、壁を消したマスを %i と数えること",
     (_, expected, session) => {
       const count = getNurikabeSessionSeaErasureCount(session);
 
@@ -400,7 +400,7 @@ describe("restartNurikabeSession", () => {
     expect(session.startedAt).toBe(0);
   });
 
-  test("戻して消えた海を、海を消したマスとして数えること", () => {
+  test("戻して消えた壁を、壁を消したマスとして数えること", () => {
     const session = restartNurikabeSession(painted);
     const seaErasureCount = getNurikabeSessionSeaErasureCount(session);
 
@@ -429,7 +429,7 @@ describe("canRestartNurikabeSession", () => {
   });
 });
 
-describe("答えの海を塗り終えた場合", () => {
+describe("答えの壁を塗り終えた場合", () => {
   const solved = tapAll(
     initial,
     answerSeaCells.map((cellIndex, index) => [
@@ -438,7 +438,7 @@ describe("答えの海を塗り終えた場合", () => {
     ]),
   );
 
-  test("空白を島とみなしてルールを満たした時刻でクリアにすること", () => {
+  test("空白を庭とみなしてルールを満たした時刻でクリアにすること", () => {
     const result = getNurikabeSessionResult(solved);
 
     expect(solved.status).toBe("cleared");
@@ -458,8 +458,8 @@ describe("答えの海を塗り終えた場合", () => {
   });
 });
 
-describe("海を押して印にするとルールを満たす盤面の場合", () => {
-  // 2 の右も海にした盤面で、2 の右を海から印にすると解き終える。
+describe("壁を押して印にするとルールを満たす盤面の場合", () => {
+  // 2 の右も壁にした盤面で、2 の右を壁から印にすると解き終える。
   const almostSolved = tapAll(
     initial,
     [1, ...answerSeaCells].map((cellIndex, index) => [
@@ -494,7 +494,7 @@ describe("getNurikabeSessionResult", () => {
 });
 
 describe("getNurikabeSessionCellViews", () => {
-  describe("海と端で閉じた島がある場合", () => {
+  describe("壁と端で囲んだ庭がある場合", () => {
     const session = tapAll(initial, [
       [2, 0],
       [3, 1_000],
@@ -502,7 +502,7 @@ describe("getNurikabeSessionCellViews", () => {
       [5, 3_000],
     ]);
 
-    test("ちょうどの広さで閉じた島の数字だけを薄くし、違反を示さないこと", () => {
+    test("ちょうどの広さで囲んだ庭の数字だけを囲んだ庭とし、違反を示さないこと", () => {
       const views = getNurikabeSessionCellViews(session, 10_000);
 
       expect(listViolatingCells(views)).toEqual([]);
@@ -520,8 +520,24 @@ describe("getNurikabeSessionCellViews", () => {
     });
   });
 
-  describe("空白から海にしたマスでルールに反した場合", () => {
-    // 2 の右の 1 を最後に海にして、2 を1マスに閉じ込める。
+  describe("囲んだ庭の中を壁にして、続けて押す間合いが明けていない場合", () => {
+    const session = tapAll(initial, [
+      [2, 0],
+      [3, 1_000],
+      [4, 2_000],
+      [5, 3_000],
+      [1, 10_000],
+    ]);
+
+    test("数の足りない庭の数字を、囲んだ庭としないこと", () => {
+      const views = getNurikabeSessionCellViews(session, 10_100);
+
+      expect(views[0]?.closesIsland).toBe(false);
+    });
+  });
+
+  describe("空白から壁にしたマスでルールに反した場合", () => {
+    // 2 の右の 1 を最後に壁にして、2 を1マスに閉じ込める。
     const session = tapAll(initial, [
       [3, 0],
       [4, 1_000],
@@ -545,9 +561,9 @@ describe("getNurikabeSessionCellViews", () => {
 
 describe("getNurikabeSessionNoticeHeldUntil", () => {
   const cases = [
-    ["空白を押して海にした", 3_000 + quickly, tap(initial, 1, 3_000)],
+    ["空白を押して壁にした", 3_000 + quickly, tap(initial, 1, 3_000)],
     [
-      "空白を海にしたマスを、続けて押している",
+      "空白を壁にしたマスを、続けて押している",
       3_000 + quickly * 2,
       startNurikabeSessionStroke(
         tap(initial, 1, 3_000),
@@ -556,9 +572,9 @@ describe("getNurikabeSessionNoticeHeldUntil", () => {
         3_000 + quickly,
       ),
     ],
-    ["なぞって海にした", null, drag(initial, [3, 4], 3_000)],
+    ["なぞって壁にした", null, drag(initial, [3, 4], 3_000)],
     [
-      "印から空白・海へ続けて押した",
+      "印から空白・壁へ続けて押した",
       null,
       tapAll(initial, [
         [1, 0],

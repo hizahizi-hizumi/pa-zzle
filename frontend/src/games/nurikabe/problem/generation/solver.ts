@@ -20,7 +20,7 @@ import { isNurikabeSolved } from "@/games/nurikabe/puzzle/rules";
 const SOLUTION_SEARCH_NODE_LIMIT = 20_000;
 
 /**
- * 段1〜3（基本・届く範囲・つながりの急所）で決まるマスを置いてから、島に隣り合う空白を海と島に分けて調べる。
+ * 段1〜3（基本・届く範囲・つながりの急所）で決まるマスを置いてから、庭に隣り合う空白を壁と庭に分けて調べる。
  * 段1〜3の推論は読むモデルと共用し、埋まった盤が答えかどうかだけをルールの判定（`isNurikabeSolved`）で確かめる。
  * 調べる分岐が `nodeLimit` を超えたら、数え切れないので null を返す。
  */

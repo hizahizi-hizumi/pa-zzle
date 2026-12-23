@@ -25,7 +25,7 @@ import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 /** Windows のダブルクリックの間合いの既定値にそろえる。 */
 export const NURIKABE_CONSECUTIVE_PRESS_MS = 500;
 
-/** 空白から印へ巡る途中で通る海を、消した海にも状態の知らせにも数えないよう、続けて押し始める前の状態を残す。 */
+/** 空白から印へ巡る途中で通る壁を、消した壁にも状態の知らせにも数えないよう、続けて押し始める前の状態を残す。 */
 type NurikabeEditingCell = {
   cellIndex: number;
   cellBeforeEditing: NurikabeCell;
@@ -327,7 +327,7 @@ export function undoNurikabeSession(session: NurikabeSession): NurikabeSession {
     stroke: null,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
-    // 取り消す操作で消した海は、海に戻るので数から外す。
+    // 取り消す操作で消した壁は、壁に戻るので数から外す。
     settledSeaErasureCount:
       getNurikabeSessionSeaErasureCount(session) -
       countErasedSea(previousBoard, board) +
@@ -384,8 +384,14 @@ function createCellViews(
       findNurikabeRuleViolations(problem, noticedBoard),
     ),
   );
+  // 続けて押している間は、空白とみなした盤面で閉じていても、いま壁にした所で数が足りなくなった庭を含めない。
+  const closedOnBoard = new Set(
+    findNurikabeClosedIslandClueCells(problem, board),
+  );
   const closedClueCells = new Set(
-    findNurikabeClosedIslandClueCells(problem, noticedBoard),
+    findNurikabeClosedIslandClueCells(problem, noticedBoard).filter(
+      (cellIndex) => closedOnBoard.has(cellIndex),
+    ),
   );
 
   return board.cells.map(function createCellView(cell, cellIndex) {
@@ -422,7 +428,7 @@ export function getNurikabeSessionNoticedBoard(
   if (heldUntil === null || now >= heldUntil || editingCell === null) {
     return board;
   }
-  // 続けて押して印にするかもしれない海で知らせがちらつかないよう、空白とみなして知らせを求める。
+  // 続けて押して印にするかもしれない壁で知らせがちらつかないよう、空白とみなして知らせを求める。
   const cells = [...board.cells];
   cells[editingCell.cellIndex] = "blank";
   return { ...board, cells };

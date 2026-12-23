@@ -28,7 +28,7 @@ describe("calculateNurikabeSpeedFullScoreMs", () => {
   ] as const;
 
   test.each(cases)(
-    "%s問題で、盤面把握15秒に、塗る海1マス2秒・局面1つ2秒・盤を広く読む局面1つ6秒を足すこと",
+    "%s問題で、盤面把握15秒に、塗る壁1マス2秒・局面1つ2秒・盤を広く読む局面1つ6秒を足すこと",
     (_, workload, expected) => {
       const speedFullScoreMs = calculateNurikabeSpeedFullScoreMs(workload);
 
@@ -49,7 +49,7 @@ describe("calculateNurikabeTimeDeltaMs", () => {
 });
 
 describe("calculateNurikabePlayScore", () => {
-  test("海を消さずに基準時間内に解いたプレイを満点にすること", () => {
+  test("壁を消さずに基準時間内に解いたプレイを満点にすること", () => {
     const score = calculateNurikabePlayScore({
       elapsedMs: lightFullScoreMs,
       seaErasureCount: 0,
@@ -68,7 +68,7 @@ describe("calculateNurikabePlayScore", () => {
   ] as const;
 
   test.each(accuracyCases)(
-    "海を %i マス消したプレイの正確さを、1マスにつき5点、0点を下限に減点して %i 点にすること",
+    "壁を %i マス消したプレイの正確さを、1マスにつき5点、0点を下限に減点して %i 点にすること",
     (seaErasureCount, expected) => {
       const score = calculateNurikabePlayScore({
         elapsedMs: lightFullScoreMs,

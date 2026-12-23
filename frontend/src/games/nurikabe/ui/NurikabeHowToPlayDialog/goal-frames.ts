@@ -11,7 +11,7 @@ const { clueGrid, board: solvedBoard } = parseNurikabePosition(goalRows);
 
 export const goalClueGrid = clueGrid;
 
-/** 塗った海の隣へ広がっていくよう、左上の海から近い順に塗る。 */
+/** 塗った壁の隣へ広がっていくよう、左上の壁から近い順に塗る。 */
 function listGoalPaintOrder(): number[] {
   const { width, height, cells } = solvedBoard;
   return listSeaWaveSteps(width, height, cells, null)

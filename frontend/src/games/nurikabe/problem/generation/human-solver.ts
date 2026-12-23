@@ -22,7 +22,7 @@ import type { NurikabeProblem } from "@/games/nurikabe/problem/problem";
 
 /**
  * 読むモデルの段。低い段ほど狭い範囲を見て決まる読み。
- * 1 基本 / 2 届く範囲 / 3 つながりの急所 / 4 島の形を数える / 5 短い仮置き / 6 長い仮置き。
+ * 1 基本 / 2 届く範囲 / 3 つながりの急所 / 4 庭の形を数える / 5 短い仮置き / 6 長い仮置き。
  */
 export type NurikabeReadingTier = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -179,7 +179,7 @@ function sameState(left: ReadingState, right: ReadingState): boolean {
 }
 
 /**
- * 段5・段6 仮置き: 決まっているマスに隣り合う空白を仮に海（次に島）にして、`maximumRounds` 段までに矛盾が見えたら、
+ * 段5・段6 仮置き: 決まっているマスに隣り合う空白を仮に壁（次に庭）にして、`maximumRounds` 段までに矛盾が見えたら、
  * 反対に決める。矛盾までの段の数は盤面ごとに一度だけ求め、段5 と段6 で使い回す。
  */
 function deduceByTrial(

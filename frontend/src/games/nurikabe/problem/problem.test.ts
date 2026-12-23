@@ -13,7 +13,7 @@ describe("assertNurikabeProblem", () => {
   const cases: readonly [string, NurikabeProblem][] = [
     ["数字が1つも無い問題", parseNurikabeClueRows(["..", ".."])],
     ["数字の合計が盤のマス数を超える問題", parseNurikabeClueRows(["3.", ".2"])],
-    ["海のマスが残らない問題", parseNurikabeClueRows(["4.", ".."])],
+    ["壁のマスが残らない問題", parseNurikabeClueRows(["4.", ".."])],
     [
       "数字の数がマスの数と合わない問題",
       { width: 2, height: 2, clues: [1, null, null] },
@@ -30,7 +30,7 @@ describe("assertNurikabeProblem", () => {
 describe("getNurikabeSolveWorkload", () => {
   const problem = parseNurikabeClueRows(["3...", "....", "..2."]);
 
-  test("盤のマス数から数字の合計を引いた数を塗る海のマスの数にし、読みの量を添えること", () => {
+  test("盤のマス数から数字の合計を引いた数を塗る壁のマスの数にし、読みの量を添えること", () => {
     const workload = getNurikabeSolveWorkload(problem, {
       roundCount: 4,
       hardRoundCount: 1,
@@ -87,12 +87,12 @@ describe("isNurikabeRecordedProblemIdentity", () => {
 describe("isNurikabeSolveWorkload", () => {
   const cases = [
     [
-      "海のマスと段の数が正の整数で、上の段の数が段の数以下",
+      "壁のマスと段の数が正の整数で、上の段の数が段の数以下",
       { seaCellCount: 30, roundCount: 12, hardRoundCount: 0 },
       true,
     ],
     [
-      "海のマスの数が0",
+      "壁のマスの数が0",
       { seaCellCount: 0, roundCount: 12, hardRoundCount: 0 },
       false,
     ],
@@ -102,7 +102,7 @@ describe("isNurikabeSolveWorkload", () => {
       { seaCellCount: 30, roundCount: 2, hardRoundCount: 3 },
       false,
     ],
-    ["海のマスの数が無い", {}, false],
+    ["壁のマスの数が無い", {}, false],
   ] as const;
 
   test.each(cases)("%s 値を %s と判定すること", (_, value, expected) => {

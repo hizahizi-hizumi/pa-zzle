@@ -178,7 +178,7 @@ function listHintMessages(start: Progress): TutorialMessage[] {
 }
 
 describe("nurikabeTutorial", () => {
-  test("ゴールの盤面は、島の印を付けずに解き終えた盤面であること", () => {
+  test("ゴールの盤面は、庭の印を付けずに解き終えた盤面であること", () => {
     const { puzzleState } = nurikabeTutorial.goal().session;
 
     const solved = isNurikabeSolved(clueGrid, puzzleState);
@@ -253,7 +253,7 @@ describe("nurikabeTutorial", () => {
       [5, "undersizedIslandCells"],
       [6, "seaBlockCorners"],
     ] as const)(
-      "島の印を付ける手順%iのマスは、1回押しただけの海では、伝えたルールの違反 %s だけになること",
+      "庭の印を付ける手順%iのマスは、1回押しただけの壁では、伝えたルールの違反 %s だけになること",
       (stepNumber, violatedKind) => {
         const { targets } = getStep(stepNumber - 1);
         const violations = findNurikabeRuleViolations(
@@ -295,7 +295,7 @@ describe("nurikabeTutorial", () => {
       expect(solved).toBe(true);
     });
 
-    // 2つの島の間のマスは、ほかの読みでも海と決まるので含めない。
+    // 2つの庭の間のマスは、ほかの読みでも壁と決まるので含めない。
     test.each(["size", "connected", "growth", "block", "reach"] as const)(
       "%s の読みを使わないと解き切れないこと",
       (reading) => {
@@ -333,7 +333,7 @@ describe("nurikabeTutorial", () => {
 
     test.each([
       ["手順に無い空白のマスを押す", tap(cellAt(5, 5))],
-      ["塗り終えた海を押す", tap(cellAt(5, 2))],
+      ["塗り終えた壁を押す", tap(cellAt(5, 2))],
       [
         "塗るマスを逆の順で変える",
         [
@@ -351,7 +351,7 @@ describe("nurikabeTutorial", () => {
       expect(after).toBe(afterFirstStep);
     });
 
-    test("なぞって塗るマスの外へ出ても、塗るマスだけを海にすること", () => {
+    test("なぞって塗るマスの外へ出ても、塗るマスだけを壁にすること", () => {
       const progress = performAll(finishSteps(2), [
         ...tap(cellAt(4, 2)).slice(0, 1),
         { type: "extend", cellIndex: cellAt(3, 2), operatedAt: 0 },
@@ -375,7 +375,7 @@ describe("nurikabeTutorial", () => {
     });
   });
 
-  describe("島の印を付ける手順で1回だけ押した場合", () => {
+  describe("庭の印を付ける手順で1回だけ押した場合", () => {
     const pressedOnce = tapAll(finishSteps(5), [cellAt(6, 3)]);
 
     test("手順を進めず、何に当たったかと直し方と、次からの押し方を返すこと", () => {
@@ -384,12 +384,12 @@ describe("nurikabeTutorial", () => {
       expect(pressedOnce.stepIndex).toBe(5);
       expect(pressedOnce.violated).toBe(true);
       expect(message).toEqual({
-        headline: "海が2×2の四角になっています",
-        detail: "もう1回押すと島の印が付きます\n次からは続けて2回押します",
+        headline: "壁が2×2の四角になっています",
+        detail: "もう1回押すと庭の印が付きます\n次からは続けて2回押します",
       });
     });
 
-    test("もう一度押して島の印にすると、手順を進めること", () => {
+    test("もう一度押して庭の印にすると、手順を進めること", () => {
       const progress = tapAll(pressedOnce, [cellAt(6, 3)]);
 
       expect(progress.stepIndex).toBe(6);
@@ -402,39 +402,39 @@ describe("nurikabeTutorial", () => {
 
     test.each([
       [
-        "海が2×2の四角になる",
+        "壁が2×2の四角になる",
         [cellAt(1, 2), cellAt(2, 1)],
-        "海が2×2の四角になっています",
+        "壁が2×2の四角になっています",
       ],
       [
-        "島の印でつないで1つの島に数字が2つ入る",
+        "庭の印でつないで1つの庭に数字が2つ入る",
         [cellAt(6, 4), cellAt(6, 4), cellAt(6, 5), cellAt(6, 5)],
-        "1つの島に数字が\n2つ以上入っています",
+        "1つの庭に数字が\n2つ以上入っています",
       ],
       [
-        "島の印が数字より多い",
+        "庭の印が数字より多い",
         [cellAt(6, 4), cellAt(6, 4), cellAt(5, 5), cellAt(5, 5)],
-        "3の島のマスが多すぎます",
+        "3の庭のマスが多すぎます",
       ],
       [
-        "海で囲んだ島が数字より小さい",
+        "壁で囲んだ庭が数字より小さい",
         [cellAt(2, 1), cellAt(3, 2)],
-        "2の島のマスが足りません",
+        "2の庭のマスが足りません",
       ],
       [
-        "足りない島が2つある盤面で、後から右上の3の島を小さくする",
+        "足りない庭が2つある盤面で、後から右上の3の庭を小さくする",
         [cellAt(2, 1), cellAt(3, 2), cellAt(1, 3), cellAt(1, 5), cellAt(2, 4)],
-        "3の島のマスが足りません",
+        "3の庭のマスが足りません",
       ],
       [
-        "島の印で海を囲む",
+        "庭の印で壁を囲む",
         [cellAt(1, 2), cellAt(1, 2), cellAt(2, 1), cellAt(2, 1)],
-        "海が島にふさがれて\n切れています",
+        "壁が庭にふさがれて\n切れています",
       ],
       [
-        "島の印が数字から離れる",
+        "庭の印が数字から離れる",
         [cellAt(1, 5), cellAt(2, 6), cellAt(1, 6), cellAt(1, 6)],
-        "数字の無い島ができています",
+        "数字の無い庭ができています",
       ],
     ] as const)(
       "%sと、そのことを今の盤面から言うこと",
@@ -448,7 +448,7 @@ describe("nurikabeTutorial", () => {
       },
     );
 
-    test("残りの海をすべて塗ると、解き終えること", () => {
+    test("残りの壁をすべて塗ると、解き終えること", () => {
       const rest = solution.cells.flatMap((cell, cellIndex) =>
         cell === "sea" && getBoard(freePlay).cells[cellIndex] === "blank"
           ? [cellIndex]
@@ -493,7 +493,7 @@ describe("describeNurikabeTutorialMiss", () => {
     expect(message).toBe(step.message);
   });
 
-  test("届かないマスを探させる手順では、押したマスに届く島の数字を添えること", () => {
+  test("届かないマスを探させる手順では、押したマスに届く庭の数字を添えること", () => {
     const step = getStep(6);
 
     const message = describeNurikabeTutorialMiss(
@@ -504,7 +504,7 @@ describe("describeNurikabeTutorialMiss", () => {
 
     expect(message).toEqual({
       headline: step.missMessage?.headline,
-      detail: "今押したマスには\n2の島を伸ばすと届きます",
+      detail: "今押したマスには\n2の庭を広げると届きます",
     });
   });
 });
@@ -539,7 +539,7 @@ describe("findNurikabeTutorialHint", () => {
       cellAt(3, 2),
     ]);
 
-    test("島に残ると決まるマスを返すこと", () => {
+    test("庭として残ると決まるマスを返すこと", () => {
       const hint = findNurikabeTutorialHint(boardState);
 
       expect(hint).toMatchObject({
@@ -551,16 +551,16 @@ describe("findNurikabeTutorialHint", () => {
 
   test.each([
     [
-      "海に塗った島のマス",
+      "壁を塗った庭のマス",
       [cellAt(2, 1)],
-      "このマスは島に残します",
-      "このマスを押すと\n海が消えて島の印が付きます",
+      "このマスは庭として残します",
+      "このマスを押すと\n壁が消えて庭の印が付きます",
     ],
     [
-      "島の印を付けた海のマス",
+      "庭の印を付けた壁のマス",
       [cellAt(2, 4), cellAt(2, 4)],
-      "このマスは海に塗ります",
-      "1回押すと空白に戻り\nもう1回押すと海になります",
+      "このマスには壁を塗ります",
+      "1回押すと空白に戻り\nもう1回押すと壁になります",
     ],
   ] as const)(
     "%sがあると、先にそのマスの直し方を返すこと",

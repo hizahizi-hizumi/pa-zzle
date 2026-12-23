@@ -55,7 +55,7 @@ describe("judgeNurikabeExample", () => {
       { kind: "numberlessIslandCells", ofRule: false },
     ],
     [
-      "空白が残って島の広さが決まらない盤面",
+      "空白が残って庭の広さが決まらない盤面",
       ["2..", "###"],
       "incomplete",
       null,
@@ -70,7 +70,7 @@ describe("judgeNurikabeExample", () => {
   ] as const;
 
   test.each(cases)(
-    "%sを、島の広さのルールの例として判定すること",
+    "%sを、庭の広さのルールの例として判定すること",
     (_, rows, verdict, violation) => {
       const { clueGrid, board } = parseNurikabePosition(rows);
 

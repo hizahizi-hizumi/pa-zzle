@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import {
   getNurikabeClearWaveStaggerMs,
@@ -13,25 +13,24 @@ type NurikabeClearAnimationProps = {
   children: ReactNode;
 };
 
-const waveCellSelector = "[data-clear-wave-step]";
-
-const CLEAR_HOLD_MS = 450;
-/** 動きを減らす設定では、波が渡る時間が無い分、水が満ちた盤面を長く見せる。 */
+const CLEAR_HOLD_MS = 700;
+/** 動きを減らす設定では、光が渡る時間が無い分、花の咲いた庭を長く見せる。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 1_500;
 
-// filter で光らせると、海のマスごとに別の層で描かれて罫の上まで塗った縁がずれ、間に罫が見えるので、色だけを動かす。
-const clearWaveKeyframes: Keyframe[] = [
-  { backgroundColor: "var(--nurikabe-ink)" },
+const seaWaveKeyframes: Keyframe[] = [
+  { backgroundColor: "transparent" },
   {
-    backgroundColor: "var(--nurikabe-sea-crest)",
+    backgroundColor: "var(--nurikabe-wall-crest)",
     offset: NURIKABE_CLEAR_WAVE_PEAK_OFFSET,
   },
-  { backgroundColor: "var(--nurikabe-sea)" },
+  { backgroundColor: "var(--nurikabe-wall-lit)" },
 ];
 
-function getWaveStep(element: HTMLElement): number {
-  return Number(element.dataset.clearWaveStep ?? 0);
-}
+const bloomKeyframes: Keyframe[] = [
+  { transform: "scale(0)", opacity: 0 },
+  { transform: "scale(1.25)", opacity: 1, offset: 0.6 },
+  { transform: "scale(1)", opacity: 1 },
+];
 
 export function NurikabeClearAnimation({
   active,
@@ -40,32 +39,61 @@ export function NurikabeClearAnimation({
 }: NurikabeClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // 描画の後に始めると、光が届く前の姿に戻すまでの間、完成した姿が一瞬見える。
+  useLayoutEffect(() => {
     if (!active) {
       return;
     }
 
     return playAnimations({
       animate() {
-        const cellElements = Array.from(
-          containerRef.current?.querySelectorAll<HTMLElement>(
-            waveCellSelector,
-          ) ?? [],
+        const container = containerRef.current;
+        const seaElements = Array.from(
+          container?.querySelectorAll<HTMLElement>("[data-clear-wave-step]") ??
+            [],
+        );
+        const bloomElements = Array.from(
+          container?.querySelectorAll<SVGElement>("[data-bloom-step]") ?? [],
         );
         const staggerMs = getNurikabeClearWaveStaggerMs(
-          Math.max(0, ...cellElements.map(getWaveStep)),
+          Math.max(
+            0,
+            ...seaElements.map(({ dataset }) => Number(dataset.clearWaveStep)),
+          ),
         );
-        return cellElements.flatMap(function animateCell(element) {
+
+        function animateAtStep(
+          element: Element,
+          keyframes: Keyframe[],
+          step: number,
+        ) {
           return (
-            element.animate?.(clearWaveKeyframes, {
+            element.animate?.(keyframes, {
               duration: NURIKABE_CLEAR_WAVE_DURATION_MS,
-              delay: getWaveStep(element) * staggerMs,
+              delay: step * staggerMs,
               easing: MOTION_EASING.celebrate,
-              // 盤面は解き終えた水の色で描くので、波が届くまでは墨の色に留める。
+              // 盤面は完成した姿で描くので、光が届くまでは解いている間の姿に留める。
               fill: "backwards",
             }) ?? []
           );
-        });
+        }
+
+        return [
+          ...seaElements.flatMap((element) =>
+            animateAtStep(
+              element,
+              seaWaveKeyframes,
+              Number(element.dataset.clearWaveStep),
+            ),
+          ),
+          ...bloomElements.flatMap((element) =>
+            animateAtStep(
+              element,
+              bloomKeyframes,
+              Number(element.dataset.bloomStep),
+            ),
+          ),
+        ];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,

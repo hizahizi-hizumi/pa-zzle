@@ -10,7 +10,7 @@ export type NurikabeStroke = {
   cellIndex: number;
   /** なぞって入った空白を、この状態に塗る。 */
   paint: NurikabeCell;
-  /** なぞりは海も印も消さないので、押したマスの海と印は、ほかのマスへ入らずに離したときだけこの状態に変える。 */
+  /** なぞりは壁も印も消さないので、押したマスの壁と印は、ほかのマスへ入らずに離したときだけこの状態に変える。 */
   pendingPress: NurikabeCell | null;
 };
 

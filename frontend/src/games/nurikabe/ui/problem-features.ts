@@ -12,7 +12,7 @@ import {
 export const nurikabeProblemFeatureAxisDisplays = {
   "board-size": { label: "盤面", valueFormat: { kind: "square-board-size" } },
   "largest-island": {
-    label: "最大の島",
+    label: "最大の庭",
     // 1レベルの中で値の種類が少ないので、範囲にまとめない。
     valueFormat: { kind: "count", unit: "マス" },
   },

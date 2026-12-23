@@ -35,9 +35,9 @@ const violationNames = {
   oversizedIslandCells: "数字より多い",
   undersizedIslandCells: "数字より少ない",
   crowdedIslandCells: "数字が2つ以上",
-  numberlessIslandCells: "数字の無い島",
-  isolatedSeaCells: "切れた海",
-  seaBlockCorners: "2×2の海",
+  numberlessIslandCells: "数字の無い庭",
+  isolatedSeaCells: "切れた壁",
+  seaBlockCorners: "2×2の壁",
 } as const satisfies Record<
   NonNullable<NurikabeExampleJudgement["violation"]>["kind"],
   string

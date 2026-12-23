@@ -126,8 +126,8 @@ describe("TouchableExample", () => {
 
       expect(listCellNames().slice(0, 3)).toEqual([
         "数字2 ルールに合わない",
-        "島の印 ルールに合わない",
-        "島の印 ルールに合わない",
+        "庭の印 ルールに合わない",
+        "庭の印 ルールに合わない",
       ]);
       expect(readVerdict()).toBe("合わない・数字より多い");
       expect(getHint()).toBeNull();
@@ -175,11 +175,11 @@ describe("TouchableExample", () => {
     test("例が教えるルールと別の、反したルールのわけを添えること", () => {
       pressCell(5);
 
-      expect(readVerdict()).toBe("合わない・数字の無い島");
+      expect(readVerdict()).toBe("合わない・数字の無い庭");
     });
   });
 
-  describe("空白を海にするとルールを全部満たす例の場合", () => {
+  describe("空白を壁にするとルールを全部満たす例の場合", () => {
     beforeEach(() => {
       renderInPanel(
         <TouchableExample
@@ -198,7 +198,7 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("塗り終えても、海を塗る音だけを鳴らし、続けて触れること", () => {
+    test("塗り終えても、壁を塗る音だけを鳴らし、続けて触れること", () => {
       pressCell(4);
 
       expect(readVerdict()).toBe("合う");
@@ -212,7 +212,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("島の印を空白に戻す例の場合", () => {
+  describe("庭の印を空白に戻す例の場合", () => {
     beforeEach(() => {
       renderInPanel(<TouchableExample example={{ rows: ["+..2"] }} />);
     });
@@ -226,7 +226,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("空白を海にするとルールに反する例の場合", () => {
+  describe("空白を壁にするとルールに反する例の場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
       renderInPanel(
@@ -249,10 +249,10 @@ describe("TouchableExample", () => {
         vi.advanceTimersByTime(NURIKABE_CONSECUTIVE_PRESS_MS);
       });
 
-      expect(held).toEqual(["海", "途中"]);
+      expect(held).toEqual(["壁", "途中"]);
       expect([listCellNames()[4], readVerdict()]).toEqual([
-        "海 ルールに合わない",
-        "合わない・2×2の海",
+        "壁 ルールに合わない",
+        "合わない・2×2の壁",
       ]);
     });
   });
@@ -318,18 +318,18 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("手がかりの範囲を指でなぞると、空白だけが海になり、島の印を残して手がかりを消すこと", () => {
+    test("手がかりの範囲を指でなぞると、空白だけが壁になり、庭の印を残して手がかりを消すこと", () => {
       const hint = getHint();
       fireEvent.pointerDown(getBoard(), { ...touch, ...getCellCenter(0, 4) });
       fireEvent.pointerMove(getBoard(), { ...touch, ...getCellCenter(3, 4) });
       fireEvent.pointerUp(getBoard(), { ...touch, ...getCellCenter(3, 4) });
 
       expect(hint).toBe("0,1,2,3");
-      expect(listCellNames().slice(0, 4)).toEqual(["海", "海", "島の印", "海"]);
+      expect(listCellNames().slice(0, 4)).toEqual(["壁", "壁", "庭の印", "壁"]);
       expect(getHint()).toBeNull();
     });
 
-    test("途中までなぞると、残りの範囲の手がかりを、海と空白のどちらの上でも読める色に替えること", () => {
+    test("途中までなぞると、残りの範囲の手がかりを、壁と空白のどちらの上でも読める色に替えること", () => {
       function getHintGround(): string | undefined {
         return document.querySelector<HTMLElement>(
           "[data-how-to-play-trace-hint]",
