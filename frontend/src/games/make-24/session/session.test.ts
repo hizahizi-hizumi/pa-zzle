@@ -212,6 +212,22 @@ describe("getMake24SessionResult", () => {
     const result = getMake24SessionResult(session);
 
     expect(result).toEqual({
+      expression: {
+        kind: "operation",
+        left: {
+          kind: "operation",
+          left: { kind: "number", value: 2 },
+          operator: "add",
+          right: { kind: "number", value: 10 },
+        },
+        operator: "multiply",
+        right: {
+          kind: "operation",
+          left: { kind: "number", value: 7 },
+          operator: "subtract",
+          right: { kind: "number", value: 5 },
+        },
+      },
       elapsedMs: 30_000,
       combinationCount: 5,
       undoCount: 1,

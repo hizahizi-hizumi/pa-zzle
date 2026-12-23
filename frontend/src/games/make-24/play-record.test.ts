@@ -13,7 +13,26 @@ const problemIdentity = createMake24ProblemIdentity({ numbers: [2, 5, 7, 10] });
 
 const workload = { formStage: 1, averageFirstMoveMisses: 3 } as const;
 
+/** (2+10)×(7−5) */
+const expression = {
+  kind: "operation",
+  left: {
+    kind: "operation",
+    left: { kind: "number", value: 2 },
+    operator: "add",
+    right: { kind: "number", value: 10 },
+  },
+  operator: "multiply",
+  right: {
+    kind: "operation",
+    left: { kind: "number", value: 7 },
+    operator: "subtract",
+    right: { kind: "number", value: 5 },
+  },
+} as const;
+
 const performance = {
+  expression,
   elapsedMs: 74_250,
   combinationCount: 6,
   undoCount: 1,
@@ -94,6 +113,30 @@ describe("isMake24PlayRecord", () => {
       withPayload({ workload: { ...workload, averageFirstMoveMisses: -1 } }),
       false,
     ],
+    [
+      "式の無い",
+      withPayload({ performance: { ...performance, expression: undefined } }),
+      false,
+    ],
+    [
+      "式が24にならない",
+      withPayload({
+        performance: {
+          ...performance,
+          expression: { ...expression, operator: "add" },
+        },
+      }),
+      false,
+    ],
+    [
+      "式が問題の数と違う",
+      withPayload({
+        problemIdentity: createMake24ProblemIdentity({
+          numbers: [1, 3, 8, 10],
+        }),
+      }),
+      false,
+    ],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],
     ["知らない版", { ...record, payloadVersion: 2 }, false],
   ] as const;
@@ -111,6 +154,7 @@ describe("restoreMake24RecordedResult", () => {
 
     expect(restored?.result.score.total).toBe(50);
     expect(restored?.result.undoCount).toBe(1);
+    expect(restored?.result.expression).toEqual(expression);
   });
 
   describe("生成器の版が今と違う記録の場合", () => {

@@ -10,6 +10,7 @@ import {
   type Make24Result,
 } from "@/games/make-24/play/use-make-24-play";
 import {
+  createMake24ProblemIdentity,
   isCurrentMake24ProblemIdentity,
   isMake24RecordedProblemIdentity,
   isMake24SolveWorkload,
@@ -17,6 +18,13 @@ import {
   type Make24RecordedProblemIdentity,
   type Make24SolveWorkload,
 } from "@/games/make-24/problem/problem";
+import {
+  evaluateMake24Expression,
+  isMake24Expression,
+  listMake24ExpressionNumbers,
+  type Make24Expression,
+} from "@/games/make-24/puzzle/expression";
+import { isMake24TargetValue } from "@/games/make-24/puzzle/rules";
 import {
   calculateMake24PlayScore,
   calculateMake24TimeDeltaMs,
@@ -56,9 +64,29 @@ type CreateMake24PlayRecordInput = {
   result: Make24SessionResult;
 };
 
+function isSolvingExpression(expression: Make24Expression): boolean {
+  const value = evaluateMake24Expression(expression);
+  return value !== null && isMake24TargetValue(value);
+}
+
+function isExpressionOfProblem(
+  expression: Make24Expression,
+  problemIdentity: Make24RecordedProblemIdentity,
+): boolean {
+  if (!isCurrentMake24ProblemIdentity(problemIdentity)) {
+    return true;
+  }
+  const numbers = listMake24ExpressionNumbers(expression).sort(
+    (left, right) => left - right,
+  );
+  return createMake24ProblemIdentity({ numbers }).seed === problemIdentity.seed;
+}
+
 function isMake24Performance(value: unknown): value is Make24SessionResult {
   return (
     isRecordObject(value) &&
+    isMake24Expression(value.expression) &&
+    isSolvingExpression(value.expression) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
     isNonNegativeInteger(value.combinationCount) &&
     isNonNegativeInteger(value.undoCount) &&
@@ -86,7 +114,8 @@ export function isMake24PlayRecord(
     parseDifficultyLevel(difficulty) !== undefined &&
     isMake24RecordedProblemIdentity(problemIdentity) &&
     isMake24SolveWorkload(workload) &&
-    isMake24Performance(performance)
+    isMake24Performance(performance) &&
+    isExpressionOfProblem(performance.expression, problemIdentity)
   );
 }
 
@@ -144,6 +173,7 @@ export function createMake24PlayRecord({
         averageFirstMoveMisses: workload.averageFirstMoveMisses,
       },
       performance: {
+        expression: result.expression,
         elapsedMs: result.elapsedMs,
         combinationCount: result.combinationCount,
         undoCount: result.undoCount,

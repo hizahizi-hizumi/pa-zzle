@@ -47,6 +47,22 @@ const wrongCards = combineAll([
 
 const result = createMake24Result(
   {
+    expression: {
+      kind: "operation",
+      left: {
+        kind: "operation",
+        left: { kind: "number", value: 2 },
+        operator: "add",
+        right: { kind: "number", value: 10 },
+      },
+      operator: "multiply",
+      right: {
+        kind: "operation",
+        left: { kind: "number", value: 7 },
+        operator: "subtract",
+        right: { kind: "number", value: 5 },
+      },
+    },
     elapsedMs: 90_000,
     combinationCount: 6,
     undoCount: 2,
@@ -206,6 +222,12 @@ describe("Make24Play", () => {
   describe("結果の場合", () => {
     beforeEach(() => {
       renderPlay("result", result);
+    });
+
+    test("主な成績に、遊んだ人が作った式を示すこと", () => {
+      const expression = screen.getByText("作った式").nextSibling;
+
+      expect(expression?.textContent).toBe("(2+10)×(7−5)");
     });
 
     test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {

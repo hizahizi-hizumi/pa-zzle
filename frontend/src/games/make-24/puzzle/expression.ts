@@ -1,7 +1,14 @@
 import {
+  calculateMake24Operation,
   type Make24Operator,
   make24OperatorSymbols,
+  make24Operators,
 } from "@/games/make-24/puzzle/operator";
+import {
+  createMake24Rational,
+  type Make24Rational,
+} from "@/games/make-24/puzzle/rational";
+import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
 
 export type Make24Expression =
   | { kind: "number"; value: number }
@@ -11,6 +18,46 @@ export type Make24Expression =
       operator: Make24Operator;
       right: Make24Expression;
     };
+
+export function isMake24Expression(value: unknown): value is Make24Expression {
+  if (!isRecordObject(value)) {
+    return false;
+  }
+  if (value.kind === "number") {
+    return isPositiveInteger(value.value);
+  }
+  return (
+    value.kind === "operation" &&
+    make24Operators.some((operator) => operator === value.operator) &&
+    isMake24Expression(value.left) &&
+    isMake24Expression(value.right)
+  );
+}
+
+export function listMake24ExpressionNumbers(
+  expression: Make24Expression,
+): number[] {
+  return expression.kind === "number"
+    ? [expression.value]
+    : [
+        ...listMake24ExpressionNumbers(expression.left),
+        ...listMake24ExpressionNumbers(expression.right),
+      ];
+}
+
+/** 途中で0で割る式は、値が無いので `null` を返す。 */
+export function evaluateMake24Expression(
+  expression: Make24Expression,
+): Make24Rational | null {
+  if (expression.kind === "number") {
+    return createMake24Rational(expression.value);
+  }
+  const left = evaluateMake24Expression(expression.left);
+  const right = evaluateMake24Expression(expression.right);
+  return left && right
+    ? calculateMake24Operation(left, expression.operator, right)
+    : null;
+}
 
 function isAdditive(operator: Make24Operator): boolean {
   return operator === "add" || operator === "subtract";
