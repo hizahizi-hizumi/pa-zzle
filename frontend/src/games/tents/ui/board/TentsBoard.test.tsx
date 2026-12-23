@@ -176,6 +176,14 @@ describe("TentsBoard", () => {
       );
     });
 
+    test("外の数字を、0 も含めて全部薄くする印を付けること", () => {
+      const exact = within(getBoard())
+        .getAllByRole("img")
+        .map((line) => line.hasAttribute("data-exact"));
+
+      expect(exact).toEqual(Array(6).fill(true));
+    });
+
     test("木とテントの組ごとに1本の線を見せること", () => {
       const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
 

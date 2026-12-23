@@ -7,11 +7,17 @@ type TentsLineNumberProps = {
   axis: "row" | "column";
   line: number;
   view: TentsLineView;
+  completed: boolean;
 };
 
-export function TentsLineNumber({ axis, line, view }: TentsLineNumberProps) {
-  // 0 は最初からちょうどなので、薄くするのは 1 以上の数字だけ。
-  const exact = view.tentCount > 0 && view.state === "exact";
+export function TentsLineNumber({
+  axis,
+  line,
+  view,
+  completed,
+}: TentsLineNumberProps) {
+  // 0 は最初からちょうどなので、解いている間に薄くするのは 1 以上の数字だけ。
+  const exact = view.state === "exact" && (completed || view.tentCount > 0);
   const position =
     axis === "row"
       ? { gridRow: line + 2, gridColumn: 1 }

@@ -145,6 +145,7 @@ export function TentsBoard({
             axis={axis}
             line={line}
             view={view}
+            completed={completed}
           />
         ))}
         {cells.map(function renderCell(view, cellIndex) {
