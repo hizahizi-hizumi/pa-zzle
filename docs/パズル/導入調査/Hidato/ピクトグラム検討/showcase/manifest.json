@@ -1,0 +1,55 @@
+{
+  "title": "ナンバースネークの動くピクトグラム",
+  "game_id": "number-snake",
+  "base_pictogram": "../../../../../../frontend/src/games/number-snake/assets/pictogram.svg",
+  "candidates": [
+    {
+      "id": "cut-fill-between",
+      "name": "間の数字を埋める",
+      "file": "cut-fill-between.svg",
+      "family": "間を埋める",
+      "hypothesis": "1 と 4 が見えている盤に 2、3 を1つずつ置くと線がつながり、1 から 4 へ光が順に通る",
+      "aim_play": "見えている数字の間に入る数字を考え、1つずつ置いて線をつなぐ",
+      "aim_payoff": "つながった道を、1 から番号の順に光が通り、玉が順に弾む",
+      "static_pose": "1 から 4 まで全部つながった盤。0% は 1 と 4 だけが見えている盤",
+      "playback": "cut",
+      "notes": "盤の地に、プレイ画面の木の盤の色を敷いた。数字の玉は、見えている数字が紺、置いた数字が白で、つなぎの線は青緑。どれもプレイ画面の色。盤は 2×2 に縮めてあるので、2 と 3 は入れ替えても成り立つ（遊ぶ問題は答えが1つ）。 盤の面を塗るので、一覧ではほかのゲームより重く見える（46px のインク量 32.3%。ほかのゲームは 12〜24%）。",
+      "overlap": [
+        ".pz-number-snake-b2|.pz-number-snake-b1, .pz-number-snake-b4",
+        ".pz-number-snake-b3|.pz-number-snake-b1, .pz-number-snake-b4"
+      ]
+    },
+    {
+      "id": "cut-trace-through",
+      "name": "なぞって一気につなぐ",
+      "file": "cut-trace-through.svg",
+      "family": "なぞる",
+      "hypothesis": "1 から線が伸び、通ったくぼみに 2、3 が現れて 4 に届くと、盤の全部が一度に弾む",
+      "aim_play": "指でなぞるように、隣へ、斜めへと数字の順に進む",
+      "aim_payoff": "線が 4 に届いた瞬間に、道の全部が一度に光って弾む",
+      "static_pose": "1 から 4 まで全部つながった盤。0% は 1 と 4 だけが見えている盤",
+      "playback": "cut",
+      "notes": "盤の地に、プレイ画面の木の盤の色を敷いた。数字の玉は、見えている数字が紺、置いた数字が白で、つなぎの線は青緑。どれもプレイ画面の色。盤は 2×2 に縮めてあるので、2 と 3 は入れ替えても成り立つ（遊ぶ問題は答えが1つ）。 盤の面を塗るので、一覧ではほかのゲームより重く見える（46px のインク量 32.3%。ほかのゲームは 12〜24%）。",
+      "overlap": [
+        ".pz-number-snake-b2|.pz-number-snake-b1, .pz-number-snake-b4",
+        ".pz-number-snake-b3|.pz-number-snake-b1, .pz-number-snake-b4"
+      ]
+    },
+    {
+      "id": "cut-meet-middle",
+      "name": "両端から延ばして真ん中で会う",
+      "file": "cut-meet-middle.svg",
+      "family": "両端から",
+      "hypothesis": "1 の隣に 2、4 の隣に 3 を置いて道の切れはしを2本作り、間を置いて、残った斜めの1本でつなぐ",
+      "aim_play": "前からも後ろからも道を延ばし、どこでつながるかを読む",
+      "aim_payoff": "離れていた2本がつながった瞬間に、真ん中から両端へ光が広がる",
+      "static_pose": "1 から 4 まで全部つながった盤。0% は 1 と 4 だけが見えている盤",
+      "playback": "cut",
+      "notes": "盤の地に、プレイ画面の木の盤の色を敷いた。数字の玉は、見えている数字が紺、置いた数字が白で、つなぎの線は青緑。どれもプレイ画面の色。盤は 2×2 に縮めてあるので、2 と 3 は入れ替えても成り立つ（遊ぶ問題は答えが1つ）。 盤の面を塗るので、一覧ではほかのゲームより重く見える（46px のインク量 32.3%。ほかのゲームは 12〜24%）。",
+      "overlap": [
+        ".pz-number-snake-b2|.pz-number-snake-b1, .pz-number-snake-b4",
+        ".pz-number-snake-b3|.pz-number-snake-b1, .pz-number-snake-b4"
+      ]
+    }
+  ]
+}
