@@ -21,6 +21,7 @@ import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConne
 import { LineConnectResultScreen } from "@/games/line-connect/ui/result/LineConnectResultScreen";
 import { LINE_CONNECT_REROUTE_LABEL } from "@/games/line-connect/ui/score-vocabulary";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
+import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-connect-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -86,6 +87,8 @@ export function LineConnectPlay({
     getScope: () => playAreaRef.current,
     onMoveSelection,
   });
+
+  useLineConnectSoundEffects(notice, progress, board.pairs.length);
 
   return (
     <GamePlayFrame

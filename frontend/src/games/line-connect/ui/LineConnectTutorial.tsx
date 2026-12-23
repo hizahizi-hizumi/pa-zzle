@@ -23,6 +23,8 @@ import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
 import { LineConnectTutorialRewind } from "@/games/line-connect/ui/LineConnectTutorial/LineConnectTutorialRewind";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
+import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-connect-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -44,6 +46,13 @@ type LineConnectTutorialProps = {
   initialProgress?: LineConnectTutorialProgress;
   onClose: () => void;
 };
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<LineConnectTutorialProgress["phase"], GameProgress>;
 
 const lineCount = lineConnectTutorialBoard.pairs.length;
 const goalDrawing = lineConnectTutorial.goal().drawing;
@@ -77,6 +86,12 @@ export function LineConnectTutorial({
     getScope: () => boardAreaRef.current?.closest('[role="dialog"]') ?? null,
     onMoveSelection: (direction) => perform({ type: "move", direction }),
   });
+
+  useLineConnectSoundEffects(
+    boardState.notice,
+    soundProgressByPhase[progress.phase],
+    lineCount,
+  );
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
