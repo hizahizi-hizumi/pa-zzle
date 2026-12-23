@@ -52,6 +52,7 @@ import {
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
+import { useCompletion } from "@/games/fleet-puzzle/ui/board/use-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
@@ -92,6 +93,7 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
+/** 解き終えた見本の盤面。動かさずに見せる。 */
 const goalCompletion = { mistCellIndices: [], originCellIndex: 0 } as const;
 
 const goalMarks = fillFleetPuzzleBlanks(fleetPuzzleTutorial.goal());
@@ -422,6 +424,12 @@ export function FleetPuzzleTutorial({
   }
 
   const completed = phase === "solved" || phase === "completed";
+  const completion = useCompletion({
+    size: fleetPuzzleTutorialBoard.size,
+    marks,
+    operation,
+    completed,
+  });
   const shownMarks =
     stroke === null
       ? marks
@@ -484,7 +492,7 @@ export function FleetPuzzleTutorial({
                     view={showsGoal ? goalView : shownView}
                     operation={showsGoal ? null : operation}
                     shipDecision={showsGoal ? null : shipDecision}
-                    completion={showsGoal || completed ? goalCompletion : null}
+                    completion={showsGoal ? goalCompletion : completion}
                     interactionDisabled={!playing}
                     cellOverlays={showsGoal ? undefined : cellOverlays}
                     clueOverlay={

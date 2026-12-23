@@ -16,7 +16,7 @@ import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions"
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
-import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
+import { useCompletion } from "@/games/fleet-puzzle/ui/board/use-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
@@ -45,20 +45,6 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     onCancelStroke: () => void;
     onPressLine: (line: FleetPuzzleLine) => void;
   };
-
-function getCompletion(
-  marks: FleetPuzzleMarks,
-  operation: FleetPuzzleOperation | null,
-): FleetPuzzleCompletion {
-  const lastCells =
-    operation && "cellIndices" in operation ? operation.cellIndices : [];
-  return {
-    mistCellIndices: marks.flatMap((mark, cellIndex) =>
-      mark === null ? [cellIndex] : [],
-    ),
-    originCellIndex: lastCells.at(-1) ?? 0,
-  };
-}
 
 export function FleetPuzzlePlay({
   difficulty,
@@ -93,7 +79,12 @@ export function FleetPuzzlePlay({
   const view = completed
     ? createFleetPuzzleBoardView(board, fillFleetPuzzleBlanks(marks))
     : createFleetPuzzleBoardView(board, marks, settledMarks);
-  const completion = completed ? getCompletion(marks, operation) : null;
+  const completion = useCompletion({
+    size: board.size,
+    marks,
+    operation,
+    completed,
+  });
   const clearStepCount = getClearStepCount(board.fleet.length);
   useFleetPuzzleSoundEffects(operation, shipDecision, progress, clearStepCount);
 
