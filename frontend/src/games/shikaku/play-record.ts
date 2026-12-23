@@ -140,6 +140,9 @@ export function createShikakuPlayRecord({
       workload: {
         cellCount: workload.cellCount,
         clueCount: workload.clueCount,
+        oneAheadCount: workload.oneAheadCount,
+        deepLookaheadCount: workload.deepLookaheadCount,
+        heldReadingCount: workload.heldReadingCount,
       },
       performance: {
         elapsedMs: result.elapsedMs,

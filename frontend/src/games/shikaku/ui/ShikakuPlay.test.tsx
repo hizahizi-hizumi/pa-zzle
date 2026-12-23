@@ -30,7 +30,13 @@ const result = createShikakuResult(
     restartCount: 1,
     undoCount: 1,
   },
-  { cellCount: 49, clueCount: 10 },
+  {
+    cellCount: 49,
+    clueCount: 10,
+    oneAheadCount: 0,
+    deepLookaheadCount: 0,
+    heldReadingCount: 0,
+  },
 );
 
 afterEach(cleanup);

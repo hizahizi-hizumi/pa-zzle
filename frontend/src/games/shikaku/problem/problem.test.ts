@@ -1,6 +1,5 @@
 import {
   assertShikakuProblem,
-  createShikakuSolveWorkload,
   isCurrentShikakuProblemIdentity,
   isShikakuRecordedProblemIdentity,
   isShikakuSolveWorkload,
@@ -28,16 +27,6 @@ describe("assertShikakuProblem", () => {
     const act = () => assertShikakuProblem({ board });
 
     expect(act).toThrow(RangeError);
-  });
-});
-
-describe("createShikakuSolveWorkload", () => {
-  const problem = { board: parseShikakuBoard(["2.4", ".4.", "..."]) };
-
-  test("マスの数と数字の個数を数えること", () => {
-    const workload = createShikakuSolveWorkload(problem);
-
-    expect(workload).toEqual({ cellCount: 9, clueCount: 3 });
   });
 });
 
@@ -91,12 +80,24 @@ describe("isShikakuRecordedProblemIdentity", () => {
 });
 
 describe("isShikakuSolveWorkload", () => {
+  const workload = {
+    cellCount: 120,
+    clueCount: 16,
+    oneAheadCount: 4,
+    deepLookaheadCount: 2,
+    heldReadingCount: 10,
+  };
   const cases = [
-    ["マスと数字のある作業量", { cellCount: 120, clueCount: 16 }, true],
-    ["盤面に入りきらない作業量", { cellCount: 121, clueCount: 16 }, false],
-    ["数字の無い作業量", { cellCount: 49, clueCount: 0 }, false],
-    ["数字の多すぎる作業量", { cellCount: 49, clueCount: 25 }, false],
-    ["数でない作業量", { cellCount: "49", clueCount: 10 }, false],
+    ["マス・数字・読みの量のある作業量", workload, true],
+    ["盤面に入りきらない作業量", { ...workload, cellCount: 121 }, false],
+    ["数字の無い作業量", { ...workload, clueCount: 0 }, false],
+    [
+      "数字の多すぎる作業量",
+      { ...workload, cellCount: 49, clueCount: 25 },
+      false,
+    ],
+    ["数でない作業量", { ...workload, cellCount: "120" }, false],
+    ["読みの量の無い作業量", { cellCount: 120, clueCount: 16 }, false],
   ] as const;
 
   test.each(cases)("%s を判定すること", (_, value, expected) => {

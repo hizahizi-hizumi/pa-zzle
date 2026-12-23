@@ -7,7 +7,6 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
 import {
   assertShikakuProblem,
-  createShikakuSolveWorkload,
   SHIKAKU_GENERATOR_VERSION,
   type ShikakuAreaProfile,
   type ShikakuGenerationConditions,
@@ -16,7 +15,12 @@ import {
   type ShikakuProblemIdentity,
   type ShikakuSolveWorkload,
 } from "@/games/shikaku/problem/problem";
-import { parseShikakuBoard } from "@/games/shikaku/puzzle/board";
+import problemPoolJson from "@/games/shikaku/problem/problem-pool.json";
+import {
+  formatShikakuBoard,
+  parseShikakuBoard,
+  type ShikakuBoard,
+} from "@/games/shikaku/puzzle/board";
 
 const rowSeparator = "/";
 
@@ -29,52 +33,40 @@ const areaProfileByCode = {
 
 export type ShikakuAreaProfileCode = keyof typeof areaProfileByCode;
 
-/** `encodedBoard` は、盤面の記法（`parseShikakuBoard`）の行を `/` でつないだ文字列。 */
+const codeByAreaProfile = Object.fromEntries(
+  Object.entries(areaProfileByCode).map(([code, profile]) => [profile, code]),
+) as Record<ShikakuAreaProfile, ShikakuAreaProfileCode>;
+
+/**
+ * 問題集の1問。生成条件と候補番号は identity を作るためのもので、盤面は生成し直さずに遊ぶために持つ。
+ * 答えは1つで、使う処理が無いので持たない。
+ * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
+ * - `encodedBoard`: 盤面の記法（`parseShikakuBoard`）の行を `/` でつないだ文字列。
+ * - `oneAheadCount`・`deepLookaheadCount`・`heldReadingCount`: 生成時の分析結果（`ShikakuSolveWorkload`）。
+ */
 export type ShikakuProblemPoolEntry = readonly [
   candidateNumber: number,
   areaProfileCode: ShikakuAreaProfileCode,
   encodedBoard: string,
+  oneAheadCount: number,
+  deepLookaheadCount: number,
+  heldReadingCount: number,
 ];
 
 export type ShikakuPooledProblem = ShikakuIdentifiedProblem & {
   workload: ShikakuSolveWorkload;
 };
 
-const poolLevels: Readonly<
-  Record<ShikakuDifficulty, readonly ShikakuProblemPoolEntry[]>
-> = {
-  "1": [
-    [1005101, "m", "6....../..3..8./......./.3...../..6.a3./....4.3/.3....."],
-  ],
-  "2": [
-    [
-      2000187,
-      "l",
-      "....8.../......8./......../6.4.8.../...84.../.....4.8/6......./........",
-    ],
-  ],
-  "3": [
-    [
-      3001035,
-      "l",
-      "..4.....6/98..4..../........./...8..8../.......8./......6../..44...../....c..../.........",
-    ],
-  ],
-  "4": [
-    [
-      4000393,
-      "l",
-      "4....8..../........../..6......./8.....4.c./...f....../.........9/.4......../....4.4.../6........./.....a.6..",
-    ],
-  ],
-  "5": [
-    [
-      5006722,
-      "l",
-      ".....6...4/.844....../......a.../........6./.......8../........../8....c..../.......4.a/...6....../.6...4....",
-    ],
-  ],
+export type ShikakuProblemPool = {
+  generatorVersion: typeof SHIKAKU_GENERATOR_VERSION;
+  levels: Record<ShikakuDifficulty, readonly ShikakuProblemPoolEntry[]>;
 };
+
+const problemPool = problemPoolJson as unknown as ShikakuProblemPool;
+
+export function encodeShikakuPoolBoard(board: ShikakuBoard): string {
+  return formatShikakuBoard(board).join(rowSeparator);
+}
 
 export function decodeShikakuPoolProblem(encodedBoard: string): ShikakuProblem {
   const problem = {
@@ -122,24 +114,57 @@ export function toShikakuPoolIdentity([
   };
 }
 
+export function toShikakuPoolEntry(
+  { seed, conditions }: ShikakuProblemIdentity,
+  board: ShikakuBoard,
+  { oneAheadCount, deepLookaheadCount, heldReadingCount }: ShikakuSolveWorkload,
+): ShikakuProblemPoolEntry {
+  return [
+    Number(seed),
+    codeByAreaProfile[conditions.areaProfile],
+    encodeShikakuPoolBoard(board),
+    oneAheadCount,
+    deepLookaheadCount,
+    heldReadingCount,
+  ];
+}
+
 export function toShikakuPooledProblem(
   entry: ShikakuProblemPoolEntry,
 ): ShikakuPooledProblem {
-  const problem = decodeShikakuPoolProblem(entry[2]);
+  const [
+    ,
+    ,
+    encodedBoard,
+    oneAheadCount,
+    deepLookaheadCount,
+    heldReadingCount,
+  ] = entry;
+  const problem = decodeShikakuPoolProblem(encodedBoard);
+  const { clues } = problem.board;
   return {
     problem,
     identity: toShikakuPoolIdentity(entry),
-    workload: createShikakuSolveWorkload(problem),
+    workload: {
+      cellCount: clues.length,
+      clueCount: clues.filter((clue) => clue !== null).length,
+      oneAheadCount,
+      deepLookaheadCount,
+      heldReadingCount,
+    },
   };
 }
 
 export function listShikakuPoolEntries(
   difficulty: ShikakuDifficulty,
 ): readonly ShikakuProblemPoolEntry[] {
-  return poolLevels[difficulty];
+  return problemPool.levels[difficulty];
 }
 
-const poolIndex = createProblemPoolIndex(poolLevels, toShikakuPoolIdentity);
+const poolIndex = createProblemPoolIndex(
+  problemPool.levels,
+  toShikakuPoolIdentity,
+);
 
 export function listShikakuPoolProblemIds(
   difficulty: ShikakuDifficulty,
@@ -154,12 +179,24 @@ export function findShikakuPoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
+let entriesBySeed: ReadonlyMap<string, ShikakuProblemPoolEntry> | null = null;
+
+function getEntriesBySeed(): ReadonlyMap<string, ShikakuProblemPoolEntry> {
+  entriesBySeed ??= new Map(
+    Object.values(problemPool.levels)
+      .flat()
+      .map((entry) => [String(entry[0]), entry]),
+  );
+  return entriesBySeed;
+}
+
 export function findShikakuPoolEntry(
   identity: ShikakuProblemIdentity,
 ): ShikakuProblemPoolEntry | null {
-  const entry = Object.values(poolLevels)
-    .flat()
-    .find(([candidateNumber]) => String(candidateNumber) === identity.seed);
+  if (identity.generatorVersion !== problemPool.generatorVersion) {
+    return null;
+  }
+  const entry = getEntriesBySeed().get(identity.seed);
   if (!entry) {
     return null;
   }

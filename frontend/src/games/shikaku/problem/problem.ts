@@ -57,9 +57,17 @@ export type ShikakuIdentifiedProblem = {
   identity: ShikakuProblemIdentity;
 };
 
+/**
+ * 解くのに要る作業の量。読みの量は、読むモデル（`difficulty-analysis.ts`）で測った値。
+ * - `oneAheadCount`・`deepLookaheadCount`: 1手先と、2手先以上の先読みの回数。
+ * - `heldReadingCount`: 次の四角が決まるまでに読みを重ねる回数の最大。
+ */
 export type ShikakuSolveWorkload = {
   cellCount: number;
   clueCount: number;
+  oneAheadCount: number;
+  deepLookaheadCount: number;
+  heldReadingCount: number;
 };
 
 export function assertShikakuProblem({ board }: ShikakuProblem): void {
@@ -83,15 +91,6 @@ export function assertShikakuProblem({ board }: ShikakuProblem): void {
   if (clueSum !== board.clues.length) {
     throw new RangeError("Shikaku clues must add up to the board cell count");
   }
-}
-
-export function createShikakuSolveWorkload({
-  board,
-}: ShikakuProblem): ShikakuSolveWorkload {
-  return {
-    cellCount: board.clues.length,
-    clueCount: board.clues.filter((clue) => clue !== null).length,
-  };
 }
 
 function isSideWithin(value: unknown, maximum: number): value is number {
@@ -132,6 +131,9 @@ export function isShikakuSolveWorkload(
     value.cellCount <= SHIKAKU_MAXIMUM_ROWS * SHIKAKU_MAXIMUM_COLUMNS &&
     isNonNegativeInteger(value.clueCount) &&
     value.clueCount > 0 &&
-    value.clueCount * minimumClue <= value.cellCount
+    value.clueCount * minimumClue <= value.cellCount &&
+    isNonNegativeInteger(value.oneAheadCount) &&
+    isNonNegativeInteger(value.deepLookaheadCount) &&
+    isNonNegativeInteger(value.heldReadingCount)
   );
 }

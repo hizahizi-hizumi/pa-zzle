@@ -4,7 +4,13 @@ import { SHIKAKU_GENERATOR_VERSION } from "@/games/shikaku/problem/problem";
 
 describe("createPlayRecord", () => {
   const { createPlayRecord } = _private;
-  const workload = { cellCount: 100, clueCount: 14 };
+  const workload = {
+    cellCount: 100,
+    clueCount: 14,
+    oneAheadCount: 1,
+    deepLookaheadCount: 0,
+    heldReadingCount: 4,
+  };
   const completed = {
     difficulty: "4",
     problemIdentity: {

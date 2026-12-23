@@ -6,8 +6,20 @@ import {
   calculateShikakuTimeDeltaMs,
 } from "@/games/shikaku/score";
 
-const workload: ShikakuSolveWorkload = { cellCount: 49, clueCount: 10 };
-const widerWorkload: ShikakuSolveWorkload = { cellCount: 100, clueCount: 15 };
+const workload: ShikakuSolveWorkload = {
+  cellCount: 49,
+  clueCount: 10,
+  oneAheadCount: 0,
+  deepLookaheadCount: 0,
+  heldReadingCount: 0,
+};
+const widerWorkload: ShikakuSolveWorkload = {
+  cellCount: 100,
+  clueCount: 15,
+  oneAheadCount: 0,
+  deepLookaheadCount: 0,
+  heldReadingCount: 0,
+};
 const fullScoreMs = 99_000;
 
 describe("calculateShikakuSpeedScoreRule", () => {

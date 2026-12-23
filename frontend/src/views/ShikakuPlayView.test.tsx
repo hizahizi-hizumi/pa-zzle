@@ -70,7 +70,7 @@ describe("ShikakuPlayView", () => {
       const dialog = screen.getByRole("dialog", { name: "検証情報" });
 
       expect(within(dialog).getByText("レベル 2")).toBeTruthy();
-      expect(within(dialog).getByText(/^8行×8列 \//)).toBeTruthy();
+      expect(within(dialog).getByText(/^7行×7列 \//)).toBeTruthy();
     });
   });
 

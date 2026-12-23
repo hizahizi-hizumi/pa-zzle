@@ -10,7 +10,13 @@ describe("getShikakuScoreCriteria", () => {
       restartCount: 1,
       undoCount: 2,
     },
-    { cellCount: 49, clueCount: 10 },
+    {
+      cellCount: 49,
+      clueCount: 10,
+      oneAheadCount: 0,
+      deepLookaheadCount: 0,
+      heldReadingCount: 0,
+    },
   );
 
   test("速さはマスと数字の数から基準時間を求める式を言うこと", () => {

@@ -19,7 +19,13 @@ const problemIdentity: ShikakuProblemIdentity = {
 };
 
 // 基準時間は 10 + 49×1 + 10×4 = 99秒。
-const workload = { cellCount: 49, clueCount: 10 };
+const workload = {
+  cellCount: 49,
+  clueCount: 10,
+  oneAheadCount: 0,
+  deepLookaheadCount: 0,
+  heldReadingCount: 0,
+};
 
 const performance = {
   elapsedMs: 120_000,

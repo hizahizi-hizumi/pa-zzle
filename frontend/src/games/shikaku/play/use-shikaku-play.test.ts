@@ -22,7 +22,7 @@ type HookResult = { current: ReturnType<typeof useShikakuPlay> };
 const { createPlayState } = _private;
 
 const difficulty = "1";
-const pooled = toShikakuPooledProblem([1000001, "m", "4.2/.../.3."]);
+const pooled = toShikakuPooledProblem([1000001, "m", "4.2/.../.3.", 0, 0, 0]);
 const square: ShikakuRectangle = { top: 0, left: 0, height: 2, width: 2 };
 const rightEdge: ShikakuRectangle = { top: 0, left: 2, height: 2, width: 1 };
 const bottomRow: ShikakuRectangle = { top: 2, left: 0, height: 1, width: 3 };

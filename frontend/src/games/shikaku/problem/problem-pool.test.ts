@@ -6,19 +6,40 @@ import {
   listShikakuPoolEntries,
   listShikakuPoolProblemIds,
   readShikakuEncodedBoardFeatures,
+  toShikakuPoolEntry,
   toShikakuPooledProblem,
 } from "@/games/shikaku/problem/problem-pool";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("問題集", () => {
-  test("どのレベルにも、遊べる盤面の問題があること", () => {
-    const counts = difficulties.map(
-      (difficulty) =>
-        listShikakuPoolEntries(difficulty).map(toShikakuPooledProblem).length,
-    );
+  const pooledByDifficulty = difficulties.map((difficulty) =>
+    listShikakuPoolEntries(difficulty).map(toShikakuPooledProblem),
+  );
 
-    expect(counts.every((count) => count > 0)).toBe(true);
+  test("どのレベルも500問あること", () => {
+    const counts = pooledByDifficulty.map((pooled) => pooled.length);
+
+    expect(counts).toEqual([500, 500, 500, 500, 500]);
+  });
+
+  test("上のレベルほど広い盤面を、1問おきに並べること", () => {
+    const sizePatterns = pooledByDifficulty.map((pooled) => {
+      const sizes = pooled.map(
+        ({ problem: { board } }) => `${board.columns}x${board.rows}`,
+      );
+      return [0, 1].map((offset) => [
+        ...new Set(sizes.filter((_, position) => position % 2 === offset)),
+      ]);
+    });
+
+    expect(sizePatterns).toEqual([
+      [["7x7"], ["7x7"]],
+      [["7x7"], ["8x8"]],
+      [["8x8"], ["9x9"]],
+      [["9x9"], ["10x10"]],
+      [["10x10"], ["10x12"]],
+    ]);
   });
 
   test("全難易度を通して同じ問題 ID を含まないこと", () => {
@@ -29,8 +50,10 @@ describe("問題集", () => {
 });
 
 describe("toShikakuPooledProblem", () => {
-  test("候補番号を seed にし、盤面の記法から問題・生成条件・作業の量を作ること", () => {
-    const pooled = toShikakuPooledProblem([5000001, "x", "4../..2/3../..3"]);
+  const entry = [5000001, "x", "4../..2/3../..3", 1, 2, 7] as const;
+
+  test("候補番号を seed にし、盤面の記法と問題集の値から問題・生成条件・作業の量を作ること", () => {
+    const pooled = toShikakuPooledProblem(entry);
 
     expect(pooled.problem.board).toMatchObject({ rows: 4, columns: 3 });
     expect(pooled.identity).toEqual({
@@ -38,7 +61,21 @@ describe("toShikakuPooledProblem", () => {
       seed: "5000001",
       conditions: { rows: 4, columns: 3, areaProfile: "extra-large" },
     });
-    expect(pooled.workload).toEqual({ cellCount: 12, clueCount: 4 });
+    expect(pooled.workload).toEqual({
+      cellCount: 12,
+      clueCount: 4,
+      oneAheadCount: 1,
+      deepLookaheadCount: 2,
+      heldReadingCount: 7,
+    });
+  });
+
+  test("toShikakuPoolEntry で同じ項目へ戻せること", () => {
+    const { identity, problem, workload } = toShikakuPooledProblem(entry);
+
+    const result = toShikakuPoolEntry(identity, problem.board, workload);
+
+    expect(result).toEqual(entry);
   });
 });
 
