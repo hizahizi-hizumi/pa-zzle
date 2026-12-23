@@ -7,10 +7,7 @@ const session = {
     { board: parseSkyscrapersBoard("103002000000") },
     1_000,
   ),
-  heightChanges: [
-    { cellIndex: 0, before: null, after: 1 },
-    { cellIndex: 0, before: 1, after: 3 },
-  ],
+  retractionCount: 3,
   restartCount: 1,
   undoCount: 2,
 };
@@ -20,7 +17,7 @@ test("離れた時点までの実測値を進み具合にすること", () => {
 
   expect(progress).toEqual({
     elapsedMs: 40_000,
-    retractionCount: 1,
+    retractionCount: 3,
     restartCount: 1,
     undoCount: 2,
   });

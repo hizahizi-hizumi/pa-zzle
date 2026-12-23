@@ -72,6 +72,6 @@ describe("SkyscrapersHowToPlayDialog", () => {
 
     expect(text).toContain(`${SKYSCRAPERS_SCORE_MAXIMUMS.speed}点`);
     expect(text).toContain(`${SKYSCRAPERS_SCORE_MAXIMUMS.accuracy}点`);
-    expect(text).toContain(`1棟 −${SKYSCRAPERS_RETRACTION_PENALTY}点`);
+    expect(text).toContain(`1回 −${SKYSCRAPERS_RETRACTION_PENALTY}点`);
   });
 });

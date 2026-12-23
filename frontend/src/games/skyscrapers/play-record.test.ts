@@ -30,19 +30,19 @@ const workload = {
 
 // 基準時間は 10 + 16×3 + 3×8 = 82秒。その1.2倍で解き、2棟を建て直した。
 const performance = {
-  elapsedMs: 98_400,
+  elapsedMs: 124_800,
   retractionCount: 2,
   undoCount: 1,
   restartCount: 0,
 };
-const expectedScore = 60 + 21;
+const expectedScore = 60 + 15;
 
 const record = createSkyscrapersPlayRecord({
   difficulty: "1",
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 99_400,
+  completedAt: 125_800,
   result: performance,
 });
 
@@ -113,7 +113,7 @@ describe("restoreSkyscrapersRecordedResult", () => {
 describe("skyscrapersPlayRecordDefinition", () => {
   const cases = [
     ["play-score", expectedScore],
-    ["time-delta-ms", 16_400],
+    ["time-delta-ms", 20_800],
     ["retraction-count", 2],
   ] as const;
 

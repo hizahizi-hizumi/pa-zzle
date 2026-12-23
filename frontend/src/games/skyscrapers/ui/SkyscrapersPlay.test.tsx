@@ -202,7 +202,7 @@ describe("SkyscrapersPlay", () => {
         .getAllByRole("definition")
         .map((definition) => definition.textContent);
 
-      expect(definitions).toContain("3棟");
+      expect(definitions).toContain("3回");
     });
 
     test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {

@@ -14,8 +14,8 @@ import type { SkyscrapersResult } from "@/games/skyscrapers/play/use-skyscrapers
 import { SKYSCRAPERS_SCORE_MAXIMUMS } from "@/games/skyscrapers/score";
 import { getSkyscrapersScoreCriteria } from "@/games/skyscrapers/ui/result/SkyscrapersResultScreen/score-criteria";
 import {
-  SKYSCRAPERS_BUILDING_UNIT,
   SKYSCRAPERS_RETRACTION_LABEL,
+  SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
 
 type SkyscrapersResultScreenProps = GamePlayResultScreenProps<
@@ -42,7 +42,7 @@ export function SkyscrapersResultScreen({
         createCountMetric(
           SKYSCRAPERS_RETRACTION_LABEL,
           result.retractionCount,
-          SKYSCRAPERS_BUILDING_UNIT,
+          SKYSCRAPERS_RETRACTION_UNIT,
           "retraction-count",
         ),
       ]}

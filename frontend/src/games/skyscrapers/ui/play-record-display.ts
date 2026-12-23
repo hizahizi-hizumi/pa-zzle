@@ -7,8 +7,8 @@ import {
 import { getDifficultyLabel, parseDifficultyLevel } from "@/games/difficulty";
 import { skyscrapersPlayRecordDefinition } from "@/games/skyscrapers/play-record";
 import {
-  SKYSCRAPERS_BUILDING_UNIT,
   SKYSCRAPERS_RETRACTION_LABEL,
+  SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
 
 export const skyscrapersPlayRecordDisplay = createPlayRecordDisplay({
@@ -22,7 +22,7 @@ export const skyscrapersPlayRecordDisplay = createPlayRecordDisplay({
     "time-delta-ms": timeDeltaMetricPresentation,
     "retraction-count": createCountMetricPresentation(
       SKYSCRAPERS_RETRACTION_LABEL,
-      SKYSCRAPERS_BUILDING_UNIT,
+      SKYSCRAPERS_RETRACTION_UNIT,
     ),
   },
 });

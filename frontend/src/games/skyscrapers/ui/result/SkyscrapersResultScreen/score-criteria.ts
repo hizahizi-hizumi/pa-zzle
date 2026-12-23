@@ -19,6 +19,7 @@ import {
 import {
   SKYSCRAPERS_BUILDING_UNIT,
   SKYSCRAPERS_RETRACTION_LABEL,
+  SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
 
 function listSpeedFormula({
@@ -78,14 +79,14 @@ export function getSkyscrapersScoreCriteria(
         [
           {
             subject: SKYSCRAPERS_RETRACTION_LABEL,
-            unit: SKYSCRAPERS_BUILDING_UNIT,
+            unit: SKYSCRAPERS_RETRACTION_UNIT,
             points: SKYSCRAPERS_RETRACTION_PENALTY,
           },
         ],
         [
-          `${SKYSCRAPERS_RETRACTION_LABEL}は、建てたビルを後で消すか、別の高さに変えた数。${formatOperationName("undo")}と${formatOperationName("restart")}で消えたビルも同じに数える。`,
+          `${SKYSCRAPERS_RETRACTION_LABEL}は、ほかのマスを選んだ後で、建てたビルを消すか別の高さに変えること。${formatOperationName("undo")}や${formatOperationName("restart")}で消えても同じに数える。`,
+          "間に何も建てずに続けて消したビルは、まとめて1回。別の高さに変えたビルを元の高さへ戻す分は数えないが、数えた分も減らない。",
           "ほかのマスを選ぶ前に、同じマスで高さを変えた分は数えない。",
-          `${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものでは減らさない。`,
         ],
       ),
     ),

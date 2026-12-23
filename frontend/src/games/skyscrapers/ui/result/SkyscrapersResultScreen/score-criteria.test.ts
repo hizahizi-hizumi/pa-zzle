@@ -18,7 +18,7 @@ describe("getSkyscrapersScoreCriteria", () => {
         heavyStallCount: 0,
         crossCheckCount: 0,
       },
-      "基準時間は盤面把握10秒 + 建てるビル16棟 × 3秒 + 並びを読む所3か所 × 8秒。",
+      "基準時間は盤面把握10秒 + 建てるビル16棟 × 4秒 + 並びを読む所3か所 × 10秒。",
     ],
     [
       "多くの並びも突き合わせも読む問題",
@@ -28,7 +28,7 @@ describe("getSkyscrapersScoreCriteria", () => {
         heavyStallCount: 7,
         crossCheckCount: 3,
       },
-      "基準時間は盤面把握10秒 + 建てるビル49棟 × 3秒 + 並びを読む所7か所 × 8秒 + 多くの並びを読む所7か所 × 25秒 + 縦と横を突き合わせる所3か所 × 8秒。",
+      "基準時間は盤面把握10秒 + 建てるビル49棟 × 4秒 + 並びを読む所7か所 × 10秒 + 多くの並びを読む所7か所 × 25秒 + 縦と横を突き合わせる所3か所 × 1分。",
     ],
   ] as const;
 
@@ -51,7 +51,7 @@ describe("getSkyscrapersScoreCriteria", () => {
 
     expect(accuracy?.label).toBe("正確さ");
     expect(accuracy?.description).toContain(
-      "25点から、建て直し1棟につき2点を減らす。",
+      "25点から、建て直し1回につき5点を減らす。",
     );
     expect(accuracy?.description).toContain(
       "ほかのマスを選ぶ前に、同じマスで高さを変えた分は数えない。",

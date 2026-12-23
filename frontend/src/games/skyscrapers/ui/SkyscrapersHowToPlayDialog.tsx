@@ -48,8 +48,8 @@ import { GoalPlayback } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/
 import { RowFigure } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/RowFigure";
 import { SkyscrapersMemoToggle } from "@/games/skyscrapers/ui/SkyscrapersMemoToggle";
 import {
-  SKYSCRAPERS_BUILDING_UNIT,
   SKYSCRAPERS_RETRACTION_LABEL,
+  SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
 
 type SkyscrapersHowToPlayDialogProps = {
@@ -88,7 +88,7 @@ function renderExamples(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `何も建っていない/街に/戻して/建てていたビルを/${SKYSCRAPERS_RETRACTION_LABEL}に/加えます。/時間は/戻りません。`,
+    text: `何も建っていない/街に/戻し、/${SKYSCRAPERS_RETRACTION_LABEL}に/数えます。/時間は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -146,8 +146,8 @@ function renderScoreRows(item: keyof typeof SKYSCRAPERS_SCORE_MAXIMUMS) {
     <>
       <HowToPlayScoreRow
         measure={SKYSCRAPERS_RETRACTION_LABEL}
-        deduction={`1${SKYSCRAPERS_BUILDING_UNIT} −${SKYSCRAPERS_RETRACTION_PENALTY}点`}
-        text={`建てたビルを/後で/消すか/別の高さに/変えると/数えます。/「${undo}」や/「${restart}」で/消えたビルも/数えます。/ほかのマスを/選ぶ前に/同じマスで/変えた分は/数えません。`}
+        deduction={`1${SKYSCRAPERS_RETRACTION_UNIT} −${SKYSCRAPERS_RETRACTION_PENALTY}点`}
+        text={`ほかのマスを/選んだ後で、/建てたビルを/消すか/別の高さに/変えると/1回です。/「${undo}」や/「${restart}」で/消えても/数えます。/何も建てずに/続けて消した/ビルは/まとめて/1回です。/元の高さに/戻す分は/数えません。`}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}

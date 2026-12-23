@@ -33,8 +33,8 @@ function scorePlay(
 
 describe("calculateSkyscrapersSpeedFullScoreMs", () => {
   const cases = [
-    ["軽い並びだけを読む 4×4", lightWorkload, 82_000],
-    ["多くの並びも突き合わせも読む 7×7", heavyWorkload, 412_000],
+    ["軽い並びだけを読む 4×4", lightWorkload, 104_000],
+    ["多くの並びも突き合わせも読む 7×7", heavyWorkload, 631_000],
   ] as const;
 
   test.each(cases)(
@@ -54,14 +54,14 @@ describe("calculateSkyscrapersTimeDeltaMs", () => {
       workload: lightWorkload,
     });
 
-    expect(result).toBe(-22_000);
+    expect(result).toBe(-44_000);
   });
 });
 
 describe("calculateSkyscrapersPlayScore", () => {
   const breakdownCases = [
     ["基準時間以内に建て直さず解いた", 1, 0, { speed: 75, accuracy: 25 }],
-    ["基準時間の1.2倍で3棟を建て直した", 1.2, 3, { speed: 60, accuracy: 19 }],
+    ["基準時間の1.2倍で3回建て直した", 1.2, 3, { speed: 60, accuracy: 10 }],
     ["基準時間の2倍で多く建て直した", 2, 20, { speed: 0, accuracy: 0 }],
   ] as const;
 
@@ -84,8 +84,8 @@ describe("calculateSkyscrapersPlayScore", () => {
     expect(scores[0]).toBe(scores[1]);
   });
 
-  test("1回の読み違いで8棟を建て直しても、建て直さずに基準の1.5倍かけたプレイより高くすること", () => {
-    const corrected = scorePlay({ elapsedRatio: 1, retractionCount: 8 });
+  test("読み違いを2回直した速いプレイを、建て直さずに基準の1.5倍かけたプレイより高くすること", () => {
+    const corrected = scorePlay({ elapsedRatio: 1, retractionCount: 2 });
     const slow = scorePlay({ elapsedRatio: 1.5, retractionCount: 0 });
 
     expect(corrected.total).toBeGreaterThan(slow.total);

@@ -66,7 +66,7 @@ export function getPlayRecordMetricDisplay(
   return display.metrics.find((metric) => metric.id === metricId);
 }
 
-type PlayRecordCountUnit = "回" | "手" | "個" | "本" | "台" | "マス" | "棟";
+type PlayRecordCountUnit = "回" | "手" | "個" | "本" | "台" | "マス";
 
 export const playScoreMetricPresentation: PlayRecordMetricPresentation = {
   label: "スコア",

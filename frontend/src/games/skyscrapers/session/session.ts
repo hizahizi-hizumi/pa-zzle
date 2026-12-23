@@ -10,8 +10,6 @@ import {
   isSkyscrapersCityEmpty,
   listSkyscrapersSightline,
   type SkyscrapersCity,
-  type SkyscrapersHeights,
-  type SkyscrapersLotHeight,
   type SkyscrapersViewpoint,
 } from "@/games/skyscrapers/puzzle/board";
 import { isSkyscrapersSolved } from "@/games/skyscrapers/puzzle/rules";
@@ -28,16 +26,19 @@ type SkyscrapersSessionHistoryEntry = {
   cellIndex: number;
 };
 
-/** 1つのマスを触り始めてから、ほかのマスへ移るか盤面を戻すまでに起きた高さの変化。 */
-export type SkyscrapersHeightChange = {
+/** 触っているマス。ほかのマスへ移るか、盤面を戻すまで続く。 */
+type SkyscrapersEditingLot = {
   cellIndex: number;
-  before: SkyscrapersLotHeight;
-  after: SkyscrapersLotHeight;
+  /** 触り始める前から建っていたビルが、そのままの高さで残っている。 */
+  keepsEarlierBuilding: boolean;
 };
 
 /**
- * 同じマスの中での建て直しを数えないよう、触っているマスの高さの変化は、そのマスを離れたときに
- * `settledHeights` と比べて `heightChanges` へ1つにまとめる。
+ * 建て直しは、ほかのマスを選んだ後で、建てたビルを消すか別の高さに変えたら1回と数える。
+ * 押し間違いの直しと見分けられない、同じマスの中での建て直しは数えない。
+ * 1回の読み違いを棟の数だけ重くしないよう、間に何も建てずに続けて消したビルは、まとめて1回にする。
+ * どの操作で消えても同じに数え、数えた分は、後で元に戻しても減らさない。
+ * 1回の間違いとその直しを2回と数えないよう、別の高さに変えたビルを元の高さへ戻す分は数えない。
  */
 export type SkyscrapersSession = GameSession<
   SkyscrapersProblem,
@@ -46,14 +47,20 @@ export type SkyscrapersSession = GameSession<
   selectedCellIndex: number | null;
   viewpoint: SkyscrapersViewpoint | null;
   history: readonly SkyscrapersSessionHistoryEntry[];
-  editingCellIndex: number | null;
-  settledHeights: SkyscrapersHeights;
-  heightChanges: readonly SkyscrapersHeightChange[];
+  editingLot: SkyscrapersEditingLot | null;
+  /** 建て直しで消してから、まだ何も建てていない。 */
+  demolishing: boolean;
+  /**
+   * マスごとの、消すか変えたビルの前の高さを、古い順に並べたもの。
+   * 戻した高さから後ろは除き、消した後で別の高さを建てたら空にする。
+   */
+  replacedHeights: readonly (readonly number[])[];
+  retractionCount: number;
   undoCount: number;
   restartCount: number;
 };
 
-/** `retractionCount` は、一度建てたビルが、そのマスから消えたか別の高さに変わった数。 */
+/** `retractionCount` は、建て直しの回数（`SkyscrapersSession`）。 */
 export type SkyscrapersSessionResult = {
   elapsedMs: number;
   retractionCount: number;
@@ -61,46 +68,67 @@ export type SkyscrapersSessionResult = {
   restartCount: number;
 };
 
-function findEditingHeightChange({
-  editingCellIndex,
-  settledHeights,
-  puzzleState,
-}: SkyscrapersSession): SkyscrapersHeightChange | null {
-  if (editingCellIndex === null) {
-    return null;
-  }
-  const before = settledHeights[editingCellIndex] ?? null;
-  const after = puzzleState.heights[editingCellIndex] ?? null;
-  return before === after
-    ? null
-    : { cellIndex: editingCellIndex, before, after };
-}
-
-function leaveEditingCell(session: SkyscrapersSession): SkyscrapersSession {
-  if (session.editingCellIndex === null) {
-    return session;
-  }
-  const change = findEditingHeightChange(session);
-  return change === null
-    ? { ...session, editingCellIndex: null }
-    : {
-        ...session,
-        editingCellIndex: null,
-        settledHeights: session.settledHeights.with(
-          change.cellIndex,
-          change.after,
-        ),
-        heightChanges: [...session.heightChanges, change],
-      };
-}
-
 function moveToCell(
   session: SkyscrapersSession,
   cellIndex: number,
 ): SkyscrapersSession {
-  return session.editingCellIndex === cellIndex
+  return session.editingLot?.cellIndex === cellIndex
     ? session
-    : { ...leaveEditingCell(session), editingCellIndex: cellIndex };
+    : {
+        ...session,
+        editingLot: {
+          cellIndex,
+          keepsEarlierBuilding: session.puzzleState.heights[cellIndex] !== null,
+        },
+      };
+}
+
+/** `cellIndex` のマスを `puzzleState` のものに変え、建て直しを数える。 */
+function replaceCity(
+  session: SkyscrapersSession,
+  cellIndex: number,
+  puzzleState: SkyscrapersCity,
+): SkyscrapersSession {
+  const moved = moveToCell(session, cellIndex);
+  const before = session.puzzleState.heights[cellIndex] ?? null;
+  const height = puzzleState.heights[cellIndex] ?? null;
+  if (height === before) {
+    return { ...moved, puzzleState };
+  }
+  const editingLot = { cellIndex, keepsEarlierBuilding: false };
+  const earlierHeights = moved.replacedHeights[cellIndex] ?? [];
+  const restoredIndex =
+    height === null ? -1 : earlierHeights.lastIndexOf(height);
+  const restoredHeights = moved.replacedHeights.with(
+    cellIndex,
+    earlierHeights.slice(0, Math.max(restoredIndex, 0)),
+  );
+  if (before === null) {
+    return {
+      ...moved,
+      puzzleState,
+      editingLot,
+      demolishing: false,
+      replacedHeights: restoredHeights,
+    };
+  }
+  const changesEarlierBuilding =
+    moved.editingLot?.keepsEarlierBuilding === true;
+  if (changesEarlierBuilding && restoredIndex !== -1) {
+    return { ...moved, puzzleState, replacedHeights: restoredHeights };
+  }
+  const { demolishing } = moved;
+  return {
+    ...moved,
+    puzzleState,
+    editingLot,
+    demolishing: height === null && (changesEarlierBuilding || demolishing),
+    replacedHeights: changesEarlierBuilding
+      ? moved.replacedHeights.with(cellIndex, [...earlierHeights, before])
+      : moved.replacedHeights,
+    retractionCount:
+      moved.retractionCount + (changesEarlierBuilding && !demolishing ? 1 : 0),
+  };
 }
 
 export function createSkyscrapersSession(
@@ -118,9 +146,10 @@ export function createSkyscrapersSession(
     selectedCellIndex: null,
     viewpoint: null,
     history: [],
-    editingCellIndex: null,
-    settledHeights: puzzleState.heights,
-    heightChanges: [],
+    editingLot: null,
+    demolishing: false,
+    replacedHeights: puzzleState.heights.map(() => []),
+    retractionCount: 0,
     undoCount: 0,
     restartCount: 0,
   };
@@ -175,8 +204,7 @@ function changeCity(
 ): SkyscrapersSession {
   const { board } = session.problem;
   const changed: SkyscrapersSession = {
-    ...moveToCell(session, cellIndex),
-    puzzleState,
+    ...replaceCity(session, cellIndex, puzzleState),
     history: [
       ...session.history,
       { puzzleState: session.puzzleState, cellIndex },
@@ -186,7 +214,7 @@ function changeCity(
     return changed;
   }
   return {
-    ...leaveEditingCell(changed),
+    ...changed,
     status: "cleared",
     clearedAt: changedAt,
     selectedCellIndex: null,
@@ -293,8 +321,11 @@ export function undoSkyscrapersSession(
     return session;
   }
   return {
-    ...moveSelection(session, previous.cellIndex),
-    puzzleState: previous.puzzleState,
+    ...replaceCity(
+      moveSelection(session, previous.cellIndex),
+      previous.cellIndex,
+      previous.puzzleState,
+    ),
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
   };
@@ -313,30 +344,24 @@ export function restartSkyscrapersSession(
   if (!canRestartSkyscrapersSession(session)) {
     return session;
   }
-  const left = leaveEditingCell(session);
-  const puzzleState = createEmptySkyscrapersCity(session.problem.board.size);
-  const demolished = left.settledHeights.flatMap(
-    (before, cellIndex): SkyscrapersHeightChange[] =>
-      before === null ? [] : [{ cellIndex, before, after: null }],
+  const { editingLot, puzzleState, demolishing } = session;
+  const emptyCity = createEmptySkyscrapersCity(session.problem.board.size);
+  const retracted = puzzleState.heights.some(
+    (height, cellIndex) =>
+      height !== null &&
+      (cellIndex !== editingLot?.cellIndex || editingLot.keepsEarlierBuilding),
   );
   return {
-    ...left,
-    puzzleState,
+    ...session,
+    puzzleState: emptyCity,
     history: [],
-    settledHeights: puzzleState.heights,
-    heightChanges: [...left.heightChanges, ...demolished],
+    editingLot: null,
+    demolishing: demolishing || retracted,
+    replacedHeights: emptyCity.heights.map(() => []),
+    retractionCount:
+      session.retractionCount + (retracted && !demolishing ? 1 : 0),
     restartCount: session.restartCount + 1,
   };
-}
-
-export function countSkyscrapersSessionRetractions(
-  session: SkyscrapersSession,
-): number {
-  const editingChange = findEditingHeightChange(session);
-  return [
-    ...session.heightChanges,
-    ...(editingChange === null ? [] : [editingChange]),
-  ].filter(({ before }) => before !== null).length;
 }
 
 export function getSkyscrapersSessionResult(
@@ -347,7 +372,7 @@ export function getSkyscrapersSessionResult(
     ? null
     : {
         elapsedMs,
-        retractionCount: countSkyscrapersSessionRetractions(session),
+        retractionCount: session.retractionCount,
         undoCount: session.undoCount,
         restartCount: session.restartCount,
       };

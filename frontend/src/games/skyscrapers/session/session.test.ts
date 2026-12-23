@@ -5,7 +5,6 @@ import {
   canRestartSkyscrapersSession,
   canUndoSkyscrapersSession,
   clearSkyscrapersSessionLot,
-  countSkyscrapersSessionRetractions,
   createSkyscrapersSession,
   getSkyscrapersSessionResult,
   inputSkyscrapersSessionHeight,
@@ -256,16 +255,14 @@ describe("restartSkyscrapersSession", () => {
   });
 });
 
-describe("countSkyscrapersSessionRetractions", () => {
+describe("SkyscrapersSession の retractionCount", () => {
+  const threeBuilt: readonly Step[] = [
+    [0, 1],
+    [1, 2],
+    [2, 3],
+  ];
   const cases = [
-    [
-      "建てただけ",
-      [
-        [0, 3],
-        [1, 1],
-      ],
-      0,
-    ],
+    ["建てただけ", threeBuilt, 0],
     [
       "同じマスの中で高さを変えた",
       [
@@ -288,14 +285,9 @@ describe("countSkyscrapersSessionRetractions", () => {
       1,
     ],
     [
-      "戻って変えた後に元の高さへ直した",
-      [
-        [0, 1],
-        [1, 1],
-        [0, 2],
-        [0, 1],
-      ],
-      0,
+      "戻って変えた後に、待ったで元の高さへ戻した",
+      [[0, 1], [1, 1], [0, 2], "undo"],
+      1,
     ],
     [
       "戻って同じ高さを押して消した",
@@ -307,57 +299,118 @@ describe("countSkyscrapersSessionRetractions", () => {
       1,
     ],
     [
-      "待ったを続けて前のマスのビルまで消した",
-      [[0, 1], [1, 1], "undo", "undo"],
+      "上書きしてほかのマスを選んでから、待ったで元の高さへ戻した",
+      [[0, 1], [1, 1], [0, 2], { select: 5 }, "undo"],
       1,
     ],
     [
-      "ほかのマスを選んでから待ったで消した",
-      [[0, 1], { select: 5 }, "undo"],
+      "上書きしてほかのマスを選んでから、元の高さを押して戻した",
+      [[0, 1], [1, 1], [0, 2], { select: 5 }, [0, 1]],
       1,
+    ],
+    [
+      "元の高さへ戻してから、また別の高さに変えた",
+      [[0, 1], [1, 1], [0, 2], { select: 5 }, [0, 1], { select: 5 }, [0, 2]],
+      2,
+    ],
+    [
+      "元の高さへ戻した後、同じマスのまま別の高さに変えた",
+      [[0, 1], [1, 1], [0, 2], { select: 5 }, [0, 1], [0, 3]],
+      2,
+    ],
+    [
+      "2回変えたビルを、待ったで1つずつ元の高さまで戻した",
+      [
+        [0, 1],
+        [1, 1],
+        [0, 2],
+        { select: 5 },
+        [0, 3],
+        { select: 5 },
+        "undo",
+        "undo",
+      ],
+      2,
+    ],
+    [
+      "2回変えたビルを、最初の高さへ直に戻した",
+      [[0, 1], [1, 1], [0, 2], { select: 5 }, [0, 3], { select: 5 }, [0, 1]],
+      2,
+    ],
+    [
+      "2回変えたビルを消して建て直してから、前に変えた高さにまた変えた",
+      [
+        [0, 1],
+        [1, 1],
+        [0, 2],
+        { select: 5 },
+        [0, 2],
+        { select: 5 },
+        [0, 1],
+        { select: 5 },
+        [0, 2],
+      ],
+      3,
+    ],
+    [
+      "変えたビルを、元と違う高さにもう一度変えた",
+      [[0, 1], [1, 1], [0, 2], { select: 5 }, [0, 3]],
+      2,
+    ],
+    [
+      "待ったを続けて、2棟を消し、上書きも戻し、もう1棟を消した",
+      [[0, 1], [1, 1], [0, 2], [2, 1], [3, 2], "undo", "undo", "undo", "undo"],
+      2,
+    ],
+    ["待ったを続けて3棟とも消した", [...threeBuilt, "undo", "undo", "undo"], 1],
+    [
+      "続けて2棟を押して消した",
+      [...threeBuilt, { select: 3 }, [0, 1], [1, 2]],
+      1,
+    ],
+    [
+      "1棟を消し、別のビルを建ててから、もう1棟を消した",
+      [...threeBuilt, { select: 3 }, [0, 1], [3, 1], [1, 2]],
+      2,
+    ],
+    [
+      "2棟を続けて別の高さに変えた",
+      [...threeBuilt, { select: 3 }, [0, 2], [1, 1]],
+      2,
     ],
     [
       "待ったで消したビルを、そのまま同じ高さで建て直した",
       [[0, 1], { select: 5 }, "undo", [0, 1]],
-      0,
+      1,
     ],
-    ["盤面を戻して2棟を消した", [[0, 1], [1, 2], "restart"], 2],
-    ["盤面を戻した後に建てた", [[0, 1], "restart", [0, 3]], 1],
+    ["盤面を戻して3棟を消した", [...threeBuilt, "restart"], 1],
+    [
+      "待ったで消し始めてから、残りを盤面を戻して消した",
+      [...threeBuilt, "undo", "undo", "restart"],
+      1,
+    ],
+    ["建てたばかりの1棟だけの盤面を戻した", [[0, 1], "restart"], 0],
+    [
+      "盤面を戻した後に建て、もう一度戻した",
+      [...threeBuilt, "restart", ...threeBuilt, "restart"],
+      2,
+    ],
   ] as const satisfies readonly (readonly [string, readonly Step[], number])[];
 
   test.each(cases)("%s ときの建て直しの数を返すこと", (_, steps, expected) => {
-    const result = countSkyscrapersSessionRetractions(perform(initial, steps));
+    const { retractionCount } = perform(initial, steps);
 
-    expect(result).toBe(expected);
+    expect(retractionCount).toBe(expected);
   });
-
-  const memoOnly = perform(initial, [[0, 1], [1, 1], [0, 1], "undo"], "memo");
 
   test("メモの操作を数えないこと", () => {
-    const result = countSkyscrapersSessionRetractions(memoOnly);
+    const { retractionCount } = perform(
+      initial,
+      [[0, 1], [1, 1], [0, 1], "undo"],
+      "memo",
+    );
 
-    expect(result).toBe(0);
-  });
-});
-
-describe("SkyscrapersSession の heightChanges", () => {
-  test("続けて消したビルの間に何も建てなかったことが分かる順で残すこと", () => {
-    const { heightChanges } = perform(initial, [
-      [0, 1],
-      [1, 2],
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      { select: 3 },
-    ]);
-
-    expect(heightChanges).toEqual([
-      { cellIndex: 0, before: null, after: 1 },
-      { cellIndex: 1, before: null, after: 2 },
-      { cellIndex: 0, before: 1, after: null },
-      { cellIndex: 1, before: 2, after: null },
-      { cellIndex: 2, before: null, after: 3 },
-    ]);
+    expect(retractionCount).toBe(0);
   });
 });
 
