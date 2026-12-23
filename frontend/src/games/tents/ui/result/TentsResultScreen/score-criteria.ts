@@ -9,7 +9,7 @@ import {
 import type { TentsResult } from "@/games/tents/play/use-tents-play";
 import {
   countTentsTreesideStalls,
-  TENTS_CHAINED_REMOVED_TENT_PENALTY,
+  TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
   TENTS_REMOVED_TENT_PENALTY,
   TENTS_SCORE_MAXIMUMS,
   TENTS_SPEED_INITIAL_RECOGNITION_MS,
@@ -19,7 +19,7 @@ import {
   TENTS_SPEED_PER_TREESIDE_STALL_MS,
 } from "@/games/tents/score";
 import {
-  TENTS_CHAINED_REMOVED_TENT_LABEL,
+  TENTS_ALREADY_PITCHED_REMOVED_TENT_LABEL,
   TENTS_REMOVED_TENT_LABEL,
   TENTS_TREE_LABEL,
 } from "@/games/tents/ui/score-vocabulary";
@@ -76,9 +76,9 @@ export function getTentsScoreCriteria(
             points: TENTS_REMOVED_TENT_PENALTY,
           },
           {
-            subject: `${TENTS_CHAINED_REMOVED_TENT_LABEL}は`,
+            subject: `${TENTS_ALREADY_PITCHED_REMOVED_TENT_LABEL}は`,
             unit: "個",
-            points: TENTS_CHAINED_REMOVED_TENT_PENALTY,
+            points: TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
           },
         ],
         [

@@ -21,7 +21,7 @@ import {
 import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
-  TENTS_CHAINED_REMOVED_TENT_PENALTY,
+  TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
   TENTS_REMOVED_TENT_PENALTY,
   TENTS_SCORE_MAXIMUMS,
   TENTS_SPEED_ZERO_SCORE_RATIO,
@@ -32,7 +32,7 @@ import {
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
 import {
-  TENTS_CHAINED_REMOVED_TENT_PHRASES,
+  TENTS_ALREADY_PITCHED_REMOVED_TENT_PHRASES,
   TENTS_REMOVED_TENT_LABEL,
 } from "@/games/tents/ui/score-vocabulary";
 import {
@@ -141,9 +141,9 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
-        measure={TENTS_CHAINED_REMOVED_TENT_PHRASES}
-        deduction={`1個 −${TENTS_CHAINED_REMOVED_TENT_PENALTY}点`}
-        text={`新しいテントを/張らずに/続けて/外すと/2個目からは/${TENTS_REMOVED_TENT_PENALTY}点ではなく/${TENTS_CHAINED_REMOVED_TENT_PENALTY}点だけ/引きます。`}
+        measure={TENTS_ALREADY_PITCHED_REMOVED_TENT_PHRASES}
+        deduction={`1個 −${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点`}
+        text={`1個/外して/${TENTS_REMOVED_TENT_PENALTY}点を/引いた時に/もう/張ってあった/テントは/後から/外しても/${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点だけ/引きます。/間に/新しく/張っても/同じです。`}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}

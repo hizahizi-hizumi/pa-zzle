@@ -23,7 +23,7 @@ const result = createTentsResult(
   {
     elapsedMs: 120_000,
     removedTentCount: 1,
-    chainedRemovedTentCount: 0,
+    alreadyPitchedRemovedTentCount: 0,
     restartCount: 1,
     undoCount: 2,
     inputCount: 14,

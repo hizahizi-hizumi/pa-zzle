@@ -23,7 +23,7 @@ describe("createPlayRecord", () => {
       {
         elapsedMs: 220_000,
         removedTentCount: 1,
-        chainedRemovedTentCount: 0,
+        alreadyPitchedRemovedTentCount: 0,
         restartCount: 0,
         undoCount: 1,
         inputCount: 40,

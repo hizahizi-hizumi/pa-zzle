@@ -58,13 +58,14 @@ function isTentsPerformance(value: unknown): value is TentsSessionResult {
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
     isNonNegativeInteger(value.removedTentCount) &&
-    isNonNegativeInteger(value.chainedRemovedTentCount) &&
+    isNonNegativeInteger(value.alreadyPitchedRemovedTentCount) &&
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.inputCount) &&
     // 外したテントは張るときに、待ったは戻す操作が履歴に残るときに、それぞれ1回以上押しているので、押した回数を超えない。
     value.removedTentCount <= value.inputCount &&
-    value.chainedRemovedTentCount <= Math.max(0, value.removedTentCount - 1) &&
+    value.alreadyPitchedRemovedTentCount <=
+      Math.max(0, value.removedTentCount - 1) &&
     value.undoCount <= value.inputCount
   );
 }
@@ -143,7 +144,7 @@ export function createTentsPlayRecord({
       performance: {
         elapsedMs: result.elapsedMs,
         removedTentCount: result.removedTentCount,
-        chainedRemovedTentCount: result.chainedRemovedTentCount,
+        alreadyPitchedRemovedTentCount: result.alreadyPitchedRemovedTentCount,
         restartCount: result.restartCount,
         undoCount: result.undoCount,
         inputCount: result.inputCount,

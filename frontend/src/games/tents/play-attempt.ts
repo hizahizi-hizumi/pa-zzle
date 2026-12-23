@@ -12,7 +12,7 @@ export function createTentsPlayAttemptProgress(
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
     removedTentCount: getTentsSessionRemovedTentCount(session),
-    chainedRemovedTentCount: session.chainedRemovedTentCount,
+    alreadyPitchedRemovedTentCount: session.alreadyPitchedRemovedTentCount,
     restartCount: session.restartCount,
     undoCount: session.undoCount,
     inputCount: session.inputCount,

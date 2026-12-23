@@ -11,12 +11,12 @@ import type { GamePlayResultScreenProps } from "@/games/play";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type { TentsResult } from "@/games/tents/play/use-tents-play";
-import { TENTS_SCORE_MAXIMUMS } from "@/games/tents/score";
-import { getTentsScoreCriteria } from "@/games/tents/ui/result/TentsResultScreen/score-criteria";
 import {
-  TENTS_CHAINED_REMOVED_TENT_LABEL,
-  TENTS_REMOVED_TENT_LABEL,
-} from "@/games/tents/ui/score-vocabulary";
+  TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
+  TENTS_SCORE_MAXIMUMS,
+} from "@/games/tents/score";
+import { getTentsScoreCriteria } from "@/games/tents/ui/result/TentsResultScreen/score-criteria";
+import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
 
 type TentsResultScreenProps = GamePlayResultScreenProps<
   TentsDifficulty,
@@ -51,8 +51,8 @@ export function TentsResultScreen({
         ...listScoreBreakdownMetrics(result.score, TENTS_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
         createCountMetric(
-          TENTS_CHAINED_REMOVED_TENT_LABEL,
-          result.chainedRemovedTentCount,
+          `${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点で引いたテント`,
+          result.alreadyPitchedRemovedTentCount,
           "個",
         ),
         createOperationCountMetric("undo", result.undoCount),

@@ -17,8 +17,7 @@ export const TENTS_SCORE_MAXIMUMS = {
 
 // 後で気づいた押し間違いを1、2個直しても、評価段階が `great` にとどまる値にする。
 export const TENTS_REMOVED_TENT_PENALTY = 5;
-// 1つの考え違いから続けて張ったテントを、外した数だけ考え違いをしたとは見ない。
-export const TENTS_CHAINED_REMOVED_TENT_PENALTY = 1;
+export const TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY = 1;
 
 export const TENTS_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const TENTS_SPEED_PER_TREE_MS = 5_000;
@@ -37,7 +36,7 @@ type TentsTimeDeltaInput = {
 
 type TentsPlayScoreInput = TentsTimeDeltaInput & {
   removedTentCount: number;
-  chainedRemovedTentCount: number;
+  alreadyPitchedRemovedTentCount: number;
 };
 
 /** 手詰まりのうち、数字と木の本数を合わせずに、木のまわりを読んで進む所の数。 */
@@ -82,13 +81,15 @@ export function calculateTentsTimeDeltaMs({
 export function calculateTentsPlayScore({
   elapsedMs,
   removedTentCount,
-  chainedRemovedTentCount,
+  alreadyPitchedRemovedTentCount,
   workload,
 }: TentsPlayScoreInput): TentsPlayScore {
   const accuracy = subtractWithFloor(
     TENTS_SCORE_MAXIMUMS.accuracy,
-    (removedTentCount - chainedRemovedTentCount) * TENTS_REMOVED_TENT_PENALTY +
-      chainedRemovedTentCount * TENTS_CHAINED_REMOVED_TENT_PENALTY,
+    (removedTentCount - alreadyPitchedRemovedTentCount) *
+      TENTS_REMOVED_TENT_PENALTY +
+      alreadyPitchedRemovedTentCount *
+        TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
   );
   const speed = calculateSpeedScore(
     TENTS_SCORE_MAXIMUMS.speed,

@@ -6,7 +6,7 @@ describe("getTentsScoreCriteria", () => {
     {
       elapsedMs: 60_000,
       removedTentCount: 1,
-      chainedRemovedTentCount: 0,
+      alreadyPitchedRemovedTentCount: 0,
       restartCount: 1,
       undoCount: 2,
       inputCount: 12,
@@ -23,7 +23,7 @@ describe("getTentsScoreCriteria", () => {
     const [accuracy] = getTentsScoreCriteria(result);
 
     expect(accuracy?.description).toContain(
-      "60点から、外したテント1個につき5点、続けて外した2個目からは1個につき1点を減らす。",
+      "60点から、外したテント1個につき5点、5点を引いた時に張ってあったテントは1個につき1点を減らす。",
     );
     expect(accuracy?.description).toContain(
       "テントを張ってほかのマスを触った後に外すと数え、触る前なら数えない。「待った」で消しても同じ。",

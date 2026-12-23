@@ -197,15 +197,11 @@ describe("getTentsSessionRemovedTentCount", () => {
   );
 });
 
-describe("続けて外したテントの数", () => {
+describe("考え違いと数えた時に、もう張ってあったテントの数", () => {
   const twoTents = pressCells(session, [3, 5, 1]);
   const cases = [
     ["1つだけ外した", pressCells(session, [3, 5, 3, 4]), 0],
-    [
-      "間に何も張らずに、2つを押して外した",
-      pressCells(session, [3, 5, 3, 5, 4]),
-      1,
-    ],
+    ["2つを押して続けて外した", pressCells(session, [3, 5, 3, 5, 4]), 1],
     [
       "2つを待ったで続けて消した",
       undoTentsSession(undoTentsSession(undoTentsSession(twoTents))),
@@ -213,20 +209,27 @@ describe("続けて外したテントの数", () => {
     ],
     ["3つ張った盤面を戻した", restartTentsSession(twoTents), 2],
     [
-      "1つ外し、新しいテントを張ってから、もう1つ外した",
+      "1つ外すたびに新しいテントを張って、前から張ってあった2つを外した",
       pressCells(session, [3, 5, 3, 1, 5, 4]),
+      1,
+    ],
+    [
+      "1つ外した後に張ったテントを、また外した",
+      pressCells(session, [3, 5, 3, 1, 4, 4, 1, 7]),
       0,
+    ],
+    [
+      "1つ外した後に張ったテントを、前から張ってあったテントと一緒に、盤面を戻して外した",
+      restartTentsSession(pressCells(session, [3, 5, 3, 1])),
+      1,
     ],
   ] as const;
 
-  test.each(cases)(
-    "%s 盤面で、2つ目からを数えること",
-    (_, operated, expected) => {
-      const { chainedRemovedTentCount } = operated;
+  test.each(cases)("%s 盤面で数えること", (_, operated, expected) => {
+    const { alreadyPitchedRemovedTentCount } = operated;
 
-      expect(chainedRemovedTentCount).toBe(expected);
-    },
-  );
+    expect(alreadyPitchedRemovedTentCount).toBe(expected);
+  });
 });
 
 describe("undoTentsSession", () => {
@@ -418,7 +421,7 @@ describe("getTentsSessionResult", () => {
       expect(result).toEqual({
         elapsedMs: 5_000,
         removedTentCount: 0,
-        chainedRemovedTentCount: 0,
+        alreadyPitchedRemovedTentCount: 0,
         restartCount: 0,
         undoCount: 1,
         inputCount: 3,

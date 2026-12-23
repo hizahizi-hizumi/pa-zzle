@@ -52,17 +52,17 @@ export type TentsSession = GameSession<TentsProblem, TentsPlacements> & {
   nextTentId: number;
   settledTentIds: readonly number[];
   removedTentIds: readonly number[];
-  /** `removedTentIds` のうち、間に新しいテントを張らずに、続けて外した2つ目からの数。 */
-  chainedRemovedTentCount: number;
-  /** 最後にテントを外してから、新しいテントを張っていない。 */
-  continuesRemoving: boolean;
+  /** `removedTentIds` のうち、その前に考え違いと数えた時に、もう張ってあったテントの数。 */
+  alreadyPitchedRemovedTentCount: number;
+  /** 最後に考え違いと数えた時の `nextTentId`。これより小さい番号のテントは、その時にもう張ってあった。 */
+  tentIdEndAtLastMistake: number;
   editingCell: TentsEditingCell | null;
 };
 
 export type TentsSessionResult = {
   elapsedMs: number;
   removedTentCount: number;
-  chainedRemovedTentCount: number;
+  alreadyPitchedRemovedTentCount: number;
   restartCount: number;
   undoCount: number;
   inputCount: number;
@@ -101,17 +101,23 @@ function recordRemovedTents(session: TentsSession): TentsSession {
   const newlyRemoved = session.settledTentIds.filter(
     (tentId) => !keptOrRecordedTentIds.has(tentId),
   );
-  return newlyRemoved.length === 0
-    ? session
-    : {
-        ...session,
-        removedTentIds: [...session.removedTentIds, ...newlyRemoved],
-        chainedRemovedTentCount:
-          session.chainedRemovedTentCount +
-          newlyRemoved.length -
-          (session.continuesRemoving ? 0 : 1),
-        continuesRemoving: true,
-      };
+  if (newlyRemoved.length === 0) {
+    return session;
+  }
+  const makesNewMistake = newlyRemoved.some(
+    (tentId) => tentId >= session.tentIdEndAtLastMistake,
+  );
+  return {
+    ...session,
+    removedTentIds: [...session.removedTentIds, ...newlyRemoved],
+    alreadyPitchedRemovedTentCount:
+      session.alreadyPitchedRemovedTentCount +
+      newlyRemoved.length -
+      (makesNewMistake ? 1 : 0),
+    tentIdEndAtLastMistake: makesNewMistake
+      ? session.nextTentId
+      : session.tentIdEndAtLastMistake,
+  };
 }
 
 function settleEditingCell(session: TentsSession): TentsSession {
@@ -126,7 +132,6 @@ function settleEditingCell(session: TentsSession): TentsSession {
     settledTentIds: settlesNewTent
       ? [...session.settledTentIds, editingTentId]
       : session.settledTentIds,
-    continuesRemoving: session.continuesRemoving && !settlesNewTent,
     editingCell: null,
   });
 }
@@ -159,8 +164,8 @@ export function createTentsSession(
     nextTentId: 0,
     settledTentIds: [],
     removedTentIds: [],
-    chainedRemovedTentCount: 0,
-    continuesRemoving: false,
+    alreadyPitchedRemovedTentCount: 0,
+    tentIdEndAtLastMistake: 0,
     editingCell: null,
   };
 }
@@ -344,7 +349,7 @@ export function getTentsSessionResult(
   return {
     elapsedMs,
     removedTentCount: getTentsSessionRemovedTentCount(session),
-    chainedRemovedTentCount: session.chainedRemovedTentCount,
+    alreadyPitchedRemovedTentCount: session.alreadyPitchedRemovedTentCount,
     restartCount: session.restartCount,
     undoCount: session.undoCount,
     inputCount: session.inputCount,

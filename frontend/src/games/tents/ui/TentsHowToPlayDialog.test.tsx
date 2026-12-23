@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 
 import {
-  TENTS_CHAINED_REMOVED_TENT_PENALTY,
+  TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
   TENTS_REMOVED_TENT_PENALTY,
   TENTS_SCORE_MAXIMUMS,
 } from "@/games/tents/score";
@@ -91,6 +91,8 @@ describe("TentsHowToPlayDialog", () => {
     expect(text).toContain(`${TENTS_SCORE_MAXIMUMS.accuracy}点`);
     expect(text).toContain(`${TENTS_SCORE_MAXIMUMS.speed}点`);
     expect(text).toContain(`1個 −${TENTS_REMOVED_TENT_PENALTY}点`);
-    expect(text).toContain(`1個 −${TENTS_CHAINED_REMOVED_TENT_PENALTY}点`);
+    expect(text).toContain(
+      `1個 −${TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY}点`,
+    );
   });
 });

@@ -63,17 +63,21 @@ describe("calculateTentsTimeDeltaMs", () => {
 type PlayExample = {
   elapsedRatio: number;
   removedTentCount: number;
-  chainedRemovedTentCount: number;
+  alreadyPitchedRemovedTentCount: number;
 };
 
 function scorePlay(
-  { elapsedRatio, removedTentCount, chainedRemovedTentCount }: PlayExample,
+  {
+    elapsedRatio,
+    removedTentCount,
+    alreadyPitchedRemovedTentCount,
+  }: PlayExample,
   workload: TentsSolveWorkload = lightWorkload,
 ): number {
   return calculateTentsPlayScore({
     elapsedMs: calculateTentsSpeedFullScoreMs(workload) * elapsedRatio,
     removedTentCount,
-    chainedRemovedTentCount,
+    alreadyPitchedRemovedTentCount,
     workload,
   }).total;
 }
@@ -83,7 +87,7 @@ describe("calculateTentsPlayScore", () => {
     const result = calculateTentsPlayScore({
       elapsedMs: lightFullScoreMs,
       removedTentCount: 0,
-      chainedRemovedTentCount: 0,
+      alreadyPitchedRemovedTentCount: 0,
       workload: lightWorkload,
     });
 
@@ -95,17 +99,17 @@ describe("calculateTentsPlayScore", () => {
 
   const accuracyCases = [
     ["別々に2個外した", 2, 0, 50],
-    ["続けて12個外した", 12, 11, 44],
+    ["考え違い1つから張った12個を外した", 12, 11, 44],
     ["別々に13個外した", 13, 0, 0],
   ] as const;
 
   test.each(accuracyCases)(
-    "%s プレイの正確さを、1個5点、続けて外した2個目からは1個1点で引き、0点より下げないこと",
-    (_, removedTentCount, chainedRemovedTentCount, expected) => {
+    "%s プレイの正確さを、1個5点、考え違いと数えた時に張ってあったテントは1個1点で引き、0点より下げないこと",
+    (_, removedTentCount, alreadyPitchedRemovedTentCount, expected) => {
       const { breakdown } = calculateTentsPlayScore({
         elapsedMs: lightFullScoreMs,
         removedTentCount,
-        chainedRemovedTentCount,
+        alreadyPitchedRemovedTentCount,
         workload: lightWorkload,
       });
 
@@ -117,11 +121,14 @@ describe("calculateTentsPlayScore", () => {
     const play = {
       elapsedRatio: 1.5,
       removedTentCount: 1,
-      chainedRemovedTentCount: 0,
+      alreadyPitchedRemovedTentCount: 0,
     };
 
     test("作業の量が違う問題でも同じ点にすること", () => {
-      expect(scorePlay(play, heavyWorkload)).toBe(scorePlay(play));
+      const heavyScore = scorePlay(play, heavyWorkload);
+      const lightScore = scorePlay(play);
+
+      expect(heavyScore).toBe(lightScore);
     });
   });
 });
@@ -130,9 +137,9 @@ describe("代表的なプレイ例", () => {
   function createPlay(
     elapsedRatio: number,
     removedTentCount: number,
-    chainedRemovedTentCount = 0,
+    alreadyPitchedRemovedTentCount = 0,
   ): PlayExample {
-    return { elapsedRatio, removedTentCount, chainedRemovedTentCount };
+    return { elapsedRatio, removedTentCount, alreadyPitchedRemovedTentCount };
   }
   const plays = {
     fastReading: createPlay(0.8, 0),
@@ -157,11 +164,7 @@ describe("代表的なプレイ例", () => {
       "great",
     ],
     ["遅いが、外さずに読んで張った", plays.slowReading, "good"],
-    [
-      "1つの考え違いから張った12個を続けて外した",
-      plays.oneWrongAssumption,
-      "good",
-    ],
+    ["1つの考え違いから張った12個を外した", plays.oneWrongAssumption, "good"],
     ["速いが、当てずっぽうで6回張り直した", plays.fastGuessing, "clear"],
     ["とても遅い", plays.verySlowReading, "clear"],
     ["テントを10個張った後で盤面を戻した", plays.restartWithTenTents, "clear"],
@@ -187,7 +190,7 @@ describe("代表的なプレイ例", () => {
       plays.heavyGuessing,
     ],
     [
-      "1つの考え違いを続けて外した",
+      "1つの考え違いから張ったテントを外した",
       plays.oneWrongAssumption,
       "同じ数を別々に外した",
       createPlay(1, 12),

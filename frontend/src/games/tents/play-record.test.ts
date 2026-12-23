@@ -28,7 +28,7 @@ const workload = {
 const performance = {
   elapsedMs: 90_000,
   removedTentCount: 2,
-  chainedRemovedTentCount: 1,
+  alreadyPitchedRemovedTentCount: 1,
   restartCount: 0,
   undoCount: 1,
   inputCount: 14,
@@ -89,9 +89,9 @@ describe("isTentsPlayRecord", () => {
       false,
     ],
     [
-      "外したテントが全部、続けて外したテント",
+      "外したテントが全部、考え違いと数えた時に張ってあったテント",
       withPayload({
-        performance: { ...performance, chainedRemovedTentCount: 2 },
+        performance: { ...performance, alreadyPitchedRemovedTentCount: 2 },
       }),
       false,
     ],
