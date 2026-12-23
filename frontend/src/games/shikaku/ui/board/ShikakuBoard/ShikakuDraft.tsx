@@ -4,10 +4,10 @@ import {
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
 import {
-  COUNT_TAG_SIDE_PX,
   getCountTagPosition,
   getRectangleBoxStyle,
 } from "@/games/shikaku/ui/board/board-geometry";
+import { ShikakuCountTag } from "@/games/shikaku/ui/board/ShikakuCountTag";
 
 type ShikakuDraftProps = {
   board: ShikakuBoard;
@@ -35,18 +35,12 @@ export function ShikakuDraft({
         style={getRectangleBoxStyle(board, rectangle)}
       />
       {cellCount > 1 && (
-        <span
+        <ShikakuCountTag
+          count={cellCount}
           role="status"
-          className="pointer-events-none absolute flex items-center justify-center whitespace-nowrap rounded-sm border-2 border-(--chocolate-draft-edge) bg-(--chocolate-count-tag) font-bold font-sans text-(--chocolate-count-text) text-base tabular-nums leading-none"
-          style={{
-            ...tag,
-            width: COUNT_TAG_SIDE_PX,
-            height: COUNT_TAG_SIDE_PX,
-          }}
-        >
-          {cellCount}
-          <span className="sr-only">マス</span>
-        </span>
+          className="pointer-events-none absolute"
+          style={tag}
+        />
       )}
     </>
   );

@@ -14,6 +14,8 @@ import {
 } from "@/components/how-to-play-example-selection";
 import {
   areaExamples,
+  cancelExample,
+  coverExamples,
   removeExample,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/TouchableExample";
@@ -113,15 +115,6 @@ describe("TouchableExample", () => {
       expect(isResetDisabled()).toBe(true);
     });
 
-    test("触る前は、始めのマスの上だけで指のスクロールを止めること", () => {
-      const locks = Array.from(
-        document.querySelectorAll("[data-touch-lock-cell]"),
-        (lock) => lock.getAttribute("data-touch-lock-cell"),
-      );
-
-      expect(locks).toEqual(["0"]);
-    });
-
     test("なぞっている間は、終わりのマスの枠だけを残すこと", () => {
       startTrace(0, 4);
 
@@ -144,9 +137,100 @@ describe("TouchableExample", () => {
       expect(screen.getByRole("figure", { name: "4マス" })).toBeDefined();
       expect(listHintedCells()).toEqual([]);
       expect(isResetDisabled()).toBe(false);
-      expect(document.querySelector("[data-touch-lock-cell]")).toBeNull();
     });
   });
+
+  describe("なぞって元の形に戻す手がある例の場合", () => {
+    beforeEach(() => {
+      renderExample(<TouchableExample example={areaExamples[0]} rule="area" />);
+      startTrace(0, 4);
+      release();
+    });
+
+    test("元の四角を引き直すと、包む音を添え、手がかりを出し直して、元に戻すボタンを消すこと", () => {
+      startTrace(0, 5);
+      release();
+
+      const hintedCells = listHintedCells();
+
+      expect(hintedCells).toEqual(["1行1列", "2行2列"]);
+      expect(listDrawnSounds()).toEqual([["cut"], ["cut", "wrapped"]]);
+      expect(isResetDisabled()).toBe(true);
+    });
+  });
+
+  describe("余りなく切り終える手を見せる例の場合", () => {
+    beforeEach(() => {
+      renderExample(
+        <TouchableExample example={coverExamples[1]} rule="cover" />,
+      );
+    });
+
+    test("余りなしの判定に替え、クリア音もクリア演出も返さないこと", () => {
+      startTrace(3, 8);
+      release();
+
+      const verdict = screen.getByRole("figure", { name: "余りなし" });
+
+      expect(verdict).toBeDefined();
+      expect(listDrawnSounds()).toEqual([["cut", "wrapped"]]);
+      expect(
+        vi
+          .mocked(playSound)
+          .mock.calls.map(([sound]) => getSoundName(sound))
+          .filter((name) => name !== "traced"),
+      ).toEqual([]);
+      expect(document.querySelector('[data-clear-part="box"]')).toBeNull();
+    });
+  });
+
+  describe("引くのをやめる手を見せる例の場合", () => {
+    beforeEach(() => {
+      renderExample(<TouchableExample example={cancelExample} />);
+    });
+
+    test("折り返すマスに着くまではそのマスに、着いた後は始めのマスに枠を付けること", () => {
+      fireEvent.pointerDown(getBoard(), getCellCenter(0));
+      const heading = listHintedCells();
+      fireEvent.pointerMove(getBoard(), getCellCenter(5));
+
+      const returning = listHintedCells();
+
+      expect([heading, returning]).toEqual([["2行3列"], ["1行1列"]]);
+    });
+
+    test("始めのマスまで戻って離すと、四角を変えず、手がかりを出し直すこと", () => {
+      startTrace(0, 5);
+      fireEvent.pointerMove(getBoard(), getCellCenter(0));
+      release();
+
+      const hintedCells = listHintedCells();
+
+      expect(hintedCells).toEqual(["1行1列", "2行3列"]);
+      expect(listDrawnSounds()).toEqual([]);
+      expect(isResetDisabled()).toBe(true);
+    });
+  });
+
+  const touchLockCases = [
+    ["なぞる手", areaExamples[0], ["0", "4"]],
+    ["引くのをやめる手", cancelExample, ["0", "5"]],
+    ["押す手", removeExample, []],
+  ] as const;
+
+  test.each(touchLockCases)(
+    "%s の例で、指のスクロールを止めるマスを、なぞり始めるマスと行き先だけにすること",
+    (_, example, expected) => {
+      renderExample(<TouchableExample example={example} />);
+
+      const lockedCells = Array.from(
+        document.querySelectorAll("[data-touch-lock-cell]"),
+        (lock) => lock.getAttribute("data-touch-lock-cell"),
+      );
+
+      expect(lockedCells).toEqual(expected);
+    },
+  );
 
   describe("押す手を見せる操作の例の場合", () => {
     beforeEach(() => {

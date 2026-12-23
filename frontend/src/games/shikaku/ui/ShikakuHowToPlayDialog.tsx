@@ -30,9 +30,12 @@ import {
   shikakuArrowKeys,
   shikakuRemoveKeys,
 } from "@/games/shikaku/ui/board/keyboard-input";
+import { ShikakuCountTag } from "@/games/shikaku/ui/board/ShikakuCountTag";
+import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
 import type { ShikakuExampleRule } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/example-board";
 import {
   areaExamples,
+  cancelExample,
   coverExamples,
   drawExample,
   placementExamples,
@@ -99,6 +102,9 @@ function renderOperation(
   );
 }
 
+/** 操作の例で引く四角のマスの数。 */
+const figureTagCount = 6;
+
 function ignoreFigurePress() {}
 
 // 何が残り何が0に戻るかは、本番の session に合わせる。
@@ -128,7 +134,7 @@ const cancelKeyLabels = { [SHIKAKU_CANCEL_KEY]: "Esc" } as const;
 
 // Tab と Enter・Space は、盤面のマスがボタンなのでブラウザが受け、本番の盤面の入力の定義には無い。
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "盤面まで/進みます。" },
+  { keys: ["Tab"], description: "盤面のマスに/移ります。" },
   {
     keys: shikakuArrowKeys.map(({ key }) => arrowKeyLabels[key]),
     description: "マスを/選びます。",
@@ -136,7 +142,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["Enter", "Space"],
     description:
-      "選んだマスから/引き始めます。/もう1回/押すと/四角を/引きます。",
+      "選んだマスから/引き始めます。/反対の角のマスを/選んで/もう1回/押すと/四角が/引けます。",
   },
   {
     keys: [cancelKeyLabels[SHIKAKU_CANCEL_KEY]],
@@ -150,21 +156,28 @@ const scoreItems = Object.entries(SHIKAKU_SCORE_MAXIMUMS) as [
   number,
 ][];
 
-/** 置き違いが四角の数と同じときの点。四角の数によらず同じになる。 */
-const halfAccuracyScore = calculateShikakuAccuracyScore(1, 1);
+const exampleClueCount = 10;
+
+/** 始めの数回ほど大きく下がることが分かる回数を選ぶ。 */
+const accuracyExamples = [1, 3, 10]
+  .map(
+    (count) =>
+      `${count}回で${calculateShikakuAccuracyScore(count, exampleClueCount)}点`,
+  )
+  .join("・/");
 
 const scoreLeads = {
-  accuracy: `${misplaced}が/無ければ/満点です。/四角の数と/同じ回数/置き違えると/${halfAccuracyScore}点です。`,
+  accuracy: `${misplaced}が/無ければ/満点です。/始めの数回ほど/大きく/下がります。/四角が${exampleClueCount}個の問題なら/${accuracyExamples}です。`,
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${SHIKAKU_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof SHIKAKU_SCORE_MAXIMUMS, string>;
 
 function renderScoreRows(item: keyof typeof SHIKAKU_SCORE_MAXIMUMS) {
   if (item === "speed") {
-    // 探し直す・先を読む所の呼び名は、結果画面の採点基準の式に合わせる。
+    // 結果画面の採点基準の式の「決められる所を探し直す回数」は、まだ遊んでいない人にも分かる言い方にする。
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="四角が/多い問題ほど/長くなります。/決められる所を/探し直す回数や/先を/読む所が/多い問題も/長くなります。"
+        text="四角が/多い問題ほど/長くなります。/次に/引く四角が/見つけにくい問題や/先を/読む所が/多い問題も/長くなります。"
       />
     );
   }
@@ -172,12 +185,16 @@ function renderScoreRows(item: keyof typeof SHIKAKU_SCORE_MAXIMUMS) {
     <>
       <HowToPlayScoreRow
         measure={misplaced}
-        text="銀紙に/包まれた四角が/最後の盤面に/残っていないと/1回と/数えます。/同じ四角は/何度/消しても/1回です。"
+        text="包み紙に/包まれたのに/完成した盤面に/残らなかった四角を/1回と/数えます。/同じ四角は/何度/消しても/1回です。"
         figure={<MisplacedCountFlows />}
       />
       <HowToPlayScoreRow
-        measure={`赤い四角・/「${undo}」・/「${restart}」`}
-        text="何回/あっても/点は/下がりません。"
+        measure={`「${undo}」・/「${restart}」`}
+        text={`消した四角が/完成した盤面に/残っていなければ/${misplaced}に/数えます。/押した回数では/点は下がりません。`}
+      />
+      <HowToPlayScoreRow
+        measure="赤い四角"
+        text="何回/引いても/点は/下がりません。"
       />
     </>
   );
@@ -199,26 +216,26 @@ export function ShikakuHowToPlayDialog({
       rules={
         <>
           {renderRule({
-            text: "数字と/同じマスの数の/四角に/切ります。",
-            note: "マスの数が/違うと/赤く/なります。",
+            text: "盤面を/数字と/マスの数が/同じ四角に/切り分けます。",
+            note: "数字と/マスの数が/違う四角は/赤く/なります。",
             rule: "area",
             examples: areaExamples,
           })}
           {renderRule({
-            text: "どの四角にも/数字を/1つだけ/入れます。",
-            note: "数字が/2つ以上の四角も/1つも/無い四角も/赤く/なります。",
+            text: "全ての四角に/数字が/1つだけ/入るように/切り分けます。",
+            note: "数字が/2つ以上/入った四角や/1つも/無い四角は/赤く/なります。",
             rule: "single-clue",
             examples: singleClueExamples,
           })}
           {renderRule({
             text: "盤面を/余りなく/切り分けます。",
-            note: "全部の四角が/銀紙に/包まれて/余りが/無くなれば/完成です。",
+            note: "余りが/無くなって/全ての四角が/包み紙に/包まれると/完成です。",
             rule: "cover",
             examples: coverExamples,
           })}
           {renderRule({
-            text: "銀紙に/包まれても/正しい場所とは/限りません。",
-            note: "数字と/マスの数が/合えば/包まれます。/残りが切れなく/なったら/引き直します。",
+            text: "包み紙に/包まれた四角でも/場所が/違うことが/あります。",
+            note: "数字と/マスの数が/合えば/どの四角も/包まれます。/色の違いは/隣の四角と/見分けるためです。",
             rule: "placement",
             examples: placementExamples,
           })}
@@ -228,12 +245,23 @@ export function ShikakuHowToPlayDialog({
         <>
           <HowToPlaySection title="四角の引き方">
             {renderOperation(
-              "端のマスから/反対の端のマスまで/なぞって/離すと/四角が/引けます。",
+              "引きたい四角の/角のマスから/反対の角のマスまで/なぞって/離すと/四角が/引けます。",
               drawExample,
-              "なぞる間は/囲んだマスの数が/出ます。/引くのを/やめるときは/始めのマスまで/戻って/離します。",
+            )}
+            <HowToPlayOperationRow
+              visual={
+                <span aria-hidden="true" inert style={chocolateColorStyle}>
+                  <ShikakuCountTag count={figureTagCount} />
+                </span>
+              }
+              text="なぞっている間は/囲んだマスの数が/出ます。"
+            />
+            {renderOperation(
+              "引くのを/やめるときは/なぞり始めたマスまで/戻って/離します。",
+              cancelExample,
             )}
             {renderOperation(
-              "ほかの四角に/重ねて/引くと/前の四角は/消えます。",
+              "引いてある四角に/重ねて/引くと/重なった四角が/消えます。",
               redrawExample,
             )}
             {renderOperation("四角を/押すと/消えます。", removeExample)}
@@ -245,8 +273,8 @@ export function ShikakuHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/最後に/引いた四角や/消した四角を/元に/戻します。`}
-              note="時間は/戻りません。"
+              text={`「${undo}」を/押すと/最後に/四角を/引いたり/消したりする前に/戻ります。`}
+              note={`時間と/${misplaced}は/戻りません。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

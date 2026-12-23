@@ -22,9 +22,11 @@ export type ShikakuTouchableExample = {
   rectangles: readonly ShikakuDrawnRectangle[];
   changed: boolean;
   drafting: boolean;
+  /** 今引いている四角が、折り返すマスに着いたか。 */
+  turned: boolean;
   drawRectangle: (rectangle: ShikakuRectangle) => void;
   removeRectangle: (cellIndex: number) => void;
-  resizeDraft: () => void;
+  resizeDraft: (endCellIndex: number) => void;
   changeDrafting: (cancelDraft: CancelDraft | null) => void;
 };
 
@@ -38,6 +40,7 @@ export function useTouchableExample(
   const [operation, setOperation] = useState<ShikakuOperation | null>(null);
   const operationIdRef = useRef(0);
   const [cancelDraft, setCancelDraft] = useState<CancelDraft | null>(null);
+  const [turned, setTurned] = useState(false);
   const reportChange = useReportHowToPlayExampleChange();
 
   // 例は解き終える問題ではないので、余りなく切っても、クリア音は鳴らさない。
@@ -63,6 +66,7 @@ export function useTouchableExample(
     rectangles,
     changed: isShikakuExampleChanged(example, rectangles),
     drafting: cancelDraft !== null,
+    turned,
     drawRectangle(rectangle) {
       const next = drawShikakuRectangle(example.board, rectangles, rectangle);
       apply("drawn", next, next.at(-1) ?? null);
@@ -74,7 +78,18 @@ export function useTouchableExample(
         null,
       );
     },
-    resizeDraft: playDraftSound,
-    changeDrafting: (cancel) => setCancelDraft(() => cancel),
+    resizeDraft(endCellIndex) {
+      playDraftSound();
+      if (
+        example.hint.type === "trace-back" &&
+        example.hint.turnCell === endCellIndex
+      ) {
+        setTurned(true);
+      }
+    },
+    changeDrafting(cancel) {
+      setCancelDraft(() => cancel);
+      setTurned(false);
+    },
   };
 }

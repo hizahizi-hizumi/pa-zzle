@@ -1,4 +1,7 @@
-import { createShikakuRectangleBetweenCells } from "@/games/shikaku/puzzle/board";
+import {
+  createShikakuRectangleBetweenCells,
+  listShikakuRectangleCellIndices,
+} from "@/games/shikaku/puzzle/board";
 import {
   drawShikakuRectangle,
   drawShikakuRectangles,
@@ -13,8 +16,10 @@ import {
 import {
   areaExamples,
   coverExamples,
+  drawExample,
   placementExamples,
   placementSolution,
+  redrawExample,
   type ShikakuHowToPlayExample,
   singleClueExamples,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
@@ -23,13 +28,18 @@ function followHint(
   { board, hint }: ShikakuHowToPlayExample,
   rectangles: readonly ShikakuDrawnRectangle[],
 ): readonly ShikakuDrawnRectangle[] {
-  return hint.type === "press"
-    ? removeShikakuRectangleAt(board, rectangles, hint.cell)
-    : drawShikakuRectangle(
+  switch (hint.type) {
+    case "press":
+      return removeShikakuRectangleAt(board, rectangles, hint.cell);
+    case "trace":
+      return drawShikakuRectangle(
         board,
         rectangles,
         createShikakuRectangleBetweenCells(board, hint.startCell, hint.endCell),
       );
+    case "trace-back":
+      return rectangles;
+  }
 }
 
 describe("judgeShikakuExample", () => {
@@ -62,8 +72,8 @@ describe("judgeShikakuExample", () => {
       "placement",
       placementExamples,
       [
-        ["allowed 残りも切れる", "disallowed 残りが切れない"],
-        ["disallowed 残りが切れない", "allowed 残りも切れる"],
+        ["allowed 余りも切れる", "disallowed 余りが切れない"],
+        ["disallowed 余りが切れない", "allowed 余りも切れる"],
       ],
     ],
   ] as const;
@@ -115,7 +125,7 @@ describe("judgeShikakuExample", () => {
     },
   );
 
-  test("placement で、答えの四角がそろっても、残りも切れる盤面と判定すること", () => {
+  test("placement で、答えの四角がそろうと、余りの無い盤面と判定すること", () => {
     const [{ board: placementBoard }] = placementExamples;
 
     const judgment = judgeShikakuExample("placement", {
@@ -123,7 +133,7 @@ describe("judgeShikakuExample", () => {
       rectangles: drawShikakuRectangles(placementBoard, placementSolution),
     });
 
-    expect(judgment.verdict).toBe("allowed");
+    expect(judgment).toEqual({ verdict: "allowed", label: "余りなし" });
   });
 });
 
@@ -144,5 +154,36 @@ describe("isShikakuExampleChanged", () => {
     );
 
     expect(changes).toEqual([false, true, false]);
+  });
+});
+
+describe("操作の例の手がかりの手", () => {
+  test("引く例では、数字とマスの数が合う四角ができて包まれること", () => {
+    const [drawn, ...others] = followHint(drawExample, []);
+
+    expect(drawn).toEqual({
+      top: 0,
+      left: 0,
+      height: 2,
+      width: 3,
+      wrapIndex: expect.any(Number),
+    });
+    expect(others).toEqual([]);
+  });
+
+  test("重ねて引く例では、1マスだけ重なる前の四角が消えて、新しい四角だけが残ること", () => {
+    const initial = createShikakuExampleRectangles(redrawExample);
+    const { board } = redrawExample;
+
+    const result = followHint(redrawExample, initial);
+
+    const [before, after] = [initial, result].map((rectangles) =>
+      rectangles.flatMap((rectangle) =>
+        listShikakuRectangleCellIndices(board, rectangle),
+      ),
+    );
+    expect(result).toHaveLength(1);
+    expect(before?.filter((cell) => after?.includes(cell))).toHaveLength(1);
+    expect(result[0]?.wrapIndex).not.toBeNull();
   });
 });

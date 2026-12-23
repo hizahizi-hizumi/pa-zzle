@@ -30,21 +30,44 @@ type TouchableExampleProps = {
 
 type ShownHint = { cellIndex: number; showsPointer: boolean };
 
-/** 指は始めるマスにだけ置き、なぞり始めたら、終わりのマスの枠だけを残す。 */
+function pointAt(cellIndex: number): ShownHint {
+  return { cellIndex, showsPointer: true };
+}
+
+function frame(cellIndex: number): ShownHint {
+  return { cellIndex, showsPointer: false };
+}
+
+/** 指は始めるマスにだけ置き、なぞり始めたら、次に向かうマスの枠だけを残す。 */
 function listShownHints(
   hint: ShikakuExampleHint,
-  drafting: boolean,
+  { drafting, turned }: { drafting: boolean; turned: boolean },
 ): ShownHint[] {
-  const start = {
-    cellIndex: hint.type === "trace" ? hint.startCell : hint.cell,
-    showsPointer: true,
-  };
-  return [
-    ...(drafting ? [] : [start]),
-    ...(hint.type === "trace"
-      ? [{ cellIndex: hint.endCell, showsPointer: false }]
-      : []),
-  ];
+  switch (hint.type) {
+    case "press":
+      return drafting ? [] : [pointAt(hint.cell)];
+    case "trace":
+      return drafting
+        ? [frame(hint.endCell)]
+        : [pointAt(hint.startCell), frame(hint.endCell)];
+    case "trace-back":
+      if (!drafting) {
+        return [pointAt(hint.startCell), frame(hint.turnCell)];
+      }
+      return [frame(turned ? hint.startCell : hint.turnCell)];
+  }
+}
+
+/** なぞる手の始めと終わりのマスの上でだけ、指のスクロールを止める。ほかのマスの上では、触った後も遊び方を指で送れる。 */
+function listTouchLockCells(hint: ShikakuExampleHint): readonly number[] {
+  switch (hint.type) {
+    case "press":
+      return [];
+    case "trace":
+      return [hint.startCell, hint.endCell];
+    case "trace-back":
+      return [hint.startCell, hint.turnCell];
+  }
 }
 
 function isWrappedCell(
@@ -66,14 +89,13 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
     rectangles,
     changed,
     drafting,
+    turned,
     drawRectangle,
     removeRectangle,
     resizeDraft,
     changeDrafting,
   } = useTouchableExample(example);
   const { board, hint } = example;
-  // 触る前は、手がかりの手を始めるマスのほかでは遊び方を指で送れるようにし、触った後は、どのマスからもなぞれるようにする。
-  const untouchedLockCells = hint.type === "trace" ? [hint.startCell] : [];
 
   function renderVerdict(shownRule: ShikakuExampleRule) {
     const { verdict, label, ruleReason } = judgeShikakuExample(shownRule, {
@@ -104,7 +126,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
               changed
                 ? undefined
                 : new Map(
-                    listShownHints(hint, drafting).map(
+                    listShownHints(hint, { drafting, turned }).map(
                       ({ cellIndex, showsPointer }) => [
                         cellIndex,
                         <HowToPlayPressHint
@@ -121,7 +143,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                     ),
                   )
             }
-            touchLockCells={changed ? undefined : untouchedLockCells}
+            touchLockCells={listTouchLockCells(hint)}
             onDrawRectangle={drawRectangle}
             onRemoveRectangle={removeRectangle}
             onDraftResize={resizeDraft}

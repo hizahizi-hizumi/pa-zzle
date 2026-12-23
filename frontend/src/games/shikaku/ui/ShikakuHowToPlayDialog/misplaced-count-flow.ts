@@ -1,31 +1,31 @@
-import type {
-  ShikakuBoard,
-  ShikakuRectangle,
-} from "@/games/shikaku/puzzle/board";
+import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
-  countShikakuMisplacedRectangles,
   createShikakuSession,
   drawShikakuSessionRectangle,
+  getShikakuSessionResult,
   removeShikakuSessionRectangle,
   type ShikakuSession,
+  undoShikakuSession,
 } from "@/games/shikaku/session/session";
 import {
   misplacedCountBoard,
   misplacedCountOpening,
+  misplacedCountRest,
   type ShikakuMisplacedCountFlow,
   type ShikakuMisplacedCountMove,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
 
 export type ShikakuMisplacedCountFrame = {
-  board: ShikakuBoard;
   rectangles: readonly ShikakuDrawnRectangle[];
-  /** このコマへ進めるのに、押したマスか引いた四角。 */
-  operatedArea: ShikakuRectangle | null;
+  /** このコマへ進めるのに押したマス。 */
+  pressedCell: number | null;
 };
 
 export type ShikakuMisplacedCountFigure = {
   frames: readonly ShikakuMisplacedCountFrame[];
+  /** コマの間の矢印に添える、手の名前。 */
+  steps: readonly string[];
   misplacedCount: number;
 };
 
@@ -33,48 +33,46 @@ function applyMove(
   session: ShikakuSession,
   move: ShikakuMisplacedCountMove,
 ): ShikakuSession {
-  return move.type === "draw"
-    ? drawShikakuSessionRectangle(session, move.rectangle, 0)
-    : removeShikakuSessionRectangle(session, move.cell);
-}
-
-function getOperatedArea(move: ShikakuMisplacedCountMove): ShikakuRectangle {
-  if (move.type === "draw") {
-    return move.rectangle;
+  switch (move.type) {
+    case "draw":
+      return drawShikakuSessionRectangle(session, move.rectangle, 0);
+    case "press":
+      return removeShikakuSessionRectangle(session, move.cell);
+    case "undo":
+      return undoShikakuSession(session);
   }
-  const { columns } = misplacedCountBoard;
-  return {
-    top: Math.floor(move.cell / columns),
-    left: move.cell % columns,
-    height: 1,
-    width: 1,
-  };
 }
 
-/** 数え方を、本番の session に手を当てて求める。 */
+/** 回数は途中の盤面では決まらないので、流れの後に盤面を完成させて、本番の session の結果から求める。 */
 export function playShikakuMisplacedCountFlow({
-  move,
-  returnMove,
+  moves,
 }: ShikakuMisplacedCountFlow): ShikakuMisplacedCountFigure {
-  const opened = misplacedCountOpening.reduce(
-    (session, rectangle) => drawShikakuSessionRectangle(session, rectangle, 0),
+  let session = drawShikakuSessionRectangle(
     createShikakuSession({ board: misplacedCountBoard }, 0),
+    misplacedCountOpening,
+    0,
   );
-  const moved = applyMove(opened, move);
-  const ended = returnMove === undefined ? moved : applyMove(moved, returnMove);
+  const frames: ShikakuMisplacedCountFrame[] = [
+    { rectangles: session.puzzleState, pressedCell: null },
+  ];
+  for (const move of moves) {
+    session = applyMove(session, move);
+    frames.push({
+      rectangles: session.puzzleState,
+      pressedCell: move.type === "press" ? move.cell : null,
+    });
+  }
+  const result = getShikakuSessionResult(
+    drawShikakuSessionRectangle(session, misplacedCountRest, 0),
+  );
+  if (result === null) {
+    throw new Error("Shikaku misplaced count flow must end in a cleared board");
+  }
   return {
-    frames: [
-      {
-        board: misplacedCountBoard,
-        rectangles: opened.puzzleState,
-        operatedArea: null,
-      },
-      {
-        board: misplacedCountBoard,
-        rectangles: moved.puzzleState,
-        operatedArea: getOperatedArea(move),
-      },
-    ],
-    misplacedCount: countShikakuMisplacedRectangles(ended),
+    frames,
+    steps: moves.map((move) =>
+      move.type === "undo" ? PLAY_OPERATION_PHRASES.undo : move.step,
+    ),
+    misplacedCount: result.misplacedRectangleCount,
   };
 }

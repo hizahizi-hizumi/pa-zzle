@@ -1,9 +1,13 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
+import { getShikakuCellPosition } from "@/games/shikaku/puzzle/board";
 import { getRectangleBoxStyle } from "@/games/shikaku/ui/board/board-geometry";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
-import { misplacedCountFlows } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
 import {
-  getShikakuFigureBoxStyle,
+  misplacedCountBoard,
+  misplacedCountFlows,
+} from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
+import {
+  getShikakuFlowFrameStyle,
   shikakuFlowCellClassName,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-size";
 import {
@@ -15,30 +19,42 @@ import { cn } from "@/lib/utils";
 
 function ignoreOperation() {}
 
-function renderFrame({
-  board,
-  rectangles,
-  operatedArea,
-}: ShikakuMisplacedCountFrame) {
+function getCellBoxStyle(cellIndex: number) {
+  const { row, column } = getShikakuCellPosition(
+    misplacedCountBoard,
+    cellIndex,
+  );
+  return getRectangleBoxStyle(misplacedCountBoard, {
+    top: row,
+    left: column,
+    height: 1,
+    width: 1,
+  });
+}
+
+function renderFrame({ rectangles, pressedCell }: ShikakuMisplacedCountFrame) {
   return (
     <span
       inert
-      className={cn("block shrink-0", shikakuFlowCellClassName)}
-      style={getShikakuFigureBoxStyle(board)}
+      className={cn(
+        "block shrink-0 [clip-path:inset(0)]",
+        shikakuFlowCellClassName,
+      )}
+      style={getShikakuFlowFrameStyle(misplacedCountBoard)}
     >
       <span className="relative block size-full">
         <ShikakuBoard
-          board={board}
+          board={misplacedCountBoard}
           rectangles={rectangles}
           interactionDisabled
           onDrawRectangle={ignoreOperation}
           onRemoveRectangle={ignoreOperation}
         />
-        {operatedArea && (
+        {pressedCell !== null && (
           <span
-            data-operated-area=""
-            className="absolute border-2 border-white outline-2 outline-black/70"
-            style={getRectangleBoxStyle(board, operatedArea)}
+            data-pressed-cell={pressedCell}
+            className="absolute border-2 border-white"
+            style={getCellBoxStyle(pressedCell)}
           />
         )}
       </span>
@@ -47,22 +63,21 @@ function renderFrame({
 }
 
 const figures = misplacedCountFlows.map((flow) => ({
-  flow,
-  figure: playShikakuMisplacedCountFlow(flow),
+  caption: flow.caption,
+  ...playShikakuMisplacedCountFlow(flow),
 }));
 
 export function MisplacedCountFlows() {
   return (
     <HowToPlayFlowFigures
       renderFrame={renderFrame}
-      figures={figures.map(({ flow, figure }) => ({
-        frames: figure.frames,
-        steps: [flow.move.step],
-        returnStep: flow.returnMove?.step,
-        caption: flow.caption,
+      figures={figures.map(({ frames, steps, caption, misplacedCount }) => ({
+        frames,
+        steps,
+        caption,
         count: {
           label: SHIKAKU_MISPLACED_RECTANGLE_LABEL,
-          value: `${figure.misplacedCount}回`,
+          value: `${misplacedCount}回`,
         },
       }))}
     />

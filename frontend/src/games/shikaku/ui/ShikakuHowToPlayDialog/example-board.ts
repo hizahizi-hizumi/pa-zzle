@@ -91,6 +91,11 @@ const incomplete = {
   label: "",
 } as const satisfies ShikakuExampleJudgment;
 
+const solved = {
+  verdict: "allowed",
+  label: "余りなし",
+} as const satisfies ShikakuExampleJudgment;
+
 function describeAllowed(
   rule: Exclude<ShikakuExampleRule, "cover" | "placement">,
   board: ShikakuBoard,
@@ -128,14 +133,17 @@ export function judgeShikakuExample(
       };
     case "cover":
       return isShikakuSolved(board, rectangles)
-        ? { verdict: "allowed", label: "余りなし" }
+        ? solved
         : {
             ...incomplete,
             ruleReason: `余り${countUncoveredCells({ board, rectangles })}マス`,
           };
     case "placement":
+      if (isShikakuSolved(board, rectangles)) {
+        return solved;
+      }
       return isEveryRectangleIn(rectangles, placementSolution)
-        ? { verdict: "allowed", label: "残りも切れる" }
-        : { verdict: "disallowed", label: "残りが切れない" };
+        ? { verdict: "allowed", label: "余りも切れる" }
+        : { verdict: "disallowed", label: "余りが切れない" };
   }
 }

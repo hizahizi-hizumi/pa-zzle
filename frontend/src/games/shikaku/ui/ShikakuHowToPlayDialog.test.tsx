@@ -55,10 +55,10 @@ describe("ShikakuHowToPlayDialog", () => {
     const rules = listHeadings(openTab("ルール"), 3);
 
     expect(rules).toEqual([
-      "数字と同じマスの数の四角に切ります。",
-      "どの四角にも数字を1つだけ入れます。",
+      "盤面を数字とマスの数が同じ四角に切り分けます。",
+      "全ての四角に数字が1つだけ入るように切り分けます。",
       "盤面を余りなく切り分けます。",
-      "銀紙に包まれても正しい場所とは限りません。",
+      "包み紙に包まれた四角でも場所が違うことがあります。",
     ]);
   });
 
@@ -81,25 +81,24 @@ describe("ShikakuHowToPlayDialog", () => {
       "数字が2つ",
       "余りなし",
       "途中",
-      "残りも切れる",
-      "残りが切れない",
+      "余りも切れる",
+      "余りが切れない",
     ]);
   });
 
-  test("操作のタブを、引き方・やり直し・キーボードのまとまりに分け、引く・重ねる・消すの順に言うこと", () => {
+  test("操作のタブを、引き方・やり直し・キーボードのまとまりに分け、引く・引くのをやめる・重ねる・消すの順に言うこと", () => {
     const panel = openTab("操作");
 
     const sections = listHeadings(panel, 3);
 
     expect(sections).toEqual(["四角の引き方", "やり直し", "キーボード"]);
     expect(listHeadings(panel, 4)).toEqual([
-      "端のマスから反対の端のマスまでなぞって離すと四角が引けます。",
-      "ほかの四角に重ねて引くと前の四角は消えます。",
+      "引きたい四角の角のマスから反対の角のマスまでなぞって離すと四角が引けます。",
+      "引くのをやめるときはなぞり始めたマスまで戻って離します。",
+      "引いてある四角に重ねて引くと重なった四角が消えます。",
       "四角を押すと消えます。",
     ]);
-    expect(panel.textContent).toContain(
-      "引くのをやめるときは始めのマスまで戻って離します。",
-    );
+    expect(panel.textContent).toContain("時間と置き違いは戻りません。");
   });
 
   test("採点のタブで、結果画面と同じ順と満点を示し、正確さの下がり方を score.ts の式から言うこと", () => {
@@ -112,7 +111,15 @@ describe("ShikakuHowToPlayDialog", () => {
       `速さ ${SHIKAKU_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      `四角の数と同じ回数置き違えると${calculateShikakuAccuracyScore(20, 20)}点です。`,
+      `四角が10個の問題なら1回で${calculateShikakuAccuracyScore(1, 10)}点・3回で${calculateShikakuAccuracyScore(3, 10)}点・10回で${calculateShikakuAccuracyScore(10, 10)}点です。`,
+    );
+  });
+
+  test("採点のタブで、待ったと盤面を戻すは、消した四角が置き違いになりうるが、押した回数では下がらないと言うこと", () => {
+    const text = openTab("採点").textContent;
+
+    expect(text).toContain(
+      "「待った」・「盤面を戻す」消した四角が完成した盤面に残っていなければ置き違いに数えます。押した回数では点は下がりません。",
     );
   });
 
@@ -122,9 +129,9 @@ describe("ShikakuHowToPlayDialog", () => {
       .map((figure) => figure.querySelector("figcaption")?.textContent);
 
     expect(captions).toEqual([
-      "包まれた四角を別の形に引き直す → 置き違い 1回",
-      "消してから同じ形に引く → 置き違い 0回",
-      "赤い四角を消す → 置き違い 0回",
+      "違う形で包まれて「待った」で戻す → 置き違い 1回",
+      "消してから同じ四角を引く → 置き違い 0回",
+      "赤い四角を引いて消す → 置き違い 0回",
     ]);
   });
 });

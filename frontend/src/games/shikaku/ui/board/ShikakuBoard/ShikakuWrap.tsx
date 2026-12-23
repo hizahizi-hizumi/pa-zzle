@@ -23,7 +23,7 @@ const FOLD_DEPTH = 18;
 const SHEEN_WIDTH = 20;
 const SHEEN_SLOPE = 0.5;
 
-/** 銀紙で包んだ姿。ふちの面、斜めの光の帯、短い辺で折り込んだ三角を、平らな面で重ねる。 */
+/** 包み紙で包んだ姿。ふちの面、斜めの光の帯、短い辺で折り込んだ三角を、平らな面で重ねる。 */
 export function ShikakuWrap({
   board,
   rectangle,

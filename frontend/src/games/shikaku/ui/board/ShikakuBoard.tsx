@@ -52,8 +52,8 @@ type ShikakuBoardProps = {
   onRemoveRectangle: (cellIndex: number) => void;
   /** 指のスクロールを、このマスから始まるときだけ止める。渡さないときは盤面の全体で止める。 */
   touchLockCells?: readonly number[];
-  /** 引く前の四角の、囲むマスの数が変わった。 */
-  onDraftResize?: () => void;
+  /** 引く前の四角の、終わりのマスが変わった。 */
+  onDraftResize?: (endCellIndex: number) => void;
   /** 四角を引き始めると、引くのをやめる手を渡す。引き終えるかやめると `null` を渡す。 */
   onDraftingChange?: (cancelDraft: (() => void) | null) => void;
 };
@@ -169,7 +169,7 @@ export function ShikakuBoard({
 
   function resizeDraft(startCellIndex: number, endCellIndex: number): void {
     setDraft({ startCellIndex, endCellIndex, cellSide: getCellSide() });
-    onDraftResize?.();
+    onDraftResize?.(endCellIndex);
   }
 
   function finishDraft(startCellIndex: number, endCellIndex: number): void {
@@ -416,7 +416,7 @@ export function ShikakuBoard({
           key={cellIndex}
           aria-hidden="true"
           data-touch-lock-cell={cellIndex}
-          className="absolute -translate-1/2 touch-none"
+          className="absolute -translate-1/2 cursor-crosshair touch-none"
           style={getTouchLockStyle(board, cellIndex)}
         />
       ))}
