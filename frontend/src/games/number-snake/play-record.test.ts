@@ -118,9 +118,10 @@ describe("restoreNumberSnakeRecordedResult", () => {
     });
 
     test("記録としては読み、結果画面は作り直さないこと", () => {
+      const readable = isNumberSnakePlayRecord(olderRecord);
       const restored = restoreNumberSnakeRecordedResult(olderRecord);
 
-      expect(isNumberSnakePlayRecord(olderRecord)).toBe(true);
+      expect(readable).toBe(true);
       expect(restored).toBeNull();
     });
   });

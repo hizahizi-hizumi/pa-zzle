@@ -164,9 +164,10 @@ describe("手を離した後", () => {
         pressNumber(number),
       ]),
     );
+    const ratio = getNumberSnakeTutorialProgressRatio(progress.boardState);
 
     expect(progress.phase).toBe("solved");
-    expect(getNumberSnakeTutorialProgressRatio(progress.boardState)).toBe(1);
+    expect(ratio).toBe(1);
   });
 
   test("ヒントは、選んでいる数字が決まるならそのマスと、前後の数字を返すこと", () => {

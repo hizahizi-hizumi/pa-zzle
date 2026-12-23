@@ -1,11 +1,10 @@
 import { renderHook } from "@testing-library/react";
-
 import type { NumberSnakeOperation } from "@/games/number-snake/play/use-number-snake-play";
 import {
-  CLEAR_BEAD_PEAK_MS,
-  CLEAR_FINISH_OFFSET_MS,
-  CLEAR_TRAVEL_MS,
-} from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
+  NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
+  NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
+  NUMBER_SNAKE_CLEAR_TRAVEL_MS,
+} from "@/games/number-snake/ui/board/board-motion-timing";
 import {
   _private,
   useNumberSnakeSoundEffects,
@@ -104,17 +103,17 @@ describe("useNumberSnakeSoundEffects", () => {
       expect(sounds).toHaveLength(CLEAR_LINK_SOUND_LIMIT + 1);
       expect(sounds[0]).toEqual({
         name: "linked",
-        delayMs: CLEAR_BEAD_PEAK_MS,
+        delayMs: NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
         playbackRate: 1,
       });
       expect(sounds.at(-2)).toEqual({
         name: "linked",
-        delayMs: CLEAR_TRAVEL_MS + CLEAR_BEAD_PEAK_MS,
+        delayMs: NUMBER_SNAKE_CLEAR_TRAVEL_MS + NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
         playbackRate: 2 ** (CLEAR_LINK_RISE_SEMITONES / 12),
       });
       expect(sounds.at(-1)).toEqual({
         name: "cleared-chord",
-        delayMs: CLEAR_FINISH_OFFSET_MS,
+        delayMs: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
         playbackRate: undefined,
       });
     });

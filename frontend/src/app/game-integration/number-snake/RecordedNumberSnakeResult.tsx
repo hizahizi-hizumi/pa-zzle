@@ -20,13 +20,12 @@ export function RecordedNumberSnakeResult(
 ) {
   const { screenProps, diagnostics } = useRecordedGameResult(
     props,
-    function createDiagnosticSnapshot(buildRevision) {
-      return createNumberSnakeDiagnosticSnapshot({
+    (buildRevision) =>
+      createNumberSnakeDiagnosticSnapshot({
         difficulty: props.difficulty,
         problemIdentity: props.problemIdentity,
         buildRevision,
-      });
-    },
+      }),
   );
 
   return (

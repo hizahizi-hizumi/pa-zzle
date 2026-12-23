@@ -1,13 +1,13 @@
 import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import type { NumberSnakeLink } from "@/games/number-snake/puzzle/rules";
 import { getCellCenter } from "@/games/number-snake/ui/board/board-geometry";
+import {
+  NUMBER_SNAKE_CORD_PULL_MS,
+  NUMBER_SNAKE_CORD_TUG_PEAK_OFFSET,
+} from "@/games/number-snake/ui/board/board-motion-timing";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const SETTLE_MS = 180;
-const CORD_PULL_MS = 200;
-const CORD_TUG_PEAK_OFFSET = 0.4;
-/** 置いてから、つながった相手の玉がいちばん引かれるまで。 */
-export const CORD_TUG_PEAK_MS = CORD_PULL_MS * CORD_TUG_PEAK_OFFSET;
 
 /** つながった相手の玉が、置いた玉へ引かれる距離。玉の大きさを1とする。 */
 const TUG_DISTANCE = 0.07;
@@ -42,7 +42,10 @@ function getTugKeyframes(
   const y = (placed.y - neighbor.y) * TUG_DISTANCE * 100;
   return [
     { transform: "none" },
-    { transform: `translate(${x}%, ${y}%)`, offset: CORD_TUG_PEAK_OFFSET },
+    {
+      transform: `translate(${x}%, ${y}%)`,
+      offset: NUMBER_SNAKE_CORD_TUG_PEAK_OFFSET,
+    },
     { transform: "none" },
   ];
 }
@@ -85,7 +88,7 @@ export function animatePlacement(
       `[data-link="${link.number}"] line`,
     )) {
       line.animate?.(getCordKeyframes(startsAtPlaced), {
-        duration: CORD_PULL_MS,
+        duration: NUMBER_SNAKE_CORD_PULL_MS,
         easing: MOTION_EASING.enter,
       });
     }
@@ -105,7 +108,7 @@ export function animatePlacement(
     boardElement
       .querySelector(`[data-bead="${neighbor}"]`)
       ?.animate?.(getTugKeyframes(size, neighborCellIndex, placedCellIndex), {
-        duration: CORD_PULL_MS,
+        duration: NUMBER_SNAKE_CORD_PULL_MS,
         easing: MOTION_EASING.standard,
       });
   }

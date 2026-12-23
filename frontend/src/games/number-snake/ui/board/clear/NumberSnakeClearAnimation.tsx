@@ -1,4 +1,10 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
+import {
+  getNumberSnakeClearArrivalMs,
+  NUMBER_SNAKE_CLEAR_BEAD_MS,
+  NUMBER_SNAKE_CLEAR_BEAD_PEAK_OFFSET,
+  NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
+} from "@/games/number-snake/ui/board/board-motion-timing";
 
 import { numberSnakeTone } from "@/games/number-snake/ui/number-snake-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
@@ -9,21 +15,16 @@ type NumberSnakeClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 1の玉から最後の玉まで進む時間。広い盤面でも道をたどり終えるまでを長引かせない。 */
-export const CLEAR_TRAVEL_MS = 1_100;
-const CLEAR_BEAD_MS = 360;
-const CLEAR_BEAD_PEAK_OFFSET = 0.35;
-/** 道が着いてから、玉がいちばん持ち上がるまで。 */
-export const CLEAR_BEAD_PEAK_MS = CLEAR_BEAD_MS * CLEAR_BEAD_PEAK_OFFSET;
-/** 道をたどり終え、1本になった全体が持ち上がるまで。 */
-export const CLEAR_FINISH_OFFSET_MS = CLEAR_TRAVEL_MS + 180;
 const CLEAR_FINISH_MS = 420;
 const CLEAR_HOLD_MS = 320;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
 const beadKeyframes: Keyframe[] = [
   { transform: "none" },
-  { transform: "translateY(-6%) scale(1.2)", offset: CLEAR_BEAD_PEAK_OFFSET },
+  {
+    transform: "translateY(-6%) scale(1.2)",
+    offset: NUMBER_SNAKE_CLEAR_BEAD_PEAK_OFFSET,
+  },
   { transform: "none" },
 ];
 
@@ -32,11 +33,6 @@ const finishKeyframes: Keyframe[] = [
   { transform: "scale(1.1)", offset: 0.4 },
   { transform: "none" },
 ];
-
-/** 道の割合 `progress`（0〜1）に着く時刻。 */
-export function getClearArrivalMs(progress: number): number {
-  return progress * CLEAR_TRAVEL_MS;
-}
 
 function animateStrand(container: HTMLElement): Animation[] {
   const beads = Array.from(
@@ -51,13 +47,13 @@ function animateStrand(container: HTMLElement): Animation[] {
     const order = Number(bead.dataset.bead) - 1;
     return [
       bead.animate?.(beadKeyframes, {
-        duration: CLEAR_BEAD_MS,
-        delay: getClearArrivalMs(order / lastOrder),
+        duration: NUMBER_SNAKE_CLEAR_BEAD_MS,
+        delay: getNumberSnakeClearArrivalMs(order / lastOrder),
         easing: MOTION_EASING.celebrate,
       }),
       bead.animate?.(finishKeyframes, {
         duration: CLEAR_FINISH_MS,
-        delay: CLEAR_FINISH_OFFSET_MS,
+        delay: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
         easing: MOTION_EASING.celebrate,
         composite: "add",
       }),
@@ -71,8 +67,8 @@ function animateStrand(container: HTMLElement): Animation[] {
           { stroke: numberSnakeTone["cord-bright"] },
         ],
         {
-          duration: CLEAR_BEAD_MS / 2,
-          delay: getClearArrivalMs((index + 0.5) / lastOrder),
+          duration: NUMBER_SNAKE_CLEAR_BEAD_MS / 2,
+          delay: getNumberSnakeClearArrivalMs((index + 0.5) / lastOrder),
           easing: MOTION_EASING.enter,
           fill: "forwards",
         },

@@ -11,17 +11,20 @@ import { createProblemId } from "@/games/problem-id";
 const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("selectNumberSnakeProblemForDifficulty", () => {
-  test.each(difficulties)(
+  const cases = difficulties.map(
+    (difficulty) =>
+      [difficulty, listNumberSnakePoolProblemIds(difficulty)] as const,
+  );
+
+  test.each(cases)(
     "難易度 %s の問題集から問題を引くこと",
-    (difficulty) => {
+    (difficulty, problemIds) => {
       const { identity } = selectNumberSnakeProblemForDifficulty(
         difficulty,
         "seed",
       );
 
-      expect(listNumberSnakePoolProblemIds(difficulty)).toContain(
-        createProblemId(identity),
-      );
+      expect(problemIds).toContain(createProblemId(identity));
     },
   );
 });

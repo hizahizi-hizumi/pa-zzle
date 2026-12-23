@@ -4,11 +4,11 @@ import placedSoundUrl from "@/games/number-snake/assets/sounds/placed.flac";
 import removedSoundUrl from "@/games/number-snake/assets/sounds/removed.flac";
 import type { NumberSnakeOperation } from "@/games/number-snake/play/use-number-snake-play";
 import {
-  CLEAR_BEAD_PEAK_MS,
-  CLEAR_FINISH_OFFSET_MS,
-  getClearArrivalMs,
-} from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
-import { CORD_TUG_PEAK_MS } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
+  getNumberSnakeClearArrivalMs,
+  NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
+  NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
+  NUMBER_SNAKE_CORD_TUG_PEAK_MS,
+} from "@/games/number-snake/ui/board/board-motion-timing";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
@@ -55,7 +55,7 @@ function playOperationSound(operation: NumberSnakeOperation): void {
       { sound: placedSound, offsetMs: 0 },
       ...Array.from({ length: operation.connectionCount }, (_, index) => ({
         sound: linkedSound,
-        offsetMs: CORD_TUG_PEAK_MS + index * LINK_INTERVAL_MS,
+        offsetMs: NUMBER_SNAKE_CORD_TUG_PEAK_MS + index * LINK_INTERVAL_MS,
       })),
     ],
     { variation: REPEATED_SOUND_VARIATION },
@@ -77,12 +77,16 @@ export function useNumberSnakeSoundEffects(
       for (let index = 0; index < linkCount; index += 1) {
         const ratio = index / (linkCount - 1);
         playSound(linkedSound, {
-          delayMs: getClearArrivalMs(ratio) + CLEAR_BEAD_PEAK_MS,
+          delayMs:
+            getNumberSnakeClearArrivalMs(ratio) +
+            NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
           playbackRate: 2 ** ((ratio * CLEAR_LINK_RISE_SEMITONES) / 12),
           volume: CLEAR_LINK_VOLUME,
         });
       }
-      playSound(clearedChordSound, { delayMs: CLEAR_FINISH_OFFSET_MS });
+      playSound(clearedChordSound, {
+        delayMs: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
+      });
     },
     {
       // 動きを減らす設定では、つながった盤をそのまま見せるので、その姿に和音だけを添える。
