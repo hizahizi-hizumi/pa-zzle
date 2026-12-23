@@ -17,7 +17,7 @@ describe("getTentsCellAccessibleName", () => {
     ],
     [
       { square: "tree", placement: null, violations: ["blocked"] },
-      "1行2列 木 張る所が無い",
+      "1行2列 木 ふさがっている",
     ],
   ];
 
@@ -34,7 +34,7 @@ describe("getTentsCellAccessibleName", () => {
 describe("getTentsLineAccessibleName", () => {
   const cases = [
     ["row", "short", "3行目 テント2 足りない"],
-    ["column", "over", "3列目 テント2 多すぎる"],
+    ["column", "over", "3列目 テント2 数字より多い"],
   ] as const;
 
   test.each(cases)(

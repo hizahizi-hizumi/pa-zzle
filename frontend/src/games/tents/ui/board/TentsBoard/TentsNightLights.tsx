@@ -3,12 +3,14 @@ import { useId } from "react";
 import {
   getTentsBoardSpan,
   getTentsCellCenter,
+  type TentsLineNumbers,
 } from "@/games/tents/ui/board/board-geometry";
 import type { TentsClearLight } from "@/games/tents/ui/board/clear/clear-steps";
 import { getClearLightOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
 
 type TentsNightLightsProps = {
   size: number;
+  lineNumbers: TentsLineNumbers;
   lights: readonly TentsClearLight[];
 };
 
@@ -19,10 +21,14 @@ const PAIR_LINE_INSET = 0.36;
 const PAIR_DOT_INTERVAL = (1 - PAIR_LINE_INSET * 2) / 2 - 0.001;
 
 /** 日が暮れた盤面の、テントの明かりの広がりと、木とテントの組の点線。 */
-export function TentsNightLights({ size, lights }: TentsNightLightsProps) {
+export function TentsNightLights({
+  size,
+  lineNumbers,
+  lights,
+}: TentsNightLightsProps) {
   const glowId = useId();
   const cellAreaId = useId();
-  const span = getTentsBoardSpan(size);
+  const span = getTentsBoardSpan(size, lineNumbers);
   const cellAreaStart = span - size;
   return (
     <svg
@@ -45,8 +51,8 @@ export function TentsNightLights({ size, lights }: TentsNightLightsProps) {
         </clipPath>
       </defs>
       {lights.map(function renderLight(light) {
-        const tree = getTentsCellCenter(size, light.treeIndex);
-        const tent = getTentsCellCenter(size, light.tentIndex);
+        const tree = getTentsCellCenter(size, light.treeIndex, lineNumbers);
+        const tent = getTentsCellCenter(size, light.tentIndex, lineNumbers);
         const insetX = (tent.x - tree.x) * PAIR_LINE_INSET;
         const insetY = (tent.y - tree.y) * PAIR_LINE_INSET;
         const delayMs = getClearLightOffsetMs(light);

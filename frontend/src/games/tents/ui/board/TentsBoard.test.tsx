@@ -81,28 +81,15 @@ describe("TentsBoard", () => {
     expect(within(getBoard()).getAllByRole("button")).toHaveLength(9);
   });
 
-  test("画面を送る指を止める所を、盤面の全体・空き地だけ・無しから選べること", () => {
-    const lockedParts = (["board", "sweep-start", "none"] as const).map(
-      (touchScrollLock) => {
-        renderBoard({ touchScrollLock });
-        const parts = [
-          getBoard().classList.contains("touch-none"),
-          within(getBoard())
-            .getAllByRole("button")
-            .flatMap((cell, cellIndex) =>
-              cell.classList.contains("touch-none") ? [cellIndex] : [],
-            ),
-        ];
-        cleanup();
-        return parts;
-      },
-    );
+  test("画面を送れる盤面と言われたときだけ、触れた指で画面を送れること", () => {
+    const locked = [undefined, true].map((touchScrollable) => {
+      renderBoard({ touchScrollable });
+      const touchLocked = getBoard().classList.contains("touch-none");
+      cleanup();
+      return touchLocked;
+    });
 
-    expect(lockedParts).toEqual([
-      [true, []],
-      [false, [3, 4, 5, 8]],
-      [false, []],
-    ]);
+    expect(locked).toEqual([true, false]);
   });
 
   test("赤と数字の薄さを、操作の無い間は済んだ姿として、操作の後は待って出すこと", () => {
@@ -158,10 +145,10 @@ describe("TentsBoard", () => {
 
       expect(lines).toEqual([
         ["1列目 テント1 足りない", false, false],
-        ["2列目 テント1 ちょうど", false, true],
-        ["3列目 テント0 多すぎる", true, false],
-        ["1行目 テント1 多すぎる", true, false],
-        ["2行目 テント0 ちょうど", false, false],
+        ["2列目 テント1 数字どおり", false, true],
+        ["3列目 テント0 数字より多い", true, false],
+        ["1行目 テント1 数字より多い", true, false],
+        ["2行目 テント0 数字どおり", false, false],
         ["3行目 テント1 足りない", false, false],
       ]);
     });

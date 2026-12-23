@@ -57,11 +57,8 @@ type TentsBoardProps = {
   interactionDisabled: boolean;
   completed?: boolean;
   lineNumbers?: TentsLineNumbers;
-  /**
-   * 指で触れたときに画面を送らせない所。`board` は盤面の全体、`sweep-start` はなぞり始められる空き地だけ。
-   * `none` は、押すだけの盤面を、画面を送る指のじゃまにならないように置く所で使う。
-   */
-  touchScrollLock?: "board" | "sweep-start" | "none";
+  /** 盤面に触れた指で、画面を送れるようにする。なぞる所の無い、押すだけの盤面で使う。 */
+  touchScrollable?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
@@ -100,7 +97,7 @@ export function TentsBoard({
   interactionDisabled,
   completed = false,
   lineNumbers = "shown",
-  touchScrollLock = "board",
+  touchScrollable = false,
   cellOverlays,
   onCycleCell,
   onPlaceCell,
@@ -284,7 +281,7 @@ export function TentsBoard({
         // 盤面をなぞる間に、ページを送ったり、文字を選んだり、長押しのメニューを出したりさせない。
         className={cn(
           "relative isolate grid size-full select-none [-webkit-touch-callout:none]",
-          touchScrollLock === "board" && "touch-none",
+          !touchScrollable && "touch-none",
         )}
         style={
           {
@@ -323,11 +320,6 @@ export function TentsBoard({
               lanternDelayMs={lanternDelayByTent.get(cellIndex) ?? null}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
-              touchScrollLocked={
-                touchScrollLock === "sweep-start" &&
-                view.square === "ground" &&
-                view.placement === null
-              }
               overlay={cellOverlays?.get(cellIndex)}
               onElementChange={handleCellElementChange}
               onKeyPress={cycleForward}
@@ -340,7 +332,13 @@ export function TentsBoard({
           className="pointer-events-none z-1 border-2 border-(--camp-frame)"
           style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
         />
-        {completed && <TentsNightLights size={size} lights={clearLights} />}
+        {completed && (
+          <TentsNightLights
+            size={size}
+            lineNumbers={lineNumbers}
+            lights={clearLights}
+          />
+        )}
       </div>
     </div>
   );

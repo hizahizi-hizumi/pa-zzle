@@ -3,7 +3,6 @@ import { type ReactNode, useCallback } from "react";
 import type { TentsCellView } from "@/games/tents/session/session";
 import { getTentsCellAccessibleName } from "@/games/tents/ui/board/accessible-name";
 import { TentsCellFace } from "@/games/tents/ui/board/TentsCellFace";
-import { cn } from "@/lib/utils";
 
 export const TENTS_CELL_INDEX_ATTRIBUTE = "data-cell-index";
 
@@ -15,7 +14,6 @@ type TentsCellProps = {
   lanternDelayMs: number | null;
   disabled: boolean;
   focusable: boolean;
-  touchScrollLocked: boolean;
   /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
   onElementChange: (
@@ -34,7 +32,6 @@ export function TentsCell({
   lanternDelayMs,
   disabled,
   focusable,
-  touchScrollLocked,
   overlay,
   onElementChange,
   onKeyPress,
@@ -63,10 +60,7 @@ export function TentsCell({
       onFocus={() => onFocus(cellIndex)}
       {...{ [TENTS_CELL_INDEX_ATTRIBUTE]: cellIndex }}
       data-violated={view.violations.length > 0 || undefined}
-      className={cn(
-        "group relative min-h-0 min-w-0 outline-none disabled:cursor-default aria-disabled:cursor-default",
-        touchScrollLocked && "touch-none",
-      )}
+      className="group relative min-h-0 min-w-0 outline-none disabled:cursor-default aria-disabled:cursor-default"
       // 盤面の外の数字の列と行の分だけ、1つずらして置く。
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >

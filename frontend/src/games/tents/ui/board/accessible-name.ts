@@ -16,14 +16,14 @@ const violationNames = {
   touching: "くっついている",
   treeless: "隣に木が無い",
   "same-tree": "同じ木にテントが2つ以上ある",
-  blocked: "張る所が無い",
+  blocked: "ふさがっている",
   unpairable: "テントが足りない",
 } as const satisfies Record<TentsCellViolation, string>;
 
 const lineStateNames = {
   short: "足りない",
-  exact: "ちょうど",
-  over: "多すぎる",
+  exact: "数字どおり",
+  over: "数字より多い",
 } as const satisfies Record<TentsLineView["state"], string>;
 
 function getContentName({ square, placement }: TentsCellView): string {
