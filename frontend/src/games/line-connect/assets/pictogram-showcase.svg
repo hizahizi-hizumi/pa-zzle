@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="線つなぎパズル">
+  <path d="M26 26H94V60" fill="none" stroke="#be5594" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 60H60V94H94" fill="none" stroke="#2c77e8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#be5594">
+    <circle cx="26" cy="26" r="12"/>
+    <circle cx="94" cy="60" r="12"/>
+  </g>
+  <g fill="#2c77e8">
+    <circle cx="26" cy="60" r="12"/>
+    <circle cx="94" cy="94" r="12"/>
+  </g>
+</svg>

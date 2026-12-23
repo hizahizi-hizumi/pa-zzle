@@ -1,0 +1,299 @@
+import {
+  assertLineConnectProblem,
+  type LineConnectProblem,
+} from "@/games/line-connect/problem/problem";
+import type { LineConnectDirection } from "@/games/line-connect/puzzle/board";
+import {
+  beginLineConnectStroke,
+  cancelLineConnectStroke,
+  createLineConnectDrawing,
+  endLineConnectStroke,
+  type LineConnectBlockedStep,
+  type LineConnectDrawing,
+  type LineConnectDrawingChange,
+  moveLineConnectSelection,
+  releaseLineConnectSelection,
+  replaceLineConnectLines,
+  traceLineConnectStroke,
+} from "@/games/line-connect/puzzle/drawing";
+import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
+import {
+  haveSameLineConnectCells,
+  isLineConnectPathConnected,
+  type LineConnectLines,
+} from "@/games/line-connect/puzzle/state";
+import type { LineConnectTraceStep } from "@/games/line-connect/puzzle/transitions";
+import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
+
+export type LineConnectSession = GameSession<
+  LineConnectProblem,
+  LineConnectDrawing
+> & {
+  /** つなぎ終えた線を、別の道筋でつなぎ直した回数。 */
+  rerouteCount: number;
+  /**
+   * 線の番号の順に、最後につなぎ終えたときの道筋。まだつないでいない線は `null`。
+   * どの操作で線を消した後でも、別の道筋かを比べられるように、線が消えても残す。
+   */
+  connectedRoutes: readonly (readonly number[] | null)[];
+  undoCount: number;
+  restartCount: number;
+  /** 線が変わった操作の数。押してから離すまでを1回と数える。 */
+  inputCount: number;
+  history: readonly LineConnectLines[];
+};
+
+export type LineConnectSessionResult = {
+  elapsedMs: number;
+  rerouteCount: number;
+  undoCount: number;
+  restartCount: number;
+  inputCount: number;
+};
+
+export type LineConnectSessionChange = {
+  session: LineConnectSession;
+  blockedStep: LineConnectBlockedStep | null;
+};
+
+export function createLineConnectSession(
+  problem: LineConnectProblem,
+  startedAt: number,
+): LineConnectSession {
+  assertLineConnectProblem(problem);
+  return {
+    status: "playing",
+    problem,
+    puzzleState: createLineConnectDrawing(problem.board),
+    startedAt,
+    clearedAt: null,
+    rerouteCount: 0,
+    connectedRoutes: problem.board.pairs.map(() => null),
+    undoCount: 0,
+    restartCount: 0,
+    inputCount: 0,
+    history: [],
+  };
+}
+
+/** つなぎ終えた線の道筋を、どちらの丸から引いても同じ向きにそろえる。つないでいない線は `null`。 */
+function getConnectedRoute(
+  { problem: { board } }: LineConnectSession,
+  lines: LineConnectLines,
+  line: number,
+): readonly number[] | null {
+  const path = lines[line]!;
+  if (!isLineConnectPathConnected(board, line, path)) {
+    return null;
+  }
+  return path[0] === board.pairs[line]![0] ? path : path.toReversed();
+}
+
+function rememberConnectedRoutes(
+  session: LineConnectSession,
+  lines: LineConnectLines,
+): LineConnectSession["connectedRoutes"] {
+  return session.connectedRoutes.map(
+    (previous, line) => getConnectedRoute(session, lines, line) ?? previous,
+  );
+}
+
+function countReroutes(
+  session: LineConnectSession,
+  lines: LineConnectLines,
+): number {
+  return session.connectedRoutes.filter(function isRerouted(previous, line) {
+    const route = getConnectedRoute(session, lines, line);
+    return (
+      previous !== null &&
+      route !== null &&
+      !haveSameLineConnectCells(previous, route)
+    );
+  }).length;
+}
+
+function applyDrawing(
+  session: LineConnectSession,
+  drawing: LineConnectDrawing,
+  operatedAt: number,
+): LineConnectSession {
+  const { problem, puzzleState } = session;
+  if (drawing === puzzleState) {
+    return session;
+  }
+  const { lines } = drawing;
+  if (lines === puzzleState.lines) {
+    return { ...session, puzzleState: drawing };
+  }
+  const applied = {
+    ...session,
+    rerouteCount: session.rerouteCount + countReroutes(session, lines),
+    connectedRoutes: rememberConnectedRoutes(session, lines),
+    puzzleState: drawing,
+    history: [...session.history, puzzleState.lines],
+    inputCount: session.inputCount + 1,
+  };
+  return isLineConnectSolved(problem.board, lines)
+    ? { ...applied, status: "cleared", clearedAt: operatedAt }
+    : applied;
+}
+
+function applyDrawingChange(
+  session: LineConnectSession,
+  { drawing, blockedStep }: LineConnectDrawingChange,
+  operatedAt: number,
+): LineConnectSessionChange {
+  return { session: applyDrawing(session, drawing, operatedAt), blockedStep };
+}
+
+export function beginLineConnectSessionStroke(
+  session: LineConnectSession,
+  cell: number,
+  operatedAt: number,
+): LineConnectSession {
+  return session.status === "playing"
+    ? applyDrawing(
+        session,
+        beginLineConnectStroke(
+          session.problem.board,
+          session.puzzleState,
+          cell,
+        ),
+        operatedAt,
+      )
+    : session;
+}
+
+export function traceLineConnectSessionStroke(
+  session: LineConnectSession,
+  step: LineConnectTraceStep,
+  operatedAt: number,
+): LineConnectSessionChange {
+  return session.status === "playing"
+    ? applyDrawingChange(
+        session,
+        traceLineConnectStroke(
+          session.problem.board,
+          session.puzzleState,
+          step,
+        ),
+        operatedAt,
+      )
+    : { session, blockedStep: null };
+}
+
+export function endLineConnectSessionStroke(
+  session: LineConnectSession,
+  operatedAt: number,
+): LineConnectSession {
+  return session.status === "playing"
+    ? applyDrawing(
+        session,
+        endLineConnectStroke(session.problem.board, session.puzzleState),
+        operatedAt,
+      )
+    : session;
+}
+
+export function cancelLineConnectSessionStroke(
+  session: LineConnectSession,
+): LineConnectSession {
+  const puzzleState = cancelLineConnectStroke(session.puzzleState);
+  return puzzleState === session.puzzleState
+    ? session
+    : { ...session, puzzleState };
+}
+
+export function moveLineConnectSessionSelection(
+  session: LineConnectSession,
+  direction: LineConnectDirection,
+  operatedAt: number,
+): LineConnectSessionChange {
+  return session.status === "playing"
+    ? applyDrawingChange(
+        session,
+        moveLineConnectSelection(
+          session.problem.board,
+          session.puzzleState,
+          direction,
+        ),
+        operatedAt,
+      )
+    : { session, blockedStep: null };
+}
+
+export function releaseLineConnectSessionSelection(
+  session: LineConnectSession,
+): LineConnectSession {
+  const puzzleState = releaseLineConnectSelection(session.puzzleState);
+  return puzzleState === session.puzzleState
+    ? session
+    : { ...session, puzzleState };
+}
+
+export function canUndoLineConnectSession({
+  status,
+  history,
+}: LineConnectSession): boolean {
+  return status === "playing" && history.length > 0;
+}
+
+export function undoLineConnectSession(
+  session: LineConnectSession,
+): LineConnectSession {
+  const previous = session.history.at(-1);
+  if (previous === undefined || !canUndoLineConnectSession(session)) {
+    return session;
+  }
+  return {
+    ...session,
+    puzzleState: replaceLineConnectLines(
+      session.problem.board,
+      session.puzzleState,
+      previous,
+    ),
+    // 待ったで戻した道筋は、つなぎ直したことに数えず、次に比べる元にする。
+    connectedRoutes: rememberConnectedRoutes(session, previous),
+    history: session.history.slice(0, -1),
+    undoCount: session.undoCount + 1,
+  };
+}
+
+export function canRestartLineConnectSession({
+  status,
+  puzzleState,
+}: LineConnectSession): boolean {
+  return (
+    status === "playing" && puzzleState.lines.some((path) => path.length > 0)
+  );
+}
+
+export function restartLineConnectSession(
+  session: LineConnectSession,
+): LineConnectSession {
+  if (!canRestartLineConnectSession(session)) {
+    return session;
+  }
+  return {
+    ...session,
+    puzzleState: createLineConnectDrawing(session.problem.board),
+    history: [],
+    restartCount: session.restartCount + 1,
+  };
+}
+
+export function getLineConnectSessionResult(
+  session: LineConnectSession,
+): LineConnectSessionResult | null {
+  const elapsedMs = getClearedSessionElapsedMs(session);
+  if (elapsedMs === null) {
+    return null;
+  }
+  return {
+    elapsedMs,
+    rerouteCount: session.rerouteCount,
+    undoCount: session.undoCount,
+    restartCount: session.restartCount,
+    inputCount: session.inputCount,
+  };
+}

@@ -1,0 +1,182 @@
+import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
+import {
+  _private,
+  countLineConnectTutorialConnectedLines,
+  getLineConnectTutorialMarkedCells,
+  type LineConnectTutorialAction,
+  type LineConnectTutorialBoardState,
+  type LineConnectTutorialRuleId,
+  lineConnectTutorial,
+  lineConnectTutorialBoard,
+} from "@/games/line-connect/tutorial/tutorial";
+import {
+  finishTutorialIntro,
+  getTutorialMessage,
+  getTutorialSituation,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
+
+type Progress = TutorialProgress<
+  LineConnectTutorialRuleId,
+  LineConnectTutorialBoardState
+>;
+
+const { solution } = _private;
+
+// 0  1  2  3
+// 4  5  6  7
+// 8  9 10 11
+// 12 13 14 15
+const playing = finishTutorialIntro(startTutorial(lineConnectTutorial));
+
+function perform(
+  progress: Progress,
+  actions: readonly LineConnectTutorialAction[],
+): Progress {
+  return actions.reduce(
+    (current, action) =>
+      performTutorialAction(lineConnectTutorial, current, action),
+    progress,
+  );
+}
+
+function drag(
+  progress: Progress,
+  [pressed, ...rest]: readonly number[],
+): Progress {
+  return perform(progress, [
+    { type: "begin", cell: pressed! },
+    ...rest.map(
+      (to, index): LineConnectTutorialAction => ({
+        type: "trace",
+        step: {
+          from: index === 0 ? pressed! : rest[index - 1]!,
+          to,
+          horizontalFirst: true,
+        },
+      }),
+    ),
+    { type: "end" },
+  ]);
+}
+
+function getMarkedCells(progress: Progress): number[] {
+  return getLineConnectTutorialMarkedCells(
+    getTutorialSituation(lineConnectTutorial, progress),
+    progress.boardState,
+  );
+}
+
+const secondStep = drag(playing, solution[0]!);
+const free = drag(secondStep, solution[2]!);
+
+describe("lineConnectTutorial", () => {
+  test("ゴールの盤面が決まりを全部満たすこと", () => {
+    const { drawing } = lineConnectTutorial.goal();
+
+    expect(isLineConnectSolved(lineConnectTutorialBoard, drawing.lines)).toBe(
+      true,
+    );
+  });
+
+  test("手順どおりに1本ずつつなぐと、次の手順、残りの線、完成へ進むこと", () => {
+    const solved = drag(free, solution[1]!);
+
+    expect(secondStep.stepIndex).toBe(1);
+    expect(free.stepIndex).toBe(2);
+    expect(solved.phase).toBe("solved");
+  });
+
+  const acceptedCases = [
+    ["相手の丸から反対向きに引いた線", solution[0]!.toReversed(), 1],
+    ["途中で指を離した線", solution[0]!.slice(0, 3), 0],
+  ] as const;
+
+  test.each(acceptedCases)("%sを受けること", (_, cells, expectedStepIndex) => {
+    const progress = drag(playing, cells);
+
+    expect(progress.boardState.drawing.lines[0]?.length).toBe(cells.length);
+    expect(progress.stepIndex).toBe(expectedStepIndex);
+  });
+
+  test("途中で離した線を、矢印の向きへ1マスずつ延ばして手順を終えられること", () => {
+    const progress = perform(drag(playing, solution[0]!.slice(0, 4)), [
+      { type: "move", direction: "down" },
+      { type: "move", direction: "down" },
+    ]);
+
+    expect(progress.stepIndex).toBe(1);
+  });
+
+  const ignoredCases = [
+    ["手順でない線の丸", playing, [7, 6, 5]],
+    ["何も無いマス", playing, [5, 6]],
+    ["つなぎ終えた線", secondStep, [0, 4]],
+  ] as const;
+
+  test.each(ignoredCases)(
+    "手順の間に%sから引いても、盤面を変えないこと",
+    (_, progress, cells) => {
+      const after = drag(progress, cells);
+
+      expect(after.boardState).toBe(progress.boardState);
+    },
+  );
+
+  test("近道でつなごうとしても、手順の線をつなげないこと", () => {
+    const after = drag(secondStep, [10, 11]);
+
+    expect(after.stepIndex).toBe(1);
+    expect(after.boardState.drawing.lines[2]).toEqual([]);
+  });
+
+  test("残りの線を引く間にマスを余らせて全部つなぐと、余ったことを伝えること", () => {
+    const leftover = drag(drag(free, solution[1]!.slice(0, 5)), [10, 11]);
+    const connected = drag(leftover, solution[1]!);
+    const message = getTutorialMessage(lineConnectTutorial, connected, {
+      entry: "home",
+      violationSettled: true,
+    });
+
+    expect(connected.phase).toBe("playing");
+    expect(message.headline).toBe("空いたマスが残っています");
+  });
+
+  test("ほかの丸へ入ろうとすると、そのマスを知らせ、続けると別の知らせにすること", () => {
+    const first = drag(free, [7, 11]);
+    const second = drag(first, [7, 11]);
+
+    expect(first.boardState.blockedStep).toEqual({ id: 1, cell: 11 });
+    expect(second.boardState.blockedStep).toEqual({ id: 2, cell: 11 });
+  });
+});
+
+describe("getLineConnectTutorialMarkedCells", () => {
+  const cases = [
+    ["始めの手順", playing, solution[0]],
+    [
+      "線を途中まで引いた手順",
+      drag(playing, solution[0]!.slice(0, 3)),
+      solution[0]!.slice(3),
+    ],
+    ["残りの線を引く間", free, []],
+  ] as const;
+
+  test.each(cases)("%sに印を付けるマスを返すこと", (_, progress, expected) => {
+    const cells = getMarkedCells(progress);
+
+    expect(cells).toEqual(expected);
+  });
+});
+
+describe("countLineConnectTutorialConnectedLines", () => {
+  test("つなぎ終えた線だけを数えること", () => {
+    const count = countLineConnectTutorialConnectedLines(
+      drag(secondStep, solution[2]!.slice(0, 2)).boardState,
+    );
+
+    expect(count).toBe(1);
+  });
+});

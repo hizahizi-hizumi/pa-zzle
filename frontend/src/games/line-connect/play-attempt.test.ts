@@ -1,0 +1,33 @@
+import { createLineConnectPlayAttemptProgress } from "@/games/line-connect/play-attempt";
+import { selectLineConnectProblemForDifficulty } from "@/games/line-connect/problem-selection";
+import { createLineConnectSession } from "@/games/line-connect/session/session";
+
+const { problem } = selectLineConnectProblemForDifficulty("1", "attempt");
+const session = {
+  ...createLineConnectSession(problem, 1_000),
+  puzzleState: {
+    lines: [[0, 5], [1, 2, 3, 4, 9], [], []],
+    stroke: null,
+    selection: null,
+  },
+  rerouteCount: 1,
+  undoCount: 2,
+  restartCount: 3,
+  inputCount: 9,
+};
+
+describe("createLineConnectPlayAttemptProgress", () => {
+  test("離れた時点までの時間・つないだ線・計数を進み具合にすること", () => {
+    const progress = createLineConnectPlayAttemptProgress(session, 41_000);
+
+    expect(progress).toEqual({
+      elapsedMs: 40_000,
+      connectedLineCount: 1,
+      lineCount: 4,
+      rerouteCount: 1,
+      undoCount: 2,
+      restartCount: 3,
+      inputCount: 9,
+    });
+  });
+});
