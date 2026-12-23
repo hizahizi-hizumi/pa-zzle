@@ -2,7 +2,7 @@ import { gameCatalog } from "@/app/game-integration/game-catalog";
 import { findGameGuide } from "@/app/game-integration/game-guide";
 
 describe("findGameGuide", () => {
-  // ことば当てはチュートリアルを持たない。
+  // ことば当てのチュートリアルは、まだ作られていない。登録したら除外を外す。
   const gameIds = gameCatalog
     .map(({ id }) => id)
     .filter((id) => id !== "kotoba-ate");
