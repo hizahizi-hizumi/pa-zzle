@@ -351,6 +351,45 @@ describe("endLineConnectStroke", () => {
       },
     );
 
+    describe("つながった線を途中で分けて、延ばした側の丸の隣まで来た場合", () => {
+      // 0  1  2
+      // 3  4  5
+      const smallBoard = parseLineConnectBoard(["A..", "..A"]);
+      const split: LineConnectDrawing = {
+        lines: [
+          [
+            [0, 3],
+            [5, 4, 1, 2],
+          ],
+        ],
+        bastings: [],
+        stroke: null,
+        selectedCell: 2,
+        split: { line: 0, cell: 4 },
+      };
+
+      test("その丸を押すと、分けたもう一方の側とつながること", () => {
+        const { drawing: ended } = endLineConnectStroke(
+          smallBoard,
+          trace(split, [5], smallBoard),
+        );
+
+        expect(ended.lines).toEqual([
+          createConnectedLineConnectLine([0, 3, 4, 1, 2, 5]),
+        ]);
+      });
+
+      test("分けた所が無ければ、つながずに丸を選ぶこと", () => {
+        const { split: _split, ...unsplit } = split;
+        const { drawing: ended } = endLineConnectStroke(
+          smallBoard,
+          trace(unsplit, [5], smallBoard),
+        );
+
+        expect(ended).toEqual({ ...unsplit, selectedCell: 5 });
+      });
+    });
+
     test("指が別のマスへ動いてから離すと、線が変わらなくてもつながないこと", () => {
       const wandered = traceLineConnectStroke(board, trace(adjacentTips, [2]), {
         from: 11,

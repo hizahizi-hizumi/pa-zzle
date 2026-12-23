@@ -369,6 +369,7 @@ function findSideTip(
 
 /**
  * 選んだ先端の隣にある、同じ組のもう一方の先端を押しただけで離したときの、つながった姿。
+ * つながった線を途中で分けて延ばした先端なら、延ばした側の丸を押しても、分けたもう一方の側とつながる。
  * 押したときにつなぐと、そこから引き始められないので、離してから決める。
  */
 function joinPressedSide(
@@ -376,7 +377,7 @@ function joinPressedSide(
   drawing: LineConnectDrawing,
   pressedCell: number,
 ): LineConnectDrawing | null {
-  const { lines, selectedCell } = drawing;
+  const { lines, selectedCell, split } = drawing;
   if (selectedCell === null) {
     return null;
   }
@@ -385,12 +386,21 @@ function joinPressedSide(
     grip === null ||
     findLineConnectRoute(board, lines, grip.line) !== null ||
     selectedCell !== findSideTip(board, lines, grip) ||
-    pressedCell !== grip.otherPath.at(-1) ||
-    !areLineConnectCellsAdjacent(board, selectedCell, pressedCell)
+    !areLineConnectCellsAdjacent(board, selectedCell, pressedCell) ||
+    (pressedCell !== grip.otherPath.at(-1) &&
+      (split?.line !== grip.line || pressedCell !== grip.path[0]))
   ) {
     return null;
   }
-  return advanceSelection(board, drawing, selectedCell, pressedCell).drawing;
+  const joined = advanceSelection(
+    board,
+    drawing,
+    selectedCell,
+    pressedCell,
+  ).drawing;
+  return findLineConnectRoute(board, joined.lines, grip.line) === null
+    ? null
+    : joined;
 }
 
 /** `cell` で握り終えた糸を、続けて延ばせるように選ぶマス。空いたマスなら、選ぶ糸が無いので `null`。 */
