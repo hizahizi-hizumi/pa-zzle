@@ -15,6 +15,7 @@ import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { usePalette } from "@/games/kotoba-ate/ui/prototype/concept";
 import { ConceptSwitch } from "@/games/kotoba-ate/ui/prototype/ConceptSwitch";
+import { useSlideIntoPlace } from "@/games/kotoba-ate/ui/prototype/use-slide-into-place";
 import {
   useRecall,
   useSlots,
@@ -26,7 +27,7 @@ import {
 } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import "@/games/kotoba-ate/ui/prototype/recall.css";
 
-const WORD_READ_MS = 2_300;
+const WORD_READ_MS = 3_000;
 
 function Kana({ kana, className }: { kana: string; className?: string }) {
   return (
@@ -84,6 +85,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
   const ended = exhausted && !recall.animating;
   const cursor = recall.animating || disabled ? null : slots.cursor;
   const missing = slots.word.filter((kana) => kana === null).length;
+  const floatingRef = useSlideIntoPlace(recall.floating.join());
   usePrepareRecallSounds();
 
   function shake() {
@@ -275,7 +277,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
             })}
           </div>
 
-          <div className="rc-floating">
+          <div className="rc-floating" ref={floatingRef}>
             {recall.floating.map((kana, order) => {
               const at = unused.indexOf(kana);
               if (at >= 0) {
@@ -284,13 +286,12 @@ export function RecallPlay(props: KotobaAtePlayProps) {
               return (
                 <button
                   type="button"
-                  key={`${kana}${order}`}
+                  key={`${kana}${recall.floating.slice(0, order).filter((other) => other === kana).length}`}
                   className="rc-float"
                   data-used={at >= 0 || undefined}
                   disabled={disabled}
                   aria-label={`${kana} 答えのどこかに入る`}
                   onClick={() => input.pressKana(kana)}
-                  style={{ "--i": order } as React.CSSProperties}
                 >
                   <Kana kana={kana} />
                 </button>
@@ -307,17 +308,26 @@ export function RecallPlay(props: KotobaAtePlayProps) {
             onPointerDown={recall.finishReveal}
           >
             {solved && !recall.animating ? (
-              <div className="rc-answer">
-                <span className="rc-ruby">{latest.word}</span>
-                <span
-                  className="rc-spelling"
-                  style={
-                    { "--n": answerSpelling.length } as React.CSSProperties
-                  }
-                >
-                  {answerSpelling}
+              <>
+                <span className="rc-last" aria-hidden="true">
+                  {[...latest.word].map((kana, index) => (
+                    <span key={`${index}${kana}`} className="rc-slot">
+                      <Kana className="rc-kana" kana={kana} />
+                    </span>
+                  ))}
                 </span>
-              </div>
+                <div className="rc-answer">
+                  <span className="rc-ruby">{latest.word}</span>
+                  <span
+                    className="rc-spelling"
+                    style={
+                      { "--n": answerSpelling.length } as React.CSSProperties
+                    }
+                  >
+                    {answerSpelling}
+                  </span>
+                </div>
+              </>
             ) : (
               slots.word.map((slot, index) => {
                 if (recall.animating) {
@@ -327,6 +337,10 @@ export function RecallPlay(props: KotobaAtePlayProps) {
                       key={`r${latestSubmissionId}${index}`}
                       className="rc-slot"
                       data-reply={back ? latest.marks[index] : "waiting"}
+                      data-known={
+                        recall.priorKnown[index] === latest.word[index] ||
+                        undefined
+                      }
                     >
                       <i className="rc-hole" />
                       <Kana className="rc-kana" kana={latest.word[index]!} />

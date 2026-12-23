@@ -147,6 +147,11 @@ export function useRecall({
     known: useMemo(() => collectKnown(revealed), [revealed]),
     /** 返事を出し終えたときに分かっている字。返事の途中に打った字の場所は、これで決める。 */
     settledKnown: useMemo(() => collectKnown(markedWords), [markedWords]),
+    /** 今の返事が来る前から分かっていた字。返事を待つ間も、分かったままに見せる。 */
+    priorKnown: useMemo(
+      () => collectKnown(markedWords.slice(0, -1)),
+      [markedWords],
+    ),
     floating: useMemo(() => collectFloating(revealed), [revealed]),
     kanaMarks: useMemo(() => collectKotobaAteKanaMarks(revealed), [revealed]),
     finishReveal,
