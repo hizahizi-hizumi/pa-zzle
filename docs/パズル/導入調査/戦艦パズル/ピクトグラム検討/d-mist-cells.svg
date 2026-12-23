@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="戦艦パズル">
+  <rect x="25.5" y="75.5" width="19" height="19" rx="3" fill="var(--game-pictogram-soft)"/>
+  <rect x="50.5" y="75.5" width="19" height="19" rx="3" fill="var(--game-pictogram-soft)"/>
+  <rect x="75.5" y="75.5" width="19" height="19" rx="3" fill="var(--game-pictogram-soft)"/>
+  <rect x="75.5" y="25.5" width="19" height="19" rx="3" fill="var(--game-pictogram-soft)"/>
+  <path fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M26 59C31.355 52.88 37.067 50.5 43.85 50.5L76.15 50.5C82.933 50.5 88.645 52.88 94 59C88.645 65.12 82.933 67.5 76.15 67.5L43.85 67.5C37.067 67.5 31.355 65.12 26 59Z"/><path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" d="M48 50.5L48 67.5M72 50.5L72 67.5"/>
+  <rect x="20" y="20" width="80" height="80" rx="3" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>

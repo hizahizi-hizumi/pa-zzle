@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="戦艦パズル">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" d="M46.7 22V98M73.3 22V98M46.7 46.7H73.3M46.7 73.3H98"/>
+  <path fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M33.4 27C27.28 32.355 24.9 38.067 24.9 44.85L24.9 75.15C24.9 81.933 27.28 87.645 33.4 93C39.52 87.645 41.9 81.933 41.9 75.15L41.9 44.85C41.9 38.067 39.52 32.355 33.4 27Z"/><path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" d="M24.9 48.3333L41.9 48.3333M24.9 71.6667L41.9 71.6667"/>
+  <path fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M86.6 27C80.48 32.355 78.1 38.067 78.1 44.85L78.1 49.15C78.1 55.933 80.48 61.645 86.6 67C92.72 61.645 95.1 55.933 95.1 49.15L95.1 44.85C95.1 38.067 92.72 32.355 86.6 27Z"/><path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" d="M78.1 47L95.1 47"/>
+  <rect x="20" y="20" width="80" height="80" rx="3" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>

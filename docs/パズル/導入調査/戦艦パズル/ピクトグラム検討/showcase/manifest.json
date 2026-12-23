@@ -1,0 +1,75 @@
+{
+ "title": "戦艦パズル showcase の候補",
+ "game_id": "fleet-puzzle",
+ "base_pictogram": "../../../../../../frontend/src/games/fleet-puzzle/assets/pictogram.svg",
+ "candidates": [
+  {
+   "id": "last-berth",
+   "name": "最後の船の入る所だけが残る",
+   "file": "last-berth.svg",
+   "family": "霧を海にして絞る",
+   "hypothesis": "2隻が見つかった海で、残った霧が2マスずつ海に変わり、最後に残った縦2マスに船が置かれて見つかる。続けて3隻のまわりに航跡の輪が広がる",
+   "aim_play": "海と決まる所を晴らしていき、船の入る所が1つに絞られてから置く、読んで決める流れを見せる",
+   "aim_payoff": "残った2マスに最後の船がぴたりと入り、艦隊がそろって航跡の輪が広がる",
+   "static_pose": "白黒版と同じ、3隻が全部見つかった海。各周の終わりの止まり。0% は右側に霧の残る途中の盤",
+   "playback": "cut",
+   "clearance": [
+    ".pz-fleet-puzzle-popa|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popb|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popc|.pz-fleet-puzzle-frame"
+   ],
+   "notes": "周の境界で変わるのは右側の霧だけで、4案でいちばん静かに切り替わる。静止状態のインク量は一覧 46px で 35.9%（白黒版の 1.85 倍）で、他ゲームの白黒版の範囲 12.3〜24.4% より重い。盤の地にプレイ画面の海の色を敷いたためで、比較列では濃い青の盤として一段重く見える。この重さでよいかを問いたい。Safari（WebKit）では確かめていない。"
+  },
+  {
+   "id": "bow-to-fleet",
+   "name": "見えた舳先から1隻ずつ見つける",
+   "file": "bow-to-fleet.svg",
+   "family": "形の手がかりから伸ばす",
+   "hypothesis": "霧の海に見えている舳先から、影が2マス伸びて長い船が見つかり、まわりの霧が海に変わる。続けて2マスの船、1マスの船が見つかる",
+   "aim_play": "見えている船の端から続きを読み、船が決まるとまわりが海だと分かって次の船へ進む手順を見せる",
+   "aim_payoff": "船が1隻ずつ白い船体と木の甲板に変わり、最後の1隻で海が全部晴れる",
+   "static_pose": "白黒版と同じ、3隻が全部見つかった海。各周の終わりの止まり。0% は左上の舳先だけが見えている霧の海",
+   "playback": "cut",
+   "clearance": [
+    ".pz-fleet-puzzle-popa|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popb|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popc|.pz-fleet-puzzle-frame"
+   ],
+   "notes": "周の境界で、濃い青の海からほぼ全面が淡い霧へ1コマで替わる。船が3回見つかるので、4案でいちばん出来事が多い。静止状態のインク量は一覧 46px で 35.9%（白黒版の 1.85 倍）で、他ゲームの白黒版の範囲 12.3〜24.4% より重い。盤の地にプレイ画面の海の色を敷いたためで、比較列では濃い青の盤として一段重く見える。この重さでよいかを問いたい。Safari（WebKit）では確かめていない。"
+  },
+  {
+   "id": "cross-reveal",
+   "name": "行と列の光が交わる所から晴れる",
+   "file": "cross-reveal.svg",
+   "family": "行と列を読み合わせる",
+   "hypothesis": "霧の海の上を行の光と列の光が動き、交わったマスに1マスの船が見つかる。そこから霧が丸く晴れ広がり、残りの2隻が現れる",
+   "aim_play": "行と列の両方を見比べて、船のあるマスを1つに決めることを見せる",
+   "aim_payoff": "見つけた1マスから霧が広がるように晴れ、隠れていた船が次々に現れる",
+   "static_pose": "白黒版と同じ、3隻が全部見つかった海。各周の終わりの止まり。0% は全部が霧の海",
+   "playback": "cut",
+   "clearance": [
+    ".pz-fleet-puzzle-popa|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popb|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popc|.pz-fleet-puzzle-frame"
+   ],
+   "notes": "行と列の帯は、プレイ画面で数字を見比べることを動きで表したもので、プレイ画面に同じ帯は無い。周の境界で全面が淡い霧に替わる。静止状態のインク量は一覧 46px で 35.9%（白黒版の 1.85 倍）で、他ゲームの白黒版の範囲 12.3〜24.4% より重い。盤の地にプレイ画面の海の色を敷いたためで、比較列では濃い青の盤として一段重く見える。この重さでよいかを問いたい。Safari（WebKit）では確かめていない。"
+  },
+  {
+   "id": "mist-sweep",
+   "name": "影を置き終えると霧が晴れ渡る",
+   "file": "mist-sweep.svg",
+   "family": "全部置いてから答えが見える",
+   "hypothesis": "霧の海に船の影が続けて置かれ、少し間を置いて、左上から右下へ霧が晴れていき、影が白い船体と木の甲板の船に変わる",
+   "aim_play": "霧の中の船を1マスずつ置いて、船の形につないでいくことを見せる",
+   "aim_payoff": "置き終えた後の一拍の後に、霧の波が盤面を渡って、影が次々に本物の船になる",
+   "static_pose": "白黒版と同じ、3隻が全部見つかった海。各周の終わりの止まり。0% は全部が霧の海",
+   "playback": "cut",
+   "clearance": [
+    ".pz-fleet-puzzle-popa|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popb|.pz-fleet-puzzle-frame",
+    ".pz-fleet-puzzle-popc|.pz-fleet-puzzle-frame"
+   ],
+   "notes": "影を置く順番は決めた順で、読んで決める様子は見えない。周の境界で全面が淡い霧に替わる。静止状態のインク量は一覧 46px で 35.9%（白黒版の 1.85 倍）で、他ゲームの白黒版の範囲 12.3〜24.4% より重い。盤の地にプレイ画面の海の色を敷いたためで、比較列では濃い青の盤として一段重く見える。この重さでよいかを問いたい。Safari（WebKit）では確かめていない。"
+  }
+ ]
+}

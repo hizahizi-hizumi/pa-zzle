@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="戦艦パズル">
+  <path fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M20 30C25.985 23.16 32.369 20.5 39.95 20.5L80.05 20.5C87.631 20.5 94.015 23.16 100 30C94.015 36.84 87.631 39.5 80.05 39.5L39.95 39.5C32.369 39.5 25.985 36.84 20 30Z"/><path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" d="M46 20.5L46 39.5M74 20.5L74 39.5"/>
+  <path fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M20 60C25.985 53.16 32.369 50.5 39.95 50.5L54.05 50.5C61.631 50.5 68.015 53.16 74 60C68.015 66.84 61.631 69.5 54.05 69.5L39.95 69.5C32.369 69.5 25.985 66.84 20 60Z"/><path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" d="M47 50.5L47 69.5"/>
+  <circle cx="31.5" cy="90" r="9.5" fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>
