@@ -16,7 +16,6 @@ import {
   getPearlLoopNeighborCell,
   type PearlLoopDirection,
 } from "@/games/pearl-loop/puzzle/grid";
-import { findPearlLoopOnlyLoop } from "@/games/pearl-loop/puzzle/loop";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
 import {
   BOARD_MARGIN,
@@ -33,17 +32,27 @@ import {
   listTracedCells,
   TRACE_START_DISTANCE_PX,
 } from "@/games/pearl-loop/ui/board/finger-trace";
+import {
+  createNecklaceGathering,
+  playNecklaceClear,
+} from "@/games/pearl-loop/ui/board/necklace-clear";
 import { PearlLoopCellReadout } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopCellReadout";
-import { PearlLoopFigure } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
-import { playNecklaceClear } from "@/games/pearl-loop/ui/board/play-necklace-clear";
+import {
+  PearlLoopFigure,
+  type PearlLoopFigureStage,
+} from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
 import { necklaceColorStyle } from "@/games/pearl-loop/ui/necklace-colors";
+
+/** `clearing` は、盤面の輪を首飾りの形へ動かすクリア演出の途中。 */
+export type PearlLoopBoardStage = PearlLoopFigureStage | "clearing";
 
 type PearlLoopBoardProps = {
   board: PearlLoopBoardState;
   edgeStates: PearlLoopEdgeStates;
   status: PearlLoopBoardStatus;
-  solved: boolean;
-  clearing: boolean;
+  stage: PearlLoopBoardStage;
+  /** なぞっている途中で、離すと消える糸。 */
+  erasingEdges?: readonly number[];
   interactionDisabled: boolean;
   /** キーは辺の番号。マスの半分の大きさの正方形を、境目の真ん中に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
@@ -86,8 +95,8 @@ export function PearlLoopBoard({
   board,
   edgeStates,
   status,
-  solved,
-  clearing,
+  stage,
+  erasingEdges = [],
   interactionDisabled,
   edgeOverlays,
   onTapEdge,
@@ -103,19 +112,19 @@ export function PearlLoopBoard({
   const [hoveredEdge, setHoveredEdge] = useState<number | null>(null);
   const [focusedCell, setFocusedCell] = useState(0);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const clearing = stage === "clearing";
   const width = board.columns + BOARD_MARGIN * 2;
   const height = board.rows + BOARD_MARGIN * 2;
   const outsideReach = INPUT_REACH - BOARD_MARGIN;
 
-  // 光る前の、完成した盤面を1コマも見せないよう、描く前に演出を始める。
+  // 首飾りの形に整え終えた姿を1コマも見せないよう、描く前に演出を始める。
   useLayoutEffect(() => {
-    if (!clearing) {
+    if (!clearing || figureRef.current === null) {
       return;
     }
-    const loopCells = findPearlLoopOnlyLoop(board, edgeStates) ?? [];
     return playNecklaceClear(
       figureRef.current,
-      loopCells.filter((cell) => board.pearls[cell] !== null),
+      createNecklaceGathering(board, edgeStates),
       onClearAnimationComplete,
     );
   }, [board, clearing, edgeStates, onClearAnimationComplete]);
@@ -292,7 +301,8 @@ export function PearlLoopBoard({
         board={board}
         edgeStates={edgeStates}
         status={status}
-        solved={solved}
+        erasingEdges={erasingEdges}
+        stage={clearing ? "necklace" : stage}
         highlightedEdge={interactionDisabled ? null : hoveredEdge}
         focusedCell={keyboardFocused ? focusedCell : null}
       />

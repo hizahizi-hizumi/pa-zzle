@@ -26,6 +26,7 @@ import {
   cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   getPearlLoopSessionResult,
+  listPearlLoopErasingEdges,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
   type PearlLoopSessionResult,
@@ -86,6 +87,7 @@ export type PearlLoopPlay = GamePlay<
     board: PearlLoopBoard;
     edgeStates: PearlLoopEdgeStates;
     boardStatus: PearlLoopBoardStatus;
+    erasingEdges: readonly number[];
     tapEdge: (edge: number) => void;
     cycleEdge: (edge: number) => void;
     beginStroke: (cell: number) => void;
@@ -252,6 +254,7 @@ export function usePearlLoopPlay(
     board,
     edgeStates: session.puzzleState,
     boardStatus,
+    erasingEdges: listPearlLoopErasingEdges(session),
     canUndo: canUndoPearlLoopSession(session),
     canRestart: canRestartPearlLoopSession(session),
     tapEdge,

@@ -77,6 +77,21 @@ export function inspectPearlLoopBoard(
   };
 }
 
+/** 違反が1つも無く、全部の真珠を通る輪ができているのに、輪の外に糸が残っているときの、その輪のマス。 */
+export function findPearlLoopFinishedLoop({
+  pearlStates,
+  branchingCells,
+  prematureLoops,
+}: PearlLoopBoardStatus): readonly number[] | null {
+  const [loop, ...otherLoops] = prematureLoops;
+  return loop?.reason === "leftover-thread" &&
+    otherLoops.length === 0 &&
+    branchingCells.length === 0 &&
+    !pearlStates.includes("broken")
+    ? loop.cells
+    : null;
+}
+
 export function isPearlLoopSolved(
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,

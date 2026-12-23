@@ -13,7 +13,10 @@ import {
 } from "@/games/pearl-loop/puzzle/edge-state";
 import { inspectPearlLoopBoard } from "@/games/pearl-loop/puzzle/rules";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
-import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import {
+  PearlLoopBoard,
+  type PearlLoopBoardStage,
+} from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 
 /**
  * ```text
@@ -39,15 +42,21 @@ const callbacks = {
   onClearAnimationComplete: vi.fn(),
 };
 
-function renderBoard(edgeStates: PearlLoopEdgeStates, cleared = false) {
+function renderBoard(
+  edgeStates: PearlLoopEdgeStates,
+  {
+    stage = "playing",
+    erasingEdges,
+  }: { stage?: PearlLoopBoardStage; erasingEdges?: readonly number[] } = {},
+) {
   render(
     <PearlLoopBoard
       board={board}
       edgeStates={edgeStates}
       status={inspectPearlLoopBoard(board, edgeStates)}
-      solved={cleared}
-      clearing={cleared}
-      interactionDisabled={cleared}
+      stage={stage}
+      erasingEdges={erasingEdges}
+      interactionDisabled={stage !== "playing"}
       {...callbacks}
     />,
   );
@@ -76,10 +85,14 @@ function at(x: number, y: number) {
   };
 }
 
-function listMarked(attribute: string): number[] {
+function listMarkedTexts(attribute: string): (string | null)[] {
   return Array.from(getBoard().querySelectorAll(`[${attribute}]`), (element) =>
-    Number(element.getAttribute(attribute)),
+    element.getAttribute(attribute),
   );
+}
+
+function listMarked(attribute: string): number[] {
+  return listMarkedTexts(attribute).map(Number);
 }
 
 beforeEach(() => {
@@ -211,7 +224,7 @@ describe("PearlLoopBoard", () => {
     });
 
     expect(pearl).toBeTruthy();
-    expect(listMarked("data-thread")).toEqual([0, 1, 9, 13]);
+    expect(listMarkedTexts("data-thread")).toEqual(["2 1 0 4 8"]);
     expect(listMarked("data-cross")).toEqual([12]);
   });
 
@@ -219,31 +232,65 @@ describe("PearlLoopBoard", () => {
     [
       "全部の真珠を通る前に閉じた輪",
       ["┌─┐・", "│・│・", "└─┘・"],
-      { threads: 8, knots: [] },
+      { threads: ["0 1 2 6 10 9 8 4"], knots: [] },
     ],
     [
       "枝分かれしたマス",
       ["・╷・・", "╶┼╴・", "・╵・・"],
-      { threads: 0, knots: [5] },
+      { threads: [], knots: [5] },
     ],
     [
       "全部の真珠を通り、外に糸が残る輪",
       ["┌──┐", "│╶╴│", "└──┘"],
-      { threads: 0, knots: [] },
+      { threads: [], knots: [] },
     ],
   ])("%sの赤い所を示すこと", (_, threadRows, expected) => {
     renderBoard(parsePearlLoopThreads(threadRows));
 
-    const threads = getBoard().querySelectorAll("[data-violated]").length;
+    const threads = Array.from(
+      getBoard().querySelectorAll("[data-violated]"),
+      (thread) => thread.getAttribute("data-thread"),
+    );
 
     expect({ threads, knots: listMarked("data-branching") }).toEqual(expected);
+  });
+
+  test.each([
+    ["全部の真珠を通る輪の外に残った", ["┌──┐", "│╶╴│", "└──┘"], ["5 6"]],
+    ["まだ輪ができていない盤面の", ["┌─╴・", "│・・・", "╵・╶╴"], []],
+    ["赤い輪の外に残った", ["┌─┐・", "│・│╷", "└─┘╵"], []],
+  ])(
+    "%s糸を、残った糸として目立たせるか決めること",
+    (_, threadRows, expected) => {
+      renderBoard(parsePearlLoopThreads(threadRows));
+
+      const loose = Array.from(
+        getBoard().querySelectorAll("[data-loose]"),
+        (thread) => thread.getAttribute("data-thread"),
+      );
+
+      expect(loose).toEqual(expected);
+    },
+  );
+
+  test("なぞって消している糸の跡を、残っている糸と分けて示すこと", () => {
+    renderBoard(parsePearlLoopThreads(["╶╴・・", "・・・・", "・・・・"]), {
+      erasingEdges: [1, 2],
+    });
+
+    const marks = {
+      threads: listMarkedTexts("data-thread"),
+      erasing: listMarkedTexts("data-erasing"),
+    };
+
+    expect(marks).toEqual({ threads: ["0 1"], erasing: ["1 2 3"] });
   });
 
   describe("解き終えた盤面の場合", () => {
     beforeEach(() => {
       renderBoard(
         parsePearlLoopThreads(["┌──┐", "│・・│", "└──┘"]).with(4, "cross"),
-        true,
+        { stage: "clearing" },
       );
     });
 

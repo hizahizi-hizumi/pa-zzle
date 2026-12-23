@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import type { PearlLoopBoardStage } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import {
   createGoalFigure,
   goalThreadCount,
@@ -12,6 +13,12 @@ const GOAL_START_HOLD_MS = 600;
 const GOAL_THREAD_INTERVAL_MS = 160;
 
 type GoalPhase = "drawing" | "celebrating" | "settled";
+
+const stageByPhase = {
+  drawing: "playing",
+  celebrating: "clearing",
+  settled: "necklace",
+} as const satisfies Record<GoalPhase, PearlLoopBoardStage>;
 
 export function GoalPlayback() {
   const [phase, setPhase] = useState<GoalPhase>("drawing");
@@ -57,8 +64,7 @@ export function GoalPlayback() {
           figure={createGoalFigure(drawnCount)}
           size="goal"
           label="ゴールの盤面"
-          solved={phase !== "drawing"}
-          clearing={phase === "celebrating"}
+          stage={stageByPhase[phase]}
           onClearAnimationComplete={finishCelebration}
         />
       }

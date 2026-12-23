@@ -16,6 +16,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/pearl-loop/assets/pictogram.svg?raw";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
+import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import {
   findPearlLoopTutorialHint,
   getPearlLoopTutorialBoardStatus,
@@ -29,7 +30,11 @@ import {
   pearlLoopTutorialBoard,
 } from "@/games/pearl-loop/tutorial/tutorial";
 import { getBoardAspectRatio } from "@/games/pearl-loop/ui/board/board-geometry";
-import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import { ClearSkipButton } from "@/games/pearl-loop/ui/board/ClearSkipButton";
+import {
+  PearlLoopBoard,
+  type PearlLoopBoardStage,
+} from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
 import {
@@ -39,6 +44,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -62,6 +68,13 @@ const goalSituation = {
 
 const VIOLATION_MESSAGE_DELAY_MS = 500;
 
+const stageByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "necklace",
+} as const satisfies Record<TutorialPhase, PearlLoopBoardStage>;
+
 const boardStyle = {
   "--board-aspect-ratio": getBoardAspectRatio(pearlLoopTutorialBoard),
 } as CSSProperties;
@@ -84,6 +97,7 @@ export function PearlLoopTutorial({
   const situation = getTutorialSituation(pearlLoopTutorial, progress);
   const playing = phase === "playing";
   const celebrating = phase === "solved" || phase === "completed";
+  const stage = stageByPhase[phase];
   const hintRequestable = playing && situation.step === null;
   const hint =
     hintRequestable && hintRequestedProgress === progress
@@ -178,7 +192,7 @@ export function PearlLoopTutorial({
   }: TutorialStageBoardIntro) {
     return (
       <div
-        className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),24rem)]"
+        className="relative aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),24rem)]"
         style={boardStyle}
       >
         <TutorialCrossFadeIntroScene
@@ -196,8 +210,8 @@ export function PearlLoopTutorial({
                   showsGoal ? goalSituation : situation,
                   shown,
                 )}
-                solved={showsGoal || celebrating}
-                clearing={!showsGoal && phase === "solved"}
+                stage={showsGoal ? "finished-loop" : stage}
+                erasingEdges={listPearlLoopErasingEdges(shown.session)}
                 interactionDisabled={!playing}
                 edgeOverlays={
                   playing && scene === null ? renderCues() : undefined
@@ -215,6 +229,9 @@ export function PearlLoopTutorial({
             );
           }}
         </TutorialCrossFadeIntroScene>
+        {stage === "clearing" && (
+          <ClearSkipButton onSkip={handleClearAnimationComplete} />
+        )}
       </div>
     );
   }

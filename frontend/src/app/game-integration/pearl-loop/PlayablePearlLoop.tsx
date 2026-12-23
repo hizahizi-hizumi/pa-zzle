@@ -73,6 +73,7 @@ export function PlayablePearlLoop({
         board={play.board}
         edgeStates={play.edgeStates}
         boardStatus={play.boardStatus}
+        erasingEdges={play.erasingEdges}
         canUndo={play.canUndo}
         onTapEdge={play.tapEdge}
         onCycleEdge={play.cycleEdge}

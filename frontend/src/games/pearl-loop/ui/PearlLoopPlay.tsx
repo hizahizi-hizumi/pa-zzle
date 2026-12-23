@@ -9,11 +9,16 @@ import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/p
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
 import { getBoardAspectRatio } from "@/games/pearl-loop/ui/board/board-geometry";
-import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import { ClearSkipButton } from "@/games/pearl-loop/ui/board/ClearSkipButton";
+import {
+  PearlLoopBoard,
+  type PearlLoopBoardStage,
+} from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopResultScreen } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen";
 import type {
   GamePlayScreenProps,
+  GameProgress,
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
@@ -27,6 +32,7 @@ type PearlLoopPlayProps = GamePlayScreenProps<
     board: PearlLoopBoardState;
     edgeStates: PearlLoopEdgeStates;
     boardStatus: PearlLoopBoardStatus;
+    erasingEdges: readonly number[];
     onTapEdge: (edge: number) => void;
     onCycleEdge: (edge: number) => void;
     onBeginStroke: (cell: number) => void;
@@ -34,6 +40,12 @@ type PearlLoopPlayProps = GamePlayScreenProps<
     onEndStroke: () => void;
     onCancelStroke: () => void;
   };
+
+const stageByProgress = {
+  playing: "playing",
+  clearing: "clearing",
+  result: "necklace",
+} as const satisfies Record<GameProgress, PearlLoopBoardStage>;
 
 export function PearlLoopPlay({
   difficulty,
@@ -44,6 +56,7 @@ export function PearlLoopPlay({
   board,
   edgeStates,
   boardStatus,
+  erasingEdges,
   canUndo,
   canRestart,
   onTapEdge,
@@ -95,34 +108,39 @@ export function PearlLoopPlay({
         />
       )}
     >
-      {/* 盤の外まで広げた押せる範囲を、見出しと待ったのボタンに重ねないために切り取る。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center overflow-clip px-4 py-2 [container-type:size]">
-        <div
-          className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),40rem)]"
-          style={boardStyle}
-        >
-          <PearlLoopBoard
-            board={board}
-            edgeStates={edgeStates}
-            status={boardStatus}
-            solved={progress !== "playing"}
-            clearing={progress === "clearing"}
-            interactionDisabled={progress !== "playing"}
-            onTapEdge={onTapEdge}
-            onCycleEdge={onCycleEdge}
-            onBeginStroke={onBeginStroke}
-            onMoveStroke={onMoveStroke}
-            onEndStroke={onEndStroke}
-            onCancelStroke={onCancelStroke}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        </div>
-      </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
-      </footer>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* 盤の外まで広げた押せる範囲を、見出しと待ったのボタンに重ねないために切り取る。 */}
+        <main className="flex min-h-0 flex-1 items-center justify-center overflow-clip px-4 py-2 [container-type:size]">
+          <div
+            className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),40rem)]"
+            style={boardStyle}
+          >
+            <PearlLoopBoard
+              board={board}
+              edgeStates={edgeStates}
+              status={boardStatus}
+              stage={stageByProgress[progress]}
+              erasingEdges={erasingEdges}
+              interactionDisabled={progress !== "playing"}
+              onTapEdge={onTapEdge}
+              onCycleEdge={onCycleEdge}
+              onBeginStroke={onBeginStroke}
+              onMoveStroke={onMoveStroke}
+              onEndStroke={onEndStroke}
+              onCancelStroke={onCancelStroke}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
+          </div>
+        </main>
+        <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
+          <div className="flex h-14 items-center justify-center">
+            <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          </div>
+        </footer>
+        {progress === "clearing" && (
+          <ClearSkipButton onSkip={onClearAnimationComplete} />
+        )}
+      </div>
     </GamePlayFrame>
   );
 }

@@ -174,6 +174,16 @@ export function endPearlLoopSessionStroke(
   };
 }
 
+/** 今のなぞりが消している糸。指を離すまでは、離せば消えることを示し、行き過ぎれば引いた糸に戻る。 */
+export function listPearlLoopErasingEdges({
+  puzzleState,
+  activeStroke,
+}: PearlLoopSession): number[] {
+  return (activeStroke?.edgeStatesBefore ?? []).flatMap((before, edge) =>
+    before === "thread" && puzzleState[edge] !== "thread" ? [edge] : [],
+  );
+}
+
 /** 端末がなぞりを打ち切ったときに、なぞる前の盤面へ戻す。 */
 export function cancelPearlLoopSessionStroke(
   session: PearlLoopSession,

@@ -1,0 +1,24 @@
+@keyframes pearl-loop-loose-thread {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: translate(0.07px, -0.05px);
+  }
+
+  75% {
+    transform: translate(-0.07px, 0.05px);
+  }
+}
+
+.pearl-loop-loose-thread {
+  animation: pearl-loop-loose-thread 320ms ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pearl-loop-loose-thread {
+    animation: none;
+  }
+}

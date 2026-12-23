@@ -5,7 +5,10 @@ import {
   BOARD_MARGIN,
   getBoardAspectRatio,
 } from "@/games/pearl-loop/ui/board/board-geometry";
-import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import {
+  PearlLoopBoard,
+  type PearlLoopBoardStage,
+} from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import type { PearlLoopFigureState } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 
 type HowToPlayFigureProps = {
@@ -13,8 +16,7 @@ type HowToPlayFigureProps = {
   size: "goal" | "example";
   /** 読み上げでは、この名前の1枚の絵として伝える。 */
   label: string;
-  solved?: boolean;
-  clearing?: boolean;
+  stage?: PearlLoopBoardStage;
   onClearAnimationComplete?: () => void;
 };
 
@@ -29,8 +31,7 @@ export function HowToPlayFigure({
   figure: { board, edgeStates },
   size,
   label,
-  solved = false,
-  clearing = false,
+  stage = "playing",
   onClearAnimationComplete = ignoreFigureOperation,
 }: HowToPlayFigureProps) {
   const style: CSSProperties = {
@@ -44,8 +45,7 @@ export function HowToPlayFigure({
           board={board}
           edgeStates={edgeStates}
           status={inspectPearlLoopBoard(board, edgeStates)}
-          solved={solved}
-          clearing={clearing}
+          stage={stage}
           interactionDisabled
           onTapEdge={ignoreFigureOperation}
           onCycleEdge={ignoreFigureOperation}

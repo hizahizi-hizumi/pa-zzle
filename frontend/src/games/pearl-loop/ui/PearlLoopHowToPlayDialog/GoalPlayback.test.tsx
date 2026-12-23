@@ -1,12 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { goalThreadCount } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
 
-function countThreads(): number {
-  return screen
-    .getByRole("img", { name: "ゴールの盤面" })
-    .querySelectorAll("[data-thread]").length;
+function hasPart(attribute: string): boolean {
+  return (
+    screen
+      .getByRole("img", { name: "ゴールの盤面" })
+      .querySelector(`[${attribute}]`) !== null
+  );
 }
 
 describe("GoalPlayback", () => {
@@ -21,16 +22,16 @@ describe("GoalPlayback", () => {
   });
 
   test("何も引いていない盤面から始めること", () => {
-    const threadCount = countThreads();
+    const threaded = hasPart("data-thread");
 
-    expect(threadCount).toBe(0);
+    expect(threaded).toBe(false);
   });
 
   test("飛ばすと、首飾りができた姿を見せること", () => {
     // 読み上げ対象外なので role ではなくラベルで検索する。
     fireEvent.click(screen.getByLabelText("首飾りができた姿まで飛ばす"));
-    const threadCount = countThreads();
+    const gathered = hasPart("data-necklace-thread");
 
-    expect(threadCount).toBe(goalThreadCount);
+    expect(gathered).toBe(true);
   });
 });

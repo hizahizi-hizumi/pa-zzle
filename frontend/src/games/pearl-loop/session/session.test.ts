@@ -11,6 +11,7 @@ import {
   cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   getPearlLoopSessionResult,
+  listPearlLoopErasingEdges,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
   restartPearlLoopSession,
@@ -141,6 +142,18 @@ describe("movePearlLoopSessionStroke", () => {
       empty.with(0, "thread").with(1, "thread").with(8, "thread"),
       empty,
     ]);
+  });
+
+  test("消すなぞりの間だけ、消している糸を求めること", () => {
+    const drawn = endPearlLoopSessionStroke(trace(initial, [0, 1, 2]));
+
+    const erasingEdges = [
+      trace(drawn, [0, 1]),
+      trace(drawn, [0, 1, 2, 5]),
+      endPearlLoopSessionStroke(trace(drawn, [0, 1])),
+    ].map(listPearlLoopErasingEdges);
+
+    expect(erasingEdges).toEqual([[0], [], []]);
   });
 
   test("なぞりを始めていないときは session をそのまま返すこと", () => {

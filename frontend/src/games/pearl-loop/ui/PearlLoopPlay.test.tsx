@@ -63,6 +63,7 @@ describe("PearlLoopPlay", () => {
         board={board}
         edgeStates={edgeStates}
         boardStatus={inspectPearlLoopBoard(board, edgeStates)}
+        erasingEdges={[]}
         progress={progress}
         canUndo
         canRestart
@@ -125,6 +126,29 @@ describe("PearlLoopPlay", () => {
           expect(callbacks[callbackName]).toHaveBeenCalledOnce();
         },
       );
+    });
+  });
+
+  describe("クリア演出の途中の場合", () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true })),
+      );
+      renderPlay("clearing", result);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    test("画面を押すと演出を飛ばすこと", () => {
+      const finishedBefore =
+        callbacks.onClearAnimationComplete.mock.calls.length;
+      fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }));
+
+      expect(finishedBefore).toBe(0);
+      expect(callbacks.onClearAnimationComplete).toHaveBeenCalledOnce();
     });
   });
 
