@@ -29,9 +29,9 @@ describe("getShikakuScoreCriteria", () => {
     expect(accuracy).toContain(
       "四角10個のこの問題では、1回で55点、3回で46点、10回で30点",
     );
-    expect(accuracy).toContain("クリアした盤面に残らなかった四角の数");
+    expect(accuracy).toContain("完成した盤面に残らなかった四角の数");
     expect(accuracy).toContain(
-      "「待った」・「盤面を戻す」の回数では下がらない",
+      "「待った」・「盤面を戻す」で消した四角も数えるが、使った回数では下がらない",
     );
   });
 

@@ -32,7 +32,8 @@ function describeAccuracyCriterion(clueCount: number): string {
   return [
     `${SHIKAKU_MISPLACED_RECTANGLE_LABEL}が無ければ${SHIKAKU_SCORE_MAXIMUMS.accuracy}点。増えるほど下がる（四角${clueCount}個のこの問題では、${examples}）。`,
     `${SHIKAKU_MISPLACED_RECTANGLE_LABEL}は、${SHIKAKU_MISPLACED_RECTANGLE_DEFINITION}`,
-    `赤い四角と、${formatOperationName("undo")}・${formatOperationName("restart")}の回数では下がらない。`,
+    `${formatOperationName("undo")}・${formatOperationName("restart")}で消した四角も数えるが、使った回数では下がらない。`,
+    "赤い四角は数えない。",
   ].join("");
 }
 
