@@ -24,6 +24,39 @@ describe("measureShikakuGuessUndoAverage", () => {
     expect(easyAverage).toBe(0);
   });
 
+  const fixedCases = [
+    [
+      "L5 に採る線ちょうどの問題",
+      "5067493",
+      ".6..6..6../........../.4...8..4./4........6/......4.4./6..6....../......6.../6.....4.../........../..8......./.....g...c/4.........",
+      2,
+    ],
+    [
+      "戻す回数がとても多い問題",
+      "5169605",
+      "......4.../.....a..4./..6.4.6..6/4........./.......8../..6.....4./.....c..../..6......./....6....4/8.....a.../........../..6....6..",
+      9.6,
+    ],
+    [
+      "1手先の要る問題",
+      "4000344",
+      "......8../9.....4../....8..8./.....6.../.4..4..../..8.....6/...8...../........./......8..",
+      1.55,
+    ],
+  ] as const;
+
+  test.each(fixedCases)(
+    "%s を、問題集に採ったときと同じ平均にすること",
+    (_, seed, encodedBoard, expected) => {
+      const average = measureShikakuGuessUndoAverage(
+        { board: parseShikakuBoard(encodedBoard.split("/")) },
+        seed,
+      );
+
+      expect(average).toBe(expected);
+    },
+  );
+
   test("同じ seed なら同じ値になること", () => {
     const averages = [1, 2].map(() =>
       measureShikakuGuessUndoAverage(deepProblem, "seed"),
