@@ -7,7 +7,9 @@ import {
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
 import {
+  beginPearlLoopSessionStroke,
   createPearlLoopSession,
+  movePearlLoopSessionStroke,
   type PearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 import type {
@@ -59,11 +61,24 @@ export function createPearlLoopExampleBoard(
   };
 }
 
+/** 輪ができた姿から始まる例は、輪を戻しても首飾りにせず、続けて触れるままにする。 */
+function keepSolvedStartPlaying(
+  { board, edgeStates }: PearlLoopHowToPlayExample,
+  session: PearlLoopSession,
+): PearlLoopSession {
+  return session.status === "cleared" && isPearlLoopSolved(board, edgeStates)
+    ? { ...session, status: "playing", clearedAt: null }
+    : session;
+}
+
 export function operatePearlLoopExample(
   example: PearlLoopExampleBoard,
   operate: (session: PearlLoopSession) => PearlLoopSession,
 ): PearlLoopExampleBoard {
-  const session = operate(example.session);
+  const session = keepSolvedStartPlaying(
+    example.definition,
+    operate(example.session),
+  );
   const next = { ...example, session };
   return {
     ...next,
@@ -71,6 +86,25 @@ export function operatePearlLoopExample(
       example.looseThreadAtRest &&
       findPearlLoopFinishedLoop(getPearlLoopExampleStatus(next)) !== null,
   };
+}
+
+/** 輪が戻ってなぞりが終わっても、指を離すまでは、そのマスから引き続ける。 */
+export function movePearlLoopExampleStroke(
+  example: PearlLoopExampleBoard,
+  cell: number,
+): PearlLoopExampleBoard {
+  const moved = operatePearlLoopExample(example, (session) =>
+    movePearlLoopSessionStroke(session, cell, 0),
+  );
+  const interrupted =
+    example.session.activeStroke !== null &&
+    moved.session.activeStroke === null &&
+    moved.session.status === "playing";
+  return interrupted
+    ? operatePearlLoopExample(moved, (session) =>
+        beginPearlLoopSessionStroke(session, cell),
+      )
+    : moved;
 }
 
 export function isPearlLoopExampleChanged({

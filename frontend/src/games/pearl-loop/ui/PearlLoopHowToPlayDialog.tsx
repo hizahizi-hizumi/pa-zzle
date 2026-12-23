@@ -36,11 +36,6 @@ import {
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
 import {
-  PEARL_LOOP_LINK_STALL_PHRASES,
-  PEARL_LOOP_LOOKAHEAD_LABEL,
-  PEARL_LOOP_ROUND_PHRASES,
-} from "@/games/pearl-loop/ui/score-vocabulary";
-import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -113,8 +108,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["↑", "↓", "←", "→"], description: "隣のマスに/移ります。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
-    description:
-      "今いるマスから/矢印の向きにある境目が/糸・×・なしの順に/変わります。",
+    description: "矢印の向きの境目が/押すたびに/糸・×・なしの順に/変わります。",
   },
   {
     keys: ["右クリック"],
@@ -157,7 +151,7 @@ export function PearlLoopHowToPlayDialog({
           )}
           {renderRule(
             "糸は/枝分かれさせずに/つなぎます。",
-            "1つのマスから/出す糸は/2本までに/します。",
+            "マスに/入った糸は/隣のマス1つだけへ/延ばします。",
             branchRuleExamples,
             "loop",
           )}
@@ -226,7 +220,7 @@ export function PearlLoopHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text={`難しい問題ほど/長くなります。/輪の糸・/真珠・/${PEARL_LOOP_ROUND_PHRASES}回数・/${PEARL_LOOP_LINK_STALL_PHRASES}・/${PEARL_LOOP_LOOKAHEAD_LABEL}の多さで/決まります。`}
+            text="難しい問題ほど/長くなります。"
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」・/糸の引き直し`}

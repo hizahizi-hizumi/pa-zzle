@@ -16,11 +16,6 @@ import {
   PEARL_LOOP_SPEED_PER_ROUND_MS,
   PEARL_LOOP_SPEED_PER_THREAD_MS,
 } from "@/games/pearl-loop/score";
-import {
-  PEARL_LOOP_LINK_STALL_LABEL,
-  PEARL_LOOP_LOOKAHEAD_LABEL,
-  PEARL_LOOP_ROUND_LABEL,
-} from "@/games/pearl-loop/ui/score-vocabulary";
 
 function listSpeedFormula(
   workload: PearlLoopResult["workload"],
@@ -28,13 +23,13 @@ function listSpeedFormula(
   const { threadCount, pearlCount, roundCount, lookaheadCount } = workload;
   const stallTerms = [
     {
-      label: PEARL_LOOP_LINK_STALL_LABEL,
+      label: "真珠どうしや糸の両端を見比べる所",
       count: countPearlLoopLinkStalls(workload),
       unit: "回",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_LINK_STALL_MS,
     },
     {
-      label: PEARL_LOOP_LOOKAHEAD_LABEL,
+      label: "先を読む所",
       count: lookaheadCount,
       unit: "回",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS,
@@ -55,7 +50,7 @@ function listSpeedFormula(
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_PEARL_MS,
     },
     {
-      label: PEARL_LOOP_ROUND_LABEL,
+      label: "決められる所を探し直す",
       count: roundCount,
       unit: "回",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_ROUND_MS,

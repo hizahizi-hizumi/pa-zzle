@@ -157,7 +157,7 @@ describe("judgePearlLoopExample", () => {
       "白い真珠を横へも通す",
       whiteAllowed!,
       "pearl",
-      [4, 5],
+      [6, 7],
       { verdict: "disallowed", reason: "枝分かれしている" },
     ],
     [
@@ -179,7 +179,7 @@ describe("judgePearlLoopExample", () => {
   });
 
   test("真珠を輪につないでも、ほかの糸が残っていれば、できるにしないこと", () => {
-    const loopWithLeftover = [trace([0, 1]), trace([3, 5, 7, 9, 8])].reduce(
+    const loopWithLeftover = [trace([0, 1]), trace([4, 7, 10, 13, 12])].reduce(
       operatePearlLoopExample,
       createPearlLoopExampleBoard(whiteAllowed!),
     );
@@ -204,7 +204,7 @@ describe("judgePearlLoopExample", () => {
       ...whiteAllowed!,
       board: {
         ...whiteAllowed!.board,
-        pearls: [null, null, "white", ...Array(7).fill(null)],
+        pearls: [null, null, null, "white", ...Array(11).fill(null)],
       },
     } as PearlLoopHowToPlayExample;
 

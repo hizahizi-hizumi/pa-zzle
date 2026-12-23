@@ -7,7 +7,6 @@ import {
   cancelPearlLoopSessionStroke,
   cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
-  movePearlLoopSessionStroke,
   type PearlLoopSession,
   tapPearlLoopSessionEdge,
 } from "@/games/pearl-loop/session/session";
@@ -15,6 +14,7 @@ import type { PearlLoopBoardStage } from "@/games/pearl-loop/ui/board/PearlLoopB
 import {
   createPearlLoopExampleBoard,
   isPearlLoopExampleChanged,
+  movePearlLoopExampleStroke,
   operatePearlLoopExample,
   type PearlLoopExampleBoard,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
@@ -55,15 +55,21 @@ export function useTouchableExample(
     "playing",
   );
 
-  function operate(
-    change: (session: PearlLoopSession) => PearlLoopSession,
-    origin: PearlLoopBoardOrigin = "operated",
+  function show(
+    next: PearlLoopExampleBoard,
+    origin: PearlLoopBoardOrigin,
   ): void {
-    const next = operatePearlLoopExample(exampleRef.current, change);
     exampleRef.current = next;
     setExample(next);
     setBoardOrigin(origin);
     reportChange(isPearlLoopExampleChanged(next));
+  }
+
+  function operate(
+    change: (session: PearlLoopSession) => PearlLoopSession,
+    origin: PearlLoopBoardOrigin = "operated",
+  ): void {
+    show(operatePearlLoopExample(exampleRef.current, change), origin);
   }
 
   const completeClearAnimation = useCallback(
@@ -89,7 +95,7 @@ export function useTouchableExample(
       operate((session) => beginPearlLoopSessionStroke(session, cell));
     },
     moveStroke(cell) {
-      operate((session) => movePearlLoopSessionStroke(session, cell, 0));
+      show(movePearlLoopExampleStroke(exampleRef.current, cell), "operated");
     },
     endStroke() {
       operate(endPearlLoopSessionStroke);

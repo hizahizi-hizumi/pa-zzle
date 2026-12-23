@@ -61,16 +61,28 @@ export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
   },
 ];
 
-const whiteBoard = parsePearlLoopBoard(["..", "..", "W.", "..", ".."]);
+const whiteBoard = parsePearlLoopBoard(["...", "...", "W..", "...", "..."]);
 const whiteSatisfied = parsePearlLoopThreads([
-  "・・",
-  "┌╴",
-  "│・",
-  "│・",
-  "╵・",
+  "・・・",
+  "┌╴・",
+  "│・・",
+  "│・・",
+  "╵・・",
 ]);
-const whiteBroken = parsePearlLoopThreads(["╷・", "│・", "│・", "│・", "╵・"]);
-const whiteOpened = parsePearlLoopThreads(["・・", "╷・", "│・", "│・", "╵・"]);
+const whiteBroken = parsePearlLoopThreads([
+  "╷・・",
+  "│・・",
+  "│・・",
+  "│・・",
+  "╵・・",
+]);
+const whiteOpened = parsePearlLoopThreads([
+  "・・・",
+  "╷・・",
+  "│・・",
+  "│・・",
+  "╵・・",
+]);
 
 export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
   {
@@ -86,9 +98,9 @@ export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
     hints: [
       {
         edgeStates: whiteBroken,
-        hint: { kind: "press", edge: findEdge(whiteBoard, 0, 2) },
+        hint: { kind: "press", edge: findEdge(whiteBoard, 0, 3) },
       },
-      { edgeStates: whiteOpened, hint: { kind: "trace", from: 2, to: 3 } },
+      { edgeStates: whiteOpened, hint: { kind: "trace", from: 3, to: 4 } },
     ],
   },
 ];

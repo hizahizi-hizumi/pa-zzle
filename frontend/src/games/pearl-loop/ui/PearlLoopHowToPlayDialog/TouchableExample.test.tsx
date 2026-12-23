@@ -178,6 +178,56 @@ describe("TouchableExample", () => {
     expect(verdicts).toEqual(["できない", "途中", "できる"]);
   });
 
+  describe.each([
+    ["輪の例", loopRuleExamples[0]!],
+    ["枝分かれの例", branchRuleExamples[0]!],
+  ])("輪ができた姿から始まる %s の場合", (_, example) => {
+    beforeEach(() => {
+      renderExample(example, "loop");
+    });
+
+    test.each([
+      ["糸の無いマスへ", [1.5, 1.5]],
+      ["糸の上を", [0.5, 2.5]],
+    ] as const)(
+      "%s なぞって戻っても、首飾りにせず、続けてなぞれること",
+      (_direction, there) => {
+        trace([0.5, 1.5], there, [0.5, 1.5]);
+        const afterReturn = [
+          hasPart("[data-necklace-thread]"),
+          getVerdict(),
+          getResetButton().disabled,
+        ];
+        trace([0.5, 1.5], [1.5, 1.5]);
+
+        expect(afterReturn).toEqual([false, "できる", true]);
+        expect(getVerdict()).toBe("できない");
+      },
+    );
+
+    test("戻ってから指を離さずになぞった糸も引くこと", () => {
+      trace([0.5, 1.5], [0.5, 2.5], [0.5, 1.5], [1.5, 1.5]);
+
+      expect(hasPart("[data-branching]")).toBe(true);
+    });
+
+    test("糸の無い境目を押すと、首飾りにせず×を付けること", () => {
+      press(1, 1.5);
+
+      expect(hasPart("[data-cross]")).toBe(true);
+      expect(hasPart("[data-necklace-thread]")).toBe(false);
+      expect(getResetButton().disabled).toBe(false);
+    });
+  });
+
+  test("最初から残っている糸を、揺らさずに見せること", () => {
+    renderExample(leftoverRuleExample, "loop");
+
+    const loose = document.querySelector("[data-loose]")!;
+
+    expect(loose.classList.contains("pearl-loop-loose-thread")).toBe(false);
+  });
+
   test("合っていた真珠を破る手を打つと、判定と真珠の印を一緒に替えること", () => {
     renderExample(blackRuleExamples[0]!, "pearl");
     const pearl = document.querySelector("[data-pearl='0']")!;
