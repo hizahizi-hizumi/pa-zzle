@@ -12,6 +12,16 @@ export type TapHandlers = {
   onClick: (event: ReactMouseEvent<HTMLElement>) => void;
 };
 
+export type OverlappingTapHandlers = TapHandlers & {
+  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
+  onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+};
+
+type HeldTouch = {
+  element: HTMLElement;
+  onTap: () => void;
+};
+
 /** `aria-disabled` のボタンはフォーカスを残したまま押せなくしているので、`disabled` と同じく押さなかったことにする。 */
 function isDisabled(element: HTMLElement): boolean {
   return element.matches(':disabled, [aria-disabled="true"]');
@@ -61,4 +71,65 @@ export function useTouchTap(): {
     }),
     [],
   );
+}
+
+/** 前の指が離れる前に押した指も、押し始めた順に受ける。次の指が触れたら、先に押していたボタンはその時点で押したことにする。 */
+export function useOverlappingTouchTap(): {
+  getTapHandlers: (onTap: () => void) => OverlappingTapHandlers;
+} {
+  const lastTouchEndAtRef = useRef<number | null>(null);
+  const heldTouchesRef = useRef(new Map<number, HeldTouch>());
+
+  return useMemo(() => {
+    const heldTouches = heldTouchesRef.current;
+
+    function tapHeldTouch(pointerId: number) {
+      const held = heldTouches.get(pointerId);
+      heldTouches.delete(pointerId);
+      if (held && !isDisabled(held.element)) {
+        held.onTap();
+      }
+    }
+
+    return {
+      getTapHandlers(onTap: () => void): OverlappingTapHandlers {
+        return {
+          onPointerDown(event) {
+            if (event.pointerType === "mouse") return;
+            for (const pointerId of [...heldTouches.keys()]) {
+              tapHeldTouch(pointerId);
+            }
+            heldTouches.set(event.pointerId, {
+              element: event.currentTarget,
+              onTap,
+            });
+          },
+          onPointerUp(event) {
+            if (event.pointerType === "mouse") return;
+            lastTouchEndAtRef.current = event.timeStamp;
+            if (isInsideElement(event)) {
+              tapHeldTouch(event.pointerId);
+            } else {
+              heldTouches.delete(event.pointerId);
+            }
+          },
+          onPointerCancel(event) {
+            heldTouches.delete(event.pointerId);
+          },
+          onClick(event) {
+            if (isDisabled(event.currentTarget)) return;
+            const lastTouchEndAt = lastTouchEndAtRef.current;
+            if (
+              event.detail !== 0 &&
+              lastTouchEndAt !== null &&
+              event.timeStamp - lastTouchEndAt < CLICK_AFTER_TOUCH_TAP_MS
+            ) {
+              return;
+            }
+            onTap();
+          },
+        };
+      },
+    };
+  }, []);
 }
