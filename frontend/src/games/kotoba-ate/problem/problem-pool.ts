@@ -8,6 +8,7 @@ import {
 } from "@/games/kotoba-ate/problem/problem";
 import problemPoolJson from "@/games/kotoba-ate/problem/problem-pool.json";
 import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
+import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
@@ -142,6 +143,7 @@ export function listKotobaAtePoolProblemIds(
 }
 
 export type KotobaAteProblemFeatures = {
+  opener: KotobaAteWord;
   includedKanaCount: number;
   exactKanaCount: number;
 };
@@ -152,6 +154,7 @@ export function measureKotobaAteProblemFeatures({
 }: KotobaAteProblem): KotobaAteProblemFeatures {
   const marks = markKotobaAteWord(opener, answer);
   return {
+    opener,
     includedKanaCount: marks.filter((mark) => mark !== "absent").length,
     exactKanaCount: marks.filter((mark) => mark === "exact").length,
   };

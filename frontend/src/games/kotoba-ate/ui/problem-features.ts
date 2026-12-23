@@ -26,9 +26,12 @@ export const kotobaAteProblemFeatureAxisDisplays = {
 export function formatKotobaAteProblemFeatures(
   features: KotobaAteProblemFeatures,
 ): ProblemFeature[] {
-  return formatProblemFeatures(
-    features,
-    kotobaAteProblemFeatureAxes,
-    kotobaAteProblemFeatureAxisDisplays,
-  );
+  return [
+    { label: "最初の言葉", value: features.opener },
+    ...formatProblemFeatures(
+      features,
+      kotobaAteProblemFeatureAxes,
+      kotobaAteProblemFeatureAxisDisplays,
+    ),
+  ];
 }

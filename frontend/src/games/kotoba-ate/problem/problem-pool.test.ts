@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { difficultyLevels } from "@/games/difficulty";
 import { findKotobaAteLevel } from "@/games/kotoba-ate/difficulty";
 import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words";
+import researchCases from "@/games/kotoba-ate/problem/generation/research-feature-cases.json";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
   findKotobaAtePoolEntryByProblemId,
@@ -83,13 +84,20 @@ describe("findKotobaAtePoolEntryByProblemId", () => {
 });
 
 describe("measureKotobaAteProblemFeatures", () => {
-  test("最初の1語のうち、入っている文字と場所も合う文字を数えること", () => {
-    const features = measureKotobaAteProblemFeatures({
-      opener: "げんかん",
-      answer: "かいがん",
-    });
+  test("期待値の組のすべてで、最初の1語の入っている文字と場所も合う文字の数が一致すること", () => {
+    const cases = researchCases.cases as [string, string, number, number][];
 
-    expect(features).toEqual({ includedKanaCount: 2, exactKanaCount: 1 });
+    const features = cases.map(([opener, answer]) =>
+      measureKotobaAteProblemFeatures({ opener, answer }),
+    );
+
+    expect(features).toEqual(
+      cases.map(([opener, , includedKanaCount, exactKanaCount]) => ({
+        opener,
+        includedKanaCount,
+        exactKanaCount,
+      })),
+    );
   });
 });
 
