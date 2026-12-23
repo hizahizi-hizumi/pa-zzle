@@ -1,5 +1,7 @@
 import {
   memo,
+  use,
+  useCallback,
   useId,
   useLayoutEffect,
   useMemo,
@@ -17,6 +19,7 @@ import {
   rotatePackingPuzzleShape,
 } from "@/games/packing-puzzle/puzzle/shape";
 import { createStraightOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
+import { PrototypeBoardIdContext } from "@/games/packing-puzzle/ui/world-prototype/board-id-context";
 import type {
   PrototypeWorld,
   WorldCoverProps,
@@ -453,10 +456,30 @@ type PrintedPlate = ComposedPlate & { printing: Printing };
 type Forme = { rowCount: number; plates: readonly PrintedPlate[] };
 
 const emptyForme: Forme = { rowCount: 1, plates: [] };
-const composedPlates = new Map<number, ComposedPlate>();
-const formeListeners = new Set<() => void>();
-let currentFrame: WorldFrameProps | null = null;
-let forme = emptyForme;
+type FormeStore = {
+  composedPlates: Map<number, ComposedPlate>;
+  listeners: Set<() => void>;
+  frame: WorldFrameProps | null;
+  forme: Forme;
+};
+
+/** 遊び方では盤面が並ぶので、組んだピースの記録を盤面ごとに分ける。 */
+const formeStores = new Map<string, FormeStore>();
+
+function getFormeStore(boardId: string): FormeStore {
+  const existing = formeStores.get(boardId);
+  if (existing) {
+    return existing;
+  }
+  const store: FormeStore = {
+    composedPlates: new Map(),
+    listeners: new Set(),
+    frame: null,
+    forme: emptyForme,
+  };
+  formeStores.set(boardId, store);
+  return store;
+}
 
 function touches(first: ComposedPlate, second: ComposedPlate): boolean {
   return first.shape.cells.some((a) =>
@@ -488,32 +511,38 @@ function assignPrintings(composed: readonly ComposedPlate[]): PrintedPlate[] {
   return printed;
 }
 
-function updateForme() {
-  forme =
-    composedPlates.size === 0
+function updateForme(store: FormeStore) {
+  store.forme =
+    store.composedPlates.size === 0
       ? emptyForme
       : {
-          rowCount: currentFrame?.frame.rowCount ?? 1,
+          rowCount: store.frame?.frame.rowCount ?? 1,
           plates: assignPrintings(
-            [...composedPlates.values()].toSorted(
+            [...store.composedPlates.values()].toSorted(
               (first, second) =>
                 first.row - second.row || first.column - second.column,
             ),
           ),
         };
-  for (const listener of formeListeners) {
+  for (const listener of store.listeners) {
     listener();
   }
 }
 
+function useFormeStore(): FormeStore {
+  return getFormeStore(use(PrototypeBoardIdContext));
+}
+
 function useForme(): Forme {
-  return useSyncExternalStore(
-    (listener) => {
-      formeListeners.add(listener);
-      return () => formeListeners.delete(listener);
+  const store = useFormeStore();
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      store.listeners.add(listener);
+      return () => store.listeners.delete(listener);
     },
-    () => forme,
+    [store],
   );
+  return useSyncExternalStore(subscribe, () => store.forme);
 }
 
 /* ---- ピース ---- */
@@ -581,6 +610,7 @@ function PieceArt({
     () => createOrnament(shape, rotation, variant),
     [shape, rotation, variant],
   );
+  const store = useFormeStore();
   const { rowCount: formeRowCount, plates: printedPlates } = useForme();
   const printed = cleared
     ? printedPlates.find((plate) => plate.variant === variant)
@@ -588,26 +618,23 @@ function PieceArt({
 
   useLayoutEffect(() => {
     const button = rootRef.current?.closest("button");
-    if (!cleared || !button || currentFrame === null) {
+    const { frame, composedPlates } = store;
+    if (!cleared || !button || frame === null) {
       return;
     }
     composedPlates.set(variant, {
       variant,
       shape,
       rotation,
-      row: Math.round(
-        (button.offsetTop - currentFrame.y) / currentFrame.cellPx,
-      ),
-      column: Math.round(
-        (button.offsetLeft - currentFrame.x) / currentFrame.cellPx,
-      ),
+      row: Math.round((button.offsetTop - frame.y) / frame.cellPx),
+      column: Math.round((button.offsetLeft - frame.x) / frame.cellPx),
     });
-    updateForme();
+    updateForme(store);
     return () => {
       composedPlates.delete(variant);
-      updateForme();
+      updateForme(store);
     };
-  }, [cleared, shape, rotation, variant]);
+  }, [store, cleared, shape, rotation, variant]);
 
   const clipId = `${id}-face`;
   const faceId = `${id}-metal`;
@@ -776,8 +803,9 @@ function RimQuoin({ transform }: { transform: string }) {
 function FrameArt(props: WorldFrameProps) {
   const { frame, x, y, cellPx, rim } = props;
   const id = useId();
+  const store = useFormeStore();
   useLayoutEffect(() => {
-    currentFrame = props;
+    store.frame = props;
   });
   const { rowCount, columnCount } = frame;
   const rimCells = rim / cellPx;

@@ -1,22 +1,29 @@
 import { useState } from "react";
 
-import {
-  countPackingPuzzleOrientations,
-  type PackingPuzzleShape,
-} from "@/games/packing-puzzle/puzzle/shape";
-
-/** 180度で同じ形に戻る形は `rotation` が2で一周する。回すたびに絵が90度ずつ進むよう、回した回数を足していく。 */
+/**
+ * 回しても同じ形に戻るピースは `rotation` が4より早く一周する（正方形は変わらない）。回すたびに絵が90度ずつ進むよう、回した回数を数える。
+ *
+ * `turnedOperationId`: このピースを回した直前の操作。ほかの操作なら `null`。
+ */
 export function useTurnCount(
-  shape: PackingPuzzleShape,
   rotation: number,
+  turnedOperationId: number | null,
 ): number {
-  const [turn, setTurn] = useState({ rotation, count: rotation });
-  if (turn.rotation === rotation) {
+  const [turn, setTurn] = useState({
+    rotation,
+    turnedOperationId,
+    count: rotation,
+  });
+  const turned =
+    turnedOperationId !== null && turnedOperationId !== turn.turnedOperationId;
+  if (!turned && turn.rotation === rotation) {
     return turn.count % 4;
   }
-  const orientationCount = countPackingPuzzleOrientations(shape);
-  const step = (rotation - turn.rotation + orientationCount) % orientationCount;
-  const count = turn.count + step;
-  setTurn({ rotation, count });
+  const count = turned ? turn.count + 1 : rotation;
+  setTurn({
+    rotation,
+    turnedOperationId: turnedOperationId ?? turn.turnedOperationId,
+    count,
+  });
   return count % 4;
 }

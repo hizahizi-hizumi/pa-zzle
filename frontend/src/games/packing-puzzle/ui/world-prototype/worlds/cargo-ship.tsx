@@ -955,7 +955,10 @@ function HatchCover(props: WorldCoverProps) {
       ),
       ...animateAll(
         "cleat",
-        [{ transform: "rotate(90deg)" }, { transform: "none" }],
+        [
+          { transform: "rotate(90deg)", opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
         { ...afterClose, duration: HATCH_LOCK_MS },
       ),
       ...animateAll("light", [{ opacity: 0 }, { opacity: 1 }], {
@@ -1033,8 +1036,9 @@ function HatchCover(props: WorldCoverProps) {
       </g>
       <g clipPath={`url(#${id}open)`}>
         {panels.map(({ part, x }) => (
-          <g key={part} clipPath={`url(#${id}${part})`}>
-            <g data-part={part}>
+          // 切り抜きは扉と一緒に動かし、反対側の扉の絵が見えないようにする。
+          <g key={part} data-part={part}>
+            <g clipPath={`url(#${id}${part})`}>
               <rect x={x} width={middle} height={rows} fill={hatch.plate} />
               <path d={ribs} stroke={hatch.shade} strokeWidth={0.06} />
               <path

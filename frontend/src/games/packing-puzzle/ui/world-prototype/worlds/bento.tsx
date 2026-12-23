@@ -711,7 +711,7 @@ function Piece({
   }, [placed]);
 
   const transition =
-    "motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none";
+    "motion-safe:transition-[transform,stroke-width,opacity] motion-safe:duration-200 motion-reduce:transition-none";
   return (
     <svg
       aria-hidden="true"

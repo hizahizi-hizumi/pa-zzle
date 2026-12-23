@@ -211,7 +211,7 @@ const doughs: readonly Dough[] = [
   {
     ...golden,
     face: "#f5dcab",
-    mark: { type: "hole", color: "transparent" },
+    mark: { type: "hole", color: "#6f4224" },
     pattern: <path d="M0 0H0.5V0.5H0ZM0.5 0.5H1V1H0.5Z" fill="#b07c55" />,
   },
   // ブルーベリーの渦
@@ -219,7 +219,7 @@ const doughs: readonly Dough[] = [
     ...golden,
     edge: "#80503a",
     face: "#d9c6e4",
-    mark: { type: "hole", color: "transparent" },
+    mark: { type: "hole", color: "#8760ae" },
     pattern: (
       <path
         d="M-0.25 0.25Q0 0 0.25 0.25T0.75 0.25T1.25 0.25M-0.25 0.75Q0 0.5 0.25 0.75T0.75 0.75T1.25 0.75"
@@ -251,7 +251,7 @@ const doughs: readonly Dough[] = [
     ...golden,
     edge: "#8e4b1e",
     face: "#f4ae6b",
-    mark: { type: "hole", color: "transparent" },
+    mark: { type: "hole", color: "#7d3f17" },
     pattern: (
       <path
         d="M-0.1 0.6L0.6 -0.1M-0.1 1.1L1.1 -0.1M0.4 1.1L1.1 0.4"
@@ -275,7 +275,7 @@ const doughs: readonly Dough[] = [
     baked: "#a08d7c",
     bakedLight: "#c5b5a4",
     face: "#c3bbb0",
-    mark: { type: "hole", color: "transparent" },
+    mark: { type: "hole", color: "#594a40" },
     pattern: <Grains color="#38322f" rx={0.055} ry={0.03} />,
   },
 ];

@@ -618,7 +618,7 @@ function Cat({
                   <path
                     key={`${row},${column}`}
                     d={PATCH_PATH}
-                    transform={`translate(${column + 0.5} ${row + 0.5}) rotate(${index * 110}) scale(1.12)`}
+                    transform={`translate(${column + 0.5} ${row + 0.5}) rotate(${index * 110}) scale(0.64)`}
                     fill={marks[index % marks.length]}
                   />
                 ))}
@@ -949,7 +949,7 @@ function Bedtime({ frame, x, y, cellPx, rim, closing }: WorldCoverProps) {
       <g
         className={cn(
           appear,
-          "duration-300 ease-out motion-safe:slide-in-from-top-4 motion-safe:zoom-in-105",
+          "duration-300 ease-out motion-safe:slide-in-from-top-[0.6px] motion-safe:zoom-in-105",
         )}
       >
         <path
@@ -988,7 +988,7 @@ function Bedtime({ frame, x, y, cellPx, rim, closing }: WorldCoverProps) {
           strokeLinejoin="round"
           className={cn(
             appear,
-            "fill-mode-backwards duration-200 motion-safe:slide-in-from-bottom-2",
+            "fill-mode-backwards duration-200 motion-safe:slide-in-from-bottom-[0.3px]",
           )}
           style={{ animationDelay: closing ? `${index * 50}ms` : undefined }}
         >

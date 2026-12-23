@@ -65,7 +65,12 @@ export function PackingPuzzlePieceButton({
   placeDurationMs,
 }: PackingPuzzlePieceButtonProps) {
   const world = usePrototypeWorld();
-  const turnCount = useTurnCount(shape, rotation);
+  const turnCount = useTurnCount(
+    rotation,
+    operation?.type === "turned" && operation.pieceIndex === pieceIndex
+      ? operation.id
+      : null,
+  );
   const buttonRef = useRef<HTMLButtonElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
   const turnRef = useRef<HTMLSpanElement>(null);
