@@ -88,6 +88,7 @@ function measureStallWeight(
   const weights = {
     "dead-end": 1,
     "cut-off": 1,
+    crossing: 2,
     bottleneck: 2,
     chain: 2,
   } as const;

@@ -17,8 +17,9 @@ import {
 
 /**
  * 難易度の分類と記録に使う特徴。手詰まり（基本の読みだけでは何も決まらない所）は、残りを見渡せる終盤のものを数えない。
- * - `deadEndCount`・`cutOffCount`・`bottleneckCount`・`chainCount`: 手詰まりを、抜けるのに要る読みの種類で分けた数。
- *   行き止まり・切り離し・くびれはすぐ見え、連鎖は線を何マスもたどって見える。
+ * - `deadEndCount`・`cutOffCount`・`crossingCount`・`bottleneckCount`・`chainCount`: 手詰まりを、抜けるのに要る読みの種類で分けた数。
+ *   行き止まり・切り離し・横切り・くびれはすぐ見え、連鎖は線を何マスもたどって見える。
+ * - `longChainCount`: 連鎖のうち、線を2回以上延ばした先まで読むものの数。
  * - `readingDepth`: 解き切るのに要る、いちばん深い読み。先を読まずに解けるなら 0、すぐ見えるなら 1、
  *   連鎖なら線を延ばす回数に 1 を足した値。終盤も含む。
  * - `detourLineCount`: 丸から丸へのいちばん短い道より遠回りする線の数。
@@ -28,8 +29,10 @@ export type LineConnectReadingFeatures = {
   stallCount: number;
   deadEndCount: number;
   cutOffCount: number;
+  crossingCount: number;
   bottleneckCount: number;
   chainCount: number;
+  longChainCount: number;
   readingDepth: number;
   detourLineCount: number;
   uniquenessAwareChainCount: number;
@@ -123,8 +126,13 @@ export function analyzeLineConnectDifficulty({
           stallCount: countStalls(stalls),
           deadEndCount: countStalls(stalls, "dead-end"),
           cutOffCount: countStalls(stalls, "cut-off"),
+          crossingCount: countStalls(stalls, "crossing"),
           bottleneckCount: countStalls(stalls, "bottleneck"),
           chainCount,
+          longChainCount: countStalls(
+            stalls.filter(({ depth }) => depth >= 2),
+            "chain",
+          ),
           readingDepth: Math.max(0, ...stalls.map(({ depth }) => depth + 1)),
           detourLineCount: lines.filter((line) => isDetour(board, line)).length,
           uniquenessAwareChainCount: countUniquenessAwareChains(

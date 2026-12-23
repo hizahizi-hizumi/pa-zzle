@@ -40,6 +40,7 @@ const OTHER_LINE_CHANCE = 0.3;
 const basicReading = {
   roundLimit: Number.POSITIVE_INFINITY,
   cutOffCheck: "at-end",
+  checksCrossing: false,
   checksBottleneck: false,
   checksInterchangeable: false,
 } as const satisfies LineConnectReadingOptions;

@@ -25,6 +25,7 @@ type NodeBudget = { limit: number; used: number };
 const connectedReading = {
   roundLimit: Number.POSITIVE_INFINITY,
   cutOffCheck: "at-end",
+  checksCrossing: false,
   checksBottleneck: false,
   checksInterchangeable: false,
 } as const satisfies LineConnectReadingOptions;

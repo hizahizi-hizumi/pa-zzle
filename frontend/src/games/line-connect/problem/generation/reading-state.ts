@@ -4,20 +4,29 @@ import {
 } from "@/games/line-connect/problem/generation/interchangeable-window";
 import {
   CELL_EDGE_SLOTS,
+  CLOCKWISE_DIRECTION_COUNT,
   type LineConnectReadingGrid,
+  listClockwiseSteps,
   NO_EDGE,
 } from "@/games/line-connect/problem/generation/reading-grid";
 import type { LineConnectPair } from "@/games/line-connect/puzzle/board";
+
+// 1問で何百万回も読む値。テストの実行では、import した値を読むたびに間接の参照が入って遅いので、手元に写す。
+const edgeSlots = CELL_EDGE_SLOTS;
+const noEdge = NO_EDGE;
+const directionCount = CLOCKWISE_DIRECTION_COUNT;
 
 /**
  * 盤面がつながらなくなると分かる理由。
  * - `dead-end`: 通り道が足りないマス、ちがう線どうし・輪になる所ができる。
  * - `cut-off`: 丸か空きが取り残される。
+ * - `crossing`: 盤の縁や引いた線に沿って、2本の線の端が互い違いに並び、どう引いてもぶつかる。
  * - `bottleneck`: 1マス幅の所を2本以上が通ることになる、その先を埋める線が無い、など。
  */
 export const lineConnectConflictReasons = [
   "dead-end",
   "cut-off",
+  "crossing",
   "bottleneck",
 ] as const;
 
@@ -29,6 +38,7 @@ export type LineConnectReadingOptions = {
   roundLimit: number;
   /** 切り離しを、延ばすたびに見る・延ばし終えてから見る・見ない。 */
   cutOffCheck: "every-round" | "at-end" | "none";
+  checksCrossing: boolean;
   checksBottleneck: boolean;
   /** 「答えは1通り」と知っている人の近道で、引き替えられる窓ができたら除く。 */
   checksInterchangeable: boolean;
@@ -78,8 +88,15 @@ export class LineConnectReadingState {
   private readonly visitOrders: Uint8Array;
   private readonly lowestReaches: Uint8Array;
   private readonly splittingCells: Uint8Array;
+  private readonly clockwiseSteps: readonly number[];
+  private readonly walkedSides: Uint8Array;
+  private readonly ownerLines: Uint8Array;
+  private readonly borderLines: Uint8Array;
+  private readonly enclosedLines: Uint8Array;
+  private borderLineCount = 0;
   private visitCount = 0;
   private lineCount = 0;
+  private pairs: readonly LineConnectPair[] = [];
   private windows: InterchangeableWindows | null = null;
 
   constructor(grid: LineConnectReadingGrid) {
@@ -108,6 +125,11 @@ export class LineConnectReadingState {
     this.visitOrders = new Uint8Array(cellCount);
     this.lowestReaches = new Uint8Array(cellCount);
     this.splittingCells = new Uint8Array(cellCount);
+    this.clockwiseSteps = listClockwiseSteps(grid.width);
+    this.walkedSides = new Uint8Array(cellCount * directionCount);
+    this.ownerLines = new Uint8Array(cellCount);
+    this.borderLines = new Uint8Array(cellCount);
+    this.enclosedLines = new Uint8Array(cellCount + 1);
   }
 
   /** 何も引いていない盤面にし、全部のマスを次の読みの対象にする。`hidesPairs` なら、どの丸どうしが組かを使わない。 */
@@ -118,17 +140,18 @@ export class LineConnectReadingState {
     this.lineNumbers.fill(0);
     this.trailLength = 0;
     this.undecidedEdgeCount = edgeCount;
-    this.lineCount = hidesPairs ? 0 : pairs.length;
+    this.pairs = hidesPairs ? [] : pairs;
+    this.lineCount = this.pairs.length;
     for (let cell = 0; cell < cellCount; cell += 1) {
       this.oppositeEnds[cell] = cell;
-      let edgeSlots = 0;
+      let edgeCountOfCell = 0;
       while (
-        edgeSlots < CELL_EDGE_SLOTS &&
-        cellEdges[cell * CELL_EDGE_SLOTS + edgeSlots] !== NO_EDGE
+        edgeCountOfCell < edgeSlots &&
+        cellEdges[cell * edgeSlots + edgeCountOfCell] !== noEdge
       ) {
-        edgeSlots += 1;
+        edgeCountOfCell += 1;
       }
-      this.undecidedCounts[cell] = edgeSlots;
+      this.undecidedCounts[cell] = edgeCountOfCell;
     }
     for (const [line, pair] of pairs.entries()) {
       for (const cell of pair) {
@@ -275,6 +298,7 @@ export class LineConnectReadingState {
   advance({
     roundLimit,
     cutOffCheck,
+    checksCrossing,
     checksBottleneck,
     checksInterchangeable,
   }: LineConnectReadingOptions): number {
@@ -283,6 +307,7 @@ export class LineConnectReadingState {
       if (
         !this.closeUnusableEdges() ||
         (cutOffCheck === "every-round" && !this.isConnectable()) ||
+        (checksCrossing && !this.canAvoidCrossing()) ||
         (checksBottleneck && !this.canPassBottlenecks()) ||
         (checksInterchangeable && !this.hasSingleDrawing(mark))
       ) {
@@ -318,10 +343,10 @@ export class LineConnectReadingState {
       if (!isFinished && line === 0 && opposite === cell) {
         continue;
       }
-      const first = cell * CELL_EDGE_SLOTS;
-      for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+      const first = cell * edgeSlots;
+      for (let slot = first; slot < first + edgeSlots; slot += 1) {
         const edge = cellEdges[slot]!;
-        if (edge === NO_EDGE) {
+        if (edge === noEdge) {
           break;
         }
         if (this.edgeStates[edge] !== UNDECIDED) {
@@ -353,10 +378,10 @@ export class LineConnectReadingState {
       if (needed === 0 || this.undecidedCounts[cell] !== needed) {
         continue;
       }
-      const first = cell * CELL_EDGE_SLOTS;
-      for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+      const first = cell * edgeSlots;
+      for (let slot = first; slot < first + edgeSlots; slot += 1) {
         const edge = cellEdges[slot]!;
-        if (edge === NO_EDGE) {
+        if (edge === noEdge) {
           break;
         }
         if (this.edgeStates[edge] === UNDECIDED) {
@@ -407,10 +432,10 @@ export class LineConnectReadingState {
           this.queue[queued] = opposite;
           queued += 1;
         }
-        const first = cell * CELL_EDGE_SLOTS;
-        for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+        const first = cell * edgeSlots;
+        for (let slot = first; slot < first + edgeSlots; slot += 1) {
           const edge = cellEdges[slot]!;
-          if (edge === NO_EDGE) {
+          if (edge === noEdge) {
             break;
           }
           const neighbor = cellNeighbors[slot]!;
@@ -440,10 +465,10 @@ export class LineConnectReadingState {
         return false;
       }
       let isJoinable = false;
-      for (let left = 0; left < CELL_EDGE_SLOTS; left += 1) {
-        const leftSlot = firstEnd * CELL_EDGE_SLOTS + left;
+      for (let left = 0; left < edgeSlots; left += 1) {
+        const leftSlot = firstEnd * edgeSlots + left;
         const leftEdge = cellEdges[leftSlot]!;
-        if (leftEdge === NO_EDGE) {
+        if (leftEdge === noEdge) {
           break;
         }
         if (this.edgeStates[leftEdge] !== UNDECIDED) {
@@ -458,10 +483,10 @@ export class LineConnectReadingState {
         if (label === 0) {
           continue;
         }
-        for (let right = 0; right < CELL_EDGE_SLOTS; right += 1) {
-          const rightSlot = secondEnd * CELL_EDGE_SLOTS + right;
+        for (let right = 0; right < edgeSlots; right += 1) {
+          const rightSlot = secondEnd * edgeSlots + right;
           const rightEdge = cellEdges[rightSlot]!;
-          if (rightEdge === NO_EDGE) {
+          if (rightEdge === noEdge) {
             break;
           }
           if (
@@ -503,6 +528,121 @@ export class LineConnectReadingState {
         this.lineSecondEnds[line] = cell;
       }
     }
+  }
+
+  /**
+   * 横切りの読み。線を引ける所（空きのマスと、丸につながっていない線）の縁を1周ずつたどり、縁に出てくる線の端の順を見る。
+   * 同じ縁に両端のある2本の線は、端が互い違いに並ぶなら、縁の内側でぶつかる。
+   */
+  private canAvoidCrossing(): boolean {
+    this.markOwnerLines();
+    this.walkedSides.fill(0);
+    for (let cell = 0; cell < this.grid.cellCount; cell += 1) {
+      if (this.lineNumbers[cell] === 0 || this.neededCounts[cell] === 0) {
+        continue;
+      }
+      for (let direction = 0; direction < directionCount; direction += 1) {
+        if (
+          this.isDrawable(cell, direction) &&
+          !this.hasSeparableBorder(cell, direction)
+        ) {
+          this.conflictReason = "crossing";
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /** そのマスからその向きに始まる縁を1周たどる。もうたどった縁なら調べず true。 */
+  private hasSeparableBorder(origin: number, direction: number): boolean {
+    if (this.walkedSides[origin * directionCount + direction] === 1) {
+      return true;
+    }
+    this.borderLineCount = 0;
+    this.enclosedLines.fill(0);
+    let cell = origin;
+    let heading = direction;
+    while (this.walkedSides[cell * directionCount + heading] === 0) {
+      this.walkedSides[cell * directionCount + heading] = 1;
+      if (!this.passBorderCell(cell)) {
+        return false;
+      }
+      cell += this.clockwiseSteps[heading]!;
+      // 縁を右手に見て、右へ曲がる・直進・左へ曲がる・戻るの順に選ぶ。
+      heading = (heading + 1) % directionCount;
+      while (!this.isDrawable(cell, heading)) {
+        heading = (heading + directionCount - 1) % directionCount;
+      }
+    }
+    return true;
+  }
+
+  /** 縁のマスを通り、線の端なら順に積む。ほかの線の両端に挟まれた線の端が、挟まれた所の外にも出てきたら false。 */
+  private passBorderCell(cell: number): boolean {
+    const line = this.ownerLines[cell]!;
+    if (line === 0) {
+      return true;
+    }
+    if (this.enclosedLines[line] === 1) {
+      return false;
+    }
+    let position = this.borderLineCount - 1;
+    while (position >= 0 && this.borderLines[position] !== line) {
+      position -= 1;
+    }
+    if (position < 0) {
+      this.borderLines[this.borderLineCount] = line;
+      this.borderLineCount += 1;
+      return true;
+    }
+    for (let index = position + 1; index < this.borderLineCount; index += 1) {
+      this.enclosedLines[this.borderLines[index]!] = 1;
+    }
+    this.borderLineCount = position + 1;
+    return true;
+  }
+
+  /** そのマスからその向きへ、丸につながった線のほかに、線を引けるか。もう引いてある線は、丸につながっていなければ数える。 */
+  private isDrawable(cell: number, direction: number): boolean {
+    const edge = this.grid.clockwiseEdges[cell * directionCount + direction]!;
+    return (
+      edge !== noEdge &&
+      (this.edgeStates[edge] === UNDECIDED ||
+        (this.edgeStates[edge] === 1 && this.ownerLines[cell] === 0))
+    );
+  }
+
+  /** 丸から、通ると決まった辺をたどれるマスに、線の番号に 1 を足した値を付ける。 */
+  private markOwnerLines(): void {
+    this.ownerLines.fill(0);
+    for (const [line, pair] of this.pairs.entries()) {
+      for (const terminal of pair) {
+        for (
+          let cell = terminal;
+          cell !== NOT_CONNECTED;
+          cell = this.findUnownedNeighbor(cell)
+        ) {
+          this.ownerLines[cell] = line + 1;
+        }
+      }
+    }
+  }
+
+  private findUnownedNeighbor(cell: number): number {
+    const { cellEdges, cellNeighbors } = this.grid;
+    const first = cell * edgeSlots;
+    for (let slot = first; slot < first + edgeSlots; slot += 1) {
+      const edge = cellEdges[slot]!;
+      if (edge === noEdge) {
+        break;
+      }
+      const neighbor = cellNeighbors[slot]!;
+      if (this.edgeStates[edge] === 1 && this.ownerLines[neighbor] === 0) {
+        return neighbor;
+      }
+    }
+    return NOT_CONNECTED;
   }
 
   /**
@@ -586,10 +726,10 @@ export class LineConnectReadingState {
           this.queue[queued] = opposite;
           queued += 1;
         }
-        const first = cell * CELL_EDGE_SLOTS;
-        for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+        const first = cell * edgeSlots;
+        for (let slot = first; slot < first + edgeSlots; slot += 1) {
           const edge = cellEdges[slot]!;
-          if (edge === NO_EDGE) {
+          if (edge === noEdge) {
             break;
           }
           const neighbor = cellNeighbors[slot]!;
@@ -633,10 +773,10 @@ export class LineConnectReadingState {
     let childCount = 0;
     let splits = false;
     for (let side = 0; side < (opposite === cell ? 1 : 2); side += 1) {
-      const first = (side === 0 ? cell : opposite) * CELL_EDGE_SLOTS;
-      for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+      const first = (side === 0 ? cell : opposite) * edgeSlots;
+      for (let slot = first; slot < first + edgeSlots; slot += 1) {
         const edge = cellEdges[slot]!;
-        if (edge === NO_EDGE) {
+        if (edge === noEdge) {
           break;
         }
         const neighbor = cellNeighbors[slot]!;
@@ -716,11 +856,11 @@ export class LineConnectReadingState {
   /** そのマスから未定の辺で入れるまとまりを、番号のビットで表した値。 */
   private getRegionReach(cell: number): number {
     const { cellEdges, cellNeighbors } = this.grid;
-    const first = cell * CELL_EDGE_SLOTS;
+    const first = cell * edgeSlots;
     let reach = 0;
-    for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+    for (let slot = first; slot < first + edgeSlots; slot += 1) {
       const edge = cellEdges[slot]!;
-      if (edge === NO_EDGE) {
+      if (edge === noEdge) {
         break;
       }
       const label = this.regionLabels[cellNeighbors[slot]!]!;
@@ -733,8 +873,8 @@ export class LineConnectReadingState {
 
   private isUndecidedNeighbor(from: number, to: number): boolean {
     const { cellEdges, cellNeighbors } = this.grid;
-    const first = from * CELL_EDGE_SLOTS;
-    for (let slot = first; slot < first + CELL_EDGE_SLOTS; slot += 1) {
+    const first = from * edgeSlots;
+    for (let slot = first; slot < first + edgeSlots; slot += 1) {
       if (cellNeighbors[slot] === to) {
         return this.edgeStates[cellEdges[slot]!] === UNDECIDED;
       }

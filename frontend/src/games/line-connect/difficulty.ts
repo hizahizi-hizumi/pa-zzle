@@ -11,16 +11,22 @@ import type { LineConnectGenerationConditions } from "@/games/line-connect/probl
 
 export type LineConnectDifficulty = DifficultyLevel;
 
-/** 分類に使う特徴。`visibleStallCount` は、すぐ見える行き止まりか切り離しで抜ける手詰まりの数。 */
+/**
+ * 分類に使う特徴。
+ * - `visibleStallCount`: 1マスか1つの丸のまわりを見れば抜けられる手詰まり（行き止まり・切り離し）の数。
+ * - `overviewStallCount`: 空きの全体を見渡して抜ける手詰まり（横切り・くびれ）の数。
+ */
 export type LineConnectAssessedFeatures = {
   cellCount: number;
   stallCount: number;
   visibleStallCount: number;
-  bottleneckCount: number;
+  overviewStallCount: number;
   chainCount: number;
+  longChainCount: number;
   readingDepth: number;
   detourLineCount: number;
   uniquenessAwareChainCount: number;
+  entryRatio: number;
 };
 
 export type LineConnectLevelCombination = Record<
@@ -45,6 +51,10 @@ const unbounded: NumericRange = {
 
 const none: NumericRange = { minimum: 0, maximum: 0 };
 
+function atMost(maximum: number): NumericRange {
+  return { minimum: 0, maximum };
+}
+
 function atLeast(minimum: number): NumericRange {
   return { minimum, maximum: Number.POSITIVE_INFINITY };
 }
@@ -54,51 +64,61 @@ export const lineConnectLevelCombinations = {
     cellCount: { minimum: 25, maximum: 36 },
     stallCount: none,
     visibleStallCount: none,
-    bottleneckCount: none,
+    overviewStallCount: none,
     chainCount: none,
+    longChainCount: none,
     readingDepth: none,
     detourLineCount: atLeast(2),
     uniquenessAwareChainCount: unbounded,
+    entryRatio: unbounded,
   },
   "2": {
     cellCount: { minimum: 30, maximum: 49 },
-    stallCount: atLeast(2),
+    stallCount: { minimum: 2, maximum: 5 },
     visibleStallCount: atLeast(2),
-    bottleneckCount: none,
+    overviewStallCount: none,
     chainCount: none,
+    longChainCount: none,
     readingDepth: { minimum: 1, maximum: 1 },
     detourLineCount: unbounded,
     uniquenessAwareChainCount: unbounded,
+    entryRatio: atMost(0.5),
   },
   "3": {
     cellCount: { minimum: 42, maximum: 63 },
     stallCount: atLeast(3),
     visibleStallCount: unbounded,
-    bottleneckCount: atLeast(1),
+    overviewStallCount: atLeast(1),
     chainCount: none,
+    longChainCount: none,
     readingDepth: { minimum: 1, maximum: 1 },
     detourLineCount: unbounded,
     uniquenessAwareChainCount: unbounded,
+    entryRatio: atMost(0.4),
   },
   "4": {
     cellCount: { minimum: 49, maximum: 72 },
     stallCount: atLeast(4),
     visibleStallCount: unbounded,
-    bottleneckCount: unbounded,
-    chainCount: { minimum: 1, maximum: 3 },
+    overviewStallCount: unbounded,
+    chainCount: { minimum: 2, maximum: 3 },
+    longChainCount: unbounded,
     readingDepth: { minimum: 2, maximum: 3 },
     detourLineCount: unbounded,
     uniquenessAwareChainCount: unbounded,
+    entryRatio: atMost(0.3),
   },
   "5": {
     cellCount: { minimum: 63, maximum: 80 },
     stallCount: atLeast(5),
     visibleStallCount: unbounded,
-    bottleneckCount: unbounded,
+    overviewStallCount: unbounded,
     chainCount: { minimum: 5, maximum: 14 },
+    longChainCount: atLeast(3),
     readingDepth: { minimum: 3, maximum: 5 },
     detourLineCount: unbounded,
     uniquenessAwareChainCount: atLeast(4),
+    entryRatio: atMost(0.3),
   },
 } as const satisfies Record<LineConnectDifficulty, LineConnectLevelCombination>;
 
@@ -116,11 +136,13 @@ export function assessLineConnectDifficulty(
         cellCount,
         stallCount: reading.stallCount,
         visibleStallCount: reading.deadEndCount + reading.cutOffCount,
-        bottleneckCount: reading.bottleneckCount,
+        overviewStallCount: reading.crossingCount + reading.bottleneckCount,
         chainCount: reading.chainCount,
+        longChainCount: reading.longChainCount,
         readingDepth: reading.readingDepth,
         detourLineCount: reading.detourLineCount,
         uniquenessAwareChainCount: reading.uniquenessAwareChainCount,
+        entryRatio: reading.entryRatio,
       };
       const difficulty = difficultyLevels.find(({ id }) =>
         matchesCombination(features, lineConnectLevelCombinations[id]),

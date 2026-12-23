@@ -50,6 +50,7 @@ export const LINE_CONNECT_ENDGAME_OPEN_CELL_COUNT = 8;
 export const lineConnectBasicReading = {
   roundLimit: Number.POSITIVE_INFINITY,
   cutOffCheck: "none",
+  checksCrossing: false,
   checksBottleneck: false,
   checksInterchangeable: false,
 } as const satisfies LineConnectReadingOptions;
@@ -105,7 +106,7 @@ export function tryDecision(
   return conflictDepth;
 }
 
-/** すぐ見える行き止まり・切り離し・くびれ、線をたどる連鎖の順に、当てはまる最初の読みを探す。 */
+/** すぐ見える行き止まり・切り離し・横切り・くびれ、線をたどる連鎖の順に、当てはまる最初の読みを探す。 */
 function findNextReading(
   state: LineConnectReadingState,
   maximumDepth: number,
@@ -114,6 +115,7 @@ function findNextReading(
   const immediate = {
     roundLimit: 0,
     cutOffCheck: "every-round",
+    checksCrossing: true,
     checksBottleneck: false,
     checksInterchangeable,
   } as const satisfies LineConnectReadingOptions;

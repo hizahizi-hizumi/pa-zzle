@@ -44,6 +44,7 @@ const SHORT_LINE_CELL_COUNT = 4;
 const visibleReading = {
   roundLimit: 0,
   cutOffCheck: "every-round",
+  checksCrossing: false,
   checksBottleneck: false,
   checksInterchangeable: false,
 } as const satisfies LineConnectReadingOptions;

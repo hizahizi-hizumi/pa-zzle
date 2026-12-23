@@ -10,11 +10,20 @@ export type LineConnectReadingGrid = {
   /** マスごとに4つずつ、上・左・右・下の順に詰めた辺と、その先のマス。無い分は {@link NO_EDGE}。 */
   cellEdges: Int16Array;
   cellNeighbors: Int16Array;
+  /** マスごとに4つずつ、{@link CLOCKWISE_DIRECTION_COUNT} の向き（上・右・下・左）の辺。無い向きは {@link NO_EDGE}。 */
+  clockwiseEdges: Int16Array;
 };
 
 export const NO_EDGE = -1;
 
 export const CELL_EDGE_SLOTS = 4;
+
+export const CLOCKWISE_DIRECTION_COUNT = 4;
+
+/** 時計回り（上・右・下・左）の向きへ1マス進むときの、マスの番号の差。 */
+export function listClockwiseSteps(width: number): number[] {
+  return [-width, 1, width, -1];
+}
 
 const gridsBySize = new Map<string, LineConnectReadingGrid>();
 
@@ -59,10 +68,18 @@ function createReadingGrid(
   const cellNeighbors = new Int16Array(cellCount * CELL_EDGE_SLOTS).fill(
     NO_EDGE,
   );
+  const clockwiseEdges = new Int16Array(
+    cellCount * CLOCKWISE_DIRECTION_COUNT,
+  ).fill(NO_EDGE);
+  const clockwiseSteps = listClockwiseSteps(width);
   for (const [cell, slots] of incident.entries()) {
     for (const [slot, { edge, neighbor }] of slots.entries()) {
       cellEdges[cell * CELL_EDGE_SLOTS + slot] = edge;
       cellNeighbors[cell * CELL_EDGE_SLOTS + slot] = neighbor;
+      clockwiseEdges[
+        cell * CLOCKWISE_DIRECTION_COUNT +
+          clockwiseSteps.indexOf(neighbor - cell)
+      ] = edge;
     }
   }
   return {
@@ -74,6 +91,7 @@ function createReadingGrid(
     edgeEnds: Uint8Array.from(edges, ([, end]) => end),
     cellEdges,
     cellNeighbors,
+    clockwiseEdges,
   };
 }
 

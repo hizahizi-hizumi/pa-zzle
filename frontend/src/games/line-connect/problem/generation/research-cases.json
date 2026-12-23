@@ -18,8 +18,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 2,
         "uniquenessAwareChainCount": 0
@@ -54,8 +56,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 2,
         "uniquenessAwareChainCount": 0
@@ -91,8 +95,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 2,
         "uniquenessAwareChainCount": 0
@@ -127,8 +133,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
@@ -161,8 +169,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
@@ -197,8 +207,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 2,
         "uniquenessAwareChainCount": 0
@@ -234,8 +246,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 2,
         "uniquenessAwareChainCount": 0
@@ -271,8 +285,10 @@
         "stallCount": 0,
         "deadEndCount": 0,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 0,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -317,8 +333,10 @@
         "stallCount": 2,
         "deadEndCount": 0,
         "cutOffCount": 2,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -334,59 +352,6 @@
       "exclusions": [],
       "nearest": {
         "source": "7x7:6:4:60:109",
-        "differentPairCount": 5,
-        "differentLineRatio": 0.325581
-      }
-    },
-    {
-      "source": "7x7:6:4:60:109",
-      "level": "2",
-      "rows": [
-        "....D.F",
-        "....BD.",
-        "..C....",
-        "A..E..F",
-        ".......",
-        "A.BC.E.",
-        "......."
-      ],
-      "lines": [
-        [21, 28, 29, 36, 43, 42, 35],
-        [11, 18, 19, 26, 33, 34, 41, 48, 47, 46, 45, 44, 37],
-        [16, 17, 10, 3, 2, 9, 8, 1, 0, 7, 14, 15, 22, 23, 30, 31, 38],
-        [4, 5, 12],
-        [24, 25, 32, 39, 40],
-        [6, 13, 20, 27]
-      ],
-      "stalls": [
-        "dead-end:0:2:41",
-        "dead-end:0:2:20",
-        "dead-end:0:1:18",
-        "dead-end:0:1:17",
-        "cut-off:0:5:17",
-        "dead-end:0:1:12"
-      ],
-      "reading": {
-        "stallCount": 6,
-        "deadEndCount": 5,
-        "cutOffCount": 1,
-        "bottleneckCount": 0,
-        "chainCount": 0,
-        "readingDepth": 1,
-        "detourLineCount": 3,
-        "uniquenessAwareChainCount": 0
-      },
-      "entryRatio": 0.214286,
-      "otherSolutionNodeCount": 3,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 2,
-        "linesFixedInOrder": 6,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "7x7:6:4:60:106",
         "differentPairCount": 5,
         "differentLineRatio": 0.325581
       }
@@ -416,8 +381,10 @@
         "stallCount": 2,
         "deadEndCount": 2,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -435,59 +402,6 @@
         "source": "7x7:6:6:0:3",
         "differentPairCount": 5,
         "differentLineRatio": 0.372093
-      }
-    },
-    {
-      "source": "7x7:6:6:0:0",
-      "level": "2",
-      "rows": [
-        ".......",
-        ".FEA...",
-        "D..B.DC",
-        "..E....",
-        "...BF..",
-        ".......",
-        "..A...C"
-      ],
-      "lines": [
-        [10, 11, 18, 25, 26, 33, 40, 47, 46, 45, 44],
-        [17, 24, 31],
-        [20, 27, 34, 41, 48],
-        [14, 7, 0, 1, 2, 3, 4, 5, 6, 13, 12, 19],
-        [9, 16, 23],
-        [8, 15, 22, 21, 28, 35, 42, 43, 36, 29, 30, 37, 38, 39, 32]
-      ],
-      "stalls": [
-        "dead-end:0:1:46",
-        "dead-end:0:1:45",
-        "dead-end:0:1:43",
-        "dead-end:0:1:41",
-        "dead-end:0:1:39",
-        "dead-end:0:2:37"
-      ],
-      "reading": {
-        "stallCount": 6,
-        "deadEndCount": 6,
-        "cutOffCount": 0,
-        "bottleneckCount": 0,
-        "chainCount": 0,
-        "readingDepth": 1,
-        "detourLineCount": 3,
-        "uniquenessAwareChainCount": 0
-      },
-      "entryRatio": 0.130952,
-      "otherSolutionNodeCount": 0,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 4,
-        "linesFixedInOrder": 6,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "7x7:6:4:60:115",
-        "differentPairCount": 6,
-        "differentLineRatio": 0.27907
       }
     },
     {
@@ -522,8 +436,10 @@
         "stallCount": 5,
         "deadEndCount": 4,
         "cutOffCount": 1,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -572,8 +488,10 @@
         "stallCount": 4,
         "deadEndCount": 0,
         "cutOffCount": 4,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -619,8 +537,10 @@
         "stallCount": 2,
         "deadEndCount": 2,
         "cutOffCount": 0,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -671,8 +591,10 @@
         "stallCount": 4,
         "deadEndCount": 3,
         "cutOffCount": 1,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -686,7 +608,118 @@
         "routeLimitHitCount": 0
       },
       "exclusions": [],
-      "nearest": null
+      "nearest": {
+        "source": "6x8:6:6:0:9000112",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.452381
+      }
+    },
+    {
+      "source": "6x8:6:6:0:9000004",
+      "level": "2",
+      "rows": [
+        "AB....",
+        ".....C",
+        ".D....",
+        "..BE..",
+        "...DE.",
+        "......",
+        "..F.FC",
+        "A....."
+      ],
+      "lines": [
+        [0, 6, 12, 18, 24, 30, 36, 42],
+        [1, 7, 8, 2, 3, 9, 15, 14, 20],
+        [
+          11, 5, 4, 10, 16, 17, 23, 29, 35, 34, 33, 32, 31, 37, 43, 44, 45, 46,
+          47, 41
+        ],
+        [13, 19, 25, 26, 27],
+        [21, 22, 28],
+        [38, 39, 40]
+      ],
+      "stalls": ["cut-off:0:14:40", "cut-off:0:13:25"],
+      "reading": {
+        "stallCount": 2,
+        "deadEndCount": 0,
+        "cutOffCount": 2,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
+        "detourLineCount": 2,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.231707,
+      "otherSolutionNodeCount": 2,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "6x8:6:6:0:9000112",
+        "differentPairCount": 6,
+        "differentLineRatio": 0.238095
+      }
+    },
+    {
+      "source": "6x8:6:6:0:9000112",
+      "level": "2",
+      "rows": [
+        "A..B..",
+        "..C...",
+        "..D..C",
+        "......",
+        "....B.",
+        ".EAED.",
+        "....FF",
+        "......"
+      ],
+      "lines": [
+        [0, 6, 12, 18, 24, 25, 26, 32],
+        [3, 2, 1, 7, 13, 19, 20, 21, 27, 28],
+        [8, 9, 10, 4, 5, 11, 17],
+        [14, 15, 16, 22, 23, 29, 35, 34],
+        [31, 30, 36, 42, 43, 37, 38, 44, 45, 39, 33],
+        [40, 46, 47, 41]
+      ],
+      "stalls": [
+        "cut-off:0:5:34",
+        "dead-end:0:1:32",
+        "dead-end:0:2:30",
+        "dead-end:0:1:28",
+        "cut-off:0:4:27"
+      ],
+      "reading": {
+        "stallCount": 5,
+        "deadEndCount": 3,
+        "cutOffCount": 2,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.365854,
+      "otherSolutionNodeCount": 0,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 1,
+        "linesFixedInOrder": 6,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "6x8:6:6:0:5",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.452381
+      }
     },
     {
       "source": "7x8:6:4:0:103",
@@ -717,15 +750,17 @@
         "dead-end:0:2:37",
         "dead-end:0:2:33",
         "cut-off:0:1:33",
-        "bottleneck:0:11:33",
-        "dead-end:0:2:16"
+        "crossing:0:8:33",
+        "bottleneck:0:13:26"
       ],
       "reading": {
         "stallCount": 6,
-        "deadEndCount": 4,
+        "deadEndCount": 3,
         "cutOffCount": 1,
+        "crossingCount": 1,
         "bottleneckCount": 1,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
@@ -774,15 +809,17 @@
         "cut-off:0:5:43",
         "dead-end:0:1:21",
         "cut-off:0:3:20",
-        "bottleneck:0:2:20",
-        "bottleneck:0:1:18"
+        "crossing:0:3:20",
+        "dead-end:0:1:16"
       ],
       "reading": {
         "stallCount": 7,
-        "deadEndCount": 2,
+        "deadEndCount": 3,
         "cutOffCount": 3,
-        "bottleneckCount": 2,
+        "crossingCount": 1,
+        "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 6,
         "uniquenessAwareChainCount": 0
@@ -834,8 +871,10 @@
         "stallCount": 5,
         "deadEndCount": 2,
         "cutOffCount": 2,
+        "crossingCount": 0,
         "bottleneckCount": 1,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -887,14 +926,17 @@
         "bottleneck:0:2:54",
         "cut-off:0:1:49",
         "cut-off:0:1:49",
-        "bottleneck:0:11:48"
+        "crossing:0:2:48",
+        "cut-off:0:2:45"
       ],
       "reading": {
-        "stallCount": 6,
+        "stallCount": 7,
         "deadEndCount": 1,
-        "cutOffCount": 2,
-        "bottleneckCount": 3,
+        "cutOffCount": 3,
+        "crossingCount": 1,
+        "bottleneckCount": 2,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
@@ -940,19 +982,20 @@
       "stalls": [
         "cut-off:0:5:58",
         "cut-off:0:1:57",
-        "bottleneck:0:7:57",
-        "dead-end:0:3:45",
-        "dead-end:0:1:32",
-        "dead-end:0:1:30",
-        "cut-off:0:4:28",
+        "crossing:0:1:57",
+        "dead-end:0:3:47",
+        "dead-end:0:1:35",
+        "cut-off:0:7:34",
         "cut-off:0:5:24"
       ],
       "reading": {
-        "stallCount": 8,
-        "deadEndCount": 3,
+        "stallCount": 7,
+        "deadEndCount": 2,
         "cutOffCount": 4,
-        "bottleneckCount": 1,
+        "crossingCount": 1,
+        "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -995,19 +1038,18 @@
       ],
       "stalls": [
         "cut-off:0:7:38",
-        "bottleneck:0:1:35",
-        "cut-off:0:1:34",
-        "bottleneck:0:5:34",
-        "cut-off:0:5:26",
-        "cut-off:0:1:19",
-        "bottleneck:0:2:19"
+        "crossing:0:7:35",
+        "cut-off:0:4:20",
+        "crossing:0:5:19"
       ],
       "reading": {
-        "stallCount": 7,
+        "stallCount": 4,
         "deadEndCount": 0,
-        "cutOffCount": 4,
-        "bottleneckCount": 3,
+        "cutOffCount": 2,
+        "crossingCount": 2,
+        "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -1062,8 +1104,10 @@
         "stallCount": 5,
         "deadEndCount": 1,
         "cutOffCount": 3,
+        "crossingCount": 0,
         "bottleneckCount": 1,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
@@ -1106,17 +1150,20 @@
       "stalls": [
         "bottleneck:0:5:45",
         "cut-off:0:1:42",
+        "crossing:0:1:42",
         "bottleneck:0:2:42",
         "dead-end:0:3:32",
         "cut-off:0:5:27",
         "dead-end:0:2:25"
       ],
       "reading": {
-        "stallCount": 6,
+        "stallCount": 7,
         "deadEndCount": 2,
         "cutOffCount": 2,
+        "crossingCount": 1,
         "bottleneckCount": 2,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -1138,7 +1185,7 @@
     },
     {
       "source": "7x8:6:4:0:100",
-      "level": "4",
+      "level": "3",
       "rows": [
         "..D....",
         "....B..",
@@ -1162,19 +1209,22 @@
       ],
       "stalls": [
         "cut-off:0:2:52",
-        "bottleneck:0:6:51",
-        "chain:1:10:51",
-        "cut-off:0:2:36",
-        "bottleneck:0:9:36",
-        "dead-end:0:1:22"
+        "crossing:0:2:51",
+        "cut-off:0:4:49",
+        "dead-end:0:1:46",
+        "crossing:0:1:37",
+        "bottleneck:0:14:37",
+        "dead-end:0:1:23"
       ],
       "reading": {
-        "stallCount": 6,
-        "deadEndCount": 1,
+        "stallCount": 7,
+        "deadEndCount": 2,
         "cutOffCount": 2,
-        "bottleneckCount": 2,
-        "chainCount": 1,
-        "readingDepth": 2,
+        "crossingCount": 2,
+        "bottleneckCount": 1,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
       },
@@ -1195,7 +1245,7 @@
     },
     {
       "source": "7x9:7:4:0:101",
-      "level": "4",
+      "level": "3",
       "rows": [
         "..B..C.",
         ".A.G...",
@@ -1219,19 +1269,20 @@
       "stalls": [
         "dead-end:0:3:50",
         "cut-off:0:1:48",
-        "bottleneck:0:1:48",
-        "chain:1:3:47",
-        "bottleneck:0:1:47",
-        "cut-off:0:2:45",
-        "bottleneck:0:13:45"
+        "crossing:0:4:48",
+        "cut-off:0:2:46",
+        "crossing:0:1:46",
+        "crossing:0:4:44"
       ],
       "reading": {
-        "stallCount": 7,
+        "stallCount": 6,
         "deadEndCount": 1,
         "cutOffCount": 2,
-        "bottleneckCount": 3,
-        "chainCount": 1,
-        "readingDepth": 2,
+        "crossingCount": 3,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
         "detourLineCount": 5,
         "uniquenessAwareChainCount": 0
       },
@@ -1279,9 +1330,9 @@
       ],
       "stalls": [
         "cut-off:0:5:60",
-        "chain:1:6:59",
-        "bottleneck:0:1:57",
-        "bottleneck:0:1:55",
+        "crossing:0:3:59",
+        "crossing:0:3:57",
+        "chain:1:5:55",
         "chain:1:3:53",
         "dead-end:0:1:49",
         "cut-off:0:4:48",
@@ -1291,8 +1342,10 @@
         "stallCount": 8,
         "deadEndCount": 2,
         "cutOffCount": 2,
-        "bottleneckCount": 2,
+        "crossingCount": 2,
+        "bottleneckCount": 0,
         "chainCount": 2,
+        "longChainCount": 0,
         "readingDepth": 2,
         "detourLineCount": 5,
         "uniquenessAwareChainCount": 0
@@ -1307,9 +1360,9 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x9:8:4:60:109",
+        "source": "8x9:7:4:60:28000098",
         "differentPairCount": 8,
-        "differentLineRatio": 0.3125
+        "differentLineRatio": 0.224806
       }
     },
     {
@@ -1343,15 +1396,16 @@
         "cut-off:0:1:44",
         "bottleneck:0:2:44",
         "cut-off:0:4:27",
-        "chain:1:7:27",
-        "cut-off:0:4:22"
+        "chain:1:12:27"
       ],
       "reading": {
-        "stallCount": 10,
+        "stallCount": 9,
         "deadEndCount": 1,
-        "cutOffCount": 4,
+        "cutOffCount": 3,
+        "crossingCount": 0,
         "bottleneckCount": 3,
         "chainCount": 2,
+        "longChainCount": 0,
         "readingDepth": 2,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -1369,65 +1423,6 @@
         "source": "8x8:7:4:0:103",
         "differentPairCount": 6,
         "differentLineRatio": 0.403509
-      }
-    },
-    {
-      "source": "8x9:7:4:0:107",
-      "level": "4",
-      "rows": [
-        "B.B.....",
-        ".C......",
-        ".....A..",
-        "........",
-        "C.F..F.E",
-        "........",
-        "E....D..",
-        "A..G....",
-        "...D...G"
-      ],
-      "lines": [
-        [21, 29, 28, 36, 35, 43, 42, 50, 49, 57, 58, 66, 65, 64, 56],
-        [0, 1, 2],
-        [9, 8, 16, 24, 32],
-        [53, 54, 62, 70, 69, 61, 60, 68, 67],
-        [39, 31, 23, 15, 7, 6, 5, 4, 3, 11, 10, 18, 17, 25, 33, 41, 40, 48],
-        [34, 26, 27, 19, 20, 12, 13, 14, 22, 30, 38, 37],
-        [59, 51, 52, 44, 45, 46, 47, 55, 63, 71]
-      ],
-      "stalls": [
-        "dead-end:0:1:69",
-        "cut-off:0:3:61",
-        "bottleneck:0:2:61",
-        "cut-off:0:3:58",
-        "cut-off:0:1:53",
-        "chain:1:9:53",
-        "cut-off:0:8:35",
-        "bottleneck:0:3:34",
-        "chain:1:13:34"
-      ],
-      "reading": {
-        "stallCount": 9,
-        "deadEndCount": 1,
-        "cutOffCount": 4,
-        "bottleneckCount": 2,
-        "chainCount": 2,
-        "readingDepth": 2,
-        "detourLineCount": 5,
-        "uniquenessAwareChainCount": 0
-      },
-      "entryRatio": 0.055118,
-      "otherSolutionNodeCount": 0,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 1,
-        "linesFixedInOrder": 1,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "8x9:7:4:0:101",
-        "differentPairCount": 7,
-        "differentLineRatio": 0.384615
       }
     },
     {
@@ -1459,21 +1454,25 @@
       "stalls": [
         "dead-end:0:1:65",
         "cut-off:0:3:52",
-        "bottleneck:0:6:51",
-        "chain:1:6:50",
+        "crossing:0:4:51",
         "cut-off:0:1:47",
-        "cut-off:0:1:44",
-        "bottleneck:0:2:33",
+        "crossing:0:3:47",
+        "bottleneck:0:3:46",
+        "chain:1:7:46",
+        "cut-off:0:4:42",
+        "bottleneck:0:1:33",
         "chain:1:3:33",
         "cut-off:0:6:27",
         "dead-end:0:1:15"
       ],
       "reading": {
-        "stallCount": 10,
+        "stallCount": 12,
         "deadEndCount": 2,
         "cutOffCount": 4,
+        "crossingCount": 2,
         "bottleneckCount": 2,
         "chainCount": 2,
+        "longChainCount": 0,
         "readingDepth": 2,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 0
@@ -1494,243 +1493,8 @@
       }
     },
     {
-      "source": "8x8:6:4:0:111",
-      "level": "4",
-      "rows": [
-        ".D....F.",
-        ".A..EA..",
-        ".C......",
-        "..E.....",
-        "...F....",
-        "......D.",
-        "..C...B.",
-        ".....B.."
-      ],
-      "lines": [
-        [9, 10, 2, 3, 4, 5, 13],
-        [54, 55, 63, 62, 61],
-        [17, 25, 33, 34, 42, 43, 51, 50],
-        [
-          1, 0, 8, 16, 24, 32, 40, 41, 49, 48, 56, 57, 58, 59, 60, 52, 53, 45,
-          44, 36, 37, 38, 39, 47, 46
-        ],
-        [12, 11, 19, 18, 26],
-        [6, 7, 15, 14, 22, 23, 31, 30, 29, 21, 20, 28, 27, 35]
-      ],
-      "stalls": [
-        "dead-end:0:1:42",
-        "cut-off:0:6:28",
-        "bottleneck:0:1:25",
-        "chain:1:6:25"
-      ],
-      "reading": {
-        "stallCount": 4,
-        "deadEndCount": 1,
-        "cutOffCount": 1,
-        "bottleneckCount": 1,
-        "chainCount": 1,
-        "readingDepth": 2,
-        "detourLineCount": 5,
-        "uniquenessAwareChainCount": 0
-      },
-      "entryRatio": 0.383929,
-      "otherSolutionNodeCount": 6,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 2,
-        "linesFixedInOrder": 4,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "8x8:6:4:0:120",
-        "differentPairCount": 5,
-        "differentLineRatio": 0.293103
-      }
-    },
-    {
-      "source": "8x9:8:4:0:111",
-      "level": "4",
-      "rows": [
-        ".DE..F..",
-        "...F....",
-        "C...BH..",
-        "..D.AG.B",
-        "..E.....",
-        "C......H",
-        ".A......",
-        "........",
-        ".....G.."
-      ],
-      "lines": [
-        [28, 36, 44, 43, 42, 50, 51, 59, 67, 66, 58, 57, 65, 64, 56, 48, 49],
-        [20, 12, 13, 14, 6, 7, 15, 23, 31],
-        [16, 24, 32, 33, 41, 40],
-        [1, 0, 8, 9, 17, 25, 26],
-        [2, 10, 18, 19, 27, 35, 34],
-        [5, 4, 3, 11],
-        [29, 37, 45, 46, 54, 55, 63, 71, 70, 62, 61, 53, 52, 60, 68, 69],
-        [21, 22, 30, 38, 39, 47]
-      ],
-      "stalls": [
-        "cut-off:0:9:66",
-        "cut-off:0:17:62",
-        "cut-off:0:1:17",
-        "chain:1:3:17"
-      ],
-      "reading": {
-        "stallCount": 4,
-        "deadEndCount": 0,
-        "cutOffCount": 3,
-        "bottleneckCount": 0,
-        "chainCount": 1,
-        "readingDepth": 2,
-        "detourLineCount": 6,
-        "uniquenessAwareChainCount": 0
-      },
-      "entryRatio": 0.133858,
-      "otherSolutionNodeCount": 0,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 2,
-        "linesFixedInOrder": 4,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "8x9:7:4:0:101",
-        "differentPairCount": 8,
-        "differentLineRatio": 0.348837
-      }
-    },
-    {
-      "source": "8x9:7:4:0:101",
-      "level": "5",
-      "rows": [
-        "E....B..",
-        "..D.C.A.",
-        "........",
-        "..CF....",
-        "....F.DB",
-        "E.......",
-        "........",
-        ".A......",
-        "....G.G."
-      ],
-      "lines": [
-        [14, 13, 21, 20, 28, 29, 37, 45, 44, 43, 51, 50, 58, 57],
-        [5, 6, 7, 15, 23, 22, 30, 31, 39],
-        [12, 4, 3, 11, 19, 18, 26],
-        [
-          10, 2, 1, 9, 17, 25, 33, 34, 42, 41, 49, 48, 56, 64, 65, 66, 67, 59,
-          60, 52, 53, 54, 55, 47, 46, 38
-        ],
-        [0, 8, 16, 24, 32, 40],
-        [27, 35, 36],
-        [68, 69, 61, 62, 63, 71, 70]
-      ],
-      "stalls": [
-        "dead-end:0:1:65",
-        "cut-off:0:2:64",
-        "chain:1:3:64",
-        "chain:1:1:64",
-        "chain:1:1:62",
-        "bottleneck:0:1:60",
-        "chain:2:4:59",
-        "bottleneck:0:1:59",
-        "chain:1:5:59",
-        "bottleneck:0:1:58",
-        "bottleneck:0:8:58"
-      ],
-      "reading": {
-        "stallCount": 11,
-        "deadEndCount": 1,
-        "cutOffCount": 1,
-        "bottleneckCount": 4,
-        "chainCount": 5,
-        "readingDepth": 3,
-        "detourLineCount": 5,
-        "uniquenessAwareChainCount": 5
-      },
-      "entryRatio": 0.125984,
-      "otherSolutionNodeCount": 46,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 0,
-        "linesFixedInOrder": 0,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "8x9:7:4:0:110",
-        "differentPairCount": 7,
-        "differentLineRatio": 0.261538
-      }
-    },
-    {
-      "source": "8x10:8:4:0:115",
-      "level": "5",
-      "rows": [
-        "......D.",
-        ".D.C....",
-        "........",
-        "..A.A.EF",
-        "........",
-        "H.G....E",
-        "...F....",
-        "H......G",
-        "........",
-        "..CB.B.."
-      ],
-      "lines": [
-        [26, 34, 35, 27, 28],
-        [75, 76, 68, 69, 61, 62, 70, 71, 79, 78, 77],
-        [
-          11, 3, 2, 1, 0, 8, 16, 17, 25, 24, 32, 33, 41, 49, 57, 65, 64, 72, 73,
-          74
-        ],
-        [6, 7, 15, 14, 13, 5, 4, 12, 20, 19, 18, 10, 9],
-        [30, 38, 39, 47],
-        [31, 23, 22, 21, 29, 37, 36, 44, 43, 51],
-        [42, 50, 58, 66, 67, 59, 60, 52, 53, 45, 46, 54, 55, 63],
-        [40, 48, 56]
-      ],
-      "stalls": [
-        "cut-off:0:4:74",
-        "chain:1:3:74",
-        "chain:1:4:73",
-        "chain:1:5:73",
-        "chain:1:1:72",
-        "chain:2:3:72"
-      ],
-      "reading": {
-        "stallCount": 6,
-        "deadEndCount": 0,
-        "cutOffCount": 1,
-        "bottleneckCount": 0,
-        "chainCount": 5,
-        "readingDepth": 3,
-        "detourLineCount": 6,
-        "uniquenessAwareChainCount": 5
-      },
-      "entryRatio": 0.098592,
-      "otherSolutionNodeCount": 0,
-      "hasUnpairedFilling": true,
-      "independence": {
-        "linesFixedAtStart": 0,
-        "linesFixedInOrder": 0,
-        "routeLimitHitCount": 0
-      },
-      "exclusions": [],
-      "nearest": {
-        "source": "8x10:8:4:0:100",
-        "differentPairCount": 8,
-        "differentLineRatio": 0.402778
-      }
-    },
-    {
       "source": "8x8:6:4:0:120",
-      "level": "5",
+      "level": "4",
       "rows": [
         "....D...",
         "C....E..",
@@ -1752,22 +1516,27 @@
       "stalls": [
         "dead-end:0:1:54",
         "cut-off:0:6:54",
-        "chain:1:2:51",
-        "chain:1:1:51",
-        "chain:2:2:51",
-        "chain:1:3:50",
-        "chain:2:4:49",
-        "chain:1:8:48"
+        "chain:1:5:51",
+        "dead-end:0:1:50",
+        "crossing:0:1:49",
+        "cut-off:0:1:45",
+        "crossing:0:3:45",
+        "cut-off:0:10:39",
+        "cut-off:0:1:31",
+        "crossing:0:4:31",
+        "chain:1:10:28"
       ],
       "reading": {
-        "stallCount": 8,
-        "deadEndCount": 1,
-        "cutOffCount": 1,
+        "stallCount": 11,
+        "deadEndCount": 2,
+        "cutOffCount": 4,
+        "crossingCount": 3,
         "bottleneckCount": 0,
-        "chainCount": 6,
-        "readingDepth": 3,
+        "chainCount": 2,
+        "longChainCount": 0,
+        "readingDepth": 2,
         "detourLineCount": 6,
-        "uniquenessAwareChainCount": 7
+        "uniquenessAwareChainCount": 0
       },
       "entryRatio": 0.205357,
       "otherSolutionNodeCount": 147,
@@ -1785,52 +1554,54 @@
       }
     },
     {
-      "source": "8x9:8:4:60:103",
-      "level": "5",
+      "source": "8x8:6:4:0:19000005",
+      "level": "4",
       "rows": [
-        ".......B",
-        "..A.....",
-        "B..A.E.F",
-        "...G....",
-        "......H.",
-        "C..DG...",
-        "........",
-        ".D.F....",
-        "...CH.E."
+        "......A.",
+        ".B......",
+        "...C.BD.",
+        "D.E.....",
+        "......F.",
+        ".....F..",
+        ".E..A...",
+        "......C."
       ],
       "lines": [
-        [10, 11, 19],
-        [7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 17, 18, 26, 25, 24, 16],
-        [40, 32, 33, 34, 42, 41, 49, 48, 56, 64, 65, 66, 67],
-        [43, 51, 50, 58, 57],
-        [21, 22, 30, 31, 39, 47, 55, 63, 71, 70],
-        [23, 15, 14, 13, 12, 20, 28, 29, 37, 45, 53, 52, 60, 59],
-        [27, 35, 36, 44],
-        [38, 46, 54, 62, 61, 69, 68]
+        [6, 7, 15, 23, 31, 30, 29, 37, 36, 28, 27, 35, 43, 44, 52],
+        [9, 10, 11, 12, 20, 21],
+        [
+          19, 18, 17, 25, 33, 32, 40, 48, 56, 57, 58, 50, 51, 59, 60, 61, 53,
+          54, 55, 63, 62
+        ],
+        [22, 14, 13, 5, 4, 3, 2, 1, 0, 8, 16, 24],
+        [26, 34, 42, 41, 49],
+        [38, 39, 47, 46, 45]
       ],
       "stalls": [
-        "dead-end:0:1:65",
-        "cut-off:0:5:64",
-        "chain:1:3:64",
-        "chain:1:2:64",
-        "chain:1:2:64",
-        "chain:1:1:63",
-        "chain:2:3:63",
-        "cut-off:0:4:61",
-        "dead-end:0:1:17"
+        "cut-off:0:4:56",
+        "crossing:0:1:55",
+        "bottleneck:0:1:55",
+        "chain:1:3:54",
+        "chain:1:4:54",
+        "cut-off:0:3:52",
+        "crossing:0:3:41",
+        "cut-off:0:7:37",
+        "cut-off:0:9:35"
       ],
       "reading": {
         "stallCount": 9,
-        "deadEndCount": 2,
-        "cutOffCount": 2,
-        "bottleneckCount": 0,
-        "chainCount": 5,
-        "readingDepth": 3,
+        "deadEndCount": 0,
+        "cutOffCount": 4,
+        "crossingCount": 2,
+        "bottleneckCount": 1,
+        "chainCount": 2,
+        "longChainCount": 0,
+        "readingDepth": 2,
         "detourLineCount": 4,
-        "uniquenessAwareChainCount": 5
+        "uniquenessAwareChainCount": 0
       },
-      "entryRatio": 0.125984,
-      "otherSolutionNodeCount": 6,
+      "entryRatio": 0.151786,
+      "otherSolutionNodeCount": 25,
       "hasUnpairedFilling": true,
       "independence": {
         "linesFixedAtStart": 0,
@@ -1839,9 +1610,253 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x9:7:4:0:101",
-        "differentPairCount": 8,
-        "differentLineRatio": 0.302326
+        "source": "8x8:6:4:0:19000286",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.310345
+      }
+    },
+    {
+      "source": "8x8:6:4:0:19000137",
+      "level": "4",
+      "rows": [
+        ".A......",
+        ".......B",
+        ".C.A....",
+        "........",
+        "........",
+        "..D..BC.",
+        "....E...",
+        ".DFF.E.."
+      ],
+      "lines": [
+        [1, 0, 8, 16, 24, 25, 26, 18, 19],
+        [15, 7, 6, 14, 22, 23, 31, 39, 47, 55, 63, 62, 54, 53, 45],
+        [
+          17, 9, 10, 2, 3, 11, 12, 4, 5, 13, 21, 20, 28, 27, 35, 43, 44, 36, 37,
+          29, 30, 38, 46
+        ],
+        [42, 34, 33, 32, 40, 41, 49, 48, 56, 57],
+        [52, 60, 61],
+        [58, 50, 51, 59]
+      ],
+      "stalls": [
+        "dead-end:0:1:55",
+        "cut-off:0:5:42",
+        "cut-off:0:1:41",
+        "chain:1:6:41",
+        "dead-end:0:1:33",
+        "dead-end:0:1:31",
+        "dead-end:0:1:22",
+        "chain:1:1:22",
+        "chain:1:2:22",
+        "cut-off:0:5:21"
+      ],
+      "reading": {
+        "stallCount": 10,
+        "deadEndCount": 4,
+        "cutOffCount": 3,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 3,
+        "longChainCount": 0,
+        "readingDepth": 2,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.169643,
+      "otherSolutionNodeCount": 5,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 1,
+        "linesFixedInOrder": 1,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x8:6:4:0:120",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.293103
+      }
+    },
+    {
+      "source": "8x8:6:4:0:19000209",
+      "level": "4",
+      "rows": [
+        "....A...",
+        "B.AC...D",
+        "C..B....",
+        "........",
+        "........",
+        "EF...E..",
+        ".....F..",
+        "..D....."
+      ],
+      "lines": [
+        [4, 3, 2, 10],
+        [8, 0, 1, 9, 17, 18, 19],
+        [11, 12, 20, 21, 29, 28, 27, 26, 25, 24, 16],
+        [
+          15, 7, 6, 5, 13, 14, 22, 23, 31, 30, 38, 39, 47, 46, 54, 55, 63, 62,
+          61, 60, 59, 51, 50, 49, 48, 56, 57, 58
+        ],
+        [40, 32, 33, 34, 35, 36, 37, 45],
+        [41, 42, 43, 44, 52, 53]
+      ],
+      "stalls": [
+        "cut-off:0:17:57",
+        "cut-off:0:3:41",
+        "cut-off:0:2:40",
+        "chain:1:5:39",
+        "bottleneck:0:1:36",
+        "chain:1:1:36",
+        "chain:1:2:36",
+        "dead-end:0:1:29"
+      ],
+      "reading": {
+        "stallCount": 8,
+        "deadEndCount": 1,
+        "cutOffCount": 3,
+        "crossingCount": 0,
+        "bottleneckCount": 1,
+        "chainCount": 3,
+        "longChainCount": 0,
+        "readingDepth": 2,
+        "detourLineCount": 4,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.160714,
+      "otherSolutionNodeCount": 3,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 1,
+        "linesFixedInOrder": 1,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x8:6:4:0:111",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.241379
+      }
+    },
+    {
+      "source": "8x8:6:4:0:19000286",
+      "level": "4",
+      "rows": [
+        ".....A..",
+        ".B.C..D.",
+        ".....A..",
+        "..E.....",
+        "C..B..F.",
+        "........",
+        "F...E..D",
+        "........"
+      ],
+      "lines": [
+        [5, 13, 21],
+        [9, 8, 0, 1, 2, 3, 4, 12, 20, 19, 27, 35],
+        [11, 10, 18, 17, 16, 24, 25, 33, 41, 40, 32],
+        [14, 6, 7, 15, 23, 22, 30, 31, 39, 47, 46, 54, 62, 63, 55],
+        [26, 34, 42, 43, 51, 52],
+        [38, 37, 29, 28, 36, 44, 45, 53, 61, 60, 59, 58, 50, 49, 57, 56, 48]
+      ],
+      "stalls": [
+        "dead-end:0:1:54",
+        "cut-off:0:1:53",
+        "bottleneck:0:1:53",
+        "chain:1:4:53",
+        "chain:1:4:52",
+        "bottleneck:0:1:51",
+        "chain:1:6:51",
+        "bottleneck:0:6:47",
+        "dead-end:0:1:43",
+        "dead-end:0:1:30"
+      ],
+      "reading": {
+        "stallCount": 10,
+        "deadEndCount": 3,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 3,
+        "chainCount": 3,
+        "longChainCount": 0,
+        "readingDepth": 2,
+        "detourLineCount": 4,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.178571,
+      "otherSolutionNodeCount": 10,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x8:6:4:0:19000005",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.310345
+      }
+    },
+    {
+      "source": "8x8:6:4:0:19000412",
+      "level": "4",
+      "rows": [
+        ".....A..",
+        "..B...C.",
+        "....DC..",
+        "........",
+        "E.....F.",
+        "..A..D..",
+        "...BE.F.",
+        "........"
+      ],
+      "lines": [
+        [5, 13, 12, 4, 3, 11, 19, 18, 26, 34, 42],
+        [10, 2, 1, 0, 8, 9, 17, 16, 24, 25, 33, 41, 49, 50, 51],
+        [14, 6, 7, 15, 23, 22, 21],
+        [
+          20, 28, 27, 35, 43, 44, 36, 37, 29, 30, 31, 39, 47, 55, 63, 62, 61,
+          53, 45
+        ],
+        [32, 40, 48, 56, 57, 58, 59, 60, 52],
+        [38, 46, 54]
+      ],
+      "stalls": [
+        "dead-end:0:1:60",
+        "cut-off:0:1:59",
+        "chain:1:3:59",
+        "chain:1:4:57",
+        "chain:1:3:57",
+        "dead-end:0:1:43",
+        "dead-end:0:3:41"
+      ],
+      "reading": {
+        "stallCount": 7,
+        "deadEndCount": 3,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 3,
+        "longChainCount": 0,
+        "readingDepth": 2,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.089286,
+      "otherSolutionNodeCount": 27,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 1,
+        "linesFixedInOrder": 1,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x8:6:4:0:120",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.37931
       }
     },
     {
@@ -1896,8 +1911,10 @@
         "stallCount": 17,
         "deadEndCount": 4,
         "cutOffCount": 2,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 11,
+        "longChainCount": 3,
         "readingDepth": 4,
         "detourLineCount": 5,
         "uniquenessAwareChainCount": 7
@@ -1953,25 +1970,24 @@
         "chain:1:1:66",
         "chain:2:2:66",
         "chain:3:1:66",
-        "chain:1:1:64",
+        "chain:1:3:64",
         "bottleneck:0:1:64",
         "cut-off:0:3:60",
         "bottleneck:0:1:60",
         "chain:1:5:58",
-        "chain:1:2:57",
         "chain:1:1:57",
-        "chain:2:5:57",
-        "cut-off:0:4:45",
-        "cut-off:0:1:44",
-        "dead-end:0:1:42",
-        "bottleneck:0:12:39"
+        "chain:1:1:57",
+        "chain:2:6:57",
+        "cut-off:0:5:42"
       ],
       "reading": {
-        "stallCount": 18,
-        "deadEndCount": 3,
-        "cutOffCount": 4,
-        "bottleneckCount": 3,
+        "stallCount": 15,
+        "deadEndCount": 2,
+        "cutOffCount": 3,
+        "crossingCount": 0,
+        "bottleneckCount": 2,
         "chainCount": 8,
+        "longChainCount": 3,
         "readingDepth": 4,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 4
@@ -1986,14 +2002,920 @@
       },
       "exclusions": [],
       "nearest": {
+        "source": "8x10:9:4:60:31000682",
+        "differentPairCount": 8,
+        "differentLineRatio": 0.43662
+      }
+    },
+    {
+      "source": "8x10:8:4:60:30000002",
+      "level": "5",
+      "rows": [
+        "A.......",
+        "........",
+        "...BC.D.",
+        "........",
+        ".E..E.D.",
+        "....F..A",
+        "..G....C",
+        "H....F..",
+        ".H.B...G",
+        "........"
+      ],
+      "lines": [
+        [0, 1, 2, 3, 11, 12, 4, 5, 13, 14, 6, 7, 15, 23, 31, 39, 47],
+        [
+          19, 18, 10, 9, 8, 16, 17, 25, 24, 32, 40, 48, 49, 57, 58, 66, 74, 75,
+          67
+        ],
+        [20, 21, 29, 37, 45, 46, 54, 62, 63, 55],
+        [22, 30, 38],
+        [33, 41, 42, 43, 35, 34, 26, 27, 28, 36],
+        [44, 52, 53, 61],
+        [50, 51, 59, 60, 68, 76, 77, 69, 70, 78, 79, 71],
+        [56, 64, 72, 73, 65]
+      ],
+      "stalls": [
+        "cut-off:0:3:74",
+        "chain:1:2:74",
+        "chain:1:3:74",
+        "bottleneck:0:1:66",
+        "chain:1:4:64",
+        "chain:2:2:64",
+        "chain:2:2:63",
+        "chain:1:2:61",
+        "chain:2:3:61",
+        "chain:2:2:57",
+        "chain:1:3:57",
+        "chain:1:3:56",
+        "cut-off:0:1:56",
+        "cut-off:0:7:31",
+        "bottleneck:0:2:27"
+      ],
+      "reading": {
+        "stallCount": 15,
+        "deadEndCount": 0,
+        "cutOffCount": 3,
+        "crossingCount": 0,
+        "bottleneckCount": 2,
+        "chainCount": 10,
+        "longChainCount": 4,
+        "readingDepth": 3,
+        "detourLineCount": 6,
+        "uniquenessAwareChainCount": 11
+      },
+      "entryRatio": 0.105634,
+      "otherSolutionNodeCount": 259,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x10:8:4:60:30000241",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.361111
+      }
+    },
+    {
+      "source": "8x9:7:4:60:28000098",
+      "level": "5",
+      "rows": [
+        ".A......",
+        ".....B.C",
+        "...D...E",
+        ".B...D..",
+        ".F......",
+        "..A....E",
+        ".F......",
+        ".......C",
+        "....G..G"
+      ],
+      "lines": [
+        [
+          1, 0, 8, 16, 24, 32, 40, 48, 56, 64, 65, 57, 58, 66, 67, 59, 60, 52,
+          53, 45, 37, 36, 44, 43, 51, 50, 42
+        ],
+        [13, 5, 4, 12, 11, 3, 2, 10, 9, 17, 25],
+        [15, 7, 6, 14, 22, 30, 38, 46, 54, 55, 63],
+        [19, 18, 26, 34, 35, 27, 28, 20, 21, 29],
+        [23, 31, 39, 47],
+        [33, 41, 49],
+        [68, 69, 61, 62, 70, 71]
+      ],
+      "stalls": [
+        "cut-off:0:4:65",
+        "chain:1:2:64",
+        "chain:1:2:64",
+        "chain:1:1:64",
+        "chain:2:1:64",
+        "chain:4:3:64",
+        "dead-end:0:1:63",
+        "crossing:0:1:49",
+        "chain:4:2:48",
+        "bottleneck:0:1:47",
+        "chain:1:2:47",
+        "chain:2:3:47",
+        "dead-end:0:1:30",
+        "dead-end:0:3:27"
+      ],
+      "reading": {
+        "stallCount": 14,
+        "deadEndCount": 3,
+        "cutOffCount": 1,
+        "crossingCount": 1,
+        "bottleneckCount": 1,
+        "chainCount": 8,
+        "longChainCount": 4,
+        "readingDepth": 5,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 5
+      },
+      "entryRatio": 0.11811,
+      "otherSolutionNodeCount": 44,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 1
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x9:7:4:0:104",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.307692
+      }
+    },
+    {
+      "source": "8x9:8:4:60:29000247",
+      "level": "5",
+      "rows": [
+        "........",
+        ".AB..C..",
+        "..D..B..",
+        ".....C..",
+        ".....E..",
+        ".A.....F",
+        ".E.G.D..",
+        ".H....G.",
+        "..H..F.."
+      ],
+      "lines": [
+        [9, 17, 25, 26, 34, 33, 41],
+        [10, 11, 12, 20, 21],
+        [13, 14, 22, 30, 29],
+        [18, 19, 27, 28, 36, 35, 43, 42, 50, 58, 59, 67, 68, 60, 61, 53],
+        [
+          37, 38, 39, 31, 23, 15, 7, 6, 5, 4, 3, 2, 1, 0, 8, 16, 24, 32, 40, 48,
+          49
+        ],
+        [47, 55, 63, 71, 70, 69],
+        [51, 52, 44, 45, 46, 54, 62],
+        [57, 56, 64, 65, 66]
+      ],
+      "stalls": [
+        "dead-end:0:1:68",
+        "cut-off:0:1:67",
+        "chain:1:3:67",
+        "chain:1:1:66",
+        "cut-off:0:1:65",
+        "chain:2:1:65",
+        "chain:1:2:64",
+        "chain:1:1:57",
+        "chain:2:1:57",
+        "chain:1:1:56",
+        "bottleneck:0:4:54",
+        "bottleneck:0:2:51",
+        "chain:1:2:50",
+        "chain:2:3:49",
+        "cut-off:0:2:38",
+        "crossing:0:1:38",
+        "crossing:0:1:36",
+        "crossing:0:1:35",
+        "crossing:0:1:34",
+        "dead-end:0:1:29",
+        "cut-off:0:2:28"
+      ],
+      "reading": {
+        "stallCount": 21,
+        "deadEndCount": 2,
+        "cutOffCount": 4,
+        "crossingCount": 4,
+        "bottleneckCount": 2,
+        "chainCount": 9,
+        "longChainCount": 3,
+        "readingDepth": 3,
+        "detourLineCount": 6,
+        "uniquenessAwareChainCount": 6
+      },
+      "entryRatio": 0.11811,
+      "otherSolutionNodeCount": 175,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 1,
+        "linesFixedInOrder": 1,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x9:8:4:60:109",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.3125
+      }
+    },
+    {
+      "source": "8x10:8:4:60:30000241",
+      "level": "5",
+      "rows": [
+        "A..B....",
+        "......C.",
+        "A...D...",
+        ".C.DB..E",
+        "........",
+        ".F..F.G.",
+        "........",
+        ".H..H...",
+        ".G.....E",
+        "........"
+      ],
+      "lines": [
+        [0, 8, 16],
+        [3, 4, 5, 6, 7, 15, 23, 22, 21, 29, 28],
+        [14, 13, 12, 11, 10, 2, 1, 9, 17, 18, 26, 34, 33, 32, 24, 25],
+        [20, 19, 27],
+        [31, 30, 38, 39, 47, 55, 63, 62, 70, 78, 79, 71],
+        [41, 40, 48, 49, 50, 42, 43, 35, 36, 37, 45, 44],
+        [46, 54, 53, 52, 51, 59, 58, 66, 65],
+        [57, 56, 64, 72, 73, 74, 75, 67, 68, 76, 77, 69, 61, 60]
+      ],
+      "stalls": [
+        "cut-off:0:1:75",
+        "chain:1:1:75",
+        "chain:2:6:75",
+        "chain:1:3:74",
+        "chain:1:4:74",
+        "chain:1:2:72",
+        "chain:2:1:71",
+        "chain:3:3:71",
+        "chain:1:1:69",
+        "chain:2:4:69",
+        "chain:1:5:66",
+        "chain:1:4:60",
+        "chain:1:1:58",
+        "chain:2:4:58",
+        "dead-end:0:2:37",
+        "dead-end:0:2:25"
+      ],
+      "reading": {
+        "stallCount": 16,
+        "deadEndCount": 2,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 13,
+        "longChainCount": 5,
+        "readingDepth": 4,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 9
+      },
+      "entryRatio": 0.091549,
+      "otherSolutionNodeCount": 50,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x10:8:4:60:30000002",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.361111
+      }
+    },
+    {
+      "source": "8x8:6:4:60:25000248",
+      "level": "5",
+      "rows": [
+        ".......A",
+        ".BCD.B..",
+        "........",
+        "C..E..F.",
+        "........",
+        "...DE...",
+        "F......A",
+        "........"
+      ],
+      "lines": [
+        [7, 15, 23, 31, 39, 47, 46, 54, 62, 63, 55],
+        [9, 17, 18, 19, 20, 12, 13],
+        [10, 2, 1, 0, 8, 16, 24],
+        [11, 3, 4, 5, 6, 14, 22, 21, 29, 28, 36, 35, 34, 42, 43],
+        [27, 26, 25, 33, 32, 40, 41, 49, 50, 51, 52, 44],
+        [30, 38, 37, 45, 53, 61, 60, 59, 58, 57, 56, 48]
+      ],
+      "stalls": [
+        "crossing:0:4:57",
+        "chain:1:2:55",
+        "chain:2:2:55",
+        "chain:1:1:53",
+        "chain:2:6:51",
+        "cut-off:0:2:43",
+        "chain:1:1:42",
+        "chain:1:2:42",
+        "chain:2:2:42",
+        "chain:2:3:42",
+        "chain:1:2:40",
+        "chain:1:2:40",
+        "chain:1:3:38"
+      ],
+      "reading": {
+        "stallCount": 13,
+        "deadEndCount": 0,
+        "cutOffCount": 1,
+        "crossingCount": 1,
+        "bottleneckCount": 0,
+        "chainCount": 11,
+        "longChainCount": 4,
+        "readingDepth": 3,
+        "detourLineCount": 6,
+        "uniquenessAwareChainCount": 12
+      },
+      "entryRatio": 0.151786,
+      "otherSolutionNodeCount": 12,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x8:6:4:0:111",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.327586
+      }
+    },
+    {
+      "source": "8x10:9:4:60:31000682",
+      "level": "5",
+      "rows": [
+        "AB...B.C",
+        "........",
+        ".DEC....",
+        "...E..A.",
+        "........",
+        ".FG..H.I",
+        "..DG....",
+        "........",
+        "..F..HI.",
+        "........"
+      ],
+      "lines": [
+        [0, 8, 9, 10, 11, 12, 13, 21, 22, 30],
+        [1, 2, 3, 4, 5],
+        [7, 6, 14, 15, 23, 31, 39, 38, 37, 29, 28, 20, 19],
+        [
+          17, 16, 24, 25, 33, 32, 40, 48, 56, 64, 72, 73, 74, 75, 67, 59, 58, 50
+        ],
+        [18, 26, 27],
+        [41, 49, 57, 65, 66],
+        [42, 34, 35, 36, 44, 43, 51],
+        [45, 46, 54, 62, 61, 53, 52, 60, 68, 76, 77, 69],
+        [47, 55, 63, 71, 79, 78, 70]
+      ],
+      "stalls": [
+        "cut-off:0:4:77",
+        "chain:1:2:76",
+        "chain:1:1:76",
+        "chain:1:1:76",
+        "chain:1:1:75",
+        "chain:3:3:75",
+        "chain:1:3:74",
+        "cut-off:0:1:74",
+        "dead-end:0:2:57",
+        "cut-off:0:3:49",
+        "chain:1:3:49",
+        "bottleneck:0:1:46",
+        "crossing:0:1:43",
+        "crossing:0:1:40",
+        "chain:2:1:36",
+        "chain:3:1:36",
+        "bottleneck:0:1:36",
+        "chain:2:1:36",
+        "crossing:0:1:33",
+        "bottleneck:0:1:31",
+        "crossing:0:2:18",
+        "crossing:0:1:14",
+        "cut-off:0:1:12",
+        "chain:1:6:12"
+      ],
+      "reading": {
+        "stallCount": 24,
+        "deadEndCount": 1,
+        "cutOffCount": 4,
+        "crossingCount": 5,
+        "bottleneckCount": 3,
+        "chainCount": 11,
+        "longChainCount": 4,
+        "readingDepth": 4,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 9
+      },
+      "entryRatio": 0.091549,
+      "otherSolutionNodeCount": 5,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
         "source": "8x10:8:4:0:103",
-        "differentPairCount": 9,
-        "differentLineRatio": 0.370629
+        "differentPairCount": 8,
+        "differentLineRatio": 0.314685
+      }
+    },
+    {
+      "source": "7x7:6:4:60:109",
+      "level": "unlisted",
+      "rows": [
+        "....D.F",
+        "....BD.",
+        "..C....",
+        "A..E..F",
+        ".......",
+        "A.BC.E.",
+        "......."
+      ],
+      "lines": [
+        [21, 28, 29, 36, 43, 42, 35],
+        [11, 18, 19, 26, 33, 34, 41, 48, 47, 46, 45, 44, 37],
+        [16, 17, 10, 3, 2, 9, 8, 1, 0, 7, 14, 15, 22, 23, 30, 31, 38],
+        [4, 5, 12],
+        [24, 25, 32, 39, 40],
+        [6, 13, 20, 27]
+      ],
+      "stalls": [
+        "dead-end:0:2:41",
+        "dead-end:0:2:20",
+        "dead-end:0:1:18",
+        "dead-end:0:1:17",
+        "cut-off:0:5:17",
+        "dead-end:0:1:12"
+      ],
+      "reading": {
+        "stallCount": 6,
+        "deadEndCount": 5,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
+        "detourLineCount": 3,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.214286,
+      "otherSolutionNodeCount": 3,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 2,
+        "linesFixedInOrder": 6,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "7x7:6:4:60:106",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.325581
+      }
+    },
+    {
+      "source": "7x7:6:6:0:0",
+      "level": "unlisted",
+      "rows": [
+        ".......",
+        ".FEA...",
+        "D..B.DC",
+        "..E....",
+        "...BF..",
+        ".......",
+        "..A...C"
+      ],
+      "lines": [
+        [10, 11, 18, 25, 26, 33, 40, 47, 46, 45, 44],
+        [17, 24, 31],
+        [20, 27, 34, 41, 48],
+        [14, 7, 0, 1, 2, 3, 4, 5, 6, 13, 12, 19],
+        [9, 16, 23],
+        [8, 15, 22, 21, 28, 35, 42, 43, 36, 29, 30, 37, 38, 39, 32]
+      ],
+      "stalls": [
+        "dead-end:0:1:46",
+        "dead-end:0:1:45",
+        "dead-end:0:1:43",
+        "dead-end:0:1:41",
+        "dead-end:0:1:39",
+        "dead-end:0:2:37"
+      ],
+      "reading": {
+        "stallCount": 6,
+        "deadEndCount": 6,
+        "cutOffCount": 0,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
+        "detourLineCount": 3,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.130952,
+      "otherSolutionNodeCount": 0,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 4,
+        "linesFixedInOrder": 6,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "7x7:6:4:60:115",
+        "differentPairCount": 6,
+        "differentLineRatio": 0.27907
+      }
+    },
+    {
+      "source": "8x9:7:4:0:107",
+      "level": "unlisted",
+      "rows": [
+        "B.B.....",
+        ".C......",
+        ".....A..",
+        "........",
+        "C.F..F.E",
+        "........",
+        "E....D..",
+        "A..G....",
+        "...D...G"
+      ],
+      "lines": [
+        [21, 29, 28, 36, 35, 43, 42, 50, 49, 57, 58, 66, 65, 64, 56],
+        [0, 1, 2],
+        [9, 8, 16, 24, 32],
+        [53, 54, 62, 70, 69, 61, 60, 68, 67],
+        [39, 31, 23, 15, 7, 6, 5, 4, 3, 11, 10, 18, 17, 25, 33, 41, 40, 48],
+        [34, 26, 27, 19, 20, 12, 13, 14, 22, 30, 38, 37],
+        [59, 51, 52, 44, 45, 46, 47, 55, 63, 71]
+      ],
+      "stalls": [
+        "dead-end:0:1:69",
+        "cut-off:0:3:61",
+        "bottleneck:0:2:61",
+        "cut-off:0:3:58",
+        "cut-off:0:1:53",
+        "chain:1:10:53",
+        "dead-end:0:1:35",
+        "cut-off:0:6:35",
+        "crossing:0:3:34"
+      ],
+      "reading": {
+        "stallCount": 9,
+        "deadEndCount": 2,
+        "cutOffCount": 4,
+        "crossingCount": 1,
+        "bottleneckCount": 1,
+        "chainCount": 1,
+        "longChainCount": 0,
+        "readingDepth": 2,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.055118,
+      "otherSolutionNodeCount": 0,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 1,
+        "linesFixedInOrder": 1,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x9:7:4:0:101",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.384615
+      }
+    },
+    {
+      "source": "8x8:6:4:0:111",
+      "level": "unlisted",
+      "rows": [
+        ".D....F.",
+        ".A..EA..",
+        ".C......",
+        "..E.....",
+        "...F....",
+        "......D.",
+        "..C...B.",
+        ".....B.."
+      ],
+      "lines": [
+        [9, 10, 2, 3, 4, 5, 13],
+        [54, 55, 63, 62, 61],
+        [17, 25, 33, 34, 42, 43, 51, 50],
+        [
+          1, 0, 8, 16, 24, 32, 40, 41, 49, 48, 56, 57, 58, 59, 60, 52, 53, 45,
+          44, 36, 37, 38, 39, 47, 46
+        ],
+        [12, 11, 19, 18, 26],
+        [6, 7, 15, 14, 22, 23, 31, 30, 29, 21, 20, 28, 27, 35]
+      ],
+      "stalls": [
+        "dead-end:0:1:42",
+        "cut-off:0:6:28",
+        "crossing:0:1:25",
+        "cut-off:0:4:21",
+        "cut-off:0:1:16",
+        "crossing:0:3:16"
+      ],
+      "reading": {
+        "stallCount": 6,
+        "deadEndCount": 1,
+        "cutOffCount": 3,
+        "crossingCount": 2,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.383929,
+      "otherSolutionNodeCount": 6,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 2,
+        "linesFixedInOrder": 4,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x8:6:4:0:19000209",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.241379
+      }
+    },
+    {
+      "source": "8x9:8:4:0:111",
+      "level": "unlisted",
+      "rows": [
+        ".DE..F..",
+        "...F....",
+        "C...BH..",
+        "..D.AG.B",
+        "..E.....",
+        "C......H",
+        ".A......",
+        "........",
+        ".....G.."
+      ],
+      "lines": [
+        [28, 36, 44, 43, 42, 50, 51, 59, 67, 66, 58, 57, 65, 64, 56, 48, 49],
+        [20, 12, 13, 14, 6, 7, 15, 23, 31],
+        [16, 24, 32, 33, 41, 40],
+        [1, 0, 8, 9, 17, 25, 26],
+        [2, 10, 18, 19, 27, 35, 34],
+        [5, 4, 3, 11],
+        [29, 37, 45, 46, 54, 55, 63, 71, 70, 62, 61, 53, 52, 60, 68, 69],
+        [21, 22, 30, 38, 39, 47]
+      ],
+      "stalls": [
+        "cut-off:0:9:66",
+        "cut-off:0:17:62",
+        "cut-off:0:1:17",
+        "crossing:0:3:17"
+      ],
+      "reading": {
+        "stallCount": 4,
+        "deadEndCount": 0,
+        "cutOffCount": 3,
+        "crossingCount": 1,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
+        "detourLineCount": 6,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.133858,
+      "otherSolutionNodeCount": 0,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 2,
+        "linesFixedInOrder": 4,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x9:7:4:60:28000098",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.348837
+      }
+    },
+    {
+      "source": "8x9:7:4:0:101",
+      "level": "unlisted",
+      "rows": [
+        "E....B..",
+        "..D.C.A.",
+        "........",
+        "..CF....",
+        "....F.DB",
+        "E.......",
+        "........",
+        ".A......",
+        "....G.G."
+      ],
+      "lines": [
+        [14, 13, 21, 20, 28, 29, 37, 45, 44, 43, 51, 50, 58, 57],
+        [5, 6, 7, 15, 23, 22, 30, 31, 39],
+        [12, 4, 3, 11, 19, 18, 26],
+        [
+          10, 2, 1, 9, 17, 25, 33, 34, 42, 41, 49, 48, 56, 64, 65, 66, 67, 59,
+          60, 52, 53, 54, 55, 47, 46, 38
+        ],
+        [0, 8, 16, 24, 32, 40],
+        [27, 35, 36],
+        [68, 69, 61, 62, 63, 71, 70]
+      ],
+      "stalls": [
+        "dead-end:0:1:65",
+        "cut-off:0:2:64",
+        "chain:1:3:64",
+        "chain:1:1:64",
+        "chain:1:1:62",
+        "bottleneck:0:1:60",
+        "chain:2:4:59",
+        "bottleneck:0:1:59",
+        "chain:1:5:59",
+        "bottleneck:0:1:58",
+        "bottleneck:0:8:58"
+      ],
+      "reading": {
+        "stallCount": 11,
+        "deadEndCount": 1,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 4,
+        "chainCount": 5,
+        "longChainCount": 1,
+        "readingDepth": 3,
+        "detourLineCount": 5,
+        "uniquenessAwareChainCount": 5
+      },
+      "entryRatio": 0.125984,
+      "otherSolutionNodeCount": 46,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x9:7:4:0:110",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.261538
+      }
+    },
+    {
+      "source": "8x10:8:4:0:115",
+      "level": "unlisted",
+      "rows": [
+        "......D.",
+        ".D.C....",
+        "........",
+        "..A.A.EF",
+        "........",
+        "H.G....E",
+        "...F....",
+        "H......G",
+        "........",
+        "..CB.B.."
+      ],
+      "lines": [
+        [26, 34, 35, 27, 28],
+        [75, 76, 68, 69, 61, 62, 70, 71, 79, 78, 77],
+        [
+          11, 3, 2, 1, 0, 8, 16, 17, 25, 24, 32, 33, 41, 49, 57, 65, 64, 72, 73,
+          74
+        ],
+        [6, 7, 15, 14, 13, 5, 4, 12, 20, 19, 18, 10, 9],
+        [30, 38, 39, 47],
+        [31, 23, 22, 21, 29, 37, 36, 44, 43, 51],
+        [42, 50, 58, 66, 67, 59, 60, 52, 53, 45, 46, 54, 55, 63],
+        [40, 48, 56]
+      ],
+      "stalls": [
+        "cut-off:0:4:74",
+        "chain:1:3:74",
+        "chain:1:4:73",
+        "chain:1:5:73",
+        "chain:1:2:72",
+        "chain:2:2:72"
+      ],
+      "reading": {
+        "stallCount": 6,
+        "deadEndCount": 0,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 5,
+        "longChainCount": 1,
+        "readingDepth": 3,
+        "detourLineCount": 6,
+        "uniquenessAwareChainCount": 5
+      },
+      "entryRatio": 0.098592,
+      "otherSolutionNodeCount": 0,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x10:8:4:60:30000241",
+        "differentPairCount": 8,
+        "differentLineRatio": 0.388889
+      }
+    },
+    {
+      "source": "8x9:8:4:60:103",
+      "level": "unlisted",
+      "rows": [
+        ".......B",
+        "..A.....",
+        "B..A.E.F",
+        "...G....",
+        "......H.",
+        "C..DG...",
+        "........",
+        ".D.F....",
+        "...CH.E."
+      ],
+      "lines": [
+        [10, 11, 19],
+        [7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 17, 18, 26, 25, 24, 16],
+        [40, 32, 33, 34, 42, 41, 49, 48, 56, 64, 65, 66, 67],
+        [43, 51, 50, 58, 57],
+        [21, 22, 30, 31, 39, 47, 55, 63, 71, 70],
+        [23, 15, 14, 13, 12, 20, 28, 29, 37, 45, 53, 52, 60, 59],
+        [27, 35, 36, 44],
+        [38, 46, 54, 62, 61, 69, 68]
+      ],
+      "stalls": [
+        "dead-end:0:1:65",
+        "cut-off:0:5:64",
+        "chain:1:8:64",
+        "dead-end:0:2:49",
+        "dead-end:0:1:33"
+      ],
+      "reading": {
+        "stallCount": 5,
+        "deadEndCount": 3,
+        "cutOffCount": 1,
+        "crossingCount": 0,
+        "bottleneckCount": 0,
+        "chainCount": 1,
+        "longChainCount": 0,
+        "readingDepth": 2,
+        "detourLineCount": 4,
+        "uniquenessAwareChainCount": 0
+      },
+      "entryRatio": 0.125984,
+      "otherSolutionNodeCount": 6,
+      "hasUnpairedFilling": true,
+      "independence": {
+        "linesFixedAtStart": 0,
+        "linesFixedInOrder": 0,
+        "routeLimitHitCount": 0
+      },
+      "exclusions": [],
+      "nearest": {
+        "source": "8x9:7:4:0:101",
+        "differentPairCount": 8,
+        "differentLineRatio": 0.302326
       }
     },
     {
       "source": "8x8:7:4:60:108",
-      "level": "5",
+      "level": "unlisted",
       "rows": [
         "C.....B.",
         "..E....B",
@@ -2017,30 +2939,29 @@
         [20, 21, 29, 28, 36, 44, 45, 46, 54]
       ],
       "stalls": [
-        "chain:1:1:45",
-        "chain:3:1:45",
-        "chain:3:1:44",
-        "chain:3:2:42",
-        "chain:3:2:39",
-        "chain:3:4:35",
-        "dead-end:0:1:32",
-        "chain:2:1:32",
-        "chain:3:1:30",
-        "chain:2:2:30",
-        "chain:1:2:30",
+        "chain:1:2:45",
+        "chain:1:1:44",
+        "chain:1:2:42",
+        "chain:1:2:39",
+        "crossing:0:1:35",
+        "chain:1:2:34",
+        "cut-off:0:2:32",
+        "crossing:0:1:32",
         "chain:1:1:30",
-        "chain:2:1:30",
-        "chain:2:3:30"
+        "cut-off:0:1:23",
+        "crossing:0:1:23"
       ],
       "reading": {
-        "stallCount": 14,
-        "deadEndCount": 1,
-        "cutOffCount": 0,
+        "stallCount": 11,
+        "deadEndCount": 0,
+        "cutOffCount": 2,
+        "crossingCount": 3,
         "bottleneckCount": 0,
-        "chainCount": 13,
-        "readingDepth": 4,
+        "chainCount": 6,
+        "longChainCount": 0,
+        "readingDepth": 2,
         "detourLineCount": 3,
-        "uniquenessAwareChainCount": 14
+        "uniquenessAwareChainCount": 6
       },
       "entryRatio": 0.366071,
       "otherSolutionNodeCount": 2,
@@ -2059,7 +2980,7 @@
     },
     {
       "source": "8x9:8:4:60:109",
-      "level": "5",
+      "level": "unlisted",
       "rows": [
         "C....E..",
         ".....B..",
@@ -2087,22 +3008,26 @@
       "stalls": [
         "dead-end:0:1:69",
         "cut-off:0:7:68",
-        "bottleneck:0:14:67",
-        "cut-off:0:2:56",
-        "bottleneck:0:1:56",
-        "chain:1:8:56",
+        "crossing:0:4:67",
+        "bottleneck:0:14:64",
+        "cut-off:0:2:53",
+        "crossing:0:3:53",
+        "cut-off:0:1:47",
+        "chain:1:9:47",
         "chain:1:2:42",
         "bottleneck:0:3:42",
         "chain:1:3:42",
-        "chain:2:2:41",
+        "chain:2:3:41",
         "chain:1:3:41"
       ],
       "reading": {
-        "stallCount": 11,
+        "stallCount": 13,
         "deadEndCount": 1,
-        "cutOffCount": 2,
-        "bottleneckCount": 3,
+        "cutOffCount": 3,
+        "crossingCount": 2,
+        "bottleneckCount": 2,
         "chainCount": 5,
+        "longChainCount": 1,
         "readingDepth": 3,
         "detourLineCount": 3,
         "uniquenessAwareChainCount": 5
@@ -2117,9 +3042,9 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x9:7:4:0:104",
-        "differentPairCount": 8,
-        "differentLineRatio": 0.302326
+        "source": "8x9:8:4:60:29000247",
+        "differentPairCount": 7,
+        "differentLineRatio": 0.3125
       }
     },
     {
@@ -2160,8 +3085,10 @@
         "stallCount": 10,
         "deadEndCount": 5,
         "cutOffCount": 5,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 5,
         "uniquenessAwareChainCount": 0
@@ -2214,26 +3141,21 @@
         "cut-off:0:3:67",
         "dead-end:0:1:55",
         "cut-off:0:2:41",
-        "chain:1:9:41",
-        "chain:1:2:36",
-        "chain:1:2:36",
-        "chain:1:1:34",
-        "bottleneck:0:1:34",
-        "chain:3:2:34",
-        "bottleneck:0:1:32",
-        "cut-off:0:1:30",
-        "bottleneck:0:1:30",
-        "chain:1:3:28"
+        "crossing:0:12:41",
+        "cut-off:0:3:29",
+        "chain:1:5:29"
       ],
       "reading": {
-        "stallCount": 14,
+        "stallCount": 7,
         "deadEndCount": 2,
         "cutOffCount": 3,
-        "bottleneckCount": 3,
-        "chainCount": 6,
-        "readingDepth": 4,
+        "crossingCount": 1,
+        "bottleneckCount": 0,
+        "chainCount": 1,
+        "longChainCount": 0,
+        "readingDepth": 2,
         "detourLineCount": 6,
-        "uniquenessAwareChainCount": 1
+        "uniquenessAwareChainCount": 0
       },
       "entryRatio": 0.133803,
       "otherSolutionNodeCount": 12,
@@ -2245,9 +3167,9 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x10:8:4:0:103",
+        "source": "8x10:8:4:60:30000002",
         "differentPairCount": 8,
-        "differentLineRatio": 0.361111
+        "differentLineRatio": 0.333333
       }
     },
     {
@@ -2294,8 +3216,10 @@
         "stallCount": 12,
         "deadEndCount": 7,
         "cutOffCount": 4,
+        "crossingCount": 0,
         "bottleneckCount": 1,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 6,
         "uniquenessAwareChainCount": 0
@@ -2348,15 +3272,19 @@
         "cut-off:0:1:48",
         "chain:1:1:48",
         "chain:2:9:48",
-        "bottleneck:0:1:45",
+        "crossing:0:1:45",
+        "cut-off:0:1:41",
+        "crossing:0:5:41",
         "cut-off:0:4:12"
       ],
       "reading": {
-        "stallCount": 13,
+        "stallCount": 15,
         "deadEndCount": 4,
-        "cutOffCount": 3,
-        "bottleneckCount": 2,
+        "cutOffCount": 4,
+        "crossingCount": 2,
+        "bottleneckCount": 1,
         "chainCount": 4,
+        "longChainCount": 1,
         "readingDepth": 3,
         "detourLineCount": 5,
         "uniquenessAwareChainCount": 4
@@ -2371,9 +3299,9 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x8:6:4:0:111",
-        "differentPairCount": 6,
-        "differentLineRatio": 0.362069
+        "source": "8x8:6:4:0:19000209",
+        "differentPairCount": 5,
+        "differentLineRatio": 0.37931
       }
     },
     {
@@ -2401,27 +3329,21 @@
       "stalls": [
         "dead-end:0:2:40",
         "cut-off:0:1:32",
-        "bottleneck:0:1:32",
-        "chain:1:2:32",
-        "cut-off:0:1:28",
-        "bottleneck:0:1:28",
-        "chain:2:2:28",
-        "chain:3:1:27",
-        "chain:4:5:27",
-        "cut-off:0:3:23",
-        "cut-off:0:1:23",
-        "dead-end:0:1:21",
-        "cut-off:0:1:21"
+        "crossing:0:3:32",
+        "cut-off:0:1:26",
+        "crossing:0:4:26"
       ],
       "reading": {
-        "stallCount": 13,
-        "deadEndCount": 2,
-        "cutOffCount": 5,
-        "bottleneckCount": 2,
-        "chainCount": 4,
-        "readingDepth": 5,
+        "stallCount": 5,
+        "deadEndCount": 1,
+        "cutOffCount": 2,
+        "crossingCount": 2,
+        "bottleneckCount": 0,
+        "chainCount": 0,
+        "longChainCount": 0,
+        "readingDepth": 1,
         "detourLineCount": 5,
-        "uniquenessAwareChainCount": 3
+        "uniquenessAwareChainCount": 0
       },
       "entryRatio": 0.4375,
       "otherSolutionNodeCount": 8,
@@ -2469,18 +3391,23 @@
       "stalls": [
         "cut-off:0:11:74",
         "cut-off:0:2:72",
-        "bottleneck:0:3:65",
+        "crossing:0:2:65",
+        "cut-off:0:1:63",
+        "crossing:0:1:63",
+        "crossing:0:3:63",
         "dead-end:0:3:55",
         "dead-end:0:1:43",
-        "cut-off:0:2:42",
-        "bottleneck:0:20:42"
+        "cut-off:0:1:42",
+        "crossing:0:4:42"
       ],
       "reading": {
-        "stallCount": 7,
+        "stallCount": 10,
         "deadEndCount": 2,
-        "cutOffCount": 3,
-        "bottleneckCount": 2,
+        "cutOffCount": 4,
+        "crossingCount": 4,
+        "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 6,
         "uniquenessAwareChainCount": 0
@@ -2495,9 +3422,9 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x10:8:4:0:100",
+        "source": "8x10:9:4:60:31000682",
         "differentPairCount": 8,
-        "differentLineRatio": 0.361111
+        "differentLineRatio": 0.314685
       }
     },
     {
@@ -2535,14 +3462,17 @@
         "dead-end:0:1:34",
         "cut-off:0:1:34",
         "cut-off:0:1:34",
-        "bottleneck:0:6:33"
+        "crossing:0:1:33",
+        "cut-off:0:18:27"
       ],
       "reading": {
-        "stallCount": 9,
+        "stallCount": 10,
         "deadEndCount": 4,
-        "cutOffCount": 4,
-        "bottleneckCount": 1,
+        "cutOffCount": 5,
+        "crossingCount": 1,
+        "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 4,
         "uniquenessAwareChainCount": 0
@@ -2557,9 +3487,9 @@
       },
       "exclusions": [],
       "nearest": {
-        "source": "8x9:7:4:0:110",
+        "source": "8x9:7:4:60:28000098",
         "differentPairCount": 7,
-        "differentLineRatio": 0.4
+        "differentLineRatio": 0.307692
       }
     },
     {
@@ -2593,8 +3523,10 @@
         "stallCount": 1,
         "deadEndCount": 0,
         "cutOffCount": 1,
+        "crossingCount": 0,
         "bottleneckCount": 0,
         "chainCount": 0,
+        "longChainCount": 0,
         "readingDepth": 1,
         "detourLineCount": 8,
         "uniquenessAwareChainCount": 0

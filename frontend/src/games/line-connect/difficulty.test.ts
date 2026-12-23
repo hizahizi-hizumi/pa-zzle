@@ -26,8 +26,10 @@ function createAnalysis(
       stallCount: 0,
       deadEndCount: 0,
       cutOffCount: 0,
+      crossingCount: 0,
       bottleneckCount: 0,
       chainCount: 0,
+      longChainCount: 0,
       readingDepth: 0,
       detourLineCount: 3,
       uniquenessAwareChainCount: 0,
@@ -67,14 +69,15 @@ describe("assessLineConnectDifficulty", () => {
   };
   const shortChain = {
     stallCount: 4,
-    deadEndCount: 3,
-    chainCount: 1,
+    deadEndCount: 2,
+    chainCount: 2,
     readingDepth: 2,
   };
   const longChain = {
     stallCount: 6,
     deadEndCount: 1,
     chainCount: 5,
+    longChainCount: 3,
     readingDepth: 3,
     uniquenessAwareChainCount: 4,
   };
@@ -89,8 +92,38 @@ describe("assessLineConnectDifficulty", () => {
       { ...visible, stallCount: 1, deadEndCount: 1 },
       "out-of-range",
     ],
+    [
+      "すぐ見える手詰まりが6回の盤面",
+      49,
+      { ...visible, stallCount: 6, deadEndCount: 6 },
+      "out-of-range",
+    ],
+    [
+      "すぐ見える手詰まりだけで、半分より多くが解き始めに決まる盤面",
+      42,
+      { ...visible, entryRatio: 0.51 },
+      "out-of-range",
+    ],
     ["くびれのある盤面", 42, bottleneck, "3"],
-    ["短い連鎖が1回の盤面", 63, shortChain, "4"],
+    [
+      "くびれが無く、横切りのある盤面",
+      42,
+      { ...bottleneck, bottleneckCount: 0, crossingCount: 1 },
+      "3",
+    ],
+    [
+      "くびれがあり、4割より多くが解き始めに決まる盤面",
+      42,
+      { ...bottleneck, entryRatio: 0.41 },
+      "out-of-range",
+    ],
+    [
+      "短い連鎖が1回の盤面",
+      63,
+      { ...shortChain, deadEndCount: 3, chainCount: 1 },
+      "out-of-range",
+    ],
+    ["短い連鎖が2回の盤面", 63, shortChain, "4"],
     [
       "短い連鎖が3回の盤面",
       63,
@@ -98,12 +131,24 @@ describe("assessLineConnectDifficulty", () => {
       "4",
     ],
     [
+      "短い連鎖があり、3割より多くが解き始めに決まる盤面",
+      63,
+      { ...shortChain, entryRatio: 0.31 },
+      "out-of-range",
+    ],
+    [
       "連鎖が4回の盤面",
       63,
       { ...longChain, chainCount: 4, deadEndCount: 2 },
       "out-of-range",
     ],
-    ["長い連鎖が5回の盤面", 63, longChain, "5"],
+    ["連鎖が5回で、そのうち長い連鎖が3回の盤面", 63, longChain, "5"],
+    [
+      "連鎖が5回で、そのうち長い連鎖が2回の盤面",
+      63,
+      { ...longChain, longChainCount: 2 },
+      "out-of-range",
+    ],
     [
       "答えは1通りの近道で連鎖が減る盤面",
       63,

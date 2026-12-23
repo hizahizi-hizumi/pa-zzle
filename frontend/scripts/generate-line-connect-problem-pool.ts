@@ -104,8 +104,10 @@ type ProblemMeasures = {
   stallCount: number;
   deadEndCount: number;
   cutOffCount: number;
+  crossingCount: number;
   bottleneckCount: number;
   chainCount: number;
+  longChainCount: number;
   readingDepth: number;
   uniquenessAwareChainCount: number;
   detourLineCount: number;
@@ -688,8 +690,10 @@ function measureProblem({
     stallCount: reading.stallCount,
     deadEndCount: reading.deadEndCount,
     cutOffCount: reading.cutOffCount,
+    crossingCount: reading.crossingCount,
     bottleneckCount: reading.bottleneckCount,
     chainCount: reading.chainCount,
+    longChainCount: reading.longChainCount,
     readingDepth: reading.readingDepth,
     uniquenessAwareChainCount: reading.uniquenessAwareChainCount,
     detourLineCount: reading.detourLineCount,
@@ -712,8 +716,10 @@ const measureLabels = {
   stallCount: "手詰まり",
   deadEndCount: "行き止まり",
   cutOffCount: "切り離し",
+  crossingCount: "横切り",
   bottleneckCount: "くびれ",
   chainCount: "連鎖",
+  longChainCount: "2回以上延ばす連鎖",
   readingDepth: "最も深い読み",
   uniquenessAwareChainCount: "答えは1通りの近道でも残る連鎖",
   detourLineCount: "遠回りする線",
@@ -964,9 +970,9 @@ function runNaivePlays(
     `\n## 素朴な解き方（D1。各レベルの先頭から ${problemsPerLevel} 問 × ${attemptCount} 回）`,
   );
   const rows = [...problemsByLevel].map(([id, problems]) => {
-    const attempts = problems
+    const attemptsByProblem = problems
       .slice(0, problemsPerLevel)
-      .flatMap(({ pooled }) => {
+      .map(({ pooled }) => {
         const { board } = pooled.problem;
         const grid = toGrid(board);
         return Array.from({ length: attemptCount }, (_, attempt) => {
@@ -990,6 +996,7 @@ function runNaivePlays(
           };
         });
       });
+    const attempts = attemptsByProblem.flat();
     function toPercent(
       isMatched: (attempt: (typeof attempts)[number]) => boolean,
     ) {
@@ -1002,6 +1009,9 @@ function runNaivePlays(
         attempts
           .filter(({ drawing }) => drawing.solved)
           .map(({ drawing }) => drawing.drawnLineRatio),
+      ),
+      countBy(attemptsByProblem, (problemAttempts) =>
+        String(problemAttempts.filter(({ drawing }) => drawing.solved).length),
       ),
       toPercent(({ guessing }) => guessing.solved && guessing.undoCount === 0),
       toPercent(({ guessing }) => guessing.solved && guessing.undoCount <= 2),
@@ -1024,6 +1034,7 @@ function runNaivePlays(
       "L",
       "引き直すだけで解けた",
       "引いた線 ÷ 線の本数（解けた回）",
+      "引き直すだけで解けた回数ごとの問題数",
       "当てずっぽうで戻さず解けた",
       "2回以内の戻しで解けた",
       "戻した回数",
@@ -1123,6 +1134,7 @@ function verifyPool(): void {
       "行き止まりか切り離し",
       (measures) => measures.deadEndCount + measures.cutOffCount > 0,
     ],
+    ["横切り", (measures) => measures.crossingCount > 0],
     ["くびれ", (measures) => measures.bottleneckCount > 0],
     [
       "1〜2回延ばす連鎖",
