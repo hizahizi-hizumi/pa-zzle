@@ -4,6 +4,7 @@ import generouted from "@generouted/react-router/plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { isPreviewBuild } from "./scripts/preview-build.ts";
 import { uiFontSubset } from "./vite-plugins/ui-font-subset.ts";
 
 const frontendRoot = fileURLToPath(new URL("./", import.meta.url));
@@ -16,6 +17,7 @@ const uiFontDir = fileURLToPath(
 );
 const internalDiagnosticsEnabled = env.PA_ZZLE_INTERNAL_DIAGNOSTICS === "true";
 const uiFontSubsetFamily = "M PLUS 2 Subset";
+const showsUnreleasedFeatures = isPreviewBuild(env.WORKERS_CI_BRANCH);
 const buildRevision = env.WORKERS_CI_COMMIT_SHA ?? env.GITHUB_SHA ?? null;
 
 export default defineConfig({
@@ -41,6 +43,9 @@ export default defineConfig({
       internalDiagnosticsEnabled,
     ),
     __PA_ZZLE_BUILD_REVISION__: JSON.stringify(buildRevision),
+    __PA_ZZLE_SHOWS_UNRELEASED_FEATURES__: JSON.stringify(
+      showsUnreleasedFeatures,
+    ),
     __PA_ZZLE_UI_FONT_SUBSET_FAMILY__: JSON.stringify(uiFontSubsetFamily),
   },
   resolve: {

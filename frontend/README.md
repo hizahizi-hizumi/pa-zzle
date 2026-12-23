@@ -27,7 +27,7 @@ Cloudflare Workers Builds の GitHub 連携を使い、非本番ブランチを 
 
 Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定を指定する。
 
-- Production branch: `main`
+- Production branch: `main`（変えるときは「フィーチャーフラグ」の手順に従う）
 - Root directory: `/frontend`
 - Build command: `bun run build`
 - Deploy command: `npx wrangler@4.132.0 deploy`
@@ -38,6 +38,25 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 非本番ブランチのビルドでは、Cloudflare の GitHub 連携が、PRのコメントと、コミットのチェック `Workers Builds: pa-zzle` の結果にプレビューURLを出す。ブランチごとに変わらないURL（Branch Preview URL）は、チェックの結果では Preview Alias URL と表示される。プレビューURLは `wrangler.jsonc` で明示的に有効化している。
 
 プレビューURLはそのままでは公開されるため、運用開始前に Cloudflare Access でこの Worker の **Preview URLs** を保護し、許可した利用者だけが認証後に閲覧できる状態にする。本番公開の設定はこのプレビュー環境とは分けて扱う。
+
+## フィーチャーフラグ
+
+未完成の機能を `main` に入れたまま、本番では利用者全員に対して隠すために使う。
+フラグは `src/lib/feature-flags.ts` に置き、`true` の機能だけを本番に出す。プレビューと開発サーバーでは `false` の機能も見せる。
+値はビルドで決まる。本番に何を出すかを差分でレビューし、リポジトリに残すため、Cloudflare の変数や外部サービスでは切り替えない。
+
+- 足す: `false` で1行足し、機能の入口を `isFeatureEnabled` で分ける。ゲームのフラグはホームのパスを名前にする。入口はゲームの一覧がまとめて分けるので、ゲームごとの分岐は要らない。
+- 本番に出す: `true` に変え、本番ブランチに入れる。
+- 消す: 本番に出し終えたら、行と分岐を消す。ゲームの行は、後から隠せるよう `true` のまま残す。
+
+本番かプレビューかは、Workers Builds が渡すブランチ名（`WORKERS_CI_BRANCH`）で見分ける。
+本番になりうるブランチは `scripts/preview-build.ts` に並べる。ここに載るブランチと、ブランチ名の分からないビルドでは、未完成の機能が本番に漏れないよう隠す。
+
+- Cloudflare の Production branch を変えるときは、新しい本番ブランチを並びに足してから Cloudflare の設定を変え、前の本番ブランチはその後に外す。外すまでは、前の本番ブランチのプレビューでも隠れる。
+- 手元のビルドで隠した機能を見るときは、`WORKERS_CI_BRANCH=preview bun run build` のように、本番でないブランチ名を渡す。
+
+隠すための仕組みで、守るための仕組みではない。隠した機能のコードと問題データは配信物に残る。
+隠したゲームの記録は消さずに残し、隠している間は一覧・合計・グラフに含めない。再び出せば元どおり見える。
 
 ## 検証
 

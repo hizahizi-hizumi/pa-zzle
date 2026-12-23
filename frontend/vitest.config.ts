@@ -17,6 +17,7 @@ export default defineConfig({
   define: {
     __PA_ZZLE_INTERNAL_DIAGNOSTICS__: "false",
     __PA_ZZLE_BUILD_REVISION__: "null",
+    __PA_ZZLE_SHOWS_UNRELEASED_FEATURES__: "false",
   },
   resolve: {
     alias: {

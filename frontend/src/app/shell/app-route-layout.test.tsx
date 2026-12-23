@@ -2,11 +2,15 @@ import { routes } from "@generouted/react-router";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
+import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
   buildRevision: null,
+}));
+vi.mock("@/lib/feature-flags", () => ({
+  isFeatureEnabled: (flag: string) => flag !== "/puzzles/takuzu",
 }));
 
 type AppRouter = ReturnType<typeof createMemoryRouter>;
@@ -66,6 +70,27 @@ describe("AppPage", () => {
   describe("どのルートにも一致しないURLの場合", () => {
     beforeEach(() => {
       renderAppAt("/missing/page");
+    });
+
+    test("見つからない画面を出すこと", () => {
+      const heading = screen.getByRole("heading", { name: notFoundHeading });
+
+      expect(heading).toBeTruthy();
+    });
+  });
+
+  describe.each([
+    ["ホーム", takuzuCatalogEntry.homePath],
+    [
+      "プレイ画面",
+      `/puzzles/takuzu/play/${takuzuCatalogEntry.listPoolProblemIds("1")[0]}`,
+    ],
+    ["遊び方", "/puzzles/takuzu/how-to"],
+    ["チュートリアル", "/puzzles/takuzu/tutorial"],
+    ["結果", "/puzzles/takuzu/result/record-1"],
+  ])("隠しているゲームの%sのURLの場合", (_, path) => {
+    beforeEach(() => {
+      renderAppAt(path);
     });
 
     test("見つからない画面を出すこと", () => {
