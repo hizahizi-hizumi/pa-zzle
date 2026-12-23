@@ -1,17 +1,20 @@
 import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
-import { lineConnectFigureParts } from "@/games/line-connect/ui/board/LineConnectFigure";
+import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 
 function createFigure(): SVGSVGElement {
   const figure = document.createElementNS(svgNamespace, "svg");
-  for (const attribute of [
-    lineConnectFigureParts.clearTrace,
-    lineConnectFigureParts.clearTrace,
-    lineConnectFigureParts.terminal,
-  ]) {
+  for (const [attribute, value, order] of [
+    [lineConnectFigureParts.clearCell, "1", "0"],
+    [lineConnectFigureParts.clearCell, "1", "0.5"],
+    [lineConnectFigureParts.clearTrace, "0", ""],
+    [lineConnectFigureParts.clearTrace, "1", ""],
+    [lineConnectFigureParts.terminal, "0", ""],
+  ] as const) {
     const part = document.createElementNS(svgNamespace, "g");
-    part.setAttribute(attribute, "0");
+    part.setAttribute(attribute, value);
+    part.setAttribute("data-order", order);
     figure.append(part);
   }
   return figure;
@@ -38,14 +41,15 @@ describe("playLineConnectClear", () => {
     Reflect.deleteProperty(Element.prototype, "animate");
   });
 
-  test("線を順にたどり、最後の線をたどり終えてから丸を動かすこと", () => {
+  test("線の道筋の順にマスを埋め、全部の線を埋め終えてからボタンを動かすこと", () => {
     playLineConnectClear(createFigure(), onFinished);
     const timings = animate.mock.calls.map(([, timing]) => timing);
-    const [first, second, terminal] = timings;
+    const [firstCell, secondCell, firstTrace, secondTrace, terminal] = timings;
 
-    expect(timings).toHaveLength(3);
-    expect(second.delay).toBeGreaterThan(first.delay);
-    expect(terminal.delay).toBe(second.delay + second.duration);
+    expect(timings).toHaveLength(5);
+    expect(secondCell.delay).toBeGreaterThan(firstCell.delay);
+    expect(secondTrace.delay).toBeGreaterThan(firstTrace.delay);
+    expect(terminal.delay).toBe(secondTrace.delay + secondTrace.duration);
   });
 
   test("動きが終わった後の間を置いてから、終わりを知らせること", async () => {

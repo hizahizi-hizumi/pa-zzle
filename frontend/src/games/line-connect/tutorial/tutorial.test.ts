@@ -42,22 +42,18 @@ function perform(
   );
 }
 
-function drag(
-  progress: Progress,
-  [pressed, ...rest]: readonly number[],
-): Progress {
+function drag(progress: Progress, cells: readonly number[]): Progress {
+  const [pressed, ...rest] = cells;
   return perform(progress, [
     { type: "begin", cell: pressed! },
-    ...rest.map(
-      (to, index): LineConnectTutorialAction => ({
-        type: "trace",
-        step: {
-          from: index === 0 ? pressed! : rest[index - 1]!,
-          to,
-          horizontalFirst: true,
-        },
-      }),
-    ),
+    {
+      type: "trace",
+      steps: rest.map((to, index) => ({
+        from: cells[index]!,
+        to,
+        horizontalFirst: true,
+      })),
+    },
     { type: "end" },
   ]);
 }
@@ -123,7 +119,7 @@ describe("lineConnectTutorial", () => {
     (_, progress, cells) => {
       const after = drag(progress, cells);
 
-      expect(after.boardState).toBe(progress.boardState);
+      expect(after.boardState.drawing).toBe(progress.boardState.drawing);
     },
   );
 
@@ -145,7 +141,10 @@ describe("lineConnectTutorial", () => {
     const tips = drag(drag(free, [12, 13, 9]), [7, 6, 5]);
     const after = drag(tips, [9, 8]);
 
-    expect(after.boardState.blockedStep?.cell).toBe(8);
+    expect(after.boardState.notice).toMatchObject({
+      change: "blocked",
+      cell: 8,
+    });
     expect(after.boardState.drawing.lines[1]).toEqual([
       [7, 6, 5],
       [12, 13, 9],
@@ -169,14 +168,20 @@ describe("lineConnectTutorial", () => {
     test("なぞってほかの丸へ入ろうとしても、余ったことを伝え続けること", () => {
       const blocked = perform(leftover, [
         { type: "begin", cell: 7 },
-        { type: "trace", step: { from: 7, to: 11, horizontalFirst: false } },
+        {
+          type: "trace",
+          steps: [{ from: 7, to: 11, horizontalFirst: false }],
+        },
       ]);
       const message = getTutorialMessage(lineConnectTutorial, blocked, {
         entry: "home",
         violationSettled: true,
       });
 
-      expect(blocked.boardState.blockedStep?.cell).toBe(11);
+      expect(blocked.boardState.notice).toMatchObject({
+        change: "blocked",
+        cell: 11,
+      });
       expect(message.headline).toBe("空いたマスが残っています");
     });
   });
@@ -191,15 +196,15 @@ describe("lineConnectTutorial", () => {
   });
 
   test("ほかの丸へ入ろうとすると、そのマスを知らせ、続けると別の知らせにすること", () => {
-    const first = drag(free, [7, 11]);
-    const second = drag(first, [7, 11]);
+    const first = drag(free, [7, 11]).boardState.notice;
+    const second = drag(drag(free, [7, 11]), [7, 11]).boardState.notice;
 
-    expect(first.boardState.blockedStep).toEqual({
-      id: 1,
+    expect(first).toMatchObject({
+      change: "blocked",
       cell: 11,
       reason: "other-terminal",
     });
-    expect(second.boardState.blockedStep).toMatchObject({ id: 2, cell: 11 });
+    expect(second?.id).toBeGreaterThan(first!.id);
   });
 });
 

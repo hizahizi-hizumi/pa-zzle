@@ -1,7 +1,6 @@
 import {
   type PointerEvent as ReactPointerEvent,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -12,6 +11,7 @@ import {
   listBoardFingerSteps,
 } from "@/games/board-finger-trace";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
+import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
 import {
   type LineConnectBoard as LineConnectBoardState,
   listLineConnectCells,
@@ -20,15 +20,14 @@ import {
   findLineConnectHeldHead,
   findLineConnectStrokeGoal,
   getLineConnectShownLines,
-  type LineConnectBlockedStep,
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
-import { animateBlockedStep } from "@/games/line-connect/ui/board/animate-blocked-step";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
 import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
+import { useNoticeAnimation } from "@/games/line-connect/ui/board/LineConnectBoard/use-notice-animation";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
 import {
   findLineConnectPressedCell,
@@ -38,14 +37,14 @@ import {
 type LineConnectBoardProps = {
   board: LineConnectBoardState;
   drawing: LineConnectDrawing;
-  blockedStep: ({ id: number } & LineConnectBlockedStep) | null;
+  notice: LineConnectPlayNotice | null;
   solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
   /** チュートリアルが、次に線を通すマスとして印を付けるマス。 */
   markedCells?: readonly number[];
   onBeginStroke: (cell: number) => void;
-  onTraceStroke: (step: BoardTraceStep) => void;
+  onTraceStroke: (steps: readonly BoardTraceStep[]) => void;
   onEndStroke: () => void;
   onCancelStroke: () => void;
   onReleaseSelection: () => void;
@@ -62,7 +61,7 @@ type FingerDrag = {
 export function LineConnectBoard({
   board,
   drawing,
-  blockedStep,
+  notice,
   solved,
   clearing,
   interactionDisabled,
@@ -99,11 +98,7 @@ export function LineConnectBoard({
     return () => boardElement.removeEventListener("touchstart", preventDefault);
   }, []);
 
-  useLayoutEffect(() => {
-    if (blockedStep !== null) {
-      animateBlockedStep(figureRef.current, blockedStep);
-    }
-  }, [blockedStep]);
+  useNoticeAnimation(figureRef, notice);
 
   useEffect(() => {
     if (!clearing) {
@@ -165,8 +160,8 @@ export function LineConnectBoard({
       findLineConnectStrokeGoal(drawing),
     );
     dragRef.current = { ...drag, point, cell };
-    for (const step of steps) {
-      onTraceStroke(step);
+    if (steps.length > 0) {
+      onTraceStroke(steps);
     }
   }
 
@@ -221,7 +216,7 @@ export function LineConnectBoard({
         )}
         heldHead={interactionDisabled ? null : heldHead}
         leftoverCells={listLineConnectLeftoverCells(board, lines)}
-        blockedCell={blockedStep?.cell ?? null}
+        blockedStep={notice?.change === "blocked" ? notice : null}
         solved={solved}
       />
       <div

@@ -11,13 +11,16 @@ import {
   endLineConnectStroke,
   findLineConnectHeldHead,
   getLineConnectShownLines,
-  type LineConnectBlockedStep,
   type LineConnectDrawing,
   type LineConnectDrawingChange,
   moveLineConnectSelection,
   releaseLineConnectSelection,
   traceLineConnectStroke,
 } from "@/games/line-connect/puzzle/drawing";
+import {
+  findLineConnectDrawingNotice,
+  type LineConnectNotice,
+} from "@/games/line-connect/puzzle/drawing-notice";
 import {
   isLineConnectSolved,
   listLineConnectLeftoverCells,
@@ -39,7 +42,7 @@ export type LineConnectTutorialRuleId = "connect" | "cover";
 
 export type LineConnectTutorialAction =
   | { type: "begin"; cell: number }
-  | { type: "trace"; step: BoardTraceStep }
+  | { type: "trace"; steps: readonly BoardTraceStep[] }
   | { type: "end" }
   | { type: "cancel" }
   | { type: "move"; direction: LineConnectDirection }
@@ -49,9 +52,11 @@ export type LineConnectTutorialAction =
 export type LineConnectTutorialStep =
   TutorialStep<LineConnectTutorialRuleId> & { line: number };
 
+export type LineConnectTutorialNotice = { id: number } & LineConnectNotice;
+
 export type LineConnectTutorialBoardState = {
   drawing: LineConnectDrawing;
-  blockedStep: ({ id: number } & LineConnectBlockedStep) | null;
+  notice: LineConnectTutorialNotice | null;
 };
 
 export type LineConnectTutorialSituation = TutorialSituation<
@@ -92,7 +97,7 @@ const steps: readonly LineConnectTutorialStep[] = [
 ];
 
 function start(): LineConnectTutorialBoardState {
-  return { drawing: createLineConnectDrawing(board), blockedStep: null };
+  return { drawing: createLineConnectDrawing(board), notice: null };
 }
 
 function goal(): LineConnectTutorialBoardState {
@@ -102,19 +107,23 @@ function goal(): LineConnectTutorialBoardState {
       stroke: null,
       selectedCell: null,
     },
-    blockedStep: null,
+    notice: null,
   };
 }
 
+type LineConnectTutorialStroke =
+  | Exclude<LineConnectTutorialAction, { type: "trace" }>
+  | { type: "trace"; step: BoardTraceStep };
+
 function operate(
   drawing: LineConnectDrawing,
-  action: LineConnectTutorialAction,
+  stroke: LineConnectTutorialStroke,
 ): LineConnectDrawingChange {
-  switch (action.type) {
+  switch (stroke.type) {
     case "begin":
-      return beginLineConnectStroke(board, drawing, action.cell);
+      return beginLineConnectStroke(board, drawing, stroke.cell);
     case "trace":
-      return traceLineConnectStroke(board, drawing, action.step);
+      return traceLineConnectStroke(board, drawing, stroke.step);
     case "end":
       return {
         drawing: endLineConnectStroke(board, drawing),
@@ -123,7 +132,7 @@ function operate(
     case "cancel":
       return { drawing: cancelLineConnectStroke(drawing), blockedStep: null };
     case "move":
-      return moveLineConnectSelection(board, drawing, action.direction);
+      return moveLineConnectSelection(board, drawing, stroke.direction);
     case "release":
       return {
         drawing: releaseLineConnectSelection(drawing),
@@ -182,39 +191,59 @@ function judge(
   return hasLeftoverCells(drawing) ? "violated" : "continued";
 }
 
+/** 手順から外れる変化は受けず、`null` を返す。離すのを受けないときは、なぞりだけを取り消す。 */
+function operateInSituation(
+  { step }: LineConnectTutorialSituation,
+  drawing: LineConnectDrawing,
+  stroke: LineConnectTutorialStroke,
+): LineConnectDrawingChange | null {
+  const change = operate(drawing, stroke);
+  if (step === null || followsStep(step, drawing, change.drawing)) {
+    return change;
+  }
+  return stroke.type === "end"
+    ? { drawing: cancelLineConnectStroke(drawing), blockedStep: null }
+    : null;
+}
+
 function perform(
   situation: LineConnectTutorialSituation,
   state: LineConnectTutorialBoardState,
   action: LineConnectTutorialAction,
 ): { state: LineConnectTutorialBoardState; outcome: TutorialMoveOutcome } {
-  const { drawing, blockedStep } = operate(state.drawing, action);
-  if (blockedStep !== null) {
-    return {
-      state: {
-        drawing,
-        blockedStep: {
-          id: (state.blockedStep?.id ?? 0) + 1,
-          ...blockedStep,
-        },
-      },
-      outcome: hasLeftoverCells(drawing) ? "violated" : "continued",
-    };
-  }
-  if (drawing === state.drawing) {
+  const strokes: readonly LineConnectTutorialStroke[] =
+    action.type === "trace"
+      ? action.steps.map((step) => ({ type: "trace", step }))
+      : [action];
+  const change = strokes.reduce(
+    function operateNext(
+      current: LineConnectDrawingChange,
+      stroke,
+    ): LineConnectDrawingChange {
+      const next = operateInSituation(situation, current.drawing, stroke);
+      return next === null
+        ? current
+        : {
+            drawing: next.drawing,
+            blockedStep: next.blockedStep ?? current.blockedStep,
+          };
+    },
+    { drawing: state.drawing, blockedStep: null },
+  );
+  if (change.drawing === state.drawing && change.blockedStep === null) {
     return { state, outcome: "ignored" };
   }
-  if (
-    situation.step !== null &&
-    !followsStep(situation.step, state.drawing, drawing)
-  ) {
-    return action.type === "end"
-      ? {
-          state: { ...state, drawing: cancelLineConnectStroke(state.drawing) },
-          outcome: "continued",
-        }
-      : { state, outcome: "ignored" };
-  }
-  return { state: { ...state, drawing }, outcome: judge(situation, drawing) };
+  const notice = findLineConnectDrawingNotice(board, state.drawing, change);
+  return {
+    state: {
+      drawing: change.drawing,
+      notice:
+        notice === null
+          ? state.notice
+          : { id: (state.notice?.id ?? 0) + 1, ...notice },
+    },
+    outcome: judge(situation, change.drawing),
+  };
 }
 
 /** 手順の線がまだ通っていない、答えの道筋のマス。 */

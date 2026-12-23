@@ -1,5 +1,9 @@
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
-import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
+import {
+  beginLineConnectStroke,
+  type LineConnectDrawing,
+  traceLineConnectStroke,
+} from "@/games/line-connect/puzzle/drawing";
 import { findLineConnectDrawingNotice } from "@/games/line-connect/puzzle/drawing-notice";
 import {
   createConnectedLineConnectLine,
@@ -83,5 +87,39 @@ describe("findLineConnectDrawingNotice", () => {
       cell: 10,
       reason: "other-terminal",
     });
+  });
+
+  test("なぞっている間に同じ線をさらに通っても、切ったことを繰り返し知らせないこと", () => {
+    const crossing = traceLineConnectStroke(
+      board,
+      beginLineConnectStroke(board, before, 2).drawing,
+      { from: 2, to: 6, horizontalFirst: false },
+    );
+    const crossed = findLineConnectDrawingNotice(board, before, crossing);
+    const continued = findLineConnectDrawingNotice(
+      board,
+      crossing.drawing,
+      traceLineConnectStroke(board, crossing.drawing, {
+        from: 6,
+        to: 5,
+        horizontalFirst: true,
+      }),
+    );
+
+    expect(crossed?.change).toBe("cut");
+    expect(continued?.change).toBe("extended");
+  });
+
+  test("延びた後に進めなくなったら、延びたことを知らせること", () => {
+    const notice = findLineConnectDrawingNotice(board, before, {
+      drawing: {
+        lines: [[[0, 1, 2], []], [[4, 5, 6, 7], []], none],
+        stroke: null,
+        selectedCell: 7,
+      },
+      blockedStep: { cell: 3, reason: "other-terminal" },
+    });
+
+    expect(notice?.change).toBe("extended");
   });
 });

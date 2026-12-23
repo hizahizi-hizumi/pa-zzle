@@ -56,11 +56,13 @@ function renderPlay(
 function press(result: HookResult, cells: readonly number[]): void {
   const [pressed, ...rest] = cells;
   result.current.beginStroke(pressed!);
-  let from = pressed!;
-  for (const to of rest) {
-    result.current.traceStroke({ from, to, horizontalFirst: true });
-    from = to;
-  }
+  result.current.traceStroke(
+    rest.map((to, index) => ({
+      from: cells[index]!,
+      to,
+      horizontalFirst: true,
+    })),
+  );
 }
 
 afterEach(() => {

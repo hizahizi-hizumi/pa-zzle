@@ -12,7 +12,7 @@ import {
   type LineConnectLine,
 } from "@/games/line-connect/puzzle/state";
 
-/** 1つの操作で盤面の見え方がどう変わったか。重なったときは、つながる・切る・延ばす（縮む）の順に先のものを知らせる。 */
+/** 1つの操作で盤面の見え方がどう変わったか。重なったときは、つながる・切る・延ばす（縮む）・進めないの順に先のものを知らせる。 */
 export type LineConnectNotice =
   | ({ change: "blocked" } & LineConnectBlockedStep)
   | { change: "connected"; line: number }
@@ -32,16 +32,13 @@ export function findLineConnectDrawingNotice(
   before: LineConnectDrawing,
   { drawing: after, blockedStep }: LineConnectDrawingChange,
 ): LineConnectNotice | null {
-  if (blockedStep !== null) {
-    return { change: "blocked", ...blockedStep };
-  }
   const shownBefore = getLineConnectShownLines(board, before);
   const shownAfter = getLineConnectShownLines(board, after);
   const changedLines = shownAfter.flatMap((shown, line) =>
     haveSameLineConnectLine(shown, shownBefore[line]!) ? [] : [line],
   );
   if (changedLines.length === 0) {
-    return null;
+    return blockedStep === null ? null : { change: "blocked", ...blockedStep };
   }
   const head = findLineConnectHeldHead(board, after);
   if (head === null) {
@@ -54,9 +51,11 @@ export function findLineConnectDrawingNotice(
       : { change: "connected", line: connectedLine };
   }
   const { line, cell } = head;
+  // 1回のなぞりで同じ線を何マス通っても、切ったのは1回にする。
   const cutsAnotherLine = changedLines.some(
     (changed) =>
       changed !== line &&
+      haveSameLineConnectLine(shownBefore[changed]!, before.lines[changed]!) &&
       countCells(shownAfter[changed]!) < countCells(shownBefore[changed]!),
   );
   if (cutsAnotherLine) {

@@ -1,20 +1,13 @@
 import { type BoardPoint, findBoardCellAt } from "@/games/board-finger-trace";
-import {
-  getLineConnectCellPosition,
-  type LineConnectBoard,
-} from "@/games/line-connect/puzzle/board";
+import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   canLineConnectSelectionReach,
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
 import { findLineConnectLineAt } from "@/games/line-connect/puzzle/transitions";
+import { getLineConnectCellCenter } from "@/games/line-connect/ui/board/figure-geometry";
 
 const TERMINAL_GRIP_RADIUS = 0.75;
-
-function getCellCenter(board: LineConnectBoard, cell: number): BoardPoint {
-  const { row, column } = getLineConnectCellPosition(board, cell);
-  return { x: column + 0.5, y: row + 0.5 };
-}
 
 function findNearestTerminal(
   board: LineConnectBoard,
@@ -23,7 +16,7 @@ function findNearestTerminal(
   const [nearest] = board.pairs
     .flat()
     .map(function measureDistance(cell) {
-      const { x, y } = getCellCenter(board, cell);
+      const { x, y } = getLineConnectCellCenter(board, cell);
       return { cell, distance: Math.hypot(x - point.x, y - point.y) };
     })
     .filter(({ distance }) => distance <= TERMINAL_GRIP_RADIUS)
@@ -61,7 +54,7 @@ export function getLineConnectGripShift(
   cell: number,
   point: BoardPoint,
 ): BoardPoint {
-  const center = getCellCenter(board, cell);
+  const center = getLineConnectCellCenter(board, cell);
   return {
     x: findShiftIntoCell(point.x, center.x),
     y: findShiftIntoCell(point.y, center.y),

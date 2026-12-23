@@ -42,23 +42,18 @@ const initial = createLineConnectSession(problem, startedAt);
 
 function begin(
   session: LineConnectSession,
-  [pressed, ...rest]: readonly number[],
+  cells: readonly number[],
 ): LineConnectSession {
-  let current = beginLineConnectSessionStroke(
-    session,
-    pressed!,
+  const [pressed, ...rest] = cells;
+  return traceLineConnectSessionStroke(
+    beginLineConnectSessionStroke(session, pressed!, operatedAt).session,
+    rest.map((to, index) => ({
+      from: cells[index]!,
+      to,
+      horizontalFirst: true,
+    })),
     operatedAt,
   ).session;
-  let from = pressed!;
-  for (const to of rest) {
-    current = traceLineConnectSessionStroke(
-      current,
-      { from, to, horizontalFirst: true },
-      operatedAt,
-    ).session;
-    from = to;
-  }
-  return current;
 }
 
 function draw(

@@ -84,7 +84,7 @@ export type LineConnectPlay = GamePlay<
     rerouteCount: number;
     undoCount: number;
     beginStroke: (cell: number) => void;
-    traceStroke: (step: BoardTraceStep) => void;
+    traceStroke: (steps: readonly BoardTraceStep[]) => void;
     endStroke: () => void;
     cancelStroke: () => void;
     moveSelection: (direction: LineConnectDirection) => void;
@@ -238,9 +238,9 @@ export function useLineConnectPlay(
   );
 
   const traceStroke = useCallback(
-    (step: BoardTraceStep) => {
+    (steps: readonly BoardTraceStep[]) => {
       operate((current, operatedAt) =>
-        traceLineConnectSessionStroke(current, step, operatedAt),
+        traceLineConnectSessionStroke(current, steps, operatedAt),
       );
     },
     [operate],

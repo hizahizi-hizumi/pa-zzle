@@ -137,7 +137,7 @@ export function LineConnectTutorial({
             <LineConnectBoard
               board={lineConnectTutorialBoard}
               drawing={getShownDrawing(scene, rewindingLines)}
-              blockedStep={scene === null ? boardState.blockedStep : null}
+              notice={scene === null ? boardState.notice : null}
               solved={rewindingLines === null && (scene === "goal" || solved)}
               clearing={
                 (scene === "goal" && scenePlaying) ||
@@ -150,7 +150,7 @@ export function LineConnectTutorial({
                   : []
               }
               onBeginStroke={(cell) => perform({ type: "begin", cell })}
-              onTraceStroke={(step) => perform({ type: "trace", step })}
+              onTraceStroke={(steps) => perform({ type: "trace", steps })}
               onEndStroke={() => perform({ type: "end" })}
               onCancelStroke={() => perform({ type: "cancel" })}
               onReleaseSelection={() => perform({ type: "release" })}

@@ -1,6 +1,6 @@
 import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
-import type { LineConnectStepRejection } from "@/games/line-connect/puzzle/transitions";
+import type { LineConnectBlockedStep } from "@/games/line-connect/puzzle/drawing";
 import { describeLineConnectCellPosition } from "@/games/line-connect/ui/board/cell-name";
 
 type LineConnectStatusAnnouncementProps = {
@@ -15,7 +15,8 @@ const blockedReasonTexts = {
   "not-adjacent": "隣のマスにだけ延ばせる",
   "other-terminal": "ほかの丸の上は通れない",
   "own-line": "自分の線の上は通れない",
-} as const satisfies Record<LineConnectStepRejection, string>;
+  "nothing-selected": "丸か線を選んでから延ばす",
+} as const satisfies Record<LineConnectBlockedStep["reason"], string>;
 
 function describeNotice(
   board: LineConnectBoard,

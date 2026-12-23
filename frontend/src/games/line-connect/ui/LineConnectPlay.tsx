@@ -40,7 +40,7 @@ type LineConnectPlayProps = GamePlayScreenProps<
     rerouteCount: number;
     undoCount: number;
     onBeginStroke: (cell: number) => void;
-    onTraceStroke: (step: BoardTraceStep) => void;
+    onTraceStroke: (steps: readonly BoardTraceStep[]) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
     onMoveSelection: (direction: LineConnectDirection) => void;
@@ -136,7 +136,7 @@ export function LineConnectPlay({
           <LineConnectBoard
             board={board}
             drawing={drawing}
-            blockedStep={notice?.change === "blocked" ? notice : null}
+            notice={notice}
             solved={!playing}
             clearing={progress === "clearing"}
             interactionDisabled={!playing}

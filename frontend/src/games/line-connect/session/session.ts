@@ -152,22 +152,30 @@ export function beginLineConnectSessionStroke(
     : { session, blockedStep: null };
 }
 
+/** 指が1回の動きで続けて移ったマスを、順にたどる。 */
 export function traceLineConnectSessionStroke(
   session: LineConnectSession,
-  step: BoardTraceStep,
+  steps: readonly BoardTraceStep[],
   operatedAt: number,
 ): LineConnectSessionChange {
-  return session.status === "playing"
-    ? applyDrawingChange(
-        session,
-        traceLineConnectStroke(
-          session.problem.board,
-          session.puzzleState,
-          step,
-        ),
+  return steps.reduce(
+    function traceStep(current: LineConnectSessionChange, step) {
+      const { problem, status, puzzleState } = current.session;
+      if (status !== "playing") {
+        return current;
+      }
+      const traced = applyDrawingChange(
+        current.session,
+        traceLineConnectStroke(problem.board, puzzleState, step),
         operatedAt,
-      )
-    : { session, blockedStep: null };
+      );
+      return {
+        session: traced.session,
+        blockedStep: traced.blockedStep ?? current.blockedStep,
+      };
+    },
+    { session, blockedStep: null },
+  );
 }
 
 export function endLineConnectSessionStroke(

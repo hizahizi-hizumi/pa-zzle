@@ -11,6 +11,7 @@ import type { ComponentProps } from "react";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
+import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 
 // 0  1  2
@@ -44,7 +45,7 @@ function renderBoard(
     <LineConnectBoard
       board={board}
       drawing={drawing}
-      blockedStep={null}
+      notice={null}
       solved={false}
       clearing={false}
       interactionDisabled={false}
@@ -108,11 +109,9 @@ describe("LineConnectBoard", () => {
       fireEvent.pointerUp(element, atCell(1));
 
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(0);
-      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith({
-        from: 0,
-        to: 1,
-        horizontalFirst: true,
-      });
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([
+        { from: 0, to: 1, horizontalFirst: true },
+      ]);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
       expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
     });
@@ -241,7 +240,9 @@ describe("LineConnectBoard", () => {
 
     test("余ったマスに印を付けること", () => {
       const cells = Array.from(
-        element.querySelectorAll<SVGElement>("[data-leftover-cell]"),
+        element.querySelectorAll<SVGElement>(
+          `[${lineConnectFigureParts.leftoverCell}]`,
+        ),
         (cell) => Number(cell.dataset.leftoverCell),
       );
 
@@ -252,7 +253,7 @@ describe("LineConnectBoard", () => {
   describe("マスにフォーカスがある場合", () => {
     const props = {
       board,
-      blockedStep: null,
+      notice: null,
       solved: false,
       clearing: false,
       interactionDisabled: false,

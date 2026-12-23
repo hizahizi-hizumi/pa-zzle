@@ -47,7 +47,7 @@ export type LineConnectDrawing = {
 export type LineConnectBlockedStep = {
   /** 盤面の外へ進もうとしたときは `null`。 */
   cell: number | null;
-  reason: LineConnectStepRejection;
+  reason: LineConnectStepRejection | "nothing-selected";
 };
 
 export type LineConnectDrawingChange = {
@@ -206,7 +206,7 @@ export function beginLineConnectStroke(
     };
   }
   if (selectedCell === null) {
-    return { drawing, blockedStep: null };
+    return { drawing, blockedStep: { cell, reason: "nothing-selected" } };
   }
   return canLineConnectSelectionReach(board, drawing, cell)
     ? advanceSelection(board, drawing, selectedCell, cell)

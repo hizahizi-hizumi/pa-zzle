@@ -421,10 +421,13 @@ describe("beginLineConnectStroke", () => {
     });
   });
 
-  test("線を選んでいなければ、空いたマスでは何もしないこと", () => {
+  test("線を選んでいなければ、空いたマスでは延ばす線が無いことを返すこと", () => {
     const change = beginLineConnectStroke(board, drawn, 15);
 
-    expect(change).toEqual({ drawing: drawn, blockedStep: null });
+    expect(change).toEqual({
+      drawing: drawn,
+      blockedStep: { cell: 15, reason: "nothing-selected" },
+    });
   });
 });
 
