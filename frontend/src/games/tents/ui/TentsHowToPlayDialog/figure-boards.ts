@@ -1,18 +1,10 @@
-import {
-  parseTentsSolvedLayout,
-  type TentsPlacement,
-} from "@/games/tents/puzzle/board";
+import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import {
   createTentsBoardView,
   type TentsBoardView,
 } from "@/games/tents/session/session";
 
-const placementByNotation: Readonly<Record<string, TentsPlacement>> = {
-  A: "tent",
-  g: "grass",
-};
-
-/** `answerRows` は外の数字のもとになる答えの記法（`parseTentsSolvedLayout`）。`placedRows` は見せる置き方で、草は `g`。 */
+/** `answerRows` は外の数字のもとになる答えの記法（`parseTentsSolvedLayout`）。`placedRows` は同じ記法の見せる置き方。 */
 function createFigure(
   answerRows: readonly string[],
   placedRows: readonly string[] = answerRows,
@@ -20,9 +12,8 @@ function createFigure(
   const { board } = parseTentsSolvedLayout(answerRows);
   return createTentsBoardView(
     board,
-    Array.from(
-      placedRows.join(""),
-      (notation) => placementByNotation[notation] ?? null,
+    Array.from(placedRows.join(""), (notation) =>
+      notation === "A" ? "tent" : null,
     ),
   );
 }
@@ -38,8 +29,8 @@ export const spacingFigures = {
 } as const;
 
 export const countFigures = {
-  exact: createFigure(["AT.", "..A", "..T"]),
-  over: createFigure(["AT.", "..A", "T.T"], ["ATA", "...", "T.T"]),
+  exact: createFigure(["A..", "T.T", "..A"]),
+  over: createFigure(["A..", "T.T", "..A"], ["A.A", "T.T", "..."]),
 } as const;
 
 const goalRows = ["TA.AT", ".....", "AT..T", "..ATA", "....."] as const;

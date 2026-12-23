@@ -106,7 +106,7 @@ const operationTypeByPlacement = {
   TentsOperation["type"]
 >;
 
-export function getTentsOperationType(
+function getTentsOperationType(
   placement: TentsPlacement,
 ): TentsOperation["type"] {
   return placement === null ? "emptied" : operationTypeByPlacement[placement];

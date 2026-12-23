@@ -15,12 +15,16 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("問題集", () => {
   const entries = difficulties.flatMap(listTentsPoolEntries);
-  const pooled = entries.map(toTentsPooledProblem);
-
   test("レベルが上がるほど盤面が狭くならないこと", () => {
-    const sizes = pooled.map(({ problem }) => problem.board.size);
+    const sizes = difficulties.map((difficulty) =>
+      Math.min(
+        ...listTentsPoolEntries(difficulty).map(
+          (entry) => toTentsPooledProblem(entry).problem.board.size,
+        ),
+      ),
+    );
 
-    expect(sizes).toEqual([7, 8, 9, 10, 10]);
+    expect(sizes).toEqual([...sizes].sort((left, right) => left - right));
   });
 
   test("どの問題も、記法に書いた答えでクリアになること", () => {

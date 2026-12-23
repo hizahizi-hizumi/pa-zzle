@@ -54,17 +54,27 @@ describe("selectTentsProblemById", () => {
     expect(selected?.problem.board.size).toBe(10);
   });
 
-  const unavailableCases = [
-    ["別の難易度", "4", problemId ?? ""],
-    ["問題集に無い ID", "5", "unknown"],
+  test("問題集に無い ID には null を返すこと", () => {
+    const selected = selectTentsProblemById("5", "unknown");
+
+    expect(selected).toBeNull();
+  });
+});
+
+describe("canSelectTentsProblemById", () => {
+  const [problemId = ""] = listTentsPoolProblemIds("5");
+  const cases = [
+    ["その難易度の問題", "5", problemId, true],
+    ["別の難易度の問題", "4", problemId, false],
+    ["問題集に無い", "5", "unknown", false],
   ] as const;
 
-  test.each(unavailableCases)(
-    "%s の問題 ID は引けないこと",
-    (_, difficulty, id) => {
+  test.each(cases)(
+    "%s ID を引けるかを返すこと",
+    (_, difficulty, id, expected) => {
       const selectable = canSelectTentsProblemById(difficulty, id);
 
-      expect(selectable).toBe(false);
+      expect(selectable).toBe(expected);
     },
   );
 });

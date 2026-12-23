@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-export const campColors = {
+const campColors = {
   meadow: "#dde8c4",
   soil: "#f4ebd6",
   "soil-line": "#d2c4a0",
@@ -22,8 +22,6 @@ export const campColors = {
   dusk: "rgb(30 44 84 / 0.62)",
   pair: "#fff2c2",
 } as const;
-
-export type CampColorName = keyof typeof campColors;
 
 export const campColorStyle = Object.fromEntries(
   Object.entries(campColors).map(([name, color]) => [`--camp-${name}`, color]),

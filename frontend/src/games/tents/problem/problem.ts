@@ -6,6 +6,7 @@ import type { ProblemSeed } from "@/games/problem-seed";
 import {
   assertTentsBoard,
   listTentsAdjacentIndices,
+  TENTS_MINIMUM_BOARD_SIZE,
   type TentsBoard,
 } from "@/games/tents/puzzle/board";
 import {
@@ -22,7 +23,6 @@ export type TentsProblem = {
 /** 問題集の作り方を変えて、同じ identity から別の問題ができるようになったら上げる。 */
 export const TENTS_GENERATOR_VERSION = "1";
 
-export const TENTS_MINIMUM_BOARD_SIZE = 2;
 export const TENTS_MAXIMUM_BOARD_SIZE = 10;
 
 export type TentsGenerationConditions = {

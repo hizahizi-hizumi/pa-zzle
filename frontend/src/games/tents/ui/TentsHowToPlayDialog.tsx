@@ -180,6 +180,7 @@ export function TentsHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
+            resettable={false}
             text="どの木にも/上下左右の/どこかに/その木の/テントを/1つ/張ります。"
             note="テントが/ほかの木に/接しても/かまいません。"
             examples={
@@ -193,6 +194,7 @@ export function TentsHowToPlayDialog({
             }
           />
           <HowToPlayRule
+            resettable={false}
             text="テントどうしは/斜めにも/くっつけません。"
             examples={
               <>
@@ -205,6 +207,7 @@ export function TentsHowToPlayDialog({
             }
           />
           <HowToPlayRule
+            resettable={false}
             text="外の数字は/その行や列に/張る/テントの数です。"
             // 0 は最初からちょうどなので、薄くするのは 1 以上の数字だけ（盤面の数字と同じ）。
             note="0以外の数字は/数が/そろうと/薄く/なります。"
@@ -222,6 +225,7 @@ export function TentsHowToPlayDialog({
           <HowToPlaySection title="張り方">
             <li>
               <HowToPlayRule
+                resettable={false}
                 headingLevel={4}
                 text="空き地を/押すたびに/テント・草・空き地の順に/変わります。"
                 note="草は/テントを/張らないと/決めた/マスの/メモです。"
@@ -230,6 +234,7 @@ export function TentsHowToPlayDialog({
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
+                resettable={false}
                 headingLevel={4}
                 text="右クリックでは/逆の順に/変わります。"
                 examples={renderCycleExamples(backwardCycle)}

@@ -21,7 +21,7 @@ export type TentsSolvedLayout = {
   solution: TentsPlacements;
 };
 
-const minimumBoardSize = 2;
+export const TENTS_MINIMUM_BOARD_SIZE = 2;
 
 function isTentCounts(counts: readonly number[], size: number): boolean {
   return (
@@ -36,7 +36,7 @@ export function assertTentsBoard({
   rowTentCounts,
   columnTentCounts,
 }: TentsBoard): void {
-  if (!Number.isInteger(size) || size < minimumBoardSize) {
+  if (!Number.isInteger(size) || size < TENTS_MINIMUM_BOARD_SIZE) {
     throw new RangeError("Tents board size must be an integer of 2 or more");
   }
   if (squares.length !== size * size) {
@@ -124,7 +124,10 @@ export function createEmptyTentsPlacements(
   return board.squares.map(() => null);
 }
 
-export function isTentsTreeCell(board: TentsBoard, cellIndex: number): boolean {
+export function isTentsTreeCell(
+  board: Pick<TentsBoard, "squares">,
+  cellIndex: number,
+): boolean {
   return board.squares[cellIndex] === "tree";
 }
 

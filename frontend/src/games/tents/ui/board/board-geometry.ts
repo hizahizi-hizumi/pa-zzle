@@ -1,9 +1,9 @@
 import { getTentsCellPosition } from "@/games/tents/puzzle/board";
 
 /** 外の数字の列と行の太さ。マスの一辺を1とする。 */
-export const TENTS_NUMBER_LINE_WIDTH = 0.75;
+const TENTS_NUMBER_LINE_WIDTH = 0.75;
 
-export type TentsBoardPoint = { x: number; y: number };
+type TentsBoardPoint = { x: number; y: number };
 
 /** 外の数字を含む盤面全体の一辺。マスの一辺を1とする。 */
 export function getTentsBoardSpan(size: number): number {
