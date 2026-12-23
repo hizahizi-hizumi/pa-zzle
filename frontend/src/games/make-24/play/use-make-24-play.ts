@@ -8,6 +8,7 @@ import {
   pressMake24Card,
   pressMake24Operator,
   selectCombinedMake24Card,
+  selectUndoneMake24Card,
 } from "@/games/make-24/play/press";
 import type {
   Make24IdentifiedProblem,
@@ -166,12 +167,13 @@ function applyPress(
 function rewindSession(
   state: Make24PlayState,
   session: Make24Session,
+  selection: Make24Selection | null,
 ): Make24PlayState {
   return session === state.session
     ? state
     : {
         ...applyPlaySession(state, session),
-        selection: null,
+        selection,
         operation: null,
       };
 }
@@ -249,14 +251,22 @@ export function useMake24Play(
   }, []);
 
   const undo = useCallback(() => {
-    setPlay((current) =>
-      rewindSession(current, undoMake24Session(current.session)),
-    );
+    setPlay((current) => {
+      const session = undoMake24Session(current.session);
+      return rewindSession(
+        current,
+        session,
+        selectUndoneMake24Card(
+          current.session.puzzleState,
+          session.puzzleState,
+        ),
+      );
+    });
   }, []);
 
   const restart = useCallback(() => {
     setPlay((current) =>
-      rewindSession(current, restartMake24Session(current.session)),
+      rewindSession(current, restartMake24Session(current.session), null),
     );
   }, []);
 

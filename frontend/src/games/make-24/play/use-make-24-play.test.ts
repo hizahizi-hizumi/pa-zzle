@@ -209,11 +209,14 @@ describe("useMake24Play", () => {
       expect(result.current.session).toEqual(lastPairSession);
     });
 
-    test("待ったで1手前の盤面に戻し、選びを外すこと", () => {
+    test("待ったで1手前の盤面に戻し、その手の1つ目の札だけを選んでおくこと", () => {
       act(() => result.current.undo());
 
       expect(readValues(result.current)).toEqual([2, 2, null, 10]);
-      expect(result.current.selection).toBeNull();
+      expect(result.current.selection).toEqual({
+        cardIndex: 0,
+        operator: null,
+      });
     });
 
     test("盤面を戻すで最初の4枚に戻し、選びを外すこと", () => {
