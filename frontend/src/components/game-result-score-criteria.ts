@@ -14,6 +14,7 @@ type ScoreCriterionUnit =
   | "個"
   | "本"
   | "台"
+  | "人"
   | "マス"
   | "色"
   | "か所";

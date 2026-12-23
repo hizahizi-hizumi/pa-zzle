@@ -22,7 +22,14 @@ import {
   formatElapsedTimeDelta,
 } from "@/lib/format-performance-delta";
 
-export type GameResultCountUnit = "回" | "手" | "個" | "本" | "台" | "マス";
+export type GameResultCountUnit =
+  | "回"
+  | "手"
+  | "個"
+  | "本"
+  | "台"
+  | "マス"
+  | "人";
 
 export function formatScoreReferenceTime(milliseconds: number): string {
   return formatElapsedTimeWithTenths(milliseconds);
