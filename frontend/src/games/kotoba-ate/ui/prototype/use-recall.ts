@@ -14,7 +14,7 @@ const positions = [0, 1, 2, 3] as const;
 const START_MS = 260;
 const STEP_MS = 270;
 const KNOWN_STEP_MS = 90;
-const HOLD_MS = 900;
+const HOLD_MS = 750;
 export const LETTER_MS = 420;
 
 export type Slots = readonly (KotobaAteKana | null)[];

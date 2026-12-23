@@ -13,6 +13,7 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
+import { usePalette } from "@/games/kotoba-ate/ui/prototype/concept";
 import { ConceptSwitch } from "@/games/kotoba-ate/ui/prototype/ConceptSwitch";
 import {
   useRecall,
@@ -23,7 +24,6 @@ import {
   playRecallSound,
   usePrepareRecallSounds,
 } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
-import { prefersReducedMotion } from "@/lib/motion";
 import "@/games/kotoba-ate/ui/prototype/recall.css";
 
 const WORD_READ_MS = 2_300;
@@ -73,6 +73,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
     recall.settledKnown,
     markedWords.map(({ word }) => word).join(),
   );
+  const palette = usePalette();
   const [flooded, setFlooded] = useState(false);
   const [shakes, setShakes] = useState(0);
   const [localNotice, setLocalNotice] = useState<string | null>(null);
@@ -112,10 +113,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
       return;
     }
     playRecallSound("word");
-    const flood = window.setTimeout(
-      () => setFlooded(true),
-      prefersReducedMotion() ? 0 : 450,
-    );
+    const flood = window.setTimeout(() => setFlooded(true), 0);
     const timer = window.setTimeout(() => complete(), WORD_READ_MS);
     return () => {
       window.clearTimeout(flood);
@@ -213,7 +211,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
       title={KOTOBA_ATE_DISPLAY_NAME}
       background={
         <div
-          key={String(flooded)}
+          key={`${palette}${flooded}`}
           className="rc-ground"
           data-won={flooded || undefined}
         />
@@ -310,7 +308,6 @@ export function RecallPlay(props: KotobaAtePlayProps) {
           >
             {solved && !recall.animating ? (
               <div className="rc-answer">
-                <i className="rc-flood" />
                 <span className="rc-ruby">{latest.word}</span>
                 <span
                   className="rc-spelling"

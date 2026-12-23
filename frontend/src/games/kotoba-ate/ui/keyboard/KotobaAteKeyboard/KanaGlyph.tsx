@@ -18,6 +18,7 @@ export function KanaGlyph({ kana, mark, ground, className }: KanaGlyphProps) {
   const appearance = kotobaAteKeyAppearances[ground][mark ?? "unused"];
   return (
     <span
+      data-ka-glyph={mark ?? "unused"}
       className={cn(
         "relative flex items-center justify-center rounded-[4px]",
         appearance.kana,

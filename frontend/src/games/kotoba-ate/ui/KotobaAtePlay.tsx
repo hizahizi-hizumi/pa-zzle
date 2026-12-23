@@ -19,7 +19,7 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { ConceptSwitch } from "@/games/kotoba-ate/ui/prototype/ConceptSwitch";
-import { useConcept } from "@/games/kotoba-ate/ui/prototype/concept";
+import { usePalette } from "@/games/kotoba-ate/ui/prototype/concept";
 import { RecallPlay } from "@/games/kotoba-ate/ui/prototype/RecallPlay";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
@@ -47,7 +47,7 @@ export type KotobaAtePlayProps = GamePlayScreenProps<
 };
 
 export function KotobaAtePlay(props: KotobaAtePlayProps) {
-  return useConcept() === "now" ? (
+  return usePalette() === "now" ? (
     <CurrentPlay {...props} />
   ) : (
     <RecallPlay {...props} />
