@@ -191,7 +191,7 @@
 :root[data-screen-transition]::view-transition-group(screen-nameplate) {
   z-index: 3;
 }
-/* 銘板は、額と見出しで大きさと左の余白が違う。縁が二重に見えないよう、どちらも運ぶ箱に合わせて伸ばしながら替える。 */
+/* 銘板は、額と見出しで大きさが違う。縁が二重に見えないよう、どちらも運ぶ箱に合わせて伸ばしながら替える。 */
 :root[data-screen-transition]::view-transition-old(screen-nameplate),
 :root[data-screen-transition]::view-transition-new(screen-nameplate) {
   width: 100%;
