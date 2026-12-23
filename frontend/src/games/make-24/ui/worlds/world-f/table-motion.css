@@ -1,0 +1,37 @@
+.table-thread-lit {
+  animation: table-thread-lit 220ms ease-out backwards;
+}
+
+.table-thread-run {
+  animation: table-thread-run 520ms cubic-bezier(0.3, 0, 0.2, 1) 1000ms
+    backwards;
+}
+
+@keyframes table-thread-lit {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes table-thread-run {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.table-chip-placed {
+  animation: table-chip-placed 130ms ease-out;
+}
+
+@keyframes table-chip-placed {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-chip-placed {
+    animation: none;
+  }
+}
