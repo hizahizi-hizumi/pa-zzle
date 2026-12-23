@@ -101,7 +101,7 @@ export function NumberSnakeNumberPad({
       role="group"
       aria-label="並んだ数字"
       className={cn(
-        "relative flex h-14 w-full touch-pan-x select-none items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full bg-(--bead-tray) px-2 shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)] [-webkit-touch-callout:none] [scrollbar-width:none]",
+        "relative flex h-14 w-full touch-manipulation select-none items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full bg-(--bead-tray) px-2 shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)] [-webkit-touch-callout:none] [scrollbar-width:none]",
         beside &&
           "lg:h-auto lg:flex-wrap lg:content-start lg:rounded-[1.75rem] lg:p-3",
       )}
