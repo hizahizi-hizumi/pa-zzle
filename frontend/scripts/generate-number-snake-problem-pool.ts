@@ -521,6 +521,10 @@ function printFeatureDistributions(problems: readonly VerifiedProblem[]): void {
         reading.immediateContradictionCount + reading.lookaheadCount,
     ],
     ["先をたどる仮置き", ({ reading }) => reading.lookaheadCount],
+    [
+      "先をたどる仮置き（見つけにくい読みまで使う）",
+      ({ reading }) => reading.strongLookaheadCount,
+    ],
     ["頭に置く最大", ({ reading }) => reading.maximumHeldNumberCount],
     ["頭に置く合計", ({ reading }) => reading.heldNumberCount],
     ["候補の多さ", ({ reading }) => reading.widestCandidateCount],

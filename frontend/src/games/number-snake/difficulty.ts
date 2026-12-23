@@ -20,6 +20,8 @@ export type NumberSnakeLevelCombination = {
   /** 仮に置いて確かめた回数。すぐ行き詰まる仮置きと、先をたどる仮置きの合計。 */
   assumptionCount: NumericRange;
   lookaheadCount: NumericRange;
+  /** 見つけにくい読みまで使っても、仮に置いた先をたどることになる回数。 */
+  strongLookaheadCount: NumericRange;
   maximumHeldNumberCount: NumericRange;
   longestHiddenRunLength: NumericRange;
   entryRatio: NumericRange;
@@ -44,6 +46,7 @@ function between(minimum: number, maximum: number): NumericRange {
  * 上のレベルへ、要る読みを1つずつ足す（数字の読み → マスの読み → すぐ行き詰まる仮置き → 先をたどる仮置き → それを何度も）。
  * 仮に置いて確かめる回数の下限も、上のレベルほど下げない。
  * L4 と L5 は、先をたどる回数と頭に置く数字の数の両方で分ける。回数だけでは、浅い先読みを3回するだけの問題が L5 に入る。
+ * 上の2つのレベルは、見つけにくい読みまで使う人にも先をたどる所が残る盤面だけにする。
  * どのレベルの組み合わせも重ならない。境界は人間の実プレイで確かめる前の暫定値。
  */
 export const numberSnakeLevelCombinations = {
@@ -52,6 +55,7 @@ export const numberSnakeLevelCombinations = {
     cellReadingCount: none,
     assumptionCount: none,
     lookaheadCount: none,
+    strongLookaheadCount: none,
     maximumHeldNumberCount: none,
     longestHiddenRunLength: between(0, 3),
     // 上限は、始めの1回でほとんど決まる、書き写しに近い盤面を外す。下限は、始めやすさを L2 より広く保つ。
@@ -63,6 +67,7 @@ export const numberSnakeLevelCombinations = {
     cellReadingCount: atLeast(2),
     assumptionCount: none,
     lookaheadCount: none,
+    strongLookaheadCount: none,
     maximumHeldNumberCount: none,
     longestHiddenRunLength: unbounded,
     entryRatio: between(0, 0.75),
@@ -73,6 +78,7 @@ export const numberSnakeLevelCombinations = {
     // 終わり際に1回だけ仮置きが要る、L2 とほとんど変わらない盤面を外す。
     assumptionCount: atLeast(2),
     lookaheadCount: none,
+    strongLookaheadCount: none,
     maximumHeldNumberCount: none,
     longestHiddenRunLength: unbounded,
     entryRatio: unbounded,
@@ -83,6 +89,8 @@ export const numberSnakeLevelCombinations = {
     // 先を1回たどるだけの、L3 の典型より軽い盤面を外す。
     assumptionCount: atLeast(3),
     lookaheadCount: between(1, 2),
+    // 軽い読みを使える人にも、先をたどる所が残る盤面にする。
+    strongLookaheadCount: atLeast(1),
     maximumHeldNumberCount: between(2, 3),
     longestHiddenRunLength: unbounded,
     entryRatio: unbounded,
@@ -94,6 +102,7 @@ export const numberSnakeLevelCombinations = {
     assumptionCount: atLeast(5),
     // 上限は、同じ手応えの繰り返しが長く続く盤面を外す。
     lookaheadCount: between(3, 6),
+    strongLookaheadCount: atLeast(2),
     // 上限は、候補を書くメモが無くても頭の中で追える範囲に保つ。
     maximumHeldNumberCount: between(3, 6),
     longestHiddenRunLength: unbounded,
@@ -143,6 +152,7 @@ export function assessNumberSnakeDifficulty(
     assumptionCount:
       reading.immediateContradictionCount + reading.lookaheadCount,
     lookaheadCount: reading.lookaheadCount,
+    strongLookaheadCount: reading.strongLookaheadCount,
     maximumHeldNumberCount: reading.maximumHeldNumberCount,
     longestHiddenRunLength: scale.longestHiddenRunLength,
     entryRatio: reading.entryRatio,

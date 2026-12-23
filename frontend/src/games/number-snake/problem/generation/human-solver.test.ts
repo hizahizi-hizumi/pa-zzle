@@ -16,6 +16,16 @@ describe("traceNumberSnakeHumanSolve", () => {
       [". 1 .", "6 . 2", "7 8 9"],
       ["cell-reading"],
     ],
+    [
+      "6の周りの空きが2つだけなので、そこが5と7に決まる盤面",
+      [". . 6", ". . 9", "1 . ."],
+      ["cell-reading"],
+    ],
+    [
+      "2つ先の数字が同じマスへ戻るしかない置き方を除くと決まる盤面",
+      ["7 . 9", ". 8 .", ". . 1"],
+      ["cell-reading", "number-reading"],
+    ],
   ] as const;
 
   test.each(cases)("%sを、いちばん軽い読みで解くこと", (_, rows, expected) => {

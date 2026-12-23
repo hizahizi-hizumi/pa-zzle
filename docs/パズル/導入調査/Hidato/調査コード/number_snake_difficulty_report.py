@@ -14,8 +14,8 @@ from multiprocessing import Pool
 from statistics import mean, median
 
 from number_snake_difficulty import (
-    CONDITIONS, LEVELS, Board, Rand, bits, canonical, classify, facts, features, generate, held,
-    kind_of, make, mixed_path, naive_order, naive_try, read, read_answer, solve,
+    CONDITIONS, LEVELS, Board, Rand, bits, canonical, classify, facts, facts_of, features, generate, held,
+    kind_of, make, mixed_path, naive_order, naive_try, read, read_answer, solve, strong_ahead,
 )
 
 # (行, 列): 条件ごとの候補の数
@@ -35,7 +35,11 @@ VARIANTS = {
     "2つの数字が2マスを分け合う読みを足す": {"pair": 1},
     "3つの数字が3マスを使い切る読みを足す": {"triple": 1},
     "2マスに入る数字が同じ2つだけの読みを足す": {"two": 1},
-    "行き止まりのマスを、置く数字を決める読みで見ない": {"no_exit": 1},
+    "2つ組・3つ組・同じ2つの読みを全部足す": {"pair": 1, "triple": 1, "two": 1},
+    "マスの側で3つまで消す": {"cell_alts": 3},
+    "マスの側で5つまで消す": {"cell_alts": 5},
+    "同じマスを2度通る置き方を、置く数字を決める読みで見ない": {"no_exit": 1},
+    "行き止まりだけを、置く数字を決める読みで見る": {"rules": ("back",)},
 }
 
 
@@ -49,7 +53,7 @@ def essence(log, left):
 
 
 def measure(job):
-    rows, cols, keep, longest, seed, walls = job
+    rows, cols, keep, longest, seed, walls, vary = job
     t0 = time.perf_counter()
     board, path, given, over = make(rows, cols, seed, keep, longest, walls=walls)
     t1 = time.perf_counter()
@@ -60,13 +64,14 @@ def measure(job):
              gen=t1 - t0, readtime=t2 - t1, path=path, given=given)
     f["seq"] = [e["stage"] for e in log]
     f["stallkinds"] = [[e["depth"], e["load"], e["kinds"], e["spots"], e["open"]] for e in log if e["stage"] >= 3]
+    f["strong"] = strong_ahead(board, given) if f["s1"] and not left else 0
     f["near3"] = read(board, given, {"near": 3, "depth": -1})[1] == 0
-    rng = Rand(f"naive:{job}")
+    rng = Rand(f"naive:{job[:6]}")
     f["var"], f["adopted"] = {}, {}
-    for name, o in VARIANTS.items():
-        o = dict(o, one=rng) if "one" in o else o
-        f["var"][name] = essence(*read(board, given, o))
-        g = facts(board, given, o)
+    for name, o in VARIANTS.items() if vary else ():
+        log2 = read(board, given, dict(o, one=rng) if "one" in o else o)
+        f["var"][name] = essence(*log2)
+        g = facts_of(board, given, *log2, f["strong"])
         f["adopted"][name] = kind_of(g) if g else "不能"
     if not left:
         assert read_answer(board, given, log) == path
@@ -179,19 +184,19 @@ def cmd_check(folder):
 
 def cmd_walls(folder):
     for w in (0.1, 0.2, 0.3):
-        build(folder, f"7x7wall{w}", [(7, 7, k, g, s, w) for s in range(20) for k in KEEPS for g in LONGESTS])
+        build(folder, f"7x7wall{w}", [(7, 7, k, g, s, w, 0) for s in range(20) for k in KEEPS for g in LONGESTS])
 
 
 def cmd_deep(folder):
     """数字の少ない盤面だけを、大きさごとに同じ数だけ作る（上限を比べるため）。"""
     for r, c in [(5, 5), (6, 6), (8, 6), (7, 7), (10, 7), (8, 8), (11, 8), (9, 9)]:
         build(folder, f"deep{r}x{c}",
-              [(r, c, k, g, s, 0) for s in range(1000, 1100) for k in (0, 0.35, 0.4) for g in (5, 8, 99)])
+              [(r, c, k, g, s, 0, 0) for s in range(1000, 1100) for k in (0, 0.35, 0.4) for g in (5, 8, 99)])
 
 
 def cmd_pool(folder):
     for (r, c), n in SIZES.items():
-        build(folder, f"{r}x{c}", [(r, c, k, g, s, 0) for s in range(n) for k in KEEPS for g in LONGESTS])
+        build(folder, f"{r}x{c}", [(r, c, k, g, s, 0, int(r == c)) for s in range(n) for k in KEEPS for g in LONGESTS])
 
 
 def pct(values, p):
@@ -289,7 +294,7 @@ def plan_contest(f, e):
 def plan_adopted(f, e):
     held_ = top_held(f)
     return kind_of({"now": e[1] - e[2], "ahead": e[2], "held": held_, "cells": f["cellreads"],
-                    "longest": f["long"], "entry": f["entry"], "ordered": f["order"] == 1})
+                    "strong": f["strong"], "longest": f["long"], "entry": f["entry"], "ordered": f["order"] == 1})
 
 
 PLANS = {
@@ -325,7 +330,7 @@ def cmd_plans(folder):
     for name, plan in PLANS.items():
         table(rows, plan, name)
         base = [(f, plan(f, [f["depth"], f["stalls"], f["s1"], f["s2"], 0])) for f in rows if not f["left"]]
-        if plan in (plan_reads, plan_count, plan_adopted):
+        if plan in (plan_reads, plan_count, plan_adopted) and base[0][0]["var"]:
             for v in VARIANTS:
                 moved = Counter()
                 for f, level in base:
@@ -436,13 +441,13 @@ def one(job):
     out = {"level": level, "number": number, "got": got, "kind": kind, "side": board.rows, "cond": cond,
            "over": over[0], "facts": f, "ms": 1000 * (time.perf_counter() - t)}
     if kind == level and want:
-        job = (board.rows, board.cols, cond[0], cond[1], number, 0)
+        job = (board.rows, board.cols, cond[0], cond[1], number, 0, 0)
         out["f"] = measure(job)
         out["key"] = canonical(board.rows, board.cols, given)
         rng = Rand(f"variants:{number}")
         out["var"] = {}
         for name, o in VARIANTS.items():
-            g = facts(board, given, dict(o, one=rng) if "one" in o else o)
+            g = facts(board, given, dict(o, one=rng) if "one" in o else o, f["strong"])
             out["var"][name] = kind_of(g) if g else "不能"
         out["turn"] = all((facts(board, turned(board, given, t, b)) == f) for t, b in ((3, 0), (5, 1), (0, 1)))
     return out
@@ -481,15 +486,15 @@ def cmd_final(folder):
 
 
 def cmd_top(folder):
-    """レベル5を 7×7 と 8×8 で300問ずつ作り、広さの差を小さな問題集より細かく比べる。"""
+    """レベル5を 7×7 と 8×8 で150問ずつ作り、広さの差を小さな問題集より細かく比べる。"""
     with Pool(4) as pool:
         for side in (7, 8):
             took, kept = 0, []
-            while len(kept) < 300 and took < 16000:
+            while len(kept) < 150 and took < 40000:
                 batch = [(5, n, (side, side), 0) for n in range(took, took + 400)]
                 took += 400
                 kept += [x["number"] for x in pool.map(one, batch, chunksize=10) if x["kind"] == 5]
-            kept = kept[:300]
+            kept = kept[:150]
             fs = [x["f"] for x in pool.map(one, [(5, n, (side, side), 1) for n in kept], chunksize=5)]
             push = [pushed(f) for f in fs]
             share = mean(push)

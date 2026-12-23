@@ -62,6 +62,7 @@ describe("問題集", () => {
   });
 
   const readingCases = [
+    ["マスの読み", "cellReadingCount"],
     ["すぐ行き詰まる仮置き", "immediateContradictionCount"],
     ["先をたどる仮置き", "lookaheadCount"],
   ] as const;

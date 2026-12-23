@@ -132,76 +132,142 @@ export function readReachableCandidates(
   return candidates;
 }
 
-/** `cell` に置いたとき、前と後ろの数字に別々のマスが残るか。 */
-function hasSeparateExits(
-  neighborCells: CellMask,
-  previousCells: CellMask,
-  nextCells: CellMask,
-): boolean {
-  const entries = neighborCells & previousCells;
-  const exits = neighborCells & nextCells;
-  return (
-    entries !== NO_CELLS &&
-    exits !== NO_CELLS &&
-    (entries !== exits || !hasAtMostOneCell(entries))
-  );
+type Triple = {
+  previousCells: CellMask;
+  middleCells: CellMask;
+  nextCells: CellMask;
+};
+
+/** 続く3つの数字が別々のマスを順に通れるように、入れるマスを絞る。 */
+function narrowTriple(
+  grid: CellGrid,
+  { previousCells, middleCells, nextCells }: Triple,
+): Triple {
+  const narrowed = {
+    previousCells: NO_CELLS,
+    middleCells: NO_CELLS,
+    nextCells: NO_CELLS,
+  };
+  for (const middleCell of splitCells(middleCells)) {
+    const neighborCells =
+      grid.neighborMasks[getOnlyCellIndex(grid, middleCell)] ?? NO_CELLS;
+    const entries = neighborCells & previousCells;
+    const exits = neighborCells & nextCells;
+    // 片方が使えるマスが1つだけなら、もう片方はそのマスを使えない。
+    const separateEntries = hasAtMostOneCell(exits)
+      ? entries & ~exits
+      : entries;
+    const separateExits = hasAtMostOneCell(entries) ? exits & ~entries : exits;
+    if (
+      entries !== NO_CELLS &&
+      exits !== NO_CELLS &&
+      separateEntries !== NO_CELLS &&
+      separateExits !== NO_CELLS
+    ) {
+      narrowed.previousCells |= separateEntries;
+      narrowed.middleCells |= middleCell;
+      narrowed.nextCells |= separateExits;
+    }
+  }
+  return narrowed;
+}
+
+function hasExactlyTwoCells(cells: CellMask): boolean {
+  const others = cells & (cells - 1n);
+  return others !== NO_CELLS && hasAtMostOneCell(others);
 }
 
 /**
- * 行き止まりのマスを除く。途中の数字は前と後ろに別々のマスが要るので、来たマスへ戻るしかないマスには入らない。
- * 1つ除くと隣の数字の入れるマスも減るので、変わらなくなるまで続ける。入れるマスの無い数字ができれば `null`。
+ * 道は同じマスを2度通れないことから、入れるマスを減らす。1つ減ると周りの入れるマスも減るので、変わらなくなるまで続ける。
+ * - 続く3つの数字は、別々のマスを通る。来たマスへ戻るしかない行き止まりには入らない。
+ * - 置いてある数字の前後がどちらもまだで、使えるマスが2つだけなら、その2つにほかの数字は入らない。
+ * 入れるマスの無い数字ができれば `null`。
  */
-function excludeDeadEnds(
+function excludeRevisits(
   grid: CellGrid,
   { pathCells }: ReadingState,
   candidates: Candidates,
 ): Candidates | null {
   const passable = new Map(candidates);
-  for (const { before, after } of listPathGaps(pathCells)) {
-    // 間が2つまでなら、前か後ろが置いてあるので、同じマスを取り合わない。
-    if (after - before - 1 < 3) {
-      continue;
+  const cellsOf = (order: PathOrder): CellMask =>
+    passable.get(order) ?? getCellMask(grid, pathCells[order] ?? Number.NaN);
+  /** 3つの数字の真ん中のうち、入れるマスが減って見直すもの。 */
+  const middleOrders = new Set(
+    [...pathCells.keys()].filter(
+      (order) =>
+        order > 0 &&
+        order < pathCells.length - 1 &&
+        (passable.has(order) ||
+          (passable.has(order - 1) && passable.has(order + 1))),
+    ),
+  );
+  const isMiddle = new Set(middleOrders);
+
+  function narrow(order: PathOrder, cells: CellMask): void {
+    if (passable.has(order) && passable.get(order) !== cells) {
+      passable.set(order, cells);
+      for (const middle of [order - 1, order, order + 1]) {
+        if (isMiddle.has(middle)) {
+          middleOrders.add(middle);
+        }
+      }
     }
-    const cellsOf = (order: PathOrder): CellMask =>
-      order === before || order === after
-        ? getCellMask(grid, pathCells[order] ?? -1)
-        : (passable.get(order) ?? NO_CELLS);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (let order = before + 1; order < after; order += 1) {
-        const cells = cellsOf(order);
-        const previousCells = cellsOf(order - 1);
-        const nextCells = cellsOf(order + 1);
-        const remaining = splitCells(cells)
-          .filter((cell) =>
-            hasSeparateExits(
-              grid.neighborMasks[getOnlyCellIndex(grid, cell)] ?? NO_CELLS,
-              previousCells,
-              nextCells,
-            ),
-          )
-          .reduce((mask, cell) => mask | cell, NO_CELLS);
-        if (remaining === NO_CELLS) {
+  }
+
+  // 見直す途中で加えた真ん中も、同じ繰り返しの中で見る。
+  for (const order of middleOrders) {
+    middleOrders.delete(order);
+    const { previousCells, middleCells, nextCells } = narrowTriple(grid, {
+      previousCells: cellsOf(order - 1),
+      middleCells: cellsOf(order),
+      nextCells: cellsOf(order + 1),
+    });
+    if (middleCells === NO_CELLS) {
+      return null;
+    }
+    narrow(order - 1, previousCells);
+    narrow(order, middleCells);
+    narrow(order + 1, nextCells);
+
+    const sideCells = previousCells | nextCells;
+    if (!passable.has(order) && hasExactlyTwoCells(sideCells)) {
+      for (const [otherOrder, cells] of passable) {
+        if (otherOrder === order - 1 || otherOrder === order + 1) {
+          continue;
+        }
+        if ((cells & ~sideCells) === NO_CELLS) {
           return null;
         }
-        if (remaining !== cells) {
-          passable.set(order, remaining);
-          changed = true;
-        }
+        narrow(otherOrder, cells & ~sideCells);
       }
     }
   }
   return passable;
 }
 
-/** 届くマスから行き止まりのマスを除いた、まだ置いていない順番ごとの入れるマス。行き詰まれば `null`。 */
+function removeCells(candidates: Candidates, removed: Candidates): Candidates {
+  return removed.size === 0
+    ? candidates
+    : new Map(
+        [...candidates].map(([order, cells]) => [
+          order,
+          cells & ~(removed.get(order) ?? NO_CELLS),
+        ]),
+      );
+}
+
+const NOTHING_REMOVED: Candidates = new Map();
+
+/** まだ置いていない順番ごとの、入れるマス。`removed` は、ほかの読みで消した候補。行き詰まれば `null`。 */
 export function readCandidates(
   grid: CellGrid,
   state: ReadingState,
+  removed: Candidates = NOTHING_REMOVED,
 ): Candidates | null {
   const reachable = readReachableCandidates(grid, state);
-  return reachable && excludeDeadEnds(grid, state, reachable);
+  return (
+    reachable && excludeRevisits(grid, state, removeCells(reachable, removed))
+  );
 }
 
 export type CandidateCoverage = {
@@ -270,7 +336,7 @@ export function readBasicDecisions(
   return decisions;
 }
 
-/** 見て分かる行き詰まり（道が切れる・続く数字が離れる・行き止まりを避けて入れるマスの無い数字か、どの数字も入らないマスがある）が無ければ候補を返す。 */
+/** 見て分かる行き詰まり（道が切れる・続く数字が離れる・入れるマスの無い数字か、どの数字も入らないマスがある）が無ければ候補を返す。 */
 export function readOpenCandidates(
   grid: CellGrid,
   state: ReadingState,

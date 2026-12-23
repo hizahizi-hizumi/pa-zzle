@@ -36,6 +36,7 @@ function analysisOf({
       cellReadingCount: 3,
       immediateContradictionCount: 4,
       lookaheadCount: 4,
+      strongLookaheadCount: 3,
       maximumHeldNumberCount: 4,
       heldNumberCount: 13,
       entryRatio: 0.1,
@@ -82,12 +83,14 @@ describe("assessNumberSnakeDifficulty", () => {
     cellReadingCount: 0,
     immediateContradictionCount: 0,
     lookaheadCount: 0,
+    strongLookaheadCount: 0,
     maximumHeldNumberCount: 0,
     entryRatio: 0.75,
   };
   const hypothesis = {
     size: 7,
     lookaheadCount: 0,
+    strongLookaheadCount: 0,
     maximumHeldNumberCount: 0,
   };
   const boundaryCases = [
@@ -169,6 +172,22 @@ describe("assessNumberSnakeDifficulty", () => {
         maximumHeldNumberCount: 3,
       },
       "level-5",
+    ],
+    [
+      "見つけにくい読みまで使うと、先をたどるのが1回になる 8×8",
+      { strongLookaheadCount: 1 },
+      "unlisted-combination",
+    ],
+    [
+      "見つけにくい読みまで使うと、先をたどらずに解ける 7×7",
+      {
+        size: 7,
+        immediateContradictionCount: 2,
+        lookaheadCount: 1,
+        strongLookaheadCount: 0,
+        maximumHeldNumberCount: 2,
+      },
+      "unlisted-combination",
     ],
     ["先をたどる仮置きが6回", { lookaheadCount: 6 }, "level-5"],
     ["先をたどる仮置きが7回", { lookaheadCount: 7 }, "unlisted-combination"],

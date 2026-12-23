@@ -57,6 +57,7 @@ describe("createNumberSnakeSolveWorkload", () => {
         cellReadingCount: 3,
         immediateContradictionCount: 4,
         lookaheadCount: 5,
+        strongLookaheadCount: 4,
         maximumHeldNumberCount: 6,
         heldNumberCount: 17,
         entryRatio: 0.1,

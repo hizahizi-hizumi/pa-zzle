@@ -6,6 +6,7 @@
 続く番号は縦・横・斜めで隣り合う。壁（隣り合う2マスの行き来を止める案）だけ walls で渡す。
 """
 
+from itertools import combinations
 
 
 class Rand:
@@ -151,38 +152,71 @@ def reachable(board, pos, free, ban=None):
     return cand, None
 
 
-def without_dead_ends(board, pos, cand):
-    """行き止まりのマスを除く。途中の数字は前と後ろに別々のマスが要る（来たマスへ戻るしかないマスには入らない）。
+def without_revisits(board, pos, cand, rules=("back", "beside", "again")):
+    """道が同じマスを2度通る置き方を除く。変わらなくなるまで続ける。戻り値は reachable と同じ形。
 
-    変わらなくなるまで続ける。戻り値は reachable と同じ形。
+    back: まだ置いていない番号の前と後ろに、別々のマスが要る（行き止まり）。
+    beside: 置いてある番号の前後がどちらもまだなら、前と後ろに別々のマスが要る。使えるマスが2つだけなら、ほかの番号は入らない。
+    again: 2つ先の番号が、同じマスへ戻るしかない置き方を除く。
     """
     each, out = board.each, dict(cand)
-    for a, b in gaps(pos):
-        if b - a < 4:  # 間が2つまでなら、前か後ろが置いてあるので同じマスを取り合わない
-            continue
-        out[a], out[b] = 1 << pos[a], 1 << pos[b]
-        again = True
-        while again:
-            again = False
-            for k in range(b - 1, a, -1):
-                keep = 0
-                for c in bits(out[k]):
-                    before, after = each[c] & out[k - 1], each[c] & out[k + 1]
-                    both = before | after
-                    if before and after and both & (both - 1):  # 前か後ろのマスが、合わせて2つ以上
-                        keep |= 1 << c
-                if keep != out[k]:
-                    out[k], again = keep, True
-                if not keep:
-                    return cand, (a, b)
-        del out[a], out[b]
+    n = len(pos)
+    cells = lambda k: out[k] if k in out else 1 << pos[k]
+    home = {k: (a, b) for a, b in gaps(pos) for k in range(a + 1, b)}
+
+    def apart(k, x, side):
+        """番号 k を x に置いて side へ2つ進むとき、x と違うマスへ着けるか。"""
+        return any(each[y] & cells(k + 2 * side) & ~(1 << x) for y in bits(each[x] & cells(k + side)))
+
+    def fits(k, x):
+        for side in (1, -1):
+            if not each[x] & cells(k + side):
+                return False
+            if "again" in rules and k + side in out and 0 <= k + 2 * side < n and not apart(k, x, side):
+                return False
+            if "beside" in rules and k + side not in out and k + 2 * side in out and not apart(k, x, side):
+                return False
+        both = each[x] & (cells(k - 1) | cells(k + 1))
+        return "back" not in rules or bool(both & (both - 1))
+
+    order = list(out)
+    todo = set(out)  # 近くのマスが減って、見直す番号
+    watch = set(range(1, n - 1)) if "beside" in rules else set()
+
+    def shrink(k, m):
+        out[k] = m
+        todo.update(j for j in range(k - 2, k + 3) if j in out)
+        watch.update(j for j in (k - 1, k + 1) if 0 < j < n - 1 and "beside" in rules)
+
+    while todo or watch:
+        for k in [k for k in order if k in todo]:
+            todo.discard(k)
+            keep = sum(1 << x for x in bits(out[k]) if fits(k, x))
+            if not keep:
+                return cand, home[k]
+            if keep != out[k]:
+                shrink(k, keep)
+        for m in sorted(watch):
+            watch.discard(m)
+            if pos[m] < 0 or m - 1 not in out or m + 1 not in out:
+                continue
+            both = each[pos[m]] & (out[m - 1] | out[m + 1])
+            if both.bit_count() < 2:
+                return cand, home[m + 1]
+            if both.bit_count() > 2:
+                continue
+            for k in order:
+                if k not in (m - 1, m + 1) and out[k] & both:
+                    if not out[k] & ~both:
+                        return cand, home[k]
+                    shrink(k, out[k] & ~both)
     return out, None
 
 
 def candidates(board, pos, free, ban=None):
-    """届くマスから、行き止まりのマスを除いたもの。"""
+    """届くマスから、同じマスを2度通る置き方を除いたもの。"""
     cand, dead = reachable(board, pos, free, ban)
-    return (cand, dead) if dead is not None else without_dead_ends(board, pos, cand)
+    return (cand, dead) if dead is not None else without_revisits(board, pos, cand)
 
 
 def straight_candidates(board, pos, free):
@@ -329,6 +363,7 @@ def dig(board, path, rng, keep, longest, nodes=400):
 MAX_DEPTH = 6
 MAX_ALTS = 5  # 1つの数字で頭の中で消すマスは 5 まで（候補 6 まで）
 MAX_CELL_ALTS = 2  # 1つのマスで消す数字は 2 まで
+STRONG_CELL_ALTS = 5  # 見つけにくい読みまで使う人が、1つのマスで消す数字の数
 HELD_SPOTS = 6  # 頭に置く数を比べる場所の数の上限（計算の打ち切り）
 
 
@@ -375,7 +410,7 @@ def clash(board, pos, free, home, ban=None):
 def read(board, given, opts=None):
     """軽い読みから順に、同じ段で決まるものを同時に置いて解く。
 
-    段: 1 数字の読み（届くマスが1つ） / 2 マスの読み（入る数字が1つ、行き止まりを除くと入れるマスが1つ）
+    段: 1 数字の読み（届くマスが1つ） / 2 マスの読み（入る数字が1つ、同じマスを2度通る置き方を除くと入れるマスが1つ）
         / 3 仮に置くとすぐ行き詰まる（深さ0）/ 4〜 深さ d まで先をたどる。
     opts は数え方の変種。戻り値の log は手順ごとの記録。
     """
@@ -392,8 +427,10 @@ def read(board, given, opts=None):
         near, dead = (straight_candidates if opts.get("straight") else reachable)(board, pos, free)
         assert dead is None
         singles = number_singles(near)
-        # 歩数だけで見る人と、行き止まりに気づかない人は、その候補のままで進む
+        # 歩数だけで見る人と、同じマスを2度通る置き方に気づかない人は、その候補のままで進む
         cand = near if opts.get("straight") or opts.get("no_exit") else candidates(board, pos, free, ban)[0]
+        if "rules" in opts:
+            cand = without_revisits(board, pos, near, opts["rules"])[0]
         if opts.get("ends_only"):
             singles = {k: m for k, m in singles.items() if pos[k - 1] >= 0 or pos[k + 1] >= 0} or singles
         cells = {} if opts.get("no_cell") else basic_singles(cand)
@@ -405,9 +442,11 @@ def read(board, given, opts=None):
         else:
             moves, stage = (singles, 1) if singles else (cells, 2)
         entry = {"stage": stage, "open": len(cand)}
-        for name, more in (("pair", shared_pairs), ("triple", shared_triples), ("two", two_cells)):
+        for name, more in GROUP_READS.items():
             if not moves and opts.get(name):
-                moves, entry["stage"] = more(cand), 2
+                moves, entry["stage"] = more(board, pos, cand), 2
+        if not moves and opts.get("hard"):
+            moves, entry["stage"] = hard_reads(board, pos, free, cand), 2
         if not moves:
             hit, gone = look_ahead(board, pos, free, cand, max_depth, opts, ban)
             if hit is None:
@@ -440,56 +479,88 @@ def basic_singles(cand):
     return {**number_singles(cand), **cell_singles(cand, cover(cand)[1])}
 
 
-def shared_triples(cand):
-    """3つの数字が3つのマスを使い切るとき、その3マスをほかの数字から消して決まるもの（数え方の変種）。"""
-    small = [(k, m) for k, m in cand.items() if m.bit_count() <= 3]
-    less = dict(cand)
-    for i, (a, x) in enumerate(small):
-        for j in range(i + 1, len(small)):
-            b, y = small[j]
-            if (x | y).bit_count() > 3:
-                continue
-            for c, z in small[j + 1:]:
-                if (x | y | z).bit_count() == 3:
-                    for k in less:
-                        if k not in (a, b, c):
-                            less[k] &= ~(x | y | z)
-    return basic_singles(less) if less != cand else {}
+def reread(board, pos, cand, gone):
+    """gone（番号 → 消すマス）を除いて読み直し、決まるもの。"""
+    less = {k: m & ~gone.get(k, 0) for k, m in cand.items()}
+    if less == cand or not all(less.values()):
+        return {}
+    less, dead = without_revisits(board, pos, less)
+    return basic_singles(less) if dead is None else {}
 
 
-def two_cells(cand):
-    """2つのマスに入る数字が同じ2つだけのとき、その2つの数字をほかのマスから消して決まるもの（数え方の変種）。"""
+def full_groups(cand, size):
+    """size 個の番号が、ちょうど size マスを使い切る組ごとの、ほかの番号から消すマス。"""
+    small = [k for k, m in cand.items() if m.bit_count() <= size]
+    for group in combinations(small, size):
+        m = 0
+        for k in group:
+            m |= cand[k]
+        if m.bit_count() == size:
+            yield {k: m for k in cand if k not in group}
+
+
+def twin_cells(cand):
+    """入る番号が同じ2つだけの2マスごとの、その2つの番号から消すマス。"""
     fits = {}
     for k, m in cand.items():
         for c in bits(m):
             fits.setdefault(c, []).append(k)
-    seen, less = {}, dict(cand)
-    for c, ks in fits.items():
-        if len(ks) == 2:
-            seen.setdefault(tuple(ks), []).append(c)
-    for ks, cs in seen.items():
-        if len(cs) == 2:
-            for k in ks:
-                less[k] &= 1 << cs[0] | 1 << cs[1]
-    return basic_singles(less) if less != cand else {}
+    for c, d in combinations(sorted(fits), 2):
+        if len(fits[c]) == 2 and fits[c] == fits[d]:
+            yield {k: cand[k] & ~(1 << c | 1 << d) for k in fits[c]}
 
 
-def shared_pairs(cand):
-    """2つの数字が同じ2マスを分け合うとき、その2マスをほかの数字から消して決まるもの（数え方の変種）。"""
-    seen = {}
+def by_groups(groups):
+    """組を1つずつ使って決まるものを、全部集める読み（数え方の変種）。"""
+    def more(board, pos, cand):
+        out = {}
+        for gone in groups(cand):
+            out.update(reread(board, pos, cand, gone))
+        return out
+    return more
+
+
+GROUP_READS = {
+    "pair": by_groups(lambda cand: full_groups(cand, 2)),
+    "triple": by_groups(lambda cand: full_groups(cand, 3)),
+    "two": by_groups(twin_cells),
+}
+
+
+def hard_reads(board, pos, free, cand):
+    """見つけにくい読みを1つ使って決まるもの。組の読みと、すぐ行き詰まる候補を1つ消した読み直し。"""
+    out = {}
+    for more in GROUP_READS.values():
+        out.update(more(board, pos, cand))
+    tried = {}
+    for t in targets_of(board, pos, cand, MAX_ALTS, STRONG_CELL_ALTS):
+        for k, c in t:
+            if (k, c) not in tried:
+                q = pos[:]
+                q[k] = c
+                tried[k, c] = clash(board, q, free ^ 1 << c, (0, 0))[0]
+    for (k, c), kind in tried.items():
+        if kind:
+            out.update(reread(board, pos, cand, {k: 1 << c}))
+    return out
+
+
+def strong_ahead(board, given):
+    """見つけにくい読みまで全部使う人が、それでも先をたどる回数。"""
+    log, left = read(board, given, {"hard": 1, "cell_alts": STRONG_CELL_ALTS, "merge": 1})
+    assert not left
+    return sum(e["stage"] >= 3 and e["depth"] >= 1 for e in log)
+
+
+def targets_of(board, pos, cand, alts, cell_alts, middle=False):
+    """1つだけ残せば決まる候補の組。置いてある番号の隣の番号と、マスの側から。"""
+    out, by_cell = [], {}
     for k, m in cand.items():
-        if m.bit_count() == 2:
-            seen.setdefault(m, []).append(k)
-    pairs = {m: ks for m, ks in seen.items() if len(ks) == 2}
-    if not pairs:
-        return {}
-    less = {}
-    for k, m in cand.items():
-        for p, ks in pairs.items():
-            if k not in ks:
-                m &= ~p
-        less[k] = m
-    return {**number_singles(less), **(cell_singles(less, cover(less)[1]) or {})}
+        if (middle or pos[k - 1] >= 0 or pos[k + 1] >= 0) and m.bit_count() <= alts + 1:
+            out.append([(k, c) for c in bits(m)])
+        for c in bits(m):
+            by_cell.setdefault(c, []).append((k, c))
+    return out + [v for v in by_cell.values() if len(v) <= cell_alts + 1]
 
 
 def look_ahead(board, pos, free, cand, max_depth, opts, ban=None):
@@ -501,18 +572,8 @@ def look_ahead(board, pos, free, cand, max_depth, opts, ban=None):
     for a, b in gaps(pos):
         for k in range(a + 1, b):
             homes[k] = (a, b)
-    alts = opts.get("alts", MAX_ALTS)
-    targets = []
-    for k, m in cand.items():
-        a, b = homes[k]
-        if (opts.get("middle") or k == a + 1 or k == b - 1) and m.bit_count() <= alts + 1:
-            targets.append([(k, c) for c in bits(m)])
-    if not opts.get("no_cell_target"):
-        by_cell = {}
-        for k, m in cand.items():
-            for c in bits(m):
-                by_cell.setdefault(c, []).append((k, c))
-        targets += [v for v in by_cell.values() if len(v) <= MAX_CELL_ALTS + 1]
+    cell_alts = -1 if opts.get("no_cell_target") else opts.get("cell_alts", MAX_CELL_ALTS)
+    targets = targets_of(board, pos, cand, opts.get("alts", MAX_ALTS), cell_alts, opts.get("middle"))
     live, why = {}, {}
     for t in targets:
         for k, c in t:
@@ -742,7 +803,7 @@ def naive_try(board, given, rng, cap):
 
 
 def in_order(board, given):
-    """並びの端から順に、次の数字の置けるマスが1つに決まる限り置く。止まるまでに置けた割合。"""
+    """並びの端から順に、次の数字が歩数で届くマスが1つに決まる限り置く。止まるまでに置けた割合。"""
     pos, free = given[:], board.full
     for c in pos:
         if c >= 0:
@@ -750,9 +811,8 @@ def in_order(board, given):
     total = free.bit_count()
     for k in range(1, board.size):
         if pos[k] < 0:
-            cand, _ = candidates(board, pos, free)
-            m = cand[k]
-            if m & (m - 1):
+            m = reachable(board, pos, free)[0].get(k, 0)
+            if not m or m & (m - 1):
                 break
             pos[k] = m.bit_length() - 1
             free ^= m
@@ -801,7 +861,7 @@ def features(board, given, log, left):
         "spots": min((e["spots"] for e in stalls), default=0),
         "spotrate": round(min((e["spots"] / e["open"] for e in stalls), default=1), 3),
         "width": round(max((e["width"] for e in stalls), default=0), 2),
-        "entry": round(entry_share(board, given), 3),
+        "entry": round(entry_share(board, given), 4),
         "before": round(sum(len(e["moves"]) for e in log[:first]) / hidden, 3),
         "kinds": sorted({x for e in stalls for x in e["kinds"]}),
         "run": longest_run(log),
@@ -828,12 +888,13 @@ def make(rows, cols, seed, keep, longest, mix=30, walls=0):
 # ---- 分類（採った案。値は暫定） ----
 
 LEVELS = {
-    # 一辺、仮に置いて確かめる回数の下限（すぐ行き詰まるものと先をたどるものの合計）、先をたどる仮置きの回数、頭に置く数字の最大
+    # 一辺、仮に置いて確かめる回数の下限（すぐ行き詰まるものと先をたどるものの合計）、先をたどる仮置きの回数、頭に置く数字の最大。
+    # strong は、見つけにくい読みまで使う人が先をたどる回数の下限
     1: {"sides": (5, 5), "total": 0, "ahead": (0, 0), "held": (0, 0)},
     2: {"sides": (5, 6), "total": 0, "ahead": (0, 0), "held": (0, 0)},
-    3: {"sides": (6, 7), "total": 2, "ahead": (0, 0), "held": (0, 0)},
-    4: {"sides": (7, 8), "total": 3, "ahead": (1, 2), "held": (2, 3)},
-    5: {"sides": (8, 8), "total": 5, "ahead": (3, 6), "held": (3, 6)},
+    3: {"sides": (6, 7), "total": 2, "ahead": (0, 0), "held": (0, 0), "strong": 0},
+    4: {"sides": (7, 8), "total": 3, "ahead": (1, 2), "held": (2, 3), "strong": 1},
+    5: {"sides": (8, 8), "total": 5, "ahead": (3, 6), "held": (3, 6), "strong": 2},
 }
 L2_CELLS = 2  # L2 で、マスの側から読む回数の下限
 L1_LONGEST = 3  # L1 の間の長さの上限
@@ -848,19 +909,26 @@ CONDITIONS = {
 }
 
 
-def facts(board, given, opts=None):
-    """分類に使う量。解けなければ None（評価不能）。"""
-    log, left = read(board, given, opts)
+def facts(board, given, opts=None, strong=None):
+    """分類に使う量。解けなければ None（評価不能）。strong は、数え方によらない量なので、測ってあれば渡す。"""
+    return facts_of(board, given, *read(board, given, opts), strong)
+
+
+def facts_of(board, given, log, left, strong=None):
+    """読み終えた記録から、分類に使う量を取り出す。"""
     if left:
         return None
     stalls = [e for e in log if e["stage"] >= 3]
+    if strong is None:
+        strong = strong_ahead(board, given) if any(e["depth"] >= 1 for e in stalls) else 0
     return {
+        "strong": strong,
         "now": sum(e["depth"] == 0 for e in stalls),
         "ahead": sum(e["depth"] >= 1 for e in stalls),
         "held": max((h[0] for h in held(board, given, log)), default=0),
         "cells": sum(e["stage"] == 2 for e in log),
         "longest": max((b - a - 1 for a, b in gaps(given)), default=0),
-        "entry": round(entry_share(board, given), 3),
+        "entry": round(entry_share(board, given), 4),
         "ordered": max(in_order(board, given), in_order(board, given[::-1])) == 1,
     }
 
@@ -877,7 +945,7 @@ def kind_of(f):
         return level if ENTRY[level][0] <= f["entry"] <= ENTRY[level][1] else None
     for level in (3, 4, 5):
         row = LEVELS[level]
-        if row["total"] <= total and all(row[x][0] <= f[x] <= row[x][1] for x in ("ahead", "held")):
+        if row["total"] <= total and row["strong"] <= f["strong"] and all(row[x][0] <= f[x] <= row[x][1] for x in ("ahead", "held")):
             return level
     return None
 

@@ -5,6 +5,7 @@ import {
   type NumberSnakeReadingStep,
   traceNumberSnakeHumanSolve,
 } from "@/games/number-snake/problem/generation/human-solver";
+import { countNumberSnakeStrongLookaheads } from "@/games/number-snake/problem/generation/strong-solver";
 import type {
   NumberSnakeProblem,
   NumberSnakeSolveWorkload,
@@ -26,6 +27,8 @@ export type NumberSnakeReadingFeatures = {
   immediateContradictionCount: number;
   /** 仮に置いた先をたどって決めた回数。 */
   lookaheadCount: number;
+  /** 見つけにくい読みまで使っても、仮に置いた先をたどることになる回数。 */
+  strongLookaheadCount: number;
   /** 先をたどる読みで、1つの候補を消すのに頭に置く数字の最大。仮の1つも数える。 */
   maximumHeldNumberCount: number;
   /** 先をたどる読みで、消す候補ごとに頭に置く数字の合計。 */
@@ -70,7 +73,7 @@ function measureScale({ size, givens }: NumberSnakeBoard): NumberSnakeScale {
 
 function measureReading(
   steps: readonly NumberSnakeReadingStep[],
-  entryRatio: number,
+  board: NumberSnakeBoard,
 ): NumberSnakeReadingFeatures {
   const lookaheads = steps.filter((step) => step.type === "lookahead");
   const immediates = steps.filter(
@@ -81,6 +84,8 @@ function measureReading(
       .length,
     immediateContradictionCount: immediates.length,
     lookaheadCount: lookaheads.length,
+    strongLookaheadCount:
+      lookaheads.length > 0 ? countNumberSnakeStrongLookaheads(board) : 0,
     maximumHeldNumberCount: Math.max(
       0,
       ...lookaheads.map(({ heldNumbers }) => heldNumbers.maximum),
@@ -89,7 +94,7 @@ function measureReading(
       (sum, { heldNumbers }) => sum + heldNumbers.total,
       0,
     ),
-    entryRatio,
+    entryRatio: measureNumberSnakeEntryRatio(board),
     widestCandidateCount: Math.max(
       0,
       ...[...immediates, ...lookaheads].map(
@@ -119,10 +124,7 @@ export function analyzeNumberSnakeDifficulty({
       return {
         status: "analyzed",
         scale: measureScale(board),
-        reading: measureReading(
-          solve.steps,
-          measureNumberSnakeEntryRatio(board),
-        ),
+        reading: measureReading(solve.steps, board),
         solvableInOrder: isNumberSnakeSolvableInOrder(board),
       };
   }
