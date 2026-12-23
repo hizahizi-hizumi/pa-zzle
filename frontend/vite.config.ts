@@ -5,7 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { isPreviewBuild } from "./scripts/preview-build.ts";
-import { uiFontSubset } from "./vite-plugins/ui-font-subset.ts";
+import { licenseNotices } from "./vite-plugins/license-notices.ts";
+import {
+  UI_FONT_PACKAGE,
+  uiFontSubset,
+} from "./vite-plugins/ui-font-subset.ts";
 
 const frontendRoot = fileURLToPath(new URL("./", import.meta.url));
 const sourceRoot = fileURLToPath(new URL("./src/", import.meta.url));
@@ -36,6 +40,16 @@ export default defineConfig({
         modals: `${pagesRoot}**/[+]*.{jsx,tsx,mdx}`,
       },
       output: routerPath,
+    }),
+    licenseNotices({
+      root: frontendRoot,
+      distRelativePath: "licenses.txt",
+      derivedFromPackages: [
+        UI_FONT_PACKAGE,
+        // ロゴタイプの「パズル」の輪郭。
+        "@fontsource/zen-kaku-gothic-new",
+      ],
+      packagesWithoutLicenseText: ["react-remove-scroll-bar@2.3.8"],
     }),
   ],
   define: {

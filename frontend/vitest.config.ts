@@ -9,6 +9,7 @@ const logicTestFiles = [
   "src/games/*/{puzzle,problem,session,tutorial}/**/*.test.ts",
   "src/games/*/*.test.ts",
   "scripts/**/*.test.ts",
+  "vite-plugins/**/*.test.ts",
 ];
 
 export default defineConfig({
