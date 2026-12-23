@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { GamePictogram } from "@/components/GamePictogram";
+import { GameNameplate } from "@/components/GameNameplate";
 import { HomeBackLink } from "@/components/HomeBackLink";
 import { SettingsButton } from "@/features/settings/SettingsButton";
 
@@ -28,33 +28,26 @@ export function GameHomeHeading({
   children,
 }: GameHomeHeadingProps) {
   return (
-    <header className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 min-[390px]:gap-x-2 lg:gap-x-3">
+    <header
+      data-frame-surface=""
+      className="game-home__heading grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 min-[390px]:gap-x-2 lg:gap-x-3"
+    >
       {/* アイコンの線を台紙の左端にそろえるよう、ボタンの内側の余白の分だけ外へ出す。 */}
       <span className="-ms-2 flex" data-screen-content="">
         <HomeBackLink iconOnly />
       </span>
-      {/* ごく狭い画面では、ゲーム名を折り返さずに収めるよう、ピクトグラムを省く。 */}
-      <span
-        className="size-10 max-[359px]:hidden min-[390px]:size-14 lg:size-20"
-        data-screen-shared="pictogram"
-      >
-        {pictogramShowcaseSvg === undefined ? (
-          <GamePictogram svg={pictogramSvg} />
-        ) : (
-          <GamePictogram svg={pictogramShowcaseSvg} motion="play" />
-        )}
-      </span>
       <div className="min-w-0">
-        <h1
-          ref={titleRef}
-          tabIndex={-1}
-          data-screen-shared="title"
-          className="w-fit max-w-full text-heading outline-none sm:text-screen-title"
-        >
-          {gameTitle}
-        </h1>
+        <div className="w-fit max-w-full" data-screen-shared="nameplate">
+          <GameNameplate
+            name={gameTitle}
+            pictogramSvg={pictogramShowcaseSvg ?? pictogramSvg}
+            size="heading"
+            inset="none"
+            headingRef={titleRef}
+          />
+        </div>
         <p
-          className="text-meta whitespace-nowrap tabular-nums"
+          className="mt-1 landscape-phone:mt-0 text-meta whitespace-nowrap tabular-nums"
           data-screen-content=""
         >
           <span aria-hidden="true">
@@ -68,7 +61,7 @@ export function GameHomeHeading({
       {/* 設定のアイコンの線を台紙の右端にそろえるよう、ボタンの内側の余白の分だけ外へ出す。 */}
       <div
         ref={actionsRef}
-        className="-me-2.25 flex items-center"
+        className="-me-2 flex items-center"
         data-screen-content=""
       >
         {children}

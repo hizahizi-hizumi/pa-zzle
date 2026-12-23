@@ -80,15 +80,12 @@ describe("GameResultScreen", () => {
     expect(grade).toBeTruthy();
   });
 
-  test("結果画面の下端をブランドヘッダーと同じ背景色にすること", () => {
+  test("ブラウザ周辺の色を採る面を、結果画面の地そのものにすること", () => {
     const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
-    const brandHeader = resultScreen.querySelector(
-      "header[data-browser-surface]",
-    );
-    const bottomSurface = resultScreen.lastElementChild;
+    const nestedSurface = resultScreen.querySelector("[data-browser-surface]");
 
-    expect(brandHeader?.classList.contains("bg-brand-inverse")).toBe(true);
-    expect(bottomSurface?.classList.contains("bg-brand-inverse")).toBe(true);
+    expect(resultScreen.dataset.browserSurface).toBe("self");
+    expect(nestedSurface).toBeNull();
   });
 
   test("主操作を上段に1つ、副操作3つを下段に並べること", () => {

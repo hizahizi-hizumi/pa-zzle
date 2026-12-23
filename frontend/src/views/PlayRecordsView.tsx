@@ -105,7 +105,7 @@ export function PlayRecordsView() {
   return (
     <section className="mx-auto w-full max-w-5xl">
       <HomeBackLink />
-      <header className="mt-2 mb-4">
+      <header className="mt-1 mb-3">
         <h1 className="text-screen-title">記録</h1>
       </header>
       <Tabs
@@ -117,7 +117,7 @@ export function PlayRecordsView() {
         }
       >
         <div>
-          <TabsList>
+          <TabsList variant="flat">
             <TabsTrigger value="collection">コレクション</TabsTrigger>
             <TabsTrigger value="history">プレイ履歴</TabsTrigger>
           </TabsList>

@@ -7,24 +7,15 @@ import {
 } from "react";
 import {
   rasterizeZukanSheet,
+  readZukanSheetPixelRatio,
   type ZukanSheetArea,
   type ZukanSheetPicture,
 } from "@/features/zukan/ui/zukan-sheet-preview";
 import { orderFromSelected } from "@/views/PuzzleSelectionView/carousel-order";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
-export type FramedSheetPictures = {
-  sheetUrl: string;
-  groovesUrl: string;
-};
-
-/** `.game-selection__picture` の位置と大きさに合わせる。 */
-const FRAMED_PICTURE_INSET = 0.16;
-const FRAMED_PICTURE_SIZE = 1 - FRAMED_PICTURE_INSET * 2;
-
-type PaperSize = { width: number; height: number; pixelRatio: number };
-
-const MAX_PIXEL_RATIO = 3;
+/** 台紙を見せる窓の大きさ。`maxHeight` は、窓がいちばん縦に長いときの高さ。 */
+type PaperSize = { width: number; maxHeight: number; pixelRatio: number };
 
 export function findFramedSheetOffsetPx(
   preview: Pick<
@@ -35,45 +26,41 @@ export function findFramedSheetOffsetPx(
   height: number,
 ): number {
   const squareSize = width / preview.columnCount;
-  const sheetHeight = Math.max(squareSize * preview.rowCount, height);
   return Math.max(
     0,
-    Math.min(preview.firstRow * squareSize, sheetHeight - height),
+    Math.min(
+      preview.firstRow * squareSize,
+      squareSize * preview.rowCount - height,
+    ),
   );
 }
 
 function toSheetArea(
   preview: GameSelectionSheetPreview,
-  { width, height }: PaperSize,
-  left: number,
-  top: number,
-  areaWidth: number,
-  areaHeight: number,
+  width: number,
+  height: number,
 ): ZukanSheetArea {
-  const columnWidth = width / preview.columnCount;
-  // 台紙が額より低い場合は CSS で額の高さまで伸ばすので、行の高さも合わせる。
-  const rowHeight = Math.max(columnWidth, height / preview.rowCount);
+  const squareSize = width / preview.columnCount;
   const offset = findFramedSheetOffsetPx(preview, width, height);
   return {
-    left: left / columnWidth,
-    top: (offset + top) / rowHeight,
-    width: areaWidth / columnWidth,
-    height: areaHeight / rowHeight,
+    left: 0,
+    top: offset / squareSize,
+    width: preview.columnCount,
+    height: height / squareSize,
   };
 }
 
-type CachedPictures = {
+type CachedPicture = {
   key: string;
-  pictures: FramedSheetPictures;
-  release: () => void;
+  picture: ZukanSheetPicture;
 };
 
 // パズル選択へ戻るたびに描き直さないよう、ゲームごとに最後に描いた絵をアプリが開いている間持っておく。
-let cachedPictures: ReadonlyMap<string, CachedPictures> = new Map();
+let cachedPictures: ReadonlyMap<string, CachedPicture> = new Map();
 const cacheListeners = new Set<() => void>();
 
-function storePictures(gameId: string, drawn: CachedPictures): void {
-  cachedPictures.get(gameId)?.release();
+function storePicture(gameId: string, drawn: CachedPicture): void {
+  cachedPictures.get(gameId)?.picture.release();
   cachedPictures = new Map(cachedPictures).set(gameId, drawn);
   for (const listener of cacheListeners) listener();
 }
@@ -83,114 +70,89 @@ function subscribeCachedPictures(onChange: () => void): () => void {
   return () => cacheListeners.delete(onChange);
 }
 
-function getCachedPictures(): ReadonlyMap<string, CachedPictures> {
+function getCachedPictures(): ReadonlyMap<string, CachedPicture> {
   return cachedPictures;
 }
 
-function findPicturesKey(
+function findPictureKey(
   preview: GameSelectionSheetPreview,
   size: PaperSize,
 ): string {
-  return `${size.width}x${size.height}@${size.pixelRatio}:${preview.difficulty}:${preview.appearanceKey}`;
+  return `${size.width}x${size.maxHeight}@${size.pixelRatio}:${preview.difficulty}:${preview.appearanceKey}`;
 }
 
-async function drawPictures(
+async function drawPicture(
   preview: GameSelectionSheetPreview,
   size: PaperSize,
-): Promise<CachedPictures | null> {
-  const { width, height, pixelRatio } = size;
-  const pictureLeft = width * FRAMED_PICTURE_INSET;
-  const pictureTop = height * FRAMED_PICTURE_INSET;
-  const pictureWidth = width * FRAMED_PICTURE_SIZE;
-  const pictureHeight = height * FRAMED_PICTURE_SIZE;
-  const pictures = await Promise.all([
-    rasterizeZukanSheet(
-      preview,
-      toSheetArea(preview, size, 0, 0, width, height),
-      Math.round(width * pixelRatio),
-      Math.round(height * pixelRatio),
-      "sheet",
-    ),
-    rasterizeZukanSheet(
-      preview,
-      toSheetArea(
-        preview,
-        size,
-        pictureLeft,
-        pictureTop,
-        pictureWidth,
-        pictureHeight,
-      ),
-      Math.round(pictureWidth * pixelRatio),
-      Math.round(pictureHeight * pixelRatio),
-      "grooves",
-    ),
-  ]);
-  const [sheet, grooves] = pictures;
-  if (sheet === null || grooves === null) {
-    for (const picture of pictures) picture?.release();
-    return null;
-  }
-  return {
-    key: findPicturesKey(preview, size),
-    pictures: { sheetUrl: sheet.url, groovesUrl: grooves.url },
-    release() {
-      for (const picture of [sheet, grooves] as ZukanSheetPicture[]) {
-        picture.release();
-      }
-    },
-  };
+): Promise<CachedPicture | null> {
+  const { width, maxHeight, pixelRatio } = size;
+  const height = Math.min(
+    maxHeight,
+    (width / preview.columnCount) * preview.rowCount,
+  );
+  const picture = await rasterizeZukanSheet(
+    preview,
+    toSheetArea(preview, width, height),
+    Math.round(width * pixelRatio),
+    Math.round(height * pixelRatio),
+  );
+  return picture === null
+    ? null
+    : { key: findPictureKey(preview, size), picture };
 }
 
 const latestRequestedKeys = new Map<string, string>();
 
-function requestPictures(
+function requestPicture(
   preview: GameSelectionSheetPreview,
   size: PaperSize,
 ): void {
-  const key = findPicturesKey(preview, size);
+  const key = findPictureKey(preview, size);
   if (latestRequestedKeys.get(preview.gameId) === key) return;
   // キャッシュ済みの絵に戻った場合も、それより前に始めた非同期描画の結果を捨てられるようにする。
   latestRequestedKeys.set(preview.gameId, key);
   if (cachedPictures.get(preview.gameId)?.key === key) return;
-  void drawPictures(preview, size).then((drawn) => {
+  void drawPicture(preview, size).then((drawn) => {
     const isLatest = latestRequestedKeys.get(preview.gameId) === key;
     if (drawn === null) {
       if (isLatest) latestRequestedKeys.delete(preview.gameId);
       return;
     }
     if (!isLatest) {
-      drawn.release();
+      drawn.picture.release();
       return;
     }
-    storePictures(preview.gameId, drawn);
+    storePicture(preview.gameId, drawn);
   });
 }
 
 function readPaperSize(scroller: HTMLElement | null): PaperSize | null {
   const paper = scroller?.querySelector(".game-selection__paper");
-  if (!paper) return null;
+  const frameWindow = paper?.parentElement;
+  const mount = frameWindow?.parentElement;
+  if (!paper || !frameWindow || !mount) return null;
   const { width, height } = paper.getBoundingClientRect();
   if (width === 0 || height === 0) return null;
+  const windowEdges = frameWindow.getBoundingClientRect().height - height;
   return {
     width,
-    height,
-    pixelRatio: Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    maxHeight: mount.getBoundingClientRect().height - windowEdges,
+    pixelRatio: readZukanSheetPixelRatio(),
   };
 }
 
 function readCurrentPictures(
-  cache: ReadonlyMap<string, CachedPictures>,
+  cache: ReadonlyMap<string, CachedPicture>,
   previews: readonly (GameSelectionSheetPreview | undefined)[],
   size: PaperSize | null,
-): ReadonlyMap<string, FramedSheetPictures> {
-  const current = new Map<string, FramedSheetPictures>();
+): ReadonlyMap<string, string> {
+  const current = new Map<string, string>();
   if (size === null) return current;
   for (const preview of previews) {
     if (preview === undefined) continue;
     const cached = cache.get(preview.gameId);
-    if (cached?.key === findPicturesKey(preview, size)) {
-      current.set(preview.gameId, cached.pictures);
+    if (cached?.key === findPictureKey(preview, size)) {
+      current.set(preview.gameId, cached.picture.url);
     }
   }
   return current;
@@ -200,7 +162,7 @@ export function useFramedSheetPictures(
   scrollerRef: RefObject<HTMLDivElement | null>,
   previews: readonly (GameSelectionSheetPreview | undefined)[],
   selectedIndex: number,
-): ReadonlyMap<string, FramedSheetPictures> {
+): ReadonlyMap<string, string> {
   const [size, setSize] = useState<PaperSize | null>(null);
   const cache = useSyncExternalStore(
     subscribeCachedPictures,
@@ -214,7 +176,7 @@ export function useFramedSheetPictures(
         current !== null &&
         next !== null &&
         current.width === next.width &&
-        current.height === next.height &&
+        current.maxHeight === next.maxHeight &&
         current.pixelRatio === next.pixelRatio
           ? current
           : next,
@@ -239,7 +201,7 @@ export function useFramedSheetPictures(
     if (size === null) return;
     // 送っている間に通り過ぎる額が空白にならないよう、選んでいる額の近くから描く。
     for (const preview of orderFromSelected(previews, selectedIndex)) {
-      if (preview !== undefined) requestPictures(preview, size);
+      if (preview !== undefined) requestPicture(preview, size);
     }
   }, [previews, size]);
 
@@ -249,4 +211,4 @@ export function useFramedSheetPictures(
   );
 }
 
-export const _private = { requestPictures, getCachedPictures };
+export const _private = { requestPicture, getCachedPictures };

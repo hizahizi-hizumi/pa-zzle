@@ -57,7 +57,6 @@ afterEach(() => {
 function renderGallery(
   selectedIndex = 0,
   continuation: GameSelectionContinuation | null = null,
-  isCovered = false,
 ) {
   return render(
     <MemoryRouter>
@@ -67,7 +66,6 @@ function renderGallery(
         selectedIndex={selectedIndex}
         continuation={continuation}
         onSelect={onSelect}
-        isCovered={isCovered}
       />
     </MemoryRouter>,
   );
@@ -311,6 +309,20 @@ describe("パズルの選択", () => {
   });
 });
 
+describe("中央の額にフォーカスがある場合", () => {
+  beforeEach(() => {
+    renderGallery();
+    (getCarousel().children[middleLapStart] as HTMLElement).focus();
+  });
+
+  test("矢印キーで送ると、続けて押した Enter で開けるよう、中央に来た額へフォーカスを移すこと", () => {
+    const carousel = getCarousel();
+    fireEvent.keyDown(carousel, { key: "ArrowRight" });
+
+    expect(document.activeElement).toBe(carousel.children[middleLapStart + 1]);
+  });
+});
+
 describe("候補が1件の場合", () => {
   beforeEach(() => {
     render(
@@ -441,24 +453,13 @@ describe("マウスで周の継ぎ目を越える場合", () => {
     onSelect.mockReset();
   });
 
-  test("止まる前から、中央に来た複製と、移す先になる中央の周の複製だけを、選んでいる大きさと動く姿で見せること", () => {
+  test("止まる前から、中央に来た複製と、移す先になる中央の周の複製だけを、選んでいる濃さで見せること", () => {
     scrollToSlide(nextLapFirstSlide, false);
 
     const selectedLaps = copiesOf("ウォーターソート").flatMap((copy, lap) =>
-      copy.style.getPropertyValue("--proximity") === "1.000" &&
-      copy.querySelector(
-        '[data-pictogram-motion="play"] svg[data-game="water-showcase"]',
-      )
-        ? [lap]
-        : [],
+      copy.style.getPropertyValue("--proximity") === "1.000" ? [lap] : [],
     );
-    const shownLaps = copiesOf("ウォーターソート").flatMap((copy, lap) =>
-      copy.querySelector('svg[data-game="water-showcase"]') ? [lap] : [],
-    );
-    expect([selectedLaps, shownLaps]).toEqual([
-      [middleLap, middleLap + 1],
-      [middleLap, middleLap + 1],
-    ]);
+    expect(selectedLaps).toEqual([middleLap, middleLap + 1]);
   });
 
   describe("次の周の先頭まで送った場合", () => {
@@ -538,14 +539,6 @@ describe("選んだゲームの情報", () => {
       name: "ウォーターソートを開く",
     });
     expect(current.getAttribute("aria-describedby")).toBeNull();
-  });
-
-  test("タイトルに覆われている間はピクトグラムの動きを止めること", () => {
-    renderGallery(0, null, true);
-    const pictogram = screen
-      .getByRole("link", { name: "ウォーターソートを開く" })
-      .querySelector('svg[data-game="water-showcase"]');
-    expect(pictogram?.closest("[data-pictogram-motion]")).toBeNull();
   });
 });
 

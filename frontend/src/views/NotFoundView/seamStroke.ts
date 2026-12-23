@@ -1,6 +1,5 @@
 export const seamStrokeClassNames = {
-  back: "stroke-[color-mix(in_oklab,var(--color-muted-foreground)_20%,var(--color-background))]",
-  // 白地では `back` と同じ色に見せ、字面の上では淡く切れ目を見せるため、半透明で重ねる。
-  front:
-    "stroke-[color-mix(in_oklab,var(--color-muted-foreground)_20%,var(--color-background))]/40",
+  back: "stroke-[#b4bdc3]",
+  // 字面の上で切れ目を淡く見せるため、盤の地の色を半透明で重ねる。
+  front: "stroke-sheet-board/45",
 } as const;

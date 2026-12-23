@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Link } from "react-router";
 import { SettingsButton } from "@/features/settings/SettingsButton";
 import type { DifficultyLevel } from "@/games/difficulty";
@@ -24,7 +24,6 @@ type GameSelectionGalleryProps = {
   selectedIndex: number;
   continuation: GameSelectionContinuation | null;
   onSelect: (index: number) => void;
-  isCovered?: boolean;
 };
 
 export function GameSelectionGallery({
@@ -33,14 +32,11 @@ export function GameSelectionGallery({
   selectedIndex,
   continuation,
   onSelect,
-  isCovered = false,
 }: GameSelectionGalleryProps) {
   const continuationId = useId();
-  const [colorsInGame, setColorsInGame] = useState<Path | null>(null);
 
   function selectGame(index: number) {
     if (index === selectedIndex || !games[index]) return;
-    setColorsInGame(games[index].to);
     onSelect(index);
   }
 
@@ -62,8 +58,6 @@ export function GameSelectionGallery({
         selectedIndex={selectedIndex}
         continuation={continuation}
         continuationId={continuationId}
-        colorsInGame={colorsInGame}
-        isCovered={isCovered}
         onSelect={selectGame}
       />
     </section>

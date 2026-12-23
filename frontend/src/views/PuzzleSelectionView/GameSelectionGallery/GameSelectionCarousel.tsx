@@ -27,8 +27,6 @@ type GameSelectionCarouselProps = {
   selectedIndex: number;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
-  colorsInGame: Path | null;
-  isCovered: boolean;
   onSelect: (index: number) => void;
 };
 
@@ -156,8 +154,6 @@ export function GameSelectionCarousel({
   selectedIndex,
   continuation,
   continuationId,
-  colorsInGame,
-  isCovered,
   onSelect,
 }: GameSelectionCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -219,6 +215,15 @@ export function GameSelectionCarousel({
       if (previous === index) return;
       focusedSlide.current = index;
       setActiveSlide(index);
+      const scroller = scrollerRef.current;
+      // 中央の額が替わってもフォーカスが元の額に残ると、続けて押した Enter で元の額へ戻ってしまう。
+      if (
+        scroller !== null &&
+        document.activeElement?.parentElement === scroller
+      ) {
+        const slide = scroller.children[index] as HTMLElement | undefined;
+        slide?.focus({ preventScroll: true });
+      }
       if (audible && previous % count !== index % count) {
         const now = performance.now();
         if (now - lastMoveSoundAt.current >= 175) {
@@ -482,12 +487,10 @@ export function GameSelectionCarousel({
                 active={active}
                 selected={selected}
                 resting={restingSlide === physicalIndex}
-                isCovered={isCovered}
-                colorsIn={colorsInGame === game.to && selectedIndex === index}
                 continuation={showsContinuation ? continuation : null}
                 continuationId={continuationId}
                 sheetPreview={game.sheetPreview}
-                sheetPictures={
+                sheetPictureUrl={
                   game.sheetPreview &&
                   sheetPictures.get(game.sheetPreview.gameId)
                 }

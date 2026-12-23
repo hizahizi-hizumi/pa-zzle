@@ -1,160 +1,97 @@
 import { useLayoutEffect, useRef } from "react";
+import { copyHandedZukanSheet } from "@/features/zukan/ui/zukan-sheet-handover";
 import { estimateZukanSheetWidthPx } from "@/features/zukan/ui/zukan-sheet-layout";
 import {
-  paintZukanSheet,
+  limitZukanSheetPixelRatio,
+  prepareZukanSheetBitmap,
   readZukanSheetColors,
-  type ZukanSheetColors,
-  type ZukanSheetLayer,
+  readZukanSheetPixelRatio,
+  showZukanSheetBitmap,
+  type ZukanSheetPreparation,
 } from "@/features/zukan/ui/zukan-sheet-preview";
-import { scheduleIdleTask } from "@/lib/idle-task";
-import { isScreenTransitionRunning } from "@/lib/screen-transition";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
 type FramedSheetCanvasProps = {
   preview: GameSelectionSheetPreview;
-  layer: ZukanSheetLayer;
 };
-
-const MAX_PIXEL_RATIO = 3;
-// 額の中に置くキャンバスが持つ画素を抑えるため、1枚の画素の数と辺の長さに上限を置く。
-const MAX_CANVAS_PIXELS = 8_000_000;
-const MAX_CANVAS_SIDE_PX = 8192;
-const ROWS_PER_IDLE_PAINT = 8;
 
 /**
  * 描く細かさ。台紙の絵は、額からゲームのホームへ寄る動きで、ゲームのホームの台紙の大きさまで引き伸ばされるので、寄り切ってもぼやけない細かさで描く。
- * 溝の絵は、寄り始めてすぐに消えるので、画面の画素の細かさで描く。
  */
-function findPixelRatio(
-  layer: ZukanSheetLayer,
-  width: number,
-  height: number,
-): number {
-  const deviceRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-  const zoom =
-    layer === "sheet"
-      ? Math.max(1, estimateZukanSheetWidthPx(window.innerWidth) / width)
-      : 1;
-  return Math.min(
-    deviceRatio * zoom,
-    Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
-    MAX_CANVAS_SIDE_PX / Math.max(width, height),
+function findPixelRatio(width: number, height: number): number {
+  const deviceRatio = readZukanSheetPixelRatio();
+  const zoom = Math.max(
+    1,
+    estimateZukanSheetWidthPx(window.innerWidth) / width,
   );
+  return limitZukanSheetPixelRatio(deviceRatio * zoom, width, height);
 }
 
-function listRowBands(
-  preview: Pick<
-    GameSelectionSheetPreview,
-    "columnCount" | "rowCount" | "firstRow"
-  >,
-): { start: number; end: number }[] {
-  const { columnCount, rowCount, firstRow } = preview;
-  const margin = Math.ceil(columnCount / 4);
-  const first = {
-    start: Math.max(0, firstRow - margin),
-    end: Math.min(rowCount, firstRow + columnCount + margin),
-  };
-  const rest: { start: number; end: number }[] = [];
-  for (const [start, end] of [
-    [0, first.start],
-    [first.end, rowCount],
-  ] as const) {
-    for (let row = start; row < end; row += ROWS_PER_IDLE_PAINT) {
-      rest.push({ start: row, end: Math.min(end, row + ROWS_PER_IDLE_PAINT) });
-    }
-  }
-  return [first, ...rest];
-}
-
-// ゲームのホームへ入る動きは額の中の台紙の全体を寄せるので、入る前に、まだ描いていない行を描き終える。
-const unfinishedPaints = new Set<() => void>();
+// ゲームのホームへ入る動きは額の中の台紙の全体を寄せるので、入る前に、まだ見せていない絵を描き終える。
+const waitingPreparations = new Set<ZukanSheetPreparation>();
 
 export function finishFramedSheetPaints(): void {
-  for (const finish of Array.from(unfinishedPaints)) finish();
+  for (const { finish } of waitingPreparations) finish();
 }
 
-export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
+export function FramedSheetCanvas({ preview }: FramedSheetCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // 額の中に置いた最初の描画から絵が見えるよう、描画の前に描く。
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
-    let cancelWaiting = function cancelNothing() {};
-    let pendingBands: { start: number; end: number }[] = [];
-    let colors: ZukanSheetColors = {};
-    function paintBand(
-      context: CanvasRenderingContext2D,
-      rows: { start: number; end: number },
-    ) {
-      paintZukanSheet(
-        context,
-        preview,
-        {
-          left: 0,
-          top: 0,
-          width: preview.columnCount,
-          height: preview.rowCount,
-        },
-        layer,
-        colors,
-        rows,
-      );
-    }
-    function finish() {
-      cancelWaiting();
-      unfinishedPaints.delete(finish);
-      const context = canvas?.getContext("2d");
-      if (context) {
-        for (const rows of pendingBands) paintBand(context, rows);
-      }
-      pendingBands = [];
-    }
-    function paintNextWhenIdle() {
-      cancelWaiting = scheduleIdleTask(() => {
-        const rows = pendingBands.shift();
-        const context = canvas?.getContext("2d");
-        if (rows === undefined || !context) {
-          unfinishedPaints.delete(finish);
-          return;
-        }
-        paintBand(context, rows);
-        paintNextWhenIdle();
-      });
+    let preparation: ZukanSheetPreparation | undefined;
+    function stopPreparing() {
+      if (preparation === undefined) return;
+      preparation.cancel();
+      waitingPreparations.delete(preparation);
     }
     function paint() {
-      cancelWaiting();
       if (canvas === null) return;
       const { width, height } = canvas.getBoundingClientRect();
       if (width === 0 || height === 0) return;
-      const ratio = findPixelRatio(layer, width, height);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      const context = canvas.getContext("2d");
-      if (context === null) return;
-      colors = readZukanSheetColors(preview.statuses);
-      const [first, ...rest] = listRowBands(preview);
-      pendingBands = rest;
-      if (first !== undefined) paintBand(context, first);
-      // 画面の行き来の動きの中で開いたときは、動きが額の中の台紙の全体を写すので、すぐ全部を描く。
-      if (isScreenTransitionRunning()) {
-        finish();
-        return;
-      }
-      unfinishedPaints.add(finish);
-      paintNextWhenIdle();
+      const ratio = findPixelRatio(width, height);
+      const widthPx = Math.round(width * ratio);
+      const heightPx = Math.round(height * ratio);
+      // ゲームのホームから戻る動きは額の中の台紙の全体を写すので、描き上がるまでは、直前まで見せていた絵を見せる。
+      const handed = copyHandedZukanSheet(preview, widthPx, heightPx);
+      if (handed !== null) showZukanSheetBitmap(canvas, handed);
+      stopPreparing();
+      preparation = prepareZukanSheetBitmap(
+        {
+          statuses: preview.statuses,
+          columnCount: preview.columnCount,
+          area: {
+            left: 0,
+            top: 0,
+            width: preview.columnCount,
+            height: preview.rowCount,
+          },
+          widthPx,
+          heightPx,
+          colors: readZukanSheetColors(preview.statuses),
+        },
+        (picture) => showZukanSheetBitmap(canvas, picture),
+      );
+      waitingPreparations.add(preparation);
     }
     paint();
     window.addEventListener("resize", paint);
     return () => {
       window.removeEventListener("resize", paint);
-      cancelWaiting();
-      unfinishedPaints.delete(finish);
-      // 額から離れたキャンバスの画素を、すぐに手放す。
+      stopPreparing();
+    };
+  }, [preview]);
+
+  // 額を送って止まるたびに大きな絵を作り直すので、外れた額の画素を、回収を待たずに手放す。
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    return () => {
+      if (canvas === null) return;
       canvas.width = 0;
       canvas.height = 0;
     };
-  }, [preview, layer]);
+  }, []);
 
   return (
     <canvas
@@ -164,5 +101,3 @@ export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
     />
   );
 }
-
-export const _private = { listRowBands };

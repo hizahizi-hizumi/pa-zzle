@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { playGameSelectSound } from "@/components/app-decision-sound";
 import { BrandMark } from "@/components/BrandMark";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
@@ -15,6 +15,7 @@ import type { Path } from "@/router";
 type AppTitleScreenGame = {
   name: string;
   pictogramSvg: string;
+  pictogramShowcaseSvg?: string;
   to: Path;
 };
 
@@ -66,7 +67,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
           data-browser-surface="self"
           onOpenAutoFocus={focusSurface}
           onClick={enter}
-          className="fixed inset-0 z-(--layer-overlay) flex flex-col bg-background pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
+          className="fixed inset-0 z-(--layer-overlay) flex flex-col overflow-y-auto bg-brand [--muted-foreground:var(--brand-muted-foreground)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
         >
           {/* 設定のボタンと、開いた設定のダイアログの中の操作で入らないよう、押した操作を面へ伝えない。 */}
           <div
@@ -76,24 +77,29 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
             <SettingsButton />
           </div>
 
-          <div className="flex flex-1 flex-col items-center justify-center gap-10 px-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:gap-12">
+          <div className="flex shrink-0 grow flex-col items-center justify-center gap-10 px-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:gap-12 landscape-phone:gap-5">
             <DialogTitle className="flex justify-center">
               <BrandMark size="title" />
             </DialogTitle>
 
             {}
-            <ul className="flex max-w-68 flex-wrap justify-center gap-3 sm:max-w-92 sm:gap-4 lg:max-w-188">
+            <ul className="flex max-w-68 flex-wrap justify-center gap-3 sm:max-w-92 sm:gap-4 lg:max-w-188 landscape-phone:max-w-120 landscape-phone:gap-3">
               {games.map((game) => (
-                <li key={game.to} className="size-14 sm:size-20">
+                <li
+                  key={game.to}
+                  className="size-14 sm:size-20 landscape-phone:size-14"
+                >
                   {/* 読み込み中も同じ要素のまま押せなくし、入れるようになったときにピクトグラムを描き直さない。 */}
                   <Link
                     to={game.to}
                     aria-label={`${game.name}を遊ぶ`}
                     inert={!ready}
                     onClick={enterGame}
-                    className="flex size-full items-center justify-center rounded-md border-(length:--border-width-normal) border-border bg-background p-[18%] transition-colors hover:bg-accent outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="flex size-full items-center justify-center bg-frame-rail p-[9%] transition-opacity hover:opacity-85 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <GamePictogram svg={game.pictogramSvg} />
+                    <GamePictogramPlate
+                      svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
+                    />
                   </Link>
                 </li>
               ))}

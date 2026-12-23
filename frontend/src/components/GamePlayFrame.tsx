@@ -73,7 +73,7 @@ export function GamePlayFrame<Result>({
       >
         {background ?? <div className="size-full bg-background" />}
       </div>
-      <BrandIdentityHeader surface="game" pinned />
+      <BrandIdentityHeader pinned />
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
@@ -101,7 +101,7 @@ export function GamePlayFrame<Result>({
         })}
         {children}
       </div>
-      <BrowserBottomSurface surface="game" />
+      <BrowserBottomSurface />
     </section>
   );
 }

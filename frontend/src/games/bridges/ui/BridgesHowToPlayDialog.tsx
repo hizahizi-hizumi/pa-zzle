@@ -14,7 +14,7 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/bridges/assets/pictogram.svg?raw";
+import pictogramSvg from "@/games/bridges/assets/pictogram-showcase.svg?raw";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import {
   BRIDGES_SCORE_MAXIMUMS,

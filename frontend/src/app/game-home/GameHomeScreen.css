@@ -1,0 +1,64 @@
+.game-home {
+  padding: 0 8px 12px;
+}
+.game-home__frame {
+  position: relative;
+  padding: var(--border-width-frame);
+  background: var(--frame-rail-face);
+}
+.game-home__frame-edge {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  border: var(--border-width-frame) solid;
+  border-color: var(--frame-edge-sides);
+  box-shadow: var(--shadow-frame);
+  pointer-events: none;
+}
+.game-home .game-home__heading {
+  --foreground: #f3f4f2;
+  --muted-foreground: #a9b4bc;
+  --accent: rgb(255 255 255 / 0.1);
+  --accent-foreground: #fff;
+  --ring: #f3f4f2;
+  padding: 4px 8px 0 12px;
+  color: var(--foreground);
+}
+.game-home__board {
+  --background: var(--frame-mat);
+  /* 台紙の送る範囲は額より広く取ってある。額からはみ出すと画面の幅が変わり、行き来の動きが途切れる。 */
+  overflow-x: clip;
+  background: var(--frame-mat);
+}
+.game-home .game-home__play-random {
+  padding: 8px;
+  background: var(--frame-rail-face);
+}
+
+@media (min-width: 1024px) {
+  .game-home .game-home__board {
+    padding: 16px 16px 0 8px;
+  }
+  .game-home .game-home__play-random {
+    padding: 0;
+    background: none;
+  }
+  .game-home .game-home__heading {
+    padding: 8px 16px 0;
+  }
+}
+/* 横向きのスマホでは、縁に収めたものを薄くまとめ、台紙の高さを残す。 */
+@media (max-height: 480px) and (max-width: 1023px) {
+  .game-home .game-home__board {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .game-home .game-home__board > [data-slot="tabs-content"] {
+    grid-column: 1 / -1;
+  }
+  .game-home .game-home__play-random {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 8px 12px 0 0;
+    background: none;
+  }
+}

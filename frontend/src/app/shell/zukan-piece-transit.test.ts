@@ -5,6 +5,10 @@ import {
   zukanPieceSettleCarrier,
   zukanPieceStowCarrier,
 } from "@/app/shell/zukan-piece-transit";
+import {
+  isZukanPieceHeldOver,
+  takeHeldZukanPiece,
+} from "@/features/zukan/ui/zukan-held-piece";
 import { rememberZukanPlayPiece } from "@/features/zukan/ui/zukan-play-piece";
 import { registerZukanResultPieceFrontAligner } from "@/features/zukan/ui/zukan-result-piece-pose";
 
@@ -223,14 +227,26 @@ describe("zukanPieceReturnCarrier", () => {
         zukanPieceReturnCarrier.before?.();
         document.body.insertAdjacentHTML(
           "beforeend",
-          '<button type="button" data-piece-shape="0,1,-1,0" aria-current="true" data-change-stage="waiting"><svg></svg></button>',
+          '<button type="button" data-piece-shape="0,1,-1,0" aria-current="true" data-change-stage="waiting" data-change-lift="2.8"><svg></svg></button>',
         );
       });
 
-      test("運んだピースを置いておくこと", async () => {
+      test("運んだピースをマスに着けず、上に浮かせたまま押す演出へ渡すこと", async () => {
         await zukanPieceReturnCarrier.after?.();
+        const square = document.querySelector("[data-piece-shape]") as Element;
+        const isHeld = isZukanPieceHeldOver(square);
 
+        expect(isHeld).toBe(true);
         expect(carriedPiece()).not.toBeNull();
+      });
+
+      test("押す演出が手放すと、運んだピースと影を残さないこと", async () => {
+        await zukanPieceReturnCarrier.after?.();
+        const square = document.querySelector("[data-piece-shape]") as Element;
+        takeHeldZukanPiece(square)?.letGo();
+        const remaining = document.querySelectorAll("body > svg");
+
+        expect(remaining).toHaveLength(0);
       });
 
       test("飛ばされたら、運んだピースを取り除くこと", async () => {

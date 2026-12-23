@@ -17,7 +17,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/tsume-shogi/assets/pictogram.svg?raw";
+import pictogramSvg from "@/games/tsume-shogi/assets/pictogram-showcase.svg?raw";
 import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   countTsumeShogiWrongChecksToZeroAccuracy,

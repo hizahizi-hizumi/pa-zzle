@@ -19,7 +19,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/takuzu/assets/pictogram.svg?raw";
+import pictogramSvg from "@/games/takuzu/assets/pictogram-showcase.svg?raw";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import { TAKUZU_BOARD_SIZE } from "@/games/takuzu/problem/problem";
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";

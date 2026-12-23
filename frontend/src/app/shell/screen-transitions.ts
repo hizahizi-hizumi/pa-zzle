@@ -100,8 +100,7 @@ export function installScreenTransitions(
     }
     return runScreenTransition(
       kind,
-      // 遷移先を一度に描き切ってから動かすので、分けて描かせない。
-      () => navigate(to as To, { ...options, flushSync: true }),
+      ({ flushSync }) => navigate(to as To, { ...options, flushSync }),
       withFrameMotion(kind, carriers[kind]),
     );
   }

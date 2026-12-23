@@ -122,5 +122,3 @@ export function getZukanPiecePath(shape: ZukanPieceShape): string {
 
 /** タブと選んだピースの囲みが収まる余裕を取る。 */
 export const ZUKAN_PIECE_VIEW_BOX = "-0.5 -0.5 2 2";
-
-export const ZUKAN_PIECE_GROOVE_WIDTH = 0.078;

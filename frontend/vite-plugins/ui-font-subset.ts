@@ -5,7 +5,11 @@ import subsetFont from "subset-font";
 import type { Plugin, Rolldown } from "vite";
 
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
-const FONTSOURCE_PACKAGE = "@fontsource/m-plus-2";
+const FONTSOURCE_NAME = "m-plus-2";
+const NAMEPLATE_FONT_WEIGHTS = [500] as const;
+const NAMEPLATE_FONTSOURCE_NAME = "zen-kaku-gothic-new";
+const GAME_DISPLAY_NAME_PATTERN =
+  /^src[\\/]games[\\/][^\\/]+[\\/]display-name\.ts$/;
 const PRINTABLE_ASCII = Array.from({ length: 0x7e - 0x20 + 1 }, (_, offset) =>
   String.fromCodePoint(0x20 + offset),
 ).join("");
@@ -24,10 +28,21 @@ type UiFontSubsetOptions = {
   outputDir: string;
   /** `--font-ui` の先頭の名前と一致させる。 */
   fontFamily: string;
+  /** `--font-nameplate` の先頭の名前と一致させる。 */
+  nameplateFontFamily: string;
+};
+
+type FontSubset = {
+  fontFamily: string;
+  fontsourceName: string;
+  fontsourceVersion: string;
+  weights: readonly number[];
+  text: string;
 };
 
 type FontFile = {
   fileName: string;
+  fontFamily: string;
   weight: number;
 };
 
@@ -41,13 +56,8 @@ export function uiFontSubset({
   root,
   outputDir,
   fontFamily,
+  nameplateFontFamily,
 }: UiFontSubsetOptions): Plugin {
-  const sourceFontsDir = path.join(
-    root,
-    "node_modules",
-    FONTSOURCE_PACKAGE,
-    "files",
-  );
   let pending: Promise<void> = Promise.resolve();
   let base = "/";
 
@@ -56,7 +66,7 @@ export function uiFontSubset({
     pending = pending
       .catch(() => undefined)
       .then(() =>
-        generateUiFont({ root, outputDir, fontFamily, sourceFontsDir }),
+        generateUiFont({ root, outputDir, fontFamily, nameplateFontFamily }),
       );
     return pending;
   }
@@ -154,14 +164,33 @@ async function generateUiFont({
   root,
   outputDir,
   fontFamily,
-  sourceFontsDir,
-}: UiFontSubsetOptions & { sourceFontsDir: string }): Promise<void> {
-  const text = await collectUiText(root);
-  const fontsourceVersion = await readFontsourceVersion(root);
+  nameplateFontFamily,
+}: UiFontSubsetOptions): Promise<void> {
+  const textSources = await listTextSources(root);
+  const subsets: readonly FontSubset[] = [
+    {
+      fontFamily,
+      fontsourceName: FONTSOURCE_NAME,
+      fontsourceVersion: await readFontsourceVersion(root, FONTSOURCE_NAME),
+      weights: FONT_WEIGHTS,
+      text: await collectText(root, textSources),
+    },
+    {
+      fontFamily: nameplateFontFamily,
+      fontsourceName: NAMEPLATE_FONTSOURCE_NAME,
+      fontsourceVersion: await readFontsourceVersion(
+        root,
+        NAMEPLATE_FONTSOURCE_NAME,
+      ),
+      weights: NAMEPLATE_FONT_WEIGHTS,
+      text: await collectText(
+        root,
+        textSources.filter((source) => GAME_DISPLAY_NAME_PATTERN.test(source)),
+      ),
+    },
+  ];
   const key = createHash("sha256")
-    .update(
-      JSON.stringify({ text, fontsourceVersion, fontFamily, FONT_WEIGHTS }),
-    )
+    .update(JSON.stringify(subsets))
     .digest("hex");
 
   const current = await readManifest(outputDir);
@@ -170,17 +199,20 @@ async function generateUiFont({
   }
 
   const fonts = await Promise.all(
-    FONT_WEIGHTS.map(async (weight) => ({
-      file: {
-        fileName: `m-plus-2-subset-${weight}.woff2`,
-        weight,
-      },
-      font: await subsetFont(
-        await readFile(path.join(sourceFontsDir, sourceFontFileName(weight))),
-        text,
-        { targetFormat: "woff2" },
-      ),
-    })),
+    subsets.flatMap((subset) =>
+      subset.weights.map(async (weight) => ({
+        file: {
+          fileName: `${subset.fontsourceName}-subset-${weight}.woff2`,
+          fontFamily: subset.fontFamily,
+          weight,
+        },
+        font: await subsetFont(
+          await readFile(sourceFontPath(root, subset.fontsourceName, weight)),
+          subset.text,
+          { targetFormat: "woff2" },
+        ),
+      })),
+    ),
   );
   const files = fonts.map(({ file }) => file);
 
@@ -193,7 +225,7 @@ async function generateUiFont({
   );
   await writeFile(
     path.join(outputDir, STYLESHEET_FILE),
-    renderStylesheet(fontFamily, files),
+    renderStylesheet(files),
   );
   await writeFile(
     path.join(outputDir, MANIFEST_FILE),
@@ -201,9 +233,21 @@ async function generateUiFont({
   );
 }
 
+function fontsourceDir(root: string, fontsourceName: string): string {
+  return path.join(root, "node_modules", "@fontsource", fontsourceName);
+}
+
 /** 収録されない文字は後続のFontsourceへ委ねる。 */
-function sourceFontFileName(weight: number): string {
-  return `m-plus-2-japanese-${weight}-normal.woff2`;
+function sourceFontPath(
+  root: string,
+  fontsourceName: string,
+  weight: number,
+): string {
+  return path.join(
+    fontsourceDir(root, fontsourceName),
+    "files",
+    `${fontsourceName}-japanese-${weight}-normal.woff2`,
+  );
 }
 
 async function listTextSources(root: string): Promise<string[]> {
@@ -218,9 +262,12 @@ async function listTextSources(root: string): Promise<string[]> {
     .sort();
 }
 
-async function collectUiText(root: string): Promise<string> {
+async function collectText(
+  root: string,
+  textSources: readonly string[],
+): Promise<string> {
   const characters = new Set(PRINTABLE_ASCII);
-  for (const relativePath of await listTextSources(root)) {
+  for (const relativePath of textSources) {
     const source = await readFile(path.join(root, relativePath), "utf8");
     for (const line of source.split("\n")) {
       // 行全体がコメントの行は画面に出ないため除き、書体の容量を抑える。
@@ -238,10 +285,13 @@ async function collectUiText(root: string): Promise<string> {
   return [...characters].sort().join("");
 }
 
-async function readFontsourceVersion(root: string): Promise<string> {
+async function readFontsourceVersion(
+  root: string,
+  fontsourceName: string,
+): Promise<string> {
   const packageJson = JSON.parse(
     await readFile(
-      path.join(root, "node_modules", FONTSOURCE_PACKAGE, "package.json"),
+      path.join(fontsourceDir(root, fontsourceName), "package.json"),
       "utf8",
     ),
   ) as { version: string };
@@ -258,15 +308,12 @@ async function readManifest(outputDir: string): Promise<Manifest | null> {
   }
 }
 
-function renderStylesheet(
-  fontFamily: string,
-  files: readonly FontFile[],
-): string {
+function renderStylesheet(files: readonly FontFile[]): string {
   return files
     .map((file) =>
       [
         "@font-face {",
-        `  font-family: "${fontFamily}";`,
+        `  font-family: "${file.fontFamily}";`,
         "  font-style: normal;",
         "  font-display: swap;",
         `  font-weight: ${file.weight};`,

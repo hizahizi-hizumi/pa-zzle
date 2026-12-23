@@ -100,7 +100,14 @@ export function LoosePuzzlePiece({
           className="stroke-ring/50 opacity-0 group-focus-visible:opacity-100"
           strokeWidth="6"
         />
-        <path d={path} className="fill-background" />
+        <path
+          d={path}
+          className={
+            piece.isPlaced
+              ? "fill-sheet-board"
+              : "fill-[#f8f8f6] drop-shadow-[2px_4px_4px_rgb(25_34_42/0.3)]"
+          }
+        />
         <path
           d={path}
           fill="none"

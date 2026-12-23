@@ -6,7 +6,6 @@ const ZUKAN_PLAY_ENTRY_DURATION_MS = {
   spin: 360,
 } as const;
 
-const CHOSEN_PIECE_ATTRIBUTE = "data-zukan-play-entry-piece";
 const EMERGING_PIECE_ATTRIBUTE = "data-zukan-play-entry-emerge";
 
 const SKIP_CLICK_SWALLOW_MS = 500;
@@ -72,7 +71,6 @@ export function playZukanPlayEntry({
 
   let hasEntered = false;
   let spinFrame = 0;
-  square.setAttribute(CHOSEN_PIECE_ATTRIBUTE, "");
 
   function stopWaiting() {
     cancelAnimationFrame(spinFrame);
@@ -86,7 +84,6 @@ export function playZukanPlayEntry({
     }
     hasEntered = true;
     stopWaiting();
-    square.removeAttribute(CHOSEN_PIECE_ATTRIBUTE);
   }
 
   function enter() {

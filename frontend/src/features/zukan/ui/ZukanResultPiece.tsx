@@ -1,10 +1,10 @@
-import { useId, useRef } from "react";
+import { useId, useMemo, useRef } from "react";
 import { useZukanPieceModel } from "@/features/zukan/ui/use-zukan-piece-model";
-import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanResultPiece/ZukanPieceMaterialDefs";
-import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanResultPiece/ZukanPieceSurface";
+import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanPieceMaterialDefs";
+import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanPieceSurface";
 import { ZUKAN_PIECE_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
 import { ZUKAN_PIECE_VIEW_BOX } from "@/features/zukan/ui/zukan-piece-shape";
-import { getZukanSolvedPiecePath } from "@/features/zukan/ui/zukan-play-piece";
+import { getZukanPlacedPiecePath } from "@/features/zukan/ui/zukan-play-piece";
 import type { ZukanSheetPlace } from "@/features/zukan/zukan-collection";
 
 type ZukanResultPieceProps = {
@@ -13,7 +13,7 @@ type ZukanResultPieceProps = {
 
 export function ZukanResultPiece({ sheetPlace }: ZukanResultPieceProps) {
   const idPrefix = `zukan-result-piece-${useId().replace(/[^\w-]/g, "")}`;
-  const path = getZukanSolvedPiecePath(sheetPlace?.problemId);
+  const path = useMemo(() => getZukanPlacedPiecePath(sheetPlace), [sheetPlace]);
   const bodyRef = useRef<HTMLSpanElement>(null);
   const flatRef = useRef<SVGSVGElement>(null);
   const shadowRef = useRef<HTMLSpanElement>(null);
@@ -33,6 +33,7 @@ export function ZukanResultPiece({ sheetPlace }: ZukanResultPieceProps) {
           ref={flatRef}
           viewBox={ZUKAN_PIECE_VIEW_BOX}
           data-zukan-result-piece=""
+          data-piece-path={path}
           data-sheet-game-id={sheetPlace?.gameId}
           data-sheet-problem-id={sheetPlace?.problemId}
           data-sheet-difficulty={sheetPlace?.difficulty}

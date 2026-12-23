@@ -1,7 +1,13 @@
 import {
+  getZukanPieceLightAxis,
+  listZukanPieceLayers,
+  ZUKAN_PIECE_LIGHT_STOPS,
+  ZUKAN_SHEET_MATERIAL,
+  type ZukanPieceLayer,
+} from "@/features/zukan/ui/zukan-piece-material";
+import {
   findZukanPieceShape,
   getZukanPiecePath,
-  ZUKAN_PIECE_GROOVE_WIDTH,
   type ZukanPieceShape,
 } from "@/features/zukan/ui/zukan-piece-shape";
 import {
@@ -10,7 +16,11 @@ import {
   estimateZukanSheetWidthPx,
 } from "@/features/zukan/ui/zukan-sheet-layout";
 
-import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
+import {
+  isSolvedZukanStatus,
+  type ZukanProblemStatus,
+} from "@/features/zukan/zukan-collection";
+import type { GameResultLevel } from "@/games/result";
 import { scheduleIdleTask } from "@/lib/idle-task";
 
 export type ZukanSheetPreview = {
@@ -30,43 +40,120 @@ export type ZukanSheetArea = {
   height: number;
 };
 
-export type ZukanSheetLayer = "sheet" | "grooves";
-
-const GROOVE_COLOR = "oklch(1 0 0)";
-const UNSOLVED_COLORS = {
-  untouched: "oklch(0.95 0 0)",
-  attempted: "oklch(0.86 0 0)",
-} as const;
+type SheetContext =
+  | CanvasRenderingContext2D
+  | OffscreenCanvasRenderingContext2D;
 
 export type ZukanSheetColors = Readonly<
-  Partial<Record<ZukanProblemStatus, string>>
+  Partial<Record<GameResultLevel, string>>
 >;
 
 export function readZukanSheetColors(
   statuses: readonly ZukanProblemStatus[],
 ): ZukanSheetColors {
-  const colors: Partial<Record<ZukanProblemStatus, string>> = {
-    ...UNSOLVED_COLORS,
-  };
+  const colors: Partial<Record<GameResultLevel, string>> = {};
   // キャンバスに渡す評価色には CSS トークンの実値が必要なので、現在の値を読む。
   const style = getComputedStyle(document.documentElement);
   for (const status of new Set(statuses)) {
-    colors[status] ??= style.getPropertyValue(`--grade-${status}`).trim();
+    if (!isSolvedZukanStatus(status)) continue;
+    colors[status] = style.getPropertyValue(`--grade-${status}`).trim();
   }
   return colors;
 }
 
+type DrawablePiece = {
+  outline: Path2D;
+  layers: readonly { layer: ZukanPieceLayer; path: Path2D }[];
+};
 // 形は辺の組み合わせの数しかないので、同じ形には作り置いた図形を返す。
-const piecePaths = new Map<ZukanPieceShape, Path2D>();
+const drawablePieces = new Map<ZukanPieceShape, DrawablePiece>();
 
-function findPiecePath(shape: ZukanPieceShape): Path2D {
-  const cached = piecePaths.get(shape);
+function findDrawablePiece(shape: ZukanPieceShape): DrawablePiece {
+  const cached = drawablePieces.get(shape);
   if (cached !== undefined) {
     return cached;
   }
-  const path = new Path2D(getZukanPiecePath(shape));
-  piecePaths.set(shape, path);
-  return path;
+  const path = getZukanPiecePath(shape);
+  const piece = {
+    outline: new Path2D(path),
+    layers: listZukanPieceLayers(path).map((layer) => ({
+      layer,
+      path: new Path2D(layer.d),
+    })),
+  };
+  drawablePieces.set(shape, piece);
+  return piece;
+}
+
+function createPieceLight(context: SheetContext): CanvasGradient {
+  const { from, to } = getZukanPieceLightAxis();
+  const light = context.createLinearGradient(from.x, from.y, to.x, to.y);
+  for (const { offset, color, opacity } of ZUKAN_PIECE_LIGHT_STOPS) {
+    const channel = color === "#fff" ? 255 : 0;
+    light.addColorStop(
+      offset,
+      `rgba(${channel}, ${channel}, ${channel}, ${opacity})`,
+    );
+  }
+  return light;
+}
+
+function strokeLine(
+  context: SheetContext,
+  outline: Path2D,
+  line: { color: string; width: number; offset: { x: number; y: number } },
+): void {
+  context.translate(line.offset.x, line.offset.y);
+  context.strokeStyle = line.color;
+  context.lineWidth = line.width;
+  context.stroke(outline);
+  context.translate(-line.offset.x, -line.offset.y);
+}
+
+function paintSlot(
+  context: SheetContext,
+  { outline }: DrawablePiece,
+  isAttempted: boolean,
+): void {
+  if (isAttempted) {
+    context.fillStyle = ZUKAN_SHEET_MATERIAL.attemptedColor;
+    context.fill(outline);
+  }
+  for (const line of ZUKAN_SHEET_MATERIAL.slotLines) {
+    strokeLine(context, outline, line);
+  }
+}
+
+function paintPiece(
+  context: SheetContext,
+  { outline, layers }: DrawablePiece,
+  color: string,
+  light: CanvasGradient,
+): void {
+  context.save();
+  context.clip(outline);
+  for (const { layer, path } of layers) {
+    switch (layer.kind) {
+      case "face":
+        context.fillStyle = color;
+        context.fill(path);
+        break;
+      case "light":
+        context.fillStyle = light;
+        context.fill(path);
+        break;
+      case "bevel-light":
+        context.fillStyle = `rgba(255, 255, 255, ${layer.opacity})`;
+        context.fill(path, "evenodd");
+        break;
+      case "bevel-shade":
+        context.fillStyle = `rgba(0, 0, 0, ${layer.opacity})`;
+        context.fill(path, "evenodd");
+        break;
+    }
+  }
+  context.restore();
+  strokeLine(context, outline, ZUKAN_SHEET_MATERIAL.pieceSeam);
 }
 
 function listPiecesInArea(
@@ -94,65 +181,118 @@ function listPiecesInArea(
   return positions;
 }
 
-/** 隣り合うピースは同じ線で接するので、同じ色の塗りと溝をまとめて描き、描く回数を減らす。 */
-export function paintZukanSheet(
-  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  preview: Pick<ZukanSheetPreview, "statuses" | "columnCount">,
+/** 絞り込みで2つに分けた台紙の片方が、分ける前の並びで占める位置。ピースの形はこの位置で決まる。 */
+export type ZukanSheetPlacement = {
+  offset: number;
+  matchedCount: number;
+  problemCount: number;
+};
+
+export type ZukanSheetDrawing = Pick<
+  ZukanSheetPreview,
+  "statuses" | "columnCount"
+> & { placement?: ZukanSheetPlacement };
+
+/** 影と辺の重なり方を揃えるため、番号順にマスを1つずつ描く。 */
+function paintPieces(
+  context: SheetContext,
+  { statuses, columnCount, placement }: ZukanSheetDrawing,
   area: ZukanSheetArea,
-  layer: ZukanSheetLayer,
-  colors: ZukanSheetColors = readZukanSheetColors(preview.statuses),
-  rows?: { start: number; end: number },
+  colors: ZukanSheetColors,
+  positions: readonly number[],
 ): void {
-  const { statuses, columnCount } = preview;
   const { width, height } = context.canvas;
-  const problemCount = statuses.length;
-  const fills = new Map<string, Path2D>();
-  const grooves = new Path2D();
-  for (const position of listPiecesInArea(problemCount, columnCount, area)) {
-    const row = Math.floor(position / columnCount);
-    if (rows !== undefined && (row < rows.start || row >= rows.end)) {
-      continue;
-    }
-    const path = findPiecePath(
-      findZukanPieceShape(position, problemCount, problemCount, columnCount),
-    );
-    const place = {
-      e: (position % columnCount) - area.left,
-      f: row - area.top,
+  const { offset, matchedCount, problemCount }: ZukanSheetPlacement =
+    placement ?? {
+      offset: 0,
+      matchedCount: statuses.length,
+      problemCount: statuses.length,
     };
-    grooves.addPath(path, place);
-    if (layer === "sheet") {
-      const color =
-        colors[statuses[position] ?? "untouched"] ?? UNSOLVED_COLORS.untouched;
-      let fill = fills.get(color);
-      if (fill === undefined) {
-        fill = new Path2D();
-        fills.set(color, fill);
-      }
-      fill.addPath(path, place);
+  const light = createPieceLight(context);
+  context.save();
+  context.setTransform(width / area.width, 0, 0, height / area.height, 0, 0);
+  context.lineJoin = "round";
+  const placedPieces = positions.map((position) => ({
+    x: (position % columnCount) - area.left,
+    y: Math.floor(position / columnCount) - area.top,
+    status: statuses[position] ?? "untouched",
+    piece: findDrawablePiece(
+      findZukanPieceShape(
+        position + offset,
+        matchedCount,
+        problemCount,
+        columnCount,
+      ),
+    ),
+  }));
+
+  // 影は右下へ落ち、後に描くピースに隠れるので、先にまとめて塗っても1枚ずつ塗ったのと同じ絵になる。
+  const solvedOutlines = new Path2D();
+  for (const { piece, status, x, y } of placedPieces) {
+    if (isSolvedZukanStatus(status)) {
+      solvedOutlines.addPath(piece.outline, { e: x, f: y });
     }
   }
-  context.setTransform(width / area.width, 0, 0, height / area.height, 0, 0);
-  for (const [color, fill] of fills) {
+  for (const { color, offset } of ZUKAN_SHEET_MATERIAL.pieceShadows) {
+    context.translate(offset.x, offset.y);
     context.fillStyle = color;
-    context.fill(fill);
+    context.fill(solvedOutlines);
+    context.translate(-offset.x, -offset.y);
   }
-  context.lineWidth = ZUKAN_PIECE_GROOVE_WIDTH;
-  context.lineJoin = "round";
-  context.strokeStyle = GROOVE_COLOR;
-  context.stroke(grooves);
-  context.setTransform(1, 0, 0, 1, 0, 0);
+  for (const { piece, status, x, y } of placedPieces) {
+    context.translate(x, y);
+    if (isSolvedZukanStatus(status)) {
+      paintPiece(context, piece, colors[status] ?? "", light);
+    } else {
+      paintSlot(context, piece, status === "attempted");
+    }
+    context.translate(-x, -y);
+  }
+  context.restore();
+}
+
+/** 地は塗らず、置く側に任せる。 */
+function paintZukanSheet(
+  context: SheetContext,
+  drawing: ZukanSheetDrawing,
+  area: ZukanSheetArea,
+  colors: ZukanSheetColors,
+): void {
+  const { statuses, columnCount } = drawing;
+  const positions = listPiecesInArea(statuses.length, columnCount, area);
+  paintPieces(context, drawing, area, colors, positions);
+}
+
+const MAX_PIXEL_RATIO = 3;
+
+export function readZukanSheetPixelRatio(): number {
+  return Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+}
+
+const MAX_CANVAS_PIXELS = 8_000_000;
+const MAX_CANVAS_SIDE_PX = 8192;
+
+/** キャンバスが持つ画素を抑えるため、1枚の画素の数と辺の長さの上限に細かさを収める。 */
+export function limitZukanSheetPixelRatio(
+  ratio: number,
+  width: number,
+  height: number,
+): number {
+  return Math.min(
+    ratio,
+    Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
+    MAX_CANVAS_SIDE_PX / Math.max(width, height),
+  );
 }
 
 /** Worker に渡すため、構造化複製できる値だけで持つ。 */
-export type ZukanSheetRasterRequest = {
-  statuses: readonly ZukanProblemStatus[];
-  columnCount: number;
+export type ZukanSheetRasterRequest = ZukanSheetDrawing & {
   area: ZukanSheetArea;
   widthPx: number;
   heightPx: number;
-  layer: ZukanSheetLayer;
   colors: ZukanSheetColors;
+  /** 省くと地を塗らず、置く側に任せる。 */
+  groundColor?: string;
 };
 
 export async function encodeZukanSheet(
@@ -163,13 +303,7 @@ export async function encodeZukanSheet(
     const canvas = new OffscreenCanvas(widthPx, heightPx);
     const context = canvas.getContext("2d");
     if (context === null) return null;
-    paintZukanSheet(
-      context,
-      request,
-      request.area,
-      request.layer,
-      request.colors,
-    );
+    paintZukanSheet(context, request, request.area, request.colors);
     return canvas.convertToBlob({ type: "image/png" });
   }
   const canvas = document.createElement("canvas");
@@ -177,13 +311,7 @@ export async function encodeZukanSheet(
   canvas.height = heightPx;
   const context = canvas.getContext("2d");
   if (context === null) return null;
-  paintZukanSheet(
-    context,
-    request,
-    request.area,
-    request.layer,
-    request.colors,
-  );
+  paintZukanSheet(context, request, request.area, request.colors);
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );
@@ -192,24 +320,68 @@ export async function encodeZukanSheet(
   return blob;
 }
 
-type RasterReply = { id: number; blob: Blob | null };
+/** 描いた画素を、写さずに渡せる形で返す。 */
+export function drawZukanSheetBitmap(
+  request: ZukanSheetRasterRequest,
+): ImageBitmap | null {
+  if (typeof OffscreenCanvas !== "function") return null;
+  const canvas = new OffscreenCanvas(request.widthPx, request.heightPx);
+  const context = canvas.getContext("2d");
+  if (context === null) return null;
+  if (request.groundColor !== undefined) {
+    context.fillStyle = request.groundColor;
+    context.fillRect(0, 0, request.widthPx, request.heightPx);
+  }
+  paintZukanSheet(context, request, request.area, request.colors);
+  return canvas.transferToImageBitmap();
+}
+
+/**
+ * 台紙の絵をキャンバスに見せる。
+ * 直に描いたキャンバスは、止まっていても画面を動かすたびに画素を送り直して動きを途切れさせるので、描き終えた画像を渡すだけにする。
+ */
+export function showZukanSheetBitmap(
+  canvas: HTMLCanvasElement,
+  picture: ImageBitmap,
+): void {
+  const { width, height } = picture;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(picture);
+}
+
+export type ZukanSheetRasterJob = {
+  id: number;
+  request: ZukanSheetRasterRequest;
+  output: "png" | "bitmap";
+};
+export type ZukanSheetRasterReply = {
+  id: number;
+  picture: Blob | ImageBitmap | null;
+};
 
 const MAX_RASTER_WORKER_COUNT = 3;
 
 let rasterWorkers: Worker[] | null | undefined;
 let nextRequestId = 0;
-const pendingReplies = new Map<number, (blob: Blob | null) => void>();
+const pendingReplies = new Map<
+  number,
+  (picture: ZukanSheetRasterReply["picture"]) => void
+>();
 
 function startRasterWorker(): Worker {
   const worker = new Worker(
     new URL("./zukan-sheet-raster-worker.ts", import.meta.url),
     { type: "module" },
   );
-  worker.addEventListener("message", (event: MessageEvent<RasterReply>) => {
-    const { id, blob } = event.data;
-    pendingReplies.get(id)?.(blob);
-    pendingReplies.delete(id);
-  });
+  worker.addEventListener(
+    "message",
+    (event: MessageEvent<ZukanSheetRasterReply>) => {
+      const { id, picture } = event.data;
+      pendingReplies.get(id)?.(picture);
+      pendingReplies.delete(id);
+    },
+  );
   worker.addEventListener("error", () => {
     stopRasterWorkers();
   });
@@ -241,16 +413,53 @@ function findRasterWorkers(): Worker[] | null {
   return rasterWorkers;
 }
 
-function encodeInWorker(
+function requestInWorker(
   workers: readonly Worker[],
   request: ZukanSheetRasterRequest,
-): Promise<Blob | null> {
+  output: ZukanSheetRasterJob["output"],
+): Promise<ZukanSheetRasterReply["picture"]> {
   const id = nextRequestId++;
   return new Promise((resolve) => {
     pendingReplies.set(id, resolve);
+    const job: ZukanSheetRasterJob = { id, request, output };
     // 全ゲームの絵を早く揃えるため、複数の Worker に分けて描く。
-    workers[id % workers.length]?.postMessage({ id, request });
+    workers[id % workers.length]?.postMessage(job);
   });
+}
+
+export type ZukanSheetPreparation = {
+  /** まだ渡していない画像を、待たずにその場で描いて渡す。 */
+  finish: () => void;
+  cancel: () => void;
+};
+
+/**
+ * 台紙を描いた画像を用意して `onReady` に渡す。画面の動きを途切れさせないよう Worker で描き、使えなければその場で描く。
+ */
+export function prepareZukanSheetBitmap(
+  request: ZukanSheetRasterRequest,
+  onReady: (picture: ImageBitmap) => void,
+): ZukanSheetPreparation {
+  let isWaiting = true;
+  function receive(picture: ZukanSheetRasterReply["picture"]) {
+    const bitmap = picture instanceof Blob ? null : picture;
+    if (!isWaiting) {
+      bitmap?.close();
+      return;
+    }
+    isWaiting = false;
+    const ready = bitmap ?? drawZukanSheetBitmap(request);
+    if (ready !== null) onReady(ready);
+  }
+  const workers = findRasterWorkers();
+  if (workers === null) receive(null);
+  else void requestInWorker(workers, request, "bitmap").then(receive);
+  return {
+    finish: () => receive(null),
+    cancel() {
+      isWaiting = false;
+    },
+  };
 }
 
 export type ZukanSheetPicture = {
@@ -264,7 +473,6 @@ export async function rasterizeZukanSheet(
   area: ZukanSheetArea,
   widthPx: number,
   heightPx: number,
-  layer: ZukanSheetLayer,
 ): Promise<ZukanSheetPicture | null> {
   const request: ZukanSheetRasterRequest = {
     statuses: preview.statuses,
@@ -272,11 +480,12 @@ export async function rasterizeZukanSheet(
     area,
     widthPx,
     heightPx,
-    layer,
     colors: readZukanSheetColors(preview.statuses),
   };
   const workers = findRasterWorkers();
-  let blob = workers === null ? null : await encodeInWorker(workers, request);
+  const encoded =
+    workers === null ? null : await requestInWorker(workers, request, "png");
+  let blob = encoded instanceof Blob ? encoded : null;
   if (blob === null) {
     stopRasterWorkers();
     blob = await new Promise<Blob | null>((resolve) =>

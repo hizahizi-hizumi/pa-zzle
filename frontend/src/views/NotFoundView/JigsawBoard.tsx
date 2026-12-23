@@ -21,9 +21,9 @@ type JigsawBoardProps = {
 };
 
 const holeClassNames = {
-  loose: `fill-muted ${seamStrokeClassNames.back} transition-colors motion-reduce:transition-none`,
-  near: "fill-muted stroke-muted-foreground transition-colors motion-reduce:transition-none",
-  placed: `fill-muted ${seamStrokeClassNames.back}`,
+  loose: `fill-[#cfd6da] ${seamStrokeClassNames.back} transition-colors motion-reduce:transition-none`,
+  near: "fill-[#cfd6da] stroke-muted-foreground transition-colors motion-reduce:transition-none",
+  placed: `fill-[#cfd6da] ${seamStrokeClassNames.back}`,
 } satisfies Record<SnapPieceStatus, string>;
 
 export function JigsawBoard({

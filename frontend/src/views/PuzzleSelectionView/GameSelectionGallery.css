@@ -3,14 +3,28 @@
   --selection-header-height: 56px;
   --selection-wall: var(--brand);
   --selection-ink: #202a2d;
-  --selection-muted-ink: #5d6a72;
-  --selection-paper: #fbfbf9;
-  /* 額の1辺。横幅と、題名を下に置ける高さの両方に収める。 */
+  --selection-muted-ink: var(--brand-muted-foreground);
+  --selection-board: var(--sheet-board);
+  /* 額の横幅。画面の横幅と、額の下に位置と続きの案内を置ける高さの両方に収める。 */
   /* 額を画素の境目に置けるよう、2px の倍数にする。半端な位置にあると、額に寄る動きの始まりと終わりで縁の描かれ方が変わる。 */
   --selection-frame-size: round(
     down,
     min(84vw, 440px, calc(100dvh - 20.5rem)),
     2px
+  );
+  --selection-mat: clamp(12px, 4vw, 20px);
+  --selection-window-edge: 2px;
+  /* 台紙を見せる窓の、高さに対する幅の比。これより横に長い台紙では、窓を台紙の形に合わせる。 */
+  --selection-window-ratio: 1;
+  --selection-rail-width: calc(
+    var(--selection-frame-size) -
+    2 *
+    var(--border-width-frame)
+  );
+  --selection-sheet-size: calc(
+    var(--selection-rail-width) -
+    2 *
+    (var(--selection-mat) + var(--selection-window-edge))
   );
   display: flex;
   height: calc(100dvh - 3.75rem - env(safe-area-inset-top));
@@ -96,32 +110,75 @@
 .game-selection__slide[data-selected="true"] {
   z-index: 1;
 }
-/* 額。細い濃い縁と、狭いマット。額より絵を見せる。 */
 .game-selection__figure {
+  --mat: var(--selection-mat);
+  --nameplate-frame-width: var(--selection-rail-width);
   display: block;
   width: 100%;
-  aspect-ratio: 1;
   flex: none;
-  padding: clamp(8px, 2.8vw, 14px);
-  border: var(--border-width-frame) solid var(--color-frame-edge);
+  padding: var(--mat) var(--mat) 0;
+  border: var(--border-width-frame) solid;
+  border-color: var(--frame-edge-sides);
   background: var(--color-frame-mat);
-  opacity: calc(0.6 + var(--proximity, 0) * 0.4);
+  box-shadow: var(--shadow-frame);
+  opacity: calc(0.8 + var(--proximity, 0) * 0.2);
 }
-/*
- * 額の中の絵は、そのゲームの台紙と、台紙に刷ったピクトグラム。
- * 止まっている額では、台紙は額より縦に長く、額の中で縦に送って下まで見られる。ピクトグラムは、送っても額の中央に留める。
- * 送っている間に通り過ぎる額は、初めに見せる所の絵だけを、送らずに敷く。
- */
-.game-selection__paper {
-  --foreground: #1c2327;
-  --muted-foreground: #929b9e;
+.game-selection__rail {
+  display: flex;
+  justify-content: center;
+  margin: var(--mat) calc(-1 * var(--mat)) 0;
+  /* 角に当たる光の線を、銘板で途切れさせない。 */
+  padding-top: 1px;
+  background: var(--frame-rail-face);
+  box-shadow:
+    0 -1px rgb(17 24 29 / 0.9),
+    inset 0 1px var(--frame-rail-light);
+  /* 並べた額は周の数だけ複製されるので、見えていない額の銘板は、見えるまで組まない。 */
+  content-visibility: auto;
+  contain-intrinsic-block-size: calc(var(--selection-rail-width) * 0.18);
+}
+/* 窓の大きさが台紙で変わっても、額の大きさを変えないための場所。 */
+.game-selection__mount {
+  display: flex;
+  height: calc(
+    var(--selection-sheet-size) /
+    var(--selection-window-ratio) +
+    2 *
+    var(--selection-window-edge)
+  );
+  align-items: center;
+}
+/* マットを斜めに切り抜いた窓。切り口は、上と左が陰に、下と右が光に向く。 */
+.game-selection__window {
   position: relative;
   display: block;
   width: 100%;
-  height: 100%;
+  border: var(--selection-window-edge) solid;
+  border-color: #cdd2d4 #fff #fff #d8dcdd;
+  outline: 0.5px solid rgb(60 74 86 / 0.16);
+}
+.game-selection__window::after {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 1px 2px 3px rgb(25 34 42 / 0.2);
+  content: "";
+  pointer-events: none;
+}
+/*
+ * 止まっている額では、額より縦に長い台紙を、額の中で縦に送って下まで見られる。
+ * 送っている間に通り過ぎる額は、初めに見せる所の絵だけを、送らずに敷く。
+ */
+.game-selection__paper {
+  position: relative;
+  display: block;
+  width: 100%;
+  /* ピースの形も台紙の全体も崩さずに見せるため、横に長い台紙は引き伸ばさず、窓を低くする。 */
+  aspect-ratio: max(
+    var(--selection-window-ratio),
+    var(--sheet-columns, 1) /
+    var(--sheet-rows, 1)
+  );
   overflow: hidden;
-  background: var(--selection-paper);
-  container-type: size;
 }
 .game-selection__paper[data-resting="true"] {
   overflow: hidden auto;
@@ -136,30 +193,20 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* 行き来の動きは台紙だけを写して運ぶので、地は台紙そのものに塗る。 */
+  background-color: var(--selection-board);
 }
-/* `paintZukanSheet` の未解答色と溝色に合わせ、溝の幅は `ZUKAN_PIECE_GROOVE_WIDTH` の半分ずつにする。 */
+/* `paintZukanSheet` の空き枠の筋に合わせる。 */
 .game-selection__sheet[data-pending="true"] {
-  --square: calc(100cqw / var(--sheet-columns, 1));
-  --groove: calc(var(--square) * 0.039);
-  background-color: oklch(0.95 0 0);
+  --square: calc(var(--selection-sheet-size) / var(--sheet-columns, 1));
   background-image:
-    linear-gradient(
-      90deg,
-      #fff var(--groove),
-      transparent var(--groove) calc(100% - var(--groove)),
-      #fff calc(100% - var(--groove))
-    ),
-    linear-gradient(
-      #fff var(--groove),
-      transparent var(--groove) calc(100% - var(--groove)),
-      #fff calc(100% - var(--groove))
-    );
+    linear-gradient(90deg, rgb(48 64 78 / 0.36) 0.5px, transparent 0.5px),
+    linear-gradient(rgb(48 64 78 / 0.36) 0.5px, transparent 0.5px);
   background-size: var(--square) var(--square);
 }
 /* 止まっている額の台紙は、額の幅に合わせて全部の行を敷く。 */
 .game-selection__paper[data-resting="true"] .game-selection__sheet {
   height: auto;
-  min-height: 100%;
   aspect-ratio: var(--sheet-columns, 1) / var(--sheet-rows, 1);
 }
 .game-selection__view,
@@ -170,40 +217,17 @@
   width: 100%;
   height: 100%;
 }
-/* 置き場所と大きさは、溝の絵を描く範囲（`FRAMED_PICTURE_INSET`）と合わせる。 */
-.game-selection__picture {
-  position: absolute;
-  top: 16cqh;
-  left: 16cqw;
-  display: block;
-  width: 68cqw;
-  height: 68cqh;
-}
-.game-selection__paper[data-resting="true"] .game-selection__picture {
-  position: sticky;
-  left: auto;
-  margin-inline: auto;
-}
-.game-selection__grooves,
-.game-selection__view--grooves {
-  /* 絵柄を読みにくくしないよう、絵柄の上の溝を淡くする。 */
-  opacity: 0.6;
-  pointer-events: none;
-}
-.game-selection__grooves {
-  position: absolute;
-  inset: 0;
-}
-/* 題名は、額の下の壁に置く。 */
 .game-selection__details {
   display: flex;
-  width: max-content;
-  max-width: min(92vw, 520px);
-  min-height: 86px;
+  width: 100%;
+  min-height: 74px;
   flex: none;
   flex-direction: column;
   align-items: center;
-  padding-top: clamp(14px, 2.6vh, 24px);
+  padding-top: clamp(14px, 2.6vh, 22px);
+}
+.game-selection__position,
+.game-selection__meta {
   opacity: clamp(0, calc(var(--proximity, 0) * 2 - 1), 1);
 }
 .game-selection__slide:not([data-selected="true"]) .game-selection__details {
@@ -211,30 +235,15 @@
 }
 .game-selection__position {
   display: flex;
-  order: 2;
   gap: 9px;
   align-items: center;
-  margin-top: 3px;
   color: var(--selection-muted-ink);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.15em;
 }
-.game-selection__name {
-  order: 1;
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--selection-ink);
-  font-size: clamp(22px, 6vw, 30px);
-  font-weight: 690;
-  letter-spacing: -0.03em;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .game-selection__meta {
   display: flex;
-  order: 3;
   height: 30px;
   flex: none;
   align-items: center;
@@ -251,10 +260,14 @@
   outline: none;
 }
 .game-selection__slide:focus-visible .game-selection__figure,
-.game-selection__carousel:focus-visible,
 .game-selection__records:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 5px;
+}
+/* 画面の端まで広がる面なので、枠が左右で切れないよう内側に引く。 */
+.game-selection__carousel:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
 }
 .game-selection__slide[data-selected="true"]:active .game-selection__figure {
   scale: 0.985;
@@ -278,13 +291,40 @@
 @media (max-height: 620px) {
   .game-selection {
     --selection-header-height: 44px;
-    --selection-frame-size: min(84vw, 440px, calc(100dvh - 15.5rem));
+    --selection-frame-size: round(
+      down,
+      min(84vw, 440px, calc(100dvh - 15.5rem)),
+      2px
+    );
   }
   .game-selection__details {
     min-height: 0;
-    padding-top: 10px;
+    padding-top: 12px;
   }
-  .game-selection__name {
-    font-size: 20px;
+}
+/* 横向きのスマホでは、操作をロゴと同じ行へ上げ、額の下の案内も1行にまとめて、額の大きさを残す。 */
+@media (max-height: 480px) and (max-width: 1023px) {
+  .game-selection {
+    --selection-header-height: 48px;
+    --selection-mat: 10px;
+    --selection-window-ratio: 1.5;
+    --selection-frame-size: round(down, calc((100dvh - 8rem) / 0.85), 2px);
+    height: calc(100dvh - 0.75rem - env(safe-area-inset-top));
+    margin-top: calc(-1 * var(--selection-header-height));
+    background: none;
+    pointer-events: none;
+  }
+  .game-selection__actions,
+  .game-selection__carousel-region {
+    pointer-events: auto;
+  }
+  .game-selection__slide {
+    padding-bottom: 0;
+  }
+  .game-selection__details {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 10px;
   }
 }

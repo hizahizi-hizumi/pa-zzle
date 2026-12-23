@@ -13,7 +13,7 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { difficultyLevels } from "@/games/difficulty";
-import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
+import pictogramSvg from "@/games/fukumenzan/assets/pictogram-showcase.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { getFukumenzanPoolSplitCount } from "@/games/fukumenzan/problem/problem-pool";
 import {

@@ -1,5 +1,7 @@
+import { useMemo } from "react";
 import type { PlayCalendarWeek } from "@/features/records/play-timeline";
-import { getPlayCalendarDayClassName } from "@/views/PlayRecordsView/PlayRecordsScreen/play-calendar-appearance";
+import { ZukanPieceBoard } from "@/features/zukan/ui/ZukanPieceBoard";
+import { arrangePlayCalendarAmounts } from "@/views/PlayRecordsView/PlayRecordsScreen/play-calendar-layout";
 
 type PlayCalendarProps = {
   oldestFirstWeeks: readonly PlayCalendarWeek[];
@@ -7,25 +9,22 @@ type PlayCalendarProps = {
 };
 
 export function PlayCalendar({ oldestFirstWeeks, label }: PlayCalendarProps) {
+  const amounts = useMemo(
+    () => arrangePlayCalendarAmounts(oldestFirstWeeks),
+    [oldestFirstWeeks],
+  );
   return (
     <div
       role="img"
       aria-label={label}
-      className="grid grid-flow-col grid-rows-7 gap-0.75"
-      style={{
-        gridTemplateColumns: `repeat(${oldestFirstWeeks.length}, minmax(0, 2rem))`,
-      }}
+      className="w-full max-w-md border-(length:--border-width-frame) bg-frame-mat p-2 [border-color:var(--frame-edge-sides)] shadow-frame"
     >
-      {oldestFirstWeeks.flatMap((week) =>
-        week.map(({ dayStart, level }) => (
-          <span
-            key={dayStart}
-            data-day-start={dayStart}
-            data-play-amount={level ?? undefined}
-            className={`aspect-square rounded-sm ${getPlayCalendarDayClassName(level)}`}
-          />
-        )),
-      )}
+      <div className="border border-[#cdd2d4]">
+        <ZukanPieceBoard
+          amounts={amounts}
+          columnCount={oldestFirstWeeks.length}
+        />
+      </div>
     </div>
   );
 }

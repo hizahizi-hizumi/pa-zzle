@@ -4,7 +4,6 @@ import { Link } from "@/router";
 type BrandIdentityHeaderProps = {
   linkToHome?: boolean;
   size?: "compact" | "regular";
-  surface?: "brand" | "game";
   pinned?: boolean;
 };
 
@@ -26,21 +25,14 @@ const brandMarkSize = {
 export function BrandIdentityHeader({
   linkToHome = false,
   size = "compact",
-  surface = "brand",
   pinned = false,
 }: BrandIdentityHeaderProps) {
-  const brandMark = (
-    <BrandMark
-      size={brandMarkSize[size]}
-      tone={surface === "brand" ? "inverse" : "default"}
-    />
-  );
+  const brandMark = <BrandMark size={brandMarkSize[size]} />;
 
   return (
     <header
-      data-browser-surface={surface === "brand" ? "self" : undefined}
       // ブラウザの採色に上端の面を残すため、プレイ・結果では固定する。
-      className={`${brandIdentityHeaderClassNames[size]} ${surface === "brand" ? "bg-brand-inverse" : "bg-[var(--browser-surface,var(--background))]"} ${pinned ? "sticky top-0 z-20" : ""}`}
+      className={`${brandIdentityHeaderClassNames[size]} bg-[var(--browser-surface,var(--background))] ${pinned ? "sticky top-0 z-20" : ""}`}
     >
       {linkToHome ? (
         <Link to="/" aria-label="pa-zzle ホーム" className="flex">

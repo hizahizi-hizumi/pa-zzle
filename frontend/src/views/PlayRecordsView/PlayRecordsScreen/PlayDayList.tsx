@@ -6,6 +6,7 @@ import {
 } from "@/features/records/play-timeline";
 import { formatPlayedDay } from "@/features/records/ui/format-played-at";
 import { PlayTimelineRow } from "@/views/PlayRecordsView/PlayRecordsScreen/PlayDayList/PlayTimelineRow";
+import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 type PlayDayListProps = {
   newestFirstEntries: readonly PlayTimelineEntry[];
@@ -69,23 +70,25 @@ export function PlayDayList({
             <h2 className="mb-2 text-meta text-muted-foreground tabular-nums">
               {formatPlayedDay(dayStart)}
             </h2>
-            <ol className="grid gap-2">
-              {dayEntries.map((entry) => (
-                <li
-                  key={
-                    entry.kind === "cleared"
-                      ? entry.record.id
-                      : `${entry.attempt.gameId}:${entry.attempt.startedAt}`
-                  }
-                >
-                  <PlayTimelineRow
-                    entry={entry}
-                    describeEntry={describeEntry}
-                    onOpen={onOpenEntry}
-                  />
-                </li>
-              ))}
-            </ol>
+            <WallLabel padding="none">
+              <ol className="divide-y divide-border">
+                {dayEntries.map((entry) => (
+                  <li
+                    key={
+                      entry.kind === "cleared"
+                        ? entry.record.id
+                        : `${entry.attempt.gameId}:${entry.attempt.startedAt}`
+                    }
+                  >
+                    <PlayTimelineRow
+                      entry={entry}
+                      describeEntry={describeEntry}
+                      onOpen={onOpenEntry}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </WallLabel>
           </li>
         ))}
       </ol>

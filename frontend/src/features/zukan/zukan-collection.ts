@@ -287,6 +287,12 @@ export function deriveZukanContinuation(
 
 export type ZukanProblemStatus = GameResultLevel | "attempted" | "untouched";
 
+export function isSolvedZukanStatus(
+  status: ZukanProblemStatus,
+): status is GameResultLevel {
+  return status !== "attempted" && status !== "untouched";
+}
+
 export function getZukanProblemStatus(
   problem: ZukanProblem,
 ): ZukanProblemStatus {
@@ -321,6 +327,7 @@ export type ZukanSheetPlace = {
   difficulty: DifficultyLevel;
   problemId: ProblemId;
   index: number;
+  problemCount: number;
 };
 
 export function findZukanSheetPlace(
@@ -334,8 +341,15 @@ export function findZukanSheetPlace(
   if (target === null || difficulty === undefined) {
     return null;
   }
-  const index = game.listPoolProblemIds(difficulty).indexOf(target.problemId);
+  const problemIds = game.listPoolProblemIds(difficulty);
+  const index = problemIds.indexOf(target.problemId);
   return index === -1
     ? null
-    : { gameId: game.id, difficulty, problemId: target.problemId, index };
+    : {
+        gameId: game.id,
+        difficulty,
+        problemId: target.problemId,
+        index,
+        problemCount: problemIds.length,
+      };
 }

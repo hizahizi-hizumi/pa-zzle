@@ -7,6 +7,7 @@ import {
   isZukanSpanInView,
   isZukanStampTargetVisible,
   joinZukanVerticalSpans,
+  listZukanFirstShownIndices,
   planZukanStamps,
   readZukanStamp,
   type ZukanChangeAppearance,
@@ -20,6 +21,7 @@ import {
   type ZukanStampTarget,
 } from "@/app/game-home/GameHomeScreen/zukan-stamp-effects";
 import { zukanStampSounds } from "@/app/game-home/GameHomeScreen/zukan-stamp-sound";
+import { isZukanPieceHeldOver } from "@/features/zukan/ui/zukan-held-piece";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { prepareSoundEffects } from "@/lib/audio/sound-effects";
 import { afterScreenTransition } from "@/lib/screen-transition";
@@ -37,6 +39,8 @@ const notStarted: ZukanStampProgress = {
 };
 
 const SHEET_SCROLL_DURATION_MS = 220;
+/** 選んで開いた問題のピースがはまり切るのを見せてから、ほかの変化へ送る。 */
+const FIRST_PIECE_SETTLE_MS = 300;
 const TAP_SLOP_PX = 10;
 const SKIP_TAP_CLICK_WAIT_MS = 600;
 
@@ -129,8 +133,8 @@ function findChangesScrollTop(
   indices: readonly number[],
 ): number | null {
   const span = findSquaresSpan(scroller, [
-    indices[0] ?? 0,
-    indices.at(-1) ?? 0,
+    Math.min(...indices),
+    Math.max(...indices),
   ]);
   return span === null
     ? null
@@ -139,6 +143,25 @@ function findChangesScrollTop(
         scroller.scrollTop,
         span,
       );
+}
+
+function scrollToDetailSquare(
+  scroller: HTMLElement,
+  detailProblemIndex: number | null,
+): void {
+  if (detailProblemIndex !== null) {
+    jumpToSquares(scroller, [detailProblemIndex]);
+  }
+}
+
+function jumpToSquares(
+  scroller: HTMLElement,
+  indices: readonly number[],
+): void {
+  const top = findChangesScrollTop(scroller, indices);
+  if (top !== null) {
+    scroller.scrollTop = top;
+  }
 }
 
 type StampRunCallbacks = {
@@ -150,6 +173,7 @@ type StampRunCallbacks = {
 function runZukanStamps(
   scroller: HTMLElement,
   indices: readonly number[],
+  detailProblemIndex: number | null,
   { onProgress, onEnd, onSkippedByTap }: StampRunCallbacks,
 ): () => void {
   const slots = groupZukanStampSlots(indices);
@@ -163,7 +187,6 @@ function runZukanStamps(
     ),
   );
   const effectLayer = createZukanStampEffectLayer(scroller);
-  const lastIndex = indices.at(-1) ?? 0;
   const timers = new Set<number>();
   const cancels: (() => void)[] = [];
   const pointerStarts = new Map<number, { x: number; y: number }>();
@@ -206,9 +229,36 @@ function runZukanStamps(
       onEnd();
     }
   }
-  function endIfDone() {
-    if (progress.startedSlotCount === slots.length && runningStampCount === 0) {
+  // 押している途中で終えると、飛ばそうとしたタップが、その下のマスを選ぶ操作として届く。
+  let endsOnRelease = false;
+  function skipToEnd() {
+    scrollToDetailSquare(scroller, detailProblemIndex);
+    end();
+  }
+  function endAfterRelease() {
+    if (pointerStarts.size > 0) {
+      endsOnRelease = true;
+    } else {
       end();
+    }
+  }
+  function endIfReleased() {
+    if (endsOnRelease && pointerStarts.size === 0) {
+      end();
+    }
+  }
+  function endIfDone() {
+    if (progress.startedSlotCount !== slots.length || runningStampCount > 0) {
+      return;
+    }
+    const top =
+      detailProblemIndex === null || !followsScroll
+        ? null
+        : findChangesScrollTop(scroller, [detailProblemIndex]);
+    if (top === null) {
+      endAfterRelease();
+    } else {
+      scrollThen(top, endAfterRelease);
     }
   }
   // 見えていないマスの回はすぐ着くので、前の回より先に着くことがある。前の回が着くまでは数え上げない。
@@ -270,7 +320,10 @@ function runZukanStamps(
     });
     const nextSlot = slot + 1;
     if (nextSlot < slots.length) {
-      wait((slotStartMs[nextSlot] ?? 0) - (slotStartMs[slot] ?? 0), () =>
+      const intervalMs =
+        (slotStartMs[nextSlot] ?? 0) - (slotStartMs[slot] ?? 0);
+      const leavesFirstPiece = slot === 0 && indices[0] === detailProblemIndex;
+      wait(intervalMs + (leavesFirstPiece ? FIRST_PIECE_SETTLE_MS : 0), () =>
         followThenStamp(nextSlot),
       );
     }
@@ -280,7 +333,11 @@ function runZukanStamps(
   function followThenStamp(slot: number) {
     const slotIndices = slots[slot] ?? [];
     const next = findSquaresSpan(scroller, slotIndices);
-    const rest = findSquaresSpan(scroller, [slotIndices[0] ?? 0, lastIndex]);
+    const restIndices = slots.slice(slot).flat();
+    const rest = findSquaresSpan(scroller, [
+      Math.min(...restIndices),
+      Math.max(...restIndices),
+    ]);
     const top =
       followsScroll && next && rest
         ? findZukanFollowScrollTop(
@@ -316,11 +373,13 @@ function runZukanStamps(
       Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLOP_PX
     ) {
       onSkippedByTap(event.target);
-      end();
+      skipToEnd();
     }
+    endIfReleased();
   }
   function handlePointerCancel(event: PointerEvent) {
     pointerStarts.delete(event.pointerId);
+    endIfReleased();
   }
   function stopFollowingScroll() {
     followsScroll = false;
@@ -330,7 +389,7 @@ function runZukanStamps(
     ["pointerup", handlePointerUp],
     ["pointercancel", handlePointerCancel],
     ["wheel", stopFollowingScroll],
-    ["keydown", end],
+    ["keydown", skipToEnd],
   ] as const;
 
   function stop() {
@@ -357,14 +416,20 @@ function runZukanStamps(
       stampSlot(0);
     }
   }
-  wait(slotStartMs[0] ?? 0, () => {
+  const firstSquare = findSquare(scroller, indices[0] ?? 0);
+  // 運ばれてきたピースが上で待っているマスは、間を置かずに落とす。
+  const isCarriedIn = firstSquare !== null && isZukanPieceHeldOver(firstSquare);
+  wait(isCarriedIn ? 0 : (slotStartMs[0] ?? 0), () => {
     isHeld = true;
     startWhenReady();
   });
-  scrollThen(findChangesScrollTop(scroller, indices), () => {
-    isScrolled = true;
-    startWhenReady();
-  });
+  scrollThen(
+    findChangesScrollTop(scroller, listZukanFirstShownIndices(indices)),
+    () => {
+      isScrolled = true;
+      startWhenReady();
+    },
+  );
 
   return stop;
 }
@@ -372,7 +437,8 @@ function runZukanStamps(
 type ZukanChangeRevealOptions = {
   difficulty: DifficultyLevel | null;
   appearance: ZukanChangeAppearance;
-  changeIndices: readonly number[];
+  changeIndicesInStampOrder: readonly number[];
+  detailProblemIndex: number | null;
   scrollerRef: RefObject<HTMLElement | null>;
   isClickThroughTarget: (target: EventTarget | null) => boolean;
   onShown: (
@@ -384,7 +450,8 @@ type ZukanChangeRevealOptions = {
 export function useZukanChangeReveal(
   options: ZukanChangeRevealOptions,
 ): ZukanStampProgress {
-  const { difficulty, appearance, changeIndices, scrollerRef } = options;
+  const { difficulty, appearance, changeIndicesInStampOrder, scrollerRef } =
+    options;
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const latest = useRef(options);
   const stopSuppressingClick = useRef(cancelNothing);
@@ -407,23 +474,22 @@ export function useZukanChangeReveal(
     [],
   );
 
-  const changeCount = changeIndices.length;
+  const changeCount = changeIndicesInStampOrder.length;
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (difficulty === null || scroller === null || changeCount === 0) {
       return;
     }
     const revealingDifficulty = difficulty;
-    const indices = latest.current.changeIndices;
+    const { changeIndicesInStampOrder: indices, detailProblemIndex } =
+      latest.current;
     function notifyShown() {
       latest.current.onShown(revealingDifficulty, appearance);
     }
 
     if (appearance === "marked") {
-      const top = findChangesScrollTop(scroller, indices);
-      if (top !== null) {
-        scroller.scrollTo?.({ top });
-      }
+      jumpToSquares(scroller, indices);
+      scrollToDetailSquare(scroller, detailProblemIndex);
       notifyShown();
       return;
     }
@@ -443,7 +509,7 @@ export function useZukanChangeReveal(
       target: HTMLElement,
       stampIndices: typeof indices,
     ): () => void {
-      return runZukanStamps(target, stampIndices, {
+      return runZukanStamps(target, stampIndices, detailProblemIndex, {
         onProgress(next) {
           setProgress({ ...next, difficulty: revealingDifficulty });
         },

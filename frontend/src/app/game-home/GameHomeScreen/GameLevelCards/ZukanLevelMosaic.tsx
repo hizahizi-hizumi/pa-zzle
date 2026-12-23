@@ -28,13 +28,15 @@ function ZukanLevelMosaicContent({
       data-level-mosaic=""
       viewBox={`0 0 ${columnCount} ${rowCount}`}
       preserveAspectRatio="none"
-      className="block aspect-2/1 w-full"
+      // 開いていないレベルは濃い縁の上に並ぶので、空き枠を縁より少し明るいだけにし、解いたピースの色を浮かせる。
+      className="block aspect-2/1 w-full group-data-[state=inactive]/level:[&>[data-status=untouched]]:text-white/16"
     >
       {zukanProblemStatusOrder.map((status) => {
         const path = paths.get(status);
         return path === undefined ? null : (
           <path
             key={status}
+            data-status={status}
             d={path}
             fill="currentColor"
             className={getZukanProblemStatusColorClassName(status)}

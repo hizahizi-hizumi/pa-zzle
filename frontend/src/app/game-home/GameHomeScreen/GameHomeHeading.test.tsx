@@ -38,16 +38,16 @@ describe("GameHomeHeading", () => {
     );
   }
 
-  describe("色と動きのあるピクトグラムを持つゲームの場合", () => {
+  describe("色のあるピクトグラムを持つゲームの場合", () => {
     beforeEach(() => {
       renderHeading(pictogramShowcaseSvg);
     });
 
-    test("色と動きのあるピクトグラムを、動きを再生する姿で見せること", () => {
+    test("色のあるピクトグラムを、動かさずに見せること", () => {
       const showcase = screen.getByTestId("showcase");
       const mono = screen.queryByTestId("mono");
 
-      expect(showcase.closest('[data-pictogram-motion="play"]')).not.toBeNull();
+      expect(showcase.closest("[data-pictogram-motion]")).toBeNull();
       expect(mono).toBeNull();
     });
 
@@ -64,7 +64,7 @@ describe("GameHomeHeading", () => {
     });
   });
 
-  describe("色と動きのあるピクトグラムを持たないゲームの場合", () => {
+  describe("色のあるピクトグラムを持たないゲームの場合", () => {
     beforeEach(() => {
       renderHeading(undefined);
     });

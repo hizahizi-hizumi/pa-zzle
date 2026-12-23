@@ -37,7 +37,7 @@
 /*
  * ホームからゲームのホームへ。額に寄る。額は消えず、画面いっぱい近くまで大きくなって、ゲームのホームの盤を囲む額になる。
  * 額の中の台紙は、ゲームのホームの台紙と同じ列の数・同じピースの形で描いてあり、寄り切った所でピースどうしが重なってから替わる。
- * 台紙に載っていたピクトグラムと、額の下の題名は、台紙から離れて見出しへ移る。
+ * 額に添えた銘板は、額から離れて見出しへ移る。
  * ゲームのホームからホームへは、その逆に引く。
  * 台紙の寄り方（位置と倍率）と見せる範囲は、台紙どうしが重なる所として、画面を持つ側が変数で渡す。
  */
@@ -65,42 +65,96 @@
 :root[data-screen-transition]::view-transition-group(screen-frame) {
   z-index: 1;
   box-sizing: border-box;
-  border: var(--border-width-frame) solid var(--color-frame-edge);
+  border: var(--border-width-frame) solid;
+  border-color: var(--frame-edge-sides);
+  box-shadow: var(--shadow-frame);
 }
 :root[data-screen-transition]::view-transition-old(screen-frame),
 :root[data-screen-transition]::view-transition-new(screen-frame) {
+  /* 写しは縁を含むので、縁を描いた箱の外側に合わせる。 */
+  inset: calc(-1 * var(--border-width-frame));
+  width: calc(100% + 2 * var(--border-width-frame));
+  height: calc(100% + 2 * var(--border-width-frame));
   animation: none;
+  mix-blend-mode: normal;
   opacity: 0;
+}
+/* 台紙を囲む窓の縁は額の写しにだけあるので、離れる・着く間だけ写しを見せ、縁が急に消えたり出たりしないようにする。 */
+:root[data-screen-transition="enter-game"]::view-transition-old(screen-frame) {
+  animation: screen-fade-out var(--duration-fast) var(--ease-exit) both;
+  opacity: 1;
+}
+:root[data-screen-transition="leave-game"]::view-transition-new(screen-frame) {
+  opacity: 1;
+  animation: screen-fade-in var(--duration-normal) var(--ease-enter)
+    calc(var(--screen-transition-leave-game) - var(--duration-normal)) both;
+}
+/* 銘板だけが離れていく。額の上下の広い縁は額に残し、寄るにつれて、ゲームのホームの額の上下の縁の太さに変える。 */
+:root[data-screen-transition]::view-transition-image-pair(screen-frame) {
+  background-color: var(--color-frame-mat);
+  background-image:
+    linear-gradient(var(--frame-rail-face), var(--frame-rail-face)),
+    linear-gradient(var(--frame-rail-face), var(--frame-rail-face));
+  background-position: bottom, top;
+  background-repeat: no-repeat;
+  background-size:
+    100% var(--screen-frame-foot, 0px),
+    100% var(--screen-frame-head, 0px);
 }
 :root[data-screen-transition="enter-game"]::view-transition-image-pair(
   screen-frame
 ) {
-  animation: screen-frame-mat-out var(--screen-transition-enter-game) linear
-    both;
+  animation:
+    screen-frame-mat-out var(--screen-transition-enter-game) linear both,
+    screen-frame-rail
+    calc(var(--screen-transition-enter-game) * var(--screen-zoom-end))
+    var(--screen-transition-ease) both;
 }
 :root[data-screen-transition="leave-game"]::view-transition-image-pair(
   screen-frame
 ) {
-  animation: screen-frame-mat-in var(--screen-transition-leave-game) linear both;
+  animation:
+    screen-frame-mat-in var(--screen-transition-leave-game) linear both,
+    screen-frame-rail-in
+    calc(
+      var(--screen-transition-leave-game) *
+      (1 - var(--screen-zoom-out-from))
+    )
+    var(--screen-transition-ease)
+    calc(var(--screen-transition-leave-game) * var(--screen-zoom-out-from)) both;
+}
+@keyframes screen-frame-rail {
+  from {
+    background-size:
+      100% var(--screen-frame-rail, 0px),
+      100% 0px;
+  }
+}
+@keyframes screen-frame-rail-in {
+  to {
+    background-size:
+      100% var(--screen-frame-rail, 0px),
+      100% 0px;
+  }
 }
 @keyframes screen-frame-mat-out {
   from,
   60% {
-    background-color: var(--color-frame-mat);
+    opacity: 1;
   }
   75%,
   to {
-    background-color: transparent;
+    opacity: 0;
   }
 }
 @keyframes screen-frame-mat-in {
   from,
   25% {
-    background-color: transparent;
+    opacity: 0;
   }
   45%,
   to {
-    background-color: var(--color-frame-mat);
+    opacity: 1;
   }
 }
 
@@ -108,19 +162,11 @@
 :root[data-screen-transition="leave-game"] [data-screen-shared="surface"] {
   view-transition-name: screen-surface;
 }
-:root[data-screen-transition="enter-game"] [data-screen-shared="grooves"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="grooves"] {
-  view-transition-name: screen-grooves;
+:root[data-screen-transition="enter-game"] [data-screen-shared="nameplate"],
+:root[data-screen-transition="leave-game"] [data-screen-shared="nameplate"] {
+  view-transition-name: screen-nameplate;
 }
-:root[data-screen-transition="enter-game"] [data-screen-shared="pictogram"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="pictogram"] {
-  view-transition-name: screen-pictogram;
-}
-:root[data-screen-transition="enter-game"] [data-screen-shared="title"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="title"] {
-  view-transition-name: screen-title;
-}
-/* ピクトグラムと題名は、額と同じ間に運ぶ。 */
+/* 銘板は、額と同じ間に運ぶ。 */
 :root[data-screen-transition="enter-game"]::view-transition-group(*) {
   animation-duration: calc(
     var(--screen-transition-enter-game) *
@@ -142,56 +188,23 @@
 :root[data-screen-transition]::view-transition-group(screen-surface) {
   z-index: 2;
 }
-:root[data-screen-transition]::view-transition-group(screen-pictogram),
-:root[data-screen-transition]::view-transition-group(screen-title) {
+:root[data-screen-transition]::view-transition-group(screen-nameplate) {
   z-index: 3;
 }
-:root[data-screen-transition]::view-transition-group(screen-grooves) {
-  z-index: 4;
-}
-:root[data-screen-transition]::view-transition-old(screen-pictogram),
-:root[data-screen-transition]::view-transition-new(screen-pictogram),
-:root[data-screen-transition]::view-transition-old(screen-title),
-:root[data-screen-transition]::view-transition-new(screen-title) {
+/* 銘板は、額と見出しで大きさと左の余白が違う。縁が二重に見えないよう、どちらも運ぶ箱に合わせて伸ばしながら替える。 */
+:root[data-screen-transition]::view-transition-old(screen-nameplate),
+:root[data-screen-transition]::view-transition-new(screen-nameplate) {
   width: 100%;
   height: 100%;
-  animation: none;
-  mix-blend-mode: normal;
-  object-fit: contain;
-  object-position: left center;
+  animation-duration: var(--duration-normal);
+  object-fit: fill;
 }
-/* 小さい側の写しを引き伸ばすとぼやけるため、大きい側だけを運ぶ。 */
-:root[data-screen-transition="enter-game"]::view-transition-new(
-  screen-pictogram
-),
 :root[data-screen-transition="leave-game"]::view-transition-old(
-  screen-pictogram
+  screen-nameplate
+),
+:root[data-screen-transition="leave-game"]::view-transition-new(
+  screen-nameplate
 ) {
-  opacity: 0;
-}
-/*
- * 題名は、パズル選択と見出しで字の大きさ・太さ・詰めが違い、運んできた絵と本物の字が重ならない。
- * 着いた瞬間に入れ替えると字が跳ぶので、運びながら、着く先の字へ替えていく。
- */
-:root[data-screen-transition="enter-game"]::view-transition-old(screen-title),
-:root[data-screen-transition="leave-game"]::view-transition-old(screen-title) {
-  animation: screen-fade-out
-    calc(var(--screen-transition-enter-game) * var(--screen-zoom-end) * 0.7)
-    linear both;
-}
-:root[data-screen-transition="enter-game"]::view-transition-new(screen-title),
-:root[data-screen-transition="leave-game"]::view-transition-new(screen-title) {
-  animation: screen-fade-in
-    calc(var(--screen-transition-enter-game) * var(--screen-zoom-end) * 0.7)
-    linear both;
-}
-:root[data-screen-transition="leave-game"]::view-transition-old(screen-title),
-:root[data-screen-transition="leave-game"]::view-transition-new(screen-title) {
-  animation-duration: calc(
-    var(--screen-transition-leave-game) *
-    (1 - var(--screen-zoom-out-from)) *
-    0.7
-  );
   animation-delay: calc(
     var(--screen-transition-leave-game) *
     var(--screen-zoom-out-from)
@@ -199,10 +212,8 @@
 }
 /* 画面と同じ左上を拡大の原点にするため、画面内の位置を打ち消す。 */
 :root[data-screen-transition="enter-game"]::view-transition-old(screen-surface),
-:root[data-screen-transition="enter-game"]::view-transition-old(screen-grooves),
-:root[data-screen-transition="leave-game"]::view-transition-new(screen-surface),
 :root[data-screen-transition="leave-game"]::view-transition-new(
-  screen-grooves
+  screen-surface
 ) {
   transform-origin: calc(-1 * var(--screen-sheet-left, 0px))
     calc(-1 * var(--screen-sheet-top, 0px));
@@ -220,51 +231,6 @@
   animation: screen-sheet-zoom-out var(--screen-transition-leave-game) linear
     both;
 }
-/*
- * ピクトグラムの上に通した溝。台紙と一緒に動かし、ピクトグラムが台紙から離れていく間に引く。
- * 戻るときは、ピクトグラムが台紙へ重なる頃に通す。押した瞬間・着いた瞬間に、溝をぱっと消したり出したりしない。
- */
-:root[data-screen-transition="enter-game"]::view-transition-old(
-  screen-grooves
-) {
-  animation: screen-grooves-zoom var(--screen-transition-enter-game)
-    var(--screen-transition-ease) both;
-}
-:root[data-screen-transition="leave-game"]::view-transition-new(
-  screen-grooves
-) {
-  animation: screen-grooves-zoom-out var(--screen-transition-leave-game) linear
-    both;
-}
-@keyframes screen-grooves-zoom {
-  from {
-    opacity: 1;
-  }
-  25% {
-    opacity: 0;
-  }
-  75%,
-  to {
-    transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
-      scale(var(--screen-zoom-scale, 1.2));
-    opacity: 0;
-  }
-}
-@keyframes screen-grooves-zoom-out {
-  from,
-  25% {
-    transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
-      scale(var(--screen-zoom-scale, 1.2));
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.25, 0.1, 0.1, 1);
-  }
-  75% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes screen-sheet-zoom {
   75% {
     transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
@@ -280,18 +246,12 @@
 /* 絵と一緒に切り抜きの大きさを変えると額の動きとずれるため、動かない箱の側で切る。 */
 :root[data-screen-transition="enter-game"]::view-transition-group(
   screen-surface
-),
-:root[data-screen-transition="enter-game"]::view-transition-group(
-  screen-grooves
 ) {
   animation: screen-sheet-clip var(--screen-transition-enter-game)
     var(--screen-transition-ease) both;
 }
 :root[data-screen-transition="leave-game"]::view-transition-group(
   screen-surface
-),
-:root[data-screen-transition="leave-game"]::view-transition-group(
-  screen-grooves
 ) {
   animation: screen-sheet-clip-out var(--screen-transition-leave-game) linear
     both;
@@ -344,21 +304,7 @@
     animation-timing-function: cubic-bezier(0.25, 0.1, 0.1, 1);
   }
 }
-/* 見出しにピクトグラムを出さない幅では、運ぶ先や運ぶ元が無い。その場に残さず、引いて、着く頃に浮かべる。 */
-:root[data-screen-transition]::view-transition-old(
-  screen-pictogram
-):only-child {
-  animation: screen-fade-out var(--duration-normal) var(--ease-exit) both;
-  opacity: 1;
-}
-:root[data-screen-transition]::view-transition-new(
-  screen-pictogram
-):only-child {
-  animation: screen-fade-in var(--duration-normal) var(--ease-enter)
-    calc(var(--screen-transition-leave-game) - var(--duration-normal)) both;
-  opacity: 1;
-}
-/* 台紙のほかの表示は、題名が見出しへ着く頃に浮かべる。 */
+/* 台紙のほかの表示は、銘板が見出しへ着く頃に浮かべる。 */
 :root[data-screen-transition="enter-game"][data-screen-arrived]
 [data-screen-content] {
   animation: screen-fade-in var(--duration-normal) var(--ease-enter)

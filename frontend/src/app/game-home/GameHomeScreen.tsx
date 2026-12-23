@@ -10,6 +10,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import "@/app/game-home/GameHomeScreen.css";
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
 import {
   GameHomeMenu,
@@ -42,6 +43,7 @@ import {
   type ZukanChangeStage,
 } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import type { ZukanFilterFeatureAxis } from "@/app/game-home/GameHomeScreen/zukan-filter-appearance";
+import { countZukanLevelMosaicColumns } from "@/app/game-home/GameHomeScreen/zukan-level-mosaic";
 import { playZukanPlayEntry } from "@/app/game-home/GameHomeScreen/zukan-play-entry";
 import { openGameGuide } from "@/app/navigation/game-guide-navigation";
 import { playPlayStartSound } from "@/components/app-decision-sound";
@@ -55,7 +57,6 @@ import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
 import { getZukanNumberDigitCount } from "@/features/zukan/ui/zukan-number-format";
 import { getZukanPiecePath } from "@/features/zukan/ui/zukan-piece-shape";
-import { countZukanSheetColumns } from "@/features/zukan/ui/zukan-sheet-layout";
 import {
   countZukanProblemsByStatus,
   type GameZukan,
@@ -176,18 +177,21 @@ function listShownStatuses(
   );
 }
 
-const INITIAL_SHEET_WIDTH_PX = 320;
-
 /**
  * 高さが分かる前の詳細が台紙を覆う高さの見込み（px）。
- * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="lg"` のボタンの 2.5rem と、上の余白の `mt-2`）を引いた値。
+ * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="frame-rail"` のボタンの 2.5rem と、`.game-home__play-random` の上下の余白 16px）を引いた値。
  */
-const PENDING_DETAIL_COVER_HEIGHT_PX = 80;
+const PENDING_DETAIL_COVER_HEIGHT_PX = 72;
 
-function getOuterHeight(row: HTMLElement | null): number {
-  return row === null
-    ? 0
-    : row.offsetHeight + Number.parseFloat(getComputedStyle(row).marginTop);
+/** `row` が `sheet` より下にあるときだけ、その高さを返す。横向きのスマートフォンと広い画面では、台紙の下に置かない。 */
+function getHeightBelowSheet(
+  row: HTMLElement | null,
+  sheet: HTMLElement | null,
+): number {
+  if (row === null || sheet === null) return 0;
+  const isBelow =
+    row.getBoundingClientRect().top >= sheet.getBoundingClientRect().bottom - 1;
+  return isBelow ? row.offsetHeight : 0;
 }
 
 function findSquareElement(
@@ -247,13 +251,21 @@ function findProblemKey(
 
 type LevelRevealStatus = "marked" | "done";
 
+/** 変化を見せる順に、問題の位置を並べる。選んで開いた問題は、その上へ運ばれてきたピースを待たせないよう、先に見せる。 */
 function listChangeIndices(
   problems: readonly ZukanProblem[],
   changes: ReadonlyMap<ProblemId, ZukanProblemChange>,
+  initialSelectedProblemId: ProblemId | null,
 ): number[] {
-  return problems.flatMap(({ problemId }, index) =>
+  const indices = problems.flatMap(({ problemId }, index) =>
     changes.has(problemId) ? [index] : [],
   );
+  const first = indices.find(
+    (index) => problems[index]?.problemId === initialSelectedProblemId,
+  );
+  return first === undefined
+    ? indices
+    : [first, ...indices.filter((index) => index !== first)];
 }
 
 function getStampStage(
@@ -269,12 +281,12 @@ function getStampStage(
 
 function listChangeStages(
   problems: readonly ZukanProblem[],
-  changeIndices: readonly number[],
+  changeIndicesInStampOrder: readonly number[],
   appearance: ZukanChangeAppearance,
   progress: ZukanStampProgress,
 ): ReadonlyMap<ProblemId, ZukanChangeStage> {
   return new Map(
-    changeIndices.flatMap((index, order) => {
+    changeIndicesInStampOrder.flatMap((index, order) => {
       const problem = problems[index];
       return problem === undefined
         ? []
@@ -386,9 +398,9 @@ export function GameHomeScreen({
   const [detailOverlayHeight, setDetailOverlayHeight] = useState<number | null>(
     null,
   );
-  const [isEnteringPlay, setIsEnteringPlay] = useState(false);
-  // 台紙を描いて幅が分かるまでは、狭い画面の台紙に近い幅で縮図を並べる。
-  const [sheetWidthPx, setSheetWidthPx] = useState(INITIAL_SHEET_WIDTH_PX);
+  const [enteringProblemId, setEnteringProblemId] = useState<ProblemId | null>(
+    null,
+  );
   const screenRef = useRef<HTMLDivElement>(null);
   const cancelPlayEntryRef = useRef<(() => void) | null>(null);
   const playRandomRowRef = useRef<HTMLDivElement>(null);
@@ -454,12 +466,22 @@ export function GameHomeScreen({
     prefersReducedMotion || openRevealStatus === "marked"
       ? "marked"
       : "animated";
-  const changeIndices = useMemo(
+  const changeIndicesInStampOrder = useMemo(
     () =>
       openChanges === undefined
         ? []
-        : listChangeIndices(openProblems, openChanges),
-    [openProblems, openChanges],
+        : listChangeIndices(
+            openProblems,
+            openChanges,
+            initialSelectedKey?.problemId ?? null,
+          ),
+    [openProblems, openChanges, initialSelectedKey],
+  );
+
+  const detailProblemIndex = openProblems.findIndex(
+    ({ problemId }) =>
+      selectedKey?.difficulty === openDifficulty &&
+      selectedKey.problemId === problemId,
   );
 
   function finishLevelReveal(
@@ -478,7 +500,8 @@ export function GameHomeScreen({
         ? openDifficulty
         : null,
     appearance: openAppearance,
-    changeIndices,
+    changeIndicesInStampOrder,
+    detailProblemIndex: detailProblemIndex === -1 ? null : detailProblemIndex,
     scrollerRef,
     // 印を押す演出を飛ばす操作でも、見出しのボタンやランダム開始はそのまま開けるようにする。
     isClickThroughTarget(target) {
@@ -502,11 +525,17 @@ export function GameHomeScreen({
         ? undefined
         : listChangeStages(
             openProblems,
-            changeIndices,
+            changeIndicesInStampOrder,
             openAppearance,
             stampProgress,
           ),
-    [openProblems, openChanges, changeIndices, openAppearance, stampProgress],
+    [
+      openProblems,
+      openChanges,
+      changeIndicesInStampOrder,
+      openAppearance,
+      stampProgress,
+    ],
   );
   const pendingChanges = listPendingChanges(openChanges, changeStages);
 
@@ -555,7 +584,7 @@ export function GameHomeScreen({
       shownStatuses: isOpen
         ? openShownStatuses
         : (restingLevelStatuses.get(difficulty) ?? noStatuses),
-      columnCount: countZukanSheetColumns(sheetWidthPx, problems.length),
+      columnCount: countZukanLevelMosaicColumns(problems.length),
       hasUnseenChanges,
     };
   });
@@ -715,7 +744,7 @@ export function GameHomeScreen({
       onPlayProblem(problem);
       return;
     }
-    setIsEnteringPlay(true);
+    setEnteringProblemId(problem.problemId);
     cancelPlayEntryRef.current = playZukanPlayEntry({
       square,
       scroller,
@@ -758,7 +787,11 @@ export function GameHomeScreen({
   function handleDetailOverlayHeightChange(height: number) {
     // 重ねた詳細は「ランダムに遊ぶ」の行も覆うので、台紙を覆う高さからその行の分を除く。
     setDetailOverlayHeight(
-      Math.max(height - getOuterHeight(playRandomRowRef.current), 0),
+      Math.max(
+        height -
+          getHeightBelowSheet(playRandomRowRef.current, scrollerRef.current),
+        0,
+      ),
     );
   }
 
@@ -771,131 +804,143 @@ export function GameHomeScreen({
       />
       <div
         ref={screenRef}
-        inert={isEnteringPlay}
-        className="flex min-h-0 flex-1 animate-in flex-col px-4 pt-1 duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none sm:px-6 sm:pt-3 lg:pb-6"
+        inert={enteringProblemId !== null}
+        className="game-home flex min-h-0 flex-1 animate-in flex-col duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none"
       >
-        <GameHomeHeading
-          gameId={gameId}
-          gameTitle={gameTitle}
-          pictogramSvg={pictogramSvg}
-          pictogramShowcaseSvg={pictogramShowcaseSvg}
-          shownSolvedCount={shownSolvedCount}
-          problemCount={zukan.problemCount}
-          titleRef={titleRef}
-          actionsRef={headerActionsRef}
-        >
-          <GameHomeMenu
-            buttonRef={menuButtonRef}
-            filterConditionCount={filterConditionCount}
-            onChoose={handleMenuChoice}
+        <div className="game-home__frame flex min-h-0 flex-1 flex-col">
+          <div
+            aria-hidden="true"
+            data-screen-shared="frame"
+            className="game-home__frame-edge"
           />
-        </GameHomeHeading>
-        <ZukanLegend
-          open={openLayer === "legend"}
-          onOpenChange={(open) => changeLayerOpen("legend", open)}
-          anchorRef={menuButtonRef}
-        />
-        <ZukanFilter
-          conditions={filterConditions}
-          matchedCount={arrangement.matchedCount}
-          featureAxes={listFilterFeatureAxes(levelFeatures, featureAxes)}
-          performanceAxes={performanceAxes}
-          optionCounts={filterOptionCounts}
-          unfilteredOptionCounts={unfilteredOptionCounts}
-          open={isFilterOpen}
-          onOpenChange={handleFilterOpenChange}
-          anchorRef={menuButtonRef}
-          onConditionsChange={handleFilterConditionsChange}
-        />
-        <GameHomePerformance
-          allRecords={records}
-          playRecordDisplay={playRecordDisplay}
-          difficulty={openDifficulty}
-          open={openLayer === "performance"}
-          onOpenChange={(open) => changeLayerOpen("performance", open)}
-          anchorRef={menuButtonRef}
-        />
-
-        <Tabs
-          value={openDifficulty}
-          onValueChange={handleLevelChange}
-          // 矢印キーで選ぶと通り過ぎたレベルの台紙を開いて変化を見せ終えるので、矢印キーではフォーカスだけを動かし、押したときと Enter・Space で選ぶ。
-          activationMode="manual"
-          className="mt-2 min-h-0 flex-1 sm:mt-3"
-        >
-          <GameLevelCards levels={levelCards} />
-
-          {}
-          <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8">
-            <div
-              aria-hidden="true"
-              className="col-start-1 row-span-2 row-start-1 bg-background lg:row-span-3 lg:row-start-1"
+          <GameHomeHeading
+            gameId={gameId}
+            gameTitle={gameTitle}
+            pictogramSvg={pictogramSvg}
+            pictogramShowcaseSvg={pictogramShowcaseSvg}
+            shownSolvedCount={shownSolvedCount}
+            problemCount={zukan.problemCount}
+            titleRef={titleRef}
+            actionsRef={headerActionsRef}
+          >
+            <GameHomeMenu
+              buttonRef={menuButtonRef}
+              filterConditionCount={filterConditionCount}
+              onChoose={handleMenuChoice}
             />
-            {/* 額の縁は盤の外側へ出し、盤の中の並びを変えない。 */}
+          </GameHomeHeading>
+          <ZukanLegend
+            open={openLayer === "legend"}
+            onOpenChange={(open) => changeLayerOpen("legend", open)}
+            anchorRef={menuButtonRef}
+          />
+          <ZukanFilter
+            conditions={filterConditions}
+            matchedCount={arrangement.matchedCount}
+            featureAxes={listFilterFeatureAxes(levelFeatures, featureAxes)}
+            performanceAxes={performanceAxes}
+            optionCounts={filterOptionCounts}
+            unfilteredOptionCounts={unfilteredOptionCounts}
+            open={isFilterOpen}
+            onOpenChange={handleFilterOpenChange}
+            anchorRef={menuButtonRef}
+            onConditionsChange={handleFilterConditionsChange}
+          />
+          <GameHomePerformance
+            allRecords={records}
+            playRecordDisplay={playRecordDisplay}
+            difficulty={openDifficulty}
+            open={openLayer === "performance"}
+            onOpenChange={(open) => changeLayerOpen("performance", open)}
+            anchorRef={menuButtonRef}
+          />
+
+          <Tabs
+            value={openDifficulty}
+            onValueChange={handleLevelChange}
+            // 矢印キーで選ぶと通り過ぎたレベルの台紙を開いて変化を見せ終えるので、矢印キーではフォーカスだけを動かし、押したときと Enter・Space で選ぶ。
+            activationMode="manual"
+            className="mt-1 min-h-0 flex-1 gap-0"
+          >
+            <GameLevelCards levels={levelCards} />
+
+            {}
             <div
-              aria-hidden="true"
-              data-screen-shared="frame"
-              className="pointer-events-none col-start-1 row-span-2 row-start-1 -m-(--border-width-frame) border-(length:--border-width-frame) border-frame-edge lg:row-span-3 lg:row-start-1"
-            />
-            {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
+              data-frame-board=""
+              className="game-home__board relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8"
+            >
+              {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
               状態ごとの数がレベルによって2行に折り返す狭い画面では、レベルを切り替えても台紙が動かないよう、常に2行分を取っておく。 */}
-            <div
-              data-screen-content=""
-              className="col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4"
-            >
-              <ZukanProblemStatusCounts counts={openStatusCounts} />
-              <ZukanMatchedCount
-                matchedCount={isFiltering ? arrangement.matchedCount : null}
-                problemCount={openProblems.length}
-              />
-            </div>
-            <TabsContent
-              value={openDifficulty}
-              // 台紙のマスへ Tab で入れるので、見えない囲みを Tab の止まり先にしない。
-              tabIndex={-1}
-              className="col-start-1 row-start-2 flex min-h-0 flex-col px-2 sm:px-3 lg:row-span-3 lg:row-start-1"
-            >
-              <ZukanProblemSheet
-                difficulty={openDifficulty}
-                problemsInNumberOrder={openProblems}
-                arrangedProblems={arrangement.problems}
-                matchedCount={isFiltering ? arrangement.matchedCount : null}
+              <div
+                data-screen-content=""
+                className="col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4"
+              >
+                <ZukanProblemStatusCounts counts={openStatusCounts} />
+                <ZukanMatchedCount
+                  matchedCount={isFiltering ? arrangement.matchedCount : null}
+                  problemCount={openProblems.length}
+                />
+              </div>
+              <TabsContent
+                value={openDifficulty}
+                // 台紙のマスへ Tab で入れるので、見えない囲みを Tab の止まり先にしない。
+                tabIndex={-1}
+                className="col-start-1 row-start-2 flex min-h-0 flex-col px-2 sm:px-3 lg:row-span-3 lg:row-start-1"
+              >
+                <ZukanProblemSheet
+                  difficulty={openDifficulty}
+                  problemsInNumberOrder={openProblems}
+                  arrangedProblems={arrangement.problems}
+                  shownStatusesInNumberOrder={openShownStatuses}
+                  matchedCount={isFiltering ? arrangement.matchedCount : null}
+                  numberDigitCount={numberDigitCount}
+                  selectedProblemId={selected?.problem.problemId ?? null}
+                  enteringProblemId={enteringProblemId}
+                  changes={openChanges}
+                  changeStages={changeStages}
+                  scrollerRef={scrollerRef}
+                  coveredBottomHeight={sheetCoveredBottomHeight}
+                  onSelect={handleSelect}
+                  onDeselect={handleDeselect}
+                />
+              </TabsContent>
+              <div
+                ref={playRandomRowRef}
+                data-screen-content=""
+                data-frame-foot=""
+                data-frame-surface=""
+                className="game-home__play-random col-start-1 row-start-3 grid lg:col-start-2 lg:row-start-1"
+              >
+                <Button
+                  ref={playRandomRef}
+                  variant="frame-rail"
+                  size="frame-rail"
+                  onClick={handlePlayRandom}
+                >
+                  <Shuffle aria-hidden="true" />
+                  ランダムに遊ぶ
+                </Button>
+              </div>
+              <ZukanProblemDetail
+                ref={detailRef}
+                coveredSheetScrollerRef={scrollerRef}
+                problem={detailProblem}
                 numberDigitCount={numberDigitCount}
-                selectedProblemId={selected?.problem.problemId ?? null}
-                changes={openChanges}
-                changeStages={changeStages}
-                scrollerRef={scrollerRef}
-                coveredBottomHeight={sheetCoveredBottomHeight}
-                onWidthChange={setSheetWidthPx}
-                onSelect={handleSelect}
-                onDeselect={handleDeselect}
+                describeProblem={describeProblem}
+                onPlay={handlePlayProblem}
+                onClose={closeDetail}
+                onOverlayHeightChange={handleDetailOverlayHeightChange}
               />
-            </TabsContent>
-            <div
-              ref={playRandomRowRef}
-              data-screen-content=""
-              className="col-start-1 row-start-3 mt-2 grid lg:col-start-2 lg:row-start-1 lg:mt-0"
-            >
-              <Button ref={playRandomRef} size="lg" onClick={handlePlayRandom}>
-                <Shuffle aria-hidden="true" />
-                ランダムに遊ぶ
-              </Button>
             </div>
-            <ZukanProblemDetail
-              ref={detailRef}
-              coveredSheetScrollerRef={scrollerRef}
-              problem={detailProblem}
-              numberDigitCount={numberDigitCount}
-              describeProblem={describeProblem}
-              onPlay={handlePlayProblem}
-              onClose={closeDetail}
-              onOverlayHeightChange={handleDetailOverlayHeightChange}
-            />
-          </div>
-        </Tabs>
+          </Tabs>
+        </div>
       </div>
     </div>
   );
 }
 
-export const _private = { listChangeStages, listPendingChanges };
+export const _private = {
+  listChangeIndices,
+  listChangeStages,
+  listPendingChanges,
+};

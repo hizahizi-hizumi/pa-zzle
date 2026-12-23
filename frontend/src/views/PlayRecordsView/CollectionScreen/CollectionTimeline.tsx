@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
 import type {
@@ -10,6 +10,7 @@ import type {
 } from "@/features/collection/collection";
 import { gameResultLevelsAscending } from "@/games/result";
 import { formatCollectionMonth } from "@/views/PlayRecordsView/CollectionScreen/format-collection-month";
+import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 const levels = gameResultLevelsAscending;
 const pageSize = 6;
@@ -86,7 +87,7 @@ export function CollectionTimeline({
           </Button>
         </div>
       </div>
-      <div className="rounded-lg bg-muted/30 px-2 py-3 sm:px-5 sm:py-4">
+      <WallLabel>
         <div className="mb-2 flex items-center justify-between gap-2">
           <Button
             size="icon-sm"
@@ -120,7 +121,7 @@ export function CollectionTimeline({
             <button
               type="button"
               key={month.key}
-              className={`min-w-0 rounded-sm py-2 font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-background text-foreground shadow-xs ring-1 ring-ring" : "text-muted-foreground hover:bg-background/60"}`}
+              className={`min-w-0 rounded-sm py-2 font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-background text-foreground ring-1 ring-ring" : "text-muted-foreground hover:bg-background/60"}`}
               aria-pressed={period === pageStart + index}
               aria-label={`${formatCollectionMonth(month)}の時点を見る`}
               onClick={() => onPeriodChange(pageStart + index)}
@@ -142,8 +143,10 @@ export function CollectionTimeline({
                 onClick={() => onGameSelect(info.id)}
                 className={`flex min-w-0 items-center justify-center rounded-sm py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring sm:justify-start sm:gap-2 sm:px-1 ${selectedId === info.id ? "ring-1 ring-ring" : "hover:bg-background"}`}
               >
-                <span className="block size-5 shrink-0 sm:size-6">
-                  <GamePictogram svg={info.pictogramSvg} />
+                <span className="block size-8 shrink-0">
+                  <GamePictogramPlate
+                    svg={info.pictogramShowcaseSvg ?? info.pictogramSvg}
+                  />
                 </span>
                 <span className="hidden truncate text-xs sm:block">
                   {info.name}
@@ -165,7 +168,7 @@ export function CollectionTimeline({
                       onGameSelect(info.id);
                       onPeriodChange(pageStart + index);
                     }}
-                    className={`relative flex h-12 min-w-0 items-end rounded-[3px] px-1 py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-background ring-1 ring-foreground/25" : "bg-background/55 hover:bg-background"} ${pageStart + index > period ? "opacity-40" : ""}`}
+                    className={`relative flex h-12 min-w-0 items-end rounded-[3px] px-1 py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-muted ring-1 ring-foreground/40" : "bg-muted hover:bg-accent"} ${pageStart + index > period ? "opacity-40" : ""}`}
                   >
                     <span className="flex h-full w-full flex-col-reverse gap-px overflow-hidden">
                       {levels.map((level) => {
@@ -187,7 +190,7 @@ export function CollectionTimeline({
             </div>
           ))}
         </div>
-      </div>
+      </WallLabel>
       {selectedInfo && selectedActivity && (
         <div
           className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-supporting"

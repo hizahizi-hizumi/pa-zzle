@@ -1,14 +1,11 @@
-import type { GameResultLevel } from "@/games/result";
-
 export const ZUKAN_PIECE_MATERIAL = {
   /** 画面の右を x、下を y、手前を z とする。 */
   lightDirection: { x: -0.42, y: -0.66, z: 0.62 },
-  faceLight: 0.06,
-  faceShade: 0.04,
-  bevelWidth: 0.024,
-  bevelLight: 0.22,
-  bevelShade: 0.13,
-  contactShadow: 0.13,
+  faceLight: 0.1,
+  faceShade: 0.06,
+  bevelWidth: 0.036,
+  bevelLight: 0.34,
+  bevelShade: 0.2,
   thickness: 0.1,
   sideDepth: 0.3,
   backDepth: 0.1,
@@ -82,42 +79,43 @@ export function listZukanPieceLayers(path: string): ZukanPieceLayer[] {
   ];
 }
 
-export type ZukanPieceGradientStop = { offset: number; color: string };
+type ZukanSheetLine = {
+  color: string;
+  width: number;
+  offset: Point;
+};
 
-function mixColor(color: string, other: string, ratio: number): string {
-  return `color-mix(in srgb, ${color}, ${other} ${Number((ratio * 100).toFixed(2))}%)`;
-}
-
-/** 面と階調を重ねるとピースごとの塗りが2つになるため、混ぜた1つの塗りにする。 */
-export function listZukanSheetPieceFaceStops(
-  color: string,
-): ZukanPieceGradientStop[] {
-  const { faceLight, faceShade } = ZUKAN_PIECE_MATERIAL;
-  return [
-    { offset: 0, color: mixColor(color, "#fff", faceLight) },
-    { offset: 0.5, color },
-    { offset: 1, color: mixColor(color, "#000", faceShade) },
-  ];
-}
-
-/** 台紙では後に並ぶ右下のピースの線が重なるため、各ピースの光の側（左上）が溝の色を決める。 */
-export function listZukanSheetPieceGrooveStops(
-  grooveColor: string,
-): ZukanPieceGradientStop[] {
-  return [
+/**
+ * 台紙に収まったピースと空き枠の線。キャンバスと SVG で同じ順に重ねる。
+ * 隣り合うマスは同じ辺をそれぞれ引くので、台紙の中の線は、この濃さが2回重なって見える。
+ */
+export const ZUKAN_SHEET_MATERIAL = {
+  boardColor: "#e4e8ea",
+  attemptedColor: "rgb(48 64 78 / 0.13)",
+  slotLines: [
     {
-      offset: 0.2,
-      color: mixColor(grooveColor, "#000", ZUKAN_PIECE_MATERIAL.contactShadow),
+      color: "rgb(255 255 255 / 0.85)",
+      width: 0.034,
+      offset: { x: 0.022, y: 0.032 },
     },
-    { offset: 0.5, color: grooveColor },
-  ];
-}
-
-export function getZukanSheetPieceFaceId(level: GameResultLevel): string {
-  return `zukan-sheet-piece-face-${level}`;
-}
-
-export const ZUKAN_SHEET_PIECE_GROOVE_ID = "zukan-sheet-piece-groove";
+    { color: "rgb(48 64 78 / 0.23)", width: 0.034, offset: { x: 0, y: 0 } },
+  ],
+  pieceShadows: [
+    { color: "rgb(25 34 42 / 0.1)", offset: { x: 0.055, y: 0.085 } },
+    { color: "rgb(25 34 42 / 0.22)", offset: { x: 0.025, y: 0.04 } },
+  ],
+  pieceSeam: {
+    color: "rgb(16 26 44 / 0.26)",
+    width: 0.024,
+    offset: { x: 0, y: 0 },
+  },
+} as const satisfies {
+  boardColor: string;
+  attemptedColor: string;
+  slotLines: readonly ZukanSheetLine[];
+  pieceShadows: readonly { color: string; offset: Point }[];
+  pieceSeam: ZukanSheetLine;
+};
 
 function escapeAttribute(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");

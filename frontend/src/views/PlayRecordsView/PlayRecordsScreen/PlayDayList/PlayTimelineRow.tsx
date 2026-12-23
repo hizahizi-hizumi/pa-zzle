@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import {
   Item,
@@ -34,11 +34,11 @@ function PlayTimelineRowContent({
     describeEntry(entry);
 
   return (
-    <Item asChild variant="outline" size="sm" className="w-full">
+    <Item asChild size="sm" className="w-full">
       <button type="button" onClick={() => onOpen(entry)}>
         <ItemMedia>
-          <span className="size-8">
-            <GamePictogram svg={pictogramSvg} />
+          <span className="size-10">
+            <GamePictogramPlate svg={pictogramSvg} />
           </span>
         </ItemMedia>
         <ItemContent className="min-w-0">

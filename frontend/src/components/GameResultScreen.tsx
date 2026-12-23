@@ -88,7 +88,8 @@ export function GameResultScreen({
       ref={screenRef}
       tabIndex={-1}
       aria-label="プレイ結果"
-      className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-y-auto bg-background outline-none"
+      className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-y-auto bg-brand outline-none"
+      data-browser-surface="self"
     >
       <BrandIdentityHeader linkToHome pinned />
       <h1 className="sr-only">プレイ結果</h1>
@@ -154,7 +155,7 @@ export function GameResultScreen({
           />
         </footer>
       </div>
-      <BrowserBottomSurface surface="brand" />
+      <BrowserBottomSurface />
     </section>
   );
 }

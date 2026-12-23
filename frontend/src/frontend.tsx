@@ -29,11 +29,13 @@ if (!root) {
 }
 
 // 書体は使われたときに読まれるため、初回表示で使わなかったウェイトは遷移先で遅れて
-// 差し替わる。切り出した UI 書体は起動時にすべて読み込みを開始する。後続の Fontsource は
+// 差し替わる。切り出した書体は起動時にすべて読み込みを開始する。後続の Fontsource は
 // 全文字分あり、まとめて読むと重いため、使われたときに読ませる。
 for (const fontFace of document.fonts) {
   if (
-    unquoteFontFamily(fontFace.family) === __PA_ZZLE_UI_FONT_SUBSET_FAMILY__
+    __PA_ZZLE_SUBSET_FONT_FAMILIES__.includes(
+      unquoteFontFamily(fontFace.family),
+    )
   ) {
     void fontFace.load();
   }

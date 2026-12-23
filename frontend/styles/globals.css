@@ -2,17 +2,23 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant on-frame (&:is([data-frame-surface] *));
+@custom-variant landscape-phone (
+  @media (max-height: 480px) and (max-width: 1023px)
+);
 
 @theme inline {
   /* 先頭はビルド時に使用文字だけを切り出したもの（vite.config.ts の uiFontSubsetFamily）。
      収録されない文字は Fontsource の M PLUS 2 が受け持つ。 */
   --font-ui:
     "M PLUS 2 Subset", "M PLUS 2", ui-sans-serif, system-ui, sans-serif;
+  /* 先頭はビルド時にゲーム名の文字だけを切り出したもの（vite.config.ts の nameplateFontSubsetFamily）。 */
+  --font-nameplate: "Zen Kaku Gothic New Subset", var(--font-ui);
   --spacing: 0.25rem;
   --border-width-normal: 1px;
   --border-width-strong: 2px;
   /* 縁を画素の境目に合わせて描けるよう、太さを 1px の倍数にする。 */
-  --border-width-frame: round(clamp(3px, 1vw, 5px), 1px);
+  --border-width-frame: round(clamp(5px, 1.5vw, 8px), 1px);
   --layer-overlay: 50;
   --duration-fast: 100ms;
   --duration-normal: 150ms;
@@ -69,14 +75,15 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
-  --color-brand-inverse-foreground: var(--brand-inverse-foreground);
-  --color-brand-inverse: var(--brand-inverse);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
   --color-brand-strong: var(--brand-strong);
   --color-brand-subtle: var(--brand-subtle);
   --color-brand: var(--brand);
   --color-frame-edge: var(--frame-edge);
   --color-frame-mat: var(--frame-mat);
+  --color-sheet-board: var(--sheet-board);
+  --color-frame-rail: var(--frame-rail-face);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -103,6 +110,7 @@
   --radius-md: 2px;
   --radius-lg: 3px;
   --shadow-raised: 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-frame: var(--frame-shadow);
   --animate-tutorial-tap: tutorial-tap 1.4s var(--ease-standard) infinite;
   --animate-tutorial-tap-ripple: tutorial-tap-ripple 1.4s var(--ease-enter)
     infinite;
@@ -222,11 +230,24 @@
   --brand-subtle: #eef1f4;
   --brand-strong: #aeb8c2;
   --brand-foreground: #27313a;
-  --brand-inverse: #27313a;
-  /* 額。パズル選択の額と、その中に入ったゲームのホームの盤を、同じ縁で囲む。 */
+  --brand-muted-foreground: #4d5961;
+  /* 額。どの画面の額も同じ縁で囲む。 */
   --frame-edge: #27313a;
-  --frame-mat: #fdfdfc;
-  --brand-inverse-foreground: #fff;
+  --frame-mat: #f8f8f6;
+  /* `ZUKAN_SHEET_MATERIAL.boardColor` と揃える。 */
+  --sheet-board: #e4e8ea;
+  /* 上・右・下・左の順。額の面が左上の光を受けて、角で留め継ぎに見えるようにする。 */
+  --frame-edge-sides: color-mix(in srgb, var(--frame-edge), #fff 17%)
+    color-mix(in srgb, var(--frame-edge), #000 12%)
+    color-mix(in srgb, var(--frame-edge), #000 26%)
+    color-mix(in srgb, var(--frame-edge), #fff 8%);
+  /* 広く取った縁の面と、その角に当たる光。 */
+  --frame-rail-face: color-mix(in srgb, var(--frame-edge), #fff 2%);
+  --frame-rail-light: color-mix(in srgb, var(--frame-edge), #fff 24%);
+  --frame-shadow:
+    inset 0 0 0 1px rgb(20 28 35 / 0.5),
+    inset 2px 3px 5px rgb(25 34 42 / 0.2),
+    1px 2px 2px rgb(25 34 42 / 0.3), 5px 9px 18px rgb(25 34 42 / 0.24);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

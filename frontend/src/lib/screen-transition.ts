@@ -93,12 +93,12 @@ export function canRunScreenTransition(): boolean {
 
 export async function runScreenTransition(
   kind: string,
-  navigate: () => Promise<void> | void,
+  navigate: (options: { flushSync: boolean }) => Promise<void> | void,
   carrier: ScreenTransitionCarrier = {},
 ): Promise<void> {
   if (isRunning) return;
   if (!canRunScreenTransition()) {
-    await navigate();
+    await navigate({ flushSync: false });
     return;
   }
 
@@ -146,13 +146,17 @@ export async function runScreenTransition(
   } catch (error) {
     // 行き来の前の動きに失敗しても、行き来そのものは止めない。
     finish();
-    await navigate();
+    await navigate({ flushSync: false });
     throw error;
   }
 
   let carried: Promise<void> | void;
   transition = document.startViewTransition(async () => {
-    await Promise.race([navigate(), wait(COMMIT_TIMEOUT_MS)]);
+    await Promise.race([
+      // 遷移先を一度に描き切ってから動かすので、分けて描かせない。
+      navigate({ flushSync: true }),
+      wait(COMMIT_TIMEOUT_MS),
+    ]);
     carried = carrier.after?.();
     root.setAttribute(ARRIVED_ATTRIBUTE, "");
   });
