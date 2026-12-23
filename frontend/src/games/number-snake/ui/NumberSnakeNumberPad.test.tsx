@@ -40,7 +40,7 @@ describe("NumberSnakeNumberPad", () => {
 
     test("まだ置いていない数字だけを小さい順に並べ、選んでいる数字を示すこと", () => {
       const buttons = within(
-        screen.getByRole("group", { name: "置く数字" }),
+        screen.getByRole("group", { name: "並んだ数字" }),
       ).getAllByRole("button");
       const pressed = screen.getAllByRole("button", { pressed: true });
 

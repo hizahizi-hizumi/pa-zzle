@@ -99,7 +99,7 @@ export function NumberSnakeNumberPad({
     <div
       ref={scrollerRef}
       role="group"
-      aria-label="置く数字"
+      aria-label="並んだ数字"
       className={cn(
         "relative flex h-14 w-full touch-pan-x select-none items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full bg-(--bead-tray) px-2 shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)] [-webkit-touch-callout:none] [scrollbar-width:none]",
         beside &&
