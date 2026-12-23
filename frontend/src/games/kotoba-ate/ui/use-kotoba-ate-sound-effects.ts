@@ -131,3 +131,28 @@ export function useKotobaAteSoundEffects(
     },
   });
 }
+
+/** 試作: 字を1つずつ返すときの音。 */
+export function playRecallSound(
+  kind: KotobaAteMark | "typed" | "changed" | "rejected" | "exhausted" | "word",
+): void {
+  if (kind === "typed") {
+    playSound(kanaTypedSounds[Math.random() < 0.5 ? 0 : 1], {
+      variation: REPEATED_SOUND_VARIATION,
+    });
+    return;
+  }
+  playSound(
+    {
+      ...revealedSounds,
+      changed: kanaChangedSound,
+      rejected: rejectedSound,
+      exhausted: exhaustedSound,
+      word: clearedChordSound,
+    }[kind],
+  );
+}
+
+export function usePrepareRecallSounds(): void {
+  usePrepareSoundEffects(kotobaAteSounds);
+}

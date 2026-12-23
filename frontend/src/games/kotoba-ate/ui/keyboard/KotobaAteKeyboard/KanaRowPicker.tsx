@@ -77,11 +77,7 @@ export function KanaRowPicker({
         ))}
         {renderHint(({ type }) => type === "every-row")}
       </div>
-      <div
-        data-ka-row
-        className="grid h-13.5 grid-cols-5"
-        style={{ columnGap: KANA_GAP }}
-      >
+      <div className="grid h-13.5 grid-cols-5" style={{ columnGap: KANA_GAP }}>
         {kotobaAteKeyColumns[selectedRowIndex]!.map((kana, position) =>
           kana === null ? null : (
             <div
