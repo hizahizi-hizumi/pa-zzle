@@ -75,6 +75,14 @@ export function ShikakuPiece({
       >
         {wrapIndex === null && (
           <>
+            {/* 中の溝を赤くして、隣の赤い四角とは濃い切り口だけで分かれて見えるようにする。 */}
+            <rect
+              className="fill-(--chocolate-violated-groove)"
+              x={rectangle.left * CELL_UNIT}
+              y={rectangle.top * CELL_UNIT}
+              width={rectangle.width * CELL_UNIT}
+              height={rectangle.height * CELL_UNIT}
+            />
             <ShikakuBlocks
               cells={listShikakuRectangleCellIndices(board, rectangle).map(
                 (cellIndex) => getShikakuCellPosition(board, cellIndex),

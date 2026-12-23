@@ -15,6 +15,7 @@ export const chocolateColors = {
   "violated-left": "#db5144",
   "violated-right": "#a3261c",
   "violated-bottom": "#8a1e16",
+  "violated-groove": "#a3261c",
   "violated-clue": "#ffffff",
   "wrap-clue": "#2a140b",
   "draft-line": "#ffffff",
