@@ -146,7 +146,7 @@ export function isPackingPuzzleExampleSolved(
 
 const obstacleReasons: Record<PackingPuzzleObstacle, string> = {
   outside: "枠からはみ出す",
-  "closed-cell": "チョコに重なる",
+  "closed-cell": "丸いクッキーに重なる",
   piece: "ピースに重なる",
 };
 

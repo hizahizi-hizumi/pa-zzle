@@ -21,7 +21,7 @@ import {
   turnRuleExamples,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 
-const [openGap, chocolateGap] = placementRuleExamples;
+const [openGap, roundCookieGap] = placementRuleExamples;
 const [turnedGap, flippedGap] = turnRuleExamples;
 const tap: PackingPuzzleAction = { type: "tap", pieceIndex: 0 };
 
@@ -82,13 +82,15 @@ describe("getPackingPuzzleExampleHint", () => {
   });
 
   test("置けない所で離すと、盤面が変わるまで示さないこと", () => {
-    const rejected = act(chocolateGap, chocolateGap.hand);
+    const rejected = act(roundCookieGap, roundCookieGap.hand);
 
-    const hint = getPackingPuzzleExampleHint(rejected, chocolateGap);
+    const hint = getPackingPuzzleExampleHint(rejected, roundCookieGap);
 
     expect(rejected.operation?.type).toBe("rejected");
     expect(hint).toBeNull();
-    expect(hasPackingPuzzleExampleChanged(rejected, chocolateGap)).toBe(false);
+    expect(hasPackingPuzzleExampleChanged(rejected, roundCookieGap)).toBe(
+      false,
+    );
   });
 });
 
@@ -120,17 +122,17 @@ describe("例が見せる手", () => {
 
 describe("resumePackingPuzzleExample", () => {
   test("弾かれた後につかみ直すと、また手がかりを示し、知らせの番号はくり返さないこと", () => {
-    const rejected = act(chocolateGap, chocolateGap.hand);
+    const rejected = act(roundCookieGap, roundCookieGap.hand);
 
-    const resumed = resumePackingPuzzleExample(rejected, chocolateGap);
+    const resumed = resumePackingPuzzleExample(rejected, roundCookieGap);
     const rejectedAgain = actOnPackingPuzzleExample(
       resumed,
-      chocolateGap,
-      chocolateGap.hand[0]!,
+      roundCookieGap,
+      roundCookieGap.hand[0]!,
     );
 
-    expect(getPackingPuzzleExampleHint(resumed, chocolateGap)).toEqual(
-      chocolateGap.hand[0],
+    expect(getPackingPuzzleExampleHint(resumed, roundCookieGap)).toEqual(
+      roundCookieGap.hand[0],
     );
     expect(rejectedAgain.operation?.id).not.toBe(rejected.operation?.id);
   });
@@ -147,10 +149,10 @@ describe("resumePackingPuzzleExample", () => {
 describe("describePackingPuzzleExampleRejection", () => {
   const cases = [
     [
-      "チョコに重ねて離した後",
-      chocolateGap,
-      chocolateGap.hand,
-      "チョコに重なる",
+      "丸いクッキーに重ねて離した後",
+      roundCookieGap,
+      roundCookieGap.hand,
+      "丸いクッキーに重なる",
     ],
     ["枠からはみ出して離した後", openGap, [drop(2, 0)], "枠からはみ出す"],
     [
@@ -176,12 +178,17 @@ describe("judgePackingPuzzlePiece", () => {
   const cases = [
     ["置ける所の例の始め", openGap, [], "allowed"],
     ["置ける所の例で置いた後", openGap, openGap.hand, "done"],
-    ["どこにも入らない例の始め", chocolateGap, [], "disallowed"],
-    ["どこにも入らない例で1回回した後", chocolateGap, [tap], "disallowed"],
-    ["どこにも入らない例で2回回した後", chocolateGap, [tap, tap], "disallowed"],
+    ["どこにも入らない例の始め", roundCookieGap, [], "disallowed"],
+    ["どこにも入らない例で1回回した後", roundCookieGap, [tap], "disallowed"],
+    [
+      "どこにも入らない例で2回回した後",
+      roundCookieGap,
+      [tap, tap],
+      "disallowed",
+    ],
     [
       "どこにも入らない例で3回回した後",
-      chocolateGap,
+      roundCookieGap,
       [tap, tap, tap],
       "disallowed",
     ],

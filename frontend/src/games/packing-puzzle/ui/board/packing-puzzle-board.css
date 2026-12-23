@@ -23,12 +23,38 @@
   }
 }
 
+/* 隣と押し合って、ふくらんで戻る。縮めると、詰まっていないように見える。 */
+@keyframes packing-cookie-packed {
+  0%,
+  100% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.05;
+  }
+}
+
+@keyframes packing-nest-appear {
+  from {
+    visibility: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .packing-nest {
+    animation: packing-nest-appear 1ms backwards;
+  }
+
   .packing-cookie-arrival {
     animation: packing-cookie-arrival 420ms var(--ease-celebrate) backwards;
   }
 
   .packing-cookie-nudge {
     animation: packing-cookie-nudge 3.2s var(--ease-standard) 3;
+  }
+
+  .packing-cookie-packed > * {
+    animation: packing-cookie-packed 260ms var(--ease-standard)
+      var(--packing-packed-delay) backwards;
   }
 }

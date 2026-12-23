@@ -1,11 +1,11 @@
 import { difficultyLevels } from "@/games/difficulty";
 import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
 import { listPackingPuzzlePoolEntries } from "@/games/packing-puzzle/problem/problem-pool";
-import { cookieIcings } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import { cookieDoughs } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 
-describe("cookieIcings", () => {
+describe("cookieDoughs", () => {
   const looks = new Set(
-    cookieIcings.map(({ color, piping }) => `${color}/${piping}`),
+    cookieDoughs.map(({ face, mixIn }) => `${face}/${mixIn?.type}`),
   );
 
   test("問題集のどの問題でも、ピースの見た目が重ならないだけの種類があること", () => {
@@ -19,6 +19,6 @@ describe("cookieIcings", () => {
   });
 
   test("同じ見た目を2度並べないこと", () => {
-    expect(looks.size).toBe(cookieIcings.length);
+    expect(looks.size).toBe(cookieDoughs.length);
   });
 });

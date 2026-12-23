@@ -95,12 +95,12 @@ export function createStraightOutlinePath(
     .join("");
 }
 
-/** クッキーの縁の、マスの境からの引っ込みと波1つの幅（1マスを 1 とした長さ）。 */
-export const COOKIE_EDGE_INSET_CELLS = 0.085;
+/** クッキーの縁の、マスの境からの引っ込みと波1つの幅（1マスを 1 とした長さ）。波の幅がこの値のとき、波の先がマスの境に届く。 */
+export const COOKIE_EDGE_INSET_CELLS = 0.063;
 export const COOKIE_CRINKLE_WIDTH_CELLS = 0.25;
 
 /** 弧の半径を弧の幅の何倍にするか。大きいほど波が浅い。 */
-const CRINKLE_RADIUS_RATIO = 0.62;
+export const CRINKLE_RADIUS_RATIO = 0.62;
 
 /** 外へふくらむ弧を並べた、型抜きの菓子の縁。弧の幅は `crinkleWidth` に近い、辺を割り切る長さにする。 */
 export function createCrinkledOutlinePath(

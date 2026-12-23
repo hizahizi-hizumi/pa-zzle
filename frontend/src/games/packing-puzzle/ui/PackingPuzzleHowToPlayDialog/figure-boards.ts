@@ -39,7 +39,7 @@ export const goalFigure = {
   solution: createPackingPuzzleSolution(goalIdentity),
 } as const;
 
-/** `#` をチョコのマスとして読む。 */
+/** `#` を丸いクッキーのマスとして読む。 */
 function parseFrame(rows: readonly string[]): PackingPuzzleFrame {
   return {
     rowCount: rows.length,
@@ -97,7 +97,7 @@ export const completionRuleExample = createExample(
 
 const placementPiece = { shape: ["XXX", "..X"] };
 
-/** 上の行のチョコ1つだけが違う。右は、3マス続く所が無いので、どの向きでもどこにも入らない。 */
+/** 上の行の丸いクッキー1つだけが違う。右は、3マス続く所が無いので、どの向きでもどこにも入らない。 */
 export const placementRuleExamples = [
   createExample(["...", "#..", "..#"], [placementPiece], [drop(0, 0, 0)]),
   createExample([".#.", "#..", "..#"], [placementPiece], [drop(0, 0, 0)]),
