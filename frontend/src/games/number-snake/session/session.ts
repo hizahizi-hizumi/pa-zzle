@@ -11,6 +11,7 @@ import {
   advanceNumberSnakeTrace,
   chooseNumberSnakeTraceStep,
   continuesToSmallerNumberSnakeNumber,
+  findNumberBlockingNumberSnakeTrace,
   findNumberSnakeNumberAfterPlacing,
   findNumberSnakeNumberNear,
   type NumberSnakeStep,
@@ -19,6 +20,7 @@ import {
   removeNumberSnakeNumber,
 } from "@/games/number-snake/puzzle/transitions";
 import {
+  countNumberSnakeCorrections,
   decidePendingNumberSnakeNumbers,
   initialNumberSnakeJudgments,
   type NumberSnakeJudgments,
@@ -42,6 +44,8 @@ type NumberSnakeTrace = {
   stops: readonly NumberSnakeTraceStop[];
   /** 盤面を変えて履歴に入ったか。入ったなぞりは、待った1回で全部戻る。 */
   recorded: boolean;
+  /** 始めたマスから進めなかったとき、ほかのマスにある続く数字。 */
+  blockedByNumber: number | null;
 };
 
 export type NumberSnakeSession = GameSession<
@@ -163,9 +167,7 @@ export function selectNumberSnakeSessionNumber(
   number: number,
 ): NumberSnakeSession {
   const selected = selectUnplacedNumber(session, number);
-  return selected === session
-    ? session
-    : { ...selected, latestPlacedNumber: null };
+  return selected === session ? session : forgetLatestPlacedNumber(selected);
 }
 
 /** 小さい方へ続けて置いていれば、見えている数字を飛ばして、同じ向きの次の数字を選ぶ。 */
@@ -182,6 +184,14 @@ function findNumberAfterPlacing(
   return goesToSmaller
     ? findNumberSnakeNumberNear(numbers, placed, -1)
     : findNumberSnakeNumberAfterPlacing(numbers, placed);
+}
+
+function forgetLatestPlacedNumber(
+  session: NumberSnakeSession,
+): NumberSnakeSession {
+  return session.latestPlacedNumber === null
+    ? session
+    : { ...session, latestPlacedNumber: null };
 }
 
 function selectNumberNear(
@@ -243,11 +253,7 @@ export function pressNumberSnakeSessionCell(
 
   const { board } = session.problem;
   if (isNumberSnakeGivenCell(board, cellIndex)) {
-    return selectNumberNear(
-      { ...session, latestPlacedNumber: null },
-      number,
-      1,
-    );
+    return selectNumberNear(forgetLatestPlacedNumber(session), number, 1);
   }
 
   return applyNumbers(
@@ -261,8 +267,7 @@ export function pressNumberSnakeSessionCell(
   );
 }
 
-/** 空いているマスからは選んでいる数字を置いて始め、数字のあるマスからはその数字の続きを、大きい方か小さい方へなぞる。 */
-export function beginNumberSnakeSessionTrace(
+function beginTraceAt(
   session: NumberSnakeSession,
   cellIndex: number,
   operatedAt: number,
@@ -276,6 +281,7 @@ export function beginNumberSnakeSessionTrace(
     const trace = {
       stops: [{ number, cellIndex, placed: false }],
       recorded: false,
+      blockedByNumber: null,
     };
     return selectNumberNear(
       { ...session, trace, latestPlacedNumber: null },
@@ -294,6 +300,7 @@ export function beginNumberSnakeSessionTrace(
     : placeSelectedNumber({ ...session, trace: null }, cellIndex, operatedAt, {
         stops: [{ number: selectedNumber, cellIndex, placed: true }],
         recorded: false,
+        blockedByNumber: null,
       });
 }
 
@@ -372,8 +379,31 @@ function retreatTrace(
     : retreated;
 }
 
+/** 続く数字がほかのマスにあって始めたマスから進めなければ、その数字を残す。 */
+function blockTrace(
+  session: NumberSnakeSession,
+  trace: NumberSnakeTrace,
+  head: NumberSnakeTraceHead,
+  cellIndex: number,
+  step: NumberSnakeStep,
+): NumberSnakeSession {
+  const blockedByNumber =
+    trace.stops.length === 1
+      ? findNumberBlockingNumberSnakeTrace(
+          session.problem.board,
+          session.puzzleState,
+          head,
+          cellIndex,
+          step,
+        )
+      : null;
+  return blockedByNumber === null || blockedByNumber === trace.blockedByNumber
+    ? session
+    : { ...session, trace: { ...trace, blockedByNumber } };
+}
+
 /** 指が入ったマスへなぞりを進める。1つ手前に通ったマスへ戻れば、その分を引き戻す。 */
-export function extendNumberSnakeSessionTrace(
+function extendTraceTo(
   session: NumberSnakeSession,
   cellIndex: number,
   operatedAt: number,
@@ -397,13 +427,14 @@ export function extendNumberSnakeSessionTrace(
     step,
   );
   if (advanced.head === head) {
-    return session;
+    return blockTrace(session, trace, head, cellIndex, step);
   }
 
   const placed = advanced.numbers !== session.puzzleState;
   const nextTrace = {
     ...trace,
     stops: [...trace.stops, { ...advanced.head, placed }],
+    blockedByNumber: null,
   };
   return placed
     ? applyNumbers(
@@ -425,6 +456,36 @@ export function extendNumberSnakeSessionTrace(
         { ...session, trace: nextTrace },
         advanced.head.number,
         step,
+      );
+}
+
+/** 指が続けて入ったマスを、1つの操作としてなぞる。 */
+export function extendNumberSnakeSessionTrace(
+  session: NumberSnakeSession,
+  cellIndices: readonly number[],
+  operatedAt: number,
+): NumberSnakeSession {
+  return cellIndices.reduce(
+    (current, cellIndex) => extendTraceTo(current, cellIndex, operatedAt),
+    session,
+  );
+}
+
+/**
+ * `cellIndices` は、始めるマスと、続けて入ったマス。空いているマスからは選んでいる数字を置いて始め、数字のあるマスからは
+ * その数字の続きを、大きい方か小さい方へなぞる。
+ */
+export function beginNumberSnakeSessionTrace(
+  session: NumberSnakeSession,
+  [startCellIndex, ...cellIndices]: readonly number[],
+  operatedAt: number,
+): NumberSnakeSession {
+  return startCellIndex === undefined
+    ? session
+    : extendNumberSnakeSessionTrace(
+        beginTraceAt(session, startCellIndex, operatedAt),
+        cellIndices,
+        operatedAt,
       );
 }
 
@@ -497,6 +558,13 @@ export function restartNumberSnakeSession(
   };
 }
 
+export function getNumberSnakeSessionCorrectionCount({
+  judgments,
+  problem,
+}: NumberSnakeSession): number {
+  return countNumberSnakeCorrections(judgments, problem.board.size);
+}
+
 export function getNumberSnakeSessionResult(
   session: NumberSnakeSession,
 ): NumberSnakeSessionResult | null {
@@ -507,7 +575,7 @@ export function getNumberSnakeSessionResult(
 
   return {
     elapsedMs,
-    correctionCount: session.judgments.correctionCount,
+    correctionCount: getNumberSnakeSessionCorrectionCount(session),
     undoCount: session.undoCount,
     restartCount: session.restartCount,
     inputCount: session.inputCount,

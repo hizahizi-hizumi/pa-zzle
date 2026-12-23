@@ -1,5 +1,8 @@
 import type { PlayAttemptProgress } from "@/features/records/play-attempt";
-import type { NumberSnakeSession } from "@/games/number-snake/session/session";
+import {
+  getNumberSnakeSessionCorrectionCount,
+  type NumberSnakeSession,
+} from "@/games/number-snake/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 
 export function createNumberSnakePlayAttemptProgress(
@@ -8,7 +11,7 @@ export function createNumberSnakePlayAttemptProgress(
 ) {
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
-    correctionCount: session.judgments.correctionCount,
+    correctionCount: getNumberSnakeSessionCorrectionCount(session),
     undoCount: session.undoCount,
     restartCount: session.restartCount,
     inputCount: session.inputCount,

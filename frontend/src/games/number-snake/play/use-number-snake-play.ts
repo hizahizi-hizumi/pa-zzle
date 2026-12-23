@@ -23,6 +23,7 @@ import {
   createNumberSnakeSession,
   endNumberSnakeSessionTrace,
   extendNumberSnakeSessionTrace,
+  getNumberSnakeSessionCorrectionCount,
   getNumberSnakeSessionResult,
   type NumberSnakeSession,
   type NumberSnakeSessionResult,
@@ -93,6 +94,8 @@ export type NumberSnakePlay = GamePlay<
     numbers: NumberSnakeNumbers;
     selectedNumber: number | null;
     correctionCount: number;
+    /** なぞりを始めたマスから進めないとき、ほかのマスにある続く数字。 */
+    traceBlockedByNumber: number | null;
     operation: NumberSnakeOperation | null;
     pressCell: (cellIndex: number) => void;
     /** 始めるマスと、続けて入ったマス。 */
@@ -143,18 +146,6 @@ export function findNumberSnakeOperation(
         connectionCount: countNewNumberSnakeConnections(size, before, after),
       }
     : { id, type: "removed" };
-}
-
-function extendTraceThrough(
-  session: NumberSnakeSession,
-  cellIndices: readonly number[],
-  operatedAt: number,
-): NumberSnakeSession {
-  return cellIndices.reduce(
-    (current, cellIndex) =>
-      extendNumberSnakeSessionTrace(current, cellIndex, operatedAt),
-    session,
-  );
 }
 
 function applyBoardOperation(
@@ -232,17 +223,10 @@ export function useNumberSnakePlay(
   );
 
   const beginTrace = useCallback(
-    ([startCellIndex, ...cellIndices]: readonly number[]) => {
-      if (startCellIndex === undefined) {
-        return;
-      }
+    (cellIndices: readonly number[]) => {
       const operatedAt = Date.now();
       operateBoard((session) =>
-        extendTraceThrough(
-          beginNumberSnakeSessionTrace(session, startCellIndex, operatedAt),
-          cellIndices,
-          operatedAt,
-        ),
+        beginNumberSnakeSessionTrace(session, cellIndices, operatedAt),
       );
     },
     [operateBoard],
@@ -252,7 +236,7 @@ export function useNumberSnakePlay(
     (cellIndices: readonly number[]) => {
       const operatedAt = Date.now();
       operateBoard((session) =>
-        extendTraceThrough(session, cellIndices, operatedAt),
+        extendNumberSnakeSessionTrace(session, cellIndices, operatedAt),
       );
     },
     [operateBoard],
@@ -334,7 +318,8 @@ export function useNumberSnakePlay(
     board: session.problem.board,
     numbers: session.puzzleState,
     selectedNumber: session.selectedNumber,
-    correctionCount: session.judgments.correctionCount,
+    correctionCount: getNumberSnakeSessionCorrectionCount(session),
+    traceBlockedByNumber: session.trace?.blockedByNumber ?? null,
     operation: play.operation,
     canUndo: canUndoNumberSnakeSession(session),
     canRestart: canRestartNumberSnakeSession(session),

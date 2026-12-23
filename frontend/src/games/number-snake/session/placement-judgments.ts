@@ -19,6 +19,7 @@ type Departure = Stay & {
  * 前に決めたマスと違うマスに決めたときを置き直しとし、消した操作や消えた個数では数えない。
  */
 export type NumberSnakeJudgments = {
+  /** 決めたとみなした数字だけの回数。画面と結果に出す回数は `countNumberSnakeCorrections` で数える。 */
   correctionCount: number;
   changeCount: number;
   /** 直前の変化で置いた、まだ決めたとみなしていない数字。 */
@@ -135,6 +136,14 @@ export function decidePendingNumberSnakeNumbers(
     (current, [number, stay]) => decideNumber(current, size, number, stay),
     { ...judgments, pending: {} },
   );
+}
+
+/** 直前の変化で置いた数字まで決めたとみなした、置き直しの回数。置いた直後に直せば、その分は減る。 */
+export function countNumberSnakeCorrections(
+  judgments: NumberSnakeJudgments,
+  size: number,
+): number {
+  return decidePendingNumberSnakeNumbers(judgments, size).correctionCount;
 }
 
 type NumbersChange = {

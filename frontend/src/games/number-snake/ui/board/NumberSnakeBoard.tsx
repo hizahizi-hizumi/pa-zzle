@@ -34,6 +34,7 @@ import {
   hasModifierKey,
   numberSnakeArrowKeys,
 } from "@/games/number-snake/ui/board/keyboard-input";
+import { animateBlockingNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-blocking-number";
 import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
 import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import { NumberSnakeCord } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCord";
@@ -64,17 +65,24 @@ type Finger = {
  */
 export type NumberSnakeTouchScrollLock = "board" | "numbered-cells";
 
+/** マスを押した物。`keyboard` は、読み上げ機能の押しも含む。 */
+export type NumberSnakePressSource = "pointer" | "keyboard";
+
 type NumberSnakeBoardProps = {
   board: NumberSnakeBoardState;
   numbers: NumberSnakeNumbers;
   /** 盤面の、この数字の前と後ろでいちばん近い数字に印を付ける。 */
   selectedNumber?: number | null;
+  /** 前後の数字でも印を付けないマス。ほかの印を重ねるマスを渡す。 */
+  unringedCellIndices?: readonly number[];
+  /** なぞりを始めたマスから進めないわけになっている数字。変わったときに、その数字を揺らす。 */
+  blockingNumber?: number | null;
   interactionDisabled: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
-  onPressCell: (cellIndex: number) => void;
+  onPressCell: (cellIndex: number, source: NumberSnakePressSource) => void;
   /** 渡さない盤面は、押すことだけを受ける。 */
   trace?: NumberSnakeBoardTrace;
   touchScrollLock?: NumberSnakeTouchScrollLock;
@@ -84,6 +92,8 @@ export function NumberSnakeBoard({
   board,
   numbers,
   selectedNumber = null,
+  unringedCellIndices = [],
+  blockingNumber = null,
   interactionDisabled,
   cellOverlays,
   spotlightArea = false,
@@ -115,6 +125,17 @@ export function NumberSnakeBoard({
       animatePlacement(boardRef.current, size, before, { numbers, links });
     }
   }, [size, numbers, links]);
+
+  useLayoutEffect(() => {
+    if (boardRef.current && blockingNumber !== null) {
+      animateBlockingNumber(boardRef.current, blockingNumber);
+    }
+  }, [blockingNumber]);
+
+  const handleCellPress = useCallback(
+    (cellIndex: number) => onPressCell(cellIndex, "keyboard"),
+    [onPressCell],
+  );
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -167,8 +188,7 @@ export function NumberSnakeBoard({
     ) {
       return;
     }
-    // 押したマスへフォーカスを移さず、マウスの選択やドラッグも始めない。
-    event.preventDefault();
+    // 既定の動きは止めない。押したマスへフォーカスが移り、そこからキーボードで続けられる。
     event.currentTarget.setPointerCapture?.(event.pointerId);
     fingerRef.current = {
       pointerId: event.pointerId,
@@ -215,7 +235,7 @@ export function NumberSnakeBoard({
     } else if (
       findCellAt(size, toBoardPoint(event)) === finger.startCellIndex
     ) {
-      onPressCell(finger.startCellIndex);
+      onPressCell(finger.startCellIndex, "pointer");
     }
   }
 
@@ -284,7 +304,8 @@ export function NumberSnakeBoard({
               ringed={
                 number !== null &&
                 (number === surrounding?.before ||
-                  number === surrounding?.after)
+                  number === surrounding?.after) &&
+                !unringedCellIndices.includes(cellIndex)
               }
               disabled={interactionDisabled}
               locksTouchScroll={
@@ -294,7 +315,7 @@ export function NumberSnakeBoard({
               }
               focusable={cellIndex === focusableCellIndex}
               overlay={cellOverlays?.get(cellIndex)}
-              onPress={onPressCell}
+              onPress={handleCellPress}
               onElementChange={handleCellElementChange}
               onFocus={setFocusableCellIndex}
             />

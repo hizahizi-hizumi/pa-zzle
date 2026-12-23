@@ -54,8 +54,12 @@ describe("NumberSnakeBoard", () => {
   function renderBoard({
     rows = ["1 . 4", ". 2 .", "9 . ."],
     interactionDisabled = false,
+    unringedCellIndices,
+    blockingNumber,
     touchScrollLock,
   }: {
+    unringedCellIndices?: readonly number[];
+    blockingNumber?: number;
     rows?: readonly string[];
     interactionDisabled?: boolean;
     touchScrollLock?: NumberSnakeTouchScrollLock;
@@ -66,6 +70,8 @@ describe("NumberSnakeBoard", () => {
         numbers={parseNumberSnakeNumbers(rows)}
         selectedNumber={3}
         interactionDisabled={interactionDisabled}
+        unringedCellIndices={unringedCellIndices}
+        blockingNumber={blockingNumber}
         onPressCell={onPressCell}
         trace={trace}
         touchScrollLock={touchScrollLock}
@@ -123,6 +129,30 @@ describe("NumberSnakeBoard", () => {
     },
   );
 
+  test("印を付けないマスの数字は、前後の数字でも印を付けないこと", () => {
+    renderBoard({ unringedCellIndices: [2] });
+
+    const ringed = Array.from(
+      getBoard().querySelectorAll("[data-ring]"),
+      (ring) => ring.closest("button")?.textContent,
+    );
+
+    expect(ringed).toEqual(["2"]);
+  });
+
+  test("なぞりが進めないわけの数字を渡すと、その玉だけを揺らすこと", () => {
+    const animate = vi.fn();
+    Object.assign(HTMLElement.prototype, { animate });
+
+    renderBoard({ blockingNumber: 2 });
+    const shaken = animate.mock.contexts.map(
+      (bead) => (bead as HTMLElement).dataset.bead,
+    );
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+
+    expect(shaken).toEqual(["2"]);
+  });
+
   const scrollLockCases = [
     ["渡さないと、盤面の全体", undefined, true, []],
     [
@@ -156,7 +186,7 @@ describe("NumberSnakeBoard", () => {
     test("マスを押すと、そのマスを知らせること", () => {
       fireEvent.click(getCell(2, 3));
 
-      expect(onPressCell).toHaveBeenCalledExactlyOnceWith(5);
+      expect(onPressCell).toHaveBeenCalledExactlyOnceWith(5, "keyboard");
     });
 
     test("選んでいる数字の、盤面の前後でいちばん近い数字だけに印を付けること", () => {
@@ -173,8 +203,17 @@ describe("NumberSnakeBoard", () => {
       pointAt("pointerMove", 170, 60);
       pointAt("pointerUp", 170, 60);
 
-      expect(onPressCell).toHaveBeenCalledExactlyOnceWith(1);
+      expect(onPressCell).toHaveBeenCalledExactlyOnceWith(1, "pointer");
       expect(trace.onBegin).not.toHaveBeenCalled();
+    });
+
+    test("押したマスへフォーカスを移すのを妨げないこと", () => {
+      const allowed = fireEvent.pointerDown(getCell(1, 2), {
+        pointerId: 1,
+        isPrimary: true,
+      });
+
+      expect(allowed).toBe(true);
     });
 
     test("別のマスへ入ると、始めたマスからのなぞりとして知らせ、押したことにしないこと", () => {

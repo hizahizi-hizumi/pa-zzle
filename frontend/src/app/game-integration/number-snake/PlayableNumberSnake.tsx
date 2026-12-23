@@ -74,6 +74,7 @@ export function PlayableNumberSnake({
         numbers={play.numbers}
         selectedNumber={play.selectedNumber}
         correctionCount={play.correctionCount}
+        traceBlockedByNumber={play.traceBlockedByNumber}
         operation={play.operation}
         canUndo={play.canUndo}
         onPressCell={play.pressCell}

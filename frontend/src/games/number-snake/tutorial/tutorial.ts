@@ -219,17 +219,6 @@ function getNumberSnakeTutorialGoal(): NumberSnakeTutorialBoardState {
   };
 }
 
-function extendThrough(
-  session: NumberSnakeSession,
-  cellIndices: readonly number[],
-): NumberSnakeSession {
-  return cellIndices.reduce(
-    (current, cellIndex) =>
-      extendNumberSnakeSessionTrace(current, cellIndex, 0),
-    session,
-  );
-}
-
 function applyAction(
   session: NumberSnakeSession,
   action: NumberSnakeTutorialAction,
@@ -239,17 +228,10 @@ function applyAction(
       return pressNumberSnakeSessionCell(session, action.cellIndex, 0);
     case "select":
       return selectNumberSnakeSessionNumber(session, action.number);
-    case "beginTrace": {
-      const [startCellIndex, ...cellIndices] = action.cellIndices;
-      return startCellIndex === undefined
-        ? session
-        : extendThrough(
-            beginNumberSnakeSessionTrace(session, startCellIndex, 0),
-            cellIndices,
-          );
-    }
+    case "beginTrace":
+      return beginNumberSnakeSessionTrace(session, action.cellIndices, 0);
     case "extendTrace":
-      return extendThrough(session, action.cellIndices);
+      return extendNumberSnakeSessionTrace(session, action.cellIndices, 0);
     case "endTrace":
       return endNumberSnakeSessionTrace(session);
   }

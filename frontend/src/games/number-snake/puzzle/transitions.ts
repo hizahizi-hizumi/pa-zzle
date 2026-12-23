@@ -114,6 +114,24 @@ export function chooseNumberSnakeTraceStep(
 export type NumberSnakeTraceHead = { number: number; cellIndex: number };
 
 /**
+ * 続く数字がほかのマスにあるせいで、先端の隣の空いているマス `cellIndex` へ進めないときの、その続く数字。
+ */
+export function findNumberBlockingNumberSnakeTrace(
+  { size }: NumberSnakeBoard,
+  numbers: NumberSnakeNumbers,
+  head: NumberSnakeTraceHead,
+  cellIndex: number,
+  step: NumberSnakeStep,
+): number | null {
+  const nextNumber = head.number + step;
+  return numbers[cellIndex] === null &&
+    getNumberSnakeCellDistance(size, head.cellIndex, cellIndex) === 1 &&
+    numbers.includes(nextNumber)
+    ? nextNumber
+    : null;
+}
+
+/**
  * なぞりを、先端の隣のマスへ `step` の向きに1つ進める。空いているマスには続く数字を置き、続く数字が既にあるマスへは
  * そのまま進む。続く数字がほかのマスにあるか、マスに違う数字があるときは進めない。
  */

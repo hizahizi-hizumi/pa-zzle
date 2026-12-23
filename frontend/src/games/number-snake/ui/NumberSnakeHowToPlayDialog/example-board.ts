@@ -33,17 +33,6 @@ export type NumberSnakeExampleOperation =
   | { type: "extendTrace"; cellIndices: readonly number[] }
   | { type: "endTrace" };
 
-function extendThrough(
-  session: NumberSnakeSession,
-  cellIndices: readonly number[],
-): NumberSnakeSession {
-  return cellIndices.reduce(
-    (current, cellIndex) =>
-      extendNumberSnakeSessionTrace(current, cellIndex, EXAMPLE_OPERATED_AT),
-    session,
-  );
-}
-
 export function operateNumberSnakeExample(
   session: NumberSnakeSession,
   operation: NumberSnakeExampleOperation,
@@ -57,21 +46,18 @@ export function operateNumberSnakeExample(
       );
     case "select":
       return selectNumberSnakeSessionNumber(session, operation.number);
-    case "beginTrace": {
-      const [startCellIndex, ...cellIndices] = operation.cellIndices;
-      return startCellIndex === undefined
-        ? session
-        : extendThrough(
-            beginNumberSnakeSessionTrace(
-              session,
-              startCellIndex,
-              EXAMPLE_OPERATED_AT,
-            ),
-            cellIndices,
-          );
-    }
+    case "beginTrace":
+      return beginNumberSnakeSessionTrace(
+        session,
+        operation.cellIndices,
+        EXAMPLE_OPERATED_AT,
+      );
     case "extendTrace":
-      return extendThrough(session, operation.cellIndices);
+      return extendNumberSnakeSessionTrace(
+        session,
+        operation.cellIndices,
+        EXAMPLE_OPERATED_AT,
+      );
     case "endTrace":
       return endNumberSnakeSessionTrace(session);
   }
@@ -181,7 +167,7 @@ export function findNumberSnakeExampleHintMark(
     definition.hints,
   ).find(
     (candidate) =>
-      // なぞりは始めた数字の続きを置くので、選んでいる数字によらず同じ操作になる。
+      // なぞる例は、始める数字の片側しか空いていないので、選んでいる数字によらず同じ操作になる。
       (traces
         ? hasSameNumbers(session, candidate.session)
         : isSameNumberSnakeExample(session, candidate.session)) &&

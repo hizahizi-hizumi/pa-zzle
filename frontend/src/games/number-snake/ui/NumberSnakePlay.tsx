@@ -34,6 +34,7 @@ type NumberSnakePlayProps = GamePlayScreenProps<
     numbers: NumberSnakeNumbers;
     selectedNumber: number | null;
     correctionCount: number;
+    traceBlockedByNumber: number | null;
     operation: NumberSnakeOperation | null;
     onPressCell: (cellIndex: number) => void;
     onBeginTrace: (cellIndices: readonly number[]) => void;
@@ -52,6 +53,7 @@ export function NumberSnakePlay({
   numbers,
   selectedNumber,
   correctionCount,
+  traceBlockedByNumber,
   operation,
   canUndo,
   onPressCell,
@@ -121,8 +123,9 @@ export function NumberSnakePlay({
                 board={board}
                 numbers={numbers}
                 selectedNumber={selectedNumber}
+                blockingNumber={traceBlockedByNumber}
                 interactionDisabled={interactionDisabled}
-                onPressCell={onPressCell}
+                onPressCell={(cellIndex) => onPressCell(cellIndex)}
                 trace={{
                   onBegin: onBeginTrace,
                   onExtend: onExtendTrace,

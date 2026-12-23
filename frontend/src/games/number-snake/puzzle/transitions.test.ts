@@ -5,6 +5,8 @@ import {
 import {
   advanceNumberSnakeTrace,
   chooseNumberSnakeTraceStep,
+  continuesToSmallerNumberSnakeNumber,
+  findNumberBlockingNumberSnakeTrace,
   findNumberSnakeNumberAfterPlacing,
   findNumberSnakeNumberNear,
   placeNumberSnakeNumber,
@@ -224,5 +226,60 @@ describe("advanceNumberSnakeTrace", () => {
     );
 
     expect(result).toEqual({ numbers, head });
+  });
+});
+
+describe("continuesToSmallerNumberSnakeNumber", () => {
+  const cases = [
+    ["1つ小さい数字を置いたとき", ["1 . .", "8 . .", "9 . ."], 9, 8, true],
+    [
+      "間に置いてある数字だけを飛ばしたとき",
+      ["1 . .", "8 6 .", "9 7 ."],
+      8,
+      6,
+      true,
+    ],
+    [
+      "間にまだ置いていない数字があるとき",
+      ["1 . .", "8 6 .", "9 . ."],
+      8,
+      6,
+      false,
+    ],
+    ["大きい数字を置いたとき", ["1 . .", "8 6 .", "9 7 ."], 6, 8, false],
+  ] as const;
+
+  test.each(cases)(
+    "%s、小さい方へ続けているかを返すこと",
+    (_, rows, previousPlaced, placed, expected) => {
+      const continues = continuesToSmallerNumberSnakeNumber(
+        parseNumberSnakeNumbers(rows),
+        previousPlaced,
+        placed,
+      );
+
+      expect(continues).toBe(expected);
+    },
+  );
+});
+
+describe("findNumberBlockingNumberSnakeTrace", () => {
+  const head = { number: 2, cellIndex: 4 };
+  const cases = [
+    ["続く数字がほかのマスにあれば、その数字", ["1 . 3", ". 2 .", "9 . ."], 3],
+    ["続く数字がまだ無ければ、無し", ["1 . .", ". 2 .", "9 . ."], null],
+    ["入るマスに数字があれば、無し", ["1 6 3", ". 2 .", "9 . ."], null],
+  ] as const;
+
+  test.each(cases)("%sを返すこと", (_, rows, expected) => {
+    const blocking = findNumberBlockingNumberSnakeTrace(
+      board,
+      parseNumberSnakeNumbers(rows),
+      head,
+      1,
+      1,
+    );
+
+    expect(blocking).toBe(expected);
   });
 });
