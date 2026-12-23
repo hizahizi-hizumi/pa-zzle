@@ -1,5 +1,4 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
-import { cityColors } from "@/games/skyscrapers/ui/city-colors";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type SkyscrapersClearAnimationProps = {
@@ -20,31 +19,18 @@ function getClearFloorOffsetMs(floor: number): number {
   return FIRST_FLOOR_OFFSET_MS + floor * FLOOR_INTERVAL_MS;
 }
 
-// 動きは終わった後に残さない。最後の姿は、全部建った盤面（`data-completed`）の見た目と同じにする。
-const eveningKeyframesByPart = {
-  street: [
-    { backgroundColor: cityColors.street },
-    { backgroundColor: cityColors["evening-street"] },
-  ],
-  lot: [
-    { backgroundColor: cityColors.lot },
-    { backgroundColor: cityColors["evening-lot"] },
-  ],
-} as const satisfies Record<string, Keyframe[]>;
-
-const floorKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+// 動きは終わった後に残さない。最後の姿は、全部建った盤面の見た目と同じにする。
+const appearKeyframes: Keyframe[] = [{ opacity: 0 }, {}];
 
 function animateEvening(container: HTMLElement): Animation[] {
-  return Object.entries(eveningKeyframesByPart).flatMap(([part, keyframes]) =>
-    Array.from(
-      container.querySelectorAll(`[data-clear-part="${part}"]`),
-    ).flatMap(
-      (element) =>
-        element.animate?.([...keyframes], {
-          duration: EVENING_DURATION_MS,
-          easing: MOTION_EASING.standard,
-        }) ?? [],
-    ),
+  return Array.from(
+    container.querySelectorAll('[data-clear-part="evening"]'),
+  ).flatMap(
+    (element) =>
+      element.animate?.(appearKeyframes, {
+        duration: EVENING_DURATION_MS,
+        easing: MOTION_EASING.standard,
+      }) ?? [],
   );
 }
 
@@ -53,7 +39,7 @@ function animateFloors(container: HTMLElement): Animation[] {
     container.querySelectorAll('[data-clear-part="floor"]'),
   ).flatMap(
     (element) =>
-      element.animate?.(floorKeyframes, {
+      element.animate?.(appearKeyframes, {
         duration: FLOOR_DURATION_MS,
         delay: getClearFloorOffsetMs(
           Number(element.getAttribute("data-clear-step")),
@@ -64,7 +50,7 @@ function animateFloors(container: HTMLElement): Animation[] {
   );
 }
 
-/** 街を夕方にして、窓の明かりを下の階から順にともす。 */
+/** 模型の街を夜にして、窓の明かりを下の階から順にともす。 */
 export function SkyscrapersClearAnimation({
   active,
   floorCount,

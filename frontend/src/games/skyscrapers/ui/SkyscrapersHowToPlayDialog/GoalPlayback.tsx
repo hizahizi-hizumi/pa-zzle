@@ -8,6 +8,7 @@ import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard"
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import {
   createGoalCityView,
+  createGoalOperation,
   GOAL_BUILDING_COUNT,
   GOAL_CITY_SIZE,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
@@ -52,6 +53,10 @@ export function GoalPlayback() {
   }, [phase, builtCount]);
 
   const city = useMemo(() => createGoalCityView(builtCount), [builtCount]);
+  const operation = useMemo(
+    () => (phase === "settled" ? null : createGoalOperation(builtCount)),
+    [phase, builtCount],
+  );
   const settle = useCallback(() => setPhase("settled"), []);
 
   function skipToGoal(): void {
@@ -70,7 +75,7 @@ export function GoalPlayback() {
         <div
           role="img"
           aria-label="ゴールの盤面"
-          className="aspect-square bg-(--city-ground) p-2"
+          className="aspect-square bg-(--city-mat) p-2"
           style={{ ...cityColorStyle, width: goalBoardWidth }}
         >
           <div aria-hidden="true" inert className="size-full">
@@ -82,6 +87,7 @@ export function GoalPlayback() {
               <SkyscrapersBoard
                 city={city}
                 selectedCellIndex={null}
+                operation={operation}
                 interactionDisabled
                 completed={phase !== "building"}
                 onSelectCell={ignoreOperation}

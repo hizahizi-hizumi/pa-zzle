@@ -1,5 +1,6 @@
+import type { CSSProperties } from "react";
+import { CityScene } from "@/games/skyscrapers/ui/board/CityScene";
 import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
-import { LotFace } from "@/games/skyscrapers/ui/board/LotFace";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import {
   createRowExample,
@@ -12,6 +13,7 @@ type RowFigureProps = {
 
 export function RowFigure({ example }: RowFigureProps) {
   const { lots, clue } = createRowExample(example);
+  const { length } = lots;
   return (
     <div
       aria-hidden="true"
@@ -19,15 +21,26 @@ export function RowFigure({ example }: RowFigureProps) {
       style={cityColorStyle}
     >
       {clue && (
-        <ClueSign clue={clue.clue} state={clue.state} viewed={clue.viewed} />
+        <ClueSign
+          side="left"
+          clue={clue.clue}
+          state={clue.state}
+          viewed={clue.viewed}
+        />
       )}
-      <div className="flex bg-(--city-street)">
-        {lots.map((lot, column) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置そのものが識別になる
-          <span key={column} className="block size-12">
-            <LotFace size={lots.length} lot={lot} />
-          </span>
-        ))}
+      <div
+        className="relative h-12 w-(--row-figure-width)"
+        style={
+          { "--row-figure-width": `calc(${length} * 3rem)` } as CSSProperties
+        }
+      >
+        <CityScene
+          size={length}
+          rowCount={1}
+          columnCount={length}
+          lots={lots}
+          viewpoint={clue?.viewpoint}
+        />
       </div>
     </div>
   );

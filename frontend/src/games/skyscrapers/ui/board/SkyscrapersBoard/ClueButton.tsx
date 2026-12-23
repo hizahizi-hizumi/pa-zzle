@@ -30,7 +30,12 @@ export function ClueButton({ clue, tapHandlers }: ClueButtonProps) {
       )}
       {...tapHandlers}
     >
-      <ClueSign clue={clue.clue} state={clue.state} viewed={clue.viewed} />
+      <ClueSign
+        side={clue.viewpoint.side}
+        clue={clue.clue}
+        state={clue.state}
+        viewed={clue.viewed}
+      />
     </button>
   );
 }

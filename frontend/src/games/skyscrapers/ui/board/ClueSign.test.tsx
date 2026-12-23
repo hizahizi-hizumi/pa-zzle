@@ -12,6 +12,7 @@ describe("ClueSign", () => {
         states.map((state, index) => (
           <ClueSign
             key={state}
+            side="left"
             clue={index + 1}
             state={state}
             viewed={viewed}
@@ -21,9 +22,16 @@ describe("ClueSign", () => {
     });
 
     test("まだ決まらない・合った・合わないを、どれも違う見た目にすること", () => {
-      const looks = states.map(
-        (_, index) => screen.getByText(String(index + 1)).className,
-      );
+      const looks = states.map((_, index) => {
+        const label = screen.getByText(String(index + 1));
+        const sign = label.closest("svg");
+        const plate = sign?.querySelector("path");
+        return [
+          sign?.getAttribute("opacity"),
+          plate?.getAttribute("fill"),
+          label.getAttribute("fill"),
+        ].join(" ");
+      });
 
       expect(new Set(looks).size).toBe(states.length);
     });

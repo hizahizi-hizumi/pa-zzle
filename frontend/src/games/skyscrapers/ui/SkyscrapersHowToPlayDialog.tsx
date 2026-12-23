@@ -30,6 +30,7 @@ import {
   SKYSCRAPERS_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/skyscrapers/score";
 import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
+import { CityScene } from "@/games/skyscrapers/ui/board/CityScene";
 import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
 import {
   SKYSCRAPERS_MEMO_KEY,
@@ -37,7 +38,6 @@ import {
   skyscrapersArrowKeys,
   skyscrapersClearKeys,
 } from "@/games/skyscrapers/ui/board/keyboard-input";
-import { LotFace } from "@/games/skyscrapers/ui/board/LotFace";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import {
   type SkyscrapersRowExample,
@@ -198,10 +198,15 @@ export function SkyscrapersHowToPlayDialog({
               visual={
                 <span
                   aria-hidden="true"
-                  className="block size-12 bg-(--city-street) font-sans"
+                  className="relative block size-12 font-sans"
                   style={cityColorStyle}
                 >
-                  <LotFace size={builtLotCitySize} lot={builtLot} />
+                  <CityScene
+                    size={builtLotCitySize}
+                    rowCount={1}
+                    columnCount={1}
+                    lots={[builtLot]}
+                  />
                 </span>
               }
               text="マスを/選んでから/下の/高さを/押すと/ビルが/建ちます。"
@@ -211,10 +216,10 @@ export function SkyscrapersHowToPlayDialog({
               visual={
                 <span
                   aria-hidden="true"
-                  className="flex size-12 items-center justify-center bg-(--city-ground) font-sans"
+                  className="flex size-12 items-center justify-center bg-(--city-mat) font-sans"
                   style={cityColorStyle}
                 >
-                  <ClueSign clue={3} state="open" viewed />
+                  <ClueSign side="left" clue={3} state="open" viewed />
                 </span>
               }
               text="外の数字を/押すと/今そこから/見えるビルが/光ります。"

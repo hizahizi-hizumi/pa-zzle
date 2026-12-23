@@ -1,3 +1,4 @@
+import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
   createEmptySkyscrapersCity,
   parseSkyscrapersBoard,
@@ -37,6 +38,16 @@ export function createGoalCityView(builtCount: number): SkyscrapersCityView {
       order < builtCount ? height : null,
     ),
   });
+}
+
+export function createGoalOperation(
+  builtCount: number,
+): SkyscrapersOperation | null {
+  const cellIndex = builtCount - 1;
+  const buildingHeight = goalSolution[cellIndex] ?? null;
+  return buildingHeight === null
+    ? null
+    : { id: builtCount, type: "built", cellIndex, buildingHeight };
 }
 
 export type SkyscrapersRowExample = {

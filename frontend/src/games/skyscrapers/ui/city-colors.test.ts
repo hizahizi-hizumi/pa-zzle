@@ -1,11 +1,12 @@
-import { cityColors, getWallColor } from "@/games/skyscrapers/ui/city-colors";
+import {
+  cityColors,
+  getBuildingColors,
+} from "@/games/skyscrapers/ui/city-colors";
 
 function readChannels(color: string): number[] {
-  return color.startsWith("#")
-    ? [1, 3, 5].map((start) =>
-        Number.parseInt(color.slice(start, start + 2), 16),
-      )
-    : (color.match(/\d+/g) ?? []).map(Number);
+  return [1, 3, 5].map((start) =>
+    Number.parseInt(color.slice(start, start + 2), 16),
+  );
 }
 
 /** WCAG の相対輝度。 */
@@ -26,8 +27,9 @@ function getContrastRatio(foreground: string, background: string): number {
 
 describe("cityColors", () => {
   const cases = [
-    ["屋上の数字と屋上", "roof-ink", "roof", 7],
-    ["光る屋上の数字と屋上", "roof-ink", "lit-roof", 7],
+    ["いちばん低い屋上の数字と屋上", "roof-ink", "low-roof", 7],
+    ["いちばん高い屋上の数字と屋上", "roof-ink", "tall-roof", 7],
+    ["見えるビルの数字と屋上", "roof-ink", "visible-roof", 7],
     ["並んだビルの数字と赤い屋上", "duplicated-ink", "duplicated-roof", 4.5],
     ["外の数字と札", "sign-ink", "sign", 7],
     ["見ている外の数字と札", "sign-ink", "viewed-sign", 7],
@@ -40,8 +42,15 @@ describe("cityColors", () => {
     ],
     ["合わない外の数字と赤い札", "unmatched-ink", "unmatched-sign", 4.5],
     ["メモと空き地", "memo", "lot", 4.5],
-    ["選んだ枠と、選んだ行と列の空き地", "selection", "lot-aligned", 2.5],
-    ["ともった窓と、いちばん濃い窓", "lit-window", "window", 4.5],
+    [
+      "選んだ枠と、選んだ行と列の空き地",
+      "selection",
+      "lot-on-selected-line",
+      3,
+    ],
+    ["選んだ枠と、見ている行の光", "selection", "lamp", 3],
+    ["見えるビルの壁と、赤い屋上", "visible-wall", "duplicated-roof", 2.5],
+    ["夜にともった窓と、いちばん濃い壁", "evening-window", "tall-wall", 4],
   ] as const;
 
   test.each(cases)(
@@ -57,10 +66,10 @@ describe("cityColors", () => {
   );
 });
 
-describe("getWallColor", () => {
+describe("getBuildingColors", () => {
   test("高いビルほど壁を濃くすること", () => {
     const luminances = [1, 2, 3, 4, 5, 6, 7].map((height) =>
-      getRelativeLuminance(getWallColor(7, height)),
+      getRelativeLuminance(getBuildingColors((height - 1) / 6).wall),
     );
 
     expect(luminances).toEqual(

@@ -1,44 +1,85 @@
+import type { SkyscrapersSide } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersClueState } from "@/games/skyscrapers/puzzle/rules";
-import { cn } from "@/lib/utils";
 
 type ClueSignProps = {
+  side: SkyscrapersSide;
   clue: number;
   state: SkyscrapersClueState;
   viewed: boolean;
 };
 
-function getSignClassName(
+type SignColors = { fill: string; ink: string; stroke?: string };
+
+const pointingAngles = {
+  left: 0,
+  top: 90,
+  right: 180,
+  bottom: 270,
+} as const satisfies Record<SkyscrapersSide, number>;
+
+/** 尖った先の分だけ、数字を札の広い側へ寄せる。 */
+const labelPlaces = {
+  left: { x: 12.5, y: 14 },
+  top: { x: 14, y: 12.5 },
+  right: { x: 15.5, y: 14 },
+  bottom: { x: 14, y: 15.5 },
+} as const satisfies Record<SkyscrapersSide, { x: number; y: number }>;
+
+function getSignColors(
   state: SkyscrapersClueState,
   viewed: boolean,
-): string {
-  switch (state) {
-    case "unmatched":
-      return cn(
-        "bg-(--city-unmatched-sign) text-(--city-unmatched-ink)",
-        viewed && "ring-3 ring-(--city-viewed-sign)",
-      );
-    case "matched":
-      return viewed
-        ? "bg-(--city-viewed-sign) text-(--city-matched-ink)"
-        : "bg-(--city-sign) text-(--city-sign-ink) opacity-35";
-    case "open":
-      return cn(
-        "text-(--city-sign-ink)",
-        viewed ? "bg-(--city-viewed-sign)" : "bg-(--city-sign)",
-      );
+): SignColors {
+  if (state === "unmatched") {
+    return {
+      fill: "var(--city-unmatched-sign)",
+      ink: "var(--city-unmatched-ink)",
+      stroke: viewed ? "var(--city-viewed-sign)" : undefined,
+    };
   }
+  return {
+    fill: viewed ? "var(--city-viewed-sign)" : "var(--city-sign)",
+    ink:
+      viewed && state === "matched"
+        ? "var(--city-matched-ink)"
+        : "var(--city-sign-ink)",
+  };
 }
 
-/** 見ているかと、合ったか合わないかは、両方が同時に読めるよう別の所の色で示す。 */
-export function ClueSign({ clue, state, viewed }: ClueSignProps) {
+/**
+ * 見る向きへ先の尖った札。
+ * 見ているかと、合ったか合わないかは、両方が同時に読めるよう別の所の色で示す。
+ */
+export function ClueSign({ side, clue, state, viewed }: ClueSignProps) {
+  const { fill, ink, stroke } = getSignColors(state, viewed);
+  const label = labelPlaces[side];
   return (
-    <span
-      className={cn(
-        "relative flex size-6 items-center justify-center rounded-full font-bold text-base tabular-nums leading-none",
-        getSignClassName(state, viewed),
-      )}
+    <svg
+      aria-hidden="true"
+      data-clue-sign={state}
+      data-viewed={viewed || undefined}
+      viewBox="0 0 28 28"
+      className="size-7 overflow-visible font-sans"
+      opacity={state === "matched" && !viewed ? 0.4 : undefined}
     >
-      {clue}
-    </span>
+      <path
+        d="M3.5 3.5H18.5L26.5 14L18.5 24.5H3.5Z"
+        transform={`rotate(${pointingAngles[side]} 14 14)`}
+        fill={fill}
+        stroke={stroke ?? fill}
+        strokeWidth={stroke ? 3 : 1.5}
+        strokeLinejoin="round"
+      />
+      <text
+        x={label.x}
+        y={label.y}
+        fontSize={17}
+        fontWeight={800}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill={ink}
+      >
+        {clue}
+      </text>
+    </svg>
   );
 }

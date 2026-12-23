@@ -1,45 +1,81 @@
 import type { CSSProperties } from "react";
 
-/** 台の上に組んだ模型の街の色。`evening-` は、全部建った街の窓に明かりがともる姿。 */
+/** 作業台のカッターマットの上に、発泡ボードの台と木のブロックで組んだ街の模型。 */
 export const cityColors = {
-  ground: "#d6e4e8",
-  street: "#8d9aa0",
-  lot: "#c9d8bd",
-  "lot-aligned": "#e2ecd2",
-  "evening-street": "#2b3a55",
-  "evening-lot": "#3b4d6b",
-  roof: "#f6f4ec",
-  "roof-edge": "#b9beb8",
-  "roof-ink": "#17324a",
-  "duplicated-roof": "#d5322d",
+  mat: "#c5dfd5",
+  "mat-line": "rgb(255 255 255 / 0.42)",
+  "base-edge": "#a9a08e",
+  street: "#e9e4d8",
+  "street-line": "#ffffff",
+  lot: "#fbf8ef",
+  "lot-on-selected-line": "#d8e6f5",
+  tree: "#7fae6d",
+  "tree-shade": "#5f8f55",
+  shadow: "rgb(66 50 30 / 0.24)",
+  "low-wall": "#e6b981",
+  "tall-wall": "#8a5530",
+  "low-roof": "#fae6c2",
+  "tall-roof": "#e2bd8d",
+  "roof-ink": "#33200f",
+  window: "rgb(51 32 15 / 0.5)",
+  lamp: "#ffdb6b",
+  "visible-roof": "#ffe489",
+  "visible-wall": "#ffbf2e",
+  "visible-side-wall": "#c98509",
+  "lit-window": "#fff3b8",
+  "hidden-shade": "rgb(38 48 74 / 0.46)",
+  "hidden-ink": "#ffffff",
+  "duplicated-roof": "#d2302c",
   "duplicated-ink": "#ffffff",
-  window: "#1d4655",
-  "lit-window": "#ffd34d",
-  "lit-roof": "#ffe48a",
-  selection: "#e8590c",
+  selection: "#1668d4",
   sign: "#ffffff",
-  "sign-ink": "#17324a",
-  "viewed-sign": "#ffd34d",
-  "matched-ink": "#8a7430",
-  "unmatched-sign": "#d5322d",
+  "sign-ink": "#33200f",
+  "viewed-sign": "#ffcf3d",
+  "matched-ink": "#7d6420",
+  "unmatched-sign": "#d2302c",
   "unmatched-ink": "#ffffff",
-  memo: "#2f5d3a",
+  memo: "#4c5563",
+  "evening-ground": "#26375a",
+  "evening-shade": "rgb(30 42 74 / 0.34)",
+  "evening-window": "#ffd65c",
 } as const;
 
 export const cityColorStyle = Object.fromEntries(
   Object.entries(cityColors).map(([name, color]) => [`--city-${name}`, color]),
 ) as CSSProperties;
 
-type Rgb = readonly [red: number, green: number, blue: number];
+function readChannel(color: string, channel: number): number {
+  const start = 1 + channel * 2;
+  return Number.parseInt(color.slice(start, start + 2), 16);
+}
 
-const lowestWall: Rgb = [134, 183, 186];
-const tallestWall: Rgb = [38, 96, 114];
+function mixColors(from: string, to: string, ratio: number): string {
+  const channels = [0, 1, 2].map((channel) => {
+    const start = readChannel(from, channel);
+    const mixed = start + (readChannel(to, channel) - start) * ratio;
+    return Math.round(mixed).toString(16).padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
 
-/** 隣り合う高さを背丈だけに頼らず見分けられるよう、高いビルほど壁を濃くする。 */
-export function getWallColor(size: number, height: number): string {
-  const ratio = size === 1 ? 1 : (height - 1) / (size - 1);
-  const channels = lowestWall.map((low, channel) =>
-    Math.round(low + ((tallestWall[channel] ?? low) - low) * ratio),
+const SIDE_WALL_DARKNESS = 0.3;
+
+export type BuildingColors = { wall: string; sideWall: string; roof: string };
+
+function darken(color: string): string {
+  return mixColors(color, "#000000", SIDE_WALL_DARKNESS);
+}
+
+/** 隣り合う高さを背丈だけに頼らず見分けられるよう、高いビルほど濃い木にする。`tallness` は 0〜1。 */
+export function getBuildingColors(tallness: number): BuildingColors {
+  const wall = mixColors(
+    cityColors["low-wall"],
+    cityColors["tall-wall"],
+    tallness,
   );
-  return `rgb(${channels.join(" ")})`;
+  return {
+    wall,
+    sideWall: darken(wall),
+    roof: mixColors(cityColors["low-roof"], cityColors["tall-roof"], tallness),
+  };
 }

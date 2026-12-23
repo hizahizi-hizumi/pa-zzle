@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
   createEmptySkyscrapersCity,
   parseSkyscrapersBoard,
@@ -85,6 +86,71 @@ describe("SkyscrapersBoard", () => {
       );
 
       expect(onViewFrom).toHaveBeenCalledWith({ side: "right", index: 2 });
+    });
+  });
+
+  describe("建てる・消す動き", () => {
+    let animate: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      animate = vi.fn();
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    function listAnimatedParts(): string[] {
+      return animate.mock.contexts.flatMap((element) =>
+        element instanceof SVGElement ? Object.keys(element.dataset) : [],
+      );
+    }
+
+    const built = {
+      id: 5,
+      type: "built",
+      cellIndex: 0,
+      buildingHeight: 3,
+    } as const;
+
+    function renderOperated(operation: SkyscrapersOperation, shown = city) {
+      return (
+        <SkyscrapersBoard
+          city={shown}
+          selectedCellIndex={0}
+          operation={operation}
+          interactionDisabled={false}
+          onSelectCell={onSelectCell}
+          onViewFrom={onViewFrom}
+        />
+      );
+    }
+
+    test("読み込み直した直後に復元した操作では、動きを流さないこと", () => {
+      render(renderOperated(built));
+      const parts = listAnimatedParts();
+
+      expect(parts).toEqual([]);
+    });
+
+    test("新しい操作のときだけビルを置く動きを流し、同じ操作のまま描き直しても流し直さないこと", () => {
+      const { rerender } = render(renderOperated(built));
+      rerender(renderOperated({ ...built, id: 6 }));
+      const afterOperation = listAnimatedParts();
+      rerender(renderOperated({ ...built, id: 6 }, { ...city }));
+      const afterRedraw = listAnimatedParts();
+
+      expect(afterOperation).toEqual(["building", "buildingShadow"]);
+      expect(afterRedraw).toEqual(afterOperation);
+    });
+
+    test("消したときは、消したビルを取り払う動きを流すこと", () => {
+      const { rerender } = render(renderOperated(built));
+      rerender(renderOperated({ ...built, id: 6, type: "demolished" }));
+      const parts = listAnimatedParts();
+
+      expect(parts).toEqual(["demolishedBuilding"]);
     });
   });
 

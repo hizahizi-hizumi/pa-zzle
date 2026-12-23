@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import { useTouchTap } from "@/components/touch-tap";
 import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
 import type { SkyscrapersInputMode } from "@/games/skyscrapers/session/session";
+import { BuildingBlock } from "@/games/skyscrapers/ui/board/BuildingBlock";
+import { LOT_UNITS } from "@/games/skyscrapers/ui/board/building-geometry";
 import { LotMemo } from "@/games/skyscrapers/ui/board/LotMemo";
-import { SkyscraperModel } from "@/games/skyscrapers/ui/board/SkyscraperModel";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { cn } from "@/lib/utils";
 
@@ -61,21 +62,22 @@ export function SkyscrapersHeightPad({
             aria-pressed={entered}
             disabled={disabled}
             className={cn(
-              "relative flex h-14 items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
-              inputMode === "memo"
-                ? "bg-(--city-lot)"
-                : "bg-(--city-sign) active:bg-(--city-lot-aligned)",
+              "relative flex h-14 items-center bg-(--city-lot) active:bg-(--city-lot-on-selected-line) justify-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
               besideBoardOnWideScreen && "lg:landscape:h-20",
             )}
             {...getTapHandlers(() => onInputHeight(height))}
           >
-            <span className="relative aspect-square h-full max-w-full">
+            <svg
+              aria-hidden="true"
+              viewBox={`0 0 ${LOT_UNITS} ${LOT_UNITS}`}
+              className="h-full max-w-full"
+            >
               {inputMode === "memo" ? (
                 <LotMemo size={size} memo={[height]} />
               ) : (
-                <SkyscraperModel size={size} height={height} />
+                <BuildingBlock size={size} height={height} />
               )}
-            </span>
+            </svg>
             {entered && (
               <span
                 aria-hidden="true"

@@ -12,10 +12,11 @@ import {
   type SkyscrapersViewpoint,
 } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
-import { CityLot } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/CityLot";
+import { getSkyscrapersLotAccessibleName } from "@/games/skyscrapers/ui/board/accessible-names";
+import { animateSkyscrapersOperation } from "@/games/skyscrapers/ui/board/building-animation";
+import { CityScene } from "@/games/skyscrapers/ui/board/CityScene";
 import { ClueButton } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
-import { prefersReducedMotion } from "@/lib/motion";
 
 type SkyscrapersBoardProps = {
   city: SkyscrapersCityView;
@@ -31,14 +32,6 @@ type SkyscrapersBoardProps = {
 /** 盤面の大きさによらず押せる幅を同じにする。 */
 const CLUE_BAND_PX = 28;
 const WIDEST_CITY = "42rem";
-
-const buildKeyframes: Keyframe[] = [
-  { transform: "translateY(-18%)", opacity: 0.4 },
-  { transform: "translateY(0)", opacity: 1, offset: 0.7 },
-  { transform: "scaleY(0.96)" },
-  { transform: "scaleY(1)" },
-];
-const BUILD_DURATION_MS = 160;
 
 function getClueArea(
   size: number,
@@ -72,10 +65,6 @@ export function SkyscrapersBoard({
   // 読み込み直した直後に復元した操作では、建てる動きを流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
   const { size, lots, clues } = city;
-  const selected =
-    selectedCellIndex === null
-      ? null
-      : getSkyscrapersCellPosition(size, selectedCellIndex);
   const tracks = `${CLUE_BAND_PX}px repeat(${size}, var(--city-cell)) ${CLUE_BAND_PX}px`;
 
   useLayoutEffect(() => {
@@ -83,17 +72,9 @@ export function SkyscrapersBoard({
       return;
     }
     animatedOperationIdRef.current = operation.id;
-    if (operation.type !== "built" || prefersReducedMotion()) {
-      return;
+    if (boardRef.current) {
+      animateSkyscrapersOperation(boardRef.current, operation);
     }
-    boardRef.current
-      ?.querySelector(
-        `[data-cell-index="${operation.cellIndex}"] [data-lot-building]`,
-      )
-      ?.animate?.(buildKeyframes, {
-        duration: BUILD_DURATION_MS,
-        easing: "ease-out",
-      });
   }, [operation]);
 
   function getHandlers(onTap: () => void) {
@@ -110,7 +91,6 @@ export function SkyscrapersBoard({
         ref={boardRef}
         role="group"
         aria-label={`${SKYSCRAPERS_DISPLAY_NAME}の盤面`}
-        data-completed={completed || undefined}
         className="grid touch-manipulation select-none font-sans [-webkit-touch-callout:none]"
         style={
           {
@@ -122,36 +102,47 @@ export function SkyscrapersBoard({
         }
       >
         <div
-          data-clear-part="street"
-          className={
-            completed ? "bg-(--city-evening-street)" : "bg-(--city-street)"
-          }
+          className="relative grid"
           style={{
             gridArea: `2 / 2 / span ${size} / span ${size}`,
-            display: "grid",
             gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
             gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
           }}
         >
-          {lots.map(function renderLot(lot, cellIndex) {
+          <CityScene
+            size={size}
+            rowCount={size}
+            columnCount={size}
+            lots={lots}
+            selectedCellIndex={selectedCellIndex}
+            viewpoint={clues.find(({ viewed }) => viewed)?.viewpoint}
+            demolished={
+              operation?.type === "demolished"
+                ? {
+                    cellIndex: operation.cellIndex,
+                    height: operation.buildingHeight,
+                  }
+                : null
+            }
+            completed={completed}
+          />
+          {lots.map(function renderLotButton(lot, cellIndex) {
             const { row, column } = getSkyscrapersCellPosition(size, cellIndex);
             return (
-              <CityLot
+              <button
                 key={`${row}:${column}`}
-                size={size}
-                cellIndex={cellIndex}
-                row={row}
-                column={column}
-                lot={lot}
-                selected={cellIndex === selectedCellIndex}
-                onSelectedLine={
-                  selected?.row === row || selected?.column === column
-                }
-                completed={completed}
-                focusable={cellIndex === (selectedCellIndex ?? 0)}
-                overlay={renderLotOverlay?.(cellIndex)}
-                tapHandlers={getHandlers(() => onSelectCell(cellIndex))}
-              />
+                type="button"
+                aria-label={getSkyscrapersLotAccessibleName(row, column, lot)}
+                aria-pressed={cellIndex === selectedCellIndex}
+                className="relative p-[5%] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:outline-none"
+                {...getHandlers(() => onSelectCell(cellIndex))}
+              >
+                {renderLotOverlay && (
+                  <span className="relative block size-full">
+                    {renderLotOverlay(cellIndex)}
+                  </span>
+                )}
+              </button>
             );
           })}
         </div>
