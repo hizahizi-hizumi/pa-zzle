@@ -324,7 +324,7 @@ describe("手を離した後", () => {
       freeProgress,
     );
 
-    expect(readHeadline(after)).toBe("6回で当たらないと終わりです");
+    expect(readHeadline(after)).toBe("6回で当てられないと終わりです");
     expect(after.boardState.puzzleState).toEqual(handOffState);
   });
 });

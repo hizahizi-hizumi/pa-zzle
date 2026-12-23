@@ -502,7 +502,7 @@ function describeKotobaAteTutorialViolation(
   }
   if (lastMove?.type === "exhausted") {
     return {
-      headline: `${KOTOBA_ATE_GUESS_LIMIT}回で当たらないと終わりです`,
+      headline: `${KOTOBA_ATE_GUESS_LIMIT}回で当てられないと終わりです`,
       detail: "「か」を入れた所から\nもう一度考えます",
     };
   }
