@@ -1,6 +1,5 @@
 import {
   METAL_BAR_BEVEL,
-  METAL_BAR_CORNER_RADIUS,
   type MetalBarSize,
   type MetalBarTone,
   metalBarToneFills,
@@ -26,6 +25,8 @@ export function MetalBarShape({
       viewBox={`0 0 ${width} ${height}`}
       className="absolute inset-0 size-full overflow-hidden rounded-[1.6cqw]"
     >
+      {/* 斜面と上の面の境に下地がのぞかないよう、上の面の色を全体に敷いてから斜面を重ねる。 */}
+      <rect className={fills.plate} width={width} height={height} />
       <path
         className={fills.top}
         d={`M0 0H${width}L${right} ${bevel}H${bevel}Z`}
@@ -41,14 +42,6 @@ export function MetalBarShape({
       <path
         className={fills.bottom}
         d={`M0 ${height}L${bevel} ${bottom}H${right}L${width} ${height}Z`}
-      />
-      <rect
-        className={fills.plate}
-        x={bevel}
-        y={bevel}
-        width={width - bevel * 2}
-        height={height - bevel * 2}
-        rx={METAL_BAR_CORNER_RADIUS / 2}
       />
     </svg>
   );

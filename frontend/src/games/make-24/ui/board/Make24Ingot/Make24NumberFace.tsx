@@ -42,9 +42,10 @@ export function Make24NumberFace({ value }: Make24NumberFaceProps) {
       {integral ? (
         <span>{magnitude}</span>
       ) : (
-        <span className="flex flex-col items-center leading-[0.8]">
+        <span className="flex flex-col items-center pb-[0.1em] leading-[0.8]">
           <span className="px-[0.12em]">{magnitude}</span>
-          <span className="my-[0.1em] h-[max(2px,0.08em)] w-full bg-current" />
+          {/* 数字は行の中で上に寄るので、横棒の上下の間が同じに見えるよう、下を広くする。 */}
+          <span className="mt-[0.07em] mb-[0.13em] w-full border-current border-t-2" />
           <span className="px-[0.12em]">{denominator}</span>
         </span>
       )}
