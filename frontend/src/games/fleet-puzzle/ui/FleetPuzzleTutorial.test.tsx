@@ -248,6 +248,76 @@ describe("FleetPuzzleTutorial", () => {
     expect(queryMessage(completion.home)).not.toBeNull();
   });
 
+  describe("船を押した直後に、同じマスへ指を置いている場合", () => {
+    /** 数字の帯 0.8 マスを含めて、1マスを 100px にする。 */
+    const boardWidth = 680;
+
+    function pointAt(row: number, column: number) {
+      return {
+        clientX: 80 + (column - 0.5) * 100,
+        clientY: 80 + (row - 0.5) * 100,
+        isPrimary: true,
+        pointerId: 1,
+        pointerType: "touch",
+      };
+    }
+
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, boardWidth, boardWidth),
+      );
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test.each([
+      [
+        "ルールに合わない",
+        freePlayProgress.boardState,
+        [5, 4],
+        "上から5行目の船のマスが 数字より多くなっています",
+      ],
+      [
+        "解けた",
+        fleetPuzzleTutorial.goal().with(35, null),
+        [6, 6],
+        completion.home.headline.replaceAll("\n", " "),
+      ],
+    ] as const)(
+      "%s盤面でも、指を置いている間は待つ時間が過ぎても知らせず、やめて待ち直してから知らせること",
+      (_, boardState, [row, column], message) => {
+        renderTutorial({ ...freePlayProgress, boardState });
+        const boardElement = within(getScreen()).getByRole("group", {
+          name: "戦艦パズル盤面",
+        });
+
+        fireEvent.click(getCell(row, column));
+        fireEvent.pointerDown(boardElement, pointAt(row, column));
+        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS * 2));
+        const whileHolding = within(getScreen()).queryByText(message);
+        fireEvent.pointerCancel(boardElement, pointAt(row, column));
+        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
+        const afterCancel = within(getScreen()).queryByText(message);
+
+        expect(whileHolding).toBeNull();
+        expect(afterCancel).not.toBeNull();
+      },
+    );
+  });
+
+  test("最後の船を押してからほかのマスを押すと、そのマスを変えずに完成にすること", () => {
+    const boardState = fleetPuzzleTutorial.goal().with(35, null);
+    renderTutorial({ ...freePlayProgress, boardState });
+
+    fireEvent.click(getCell(6, 6));
+    fireEvent.click(getCell(1, 1));
+
+    expect(queryMessage(completion.home)).not.toBeNull();
+    expect(getCell(1, 1).getAttribute("aria-label")).toContain("船");
+  });
+
   describe("手を離した後の場合", () => {
     beforeEach(() => {
       renderTutorial(freePlayProgress);
