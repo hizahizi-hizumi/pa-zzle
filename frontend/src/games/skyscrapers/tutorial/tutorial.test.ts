@@ -91,13 +91,18 @@ describe("skyscrapersTutorial", () => {
     expect(progress).toBe(firstStep);
   });
 
-  test("違う高さを建てても手順を進めず、同じマスを建て直せること", () => {
-    const wrong = perform(firstStep, build(0, 2));
+  const rebuildCases = [
+    ["違う高さを建てたままでは、手順を進めない", [], 0],
+    ["同じマスを正しい高さに建て直すと、手順を進める", [3], 1],
+  ] as const;
 
-    const fixed = perform(wrong, [{ type: "height", height: 3 }]);
+  test.each(rebuildCases)("%s こと", (_, heights, expected) => {
+    const { stepIndex } = perform(firstStep, [
+      ...build(0, 2),
+      ...heights.map((height) => ({ type: "height", height }) as const),
+    ]);
 
-    expect(wrong.stepIndex).toBe(0);
-    expect(fixed.stepIndex).toBe(1);
+    expect(stepIndex).toBe(expected);
   });
 
   const violationCases = [
@@ -136,9 +141,9 @@ describe("skyscrapersTutorial", () => {
 });
 
 describe("listSkyscrapersTutorialCueCells", () => {
-  test("手順のマスのうち、まだ正しく建っていないものだけを示すこと", () => {
-    const progress = perform(firstStep, buildSolution([0, 3]));
+  const progress = perform(firstStep, buildSolution([0, 3]));
 
+  test("手順のマスのうち、まだ正しく建っていないものだけを示すこと", () => {
     const cells = listSkyscrapersTutorialCueCells(
       getTutorialSituation(skyscrapersTutorial, progress),
       progress.boardState,
@@ -149,6 +154,12 @@ describe("listSkyscrapersTutorialCueCells", () => {
 });
 
 describe("findSkyscrapersTutorialHint", () => {
+  const wrong = perform(freePlay, build(8, 3));
+  const orders = [[], [1], [1, 2], [1, 2, 7]].map((cellIndices) => [
+    cellIndices.length,
+    perform(freePlay, buildSolution(cellIndices)).boardState,
+  ]) as [number, SkyscrapersTutorialBoardState][];
+
   test("建てられる高さが1つだけの空き地を示すこと", () => {
     const hint = findSkyscrapersTutorialHint(freePlay.boardState);
 
@@ -156,23 +167,18 @@ describe("findSkyscrapersTutorialHint", () => {
   });
 
   test("違う高さのビルがあれば、先にそれを示すこと", () => {
-    const wrong = perform(freePlay, build(8, 3));
-
     const hint = findSkyscrapersTutorialHint(wrong.boardState);
 
     expect(hint?.cellIndex).toBe(8);
     expect(hint?.message.headline).toBe("印のビルの高さが違います");
   });
 
-  test("空き地が残る間は、いつでも次に建てる所を示すこと", () => {
-    const orders = [[], [1], [1, 2], [1, 2, 7]];
+  test.each(orders)(
+    "手順の後に %s 棟建てても、空き地が残る間は次に建てる所を示すこと",
+    (_, boardState) => {
+      const hint = findSkyscrapersTutorialHint(boardState);
 
-    const hints = orders.map((cellIndices) =>
-      findSkyscrapersTutorialHint(
-        perform(freePlay, buildSolution(cellIndices)).boardState,
-      ),
-    );
-
-    expect(hints.every((hint) => hint !== null)).toBe(true);
-  });
+      expect(hint).not.toBeNull();
+    },
+  );
 });
