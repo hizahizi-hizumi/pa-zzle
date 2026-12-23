@@ -1,3 +1,4 @@
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import {
   areHitofudePuzzleCellsAdjacent,
   getHitofudePuzzleCellPosition,
@@ -95,11 +96,7 @@ export type HitofudePuzzleTrace =
   | { kind: "unchanged" }
   | { kind: "rejected"; reason: HitofudePuzzleExtensionRejection };
 
-export type HitofudePuzzleTraceStep = {
-  from: number;
-  to: number;
-  horizontalFirst: boolean;
-};
+export type HitofudePuzzleTraceStep = BoardTraceStep;
 
 function listCellsTowards(
   size: number,

@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from "react";
-
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type {
   IceFloorMazeBlockedInput,
   IceFloorMazeLastSlide,
@@ -10,7 +10,6 @@ import {
 } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 import type { IceFloorMazeState } from "@/games/ice-floor-maze/puzzle/state";
-import { findArrowKeyDirection } from "@/games/ice-floor-maze/ui/arrow-key-direction";
 import { ICE_FLOOR_MAZE_WALL_THICKNESS } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
 import {

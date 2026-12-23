@@ -12,6 +12,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import pictogramSvg from "@/games/ice-floor-maze/assets/pictogram.svg?raw";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
@@ -37,7 +38,6 @@ import {
   iceFloorMazeTutorialRecap,
   listIceFloorMazeTutorialMoveCellIndices,
 } from "@/games/ice-floor-maze/tutorial/tutorial";
-import { findArrowKeyDirection } from "@/games/ice-floor-maze/ui/arrow-key-direction";
 import type { IceFloorMazeCellCue } from "@/games/ice-floor-maze/ui/board/cell-cue";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
 import { getIceFloorMazeSlideDurationMs } from "@/games/ice-floor-maze/ui/board/slide-timing";

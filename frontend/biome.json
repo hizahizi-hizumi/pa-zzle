@@ -27,7 +27,8 @@
       "!src/games/magic-square/problem/problem-pool.json",
       "!src/games/hakoiri-musume/problem/problem-pool.json",
       "!src/games/nurikabe/problem/problem-pool.json",
-      "!src/games/loop-puzzle/problem/problem-pool.json"
+      "!src/games/loop-puzzle/problem/problem-pool.json",
+      "!src/games/line-connect/problem/problem-pool.json"
     ]
   },
   "formatter": {
@@ -1578,6 +1579,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -1650,6 +1652,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -1712,6 +1715,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -1784,6 +1788,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -1855,6 +1860,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -1931,6 +1937,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2006,6 +2013,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2078,6 +2086,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2150,6 +2159,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2212,6 +2222,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2284,6 +2295,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2355,6 +2367,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2431,6 +2444,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2506,6 +2520,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2578,6 +2593,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2650,6 +2666,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2712,6 +2729,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2784,6 +2802,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2855,6 +2874,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -2931,6 +2951,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3006,6 +3027,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3078,6 +3100,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3150,6 +3173,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3212,6 +3236,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3284,6 +3309,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3355,6 +3381,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3431,6 +3458,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3506,6 +3534,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3578,6 +3607,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3650,6 +3680,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3712,6 +3743,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3784,6 +3816,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3855,6 +3888,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -3931,6 +3965,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4006,6 +4041,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4078,6 +4114,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4150,6 +4187,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4212,6 +4250,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4284,6 +4323,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4355,6 +4395,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4431,6 +4472,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4506,6 +4548,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4530,6 +4573,513 @@
                       "@/games/light-up/problem/generation/**",
                       "@/games/light-up/play-record",
                       "@/games/light-up/diagnostics"
+                    ],
+                    "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/line-connect/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/games/line-connect/play-record.ts",
+        "src/games/line-connect/play-record.test.ts",
+        "src/games/line-connect/play-attempt.ts",
+        "src/games/line-connect/ui/play-record-display.ts",
+        "src/games/line-connect/ui/play-record-display.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "!@/features/records/play-record",
+                      "!@/features/records/play-record-definition",
+                      "!@/features/records/play-attempt",
+                      "!@/features/records/ui/play-record-display",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/line-connect/puzzle/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/line-connect/problem/**",
+                      "@/games/line-connect/session/**",
+                      "@/games/line-connect/play/**",
+                      "@/games/line-connect/tutorial/**",
+                      "@/games/line-connect/ui/**"
+                    ],
+                    "message": "[dependency/game-puzzle-layer] puzzle は problem・session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/line-connect/problem/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/line-connect/session/**",
+                      "@/games/line-connect/play/**",
+                      "@/games/line-connect/tutorial/**",
+                      "@/games/line-connect/ui/**"
+                    ],
+                    "message": "[dependency/game-problem-layer] problem は session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/line-connect/session/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/line-connect/problem/generation/**",
+                      "@/games/line-connect/difficulty",
+                      "@/games/line-connect/score",
+                      "@/games/line-connect/play/**",
+                      "@/games/line-connect/tutorial/**",
+                      "@/games/line-connect/ui/**",
+                      "@/games/line-connect/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-session-layer] session は生成内部・難易度分類・採点・play・tutorial・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/line-connect/tutorial/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/line-connect/problem/generation/**",
+                      "@/games/line-connect/difficulty",
+                      "@/games/line-connect/score",
+                      "@/games/line-connect/play/**",
+                      "@/games/line-connect/ui/**",
+                      "@/games/line-connect/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-tutorial-layer] tutorial は生成内部・難易度分類・採点・play・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/line-connect/play/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/line-connect/ui/**",
+                      "@/games/line-connect/tutorial/**",
+                      "@/games/line-connect/problem/generation/**",
+                      "@/games/line-connect/play-record",
+                      "@/games/line-connect/diagnostics"
                     ],
                     "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
                   }
@@ -4579,6 +5129,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -4651,6 +5202,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -4713,6 +5265,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -4785,6 +5338,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -4856,6 +5410,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -4932,6 +5487,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5007,6 +5563,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5079,6 +5636,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5151,6 +5709,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5213,6 +5772,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5285,6 +5845,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5356,6 +5917,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5432,6 +5994,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5507,6 +6070,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
@@ -5579,6 +6143,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -5651,6 +6216,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -5713,6 +6279,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -5785,6 +6352,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -5856,6 +6424,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -5932,6 +6501,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -6007,6 +6577,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/nanpure/**",
@@ -6079,6 +6650,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6151,6 +6723,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6213,6 +6786,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6285,6 +6859,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6356,6 +6931,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6432,6 +7008,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6507,6 +7084,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6579,6 +7157,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6651,6 +7230,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6713,6 +7293,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6785,6 +7366,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6856,6 +7438,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -6932,6 +7515,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7007,6 +7591,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7079,6 +7664,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7151,6 +7737,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7213,6 +7800,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7285,6 +7873,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7356,6 +7945,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7432,6 +8022,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7507,6 +8098,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7579,6 +8171,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7651,6 +8244,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7713,6 +8307,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7785,6 +8380,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7856,6 +8452,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -7932,6 +8529,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8007,6 +8605,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8079,6 +8678,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8151,6 +8751,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8213,6 +8814,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8285,6 +8887,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8356,6 +8959,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8432,6 +9036,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8507,6 +9112,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8579,6 +9185,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8651,6 +9258,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8713,6 +9321,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8785,6 +9394,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8856,6 +9466,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -8932,6 +9543,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9007,6 +9619,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9079,6 +9692,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9151,6 +9765,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9213,6 +9828,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9285,6 +9901,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9356,6 +9973,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9432,6 +10050,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9507,6 +10126,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9579,6 +10199,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9651,6 +10272,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9713,6 +10335,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9785,6 +10408,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9856,6 +10480,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -9932,6 +10557,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10007,6 +10633,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10079,6 +10706,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10151,6 +10779,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10213,6 +10842,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10285,6 +10915,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10356,6 +10987,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10432,6 +11064,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10507,6 +11140,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10579,6 +11213,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10651,6 +11286,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10713,6 +11349,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10785,6 +11422,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10856,6 +11494,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -10932,6 +11571,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11007,6 +11647,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11079,6 +11720,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11151,6 +11793,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11213,6 +11856,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11285,6 +11929,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11356,6 +12001,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11432,6 +12078,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11507,6 +12154,7 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -11573,6 +12221,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11644,6 +12294,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11715,6 +12367,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11786,6 +12440,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11857,6 +12513,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11928,6 +12586,81 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
+                      "@/games/loop-puzzle/**",
+                      "@/app/game-integration/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/app/game-integration/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/app/game-integration/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/app/game-integration/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/app/game-integration/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/app/game-integration/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/app/game-integration/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/app/game-integration/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/app/game-integration/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/app/game-integration/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/app/game-integration/tsume-shogi/**",
+                      "@/games/water-sort/**",
+                      "@/app/game-integration/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/game-integration/line-connect/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/app/game-integration/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/app/game-integration/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/app/game-integration/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/app/game-integration/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12001,6 +12734,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
                       "@/games/minesweeper/**",
@@ -12072,6 +12807,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -12143,6 +12880,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12214,6 +12953,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12285,6 +13026,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12356,6 +13099,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12427,6 +13172,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12498,6 +13245,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12569,6 +13318,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12640,6 +13391,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12711,6 +13464,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12782,6 +13537,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12853,6 +13610,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -12924,6 +13683,8 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
