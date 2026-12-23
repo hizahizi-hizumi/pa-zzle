@@ -21,6 +21,7 @@ import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
+import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
@@ -135,6 +136,7 @@ describe("PuzzleSelectionView", () => {
     ["バイナリパズル", "/puzzles/takuzu"],
     [REFLECTION_DISPLAY_NAME, "/puzzles/reflection"],
     [HITOFUDE_PUZZLE_DISPLAY_NAME, "/puzzles/hitofude-puzzle"],
+    [LINE_CONNECT_DISPLAY_NAME, "/puzzles/line-connect"],
     [ICE_FLOOR_MAZE_DISPLAY_NAME, "/puzzles/ice-floor-maze"],
     [TSUME_SHOGI_DISPLAY_NAME, "/puzzles/tsume-shogi"],
     [HAKOIRI_MUSUME_DISPLAY_NAME, "/puzzles/hakoiri-musume"],
@@ -296,7 +298,7 @@ describe("パズルの非表示", () => {
 
         const labels = links.map((link) => link.getAttribute("aria-label"));
 
-        expect(labels).toHaveLength(19);
+        expect(labels).toHaveLength(20);
         expect(labels[0]).toBe("ナンプレを開く");
         expect(labels).not.toContain("ウォーターソートを選択");
       });
@@ -306,7 +308,7 @@ describe("パズルの非表示", () => {
 
         const links = getCenterLapLinks();
 
-        expect(links).toHaveLength(20);
+        expect(links).toHaveLength(21);
         expect(links[0]?.getAttribute("href")).toBe("/puzzles/water-sort");
       });
     });
