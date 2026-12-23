@@ -56,7 +56,7 @@ export function TentsCell({
       tabIndex={focusable ? 0 : -1}
       onClick={(event) => {
         // 指とマウスは盤面が受ける。ここで受けるのは、Enter と Space が送る click だけ。
-        if (event.detail === 0 && !tree) {
+        if (event.detail === 0) {
           onKeyPress(cellIndex);
         }
       }}

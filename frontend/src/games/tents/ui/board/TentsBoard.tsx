@@ -63,15 +63,18 @@ type TentsBoardProps = {
   lineNumbers?: TentsLineNumbers;
   /** `false` なら、なぞっても草を生やさず、盤面に触れた指で画面を送れる。押すだけの盤面で使う。 */
   sweepable?: boolean;
-  /** チュートリアルの覆いから抜いて見せる所。`rows` は外の数字を抜く行。`null` なら覆わない。 */
+  /** チュートリアルの覆いから抜いて見せる所。`rows` と `columns` は外の数字を抜く行と列。`null` なら覆わない。 */
   spotlight?: {
     cellIndices: readonly number[];
     rows: readonly number[];
+    columns: readonly number[];
   } | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: TentsPlacement) => void;
+  /** 何も置けない木を押したとき。チュートリアルが、押す所を示し直すのに使う。 */
+  onPressTree?: () => void;
   /** なぞりの間、始めのマスから今の指の位置までのマスを渡し直す。 */
   onSweepGrass: (sweptCellIndices: readonly number[]) => void;
   onSweepEnd: () => void;
@@ -111,6 +114,7 @@ export function TentsBoard({
   cellOverlays,
   onCycleCell,
   onPlaceCell,
+  onPressTree,
   onSweepGrass,
   onSweepEnd,
   onSweepCancel,
@@ -151,10 +155,13 @@ export function TentsBoard({
     [],
   );
 
-  const cycleForward = useCallback(
-    (cellIndex: number) => onCycleCell(cellIndex, "forward"),
-    [onCycleCell],
-  );
+  function pressCell(cellIndex: number, direction: TentsCycleDirection): void {
+    if (cells[cellIndex]?.square === "ground") {
+      onCycleCell(cellIndex, direction);
+    } else {
+      onPressTree?.();
+    }
+  }
 
   function toGridPoint(event: ReactPointerEvent<HTMLElement>): TentsBoardPoint {
     return toTentsGridPoint(
@@ -213,8 +220,8 @@ export function TentsBoard({
       return;
     }
     const tappedCell = findTappedCell(size, active.press);
-    if (tappedCell !== null && cells[tappedCell]?.square === "ground") {
-      onCycleCell(tappedCell, "forward");
+    if (tappedCell !== null) {
+      pressCell(tappedCell, "forward");
     }
   }
 
@@ -237,12 +244,8 @@ export function TentsBoard({
     secondaryClick.handleContextMenu(event, () => {
       // macOS の Ctrl＋クリックは、主ボタンを押した扱いのまま右クリックになる。
       cancelPress();
-      if (
-        !interactionDisabled &&
-        cellIndex !== null &&
-        cells[cellIndex]?.square === "ground"
-      ) {
-        onCycleCell(cellIndex, "backward");
+      if (!interactionDisabled && cellIndex !== null) {
+        pressCell(cellIndex, "backward");
       }
     });
   }
@@ -325,7 +328,9 @@ export function TentsBoard({
             view={view}
             completed={completed}
             spotlit={
-              axis === "row" && (spotlight?.rows.includes(line) ?? false)
+              (axis === "row" ? spotlight?.rows : spotlight?.columns)?.includes(
+                line,
+              ) ?? false
             }
           />
         ))}
@@ -344,7 +349,7 @@ export function TentsBoard({
               spotlit={spotlight?.cellIndices.includes(cellIndex) ?? false}
               overlay={cellOverlays?.get(cellIndex)}
               onElementChange={handleCellElementChange}
-              onKeyPress={cycleForward}
+              onKeyPress={(index) => pressCell(index, "forward")}
               onFocus={setFocusableCellIndex}
             />
           );

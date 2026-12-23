@@ -32,7 +32,7 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-/** `partner` は、隣に木が2本あるテントも、組になるのは1本だけであること。 */
+/** `partner` は、木1本とテント1つだけが組になること。隣に木が2本あるテントも、組になるのは1本だけ。 */
 export type TentsTutorialRuleId = "pair" | "spacing" | "count" | "partner";
 
 export type TentsTutorialAction =
@@ -40,21 +40,18 @@ export type TentsTutorialAction =
   | { type: "place"; cellIndex: number; placement: TentsPlacement }
   | { type: "sweep"; cellIndices: readonly number[] };
 
-/** 覆いから抜いて見せる所。`rows` は外の数字を抜く行。 */
+/** 覆いから抜いて見せる所。`rows` と `columns` は、外の数字を抜く行と列。 */
 export type TentsTutorialFocus = {
   cellIndices: readonly number[];
   rows: readonly number[];
+  columns: readonly number[];
 };
 
 export type TentsTutorialStep = TutorialStep<TentsTutorialRuleId> & {
   targetCellIndex: number;
   /** 押せるマス。2つ以上なら、正しいマスを利用者に選ばせる。 */
   candidateCellIndices: readonly number[];
-  /** `search` は、押すマスに印を付けずに探させる。 */
-  guidance: "point" | "choose" | "search";
   focus: TentsTutorialFocus | null;
-  /** 押せるマスの外を押したときの一言。`null` なら、一言を替えずに印を目立たせる。 */
-  offStepMessage: TutorialMessage | null;
 };
 
 export type TentsTutorialBoardState = {
@@ -80,26 +77,27 @@ export type TentsTutorialHint = {
 };
 
 /**
- * 角の木の隣は、右のマスしか空いていない。そのテントは角の木と組なので、右の木には別のテントが要る。
- * 手を離した後の、上から2行目の右の木も同じ読みで決まる。
+ * 左下の角のテントは、上の木と組になる。上の木のほかの隣は、木と、別のテントとくっつくマスだけだから。
+ * そのため、角のテントの右の木には、別のテントが要る。
+ * 手を離した後の、上から4行目の左から4つ目のテントと、その上下の木も、同じ読みで決まる。
  *
  * ```text
- *   2 1 1 2 0 1
- * 2 T A T A . .
- * 0 T . . T . .
- * 2 A . . A . .
- * 0 . . T . . .
- * 3 A . A . T A
- * 0 T . . . . .
+ *   2 1 1 2 0 2
+ * 1 . . . . T A
+ * 2 A T . A . .
+ * 0 . . . T . T
+ * 3 . A . A . A
+ * 0 T T . T . .
+ * 2 A T A . . .
  * ```
  */
 const { board, solution } = parseTentsSolvedLayout([
-  "TATA..",
-  "T..T..",
-  "A..A..",
-  "..T...",
-  "A.A.TA",
-  "T.....",
+  "....TA",
+  "AT.A..",
+  "...T.T",
+  ".A.A.A",
+  "TT.T..",
+  "ATA...",
 ]);
 
 export const tentsTutorialBoard = board;
@@ -108,120 +106,157 @@ function cellAt(row: number, column: number): number {
   return (row - 1) * board.size + (column - 1);
 }
 
-const cornerTree = cellAt(1, 1);
-const cornerTent = cellAt(1, 2);
-const topTree = cellAt(1, 3);
-const topTent = cellAt(1, 4);
-const leftTree = cellAt(2, 1);
-const rightTree = cellAt(2, 4);
-const bottomLeftTree = cellAt(6, 1);
+function listRowCells(row: number): number[] {
+  return Array.from({ length: board.size }, (_, column) =>
+    cellAt(row + 1, column + 1),
+  );
+}
+
+const upperLeftTree = cellAt(2, 2);
+const upperLeftTent = cellAt(2, 1);
+const lowerLeftTree = cellAt(5, 1);
+const lowerLeftTent = cellAt(4, 2);
+const cornerTent = cellAt(6, 1);
+const bottomTree = cellAt(6, 2);
 
 const steps: readonly TentsTutorialStep[] = [
   {
     message: {
       headline: "このマスを押してテントを張ります",
-      detail: null,
+      detail: "木1本とテント1つで1組になります",
     },
     introducedRuleId: null,
-    targetCellIndex: cellAt(5, 6),
-    candidateCellIndices: [cellAt(5, 6)],
-    guidance: "point",
+    targetCellIndex: cellAt(4, 6),
+    candidateCellIndices: [cellAt(4, 6)],
     focus: null,
-    offStepMessage: null,
   },
   {
     message: {
-      headline: "どの木にも、上下左右のどこかに\nテントを1つ張ります",
-      detail: "木の隣にある印のマスを選びます",
+      headline: "どの木にも上下左右のどこかに\nテントを1つ張ります",
+      detail: "木の隣にある印のマスを\n押してテントを張ります",
     },
     introducedRuleId: "pair",
-    targetCellIndex: cornerTent,
-    candidateCellIndices: [cornerTent, cellAt(3, 2)],
-    guidance: "choose",
+    targetCellIndex: lowerLeftTent,
+    candidateCellIndices: [lowerLeftTent, cellAt(4, 3)],
     focus: null,
-    offStepMessage: null,
   },
   {
     message: {
       headline: "テントどうしは縦・横・斜めとも\n1マス以上離します",
-      detail: "左上のテントから離れた印を選びます",
+      detail: "左のテントから離れた印のマスを\n押してテントを張ります",
     },
     introducedRuleId: "spacing",
-    targetCellIndex: cellAt(3, 1),
-    candidateCellIndices: [cellAt(2, 2), cellAt(3, 1)],
-    guidance: "choose",
+    targetCellIndex: cornerTent,
+    candidateCellIndices: [cellAt(4, 1), cornerTent],
     focus: {
-      cellIndices: [leftTree, cornerTent, cellAt(2, 2), cellAt(3, 1)],
+      cellIndices: [lowerLeftTree, lowerLeftTent, cellAt(4, 1), cornerTent],
       rows: [],
+      columns: [],
     },
-    offStepMessage: null,
   },
   {
     message: {
-      headline: "どの行にも列にも、外の数字と\n同じ数のテントを張ります",
-      detail: "左下の木のテントを張るマスを選びます",
+      headline: "どの行にも列にも外の数字と\n同じ数のテントを張ります",
+      detail: "外の数字に合う印のマスを\n押してテントを張ります",
     },
     introducedRuleId: "count",
-    targetCellIndex: cellAt(5, 1),
-    candidateCellIndices: [cellAt(5, 1), cellAt(6, 2)],
-    guidance: "choose",
+    targetCellIndex: upperLeftTent,
+    candidateCellIndices: [cellAt(1, 2), upperLeftTent],
     focus: {
-      cellIndices: [bottomLeftTree, cellAt(5, 1), cellAt(6, 2)],
-      rows: [4, 5],
+      cellIndices: [
+        upperLeftTree,
+        upperLeftTent,
+        cellAt(1, 2),
+        lowerLeftTent,
+        cornerTent,
+      ],
+      rows: [0, 1],
+      columns: [0, 1],
     },
-    offStepMessage: null,
   },
   {
     message: {
       headline: "テントの隣に木が2本あっても\n組になるのはどちらか1本だけです",
-      detail: "左上のテントは角の木と組なので\n右の木には別のテントを張ります",
+      detail:
+        "上の木に張れるマスは角だけなので\n角のテントは上の木と組になります",
     },
     introducedRuleId: "partner",
-    targetCellIndex: topTent,
-    candidateCellIndices: [topTent, cellAt(2, 3)],
-    guidance: "search",
+    targetCellIndex: cellAt(6, 3),
+    candidateCellIndices: [cellAt(2, 3), cellAt(6, 3)],
     focus: {
-      cellIndices: [cornerTree, cornerTent, topTree, topTent, cellAt(2, 3)],
+      cellIndices: [
+        lowerLeftTree,
+        lowerLeftTent,
+        cellAt(4, 1),
+        cornerTent,
+        bottomTree,
+        cellAt(6, 3),
+        upperLeftTree,
+        upperLeftTent,
+        cellAt(2, 3),
+      ],
       rows: [],
-    },
-    offStepMessage: {
-      headline: "左上のテントの右にある木に\nテントを張ります",
-      detail: "その木の隣のマスを押します",
+      columns: [],
     },
   },
 ];
+
+const middleTent = cellAt(4, 4);
 
 const freeHints: readonly TentsTutorialHint[] = [
   {
-    cellIndex: cellAt(3, 4),
+    cellIndex: middleTent,
     message: {
-      headline:
-        "右上のテントは、左の木と組です\n下の木には別のテントを張ります",
-      detail: null,
+      headline: "外の数字が3の行に\nテントをあと1つ張ります",
+      detail: "木の隣でほかのテントから\n離れているのはこのマスだけです",
     },
     focus: {
-      cellIndices: [topTree, topTent, rightTree, cellAt(3, 4)],
-      rows: [],
+      cellIndices: [
+        ...listRowCells(3),
+        lowerLeftTree,
+        cellAt(3, 4),
+        cellAt(5, 4),
+      ],
+      rows: [3],
+      columns: [],
     },
   },
   {
-    cellIndex: cellAt(5, 3),
+    cellIndex: cellAt(2, 4),
     message: {
-      headline: "外の数字が3の行に\nあと1つテントを張ります",
-      detail: "木の隣のマスに張ります",
+      headline:
+        "まん中のテントは下の木と組なので\n上の木のテントはこのマスに張ります",
+      detail: "下の木に張れるマスは\nほかにありません",
     },
     focus: {
-      cellIndices: Array.from({ length: board.size }, (_, column) =>
-        cellAt(5, column + 1),
-      ).concat(cellAt(4, 3)),
-      rows: [4],
+      cellIndices: [cellAt(2, 4), cellAt(3, 4), middleTent, cellAt(5, 4)],
+      rows: [],
+      columns: [],
+    },
+  },
+  {
+    cellIndex: cellAt(1, 6),
+    message: {
+      headline: "外の数字が2の右端の列に\nテントをあと1つ張ります",
+      detail: "いちばん上の木の隣のマスに張ります",
+    },
+    focus: {
+      cellIndices: [
+        cellAt(1, 5),
+        ...Array.from({ length: board.size }, (_, row) => cellAt(row + 1, 6)),
+      ],
+      rows: [],
+      columns: [5],
     },
   },
 ];
 
+/** 手を離した後に張れる、赤くならない間違い。右端の列のテントが足りなくなる。 */
+const unmarkedMistake = cellAt(1, 4);
+
 const ruleByViolation = {
   treeless: "pair",
-  "same-tree": "pair",
+  "same-tree": "partner",
   touching: "spacing",
   blocked: "partner",
   unpairable: "partner",
@@ -314,114 +349,146 @@ function preferLastCell(
 
 type TentsViolationDescription = {
   headline: string;
+  /** 違反のテントと数字の行と列。覆いから抜いて見せる。 */
+  focus: TentsTutorialFocus;
   /** 直すと違反が消えるマス。 */
   fixCellIndex: number | null;
 };
 
-function describeFirstViolation(
+function listTentsInLines(
+  { placements }: TentsTutorialBoardState,
+  rows: readonly number[],
+  columns: readonly number[],
+): number[] {
+  return [...placements.keys()].filter((cellIndex) => {
+    const { row, column } = getTentsCellPosition(board.size, cellIndex);
+    return (
+      placements[cellIndex] === "tent" &&
+      (rows.includes(row) || columns.includes(column))
+    );
+  });
+}
+
+function describeOverfilledLines(
+  rows: readonly number[],
+  columns: readonly number[],
+): string {
+  const lines = [
+    ...(rows.length > 0 ? ["行"] : []),
+    ...(columns.length > 0 ? ["列"] : []),
+  ];
+  return `外の数字よりテントが多い${lines.join("と")}があります`;
+}
+
+function listViolations(
   situation: TentsTutorialSituation,
   state: TentsTutorialBoardState,
-): TentsViolationDescription | null {
-  const violations = findTaughtViolations(situation, state);
+): TentsViolationDescription[] {
+  const {
+    touchingTentIndices,
+    treelessTentIndices,
+    sameTreeTentIndices,
+    overfilledRows,
+    overfilledColumns,
+    blockedTreeIndices,
+  } = findTaughtViolations(situation, state);
   const mistakenTents = listMistakenTents(state);
 
   function describeTents(
     headline: string,
     tentIndices: readonly number[],
-  ): TentsViolationDescription {
-    return {
-      headline,
-      fixCellIndex: preferLastCell(
-        mistakenTents.filter((cellIndex) => tentIndices.includes(cellIndex)),
-        state,
-      ),
-    };
+    rows: readonly number[] = [],
+    columns: readonly number[] = [],
+  ): TentsViolationDescription[] {
+    return tentIndices.length === 0
+      ? []
+      : [
+          {
+            headline,
+            focus: { cellIndices: tentIndices, rows, columns },
+            fixCellIndex: preferLastCell(
+              mistakenTents.filter((cellIndex) =>
+                tentIndices.includes(cellIndex),
+              ),
+              state,
+            ),
+          },
+        ];
   }
 
-  if (violations.touchingTentIndices.length > 0) {
-    return describeTents(
-      "テントがくっついています",
-      violations.touchingTentIndices,
-    );
-  }
-  if (violations.treelessTentIndices.length > 0) {
-    return describeTents(
-      "隣に木が無いテントがあります",
-      violations.treelessTentIndices,
-    );
-  }
-  if (violations.sameTreeTentIndices.length > 0) {
-    return describeTents(
-      "1本の木にテントが2つ以上あります",
-      violations.sameTreeTentIndices,
-    );
-  }
-  if (violations.overfilledRows.length > 0) {
-    return describeTents(
-      "外の数字よりテントが多い行があります",
-      mistakenTents.filter((cellIndex) =>
-        violations.overfilledRows.includes(
-          getTentsCellPosition(board.size, cellIndex).row,
-        ),
-      ),
-    );
-  }
-  if (violations.overfilledColumns.length > 0) {
-    return describeTents(
-      "外の数字よりテントが多い列があります",
-      mistakenTents.filter((cellIndex) =>
-        violations.overfilledColumns.includes(
-          getTentsCellPosition(board.size, cellIndex).column,
-        ),
-      ),
-    );
-  }
-  const [blockedTree] = violations.blockedTreeIndices;
-  if (blockedTree !== undefined) {
-    return {
-      headline: "上下左右がふさがった木があります",
-      fixCellIndex: preferLastCell(
-        listTentsAdjacentIndices(board.size, blockedTree).filter(
-          (cellIndex) => state.placements[cellIndex] === "grass",
-        ),
-        state,
-      ),
-    };
-  }
-  return violations.unpairableTreeIndices.length > 0
-    ? describeTents("テントが足りない木があります", mistakenTents)
-    : null;
+  return [
+    ...describeTents("テントがくっついています", touchingTentIndices),
+    ...describeTents("隣に木が無いテントがあります", treelessTentIndices),
+    ...describeTents("1本の木にテントが2つ以上あります", sameTreeTentIndices),
+    ...describeTents(
+      describeOverfilledLines(overfilledRows, overfilledColumns),
+      listTentsInLines(state, overfilledRows, overfilledColumns),
+      overfilledRows,
+      overfilledColumns,
+    ),
+    ...blockedTreeIndices.map((treeIndex) => {
+      const grassCells = listTentsAdjacentIndices(board.size, treeIndex).filter(
+        (cellIndex) => state.placements[cellIndex] === "grass",
+      );
+      return {
+        headline: "上下左右がふさがって\nテントを張れない木があります",
+        focus: {
+          cellIndices: [treeIndex, ...grassCells],
+          rows: [],
+          columns: [],
+        },
+        fixCellIndex: preferLastCell(grassCells, state),
+      };
+    }),
+  ];
 }
 
-export function findTentsTutorialViolationFix(
+/** 最後に変えたマスの違反を先に選ぶ。前から残る違反だけを言い続けないため。 */
+export function findTentsTutorialViolation(
   situation: TentsTutorialSituation,
   state: TentsTutorialBoardState,
-): number | null {
-  return describeFirstViolation(situation, state)?.fixCellIndex ?? null;
+): TentsViolationDescription | null {
+  const violations = listViolations(situation, state);
+  const { lastCellIndex } = state;
+  return (
+    violations.find(
+      ({ focus }) =>
+        lastCellIndex !== null && focus.cellIndices.includes(lastCellIndex),
+    ) ??
+    violations[0] ??
+    null
+  );
 }
 
 function describeFix(
   { placements, lastCellIndex }: TentsTutorialBoardState,
-  fixCellIndex: number | null,
-): string | null {
-  if (fixCellIndex === null) {
-    return null;
-  }
+  fixCellIndex: number,
+): string {
   const target = fixCellIndex === lastCellIndex ? "もう一度" : "印のマスを";
   return placements[fixCellIndex] === "grass"
-    ? `${target}押すと空き地に戻ります`
-    : `${target}押すと草に変わります`;
+    ? `${target}押すと草が空き地に戻ります`
+    : `${target}押すと\nテントが外れて草に変わります`;
 }
 
 function describeViolation(
   situation: TentsTutorialSituation,
   state: TentsTutorialBoardState,
 ): TutorialMessage {
-  const violation = describeFirstViolation(situation, state);
+  const violation = findTentsTutorialViolation(situation, state);
+  if (violation === null) {
+    throw new Error("一言で言う違反が無い");
+  }
+  const { headline, fixCellIndex } = violation;
   return {
-    headline: violation?.headline ?? "赤い所を見直します",
-    detail: describeFix(state, violation?.fixCellIndex ?? null),
+    headline,
+    detail: fixCellIndex === null ? null : describeFix(state, fixCellIndex),
   };
+}
+
+function describeMistakenTent(cellIndex: number): string {
+  return cellIndex === unmarkedMistake
+    ? "右端の列が外の数字に合うように\nこのテントは別のマスに張ります"
+    : "このテントは別のマスに張ります";
 }
 
 /** 手を離した後の「ヒント」。答えと違うテントや草があれば、それを先に直す。 */
@@ -433,7 +500,7 @@ export function findTentsTutorialHint(
     return {
       cellIndex: mistakenTent,
       message: {
-        headline: "このテントを張る所を見直します",
+        headline: describeMistakenTent(mistakenTent),
         detail: describeFix(state, mistakenTent),
       },
       focus: null,
@@ -458,7 +525,7 @@ export function findTentsTutorialHint(
     return {
       cellIndex,
       message: {
-        headline: "この草を生やす所を見直します",
+        headline: "このマスには草ではなく\nテントを張ります",
         detail: describeFix(state, cellIndex),
       },
       focus: null,
@@ -468,9 +535,22 @@ export function findTentsTutorialHint(
     ? freeHint
     : {
         cellIndex,
-        message: { headline: "このマスにテントを張ります", detail: null },
+        message: { headline: "このマスを押してテントを張ります", detail: null },
         focus: null,
       };
+}
+
+export function describeTentsTutorialFreePlay({
+  placements,
+}: TentsTutorialBoardState): TutorialMessage {
+  const pitchedCount = placements.filter(
+    (placement) => placement === "tent",
+  ).length;
+  const shortCount = TENTS_TUTORIAL_TENT_COUNT - pitchedCount;
+  return {
+    headline: `テントをあと${shortCount}つ張ります`,
+    detail: tentsTutorial.freePlay.detail,
+  };
 }
 
 /** 選ばせるマスのうち、まだ何も置いていないマス。 */
@@ -592,26 +672,23 @@ export const tentsTutorial: Tutorial<
   },
   rules: [
     { id: "pair", label: "どの木にも上下左右のどこかにテントを1つ張る" },
-    { id: "spacing", label: "テントどうしは縦・横・斜めとも離す" },
-    { id: "count", label: "どの行にも列にも外の数字と同じ数だけ張る" },
-    {
-      id: "partner",
-      label: "テントと組になるのは隣の木のうち1本だけ",
-    },
+    { id: "spacing", label: "テントどうしは縦・横・斜めとも1マス以上離す" },
+    { id: "count", label: "行も列も外の数字と同じ数のテントを張る" },
+    { id: "partner", label: "木が2本隣にあっても組になるのは1本だけ" },
   ],
   steps,
   freePlay: {
-    headline: "残りの木にもテントを張ります",
-    detail: "隣のテントが、どの木と組かを見ます",
+    headline: "残りのテントを張ります",
+    detail: "木の隣にテントがあっても\n別の木と組のことがあります",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "外したテントが少ないほど高評価です",
+      detail: "一度張って外したテントが\n少ないほど高評価です",
     },
     play: {
       headline: "完成です",
-      detail: "プレイに戻って、続きを解きます",
+      detail: "「プレイに戻る」を押すと\n問題の続きを解けます",
     },
   },
   start() {
@@ -626,3 +703,9 @@ export const tentsTutorial: Tutorial<
   perform,
   describeViolation,
 };
+
+/** 完成の振り返り。間違えずに進むと一度も見ない草も、ここで伝える。 */
+export const tentsTutorialRecap: readonly string[] = [
+  ...tentsTutorial.rules.map(({ label }) => label),
+  "張らないマスは2回押すと草の目印を生やせる",
+];
