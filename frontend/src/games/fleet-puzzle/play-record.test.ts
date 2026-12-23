@@ -21,7 +21,7 @@ const problemIdentity: FleetPuzzleProblemIdentity = {
   } as const,
 };
 
-// 基準時間は 10 + 45×2 = 100秒。
+// 基準時間は 10 + 45×1.5 + 2×5 = 87.5秒。
 const workload = {
   hiddenCellCount: 45,
   stallCount: 2,
@@ -31,7 +31,8 @@ const workload = {
 };
 
 const performance = {
-  elapsedMs: 120_000,
+  elapsedMs: 105_000,
+  retractedShipCount: 1,
   restartCount: 0,
   undoCount: 1,
   inputCount: 14,
@@ -42,7 +43,7 @@ const record = createFleetPuzzlePlayRecord({
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 121_000,
+  completedAt: 106_000,
   result: performance,
 });
 
@@ -73,6 +74,11 @@ describe("isFleetPuzzlePlayRecord", () => {
       false,
     ],
     [
+      "操作より多い船の置き直し",
+      withPayload({ performance: { ...performance, retractedShipCount: 15 } }),
+      false,
+    ],
+    [
       "隠れたマスの無い作業量",
       withPayload({ workload: { ...workload, hiddenCellCount: 0 } }),
       false,
@@ -91,8 +97,8 @@ describe("restoreFleetPuzzleRecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreFleetPuzzleRecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(90);
-    expect(restored?.result.timeDeltaMs).toBe(20_000);
+    expect(restored?.result.score.total).toBe(89);
+    expect(restored?.result.timeDeltaMs).toBe(17_500);
   });
 
   describe("生成器の版が今と違う記録の場合", () => {
@@ -111,8 +117,8 @@ describe("restoreFleetPuzzleRecordedResult", () => {
 
 describe("fleetPuzzlePlayRecordDefinition", () => {
   const cases = [
-    ["play-score", 90],
-    ["time-delta-ms", 20_000],
+    ["play-score", 89],
+    ["time-delta-ms", 17_500],
   ] as const;
 
   test.each(cases)("%s の自己ベストの値を返すこと", (metricId, expected) => {

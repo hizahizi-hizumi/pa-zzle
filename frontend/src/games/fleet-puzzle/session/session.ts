@@ -8,6 +8,7 @@ import {
   type FleetPuzzleMarks,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { isFleetPuzzleSolved } from "@/games/fleet-puzzle/puzzle/rules";
+import { listFleetPuzzleConnectedShipCells } from "@/games/fleet-puzzle/puzzle/ships";
 import {
   type FleetPuzzleStroke,
   fillFleetPuzzleLineWater,
@@ -18,24 +19,39 @@ import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 /** 解けた盤面にした最後の船のマスと、その時刻。 */
 type FleetPuzzlePendingClear = { cellIndex: number; solvedAt: number };
 
+/**
+ * 置くと決めた船を後で消したことを数えるための番号。続けてつながった船は、何回に分けて置いても同じ番号にする。
+ * 一度消した船の残りに足した船は、決め直したものなので別の番号にする。待ったと盤面を戻すでは元に戻さない。
+ */
+type FleetPuzzleDecidedShips = {
+  /** 置いた後でほかの所を操作した船の番号。`puzzleState` と同じ並び。 */
+  decidedShipIds: readonly (number | null)[];
+  nextShipId: number;
+  retractedShipIds: readonly number[];
+  /** 続けて触っているマス。ここだけを変える間は、置くか消すかをまだ決めていないとみなす。 */
+  editingCellIndices: readonly number[];
+};
+
 export type FleetPuzzleSession = GameSession<
   FleetPuzzleProblem,
   FleetPuzzleMarks
-> & {
-  inputCount: number;
-  restartCount: number;
-  undoCount: number;
-  history: readonly FleetPuzzleMarks[];
-  /**
-   * 1マスを船にして盤面が解けても、海へ進める途中で船を通っただけかもしれないので、ここに残してクリアを待つ。
-   * 続けて同じマスを海にするか、待った・盤面を戻すで船を戻せば取り消す。
-   * ほかのマスか数字を押すか、`confirmFleetPuzzleSessionClear` を呼べばクリアにする。
-   */
-  pendingClear: FleetPuzzlePendingClear | null;
-};
+> &
+  FleetPuzzleDecidedShips & {
+    inputCount: number;
+    restartCount: number;
+    undoCount: number;
+    history: readonly FleetPuzzleMarks[];
+    /**
+     * 1マスを船にして盤面が解けても、海へ進める途中で船を通っただけかもしれないので、ここに残してクリアを待つ。
+     * 続けて同じマスを海にするか、待った・盤面を戻すで船を戻せば取り消す。
+     * ほかのマスか数字を押すか、`confirmFleetPuzzleSessionClear` を呼べばクリアにする。
+     */
+    pendingClear: FleetPuzzlePendingClear | null;
+  };
 
 export type FleetPuzzleSessionResult = {
   elapsedMs: number;
+  retractedShipCount: number;
   restartCount: number;
   undoCount: number;
   inputCount: number;
@@ -46,10 +62,11 @@ export function createFleetPuzzleSession(
   startedAt: number,
 ): FleetPuzzleSession {
   assertFleetPuzzleProblem(problem);
+  const puzzleState = createInitialFleetPuzzleMarks(problem.board);
   return {
     status: "playing",
     problem,
-    puzzleState: createInitialFleetPuzzleMarks(problem.board),
+    puzzleState,
     startedAt,
     clearedAt: null,
     inputCount: 0,
@@ -57,6 +74,65 @@ export function createFleetPuzzleSession(
     undoCount: 0,
     history: [],
     pendingClear: null,
+    decidedShipIds: puzzleState.map(() => null),
+    nextShipId: 0,
+    retractedShipIds: [],
+    editingCellIndices: [],
+  };
+}
+
+function listRetractedShipIds({
+  decidedShipIds,
+  puzzleState,
+  retractedShipIds,
+}: FleetPuzzleSession): number[] {
+  const missingShipIds = decidedShipIds
+    .filter((_, cellIndex) => puzzleState[cellIndex] !== "ship")
+    .filter((shipId) => shipId !== null);
+  return [...new Set([...retractedShipIds, ...missingShipIds])];
+}
+
+/** 今の盤面の船を、置くと決めたものとして番号を付ける。前に決めた船が消えていれば、消した船に入れる。 */
+function decideShips(session: FleetPuzzleSession): FleetPuzzleSession {
+  const { problem, puzzleState, nextShipId } = session;
+  const { size, givens } = problem.board;
+  const retractedShipIds = listRetractedShipIds(session);
+  const decidedShipIds = session.decidedShipIds.map((shipId, cellIndex) =>
+    puzzleState[cellIndex] === "ship" ? shipId : null,
+  );
+  for (const [cellIndex, mark] of puzzleState.entries()) {
+    if (
+      mark !== "ship" ||
+      givens[cellIndex] !== null ||
+      decidedShipIds[cellIndex] !== null
+    ) {
+      continue;
+    }
+    const connected = listFleetPuzzleConnectedShipCells(
+      size,
+      puzzleState,
+      cellIndex,
+    );
+    const joinedShipIds = connected
+      .map((connectedIndex) => decidedShipIds[connectedIndex] ?? null)
+      .filter((shipId) => shipId !== null)
+      .filter((shipId) => !retractedShipIds.includes(shipId));
+    const shipId = joinedShipIds[0] ?? nextShipId;
+    decidedShipIds[cellIndex] = shipId;
+    for (const connectedIndex of connected) {
+      const connectedShipId = decidedShipIds[connectedIndex] ?? null;
+      if (connectedShipId !== null && joinedShipIds.includes(connectedShipId)) {
+        decidedShipIds[connectedIndex] = shipId;
+      }
+    }
+  }
+  return {
+    ...session,
+    decidedShipIds,
+    retractedShipIds,
+    nextShipId: decidedShipIds.includes(nextShipId)
+      ? nextShipId + 1
+      : nextShipId,
   };
 }
 
@@ -64,7 +140,12 @@ function clearSession(
   session: FleetPuzzleSession,
   clearedAt: number,
 ): FleetPuzzleSession {
-  return { ...session, status: "cleared", clearedAt, pendingClear: null };
+  return {
+    ...decideShips(session),
+    status: "cleared",
+    clearedAt,
+    pendingClear: null,
+  };
 }
 
 export function confirmFleetPuzzleSessionClear(
@@ -79,8 +160,16 @@ function recordInput(
   session: FleetPuzzleSession,
   marks: FleetPuzzleMarks,
 ): FleetPuzzleSession {
+  const changedCells = marks.flatMap((mark, cellIndex) =>
+    mark === session.puzzleState[cellIndex] ? [] : [cellIndex],
+  );
+  const continuesEditing = changedCells.every((cellIndex) =>
+    session.editingCellIndices.includes(cellIndex),
+  );
   return {
-    ...session,
+    ...(continuesEditing
+      ? session
+      : { ...decideShips(session), editingCellIndices: changedCells }),
     puzzleState: marks,
     inputCount: session.inputCount + 1,
     history: [...session.history, session.puzzleState],
@@ -186,14 +275,22 @@ export function restartFleetPuzzleSession(
   session: FleetPuzzleSession,
 ): FleetPuzzleSession {
   return canRestartFleetPuzzleSession(session)
-    ? {
-        ...session,
+    ? decideShips({
+        ...decideShips(session),
         puzzleState: createInitialFleetPuzzleMarks(session.problem.board),
         history: [],
         restartCount: session.restartCount + 1,
         pendingClear: null,
-      }
+        editingCellIndices: [],
+      })
     : session;
+}
+
+/** 置いてほかの所を操作した後に消した船の数。1隻は、何回に分けて消しても1回と数える。 */
+export function getFleetPuzzleSessionRetractedShipCount(
+  session: FleetPuzzleSession,
+): number {
+  return listRetractedShipIds(session).length;
 }
 
 export function getFleetPuzzleSessionResult(
@@ -204,6 +301,7 @@ export function getFleetPuzzleSessionResult(
     ? null
     : {
         elapsedMs,
+        retractedShipCount: getFleetPuzzleSessionRetractedShipCount(session),
         restartCount: session.restartCount,
         undoCount: session.undoCount,
         inputCount: session.inputCount,

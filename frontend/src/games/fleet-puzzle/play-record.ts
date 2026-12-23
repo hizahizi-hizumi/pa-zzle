@@ -60,10 +60,12 @@ function isFleetPuzzlePerformance(
   return (
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
+    isNonNegativeInteger(value.retractedShipCount) &&
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // 待ったは、履歴に残る操作を1回ずつ戻すので、操作の回数を超えない。
+    // 船を置く操作1回で決まる船は1つまでで、待ったは履歴に残る操作を1回ずつ戻すので、どちらも操作の回数を超えない。
+    value.retractedShipCount <= value.inputCount &&
     value.undoCount <= value.inputCount
   );
 }
@@ -141,6 +143,7 @@ export function createFleetPuzzlePlayRecord({
       workload,
       performance: {
         elapsedMs: result.elapsedMs,
+        retractedShipCount: result.retractedShipCount,
         restartCount: result.restartCount,
         undoCount: result.undoCount,
         inputCount: result.inputCount,
@@ -157,10 +160,7 @@ export function getFleetPuzzlePlayRecordScore(
   }
 
   const { workload, performance } = record.payload;
-  return calculateFleetPuzzlePlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
+  return calculateFleetPuzzlePlayScore({ ...performance, workload }).total;
 }
 
 export function getFleetPuzzlePlayRecordTimeDelta(

@@ -78,10 +78,7 @@ export function createFleetPuzzleResult(
     workload,
     speedRule,
     timeDeltaMs: calculateTimeDeltaMs(sessionResult.elapsedMs, speedRule),
-    score: calculateFleetPuzzlePlayScore({
-      elapsedMs: sessionResult.elapsedMs,
-      workload,
-    }),
+    score: calculateFleetPuzzlePlayScore({ ...sessionResult, workload }),
   };
 }
 

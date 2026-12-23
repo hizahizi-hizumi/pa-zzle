@@ -28,6 +28,7 @@ describe("createPlayRecord", () => {
     result: createFleetPuzzleResult(
       {
         elapsedMs: 220_000,
+        retractedShipCount: 1,
         restartCount: 0,
         undoCount: 1,
         inputCount: 40,
