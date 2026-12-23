@@ -51,7 +51,8 @@
     "generate:packing-puzzle-pool": "bun scripts/generate-packing-puzzle-problem-pool.ts",
     "analyze:skyscrapers-difficulty": "bun scripts/analyze-skyscrapers-difficulty.ts",
     "generate:skyscrapers-pool": "bun scripts/generate-skyscrapers-problem-pool.ts",
-    "generate:make-24-pool": "bun scripts/generate-make-24-problem-pool.ts"
+    "generate:make-24-pool": "bun scripts/generate-make-24-problem-pool.ts",
+    "generate:pearl-loop-pool": "bun scripts/generate-pearl-loop-problem-pool.ts"
   },
   "dependencies": {
     "@dnd-kit/collision": "0.5.3",
