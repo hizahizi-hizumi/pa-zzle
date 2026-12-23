@@ -1,0 +1,132 @@
+import {
+  parseNumberSnakeBoard,
+  parseNumberSnakeNumbers,
+} from "@/games/number-snake/puzzle/board";
+import {
+  advanceNumberSnakeTrace,
+  findNextNumberSnakeNumber,
+  placeNumberSnakeNumber,
+  removeNumberSnakeNumber,
+} from "@/games/number-snake/puzzle/transitions";
+
+const board = parseNumberSnakeBoard(["1 . 4", ". . .", "9 . ."]);
+const numbers = parseNumberSnakeNumbers(["1 3 4", ". 2 .", "9 . ."]);
+
+describe("placeNumberSnakeNumber", () => {
+  test("空いているマスに数字を置くこと", () => {
+    const placed = placeNumberSnakeNumber(board, numbers, 5, 5);
+
+    expect(placed).toEqual(
+      parseNumberSnakeNumbers(["1 3 4", ". 2 5", "9 . ."]),
+    );
+  });
+
+  test("別のマスにある数字を、置いてある数字と置き換えて移すこと", () => {
+    const placed = placeNumberSnakeNumber(board, numbers, 1, 2);
+
+    expect(placed).toEqual(
+      parseNumberSnakeNumbers(["1 2 4", ". . .", "9 . ."]),
+    );
+  });
+
+  const rejectedCases = [
+    ["最初から見えている数字のマス", 2, 5],
+    ["最初から見えている数字", 3, 4],
+    ["同じ数字のあるマス", 1, 3],
+    ["最後の数字より大きい数字", 3, 10],
+    ["盤面の外のマス", 9, 5],
+  ] as const;
+
+  test.each(rejectedCases)(
+    "%sには何も置かず、受け取った盤面をそのまま返すこと",
+    (_, cellIndex, number) => {
+      const placed = placeNumberSnakeNumber(board, numbers, cellIndex, number);
+
+      expect(placed).toBe(numbers);
+    },
+  );
+});
+
+describe("removeNumberSnakeNumber", () => {
+  test("置いた数字を外すこと", () => {
+    const removed = removeNumberSnakeNumber(board, numbers, 4);
+
+    expect(removed).toEqual(
+      parseNumberSnakeNumbers(["1 3 4", ". . .", "9 . ."]),
+    );
+  });
+
+  const rejectedCases = [
+    ["最初から見えている数字", 0],
+    ["空いているマス", 3],
+  ] as const;
+
+  test.each(rejectedCases)("%sは外さないこと", (_, cellIndex) => {
+    const removed = removeNumberSnakeNumber(board, numbers, cellIndex);
+
+    expect(removed).toBe(numbers);
+  });
+});
+
+describe("findNextNumberSnakeNumber", () => {
+  const cases = [
+    ["先にある、いちばん近い数字", ["1 . 4", ". 2 6", "9 . ."], 2, 3],
+    ["置いた数字を飛ばした先の数字", ["1 . 4", "5 2 6", "9 . ."], 4, 7],
+    [
+      "先に無いときの、手前でいちばん近い数字",
+      ["1 . 4", "7 2 6", "9 8 ."],
+      9,
+      5,
+    ],
+    ["全部置いたときの無し", ["1 3 4", "8 2 5", "9 7 6"], 4, null],
+  ] as const;
+
+  test.each(cases)("%sを返すこと", (_, rows, from, expected) => {
+    const next = findNextNumberSnakeNumber(parseNumberSnakeNumbers(rows), from);
+
+    expect(next).toBe(expected);
+  });
+});
+
+describe("advanceNumberSnakeTrace", () => {
+  const start = parseNumberSnakeNumbers(["1 . 4", ". . .", "9 . ."]);
+
+  test("斜めの隣の空いているマスに次の数字を置いて、先端を進めること", () => {
+    const result = advanceNumberSnakeTrace(
+      board,
+      start,
+      { number: 1, cellIndex: 0 },
+      4,
+    );
+
+    expect(result).toEqual({
+      numbers: parseNumberSnakeNumbers(["1 . 4", ". 2 .", "9 . ."]),
+      head: { number: 2, cellIndex: 4 },
+    });
+  });
+
+  test("次の数字のあるマスへは、盤面を変えずに進むこと", () => {
+    const result = advanceNumberSnakeTrace(
+      board,
+      numbers,
+      { number: 3, cellIndex: 1 },
+      2,
+    );
+
+    expect(result.numbers).toBe(numbers);
+    expect(result.head).toEqual({ number: 4, cellIndex: 2 });
+  });
+
+  const stoppedCases = [
+    ["隣でないマス", { number: 1, cellIndex: 0 }, 5],
+    ["違う数字のあるマス", { number: 4, cellIndex: 2 }, 1],
+    ["次の数字がほかのマスにあるとき", { number: 1, cellIndex: 0 }, 3],
+    ["最後の数字の先", { number: 9, cellIndex: 6 }, 7],
+  ] as const;
+
+  test.each(stoppedCases)("%sへは進まないこと", (_, head, cellIndex) => {
+    const result = advanceNumberSnakeTrace(board, numbers, head, cellIndex);
+
+    expect(result).toEqual({ numbers, head });
+  });
+});
