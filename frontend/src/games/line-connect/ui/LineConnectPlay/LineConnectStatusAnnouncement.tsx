@@ -2,6 +2,7 @@ import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-c
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import type { LineConnectBlockedStep } from "@/games/line-connect/puzzle/drawing";
 import { describeLineConnectCellPosition } from "@/games/line-connect/ui/board/cell-name";
+import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 type LineConnectStatusAnnouncementProps = {
   board: LineConnectBoard;
@@ -26,7 +27,7 @@ function describeNotice(
     case "blocked":
       return blockedReasonTexts[notice.reason];
     case "undone":
-      return "待ったで1つ前に戻した";
+      return `${PLAY_OPERATION_LABELS.undo}で1つ前に戻した`;
     case "connected":
       return `線${notice.line + 1}がつながった`;
     case "cut":

@@ -12,7 +12,7 @@ import { traceDecidedLines } from "@/games/line-connect/problem/generation/solut
 import type { LineConnectPair } from "@/games/line-connect/puzzle/board";
 
 export type LineConnectSearchResult =
-  | { status: "found"; edgeStates: Int8Array; nodeCount: number }
+  | { status: "found"; nodeCount: number }
   | { status: "none"; nodeCount: number }
   | { status: "node-limit" };
 
@@ -143,11 +143,7 @@ export function findOtherLineConnectSolution(
         return { status: "node-limit" };
       }
       if (isCompleted) {
-        return {
-          status: "found",
-          edgeStates: state.edgeStates.slice(),
-          nodeCount: budget.used,
-        };
+        return { status: "found", nodeCount: budget.used };
       }
     }
     state.rewind(mark);

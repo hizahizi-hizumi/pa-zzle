@@ -149,7 +149,7 @@ export function LineConnectTutorial({
   const [refusal, setRefusal] = useState<LineConnectTutorialRefusal | null>(
     null,
   );
-  // 受けなかった手や、線がつながった手の残りのなぞりは、次の一言と印を見てから始めさせるため、離すまで受けない。
+  // 引き始めを受けなかったなぞりと、線がつながった後の残りのなぞりは、次の一言と印を見てから始めさせるため、離すまで受けない。
   const strokeSpentRef = useRef(false);
   const boardAreaRef = useRef<HTMLDivElement>(null);
   const { boardState } = progress;
