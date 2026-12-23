@@ -14,14 +14,15 @@ import {
   describePackingPuzzleOperation,
   type PackingPuzzleOperation,
 } from "@/games/packing-puzzle/play/operation";
-import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
+  findPackingPuzzleTutorialHint,
+  getPackingPuzzleTutorialCue,
   getPackingPuzzleTutorialProgressRatio,
   isPackingPuzzleTutorialOffStepDrop,
-  listPackingPuzzleTutorialTargetCells,
   PACKING_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT,
   type PackingPuzzleTutorialAction,
+  type PackingPuzzleTutorialBoardState,
   type PackingPuzzleTutorialRuleId,
   packingPuzzleTutorial,
   packingPuzzleTutorialBoard,
@@ -45,7 +46,7 @@ import {
 
 type PackingPuzzleTutorialProgress = TutorialProgress<
   PackingPuzzleTutorialRuleId,
-  PackingPuzzleState
+  PackingPuzzleTutorialBoardState
 >;
 
 type PackingPuzzleTutorialProps = {
@@ -62,7 +63,7 @@ type Rejection = {
   progress: PackingPuzzleTutorialProgress;
 };
 
-const goalState = packingPuzzleTutorial.goal();
+const { puzzleState: goalState } = packingPuzzleTutorial.goal();
 
 const soundProgressByPhase = {
   intro: "playing",
@@ -82,6 +83,8 @@ export function PackingPuzzleTutorial({
   );
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const rejectionIdRef = useRef(0);
+  const [hintedProgress, setHintedProgress] =
+    useState<PackingPuzzleTutorialProgress | null>(null);
   const [operation, setOperation] = useState<PackingPuzzleOperation | null>(
     null,
   );
@@ -91,6 +94,12 @@ export function PackingPuzzleTutorial({
   const { step } = situation;
   const playing = progress.phase === "playing";
   const currentRejection = rejection?.progress === progress ? rejection : null;
+  const hintRequestable = playing && step === null;
+  const hint =
+    hintRequestable && hintedProgress === progress
+      ? findPackingPuzzleTutorialHint(progress.boardState)
+      : null;
+  const cue = hint ?? getPackingPuzzleTutorialCue(situation);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -108,7 +117,7 @@ export function PackingPuzzleTutorial({
     const next = performTutorialAction(packingPuzzleTutorial, progress, action);
     const detail = describePackingPuzzleOperation(
       packingPuzzleTutorialBoard,
-      progress.boardState,
+      progress.boardState.puzzleState,
       action,
     );
     // 手順に合わない操作は盤面を変えないので、盤面が変わったか、置けない所で離したときだけ反応を返す。
@@ -168,11 +177,11 @@ export function PackingPuzzleTutorial({
   }
 
   function renderPieceOverlays(): ReadonlyMap<number, ReactNode> {
-    return !playing || step === null || !step.marked
+    return !playing || cue.pieceIndex === null
       ? new Map()
       : new Map([
           [
-            step.pieceIndex,
+            cue.pieceIndex,
             <TutorialCue
               key="pointer"
               kind="pointer"
@@ -199,7 +208,9 @@ export function PackingPuzzleTutorial({
           {(showsGoal) => (
             <PackingPuzzleBoard
               board={packingPuzzleTutorialBoard}
-              puzzleState={showsGoal ? goalState : progress.boardState}
+              puzzleState={
+                showsGoal ? goalState : progress.boardState.puzzleState
+              }
               operation={showsGoal ? null : operation}
               interactionDisabled={!playing}
               lid={
@@ -209,11 +220,7 @@ export function PackingPuzzleTutorial({
                     ? "closing"
                     : "open"
               }
-              markedCells={
-                playing && !showsGoal
-                  ? listPackingPuzzleTutorialTargetCells(situation)
-                  : undefined
-              }
+              markedCells={playing && !showsGoal ? cue.cells : undefined}
               renderCellMark={() => (
                 <TutorialCue
                   kind="mark"
@@ -252,6 +259,7 @@ export function PackingPuzzleTutorial({
       intro={packingPuzzleTutorial.intro}
       recap={packingPuzzleTutorial.rules.map((rule) => rule.label)}
       message={
+        hint?.message ??
         offStepMessage ??
         getTutorialMessage(packingPuzzleTutorial, progress, {
           entry: finish.entry,
@@ -265,6 +273,11 @@ export function PackingPuzzleTutorial({
       renderBoard={renderBoard}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
+      onRequestHint={
+        hintRequestable && hint === null
+          ? () => setHintedProgress(progress)
+          : null
+      }
       renderHowToPlayDialog={(control) => (
         <PackingPuzzleHowToPlayDialog {...control} />
       )}

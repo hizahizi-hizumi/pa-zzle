@@ -31,9 +31,10 @@ const rotateStep = performTutorialAction(packingPuzzleTutorial, firstStep, {
 });
 const solvingOrder = [
   _private.squarePieceIndex,
-  _private.hookedPieceIndex,
-  _private.forkedPieceIndex,
-  _private.largePieceIndex,
+  _private.wedgedPieceIndex,
+  _private.edgePieceIndex,
+  2,
+  4,
 ];
 const solvingActions = solvingOrder.flatMap(
   (pieceIndex): PackingPuzzleTutorialAction[] => [
@@ -44,13 +45,18 @@ const solvingActions = solvingOrder.flatMap(
     { type: "drop", pieceIndex, position: solution[pieceIndex]!.position! },
   ],
 );
-const completed = completeTutorial(
-  solvingActions.reduce(
+function performAll(actions: readonly PackingPuzzleTutorialAction[]) {
+  return actions.reduce(
     (progress, action) =>
       performTutorialAction(packingPuzzleTutorial, progress, action),
     firstStep,
-  ),
+  );
+}
+
+const freePlay = performAll(
+  solvingActions.filter(({ pieceIndex }) => ![2, 4].includes(pieceIndex)),
 );
+const completed = completeTutorial(performAll(solvingActions));
 
 afterEach(cleanup);
 
@@ -82,7 +88,7 @@ describe("PackingPuzzleTutorial", () => {
 
     test("操作より先に、何のパズルかを見せること", () => {
       const purpose = within(getScreen()).getByText(
-        packingPuzzleTutorial.intro.purpose,
+        packingPuzzleTutorial.intro.purpose.replaceAll("\n", " "),
       );
 
       expect(purpose).toBeTruthy();
@@ -101,7 +107,7 @@ describe("PackingPuzzleTutorial", () => {
     });
 
     test("手順のピースを押すと、次の手順の一言に替わること", () => {
-      fireEvent.click(getPieceButton(_private.hookedPieceIndex));
+      fireEvent.click(getPieceButton(_private.wedgedPieceIndex));
 
       const message = within(getScreen()).getByText(
         packingPuzzleTutorial.steps[2]!.message.headline.replaceAll("\n", " "),
@@ -111,13 +117,45 @@ describe("PackingPuzzleTutorial", () => {
     });
 
     test("ほかのピースを押しても、手順を進めないこと", () => {
-      fireEvent.click(getPieceButton(_private.largePieceIndex));
+      fireEvent.click(getPieceButton(_private.edgePieceIndex));
 
       const message = within(getScreen()).getByText(
         packingPuzzleTutorial.steps[1]!.message.headline,
       );
 
       expect(message).toBeTruthy();
+    });
+  });
+
+  describe("手を離した後の場合", () => {
+    const hintMessage = "印のすき間に入るピースは 残りの中に1つだけです";
+
+    beforeEach(() => {
+      render(
+        <PackingPuzzleTutorial
+          open
+          initialProgress={freePlay}
+          onClose={onClose}
+        />,
+      );
+    });
+
+    test("求められるまでは、手がかりを出さないこと", () => {
+      const message = within(getScreen()).queryByText(hintMessage);
+
+      expect(message).toBeNull();
+    });
+
+    test("ヒントを押すと手がかりを出し、次の手で消すこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+      const shown = within(getScreen()).queryByText(hintMessage);
+
+      fireEvent.click(getPieceButton(4));
+
+      expect(shown).not.toBeNull();
+      expect(within(getScreen()).queryByText(hintMessage)).toBeNull();
     });
   });
 

@@ -1,16 +1,13 @@
-import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
-import {
-  canPlacePackingPuzzlePiece,
-  getPackingPuzzlePieceShape,
-  isPackingPuzzleSolved,
-  listPackingPuzzleCoveredCells,
-} from "@/games/packing-puzzle/puzzle/rules";
+import { createInitialPackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
+import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
 import {
   _private,
+  findPackingPuzzleTutorialHint,
+  getPackingPuzzleTutorialCue,
   getPackingPuzzleTutorialProgressRatio,
   isPackingPuzzleTutorialOffStepDrop,
-  listPackingPuzzleTutorialTargetCells,
   type PackingPuzzleTutorialAction,
+  type PackingPuzzleTutorialBoardState,
   type PackingPuzzleTutorialRuleId,
   packingPuzzleTutorial,
   packingPuzzleTutorialBoard,
@@ -26,25 +23,39 @@ import {
 
 type Progress = TutorialProgress<
   PackingPuzzleTutorialRuleId,
-  PackingPuzzleState
+  PackingPuzzleTutorialBoardState
 >;
 
 const {
   solution,
-  largePieceIndex,
-  forkedPieceIndex,
-  hookedPieceIndex,
+  edgePieceIndex,
   squarePieceIndex,
+  wedgedPieceIndex,
+  edgeNotch,
+  listPlacementsOnCell,
+  findNotch,
 } = _private;
+const middlePieceIndex = 2;
+const cornerPieceIndex = 4;
+
+function tap(pieceIndex: number): PackingPuzzleTutorialAction {
+  return { type: "tap", pieceIndex };
+}
+
+function dropOnSolution(pieceIndex: number): PackingPuzzleTutorialAction {
+  return {
+    type: "drop",
+    pieceIndex,
+    position: solution[pieceIndex]!.position!,
+  };
+}
 
 function listSolvingActions(pieceIndex: number): PackingPuzzleTutorialAction[] {
-  const { rotation, position } = solution[pieceIndex]!;
   return [
-    ...Array.from({ length: rotation }, () => ({
-      type: "tap" as const,
-      pieceIndex,
-    })),
-    { type: "drop", pieceIndex, position: position! },
+    ...Array.from({ length: solution[pieceIndex]!.rotation }, () =>
+      tap(pieceIndex),
+    ),
+    dropOnSolution(pieceIndex),
   ];
 }
 
@@ -61,15 +72,12 @@ function performAll(
 
 const firstStep = finishTutorialIntro(startTutorial(packingPuzzleTutorial));
 const rotateStep = performAll(firstStep, listSolvingActions(squarePieceIndex));
-const hookStep = performAll(
-  rotateStep,
-  listSolvingActions(hookedPieceIndex).slice(0, 1),
-);
-const searchStep = performAll(
-  hookStep,
-  listSolvingActions(hookedPieceIndex).slice(1),
-);
-const freePlay = performAll(searchStep, listSolvingActions(forkedPieceIndex));
+const wedgeStep = performAll(rotateStep, [tap(wedgedPieceIndex)]);
+const notchStep = performAll(wedgeStep, [
+  tap(wedgedPieceIndex),
+  dropOnSolution(wedgedPieceIndex),
+]);
+const freePlay = performAll(notchStep, listSolvingActions(edgePieceIndex));
 
 function getMessage(progress: Progress) {
   return getTutorialMessage(packingPuzzleTutorial, progress, {
@@ -78,11 +86,22 @@ function getMessage(progress: Progress) {
   });
 }
 
+function isOffStep(
+  progress: Progress,
+  action: PackingPuzzleTutorialAction,
+): boolean {
+  return isPackingPuzzleTutorialOffStepDrop(
+    getTutorialSituation(packingPuzzleTutorial, progress),
+    progress.boardState,
+    action,
+  );
+}
+
 describe("packingPuzzleTutorial", () => {
   test("ゴールの盤面が完成した盤面であること", () => {
     const solved = isPackingPuzzleSolved(
       packingPuzzleTutorialBoard,
-      packingPuzzleTutorial.goal(),
+      packingPuzzleTutorial.goal().puzzleState,
     );
 
     expect(solved).toBe(true);
@@ -92,8 +111,8 @@ describe("packingPuzzleTutorial", () => {
     const stepIndices = [
       firstStep,
       rotateStep,
-      hookStep,
-      searchStep,
+      wedgeStep,
+      notchStep,
       freePlay,
     ].map(({ stepIndex }) => stepIndex);
 
@@ -101,46 +120,87 @@ describe("packingPuzzleTutorial", () => {
     expect(getMessage(freePlay)).toBe(packingPuzzleTutorial.freePlay);
   });
 
-  test("手を離した後に残りのピースを入れると、解き終えること", () => {
-    const { phase } = performAll(freePlay, listSolvingActions(largePieceIndex));
+  test("どちらの順に残りのピースを入れても、解き終えること", () => {
+    const phases = [
+      [middlePieceIndex, cornerPieceIndex],
+      [cornerPieceIndex, middlePieceIndex],
+    ].map(
+      (order) => performAll(freePlay, order.flatMap(listSolvingActions)).phase,
+    );
 
-    expect(phase).toBe("solved");
+    expect(phases).toEqual(["solved", "solved"]);
+  });
+
+  test("運ぶだけの手順のピースは、押しても形が変わらないので、押しても手順を続けられること", () => {
+    const progress = performAll(firstStep, [
+      tap(squarePieceIndex),
+      dropOnSolution(squarePieceIndex),
+    ]);
+
+    expect(progress.stepIndex).toBe(1);
   });
 
   test("手順のピースと違うピースの操作は受け付けないこと", () => {
-    const progress = performAll(firstStep, [
-      { type: "tap", pieceIndex: largePieceIndex },
-    ]);
+    const progress = performAll(firstStep, [tap(cornerPieceIndex)]);
 
     expect(progress).toBe(firstStep);
   });
 
   test("置き終えたピースは、手順の間は手元へ戻させないこと", () => {
-    const progress = performAll(searchStep, [
-      { type: "tap", pieceIndex: hookedPieceIndex },
-    ]);
+    const progress = performAll(notchStep, [tap(wedgedPieceIndex)]);
 
-    expect(progress).toBe(searchStep);
+    expect(progress).toBe(notchStep);
   });
 
-  const rejectedDrop = {
-    type: "drop",
-    pieceIndex: squarePieceIndex,
-    position: { row: 2, column: 1 },
-  } as const;
+  test("チョコの間に入れる手順は、もう一度回さずに印の所へ運ぶだけでは終わらないこと", () => {
+    const progress = performAll(wedgeStep, [dropOnSolution(wedgedPieceIndex)]);
 
-  test("穴に重なる所で離すと、置けないことを言うこと", () => {
-    const progress = performAll(firstStep, [rejectedDrop]);
-
+    expect(progress.stepIndex).toBe(wedgeStep.stepIndex);
     expect(progress.violated).toBe(true);
-    expect(getMessage(progress).headline).toBe(
-      "重なる所やはみ出す所には\n置けません",
-    );
   });
+
+  const violationCases = [
+    [
+      "チョコに重なる所",
+      firstStep,
+      squarePieceIndex,
+      { row: 1, column: 1 },
+      "チョコに重なりました",
+    ],
+    [
+      "枠からはみ出す所",
+      firstStep,
+      squarePieceIndex,
+      { row: -1, column: 3 },
+      "枠からはみ出しました",
+    ],
+    [
+      "置いてあるピースに重なる所",
+      freePlay,
+      middlePieceIndex,
+      { row: 0, column: 2 },
+      "置いてあるピースに重なりました",
+    ],
+  ] as const;
+
+  test.each(violationCases)(
+    "%sで離すと、当たった物を言うこと",
+    (_, before, pieceIndex, position, expected) => {
+      const progress = performAll(before, [
+        { type: "drop", pieceIndex, position },
+      ]);
+
+      expect(getMessage(progress).headline).toBe(expected);
+    },
+  );
 
   test("枠の外で離しただけでは、置けないことを言わないこと", () => {
     const progress = performAll(firstStep, [
-      { ...rejectedDrop, position: { row: 9, column: 0 } },
+      {
+        type: "drop",
+        pieceIndex: squarePieceIndex,
+        position: { row: 9, column: 0 },
+      },
     ]);
 
     expect(progress).toBe(firstStep);
@@ -148,95 +208,189 @@ describe("packingPuzzleTutorial", () => {
 });
 
 describe("isPackingPuzzleTutorialOffStepDrop", () => {
-  const largePieceTurned = performAll(
-    searchStep,
-    listSolvingActions(largePieceIndex).slice(0, -1),
-  );
-  const largePieceDrop = listSolvingActions(largePieceIndex).at(-1)!;
+  const cases = [
+    [
+      "印と違う空いた所へ置く手",
+      firstStep,
+      {
+        type: "drop",
+        pieceIndex: squarePieceIndex,
+        position: { row: 2, column: 3 },
+      },
+      true,
+    ],
+    [
+      "回す手順でピースを運ぶ手",
+      rotateStep,
+      dropOnSolution(wedgedPieceIndex),
+      true,
+    ],
+    ["回す手順で押す手", rotateStep, tap(wedgedPieceIndex), false],
+    ["手順どおりに置く手", firstStep, dropOnSolution(squarePieceIndex), false],
+    ["手を離した後の手", freePlay, dropOnSolution(middlePieceIndex), false],
+  ] as const;
 
-  test("くぼみより先にほかの所を埋める置き方を、外れた手とみなして置かせないこと", () => {
-    const offStep = isPackingPuzzleTutorialOffStepDrop(
-      getTutorialSituation(packingPuzzleTutorial, largePieceTurned),
-      largePieceTurned.boardState,
-      largePieceDrop,
+  test.each(cases)("%sを見分けること", (_, progress, action, expected) => {
+    const offStep = isOffStep(progress, action);
+
+    expect(offStep).toBe(expected);
+  });
+
+  test("印のすき間より先にほかの所を埋める手を、外れた手とみなして置かせないこと", () => {
+    const turned = performAll(
+      notchStep,
+      listSolvingActions(cornerPieceIndex).slice(0, -1),
     );
-    const progress = performAll(largePieceTurned, [largePieceDrop]);
+    const action = dropOnSolution(cornerPieceIndex);
 
-    expect(offStep).toBe(true);
-    expect(progress).toBe(largePieceTurned);
+    const progress = performAll(turned, [action]);
+
+    expect(isOffStep(turned, action)).toBe(true);
+    expect(progress).toBe(turned);
   });
 });
 
-describe("くぼみに入るピースを探させる手順", () => {
-  const notch = { row: 1, column: 4 };
+describe("入るピースが1つだけのすき間", () => {
+  test("ピースを探させる手順の印のすき間には、3つのピースのうち手順のピースだけが1通りに入ること", () => {
+    const { puzzleState } = notchStep.boardState;
 
-  test("くぼみを埋める置き方が、残りのピースのうち手順のピースの1通りだけであること", () => {
-    const { frame } = packingPuzzleTutorialBoard;
-    const placements = [largePieceIndex, forkedPieceIndex].flatMap(
-      (pieceIndex) =>
-        [0, 1, 2, 3].flatMap((rotation) =>
-          frame.openCells.flatMap((_, index) => {
-            const position = {
-              row: Math.floor(index / frame.columnCount),
-              column: index % frame.columnCount,
-            };
-            const state = searchStep.boardState.with(pieceIndex, {
-              rotation,
-              position: null,
-            });
-            const coversNotch = listPackingPuzzleCoveredCells(
-              getPackingPuzzlePieceShape(
-                packingPuzzleTutorialBoard,
-                state,
-                pieceIndex,
-              ),
-              position,
-            ).some(
-              ({ row, column }) => row === notch.row && column === notch.column,
-            );
-            return coversNotch &&
-              canPlacePackingPuzzlePiece(
-                packingPuzzleTutorialBoard,
-                state,
-                pieceIndex,
-                position,
-              )
-              ? [{ pieceIndex, rotation, position }]
-              : [];
-          }),
-        ),
-    );
+    const placements = listPlacementsOnCell(puzzleState, edgeNotch);
 
+    expect(
+      puzzleState.filter(({ position }) => position === null),
+    ).toHaveLength(3);
     expect(placements).toEqual([
-      { pieceIndex: forkedPieceIndex, ...solution[forkedPieceIndex] },
+      { pieceIndex: edgePieceIndex, ...solution[edgePieceIndex] },
     ]);
   });
+
+  test("手を離した後にも、2つのピースから1つに決まるすき間が残ること", () => {
+    const { puzzleState } = freePlay.boardState;
+
+    const notch = findNotch(puzzleState);
+
+    expect(
+      puzzleState.filter(({ position }) => position === null),
+    ).toHaveLength(2);
+    expect(notch).not.toBeNull();
+  });
+
+  test("どのピースから置いた盤面でも、見つけたすき間に入るのは答えの置き方だけであること", () => {
+    const initial = createInitialPackingPuzzleState(packingPuzzleTutorialBoard);
+    const states = Array.from({ length: 2 ** solution.length }, (_, placed) =>
+      initial.map((piece, pieceIndex) =>
+        placed & (1 << pieceIndex) ? solution[pieceIndex]! : piece,
+      ),
+    );
+
+    const placements = states.flatMap((state) => {
+      const notch = findNotch(state);
+      return notch === null ? [] : listPlacementsOnCell(state, notch);
+    });
+
+    expect(placements).toEqual(
+      placements.map(({ pieceIndex }) => ({
+        pieceIndex,
+        ...solution[pieceIndex],
+      })),
+    );
+  });
 });
 
-describe("listPackingPuzzleTutorialTargetCells", () => {
+describe("findPackingPuzzleTutorialHint", () => {
+  test("ピースが2つ以上残っていれば、1つに決まるすき間を示すこと", () => {
+    const hint = findPackingPuzzleTutorialHint(freePlay.boardState);
+
+    expect(hint).toMatchObject({
+      pieceIndex: null,
+      cells: [findNotch(freePlay.boardState.puzzleState)],
+    });
+  });
+
+  test("最後の1つなら、そのピースと入る所を示すこと", () => {
+    const { boardState } = performAll(
+      freePlay,
+      listSolvingActions(middlePieceIndex),
+    );
+
+    const hint = findPackingPuzzleTutorialHint(boardState);
+
+    expect(hint?.pieceIndex).toBe(cornerPieceIndex);
+    expect(hint?.cells).toHaveLength(5);
+  });
+
+  describe("答えと違う所に置いたピースがある場合", () => {
+    const { puzzleState } = freePlay.boardState;
+    const misplacedStates = [0, 1, 2, 3, 4]
+      .flatMap((row) =>
+        [0, 1, 2, 3, 4].flatMap((column) =>
+          listPlacementsOnCell(puzzleState, { row, column }),
+        ),
+      )
+      .filter(
+        ({ pieceIndex, rotation, position }) =>
+          rotation !== solution[pieceIndex]!.rotation ||
+          position.row !== solution[pieceIndex]!.position!.row ||
+          position.column !== solution[pieceIndex]!.position!.column,
+      )
+      .map(({ pieceIndex, rotation, position }) => ({
+        pieceIndex,
+        state: puzzleState.with(pieceIndex, { rotation, position }),
+      }));
+
+    test("そのピースを戻すよう示すこと", () => {
+      const hintedPieces = misplacedStates.map(
+        ({ state }) =>
+          findPackingPuzzleTutorialHint({ puzzleState: state, obstacle: null })
+            ?.pieceIndex,
+      );
+
+      expect(misplacedStates).not.toHaveLength(0);
+      expect(hintedPieces).toEqual(
+        misplacedStates.map(({ pieceIndex }) => pieceIndex),
+      );
+    });
+
+    test("残りのピースがどの向きでも入らないこと", () => {
+      const lastPlacements = misplacedStates.flatMap(({ state }) =>
+        [0, 1, 2, 3, 4].flatMap((row) =>
+          [0, 1, 2, 3, 4].flatMap((column) =>
+            listPlacementsOnCell(state, { row, column }),
+          ),
+        ),
+      );
+
+      expect(lastPlacements).toEqual([]);
+    });
+  });
+});
+
+describe("getPackingPuzzleTutorialCue", () => {
   const cases = [
-    ["運ぶ手順", firstStep, 4],
-    ["回す手順", rotateStep, 0],
-    ["置く所を探させる手順", searchStep, 0],
-    ["手を離した後", freePlay, 0],
+    ["運ぶ手順", firstStep, squarePieceIndex, 4],
+    ["回す手順", rotateStep, wedgedPieceIndex, 0],
+    ["チョコの間に入れる手順", wedgeStep, wedgedPieceIndex, 4],
+    ["ピースを探させる手順", notchStep, null, 1],
+    ["手を離した後", freePlay, null, 0],
   ] as const;
 
   test.each(cases)(
-    "%sで印を付けるマスの数を決めること",
-    (_, progress, expected) => {
-      const cells = listPackingPuzzleTutorialTargetCells(
+    "%sで、示すピースと印を付けるマスの数を決めること",
+    (_, progress, expectedPiece, expectedCount) => {
+      const { pieceIndex, cells } = getPackingPuzzleTutorialCue(
         getTutorialSituation(packingPuzzleTutorial, progress),
       );
 
-      expect(cells).toHaveLength(expected);
+      expect(pieceIndex).toBe(expectedPiece);
+      expect(cells).toHaveLength(expectedCount);
     },
   );
 });
 
 describe("getPackingPuzzleTutorialProgressRatio", () => {
   test("答えの所に入ったピースの割合を返すこと", () => {
-    const ratio = getPackingPuzzleTutorialProgressRatio(searchStep.boardState);
+    const ratio = getPackingPuzzleTutorialProgressRatio(notchStep.boardState);
 
-    expect(ratio).toBe(0.5);
+    expect(ratio).toBe(0.4);
   });
 });
