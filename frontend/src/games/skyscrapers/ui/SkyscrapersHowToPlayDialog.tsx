@@ -19,6 +19,7 @@ import {
 } from "@/games/play-vocabulary";
 import pictogramSvg from "@/games/skyscrapers/assets/pictogram-showcase.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
+import { skyscrapersBoardSizes } from "@/games/skyscrapers/problem/problem";
 import {
   SKYSCRAPERS_RETRACTION_PENALTY,
   SKYSCRAPERS_SCORE_MAXIMUMS,
@@ -33,6 +34,7 @@ import {
 import {
   buildOperationExample,
   heightsRuleExample,
+  hiddenMemoOperationExample,
   matchRuleExample,
   memoOperationExample,
   rebuildOperationExample,
@@ -62,7 +64,7 @@ function ignoreFigurePress() {}
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `ビルも/メモも/全部消して/何も無い街に/戻します。/時間と/${SKYSCRAPERS_RETRACTION_LABEL}の回数は/0に/戻りません。/「${undo}」でも/元の街に/戻せません。`,
+    text: `ビルも/メモも/全部消して/何も無い街に/戻します。/消したビルと/メモは/「${undo}」でも/戻せません。/時間と/${SKYSCRAPERS_RETRACTION_LABEL}の回数は/0に/なりません。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -70,7 +72,7 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの/別の問題に/変えます。",
+    text: "同じレベルの別の問題に/変えます。",
   },
 ];
 
@@ -86,14 +88,18 @@ const keyboardKeys: readonly HowToPlayKey[] = [
     keys: skyscrapersArrowKeys.map(({ key }) => arrowKeyLabels[key]),
     description: "マスを/選びます。",
   },
-  { keys: ["1", "2", "3"], description: "その高さの/ビルを/建てます。" },
+  {
+    keys: [`1〜${Math.max(...skyscrapersBoardSizes)}`],
+    description:
+      "押した数字の高さで/ビルを/建てます。/メモに/切り替えた間は/メモを/書きます。",
+  },
   {
     keys: skyscrapersClearKeys,
-    description: "選んだマスの/ビルか/メモを/消します。",
+    description: "選んだマスのビルか/メモを/消します。",
   },
   {
     keys: [SKYSCRAPERS_MEMO_KEY.toUpperCase()],
-    description: "メモを/書くか/ビルを/建てるかを/切り替えます。",
+    description: "鉛筆のボタンと/同じです。/メモと/ビルを/切り替えます。",
   },
 ];
 
@@ -111,13 +117,13 @@ function renderScoreRows(item: keyof typeof SKYSCRAPERS_SCORE_MAXIMUMS) {
   return item === "speed" ? (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="建てるビルが/多い問題ほど/長くなります。/ビルの並びを/いくつも/思い浮かべる所が/多い問題も/長くなります。"
+      text="建てるビルが/多い問題ほど/長くなります。/行や列の並べ方を/何通りも/比べて/決める所が/多い問題も/長くなります。"
     />
   ) : (
     <HowToPlayScoreRow
       measure={SKYSCRAPERS_RETRACTION_LABEL}
       deduction={`1${SKYSCRAPERS_RETRACTION_UNIT} −${SKYSCRAPERS_RETRACTION_PENALTY}点`}
-      text={`建てたビルを/ほかのマスを/選んだ後で/消すか/建て替えると/数えます。/「${undo}」や/「${restart}」で/消えたビルも/同じように/数えます。/続けて消したビルは/まとめて/1回です。/元の高さに/戻す分は/数えません。`}
+      text={`ほかのマスを/選んだ後に/前に/建てたビルを/消すか/建て替えると/1回と/数えます。/「${undo}」や/「${restart}」で/消えたビルも/同じように/数えます。`}
       figure={<RetractionFlows />}
     />
   );
@@ -132,31 +138,31 @@ export function SkyscrapersHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="すべての空き地に/ビルを/建てて/外の数字と/見えるビルの数を/合わせる/パズルです。"
+      description="すべての空き地に/ビルを/建てて/街の外から/見えるビルの数を/外の数字に/合わせる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="外の数字と/同じ数の/ビルが/そこから/見えるように/建てます。"
-            note="高いビルの/後ろに/隠れた/低いビルは/見えません。/数字の無い所からは/何棟/見えても/かまいません。"
+            text="外の数字の所から/数字と/同じ数のビルが/見えるように/建てます。"
+            note="高いビルの後ろの/低いビルは/隠れて/見えません。/数字の無い所からは/何棟/見えても/かまいません。"
             arrangement="stacked"
             examples={
               <TouchableExample example={viewRuleExample} rule="view" />
             }
           />
           <HowToPlayRule
-            text="どの行にも/どの列にも/違う高さの/ビルを/1つずつ/建てます。"
-            note="4×4の街なら/高さは/1から4までです。/同じ高さが/並ぶと/赤くなります。"
+            text="どの行も/どの列も/ビルの高さが/全部違うように/建てます。"
+            note="4×4の街では/1から4までの高さを/使います。/5×5の街では/1から5までです。/1つの行や列に/同じ高さのビルが/2棟あると/どちらも/赤くなります。"
             arrangement="stacked"
             examples={
               <TouchableExample example={heightsRuleExample} rule="heights" />
             }
           />
           <HowToPlayRule
-            text="行や列に/全部建つと/合った数字は/薄くなり/合わない数字は/赤くなります。"
-            note="空き地が/残っている間は/合わなくても/赤く/なりません。"
+            text="行や列に/ビルが/全部建つと/見えるビルの数と/合った数字は/薄くなります。/合わない数字は/赤くなります。"
+            note="空き地が/残っている間は/薄くも/赤くも/なりません。/同じ高さのビルが/ある間は/数が/合っていても/薄くなりません。"
             arrangement="stacked"
             examples={
               <TouchableExample example={matchRuleExample} rule="view" />
@@ -170,7 +176,7 @@ export function SkyscrapersHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空き地を/押して/選んでから/下に並んだ高さを/押すと/ビルが/建ちます。"
+                text="空き地を/押して/選んで/高さのボタンを/押すと/その高さのビルが/建ちます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={buildOperationExample} />}
               />
@@ -178,7 +184,7 @@ export function SkyscrapersHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="建てたビルを/選んで/別の高さを/押すと/建て替えられます。/同じ高さを/押すと/消えます。"
+                text="建てたビルを/選んで/別の高さを/押すと/建て替えられます。/今と/同じ高さを/押すと/ビルが/消えます。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample example={rebuildOperationExample} />
@@ -190,8 +196,8 @@ export function SkyscrapersHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="外の数字を/押すと/今そこから/見えるビルが/光ります。/もう一度/押すと/光が/消えます。"
-                note="空き地は/何も無いものとして/奥まで/見えます。"
+                text="外の数字を/押すと/今そこから/見えるビルが/光ります。/同じ数字を/もう一度/押すと/光が/消えます。"
+                note="光の外のマスを/選んだときも/光が/消えます。/空き地の後ろに/建っているビルも/見えます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={viewOperationExample} />}
               />
@@ -201,10 +207,20 @@ export function SkyscrapersHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="鉛筆のボタンを/押してから/空き地を/選んで/高さを/押すと/建てる高さの/候補を/書けます。/同じ高さを/もう一度/押すと/消えます。"
-                note="鉛筆のボタンを/もう一度/押すと/また/ビルを/建てられます。/ビルを/建てると/隠れたメモは/ビルを/消すと/戻ります。"
+                text="鉛筆のボタンを/押してから/空き地を/選んで/高さを/押すと/建てる高さの候補を/メモに/書けます。/同じ高さを/もう一度/押すと/そのメモが/消えます。"
+                note="鉛筆のボタンを/もう一度/押すと/また/ビルを/建てられます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={memoOperationExample} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="メモのある空き地に/ビルを/建てると/メモが/隠れます。/そのビルを/消すと/また/出てきます。"
+                arrangement="stacked"
+                examples={
+                  <TouchableExample example={hiddenMemoOperationExample} />
+                }
               />
             </li>
           </HowToPlaySection>
@@ -215,7 +231,7 @@ export function SkyscrapersHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/ビルも/メモも/1つ前に/戻せます。/戻ったマスが/選ばれます。`}
+              text={`「${undo}」を/押すと/ビルも/メモも/1つ前に/戻せます。/戻したマスには/選んだときの枠が/付きます。`}
               note={`時間と/${SKYSCRAPERS_RETRACTION_LABEL}の回数は/戻りません。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

@@ -42,7 +42,7 @@ type SkyscrapersBoardProps = {
 };
 
 /** 盤面の大きさによらず押せる幅を同じにする。 */
-const CLUE_BAND_PX = 28;
+export const SKYSCRAPERS_CLUE_BAND_PX = 28;
 const WIDEST_CITY = "42rem";
 
 /** 左上の角から `columnCount` 列を見せる中での番号。 */
@@ -112,11 +112,11 @@ export function SkyscrapersBoard({
   const hasEveryBand = shownRange === undefined;
   const sideBandPx =
     hasEveryBand || clues.some(({ viewpoint }) => isAlongRow(viewpoint))
-      ? CLUE_BAND_PX
+      ? SKYSCRAPERS_CLUE_BAND_PX
       : 0;
   const endBandPx =
     hasEveryBand || clues.some(({ viewpoint }) => !isAlongRow(viewpoint))
-      ? CLUE_BAND_PX
+      ? SKYSCRAPERS_CLUE_BAND_PX
       : 0;
   const currentCellIndex = focusedCellIndex ?? selectedCellIndex;
 

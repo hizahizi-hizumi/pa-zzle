@@ -2,9 +2,14 @@ import {
   createEmptySkyscrapersCity,
   type SkyscrapersClue,
   type SkyscrapersLotHeight,
+  type SkyscrapersMemo,
   type SkyscrapersViewpoint,
 } from "@/games/skyscrapers/puzzle/board";
-import { listVisibleSkyscrapers } from "@/games/skyscrapers/puzzle/rules";
+import {
+  getSkyscrapersClueState,
+  listVisibleSkyscrapers,
+  type SkyscrapersClueState,
+} from "@/games/skyscrapers/puzzle/rules";
 import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import {
   createSkyscrapersSession,
@@ -19,22 +24,25 @@ export const exampleViewpoint: SkyscrapersViewpoint = {
   index: 0,
 };
 
-/** いちばん上の1行だけを見せる街。ほかの行は空き地のままにする。 */
-export type SkyscrapersExampleRow = {
-  heights: readonly SkyscrapersLotHeight[];
+/** 上の行から見せる街。渡さない行は空き地のままにする。 */
+export type SkyscrapersExampleCity = {
+  rows: readonly (readonly SkyscrapersLotHeight[])[];
   leftClue: SkyscrapersClue;
   /** 左の数字を押して、見えるビルを光らせた姿から始める。 */
   viewed?: boolean;
+  memos?: readonly { cellIndex: number; memo: SkyscrapersMemo }[];
 };
 
 export function createSkyscrapersExampleSession({
-  heights,
+  rows,
   leftClue,
   viewed = false,
-}: SkyscrapersExampleRow): SkyscrapersSession {
+  memos = [],
+}: SkyscrapersExampleCity): SkyscrapersSession {
   const size = SKYSCRAPERS_EXAMPLE_SIZE;
   const noClues = Array.from({ length: size }, () => null);
   const empty = createEmptySkyscrapersCity(size);
+  const heights = rows.flat();
   const session = createSkyscrapersSession(
     {
       board: {
@@ -53,9 +61,13 @@ export function createSkyscrapersExampleSession({
     ...session,
     viewpoint: viewed ? exampleViewpoint : null,
     puzzleState: {
-      ...empty,
       heights: empty.heights.map(
         (height, cellIndex) => heights[cellIndex] ?? height,
+      ),
+      memos: empty.memos.map(
+        (memo, cellIndex) =>
+          memos.find((written) => written.cellIndex === cellIndex)?.memo ??
+          memo,
       ),
     },
   };
@@ -65,43 +77,73 @@ export type SkyscrapersExampleVerdict = {
   verdict: "allowed" | "disallowed" | "incomplete";
   /** 例が教えるルールのわけ。 */
   ruleReason?: string;
-  /** 例が教えるルールとは別のルールに当たったわけ。 */
-  reason?: string;
 };
 
-function listExampleLots({ problem, puzzleState }: SkyscrapersSession) {
+function listFirstRow({ problem, puzzleState }: SkyscrapersSession) {
   return createSkyscrapersCityView(problem.board, puzzleState).lots.slice(
     0,
     SKYSCRAPERS_EXAMPLE_SIZE,
   );
 }
 
-/** 左の数字が、見えるビルの数と合うか。本番と同じく、全部建つまでは決めない。 */
+const clueVerdicts = {
+  open: "incomplete",
+  matched: "allowed",
+  unmatched: "disallowed",
+} as const satisfies Record<
+  SkyscrapersClueState,
+  SkyscrapersExampleVerdict["verdict"]
+>;
+
+function getExampleClueState({
+  problem,
+  puzzleState,
+}: SkyscrapersSession): SkyscrapersClueState {
+  return (
+    getSkyscrapersClueState(
+      problem.board,
+      puzzleState.heights,
+      exampleViewpoint,
+    ) ?? "open"
+  );
+}
+
+/** 左の数字の札が示す、見えるビルの数と合うか。 */
 export function judgeSkyscrapersExampleView(
   session: SkyscrapersSession,
 ): SkyscrapersExampleVerdict {
-  const { problem, puzzleState } = session;
-  const lots = listExampleLots(session);
-  if (lots.some(({ height }) => height === null)) {
-    return { verdict: "incomplete" };
+  const verdict = clueVerdicts[getExampleClueState(session)];
+  if (verdict === "incomplete") {
+    return { verdict };
   }
   const visibleCount = listVisibleSkyscrapers(
     SKYSCRAPERS_EXAMPLE_SIZE,
-    puzzleState.heights,
+    session.puzzleState.heights,
     exampleViewpoint,
   ).length;
-  if (visibleCount !== problem.board.clues.left[exampleViewpoint.index]) {
-    return { verdict: "disallowed", ruleReason: `${visibleCount}棟見える` };
-  }
-  return lots.some(({ duplicated }) => duplicated)
-    ? { verdict: "disallowed", reason: "同じ高さが並んでいる" }
-    : { verdict: "allowed", ruleReason: `${visibleCount}棟見える` };
+  return {
+    verdict,
+    ruleReason:
+      session.viewpoint === null
+        ? `${visibleCount}棟見える`
+        : `光っている${visibleCount}棟が見える`,
+  };
+}
+
+/** 同じ高さがあるせいで、札が合ったとも合わないとも示さない。 */
+export function isExampleViewBlockedBySameHeight(
+  session: SkyscrapersSession,
+): boolean {
+  return (
+    getExampleClueState(session) === "open" &&
+    listFirstRow(session).some(({ duplicated }) => duplicated)
+  );
 }
 
 export function judgeSkyscrapersExampleHeights(
   session: SkyscrapersSession,
 ): SkyscrapersExampleVerdict {
-  const lots = listExampleLots(session);
+  const lots = listFirstRow(session);
   if (lots.some(({ duplicated }) => duplicated)) {
     return { verdict: "disallowed" };
   }

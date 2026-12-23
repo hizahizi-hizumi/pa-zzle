@@ -95,6 +95,46 @@ describe("GoalPlayback", () => {
       expect([start, building, end]).toEqual([0, 1, 0]);
     });
 
+    describe("最後の1棟まで建てた場合", () => {
+      let finishClear: () => void;
+
+      beforeEach(() => {
+        const finished = new Promise<void>((resolve) => {
+          finishClear = resolve;
+        });
+        animate.mockImplementation(() => ({
+          cancel: vi.fn(),
+          finished: finished.then(() => undefined),
+        }));
+        advanceUntilBuilt(GOAL_BUILDING_COUNT);
+        animate.mockClear();
+        advanceTime(getStepDelayMs(GOAL_BUILDING_COUNT));
+      });
+
+      test("本番のクリア演出を流し、終わるまで見せ直せないこと", () => {
+        const played = animate.mock.calls.length;
+
+        expect(played).toBeGreaterThan(0);
+        expect(getReplayButton().disabled).toBe(true);
+      });
+
+      test("クリア演出が終わると、見せ直せるようにすること", async () => {
+        await act(async () => {
+          finishClear();
+          await vi.advanceTimersByTimeAsync(10_000);
+        });
+
+        expect(getReplayButton().disabled).toBe(false);
+        expect(countBuildings()).toBe(GOAL_BUILDING_COUNT);
+      });
+
+      test("クリア演出の途中で飛ばしても、見せ直せるようにすること", () => {
+        fireEvent.click(screen.getByLabelText("街ができた姿まで飛ばす"));
+
+        expect(getReplayButton().disabled).toBe(false);
+      });
+    });
+
     test("飛ばすと、全部建った街にして、見せ直せるようにすること", () => {
       // 飛ばす面は指とマウスだけで受け、読み上げには出さないので、名前で探す。
       fireEvent.click(screen.getByLabelText("街ができた姿まで飛ばす"));

@@ -29,7 +29,7 @@ const hints = [secondLot, height(1)];
 const initial: SkyscrapersExampleGroup = {
   sessions: [
     createSkyscrapersExampleSession({
-      heights: [3, null, 4, 2],
+      rows: [[3, null, 4, 2]],
       leftClue: 2,
     }),
   ],

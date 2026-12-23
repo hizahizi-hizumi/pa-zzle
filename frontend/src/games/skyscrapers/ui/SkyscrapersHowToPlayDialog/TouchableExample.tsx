@@ -1,23 +1,33 @@
 import type { ReactNode } from "react";
+import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
+import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
+import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import {
   canInputSkyscrapersSessionHeight,
   type SkyscrapersSession,
 } from "@/games/skyscrapers/session/session";
+import type { SkyscrapersKeyCommand } from "@/games/skyscrapers/ui/board/keyboard-input";
+import { SKYSCRAPERS_CLUE_BAND_PX } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
-import { ExampleCity } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/ExampleCity";
 import {
+  ExampleCity,
+  SKYSCRAPERS_EXAMPLE_CELL,
+  SKYSCRAPERS_EXAMPLE_MAT_PADDING,
+} from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/ExampleCity";
+import { ExampleKeyArea } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/ExampleKeyArea";
+import {
+  isExampleViewBlockedBySameHeight,
   judgeSkyscrapersExampleHeights,
   judgeSkyscrapersExampleView,
   SKYSCRAPERS_EXAMPLE_SIZE,
-  type SkyscrapersExampleVerdict,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/example-city";
 import { findSelectedExampleCity } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/example-group";
 import type { SkyscrapersHowToPlayExample } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
@@ -32,27 +42,57 @@ type TouchableExampleProps = {
   rule?: ExampleRule;
 };
 
-const rules = {
-  view: {
-    judge: judgeSkyscrapersExampleView,
-    labels: { allowed: "数字と合う", disallowed: "数字と合わない" },
-  },
-  heights: {
-    judge: judgeSkyscrapersExampleHeights,
-    labels: { allowed: "全部違う高さ", disallowed: "同じ高さが並ぶ" },
-  },
-} as const satisfies Record<
-  ExampleRule,
-  {
-    judge: (session: SkyscrapersSession) => SkyscrapersExampleVerdict;
-    labels: HowToPlayVerdictLabels;
+const heightLabels: HowToPlayVerdictLabels = {
+  allowed: "全部違う高さ",
+  disallowed: "同じ高さがある",
+};
+
+const viewLabels: HowToPlayVerdictLabels = {
+  allowed: "数字と合う",
+  disallowed: "数字と合わない",
+};
+
+function renderVerdict(rule: ExampleRule, session: SkyscrapersSession) {
+  if (rule === "heights") {
+    return (
+      <HowToPlayVerdict
+        {...judgeSkyscrapersExampleHeights(session)}
+        labels={heightLabels}
+      />
+    );
   }
->;
+  const blocked = isExampleViewBlockedBySameHeight(session);
+  return (
+    <HowToPlayCaptionLayers
+      layers={[
+        {
+          id: "view",
+          shown: !blocked,
+          content: (
+            <HowToPlayVerdict
+              {...judgeSkyscrapersExampleView(session)}
+              labels={viewLabels}
+            />
+          ),
+        },
+        {
+          id: "same-height",
+          shown: blocked,
+          content: (
+            <HowToPlayVerdictLine
+              mark={<HowToPlayVerdictMark verdict="disallowed" />}
+            >
+              {heightLabels.disallowed}
+            </HowToPlayVerdictLine>
+          ),
+        },
+      ]}
+    />
+  );
+}
 
-const exampleRange = { rowCount: 1, columnCount: SKYSCRAPERS_EXAMPLE_SIZE };
-
-/** ゴールの盤面のマスとほぼ同じ大きさにする。 */
-const exampleWidth = "min(100cqw, 21rem)";
+/** 左右に札のある街と、プレイ画面と同じ大きさの高さのボタンが、どちらも収まる幅。 */
+const exampleMatWidth = `max(18rem, ${SKYSCRAPERS_EXAMPLE_SIZE} * ${SKYSCRAPERS_EXAMPLE_CELL} + ${SKYSCRAPERS_CLUE_BAND_PX * 2}px + ${SKYSCRAPERS_EXAMPLE_MAT_PADDING})`;
 
 /** 屋根の数字とメモに指を重ねず、枠はマスの縁に置く。街はテーマで色が変わらない。 */
 const lotHint = (
@@ -88,67 +128,94 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
   const selectedSession =
     selectedCity === null ? undefined : sessions[selectedCity];
 
+  const hasMemo = example.controls === "memo";
+  const hasControls = example.controls !== "none";
+
+  function handleKeyCommand(command: SkyscrapersKeyCommand): void {
+    switch (command.type) {
+      case "height":
+        press({ kind: "height", height: command.height });
+        return;
+      case "clear":
+        press({ kind: "clear" });
+        return;
+      case "toggle-memo":
+        if (hasMemo) {
+          press({ kind: "memo" });
+        }
+        return;
+    }
+  }
+
   function renderCity(session: SkyscrapersSession, city: number) {
+    const rowCount = Math.max(1, example.cities[city]?.rows.length ?? 1);
     return (
-      <ExampleCity
-        session={session}
-        shownRange={exampleRange}
-        width={exampleWidth}
-        operation={operation?.city === city ? operation.operation : null}
-        renderLotOverlay={(cellIndex) =>
-          hint?.kind === "lot" &&
-          hint.city === city &&
-          hint.cellIndex === cellIndex
-            ? lotHint
-            : null
-        }
-        renderClueOverlay={() =>
-          hint?.kind === "clue" && hint.city === city ? clueHint : null
-        }
-        onSelectCell={(cellIndex) => press({ kind: "lot", city, cellIndex })}
-        onViewFrom={() => press({ kind: "clue", city })}
-      />
+      <ExampleKeyArea enabled={hasControls} onCommand={handleKeyCommand}>
+        <ExampleCity
+          session={session}
+          shownRange={{ rowCount, columnCount: SKYSCRAPERS_EXAMPLE_SIZE }}
+          matWidth={exampleMatWidth}
+          operation={operation?.city === city ? operation.operation : null}
+          renderLotOverlay={(cellIndex) =>
+            hint?.kind === "lot" &&
+            hint.city === city &&
+            hint.cellIndex === cellIndex
+              ? lotHint
+              : null
+          }
+          renderClueOverlay={() =>
+            hint?.kind === "clue" && hint.city === city ? clueHint : null
+          }
+          onSelectCell={(cellIndex) => press({ kind: "lot", city, cellIndex })}
+          onViewFrom={() => press({ kind: "clue", city })}
+        />
+      </ExampleKeyArea>
     );
   }
 
-  const controls: ReactNode = (
-    <div
-      className="flex max-w-full flex-col items-center gap-2 bg-(--city-mat) p-2"
-      style={{ ...cityColorStyle, width: exampleWidth }}
-    >
-      {example.memo && (
-        <SkyscrapersMemoToggle
-          active={inputMode === "memo"}
-          disabled={false}
-          overlay={hint?.kind === "memo" ? memoHint : null}
-          onToggle={() => press({ kind: "memo" })}
-        />
-      )}
-      <div className="w-full">
-        <SkyscrapersHeightPad
-          size={SKYSCRAPERS_EXAMPLE_SIZE}
-          selectedLot={
-            selectedSession === undefined ||
-            selectedSession.selectedCellIndex === null
-              ? null
-              : (createSkyscrapersCityView(
-                  selectedSession.problem.board,
-                  selectedSession.puzzleState,
-                ).lots[selectedSession.selectedCellIndex] ?? null)
-          }
-          inputMode={inputMode}
-          disabled={
-            selectedSession === undefined ||
-            !canInputSkyscrapersSessionHeight(selectedSession, inputMode)
-          }
-          renderHeightOverlay={(height) =>
-            hint?.kind === "height" && hint.height === height ? lotHint : null
-          }
-          onInputHeight={(height) => press({ kind: "height", height })}
-        />
+  const controls: ReactNode = hasControls ? (
+    <ExampleKeyArea enabled onCommand={handleKeyCommand}>
+      <div
+        className="flex max-w-full flex-col items-center gap-2 bg-(--city-mat) p-2"
+        style={{
+          ...cityColorStyle,
+          width: exampleMatWidth,
+        }}
+      >
+        {hasMemo && (
+          <SkyscrapersMemoToggle
+            active={inputMode === "memo"}
+            disabled={false}
+            overlay={hint?.kind === "memo" ? memoHint : null}
+            onToggle={() => press({ kind: "memo" })}
+          />
+        )}
+        <div className="w-full">
+          <SkyscrapersHeightPad
+            size={SKYSCRAPERS_EXAMPLE_SIZE}
+            selectedLot={
+              selectedSession === undefined ||
+              selectedSession.selectedCellIndex === null
+                ? null
+                : (createSkyscrapersCityView(
+                    selectedSession.problem.board,
+                    selectedSession.puzzleState,
+                  ).lots[selectedSession.selectedCellIndex] ?? null)
+            }
+            inputMode={inputMode}
+            disabled={
+              selectedSession === undefined ||
+              !canInputSkyscrapersSessionHeight(selectedSession, inputMode)
+            }
+            renderHeightOverlay={(height) =>
+              hint?.kind === "height" && hint.height === height ? lotHint : null
+            }
+            onInputHeight={(height) => press({ kind: "height", height })}
+          />
+        </div>
       </div>
-    </div>
-  );
+    </ExampleKeyArea>
+  ) : null;
 
   if (rule === undefined) {
     return (
@@ -168,7 +235,6 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
     );
   }
 
-  const { judge, labels } = rules[rule];
   return (
     <>
       {sessions.map(function renderRuleCity(session, city) {
@@ -177,7 +243,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
             // biome-ignore lint/suspicious/noArrayIndexKey: 面の中の街は、並び順そのものが識別になる
             key={city}
             figure={renderCity(session, city)}
-            caption={<HowToPlayVerdict {...judge(session)} labels={labels} />}
+            caption={renderVerdict(rule, session)}
           />
         );
       })}

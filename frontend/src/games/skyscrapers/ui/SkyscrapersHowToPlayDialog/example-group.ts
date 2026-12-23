@@ -1,6 +1,7 @@
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import { isSameSkyscrapersViewpoint } from "@/games/skyscrapers/puzzle/board";
 import {
+  clearSkyscrapersSessionLot,
   inputSkyscrapersSessionHeight,
   type SkyscrapersInputMode,
   type SkyscrapersSession,
@@ -19,6 +20,7 @@ export type SkyscrapersExamplePress =
   | { kind: "lot"; city: number; cellIndex: number }
   | { kind: "clue"; city: number }
   | { kind: "height"; height: number }
+  | { kind: "clear" }
   | { kind: "memo" };
 
 export type SkyscrapersExamplePressResult = {
@@ -82,22 +84,29 @@ export function pressSkyscrapersExample(
         },
         operation: null,
       };
-    case "height": {
+    case "height":
+    case "clear": {
       const city = findSelectedExampleCity(group);
       const session = city === null ? undefined : group.sessions[city];
       if (city === null || session === undefined) {
         return { group, operation: null };
       }
-      const input = inputSkyscrapersSessionHeight(
-        session,
-        group.inputMode,
-        press.height,
-        0,
-      );
+      const silent = press.kind === "clear";
+      const input =
+        press.kind === "clear"
+          ? clearSkyscrapersSessionLot(session, 0)
+          : inputSkyscrapersSessionHeight(
+              session,
+              group.inputMode,
+              press.height,
+              0,
+            );
       return {
         group: replaceSession(group, city, () => input.session),
         operation:
-          input.change === null ? null : { id: operationId, ...input.change },
+          input.change === null
+            ? null
+            : { id: operationId, silent, ...input.change },
       };
     }
   }

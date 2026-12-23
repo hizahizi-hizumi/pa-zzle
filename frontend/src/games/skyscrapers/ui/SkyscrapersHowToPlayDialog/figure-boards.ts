@@ -20,7 +20,7 @@ import type { SkyscrapersShownRange } from "@/games/skyscrapers/ui/board/Skyscra
 import {
   createSkyscrapersExampleSession,
   SKYSCRAPERS_EXAMPLE_SIZE,
-  type SkyscrapersExampleRow,
+  type SkyscrapersExampleCity,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/example-city";
 import type { SkyscrapersExamplePress } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/example-group";
 
@@ -40,19 +40,18 @@ const goalSolution: SkyscrapersHeights = [
   3, 1, 4, 2, 4, 2, 1, 3, 1, 3, 2, 4, 2, 4, 3, 1,
 ];
 
-/** 1つの外の数字を見ながら続けて建てるマス。前に建てたビルから次が決まる順に並べる。 */
+/** 1つの外の数字を見ながら続けて建てるマス。どの1棟も、見ている数字と、それまでに建てたビルとの重なりだけで決まる。 */
 const goalReadings: readonly {
   side: SkyscrapersSide;
   index: number;
   cellIndices: readonly number[];
 }[] = [
   { side: "top", index: 1, cellIndices: [1, 5, 9, 13] },
-  { side: "right", index: 1, cellIndices: [4, 6, 7] },
-  { side: "top", index: 3, cellIndices: [3] },
+  { side: "top", index: 3, cellIndices: [3, 7, 11, 15] },
   { side: "left", index: 0, cellIndices: [0, 2] },
-  { side: "bottom", index: 0, cellIndices: [8, 12] },
-  { side: "left", index: 2, cellIndices: [11, 10] },
-  { side: "right", index: 3, cellIndices: [14, 15] },
+  { side: "right", index: 1, cellIndices: [6, 4] },
+  { side: "left", index: 2, cellIndices: [8, 10] },
+  { side: "right", index: 3, cellIndices: [14, 12] },
 ];
 
 type SkyscrapersGoalStep = {
@@ -108,9 +107,10 @@ export function createGoalOperation(
 }
 
 export type SkyscrapersHowToPlayExample = {
-  rows: readonly SkyscrapersExampleRow[];
+  cities: readonly SkyscrapersExampleCity[];
   hints: readonly SkyscrapersExamplePress[];
-  memo?: boolean;
+  /** 高さのボタンの代わりに何も置かないか、メモの切り替えも置く。渡さなければ高さのボタンだけを置く。 */
+  controls?: "none" | "memo";
 };
 
 function lot(column: number, city = 0): SkyscrapersExamplePress {
@@ -122,58 +122,79 @@ function height(pressed: number): SkyscrapersExamplePress {
 }
 
 export const viewRuleExample: SkyscrapersHowToPlayExample = {
-  rows: [
-    { heights: [2, 1, 4, 3], leftClue: 2, viewed: true },
-    { heights: [1, 2, 4, 3], leftClue: 2 },
+  cities: [
+    { rows: [[2, 1, 4, 3]], leftClue: 2, viewed: true },
+    { rows: [[1, 2, 4, 3]], leftClue: 2 },
   ],
   hints: [{ kind: "clue", city: 1 }],
 };
 
 export const heightsRuleExample: SkyscrapersHowToPlayExample = {
-  rows: [
-    { heights: [3, 1, 4, 2], leftClue: null },
-    { heights: [3, 1, 4, 1], leftClue: null },
+  cities: [
+    { rows: [[3, 1, 4, 2]], leftClue: null },
+    { rows: [[3, 1, 4, 1]], leftClue: null },
   ],
   hints: [lot(3), height(1)],
 };
 
 export const matchRuleExample: SkyscrapersHowToPlayExample = {
-  rows: [
-    { heights: [3, 1, 4, null], leftClue: 2 },
-    { heights: [1, 3, 4, null], leftClue: 2 },
+  cities: [
+    { rows: [[3, 1, 4, null]], leftClue: 2 },
+    { rows: [[1, 3, 4, null]], leftClue: 2 },
   ],
   hints: [lot(3, 0), height(2), lot(3, 1), height(2)],
 };
 
 export const buildOperationExample: SkyscrapersHowToPlayExample = {
-  rows: [{ heights: [3, null, 4, 2], leftClue: null }],
+  cities: [{ rows: [[3, null, 4, 2]], leftClue: null }],
   hints: [lot(1), height(1)],
 };
 
 export const rebuildOperationExample: SkyscrapersHowToPlayExample = {
-  rows: [{ heights: [3, 1, null, null], leftClue: null }],
+  cities: [{ rows: [[3, 1, null, null]], leftClue: null }],
   hints: [lot(1), height(2), height(2)],
 };
 
+/** 光の外のマスを選んで光が消えるのを試せるよう、数字の無い行も見せる。 */
 export const viewOperationExample: SkyscrapersHowToPlayExample = {
-  rows: [{ heights: [1, null, 4, 2], leftClue: 3 }],
+  cities: [
+    {
+      rows: [
+        [1, null, 4, 2],
+        [3, null, null, 1],
+      ],
+      leftClue: 3,
+    },
+  ],
   hints: [
     { kind: "clue", city: 0 },
     { kind: "clue", city: 0 },
   ],
+  controls: "none",
 };
 
 export const memoOperationExample: SkyscrapersHowToPlayExample = {
-  rows: [{ heights: [3, 1, null, null], leftClue: null }],
+  cities: [{ rows: [[3, 4, null, null]], leftClue: null }],
   hints: [
     { kind: "memo" },
     lot(2),
+    height(1),
     height(2),
-    height(4),
-    height(4),
+    height(2),
     { kind: "memo" },
   ],
-  memo: true,
+  controls: "memo",
+};
+
+export const hiddenMemoOperationExample: SkyscrapersHowToPlayExample = {
+  cities: [
+    {
+      rows: [[3, 4, null, null]],
+      leftClue: null,
+      memos: [{ cellIndex: 2, memo: [1, 2] }],
+    },
+  ],
+  hints: [lot(2), height(2), height(2)],
 };
 
 export type SkyscrapersRetractionFlow = {
@@ -183,13 +204,14 @@ export type SkyscrapersRetractionFlow = {
   retractionCount: number;
 };
 
-/** 上下に並ぶ2マスだけを見せる。 */
+/** 縦に並ぶ3マスだけを見せる。 */
 export const retractionFlowRange: SkyscrapersShownRange = {
-  rowCount: 2,
+  rowCount: 3,
   columnCount: 1,
 };
 const upperCellIndex = 0;
-const lowerCellIndex = SKYSCRAPERS_EXAMPLE_SIZE;
+const middleCellIndex = SKYSCRAPERS_EXAMPLE_SIZE;
+const lowerCellIndex = SKYSCRAPERS_EXAMPLE_SIZE * 2;
 
 function build(
   session: SkyscrapersSession,
@@ -204,14 +226,18 @@ function build(
   ).session;
 }
 
-const flowStart = build(
+/** 上と真ん中に建てた後で、下の空き地を選んだところ。 */
+const flowStart = selectSkyscrapersSessionCell(
   build(
-    createSkyscrapersExampleSession({ heights: [], leftClue: null }),
-    upperCellIndex,
-    2,
+    build(
+      createSkyscrapersExampleSession({ rows: [], leftClue: null }),
+      upperCellIndex,
+      2,
+    ),
+    middleCellIndex,
+    1,
   ),
   lowerCellIndex,
-  1,
 );
 
 function createRetractionFlow(
@@ -241,15 +267,19 @@ export const retractionFlows = {
       name: "3を/押す",
       operate: (session) => build(session, lowerCellIndex, 3),
     },
+    {
+      name: "4を/押す",
+      operate: (session) => build(session, lowerCellIndex, 4),
+    },
   ]),
-  restored: createRetractionFlow("前に建てたビルを/建て替えて/元に戻す", [
+  restored: createRetractionFlow("建て替えて/元の高さに/戻す", [
     {
       name: "上を/3に/する",
       operate: (session) => build(session, upperCellIndex, 3),
     },
     { name: "待った", operate: undoSkyscrapersSession },
   ]),
-  continued: createRetractionFlow("続けて/2棟とも/消す", [
+  continued: createRetractionFlow("間に何も/建てずに/何棟も/消す", [
     {
       name: "待った/2回",
       operate: (session) =>

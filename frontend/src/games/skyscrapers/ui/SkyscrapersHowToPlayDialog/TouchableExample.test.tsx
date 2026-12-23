@@ -9,6 +9,7 @@ import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
   buildOperationExample,
   heightsRuleExample,
+  hiddenMemoOperationExample,
   matchRuleExample,
   memoOperationExample,
   rebuildOperationExample,
@@ -84,16 +85,25 @@ function readClue(city = 0): string | null {
   return getClue(city).getAttribute("aria-label");
 }
 
+// 判定の言葉が入れ子になっている場合は、読み上げ対象の最も内側の可視層を読む。
 function readVerdicts(): string[] {
   return screen.getAllByRole("figure").map((figure) => {
-    const caption = figure.querySelector("figcaption");
-    const verdict = caption?.querySelector(
-      '[aria-hidden="false"]',
-    )?.textContent;
-    const reason = caption
-      ?.querySelector("[data-how-to-play-verdict-reason]")
-      ?.textContent?.replace("・", "");
-    return [verdict, reason].filter(Boolean).join(" ");
+    const layers = [
+      ...figure.querySelectorAll('figcaption [aria-hidden="false"]'),
+    ].filter(
+      (layer) =>
+        layer.parentElement?.closest('figcaption [aria-hidden="true"]') ===
+          null && layer.querySelector('[aria-hidden="false"]') === null,
+    );
+    const reason = [
+      ...figure.querySelectorAll("[data-how-to-play-verdict-reason]"),
+    ].find((element) => element.closest('[aria-hidden="true"]') === null);
+    return [
+      ...layers.map((layer) => layer.textContent),
+      reason?.textContent?.replace("・", ""),
+    ]
+      .filter(Boolean)
+      .join(" ");
   });
 }
 
@@ -143,7 +153,10 @@ describe("外の数字のルールの例", () => {
         "1行目の左から見える数 2 合った",
         "1行目の左から見える数 2 合わない",
       ],
-      verdicts: ["数字と合う 2棟見える", "数字と合わない 3棟見える"],
+      verdicts: [
+        "数字と合う 光っている2棟が見える",
+        "数字と合わない 3棟見える",
+      ],
       hinted: [getClue(1)],
       resetDisabled: true,
     });
@@ -164,13 +177,14 @@ describe("外の数字のルールの例", () => {
     expect(readSounds()).toEqual([]);
   });
 
-  test("数だけ合わせても同じ高さが並ぶ街は、別のルールのわけを添えて合わないとすること", () => {
+  test("数は合っても同じ高さがある街は、本番の札と同じく合うとも合わないとも言わず、同じ高さがあると言うこと", () => {
     fireEvent.click(getLot(4, 0));
     fireEvent.click(getHeight(1));
 
     const [verdict] = readVerdicts();
 
-    expect(verdict).toBe("数字と合わない 同じ高さが並んでいる");
+    expect(verdict).toBe("同じ高さがある");
+    expect(readClue(0)).toBe("1行目の左から見える数 2");
   });
 
   test("最初に光らせた街の数字を押して消した後に元に戻すと、光らせた姿へ戻すこと", () => {
@@ -192,7 +206,7 @@ describe("違う高さのルールの例", () => {
   test("最初は、全部違う街と、同じ高さが赤く並ぶ街を比べ、違う街のマスに手がかりを付けること", () => {
     const verdicts = readVerdicts();
 
-    expect(verdicts).toEqual(["全部違う高さ", "同じ高さが並ぶ"]);
+    expect(verdicts).toEqual(["全部違う高さ", "同じ高さがある"]);
     expect(readLots(1)).toEqual([
       "高さ3",
       "高さ1 同じ高さが並ぶ",
@@ -202,11 +216,11 @@ describe("違う高さのルールの例", () => {
     expect(findHinted()).toEqual([getLot(4, 0)]);
   });
 
-  test("手がかりどおりに押すと、本番の建てる音を鳴らし、同じ高さが並ぶとすること", () => {
+  test("手がかりどおりに押すと、本番の建てる音を鳴らし、同じ高さがあると言うこと", () => {
     const names = followHints();
 
     expect(names).toEqual(["1行4列 高さ2", "高さ1"]);
-    expect(readVerdicts()[0]).toBe("同じ高さが並ぶ");
+    expect(readVerdicts()[0]).toBe("同じ高さがある");
     expect(readSounds()).toEqual(["built"]);
   });
 
@@ -282,9 +296,16 @@ describe("操作の例", () => {
     [
       "メモを書いて消す",
       memoOperationExample,
-      ["メモ", "1行3列 空き地", "高さ2", "高さ4", "高さ4", "メモ"],
-      ["高さ3", "高さ1", "空き地 メモ 2", "空き地"],
+      ["メモ", "1行3列 空き地", "高さ1", "高さ2", "高さ2", "メモ"],
+      ["高さ3", "高さ4", "空き地 メモ 1", "空き地"],
       ["memo-written", "memo-written", "memo-erased"],
+    ],
+    [
+      "メモを隠して戻す",
+      hiddenMemoOperationExample,
+      ["1行3列 空き地 メモ 1 2", "高さ2", "高さ2"],
+      ["高さ3", "高さ4", "空き地 メモ 1 2", "空き地"],
+      ["built", "demolished"],
     ],
   ] as const;
 
@@ -312,6 +333,57 @@ describe("操作の例", () => {
       "高さ4 見える",
       "高さ2",
     ]);
+  });
+
+  test("外の数字を押した後に光の外のマスを選ぶと、光が消えること", () => {
+    renderExample(viewOperationExample);
+    fireEvent.click(getClue());
+
+    fireEvent.click(
+      within(getCity(0)).getByRole("button", { name: "2行1列 高さ3" }),
+    );
+
+    expect(readLots()).toEqual(["高さ1", "空き地", "高さ4", "高さ2"]);
+  });
+
+  test("見えるビルを光らせる例には、高さのボタンを置かないこと", () => {
+    renderExample(viewOperationExample);
+
+    const pad = screen.queryByRole("group", { name: "高さ" });
+
+    expect(pad).toBeNull();
+  });
+
+  test("本番と同じキーで、メモを書き、ビルを建て、消すキーでは音を鳴らさないこと", () => {
+    renderExample(memoOperationExample);
+    const target = getLot(3);
+    fireEvent.click(target);
+
+    fireEvent.keyDown(target, { key: "m" });
+    fireEvent.keyDown(target, { key: "2" });
+    const noted = readLots()[2];
+    fireEvent.keyDown(target, { key: "m" });
+    fireEvent.keyDown(target, { key: "1" });
+    const built = readLots()[2];
+    fireEvent.keyDown(target, { key: "Delete" });
+
+    expect([noted, built, readLots()[2]]).toEqual([
+      "空き地 メモ 2",
+      "高さ1",
+      "空き地 メモ 2",
+    ]);
+    expect(readSounds()).toEqual(["memo-written", "built"]);
+  });
+
+  test("メモの切り替えの無い例では、メモのキーを受けないこと", () => {
+    renderExample(buildOperationExample);
+    const target = getLot(2);
+    fireEvent.click(target);
+
+    fireEvent.keyDown(target, { key: "m" });
+    fireEvent.keyDown(target, { key: "1" });
+
+    expect(readLots()[1]).toBe("高さ1");
   });
 
   test("マスを選ぶまで、高さのボタンを押せなくすること", () => {

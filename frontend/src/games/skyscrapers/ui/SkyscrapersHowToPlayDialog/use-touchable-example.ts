@@ -28,11 +28,11 @@ type SkyscrapersTouchableExample = {
 };
 
 export function useTouchableExample({
-  rows,
+  cities,
   hints,
 }: SkyscrapersHowToPlayExample): SkyscrapersTouchableExample {
   const [initial] = useState<SkyscrapersExampleGroup>(() => ({
-    sessions: rows.map(createSkyscrapersExampleSession),
+    sessions: cities.map(createSkyscrapersExampleSession),
     inputMode: "building",
   }));
   const [group, setGroup] = useState(initial);
