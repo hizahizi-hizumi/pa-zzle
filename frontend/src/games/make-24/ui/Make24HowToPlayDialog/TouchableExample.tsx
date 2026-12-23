@@ -20,6 +20,7 @@ import {
   type Make24Combination,
 } from "@/games/make-24/puzzle/transitions";
 import { Make24ClearAnimation } from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
+import { KeyTargetOverlay } from "@/games/make-24/ui/board/KeyTargetOverlay";
 import { MAKE_24_UNDO_KEY } from "@/games/make-24/ui/board/keyboard-input";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
@@ -33,7 +34,6 @@ import {
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-board";
 import type { Make24HowToPlayExample } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { exampleBoardClassName } from "@/games/make-24/ui/Make24HowToPlayDialog/figure-size";
-import { PressHintOverlay } from "@/games/make-24/ui/Make24HowToPlayDialog/PressHintOverlay";
 import { useMake24SoundEffects } from "@/games/make-24/ui/use-make-24-sound-effects";
 import { cn } from "@/lib/utils";
 
@@ -172,7 +172,15 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               />
             </Make24ClearAnimation>
             {hint && hint.kind !== "undo" && (
-              <PressHintOverlay target={hint} cardCount={cards.length} />
+              <KeyTargetOverlay target={hint} cardCount={cards.length}>
+                {/* 数と式と記号を隠さないよう、指は角の外へ出す。 */}
+                <HowToPlayPressHint
+                  frame="outside"
+                  outline="slightly-rounded"
+                  pointer="outside-corner"
+                  ground={hint.kind === "card" ? "dark" : "light"}
+                />
+              </KeyTargetOverlay>
             )}
           </div>
           {example.past && (

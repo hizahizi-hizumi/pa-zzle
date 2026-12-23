@@ -1,16 +1,11 @@
 import type { HowToPlayVerdictLabels } from "@/components/HowToPlayVerdict";
 import type { Make24Selection } from "@/games/make-24/play/press";
+import { describeMake24Calculation } from "@/games/make-24/puzzle/calculation-text";
 import {
   listRemainingMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
-import {
-  calculateMake24Operation,
-  type Make24Operator,
-  make24OperatorSymbols,
-  make24Operators,
-} from "@/games/make-24/puzzle/operator";
-import type { Make24Rational } from "@/games/make-24/puzzle/rational";
+import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   isLastMake24CardLeft,
   isMake24Solved,
@@ -18,6 +13,7 @@ import {
 } from "@/games/make-24/puzzle/rules";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
 import type { Make24KeyTarget } from "@/games/make-24/ui/board/keyboard-input";
+import { findMake24NextTarget } from "@/games/make-24/ui/board/next-target";
 import type { Make24HowToPlayExample } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 
 const DIVISION_BY_ZERO_REASON = "0では割れない";
@@ -83,51 +79,21 @@ export function findMake24ExampleHint(
   if (next === undefined || !onTrack) {
     return null;
   }
-  if (selection?.cardIndex === next.firstIndex) {
-    return selection.operator === next.operator
-      ? { kind: "card", index: next.secondIndex }
-      : { kind: "operator", index: make24Operators.indexOf(next.operator) };
-  }
-  // 別の数と記号を選んだまま数を押すと、見せる手と違う計算になる。
-  return selection?.operator ? null : { kind: "card", index: next.firstIndex };
-}
-
-function formatValue({ numerator, denominator }: Make24Rational): string {
-  const magnitude = Math.abs(numerator);
-  return [
-    numerator < 0 ? make24OperatorSymbols.subtract : "",
-    denominator === 1 ? magnitude : `${magnitude}/${denominator}`,
-  ].join("");
-}
-
-function formatRightValue(
-  value: Make24Rational,
-  operator: Make24Operator,
-): string {
-  const formatted = formatValue(value);
-  const ambiguous =
-    value.numerator < 0 || (operator === "divide" && value.denominator !== 1);
-  return ambiguous ? `(${formatted})` : formatted;
+  return findMake24NextTarget(next, selection);
 }
 
 function formatEquation(
   cards: Make24Cards,
-  { firstIndex, operator, secondIndex }: Make24Combination,
+  combination: Make24Combination,
 ): { equation: string; calculable: boolean } | null {
-  const first = cards[firstIndex];
-  const second = cards[secondIndex];
-  if (!first || !second) {
+  const text = describeMake24Calculation(cards, combination);
+  if (text === null) {
     return null;
   }
-  const operation = [
-    formatValue(first.value),
-    make24OperatorSymbols[operator],
-    formatRightValue(second.value, operator),
-  ].join("");
-  const value = calculateMake24Operation(first.value, operator, second.value);
-  return value === null
+  const { operation, result } = text;
+  return result === null
     ? { equation: operation, calculable: false }
-    : { equation: `${operation} = ${formatValue(value)}`, calculable: true };
+    : { equation: `${operation} = ${result}`, calculable: true };
 }
 
 /** 触る前は例が見せる手の、触った後は最後に試した手の、式と答え。 */
