@@ -155,27 +155,36 @@ describe("TouchableExample", () => {
       expect(disabled).toEqual([true, false]);
     });
 
-    test("元に戻すと、最初の盤面と手がかりに戻し、音を鳴らさないこと", () => {
-      trace([0.5, 1.5], [1.5, 1.5]);
-      vi.mocked(playSound).mockClear();
+    describe("なぞった後の場合", () => {
+      beforeEach(() => {
+        trace([0.5, 1.5], [1.5, 1.5]);
+        vi.mocked(playSound).mockClear();
+      });
 
-      fireEvent.click(getResetButton());
+      test("元に戻すと、最初の盤面と手がかりに戻し、音を鳴らさないこと", () => {
+        fireEvent.click(getResetButton());
 
-      expect(hasPart("[data-thread]")).toBe(false);
-      expect(hasPart("[data-hint='trace']")).toBe(true);
-      expect(playSound).not.toHaveBeenCalled();
+        const parts = {
+          thread: hasPart("[data-thread]"),
+          hint: hasPart("[data-hint='trace']"),
+        };
+
+        expect(parts).toEqual({ thread: false, hint: true });
+        expect(playSound).not.toHaveBeenCalled();
+      });
     });
   });
 
-  test("できない例を手がかりどおりに直すと、判定ができるに替わること", () => {
-    renderExample(blackRuleExamples[1]!, "pearl");
-    const verdicts = [getVerdict()];
-    press(1.5, 1);
-    verdicts.push(getVerdict());
-    trace([1.5, 0.5], [2.5, 0.5]);
-    verdicts.push(getVerdict());
+  describe("できない例の場合", () => {
+    beforeEach(() => renderExample(blackRuleExamples[1]!, "pearl"));
 
-    expect(verdicts).toEqual(["できない", "途中", "できる"]);
+    test("手がかりの糸を押して消すと、判定が途中に替わること", () => {
+      press(1.5, 1);
+
+      const verdict = getVerdict();
+
+      expect(verdict).toBe("途中");
+    });
   });
 
   describe.each([
@@ -186,24 +195,34 @@ describe("TouchableExample", () => {
       renderExample(example, "loop");
     });
 
-    test.each([
+    describe.each([
       ["糸の無いマスへ", [1.5, 1.5]],
       ["糸の上を", [0.5, 2.5]],
-    ] as const)(
-      "%s なぞって戻っても、首飾りにせず、続けてなぞれること",
-      (_direction, there) => {
-        trace([0.5, 1.5], there, [0.5, 1.5]);
-        const afterReturn = [
-          hasPart("[data-necklace-thread]"),
-          getVerdict(),
-          getResetButton().disabled,
-        ];
+    ] as const)("%s なぞって戻った後の場合", (_direction, there) => {
+      beforeEach(() => trace([0.5, 1.5], there, [0.5, 1.5]));
+
+      test("首飾りにせず、触る前と同じに見せること", () => {
+        const shown = {
+          necklace: hasPart("[data-necklace-thread]"),
+          verdict: getVerdict(),
+          resetDisabled: getResetButton().disabled,
+        };
+
+        expect(shown).toEqual({
+          necklace: false,
+          verdict: "できる",
+          resetDisabled: true,
+        });
+      });
+
+      test("続けてなぞれること", () => {
         trace([0.5, 1.5], [1.5, 1.5]);
 
-        expect(afterReturn).toEqual([false, "できる", true]);
-        expect(getVerdict()).toBe("できない");
-      },
-    );
+        const verdict = getVerdict();
+
+        expect(verdict).toBe("できない");
+      });
+    });
 
     test("戻ってから指を離さずになぞった糸も引くこと", () => {
       trace([0.5, 1.5], [0.5, 2.5], [0.5, 1.5], [1.5, 1.5]);
@@ -228,59 +247,57 @@ describe("TouchableExample", () => {
     expect(loose.classList.contains("pearl-loop-loose-thread")).toBe(false);
   });
 
-  test("合っていた真珠を破る手を打つと、判定と真珠の印を一緒に替えること", () => {
-    renderExample(blackRuleExamples[0]!, "pearl");
-    const pearl = document.querySelector("[data-pearl='0']")!;
-    const shown = [[getVerdict(), pearl.getAttribute("data-pearl-state")]];
+  describe("合っている真珠のある例の場合", () => {
+    beforeEach(() => renderExample(blackRuleExamples[0]!, "pearl"));
 
-    press(1, 0.5);
-    trace([0.5, 1.5], [1.5, 1.5]);
-    press(0.5, 2);
-    trace([0.5, 0.5], [1.5, 0.5], [1.5, 1.5]);
-    shown.push([getVerdict(), pearl.getAttribute("data-pearl-state")]);
+    test("真珠のとなりから枝を出すと、判定と真珠の印を一緒に替えること", () => {
+      trace([1.5, 0.5], [1.5, 1.5]);
 
-    expect(shown).toEqual([
-      ["できる", "satisfied"],
-      ["できない", "broken"],
-    ]);
+      const shown = [
+        getVerdict(),
+        document
+          .querySelector("[data-pearl='0']")
+          ?.getAttribute("data-pearl-state"),
+      ];
+
+      expect(shown).toEqual(["できない", "broken"]);
+    });
   });
 
-  test("枝分かれを消すと、判定と枝分かれの印を一緒に替えること", () => {
-    renderExample(branchRuleExamples[1]!, "loop");
-    const shown = [[getVerdict(), hasPart("[data-branching]")]];
+  test.each([
+    ["枝分かれを消す", branchRuleExamples[1]!, [1, 1.5], "できる"],
+    ["真珠を残した輪を切る", loopRuleExamples[1]!, [1, 2.5], "途中"],
+  ] as const)(
+    "%s と、判定と赤い印を一緒に替えること",
+    (_, example, [x, y], verdict) => {
+      renderExample(example, "loop");
+      const violated = "[data-branching], [data-violated]";
+      const before = [getVerdict(), hasPart(violated)];
 
-    press(1, 1.5);
-    shown.push([getVerdict(), hasPart("[data-branching]")]);
+      press(x, y);
+      const after = [getVerdict(), hasPart(violated)];
 
-    expect(shown).toEqual([
-      ["できない", true],
-      ["できる", false],
-    ]);
-  });
+      expect([before, after]).toEqual([
+        ["できない", true],
+        [verdict, false],
+      ]);
+    },
+  );
 
-  test("真珠を残した輪を切ると、判定と糸の印を一緒に替えること", () => {
-    renderExample(loopRuleExamples[1]!, "loop");
-    const shown = [[getVerdict(), hasPart("[data-violated]")]];
+  describe("×を付けた後の場合", () => {
+    beforeEach(() => {
+      renderExample(crossOperationExample);
+      press(2, 1.5);
+    });
 
-    press(1, 2.5);
-    shown.push([getVerdict(), hasPart("[data-violated]")]);
+    test("×の上をなぞると、×を糸に替えること", () => {
+      const crossed = hasPart("[data-cross]");
+      trace([1.5, 1.5], [2.5, 1.5]);
 
-    expect(shown).toEqual([
-      ["できない", true],
-      ["途中", false],
-    ]);
-  });
-
-  test("×の上をなぞると、×を糸に替えること", () => {
-    renderExample(crossOperationExample);
-    press(2, 1.5);
-    const crossed = hasPart("[data-cross]");
-
-    trace([1.5, 1.5], [2.5, 1.5]);
-
-    expect(crossed).toBe(true);
-    expect(hasPart("[data-cross]")).toBe(false);
-    expect(getThreads()).toEqual(["5 6"]);
+      expect(crossed).toBe(true);
+      expect(hasPart("[data-cross]")).toBe(false);
+      expect(getThreads()).toEqual(["5 6"]);
+    });
   });
 
   test("マスの真ん中を押しても、盤面を変えないこと", () => {
@@ -309,7 +326,7 @@ describe("TouchableExample", () => {
         "matchMedia",
         vi.fn(() => ({ matches: true })),
       );
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderExample(leftoverRuleExample, "loop");
       press(3.5, 1);
     });

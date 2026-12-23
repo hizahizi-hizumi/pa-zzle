@@ -59,9 +59,9 @@ export function countPearlLoopSolutions(
     const rightWeight = weights[leftCut]!;
     const nextCounts = new Map<number, number>();
 
-    const add = (key: number, count: number) => {
+    function add(key: number, count: number): void {
       nextCounts.set(key, (nextCounts.get(key) ?? 0) + count);
-    };
+    }
 
     for (const [key, count] of counts) {
       const left = readCut(key, leftCut);

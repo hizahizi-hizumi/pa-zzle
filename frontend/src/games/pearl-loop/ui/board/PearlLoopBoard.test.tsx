@@ -272,7 +272,7 @@ describe("PearlLoopBoard", () => {
     ["まだ輪ができていない盤面の", ["┌─╴・", "│・・・", "╵・╶╴"], []],
     ["赤い輪の外に残った", ["┌─┐・", "│・│╷", "└─┘╵"], []],
   ])(
-    "%s糸を、残った糸として目立たせるか決めること",
+    "%s糸のうち、消せば仕上がる糸だけを、残った糸として示すこと",
     (_, threadRows, expected) => {
       renderBoard(parsePearlLoopThreads(threadRows));
 

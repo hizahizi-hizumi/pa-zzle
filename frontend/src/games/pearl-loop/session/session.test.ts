@@ -57,9 +57,10 @@ function tap(session: PearlLoopSession, edge: number): PearlLoopSession {
 describe("tapPearlLoopSessionEdge", () => {
   test("空白の境目に×を付け、待ったで戻せるようにすること", () => {
     const session = tap(initial, 1);
+    const canUndo = canUndoPearlLoopSession(session);
 
     expect(session.puzzleState).toEqual(empty.with(1, "cross"));
-    expect(canUndoPearlLoopSession(session)).toBe(true);
+    expect(canUndo).toBe(true);
   });
 
   test("盤に無い境目では session をそのまま返すこと", () => {
@@ -172,10 +173,11 @@ describe("movePearlLoopSessionStroke", () => {
 
   test("指を離す前でも、輪が仕上がったらクリアにすること", () => {
     const session = trace(initial, loopCells);
+    const result = getPearlLoopSessionResult(session);
 
     expect(session.status).toBe("cleared");
     expect(session.activeStroke).toBeNull();
-    expect(getPearlLoopSessionResult(session)).toEqual({
+    expect(result).toEqual({
       elapsedMs: operatedAt - startedAt,
       restartCount: 0,
       undoCount: 0,
@@ -186,8 +188,9 @@ describe("movePearlLoopSessionStroke", () => {
 describe("endPearlLoopSessionStroke", () => {
   test("盤面を変えずに終わったなぞりを、待ったの対象にしないこと", () => {
     const session = endPearlLoopSessionStroke(trace(initial, [0, 1, 0]));
+    const canUndo = canUndoPearlLoopSession(session);
 
-    expect(canUndoPearlLoopSession(session)).toBe(false);
+    expect(canUndo).toBe(false);
   });
 });
 
@@ -237,6 +240,7 @@ describe("restartPearlLoopSession", () => {
 
   test("何も引いていない盤面へ戻し、時間と計数を引き継ぐこと", () => {
     const session = restartPearlLoopSession(played);
+    const canUndo = canUndoPearlLoopSession(session);
 
     expect(session).toMatchObject({
       puzzleState: empty,
@@ -244,14 +248,15 @@ describe("restartPearlLoopSession", () => {
       undoCount: 1,
       restartCount: 1,
     });
-    expect(canUndoPearlLoopSession(session)).toBe(false);
+    expect(canUndo).toBe(false);
   });
 
   test("何も引いていない盤面では何もせず、回数も数えないこと", () => {
     const session = restartPearlLoopSession(initial);
+    const canRestart = canRestartPearlLoopSession(initial);
 
     expect(session).toBe(initial);
-    expect(canRestartPearlLoopSession(initial)).toBe(false);
+    expect(canRestart).toBe(false);
   });
 });
 

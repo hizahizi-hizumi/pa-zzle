@@ -59,8 +59,11 @@ export function listThreadTrails(
     );
   }
 
+  function isPassed(cell: number): boolean {
+    return neighborsByCell[cell]?.length === 2;
+  }
+
   const cells = [...neighborsByCell.keys()];
-  const isPassed = (cell: number) => neighborsByCell[cell]?.length === 2;
   // 端と枝分かれから先にたどり、残った輪だけを、輪の途中のマスからたどる。
   return [
     ...listTrailsFrom(cells.filter((cell) => !isPassed(cell))),

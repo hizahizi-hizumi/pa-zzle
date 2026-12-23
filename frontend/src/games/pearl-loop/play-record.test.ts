@@ -97,9 +97,10 @@ describe("restorePearlLoopRecordedResult", () => {
     });
 
     test("記録としては読み、結果画面は作り直さないこと", () => {
+      const readable = isPearlLoopPlayRecord(olderRecord);
       const restored = restorePearlLoopRecordedResult(olderRecord);
 
-      expect(isPearlLoopPlayRecord(olderRecord)).toBe(true);
+      expect(readable).toBe(true);
       expect(restored).toBeNull();
     });
   });

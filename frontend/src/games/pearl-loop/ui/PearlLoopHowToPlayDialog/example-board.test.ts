@@ -52,13 +52,9 @@ function followHint(
     );
   }
   const { from, to } = hint;
-  const step =
-    (to - from) % example.definition.board.columns === 0
-      ? example.definition.board.columns
-      : 1;
   const cells = Array.from(
-    { length: (to - from) / step + 1 },
-    (_, index) => from + index * step,
+    { length: to - from + 1 },
+    (_, index) => from + index,
   );
   return operatePearlLoopExample(example, trace(cells));
 }
@@ -267,8 +263,9 @@ describe("findPearlLoopExampleHint", () => {
 
   test("手がかりと違う手の後は出さず、元の形に戻すとまた出すこと", () => {
     const edge = findPearlLoopEdgeBetween(drawOperationExample.board, 0, 1)!;
-    const press = (session: PearlLoopSession) =>
-      tapPearlLoopSessionEdge(session, edge, 0);
+    function press(session: PearlLoopSession) {
+      return tapPearlLoopSessionEdge(session, edge, 0);
+    }
     const away = operatePearlLoopExample(start, press);
 
     const hints = [away, operatePearlLoopExample(away, press)].map(

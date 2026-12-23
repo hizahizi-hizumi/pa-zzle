@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { PearlLoopBoardStage } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
@@ -26,6 +26,8 @@ const stageByPhase = {
 export function GoalPlayback() {
   const [phase, setPhase] = useState<GoalPhase>("drawing");
   const [drawnCount, setDrawnCount] = useState(0);
+  // 盤面の演出は、同じ盤面なら続ける。描き直すたびに作り直すと、演出が始めに戻る。
+  const figure = useMemo(() => createGoalFigure(drawnCount), [drawnCount]);
 
   useEffect(() => {
     if (phase !== "drawing") {
@@ -67,7 +69,7 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <HowToPlayFigure
-          figure={createGoalFigure(drawnCount)}
+          figure={figure}
           label="ゴールの盤面"
           stage={stageByPhase[phase]}
           onClearAnimationComplete={finishCelebration}
