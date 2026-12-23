@@ -181,7 +181,7 @@ def table(rows, extra=""):
         print(f"L{L} {len(fs)}件", " ".join(f"{c}={pct([f[c] for f in fs], (0, 10, 50, 90, 100))}" for c in COLS))
         print("    一覧が要る={:.2f} 形が要る={:.2f} 数字と斜めと1手先では解けない={:.2f}".format(
             *(st.mean(f[k] for f in fs) for k in ("need_list", "need_kind", "not_plain"))),
-            "要る段", {t: round(st.mean(f[t] > 0 for f in fs), 2) for t in ("shape", "run", "place", "a1", "f1", "two")},
+            "要る段", {t: round(st.mean(f[t] > 0 for f in fs), 2) for t in ("shape", "run", "place", "line", "a1", "f1", "two")},
             "先読み×船のマス", spearman([f["look"] for f in fs], [f["ship"] for f in fs]))
 
 
@@ -333,7 +333,7 @@ def guess_play(p: Puzzle, rng, assist: bool, lister=False, cap=2000):
             a, b = sv.shape_once(a, b)
             sv.check(a, b)
             if lister and (a, b) == (S, W):
-                left, cand, opened = sv.refresh(S, W, sv.cand)
+                left, cand, opened, _ = sv.refresh(S, W, sv.cand)
                 a, b = sv.run_once(S, W, left, cand, opened)
                 a, b = sv.place_once(a, b, left, cand)
             if (a, b) == (S, W):

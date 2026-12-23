@@ -18,6 +18,7 @@ const lookaheadDepthByTier = {
   shape: 0,
   continuation: 0,
   placement: 0,
+  "line-filling": 0,
   "one-step": 1,
   "one-step-fleet": 1,
   "two-step": 2,
@@ -29,6 +30,7 @@ const lookaheadDepthByTier = {
 const fleetTiers: ReadonlySet<FleetPuzzleReadingTier> = new Set([
   "continuation",
   "placement",
+  "line-filling",
   "one-step-fleet",
   "two-step-fleet",
   "three-step-fleet",
@@ -47,6 +49,7 @@ export type FleetPuzzleStallSummary = {
   continuationCount: number;
   placementCount: number;
   placementTotal: number;
+  lineFillingCount: number;
   oneStepCount: number;
   oneStepFleetCount: number;
   oneStepFleetTotal: number;
@@ -117,6 +120,7 @@ export function summarizeFleetPuzzleStalls(
     continuationCount: countTier(beforeEndgame, "continuation"),
     placementCount: countTier(beforeEndgame, "placement"),
     placementTotal: countTier(stalls, "placement"),
+    lineFillingCount: countTier(beforeEndgame, "line-filling"),
     oneStepCount: countTier(beforeEndgame, "one-step"),
     oneStepFleetCount: countTier(beforeEndgame, "one-step-fleet"),
     oneStepFleetTotal: countTier(stalls, "one-step-fleet"),
@@ -141,7 +145,7 @@ export function summarizeFleetPuzzleStalls(
 
 /** 先読みの深さごとの、いちばん上の段。 */
 const hardestTierByDepth = [
-  "placement",
+  "line-filling",
   "one-step-fleet",
   "two-step-fleet",
   "three-step-fleet",

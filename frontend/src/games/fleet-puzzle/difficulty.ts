@@ -23,7 +23,8 @@ export type FleetPuzzleDifficulty = DifficultyLevel;
  * 読みの回数は、名前に Total の付くもののほかは、終盤（未定のマスが6以下）を除いて数える。
  * - `deepestLookahead`: 終盤も含めた、いちばん深い先読みの手数。
  * - `placementCount`: 残りの船の置き場所を探す読みが要った回数。
- * - `oneStepCount` / `oneStepFleetCount`: 1手先で、数字か形が合わなくなる読みと、残りの船が入らなくなる読みが要った回数。
+ * - `lineFillingCount`: 1つの行か列の中で、残りの船に合う埋め方を見比べる読みが要った回数。
+ * - `oneStepCount` / `oneStepFleetCount`: 1手先で、数字か形が合わなくなる読みと、残りの船が入りきらなくなる読みが要った回数。
  * - `listSearchCount`: 残りの船の置き場所を探す読み（終盤も含む）と、見つけた船の続き方の読みの回数の和。
  * - `entryRatio`: 最初に基本の読みで進めなくなるまでに決まるマスの割合。
  */
@@ -31,6 +32,7 @@ export type FleetPuzzleLevelCombination = {
   boardSize: NumericRange;
   deepestLookahead: NumericRange;
   placementCount: NumericRange;
+  lineFillingCount: NumericRange;
   listSearchCount: NumericRange;
   oneStepCount: NumericRange;
   oneStepFleetCount: NumericRange;
@@ -67,7 +69,8 @@ function between(minimum: number, maximum: number): NumericRange {
 
 /**
  * 上のレベルへ、要る読みを1つずつ足す。
- * 数字と形 → 残りの船の置き場所を探す → 1手先で数字が合わなくなる → 1手先で残りの船が入らなくなる → 2手先。
+ * 数字と形 → 残りの船の置き場所を探す → 1手先で数字が合わなくなる → 1手先で残りの船が入りきらなくなる → 2手先。
+ * 1つの行か列の埋め方を見比べる読みは、L3 から上で混ざる。
  * 回数で分けると、読みを1つずつ数えるかまとめて数えるかでレベルが動くので、種類で分け、回数は下限にだけ使う。
  * どのレベルの組み合わせも重ならない。境界は人間の実プレイで確かめる前の暫定値。
  */
@@ -76,13 +79,14 @@ export const fleetPuzzleLevelCombinations = {
     boardSize: between(6, 7),
     deepestLookahead: none,
     placementCount: none,
+    lineFillingCount: none,
     listSearchCount: unbounded,
     oneStepCount: none,
     oneStepFleetCount: none,
     oneStepFleetTotal: none,
     lookaheadCount: none,
     deepLookaheadCount: none,
-    // 上限は、ほとんど決まり切ってから初めて考える盤面を除くため。下限は、解き始めが L2 の典型より狭くならないようにするため。
+    // 上限は、ほとんど決まり切ってから初めて考える盤面を除くため。下限は、最初の数マスしか決まらない盤面を除くため。
     entryRatio: between(0.3, 0.9),
     requiresShapes: true,
   },
@@ -90,6 +94,7 @@ export const fleetPuzzleLevelCombinations = {
     boardSize: between(7, 8),
     deepestLookahead: none,
     placementCount: atLeast(1),
+    lineFillingCount: none,
     listSearchCount: unbounded,
     oneStepCount: none,
     oneStepFleetCount: none,
@@ -103,6 +108,7 @@ export const fleetPuzzleLevelCombinations = {
     boardSize: between(8, 9),
     deepestLookahead: exactly(1),
     placementCount: unbounded,
+    lineFillingCount: unbounded,
     // 数字の先読みだけの問題を除き、このパズルならではの船の一覧の読みも要るようにする。
     listSearchCount: atLeast(1),
     oneStepCount: atLeast(1),
@@ -117,6 +123,7 @@ export const fleetPuzzleLevelCombinations = {
     boardSize: between(9, 10),
     deepestLookahead: exactly(1),
     placementCount: unbounded,
+    lineFillingCount: unbounded,
     listSearchCount: unbounded,
     oneStepCount: unbounded,
     oneStepFleetCount: atLeast(1),
@@ -130,6 +137,7 @@ export const fleetPuzzleLevelCombinations = {
     boardSize: exactly(10),
     deepestLookahead: exactly(2),
     placementCount: unbounded,
+    lineFillingCount: unbounded,
     listSearchCount: unbounded,
     oneStepCount: unbounded,
     oneStepFleetCount: unbounded,
@@ -187,6 +195,7 @@ function toAssessedFeatures(
     boardSize,
     deepestLookahead: reading.deepestLookahead,
     placementCount: reading.placementCount,
+    lineFillingCount: reading.lineFillingCount,
     listSearchCount: reading.placementTotal + reading.continuationCount,
     oneStepCount: reading.oneStepCount,
     oneStepFleetCount: reading.oneStepFleetCount,

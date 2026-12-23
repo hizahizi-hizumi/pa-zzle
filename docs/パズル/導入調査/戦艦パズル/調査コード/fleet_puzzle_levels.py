@@ -24,7 +24,7 @@ from collections import Counter
 
 from fleet_puzzle_model import FLEET_TIERS, Puzzle, Solver, count_solutions, make_puzzle
 
-STEP = {"basic": 0, "shape": 0, "run": 0, "place": 0, "a1": 1, "f1": 1, "a2": 2, "f2": 2, "a3": 3, "f3": 3}
+STEP = {"basic": 0, "shape": 0, "run": 0, "place": 0, "line": 0, "a1": 1, "f1": 1, "a2": 2, "f2": 2, "a3": 3, "f3": 3}
 LOOK = ("a1", "f1", "a2", "f2", "a3", "f3")
 TWO = ("a2", "f2", "a3", "f3")
 ENDGAME = 6  # 未定のマスがこの数以下で止まった所は、残りを見渡せるので、レベルを分ける読みに数えない
@@ -36,9 +36,9 @@ FLEETS = {
     9: ((4, 3, 3, 2, 2, 1, 1, 1), (4, 3, 3, 2, 2, 2, 1, 1, 1, 1), (5, 4, 3, 3, 2, 2, 1, 1, 1)),
     10: ((4, 3, 3, 2, 2, 2, 1, 1, 1, 1), (5, 4, 3, 3, 2, 2, 2, 1, 1, 1), (5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1)),
 }
-# sizes 盤の一辺、cap 生成で許す段、entry 最初に止まるまでに決まるマスの割合の上限
+# sizes 盤の一辺、cap 生成で許す段、entry・entry_min 最初に止まるまでに決まるマスの割合の上限と下限
 LEVELS = {
-    1: {"sizes": (6, 7), "cap": "place", "entry": 0.9},
+    1: {"sizes": (6, 7), "cap": "place", "entry": 0.9, "entry_min": 0.3},
     2: {"sizes": (7, 8), "cap": "place", "entry": 0.8},
     3: {"sizes": (8, 9), "cap": "a1", "entry": 0.7},
     4: {"sizes": (9, 10), "cap": "f1", "entry": 0.6},
@@ -58,7 +58,7 @@ def analyze(p: Puzzle, deep=True) -> dict:
     if deep and solved:
         step = max([STEP[t[0]] for t in r["stalls"]] or [0])
         r["no_fleet3"] = Solver(p, "a3", use_fleet=False).run()  # 一覧なし、先読みは3手まで
-        r["no_kind"] = Solver(p, ("place", "f1", "f2", "f3")[step], use_kind=False).run()  # 形なし、同じ深さ
+        r["no_kind"] = Solver(p, ("line", "f1", "f2", "f3")[step], use_kind=False).run()  # 形なし、同じ深さ
         r["plain"] = Solver(p, "a1", use_fleet=False, use_kind=False).run()  # 数字と斜めと1手先だけ
     return r
 
@@ -80,7 +80,7 @@ def feat(r: dict, endgame=ENDGAME) -> dict:
         "shapes": sum(v for k, v in r["kinds"].items() if k != "sea"),  # 見せる船のマスの数
         "entry": r["entry"],  # 最初に止まるまでに決まるマスの割合
         "step": max([STEP[s[0]] for s in st] or [0]),  # いちばん深い先読み（終盤も含む）
-        **{t: c((t,)) for t in ("shape", "run", "place", "a1", "f1")},  # 段ごとの、止まった回数（終盤を除く）
+        **{t: c((t,)) for t in ("shape", "run", "place", "line", "a1", "f1")},  # 段ごとの、止まった回数（終盤を除く）
         "place_all": c(("place",), 0), "f1_all": c(("f1",), 0),
         "two": c(TWO), "look": c(LOOK), "list": c(FLEET_TIERS), "list_all": c(FLEET_TIERS, 0),
         "narrow": round(min(look), 4) if look else None,  # 先読みで効く仮置きの数 ÷ 未定のマスの、最小
@@ -94,14 +94,16 @@ def reading_level(f: dict, entry=True) -> int | None:
         return None
     lv = None
     if f["step"] == 0 and f["need_kind"]:
-        lv = 2 if f["place"] else 1
+        lv = None if f["line"] else 2 if f["place"] else 1
     elif f["step"] == 1 and f["f1"] and f["look"] >= 2:
         lv = 4
     elif f["step"] == 1 and f["a1"] and not f["f1_all"] and f["place_all"] + f["run"]:
         lv = 3
     elif f["step"] == 2 and f["two"] >= 2 and f["look"] >= 3:
         lv = 5
-    return lv if lv and (not entry or f["entry"] <= LEVELS[lv]["entry"]) else None
+    if not lv or not entry:
+        return lv
+    return lv if LEVELS[lv].get("entry_min", 0) <= f["entry"] <= LEVELS[lv]["entry"] else None
 
 
 def record(p: Puzzle, r: dict) -> dict:

@@ -49,6 +49,25 @@ describe("traceFleetPuzzleHumanSolve", () => {
     },
   );
 
+  const joinedPlacementCases = [
+    [
+      "同じ長さの2隻を数字に合わせて置く組を見比べて、先読みを使わずに解けること",
+      "8x8|43322111|21603311|33140411|.................................~.......................O......",
+      "line-filling",
+    ],
+    [
+      "長さの違う船をまとめて数字に合わせて置き、2手先を使わずに解けること",
+      "10x10|54433222111|6142232512|6152210713|T...M....R...........................................................T....~.........................",
+      "one-step-fleet",
+    ],
+  ] as const;
+
+  test.each(joinedPlacementCases)("%s", (_, board, hardestTier) => {
+    const trace = traceFleetPuzzleHumanSolve(readBoard(board), { hardestTier });
+
+    expect(trace.status).toBe("solved");
+  });
+
   describe("置き場所の読みが要る盤面の場合", () => {
     const placementCase = researchCases.cases.find(
       ({ assessment }) => assessment === "level-2",

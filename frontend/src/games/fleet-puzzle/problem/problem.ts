@@ -20,7 +20,7 @@ export type FleetPuzzleProblem = {
 };
 
 /** 問題の作り方を変えて、同じ identity から別の問題ができるようになったら上げる。 */
-export const FLEET_PUZZLE_GENERATOR_VERSION = "1";
+export const FLEET_PUZZLE_GENERATOR_VERSION = "2";
 
 export const fleetPuzzleBoardSizes = [6, 7, 8, 9, 10] as const;
 
@@ -32,14 +32,16 @@ export type FleetPuzzleBoardSize = (typeof fleetPuzzleBoardSizes)[number];
  * - `shape`: 見えている途中のマスの向き。
  * - `continuation`: 見つけた船があと何マス続くか。船の一覧を使う。
  * - `placement`: 残りの船の置き場所。船の一覧を使う。
+ * - `line-filling`: 1つの行か列の中で、残りの船の長さと隻数に合う埋め方。船の一覧を使う。
  * - `one-step`・`two-step`・`three-step`: 頭の中で置き、1〜3手先で数字か形が合わなくなること。
- * - `-fleet` の付くもの: 同じ手数で、残りの船の置き場所が足りなくなること。
+ * - `-fleet` の付くもの: 同じ手数で、残りの船が入りきらなくなること。
  */
 export const fleetPuzzleReadingTiers = [
   "basic",
   "shape",
   "continuation",
   "placement",
+  "line-filling",
   "one-step",
   "one-step-fleet",
   "two-step",

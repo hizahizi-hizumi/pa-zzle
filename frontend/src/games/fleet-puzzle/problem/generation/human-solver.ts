@@ -17,13 +17,16 @@ import {
 } from "@/games/fleet-puzzle/problem/generation/cell-set";
 import {
   applyContinuationReading,
+  applyJointPlacementReading,
   applyPlacementReading,
+  canPlaceRemainingFleet,
   createInitialSlotCandidates,
   type FleetPuzzleRemainingFleet,
   type FleetPuzzleSlotCandidates,
   listShipRuns,
   narrowRemainingFleet,
 } from "@/games/fleet-puzzle/problem/generation/fleet-reading";
+import { applyLineFillingReading } from "@/games/fleet-puzzle/problem/generation/line-reading";
 import {
   type FleetPuzzleReadingBoard,
   type FleetPuzzleShipSlot,
@@ -70,7 +73,7 @@ export type FleetPuzzleHumanSolveOptions = {
 
 type LookaheadTier = Exclude<
   FleetPuzzleReadingTier,
-  "basic" | "shape" | "continuation" | "placement"
+  "basic" | "shape" | "continuation" | "placement" | "line-filling"
 >;
 
 const lookaheadByTier = {
@@ -95,12 +98,19 @@ function isLookaheadTier(tier: FleetPuzzleReadingTier): tier is LookaheadTier {
   return tier in lookaheadByTier;
 }
 
+function getLongestRemaining(
+  shipCounts: ReadonlyMap<number, number>,
+): { length: number; count: number } | undefined {
+  const longest = [...shipCounts].find(([, count]) => count > 0);
+  return longest && { length: longest[0], count: longest[1] };
+}
+
 /** 頭の中で置いた盤面から基本の読みを `roundCount` 回進めると、行き詰まるか。 */
 function isRefuted(
   board: FleetPuzzleReadingBoard,
   trial: FleetPuzzleReading,
   roundCount: number,
-  candidates: FleetPuzzleSlotCandidates | null,
+  remainingFleet: FleetPuzzleRemainingFleet | null,
   checksFleet: boolean,
 ): boolean {
   if (isContradictory(board, trial)) {
@@ -117,27 +127,32 @@ function isRefuted(
     }
     reading = next;
   }
-  if (candidates === null) {
+  if (remainingFleet === null) {
     return false;
   }
   const { ships, water } = reading;
-  const tooLong = listShipRuns(board.geometry, ships).some(
-    (run) => countCells(run) > board.longestShipLength,
+  const { shipCounts, candidates, foundCells } = remainingFleet;
+  const longestLength = getLongestRemaining(shipCounts)?.length ?? 0;
+  const tooLong = listShipRuns(board.geometry, ships & ~foundCells).some(
+    (run) => countCells(run) > longestLength,
   );
+  if (tooLong || !checksFleet) {
+    return tooLong;
+  }
+  const separated = {
+    ships,
+    water: water | getDiagonalNeighbors(board.geometry, ships),
+  };
+  const narrowed = narrowRemainingFleet(board, separated, candidates);
   return (
-    tooLong ||
-    (checksFleet &&
-      narrowRemainingFleet(
-        board,
-        { ships, water: water | getDiagonalNeighbors(board.geometry, ships) },
-        candidates,
-      ) === null)
+    narrowed === null || !canPlaceRemainingFleet(board, separated, narrowed)
   );
 }
 
 /**
  * 先読み。未定のマスごとに船か海を、続けて残りで最も長い船を置き場所ごとに頭の中で置き、行き詰まる置き方を消す。
  * 船を置くのは、まわりが海になるまでを1手とし、海を置くのは、その行と列の数字を1回進めるまでを1手とする。
+ * 船の一覧も見比べるなら、最も長い船から何隻かをまとめて置き、数字に収まる形で入りきらない置き方も消す。
  */
 function applyLookahead(
   board: FleetPuzzleReadingBoard,
@@ -154,7 +169,17 @@ function applyLookahead(
   let effectiveTrialCount = 0;
 
   function refutes(trial: FleetPuzzleReading, roundCount: number): boolean {
-    return isRefuted(board, trial, roundCount, candidates, checksFleet);
+    return isRefuted(board, trial, roundCount, remainingFleet, checksFleet);
+  }
+
+  /** 船の置き方を消して決まったマスを足す。ほかの仮置きで決まらないマスがあれば、効いた仮置きに数える。 */
+  function takePlacement(placed: FleetPuzzleReading): void {
+    const decided = (placed.ships | placed.water) & undecided;
+    if ((decided & ~(nextShips | nextWater)) !== noCells) {
+      effectiveTrialCount += 1;
+    }
+    nextShips |= placed.ships;
+    nextWater |= placed.water;
   }
 
   for (const cellIndex of listCells(undecided)) {
@@ -172,12 +197,11 @@ function applyLookahead(
     }
   }
 
-  const longest = remainingFleet
-    ? [...remainingFleet.shipCounts].find(([, count]) => count > 0)
-    : undefined;
+  const longest =
+    remainingFleet && getLongestRemaining(remainingFleet.shipCounts);
   let nextCandidates = candidates;
-  if (remainingFleet && longest && longest[0] > 1) {
-    const [length, count] = longest;
+  if (remainingFleet && longest && longest.length > 1) {
+    const { length, count } = longest;
     const slots = remainingFleet.candidates.get(length) ?? [];
     const kept = slots.filter(function survives(slot: FleetPuzzleShipSlot) {
       const withSlot = {
@@ -197,13 +221,24 @@ function applyLookahead(
       if (placed === null) {
         return null;
       }
-      const decided = (placed.ships | placed.water) & undecided;
-      if ((decided & ~(nextShips | nextWater)) !== noCells) {
-        effectiveTrialCount += 1;
-      }
-      nextShips |= placed.ships;
-      nextWater |= placed.water;
+      takePlacement(placed);
       nextCandidates = new Map(remainingFleet.candidates).set(length, kept);
+    }
+    if (checksFleet) {
+      const joint = applyJointPlacementReading(
+        board,
+        reading,
+        {
+          shipCounts: remainingFleet.shipCounts,
+          candidates: nextCandidates ?? remainingFleet.candidates,
+        },
+        length,
+      );
+      if (joint === null) {
+        return null;
+      }
+      takePlacement(joint.reading);
+      nextCandidates = joint.candidates;
     }
   }
   const next = toConsistentReading(nextShips, nextWater);
@@ -268,9 +303,14 @@ export function traceFleetPuzzleHumanSolve(
     if (remainingFleet === null) {
       return reading;
     }
-    return tier === "continuation"
-      ? applyContinuationReading(board, reading, remainingFleet)
-      : applyPlacementReading(board, reading, remainingFleet);
+    switch (tier) {
+      case "continuation":
+        return applyContinuationReading(board, reading, remainingFleet);
+      case "placement":
+        return applyPlacementReading(board, reading, remainingFleet);
+      case "line-filling":
+        return applyLineFillingReading(board, reading, remainingFleet);
+    }
   }
 
   /** いちばん下の段で進める。進めなくなれば `stuck`、行き詰まれば `null`。 */

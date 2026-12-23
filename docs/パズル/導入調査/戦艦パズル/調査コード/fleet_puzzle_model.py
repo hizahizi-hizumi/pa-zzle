@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import random
 from functools import lru_cache
+from itertools import combinations
+from math import comb
 
 KINDS = "LRTBMO~"
 
@@ -120,12 +122,16 @@ class Puzzle:
 #   basic  数字（足りた行の残りは海、残り全部が船）と、船の斜めは海、見えている端・1マスのまわり
 #   shape  途中のマスの向き（となりが海か縁、数字の残りが2未満なら反対の向き）
 #   run    見つけた船があと何マス続くか・残りのどの船も入らないマスは海（一覧を使う）
-#   place  残りの船の置き場所が、足りるだけしか無い（一覧を使う）
+#   place  長さごとに、残りの船をまとめて置く組（数字を超えないもの）を見比べ、どの組でも同じになるマス（一覧を使う）
+#   line   1つの行か列の中で、残りの船の長さと隻数に合う埋め方を並べ、どの埋め方でも同じになるマス（一覧を使う）
 #   a1     1手先: 船か海を1つ、または残りで最も長い船を頭の中で置くと、すぐ数字か形が合わない
-#   f1     1手先・一覧: 置くと、残りの船の置き場所が足りなくなる
+#   f1     1手先・一覧: 置くと、残りの船が入りきらなくなる。長い船から何隻かをまとめて置き、数字に収まらない組も消す
 #   a2,f2  2手先（置いたあと basic を1回進めて合わない）、a3,f3 3手先
-TIERS = ("basic", "shape", "run", "place", "a1", "f1", "a2", "f2", "a3", "f3")
-FLEET_TIERS = ("run", "place", "f1", "f2", "f3")
+TIERS = ("basic", "shape", "run", "place", "line", "a1", "f1", "a2", "f2", "a3", "f3")
+FLEET_TIERS = ("run", "place", "line", "f1", "f2", "f3")
+LOOK_FROM = TIERS.index("a1")
+PAIR_LIMIT = 45  # 同じ長さの船の置き方を見比べる組の数の上限
+JOINT_SHIPS, JOINT_LIMIT = 3, 100  # 長さの違う船も一緒に見比べる隻数と、組の数の上限
 
 
 class Solver:
@@ -248,7 +254,7 @@ class Solver:
         return (self.g.side(m) | self.g.diag(m)) & ~m
 
     def refresh(self, S, W, cand):
-        """残りの数と、いま置ける置き場所。閉じた船（まわりが全部海）は見つけた船として除く。"""
+        """残りの数と、いま置ける置き場所、端の決まらない船、見つけた船のマス。閉じた船（まわりが全部海）は見つけた船として除く。"""
         g, p = self.g, self.p
         left = dict(p.need)
         done = 0
@@ -277,7 +283,7 @@ class Solver:
                       and (s.cells & ~S).bit_count() <= room[s.line]]
             if len(out[L]) < k:
                 raise Contradiction
-        return left, out, opened
+        return left, out, opened, done
 
     def run_once(self, S, W, left, cand, opened):
         """見つけた船の続き方と、残りのどの船も入らないマス。"""
@@ -302,46 +308,109 @@ class Solver:
             raise Contradiction
         return nS, nW
 
-    @staticmethod
-    def place_once(S, W, left, cand):
-        """長さごとに、置き場所が残りの数だけなら全部決まる。どの置き方でも重なるマスも決まる。"""
+    def combos(self, S, base, slots, k):
+        """base に k 隻を足した (船, まわり) のうち、くっつかず、どの行・列の数字も超えないもの。"""
+        if not k:
+            yield base
+            return
+        for i, s in enumerate(slots):
+            if (base[0] | base[1]) & s.cells:
+                continue
+            a = (base[0] | s.cells, base[1] | s.halo)
+            if all(((S | a[0]) & m).bit_count() <= c for m, c in zip(self.g.lines, self.p.counts)):
+                yield from self.combos(S, a, slots[i + 1:], k - 1)
+
+    def common(self, S, W, combos):
+        if not combos:
+            raise Contradiction
+        cells = halo = self.g.full
+        for c, h in combos:
+            cells &= c
+            halo &= h
+        S, W = S | cells, W | halo
+        if S & W:
+            raise Contradiction
+        return S, W
+
+    def place_once(self, S, W, left, cand):
+        """長さごとに、残りの船のどの置き方でも同じになるマス。"""
         nS, nW = S, W
         for L, k in left.items():
-            ss = cand[L]
-            if not k:
+            if k and comb(len(cand[L]), k) <= PAIR_LIMIT:
+                nS, nW = self.common(nS, nW, list(self.combos(S, (0, 0), cand[L], k)))
+        return nS, nW
+
+    def line_once(self, S, W, left, cand, done):
+        """1つの行か列の中で、残りの船の長さと隻数に合う埋め方のどれでも同じになるマス。"""
+        g, p = self.g, self.p
+        nS, nW = S, W
+        slots = [s for ss in cand.values() for s in ss]
+        for i, (m, k) in enumerate(zip(g.lines, p.counts)):
+            order = list(bits(m))
+            und = [c for c in order if not (S | W) >> c & 1]
+            need = k - (S & m).bit_count()
+            if not 0 < need < len(und):
                 continue
-            if len(ss) == k:
-                for s in ss:
-                    nS |= s.cells
-                    nW |= s.halo
-            elif k == 1:
-                inter = halo = -1
-                for s in ss:
-                    inter &= s.cells
-                    halo &= s.halo
-                    if not inter and not halo:
-                        break
-                nS |= inter
-                nW |= halo
-            elif k == 2 and len(ss) <= 10:
-                inter = halo = -1
-                ok = False
-                for i, a in enumerate(ss):
-                    for b in ss[i + 1:]:
-                        if not (a.cells | a.halo) & b.cells:
-                            ok = True
-                            inter &= a.cells | b.cells
-                            halo &= a.halo | b.halo
-                if not ok:
-                    raise Contradiction
-                nS |= inter
-                nW |= halo
+            across = i < g.H
+            along = {s.cells: s.L for s in slots if s.cells & ~m == 0 and (s.L == 1 or s.horizontal == across)}
+            crossed = 0
+            for s in slots:
+                if s.L > 1 and s.horizontal != across:
+                    crossed |= s.cells & m
+            every, some = m, 0
+            for pick in combinations(und, need):
+                fill = S & m | sum(1 << c for c in pick)
+                used: dict[int, int] = {}
+                seg = 0
+                ok = True
+                for c in (*order, None):
+                    if c is not None and fill >> c & 1:
+                        seg |= 1 << c
+                        continue
+                    if seg and not seg & done and not (seg & (seg - 1) == 0 and seg & crossed):
+                        L = along.get(seg)
+                        if L is None:
+                            ok = False
+                            break
+                        used[L] = used.get(L, 0) + 1
+                    seg = 0
+                if ok and all(n <= left.get(L, 0) for L, n in used.items()):
+                    every &= fill
+                    some |= fill
+            if not some:
+                raise Contradiction
+            nS |= every
+            nW |= m & ~some
         if nS & nW:
             raise Contradiction
         return nS, nW
 
+    def fleet_fits(self, S, W):
+        """端の決まらない船がどれも残りの船のどれかになり、長さごとに残りの船を全部置けるか。"""
+        left, cand, opened, _ = self.refresh(S, W, self.cand)
+        slots = [s for ss in cand.values() for s in ss]
+        return all(any(s.cells & m == m for s in slots) for m, _ in opened) and all(
+            comb(len(cand[L]), k) > PAIR_LIMIT or next(self.combos(S, (0, 0), cand[L], k), None) is not None
+            for L, k in left.items())
+
+    def joint_once(self, S, W, left, cand, longest):
+        """長い船から何隻かをまとめて置いた組に共通するマス。最も長い船の場所も、残った組にあるものに絞る。"""
+        combos = [(0, 0)]
+        ships = 0
+        for L, k in left.items():
+            if not k:
+                continue
+            ships += k
+            if L == 1 or ships > JOINT_SHIPS or len(combos) * comb(len(cand[L]), k) > JOINT_LIMIT:
+                break
+            combos = [b for a in combos for b in self.combos(S, a, cand[L], k)]
+        if combos == [(0, 0)]:
+            return S, W, cand[longest]
+        a, b = self.common(S, W, combos)
+        return a, b, [s for s in cand[longest] if any(s.cells & c == s.cells for c, _ in combos)]
+
     # -- 先読み ---------------------------------------------------------------
-    def refuted(self, S, W, depth, fleet):
+    def refuted(self, S, W, depth, fleet, top, done):
         """仮に置いた S, W から basic を depth 回進めると合わなくなるか。"""
         try:
             self.check(S, W)
@@ -352,43 +421,47 @@ class Solver:
                     break
                 S, W = a, b
             if self.use_fleet:
-                top = max(self.p.fleet)
-                for m in self.runs(S):
-                    if m.bit_count() > top:
+                for m in self.runs(S & ~done):
+                    if m.bit_count() > top:  # 残りのどの船より長い
                         return True
-                if fleet:
-                    self.refresh(S, W | self.g.diag(S), self.cand)
+                if fleet and not self.fleet_fits(S, W | self.g.diag(S)):
+                    return True
             return False
         except Contradiction:
             return True
 
-    def look_once(self, S, W, left, cand, steps, fleet):
+    def look_once(self, S, W, left, cand, done, steps, fleet):
         """steps 手先の先読み。船は置いた瞬間のまわりの海までを1手、海はその行の数字を1回進めるまでを1手とする。"""
         g = self.g
         nS, nW = S, W
         hits = 0
         U = g.full & ~S & ~W
+        top = next((L for L, k in left.items() if k), 0) if self.use_fleet else 0
         for i in bits(U):
             b = 1 << i
-            if self.refuted(S | b, W | g.diag(b), steps - 1, fleet):
+            if self.refuted(S | b, W | g.diag(b), steps - 1, fleet, top, done):
                 nW |= b
                 hits += 1
-            elif self.refuted(S, W | b, steps, fleet):
+            elif self.refuted(S, W | b, steps, fleet, top, done):
                 nS |= b
                 hits += 1
         if self.use_fleet:
-            L = next((L for L, k in left.items() if k), None)
-            if L and L > 1:
-                keep = [s for s in cand[L] if not self.refuted(S | s.cells, W | s.halo, steps - 1, fleet)]
+            L = top
+            if L > 1:
+                keep = [s for s in cand[L] if not self.refuted(S | s.cells, W | s.halo, steps - 1, fleet, top, done)]
+                placed = []
                 if len(keep) < len(cand[L]):
                     if len(keep) < left[L]:
                         raise Contradiction
-                    a, b = self.place_once(S, W, {L: left[L]}, {L: keep})
+                    placed.append(self.place_once(S, W, {L: left[L]}, {L: keep}))
+                if fleet:
+                    a, b, keep = self.joint_once(S, W, left, {**cand, L: keep}, L)
+                    placed.append((a, b))
+                for a, b in placed:
                     if (a | b) & U & ~(nS | nW):
                         hits += 1
                     nS, nW = nS | a, nW | b
-                    dead = set(map(id, cand[L])) - set(map(id, keep))
-                    self.cand[L] = [s for s in self.cand[L] if id(s) not in dead]
+                self.cand[L] = keep
         if nS & nW:
             raise Contradiction
         return nS, nW, hits
@@ -424,9 +497,9 @@ class Solver:
             a, b = self.shape_once(S, W)
             if moved(a, b):
                 return take("shape", a, b)
-        left = cand = None
+        left = cand = done = None
         if self.use_fleet:
-            left, cand, opened = self.refresh(S, W, self.cand)
+            left, cand, opened, done = self.refresh(S, W, self.cand)
             self.cand = cand
             if self.limit >= 2 and "run" not in self.skip:
                 a, b = self.run_once(S, W, left, cand, opened)
@@ -436,11 +509,15 @@ class Solver:
                 a, b = self.place_once(S, W, left, cand)
                 if moved(a, b):
                     return take("place", a, b)
-        for t in range(4, self.limit + 1):
+            if self.limit >= 4 and "line" not in self.skip:
+                a, b = self.line_once(S, W, left, cand, done)
+                if moved(a, b):
+                    return take("line", a, b)
+        for t in range(LOOK_FROM, self.limit + 1):
             tier = TIERS[t]
             if tier in self.skip or (tier[0] == "f" and not self.use_fleet):
                 continue
-            a, b, hits = self.look_once(S, W, left, cand, int(tier[1]), tier[0] == "f")
+            a, b, hits = self.look_once(S, W, left, cand, done, int(tier[1]), tier[0] == "f")
             if moved(a, b):
                 return take(tier, a, b, hits)
         return None
@@ -486,7 +563,7 @@ def count_solutions(p: Puzzle, limit=2, node_limit=20000, use_kind=True):
                     a, b = sv.shape_once(a, b)
                 if (a, b) == (S, W):
                     sv.check(S, W)
-                    left, cand, opened = sv.refresh(S, W, cand)
+                    left, cand, opened, _ = sv.refresh(S, W, cand)
                     a, b = sv.run_once(S, W, left, cand, opened)
                     a, b = sv.place_once(a, b, left, cand)
                     if (a, b) == (S, W):

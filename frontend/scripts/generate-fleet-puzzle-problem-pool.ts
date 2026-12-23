@@ -93,6 +93,7 @@ type ProblemFeatures = {
   shapeCount: number;
   continuationCount: number;
   placementCount: number;
+  lineFillingCount: number;
   oneStepCount: number;
   oneStepFleetCount: number;
   lookaheadCount: number;
@@ -502,6 +503,7 @@ const featureLabels = {
   shapeCount: "形",
   continuationCount: "続き方",
   placementCount: "置き場所",
+  lineFillingCount: "1行の埋め方",
   oneStepCount: "1手先",
   oneStepFleetCount: "1手先・一覧",
   lookaheadCount: "先読み",
@@ -747,6 +749,7 @@ function toFeatures({
     shapeCount: reading.shapeCount,
     continuationCount: reading.continuationCount,
     placementCount: reading.placementCount,
+    lineFillingCount: reading.lineFillingCount,
     oneStepCount: reading.oneStepCount,
     oneStepFleetCount: reading.oneStepFleetCount,
     lookaheadCount: reading.lookaheadCount,
@@ -970,6 +973,7 @@ function printTierOccurrence(problems: readonly VerifiedProblem[]): void {
     "shapeCount",
     "continuationCount",
     "placementCount",
+    "lineFillingCount",
     "oneStepCount",
     "oneStepFleetCount",
     "deepLookaheadCount",

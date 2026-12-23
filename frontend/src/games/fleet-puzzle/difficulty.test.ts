@@ -37,6 +37,7 @@ function analysisOf({
       continuationCount: 0,
       placementCount: 1,
       placementTotal: 1,
+      lineFillingCount: 0,
       oneStepCount: 1,
       oneStepFleetCount: 0,
       oneStepFleetTotal: 0,
