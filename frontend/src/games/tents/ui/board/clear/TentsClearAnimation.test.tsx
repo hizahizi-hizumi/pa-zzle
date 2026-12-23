@@ -1,11 +1,17 @@
-import { act, cleanup, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import {
   _private,
   TentsClearAnimation,
 } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 
-const { CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+const { CLEAR_HOLD_MS, CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
 
 afterEach(() => {
   cleanup();
@@ -61,6 +67,82 @@ describe("TentsClearAnimation", () => {
       });
 
       expect(onComplete).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("飛ばせる演出が流れている場合", () => {
+    const cancel = vi.fn();
+    const onSkip = vi.fn();
+
+    beforeEach(() => {
+      cancel.mockClear();
+      onSkip.mockClear();
+      Element.prototype.animate = vi.fn<Element["animate"]>(
+        () =>
+          ({
+            cancel,
+            finished: new Promise(() => {}),
+          }) as unknown as Animation,
+      );
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      render(
+        <TentsClearAnimation
+          active
+          stepCount={1}
+          onSkip={onSkip}
+          onComplete={onComplete}
+        >
+          <span data-clear-part="lantern" data-clear-delay={0} />
+        </TentsClearAnimation>,
+      );
+    });
+
+    const skipCases = [
+      [
+        "盤面を押す",
+        () =>
+          fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" })),
+      ],
+      [
+        "Enter を押す",
+        () => fireEvent.keyDown(document.body, { key: "Enter" }),
+      ],
+      ["Space を押す", () => fireEvent.keyDown(document.body, { key: " " })],
+    ] as const;
+
+    test.each(skipCases)(
+      "%s と、動きを止めて飛ばしたことを知らせ、最後の姿を見せてから完了を通知すること",
+      (_, skip) => {
+        skip();
+        const canceledCount = cancel.mock.calls.length;
+        const completedAtOnce = onComplete.mock.calls.length;
+        act(() => {
+          vi.advanceTimersByTime(CLEAR_HOLD_MS);
+        });
+
+        expect(canceledCount).toBe(1);
+        expect(onSkip).toHaveBeenCalledOnce();
+        expect(completedAtOnce).toBe(0);
+        expect(onComplete).toHaveBeenCalledOnce();
+      },
+    );
+
+    test("続けて押しても、1回だけ飛ばすこと", () => {
+      const button = screen.getByRole("button", { name: "演出を飛ばす" });
+      fireEvent.click(button);
+      fireEvent.click(button);
+      act(() => {
+        vi.advanceTimersByTime(CLEAR_HOLD_MS);
+      });
+
+      expect(onSkip).toHaveBeenCalledOnce();
+      expect(onComplete).toHaveBeenCalledOnce();
+    });
+
+    test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
+      fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+
+      expect(onSkip).not.toHaveBeenCalled();
     });
   });
 

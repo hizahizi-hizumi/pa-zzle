@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef } from "react";
+
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
@@ -45,33 +47,55 @@ function playOperationSound(operation: TentsOperation) {
   });
 }
 
-function playClearChord(delayMs: number) {
-  playSound(clearChordSound, { delayMs });
+function playClearChord() {
+  playSound(clearChordSound);
 }
 
+/** 返す関数は、クリアの音のうち、まだ鳴らしていない段と和音を止める。 */
 export function useTentsSoundEffects(
   operation: TentsOperation | null,
   progress: GameProgress,
   clearStepCount: number,
-) {
+): () => void {
+  const clearSoundTimersRef = useRef<number[]>([]);
+
   usePrepareSoundEffects(tentsSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(
     progress,
+    // 演出を飛ばしたら残りを止められるよう、鳴らす時刻まで待ってから鳴らす。
     function playClearSound() {
-      for (let step = 0; step < clearStepCount; step += 1) {
-        playSound(clearStepSound, {
-          delayMs: getClearStepPeakMs(step),
-          playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
-        });
-      }
-      playClearChord(getClearFinishOffsetMs(clearStepCount));
+      clearSoundTimersRef.current = [
+        ...Array.from({ length: clearStepCount }, (_, step) =>
+          window.setTimeout(
+            () =>
+              playSound(clearStepSound, {
+                playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
+              }),
+            getClearStepPeakMs(step),
+          ),
+        ),
+        window.setTimeout(
+          playClearChord,
+          getClearFinishOffsetMs(clearStepCount),
+        ),
+      ];
     },
     {
       // 動きを減らす設定では、灯りのともった盤面をそのまま見せるので、その姿に和音だけを添える。
-      playReducedMotionClearSound() {
-        playClearChord(0);
-      },
+      playReducedMotionClearSound: playClearChord,
     },
   );
+
+  const stopClearSound = useCallback(() => {
+    for (const timer of clearSoundTimersRef.current) {
+      window.clearTimeout(timer);
+    }
+    clearSoundTimersRef.current = [];
+  }, []);
+
+  // 演出の途中で画面を離れたら、残りを鳴らさない。
+  useEffect(() => stopClearSound, [stopClearSound]);
+
+  return stopClearSound;
 }

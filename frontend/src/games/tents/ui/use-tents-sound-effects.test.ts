@@ -15,7 +15,12 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
 }));
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.mocked(playSound).mockClear();
   vi.unstubAllGlobals();
 });
@@ -28,7 +33,6 @@ type SoundProps = {
 function listPlayedSounds() {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
     name: (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
-    delayMs: options?.delayMs,
     playbackRate: options?.playbackRate,
     varied: options?.variation !== undefined,
   }));
@@ -36,13 +40,14 @@ function listPlayedSounds() {
 
 describe("useTentsSoundEffects", () => {
   let rerender: (props: SoundProps) => void;
+  let result: { current: () => void };
 
   function renderSoundEffects(reduced: boolean) {
     vi.stubGlobal(
       "matchMedia",
       vi.fn(() => ({ matches: reduced })),
     );
-    ({ rerender } = renderHook(
+    ({ rerender, result } = renderHook(
       ({ operation, progress }: SoundProps) =>
         useTentsSoundEffects(operation, progress, 3),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
@@ -71,7 +76,6 @@ describe("useTentsSoundEffects", () => {
         expect(listPlayedSounds()).toEqual([
           {
             name: expected,
-            delayMs: undefined,
             playbackRate: undefined,
             varied: true,
           },
@@ -91,23 +95,44 @@ describe("useTentsSoundEffects", () => {
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("クリアで、段ごとに高くなる灯りの音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、段ごとに高くなる灯りの音と、仕上げの和音を、演出に合わせた時刻に鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
+      const playedCounts = [
+        getClearStepPeakMs(0),
+        getClearStepPeakMs(1),
+        getClearStepPeakMs(2),
+        getClearFinishOffsetMs(3),
+      ].map((offsetMs, index, offsets) => {
+        vi.advanceTimersByTime(offsetMs - (offsets[index - 1] ?? 0));
+        return listPlayedSounds().length;
+      });
 
+      expect(playedCounts).toEqual([1, 2, 3, 4]);
       expect(listPlayedSounds()).toEqual([
-        ...[0, 2, 4].map((semitones, step) => ({
+        ...[0, 2, 4].map((semitones) => ({
           name: "clear-step",
-          delayMs: getClearStepPeakMs(step),
           playbackRate: 2 ** (semitones / 12),
           varied: false,
         })),
-        {
-          name: "clear-chord",
-          delayMs: getClearFinishOffsetMs(3),
-          playbackRate: undefined,
-          varied: false,
-        },
+        { name: "clear-chord", playbackRate: undefined, varied: false },
       ]);
+    });
+  });
+
+  describe("クリアの音の途中の場合", () => {
+    beforeEach(() => {
+      renderSoundEffects(false);
+      rerender({ operation: null, progress: "clearing" });
+      vi.advanceTimersByTime(getClearStepPeakMs(0));
+    });
+
+    test("止めると、残りの段と和音を鳴らさないこと", () => {
+      result.current();
+      vi.runAllTimers();
+
+      const names = listPlayedSounds().map(({ name }) => name);
+
+      expect(names).toEqual(["clear-step"]);
     });
   });
 
@@ -122,7 +147,6 @@ describe("useTentsSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([
         {
           name: "clear-chord",
-          delayMs: 0,
           playbackRate: undefined,
           varied: false,
         },

@@ -160,7 +160,11 @@ export function TentsTutorial({
     [earnedRuleIds, boardState],
   );
 
-  useTentsSoundEffects(operation, soundProgressByPhase[phase], clearStepCount);
+  const stopClearSound = useTentsSoundEffects(
+    operation,
+    soundProgressByPhase[phase],
+    clearStepCount,
+  );
 
   // 草にする途中で通るテントの違反では、一言を替えない。
   useEffect(() => {
@@ -401,6 +405,7 @@ export function TentsTutorial({
         <TentsClearAnimation
           active={phase === "solved"}
           stepCount={clearStepCount}
+          onSkip={stopClearSound}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene

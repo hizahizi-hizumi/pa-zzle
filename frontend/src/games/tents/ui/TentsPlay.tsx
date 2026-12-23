@@ -65,7 +65,11 @@ export function TentsPlay({
   const clearStepCount = getTentsClearStepCount(
     board.cells.filter(({ square }) => square === "tree").length,
   );
-  useTentsSoundEffects(operation, progress, clearStepCount);
+  const stopClearSound = useTentsSoundEffects(
+    operation,
+    progress,
+    clearStepCount,
+  );
 
   return (
     <GamePlayFrame
@@ -107,6 +111,7 @@ export function TentsPlay({
           <TentsClearAnimation
             active={progress === "clearing"}
             stepCount={clearStepCount}
+            onSkip={stopClearSound}
             onComplete={onClearAnimationComplete}
           >
             <TentsBoard
