@@ -72,7 +72,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
           {/* 設定のボタンと、開いた設定のダイアログの中の操作で入らないよう、押した操作を面へ伝えない。 */}
           <div
             onClick={stopPropagation}
-            className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 sm:right-6"
+            className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-[calc(env(safe-area-inset-right)+0.75rem)] sm:right-[calc(env(safe-area-inset-right)+1.5rem)]"
           >
             <SettingsButton />
           </div>
