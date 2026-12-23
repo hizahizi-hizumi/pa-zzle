@@ -141,6 +141,35 @@ describe("TutorialCue", () => {
     });
   });
 
+  describe("なぞって着く所を渡した指さしの場合", () => {
+    beforeEach(() => {
+      render(
+        <TutorialCue
+          kind="pointer"
+          recallId={null}
+          placement="center"
+          traceTo={{ x: "40px", y: "20px" }}
+        />,
+      );
+    });
+
+    test("指を、始めの所から着く所まで動かすこと", () => {
+      const hand = document.querySelector<HTMLElement>(
+        "[data-tutorial-cue-hand]",
+      );
+
+      expect(hand?.style.getPropertyValue("--tutorial-swipe-x")).toBe("40px");
+      expect(hand?.style.getPropertyValue("--tutorial-swipe-y")).toBe("20px");
+      expect(hand?.className).toContain("animate-tutorial-swipe");
+    });
+
+    test("動きを減らす設定では、指を始めの所からずらさないこと", () => {
+      const hand = document.querySelector("[data-tutorial-cue-hand]");
+
+      expect(hand?.className).not.toMatch(/motion-reduce:-?translate/);
+    });
+  });
+
   describe("輪郭を描かない指さしの場合", () => {
     beforeEach(() => {
       render(

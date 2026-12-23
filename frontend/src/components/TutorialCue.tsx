@@ -1,21 +1,31 @@
 import { Check, Pointer } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 export const TUTORIAL_CUE_HAND_ATTRIBUTE = "data-tutorial-cue-hand";
 
+/** 指がなぞって着く所の、始めの所からのずれ。CSS の長さで渡す。 */
+export type TutorialCueTraceOffset = { x: string; y: string };
+
 export type TutorialCueSwipeDirection = "up" | "down" | "left" | "right";
+
+type TutorialCuePointerMotion =
+  | { swipe?: TutorialCueSwipeDirection; traceTo?: undefined }
+  | {
+      swipe?: undefined;
+      /** 渡すと、指が始めの所からここまでなぞる。動きを減らす設定では、始めの所に止める。 */
+      traceTo?: TutorialCueTraceOffset;
+    };
 
 type TutorialCueKindProps =
   | { kind: "mark"; recallId: number | null }
-  | {
+  | ({
       kind: "pointer";
       recallId: number | null;
       placement?: "below" | "center";
-      swipe?: TutorialCueSwipeDirection;
       outlined?: boolean;
-    }
+    } & TutorialCuePointerMotion)
   | { kind: "acknowledgement"; id: number }
   | { kind: "achievement" };
 
@@ -41,6 +51,13 @@ const swipeClassNames = {
   left: "[--tutorial-swipe-x:-2.25rem] motion-reduce:-translate-x-9",
   right: "[--tutorial-swipe-x:2.25rem] motion-reduce:translate-x-9",
 } as const satisfies Record<TutorialCueSwipeDirection, string>;
+
+function getTraceStyle({ x, y }: TutorialCueTraceOffset): CSSProperties {
+  return {
+    "--tutorial-swipe-x": x,
+    "--tutorial-swipe-y": y,
+  } as CSSProperties;
+}
 
 export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
   const cue = renderCue(props);
@@ -116,15 +133,19 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
                 {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
                 className={cn(
                   "flex size-8 motion-reduce:animate-none",
-                  props.swipe
-                    ? ["animate-tutorial-swipe", swipeClassNames[props.swipe]]
+                  props.swipe || props.traceTo
+                    ? "animate-tutorial-swipe"
                     : "animate-tutorial-tap",
+                  props.swipe && swipeClassNames[props.swipe],
                 )}
+                style={props.traceTo && getTraceStyle(props.traceTo)}
               >
                 {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
-                {props.placement !== "center" && !props.swipe && (
-                  <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
-                )}
+                {props.placement !== "center" &&
+                  !props.swipe &&
+                  !props.traceTo && (
+                    <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
+                  )}
                 <Pointer className="size-8 fill-background stroke-foreground drop-shadow-sm" />
               </span>
             </span>

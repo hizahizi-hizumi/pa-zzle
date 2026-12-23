@@ -23,6 +23,8 @@ import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowT
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
+import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
+import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
 import { SlidePuzzleTutorial } from "@/games/slide-puzzle/ui/SlidePuzzleTutorial";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
@@ -77,6 +79,7 @@ const guides: Record<string, GuideComponents> = {
     HowToPlay: ReflectionHowToPlayDialog,
     Tutorial: ReflectionTutorial,
   },
+  shikaku: { HowToPlay: ShikakuHowToPlayDialog, Tutorial: ShikakuTutorial },
   solitaire: {
     HowToPlay: SolitaireHowToPlayDialog,
     Tutorial: SolitaireTutorial,
