@@ -5,7 +5,10 @@ import {
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
 import {
+  evaluateMake24Expression,
   formatMake24Expression,
+  isMake24Expression,
+  listMake24ExpressionNumbers,
   type Make24Expression,
 } from "@/games/make-24/puzzle/expression";
 import {
@@ -175,4 +178,56 @@ describe("formatMake24Expression", () => {
       expect(redundant).toEqual([]);
     });
   });
+});
+
+const fractionExpression = toOperation(
+  6,
+  "divide",
+  toOperation(1, "subtract", toOperation(3, "divide", 4)),
+);
+
+const zeroDivisionExpression = toOperation(
+  6,
+  "divide",
+  toOperation(4, "subtract", 4),
+);
+
+describe("evaluateMake24Expression", () => {
+  const cases = [
+    ["分数を通る", fractionExpression, { numerator: 24, denominator: 1 }],
+    ["0で割る", zeroDivisionExpression, null],
+  ] as const;
+
+  test.each(cases)("%s式の値を求めること", (_, expression, expected) => {
+    const value = evaluateMake24Expression(expression);
+
+    expect(value).toEqual(expected);
+  });
+});
+
+describe("listMake24ExpressionNumbers", () => {
+  test("式に使った数を、書いた順に並べること", () => {
+    const numbers = listMake24ExpressionNumbers(fractionExpression);
+
+    expect(numbers).toEqual([6, 1, 3, 4]);
+  });
+});
+
+describe("isMake24Expression", () => {
+  const cases = [
+    ["式", fractionExpression, true],
+    ["0以下の数", { kind: "number", value: 0 }, false],
+    ["知らない記号", { ...fractionExpression, operator: "power" }, false],
+    ["片側の無い計算", { ...fractionExpression, right: undefined }, false],
+    ["文字列", "6÷(1−3÷4)", false],
+  ] as const;
+
+  test.each(cases)(
+    "%sかを、式として読めるかで判定すること",
+    (_, value, expected) => {
+      const result = isMake24Expression(value);
+
+      expect(result).toBe(expected);
+    },
+  );
 });

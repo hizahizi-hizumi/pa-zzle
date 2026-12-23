@@ -4,9 +4,11 @@ import {
 } from "@/games/make-24/problem/problem";
 import {
   createMake24Cards,
+  listRemainingMake24Cards,
   MAKE_24_CARD_COUNT,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
+import type { Make24Expression } from "@/games/make-24/puzzle/expression";
 import { isMake24Solved } from "@/games/make-24/puzzle/rules";
 import {
   combineMake24Cards,
@@ -26,6 +28,7 @@ export type Make24Session = GameSession<Make24Problem, Make24Cards> & {
 export const MAKE_24_COMBINATION_COUNT_TO_CLEAR = MAKE_24_CARD_COUNT - 1;
 
 export type Make24SessionResult = {
+  expression: Make24Expression;
   elapsedMs: number;
   combinationCount: number;
   undoCount: number;
@@ -123,11 +126,13 @@ export function getMake24SessionResult(
   session: Make24Session,
 ): Make24SessionResult | null {
   const elapsedMs = getClearedSessionElapsedMs(session);
-  if (elapsedMs === null) {
+  const [lastCard] = listRemainingMake24Cards(session.puzzleState);
+  if (elapsedMs === null || lastCard === undefined) {
     return null;
   }
 
   return {
+    expression: lastCard.expression,
     elapsedMs,
     combinationCount: session.combinationCount,
     undoCount: session.undoCount,

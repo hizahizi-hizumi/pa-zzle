@@ -4,6 +4,22 @@ import { getMake24ScoreCriteria } from "@/games/make-24/ui/result/Make24ResultSc
 describe("getMake24ScoreCriteria", () => {
   const result = createMake24Result(
     {
+      expression: {
+        kind: "operation",
+        left: {
+          kind: "operation",
+          left: { kind: "number", value: 2 },
+          operator: "add",
+          right: { kind: "number", value: 10 },
+        },
+        operator: "multiply",
+        right: {
+          kind: "operation",
+          left: { kind: "number", value: 7 },
+          operator: "subtract",
+          right: { kind: "number", value: 5 },
+        },
+      },
       elapsedMs: 90_000,
       combinationCount: 5,
       undoCount: 2,

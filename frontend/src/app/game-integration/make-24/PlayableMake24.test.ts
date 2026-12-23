@@ -12,6 +12,22 @@ describe("createPlayRecord", () => {
     completedAt: 41_000,
     result: createMake24Result(
       {
+        expression: {
+          kind: "operation",
+          left: {
+            kind: "operation",
+            left: {
+              kind: "operation",
+              left: { kind: "number", value: 10 },
+              operator: "subtract",
+              right: { kind: "number", value: 1 },
+            },
+            operator: "multiply",
+            right: { kind: "number", value: 8 },
+          },
+          operator: "divide",
+          right: { kind: "number", value: 3 },
+        },
         elapsedMs: 40_000,
         combinationCount: 4,
         undoCount: 1,
