@@ -94,7 +94,7 @@ export function DestinationHint({ from, to, shape }: DestinationHintProps) {
             vectorEffect="non-scaling-stroke"
           />
           <line x1={start.x} y1={start.y} x2={neck.x} y2={neck.y} />
-          <polygon points={head} fill={LINE_COLOR} />
+          <polygon points={head} fill={color} />
         </g>
       ))}
     </svg>

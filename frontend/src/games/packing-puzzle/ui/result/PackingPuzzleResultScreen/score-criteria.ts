@@ -58,6 +58,7 @@ export function getPackingPuzzleScoreCriteria({
           ...readingTerms.filter(({ count }) => count > 0),
         ],
         notes: [
+          "式の数はこの問題で決まり、解き方では変わらない。",
           `ピースの置き直し・回した回数・${formatOperationName("restart")}では減点しない。`,
         ],
       }),

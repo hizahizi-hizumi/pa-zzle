@@ -19,7 +19,7 @@ describe("getPackingPuzzleScoreCriteria", () => {
     const [speed] = getPackingPuzzleScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面把握10秒 + ピース5個 × 4秒 + 答えの向きまで回す8回 × 1秒 + 見ただけでは入るピースが決まらない1か所 × 15秒 + 頭の中でピースを当ててみる4回 × 1秒。",
+      "基準時間は盤面把握10秒 + ピース5個 × 4秒 + 答えの向きまで回す8回 × 1秒 + 見ただけでは入るピースが決まらない1か所 × 15秒 + 頭の中でピースを当ててみる4回 × 1秒。式の数はこの問題で決まり、解き方では変わらない。",
     );
     expect(speed?.description).toContain(
       "ピースの置き直し・回した回数・「盤面を戻す」では減点しない。",
