@@ -4,27 +4,30 @@ import {
   generatePackingPuzzleCandidate,
 } from "@/games/packing-puzzle/problem/generator";
 
-describe("generatePackingPuzzleCandidate", () => {
-  test("調査の期待値と、候補ごとの採否と答えの格子が一致すること", () => {
-    const results = researchCases.cases.map(({ seed, conditions }) => {
-      const result = generatePackingPuzzleCandidate(seed, conditions);
-      if (result.status === "rejected") {
-        return { seed, outcome: "rejected" };
-      }
-      // 調査は、答えが1つでない候補の格子を残していない。
-      return result.difficultyAnalysis.status === "invalid"
-        ? { seed, outcome: "invalid" }
-        : { seed, outcome: "single-solution", grid: result.grid };
-    });
+function describeOutcome(
+  result: ReturnType<typeof generatePackingPuzzleCandidate>,
+) {
+  if (result.status === "rejected") {
+    return { outcome: "rejected" };
+  }
+  // 調査は、答えが1つでない候補の格子を残していない。
+  return result.difficultyAnalysis.status === "invalid"
+    ? { outcome: "invalid" }
+    : { outcome: "single-solution", grid: result.grid };
+}
 
-    expect(results).toEqual(
-      researchCases.cases.map(({ seed, outcome, grid }) => ({
-        seed,
+describe("generatePackingPuzzleCandidate", () => {
+  test.each(researchCases.cases)(
+    "候補 $seed の採否と答えの格子が、調査の期待値と一致すること",
+    ({ seed, conditions, outcome, grid }) => {
+      const result = generatePackingPuzzleCandidate(seed, conditions);
+
+      expect(describeOutcome(result)).toEqual({
         outcome,
         ...(grid !== undefined && { grid }),
-      })),
-    );
-  });
+      });
+    },
+  );
 
   test("切り分けられない候補は、理由を添えて退けること", () => {
     const result = generatePackingPuzzleCandidate("too-small", {
