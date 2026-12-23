@@ -24,8 +24,11 @@ export type Make24HowToPlayExample = {
   initialSelection?: Make24Selection;
   /** 手がかりで順に見せる手。 */
   moves: readonly Make24Combination[];
-  /** 例の盤面の1手前。渡すと「待った」を置き、1つだけ残ったら「待った」へ手がかりを付ける。 */
-  previousCards?: Make24Cards;
+  /** 例の盤面までに打った手と、その前の盤面。渡すと「待った」を置き、1つだけ残ったら「待った」へ手がかりを付ける。 */
+  past?: {
+    performed: readonly Make24Combination[];
+    history: readonly Make24Cards[];
+  };
   caption?: Make24ExampleCaption;
 };
 
@@ -136,7 +139,7 @@ export const chainExample: Make24HowToPlayExample = {
     createMake24Cards(make24GuideExampleProblems.chain.numbers),
     [{ firstIndex: 3, operator: "add", secondIndex: 2 }],
   ),
-  initialSelection: { cardIndex: 2, operator: null },
+  initialSelection: { cardIndex: 2, operator: null, automatic: true },
   moves: [
     { firstIndex: 2, operator: "subtract", secondIndex: 0 },
     { firstIndex: 0, operator: "multiply", secondIndex: 1 },
@@ -150,13 +153,33 @@ export const reselectExample: Make24HowToPlayExample = {
   moves: [{ firstIndex: 0, operator: "subtract", secondIndex: 1 }],
 };
 
+const stuckStartCards = createMake24Cards(
+  make24GuideExampleProblems.order.numbers,
+);
+
+const stuckPastMoves: readonly Make24Combination[] = [
+  { firstIndex: 2, operator: "multiply", secondIndex: 3 },
+  { firstIndex: 0, operator: "multiply", secondIndex: 1 },
+];
+
+const stuckPerformed: readonly Make24Combination[] = [
+  ...stuckPastMoves,
+  { firstIndex: 3, operator: "add", secondIndex: 1 },
+];
+
 export const stuckExample: Make24HowToPlayExample = {
   label: "36だけが残った例",
-  cards: combineExampleCards(orderCards, [
-    { firstIndex: 0, operator: "add", secondIndex: 1 },
-  ]),
-  moves: [{ firstIndex: 0, operator: "subtract", secondIndex: 1 }],
-  previousCards: orderCards,
+  cards: combineExampleCards(stuckStartCards, stuckPerformed),
+  moves: [
+    ...stuckPastMoves,
+    { firstIndex: 3, operator: "subtract", secondIndex: 1 },
+  ],
+  past: {
+    performed: stuckPerformed,
+    history: stuckPerformed.map((_, index) =>
+      combineExampleCards(stuckStartCards, stuckPerformed.slice(0, index)),
+    ),
+  },
 };
 
 export const goalStartCards = createMake24Cards(

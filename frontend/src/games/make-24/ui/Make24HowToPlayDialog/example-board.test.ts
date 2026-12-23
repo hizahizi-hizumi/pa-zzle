@@ -21,9 +21,15 @@ function judgeAfter(
   example: Make24HowToPlayExample,
   performed: readonly Make24Combination[],
 ) {
+  const last = performed.at(-1);
   const judgement = judgeMake24Example(example, {
     cards: combineExampleCards(example.cards, performed),
-    performed,
+    attempt: last
+      ? {
+          cards: combineExampleCards(example.cards, performed.slice(0, -1)),
+          combination: last,
+        }
+      : null,
     dividedByZero: false,
   });
   return (
@@ -55,22 +61,17 @@ describe("describeMake24ExampleMove", () => {
   ])(
     "$nameは、触る前と見せる手を打った後で、同じ式と答えにすること",
     ({ example, expected }) => {
-      const before = describeMake24ExampleMove(example, []);
-      const after = describeMake24ExampleMove(example, example.moves);
+      const [combination] = example.moves;
+      const before = describeMake24ExampleMove(example, null);
+      const after = describeMake24ExampleMove(example, {
+        cards: example.cards,
+        combination: combination!,
+      });
 
       expect(before.equation).toBe(expected);
       expect(after.equation).toBe(expected);
     },
   );
-
-  test("続けて手を打つと、最後の手の式と答えにすること", () => {
-    const { equation } = describeMake24ExampleMove(zeroExample, [
-      { firstIndex: 3, operator: "multiply", secondIndex: 2 },
-      { firstIndex: 0, operator: "subtract", secondIndex: 2 },
-    ]);
-
-    expect(equation).toBe("3−0 = 3");
-  });
 });
 
 test("2枚で試せる手の式を、順と記号の組ごとに出すこと", () => {
@@ -200,7 +201,7 @@ describe("findMake24ExampleHint", () => {
   ) {
     return findMake24ExampleHint(example, {
       cards: combineExampleCards(example.cards, performed),
-      performed,
+      performed: [...(example.past?.performed ?? []), ...performed],
       selection,
     });
   }

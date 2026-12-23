@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { type KeyboardEvent, useCallback, useState } from "react";
 
 import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
@@ -20,6 +20,7 @@ import {
   type Make24Combination,
 } from "@/games/make-24/puzzle/transitions";
 import { Make24ClearAnimation } from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
+import { MAKE_24_UNDO_KEY } from "@/games/make-24/ui/board/keyboard-input";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
 import { useMake24BoardInput } from "@/games/make-24/ui/board/use-make-24-board-input";
@@ -28,6 +29,7 @@ import {
   findMake24ExampleHint,
   judgeMake24Example,
   listMake24PairEquations,
+  type Make24ExampleAttempt,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-board";
 import type { Make24HowToPlayExample } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { exampleBoardClassName } from "@/games/make-24/ui/Make24HowToPlayDialog/figure-size";
@@ -55,7 +57,7 @@ function renderCaption(
   if (example.caption === "outcome") {
     const { equation: shown } = describeMake24ExampleMove(
       example,
-      state.performed,
+      state.attempt,
     );
     return (
       <HowToPlayCaptionLayers
@@ -74,15 +76,19 @@ function renderCaption(
 export function TouchableExample({ example }: TouchableExampleProps) {
   const [cards, setCards] = useState(example.cards);
   const [history, setHistory] = useState<readonly Make24Cards[]>(
-    example.previousCards ? [example.previousCards] : [],
+    example.past?.history ?? [],
   );
-  const [performed, setPerformed] = useState<readonly Make24Combination[]>([]);
+  const [performed, setPerformed] = useState<readonly Make24Combination[]>(
+    example.past?.performed ?? [],
+  );
+  const [attempt, setAttempt] = useState<Make24ExampleAttempt | null>(null);
   // 弾かれた後に選び直したかは、弾かれたときの選びと比べて分かる。
   const [refusedSelection, setRefusedSelection] =
     useState<Make24Selection | null>(null);
   const [clearAnimationDone, setClearAnimationDone] = useState(false);
   const reportChange = useReportHowToPlayExampleChange();
   const solved = isMake24Solved(cards);
+  const canUndo = example.past !== undefined && history.length > 0 && !solved;
 
   const input = useMake24BoardInput(cards, combine, example.initialSelection);
   const { selection } = input;
@@ -91,6 +97,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
 
   function combine(combination: Make24Combination) {
     const result = combineMake24Cards(cards, combination);
+    setAttempt({ cards, combination });
     if (result.status === "combined") {
       setCards(result.cards);
       setHistory([...history, cards]);
@@ -111,7 +118,15 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     setCards(previous);
     setHistory(history.slice(0, -1));
     setPerformed(performed.slice(0, -1));
+    setAttempt(null);
     reportChange(true);
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key === MAKE_24_UNDO_KEY && canUndo) {
+      event.preventDefault();
+      undo();
+    }
   }
 
   // 例は解き終える問題ではないので、24になってもクリア音は鳴らさない。
@@ -134,6 +149,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     <HowToPlayExample
       figure={
         <div
+          onKeyDown={handleKeyDown}
           className={cn(
             "flex flex-col items-center gap-5",
             exampleBoardClassName,
@@ -159,10 +175,10 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               <PressHintOverlay target={hint} cardCount={cards.length} />
             )}
           </div>
-          {example.previousCards && (
+          {example.past && (
             <div className="relative">
               <Make24UndoPad
-                canUndo={history.length > 0 && !solved}
+                canUndo={canUndo}
                 onlyWayForward={!solved && isLastMake24CardLeft(cards)}
                 operation={input.operation}
                 onUndo={undo}
@@ -172,7 +188,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
           )}
         </div>
       }
-      caption={renderCaption(example, { cards, performed, dividedByZero })}
+      caption={renderCaption(example, { cards, attempt, dividedByZero })}
     />
   );
 }
