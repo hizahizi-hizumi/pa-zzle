@@ -11,6 +11,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import pictogramSvg from "@/games/hitofude-puzzle/assets/pictogram.svg?raw";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type {
@@ -36,7 +37,6 @@ import {
   hitofudePuzzleTutorialBoard,
   isHitofudePuzzleTutorialDeadEnd,
 } from "@/games/hitofude-puzzle/tutorial/tutorial";
-import { findArrowKeyDirection } from "@/games/hitofude-puzzle/ui/arrow-key-direction";
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
 import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard";
 import { HitofudePuzzleGround } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";

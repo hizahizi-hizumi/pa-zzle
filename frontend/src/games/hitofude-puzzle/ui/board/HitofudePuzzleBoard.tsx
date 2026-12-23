@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type { HitofudePuzzleBlockedMove } from "@/games/hitofude-puzzle/play/use-hitofude-puzzle-play";
 import {
@@ -18,7 +19,6 @@ import {
   listHitofudePuzzleCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/transitions";
-import { findArrowKeyDirection } from "@/games/hitofude-puzzle/ui/arrow-key-direction";
 import { animateBlockedMove } from "@/games/hitofude-puzzle/ui/board/animate-blocked-move";
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
 import {

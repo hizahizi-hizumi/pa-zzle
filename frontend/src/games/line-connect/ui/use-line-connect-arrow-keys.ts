@@ -1,10 +1,9 @@
 import { useEffect, useEffectEvent } from "react";
-
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type {
   LineConnectBoard,
   LineConnectDirection,
 } from "@/games/line-connect/puzzle/board";
-import { findArrowKeyDirection } from "@/games/line-connect/ui/arrow-key-direction";
 import { moveLineConnectCellFocus } from "@/games/line-connect/ui/board/focus-cell";
 
 type LineConnectArrowKeysOptions = {
