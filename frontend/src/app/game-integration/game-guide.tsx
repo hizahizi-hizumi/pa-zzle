@@ -13,6 +13,8 @@ import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorM
 import { IceFloorMazeTutorial } from "@/games/ice-floor-maze/ui/IceFloorMazeTutorial";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
+import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
+import { LoopPuzzleTutorial } from "@/games/loop-puzzle/ui/LoopPuzzleTutorial";
 import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import { MagicSquareTutorial } from "@/games/magic-square/ui/MagicSquareTutorial";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
@@ -64,6 +66,10 @@ const guides: Record<string, GuideComponents> = {
     Tutorial: IceFloorMazeTutorial,
   },
   "light-up": { HowToPlay: LightUpHowToPlayDialog, Tutorial: LightUpTutorial },
+  "loop-puzzle": {
+    HowToPlay: LoopPuzzleHowToPlayDialog,
+    Tutorial: LoopPuzzleTutorial,
+  },
   "magic-square": {
     HowToPlay: MagicSquareHowToPlayDialog,
     Tutorial: MagicSquareTutorial,
