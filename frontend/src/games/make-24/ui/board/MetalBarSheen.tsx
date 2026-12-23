@@ -1,7 +1,7 @@
 import {
   METAL_BAR_BEVEL,
   type MetalBarSize,
-} from "@/games/make-24/ui/board/MetalBarShape";
+} from "@/games/make-24/ui/board/metal-bar";
 
 type MetalBarSheenProps = {
   size: MetalBarSize;

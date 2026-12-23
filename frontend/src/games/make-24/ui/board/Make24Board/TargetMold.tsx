@@ -6,9 +6,8 @@ import {
 } from "@/games/make-24/ui/board/board-geometry";
 import { formatMake24CardName } from "@/games/make-24/ui/board/board-names";
 import { ExpressionLine } from "@/games/make-24/ui/board/ExpressionLine";
-import { MetalBarShape } from "@/games/make-24/ui/board/MetalBarShape";
+import { StretchingMetalBar } from "@/games/make-24/ui/board/Make24Board/StretchingMetalBar";
 import { MetalBarSheen } from "@/games/make-24/ui/board/MetalBarSheen";
-import { cn } from "@/lib/utils";
 
 type TargetMoldProps = {
   finishedCard: Make24Card | null;
@@ -19,16 +18,7 @@ const RECESS = 2.7;
 const EXPRESSION_FONT_SIZE = 5.6;
 const EXPRESSION_WIDTH = 84;
 
-/**
- * 延べ棒は左右の半分ずつに分けて描く。両端の斜面の幅を保ったまま、鋳型の中で左右へ広げるため。
- * 継ぎ目が透けないよう、半分どうしは中央で少し重ねる。
- */
-const goldHalves = [
-  { side: "left", edgeClassName: "left-0" },
-  { side: "right", edgeClassName: "right-0" },
-] as const;
-
-/** `data-gold-*` の要素は完成演出が掴む。 */
+/** `data-gold-*` と、延べ棒の `data-bar-*` の要素は完成演出が掴む。 */
 export function TargetMold({ finishedCard }: TargetMoldProps) {
   return (
     <div
@@ -75,26 +65,10 @@ export function TargetMold({ finishedCard }: TargetMoldProps) {
             data-gold-bar
             className="absolute inset-0 overflow-hidden rounded-[1.6cqw]"
           >
-            {goldHalves.map(({ side, edgeClassName }) => (
-              <span
-                key={side}
-                className={cn(
-                  "absolute inset-y-0 w-[50.5%] overflow-hidden",
-                  edgeClassName,
-                )}
-              >
-                <span
-                  data-gold-half={side}
-                  className={cn("absolute inset-y-0", edgeClassName)}
-                  style={{ width: `${width}cqw` }}
-                >
-                  <MetalBarShape size={make24MoldRect} tone="gold" />
-                  <span data-gold-molten className="absolute inset-0 opacity-0">
-                    <MetalBarShape size={make24MoldRect} tone="molten" />
-                  </span>
-                </span>
-              </span>
-            ))}
+            <StretchingMetalBar
+              size={make24MoldRect}
+              tones={["gold", "molten"]}
+            />
             <span data-gold-sheen className="absolute inset-0 origin-left">
               <MetalBarSheen size={make24MoldRect} />
             </span>
