@@ -2,10 +2,8 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import type { Make24Selection } from "@/games/make-24/play/selection";
 import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
-import {
-  listMake24PoolProblemIds,
-  toMake24PooledProblem,
-} from "@/games/make-24/problem/problem-pool";
+import { toMake24PooledProblem } from "@/games/make-24/problem/problem-pool";
+import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
 import {
   combineMake24SessionCards,
@@ -14,6 +12,12 @@ import {
 } from "@/games/make-24/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
+import { createProblemSeed } from "@/games/problem-seed";
+
+vi.mock("@/games/problem-seed", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
+  createProblemSeed: vi.fn(),
+}));
 
 type HookResult = { current: ReturnType<typeof useMake24Play> };
 
@@ -22,6 +26,7 @@ const { createPlayState } = _private;
 const pooled = toMake24PooledProblem([2, 5, 7, 10]);
 const problemId = createProblemId(pooled.identity);
 const startedAt = 1_000;
+const initialSeed = "use-make-24-play";
 
 function createSessionAfter(
   combinations: readonly Make24Combination[],
@@ -65,6 +70,7 @@ function readValues({ cards }: HookResult["current"]) {
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
+  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useMake24Play", () => {
@@ -72,14 +78,15 @@ describe("useMake24Play", () => {
     let result: HookResult;
 
     beforeEach(() => {
+      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
       ({ result } = renderHook(() => useMake24Play("3")));
     });
 
-    test("その難易度の問題集の問題を、何も選んでいない4枚の札で始めること", () => {
+    test("seed で問題集から選んだ問題を、何も選んでいない4枚の札で始めること", () => {
       const { problemIdentity, cards, selection, progress } = result.current;
 
-      expect(listMake24PoolProblemIds("3")).toContain(
-        createProblemId(problemIdentity),
+      expect(problemIdentity).toEqual(
+        selectMake24ProblemForDifficulty("3", initialSeed).identity,
       );
       expect(cards.every((card) => card !== null)).toBe(true);
       expect(selection).toBeNull();
