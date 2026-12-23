@@ -79,6 +79,18 @@ describe("NumberSnakeNumberPad", () => {
         expect(onSelectNumber).toHaveBeenCalledExactlyOnceWith(expected);
       },
     );
+
+    test("修飾キーを添えた矢印は、ブラウザに任せて選ばないこと", () => {
+      renderPad(false);
+
+      const handledByBrowser = fireEvent.keyDown(
+        screen.getByRole("button", { pressed: true }),
+        { key: "ArrowLeft", altKey: true },
+      );
+
+      expect(handledByBrowser).toBe(true);
+      expect(onSelectNumber).not.toHaveBeenCalled();
+    });
   });
 
   describe("操作を受け付けない場合", () => {

@@ -12,7 +12,9 @@ import {
   type NumberSnakeBoard,
   type NumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
+import { hasModifierKey } from "@/games/number-snake/ui/board/keyboard-input";
 import { NumberSnakeBead } from "@/games/number-snake/ui/NumberSnakeBead";
+import { getNumberPadScrollLeft } from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
 import { numberSnakeToneStyle } from "@/games/number-snake/ui/number-snake-tone";
 import { cn } from "@/lib/utils";
 
@@ -56,25 +58,36 @@ export function NumberSnakeNumberPad({
   const { getTapHandlers } = useTouchTap();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef(new Map<number, HTMLButtonElement>());
+  const shownNumbersRef = useRef<NumberSnakeNumbers | null>(null);
   const beside = placement === "beside-on-wide";
   const unplacedNumbers = listUnplacedNumberSnakeNumbers(numbers);
   const unplaced = new Set(unplacedNumbers);
 
-  // 並びから数字が抜けた後の位置に合わせるので、選んだ数字だけでなく並びが変わったときも送る。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 送る位置は描いた後のボタンの位置から測る
   useLayoutEffect(() => {
+    const numbersChanged = shownNumbersRef.current !== numbers;
+    shownNumbersRef.current = numbers;
     const scroller = scrollerRef.current;
     const selected =
       selectedNumber === null ? null : buttonRefs.current.get(selectedNumber);
     if (scroller && selected) {
-      scroller.scrollLeft =
-        selected.offsetLeft - (scroller.clientWidth - selected.offsetWidth) / 2;
+      scroller.scrollLeft = getNumberPadScrollLeft({
+        scrollLeft: scroller.scrollLeft,
+        viewWidth: scroller.clientWidth,
+        numberLeft: selected.offsetLeft,
+        numberWidth: selected.offsetWidth,
+        numbersChanged,
+      });
     }
   }, [selectedNumber, numbers]);
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
     const step = numberSteps[event.key];
-    if (interactionDisabled || step === undefined || selectedNumber === null) {
+    if (
+      interactionDisabled ||
+      step === undefined ||
+      selectedNumber === null ||
+      hasModifierKey(event)
+    ) {
       return;
     }
     event.preventDefault();
