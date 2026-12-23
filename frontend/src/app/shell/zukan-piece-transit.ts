@@ -1,3 +1,8 @@
+import {
+  holdZukanPieceOver,
+  isZukanPieceHeldOver,
+  takeHeldZukanPiece,
+} from "@/features/zukan/ui/zukan-held-piece";
 import { drawZukanPieceSvgContent } from "@/features/zukan/ui/zukan-piece-material";
 import {
   findZukanPieceShape,
@@ -24,6 +29,7 @@ const SQUARE_DRAW_WAIT_MS = 900;
 const LAND_EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
 const LIFT_PX = 18;
 const LIFT_SCALE = 0.16;
+const LIFTED_SHADOW = { dropPx: 16, blurPx: 9, opacity: 0.22 } as const;
 const PRESS_SCALE = 0.88;
 const SQUARE_SETTLE_WAIT_MS = 400;
 /** 前回からの変化を見せる演出が始まらなかったときに、はめたピースを残さないための上限。 */
@@ -46,6 +52,7 @@ type Landing = { x: number; y: number; width: number };
 
 type CarriedPiece = {
   layer: SVGSVGElement;
+  shadow: SVGSVGElement | null;
   place: SheetPlace | null;
   centerX: number;
   centerY: number;
@@ -79,6 +86,7 @@ function dropCarried(): void {
   if (carried !== null) {
     for (const animation of carried.layer.getAnimations()) animation.cancel();
     carried.layer.remove();
+    carried.shadow?.remove();
   }
   carried = null;
   document.documentElement.removeAttribute(CARRIES_TO_FRAME_ATTRIBUTE);
@@ -114,6 +122,7 @@ function liftResultPiece(): CarriedPiece | null {
     .dataset;
   carried = {
     layer,
+    shadow: null,
     place:
       sheetGameId !== undefined &&
       sheetDifficulty !== undefined &&
@@ -135,12 +144,13 @@ function awaitsChangeStamp(square: HTMLElement): boolean {
   return square.dataset.changeStage === "waiting";
 }
 
-/** 変化を見せる演出が押し始めるまでマスは前の姿なので、押す姿と置いたピースを同じ場所で引き継げるよう待つ。 */
+/** 変化を押す演出が運んだピースを引き取るまで待ち、演出が始まらないか飛ばされたときは、ここで片付ける。 */
 async function releaseOntoSquare(
-  layer: SVGSVGElement,
+  { layer, shadow }: CarriedPiece,
   square: HTMLElement,
 ): Promise<void> {
   const deadline = performance.now() + SQUARE_COLOR_WAIT_MS;
+  const wasHeld = isZukanPieceHeldOver(square);
   while (
     layer.isConnected &&
     square.isConnected &&
@@ -150,6 +160,9 @@ async function releaseOntoSquare(
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
   if (!layer.isConnected) return;
+  const isTaken = wasHeld && takeHeldZukanPiece(square) === null;
+  if (isTaken) return;
+  shadow?.remove();
   await settled(
     layer.animate([{ opacity: 0 }], {
       duration: ZUKAN_PIECE_TRANSIT_DURATION_MS.settle,
@@ -213,15 +226,18 @@ function flightTo(
 /** 詳細表示や変化を見せる演出で台紙がスクロールするので、置いた後もピースをマスから離さない。 */
 function followLanding(
   layer: SVGSVGElement,
+  shadow: SVGSVGElement,
   readLanding: () => Landing,
 ): Landing {
   const start = readLanding();
   function follow() {
     if (!layer.isConnected) return;
     const { x, y, width } = readLanding();
+    const translate = `${x - start.x}px ${y - start.y}px`;
     // 描き直しで運ぶ先が外れている間は、最後の位置に置いておく。
-    if (width > 0) {
-      layer.style.translate = `${x - start.x}px ${y - start.y}px`;
+    if (width > 0 && layer.style.translate !== translate) {
+      layer.style.translate = translate;
+      shadow.style.translate = translate;
     }
     requestAnimationFrame(follow);
   }
@@ -249,6 +265,25 @@ async function pressIntoSheet(
   );
 }
 
+/** 変化を押す演出が待っているマスで、運んだピースを浮かせて待たせる大きさ。演出が無ければ 1。 */
+function findHeldScale(square: HTMLElement): number {
+  return awaitsChangeStamp(square) ? Number(square.dataset.changeLift ?? 1) : 1;
+}
+
+/** 影を毎コマぼかし直すと運ぶ動きが途切れるので、ぼかした影を1枚用意し、ピースの下で一緒に運ぶ。 */
+function castFlightShadow(layer: SVGSVGElement): SVGSVGElement {
+  const shadow = layer.cloneNode(false) as SVGSVGElement;
+  delete shadow.dataset.zukanCarriedPiece;
+  const path = layer.querySelector("clipPath > path")?.getAttribute("d");
+  shadow.innerHTML = path ? `<path d="${path}" fill="#000"/>` : "";
+  Object.assign(shadow.style, {
+    filter: `blur(${LIFTED_SHADOW.blurPx}px)`,
+    opacity: "0",
+  });
+  layer.before(shadow);
+  return shadow;
+}
+
 /** 台紙が描き直されても運ぶ動きを止めないよう、描画と別に進む動きにする。 */
 async function flyToLanding(
   layer: SVGSVGElement,
@@ -256,35 +291,69 @@ async function flyToLanding(
   fromX: number,
   fromY: number,
   size: number,
+  holdOver?: HTMLElement,
 ): Promise<void> {
   await landingSettled(layer, readLanding);
   if (!layer.isConnected) return;
-  const landing = followLanding(layer, readLanding);
-  const { dx, dy, scale } = flightTo(landing, fromX, fromY, size);
-  const lifted = (1 + scale) / 2 + LIFT_SCALE;
+  const shadow = castFlightShadow(layer);
+  if (carried?.layer === layer) carried.shadow = shadow;
+  const landing = followLanding(layer, shadow, readLanding);
+  const heldScale = holdOver === undefined ? 1 : findHeldScale(holdOver);
+  const isHeld = heldScale > 1;
+  const { dx, dy, scale: landedScale } = flightTo(landing, fromX, fromY, size);
+  const scale = landedScale * heldScale;
+  const lifted = (1 + scale) / 2 + (isHeld ? 0 : LIFT_SCALE);
+  const timing: KeyframeAnimationOptions = {
+    duration: ZUKAN_PIECE_TRANSIT_DURATION_MS.land,
+    easing: LAND_EASING,
+    fill: "forwards",
+  };
   const flight = layer.animate(
     [
-      {
-        transform: "translate(0, 0) scale(1)",
-        filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.16))",
-      },
+      { transform: "translate(0, 0) scale(1)" },
       {
         transform: `translate(${dx / 2}px, ${dy / 2 - LIFT_PX}px) scale(${lifted})`,
-        filter: "drop-shadow(0 16px 14px rgb(0 0 0 / 0.22))",
+      },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+    ],
+    timing,
+  );
+  shadow.animate(
+    [
+      { transform: "translate(0, 0) scale(1)", opacity: 0 },
+      {
+        transform: `translate(${dx / 2}px, ${dy / 2 - LIFT_PX + LIFTED_SHADOW.dropPx}px) scale(${lifted})`,
+        opacity: LIFTED_SHADOW.opacity,
       },
       {
-        transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
-        filter: "drop-shadow(0 0 0 rgb(0 0 0 / 0))",
+        transform: `translate(${dx}px, ${dy + (isHeld ? LIFTED_SHADOW.dropPx : 0)}px) scale(${scale})`,
+        opacity: isHeld ? LIFTED_SHADOW.opacity : 0,
       },
     ],
-    {
-      duration: ZUKAN_PIECE_TRANSIT_DURATION_MS.land,
-      easing: LAND_EASING,
-      fill: "forwards",
-    },
+    timing,
   );
   await settled(flight);
-  if (!layer.isConnected) return;
+  if (!layer.isConnected) {
+    shadow.remove();
+    return;
+  }
+  if (isHeld && holdOver !== undefined) {
+    // 一度マスに着けてから押す演出で浮かせ直すと、はまった動きが巻き戻って見えるので、浮かせたまま渡す。
+    holdZukanPieceOver(holdOver, {
+      fallTo(fallenScale, { duration, easing }) {
+        const landed = `translate(${dx}px, ${dy}px) scale(${landedScale * fallenScale})`;
+        const falling = { duration, easing, fill: "forwards" } as const;
+        shadow.animate([{ transform: landed, opacity: 0 }], falling);
+        return layer.animate([{ transform: landed }], falling);
+      },
+      letGo() {
+        shadow.remove();
+        layer.remove();
+      },
+    });
+    return;
+  }
+  shadow.remove();
   const landedTransform = `translate(${dx}px, ${dy}px)`;
   layer.style.transform = `${landedTransform} scale(${scale})`;
   flight.cancel();
@@ -312,8 +381,9 @@ async function landPiece(): Promise<void> {
     centerX,
     centerY,
     size,
+    square,
   );
-  if (carried === piece) void releaseOntoSquare(layer, square);
+  if (carried === piece) void releaseOntoSquare(piece, square);
 }
 
 function reshapeCarried(layer: SVGSVGElement, shape: string): void {
@@ -512,10 +582,8 @@ function pointSettleAtResultPiece(): void {
   }
   pointScreenPieceAt(
     emblem,
-    getZukanSolvedPiecePath(
-      emblem.querySelector<SVGElement>(RESULT_PIECE_SELECTOR)?.dataset
-        .sheetProblemId,
-    ),
+    emblem.querySelector<SVGElement>(RESULT_PIECE_SELECTOR)?.dataset
+      .piecePath ?? getZukanSolvedPiecePath(undefined),
   );
 }
 

@@ -309,6 +309,20 @@ describe("パズルの選択", () => {
   });
 });
 
+describe("中央の額にフォーカスがある場合", () => {
+  beforeEach(() => {
+    renderGallery();
+    (getCarousel().children[middleLapStart] as HTMLElement).focus();
+  });
+
+  test("矢印キーで送ると、続けて押した Enter で開けるよう、中央に来た額へフォーカスを移すこと", () => {
+    const carousel = getCarousel();
+    fireEvent.keyDown(carousel, { key: "ArrowRight" });
+
+    expect(document.activeElement).toBe(carousel.children[middleLapStart + 1]);
+  });
+});
+
 describe("候補が1件の場合", () => {
   beforeEach(() => {
     render(

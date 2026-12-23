@@ -1,5 +1,3 @@
-import type { ZukanPieceShape } from "@/features/zukan/ui/zukan-piece-shape";
-
 export const ZUKAN_PIECE_MATERIAL = {
   /** 画面の右を x、下を y、手前を z とする。 */
   lightDirection: { x: -0.42, y: -0.66, z: 0.62 },
@@ -118,12 +116,6 @@ export const ZUKAN_SHEET_MATERIAL = {
   pieceShadows: readonly { color: string; offset: Point }[];
   pieceSeam: ZukanSheetLine;
 };
-
-export const ZUKAN_SHEET_PIECE_LIGHT_ID = "zukan-sheet-piece-light";
-
-export function getZukanSheetPieceClipId(shape: ZukanPieceShape): string {
-  return `zukan-sheet-piece-clip-${shape.replaceAll(",", "_")}`;
-}
 
 function escapeAttribute(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");

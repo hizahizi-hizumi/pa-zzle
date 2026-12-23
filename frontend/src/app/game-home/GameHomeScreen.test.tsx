@@ -19,6 +19,7 @@ import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusOrder,
 } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
+import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
 import type {
   GameZukan,
   ZukanDifficultySection,
@@ -36,6 +37,16 @@ import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
 import { nanpurePlayRecordDisplay } from "@/games/nanpure/ui/play-record-display";
 import type { ProblemId } from "@/games/problem-id";
+import { afterScreenTransition } from "@/lib/screen-transition";
+
+vi.mock("@/lib/screen-transition", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@/lib/screen-transition")>();
+  return {
+    ...original,
+    afterScreenTransition: vi.fn(original.afterScreenTransition),
+  };
+});
 
 function createUntouchedProblems(
   difficulty: DifficultyLevel,
@@ -523,7 +534,6 @@ describe("GameHomeScreen", () => {
       const levelThreePaths = readLevelMosaicPaths("レベル 3");
 
       expect(mosaicCounts).toEqual([1, 1, 1, 1, 1]);
-      // jsdom は台紙の列を1列と数えるので、縮図も1列に並ぶ。
       expect(levelOnePaths).toEqual({
         untouched: "M0,0h3v1h-3z",
       });
@@ -927,7 +937,6 @@ describe("GameHomeScreen", () => {
     describe("詳細を台紙に重ねる幅で、マスを選んだ場合", () => {
       const detailHeight = 140;
       const playRandomRowHeight = 44;
-      const playRandomRowCoverHeight = playRandomRowHeight + 8;
 
       beforeEach(() => {
         const playRandomRow = screen.getByRole("button", {
@@ -940,7 +949,6 @@ describe("GameHomeScreen", () => {
           configurable: true,
           value: playRandomRowHeight,
         });
-        playRandomRow.style.marginTop = "8px";
         vi.stubGlobal(
           "matchMedia",
           vi.fn(
@@ -970,9 +978,7 @@ describe("GameHomeScreen", () => {
           (context as Element).getAttribute("aria-label"),
         );
 
-        expect(coveredBottom).toBe(
-          `${detailHeight - playRandomRowCoverHeight}px`,
-        );
+        expect(coveredBottom).toBe(`${detailHeight - playRandomRowHeight}px`);
         expect(scrolledSquares).toEqual(["No.0008 レベル 3 未挑戦"]);
         expect(scrollIntoView).toHaveBeenCalledWith({
           block: "nearest",
@@ -980,9 +986,30 @@ describe("GameHomeScreen", () => {
         });
       });
 
+      describe("ランダムに遊ぶの行が台紙より上にある場合", () => {
+        beforeEach(() => {
+          const playRandomRow = screen.getByRole("button", {
+            name: "ランダムに遊ぶ",
+          }).parentElement as HTMLElement;
+          vi.spyOn(playRandomRow, "getBoundingClientRect").mockReturnValue(
+            new DOMRect(0, -playRandomRowHeight, 100, playRandomRowHeight),
+          );
+          resizeObservedElements(detailHeight);
+        });
+
+        test("台紙の下端に、詳細の高さと同じスクロール余白を取ること", () => {
+          const coveredBottom =
+            getSheetScroller("レベル 3の問題").style.getPropertyValue(
+              "--covered-bottom",
+            );
+
+          expect(coveredBottom).toBe(`${detailHeight}px`);
+        });
+      });
+
       describe("詳細がランダムに遊ぶの行より低い場合", () => {
         beforeEach(() => {
-          resizeObservedElements(playRandomRowCoverHeight - 10);
+          resizeObservedElements(playRandomRowHeight - 10);
         });
 
         test("台紙の下端にスクロール余白を取らないこと", () => {
@@ -1712,6 +1739,32 @@ describe("GameHomeScreen", () => {
       });
     });
 
+    describe("運ばれてきたピースが、最初に変化したマスの上で待っている場合", () => {
+      beforeEach(() => {
+        let startStamps = () => {};
+        vi.mocked(afterScreenTransition).mockImplementationOnce((onEnd) => {
+          startStamps = onEnd;
+          return () => {};
+        });
+        renderScreen(changedZukan, changes);
+        const [square] = within(getSheet("レベル 3の問題")).getAllByRole(
+          "button",
+        );
+        holdZukanPieceOver(square as HTMLElement, {
+          fallTo: () => square?.animate([], {}) as Animation,
+          letGo: () => {},
+        });
+        act(() => startStamps());
+      });
+
+      test("前の姿を見せる間を置かずに、最初のマスを押すこと", async () => {
+        await advanceStamps(20);
+        const stages = getChangeStages("レベル 3の問題");
+
+        expect(stages).toEqual(["landed", null, "waiting", null]);
+      });
+    });
+
     describe("動きを減らさない設定の場合", () => {
       beforeEach(() => {
         renderScreen(changedZukan, changes);
@@ -2241,6 +2294,51 @@ describe("GameHomeScreen", () => {
       });
     });
 
+    describe("選んでおいた問題が見えない所にあり、押している途中の場合", () => {
+      beforeEach(async () => {
+        renderScreen(changedZukan, changes, "p-c");
+        const scroller = getSheetScroller("レベル 3の問題");
+        Object.defineProperties(scroller, {
+          scrollHeight: { configurable: true, value: 2000 },
+          clientHeight: { configurable: true, value: 300 },
+        });
+        vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(0, 0, 100, 300),
+        );
+        vi.spyOn(
+          getSquare("レベル 3の問題", "No.0007"),
+          "getBoundingClientRect",
+        ).mockImplementation(
+          () => new DOMRect(0, 800 - scroller.scrollTop, 40, 40),
+        );
+        await advanceStamps(400);
+      });
+
+      test("押し終えると、その問題が見える所まで台紙を送ること", async () => {
+        const scroller = getSheetScroller("レベル 3の問題");
+        await finishStamps();
+        await vi.waitFor(() => {
+          if (onLevelChangesShown.mock.calls.length === 0) {
+            throw new Error("押し終えていない");
+          }
+        });
+        const { scrollTop } = scroller;
+
+        expect(scrollTop).toBeGreaterThanOrEqual(540);
+        expect(scrollTop).toBeLessThanOrEqual(800);
+      });
+
+      test("タップして飛ばすと、その問題が見える所まで台紙を送ること", () => {
+        const scroller = getSheetScroller("レベル 3の問題");
+
+        tap(scroller, { x: 10, y: 10 });
+        const { scrollTop } = scroller;
+
+        expect(scrollTop).toBeGreaterThanOrEqual(540);
+        expect(scrollTop).toBeLessThanOrEqual(800);
+      });
+    });
+
     describe("選んでおく問題を渡し、押している途中の場合", () => {
       beforeEach(async () => {
         renderScreen(changedZukan, changes, "p-c");
@@ -2258,6 +2356,29 @@ describe("GameHomeScreen", () => {
         await finishStamps();
 
         expect(getDetail().textContent).toMatch(/^No\.0007/);
+      });
+
+      describe("台紙に触れたまま押し終えた場合", () => {
+        beforeEach(async () => {
+          fireEvent.pointerDown(getSheet("レベル 3の問題"), {
+            pointerId: 1,
+            clientX: 10,
+            clientY: 200,
+          });
+          await finishStamps();
+        });
+
+        test("離すまで、見せ終えたと知らせないこと", () => {
+          const callsWhileTouching = onLevelChangesShown.mock.calls.length;
+          fireEvent.pointerUp(getSheet("レベル 3の問題"), {
+            pointerId: 1,
+            clientX: 10,
+            clientY: 120,
+          });
+          const callsAfterRelease = onLevelChangesShown.mock.calls.length;
+
+          expect([callsWhileTouching, callsAfterRelease]).toEqual([0, 1]);
+        });
       });
 
       test("別のマスをタップして飛ばすと、そのマスを選ばずに、選んでおいた問題の詳細を出すこと", () => {
@@ -2316,7 +2437,7 @@ describe("GameHomeScreen", () => {
           );
 
         expect(detail).toBeNull();
-        expect(coveredBottom).toBe("80px");
+        expect(coveredBottom).toBe("72px");
       });
     });
 
@@ -2514,5 +2635,33 @@ describe("listPendingChanges", () => {
     const pending = listPendingChanges(undefined, stages);
 
     expect(pending.size).toBe(0);
+  });
+});
+
+describe("listChangeIndices", () => {
+  const { listChangeIndices } = _private;
+  const change: ZukanProblemChange = {
+    kind: "newly-solved",
+    previousStatus: "untouched",
+  };
+  const changes = new Map([
+    ["p-a", change],
+    ["p-c", change],
+  ]);
+
+  describe("選んで開いた問題に変化がある場合", () => {
+    test("その問題を先頭に、残りを番号の順に並べること", () => {
+      const indices = listChangeIndices(levelThreeProblems, changes, "p-c");
+
+      expect(indices).toEqual([2, 0]);
+    });
+  });
+
+  describe("選んで開いた問題に変化が無い場合", () => {
+    test("番号の順に並べること", () => {
+      const indices = listChangeIndices(levelThreeProblems, changes, "p-b");
+
+      expect(indices).toEqual([0, 2]);
+    });
   });
 });

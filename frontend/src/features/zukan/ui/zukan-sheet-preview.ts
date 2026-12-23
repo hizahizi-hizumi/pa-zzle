@@ -61,11 +61,11 @@ export function readZukanSheetColors(
   return colors;
 }
 
-// 形は辺の組み合わせの数しかないので、同じ形には作り置いた図形を返す。
 type DrawablePiece = {
   outline: Path2D;
   layers: readonly { layer: ZukanPieceLayer; path: Path2D }[];
 };
+// 形は辺の組み合わせの数しかないので、同じ形には作り置いた図形を返す。
 const drawablePieces = new Map<ZukanPieceShape, DrawablePiece>();
 
 function findDrawablePiece(shape: ZukanPieceShape): DrawablePiece {
@@ -181,43 +181,50 @@ function listPiecesInArea(
   return positions;
 }
 
-/** 影と辺の重なり方をゲームのホームの台紙と揃えるため、同じ番号順にマスを1つずつ描く。地は塗らず、置く側に任せる。 */
-export function paintZukanSheet(
+/** 絞り込みで2つに分けた台紙の片方が、分ける前の並びで占める位置。ピースの形はこの位置で決まる。 */
+export type ZukanSheetPlacement = {
+  offset: number;
+  matchedCount: number;
+  problemCount: number;
+};
+
+export type ZukanSheetDrawing = Pick<
+  ZukanSheetPreview,
+  "statuses" | "columnCount"
+> & { placement?: ZukanSheetPlacement };
+
+/** 影と辺の重なり方を揃えるため、番号順にマスを1つずつ描く。 */
+function paintPieces(
   context: SheetContext,
-  preview: Pick<ZukanSheetPreview, "statuses" | "columnCount">,
+  { statuses, columnCount, placement }: ZukanSheetDrawing,
   area: ZukanSheetArea,
-  colors: ZukanSheetColors = readZukanSheetColors(preview.statuses),
-  rows?: { start: number; end: number },
+  colors: ZukanSheetColors,
+  positions: readonly number[],
 ): void {
-  const { statuses, columnCount } = preview;
   const { width, height } = context.canvas;
-  const problemCount = statuses.length;
+  const { offset, matchedCount, problemCount }: ZukanSheetPlacement =
+    placement ?? {
+      offset: 0,
+      matchedCount: statuses.length,
+      problemCount: statuses.length,
+    };
   const light = createPieceLight(context);
   context.save();
   context.setTransform(width / area.width, 0, 0, height / area.height, 0, 0);
   context.lineJoin = "round";
-  const placedPieces = listPiecesInArea(problemCount, columnCount, area)
-    .map((position) => ({
-      position,
-      x: (position % columnCount) - area.left,
-      y: Math.floor(position / columnCount) - area.top,
-      status: statuses[position] ?? "untouched",
-    }))
-    .filter(({ position }) => {
-      const row = Math.floor(position / columnCount);
-      return rows === undefined || (row >= rows.start && row < rows.end);
-    })
-    .map((placed) => ({
-      ...placed,
-      piece: findDrawablePiece(
-        findZukanPieceShape(
-          placed.position,
-          problemCount,
-          problemCount,
-          columnCount,
-        ),
+  const placedPieces = positions.map((position) => ({
+    x: (position % columnCount) - area.left,
+    y: Math.floor(position / columnCount) - area.top,
+    status: statuses[position] ?? "untouched",
+    piece: findDrawablePiece(
+      findZukanPieceShape(
+        position + offset,
+        matchedCount,
+        problemCount,
+        columnCount,
       ),
-    }));
+    ),
+  }));
 
   // 影は右下へ落ち、後に描くピースに隠れるので、先にまとめて塗っても1枚ずつ塗ったのと同じ絵になる。
   const solvedOutlines = new Path2D();
@@ -244,14 +251,48 @@ export function paintZukanSheet(
   context.restore();
 }
 
+/** 地は塗らず、置く側に任せる。 */
+function paintZukanSheet(
+  context: SheetContext,
+  drawing: ZukanSheetDrawing,
+  area: ZukanSheetArea,
+  colors: ZukanSheetColors,
+): void {
+  const { statuses, columnCount } = drawing;
+  const positions = listPiecesInArea(statuses.length, columnCount, area);
+  paintPieces(context, drawing, area, colors, positions);
+}
+
+const MAX_PIXEL_RATIO = 3;
+
+export function readZukanSheetPixelRatio(): number {
+  return Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+}
+
+const MAX_CANVAS_PIXELS = 8_000_000;
+const MAX_CANVAS_SIDE_PX = 8192;
+
+/** キャンバスが持つ画素を抑えるため、1枚の画素の数と辺の長さの上限に細かさを収める。 */
+export function limitZukanSheetPixelRatio(
+  ratio: number,
+  width: number,
+  height: number,
+): number {
+  return Math.min(
+    ratio,
+    Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
+    MAX_CANVAS_SIDE_PX / Math.max(width, height),
+  );
+}
+
 /** Worker に渡すため、構造化複製できる値だけで持つ。 */
-export type ZukanSheetRasterRequest = {
-  statuses: readonly ZukanProblemStatus[];
-  columnCount: number;
+export type ZukanSheetRasterRequest = ZukanSheetDrawing & {
   area: ZukanSheetArea;
   widthPx: number;
   heightPx: number;
   colors: ZukanSheetColors;
+  /** 省くと地を塗らず、置く側に任せる。 */
+  groundColor?: string;
 };
 
 export async function encodeZukanSheet(
@@ -279,24 +320,68 @@ export async function encodeZukanSheet(
   return blob;
 }
 
-type RasterReply = { id: number; blob: Blob | null };
+/** 描いた画素を、写さずに渡せる形で返す。 */
+export function drawZukanSheetBitmap(
+  request: ZukanSheetRasterRequest,
+): ImageBitmap | null {
+  if (typeof OffscreenCanvas !== "function") return null;
+  const canvas = new OffscreenCanvas(request.widthPx, request.heightPx);
+  const context = canvas.getContext("2d");
+  if (context === null) return null;
+  if (request.groundColor !== undefined) {
+    context.fillStyle = request.groundColor;
+    context.fillRect(0, 0, request.widthPx, request.heightPx);
+  }
+  paintZukanSheet(context, request, request.area, request.colors);
+  return canvas.transferToImageBitmap();
+}
+
+/**
+ * 台紙の絵をキャンバスに見せる。
+ * 直に描いたキャンバスは、止まっていても画面を動かすたびに画素を送り直して動きを途切れさせるので、描き終えた画像を渡すだけにする。
+ */
+export function showZukanSheetBitmap(
+  canvas: HTMLCanvasElement,
+  picture: ImageBitmap,
+): void {
+  const { width, height } = picture;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  canvas.getContext("bitmaprenderer")?.transferFromImageBitmap(picture);
+}
+
+export type ZukanSheetRasterJob = {
+  id: number;
+  request: ZukanSheetRasterRequest;
+  output: "png" | "bitmap";
+};
+export type ZukanSheetRasterReply = {
+  id: number;
+  picture: Blob | ImageBitmap | null;
+};
 
 const MAX_RASTER_WORKER_COUNT = 3;
 
 let rasterWorkers: Worker[] | null | undefined;
 let nextRequestId = 0;
-const pendingReplies = new Map<number, (blob: Blob | null) => void>();
+const pendingReplies = new Map<
+  number,
+  (picture: ZukanSheetRasterReply["picture"]) => void
+>();
 
 function startRasterWorker(): Worker {
   const worker = new Worker(
     new URL("./zukan-sheet-raster-worker.ts", import.meta.url),
     { type: "module" },
   );
-  worker.addEventListener("message", (event: MessageEvent<RasterReply>) => {
-    const { id, blob } = event.data;
-    pendingReplies.get(id)?.(blob);
-    pendingReplies.delete(id);
-  });
+  worker.addEventListener(
+    "message",
+    (event: MessageEvent<ZukanSheetRasterReply>) => {
+      const { id, picture } = event.data;
+      pendingReplies.get(id)?.(picture);
+      pendingReplies.delete(id);
+    },
+  );
   worker.addEventListener("error", () => {
     stopRasterWorkers();
   });
@@ -328,16 +413,53 @@ function findRasterWorkers(): Worker[] | null {
   return rasterWorkers;
 }
 
-function encodeInWorker(
+function requestInWorker(
   workers: readonly Worker[],
   request: ZukanSheetRasterRequest,
-): Promise<Blob | null> {
+  output: ZukanSheetRasterJob["output"],
+): Promise<ZukanSheetRasterReply["picture"]> {
   const id = nextRequestId++;
   return new Promise((resolve) => {
     pendingReplies.set(id, resolve);
+    const job: ZukanSheetRasterJob = { id, request, output };
     // 全ゲームの絵を早く揃えるため、複数の Worker に分けて描く。
-    workers[id % workers.length]?.postMessage({ id, request });
+    workers[id % workers.length]?.postMessage(job);
   });
+}
+
+export type ZukanSheetPreparation = {
+  /** まだ渡していない画像を、待たずにその場で描いて渡す。 */
+  finish: () => void;
+  cancel: () => void;
+};
+
+/**
+ * 台紙を描いた画像を用意して `onReady` に渡す。画面の動きを途切れさせないよう Worker で描き、使えなければその場で描く。
+ */
+export function prepareZukanSheetBitmap(
+  request: ZukanSheetRasterRequest,
+  onReady: (picture: ImageBitmap) => void,
+): ZukanSheetPreparation {
+  let isWaiting = true;
+  function receive(picture: ZukanSheetRasterReply["picture"]) {
+    const bitmap = picture instanceof Blob ? null : picture;
+    if (!isWaiting) {
+      bitmap?.close();
+      return;
+    }
+    isWaiting = false;
+    const ready = bitmap ?? drawZukanSheetBitmap(request);
+    if (ready !== null) onReady(ready);
+  }
+  const workers = findRasterWorkers();
+  if (workers === null) receive(null);
+  else void requestInWorker(workers, request, "bitmap").then(receive);
+  return {
+    finish: () => receive(null),
+    cancel() {
+      isWaiting = false;
+    },
+  };
 }
 
 export type ZukanSheetPicture = {
@@ -361,7 +483,9 @@ export async function rasterizeZukanSheet(
     colors: readZukanSheetColors(preview.statuses),
   };
   const workers = findRasterWorkers();
-  let blob = workers === null ? null : await encodeInWorker(workers, request);
+  const encoded =
+    workers === null ? null : await requestInWorker(workers, request, "png");
+  let blob = encoded instanceof Blob ? encoded : null;
   if (blob === null) {
     stopRasterWorkers();
     blob = await new Promise<Blob | null>((resolve) =>

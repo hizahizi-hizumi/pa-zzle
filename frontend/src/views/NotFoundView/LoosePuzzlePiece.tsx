@@ -104,7 +104,7 @@ export function LoosePuzzlePiece({
           d={path}
           className={
             piece.isPlaced
-              ? "fill-[#e4e8ea]"
+              ? "fill-sheet-board"
               : "fill-[#f8f8f6] drop-shadow-[2px_4px_4px_rgb(25_34_42/0.3)]"
           }
         />

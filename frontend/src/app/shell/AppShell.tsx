@@ -32,7 +32,7 @@ export function AppShell({
   return (
     <div
       data-browser-surface={hasContentGround ? undefined : "self"}
-      className={`flex min-h-dvh flex-col font-ui ${hasContentGround ? "" : "bg-brand"}`}
+      className={`flex min-h-dvh flex-col font-ui ${hasContentGround ? "" : "bg-brand [--muted-foreground:var(--brand-muted-foreground)]"}`}
     >
       {hasContentGround ? (
         <BrandIdentityHeader linkToHome />

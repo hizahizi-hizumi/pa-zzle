@@ -32,7 +32,7 @@ const zukanProblemStatusColorClassNames: Record<ZukanProblemStatus, string> = {
   good: getGameResultStyle("good").fillColorClassName,
   clear: getGameResultStyle("clear").fillColorClassName,
   attempted: "text-[#cdd3d7] dark:text-[oklch(0.36_0_0)]",
-  untouched: "text-[#e4e8ea] dark:text-[oklch(0.23_0_0)]",
+  untouched: "text-sheet-board dark:text-[oklch(0.23_0_0)]",
 };
 
 export function getZukanProblemStatusColorClassName(

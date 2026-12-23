@@ -13,23 +13,18 @@ import {
   useState,
 } from "react";
 import { ZukanProblemSquare } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanProblemSquare";
+import { ZukanSheetBoard } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanSheetBoard";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
-import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanPieceMaterialDefs";
-import {
-  getZukanSheetPieceClipId,
-  ZUKAN_SHEET_MATERIAL,
-  ZUKAN_SHEET_PIECE_LIGHT_ID,
-} from "@/features/zukan/ui/zukan-piece-material";
-import {
-  findZukanPieceShape,
-  getZukanPiecePath,
-  zukanPieceShapes,
-} from "@/features/zukan/ui/zukan-piece-shape";
+import { ZUKAN_SHEET_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
+import { findZukanPieceShape } from "@/features/zukan/ui/zukan-piece-shape";
 import {
   getNarrowZukanSquareSizePx,
   getWideZukanSquareSizePx,
 } from "@/features/zukan/ui/zukan-sheet-layout";
-import type { ZukanProblem } from "@/features/zukan/zukan-collection";
+import type {
+  ZukanProblem,
+  ZukanProblemStatus,
+} from "@/features/zukan/zukan-collection";
 import type { ZukanProblemChange } from "@/features/zukan/zukan-last-viewed";
 import {
   clearOpeningZukanSheetRow,
@@ -50,9 +45,11 @@ type ZukanProblemSheetProps = {
 
   arrangedProblems: readonly ZukanProblem[];
 
+  shownStatusesInNumberOrder: readonly ZukanProblemStatus[];
   matchedCount: number | null;
   numberDigitCount: number;
   selectedProblemId: ProblemId | null;
+  enteringProblemId: ProblemId | null;
 
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined;
 
@@ -65,12 +62,6 @@ type ZukanProblemSheetProps = {
 
   onDeselect: () => void;
 };
-
-// マスごとに切り抜きを持たせないよう、形ごとの切り抜きを台紙に1組だけ置く。
-const sheetPieceClips = zukanPieceShapes.map((shape) => ({
-  id: getZukanSheetPieceClipId(shape),
-  path: getZukanPiecePath(shape),
-}));
 
 type SquareRow = { start: number; length: number };
 
@@ -162,9 +153,11 @@ function ZukanProblemSheetContent({
   difficulty,
   problemsInNumberOrder,
   arrangedProblems,
+  shownStatusesInNumberOrder,
   matchedCount,
   numberDigitCount,
   selectedProblemId,
+  enteringProblemId,
   changes,
   changeStages,
   scrollerRef,
@@ -201,6 +194,48 @@ function ZukanProblemSheetContent({
         ? lastSelectedProblemId
         : (arrangedProblems[0]?.problemId ?? null);
 
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const problemCount = arrangedProblems.length;
+  const frontCount = matchedCount ?? problemCount;
+  const pieceShapes = useMemo(
+    () =>
+      arrangedProblems.map((_, position) =>
+        findZukanPieceShape(position, frontCount, problemCount, columnCount),
+      ),
+    [arrangedProblems, frontCount, problemCount, columnCount],
+  );
+  const arrangedStatuses = useMemo(
+    () =>
+      arrangedProblems.map(
+        ({ problemId }): ZukanProblemStatus =>
+          shownStatusesInNumberOrder[indices.get(problemId) ?? 0] ??
+          "untouched",
+      ),
+    [arrangedProblems, shownStatusesInNumberOrder, indices],
+  );
+  // 条件に当たった問題と当たらなかった問題は、行を改めて並べるので、別々の絵にする。
+  const boards = useMemo(
+    () =>
+      [
+        { offset: 0, end: frontCount },
+        { offset: frontCount, end: problemCount },
+      ]
+        .filter(({ offset, end }) => end > offset)
+        .map(({ offset, end }) => ({
+          statuses: arrangedStatuses.slice(offset, end),
+          offset,
+        })),
+    [arrangedStatuses, frontCount, problemCount],
+  );
+  const placements = useMemo(
+    () => ({
+      front: { offset: 0, matchedCount: frontCount, problemCount },
+      back: { offset: frontCount, matchedCount: frontCount, problemCount },
+    }),
+    [frontCount, problemCount],
+  );
+
   // ピースの形が列数によって変わるため、台紙の実測幅を追う。
   useLayoutEffect(() => {
     const grid = gridRef.current;
@@ -209,8 +244,6 @@ function ZukanProblemSheetContent({
     }
     function updateColumnCount() {
       setColumnCount(countGridColumns(grid));
-      if (grid !== null) {
-      }
     }
     updateColumnCount();
     if (typeof ResizeObserver === "undefined") {
@@ -350,13 +383,6 @@ function ZukanProblemSheetContent({
         aria-hidden="true"
         className="pointer-events-none sticky -top-4 z-10 -mt-4 mb-1 h-3 bg-linear-to-b from-background"
       />
-      {/* Chromium では `display: none` の SVG 内の定義を別の SVG から参照できないため、非表示にしない。 */}
-      <svg aria-hidden="true" className="absolute size-0">
-        <ZukanPieceMaterialDefs
-          lightId={ZUKAN_SHEET_PIECE_LIGHT_ID}
-          clips={sheetPieceClips}
-        />
-      </svg>
       <div
         ref={gridRef}
         data-screen-shared="sheet"
@@ -364,6 +390,21 @@ function ZukanProblemSheetContent({
         aria-label={`${getDifficultyLabel(difficulty)}の問題`}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
+        onPointerOver={(event) => {
+          if (
+            event.pointerType === "mouse" &&
+            window.matchMedia?.("(hover: hover)").matches
+          ) {
+            setHoveredIndex(findSquareIndex(event.target));
+          }
+        }}
+        onPointerLeave={() => setHoveredIndex(null)}
+        onFocus={(event) => {
+          if (event.target.matches(":focus-visible")) {
+            setFocusedIndex(findSquareIndex(event.target));
+          }
+        }}
+        onBlur={() => setFocusedIndex(null)}
         style={
           {
             "--wide-square-size": `${getWideZukanSquareSizePx(problemsInNumberOrder.length)}px`,
@@ -372,8 +413,24 @@ function ZukanProblemSheetContent({
           } as CSSProperties
         }
         // 条件を変えるたびに多くのマスを置き直さないよう、マスは番号の順に置いたまま、当たらなかったマスを CSS の `order` で区切りの後ろへ並べて見せる。
-        className="isolate grid grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
+        className="relative isolate grid will-change-transform grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
       >
+        {drawsSquares &&
+          columnCount > 1 &&
+          boards.map(({ statuses, offset }) => {
+            const isFilteredOut =
+              matchedCount !== null && offset === frontCount;
+            return (
+              <ZukanSheetBoard
+                key={isFilteredOut ? "back" : "front"}
+                difficulty={difficulty}
+                statuses={statuses}
+                columnCount={columnCount}
+                placement={isFilteredOut ? placements.back : placements.front}
+                isFilteredOut={isFilteredOut}
+              />
+            );
+          })}
         {matchedCount === 0 && (
           <p className="col-span-full text-supporting text-muted-foreground">
             条件に当たる問題はありません
@@ -385,15 +442,14 @@ function ZukanProblemSheetContent({
               key={problem.problemId}
               problem={problem}
               index={index}
-              pieceShape={findZukanPieceShape(
-                positions.get(problem.problemId) ?? index,
-                matchedCount ?? arrangedProblems.length,
-                arrangedProblems.length,
-                columnCount,
-              )}
+              pieceShape={
+                pieceShapes[positions.get(problem.problemId) ?? index] ?? ""
+              }
               numberDigitCount={numberDigitCount}
               isTabStop={problem.problemId === tabStopProblemId}
               isSelected={index === selectedIndex}
+              isPointed={index === hoveredIndex || index === focusedIndex}
+              isEnteringPlay={problem.problemId === enteringProblemId}
               isFilteredOut={
                 matchedCount !== null &&
                 (positions.get(problem.problemId) ?? 0) >= matchedCount

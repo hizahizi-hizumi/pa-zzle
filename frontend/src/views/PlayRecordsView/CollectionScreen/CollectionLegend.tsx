@@ -29,9 +29,7 @@ export function CollectionLegend({ counts }: CollectionLegendProps) {
               {counts[level].toLocaleString("ja-JP")}
             </span>
           </div>
-          <span className="text-meta text-muted-foreground capitalize">
-            {level}
-          </span>
+          <span className="text-meta text-muted-foreground">{level}</span>
         </div>
       ))}
     </div>

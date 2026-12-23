@@ -7,6 +7,7 @@ import {
   type ZukanStampEffectLayer,
 } from "@/app/game-home/GameHomeScreen/zukan-stamp-effects";
 import { playZukanStampSound } from "@/app/game-home/GameHomeScreen/zukan-stamp-sound";
+import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
 import type { GameResultLevel } from "@/games/result";
 
 vi.mock("@/app/game-home/GameHomeScreen/zukan-stamp-sound", () => ({
@@ -63,6 +64,7 @@ function renderSheet({ isRaised }: { isRaised: boolean }) {
     </ul>
     <div data-testid="scroller">
       <div data-testid="grid" style="grid-template-columns: 1fr 1fr 1fr">
+        <div data-sheet-board=""></div>
         ${Array.from(
           { length: columnCount * 3 },
           (_, index) =>
@@ -243,6 +245,68 @@ describe("playZukanStamp", () => {
     });
   });
 
+  describe("運ばれてきたピースが上で待っているマスの場合", () => {
+    const stamp: ZukanStamp = { level: "great", isRaised: true };
+    const letGo = vi.fn();
+    let landHeldPiece: () => void;
+    const fallTo = vi.fn(
+      () =>
+        ({
+          finished: new Promise<void>((resolve) => {
+            landHeldPiece = resolve;
+          }),
+          cancel: vi.fn(),
+        }) as unknown as Animation,
+    );
+    let sheet: ReturnType<typeof renderSheet>;
+
+    beforeEach(() => {
+      letGo.mockClear();
+      fallTo.mockClear();
+      sheet = renderSheet({ isRaised: true });
+      layer = createZukanStampEffectLayer(sheet.scroller);
+      holdZukanPieceOver(sheet.square, { fallTo, letGo });
+    });
+
+    test("マスのピースを現れ直させずに、待っていたピースを落とすこと", () => {
+      playZukanStamp(
+        { ...sheet, stamp },
+        { layer, playsSound: true, onLanded, onFinished },
+      );
+      const animated = listAnimatedElements();
+
+      expect(fallTo).toHaveBeenCalledOnce();
+      expect(animated).not.toContain(sheet.parts.face);
+    });
+
+    test("着いたら、待っていたピースを手放して、マスのピースに替えること", async () => {
+      playZukanStamp(
+        { ...sheet, stamp },
+        { layer, playsSound: true, onLanded, onFinished },
+      );
+      landHeldPiece();
+      await Promise.resolve();
+      await Promise.resolve();
+      const animated = listAnimatedElements();
+
+      expect(letGo).toHaveBeenCalledOnce();
+      expect(animated).toContain(sheet.parts.face);
+    });
+
+    test("前の色に戻して見せないこと", () => {
+      playZukanStamp(
+        { ...sheet, stamp },
+        { layer, playsSound: true, onLanded, onFinished },
+      );
+      const previousFade = recorded.find(
+        ({ element }) => element === sheet.parts.previous,
+      );
+      const opacities = previousFade?.keyframes.map(({ opacity }) => opacity);
+
+      expect(opacities).toEqual([0, 0]);
+    });
+  });
+
   describe("perfect に至ったマスの場合", () => {
     const stamp: ZukanStamp = { level: "perfect", isRaised: true };
     let sheet: ReturnType<typeof renderSheet>;
@@ -262,22 +326,18 @@ describe("playZukanStamp", () => {
       expect(glowCount).toBe(1);
     });
 
-    test("着いたら台紙を揺らし、周りの8マスを押し退けること", async () => {
+    test("着いたら台紙を揺らし、押す姿の下で、周りのピースを写した1枚を膨らませること", async () => {
       playZukanStamp(
         { ...sheet, stamp },
         { layer, playsSound: true, onLanded, onFinished },
       );
       await land(sheet.parts.face);
       const animated = listAnimatedElements();
-      const nudgedSquares = new Set(
-        animated.filter(
-          (element) =>
-            element.hasAttribute("data-index") && element !== sheet.square,
-        ),
-      );
+      const pushed = sheet.square.querySelector("[data-stamp-push]");
 
       expect(animated).toContain(sheet.grid);
-      expect(nudgedSquares.size).toBe(8);
+      expect(animated).toContain(pushed);
+      expect(sheet.square.firstElementChild).toBe(pushed);
     });
   });
 

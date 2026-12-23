@@ -120,16 +120,5 @@ export function getZukanPiecePath(shape: ZukanPieceShape): string {
   return path;
 }
 
-const EDGES = [-1, 0, 1] as const satisfies readonly ZukanPieceEdge[];
-
-export const zukanPieceShapes: readonly ZukanPieceShape[] = EDGES.flatMap(
-  (top) =>
-    EDGES.flatMap((right) =>
-      EDGES.flatMap((bottom) =>
-        EDGES.map((left) => [top, right, bottom, left].join(",")),
-      ),
-    ),
-);
-
 /** タブと選んだピースの囲みが収まる余裕を取る。 */
 export const ZUKAN_PIECE_VIEW_BOX = "-0.5 -0.5 2 2";

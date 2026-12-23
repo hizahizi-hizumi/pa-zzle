@@ -18,7 +18,7 @@ type GameLevelCardsProps = {
 
 export function GameLevelCards({ levels }: GameLevelCardsProps) {
   return (
-    <TabsList layout="card" aria-label="レベル" data-screen-content="">
+    <TabsList layout="frame-rail" aria-label="レベル" data-screen-content="">
       {levels.map(
         ({
           difficulty,
@@ -32,8 +32,9 @@ export function GameLevelCards({ levels }: GameLevelCardsProps) {
             key={difficulty}
             value={difficulty}
             data-difficulty={difficulty}
+            className="group/level"
           >
-            <span className="relative block">
+            <span className="relative block landscape-phone:w-6 landscape-phone:flex-none">
               <ZukanLevelMosaic
                 shownStatuses={shownStatuses}
                 columnCount={columnCount}
@@ -46,7 +47,7 @@ export function GameLevelCards({ levels }: GameLevelCardsProps) {
                 />
               )}
             </span>
-            <span className="flex flex-col text-meta whitespace-nowrap md:flex-row md:items-baseline md:justify-between md:gap-1">
+            <span className="flex flex-col text-meta whitespace-nowrap md:flex-row md:items-baseline md:justify-between md:gap-1 landscape-phone:flex-row landscape-phone:justify-center landscape-phone:gap-1">
               <span className="font-medium">
                 {getDifficultyLabel(difficulty)}
               </span>

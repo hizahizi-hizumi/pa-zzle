@@ -179,14 +179,19 @@ function listShownStatuses(
 
 /**
  * 高さが分かる前の詳細が台紙を覆う高さの見込み（px）。
- * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="lg"` のボタンの 2.5rem と、上の余白の `mt-2`）を引いた値。
+ * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="frame-rail"` のボタンの 2.5rem と、`.game-home__play-random` の上下の余白 16px）を引いた値。
  */
-const PENDING_DETAIL_COVER_HEIGHT_PX = 80;
+const PENDING_DETAIL_COVER_HEIGHT_PX = 72;
 
-function getOuterHeight(row: HTMLElement | null): number {
-  return row === null
-    ? 0
-    : row.offsetHeight + Number.parseFloat(getComputedStyle(row).marginTop);
+/** `row` が `sheet` より下にあるときだけ、その高さを返す。横向きのスマートフォンと広い画面では、台紙の下に置かない。 */
+function getHeightBelowSheet(
+  row: HTMLElement | null,
+  sheet: HTMLElement | null,
+): number {
+  if (row === null || sheet === null) return 0;
+  const isBelow =
+    row.getBoundingClientRect().top >= sheet.getBoundingClientRect().bottom - 1;
+  return isBelow ? row.offsetHeight : 0;
 }
 
 function findSquareElement(
@@ -246,13 +251,21 @@ function findProblemKey(
 
 type LevelRevealStatus = "marked" | "done";
 
+/** 変化を見せる順に、問題の位置を並べる。選んで開いた問題は、その上へ運ばれてきたピースを待たせないよう、先に見せる。 */
 function listChangeIndices(
   problems: readonly ZukanProblem[],
   changes: ReadonlyMap<ProblemId, ZukanProblemChange>,
+  initialSelectedProblemId: ProblemId | null,
 ): number[] {
-  return problems.flatMap(({ problemId }, index) =>
+  const indices = problems.flatMap(({ problemId }, index) =>
     changes.has(problemId) ? [index] : [],
   );
+  const first = indices.find(
+    (index) => problems[index]?.problemId === initialSelectedProblemId,
+  );
+  return first === undefined
+    ? indices
+    : [first, ...indices.filter((index) => index !== first)];
 }
 
 function getStampStage(
@@ -268,12 +281,12 @@ function getStampStage(
 
 function listChangeStages(
   problems: readonly ZukanProblem[],
-  changeIndices: readonly number[],
+  changeIndicesInStampOrder: readonly number[],
   appearance: ZukanChangeAppearance,
   progress: ZukanStampProgress,
 ): ReadonlyMap<ProblemId, ZukanChangeStage> {
   return new Map(
-    changeIndices.flatMap((index, order) => {
+    changeIndicesInStampOrder.flatMap((index, order) => {
       const problem = problems[index];
       return problem === undefined
         ? []
@@ -385,7 +398,9 @@ export function GameHomeScreen({
   const [detailOverlayHeight, setDetailOverlayHeight] = useState<number | null>(
     null,
   );
-  const [isEnteringPlay, setIsEnteringPlay] = useState(false);
+  const [enteringProblemId, setEnteringProblemId] = useState<ProblemId | null>(
+    null,
+  );
   const screenRef = useRef<HTMLDivElement>(null);
   const cancelPlayEntryRef = useRef<(() => void) | null>(null);
   const playRandomRowRef = useRef<HTMLDivElement>(null);
@@ -451,12 +466,22 @@ export function GameHomeScreen({
     prefersReducedMotion || openRevealStatus === "marked"
       ? "marked"
       : "animated";
-  const changeIndices = useMemo(
+  const changeIndicesInStampOrder = useMemo(
     () =>
       openChanges === undefined
         ? []
-        : listChangeIndices(openProblems, openChanges),
-    [openProblems, openChanges],
+        : listChangeIndices(
+            openProblems,
+            openChanges,
+            initialSelectedKey?.problemId ?? null,
+          ),
+    [openProblems, openChanges, initialSelectedKey],
+  );
+
+  const detailProblemIndex = openProblems.findIndex(
+    ({ problemId }) =>
+      selectedKey?.difficulty === openDifficulty &&
+      selectedKey.problemId === problemId,
   );
 
   function finishLevelReveal(
@@ -475,7 +500,8 @@ export function GameHomeScreen({
         ? openDifficulty
         : null,
     appearance: openAppearance,
-    changeIndices,
+    changeIndicesInStampOrder,
+    detailProblemIndex: detailProblemIndex === -1 ? null : detailProblemIndex,
     scrollerRef,
     // 印を押す演出を飛ばす操作でも、見出しのボタンやランダム開始はそのまま開けるようにする。
     isClickThroughTarget(target) {
@@ -499,11 +525,17 @@ export function GameHomeScreen({
         ? undefined
         : listChangeStages(
             openProblems,
-            changeIndices,
+            changeIndicesInStampOrder,
             openAppearance,
             stampProgress,
           ),
-    [openProblems, openChanges, changeIndices, openAppearance, stampProgress],
+    [
+      openProblems,
+      openChanges,
+      changeIndicesInStampOrder,
+      openAppearance,
+      stampProgress,
+    ],
   );
   const pendingChanges = listPendingChanges(openChanges, changeStages);
 
@@ -712,7 +744,7 @@ export function GameHomeScreen({
       onPlayProblem(problem);
       return;
     }
-    setIsEnteringPlay(true);
+    setEnteringProblemId(problem.problemId);
     cancelPlayEntryRef.current = playZukanPlayEntry({
       square,
       scroller,
@@ -755,7 +787,11 @@ export function GameHomeScreen({
   function handleDetailOverlayHeightChange(height: number) {
     // 重ねた詳細は「ランダムに遊ぶ」の行も覆うので、台紙を覆う高さからその行の分を除く。
     setDetailOverlayHeight(
-      Math.max(height - getOuterHeight(playRandomRowRef.current), 0),
+      Math.max(
+        height -
+          getHeightBelowSheet(playRandomRowRef.current, scrollerRef.current),
+        0,
+      ),
     );
   }
 
@@ -768,8 +804,8 @@ export function GameHomeScreen({
       />
       <div
         ref={screenRef}
-        inert={isEnteringPlay}
-        className="game-home flex min-h-0 flex-1 animate-in flex-col px-4 pt-1 duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none sm:px-6 sm:pt-3 lg:pb-6"
+        inert={enteringProblemId !== null}
+        className="game-home flex min-h-0 flex-1 animate-in flex-col duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none"
       >
         <div className="game-home__frame flex min-h-0 flex-1 flex-col">
           <div
@@ -824,14 +860,14 @@ export function GameHomeScreen({
             onValueChange={handleLevelChange}
             // 矢印キーで選ぶと通り過ぎたレベルの台紙を開いて変化を見せ終えるので、矢印キーではフォーカスだけを動かし、押したときと Enter・Space で選ぶ。
             activationMode="manual"
-            className="mt-2 min-h-0 flex-1 sm:mt-3"
+            className="mt-1 min-h-0 flex-1 gap-0"
           >
             <GameLevelCards levels={levelCards} />
 
             {}
             <div
               data-frame-board=""
-              className="game-home__board relative mt-1.5 grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8"
+              className="game-home__board relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8"
             >
               {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
               状態ごとの数がレベルによって2行に折り返す狭い画面では、レベルを切り替えても台紙が動かないよう、常に2行分を取っておく。 */}
@@ -855,9 +891,11 @@ export function GameHomeScreen({
                   difficulty={openDifficulty}
                   problemsInNumberOrder={openProblems}
                   arrangedProblems={arrangement.problems}
+                  shownStatusesInNumberOrder={openShownStatuses}
                   matchedCount={isFiltering ? arrangement.matchedCount : null}
                   numberDigitCount={numberDigitCount}
                   selectedProblemId={selected?.problem.problemId ?? null}
+                  enteringProblemId={enteringProblemId}
                   changes={openChanges}
                   changeStages={changeStages}
                   scrollerRef={scrollerRef}
@@ -870,11 +908,13 @@ export function GameHomeScreen({
                 ref={playRandomRowRef}
                 data-screen-content=""
                 data-frame-foot=""
-                className="game-home__play-random col-start-1 row-start-3 mt-4 grid lg:col-start-2 lg:row-start-1 lg:mt-0"
+                data-frame-surface=""
+                className="game-home__play-random col-start-1 row-start-3 grid lg:col-start-2 lg:row-start-1"
               >
                 <Button
                   ref={playRandomRef}
-                  size="lg"
+                  variant="frame-rail"
+                  size="frame-rail"
                   onClick={handlePlayRandom}
                 >
                   <Shuffle aria-hidden="true" />
@@ -899,4 +939,8 @@ export function GameHomeScreen({
   );
 }
 
-export const _private = { listChangeStages, listPendingChanges };
+export const _private = {
+  listChangeIndices,
+  listChangeStages,
+  listPendingChanges,
+};

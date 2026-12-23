@@ -215,6 +215,15 @@ export function GameSelectionCarousel({
       if (previous === index) return;
       focusedSlide.current = index;
       setActiveSlide(index);
+      const scroller = scrollerRef.current;
+      // 中央の額が替わってもフォーカスが元の額に残ると、続けて押した Enter で元の額へ戻ってしまう。
+      if (
+        scroller !== null &&
+        document.activeElement?.parentElement === scroller
+      ) {
+        const slide = scroller.children[index] as HTMLElement | undefined;
+        slide?.focus({ preventScroll: true });
+      }
       if (audible && previous % count !== index % count) {
         const now = performance.now();
         if (now - lastMoveSoundAt.current >= 175) {

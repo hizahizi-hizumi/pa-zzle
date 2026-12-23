@@ -7,7 +7,7 @@ type WallLabelProps = {
 
 export function WallLabel({ children, padding = "regular" }: WallLabelProps) {
   return (
-    <div className={`bg-card ${padding === "regular" ? "p-4 sm:p-5" : ""}`}>
+    <div className={`bg-card ${padding === "regular" ? "p-4 sm:p-6" : ""}`}>
       {children}
     </div>
   );

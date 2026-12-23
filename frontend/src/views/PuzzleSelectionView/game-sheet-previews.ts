@@ -22,6 +22,7 @@ import {
 } from "@/features/zukan/zukan-viewed-history";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { scheduleIdleTask } from "@/lib/idle-task";
+import { afterScreenTransition } from "@/lib/screen-transition";
 import { orderFromSelected } from "@/views/PuzzleSelectionView/carousel-order";
 
 type Plays = {
@@ -103,7 +104,7 @@ function findOpenSheetsWhenIdle(
   if (pending.length === 0) {
     return function cancelNothing() {};
   }
-  let cancel = function cancelNothing() {};
+  let cancelIdle = function cancelNothing() {};
   function findNext() {
     const game = pending.shift();
     if (game === undefined) {
@@ -111,10 +112,16 @@ function findOpenSheetsWhenIdle(
     }
     findOpenSheet(game, plays);
     onFound();
-    cancel = scheduleIdleTask(findNext);
+    cancelIdle = scheduleIdleTask(findNext);
   }
-  cancel = scheduleIdleTask(findNext);
-  return () => cancel();
+  // 1つ導くだけでも数コマ分かかることがあるので、画面の行き来の動きが終わってから始める。
+  const cancelWaiting = afterScreenTransition(() => {
+    cancelIdle = scheduleIdleTask(findNext);
+  });
+  return () => {
+    cancelWaiting();
+    cancelIdle();
+  };
 }
 
 function subscribeViewportSize(onChange: () => void): () => void {

@@ -7,6 +7,7 @@ type GameNameplateProps = {
   name: string;
   pictogramSvg: string;
   size: "framed" | "heading";
+  inset?: "regular" | "none";
   /** 画面の題名でない所では、置く所の見出しの段に合わせる。 */
   headingLevel?: "h1" | "h3";
   headingRef?: Ref<HTMLHeadingElement>;
@@ -16,11 +17,12 @@ export function GameNameplate({
   name,
   pictogramSvg,
   size,
+  inset = "regular",
   headingLevel: Heading = "h1",
   headingRef,
 }: GameNameplateProps) {
   return (
-    <span className="game-nameplate" data-size={size}>
+    <span className="game-nameplate" data-size={size} data-inset={inset}>
       {/* ピクトグラムは濃い地に載るので、画面の配色によらず濃い地用の色で描かせる。 */}
       <span className="game-nameplate__pictogram dark">
         <GamePictogram svg={pictogramSvg} />
@@ -28,7 +30,7 @@ export function GameNameplate({
       {size === "heading" ? (
         <Heading
           ref={headingRef}
-          tabIndex={-1}
+          tabIndex={headingRef === undefined ? undefined : -1}
           className="game-nameplate__name outline-none"
         >
           {name}

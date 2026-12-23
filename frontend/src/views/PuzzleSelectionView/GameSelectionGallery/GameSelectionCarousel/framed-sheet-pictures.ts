@@ -7,15 +7,15 @@ import {
 } from "react";
 import {
   rasterizeZukanSheet,
+  readZukanSheetPixelRatio,
   type ZukanSheetArea,
   type ZukanSheetPicture,
 } from "@/features/zukan/ui/zukan-sheet-preview";
 import { orderFromSelected } from "@/views/PuzzleSelectionView/carousel-order";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
-type PaperSize = { width: number; height: number; pixelRatio: number };
-
-const MAX_PIXEL_RATIO = 3;
+/** 台紙を見せる窓の大きさ。`maxHeight` は、窓がいちばん縦に長いときの高さ。 */
+type PaperSize = { width: number; maxHeight: number; pixelRatio: number };
 
 export function findFramedSheetOffsetPx(
   preview: Pick<
@@ -26,26 +26,27 @@ export function findFramedSheetOffsetPx(
   height: number,
 ): number {
   const squareSize = width / preview.columnCount;
-  const sheetHeight = Math.max(squareSize * preview.rowCount, height);
   return Math.max(
     0,
-    Math.min(preview.firstRow * squareSize, sheetHeight - height),
+    Math.min(
+      preview.firstRow * squareSize,
+      squareSize * preview.rowCount - height,
+    ),
   );
 }
 
 function toSheetArea(
   preview: GameSelectionSheetPreview,
-  { width, height }: PaperSize,
+  width: number,
+  height: number,
 ): ZukanSheetArea {
-  const columnWidth = width / preview.columnCount;
-  // 台紙が額より低い場合は CSS で額の高さまで伸ばすので、行の高さも合わせる。
-  const rowHeight = Math.max(columnWidth, height / preview.rowCount);
+  const squareSize = width / preview.columnCount;
   const offset = findFramedSheetOffsetPx(preview, width, height);
   return {
     left: 0,
-    top: offset / rowHeight,
-    width: width / columnWidth,
-    height: height / rowHeight,
+    top: offset / squareSize,
+    width: preview.columnCount,
+    height: height / squareSize,
   };
 }
 
@@ -77,18 +78,23 @@ function findPictureKey(
   preview: GameSelectionSheetPreview,
   size: PaperSize,
 ): string {
-  return `${size.width}x${size.height}@${size.pixelRatio}:${preview.difficulty}:${preview.appearanceKey}`;
+  return `${size.width}x${size.maxHeight}@${size.pixelRatio}:${preview.difficulty}:${preview.appearanceKey}`;
 }
 
 async function drawPicture(
   preview: GameSelectionSheetPreview,
   size: PaperSize,
 ): Promise<CachedPicture | null> {
+  const { width, maxHeight, pixelRatio } = size;
+  const height = Math.min(
+    maxHeight,
+    (width / preview.columnCount) * preview.rowCount,
+  );
   const picture = await rasterizeZukanSheet(
     preview,
-    toSheetArea(preview, size),
-    Math.round(size.width * size.pixelRatio),
-    Math.round(size.height * size.pixelRatio),
+    toSheetArea(preview, width, height),
+    Math.round(width * pixelRatio),
+    Math.round(height * pixelRatio),
   );
   return picture === null
     ? null
@@ -122,13 +128,16 @@ function requestPicture(
 
 function readPaperSize(scroller: HTMLElement | null): PaperSize | null {
   const paper = scroller?.querySelector(".game-selection__paper");
-  if (!paper) return null;
+  const frameWindow = paper?.parentElement;
+  const mount = frameWindow?.parentElement;
+  if (!paper || !frameWindow || !mount) return null;
   const { width, height } = paper.getBoundingClientRect();
   if (width === 0 || height === 0) return null;
+  const windowEdges = frameWindow.getBoundingClientRect().height - height;
   return {
     width,
-    height,
-    pixelRatio: Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    maxHeight: mount.getBoundingClientRect().height - windowEdges,
+    pixelRatio: readZukanSheetPixelRatio(),
   };
 }
 
@@ -167,7 +176,7 @@ export function useFramedSheetPictures(
         current !== null &&
         next !== null &&
         current.width === next.width &&
-        current.height === next.height &&
+        current.maxHeight === next.maxHeight &&
         current.pixelRatio === next.pixelRatio
           ? current
           : next,

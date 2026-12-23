@@ -1,5 +1,4 @@
 .game-nameplate {
-  --nameplate-unit: 1px;
   display: flex;
   box-sizing: border-box;
   width: fit-content;
@@ -10,12 +9,16 @@
   background: var(--frame-rail-face);
   color: #f3f4f2;
 }
-/* 名前の長さによらず、額の幅に対して同じ割合の大きさにする。 */
+/* 名前の長さによらず、額の幅に対して同じ割合の大きさにする。額の幅は、置く側が `--nameplate-frame-width` で渡す。 */
 .game-nameplate[data-size="framed"] {
-  --nameplate-unit: min(calc(100cqw / 280), 1.14px);
+  --nameplate-unit: min(calc(var(--nameplate-frame-width) / 280), 1.14px);
 }
 .game-nameplate[data-size="heading"] {
   --nameplate-unit: 0.84px;
+}
+/* 周りと同じ面に置き、板の縁を見せないときは、左端を本文にそろえる。 */
+.game-nameplate[data-inset="none"] {
+  padding-left: 0;
 }
 .game-nameplate__pictogram {
   --foreground: #f3f4f2;
@@ -36,6 +39,11 @@
 @media (max-width: 374px) {
   .game-nameplate[data-size="heading"] {
     --nameplate-unit: 0.7px;
+  }
+}
+@media (max-height: 480px) and (max-width: 1023px) {
+  .game-nameplate[data-size="heading"] {
+    --nameplate-unit: 0.64px;
   }
 }
 @media (min-width: 1024px) {

@@ -18,7 +18,7 @@ export function CollectionTowerBoard({
   const statuses = useMemo(
     () =>
       getCollectionTowerTiles(game, maxCount, COLUMN_COUNT * ROW_COUNT).map(
-        ({ level }) => level ?? "untouched",
+        (level) => level ?? "untouched",
       ),
     [game, maxCount],
   );

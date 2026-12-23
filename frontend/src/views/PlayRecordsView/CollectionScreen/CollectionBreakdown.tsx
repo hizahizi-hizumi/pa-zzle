@@ -4,11 +4,11 @@ import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry
 import { GameNameplate } from "@/components/GameNameplate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
-import { WallLabel } from "@/components/WallLabel";
 import type { CollectionGame } from "@/features/collection/collection";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import { gameResultLevelsAscending } from "@/games/result";
 import { Link } from "@/router";
+import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 const levels = [...gameResultLevelsAscending].reverse();
 
@@ -24,7 +24,6 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
   return (
     <section aria-label={`${info.name}の内訳`} className="mt-6">
       <WallLabel>
-        {" "}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <GameNameplate
@@ -61,9 +60,7 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
                   {game.counts[level].toLocaleString("ja-JP")}
                 </span>
               </div>
-              <span className="text-meta text-muted-foreground capitalize">
-                {level}
-              </span>
+              <span className="text-meta text-muted-foreground">{level}</span>
             </div>
           ))}
         </div>
@@ -99,7 +96,7 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
                       className="flex h-full min-w-0 overflow-hidden rounded-[2px] bg-muted"
                       style={{ width: `${(difficulty.total / max) * 100}%` }}
                       role="img"
-                      aria-label={`レベル${difficulty.level}: ${difficulty.total}問、Perfect ${difficulty.counts.perfect}問`}
+                      aria-label={`レベル${difficulty.level}: ${difficulty.total}問、perfect ${difficulty.counts.perfect}問`}
                     >
                       {levels.map((level) => (
                         <span
@@ -120,7 +117,7 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
             </div>
           </div>
         )}
-      </WallLabel>{" "}
+      </WallLabel>
     </section>
   );
 }

@@ -49,6 +49,18 @@ function scrollPaperToFirstRow(
   paper.scrollTop = findFramedSheetOffsetPx(preview, width, height);
 }
 
+function placePictureInSheet({
+  firstRow,
+  rowCount,
+}: GameSelectionSheetPreview): CSSProperties {
+  return {
+    inset: "auto",
+    left: 0,
+    top: `${(firstRow / rowCount) * 100}%`,
+    height: "auto",
+  };
+}
+
 function GameSelectionSlideContent({
   name,
   pictogramSvg,
@@ -95,44 +107,49 @@ function GameSelectionSlideContent({
         data-screen-frame={active ? "" : undefined}
         data-screen-shared={active ? "frame" : undefined}
       >
-        <span className="game-selection__window">
-          <span
-            className="game-selection__paper"
-            data-resting={wholeSheet !== undefined}
-            ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
-            style={
-              sheetPreview &&
-              ({
-                "--sheet-columns": sheetPreview.columnCount,
-                "--sheet-rows": sheetPreview.rowCount,
-              } as CSSProperties)
-            }
-          >
+        <span
+          className="game-selection__mount"
+          style={
+            sheetPreview &&
+            ({
+              "--sheet-columns": sheetPreview.columnCount,
+              "--sheet-rows": sheetPreview.rowCount,
+            } as CSSProperties)
+          }
+        >
+          <span className="game-selection__window">
             <span
-              className="game-selection__sheet"
-              data-pending={
-                sheetPreview !== undefined && !wholeSheet && !sheetPictureUrl
-              }
-              data-screen-shared={active && wholeSheet ? "surface" : undefined}
-              data-sheet-columns={wholeSheet?.columnCount}
-              data-sheet-last-openable-row={wholeSheet?.lastOpenableRow}
-              data-sheet-game-id={wholeSheet?.gameId}
-              data-sheet-difficulty={wholeSheet?.difficulty}
-              data-sheet-problem-count={wholeSheet?.problemCount}
+              className="game-selection__paper"
+              data-resting={wholeSheet !== undefined}
+              ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
             >
-              {wholeSheet ? (
-                <FramedSheetCanvas preview={wholeSheet} />
-              ) : (
-                sheetPictureUrl && (
+              <span
+                className="game-selection__sheet"
+                data-pending={
+                  sheetPreview !== undefined && !wholeSheet && !sheetPictureUrl
+                }
+                data-screen-shared={
+                  active && wholeSheet ? "surface" : undefined
+                }
+                data-sheet-columns={wholeSheet?.columnCount}
+                data-sheet-last-openable-row={wholeSheet?.lastOpenableRow}
+                data-sheet-game-id={wholeSheet?.gameId}
+                data-sheet-difficulty={wholeSheet?.difficulty}
+                data-sheet-problem-count={wholeSheet?.problemCount}
+              >
+                {/* 全体の絵は止まってから裏で描くので、できるまでは、通り過ぎる間に見せていた絵を同じ所に敷いておく。 */}
+                {sheetPictureUrl && (
                   <img
                     className="game-selection__view"
                     src={sheetPictureUrl}
                     alt=""
                     decoding="sync"
                     draggable={false}
+                    style={wholeSheet && placePictureInSheet(wholeSheet)}
                   />
-                )
-              )}
+                )}
+                {wholeSheet && <FramedSheetCanvas preview={wholeSheet} />}
+              </span>
             </span>
           </span>
         </span>

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
-import { WallLabel } from "@/components/WallLabel";
 import {
   groupPlayTimelineByDay,
   type PlayTimelineEntry,
 } from "@/features/records/play-timeline";
 import { formatPlayedDay } from "@/features/records/ui/format-played-at";
 import { PlayTimelineRow } from "@/views/PlayRecordsView/PlayRecordsScreen/PlayDayList/PlayTimelineRow";
+import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 type PlayDayListProps = {
   newestFirstEntries: readonly PlayTimelineEntry[];

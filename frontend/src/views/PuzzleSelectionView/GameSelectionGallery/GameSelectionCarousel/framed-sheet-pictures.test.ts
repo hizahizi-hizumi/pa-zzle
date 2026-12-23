@@ -44,7 +44,7 @@ describe("findFramedSheetOffsetPx", () => {
   const cases = [
     ["初めに見せる行の上端まで送ること", 20, 3, 60],
     ["台紙の下端より先へは送らないこと", 20, 15, 280 * (20 / 14) - 280],
-    ["額より低い台紙は送らないこと", 10, 3, 0],
+    ["窓に収まる台紙は送らないこと", 10, 3, 0],
   ] as const;
 
   test.each(cases)("%s", (_, rowCount, firstRow, expected) => {
@@ -59,7 +59,7 @@ describe("findFramedSheetOffsetPx", () => {
 });
 
 describe("requestPicture", () => {
-  const size = { width: 280, height: 280, pixelRatio: 1 };
+  const size = { width: 280, maxHeight: 280, pixelRatio: 1 };
   function previewOf(appearanceKey: string): GameSelectionSheetPreview {
     return {
       gameId: "game",

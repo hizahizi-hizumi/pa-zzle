@@ -4,13 +4,13 @@ import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
-import { WallLabel } from "@/components/WallLabel";
 import type {
   CollectionActivity,
   CollectionJourney,
 } from "@/features/collection/collection";
 import { gameResultLevelsAscending } from "@/games/result";
 import { formatCollectionMonth } from "@/views/PlayRecordsView/CollectionScreen/format-collection-month";
+import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 const levels = gameResultLevelsAscending;
 const pageSize = 6;

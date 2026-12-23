@@ -83,6 +83,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   ],
   zukan: [
     "ui/ZukanResultPiece",
+    "ui/zukan-held-piece",
     "ui/zukan-number-format",
     "ui/ZukanPieceBoard",
     "ui/ZukanPieceMaterialDefs",
@@ -92,6 +93,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "ui/zukan-piece-shape",
     "ui/zukan-play-piece",
     "ui/zukan-result-piece-pose",
+    "ui/zukan-sheet-handover",
     "ui/zukan-sheet-layout",
     "ui/zukan-sheet-preview",
     "zukan-collection",

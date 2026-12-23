@@ -211,6 +211,16 @@ export function findZukanRevealScrollTop(
   return Math.max(0, scrollTop + offset);
 }
 
+/**
+ * 押し始める前に台紙に見せるマスを返す。
+ * 開いた問題を番号の順によらず先に押すときは、ほかの変化まで見せようと送ると、最初に押すマスが見えなくなることがあるので、そのマスだけを見せる。
+ */
+export function listZukanFirstShownIndices(
+  indices: readonly number[],
+): readonly number[] {
+  return indices[0] === Math.min(...indices) ? indices : indices.slice(0, 1);
+}
+
 export function findZukanFollowScrollTop(
   view: ZukanVerticalSpan,
   scrollTop: number,

@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant on-frame (&:is([data-frame-surface] *));
+@custom-variant landscape-phone (
+  @media (max-height: 480px) and (max-width: 1023px)
+);
 
 @theme inline {
   /* 先頭はビルド時に使用文字だけを切り出したもの（vite.config.ts の uiFontSubsetFamily）。
@@ -72,11 +76,13 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
   --color-brand-strong: var(--brand-strong);
   --color-brand-subtle: var(--brand-subtle);
   --color-brand: var(--brand);
   --color-frame-edge: var(--frame-edge);
   --color-frame-mat: var(--frame-mat);
+  --color-sheet-board: var(--sheet-board);
   --color-frame-rail: var(--frame-rail-face);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -224,15 +230,18 @@
   --brand-subtle: #eef1f4;
   --brand-strong: #aeb8c2;
   --brand-foreground: #27313a;
-  /* 額。パズル選択の額と、その中に入ったゲームのホームの盤を、同じ縁で囲む。 */
+  --brand-muted-foreground: #4d5961;
+  /* 額。どの画面の額も同じ縁で囲む。 */
   --frame-edge: #27313a;
   --frame-mat: #f8f8f6;
+  /* `ZUKAN_SHEET_MATERIAL.boardColor` と揃える。 */
+  --sheet-board: #e4e8ea;
   /* 上・右・下・左の順。額の面が左上の光を受けて、角で留め継ぎに見えるようにする。 */
   --frame-edge-sides: color-mix(in srgb, var(--frame-edge), #fff 17%)
     color-mix(in srgb, var(--frame-edge), #000 12%)
     color-mix(in srgb, var(--frame-edge), #000 26%)
     color-mix(in srgb, var(--frame-edge), #fff 8%);
-  /* 額の下の縁の、銘を彫る広い面と、その上の角に当たる光。 */
+  /* 広く取った縁の面と、その角に当たる光。 */
   --frame-rail-face: color-mix(in srgb, var(--frame-edge), #fff 2%);
   --frame-rail-light: color-mix(in srgb, var(--frame-edge), #fff 24%);
   --frame-shadow:
