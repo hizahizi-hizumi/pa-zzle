@@ -14,11 +14,15 @@ import { isLoopPuzzleSolved } from "@/games/loop-puzzle/puzzle/rules";
 /**
  * チュートリアルで伝える読み。
  * - `clue`: 数字のまわりの線を、数字と同じ本数にする。
- * - `path`: 線を枝分かれさせず、行き止まりにもしない。
+ * - `path`: 引いた線を枝分かれさせず、端から先へつなげる。
  * - `loop`: まだ解けていないうちは、輪を閉じない。
- * - `corner`: 盤の角の 3 は、角を通る2本が線になる。
+ * - `dead-end`: 引くと行き止まりになる所には引かない。
  */
-export type LoopPuzzleTutorialReadingKind = "clue" | "path" | "loop" | "corner";
+export type LoopPuzzleTutorialReadingKind =
+  | "clue"
+  | "path"
+  | "loop"
+  | "dead-end";
 
 export type LoopPuzzleTutorialReading = {
   kind: LoopPuzzleTutorialReadingKind;
@@ -65,51 +69,45 @@ function readClues(
   });
 }
 
-function readPaths(
+/** 各点に集まる辺を、線の数と、まだ決まっていない辺で読む。 */
+function readDots(
   board: LoopPuzzleBoard,
   edgeStates: LoopPuzzleEdgeStates,
+  kind: LoopPuzzleTutorialReadingKind,
+  decide: (
+    lineCount: number,
+    undecidedCount: number,
+  ) => LoopPuzzleTutorialReading["state"] | null,
 ): LoopPuzzleTutorialReading[] {
   return Array.from({ length: countLoopPuzzleDots(board) }, (_, dot) => dot)
     .map((dot) => listLoopPuzzleDotEdges(board, dot))
     .flatMap((edges): LoopPuzzleTutorialReading[] => {
       const undecided = listUndecided(edgeStates, edges);
-      const lineCount = countLines(edgeStates, edges);
-      const state =
-        lineCount === 2 || (lineCount === 0 && undecided.length === 1)
-          ? "cross"
-          : lineCount === 1 && undecided.length === 1
-            ? "line"
-            : null;
+      const state = decide(countLines(edgeStates, edges), undecided.length);
       return state === null
         ? []
-        : undecided.map((edge) => ({ kind: "path", edge, state, cell: null }));
+        : undecided.map((edge) => ({ kind, edge, state, cell: null }));
     });
 }
 
-export function listLoopPuzzleCornerEdges(
-  board: LoopPuzzleBoard,
-  cell: number,
-): number[] {
-  const cellEdges = listLoopPuzzleCellEdges(board, cell);
-  return Array.from({ length: countLoopPuzzleDots(board) }, (_, dot) => dot)
-    .map((dot) => listLoopPuzzleDotEdges(board, dot))
-    .filter(
-      (edges) =>
-        edges.length === 2 && edges.every((edge) => cellEdges.includes(edge)),
-    )
-    .flat();
-}
-
-function readCorners(
+function readPaths(
   board: LoopPuzzleBoard,
   edgeStates: LoopPuzzleEdgeStates,
 ): LoopPuzzleTutorialReading[] {
-  return board.clues.flatMap((clue, cell): LoopPuzzleTutorialReading[] =>
-    clue === 3
-      ? listUndecided(edgeStates, listLoopPuzzleCornerEdges(board, cell)).map(
-          (edge) => ({ kind: "corner", edge, state: "line", cell }),
-        )
-      : [],
+  return readDots(board, edgeStates, "path", (lineCount, undecidedCount) => {
+    if (lineCount === 2) {
+      return "cross";
+    }
+    return lineCount === 1 && undecidedCount === 1 ? "line" : null;
+  });
+}
+
+function readDeadEnds(
+  board: LoopPuzzleBoard,
+  edgeStates: LoopPuzzleEdgeStates,
+): LoopPuzzleTutorialReading[] {
+  return readDots(board, edgeStates, "dead-end", (lineCount, undecidedCount) =>
+    lineCount === 0 && undecidedCount === 1 ? "cross" : null,
   );
 }
 
@@ -157,8 +155,8 @@ function readLoops(
 const readers = {
   clue: readClues,
   path: readPaths,
-  corner: readCorners,
   loop: readLoops,
+  "dead-end": readDeadEnds,
 } as const satisfies Record<
   LoopPuzzleTutorialReadingKind,
   (

@@ -40,7 +40,6 @@ function readAll(
 
 const plain = parseLoopPuzzleBoard(["..", ".."]);
 const clued = parseLoopPuzzleBoard(["3.", ".."]);
-const innerThree = parseLoopPuzzleBoard(["...", ".3.", "..."]);
 
 describe("listLoopPuzzleTutorialReadings", () => {
   test.each([
@@ -66,23 +65,19 @@ describe("listLoopPuzzleTutorialReadings", () => {
   test.each([
     ["線が2本通った点からは、もう引かない", draw(plain, [0, 1]), ["7:cross"]],
     ["先が1つしか無い線は、そこへ延ばす", draw(plain, [0], [7]), ["1:line"]],
-    ["先の無い辺には、引かない", draw(plain, [], [0]), ["6:cross"]],
-  ])("点: %s こと", (_, edgeStates, expected) => {
+  ])("つながり: %s こと", (_, edgeStates, expected) => {
     const readings = readAll(plain, edgeStates, "path");
 
     expect(readings).toEqual(expect.arrayContaining(expected));
   });
 
-  test("角: 盤の角の 3 は、角の点を通る2本を引くこと", () => {
-    const readings = readAll(clued, draw(clued, []), "corner");
+  test.each([
+    ["先の無い辺には、引かない", draw(plain, [], [0]), ["6:cross"]],
+    ["先が1つしか無い線の先は、決めない", draw(plain, [0], [7]), []],
+  ])("行き止まり: %s こと", (_, edgeStates, expected) => {
+    const readings = readAll(plain, edgeStates, "dead-end");
 
-    expect(readings).toEqual(["0:line", "6:line"]);
-  });
-
-  test("角: 角に無い 3 では、何も決めないこと", () => {
-    const readings = readAll(innerThree, draw(innerThree, []), "corner");
-
-    expect(readings).toEqual([]);
+    expect(readings).toEqual(expected);
   });
 
   test("輪: 解けないまま輪を閉じる辺には、引かないこと", () => {

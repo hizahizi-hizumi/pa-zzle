@@ -16,6 +16,14 @@ export function getBoardAspectRatio({ columns, rows }: LoopPuzzleGrid): number {
   return (columns + BOARD_MARGIN * 2) / (rows + BOARD_MARGIN * 2);
 }
 
+/** 点の間隔 `length` 個分の長さが、盤面の絵の幅に占める割合。 */
+export function getBoardWidthShare(
+  { columns }: LoopPuzzleGrid,
+  length: number,
+): number {
+  return length / (columns + BOARD_MARGIN * 2);
+}
+
 /** 端の辺を外側から押しても受けるよう、押せる範囲を端の点から広げる幅。 */
 export const INPUT_REACH = 0.5;
 

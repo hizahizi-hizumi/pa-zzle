@@ -60,16 +60,16 @@ describe("LoopPuzzleTutorial", () => {
       );
     });
 
-    test("なぞり方を言い、着く点に印を付けること", () => {
+    test("なぞり方を言い、始める点と着く点に印を付け、始める点に指を添えること", () => {
       const headline = screen.getByText("点から点へなぞって線を引きます");
       const cues = listCues();
 
       expect(headline).toBeTruthy();
-      expect(cues).toEqual(["pointer", "mark"]);
+      expect(cues).toEqual(["mark", "pointer", "mark"]);
     });
 
     test("手順に無い辺を押すと、印を濃くし直すこと", () => {
-      pressEdge(/^1行1列の点/, "ArrowRight");
+      pressEdge(/^3行1列の点/, "ArrowRight");
 
       const cues = listCues();
 
@@ -77,8 +77,8 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("なぞり終えても、間を置くまでは次の一言と印へ替えないこと", () => {
-      pressEdge(/^2行5列の点/, "ArrowDown");
-      pressEdge(/^3行5列の点/, "ArrowDown");
+      pressEdge(/^1行3列の点/, "ArrowRight");
+      pressEdge(/^1行4列の点/, "ArrowRight");
       const lingering = screen.queryByText("点から点へなぞって線を引きます");
       const lingeringCues = listCues();
       act(() => vi.advanceTimersByTime(900));
@@ -108,26 +108,39 @@ describe("LoopPuzzleTutorial", () => {
       );
     });
 
+    test("引く所を×にすると、もう一度押せるよう印を残すこと", () => {
+      pressEdge(/^2行3列の点/, "ArrowDown");
+      pressEdge(/^2行3列の点/, "ArrowDown");
+
+      const cues = listCues();
+
+      expect(cues).toEqual(["mark", "mark", "mark", "mark"]);
+    });
+
     test("0のまわりに引くと、赤くなるのを待ってから、何に当たったかを言うこと", () => {
-      pressEdge(/^2行3列の点/, "ArrowRight");
-      const before = screen.queryByText("0のまわりの線が1本になっています");
+      pressEdge(/^3行3列の点/, "ArrowRight");
+      const before = screen.queryByText(
+        "0のまわりの線が数字より多くなっています",
+      );
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
 
-      const after = screen.queryByText("0のまわりの線が1本になっています");
+      const after = screen.queryByText(
+        "0のまわりの線が数字より多くなっています",
+      );
 
       expect(before).toBeNull();
       expect(after).not.toBeNull();
       expect(listCues()).toEqual(["mark"]);
     });
 
-    test("手が止まったら、引く所を1つ指すこと", () => {
+    test("手が止まったら、印を引く所の1つだけにすること", () => {
       const before = listCues();
       act(() => vi.advanceTimersByTime(6000));
 
       const after = listCues();
 
-      expect(before).not.toContain("pointer");
-      expect(after).toContain("pointer");
+      expect(before).toEqual(["mark", "mark", "mark", "mark"]);
+      expect(after).toEqual(["mark", "recall"]);
     });
   });
 
@@ -151,7 +164,7 @@ describe("LoopPuzzleTutorial", () => {
       const after = listCues();
 
       expect(before).toEqual([]);
-      expect(hinted).toEqual(["mark", "pointer"]);
+      expect(hinted).toEqual(["mark", "recall"]);
       expect(after).toEqual([]);
     });
   });

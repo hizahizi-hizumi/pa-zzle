@@ -35,10 +35,14 @@ import {
   type LoopPuzzleTutorialRuleId,
   type LoopPuzzleTutorialStep,
   listLoopPuzzleTutorialRemainingTargets,
+  listLoopPuzzleTutorialSelectableEdges,
   loopPuzzleTutorial,
   loopPuzzleTutorialBoard,
 } from "@/games/loop-puzzle/tutorial/tutorial";
-import { getBoardAspectRatio } from "@/games/loop-puzzle/ui/board/board-geometry";
+import {
+  getBoardAspectRatio,
+  getBoardWidthShare,
+} from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
@@ -60,7 +64,10 @@ import {
 /** 手順を終えた手の結果を読み取れるよう、次の一言と印へ替えるまで置く間。 */
 const NEXT_STEP_DELAY_MS = 900;
 
-const IDLE_POINTER_DELAY_MS = 6000;
+const IDLE_HINT_DELAY_MS = 6000;
+
+const boardAspectRatio = getBoardAspectRatio(loopPuzzleTutorialBoard);
+const boardWidth = `min(100cqw, 100cqh * ${boardAspectRatio}, 24rem)`;
 
 const soundProgressByPhase = {
   intro: "playing",
@@ -162,7 +169,7 @@ export function LoopPuzzleTutorial({
     }
     const timer = window.setTimeout(
       () => setIdleEdgeStates(puzzleState),
-      IDLE_POINTER_DELAY_MS,
+      IDLE_HINT_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
   }, [open, puzzleState, choosing]);
@@ -194,8 +201,10 @@ export function LoopPuzzleTutorial({
     }
     if (edgeStatesChanged) {
       setRecallId(null);
-    } else if (next === before || next.boardState.offStep) {
-      setRecallId((id) => (id ?? 0) + 1);
+    } else if (
+      next.boardState.rejectedMoveCount !== before.boardState.rejectedMoveCount
+    ) {
+      setRecallId(next.boardState.rejectedMoveCount);
     }
     progressRef.current = next;
     setProgress(next);
@@ -246,7 +255,10 @@ export function LoopPuzzleTutorial({
 
   function renderEdgeCues(): Map<number, ReactNode> {
     const cues = new Map<number, ReactNode>();
-    for (const edge of (lingeringStep ?? step)?.targets ?? []) {
+    const acknowledgedStep = lingeringStep ?? step;
+    for (const edge of acknowledgedStep?.choices.flatMap(
+      ({ targets }) => targets,
+    ) ?? []) {
       if (puzzleState[edge] === "line") {
         cues.set(edge, renderCue({ kind: "acknowledgement", id: edge }));
       }
@@ -255,21 +267,13 @@ export function LoopPuzzleTutorial({
       // 指を添えると、線の横の赤い数字を隠す。
       return cues.set(fixEdge, renderCue({ kind: "mark", recallId }));
     }
-    const pointer = {
-      kind: "pointer",
-      placement: "center",
-      recallId,
-    } as const;
+    // 指を添えると、引く所を決める数字を隠すので、輪郭だけで示す。
+    const nextLineCue = renderCue({ kind: "mark", recallId: recallId ?? 0 });
     if (hint !== null) {
-      return cues.set(hint.edge, renderCue(pointer));
+      return cues.set(hint.edge, nextLineCue);
     }
     if (step?.kind !== "choose") {
       return cues;
-    }
-    for (const edge of step.candidateEdges) {
-      if (puzzleState[edge] === null) {
-        cues.set(edge, renderCue({ kind: "mark", recallId }));
-      }
     }
     const [nextTarget] = listLoopPuzzleTutorialRemainingTargets(
       step,
@@ -280,7 +284,13 @@ export function LoopPuzzleTutorial({
       idleEdgeStates === puzzleState &&
       nextTarget !== undefined
     ) {
-      cues.set(nextTarget, renderCue(pointer));
+      return cues.set(nextTarget, nextLineCue);
+    }
+    for (const edge of listLoopPuzzleTutorialSelectableEdges(
+      step,
+      boardState,
+    )) {
+      cues.set(edge, renderCue({ kind: "mark", recallId }));
     }
     return cues;
   }
@@ -291,10 +301,11 @@ export function LoopPuzzleTutorial({
     if (step?.kind !== "trace") {
       return cues;
     }
-    const dots = listLoopPuzzleTutorialRemainingTargets(
+    const remainingTargets = listLoopPuzzleTutorialRemainingTargets(
       step,
       boardState,
-    ).flatMap((edge) => [
+    );
+    const dots = remainingTargets.flatMap((edge) => [
       ...getLoopPuzzleEdgeDots(loopPuzzleTutorialBoard, edge),
     ]);
     const [from] = dots;
@@ -304,8 +315,9 @@ export function LoopPuzzleTutorial({
         from,
         renderCue({
           kind: "pointer",
-          swipe: "down",
-          outlined: false,
+          placement: "center",
+          swipe: "right",
+          swipeDistance: `calc(${boardWidth} * ${getBoardWidthShare(loopPuzzleTutorialBoard, remainingTargets.length)})`,
           recallId,
         }),
       );
@@ -335,11 +347,12 @@ export function LoopPuzzleTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     const style = {
-      "--board-aspect-ratio": getBoardAspectRatio(loopPuzzleTutorialBoard),
+      "--board-aspect-ratio": boardAspectRatio,
+      "--tutorial-board-width": boardWidth,
     } as CSSProperties;
     return (
       <div
-        className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),24rem)]"
+        className="aspect-(--board-aspect-ratio) w-(--tutorial-board-width)"
         style={style}
       >
         <TutorialCrossFadeIntroScene
