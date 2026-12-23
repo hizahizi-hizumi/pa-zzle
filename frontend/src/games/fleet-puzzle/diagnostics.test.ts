@@ -36,7 +36,12 @@ describe("FleetPuzzleDiagnosticSnapshot", () => {
     problemIdentity: {
       generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
       seed: "fleet-puzzle-missing",
-      conditions: { size: 6 },
+      conditions: {
+        size: 6,
+        fleet: "322111",
+        revealPolicy: "any",
+        hardestTier: "placement",
+      },
     },
     buildRevision: null,
   });

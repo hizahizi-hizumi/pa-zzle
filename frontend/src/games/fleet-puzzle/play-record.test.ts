@@ -13,11 +13,22 @@ import {
 const problemIdentity: FleetPuzzleProblemIdentity = {
   generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
   seed: "1000023",
-  conditions: { size: 7 },
+  conditions: {
+    size: 7,
+    fleet: "432211",
+    revealPolicy: "any",
+    hardestTier: "placement",
+  } as const,
 };
 
 // 基準時間は 10 + 45×2 = 100秒。
-const workload = { hiddenCellCount: 45 };
+const workload = {
+  hiddenCellCount: 45,
+  stallCount: 2,
+  fleetReadingCount: 1,
+  lookaheadCount: 0,
+  deepLookaheadCount: 0,
+};
 
 const performance = {
   elapsedMs: 120_000,
@@ -63,7 +74,7 @@ describe("isFleetPuzzlePlayRecord", () => {
     ],
     [
       "隠れたマスの無い作業量",
-      withPayload({ workload: { hiddenCellCount: 0 } }),
+      withPayload({ workload: { ...workload, hiddenCellCount: 0 } }),
       false,
     ],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],

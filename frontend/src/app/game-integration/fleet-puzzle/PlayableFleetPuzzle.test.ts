@@ -4,13 +4,24 @@ import { FLEET_PUZZLE_GENERATOR_VERSION } from "@/games/fleet-puzzle/problem/pro
 
 describe("createPlayRecord", () => {
   const { createPlayRecord } = _private;
-  const workload = { hiddenCellCount: 96 };
+  const workload = {
+    hiddenCellCount: 96,
+    stallCount: 2,
+    fleetReadingCount: 1,
+    lookaheadCount: 0,
+    deepLookaheadCount: 0,
+  };
   const completed = {
     difficulty: "5",
     problemIdentity: {
       generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
       seed: "5000028",
-      conditions: { size: 10 },
+      conditions: {
+        size: 10,
+        fleet: "5433222111",
+        revealPolicy: "any",
+        hardestTier: "placement",
+      },
     },
     startedAt: 1_000,
     completedAt: 221_000,

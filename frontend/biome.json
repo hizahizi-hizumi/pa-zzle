@@ -2118,11 +2118,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -2187,11 +2195,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -2246,11 +2262,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -2315,11 +2339,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -2383,11 +2415,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -2456,11 +2496,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -2528,11 +2576,19 @@
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/games/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/games/solitaire/**",
                       "@/games/takuzu/**",
@@ -5267,6 +5323,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5343,6 +5400,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5409,6 +5467,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5485,6 +5544,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5560,6 +5620,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5640,6 +5701,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5719,6 +5781,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5795,6 +5858,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5871,6 +5935,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -5937,6 +6002,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -6013,6 +6079,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -6088,6 +6155,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -6168,6 +6236,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -6247,6 +6316,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -6858,6 +6928,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -6934,6 +7005,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -7000,6 +7072,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -7076,6 +7149,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -7151,6 +7225,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -7231,6 +7306,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -7310,6 +7386,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8456,6 +8533,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8532,6 +8610,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8598,6 +8677,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8674,6 +8754,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8749,6 +8830,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8829,6 +8911,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8908,6 +8991,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -8984,6 +9068,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -9060,6 +9145,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -9126,6 +9212,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -9202,6 +9289,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -9277,6 +9365,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -9357,6 +9446,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -9436,6 +9526,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -10582,6 +10673,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -10658,6 +10750,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -10724,6 +10817,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -10800,6 +10894,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -10875,6 +10970,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -10955,6 +11051,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11034,6 +11131,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11110,6 +11208,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11186,6 +11285,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11252,6 +11352,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11328,6 +11429,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11403,6 +11505,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11483,6 +11586,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11562,6 +11666,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11638,6 +11743,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11714,6 +11820,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11780,6 +11887,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11856,6 +11964,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -11931,6 +12040,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -12011,6 +12121,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -12090,6 +12201,7 @@
                   {
                     "group": [
                       "@/games/bridges/**",
+                      "@/games/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
@@ -14842,16 +14954,32 @@
                       "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
+                      "@/games/line-connect/**",
+                      "@/app/game-integration/line-connect/**",
+                      "@/games/loop-puzzle/**",
+                      "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/app/game-integration/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/app/game-integration/nurikabe/**",
+                      "@/games/packing-puzzle/**",
+                      "@/app/game-integration/packing-puzzle/**",
                       "@/games/parking-jam/**",
                       "@/app/game-integration/parking-jam/**",
                       "@/games/reflection/**",
                       "@/app/game-integration/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/app/game-integration/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/app/game-integration/shuttle-parking/**",
+                      "@/games/skyscrapers/**",
+                      "@/app/game-integration/skyscrapers/**",
                       "@/games/slide-puzzle/**",
                       "@/app/game-integration/slide-puzzle/**",
                       "@/games/solitaire/**",
@@ -15383,6 +15511,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -15462,6 +15592,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -15622,6 +15754,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -15863,6 +15997,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -15942,6 +16078,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -16183,6 +16321,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -16262,6 +16402,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
@@ -16341,6 +16483,8 @@
                     "group": [
                       "@/games/bridges/**",
                       "@/app/game-integration/bridges/**",
+                      "@/games/fleet-puzzle/**",
+                      "@/app/game-integration/fleet-puzzle/**",
                       "@/games/fukumenzan/**",
                       "@/app/game-integration/fukumenzan/**",
                       "@/games/hakoiri-musume/**",

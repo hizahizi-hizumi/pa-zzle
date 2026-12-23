@@ -4,7 +4,13 @@ import {
   FLEET_PUZZLE_SCORE_MAXIMUMS,
 } from "@/games/fleet-puzzle/score";
 
-const workload = { hiddenCellCount: 45 };
+const workload = {
+  hiddenCellCount: 45,
+  stallCount: 2,
+  fleetReadingCount: 1,
+  lookaheadCount: 0,
+  deepLookaheadCount: 0,
+};
 
 test("FLEET_PUZZLE_SCORE_MAXIMUMS の合計を100点にすること", () => {
   const maximums = Object.values(FLEET_PUZZLE_SCORE_MAXIMUMS);

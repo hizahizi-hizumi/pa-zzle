@@ -2,13 +2,18 @@ import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
   assertFleetPuzzleProblem,
   FLEET_PUZZLE_GENERATOR_VERSION,
+  type FleetPuzzleBoardSize,
+  type FleetPuzzleGenerationTier,
   type FleetPuzzleIdentifiedProblem,
   type FleetPuzzleProblemIdentity,
+  type FleetPuzzleRevealPolicy,
   type FleetPuzzleSolveWorkload,
   isFleetPuzzleBoardSize,
 } from "@/games/fleet-puzzle/problem/problem";
+import problemPoolJson from "@/games/fleet-puzzle/problem/problem-pool.json";
 import {
   type FleetPuzzleBoard,
+  formatFleetPuzzleBoard,
   parseFleetPuzzleBoard,
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
@@ -21,78 +26,139 @@ import {
   type ProblemId,
 } from "@/games/problem-id";
 
+const revealPolicyByCode = {
+  a: "any",
+  s: "ship-first",
+  f: "any-from-shown",
+} as const satisfies Record<string, FleetPuzzleRevealPolicy>;
+
+const hardestTierByCode = {
+  p: "placement",
+  "1": "one-step",
+  "1f": "one-step-fleet",
+  "2f": "two-step-fleet",
+} as const satisfies Record<string, FleetPuzzleGenerationTier>;
+
+export type FleetPuzzleRevealPolicyCode = keyof typeof revealPolicyByCode;
+
+export type FleetPuzzleHardestTierCode = keyof typeof hardestTierByCode;
+
+function invert<Code extends string, Value extends string>(
+  valueByCode: Record<Code, Value>,
+): Record<Value, Code> {
+  return Object.fromEntries(
+    Object.entries(valueByCode).map(([code, value]) => [value, code]),
+  ) as Record<Value, Code>;
+}
+
+const codeByRevealPolicy = invert(revealPolicyByCode);
+const codeByHardestTier = invert(hardestTierByCode);
+
 /**
+ * 問題集の1問。盤面は生成し直さずに遊ぶために持ち、生成条件のうち盤面から読めないものだけを符号で持つ。
  * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
  * - `encodedBoard`: 盤面の記法（`parseFleetPuzzleBoard`）。
+ * - `stallCount` 以降: 生成時の分析結果（`FleetPuzzleSolveWorkload`）。
  */
 export type FleetPuzzleProblemPoolEntry = readonly [
   candidateNumber: number,
   encodedBoard: string,
+  revealPolicyCode: FleetPuzzleRevealPolicyCode,
+  hardestTierCode: FleetPuzzleHardestTierCode,
+  stallCount: number,
+  fleetReadingCount: number,
+  lookaheadCount: number,
+  deepLookaheadCount: number,
 ];
 
 export type FleetPuzzlePooledProblem = FleetPuzzleIdentifiedProblem & {
   workload: FleetPuzzleSolveWorkload;
 };
 
-const levels = {
-  "1": [
-    [1000000, "6x6|322111|401311|213202|............~.......L..............."],
-  ],
-  "2": [
-    [
-      2000860,
-      "7x7|3322111|2112313|2123221|...R..................R..............~...........",
-    ],
-  ],
-  "3": [
-    [
-      3000567,
-      "9x9|4332221111|230215223|122411423|.................................T...............R...........................L...",
-    ],
-  ],
-  "4": [
-    [
-      4000034,
-      "9x9|543322111|124234132|150240604|..........M......................................B............M.........~........",
-    ],
-  ],
-  "5": [
-    [
-      5000028,
-      "10x10|5433222111|4132431114|2123615040|..........................M.............................B.............O...........................~.",
-    ],
-  ],
-} as const satisfies Record<
-  FleetPuzzleDifficulty,
-  readonly FleetPuzzleProblemPoolEntry[]
->;
+export type FleetPuzzleProblemPool = {
+  generatorVersion: typeof FLEET_PUZZLE_GENERATOR_VERSION;
+  levels: Record<FleetPuzzleDifficulty, readonly FleetPuzzleProblemPoolEntry[]>;
+};
 
-function toIdentity(
-  candidateNumber: number,
-  { size }: FleetPuzzleBoard,
-): FleetPuzzleProblemIdentity {
+const { levels } = problemPoolJson as unknown as FleetPuzzleProblemPool;
+
+export function toFleetPuzzlePoolEntry(
+  { seed, conditions }: FleetPuzzleProblemIdentity,
+  board: FleetPuzzleBoard,
+  {
+    stallCount,
+    fleetReadingCount,
+    lookaheadCount,
+    deepLookaheadCount,
+  }: FleetPuzzleSolveWorkload,
+): FleetPuzzleProblemPoolEntry {
+  return [
+    Number(seed),
+    formatFleetPuzzleBoard(board),
+    codeByRevealPolicy[conditions.revealPolicy],
+    codeByHardestTier[conditions.hardestTier],
+    stallCount,
+    fleetReadingCount,
+    lookaheadCount,
+    deepLookaheadCount,
+  ];
+}
+
+/** 全問の identity と特徴をまとめて求めるので、盤面を作り直さず、記法の先頭の大きさと船の一覧だけを読む。 */
+function readEncodedBoardOutline(encodedBoard: string): {
+  size: FleetPuzzleBoardSize;
+  fleet: string;
+} {
+  const [sizeNotation = "", fleet = ""] = encodedBoard.split("|");
+  const size = Number.parseInt(sizeNotation, 10);
   if (!isFleetPuzzleBoardSize(size)) {
     throw new RangeError(`Unsupported Fleet Puzzle board size: ${size}`);
   }
+  return { size, fleet };
+}
+
+export function toFleetPuzzlePoolIdentity([
+  candidateNumber,
+  encodedBoard,
+  revealPolicyCode,
+  hardestTierCode,
+]: FleetPuzzleProblemPoolEntry): FleetPuzzleProblemIdentity {
   return {
     generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
     seed: String(candidateNumber),
-    conditions: { size },
+    conditions: {
+      ...readEncodedBoardOutline(encodedBoard),
+      revealPolicy: revealPolicyByCode[revealPolicyCode],
+      hardestTier: hardestTierByCode[hardestTierCode],
+    },
   };
 }
 
-export function toFleetPuzzlePooledProblem([
-  candidateNumber,
-  encodedBoard,
-]: FleetPuzzleProblemPoolEntry): FleetPuzzlePooledProblem {
+export function toFleetPuzzlePooledProblem(
+  entry: FleetPuzzleProblemPoolEntry,
+): FleetPuzzlePooledProblem {
+  const [
+    ,
+    encodedBoard,
+    ,
+    ,
+    stallCount,
+    fleetReadingCount,
+    lookaheadCount,
+    deepLookaheadCount,
+  ] = entry;
   const board = parseFleetPuzzleBoard(encodedBoard);
   const problem = { board };
   assertFleetPuzzleProblem(problem);
   return {
     problem,
-    identity: toIdentity(candidateNumber, board),
+    identity: toFleetPuzzlePoolIdentity(entry),
     workload: {
       hiddenCellCount: board.givens.filter((given) => given === null).length,
+      stallCount,
+      fleetReadingCount,
+      lookaheadCount,
+      deepLookaheadCount,
     },
   };
 }
@@ -103,12 +169,7 @@ export function listFleetPuzzlePoolEntries(
   return levels[difficulty];
 }
 
-const poolIndex = createProblemPoolIndex<
-  FleetPuzzleDifficulty,
-  FleetPuzzleProblemPoolEntry
->(levels, function toPoolIdentity([candidateNumber, encodedBoard]) {
-  return toIdentity(candidateNumber, parseFleetPuzzleBoard(encodedBoard));
-});
+const poolIndex = createProblemPoolIndex(levels, toFleetPuzzlePoolIdentity);
 
 export function listFleetPuzzlePoolProblemIds(
   difficulty: FleetPuzzleDifficulty,
@@ -145,7 +206,7 @@ export function findFleetPuzzlePoolProblemFeatures(
   problemId: string,
 ): FleetPuzzleProblemFeatures | null {
   const entry = findFleetPuzzlePoolEntryByProblemId(difficulty, problemId);
-  return entry ? { size: parseFleetPuzzleBoard(entry[1]).size } : null;
+  return entry ? { size: readEncodedBoardOutline(entry[1]).size } : null;
 }
 
 export const fleetPuzzleProblemFeatureAxes = [

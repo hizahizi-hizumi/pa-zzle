@@ -29,15 +29,37 @@ describe("assertFleetPuzzleProblem", () => {
 const identity = {
   generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
   seed: "1000000",
-  conditions: { size: 6 },
-};
+  conditions: {
+    size: 6,
+    fleet: "322111",
+    revealPolicy: "any",
+    hardestTier: "placement",
+  },
+} as const;
 
 describe("isCurrentFleetPuzzleProblemIdentity", () => {
   const cases = [
     ["今の版の identity", identity, true],
     ["前の版", { ...identity, generatorVersion: "0" }, false],
     ["空の seed", { ...identity, seed: "" }, false],
-    ["提供していない大きさ", { ...identity, conditions: { size: 5 } }, false],
+    [
+      "提供していない大きさ",
+      { ...identity, conditions: { ...identity.conditions, size: 5 } },
+      false,
+    ],
+    [
+      "知らない見せ方",
+      {
+        ...identity,
+        conditions: { ...identity.conditions, revealPolicy: "unknown" },
+      },
+      false,
+    ],
+    [
+      "船の無い一覧",
+      { ...identity, conditions: { ...identity.conditions, fleet: "" } },
+      false,
+    ],
     ["オブジェクトでない値", null, false],
   ] as const;
 
@@ -51,7 +73,7 @@ describe("isCurrentFleetPuzzleProblemIdentity", () => {
 describe("isFleetPuzzleRecordedProblemIdentity", () => {
   const cases = [
     ["今の版の identity", identity, true],
-    ["今の版で壊れた生成条件", { ...identity, conditions: { size: 5 } }, false],
+    ["今の版で壊れた生成条件", { ...identity, conditions: { size: 6 } }, false],
     [
       "ほかの版の identity",
       { ...identity, generatorVersion: "0", conditions: {} },

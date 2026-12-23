@@ -5,7 +5,9 @@ import {
   _private,
   useFleetPuzzlePlay,
 } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
+import { toFleetPuzzlePooledProblem } from "@/games/fleet-puzzle/problem/problem-pool";
 import { selectFleetPuzzleProblemForDifficulty } from "@/games/fleet-puzzle/problem-selection";
+import { createInitialFleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
 import {
   createFleetPuzzleSession,
   type FleetPuzzleSession,
@@ -25,9 +27,17 @@ type HookResult = { current: ReturnType<typeof useFleetPuzzlePlay> };
 const { createPlayState } = _private;
 
 const difficulty = "1";
-const initialSeed = "use-fleet-puzzle-play";
 /** 6×6。20 は船の左端、12 は海として最初から見えている。 */
-const initial = selectFleetPuzzleProblemForDifficulty(difficulty, initialSeed);
+const initial = toFleetPuzzlePooledProblem([
+  1000000,
+  "6x6|322111|401311|213202|............~.......L...............",
+  "a",
+  "p",
+  1,
+  1,
+  0,
+  0,
+]);
 const problemId = createProblemId(initial.identity);
 const solvingCells = [1, 2, 3, 5, 17, 18, 21, 24, 32] as const;
 const lastSolvingCell = 32;
@@ -85,16 +95,21 @@ afterEach(() => {
 
 describe("useFleetPuzzlePlay", () => {
   describe("難易度だけを渡した場合", () => {
+    const seed = "use-fleet-puzzle-play";
+    const selected = selectFleetPuzzleProblemForDifficulty(difficulty, seed);
+
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
+      vi.mocked(createProblemSeed).mockReturnValueOnce(seed);
     });
 
     test("seed で問題集から選んだ問題の、最初の盤面でプレイを始めること", () => {
       const { result } = renderHook(() => useFleetPuzzlePlay(difficulty));
       const { problemIdentity, marks, progress, operation } = result.current;
 
-      expect(problemIdentity).toEqual(initial.identity);
-      expect(marks).toEqual(freshSession.puzzleState);
+      expect(problemIdentity).toEqual(selected.identity);
+      expect(marks).toEqual(
+        createInitialFleetPuzzleMarks(selected.problem.board),
+      );
       expect(progress).toBe("playing");
       expect(operation).toBeNull();
     });

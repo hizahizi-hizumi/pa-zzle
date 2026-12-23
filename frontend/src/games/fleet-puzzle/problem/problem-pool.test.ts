@@ -5,7 +5,9 @@ import {
   findFleetPuzzlePoolProblemFeatures,
   listFleetPuzzlePoolEntries,
   listFleetPuzzlePoolProblemIds,
+  toFleetPuzzlePoolEntry,
   toFleetPuzzlePooledProblem,
+  toFleetPuzzlePoolIdentity,
 } from "@/games/fleet-puzzle/problem/problem-pool";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
@@ -15,10 +17,30 @@ describe("問題集", () => {
     listFleetPuzzlePoolEntries(difficulty).map(toFleetPuzzlePooledProblem),
   );
 
-  test("どのレベルにも問題があること", () => {
+  test("どのレベルも500問あること", () => {
     const counts = pooledByDifficulty.map((pooled) => pooled.length);
 
-    expect(counts.every((count) => count > 0)).toBe(true);
+    expect(counts).toEqual([500, 500, 500, 500, 500]);
+  });
+
+  test("全難易度を通して同じ問題 ID を含まないこと", () => {
+    const problemIds = difficulties.flatMap(listFleetPuzzlePoolProblemIds);
+
+    expect(new Set(problemIds).size).toBe(problemIds.length);
+  });
+
+  test("隣の問題と、大きさと船の一覧の組が必ず違うこと", () => {
+    const repeated = pooledByDifficulty.flatMap((pooled) =>
+      pooled.filter(({ identity }, index) => {
+        const next = pooled[index + 1]?.identity.conditions;
+        return (
+          next?.size === identity.conditions.size &&
+          next.fleet === identity.conditions.fleet
+        );
+      }),
+    );
+
+    expect(repeated).toEqual([]);
   });
 
   test("全問題が、今の生成器の版で、生成条件の大きさの盤面であること", () => {
@@ -42,45 +64,82 @@ describe("問題集", () => {
   });
 });
 
+const entry = [
+  1000000,
+  "6x6|322111|401311|213202|............~.......L...............",
+  "s",
+  "1f",
+  5,
+  3,
+  2,
+  1,
+] as const;
+
 describe("toFleetPuzzlePooledProblem", () => {
-  test("候補番号と盤面から、identity と作業の量を求めること", () => {
-    const { identity, workload } = toFleetPuzzlePooledProblem([
-      1000000,
-      "6x6|322111|401311|213202|............~.......L...............",
-    ]);
+  test("候補番号と盤面と符号から、identity と作業の量を求めること", () => {
+    const { identity, workload } = toFleetPuzzlePooledProblem(entry);
 
     expect(identity).toEqual({
       generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
       seed: "1000000",
-      conditions: { size: 6 },
+      conditions: {
+        size: 6,
+        fleet: "322111",
+        revealPolicy: "ship-first",
+        hardestTier: "one-step-fleet",
+      },
     });
-    expect(workload).toEqual({ hiddenCellCount: 34 });
+    expect(workload).toEqual({
+      hiddenCellCount: 34,
+      stallCount: 5,
+      fleetReadingCount: 3,
+      lookaheadCount: 2,
+      deepLookaheadCount: 1,
+    });
   });
 
   test("提供していない大きさの盤面を拒否すること", () => {
     const act = () =>
-      toFleetPuzzlePooledProblem([1000000, "3x3|21|201|210|L........"]);
+      toFleetPuzzlePooledProblem([
+        1000000,
+        "3x3|21|201|210|L........",
+        "a",
+        "p",
+        0,
+        0,
+        0,
+        0,
+      ]);
 
     expect(act).toThrow(RangeError);
   });
 });
 
+describe("toFleetPuzzlePoolEntry", () => {
+  test("問題集の1問から求めた値を、同じ1問へ戻すこと", () => {
+    const { problem, identity, workload } = toFleetPuzzlePooledProblem(entry);
+
+    const result = toFleetPuzzlePoolEntry(identity, problem.board, workload);
+
+    expect(result).toEqual(entry);
+  });
+});
+
 describe("findFleetPuzzlePoolEntry", () => {
-  const [entry] = listFleetPuzzlePoolEntries("3");
+  const [firstEntry] = listFleetPuzzlePoolEntries("3");
 
   test("identity から同じ問題を引くこと", () => {
     const found =
-      entry &&
-      findFleetPuzzlePoolEntry(toFleetPuzzlePooledProblem(entry).identity);
+      firstEntry &&
+      findFleetPuzzlePoolEntry(toFleetPuzzlePoolIdentity(firstEntry));
 
-    expect(found).toBe(entry);
+    expect(found).toBe(firstEntry);
   });
 
   test("問題集に無い identity には null を返すこと", () => {
     const found = findFleetPuzzlePoolEntry({
-      generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
+      ...toFleetPuzzlePoolIdentity(entry),
       seed: "missing",
-      conditions: { size: 6 },
     });
 
     expect(found).toBeNull();

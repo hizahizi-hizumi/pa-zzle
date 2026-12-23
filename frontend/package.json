@@ -38,6 +38,7 @@
     "generate:solitaire-pool": "bun scripts/generate-solitaire-problem-pool.ts",
     "generate:shuttle-parking-pool": "bun scripts/generate-shuttle-parking-problem-pool.ts",
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
+    "generate:fleet-puzzle-pool": "bun scripts/generate-fleet-puzzle-problem-pool.ts",
     "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
     "generate:loop-puzzle-pool": "bun scripts/generate-loop-puzzle-problem-pool.ts",
     "generate:shikaku-pool": "bun scripts/generate-shikaku-problem-pool.ts",

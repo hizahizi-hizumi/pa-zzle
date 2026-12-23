@@ -24,7 +24,13 @@ const marks = createInitialFleetPuzzleMarks(board)
   .with(2, "water");
 const result = createFleetPuzzleResult(
   { elapsedMs: 40_000, restartCount: 1, undoCount: 2, inputCount: 9 },
-  { hiddenCellCount: 8 },
+  {
+    hiddenCellCount: 8,
+    stallCount: 2,
+    fleetReadingCount: 1,
+    lookaheadCount: 0,
+    deepLookaheadCount: 0,
+  },
 );
 
 afterEach(cleanup);

@@ -138,7 +138,7 @@ export function createFleetPuzzlePlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
-      workload: { hiddenCellCount: workload.hiddenCellCount },
+      workload,
       performance: {
         elapsedMs: result.elapsedMs,
         restartCount: result.restartCount,

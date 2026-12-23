@@ -4,7 +4,13 @@ import { getFleetPuzzleScoreCriteria } from "@/games/fleet-puzzle/ui/result/Flee
 describe("getFleetPuzzleScoreCriteria", () => {
   const result = createFleetPuzzleResult(
     { elapsedMs: 60_000, restartCount: 1, undoCount: 2, inputCount: 12 },
-    { hiddenCellCount: 34 },
+    {
+      hiddenCellCount: 34,
+      stallCount: 2,
+      fleetReadingCount: 1,
+      lookaheadCount: 0,
+      deepLookaheadCount: 0,
+    },
   );
 
   test("基準時間を求める式と、減点しないことを言うこと", () => {

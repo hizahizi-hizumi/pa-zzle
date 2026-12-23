@@ -10,7 +10,12 @@ const snapshot: FleetPuzzleDiagnosticSnapshot = {
   problemIdentity: {
     generatorVersion: "1",
     seed: "5000028",
-    conditions: { size: 10 },
+    conditions: {
+      size: 10,
+      fleet: "5433222111",
+      revealPolicy: "any",
+      hardestTier: "placement",
+    },
   },
   buildRevision: "abcdef1234567890",
 };
