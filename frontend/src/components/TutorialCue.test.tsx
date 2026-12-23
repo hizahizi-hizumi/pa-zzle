@@ -255,6 +255,18 @@ describe("TutorialCue", () => {
     });
   });
 
+  describe("仕上げたことへの応えを角に置く場合", () => {
+    beforeEach(() => {
+      render(<TutorialCue kind="achievement" placement="corner" />);
+    });
+
+    test("仕上げた印を角に描くこと", () => {
+      const achievement = queryCues("achievement")[0];
+
+      expect(achievement?.getAttribute("data-placement")).toBe("corner");
+    });
+  });
+
   describe("手が成立した瞬間の合図の場合", () => {
     let rerender: ReturnType<typeof render>["rerender"];
     let firstAcknowledgement: HTMLElement | undefined;

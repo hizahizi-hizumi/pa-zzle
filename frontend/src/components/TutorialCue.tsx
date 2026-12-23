@@ -35,7 +35,11 @@ type TutorialCueKindProps =
   | { kind: "mark"; recallId: number | null }
   | TutorialCuePointerProps
   | { kind: "acknowledgement"; id: number }
-  | { kind: "achievement" };
+  | {
+      kind: "achievement";
+      /** `corner` は、上の縁の中央に数字や上の物がある所で、それを隠さないよう右上の角に置く。 */
+      placement?: "edge" | "corner";
+    };
 
 export type TutorialCueGround = "theme" | "dark" | "light";
 
@@ -208,7 +212,13 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
           <span
             aria-hidden="true"
             data-tutorial-cue="achievement"
-            className="pointer-events-none absolute -top-3 left-1/2 z-10 -ml-2.5 flex size-5 animate-in items-center justify-center rounded-full bg-foreground text-background duration-(--duration-slow) ease-celebrate zoom-in-0 motion-reduce:animate-none"
+            data-placement={props.placement ?? "edge"}
+            className={cn(
+              "pointer-events-none absolute z-10 flex size-5 animate-in items-center justify-center rounded-full bg-foreground text-background duration-(--duration-slow) ease-celebrate zoom-in-0 motion-reduce:animate-none",
+              props.placement === "corner"
+                ? "-top-2.5 -right-2.5"
+                : "-top-3 left-1/2 -ml-2.5",
+            )}
           >
             <Check className="size-3.5" strokeWidth={3} />
           </span>
