@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   type ReactNode,
   useCallback,
+  useEffect,
   useState,
 } from "react";
 
@@ -59,6 +60,8 @@ const goalSituation = {
   earnedRuleIds: pearlLoopTutorial.rules.map(({ id }) => id),
 };
 
+const VIOLATION_MESSAGE_DELAY_MS = 500;
+
 const boardStyle = {
   "--board-aspect-ratio": getBoardAspectRatio(pearlLoopTutorialBoard),
 } as CSSProperties;
@@ -72,10 +75,12 @@ export function PearlLoopTutorial({
   const [progress, setProgress] = useState<PearlLoopTutorialProgress>(
     () => initialProgress ?? startTutorial(pearlLoopTutorial),
   );
+  const [settledViolationProgress, setSettledViolationProgress] =
+    useState<PearlLoopTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<PearlLoopTutorialProgress | null>(null);
 
-  const { boardState, phase } = progress;
+  const { boardState, phase, violated } = progress;
   const situation = getTutorialSituation(pearlLoopTutorial, progress);
   const playing = phase === "playing";
   const celebrating = phase === "solved" || phase === "completed";
@@ -89,6 +94,18 @@ export function PearlLoopTutorial({
       ? listPearlLoopTutorialCues(situation, boardState)
       : [hint.cue];
 
+  useEffect(() => {
+    if (!open || !violated) {
+      return;
+    }
+    // なぞりが行き過ぎて戻る間の一瞬の違反で、一言がちらつかないようにする。
+    const timer = window.setTimeout(
+      () => setSettledViolationProgress(progress),
+      VIOLATION_MESSAGE_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, progress, violated]);
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
@@ -101,6 +118,7 @@ export function PearlLoopTutorial({
   }
 
   function restart(): void {
+    setSettledViolationProgress(null);
     setHintRequestedProgress(null);
     setProgress(startTutorial(pearlLoopTutorial));
   }
@@ -214,7 +232,7 @@ export function PearlLoopTutorial({
         hint?.message ??
         getTutorialMessage(pearlLoopTutorial, progress, {
           entry: finish.entry,
-          violationSettled: true,
+          violationSettled: settledViolationProgress === progress,
         })
       }
       phase={phase}

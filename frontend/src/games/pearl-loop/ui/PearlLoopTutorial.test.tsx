@@ -1,5 +1,12 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
+import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import { pearlLoopTutorial } from "@/games/pearl-loop/tutorial/tutorial";
 import { PearlLoopTutorial } from "@/games/pearl-loop/ui/PearlLoopTutorial";
 import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
@@ -7,6 +14,22 @@ import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
 const started = finishTutorialIntro(startTutorial(pearlLoopTutorial));
 /** 手順を全部終えて、手を離した所。 */
 const handedOver = { ...started, stepIndex: pearlLoopTutorial.steps.length };
+const branching = {
+  ...handedOver,
+  earnedRuleIds: ["black", "white", "loop"],
+  violated: true,
+  boardState: {
+    session: {
+      ...handedOver.boardState.session,
+      puzzleState: parsePearlLoopThreads([
+        "・・・・・",
+        "・╷・・・",
+        "╶┼╴・・",
+        "・╵・・・",
+      ]),
+    },
+  },
+} as const;
 const completed = { ...started, phase: "completed" } as const;
 
 afterEach(cleanup);
@@ -49,6 +72,36 @@ describe("PearlLoopTutorial", () => {
       const headline = screen.getByText("次はここに糸を通せます");
 
       expect(headline).toBeTruthy();
+    });
+  });
+
+  describe("糸が枝分かれした直後の場合", () => {
+    const violationHeadline = "糸が枝分かれしています";
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      render(
+        <PearlLoopTutorial
+          open
+          initialProgress={branching}
+          onClose={vi.fn()}
+        />,
+      );
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("違反が続いてから、当たったルールの一言に替えること", () => {
+      const shownAtOnce = screen.queryByText(violationHeadline);
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      const shownAfterDelay = screen.queryByText(violationHeadline);
+
+      expect(shownAtOnce).toBeNull();
+      expect(shownAfterDelay).toBeTruthy();
     });
   });
 
