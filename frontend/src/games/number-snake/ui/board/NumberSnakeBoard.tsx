@@ -30,7 +30,10 @@ import {
   findCellAt,
   listFingerCells,
 } from "@/games/number-snake/ui/board/board-geometry";
-import { numberSnakeArrowKeys } from "@/games/number-snake/ui/board/keyboard-input";
+import {
+  hasModifierKey,
+  numberSnakeArrowKeys,
+} from "@/games/number-snake/ui/board/keyboard-input";
 import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
 import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import { NumberSnakeCord } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCord";
@@ -41,8 +44,10 @@ import {
 import { cn } from "@/lib/utils";
 
 export type NumberSnakeBoardTrace = {
-  onBegin: (cellIndex: number) => void;
-  onExtend: (cellIndex: number) => void;
+  /** 始めたマスと、1回の動きでその先に続けて入ったマス。 */
+  onBegin: (cellIndices: readonly number[]) => void;
+  /** 1回の動きで続けて入ったマス。まとめて1つの操作として扱う。 */
+  onExtend: (cellIndices: readonly number[]) => void;
   onEnd: () => void;
 };
 
@@ -68,10 +73,6 @@ type NumberSnakeBoardProps = {
   /** 渡さない盤面は、押すことだけを受ける。 */
   trace?: NumberSnakeBoardTrace;
 };
-
-function hasModifierKey(event: ReactKeyboardEvent): boolean {
-  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
-}
 
 export function NumberSnakeBoard({
   board,
@@ -176,16 +177,24 @@ export function NumberSnakeBoard({
       return;
     }
     const point = toBoardPoint(event);
-    for (const cellIndex of listFingerCells(size, finger.point, point)) {
-      if (!finger.tracing && cellIndex !== finger.startCellIndex) {
-        finger.tracing = true;
-        trace.onBegin(finger.startCellIndex);
-      }
-      if (finger.tracing) {
-        trace.onExtend(cellIndex);
-      }
-    }
+    const cellIndices = listFingerCells(size, finger.point, point);
     finger.point = point;
+    if (finger.tracing) {
+      if (cellIndices.length > 0) {
+        trace.onExtend(cellIndices);
+      }
+      return;
+    }
+    const firstOtherIndex = cellIndices.findIndex(
+      (cellIndex) => cellIndex !== finger.startCellIndex,
+    );
+    if (firstOtherIndex >= 0) {
+      finger.tracing = true;
+      trace.onBegin([
+        finger.startCellIndex,
+        ...cellIndices.slice(firstOtherIndex),
+      ]);
+    }
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>): void {

@@ -79,39 +79,28 @@ describe("useNumberSnakePlay", () => {
       expect(selectedNumber).toBe(3);
     });
 
-    test("なぞって置いた数字を、待った1回で始める前に戻すこと", () => {
-      act(() => {
-        result.current.beginTrace(0);
-        result.current.extendTrace(4);
-        result.current.extendTrace(1);
-        result.current.endTrace();
-      });
-      const traced = result.current.numbers;
-      act(() => result.current.undo());
+    test("置いた操作を、引かれた線の数とともに知らせること", () => {
+      act(() => result.current.pressCell(4));
+      const { operation } = result.current;
 
-      expect(traced).toEqual(
+      expect(operation).toEqual({ id: 0, type: "placed", connectionCount: 1 });
+    });
+
+    test("1回の動きでなぞって続けて置いた数字を、引かれた線を合わせて1つの操作として知らせること", () => {
+      act(() => result.current.beginTrace([0, 4, 1]));
+      const { numbers, operation } = result.current;
+
+      expect(numbers).toEqual(
         parseNumberSnakeNumbers(["1 3 4", ". 2 .", "9 . ."]),
       );
-      expect(result.current.numbers).toEqual(startSession.puzzleState);
+      expect(operation).toEqual({ id: 0, type: "placed", connectionCount: 3 });
     });
 
-    test("置いた操作を引かれた線の数とともに知らせ、選ぶ操作では知らせないこと", () => {
-      act(() => result.current.pressCell(4));
-      const placed = result.current.operation;
-      act(() => result.current.selectNumber(7));
+    test("1回の動きで置いて引き戻し、盤面が変わらなければ、操作を知らせないこと", () => {
+      act(() => result.current.beginTrace([0, 4, 0]));
+      const { operation } = result.current;
 
-      expect(placed).toEqual({ id: 0, type: "placed", connectionCount: 1 });
-      expect(result.current.operation).toBe(placed);
-    });
-
-    test("外した操作を知らせ、待ったの後は何も知らせないこと", () => {
-      act(() => result.current.pressCell(4));
-      act(() => result.current.pressCell(4));
-      const removed = result.current.operation;
-      act(() => result.current.undo());
-
-      expect(removed).toEqual({ id: 1, type: "removed" });
-      expect(result.current.operation).toBeNull();
+      expect(operation).toBeNull();
     });
 
     test("並んだ数字から選ぶこと", () => {
@@ -119,6 +108,36 @@ describe("useNumberSnakePlay", () => {
       const { selectedNumber } = result.current;
 
       expect(selectedNumber).toBe(7);
+    });
+  });
+
+  describe("数字を置いた直後の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(startSession);
+      act(() => result.current.pressCell(4));
+    });
+
+    test("数字を選んでも、新しい操作としては知らせないこと", () => {
+      act(() => result.current.selectNumber(7));
+      const { operation } = result.current;
+
+      expect(operation?.id).toBe(0);
+    });
+
+    test("外した操作を知らせること", () => {
+      act(() => result.current.pressCell(4));
+      const { operation } = result.current;
+
+      expect(operation).toEqual({ id: 1, type: "removed" });
+    });
+
+    test("待ったの後は、何も知らせないこと", () => {
+      act(() => result.current.undo());
+      const { operation } = result.current;
+
+      expect(operation).toBeNull();
     });
   });
 

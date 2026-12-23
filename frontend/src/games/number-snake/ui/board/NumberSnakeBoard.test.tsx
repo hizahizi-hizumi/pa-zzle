@@ -128,10 +128,17 @@ describe("NumberSnakeBoard", () => {
       pointAt("pointerMove", 50, 50);
       pointAt("pointerUp", 50, 50);
 
-      expect(trace.onBegin).toHaveBeenCalledExactlyOnceWith(4);
-      expect(trace.onExtend.mock.calls.flat()).toEqual([0]);
+      expect(trace.onBegin).toHaveBeenCalledExactlyOnceWith([4, 0]);
       expect(trace.onEnd).toHaveBeenCalledOnce();
       expect(onPressCell).not.toHaveBeenCalled();
+    });
+
+    test("なぞりの途中の1回の動きで続けて入ったマスを、まとめて知らせること", () => {
+      pointAt("pointerDown", 50, 50);
+      pointAt("pointerMove", 150, 50);
+      pointAt("pointerMove", 150, 250);
+
+      expect(trace.onExtend).toHaveBeenCalledExactlyOnceWith([1, 4, 7]);
     });
 
     test("ブラウザが指を取ると、押したことにしないこと", () => {
@@ -157,10 +164,27 @@ describe("NumberSnakeBoard", () => {
       renderBoard({ interactionDisabled: true });
     });
 
-    test("マスを押しても知らせないこと", () => {
+    test("マスをキーボードで押しても知らせないこと", () => {
       fireEvent.click(getCell(2, 3));
 
       expect(onPressCell).not.toHaveBeenCalled();
+    });
+
+    test("マスを指で押しても知らせないこと", () => {
+      pointAt("pointerDown", 150, 50);
+      pointAt("pointerUp", 150, 50);
+
+      expect(onPressCell).not.toHaveBeenCalled();
+    });
+
+    test("マスをなぞっても知らせないこと", () => {
+      pointAt("pointerDown", 150, 150);
+      pointAt("pointerMove", 50, 50);
+      pointAt("pointerUp", 50, 50);
+
+      expect(trace.onBegin).not.toHaveBeenCalled();
+      expect(trace.onExtend).not.toHaveBeenCalled();
+      expect(trace.onEnd).not.toHaveBeenCalled();
     });
   });
 });

@@ -95,8 +95,9 @@ export type NumberSnakePlay = GamePlay<
     withdrawalCount: number;
     operation: NumberSnakeOperation | null;
     pressCell: (cellIndex: number) => void;
-    beginTrace: (cellIndex: number) => void;
-    extendTrace: (cellIndex: number) => void;
+    /** 始めるマスと、続けて入ったマス。 */
+    beginTrace: (cellIndices: readonly number[]) => void;
+    extendTrace: (cellIndices: readonly number[]) => void;
     endTrace: () => void;
     selectNumber: (number: number) => void;
   };
@@ -129,19 +130,31 @@ export function findNumberSnakeOperation(
   after: NumberSnakeNumbers,
   id: number,
 ): NumberSnakeOperation | null {
-  if (before === after) {
+  const changedCellIndices = [...after.keys()].filter(
+    (cellIndex) => after[cellIndex] !== before[cellIndex],
+  );
+  if (changedCellIndices.length === 0) {
     return null;
   }
-  const placed = after.some(
-    (number, cellIndex) => number !== null && number !== before[cellIndex],
-  );
-  return placed
+  return changedCellIndices.some((cellIndex) => after[cellIndex] !== null)
     ? {
         id,
         type: "placed",
         connectionCount: countNewNumberSnakeConnections(size, before, after),
       }
     : { id, type: "removed" };
+}
+
+function extendTraceThrough(
+  session: NumberSnakeSession,
+  cellIndices: readonly number[],
+  operatedAt: number,
+): NumberSnakeSession {
+  return cellIndices.reduce(
+    (current, cellIndex) =>
+      extendNumberSnakeSessionTrace(current, cellIndex, operatedAt),
+    session,
+  );
 }
 
 function applyBoardOperation(
@@ -219,20 +232,27 @@ export function useNumberSnakePlay(
   );
 
   const beginTrace = useCallback(
-    (cellIndex: number) => {
+    ([startCellIndex, ...cellIndices]: readonly number[]) => {
+      if (startCellIndex === undefined) {
+        return;
+      }
       const operatedAt = Date.now();
       operateBoard((session) =>
-        beginNumberSnakeSessionTrace(session, cellIndex, operatedAt),
+        extendTraceThrough(
+          beginNumberSnakeSessionTrace(session, startCellIndex, operatedAt),
+          cellIndices,
+          operatedAt,
+        ),
       );
     },
     [operateBoard],
   );
 
   const extendTrace = useCallback(
-    (cellIndex: number) => {
+    (cellIndices: readonly number[]) => {
       const operatedAt = Date.now();
       operateBoard((session) =>
-        extendNumberSnakeSessionTrace(session, cellIndex, operatedAt),
+        extendTraceThrough(session, cellIndices, operatedAt),
       );
     },
     [operateBoard],

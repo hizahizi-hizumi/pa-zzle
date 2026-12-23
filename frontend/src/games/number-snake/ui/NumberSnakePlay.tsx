@@ -36,8 +36,8 @@ type NumberSnakePlayProps = GamePlayScreenProps<
     withdrawalCount: number;
     operation: NumberSnakeOperation | null;
     onPressCell: (cellIndex: number) => void;
-    onBeginTrace: (cellIndex: number) => void;
-    onExtendTrace: (cellIndex: number) => void;
+    onBeginTrace: (cellIndices: readonly number[]) => void;
+    onExtendTrace: (cellIndices: readonly number[]) => void;
     onEndTrace: () => void;
     onSelectNumber: (number: number) => void;
   };
