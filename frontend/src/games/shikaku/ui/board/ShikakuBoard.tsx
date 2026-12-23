@@ -19,7 +19,10 @@ import {
   type ShikakuBoard as ShikakuBoardState,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
+import {
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 import {
   CELL_UNIT,
   findTracedCellIndex,
@@ -31,21 +34,22 @@ import {
   shikakuArrowKeys,
   shikakuRemoveKeys,
 } from "@/games/shikaku/ui/board/keyboard-input";
-import { ShikakuBlocks } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBlocks";
+import { ShikakuBlueprint } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBlueprint";
 import { ShikakuCell } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuCell";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
 import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft";
 import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
+import { ShikakuErasing } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuErasing";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
-import { ShikakuUnwrapping } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuUnwrapping";
-import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
+import { ShikakuWallJoint } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWallJoint";
+import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import { cn } from "@/lib/utils";
 
 type ShikakuBoardProps = {
   board: ShikakuBoardState;
   rectangles: readonly ShikakuDrawnRectangle[];
   interactionDisabled: boolean;
-  /** 箱に詰め終えた姿で描く。 */
+  /** 家になって明かりのついた姿で描く。 */
   completed?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
@@ -74,14 +78,6 @@ type Draft = {
   cellSide: number;
 };
 
-type WrappedRectangle = ShikakuDrawnRectangle & { wrapIndex: number };
-
-function isWrapped(
-  rectangle: ShikakuDrawnRectangle,
-): rectangle is WrappedRectangle {
-  return rectangle.wrapIndex !== null;
-}
-
 function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
   return `${top}:${left}:${height}:${width}`;
 }
@@ -107,17 +103,17 @@ export function ShikakuBoard({
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const [initialRectangles] = useState(rectangles);
   const [shown, setShown] = useState({ board, rectangles });
-  const [unwrapping, setUnwrapping] = useState<readonly WrappedRectangle[]>([]);
+  const [erasing, setErasing] = useState<readonly ShikakuDrawnRectangle[]>([]);
 
   if (shown.board !== board || shown.rectangles !== rectangles) {
-    const removed = shown.rectangles
-      .filter(isWrapped)
-      .filter((rectangle) => !rectangles.includes(rectangle));
+    const removed = shown.rectangles.filter(
+      (rectangle) => !rectangles.includes(rectangle),
+    );
     setShown({ board, rectangles });
-    setUnwrapping(
+    setErasing(
       shown.board === board
         ? [
-            ...unwrapping.filter(
+            ...erasing.filter(
               (rectangle) =>
                 !removed.some((other) =>
                   areSameShikakuRectangles(rectangle, other),
@@ -327,7 +323,7 @@ export function ShikakuBoard({
         "relative isolate size-full select-none [-webkit-touch-callout:none]",
         touchLockCells === undefined ? "touch-none" : "touch-pan-y",
       )}
-      style={chocolateColorStyle}
+      style={floorPlanColorStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -339,7 +335,7 @@ export function ShikakuBoard({
       {/* 縁に置いた指も、いちばん近い端のマスとして受ける。 */}
       <span
         aria-hidden="true"
-        className="absolute -inset-2.5 bg-(--chocolate-liner-paper)"
+        className="absolute -inset-2.5 bg-(--floor-plan-paper)"
       />
       <svg
         aria-hidden="true"
@@ -347,26 +343,23 @@ export function ShikakuBoard({
         viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
         preserveAspectRatio="none"
       >
-        <rect
-          width={columns * CELL_UNIT}
-          height={rows * CELL_UNIT}
-          className="fill-(--chocolate-tray)"
-        />
-        <ShikakuBlocks
-          cells={clues.map((_, cellIndex) =>
-            getShikakuCellPosition(board, cellIndex),
-          )}
-          tone="chocolate"
-        />
-        <ShikakuClues board={board} area={boardArea} ground="chocolate" />
+        <ShikakuBlueprint board={board} />
+        <ShikakuClues board={board} area={boardArea} ground="blueprint" />
+        {rectangles.filter(isShikakuRoom).map((room) => (
+          <ShikakuWallJoint
+            key={getRectangleKey(room)}
+            room={room}
+            entering={!initialRectangles.includes(room)}
+          />
+        ))}
       </svg>
-      {unwrapping.map((rectangle) => (
-        <ShikakuUnwrapping
+      {erasing.map((rectangle) => (
+        <ShikakuErasing
           key={getRectangleKey(rectangle)}
           board={board}
           rectangle={rectangle}
           onFinished={() =>
-            setUnwrapping((current) =>
+            setErasing((current) =>
               current.filter((other) => other !== rectangle),
             )
           }
@@ -383,6 +376,7 @@ export function ShikakuBoard({
             draftCoversSeveralCells &&
             doShikakuRectanglesOverlap(rectangle, draftRectangle)
           }
+          lit={completed}
           clearStep={clearSteps[index] ?? null}
         />
       ))}
@@ -424,8 +418,8 @@ export function ShikakuBoard({
       {completed && (
         <span
           aria-hidden="true"
-          data-clear-part="box"
-          className="pointer-events-none absolute -inset-2.5 border-10 border-t-(--chocolate-box-top) border-r-(--chocolate-box-right) border-b-(--chocolate-box-bottom) border-l-(--chocolate-box-left) inset-ring-2 inset-ring-(--chocolate-box-lining)"
+          data-clear-part="outer-wall"
+          className="pointer-events-none absolute -inset-2.5 border-10 border-(--floor-plan-wall)"
         />
       )}
       {outlinedRectangle && !draft && (

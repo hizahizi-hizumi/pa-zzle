@@ -21,7 +21,7 @@ import {
 } from "@/games/shikaku/tutorial/tutorial";
 import {
   getClearFinishOffsetMs,
-  getClearStepPeakMs,
+  getClearStepLightMs,
 } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import {
@@ -280,15 +280,15 @@ describe("ShikakuTutorial", () => {
       fireEvent.keyDown(drawnCell, { key: "Delete" });
     });
 
-    test("本番と同じ、切って包む音と、ほどける音を鳴らすこと", () => {
+    test("本番と同じ、壁を引いて家具を置く音と、消しゴムの音を鳴らすこと", () => {
       const layers = vi
         .mocked(playLayeredSound)
         .mock.calls.map(([soundLayers]) =>
           soundLayers.map(({ sound }) => getSoundName(sound.url)),
         );
 
-      expect(layers).toEqual([["cut", "wrapped"]]);
-      expect(listPlayedSoundNames()).toEqual(["unwrapped"]);
+      expect(layers).toEqual([["walled", "furnished"]]);
+      expect(listPlayedSoundNames()).toEqual(["erased"]);
     });
   });
 
@@ -299,7 +299,7 @@ describe("ShikakuTutorial", () => {
       wait(0);
     });
 
-    test("本番と同じクリアの音を、光る段と箱の縁に合わせて鳴らすこと", () => {
+    test("本番と同じクリアの音を、明かりをつける段と外の壁に合わせて鳴らすこと", () => {
       const played = vi
         .mocked(playSound)
         .mock.calls.map(([{ url }, options]) => [
@@ -311,10 +311,10 @@ describe("ShikakuTutorial", () => {
       expect(stepCount).toBeGreaterThan(1);
       expect(played).toEqual([
         ...Array.from({ length: stepCount }, (_, step) => [
-          "clear-step",
-          getClearStepPeakMs(step),
+          "lit",
+          getClearStepLightMs(step),
         ]),
-        ["boxed", getClearFinishOffsetMs(stepCount)],
+        ["housed", getClearFinishOffsetMs(stepCount)],
       ]);
     });
 

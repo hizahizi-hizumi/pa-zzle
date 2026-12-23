@@ -3,8 +3,8 @@ import {
   type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import { drawShikakuRectangles } from "@/games/shikaku/puzzle/transitions";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 
 /** 例が見せる手。マスは行優先の番号で書く。 */
 export type ShikakuExampleHint =
@@ -26,7 +26,7 @@ export type ShikakuHowToPlayExamplePair = readonly [
 ];
 
 /**
- * どの問題（一辺7マス以上）とも重ならない一辺6マスの盤面。四角は、それまでに切った四角を除くと置き方が1つに決まる順に並べる。
+ * どの問題（一辺7マス以上）とも重ならない一辺6マスの盤面。四角は、それまでに引いた四角を除くと置き方が1つに決まる順に並べる。
  * ```text
  * 4..3.3    AABBBC
  * ...9..    AADDDC
@@ -58,7 +58,7 @@ export const goalRectangles: readonly ShikakuRectangle[] = [
 
 const goalSolved = drawShikakuRectangles(goalBoard, goalRectangles);
 
-/** 番号は切った四角の数。盤面は同じ四角を動かさずに描くので、どの姿にも同じ四角を使う。 */
+/** 番号は引いた四角の数。盤面は同じ四角を動かさずに描くので、どの姿にも同じ四角を使う。 */
 export const goalStates: readonly (readonly ShikakuDrawnRectangle[])[] =
   Array.from({ length: goalSolved.length + 1 }, (_, count) =>
     goalSolved.slice(0, count),
@@ -176,7 +176,7 @@ export type ShikakuMisplacedCountFlow = {
  */
 export const misplacedCountBoard = parseShikakuBoard(["2.", "..", "4."]);
 
-/** どの流れも、答えの場所で包まれた四角が1つある姿から始めて、同じ姿で終える。 */
+/** どの流れも、答えの場所の部屋が1つある姿から始めて、同じ姿で終える。 */
 export const misplacedCountOpening: ShikakuRectangle = {
   top: 0,
   left: 0,
@@ -202,7 +202,7 @@ export const misplacedCountFlows: readonly ShikakuMisplacedCountFlow[] = [
       },
       { type: "undo" },
     ],
-    caption: "違う形で/包まれて/「待った」で戻す",
+    caption: "違う形で/部屋になって/「待った」で戻す",
   },
   {
     moves: [

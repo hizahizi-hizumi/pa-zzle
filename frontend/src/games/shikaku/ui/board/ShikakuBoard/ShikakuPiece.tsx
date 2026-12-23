@@ -1,37 +1,29 @@
 import { useLayoutEffect, useRef } from "react";
 
+import type { ShikakuBoard } from "@/games/shikaku/puzzle/board";
 import {
-  getShikakuCellPosition,
-  listShikakuRectangleCellIndices,
-  type ShikakuBoard,
-} from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
+import { getRectangleBoxStyle } from "@/games/shikaku/ui/board/board-geometry";
 import {
-  CELL_UNIT,
-  getRectangleBoxStyle,
-  getRectangleViewBox,
-} from "@/games/shikaku/ui/board/board-geometry";
-import {
-  CUT_WIDTH,
-  getCutPath,
-} from "@/games/shikaku/ui/board/ShikakuBoard/cut";
-import { ShikakuBlocks } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBlocks";
-import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
-import { ShikakuWrap } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWrap";
-import {
-  animateCut,
-  animateWrapping,
-} from "@/games/shikaku/ui/board/ShikakuBoard/wrap-motion";
+  animateBuilding,
+  animateHatching,
+} from "@/games/shikaku/ui/board/ShikakuBoard/room-motion";
+import { ShikakuRoom } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuRoom";
+import { ShikakuViolation } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuViolation";
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type ShikakuPieceProps = {
   board: ShikakuBoard;
   rectangle: ShikakuDrawnRectangle;
-  /** 描き始めに、切れて包まれる動きを見せる。 */
+  /** 描き始めに、部屋ができる動きを見せる。 */
   entering: boolean;
   /** 指を離すと消えることを、薄くして知らせる。 */
   faded: boolean;
+  /** 完成した家の、明かりのついた姿で描く。 */
+  lit: boolean;
   clearStep: number | null;
 };
 
@@ -40,11 +32,10 @@ export function ShikakuPiece({
   rectangle,
   entering,
   faded,
+  lit,
   clearStep,
 }: ShikakuPieceProps) {
-  const pieceRef = useRef<HTMLSpanElement>(null);
-  const wrapRef = useRef<HTMLSpanElement>(null);
-  const { wrapIndex } = rectangle;
+  const drawingRef = useRef<SVGSVGElement>(null);
 
   const enteringRef = useRef(entering);
   useLayoutEffect(() => {
@@ -52,76 +43,51 @@ export function ShikakuPiece({
       return;
     }
     enteringRef.current = false;
-    animateCut(pieceRef.current);
-    animateWrapping(wrapRef.current, rectangle);
+    if (isShikakuRoom(rectangle)) {
+      animateBuilding(drawingRef.current);
+    } else {
+      animateHatching(drawingRef.current, rectangle);
+    }
   }, [rectangle]);
 
   return (
     <span
-      ref={pieceRef}
       aria-hidden="true"
-      data-piece={wrapIndex === null ? "violated" : "wrapped"}
+      data-piece={isShikakuRoom(rectangle) ? "room" : "violated"}
       data-faded={faded || undefined}
-      data-clear-part="piece"
-      data-clear-step={clearStep ?? undefined}
-      className="pointer-events-none absolute"
+      className={cn("pointer-events-none absolute", faded && "opacity-30")}
       style={getRectangleBoxStyle(board, rectangle)}
     >
-      <svg
-        aria-hidden="true"
-        className={cn("block size-full", faded && "opacity-30")}
-        viewBox={getRectangleViewBox(rectangle)}
-        preserveAspectRatio="none"
-      >
-        {wrapIndex === null && (
-          <>
-            {/* 中の溝を赤くして、隣の赤い四角とは濃い切り口だけで分かれて見えるようにする。 */}
-            <rect
-              className="fill-(--chocolate-violated-groove)"
-              x={rectangle.left * CELL_UNIT}
-              y={rectangle.top * CELL_UNIT}
-              width={rectangle.width * CELL_UNIT}
-              height={rectangle.height * CELL_UNIT}
-            />
-            <ShikakuBlocks
-              cells={listShikakuRectangleCellIndices(board, rectangle).map(
-                (cellIndex) => getShikakuCellPosition(board, cellIndex),
-              )}
-              tone="violated"
-            />
-            <ShikakuClues board={board} area={rectangle} ground="violated" />
-          </>
-        )}
-        <path
-          className="fill-(--chocolate-tray)"
-          fillRule="evenodd"
-          d={getCutPath(rectangle)}
-        />
-      </svg>
-      {wrapIndex !== null && (
-        <ShikakuWrap
-          ref={wrapRef}
+      {isShikakuRoom(rectangle) ? (
+        <ShikakuRoom
+          ref={drawingRef}
           board={board}
-          rectangle={{ ...rectangle, wrapIndex }}
+          room={rectangle}
           faded={faded}
+          lit={lit}
+          clearStep={clearStep}
+        />
+      ) : (
+        <ShikakuViolation
+          ref={drawingRef}
+          board={board}
+          rectangle={rectangle}
         />
       )}
-      <svg
-        aria-hidden="true"
-        data-clear-part="glint"
-        data-clear-step={clearStep ?? undefined}
-        className="absolute inset-0 block size-full opacity-0"
-        viewBox={getRectangleViewBox(rectangle)}
-        preserveAspectRatio="none"
-      >
-        <rect
-          className="fill-white"
-          x={rectangle.left * CELL_UNIT + CUT_WIDTH}
-          y={rectangle.top * CELL_UNIT + CUT_WIDTH}
-          width={rectangle.width * CELL_UNIT - CUT_WIDTH * 2}
-          height={rectangle.height * CELL_UNIT - CUT_WIDTH * 2}
-        />
-      </svg>
+      {lit && (
+        <>
+          <span
+            data-clear-part="dusk"
+            data-clear-step={clearStep ?? undefined}
+            className="absolute inset-0 bg-(--floor-plan-dusk) opacity-0"
+          />
+          <span
+            data-clear-part="glow"
+            data-clear-step={clearStep ?? undefined}
+            className="absolute inset-0 bg-(--floor-plan-light) opacity-0"
+          />
+        </>
+      )}
     </span>
   );
 }

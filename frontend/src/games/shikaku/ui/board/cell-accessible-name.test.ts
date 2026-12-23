@@ -2,15 +2,21 @@ import { getShikakuCellAccessibleName } from "@/games/shikaku/ui/board/cell-acce
 
 describe("getShikakuCellAccessibleName", () => {
   const position = { row: 2, column: 1 };
-  const rectangle = { top: 2, left: 0, height: 2, width: 3, wrapIndex: 0 };
+  const rectangle = {
+    top: 2,
+    left: 0,
+    height: 2,
+    width: 3,
+    roomKind: "dining",
+  } as const;
 
   const cases = [
     ["空いているマス", null, null, "3行2列"],
-    ["包んだ四角の中の数字", 6, rectangle, "3行2列 数字6 2行3列の四角"],
+    ["部屋の中の数字", 6, rectangle, "3行2列 数字6 2行3列の四角"],
     [
       "反した四角の中のマス",
       null,
-      { ...rectangle, wrapIndex: null },
+      { ...rectangle, roomKind: null },
       "3行2列 2行3列の四角 決まりに反している",
     ],
   ] as const;

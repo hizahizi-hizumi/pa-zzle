@@ -19,7 +19,7 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 700;
-const GOAL_CUT_INTERVAL_MS = 450;
+const GOAL_DRAW_INTERVAL_MS = 450;
 
 const goalCount = goalRectangles.length;
 const { stepCount } = listShikakuClearSteps(goalRectangles);
@@ -33,10 +33,10 @@ const goalBoardWidth = `min(${getBoardWidthWithin(goalBoard, {
 function ignoreOperation() {}
 
 export function GoalPlayback() {
-  const [cutCount, setCutCount] = useState(0);
+  const [drawnCount, setDrawnCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
   const [settled, setSettled] = useState(false);
-  // 飛ばしたときと見せ直すときは、切る動きもほどける動きも流さないよう、盤面を作り直す。
+  // 飛ばしたときと見せ直すときは、部屋ができる動きも消える動きも流さないよう、盤面を作り直す。
   const [boardId, setBoardId] = useState(0);
 
   useEffect(() => {
@@ -46,20 +46,20 @@ export function GoalPlayback() {
     const timers = prefersReducedMotion()
       ? [
           window.setTimeout(() => {
-            setCutCount(goalCount);
+            setDrawnCount(goalCount);
             setSettled(true);
           }, GOAL_START_HOLD_MS),
         ]
       : [
           ...goalRectangles.map((_, index) =>
             window.setTimeout(
-              () => setCutCount(index + 1),
-              GOAL_START_HOLD_MS + index * GOAL_CUT_INTERVAL_MS,
+              () => setDrawnCount(index + 1),
+              GOAL_START_HOLD_MS + index * GOAL_DRAW_INTERVAL_MS,
             ),
           ),
           window.setTimeout(
             () => setCelebrating(true),
-            GOAL_START_HOLD_MS + (goalCount - 1) * GOAL_CUT_INTERVAL_MS,
+            GOAL_START_HOLD_MS + (goalCount - 1) * GOAL_DRAW_INTERVAL_MS,
           ),
         ];
     return () => {
@@ -75,7 +75,7 @@ export function GoalPlayback() {
   }, []);
 
   function showWithoutMotion(count: number, nextSettled: boolean) {
-    setCutCount(count);
+    setDrawnCount(count);
     setCelebrating(false);
     setSettled(nextSettled);
     setBoardId((current) => current + 1);
@@ -106,7 +106,7 @@ export function GoalPlayback() {
               <ShikakuBoard
                 key={boardId}
                 board={goalBoard}
-                rectangles={goalStates[cutCount] ?? []}
+                rectangles={goalStates[drawnCount] ?? []}
                 interactionDisabled
                 completed={celebrating || settled}
                 onDrawRectangle={ignoreOperation}
@@ -125,4 +125,4 @@ export function GoalPlayback() {
   );
 }
 
-export const _private = { GOAL_START_HOLD_MS, GOAL_CUT_INTERVAL_MS };
+export const _private = { GOAL_START_HOLD_MS, GOAL_DRAW_INTERVAL_MS };

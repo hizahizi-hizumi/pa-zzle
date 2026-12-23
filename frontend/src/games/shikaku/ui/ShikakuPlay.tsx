@@ -7,15 +7,13 @@ import type {
 } from "@/games/play";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
-import type {
-  ShikakuOperation,
-  ShikakuResult,
-} from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
+import type { ShikakuResult } from "@/games/shikaku/play/use-shikaku-play";
 import type {
   ShikakuBoard as ShikakuBoardState,
   ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import { getBoardWidthWithin } from "@/games/shikaku/ui/board/board-geometry";
 import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";

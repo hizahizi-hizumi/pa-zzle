@@ -12,7 +12,7 @@ import {
   GoalPlayback,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/GoalPlayback";
 
-const { GOAL_START_HOLD_MS, GOAL_CUT_INTERVAL_MS } = _private;
+const { GOAL_START_HOLD_MS, GOAL_DRAW_INTERVAL_MS } = _private;
 const goalCount = goalRectangles.length;
 
 const animate = vi.fn((_keyframes?: Keyframe[] | null) => ({
@@ -20,14 +20,14 @@ const animate = vi.fn((_keyframes?: Keyframe[] | null) => ({
   finished: Promise.resolve(),
 }));
 
-function countWrapped(): number {
+function countRooms(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
-    .querySelectorAll('[data-piece="wrapped"]').length;
+    .querySelectorAll('[data-piece="room"]').length;
 }
 
-function isBoxed(): boolean {
-  return document.querySelector('[data-clear-part="box"]') !== null;
+function isHoused(): boolean {
+  return document.querySelector('[data-clear-part="outer-wall"]') !== null;
 }
 
 function isReplayEnabled(): boolean {
@@ -41,11 +41,11 @@ function advance(durationMs: number) {
   });
 }
 
-/** 四角を1つ切るたびに描かせるため、まとめて進めずに1つぶんずつ時間を進める。 */
+/** 四角を1つ引くたびに描かせるため、まとめて進めずに1つぶんずつ時間を進める。 */
 function playUntilCelebration() {
   advance(GOAL_START_HOLD_MS);
-  for (let cut = 1; cut < goalCount; cut += 1) {
-    advance(GOAL_CUT_INTERVAL_MS);
+  for (let drawn = 1; drawn < goalCount; drawn += 1) {
+    advance(GOAL_DRAW_INTERVAL_MS);
   }
 }
 
@@ -67,39 +67,39 @@ describe("GoalPlayback", () => {
     render(<GoalPlayback />);
   });
 
-  test("何も切っていない盤面から始め、間を置いて四角を1つずつ切っていくこと", () => {
-    const before = countWrapped();
-    advance(GOAL_START_HOLD_MS + GOAL_CUT_INTERVAL_MS);
+  test("何も引いていない盤面から始め、間を置いて四角を1つずつ引いていくこと", () => {
+    const before = countRooms();
+    advance(GOAL_START_HOLD_MS + GOAL_DRAW_INTERVAL_MS);
 
-    const after = countWrapped();
+    const after = countRooms();
 
     expect([before, after]).toEqual([0, 2]);
   });
 
-  test("切った四角ごとに、包む動きを一度だけ流し、最後は箱に詰めること", () => {
+  test("引いた四角ごとに、家具を置く動きを一度だけ流し、最後は外の壁で囲むこと", () => {
     playUntilCelebration();
 
-    const wrappings = animate.mock.calls.filter(
-      ([keyframes]) => keyframes?.[0]?.clipPath !== undefined,
+    const furnishings = animate.mock.contexts.filter((element) =>
+      (element as unknown as Element).matches('[data-room-part="furniture"]'),
     );
 
-    expect(wrappings).toHaveLength(goalCount);
-    expect(countWrapped()).toBe(goalCount);
-    expect(isBoxed()).toBe(true);
+    expect(furnishings).toHaveLength(goalCount);
+    expect(countRooms()).toBe(goalCount);
+    expect(isHoused()).toBe(true);
   });
 
   test("飛ばすと、動かさずに切り分け終えた姿にして、見せ直せるようにすること", () => {
     fireEvent.click(screen.getByLabelText("切り分け終えた姿まで飛ばす"));
 
-    const wrapped = countWrapped();
+    const rooms = countRooms();
 
-    expect(wrapped).toBe(goalCount);
-    expect(isBoxed()).toBe(true);
+    expect(rooms).toBe(goalCount);
+    expect(isHoused()).toBe(true);
     expect(isReplayEnabled()).toBe(true);
     expect(animate).not.toHaveBeenCalled();
   });
 
-  test("クリア演出を終えてから見せ直すと、何も切っていない盤面に戻すこと", async () => {
+  test("クリア演出を終えてから見せ直すと、何も引いていない盤面に戻すこと", async () => {
     playUntilCelebration();
     await act(async () => {
       await vi.runAllTimersAsync();
@@ -107,11 +107,11 @@ describe("GoalPlayback", () => {
     const replayable = isReplayEnabled();
     fireEvent.click(screen.getByLabelText("始まりの盤面から見せ直す"));
 
-    const wrapped = countWrapped();
+    const rooms = countRooms();
 
     expect(replayable).toBe(true);
-    expect(wrapped).toBe(0);
-    expect(isBoxed()).toBe(false);
+    expect(rooms).toBe(0);
+    expect(isHoused()).toBe(false);
   });
 });
 
@@ -129,10 +129,10 @@ describe("GoalPlayback を動きを減らす設定で開いた場合", () => {
   });
 
   test("始まりの盤面を見せてから、切り分け終えた姿を動かさずに見せること", () => {
-    const before = countWrapped();
+    const before = countRooms();
     advance(GOAL_START_HOLD_MS);
 
-    const after = countWrapped();
+    const after = countRooms();
 
     expect([before, after]).toEqual([0, goalCount]);
     expect(animate).not.toHaveBeenCalled();

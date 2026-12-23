@@ -6,16 +6,16 @@ import {
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
-import boxedSoundUrl from "@/games/shikaku/assets/sounds/boxed.flac";
-import clearStepSoundUrl from "@/games/shikaku/assets/sounds/clear-step.flac";
-import cutSoundUrl from "@/games/shikaku/assets/sounds/cut.flac";
+import erasedSoundUrl from "@/games/shikaku/assets/sounds/erased.flac";
+import furnishedSoundUrl from "@/games/shikaku/assets/sounds/furnished.flac";
+import housedSoundUrl from "@/games/shikaku/assets/sounds/housed.flac";
+import litSoundUrl from "@/games/shikaku/assets/sounds/lit.flac";
 import tracedSoundUrl from "@/games/shikaku/assets/sounds/traced.flac";
-import unwrappedSoundUrl from "@/games/shikaku/assets/sounds/unwrapped.flac";
-import wrappedSoundUrl from "@/games/shikaku/assets/sounds/wrapped.flac";
-import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
+import walledSoundUrl from "@/games/shikaku/assets/sounds/walled.flac";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
   getClearFinishOffsetMs,
-  getClearStepPeakMs,
+  getClearStepLightMs,
 } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import {
   defineSoundEffect,
@@ -26,24 +26,25 @@ import {
 } from "@/lib/audio/sound-effects";
 
 const tracedSound = defineSoundEffect(tracedSoundUrl);
-const cutSound = defineSoundEffect(cutSoundUrl);
-const wrappedSound = defineSoundEffect(wrappedSoundUrl);
-const unwrappedSound = defineSoundEffect(unwrappedSoundUrl);
-const clearStepSound = defineSoundEffect(clearStepSoundUrl);
-const boxedSound = defineSoundEffect(boxedSoundUrl);
+const walledSound = defineSoundEffect(walledSoundUrl);
+const furnishedSound = defineSoundEffect(furnishedSoundUrl);
+const erasedSound = defineSoundEffect(erasedSoundUrl);
+const litSound = defineSoundEffect(litSoundUrl);
+const housedSound = defineSoundEffect(housedSoundUrl);
 
 const shikakuSounds: readonly SoundEffect[] = [
   tracedSound,
-  cutSound,
-  wrappedSound,
-  unwrappedSound,
-  clearStepSound,
-  boxedSound,
+  walledSound,
+  furnishedSound,
+  erasedSound,
+  litSound,
+  housedSound,
 ];
 
 const variation = REPEATED_SOUND_VARIATION;
 
-const WRAPPED_SOUND_OFFSET_MS = 50;
+/** 家具が床に着く頃に合わせる。 */
+const FURNISHED_SOUND_OFFSET_MS = 150;
 
 /** 速くなぞっても1つずつの音に聞こえる、なぞる音の間隔の下限。 */
 const TRACED_SOUND_INTERVAL_MS = 40;
@@ -56,19 +57,16 @@ function playOperationSound({ type, rectangle }: ShikakuOperation) {
     case "drawn":
       playLayeredSound(
         [
-          { sound: cutSound, offsetMs: 0 },
-          ...(rectangle?.wrapIndex === null
+          { sound: walledSound, offsetMs: 0 },
+          ...(rectangle?.roomKind === null
             ? []
-            : [{ sound: wrappedSound, offsetMs: WRAPPED_SOUND_OFFSET_MS }]),
+            : [{ sound: furnishedSound, offsetMs: FURNISHED_SOUND_OFFSET_MS }]),
         ],
         { variation },
       );
       return;
     case "removed":
-      // 赤い四角は包まれていないので、包みの音を鳴らさない。
-      playSound(rectangle?.wrapIndex === null ? tracedSound : unwrappedSound, {
-        variation,
-      });
+      playSound(erasedSound, { variation });
       return;
     case "undone":
     case "restarted":
@@ -87,19 +85,19 @@ export function useShikakuSoundEffects(
     progress,
     function playClearSound() {
       for (let step = 0; step < clearStepCount; step += 1) {
-        playSound(clearStepSound, {
-          delayMs: getClearStepPeakMs(step),
+        playSound(litSound, {
+          delayMs: getClearStepLightMs(step),
           playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
         });
       }
-      playSound(boxedSound, {
+      playSound(housedSound, {
         delayMs: getClearFinishOffsetMs(clearStepCount),
       });
     },
     {
-      // 動きを減らす設定では、箱に詰まった盤面をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、明かりのついた家をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
-        playSound(boxedSound);
+        playSound(housedSound);
       },
     },
   );

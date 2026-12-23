@@ -1,8 +1,8 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
+import { isShikakuRoomCell } from "@/games/shikaku/ui/board/room-cell";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
-import { isWrappedShikakuCell } from "@/games/shikaku/ui/board/wrapped-cell";
 import {
   judgeShikakuExample,
   type ShikakuExampleRule,
@@ -114,7 +114,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                         <HowToPlayPressHint
                           key={cellIndex}
                           ground={
-                            isWrappedShikakuCell(board, rectangles, cellIndex)
+                            isShikakuRoomCell(board, rectangles, cellIndex)
                               ? "light"
                               : "dark"
                           }

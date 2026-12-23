@@ -7,6 +7,7 @@ import {
   areSameShikakuRectangles,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import {
   isShikakuRectangleFitting,
   isShikakuSolved,
@@ -15,7 +16,6 @@ import {
   drawShikakuRectangle,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 
 export type ShikakuSession = GameSession<
   ShikakuProblem,

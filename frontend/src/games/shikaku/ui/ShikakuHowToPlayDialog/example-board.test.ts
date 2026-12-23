@@ -3,12 +3,12 @@ import {
   getShikakuRectangleArea,
   listShikakuRectangleCellIndices,
 } from "@/games/shikaku/puzzle/board";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import {
   drawShikakuRectangle,
   drawShikakuRectangles,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
   countShikakuExampleTracedCells,
   createShikakuExampleRectangles,
@@ -160,7 +160,7 @@ describe("isShikakuExampleChanged", () => {
 });
 
 describe("操作の例の手がかりの手", () => {
-  test("引く例では、数字とマスの数が合う四角ができて包まれること", () => {
+  test("引く例では、数字とマスの数が合う四角が部屋になること", () => {
     const [drawn, ...others] = followHint(drawExample, []);
 
     expect(drawn).toEqual({
@@ -168,7 +168,7 @@ describe("操作の例の手がかりの手", () => {
       left: 0,
       height: 2,
       width: 3,
-      wrapIndex: expect.any(Number),
+      roomKind: expect.any(String),
     });
     expect(others).toEqual([]);
   });
@@ -194,6 +194,6 @@ describe("操作の例の手がかりの手", () => {
     );
     expect(result).toHaveLength(1);
     expect(before?.filter((cell) => after?.includes(cell))).toHaveLength(1);
-    expect(result[0]?.wrapIndex).not.toBeNull();
+    expect(result[0]?.roomKind).not.toBeNull();
   });
 });
