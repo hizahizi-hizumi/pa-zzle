@@ -13,7 +13,6 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
-import { usePalette } from "@/games/kotoba-ate/ui/prototype/concept";
 import { ConceptSwitch } from "@/games/kotoba-ate/ui/prototype/ConceptSwitch";
 import { useSlideIntoPlace } from "@/games/kotoba-ate/ui/prototype/use-slide-into-place";
 import {
@@ -27,7 +26,7 @@ import {
 } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import "@/games/kotoba-ate/ui/prototype/recall.css";
 
-const WORD_READ_MS = 3_000;
+const WORD_READ_MS = 2_600;
 
 function Kana({ kana, className }: { kana: string; className?: string }) {
   return (
@@ -74,8 +73,6 @@ export function RecallPlay(props: KotobaAtePlayProps) {
     recall.settledKnown,
     markedWords.map(({ word }) => word).join(),
   );
-  const palette = usePalette();
-  const [flooded, setFlooded] = useState(false);
   const [shakes, setShakes] = useState(0);
   const [localNotice, setLocalNotice] = useState<string | null>(null);
   const disabled = progress !== "playing" || exhausted;
@@ -115,10 +112,8 @@ export function RecallPlay(props: KotobaAtePlayProps) {
       return;
     }
     playRecallSound("word");
-    const flood = window.setTimeout(() => setFlooded(true), 0);
     const timer = window.setTimeout(() => complete(), WORD_READ_MS);
     return () => {
-      window.clearTimeout(flood);
       window.clearTimeout(timer);
     };
   }, [progress, recall.animating]);
@@ -190,7 +185,6 @@ export function RecallPlay(props: KotobaAtePlayProps) {
   function handleReplay() {
     input.discardPending();
     setLocalNotice(null);
-    setFlooded(false);
     slots.clear();
     onReplay();
   }
@@ -211,13 +205,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
       progress={progress}
       result={result}
       title={KOTOBA_ATE_DISPLAY_NAME}
-      background={
-        <div
-          key={`${palette}${flooded}`}
-          className="rc-ground"
-          data-won={flooded || undefined}
-        />
-      }
+      background={<div className="rc-ground" />}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       onReplay={handleReplay}
       onStartNewProblem={onStartNewProblem}

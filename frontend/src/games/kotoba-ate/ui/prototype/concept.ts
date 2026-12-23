@@ -2,9 +2,7 @@ import { useSyncExternalStore } from "react";
 
 /** 試作の色の案。now は今の画面。 */
 export const palettes = [
-  { id: "yoru", name: "夜", dot: "#f0c25a" },
-  { id: "ai", name: "藍", dot: "#1b3a63" },
-  { id: "shu", name: "朱", dot: "#bd2c1c" },
+  { id: "ai", name: "試作", dot: "#1b3a63" },
   { id: "now", name: "今", dot: "#9a9a93" },
 ] as const;
 
@@ -14,7 +12,7 @@ const listeners = new Set<() => void>();
 
 function readInitial(): PaletteId {
   const asked = new URLSearchParams(window.location.search).get("color");
-  return palettes.find(({ id }) => id === asked)?.id ?? "yoru";
+  return palettes.find(({ id }) => id === asked)?.id ?? "ai";
 }
 
 let current: PaletteId = readInitial();

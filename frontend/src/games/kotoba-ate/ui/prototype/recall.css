@@ -2,21 +2,6 @@
    色と動きは「どれだけ確かか」だけを表す。
    確かな字は濃く太い。場所の決まらない字は輪だけ。入っていない字は薄く細い。 */
 :root {
-  --rc-ground: #e9ded6;
-  --rc-ink: #2b1b1a;
-  --rc-sure: #bd2c1c;
-  --rc-on-sure: #fff5ef;
-  --rc-faint: #87746c;
-  --rc-hole: #a8958c;
-  --rc-meta: #75564f;
-  --rc-bar: #d3c3b8;
-  --rc-key: #faf5f1;
-  --rc-go: #2b1b1a;
-  --rc-on-go: #fbf2ee;
-  --rc-go-idle: #8d7369;
-  --rc-on-go-idle: #fbf2ee;
-}
-:root[data-rc="ai"] {
   --rc-ground: #c9d8de;
   --rc-ink: #566d7e;
   --rc-sure: #0b2852;
@@ -31,31 +16,12 @@
   --rc-go-idle: #7590a0;
   --rc-on-go-idle: #eef5f7;
 }
-:root[data-rc="yoru"] {
-  --rc-ground: #2a2740;
-  --rc-ink: #f1ece2;
-  --rc-sure: #f0c25a;
-  --rc-on-sure: #2a2740;
-  --rc-faint: #8a85a3;
-  --rc-hole: #7d7896;
-  --rc-meta: #aba6c0;
-  --rc-bar: #35314e;
-  --rc-key: #3d3959;
-  --rc-go: #f1ece2;
-  --rc-on-go: #2a2740;
-  --rc-go-idle: #4b4769;
-  --rc-on-go-idle: #aba6c0;
-}
 .rc-ground {
   position: relative;
   width: 100%;
   height: 100%;
   background-color: var(--rc-ground);
 }
-.rc-ground[data-won] {
-  background-color: var(--rc-sure);
-}
-
 .rc-play {
   display: flex;
   flex: 1;
@@ -225,7 +191,9 @@
 }
 
 .rc-main[data-won] :is(.rc-notes, .rc-floating, .rc-status) {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-standard);
 }
 .rc-main[data-won] .rc-word {
   position: relative;
@@ -239,10 +207,12 @@
   opacity: 0;
 }
 .rc-last .rc-slot {
-  color: var(--rc-on-sure);
+  color: var(--rc-sure);
 }
 .rc-play:has([data-won]) .rc-keys {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-standard);
 }
 .rc-answer {
   grid-column: 1 / -1;
@@ -251,7 +221,7 @@
   align-items: center;
   justify-content: flex-end;
   height: 100%;
-  color: var(--rc-on-sure);
+  color: var(--rc-sure);
   font-weight: 800;
   font-size: calc(var(--cell) * 1.1);
 }
@@ -266,21 +236,6 @@
   font-size: min(1em, calc(var(--cell) * 4 / var(--n)));
   white-space: nowrap;
 }
-:root[data-rc="yoru"] [data-browser-surface="child"] ~ header,
-:root[data-rc="yoru"] [data-browser-surface="child"] ~ div > header {
-  &,
-  & * {
-    color: var(--rc-ink);
-  }
-}
-:root[data-rc] [data-browser-surface="child"]:has([data-won]) ~ header,
-:root[data-rc] [data-browser-surface="child"]:has([data-won]) ~ div > header {
-  &,
-  & * {
-    color: var(--rc-on-sure);
-  }
-}
-
 .rc-keys {
   width: 100%;
   max-width: 28rem;
@@ -346,22 +301,6 @@
 
 /* 動きは、確かさが変わる所だけ。字は回さず、揺らさず、跳ねさせない。 */
 @media (prefers-reduced-motion: no-preference) {
-  /* 地の色は画面の上下の帯も読むので先に変え、前の色をその上で薄めて染める。 */
-  .rc-ground[data-won]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: var(--rc-ground);
-    animation: rc-leave 0.6s var(--ease-standard) forwards;
-  }
-  [data-browser-surface="child"]:has([data-won]) ~ header,
-  [data-browser-surface="child"]:has([data-won]) ~ .sticky {
-    transition: background-color 0.6s var(--ease-standard);
-  }
-  [data-browser-surface="child"]:has([data-won]) ~ header *,
-  [data-browser-surface="child"]:has([data-won]) ~ div > header * {
-    transition: color 0.12s 0.26s linear;
-  }
   .rc-slot[data-reply="exact"] {
     transition: color 0.28s var(--ease-standard);
   }
@@ -382,16 +321,13 @@
     animation: rc-refuse 0.24s var(--ease-standard);
   }
   .rc-spelling {
-    animation: rc-appear 0.5s 0.85s var(--ease-standard) backwards;
+    animation: rc-appear 0.45s 0.55s var(--ease-standard) backwards;
   }
   .rc-ruby {
-    animation: rc-appear 0.5s 1.1s var(--ease-standard) backwards;
+    animation: rc-appear 0.45s 0.8s var(--ease-standard) backwards;
   }
   .rc-last {
-    animation: rc-leave 0.35s 0.75s var(--ease-standard) backwards;
-  }
-  .rc-last .rc-slot {
-    animation: rc-turn 0.12s 0.26s linear backwards;
+    animation: rc-leave 0.35s 0.45s var(--ease-standard) backwards;
   }
   .rc-note {
     transition:
@@ -453,11 +389,6 @@
   }
   to {
     opacity: 0;
-  }
-}
-@keyframes rc-turn {
-  from {
-    color: var(--rc-sure);
   }
 }
 @keyframes rc-open {
