@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="真珠つなぎ">
+<style>@media (prefers-reduced-motion: no-preference){[data-pictogram-motion="play"] .pz-pearl-loop-thread{animation:pz-pearl-loop-thread 5000ms linear infinite}}@keyframes pz-pearl-loop-thread{0%{stroke-dashoffset:220}45%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}</style>
+<path class="pz-pearl-loop-thread" fill="none" stroke="#7fb2d3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="220" d="M92 78V92H28V28H92V42"/>
+<circle cx="28" cy="28" r="16" fill="#14161c" stroke="#8b92a3" stroke-width="2"/>
+<circle cx="23" cy="22" r="4" fill="#c9cedb"/>
+<circle cx="92" cy="60" r="16" fill="#fffdf8"/>
+<circle cx="87" cy="54" r="4" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,175 @@
+import { difficultyLevels } from "@/games/difficulty";
+import { PEARL_LOOP_GENERATOR_VERSION } from "@/games/pearl-loop/problem/problem";
+import {
+  findPearlLoopPoolEntry,
+  findPearlLoopPoolProblemFeatures,
+  listPearlLoopPoolEntries,
+  listPearlLoopPoolProblemIds,
+  type PearlLoopProblemPoolEntry,
+  toPearlLoopPooledProblem,
+  toPearlLoopPoolIdentity,
+} from "@/games/pearl-loop/problem/problem-pool";
+import { formatPearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
+import { isPearlLoopSolved } from "@/games/pearl-loop/puzzle/rules";
+import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
+
+const difficulties = difficultyLevels.map(({ id }) => id);
+
+const entry = [
+  10000088,
+  6,
+  ".W.......W.......WW..W.W..WW..B.B...",
+  28,
+] as const satisfies PearlLoopProblemPoolEntry;
+
+describe("問題集", () => {
+  test("全難易度を通して同じ問題 ID を含まないこと", () => {
+    const problemIds = difficulties.flatMap(listPearlLoopPoolProblemIds);
+
+    expect(new Set(problemIds).size).toBe(problemIds.length);
+  });
+
+  const answers = [
+    ["1", ["┌─┐・・・", "└┐└──┐", "┌┘┌┐・│", "│・││・│", "│・││┌┘", "└─┘└┘・"]],
+    [
+      "2",
+      [
+        "・・・・・・・",
+        "┌──┐┌┐・",
+        "│・・│││・",
+        "│┌┐│││・",
+        "│││││└┐",
+        "│││└┘┌┘",
+        "└┘│・・│・",
+        "・・└──┘・",
+      ],
+    ],
+    [
+      "3",
+      [
+        "・・┌───┐・",
+        "┌─┘・┌┐│・",
+        "└┐┌┐││└┐",
+        "・│││││・│",
+        "・││└┘└┐│",
+        "┌┘│・・┌┘│",
+        "└─┘・・│・│",
+        "・・・・・└─┘",
+      ],
+    ],
+    [
+      "4",
+      [
+        "・┌─┐・┌─┐",
+        "・│・└─┘・│",
+        "┌┘・┌──┐│",
+        "│・・│┌─┘│",
+        "│┌┐│└──┘",
+        "└┘│└──┐・",
+        "・・│┌──┘・",
+        "┌─┘└┐・・・",
+        "└───┘・・・",
+      ],
+    ],
+    [
+      "5",
+      [
+        "┌┐┌┐┌──┐",
+        "│││└┘・・│",
+        "│└┘・┌─┐│",
+        "└──┐│・└┘",
+        "・・・│└──┐",
+        "・┌─┘・┌┐│",
+        "・│・┌┐│││",
+        "・└─┘││││",
+        "・・・・└┘└┘",
+        "・・・・・・・・",
+      ],
+    ],
+  ] as const;
+
+  test.each(answers)(
+    "レベル %s の問題が、答えの糸でクリアになり、糸の数が作業の量と合うこと",
+    (difficulty, threadRows) => {
+      const edgeStates = parsePearlLoopThreads(threadRows);
+      const [{ problem, workload } = toPearlLoopPooledProblem(entry)] =
+        listPearlLoopPoolEntries(difficulty).map(toPearlLoopPooledProblem);
+
+      const solved = isPearlLoopSolved(problem.board, edgeStates);
+
+      expect(solved).toBe(true);
+      expect(edgeStates.filter((state) => state === "thread")).toHaveLength(
+        workload.threadCount,
+      );
+    },
+  );
+});
+
+describe("toPearlLoopPooledProblem", () => {
+  test("つないだ文字列を横の数で折って盤面にし、identity と作業の量を添えること", () => {
+    const { problem, identity, workload } = toPearlLoopPooledProblem(entry);
+
+    expect(formatPearlLoopBoard(problem.board)).toEqual([
+      ".W....",
+      "...W..",
+      ".....W",
+      "W..W.W",
+      "..WW..",
+      "B.B...",
+    ]);
+    expect(identity).toEqual({
+      generatorVersion: PEARL_LOOP_GENERATOR_VERSION,
+      seed: "10000088",
+      conditions: { columns: 6, rows: 6 },
+    });
+    expect(workload).toEqual({ threadCount: 28, pearlCount: 10 });
+  });
+
+  test("横の数で割り切れない文字列を拒否すること", () => {
+    const act = () => toPearlLoopPooledProblem([10000088, 5, "W......", 4]);
+
+    expect(act).toThrow(RangeError);
+  });
+});
+
+describe("findPearlLoopPoolEntry", () => {
+  const [pooledEntry = entry] = listPearlLoopPoolEntries("1");
+  const identity = toPearlLoopPoolIdentity(pooledEntry);
+
+  test("問題集の identity から同じ問題を引くこと", () => {
+    const result = findPearlLoopPoolEntry(identity);
+
+    expect(result).toBe(pooledEntry);
+  });
+
+  test("盤面の広さが違う identity からは引かないこと", () => {
+    const result = findPearlLoopPoolEntry({
+      ...identity,
+      conditions: { columns: 8, rows: 10 },
+    });
+
+    expect(result).toBeNull();
+  });
+});
+
+describe("findPearlLoopPoolProblemFeatures", () => {
+  const [pooledEntry = entry] = listPearlLoopPoolEntries("1");
+  const [problemId = ""] = listPearlLoopPoolProblemIds("1");
+  const { board } = toPearlLoopPooledProblem(pooledEntry).problem;
+
+  test("盤面の行と列の数と、黒い真珠の数を返すこと", () => {
+    const features = findPearlLoopPoolProblemFeatures("1", problemId);
+
+    expect(features).toEqual({
+      columns: board.columns,
+      rows: board.rows,
+      blackPearlCount: board.pearls.filter((pearl) => pearl === "black").length,
+    });
+  });
+
+  test("別の難易度の問題 ID には null を返すこと", () => {
+    const features = findPearlLoopPoolProblemFeatures("2", problemId);
+
+    expect(features).toBeNull();
+  });
+});
