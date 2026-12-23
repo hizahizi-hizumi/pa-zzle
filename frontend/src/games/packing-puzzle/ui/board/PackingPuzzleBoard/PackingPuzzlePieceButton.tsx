@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
@@ -36,7 +36,6 @@ type PackingPuzzlePieceButtonProps = {
   operation: PackingPuzzleOperation | null;
   disabled: boolean;
   handlers: PackingPuzzlePieceHandlers;
-  overlay: ReactNode;
   placeDurationMs?: number;
 };
 
@@ -57,7 +56,6 @@ export function PackingPuzzlePieceButton({
   operation,
   disabled,
   handlers,
-  overlay,
   placeDurationMs,
 }: PackingPuzzlePieceButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -131,7 +129,6 @@ export function PackingPuzzlePieceButton({
           />
         </span>
       </span>
-      {overlay}
     </button>
   );
 }

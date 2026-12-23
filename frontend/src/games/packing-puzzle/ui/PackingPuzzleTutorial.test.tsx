@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -13,7 +14,10 @@ import {
   packingPuzzleTutorialBoard,
 } from "@/games/packing-puzzle/tutorial/tutorial";
 import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { PackingPuzzleTutorial } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial";
+import {
+  _private as _tutorialPrivate,
+  PackingPuzzleTutorial,
+} from "@/games/packing-puzzle/ui/PackingPuzzleTutorial";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -21,42 +25,39 @@ import {
   startTutorial,
 } from "@/games/tutorial";
 
-const { solution } = _private;
+const { solution, turnedPieceIndex, longPieceIndex, squarePieceIndex } =
+  _private;
 
-const firstStep = finishTutorialIntro(startTutorial(packingPuzzleTutorial));
-const rotateStep = performTutorialAction(packingPuzzleTutorial, firstStep, {
-  type: "drop",
-  pieceIndex: _private.squarePieceIndex,
-  position: solution[_private.squarePieceIndex]!.position!,
-});
-const solvingOrder = [
-  _private.squarePieceIndex,
-  _private.wedgedPieceIndex,
-  _private.edgePieceIndex,
-  2,
-  4,
-];
-const solvingActions = solvingOrder.flatMap(
-  (pieceIndex): PackingPuzzleTutorialAction[] => [
+const rotateStep = finishTutorialIntro(startTutorial(packingPuzzleTutorial));
+
+function listSolvingActions(
+  pieceIndexes: readonly number[],
+): PackingPuzzleTutorialAction[] {
+  return pieceIndexes.flatMap((pieceIndex): PackingPuzzleTutorialAction[] => [
     ...Array.from({ length: solution[pieceIndex]!.rotation }, () => ({
       type: "tap" as const,
       pieceIndex,
     })),
     { type: "drop", pieceIndex, position: solution[pieceIndex]!.position! },
-  ],
-);
+  ]);
+}
+
 function performAll(actions: readonly PackingPuzzleTutorialAction[]) {
   return actions.reduce(
     (progress, action) =>
       performTutorialAction(packingPuzzleTutorial, progress, action),
-    firstStep,
+    rotateStep,
   );
 }
 
-const freePlay = performAll(
-  solvingActions.filter(({ pieceIndex }) => ![2, 4].includes(pieceIndex)),
+const guidedPieces = [turnedPieceIndex, longPieceIndex, squarePieceIndex];
+const avoidStep = performAll(
+  listSolvingActions([turnedPieceIndex, longPieceIndex]),
 );
-const completed = completeTutorial(performAll(solvingActions));
+const freePlay = performAll(listSolvingActions(guidedPieces));
+const completed = completeTutorial(
+  performAll(listSolvingActions([...guidedPieces, 0, 1])),
+);
 
 afterEach(cleanup);
 
@@ -71,6 +72,14 @@ function getPieceButton(pieceIndex: number): HTMLElement {
   return within(getScreen()).getByRole("button", {
     name: new RegExp(`^ピース${trayIndex + 1} `),
   });
+}
+
+/** キーで持ち上げ、矢印で動かして置く。 */
+function placeByKeys(piece: HTMLElement, keys: readonly string[]): void {
+  piece.focus();
+  for (const key of ["Enter", ...keys, "Enter"]) {
+    fireEvent.keyDown(piece, { key });
+  }
 }
 
 describe("PackingPuzzleTutorial", () => {
@@ -96,7 +105,12 @@ describe("PackingPuzzleTutorial", () => {
   });
 
   describe("ピースを回す手順の場合", () => {
+    const [rotateMessage, carryMessage] = packingPuzzleTutorial.steps.map(
+      ({ message }) => message.headline,
+    );
+
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       render(
         <PackingPuzzleTutorial
           open
@@ -106,29 +120,68 @@ describe("PackingPuzzleTutorial", () => {
       );
     });
 
-    test("手順のピースを押すと、次の手順の一言に替わること", () => {
-      fireEvent.click(getPieceButton(_private.wedgedPieceIndex));
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("手順を終えた手の結果を見せてから、次の手順の一言に替えること", () => {
+      fireEvent.click(getPieceButton(turnedPieceIndex));
+      fireEvent.click(getPieceButton(turnedPieceIndex));
+      const heldMessage = within(getScreen()).queryByText(rotateMessage!);
+
+      act(() => {
+        vi.advanceTimersByTime(_tutorialPrivate.FINISHED_STEP_HOLD_MS);
+      });
+
+      expect(heldMessage).not.toBeNull();
+      expect(within(getScreen()).queryByText(carryMessage!)).not.toBeNull();
+    });
+
+    test("ほかのピースを押すと、手順を進めずに、この手順ですることを言うこと", () => {
+      fireEvent.click(getPieceButton(squarePieceIndex));
 
       const message = within(getScreen()).getByText(
-        packingPuzzleTutorial.steps[2]!.message.headline.replaceAll("\n", " "),
+        packingPuzzleTutorial.steps[0]!.offStepMessage.headline,
       );
 
       expect(message).toBeTruthy();
     });
 
-    test("ほかのピースを押しても、手順を進めないこと", () => {
-      fireEvent.click(getPieceButton(_private.edgePieceIndex));
+    test("置けない所で離した後にほかのピースを押すと、済んだ重なりの一言をくり返さないこと", () => {
+      placeByKeys(getPieceButton(squarePieceIndex), ["ArrowUp", "ArrowLeft"]);
+      const violated = within(getScreen()).queryByText("チョコに重なりました");
 
-      const message = within(getScreen()).getByText(
-        packingPuzzleTutorial.steps[1]!.message.headline,
+      fireEvent.click(getPieceButton(squarePieceIndex));
+
+      expect(violated).not.toBeNull();
+      expect(
+        within(getScreen()).queryByText("チョコに重なりました"),
+      ).toBeNull();
+    });
+  });
+
+  describe("置く所を選ぶ手順の場合", () => {
+    beforeEach(() => {
+      render(
+        <PackingPuzzleTutorial
+          open
+          initialProgress={avoidStep}
+          onClose={onClose}
+        />,
       );
+    });
+
+    test("違う所に置くと、小さなすき間が残ったことと戻し方を言うこと", () => {
+      placeByKeys(getPieceButton(squarePieceIndex), ["ArrowUp", "ArrowRight"]);
+
+      const message = within(getScreen()).getByText("小さなすき間が残りました");
 
       expect(message).toBeTruthy();
     });
   });
 
   describe("手を離した後の場合", () => {
-    const hintMessage = "印のすき間に入るピースは 残りの中に1つだけです";
+    const hintMessage = "このピースを置ける所を見比べます";
 
     beforeEach(() => {
       render(
@@ -152,7 +205,7 @@ describe("PackingPuzzleTutorial", () => {
       );
       const shown = within(getScreen()).queryByText(hintMessage);
 
-      fireEvent.click(getPieceButton(4));
+      fireEvent.click(getPieceButton(1));
 
       expect(shown).not.toBeNull();
       expect(within(getScreen()).queryByText(hintMessage)).toBeNull();

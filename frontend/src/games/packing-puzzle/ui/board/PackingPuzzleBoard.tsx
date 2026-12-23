@@ -52,7 +52,6 @@ type PackingPuzzleBoardProps = {
   /** 枠の中で見せる所（チュートリアルの置き先など）。 */
   markedCells?: readonly PackingPuzzleCell[];
   renderCellMark?: () => ReactNode;
-  pieceOverlays?: ReadonlyMap<number, ReactNode>;
   /** ピースの上に重ねて描く物。 */
   renderOverlay?: (layout: BoardLayout) => ReactNode;
   /** 送る画面の中に並べて使う。指の送りはピースの上でだけ止め、キーは盤面にフォーカスがあるときだけ受ける。 */
@@ -78,7 +77,6 @@ export function PackingPuzzleBoard({
   showsTray = true,
   markedCells = noCells,
   renderCellMark,
-  pieceOverlays,
   renderOverlay,
   embedded = false,
   onHoldingChange,
@@ -222,7 +220,6 @@ export function PackingPuzzleBoard({
             operation={operation}
             disabled={interactionDisabled}
             handlers={getPieceHandlers(pieceIndex, shape, position, placement)}
-            overlay={pieceOverlays?.get(pieceIndex) ?? null}
             placeDurationMs={placeDurationMs}
           />
         );

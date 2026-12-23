@@ -2,6 +2,7 @@ import {
   createPackingPuzzleProblem,
   createPackingPuzzleSolution,
   PACKING_PUZZLE_GENERATOR_VERSION,
+  PACKING_PUZZLE_MINIMUM_PIECE_CELL_COUNT,
   type PackingPuzzleProblemIdentity,
 } from "@/games/packing-puzzle/problem/problem";
 import {
@@ -34,27 +35,36 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-export type PackingPuzzleTutorialRuleId = "fill" | "only";
+export type PackingPuzzleTutorialRuleId = "fill" | "compare";
 
 export type PackingPuzzleTutorialAction =
   | { type: "tap"; pieceIndex: number }
   | { type: "drop"; pieceIndex: number; position: PackingPuzzleCell | null };
 
-/** `notch` は、ピースを自分で選ばせる手順で、印を付けて見せるすき間の1マス。 */
-export type PackingPuzzleTutorialStep =
-  TutorialStep<PackingPuzzleTutorialRuleId> & {
-    kind: "rotate" | "place";
-    pieceIndex: number;
-    notch: PackingPuzzleCell | null;
-    offStepMessage: TutorialMessage;
-    /** 置けない所で離したときに、当たった物に続けて言う直し方。 */
-    correction: string;
-  };
+/**
+ * - `rotate`: 示したピースを、印の形に合う向きまで押して回す。
+ * - `carry`: 示したピースを、印の所へ運ぶ。
+ * - `choose`: 印を付けた `notch` を埋められるピースを、残りから選んで置く。
+ * - `avoid`: 示したピースを、小さなすき間が残らない所を選んで置く。
+ */
+type PackingPuzzleTutorialTask =
+  | { kind: "rotate" | "carry" | "avoid" }
+  | { kind: "choose"; notch: PackingPuzzleCell };
 
-/** `obstacle` は、直前に置けない所で離したときに、置くのを妨げた物。 */
+export type PackingPuzzleTutorialStep =
+  TutorialStep<PackingPuzzleTutorialRuleId> &
+    PackingPuzzleTutorialTask & {
+      pieceIndex: number;
+      /** 手順の手ではないので受け付けなかったときの一言。 */
+      offStepMessage: TutorialMessage;
+      /** 置けない所で離したときに、当たった物に続けて言う直し方。 */
+      correction: string;
+    };
+
+/** `rejected` は、直前に置けない所で離したピースと、置くのを妨げた物。 */
 export type PackingPuzzleTutorialBoardState = {
   puzzleState: PackingPuzzleState;
-  obstacle: PackingPuzzleObstacle | null;
+  rejected: { pieceIndex: number; obstacle: PackingPuzzleObstacle } | null;
 };
 
 export type PackingPuzzleTutorialSituation = TutorialSituation<
@@ -62,92 +72,87 @@ export type PackingPuzzleTutorialSituation = TutorialSituation<
   PackingPuzzleTutorialStep
 >;
 
-/** 印を付ける所。`pieceIndex` のピースを指で示し、`cells` のマスを囲む。 */
-export type PackingPuzzleTutorialCue = {
+/** `pieceIndex` のピースを指で示し、`cells` のマスを囲む。`gesture` は指のしぐさ。`message` があれば、手順の一言の代わりに出す。 */
+export type PackingPuzzleTutorialGuide = {
   pieceIndex: number | null;
+  gesture: "press" | "carry";
   cells: readonly PackingPuzzleCell[];
-};
-
-export type PackingPuzzleTutorialHint = PackingPuzzleTutorialCue & {
-  message: TutorialMessage;
+  message: TutorialMessage | null;
 };
 
 const identity: PackingPuzzleProblemIdentity = {
   generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
-  seed: "AAABB/A#CBB/D#CCE/DD#CE/D#EEE",
-  conditions: { initialRotations: [2, 0, 1, 2, 3] },
+  seed: "##AAB/CAABB/CD##B/CDDEE/CDDEE",
+  conditions: { initialRotations: [1, 3, 1, 2, 0] },
 };
 
 export const packingPuzzleTutorialBoard = createPackingPuzzleProblem(identity);
 const solution = createPackingPuzzleSolution(identity);
 
-/** 端のすき間に入るピース・運ぶだけのピース・チョコの間に入るピース。残りの2つは、手を離した後に置く。 */
-const [edgePieceIndex, squarePieceIndex, wedgedPieceIndex] = [0, 1, 3] as const;
+/** 縦のすき間に入るピース・回して運ぶピース・置く所を選ぶピース。残りの2つは、手を離した後に置く。 */
+const [longPieceIndex, turnedPieceIndex, squarePieceIndex] = [2, 3, 4] as const;
 
-const edgeNotch: PackingPuzzleCell = { row: 1, column: 0 };
+const longNotch: PackingPuzzleCell = { row: 4, column: 0 };
 
 const notchMessage: TutorialMessage = {
-  headline: "印のすき間に入るピースは\n残りの中に1つだけです",
-  detail: "形を見比べて選び\n向きを合わせて運びます",
+  headline: "印のすき間を埋められるピースは\n1つだけあります",
+  detail: "残りの形を見比べて選び\n合う向きに回して運びます",
 };
 
 const steps: readonly PackingPuzzleTutorialStep[] = [
   {
-    message: {
-      headline: "このピースを印の所へ運びます",
-      detail: "すべてのピースを使って\nチョコのほかをすき間なく埋めます",
-    },
-    introducedRuleId: "fill",
-    kind: "place",
-    pieceIndex: squarePieceIndex,
-    notch: null,
-    offStepMessage: {
-      headline: "印の所に濃い影が出たら離します",
-      detail: null,
-    },
-    correction: "印の所に濃い影が出たら離します",
-  },
-  {
+    kind: "rotate",
+    pieceIndex: turnedPieceIndex,
     message: {
       headline: "手元のピースは押すと回ります",
-      detail: "このピースを押して右に90度回します",
+      detail: "このピースを印の形に合うまで押します",
     },
     introducedRuleId: null,
-    kind: "rotate",
-    pieceIndex: wedgedPieceIndex,
-    notch: null,
     offStepMessage: {
-      headline: "運ばずに押すと回ります",
-      detail: "このピースを押して右に90度回します",
+      headline: "先にこのピースを押して回します",
+      detail: "1回押すと右に90度回ります",
     },
-    correction: "このピースを押して右に90度回します",
+    correction: "先にこのピースを押して回します",
   },
   {
+    kind: "carry",
+    pieceIndex: turnedPieceIndex,
     message: {
-      headline: "チョコの間に入る向きに回して\n印の所へ運びます",
-      detail: null,
+      headline: "このピースを印の所へ運んで置きます",
+      detail: "濃い影が印に重なったら離します",
     },
     introducedRuleId: null,
-    kind: "place",
-    pieceIndex: wedgedPieceIndex,
-    notch: null,
     offStepMessage: {
-      headline: "印の形に合う向きに回して\n印の所へ運びます",
-      detail: null,
+      headline: "このピースを押したまま運び\n濃い影が印に重なったら離します",
+      detail: "指で運ぶとピースは指の少し上に見えます",
     },
-    correction: "手元で押して印の形に合う向きに回します",
+    correction: "濃い影が印に重なったら離します",
   },
   {
+    kind: "choose",
+    pieceIndex: longPieceIndex,
+    notch: longNotch,
     message: notchMessage,
-    introducedRuleId: "only",
-    kind: "place",
-    pieceIndex: edgePieceIndex,
-    notch: edgeNotch,
+    introducedRuleId: "compare",
     offStepMessage: {
       headline: "先に印のすき間を埋めます",
-      detail: "入るピースを見比べて選びます",
+      detail: "残りのピースの形を見比べて選びます",
     },
-    correction: "印のすき間に入るピースを見比べます",
+    correction: "印のすき間とピースの形を見比べます",
+  },
+  {
+    kind: "avoid",
+    pieceIndex: squarePieceIndex,
+    message: {
+      headline: "このピースは小さなすき間が\n残らない所に置きます",
+      detail: "小さなすき間を埋められるピースはありません",
+    },
+    introducedRuleId: null,
+    offStepMessage: {
+      headline: "先にこのピースを置く所を選びます",
+      detail: "小さなすき間が残らない所に置きます",
+    },
+    correction: "濃い影が出る所で離します",
   },
 ];
 
@@ -156,6 +161,19 @@ const obstacleHeadlines: Record<PackingPuzzleObstacle, string> = {
   "closed-cell": "チョコに重なりました",
   piece: "置いてあるピースに重なりました",
 };
+
+function describeCorrection(
+  step: PackingPuzzleTutorialStep | null,
+  pieceIndex: number,
+): string {
+  if (step === null) {
+    return "濃い影が出る所で離します";
+  }
+  // 選んだピースは合っているので、選び直させず、向きだけを直させる。
+  return step.kind === "choose" && step.pieceIndex === pieceIndex
+    ? "このピースを合う向きに回して運びます"
+    : step.correction;
+}
 
 function isPieceSettled(
   state: PackingPuzzleState,
@@ -176,9 +194,9 @@ function isStepDone(
   { kind, pieceIndex }: PackingPuzzleTutorialStep,
   state: PackingPuzzleState,
 ): boolean {
-  return kind === "place"
-    ? isPieceSettled(state, pieceIndex)
-    : state[pieceIndex]?.rotation !== 0;
+  return kind === "rotate"
+    ? state[pieceIndex]?.rotation === solution[pieceIndex]?.rotation
+    : isPieceSettled(state, pieceIndex);
 }
 
 function applyAction(
@@ -231,10 +249,16 @@ function isAllowedInStep(
   if (isPieceSettled(state, pieceIndex)) {
     return false;
   }
-  return (
-    (step.notch !== null || pieceIndex === step.pieceIndex) &&
-    (step.kind === "place" || type === "tap")
-  );
+  switch (step.kind) {
+    case "rotate":
+      return pieceIndex === step.pieceIndex && type === "tap";
+    case "carry":
+      return pieceIndex === step.pieceIndex && type === "drop";
+    case "choose":
+      return true;
+    case "avoid":
+      return pieceIndex === step.pieceIndex;
+  }
 }
 
 function performPackingPuzzleTutorialAction(
@@ -243,19 +267,21 @@ function performPackingPuzzleTutorialAction(
   action: PackingPuzzleTutorialAction,
 ): { state: PackingPuzzleTutorialBoardState; outcome: TutorialMoveOutcome } {
   const { puzzleState } = boardState;
-  const ignored = { state: boardState, outcome: "ignored" } as const;
-  if (step !== null && !isAllowedInStep(step, puzzleState, action)) {
-    return ignored;
-  }
-  const next = applyAction(puzzleState, action);
+  const allowed = step === null || isAllowedInStep(step, puzzleState, action);
+  const next = allowed ? applyAction(puzzleState, action) : puzzleState;
   const obstacle = findDropObstacle(puzzleState, action);
-  const state = { puzzleState: next, obstacle };
   if (obstacle !== null) {
-    return { state, outcome: "violated" };
+    const { pieceIndex } = action;
+    return {
+      state: { puzzleState: next, rejected: { pieceIndex, obstacle } },
+      outcome: "violated",
+    };
   }
+  const ignored = { state: boardState, outcome: "ignored" } as const;
   if (next === puzzleState) {
     return ignored;
   }
+  const state = { puzzleState: next, rejected: null };
   if (isPackingPuzzleSolved(packingPuzzleTutorialBoard, next)) {
     return { state, outcome: "solved" };
   }
@@ -265,29 +291,10 @@ function performPackingPuzzleTutorialAction(
   if (isStepDone(step, next)) {
     return { state, outcome: "stepped" };
   }
-  return action.type === "tap" ? { state, outcome: "continued" } : ignored;
-}
-
-/** ルールでは打てるが、手順の手ではないので受け付けなかった操作か。 */
-export function isPackingPuzzleTutorialOffStepDrop(
-  { step }: PackingPuzzleTutorialSituation,
-  { puzzleState }: PackingPuzzleTutorialBoardState,
-  action: PackingPuzzleTutorialAction,
-): boolean {
-  if (step === null || action.type === "tap" || action.position === null) {
-    return false;
-  }
-  if (step.kind === "rotate") {
-    return action.pieceIndex === step.pieceIndex;
-  }
-  if (!isAllowedInStep(step, puzzleState, action)) {
-    return false;
-  }
-  const next = applyAction(puzzleState, action);
-  return (
-    (next[action.pieceIndex]?.position ?? null) !== null &&
-    !isStepDone(step, next)
-  );
+  // 置く所を選ばせる手順では、残ったすき間を見て気づけるよう、違う所にも置かせる。
+  return action.type === "tap" || step.kind === "avoid"
+    ? { state, outcome: "continued" }
+    : ignored;
 }
 
 function listSolutionCells(pieceIndex: number): PackingPuzzleCell[] {
@@ -299,22 +306,6 @@ function listSolutionCells(pieceIndex: number): PackingPuzzleCell[] {
     ),
     solution[pieceIndex]!.position!,
   );
-}
-
-export function getPackingPuzzleTutorialCue({
-  step,
-}: PackingPuzzleTutorialSituation): PackingPuzzleTutorialCue {
-  if (step === null) {
-    return { pieceIndex: null, cells: [] };
-  }
-  const { kind, pieceIndex, notch } = step;
-  if (notch !== null) {
-    return { pieceIndex: null, cells: [notch] };
-  }
-  return {
-    pieceIndex,
-    cells: kind === "place" ? listSolutionCells(pieceIndex) : [],
-  };
 }
 
 function isSameCell(
@@ -385,14 +376,19 @@ function listEmptyCells(state: PackingPuzzleState): PackingPuzzleCell[] {
   );
 }
 
+function isNextTo(first: PackingPuzzleCell, second: PackingPuzzleCell) {
+  return (
+    Math.abs(first.row - second.row) +
+      Math.abs(first.column - second.column) ===
+    1
+  );
+}
+
 /** 入る置き方が1つだけのすき間のうち、いちばん狭い所の1マス。 */
 function findNotch(state: PackingPuzzleState): PackingPuzzleCell | null {
   const emptyCells = listEmptyCells(state);
-  function countEmptyNeighbors({ row, column }: PackingPuzzleCell): number {
-    return emptyCells.filter(
-      (other) =>
-        Math.abs(other.row - row) + Math.abs(other.column - column) === 1,
-    ).length;
+  function countEmptyNeighbors(cell: PackingPuzzleCell): number {
+    return emptyCells.filter((other) => isNextTo(cell, other)).length;
   }
   return (
     emptyCells
@@ -404,39 +400,126 @@ function findNotch(state: PackingPuzzleState): PackingPuzzleCell | null {
   );
 }
 
-/** 手を離した後の手がかり。答えと違う所に置いたピースがあれば、残りが入らなくなるので、先に戻させる。 */
+/** どのピースよりも狭いすき間が残っているか。 */
+function hasSmallGap(state: PackingPuzzleState): boolean {
+  let rest = listEmptyCells(state);
+  while (rest.length > 0) {
+    let gap = rest.slice(0, 1);
+    let previousSize = 0;
+    while (gap.length > previousSize) {
+      previousSize = gap.length;
+      gap = rest.filter(
+        (cell) =>
+          gap.includes(cell) || gap.some((other) => isNextTo(cell, other)),
+      );
+    }
+    if (gap.length < PACKING_PUZZLE_MINIMUM_PIECE_CELL_COUNT) {
+      return true;
+    }
+    const found = gap;
+    rest = rest.filter((cell) => !found.includes(cell));
+  }
+  return false;
+}
+
+/** 答えと違う所に置いたピースを、手元に戻させる案内。答えは1通りなので、そのままでは残りが入らない。 */
+function guideMisplacedPiece(
+  state: PackingPuzzleState,
+): PackingPuzzleTutorialGuide | null {
+  const pieceIndex = state.findIndex(
+    ({ position }, index) => position !== null && !isPieceSettled(state, index),
+  );
+  return pieceIndex < 0
+    ? null
+    : {
+        pieceIndex,
+        gesture: "press",
+        cells: [],
+        message: {
+          headline: hasSmallGap(state)
+            ? "小さなすき間が残りました"
+            : "残りのピースが入らなくなりました",
+          detail: "このピースを押して手元に戻します",
+        },
+      };
+}
+
+export function guidePackingPuzzleTutorialStep(
+  step: PackingPuzzleTutorialStep,
+  { puzzleState }: PackingPuzzleTutorialBoardState,
+): PackingPuzzleTutorialGuide {
+  const { pieceIndex } = step;
+  switch (step.kind) {
+    case "rotate":
+    case "carry":
+      return {
+        pieceIndex,
+        gesture: step.kind === "rotate" ? "press" : "carry",
+        cells: listSolutionCells(pieceIndex),
+        message: null,
+      };
+    case "choose":
+      return {
+        pieceIndex: null,
+        gesture: "carry",
+        cells: [step.notch],
+        message: null,
+      };
+    case "avoid":
+      return (
+        guideMisplacedPiece(puzzleState) ?? {
+          pieceIndex,
+          gesture: "carry",
+          cells: [],
+          message: null,
+        }
+      );
+  }
+}
+
+/** 手を離した後に「ヒント」で求められたときの案内。 */
 export function findPackingPuzzleTutorialHint({
   puzzleState,
-}: PackingPuzzleTutorialBoardState): PackingPuzzleTutorialHint | null {
-  const misplacedIndex = puzzleState.findIndex(
-    ({ position }, pieceIndex) =>
-      position !== null && !isPieceSettled(puzzleState, pieceIndex),
-  );
-  if (misplacedIndex >= 0) {
-    return {
-      pieceIndex: misplacedIndex,
-      cells: [],
-      message: {
-        headline: "このピースを押して手元に戻します",
-        detail: "ここに置くと残りのピースが入りません",
-      },
-    };
+}: PackingPuzzleTutorialBoardState): PackingPuzzleTutorialGuide | null {
+  const misplaced = guideMisplacedPiece(puzzleState);
+  if (misplaced !== null) {
+    return misplaced;
   }
   const [pieceIndex, ...others] = listUnplacedPieces(puzzleState);
   if (pieceIndex === undefined) {
     return null;
   }
   const notch = others.length === 0 ? null : findNotch(puzzleState);
-  return notch === null
-    ? {
-        pieceIndex,
-        cells: listSolutionCells(pieceIndex),
-        message: {
-          headline: "印の形に合う向きに回して\n印の所へ運びます",
-          detail: null,
-        },
-      }
-    : { pieceIndex: null, cells: [notch], message: notchMessage };
+  if (notch !== null) {
+    return {
+      pieceIndex: null,
+      gesture: "carry",
+      cells: [notch],
+      message: notchMessage,
+    };
+  }
+  if (others.length === 1) {
+    return {
+      pieceIndex,
+      gesture: "carry",
+      cells: [],
+      message: {
+        headline: "このピースを置ける所を見比べます",
+        detail: "残りのピースで埋められるすき間が残る所に置きます",
+      },
+    };
+  }
+  const turned =
+    puzzleState[pieceIndex]?.rotation === solution[pieceIndex]?.rotation;
+  return {
+    pieceIndex,
+    gesture: turned ? "carry" : "press",
+    cells: listSolutionCells(pieceIndex),
+    message: {
+      headline: "印の形に合う向きに回して\n印の所へ運びます",
+      detail: null,
+    },
+  };
 }
 
 export const PACKING_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT = solution.length;
@@ -458,50 +541,52 @@ export const packingPuzzleTutorial: Tutorial<
 > = {
   intro: {
     purpose: "枠をピースで埋めるパズルです",
-    goalCaption: "チョコのほかがすき間なく埋まっています",
+    goalCaption: "チョコ以外のマスがすべて埋まると完成です",
   },
+  // `fill` は導入の解き終えた盤面で伝えるので、どの手順の始まりにも持たせない。
   rules: [
-    { id: "fill", label: "すべてのピースでチョコのほかを埋めます" },
-    { id: "only", label: "すき間に1つだけ合うピースを回して入れます" },
+    { id: "fill", label: "チョコ以外のマスをすべて埋めます" },
+    { id: "compare", label: "入るピースと残るすき間を見比べて置きます" },
   ],
   steps,
   freePlay: {
-    headline: "残りも狭いすき間を見て\n入るピースを見つけます",
+    headline: "残りのピースで埋められない\nすき間が残らないように置きます",
     detail: "置いたピースは押すと手元に戻ります",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番も狭いすき間から順に埋めます",
+      detail: "本番も残るすき間を見比べながら埋めます",
     },
     play: {
       headline: "完成です",
-      detail: "プレイ中の枠も狭いすき間から埋めます",
+      detail: "プレイ中の問題も同じように埋めます",
     },
   },
   start: () => ({
     puzzleState: createInitialPackingPuzzleState(packingPuzzleTutorialBoard),
-    obstacle: null,
+    rejected: null,
   }),
-  goal: () => ({ puzzleState: solution, obstacle: null }),
+  goal: () => ({ puzzleState: solution, rejected: null }),
   perform: performPackingPuzzleTutorialAction,
-  describeViolation: ({ step }, { obstacle }) => {
-    if (obstacle === null) {
-      throw new Error("Packing puzzle tutorial violation needs an obstacle");
+  describeViolation: ({ step }, { rejected }) => {
+    if (rejected === null) {
+      throw new Error("Packing puzzle tutorial violation needs a rejection");
     }
     return {
-      headline: obstacleHeadlines[obstacle],
-      detail: step?.correction ?? "濃い影が出る所で離します",
+      headline: obstacleHeadlines[rejected.obstacle],
+      detail: describeCorrection(step, rejected.pieceIndex),
     };
   },
 };
 
 export const _private = {
   solution,
-  edgePieceIndex,
+  longPieceIndex,
+  turnedPieceIndex,
   squarePieceIndex,
-  wedgedPieceIndex,
-  edgeNotch,
+  longNotch,
   listPlacementsOnCell,
   findNotch,
+  hasSmallGap,
 };
