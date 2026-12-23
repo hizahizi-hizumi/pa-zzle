@@ -64,19 +64,19 @@ describe("useSkyscrapersSoundEffects", () => {
     });
 
     const operationCases = [
-      [createOperation(1, "built", 4), "built", BUILDING_LANDING_MS],
-      [createOperation(1, "demolished", 4), "demolished", 0],
-      [{ id: 1, type: "memo-written", cellIndex: 0 }, "memo-written", 0],
-      [{ id: 1, type: "memo-erased", cellIndex: 0 }, "memo-erased", 0],
+      ["built", BUILDING_LANDING_MS, createOperation(1, "built", 4)],
+      ["demolished", 0, createOperation(1, "demolished", 4)],
+      ["memo-written", 0, { id: 1, type: "memo-written", cellIndex: 0 }],
+      ["memo-erased", 0, { id: 1, type: "memo-erased", cellIndex: 0 }],
     ] as const satisfies readonly (readonly [
-      SkyscrapersOperation,
-      string,
+      SkyscrapersOperation["type"],
       number,
+      SkyscrapersOperation,
     ])[];
 
     test.each(operationCases)(
-      "$0.type の知らせで $1 を鳴らし、建てる音はブロックが台に当たる時に合わせること",
-      (operation, name, delayMs) => {
+      "%s の知らせで同じ名前の音を鳴らし、%s ms だけ遅らせること",
+      (name, delayMs, operation) => {
         rerender({ operation, progress: "playing" });
         const played = listPlayedSounds();
 
