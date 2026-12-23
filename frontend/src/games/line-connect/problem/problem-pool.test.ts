@@ -100,6 +100,10 @@ describe("findLineConnectPoolEntry", () => {
   });
 
   const unknownCases = [
+    [
+      "問題集と版の違う identity",
+      { ...identity, generatorVersion: "0" } as never,
+    ],
     ["seed の違う identity", { ...identity, seed: "unknown" }],
     [
       "条件の違う identity",

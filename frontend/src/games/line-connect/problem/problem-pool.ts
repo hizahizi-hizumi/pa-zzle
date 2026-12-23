@@ -103,6 +103,9 @@ export function findLineConnectPoolEntryByProblemId(
 export function findLineConnectPoolEntry(
   identity: LineConnectProblemIdentity,
 ): LineConnectProblemPoolEntry | null {
+  if (identity.generatorVersion !== problemPool.generatorVersion) {
+    return null;
+  }
   const entry = Object.values(problemPool.levels)
     .flat()
     .find(([seed]) => seed === identity.seed);
