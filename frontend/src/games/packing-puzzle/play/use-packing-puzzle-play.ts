@@ -148,11 +148,15 @@ export function usePackingPuzzlePlay(
   playProblemId?: ProblemId,
 ): PackingPuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("packing-puzzle", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "packing-puzzle",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: null },
     ),
   );
   useEffect(
