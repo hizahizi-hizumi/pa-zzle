@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 
+import { make24Operators } from "@/games/make-24/puzzle/operator";
+
 /** 盤面の中の矩形。どの値も、盤面の幅を100とした長さ（cqw）で表す。 */
 export type Make24BoardRect = {
   left: number;
@@ -13,7 +15,8 @@ export const MAKE_24_INGOT_HEIGHT = 34;
 
 const HEARTH_PADDING = 3;
 const INGOT_GAP = 3;
-const HEARTH_COLUMNS = 2;
+/** 札を並べる列の数。 */
+export const MAKE_24_CARD_COLUMN_COUNT = 2;
 
 export const make24MoldRect = {
   left: HEARTH_PADDING,
@@ -31,7 +34,7 @@ export const make24HearthRect = {
   height: firstIngotTop + MAKE_24_INGOT_HEIGHT * 2 + INGOT_GAP + HEARTH_PADDING,
 } as const satisfies Make24BoardRect;
 
-const OPERATOR_COUNT = 4;
+const OPERATOR_COUNT = make24Operators.length;
 const OPERATOR_GAP = 3;
 const OPERATOR_WIDTH =
   (make24HearthRect.width - OPERATOR_GAP * (OPERATOR_COUNT - 1)) /
@@ -43,8 +46,8 @@ const operatorTop = make24HearthRect.height + 3.5;
 export const MAKE_24_BOARD_HEIGHT = operatorTop + OPERATOR_HEIGHT + 1;
 
 export function getMake24IngotRect(cardIndex: number): Make24BoardRect {
-  const column = cardIndex % HEARTH_COLUMNS;
-  const row = Math.floor(cardIndex / HEARTH_COLUMNS);
+  const column = cardIndex % MAKE_24_CARD_COLUMN_COUNT;
+  const row = Math.floor(cardIndex / MAKE_24_CARD_COLUMN_COUNT);
   return {
     left: HEARTH_PADDING + column * (MAKE_24_INGOT_WIDTH + INGOT_GAP),
     top: firstIngotTop + row * (MAKE_24_INGOT_HEIGHT + INGOT_GAP),

@@ -124,6 +124,7 @@ describe("Make24Play", () => {
 
     const shortcutCases = [
       ["*", "onPressOperator", ["multiply"]],
+      ["7", "onPressCard", [2]],
       ["Escape", "onClearSelection", []],
       ["Backspace", "onUndo", []],
     ] as const;
