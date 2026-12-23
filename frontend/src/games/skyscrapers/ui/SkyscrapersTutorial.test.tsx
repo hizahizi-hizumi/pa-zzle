@@ -21,6 +21,12 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
+  playSound: vi.fn(),
+}));
 
 type Progress = TutorialProgress<
   SkyscrapersTutorialRuleId,
@@ -328,6 +334,26 @@ describe("SkyscrapersTutorial", () => {
         .getAttribute("aria-pressed");
 
       expect(viewed).toBe("false");
+    });
+  });
+
+  describe("自分で建てたビルを選んでいる場合", () => {
+    beforeEach(() => {
+      renderTutorial(buildCells(freePlay, [8]));
+    });
+
+    test("消すキーを押すと、音を鳴らさずにビルを消すこと", () => {
+      const lot = getTutorialScreen().getByRole("button", {
+        name: `3行1列 高さ${solution[8]}`,
+      });
+      fireEvent.keyDown(lot, { key: "Delete" });
+
+      const cleared = getTutorialScreen().queryByRole("button", {
+        name: "3行1列 空き地",
+      });
+
+      expect(cleared).not.toBeNull();
+      expect(playSound).not.toHaveBeenCalled();
     });
   });
 

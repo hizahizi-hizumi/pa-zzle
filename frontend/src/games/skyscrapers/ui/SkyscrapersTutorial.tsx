@@ -193,7 +193,10 @@ export function SkyscrapersTutorial({
     }));
   }
 
-  function perform(action: SkyscrapersTutorialAction): void {
+  function perform(
+    action: SkyscrapersTutorialAction,
+    { silent = false } = {},
+  ): void {
     if (!playing) {
       return;
     }
@@ -220,6 +223,7 @@ export function SkyscrapersTutorial({
       operationIdRef.current += 1;
       setOperation({
         id: operationIdRef.current,
+        silent,
         ...describeSkyscrapersLotChange(
           boardState.city,
           next.boardState.city,
@@ -286,7 +290,7 @@ export function SkyscrapersTutorial({
           ? null
           : boardState.city.heights[selectedCellIndex];
       if (command.type === "clear" && height) {
-        perform({ type: "height", height });
+        perform({ type: "height", height }, { silent: true });
       }
     },
   });
