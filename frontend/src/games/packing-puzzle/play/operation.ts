@@ -28,7 +28,7 @@ export type PackingPuzzleOperation = PackingPuzzleOperationDetail & {
   id: number;
 };
 
-/** 操作を知らせる種類。同じ所へ置き直すのと、手元や枠の外で離して手元へ戻すのは、やめただけなので知らせない。 */
+/** 操作を知らせる種類。同じ所へ置き直すのと、手元のピースを置かずに手元へ戻すのは、やめただけなので知らせない。 */
 export function describePackingPuzzleOperation(
   board: PackingPuzzleBoard,
   state: PackingPuzzleState,
@@ -51,8 +51,12 @@ export function describePackingPuzzleOperation(
   }
 
   const { position } = action;
+  const returned =
+    piece.position === null
+      ? null
+      : ({ type: "returned", pieceIndex } as const);
   if (position === null) {
-    return null;
+    return returned;
   }
   if (canPlacePackingPuzzlePiece(board, state, pieceIndex, position)) {
     return piece.position?.row === position.row &&
@@ -62,5 +66,5 @@ export function describePackingPuzzleOperation(
   }
   return isPackingPuzzlePieceOverFrame(board, state, pieceIndex, position)
     ? { type: "rejected", pieceIndex, position }
-    : null;
+    : returned;
 }

@@ -67,6 +67,22 @@ describe("describePackingPuzzleOperation", () => {
         position: { row: 1, column: 0 },
       },
     ],
+    [
+      "枠のピースを手元で離すと、手元へ戻したこと",
+      state,
+      { type: "drop", pieceIndex: squareIndex, position: null },
+      { type: "returned", pieceIndex: squareIndex },
+    ],
+    [
+      "枠のピースを枠に掛からない所で離すと、手元へ戻したこと",
+      state,
+      {
+        type: "drop",
+        pieceIndex: squareIndex,
+        position: { row: 9, column: 0 },
+      },
+      { type: "returned", pieceIndex: squareIndex },
+    ],
   ];
 
   test.each(cases)("%sを知らせること", (_, puzzleState, action, expected) => {
@@ -85,14 +101,14 @@ describe("describePackingPuzzleOperation", () => {
       { type: "drop", pieceIndex: squareIndex, position: squarePosition },
     ],
     [
-      "手元で離した操作",
-      { type: "drop", pieceIndex: squareIndex, position: null },
+      "手元のピースを手元で離した操作",
+      { type: "drop", pieceIndex: largeIndex, position: null },
     ],
     [
-      "枠に掛からない所で離した操作",
+      "手元のピースを枠に掛からない所で離した操作",
       {
         type: "drop",
-        pieceIndex: squareIndex,
+        pieceIndex: largeIndex,
         position: { row: 9, column: 0 },
       },
     ],
