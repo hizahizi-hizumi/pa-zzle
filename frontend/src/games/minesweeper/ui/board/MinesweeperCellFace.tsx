@@ -49,7 +49,7 @@ function getBoardStateClassName(view: MinesweeperVisibleCell): string {
 export function getMinesweeperCellFaceClassName(
   view: MinesweeperVisibleCell,
 ): string {
-  return `flex aspect-square items-center justify-center font-sans font-bold leading-none text-[clamp(0.8rem,4vw,1.15rem)] rounded-[4px] ${getBoardStateClassName(view)}`;
+  return `flex aspect-square min-h-0 items-center justify-center font-sans font-bold leading-none text-[min(clamp(0.8rem,4vw,1.15rem),calc(var(--minesweeper-cell-size)*0.7))] rounded-[4px] ${getBoardStateClassName(view)}`;
 }
 
 type MinesweeperCellFaceProps = {

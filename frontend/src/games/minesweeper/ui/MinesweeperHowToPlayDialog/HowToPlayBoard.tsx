@@ -6,10 +6,7 @@ import {
   MinesweeperBoard,
   type MinesweeperInputMode,
 } from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import {
-  MINESWEEPER_BOARD_GAP_PX,
-  MINESWEEPER_BOARD_PADDING_INLINE_PX,
-} from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
+import { getMinesweeperBoardNonCellLengthPx } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
 import {
   listMinesweeperExampleVisibleCells,
   type MinesweeperExampleBoard,
@@ -39,7 +36,7 @@ type HowToPlayBoardProps = {
 };
 
 function getBoardWidth(columns: number): string {
-  return `calc(${columns} * var(--minesweeper-figure-cell) + ${(columns - 1) * MINESWEEPER_BOARD_GAP_PX + MINESWEEPER_BOARD_PADDING_INLINE_PX}px)`;
+  return `calc(${columns} * var(--minesweeper-figure-cell) + ${getMinesweeperBoardNonCellLengthPx(columns)}px)`;
 }
 
 const goalBoardWidth = `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
