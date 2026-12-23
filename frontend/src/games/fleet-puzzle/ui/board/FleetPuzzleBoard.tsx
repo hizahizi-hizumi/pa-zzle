@@ -1,0 +1,317 @@
+import {
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
+import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
+import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
+import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import {
+  type BoardPoint,
+  CLUE_BAND_WIDTH,
+  extendStraightStroke,
+  findBoardTarget,
+  type StraightStroke,
+  startStraightStroke,
+} from "@/games/fleet-puzzle/ui/board/board-geometry";
+import { FleetPuzzleCell } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleCell";
+import { FleetPuzzleClue } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleClue";
+import {
+  type FleetPuzzleArrowKeyMove,
+  fleetPuzzleArrowKeys,
+} from "@/games/fleet-puzzle/ui/board/keyboard-input";
+import { seaColorStyle, seaColors } from "@/games/fleet-puzzle/ui/sea-colors";
+
+type FleetPuzzleBoardProps = {
+  view: FleetPuzzleBoardView;
+  interactionDisabled: boolean;
+  /** キーはマスの番号。 */
+  cellOverlays?: ReadonlyMap<number, ReactNode>;
+  clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
+  /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
+  spotlightArea?: boolean;
+  onTraceStroke: (cellIndices: readonly number[]) => void;
+  onEndStroke: (cellIndices: readonly number[]) => void;
+  onCancelStroke: () => void;
+  onPressClue: (line: FleetPuzzleLine) => void;
+};
+
+type BoardGesture =
+  | { kind: "stroke"; pointerId: number; stroke: StraightStroke }
+  | { kind: "clue"; pointerId: number; line: FleetPuzzleLine };
+
+/** 数字の帯は -1 の行・列とする。 */
+type FocusPosition = { row: number; column: number };
+
+const offsetByArrowKey: ReadonlyMap<string, FleetPuzzleArrowKeyMove> = new Map(
+  fleetPuzzleArrowKeys.map((move) => [move.key, move]),
+);
+
+const positionAttribute = "data-board-position";
+
+function formatPosition({ row, column }: FocusPosition): string {
+  return `${row},${column}`;
+}
+
+function isSameLine(left: FleetPuzzleLine, right: FleetPuzzleLine): boolean {
+  return left.axis === right.axis && left.index === right.index;
+}
+
+export function FleetPuzzleBoard({
+  view,
+  interactionDisabled,
+  cellOverlays,
+  clueOverlay = null,
+  spotlightArea = false,
+  onTraceStroke,
+  onEndStroke,
+  onCancelStroke,
+  onPressClue,
+}: FleetPuzzleBoardProps) {
+  const { size, cells, lines } = view;
+  const gridRef = useRef<HTMLDivElement>(null);
+  const gestureRef = useRef<BoardGesture | null>(null);
+  const [focusPosition, setFocusPosition] = useState<FocusPosition>({
+    row: 0,
+    column: 0,
+  });
+
+  function toBoardPoint(
+    event: ReactPointerEvent<HTMLDivElement>,
+  ): BoardPoint | null {
+    const rect = gridRef.current?.getBoundingClientRect();
+    if (!rect) {
+      return null;
+    }
+    const boardWidth = size + CLUE_BAND_WIDTH;
+    return {
+      x:
+        ((event.clientX - rect.left) / rect.width) * boardWidth -
+        CLUE_BAND_WIDTH,
+      y:
+        ((event.clientY - rect.top) / rect.height) * boardWidth -
+        CLUE_BAND_WIDTH,
+    };
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
+    const isMainButton = event.pointerType !== "mouse" || event.button === 0;
+    const point = toBoardPoint(event);
+    if (
+      interactionDisabled ||
+      !event.isPrimary ||
+      !isMainButton ||
+      point === null ||
+      gestureRef.current !== null
+    ) {
+      return;
+    }
+    const target = findBoardTarget(size, point);
+    if (target === null) {
+      return;
+    }
+
+    // 押したマスのボタンへ focus を移さず、マウスの選択やドラッグも始めない。
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const { pointerId } = event;
+    if (target.kind === "line") {
+      gestureRef.current = { kind: "clue", pointerId, line: target.line };
+      return;
+    }
+    const stroke = startStraightStroke(target.cellIndex);
+    gestureRef.current = { kind: "stroke", pointerId, stroke };
+    onTraceStroke(stroke.cellIndices);
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
+    const gesture = gestureRef.current;
+    const point = toBoardPoint(event);
+    if (
+      gesture?.kind !== "stroke" ||
+      gesture.pointerId !== event.pointerId ||
+      point === null
+    ) {
+      return;
+    }
+    const stroke = extendStraightStroke(size, gesture.stroke, point);
+    gestureRef.current = { ...gesture, stroke };
+    if (stroke.cellIndices.at(-1) !== gesture.stroke.cellIndices.at(-1)) {
+      onTraceStroke(stroke.cellIndices);
+    }
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>): void {
+    const gesture = gestureRef.current;
+    if (gesture?.pointerId !== event.pointerId) {
+      return;
+    }
+    gestureRef.current = null;
+    if (gesture.kind === "stroke") {
+      onEndStroke(gesture.stroke.cellIndices);
+      return;
+    }
+    const point = toBoardPoint(event);
+    const target = point && findBoardTarget(size, point);
+    if (target?.kind === "line" && isSameLine(target.line, gesture.line)) {
+      onPressClue(gesture.line);
+    }
+  }
+
+  function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>): void {
+    const gesture = gestureRef.current;
+    if (gesture?.pointerId !== event.pointerId) {
+      return;
+    }
+    gestureRef.current = null;
+    if (gesture.kind === "stroke") {
+      onCancelStroke();
+    }
+  }
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    const move = offsetByArrowKey.get(event.key);
+    if (
+      interactionDisabled ||
+      move === undefined ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const row = Math.min(
+      size - 1,
+      Math.max(-1, focusPosition.row + move.rowOffset),
+    );
+    const column = Math.min(
+      size - 1,
+      Math.max(-1, focusPosition.column + move.columnOffset),
+    );
+    // 左上の角には数字が無い。
+    if (row === -1 && column === -1) {
+      return;
+    }
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(
+        `[${positionAttribute}="${formatPosition({ row, column })}"] > button`,
+      )
+      ?.focus();
+  }
+
+  function isFocusable({ row, column }: FocusPosition): boolean {
+    return row === focusPosition.row && column === focusPosition.column;
+  }
+
+  function pressCell(cellIndex: number): void {
+    onTraceStroke([cellIndex]);
+    onEndStroke([cellIndex]);
+  }
+
+  function renderClue(line: FleetPuzzleLine) {
+    const lineView = lines.find((candidate) =>
+      isSameLine(candidate.line, line),
+    );
+    const position =
+      line.axis === "row"
+        ? { row: line.index, column: -1 }
+        : { row: -1, column: line.index };
+    return lineView ? (
+      <div
+        key={`${line.axis}:${line.index}`}
+        className="grid"
+        {...{ [positionAttribute]: formatPosition(position) }}
+      >
+        <FleetPuzzleClue
+          view={lineView}
+          disabled={interactionDisabled}
+          focusable={isFocusable(position)}
+          overlay={
+            clueOverlay && isSameLine(clueOverlay.line, line)
+              ? clueOverlay.overlay
+              : null
+          }
+          onPress={() => onPressClue(line)}
+          onFocus={() => setFocusPosition(position)}
+        />
+      </div>
+    ) : null;
+  }
+
+  const lineIndices = Array.from({ length: size }, (_, index) => index);
+
+  return (
+    <div
+      role="group"
+      aria-label={`${FLEET_PUZZLE_DISPLAY_NAME}盤面`}
+      {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
+      // 数字の外側の余白でも数字を押せるよう、余白を盤面の要素に含める。
+      className="relative size-full touch-none select-none p-3 [-webkit-touch-callout:none]"
+      style={{
+        ...seaColorStyle,
+        ...getTutorialSpotlightAreaColorStyle(seaColors.hull),
+      }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onLostPointerCapture={handlePointerCancel}
+      onContextMenu={(event) => event.preventDefault()}
+      onKeyDown={handleKeyDown}
+    >
+      <div className="size-full [container-type:inline-size]">
+        <div
+          ref={gridRef}
+          className="grid size-full"
+          style={
+            {
+              gridTemplateColumns: `${CLUE_BAND_WIDTH}fr repeat(${size}, minmax(0, 1fr))`,
+              gridTemplateRows: `${CLUE_BAND_WIDTH}fr repeat(${size}, minmax(0, 1fr))`,
+              "--fleet-puzzle-cell-size": `calc(100cqw / ${size + CLUE_BAND_WIDTH})`,
+            } as CSSProperties
+          }
+        >
+          <span />
+          {lineIndices.map((index) => renderClue({ axis: "column", index }))}
+          {lineIndices.flatMap((row) => [
+            renderClue({ axis: "row", index: row }),
+            ...cells
+              .slice(row * size, (row + 1) * size)
+              .map(function renderCell(cellView, column) {
+                const cellIndex = row * size + column;
+                const position = { row, column };
+                return (
+                  <div
+                    key={cellIndex}
+                    className="grid"
+                    {...{ [positionAttribute]: formatPosition(position) }}
+                  >
+                    <FleetPuzzleCell
+                      row={row}
+                      column={column}
+                      view={cellView}
+                      disabled={interactionDisabled}
+                      focusable={isFocusable(position)}
+                      overlay={cellOverlays?.get(cellIndex)}
+                      onPress={() => pressCell(cellIndex)}
+                      onFocus={() => setFocusPosition(position)}
+                    />
+                  </div>
+                );
+              }),
+          ])}
+        </div>
+      </div>
+    </div>
+  );
+}

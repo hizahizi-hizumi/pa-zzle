@@ -145,6 +145,13 @@ export function createInitialFleetPuzzleMarks(
   });
 }
 
+/** 海を塗らずに解いた盤面を、塗り終えた盤面として読むため、空白を海にする。 */
+export function fillFleetPuzzleBlanks(
+  marks: FleetPuzzleMarks,
+): FleetPuzzleMarks {
+  return marks.map((mark) => mark ?? "water");
+}
+
 export function listFleetPuzzleLines(size: number): FleetPuzzleLine[] {
   return (["row", "column"] as const).flatMap((axis) =>
     Array.from({ length: size }, (_, index) => ({ axis, index })),

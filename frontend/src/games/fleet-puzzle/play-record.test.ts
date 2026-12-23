@@ -1,0 +1,116 @@
+import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
+import {
+  createFleetPuzzlePlayRecord,
+  fleetPuzzlePlayRecordDefinition,
+  isFleetPuzzlePlayRecord,
+  restoreFleetPuzzleRecordedResult,
+} from "@/games/fleet-puzzle/play-record";
+import {
+  FLEET_PUZZLE_GENERATOR_VERSION,
+  type FleetPuzzleProblemIdentity,
+} from "@/games/fleet-puzzle/problem/problem";
+
+const problemIdentity: FleetPuzzleProblemIdentity = {
+  generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
+  seed: "1000023",
+  conditions: { size: 7 },
+};
+
+// 基準時間は 10 + 45×2 = 100秒。
+const workload = { hiddenCellCount: 45 };
+
+const performance = {
+  elapsedMs: 120_000,
+  restartCount: 0,
+  undoCount: 1,
+  inputCount: 14,
+};
+
+const record = createFleetPuzzlePlayRecord({
+  difficulty: "1",
+  problemIdentity,
+  workload,
+  startedAt: 1_000,
+  completedAt: 121_000,
+  result: performance,
+});
+
+function withPayload(overrides: Record<string, unknown>) {
+  return { ...record, payload: { ...record.payload, ...overrides } };
+}
+
+describe("createFleetPuzzlePlayRecord", () => {
+  test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
+    const { payload } = record;
+
+    expect(payload).toEqual({
+      difficulty: "1",
+      problemIdentity,
+      workload,
+      performance,
+    });
+  });
+});
+
+describe("isFleetPuzzlePlayRecord", () => {
+  const cases = [
+    ["作った記録", record, true],
+    ["未定義の難易度", withPayload({ difficulty: "9" }), false],
+    [
+      "操作より多い待った",
+      withPayload({ performance: { ...performance, undoCount: 15 } }),
+      false,
+    ],
+    [
+      "隠れたマスの無い作業量",
+      withPayload({ workload: { hiddenCellCount: 0 } }),
+      false,
+    ],
+    ["別のゲーム", { ...record, gameId: "takuzu" }, false],
+  ] as const;
+
+  test.each(cases)("%s を判定すること", (_, value, expected) => {
+    const result = isFleetPuzzlePlayRecord(value);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("restoreFleetPuzzleRecordedResult", () => {
+  test("今の版の記録から結果画面の値を作り直すこと", () => {
+    const restored = restoreFleetPuzzleRecordedResult(record);
+
+    expect(restored?.result.score.total).toBe(90);
+    expect(restored?.result.timeDeltaMs).toBe(20_000);
+  });
+
+  describe("生成器の版が今と違う記録の場合", () => {
+    const olderRecord = withPayload({
+      problemIdentity: { ...problemIdentity, generatorVersion: "0" },
+    });
+
+    test("記録としては読み、結果画面は作り直さないこと", () => {
+      const restored = restoreFleetPuzzleRecordedResult(olderRecord);
+
+      expect(isFleetPuzzlePlayRecord(olderRecord)).toBe(true);
+      expect(restored).toBeNull();
+    });
+  });
+});
+
+describe("fleetPuzzlePlayRecordDefinition", () => {
+  const cases = [
+    ["play-score", 90],
+    ["time-delta-ms", 20_000],
+  ] as const;
+
+  test.each(cases)("%s の自己ベストの値を返すこと", (metricId, expected) => {
+    const value = getPlayRecordMetricValue(
+      record,
+      fleetPuzzlePlayRecordDefinition,
+      metricId,
+    );
+
+    expect(value).toBe(expected);
+  });
+});

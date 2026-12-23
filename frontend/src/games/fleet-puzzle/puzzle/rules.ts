@@ -2,6 +2,7 @@ import {
   type FleetPuzzleBoard,
   type FleetPuzzleLine,
   type FleetPuzzleMarks,
+  fillFleetPuzzleBlanks,
   getFleetPuzzleLineClue,
   listFleetPuzzleDiagonalCells,
   listFleetPuzzleLineCells,
@@ -155,12 +156,11 @@ export function findFleetPuzzleRuleViolations(
   };
 }
 
-/** 海を塗らなくても解けたと言えるように、空白は海とみなす。 */
 export function isFleetPuzzleSolved(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): boolean {
-  const settled = marks.map((mark) => mark ?? "water");
+  const settled = fillFleetPuzzleBlanks(marks);
   const everyClueExact = listFleetPuzzleLines(board.size).every(
     (line) => getFleetPuzzleClueState(board, settled, line) === "exact",
   );

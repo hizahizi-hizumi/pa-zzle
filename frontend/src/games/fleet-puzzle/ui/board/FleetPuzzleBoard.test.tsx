@@ -1,0 +1,201 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+
+import {
+  createInitialFleetPuzzleMarks,
+  type FleetPuzzleMarks,
+  parseFleetPuzzleBoard,
+} from "@/games/fleet-puzzle/puzzle/board";
+import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
+
+const board = parseFleetPuzzleBoard("3x3|21|201|210|L........");
+const initialMarks = createInitialFleetPuzzleMarks(board);
+
+/** 数字の帯 0.8 マスを含めて、1マスを 100px にする。 */
+const boardWidth = 380;
+const clueBandWidth = 80;
+
+function pointAt(row: number, column: number) {
+  return {
+    clientX: clueBandWidth + (column + 0.5) * 100,
+    clientY: clueBandWidth + (row + 0.5) * 100,
+    isPrimary: true,
+    pointerId: 1,
+    pointerType: "touch",
+  };
+}
+
+const rowCluePoint = { ...pointAt(1, 0), clientX: 40 };
+
+describe("FleetPuzzleBoard", () => {
+  const callbacks = {
+    onTraceStroke: vi.fn(),
+    onEndStroke: vi.fn(),
+    onCancelStroke: vi.fn(),
+    onPressClue: vi.fn(),
+  };
+
+  function renderBoard(
+    marks: FleetPuzzleMarks,
+    { interactionDisabled = false } = {},
+  ) {
+    render(
+      <FleetPuzzleBoard
+        view={createFleetPuzzleBoardView(board, marks)}
+        interactionDisabled={interactionDisabled}
+        {...callbacks}
+      />,
+    );
+  }
+
+  function getBoard(): HTMLElement {
+    return screen.getByRole("group", { name: "戦艦パズル盤面" });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, boardWidth, boardWidth),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  describe("プレイ中の場合", () => {
+    beforeEach(() => {
+      renderBoard(initialMarks);
+    });
+
+    test("マスを押すと、そのマスだけのなぞりを始めること", () => {
+      fireEvent.pointerDown(getBoard(), pointAt(1, 1));
+
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([4]);
+    });
+
+    test("数字を押して離すと、その行を知らせること", () => {
+      fireEvent.pointerDown(getBoard(), rowCluePoint);
+      fireEvent.pointerUp(getBoard(), rowCluePoint);
+
+      expect(callbacks.onPressClue).toHaveBeenCalledExactlyOnceWith({
+        axis: "row",
+        index: 1,
+      });
+      expect(callbacks.onTraceStroke).not.toHaveBeenCalled();
+    });
+
+    test("数字から指をずらして離すと、何も知らせないこと", () => {
+      fireEvent.pointerDown(getBoard(), rowCluePoint);
+      fireEvent.pointerUp(getBoard(), pointAt(1, 1));
+
+      expect(callbacks.onPressClue).not.toHaveBeenCalled();
+    });
+
+    test("キーボードでマスを押すと、1マスのなぞりとして終えること", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^2行2列/ }));
+
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([4]);
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith([4]);
+    });
+
+    test("キーボードで数字を押せること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "2列目の数字 1" }));
+
+      expect(callbacks.onPressClue).toHaveBeenCalledExactlyOnceWith({
+        axis: "column",
+        index: 1,
+      });
+    });
+
+    test("左上のマスから左の矢印で、行の数字へ移ること", () => {
+      const cell = screen.getByRole("button", { name: /^1行1列/ });
+      fireEvent.focus(cell);
+      fireEvent.keyDown(cell, { key: "ArrowLeft" });
+
+      expect(document.activeElement?.getAttribute("aria-label")).toBe(
+        "1行目の数字 2",
+      );
+    });
+  });
+
+  describe("マスに指を置いている場合", () => {
+    beforeEach(() => {
+      renderBoard(initialMarks);
+      fireEvent.pointerDown(getBoard(), pointAt(1, 0));
+      callbacks.onTraceStroke.mockClear();
+    });
+
+    test("横へ動かすと、通ったマスまでのなぞりを知らせること", () => {
+      fireEvent.pointerMove(getBoard(), pointAt(1, 2));
+
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([
+        3, 4, 5,
+      ]);
+    });
+
+    test("離すと、なぞりの終わりを知らせること", () => {
+      fireEvent.pointerUp(getBoard(), pointAt(1, 0));
+
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith([3]);
+      expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
+    });
+
+    test("ブラウザに指を取られると、なぞりをやめたことを知らせること", () => {
+      fireEvent.pointerCancel(getBoard(), pointAt(1, 0));
+
+      expect(callbacks.onCancelStroke).toHaveBeenCalledOnce();
+      expect(callbacks.onEndStroke).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("操作を受け付けない場合", () => {
+    beforeEach(() => {
+      renderBoard(initialMarks, { interactionDisabled: true });
+    });
+
+    test("マスを押しても知らせないこと", () => {
+      fireEvent.pointerDown(getBoard(), pointAt(1, 1));
+
+      expect(callbacks.onTraceStroke).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("船と海を置いた盤面の場合", () => {
+    beforeEach(() => {
+      renderBoard(
+        initialMarks.with(1, "ship").with(3, "water").with(5, "ship"),
+      );
+    });
+
+    test("マスの中身を、最初から見えているかも含めて伝えること", () => {
+      const labels = ["1行1列", "1行2列", "2行1列", "3行3列"].map((name) =>
+        screen
+          .getByRole("button", { name: new RegExp(`^${name} `) })
+          .getAttribute("aria-label"),
+      );
+
+      expect(labels).toEqual([
+        "1行1列 船の左端 最初から",
+        "1行2列 船",
+        "2行1列 海",
+        "3行3列 空白",
+      ]);
+    });
+
+    test("くっついた船のマスと、多すぎる行の数字を違反として示すこと", () => {
+      const violated = screen
+        .getAllByRole("button")
+        .filter((button) => button.hasAttribute("data-violated"))
+        .map((button) => button.getAttribute("aria-label"));
+
+      expect(violated).toEqual([
+        "3列目の数字 0",
+        "1行2列 船",
+        "2行目の数字 0",
+        "2行3列 船",
+      ]);
+    });
+  });
+});

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="戦艦パズル">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="6" stroke-linecap="round" d="M70 74q7-7 14 0t14 0M70 92q7-7 14 0t14 0M22 92q7-7 14 0t14 0"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M34 22H86A14 14 0 0 1 86 50H34A14 14 0 0 1 34 22ZM38 32a4 4 0 0 0 0 8H82a4 4 0 0 0 0-8Z"/>
+  <circle cx="36" cy="72" r="14" fill="var(--game-pictogram-strong)"/>
+  <circle cx="36" cy="72" r="5" fill="var(--game-pictogram-soft)"/>
+</svg>

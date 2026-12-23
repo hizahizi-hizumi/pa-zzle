@@ -1,4 +1,5 @@
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
+import { fleetPuzzleCatalogEntry } from "@/app/game-integration/fleet-puzzle/fleet-puzzle-catalog-entry";
 import { fukumenzanCatalogEntry } from "@/app/game-integration/fukumenzan/fukumenzan-catalog-entry";
 import type {
   GameCatalogEntry,
@@ -55,6 +56,7 @@ const allGames: readonly GameCatalogEntry[] = [
   packingPuzzleCatalogEntry,
   skyscrapersCatalogEntry,
   make24CatalogEntry,
+  fleetPuzzleCatalogEntry,
 ];
 
 export const gameCatalog = allGames.filter(({ homePath }) =>

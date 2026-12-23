@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="戦艦パズル">
+<style>@media (prefers-reduced-motion: no-preference){[data-pictogram-motion="play"] .pz-fleet-puzzle-ship{animation:pz-fleet-puzzle-swell 2400ms ease-in-out infinite}}@keyframes pz-fleet-puzzle-swell{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}</style>
+<path fill="none" stroke="#a9d0e2" stroke-width="6" stroke-linecap="round" d="M70 74q7-7 14 0t14 0M70 92q7-7 14 0t14 0M22 92q7-7 14 0t14 0"/>
+<g class="pz-fleet-puzzle-ship"><rect x="20" y="22" width="80" height="28" rx="14" fill="#e9e2d2"/><rect x="34" y="32" width="52" height="8" rx="4" fill="#33434f"/></g>
+<g class="pz-fleet-puzzle-ship"><circle cx="36" cy="72" r="14" fill="#e9e2d2"/><circle cx="36" cy="72" r="5" fill="#33434f"/></g>
+</svg>

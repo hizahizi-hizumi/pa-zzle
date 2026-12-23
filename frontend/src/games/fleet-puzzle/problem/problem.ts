@@ -8,7 +8,11 @@ import {
   type RecordedProblemIdentity,
 } from "@/games/problem-id";
 import type { ProblemSeed } from "@/games/problem-seed";
-import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
+import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@/lib/type-guards";
 
 /** どの問題も答えは1つなので、答えは持たず、決まりを全部満たしたかでクリアを決める。 */
 export type FleetPuzzleProblem = {
@@ -38,6 +42,11 @@ export type FleetPuzzleRecordedProblemIdentity = RecordedProblemIdentity;
 export type FleetPuzzleIdentifiedProblem = {
   problem: FleetPuzzleProblem;
   identity: FleetPuzzleProblemIdentity;
+};
+
+/** 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。 */
+export type FleetPuzzleSolveWorkload = {
+  hiddenCellCount: number;
 };
 
 export function assertFleetPuzzleProblem({ board }: FleetPuzzleProblem): void {
@@ -71,4 +80,14 @@ export function isFleetPuzzleRecordedProblemIdentity(
     generatorVersion: FLEET_PUZZLE_GENERATOR_VERSION,
     isProblemIdentity: isCurrentFleetPuzzleProblemIdentity,
   });
+}
+
+export function isFleetPuzzleSolveWorkload(
+  value: unknown,
+): value is FleetPuzzleSolveWorkload {
+  return (
+    isRecordObject(value) &&
+    isNonNegativeInteger(value.hiddenCellCount) &&
+    value.hiddenCellCount > 0
+  );
 }

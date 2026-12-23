@@ -1,5 +1,6 @@
 import {
   createInitialFleetPuzzleMarks,
+  fillFleetPuzzleBlanks,
   formatFleetPuzzleBoard,
   getFleetPuzzleLineClue,
   getFleetPuzzleNeighborCell,
@@ -69,6 +70,14 @@ describe("createInitialFleetPuzzleMarks", () => {
       null,
       null,
     ]);
+  });
+});
+
+describe("fillFleetPuzzleBlanks", () => {
+  test("空白だけを海にすること", () => {
+    const result = fillFleetPuzzleBlanks(["ship", null, "water"]);
+
+    expect(result).toEqual(["ship", "water", "water"]);
   });
 });
 
