@@ -35,7 +35,6 @@ import {
   SKYSCRAPERS_TUTORIAL_PROGRESS_STEP_COUNT,
   type SkyscrapersTutorialAction,
   type SkyscrapersTutorialBoardState,
-  type SkyscrapersTutorialHint,
   type SkyscrapersTutorialRuleId,
   skyscrapersTutorial,
 } from "@/games/skyscrapers/tutorial/tutorial";
@@ -90,10 +89,7 @@ export function SkyscrapersTutorial({
   const [progress, setProgress] = useState<SkyscrapersTutorialProgress>(
     () => initialProgress ?? startTutorial(skyscrapersTutorial),
   );
-  const [requestedHint, setRequestedHint] = useState<{
-    city: SkyscrapersCity;
-    hint: SkyscrapersTutorialHint;
-  } | null>(null);
+  const [hintedCity, setHintedCity] = useState<SkyscrapersCity | null>(null);
   const [finishedStep, setFinishedStep] = useState<{
     progress: SkyscrapersTutorialProgress;
     previous: SkyscrapersTutorialProgress;
@@ -122,8 +118,8 @@ export function SkyscrapersTutorial({
     !progress.violated;
   // マスを選んでも、選んだマスに建てるまでは手がかりを見せておく。
   const hint =
-    hintRequestable && requestedHint?.city === boardState.city
-      ? requestedHint.hint
+    hintRequestable && hintedCity === boardState.city
+      ? findSkyscrapersTutorialHint(situation, boardState)
       : null;
   const recallId = recall?.progress === progress ? recall.id : null;
   const { lastMove } = boardState;
@@ -238,7 +234,7 @@ export function SkyscrapersTutorial({
     if (requested === null) {
       return;
     }
-    setRequestedHint({ city: boardState.city, hint: requested });
+    setHintedCity(boardState.city);
     const current = boardState.viewpoint;
     const viewpoint = requested.viewpoint;
     if (isSameSkyscrapersViewpoint(viewpoint, current)) {
@@ -252,7 +248,7 @@ export function SkyscrapersTutorial({
   }
 
   function restart(): void {
-    setRequestedHint(null);
+    setHintedCity(null);
     setFinishedStep(null);
     setRecall(null);
     setOperation(null);

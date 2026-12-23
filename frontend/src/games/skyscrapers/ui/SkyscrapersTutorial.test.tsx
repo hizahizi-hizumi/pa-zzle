@@ -315,6 +315,32 @@ describe("SkyscrapersTutorial", () => {
     });
   });
 
+  describe("高さの違うビルを選んで手がかりを求めた後、ほかの空き地を選ぶ場合", () => {
+    beforeEach(() => {
+      renderTutorial(
+        perform(freePlay, [
+          { type: "select", cellIndex: 5 },
+          { type: "height", height: 2 },
+        ]),
+      );
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "ヒント" }),
+      );
+    });
+
+    test("選んでいないビルを、印のビルと言い直すこと", () => {
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "3行1列 空き地" }),
+      );
+
+      const message = getTutorialScreen().queryByText(
+        "印のビルの高さが間違っています",
+      );
+
+      expect(message).not.toBeNull();
+    });
+  });
+
   describe("光っている行と関係の無い手がかりを求める場合", () => {
     const viewpoint = { side: "left", index: 0 } as const;
 
