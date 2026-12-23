@@ -137,6 +137,10 @@
   content-visibility: auto;
   contain-intrinsic-block-size: calc(var(--selection-rail-width) * 0.18);
 }
+/* 組まれていない銘板は画面の行き来で写し取られず、戻るときに運ぶ先が無くなるので、中央の額の銘板は先に組んでおく。 */
+.game-selection__rail:has([data-screen-shared="nameplate"]) {
+  content-visibility: visible;
+}
 /* 窓の大きさが台紙で変わっても、額の大きさを変えないための場所。 */
 .game-selection__mount {
   display: flex;

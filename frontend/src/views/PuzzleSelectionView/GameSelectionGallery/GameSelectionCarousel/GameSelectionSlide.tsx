@@ -154,13 +154,12 @@ function GameSelectionSlideContent({
           </span>
         </span>
         <span className="game-selection__rail" data-frame-rail="">
-          <span data-screen-shared={active ? "nameplate" : undefined}>
-            <GameNameplate
-              name={name}
-              pictogramSvg={pictogramShowcaseSvg ?? pictogramSvg}
-              size="framed"
-            />
-          </span>
+          <GameNameplate
+            name={name}
+            pictogramSvg={pictogramShowcaseSvg ?? pictogramSvg}
+            size="framed"
+            isCarriedBetweenScreens={active}
+          />
         </span>
       </span>
       <span className="game-selection__details">

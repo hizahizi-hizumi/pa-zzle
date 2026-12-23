@@ -16,9 +16,9 @@
 .game-nameplate[data-size="heading"] {
   --nameplate-unit: 0.84px;
 }
-/* 周りと同じ面に置き、板の縁を見せないときは、左端を本文にそろえる。 */
+/* 周りと同じ面に置き、板の縁を見せないときは、左端を本文にそろえる。余白を削ると額の銘板と縦横の比が変わり、画面の間を運ぶ間に絵と名前が二重に見えるので、余白の分だけ外へ出す。 */
 .game-nameplate[data-inset="none"] {
-  padding-left: 0;
+  margin-left: calc(var(--nameplate-unit) * -8);
 }
 .game-nameplate__pictogram {
   --foreground: #f3f4f2;

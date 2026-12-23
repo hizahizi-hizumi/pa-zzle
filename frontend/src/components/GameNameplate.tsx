@@ -11,6 +11,7 @@ type GameNameplateProps = {
   /** 画面の題名でない所では、置く所の見出しの段に合わせる。 */
   headingLevel?: "h1" | "h3";
   headingRef?: Ref<HTMLHeadingElement>;
+  isCarriedBetweenScreens?: boolean;
 };
 
 export function GameNameplate({
@@ -20,9 +21,15 @@ export function GameNameplate({
   inset = "regular",
   headingLevel: Heading = "h1",
   headingRef,
+  isCarriedBetweenScreens = false,
 }: GameNameplateProps) {
   return (
-    <span className="game-nameplate" data-size={size} data-inset={inset}>
+    <span
+      className="game-nameplate"
+      data-size={size}
+      data-inset={inset}
+      data-screen-shared={isCarriedBetweenScreens ? "nameplate" : undefined}
+    >
       {/* ピクトグラムは濃い地に載るので、画面の配色によらず濃い地用の色で描かせる。 */}
       <span className="game-nameplate__pictogram dark">
         <GamePictogram svg={pictogramSvg} />
