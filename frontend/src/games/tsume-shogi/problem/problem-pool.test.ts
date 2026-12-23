@@ -241,11 +241,39 @@ describe("loadTsumeShogiProblemPool", () => {
     expect(fetchProblemPool).toHaveBeenCalledOnce();
   });
 
+  describe("応答が来ない場合", () => {
+    beforeEach(() => {
+      vi.spyOn(AbortSignal, "timeout").mockReturnValue(
+        AbortSignal.abort(new DOMException("timed out", "TimeoutError")),
+      );
+      fetchProblemPool.mockImplementationOnce(
+        (_url: string, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            if (init?.signal?.aborted) reject(init.signal.reason);
+          }),
+      );
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("待つ上限を過ぎると失敗を返すこと", async () => {
+      const act = () => fresh.loadTsumeShogiProblemPool();
+
+      await expect(act).rejects.toThrow("timed out");
+    });
+  });
+
   const failures = [
     ["通信が切れた", () => Promise.reject(new TypeError("Failed to fetch"))],
     [
       "サーバーがエラーを返した",
       async () => new Response(null, { status: 503 }),
+    ],
+    [
+      "無くなった URL に index.html が返った",
+      async () => new Response("<!doctype html>"),
     ],
   ] as const;
 

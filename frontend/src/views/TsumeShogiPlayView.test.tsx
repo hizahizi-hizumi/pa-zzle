@@ -273,12 +273,14 @@ describe("TsumeShogiPlayView", () => {
       renderAt("/puzzles/tsume-shogi/play/1");
     });
 
-    test("盤も案内も出さないこと", () => {
+    test("盤を出さず、読み込んでいることとゲームのホームへ戻る導線を出すこと", () => {
       const board = screen.queryByRole("group", { name: "盤" });
-      const alert = screen.queryByRole("alert");
+      const message = screen.getByText("問題を読み込んでいます");
+      const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
       expect(board).toBeNull();
-      expect(alert).toBeNull();
+      expect(message).toBeTruthy();
+      expect(backLink.getAttribute("href")).toBe("/puzzles/tsume-shogi");
     });
   });
 
@@ -288,16 +290,14 @@ describe("TsumeShogiPlayView", () => {
       renderAt("/puzzles/tsume-shogi/play/1");
     });
 
-    test("盤を出さず、読み込めなかったことと開き直す案内を出すこと", () => {
+    test("盤を出さず、読み込めなかったことと再読み込みの案内を出すこと", () => {
       const board = screen.queryByRole("group", { name: "盤" });
       const message = screen.getByText("問題を読み込めませんでした");
-      const guide = screen.getByText(
-        "通信できることを確かめて、もう一度開いてください。",
-      );
+      const reload = screen.getByRole("button", { name: "再読み込み" });
 
       expect(board).toBeNull();
       expect(message).toBeTruthy();
-      expect(guide).toBeTruthy();
+      expect(reload).toBeTruthy();
     });
   });
 
