@@ -29,12 +29,16 @@ import {
   SKYSCRAPERS_SCORE_MAXIMUMS,
   SKYSCRAPERS_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/skyscrapers/score";
+import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
+import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
 import {
   SKYSCRAPERS_MEMO_KEY,
   type SkyscrapersArrowKeyMove,
   skyscrapersArrowKeys,
   skyscrapersClearKeys,
 } from "@/games/skyscrapers/ui/board/keyboard-input";
+import { LotFace } from "@/games/skyscrapers/ui/board/LotFace";
+import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import {
   type SkyscrapersRowExample,
   uniqueExamples,
@@ -57,6 +61,14 @@ type SkyscrapersHowToPlayDialogProps = {
 const game = { name: SKYSCRAPERS_DISPLAY_NAME, pictogramSvg };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
+
+const builtLotCitySize = 4;
+const builtLot: SkyscrapersLotView = {
+  height: 3,
+  memo: [],
+  duplicated: false,
+  visibleFromViewpoint: false,
+};
 
 function ignoreFigurePress() {}
 
@@ -182,13 +194,31 @@ export function SkyscrapersHowToPlayDialog({
       operations={
         <>
           <HowToPlaySection title="建て方">
-            <HowToPlayScoreRow
-              measure="建てる"
-              text="マスを/選んでから/下の/高さを/押すと/ビルが/建ちます。/同じ高さを/もう一度/押すと/消えます。"
+            <HowToPlayOperationRow
+              visual={
+                <span
+                  aria-hidden="true"
+                  className="block size-12 bg-(--city-street) font-sans"
+                  style={cityColorStyle}
+                >
+                  <LotFace size={builtLotCitySize} lot={builtLot} />
+                </span>
+              }
+              text="マスを/選んでから/下の/高さを/押すと/ビルが/建ちます。"
+              note="同じ高さを/もう一度/押すと/消えます。"
             />
-            <HowToPlayScoreRow
-              measure="外の数字"
-              text="押すと/今そこから/見えるビルが/光ります。/もう一度/押すと/消えます。"
+            <HowToPlayOperationRow
+              visual={
+                <span
+                  aria-hidden="true"
+                  className="flex size-12 items-center justify-center bg-(--city-ground) font-sans"
+                  style={cityColorStyle}
+                >
+                  <ClueSign clue={3} state="open" viewed />
+                </span>
+              }
+              text="外の数字を/押すと/今そこから/見えるビルが/光ります。"
+              note="もう一度/押すと/消えます。"
             />
             <HowToPlayOperationRow
               visual={

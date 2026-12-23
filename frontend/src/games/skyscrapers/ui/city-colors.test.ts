@@ -31,6 +31,13 @@ describe("cityColors", () => {
     ["並んだビルの数字と赤い屋上", "duplicated-ink", "duplicated-roof", 4.5],
     ["外の数字と札", "sign-ink", "sign", 7],
     ["見ている外の数字と札", "sign-ink", "viewed-sign", 7],
+    ["見ていて合った外の数字と札", "matched-ink", "viewed-sign", 3],
+    [
+      "見ている印と、合わない外の数字の赤い札",
+      "viewed-sign",
+      "unmatched-sign",
+      3,
+    ],
     ["合わない外の数字と赤い札", "unmatched-ink", "unmatched-sign", 4.5],
     ["メモと空き地", "memo", "lot", 4.5],
     ["選んだ枠と、選んだ行と列の空き地", "selection", "lot-aligned", 2.5],

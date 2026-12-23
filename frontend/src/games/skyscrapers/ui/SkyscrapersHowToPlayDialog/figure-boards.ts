@@ -7,6 +7,7 @@ import {
 import {
   createSkyscrapersCityView,
   type SkyscrapersCityView,
+  type SkyscrapersClueView,
   type SkyscrapersLotView,
 } from "@/games/skyscrapers/session/city-view";
 
@@ -43,11 +44,16 @@ export type SkyscrapersRowExample = {
   clue: SkyscrapersClue;
 };
 
+type SkyscrapersRowExampleView = {
+  lots: readonly SkyscrapersLotView[];
+  clue: SkyscrapersClueView | null;
+};
+
 /** 左の数字の所から見た1行。 */
-export function createRowExampleLots({
+export function createRowExample({
   heights,
   clue,
-}: SkyscrapersRowExample): readonly SkyscrapersLotView[] {
+}: SkyscrapersRowExample): SkyscrapersRowExampleView {
   const size = heights.length;
   const noClues = Array.from({ length: size }, () => null);
   const city = createSkyscrapersCityView(
@@ -69,7 +75,7 @@ export function createRowExampleLots({
     },
     clue === null ? null : { side: "left", index: 0 },
   );
-  return city.lots.slice(0, size);
+  return { lots: city.lots.slice(0, size), clue: city.clues[0] ?? null };
 }
 
 export const viewExamples = {

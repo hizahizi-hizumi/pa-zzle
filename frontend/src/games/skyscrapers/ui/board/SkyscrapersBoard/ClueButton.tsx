@@ -2,9 +2,10 @@ import type { TapHandlers } from "@/components/touch-tap";
 import type { SkyscrapersSide } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersClueView } from "@/games/skyscrapers/session/city-view";
 import { getSkyscrapersClueAccessibleName } from "@/games/skyscrapers/ui/board/accessible-names";
+import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
 import { cn } from "@/lib/utils";
 
-type ClueSignProps = {
+type ClueButtonProps = {
   clue: SkyscrapersClueView;
   tapHandlers: TapHandlers;
 };
@@ -17,20 +18,7 @@ const outerTapAreaClassNames = {
   bottom: "before:-bottom-2 before:inset-x-0 before:top-0",
 } as const satisfies Record<SkyscrapersSide, string>;
 
-function getSignClassName({ state, viewed }: SkyscrapersClueView): string {
-  if (viewed) {
-    return "bg-(--city-viewed-sign) text-(--city-sign-ink)";
-  }
-  if (state === "unmatched") {
-    return "bg-(--city-unmatched-sign) text-(--city-unmatched-ink)";
-  }
-  return cn(
-    "bg-(--city-sign) text-(--city-sign-ink)",
-    state === "matched" && "opacity-35",
-  );
-}
-
-export function ClueSign({ clue, tapHandlers }: ClueSignProps) {
+export function ClueButton({ clue, tapHandlers }: ClueButtonProps) {
   return (
     <button
       type="button"
@@ -42,14 +30,7 @@ export function ClueSign({ clue, tapHandlers }: ClueSignProps) {
       )}
       {...tapHandlers}
     >
-      <span
-        className={cn(
-          "relative flex size-6 items-center justify-center rounded-full font-bold text-base tabular-nums leading-none",
-          getSignClassName(clue),
-        )}
-      >
-        {clue.clue}
-      </span>
+      <ClueSign clue={clue.clue} state={clue.state} viewed={clue.viewed} />
     </button>
   );
 }

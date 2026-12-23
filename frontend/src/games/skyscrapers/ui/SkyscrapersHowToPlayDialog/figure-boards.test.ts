@@ -1,7 +1,7 @@
 import { isSkyscrapersSolved } from "@/games/skyscrapers/puzzle/rules";
 import {
   _private,
-  createRowExampleLots,
+  createRowExample,
   uniqueExamples,
   viewExamples,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
@@ -16,7 +16,7 @@ describe("ゴールの盤面", () => {
   });
 });
 
-describe("createRowExampleLots", () => {
+describe("createRowExample", () => {
   const seenCases = [
     ["数字と合う例", viewExamples.allowed, viewExamples.allowed.clue],
     ["数字と合わない例", viewExamples.disallowed, 3],
@@ -25,9 +25,11 @@ describe("createRowExampleLots", () => {
   test.each(seenCases)(
     "%s で、左から見えるビルの数を示すこと",
     (_, example, expected) => {
-      const lots = createRowExampleLots(example);
+      const { lots } = createRowExample(example);
 
-      expect(lots.filter(({ seen }) => seen)).toHaveLength(expected);
+      expect(
+        lots.filter(({ visibleFromViewpoint }) => visibleFromViewpoint),
+      ).toHaveLength(expected);
     },
   );
 
@@ -39,7 +41,7 @@ describe("createRowExampleLots", () => {
   test.each(duplicatedCases)(
     "%s で、同じ高さのビルの数を示すこと",
     (_, example, expected) => {
-      const lots = createRowExampleLots(example);
+      const { lots } = createRowExample(example);
 
       expect(lots.filter(({ duplicated }) => duplicated)).toHaveLength(
         expected,

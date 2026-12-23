@@ -62,7 +62,7 @@ describe("SkyscrapersBoard", () => {
       expect(button).not.toBeNull();
     });
 
-    test("選んだマスだけを、選んだ状態にすること", () => {
+    test("選んだマスと見ている外の数字だけを、押した状態にすること", () => {
       const pressed = screen
         .getAllByRole("button", { pressed: true })
         .map((button) => button.getAttribute("aria-label"));

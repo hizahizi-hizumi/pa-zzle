@@ -19,8 +19,7 @@ export type SkyscrapersLotView = {
   height: SkyscrapersLotHeight;
   memo: SkyscrapersMemo;
   duplicated: boolean;
-  /** 今見ている外の数字の所から見える。 */
-  seen: boolean;
+  visibleFromViewpoint: boolean;
 };
 
 export type SkyscrapersClueView = {
@@ -43,7 +42,7 @@ export function createSkyscrapersCityView(
 ): SkyscrapersCityView {
   const { size } = board;
   const duplicated = new Set(listDuplicatedSkyscrapers(size, heights));
-  const seen = new Set(
+  const visible = new Set(
     viewpoint === null ? [] : listVisibleSkyscrapers(size, heights, viewpoint),
   );
   return {
@@ -52,7 +51,7 @@ export function createSkyscrapersCityView(
       height,
       memo: height === null ? (memos[cellIndex] ?? []) : [],
       duplicated: duplicated.has(cellIndex),
-      seen: seen.has(cellIndex),
+      visibleFromViewpoint: visible.has(cellIndex),
     })),
     clues: listSkyscrapersViewpoints(size).flatMap(
       function createClueView(candidate): SkyscrapersClueView[] {

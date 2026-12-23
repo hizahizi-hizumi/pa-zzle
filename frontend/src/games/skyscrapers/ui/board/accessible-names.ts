@@ -25,14 +25,14 @@ function joinPhrases(phrases: readonly (string | null)[]): string {
 export function getSkyscrapersLotAccessibleName(
   row: number,
   column: number,
-  { height, memo, duplicated, seen }: SkyscrapersLotView,
+  { height, memo, duplicated, visibleFromViewpoint }: SkyscrapersLotView,
 ): string {
   return joinPhrases([
     `${row + 1}行${column + 1}列`,
     height === null ? "空き地" : `高さ${height}`,
     memo.length === 0 ? null : `メモ ${memo.join(" ")}`,
     duplicated ? "同じ高さが並ぶ" : null,
-    seen ? "見える" : null,
+    visibleFromViewpoint ? "見える" : null,
   ]);
 }
 

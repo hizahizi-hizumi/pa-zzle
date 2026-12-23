@@ -13,7 +13,7 @@ import {
 } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import { CityLot } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/CityLot";
-import { ClueSign } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueSign";
+import { ClueButton } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -87,7 +87,9 @@ export function SkyscrapersBoard({
       return;
     }
     boardRef.current
-      ?.querySelector(`[data-lot-building="${operation.cellIndex}"]`)
+      ?.querySelector(
+        `[data-cell-index="${operation.cellIndex}"] [data-lot-building]`,
+      )
       ?.animate?.(buildKeyframes, {
         duration: BUILD_DURATION_MS,
         easing: "ease-out",
@@ -138,9 +140,13 @@ export function SkyscrapersBoard({
                 key={`${row}:${column}`}
                 size={size}
                 cellIndex={cellIndex}
+                row={row}
+                column={column}
                 lot={lot}
                 selected={cellIndex === selectedCellIndex}
-                aligned={selected?.row === row || selected?.column === column}
+                onSelectedLine={
+                  selected?.row === row || selected?.column === column
+                }
                 completed={completed}
                 focusable={cellIndex === (selectedCellIndex ?? 0)}
                 overlay={renderLotOverlay?.(cellIndex)}
@@ -154,7 +160,7 @@ export function SkyscrapersBoard({
             key={`${clue.viewpoint.side}:${clue.viewpoint.index}`}
             style={getClueArea(size, clue.viewpoint)}
           >
-            <ClueSign
+            <ClueButton
               clue={clue}
               tapHandlers={getHandlers(() => onViewFrom(clue.viewpoint))}
             />

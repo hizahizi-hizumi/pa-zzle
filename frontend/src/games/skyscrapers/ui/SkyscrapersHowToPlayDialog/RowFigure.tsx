@@ -1,7 +1,8 @@
-import { SkyscraperModel } from "@/games/skyscrapers/ui/board/SkyscraperModel";
+import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
+import { LotFace } from "@/games/skyscrapers/ui/board/LotFace";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import {
-  createRowExampleLots,
+  createRowExample,
   type SkyscrapersRowExample,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
 
@@ -10,33 +11,21 @@ type RowFigureProps = {
 };
 
 export function RowFigure({ example }: RowFigureProps) {
-  const lots = createRowExampleLots(example);
+  const { lots, clue } = createRowExample(example);
   return (
     <div
       aria-hidden="true"
-      className="flex items-center gap-2 font-sans"
+      className="flex items-center gap-1 font-sans"
       style={cityColorStyle}
     >
-      {example.clue !== null && (
-        <span className="flex size-7 items-center justify-center rounded-full bg-(--city-viewed-sign) font-bold text-(--city-sign-ink) tabular-nums leading-none">
-          {example.clue}
-        </span>
+      {clue && (
+        <ClueSign clue={clue.clue} state={clue.state} viewed={clue.viewed} />
       )}
-      <div className="flex bg-(--city-street) p-0.5">
+      <div className="flex bg-(--city-street)">
         {lots.map((lot, column) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置そのものが識別になる
-            key={column}
-            className="relative m-0.5 block size-12 bg-(--city-lot)"
-          >
-            {lot.height !== null && (
-              <SkyscraperModel
-                size={lots.length}
-                height={lot.height}
-                light={lot.seen ? "seen" : null}
-                duplicated={lot.duplicated}
-              />
-            )}
+          // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置そのものが識別になる
+          <span key={column} className="block size-12">
+            <LotFace size={lots.length} lot={lot} />
           </span>
         ))}
       </div>

@@ -20,6 +20,7 @@ export const cityColors = {
   sign: "#ffffff",
   "sign-ink": "#17324a",
   "viewed-sign": "#ffd34d",
+  "matched-ink": "#8a7430",
   "unmatched-sign": "#d5322d",
   "unmatched-ink": "#ffffff",
   memo: "#2f5d3a",

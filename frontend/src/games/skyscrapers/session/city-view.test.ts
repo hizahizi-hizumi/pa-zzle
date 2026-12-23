@@ -36,9 +36,11 @@ describe("createSkyscrapersCityView", () => {
   test("見ている所から見えるビルと、同じ高さが並ぶビルに印を付けること", () => {
     const { lots } = view;
 
-    expect(lots.flatMap(({ seen }, index) => (seen ? [index] : []))).toEqual([
-      3,
-    ]);
+    expect(
+      lots.flatMap(({ visibleFromViewpoint }, index) =>
+        visibleFromViewpoint ? [index] : [],
+      ),
+    ).toEqual([3]);
     expect(
       lots.flatMap(({ duplicated }, index) => (duplicated ? [index] : [])),
     ).toEqual([2, 3, 5]);

@@ -7,7 +7,7 @@ const emptyLot: SkyscrapersLotView = {
   height: null,
   memo: [],
   duplicated: false,
-  seen: false,
+  visibleFromViewpoint: false,
 };
 
 afterEach(cleanup);
@@ -41,18 +41,27 @@ describe("SkyscrapersHeightPad", () => {
   });
 
   const pressedCases = [
-    ["建てる", { ...emptyLot, height: 3 }, "building", ["高さ3"]],
-    ["メモ", { ...emptyLot, memo: [1, 4] }, "memo", ["高さ1", "高さ4"]],
+    ["ビルの建った", { ...emptyLot, height: 3 }, "building", ["高さ3"]],
+    [
+      "メモに切り替えて、メモを書いた",
+      { ...emptyLot, memo: [1, 4] },
+      "memo",
+      ["高さ1", "高さ4"],
+    ],
   ] as const;
 
-  test.each(pressedCases)(
-    "%s ときに、選んだマスに入っている高さを示すこと",
+  describe.each(pressedCases)(
+    "%sマスを選んだ場合",
     (_, lot, inputMode, expected) => {
-      renderPad(lot, inputMode);
+      beforeEach(() => {
+        renderPad(lot, inputMode);
+      });
 
-      const names = listPressedNames();
+      test("そのマスに入っている高さだけを、押した状態にすること", () => {
+        const names = listPressedNames();
 
-      expect(names).toEqual(expected);
+        expect(names).toEqual(expected);
+      });
     },
   );
 
